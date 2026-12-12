@@ -43,9 +43,21 @@ def test_census_load():
 
 def test_biome_scan():
     hj_plants = check_botany.scan_biome('biomes/hyperjungle')
-    check("scan_biome hyperjungle returns species", len(hj_plants) >= 10, f"found {len(hj_plants)}")
+    check("scan_biome hyperjungle returns species", len(hj_plants) >= 25, f"found {len(hj_plants)}")
     keys = {p['key'] for p in hj_plants}
     check("hyperjungle has prismgum", 'prismgum' in keys)
+    check("hyperjungle has savage/north species", 'bloodwood' in keys and 'armourpalm' in keys)
+
+    hearths_plants = check_botany.scan_biome('biomes/hearths')
+    check("hearths scanned", len(hearths_plants) >= 10, f"found {len(hearths_plants)}")
+    gills_plants = check_botany.scan_biome('biomes/gills')
+    check("gills scanned", len(gills_plants) >= 9, f"found {len(gills_plants)}")
+    lx_plants = check_botany.scan_biome('biomes/leucoxene')
+    check("godot-native leucoxene scanned", len(lx_plants) >= 8, f"found {len(lx_plants)}")
+
+    all_plants = check_botany.scan_all_biomes()
+    recorded = check_botany.load_census()
+    check("census in step with scan_all_biomes", all_plants == recorded, f"scan={len(all_plants)} vs census={len(recorded or [])}")
 
 
 def main():

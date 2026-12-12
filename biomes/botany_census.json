@@ -1,6 +1,67 @@
 [
   {
     "biome": "abyssal-savannah",
+    "file": "biomes/abyssal-savannah/src/rim/50-biome-savrim-species.js",
+    "key": "blindgrass",
+    "name": "Blind grass",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Fodder, thatch and screening walls. Too dense to see through: the raiders' grass.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "weaving_thatch_paper"
+    ]
+  },
+  {
+    "biome": "abyssal-savannah",
+    "file": "biomes/abyssal-savannah/src/rim/52-biome-savrim-east.js",
+    "key": "bolster",
+    "name": "Bolster",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "A low cushion on the ironstone and the rock pavements: emerald in the rains, fire-orange and dry in the dry season.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "abyssal-savannah",
+    "file": "biomes/abyssal-savannah/src/rim/50-biome-savrim-species.js",
+    "key": "borassus",
+    "name": "Fan palm",
+    "harvest": {
+      "wood": "fronds (thatch, mats)",
+      "edible": "['palm wine (the tapped sap)','fruit (fibrous, orange)']",
+      "medicinal": false,
+      "notes": "The trunk swells halfway up, under a crown of stiff fans; in scattered stands.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "weaving_thatch_paper"
+    ]
+  },
+  {
+    "biome": "abyssal-savannah",
     "file": "biomes/abyssal-savannah/src/50-biome-absav-species.js",
     "key": "bunch",
     "name": "Bench bunchgrass",
@@ -9,6 +70,46 @@
       "edible": "[]",
       "medicinal": false,
       "notes": "Grazing.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "abyssal-savannah",
+    "file": "biomes/abyssal-savannah/src/rim/56-biome-savrim-southeast.js",
+    "key": "cloudavocado",
+    "name": "Cloud avocado",
+    "harvest": {
+      "wood": "timber",
+      "edible": "['the fruit (an avocado)','a bay-like spice leaf']",
+      "medicinal": false,
+      "notes": "An evergreen laurel heavy with moss; its epiphytes grow thickest on the side facing the giant (the e highlands' rule).",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "abyssal-savannah",
+    "file": "biomes/abyssal-savannah/src/rim/52-biome-savrim-east.js",
+    "key": "dambotail",
+    "name": "Dambo horsetail",
+    "harvest": {
+      "wood": "scouring rush (an abrasive)",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "A jointed horsetail in whorls, 8-15 m, in the dambos.",
       "fruit": "",
       "reagent": "none"
     },
@@ -58,6 +159,44 @@
   },
   {
     "biome": "abyssal-savannah",
+    "file": "biomes/abyssal-savannah/src/rim/52-biome-savrim-east.js",
+    "key": "emberspike",
+    "name": "Ember spike",
+    "harvest": {
+      "wood": "none",
+      "edible": "['nectar (drunk from the spike)']",
+      "medicinal": false,
+      "notes": "Whole stands flower together after the dry-season burn, leaning toward the giant.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "abyssal-savannah",
+    "file": "biomes/abyssal-savannah/src/rim/52-biome-savrim-east.js",
+    "key": "firescale",
+    "name": "Fire scale-tree",
+    "harvest": {
+      "wood": "cork (the corky bark)",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "The abyss's seal-tree come down to the fire savannah: its leaf-cushion bark thick, corky and charred black on the side the fires come from.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "abyssal-savannah",
     "file": "biomes/abyssal-savannah/src/50-biome-absav-species.js",
     "key": "forbs",
     "name": "Bench forbs",
@@ -73,6 +212,65 @@
     "is_fuel": false,
     "is_reagent": false,
     "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "abyssal-savannah",
+    "file": "biomes/abyssal-savannah/src/rim/52-biome-savrim-east.js",
+    "key": "glasswand",
+    "name": "Glass wand",
+    "harvest": {
+      "wood": "none",
+      "edible": "['wormwick (proposed: the pallidine tonic of the moth larvae at its roots)']",
+      "medicinal": true,
+      "notes": "A small translucent-stemmed cousin of the glass tower on the pavements, carrying the same moth and the same pallidine: the source of Fridon's wormwick trade (proposed).",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "abyssal-savannah",
+    "file": "biomes/abyssal-savannah/src/rim/56-biome-savrim-southeast.js",
+    "key": "guyedstalk",
+    "name": "Red guyed stalk",
+    "harvest": {
+      "wood": "red fibre",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Godstep's (biomes/godstep/PLAN.md section 3): tall thin stems held up by guy-roots under red cup-crowns, on the wet floors of the laterite gullies. Not built: read in place when Godstep's kit carries it.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "textiles_cordage"
+    ]
+  },
+  {
+    "biome": "abyssal-savannah",
+    "file": "biomes/abyssal-savannah/src/rim/56-biome-savrim-southeast.js",
+    "key": "incense",
+    "name": "Incense tree",
+    "harvest": {
+      "wood": "none",
+      "edible": "['frankincense (a resin; burnt)']",
+      "medicinal": true,
+      "notes": "Crooked, its papery bark peeling, on the dry rocky slopes. Frankincense: Talia's caravan trade (proposed).",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
     "misc_domains": []
   },
   {
@@ -96,6 +294,66 @@
   },
   {
     "biome": "abyssal-savannah",
+    "file": "biomes/abyssal-savannah/src/rim/56-biome-savrim-southeast.js",
+    "key": "leanfern",
+    "name": "Leaning tree fern",
+    "harvest": {
+      "wood": "the fibrous trunk (orchid posts, filters)",
+      "edible": "['croziers (cooked)']",
+      "medicinal": false,
+      "notes": "Its crown tipped toward the giant, in the Cfa ravines.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "abyssal-savannah",
+    "file": "biomes/abyssal-savannah/src/rim/52-biome-savrim-east.js",
+    "key": "monsooncycad",
+    "name": "Monsoon cycad",
+    "harvest": {
+      "wood": "none",
+      "edible": "['sago (toxic until leached for a week, like the abyss\\'s salt-cone kernels)']",
+      "medicinal": false,
+      "notes": "After every fire the stands flush bright green out of the char together.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "abyssal-savannah",
+    "file": "biomes/abyssal-savannah/src/rim/52-biome-savrim-east.js",
+    "key": "monsoonrag",
+    "name": "Monsoon ragbark",
+    "harvest": {
+      "wood": "timber, bark cloth",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Drops its leaves in the dry season; its crown fans out toward the giant, so a stand reads as combed toward the north-east.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "textiles_cordage",
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "abyssal-savannah",
     "file": "biomes/abyssal-savannah/src/50-biome-absav-species.js",
     "key": "pangrass",
     "name": "Blue pan-grass",
@@ -112,6 +370,93 @@
     "is_reagent": false,
     "is_edible": false,
     "misc_domains": []
+  },
+  {
+    "biome": "abyssal-savannah",
+    "file": "biomes/abyssal-savannah/src/rim/56-biome-savrim-southeast.js",
+    "key": "rainbottle",
+    "name": "Rain bottle",
+    "harvest": {
+      "wood": "bark fibre",
+      "edible": "['fruit pulp']",
+      "medicinal": false,
+      "notes": "The gate baobab's bulk with the Bowl's bottle-tree bark and flowers: the rim's middle lineage.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "textiles_cordage"
+    ]
+  },
+  {
+    "biome": "abyssal-savannah",
+    "file": "biomes/abyssal-savannah/src/rim/56-biome-savrim-southeast.js",
+    "key": "raindragon",
+    "name": "Rain dragon",
+    "harvest": {
+      "wood": "timber",
+      "edible": "['none']",
+      "medicinal": true,
+      "notes": "Dragon's blood: a red resin, dye and varnish (proposed: Talia's trade).",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "adhesives_resins",
+      "dyes_pigments",
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "abyssal-savannah",
+    "file": "biomes/abyssal-savannah/src/rim/56-biome-savrim-southeast.js",
+    "key": "rainrose",
+    "name": "Rain rose",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Pink in flower at the end of the dry season. The sap is an arrow poison (a reagent).",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": true,
+    "is_edible": false,
+    "misc_domains": [
+      "adhesives_resins",
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "abyssal-savannah",
+    "file": "biomes/abyssal-savannah/src/rim/50-biome-savrim-species.js",
+    "key": "redoat",
+    "name": "Red oat grass",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Grazing and thatch. Green in the rains, then red-bronze, then straw; it burns every two to four years.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "weaving_thatch_paper"
+    ]
   },
   {
     "biome": "abyssal-savannah",
@@ -132,6 +477,28 @@
     "is_edible": false,
     "misc_domains": [
       "adhesives_resins"
+    ]
+  },
+  {
+    "biome": "abyssal-savannah",
+    "file": "biomes/abyssal-savannah/src/rim/56-biome-savrim-southeast.js",
+    "key": "rustmiombo",
+    "name": "Rust miombo",
+    "harvest": {
+      "wood": "timber",
+      "edible": "['honey','edible caterpillars (the mopane-worm kind, proposed)']",
+      "medicinal": false,
+      "notes": "At the start of the rains the whole woodland flushes copper-red for a few weeks, then turns green.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "metallophytes_mining",
+      "woodcraft_weapons"
     ]
   },
   {
@@ -195,6 +562,27 @@
   },
   {
     "biome": "abyssal-savannah",
+    "file": "biomes/abyssal-savannah/src/rim/50-biome-savrim-species.js",
+    "key": "thorn",
+    "name": "Umbrella thorn",
+    "harvest": {
+      "wood": "fuel, fencing (the thorny boughs)",
+      "edible": "['pods (fodder, famine)']",
+      "medicinal": true,
+      "notes": "The flat-topped thorn of the open savannah, at the dense air's size. The pods feed the herds; the gum is a sweet.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "adhesives_resins"
+    ]
+  },
+  {
+    "biome": "abyssal-savannah",
     "file": "biomes/abyssal-savannah/src/50-biome-absav-species.js",
     "key": "tongue",
     "name": "Tongue tree",
@@ -253,6 +641,295 @@
     },
     "is_medicinal": false,
     "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "ancientsvalley",
+    "file": "godot/ancientsvalley/av_flora_and_anomalies.gd",
+    "key": "av_bluegum_shelf",
+    "name": "Perched ruin blue-gum",
+    "harvest": {
+      "wood": "timber, fuel",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Feral blue-gum rooted on ruined skyscraper setbacks; purple-tinted leaves yield antiseptic eucalyptus oil.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "adhesives_resins",
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "ancientsvalley",
+    "file": "godot/ancientsvalley/av_flora_and_anomalies.gd",
+    "key": "av_buttress_hypertree",
+    "name": "Feral buttress hypertree",
+    "harvest": {
+      "wood": "heavy timber",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Overgrown lowland emergent straddling sunken boulevard slabs up to the 40 m ruin-canopy cap.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "ancientsvalley",
+    "file": "godot/ancientsvalley/av_flora_and_anomalies.gd",
+    "key": "av_dome_vine_blanket",
+    "name": "Geodesic dome vine-blanket",
+    "harvest": {
+      "wood": "cordage, fibre",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Matting liana mesh smothering shattered glass domes; tough vines braided into salvage rigging.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "textiles_cordage"
+    ]
+  },
+  {
+    "biome": "ancientsvalley",
+    "file": "godot/ancientsvalley/av_flora_and_anomalies.gd",
+    "key": "av_emergent_rainforest",
+    "name": "Tainted valley-floor rainforest tree",
+    "harvest": {
+      "wood": "timber",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Purple-shifted feral broadleaf canopy of the Ancient's Valley avenues.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "ancientsvalley",
+    "file": "godot/ancientsvalley/av_flora_and_anomalies.gd",
+    "key": "av_escaped_crop",
+    "name": "Escaped arcology garden-crop",
+    "harvest": {
+      "wood": "none",
+      "edible": "['feral tubers', 'seed heads']",
+      "medicinal": false,
+      "notes": "Pre-Cataclysm hydroponic and plaza cultivars gone wild in flooded lobbies; foraged by desperate salvage crews.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "ancientsvalley",
+    "file": "godot/ancientsvalley/av_flora_and_anomalies.gd",
+    "key": "av_facade_creeper_3d",
+    "name": "Curtain-wall facade creeper",
+    "harvest": {
+      "wood": "fibre",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Holdfast-climbing liana lacing 200 m tower mullions into vertical wildlife ladders.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "textiles_cordage"
+    ]
+  },
+  {
+    "biome": "ancientsvalley",
+    "file": "godot/ancientsvalley/av_flora_and_anomalies.gd",
+    "key": "av_foul_slag_fern",
+    "name": "Acid-yard slag fern",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Heavy-metal-accumulator fern colonizing toxic battery-acid pools in the industrial yards; indicator of buried alloy slag.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": true,
+    "is_edible": false,
+    "misc_domains": [
+      "metallophytes_mining"
+    ]
+  },
+  {
+    "biome": "ancientsvalley",
+    "file": "godot/ancientsvalley/av_flora_and_anomalies.gd",
+    "key": "av_ledge_strangler",
+    "name": "Cornice strangler-fig",
+    "harvest": {
+      "wood": "cordage",
+      "edible": "['small purple figs']",
+      "medicinal": false,
+      "notes": "Drops 30 m aerial roots down board-formed concrete curtain walls.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "textiles_cordage"
+    ]
+  },
+  {
+    "biome": "ancientsvalley",
+    "file": "godot/ancientsvalley/av_flora_and_anomalies.gd",
+    "key": "av_plaza_ginkgo",
+    "name": "Stilled-plaza avenue ginkgo",
+    "harvest": {
+      "wood": "carving timber",
+      "edible": "['roasted ginkgo nuts']",
+      "medicinal": true,
+      "notes": "Pre-Cataclysm avenue ginkgos surviving over a millennium; those inside the Stilled Hold stand frozen mid-leaf-fall.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "ancientsvalley",
+    "file": "godot/ancientsvalley/av_flora_and_anomalies.gd",
+    "key": "av_rad_glass_snag",
+    "name": "Anomaly-vitrified snag",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Bleached, partially silicified tree skeleton marking a physics-anomaly boundary.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "chronometer_marker"
+    ]
+  },
+  {
+    "biome": "ancientsvalley",
+    "file": "godot/ancientsvalley/av_flora_and_anomalies.gd",
+    "key": "av_rebar_liana",
+    "name": "Rebar-twining cable liana",
+    "harvest": {
+      "wood": "rope fibre",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Woody liana spiralling exposed steel rebar trusses across collapsed skybridges.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "textiles_cordage"
+    ]
+  },
+  {
+    "biome": "ancientsvalley",
+    "file": "godot/ancientsvalley/av_flora_and_anomalies.gd",
+    "key": "av_rooftop_banyan",
+    "name": "Penthouse banyan",
+    "harvest": {
+      "wood": "timber",
+      "edible": "['figs']",
+      "medicinal": false,
+      "notes": "Crowns intact penthouse roofs, locking fractured concrete slabs together with buttress roots.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "ancientsvalley",
+    "file": "godot/ancientsvalley/av_flora_and_anomalies.gd",
+    "key": "av_terrace_orchard_fig",
+    "name": "Feral terrace orchard-fig",
+    "harvest": {
+      "wood": "fuel",
+      "edible": "['sweet figs']",
+      "medicinal": false,
+      "notes": "Descended from Ancient hanging-garden cultivars on stepped arcology terraces.",
+      "fruit": "generic_fruit_fig",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "ancientsvalley",
+    "file": "godot/ancientsvalley/av_flora_and_anomalies.gd",
+    "key": "av_viaduct_paperbark",
+    "name": "Flooded-viaduct paperbark",
+    "harvest": {
+      "wood": "fuel, tinder bark",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Colonizes waterlogged guideway channels; papery bark strips serve as dry tinder and antiseptic wrap.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
     "is_reagent": false,
     "is_edible": false,
     "misc_domains": []
@@ -2791,7 +3468,7 @@
   },
   {
     "biome": "clivobredos",
-    "file": "biomes/clivobredos/src/50-biome-lung-species.js",
+    "file": "biomes/clivobredos/src/41-biome-lung-data.js",
     "key": "bell",
     "name": "Intake bell (Andemouthos)",
     "harvest": {
@@ -2813,9 +3490,49 @@
   },
   {
     "biome": "clivobredos",
-    "file": "biomes/clivobredos/src/50-biome-lung-species.js",
+    "file": "godot/clivobredos/cb_lung_flora.gd",
+    "key": "borepleat",
+    "name": "Inner-bore spiral condenser-velum (Innabredos)",
+    "harvest": {
+      "wood": "filtering parchment membrane",
+      "edible": "['distilled bore-water']",
+      "medicinal": false,
+      "notes": "Right-handed spiral condenser velum lining inner Cliff-Lung flues, stripping pure potable water from ascending 1.9 atm vapour.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "weaving_thatch_paper"
+    ]
+  },
+  {
+    "biome": "clivobredos",
+    "file": "godot/clivobredos/cb_lung_flora.gd",
+    "key": "coldcup",
+    "name": "Winter cold-breath trap-rosette (Nixtokrateros)",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Dense-air scarp-foot rosette opening during winter reverse-stack cold down-drafts; mucilage salve numbs frost-burn.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "clivobredos",
+    "file": "biomes/clivobredos/src/41-biome-lung-data.js",
     "key": "comb",
-    "name": "Throat comb (combos)",
+    "name": "Throat comb",
     "harvest": {
       "wood": "none",
       "edible": "['comb cake (Combocacos): the catch pressed; a different poison each month']",
@@ -2832,7 +3549,7 @@
   },
   {
     "biome": "clivobredos",
-    "file": "biomes/clivobredos/src/50-biome-lung-species.js",
+    "file": "biomes/clivobredos/src/41-biome-lung-data.js",
     "key": "dewcoil",
     "name": "Dew coil (Deuocoilos)",
     "harvest": {
@@ -2851,7 +3568,26 @@
   },
   {
     "biome": "clivobredos",
-    "file": "biomes/clivobredos/src/50-biome-lung-species.js",
+    "file": "godot/clivobredos/cb_lung_flora.gd",
+    "key": "etchskirt",
+    "name": "Lithophagic rock-dissolution terrace skirt (Clivolicos)",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Acid-secreting basal holdfast skirt etching horizontal rimstone benches into limestone scarp faces; scraped for stone-etching acid paste.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": true,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "clivobredos",
+    "file": "biomes/clivobredos/src/41-biome-lung-data.js",
     "key": "fallout",
     "name": "Fall-out lawn (Gunglomagos)",
     "harvest": {
@@ -2870,14 +3606,14 @@
   },
   {
     "biome": "clivobredos",
-    "file": "biomes/clivobredos/src/50-biome-lung-species.js",
+    "file": "biomes/clivobredos/src/41-biome-lung-data.js",
     "key": "fringe",
-    "name": "Strainer fringe (Siltovilos)",
+    "name": "Strainer fringe",
     "harvest": {
       "wood": "none",
       "edible": "[]",
       "medicinal": false,
-      "notes": "Supple strainer filaments (Siltovilos) braided into mist-nets, sieve-cloth and bowstrings.",
+      "notes": "Keeps the jungle's leaves out of the bore.",
       "fruit": "",
       "reagent": "none"
     },
@@ -2885,9 +3621,7 @@
     "is_fuel": false,
     "is_reagent": false,
     "is_edible": false,
-    "misc_domains": [
-      "textiles_cordage"
-    ]
+    "misc_domains": []
   },
   {
     "biome": "clivobredos",
@@ -2956,7 +3690,7 @@
   },
   {
     "biome": "clivobredos",
-    "file": "biomes/clivobredos/src/50-biome-lung-species.js",
+    "file": "biomes/clivobredos/src/41-biome-lung-data.js",
     "key": "husk",
     "name": "Husk (huscos)",
     "harvest": {
@@ -2997,7 +3731,7 @@
   },
   {
     "biome": "clivobredos",
-    "file": "biomes/clivobredos/src/50-biome-lung-species.js",
+    "file": "biomes/clivobredos/src/41-biome-lung-data.js",
     "key": "lung",
     "name": "Cliff lung (Clivobrethos)",
     "harvest": {
@@ -3040,7 +3774,7 @@
   },
   {
     "biome": "clivobredos",
-    "file": "biomes/clivobredos/src/50-biome-lung-species.js",
+    "file": "biomes/clivobredos/src/41-biome-lung-data.js",
     "key": "mouth",
     "name": "Mouth (Uxomouthos)",
     "harvest": {
@@ -3080,9 +3814,9 @@
   },
   {
     "biome": "clivobredos",
-    "file": "biomes/clivobredos/src/50-biome-lung-species.js",
+    "file": "biomes/clivobredos/src/41-biome-lung-data.js",
     "key": "rimecap",
-    "name": "Rime cap (Argantocapos)",
+    "name": "Rime cap",
     "harvest": {
       "wood": "none",
       "edible": "[]",
@@ -3099,7 +3833,7 @@
   },
   {
     "biome": "clivobredos",
-    "file": "biomes/clivobredos/src/50-biome-lung-species.js",
+    "file": "biomes/clivobredos/src/41-biome-lung-data.js",
     "key": "ring",
     "name": "Lung ring (ringos)",
     "harvest": {
@@ -3116,6 +3850,27 @@
     "is_edible": false,
     "misc_domains": [
       "textiles_cordage"
+    ]
+  },
+  {
+    "biome": "clivobredos",
+    "file": "godot/clivobredos/cb_lung_flora.gd",
+    "key": "sporerim",
+    "name": "Noon-updraft spore-turret rosette (Anatlocoros)",
+    "harvest": {
+      "wood": "tinder",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Exhale-lip ballistic spore rosette firing dry flash-powder spore puffs into peak afternoon thermal updrafts.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": true,
+    "is_edible": false,
+    "misc_domains": [
+      "hygiene_sunscreen"
     ]
   },
   {
@@ -3745,6 +4500,130 @@
       "hygiene_sunscreen",
       "tannins_leather",
       "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "copperglacier",
+    "file": "biomes/copperglacier/src/50-biome-copperglacier.js",
+    "key": "copperflower",
+    "name": "Copper flower",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "A mauve-violet spike over a rosette, as Earth's copper flowers grow on the ore: where it flowers, the copper is under it. Prospectors follow it.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "metallophytes_mining"
+    ]
+  },
+  {
+    "biome": "copperglacier",
+    "file": "biomes/copperglacier/src/50-biome-copperglacier.js",
+    "key": "cushion",
+    "name": "Verdigris cushion",
+    "harvest": {
+      "wood": "fuel (dried)",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "A hard dome of tiny leaves packed against the wind. It takes up copper: on the copper ground it is verdigris, elsewhere sage.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "metallophytes_mining"
+    ]
+  },
+  {
+    "biome": "copperglacier",
+    "file": "biomes/copperglacier/src/50-biome-copperglacier.js",
+    "key": "frostcoral",
+    "name": "Frost coral",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "A coral of stiff fleshy limbs, ice-blue, the tips catching every colour at a slant; Krator's cold lineage, kin of the Throne's gill-corals. On copper ground its limbs green to verdigris.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "metallophytes_mining"
+    ]
+  },
+  {
+    "biome": "copperglacier",
+    "file": "biomes/copperglacier/src/50-biome-copperglacier.js",
+    "key": "lichen",
+    "name": "Rock lichen",
+    "harvest": {
+      "wood": "dye (orange)",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Plates and rosettes on the boulders and the rock: orange, sulphur and a pale grey that is faintly iridescent.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "dyes_pigments"
+    ]
+  },
+  {
+    "biome": "copperglacier",
+    "file": "biomes/copperglacier/src/50-biome-copperglacier.js",
+    "key": "moss",
+    "name": "Moss",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "copperglacier",
+    "file": "biomes/copperglacier/src/50-biome-copperglacier.js",
+    "key": "sedge",
+    "name": "Sedge",
+    "harvest": {
+      "wood": "thatch",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "weaving_thatch_paper"
     ]
   },
   {
@@ -5339,6 +6218,329 @@
       "textiles_cordage",
       "weaving_thatch_paper"
     ]
+  },
+  {
+    "biome": "dambasins",
+    "file": "godot/dambasins/db_wrecks_and_flora.gd",
+    "key": "alkali_atriplex",
+    "name": "Playa alkali saltbush",
+    "harvest": {
+      "wood": "kindling",
+      "edible": "['salty leaves']",
+      "medicinal": false,
+      "notes": "Halophyte shrub on drained palaeolake marl; browsed by salvage-camp goats and camels.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "dambasins",
+    "file": "godot/dambasins/db_wrecks_and_flora.gd",
+    "key": "bilge_rush",
+    "name": "Bilge-water rush",
+    "harvest": {
+      "wood": "matting, basketry",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Grows inside rainwater-pooling cargo holds of grounded pre-breach ships.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "textiles_cordage"
+    ]
+  },
+  {
+    "biome": "dambasins",
+    "file": "godot/dambasins/db_wrecks_and_flora.gd",
+    "key": "breach_thistle",
+    "name": "Dam-breach rubble thistle",
+    "harvest": {
+      "wood": "none",
+      "edible": "['peeled stem pith']",
+      "medicinal": false,
+      "notes": "Spiny pioneer colonizing crushed concrete gravel below the breached gravity-dam abutments.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "dambasins",
+    "file": "godot/dambasins/db_wrecks_and_flora.gd",
+    "key": "calcitebush",
+    "name": "Tufa-strand calcite bush",
+    "harvest": {
+      "wood": "fuel",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Woody calciphile tracing the 900 m and 1,050 m pre-breach palaeolake bathtub rings.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "dambasins",
+    "file": "godot/dambasins/db_wrecks_and_flora.gd",
+    "key": "hulkvine",
+    "name": "Hull-rigging creeper",
+    "harvest": {
+      "wood": "cordage",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Drapes rusted deckhouses and gantry cranes across the East Dam basin.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "textiles_cordage"
+    ]
+  },
+  {
+    "biome": "dambasins",
+    "file": "godot/dambasins/db_wrecks_and_flora.gd",
+    "key": "hypertree_buttress",
+    "name": "Hulk-swallowing buttress tree",
+    "harvest": {
+      "wood": "heavy timber",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "East-lobe lowland emergent whose flared buttresses cage and split rusted steel barge hulls.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "dambasins",
+    "file": "godot/dambasins/db_wrecks_and_flora.gd",
+    "key": "moat_epiphyte",
+    "name": "Gantry-truss epiphyte",
+    "harvest": {
+      "wood": "stuffing",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Air-plant tufts perched on dry harbor crane booms and ship masts.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "textiles_cordage"
+    ]
+  },
+  {
+    "biome": "dambasins",
+    "file": "godot/dambasins/db_wrecks_and_flora.gd",
+    "key": "mudcrack_goosefoot",
+    "name": "Silt-pan goosefoot",
+    "harvest": {
+      "wood": "none",
+      "edible": "['parched seeds', 'young greens']",
+      "medicinal": false,
+      "notes": "Annual chenopod flushing across desiccated reservoir silt polygons after spring rain.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "water_reservoir"
+    ]
+  },
+  {
+    "biome": "dambasins",
+    "file": "godot/dambasins/db_wrecks_and_flora.gd",
+    "key": "poplar",
+    "name": "Silt-channel Euphrates poplar",
+    "harvest": {
+      "wood": "timber, firewood",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Lines incised post-breach underfit channels across the dry reservoir floor; bark boiled for fevers.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "water_reservoir",
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "dambasins",
+    "file": "godot/dambasins/db_wrecks_and_flora.gd",
+    "key": "rebar_moss",
+    "name": "Oxide rebar-moss",
+    "harvest": {
+      "wood": "tinder",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Rust-tolerant bryophyte felting sheared dam rebar and iron hull seams.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "dambasins",
+    "file": "godot/dambasins/db_wrecks_and_flora.gd",
+    "key": "rivet_lichen",
+    "name": "Rivet-plate ochre lichen",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Crustose iron-loving lichen yielding a rust-ochre wool dye.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "dyes_pigments"
+    ]
+  },
+  {
+    "biome": "dambasins",
+    "file": "godot/dambasins/db_wrecks_and_flora.gd",
+    "key": "rustfern",
+    "name": "Bilge rust-fern",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Fronds growing in shaded iron-oxide hull interiors; ash used as styptic wound powder.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "hygiene_sunscreen"
+    ]
+  },
+  {
+    "biome": "dambasins",
+    "file": "godot/dambasins/db_wrecks_and_flora.gd",
+    "key": "saxaul",
+    "name": "Lakebed saxaul",
+    "harvest": {
+      "wood": "fuel (dense metalworking charcoal)",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Deep-rooted dry-basin shrub prized by Boatmurder rivet-cutters for forge charcoal.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "dambasins",
+    "file": "godot/dambasins/db_wrecks_and_flora.gd",
+    "key": "siltsedge",
+    "name": "Palaeolake silt-sedge",
+    "harvest": {
+      "wood": "thatch",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Tough sedge binding wind-blown lakebed silt around grounded keels.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "weaving_thatch_paper"
+    ]
+  },
+  {
+    "biome": "dambasins",
+    "file": "godot/dambasins/db_wrecks_and_flora.gd",
+    "key": "slag_mustard",
+    "name": "Harbor-quayside mustard",
+    "harvest": {
+      "wood": "none",
+      "edible": "['pungent seeds', 'leaves']",
+      "medicinal": false,
+      "notes": "Yellow-flowering brassica around dry port quays; seeds ground as camp condiment.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "dambasins",
+    "file": "godot/dambasins/db_wrecks_and_flora.gd",
+    "key": "strand_tamarisk",
+    "name": "High-water strand tamarisk",
+    "harvest": {
+      "wood": "firewood, tool handles",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Salt-excreting shrub marking fossil shorelines above the breached dam floor.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
   },
   {
     "biome": "doubledelta",
@@ -9121,25 +10323,6 @@
   {
     "biome": "firebliss",
     "file": "biomes/firebliss/src/50-biome-firebliss-species.js",
-    "key": "stones",
-    "name": "Ash-slope stones",
-    "harvest": {
-      "wood": "tools",
-      "edible": "[]",
-      "medicinal": false,
-      "notes": "Pumice, glassy black obsidian (the hunters knap it) and red scoria on the ash.",
-      "fruit": "",
-      "reagent": "none"
-    },
-    "is_medicinal": false,
-    "is_fuel": false,
-    "is_reagent": false,
-    "is_edible": false,
-    "misc_domains": []
-  },
-  {
-    "biome": "firebliss",
-    "file": "biomes/firebliss/src/50-biome-firebliss-species.js",
     "key": "sulphur",
     "name": "Sulphur crusts",
     "harvest": {
@@ -9591,6 +10774,27 @@
   },
   {
     "biome": "geyser",
+    "file": "biomes/geyser/stations/field/75-biome-geyserfield-flora.js",
+    "key": "ichu",
+    "name": "Ichu (bunch grass)",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Thatch and fodder.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "weaving_thatch_paper"
+    ]
+  },
+  {
+    "biome": "geyser",
     "file": "biomes/geyser/src/50-biome-geyser-species.js",
     "key": "jelly",
     "name": "Mat jelly",
@@ -9646,6 +10850,25 @@
     "is_fuel": false,
     "is_reagent": false,
     "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "geyser",
+    "file": "biomes/geyser/stations/field/75-biome-geyserfield-flora.js",
+    "key": "lodgepole",
+    "name": "Lodgepole pine",
+    "harvest": {
+      "wood": "lumber, poles, fuel",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "The poles of a lodge.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
     "misc_domains": []
   },
   {
@@ -9809,6 +11032,202 @@
     "misc_domains": []
   },
   {
+    "biome": "geyser",
+    "file": "biomes/geyser/stations/field/75-biome-geyserfield-flora.js",
+    "key": "yareta",
+    "name": "Yareta (cushion plant)",
+    "harvest": {
+      "wood": "fuel (its resin)",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Burns hot; centuries old.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "adhesives_resins"
+    ]
+  },
+  {
+    "biome": "gills",
+    "file": "biomes/gills/src/44-gills-life.js",
+    "key": "bellows",
+    "name": "Bellows pad",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "The membrane traps spores and dust on its underside.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "gills",
+    "file": "biomes/gills/src/44-gills-life.js",
+    "key": "collar",
+    "name": "Lime collar",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Lung salt (L\u00e3g Solt), scraped from a charged collar at the end of the in-breath; cut at the out-breath it is the sulphide, Bhlo-Solt.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "gills",
+    "file": "biomes/gills/src/44-gills-life.js",
+    "key": "dewmat",
+    "name": "Dew mat",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Crusts with the mist's lime every morning.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "gills",
+    "file": "biomes/gills/src/44-gills-life.js",
+    "key": "fringe",
+    "name": "Breath fringe",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Dye: the White fringe gives a pale orange, the Red a dark red.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "dyes_pigments"
+    ]
+  },
+  {
+    "biome": "gills",
+    "file": "biomes/gills/src/44-gills-life.js",
+    "key": "lamp",
+    "name": "Throat lamp",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Glows faint and blue on the in-breath only (the owner, 2026-11-02).",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "bioluminescence"
+    ]
+  },
+  {
+    "biome": "gills",
+    "file": "biomes/gills/src/44-gills-life.js",
+    "key": "pipe",
+    "name": "Breath pipe",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "A dead pipe (Bhon Phl\u016b) is a ferromanganese crust: manganese and rare earths on the White, iron and cobalt on the Red (kits/resources, owed).",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "gills",
+    "file": "biomes/gills/src/44-gills-life.js",
+    "key": "rollbead",
+    "name": "Tide bead",
+    "harvest": {
+      "wood": "none",
+      "edible": "['tide beads, roasted']",
+      "medicinal": false,
+      "notes": "A seed body the breath rolls out and back.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "gills",
+    "file": "biomes/gills/src/44-gills-life.js",
+    "key": "saltcup",
+    "name": "Salt cup",
+    "harvest": {
+      "wood": "none",
+      "edible": "['the breath-water (Bhlo-w\u0101tar), drinkable on the White']",
+      "medicinal": false,
+      "notes": "Fills with condensate on the out-breath and holds it through the day.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "gills",
+    "file": "biomes/gills/src/44-gills-life.js",
+    "key": "whitewood",
+    "name": "Limewood",
+    "harvest": {
+      "wood": "fuel (poor)",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Caps crusted with the mist's minerals.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
     "biome": "godshearth",
     "file": "biomes/godshearth/src/75a-biome-godshearth-species.js",
     "key": "alkalisamphire",
@@ -9865,6 +11284,63 @@
     "is_fuel": false,
     "is_reagent": false,
     "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "godshearth",
+    "file": "godot/godshearth/gh_hearth_flora.gd",
+    "key": "bobbysock_ghost",
+    "name": "Silica-socked dead hearth",
+    "harvest": {
+      "wood": "pipes, fuel",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Standing white geyserite-encrusted dead hearth stalk ('bobby-sock' silica collar) ringing migrated caldera vents.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "godshearth",
+    "file": "godot/godshearth/gh_hearth_flora.gd",
+    "key": "boil_cup",
+    "name": "Caldera boil-cup",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Thermosynthetic rim cup dipping its bowl into 40-80 C spring convection cells with a black radiator lip above.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "godshearth",
+    "file": "godot/godshearth/gh_hearth_flora.gd",
+    "key": "caldera_hearth",
+    "name": "Climax caldera hearth-tree",
+    "harvest": {
+      "wood": "pipes (fallen stalks only)",
+      "edible": "['hearth tallow wax']",
+      "medicinal": true,
+      "notes": "Climax thermosynthetic heat-pipe giant with quicksilver-jade day spindle and black night/eclipse radiator fans.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
     "misc_domains": []
   },
   {
@@ -9968,6 +11444,25 @@
   },
   {
     "biome": "godshearth",
+    "file": "godot/godshearth/gh_hearth_flora.gd",
+    "key": "cathedral_siphon",
+    "name": "Cathedral steam-siphon",
+    "harvest": {
+      "wood": "none",
+      "edible": "['siphon wax crust']",
+      "medicinal": true,
+      "notes": "Fluted hydrothermal chimney-fungoid venting warm caldera vapour; waxy outer rind rendered into waterproof salve.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "godshearth",
     "file": "biomes/godshearth/src/75a-biome-godshearth-species.js",
     "key": "frostthyme",
     "name": "Herders' frost-thyme",
@@ -9985,6 +11480,27 @@
     "is_edible": true,
     "misc_domains": [
       "weaving_thatch_paper"
+    ]
+  },
+  {
+    "biome": "godshearth",
+    "file": "godot/godshearth/gh_hearth_flora.gd",
+    "key": "gh_shadecap",
+    "name": "Hearth-foot shade cap",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Pale native light-eating cap in the 10-25 C mixed ring that tilts at noon to shade a hearth tree's warm foot.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "bioluminescence"
     ]
   },
   {
@@ -10553,6 +12069,25 @@
       "dyes_pigments",
       "hygiene_sunscreen"
     ]
+  },
+  {
+    "biome": "godthrone",
+    "file": "biomes/godthrone/src/50-biome-godthrone-species.js",
+    "key": "endolith",
+    "name": "Cryptoendolith glass band",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Krator's own life inside frost-split volcanic glass stones below ~9 km.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
   },
   {
     "biome": "greatchasm",
@@ -11609,6 +13144,242 @@
     ]
   },
   {
+    "biome": "hearths",
+    "file": "biomes/hearths/src/50-biome-hearths-species.js",
+    "key": "coal",
+    "name": "Coal moss",
+    "harvest": {
+      "wood": "stuffing (dried: bedding)",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Warm to lie on; the animals sleep on it.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "textiles_cordage"
+    ]
+  },
+  {
+    "biome": "hearths",
+    "file": "biomes/hearths/src/50-biome-hearths-species.js",
+    "key": "ember",
+    "name": "Ember mat",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "hearths",
+    "file": "biomes/hearths/src/50-biome-hearths-species.js",
+    "key": "hearth",
+    "name": "Hearth tree",
+    "harvest": {
+      "wood": "pipes (a fallen stalk, cut: the Tungangs')",
+      "edible": "['wax (the tallow beads)']",
+      "medicinal": true,
+      "notes": "The hearth wax is food and light; nobody fells a living hearth.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "bioluminescence"
+    ]
+  },
+  {
+    "biome": "hearths",
+    "file": "godot/hearths_gills/hg_thermosynth_and_gills.gd",
+    "key": "kettle",
+    "name": "Boil cup",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Rooted in 40-80 C pool rims so natural hydrothermal convection cycles its thermosynthetic partner cells.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "hearths",
+    "file": "biomes/hearths/src/50-biome-hearths-species.js",
+    "key": "sailcup",
+    "name": "Sail cup",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "The run-off's one native.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "hearths",
+    "file": "godot/hearths_gills/hg_thermosynth_and_gills.gd",
+    "key": "shade",
+    "name": "Shade cap",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Native light-eater of the disc margin whose cap tilts at midday to shade a hearth tree's foot.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "bioluminescence"
+    ]
+  },
+  {
+    "biome": "hearths",
+    "file": "biomes/hearths/src/50-biome-hearths-species.js",
+    "key": "spraymat",
+    "name": "Spray mat",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Regrows after each eruption.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "hearths",
+    "file": "biomes/hearths/src/50-biome-hearths-species.js",
+    "key": "stalkdead",
+    "name": "Dead stalk",
+    "harvest": {
+      "wood": "pipes, fuel",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "A fallen stalk is a pipe ready-made.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "hearths",
+    "file": "biomes/hearths/src/50-biome-hearths-species.js",
+    "key": "still",
+    "name": "Still tree",
+    "harvest": {
+      "wood": "pipes (a glass still, cut: a horn)",
+      "edible": "['wax (runs in the heat, pooled at the foot)']",
+      "medicinal": true,
+      "notes": "Proposed: the isles' lamp oil.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "bioluminescence"
+    ]
+  },
+  {
+    "biome": "hearths",
+    "file": "biomes/hearths/src/50-biome-hearths-species.js",
+    "key": "stillglass",
+    "name": "Glass still",
+    "harvest": {
+      "wood": "pipes (cut into horns)",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Hollow; it rings when struck.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "hearths",
+    "file": "biomes/hearths/src/50-biome-hearths-species.js",
+    "key": "stoker",
+    "name": "Stoker",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "The stokers point the way the heat is moving.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "hearths",
+    "file": "biomes/hearths/src/50-biome-hearths-species.js",
+    "key": "tallow",
+    "name": "Tallow bead",
+    "harvest": {
+      "wood": "none",
+      "edible": "['wax (eaten, burned)']",
+      "medicinal": true,
+      "notes": "Sets hard on cold nights; gathered at dawn.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
     "biome": "highrift",
     "file": "biomes/highrift/src/50-biome-hrift-species.js",
     "key": "alkalispear",
@@ -11959,6 +13730,44 @@
   },
   {
     "biome": "hyperjungle",
+    "file": "biomes/hyperjungle/src/56-biome-hyperjungle-savage.js",
+    "key": "armourpalm",
+    "name": "Armour palm",
+    "harvest": {
+      "wood": "none",
+      "edible": "['palm heart (a vegetable)','oily fruit']",
+      "medicinal": false,
+      "notes": "Black spines 30 cm long ring the trunk and keep the browsers off; trampled stands mark where the herds have been.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "hyperjungle",
+    "file": "biomes/hyperjungle/src/56-biome-hyperjungle-savage.js",
+    "key": "bailawn",
+    "name": "Bai sedge",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "A lawn the herds keep grazed down: it grows only where they graze. Where the Riders' ranches began.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "hyperjungle",
     "file": "biomes/hyperjungle/src/50-biome-hyperjungle-species.js",
     "key": "baobab",
     "name": "Gate baobab",
@@ -11978,6 +13787,50 @@
   },
   {
     "biome": "hyperjungle",
+    "file": "biomes/hyperjungle/src/57-biome-hyperjungle-north.js",
+    "key": "bloodwood",
+    "name": "Bloodwood",
+    "harvest": {
+      "wood": "timber",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Bleeds thick red sap wherever it is cut or browsed: red dye and body paint, the Screamers' painted dots.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "adhesives_resins",
+      "dyes_pigments",
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "hyperjungle",
+    "file": "biomes/hyperjungle/src/57-biome-hyperjungle-north.js",
+    "key": "bonegiant",
+    "name": "Bone giant",
+    "harvest": {
+      "wood": "timber (for whoever can fell it)",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "The kit's hypertrees killed standing as the north dries: white, barkless, a few limbs left, hung with grey hair.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "hyperjungle",
     "file": "biomes/hyperjungle/src/50-biome-hyperjungle-species.js",
     "key": "bromeliad",
     "name": "Bromeliad",
@@ -11993,6 +13846,124 @@
     "is_fuel": false,
     "is_reagent": false,
     "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "hyperjungle",
+    "file": "biomes/hyperjungle/src/56-biome-hyperjungle-savage.js",
+    "key": "carrionarum",
+    "name": "Carrion arum",
+    "harvest": {
+      "wood": "none",
+      "edible": "['the corm (famine food)']",
+      "medicinal": false,
+      "notes": "A corpse flower that stinks of rot and flowers at dusk; its chamber traps an animal the size of a dog for a night. The one thing in the savage jungle that can kill a child.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "hyperjungle",
+    "file": "biomes/hyperjungle/src/56-biome-hyperjungle-savage.js",
+    "key": "cathedralfig",
+    "name": "Cathedral fig",
+    "harvest": {
+      "wood": "none (the lattice is a roost and a ladder)",
+      "edible": "['figs (the canopy\\'s food)']",
+      "medicinal": false,
+      "notes": "A strangler that outlived its host: the host rotted out of a hollow tube of roots you can climb inside. The spider riders string silk through it.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "textiles_cordage"
+    ]
+  },
+  {
+    "biome": "hyperjungle",
+    "file": "biomes/hyperjungle/src/56-biome-hyperjungle-savage.js",
+    "key": "combtree",
+    "name": "Comb tree",
+    "harvest": {
+      "wood": "timber (pale, rarely felled)",
+      "edible": "['giant-bee honey','wax']",
+      "medicinal": true,
+      "notes": "The giant bees hang combs 3-6 m long under its limbs: a flyer's job, and a dangerous one. The wax seals and lights.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "hyperjungle",
+    "file": "biomes/hyperjungle/src/57-biome-hyperjungle-north.js",
+    "key": "devilsfingers",
+    "name": "Devil\\",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Red fingers that hatch out of a pale egg and curl back; they stink.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "hyperjungle",
+    "file": "biomes/hyperjungle/src/56-biome-hyperjungle-savage.js",
+    "key": "elephantear",
+    "name": "Elephant ear",
+    "harvest": {
+      "wood": "none",
+      "edible": "['taro corm (a staple; mildly toxic until cooked)']",
+      "medicinal": true,
+      "notes": "Leaves 6-12 m on stalks taller than a rider; the broken, browsed clumps line the beasts' trails.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "hyperjungle",
+    "file": "biomes/hyperjungle/src/57-biome-hyperjungle-north.js",
+    "key": "ghostpipe",
+    "name": "Ghost pipe",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Waxy white, no chlorophyll; it turns black when touched. A sedative (proposed medicine).",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
     "misc_domains": []
   },
   {
@@ -12031,6 +14002,44 @@
       "reagent": "none"
     },
     "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "hyperjungle",
+    "file": "biomes/hyperjungle/src/57-biome-hyperjungle-north.js",
+    "key": "handflower",
+    "name": "Hand-flower tree",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Red flowers open as five-clawed hands held palm up under felted leaves. The Screamers call the hands the elders (proposed).",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "hyperjungle",
+    "file": "biomes/hyperjungle/src/57-biome-hyperjungle-north.js",
+    "key": "howlbamboo",
+    "name": "Howl bamboo",
+    "harvest": {
+      "wood": "culms (the Hexahedron's ladders and lashings)",
+      "edible": "['shoots']",
+      "medicinal": false,
+      "notes": "The dusk wind blows through the borer holes and the groves howl. The holed culms are prized as horns.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
     "is_fuel": false,
     "is_reagent": false,
     "is_edible": true,
@@ -12167,6 +14176,67 @@
   },
   {
     "biome": "hyperjungle",
+    "file": "biomes/hyperjungle/src/57-biome-hyperjungle-north.js",
+    "key": "skullpod",
+    "name": "Skull-pod",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Its dry seed pods are fist-sized skulls that rattle in the wind; the Screamers string them on skull poles.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "textiles_cordage"
+    ]
+  },
+  {
+    "biome": "hyperjungle",
+    "file": "biomes/hyperjungle/src/56-biome-hyperjungle-savage.js",
+    "key": "skypitcher",
+    "name": "Sky pitcher",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "An epiphytic pitcher in the boughs' gardens: it catches the canopy darts and feeds on the droppings at the Nightwing roosts. The Nightwing tribe keeps them near the roosts. Not dangerous to people.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "hyperjungle",
+    "file": "biomes/hyperjungle/src/56-biome-hyperjungle-savage.js",
+    "key": "snareliana",
+    "name": "Snare liana",
+    "harvest": {
+      "wood": "rope fibre (the grown vine)",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "While young it creeps over the floor with sticky glandular leaves and catches insects; grown, an ordinary canopy liana.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "textiles_cordage"
+    ]
+  },
+  {
+    "biome": "hyperjungle",
     "file": "biomes/hyperjungle/src/50-biome-hyperjungle-species.js",
     "key": "treefern",
     "name": "Giant tree fern",
@@ -12182,6 +14252,48 @@
     "is_fuel": false,
     "is_reagent": false,
     "is_edible": true,
+    "misc_domains": [
+      "textiles_cordage"
+    ]
+  },
+  {
+    "biome": "hyperjungle",
+    "file": "biomes/hyperjungle/src/57-biome-hyperjungle-north.js",
+    "key": "watcher",
+    "name": "Watcher",
+    "harvest": {
+      "wood": "soft white timber",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Dark almond-shaped branch scars, eyes, thickest at a person's head height. The Screamers carve the eyes into masks.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "hyperjungle",
+    "file": "biomes/hyperjungle/src/57-biome-hyperjungle-north.js",
+    "key": "widowhair",
+    "name": "Widow\\",
+    "harvest": {
+      "wood": "stuffing; fuel (tinder)",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Grey hanging curtains on the bone giants and the dead limbs.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
     "misc_domains": [
       "textiles_cordage"
     ]
@@ -12700,6 +14812,28 @@
   },
   {
     "biome": "korona",
+    "file": "godot/korona/kr_carnivore_fauna.gd",
+    "key": "gallows_vine",
+    "name": "Canopy drop-noose gallows-vine",
+    "harvest": {
+      "wood": "snare cordage (gallows_silk_cord)",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Tier 4 suspended Plant-Hell bell trailing six adhesive fishing drop-lines; reeled for high-tensile snare cord.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": true,
+    "is_edible": false,
+    "misc_domains": [
+      "adhesives_resins",
+      "textiles_cordage"
+    ]
+  },
+  {
+    "biome": "korona",
     "file": "biomes/korona/src/50-biome-korona-species.js",
     "key": "greatsundew",
     "name": "Great sundew",
@@ -12874,6 +15008,25 @@
     "is_medicinal": false,
     "is_fuel": false,
     "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "korona",
+    "file": "godot/korona/kr_carnivore_fauna.gd",
+    "key": "sporecannon",
+    "name": "Mycotoxin blister-puff mortar",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Tier 3 pressurized puff-calyx trio firing blinding mycotoxin clouds; milked into blister_spore_powder alchemical reagent.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": true,
     "is_edible": false,
     "misc_domains": []
   },
@@ -13123,7 +15276,14 @@
     "file": "biomes/labyrinth/src/50-biome-labyrinth-species.js",
     "key": "moss",
     "name": "Moss",
-    "harvest": null,
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "",
+      "fruit": "",
+      "reagent": "none"
+    },
     "is_medicinal": false,
     "is_fuel": false,
     "is_reagent": false,
@@ -13261,25 +15421,6 @@
   {
     "biome": "labyrinth",
     "file": "biomes/labyrinth/src/50-biome-labyrinth-species.js",
-    "key": "stones",
-    "name": "Stones and boulders",
-    "harvest": {
-      "wood": "none",
-      "edible": "[]",
-      "medicinal": false,
-      "notes": "Banded gneiss off the dome's walls, lichened on top.",
-      "fruit": "",
-      "reagent": "none"
-    },
-    "is_medicinal": false,
-    "is_fuel": false,
-    "is_reagent": false,
-    "is_edible": false,
-    "misc_domains": []
-  },
-  {
-    "biome": "labyrinth",
-    "file": "biomes/labyrinth/src/50-biome-labyrinth-species.js",
     "key": "tarnlily",
     "name": "Tarn lily (a pit-tarn native)",
     "harvest": {
@@ -13352,6 +15493,188 @@
     "is_reagent": false,
     "is_edible": false,
     "misc_domains": []
+  },
+  {
+    "biome": "leucoxene",
+    "file": "godot/leucoxene/lx_flora_and_fauna.gd",
+    "key": "dish",
+    "name": "Anatase sun-dish",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Dead-level zenith-facing fungoid bowl coated in nanocrystalline iron-doped TiO2 anatase; photoreduces N2 to NH3 under morning UVA frost-melt, scraped for titanium-white pigment and ammonium-nitrate saltpeter.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": true,
+    "is_edible": false,
+    "misc_domains": [
+      "dyes_pigments"
+    ]
+  },
+  {
+    "biome": "leucoxene",
+    "file": "godot/leucoxene/lx_flora_and_fauna.gd",
+    "key": "glassfern",
+    "name": "Cloud-edge glass fern",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Silica-stiffened translucent kipuka fern below +4,495 m; boiled as a cooling burn wash.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "dyes_pigments",
+      "hygiene_sunscreen"
+    ]
+  },
+  {
+    "biome": "leucoxene",
+    "file": "godot/leucoxene/lx_flora_and_fauna.gd",
+    "key": "kipuka_ash_pine",
+    "name": "Kipuka ash-pine",
+    "harvest": {
+      "wood": "timber, fuel",
+      "edible": "['pine nuts']",
+      "medicinal": false,
+      "notes": "High-lee volcanic kipuka conifer whose canopy shade excludes UVA-obligate anatase dishes below +4,495 m.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "leucoxene",
+    "file": "godot/leucoxene/lx_flora_and_fauna.gd",
+    "key": "lehua_scrub",
+    "name": "Titanium-flow lehua scrub",
+    "harvest": {
+      "wood": "firewood",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Stunted pioneer shrub on weathered cloud-edge basalt flows.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "leucoxene",
+    "file": "godot/leucoxene/lx_flora_and_fauna.gd",
+    "key": "paper",
+    "name": "Leucoxene paper-crust",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Chalk-white pioneer TiO2 rind etching >30-year ilmenite/palagonite flows; scraped for permanent titanium-white paint pigment.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": true,
+    "is_edible": false,
+    "misc_domains": [
+      "dyes_pigments"
+    ]
+  },
+  {
+    "biome": "leucoxene",
+    "file": "godot/leucoxene/lx_flora_and_fauna.gd",
+    "key": "shelf",
+    "name": "Rille-wall anatase shelf",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Cantilevered horizontal anatase bracket projecting from steep basalt rille walls to catch zenith UVA.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": true,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "leucoxene",
+    "file": "godot/leucoxene/lx_flora_and_fauna.gd",
+    "key": "table",
+    "name": "Veteran anatase sun-table",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "2-4 m centuries-old pedestal anatase table surrounded by a sterile black H2O2 peroxide collar and a 15 m downhill saltpeter-and-green tail.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": true,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "leucoxene",
+    "file": "godot/leucoxene/lx_flora_and_fauna.gd",
+    "key": "tail_cushion",
+    "name": "Ammonia-tail green cushion",
+    "harvest": {
+      "wood": "fuel (dried)",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Photosynthetic cushion thriving in the fixed-nitrogen runoff plume downhill of an anatase dish and returning sugars via fungal cords.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "leucoxene",
+    "file": "godot/leucoxene/lx_flora_and_fauna.gd",
+    "key": "tail_tussock",
+    "name": "Nitrate-tail tussock grass",
+    "harvest": {
+      "wood": "thatch, fodder",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Lush green fall-line grass streak fed by anatase overflow; primary afternoon forage of salt-licker hexapods.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "weaving_thatch_paper"
+    ]
   },
   {
     "biome": "loom-chasms",
@@ -14682,14 +17005,14 @@
   },
   {
     "biome": "neouterwall",
-    "file": "biomes/neouterwall/src/52-biome-neow-species.js",
+    "file": "biomes/neouterwall/src/50-biome-neow-cauldron.js",
     "key": "reed",
     "name": "Warm-shore reed",
     "harvest": {
       "wood": "thatch, mats, arrow shafts",
-      "edible": "['young shoots','rhizome starch']",
+      "edible": "['young shoots','the rhizome (starch)']",
       "medicinal": false,
-      "notes": "Common reed in dense beds along the tarn's warm shore and round the springs' cooling run-off: green to autumn, then straw-gold plumes.",
+      "notes": "Common reed in dense beds along the tarn's warm shore and round the springs' cooling run-off: green to the autumn, then straw-gold plumes.",
       "fruit": "",
       "reagent": "none"
     },
@@ -14814,14 +17137,14 @@
   },
   {
     "biome": "neouterwall",
-    "file": "biomes/neouterwall/src/52-biome-neow-species.js",
+    "file": "biomes/neouterwall/src/50-biome-neow-cauldron.js",
     "key": "treefern",
     "name": "Steam tree fern",
     "harvest": {
-      "wood": "fibre (root mantle: planters, walls, kindling)",
-      "edible": "['young croziers (boiled twice)','pith starch (famine food)']",
+      "wood": "fibre (the trunk's root mantle: planters, walls, kindling)",
+      "edible": "['young croziers (boiled twice)','the pith (starch, a famine food)']",
       "medicinal": false,
-      "notes": "Soft tree fern of the warm cauldrons: a trunk of matted roots under arching fronds on the springs' warm, wet apron where snow does not lie.",
+      "notes": "A soft tree fern of the warm cauldrons: a trunk of matted roots a man's height or three under a crown of arching fronds, on the springs' warm, wet apron where the snow does not lie. Dicksonia antarctica of Tasmania takes frost to -10 \u00b0C; here the ground's heat keeps its roots from freezing.",
       "fruit": "",
       "reagent": "none"
     },
@@ -14877,6 +17200,46 @@
   {
     "biome": "nhighlands",
     "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
+    "key": "beard_lichen",
+    "name": "Beard lichen",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "An old wound dressing.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "nhighlands",
+    "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
+    "key": "bell_bulbs",
+    "name": "Bell-bulb epiphyte",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Alien: glows faintly at night. Not edible.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "bioluminescence"
+    ]
+  },
+  {
+    "biome": "nhighlands",
+    "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
     "key": "birch",
     "name": "Birch",
     "harvest": {
@@ -14894,6 +17257,25 @@
     "misc_domains": [
       "adhesives_resins"
     ]
+  },
+  {
+    "biome": "nhighlands",
+    "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
+    "key": "black_grass",
+    "name": "Black mondo grass",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
   },
   {
     "biome": "nhighlands",
@@ -14933,6 +17315,46 @@
     "is_edible": true,
     "misc_domains": [
       "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "nhighlands",
+    "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
+    "key": "bluebells",
+    "name": "Bluebells",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Poisonous.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "nhighlands",
+    "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
+    "key": "bracken",
+    "name": "Bracken",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Bedding and thatch; poisonous to eat.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "weaving_thatch_paper"
     ]
   },
   {
@@ -15040,6 +17462,46 @@
       "adhesives_resins",
       "woodcraft_weapons"
     ]
+  },
+  {
+    "biome": "nhighlands",
+    "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
+    "key": "dark_spurge",
+    "name": "Dark spurge",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Caustic sap.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "adhesives_resins"
+    ]
+  },
+  {
+    "biome": "nhighlands",
+    "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
+    "key": "disc_stalks",
+    "name": "Disc stalk",
+    "harvest": {
+      "wood": "none",
+      "edible": "['disc pith']",
+      "medicinal": false,
+      "notes": "Alien: gold discs on tall stalks.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
   },
   {
     "biome": "nhighlands",
@@ -15248,6 +17710,25 @@
   {
     "biome": "nhighlands",
     "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
+    "key": "grass",
+    "name": "Grass and sedge",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "nhighlands",
+    "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
     "key": "greatspruce",
     "name": "Great spruce",
     "harvest": {
@@ -15310,6 +17791,105 @@
   {
     "biome": "nhighlands",
     "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
+    "key": "hanging_moss",
+    "name": "Hanging moss",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Bedding, tinder, padding.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "textiles_cordage"
+    ]
+  },
+  {
+    "biome": "nhighlands",
+    "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
+    "key": "heath_and_bilberry",
+    "name": "Heath and bilberry",
+    "harvest": {
+      "wood": "none",
+      "edible": "['bilberries']",
+      "medicinal": true,
+      "notes": "Blue berries in late summer, gathered in birch-bark punnets.",
+      "fruit": "generic_fruit_bilberry",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "nhighlands",
+    "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
+    "key": "lace_ferns",
+    "name": "Lace fern",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Alien: a recursive frond, brighter than any terrestrial green.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "nhighlands",
+    "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
+    "key": "lady_ferns",
+    "name": "Lady fern",
+    "harvest": {
+      "wood": "none",
+      "edible": "['fiddleheads (cooked)']",
+      "medicinal": false,
+      "notes": "",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "nhighlands",
+    "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
+    "key": "lantern_pods",
+    "name": "Lantern pod epiphyte",
+    "harvest": {
+      "wood": "none",
+      "edible": "['pods (sliced thin)']",
+      "medicinal": false,
+      "notes": "Alien: violet, glows at night and for a day after picking; tastes of anise and pepper.",
+      "fruit": "generic_fruit_lantern_pod",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "bioluminescence"
+    ]
+  },
+  {
+    "biome": "nhighlands",
+    "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
     "key": "larch",
     "name": "Larch",
     "harvest": {
@@ -15328,6 +17908,46 @@
       "adhesives_resins",
       "woodcraft_weapons"
     ]
+  },
+  {
+    "biome": "nhighlands",
+    "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
+    "key": "moss",
+    "name": "Moss",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Wound dressing, bedding, caulking.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "adhesives_resins"
+    ]
+  },
+  {
+    "biome": "nhighlands",
+    "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
+    "key": "moss_cushions",
+    "name": "Moss cushions",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
   },
   {
     "biome": "nhighlands",
@@ -15354,6 +17974,25 @@
   {
     "biome": "nhighlands",
     "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
+    "key": "mountain_cane",
+    "name": "Mountain cane",
+    "harvest": {
+      "wood": "fuel",
+      "edible": "['shoots']",
+      "medicinal": false,
+      "notes": "Canes for arrows and frames.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "nhighlands",
+    "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
     "key": "mountainmaple",
     "name": "Mountain maple",
     "harvest": {
@@ -15375,6 +18014,25 @@
   {
     "biome": "nhighlands",
     "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
+    "key": "mushrooms",
+    "name": "Mushrooms",
+    "harvest": {
+      "wood": "none",
+      "edible": "['some']",
+      "medicinal": false,
+      "notes": "Fly agaric among them: do not.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "nhighlands",
+    "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
     "key": "normanspruce",
     "name": "Norway spruce",
     "harvest": {
@@ -15392,6 +18050,44 @@
     "misc_domains": [
       "woodcraft_weapons"
     ]
+  },
+  {
+    "biome": "nhighlands",
+    "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
+    "key": "red_stem_fans",
+    "name": "Red-stem fan",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Alien: pleated round fans on red stems, by the water.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "nhighlands",
+    "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
+    "key": "reindeer_lichen",
+    "name": "Reindeer lichen",
+    "harvest": {
+      "wood": "none",
+      "edible": "['(boiled, in famine)']",
+      "medicinal": false,
+      "notes": "Fodder.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
   },
   {
     "biome": "nhighlands",
@@ -15501,6 +18197,46 @@
   {
     "biome": "nhighlands",
     "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
+    "key": "smoke_bush",
+    "name": "Smoke bush",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Dye.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "dyes_pigments"
+    ]
+  },
+  {
+    "biome": "nhighlands",
+    "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
+    "key": "spikes",
+    "name": "Purple millet / fireweed spikes",
+    "harvest": {
+      "wood": "none",
+      "edible": "['fireweed shoots']",
+      "medicinal": false,
+      "notes": "",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "nhighlands",
+    "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
     "key": "spirespruce",
     "name": "Spire spruce",
     "harvest": {
@@ -15518,6 +18254,86 @@
     "misc_domains": [
       "woodcraft_weapons"
     ]
+  },
+  {
+    "biome": "nhighlands",
+    "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
+    "key": "spore_lamps",
+    "name": "Spore lamp moss",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Alien: the moss's sporophytes glow at night; a lamp-moss hollow lights a path.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "bioluminescence"
+    ]
+  },
+  {
+    "biome": "nhighlands",
+    "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
+    "key": "staghorns",
+    "name": "Staghorn fern",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "An epiphyte: a round shield clasping the bole, antler fronds hanging out of it.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "nhighlands",
+    "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
+    "key": "sun_wheels",
+    "name": "Sun-wheel",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Alien: a rosette of perfect leaf wheels; it turns to follow the light through the day.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "bioluminescence"
+    ]
+  },
+  {
+    "biome": "nhighlands",
+    "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
+    "key": "sword_ferns",
+    "name": "Sword fern",
+    "harvest": {
+      "wood": "none",
+      "edible": "['fiddleheads (cooked)']",
+      "medicinal": false,
+      "notes": "",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
   },
   {
     "biome": "nhighlands",
@@ -15544,6 +18360,25 @@
   {
     "biome": "nhighlands",
     "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
+    "key": "teal_aroids",
+    "name": "Teal aroid",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "nhighlands",
+    "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
     "key": "trumpet",
     "name": "Understory trumpet",
     "harvest": {
@@ -15551,6 +18386,25 @@
       "edible": "['young funnel']",
       "medicinal": false,
       "notes": "The furled young funnel is cooked like a green.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "nhighlands",
+    "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
+    "key": "trumpet_saplings",
+    "name": "Trumpet sapling",
+    "harvest": {
+      "wood": "none",
+      "edible": "['young funnel']",
+      "medicinal": false,
+      "notes": "",
       "fruit": "",
       "reagent": "none"
     },
@@ -15615,6 +18469,63 @@
     },
     "is_medicinal": false,
     "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "nhighlands",
+    "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
+    "key": "wood_shrubs",
+    "name": "Understorey shrubs",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "nhighlands",
+    "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
+    "key": "wood_sorrel",
+    "name": "Wood sorrel",
+    "harvest": {
+      "wood": "none",
+      "edible": "['leaves']",
+      "medicinal": false,
+      "notes": "Sour leaves.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "nhighlands",
+    "file": "biomes/nhighlands/src/50-biome-nhighlands-species.js",
+    "key": "zebra_rosettes",
+    "name": "Zebra rosette",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Alien, rare.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
     "is_reagent": false,
     "is_edible": false,
     "misc_domains": []
@@ -18477,25 +21388,6 @@
   {
     "biome": "oidong",
     "file": "biomes/oidong/src/50-biome-oidong-species.js",
-    "key": "stones",
-    "name": "Standing stones",
-    "harvest": {
-      "wood": "none",
-      "edible": "[]",
-      "medicinal": false,
-      "notes": "The valley's stones stand in threes, fives and sevens, as if set; the monks say the valley set them.",
-      "fruit": "",
-      "reagent": "none"
-    },
-    "is_medicinal": false,
-    "is_fuel": false,
-    "is_reagent": false,
-    "is_edible": false,
-    "misc_domains": []
-  },
-  {
-    "biome": "oidong",
-    "file": "biomes/oidong/src/50-biome-oidong-species.js",
     "key": "stupa",
     "name": "Stupa tree",
     "harvest": {
@@ -18770,6 +21662,27 @@
   },
   {
     "biome": "opalvalley",
+    "file": "godot/opalvalley/ov_opal_flora.gd",
+    "key": "opalbark_hero",
+    "name": "Photonic opal-bark tree",
+    "harvest": {
+      "wood": "carving timber, photonic veneer",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Fluted boulder-opal bole supporting dome-cambered jade-to-violet photonic foliage rosettes.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "opalvalley",
     "file": "biomes/opalvalley/src/50-biome-opal-species.js",
     "key": "opalpad",
     "name": "Opal lotus pad",
@@ -18804,6 +21717,44 @@
     "is_fuel": false,
     "is_reagent": false,
     "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "opalvalley",
+    "file": "godot/opalvalley/ov_opal_flora.gd",
+    "key": "ov_hyalitecushion",
+    "name": "Hyalite sinter-cushion",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Silica-sheathed alpine cushion grazed by opal tahr to maintain their shimmering guard-hair coat.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "opalvalley",
+    "file": "godot/opalvalley/ov_opal_flora.gd",
+    "key": "ov_nacrelily",
+    "name": "Opal-tarn nacre lily",
+    "harvest": {
+      "wood": "none",
+      "edible": "['starchy rhizome']",
+      "medicinal": true,
+      "notes": "Iridescent rimstone-pool lily whose root mucilage clarifies colloidal silica water.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
     "misc_domains": []
   },
   {
@@ -18844,6 +21795,27 @@
     "is_edible": false,
     "misc_domains": [
       "dyes_pigments"
+    ]
+  },
+  {
+    "biome": "opalvalley",
+    "file": "godot/opalvalley/ov_opal_flora.gd",
+    "key": "prismkrummholz",
+    "name": "Prism-bark krummholz",
+    "harvest": {
+      "wood": "fuel, aromatic resin",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Wind-twisted subalpine opal-pass scrub.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "adhesives_resins"
     ]
   },
   {
@@ -18983,6 +21955,152 @@
     "is_edible": false,
     "misc_domains": [
       "weaving_thatch_paper"
+    ]
+  },
+  {
+    "biome": "outland-gate",
+    "file": "godot/outlands_region/ol_flora.gd",
+    "key": "bore_alder",
+    "name": "Outland-Bore river alder",
+    "harvest": {
+      "wood": "timber, charcoal",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Wind-buttressed riparian alder lining the Hau-Gel river south of the Tierhounds' Narrows toll wall.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "outland-gate",
+    "file": "godot/outlands_region/ol_flora.gd",
+    "key": "fieldweed",
+    "name": "Silkhead terrace fieldweed",
+    "harvest": {
+      "wood": "fodder",
+      "edible": "['parched seeds']",
+      "medicinal": false,
+      "notes": "Hardy pioneer herb along Silkhead caravan paddocks and Hau-Gel irrigation ditches.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "outland-gate",
+    "file": "godot/outlands_region/ol_flora.gd",
+    "key": "gate_larch",
+    "name": "Outland-Bore flagged larch",
+    "harvest": {
+      "wood": "rot-proof gate timber, tanbark",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Deciduous wind-sheared larch above the Narrows gap; dense heartwood timbers lock the Tierhounds' water-gate sluices.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "tannins_leather",
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "outland-gate",
+    "file": "godot/outlands_region/ol_flora.gd",
+    "key": "gate_pleatcol_straggler",
+    "name": "Narrows straggler pleat-column",
+    "harvest": {
+      "wood": "none",
+      "edible": "['tapped cistern water']",
+      "medicinal": false,
+      "notes": "Solitary Outlands fungoid water-column established down-wind of the gap from spores carried on the Outland Bore.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "outland-gate",
+    "file": "godot/outlands_region/ol_flora.gd",
+    "key": "katabatic_pine",
+    "name": "Katabatic gorge pine",
+    "harvest": {
+      "wood": "structural timber, pitch",
+      "edible": "['pine nuts']",
+      "medicinal": false,
+      "notes": "Flagged north-leaning conifer anchored in granite joints against 100 km/h Outland Bore gales.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "adhesives_resins",
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "outland-gate",
+    "file": "godot/outlands_region/ol_flora.gd",
+    "key": "narrows_reed",
+    "name": "Water-gate reed",
+    "harvest": {
+      "wood": "thatch, basketry",
+      "edible": "['young shoots']",
+      "medicinal": false,
+      "notes": "Dense river-margin reed beds flanking the Tierhounds' water-gate arches.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "weaving_thatch_paper"
+    ]
+  },
+  {
+    "biome": "outland-gate",
+    "file": "godot/outlands_region/ol_flora.gd",
+    "key": "threshold_mulberry",
+    "name": "Threshold silk-mulberry",
+    "harvest": {
+      "wood": "bow wood",
+      "edible": "['mulberries']",
+      "medicinal": false,
+      "notes": "Nectar-bearing gorge tree at the Silkhead threshold feeding gate-silk-spider prey insects.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "textiles_cordage",
+      "woodcraft_weapons"
     ]
   },
   {
@@ -19727,6 +22845,82 @@
   },
   {
     "biome": "paintedhighlands",
+    "file": "biomes/paintedhighlands/src/41-biome-painted-bloom.js",
+    "key": "embermallow",
+    "name": "Ember mallow",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Spring superbloom flower (globe mallow).",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "paintedhighlands",
+    "file": "biomes/paintedhighlands/src/41-biome-painted-bloom.js",
+    "key": "guanacofoot",
+    "name": "Guanaco foot",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Spring superbloom flower (pata de guanaco (the Atacama)).",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "paintedhighlands",
+    "file": "biomes/paintedhighlands/src/41-biome-painted-bloom.js",
+    "key": "meltdandelion",
+    "name": "Melt dandelion",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Spring superbloom flower (desert dandelion).",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "paintedhighlands",
+    "file": "biomes/paintedhighlands/src/41-biome-painted-bloom.js",
+    "key": "paintbrush",
+    "name": "Painter's brush",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "The Painted Men's medicine (spring bloom flower: Indian paintbrush (the Painted Men's medicine)).",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "paintedhighlands",
     "file": "biomes/paintedhighlands/src/50-biome-painted-species.js",
     "key": "rabbitbrush",
     "name": "Gold rabbitbrush",
@@ -19749,6 +22943,25 @@
   },
   {
     "biome": "paintedhighlands",
+    "file": "biomes/paintedhighlands/src/41-biome-painted-bloom.js",
+    "key": "ravenspike",
+    "name": "Raven spike",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Spring superbloom flower (blazing star).",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "paintedhighlands",
     "file": "biomes/paintedhighlands/src/50-biome-painted-species.js",
     "key": "sage",
     "name": "Plateau sage",
@@ -19762,6 +22975,82 @@
     },
     "is_medicinal": true,
     "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "paintedhighlands",
+    "file": "biomes/paintedhighlands/src/41-biome-painted-bloom.js",
+    "key": "scarletbeard",
+    "name": "Scarlet beardtongue",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Spring superbloom flower (penstemon).",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "paintedhighlands",
+    "file": "biomes/paintedhighlands/src/41-biome-painted-bloom.js",
+    "key": "skylupin",
+    "name": "Sky lupin",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Spring superbloom flower (lupin (Great Basin)).",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "paintedhighlands",
+    "file": "biomes/paintedhighlands/src/41-biome-painted-bloom.js",
+    "key": "snowprimrose",
+    "name": "Snow primrose",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Spring superbloom flower (evening primrose).",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "paintedhighlands",
+    "file": "biomes/paintedhighlands/src/41-biome-painted-bloom.js",
+    "key": "stripedaisy",
+    "name": "Stripe daisy",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Spring superbloom flower (Namaqualand daisy).",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
     "is_reagent": false,
     "is_edible": false,
     "misc_domains": []
@@ -20473,6 +23762,25 @@
     "misc_domains": [
       "woodcraft_weapons"
     ]
+  },
+  {
+    "biome": "rift",
+    "file": "biomes/rift/src/50-biome-rift-species.js",
+    "key": "ballvine",
+    "name": "Ball vine",
+    "harvest": {
+      "wood": "none",
+      "edible": "['ballmelons']",
+      "medicinal": false,
+      "notes": "Ribbed green melons over the rocks, yellow-fleshed; a few lie split open on the vine.",
+      "fruit": "generic_fruit_ballmelon",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
   },
   {
     "biome": "rift",
@@ -22075,25 +25383,6 @@
   {
     "biome": "ringisles",
     "file": "biomes/ringisles/src/50-biome-ringisles-species.js",
-    "key": "stone",
-    "name": "Stones and coral rubble",
-    "harvest": {
-      "wood": "none",
-      "edible": "[]",
-      "medicinal": false,
-      "notes": "",
-      "fruit": "",
-      "reagent": "none"
-    },
-    "is_medicinal": false,
-    "is_fuel": false,
-    "is_reagent": false,
-    "is_edible": false,
-    "misc_domains": []
-  },
-  {
-    "biome": "ringisles",
-    "file": "biomes/ringisles/src/50-biome-ringisles-species.js",
     "key": "strandpandan",
     "name": "Strand pandanus",
     "harvest": {
@@ -22662,6 +25951,25 @@
   },
   {
     "biome": "sedesert",
+    "file": "biomes/sedesert/stations/bowl/66-biome-sedesert-halo.js",
+    "key": "bowlsaltbush",
+    "name": "Saltbush",
+    "harvest": {
+      "wood": "fuel",
+      "edible": "['leaves (salty greens)']",
+      "medicinal": false,
+      "notes": "Grazing; the leaves eaten as salty greens.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "sedesert",
     "file": "biomes/sedesert/src/50-biome-sedesert-species.js",
     "key": "candelabra",
     "name": "Giant candelabra",
@@ -22764,6 +26072,44 @@
   },
   {
     "biome": "sedesert",
+    "file": "biomes/sedesert/stations/mantis/57-biome-sedesert-forest.js",
+    "key": "cucumber",
+    "name": "Cucumber tree",
+    "harvest": {
+      "wood": "none",
+      "edible": "['stored water (famine)']",
+      "medicinal": false,
+      "notes": "Dendrosicyos: the swollen trunk is cut for fodder in a drought.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "sedesert",
+    "file": "biomes/sedesert/stations/bowl/66-biome-sedesert-halo.js",
+    "key": "deltabloom",
+    "name": "Delta blooms",
+    "harvest": {
+      "wood": "none",
+      "edible": "['nectar']",
+      "medicinal": false,
+      "notes": "",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "sedesert",
     "file": "biomes/sedesert/src/50-biome-sedesert-species.js",
     "key": "dragon",
     "name": "Dragon tree",
@@ -22827,6 +26173,46 @@
   },
   {
     "biome": "sedesert",
+    "file": "biomes/sedesert/stations/mantis/57-biome-sedesert-forest.js",
+    "key": "figv",
+    "name": "Mantis fig",
+    "harvest": {
+      "wood": "none (one tree is a grove)",
+      "edible": "['figs']",
+      "medicinal": true,
+      "notes": "Ficus vasta of Socotra's wadis: a fig tree is the village's shade and meeting place; the figs eaten fresh and dried, the latex a wart salve.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "adhesives_resins"
+    ]
+  },
+  {
+    "biome": "sedesert",
+    "file": "biomes/sedesert/stations/bowl/66-biome-sedesert-halo.js",
+    "key": "glasswort",
+    "name": "Glasswort",
+    "harvest": {
+      "wood": "none",
+      "edible": "['young shoots (sea asparagus)','seed oil']",
+      "medicinal": false,
+      "notes": "Salicornia: the vegetable in spring, an oil seed in autumn, when it turns crimson.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "sedesert",
     "file": "biomes/sedesert/src/50-biome-sedesert-species.js",
     "key": "hoodia",
     "name": "Hoodia",
@@ -22843,6 +26229,27 @@
     "is_reagent": false,
     "is_edible": true,
     "misc_domains": []
+  },
+  {
+    "biome": "sedesert",
+    "file": "biomes/sedesert/stations/mantis/57-biome-sedesert-forest.js",
+    "key": "incense",
+    "name": "Socotran frankincense",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Boswellia: the resin tapped from the papery bark is the incense the Izani merchant houses came for; a medicine for the lungs.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "adhesives_resins"
+    ]
   },
   {
     "biome": "sedesert",
@@ -22888,6 +26295,29 @@
   },
   {
     "biome": "sedesert",
+    "file": "biomes/sedesert/stations/steppe/59-biome-sedesert-steppe.js",
+    "key": "myrrh",
+    "name": "Myrrh",
+    "harvest": {
+      "wood": "none (thorny)",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Commiphora: the resin bled from the peeling bark is myrrh, the merchant houses' second trade; a wound wash and an incense.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "adhesives_resins",
+      "dyes_pigments",
+      "hygiene_sunscreen"
+    ]
+  },
+  {
+    "biome": "sedesert",
     "file": "biomes/sedesert/src/50-biome-sedesert-species.js",
     "key": "palm",
     "name": "Wadi palm",
@@ -22928,6 +26358,27 @@
   },
   {
     "biome": "sedesert",
+    "file": "biomes/sedesert/stations/mantis/57-biome-sedesert-forest.js",
+    "key": "pom",
+    "name": "Socotran pomegranate",
+    "harvest": {
+      "wood": "fuel",
+      "edible": "['fruit (sour)']",
+      "medicinal": true,
+      "notes": "Punica protopunica: the sour fruit and the rind, a dye and a medicine for the gut.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "dyes_pigments"
+    ]
+  },
+  {
+    "biome": "sedesert",
     "file": "biomes/sedesert/src/50-biome-sedesert-species.js",
     "key": "puya",
     "name": "Giant puya",
@@ -22963,6 +26414,27 @@
     "is_reagent": false,
     "is_edible": false,
     "misc_domains": []
+  },
+  {
+    "biome": "sedesert",
+    "file": "biomes/sedesert/stations/bowl/66-biome-sedesert-halo.js",
+    "key": "rankgrass",
+    "name": "Rank grass",
+    "harvest": {
+      "wood": "thatch",
+      "edible": "['seed (ground)']",
+      "medicinal": false,
+      "notes": "Blue-grey tussocks on the delta's silt.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "weaving_thatch_paper"
+    ]
   },
   {
     "biome": "sedesert",
@@ -23028,6 +26500,46 @@
   },
   {
     "biome": "sedesert",
+    "file": "biomes/sedesert/stations/bowl/66-biome-sedesert-halo.js",
+    "key": "saltreed",
+    "name": "Salt reed",
+    "harvest": {
+      "wood": "thatch, mats",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Phragmites in brackish water.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "weaving_thatch_paper"
+    ]
+  },
+  {
+    "biome": "sedesert",
+    "file": "biomes/sedesert/stations/bowl/66-biome-sedesert-halo.js",
+    "key": "saxaul",
+    "name": "Saxaul",
+    "harvest": {
+      "wood": "the densest firewood there is; charcoal",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Haloxylon of the salt deserts: a fire of it burns all night.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "sedesert",
     "file": "biomes/sedesert/src/50-biome-sedesert-species.js",
     "key": "spinifex",
     "name": "Spinifex",
@@ -23047,6 +26559,67 @@
       "adhesives_resins",
       "weaving_thatch_paper",
       "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "sedesert",
+    "file": "biomes/sedesert/stations/mantis/57-biome-sedesert-forest.js",
+    "key": "sterc",
+    "name": "Socotran sterculia",
+    "harvest": {
+      "wood": "soft (floats, carved)",
+      "edible": "['seeds (roasted)']",
+      "medicinal": false,
+      "notes": "Sterculia africana: the bark peels silver and pink; the roasted seeds are eaten.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "sedesert",
+    "file": "biomes/sedesert/stations/bowl/66-biome-sedesert-halo.js",
+    "key": "tamarisk",
+    "name": "Tamarisk",
+    "harvest": {
+      "wood": "timber, fuel",
+      "edible": "['manna (the scale insects\\' sweet secretion on the twigs)']",
+      "medicinal": false,
+      "notes": "Salt crystals on the leaves; the manna is a sweetener.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "sedesert",
+    "file": "biomes/sedesert/stations/steppe/59-biome-sedesert-steppe.js",
+    "key": "thorn",
+    "name": "Umbrella thorn",
+    "harvest": {
+      "wood": "fuel, posts, fencing (the thorns)",
+      "edible": "['pods (fodder)']",
+      "medicinal": true,
+      "notes": "Vachellia tortilis: the browse of the steppe; the gum a sweet and a glue; the bark a tan.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "adhesives_resins"
     ]
   },
   {
@@ -23543,6 +27116,44 @@
   },
   {
     "biome": "shighlands",
+    "file": "biomes/shighlands/stations/conifers/62-biome-shigh-conifers.js",
+    "key": "coiljuniper",
+    "name": "Coil juniper",
+    "harvest": {
+      "wood": "fuel (dense, slow)",
+      "edible": "['berries (flavouring)']",
+      "medicinal": true,
+      "notes": "The berries are steeped as a bitter; the wood is the herders' fire.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "shighlands",
+    "file": "biomes/shighlands/stations/conifers/62-biome-shigh-conifers.js",
+    "key": "cone",
+    "name": "Fallen spiral cones",
+    "harvest": {
+      "wood": "fuel",
+      "edible": "['seeds']",
+      "medicinal": false,
+      "notes": "Gathered for their nuts, then burned: they flare in a spiral.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "shighlands",
     "file": "biomes/shighlands/src/50-biome-shigh-species.js",
     "key": "coral",
     "name": "Coral coil-shrub",
@@ -23596,6 +27207,44 @@
     "is_fuel": false,
     "is_reagent": false,
     "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "shighlands",
+    "file": "biomes/shighlands/stations/ordeal/62-biome-shigh-ordeal.js",
+    "key": "dome",
+    "name": "Spiral cushion",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "A dome of rosettes packed in the two crossing spiral families; a century to grow a metre.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "shighlands",
+    "file": "biomes/shighlands/stations/conifers/62-biome-shigh-conifers.js",
+    "key": "dwarf",
+    "name": "Dwarf whorl-heath",
+    "harvest": {
+      "wood": "none",
+      "edible": "['berries']",
+      "medicinal": false,
+      "notes": "Leaves in tight whorls up every shoot.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
     "misc_domains": []
   },
   {
@@ -23678,6 +27327,48 @@
   },
   {
     "biome": "shighlands",
+    "file": "biomes/shighlands/stations/conifers/62-biome-shigh-conifers.js",
+    "key": "helixfir",
+    "name": "Helix fir",
+    "harvest": {
+      "wood": "timber (straight: poles, roof trees)",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "The only straight timber of the Wall's top: hauled down for the cloud-forest towns' roof trees.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "shighlands",
+    "file": "biomes/shighlands/stations/shumar/62-biome-shigh-shumar.js",
+    "key": "helixpoplar",
+    "name": "Helix poplar",
+    "harvest": {
+      "wood": "straight canyon rafters, roof poles, fuel",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "The tall riparian timber of Shumar: grown along every snowmelt gorge floor.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "shighlands",
     "file": "biomes/shighlands/src/50-biome-shigh-species.js",
     "key": "lichen",
     "name": "Rosette lichen",
@@ -23734,6 +27425,28 @@
     "is_reagent": false,
     "is_edible": false,
     "misc_domains": []
+  },
+  {
+    "biome": "shighlands",
+    "file": "biomes/shighlands/stations/conifers/62-biome-shigh-conifers.js",
+    "key": "ropepine",
+    "name": "Rope pine",
+    "harvest": {
+      "wood": "timber (it splits along its twist: turned and coopered work), resin",
+      "edible": "['seeds (the cones\\' pine nuts)']",
+      "medicinal": true,
+      "notes": "The cones take three years on the tree; their nuts are the station's winter food. The resin is a wound pitch.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "adhesives_resins",
+      "woodcraft_weapons"
+    ]
   },
   {
     "biome": "shighlands",
@@ -23820,6 +27533,25 @@
   },
   {
     "biome": "shighlands",
+    "file": "biomes/shighlands/stations/ordeal/62-biome-shigh-ordeal.js",
+    "key": "snail",
+    "name": "Snail-shell rosette",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Fleshy bloom-dusted leaves winding up a narrowing cone in the basalt scree.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "shighlands",
     "file": "biomes/shighlands/src/50-biome-shigh-species.js",
     "key": "spear",
     "name": "Braid spears",
@@ -23841,6 +27573,25 @@
   },
   {
     "biome": "shighlands",
+    "file": "biomes/shighlands/stations/shumar/62-biome-shigh-shumar.js",
+    "key": "spiralsage",
+    "name": "Whorl-wormwood",
+    "harvest": {
+      "wood": "tinder",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Aromatic silvery-grey steppe subshrub whose feathery shoots spiral at the golden angle; steeped as a bitter tonic.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "shighlands",
     "file": "biomes/shighlands/src/50-biome-shigh-species.js",
     "key": "sundew",
     "name": "Sundew coils",
@@ -23859,6 +27610,25 @@
     "misc_domains": [
       "hygiene_sunscreen"
     ]
+  },
+  {
+    "biome": "shighlands",
+    "file": "biomes/shighlands/stations/ordeal/62-biome-shigh-ordeal.js",
+    "key": "thornwhorl",
+    "name": "Thorn-whorl cushion",
+    "harvest": {
+      "wood": "fuel (resinous winter hearth fuel)",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Spiny tragacanth cushion with pale straw-ivory thorns in Fibonacci spirals and crimson-violet calyxes.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
   },
   {
     "biome": "shighlands",
@@ -23915,6 +27685,27 @@
     },
     "is_medicinal": false,
     "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "shighlands",
+    "file": "biomes/shighlands/stations/shumar/62-biome-shigh-shumar.js",
+    "key": "whorlapricot",
+    "name": "Twist-apricot",
+    "harvest": {
+      "wood": "hard carving wood, fuel",
+      "edible": "['apricots','sweet kernels']",
+      "medicinal": true,
+      "notes": "Wild canyon ancestor of the Shumari terrace orchards; dried apricots and kernels keep through winter.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
     "is_reagent": false,
     "is_edible": true,
     "misc_domains": [
@@ -23989,7 +27780,7 @@
     "biome": "shroudhills",
     "file": "biomes/shroudhills/src/21-shroudhills-species.js",
     "key": "covehibiscus",
-    "name": "Matron\\",
+    "name": "Matron's Bast-Hibiscus",
     "harvest": {
       "wood": "bast, knees, fuel",
       "edible": "[]",
@@ -26201,6 +29992,305 @@
     ]
   },
   {
+    "biome": "stalker-gate",
+    "file": "godot/catch_twins_bowl/bc_region_look.gd",
+    "key": "frostlichen",
+    "name": "Horst frost-lichen",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Highest-altitude crustose lichen ascending the Stalker Range horsts up to the <0.6 atm hypoxic lethal line.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "stalker-gate",
+    "file": "godot/catch_twins_bowl/bc_region_look.gd",
+    "key": "krumm",
+    "name": "Gate krummholz",
+    "harvest": {
+      "wood": "fuel (wayhouse hearth firewood)",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Downwind-flagged woody scrub hugging headwall lee pockets to +2,900 m; sole firewood of the Kept Wayhouses.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "stalker-gate",
+    "file": "godot/catch_twins_bowl/bc_region_look.gd",
+    "key": "rimefern",
+    "name": "Vapora rime-fern",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Grows strictly on Lake Vapora's steam-freeze condensate line; steeped fronds relieve altitude cough.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "dyes_pigments"
+    ]
+  },
+  {
+    "biome": "stalker-gate",
+    "file": "godot/catch_twins_bowl/bc_region_look.gd",
+    "key": "screeweed",
+    "name": "Live-talus scree weed",
+    "harvest": {
+      "wood": "cordage",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Re-rooting runner stabilizing active graben talus cones ridden by scree-runner hexapods.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "textiles_cordage"
+    ]
+  },
+  {
+    "biome": "stalker-gate",
+    "file": "godot/catch_twins_bowl/bc_region_look.gd",
+    "key": "shearmoss",
+    "name": "Boulder shear-cushion",
+    "harvest": {
+      "wood": "tinder, insulation",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Hard siliceous cushion restricted to aerodynamic wind-shadows behind defile boulders.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "hygiene_sunscreen"
+    ]
+  },
+  {
+    "biome": "stalker-gate",
+    "file": "godot/catch_twins_bowl/bc_region_look.gd",
+    "key": "sintermat",
+    "name": "Vapora thermal sinter-mat",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Temperature-banded thermophilic biofilm carpeting Lake Vapora's 40 C sinter aprons, foraged by Vapora waders.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "dyes_pigments"
+    ]
+  },
+  {
+    "biome": "stalker-gate",
+    "file": "godot/catch_twins_bowl/bc_region_look.gd",
+    "key": "slotgrass",
+    "name": "Venturi whistling-grass",
+    "harvest": {
+      "wood": "thatch",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Triangular-bladed tussock in pass pinches whose acoustic hum pitches up ahead of katabatic gale surges.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "weaving_thatch_paper"
+    ]
+  },
+  {
+    "biome": "steaming-seamounts",
+    "file": "godot/nw_arch_region/na_shared_flora.gd",
+    "key": "brucitecushion",
+    "name": "Brucite vent-cushion",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Alkaline-tolerant pH 11.5 Lost-City seep cushion; crushed paste neutralizes acid burns.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "steaming-seamounts",
+    "file": "godot/nw_arch_region/na_shared_flora.gd",
+    "key": "curtain_frond",
+    "name": "Proton-gradient curtain wall",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Chemolithotrophic living wall spanning pH 2.4 acid solfatara and pH 11.5 serpentinite confluences; black Fe-Ni sulfide crust on one face, white brucite on the other.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": true,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "steaming-seamounts",
+    "file": "godot/nw_arch_region/na_shared_flora.gd",
+    "key": "lavaleaf",
+    "name": "Surtseyan warm-scoria leaf",
+    "harvest": {
+      "wood": "none",
+      "edible": "['steamed fleshy leaves']",
+      "medicinal": false,
+      "notes": "Succulent pioneer colonizing newly emerged black tephra aprons around ash-brooder nesting sands.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "steaming-seamounts",
+    "file": "godot/nw_arch_region/na_shared_flora.gd",
+    "key": "limeshelf",
+    "name": "Aragonite vent-bracket",
+    "harvest": {
+      "wood": "lime mortar flux",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Carbonate-crusted native fungoid bracket on warm seamount cliffs.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "steaming-seamounts",
+    "file": "godot/nw_arch_region/na_shared_flora.gd",
+    "key": "scoriafern",
+    "name": "Fumarole scoria-fern",
+    "harvest": {
+      "wood": "none",
+      "edible": "['boiled fiddleheads']",
+      "medicinal": false,
+      "notes": "Steam-bathed fern ringing Surtseyan caldera vents.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "steaming-seamounts",
+    "file": "godot/nw_arch_region/na_shared_flora.gd",
+    "key": "shoalkelp",
+    "name": "Laze-shoal subtidal kelp",
+    "harvest": {
+      "wood": "potash kiln-ash",
+      "edible": "['dried kombu blades']",
+      "medicinal": false,
+      "notes": "Macrotidal kelp forest anchoring steaming seamount shoals; burned for potash and iodine.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": true,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "steaming-seamounts",
+    "file": "godot/nw_arch_region/na_shared_flora.gd",
+    "key": "steamfan",
+    "name": "Seamount radiator steam-fan",
+    "harvest": {
+      "wood": "none",
+      "edible": "['pooled base wax']",
+      "medicinal": false,
+      "notes": "Coastal cousin of the Stills venting geothermal heat into damp marine trade winds.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "steaming-seamounts",
+    "file": "godot/nw_arch_region/na_shared_flora.gd",
+    "key": "tsunamipandan",
+    "name": "Stilt-buttress tsunami pandan",
+    "harvest": {
+      "wood": "stilt poles, woven thatch",
+      "edible": "['boiled pandan keys']",
+      "medicinal": false,
+      "notes": "Deeply guyed coastal screwpine surviving Surtseyan wave wash.",
+      "fruit": "generic_fruit_pandan",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "dyes_pigments",
+      "hygiene_sunscreen",
+      "weaving_thatch_paper"
+    ]
+  },
+  {
     "biome": "swbay",
     "file": "biomes/swbay/src/50-biome-swbay-species.js",
     "key": "baobab",
@@ -26752,7 +30842,7 @@
       "wood": "none",
       "edible": "[]",
       "medicinal": false,
-      "notes": "stone-clasping roots and a crown of teal tentacles: the tufts on the pillars\\",
+      "notes": "stone-clasping roots and a crown of teal tentacles: the tufts on the pillars' tops in refs/01; on fallen blocks below",
       "fruit": "",
       "reagent": "none"
     },
@@ -26765,13 +30855,13 @@
   {
     "biome": "swhighlands",
     "file": "biomes/swhighlands/src/50-biome-swhighlands-species.js",
-    "key": "beadcone",
-    "name": "Bead cone",
+    "key": "banded_coral",
+    "name": "Banded coral",
     "harvest": {
       "wood": "none",
       "edible": "[]",
       "medicinal": false,
-      "notes": "spongy flesh; the gold eggs are an insect\\",
+      "notes": "a succulent coral shrub, pink and black banded",
       "fruit": "",
       "reagent": "none"
     },
@@ -26779,6 +30869,44 @@
     "is_fuel": false,
     "is_reagent": false,
     "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "swhighlands",
+    "file": "biomes/swhighlands/src/50-biome-swhighlands-species.js",
+    "key": "bead_coral",
+    "name": "Bead coral",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "magenta branching arms beaded white over a dark central sphere (refs/20 D)",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "swhighlands",
+    "file": "biomes/swhighlands/src/50-biome-swhighlands-species.js",
+    "key": "beadcone",
+    "name": "Bead cone",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "spongy flesh; the gold eggs are an insect's nursery, not fruit",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
     "misc_domains": [
       "hygiene_sunscreen"
     ]
@@ -26790,7 +30918,7 @@
     "name": "Bottle brush",
     "harvest": {
       "wood": "fuel",
-      "edible": "[]",
+      "edible": "['trunk water (cut)']",
       "medicinal": false,
       "notes": "a swollen water-storing trunk under a blue-green bristle crown, on the dry-summer sunny spurs",
       "fruit": "",
@@ -26798,6 +30926,84 @@
     },
     "is_medicinal": false,
     "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "swhighlands",
+    "file": "biomes/swhighlands/src/50-biome-swhighlands-species.js",
+    "key": "bulb_heath",
+    "name": "Bulb heath",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "the bulbs store water; their eyespot pores read the light",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "bioluminescence"
+    ]
+  },
+  {
+    "biome": "swhighlands",
+    "file": "biomes/swhighlands/src/50-biome-swhighlands-species.js",
+    "key": "club_moss",
+    "name": "Club-moss",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "swhighlands",
+    "file": "biomes/swhighlands/src/50-biome-swhighlands-species.js",
+    "key": "cushion_sponge",
+    "name": "Cushion sponge",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "dark green lumpy mounds of a spongy fungoid with its green partner: the shrubs of refs/01",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "swhighlands",
+    "file": "biomes/swhighlands/src/50-biome-swhighlands-species.js",
+    "key": "glass_leaf",
+    "name": "Glass leaf",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "twisted translucent blue-green leaves, frost-proof (4-5.5 km)",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
     "is_reagent": false,
     "is_edible": false,
     "misc_domains": []
@@ -26809,7 +31015,7 @@
     "name": "Lattice oak",
     "harvest": {
       "wood": "timber",
-      "edible": "[]",
+      "edible": "['parasol fruit']",
       "medicinal": false,
       "notes": "the cords split into long strong lengths; the blue parasol fruits are eaten fresh (PLAN.md section 3)",
       "fruit": "",
@@ -26826,13 +31032,127 @@
   {
     "biome": "swhighlands",
     "file": "biomes/swhighlands/src/50-biome-swhighlands-species.js",
-    "key": "pillarcap",
-    "name": "Pillar cap",
+    "key": "log_crust",
+    "name": "Log crust",
     "harvest": {
       "wood": "none",
       "edible": "[]",
       "medicinal": false,
+      "notes": "the decay layer: teal-and-gold plates and orange shelves on the dead cords",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "swhighlands",
+    "file": "biomes/swhighlands/src/50-biome-swhighlands-species.js",
+    "key": "native_moss",
+    "name": "Native moss",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "swhighlands",
+    "file": "biomes/swhighlands/src/50-biome-swhighlands-species.js",
+    "key": "pillarcap",
+    "name": "Pillar cap",
+    "harvest": {
+      "wood": "none",
+      "edible": "['bulb fruit']",
+      "medicinal": false,
       "notes": "alone on the crests: each bald is the clearing under one cap",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "swhighlands",
+    "file": "biomes/swhighlands/src/50-biome-swhighlands-species.js",
+    "key": "ridge_turf",
+    "name": "Ridge turf",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "swhighlands",
+    "file": "biomes/swhighlands/src/50-biome-swhighlands-species.js",
+    "key": "rim_turf",
+    "name": "Rim turf (the green floor between the pillars)",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "swhighlands",
+    "file": "biomes/swhighlands/src/50-biome-swhighlands-species.js",
+    "key": "torch_spike",
+    "name": "Torch spike",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "red flower spikes over a rosette of strap leaves: the tableland's spring colour",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "swhighlands",
+    "file": "biomes/swhighlands/src/50-biome-swhighlands-species.js",
+    "key": "tube_shrub",
+    "name": "Tube shrub (a fungoid shrub of open tubes)",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "the understorey of the treeline woods",
       "fruit": "",
       "reagent": "none"
     },
@@ -27441,6 +31761,25 @@
     "misc_domains": [
       "woodcraft_weapons"
     ]
+  },
+  {
+    "biome": "swlowlands",
+    "file": "biomes/swlowlands/src/50-biome-swlowlands-species.js",
+    "key": "toyon",
+    "name": "Toyon",
+    "harvest": {
+      "wood": "none",
+      "edible": "['berries (cooked)']",
+      "medicinal": true,
+      "notes": "Red berries at the tips, as the madrone has them.",
+      "fruit": "generic_fruit_madrone",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
   },
   {
     "biome": "swlowlands",
@@ -31724,6 +36063,28 @@
   },
   {
     "biome": "xanadu",
+    "file": "biomes/xanadu/stations/ranges/87-host-ranges.js",
+    "key": "agatepine",
+    "name": "Agate pine",
+    "harvest": {
+      "wood": "timber, resin",
+      "edible": "['pine nuts']",
+      "medicinal": true,
+      "notes": "The banded heartwood is the Vale's finest carving wood; the resin is a salve.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "adhesives_resins",
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "xanadu",
     "file": "biomes/xanadu/src/50-biome-xanadu-species.js",
     "key": "agatetree",
     "name": "Agate tree",
@@ -31939,6 +36300,27 @@
   },
   {
     "biome": "xanadu",
+    "file": "godot/xanadu/xa_oriental_flora.gd",
+    "key": "chrysanthemum",
+    "name": "Braided-jade flame chrysanthemum-tree",
+    "harvest": {
+      "wood": "cabinetry timber",
+      "edible": "['petal tea']",
+      "medicinal": true,
+      "notes": "Orientalist candelabra tree whose saffron-cinnabar petal whorls are dried for Erewhon court cooling teas.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "xanadu",
     "file": "biomes/xanadu/src/50-biome-xanadu-species.js",
     "key": "cloudfern",
     "name": "Cloud tree-fern",
@@ -32042,6 +36424,25 @@
   },
   {
     "biome": "xanadu",
+    "file": "biomes/xanadu/stations/ranges/87-host-ranges.js",
+    "key": "dwarfwillow",
+    "name": "Dwarf frost willow",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "The bark is chewed for pain, as the frost willow's.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "xanadu",
     "file": "biomes/xanadu/src/50-biome-xanadu-species.js",
     "key": "emberpalm",
     "name": "Ember palm",
@@ -32118,6 +36519,25 @@
     "is_fuel": false,
     "is_reagent": false,
     "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "xanadu",
+    "file": "godot/xanadu/xa_oriental_flora.gd",
+    "key": "frostlantern",
+    "name": "Subnival glasshouse frost-lantern",
+    "harvest": {
+      "wood": "none",
+      "edible": "['tart stem pith']",
+      "medicinal": true,
+      "notes": "Translucent pagoda-bract alpine giant (Rheum nobile analogue) on Xanadu's ET/EF ranges; root tonic warms frostbite.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
     "misc_domains": []
   },
   {
@@ -32326,6 +36746,28 @@
   },
   {
     "biome": "xanadu",
+    "file": "biomes/xanadu/stations/ranges/87-host-ranges.js",
+    "key": "mistspruce",
+    "name": "Mist spruce",
+    "harvest": {
+      "wood": "timber",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Straight, light and resinous: the ranges' building timber.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "bioluminescence",
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "xanadu",
     "file": "biomes/xanadu/src/50-biome-xanadu-species.js",
     "key": "moss",
     "name": "Moss",
@@ -32383,6 +36825,28 @@
   },
   {
     "biome": "xanadu",
+    "file": "godot/xanadu/xa_oriental_flora.gd",
+    "key": "pagodabell",
+    "name": "Lacquer pagoda-bell tree",
+    "harvest": {
+      "wood": "turnery timber, resin",
+      "edible": "['nectar bells']",
+      "medicinal": false,
+      "notes": "Tiered bell-canopy tree frequented by silken cloud-gibbons and imperial peafowl.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "adhesives_resins",
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "xanadu",
     "file": "biomes/xanadu/src/50-biome-xanadu-species.js",
     "key": "parrotia",
     "name": "Persian ironwood",
@@ -32399,6 +36863,28 @@
     "is_reagent": false,
     "is_edible": false,
     "misc_domains": []
+  },
+  {
+    "biome": "xanadu",
+    "file": "godot/xanadu/xa_oriental_flora.gd",
+    "key": "peacockfan",
+    "name": "Cobalt-filigree peacock-fan tree",
+    "harvest": {
+      "wood": "instrument tonewood",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Porcelain-barked orientalist fan tree whose cobalt-and-amber fronds yield blue-gold court pigment.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "dyes_pigments",
+      "woodcraft_weapons"
+    ]
   },
   {
     "biome": "xanadu",
@@ -32496,6 +36982,68 @@
     "is_reagent": false,
     "is_edible": true,
     "misc_domains": [
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "xanadu",
+    "file": "godot/xanadu/xa_oriental_flora.gd",
+    "key": "royalmusa",
+    "name": "Royal amethyst-and-saffron plantain",
+    "harvest": {
+      "wood": "pseudostem bast fibre",
+      "edible": "['saffron-horn plantains']",
+      "medicinal": false,
+      "notes": "Ornamental and orchard musa of warm low-elevation Xanadu gorges.",
+      "fruit": "generic_fruit_banana",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "textiles_cordage"
+    ]
+  },
+  {
+    "biome": "xanadu",
+    "file": "godot/xanadu/xa_oriental_flora.gd",
+    "key": "salinechalice",
+    "name": "Shore bottle-caudex saline chalice",
+    "harvest": {
+      "wood": "none",
+      "edible": "['filtered caudex water']",
+      "medicinal": true,
+      "notes": "Dichotomous halophyte candelabra on Xanadu's arid rain-shadow benches.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "xanadu",
+    "file": "godot/xanadu/xa_oriental_flora.gd",
+    "key": "silkparasol",
+    "name": "Painted-silk parasol tree",
+    "harvest": {
+      "wood": "lacquerware core timber",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Broad silk-ribbed canopy parasol shading Pleasure-Dome garden walks.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "textiles_cordage",
       "woodcraft_weapons"
     ]
   },
@@ -32641,6 +37189,27 @@
   },
   {
     "biome": "xanadu",
+    "file": "godot/xanadu/xa_oriental_flora.gd",
+    "key": "windbonsai",
+    "name": "Petrified-agate cliff wind-bonsai",
+    "harvest": {
+      "wood": "incense heartwood, carving",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Contorted Huangshan-style treeline krummholz on karst crags and White Gills breath-shelves.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "xanadu",
     "file": "biomes/xanadu/src/50-biome-xanadu-species.js",
     "key": "wingnut",
     "name": "Caucasian wingnut",
@@ -32700,5 +37269,100 @@
     "misc_domains": [
       "woodcraft_weapons"
     ]
+  },
+  {
+    "biome": "xanadu",
+    "file": "godot/xanadu/xa_oriental_flora.gd",
+    "key": "xa_chalicebloom",
+    "name": "Turquoise-cinnabar organ chalice",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Fluted psychedelic floor chalice whose dew-cup essence is steeped in court incense.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "xanadu",
+    "file": "godot/xanadu/xa_oriental_flora.gd",
+    "key": "xa_frostcushion",
+    "name": "Ice-lotus alpine frost-cushion",
+    "harvest": {
+      "wood": "fuel (dried turf)",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Subnival star-cupped cushion grazed by golden takin and frost-trunkers.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "xanadu",
+    "file": "godot/xanadu/xa_oriental_flora.gd",
+    "key": "xa_jewelbells",
+    "name": "Jewel-bell mushroom drift",
+    "harvest": {
+      "wood": "none",
+      "edible": "['parboiled caps']",
+      "medicinal": false,
+      "notes": "Faintly luminescent forest-floor club and bell fungi lighting mossy cloud-gibbon hollows at dusk.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "xanadu",
+    "file": "godot/xanadu/xa_oriental_flora.gd",
+    "key": "xa_rainbowfern",
+    "name": "Iridescent peacock-fern",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Selaginella-like metallic blue-emerald-violet understory fern used in fever decoctions.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "xanadu",
+    "file": "godot/xanadu/xa_oriental_flora.gd",
+    "key": "xa_saltcoral",
+    "name": "Ruby-jade glasswort salt-coral",
+    "harvest": {
+      "wood": "soda ash",
+      "edible": "['pickled glasswort shoots']",
+      "medicinal": false,
+      "notes": "Hypersaline shore halophyte burned for glassmaking soda or pickled crisp.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
   }
 ]
