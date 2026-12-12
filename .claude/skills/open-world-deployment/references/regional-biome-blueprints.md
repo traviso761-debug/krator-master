@@ -171,3 +171,51 @@ Concrete sphere-deployment blueprints for Krator's Godot biome modules (`godot/<
     - **`mode 0` (Convective Caldera Lava Lakes)**: `lowbias32` dual-Voronoi drifting basalt crust plates, viscoelastic triple-junction shear tearing, and Planckian blackbody incandescence (`580–1180 °C`, zero `166 m` hash grid seams).
     - **`mode 1` (`KLava` Bingham Pahoehoe Channels & Breakout Toes)**: Cellular-automaton yield-stress flow sheets, parabolic velocity levees, and ropy pahoehoe cord folds.
     - **`mode 2` (Pali Lavafalls & Littoral Ocean Entry)**: `280 m` incandescent cataracts, basal plunge crust piling, shaded littoral `laze` steam plumes (`billboard_keep_scale = true`), localized warm rock underglow (`volumetric_fog_emission_energy == 0.0`), and `lava`/`heat` `KHazardWorld` polygons.
+
+---
+
+## 14. Korona Tepuis & Clivobredos Cliff Lungs (`korona`, `clivobredos`)
+
+- **Korona (`godot/korona/kr_region_look.gd`, `kr_carnivore_fauna.gd`, `kr_flora.gd`)**:
+  - 9-station vertical pressure & bog transect (`summit` `+1,960 m` black-quartzite labyrinth -> `sima` collapse shaft -> `hollow` `-668 m` sucking bladder-pools -> `planthell` `-1,490 m` apex carnivore death-garden & milking pen -> `hoar` `+3,760 m` cryo-carnivore tarns & `silkhead` spider-silk spans).
+  - Streams a **4-tier stationary-fauna carnivorous plant spectrum** (Tier 1 nuisance sticky dew-curtains -> Tier 4 animated lunging/snapping `OrganicLoft` jaw/pitcher/bladder predators wired into `KHazardWorld` `trap`/`acid`/`sink` zones), matte `roughness >= 0.80` botanical/ground PBR, chamfer-bevelled quartzite clasts, and radial-alpha spore puffs (`0` blocky particle quads).
+- **Clivobredos (`godot/clivobredos/cb_region_look.gd`, `cb_lung_flora.gd`, `cb_landforms_and_culture.gd`)**:
+  - `3 km` pressure-banded colonial cliff lungs spanning `+3,001 m` paramo exhale `mouths` down through `+2,023 m` cloud-belt `stair` (walkable `Bredoladra` lung-stair & fallen `8 m` `Huscos` bridge) and `+2,380 m` `husks` sturzstrom chute (with taboo left-handed `Levtobredos` mirror lung) to `+529 m` dense-air hyperjungle `bells` intake bells and `+740 m` `tin-flume` cassiterite sluice.
+  - Driven continuously by `"LUNG.breath"` diurnal/seasonal reversible thermal chimney physics (including midwinter night `-0.20` cold-breath reversal), 25 breath-coupled 5-stage alien flora (`0` bioluminescence), endemic hexapods, and hydrated `talovolci.glb` crest-well architecture (`mariobredos`).
+
+---
+
+## 15. NE Rim / Canyons, Painted Highlands, Arachnoids + `ArOverlayPass`, Tiers, Great Chasm, Ricochet Peaks & Greenstep
+
+- **NE Outer Wall & NE Canyons (`godot/neouterwall/nw_region_look.gd`, `godot/necanyons/nc_region_look.gd`)**:
+  - `neouterwall`: Banded marble-epidote & red grossular garnet skarn, silica sinter terraces, pseudotachylite fault-mirrors, subterranean Marble Hall giant-selenite `cave` vault, 20 5-stage flora, and hydrated `coyote.glb` + `korona.glb` sites.
+  - `necanyons`: Navajo cross-bedded red sandstone & orthoquartzite tepui unconformity, `30–38 m` sculpted sandstone arches, `285 m` headwall-seated waterfall, `1.9 atm` `KTRAPS` carnivores (nocturnal cold blue-green `monkeycup` lures + localized `OmniLight3D` pools, ontogenetic `turncoat`, clonal `ringgrass`), and 5-culture architecture (`fort-kreia`).
+- **Painted Highlands (`godot/paintedhighlands/ph_region_look.gd`)**:
+  - Folded 10-bed Danxia marls, 5-stage `PAINTED_BLOOM` seasonal clock (`snow` -> `melt` -> `bloom` -> `seed` -> `straw`), cyclic canyon flash-flood stream, Yanta-Rringka hand-stencils, teal pigment quarry, and hydrated `painted-men.glb` compounds.
+- **Arachnoid Canyons + Cross-Biome `ArOverlayPass` (`godot/arachnoids/ar_region_look.gd`, `ar_overlay_pass.gd`)**:
+  - Radial arch-rift basalt colonnades, specular vitrophyre dike hogbacks, `0.75 g` catenary `Tsēk-Mā` bridge-webs, 9 turquoise weir step-pools, 3-zone vertical-inversion 5-stage flora, and automatic `ArOverlayPass` attachment onto `tiers/lip` (`HOST_STATIONS` + `--arachnoid-overlay`).
+- **The Tiers, Great Chasm, Ricochet Peaks & Greenstep (`tr_`, `gc_`, `rp_`, `gs_region_look.gd`)**:
+  - `tiers`: 5-step `KSTRATA` staircase + grazed `0.5 m` terracettes, cream `stepmoss` travertine rimstone, `911 m` Great Lip cataract, `TIERS_FLOOD` surge stage, 25 horizontally-tiered terrestrial flora (`0` glow, `0` hexapods, sacred taboo `goldbird`), and `coyote.glb` kingdom builds.
+  - `greatchasm`: `12.8 km`-deep bone-dry graben (**strictly `0` natural surface water**; only the qanat-fed stone cistern on `sill`), dual-culture Yuni/Coyote *Deppo* divided by `cy_boundary_stone#0`, `-1,180 m` komatiite floor + 3 dry `CO2` hollows + `5.7 m` `halite_sifter`s (`deep`), and `+6,850 m` split amethyst geodes (`eastrim`).
+  - `ricochetpeaks`: 12-crater secondary-impact archipelago, inverted bowl treeline, radial shatter-cone suevite tors, glazed `tagamite` impact-melt glass + Fe-Ni-Au veins, Erebus rime-ice fumarole chimneys, `62°` Boreal-Yuni snow-shingle over-roofs, and *Skippers* spruce-abatis tollgate.
+  - `greenstep`: 5 ponded Ti-basalt terraces, `430 m` Great Veil & `600 m` Gate Curtain waterfalls, roofed `rilleforge` lava-tube vault with `90 m` collapse skylight (`0` cave glow), 3 columnar-basalt bridges (`cloudstep`), 24 right-handed chiral 5-stage flora, and 4-arm free-giant `vrivolci.glb` sanctuary architecture.
+
+---
+
+## 16. N Semiarid Walking Steppe, Dam Basins + `DbOverlayPass` & Channeled Scablands + `ScOverlayPass`
+
+- **N Semiarid (`godot/nsemiarid/ns_region_look.gd`)**:
+  - 29 5-stage steppe flora, spinning 8-vane `trumpet` wind-rotors, negative-paired nocturnal-only amber `lantern` drift bulbs (`steppe` night only; strictly `0` on `high` & `strandlines`), `0` snowbed flora violations on `high`, aragonite/selenite `strandlines`, and mixed hexapod + steppe-mammal herds.
+- **Dam Basins + `DbOverlayPass` (`godot/dambasins/db_region_look.gd`, `db_wrecks_and_flora.gd`, `db_overlay_pass.gd`)**:
+  - Catastrophically drained reservoir beds (`strictly 0` visible water on `port` & `graveyard`!), `+640 m` white calcite bathtub ring, high-and-dry concrete quays on `11 m` exposed pilings + lattice gantry cranes, twin `26 m` sheared rebar-bristling dam monoliths, **13-ship breach jam** spanning **5 structural decay states** with analytic hull-conforming poop cabins (`0` clipping) & C2-quintic world-space **splotchy red-to-brown** rust (`rusted_hulk_pbr.gdshader`), `hulkvine` rust gardens (`east`), and automatic `DbOverlayPass` strandline hulks/`rust_crab`s on `nsemiarid/strandlines`.
+- **Channeled Scablands & Floodlands + `ScOverlayPass` (`godot/scablands/sc_region_look.gd`, `sc_overlay_pass.gd`)**:
+  - `107 m` Dry Falls fossil cataract + walkable `9×8×7 m` amethyst-druse geode cavern (`coulee`, `0` night glow), 5 stranded `+834 m` craft & GCR gravel bars (`highline`), strictly even-aged pioneer cohort below `+834 m` (`0` stage-4 snags below `+834 m`) + nocturnal violet `glowwillow` calyxes (`highline-nw`), and automatic `ScOverlayPass` rebar-concrete erratics & `colonnade_pika` on `nsemiarid/steppe`.
+
+---
+
+## 17. NW Outer Wall (*Khaay Qantïr*) & The Cut Eigenweapon Bowl (`nwouterwall`, `cut`)
+
+- **NW Outer Wall (`godot/nwouterwall/no_region_look.gd`, `no_flora_and_permafrost.gd`)**:
+  - 4-season `set_season("autumn"|"winter"|"spring"|"summer")` hook (default `"autumn"`), 18 fur-themed & Thule-package 5-stage flora (`0` glow), aspect-split Leng forest-steppe & `aufeis`, `38 m` split-ice-core `pingo` & thermokarst `alases` (`taiga`), permanent wood-fiber blue-white pycrete capital *Qoold Lheek* (`yeti.glb` hydrated via `KitPbrHydrator`), and `100%` terrestrial arctic megafauna (`0` hexapods).
+- **The Cut (`godot/cut/ct_region_look.gd`, `ct_eigen_flora_and_bowl.gd`)**:
+  - Mirror-smooth eigenweapon cut geometry (`0` terrain noise on the cut surface), `CUT.field(x, z)` orthogonal radial/tangential combing (`25° * s`), strict `{0.7, 1.0, 1.4}` eigenvalue size quantisation across `floor` flora & fauna, mathematical spherical void bites out of `hyperbamboo` culms & boulders, **crepuscular-only** ice-blue `hecho` ghost echo culms (`floor` only, `sunAlt_deg in [-8°, +6°]` — `0.0` at midday AND `0.0` in full night!), `11°` `contact-marble` skarn & 3-size `measuremelon` terraces (`14%` `stuck`) + `dilihan.glb` villa (`wall`), and `28°` polished cut `face` with nested non-touching `circlelichen` rings (`0` glow/`0` echoes) + Godot-native 1K-PBR Republican Astro-Watch Observatory.

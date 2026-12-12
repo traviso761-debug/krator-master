@@ -121,3 +121,40 @@ Extracted from the 42-biome / 235-station Godot Biome Testbed campaign (`godot/b
   - **Rule**: At the top of `KratorCook.decode(bytes)`, if `bytes.size() < 256` (or the first 4 bytes equal `"vers"`), return `Image.new()` immediately before calling WebP/PNG/JPG decoders.
 - **Never Raw-Spawn `res://data/kits/<culture>.glb` `get_child(0)`**:
   - Packed `kits/<culture>.glb` files hold multi-building 40 m palace/fortress chunks requiring `MultiKitCity` `pack.json` material hydration; instantiating `get_child(0)` via `GLTFDocument` drops giant untextured white blocks into rural stations. Use `MultiKitCity`, standalone `res://data/stations/*_rig.glb` (verifying `ResourceLoader.exists(path)` and `not is_lfs_pointer(path)` *before* building any terrace plinth, with `plinth_top <= rig_lo + 0.08 m`), or 1K-PBR vernacular camp builders (`0` OBB overlaps between highway/sanctuary/compound footprints).
+
+---
+
+## 13. Matte Botanical / Hide Roughness, `OrganicLoft` Continuous Splines & Bevelled Clasts
+- **Symptom**: Ground, carnivorous pitchers/bladders, tree crowns, and procedural fauna look plasticky/wet-shiny; rocks look boxy/low-poly; fauna limbs, trap cilia, or branches float slightly detached; spore/mist particles render as blocky purple/white squares.
+- **Rule**:
+  - **Anti-Shininess Law**: Lock `clearcoat_enabled = false`, `metallic = 0.0`, `metallic_specular <= 0.14`, and **`roughness >= 0.78–0.90`** across all ground shaders, botanical stems/leaves/traps, and animal fur/chitin/hide — reserving `roughness <= 0.04` + clearcoat strictly for 3D corneal animal eyes, mucilage dew-beads, or polished mirror-cut stone.
+  - **`OrganicLoft` Watertight Spline & Bevel Law (`godot/krator/organic_loft.gd`)**:
+    - Loft 24–28-segment Catmull-Rom organic torsos/pitchers (`OrganicLoft.loft_organic_body`) and root child limbs, jaws, lobes, and cilia `>= 0.35 * parent_radius` deep inside parent cross-sections (`OrganicLoft.build_continuous_limb`) so zero parts ever gap.
+    - Replace raw `BoxMesh` / low-seg `SphereMesh` rocks and erratics with chamfer-bevelled `OrganicLoft.build_bevelled_rock_mesh(...)` (`>= 12–16` rings) and multi-spray 3D leaf clusters (`0` polygonal pancake discs).
+    - Bind a radial `RGBA8` soft-puff texture (`alpha = clamp(pow(1.0 - r2, 2.35) * fbm, 0.0, 1.0)`) with `TRANSPARENCY_ALPHA` onto every spore, pollen, or steam `CPUParticles3D`/`GPUParticles3D` quad (`0` unmasked solid-color square particles).
+
+---
+
+## 14. Grazing-Angle Frond Edge-Fade, `3×3` Sheet De-Gridding, Sub-Twig Grafting & `excl_bins` Keep-Out
+- **Symptom**: Palm/tree-fern fronds vanish at mid-distance and pop in only when walking underneath; looking up into pines/oaks shows floating stippled `3×3` dot-grid islands past bare branch ends; shrubs or neighboring trees poke leaves out through solid `flamecypress`/topiary cones.
+- **Root Cause**: `foliage.gdshader` multiplied grazing-angle `edge_fade` by `crown_b.w` (`1.0` on dressed crowns), culling near-horizontal fronds within `±26°` of the sightline while mipmaps diluted thin leaflet alpha below `alpha_test`; single quads mapped `0..1` UVs across `3×3` 9-sprig sheets; ground clusters and dispersal saplings lacked tree-skirt exclusion.
+- **Rule**:
+  - Keep grazing-angle `edge_fade_k = 0.0` (off by default in `foliage.gdshader`), boost `fol_far_alpha` mipmap coverage across `20–650 m` (`foliage.gdshaderinc`), and build palm/tree-fern crowns (`cloudfern`, `emberpalm`) as 3-whorl 3D arched, V-folded, parabolically drooping pinnate fronds (`STRAIGHT_FROND_RECT`) rooted inside a trunk crownhead collar (`0.00 m` gap).
+  - Split all `3×3` 9-cell foliage sheets into single-cell 3D domed sub-cards (`max_tri_uv_span < 0.40`), sample dense triangle + edge wood points to seat floating clumps and graft tapered 5-sided forked sub-twigs directly into hero wood meshes (`0` extra draw calls), and weight wind sway by `UV2.x` (`0.0` at branch contact -> `1.0` at outer leaf tip).
+  - Strip protruding internal `TX.needle`/`rod` parts from solid-skinned cypress/topiary cones and run an `8.0 m`-binned `excl_bins` spatial keep-out hash across `Pass 2a` (primary trees) -> `Pass 2b` (dispersal-halo saplings) -> `Pass 3` (`ug|*` ground clusters).
+
+---
+
+## 15. Analytic Hull / Shell Envelope Clamping, 5-State Wreck Decay & World-Space Splotchy Weathering
+- **Symptom**: Rectangular cabins, cargo-hold floors, or bow plinths poke dark triangles out through flared hull sides; two-tone grey-vs-rust cabins break weathered silhouette cohesion; monotone solid-red rust lacks organic oxidation texture; fleets of identical intact wrecks look repetitive; deep-sunk rib skeletons hide their curved bilge cradle underground.
+- **Rule**:
+  - Invert the outer hull/shell surface equation into an exact analytic helper `hull_half_x_at(u, py, beam, depth)`, loft superstructures and narrowed inner cargo wells (flanked by flush side-deck stringers) strictly within `<= 0.68 * hull_half_x_at(u, py)`, and enforce `hull_clip_verts == 0` across all vertices below `hull_sheer_y(u)` in headless tests.
+  - Author wreck/ruin ensembles across **5 structural intactness states**: `0` mostly intact (hollow open-framed windows, never solid black window boxes), `1` gutted roofless cabin + sheared stack + collapsed boom + corroded hull-plate breaches exposing internal curved U-ribs, `2` broken-backed split-in-two halves (`BrokenSternHalf` / `BrokenBowHalf`) with jagged torn girders, `3` shallow-seated (`sink_m ~ 0.24 m`) curved-bilge rib-cage skeleton tied by continuous longitudinal bilge & gunwale stringers, and `4` heavy-list (`47°–56°`) rolled breached hulk.
+  - Dress all structural parts of each hulk uniformly with a C2-quintic world-space multi-scale **splotchy red-to-brown** PBR shader (`rusted_hulk_pbr.gdshader`: `~4.5 m` dark-chocolate/umber plates, `~1.1 m` flaking ferric red-rust scabs, and `~2.2 m` vertical rain-wash ochre streaks over triplanar 1K `rock.laterite` maps, coupled roughness `0.73..0.93`, `EMISSION = vec3(0.0)`).
+
+---
+
+## 16. `KitPbrHydrator`, Cross-Biome Overlays, 3-State Crepuscular Clocks & Dry-Basin Contracts
+- **Universal Cultural Kit Hydration (`godot/krator/kit_pbr_hydrator.gd`)**: Packed `godot/data/kits/<culture>.glb` assets store `(fam, lib)` metadata without embedded textures; always hydrate via `KitPbrHydrator.load_hydrated_kit(...)` + 8-point `spawn_seated_kit_proto(...)` (`0` untextured white surfaces), and build hero observatories/monuments natively in 1K-PBR GDScript rather than loading `> 250 MB` monolithic GLBs (`highlands-republican.glb`).
+- **Cross-Biome Overlay Passes (`ArOverlayPass`, `DbOverlayPass`, `ScOverlayPass`)**: Attach regional geological/ecological overlays (`arachnoids` webs/dikes on `tiers/lip`; `dambasins` strandline hulks/`rust_crab`s on `nsemiarid/strandlines`; `scablands` rebar erratics/`colonnade_pika` on `nsemiarid/steppe`) as toggleable `Node3D` passes keyed by `HOST_STATIONS` + `--*-overlay` CLI flags.
+- **3-State Crepuscular & Dry-Basin Negative-Paired Audits**: Test dusk/dawn-only phenomena (`cut/floor` ice-blue `hecho` eigen-echoes active only for `sunAlt_deg in [-8°, +6°]`) at **all three** clock poles (`midday 14.4h == 0`, `dusk 18.1h > 0`, `full night 01.5h == 0`), and assert `water_meshes_visible == 0` on catastrophically drained or hyper-arid basins (`dambasins/port`, `dambasins/graveyard`, natural `greatchasm` floors).

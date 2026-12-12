@@ -46,7 +46,8 @@ Every person in a core-complete sim—council notables, town & rural citizens, h
 1. **Closed Accounting Equation**:
    $$\text{Opening} + \text{Produced} + \text{Imported} - \text{Exported} - \text{Consumed} - \text{Spoiled} - \text{Stolen} = \text{Closing}$$
    where $\text{Closing} = \sum \text{Holds} + \sum \text{Market Stalls} + \sum \text{Household Pantries} + \sum \text{Nomad Pantries} + \text{In-Transit Convoys/Porters}$. Residual must remain `< 1e-4` (`0.00000` kg and `0.0000` Talents) across multi-day runs.
-2. **Storehouse Bin Reservation (`_reserve_out_sections`)**:
+2. **Storehouse Bin Reservation (`_reserve_out_sections`) & Physical Container Capacity (`CARGO.md`)**:
+   - Every good has real mass and packed bulk density (`kg_m3`), and every container, storehouse, cart bed, or vessel hold is bounded by physical volume and strength (`min(cap_kg, cap_m3 * density)` via `KratorItemCatalog.instantiate_cargo(good, kg, ...)`): **never** abstract stock into an unbounded "box of infinite holding", and **never** scale cargo props down (`scale < 1.0`) to represent smaller amounts (draw counted full-size parcels/pieces or lower storage bin heaps, treating bed overflow as an error).
    - Reserve dedicated output bins for every locally produced good so haulers/imports of raw inputs can never starve workshop output capacity (`KratorItemCatalog.instantiate_cargo` updates visual fill height when `hd["dirty"]` is flagged).
 3. **Conserved In-Transit Convoys & Porters**:
    - Pack-beast convoys and bridge/tower porters move real `in_transit_stock[good]` between rural/ground holds and central markets at `KGamePace` speeds (`~1.25–1.65 m/s` at `1x`).
@@ -59,6 +60,7 @@ Every person in a core-complete sim—council notables, town & rural citizens, h
 
 1. **7 Citizen Needs -> Non-Linear Pain -> Worker Efficiency**:
    - Track `eat`, `drink`, `sleep`, `socialize`, `relax`, `contemplate`, `material` (`0..100`).
+   - **Walk `timeScale` Coupling (`secPerMinute`)**: When wiring `SIM.needs` and `SIM.items` (`core/simulation`), pass `secPerMinute = (dayLength / 1440) * walkTimeScale` (typically `3 * 6 = 18`, matching `VC.simSecPerMin` and `isle-demo`), **never** `dayLength / 1440` (`3`) alone—meters fill only after arrival (`minute + tripSeconds / secPerMinute`), so at `3` a `300 m` walk consumes `83` world minutes (the entire meal hour) and triggers a 2-day hunger spiral. Verify every new sim wiring with a 48-hour single-role hourly meter & activity trace before tuning rates.
    - Meal rule: **2 distinct food types = `3x` fill** (anti-monoculture household pantry draw).
    - Appetite rule: **Human appetite stays `1.0x` (`0.452 kg/day`) everywhere**; apply the `0.667` Low-G feed multiplier **only** to beasts/mounts, never humans.
 2. **Eliminate Daytime Idle Crowds (Multi-Point Work Circuits + Held Tools)**:

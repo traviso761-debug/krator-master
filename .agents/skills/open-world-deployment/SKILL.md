@@ -50,15 +50,16 @@ Read [references/regional-biome-blueprints.md](./references/regional-biome-bluep
      - Geothermal soil heat (`KTHERM`): `heat_at(sx, sz)` (`°C` above ambient)
      - Geochemical / ore / pH fields (`KRES` `geology.json`, `GALV_PHYS` pH `1.6..4.5`, evaporite brine proximity, basalt hardness `h >= 0.45` for `KSPAN` cable anchors)
      - Slope, cavity AO, sun azimuth (South-Rim heliotropic `rr_sun_rosette`), and prevailing wind vector (`rr_sailwort`, krummholz, barchan/star dune slipfaces).
+   - **Mandatory Bare-Strata Cliff Exclusion (`1 - cliff`) & 5-Layer `KSTRATA` Budget**: Multiply tree and floor-plant guild weights by `1.0 - smoothstep(0.80, 0.96, slope) * smoothstep(0.30, 0.60, rock)` so canyon walls, escarpments, and layered badland faces remain bare bedded rock (verified with a steep-strata negative probe), keep splat grounds within the `5`-layer `KSTRATA`/`KGROUND` limit, and cast distant sky/horizon silhouettes strictly from real regional terrain (`0` painted volcano/mountain backdrop landmarks).
 
 6. **3-Tier Near / Mid / Far Geological LOD & Sky-Coupled Zero-Glow Atmosphere**:
    - Stream 3D rock, yardang, hoodoo, serac, needle, and megablock MultiMeshes across Near (`0–260 m`), Mid (`260–1,100 m`), and Far ridge/skyline silhouettes (`1.1–2.4+ km`) with slope-hugging basal skirts (`catch_bowl_rock.gdshader`) and float32 `far_nc_tex` normals + multi-ring cavity AO.
    - Interpolate local fog tint/density and daytime thermal mirages/shimmer smoothly by camera altitude, insolation, & SDF weight while keeping `volumetric_fog_emission = Color.BLACK` and `volumetric_fog_emission_energy = 0.0` at all hours (`0` night-sky haze glow).
 
-7. **Floating-Origin Ring-Pooled Fauna, Caravans & `KHazardWorld` (`280 m` Active / `320 m` Recycle)**:
+7. **Floating-Origin Ring-Pooled Fauna, Caravans, Food-Web Ledger & `KHazardWorld` (`280 m` / `620 m` Dual Rings)**:
    - Never instantiate thousands of `Node3D` animals or caravans across a `100 km` map at boot.
-   - Partition the `280 m` active disk around the walker into deterministic `64 × 64 m` sphere cells `(ci, cj) = floor(sphere_xz / 64.0)` seeded via `KRand.cell(BIOME_SALT, ci, cj)`.
-   - Acquire/recycle pooled articulated `Node3D` rigs (`ensure_prototypes` separated from `_spawn_animal`), stand feet on drawn mesh triangles (`a,b,c` / `b,d,c`), respect `KHazardWorld` (`heat`, `acid`, `poison`, `sink`, deep water), and step animation LOD at `60 Hz` (`< 90 m`), `20 Hz` (`90–200 m`), and `6 Hz` (`> 200 m`).
+   - Partition the active disk around the walker into order-free deterministic `64 × 64 m` sphere cells `(ci, cj) = floor(sphere_xz / 64.0)` seeded via `KRand.cell(BIOME_SALT, ci, cj)` (`plan_cell`, `pose_at_minute` in `xa_fauna_world.gd`), using dual rings: `280 m` active / `320 m` recycle for walkers & swimmers and `620 m` active / `680 m` recycle for high-soaring flyers & large lake swimmers.
+   - Acquire/recycle pooled articulated `Node3D` rigs (`ensure_prototypes` separated from `_spawn_animal`), stand feet on drawn mesh triangles (`a,b,c` / `b,d,c`), couple predator populations to `XsDanger` encounter rates and an annual Lotka-Volterra food-web ledger (`step_food_web_days`), respect `KHazardWorld` (`heat`, `acid`, `poison`, `sink`, deep water), and step animation LOD at `60 Hz` (`< 90 m`), `20 Hz` (`90–200 m`), and `6 Hz` (`> 200 m`).
 
 ## 2. The 8-Point Open-World Readiness Checklist (For Every Biome Build)
 
