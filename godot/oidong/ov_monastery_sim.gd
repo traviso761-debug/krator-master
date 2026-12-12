@@ -26,6 +26,7 @@ const KTownMoney := preload("res://krator/sim/town/ktown_money.gd")
 const Econ := preload("res://oidong/ov_monastery_econ.gd")
 const KSeats := preload("res://krator/kseats.gd")
 const KitPiece := preload("res://oidong/ov_kit_piece.gd")
+const Ramps := preload("res://oidong/ov_monastery_ramps.gd")
 ## the acts sat for where a place's room has seats, and what each is sat for (krator/kseats.gd's purposes); sat for
 ## with no seat free, they are stood for (a diner waits for a place at the tables)
 const SIT_FOR := {"EAT": "eat", "MEAL": "eat", "TEA": "drink", "PRAY": "sit", "STUDY_IN": "sit", "READ_IN": "sit", "STUDY": "sit"}
@@ -258,6 +259,17 @@ func bind_econ(p_econ: Node3D) -> void:
 			# that the carts reach)
 			var bay := open_ground(dep["bay"])
 			var nb := _nearest_ward(bay, _main_comp)
+			# (a bay's height is its terrace's: the econ's table gives every bay the lowest terrace's y -7.5)
+			var ny := -1
+			var bd2 := INF
+			for ni3: int in ward_nodes:
+				var dd := Vector2(node_pos[ni3].x - bay.x, node_pos[ni3].z - bay.z).length_squared()
+				if dd < bd2:
+					bd2 = dd
+					ny = ni3
+			if ny >= 0:
+				bay.y = node_pos[ny].y
+				nb = _nearest_ward(bay, _main_comp)
 			if nb >= 0 and not _clear_leg(node_pos[nb], bay):
 				bay = node_pos[nb]
 			dep["bay"] = bay
@@ -322,6 +334,60 @@ func _build_graph() -> void:
 	for bi_v: Variant in (data.get("blocked_nodes", []) as Array):
 		node_blocked[int(bi_v)] = 1
 		astar.set_point_disabled(int(bi_v), true)
+	_add_ramps()
+
+
+## the ward's cart ramps (ov_monastery_ramps.gd): the ward cells under a ramp are shut, and each ramp's way is added to
+## the graph, its foot joined to the lower terrace's cell nearest it and its top to the upper's (ids after the export's)
+var ramp_nodes := PackedInt32Array()
+
+
+func _add_ramps() -> void:
+	var nodes: Array = data.get("nodes", [])
+	for r: Array in Ramps.RAMPS:
+		var f := Ramps.frame(r)
+		var xa := float(f["x0"]) - 0.3
+		var xb := float(f["x1"]) + 0.3
+		for i in range(nodes.size()):
+			var v := node_pos[i]
+			if str((nodes[i] as Array)[4]) == "ward" and v.x > xa and v.x < xb and v.z > float(f["z0"]) - 0.3 and v.z < float(f["z2"]) and v.y < Ramps.deck_y(r, v.z) - 0.5:
+				node_blocked[i] = 1
+				astar.set_point_disabled(i, true)
+		var pts: Array = Ramps.points(r)
+		var prev := -1
+		for k in range(pts.size()):
+			var id := node_pos.size()
+			var v2: Vector3 = pts[k]
+			# (the foot and the cell above join the ward's cells; the rest are the ramp's own)
+			if k == 0 or k == pts.size() - 1:
+				id = _nearest_open_ward(v2)
+			else:
+				node_pos.append(v2)
+				node_blocked.append(0)
+				astar.add_point(id, v2)
+				ramp_nodes.append(id)
+				var c := Vector2i(int(floor(v2.x / 8.0)), int(floor(v2.z / 8.0)))
+				if not _grid.has(c):
+					_grid[c] = PackedInt32Array()
+				(_grid[c] as PackedInt32Array).append(id)
+			if prev >= 0 and id >= 0 and prev != id:
+				astar.connect_points(prev, id, true)
+			prev = id
+	metrics["ramp_nodes"] = ramp_nodes.size()
+
+
+func _nearest_open_ward(v: Vector3) -> int:
+	var nodes: Array = data.get("nodes", [])
+	var best := -1
+	var bd := INF
+	for i in range(nodes.size()):
+		if str((nodes[i] as Array)[4]) != "ward" or node_blocked[i] == 1 or absf(node_pos[i].y - v.y) > 0.6:
+			continue
+		var d := Vector2(node_pos[i].x - v.x, node_pos[i].z - v.z).length_squared()
+		if d < bd:
+			bd = d
+			best = i
+	return best
 
 
 ## the carts' graph (2026-12-11; they drove a straight line through a midpoint, through the buildings): the ward's open
@@ -330,18 +396,27 @@ func _build_graph() -> void:
 func _build_cart_graph() -> void:
 	var nodes: Array = data.get("nodes", [])
 	var is_ward := PackedByteArray()
-	is_ward.resize(nodes.size())
+	is_ward.resize(node_pos.size())
 	for i in range(nodes.size()):
-		if str((nodes[i] as Array)[4]) == "ward":
+		if str((nodes[i] as Array)[4]) == "ward" and node_blocked[i] == 0:
 			is_ward[i] = 1
 			ward_nodes.append(i)
 			cart_astar.add_point(i, node_pos[i])
+	# (the steps between the terraces are the people's: a cart takes the ramps)
 	for e_v: Variant in (data.get("edges", []) as Array):
 		var e: Array = e_v
 		var a := int(e[0])
 		var b := int(e[1])
-		if a != b and is_ward[a] == 1 and is_ward[b] == 1 and not cart_astar.are_points_connected(a, b):
+		if a != b and str(e[2]) != "stair" and is_ward[a] == 1 and is_ward[b] == 1 and not cart_astar.are_points_connected(a, b):
 			cart_astar.connect_points(a, b, true)
+	for rn: int in ramp_nodes:
+		is_ward[rn] = 1
+		ward_nodes.append(rn)
+		cart_astar.add_point(rn, node_pos[rn])
+	for rn2: int in ramp_nodes:
+		for nb: int in astar.get_point_connections(rn2):
+			if is_ward[nb] == 1 and not cart_astar.are_points_connected(rn2, nb):
+				cart_astar.connect_points(rn2, nb, true)
 	for s0: int in ward_nodes:
 		if _ward_comp.has(s0):
 			continue
