@@ -99,6 +99,7 @@ declares what it holds (`cargo_amounts.json`).
   harness asserts nothing floats and every wreck lies on its lowest points on the ground. Seat wreckage by its rotated extents, never at a fixed height.
 - Everything placed is registered in `core/tags` before it is drawn; a builder draws a record, it does not decide
   where things go.
+- Look a core signature up in `docs/CORE-API-INDEX.md` (`tools/make_core_api_index.py`) before grepping `core/` for it.
 - Do not copy infrastructure into a build (camera, probe, PRNG, noise, terrainH, sky, verify harness): take the
   `core/` module, or ask before writing a new one. `GODOT-PLAN.md` section 6 has the full list.
   **This is checked, and it is the rule that gets dropped mid-session:** `README.md` "CORE MODULES ARE NOT OPTIONAL" has the table of
