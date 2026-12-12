@@ -3159,8 +3159,28 @@ func _configure_pool() -> void:
 	# (and the mouse) all but frozen for the first half minute
 	crowd.set("spawn_batch_per_frame", 1)
 	crowd.set("far_mesh_dist", FAR_MESH_M)
+	crowd.set("carry_props", true)            # a carrier's bag is drawn in her hand (_update_embodiment, carry_prop)
 	for i in range(specs.size()):
 		_pool_groups[i] = str(specs[i]["group"])
+
+
+## the prop a citizen's bag is drawn as (character pieces/props): the good with the most kilograms in it decides; an empty
+## bag is empty hands. Grain, flour-like and dry goods go in a sack, dates and bread in a basket, fodder in the tall fuel
+## basket, water in a waterskin
+const CARRY_PROP := {"water": "qirba_waterskin", "dates": "basket", "bread": "basket", "fodder": "ds_dung_fuel_basket"}
+const CARRY_PROP_DEFAULT := "car_corded_burlap_bale_sack"
+
+
+static func carry_prop(bag: Dictionary) -> String:
+	var best := ""
+	var best_kg := 1e-6
+	for g: String in bag.keys():
+		if float(bag[g]) > best_kg:
+			best_kg = float(bag[g])
+			best = g
+	if best == "":
+		return ""
+	return str(CARRY_PROP.get(best, CARRY_PROP_DEFAULT))
 
 
 func _drover_actors() -> Array:
@@ -3270,6 +3290,7 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			yaw = float(dr2["yaw"])
 			moving = bool(dr2["moving"])
 			e["idle_clip"] = str(dr2.get("clip", "idle"))
+			e["carry"] = ""
 			ride = bool(dr2.get("ride", false))
 		else:
 			var c2 := _cit(cid)
@@ -3280,6 +3301,8 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			yaw = float(cp2["yaw"])
 			moving = bool(cp2["moving"])
 			e["idle_clip"] = "idle"
+			# what the bag holds is in the hand (the crowd's carry_props): a sack, a basket or a waterskin while it has goods
+			e["carry"] = carry_prop(c2.get("bag", {}))
 			# (a hero is his own figure, talked to through esper's heroes: nobody in the pool has lines)
 			if e.has("talk_lines"):
 				e.erase("talk_lines")

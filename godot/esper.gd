@@ -6,7 +6,7 @@ extends Node3D
 ##   Keys: W A S D walk (Shift run, Space jump), right mouse look, F walk/fly, Q/E fly down/up, [ ] clock, H HUD, E talk (Rigo at
 ##   his post, Kamal at the raiding camp 1.1 km NE) or search a body, L salt a body (two salt) so it keeps.
 ##   CLI (after '--'): --hour=  --day=  --eye=x,y,z --at=x,y,z  --walk=x,z  --yaw=deg  --fly  --hide-ui  --no-crowd
-##                     --shot=<png>  --shot-batch=<json: [{out, wait, hour, clock_rate, eye, at, walk_pos, yaw_deg, pitch_deg, fly, hide_ui}]>
+##                     --shot=<png>  --shot-batch=<json: [{out, wait, hour, clock_rate, eye, at, walk_pos, yaw_deg, pitch_deg, fly, hide_ui, carrier, carrier_dist, carrier_walking}]>
 
 const SkyScript := preload("res://krator/sky.gd")
 const EsperGround := preload("res://esper/es_ground.gd")
@@ -1007,6 +1007,11 @@ func _process(dt: float) -> void:
 			var jb: Dictionary = _batch_jobs[_batch_i]
 			if bool(jb.get("select_nearest", false)):
 				host.select_nearest_drawn()
+		if _batch_wait == 40 and (_batch_jobs[_batch_i] as Dictionary).has("carrier") and sim != null:
+			clock_rate = minf(clock_rate, 1.0)
+			_near_sim_carrier(str((_batch_jobs[_batch_i] as Dictionary)["carrier"]))
+		if _batch_wait <= 6 and _batch_wait >= 1 and (_batch_jobs[_batch_i] as Dictionary).has("carrier"):
+			_frame_carrier(_batch_jobs[_batch_i] as Dictionary, _batch_wait == 6)
 		if _batch_wait <= 0:
 			_capture((_batch_jobs[_batch_i] as Dictionary).get("out", "user://esper_shot.png"))
 			_next_batch_job()
@@ -1051,6 +1056,99 @@ func _next_batch_job() -> void:
 		pitch = deg_to_rad(float(j.get("pitch_deg", -4.0)))
 		cam.global_position = walker.global_position + Vector3(0.0, 1.62, 0.0)
 	_batch_wait = int(j.get("wait", 16))
+
+
+## a carrier job, forty frames before its capture (the clock slowed to real time): the camera over the sim's citizen nearest it whose bag is drawn as the job's prop (the pool draws
+## only those within 75 m of the viewer); _frame_carrier then picks the figure drawn for her or another carrier near
+func _near_sim_carrier(want: String) -> void:
+	var best := Vector2.INF
+	var best_d := INF
+	var here := Vector2(cam.global_position.x, cam.global_position.z)
+	for c_v: Variant in (sim.get("citizens") as Array):
+		var c: Dictionary = c_v
+		var prop: String = sim.call("carry_prop", c.get("bag", {}))
+		if prop == "" or (want != "any" and prop != want) or c.has("hero") or bool(c.get("in_party", false)):
+			continue
+		var cp: Dictionary = sim.call("citizen_pos", c)
+		if not bool(cp["outdoor"]) or not bool(cp.get("moving", false)):
+			continue
+		var d: float = (cp["pos"] as Vector2).distance_to(here)
+		if d < best_d:
+			best_d = d
+			best = cp["pos"]
+	if best_d < INF:
+		walk_mode = false
+		var gy: float = height_at(best.x, best.y)
+		_look_from(Vector3(best.x + 6.0, gy + 7.0, best.y + 6.0), Vector3(best.x, gy, best.y))
+	print("Esper shot: the sim's nearest walking carrier of %s %s" % [want, ("at %.0f, %.0f (%.0f m away)" % [best.x, best.y, best_d]) if best_d < INF else ": none"])
+
+
+## a shot job's "carrier" (a prop id, or "any"): the camera moved, a few frames before the capture, to the drawn figure
+## nearest it whose hand holds its load (the crowd's carry_props, es_sim_layer.gd carry_prop), seen from its front quarter
+## at "carrier_dist" metres (3.2). Picked six frames before the capture (pick), when the clock is slowed to real time, then
+## followed each frame to the capture (at a job's clock a carrier walks out of the frame in four). No such figure: the view
+## stays and the log says so
+var _carrier_id := ""
+
+
+func _frame_carrier(j: Dictionary, pick: bool) -> void:
+	if crowd == null:
+		return
+	if pick:
+		_carrier_id = ""
+		clock_rate = minf(clock_rate, 1.0)
+	elif _carrier_id == "":
+		return
+	var want := str(j["carrier"])
+	var best: Dictionary = {}
+	var best_d := INF
+	for e_v: Variant in (crowd.get("npcs") as Array):
+		var e: Dictionary = e_v
+		var a := e.get("actor") as Node3D
+		var shown := str(e.get("carry_shown", ""))
+		if not pick:
+			if str(e.get("id", "")) == _carrier_id:
+				best = e
+				break
+			continue
+		if a == null or not a.visible or shown == "" or (want != "any" and shown != want) or (not bool(e.get("moving", false)) and bool(j.get("carrier_walking", true))):
+			continue
+		var d := a.global_position.distance_to(cam.global_position)
+		if d < best_d:
+			best_d = d
+			best = e
+	if best.is_empty():
+		if not pick:
+			return
+		var n_vis := 0
+		var n_carry := 0
+		var n_shown := 0
+		for e_v2: Variant in (crowd.get("npcs") as Array):
+			var e2: Dictionary = e_v2
+			if e2.get("actor") != null and (e2["actor"] as Node3D).visible:
+				n_vis += 1
+			if str(e2.get("carry", "")) != "":
+				n_carry += 1
+			if str(e2.get("carry_shown", "")) != "":
+				n_shown += 1
+		print("Esper shot: no drawn carrier with %s in hand (%d drawn, %d with a load, %d shown; clock %.1f, rate %.1f)" % [want, n_vis, n_carry, n_shown,
+			float(sim.get("clock_min")) if sim != null else -1.0, clock_rate])
+		return
+	_carrier_id = str(best.get("id", ""))
+	var act := best["actor"] as Node3D
+	var p := act.global_position
+	# the figure faces its actor's +Z; the camera stands "carrier_deg" (35) round from its front towards its left hand
+	var fwd := act.global_transform.basis.z
+	fwd.y = 0.0
+	fwd = fwd.normalized()
+	var ang := deg_to_rad(float(j.get("carrier_deg", 35.0)))
+	var dir := fwd.rotated(Vector3.UP, ang)
+	var dist := float(j.get("carrier_dist", 3.2))
+	walk_mode = false
+	_look_from(p + dir * dist + Vector3(0.0, 1.55, 0.0), p + Vector3(0.0, 0.95, 0.0))
+	if pick or _batch_wait == 1:
+		print("Esper shot: carrier %s holding %s (%s) at %.1f m%s" % [str(best.get("id", "")), str(best.get("carry_shown", "")), JSON.stringify((best["fig"] as Object).get("held")), dist,
+			"" if pick else " (at the capture)"])
 
 
 func _capture(out: String) -> void:
