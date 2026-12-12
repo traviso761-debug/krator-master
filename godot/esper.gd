@@ -13,6 +13,7 @@ const EsperGround := preload("res://esper/es_ground.gd")
 const EsperTown := preload("res://esper/es_town.gd")
 const EsperSim := preload("res://esper/es_sim_layer.gd")
 const EsperHost := preload("res://esper/es_host.gd")
+const TradeWindow := preload("res://krator/items/trade_window.gd")
 const EsperInteriors := preload("res://esper/es_interiors.gd")
 const KSeats := preload("res://krator/kseats.gd")
 const EsperDesert := preload("res://esper/es_desert.gd")
@@ -54,6 +55,8 @@ var host: Node = null           # esper/es_host.gd (KratorHostUI)
 var talk: CanvasLayer = null    # the shared talk window (krator/npc_talk.gd): E near a hero
 var party: Node3D = null        # the player's party (krator/party/kparty.gd), made when a hero joins: the player walked by hand, the hero
 var party_hud: CanvasLayer = null
+var _trade_win: Control = null              # the trade screen at the market (krator/items/trade_window.gd)
+var _trade_layer: CanvasLayer = null
 var law: Node = null            # krator/party/kparty_law.gd: the fallen left as bodies to search, the town's law over them
 var hero: Node3D = null         # the hero who joined (Rigo, or Kamal)
 var captives: Node = null       # krator/party/kcaptives.gd: raiders taken out cold in Rigo's defence, held at the watch house
@@ -165,6 +168,7 @@ func _setup_talk() -> void:
 	sim.connect("hero_recruited", _on_hero_recruited)
 	sim.connect("body_made", _on_body_made)
 	sim.connect("raid_struck", _on_raid_struck)
+	sim.connect("trade_requested", func(_pid: String) -> void: open_esper_trade())
 	heroes = EsperHeroes.new()
 	people_root.add_child(heroes)
 	heroes.call("setup", self, sim, talk)
@@ -263,6 +267,27 @@ func start_raid_with_kamal() -> Dictionary:
 
 
 ## a raid struck with the player among the raiders: Kamal pays the cut out of the take, into the player's pack
+## the trade screen at the market: its stock, its till and your purse on the sim's accounts, every trade booked in the
+## town's ledger (es_sim_layer.gd shop_record, book_player_trade)
+func open_esper_trade() -> void:
+	if sim == null:
+		return
+	var shop: Dictionary = sim.call("shop_record")
+	if shop.is_empty():
+		return
+	if _trade_win == null:
+		_trade_layer = CanvasLayer.new()
+		_trade_layer.layer = 20
+		add_child(_trade_layer)
+		_trade_win = TradeWindow.new()
+		_trade_layer.add_child(_trade_win)
+		_trade_win.connect("traded", func(kind: String, good: String, n: int, _r: Dictionary) -> void:
+			sim.call("book_player_trade", kind, good, n))
+	_trade_win.call("bind", sim.get("kmoney"), shop, sim.call("get_player_inv"), "player")
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	_trade_win.position = Vector2(maxf(12.0, (vp.x - 660.0) * 0.5), maxf(12.0, (vp.y - 460.0) * 0.5))
+
+
 func _on_raid_struck(r: Dictionary) -> void:
 	if venture != "raid" or not bool(r.get("with_player", false)) or party == null:
 		return

@@ -298,7 +298,7 @@ func _food_shops(sim: Node3D) -> String:
 			if (p["shop"] as Array).has(g):
 				food.append("%s %.0f" % [g, float((p["stock"] as Dictionary).get(g, 0.0))])
 		if not food.is_empty():
-			s += " %s[%s] cash %.0f;" % [str(p["key"]), ", ".join(food), float(p["cash"])]
+			s += " %s[%s] till %.0f;" % [str(p["key"]), ", ".join(food), float(sim.call("till_t", id))]
 	return s
 
 
@@ -367,6 +367,12 @@ func _check_raids() -> void:
 	sim.call("step_minutes", float(r["t_shut"]) + 1.0 - float(sim.get("clock_min")))
 	ok("the gates shut once the field hands are in: %d of %d outside before the bell, %d left outside at the shut, the doors %s" % [out_before, cits.size(), int(r["outside_at_shut"]),
 		"shut" if not bool(sim.get("gates_open")) else "OPEN"], out_before >= 20 and int(r["outside_at_shut"]) == 0 and not bool(sim.get("gates_open")))
+	# what is left in the plots once the hands are in (they carry their picked baskets in through the day and as they run
+	# for the gate: es_sim_layer.gd _carry_crop), which is what the riders find
+	var heaps_left := 0.0
+	for fid2: Variant in r["plots"]:
+		for g2: String in ["grain", "dates"]:
+			heaps_left += float((((sim.get("places") as Dictionary)[fid2] as Dictionary)["stock"] as Dictionary).get(g2, 0.0))
 	sim.call("step_minutes", float(r["t_contact"]) + 2.0 - float(sim.get("clock_min")))
 	var raiders: Array = sim.call("raider_actors")
 	var on_foot := 0
@@ -383,8 +389,9 @@ func _check_raids() -> void:
 	print("  the raid: ", (sim.call("raid_report") as Dictionary)["raids"][-1])
 	ok("they come on camels in file and go in on foot (%d mounted on the way, %d on foot at the gardens, camels %.2f m apart at the closest)" % [int(seen["riders_mounted"]), on_foot,
 		float(sm.get("min_raider_camel_sep", 0.0))], int(seen["riders_mounted"]) > 0 and on_foot >= 20 and float(sm.get("min_raider_camel_sep", 0.0)) >= 4.8)
-	ok("mauled: the heaps taken and booked as stolen (%.1f units), %d plots burnt (%d palms charred)" % [stolen, (r["burnt"] as Array).size(), dead1 - dead0],
-		stolen > 0.0 and absf(stolen - heaps) < 0.01 + heaps * 0.05 and (r["burnt"] as Array).size() >= 2 and dead1 > dead0)
+	ok("mauled: the heaps taken and booked as stolen (%.1f units of the %.1f left at the shut, %.1f before the bell), %d plots burnt (%d palms charred)" % [stolen,
+		heaps_left, heaps, (r["burnt"] as Array).size(), dead1 - dead0],
+		stolen > 0.0 and absf(stolen - heaps_left) < 0.01 + heaps_left * 0.05 and (r["burnt"] as Array).size() >= 2 and dead1 > dead0)
 	ok("the ledger still closes with the take as stolen: goods %.5f, money %.5f" % [float(rep["max_abs_residual"]), float(rep["money_residual"])], bool(rep["ok"]))
 	sim.call("step_minutes", float(r["t_clear"]) + 2.0 - float(sim.get("clock_min")))
 	var left := 0
