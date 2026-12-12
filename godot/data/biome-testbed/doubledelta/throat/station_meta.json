@@ -1,0 +1,60 @@
+{
+  "biome": "doubledelta",
+  "station": "throat",
+  "source": "biomes/doubledelta/PLAN.md & CROOK-RIA-DECISIONS.md \u00a72.1 (Godot-native flat <+25 m hydro-elastic sponge-bioherm & sea-pen delta, blue-clay ria-amber scours & bitumen seeps, +38 m Ria Sound trimline/bluff, outer surf-bar & western serpentinite fault-lip contact)",
+  "synthetic": "dd_throat",
+  "box": [
+    -360.0,
+    -360.0,
+    360.0,
+    360.0
+  ],
+  "hero_view": {
+    "name": "Ria Sound Inner Bluff Gate \u2014 Golden Delta Convergence, Razor +38.0 m Trimline, +41.3 m Slipway & Safe Bluff",
+    "pos": [
+      -54.0,
+      11.1,
+      -58.0
+    ],
+    "target": [
+      138.0,
+      43.7,
+      -48.0
+    ],
+    "agl": 6.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Ria Sound Inner Bluff Gate \u2014 Golden Delta Convergence, Razor +38.0 m Trimline, +41.3 m Slipway & Safe Bluff",
+      "pos": [
+        -54.0,
+        11.1,
+        -58.0
+      ],
+      "target": [
+        138.0,
+        43.7,
+        -48.0
+      ],
+      "agl": 6.5,
+      "wet": false
+    },
+    {
+      "name": "Safe +78..+86 m Loess-Capped Ria Sound Bluff \u2014 Water-Gate, Spiral Beacon & Tea/Citrus Terraces",
+      "pos": [
+        196.0,
+        81.8,
+        -86.0
+      ],
+      "target": [
+        266.0,
+        81.1,
+        -18.0
+      ],
+      "agl": 6.5,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-12"
+}

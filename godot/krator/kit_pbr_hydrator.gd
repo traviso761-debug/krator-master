@@ -16,6 +16,44 @@ static func repo_root() -> String:
 	return ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
 
 
+static func load_runtime_glb_cached(rel_res: String, cache: Dictionary) -> Node3D:
+	if cache.has(rel_res):
+		var c := cache[rel_res] as Node3D
+		return c.duplicate() if c != null else null
+	var abs_p := ProjectSettings.globalize_path(rel_res)
+	if not FileAccess.file_exists(abs_p):
+		cache[rel_res] = null
+		return null
+	var eff_p := KratorCook.resolve_lfs_path(abs_p)
+	if not FileAccess.file_exists(eff_p) or FileAccess.get_size(eff_p) < 512:
+		cache[rel_res] = null
+		return null
+	var doc := GLTFDocument.new()
+	var st := GLTFState.new()
+	if doc.append_from_file(eff_p, st) != OK:
+		cache[rel_res] = null
+		return null
+	var sc := doc.generate_scene(st) as Node3D
+	if sc != null:
+		var stk: Array[Node] = [sc]
+		while not stk.is_empty():
+			var cn: Node = stk.pop_back()
+			if cn is MeshInstance3D:
+				var mi := cn as MeshInstance3D
+				var nl := mi.name.to_lower()
+				if nl.ends_with("-convcolonly") or nl.ends_with("-colonly") or nl.contains("_convcolonly"):
+					mi.visible = false
+				elif mi.mesh != null:
+					for si: int in range(mi.mesh.get_surface_count()):
+						var sm := mi.mesh.surface_get_material(si)
+						if sm is StandardMaterial3D:
+							(sm as StandardMaterial3D).emission_enabled = false
+			for ch: Node in cn.get_children():
+				stk.append(ch)
+	cache[rel_res] = sc
+	return sc.duplicate() if sc != null else null
+
+
 static func load_tex_cached(abs_path: String, cache: Dictionary) -> Texture2D:
 	if cache.has(abs_path):
 		return cache[abs_path]

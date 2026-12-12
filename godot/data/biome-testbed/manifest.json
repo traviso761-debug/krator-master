@@ -1,9 +1,9 @@
 {
   "format": "krator-biome-testbed",
   "version": 1,
-  "generated": "2026-12-11T13:07:59",
-  "biome_count": 69,
-  "station_count": 357,
+  "generated": "2026-12-12T14:18:22",
+  "biome_count": 72,
+  "station_count": 369,
   "biomes": [
     {
       "id": "ancientsvalley",
@@ -4542,6 +4542,371 @@
           "understory_density": 0.22,
           "landform": "breccia",
           "stats": {}
+        }
+      ]
+    },
+    {
+      "id": "doubledelta",
+      "name": "Double Delta",
+      "source": "biomes/doubledelta",
+      "default_station": "bioherm",
+      "region_note": "Flat, island-less 95.3% sedimentary <+25 m dual-lobe 5-river convergence (8,170 m3/s, 1.60 atm, Am 2,243-2,557 mm/yr, strictly zero bioluminescence & zero permanent buildings <+45 m): golden calcareous/siliceous Riwa-Wata silt plumes feeding hydro-elastic chimney/brain/glass-basket sponge bioherms, flexible sea-pens & golden Sea-Byssus pen-shells vs slate-blue Mere-Upe glauconite-clay tsunami backwash scours exposing ria-amber lags, black lignite ledges, glossy liquid bitumen tar-seeps & thixotropic mires, bounded on the east by Ria Sound's +38 m tsunami trimline, +41.3 m slipway bench & +65..+140 m safe carbonate-loess bluff, and on the west by The Arch's waxy green serpentinite / red nickel-laterite fault lip.",
+      "sky_preset": {
+        "turbidity": 2.95,
+        "mie": 0.0118,
+        "hour": 14.4,
+        "fog_density": 0.00018,
+        "grass_tint": [
+          0.34,
+          0.49,
+          0.24
+        ]
+      },
+      "stations": [
+        {
+          "id": "bitumen",
+          "name": "Bitumen Tar-Seeps & Blue-Clay Ria-Amber Scour-Channels \u2014 Glauconite Gullies, Lignite Ledges & Quicksand Mires",
+          "summary": "Northern Mere-Upe / Helme-Koski backwash-incised peat & lignite marsh plain (px 572,130; alias scour; -3.5 to +7.5 m, 1.60 atm, Am): V-cut tsunami backwash scour-gullies exposing slate-blue glauconitic clay & black coal=228 lignite ledges, hydraulic eddy bars gleaming with non-glowing golden ria-amber nodules, raised-collar glossy liquid bitumen=118 asphalt seeps patrolled by 6-limbed tar-striders & rimmed by rust-orange tar-felt mats, thixotropic blue-clay quicksand mires, and portable bamboo amber-sluices (zero permanent buildings).",
+          "source_page": "biomes/doubledelta",
+          "world_path": "res://data/biome-testbed/doubledelta/bitumen/world.json",
+          "far_terrain_path": "res://data/biome-testbed/doubledelta/bitumen/far_terrain.json",
+          "ready": true,
+          "box": [
+            -360.0,
+            -360.0,
+            360.0,
+            360.0
+          ],
+          "hero_view": {
+            "name": "Blue-Clay Ria-Amber Scour-Gully & Glossy Bitumen Tar-Seep \u2014 Glauconite Bars, Lignite Ledges & Tar-Striders",
+            "pos": [
+              -136.0,
+              10.1,
+              -24.0
+            ],
+            "target": [
+              -54.0,
+              6.0,
+              -48.0
+            ],
+            "agl": 6.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Blue-Clay Ria-Amber Scour-Gully & Glossy Bitumen Tar-Seep \u2014 Glauconite Bars, Lignite Ledges & Tar-Striders",
+              "pos": [
+                -136.0,
+                10.1,
+                -24.0
+              ],
+              "target": [
+                -54.0,
+                6.0,
+                -48.0
+              ],
+              "agl": 6.5,
+              "wet": false
+            },
+            {
+              "name": "Thixotropic Glauconite Quicksand Mire & Portable Bamboo Amber-Sluice",
+              "pos": [
+                -132.0,
+                4.1,
+                24.0
+              ],
+              "target": [
+                -182.0,
+                2.7,
+                -28.0
+              ],
+              "agl": 6.5,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.16,
+          "understory_density": 0.12,
+          "landform": "peat",
+          "stats": {},
+          "outcrop_density": 0.05
+        },
+        {
+          "id": "bar",
+          "name": "Outer Surf-Bar & Sea-Byssus Shell-Lag Mouth \u2014 Plume Front, Pen-Shell Beds & Coconut Spit",
+          "summary": "Exposed WNW ocean surf-bar & Riwa-Wata golden silt-plume inlet mouth (px 516,172; -6.5 to +4.8 m, 1.60 atm, Am, interactive calm/drawdown/surge Ghost-Tsunami bore): crescentic cobble-and-shell barrier bars anchored by 80 cm golden-keratin Sea-Byssus pen-shells & visor-oysters, emerald surf vs ochre river-silt mixing front hunted by shell-cracker plume rays, sheltered mesohaline sea-pen tidal lagoon, and a drift-sown coconut/pandan chenier spit (zero rock islands, zero permanent buildings).",
+          "source_page": "biomes/doubledelta",
+          "world_path": "res://data/biome-testbed/doubledelta/bar/world.json",
+          "far_terrain_path": "res://data/biome-testbed/doubledelta/bar/far_terrain.json",
+          "ready": true,
+          "box": [
+            -360.0,
+            -360.0,
+            360.0,
+            360.0
+          ],
+          "hero_view": {
+            "name": "Outer Surf-Bar & Plume Mouth \u2014 Golden Riwa-Wata Silt Front Meeting Emerald Surf Over Sea-Byssus Shell Bars",
+            "pos": [
+              -32.0,
+              6.8,
+              48.0
+            ],
+            "target": [
+              18.0,
+              2.4,
+              -12.0
+            ],
+            "agl": 6.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Outer Surf-Bar & Plume Mouth \u2014 Golden Riwa-Wata Silt Front Meeting Emerald Surf Over Sea-Byssus Shell Bars",
+              "pos": [
+                -32.0,
+                6.8,
+                48.0
+              ],
+              "target": [
+                18.0,
+                2.4,
+                -12.0
+              ],
+              "agl": 6.5,
+              "wet": false
+            },
+            {
+              "name": "Drift-Sown Coconut & Pandan Shell-Chenier Spit Above Sheltered Sea-Pen Lagoon",
+              "pos": [
+                106.0,
+                6.5,
+                46.0
+              ],
+              "target": [
+                164.0,
+                6.2,
+                88.0
+              ],
+              "agl": 6.5,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.1,
+          "understory_density": 0.1,
+          "landform": "evaporite",
+          "stats": {},
+          "outcrop_density": 0.04
+        },
+        {
+          "id": "bioherm",
+          "name": "Outer-Mid Sponge-Bioherm & Sea-Pen Delta Flats \u2014 Braided Silt Channels, Tethered Peat Rafts & Ephemeral Racks",
+          "summary": "Signature <+12 m hydro-elastic alluvial delta plain (px 556,160; alias braid; 1.60 atm, Am 2,557 mm/yr, interactive calm/drawdown/surge Ghost-Tsunami bore): golden-ochre Riwa-Wata braided channels & shell levees flanking 1-5 m spicule-bound sponge bioherm hummocks crowned with mist-puffing fluted chimney-sponges, brain-sponges & glass-baskets, mudflat sea-pens & whip-pens that bend 85 deg flat in bores, slackwater ponds with uncoiling floating peat-mat bamboo-rice rafts, stilt amber-skimmers, and ephemeral bamboo sponge-drying racks & acoustic drawdown float-chimes (zero permanent buildings).",
+          "source_page": "biomes/doubledelta",
+          "world_path": "res://data/biome-testbed/doubledelta/bioherm/world.json",
+          "far_terrain_path": "res://data/biome-testbed/doubledelta/bioherm/far_terrain.json",
+          "ready": true,
+          "box": [
+            -360.0,
+            -360.0,
+            360.0,
+            360.0
+          ],
+          "hero_view": {
+            "name": "Outer-Mid Sponge-Bioherm Flats \u2014 Fluted Chimney-Sponges, Golden Riwa-Wata Braids, Sea-Pens & Ephemeral Racks",
+            "pos": [
+              -116.0,
+              6.6,
+              -18.0
+            ],
+            "target": [
+              -34.0,
+              8.5,
+              -54.0
+            ],
+            "agl": 6.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Outer-Mid Sponge-Bioherm Flats \u2014 Fluted Chimney-Sponges, Golden Riwa-Wata Braids, Sea-Pens & Ephemeral Racks",
+              "pos": [
+                -116.0,
+                6.6,
+                -18.0
+              ],
+              "target": [
+                -34.0,
+                8.5,
+                -54.0
+              ],
+              "agl": 6.5,
+              "wet": false
+            },
+            {
+              "name": "Tethered Floating Peat-Mat Pond \u2014 Helical-Rhizome Bamboo-Rice Rafts, Tether-Pads & Stilt Amber-Skimmers",
+              "pos": [
+                108.0,
+                9.0,
+                -68.0
+              ],
+              "target": [
+                168.0,
+                3.8,
+                -42.0
+              ],
+              "agl": 6.5,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.14,
+          "understory_density": 0.12,
+          "landform": "evaporite",
+          "stats": {},
+          "outcrop_density": 0.04
+        },
+        {
+          "id": "throat",
+          "name": "Ria Sound Inner Bluff Gate & Delta Throat Overlook \u2014 +38 m Trimline, +41.3 m Slipway & Safe Carbonate Bluff",
+          "summary": "Eastern inner delta convergence against Ria Sound's loess-capped carbonate bluff (px 626,140; 0 to +118 m, 1.58 atm, Am): golden Riwa-Wata & Pakma channels undercutting a 0 m visor-oyster limestone tidal notch below sponge-and-reed delta flats, razor-sharp +38.0 m tsunami trimline (zero rigid trees below +38 m), +41.3 m dressed-stone slipway & Sea-Byssus workyard bench (zero permanent dwellings <+45 m), and +76..+114 m safe bluff plateau crowned with Ria West Water-Gate, Spiral Beacon, tea & citrus terraces, and a moored Palace Barge.",
+          "source_page": "biomes/doubledelta",
+          "world_path": "res://data/biome-testbed/doubledelta/throat/world.json",
+          "far_terrain_path": "res://data/biome-testbed/doubledelta/throat/far_terrain.json",
+          "ready": true,
+          "box": [
+            -360.0,
+            -360.0,
+            360.0,
+            360.0
+          ],
+          "hero_view": {
+            "name": "Ria Sound Inner Bluff Gate \u2014 Golden Delta Convergence, Razor +38.0 m Trimline, +41.3 m Slipway & Safe Bluff",
+            "pos": [
+              -54.0,
+              11.1,
+              -58.0
+            ],
+            "target": [
+              138.0,
+              43.7,
+              -48.0
+            ],
+            "agl": 6.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Ria Sound Inner Bluff Gate \u2014 Golden Delta Convergence, Razor +38.0 m Trimline, +41.3 m Slipway & Safe Bluff",
+              "pos": [
+                -54.0,
+                11.1,
+                -58.0
+              ],
+              "target": [
+                138.0,
+                43.7,
+                -48.0
+              ],
+              "agl": 6.5,
+              "wet": false
+            },
+            {
+              "name": "Safe +78..+86 m Loess-Capped Ria Sound Bluff \u2014 Water-Gate, Spiral Beacon & Tea/Citrus Terraces",
+              "pos": [
+                196.0,
+                81.8,
+                -86.0
+              ],
+              "target": [
+                266.0,
+                81.1,
+                -18.0
+              ],
+              "agl": 6.5,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.22,
+          "understory_density": 0.16,
+          "landform": "mesa",
+          "stats": {},
+          "outcrop_density": 0.08
+        },
+        {
+          "id": "lip",
+          "name": "Western Serpentinite Fault-Lip Contact Cove \u2014 Green/Red Arch Scarp vs Sedimentary Sponge Spit",
+          "summary": "Sharp geological & biological fault-line contact (px 512,160; 0 to +53 m, 1.60 atm, Am) across an NNE tidal channel: western uplifted waxy dark-green serpentinite & brick-red Ni=180 laterite scarp bearing electric-teal-sap pycnandra, verdigris scrub, nephrite-jade cobbles, >=+25 m araucaria & a +52.5 m tsunami-safe Shore-Kin byssus-court bench facing an island-less <+4.8 m eastern Double Delta silt spit of chimney-sponge bioherms, sea-pens & bellows-reeds.",
+          "source_page": "biomes/doubledelta",
+          "world_path": "res://data/biome-testbed/doubledelta/lip/world.json",
+          "far_terrain_path": "res://data/biome-testbed/doubledelta/lip/far_terrain.json",
+          "ready": true,
+          "box": [
+            -360.0,
+            -360.0,
+            360.0,
+            360.0
+          ],
+          "hero_view": {
+            "name": "Western Serpentinite Fault-Lip Contact \u2014 Green/Red Ultramafic Scarp Facing Flat Sedimentary Sponge Spit",
+            "pos": [
+              62.0,
+              6.8,
+              -96.0
+            ],
+            "target": [
+              -42.0,
+              2.4,
+              -18.0
+            ],
+            "agl": 6.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Western Serpentinite Fault-Lip Contact \u2014 Green/Red Ultramafic Scarp Facing Flat Sedimentary Sponge Spit",
+              "pos": [
+                62.0,
+                6.8,
+                -96.0
+              ],
+              "target": [
+                -42.0,
+                2.4,
+                -18.0
+              ],
+              "agl": 6.5,
+              "wet": false
+            },
+            {
+              "name": "West Ultramafic Scarp (+25 m Araucaria, Teal-Sap Pycnandra & +52.5 m Tsunami-Safe Shore-Kin Byssus-Court)",
+              "pos": [
+                -192.0,
+                49.2,
+                -42.0
+              ],
+              "target": [
+                -258.0,
+                54.9,
+                -74.0
+              ],
+              "agl": 6.5,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.14,
+          "understory_density": 0.12,
+          "landform": "tor",
+          "stats": {},
+          "outcrop_density": 0.08
         }
       ]
     },
@@ -12461,6 +12826,302 @@
             "errors": 0,
             "hazards": 1
           },
+          "outcrop_density": 0.08
+        }
+      ]
+    },
+    {
+      "id": "matronscoast",
+      "name": "Matron's Coast",
+      "source": "biomes/matronscoast",
+      "default_station": "skerry",
+      "region_note": "62,964 km2 hyper-humid WNW oceanic rainforest & 16-island drowned skerry sound (*Kande-Sakhil* / Snail Coast, 0 to +2,350 m, 1.59 to 1.22 atm, 0.75 g, Af/Cfb 3,480-4,000 mm/yr, 100% terrestrial flora & fauna, zero bioluminescence, zero hexapods): 0.70-1.12 m (18-35 kg) giant pulmonate Matron Tower-Snails (98% dextral vs 2% sacred Lone-Born sinistral Queen-Shells) carving sunken opalescent Mucus Silver-Highways, pruning a razor-sharp 2.20 m radula browse-line cathedral, cementing alkaline Coquina Conch-Middens (pH 7.8-8.35, Yonni hydraulic sealime & harpoon cone-snail hollows), rasping back Farside's landkelp invasion to 0.35-1.05 m stubs, and excluding Shrouded Hills' cat-sized Shroud-Ants below +1,400 m via saponin-bitter pedal mucus.",
+      "sky_preset": {
+        "turbidity": 2.85,
+        "mie": 0.0115,
+        "hour": 14.1,
+        "fog_density": 0.00022,
+        "grass_tint": [
+          0.24,
+          0.46,
+          0.26
+        ]
+      },
+      "stations": [
+        {
+          "id": "skerry",
+          "name": "Drowned Skerry Sound \u2014 Coquina Conch-Middens, Skerry Megachitons, Harpoon Hollows & Yonni Sealime Kiln",
+          "summary": "Drowned granite-and-coquina skerry archipelago (px 312,392; -22 to +28 m, 1.59 atm, Af 4,000 mm/yr): West & East Matron Skerries separated by a 22 m jade sound, three biogenic pH 8.2 Coquina Conch-Midden banks studded with calcichole conch-orchids & hunted by venomous Terraconus harpoon cone-snails, wave-swept outer granite stacks grazed by 8-valve Skerry Megachitons, perched emerald shell pool, Sister-Cup sky-ponds, and the Yonni Spear-Queen Sealime Kiln plinth & canoe quay.",
+          "source_page": "biomes/matronscoast",
+          "world_path": "res://data/biome-testbed/matronscoast/skerry/world.json",
+          "far_terrain_path": "res://data/biome-testbed/matronscoast/skerry/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Drowned Skerry Sound \u2014 Coquina Conch-Middens, Skerry Megachitons, Sister-Cup Sky-Ponds & Matron Tower-Snails",
+            "pos": [
+              -18.0,
+              6.2,
+              -64.0
+            ],
+            "target": [
+              -72.0,
+              3.4,
+              -18.0
+            ],
+            "agl": 6.2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Drowned Skerry Sound \u2014 Coquina Conch-Middens, Skerry Megachitons, Sister-Cup Sky-Ponds & Matron Tower-Snails",
+              "pos": [
+                -18.0,
+                6.2,
+                -64.0
+              ],
+              "target": [
+                -72.0,
+                3.4,
+                -18.0
+              ],
+              "agl": 6.2,
+              "wet": false
+            },
+            {
+              "name": "Yonni Spear-Queen Sealime Kiln Plinth, Harpoon Cone-Snail Crevices & Perched Emerald Coquina Pool",
+              "pos": [
+                -82.0,
+                13.9,
+                44.0
+              ],
+              "target": [
+                -118.0,
+                13.9,
+                78.0
+              ],
+              "agl": 6.2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.18,
+          "understory_density": 0.14,
+          "landform": "karst",
+          "stats": {},
+          "outcrop_density": 0.08
+        },
+        {
+          "id": "kelpfront",
+          "name": "Southern Kelp-Grazing Front Toward Farside \u2014 Radula-Rasped Land-Kelp Stubs, Wrack Rampart & Watch Plinth",
+          "summary": "Wave-sprayed southern frontier coast (px 298,476; 0 to +48 m, 1.58 atm, Af 3,850 mm/yr) facing Farside: giant Matron Tower-Snail herds & velvet keel-slugs grazing along a littoral coquina bench to rasp invading 28 m Farside land-kelp down to 0.35-1.05 m holdfast stubs alongside storm-wrack, wineweed & spray-coral, backed by a 2.20 m browse-pruned coastal bluff and the Yonni Southern Wrack-Watch plinth.",
+          "source_page": "biomes/matronscoast",
+          "world_path": "res://data/biome-testbed/matronscoast/kelpfront/world.json",
+          "far_terrain_path": "res://data/biome-testbed/matronscoast/kelpfront/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Southern Kelp-Grazing Front \u2014 Matron Tower-Snails Rasping Farside Land-Kelp Down to 0.5 m Holdfast Stubs",
+            "pos": [
+              46.0,
+              11.5,
+              32.0
+            ],
+            "target": [
+              -14.0,
+              2.7,
+              -16.0
+            ],
+            "agl": 6.2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Southern Kelp-Grazing Front \u2014 Matron Tower-Snails Rasping Farside Land-Kelp Down to 0.5 m Holdfast Stubs",
+              "pos": [
+                46.0,
+                11.5,
+                32.0
+              ],
+              "target": [
+                -14.0,
+                2.7,
+                -16.0
+              ],
+              "agl": 6.2,
+              "wet": false
+            },
+            {
+              "name": "Southern Frontier Wrack-Watch Plinth, Coquina Wrack Rampart & 2.20 m Browse-Pruned Coastal Bluff",
+              "pos": [
+                84.0,
+                17.0,
+                -56.0
+              ],
+              "target": [
+                126.0,
+                16.5,
+                -92.0
+              ],
+              "agl": 6.2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.18,
+          "understory_density": 0.14,
+          "landform": "karst",
+          "stats": {},
+          "outcrop_density": 0.06
+        },
+        {
+          "id": "browsewood",
+          "name": "The 2.20 m Browse-Line Snail Cathedral \u2014 Sunken Opalescent Mucus Silver-Highways, Nacre-Plums & Queen-Shells",
+          "summary": "Vaulted mainland Yonni rainforest basin (+210 m ASL, 1.56 atm, Af 3,920 mm/yr, interactive day vs sea-mist mode): razor-sharp 2.20 m radula-pruned understorey cathedral over three intersecting 0.24-0.34 m sunken opalescent Mucus Silver-Highways, cauliflorous nacre-plum trees dangling calcium-bribe cords at 1.35-1.88 m, opaline-spined glass-collar palms, slime-cup highway pitchers, a mucus-sealed emerald vernal pool, coquina conch-middens, 98% dextral + 2% sinistral Queen-Shell tower-snails, shell-cracker anvil storks, and a Yonni Twin-Queen trail plinth (zero Shroud-Ant galls).",
+          "source_page": "biomes/matronscoast",
+          "world_path": "res://data/biome-testbed/matronscoast/browsewood/world.json",
+          "far_terrain_path": "res://data/biome-testbed/matronscoast/browsewood/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "The 2.20 m Radula Browse-Line Snail Cathedral \u2014 Sunken Opalescent Mucus Silver-Highways, Nacre-Plums & Queen-Shell",
+            "pos": [
+              -54.0,
+              8.5,
+              -36.0
+            ],
+            "target": [
+              14.0,
+              4.1,
+              12.0
+            ],
+            "agl": 6.2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The 2.20 m Radula Browse-Line Snail Cathedral \u2014 Sunken Opalescent Mucus Silver-Highways, Nacre-Plums & Queen-Shell",
+              "pos": [
+                -54.0,
+                8.5,
+                -36.0
+              ],
+              "target": [
+                14.0,
+                4.1,
+                12.0
+              ],
+              "agl": 6.2,
+              "wet": false
+            },
+            {
+              "name": "Yonni Twin-Queen Rainforest Plinth, Slime-Cup Pitchers & Shell-Cracker Anvil Storks",
+              "pos": [
+                72.0,
+                8.5,
+                -42.0
+              ],
+              "target": [
+                116.0,
+                12.2,
+                -78.0
+              ],
+              "agl": 6.2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.18,
+          "understory_density": 0.14,
+          "landform": "karst",
+          "stats": {},
+          "outcrop_density": 0.06
+        },
+        {
+          "id": "cloudslope",
+          "name": "Upper +2,150 m Cfb Cloud-Rainforest \u2014 6-Tread Shell-Tufa Cataract, Granite Tors & Shag-Shell Mountain Snails",
+          "summary": "High White-Pass cloud-rainforest gorge (+2,150 m ASL, 1.22 atm, Cfb 3,480 mm/yr): 6-tread shell-cemented travertine tufa cataract (+26.2 down to +4.6 m) plunging into a calm +2.85 m emerald tarn between two mossy granite tors, cloud-podocarps & tree-ferns with a tapered upper browse skirt, periostracum-furred Shag-Shell mountain snails, tufa-lilies, and the Yonni White-Pass Queen-Shell Way-Shrine.",
+          "source_page": "biomes/matronscoast",
+          "world_path": "res://data/biome-testbed/matronscoast/cloudslope/world.json",
+          "far_terrain_path": "res://data/biome-testbed/matronscoast/cloudslope/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Upper +2,150 m Cloud-Rainforest \u2014 6-Tread Shell-Cemented Tufa Cataract, Plunge Tarn & Shag-Shell Mountain Snails",
+            "pos": [
+              92.0,
+              15.8,
+              -32.0
+            ],
+            "target": [
+              -6.0,
+              16.3,
+              0.0
+            ],
+            "agl": 6.2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Upper +2,150 m Cloud-Rainforest \u2014 6-Tread Shell-Cemented Tufa Cataract, Plunge Tarn & Shag-Shell Mountain Snails",
+              "pos": [
+                92.0,
+                15.8,
+                -32.0
+              ],
+              "target": [
+                -6.0,
+                16.3,
+                0.0
+              ],
+              "agl": 6.2,
+              "wet": false
+            },
+            {
+              "name": "White-Pass Queen-Shell Way-Shrine, Cloud-Podocarps & Mossy Granite Tors",
+              "pos": [
+                74.0,
+                20.4,
+                -44.0
+              ],
+              "target": [
+                112.0,
+                12.7,
+                -68.0
+              ],
+              "agl": 6.2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.22,
+          "understory_density": 0.16,
+          "landform": "tor",
+          "stats": {},
           "outcrop_density": 0.08
         }
       ]
@@ -20721,6 +21382,233 @@
             "errors": 0,
             "hazards": 1
           }
+        }
+      ]
+    },
+    {
+      "id": "shroudhills",
+      "name": "Shrouded Hills",
+      "source": "biomes/shroudhills",
+      "default_station": "cove",
+      "region_note": "Temperate-subtropical NW cloud-rainforest & storm-washed granite tor highlands (*Shruda-Khiltae*, 0 to +2,200 m, 1.59 to 1.21 atm, 0.75 g -> 3.4x epiphyte load, Am/Cfa 1,710-3,561 mm/yr, strictly zero bioluminescence): Buttressed Shroud-Mahogany & weeping Amber-Kauri boughs bridged by 0.75 g catenary Root-Hammock suspended peat-turf spans & 90-320 L Paired Sister-Cup Cistern Sky-Ponds, guarded by cat-sized (28-44 cm) eusocial Shroud-Ants (*Khroma-Mira*) nesting in bole Drum-Galls (6 Hz mandible warning rattle, pacified along Yonni aromatic Smudge-Myrtle granite trails), rising above +1,050 m into treeless scarlet-and-saffron Lithophyte Cloak granite tors.",
+      "sky_preset": {
+        "turbidity": 2.9,
+        "mie": 0.0122,
+        "hour": 14.0,
+        "fog_density": 0.00026,
+        "grass_tint": [
+          0.22,
+          0.45,
+          0.25
+        ]
+      },
+      "stations": [
+        {
+          "id": "cove",
+          "name": "Cove of the Sister-Cups \u2014 Emerald Sound Facing Battered Isle, Littoral Palms, Sky-Ponds & Yonni Canoe Landing",
+          "summary": "Sheltered NW Am coastal cove (px 497,302; 0 to +145 m, 1.59 atm, 2,698 mm/yr) looking 16 km across the sound to Battered Isle's dark volcanic plug: black-shingle beach & cobble glen torrent framed by granite headlands, cove-only drift coconut, pandan & hibiscus strand below Shroud-Mahogany & weeping Amber-Kauri bluffs laden with Paired Sister-Cup Cistern Sky-Ponds, Battered-Sound seals & petrels, and a Yonni Spear-Queen fish-quay, canoe-shed & landing smudge-brazier.",
+          "source_page": "biomes/shroudhills",
+          "world_path": "res://data/biome-testbed/shroudhills/cove/world.json",
+          "far_terrain_path": "res://data/biome-testbed/shroudhills/cove/far_terrain.json",
+          "ready": true,
+          "box": [
+            -340.0,
+            -340.0,
+            340.0,
+            340.0
+          ],
+          "hero_view": {
+            "name": "Cove of the Sister-Cups \u2014 Black-Shingle Mouth, Littoral Coconut Strand, Sky-Pond Bluffs & 16 km Battered Isle Horizon",
+            "pos": [
+              92.0,
+              8.9,
+              -18.0
+            ],
+            "target": [
+              -36.0,
+              2.4,
+              -96.0
+            ],
+            "agl": 6.0,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Cove of the Sister-Cups \u2014 Black-Shingle Mouth, Littoral Coconut Strand, Sky-Pond Bluffs & 16 km Battered Isle Horizon",
+              "pos": [
+                92.0,
+                8.9,
+                -18.0
+              ],
+              "target": [
+                -36.0,
+                2.4,
+                -96.0
+              ],
+              "agl": 6.0,
+              "wet": false
+            },
+            {
+              "name": "Yonni Spear-Queen Fish-Quay, Canoe-Shed & Myrtle-Smudge Brazier Trailhead",
+              "pos": [
+                108.0,
+                9.5,
+                14.0
+              ],
+              "target": [
+                66.0,
+                2.4,
+                -42.0
+              ],
+              "agl": 6.0,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.22,
+          "understory_density": 0.16,
+          "landform": "tor",
+          "stats": {},
+          "outcrop_density": 0.08
+        },
+        {
+          "id": "canopy",
+          "name": "Grafted Canopy Glen & Shroud-Ant Ravine \u2014 Root-Hammock Sky-Turf, Bole Drum-Galls, Coal Seams & Smudge Trail",
+          "summary": "Two-storey +686 m cloud-forest ravine (px 531,252; 1.47 atm, 0.31 atm O2, Cfa, interactive peaceful/drum_rattle/phalanx Shroud-Ant state): ironstone-and-coal=219 boulder gorge overhung by parabolic 0.75 g Root-Hammock catenary bridges bearing 50 cm suspended peat sky-turf & marching 32 cm Shroud-Ant worker columns, saltpeter-crusted bole Drum-Galls guarded by 42 cm soldiers, elevated Sister-Cup sky-ponds, and a safe Yonni dressed-granite footpath flanked by aromatic Smudge-Myrtle & burning smudge-braziers (dose=0 on trail).",
+          "source_page": "biomes/shroudhills",
+          "world_path": "res://data/biome-testbed/shroudhills/canopy/world.json",
+          "far_terrain_path": "res://data/biome-testbed/shroudhills/canopy/far_terrain.json",
+          "ready": true,
+          "box": [
+            -340.0,
+            -340.0,
+            340.0,
+            340.0
+          ],
+          "hero_view": {
+            "name": "Grafted Canopy Glen \u2014 0.75 g Catenary Root-Hammock Sky-Turf, Bole Drum-Galls, Shroud-Ants & Coal-Seam Ravine",
+            "pos": [
+              2.0,
+              24.7,
+              -76.0
+            ],
+            "target": [
+              12.0,
+              28.3,
+              18.0
+            ],
+            "agl": 6.0,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Grafted Canopy Glen \u2014 0.75 g Catenary Root-Hammock Sky-Turf, Bole Drum-Galls, Shroud-Ants & Coal-Seam Ravine",
+              "pos": [
+                2.0,
+                24.7,
+                -76.0
+              ],
+              "target": [
+                12.0,
+                28.3,
+                18.0
+              ],
+              "agl": 6.0,
+              "wet": false
+            },
+            {
+              "name": "Safe Smudge-Myrtle Dressed-Granite Scout Footpath & Burning Pacification Brazier",
+              "pos": [
+                26.0,
+                38.5,
+                -104.0
+              ],
+              "target": [
+                24.0,
+                29.6,
+                -48.0
+              ],
+              "agl": 6.0,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.2,
+          "understory_density": 0.16,
+          "landform": "mesa",
+          "stats": {},
+          "outcrop_density": 0.08
+        },
+        {
+          "id": "cloaktor",
+          "name": "Storm-Washed Cloak-Tor & Yonni Watch-Plinth \u2014 Scarlet/Saffron Lithophyte Cloaks, +204 m Gnamma Tarn & Cloud Sea",
+          "summary": "Wind-scoured +1,284 m pale granite dome piercing a +156 m sea-mist cloud belt (px 505,302; 1.36 atm, Cfa 3,561 mm/yr): treeless summit tor (zero host trees & zero Shroud-Ant Drum-Galls where tor>0.45) draped in FBM-banded scarlet cloak-bromeliad, saffron-cloak, silver-cushion & dew-strand lithophyte tapestries, storm-fed +204.2 m granite gnamma tarn & cascade rill, crag-goats, and the round telescoping zero-podium Yonni YC1 Watch-Drum Plinth & signal smudge-brazier.",
+          "source_page": "biomes/shroudhills",
+          "world_path": "res://data/biome-testbed/shroudhills/cloaktor/world.json",
+          "far_terrain_path": "res://data/biome-testbed/shroudhills/cloaktor/far_terrain.json",
+          "ready": true,
+          "box": [
+            -340.0,
+            -340.0,
+            340.0,
+            340.0
+          ],
+          "hero_view": {
+            "name": "Storm-Washed Cloak-Tor (+1,284 m) \u2014 Scarlet & Saffron Lithophyte Cloaks, Round Yonni Watch-Plinth & Cloud-Sea Belt",
+            "pos": [
+              -52.0,
+              224.7,
+              42.0
+            ],
+            "target": [
+              4.0,
+              234.6,
+              2.0
+            ],
+            "agl": 6.0,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Storm-Washed Cloak-Tor (+1,284 m) \u2014 Scarlet & Saffron Lithophyte Cloaks, Round Yonni Watch-Plinth & Cloud-Sea Belt",
+              "pos": [
+                -52.0,
+                224.7,
+                42.0
+              ],
+              "target": [
+                4.0,
+                234.6,
+                2.0
+              ],
+              "agl": 6.0,
+              "wet": false
+            },
+            {
+              "name": "Summit Granite Gnamma Storm-Tarn (+204.2 m) & Cascade Rill Above the Cloud Forest",
+              "pos": [
+                26.0,
+                241.2,
+                -24.0
+              ],
+              "target": [
+                58.0,
+                204.2,
+                18.0
+              ],
+              "agl": 6.0,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.14,
+          "understory_density": 0.12,
+          "landform": "tor",
+          "stats": {},
+          "outcrop_density": 0.1
         }
       ]
     },

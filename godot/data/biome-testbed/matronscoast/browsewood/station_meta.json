@@ -1,0 +1,60 @@
+{
+  "biome": "matronscoast",
+  "station": "browsewood",
+  "source": "biomes/matronscoast/PLAN.md (Godot-native 1.59-1.22 atm giant pulmonate tower-snail coast, 98%/2% Queen-Shell chirality, 2.20 m radula browse-line cathedral, sunken opalescent Mucus Silver-Highways, Coquina Conch-Middens, kelp-grazing front & 6-tread shell-tufa cataract)",
+  "synthetic": "mc_browsewood",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "The 2.20 m Radula Browse-Line Snail Cathedral \u2014 Sunken Opalescent Mucus Silver-Highways, Nacre-Plums & Queen-Shell",
+    "pos": [
+      -54.0,
+      8.5,
+      -36.0
+    ],
+    "target": [
+      14.0,
+      4.1,
+      12.0
+    ],
+    "agl": 6.2,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The 2.20 m Radula Browse-Line Snail Cathedral \u2014 Sunken Opalescent Mucus Silver-Highways, Nacre-Plums & Queen-Shell",
+      "pos": [
+        -54.0,
+        8.5,
+        -36.0
+      ],
+      "target": [
+        14.0,
+        4.1,
+        12.0
+      ],
+      "agl": 6.2,
+      "wet": false
+    },
+    {
+      "name": "Yonni Twin-Queen Rainforest Plinth, Slime-Cup Pitchers & Shell-Cracker Anvil Storks",
+      "pos": [
+        72.0,
+        8.5,
+        -42.0
+      ],
+      "target": [
+        116.0,
+        12.2,
+        -78.0
+      ],
+      "agl": 6.2,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-12"
+}

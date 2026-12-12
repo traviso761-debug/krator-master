@@ -1,0 +1,60 @@
+{
+  "biome": "matronscoast",
+  "station": "skerry",
+  "source": "biomes/matronscoast/PLAN.md (Godot-native 1.59-1.22 atm giant pulmonate tower-snail coast, 98%/2% Queen-Shell chirality, 2.20 m radula browse-line cathedral, sunken opalescent Mucus Silver-Highways, Coquina Conch-Middens, kelp-grazing front & 6-tread shell-tufa cataract)",
+  "synthetic": "mc_skerry",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Drowned Skerry Sound \u2014 Coquina Conch-Middens, Skerry Megachitons, Sister-Cup Sky-Ponds & Matron Tower-Snails",
+    "pos": [
+      -18.0,
+      6.2,
+      -64.0
+    ],
+    "target": [
+      -72.0,
+      3.4,
+      -18.0
+    ],
+    "agl": 6.2,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Drowned Skerry Sound \u2014 Coquina Conch-Middens, Skerry Megachitons, Sister-Cup Sky-Ponds & Matron Tower-Snails",
+      "pos": [
+        -18.0,
+        6.2,
+        -64.0
+      ],
+      "target": [
+        -72.0,
+        3.4,
+        -18.0
+      ],
+      "agl": 6.2,
+      "wet": false
+    },
+    {
+      "name": "Yonni Spear-Queen Sealime Kiln Plinth, Harpoon Cone-Snail Crevices & Perched Emerald Coquina Pool",
+      "pos": [
+        -82.0,
+        13.9,
+        44.0
+      ],
+      "target": [
+        -118.0,
+        13.9,
+        78.0
+      ],
+      "agl": 6.2,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-12"
+}

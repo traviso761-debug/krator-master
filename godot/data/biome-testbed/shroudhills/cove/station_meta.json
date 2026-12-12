@@ -1,0 +1,60 @@
+{
+  "biome": "shroudhills",
+  "station": "cove",
+  "source": "biomes/shroudhills/PLAN.md (Godot-native 0.75 g 3.4x super-epiphyte cloud rainforest, catenary Root-Hammocks, Paired Sister-Cup Cistern Sky-Ponds, cat-sized Shroud-Ant Drum-Galls, Smudge-Myrtle safe trails & treeless Lithophyte Cloak granite tors)",
+  "synthetic": "sh_cove",
+  "box": [
+    -340.0,
+    -340.0,
+    340.0,
+    340.0
+  ],
+  "hero_view": {
+    "name": "Cove of the Sister-Cups \u2014 Black-Shingle Mouth, Littoral Coconut Strand, Sky-Pond Bluffs & 16 km Battered Isle Horizon",
+    "pos": [
+      92.0,
+      8.9,
+      -18.0
+    ],
+    "target": [
+      -36.0,
+      2.4,
+      -96.0
+    ],
+    "agl": 6.0,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Cove of the Sister-Cups \u2014 Black-Shingle Mouth, Littoral Coconut Strand, Sky-Pond Bluffs & 16 km Battered Isle Horizon",
+      "pos": [
+        92.0,
+        8.9,
+        -18.0
+      ],
+      "target": [
+        -36.0,
+        2.4,
+        -96.0
+      ],
+      "agl": 6.0,
+      "wet": false
+    },
+    {
+      "name": "Yonni Spear-Queen Fish-Quay, Canoe-Shed & Myrtle-Smudge Brazier Trailhead",
+      "pos": [
+        108.0,
+        9.5,
+        14.0
+      ],
+      "target": [
+        66.0,
+        2.4,
+        -42.0
+      ],
+      "agl": 6.0,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-12"
+}

@@ -524,3 +524,47 @@ instance by looking its tower up in `AVC.towerAt` by position, keyed by the floa
 Float32Array; on the 17-degree lattice no key ever matched. Every tower's billboard stood inside its own model: invisible in a solid one, but
 showing through a skeleton's frame, over a fallen heap and above a broken top. A diagnostic at the owner's camera found impostors drawn at 88 m and
 200 m. The table is keyed by `Math.fround` now, and a page check holds it, with a negative on the old key.
+
+---
+
+## 12. Godot 4.7.2 Port Baseline & Deferred GPU Vertex-Culling Proposal (2026-12-12)
+
+The Godot 4.7.2 port (`godot/ancientsvalley/av_lod_metropolis.gd`, `av_flora_and_anomalies.gd`, `av_region_look.gd`,
+`godot/shaders/av_kshell.gdshader`, `godot/shaders/ancientsvalley_ground.gdshader`) moves the `T0` / `T1 KSHELL` / `T1b Rubble` / `T2 Far` /
+`T3 Horizon` tier selection and complementary IGN dither cross-fade onto the GPU (`0` per-frame `MultiMesh` buffer rewrites), consolidating
+draw nodes to `~225` (`340..631` total engine draw calls including UI, sky, and `+-2.24 km` `FarTerrain`) and `< 0.15 ms` per-frame script CPU.
+
+### 12a. Measured `1920x1080` Vulkan Forward+ Baseline (RTX 5060 Laptop GPU, VSync Off)
+
+| Station / View | Avg FPS | Median FPS | P95 Low FPS | Frame Time | GPU Render | CPU Render Setup | Total Draw Calls | Triangles / Frame |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `stilled` (inside Held Core) | 80.3 | 85.4 | 66.2 | 12.45 ms | 11.88 ms | 0.61 ms | 340 | 10.93 M |
+| `overlook` (street canyon) | 79.0 | 83.2 | 65.3 | 12.66 ms | 12.06 ms | 0.66 ms | 367 | 9.68 M |
+| `overlook` (hero megalopolis) | 72.8 | 76.8 | 60.0 | 13.74 ms | 13.19 ms | 0.74 ms | 398 | 9.86 M |
+| `overlook` (hero + SDFGI ON) | 68.3 | 71.4 | 56.1 | 14.64 ms | 14.07 ms | 0.81 ms | 398 | 9.86 M |
+| `yards` (roundhouse, 12 halls & 3 engines) | 68.1 | 72.0 | 55.7 | 14.69 ms | 14.15 ms | 0.83 ms | 438 | 10.43 M |
+| `stilled` (north rim looking across Hold) | 64.5 | 66.6 | 53.7 | 15.50 ms | 14.91 ms | 0.95 ms | 631 | 11.37 M |
+| `terraces` (aqueduct, 76 hex pods & T3 far city) | 51.5 | 53.2 | 42.0 | 19.41 ms | 18.83 ms | 0.80 ms | 490 | 13.80 M |
+
+### 12b. Deferred Follow-Up Proposal (To Run Once Ancient's Valley Content Is Finalized)
+
+CPU setup (`0.61..0.95 ms`) and draw calls (`340..631`) are already well below budget; 95% of frame time is GPU vertex throughput
+(`9.68 M..13.80 M` triangles/frame). When the valley's final stations, interiors/lobbies, and fx are complete, apply these two pure
+hardware-culling optimizations to push frame rates into the `100..140+ FPS` band (`75..90+ FPS` on `terraces`) without altering any
+`T0 <-> T1 KSHELL` visual boundary:
+
+1. **Subdivide `T0` MultiMesh quadrants from `900 m` to `420..450 m` with hardware `visibility_range_end`:**
+   - Currently `av_lod_metropolis.gd` buckets `T0` heroes into `CORE` (`+-440 m`) plus four `NW/NE/SW/SE` quadrants out to `+-1,380 m`, and
+     collapses out-of-range (`ld > near_r`) instances to `VERTEX = vec3(0.0)` inside `av_kshell.gdshader` (`tier_mode == 0`). Because an entire
+     visible `900 m` quadrant submits its `MultiMesh` vertex buffer whenever any corner enters the frustum, the GPU vertex stage still transforms
+     high-poly `T0` vertices for towers at `700..1,380 m` before discarding their zero-area triangles.
+   - Splitting `T0` into `420..450 m` spatial cells and setting `mmi.visibility_range_end = max_near_r_in_cell + cell_diag_half + 40.0` lets
+     Godot's `RendererSceneCull` skip distant `T0` vertex buffers completely on the CPU/BVH side while keeping the exact per-instance
+     `[0.85 * near_r, near_r]` GPU dither cross-fade into `T1 KSHELL` for cells straddling the boundary.
+2. **Two-tier `380 m` hardware `visibility_range` swap on 3D volumetric flora & hex-pod vine blankets:**
+   - In `av_flora_and_anomalies.gd`, the 3D volumetric tree sub-crowns (`OrganicLoft._append_organic_spheroid` + multi-blade rosettes) and the
+     `76` `av_dome_vine_blanket` geodesic vine meshes on `terraces` currently render across the full `+-1,080 m` field (`+3.9 M` triangles on
+     `terraces`).
+   - Chunking the 3D flora and `av_dome_vine_blanket` `MultiMeshInstance3D`s into `360 m` cells with `visibility_range_end = 380.0`
+     (`visibility_range_end_margin = 32.0`, `VISIBILITY_RANGE_FADE_SELF`) and pairing them with `far_canopy_crown` (`visibility_range_begin = 348.0`)
+     beyond `380 m` will cut `6..9 M` distant foliage/vine triangles per frame while keeping close-range botanical silhouettes identical.
