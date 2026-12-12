@@ -289,3 +289,7 @@ Read the relevant section before modifying roof helpers, curved geometry, collid
 - **A texture's id in an export can move between exports** (`png13` became `png12` once the page drew one more texture): match a texture the code names by its content (`sha1_text()` of the data URL; `xa_dam.gd` `rock_map`).
 - **The plan's storey `h` is its clear height** (pitch minus the slab). Subtracting the slab again failed every storey's 3.3 m headroom check.
 - **Stairs on curved outlines**: a scissor flight laid square to a core can poke out of a curved storey's outline (3 gallery storeys, up to 0.14 m). Inset the strips until the flight lies inside both storeys' outlines, then cut the floor opening from the same strips (Sutherland-Hodgman), so the flight and its hole agree (`settlements/theodiga/world/bake_arc.js`, "THE STAIRS").
+
+## 37. A Town's Sim on Skywatch's Rules: see the `sim-integration` skill
+Bringing a town's sim to Skywatch's rules (the audit, containers, carriers, KMoney, governor, spoilage, trade screen) and
+every trap met on Longsong and Esper are in `.claude/skills/sim-integration/` (2026-12-12).
