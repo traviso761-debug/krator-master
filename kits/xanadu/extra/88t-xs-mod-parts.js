@@ -224,7 +224,8 @@ const XSMOD_DRAW={};
   xnXSGlint(c.x,c.y,c.z,1.15,2.45,{});
  };
  XSMOD_DRAW.lattice_mast=c=>{
-  xnXSLattice(c.x,c.y-.04,c.z,.68,.24,2.85,xC(c.sc.steel));
+  const yb=c.deck!=null?Math.min(c.deck,c.y-.04):c.y-.04;   // its feet on a poor roof's earth deck, not level with the rim over it (.23 m in the air until 2026-12-12)
+  xnXSLattice(c.x,yb,c.z,.68,.24,2.85+(c.y-.04-yb),xC(c.sc.steel));
   vBall('xsBall',c.x,c.y+2.92,c.z,.15,xC(XS.bronze));
  };
  XSMOD_DRAW.glass_lantern=c=>{

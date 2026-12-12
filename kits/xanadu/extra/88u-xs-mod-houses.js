@@ -196,7 +196,7 @@ function xsmodDraw(H){
    const topY=xsPoorBox(B,H,col,holes);
    for(let s=0;s<B.storeys;s++)stList.push({cx:B.cx,cz:B.cz,y:B.y+(s?B.hs[0]:0),h:B.hs[s],w:B.W,d:B.D,k:1});
    const rTop=xsBoxRoof(B,topY,B.W,B.D,B.cz,H,S,col);
-   if(bi===0)topSpot={x:B.cx,y:rTop,z:B.cz,r:Math.min(B.W,B.D)*.28};
+   if(bi===0)topSpot={x:B.cx,y:rTop,z:B.cz,r:Math.min(B.W,B.D)*.28,deck:H.wealth==='poor'?topY+.04:null};   // deck: a poor roof's earth, .28 under its timber rim (rTop)
    if(rTop+2>apexY)apexY=rTop+2;
   }else{
    /* middle / rich: battered whitewash ground storey + bronze/twig band + coursed Ancient panel upper storeys */
@@ -347,7 +347,7 @@ function xsmodDraw(H){
  {const tFn=XSMOD_DRAW[H.slots['top.0']];
   if(tFn){
    const tz=H.slots['top.0']==='wheel_crest'&&F.boxes[0]?F.boxes[0].cz+F.boxes[0].D/2-.15:topSpot.z;
-   tFn({x:topSpot.x,y:topSpot.y,z:tz,ry:0,spanR:topSpot.r,col,sc:S,H});
+   tFn({x:topSpot.x,y:topSpot.y,z:tz,ry:0,spanR:topSpot.r,deck:topSpot.deck,col,sc:S,H});
   }}
 
  /* 6. Flush hollow walls & planned interior structure (with fallback stairs when KratorInteriors is absent) */

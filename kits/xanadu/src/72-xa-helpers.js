@@ -275,6 +275,11 @@ function xnSub(key,lx,ly,lz,lry,o){const P=VERN.cur;const s=P.o.scale||1;const p
  const saveK=KXF,saveO=KOFF.slice();KXF=null;
  const G=VERN.place(P.G.parent||scene,key,p[0],p[1],P.ry+(lry||0),Object.assign({},o||{},{y:(P.o.y||0)+ly*s,scale:s*((o&&o.scale)||1)}));
  KXF=saveK;KOFF=saveO;VERN.cur=P;return G;}
+// vRope is a post (69b: its base at 0) and beam() stands an item on the midpoint of a..b, so a rope drawn with vBeam ran
+// from the midpoint on past b by half its length: a drying rack's line half beside its posts, its cloths hanging from
+// nothing; a crane's fall through its crate into the ground (check_kit_floating, 2026-12-12). In this kit a rope runs a to b
+{const vb0=vBeam;vBeam=function(a,b,w,c,item){if(item!=='vRope')return vb0(a,b,w,c,item);
+ const h=[(b[0]-a[0])/2,(b[1]-a[1])/2,(b[2]-a[2])/2];return vb0([a[0]-h[0],a[1]-h[1],a[2]-h[2]],[a[0]+h[0],a[1]+h[1],a[2]+h[2]],w,c,item);};}
 const xLit=()=>vLit();
 const xPick=vPick;
 // the variant index of the running build (0, 1, 2): reseed(N+v) changes every pick; builders also switch structure on it
@@ -313,6 +318,14 @@ function xnWall(x,y,z,w,h,d,ry,c,kind){const k=xnBatterK(w,h,d);const pre={wash:
 function xnStack(x,y,z,w,d,ry,hs,c,kind,lineC){let yy=y,ww=w,dd=d;
  for(let i=0;i<hs.length;i++){const k=xnWall(x,yy,z,ww,hs[i],dd,ry,c,kind);yy+=hs[i];if(i<hs.length-1&&lineC!==false)vB('xPaint',x,yy-.08,z,ww*k+.06,.1,dd*k+.06,ry,lineC||xC(XPAL.black));ww*=k;dd*=k;}
  return{y:yy,w:ww,d:dd};}
+// The plan {w, d} of an xnStack (w x d at its base, storeys hs) at height dy over its base: each storey tapers from its
+// base plan to k times it (xnBatterK), as xnStack draws it. Where a window on a battered face must stand to meet the
+// wall: the storey's base plan leaves it hanging clear of a wall that has leant back (check_kit_floating, 2026-12-12)
+function xnStackAt(w,d,hs,dy){let ww=w,dd=d,yy=0;
+ for(let i=0;i<hs.length;i++){const k=xnBatterK(ww,hs[i],dd);
+  if(dy<=yy+hs[i]||i===hs.length-1){const t=Math.max(0,Math.min(1,(dy-yy)/hs[i]));return{w:ww*(1-(1-k)*t),d:dd*(1-(1-k)*t)};}
+  ww*=k;dd*=k;yy+=hs[i];}
+ return{w:ww,d:dd};}
 // the twig band (penbey): a maroon box a little proud of the wall top, white lines above and below, gold roundels
 // along the front if o.gold
 function xnBand(x,y,z,w,d,ry,h,c,o){o=o||{};h=h||.7;vB('xBandB',x,y,z,w+.18,h,d+.18,ry,c||xC(xPick(XPAL.maroon)));
@@ -446,7 +459,7 @@ function xnIwanOpen(x,y,z,ry,w,h,d,c,o){o=o||{};c=c||xC(xPick(XPAL.wash));const 
  vB('xTilesB',m[0],y-.04,m[1],ow-.1,.1,d-.1,ry,xC(xPick(XPAL.turquoise)));                                          // the floor through the vault
  for(const s of[-1,1])for(const v of[-d*.3,d*.3]){const q=P(s*(ow/2-.06),-d/2+v);kput('xArcDark',[q[0],y+.8,q[1]],qEuler(0,ry+s*Math.PI/2,0),[1.4,2.6,.12]);kput('xArcM',[P(s*(ow/2-.1),-d/2+v)[0],y+.8,P(s*(ow/2-.1),-d/2+v)[1]],qEuler(0,ry+s*Math.PI/2,0),[1.8,3.0,.06],null);kput('xArcDark',[P(s*(ow/2-.12),-d/2+v)[0],y+.8,P(s*(ow/2-.12),-d/2+v)[1]],qEuler(0,ry+s*Math.PI/2,0),[1.4,2.6,.1]);}   // the niches
  if(!o.through){const b=P(0,-d+.2);vB('xWashB',b[0],y,b[1],ow,oh,.4,ry,c);vnDoor(P(0,-d+.4)[0],y,P(0,-d+.4)[1],ry,Math.min(2.2,ow*.4),Math.min(3.2,oh*.5),'vStone',xC(xPick(XPAL.stone)),xC(xPick(XPAL.dark)),false);}
- if(o.lamps)for(const s of[-1,1]){const q=P(s*(ow/2-.5),-d/2);vBall('vBulb',q[0],y+oh*.6,q[1],.1);}
+ if(o.lamps)for(const s of[-1,1]){const q=P(s*(ow/2-.5),-d/2),a=P(s*(ow/2-.28),-d/2);vBall('vBulb',q[0],y+oh*.6,q[1],.1);vB('vIron',a[0],y+oh*.6+.04,a[1],.46,.04,.04,ry,vC(0x2e2a26));}   // each on an iron arm from its cheek (they hung in the vault's air until 2026-12-12)
  if(o.guldasta){for(const s of[-1,1]){const t=P(s*(w/2-.4),-d/2);vPst('xColS',t[0],y+h,t[1],.32,1.6,xC(xPick(XPAL.stone)));kput('xBulbT',[t[0],y+h+1.6,t[1]],null,[.5,.7,.5],xC(xPick(XPAL.tile)));vBall('xGold',t[0],y+h+2.4,t[1],.1,xC(XPAL.gold[0]));}}}
 // arcade: n pointed arches along a face, a dark bay behind each (or open if o.open), a thin cornice on top
 function xnArcade(x,y,z,ry,w,h,n,item,c,dep,o){o=o||{};dep=dep||.5;const bw=w/n;
@@ -530,6 +543,7 @@ function xnShrine(x,y,z,s,c){s=s||1;c=c||xC(XPAL.white);const st=xC(xPick(XPAL.s
  vB('xWashB',x,b,z,1.7*s,.5*s,1.7*s,0,c);kput('xDomeW',[x,b+.5*s,z],null,[.95*s,1.0*s,.95*s],c);
  vB('xPaint',x,b+1.45*s,z,.6*s,.45*s,.6*s,0,xC(XPAL.red));vB('xPaint',x,b+1.9*s,z,.72*s,.1*s,.72*s,0,xC(XPAL.saffron));
  for(let k=0;k<7;k++)vB('xGoldB',x,b+2.0*s+k*.17*s,z,(.62-k*.07)*s,.12*s,(.62-k*.07)*s,0,xC(xPick(XPAL.gold)));
+ vB('xGoldB',x,b+2.0*s,z,.07*s,1.32*s,.07*s,0,xC(XPAL.gold[0]));   // the rings threaded on a gilt mast up into the ball (a large shrine's rings stood .05 x s apart on nothing: 2026-12-12)
  /* the sun-and-moon on the spire's axis, through the gold ball (xnRoundel stands it .08 out: take that back) */
  vBall('xGold',x,b+3.3*s,z,.14*s,xC(XPAL.gold[0]));xnRoundel(x,b+3.62*s,z-.08,0,.4*s);}
 // a stair of solid stone steps rising toward -z of ry from (x,z) (the foot of the flight); returns the run

@@ -136,7 +136,7 @@ function xdomeHall(o,cols,K){const D=XPDOME,H=D.HALL,Y0=D.Y0,Y1=D.Y1,T=D.T,V=xV(
  // against it, few objects: the white marble table before the checkered door, trees in black planters, crystal
  xpTable(cx,Y0,-36.4,3.4,1.3,.95);
  for(const s of[-1,1]){xpOrb(s*3.6,0,1.6,.5,1.25);xpOrb(s*6.2,0,1.6,.38,.95);}   // black spheres on white pedestals by the garden door (ref 08)
- for(const sx of[-1,1])for(const sz of[-1,1]){xpPlanter(cx+sx*10.6,Y0,cz+sz*10.6,1.1,.8,4.4);xpChandelier(cx+sx*6.5,CL-.5,cz+sz*6.5,1.5,7.5);K.wBlock(cx+sx*10.6-1.1,cx+sx*10.6+1.1,cz+sz*10.6-1.1,cz+sz*10.6+1.1,Y0,Y0+2);}
+ for(const sx of[-1,1])for(const sz of[-1,1]){xpPlanter(cx+sx*10.6,Y0,cz+sz*10.6,1.1,.8,4.4);xpChandelier(cx+sx*6.5,CL-.5,cz+sz*6.5,1.5,7.5,CL+H.drum+Math.sqrt((H.r-.1)*(H.r-.1)-2*6.5*6.5)+.1);K.wBlock(cx+sx*10.6-1.1,cx+sx*10.6+1.1,cz+sz*10.6-1.1,cz+sz*10.6+1.1,Y0,Y0+2);}
  for(const s of[-1,1]){xpRunner(s*17,Y1+.02,-20,2.4,38,0);xpChandelier(s*17,top,-20,.9,3.2);}
  xpRunner(0,Y1+.02,-3,2.4,26,Math.PI/2);xpRunner(0,Y0+.02,-3,3,5.6,0);
  // the checkered orders of the north door (ref 01): eight rings stepping in and back, then the checkered barrel to the door
@@ -164,7 +164,9 @@ function xdomeStairs(o,cols,K){const D=XPDOME,Y0=D.Y0,Y1=D.Y1,Y2=D.Y2,gold=xpGol
   xpRings(cx,Y0,cz,3.2,8,.01);
   xpSqHole('chevron',cx,Y2,cz,14,.25,14);xpSqHole('wash',cx,Y2+.25,cz,14,.25,14);xpGoreDome(cx,Y2+.2,cz,R.r-.1,{hk:.82});
   xpShellDome(cx,Y2+.5,cz,R.r+.4,.95,XPAT.dome==='B'&&!xV(o)?'B':['T','G','M'][xV(o)],null,1.6);
-  xpChandelier(cx,Y2+4.6,cz,1.5,8.5);vnReg('Pleasure Dome — the spiral stair',cx,cz,7,Y0+3);}
+  // the chandelier's chain up through the gored dome to a gilt bar across its oculus (xpGoreDome's ring, ro wide at yo)
+  {const rg=R.r-.1,ro=rg*Math.sin(.13),yo=Y2+.2+rg*.82*Math.cos(.13);vB('xGoldB',cx,yo-.09,cz,2*ro+.1,.16,.1,0,gold);xpChandelier(cx,Y2+4.6,cz,1.5,8.5,yo);}
+  vnReg('Pleasure Dome — the spiral stair',cx,cz,7,Y0+3);}
  // the gallery stairs: four flights round a striped pier, a landing at each corner
  for(const S of[{q:[-20,-14,-46,-40],sx:1},{q:[14,20,-46,-40],sx:-1}]){const q=S.q,lw=1.5,cx=(q[0]+q[1])/2,cz=(q[2]+q[3])/2,h=2.25;
   // corners from the door's (south, the hall's side), away from the hall and round

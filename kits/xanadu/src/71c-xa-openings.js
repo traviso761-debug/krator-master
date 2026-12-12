@@ -17,9 +17,13 @@ kdef('xStainedB',VBOX,KGLASS.material(THREE,'stained',{color:0x2a5a8a}));kdef('x
 // a door's id is IZDOOR.leaf's: the def's key, where the placement stands and the door's number in it (69e5)
 // a door's step: the kit's builders draw their own flights and plinths, so a door keeps the old threshold step (69c: one
 // step under the sill, unless the builder passed step false), not 69e5's landing and flight from the ground
-let XA_DOORSTEP=true;
-{const d0=vnDoor;vnDoor=function(x,y,z,ry,w,h,frameItem,c,leafC,step){const s0=XA_DOORSTEP;XA_DOORSTEP=step!==false;
-  try{return d0.apply(this,arguments);}finally{XA_DOORSTEP=s0;}};}
+let XA_DOORSTEP=true,XA_DOORLAMP=false;
+{const d0=vnDoor;vnDoor=function(x,y,z,ry,w,h,frameItem,c,leafC,step){const s0=XA_DOORSTEP,l0=XA_DOORLAMP;XA_DOORSTEP=step!==false;XA_DOORLAMP=true;
+  try{return d0.apply(this,arguments);}finally{XA_DOORSTEP=s0;XA_DOORLAMP=l0;}};}
+// a door's lamp (69e5: vnLamp at y+h+.5, its arm out from the door's plane) stands on the door's lintel by an iron foot:
+// the kit's walls batter back and its doors stand in iwans and gates, so the arm met no wall and hung .2 m over the
+// lintel's top (y+h+.26: check_kit_floating, 2026-12-12)
+{const l0=vnLamp;vnLamp=function(x,y,z,ry){const r=l0.apply(this,arguments);if(XA_DOORLAMP){const f=loc(x,z,0,.1,ry);vB('vIron',f[0],y-.25,f[1],.05,.26,.05,ry,vC(0x2e2a26));}return r;};}
 vnStoop=function(x,y,z,ry,w,item,c){if(!XA_DOORSTEP)return;const s=loc(x,z,0,.5,ry);vB(item,s[0],y-.18,s[1],w+.6,.18,.8,ry,c);};
 function xnDoorway(x,y,z,ry,w,h,o){o=o||{};const t=o.t==null?.08:o.t,out=o.out==null?.01:o.out,c=o.c||null;
  const two=o.double==null?w>=1.8:!!o.double;

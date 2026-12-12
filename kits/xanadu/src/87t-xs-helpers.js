@@ -79,7 +79,7 @@ function xnXSWin(x,y,z,ry,w,h,o){o=o||{};const S=o.S||XS_SCHEMES[0],br=xC(XS.bro
  else{vB('xPaint',n[0],y+h+.14,n[1],w+.9,.16,.1,ry,c2);vB('xPaint',n[0],y+h+.3,n[1],w*.62,.14,.1,ry,c2);vB('xPaint',n[0],y+h+.44,n[1],w*.3,.12,.1,ry,c1);}}   /* the stepped cholet crest */
 
 function xnXSCol(x,y,z,h,ry,o){o=o||{};const S=o.S||XS_SCHEMES[0],c=o.c||xC(S.steel),br=xC(XS.bronze),s=o.s==null?.32:o.s;
- vB('xsBronzeB',x,y,z,s*1.7,.14,s*1.7,ry,br);const L=h-.62;
+ vB('xsBronzeB',x,y,z,s*1.7,.14,s*1.7,ry,br);const L=o.cap===false?h-.28:h-.62;   /* a post runs up to its plain cap (the brackets bridge the last .34 m of a column: a post's cap hung over it until 2026-12-12) */
  kput('xsGirder',[x,y+.14+L/2,z],qEuler(0,ry,0),[s,L,s],c);
  for(const k of[.3,.62])vB('xsBronzeB',x,y+.14+L*k,z,s*1.18,.12,s*1.18,ry,br);
  if(o.cap===false){vB('xsBronzeB',x,y+h-.14,z,s*1.4,.14,s*1.4,ry,br);return;}   /* a post: a plain bronze cap */

@@ -92,8 +92,9 @@ function buildXaScrapBazaar(G,o){reseed(33031+(o.v|0));XS_SEED=33031+(o.v|0);con
  for(let i=0;i<n;i++){const cx=-W/2+bw*(i+.5);
   vnDoor(cx-1.7,0,3.0,0,1.0,2.3,'xPaint',xC(S.frame[0]),xC(XPAL.dark[0]));xnXSWin(cx+.6,.6,3.0,0,3.0,2.4,{S,lit:true,kind:'lit'});
   kput('xsArchW',[cx,0,5.4],null,[bw,4.4,.3],xC(S.a));
-  const a=[cx-bw/2+.4,3.55,5.95],b=[cx+bw/2-.4,3.55,5.95];beam('xsCable',a,b,.01,.01,xC(XS.cable));
-  for(let k=1;k<4;k++){const t=k/4;kput('xsBulbB',[a[0]+(b[0]-a[0])*t,3.2,5.95],qEuler(Math.PI,0,0),[.14,.3,.14],xC(XS.bronze));if(lit)vBall('vBulb',a[0]+(b[0]-a[0])*t,3.12,5.95,.07);}
+  /* the line along the arch's face (z 5.55), the lamps hung from it (until 2026-12-12 the line stood .4 m clear of the arch, the lamps .35 under it) */
+  const a=[cx-bw/2+.4,3.55,5.57],b=[cx+bw/2-.4,3.55,5.57];beam('xsCable',a,b,.01,.01,xC(XS.cable));
+  for(let k=1;k<4;k++){const t=k/4;kput('xsBulbB',[a[0]+(b[0]-a[0])*t,3.55,5.57],qEuler(Math.PI,0,0),[.14,.3,.14],xC(XS.bronze));if(lit)vBall('vBulb',a[0]+(b[0]-a[0])*t,3.47,5.57,.07);}
   if(i%2===0){vnSacks(cx+1.5,0,7.2,2);vnCrate(cx-1.2,0,7.4,.8,.3);}}
  for(let i=0;i<=n;i++)xnXSCol(-W/2+bw*i,0,5.85,4.4,0,{S,s:.34});
  vB('xsShellB',0,4.4,4.6,W+.4,.5,3.5,0,xC(S.a).multiplyScalar(.85));vB('xsShellB',0,4.4,6.3,W+.4,.5,.3,0,xC(S.b));xnXSRail([-W/2,6.15],[W/2,6.15],4.9,{S});
@@ -216,7 +217,7 @@ function buildXaScrapBridge(G,o){reseed(33091+(o.v|0));XS_SEED=33091+(o.v|0);con
   kput('xsPanel',[m[0],m[1]+.03,0],q,[L-.03,.1,2.3],xC(k%2?S.a:S.b));
   for(const z of[-1.12,1.12]){kput('xsGirder',[a[0],a[1]+.55,z],null,[.09,1.0,.09],st);
    for(const hh of[.36,.68])beam('xsCable',[a[0],a[1]+hh,z],[b[0],b[1]+hh,z],.012,.012,cab);beam('xsBronzeB',[a[0],a[1]+1.05,z],[b[0],b[1]+1.05,z],.07,.05,br);}
-  if(k>0){beam('xsCable',[a[0],a[1]-1.3,0],[a[0],a[1]-.3,0],.01,.01,cab);kput('xsBulbB',[a[0],a[1]-1.3,0],qEuler(Math.PI,0,0),[.16,.32,.16],br);if(lit)vBall('vBulb',a[0],a[1]-1.4,0,.07);}}
+  if(k>0){beam('xsCable',[a[0],a[1]-1.3,0],[a[0],a[1],0],.01,.01,cab);/* the cable up to the deck's seam (it stopped .3 m under it until 2026-12-12) */kput('xsBulbB',[a[0],a[1]-1.3,0],qEuler(Math.PI,0,0),[.16,.32,.16],br);if(lit)vBall('vBulb',a[0],a[1]-1.4,0,.07);}}
  for(const z of[-1.12,1.12])kput('xsGirder',[x1,Y(1)+.55,z],null,[.09,1.0,.09],st);
  vnReg('Cable Bridge',0,0,12,12);}
 XA.def({key:'xa_scrap_bridge',name:'Cable Bridge',family:'Scrap: civic',tags:XS_TAG('infrastructure','civic'),w:25,d:8,h:14,fw:24.6,fd:4.6,nv:3,eye:[3,13,0,0],build:buildXaScrapBridge});
