@@ -22,8 +22,10 @@ function reportErr(m){ERRS.style.display='block';ERRS.textContent+=m+'\n';}
 window.onerror=(m,s,l,c,e)=>reportErr((e&&e.stack)||(m+' @'+l+':'+c));
 window.addEventListener('unhandledrejection',e=>reportErr('promise: '+(e.reason&&e.reason.stack||e.reason)));
 // a shader that fails to compile is only a console error in three.js, and its mesh silently does not draw (the ground
-// once vanished this way): the panel shows it, so verify.py fails on it
-{const _ce=console.error;console.error=function(...a){try{const m=String(a[0]||'');if(/shader error|WebGLProgram/.test(m))reportErr('shader: '+(m.match(/ERROR:[^\n]*/)||[m.slice(0,200)])[0]);}catch(e){}return _ce.apply(console,a);};}
+// once vanished this way): the panel shows it, so verify.py fails on it. core/host/92-host-panel.js now does this on every
+// host page; this copy stays because it is installed here, before anything this page draws or bakes ahead of the host's
+// fragments, and it is flagged (__kShaderFwd) so the host does not wrap console.error a second time
+{const _ce=console.error;console.error=function(...a){try{const m=String(a[0]||'');if(/shader error|WebGLProgram/.test(m))reportErr('shader: '+(m.match(/ERROR:[^\n]*/)||[m.slice(0,200)])[0]);}catch(e){}return _ce.apply(console,a);};console.error.__kShaderFwd=true;}
 const TICKS=[];
 function tick(fn){TICKS.push(fn);}
 const REG=[];function REGISTER(o){REG.push(o);BIO.record(o);}   // BIO.record: the volume as a core/tags record too (core/biome/20-core-kit.js)

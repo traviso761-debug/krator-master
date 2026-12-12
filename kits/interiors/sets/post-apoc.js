@@ -179,7 +179,7 @@
       note: 'the generator box; the fuel tank, drums and fence are open-air' },
     { key: 'warehouse', name: 'Warehouse', culture: 'scrap', wealth: 0.35, types: ['industry'], lot: [26, 18],
       bodies: [{ id: 'hangar', poly: span(-11.5, 10.5, -8.5, 2.6), y: 1.15, levels: [{ h: 4.2 }], wall: 0.1, roof: 'gable', pitch: 0.5,
-        doors: [{ at: [-7, 2.6], w: 3.6 }, { at: [-1.5, 2.6], w: 3.6 }, { at: [4, 2.6], w: 3.6 }], program: ['store', 'workshop', 'store'] }],
+        doors: [{ at: [-7, 2.6], w: 3.6, swing: 'none' }, { at: [-1.5, 2.6], w: 3.6, swing: 'none' }, { at: [4, 2.6], w: 3.6, swing: 'none' }], program: ['store', 'workshop', 'store'] }],
       note: 'the hangar on its raised dock floor (1.15), three roll-up openings on the dock; the yard stacks and gantry are open-air' },
 
     /* ---------- farm (50-farm.js) */

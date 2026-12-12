@@ -334,6 +334,8 @@ def steps(nightly, build):
          ('insulation (core never names host/)', [PY, 'tools/check_insulation.py']),
          ('dependencies run one way (MODULARITY-PLAN.md)', [PY, 'tools/dep_graph.py']),
          ('build.py open() names its encoding', [PY, 'tools/check_encoding.py']),
+         # .agents/.claude/.codex skills byte-identical, UTF-8 without a BOM, LF (HANDOFF-SKILLS-AND-EFFICIENCY-2026-12-12, E1)
+         ('agent skills in step (tools/sync_skills.py --check)', [PY, 'tools/sync_skills.py', '--check']),
          ('builds take the core modules (README.md, "Core modules are not optional")', [PY, 'tools/check_core_use.py']),
          ('Voth census tables (every build with a *_TRADES)', [PY, 'tools/check_trades.py', '--all']),
          ('botany census in step (tools/check_botany.py)', [PY, 'tools/check_botany.py', '--check']),
