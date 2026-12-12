@@ -49,7 +49,9 @@ const ROLE := {
 	"ds_jabal_souq_row": {"kind": "shop", "acts": ["BUY", "WORK"], "hours": [7, 21], "posts": 2, "shop": ["cloth", "tea", "salt", "tools"]},
 	"vern_shops": {"kind": "shop", "acts": ["BUY", "WORK"], "hours": [7, 21], "posts": 2, "shop": ["bread", "dates", "cloth"]},
 	"vern_provisioner": {"kind": "shop", "acts": ["BUY", "WORK"], "hours": [6, 20], "posts": 3, "shop": ["grain", "salt", "dates", "tea"]},
-	"vern_bakery": {"kind": "works", "acts": ["BUY", "WORK"], "hours": [3, 14], "posts": 4, "shop": ["bread"], "recipe": {"in": {"grain": 1.0, "water": 0.6}, "out": {"bread": 1.4}, "per_hour": 24.0}},
+	# eight bakers (two shifts of four, 3-9 and 9-13): the town eats some 280 kg of bread a day, and four bakers on
+	# split shifts made at most 170 (the bakery trace, 2026-12-12); the rate a baker works is as before
+	"vern_bakery": {"kind": "works", "acts": ["BUY", "WORK"], "hours": [3, 14], "posts": 8, "shop": ["bread"], "recipe": {"in": {"grain": 1.0, "water": 0.6}, "out": {"bread": 1.4}, "per_hour": 48.0}},
 	"ds_jabal_brazier": {"kind": "works", "acts": ["BUY", "WORK"], "hours": [6, 18], "posts": 3, "shop": ["tools"], "recipe": {"in": {"timber": 1.0}, "out": {"tools": 0.25}, "per_hour": 1.0}},
 	"vern_smithy": {"kind": "works", "acts": ["WORK"], "hours": [6, 18], "posts": 4, "recipe": {"in": {"timber": 1.0}, "out": {"tools": 0.25}, "per_hour": 1.2}},
 	"vern_weaver": {"kind": "works", "acts": ["BUY", "WORK"], "hours": [6, 19], "posts": 4, "shop": ["cloth"], "recipe": {"in": {"wool": 1.0}, "out": {"cloth": 1.6}, "per_hour": 1.5}},
@@ -1416,6 +1418,7 @@ func _lay_containers() -> void:
 		elif kind == "pens":
 			p["keep"] = {"fodder": 150.0}
 	metrics["store_pieces_laid"] = laid_n
+	metrics["store_pieces_assumed"] = EsGoods.assumed.keys()   # held by a share of the box: no cargo rule, no spec
 
 
 func _holds(p: Dictionary, g: String) -> bool:

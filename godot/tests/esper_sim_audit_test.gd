@@ -275,6 +275,10 @@ func _run() -> void:
 		var r2: Array = by_kind[k2]
 		kl.append("%s x%d: %d pieces, cap %.0f kg (least %.0f), holds %.0f" % [k2, r2[0], r2[4], r2[1], r2[2], r2[3]])
 	print("  containers: " + "; ".join(kl))
+	# I4: what a container holds is recorded (cargo_amounts.json or the catalog's container spec, CARGO.md), not guessed
+	var assumed: Array = (sim.get("metrics") as Dictionary).get("store_pieces_assumed", [])
+	if not assumed.is_empty():
+		_off("I4 holding assumed", "held by a share of their box (no cargo rule, no container spec): " + ", ".join(assumed), assumed.size())
 	var porters := {}
 	for c_v: Variant in (sim.get("citizens") as Array):
 		if str((c_v as Dictionary)["role"]) == "porter":
@@ -455,7 +459,7 @@ func _money_and_trade() -> void:
 func _report() -> void:
 	print("==== Esper sim audit: %d days, %d people ====" % [days, (sim.get("citizens") as Array).size()])
 	var rules := ["H1 day fixed", "H2 two clocks", "C1 teleport", "C6a stuck walking", "C7 work", "C8 off bed",
-		"C8 housed past beds", "C9 meals", "I1 lost", "I2 teleport", "I3 used remote", "I4 over containers", "I4 no containers",
+		"C8 housed past beds", "C9 meals", "I1 lost", "I2 teleport", "I3 used remote", "I4 over containers", "I4 no containers", "I4 holding assumed",
 		"I5 cart over", "I5 no mass limit", "I7 conjured", "G1 ungoverned", "S1 no spoilage", "M1 money books", "T1 trade", "C10 seats", "C11 stacked"]
 	for r: String in rules:
 		if found.has(r):

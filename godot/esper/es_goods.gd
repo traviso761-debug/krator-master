@@ -38,14 +38,31 @@ const KIT_BULK := {
 	"vern_silos": {"what": "silo tower", "n": 3, "r": 1.75, "h": 7.0, "goods": ["grain", "dates"], "sacks": false},
 }
 const FILL_BULK := 0.85
+const CARGO_AMOUNTS := "res://data/props/trade/cargo_amounts.json"
 const FIELD_SACKS := 6                      # the sacks at a field's edge its crop is picked into
 const FIELD_PIECE := "generic_sack"
 
 
 ## what a store piece holds: [kg, m3] (from its catalog box), or [0, 0] when it is no store piece
+## what a store piece holds, [kg, m3]: its rule in cargo_amounts.json (godot/krator/CARGO.md), else the catalog's container
+## spec drawn as this piece (KratorItemCatalog.BASE_CONTAINER_SPECS, by `cat_proto`), else a share of its box (FILL; such a
+## piece is counted in `assumed` so the audit can name it)
+static var assumed := {}
+static var _rules := {}
 static func piece_hold(key: String, box: Vector3) -> Array:
 	if not is_store_piece(key):
 		return [0.0, 0.0]
+	if _rules.is_empty():
+		var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(CARGO_AMOUNTS))
+		_rules = ((doc as Dictionary).get("props", {}) if doc is Dictionary else {}) as Dictionary
+		_rules["__loaded"] = true
+	if _rules.has(key):
+		var r: Dictionary = _rules[key]
+		return [float(r.get("holds_kg", 0.0)), float(r.get("holds_m3", 0.0))]
+	for spec: Dictionary in KratorItemCatalog.BASE_CONTAINER_SPECS.values():
+		if str(spec.get("cat_proto", "")) == key:
+			return [float(spec["cap_kg"]), float(spec["cap_m3"])]
+	assumed[key] = true
 	var fill := 0.0
 	for f: Array in FILL:
 		if key.ends_with(str(f[0])):

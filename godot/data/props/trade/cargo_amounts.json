@@ -1464,6 +1464,26 @@
    "holds_m3": 0.07,
    "holds_kg": 120.0
   },
+  "generic_sack": {
+   "mode": "parcels",
+   "holds_m3": 0.065,
+   "holds_kg": 60.0
+  },
+  "generic_storage_jar": {
+   "mode": "parcels",
+   "holds_m3": 0.05,
+   "holds_kg": 60.0
+  },
+  "generic_trade_barrel": {
+   "mode": "parcels",
+   "holds_m3": 0.66,
+   "holds_kg": 720.0
+  },
+  "generic_trade_hayrack": {
+   "mode": "parcels",
+   "holds_m3": 0.66,
+   "holds_kg": 120.0
+  },
   "glazier_leaded_moonglass_crate": {
    "mode": "parcels",
    "holds_m3": 0.052,
