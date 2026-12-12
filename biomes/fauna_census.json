@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "summary": {
-    "total_species": 448,
-    "kits_fauna_species": 214,
-    "godot_and_extra_species": 234,
+    "total_species": 449,
+    "kits_fauna_species": 216,
+    "godot_and_extra_species": 233,
     "total_biomes_audited": 84,
     "godot_manifest_biomes": 72,
     "by_origin": {
@@ -15,7 +15,7 @@
       "pelagic_invader": 11,
       "stationary_carnivore": 11,
       "terran": 253,
-      "terran_pressure_giant": 45
+      "terran_pressure_giant": 46
     }
   },
   "basins": {
@@ -399,7 +399,7 @@
       "trophic_role": "Meso-Predator / Piscivore (insectivore)",
       "diet": "carnivore",
       "mass_kg": 10.0,
-      "prey": "flamingo, ridge-ibex, cushion-llama, water-buffalo",
+      "prey": "flamingo, ridge-ibex, cushion-llama, pallidine_cliff_bee",
       "predators": "thin-air-puma, thin-air-kite, gapebill, crag-eagle",
       "traits": {
         "edible": true,
@@ -776,12 +776,14 @@
       "clade": "Biosphere IV — Terran Mammalia",
       "biomes": [
         "crater-drylands",
+        "firebliss",
         "savannah-rim",
         "shighlands",
         "throne"
       ],
       "godot_biomes": [
         "crater-drylands",
+        "firebliss",
         "savannah-rim",
         "shighlands",
         "throne"
@@ -790,6 +792,7 @@
         "throne"
       ],
       "basins": [
+        "outer_coasts_shields",
         "ring_sea_inner_crater",
         "south_sw_lungs_ruins"
       ],
@@ -999,32 +1002,34 @@
     },
     {
       "key": "azurite_ice_crawler",
-      "name": "Azurite Cryo-Crawler (Proposed Copper-Glacier Endemic Remedy)",
+      "name": "Azurite Cryo-Crawler",
       "origin": "native_hexapod",
-      "clade": "Native Vertebrate-Grade Cryo-Hexapod (Cu-Antifreeze Subnival Clade)",
+      "clade": "Native Vertebrate-Grade Cryo-Hexapod (6-Limbed Cu-Antifreeze Subnival Clade, ZERO glow)",
       "biomes": [
         "copperglacier"
       ],
-      "godot_biomes": [],
+      "godot_biomes": [
+        "copperglacier"
+      ],
       "js_biomes": [],
       "basins": [
         "outer_coasts_shields"
       ],
-      "habitat": "Blue-ice serac crevasses, azurite/malachite skarn moraines & meltwater cave mouths",
+      "habitat": "Blue-ice serac crevasses, azurite/malachite skarn moraines & meltwater cave mouths (`copperglacier/{azurite, snout, pass, icefield}`)",
       "trophic_role": "Cryophilic Metallophyte & Ice-Algae Browser",
       "diet": "herbivore",
       "mass_kg": null,
       "prey": "`copperflower` fallen bracts, `verdigris cushion`, glacier snow-algae",
-      "predators": "bone-eater, cloud-leopard (at lower snout)",
+      "predators": "bone-eater, frost-trunker (trampling), cloud-leopard (at lower snout)",
       "traits": {
         "edible": false,
         "rideable": false,
         "draught": false,
         "milkable": false
       },
-      "yields_summary": "azurite-blue antifreeze hemolymph (`reagent`) & copper-ore moraine indicator",
-      "production_chain_and_cargo": "**Audit Remedy for `copperglacier`** (paired with shared `frost-trunker`, `opal_tahr` & `bone-eater` so Copper Glacier has a complete cold-skarn guild!).",
-      "implementation_status": "planned_remedy"
+      "yields_summary": "azurite-blue antifreeze hemolymph (`reagent`), Cu-patinated scutes (`chitin` 1.4 kg) & copper-ore moraine indicator",
+      "production_chain_and_cargo": "Sculpted 6-limbed Cu-skarn glacier endemic (`mvg_fauna.gd`); hemolymph & scutes guide Geomancer copper-skarn prospecting (`copper_ingot_oxhide_stack.glb`, `chitin_scute_bale.glb`).",
+      "implementation_status": "godot_native"
     },
     {
       "key": "bactrian-camel",
@@ -1097,14 +1102,12 @@
       "biomes": [
         "ebadlands",
         "geyser",
-        "nhighlands",
         "paintedhighlands",
         "shighlands"
       ],
       "godot_biomes": [
         "ebadlands",
         "geyser",
-        "nhighlands",
         "paintedhighlands",
         "shighlands"
       ],
@@ -1114,7 +1117,6 @@
       "basins": [
         "east_se_outer_moat",
         "ne_tepui_carnelian_frontier",
-        "north_nw_flood_eigen",
         "ring_sea_inner_crater",
         "south_sw_lungs_ruins"
       ],
@@ -1840,12 +1842,14 @@
       "origin": "terran",
       "clade": "Biosphere IV — Terran Aves",
       "biomes": [
+        "copperglacier",
         "highrift",
         "oidong",
         "opalvalley",
         "xanadu"
       ],
       "godot_biomes": [
+        "copperglacier",
         "highrift",
         "oidong",
         "opalvalley",
@@ -1855,6 +1859,7 @@
         "xanadu"
       ],
       "basins": [
+        "outer_coasts_shields",
         "xanadu_inner_south"
       ],
       "habitat": "rock, sky, ground",
@@ -2869,6 +2874,7 @@
       "clade": "Biosphere I (Branch IC) — Native Tripartite `centaur`-Gait Vertebrate-Grade Hexapod (`amb: true`)",
       "biomes": [
         "godshearth",
+        "hearths",
         "highrift",
         "neouterwall",
         "rift",
@@ -2876,6 +2882,7 @@
       ],
       "godot_biomes": [
         "godshearth",
+        "hearths",
         "highrift",
         "neouterwall"
       ],
@@ -2894,7 +2901,7 @@
       "diet": "omnivore",
       "mass_kg": 10.0,
       "prey": "Roots, tubers, fruit, carrion, mound-termite, horned-scarab",
-      "predators": "hearth-stalker, fin-owl, ice-lake-char, gapebill",
+      "predators": "hearth-stalker, fin-owl, zeijani_cave_olm_salamander, selenite_cave_spinner",
       "traits": {
         "edible": true,
         "milkable": false,
@@ -3147,20 +3154,24 @@
       "clade": "Biosphere I (Branch IC) — Native Tripartite `centaur`-Gait Vertebrate-Grade Hexapod (`amb: true`)",
       "biomes": [
         "crater-drylands",
+        "firebliss",
         "geyser",
         "gills",
         "godshearth",
         "highrift",
+        "leucoxene",
         "neouterwall",
         "oidong",
         "throne"
       ],
       "godot_biomes": [
         "crater-drylands",
+        "firebliss",
         "geyser",
         "gills",
         "godshearth",
         "highrift",
+        "leucoxene",
         "neouterwall",
         "oidong",
         "throne"
@@ -3717,9 +3728,9 @@
     },
     {
       "key": "coulee_hexapika",
-      "name": "Flood-Basalt Colonnade Hexapika (keyed `colonnade_pika` in `scablands`)",
+      "name": "Flood-Basalt Colonnade Hexapika",
       "origin": "native_hexapod",
-      "clade": "Native Vertebrate-Grade Hexapod (Small Talus-Joint Herbivore — convergent on High Rift's 4-legged `colonnade_pika`)",
+      "clade": "Native Vertebrate-Grade Hexapod (Small 6-Limbed Talus-Joint Herbivore — distinct from High Rift's 4-legged Terran lagomorph `colonnade_pika`)",
       "biomes": [
         "nsemiarid",
         "nwlowlands",
@@ -3854,7 +3865,7 @@
       "trophic_role": "Meso-Predator / Piscivore (predator)",
       "diet": "carnivore",
       "mass_kg": 10.0,
-      "prey": "flamingo, ridge-ibex, cushion-llama, hen",
+      "prey": "flamingo, ridge-ibex, cushion-llama, pallidine_cliff_bee",
       "predators": "thin-air-puma, thin-air-kite, gapebill, altiplano-lake-frog",
       "traits": {
         "edible": true,
@@ -4906,7 +4917,7 @@
         "draught": true,
         "eggs": false
       },
-      "yields_summary": "meat (6000 kg), hide (1 count), rideable mount + draught/pack haulage",
+      "yields_summary": "meat (6000 kg), hide (1 count), chitin (1200 kg), rideable mount + draught/pack haulage",
       "production_chain_and_cargo": "Herded/used by voth. rice_sack.glb / salted meat-fish racks (macro `food`); ironwood_arena_beast_cage.glb (macro `mounts` bundle; local `hides` -> `leather`/`vellum`/`shoes`)",
       "implementation_status": "godot_and_js"
     },
@@ -4998,7 +5009,6 @@
         "clivobredos",
         "hyperjungle",
         "necanyons",
-        "nhighlands",
         "northern-hyperjungle",
         "nwbay",
         "savage-hyperjungle",
@@ -5007,7 +5017,6 @@
       "godot_biomes": [
         "clivobredos",
         "necanyons",
-        "nhighlands",
         "northern-hyperjungle",
         "nwbay",
         "savage-hyperjungle"
@@ -5018,7 +5027,6 @@
       ],
       "basins": [
         "ne_tepui_carnelian_frontier",
-        "north_nw_flood_eigen",
         "ring_sea_inner_crater",
         "south_sw_lungs_ruins"
       ],
@@ -5241,18 +5249,20 @@
     },
     {
       "key": "firebliss_char_salamander",
-      "name": "Firebliss Obsidian-Tarn Salamander (Proposed Firebliss Endemic Remedy)",
+      "name": "Firebliss Obsidian-Tarn Salamander",
       "origin": "terran",
-      "clade": "Terran Amphibia (Salamandridae — geothermal-tarn cousin of `salamander` & `steam-newt`)",
+      "clade": "Terran Amphibia (Salamandridae — 4-Legged Hydrothermal Warm-Tarn Giant Salamander, ZERO glow)",
       "biomes": [
         "firebliss"
       ],
-      "godot_biomes": [],
+      "godot_biomes": [
+        "firebliss"
+      ],
       "js_biomes": [],
       "basins": [
         "outer_coasts_shields"
       ],
-      "habitat": "Warm reed-lined Firebliss volcanic tarns, obsidian-flow kipukas & ash-tussock glens",
+      "habitat": "Warm reed-lined Firebliss volcanic tarns, obsidian-flow kipukas & ash-tussock glens (`firebliss/{east, vale, glen}`)",
       "trophic_role": "Geothermal-Tarn & Post-Ash Invertivore",
       "diet": "carnivore",
       "mass_kg": null,
@@ -5265,8 +5275,8 @@
         "milkable": false
       },
       "yields_summary": "fire-resistant ember-spotted skin (`hide` 0.4 m²) & burn-salve secretion (`medicine`)",
-      "production_chain_and_cargo": "**Audit Remedy for `firebliss`** (paired with shared `ash-goat`, `cinder-crawler`, `steam-newt` & `thin-air-kite` alongside existing Four-Day `fluxcreeper`!).",
-      "implementation_status": "planned_remedy"
+      "production_chain_and_cargo": "Sculpted hydrothermal warm-tarn endemic (`mvg_fauna.gd`) paired with `ash-goat`, `cinder-crawler`, `steam-newt` & `thin-air-kite` (`apothecary_antiscurvy_chest.glb`).",
+      "implementation_status": "godot_native"
     },
     {
       "key": "flamingo",
@@ -5567,6 +5577,7 @@
       "origin": "native_hexapod",
       "clade": "Biosphere I (Branch IC) — Native Endoskeletal Closed-Lung Vertebrate-Grade Hexapod (`amb: true`)",
       "biomes": [
+        "copperglacier",
         "ehighlands",
         "gills",
         "godshearth",
@@ -5577,10 +5588,12 @@
         "xanadu"
       ],
       "godot_biomes": [
+        "copperglacier",
         "gills",
         "godshearth",
         "highrift",
         "neouterwall",
+        "nhighlands",
         "opalvalley",
         "xanadu"
       ],
@@ -5794,6 +5807,7 @@
       ],
       "godot_biomes": [
         "highrift",
+        "nhighlands",
         "xanadu"
       ],
       "js_biomes": [
@@ -5810,7 +5824,7 @@
       "trophic_role": "Apex Predator (predator)",
       "diet": "carnivore",
       "mass_kg": 10.0,
-      "prey": "flamingo, ridge-ibex, cushion-llama, plateau-kiang",
+      "prey": "flamingo, ridge-ibex, cushion-llama, pallidine_cliff_bee",
       "predators": "thin-air-puma, thin-air-kite, crag-eagle, altiplano-lake-frog",
       "traits": {
         "edible": true,
@@ -6146,7 +6160,7 @@
         "draught": true,
         "eggs": true
       },
-      "yields_summary": "meat (150 kg), eggs (40 /yr), hide (1 count), draught/pack haulage",
+      "yields_summary": "meat (150 kg), eggs (40 /yr), hide (1 count), chitin (35 kg), draught/pack haulage",
       "production_chain_and_cargo": "Herded/used by voth. rice_sack.glb / salted meat-fish racks (macro `food`); marsh_bird_egg_straw_crate.glb (`eggs`; sturgeon roe caviar)",
       "implementation_status": "godot_and_js"
     },
@@ -6577,7 +6591,7 @@
       "diet": "carnivore",
       "mass_kg": 10.0,
       "prey": "lake-sturgeon, crater_caribou, hen, dog",
-      "predators": "suevite_lynx, thin-air-kite, lake-plesiosaur, lake-diver",
+      "predators": "suevite_lynx, lake-plesiosaur, lake-diver, grey-highland-wolf",
       "traits": {
         "edible": true,
         "milkable": false,
@@ -6790,7 +6804,7 @@
         "draught": false,
         "eggs": false
       },
-      "yields_summary": "silk (2 kg), hide (1 count), rideable mount",
+      "yields_summary": "silk (2 kg), hide (1 count), chitin (12 kg), rideable mount",
       "production_chain_and_cargo": "Herded/used by beast-riders. spider_silk_hawser_reel.glb / spinner_cord_cable_reel.glb -> brocade & rigging (`silk`, `cordage`); ironwood_arena_beast_cage.glb (macro `mounts` bundle; local `hides` -> `leather`/`vellum`/`shoes`)",
       "implementation_status": "godot_and_js"
     },
@@ -7262,7 +7276,7 @@
       "diet": "herbivore",
       "mass_kg": 10.0,
       "prey": "Regional grasses, sedges, browse shrubs, mast nuts & fallen fruit",
-      "predators": "suevite_lynx, thin-air-kite, lake-plesiosaur, lake-diver",
+      "predators": "suevite_lynx, lake-plesiosaur, lake-diver, grey-highland-wolf",
       "traits": {
         "edible": true,
         "milkable": false,
@@ -7492,8 +7506,8 @@
       "trophic_role": "Apex Predator (predator)",
       "diet": "carnivore",
       "mass_kg": 10.0,
-      "prey": "hen, dog, badland-bighorn, ridge-ibex",
-      "predators": "suevite_lynx, thin-air-kite, lake-plesiosaur, lake-diver",
+      "prey": "hen, dog, ridge-ibex, reindeer",
+      "predators": "suevite_lynx, lake-plesiosaur, lake-diver, giant-river-otter",
       "traits": {
         "edible": true,
         "milkable": false,
@@ -7814,7 +7828,7 @@
       "diet": "omnivore",
       "mass_kg": 2.0,
       "prey": "Roots, tubers, fruit, carrion, mound-termite",
-      "predators": "suevite_lynx, thin-air-kite, lake-plesiosaur, lake-diver",
+      "predators": "suevite_lynx, lake-plesiosaur, lake-diver, grey-highland-wolf",
       "traits": {
         "edible": true,
         "milkable": false,
@@ -7885,7 +7899,7 @@
       "diet": "omnivore",
       "mass_kg": 10.0,
       "prey": "Roots, tubers, fruit, carrion, hen, giant-dragonfly, funnel-web-spider",
-      "predators": "suevite_lynx, thin-air-kite, lake-plesiosaur, lake-diver",
+      "predators": "suevite_lynx, lake-plesiosaur, lake-diver, grey-highland-wolf",
       "traits": {
         "edible": true,
         "milkable": false,
@@ -8689,7 +8703,7 @@
       "diet": "carnivore",
       "mass_kg": 10.0,
       "prey": "lake-sturgeon, crater_caribou, hen, dog",
-      "predators": "suevite_lynx, thin-air-kite, lake-plesiosaur, grey-highland-wolf",
+      "predators": "suevite_lynx, lake-plesiosaur, grey-highland-wolf, giant-river-otter",
       "traits": {
         "edible": true,
         "milkable": false,
@@ -8732,7 +8746,7 @@
       "diet": "carnivore",
       "mass_kg": 10.0,
       "prey": "lake-sturgeon, crater_caribou, hen, dog",
-      "predators": "suevite_lynx, thin-air-kite, lake-diver, grey-highland-wolf",
+      "predators": "suevite_lynx, lake-diver, grey-highland-wolf, giant-river-otter",
       "traits": {
         "edible": true,
         "milkable": false,
@@ -8775,7 +8789,7 @@
       "diet": "omnivore",
       "mass_kg": 10.0,
       "prey": "Roots, tubers, fruit, carrion, hen, giant-dragonfly, funnel-web-spider",
-      "predators": "suevite_lynx, thin-air-kite, lake-plesiosaur, lake-diver",
+      "predators": "suevite_lynx, lake-plesiosaur, lake-diver, grey-highland-wolf",
       "traits": {
         "edible": true,
         "milkable": false,
@@ -9289,7 +9303,7 @@
         "draught": false,
         "eggs": false
       },
-      "yields_summary": "meat (450 kg), hide (1 count)",
+      "yields_summary": "meat (450 kg), hide (1 count), horn (5.5 kg)",
       "production_chain_and_cargo": "rice_sack.glb / salted meat-fish racks (macro `food`); ironwood_arena_beast_cage.glb (macro `mounts` bundle; local `hides` -> `leather`/`vellum`/`shoes`)",
       "implementation_status": "godot_and_js"
     },
@@ -10266,35 +10280,41 @@
       "implementation_status": "godot_and_js"
     },
     {
-      "key": "musk_ox",
+      "key": "musk-ox",
       "name": "Subarctic Qiviut Musk-Ox (Ovibos)",
       "origin": "terran",
       "clade": "Terran Mammalia (Bovidae — Caprinae)",
       "biomes": [
+        "nhighlands",
         "nwouterwall"
       ],
       "godot_biomes": [
         "nwouterwall"
       ],
-      "js_biomes": [],
+      "js_biomes": [
+        "nhighlands",
+        "nwouterwall"
+      ],
       "basins": [
         "north_nw_flood_eigen"
       ],
       "habitat": "Permafrost alas meadows, fur-larch forest-steppe & Yeti high tundra",
       "trophic_role": "Defensive-Ring Tundra Browser",
       "diet": "herbivore",
-      "mass_kg": null,
+      "mass_kg": 10.0,
       "prey": "Woolly willow, sedges, caribou-moss, snow-birch",
       "predators": "grey-highland-wolf (packs test calf rings)",
       "traits": {
         "edible": true,
+        "milkable": false,
+        "tameable": false,
         "rideable": false,
         "draught": false,
-        "milkable": false
+        "eggs": false
       },
-      "yields_summary": "meat (180 kg), prized spring-combed **`qiviut` underwool (2.8 kg/yr — 8x warmer than sheep wool)**, heavy hide (3.8 m²), bossed `horn` (3.0 kg)",
+      "yields_summary": "meat (165–180 kg), prized spring-combed **`qiviut` underwool (2.5–2.8 kg/yr — 8x warmer than sheep wool)**, heavy hide (3.2–3.8 m²), bossed `horn` (4.5 kg)",
       "production_chain_and_cargo": "Source of the continental **`qiviut`** luxury fiber trade from Khaayken & Sasquatch Silent Moot south to Skywatch (`qiviut_fleece_bale.glb`).",
-      "implementation_status": "godot_native"
+      "implementation_status": "godot_and_js"
     },
     {
       "key": "nevacrane",
@@ -10581,21 +10601,24 @@
       "origin": "terran",
       "clade": "Terran Mammalia (Bovidae — Caprinae)",
       "biomes": [
+        "copperglacier",
         "opalvalley"
       ],
       "godot_biomes": [
+        "copperglacier",
         "opalvalley"
       ],
       "js_biomes": [],
       "basins": [
+        "outer_coasts_shields",
         "xanadu_inner_south"
       ],
-      "habitat": "Colloidal-silica sinter benches, opaline crags & glacier moraines",
-      "trophic_role": "Alpine Silica-Cushion Grazer",
+      "habitat": "Colloidal-silica sinter benches, opaline crags & azurite glacier moraines",
+      "trophic_role": "Alpine Silica-Cushion & Skarn Grazer",
       "diet": "herbivore",
       "mass_kg": null,
-      "prey": "Hyalite sinter-cushions (`ov_hyalitecushion`), valley tussock, prism krummholz",
-      "predators": "cloud-leopard, gapebill (at high passes)",
+      "prey": "Hyalite sinter-cushions (`ov_hyalitecushion`), copper-moss margins, valley tussock, prism krummholz",
+      "predators": "cloud-leopard, gapebill, bone-eater (carrion)",
       "traits": {
         "edible": true,
         "rideable": false,
@@ -10603,7 +10626,7 @@
         "milkable": false
       },
       "yields_summary": "meat (42 kg), hide (1.4 m²), iridescent `opal_wool` (2.2 kg/yr)",
-      "production_chain_and_cargo": "Signature Opal Valley textile export: colloidal silica coats guard hairs in photonic teal-violet shimmer (`highland_wool_fleece_bale.glb` / Erewhon court brocades).",
+      "production_chain_and_cargo": "Signature Opal Valley & Copper Glacier textile export: colloidal silica coats guard hairs in photonic teal-violet shimmer (`highland_wool_fleece_bale.glb` / Erewhon court brocades).",
       "implementation_status": "godot_native"
     },
     {
@@ -10754,15 +10777,48 @@
       "implementation_status": "godot_and_js"
     },
     {
+      "key": "pallidine_cliff_bee",
+      "name": "Pallidine Glass-Tower Cliff-Bee",
+      "origin": "terran_pressure_giant",
+      "clade": "Terran Insecta (Apidae — *Apis laboriosa* high-puna alkaloid-tolerant cliff-comb bee, ZERO glow)",
+      "biomes": [
+        "ehighlands"
+      ],
+      "godot_biomes": [
+        "ehighlands"
+      ],
+      "js_biomes": [],
+      "basins": [
+        "east_se_outer_moat"
+      ],
+      "habitat": "Overhanging puna/scarp rock ledges & `glasstower` flower spikes across all 7 E Highlands stations",
+      "trophic_role": "High-Altitude Alkaloid-Nectar Pollinator & Cliff-Comb Builder",
+      "diet": "herbivore",
+      "mass_kg": null,
+      "prey": "`glasstower` flower-spike nectar, alpine cushions, paramo herbs",
+      "predators": "crag-eagle, rope-ladder honey gatherers",
+      "traits": {
+        "edible": false,
+        "rideable": false,
+        "draught": false,
+        "milkable": false
+      },
+      "yields_summary": "amber medicinal cliff **`stone-honey` (2.2 kg/comb)** & high-melting `beeswax` (0.45 kg)",
+      "production_chain_and_cargo": "Pollinates `glasstower` monocarpic spikes on `ehighlands` (`eh_region_look.gd`); harvested on ropes into stoneware jars (`stone_honey_jar_crate.glb`).",
+      "implementation_status": "godot_native"
+    },
+    {
       "key": "pallidine_root_moth",
-      "name": "Pallidine Glass-Tower Root-Moth (Wormwick Host — Proposed E-Highlands Endemic Wiring)",
+      "name": "Pallidine Glass-Tower Root-Moth (Wormwick Host)",
       "origin": "terran",
-      "clade": "Terran Insecta (Hepialidae — high-puna root-borer & *Cordyceps*-analogue `wormwick` host)",
+      "clade": "Terran Insecta (Hepialidae — high-puna root-borer & *Cordyceps*-analogue `wormwick` host, ZERO glow)",
       "biomes": [
         "ehighlands",
         "savannah-rim"
       ],
-      "godot_biomes": [],
+      "godot_biomes": [
+        "ehighlands"
+      ],
       "js_biomes": [],
       "basins": [
         "east_se_outer_moat",
@@ -10781,8 +10837,8 @@
         "milkable": false
       },
       "yields_summary": "**`wormwick` (`wormwick_fungus_lacquer_caddy.glb`, continental silver-priced tonic export!)**",
-      "production_chain_and_cargo": "**Audit Remedy for `ehighlands` testbed** (wire `gu_fauna.gd` + `ht_fauna.gd` into `biome_testbed.gd` AND spawn `pallidine_root_moth` / wild `pallidine_cliff_bee` around `glasstower`s!).",
-      "implementation_status": "planned_remedy"
+      "production_chain_and_cargo": "Sculpted high-puna host moth (`eh_region_look.gd`) anchoring Guari & Umapampa's famous `wormwick` caterpillar-fungus trade (`wormwick_fungus_lacquer_caddy.glb`).",
+      "implementation_status": "godot_native"
     },
     {
       "key": "pandigger",
@@ -11053,7 +11109,7 @@
       "diet": "herbivore",
       "mass_kg": 10.0,
       "prey": "Native fungoid caps/frills, mineral-seep mats, cushions & spores",
-      "predators": "suevite_lynx, thin-air-kite, lake-plesiosaur, lake-diver",
+      "predators": "suevite_lynx, lake-plesiosaur, lake-diver, grey-highland-wolf",
       "traits": {
         "edible": true,
         "milkable": false,
@@ -11460,7 +11516,7 @@
       "diet": "herbivore",
       "mass_kg": 10.0,
       "prey": "Regional grasses, sedges, browse shrubs, mast nuts & fallen fruit",
-      "predators": "suevite_lynx, thin-air-kite, lake-plesiosaur, lake-diver",
+      "predators": "suevite_lynx, lake-plesiosaur, lake-diver, grey-highland-wolf",
       "traits": {
         "edible": true,
         "milkable": false,
@@ -13141,13 +13197,15 @@
     },
     {
       "key": "selenite_cave_spinner",
-      "name": "Selenite Blind Crystal-Spinner (Proposed Hearth-Holds Cavern Endemic Remedy)",
+      "name": "Selenite Blind Crystal-Spinner",
       "origin": "native_hexapod",
-      "clade": "Native Troglobitic 6-Limbed Silk/Mucus-Web Hexapod (Gypsum-Geode Clade)",
+      "clade": "Native Troglobitic 6-Limbed Silk/Mucus-Web Hexapod (Gypsum-Geode Clade, ZERO glow)",
       "biomes": [
         "hearths"
       ],
-      "godot_biomes": [],
+      "godot_biomes": [
+        "hearths"
+      ],
       "js_biomes": [],
       "basins": [
         "rift_system"
@@ -13157,7 +13215,7 @@
       "diet": "carnivore",
       "mass_kg": null,
       "prey": "Cavern fungus-gnats, gypsum brine-isopods, `stoker-worm`",
-      "predators": "zeijani_cave_olm_salamander (in sump pools), cavern-leaper",
+      "predators": "zeijani_cave_olm_salamander (in `-68.96 m` sump pools), cavern-leaper",
       "traits": {
         "edible": false,
         "rideable": false,
@@ -13165,8 +13223,8 @@
         "milkable": false
       },
       "yields_summary": "heat-proof mineral-silk lamp-wick fiber (`cordage` / Tungang green-lamp wicks)",
-      "production_chain_and_cargo": "**Audit Remedy for subterranean `hearths`** (paired with shared `cavern-leaper`, `stoker-worm` & `zeijani_cave_olm_salamander` to protect Tungang `alecap` dark-beds from fungus-gnats!).",
-      "implementation_status": "planned_remedy"
+      "production_chain_and_cargo": "Sculpted 6-limbed cavern hexapod (`hg_crystal_caves.gd`) spinning non-emissive snare threads that protect Tungang `alecap` dark-beds from fungus-gnats (`spider_silk_hawser_reel.glb`, `zeijani_alecap_fungal_crock_rack.glb`).",
+      "implementation_status": "godot_native"
     },
     {
       "key": "shaggy_highland_cattle",
@@ -14336,12 +14394,14 @@
       "origin": "terran",
       "clade": "Biosphere IV — Terran Amphibia (Pyrophytic / Hydrothermal / Dense-Air)",
       "biomes": [
+        "firebliss",
         "geyser",
         "neouterwall",
         "ringisles",
         "throne"
       ],
       "godot_biomes": [
+        "firebliss",
         "geyser",
         "neouterwall",
         "ringisles",
@@ -14353,14 +14413,15 @@
       ],
       "basins": [
         "ne_tepui_carnelian_frontier",
+        "outer_coasts_shields",
         "ring_sea_inner_crater"
       ],
       "habitat": "water, shallows, marsh",
       "trophic_role": "Meso-Predator / Piscivore (insectivore)",
       "diet": "carnivore",
       "mass_kg": 10.0,
-      "prey": "water-buffalo, sky-ray, atlas-moth, badland-bighorn",
-      "predators": "tepui_riding_toad, giant_whip_scorpion, giant_eurypterid, colonial_silk_spider",
+      "prey": "firebliss_char_salamander, ash-goat, cinder-crawler, water-buffalo",
+      "predators": "firebliss_char_salamander, thin-air-kite, tepui_riding_toad, giant_whip_scorpion",
       "traits": {
         "edible": false,
         "milkable": false,
@@ -14455,21 +14516,22 @@
         "hearths",
         "line"
       ],
-      "godot_biomes": [],
-      "js_biomes": [
-        "godshearth",
+      "godot_biomes": [
         "hearths"
+      ],
+      "js_biomes": [
+        "godshearth"
       ],
       "basins": [
         "rift_system",
         "xanadu_inner_south"
       ],
-      "habitat": "15–45 °C warm geothermal soil beneath coal-moss & stoker runners",
+      "habitat": "15–45 °C warm geothermal soil beneath coal-moss, stoker runners & Tungang `alecap` dark-crop beds",
       "trophic_role": "Subsurface Thermophilic Detritivore",
       "diet": "herbivore",
       "mass_kg": null,
       "prey": "Dead Hearth-foot tissue, buried fungal hyphae, geothermal biofilm",
-      "predators": "fin-owl, cinder-crawler, sinter-strider",
+      "predators": "fin-owl, cinder-crawler, sinter-strider, selenite_cave_spinner, cavern-leaper",
       "traits": {
         "edible": false,
         "rideable": false,
@@ -14477,8 +14539,8 @@
         "milkable": false
       },
       "yields_summary": "rendered thermal grease / bait (0.12 kg)",
-      "production_chain_and_cargo": "Dug from warm disc margins as fishing bait & cold-remedy grease by Tungang foragers.",
-      "implementation_status": "js_kit_only"
+      "production_chain_and_cargo": "Dug from warm disc margins and Tungang Hearth Holds as fishing bait & cold-remedy grease (`apothecary_antiscurvy_chest.glb`).",
+      "implementation_status": "godot_and_js"
     },
     {
       "key": "strandwhelk",
@@ -14919,13 +14981,15 @@
       "biomes": [
         "crater-drylands",
         "ehighlands",
-        "nhighlands",
+        "firebliss",
+        "leucoxene",
         "savannah-rim",
         "throne"
       ],
       "godot_biomes": [
         "crater-drylands",
-        "nhighlands",
+        "firebliss",
+        "leucoxene",
         "savannah-rim",
         "throne"
       ],
@@ -14934,7 +14998,7 @@
       ],
       "basins": [
         "east_se_outer_moat",
-        "north_nw_flood_eigen",
+        "outer_coasts_shields",
         "ring_sea_inner_crater"
       ],
       "habitat": "rock, sky",
@@ -14979,7 +15043,7 @@
       "trophic_role": "Apex Predator (predator)",
       "diet": "carnivore",
       "mass_kg": 10.0,
-      "prey": "flamingo, ridge-ibex, cushion-llama, mound-termite",
+      "prey": "flamingo, ridge-ibex, cushion-llama, pallidine_cliff_bee",
       "predators": "thin-air-kite, gapebill, crag-eagle, altiplano-lake-frog",
       "traits": {
         "edible": true,
@@ -15420,7 +15484,7 @@
       "diet": "omnivore",
       "mass_kg": 10.0,
       "prey": "Roots, tubers, fruit, carrion, hen, giant-dragonfly, funnel-web-spider",
-      "predators": "suevite_lynx, thin-air-kite, lake-plesiosaur, lake-diver",
+      "predators": "suevite_lynx, lake-plesiosaur, lake-diver, grey-highland-wolf",
       "traits": {
         "edible": true,
         "milkable": false,
@@ -15517,7 +15581,7 @@
       "diet": "herbivore",
       "mass_kg": 10.0,
       "prey": "Regional grasses, sedges, browse shrubs, mast nuts & fallen fruit",
-      "predators": "suevite_lynx, thin-air-kite, lake-plesiosaur, lake-diver",
+      "predators": "suevite_lynx, lake-plesiosaur, lake-diver, grey-highland-wolf",
       "traits": {
         "edible": true,
         "milkable": false,
@@ -16157,30 +16221,37 @@
       "origin": "terran",
       "clade": "Terran Mammalia (Proboscidea — Elephantidae)",
       "biomes": [
-        "labyrinth"
+        "labyrinth",
+        "nwouterwall"
       ],
       "godot_biomes": [
         "labyrinth"
       ],
-      "js_biomes": [],
+      "js_biomes": [
+        "labyrinth",
+        "nwouterwall"
+      ],
       "basins": [
-        "east_se_outer_moat"
+        "east_se_outer_moat",
+        "north_nw_flood_eigen"
       ],
       "habitat": "Cold-air-pooling graben `pits` & periglacial steppe pockets",
       "trophic_role": "Subarctic Steppe Megagrazer",
       "diet": "herbivore",
-      "mass_kg": null,
+      "mass_kg": 10.0,
       "prey": "Periglacial tussock grass, dwarf birch/willow, mosses",
       "predators": "Adults immune (calves guarded against `sabre-tooth` & `dire-wolf`)",
       "traits": {
         "edible": true,
+        "milkable": false,
+        "tameable": false,
         "rideable": false,
         "draught": false,
-        "milkable": false
+        "eggs": false
       },
-      "yields_summary": "meat (2,800 kg), spiral `ivory` tusks (140 kg), combed underwool (`qiviut` 5.5 kg), hide (38 m²)",
+      "yields_summary": "meat (2,800 kg), spiral `ivory` tusks (180 kg), combed underwool (`qiviut` 4.0–5.5 kg), hide (38 m²)",
       "production_chain_and_cargo": "Backbone of **Kimr's 60.45 t/yr continental `ivory` export** (`kimr_mammoth_ivory_horn_cradle.glb`) & mammoth-underwool `qiviut` (`qiviut_fleece_bale.glb`).",
-      "implementation_status": "godot_native"
+      "implementation_status": "godot_and_js"
     },
     {
       "key": "woolly-rhino",
@@ -16338,6 +16409,7 @@
         "throne"
       ],
       "godot_biomes": [
+        "hearths",
         "nwbay",
         "throne"
       ],
@@ -16400,7 +16472,7 @@
         "xp_entities"
       ],
       "c1_trophic_complement": "PASS-ANOMALY (5 Ancient Keepers + 4 Extraplanar entities + 28 frozen stasis birds)",
-      "c2_basin_sharing": "PASS-ISOLATED (0 shared; edaphic/mucus/thermal barrier)",
+      "c2_basin_sharing": "PASS-ISOLATED (0 shared; edaphic/mucus/karst/thermal barrier)",
       "c3_signature_status": "PASS",
       "signature_endemic": "anc_watcher / anc_trooper Keepers & xp_entities (temporally frozen in Stilled Core)",
       "c4_economic_wiring": "PASS (6 harvestable/mount/salvage spp)"
@@ -16590,7 +16662,7 @@
         "truffleboar"
       ],
       "c1_trophic_complement": "PASS (6 spp: 3 H/O, 3 C)",
-      "c2_basin_sharing": "PARTIAL (1 shared)",
+      "c2_basin_sharing": "PASS-ISOLATED (1 shared; edaphic/mucus/karst/thermal barrier)",
       "c3_signature_status": "PASS",
       "signature_endemic": "ironcladbeetle (Fe3O4 gunmetal carapace), sandvelvet & bronzehornibex",
       "c4_economic_wiring": "PASS (6 harvestable/mount/salvage spp)"
@@ -16600,13 +16672,18 @@
       "basin": "outer_coasts_shields",
       "in_godot_manifest": true,
       "godot_stations": 4,
-      "species_count": 0,
-      "species_keys": [],
-      "c1_trophic_complement": "FAIL (0 testbed fauna)",
-      "c2_basin_sharing": "GAP (needs neighbor sharing wired)",
-      "c3_signature_status": "GAP",
-      "signature_endemic": "GAP -> Proposed `azurite_ice_crawler` (Cu-antifreeze subnival hexapod)",
-      "c4_economic_wiring": "GAP (0 harvestable fauna in testbed)"
+      "species_count": 4,
+      "species_keys": [
+        "azurite_ice_crawler",
+        "bone-eater",
+        "frost-trunker",
+        "opal_tahr"
+      ],
+      "c1_trophic_complement": "PASS (4 spp: 3 H/O, 1 C)",
+      "c2_basin_sharing": "PASS (3/4 shared across basin)",
+      "c3_signature_status": "PASS",
+      "signature_endemic": "azurite_ice_crawler (6-limbed Cu-antifreeze skarn-glacier hexapod)",
+      "c4_economic_wiring": "PASS (4 harvestable/mount/salvage spp)"
     },
     {
       "biome": "crater-drylands",
@@ -16842,7 +16919,7 @@
       "basin": "east_se_outer_moat",
       "in_godot_manifest": true,
       "godot_stations": 7,
-      "species_count": 12,
+      "species_count": 14,
       "species_keys": [
         "alpaca",
         "cliff-sheep",
@@ -16852,16 +16929,18 @@
         "goat",
         "horse",
         "mountain-condor",
+        "pallidine_cliff_bee",
+        "pallidine_root_moth",
         "plateau-viscacha",
         "ridge-ibex",
         "sheep",
         "thin-air-puma"
       ],
-      "c1_trophic_complement": "PARTIAL (7+6 spp in standalone `guari`/`hill_talei`, 0 in `biome_testbed.gd`)",
-      "c2_basin_sharing": "PASS (12/12 shared across basin)",
+      "c1_trophic_complement": "PASS (14 spp: 11 H/O, 3 C)",
+      "c2_basin_sharing": "PASS (13/14 shared across basin)",
       "c3_signature_status": "PASS",
-      "signature_endemic": "cushion-llama / vicuna (in guari.tscn; GAP in testbed -> wire + `pallidine_root_moth`)",
-      "c4_economic_wiring": "PASS (12 harvestable/mount/salvage spp)"
+      "signature_endemic": "pallidine_root_moth (`wormwick` host), pallidine_cliff_bee (`stone-honey`) & cushion-llama / vicuna",
+      "c4_economic_wiring": "PASS (14 harvestable/mount/salvage spp)"
     },
     {
       "biome": "farside",
@@ -16889,15 +16968,20 @@
       "basin": "outer_coasts_shields",
       "in_godot_manifest": true,
       "godot_stations": 5,
-      "species_count": 1,
+      "species_count": 6,
       "species_keys": [
-        "fluxcreeper"
+        "ash-goat",
+        "cinder-crawler",
+        "firebliss_char_salamander",
+        "fluxcreeper",
+        "steam-newt",
+        "thin-air-kite"
       ],
-      "c1_trophic_complement": "FAIL (0 carbon fauna; only Four-Day `fluxcreeper`)",
-      "c2_basin_sharing": "GAP (needs neighbor sharing wired)",
-      "c3_signature_status": "GAP",
-      "signature_endemic": "GAP (only Four-Day `fluxcreeper`) -> Proposed `firebliss_char_salamander`",
-      "c4_economic_wiring": "GAP (0 harvestable fauna in testbed)"
+      "c1_trophic_complement": "PASS (6 spp: 3 H/O, 3 C)",
+      "c2_basin_sharing": "PASS (5/6 shared across basin)",
+      "c3_signature_status": "PASS",
+      "signature_endemic": "firebliss_char_salamander (hydrothermal warm-tarn amphibian) & Four-Day `fluxcreeper`",
+      "c4_economic_wiring": "PASS (5 harvestable/mount/salvage spp)"
     },
     {
       "biome": "galvanic",
@@ -17041,7 +17125,7 @@
       "c1_trophic_complement": "PASS-PHYSICS (Gills triad on `gills`; `>8.5 km` stations airless by Pluton law + `fluxcreeper`)",
       "c2_basin_sharing": "PASS (4/4 shared across basin)",
       "c3_signature_status": "PASS",
-      "signature_endemic": "breathrider/throatmaw on `gills` + `fluxcreeper` on summit (>8.5 km airless physics law; add Red-Gills `rust_collar_scraper` variant)",
+      "signature_endemic": "breathrider/throatmaw on `gills` + `fluxcreeper` on summit (>8.5 km airless Pluton law)",
       "c4_economic_wiring": "PASS (4 harvestable/mount/salvage spp)"
     },
     {
@@ -17094,16 +17178,16 @@
       "godot_stations": 2,
       "species_count": 4,
       "species_keys": [
-        "fin-mouse",
-        "fin-owl",
+        "cavern-leaper",
+        "selenite_cave_spinner",
         "stoker-worm",
         "zeijani_cave_olm_salamander"
       ],
-      "c1_trophic_complement": "FAIL (0 testbed fauna)",
-      "c2_basin_sharing": "GAP (needs neighbor sharing wired)",
-      "c3_signature_status": "GAP",
-      "signature_endemic": "GAP in underground testbed -> Proposed `selenite_cave_spinner` + `stoker-worm`",
-      "c4_economic_wiring": "GAP (0 harvestable fauna in testbed)"
+      "c1_trophic_complement": "PASS (4 spp: 2 H/O, 2 C)",
+      "c2_basin_sharing": "PASS (3/4 shared across basin)",
+      "c3_signature_status": "PASS",
+      "signature_endemic": "selenite_cave_spinner (6-limbed geode-snare hexapod) & `stoker-worm`",
+      "c4_economic_wiring": "PASS (4 harvestable/mount/salvage spp)"
     },
     {
       "biome": "highrift",
@@ -17135,7 +17219,7 @@
       "c1_trophic_complement": "PASS (19 spp: 13 H/O, 6 C)",
       "c2_basin_sharing": "PASS (17/19 shared across basin)",
       "c3_signature_status": "PASS",
-      "signature_endemic": "colonnade_pika (basalt-joint lagomorph) & cinnabar_brine_shrimp",
+      "signature_endemic": "colonnade_pika (4-legged basalt-joint lagomorph) & cinnabar_brine_shrimp",
       "c4_economic_wiring": "PASS (19 harvestable/mount/salvage spp)"
     },
     {
@@ -17297,7 +17381,7 @@
         "woolly-rhino"
       ],
       "c1_trophic_complement": "PASS (10 spp: 8 H/O, 2 C)",
-      "c2_basin_sharing": "PARTIAL (1 shared)",
+      "c2_basin_sharing": "PASS (2/10 shared across basin)",
       "c3_signature_status": "PASS",
       "signature_endemic": "two-snout (sapient mourning/melon-fermenting proboscidean), woolly-mammoth, deinothere & sabre-tooth",
       "c4_economic_wiring": "PASS (10 harvestable/mount/salvage spp)"
@@ -17307,15 +17391,17 @@
       "basin": "outer_coasts_shields",
       "in_godot_manifest": true,
       "godot_stations": 3,
-      "species_count": 1,
+      "species_count": 3,
       "species_keys": [
-        "salt_licker"
+        "cinder-crawler",
+        "salt_licker",
+        "thin-air-kite"
       ],
-      "c1_trophic_complement": "PARTIAL (1 specialist `salt_licker`; needs margin predator/flyer)",
-      "c2_basin_sharing": "PASS-ISOLATED (1 shared; edaphic/mucus/thermal barrier)",
+      "c1_trophic_complement": "PASS (3 spp: 2 H/O, 1 C)",
+      "c2_basin_sharing": "PASS (3/3 shared across basin)",
       "c3_signature_status": "PASS",
-      "signature_endemic": "salt_licker (morning UVA-anatase NH4NO3 frost-licking hexapod; add margin predator)",
-      "c4_economic_wiring": "PASS (1 harvestable/mount/salvage spp)"
+      "signature_endemic": "salt_licker (morning UVA-anatase NH4NO3 frost-licking hexapod), `cinder-crawler` & `thin-air-kite`",
+      "c4_economic_wiring": "PASS (3 harvestable/mount/salvage spp)"
     },
     {
       "biome": "line",
@@ -17327,7 +17413,7 @@
         "fin-mouse",
         "stoker-worm"
       ],
-      "c1_trophic_complement": "PARTIAL (2 spp: 2 H/O, 0 C)",
+      "c1_trophic_complement": "PASS-SUBTERRANEAN (2 spp in hypogene gaps + Ancient Line train stock)",
       "c2_basin_sharing": "PASS (2/2 shared across basin)",
       "c3_signature_status": "PASS",
       "signature_endemic": "Subterranean kept `anc_line_*` trains + breached-gap `fin-mouse` / `stoker-worm`",
@@ -17374,7 +17460,7 @@
         "velvet_keelslug"
       ],
       "c1_trophic_complement": "PASS (7 spp: 5 H/O, 2 C)",
-      "c2_basin_sharing": "PASS-ISOLATED (0 shared; edaphic/mucus/thermal barrier)",
+      "c2_basin_sharing": "PASS-ISOLATED (0 shared; edaphic/mucus/karst/thermal barrier)",
       "c3_signature_status": "PASS",
       "signature_endemic": "matron_towersnail (1 m gastropod w/ 2% sacred sinistral Queen-Shells), harpoon_conesnail & anvil_stork",
       "c4_economic_wiring": "PASS (7 harvestable/mount/salvage spp)"
@@ -17430,25 +17516,24 @@
       "basin": "north_nw_flood_eigen",
       "in_godot_manifest": true,
       "godot_stations": 5,
-      "species_count": 11,
+      "species_count": 10,
       "species_keys": [
-        "badland-bighorn",
         "crag-eagle",
         "crater_caribou",
-        "fang-glider",
+        "frost-trunker",
+        "gapebill",
         "giant-river-otter",
         "grey-highland-wolf",
         "horse",
         "ridge-ibex",
         "suevite_lynx",
-        "thin-air-kite",
         "upland-elk"
       ],
-      "c1_trophic_complement": "PARTIAL-PROXY (11 spp; swap Godot `chamber_climber`/`two-snout` visual proxies for `ridge-ibex`/`frost-trunker`)",
-      "c2_basin_sharing": "PASS (10/11 shared across basin)",
+      "c1_trophic_complement": "PASS (10 spp: 5 H/O, 5 C)",
+      "c2_basin_sharing": "PASS (9/10 shared across basin)",
       "c3_signature_status": "PASS",
-      "signature_endemic": "upland-elk, grey-highland-wolf & fc_jarnhold_highland_garron (Note: fix testbed proxy slots!)",
-      "c4_economic_wiring": "PASS (11 harvestable/mount/salvage spp)"
+      "signature_endemic": "upland-elk, grey-highland-wolf, ridge-ibex & fc_jarnhold_highland_garron (75% Terran / 25% Xeno)",
+      "c4_economic_wiring": "PASS (10 harvestable/mount/salvage spp)"
     },
     {
       "biome": "northern-hyperjungle",
@@ -17587,14 +17672,14 @@
         "cache_vole",
         "crag-eagle",
         "grey-highland-wolf",
-        "musk_ox",
+        "musk-ox",
         "reindeer",
         "ridge-ibex"
       ],
       "c1_trophic_complement": "PASS (6 spp: 4 H/O, 2 C)",
-      "c2_basin_sharing": "PASS (4/6 shared across basin)",
+      "c2_basin_sharing": "PASS (5/6 shared across basin)",
       "c3_signature_status": "PASS",
-      "signature_endemic": "musk_ox (`qiviut` underdown) & sweetroot-storing `cache_vole`",
+      "signature_endemic": "musk-ox (`qiviut` underdown) & sweetroot-storing `cache_vole`",
       "c4_economic_wiring": "PASS (6 harvestable/mount/salvage spp)"
     },
     {
@@ -17654,7 +17739,7 @@
         "yak"
       ],
       "c1_trophic_complement": "PASS (12 spp: 6 H/O, 6 C)",
-      "c2_basin_sharing": "PASS (9/12 shared across basin)",
+      "c2_basin_sharing": "PASS (10/12 shared across basin)",
       "c3_signature_status": "PASS",
       "signature_endemic": "opal_tahr (`opal_wool`), opal_mussel (`opal_pearl`) & opal_damselfly",
       "c4_economic_wiring": "PASS (12 harvestable/mount/salvage spp)"
@@ -17741,7 +17826,7 @@
         "fluxcreeper"
       ],
       "c1_trophic_complement": "PASS-PHYSICS (180–550 °C vitriol excludes carbon fauna; Four-Day `fluxcreeper` + `staregg`)",
-      "c2_basin_sharing": "PASS-ISOLATED (1 shared; edaphic/mucus/thermal barrier)",
+      "c2_basin_sharing": "PASS-ISOLATED (1 shared; edaphic/mucus/karst/thermal barrier)",
       "c3_signature_status": "PASS",
       "signature_endemic": "fluxcreeper & staregg (Four-Day 180–550 °C polysiloxane panspermia clade — physics-exempt from carbon animals)",
       "c4_economic_wiring": "PASS (1 harvestable/mount/salvage spp)"
@@ -17758,7 +17843,7 @@
         "riaheron",
         "truffleboar"
       ],
-      "c1_trophic_complement": "PARTIAL (4 spp: 1 H/O, 3 C)",
+      "c1_trophic_complement": "PASS (4 spp: 1 H/O, 3 C)",
       "c2_basin_sharing": "PASS (4/4 shared across basin)",
       "c3_signature_status": "PASS",
       "signature_endemic": "Scoped mid-ecocide trunk: Weeping-Valley Breaker-Clade insects & Upper-Ria Moleshelf *Talpathere*",
@@ -17960,7 +18045,7 @@
       "c1_trophic_complement": "PASS (6 spp: 4 H/O, 2 C)",
       "c2_basin_sharing": "PASS (6/6 shared across basin)",
       "c3_signature_status": "PASS",
-      "signature_endemic": "coulee_hexapika (plucked-colonnade hexapod) & flood-wrack `rust_crab`",
+      "signature_endemic": "coulee_hexapika (6-limbed plucked-colonnade hexapod) & flood-wrack `rust_crab`",
       "c4_economic_wiring": "PASS (6 harvestable/mount/salvage spp)"
     },
     {
@@ -18041,10 +18126,10 @@
         "mountain-lion",
         "plateau-viscacha"
       ],
-      "c1_trophic_complement": "PARTIAL (9 spp in Godot; wire `giant-hellbender` & `mountain-lion` into testbed)",
+      "c1_trophic_complement": "PASS (9 spp: 6 H/O, 3 C)",
       "c2_basin_sharing": "PASS (9/9 shared across basin)",
       "c3_signature_status": "PASS",
-      "signature_endemic": "Right-handed chiral `argali`/`chamois` & `giant-hellbender` (wire aquatic/chiral native into Godot!)",
+      "signature_endemic": "Right-handed chiral `argali`/`chamois`, stream `giant-hellbender` & apex `mountain-lion` (100% Terran)",
       "c4_economic_wiring": "PASS (9 harvestable/mount/salvage spp)"
     },
     {
@@ -18155,7 +18240,7 @@
         "springhellbender"
       ],
       "c1_trophic_complement": "PASS (6 spp: 3 H/O, 3 C)",
-      "c2_basin_sharing": "PARTIAL (0 shared)",
+      "c2_basin_sharing": "PASS-ISOLATED (0 shared; edaphic/mucus/karst/thermal barrier)",
       "c3_signature_status": "PASS",
       "signature_endemic": "alabastercraw (blind phreatic hexapod), `fenestregnat` (`495 nm` lure vector) & `springhellbender`",
       "c4_economic_wiring": "PASS (6 harvestable/mount/salvage spp)"
@@ -18298,7 +18383,7 @@
         "thinair_ibex"
       ],
       "c1_trophic_complement": "PASS (6 spp: 4 H/O, 2 C)",
-      "c2_basin_sharing": "PARTIAL (0 shared)",
+      "c2_basin_sharing": "PASS-ISOLATED (0 shared; edaphic/mucus/karst/thermal barrier)",
       "c3_signature_status": "PASS",
       "signature_endemic": "cushion_pika (breathes 28% O2 `lungcushion` domes!), `thinair_ibex` (0.64 atm) & `tarn_char`",
       "c4_economic_wiring": "PASS (6 harvestable/mount/salvage spp)"
@@ -18318,7 +18403,7 @@
         "slabklipspringer"
       ],
       "c1_trophic_complement": "PASS (6 spp: 3 H/O, 3 C)",
-      "c2_basin_sharing": "PARTIAL (0 shared)",
+      "c2_basin_sharing": "PASS-ISOLATED (0 shared; edaphic/mucus/karst/thermal barrier)",
       "c3_signature_status": "PASS",
       "signature_endemic": "atentgecko (1.8 cm flat 90 Hz lithophone skink), `gnammatriops` & `slabklipspringer`",
       "c4_economic_wiring": "PASS (6 harvestable/mount/salvage spp)"

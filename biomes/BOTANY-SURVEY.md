@@ -166,3 +166,48 @@ xychart-beta
 - **Specialty Woodcraft, Weapons & Instruments**: *Norway Spruce* & Xanadu *Peacock-Fan* luthier tonewoods (`normanspruce`, `peacockfan`), *Elder Yew* warbows (`elderyew`), *Coilbark* spiral turnery (`coilbark`), Opal Valley *Photonic Opal-Bark* inlay veneer (`opalbark_hero`), and Korona cured *Man-Eater Pitcher-Chitin* shields (`maneater`).
 - **Prospecting & Metallophytes (Agromining)**: Arch 25%-Ni *Sève Bleue* (`pycnandra`) & *Verdigris Cap* (`verdigris`), Copper Glacier *Copper Flower* (`copperflower`), Compass Hills isogauss *Flux-Lichen* (`fluxlichen`), and Ancient's Valley heavy-metal *Acid-Yard Slag Fern* (`av_foul_slag_fern`).
 - **Living Lighting, Reservoirs & Chronometers**: Gills inhalation-coupled *Throat Lamp* (`lamp`), Throne *Glow Mushrooms* (`glowshroom`), N Highlands *Great Trumpet* 50 L rainwater funnels (`greattrumpet`), and Crater Drylands post-fire *Sword Spire* chronometers (`swordspire`).
+
+---
+
+# Part IV — Botanical Economic Roles, Physical Cargo Props & Production Chains
+
+> [!IMPORTANT]
+> Every one of the **1833 wild botanical species** in [botany_census.json](botany_census.json) (via `tools/check_botany.py`) and all **235 cultivated & wild-harvested crops** in `kits/crops/` (via `CROPS.economyOf(id)`) are wired directly to canonical/regional trade goods, physical `res://data/props/trade/*.glb` cargo containers (`godot/krator/item_catalog.gd` + `cargo_amounts.json`), and downstream settlement production chains.
+
+- **Economically Harvestable Wild Flora**: **1833 / 1833 species** yield at least one trade good mapped to a physical `.glb` container (`71` distinct botanical trade-good keys across `57` physical `.glb` props).
+- **Runtime Lookup APIs**:
+  - **JS Crops Kit**: `CROPS.economyOf(cropOrId)` returns `{ roles, goods, props, chains }` across all **235** records (including Wave 1–11 botanical specialties `pycnandra-sap`, `hearth-wax`, `stone-honey`, `wormwick`, `gallows-cord`, `sundew-mucilage`, `smudge-myrtle`, and `mulberry-paper`).
+  - **Godot Runtime**: `KratorItemCatalog.shared().good_prop_id(good)`, `instantiate_good(good)`, `instantiate_cargo(good, amount_kg)`, and `cargo_holds(good)` resolve both the 123 canonical macro trade goods and all **86** `REGIONAL_BIOLOGICAL_GOOD_MAP` plant, fungal, and animal goods.
+
+### Botanical Economic Role Distribution (`biomes/botany_census.json`)
+
+| Economic Role | Species Count | Representative Trade Goods & Physical Cargo `.glb` Containers |
+| :--- | :---: | :--- |
+| **`medicine-physic`** | **628** | Regional botanical craft & trade chain |
+| **`staple-food`** | **432** | Regional botanical craft & trade chain |
+| **`fuel-charcoal`** | **354** | Regional botanical craft & trade chain |
+| **`timber`** | **350** | Regional botanical craft & trade chain |
+| **`fruit-nut`** | **282** | Regional botanical craft & trade chain |
+| **`beverage-brew`** | **246** | Regional botanical craft & trade chain |
+| **`ecological-keystone`** | **235** | Regional botanical craft & trade chain |
+| **`weaving-thatch`** | **233** | Regional botanical craft & trade chain |
+| **`fiber-cordage`** | **207** | Regional botanical craft & trade chain |
+| **`alchemical-reagent`** | **194** | Regional botanical craft & trade chain |
+| **`dye-pigment`** | **174** | Regional botanical craft & trade chain |
+| **`resin-lacquer-tar`** | **166** | Regional botanical craft & trade chain |
+| **`fodder-browse`** | **128** | Regional botanical craft & trade chain |
+| **`oil-crop`** | **114** | Regional botanical craft & trade chain |
+| **`sugar-nectar`** | **102** | Regional botanical craft & trade chain |
+| **`joinery`** | **88** | Regional botanical craft & trade chain |
+| **`narcotic-incense`** | **62** | Regional botanical craft & trade chain |
+| **`tannin-bark`** | **62** | Regional botanical craft & trade chain |
+| **`phytomining-bio-ore`** | **59** | Regional botanical craft & trade chain |
+| **`ship-timber`** | **59** | Regional botanical craft & trade chain |
+| **`bowwood-shafts`** | **49** | Regional botanical craft & trade chain |
+| **`cloth-spinning`** | **42** | Regional botanical craft & trade chain |
+| **`kelp-potash-lime`** | **40** | Regional botanical craft & trade chain |
+| **`paper-pulp`** | **18** | Regional botanical craft & trade chain |
+| **`rubber-latex`** | **9** | Regional botanical craft & trade chain |
+| **`peat-turf`** | **8** | Regional botanical craft & trade chain |
+| **`wax-tallow`** | **7** | Regional botanical craft & trade chain |
+| **`birch-tar`** | **2** | Regional botanical craft & trade chain |

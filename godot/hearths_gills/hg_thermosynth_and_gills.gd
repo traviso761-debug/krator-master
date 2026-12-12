@@ -197,8 +197,18 @@ func _exit_tree() -> void:
 
 
 func clear_pass() -> void:
-	if _active_subkind == "underground" and get_parent() != null and get_parent().get("far_terrain_root") is Node3D:
-		(get_parent().get("far_terrain_root") as Node3D).visible = true
+	if _active_subkind == "underground" and get_parent() != null:
+		var host_p := get_parent()
+		if host_p.get("far_terrain_root") is Node3D:
+			(host_p.get("far_terrain_root") as Node3D).visible = true
+		var sky_o: Variant = host_p.get("sky")
+		if sky_o is Object:
+			var env_o := (sky_o as Object).get("env") as Environment
+			if env_o != null:
+				env_o.background_mode = Environment.BG_SKY
+				env_o.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+			if (sky_o as Object).has_method("_update"):
+				(sky_o as Object).call("_update")
 	_active_key = ""
 	_active_family = ""
 	_active_subkind = ""

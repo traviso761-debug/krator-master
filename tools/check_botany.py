@@ -74,6 +74,421 @@ MISC_KEYWORDS = {
 FUEL_KEYWORDS = ['fuel', 'firewood', 'charcoal', 'resin', 'tinder', 'wick', 'burn', 'torch']
 REAGENT_KEYWORDS = ['reagent', 'alchemical', 'flux', 'catalyst', 'extract']
 
+# Canonical KratorItemCatalog trade-good ID -> res://data/props/trade/<stem>.glb mapping for botanical & fungal products
+BOTANY_GOOD_TO_PROP = {
+    'timber': 'joinery_timber_plank_stack',
+    'ship-timber': 'naval_spar_ship_timber_cradle',
+    'furniture': 'knockdown_lacquered_joinery_crate',
+    'weapons': 'forged_arms_rack_crate',
+    'charcoal': 'charcoal_bundle',
+    'fuelwood': 'container_fuel_rick',
+    'birch-tar': 'birch_tar_cask',
+    'peat': 'footfall_malting_peat_bale',
+    'food': 'rice_sack',
+    'flour': 'flour_sack',
+    'saltrice': 'saltrice_reed_sack',
+    'frostoat': 'frostoat_sheaf',
+    'snowpotato': 'snowpotato_basket',
+    'maar-yam': 'snowpotato_basket',
+    'cookingoil': 'cookingoil_jar_crate',
+    'fruit': 'orchard_citrus_fruit_crate',
+    'dried-fruit': 'date_dragonblood_fardel',
+    'sugar': 'cane_sugarloaf_manna_crate',
+    'honey': 'stone_honey_jar_crate',
+    'tea': 'tea_chest',
+    'ivanchai': 'ivanchai_brick_bundle',
+    'coffee': 'roasted_coffee_burlap_sack',
+    'cacao': 'throne_clove_cacao_fardel',
+    'wine': 'mepe_qvevri_wax_amphora',
+    'champagne': 'tone_champagne_urushi_case',
+    'beer': 'hopped_ale_pitched_tun',
+    'sake': 'abyssal_saltrice_sake_cask',
+    'whiskey': 'charred_oak_whiskey_cask',
+    'scotch': 'footfall_peat_scotch_case',
+    'rum': 'naval_molasses_rum_puncheon',
+    'ranjrum': 'port_mira_ranjrum_cask_pallet',
+    'tequila': 'blue_agave_tequila_garrafon',
+    'mezcal': 'dasri_desert_mezcal_rack',
+    'arrack': 'spiced_arrack_keg',
+    'fungal': 'zeijani_alecap_fungal_crock_rack',
+    'alecap-mushroom': 'drum_mushroom_vault_crate',
+    'cordage': 'spinner_cord_cable_reel',
+    'cotton': 'cotton_bale',
+    'cloth': 'kalamkari_cloth_bolt',
+    'silk': 'spider_silk_hawser_reel',
+    'lotus-silk': 'spider_silk_hawser_reel',
+    'tapa-cloth': 'islander_hinggi_tapa_cloth_bale',
+    'thatch': 'frostoat_sheaf',
+    'paper': 'palm_paper_ream',
+    'mulberry-paper': 'eternian_mulberry_paper_ream_bale',
+    'tanbark': 'korona_reagent_herb_bale',
+    'lacquersap': 'lacquer_sap_tapping_cask',
+    'lacquer': 'refined_lacquer_jar_crate',
+    'abyss-lac': 'east_abyss_lac_amber_crate',
+    'rubber': 'east_abyss_rubber_crepe_bale',
+    'pitch-tar': 'bitumen_pitch_keg',
+    'incense': 'frankincense_resin_sack',
+    'dye-tropical': 'bay_murex_royal_dye_amphora',
+    'dye-temperate': 'blitrit_purple_dye_vat_cask',
+    'bloodwood': 'bay_murex_royal_dye_amphora',
+    'dragons-blood': 'date_dragonblood_fardel',
+    'saffron': 'saffron_lichen_dye_bale',
+    'orchil': 'saffron_lichen_dye_bale',
+    'madder': 'saffron_lichen_dye_bale',
+    'woad': 'blitrit_purple_dye_vat_cask',
+    'indigo': 'blitrit_purple_dye_vat_cask',
+    'pigment': 'mineral_pigment_tus_pack',
+    'titanium-white': 'mineral_pigment_tus_pack',
+    'anatase-disinfectant': 'mineral_pigment_tus_pack',
+    'saltpeter': 'mirabilis_hv_insulator_saltpeter_crate',
+    'medicine': 'apothecary_antiscurvy_chest',
+    'goldroot': 'goldroot_bundle',
+    'lung-salt': 'goldroot_bundle',
+    'reagent': 'korona_reagent_herb_bale',
+    'wormwick': 'wormwick_fungus_lacquer_caddy',
+    'sundew-mucilage': 'theodiga_reagent_case',
+    'canyon-poison': 'canyon_poison_and_plum_gourds',
+    'smudge-myrtle': 'korona_reagent_herb_bale',
+    'opium': 'xanadu_skypoppy_opium_chest',
+    'hashish': 'dalab_pressed_hashish_box',
+    'tobacco': 'cured_tobacco_leaf_hogshead',
+    'spice-tropical': 'throne_clove_cacao_fardel',
+    'spice-highland': 'saffron_lichen_dye_bale',
+    'isle-spice': 'throne_wild_ranj_resin_fardel',
+    'nickel': 'pycnandra_nickel_bioash_cask',
+    'potash': 'farside_kelp_potash_coral_lime_barrel',
+    'coral-lime': 'farside_kelp_potash_coral_lime_barrel',
+    'silica-sand': 'washed_silica_cullet_sack',
+    'machine-wax': 'machine_wax_ingot_crate',
+    'frost-coral': 'frost_coral_brine_carboy',
+    'ria-amber': 'north_rim_amber_strongbox',
+    'fodder': 'frostoat_sheaf',
+}
+
+
+def derive_botanical_economy(record, is_medicinal, is_fuel, is_reagent, is_edible, misc_domains):
+    """Map a botanical species record onto canonical economic_roles, trade_goods, cargo_props, and production_chains."""
+    h = record.get('harvest') or {}
+    key = (record.get('key') or '').lower()
+    name = (record.get('name') or '').lower()
+    biome = (record.get('biome') or '').lower()
+    wood = (h.get('wood') or '').lower()
+    edible_raw = str(h.get('edible') or '').lower()
+    notes = (h.get('notes') or '').lower()
+    txt = f'{key} {name} {wood} {edible_raw} {notes}'
+
+    roles = set()
+    goods = set()
+    chains = set()
+
+    # 1. Timber, Ship-Timber, Joinery & Weaponry Woods
+    if any(w in wood for w in ['timber', 'hardwood', 'softwood', 'plank', 'beam', 'pole', 'spar', 'mast', 'joinery', 'wood']) or 'woodcraft_weapons' in misc_domains:
+        if any(w in txt for w in ['ship', 'hull', 'keel', 'mast', 'spar', 'dugout', 'canoe', 'boat', 'marine', 'plank']):
+            roles.add('ship-timber')
+            goods.add('ship-timber')
+            chains.add('shipyard_hulls')
+        if any(w in txt for w in ['joinery', 'cabinet', 'carving', 'turnery', 'turned', 'furniture', 'instrument', 'lute', 'veneer']):
+            roles.add('joinery')
+            goods.add('furniture')
+            chains.add('joinery_furniture')
+        if any(w in txt for w in ['bow', 'warbow', 'arrow', 'shaft', 'spear', 'lance', 'haft', 'handle']):
+            roles.add('bowwood-shafts')
+            goods.add('weapons')
+            chains.add('bowyer_weapons')
+        if 'none' not in wood or 'timber' in txt:
+            roles.add('timber')
+            goods.add('timber')
+            chains.add('sawmill_construction')
+
+    # 2. Fuel, Charcoal, Birch-Tar, Peat & Machine/Hearth Wax
+    if is_fuel:
+        if 'birch' in txt and 'tar' in txt:
+            roles.add('birch-tar')
+            goods.add('birch-tar')
+            chains.add('birch_tar_distillery')
+        elif 'peat' in txt or 'sphagnum' in txt or 'turf' in txt:
+            roles.add('peat-turf')
+            goods.add('peat')
+            chains.add('kiln_charcoal_fuel')
+        elif 'charcoal' in txt or 'iron' in txt or 'kiln' in txt or 'smelt' in txt:
+            roles.add('fuel-charcoal')
+            goods.add('charcoal')
+            chains.add('kiln_charcoal_fuel')
+        else:
+            roles.add('fuel-charcoal')
+            goods.add('fuelwood')
+            chains.add('kiln_charcoal_fuel')
+
+    if any(w in txt for w in ['tallow bead', 'hearth wax', 'hearth-wax', 'machine wax', 'machine-wax', 'waxpot', 'wax crust', 'siphon wax']):
+        roles.add('wax-tallow')
+        goods.add('machine-wax')
+        chains.add('alchemical_reagents')
+
+    # 3. Staple Foods, Cooking Oils, Fruits/Nuts, Sugars & 10 Beverage Chains
+    if is_edible:
+        if any(w in txt for w in ['fungus', 'mushroom', 'alecap', 'cap', 'truffle', 'bracket', 'mycel']) and biome in ('hearths', 'throne', 'rift', 'korona', 'oidong', 'swhighlands', 'outlands'):
+            roles.add('staple-food')
+            goods.add('fungal')
+            chains.add('fungal_cellar')
+        if any(w in txt for w in ['saltrice', 'salt-rice', 'salt rice']):
+            roles.add('staple-food')
+            goods.update(['saltrice', 'sake'])
+            chains.update(['mill_granary_bakery', 'brewery_fermentation'])
+        elif any(w in txt for w in ['maar yam', 'maar-yam', 'potato', 'snowpotato', 'sweetroot', 'tuber', 'corm', 'rhizome', 'root', 'bulb', 'camas', 'taro', 'yam', 'cassava', 'lotus']):
+            roles.add('staple-food')
+            goods.add('maar-yam' if 'maar' in txt else ('snowpotato' if 'potato' in txt else 'food'))
+            chains.add('mill_granary_bakery')
+        elif any(w in txt for w in ['grain', 'rice', 'wheat', 'barley', 'oat', 'frostoat', 'millet', 'fonio', 'sorghum', 'maize', 'rye', 'seed', 'flour', 'bread', 'porridge']):
+            roles.add('staple-food')
+            goods.add('frostoat' if 'oat' in txt else 'food')
+            chains.add('mill_granary_bakery')
+
+        if any(w in txt for w in ['oil', 'olive', 'sesame', 'walnut', 'oilseed', 'tallow-nut', 'kernel oil', 'pressed']):
+            roles.add('oil-crop')
+            goods.add('cookingoil')
+            chains.add('oil_press')
+
+        if any(w in txt for w in ['date', 'fig', 'raisin', 'apricot', 'dried']):
+            roles.add('fruit-nut')
+            goods.add('dried-fruit')
+            chains.add('orchard_drying')
+        elif any(w in txt for w in ['fruit', 'berry', 'plum', 'citrus', 'apple', 'cherry', 'mango', 'banana', 'melon', 'drupe', 'pod', 'nut', 'acorn', 'pine nut', 'chestnut']):
+            roles.add('fruit-nut')
+            goods.add('fruit')
+            chains.add('orchard_drying')
+
+        if any(w in txt for w in ['sugar', 'syrup', 'manna', 'nectar', 'sweet', 'molasses']):
+            roles.add('sugar-nectar')
+            goods.add('sugar')
+            chains.add('sugar_boiling')
+        if 'honey' in txt or 'glasstower' in key or 'combtree' in key:
+            roles.add('sugar-nectar')
+            goods.add('honey')
+            chains.add('apiary_mead')
+
+        if any(w in txt for w in ['tea', 'steep', 'infusion', 'tisane', 'ivanchai', 'fireweed']):
+            roles.add('beverage-brew')
+            goods.add('ivanchai' if ('ivanchai' in txt or 'fireweed' in txt) else 'tea')
+            chains.add('tea_curing')
+        if 'coffee' in txt:
+            roles.add('beverage-brew')
+            goods.add('coffee')
+            chains.add('tea_curing')
+        if 'cacao' in txt or 'chocolate' in txt:
+            roles.add('beverage-brew')
+            goods.add('cacao')
+            chains.add('orchard_drying')
+        if any(w in txt for w in ['wine', 'grape', 'qvevri', 'ferment', 'mead', 'cider']):
+            roles.add('beverage-brew')
+            goods.add('wine')
+            chains.add('brewery_fermentation')
+        if any(w in txt for w in ['beer', 'ale', 'malt', 'hop']):
+            roles.add('beverage-brew')
+            goods.add('beer')
+            chains.add('brewery_fermentation')
+        if 'agave' in txt or 'mezcal' in txt or 'tequila' in txt:
+            roles.add('beverage-brew')
+            goods.add('mezcal' if 'mezcal' in txt else 'tequila')
+            chains.add('spirit_distillery')
+        if 'ranj' in txt:
+            roles.add('narcotic-incense')
+            goods.update(['isle-spice', 'ranjrum'])
+            chains.add('spirit_distillery')
+        elif any(w in txt for w in ['arrack', 'brandy', 'spirit', 'distill', 'liquor', 'rum', 'whiskey', 'scotch']):
+            roles.add('beverage-brew')
+            goods.add('rum' if 'rum' in txt else ('whiskey' if 'whiskey' in txt else 'arrack'))
+            chains.add('spirit_distillery')
+
+        if not (goods & {'food', 'saltrice', 'frostoat', 'snowpotato', 'maar-yam', 'cookingoil', 'fruit', 'dried-fruit', 'sugar', 'honey', 'tea', 'ivanchai', 'coffee', 'cacao', 'wine', 'beer', 'mezcal', 'tequila', 'arrack', 'rum', 'whiskey', 'fungal'}):
+            roles.add('staple-food')
+            goods.add('food')
+            chains.add('mill_granary_bakery')
+
+    # 4. Fibers, Spinning, Cordage, Weaving, Thatch & Paper
+    if 'textiles_cordage' in misc_domains:
+        if any(w in txt for w in ['cotton', 'flax', 'linen', 'spinning', 'cloth', 'thread', 'yarn', 'woven', 'ramie', 'nettle']):
+            roles.add('cloth-spinning')
+            goods.add('cotton' if 'cotton' in txt else 'cloth')
+            chains.add('loom_spinning_cloth')
+        if 'lotus' in txt and 'silk' in txt:
+            roles.add('cloth-spinning')
+            goods.add('lotus-silk')
+            chains.add('loom_spinning_cloth')
+        elif 'mulberry' in txt and 'silk' in txt:
+            roles.add('cloth-spinning')
+            goods.add('silk')
+            chains.add('loom_spinning_cloth')
+        if any(w in txt for w in ['tapa', 'bark cloth', 'barkcloth']):
+            roles.add('cloth-spinning')
+            goods.add('tapa-cloth')
+            chains.add('loom_spinning_cloth')
+        if any(w in txt for w in ['rope', 'cord', 'cordage', 'hawser', 'rigging', 'twine', 'bast', 'bowstring', 'cable', 'sisal', 'hemp']) or 'cloth-spinning' not in roles:
+            roles.add('fiber-cordage')
+            goods.add('cordage')
+            chains.add('ropewalk_cordage')
+
+    if 'weaving_thatch_paper' in misc_domains:
+        if any(w in txt for w in ['paper', 'scroll', 'pulp', 'ream', 'scriptor']):
+            roles.add('paper-pulp')
+            goods.add('mulberry-paper' if 'mulberry' in txt else 'paper')
+            chains.add('papermill_scriptoria')
+        else:
+            roles.add('weaving-thatch')
+            goods.add('thatch')
+            chains.add('basketry_thatch')
+
+    # 5. Tannins -> Leather, Resins / Lacquer / Rubber / Pitch-Tar, Incense & Spices
+    if 'tannins_leather' in misc_domains:
+        roles.add('tannin-bark')
+        goods.add('tanbark')
+        chains.add('tannery_leather')
+
+    if 'adhesives_resins' in misc_domains:
+        if 'lacquer' in txt or 'urushi' in txt:
+            roles.add('resin-lacquer-tar')
+            goods.update(['lacquersap', 'lacquer'])
+            chains.add('lacquerware_craft')
+        elif 'abyss-lac' in txt or ('lac' in txt and biome == 'eastabyss'):
+            roles.add('resin-lacquer-tar')
+            goods.add('abyss-lac')
+            chains.add('lacquerware_craft')
+        elif 'rubber' in txt or 'latex' in txt:
+            roles.add('rubber-latex')
+            goods.add('rubber')
+            chains.add('caulking_pitch_tar')
+        elif any(w in txt for w in ['frankincense', 'myrrh', 'incense', 'aromatic', 'copal', 'benzoin']):
+            roles.add('narcotic-incense')
+            goods.add('incense')
+            chains.add('apothecary_medicine')
+        elif 'amber' in txt and biome in ('riavalley', 'crook', 'nhighlands', 'doubledelta'):
+            roles.add('resin-lacquer-tar')
+            goods.add('ria-amber')
+            chains.add('joinery_furniture')
+        else:
+            roles.add('resin-lacquer-tar')
+            goods.add('pitch-tar')
+            chains.add('caulking_pitch_tar')
+
+    # 6. Dyes & Pigments (including Leucoxene Anatase Photocatalysts)
+    if 'dyes_pigments' in misc_domains:
+        roles.add('dye-pigment')
+        chains.add('dyeworks_plaid')
+        if 'bloodwood' in txt:
+            goods.add('bloodwood')
+        elif 'dragon' in txt and 'blood' in txt:
+            goods.add('dragons-blood')
+        elif 'saffron' in txt:
+            goods.add('saffron')
+        elif 'orchil' in txt or 'lichen' in txt:
+            goods.add('orchil')
+        elif 'madder' in txt:
+            goods.add('madder')
+        elif 'woad' in txt:
+            goods.add('woad')
+        elif 'indigo' in txt:
+            goods.add('indigo')
+        elif biome == 'leucoxene' or 'anatase' in txt or 'titanium' in txt:
+            goods.add('titanium-white')
+        elif biome in ('hyperjungle', 'nwbay', 'swbay', 'ringisles', 'eastabyss', 'necanyons', 'throne', 'geyser'):
+            goods.add('dye-tropical')
+        else:
+            goods.add('dye-temperate')
+
+    if biome == 'leucoxene' and key in ('dish', 'shelf', 'table', 'paper'):
+        roles.update(['dye-pigment', 'alchemical-reagent'])
+        goods.update(['titanium-white', 'saltpeter', 'anatase-disinfectant'])
+        chains.update(['dyeworks_plaid', 'alchemical_reagents'])
+
+    # 7. Phytomined Bio-Ores (Nickel -> Paktong), Kelp Potash -> Glass/Lenses, Coral-Lime & Silica Spicules
+    if 'metallophytes_mining' in misc_domains or 'pycnandra' in txt or 'tealcoppice' in txt or ('nickel' in txt and 'sap' in txt):
+        roles.add('phytomining-bio-ore')
+        goods.add('nickel')
+        chains.add('phytomining_paktong')
+
+    if any(w in txt for w in ['kelp', 'potash', 'soda ash', 'wineweed', 'seaweed kiln']):
+        roles.add('kelp-potash-lime')
+        goods.add('potash')
+        chains.add('kelp_glass_optics')
+    if 'spray coral' in txt or 'coral-lime' in txt or 'quicklime' in txt or 'tufa' in txt and 'lime' in txt:
+        roles.add('kelp-potash-lime')
+        goods.add('coral-lime')
+        chains.add('kelp_glass_optics')
+    if 'silica' in txt and any(w in txt for w in ['cullet', 'glass', 'spicule', 'sinter']):
+        roles.add('kelp-potash-lime')
+        goods.add('silica-sand')
+        chains.add('kelp_glass_optics')
+
+    # 8. Medicines, Alchemical Reagents, Poisons, Narcotics & Spices
+    if any(w in txt for w in ['poppy', 'opium', 'laudanum']):
+        roles.add('narcotic-incense')
+        goods.add('opium')
+        chains.add('apothecary_medicine')
+    if any(w in txt for w in ['hashish', 'cannabis', 'ganja']):
+        roles.add('narcotic-incense')
+        goods.add('hashish')
+        chains.add('apothecary_medicine')
+    if 'tobacco' in txt or 'cigar' in txt:
+        roles.add('narcotic-incense')
+        goods.add('tobacco')
+        chains.add('orchard_drying')
+    if any(w in txt for w in ['clove', 'cinnamon', 'cardamom', 'pepper', 'ginger', 'spice']):
+        roles.add('narcotic-incense')
+        goods.add('spice-highland' if biome in ('ehighlands', 'shighlands', 'tiers', 'oidong', 'xanadu', 'siphon-pits') else 'spice-tropical')
+        chains.add('orchard_drying')
+
+    if is_medicinal:
+        roles.add('medicine-physic')
+        chains.add('apothecary_medicine')
+        if 'wormwick' in txt:
+            goods.add('wormwick')
+        elif 'goldroot' in txt:
+            goods.add('goldroot')
+        elif 'lung-salt' in txt or 'lungsalt' in txt:
+            goods.add('lung-salt')
+        else:
+            goods.add('medicine')
+
+    if is_reagent or any(w in txt for w in ['poison', 'venom', 'arrow poison', 'mucilage', 'carnivor', 'pitcher', 'sundew', 'biogel']):
+        roles.add('alchemical-reagent')
+        chains.add('alchemical_reagents')
+        if any(w in txt for w in ['poison', 'venom', 'numbthorn', 'rock-bottle', 'rock bottle', 'stun fish']):
+            goods.add('canyon-poison')
+        elif any(w in txt for w in ['sundew', 'mucilage', 'dew-glue']):
+            goods.add('sundew-mucilage')
+        elif 'smudge' in txt:
+            goods.add('smudge-myrtle')
+        elif 'frost-coral' in txt or 'frostcoral' in txt:
+            goods.add('frost-coral')
+        elif 'genecraft' in txt or 'biogel' in txt:
+            goods.add('reagent')
+            chains.add('genecraft_biogel')
+        else:
+            goods.add('reagent')
+
+    # 9. Pastoral Fodder / Browse & Ecological Baseline Fallback (zero unmapped species!)
+    if any(w in txt for w in ['fodder', 'forage', 'graz', 'brows', 'pasture', 'hay', 'herd', 'llama', 'sheep', 'goat', 'cattle', 'caribou', 'yak', 'camel']):
+        roles.add('fodder-browse')
+        goods.add('fodder')
+        chains.add('pastoral_fodder')
+
+    if not roles:
+        if any(w in txt for w in ['grass', 'sedge', 'tussock', 'clover', 'meadow', 'cushion', 'steppe']):
+            roles.add('fodder-browse')
+            goods.add('fodder')
+            chains.add('pastoral_fodder')
+        else:
+            roles.add('ecological-keystone')
+            goods.add('reagent' if biome in ('rift', 'hearths', 'gills', 'korona', 'clivobredos', 'outlands', 'leucoxene', 'galvanic') else 'fodder')
+            chains.add('habitat_stabilizer')
+
+    props = sorted({BOTANY_GOOD_TO_PROP[g] for g in goods if g in BOTANY_GOOD_TO_PROP})
+    return {
+        'economic_roles': sorted(roles),
+        'trade_goods': sorted(goods),
+        'cargo_props': props,
+        'production_chains': sorted(chains),
+    }
+
 FLORA_FILE_TOKENS = [
     'species', 'floor', 'dressing', 'plants', 'trees',
     'life', 'lung-data', 'copperglacier', 'savage', 'north',
@@ -254,13 +669,16 @@ def classify_species(record):
         if any(re.search(r'\b' + re.escape(k) + r'\b', search_text) for k in kws):
             misc_domains.append(domain)
 
-    return {
+    econ = derive_botanical_economy(record, is_medicinal, is_fuel, is_reagent, is_edible, misc_domains)
+    out = {
         'is_medicinal': is_medicinal,
         'is_fuel': is_fuel,
         'is_reagent': is_reagent,
         'is_edible': is_edible,
-        'misc_domains': sorted(misc_domains)
+        'misc_domains': sorted(misc_domains),
     }
+    out.update(econ)
+    return out
 
 
 def scan_file(filepath):

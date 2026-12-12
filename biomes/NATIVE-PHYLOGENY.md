@@ -1,7 +1,7 @@
 # Assay of Native Kratorian Life & Evolutionary Phylogeny
 
 > [!NOTE]
-> This document synthesizes the planetary biophysics, abiogenesis, symbiotic partner captures, `BIO.kin` homology network, and cladistic evolutionary trees governing all **1,833 botanical species** ([BOTANY-SURVEY.md](BOTANY-SURVEY.md)) and **448 fauna species & active entities** ([FAUNA-CENSUS.md](FAUNA-CENSUS.md)) across Krator.
+> This document synthesizes the planetary biophysics, abiogenesis, symbiotic partner captures, `BIO.kin` homology network, and cladistic evolutionary trees governing all **1,833 botanical species** ([BOTANY-SURVEY.md](BOTANY-SURVEY.md)) and **449 fauna species & active entities** ([FAUNA-CENSUS.md](FAUNA-CENSUS.md)) across Krator.
 
 ---
 
@@ -106,7 +106,7 @@ flowchart TD
 
     PROTO --> SPLIT["Order IC-2: Split-Jaw Chemocline & Fissure-Throat Ambushers<br/>• Anoxic H2S Seafloor Browser: deeps mudwalker<br/>• Chemocline Breath-Hold Diver: deeps veilrider (boat-sized, raids upper sea)<br/>• Abyssal Graben Apex Stalker: rift gapemaw<br/>• Tidal In-Breath Throat Ambushers: gills throatmaw & clivobredos mouthmaw"]
 
-    PROTO --> BASAL["Order IC-3: Basal Fossorial, Troglobitic & Litho-Mineral Tripod Hexapods<br/>• Fossorial/Cavern: stoker-worm -> pipe-borer, alabastercraw, selenite_cave_spinner<br/>• Thermal/Fumarole Scute-Grazers: cinder-crawler -> ash_brooder, black-sun-basker<br/>• Electro/pH/Mineral Waders: ochre-wader (0.4 V bill), sulfide-skitter, seam_wader, sinter-strider<br/>• Metallophyte & Wreck Chelators: verdigris_browser (20% Ni), silicagrazer, rust_crab, jadebeetle, ironcladbeetle (Fe3O4)<br/>• Hydrofuge/Fluorolipid Skaters & Cursors: amberskimmer, tarstrider, oscularcrab, silt_skipper, beadrunner, salt_licker"]
+    PROTO --> BASAL["Order IC-3: Basal Fossorial, Troglobitic & Litho-Mineral Tripod Hexapods<br/>• Fossorial/Cavern: stoker-worm -> pipe-borer, alabastercraw, selenite_cave_spinner<br/>• Thermal/Cryo Scute-Grazers: cinder-crawler -> ash_brooder, black-sun-basker, azurite_ice_crawler<br/>• Electro/pH/Mineral Waders: ochre-wader (0.4 V bill), sulfide-skitter, seam_wader, sinter-strider<br/>• Metallophyte & Wreck Chelators: verdigris_browser (20% Ni), silicagrazer, rust_crab, jadebeetle, ironcladbeetle (Fe3O4)<br/>• Hydrofuge/Fluorolipid Skaters & Cursors: amberskimmer, tarstrider, oscularcrab, silt_skipper, beadrunner, salt_licker, coulee_hexapika"]
 
     PROTO --> UNG["Order IC-4: Ungulate-Grade Hexapod Grazers & Woolly Megaherbivores<br/>• Sabkha & Forest Giants: halite-sifter (2.2 t), dunewalker (4.4 m), hyperjungle-strider (6.5 t)<br/>• Osteoderm/Horned Browsers: clubback (4.5 t), scytheback, slabhorn, mosshorn (+1 chiral), lichen-cropper<br/>• Outlands Colonial Mutualists: plaingrazer, brood-tending nurser, fogdrinker, pandigger, rockgrazer<br/>• Endothermic Woolly & Domesticated Pack Clade: frost-trunker -> frost-wool-strider -> woolly ghaunt-ox, burden-beast, rift-pack-hexapod, carrier, ash-runner, burrcoat"]
 

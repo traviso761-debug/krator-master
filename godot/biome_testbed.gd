@@ -67,6 +67,7 @@ const AvRegionLookScript := preload("res://ancientsvalley/av_region_look.gd")
 const McRegionLookScript := preload("res://matronscoast/mc_region_look.gd")
 const ShRegionLookScript := preload("res://shroudhills/sh_region_look.gd")
 const DdRegionLookScript := preload("res://doubledelta/dd_region_look.gd")
+const EhRegionLookScript := preload("res://ehighlands/eh_region_look.gd")
 const AncientShipHulks := preload("res://krator/ancient_ship_hulks.gd")
 const MicroFaunaScript := preload("res://krator/micro_fauna.gd")
 const BT_GROUND_SHADER := preload("res://shaders/biome_testbed_ground.gdshader")
@@ -138,6 +139,7 @@ var av_region_pass: Node3D = null
 var mc_region_pass: Node3D = null
 var sh_region_pass: Node3D = null
 var dd_region_pass: Node3D = null
+var eh_region_pass: Node3D = null
 var _cli_ar_overlay := false
 var _cli_db_overlay := false
 var _cli_sc_overlay := false
@@ -582,6 +584,10 @@ func _setup_passes() -> void:
 	dd_region_pass = DdRegionLookScript.new()
 	dd_region_pass.name = "DoubleDeltaRegionLookPass"
 	add_child(dd_region_pass)
+
+	eh_region_pass = EhRegionLookScript.new()
+	eh_region_pass.name = "EhRegionLookPass"
+	add_child(eh_region_pass)
 
 	ar_overlay_pass = ArOverlayPassScript.new()
 	ar_overlay_pass.name = "ArOverlayPass"
@@ -1532,6 +1538,18 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 			])
 		else:
 			_recycle_inactive_pass("dd_region_pass", DdRegionLookScript, "DoubleDeltaRegionLookPass")
+	if eh_region_pass != null:
+		if EhRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_EH_PASS") != "0":
+			_dirty_passes["eh_region_pass"] = true
+			var ehst: Dictionary = eh_region_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler, cam, hazard_world)
+			print("eh_region_look (%s/%s): guild=%s, %d fauna (%d sp), %d trade" % [
+				current_biome_id, current_station_id,
+				str(ehst.get("guild", "")),
+				int(ehst.get("fauna_total", 0)), int(ehst.get("fauna_species", 0)),
+				int(ehst.get("trade_cargo_placed", 0))
+			])
+		else:
+			_recycle_inactive_pass("eh_region_pass", EhRegionLookScript, "EhRegionLookPass")
 	if current_biome_id == "batteredisle" and current_station_id == "rampart" and world_root != null and sampler != null:
 		# Rare Far-Inland Megatsunami-Castaway Ancient Ship Hulk on Battered Isle's +38 m WNW Rampart bench (below +56 m trimline!)
 		AncientShipHulks.place_tsunami_inland_castaway_hulk(
@@ -1640,6 +1658,8 @@ func _release_cross_biome_static_caches(prev_bid: String) -> void:
 		["res://oidong_highrift/oh_serene_fauna.gd", ["_trail_cache"], "_trail_loaded"],
 		["res://krator/trailside_setpieces.gd", ["_glb_root_cache", "_loaded_glbs"], ""],
 		["res://krator/catch_bowl_network.gd", ["_kit_proto_cache", "_loaded_kit_glbs"], ""],
+		["res://ehighlands/eh_region_look.gd", ["_glb_cache"], ""],
+		["res://mountain_volcano_glacier/mvg_fauna.gd", ["_glb_cache"], ""],
 	]:
 		var sc: Script = load(str(rec[0])) as Script
 		if sc == null:

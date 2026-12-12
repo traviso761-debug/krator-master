@@ -25,6 +25,7 @@ const KitPbrHydrator := preload("res://krator/kit_pbr_hydrator.gd")
 const KHazard := preload("res://krator/hazard/khazard.gd")
 const KScript := preload("res://krator/kscript_plaques.gd")
 const LxFloraAndFauna := preload("res://leucoxene/lx_flora_and_fauna.gd")
+const RsFaunaSites := preload("res://ring_sea_hyperjungle/rs_fauna_and_sites.gd")
 const LX_GROUND_SHADER := preload("res://shaders/leucoxene_ground.gdshader")
 
 const STATION_MODES: Dictionary = {
@@ -46,6 +47,8 @@ var _trade_cache: Dictionary = {}
 var _ground_mats: Array[ShaderMaterial] = []
 var _wet_film_mmi: MultiMeshInstance3D = null
 var _lickers: Array[Dictionary] = []
+var _aux_flyers: Array[Dictionary] = []
+var _aux_crawlers: Array[Dictionary] = []
 var _hazard_ids: Array[String] = []
 var _active_hazard_world: Variant = null
 var _active_station: String = ""
@@ -122,6 +125,8 @@ func clear_pass() -> void:
 	_ground_mats.clear()
 	_wet_film_mmi = null
 	_lickers.clear()
+	_aux_flyers.clear()
+	_aux_crawlers.clear()
 	placed_dishes.clear()
 	placed_tails.clear()
 	placed_flora.clear()
@@ -142,6 +147,8 @@ func _ensure_assets() -> void:
 	var repo := KitPbrHydrator.repo_root()
 	var tex_fn := func(p: String, _kind: String = "") -> Texture2D:
 		return KitPbrHydrator.load_tex_cached(p, _tex_cache)
+	RsFaunaSites._ensure_vloader_only()
+	RsFaunaSites.ensure_shared_fauna_pbr_mats(repo + "/core/materials/library/", tex_fn)
 
 	# 1. All 1K-PBR Materials (strictly `emission_enabled = false`, `clearcoat_enabled = false`, `roughness >= 0.80`!)
 	var m_anatase := OhSereneFauna.make_pbr(
@@ -252,6 +259,8 @@ func _bind_ground_shader(world_root: Node3D, station_id: String, sampler: RefCou
 	var repo := KitPbrHydrator.repo_root()
 	var tex_fn := func(p: String, _kind: String = "") -> Texture2D:
 		return KitPbrHydrator.load_tex_cached(p, _tex_cache)
+	RsFaunaSites._ensure_vloader_only()
+	RsFaunaSites.ensure_shared_fauna_pbr_mats(repo + "/core/materials/library/", tex_fn)
 	var slots: Array[Array] = [
 		["s0", "rock.basalt.titanium"],
 		["s1", "rock.basalt.vesicular"],
@@ -814,11 +823,41 @@ func apply_station(
 		var sc_l := 0.88 + 0.24 * KRand.unit(KRand.hash_ints(seed_base, [li_f, 501]))
 		var rig := LxFloraAndFauna.build_salt_licker_rig(_mats["licker_hide"], _mats["licker_horn"], _mats["licker_eye"], sc_l)
 		var lnode: Node3D = rig["root"]
+		lnode.set_meta("species", "salt_licker")
 		fauna_holder.add_child(lnode)
 		rig["rim_pt"] = rim_pt
 		rig["tail_pt"] = tail_pt
 		rig["phase"] = float(li_f) * 1.37
 		_lickers.append(rig)
+
+	# 5b. 2-Trophic-Level Food Web: Soaring `thin-air-kite` Raptors (predators on juvenile `salt_licker`s)
+	#     + `cinder-crawler` Basalt-Scoria Detritivores on `cloud-edge` kipukas & `upper-lee` scoria (`0` emissives!)
+	var n_kites := 3 if station_id == "cloud-edge" else 2
+	for ki_l: int in range(n_kites):
+		var kite_n := RsFaunaSites._instantiate_vloader_fauna("thin-air-kite")
+		if kite_n != null:
+			_sanitize_trade_node(kite_n)
+			kite_n.set_meta("species", "thin-air-kite")
+			var kx := lerpf(-44.0, 62.0, float(ki_l) / float(maxi(1, n_kites - 1)))
+			var kz := 18.0 + float(ki_l % 2) * 34.0
+			var ky := float(sampler.call("terrain_h", kx, kz)) + 16.0 + float(ki_l) * 3.5
+			kite_n.position = Vector3(kx, ky, kz)
+			fauna_holder.add_child(kite_n)
+			_aux_flyers.append({"node": kite_n, "center": Vector3(kx, ky, kz), "rad": 22.0 + float(ki_l) * 4.5, "phase": float(ki_l) * 2.3})
+
+	var n_cinder := 3 if station_id == "cloud-edge" else (2 if station_id == "upper-lee" else 0)
+	for ci_l: int in range(n_cinder):
+		var cin_n := RsFaunaSites._instantiate_vloader_fauna("cinder-crawler")
+		if cin_n != null:
+			_sanitize_trade_node(cin_n)
+			cin_n.set_meta("species", "cinder-crawler")
+			var cx_l := -52.0 + float(ci_l) * 38.0
+			var cz_l := -34.0 + float(ci_l % 2) * 26.0
+			var cy_l := float(sampler.call("terrain_h", cx_l, cz_l))
+			cin_n.position = Vector3(cx_l, cy_l - 0.02, cz_l)
+			cin_n.rotation.y = float(ci_l) * 1.9
+			fauna_holder.add_child(cin_n)
+			_aux_crawlers.append({"node": cin_n, "anchor": Vector2(cx_l, cz_l), "rad": 3.2, "phase": float(ci_l) * 1.7})
 
 	# 6. Gatherers' Dry-Stone Scrape Camp & Strategic Trade Goods (`saltpeter`, `titanium_white`, `disinfectant`)
 	var trade_count := _build_gatherers_scrape_camp(station_id, sampler, camp_pos)
@@ -830,12 +869,17 @@ func apply_station(
 	var cur_hour := _current_sky_hour()
 	_apply_clock_state(cur_hour, 0.0)
 
+	var sp_present := 1 + (1 if not _aux_flyers.is_empty() else 0) + (1 if not _aux_crawlers.is_empty() else 0)
 	last_stats = {
 		"station": station_id,
 		"dishes_placed": placed_dishes.size(),
 		"tails_placed": placed_tails.size(),
 		"total_flora": total_flora_inst,
-		"fauna_total": _lickers.size(),
+		"fauna_total": _lickers.size() + _aux_flyers.size() + _aux_crawlers.size(),
+		"fauna_species": sp_present,
+		"salt_lickers": _lickers.size(),
+		"thin_air_kites": _aux_flyers.size(),
+		"cinder_crawlers": _aux_crawlers.size(),
 		"trade_cargo_placed": trade_count,
 		"hazards_added": haz_count,
 	}
@@ -1014,6 +1058,30 @@ func _apply_clock_state(hour: float, dt: float) -> void:
 			var lp: Node3D = legs[li]
 			var tripod_sign := 1.0 if (li % 2 == 0) else -1.0
 			lp.rotation.x = gait_amp * sin(_clock * 2.4 + ph + (0.0 if tripod_sign > 0.0 else PI))
+
+	for fl: Dictionary in _aux_flyers:
+		var fn := fl["node"] as Node3D
+		if fn == null or not is_instance_valid(fn):
+			continue
+		var c_f: Vector3 = fl["center"]
+		var rf := float(fl["rad"])
+		var ang_f := _clock * 0.24 + float(fl["phase"])
+		fn.position = Vector3(c_f.x + cos(ang_f) * rf, c_f.y + sin(ang_f * 1.8) * 1.4, c_f.z + sin(ang_f) * rf)
+		fn.rotation.y = atan2(-sin(ang_f), cos(ang_f))
+		fn.rotation.z = -0.15
+
+	for cr: Dictionary in _aux_crawlers:
+		var cn := cr["node"] as Node3D
+		if cn == null or not is_instance_valid(cn):
+			continue
+		var anc_c: Vector2 = cr["anchor"]
+		var rc := float(cr["rad"])
+		var ph_c := _clock * 0.28 + float(cr["phase"])
+		var ncx := anc_c.x + cos(ph_c) * rc
+		var ncz := anc_c.y + sin(ph_c * 0.85) * rc
+		var ncy := float(_active_sampler.call("terrain_h", ncx, ncz)) - 0.02
+		cn.position = Vector3(ncx, ncy, ncz)
+		cn.rotation.y = atan2(-sin(ph_c) * rc, cos(ph_c * 0.85) * 0.85 * rc)
 
 
 func _process(dt: float) -> void:

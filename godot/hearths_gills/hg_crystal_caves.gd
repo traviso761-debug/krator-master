@@ -25,6 +25,7 @@ const CAVERN_ROCK_SHADER := preload("res://shaders/cavern_gypsum_rock.gdshader")
 const THERMAL_WATER_SHADER := preload("res://shaders/sulphur_thermal_water.gdshader")
 const OrganicLoft := preload("res://krator/organic_loft.gd")
 const KScript := preload("res://krator/kscript_plaques.gd")
+const RsFaunaSites := preload("res://ring_sea_hyperjungle/rs_fauna_and_sites.gd")
 
 const SPELEO_JSON_PATH := "res://data/biome-testbed/hearths/speleo_cave.json"
 
@@ -328,6 +329,13 @@ static func build_hearths_crystal_cavern(
 	stats["rock_chunks_dressed"] = rock_chunks_dressed
 	stats["dark_crop_beds"] = int(placed_info["dark_crop_beds"])
 
+	# 9b. Subterranean Hearth-Hold Troglobitic Fauna Guild (`selenite_cave_spinner`, `stoker-worm`, `cavern-leaper`, `zeijani_cave_olm_salamander`)
+	var fauna_info := _build_troglobitic_cavern_fauna(pass_root, station_id, world_root, lib_dir, tex_fn, state)
+	stats["fauna_spawned"] = int(fauna_info["fauna_total"])
+	stats["fauna_total"] = int(fauna_info["fauna_total"])
+	stats["fauna_species"] = int(fauna_info["fauna_species"])
+	stats["species_counts"] = fauna_info["species_counts"]
+
 	# 10. Canonical Subterranean Hazards (`Naica` 50 C saturated heat soak, wet selenite beam slip, feeder-well fall, 96 C fumarole)
 	if hazard_world != null and hazard_world.get("hazards") != null:
 		var hzs: Variant = hazard_world.get("hazards")
@@ -399,6 +407,27 @@ static func sync_cavern_daylight_and_headlamp(state: Dictionary, cam: Camera3D, 
 	if is_instance_valid(lamp) and cam != null:
 		lamp.global_transform = cam.global_transform.translated_local(Vector3(0.12, 0.18, 0.0))
 
+	var t_sec := float(Time.get_ticks_msec()) * 0.001
+	for f_v: Variant in (state.get("cavern_fauna", []) as Array):
+		var fd: Dictionary = f_v
+		var nd := fd.get("node") as Node3D
+		if nd == null or not is_instance_valid(nd):
+			continue
+		var ph := t_sec * float(fd.get("speed", 0.3)) + float(fd.get("phase", 0.0))
+		var base_p: Vector3 = fd["base_pos"]
+		var rad := float(fd.get("rad", 0.25))
+		nd.position = Vector3(base_p.x + cos(ph) * rad, base_p.y, base_p.z + sin(ph * 0.85) * rad)
+		if rad > 0.02:
+			nd.rotation.y = atan2(-sin(ph), cos(ph * 0.85) * 0.85)
+		var limbs: Array = fd.get("limbs", [])
+		for li: int in limbs.size():
+			var lp := limbs[li] as Node3D
+			if lp != null:
+				lp.rotation.y = sin(t_sec * 3.6 + float(li) * 1.1) * 0.14 * (1.0 if (li % 2 == 0) else -1.0)
+		var tail_p := fd.get("tail") as Node3D
+		if tail_p != null:
+			tail_p.rotation.y = sin(t_sec * 2.2 + float(fd.get("phase", 0.0))) * 0.22
+
 
 static func make_selenite_shader_material(
 	alb: Texture2D,
@@ -462,6 +491,7 @@ static func build_monoclinic_selenite_prism_mesh(mat: Material) -> ArrayMesh:
 	if mat != null:
 		am.surface_set_material(0, mat)
 	return am
+
 
 
 static func _add_outward_tri(
@@ -577,6 +607,7 @@ static func _build_hypogene_chandeliers_and_dripstone_mesh(
 	if mat != null:
 		am.surface_set_material(0, mat)
 	return am
+
 
 
 static func _append_faceted_crystal_spike(
@@ -967,7 +998,7 @@ static func _build_grounded_tungang_hold_setpieces(
 	# 4 Canonical Tungang Trade Goods seated strictly on the levelled dry Hold floors (`-40.55 m` North Hall on `crystals`, `-67.50 m` Shore Terrace on `hold`)!
 	var trade_base := Vector3(-531.6, -40.55, -316.8) if station_id == "crystals" else Vector3(-479.4, -67.50, -347.2)
 	var ug_trade_paths: Array[String] = [
-		"res://data/props/trade/combtree_honey_wax_firkin.glb",
+		"res://data/props/trade/zeijani_alecap_fungal_crock_rack.glb",
 		"res://data/props/trade/machine_wax_ingot_crate.glb",
 		"res://data/props/trade/frost_coral_brine_carboy.glb",
 		"res://data/characters/pieces/props/msh_tungang_lamp_staff.glb",
@@ -977,7 +1008,10 @@ static func _build_grounded_tungang_hold_setpieces(
 		var px := trade_base.x + float(ti % 2) * 1.15 - 0.55
 		var pz := trade_base.z + float(ti / 2) * 1.05 - 0.45
 		var py := sample_cavern_rock_floor_y(world_root, px, pz, trade_base.y) if station_id == "crystals" else trade_base.y
-		if spawn_glb_fn.call(grp, ug_trade_paths[ti], Vector3(px, py - 0.02, pz), float(ti) * 0.65) != null:
+		var spawned: Variant = spawn_glb_fn.call(grp, ug_trade_paths[ti], Vector3(px, py - 0.02, pz), float(ti) * 0.65)
+		if spawned == null and ti == 0:
+			spawned = spawn_glb_fn.call(grp, "res://data/props/trade/combtree_honey_wax_firkin.glb", Vector3(px, py - 0.02, pz), float(ti) * 0.65)
+		if spawned != null:
 			trade_cnt += 1
 
 	# Non-ASCII Tungang `KScript` stone tally plaque seated beside the Hold stores (`0` English Label3Ds!)
@@ -1091,3 +1125,316 @@ static func _build_dark_crop_fungus_bed_mesh(mat: Material) -> ArrayMesh:
 	if mat != null:
 		am.surface_set_material(0, mat)
 	return am
+
+
+static func _build_selenite_cave_spinner_node(mat: Material, silk_mat: Material, seed_i: int) -> Dictionary:
+	var root := Node3D.new()
+	root.name = "SeleniteCaveSpinner_%d" % (seed_i % 997)
+	var c_ivory := OrganicLoft.srgb(0.84, 0.81, 0.74)
+	var c_gyps := OrganicLoft.srgb(0.68, 0.64, 0.58)
+	var c_tip := OrganicLoft.srgb(0.46, 0.42, 0.38)
+
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	OrganicLoft.append_tube_to_st(st, [
+		Vector3(0.0, 0.11, 0.22),
+		Vector3(0.0, 0.14, 0.09),
+		Vector3(0.0, 0.13, -0.04),
+		Vector3(0.0, 0.16, -0.18),
+		Vector3(0.0, 0.10, -0.32),
+	], [0.045, 0.088, 0.056, 0.105, 0.022], [c_gyps, c_ivory, c_gyps, c_ivory, c_tip], 10, 2)
+	for sgn_p: float in [-1.0, 1.0]:
+		OrganicLoft.append_tube_to_st(st, [
+			Vector3(sgn_p * 0.03, 0.10, 0.20),
+			Vector3(sgn_p * 0.09, 0.12, 0.32),
+			Vector3(sgn_p * 0.13, 0.06, 0.40),
+		], [0.015, 0.011, 0.005], [c_gyps, c_ivory, c_tip], 6, 1)
+	st.generate_tangents()
+	var body_am := st.commit()
+	body_am.surface_set_material(0, mat)
+	var bmi := MeshInstance3D.new()
+	bmi.mesh = body_am
+	root.add_child(bmi)
+
+	var eye_sph := SphereMesh.new()
+	eye_sph.radius = 0.014
+	eye_sph.height = 0.028
+	eye_sph.radial_segments = 8
+	eye_sph.rings = 5
+	eye_sph.material = RsFaunaSites._glossy_eye_mat
+	for sgn_e: float in [-1.0, 1.0]:
+		var emi := MeshInstance3D.new()
+		emi.name = "VestigialEye_%s" % ("L" if sgn_e < 0.0 else "R")
+		emi.mesh = eye_sph
+		emi.position = Vector3(sgn_e * 0.036, 0.125, 0.20)
+		root.add_child(emi)
+
+	var limbs: Array[Node3D] = []
+	for li: int in range(3):
+		var lz := 0.10 - float(li) * 0.09
+		var sz := 0.09 - float(li) * 0.09
+		for sgn_l: float in [-1.0, 1.0]:
+			var piv := Node3D.new()
+			piv.position = Vector3(sgn_l * 0.072, 0.11, lz)
+			var lst := SurfaceTool.new()
+			lst.begin(Mesh.PRIMITIVE_TRIANGLES)
+			OrganicLoft.append_tube_to_st(lst, [
+				Vector3.ZERO,
+				Vector3(sgn_l * 0.13, 0.08, sz * 0.5),
+				Vector3(sgn_l * 0.23, -0.02, sz),
+				Vector3(sgn_l * 0.27, -0.115, sz * 1.15),
+			], [0.018, 0.014, 0.010, 0.005], [c_gyps, c_ivory, c_gyps, c_tip], 6, 1)
+			lst.generate_tangents()
+			var lam := lst.commit()
+			lam.surface_set_material(0, mat)
+			var lmi := MeshInstance3D.new()
+			lmi.mesh = lam
+			piv.add_child(lmi)
+			root.add_child(piv)
+			limbs.append(piv)
+
+	# Non-emissive silk-snare threads spun beneath the spinner
+	var sst := SurfaceTool.new()
+	sst.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var c_silk := OrganicLoft.srgb(0.90, 0.89, 0.86)
+	for si_w: int in range(4):
+		var a := float(si_w) * PI * 0.25 + 0.2
+		var p_a := Vector3(cos(a) * 0.46, 0.015, sin(a) * 0.46)
+		var p_b := Vector3(-cos(a) * 0.46, 0.015, -sin(a) * 0.46)
+		OrganicLoft.append_tube_to_st(sst, [p_a, Vector3(0.0, 0.045, 0.0), p_b], [0.004, 0.005, 0.004], [c_silk, c_silk, c_silk], 4, 1)
+	sst.generate_tangents()
+	var sam := sst.commit()
+	sam.surface_set_material(0, silk_mat)
+	var smi := MeshInstance3D.new()
+	smi.name = "GeodeSilkSnare"
+	smi.mesh = sam
+	root.add_child(smi)
+
+	root.set_meta("species", "selenite_cave_spinner")
+	root.set_meta("krator", {"id": "selenite_cave_spinner", "class": "fauna", "biome": "hearths"})
+	return {"root": root, "limbs": limbs}
+
+
+static func _build_stoker_worm_node(mat: Material, seed_i: int) -> Node3D:
+	var root := Node3D.new()
+	root.name = "HearthStokerWorm_%d" % (seed_i % 997)
+	var c_dark := OrganicLoft.srgb(0.18, 0.16, 0.15)
+	var c_warm := OrganicLoft.srgb(0.42, 0.31, 0.22)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var pts: Array[Vector3] = []
+	var rads: Array[float] = []
+	var cols: Array[Color] = []
+	for si: int in range(9):
+		var t := float(si) / 8.0
+		var zz := lerpf(0.38, -0.42, t)
+		var xx := sin(t * TAU * 1.2 + float(seed_i % 7)) * 0.055
+		var rr := 0.022 + 0.036 * sin(clampf(0.12 + t * 0.82, 0.0, 1.0) * PI)
+		pts.append(Vector3(xx, rr * 0.78, zz))
+		rads.append(rr)
+		cols.append(c_warm if (si % 2 == 0) else c_dark)
+	OrganicLoft.append_tube_to_st(st, pts, rads, cols, 10, 1)
+	st.generate_tangents()
+	var am := st.commit()
+	am.surface_set_material(0, mat)
+	var mi := MeshInstance3D.new()
+	mi.mesh = am
+	root.add_child(mi)
+	root.set_meta("species", "stoker-worm")
+	root.set_meta("krator", {"id": "stoker-worm", "class": "fauna", "biome": "hearths"})
+	return root
+
+
+static func _build_cave_olm_node(mat: Material, seed_i: int) -> Dictionary:
+	var root := Node3D.new()
+	root.name = "ZeijaniCaveOlm_%d" % (seed_i % 997)
+	var c_pale := OrganicLoft.srgb(0.86, 0.82, 0.79)
+	var c_gill := OrganicLoft.srgb(0.72, 0.34, 0.36)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	OrganicLoft.append_tube_to_st(st, [
+		Vector3(0.0, 0.035, 0.32),
+		Vector3(0.0, 0.045, 0.20),
+		Vector3(0.0, 0.048, 0.02),
+		Vector3(0.0, 0.042, -0.18),
+	], [0.032, 0.044, 0.040, 0.034], [c_pale, c_pale, c_pale, c_pale], 10, 2)
+	for sgn: float in [-1.0, 1.0]:
+		OrganicLoft.append_tube_to_st(st, [
+			Vector3(sgn * 0.035, 0.05, 0.19),
+			Vector3(sgn * 0.088, 0.07, 0.16),
+			Vector3(sgn * 0.115, 0.075, 0.13),
+		], [0.012, 0.010, 0.004], [c_pale, c_gill, c_gill], 6, 1)
+		for p_i: int in range(2):
+			var lz := 0.12 if p_i == 0 else -0.13
+			OrganicLoft.append_tube_to_st(st, [
+				Vector3(sgn * 0.032, 0.035, lz),
+				Vector3(sgn * 0.095, 0.012, lz + 0.02),
+				Vector3(sgn * 0.115, 0.003, lz + 0.04),
+			], [0.014, 0.010, 0.006], [c_pale, c_pale, c_pale], 6, 1)
+	st.generate_tangents()
+	var am := st.commit()
+	am.surface_set_material(0, mat)
+	var mi := MeshInstance3D.new()
+	mi.mesh = am
+	root.add_child(mi)
+
+	var tail_piv := Node3D.new()
+	tail_piv.position = Vector3(0.0, 0.038, -0.17)
+	var tst := SurfaceTool.new()
+	tst.begin(Mesh.PRIMITIVE_TRIANGLES)
+	OrganicLoft.append_tube_to_st(tst, [
+		Vector3.ZERO,
+		Vector3(0.0, 0.0, -0.14),
+		Vector3(0.0, -0.005, -0.28),
+	], [0.032, 0.022, 0.005], [c_pale, c_pale, c_pale], 8, 1)
+	tst.generate_tangents()
+	var tam := tst.commit()
+	tam.surface_set_material(0, mat)
+	var tmi := MeshInstance3D.new()
+	tmi.mesh = tam
+	tmi.scale = Vector3(0.55, 1.15, 1.0)
+	tail_piv.add_child(tmi)
+	root.add_child(tail_piv)
+
+	root.set_meta("species", "zeijani_cave_olm_salamander")
+	root.set_meta("krator", {"id": "zeijani_cave_olm_salamander", "class": "fauna", "biome": "hearths"})
+	return {"root": root, "tail": tail_piv}
+
+
+static func _build_troglobitic_cavern_fauna(
+	pass_root: Node3D,
+	station_id: String,
+	world_root: Node3D,
+	lib_dir: String,
+	tex_fn: Callable,
+	state: Dictionary
+) -> Dictionary:
+	RsFaunaSites._ensure_vloader_only()
+	RsFaunaSites.ensure_shared_fauna_pbr_mats(lib_dir, tex_fn)
+
+	var grp := Node3D.new()
+	grp.name = "HearthsTroglobiticFaunaGuild"
+	pass_root.add_child(grp)
+
+	var trog_mat := StandardMaterial3D.new()
+	trog_mat.vertex_color_use_as_albedo = true
+	trog_mat.roughness = 0.82
+	trog_mat.metallic = 0.0
+	trog_mat.metallic_specular = 0.14
+	trog_mat.clearcoat_enabled = false
+	trog_mat.emission_enabled = false
+
+	var olm_mat := StandardMaterial3D.new()
+	olm_mat.vertex_color_use_as_albedo = true
+	olm_mat.roughness = 0.78
+	olm_mat.metallic = 0.0
+	olm_mat.metallic_specular = 0.18
+	olm_mat.clearcoat_enabled = false
+	olm_mat.emission_enabled = false
+
+	var silk_mat := StandardMaterial3D.new()
+	silk_mat.vertex_color_use_as_albedo = true
+	silk_mat.roughness = 0.86
+	silk_mat.metallic = 0.0
+	silk_mat.clearcoat_enabled = false
+	silk_mat.emission_enabled = false
+
+	var anim_list: Array = []
+	var sp_counts: Dictionary = {}
+
+	# 1. `selenite_cave_spinner` around the Tungang `alecap` dark-crop beds & gypsum shelves
+	var spinner_sites := [
+		Vector3(-533.1, -40.55, -314.6),
+		Vector3(-535.0, -40.55, -315.8),
+		Vector3(-525.2, -39.90, -334.2),
+		Vector3(-518.5, -39.60, -342.0),
+	] if station_id == "crystals" else [
+		Vector3(-483.4, -67.50, -346.6),
+		Vector3(-485.0, -67.50, -348.5),
+		Vector3(-481.6, -67.50, -350.0),
+		Vector3(-478.6, -67.50, -350.2),
+		Vector3(-476.9, -67.50, -348.9),
+	]
+	for si: int in spinner_sites.size():
+		var p: Vector3 = spinner_sites[si]
+		var fy := sample_cavern_rock_floor_y(world_root, p.x, p.z, p.y) if station_id == "crystals" else p.y
+		var built := _build_selenite_cave_spinner_node(trog_mat, silk_mat, 310 + si)
+		var nd := built["root"] as Node3D
+		var bp := Vector3(p.x, fy + 0.005, p.z)
+		nd.position = bp
+		nd.rotation.y = float(si) * 1.15
+		grp.add_child(nd)
+		anim_list.append({"node": nd, "limbs": built["limbs"], "base_pos": bp, "rad": 0.16, "speed": 0.35, "phase": float(si) * 1.3})
+		sp_counts["selenite_cave_spinner"] = int(sp_counts.get("selenite_cave_spinner", 0)) + 1
+
+	# 2. `stoker-worm` creeping across warm gypsum floor aprons (`biomes/hearths/PLAN.md` §8)
+	var worm_sites := [
+		Vector3(-529.2, -40.55, -321.0),
+		Vector3(-522.4, -40.10, -339.4),
+		Vector3(-507.4, -39.85, -354.6),
+	] if station_id == "crystals" else [
+		Vector3(-478.2, -67.50, -346.2),
+		Vector3(-484.2, -67.50, -347.0),
+		Vector3(-483.8, -67.50, -351.0),
+		Vector3(-480.2, -67.50, -348.8),
+	]
+	for wi: int in worm_sites.size():
+		var wp: Vector3 = worm_sites[wi]
+		var wy := sample_cavern_rock_floor_y(world_root, wp.x, wp.z, wp.y) if station_id == "crystals" else wp.y
+		var wn := _build_stoker_worm_node(trog_mat, 420 + wi)
+		var wbp := Vector3(wp.x, wy + 0.005, wp.z)
+		wn.position = wbp
+		wn.rotation.y = float(wi) * 1.65
+		grp.add_child(wn)
+		anim_list.append({"node": wn, "base_pos": wbp, "rad": 0.22, "speed": 0.22, "phase": float(wi) * 1.7})
+		sp_counts["stoker-worm"] = int(sp_counts.get("stoker-worm", 0)) + 1
+
+	# 3. `cavern-leaper` (`fauna.glb` fissure-wall troglobitic hexapod) on dry cavern shelves
+	var leaper_sites := [
+		Vector3(-527.8, -40.40, -323.5),
+		Vector3(-519.6, -39.80, -345.0),
+		Vector3(-504.2, -39.60, -358.2),
+	] if station_id == "crystals" else [
+		Vector3(-475.8, -67.50, -346.8),
+		Vector3(-486.4, -67.50, -347.8),
+		Vector3(-480.6, -67.50, -351.5),
+	]
+	for li_c: int in leaper_sites.size():
+		var lp_c: Vector3 = leaper_sites[li_c]
+		var ly := sample_cavern_rock_floor_y(world_root, lp_c.x, lp_c.z, lp_c.y) if station_id == "crystals" else lp_c.y
+		var ln := RsFaunaSites._instantiate_vloader_fauna("cavern-leaper")
+		if ln == null:
+			continue
+		ln.set_meta("species", "cavern-leaper")
+		var lbp := Vector3(lp_c.x, ly - 0.01, lp_c.z)
+		ln.position = lbp
+		ln.rotation.y = float(li_c) * 2.05
+		ln.scale = Vector3.ONE * 0.72
+		grp.add_child(ln)
+		anim_list.append({"node": ln, "base_pos": lbp, "rad": 0.28, "speed": 0.30, "phase": float(li_c) * 2.1})
+		sp_counts["cavern-leaper"] = int(sp_counts.get("cavern-leaper", 0)) + 1
+
+	# 4. `zeijani_cave_olm_salamander` in the `-69.00 m` warm feeder-well / active-storey sump pools
+	var olm_sites := [
+		Vector3(-513.8, -68.96, -367.5),
+		Vector3(-514.6, -68.96, -368.3),
+	] if station_id == "crystals" else [
+		Vector3(-492.5, -68.96, -353.5),
+		Vector3(-496.2, -68.96, -356.0),
+		Vector3(-489.8, -68.96, -351.8),
+	]
+	for oi: int in olm_sites.size():
+		var op: Vector3 = olm_sites[oi]
+		var ob := _build_cave_olm_node(olm_mat, 530 + oi)
+		var on_n := ob["root"] as Node3D
+		on_n.position = op
+		on_n.rotation.y = float(oi) * 1.9
+		grp.add_child(on_n)
+		anim_list.append({"node": on_n, "tail": ob["tail"], "base_pos": op, "rad": 0.48, "speed": 0.26, "phase": float(oi) * 1.5})
+		sp_counts["zeijani_cave_olm_salamander"] = int(sp_counts.get("zeijani_cave_olm_salamander", 0)) + 1
+
+	state["cavern_fauna"] = anim_list
+	var tot := 0
+	for v_c: Variant in sp_counts.values():
+		tot += int(v_c)
+	return {"fauna_total": tot, "fauna_species": sp_counts.size(), "species_counts": sp_counts}
