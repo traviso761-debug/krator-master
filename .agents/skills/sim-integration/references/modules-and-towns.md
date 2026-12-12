@@ -64,6 +64,18 @@ Open:
 - the town still eats more bread than it bakes while its opening stock runs down;
 - loads are not drawn in walkers' hands (session "Draw carried loads in sim walkers' hands").
 
+### Walking speed in every town (open, the owner's 2026-12-12 rule)
+Esper counts a walk at `WALK_M_MIN` 72 m per sim minute, and its clock's default rate is 60 (a sim minute a real second),
+so its walkers zoom. Longsong and Skywatch keep their own clocks. Each must move to KGamePace's 1x with walks at the
+drawn speed (SKILL.md section 3), and re-plan trips that come out too long.
+
+### Loj Twenny (JS, `settlements/loj-twenny`): audited, port in progress
+`tests/audit-lt-sim.js` (node, f830e8979): 11 of 19 over 5 days. Walks take a median of 61 game minutes (238 m at the
+drawn 1.3 m/s, a world minute being 3 s); purchases land in the pantry; the market sells from the stores 171 m away;
+wax, ice and plate are drawn hourly by nobody; goods are counts; there is no money and no player trade. Its own
+features to share: five need meters with traits, unrest by trade, meetings, a crisis model, trade on the drawn
+train's timetable.
+
 ### The isle demo (Kautoa, Valapo): next
 Today `case:world-isle-kautoa` in `godot/krator/gallery_nav.gd` opens a page export (`data/world-isle-kautoa`,
 `world.glb`, citizens replayed by `krator/isle_sim.gd`), and `tests/isle/isle_books_test.gd` checks the JS week's
