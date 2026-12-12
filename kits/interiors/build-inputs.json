@@ -5,8 +5,6 @@
    "inputs": {
     "core/atmos/placeholder/80-sky-hash.js": "70eba6e14ba39b5da1123e5056a9383fb55913213e24b18e75045d0e17aab31f",
     "core/atmos/placeholder/81-sky.js": "ad22fb31cdfbbd20cb1f8ad919e4720e7db54094e4e778c46e7bd8ce7780e6ab",
-    "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
-    "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/inspector.js": "7f556b17e88d5f2b05c330acfb199ea551c55fb4542631f7e057e595294987c0",
     "core/catalog/krator-asset-engine.js": "857d45d9a71f62c958eb29dbe273d572b9e8262669c29f9f0433675451e2139d",
@@ -130,6 +128,7 @@
     "kits/interiors/sets/vrivolci.js": "e565dc5728a80b408412870e4e5d0a78171f95e2d52aed29967310e3e36e7b6d",
     "kits/interiors/sets/xanadu-citadel.js": "cc1d2c53b632197c93b15adc1112c522ac9f1ca94811130d407fc4df6d708535",
     "kits/interiors/sets/xanadu-lake.js": "8f37f7b1b310210270d4091978f28e9b3c32972672ed3d2b33a1fbe814e72bf9",
+    "kits/interiors/sets/xanadu-orders.js": "f97d4852203ded451943092677f2a6753d5756473c572edd7d6f7ad7bbb9c16f",
     "kits/interiors/sets/xanadu-scrap.js": "5f479a599d4273f57cbc4e72ce32d240dd5b6c909af38fd3dcd1dd1092ce1574",
     "kits/interiors/sets/xanadu.js": "a3bfe119ee4551218af75b895493c441d030e23a69e99dafba7e7f6e5b3ee5fa",
     "kits/interiors/sets/yuni-town.js": "366aa47730930ff83ecdd635ffc2e40db11b2562e40c07085cd5e41e031e9145",
@@ -169,13 +168,11 @@
     "kits/interiors/walk/shells/highlands.js": "fb1225b4d9741b21137766e1432ef573703fcf264ba12b6ce27edb4b0783260b",
     "kits/interiors/walk/shells/locus.js": "04f17a6b7adfe42f41be63e4804b01f372e74c47e726d837167b30c7433f6b0f",
     "kits/interiors/walk/shells/post-apoc.js": "02eb5c875d44fd23d5907051e4a21c6448360416ae913b643e11ceba390401fd",
-    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
-    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
-    "kits/interiors/sets": "d30972bc166b39b4d0962a3d304fc0a85856ff170bbb8792278dddaa9dc54c0f",
+    "kits/interiors/sets": "b567ab4a9e975248acf70c1954c947e161aa511b2061ecc9a31d70bad5feed86",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "kits/interiors/src-sets": "07ffc3d747d249f686768e05e4c7f7ed41986959a0650856faba817ca2a1c8d1",
     "kits/interiors/src-walk": "564a956690796ed907a5d3eb3844e366352d94de026d323a7aef1de9c9aa237c",
@@ -183,17 +180,17 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/interiors/build-manifest.json": "46ff69519cdc219fdea5d763c94db1f7f79c300ac30031da7101fe8a15ea7a5f",
+    "kits/interiors/build-manifest.json": "d51fac7281090b96db4b89110fc06d9d1ef0ccab98f2414363884911314bd9c5",
     "kits/interiors/dist/interiors-core.js": "2dc12bb6af123834a3958d904570c027a1f15ddad4235f1d65d648bfa5ad5226",
-    "kits/interiors/dist/interiors-sets.html": "915b62c148be55a58dd1449a4234dc21d968c5bb2d34ac915014cfbc7265170f",
-    "kits/interiors/dist/interiors-walk.html": "d7f50641d57f0241c58b230cb03cd51a5e9284a2441a262903c75dd34ea5417b",
+    "kits/interiors/dist/interiors-sets.html": "c527ad94cb6b0958c6b15fb2e47d9521dd91539205e128f26c64da1905ba004a",
+    "kits/interiors/dist/interiors-walk.html": "255c7eede48af7264a488fe76eb82d48f76a82001c832d26a73d9d40d0d60e59",
     "kits/interiors/dist/interiors.html": "900a5d6c23803e77738bb394e7173aede805a95fcd51b6295a2babd8f7f36541"
    },
    "outputs_raw": {
-    "kits/interiors/build-manifest.json": "279a3bf6d021a2ba0590407156a60dc78c5d13eec2680d1d0d5b1efcf542c713",
+    "kits/interiors/build-manifest.json": "dd5c6268502c53c90960f74325afffa19736b7f61de9e4385f61e6f61be0c838",
     "kits/interiors/dist/interiors-core.js": "2dc12bb6af123834a3958d904570c027a1f15ddad4235f1d65d648bfa5ad5226",
-    "kits/interiors/dist/interiors-sets.html": "915b62c148be55a58dd1449a4234dc21d968c5bb2d34ac915014cfbc7265170f",
-    "kits/interiors/dist/interiors-walk.html": "d7f50641d57f0241c58b230cb03cd51a5e9284a2441a262903c75dd34ea5417b",
+    "kits/interiors/dist/interiors-sets.html": "c527ad94cb6b0958c6b15fb2e47d9521dd91539205e128f26c64da1905ba004a",
+    "kits/interiors/dist/interiors-walk.html": "255c7eede48af7264a488fe76eb82d48f76a82001c832d26a73d9d40d0d60e59",
     "kits/interiors/dist/interiors.html": "900a5d6c23803e77738bb394e7173aede805a95fcd51b6295a2babd8f7f36541"
    }
   },
@@ -201,8 +198,6 @@
    "inputs": {
     "core/atmos/placeholder/80-sky-hash.js": "70eba6e14ba39b5da1123e5056a9383fb55913213e24b18e75045d0e17aab31f",
     "core/atmos/placeholder/81-sky.js": "ad22fb31cdfbbd20cb1f8ad919e4720e7db54094e4e778c46e7bd8ce7780e6ab",
-    "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
-    "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/inspector.js": "7f556b17e88d5f2b05c330acfb199ea551c55fb4542631f7e057e595294987c0",
     "core/catalog/krator-asset-engine.js": "857d45d9a71f62c958eb29dbe273d572b9e8262669c29f9f0433675451e2139d",
@@ -325,6 +320,7 @@
     "kits/interiors/sets/vrivolci.js": "e565dc5728a80b408412870e4e5d0a78171f95e2d52aed29967310e3e36e7b6d",
     "kits/interiors/sets/xanadu-citadel.js": "cc1d2c53b632197c93b15adc1112c522ac9f1ca94811130d407fc4df6d708535",
     "kits/interiors/sets/xanadu-lake.js": "8f37f7b1b310210270d4091978f28e9b3c32972672ed3d2b33a1fbe814e72bf9",
+    "kits/interiors/sets/xanadu-orders.js": "f97d4852203ded451943092677f2a6753d5756473c572edd7d6f7ad7bbb9c16f",
     "kits/interiors/sets/xanadu-scrap.js": "5f479a599d4273f57cbc4e72ce32d240dd5b6c909af38fd3dcd1dd1092ce1574",
     "kits/interiors/sets/xanadu.js": "a3bfe119ee4551218af75b895493c441d030e23a69e99dafba7e7f6e5b3ee5fa",
     "kits/interiors/sets/yuni-town.js": "366aa47730930ff83ecdd635ffc2e40db11b2562e40c07085cd5e41e031e9145",
@@ -364,13 +360,11 @@
     "kits/interiors/walk/shells/highlands.js": "fb1225b4d9741b21137766e1432ef573703fcf264ba12b6ce27edb4b0783260b",
     "kits/interiors/walk/shells/locus.js": "04f17a6b7adfe42f41be63e4804b01f372e74c47e726d837167b30c7433f6b0f",
     "kits/interiors/walk/shells/post-apoc.js": "02eb5c875d44fd23d5907051e4a21c6448360416ae913b643e11ceba390401fd",
-    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
-    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
-    "kits/interiors/sets": "d30972bc166b39b4d0962a3d304fc0a85856ff170bbb8792278dddaa9dc54c0f",
+    "kits/interiors/sets": "b567ab4a9e975248acf70c1954c947e161aa511b2061ecc9a31d70bad5feed86",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "kits/interiors/src-sets": "07ffc3d747d249f686768e05e4c7f7ed41986959a0650856faba817ca2a1c8d1",
     "kits/interiors/src-walk": "564a956690796ed907a5d3eb3844e366352d94de026d323a7aef1de9c9aa237c",

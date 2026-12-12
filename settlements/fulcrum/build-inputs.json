@@ -317,7 +317,7 @@
     "kits/transit/src/42-tr-transit.js": "4ed949eac15864a08d49076a5d9a722e4af455517a195ce293ded2859ef19f6f",
     "kits/transit/src/70-tr-canal-draw.js": "050ae66d2ec9d12791c4a678ebcc4df2706abe3de24e9c4c6f7251f28ab47786",
     "kits/transit/src/72-tr-canal-vessels.js": "c2f4d062d99079cac909a7d451e6ec43aa1f459254e290886cb43cc827768ac9",
-    "settlements/fulcrum/PORT.md": "52e14f8b31035f77d8d813eb3953f9a8081b005099f5d68a529ec80fcb40a7a3",
+    "settlements/fulcrum/PORT.md": "38fefc599b52a3e3a9236bceea29d0ddec418fc0658c57a3fd5664454a5cb2fc",
     "settlements/fulcrum/build.py": "b9337f404ae7a8311ba0e896f1b1f9baccb1c8ef24a899164eda3847e39d8426",
     "settlements/fulcrum/src/00-head.html": "1a48f198d41a82a58da4278df7abbf9ea8ddadf265e14396b47dc97d0b894e44",
     "settlements/fulcrum/src/26z-fu-kit.js": "031a3ec1a591642c2f82536522fcaa22947b7d79375321470719bc490d11ed5f",
@@ -344,7 +344,7 @@
     "core/water": "467f37df8b9afafb275b618cb910ad2f0444a793d3ca72efce36d0fe96eb855a",
     "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
     "kits/eternian/src": "23886d6fe68c68d4b01a2c05bd11ef1c6744d59346f4d5bbba5f00161d239a18",
-    "kits/interiors/sets": "d30972bc166b39b4d0962a3d304fc0a85856ff170bbb8792278dddaa9dc54c0f",
+    "kits/interiors/sets": "b567ab4a9e975248acf70c1954c947e161aa511b2061ecc9a31d70bad5feed86",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "settlements/fulcrum": "c4e14b54aefbdc77682753a904bcae8b5ea92415e753840804a423521c1ecf4b",
     "settlements/fulcrum/src": "ede9c59d3de774cf972c52f86ea5fa29ed4400ecf76913c4174f9ac24f2bd2d7"
