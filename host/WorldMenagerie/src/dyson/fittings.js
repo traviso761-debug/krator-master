@@ -94,11 +94,6 @@ export function fittings(F){
     B.cyl(4,4,3,20,0,0,3,0x9a9ca0,{rx:Math.PI/2}).cyl(2,3,2,16,0,0,5.4,GOLD,{rx:Math.PI/2});into(wheel,B,'crew');const m=new THREE.Mesh(H.geo(),basic(0xffffff,{vertexColors:true}));m.userData.info=card('crew');wheel.add(m);
     const L=kit.builder();L.box(2,1.7,1.7,0,0,0,PAINT);const g=L.geo(),cars=[];for(let i=0;i<4;i++){const c=kit.mesh(g);wheel.add(c);cars.push(c);}ticks.push(t=>cars.forEach((c,i)=>{const a=i/4*TAU,r=11+7.5*Math.sin(t*0.16+i*1.9);c.position.set(Math.cos(a)*r,Math.sin(a)*r,0.9);c.rotation.z=a;}));}
 
-  // ---- the next foundry: scaffold round its ring, a furnace shell half plated, trusses waiting in a bundle ----
-  {const B=kit.builder(),x=NF.x+20;for(let i=0;i<20;i++){const a=i/20*TAU,y=NF.y+Math.cos(a)*46,z=NF.z+Math.sin(a)*46;B.beam([x-6,NF.y+Math.cos(a)*51,NF.z+Math.sin(a)*51],[x+6,NF.y+Math.cos(a)*51,NF.z+Math.sin(a)*51],0.3,PAINT).beam([x-6,y,z],[x-6,NF.y+Math.cos(a)*51,NF.z+Math.sin(a)*51],0.3,PAINT);if(i%3)B.box(4,3,9,x,y,z,[0x9a9ca0,0x7a7c80][i%2],{rx:a});}
-    for(const d of [-6,6])B.torus(51,0.25,x+d,NF.y,NF.z,PAINT,{ry:Math.PI/2,ts:48,rs:4});
-    for(const [dx,s] of [[-77,-1],[-59,1]]){const c=[NF.x+dx,NF.y+s*20,NF.z+8];for(let i=0;i<9;i++)B.torus(8,0.25,c[0],c[1],c[2],STEEL,{ry:i/9*Math.PI,ts:28,rs:4});for(let i=0;i<26;i++){const u=rnd()*2-1,a=rnd()*2.6,q=Math.sqrt(1-u*u);B.box(2.6,2.6,0.2,c[0]+8.1*q*Math.sin(a),c[1]+8.1*u,c[2]+8.1*q*Math.cos(a),0x5a5250,{ry:a,rx:-Math.asin(u),order:'YXZ'});}B.beam([c[0],NF.y,NF.z],c,0.9,STEEL);}
-    for(let i=0;i<4;i++)for(let j=0;j<3;j++){const y=NF.y-30-j*3.4,z=NF.z-8+i*3.4;for(const [a,b] of [[-1,-1],[-1,1],[1,-1],[1,1]])B.beam([NF.x-110,y+a,z+b],[NF.x-50,y+a,z+b],0.25,STEEL);}add(kit.mesh(B.geo()),'next');}
 
   // ---- who is out on it: people in suits (a fifth of a unit tall), their pods, and the drones that look for cracks ----
   {const B=kit.builder(),sites=[[-22,8.4,21.6],[-19,8.4,21.8],[RING.x+3,6.6,0.6],[-74,5,4.4],[-71.5,5,4.4],[34,14.8,20],[-118,11,2],[-30,12,-13],[60,4.6,4.4],[90,4.6,4.4],[92,4.6,4.2],[-140,4.6,4.4]];
