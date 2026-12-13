@@ -157,6 +157,20 @@ func setup(p_holder: Node3D, lake_towns: RefCounted, erehwon_m: RefCounted, cave
 	return entries.size()
 
 
+## the settlement's live drop radius (its town's or its mount's: the open world narrows them, xanadu_open.gd
+## _narrow_detail_radii), else the manifest's, so the shell is up before LOD0 is dropped at whatever radius it is dropped
+func _drop_r_of(E: Dictionary) -> float:
+	var sub: Dictionary = E["sub_dict"]
+	if sub.has("drop_r"):
+		return float(sub["drop_r"])
+	var m: RefCounted = E["mount_ref"]
+	if m != null:
+		var d: Variant = m.get("drop_r")
+		if d != null:
+			return float(d)
+	return float(E.get("drop_r", 7000.0))
+
+
 func _is_lod0_mounted(E: Dictionary) -> bool:
 	var sub: Dictionary = E["sub_dict"]
 	if not sub.is_empty():
@@ -183,7 +197,7 @@ func update(cam_global: Vector3, dt: float, instant: bool = false) -> void:
 		var pre_drop := false
 		if mounted and cam_global != Vector3.INF:
 			var dist := mi.global_position.distance_to(cam_global)
-			var drop_r := float(E.get("drop_r", 7000.0))
+			var drop_r := _drop_r_of(E)
 			if dist > drop_r - 220.0:
 				pre_drop = true
 		var target := 0.0 if (mounted and not pre_drop) else 1.0

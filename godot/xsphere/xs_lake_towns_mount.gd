@@ -172,7 +172,7 @@ func update(cam_global: Vector3) -> void:
 	if _city == null and not _warm_failed:
 		for T_v: Variant in towns:
 			var T: Dictionary = T_v
-			if _centre_global(T).distance_to(cam_global) < float(T["mount_r"]) * WARM_K:
+			if _centre_global(T).distance_to(cam_global) < maxf(float(T["mount_r"]) * WARM_K, float(T.get("warm_r", 0.0))):
 				_job = {"warm": true, "t0": Time.get_ticks_msec()}
 				_task = WorkerThreadPool.add_task(_warm.bind(_job), false, "lake towns' pack")
 				return

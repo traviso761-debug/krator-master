@@ -29,6 +29,7 @@ var xf := Transform3D.IDENTITY
 var centre_local := Vector3(0.0, -490.0, 200.0)
 var mount_r := 7500.0
 var drop_r := 13000.0
+var warm_r := 0.0         # the pack's warm distance when the open world narrows mount_r (xanadu_open.gd _narrow_detail_radii)
 
 var town: RefCounted = null
 var node: Node3D = null
@@ -239,7 +240,7 @@ func update(cam_global: Vector3) -> void:
 		_finish()
 	if not auto or node != null or _failed:
 		return
-	if _city == null and not _warm_failed and d < mount_r * WARM_K:
+	if _city == null and not _warm_failed and d < maxf(mount_r * WARM_K, warm_r):
 		_job = {"warm": true, "t0": Time.get_ticks_msec()}
 		_task = WorkerThreadPool.add_task(_warm_worker.bind(_job), false, "erehwon city kit pack")
 		return

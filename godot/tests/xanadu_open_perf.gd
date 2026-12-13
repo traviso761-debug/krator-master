@@ -520,11 +520,16 @@ func _mount_sites_now() -> void:
 	var lt: Variant = scene.get("lake_towns")
 	if lt != null:
 		n = int((lt as Object).call("mount_now", "", cg))
-	for k: String in ["pher_mount", "thalaba_mount"]:
+	var sites := 0
+	for k: String in ["pher_mount", "thalaba_mount", "erehwon_mount", "caves_of_ice_mount"]:
 		var m: Variant = scene.get(k)
-		if m != null and float((m as Object).call("distance_to", cg)) < float((m as Object).get("mount_r")):
+		if m != null and (m as Object).get("node") == null and float((m as Object).call("distance_to", cg)) < float((m as Object).get("mount_r")):
 			(m as Object).call("mount_now")
-	print("  mounted %d lake towns at once" % n)
+			sites += 1
+	var sm: Variant = scene.get("south_sites_mount")
+	if sm != null:
+		(sm as Object).call("mount_now", "", cg)
+	print("  mounted %d lake towns and %d sites at once" % [n, sites])
 
 
 func _life_settled() -> bool:

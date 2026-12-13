@@ -322,7 +322,7 @@ func update(cam_global: Vector3) -> void:
 		if S["node"] != null or bool(S["failed"]):
 			continue
 		var d := _centre_global(S).distance_to(cam_global)
-		if d < float(S["mount_r"]) * WARM_K:
+		if d < maxf(float(S["mount_r"]) * WARM_K, float(S.get("warm_r", 0.0))):
 			want_warm = true
 		if d < float(S["mount_r"]) and d < best_d:
 			best = S

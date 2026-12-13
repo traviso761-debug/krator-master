@@ -453,6 +453,9 @@ func _setup_world() -> void:
 		var all_cuts: Array = (region.get("town_cuts") as Array).duplicate()
 		all_cuts.append_array(extra_cuts)
 		region.call("set_town_cuts", all_cuts)
+	if drawn and not OS.get_cmdline_user_args().has("--no-town-lods") and not OS.get_cmdline_user_args().has("--full-detail-radii") \
+			and FileAccess.file_exists(XaTownLods.MANIFEST_PATH):
+		_narrow_detail_radii()
 	_register_shared_city()
 	if drawn and not OS.get_cmdline_user_args().has("--no-town-lods"):
 		town_lods = XaTownLods.new()
@@ -1243,6 +1246,47 @@ func _shared_city_lots() -> Array:
 				if g_v is Array:
 					u.append_array(g_v as Array)
 	return u
+
+
+## THE DETAIL RADII (perf, 2026-12-13): the towns table's radii (lake towns 3.5 km, the city 9 km, the sites 6 km: the reach
+## the party and the villages are cleared by) had every town in sight built whole, the lake seen from Mingal-Mejar's shore
+## 7 lake towns and Erehwon at 46,000 draws (8 fps). Each settlement in the baked shells (xanadu/xa_town_lods.gd, one surface
+## a town) is now built whole only within its DETAIL_R and dropped past DROP_K times that; the shell stands in beyond and
+## crossfades as it goes. Each pack is still warmed where it was (warm_r, the old mount_r x its WARM_K), so a town reaches
+## its detail radius with its kit parsed. --full-detail-radii keeps the table's radii
+const DETAIL_R := {"lake": 900.0, "site": 1200.0, "erehwon": 1600.0}
+const DETAIL_DROP_K := 1.45
+
+
+func _narrow_detail_radii() -> void:
+	var n := 0
+	if lake_towns != null:
+		for T_v: Variant in (lake_towns.get("towns") as Array):
+			var T: Dictionary = T_v
+			var r := minf(float(T["mount_r"]), float(DETAIL_R["lake"]))
+			T["warm_r"] = float(T["mount_r"]) * float(XsLakeTownsMount.WARM_K)
+			T["mount_r"] = r
+			T["drop_r"] = minf(float(T["drop_r"]), r * DETAIL_DROP_K)
+			n += 1
+	for pair: Array in [[erehwon_mount, "erehwon"], [pher_mount, "site"], [thalaba_mount, "site"], [caves_of_ice_mount, "site"]]:
+		var m: RefCounted = pair[0]
+		if m == null:
+			continue
+		var r2 := minf(float(m.get("mount_r")), float(DETAIL_R[pair[1]]))
+		m.set("warm_r", float(m.get("mount_r")) * float((m.get_script() as GDScript).get_constant_map().get("WARM_K", 2.0)))
+		m.set("mount_r", r2)
+		m.set("drop_r", minf(float(m.get("drop_r")), r2 * DETAIL_DROP_K))
+		n += 1
+	if south_sites_mount != null:
+		var wk := float((south_sites_mount.get_script() as GDScript).get_constant_map().get("WARM_K", 2.0))
+		for S_v: Variant in (south_sites_mount.get("sites") as Array):
+			var S: Dictionary = S_v
+			var r3 := minf(float(S["mount_r"]), float(DETAIL_R["site"]))
+			S["warm_r"] = float(S["mount_r"]) * wk
+			S["mount_r"] = r3
+			S["drop_r"] = minf(float(S["drop_r"]), r3 * DETAIL_DROP_K)
+			n += 1
+	metrics["detail_radii"] = {"settlements": n, "r": DETAIL_R, "drop_k": DETAIL_DROP_K}
 
 
 func _register_shared_city() -> void:
