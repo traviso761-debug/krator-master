@@ -1,0 +1,70 @@
+{
+ "region": "ys-region",
+ "from": "settlements/ys/tools/export_ys_region.py",
+ "map": "5.1",
+ "sea_datum_51_m": -1500.2,
+ "note": "Scale Model 5.1 at 2 km/px over Ys (788,741), NW Bay, k-guilin (Trigon), Tethis, and the Ring Sea; shifted by +1500.2 m so local Ring Sea level is 0.0 m.",
+ "box_px": [
+  700,
+  690,
+  845,
+  805
+ ],
+ "step": 1,
+ "m_per_sample": 2000.0,
+ "size": [
+  145,
+  115
+ ],
+ "km": [
+  290,
+  230
+ ],
+ "height": {
+  "lo": -547.0,
+  "hi": 4612.0
+ },
+ "f32": {
+  "file": "height.f32",
+  "dtype": "float32le"
+ },
+ "water": {
+  "png": "water.png",
+  "level_png": "wlevel.png",
+  "cells": 6616,
+  "levels_m": [
+   -503.6,
+   -258.8,
+   0.01
+  ],
+  "sea_level_m": 0.0
+ },
+ "polygon": {
+  "id": "nwbay",
+  "name": "NW bay",
+  "png": "inside.png",
+  "cells": 5851,
+  "land_cells": 10059,
+  "land_m": [
+   -516.2,
+   4611.5
+  ]
+ },
+ "pin": {
+  "site": "siauw28o8v",
+  "name": "Ys",
+  "px": [
+   788,
+   741
+  ],
+  "height_m": 47.89,
+  "model_height_m": -1452.31,
+  "water": false,
+  "tm": 33.0,
+  "rain_mm": 1694
+ },
+ "rasters": {
+  "temp.png": "mean temperature byte (degC + 90)",
+  "rain.png": "annual precipitation byte (x 4000/255 = mm/yr)"
+ }
+}

@@ -1,0 +1,1182 @@
+{
+ "format": "krator-esper-ground",
+ "version": 2,
+ "site": "ys",
+ "from": "settlements/ys/tools/bake_ys_ground.py",
+ "px": [
+  788.0,
+  741.0
+ ],
+ "sea_datum_51_m": -1500.2,
+ "m_per_px": 2000.0,
+ "datum_m": 3.6,
+ "bench_m": 47.9,
+ "frame": "metres east (x) and south (z) of Ys pin (5.1 px 788,741); y metres above Ring Sea datum (-1500.2 m on 5.1); Godot -Z is north",
+ "near": {
+  "file": "near.bin",
+  "n": 1201,
+  "cell": 4.0,
+  "half": 2400.0,
+  "dtype": "float32le",
+  "min": -34.45,
+  "max": 86.03,
+  "clim": "near_clim.bin",
+  "wet": "near_wet.bin"
+ },
+ "mid": {
+  "file": "mid.bin",
+  "n": 601,
+  "cell": 32.0,
+  "half": 9600.0,
+  "dtype": "float32le",
+  "min": -251.24,
+  "max": 196.29,
+  "clim": "mid_clim.bin",
+  "wet": "mid_wet.bin"
+ },
+ "wide": {
+  "file": "wide.bin",
+  "n": 501,
+  "cell": 160.0,
+  "half": 40000.0,
+  "dtype": "float32le",
+  "min": -444.29,
+  "max": 701.21,
+  "clim": "wide_clim.bin"
+ },
+ "region": "res://data/ys-region/",
+ "layers": {
+  "dir": "res://data/ground_layers/",
+  "slots": {
+   "layer_0_grass_lush": "tex_base",
+   "layer_3_gravel_scree": "tex_sand",
+   "layer_4_rock_granite": "tex_rock",
+   "layer_1_moss_forest": "tex_scree"
+  }
+ },
+ "far": {
+  "file": "res://data/ys-region/height.f32"
+ },
+ "litho_palette": [
+  [
+   0.24,
+   0.56,
+   0.52,
+   0.42,
+   "aragonite coral sand & carbonate lagoon shoal"
+  ],
+  [
+   0.48,
+   0.12,
+   0.21,
+   0.07,
+   "hypertropic rainforest & alluvial karst valley humus"
+  ],
+  [
+   0.74,
+   0.46,
+   0.45,
+   0.41,
+   "nwbay-karst grey-cream bedded limestone with marl partings"
+  ],
+  [
+   1.01,
+   0.64,
+   0.57,
+   0.43,
+   "ochre-streaked travertine sinter & rimstone terrace crust"
+  ]
+ ],
+ "mesh": {
+  "diagonal": "adaptive"
+ },
+ "sea": {
+  "level": 0.0,
+  "note": "Ring Sea and inner Krabi lagoon at local y = 0.0 m"
+ },
+ "climate": {
+  "rain_mm": 1694,
+  "tm": 33.0,
+  "tc": 29.0,
+  "tw": 37.0,
+  "pressure_atm": 1.89,
+  "lapse_c_per_km": 6.5
+ },
+ "lakes": [
+  {
+   "id": "ys.ringsea",
+   "kind": "sea",
+   "level": 0.0,
+   "depth": 444.3,
+   "x": 0.0,
+   "z": 600.0,
+   "box": [
+    -80000.0,
+    -80000.0,
+    80000.0,
+    80000.0
+   ],
+   "km2": null
+  }
+ ],
+ "river": {
+  "id": "ys.travertine_gorge",
+  "w": 22.0,
+  "pts": [
+   [
+    -1240.0,
+    -1850.0,
+    27.4
+   ],
+   [
+    -1040.0,
+    -1460.0,
+    21.7
+   ],
+   [
+    -880.0,
+    -1120.0,
+    15.5
+   ],
+   [
+    -760.0,
+    -820.0,
+    12.4
+   ],
+   [
+    -640.0,
+    -550.0,
+    6.2
+   ],
+   [
+    -545.0,
+    -330.0,
+    3.1
+   ],
+   [
+    -475.0,
+    -165.0,
+    0.05
+   ],
+   [
+    -425.0,
+    -35.0,
+    0.05
+   ],
+   [
+    -395.0,
+    75.0,
+    0.05
+   ]
+  ]
+ },
+ "krabi": {
+  "shore_pts": [
+   [
+    -2250.0,
+    480.0
+   ],
+   [
+    -1680.0,
+    250.0
+   ],
+   [
+    -1240.0,
+    35.0
+   ],
+   [
+    -820.0,
+    -95.0
+   ],
+   [
+    -260.0,
+    -148.0
+   ],
+   [
+    0.0,
+    -155.0
+   ],
+   [
+    320.0,
+    -142.0
+   ],
+   [
+    840.0,
+    -55.0
+   ],
+   [
+    1340.0,
+    120.0
+   ],
+   [
+    1850.0,
+    420.0
+   ],
+   [
+    2350.0,
+    650.0
+   ]
+  ],
+  "river_pts": [
+   [
+    -1240.0,
+    -1850.0
+   ],
+   [
+    -1040.0,
+    -1460.0
+   ],
+   [
+    -880.0,
+    -1120.0
+   ],
+   [
+    -760.0,
+    -820.0
+   ],
+   [
+    -640.0,
+    -550.0
+   ],
+   [
+    -545.0,
+    -330.0
+   ],
+   [
+    -475.0,
+    -165.0
+   ],
+   [
+    -425.0,
+    -35.0
+   ],
+   [
+    -395.0,
+    75.0
+   ]
+  ],
+  "travertine_pools": [
+   {
+    "id": "ys.trav.00",
+    "x": -985.0,
+    "z": -1350.0,
+    "r": 34.0,
+    "level_y": 28.5,
+    "wall_h": 3.4,
+    "azimuth": 0.27999999999999997
+   },
+   {
+    "id": "ys.trav.01",
+    "x": -905.0,
+    "z": -1180.0,
+    "r": 32.0,
+    "level_y": 25.1,
+    "wall_h": 3.3,
+    "azimuth": 0.42000000000000004
+   },
+   {
+    "id": "ys.trav.02",
+    "x": -825.0,
+    "z": -985.0,
+    "r": 35.0,
+    "level_y": 21.8,
+    "wall_h": 3.2,
+    "azimuth": 0.5599999999999999
+   },
+   {
+    "id": "ys.trav.03",
+    "x": -745.0,
+    "z": -790.0,
+    "r": 36.0,
+    "level_y": 18.6,
+    "wall_h": 3.1,
+    "azimuth": 0.27999999999999997
+   },
+   {
+    "id": "ys.trav.04",
+    "x": -670.0,
+    "z": -615.0,
+    "r": 38.0,
+    "level_y": 15.5,
+    "wall_h": 3.0,
+    "azimuth": 0.42000000000000004
+   },
+   {
+    "id": "ys.trav.05",
+    "x": -598.0,
+    "z": -455.0,
+    "r": 40.0,
+    "level_y": 12.5,
+    "wall_h": 2.9,
+    "azimuth": 0.5599999999999999
+   },
+   {
+    "id": "ys.trav.06",
+    "x": -535.0,
+    "z": -315.0,
+    "r": 42.0,
+    "level_y": 9.6,
+    "wall_h": 2.8,
+    "azimuth": 0.27999999999999997
+   },
+   {
+    "id": "ys.trav.07",
+    "x": -485.0,
+    "z": -195.0,
+    "r": 44.0,
+    "level_y": 6.8,
+    "wall_h": 2.6,
+    "azimuth": 0.42000000000000004
+   },
+   {
+    "id": "ys.trav.08",
+    "x": -445.0,
+    "z": -95.0,
+    "r": 46.0,
+    "level_y": 4.1,
+    "wall_h": 2.4,
+    "azimuth": 0.5599999999999999
+   },
+   {
+    "id": "ys.trav.09",
+    "x": -412.0,
+    "z": -15.0,
+    "r": 42.0,
+    "level_y": 1.6,
+    "wall_h": 1.6,
+    "azimuth": 0.27999999999999997
+   }
+  ],
+  "tombolos": [
+   {
+    "id": "tombolo_lily_shoal",
+    "name": "The Nacre Sandbar",
+    "pts": [
+     [
+      780.0,
+      -55.0
+     ],
+     [
+      835.0,
+      85.0
+     ],
+     [
+      875.0,
+      215.0
+     ]
+    ],
+    "width_m": 44.0,
+    "crest_y": -0.35
+   },
+   {
+    "id": "tombolo_west_spit",
+    "name": "Nereus Spit",
+    "pts": [
+     [
+      -785.0,
+      -85.0
+     ],
+     [
+      -745.0,
+      70.0
+     ],
+     [
+      -705.0,
+      195.0
+     ]
+    ],
+    "width_m": 48.0,
+    "crest_y": 0.75
+   }
+  ],
+  "hongs": [
+   {
+    "id": "hong_sacred",
+    "name": "The Sacred Hong of the Deep",
+    "x": 1160.0,
+    "z": 620.0,
+    "outer_r": 122.0,
+    "inner_r": 54.0,
+    "height_m": 98.0,
+    "floor_y": -8.5,
+    "arch_azimuth": -2.55,
+    "arch_width_m": 16.0,
+    "arch_height_m": 4.4,
+    "notch_depth_m": 3.1
+   },
+   {
+    "id": "hong_military_pen",
+    "name": "The Naval Wet-Pen Cove",
+    "x": -910.0,
+    "z": 410.0,
+    "outer_r": 128.0,
+    "inner_r": 62.0,
+    "height_m": 88.0,
+    "floor_y": -11.5,
+    "arch_azimuth": 0.55,
+    "arch_width_m": 44.0,
+    "arch_height_m": 26.0,
+    "notch_depth_m": 2.8
+   }
+  ],
+  "karst_stacks": [
+   {
+    "id": "stack_sentinel",
+    "name": "The Sentinel (Citadel Stack)",
+    "x": -560.0,
+    "z": 990.0,
+    "r": 62.0,
+    "e": 1.24,
+    "a": 0.28,
+    "h": 74.0,
+    "flat": true,
+    "notch_m": 4.4,
+    "zone": "lagoon_landmark"
+   },
+   {
+    "id": "stack_winds",
+    "name": "The Winds' Pinnacle",
+    "x": 830.0,
+    "z": 970.0,
+    "r": 48.0,
+    "e": 1.1,
+    "a": -0.45,
+    "h": 72.0,
+    "flat": true,
+    "notch_m": 4.6,
+    "zone": "lagoon_landmark"
+   },
+   {
+    "id": "stack_needle",
+    "name": "The Needle (Wet Cells Foot)",
+    "x": -930.0,
+    "z": 830.0,
+    "r": 34.0,
+    "e": 1.12,
+    "a": 0.7,
+    "h": 132.0,
+    "flat": false,
+    "notch_m": 4.5,
+    "zone": "lagoon_sea"
+   },
+   {
+    "id": "stack_west_jaw",
+    "name": "Jaw of Nereus Headland",
+    "x": -1220.0,
+    "z": 250.0,
+    "r": 64.0,
+    "e": 2.35,
+    "a": 1.18,
+    "h": 168.0,
+    "flat": false,
+    "notch_m": 5.0,
+    "zone": "headland"
+   },
+   {
+    "id": "stack_east_wall",
+    "name": "Lantern Headland Wall",
+    "x": 1320.0,
+    "z": 210.0,
+    "r": 60.0,
+    "e": 2.4,
+    "a": -1.12,
+    "h": 174.0,
+    "flat": false,
+    "notch_m": 5.0,
+    "zone": "headland"
+   },
+   {
+    "id": "stack_ko_tapu_w",
+    "name": "Nereus Nail Pillar",
+    "x": -790.0,
+    "z": 1250.0,
+    "r": 26.0,
+    "e": 1.15,
+    "a": 0.42,
+    "h": 108.0,
+    "flat": false,
+    "notch_m": 4.8,
+    "zone": "lagoon_sea"
+   },
+   {
+    "id": "stack_ko_tapu_e",
+    "name": "Siren Tooth Spire",
+    "x": 990.0,
+    "z": 1230.0,
+    "r": 30.0,
+    "e": 1.24,
+    "a": -0.38,
+    "h": 122.0,
+    "flat": false,
+    "notch_m": 4.8,
+    "zone": "lagoon_sea"
+   },
+   {
+    "id": "stack_lagoon_spire_se",
+    "name": "Murex Cathedral Pillar",
+    "x": 1160.0,
+    "z": 960.0,
+    "r": 36.0,
+    "e": 1.28,
+    "a": 0.65,
+    "h": 134.0,
+    "flat": false,
+    "notch_m": 4.6,
+    "zone": "lagoon_sea"
+   },
+   {
+    "id": "stack_sea_gate_w",
+    "name": "West Sea-Gate Pillar",
+    "x": -290.0,
+    "z": 1460.0,
+    "r": 36.0,
+    "e": 1.18,
+    "a": 0.2,
+    "h": 118.0,
+    "flat": false,
+    "notch_m": 4.6,
+    "zone": "lagoon_sea"
+   },
+   {
+    "id": "stack_sea_gate_e",
+    "name": "East Sea-Gate Tooth",
+    "x": 590.0,
+    "z": 1480.0,
+    "r": 40.0,
+    "e": 1.22,
+    "a": -0.35,
+    "h": 128.0,
+    "flat": false,
+    "notch_m": 4.6,
+    "zone": "lagoon_sea"
+   },
+   {
+    "id": "stack_anvil",
+    "name": "The Anvil Islet",
+    "x": 1290.0,
+    "z": 1310.0,
+    "r": 48.0,
+    "e": 1.48,
+    "a": 0.52,
+    "h": 138.0,
+    "flat": false,
+    "notch_m": 4.4,
+    "zone": "lagoon_sea"
+   },
+   {
+    "id": "stack_arch_islet",
+    "name": "Through-Arch Sea Stack",
+    "x": -1140.0,
+    "z": 1190.0,
+    "r": 52.0,
+    "e": 1.5,
+    "a": -0.6,
+    "h": 116.0,
+    "flat": false,
+    "notch_m": 4.5,
+    "zone": "lagoon_sea",
+    "sea_tunnel": {
+     "azimuth": 0.95,
+     "width_m": 15.0,
+     "height_m": 7.5
+    }
+   },
+   {
+    "id": "stack_fenglin_00",
+    "name": "Fenglin Karst Tower",
+    "x": -45.3,
+    "z": -1131.7,
+    "r": 32.0,
+    "e": 1.27,
+    "a": -0.456,
+    "h": 136.4,
+    "flat": false,
+    "notch_m": 2.0,
+    "zone": "kguilin_inland"
+   },
+   {
+    "id": "stack_fenglin_01",
+    "name": "Fenglin Karst Tower",
+    "x": 1838.1,
+    "z": -1922.9,
+    "r": 30.2,
+    "e": 1.01,
+    "a": 0.595,
+    "h": 160.4,
+    "flat": false,
+    "notch_m": 2.0,
+    "zone": "kguilin_inland"
+   },
+   {
+    "id": "stack_fenglin_02",
+    "name": "Fengcong Limestone Ridge",
+    "x": 1358.5,
+    "z": -2139.8,
+    "r": 42.2,
+    "e": 2.04,
+    "a": -0.524,
+    "h": 169.8,
+    "flat": false,
+    "notch_m": 2.0,
+    "zone": "kguilin_inland"
+   },
+   {
+    "id": "stack_fenglin_03",
+    "name": "Fengcong Limestone Ridge",
+    "x": -1129.4,
+    "z": -517.2,
+    "r": 38.0,
+    "e": 1.99,
+    "a": -0.036,
+    "h": 145.8,
+    "flat": false,
+    "notch_m": 2.0,
+    "zone": "kguilin_inland"
+   },
+   {
+    "id": "stack_fenglin_04",
+    "name": "Fenglin Karst Tower",
+    "x": -1353.6,
+    "z": -159.5,
+    "r": 25.6,
+    "e": 1.09,
+    "a": -0.016,
+    "h": 99.4,
+    "flat": false,
+    "notch_m": 2.0,
+    "zone": "kguilin_inland"
+   },
+   {
+    "id": "stack_fenglin_05",
+    "name": "Fenglin Karst Tower",
+    "x": 1461.5,
+    "z": -24.6,
+    "r": 26.3,
+    "e": 1.18,
+    "a": 0.064,
+    "h": 139.6,
+    "flat": false,
+    "notch_m": 2.0,
+    "zone": "kguilin_inland"
+   },
+   {
+    "id": "stack_fenglin_06",
+    "name": "Fenglin Karst Tower",
+    "x": -237.7,
+    "z": -1166.7,
+    "r": 28.1,
+    "e": 1.08,
+    "a": 0.127,
+    "h": 161.4,
+    "flat": false,
+    "notch_m": 2.0,
+    "zone": "kguilin_inland"
+   },
+   {
+    "id": "stack_fenglin_07",
+    "name": "Fengcong Limestone Ridge",
+    "x": -1722.9,
+    "z": -1816.1,
+    "r": 28.0,
+    "e": 1.47,
+    "a": -0.146,
+    "h": 181.7,
+    "flat": false,
+    "notch_m": 2.0,
+    "zone": "kguilin_inland"
+   },
+   {
+    "id": "stack_fenglin_08",
+    "name": "Fenglin Karst Tower",
+    "x": -2006.6,
+    "z": -1544.6,
+    "r": 34.3,
+    "e": 1.06,
+    "a": -0.319,
+    "h": 143.1,
+    "flat": false,
+    "notch_m": 2.0,
+    "zone": "kguilin_inland"
+   },
+   {
+    "id": "stack_fenglin_09",
+    "name": "Fenglin Karst Tower",
+    "x": 1962.9,
+    "z": -1588.4,
+    "r": 43.6,
+    "e": 1.15,
+    "a": 0.343,
+    "h": 177.5,
+    "flat": false,
+    "notch_m": 2.0,
+    "zone": "kguilin_inland"
+   },
+   {
+    "id": "stack_fenglin_10",
+    "name": "Fenglin Karst Tower",
+    "x": -1466.3,
+    "z": -1017.8,
+    "r": 35.8,
+    "e": 1.12,
+    "a": 0.545,
+    "h": 132.4,
+    "flat": false,
+    "notch_m": 2.0,
+    "zone": "kguilin_inland"
+   },
+   {
+    "id": "stack_fenglin_11",
+    "name": "Fenglin Karst Tower",
+    "x": -1415.7,
+    "z": -1254.1,
+    "r": 33.6,
+    "e": 1.19,
+    "a": -0.383,
+    "h": 134.7,
+    "flat": false,
+    "notch_m": 2.0,
+    "zone": "kguilin_inland"
+   },
+   {
+    "id": "stack_fenglin_12",
+    "name": "Fenglin Karst Tower",
+    "x": 62.3,
+    "z": -1705.3,
+    "r": 41.2,
+    "e": 1.22,
+    "a": 0.301,
+    "h": 168.8,
+    "flat": false,
+    "notch_m": 2.0,
+    "zone": "kguilin_inland"
+   },
+   {
+    "id": "stack_fenglin_13",
+    "name": "Fenglin Karst Tower",
+    "x": -1891.0,
+    "z": -1913.6,
+    "r": 30.1,
+    "e": 1.24,
+    "a": 0.245,
+    "h": 172.1,
+    "flat": false,
+    "notch_m": 2.0,
+    "zone": "kguilin_inland"
+   },
+   {
+    "id": "stack_fenglin_14",
+    "name": "Fengcong Limestone Ridge",
+    "x": -1342.8,
+    "z": -2011.8,
+    "r": 31.8,
+    "e": 1.56,
+    "a": 0.253,
+    "h": 198.0,
+    "flat": false,
+    "notch_m": 2.0,
+    "zone": "kguilin_inland"
+   },
+   {
+    "id": "stack_fenglin_15",
+    "name": "Fenglin Karst Tower",
+    "x": 1156.3,
+    "z": -547.7,
+    "r": 25.0,
+    "e": 1.02,
+    "a": 0.074,
+    "h": 132.6,
+    "flat": false,
+    "notch_m": 2.0,
+    "zone": "kguilin_inland"
+   },
+   {
+    "id": "stack_fenglin_16",
+    "name": "Fengcong Limestone Ridge",
+    "x": -243.0,
+    "z": -1739.1,
+    "r": 36.9,
+    "e": 1.67,
+    "a": 0.464,
+    "h": 162.8,
+    "flat": false,
+    "notch_m": 2.0,
+    "zone": "kguilin_inland"
+   },
+   {
+    "id": "stack_fenglin_17",
+    "name": "Fenglin Karst Tower",
+    "x": -1111.8,
+    "z": -1034.6,
+    "r": 30.4,
+    "e": 1.1,
+    "a": -0.419,
+    "h": 180.0,
+    "flat": false,
+    "notch_m": 2.0,
+    "zone": "kguilin_inland"
+   },
+   {
+    "id": "stack_fenglin_18",
+    "name": "Fenglin Karst Tower",
+    "x": 1631.1,
+    "z": 52.6,
+    "r": 24.4,
+    "e": 1.1,
+    "a": 0.479,
+    "h": 128.0,
+    "flat": false,
+    "notch_m": 2.0,
+    "zone": "kguilin_inland"
+   },
+   {
+    "id": "stack_fenglin_19",
+    "name": "Fenglin Karst Tower",
+    "x": -1063.1,
+    "z": -1997.3,
+    "r": 29.9,
+    "e": 1.14,
+    "a": 0.554,
+    "h": 188.5,
+    "flat": false,
+    "notch_m": 2.0,
+    "zone": "kguilin_inland"
+   },
+   {
+    "id": "stack_fenglin_20",
+    "name": "Fenglin Karst Tower",
+    "x": 965.0,
+    "z": -1974.7,
+    "r": 35.8,
+    "e": 1.13,
+    "a": -0.322,
+    "h": 150.3,
+    "flat": false,
+    "notch_m": 2.0,
+    "zone": "kguilin_inland"
+   },
+   {
+    "id": "stack_fenglin_21",
+    "name": "Fenglin Karst Tower",
+    "x": 1527.8,
+    "z": -1639.6,
+    "r": 34.6,
+    "e": 1.16,
+    "a": -0.497,
+    "h": 159.4,
+    "flat": false,
+    "notch_m": 2.0,
+    "zone": "kguilin_inland"
+   },
+   {
+    "id": "stack_fenglin_22",
+    "name": "Fenglin Karst Tower",
+    "x": 1334.1,
+    "z": -533.6,
+    "r": 29.8,
+    "e": 1.18,
+    "a": -0.475,
+    "h": 133.7,
+    "flat": false,
+    "notch_m": 2.0,
+    "zone": "kguilin_inland"
+   },
+   {
+    "id": "stack_fenglin_23",
+    "name": "Fenglin Karst Tower",
+    "x": 1301.6,
+    "z": -1730.8,
+    "r": 39.8,
+    "e": 1.09,
+    "a": 0.565,
+    "h": 143.3,
+    "flat": false,
+    "notch_m": 2.0,
+    "zone": "kguilin_inland"
+   },
+   {
+    "id": "stack_fenglin_24",
+    "name": "Fengcong Limestone Ridge",
+    "x": -74.6,
+    "z": -714.1,
+    "r": 42.8,
+    "e": 1.69,
+    "a": 0.447,
+    "h": 110.4,
+    "flat": false,
+    "notch_m": 2.0,
+    "zone": "kguilin_inland"
+   },
+   {
+    "id": "stack_fenglin_25",
+    "name": "Fengcong Limestone Ridge",
+    "x": 1132.1,
+    "z": -350.9,
+    "r": 27.8,
+    "e": 1.95,
+    "a": 0.507,
+    "h": 119.0,
+    "flat": false,
+    "notch_m": 2.0,
+    "zone": "kguilin_inland"
+   },
+   {
+    "id": "stack_islet_00",
+    "name": "Lagoon Sea Stack",
+    "x": 1836.3,
+    "z": 1074.7,
+    "r": 38.6,
+    "e": 1.08,
+    "a": 0.935,
+    "h": 120.1,
+    "flat": false,
+    "notch_m": 4.05,
+    "zone": "lagoon_sea"
+   },
+   {
+    "id": "stack_islet_01",
+    "name": "Lagoon Sea Stack",
+    "x": 1092.3,
+    "z": 1545.6,
+    "r": 28.0,
+    "e": 1.18,
+    "a": 5.443,
+    "h": 94.8,
+    "flat": false,
+    "notch_m": 4.37,
+    "zone": "lagoon_sea"
+   },
+   {
+    "id": "stack_islet_02",
+    "name": "Lagoon Sea Stack",
+    "x": 1456.4,
+    "z": 1812.1,
+    "r": 37.0,
+    "e": 1.29,
+    "a": 1.144,
+    "h": 112.3,
+    "flat": false,
+    "notch_m": 4.9,
+    "zone": "lagoon_sea"
+   },
+   {
+    "id": "stack_islet_03",
+    "name": "Lagoon Sea Stack",
+    "x": 1624.1,
+    "z": 1486.9,
+    "r": 38.2,
+    "e": 1.18,
+    "a": 2.083,
+    "h": 106.2,
+    "flat": false,
+    "notch_m": 3.98,
+    "zone": "lagoon_sea"
+   },
+   {
+    "id": "stack_islet_04",
+    "name": "Lagoon Sea Stack",
+    "x": 2046.9,
+    "z": 818.3,
+    "r": 24.8,
+    "e": 1.46,
+    "a": 5.004,
+    "h": 98.3,
+    "flat": false,
+    "notch_m": 4.21,
+    "zone": "lagoon_sea"
+   },
+   {
+    "id": "stack_islet_05",
+    "name": "Lagoon Sea Stack",
+    "x": 525.6,
+    "z": 2009.0,
+    "r": 34.3,
+    "e": 1.43,
+    "a": 0.33,
+    "h": 137.1,
+    "flat": false,
+    "notch_m": 4.59,
+    "zone": "lagoon_sea"
+   },
+   {
+    "id": "stack_islet_06",
+    "name": "Lagoon Sea Stack",
+    "x": 919.3,
+    "z": 1899.6,
+    "r": 30.0,
+    "e": 1.2,
+    "a": 3.226,
+    "h": 141.3,
+    "flat": false,
+    "notch_m": 3.93,
+    "zone": "lagoon_sea"
+   },
+   {
+    "id": "stack_islet_07",
+    "name": "Lagoon Sea Stack",
+    "x": 933.3,
+    "z": 2153.2,
+    "r": 27.8,
+    "e": 1.39,
+    "a": 1.038,
+    "h": 120.5,
+    "flat": false,
+    "notch_m": 3.84,
+    "zone": "lagoon_sea"
+   },
+   {
+    "id": "stack_islet_08",
+    "name": "Lagoon Sea Stack",
+    "x": 1888.4,
+    "z": 1606.1,
+    "r": 27.0,
+    "e": 1.51,
+    "a": 3.299,
+    "h": 99.6,
+    "flat": false,
+    "notch_m": 3.95,
+    "zone": "lagoon_sea"
+   },
+   {
+    "id": "stack_islet_09",
+    "name": "Lagoon Sea Stack",
+    "x": 1462.3,
+    "z": 1629.5,
+    "r": 40.8,
+    "e": 1.33,
+    "a": 6.258,
+    "h": 141.9,
+    "flat": false,
+    "notch_m": 4.76,
+    "zone": "lagoon_sea"
+   },
+   {
+    "id": "stack_islet_10",
+    "name": "Lagoon Sea Stack",
+    "x": 1108.7,
+    "z": 1877.3,
+    "r": 41.3,
+    "e": 1.15,
+    "a": 4.402,
+    "h": 147.0,
+    "flat": false,
+    "notch_m": 4.19,
+    "zone": "lagoon_sea"
+   },
+   {
+    "id": "stack_islet_11",
+    "name": "Lagoon Sea Stack",
+    "x": 1776.1,
+    "z": 1246.0,
+    "r": 43.5,
+    "e": 1.19,
+    "a": 4.067,
+    "h": 110.9,
+    "flat": false,
+    "notch_m": 3.81,
+    "zone": "lagoon_sea"
+   }
+  ],
+  "gill_sumps": [
+   {
+    "id": "sump_amphitriton_sacred_hong",
+    "name": "Archon Sump to the Sacred Hong",
+    "pts": [
+     [
+      75.0,
+      -9.5,
+      210.0
+     ],
+     [
+      580.0,
+      -14.0,
+      420.0
+     ],
+     [
+      1120.0,
+      -8.5,
+      620.0
+     ]
+    ],
+    "radius_m": 4.2,
+    "breathers_only": true
+   },
+   {
+    "id": "sump_travertine_resurgence",
+    "name": "Submarine Karst Spring Resurgence",
+    "pts": [
+     [
+      -405.0,
+      -5.5,
+      65.0
+     ],
+     [
+      -140.0,
+      -11.0,
+      210.0
+     ],
+     [
+      185.0,
+      -8.0,
+      205.0
+     ]
+    ],
+    "radius_m": 3.8,
+    "breathers_only": true
+   },
+   {
+    "id": "sump_citadel_wet_cells",
+    "name": "Warder Phreatic Conduit",
+    "pts": [
+     [
+      -560.0,
+      -12.0,
+      960.0
+     ],
+     [
+      -740.0,
+      -15.0,
+      895.0
+     ],
+     [
+      -895.0,
+      -10.5,
+      830.0
+     ]
+    ],
+    "radius_m": 3.5,
+    "breathers_only": true
+   }
+  ],
+  "amphitriton_island": {
+   "x": 56.0,
+   "z": 205.0,
+   "r": 64.0,
+   "deck_y": 2.15
+  },
+  "tides_mole": {
+   "x": 218.0,
+   "z": 195.0,
+   "r": 44.0,
+   "deck_y": 2.45
+  },
+  "library_mole": {
+   "x": 338.0,
+   "z": 272.0,
+   "r": 38.0,
+   "deck_y": 2.45
+  },
+  "grown_plaza_mole": {
+   "x": -138.0,
+   "z": 258.0,
+   "r": 46.0,
+   "deck_y": 2.35
+  },
+  "main_market_hinge": {
+   "x": 0.0,
+   "z": -155.0,
+   "y": 3.6
+  },
+  "open_to_sea": true
+ },
+ "seam_near_mid_m": 0.0
+}
