@@ -1,7 +1,7 @@
 # Krator Comprehensive Master Food Crops & Edible Flora Catalog
 
 > [!NOTE]
-> This catalog documents the full nutritional and agricultural baseline of Krator, covering **124 cultivated food crops** from the Agricultural Simulation Kit (`kits/crops/`), **72 procedural 3D fruit and food pieces** from the master catalog (`kits/catalog/`), and **806 wild edible and food-bearing species** distributed across **74 biomes** (out of 1833 total botanical species across 78 biomes).
+> This catalog documents the full nutritional and agricultural baseline of Krator, covering **124 cultivated food crops** from the Agricultural Simulation Kit (`kits/crops/`), **72 procedural 3D fruit and food pieces** from the master catalog (`kits/catalog/`), and **808 wild edible and food-bearing species** distributed across **74 biomes** (out of 1836 total botanical species across 78 biomes).
 
 ## PART 1: Cultivated Food Crops (`kits/crops/`)
 
@@ -222,7 +222,7 @@ These procedural 3D fruit and forage pieces are rendered directly on wild plants
 
 ## PART 3: Wild Forage & Edible Biome Flora Matrix
 
-Complete census of the **806 wild edible plants across 74 biomes**, documenting uncultivated staple seeds, edible piths, forage berries, condensates, and tree saps:
+Complete census of the **808 wild edible plants across 74 biomes**, documenting uncultivated staple seeds, edible piths, forage berries, condensates, and tree saps:
 
 ### Biome: `abyssal-savannah` (17 edible species)
 
@@ -506,14 +506,16 @@ Complete census of the **806 wild edible plants across 74 biomes**, documenting 
 | **Sunspire tree** | `sunspire` | seeds (roasted) | — | The black burrs are knocked down and roasted for their oily seeds (not in the catalog yet). |
 | **Utah juniper** | `juniper` | berries (as a spice) | `generic_fruit_juniper` | The dusty blue berries season meat and brew; the shredded bark is tinder and cradle-board padding. |
 
-### Biome: `ehighlands` (8 edible species)
+### Biome: `ehighlands` (10 edible species)
 
 | Species Name | Key | Edible Components | 3D Fruit Model | Foraging Notes & Edible Lore |
 | :--- | :--- | :--- | :--- | :--- |
 | **Combed beech** | `beech` | beechmast (roasted) | — | The cool rainforest's tree on the wet face between the cloud and the firs: its tiers of small leaves thrown out toward the giant, its grey bark blotched with lichen. |
 | **Combed laurel** | `laurel` | — | — | The wet face's canopy tree: a laurel heavy with moss, its crown combed toward the giant and its epiphyte gardens thickest on that side. The leaves are a fever tea; the wood, hard and dark, goes down to Iziz. |
+| **East-Scarp Cloud Wax-Palm (Ceroxylon)** | `eh_scarp_wax_palm` | palm heart, palm drupes | `clusters of orange cloud-palm drupes` | Towering NE-curving windward cloud-forest emergent palm whose pale ringed trunk exudes high-melting waterproofing and temple-candle wax. |
 | **Giant** | `treefern` | young croziers (cooked) | — | Its fronds fan toward the giant, longest on that side, so a slope of them looks combed. The croziers are eaten in spring, boiled twice. |
 | **Glass tower** | `glasstower` | young stalk (peeled, bitter) | `generic_fruit_tower_honey` | Makes pallidine in its bracts and roots. Moth larvae that feed on the roots store it; a fungus that infects them works most of it into a milder tonic (wormwick). The wild bees that work its hidden flowers carry it into their honey whole: tower honey, the dangerous version. |
+| **High-Puna Ochre Bolster-Fungoid** | `eh_highland_fungoid` | dried bolster slices | — | Non-emissive pleated high-altitude native bolster fungoid growing around bofedal margins and warm fumarole aprons; dried for altitude-sickness broth. |
 | **Hoar cereus** | `cereus` | fruit | `generic_fruit_cereus` | The white hair is the frost's; the red flowers open toward the giant. |
 | **Thorn cushion** | `thorn` | flowers (in tea) | — | Tapped for its gum: a cut at the root crown weeps a white resin that sets hard. Traded down to the lowlands as a binder for paint and medicine. |
 | **Vigil spike** | `vigil` | heart (famine), nectar | `generic_fruit_vigil_heart` | Flowers once, after decades, all together across a plain; then stands as a dead torch for years. The dry spike burns like a beacon and is lit for festivals. |

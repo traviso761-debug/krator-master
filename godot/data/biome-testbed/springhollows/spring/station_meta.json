@@ -1,0 +1,60 @@
+{
+  "biome": "springhollows",
+  "station": "spring",
+  "source": "biomes/springhollows/PLAN.md (Godot-native cherty-dolomite & purple-red rhyolite-porphyry karst plateau: 26 m3/s mammoth-spring resurgence arch & cypress hollow, Tlila-Wada whitewater shut-in & boat-lift, 18 m sinkhole skylight & 14 m MVT celestine cathedral, saffron terraces, 412-yr Bleach-Scar & +2,570 m Carnelian porphyry sky-island)",
+  "synthetic": "sp_spring",
+  "box": [
+    -360.0,
+    -360.0,
+    360.0,
+    360.0
+  ],
+  "hero_view": {
+    "name": "Cav Ozarks Resurgence \u2014 24 m Dolomite Cave Arch, Cobalt-Sapphire Boil, Bald-Cypress Hollow & Gauge Stela",
+    "pos": [
+      28.0,
+      7.8,
+      -34.0
+    ],
+    "target": [
+      -68.0,
+      2.5,
+      0.0
+    ],
+    "agl": 7.0,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Cav Ozarks Resurgence \u2014 24 m Dolomite Cave Arch, Cobalt-Sapphire Boil, Bald-Cypress Hollow & Gauge Stela",
+      "pos": [
+        28.0,
+        7.8,
+        -34.0
+      ],
+      "target": [
+        -68.0,
+        2.5,
+        0.0
+      ],
+      "agl": 7.0,
+      "wet": false
+    },
+    {
+      "name": "High-Ria Spring Castellum, Karst Thermae & Bald-Cypress Skiff Landing",
+      "pos": [
+        54.0,
+        12.8,
+        -48.0
+      ],
+      "target": [
+        88.0,
+        11.0,
+        -78.0
+      ],
+      "agl": 7.0,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-12"
+}

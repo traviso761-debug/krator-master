@@ -17123,6 +17123,107 @@
   },
   {
     "biome": "ehighlands",
+    "file": "godot/ehighlands/eh_flora_and_landforms.gd",
+    "key": "eh_highland_fungoid",
+    "name": "High-Puna Ochre Bolster-Fungoid",
+    "harvest": {
+      "wood": "none",
+      "edible": "['dried bolster slices']",
+      "medicinal": true,
+      "notes": "Non-emissive pleated high-altitude native bolster fungoid growing around bofedal margins and warm fumarole aprons; dried for altitude-sickness broth.",
+      "fruit": "",
+      "reagent": "altitude tonic extract"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [],
+    "economic_roles": [
+      "fruit-nut",
+      "medicine-physic"
+    ],
+    "trade_goods": [
+      "dried-fruit",
+      "medicine"
+    ],
+    "cargo_props": [
+      "apothecary_antiscurvy_chest",
+      "date_dragonblood_fardel"
+    ],
+    "production_chains": [
+      "apothecary_medicine",
+      "orchard_drying"
+    ]
+  },
+  {
+    "biome": "ehighlands",
+    "file": "godot/ehighlands/eh_flora_and_landforms.gd",
+    "key": "eh_paramo_frailejon",
+    "name": "Paramo Giant-Rosette Frailejon (Espeletia)",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "NE-leaning wool-skirted high-puna and treeline giant rosette; resinous leaves steep into chest-warming cough physic and stuff frost-proof mattresses.",
+      "fruit": "",
+      "reagent": "frailejon terpene resin"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [],
+    "economic_roles": [
+      "medicine-physic"
+    ],
+    "trade_goods": [
+      "medicine"
+    ],
+    "cargo_props": [
+      "apothecary_antiscurvy_chest"
+    ],
+    "production_chains": [
+      "apothecary_medicine"
+    ]
+  },
+  {
+    "biome": "ehighlands",
+    "file": "godot/ehighlands/eh_flora_and_landforms.gd",
+    "key": "eh_scarp_wax_palm",
+    "name": "East-Scarp Cloud Wax-Palm (Ceroxylon)",
+    "harvest": {
+      "wood": "dense palm laths",
+      "edible": "['palm heart', 'palm drupes']",
+      "medicinal": false,
+      "notes": "Towering NE-curving windward cloud-forest emergent palm whose pale ringed trunk exudes high-melting waterproofing and temple-candle wax.",
+      "fruit": "clusters of orange cloud-palm drupes",
+      "reagent": "ceroxylon trunk wax"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [],
+    "economic_roles": [
+      "beverage-brew",
+      "fruit-nut"
+    ],
+    "trade_goods": [
+      "beer",
+      "fruit"
+    ],
+    "cargo_props": [
+      "hopped_ale_pitched_tun",
+      "orchard_citrus_fruit_crate"
+    ],
+    "production_chains": [
+      "brewery_fermentation",
+      "orchard_drying"
+    ]
+  },
+  {
+    "biome": "ehighlands",
     "file": "biomes/ehighlands/src/50-biome-ehigh-species.js",
     "key": "epi",
     "name": "Epiphyte gardens",

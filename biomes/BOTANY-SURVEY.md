@@ -4,10 +4,10 @@ This document synthesizes the comprehensive botanical surveys across all Krator 
 establishing the ecological, economic, alchemical, and craft baselines for the world.
 
 ### Catalogs in this Series:
-- [BOTANY-MEDICINAL-REAGENT-FUEL.md](BOTANY-MEDICINAL-REAGENT-FUEL.md): Complete catalog of **872** medicinal (628), reagent (133), and fuel (364) plants across 77 biomes.
-- [BOTANY-FOOD-CROPS.md](BOTANY-FOOD-CROPS.md): Complete catalog of **124** cultivated crops, **806** wild edibles across 74 biomes, and **72** 3D food pieces.
+- [BOTANY-MEDICINAL-REAGENT-FUEL.md](BOTANY-MEDICINAL-REAGENT-FUEL.md): Complete catalog of **874** medicinal (630), reagent (133), and fuel (364) plants across 77 biomes.
+- [BOTANY-FOOD-CROPS.md](BOTANY-FOOD-CROPS.md): Complete catalog of **124** cultivated crops, **808** wild edibles across 74 biomes, and **72** 3D food pieces.
 - [BOTANY-MISCELLANEOUS-PLANTS.md](BOTANY-MISCELLANEOUS-PLANTS.md): Complete catalog of **1035** utilitarian craft plants across 11 functional domains.
-- [botany_census.json](botany_census.json) & [godot_native_flora.json](godot_native_flora.json): Machine-readable authoritative census of all **1833** botanical species across **78** biomes.
+- [botany_census.json](botany_census.json) & [godot_native_flora.json](godot_native_flora.json): Machine-readable authoritative census of all **1836** botanical species across **78** biomes.
 - Companion zoological & evolutionary catalogs: [FAUNA-CENSUS.md](FAUNA-CENSUS.md), [fauna_census.json](fauna_census.json), and [NATIVE-PHYLOGENY.md](NATIVE-PHYLOGENY.md).
 - Harvest audit tool: `tools/check_botany.py` (enforces tag consistency across JS and Godot flora and auto-updates census during biome builds).
 
@@ -16,9 +16,9 @@ establishing the ecological, economic, alchemical, and craft baselines for the w
 # Part I — Krator Biome Plant Survey: Full Census, Medicinal, Reagent & Fuel Overview
 
 > [!NOTE]
-> Across **78 biomes** equipped with procedural JS and/or Godot-native 5-stage flora systems (`1833` total species):
-> - **Qualifying Medicinal / Reagent / Fuel Flora:** **872 species** across **77 biomes**
-> - **Medicinal Plants:** **628 species**
+> Across **78 biomes** equipped with procedural JS and/or Godot-native 5-stage flora systems (`1836` total species):
+> - **Qualifying Medicinal / Reagent / Fuel Flora:** **874 species** across **77 biomes**
+> - **Medicinal Plants:** **630 species**
 > - **Reagent & Alchemical Plants / Photocatalysts / Siloxanes:** **133 species**
 > - **Fuel Plants (Firewood, Charcoal, Tinder, Torch Resins, Wicks):** **364 species**
 > - **Multi-Role Keystone Species (2+ of M/R/F):** **243 species**
@@ -60,7 +60,7 @@ HV(wood, edible, medicinal, notes, fruit)
 | **`drownlands`** | **29** | 10 | 6 | 6 | 8 | 24 | Refuge-Crown Candelabra Araucaria (Araucaria rulei), Intertidal Brucite-Aragonite Chimney, Golden Sea-Byssus Fan-Mussel (Pinna pectinata) (+26) |
 | **`eastabyss`** | **21** | 12 | 3 | 0 | 2 | 10 | Rope araucaria, Beard oak, Bell-bark (+18) |
 | **`ebadlands`** | **34** | 22 | 15 | 0 | 6 | 17 | Quaking aspen, Brimstone reeds, Bristlecone pine (+31) |
-| **`ehighlands`** | **25** | 8 | 12 | 0 | 6 | 12 | Old man's beard, Combed beech, Bog cushion (+22) |
+| **`ehighlands`** | **28** | 10 | 14 | 0 | 6 | 12 | Old man's beard, Combed beech, Bog cushion (+25) |
 | **`farside`** | **24** | 14 | 3 | 1 | 3 | 8 | Beach morning-glory, Flute-stipe bladder-kelp, Boa kelp (+21) |
 | **`firebliss`** | **21** | 7 | 5 | 0 | 2 | 8 | Ash tussock, Dwarf ash-willow, Dead birds (the gas) (+18) |
 | **`galvanic`** | **18** | 0 | 3 | 12 | 4 | 11 | Brine shunt, Cathode tower, Compass vane (+15) |
@@ -120,7 +120,7 @@ HV(wood, edible, medicinal, notes, fruit)
 | **`veiledmountains`** | **17** | 8 | 14 | 2 | 8 | 15 | Writhing Cloud-Oak (Quercus nubigena), Pendulous Veil-Moss (Selaginella pendula), Bolster Maple (Acer bryophorum) (+14) |
 | **`wouterwall`** | **18** | 5 | 9 | 0 | 1 | 9 | Frost-bench gentian, Spiny cushion-tragacanth, Loess needle-fescue (+15) |
 | **`xanadu`** | **66** | 28 | 23 | 0 | 8 | 31 | Desert rose, Agate pine, Agate tree (+63) |
-| **TOTAL (78 biomes)** | **1833** | **806** | **628** | **133** | **364** | **1035** | *(Synchronized via `tools/check_botany.py`)* |
+| **TOTAL (78 biomes)** | **1836** | **808** | **630** | **133** | **364** | **1035** | *(Synchronized via `tools/check_botany.py`)* |
 
 ---
 
@@ -130,7 +130,7 @@ HV(wood, edible, medicinal, notes, fruit)
 > Krator's nutritional economy operates across three integrated layers (full tables in [BOTANY-FOOD-CROPS.md](BOTANY-FOOD-CROPS.md)):
 > 1. **The Agricultural Simulation Kit (`kits/crops/`)**: **124 cultivated food crops** categorized across **17 functional food buckets** and **5 major food groups** (`Staples: 31`, `Protein & Fat: 16`, `Produce: 53`, `Flavor & Sweetener: 17`, `Beverages: 7`).
 > 2. **Procedural 3D Biome Food Models (`FRUIT.md` / `kits/catalog/`)**: **72 unique 3D models** (`generic_fruit_*`) procedurally instantiated on wild plants and rendered on settlement shelves/stalls.
-> 3. **Wild Edible Biome Flora (`biomes/*/src/` + `godot_native_flora.json`)**: **806 wild food-bearing species** distributed across **74 biomes**.
+> 3. **Wild Edible Biome Flora (`biomes/*/src/` + `godot_native_flora.json`)**: **808 wild food-bearing species** distributed across **74 biomes**.
 
 ```mermaid
 xychart-beta
@@ -172,9 +172,9 @@ xychart-beta
 # Part IV — Botanical Economic Roles, Physical Cargo Props & Production Chains
 
 > [!IMPORTANT]
-> Every one of the **1833 wild botanical species** in [botany_census.json](botany_census.json) (via `tools/check_botany.py`) and all **235 cultivated & wild-harvested crops** in `kits/crops/` (via `CROPS.economyOf(id)`) are wired directly to canonical/regional trade goods, physical `res://data/props/trade/*.glb` cargo containers (`godot/krator/item_catalog.gd` + `cargo_amounts.json`), and downstream settlement production chains.
+> Every one of the **1836 wild botanical species** in [botany_census.json](botany_census.json) (via `tools/check_botany.py`) and all **235 cultivated & wild-harvested crops** in `kits/crops/` (via `CROPS.economyOf(id)`) are wired directly to canonical/regional trade goods, physical `res://data/props/trade/*.glb` cargo containers (`godot/krator/item_catalog.gd` + `cargo_amounts.json`), and downstream settlement production chains.
 
-- **Economically Harvestable Wild Flora**: **1833 / 1833 species** yield at least one trade good mapped to a physical `.glb` container (`71` distinct botanical trade-good keys across `57` physical `.glb` props).
+- **Economically Harvestable Wild Flora**: **1836 / 1836 species** yield at least one trade good mapped to a physical `.glb` container (`71` distinct botanical trade-good keys across `57` physical `.glb` props).
 - **Runtime Lookup APIs**:
   - **JS Crops Kit**: `CROPS.economyOf(cropOrId)` returns `{ roles, goods, props, chains }` across all **235** records (including Wave 1–11 botanical specialties `pycnandra-sap`, `hearth-wax`, `stone-honey`, `wormwick`, `gallows-cord`, `sundew-mucilage`, `smudge-myrtle`, and `mulberry-paper`).
   - **Godot Runtime**: `KratorItemCatalog.shared().good_prop_id(good)`, `instantiate_good(good)`, `instantiate_cargo(good, amount_kg)`, and `cargo_holds(good)` resolve both the 123 canonical macro trade goods and all **86** `REGIONAL_BIOLOGICAL_GOOD_MAP` plant, fungal, and animal goods.
@@ -183,12 +183,12 @@ xychart-beta
 
 | Economic Role | Species Count | Representative Trade Goods & Physical Cargo `.glb` Containers |
 | :--- | :---: | :--- |
-| **`medicine-physic`** | **628** | Regional botanical craft & trade chain |
+| **`medicine-physic`** | **630** | Regional botanical craft & trade chain |
 | **`staple-food`** | **432** | Regional botanical craft & trade chain |
 | **`fuel-charcoal`** | **354** | Regional botanical craft & trade chain |
 | **`timber`** | **350** | Regional botanical craft & trade chain |
-| **`fruit-nut`** | **282** | Regional botanical craft & trade chain |
-| **`beverage-brew`** | **246** | Regional botanical craft & trade chain |
+| **`fruit-nut`** | **284** | Regional botanical craft & trade chain |
+| **`beverage-brew`** | **247** | Regional botanical craft & trade chain |
 | **`ecological-keystone`** | **235** | Regional botanical craft & trade chain |
 | **`weaving-thatch`** | **233** | Regional botanical craft & trade chain |
 | **`fiber-cordage`** | **207** | Regional botanical craft & trade chain |

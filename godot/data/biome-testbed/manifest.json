@@ -1,9 +1,9 @@
 {
   "format": "krator-biome-testbed",
   "version": 1,
-  "generated": "2026-12-12T14:18:22",
-  "biome_count": 72,
-  "station_count": 369,
+  "generated": "2026-12-12T19:34:50",
+  "biome_count": 73,
+  "station_count": 374,
   "biomes": [
     {
       "id": "ancientsvalley",
@@ -22508,6 +22508,371 @@
           "landform": "basalt",
           "stats": {},
           "outcrop_density": 0.24
+        }
+      ]
+    },
+    {
+      "id": "springhollows",
+      "name": "Springhollows",
+      "source": "biomes/springhollows",
+      "default_station": "spring",
+      "region_note": "56,684 km2 cherty-dolomite & purple-red St. Francois rhyolite-porphyry karst plateau (*Sikwingi-Khaloyi*, +996 to +2,570 m, 1.41 to 1.16 atm, 0.75 g, Cfa 1,255-1,510 mm/yr): first-magnitude 26 m3/s cobalt-sapphire artesian mammoth-springs boiling from 24 m dolomite cave arches into bald-cypress & water-tupelo gallery hollows, supercritical Tlila-Wada red-porphyry whitewater shut-ins bypassed by High-Ria counterweight boat-lifts, 18 m collapsed sinkhole fenestre skylights opening into 0.75 g MVT 11-14 m sky-blue celestine megabeam & 23.5 m banded cave-onyx cathedrals, dusk-only 495 nm cyan-jade calcifying tufabryum cave brows & dark-zone fenestreglowmush (strictly zero glow on sunlit glades/knobs), dry-stone saffron/whorl-olive/tea benches, geometric 412-year Ancient defoliant Bleach-Scars, and +2,570 m purple-red porphyry Carnelian Erythrophyll sky-islands.",
+      "sky_preset": {
+        "turbidity": 2.65,
+        "mie": 0.0098,
+        "hour": 14.2,
+        "fog_density": 0.0002,
+        "grass_tint": [
+          0.25,
+          0.44,
+          0.24
+        ]
+      },
+      "stations": [
+        {
+          "id": "fenestre",
+          "name": "Cathedral of the Red Porphyry Vein \u2014 18 m Sinkhole Skylight, 14 m Celestine Megabeams & Cave-Onyx Hall",
+          "summary": "Collapsed 18 m cherty-dolomite sinkhole fenestre (+1,257 m, 1.37 atm, Cfa, interactive day vs dusk 495 nm tufabryum throat glow) pierced by a daylight sunbeam cone into a -26 m walk-in MVT cavern along a purple-red rhyolite porphyry dike: crisscrossing 11-14.3 m sky-blue celestine megacrystal beams, 23.5 m fluted banded cave-onyx columns, honey dogtooth calcite druse, zinc=90 galena seams, a -24.85 m sapphire sump stalked by eyeless 6-limbed alabaster-craws, and a High-Ria calamine-zinc foundry & lapidary assay post.",
+          "source_page": "biomes/springhollows",
+          "world_path": "res://data/biome-testbed/springhollows/fenestre/world.json",
+          "far_terrain_path": "res://data/biome-testbed/springhollows/fenestre/far_terrain.json",
+          "ready": true,
+          "box": [
+            -360.0,
+            -360.0,
+            360.0,
+            360.0
+          ],
+          "hero_view": {
+            "name": "18 m Sinkhole Fern-Fenestre Skylight \u2014 Sunbeam Cone Piercing Into the -26 m Celestine & Cave-Onyx Cathedral",
+            "pos": [
+              -26.0,
+              -3.0,
+              -24.0
+            ],
+            "target": [
+              14.0,
+              -22.5,
+              12.0
+            ],
+            "agl": 7.0,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "18 m Sinkhole Fern-Fenestre Skylight \u2014 Sunbeam Cone Piercing Into the -26 m Celestine & Cave-Onyx Cathedral",
+              "pos": [
+                -26.0,
+                -3.0,
+                -24.0
+              ],
+              "target": [
+                14.0,
+                -22.5,
+                12.0
+              ],
+              "agl": 7.0,
+              "wet": false
+            },
+            {
+              "name": "High-Ria Calamine-Zinc Foundry & Optical Celestine Lapidary Shophouse",
+              "pos": [
+                -82.0,
+                23.6,
+                -64.0
+              ],
+              "target": [
+                -118.0,
+                13.5,
+                -96.0
+              ],
+              "agl": 7.0,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.24,
+          "understory_density": 0.18,
+          "landform": "karst",
+          "stats": {},
+          "outcrop_density": 0.1
+        },
+        {
+          "id": "spring",
+          "name": "Cav Ozarks Mammoth-Spring Resurgence \u2014 24 m Dolomite Cave Arch, Sapphire Boil & Bald-Cypress Hollow",
+          "summary": "First-magnitude 26 m3/s artesian karst resurgence (+996 m, 1.41 atm, Cfa, interactive day vs dusk 495 nm cyan-jade tufabryum arch glow): 95 m tiered cream cherty-dolomite palisade pierced by a 24 m cave mouth & dark hall, cobalt-sapphire artesian boil pool (+0.14 m) stepping over a tufa lip into a meandering bald-cypress & water-tupelo knee-lined spring-run, weeping amber-storax slopes, a purple-red porphyry riffle sill, and the High-Ria spring castellum, karst thermae & skiff boathouse.",
+          "source_page": "biomes/springhollows",
+          "world_path": "res://data/biome-testbed/springhollows/spring/world.json",
+          "far_terrain_path": "res://data/biome-testbed/springhollows/spring/far_terrain.json",
+          "ready": true,
+          "box": [
+            -360.0,
+            -360.0,
+            360.0,
+            360.0
+          ],
+          "hero_view": {
+            "name": "Cav Ozarks Resurgence \u2014 24 m Dolomite Cave Arch, Cobalt-Sapphire Boil, Bald-Cypress Hollow & Gauge Stela",
+            "pos": [
+              28.0,
+              7.8,
+              -34.0
+            ],
+            "target": [
+              -68.0,
+              2.5,
+              0.0
+            ],
+            "agl": 7.0,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Cav Ozarks Resurgence \u2014 24 m Dolomite Cave Arch, Cobalt-Sapphire Boil, Bald-Cypress Hollow & Gauge Stela",
+              "pos": [
+                28.0,
+                7.8,
+                -34.0
+              ],
+              "target": [
+                -68.0,
+                2.5,
+                0.0
+              ],
+              "agl": 7.0,
+              "wet": false
+            },
+            {
+              "name": "High-Ria Spring Castellum, Karst Thermae & Bald-Cypress Skiff Landing",
+              "pos": [
+                54.0,
+                12.8,
+                -48.0
+              ],
+              "target": [
+                88.0,
+                11.0,
+                -78.0
+              ],
+              "agl": 7.0,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.26,
+          "understory_density": 0.18,
+          "landform": "karst",
+          "stats": {},
+          "outcrop_density": 0.08
+        },
+        {
+          "id": "glade",
+          "name": "Cherty-Dolomite & Porphyry Glade \u2014 Arched Chert Natural Bridge, Saffron Terraces & 412-Yr Bleach-Scar",
+          "summary": "Upland Sikwingi-Khaloyi mosaic (+1,107 m, 1.39 atm, Cfa, alias labyrinth): sunny purple-red porphyry & white-chert pine-oak glade, stepped High-Ria dry-stone saffron, whorl-olive & tea terraces with a saffron press & depot, a 14 m karst kipuka spanned by a 15.5 m arched chert-breccia natural bridge over a -14.5 m cave-onyx sump, a geometric 412-year caliche Ancient defoliant Bleach-Scar edged by an active stranglervine & blood-strangler pioneer front, and the ruined Karst-Spring Hydro-Arcology approach.",
+          "source_page": "biomes/springhollows",
+          "world_path": "res://data/biome-testbed/springhollows/glade/world.json",
+          "far_terrain_path": "res://data/biome-testbed/springhollows/glade/far_terrain.json",
+          "ready": true,
+          "box": [
+            -360.0,
+            -360.0,
+            360.0,
+            360.0
+          ],
+          "hero_view": {
+            "name": "Onyx Kipuka & 15.5 m Arched Chert-Breccia Natural Bridge Below the Red-Porphyry Pine Glade",
+            "pos": [
+              -16.0,
+              22.4,
+              -54.0
+            ],
+            "target": [
+              -38.0,
+              -12.6,
+              -28.0
+            ],
+            "agl": 7.0,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Onyx Kipuka & 15.5 m Arched Chert-Breccia Natural Bridge Below the Red-Porphyry Pine Glade",
+              "pos": [
+                -16.0,
+                22.4,
+                -54.0
+              ],
+              "target": [
+                -38.0,
+                -12.6,
+                -28.0
+              ],
+              "agl": 7.0,
+              "wet": false
+            },
+            {
+              "name": "412-Year Ancient Defoliant Caliche Bleach-Scar & Active Stranglervine Pioneer Front",
+              "pos": [
+                -88.0,
+                16.4,
+                62.0
+              ],
+              "target": [
+                -148.0,
+                12.7,
+                112.0
+              ],
+              "agl": 7.0,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.22,
+          "understory_density": 0.16,
+          "landform": "karst",
+          "stats": {},
+          "outcrop_density": 0.1
+        },
+        {
+          "id": "porphyryrelict",
+          "name": "High Red-Porphyry Carnelian Sky-Island (+2,570 m) \u2014 Erythrophyll Crown, Inert Mist-Pylon & Stone Atelier",
+          "summary": "NE Ozark purple-red rhyolite porphyry bornhardt knob (+2,570 m, 1.16 atm, Cfa, strictly zero bioluminescence day or night) rising +35 m above chinkapin-oak dolomite hollows: spheroidal red-porphyry tors crowned above +15.5 m by a relict ruby-crimson Carnelian Erythrophyll enclave (carnelian_organpipe, erythra_veil, agate_window, blood_strangler), an inert zero-glow Ancient ecof_mist_pylon in the lower hollow beside a clear contact spring tarn, and a High-Ria imperial porphyry stone atelier & quarry shack.",
+          "source_page": "biomes/springhollows",
+          "world_path": "res://data/biome-testbed/springhollows/porphyryrelict/world.json",
+          "far_terrain_path": "res://data/biome-testbed/springhollows/porphyryrelict/far_terrain.json",
+          "ready": true,
+          "box": [
+            -360.0,
+            -360.0,
+            360.0,
+            360.0
+          ],
+          "hero_view": {
+            "name": "High Red-Porphyry Sky-Island (+2,570 m) \u2014 Crimson Carnelian Erythrophyll Crown Above Dolomite Oak Hollows",
+            "pos": [
+              -48.0,
+              30.8,
+              -36.0
+            ],
+            "target": [
+              12.0,
+              36.9,
+              8.0
+            ],
+            "agl": 7.0,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "High Red-Porphyry Sky-Island (+2,570 m) \u2014 Crimson Carnelian Erythrophyll Crown Above Dolomite Oak Hollows",
+              "pos": [
+                -48.0,
+                30.8,
+                -36.0
+              ],
+              "target": [
+                12.0,
+                36.9,
+                8.0
+              ],
+              "agl": 7.0,
+              "wet": false
+            },
+            {
+              "name": "Inert Ancient Defoliant Mist-Pylon & Dolomite-Contact Sapphire Spring Tarn",
+              "pos": [
+                -36.0,
+                38.7,
+                -8.0
+              ],
+              "target": [
+                -68.0,
+                9.2,
+                14.0
+              ],
+              "agl": 7.0,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.18,
+          "understory_density": 0.15,
+          "landform": "tor",
+          "stats": {},
+          "outcrop_density": 0.12
+        },
+        {
+          "id": "shutin",
+          "name": "Tlila-Wada Red-Porphyry Shut-In Gorge \u2014 Supercritical Whitewater Chute, Spheroidal Tors & Boat-Lift Hall",
+          "summary": "Strike-aligned purple-red St. Francois rhyolite porphyry dike (+1,480 m, 1.33 atm, Cfa, strictly zero bioluminescence) pinching the 84 m calm dolomite Tlila-Wada reach (+6.25 m) into an 18 m polished red-porphyry supercritical whitewater chute (195 m3/s, Froude >= 1.15) plunging to a +0.20 m emerald pool: 20 spheroidally weathered red-porphyry tors colonized strictly by edaphic porphyry-pines, collared porphyry lizards, stepped saffron/olive benches, and the High-Ria counterweight boat-lift hall & wharf.",
+          "source_page": "biomes/springhollows",
+          "world_path": "res://data/biome-testbed/springhollows/shutin/world.json",
+          "far_terrain_path": "res://data/biome-testbed/springhollows/shutin/far_terrain.json",
+          "ready": true,
+          "box": [
+            -360.0,
+            -360.0,
+            360.0,
+            360.0
+          ],
+          "hero_view": {
+            "name": "Tlila-Wada Purple-Red Porphyry Shut-In \u2014 Supercritical Whitewater Chute, Spheroidal Tors & Porphyry Pines",
+            "pos": [
+              -52.0,
+              57.2,
+              -42.0
+            ],
+            "target": [
+              12.0,
+              4.9,
+              2.0
+            ],
+            "agl": 7.0,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Tlila-Wada Purple-Red Porphyry Shut-In \u2014 Supercritical Whitewater Chute, Spheroidal Tors & Porphyry Pines",
+              "pos": [
+                -52.0,
+                57.2,
+                -42.0
+              ],
+              "target": [
+                12.0,
+                4.9,
+                2.0
+              ],
+              "agl": 7.0,
+              "wet": false
+            },
+            {
+              "name": "High-Ria Counterweight Boat-Lift Bypass Hall, Wharf & Dry-Stone Saffron Benches",
+              "pos": [
+                -26.0,
+                49.3,
+                -68.0
+              ],
+              "target": [
+                8.0,
+                19.3,
+                -108.0
+              ],
+              "agl": 7.0,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.2,
+          "understory_density": 0.16,
+          "landform": "tor",
+          "stats": {},
+          "outcrop_density": 0.12
         }
       ]
     },

@@ -68,6 +68,7 @@ const McRegionLookScript := preload("res://matronscoast/mc_region_look.gd")
 const ShRegionLookScript := preload("res://shroudhills/sh_region_look.gd")
 const DdRegionLookScript := preload("res://doubledelta/dd_region_look.gd")
 const EhRegionLookScript := preload("res://ehighlands/eh_region_look.gd")
+const SpRegionLookScript := preload("res://springhollows/sp_region_look.gd")
 const AncientShipHulks := preload("res://krator/ancient_ship_hulks.gd")
 const MicroFaunaScript := preload("res://krator/micro_fauna.gd")
 const BT_GROUND_SHADER := preload("res://shaders/biome_testbed_ground.gdshader")
@@ -140,6 +141,7 @@ var mc_region_pass: Node3D = null
 var sh_region_pass: Node3D = null
 var dd_region_pass: Node3D = null
 var eh_region_pass: Node3D = null
+var sp_region_pass: Node3D = null
 var _cli_ar_overlay := false
 var _cli_db_overlay := false
 var _cli_sc_overlay := false
@@ -589,6 +591,10 @@ func _setup_passes() -> void:
 	eh_region_pass.name = "EhRegionLookPass"
 	add_child(eh_region_pass)
 
+	sp_region_pass = SpRegionLookScript.new()
+	sp_region_pass.name = "SpringhollowsRegionLookPass"
+	add_child(sp_region_pass)
+
 	ar_overlay_pass = ArOverlayPassScript.new()
 	ar_overlay_pass.name = "ArOverlayPass"
 	add_child(ar_overlay_pass)
@@ -770,6 +776,8 @@ func _find_station(b: Dictionary, sid_or_idx: String) -> Dictionary:
 			sid_or_idx = "bioherm"
 		elif sid_or_idx == "scour":
 			sid_or_idx = "bitumen"
+	elif str(b.get("id", "")) == "springhollows":
+		sid_or_idx = SpRegionLookScript.resolve_station_alias(sid_or_idx)
 	if sid_or_idx != "":
 		for s_v: Variant in sts:
 			if s_v is Dictionary and str((s_v as Dictionary).get("id", "")) == sid_or_idx:
@@ -1045,6 +1053,18 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 		if dd_cam.has("eye") and dd_cam.has("target"):
 			eye_v = dd_cam["eye"]
 			tgt_v = dd_cam["target"]
+			used_curated = true
+	elif EhRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_EH_PASS") != "0":
+		var eh_cam := EhRegionLookScript.curated_hero_override(current_station_id, sampler)
+		if eh_cam.has("eye") and eh_cam.has("target"):
+			eye_v = eh_cam["eye"]
+			tgt_v = eh_cam["target"]
+			used_curated = true
+	elif SpRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_SP_PASS") != "0":
+		var sp_cam := SpRegionLookScript.curated_hero_override(current_station_id, sampler)
+		if sp_cam.has("eye") and sp_cam.has("target"):
+			eye_v = sp_cam["eye"]
+			tgt_v = sp_cam["target"]
 			used_curated = true
 	if HgThermosynthScript.handles_station(current_biome_id, current_station_id) and OS.get_environment("KRATOR_HG_PASS") != "0":
 		var hg_cam := HgThermosynthScript.curated_hero_override(current_biome_id, current_station_id, sampler)
@@ -1542,14 +1562,28 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 		if EhRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_EH_PASS") != "0":
 			_dirty_passes["eh_region_pass"] = true
 			var ehst: Dictionary = eh_region_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler, cam, hazard_world)
-			print("eh_region_look (%s/%s): guild=%s, %d fauna (%d sp), %d trade" % [
+			print("eh_region_look (%s/%s): guild=%s, %d trees, %d understory (dot_giant=%.2f), %d landforms, %d structures, %d fauna (%d sp), %d trade, %d hazards" % [
 				current_biome_id, current_station_id,
 				str(ehst.get("guild", "")),
+				int(ehst.get("trees", 0)), int(ehst.get("understory", 0)), float(ehst.get("mean_lean_dot_giant", 0.0)),
+				int(ehst.get("landforms", 0)), int(ehst.get("structures", 0)),
 				int(ehst.get("fauna_total", 0)), int(ehst.get("fauna_species", 0)),
-				int(ehst.get("trade_cargo_placed", 0))
+				int(ehst.get("trade_cargo_placed", 0)), int(ehst.get("hazards", 0))
 			])
 		else:
 			_recycle_inactive_pass("eh_region_pass", EhRegionLookScript, "EhRegionLookPass")
+	if sp_region_pass != null:
+		if SpRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_SP_PASS") != "0":
+			_dirty_passes["sp_region_pass"] = true
+			var spst: Dictionary = sp_region_pass.call("apply_station", world_root, current_station_id, sampler, hazard_world)
+			print("sp_region_look (%s/%s): %d trees, %d understory, %d landforms, %d structures, %d fauna, %d trade, %d hazards" % [
+				current_biome_id, current_station_id,
+				int(spst.get("trees", 0)), int(spst.get("understory", 0)),
+				int(spst.get("landforms", 0)), int(spst.get("structures", 0)),
+				int(spst.get("fauna", 0)), int(spst.get("trade_goods", 0)), int(spst.get("hazards", 0))
+			])
+		else:
+			_recycle_inactive_pass("sp_region_pass", SpRegionLookScript, "SpringhollowsRegionLookPass")
 	if current_biome_id == "batteredisle" and current_station_id == "rampart" and world_root != null and sampler != null:
 		# Rare Far-Inland Megatsunami-Castaway Ancient Ship Hulk on Battered Isle's +38 m WNW Rampart bench (below +56 m trimline!)
 		AncientShipHulks.place_tsunami_inland_castaway_hulk(
@@ -1594,6 +1628,7 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 		"northern-hyperjungle", "savage-hyperjungle", "k-guilin", "nwbay", "swbay", "ringisles",
 		"leucoxene", "batteredisle", "godstep", "ancientsvalley",
 		"matronscoast", "shroudhills", "doubledelta",
+		"springhollows", "ehighlands",
 	]
 	if not owns_dedicated_landforms:
 		landform_pass.call("bind", sampler, station_center)
@@ -1601,7 +1636,7 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 	grass_pass.call("bind", sampler, cam)
 	landform_pass.visible = landforms_visible and (not is_ug) and (not owns_dedicated_landforms)
 	understory_pass.visible = (cohorts_visible or understory_visible) and (not is_ug) and (not owns_dedicated_landforms)
-	grass_pass.visible = grass_visible and (not is_ug) and not (current_biome_id in ["cut", "outlands", "leucoxene", "ancientsvalley", "matronscoast", "shroudhills", "doubledelta"]) and not (current_biome_id == "godstep" and current_station_id == "redlands")
+	grass_pass.visible = grass_visible and (not is_ug) and not (current_biome_id in ["cut", "outlands", "leucoxene", "ancientsvalley", "matronscoast", "shroudhills", "doubledelta"]) and not (current_biome_id == "godstep" and current_station_id == "redlands") and not (current_biome_id == "ehighlands" and current_station_id == "lesser") and not (current_biome_id == "springhollows" and current_station_id == "fenestre")
 	if micro_fauna_pass != null:
 		micro_fauna_pass.call("setup_for_biome_station", current_biome_id, sampler)
 		micro_fauna_pass.visible = micro_fauna_visible and (not is_ug)
@@ -3440,6 +3475,15 @@ func _apply_biome_sky(b_rec: Dictionary) -> void:
 		KratorWeather.apply({"weather": 0.56, "wet": 0.16, "aridity": 0.05})
 	elif bid == "doubledelta":
 		KratorWeather.apply({"weather": 0.53, "wet": 0.12, "aridity": 0.12})
+	elif bid == "springhollows":
+		KratorWeather.apply({"weather": 0.55, "wet": 0.15 if current_station_id in ["spring", "shutin", "fenestre"] else 0.08, "aridity": 0.08})
+	elif bid == "ehighlands":
+		if current_station_id in ["face", "mixed", "montane"]:
+			KratorWeather.apply({"weather": 0.56, "wet": 0.16, "aridity": 0.08})
+		elif current_station_id == "lesser":
+			KratorWeather.apply({"weather": 0.45, "wet": 0.02, "aridity": 0.72})
+		else:
+			KratorWeather.apply({"weather": 0.48, "wet": 0.04, "aridity": 0.52})
 	else:
 		KratorWeather.apply({"weather": 0.50, "wet": 0.05, "aridity": 0.30})
 	sky._update()
@@ -3521,6 +3565,10 @@ func _refresh_station_ui(station_center: Vector3) -> void:
 		pois.append_array(ShRegionLookScript.extra_station_pois(current_station_id, sampler))
 	if DdRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_DD_PASS") != "0":
 		pois.append_array(DdRegionLookScript.extra_station_pois(current_station_id, sampler))
+	if EhRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_EH_PASS") != "0":
+		pois.append_array(EhRegionLookScript.extra_station_pois(current_station_id, sampler))
+	if SpRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_SP_PASS") != "0":
+		pois.append_array(SpRegionLookScript.extra_station_pois(current_station_id, sampler))
 	if HgThermosynthScript.handles_station(current_biome_id, current_station_id) and OS.get_environment("KRATOR_HG_PASS") != "0":
 		pois.append_array(HgThermosynthScript.extra_station_pois(current_biome_id, current_station_id, sampler))
 	if NwRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_NW_PASS") != "0":
@@ -3820,6 +3868,10 @@ func _apply_exported_flora_visibility() -> void:
 		sh_region_pass.visible = exported_flora_visible
 	if dd_region_pass != null and DdRegionLookScript.handles_biome(current_biome_id):
 		dd_region_pass.visible = exported_flora_visible
+	if eh_region_pass != null and EhRegionLookScript.handles_biome(current_biome_id):
+		eh_region_pass.visible = exported_flora_visible
+	if sp_region_pass != null and SpRegionLookScript.handles_biome(current_biome_id):
+		sp_region_pass.visible = exported_flora_visible
 	if ar_overlay_pass != null and ArOverlayPassScript.handles_station(current_biome_id, current_station_id, _cli_ar_overlay):
 		ar_overlay_pass.visible = exported_flora_visible
 	if world_root == null:
@@ -3971,7 +4023,7 @@ func _combined_ecology_counts() -> Dictionary:
 		tr_region_pass, gc_region_pass, rp_region_pass, gs_region_pass, ns_region_pass,
 		db_region_pass, sc_region_pass, no_region_pass, cut_region_pass, wr_region_pass,
 		na_region_pass, ol_region_pass, lx_region_pass, bi_region_pass, gp_region_pass, av_region_pass,
-		mc_region_pass, sh_region_pass, dd_region_pass,
+		mc_region_pass, sh_region_pass, dd_region_pass, eh_region_pass, sp_region_pass,
 	]:
 		if p_node == null:
 			continue
@@ -4381,6 +4433,10 @@ func _apply_batch_job(job: Dictionary) -> void:
 		sh_region_pass.call("set_shroud_ant_mode", str(job.get("shroud_ant_mode", "peaceful")))
 	if dd_region_pass != null and DdRegionLookScript.handles_biome(current_biome_id):
 		dd_region_pass.call("set_surge_mode", str(job.get("surge_mode", "calm")))
+	if sp_region_pass != null and SpRegionLookScript.handles_biome(current_biome_id):
+		sp_region_pass.call("set_cave_glow_mode", str(job.get("cave_glow_mode", "auto")))
+	if eh_region_pass != null and EhRegionLookScript.handles_biome(current_biome_id):
+		eh_region_pass.call("_sync_diurnal_optics")
 	if ar_overlay_pass != null and job.has("ar_overlay"):
 		ar_overlay_pass.set("force_overlay", bool(job["ar_overlay"]))
 		if bool(job["ar_overlay"]) and current_biome_id != "arachnoids":
@@ -4504,6 +4560,10 @@ func _apply_batch_job(job: Dictionary) -> void:
 			sh_region_pass.call("set_shroud_ant_mode", str(job.get("shroud_ant_mode", "peaceful")))
 		if dd_region_pass != null and DdRegionLookScript.handles_biome(current_biome_id):
 			dd_region_pass.call("set_surge_mode", str(job.get("surge_mode", "calm")))
+		if sp_region_pass != null and SpRegionLookScript.handles_biome(current_biome_id):
+			sp_region_pass.call("set_cave_glow_mode", str(job.get("cave_glow_mode", "auto")))
+		if eh_region_pass != null and EhRegionLookScript.handles_biome(current_biome_id):
+			eh_region_pass.call("_sync_diurnal_optics")
 		if db_overlay_pass != null and job.has("db_overlay"):
 			db_overlay_pass.set("force_overlay", bool(job["db_overlay"]))
 			if bool(job["db_overlay"]) and current_biome_id != "dambasins":

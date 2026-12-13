@@ -476,6 +476,48 @@
     }
   },
   {
+    "biome": "ehighlands",
+    "file": "godot/ehighlands/eh_flora_and_landforms.gd",
+    "key": "eh_highland_fungoid",
+    "name": "High-Puna Ochre Bolster-Fungoid",
+    "harvest": {
+      "wood": "none",
+      "edible": "['dried bolster slices']",
+      "medicinal": true,
+      "notes": "Non-emissive pleated high-altitude native bolster fungoid growing around bofedal margins and warm fumarole aprons; dried for altitude-sickness broth.",
+      "fruit": "",
+      "reagent": "altitude tonic extract"
+    }
+  },
+  {
+    "biome": "ehighlands",
+    "file": "godot/ehighlands/eh_flora_and_landforms.gd",
+    "key": "eh_paramo_frailejon",
+    "name": "Paramo Giant-Rosette Frailejon (Espeletia)",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "NE-leaning wool-skirted high-puna and treeline giant rosette; resinous leaves steep into chest-warming cough physic and stuff frost-proof mattresses.",
+      "fruit": "",
+      "reagent": "frailejon terpene resin"
+    }
+  },
+  {
+    "biome": "ehighlands",
+    "file": "godot/ehighlands/eh_flora_and_landforms.gd",
+    "key": "eh_scarp_wax_palm",
+    "name": "East-Scarp Cloud Wax-Palm (Ceroxylon)",
+    "harvest": {
+      "wood": "dense palm laths",
+      "edible": "['palm heart', 'palm drupes']",
+      "medicinal": false,
+      "notes": "Towering NE-curving windward cloud-forest emergent palm whose pale ringed trunk exudes high-melting waterproofing and temple-candle wax.",
+      "fruit": "clusters of orange cloud-palm drupes",
+      "reagent": "ceroxylon trunk wax"
+    }
+  },
+  {
     "biome": "godshearth",
     "file": "godot/godshearth/gh_hearth_flora.gd",
     "key": "bobbysock_ghost",

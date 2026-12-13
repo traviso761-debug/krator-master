@@ -1,7 +1,7 @@
 # Krator Comprehensive Biome Survey: Medicinal, Reagent & Fuel Plants
 
 > [!NOTE]
-> This survey covers all procedural JS and Godot-elaborated biomes in Krator (`biomes/botany_census.json` + `biomes/godot_native_flora.json`). Across **78 biomes** (1833 total catalogued flora species), **77 biomes** yield **872 distinct species** qualifying as **Medicinal (628)**, **Reagent (133)**, or **Fuel (364)**, including **243 multi-role keystone species**.
+> This survey covers all procedural JS and Godot-elaborated biomes in Krator (`biomes/botany_census.json` + `biomes/godot_native_flora.json`). Across **78 biomes** (1836 total catalogued flora species), **77 biomes** yield **874 distinct species** qualifying as **Medicinal (630)**, **Reagent (133)**, or **Fuel (364)**, including **243 multi-role keystone species**.
 
 ## Executive Survey & Architecture
 
@@ -39,7 +39,7 @@ HV(wood, edible, medicinal, notes, fruit)
 | **`drownlands`** | 29 | **14** | 6 | 6 | 8 | Refuge-Crown Candelabra Araucaria (Araucaria rulei) (F), Intertidal Brucite-Aragonite Chimney (M/R), Pneumatophore Grey-Mangrove (Avicennia marina) (F), +11 more |
 | **`eastabyss`** | 21 | **3** | 3 | 0 | 2 | Beard oak (F/M), Bell-bark (M), Shelf umbrella-tree (F/M) |
 | **`ebadlands`** | 34 | **15** | 15 | 0 | 6 | Quaking aspen (M), Red buckwheat (M), Fremont cottonwood (F/M), +12 more |
-| **`ehighlands`** | 25 | **13** | 12 | 0 | 6 | Old man's beard (M), Combed beech (F), Poured cushion (F/M), +10 more |
+| **`ehighlands`** | 28 | **15** | 14 | 0 | 6 | Old man's beard (M), Combed beech (F), Poured cushion (F/M), +12 more |
 | **`farside`** | 24 | **5** | 3 | 1 | 3 | Beach morning-glory (M), Spray-rock samphire (R), Wind-sheared strand she-oak (F), +2 more |
 | **`firebliss`** | 21 | **7** | 5 | 0 | 2 | Ash tussock (F), Dwarf ash-willow (M), Ash-slope mountain sorrel (M), +4 more |
 | **`galvanic`** | 18 | **13** | 3 | 12 | 4 | Brine shunt (F), Cathode tower (R), Compass vane (R), +10 more |
@@ -98,7 +98,7 @@ HV(wood, edible, medicinal, notes, fruit)
 | **`veiledmountains`** | 17 | **17** | 14 | 2 | 8 | Writhing Cloud-Oak (Quercus nubigena) (F), Pendulous Veil-Moss (Selaginella pendula) (M), Bolster Maple (Acer bryophorum) (F), +14 more |
 | **`wouterwall`** | 18 | **9** | 9 | 0 | 1 | Frost-bench gentian (M), Spiny cushion-tragacanth (F/M), Hayrant ridge-thyme (M), +6 more |
 | **`xanadu`** | 66 | **26** | 23 | 0 | 8 | Desert rose (M), Agate pine (F/M), Strawberry tree (F), +23 more |
-| **TOTAL (77 biomes)** | **1833** | **872** | **628** | **133** | **364** | *(Full JS + Godot botanical census)* |
+| **TOTAL (77 biomes)** | **1836** | **874** | **630** | **133** | **364** | *(Full JS + Godot botanical census)* |
 
 ---
 
@@ -818,7 +818,7 @@ Species simultaneously providing multiple survival utilities (Medicinal, Fuel, a
 | **Utah juniper** | `juniper` | `Fuel` `Medicinal` | **Wood/Yield:** fence posts, fuel<br>**Edible:** berries (as a spice) | The dusty blue berries season meat and brew; the shredded bark is tinder and cradle-board padding. |
 
 ### Biome: `ehighlands`
-*Total qualifying species: **13** (Medicinal: 12, Reagent: 0, Fuel: 6)*
+*Total qualifying species: **15** (Medicinal: 14, Reagent: 0, Fuel: 6)*
 
 | Common Name | Key | Utility Roles | Harvest Details | Notes & Applications |
 | :--- | :--- | :--- | :--- | :--- |
@@ -828,7 +828,9 @@ Species simultaneously providing multiple survival utilities (Medicinal, Fuel, a
 | **Epiphyte gardens** | `epi` | `Medicinal` | **Wood/Yield:** none | Orchids, ferns and mosses on every limb, thickest on the side that faces the giant. |
 | **Gentian** | `gentian` | `Medicinal` | **Wood/Yield:** none | — |
 | **Glass tower** | `glasstower` | `Medicinal` | **Wood/Yield:** none<br>**Edible:** young stalk (peeled, bitter) | Makes pallidine in its bracts and roots. Moth larvae that feed on the roots store it; a fungus that infects them works most of it into a milder tonic (wormwick). The wild bees that work its hidden flowers carry it into their honey whole: tower honey, the dangerous version. |
+| **High-Puna Ochre Bolster-Fungoid** | `eh_highland_fungoid` | `Medicinal` | **Wood/Yield:** none<br>**Edible:** dried bolster slices | Non-emissive pleated high-altitude native bolster fungoid growing around bofedal margins and warm fumarole aprons; dried for altitude-sickness broth. |
 | **Old man's beard** | `beard` | `Medicinal` | **Wood/Yield:** none | Hangs from every limb in the cloud: an antiseptic dressing. |
+| **Paramo Giant-Rosette Frailejon (Espeletia)** | `eh_paramo_frailejon` | `Medicinal` | **Wood/Yield:** none | NE-leaning wool-skirted high-puna and treeline giant rosette; resinous leaves steep into chest-warming cough physic and stuff frost-proof mattresses. |
 | **Poured cushion** | `cushion` | `Fuel` `Medicinal` | **Wood/Yield:** fuel (resin) | Cut and dried it burns hot with a resin smoke; a cushion takes a lifetime to grow a hand's depth, so the clans that cut them are cursed by the ones that do not. The resin is a salve for frostbite. |
 | **Ragbark** | `ragbark` | `Fuel` `Medicinal` | **Wood/Yield:** fuel, carving | The bark peels in a hundred papery layers: a winter coat for the tree, kindling and writing paper for people. |
 | **Snow wool** | `snowwool` | `Medicinal` | **Wood/Yield:** none | Fist-sized cones of white wool, the last plant below the snow. Moths sleep in the wool at night. |

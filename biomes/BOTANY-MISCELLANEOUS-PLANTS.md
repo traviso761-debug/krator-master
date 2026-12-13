@@ -1,7 +1,7 @@
 # Krator Master Catalog: Miscellaneous & Utilitarian Flora
 
 > [!NOTE]
-> This catalog documents **1035 distinct botanical species** across Krator's **78 JS and Godot biomes** (`1833` total species in `biomes/botany_census.json`) that yield specialized utilitarian craft, architectural, industrial, lighting, and prospecting goods across **11 functional utility domains**.
+> This catalog documents **1035 distinct botanical species** across Krator's **78 JS and Godot biomes** (`1836` total species in `biomes/botany_census.json`) that yield specialized utilitarian craft, architectural, industrial, lighting, and prospecting goods across **11 functional utility domains**.
 
 ## Textiles, Cordage & Bast (233 species)
 *Fibers for textile weaving, rope-making, bast cords, rigging, coir, and soft insulation stuffing*

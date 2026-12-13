@@ -5,7 +5,7 @@
     "kits_fauna_species": 216,
     "godot_and_extra_species": 233,
     "total_biomes_audited": 84,
-    "godot_manifest_biomes": 72,
+    "godot_manifest_biomes": 73,
     "by_origin": {
       "ancient_machine_or_anomaly": 6,
       "native_aeromedusa": 3,
@@ -306,10 +306,10 @@
       "biomes": [
         "springhollows"
       ],
-      "godot_biomes": [],
-      "js_biomes": [
+      "godot_biomes": [
         "springhollows"
       ],
+      "js_biomes": [],
       "basins": [
         "ne_tepui_carnelian_frontier"
       ],
@@ -327,7 +327,7 @@
       },
       "yields_summary": "pearlescent cave-chitin/osteoderm (`reagent`)",
       "production_chain_and_cargo": "Indicates unpolluted artesian drinking aquifers in Springhollows.",
-      "implementation_status": "js_kit_only"
+      "implementation_status": "godot_and_js"
     },
     {
       "key": "alpaca",
@@ -3093,10 +3093,10 @@
       "biomes": [
         "springhollows"
       ],
-      "godot_biomes": [],
-      "js_biomes": [
+      "godot_biomes": [
         "springhollows"
       ],
+      "js_biomes": [],
       "basins": [
         "ne_tepui_carnelian_frontier"
       ],
@@ -3114,7 +3114,7 @@
       },
       "yields_summary": "roast game `meat` (3.4 kg), tail `feathers` (0.18 kg), `eggs` (9/yr)",
       "production_chain_and_cargo": "Prized autumn mast-fattened table bird of the Ozark-karst hollows.",
-      "implementation_status": "js_kit_only"
+      "implementation_status": "godot_and_js"
     },
     {
       "key": "chordmoth",
@@ -5149,10 +5149,10 @@
       "biomes": [
         "springhollows"
       ],
-      "godot_biomes": [],
-      "js_biomes": [
+      "godot_biomes": [
         "springhollows"
       ],
+      "js_biomes": [],
       "basins": [
         "ne_tepui_carnelian_frontier"
       ],
@@ -5170,7 +5170,7 @@
       },
       "yields_summary": "sticky cave-silk threads",
       "production_chain_and_cargo": "Explains *why* `tufabryum` evolved `495 nm` dusk bioluminescence (strict audience-dispersal law!).",
-      "implementation_status": "js_kit_only"
+      "implementation_status": "godot_and_js"
     },
     {
       "key": "fin-mouse",
@@ -11323,10 +11323,10 @@
       "biomes": [
         "springhollows"
       ],
-      "godot_biomes": [],
-      "js_biomes": [
+      "godot_biomes": [
         "springhollows"
       ],
+      "js_biomes": [],
       "basins": [
         "ne_tepui_carnelian_frontier"
       ],
@@ -11344,7 +11344,7 @@
       },
       "yields_summary": "vivid turquoise skin-scales (local charm)",
       "production_chain_and_cargo": "Sprints upright across waterfall boulders.",
-      "implementation_status": "js_kit_only"
+      "implementation_status": "godot_and_js"
     },
     {
       "key": "prism-skimmer",
@@ -13523,10 +13523,10 @@
       "biomes": [
         "springhollows"
       ],
-      "godot_biomes": [],
-      "js_biomes": [
+      "godot_biomes": [
         "springhollows"
       ],
+      "js_biomes": [],
       "basins": [
         "ne_tepui_carnelian_frontier"
       ],
@@ -13544,7 +13544,7 @@
       },
       "yields_summary": "silver-blue crest `feathers` (0.03 kg)",
       "production_chain_and_cargo": "Flashes down sapphire karst runs.",
-      "implementation_status": "js_kit_only"
+      "implementation_status": "godot_and_js"
     },
     {
       "key": "silicagrazer",
@@ -14217,10 +14217,10 @@
       "biomes": [
         "springhollows"
       ],
-      "godot_biomes": [],
-      "js_biomes": [
+      "godot_biomes": [
         "springhollows"
       ],
+      "js_biomes": [],
       "basins": [
         "ne_tepui_carnelian_frontier"
       ],
@@ -14238,7 +14238,7 @@
       },
       "yields_summary": "protected spring-guardian; skin mucus `medicine`",
       "production_chain_and_cargo": "Thrives in constant +18 °C hyper-oxygenated karst resurgences.",
-      "implementation_status": "js_kit_only"
+      "implementation_status": "godot_and_js"
     },
     {
       "key": "stack_crawler",
@@ -18228,8 +18228,8 @@
     {
       "biome": "springhollows",
       "basin": "ne_tepui_carnelian_frontier",
-      "in_godot_manifest": false,
-      "godot_stations": 0,
+      "in_godot_manifest": true,
+      "godot_stations": 5,
       "species_count": 6,
       "species_keys": [
         "alabastercraw",

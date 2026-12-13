@@ -5495,6 +5495,76 @@ BIOME_CATALOG: list[dict[str, Any]] = [
             },
         ],
     },
+    {
+        "id": "springhollows",
+        "name": "Springhollows",
+        "source": "biomes/springhollows",
+        "default_station": "spring",
+        "region_note": "56,684 km2 cherty-dolomite & purple-red St. Francois rhyolite-porphyry karst plateau (*Sikwingi-Khaloyi*, +996 to +2,570 m, 1.41 to 1.16 atm, 0.75 g, Cfa 1,255-1,510 mm/yr): first-magnitude 26 m3/s cobalt-sapphire artesian mammoth-springs boiling from 24 m dolomite cave arches into bald-cypress & water-tupelo gallery hollows, supercritical Tlila-Wada red-porphyry whitewater shut-ins bypassed by High-Ria counterweight boat-lifts, 18 m collapsed sinkhole fenestre skylights opening into 0.75 g MVT 11-14 m sky-blue celestine megabeam & 23.5 m banded cave-onyx cathedrals, dusk-only 495 nm cyan-jade calcifying tufabryum cave brows & dark-zone fenestreglowmush (strictly zero glow on sunlit glades/knobs), dry-stone saffron/whorl-olive/tea benches, geometric 412-year Ancient defoliant Bleach-Scars, and +2,570 m purple-red porphyry Carnelian Erythrophyll sky-islands.",
+        "sky_preset": {"turbidity": 2.65, "mie": 0.0098, "hour": 14.2, "fog_density": 0.00020, "grass_tint": [0.25, 0.44, 0.24]},
+        "stations": [
+            {
+                "id": "fenestre",
+                "name": "Cathedral of the Red Porphyry Vein — 18 m Sinkhole Skylight, 14 m Celestine Megabeams & Cave-Onyx Hall",
+                "synthetic": "sp_fenestre",
+                "summary": "Collapsed 18 m cherty-dolomite sinkhole fenestre (+1,257 m, 1.37 atm, Cfa, interactive day vs dusk 495 nm tufabryum throat glow) pierced by a daylight sunbeam cone into a -26 m walk-in MVT cavern along a purple-red rhyolite porphyry dike: crisscrossing 11-14.3 m sky-blue celestine megacrystal beams, 23.5 m fluted banded cave-onyx columns, honey dogtooth calcite druse, zinc=90 galena seams, a -24.85 m sapphire sump stalked by eyeless 6-limbed alabaster-craws, and a High-Ria calamine-zinc foundry & lapidary assay post.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.24,
+                "understory_density": 0.18,
+                "landform": "karst",
+                "outcrop_density": 0.10,
+            },
+            {
+                "id": "glade",
+                "name": "Cherty-Dolomite & Porphyry Glade — Arched Chert Natural Bridge, Saffron Terraces & 412-Yr Bleach-Scar",
+                "synthetic": "sp_glade",
+                "summary": "Upland Sikwingi-Khaloyi mosaic (+1,107 m, 1.39 atm, Cfa, alias labyrinth): sunny purple-red porphyry & white-chert pine-oak glade, stepped High-Ria dry-stone saffron, whorl-olive & tea terraces with a saffron press & depot, a 14 m karst kipuka spanned by a 15.5 m arched chert-breccia natural bridge over a -14.5 m cave-onyx sump, a geometric 412-year caliche Ancient defoliant Bleach-Scar edged by an active stranglervine & blood-strangler pioneer front, and the ruined Karst-Spring Hydro-Arcology approach.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.22,
+                "understory_density": 0.16,
+                "landform": "karst",
+                "outcrop_density": 0.10,
+            },
+            {
+                "id": "porphyryrelict",
+                "name": "High Red-Porphyry Carnelian Sky-Island (+2,570 m) — Erythrophyll Crown, Inert Mist-Pylon & Stone Atelier",
+                "synthetic": "sp_porphyryrelict",
+                "summary": "NE Ozark purple-red rhyolite porphyry bornhardt knob (+2,570 m, 1.16 atm, Cfa, strictly zero bioluminescence day or night) rising +35 m above chinkapin-oak dolomite hollows: spheroidal red-porphyry tors crowned above +15.5 m by a relict ruby-crimson Carnelian Erythrophyll enclave (carnelian_organpipe, erythra_veil, agate_window, blood_strangler), an inert zero-glow Ancient ecof_mist_pylon in the lower hollow beside a clear contact spring tarn, and a High-Ria imperial porphyry stone atelier & quarry shack.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.18,
+                "understory_density": 0.15,
+                "landform": "tor",
+                "outcrop_density": 0.12,
+            },
+            {
+                "id": "shutin",
+                "name": "Tlila-Wada Red-Porphyry Shut-In Gorge — Supercritical Whitewater Chute, Spheroidal Tors & Boat-Lift Hall",
+                "synthetic": "sp_shutin",
+                "summary": "Strike-aligned purple-red St. Francois rhyolite porphyry dike (+1,480 m, 1.33 atm, Cfa, strictly zero bioluminescence) pinching the 84 m calm dolomite Tlila-Wada reach (+6.25 m) into an 18 m polished red-porphyry supercritical whitewater chute (195 m3/s, Froude >= 1.15) plunging to a +0.20 m emerald pool: 20 spheroidally weathered red-porphyry tors colonized strictly by edaphic porphyry-pines, collared porphyry lizards, stepped saffron/olive benches, and the High-Ria counterweight boat-lift hall & wharf.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.20,
+                "understory_density": 0.16,
+                "landform": "tor",
+                "outcrop_density": 0.12,
+            },
+            {
+                "id": "spring",
+                "name": "Cav Ozarks Mammoth-Spring Resurgence — 24 m Dolomite Cave Arch, Sapphire Boil & Bald-Cypress Hollow",
+                "synthetic": "sp_spring",
+                "summary": "First-magnitude 26 m3/s artesian karst resurgence (+996 m, 1.41 atm, Cfa, interactive day vs dusk 495 nm cyan-jade tufabryum arch glow): 95 m tiered cream cherty-dolomite palisade pierced by a 24 m cave mouth & dark hall, cobalt-sapphire artesian boil pool (+0.14 m) stepping over a tufa lip into a meandering bald-cypress & water-tupelo knee-lined spring-run, weeping amber-storax slopes, a purple-red porphyry riffle sill, and the High-Ria spring castellum, karst thermae & skiff boathouse.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.26,
+                "understory_density": 0.18,
+                "landform": "karst",
+                "outcrop_density": 0.08,
+            },
+        ],
+    },
 ]
 
 
@@ -13873,6 +13943,344 @@ def _build_doubledelta_station(biome: dict[str, Any], station: dict[str, Any], o
     )
 
 
+def _sp_dike_sd(x: float, z: float, cx: float, cz: float, strike: float, hw: float) -> float:
+    """Strike-aligned purple-red rhyolite porphyry dike signed distance matching `HOLLOW_PHYS.porphyryDikeAt`."""
+    wob = (_fbm2(x * 0.008, z * 0.008, 7411) - 0.5) * 7.5
+    dx, dz = x - cx, z - cz
+    perp = -dx * math.sin(strike) + dz * math.cos(strike) + wob
+    return abs(perp) - max(4.0, hw)
+
+
+def _sp_ecocide_scar(x: float, z: float, cx: float, cz: float, ang: float, hw: float, hl: float = 220.0) -> tuple[float, float]:
+    """412-year Ancient defoliant Bleach-Scar caliche hardpan & strangler-front masks matching `HOLLOW_PHYS.ecocideScarAt`."""
+    dx, dz = x - cx, z - cz
+    along = dx * math.cos(ang) + dz * math.sin(ang)
+    perp = -dx * math.sin(ang) + dz * math.cos(ang)
+    abs_d, abs_l = abs(perp), abs(along)
+    len_mask = _sm01(hl * 1.08, hl * 0.78, abs_l)
+    hardpan = max(0.0, min(1.0, _sm01(hw * 1.04, hw * 0.58, abs_d) * len_mask))
+    edge_dist = abs(abs_d - hw * 0.88) if abs_l <= hl * 0.96 else math.hypot(max(0.0, abs_d - hw * 0.88), abs_l - hl * 0.92)
+    front = max(0.0, min(1.0, (1.0 - _sm01(0.0, hw * 0.32, edge_dist)) * _sm01(hl * 1.18, hl * 0.82, abs_l)))
+    return hardpan, front
+
+
+def _build_springhollows_station(biome: dict[str, Any], station: dict[str, Any], out_dir: str) -> dict[str, Any]:
+    """Synthesize 2.0 m CoreTerrain (±360 m) + 32.0 m FarTerrain (±2,304 m) for all 5 Springhollows stations
+    (`spring`, `shutin`, `fenestre`, `glade`, `porphyryrelict`) matching `45-host-stage.js` & `89w-host-water.js`."""
+    kind = str(station["synthetic"])
+
+    def _flatten_res(h: float, x: float, z: float, rx: float, rz: float, rr: float, target_y: float, n_s: float) -> float:
+        d = math.hypot(x - rx, z - rz)
+        if d < rr * 1.36:
+            k = _sm01(rr * 1.34, rr * 0.72, d)
+            return h * (1.0 - k) + (target_y + 0.30 * n_s) * k
+        return h
+
+    def eval_hw_col(x: float, z: float) -> tuple[float, float, tuple[float, float, float]]:
+        n_mac = _fbm2(x * 0.0016, z * 0.0016, 7490) - 0.5
+        n_med = _fbm2(x * 0.0085, z * 0.0085, 7419) - 0.5
+        n_fin = _fbm2(x * 0.028, z * 0.028, 7433) - 0.5
+        d_rad = math.hypot(x, z)
+        far_lift = 38.0 * _sm01(760.0, 2300.0, d_rad) + 22.0 * n_mac * _sm01(480.0, 1400.0, d_rad)
+
+        if kind == "sp_spring":
+            # Station 1: Cav Ozarks Mammoth-Spring Resurgence (`+996.2 m`, 1.41 atm):
+            #   - West (`x < -88`): +26..+95 m tiered cherty-dolomite palisade, recessed at `(-148, 0, rx=42, rz=28)`
+            #     so the 3D Dolomite Resurgence Arch & Palisade Roof Vault spans cleanly over a true walk-in `-5.8 m` dark hall!
+            #   - `(-36, 0, rx=52, rz=26)`: `-6.2 m` artesian boil basin (`w = +0.14 m`) stepping `+0.10 m` into meandering
+            #     bald-cypress & water-tupelo gallery hollow (`x = -18..+2304`, `w = +0.04 -> -2.81 m`)
+            #   - Red-porphyry riffle sill at `(195, 18, strike=1.12, hw=26)` & High-Ria Springworks reserve `(88, -78, r=42, y=8.8)`!
+            u_run = max(0.0, min(1.0, (x - 16.0) / 430.0))
+            z_meander = 18.0 * math.sin(u_run * 4.6) + (34.0 * math.sin(max(0.0, x - 446.0) * 0.0045) if x > 446.0 else 0.0)
+            dz = abs(z - (z_meander if x > 16.0 else 0.0) + 5.0 * n_med * _sm01(6.0, 36.0, abs(x - 14.0)))
+            sd_dike = _sp_dike_sd(x, z, 195.0, 18.0, 1.12, 26.0)
+            porph_k = _sm01(14.0, -10.0, sd_dike)
+            w = -1e9
+
+            if x < -88.0:
+                rise = _sm01(-86.0, -220.0, x)
+                steps = 3.2 * math.sin(rise * 14.0) * _sm01(0.05, 0.25, rise)
+                h = 26.0 + 68.0 * (rise ** 0.82) + steps + 14.0 * _sm01(32.0, 160.0, dz) + 3.6 * n_med + far_lift
+                # Recess the walk-in resurgence throat & dark hall `(-186..-86, |z| < 28)` under the 3D Dolomite Arch Roof!
+                d_hall = math.hypot((x + 136.0) / 52.0, z / 27.0)
+                if d_hall < 1.18:
+                    hk = 1.0 - _sm01(0.76, 1.16, d_hall)
+                    # Subterranean stream/sump center (`|z| < 14 -> -5.8 m`) flanked by walkable `+0.6..+1.8 m` cave-onyx ledges (`|z| ~ 16..24`)
+                    ledge_y = -5.9 + 7.2 * _sm01(11.0, 19.0, abs(z)) + 0.35 * n_fin
+                    h = h * (1.0 - hk) + ledge_y * hk
+            else:
+                d_boil = math.hypot((x + 36.0) / 54.0, z / 27.0)
+                in_boil = _sm01(1.22, 0.68, d_boil)
+                boil_bed = -6.2 + 1.1 * n_fin
+                u_ch = max(0.0, (x - 10.0) / 436.0)
+                run_wy = 0.135 - 2.95 * min(1.0, u_ch) - max(0.0, x - 446.0) * 0.0028
+                in_run = _sm01(31.0, 15.0, dz) if x > -24.0 else 0.0
+                bench_y = run_wy + 0.65 + 14.5 * _sm01(26.0, 115.0, dz) + 36.0 * _sm01(110.0, 360.0, dz) + 2.8 * n_med + far_lift
+                chan_bed = run_wy - 1.48 + 0.22 * n_fin
+                h = bench_y * (1.0 - in_run) + chan_bed * in_run
+                h = h * (1.0 - in_boil) + boil_bed * in_boil
+                if sd_dike < 18.0:
+                    sill = _sm01(18.0, -12.0, sd_dike) * (1.0 - in_run * 0.86)
+                    h += 6.8 * sill + 1.3 * sill * n_fin
+
+            h = _flatten_res(h, x, z, 88.0, -78.0, 42.0, 8.8, n_fin)
+            h += 0.48 * n_fin * (1.0 - _sm01(26.0, 12.0, dz) * 0.8)
+
+            # Water level: +0.14 m sapphire boil & resurgence sump (`x in [-186..+16]`) stepping to cypress run
+            # (extend `w` slightly under rising banks `h < wy + 0.22` so shoreline intersects terrain smoothly with 0 grid steps!)
+            if x >= -186.0 and x <= 16.0 and (math.hypot((x + 36.0) / 52.0, z / 26.0) < 1.32 or (x < -80.0 and abs(z) < 21.0)):
+                if h < 0.36:
+                    w = 0.14
+            elif x > 8.0 and dz < 35.0:
+                u_w = max(0.0, (x - 16.0) / 430.0)
+                wy = 0.04 - 2.85 * min(1.0, u_w) - max(0.0, x - 446.0) * 0.0028
+                if h < wy + 0.22:
+                    w = wy
+
+            if porph_k > 0.38:
+                c = _lerp3((0.46, 0.22, 0.26), (0.56, 0.28, 0.32), 0.5 + 0.4 * n_fin)
+            elif x < -86.0 and h > 16.0:
+                bed_b = 0.5 + 0.5 * math.sin(h * 0.42 + n_med * 1.4)
+                c = _lerp3((0.72, 0.69, 0.61), (0.82, 0.79, 0.70), bed_b)
+            elif w > h - 0.35:
+                c = _lerp3((0.18, 0.28, 0.24), (0.28, 0.38, 0.28), 0.5 + 0.4 * n_fin)
+            else:
+                c = _lerp3((0.20, 0.36, 0.19), (0.30, 0.44, 0.24), 0.5 + 0.4 * n_med)
+            return h, w, c
+
+        if kind == "sp_shutin":
+            # Station 2: Tlila-Wada Purple-Red Rhyolite Porphyry Shut-In Gorge (`+1,480.0 m`, 1.33 atm, strictly zero glow):
+            #   - Strike-aligned red-porphyry dike `(0, 0, strike=1.18, hw=64)` pinching 84 m upper calm dolomite reach (`+6.25 m`)
+            #     into 18.4 m supercritical whitewater chute (`+6.24 -> +0.20 m`) and lower plunge pool (`+0.20 m`)!
+            sd_dike = _sp_dike_sd(x, z, 0.0, 0.0, 1.18, 64.0)
+            dike_lift = _sm01(24.0, -22.0, sd_dike)
+            if x < -66.0:
+                z_riv = 6.0 * math.sin((x + 66.0) * 0.012)
+            elif x <= 76.0:
+                z_riv = 7.2 * math.sin(max(0.0, min(1.0, (x + 66.0) / 142.0)) * math.tau)
+            else:
+                z_riv = 5.0 * math.sin((x - 76.0) * 0.012)
+            dz = abs(z - z_riv)
+            half_chan = 42.0 + (9.2 - 42.0) * dike_lift
+            wall_start = half_chan + 2.0
+            wall_top = 135.0 + (56.0 - 135.0) * dike_lift
+            u_chute = max(0.0, min(1.0, (x + 56.0) / 118.0))
+            if x < -56.0:
+                water_ref = 6.25
+            elif x <= 62.0:
+                water_ref = 6.24 - 6.03 * (u_chute * u_chute * (3.0 - 2.0 * u_chute))
+            else:
+                water_ref = 0.20
+            bed_depth = 2.9 + (1.85 - 2.9) * dike_lift
+            bed_y = water_ref - bed_depth + 0.30 * dike_lift * math.sin(x * 0.22 + z * 0.18)
+            shoulder = (
+                water_ref + 2.2
+                + (18.0 + 30.0 * dike_lift) * _sm01(wall_start, wall_top, dz)
+                + 28.0 * _sm01(wall_top, 360.0, dz)
+                + far_lift
+            )
+            in_chan = _sm01(half_chan + 7.5, half_chan - 2.0, dz)
+            h = shoulder * (1.0 - in_chan) + bed_y * in_chan
+            if dike_lift > 0.20 and dz > wall_start + 8.0:
+                h += 5.2 * dike_lift * max(0.0, n_med) + 1.6 * dike_lift * n_fin
+            terr_k = 0.0
+            for tx, tz, tr in [(-155.0, 112.0, 56.0), (-145.0, -118.0, 52.0)]:
+                td = math.hypot(x - tx, z - tz)
+                if td < tr * 1.25:
+                    step_b = 18.5 + math.floor(max(0.0, min(2.0, (td / tr) * 3.0))) * 3.2
+                    tk = _sm01(tr * 1.20, tr * 0.75, td) * 0.82
+                    h = h * (1.0 - tk) + step_b * tk
+                    terr_k = max(terr_k, tk)
+            h = _flatten_res(h, x, z, 8.0, -108.0, 48.0, 17.5, n_fin)
+            h += 0.62 * n_fin
+            w = water_ref if (dz < half_chan + 14.0 and h < water_ref + 0.25) else -1e9
+
+            if dike_lift > 0.35:
+                c = _lerp3((0.46, 0.21, 0.26), (0.58, 0.29, 0.33), 0.5 + 0.4 * n_fin)
+            elif terr_k > 0.35:
+                c = _lerp3((0.46, 0.40, 0.28), (0.36, 0.46, 0.24), 0.5 + 0.4 * n_fin)
+            else:
+                c = _lerp3((0.22, 0.38, 0.21), (0.64, 0.62, 0.55), _sm01(22.0, 48.0, h) * 0.45)
+            return h, w, c
+
+        if kind == "sp_fenestre":
+            # Station 3: Sinkhole Fern-Fenestre & Cathedral of the Red Porphyry Vein (`+1,257.2 m`, 1.37 atm):
+            #   - Rolling `+5.5..+26 m` chinkapin-oak dolomite plateau + east red-porphyry dike `(54, 8, strike=0.46, hw=28)`
+            #   - Walk-in `-26.0 m` MVT crystal hall centered at `(18, 16, rx=54, rz=42)` + `-24.85 m` sapphire sump `(30, 22, rx=21, rz=16)`
+            #     + SW walk-in breccia approach ramp `(-46, -38) -> (0, 0)` recessed into `CoreTerrain`, while a walkable 3D
+            #     Dolomite Plateau Roof Cap closes the plateau surface everywhere EXCEPT the 18 m skylight hole at `(0, 0)` & SW stair throat!
+            sd_dike = _sp_dike_sd(x, z, 54.0, 8.0, 0.46, 28.0)
+            dike_rib = _sm01(20.0, -14.0, sd_dike)
+            plat_h = 6.2 + 9.5 * _sm01(45.0, 260.0, d_rad) + 11.0 * dike_rib + 3.6 * n_med + far_lift
+            r_sink = math.hypot(x, z)
+            if r_sink < 46.0:
+                plat_h = plat_h * (1.0 - _sm01(46.0, 16.0, r_sink)) + 2.6 * _sm01(46.0, 16.0, r_sink)
+
+            # Carve underground MVT Cathedral basin `(18, 16, rx=54, rz=42)` & SW walk-in breccia ramp `(-48, -40) -> (4, 4)`
+            d_hall = math.hypot((x - 18.0) / 54.0, (z - 16.0) / 42.0)
+            d_sky = r_sink / 11.5
+            cav_k = max(1.0 - _sm01(0.76, 1.06, d_hall), 1.0 - _sm01(0.75, 1.15, d_sky))
+            hall_flr = -25.4 + 1.4 * n_med + 0.35 * n_fin
+            # Deepen sapphire sump bowl around `(30, 22, rx=21, rz=16)` to `-27.2 m` (water at `-24.85 m`)
+            d_sump = math.hypot((x - 30.0) / 21.0, (z - 22.0) / 16.0)
+            if d_sump < 1.15:
+                sk = 1.0 - _sm01(0.68, 1.12, d_sump)
+                hall_flr = hall_flr * (1.0 - sk) + (-27.2 + 0.25 * n_fin) * sk
+            # Walk-in SW breccia collapse ramp descending from `(-52, -44)` (`+4.2 m`) down into `(-4, -4)` (`-24.2 m`)
+            ramp_pts = [(-54.0, -46.0), (-26.0, -22.0), (-2.0, -2.0)]
+            rd = _poly_dist2(x, z, ramp_pts)
+            ramp_u = max(0.0, min(1.0, ((x + 54.0) * 52.0 + (z + 46.0) * 44.0) / (52.0 * 52.0 + 44.0 * 44.0)))
+            ramp_k = (1.0 - _sm01(6.5, 13.5, rd)) * _sm01(-0.05, 0.08, ramp_u) * (1.0 - _sm01(0.95, 1.12, ramp_u))
+            ramp_y = 4.2 + (-24.6 - 4.2) * (ramp_u ** 1.08) + 0.35 * math.sin(ramp_u * 26.0)
+
+            h = plat_h
+            if cav_k > 0.01:
+                h = h * (1.0 - cav_k) + hall_flr * cav_k
+            if ramp_k > 0.02:
+                h = min(h, plat_h * (1.0 - ramp_k) + ramp_y * ramp_k)
+
+            h = _flatten_res(h, x, z, -118.0, -96.0, 38.0, 11.5, n_fin)
+            h += 0.45 * n_fin
+            w = -24.85 if (d_sump < 1.28 and h < -24.62) else -1e9
+
+            if h < -6.0:
+                if dike_rib > 0.32:
+                    c = _lerp3((0.44, 0.20, 0.26), (0.58, 0.68, 0.78), 0.35 + 0.3 * n_fin)
+                else:
+                    c = _lerp3((0.58, 0.54, 0.46), (0.76, 0.72, 0.62), 0.5 + 0.4 * n_fin)
+            elif dike_rib > 0.38:
+                c = _lerp3((0.48, 0.22, 0.27), (0.58, 0.30, 0.34), 0.5 + 0.4 * n_fin)
+            else:
+                c = _lerp3((0.22, 0.38, 0.20), (0.32, 0.46, 0.25), 0.5 + 0.4 * n_med)
+            return h, w, c
+
+        if kind == "sp_glade":
+            # Station 4: Cherty-Dolomite & Red-Porphyry Glade, Saffron Terraces, Onyx Kipuka Bridge & Bleach-Scar (`+1,106.8 m`, 1.39 atm):
+            sd_dike = _sp_dike_sd(x, z, 68.0, -42.0, 0.54, 48.0)
+            dike_dome = _sm01(28.0, -24.0, sd_dike) * _sm01(260.0, 60.0, math.hypot(x - 68.0, z + 42.0))
+            h = 7.0 + 18.5 * dike_dome + 14.0 * _sm01(90.0, 340.0, d_rad) + 3.4 * n_med + far_lift
+            terr_k = 0.0
+            for tx, tz, tr in [(18.0, 96.0, 62.0), (92.0, 78.0, 54.0)]:
+                td = math.hypot(x - tx, z - tz)
+                if td < tr * 1.25:
+                    step_y = 10.5 + math.floor(max(0.0, min(2.0, (1.0 - td / tr) * 3.0))) * 2.6
+                    tk = _sm01(tr * 1.22, tr * 0.76, td) * 0.86
+                    h = h * (1.0 - tk) + step_y * tk
+                    terr_k = max(terr_k, tk)
+            hardpan, strangler_front = _sp_ecocide_scar(x, z, -148.0, 112.0, -0.52, 58.0, 220.0)
+            if hardpan > 0.05:
+                hk2 = hardpan * 0.78
+                h = h * (1.0 - hk2) + (11.2 + 0.22 * n_fin) * hk2
+            # Recess Onyx Kipuka hollow & cavern `(-38, -36)` -> `(-38, -8, rx=34, rz=30)` to `-14.5 m` (sump at `-13.85 m`)!
+            r_kip = math.hypot(x + 38.0, z + 36.0)
+            if r_kip < 38.0:
+                fk = _sm01(38.0, 15.0, r_kip)
+                h = h * (1.0 - fk) + 3.4 * fk
+            d_onyx = max(
+                1.0 - _sm01(0.74, 1.06, math.hypot((x + 38.0) / 34.0, (z + 12.0) / 30.0)),
+                1.0 - _sm01(8.0, 13.5, r_kip),
+            )
+            onyx_flr = -14.4 + 0.9 * n_med + 0.25 * n_fin
+            d_sump_g = math.hypot((x + 38.0) / 14.5, (z + 6.0) / 12.5)
+            if d_sump_g < 1.15:
+                sgk = 1.0 - _sm01(0.68, 1.12, d_sump_g)
+                onyx_flr = onyx_flr * (1.0 - sgk) + (-15.6 + 0.20 * n_fin) * sgk
+            if d_onyx > 0.01:
+                h = h * (1.0 - d_onyx) + onyx_flr * d_onyx
+
+            h = _flatten_res(h, x, z, 156.0, -138.0, 56.0, 14.0, n_fin)
+            h += 0.48 * n_fin
+            w = -13.85 if (d_sump_g < 1.28 and h < -13.62) else -1e9
+
+            if hardpan > 0.36:
+                # Chemically stripped bone-white caliche Bleach-Scar hardpan!
+                c = _lerp3((0.76, 0.75, 0.70), (0.86, 0.85, 0.80), 0.5 + 0.4 * n_fin)
+            elif strangler_front > 0.38:
+                c = _lerp3((0.46, 0.28, 0.24), (0.32, 0.42, 0.22), 0.5 + 0.4 * n_fin)
+            elif h < -3.5:
+                c = _lerp3((0.64, 0.58, 0.46), (0.78, 0.72, 0.60), 0.5 + 0.4 * n_fin)
+            elif dike_dome > 0.30:
+                c = _lerp3((0.48, 0.22, 0.27), (0.64, 0.48, 0.46), 0.35 + 0.35 * n_fin)
+            elif terr_k > 0.35:
+                c = _lerp3((0.46, 0.40, 0.27), (0.36, 0.46, 0.24), 0.5 + 0.4 * n_fin)
+            else:
+                c = _lerp3((0.23, 0.39, 0.21), (0.68, 0.66, 0.58), _sm01(0.35, 0.85, n_med + 0.5) * 0.28)
+            return h, w, c
+
+        # `sp_porphyryrelict`: Station 5: High Red-Porphyry Carnelian Sky-Island (`+2,570.2 m`, 1.16 atm, zero glow):
+        sd_dike = _sp_dike_sd(x, z, 12.0, 8.0, 0.62, 66.0)
+        r_knob = math.hypot((x - 12.0) * 0.82, (z - 8.0) * 0.95)
+        knob_dome = _sm01(28.0, -26.0, sd_dike) * (_sm01(148.0, 18.0, r_knob) ** 1.15)
+        h = 4.2 + 31.5 * knob_dome + 12.5 * _sm01(125.0, 360.0, d_rad) + 2.8 * n_med + far_lift
+        if knob_dome > 0.25:
+            h += 3.6 * knob_dome * max(0.0, n_fin + 0.15)
+        # Inert `ecof_mist_pylon` hollow bench around `(-62, 24)`
+        d_pylon = math.hypot(x + 62.0, z - 24.0)
+        if d_pylon < 32.0:
+            pk = _sm01(32.0, 12.0, d_pylon) * 0.84
+            h = h * (1.0 - pk) + (4.4 + 0.18 * n_fin) * pk
+        # Dolomite-contact spring tarn at `(-88, -24, rx=15.5, rz=14.5, w=+1.85 m)`
+        d_tarn = math.hypot((x + 88.0) / 15.5, (z + 24.0) / 14.5)
+        if d_tarn < 1.30:
+            tk2 = _sm01(1.26, 0.62, d_tarn)
+            h = h * (1.0 - tk2) + (0.35 + 0.15 * n_fin) * tk2
+        terr_k2 = 0.0
+        for tx, tz, tr in [(-132.0, 98.0, 52.0)]:
+            td = math.hypot(x - tx, z - tz)
+            if td < tr * 1.25:
+                step_y2 = 9.5 + math.floor(max(0.0, min(2.0, (1.0 - td / tr) * 3.0))) * 2.4
+                tk3 = _sm01(tr * 1.22, tr * 0.76, td) * 0.84
+                h = h * (1.0 - tk3) + step_y2 * tk3
+                terr_k2 = max(terr_k2, tk3)
+        h = _flatten_res(h, x, z, -124.0, -104.0, 42.0, 8.6, n_fin)
+        h += 0.48 * n_fin
+        w = 1.85 if (d_tarn < 1.28 and h < 2.08) else -1e9
+
+        if knob_dome > 0.35 and h > 15.5:
+            # Ruby-crimson Carnelian Erythrophyll crown over purple-red rhyolite porphyry!
+            c = _lerp3((0.48, 0.20, 0.25), (0.66, 0.18, 0.24), _sm01(15.5, 26.0, h) * 0.72)
+        elif _sm01(18.0, -12.0, sd_dike) > 0.35:
+            c = _lerp3((0.45, 0.22, 0.27), (0.55, 0.29, 0.33), 0.5 + 0.4 * n_fin)
+        elif terr_k2 > 0.35:
+            c = _lerp3((0.46, 0.40, 0.28), (0.34, 0.44, 0.24), 0.5 + 0.4 * n_fin)
+        else:
+            c = _lerp3((0.20, 0.36, 0.19), (0.30, 0.45, 0.24), 0.5 + 0.4 * n_med)
+        return h, w, c
+
+    hero_specs = {
+        "sp_spring": [
+            (28.0, -34.0, -68.0, 0.0, "Cav Ozarks Resurgence — 24 m Dolomite Cave Arch, Cobalt-Sapphire Boil, Bald-Cypress Hollow & Gauge Stela"),
+            (54.0, -48.0, 88.0, -78.0, "High-Ria Spring Castellum, Karst Thermae & Bald-Cypress Skiff Landing"),
+        ],
+        "sp_shutin": [
+            (-52.0, -42.0, 12.0, 2.0, "Tlila-Wada Purple-Red Porphyry Shut-In — Supercritical Whitewater Chute, Spheroidal Tors & Porphyry Pines"),
+            (-26.0, -68.0, 8.0, -108.0, "High-Ria Counterweight Boat-Lift Bypass Hall, Wharf & Dry-Stone Saffron Benches"),
+        ],
+        "sp_fenestre": [
+            (-26.0, -24.0, 14.0, 12.0, "18 m Sinkhole Fern-Fenestre Skylight — Sunbeam Cone Piercing Into the -26 m Celestine & Cave-Onyx Cathedral"),
+            (-82.0, -64.0, -118.0, -96.0, "High-Ria Calamine-Zinc Foundry & Optical Celestine Lapidary Shophouse"),
+        ],
+        "sp_glade": [
+            (-16.0, -54.0, -38.0, -28.0, "Onyx Kipuka & 15.5 m Arched Chert-Breccia Natural Bridge Below the Red-Porphyry Pine Glade"),
+            (-88.0, 62.0, -148.0, 112.0, "412-Year Ancient Defoliant Caliche Bleach-Scar & Active Stranglervine Pioneer Front"),
+        ],
+        "sp_porphyryrelict": [
+            (-48.0, -36.0, 12.0, 8.0, "High Red-Porphyry Sky-Island (+2,570 m) — Crimson Carnelian Erythrophyll Crown Above Dolomite Oak Hollows"),
+            (-36.0, -8.0, -68.0, 14.0, "Inert Ancient Defoliant Mist-Pylon & Dolomite-Contact Sapphire Spring Tarn"),
+        ],
+    }[kind]
+
+    return _write_synth_world_bundle(
+        biome, station, out_dir, eval_hw_col, hero_specs,
+        "biomes/springhollows/PLAN.md (Godot-native cherty-dolomite & purple-red rhyolite-porphyry karst plateau: 26 m3/s mammoth-spring resurgence arch & cypress hollow, Tlila-Wada whitewater shut-in & boat-lift, 18 m sinkhole skylight & 14 m MVT celestine cathedral, saffron terraces, 412-yr Bleach-Scar & +2,570 m Carnelian porphyry sky-island)",
+        half=360.0,
+        step=2.0,
+        agl=7.0,
+        far_half=2304.0,
+        far_step=32.0,
+    )
+
+
 async def _export_page_group(
     browser: Any,
     port: int,
@@ -14325,6 +14733,8 @@ async def run_export(workers: int, only: set[str] | None, skip_existing: bool, s
             _build_shroudhills_station(b, st, out_dir)
         elif str(b["id"]) == "doubledelta":
             _build_doubledelta_station(b, st, out_dir)
+        elif str(b["id"]) == "springhollows":
+            _build_springhollows_station(b, st, out_dir)
         else:
             _build_stalker_gate_station(st, out_dir)
         print(f"  [OK] {b['id']}/{st['id']} (synthetic station) in {time.time() - t0:.1f}s", flush=True)
