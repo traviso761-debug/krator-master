@@ -797,3 +797,51 @@ FURN({
     for (const sx of [-1, 1]) F.tube([[sx * 0.32, 0.70, 0.62], [0, 0.78, 0.72], [-sx * 0.24, 0.86, 0.80]], 0.018, F.col('ivory'), 'bone', { seg: 6 });
   }
 });
+
+/* ======================================================================
+   Kimr Native Bath Suite (Wave C: strict 0.00 metalness, zero glass,
+   zero coal, zero script — glyptodont carapace, mammoth bone/ivory, adobe & hide)
+   ====================================================================== */
+FURN({
+  key: 'kimr_bath_carapace_tub', name: 'Inverted Glib glyptodont carapace sweat-bath tub on mammoth-rib cradle',
+  culture: 'kimr', tier: 'common', type: 'vessel', role: 'bathtub', setting: 'indoor',
+  rooms: ['bath'], anchor: 'floor', clearance: { front: 0.8, left: 0.4, right: 0.4 },
+  materials: ['bone', 'stone', 'plaster', 'hide', 'rope'], w: 1.66, d: 0.98, h: 0.78, variants: 2,
+  build: function (F) {
+    const bn = F.col('boneOld'), sh = F.col('shellRosette'), ad = F.col('adobe'), st = F.col('chaosStone'), hd = F.col('hideDark');
+    F.box(0, 0, 0, 1.56, 0.08, 0.88, 0, ad, 'plaster');
+    for (const sx of [-0.54, 0, 0.54]) {
+      F.tube([[sx, 0.08, -0.40], [sx, 0.24, 0], [sx, 0.08, 0.40]], 0.036, bn, 'bone', { seg: 8 });
+    }
+    F.lathe(0, 0.16, 0, [[0, 0], [0.38, 0], [0.64, 0.18], [0.72, 0.48], [0.66, 0.49], [0.56, 0.22], [0.30, 0.06], [0, 0.06]], 0, sh, 'bone', { nu: 18, lobes: { n: 10, amp: 0.035 } });
+    for (let k = 0; k < 5; k++) F.blob(-0.24 + k * 0.12, 0.26, (k % 2 ? 0.08 : -0.06), 0.075, 0.06, k * 0.7, st, 'stone');
+    F.pillow(0.58, 0.68, 0.16, 0.24, 0.05, 0.32, 0.15, F.col(F.variant ? 'woolCream' : 'buckskin'), 'hide', { side: 0.45 });
+    for (const sx of [-0.54, 0.54]) F.cyl(sx, 0.18, 0.36, 0.045, 0.04, 0, hd, 'hide');
+  }
+});
+FURN({
+  key: 'kimr_bath_mammoth_privy', name: 'Hand-rounded adobe and mammoth-pelvis privy seat with rawhide lid',
+  culture: 'kimr', tier: 'common', type: 'vessel', role: 'toilet', setting: 'indoor',
+  rooms: ['bath'], anchor: 'wall', clearance: { front: 0.7 },
+  materials: ['plaster', 'bone', 'hide', 'ceramic'], w: 0.68, d: 0.64, h: 0.96, variants: 1,
+  build: function (F) {
+    const ad = F.col('adobe'), bn = F.col('bone'), hd = F.col('hide'), kl = F.col('kaolinWarm');
+    F.box(0, 0, -0.28, 0.66, 0.94, 0.08, 0, ad, 'plaster');
+    F.box(0, 0, 0.02, 0.62, 0.40, 0.52, 0, ad, 'plaster');
+    F.lathe(0, 0.40, 0.03, [[0, 0], [0.22, 0], [0.24, 0.04], [0.15, 0.04], [0.14, 0.01], [0, 0.01]], 0, bn, 'bone', { nu: 16 });
+    F.cyl(0, 0.64, -0.21, 0.19, 0.025, Math.PI * 0.5, hd, 'hide');
+    F.lathe(0.22, 0.42, -0.14, [[0, 0], [0.05, 0], [0.07, 0.08], [0.06, 0.14], [0.05, 0.14], [0.045, 0.02], [0, 0.02]], 0, kl, 'ceramic', { nu: 12 });
+  }
+});
+FURN({
+  key: 'kimr_bath_antler_bench', name: 'Peeled larch and mammoth-wool sweat-house bench',
+  culture: 'kimr', tier: 'common', type: 'bench', setting: 'indoor',
+  rooms: ['bath', 'antechamber'], anchor: 'floor', clearance: { front: 0.6 },
+  materials: ['timber', 'bone', 'hide'], w: 1.34, d: 0.46, h: 0.48, variants: 2,
+  build: function (F) {
+    const lr = F.col('larch'), bn = F.col('boneOld'), wl = F.col(F.variant ? 'woolDark' : 'woolCream');
+    for (const sx of [-0.52, 0.52]) for (const sz of [-0.16, 0.16]) F.rod(sx, 0, sz, sx, 0.38, sz, 0.036, bn, 'bone');
+    F.box(0, 0.38, 0, 1.34, 0.055, 0.46, 0, lr, 'wood');
+    F.pillow(0, 0.455, 0, 1.18, 0.05, 0.38, 0, wl, 'hide', { side: 0.45 });
+  }
+});

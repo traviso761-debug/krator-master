@@ -71,19 +71,19 @@ def tiles(surf, noise):
     grain = noise["grain"]
     surf("t4_baize", "#2E5A34", 0.90, "cloth.felt", tint=0.75)
     surf("t4_walnut", "#5A3A22", 0.55, "wood.mahogany", h=grain, tint=0.70)
-    surf("t4_gunmetal", "#3A3D42", 0.42, "metal.iron", metal=True, met=0.85, tint=0.60)
-    surf("t4_brass", "#B8913F", 0.36, "metal.brass.burnished", metal=True, met=0.92, tint=0.55)
-    surf("t4_chest_oak", "#6E4F33", 0.70, "wood.timber", h=grain)
+    surf("t4_gunmetal", "#3A3D42", 0.36, "metal.damascus.forged", metal=True, met=0.90, tint=0.50)
+    surf("t4_brass", "#B8913F", 0.32, "metal.bronze.clockwork", metal=True, met=0.93, tint=0.45)
+    surf("t4_chest_oak", "#6E4F33", 0.68, "wood.oak.coopered", h=grain, tint=0.58)
     surf("t4_bin_steel", "#6B6F68", 0.55, "metal.steel.hammered", metal=True, met=0.75, tint=0.60)  # (metal.tin.patchwork read as dry-stone walling)
     surf("t4_scrap_rust", "#7A4A2E", 0.78, "metal.rust.fine", metal=True, met=0.45, tint=0.50)
-    surf("t4_scrap_steel", "#8A8E92", 0.50, "metal.scrap", metal=True, met=0.80, tint=0.45)
+    surf("t4_scrap_steel", "#8A8E92", 0.44, "metal.damascus.forged", metal=True, met=0.86, tint=0.42)
     surf("t4_foam", "#9EA2A3", 0.92, "plastic.moulded", tint=0.80, nrm=1.2)
     surf("t4_ancient_white", "#E4E6E2", 0.32, "metal.ancient.white", metal=True, met=0.35, tint=0.55)
     surf("t4_ancient_dark", "#2C3036", 0.38, "metal.ancient", metal=True, met=0.80, tint=0.55)
-    surf("t4_relic_wood", "#8C7A5C", 0.80, "wood.reclaimed", tint=0.60)
+    surf("t4_relic_wood", "#8C7A5C", 0.76, "wood.oak.coopered", tint=0.55)
     surf("t4_alloy_bright", "#A8B2BC", 0.30, "metal.titanium", metal=True, met=0.95, tint=0.50)
     surf("t4_alloy_tint", "#7F7AA8", 0.32, "metal.titanium", metal=True, met=0.95, tint=0.70)
-    surf("t4_porcelain", "#ECE6D8", 0.22, "ceramic.mask.porcelain", tint=0.70, nrm=0.8)
+    surf("t4_porcelain", "#DCE6DD", 0.22, "ceramic.celadon.glazed", tint=0.55, nrm=0.9)
     surf("t4_copper_coil", "#B5632F", 0.40, "metal.copper.mantra", metal=True, met=0.90, tint=0.55)
     surf("t4_alu", "#C3C7CB", 0.36, "metal.steel.brushed", metal=True, met=0.90, tint=0.45)
     surf("t4_hardwood", "#5B3B24", 0.60, "wood.mahogany", h=grain, tint=0.70)
@@ -117,15 +117,14 @@ def tiles(surf, noise):
 
 # ---------------------------------------------------------------- shared parts
 def _open_box(m, tile, w, d, h, t, lining=None, y0=0.0):
-    """a box open at the top: floor, two long walls, two end walls between them; a lining on the floor"""
-    m.add_box(tile, (w, t, d), center=(0.0, y0 + t * 0.5, 0.0))
-    hw = h - t
-    for sz in (-1.0, 1.0):
-        m.add_box(tile, (w, hw, t), center=(0.0, y0 + t + hw * 0.5, sz * (d - t) * 0.5))
-    for sx in (-1.0, 1.0):
-        m.add_box(tile, (t, hw, d - 2 * t), center=(sx * (w - t) * 0.5, y0 + t + hw * 0.5, 0.0))
+    """Watertight 1-piece manifold3d CSG open-top crate/coffer carcass with chamfered edges & rabbeted rim; optional floor lining."""
+    holds_m3 = m.add_hollow_box_csg(
+        tile, (w, h, d), wall_t=t, open_face="+y", bevel=min(0.005, 0.22 * t), rabbet_lip=True,
+        center=(0.0, y0 + h * 0.5, 0.0),
+    )
     if lining:
         m.add_box(lining, (w - 2 * t - 0.002, 0.004, d - 2 * t - 0.002), center=(0.0, y0 + t + 0.002, 0.0))
+    return holds_m3
 
 
 def _lid_up(m, tile, w, d, t, y_hinge, lining=None):
@@ -261,7 +260,8 @@ def _relic_crate(props):
     for sx in (-1.0, 1.0):
         m.add_box("t4_relic_wood", (0.04, h, 0.04), center=(sx * (w * 0.5 - 0.02), h * 0.5, d * 0.5 - 0.02))
         m.add_box("t4_relic_wood", (0.04, h, 0.04), center=(sx * (w * 0.5 - 0.02), h * 0.5, -d * 0.5 + 0.02))
-        m.add_torus("hemp_rope", 0.045, 0.007, n_maj=8, n_min=4, axis="x", arc0=PI, arc1=TAU, offset=(sx * (w * 0.5 + 0.002), 0.22, 0.0))
+        m.add_catenary_cable("hemp_rope", (sx * (w * 0.5 + 0.007), 0.23, -0.055), (sx * (w * 0.5 + 0.007), 0.23, +0.055),
+                             radius=0.007, slack_ratio=1.22, strands=3, n_pts=10, n_sides=6)
     # the foam cradle and its three Ancient pieces, sunk in their cut-outs
     m.add_box("t4_foam", (w - 2 * t - 0.002, 0.17, d - 2 * t - 0.002), center=(0.0, t + 0.085, 0.0))
     yf = t + 0.17

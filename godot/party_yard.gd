@@ -96,6 +96,7 @@ static var _live_next := ""                # a demo asked for from the actions p
 var _live := false                         # this demo runs live (from the panel): no picture, no quitting, the yard stays
 var houses_missing: Array = []             # the houses' prototypes not found in the packs (the HUD says so)
 var actions_ui: CanvasLayer                # the actions panel (krator/party/yard_actions_panel.gd): every key as a button, the demos
+var furniture_compartments: KratorFurnitureCompartments = null
 
 
 func _ready() -> void:
@@ -207,6 +208,7 @@ func _ready() -> void:
 	hud.add_child(captive_ui)
 	captives.connect("captive_opened", Callable(captive_ui, "open"))
 	_furnish()
+	_setup_furniture_compartments()
 	_training_ground()
 	cam = Camera3D.new()
 	cam.fov = 55.0
@@ -652,6 +654,62 @@ func _stock() -> void:
 		var cb := KItemThumbs.bounds(cart_root)
 		var tare := cb.size.x * cb.size.y * cb.size.z * 0.07 * KItems.density("hardwood")
 		ids["cart"] = party.call("add_cart", cart_root, Vector3(11.0, 0.0, 7.0), "Cask dray", 16, tare, float(tr["wheelbase_m"]), float(tr["wheel_radius"]), tr["wheel_rig"], -2.0, cb.size * 0.5)
+
+
+func _load_furniture_glb(res_path: String) -> Node3D:
+	var abs_p := ProjectSettings.globalize_path(res_path)
+	if not FileAccess.file_exists(abs_p):
+		return null
+	var doc := GLTFDocument.new()
+	var st := GLTFState.new()
+	if doc.append_from_file(abs_p, st) != OK:
+		return null
+	return doc.generate_scene(st) as Node3D
+
+
+## Attach articulated lids to all yard chests AND stage multi-compartment furniture (Apothecary Cabinet &
+## Strongbox Desk) whose individual drawers/doors/lids open with [E] alongside their own KInventory.
+func _setup_furniture_compartments() -> void:
+	furniture_compartments = KratorFurnitureCompartments.new()
+	furniture_compartments.name = "FurnitureCompartments"
+	add_child(furniture_compartments)
+	var th: Dictionary = party.get("things")
+	for k: String in ["larder", "tools", "strongbox"]:
+		var tid := str(ids.get(k, ""))
+		if tid != "" and th.has(tid):
+			furniture_compartments.attach_party_store(tid, th[tid] as Dictionary)
+	party.connect("store_opened", func(t: Dictionary, m: Node3D) -> void:
+		furniture_compartments.sync_party_store(t, true, m))
+	hud.connect("store_closed", func(_t: Dictionary) -> void:
+		furniture_compartments.close_compartment())
+	# Multi-compartment Xanadu Rosewood Apothecary Cabinet (2 sliding drawers + 2 pierced-jali doors)
+	var cab := _load_furniture_glb("res://data/furniture/xanadu_rosewood_apothecary_cabinet.glb")
+	if cab != null:
+		cab.position = Vector3(6.2, 0.0, 5.6)
+		cab.rotation.y = -0.55
+		add_child(cab)
+		var cids: Array = furniture_compartments.register_furniture(cab, "Rosewood Apothecary Cabinet")
+		ids["apothecary_cabinet_compartments"] = cids
+		var stocks: Array = [["bread", 4], ["cup", 2], ["lantern", 1], ["bowl", 3]]
+		for i in range(mini(cids.size(), stocks.size())):
+			var inv: RefCounted = (furniture_compartments.compartments[str(cids[i])] as Dictionary)["inv"]
+			var row: Array = stocks[i]
+			if KItems.has_item(str(row[0])):
+				inv.call("add", str(row[0]), int(row[1]))
+	# Multi-compartment Voth Brass Strongbox Desk (hinged writing lid + sliding cash drawer)
+	var desk := _load_furniture_glb("res://data/furniture/voth_arcology_brass_strongbox_desk.glb")
+	if desk != null:
+		desk.position = Vector3(8.4, 0.0, 4.4)
+		desk.rotation.y = -0.85
+		add_child(desk)
+		var dids: Array = furniture_compartments.register_furniture(desk, "Voth Brass Strongbox Desk")
+		ids["strongbox_desk_compartments"] = dids
+		var dstocks: Array = [["hammer", 1], ["lantern", 2]]
+		for i in range(mini(dids.size(), dstocks.size())):
+			var inv2: RefCounted = (furniture_compartments.compartments[str(dids[i])] as Dictionary)["inv"]
+			var row2: Array = dstocks[i]
+			if KItems.has_item(str(row2[0])):
+				inv2.call("add", str(row2[0]), int(row2[1]))
 
 
 ## raiders at the gate: `n` of the fell gangs, each sent at one of the party, from `z` south
@@ -1158,7 +1216,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 		KEY_I:
 			act_inventory()
 		KEY_E:
-			act_equipment()
+			act_interact_or_equipment()
 		KEY_TAB:
 			act_next_member()
 		KEY_G:
@@ -1217,6 +1275,34 @@ func act_inventory() -> void:
 ## E: the leader's equipment
 func act_equipment() -> void:
 	hud.call("toggle_equipment")
+
+
+## E: open/close aimed or nearby furniture compartment (drawer/door/lid) with inventory sync, else toggle equipment
+func act_interact_or_equipment() -> void:
+	var leader: Node3D = party.call("leader")
+	if furniture_compartments != null and leader != null:
+		var feet: Vector3 = leader.call("feet")
+		var ro := Vector3.ZERO
+		var rd := Vector3.ZERO
+		if cam != null:
+			if bool(party.get("first_person")):
+				ro = cam.global_position
+				rd = -cam.global_transform.basis.z
+			else:
+				var mpos := get_viewport().get_mouse_position()
+				ro = cam.project_ray_origin(mpos)
+				rd = cam.project_ray_normal(mpos)
+		var res: Dictionary = furniture_compartments.interact_e(feet, leader, ro, rd)
+		if bool(res.get("handled", false)):
+			var comp: Dictionary = res.get("comp", {})
+			if bool(res.get("opened", false)):
+				hud.call("open_store", comp, leader)
+				hud.call("say", "Opened %s" % str(comp.get("label", "Container")))
+			else:
+				hud.call("close_store")
+				hud.call("say", "Closed %s" % str(comp.get("label", "Container")))
+			return
+	act_equipment()
 
 
 ## Tab: the next member

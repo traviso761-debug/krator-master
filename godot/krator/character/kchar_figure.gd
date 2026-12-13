@@ -653,6 +653,7 @@ func apply(rec: Dictionary) -> void:
 	skeleton.scale = Vector3.ONE * size
 	_face_off.clear()
 	_jaw_set = false
+	_blink_mis_ready = false
 	_capes_set = false
 	_capes.clear()
 	_capes_on = false
@@ -1632,6 +1633,8 @@ func _after_clip(dt: float) -> void:
 # way, within head yaw and pitch; the eyes make up the rest within theirs (kchar_eye.gdshader turns each eyeball about
 # its centre, faces eyes). A target further off the chest's forward than off[0] degrees is looked toward less, none
 # past off[1]; the weight eases over LOOK_EASE s as clips change. All in the skeleton's (unscaled) space
+const KCharRagdollScript := preload("res://krator/character/kchar_ragdoll.gd")
+const KCharSpringClothScript := preload("res://krator/character/kchar_spring_cloth.gd")
 const LOOK_EASE := 0.2
 var look := {}                           # data/clips.json look
 var look_at = null                       # a target point (skeleton space), or null for the data's
@@ -1639,6 +1642,90 @@ var look_state := {"w": 0.0, "off": 0.0, "head": [0.0, 0.0], "eyes": [0.0, 0.0]}
 var _look_w := 0.0
 var _look_chest = null                   # the target's base (the chest at rest, over the hips), per morph
 var _eye_mats := []                      # the eyes' ShaderMaterials (kchar_eye.gdshader)
+var saccades_on := true                  # involuntary micro-saccade eye darts (0.5..2.0 deg)
+var blink_on := true                     # procedural asymmetric eyelid blinks + vertical-gaze upper-lid follow
+var blink_hold = null                    # optional float 0..1 override for deterministic screenshots/tests
+var blink_open := 0.0                    # live eyelid closure fraction (0 = open, 1 = closed)
+var saccade_eyes := Vector2.ZERO         # live (yaw, pitch) radians from micro-saccades
+var _sac_target := Vector2.ZERO
+var _sac_timer := 0.45
+var _blink_timer := 2.4
+var _blink_phase := -1.0
+var _sac_rng: int = 0
+var _blink_mis: Array = []
+var _blink_mis_ready := false
+
+
+func _sac_rand01() -> float:
+	if _sac_rng == 0:
+		_sac_rng = int(abs(get_instance_id()) % 2147483645) + 1337
+	_sac_rng = int((_sac_rng * 1103515245 + 12345) & 0x7fffffff)
+	return float(_sac_rng) / 2147483647.0
+
+
+func _saccade_and_blink_step(dt: float) -> void:
+	if dt < 0.0:
+		saccade_eyes = Vector2.ZERO
+		_sac_target = Vector2.ZERO
+		blink_open = float(blink_hold) if blink_hold != null else 0.0
+		return
+	if saccades_on and dt > 0.0:
+		_sac_timer -= dt
+		if _sac_timer <= 0.0:
+			var prev_t: Vector2 = _sac_target
+			var amp_y: float = deg_to_rad(2.1 if _sac_rand01() < 0.25 else 0.95)
+			var amp_p: float = deg_to_rad(1.25 if _sac_rand01() < 0.25 else 0.60)
+			_sac_target = Vector2((_sac_rand01() * 2.0 - 1.0) * amp_y, (_sac_rand01() * 2.0 - 1.0) * amp_p)
+			_sac_timer = 0.38 + _sac_rand01() * 1.05
+			if blink_on and _blink_phase < 0.0 and _blink_timer < 1.8 and _sac_target.distance_to(prev_t) > deg_to_rad(1.7):
+				_blink_phase = 0.0
+		saccade_eyes = saccade_eyes.lerp(_sac_target, 1.0 - exp(-dt / 0.028))
+	elif not saccades_on:
+		saccade_eyes = Vector2.ZERO
+
+	if blink_hold != null:
+		blink_open = clampf(float(blink_hold), 0.0, 1.0)
+	elif blink_on and dt > 0.0:
+		if _blink_phase >= 0.0:
+			_blink_phase += dt
+			if _blink_phase < 0.050:
+				var u_c: float = _blink_phase / 0.050
+				blink_open = u_c * u_c * (3.0 - 2.0 * u_c)
+			elif _blink_phase < 0.145:
+				var u_o: float = (_blink_phase - 0.050) / 0.095
+				blink_open = 1.0 - u_o * u_o * (3.0 - 2.0 * u_o)
+			else:
+				blink_open = 0.0
+				_blink_phase = -1.0
+				_blink_timer = (0.18 + _sac_rand01() * 0.12) if _sac_rand01() < 0.12 else (2.6 + _sac_rand01() * 3.1)
+		else:
+			blink_open = 0.0
+			_blink_timer -= dt
+			if _blink_timer <= 0.0:
+				_blink_phase = 0.0
+	else:
+		blink_open = 0.0
+
+
+func build_ragdoll(collision_layer: int = 1, collision_mask: int = 1) -> PhysicalBoneSimulator3D:
+	return KCharRagdollScript.build(self, collision_layer, collision_mask)
+
+
+func describe_ragdoll_capsules() -> Array:
+	return KCharRagdollScript.describe_capsules(self)
+
+
+func build_spring_cloth(
+	stiffness: float = 0.72,
+	drag: float = 0.28,
+	gravity_amount: float = 0.32,
+	extra_roots: PackedStringArray = PackedStringArray()
+) -> SpringBoneSimulator3D:
+	return KCharSpringClothScript.build(self, stiffness, drag, gravity_amount, extra_roots)
+
+
+func describe_spring_cloth_colliders() -> Array:
+	return KCharSpringClothScript.describe_colliders(self)
 
 
 func _rest_q(b: int) -> Quaternion:
@@ -1685,6 +1772,7 @@ func _look_from() -> Array:
 
 func _look(dt: float) -> void:
 	look_state = {"w": 0.0, "off": 0.0, "head": [0.0, 0.0], "eyes": [0.0, 0.0]}
+	_saccade_and_blink_step(dt)
 	var want := 1.0 if look_at != null else _look_on()
 	_look_w = want if dt < 0.0 else _look_w + (want - _look_w) * (1.0 - exp(-dt / LOOK_EASE))
 	var nk := skeleton.find_bone("Neck")
@@ -1726,18 +1814,20 @@ func _look(dt: float) -> void:
 
 
 # the eye shader's uniforms: the gaze turn (given in the head's rest frame) as the head now carries it, and each eye's
-# centre where the head has carried it (faces eyes, from the head joint)
+# centre where the head has carried it (faces eyes, from the head joint), plus coupled skin-shader eyelid blink & follow
 func _gaze() -> void:
-	if _eye_mats.is_empty() or _head < 0:
+	if _head < 0:
 		return
 	var e: Array = faces.get("eyes", [])
-	var G := Basis(Vector3.UP, float(look_state["eyes"][0])) * Basis(Vector3.RIGHT, -float(look_state["eyes"][1]))
+	var ey_yaw: float = float(look_state["eyes"][0]) + saccade_eyes.x
+	var ey_pitch: float = float(look_state["eyes"][1]) + saccade_eyes.y
+	var G := Basis(Vector3.UP, ey_yaw) * Basis(Vector3.RIGHT, -ey_pitch)
 	var h := _gp(_head)
 	var r := h.basis.get_rotation_quaternion() * _rest_q(_head).inverse()
 	var Rb := Basis(r)
 	var Gs := Rb * G * Rb.inverse()
-	var el := h.origin + r * Vector3(e[0][0], e[0][1], e[0][2]) if e.size() > 1 else Vector3.ZERO
-	var er := h.origin + r * Vector3(e[1][0], e[1][1], e[1][2]) if e.size() > 1 else Vector3.ZERO
+	var el := h.origin + r * Vector3(float(e[0][0]), float(e[0][1]), float(e[0][2])) if e.size() > 1 else Vector3.ZERO
+	var er := h.origin + r * Vector3(float(e[1][0]), float(e[1][1]), float(e[1][2])) if e.size() > 1 else Vector3.ZERO
 	for sm in _eye_mats:
 		var sm_eye: ShaderMaterial = sm as ShaderMaterial
 		sm_eye.set_shader_parameter("gaze", Gs)
@@ -1745,6 +1835,31 @@ func _gaze() -> void:
 		sm_eye.set_shader_parameter("eye_r", er)
 		sm_eye.set_shader_parameter("eye_ax", r * Vector3(1, 0, 0))
 		sm_eye.set_shader_parameter("eye_up", r * Vector3(0, 1, 0))
+
+	if e.size() > 1:
+		if not _blink_mis_ready:
+			_blink_mis.clear()
+			for id_k: String in _live:
+				var mi_c := _live[id_k] as MeshInstance3D
+				if mi_c == null or mi_c.mesh == null:
+					continue
+				for s_i in mi_c.mesh.get_surface_count():
+					var m_s := mi_c.get_surface_override_material(s_i)
+					if m_s is ShaderMaterial and (m_s as ShaderMaterial).shader == SKIN_SHADER:
+						_blink_mis.append(mi_c)
+						break
+			_blink_mis_ready = true
+		var blink_rad: float = blink_open * 0.46
+		var lid_follow_rad: float = clampf(-ey_pitch * 0.24, -0.11, 0.11)
+		var up_v: Vector3 = r * Vector3.UP
+		var fwd_v: Vector3 = r * Vector3(0.0, 0.0, 1.0)
+		for mi_b_v: Variant in _blink_mis:
+			if is_instance_valid(mi_b_v):
+				var mi_b := mi_b_v as MeshInstance3D
+				mi_b.set_instance_shader_parameter("blink_eye_l", Vector4(el.x, el.y, el.z, blink_rad))
+				mi_b.set_instance_shader_parameter("blink_eye_r", Vector4(er.x, er.y, er.z, lid_follow_rad))
+				mi_b.set_instance_shader_parameter("blink_up", up_v)
+				mi_b.set_instance_shader_parameter("blink_fwd", fwd_v)
 
 
 func _nictitating_step(dt: float) -> void:

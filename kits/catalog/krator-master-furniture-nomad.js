@@ -1609,3 +1609,80 @@ FK.set({ culture: 'nomad', tier: 'common', roles: 'training', prefix: 'nomad_tra
 /* butchery, healing and dairy pieces (FK.ROLES.works, the 2026-10-19 trades audit; the owner's scope for the nomad kits: tanning, brewing and smithing were here already). Keyed nomad_works_<role> */
 FK.set({ culture: 'nomad', tier: 'common', roles: 'works', prefix: 'nomad_works_', S: NOMAD_COMMON, skip: ['bread_oven', 'scribe_desk', 'hull_stocks', 'quarry_block', 'weigh_scale', 'tally_board'], names: {
   butcher_block: 'Butcher\'s block', meat_rack: 'Drying meat rack', herb_bench: 'Healer\'s herb bench', sickbed: 'Healer\'s sickbed', churn: 'Camel-milk churn', cheese_press: 'Cheese press' } });
+
+/* ======================================================================
+   Eastern Nomad Native Bath Suite (Wave C: collapsible camp bathtub,
+   folding saddle-leather privy, tripod copper washbasin, sadu bench)
+   ====================================================================== */
+FURN({
+  key: 'nomad_bath_folding_copper_tub', name: 'Collapsible oiled-hide and tamarisk stave soaking tub with copper rim',
+  culture: 'nomad', tier: 'common', type: 'vessel', role: 'bathtub', setting: 'indoor',
+  rooms: ['bath'], anchor: 'floor', clearance: { front: 0.8, left: 0.4, right: 0.4 },
+  materials: ['timber', 'hide', 'metal', 'rope', 'glass', 'cloth'], w: 1.54, d: 0.88, h: 0.74, variants: 2,
+  build: function (F) {
+    const wd = F.col('timberTamarisk'), hd = F.col('hideWalnut'), cu = F.col('copper'), rp = F.col('ropeGoat');
+    for (const sx of [-0.56, 0, 0.56]) F.box(sx, 0, 0, 0.08, 0.05, 0.84, 0, wd, 'wood');
+    for (const sx of [-0.66, 0.66]) F.box(sx, 0.05, 0, 0.10, 0.54, 0.78, 0, hd, 'hide');
+    for (const sz of [-0.36, 0.36]) F.box(0, 0.05, sz, 1.24, 0.54, 0.09, 0, hd, 'hide');
+    for (let k = 0; k < 5; k++) {
+      const x = -0.52 + k * 0.26;
+      F.rod(x, 0.05, -0.41, x, 0.62, -0.41, 0.022, wd, 'wood');
+      F.rod(x, 0.05, 0.41, x, 0.62, 0.41, 0.022, wd, 'wood');
+    }
+    for (const ry of [0.22, 0.44]) F.box(0, ry, 0, 1.46, 0.03, 0.84, 0, rp, 'rope');
+    for (const sx of [-0.67, 0.67]) F.box(sx, 0.59, 0, 0.14, 0.04, 0.82, 0, cu, 'metal');
+    for (const sz of [-0.37, 0.37]) F.box(0, 0.59, sz, 1.24, 0.04, 0.12, 0, cu, 'metal');
+    F.box(0, 0.48, 0, 1.20, 0.03, 0.60, 0, F.col('glassGreen'), 'glass');
+    F.pillow(0.62, 0.66, 0.16, 0.20, 0.045, 0.32, 0, F.col(F.variant ? 'saduRust' : 'saduIndigo'), 'cloth', { side: 0.4 });
+  }
+});
+FURN({
+  key: 'nomad_bath_leather_privy', name: 'Folding X-frame tamarisk and saddle-leather camp commode',
+  culture: 'nomad', tier: 'common', type: 'vessel', role: 'toilet', setting: 'indoor',
+  rooms: ['bath'], anchor: 'wall', clearance: { front: 0.7 },
+  materials: ['timber', 'hide', 'ceramic', 'metal'], w: 0.64, d: 0.62, h: 0.88, variants: 1,
+  build: function (F) {
+    const wd = F.col('timberTamarisk'), lt = F.col('leatherDark'), cl = F.col('clayRed'), br = F.col('brassDull');
+    F.box(0, 0, -0.27, 0.62, 0.86, 0.06, 0, F.col('goatBlack'), 'cloth');
+    for (const sz of [-0.18, 0.22]) {
+      F.beam(-0.24, 0, sz, 0.24, 0.42, sz, 0.04, 0.04, wd, 'wood');
+      F.beam(0.24, 0, sz, -0.24, 0.42, sz, 0.04, 0.04, wd, 'wood');
+      F.ball(0, 0.21, sz, 0.018, br, 'metal');
+    }
+    F.box(0, 0.42, 0.02, 0.58, 0.04, 0.48, 0, lt, 'hide');
+    F.lathe(0, 0.02, 0.02, [[0, 0], [0.13, 0], [0.17, 0.18], [0.16, 0.32], [0.14, 0.32], [0.12, 0.03], [0, 0.03]], 0, cl, 'ceramic', { nu: 14 });
+  }
+});
+FURN({
+  key: 'nomad_bath_tripod_washbasin', name: 'Three-pole tamarisk camp tripod with hammered copper washbowl and ewer',
+  culture: 'nomad', tier: 'common', type: 'vessel', role: 'washbasin', setting: 'indoor',
+  rooms: ['bath', 'bedroom'], anchor: 'wall', clearance: { front: 0.7 },
+  materials: ['timber', 'metal', 'rope', 'cloth'], w: 0.74, d: 0.58, h: 1.24, variants: 2,
+  build: function (F) {
+    const wd = F.col('timberTamarisk'), cu = F.col('copper'), rp = F.col('ropeGoat');
+    F.box(0, 0, -0.25, 0.70, 1.20, 0.05, 0, F.col('saduCream'), 'cloth');
+    for (let k = 0; k < 3; k++) {
+      const a = k * F.TAU / 3 + 0.52, bx = Math.cos(a) * 0.24, bz = 0.03 + Math.sin(a) * 0.20;
+      F.rod(bx, 0, bz, Math.cos(a) * 0.15, 0.78, 0.03 + Math.sin(a) * 0.13, 0.024, wd, 'wood');
+    }
+    F.cyl(0, 0.52, 0.03, 0.16, 0.03, 0, rp, 'rope');
+    F.lathe(0, 0.76, 0.03, [[0, 0], [0.11, 0], [0.21, 0.07], [0.23, 0.12], [0.20, 0.12], [0.17, 0.06], [0.09, 0.015], [0, 0.015]], 0, cu, 'metal', { nu: 16 });
+    F.lathe(0, 0.04, 0.03, [[0, 0], [0.07, 0], [0.11, 0.14], [0.05, 0.28], [0.06, 0.34], [0, 0.345]], 0, F.col('copperDull'), 'metal', { nu: 14 });
+    F.box(0.28, 0.54, 0.04, 0.04, 0.22, 0.20, 0, F.col(F.variant ? 'saduRust' : 'saduOchre'), 'cloth');
+  }
+});
+FURN({
+  key: 'nomad_bath_kilim_bench', name: 'Folding tamarisk and sadu-kilim bath bench',
+  culture: 'nomad', tier: 'common', type: 'bench', setting: 'indoor',
+  rooms: ['bath', 'antechamber'], anchor: 'floor', clearance: { front: 0.6 },
+  materials: ['timber', 'cloth', 'hide'], w: 1.26, d: 0.44, h: 0.46, variants: 2,
+  build: function (F) {
+    const wd = F.col('timberTamarisk'), hd = F.col('leatherTan');
+    for (const sx of [-0.48, 0.48]) {
+      F.beam(sx, 0, -0.18, sx, 0.38, 0.18, 0.04, 0.04, wd, 'wood');
+      F.beam(sx, 0, 0.18, sx, 0.38, -0.18, 0.04, 0.04, wd, 'wood');
+    }
+    F.box(0, 0.38, 0, 1.26, 0.04, 0.42, 0, hd, 'hide');
+    F.pillow(0, 0.435, 0, 1.14, 0.04, 0.36, 0, F.col(F.variant ? 'saduIndigo' : 'saduRust'), 'cloth', { side: 0.4 });
+  }
+});

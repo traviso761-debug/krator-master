@@ -105,16 +105,39 @@ function izBarracks(x,z,a,idx){const ty=terrainH(x,z)-.2;const ry=Math.atan2(-Ma
  REG.push({name:'Citadel barracks '+idx,x,y:ty-2,z,r:Math.hypot(W,D)/2+2,h:H+6,cls:'building',key:'iziz_barracks',tags:{culture:'iziz-old',type:['military','multi-family dwelling'],wealth:'civic',lit:true,state:'intact'}});}
 // ---- heroic statues: science-fantasy art deco, stepped pedestal, three poses ----
 function izStatue(x,z,h,pose,facing,yBase){const y=yBase!==undefined?yBase:terrainH(x,z)-.3;const s=h/20;const q=qEuler(0,facing,0);
- kput('izFrusCap',[x,y,z],q,[h*.55,h*.12,h*.55],vC(0xe2b676));kput('izFrusCap',[x,y+h*.12,z],q,[h*.4,h*.08,h*.4],vC(0xf0d29a));kput('izOct',[x,y+h*.2,z],q,[h*.13,h*.06,h*.13],vC(0x6e5428));
+ kput('izFrusCap',[x,y,z],q,[h*.56,h*.11,h*.56],vC(0xe2b676));kput('izFrusCap',[x,y+h*.11,z],q,[h*.42,h*.08,h*.42],vC(0xf0d29a));kput('izOct',[x,y+h*.19,z],q,[h*.16,h*.07,h*.16],vC(0x6e5428));
  const fy=y+h*.26;const L=(lx,ly,lz)=>{const p=loc(x,z,lx*s,lz*s,facing);return[p[0],fy+ly*s,p[1]];};
- for(const lx of[-1.4,1.4]){const p=L(lx,0,0);kput('izBronzeCyl',[p[0],p[1],p[2]],q,[1.3*s,9*s,1.3*s],null);}
- {const p=L(0,9,0);kput('izBronzeCyl',[p[0],p[1],p[2]],q,[3.0*s,9*s,3.0*s],null);}{const p=L(0,9,0);kput('izBronzeD',[p[0],p[1]+.7*s,p[2]],q,[4.2*s,1.4*s,2.6*s],null);}
- {const p=L(0,20.3,0);kput('izBronzeOct',[p[0],p[1],p[2]],q,[1.6*s,2.2*s,1.6*s],null);}{const p=L(0,21.6,0);kput('izBronzeCone',[p[0],p[1],p[2]],q,[1.4*s,3*s,.6*s],null);}
- if(pose===0){const a=L(-3.4,11.5,0);kput('izBronzeCyl',[a[0],a[1],a[2]],q,[.8*s,7*s,.8*s],null);const b=L(3.6,17,1.5);kput('izBronzeCyl',[b[0],b[1],b[2]],q.clone().multiply(qEuler(.4,0,-.6)),[.8*s,7*s,.8*s],null);
-  const c=L(5.6,5,3);kput('izBronzeD',[c[0],c[1],c[2]],q,[.4*s,30*s,.4*s],null);const d=L(5.6,35,3);kput('izGlow',[d[0],d[1],d[2]],null,[1.2*s,3*s,1.2*s],null);}
- else if(pose===1){const a=L(0,14.5,2.2);kput('izBronze',[a[0],a[1],a[2]],q.clone().multiply(qEuler(0,0,.25)),[7*s,1.6*s,1.6*s],null);const b=L(0,12.8,2.2);kput('izBronze',[b[0],b[1],b[2]],q.clone().multiply(qEuler(0,0,-.25)),[7*s,1.6*s,1.6*s],null);
-  for(const sx of[-1,1]){const w=L(sx*4,10,-2.2);kput('izBronzeD',[w[0],w[1]+8*s,w[2]],q.clone().multiply(qEuler(0,0,sx*.35)),[5*s,16*s,.6*s],null);const w2=L(sx*7.5,10,-2.4);kput('izBronze',[w2[0],w2[1]+5.5*s,w2[2]],q.clone().multiply(qEuler(0,0,sx*.55)),[3*s,11*s,.5*s],null);}}
- else{for(const sx of[-1,1]){const a=L(sx*3,17,1.2);kput('izBronzeCyl',[a[0],a[1],a[2]],q.clone().multiply(qEuler(.35,0,-sx*.45)),[.8*s,8*s,.8*s],null);}const o=L(0,26,3);kput('izGlow',[o[0],o[1],o[2]],null,[2.4*s,2.4*s,2.4*s],null);kput('izBronzeTor',[o[0],o[1],o[2]],q,[3.2*s,3.2*s,3.2*s],null);}
+ // Greaved legs, rear cloak column, and pleated Art-Deco heroic kilt
+ for(const lx of[-1.35,1.35]){const p=L(lx,0,0);kput('izBronzeCyl',[p[0],p[1],p[2]],q,[1.25*s,8.8*s,1.25*s],null);const f=L(lx,0,.55);kput('izBronzeD',[f[0],f[1]+.6*s,f[2]],q,[1.6*s,1.2*s,2.2*s],null);}
+ {const p=L(0,4.5,-1.2);kput('izBronzeD',[p[0],p[1],p[2]],q,[3.4*s,9.0*s,.9*s],null);}
+ {const p=L(0,6.2,0);kput('izBronzeOct',[p[0],p[1],p[2]],q,[3.2*s,3.2*s,2.4*s],null);}
+ // Sculpted tapered cuirass, waist belt, chest plate, and layered shoulder pauldrons
+ {const p=L(0,9.0,0);kput('izBronzeCyl',[p[0],p[1],p[2]],q,[3.1*s,9.2*s,2.4*s],null);}
+ {const p=L(0,10.2,0);kput('izBronzeD',[p[0],p[1],p[2]],q,[3.8*s,1.2*s,2.8*s],null);}
+ {const p=L(0,14.8,1.0);kput('izBronze',[p[0],p[1],p[2]],q,[3.8*s,3.4*s,1.4*s],null);}
+ for(const sx of[-1,1]){const sh=L(sx*3.1,16.8,0);kput('izBronzeD',[sh[0],sh[1],sh[2]],q.clone().multiply(qEuler(0,0,-sx*.22)),[2.2*s,1.8*s,2.8*s],null);}
+ // Columnar neck, sculpted helmeted head, visor, and swept Deco crest fin
+ {const p=L(0,18.2,0);kput('izBronzeCyl',[p[0],p[1],p[2]],q,[1.2*s,1.6*s,1.2*s],null);}
+ {const p=L(0,20.2,0);kput('izBronzeOct',[p[0],p[1],p[2]],q,[1.7*s,2.4*s,1.8*s],null);}
+ {const p=L(0,21.8,-.2);kput('izBronzeCone',[p[0],p[1],p[2]],q,[.9*s,3.4*s,2.4*s],null);}
+ if(pose===0){
+  const a=L(-3.3,11.2,.2);kput('izBronzeCyl',[a[0],a[1],a[2]],q,[.9*s,6.8*s,.9*s],null);
+  const b1=L(3.6,17.2,1.0);kput('izBronzeCyl',[b1[0],b1[1],b1[2]],q.clone().multiply(qEuler(.35,0,-.55)),[.9*s,5.8*s,.9*s],null);
+  const b2=L(5.2,21.0,2.4);kput('izBronzeCyl',[b2[0],b2[1],b2[2]],q.clone().multiply(qEuler(.15,0,-.15)),[.8*s,4.2*s,.8*s],null);
+  const c=L(5.6,5,3);kput('izBronzeD',[c[0],c[1],c[2]],q,[.42*s,29.5*s,.42*s],null);
+  const cl=L(5.6,33.5,3);kput('izBronzeOct',[cl[0],cl[1],cl[2]],q,[1.3*s,1.2*s,1.3*s],null);
+  const d=L(5.6,35.2,3);kput('izGlow',[d[0],d[1],d[2]],null,[1.25*s,3.1*s,1.25*s],null);
+ }else if(pose===1){
+  const a=L(0,14.6,2.2);kput('izBronze',[a[0],a[1],a[2]],q.clone().multiply(qEuler(0,0,.26)),[7.2*s,1.5*s,1.5*s],null);
+  const b=L(0,12.8,2.2);kput('izBronze',[b[0],b[1],b[2]],q.clone().multiply(qEuler(0,0,-.26)),[7.2*s,1.5*s,1.5*s],null);
+  const tab=L(0,12.6,3.1);kput('izBronzeD',[tab[0],tab[1],tab[2]],q,[3.8*s,6.2*s,.55*s],null);
+  for(const sx of[-1,1]){for(let f=0;f<4;f++){const t=f/3,w=L(sx*(3.4+t*4.6),10.2+t*3.0,-2.0-t*1.4);kput(f%2?'izBronze':'izBronzeD',[w[0],w[1]+(7.6-t*1.2)*s,w[2]],q.clone().multiply(qEuler(0,0,sx*(.28+t*.30))),[(2.4-t*.4)*s,(15.6-t*2.4)*s,.55*s],null);}}
+ }else{
+  for(const sx of[-1,1]){const a=L(sx*3.0,17.2,1.1);kput('izBronzeCyl',[a[0],a[1],a[2]],q.clone().multiply(qEuler(.34,0,-sx*.42)),[.88*s,8.2*s,.88*s],null);}
+  const o=L(0,26,3);kput('izGlow',[o[0],o[1],o[2]],null,[2.4*s,2.4*s,2.4*s],null);
+  kput('izBronzeTor',[o[0],o[1],o[2]],q,[3.3*s,3.3*s,3.3*s],null);
+  kput('izBronzeTor',[o[0],o[1],o[2]],q.clone().multiply(qEuler(0,Math.PI/2,0)),[3.3*s,3.3*s,3.3*s],null);
+ }
  REG.push({name:'Statue — '+(pose===0?'herald':pose===1?'winged guardian':'orb bearer'),x,y:y-1,z,r:h*.35+2,h:h*2.1+3,cls:'furniture',key:'iziz_statue',tags:{culture:'iziz-old',type:['statue'],place:'outdoor'}});}
 // ---- the observation tower (the flared needle), in RUINED colours: rusted steel, dead glass, no beacon ----
 function izNeedle(scene,x,z,H){const y=terrainH(x,z);const G=new THREE.Group();G.position.set(x,y,z);scene.add(G);

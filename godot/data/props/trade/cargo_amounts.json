@@ -9,12 +9,14 @@
   "ancient_ic_wafer_cassette_box": {
    "mode": "parcels",
    "holds_m3": 0.013,
-   "holds_kg": 5.0
+   "holds_kg": 5.0,
+   "good": "microchips"
   },
   "ancient_lidar_sensor_head_case": {
    "mode": "parcels",
    "holds_m3": 0.02,
-   "holds_kg": 15.0
+   "holds_kg": 15.0,
+   "good": "ancient-sensors"
   },
   "ancient_memory_alloy_bar_case": {
    "mode": "stack",
@@ -98,12 +100,14 @@
     3.735,
     3.735
    ],
-   "base": "ancient_memory_alloy_bar_case__base"
+   "base": "ancient_memory_alloy_bar_case__base",
+   "good": "ancient-alloys"
   },
   "ancient_relic_numbered_crate": {
    "mode": "parcels",
    "holds_m3": 0.042,
-   "holds_kg": 40.0
+   "holds_kg": 40.0,
+   "good": "relics"
   },
   "ancient_salvage_crate": {
    "mode": "parcels",
@@ -121,12 +125,14 @@
    "heap": "arcology_recycled_hardware_bin__heap",
    "floor": 0.012,
    "holds_m3": 0.0635,
-   "holds_kg": 80.0
+   "holds_kg": 80.0,
+   "good": "scrapgoods"
   },
   "assembled_processor_core_case": {
    "mode": "parcels",
    "holds_m3": 0.014,
-   "holds_kg": 8.0
+   "holds_kg": 8.0,
+   "good": "processor-cores"
   },
   "bdt_ol_cache_plunder_sack_and_ransom_crate": {
    "mode": "parcels",
@@ -918,7 +924,8 @@
   "cryo_vault_ancient_biogel_crate": {
    "mode": "parcels",
    "holds_m3": 0.0072,
-   "holds_kg": 8.0
+   "holds_kg": 8.0,
+   "good": "ancient-biogel"
   },
   "cuirass_and_helm_armory_crate": {
    "mode": "parcels",
@@ -933,7 +940,8 @@
   "dalab_genecraft_coldchain_chest": {
    "mode": "parcels",
    "holds_m3": 0.021,
-   "holds_kg": 10.0
+   "holds_kg": 10.0,
+   "good": "genecraft"
   },
   "dalab_pressed_hashish_box": {
    "mode": "parcels",
@@ -943,7 +951,8 @@
   "dalab_vat_biogel_carboy_crate": {
    "mode": "parcels",
    "holds_m3": 0.02,
-   "holds_kg": 25.0
+   "holds_kg": 25.0,
+   "good": "inferior-biogel"
   },
   "dasri_desert_mezcal_rack": {
    "mode": "parcels",
@@ -1318,7 +1327,8 @@
   "etched_logic_circuit_board_case": {
    "mode": "parcels",
    "holds_m3": 0.022,
-   "holds_kg": 10.0
+   "holds_kg": 10.0,
+   "good": "circuits"
   },
   "farport_pelagic_monopoly_strongbox": {
    "mode": "parcels",
@@ -1462,7 +1472,8 @@
   "forgemaster_mech_joint_pallet": {
    "mode": "parcels",
    "holds_m3": 0.07,
-   "holds_kg": 120.0
+   "holds_kg": 120.0,
+   "good": "mech-parts"
   },
   "glazier_leaded_moonglass_crate": {
    "mode": "parcels",
@@ -1499,7 +1510,8 @@
   "hv_power_relay_switch_rack": {
    "mode": "parcels",
    "holds_m3": 0.04,
-   "holds_kg": 40.0
+   "holds_kg": 40.0,
+   "good": "power-relays"
   },
   "hykkousoi_murex_nacre_amphora_crate": {
    "mode": "parcels",
@@ -2506,7 +2518,8 @@
   "photonic_bandgap_opal_case": {
    "mode": "parcels",
    "holds_m3": 0.0064,
-   "holds_kg": 12.0
+   "holds_kg": 12.0,
+   "good": "photonic-opals"
   },
   "placer_gold_pouch": {
    "mode": "parcels",
@@ -2545,7 +2558,8 @@
   "rebuilt_high_torque_servo_crate": {
    "mode": "parcels",
    "holds_m3": 0.035,
-   "holds_kg": 60.0
+   "holds_kg": 60.0,
+   "good": "servomotors"
   },
   "refined_lacquer_jar_crate": {
    "mode": "parcels",
@@ -2570,12 +2584,14 @@
   "roketstad_rifled_musket_chest": {
    "mode": "parcels",
    "holds_m3": 0.091,
-   "holds_kg": 45.0
+   "holds_kg": 45.0,
+   "good": "firearms"
   },
   "roketstad_spin_rocket_crate": {
    "mode": "parcels",
    "holds_m3": 0.055,
-   "holds_kg": 70.0
+   "holds_kg": 70.0,
+   "good": "rockets"
   },
   "rough_opal_padded_crate": {
    "mode": "parcels",
@@ -3001,252 +3017,252 @@
    ],
    "slots": [
     [
-     -0.12,
+     -0.11999,
      0.02,
      -0.09,
      0.0,
      0
     ],
     [
-     0.0,
+     1e-05,
      0.02,
      -0.09,
      0.0,
      0
     ],
     [
-     0.12,
+     0.12001,
      0.02,
      -0.09,
      0.0,
      0
     ],
     [
-     -0.12,
+     -0.11999,
      0.02,
      -0.03,
      0.0,
      0
     ],
     [
-     0.0,
+     1e-05,
      0.02,
      -0.03,
      0.0,
      0
     ],
     [
-     0.12,
+     0.12001,
      0.02,
      -0.03,
      0.0,
      0
     ],
     [
-     -0.12,
+     -0.11999,
      0.02,
      0.03,
      0.0,
      0
     ],
     [
-     0.0,
+     1e-05,
      0.02,
      0.03,
      0.0,
      0
     ],
     [
-     0.12,
+     0.12001,
      0.02,
      0.03,
      0.0,
      0
     ],
     [
-     -0.12,
+     -0.11999,
      0.02,
      0.09,
      0.0,
      0
     ],
     [
-     0.0,
+     1e-05,
      0.02,
      0.09,
      0.0,
      0
     ],
     [
-     0.12,
+     0.12001,
      0.02,
      0.09,
      0.0,
      0
     ],
     [
-     -0.145,
+     -0.14499,
      0.0299,
      -0.06,
      1.5708,
      0
     ],
     [
-     -0.087,
+     -0.08699,
      0.0299,
      -0.06,
      1.5708,
      0
     ],
     [
-     -0.029,
+     -0.02899,
      0.0299,
      -0.06,
      1.5708,
      0
     ],
     [
-     0.029,
+     0.02901,
      0.0299,
      -0.06,
      1.5708,
      0
     ],
     [
-     0.087,
+     0.08701,
      0.0299,
      -0.06,
      1.5708,
      0
     ],
     [
-     0.145,
+     0.14501,
      0.0299,
      -0.06,
      1.5708,
      0
     ],
     [
-     -0.145,
+     -0.14499,
      0.0299,
      0.06,
      1.5708,
      0
     ],
     [
-     -0.087,
+     -0.08699,
      0.0299,
      0.06,
      1.5708,
      0
     ],
     [
-     -0.029,
+     -0.02899,
      0.0299,
      0.06,
      1.5708,
      0
     ],
     [
-     0.029,
+     0.02901,
      0.0299,
      0.06,
      1.5708,
      0
     ],
     [
-     0.087,
+     0.08701,
      0.0299,
      0.06,
      1.5708,
      0
     ],
     [
-     0.145,
+     0.14501,
      0.0299,
      0.06,
      1.5708,
      0
     ],
     [
-     -0.12,
+     -0.11999,
      0.0398,
      -0.09,
      0.0,
      0
     ],
     [
-     0.0,
+     1e-05,
      0.0398,
      -0.09,
      0.0,
      0
     ],
     [
-     0.12,
+     0.12001,
      0.0398,
      -0.09,
      0.0,
      0
     ],
     [
-     -0.12,
+     -0.11999,
      0.0398,
      -0.03,
      0.0,
      0
     ],
     [
-     0.0,
+     1e-05,
      0.0398,
      -0.03,
      0.0,
      0
     ],
     [
-     0.12,
+     0.12001,
      0.0398,
      -0.03,
      0.0,
      0
     ],
     [
-     -0.12,
+     -0.11999,
      0.0398,
      0.03,
      0.0,
      0
     ],
     [
-     0.0,
+     1e-05,
      0.0398,
      0.03,
      0.0,
      0
     ],
     [
-     0.12,
+     0.12001,
      0.0398,
      0.03,
      0.0,
      0
     ],
     [
-     -0.12,
+     -0.11999,
      0.0398,
      0.09,
      0.0,
      0
     ],
     [
-     0.0,
+     1e-05,
      0.0398,
      0.09,
      0.0,
      0
     ],
     [
-     0.12,
+     0.12001,
      0.0398,
      0.09,
      0.0,

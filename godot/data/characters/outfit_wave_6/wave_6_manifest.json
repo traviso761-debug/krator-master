@@ -1,0 +1,1160 @@
+{
+  "wave": 6,
+  "title": "Wave 6: Therian, 4-Arm Body-Mod, Ancients Valley & Extraplanar",
+  "groups": [
+    {
+      "id": "6A_therians",
+      "label": "6A Therians",
+      "title": "6A \u2014 Therian Peoples (Hueru-Kuran & Timpar-Kuran)"
+    },
+    {
+      "id": "6B_four_arm_mods",
+      "label": "6B 4-Arm Cflit/Qbon",
+      "title": "6B \u2014 4-Arm Body-Mod Outfits (Cflit & Qbon)"
+    },
+    {
+      "id": "6C_ancients_valley",
+      "label": "6C Valley/Cyber-Lich",
+      "title": "6C \u2014 Ancients Valley Thralls & Cyber-Liches"
+    },
+    {
+      "id": "6D_extraplanar",
+      "label": "6D Extraplanar",
+      "title": "6D \u2014 Extraplanar Entities"
+    }
+  ],
+  "outfits": {
+    "hk_serpentinite_lodge_tunic": {
+      "label": "Hueru-Kuran Ring-Lodge Tunic",
+      "group": "6A_therians",
+      "notes": "Hueru-Kuran coastal therian lodge tunic: serpentinite-green fulled wool + flame-terracotta damask waist sash & tight collar + *rigid carved whalebone ring-clasp & antler tally.",
+      "pipeline": "F1+F2+F3+F4+F7+F8",
+      "drape": {
+        "style_id": "hk_serpentinite_lodge_tunic",
+        "drape_ms": 52549,
+        "self_crossings": 0,
+        "bilateral_asym_p95_mm": 19.245,
+        "penetrations": 0,
+        "hem_y": 0.5131
+      },
+      "retarget": {
+        "retarget_ms": 47.98,
+        "penetrations": 0
+      },
+      "geodesic_decal": null,
+      "m": {
+        "outfit_id": "hk_serpentinite_lodge_tunic_m",
+        "group": "6A_therians",
+        "body_id": "mpfb_male",
+        "glb": "hk_serpentinite_lodge_tunic_m.glb",
+        "tris": 9870,
+        "bytes": 1363836,
+        "used_materials": [
+          "hk_flame_terra",
+          "hk_serp_wool",
+          "hk_whalebone",
+          "tk_antler_clasp",
+          "tk_buckskin"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 5.5,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "hk_serpentinite_lodge_tunic_m",
+          "garment_kind": "hk_serpentinite_lodge_tunic",
+          "active_y_range": [
+            0.5131,
+            1.1615
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      },
+      "f": {
+        "outfit_id": "hk_serpentinite_lodge_tunic_f",
+        "group": "6A_therians",
+        "body_id": "mpfb_female",
+        "glb": "hk_serpentinite_lodge_tunic_f.glb",
+        "tris": 9870,
+        "bytes": 1363832,
+        "used_materials": [
+          "hk_flame_terra",
+          "hk_serp_wool",
+          "hk_whalebone",
+          "tk_antler_clasp",
+          "tk_buckskin"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 5.5,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "hk_serpentinite_lodge_tunic_f",
+          "garment_kind": "hk_serpentinite_lodge_tunic",
+          "active_y_range": [
+            0.5131,
+            1.0474
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      }
+    },
+    "tk_highland_pelt_armor": {
+      "label": "Timpar-Kuran / Khaayken Pelt-Armor",
+      "group": "6A_therians",
+      "notes": "Timpar-Kuran / Khaayken highland warrior: hardened chitin-rawhide cuirass + antler gorget & brow crown + open shoulders for 1024px geodesic clan warpaint over muskox-fur war-kilt.",
+      "pipeline": "F5+F3+F6+F7+F8",
+      "geodesic_decal": {
+        "png": "tk_therian_warpaint_1024.png",
+        "stats": {
+          "welded_3d_verts": 12210,
+          "uv_split_seam_verts_bridged": 1097,
+          "painted_texels": 13759
+        }
+      },
+      "m": {
+        "outfit_id": "tk_highland_pelt_armor_m",
+        "group": "6A_therians",
+        "body_id": "mpfb_male",
+        "glb": "tk_highland_pelt_armor_m.glb",
+        "tris": 7572,
+        "bytes": 989524,
+        "used_materials": [
+          "hk_whalebone",
+          "tk_antler_clasp",
+          "tk_buckskin",
+          "tk_muskox_trim",
+          "tk_pelt_plate"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 4.0,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "tk_highland_pelt_armor_m",
+          "garment_kind": "forged_pteruges",
+          "active_y_range": [
+            0.6815,
+            1.1615
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      },
+      "f": {
+        "outfit_id": "tk_highland_pelt_armor_f",
+        "group": "6A_therians",
+        "body_id": "mpfb_female",
+        "glb": "tk_highland_pelt_armor_f.glb",
+        "tris": 7156,
+        "bytes": 976860,
+        "used_materials": [
+          "hk_whalebone",
+          "tk_antler_clasp",
+          "tk_buckskin",
+          "tk_muskox_trim",
+          "tk_pelt_plate"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 4.0,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "tk_highland_pelt_armor_f",
+          "garment_kind": "forged_pteruges",
+          "active_y_range": [
+            0.5674,
+            1.0474
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      }
+    },
+    "cf_fourarm_artisan_vest": {
+      "label": "Cflit 4-Arm Dual-Armscye Vest",
+      "group": "6B_four_arm_mods",
+      "notes": "Cflit 4-arm body-mod artisan rig: sleeveless high-cut waxed canvas vest engineered to clear both upper & lower rib-mounted arm sockets + flush amber tool harness & *rigid brass caliper clasp.",
+      "pipeline": "F1+F2+F3+F4+F7+F8",
+      "drape": {
+        "style_id": "cf_fourarm_artisan_vest",
+        "drape_ms": 42126,
+        "self_crossings": 0,
+        "bilateral_asym_p95_mm": 22.962,
+        "penetrations": 0,
+        "hem_y": 0.568
+      },
+      "retarget": {
+        "retarget_ms": 34.49,
+        "penetrations": 0
+      },
+      "geodesic_decal": null,
+      "m": {
+        "outfit_id": "cf_fourarm_artisan_vest_m",
+        "group": "6B_four_arm_mods",
+        "body_id": "mpfb_male",
+        "glb": "cf_fourarm_artisan_vest_m.glb",
+        "tris": 8430,
+        "bytes": 1018460,
+        "used_materials": [
+          "cf_amber_strap",
+          "cf_artisan_canvas",
+          "cf_brass_rig",
+          "tk_buckskin"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 5.5,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "cf_fourarm_artisan_vest_m",
+          "garment_kind": "cf_fourarm_artisan_vest",
+          "active_y_range": [
+            0.568,
+            1.1615
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      },
+      "f": {
+        "outfit_id": "cf_fourarm_artisan_vest_f",
+        "group": "6B_four_arm_mods",
+        "body_id": "mpfb_female",
+        "glb": "cf_fourarm_artisan_vest_f.glb",
+        "tris": 8430,
+        "bytes": 1018456,
+        "used_materials": [
+          "cf_amber_strap",
+          "cf_artisan_canvas",
+          "cf_brass_rig",
+          "tk_buckskin"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 5.5,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "cf_fourarm_artisan_vest_f",
+          "garment_kind": "cf_fourarm_artisan_vest",
+          "active_y_range": [
+            0.568,
+            1.0474
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      }
+    },
+    "qb_fourarm_cyber_carapace": {
+      "label": "Qbon 4-Arm Cyber-Link Carapace",
+      "group": "6B_four_arm_mods",
+      "notes": "Qbon 4-arm cybernetic carapace: open-shoulder hydraulic alloy cuirass leaving upper & lower arm joints unobstructed + cryo-elastomer under-suit & *rigid glowing cyan neural link core.",
+      "pipeline": "F5+F3+F7+F8",
+      "geodesic_decal": null,
+      "m": {
+        "outfit_id": "qb_fourarm_cyber_carapace_m",
+        "group": "6B_four_arm_mods",
+        "body_id": "mpfb_male",
+        "glb": "qb_fourarm_cyber_carapace_m.glb",
+        "tris": 7572,
+        "bytes": 844732,
+        "used_materials": [
+          "qb_cyber_plate",
+          "qb_elastomer",
+          "qb_opal_node"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 4.0,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "qb_fourarm_cyber_carapace_m",
+          "garment_kind": "forged_pteruges",
+          "active_y_range": [
+            0.6815,
+            1.1615
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      },
+      "f": {
+        "outfit_id": "qb_fourarm_cyber_carapace_f",
+        "group": "6B_four_arm_mods",
+        "body_id": "mpfb_female",
+        "glb": "qb_fourarm_cyber_carapace_f.glb",
+        "tris": 7156,
+        "bytes": 832060,
+        "used_materials": [
+          "qb_cyber_plate",
+          "qb_elastomer",
+          "qb_opal_node"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 4.0,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "qb_fourarm_cyber_carapace_f",
+          "garment_kind": "forged_pteruges",
+          "active_y_range": [
+            0.5674,
+            1.0474
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      }
+    },
+    "av_cyber_thrall_polymer": {
+      "label": "Ancients Valley Cyber-Thrall Plate",
+      "group": "6C_ancients_valley",
+      "notes": "Ancients Valley Vault-Thrall panoply: hexagonal vault-polymer alloy cuirass + Ancient-gold gorget, zero-clip 4-lame full-dome pauldrons & sealed galea visor + *rigid opal control seal.",
+      "pipeline": "F5+F3+F7+F8",
+      "geodesic_decal": null,
+      "m": {
+        "outfit_id": "av_cyber_thrall_polymer_m",
+        "group": "6C_ancients_valley",
+        "body_id": "mpfb_male",
+        "glb": "av_cyber_thrall_polymer_m.glb",
+        "tris": 10540,
+        "bytes": 1120012,
+        "used_materials": [
+          "av_ancient_gold",
+          "av_vault_polymer",
+          "qb_cyber_plate",
+          "qb_elastomer",
+          "qb_opal_node"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 4.0,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "av_cyber_thrall_polymer_m",
+          "garment_kind": "forged_pteruges",
+          "active_y_range": [
+            0.6815,
+            1.1615
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      },
+      "f": {
+        "outfit_id": "av_cyber_thrall_polymer_f",
+        "group": "6C_ancients_valley",
+        "body_id": "mpfb_female",
+        "glb": "av_cyber_thrall_polymer_f.glb",
+        "tris": 10124,
+        "bytes": 1107336,
+        "used_materials": [
+          "av_ancient_gold",
+          "av_vault_polymer",
+          "qb_cyber_plate",
+          "qb_elastomer",
+          "qb_opal_node"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 4.0,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "av_cyber_thrall_polymer_f",
+          "garment_kind": "forged_pteruges",
+          "active_y_range": [
+            0.5674,
+            1.0474
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      }
+    },
+    "cl_relic_bronze_regalia": {
+      "label": "Cyber-Lich Relic-Bronze Regalia",
+      "group": "6C_ancients_valley",
+      "notes": "Ancients Valley Cyber-Lich sovereign regalia: cut-velvet burial mantle + verdigris relic-bronze 3-lame shoulder guards & standing collar + *rigid 12-ray gold phylactery core & data reliquary.",
+      "pipeline": "F1+F2+F3+F4+F5+F7+F8",
+      "drape": {
+        "style_id": "cl_relic_bronze_regalia",
+        "drape_ms": 72484,
+        "self_crossings": 0,
+        "bilateral_asym_p95_mm": 23.534,
+        "penetrations": 0,
+        "hem_y": 0.4033
+      },
+      "retarget": {
+        "retarget_ms": 48.95,
+        "penetrations": 0
+      },
+      "geodesic_decal": null,
+      "m": {
+        "outfit_id": "cl_relic_bronze_regalia_m",
+        "group": "6C_ancients_valley",
+        "body_id": "mpfb_male",
+        "glb": "cl_relic_bronze_regalia_m.glb",
+        "tris": 12650,
+        "bytes": 1189784,
+        "used_materials": [
+          "cl_lich_velvet",
+          "cl_phylactery_gold",
+          "cl_relic_bronze",
+          "qb_elastomer"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 5.5,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "cl_relic_bronze_regalia_m",
+          "garment_kind": "cl_relic_bronze_regalia",
+          "active_y_range": [
+            0.4033,
+            1.1615
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      },
+      "f": {
+        "outfit_id": "cl_relic_bronze_regalia_f",
+        "group": "6C_ancients_valley",
+        "body_id": "mpfb_female",
+        "glb": "cl_relic_bronze_regalia_f.glb",
+        "tris": 12650,
+        "bytes": 1189784,
+        "used_materials": [
+          "cl_lich_velvet",
+          "cl_phylactery_gold",
+          "cl_relic_bronze",
+          "qb_elastomer"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 5.5,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "cl_relic_bronze_regalia_f",
+          "garment_kind": "cl_relic_bronze_regalia",
+          "active_y_range": [
+            0.4033,
+            1.0474
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      }
+    },
+    "xp_void_obsidian_herald": {
+      "label": "Extraplanar Void-Obsidian Herald",
+      "group": "6D_extraplanar",
+      "notes": "Extraplanar Void Herald: dark spider-silk void mantle + iridescent ammolite-shell sash & standing collar + *rigid mirrored titanium planar sigil & 1024px geodesic cyan-violet ward rings.",
+      "pipeline": "F1+F2+F3+F4+F6+F7+F8",
+      "drape": {
+        "style_id": "xp_void_obsidian_herald",
+        "drape_ms": 62347,
+        "self_crossings": 0,
+        "bilateral_asym_p95_mm": 23.534,
+        "penetrations": 0,
+        "hem_y": 0.4033
+      },
+      "retarget": {
+        "retarget_ms": 49.09,
+        "penetrations": 0
+      },
+      "geodesic_decal": {
+        "png": "xp_void_sigil_1024.png",
+        "stats": {
+          "welded_3d_verts": 12210,
+          "uv_split_seam_verts_bridged": 1097,
+          "painted_texels": 9658
+        }
+      },
+      "m": {
+        "outfit_id": "xp_void_obsidian_herald_m",
+        "group": "6D_extraplanar",
+        "body_id": "mpfb_male",
+        "glb": "xp_void_obsidian_herald_m.glb",
+        "tris": 11002,
+        "bytes": 1113456,
+        "used_materials": [
+          "xp_obsidian_plate",
+          "xp_prismatic_sash",
+          "xp_titanium_trim",
+          "xp_void_silk"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 5.5,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "xp_void_obsidian_herald_m",
+          "garment_kind": "xp_void_obsidian_herald",
+          "active_y_range": [
+            0.4033,
+            1.1615
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      },
+      "f": {
+        "outfit_id": "xp_void_obsidian_herald_f",
+        "group": "6D_extraplanar",
+        "body_id": "mpfb_female",
+        "glb": "xp_void_obsidian_herald_f.glb",
+        "tris": 11002,
+        "bytes": 1113452,
+        "used_materials": [
+          "xp_obsidian_plate",
+          "xp_prismatic_sash",
+          "xp_titanium_trim",
+          "xp_void_silk"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 5.5,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "xp_void_obsidian_herald_f",
+          "garment_kind": "xp_void_obsidian_herald",
+          "active_y_range": [
+            0.4033,
+            1.0474
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      }
+    },
+    "xp_prismatic_sentinel_plate": {
+      "label": "Extraplanar Prismatic Sentinel",
+      "group": "6D_extraplanar",
+      "notes": "Extraplanar Sentinel carapace: faceted obsidian cuirass + chrome-titanium gorget, full-dome 4-lame pauldrons & crested helm over iridescent ammolite-shell war-kilt & *rigid planar prism core.",
+      "pipeline": "F5+F3+F7+F8",
+      "geodesic_decal": null,
+      "m": {
+        "outfit_id": "xp_prismatic_sentinel_plate_m",
+        "group": "6D_extraplanar",
+        "body_id": "mpfb_male",
+        "glb": "xp_prismatic_sentinel_plate_m.glb",
+        "tris": 10540,
+        "bytes": 1029880,
+        "used_materials": [
+          "xp_obsidian_plate",
+          "xp_prismatic_sash",
+          "xp_titanium_trim",
+          "xp_void_silk"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 4.0,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "xp_prismatic_sentinel_plate_m",
+          "garment_kind": "forged_pteruges",
+          "active_y_range": [
+            0.6815,
+            1.1615
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      },
+      "f": {
+        "outfit_id": "xp_prismatic_sentinel_plate_f",
+        "group": "6D_extraplanar",
+        "body_id": "mpfb_female",
+        "glb": "xp_prismatic_sentinel_plate_f.glb",
+        "tris": 10124,
+        "bytes": 1017208,
+        "used_materials": [
+          "xp_obsidian_plate",
+          "xp_prismatic_sash",
+          "xp_titanium_trim",
+          "xp_void_silk"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 4.0,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "xp_prismatic_sentinel_plate_f",
+          "garment_kind": "forged_pteruges",
+          "active_y_range": [
+            0.5674,
+            1.0474
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      }
+    }
+  },
+  "total_outfits": 8,
+  "total_glbs": 16
+}

@@ -1,0 +1,1155 @@
+{
+  "wave": 5,
+  "title": "Wave 5: Highland, Frontier, Specialist Guild & Mercenary",
+  "groups": [
+    {
+      "id": "5A_jimjam_skywatch",
+      "label": "5A Jimjam/Skywatch",
+      "title": "5A \u2014 Jimjam Observatory & Skywatch"
+    },
+    {
+      "id": "5B_tabisti_yusar",
+      "label": "5B Tabisti/Yusar",
+      "title": "5B \u2014 Tabisti Mercenaries & Yusar Guilds"
+    },
+    {
+      "id": "5C_freeclans_screamers",
+      "label": "5C Clans/Screamers",
+      "title": "5C \u2014 Free Clans & Screamers (0% Script)"
+    },
+    {
+      "id": "5D_specialist_guilds",
+      "label": "5D Guilds/Hazmat",
+      "title": "5D \u2014 Glaziers & Geomancer Oil-Town Rig"
+    }
+  ],
+  "outfits": {
+    "jj_observatory_brass_robe": {
+      "label": "Jimjam Observatory Astronomer Robe",
+      "group": "5A_jimjam_skywatch",
+      "notes": "Jimjam highland observatory scholar: deep-indigo velvet star-robe + golden cable sash & standing collar + *rigid 12-point clockwork astrolabe medallion, brass lens tube & chart satchel.",
+      "pipeline": "F1+F2+F3+F4+F7+F8",
+      "drape": {
+        "style_id": "jj_observatory_brass_robe",
+        "drape_ms": 63940,
+        "self_crossings": 0,
+        "bilateral_asym_p95_mm": 23.534,
+        "penetrations": 0,
+        "hem_y": 0.4033
+      },
+      "retarget": {
+        "retarget_ms": 62.66,
+        "penetrations": 0
+      },
+      "geodesic_decal": null,
+      "m": {
+        "outfit_id": "jj_observatory_brass_robe_m",
+        "group": "5A_jimjam_skywatch",
+        "body_id": "mpfb_male",
+        "glb": "jj_observatory_brass_robe_m.glb",
+        "tris": 11002,
+        "bytes": 1011884,
+        "used_materials": [
+          "jj_astro_velvet",
+          "jj_brass_cable",
+          "jj_clock_brass",
+          "sw_saddle_leather"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 5.5,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "jj_observatory_brass_robe_m",
+          "garment_kind": "jj_observatory_brass_robe",
+          "active_y_range": [
+            0.4033,
+            1.1615
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      },
+      "f": {
+        "outfit_id": "jj_observatory_brass_robe_f",
+        "group": "5A_jimjam_skywatch",
+        "body_id": "mpfb_female",
+        "glb": "jj_observatory_brass_robe_f.glb",
+        "tris": 11002,
+        "bytes": 1011880,
+        "used_materials": [
+          "jj_astro_velvet",
+          "jj_brass_cable",
+          "jj_clock_brass",
+          "sw_saddle_leather"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 5.5,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "jj_observatory_brass_robe_f",
+          "garment_kind": "jj_observatory_brass_robe",
+          "active_y_range": [
+            0.4033,
+            1.0474
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      }
+    },
+    "sw_high_mesa_brigandine": {
+      "label": "Skywatch High-Mesa Guard Plate",
+      "group": "5A_jimjam_skywatch",
+      "notes": "Skywatch cliff-fortress guard: wind-brushed steel cuirass + copper-riveted gorget & 3-lame full-dome pauldrons + wind-shielded cap over terracotta mesa-wool breeches.",
+      "pipeline": "F5+F3+F7+F8",
+      "geodesic_decal": null,
+      "m": {
+        "outfit_id": "sw_high_mesa_brigandine_m",
+        "group": "5A_jimjam_skywatch",
+        "body_id": "mpfb_male",
+        "glb": "sw_high_mesa_brigandine_m.glb",
+        "tris": 9884,
+        "bytes": 942272,
+        "used_materials": [
+          "jj_clock_brass",
+          "sw_copper_trim",
+          "sw_mesa_steel",
+          "sw_mesa_wool",
+          "sw_saddle_leather"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 4.0,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "sw_high_mesa_brigandine_m",
+          "garment_kind": "forged_pteruges",
+          "active_y_range": [
+            0.6815,
+            1.1615
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      },
+      "f": {
+        "outfit_id": "sw_high_mesa_brigandine_f",
+        "group": "5A_jimjam_skywatch",
+        "body_id": "mpfb_female",
+        "glb": "sw_high_mesa_brigandine_f.glb",
+        "tris": 9468,
+        "bytes": 929600,
+        "used_materials": [
+          "jj_clock_brass",
+          "sw_copper_trim",
+          "sw_mesa_steel",
+          "sw_mesa_wool",
+          "sw_saddle_leather"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 4.0,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "sw_high_mesa_brigandine_f",
+          "garment_kind": "forged_pteruges",
+          "active_y_range": [
+            0.5674,
+            1.0474
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      }
+    },
+    "tb_terrace_merc_plate": {
+      "label": "Tabisti Terraces Mercenary Captain",
+      "group": "5B_tabisti_yusar",
+      "notes": "Tabisti free-company captain: forged Damascus breastplate + burnished brass gorget & 4-lame pauldrons + crested galea helm over ochre brocade breeches & cuir-bouilli pteruges.",
+      "pipeline": "F5+F3+F7+F8",
+      "geodesic_decal": null,
+      "m": {
+        "outfit_id": "tb_terrace_merc_plate_m",
+        "group": "5B_tabisti_yusar",
+        "body_id": "mpfb_male",
+        "glb": "tb_terrace_merc_plate_m.glb",
+        "tris": 10540,
+        "bytes": 1141384,
+        "used_materials": [
+          "jj_clock_brass",
+          "sw_saddle_leather",
+          "tb_merc_damascus",
+          "tb_terrace_ochre"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 4.0,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "tb_terrace_merc_plate_m",
+          "garment_kind": "forged_pteruges",
+          "active_y_range": [
+            0.6815,
+            1.1615
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      },
+      "f": {
+        "outfit_id": "tb_terrace_merc_plate_f",
+        "group": "5B_tabisti_yusar",
+        "body_id": "mpfb_female",
+        "glb": "tb_terrace_merc_plate_f.glb",
+        "tris": 10124,
+        "bytes": 1128708,
+        "used_materials": [
+          "jj_clock_brass",
+          "sw_saddle_leather",
+          "tb_merc_damascus",
+          "tb_terrace_ochre"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 4.0,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "tb_terrace_merc_plate_f",
+          "garment_kind": "forged_pteruges",
+          "active_y_range": [
+            0.5674,
+            1.0474
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      }
+    },
+    "ys_wheelwright_leather_coat": {
+      "label": "Yusar Wheelwright Guild Coat",
+      "group": "5B_tabisti_yusar",
+      "notes": "Yusar artisan wheelwright & wainwright guild coat: buckskin work coat + oiled-canvas tool belt & collar + *rigid hammered-iron wheel badge, horn grease-tube & tool pouch.",
+      "pipeline": "F1+F2+F3+F4+F7+F8",
+      "drape": {
+        "style_id": "ys_wheelwright_leather_coat",
+        "drape_ms": 67108,
+        "self_crossings": 0,
+        "bilateral_asym_p95_mm": 29.833,
+        "penetrations": 0,
+        "hem_y": 0.4765
+      },
+      "retarget": {
+        "retarget_ms": 45.69,
+        "penetrations": 0
+      },
+      "geodesic_decal": null,
+      "m": {
+        "outfit_id": "ys_wheelwright_leather_coat_m",
+        "group": "5B_tabisti_yusar",
+        "body_id": "mpfb_male",
+        "glb": "ys_wheelwright_leather_coat_m.glb",
+        "tris": 10114,
+        "bytes": 1074460,
+        "used_materials": [
+          "fc_horn_clasp",
+          "sw_saddle_leather",
+          "ys_guild_canvas",
+          "ys_iron_buckle",
+          "ys_wheel_leather"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 5.5,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "ys_wheelwright_leather_coat_m",
+          "garment_kind": "ys_wheelwright_leather_coat",
+          "active_y_range": [
+            0.4765,
+            1.1615
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      },
+      "f": {
+        "outfit_id": "ys_wheelwright_leather_coat_f",
+        "group": "5B_tabisti_yusar",
+        "body_id": "mpfb_female",
+        "glb": "ys_wheelwright_leather_coat_f.glb",
+        "tris": 10114,
+        "bytes": 1074460,
+        "used_materials": [
+          "fc_horn_clasp",
+          "sw_saddle_leather",
+          "ys_guild_canvas",
+          "ys_iron_buckle",
+          "ys_wheel_leather"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 5.5,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "ys_wheelwright_leather_coat_f",
+          "garment_kind": "ys_wheelwright_leather_coat",
+          "active_y_range": [
+            0.4765,
+            1.0474
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      }
+    },
+    "fc_plaid_scout_tunic": {
+      "label": "Free Clans Plaid-Tunic Scout",
+      "group": "5C_freeclans_screamers",
+      "notes": "Free Clans frontier scout: highland forest-twill tunic + fulled-crimson clan sash & tight collar + *rigid carved horn clan clasp, powder horn & buckskin field satchel.",
+      "pipeline": "F1+F2+F3+F4+F7+F8",
+      "drape": {
+        "style_id": "fc_plaid_scout_tunic",
+        "drape_ms": 52928,
+        "self_crossings": 0,
+        "bilateral_asym_p95_mm": 19.245,
+        "penetrations": 0,
+        "hem_y": 0.5131
+      },
+      "retarget": {
+        "retarget_ms": 43.46,
+        "penetrations": 0
+      },
+      "geodesic_decal": null,
+      "m": {
+        "outfit_id": "fc_plaid_scout_tunic_m",
+        "group": "5C_freeclans_screamers",
+        "body_id": "mpfb_male",
+        "glb": "fc_plaid_scout_tunic_m.glb",
+        "tris": 9870,
+        "bytes": 999668,
+        "used_materials": [
+          "fc_crimson_sash",
+          "fc_horn_clasp",
+          "fc_plaid_twill",
+          "ys_wheel_leather"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 5.5,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "fc_plaid_scout_tunic_m",
+          "garment_kind": "fc_plaid_scout_tunic",
+          "active_y_range": [
+            0.5131,
+            1.1615
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      },
+      "f": {
+        "outfit_id": "fc_plaid_scout_tunic_f",
+        "group": "5C_freeclans_screamers",
+        "body_id": "mpfb_female",
+        "glb": "fc_plaid_scout_tunic_f.glb",
+        "tris": 9870,
+        "bytes": 999664,
+        "used_materials": [
+          "fc_crimson_sash",
+          "fc_horn_clasp",
+          "fc_plaid_twill",
+          "ys_wheel_leather"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 5.5,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "fc_plaid_scout_tunic_f",
+          "garment_kind": "fc_plaid_scout_tunic",
+          "active_y_range": [
+            0.5131,
+            1.0474
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      }
+    },
+    "scr_bone_mask_raider": {
+      "label": "Screamers Bone-Plate Raider (0% Script)",
+      "group": "5C_freeclans_screamers",
+      "notes": "SCREAMERS TABOO VERIFIED (0% script): pitted salvaged-iron cuirass + carved ivory-bone gorget & brow crown + open deltoids showing 1024px geodesic chalk-bone & blood-ochre warpaint.",
+      "pipeline": "F5+F3+F6+F7+F8",
+      "geodesic_decal": {
+        "png": "scr_raider_warpaint_1024.png",
+        "stats": {
+          "welded_3d_verts": 12210,
+          "uv_split_seam_verts_bridged": 1097,
+          "painted_texels": 11895
+        }
+      },
+      "m": {
+        "outfit_id": "scr_bone_mask_raider_m",
+        "group": "5C_freeclans_screamers",
+        "body_id": "mpfb_male",
+        "glb": "scr_bone_mask_raider_m.glb",
+        "tris": 7572,
+        "bytes": 1037756,
+        "used_materials": [
+          "scr_ash_breech",
+          "scr_bone_trim",
+          "scr_rawhide_kilt",
+          "scr_scrap_plate"
+        ],
+        "taboo_profile": "screamers",
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 4.0,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "scr_bone_mask_raider_m",
+          "garment_kind": "forged_pteruges",
+          "active_y_range": [
+            0.6815,
+            1.1615
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      },
+      "f": {
+        "outfit_id": "scr_bone_mask_raider_f",
+        "group": "5C_freeclans_screamers",
+        "body_id": "mpfb_female",
+        "glb": "scr_bone_mask_raider_f.glb",
+        "tris": 7156,
+        "bytes": 1025084,
+        "used_materials": [
+          "scr_ash_breech",
+          "scr_bone_trim",
+          "scr_rawhide_kilt",
+          "scr_scrap_plate"
+        ],
+        "taboo_profile": "screamers",
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 4.0,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "scr_bone_mask_raider_f",
+          "garment_kind": "forged_pteruges",
+          "active_y_range": [
+            0.5674,
+            1.0474
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      }
+    },
+    "glz_sand_optic_coat": {
+      "label": "Glazier Sand-Coat & Optic Rig",
+      "group": "5D_specialist_guilds",
+      "notes": "Glaziers Guild furnace & lens specialist: heavy pale silica-cotton coat + cobalt silk sash & collar + *rigid prismatic opal optic-lens badge, brass blowpipe case & annealing satchel.",
+      "pipeline": "F1+F2+F3+F4+F7+F8",
+      "drape": {
+        "style_id": "glz_sand_optic_coat",
+        "drape_ms": 53600,
+        "self_crossings": 0,
+        "bilateral_asym_p95_mm": 29.833,
+        "penetrations": 0,
+        "hem_y": 0.4765
+      },
+      "retarget": {
+        "retarget_ms": 44.54,
+        "penetrations": 0
+      },
+      "geodesic_decal": null,
+      "m": {
+        "outfit_id": "glz_sand_optic_coat_m",
+        "group": "5D_specialist_guilds",
+        "body_id": "mpfb_male",
+        "glb": "glz_sand_optic_coat_m.glb",
+        "tris": 10114,
+        "bytes": 1187016,
+        "used_materials": [
+          "glz_cobalt_sash",
+          "glz_optic_lens",
+          "glz_sand_coat",
+          "jj_clock_brass",
+          "sw_saddle_leather"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 5.5,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "glz_sand_optic_coat_m",
+          "garment_kind": "glz_sand_optic_coat",
+          "active_y_range": [
+            0.4765,
+            1.1615
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      },
+      "f": {
+        "outfit_id": "glz_sand_optic_coat_f",
+        "group": "5D_specialist_guilds",
+        "body_id": "mpfb_female",
+        "glb": "glz_sand_optic_coat_f.glb",
+        "tris": 10114,
+        "bytes": 1187016,
+        "used_materials": [
+          "glz_cobalt_sash",
+          "glz_optic_lens",
+          "glz_sand_coat",
+          "jj_clock_brass",
+          "sw_saddle_leather"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 5.5,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "glz_sand_optic_coat_f",
+          "garment_kind": "glz_sand_optic_coat",
+          "active_y_range": [
+            0.4765,
+            1.0474
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      }
+    },
+    "geo_oil_hazard_rig": {
+      "label": "Geomancer Oil-Town Hazard Suit",
+      "group": "5D_specialist_guilds",
+      "notes": "Locus Geomancer oil-derrick hazard rig: hazard-ochre chipped-steel pressure cuirass + burnished brass valve gorget & 3-lame pauldrons + *rigid hex pressure-regulator over oilproof elastomer breeches.",
+      "pipeline": "F5+F3+F7+F8",
+      "geodesic_decal": null,
+      "m": {
+        "outfit_id": "geo_oil_hazard_rig_m",
+        "group": "5D_specialist_guilds",
+        "body_id": "mpfb_male",
+        "glb": "geo_oil_hazard_rig_m.glb",
+        "tris": 9884,
+        "bytes": 1066392,
+        "used_materials": [
+          "geo_brass_valve",
+          "geo_hazard_steel",
+          "geo_oil_rubber",
+          "sw_saddle_leather"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 4.0,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "geo_oil_hazard_rig_m",
+          "garment_kind": "forged_pteruges",
+          "active_y_range": [
+            0.6815,
+            1.1615
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      },
+      "f": {
+        "outfit_id": "geo_oil_hazard_rig_f",
+        "group": "5D_specialist_guilds",
+        "body_id": "mpfb_female",
+        "glb": "geo_oil_hazard_rig_f.glb",
+        "tris": 9468,
+        "bytes": 1053720,
+        "used_materials": [
+          "geo_brass_valve",
+          "geo_hazard_steel",
+          "geo_oil_rubber",
+          "sw_saddle_leather"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 4.0,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "geo_oil_hazard_rig_f",
+          "garment_kind": "forged_pteruges",
+          "active_y_range": [
+            0.5674,
+            1.0474
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      }
+    }
+  },
+  "total_outfits": 8,
+  "total_glbs": 16
+}

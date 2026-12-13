@@ -49,6 +49,13 @@ vec2 kc_skin_detail(vec2 d_uv, float layer, float dist) {
 instance uniform vec4 jaw_hinge = vec4(0.0);
 instance uniform vec3 jaw_up = vec3(0.0, 1.0, 0.0);
 instance uniform vec3 jaw_fwd = vec3(0.0, 0.0, 1.0);
+// Procedural blinks & saccadic upper-lid gaze follow (KCharFigure._blink_step):
+// blink_eye_l.xyz / blink_eye_r.xyz = left/right eyeball centres in skinned mesh space;
+// blink_eye_l.w = blink closure angle (rad, 0..0.52), blink_eye_r.w = vertical-gaze upper-lid follow (rad, -0.14..0.14).
+instance uniform vec4 blink_eye_l = vec4(0.0);
+instance uniform vec4 blink_eye_r = vec4(0.0);
+instance uniform vec3 blink_up = vec3(0.0, 1.0, 0.0);
+instance uniform vec3 blink_fwd = vec3(0.0, 0.0, 1.0);
 
 void vertex() {
 	hidden = texelFetch(hide_tex, ivec2(int(CUSTOM0.x + 0.5), 0), 0).r;
@@ -64,6 +71,30 @@ void vertex() {
 			float c = cos(a);
 			float sn = sin(a);
 			VERTEX = jaw_hinge.xyz + ax * dot(p, ax) + jaw_up * (y * c - z * sn) + jaw_fwd * (y * sn + z * c);
+		}
+	}
+	if (abs(blink_eye_l.w) + abs(blink_eye_r.w) > 0.0005) {
+		vec3 ax_e = cross(blink_up, blink_fwd);
+		vec3 d_l = VERTEX - blink_eye_l.xyz;
+		vec3 d_r = VERTEX - blink_eye_r.xyz;
+		vec3 ec = dot(d_l, d_l) < dot(d_r, d_r) ? blink_eye_l.xyz : blink_eye_r.xyz;
+		vec3 pe = VERTEX - ec;
+		float r2 = dot(pe, pe);
+		if (r2 < 0.00062) {
+			float ye = dot(pe, blink_up);
+			float ze = dot(pe, blink_fwd);
+			float xe = abs(dot(pe, ax_e));
+			float orb_w = smoothstep(0.005, 0.010, ze) * (1.0 - smoothstep(0.012, 0.020, xe));
+			if (orb_w > 0.001) {
+				float up_w = smoothstep(0.0005, 0.0055, ye) * (1.0 - smoothstep(0.011, 0.018, ye));
+				float lo_w = smoothstep(-0.0005, -0.0045, ye) * (1.0 - smoothstep(-0.009, -0.015, ye));
+				float ang_e = orb_w * (up_w * clamp(blink_eye_l.w + blink_eye_r.w, -0.14, 0.54) - lo_w * (0.22 * blink_eye_l.w));
+				if (abs(ang_e) > 0.0003) {
+					float ce = cos(ang_e);
+					float se = sin(ang_e);
+					VERTEX = ec + ax_e * dot(pe, ax_e) + blink_up * (ye * ce - ze * se) + blink_fwd * (ye * se + ze * ce);
+				}
+			}
 		}
 	}
 }

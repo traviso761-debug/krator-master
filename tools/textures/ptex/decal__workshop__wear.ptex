@@ -1,0 +1,221 @@
+{
+  "connections": [
+    {
+      "from": "perlin_grain",
+      "from_port": 0,
+      "to": "krator_workshop_wear",
+      "to_port": 0
+    },
+    {
+      "from": "fbm_detail",
+      "from_port": 0,
+      "to": "krator_workshop_wear",
+      "to_port": 1
+    },
+    {
+      "from": "krator_workshop_wear",
+      "from_port": 0,
+      "to": "Material",
+      "to_port": 0
+    },
+    {
+      "from": "krator_workshop_wear",
+      "from_port": 1,
+      "to": "Material",
+      "to_port": 1
+    },
+    {
+      "from": "krator_workshop_wear",
+      "from_port": 2,
+      "to": "Material",
+      "to_port": 2
+    },
+    {
+      "from": "krator_workshop_wear",
+      "from_port": 3,
+      "to": "normal_gl",
+      "to_port": 0
+    },
+    {
+      "from": "krator_workshop_wear",
+      "from_port": 3,
+      "to": "ao_calc",
+      "to_port": 0
+    },
+    {
+      "from": "krator_workshop_wear",
+      "from_port": 3,
+      "to": "Material",
+      "to_port": 6
+    },
+    {
+      "from": "normal_gl",
+      "from_port": 0,
+      "to": "Material",
+      "to_port": 4
+    },
+    {
+      "from": "ao_calc",
+      "from_port": 0,
+      "to": "Material",
+      "to_port": 5
+    }
+  ],
+  "label": "Krator Projected Workshop Soot Rust & Vernier Wear Decal",
+  "name": "ptex_krator_workshop_wear",
+  "node_position": {
+    "x": 0,
+    "y": 0
+  },
+  "nodes": [
+    {
+      "name": "perlin_grain",
+      "node_position": {
+        "x": -620,
+        "y": -120
+      },
+      "parameters": {
+        "iterations": 6,
+        "persistence": 0.62,
+        "scale_x": 12,
+        "scale_y": 12
+      },
+      "seed": 141,
+      "type": "perlin"
+    },
+    {
+      "name": "fbm_detail",
+      "node_position": {
+        "x": -620,
+        "y": 80
+      },
+      "parameters": {
+        "folds": 0,
+        "iterations": 6,
+        "noise": 2,
+        "offset": 0.0,
+        "persistence": 0.56,
+        "scale_x": 8,
+        "scale_y": 8
+      },
+      "seed": 307,
+      "type": "fbm2"
+    },
+    {
+      "name": "krator_workshop_wear",
+      "node_position": {
+        "x": -290,
+        "y": -20
+      },
+      "parameters": {},
+      "seed": 42,
+      "seed_locked": false,
+      "shader_model": {
+        "code": "vec3 $(name_uv)_alb; float $(name_uv)_met; float $(name_uv)_rgh; float $(name_uv)_hgt;\neval_workshop_wear($uv, $grain($uv), $detail($uv), $(name_uv)_alb, $(name_uv)_met, $(name_uv)_rgh, $(name_uv)_hgt);",
+        "global": "\nvoid eval_workshop_wear(vec2 uv, float gr, float dt,\n                        out vec3 alb, out float met, out float rgh, out float hgt) {\n    vec2 p = uv * 2.0 - 1.0;\n    float ang = atan(p.y, p.x);\n    float splat = 0.12 * sin(7.0 * ang + 3.5 * dt) + 0.08 * cos(13.0 * ang - 4.0 * gr);\n    float r_pool = length(vec2((p.x + 0.04) * 1.12, p.y * 1.32)) + splat;\n    float soot_a = pow(clamp(1.0 - r_pool / 0.66, 0.0, 1.0), 1.35) * 0.84;\n\n    float r_drip = length(p - vec2(0.56, -0.10));\n    float rust_a = exp(-pow((r_drip - 0.18) / 0.048, 2.0)) * 0.74 + exp(-pow(r_drip / 0.15, 2.0)) * 0.42;\n\n    float r_arc = length(p + vec2(0.04, 0.0));\n    float arc_line = exp(-pow((r_arc - 0.78) / 0.012, 2.0));\n    float ticks = exp(-pow((r_arc - 0.78) / 0.035, 2.0)) * pow(abs(cos(16.0 * ang)), 26.0);\n    float chalk_a = clamp((arc_line * 0.68 + ticks * 0.88) * step(0.12, p.y), 0.0, 1.0);\n\n    float tot_a = clamp(soot_a + rust_a + chalk_a, 0.0, 0.94);\n    vec3 col = (vec3(0.08, 0.07, 0.06) * soot_a + vec3(0.48, 0.21, 0.08) * rust_a + vec3(0.90, 0.86, 0.76) * chalk_a) / max(tot_a, 0.001);\n    alb = clamp(col, 0.0, 1.0);\n    met = 0.04 * soot_a;\n    rgh = clamp(0.86 - 0.42 * soot_a + 0.10 * chalk_a, 0.28, 0.96);\n    hgt = clamp(0.50 - 0.06 * soot_a + 0.05 * rust_a + 0.03 * chalk_a, 0.0, 1.0);\n}\n",
+        "inputs": [
+          {
+            "default": "0.5",
+            "label": "Grain",
+            "name": "grain",
+            "shortdesc": "Fine grain",
+            "type": "f"
+          },
+          {
+            "default": "0.5",
+            "label": "Detail",
+            "name": "detail",
+            "shortdesc": "Detail fbm",
+            "type": "f"
+          }
+        ],
+        "instance": "",
+        "longdesc": "Krator Projected Workshop Soot Rust & Vernier Wear Decal",
+        "name": "Krator Projected Workshop Soot Rust & Vernier Wear Decal",
+        "outputs": [
+          {
+            "rgb": "$(name_uv)_alb",
+            "shortdesc": "Albedo",
+            "type": "rgb"
+          },
+          {
+            "f": "$(name_uv)_met",
+            "shortdesc": "Metallic",
+            "type": "f"
+          },
+          {
+            "f": "$(name_uv)_rgh",
+            "shortdesc": "Roughness",
+            "type": "f"
+          },
+          {
+            "f": "$(name_uv)_hgt",
+            "shortdesc": "Height",
+            "type": "f"
+          }
+        ],
+        "parameters": [],
+        "shortdesc": "Krator Projected Workshop Soot Rust & Vernier Wear Decal"
+      },
+      "type": "shader"
+    },
+    {
+      "name": "normal_gl",
+      "node_position": {
+        "x": 40,
+        "y": 90
+      },
+      "parameters": {
+        "param0": 10,
+        "param1": 1.04,
+        "param2": 1,
+        "param4": 1
+      },
+      "seed": 0,
+      "type": "normal_map"
+    },
+    {
+      "name": "ao_calc",
+      "node_position": {
+        "x": 40,
+        "y": 230
+      },
+      "parameters": {
+        "param0": 10,
+        "param1": 18,
+        "param2": 1.35,
+        "param3": 1
+      },
+      "seed": 0,
+      "type": "occlusion2"
+    },
+    {
+      "name": "Material",
+      "node_position": {
+        "x": 340,
+        "y": -20
+      },
+      "parameters": {
+        "albedo_color": {
+          "a": 1,
+          "b": 1,
+          "g": 1,
+          "r": 1,
+          "type": "Color"
+        },
+        "ao": 1.0,
+        "depth_scale": 0.12,
+        "emission_energy": 1.0,
+        "metallic": 1.0,
+        "normal": 1.0,
+        "roughness": 1.0,
+        "size": 10,
+        "sss": 0.0
+      },
+      "seed": 0,
+      "type": "material"
+    }
+  ],
+  "parameters": {},
+  "type": "graph"
+}

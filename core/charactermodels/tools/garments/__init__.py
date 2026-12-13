@@ -39,6 +39,8 @@ from .core import (
     hull2,
     hull_rows,
     cloth_spec,
+    compute_mhclo_morph_deltas,
+    retarget_mhclo_cross_sex,
     assemble_garment,
     register_entries,
     BVH,

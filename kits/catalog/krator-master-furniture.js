@@ -185,43 +185,63 @@ FURN({
     const garden = F.variant === 1;
     const s = (v) => v * (garden ? (3.8 / 5.5) : 1);
     const body = garden ? F.shade(stone, 0.05) : stone;
-    /* stepped plinth: base course, chamfer, die and a cyma moulding */
-    F.box(0, 0, 0, s(1.8), s(0.34), s(1.8), 0, F.shade(stone, -0.15), 'stone');
-    F.frustum(0, s(0.34), 0, s(0.88), s(0.68), s(0.14), 0, F.shade(stone, -0.08), 'stone', 4);
-    F.box(0, s(0.48), 0, s(1.3), s(0.34), s(1.3), 0, stone, 'stone');
-    F.cyl(0, s(0.82), 0, s(0.72), s(0.1), 0, F.shade(stone, 0.06), 'stone');
-    /* an inscription block on each of the four faces of the die */
-    for (let i = 0; i < 2; i++) {
-      const a = i * Math.PI;
-      F.box(Math.sin(a) * s(0.67), s(0.56), Math.cos(a) * s(0.67), s(0.72), s(0.18), s(0.06), a, F.col('stoneUmber'), 'stone');
-    }
-    /* robe: a tapering column with vertical folds laid over it */
-    F.frustum(0, s(0.92), 0, s(0.62), s(0.34), s(3.1), 0, body, 'stone', 12);
+    const dark = F.shade(stone, -0.14);
+    const lite = F.shade(body, 0.07);
+    /* stepped plinth: base course, chamfer, die, torus cornice */
+    F.box(0, 0, 0, s(1.8), s(0.32), s(1.8), 0, dark, 'stone');
+    F.frustum(0, s(0.32), 0, s(0.88), s(0.68), s(0.14), 0, F.shade(stone, -0.07), 'stone', 4);
+    F.box(0, s(0.46), 0, s(1.32), s(0.36), s(1.32), 0, stone, 'stone');
+    F.lathe(0, s(0.82), 0, [[0, 0], [s(0.74), 0], [s(0.76), s(0.05)], [s(0.68), s(0.11)], [0, s(0.11)]], 0, lite, 'stone', { nu: 20 });
+    /* recessed inscription tablets on all four die faces */
     for (let i = 0; i < 4; i++) {
-      const a = i * F.TAU / 4 + 0.3;
-      F.rod(Math.cos(a) * s(0.6), s(1.0), Math.sin(a) * s(0.6),
-        Math.cos(a) * s(0.34), s(3.9), Math.sin(a) * s(0.34), s(0.07), F.shade(body, -0.08), 'stone');
+      const a = i * Math.PI / 2;
+      F.box(Math.sin(a) * s(0.67), s(0.54), Math.cos(a) * s(0.67), s(0.74), s(0.20), s(0.05), a, F.col('stoneUmber'), 'stone');
     }
-    /* mantle, neck, hooded head */
-    F.frustum(0, s(4.02), 0, s(0.44), s(0.24), s(0.34), 0, F.shade(body, 0.04), 'stone', 10);
-    F.cyl(0, s(4.36), 0, s(0.13), s(0.16), 0, F.shade(body, -0.05), 'stone');
-    F.dome(0, s(4.52), 0, s(0.3), s(0.46), 0, body, 'stone');
-    F.cone(0, s(4.9), 0, s(0.34), s(0.6), 0, F.shade(body, 0.06), 'stone');
-    /* arms folded across the front, hands, and a clasp at the back of the mantle */
-    F.rod(s(-0.38), s(3.5), s(0.16), s(-0.06), s(3.02), s(0.36), s(0.09), body, 'stone');
-    F.rod(s(0.38), s(3.5), s(0.16), s(0.06), s(3.05), s(0.36), s(0.09), body, 'stone');
-    F.ball(s(-0.05), s(3.02), s(0.38), s(0.1), F.shade(body, 0.08), 'stone');
-    F.ball(s(0.06), s(3.05), s(0.38), s(0.1), F.shade(body, 0.08), 'stone');
-    F.ball(0, s(3.96), s(-0.38), s(0.11), F.shade(stone, -0.18), 'stone');
+    /* sculpted fluted drapery column (closed 2-manifold lathe) */
+    F.lathe(0, s(0.92), 0, [
+      [0, 0], [s(0.64), 0], [s(0.62), s(0.26)], [s(0.54), s(1.05)],
+      [s(0.45), s(2.05)], [s(0.38), s(2.75)], [s(0.42), s(3.08)], [0, s(3.12)]
+    ], 0, body, 'stone', { nu: 24, nv: 16, flute: { n: 8, amp: 0.075, sharp: 1.8 } });
+    /* braided waist girdle */
+    F.lathe(0, s(2.74), 0, [[0, 0], [s(0.43), 0], [s(0.46), s(0.07)], [s(0.43), s(0.14)], [0, s(0.14)]], 0, dark, 'stone', { nu: 20 });
+    /* broad draped shoulder mantle (elliptical via 2-lobe lathe) */
+    F.lathe(0, s(3.74), 0, [
+      [0, 0], [s(0.48), 0.0], [s(0.50), s(0.22)], [s(0.42), s(0.44)], [s(0.26), s(0.58)], [0, s(0.60)]
+    ], 0, F.shade(body, 0.03), 'stone', { nu: 20, nv: 10, lobes: { n: 2, amp: 0.14, ph: 0 } });
+    /* neck, carved solemn face plane, and deep swept cowl hood */
+    F.cyl(0, s(4.30), 0, s(0.13), s(0.22), 0, F.shade(body, -0.06), 'stone');
+    F.lathe(0, s(4.46), s(0.04), [
+      [0, 0], [s(0.11), s(0.04)], [s(0.17), s(0.18)], [s(0.18), s(0.34)], [s(0.14), s(0.46)], [0, s(0.50)]
+    ], 0, lite, 'stone', { nu: 16, nv: 8 });
+    F.box(0, s(4.64), s(0.21), s(0.05), s(0.14), s(0.06), 0, lite, 'stone');
+    F.box(0, s(4.76), s(0.19), s(0.20), s(0.05), s(0.06), 0, body, 'stone');
+    F.lathe(0, s(4.40), s(-0.04), [
+      [0, 0], [s(0.30), 0], [s(0.34), s(0.26)], [s(0.33), s(0.52)], [s(0.24), s(0.76)], [s(0.10), s(0.96)], [0, s(1.06)]
+    ], 0, F.shade(body, 0.05), 'stone', { nu: 18, nv: 12, flute: { n: 6, amp: 0.05, sharp: 1.5 } });
+    /* curved draped sleeves clasping hands over a carved breast medallion */
+    for (const sx of [-1, 1]) {
+      F.tube([
+        [s(sx * 0.44), s(4.06), s(0.02)],
+        [s(sx * 0.42), s(3.64), s(0.18)],
+        [s(sx * 0.24), s(3.26), s(0.34)],
+        [s(sx * 0.07), s(3.16), s(0.38)]
+      ], (t) => s(0.115 - 0.025 * t), body, 'stone', { seg: 10 });
+      F.ell(s(sx * 0.06), s(3.15), s(0.40), s(0.095), s(0.075), s(0.08), 0, lite, 'stone');
+    }
+    F.cyl(0, s(3.86), s(0.36), s(0.09), s(0.05), 0, F.col('steel'), 'metal');
+    F.cyl(0, s(3.96), s(-0.38), s(0.10), s(0.06), 0, dark, 'stone');
     if (garden) {
-      F.blob(s(0.52), s(1.0), s(0.5), s(0.2), s(0.5), F.rr(0, F.TAU), F.col('leafMossLight'), 'leafy');
-      F.blob(s(-0.55), s(0.9), s(-0.42), s(0.18), s(0.4), F.rr(0, F.TAU), F.col('leafMoss'), 'leafy');
+      F.blob(s(0.54), s(0.98), s(0.50), s(0.22), s(0.48), F.rr(0, F.TAU), F.col('leafMossLight'), 'leafy');
+      F.blob(s(-0.56), s(0.92), s(-0.44), s(0.20), s(0.42), F.rr(0, F.TAU), F.col('leafMoss'), 'leafy');
     } else {
       for (let t = -1; t <= 1; t += 2) {
-        F.cyl(s(t * 0.7), s(0.92), s(0.7), s(0.14), s(0.16), 0, F.col('steel'), 'metal');
-        F.ball(s(t * 0.7), s(1.1), s(0.7), s(0.07), F.col('flame'), 'glow');
+        const bx = s(t * 0.70), bz = s(0.70);
+        F.lathe(bx, s(0.92), bz, [
+          [0, 0], [s(0.12), 0], [s(0.08), s(0.08)], [s(0.16), s(0.16)], [s(0.19), s(0.24)], [s(0.14), s(0.24)], [0, s(0.16)]
+        ], 0, F.col('steel'), 'metal', { nu: 14 });
+        F.ball(bx, s(1.18), bz, s(0.075), F.col('flame'), 'glow');
       }
-      F.lamp(0, s(1.2), s(0.8), 0.6, 8);
+      F.lamp(0, s(1.24), s(0.8), 0.6, 8);
     }
   }
 });
@@ -1745,60 +1765,102 @@ FURN({
     const sandy = F.col('stoneLinen');
     const bronze = F.col('bronzeLight');
     const bronzeDark = F.col('bronzeDark');
+    const gilt = F.col('giltLight');
 
-    /* stepped plinth, with a dedication panel on each of the four faces */
-    F.box(0, 0, 0, 5.7, 1.5, 5.7, 0, sandy, 'stone');
-    F.box(0, 1.5, 0, 4.6, 0.9, 4.6, 0, F.shade(sandy, -0.06), 'stone');
-    for (let i = 0; i < 2; i++) {
-      const a = i * Math.PI;
-      F.box(Math.sin(a) * 2.87, 0.3, Math.cos(a) * 2.87, 3.2, 0.9, 0.08, a, F.col('stoneGranite'), 'stone');
+    /* tiered Art-Deco sandstone & bronze plinth with 4 recessed granite plaques */
+    F.box(0, 0, 0, 5.7, 1.35, 5.7, 0, sandy, 'stone');
+    F.box(0, 1.35, 0, 5.1, 0.25, 5.1, 0, F.shade(sandy, -0.05), 'stone');
+    F.box(0, 1.60, 0, 4.5, 0.85, 4.5, 0, F.shade(sandy, -0.09), 'stone');
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2;
+      F.box(Math.sin(a) * 2.86, 0.28, Math.cos(a) * 2.86, 3.1, 0.85, 0.08, a, F.col('stoneGranite'), 'stone');
     }
-    F.box(0, 2.4, 0, 3.4, 1.8, 3.4, 0, bronze, 'metal');
-    F.cyl(0, 4.2, 0, 1.9, 0.22, 0, bronzeDark, 'metal');
+    F.box(0, 2.45, 0, 3.5, 1.65, 3.5, 0, bronze, 'metal');
+    F.lathe(0, 4.10, 0, [[0, 0], [2.05, 0], [1.95, 0.16], [1.72, 0.34], [0, 0.34]], 0, bronzeDark, 'metal', { nu: 20 });
 
-    const baseY = 4.42;
-    /* legs, with a drapery panel between them so the mass reads from behind too */
-    F.cyl(-0.5, baseY, 0, 0.36, 4.4, 0, bronze, 'metal');
-    F.cyl(0.5, baseY, 0, 0.36, 4.4, 0, bronze, 'metal');
-    F.box(0, baseY, -0.34, 1.3, 4.0, 0.3, 0, bronzeDark, 'metal');
-    F.box(0, baseY, 0, 1.6, 1.1, 0.7, 0, bronzeDark, 'metal');
-    const torsoY = baseY + 4.4;
-    F.frustum(0, torsoY, 0, 1.0, 0.8, 4.6, 0, bronze, 'metal', 10);
-    F.box(0, torsoY + 1.2, 0, 2.3, 0.4, 2.3, 0, bronzeDark, 'metal');
-    F.box(0, torsoY + 3.5, 0, 2.6, 0.45, 1.0, 0, bronzeDark, 'metal');
+    const baseY = 4.44;
+    /* sculpted greaved legs, pleated Art-Deco kilt, and rear cape column */
+    for (const sx of [-1, 1]) {
+      F.lathe(sx * 0.52, baseY, 0, [
+        [0, 0], [0.42, 0], [0.34, 0.45], [0.38, 1.65], [0.32, 2.35], [0.42, 3.65], [0.44, 4.35], [0, 4.40]
+      ], 0, bronze, 'metal', { nu: 14 });
+      F.box(sx * 0.52, baseY, 0.22, 0.52, 0.36, 0.78, 0, bronzeDark, 'metal');
+    }
+    F.lathe(0, baseY + 2.55, 0, [
+      [0, 0], [1.12, 0], [1.04, 0.95], [0.94, 1.85], [0, 1.90]
+    ], 0, bronzeDark, 'metal', { nu: 20, nv: 10, flute: { n: 10, amp: 0.075, sharp: 2.0 } });
+    F.box(0, baseY + 0.15, -0.44, 1.45, 4.25, 0.32, 0, bronzeDark, 'metal');
+
+    const torsoY = baseY + 4.40;
+    /* sculpted heroic Art-Deco fluted cuirass & stepped pectoral plates */
+    F.lathe(0, torsoY, 0, [
+      [0, 0], [0.88, 0], [0.76, 0.95], [0.96, 2.45], [1.14, 3.80], [0.84, 4.45], [0, 4.60]
+    ], 0, bronze, 'metal', { nu: 22, nv: 14, lobes: { n: 2, amp: 0.18, ph: 0 } });
+    F.lathe(0, torsoY + 0.72, 0, [[0, 0], [0.88, 0], [0.94, 0.24], [0.88, 0.48], [0, 0.48]], 0, bronzeDark, 'metal', { nu: 18, lobes: { n: 2, amp: 0.16, ph: 0 } });
+    F.box(0, torsoY + 2.65, 0.78, 1.45, 0.95, 0.32, 0, F.shade(bronze, 0.06), 'metal');
+    F.box(0, torsoY + 2.85, 0.96, 0.38, 1.15, 0.16, 0, gilt, 'metal');
+    /* layered scalloped Art-Deco shoulder pauldrons */
+    for (const sx of [-1, 1]) {
+      F.lathe(sx * 1.18, torsoY + 3.45, 0, [[0, 0], [0.56, 0], [0.52, 0.42], [0.34, 0.74], [0, 0.80]], 0, bronzeDark, 'metal', { nu: 14 });
+      F.box(sx * 1.12, torsoY + 3.55, 0, 0.62, 0.16, 0.86, sx * 0.22, gilt, 'metal');
+    }
+
     const headY = torsoY + 4.6 + 0.6;
-    F.cyl(0, torsoY + 4.6, 0, 0.26, 0.24, 0, bronzeDark, 'metal');
-    F.ball(0, headY, 0, 0.62, bronze, 'metal');
-    F.cone(0, headY + 0.5, 0, 0.42, 1.3, 0, bronzeDark, 'metal');
-    F.ball(0, headY + 1.9, 0, 0.16, F.col('giltLight'), 'metal');
+    F.cyl(0, torsoY + 4.55, 0, 0.30, 0.42, 0, bronzeDark, 'metal');
+    /* helmeted Deco portrait head with brow visor, nose guard, and swept tall fin-crest */
+    F.lathe(0, headY - 0.56, 0, [
+      [0, 0], [0.34, 0.08], [0.54, 0.34], [0.60, 0.68], [0.54, 0.98], [0.28, 1.18], [0, 1.24]
+    ], 0, bronze, 'metal', { nu: 18, nv: 10, lobes: { n: 2, amp: -0.06, ph: 0 } });
+    F.box(0, headY + 0.14, 0.46, 0.72, 0.16, 0.28, 0, bronzeDark, 'metal');
+    F.box(0, headY - 0.08, 0.56, 0.14, 0.42, 0.18, 0, bronzeDark, 'metal');
+    F.box(0, headY + 0.55, -0.06, 0.22, 1.25, 1.15, 0, bronzeDark, 'metal');
+    F.box(0, headY + 0.72, -0.06, 0.10, 1.32, 0.96, 0, gilt, 'metal');
+    F.ball(0, headY + 1.98, -0.06, 0.18, gilt, 'metal');
 
     if (F.variant === 0) {
-      /* herald — raised arm with a lit staff */
-      F.rod(0.9, torsoY + 3.6, 0, 2.0, torsoY + 6.0, 0.3, 0.19, bronze, 'metal');
-      F.rod(-0.9, torsoY + 3.6, 0, -1.1, torsoY + 0.6, 0.2, 0.19, bronze, 'metal');
-      F.ball(-1.1, torsoY + 0.5, 0.2, 0.22, bronzeDark, 'metal');
-      F.rod(2.0, torsoY + 1.5, 0.3, 2.0, torsoY + 10.2, 0.3, 0.14, bronzeDark, 'metal');
-      F.cyl(2.0, torsoY + 9.4, 0.3, 0.3, 0.14, 0, F.col('giltLight'), 'metal');
-      F.cone(2.0, torsoY + 10.2, 0.3, 0.45, 0.95, 0, F.col('ice'), 'glow');
+      /* herald — bent raised arm with collared crystal beacon staff, left hand holding scroll */
+      F.tube([[1.12, torsoY + 3.85, 0], [1.72, torsoY + 4.75, 0.18], [2.0, torsoY + 6.05, 0.3]], (t) => 0.25 - 0.05 * t, bronze, 'metal', { seg: 10 });
+      F.tube([[-1.12, torsoY + 3.85, 0], [-1.36, torsoY + 2.25, 0.12], [-1.12, torsoY + 0.65, 0.22]], (t) => 0.24 - 0.05 * t, bronze, 'metal', { seg: 10 });
+      F.cyl(-1.12, torsoY + 0.42, 0.22, 0.14, 0.75, 0, gilt, 'metal');
+      F.rod(2.0, torsoY + 1.4, 0.3, 2.0, torsoY + 10.1, 0.3, 0.14, bronzeDark, 'metal');
+      F.lathe(2.0, torsoY + 9.25, 0.3, [[0, 0], [0.22, 0], [0.42, 0.25], [0.32, 0.60], [0.48, 0.85], [0, 0.90]], 0, gilt, 'metal', { nu: 14 });
+      F.cone(2.0, torsoY + 10.15, 0.3, 0.48, 1.05, 0, F.col('ice'), 'glow');
       F.lamp(2.0, torsoY + 10.6, 0.3, 1.0, 16);
     } else if (F.variant === 1) {
-      /* winged guardian — crossed arms, swept wings, reads from every side */
-      F.rod(0.7, torsoY + 3.4, 0.2, -0.5, torsoY + 2.3, 0.7, 0.18, bronze, 'metal');
-      F.rod(-0.7, torsoY + 3.4, 0.3, 0.5, torsoY + 2.1, 0.75, 0.18, bronze, 'metal');
+      /* winged guardian — crossed forearms clasping gilt-rimmed tablet, 5-tier layered Deco bronze wings */
+      F.tube([[1.08, torsoY + 3.7, 0.06], [0.85, torsoY + 2.8, 0.55], [-0.45, torsoY + 2.45, 0.76]], 0.22, bronze, 'metal', { seg: 10 });
+      F.tube([[-1.08, torsoY + 3.7, 0.06], [-0.85, torsoY + 2.65, 0.60], [0.45, torsoY + 2.25, 0.80]], 0.22, bronze, 'metal', { seg: 10 });
       for (let s = -1; s <= 1; s += 2) {
-        F.box(s * 1.9, torsoY + 2.4, -0.5, 0.22, 3.8, 2.8, s * 0.35, bronzeDark, 'metal');
-        F.box(s * 2.5, torsoY + 3.4, -1.1, 0.16, 2.6, 2.0, s * 0.5, F.shade(bronzeDark, -0.1), 'metal');
-        F.rod(s * 1.2, torsoY + 4.6, -0.3, s * 2.6, torsoY + 6.0, -1.2, 0.12, bronze, 'metal');
+        F.tube([[s * 0.9, torsoY + 3.8, -0.35], [s * 2.05, torsoY + 5.2, -0.85], [s * 2.85, torsoY + 6.1, -1.25]], (t) => 0.18 - 0.06 * t, gilt, 'metal', { seg: 8 });
+        for (let f = 0; f < 5; f++) {
+          const t = f / 4;
+          const fx = s * (1.25 + t * 1.48);
+          const fy = torsoY + 1.85 + t * 1.95;
+          const fz = -0.52 - t * 0.68;
+          const fh = 3.85 - t * 0.45;
+          F.box(fx, fy, fz, 0.20, fh, 0.76, s * (0.28 + t * 0.14), f % 2 === 0 ? bronzeDark : F.shade(bronzeDark, -0.09), 'metal');
+        }
       }
-      F.box(0, torsoY + 2.0, 0.85, 1.4, 2.6, 0.2, 0, F.shade(bronze, 0.08), 'metal');
+      F.box(0, torsoY + 1.95, 0.92, 1.46, 2.55, 0.22, 0, F.shade(bronze, 0.08), 'metal');
+      F.box(0, torsoY + 2.05, 1.05, 1.24, 2.30, 0.06, 0, gilt, 'metal');
     } else {
-      /* orb bearer — both arms raised holding a glowing orb */
-      F.rod(-0.8, torsoY + 2.6, 0, -0.45, torsoY + 7.0, 0, 0.19, bronze, 'metal');
-      F.rod(0.8, torsoY + 2.6, 0, 0.45, torsoY + 7.0, 0, 0.19, bronze, 'metal');
-      F.cyl(0, torsoY + 6.9, 0, 1.1, 0.16, 0, bronzeDark, 'metal');
-      F.ball(0, torsoY + 7.8, 0, 0.9, F.col('electric'), 'glow');
-      F.rod(0, torsoY + 8.7, 0, 0, torsoY + 9.6, 0, 0.12, F.col('ice'), 'glow');
-      F.lamp(0, torsoY + 7.8, 0, 1.1, 16);
+      /* orb bearer — twin arched arms raising a gyroscopic twin-ring bronze astrolabe cradle */
+      for (const sx of [-1, 1]) {
+        F.tube([[sx * 1.05, torsoY + 3.65, 0], [sx * 1.28, torsoY + 5.25, 0.08], [sx * 0.56, torsoY + 6.95, 0]], (t) => 0.24 - 0.05 * t, bronze, 'metal', { seg: 10 });
+      }
+      F.lathe(0, torsoY + 6.72, 0, [[0, 0], [0.78, 0], [1.18, 0.22], [1.10, 0.38], [0, 0.38]], 0, bronzeDark, 'metal', { nu: 18 });
+      /* twin orthogonal gilt meridian rings cradling the glowing electric orb */
+      for (const rot of [0, Math.PI / 2]) {
+        const ring = [];
+        for (let k = 0; k <= 24; k++) {
+          const a = k * F.TAU / 24;
+          ring.push([Math.cos(a) * Math.cos(rot) * 1.26, torsoY + 7.85 + Math.sin(a) * 1.26, Math.cos(a) * Math.sin(rot) * 1.26]);
+        }
+        F.tube(ring, 0.075, gilt, 'metal', { seg: 8 });
+      }
+      F.ball(0, torsoY + 7.85, 0, 0.90, F.col('electric'), 'glow');
+      F.cone(0, torsoY + 8.75, 0, 0.16, 1.05, 0, F.col('ice'), 'glow');
+      F.lamp(0, torsoY + 7.85, 0, 1.1, 16);
     }
   }
 });

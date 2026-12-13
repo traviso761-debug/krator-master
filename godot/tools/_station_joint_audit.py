@@ -227,10 +227,17 @@ def audit_station_16_phases_connected(sid: str, root: SceneNodeSpec) -> Tuple[fl
             elif mode == "spin_z":
                 rmat = rot_z(clock_sec * 1.65)
             elif mode == "spin_x":
-                rmat = rot_x(clock_sec * 1.85)
+                rmat = rot_x(-clock_sec * 1.40 if "camshaft" in nm.lower() else clock_sec * 1.85)
             elif mode == "cam_stamp":
-                # 1:1 with the rig: stamps spaced round the cycle by TAU / max(4, n), so a five-stamp battery drops out of phase
-                pos[1] += max(0.0, math.sin(clock_sec * 2.8 + idx * TAU / max(4, n_stamps))) * 0.16
+                # 1:1 with the rig: 2-arm wiper cam at -1.40 rad/s lifts at 2.80 rad/s, then drops off the cam tip
+                cyc = (clock_sec * 2.8 + idx * TAU / max(4, n_stamps)) % TAU
+                if cyc < 3.55:
+                    lift_n = math.sin(0.5 * math.pi * (cyc / 3.55))
+                elif cyc < 4.20:
+                    lift_n = 0.5 * (1.0 + math.cos(math.pi * (cyc - 3.55) / 0.65))
+                else:
+                    lift_n = 0.0
+                pos[1] += lift_n * 0.16
             elif mode == "rock_z":
                 rmat = rot_z(math.sin(clock_sec * 2.2) * 0.14)
             elif mode == "platen_drop_y":
@@ -284,13 +291,26 @@ def audit_station_16_phases_connected(sid: str, root: SceneNodeSpec) -> Tuple[fl
                     )
                 worst_sweep_clr = min(worst_sweep_clr, clr_st)
 
-            world_sets.append((nm, _sub(wpts, 450)))
+            non_axis_mask = np.hypot(lpts[:, 0], lpts[:, 2]) > 0.066
+            outer_pts = _sub(wpts[non_axis_mask], 450) if np.any(non_axis_mask) else np.empty((0, 3), dtype=np.float32)
+            world_sets.append((nm, mode, _sub(wpts, 450), outer_pts))
 
         for i in range(len(world_sets)):
             for j in range(i + 1, len(world_sets)):
-                d_ij = float(np.linalg.norm(world_sets[i][1][:, None, :] - world_sets[j][1][None, :, :], axis=-1).min())
+                nm_i, mode_i, pts_i, out_i = world_sets[i]
+                nm_j, mode_j, pts_j, out_j = world_sets[j]
+                if {mode_i, mode_j} == {"press_bar_y", "platen_drop_y"}:
+                    # Coaxial screw-press pair: central screw shaft (r <= 0.066 m) seats into platen/ram thrust socket,
+                    # while outer capstan/fly-lever features must remain >= 0.028 m clear of the platen/ram.
+                    pts_a = out_i if mode_i == "press_bar_y" else pts_i
+                    pts_b = out_j if mode_j == "press_bar_y" else pts_j
+                    if len(pts_a) == 0 or len(pts_b) == 0:
+                        continue
+                else:
+                    pts_a, pts_b = pts_i, pts_j
+                d_ij = float(np.linalg.norm(pts_a[:, None, :] - pts_b[None, :, :], axis=-1).min())
                 if d_ij < 0.028:
-                    raise AssertionError(f"{sid}: {world_sets[i][0]} clips {world_sets[j][0]} at phase {step_i} ({d_ij:.4f} m)")
+                    raise AssertionError(f"{sid}: {nm_i} clips {nm_j} at phase {step_i} ({d_ij:.4f} m)")
                 worst_sweep_clr = min(worst_sweep_clr, d_ij)
 
     if worst_sweep_clr == 999.0:

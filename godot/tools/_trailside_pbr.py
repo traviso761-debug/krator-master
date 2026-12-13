@@ -173,8 +173,18 @@ def _encode_jpg(arr: np.ndarray, out_res: int = 512, quality: int = 92, subsampl
     return buf.getvalue()
 
 
+def _encode_png_rgba(arr: np.ndarray, out_res: int = 512) -> bytes:
+    u8 = np.clip(np.round(arr * 255.0), 0.0, 255.0).astype(np.uint8)
+    im = Image.fromarray(u8, mode="RGBA")
+    if im.width != out_res or im.height != out_res:
+        im = im.resize((out_res, out_res), Image.Resampling.LANCZOS)
+    buf = io.BytesIO()
+    im.save(buf, format="PNG", optimize=True)
+    return buf.getvalue()
+
+
 def bake_pbr_textures(spec: PBRMatSpec, work_res: int = 768) -> Tuple[bytes, bytes, bytes]:
-    """Returns (baseColor_jpg, orm_jpg, normal_jpg) at spec.out_res (default 512x512 JPEG Q92)."""
+    """Returns (baseColor_bytes, orm_jpg, normal_jpg) at spec.out_res (JPEG Q92, or RGBA PNG for cutout decals)."""
     lib_alb, lib_nrm, lib_rgh = load_pbr_source(spec.lib_id, work_res)
     lum = 0.2126 * lib_alb[..., 0] + 0.7152 * lib_alb[..., 1] + 0.0722 * lib_alb[..., 2]
     mean_lum = max(float(lum.mean()), 0.08)
@@ -197,10 +207,20 @@ def bake_pbr_textures(spec: PBRMatSpec, work_res: int = 768) -> Tuple[bytes, byt
         nrm = lib_nrm
 
     orm = np.stack([np.clip(ao, 0.0, 1.0), np.clip(rgh, 0.0, 1.0), np.clip(met, 0.0, 1.0)], axis=-1)
-    alb_jpg = _encode_jpg(alb, out_res=spec.out_res, quality=92, subsampling=1)
+    folder = (MAT_ROOT / spec.lib_id) if spec.lib_id.startswith("patterns/") else (MAT_ROOT / "library" / spec.lib_id)
+    p_alb = _resolve_map_file(folder, "albedo")
+    if spec.alpha_blend and not spec.wrap_repeat and p_alb.suffix.lower() == ".png":
+        with Image.open(p_alb) as im_rgba:
+            if "A" in im_rgba.getbands():
+                a_ch = np.asarray(im_rgba.convert("RGBA").resize((work_res, work_res), Image.Resampling.LANCZOS), np.float32)[..., 3:4] / 255.0
+                alb_bytes = _encode_png_rgba(np.concatenate([alb, a_ch * float(spec.base_alpha)], axis=-1), out_res=spec.out_res)
+            else:
+                alb_bytes = _encode_jpg(alb, out_res=spec.out_res, quality=92, subsampling=1)
+    else:
+        alb_bytes = _encode_jpg(alb, out_res=spec.out_res, quality=92, subsampling=1)
     orm_jpg = _encode_jpg(orm, out_res=min(spec.out_res, 256), quality=86, subsampling=2)
     nrm_jpg = _encode_jpg(nrm, out_res=spec.out_res, quality=86, subsampling=2)
-    return alb_jpg, orm_jpg, nrm_jpg
+    return alb_bytes, orm_jpg, nrm_jpg
 
 
 def _compute_lengyel_tangents(pos: np.ndarray, nrm: np.ndarray, uv: np.ndarray, idx: np.ndarray) -> np.ndarray:
@@ -638,6 +658,149 @@ class MultiMatMeshBuilder:
         self.add_raw(region, np.asarray(f_pos, np.float32), np.asarray(f_nrm, np.float32),
                      np.asarray(f_uv, np.float32), np.asarray(f_idx, np.uint32))
 
+    # ------------------------------------------------------------------
+    # Watertight CSG (`tools/geometry/manifold_csg.py`) & B-Rep CAD (`tools/geometry/cad_station_parts.py`)
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _geom_modules():
+        import sys
+        geom_dir = str(REPO_ROOT / "tools" / "geometry")
+        if geom_dir not in sys.path:
+            sys.path.insert(0, geom_dir)
+        import manifold_csg as mcsg
+        import cad_station_parts as ccad
+        return mcsg, ccad
+
+    @staticmethod
+    def _axis_rot(axis: str, rot: Optional[np.ndarray]) -> Optional[np.ndarray]:
+        r_ax = None
+        if axis == "x":
+            r_ax = rot_y(0.5 * math.pi)
+        elif axis == "y":
+            r_ax = rot_x(-0.5 * math.pi)
+        if r_ax is None:
+            return rot
+        return r_ax if rot is None else (rot @ r_ax)
+
+    def add_manifold(
+        self, region: str, solid: Any, sharp_angle: float = 48.0,
+        rot: Optional[np.ndarray] = None, offset: Optional[Tuple[float, float, float] | np.ndarray] = None,
+    ) -> Dict[str, Any]:
+        spec = self._spec(region)
+        mcsg, _ = self._geom_modules()
+        uv_mode = "world" if spec.wrap_repeat else "unit01"
+        uv_sc = 1.0 / max(spec.tile_m, 0.05)
+        m = mcsg.manifold_to_uv_mesh(solid, sharp_angle=sharp_angle, uv_scale=uv_sc, uv_mode=uv_mode)
+        self.add_raw(region, m["P"], m["N"], m["UV"], m["T"].reshape(-1), rot=rot, offset=offset)
+        return m
+
+    def add_hollow_box_csg(
+        self, region: str, size: Tuple[float, float, float], wall_t: float = 0.024,
+        open_face: str = "+y", bevel: float = 0.006, rabbet_lip: bool = True, keyhole_front: bool = False,
+        center: Tuple[float, float, float] = (0.0, 0.0, 0.0), rot: Optional[np.ndarray] = None,
+    ) -> float:
+        mcsg, _ = self._geom_modules()
+        solid, holds_m3 = mcsg.build_hollow_box_csg(
+            float(size[0]), float(size[1]), float(size[2]),
+            wall_t=wall_t, open_face=open_face, bevel=bevel, rabbet_lip=rabbet_lip, keyhole_front=keyhole_front,
+        )
+        self.add_manifold(region, solid, sharp_angle=48.0, rot=rot, offset=center)
+        return holds_m3
+
+    def add_pierced_jali_screen(
+        self, region: str, width: float, height: float, thickness: float = 0.036,
+        frame_border: float = 0.055, hex_pitch: float = 0.10,
+        center: Tuple[float, float, float] = (0.0, 0.0, 0.0), rot: Optional[np.ndarray] = None,
+    ) -> int:
+        mcsg, _ = self._geom_modules()
+        solid, n_cuts = mcsg.build_pierced_jali_screen(
+            width=width, height=height, thickness=thickness, frame_border=frame_border, hex_pitch=hex_pitch,
+        )
+        self.add_manifold(region, solid, sharp_angle=48.0, rot=rot, offset=center)
+        return n_cuts
+
+    def add_tufted_cushion(
+        self, region: str, width: float, depth: float, thickness: float = 0.09,
+        center: Tuple[float, float, float] = (0.0, 0.0, 0.0), tufts_x: int = 4, tufts_z: int = 2,
+        include_bolsters: bool = False, rot: Optional[np.ndarray] = None,
+    ) -> None:
+        spec = self._spec(region)
+        mcsg, _ = self._geom_modules()
+        uv_mode = "world" if spec.wrap_repeat else "unit01"
+        m = mcsg.build_inflated_tufted_cushion(
+            width=width, depth=depth, thickness=thickness, center=(0.0, 0.0, 0.0),
+            tufts_x=tufts_x, tufts_z=tufts_z, include_bolsters=include_bolsters,
+            tile_m=max(spec.tile_m, 0.05), uv_mode=uv_mode,
+        )
+        self.add_raw(region, m["P"], m["N"], m["UV"], m["T"].reshape(-1), rot=rot, offset=center)
+
+    def add_involute_gear(
+        self, region: str, n_teeth: int = 18, module_m: float = 0.012, thickness: float = 0.030,
+        bore_r: float = 0.020, spokes: int = 5, axis: str = "z",
+        center: Tuple[float, float, float] = (0.0, 0.0, 0.0), rot: Optional[np.ndarray] = None,
+    ) -> None:
+        spec = self._spec(region)
+        _, ccad = self._geom_modules()
+        part = ccad.build_involute_spur_gear(
+            n_teeth=n_teeth, module_m=module_m, thickness=thickness, bore_r=bore_r, spokes=spokes,
+        )
+        uv_mode = "world" if spec.wrap_repeat else "unit01"
+        m = ccad.brep_to_uv_mesh(part, tol=0.0018, uv_scale=1.0 / max(spec.tile_m, 0.05), uv_mode=uv_mode)
+        self.add_raw(region, m["P"], m["N"], m["UV"], m["T"].reshape(-1), rot=self._axis_rot(axis, rot), offset=center)
+
+    def add_ratchet_wheel(
+        self, region: str, n_teeth: int = 12, outer_r: float = 0.092, inner_r: float = 0.072,
+        thickness: float = 0.024, bore_r: float = 0.018, axis: str = "z",
+        center: Tuple[float, float, float] = (0.0, 0.0, 0.0), rot: Optional[np.ndarray] = None,
+    ) -> None:
+        spec = self._spec(region)
+        _, ccad = self._geom_modules()
+        wheel, _ = ccad.build_ratchet_wheel_and_pawl(
+            n_teeth=n_teeth, outer_r=outer_r, inner_r=inner_r, thickness=thickness, bore_r=bore_r,
+        )
+        uv_mode = "world" if spec.wrap_repeat else "unit01"
+        m = ccad.brep_to_uv_mesh(wheel, tol=0.0018, uv_scale=1.0 / max(spec.tile_m, 0.05), uv_mode=uv_mode)
+        self.add_raw(region, m["P"], m["N"], m["UV"], m["T"].reshape(-1), rot=self._axis_rot(axis, rot), offset=center)
+
+    def add_bearing_pillow_block(
+        self, region: str, bore_r: float = 0.022, width: float = 0.13, center_h: float = 0.068,
+        thickness: float = 0.036, axis: str = "z",
+        center: Tuple[float, float, float] = (0.0, 0.0, 0.0), rot: Optional[np.ndarray] = None,
+    ) -> None:
+        spec = self._spec(region)
+        _, ccad = self._geom_modules()
+        block = ccad.build_bearing_pillow_block(bore_r=bore_r, width=width, center_h=center_h, thickness=thickness)
+        uv_mode = "world" if spec.wrap_repeat else "unit01"
+        m = ccad.brep_to_uv_mesh(block, tol=0.0020, uv_scale=1.0 / max(spec.tile_m, 0.05), uv_mode=uv_mode)
+        self.add_raw(region, m["P"], m["N"], m["UV"], m["T"].reshape(-1), rot=self._axis_rot(axis, rot), offset=center)
+
+    def add_catenary_cable(
+        self, region: str, p0: Tuple[float, float, float], p1: Tuple[float, float, float],
+        radius: float = 0.011, slack_ratio: float = 1.06, strands: int = 3,
+    ) -> float:
+        spec = self._spec(region)
+        _, ccad = self._geom_modules()
+        uv_mode = "world" if spec.wrap_repeat else "unit01"
+        m = ccad.solve_catenary_3d_cable(
+            p0, p1, radius=radius, slack_ratio=slack_ratio, strands=strands, uv_mode=uv_mode,
+        )
+        self.add_raw(region, m["P"], m["N"], m["UV"], m["T"].reshape(-1))
+        return float(m["arc_length_m"])
+
+    def add_wear_decal(
+        self, region: str, width: float, depth: float,
+        center: Tuple[float, float, float] = (0.0, 0.0, 0.0), yaw: float = 0.0, hover_m: float = 0.0018,
+    ) -> None:
+        """Project a horizontal (+Y normal) RGBA workshop wear decal `hover_m` proud of a plinth or floor (zero Z-fighting)."""
+        hw, hd = 0.5 * float(width), 0.5 * float(depth)
+        pos = np.array([(-hw, 0.0, +hd), (+hw, 0.0, +hd), (+hw, 0.0, -hd), (-hw, 0.0, -hd)], dtype=np.float32)
+        nrm = np.tile(np.array([[0.0, 1.0, 0.0]], dtype=np.float32), (4, 1))
+        uv = np.array([[0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]], dtype=np.float32)
+        idx = np.array([0, 1, 2, 0, 2, 3], dtype=np.uint32)
+        off = (float(center[0]), float(center[1]) + float(hover_m), float(center[2]))
+        r = rot_y(yaw) if abs(yaw) > 1e-6 else None
+        self.add_raw(region, pos, nrm, uv, idx, rot=r, offset=off)
+
     def fit_envelope(self, target_w: float, target_d: float, target_h: float) -> None:
         all_p = np.vstack([np.vstack(v) for v in self._pos.values()])
         bmin, bmax = all_p.min(axis=0), all_p.max(axis=0)
@@ -707,11 +870,11 @@ class SceneNodeSpec:
         self.translation = translation
 
 
-def assert_glb_100pct_pbr(glb_path: Path) -> Dict[str, Any]:
+def assert_glb_100pct_pbr(glb_path: Path, require_tangent: bool = True) -> Dict[str, Any]:
     """Automated GLB binary + JSON verification:
-       - 0 primitives may lack TEXCOORD_0, TANGENT, or material
+       - 0 visual primitives may lack TEXCOORD_0, TANGENT (when require_tangent), or material
        - 0 materials may lack baseColorTexture + normalTexture + metallicRoughnessTexture
-       - Every image bufferView has real image bytes (> 1024 bytes)
+       - Every image bufferView has real image bytes (> 256 bytes)
     """
     raw = glb_path.read_bytes()
     assert len(raw) >= 28, f"{glb_path}: truncated GLB"
@@ -726,18 +889,26 @@ def assert_glb_100pct_pbr(glb_path: Path) -> Dict[str, Any]:
     bvs = gjson.get("bufferViews", [])
     assert len(meshes) > 0 and len(mats) > 0, f"{glb_path}: empty meshes or materials"
 
+    col_mesh_ids = {
+        nd["mesh"]
+        for nd in gjson.get("nodes", [])
+        if "mesh" in nd and ("-convcolonly" in nd.get("name", "") or "-colonly" in nd.get("name", ""))
+    }
     missing_uv = []
     missing_tan = []
     missing_mat = []
     for mi, m in enumerate(meshes):
+        m_nm = str(m.get("name", mi))
+        if mi in col_mesh_ids or "-convcolonly" in m_nm or "-colonly" in m_nm:
+            continue
         for pi, pr in enumerate(m.get("primitives", [])):
             attrs = pr.get("attributes", {})
             if "TEXCOORD_0" not in attrs:
-                missing_uv.append(f"{m.get('name', mi)}[{pi}]")
-            if "TANGENT" not in attrs:
-                missing_tan.append(f"{m.get('name', mi)}[{pi}]")
+                missing_uv.append(f"{m_nm}[{pi}]")
+            if require_tangent and "TANGENT" not in attrs:
+                missing_tan.append(f"{m_nm}[{pi}]")
             if "material" not in pr or pr["material"] is None:
-                missing_mat.append(f"{m.get('name', mi)}[{pi}]")
+                missing_mat.append(f"{m_nm}[{pi}]")
 
     bad_mats = []
     for i, mat in enumerate(mats):
@@ -756,7 +927,8 @@ def assert_glb_100pct_pbr(glb_path: Path) -> Dict[str, Any]:
             bv_idx = imgs[src_idx]["bufferView"]
             bv_len = bvs[bv_idx]["byteLength"]
             bv_off = 20 + json_len + 8 + bvs[bv_idx]["byteOffset"]
-            if bv_len <= 256 or raw[bv_off:bv_off + 2] != b"\xff\xd8":
+            is_img = (raw[bv_off:bv_off + 2] == b"\xff\xd8") or (raw[bv_off:bv_off + 4] == b"\x89PNG")
+            if bv_len <= 256 or not is_img:
                 bad_mats.append(f"{nm}:{tkey}_stub({bv_len})")
 
     assert not missing_uv, f"{glb_path}: primitives missing TEXCOORD_0: {missing_uv}"
@@ -838,13 +1010,14 @@ def export_pbr_setpieces_glb(
         alb_jpg, orm_jpg, nrm_jpg = bake_pbr_textures(mspec)
         samp_idx = 0 if mspec.wrap_repeat else 1
         tex_indices = []
-        for suffix, jpg_b in (("albedo", alb_jpg), ("orm", orm_jpg), ("normal", nrm_jpg)):
-            img_i = img_dedup.get(jpg_b)
+        for suffix, img_b in (("albedo", alb_jpg), ("orm", orm_jpg), ("normal", nrm_jpg)):
+            img_i = img_dedup.get(img_b)
             if img_i is None:
-                bv_i = _append_bv(jpg_b, target=None)
+                bv_i = _append_bv(img_b, target=None)
                 img_i = len(images)
-                images.append({"name": f"{mspec.name}_{suffix}", "bufferView": bv_i, "mimeType": "image/jpeg"})
-                img_dedup[jpg_b] = img_i
+                mime = "image/png" if img_b[:4] == b"\x89PNG" else "image/jpeg"
+                images.append({"name": f"{mspec.name}_{suffix}", "bufferView": bv_i, "mimeType": mime})
+                img_dedup[img_b] = img_i
             tkey = (samp_idx, img_i)
             tex_i = tex_dedup.get(tkey)
             if tex_i is None:
@@ -853,10 +1026,11 @@ def export_pbr_setpieces_glb(
                 tex_dedup[tkey] = tex_i
             tex_indices.append(tex_i)
 
+        is_rgba_png = alb_jpg[:4] == b"\x89PNG"
         mat_entry: Dict[str, Any] = {
             "name": mname,
             "pbrMetallicRoughness": {
-                "baseColorFactor": [1.0, 1.0, 1.0, float(mspec.base_alpha)],
+                "baseColorFactor": [1.0, 1.0, 1.0, 1.0 if is_rgba_png else float(mspec.base_alpha)],
                 "baseColorTexture": {"index": tex_indices[0]},
                 "metallicFactor": 1.0,
                 "roughnessFactor": 1.0,

@@ -93,11 +93,11 @@ const FK = (function () {
     const c = o.color || P.woodD, f = o.fam || P.wf;
     const corners = [[-ix, -iz], [ix, -iz], [-ix, iz], [ix, iz]];
     if (style === 'turned') {
-      for (const [x, z] of corners) {
-        F.cyl(x, 0, z, r, h, 0, c, f);
-        F.cyl(x, h * 0.3, z, r * 1.35, r * 1.2, 0, F.shade(c, -0.12), f);
-        F.cyl(x, h * 0.62, z, r * 1.25, r, 0, F.shade(c, 0.08), f);
-      }
+      const prof = [
+        [0, 0], [r * 1.08, 0], [r * 0.72, h * 0.12], [r * 1.32, h * 0.30],
+        [r * 0.78, h * 0.48], [r * 1.24, h * 0.64], [r * 0.84, h * 0.82], [r * 1.06, h], [0, h]
+      ];
+      for (const [x, z] of corners) F.lathe(x, 0, z, prof, 0, c, f, { nu: 12, nv: 9 });
     } else if (style === 'splayed') {
       for (const [x, z] of corners) F.beam(x * 0.82, h, z * 0.82, x, 0, z, r * 1.6, r * 1.6, c, f);
     } else if (style === 'block') {
@@ -123,9 +123,11 @@ const FK = (function () {
       }
     } else if (style === 'pedestal') {
       const rb = Math.min(w, d) * 0.3;
-      F.cyl(0, 0, 0, rb, r * 1.5, 0, c, f);
-      F.cyl(0, 0, 0, r * 2, h, 0, c, f);
-      F.cyl(0, h * 0.45, 0, r * 2.6, r * 1.2, 0, F.shade(c, -0.1), f);
+      const prof = [
+        [0, 0], [rb, 0], [rb * 0.92, Math.min(h * 0.16, r * 1.6)], [r * 1.35, h * 0.24],
+        [r * 2.5, h * 0.46], [r * 1.45, h * 0.72], [r * 2.15, h * 0.92], [r * 2.25, h], [0, h]
+      ];
+      F.lathe(0, 0, 0, prof, 0, c, f, { nu: 14, nv: 10 });
     } else if (style === 'strut') {
       for (const [x, z] of corners) {
         F.box(x, 0, z, r * 1.7, h, r * 0.45, 0, c, f);
@@ -133,9 +135,14 @@ const FK = (function () {
       }
     } else if (style === 'cabriole') {
       for (const [x, z] of corners) {
-        F.beam(x * 0.9, h, z * 0.9, x, h * 0.45, z, r * 1.5, r * 1.5, c, f);
-        F.beam(x, h * 0.45, z, x * 0.93, 0, z * 0.93, r * 1.3, r * 1.3, c, f);
-        F.ball(x * 0.93, r * 0.9, z * 0.93, r * 1.1, F.shade(c, 0.1), f);
+        F.tube([
+          [x * 0.88, h, z * 0.88],
+          [x * 1.03, h * 0.72, z * 1.03],
+          [x * 0.98, h * 0.42, z * 0.98],
+          [x * 0.86, h * 0.16, z * 0.86],
+          [x * 0.95, r * 0.6, z * 0.95]
+        ], (t) => r * (1.28 - 0.38 * t), c, f, { seg: 8 });
+        F.ball(x * 0.95, r * 0.75, z * 0.95, r * 0.95, F.shade(c, 0.08), f);
       }
     } else {
       for (const [x, z] of corners) F.box(x, 0, z, r * 2, h, r * 2, 0, c, f);
@@ -221,9 +228,9 @@ const FK = (function () {
     const k = S.finial || 'ball';
     if (k === 'none') return;
     if (k === 'ball') F.ball(x, y + r, z, r, P.acc, P.af);
-    else if (k === 'knob') { F.cyl(x, y, z, r * 0.6, r * 0.8, 0, P.acc, P.af); F.ball(x, y + r * 1.2, z, r * 0.8, P.acc, P.af); }
+    else if (k === 'knob') F.lathe(x, y, z, [[0, 0], [r * 0.68, 0], [r * 0.44, r * 0.42], [r * 0.92, r * 1.05], [r * 0.72, r * 1.55], [0, r * 1.95]], 0, P.acc, P.af, { nu: 10, nv: 7 });
     else if (k === 'point') F.cone(x, y, z, r, r * 2.2, 0, P.acc, P.af);
-    else if (k === 'disc') { F.cyl(x, y, z, r * 1.3, r * 0.35, 0, P.acc, P.af); F.ball(x, y + r * 0.7, z, r * 0.5, P.acc, P.af); }
+    else if (k === 'disc') F.lathe(x, y, z, [[0, 0], [r * 0.7, 0], [r * 1.32, r * 0.24], [r * 0.46, r * 0.5], [r * 0.62, r * 0.95], [0, r * 1.35]], 0, P.acc, P.af, { nu: 10, nv: 7 });
     else if (k === 'skull') { F.ball(x, y + r, z, r, P.acc, P.af); F.box(x, y, z, r * 1.2, r * 0.6, r, 0, F.shade(P.acc, -0.1), P.af); }
   };
   /* ------------------------------------------------------------ emblems
@@ -368,6 +375,11 @@ const FK = (function () {
       for (const s of [-1, 1]) F.box(s * (W / 2 - 0.04), seatH, -D / 2 + 0.035, 0.05, H - seatH, 0.05, 0, P.woodD, P.wf);
       F.box(0, H - 0.1, -D / 2 + 0.035, W - 0.08, 0.1, 0.03, 0, P.wood, P.wf);
       F.box(0, seatH + 0.12, -D / 2 + 0.035, W - 0.08, 0.06, 0.03, 0, P.wood, P.wf);
+      const nSp = Math.max(3, Math.min(7, Math.floor((W - 0.24) / 0.22)));
+      for (let i = 0; i < nSp; i++) {
+        const sx = -W / 2 + 0.16 + i * (W - 0.32) / Math.max(1, nSp - 1);
+        F.cyl(sx, seatH + 0.18, -D / 2 + 0.035, 0.014, Math.max(0.05, H - seatH - 0.28), 0, P.woodD, P.wf);
+      }
       K.band(F, P, S, 0, H - 0.05, -D / 2 + 0.05, W - 0.3, 0.07, 0);
     }
   };
@@ -387,6 +399,9 @@ const FK = (function () {
       for (const s of [-1, 1]) F.box(s * (W / 2 - 0.03), seatH - 0.04, bz, 0.045, H - seatH + 0.04, 0.045, 0, P.woodD, P.wf);
       F.box(0, H - 0.09, bz, W - 0.06, 0.09, 0.03, 0, P.wood, P.wf);
       F.box(0, seatH + 0.14, bz, W - 0.06, 0.05, 0.025, 0, P.wood, P.wf);
+      for (const sx of [-W * 0.22, 0, W * 0.22]) {
+        F.cyl(sx, seatH + 0.19, bz, 0.012, Math.max(0.05, H - seatH - 0.28), 0, P.woodD, P.wf);
+      }
       K.band(F, P, S, 0, H - 0.045, bz + 0.016, W - 0.2, 0.06, 0);
     }
   };
@@ -465,10 +480,19 @@ const FK = (function () {
     const P = K.pal(F, S), W = o.w, D = o.d, H = o.h;
     const topH = Math.min(0.78, H - 0.02), t = 0.05;
     K.legs(F, P, S, W - 0.04, D - 0.04, topH - t, { stretchers: true });
+    F.box(0, topH - t - 0.015, 0, W - 0.04, 0.015, D - 0.04, 0, P.woodD, P.wf);        /* under-top cove lip */
     F.box(0, topH - t, 0, W, t, D, 0, P.wood, P.wf);
+    F.box(0, topH - 0.004, 0, W - 0.08, 0.004, D - 0.08, 0, P.woodL, P.wf);            /* writing blotter inlay */
     F.box(0, topH - t - 0.16, 0, W - 0.12, 0.16, D - 0.14, 0, P.woodD, P.wf);          /* drawer box */
-    for (let i = 0; i < 2; i++) F.box(-W / 4 + i * W / 2, topH - t - 0.13, D / 2 - 0.065, W * 0.38, 0.1, 0.012, 0, P.wood, P.wf);
-    for (let i = 0; i < 2; i++) F.ball(-W / 4 + i * W / 2, topH - t - 0.08, D / 2 - 0.05, 0.016, P.acc, P.af);
+    for (let i = 0; i < 2; i++) {
+      const dx = -W / 4 + i * W / 2, dy = topH - t - 0.13, dz = D / 2 - 0.065;
+      F.box(dx, dy, dz, W * 0.38, 0.105, 0.014, 0, P.wood, P.wf);
+      F.box(dx, dy + 0.016, dz + 0.006, W * 0.32, 0.072, 0.008, 0, P.woodL, P.wf);     /* framed drawer recess */
+      F.tube([
+        [dx - 0.042, dy + 0.055, dz + 0.012], [dx - 0.036, dy + 0.032, dz + 0.024],
+        [dx, dy + 0.024, dz + 0.028], [dx + 0.036, dy + 0.032, dz + 0.024], [dx + 0.042, dy + 0.055, dz + 0.012]
+      ], 0.006, P.acc, P.af, { seg: 6 });                                               /* curved U-bail pull */
+    }
     /* a low gallery at the back with pigeon-holes */
     if (H > topH + 0.12) {
       F.box(0, topH, -D / 2 + 0.1, W - 0.02, H - topH, 0.2, 0, P.woodD, P.wf);
@@ -476,41 +500,69 @@ const FK = (function () {
       K.band(F, P, S, 0, H - 0.03, -D / 2 + 0.2, W - 0.3, 0.05, 0);
     }
     F.box(0.1, topH, 0.08, 0.3, 0.012, 0.22, 0.1, P.clothL, 'plaster');                /* a sheet */
-    F.cyl(-W / 2 + 0.16, topH, -0.08, 0.035, 0.08, 0, P.clay, P.clf);                   /* ink pot */
+    F.lathe(-W / 2 + 0.16, topH, -0.08, [[0, 0], [0.032, 0], [0.038, 0.035], [0.022, 0.062], [0.026, 0.078], [0, 0.08]], 0, P.clay, P.clf, { nu: 10, nv: 6 });
+    F.rod(-W / 2 + 0.18, topH + 0.05, -0.08, -W / 2 + 0.26, topH + 0.18, -0.04, 0.005, P.clothL, 'plaster');  /* quill */
   };
 
   B.chest = function (F, S, o) {
     const P = K.pal(F, S), W = o.w, D = o.d, H = o.h, v = o.variant || 0;
     const lid = Math.min(0.14, H * 0.22), foot = Math.min(0.1, H * 0.15);
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) F.box(sx * (W / 2 - 0.06), 0, sz * (D / 2 - 0.06), 0.08, foot, 0.08, 0, P.woodD, P.wf);
-    F.box(0, foot, 0, W - 0.06, H - lid - foot, D - 0.06, 0, P.wood, P.wf);
-    F.box(0, H - lid, 0, W, lid, D, 0, P.woodL, P.wf);
+    const bunProf = [[0, 0], [0.032, 0], [0.048, foot * 0.45], [0.034, foot * 0.85], [0.04, foot], [0, foot]];
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      F.lathe(sx * (W / 2 - 0.07), 0, sz * (D / 2 - 0.07), bunProf, 0, P.woodD, P.wf, { nu: 10, nv: 6 });
+    }
+    F.box(0, foot, 0, W - 0.02, 0.024, D - 0.02, 0, P.woodD, P.wf);                    /* stepped plinth molding */
+    F.box(0, foot + 0.02, 0, W - 0.06, H - lid - foot - 0.02, D - 0.06, 0, P.wood, P.wf);
+    F.box(0, H - lid, 0, W, lid * 0.72, D, 0, P.woodL, P.wf);                          /* lid lower apron */
+    F.box(0, H - lid + lid * 0.72, 0, W - 0.04, lid * 0.28, D - 0.04, 0, F.shade(P.woodL, 0.06), P.wf);  /* beveled crown */
     const bands = v === 1 ? [-W * 0.3, 0, W * 0.3] : [0];
     for (const x of bands) {
       F.box(x, foot, D / 2 - 0.02, 0.05, H - lid - foot, 0.015, 0, P.metal, P.mf);
       F.box(x, H - lid, 0, 0.045, lid + 0.005, D + 0.005, 0, F.shade(P.metal, -0.08), P.mf);
     }
-    F.box(0, H - lid - 0.16, D / 2 - 0.02, 0.12, 0.14, 0.015, 0, P.acc, P.af);       /* lock plate */
-    F.ball(0, H - lid - 0.08, D / 2 - 0.005, 0.02, F.shade(P.acc, 0.15), P.af);
+    for (const sx of [-W * 0.32, W * 0.32]) {
+      F.cyl(sx, H - lid - 0.02, -D / 2 + 0.01, 0.012, 0.045, 0, P.metal, P.mf);        /* rear hinge barrels */
+    }
+    F.box(0, H - lid - 0.16, D / 2 - 0.02, 0.12, 0.14, 0.015, 0, P.acc, P.af);         /* lock escutcheon */
+    F.box(0, H - lid - 0.12, D / 2 - 0.01, 0.03, 0.06, 0.012, 0, F.shade(P.acc, -0.35), P.af);
+    F.ball(0, H - lid - 0.08, D / 2 - 0.004, 0.018, F.shade(P.acc, 0.15), P.af);
     if (v === 1) K.band(F, P, S, 0, H - lid - 0.3, D / 2 - 0.016, W - 0.5, 0.08, 0);
-    for (const s of [-1, 1]) F.rod(s * (W / 2 - 0.003), H / 2, -0.08, s * (W / 2 - 0.003), H / 2, 0.08, 0.016, P.metal, P.mf);
+    for (const s of [-1, 1]) {
+      const hx = s * (W / 2 - 0.018), hy = H * 0.5;
+      F.tube([
+        [hx, hy + 0.02, -0.07], [hx + s * 0.032, hy - 0.018, -0.065],
+        [hx + s * 0.036, hy - 0.028, 0], [hx + s * 0.032, hy - 0.018, 0.065], [hx, hy + 0.02, 0.07]
+      ], 0.009, P.metal, P.mf, { seg: 6 });                                             /* forged side bail handles */
+    }
   };
 
   B.cabinet = function (F, S, o) {
     const P = K.pal(F, S), W = o.w, D = o.d, H = o.h;
     F.box(0, 0, 0, W, 0.1, D, 0, P.woodD, P.wf);
     F.box(0, 0.1, -0.01, W - 0.04, H - 0.26, D - 0.04, 0, P.wood, P.wf);
-    F.box(0, H - 0.16, 0, W, 0.16, D, 0, P.woodD, P.wf);                                 /* cornice */
-    K.band(F, P, S, 0, H - 0.08, D / 2, W - 0.3, 0.11, 0);
-    const zf = D / 2 - 0.018;
+    F.box(0, H - 0.16, 0, W - 0.02, 0.08, D - 0.02, 0, P.woodD, P.wf);                 /* stepped cornice */
+    F.box(0, H - 0.08, 0, W + 0.03, 0.08, D + 0.03, 0, F.shade(P.woodD, 0.06), P.wf);  /* crown overhang */
+    K.band(F, P, S, 0, H - 0.11, D / 2, W - 0.3, 0.09, 0);
+    const zf = D / 2 - 0.018, drH = Math.min(0.28, (H - 0.36) * 0.22), doorY = 0.16 + drH;
     for (const s of [-1, 1]) {
-      F.box(s * (W / 4 - 0.01), 0.14, zf, W / 2 - 0.08, H - 0.36, 0.012, 0, P.woodL, P.wf);    /* doors */
-      F.box(s * (W / 4 - 0.01), 0.24, zf + 0.008, W / 2 - 0.22, H - 0.56, 0.008, 0, P.acc, P.af);   /* inlaid panel */
-      F.box(s * (W / 4 - 0.01), 0.3, zf + 0.012, W / 2 - 0.3, H - 0.68, 0.006, 0, P.wood, P.wf);
-      F.ball(s * 0.05, H / 2, zf + 0.012, 0.02, P.acc, P.af);
+      const cx = s * (W / 4 - 0.01);
+      /* lower framed drawer + U-bail handle */
+      F.box(cx, 0.13, zf, W / 2 - 0.08, drH - 0.02, 0.014, 0, P.woodL, P.wf);
+      F.tube([
+        [cx - 0.04, 0.13 + drH * 0.55, zf + 0.012], [cx - 0.03, 0.13 + drH * 0.38, zf + 0.026],
+        [cx + 0.03, 0.13 + drH * 0.38, zf + 0.026], [cx + 0.04, 0.13 + drH * 0.55, zf + 0.012]
+      ], 0.006, P.acc, P.af, { seg: 6 });
+      /* upper framed door + inlaid panel + hinge barrels + pull */
+      F.box(cx, doorY, zf, W / 2 - 0.08, H - 0.22 - doorY, 0.012, 0, P.woodL, P.wf);
+      F.box(cx, doorY + 0.08, zf + 0.008, W / 2 - 0.22, Math.max(0.18, H - 0.38 - doorY), 0.008, 0, P.acc, P.af);
+      F.box(cx, doorY + 0.13, zf + 0.012, W / 2 - 0.3, Math.max(0.12, H - 0.48 - doorY), 0.006, 0, P.wood, P.wf);
+      for (const hy of [doorY + 0.14, H - 0.34]) {
+        F.cyl(s * (W / 2 - 0.038), hy, zf + 0.008, 0.01, 0.055, 0, P.acc, P.af);       /* hinge barrels */
+      }
+      F.ball(s * 0.05, (doorY + H - 0.22) * 0.5, zf + 0.014, 0.02, P.acc, P.af);
     }
-    K.motifAt(F, P, S, -W / 4, H * 0.68, zf + 0.012, 0.12, 0);
-    K.motifAt(F, P, S, W / 4, H * 0.68, zf + 0.012, 0.12, 0);
+    K.motifAt(F, P, S, -W / 4, H * 0.72, zf + 0.012, 0.12, 0);
+    K.motifAt(F, P, S, W / 4, H * 0.72, zf + 0.012, 0.12, 0);
   };
 
   /* wall-anchored: back at z = -d/2 */
@@ -1555,11 +1607,14 @@ const FK = (function () {
     const P = K.pal(F, S), W = o.w, D = o.d, H = o.h, zf = D / 2 - 0.02;
     F.box(0, 0, 0, W, 0.08, D, 0, P.woodD, P.wf);
     F.box(0, 0.08, -0.01, W - 0.04, H - 0.38, D - 0.04, 0, P.wood, P.wf);
-    F.box(0, H - 0.3, 0, W, 0.06, D, 0, P.woodD, P.wf);
+    F.box(0, H - 0.3, 0, W + 0.02, 0.06, D + 0.02, 0, P.woodD, P.wf);
     F.box(-W / 4, 0.16, zf, W / 2 - 0.08, H - 0.56, 0.012, 0, P.woodL, P.wf);
     F.box(W / 4, 0.16, zf, W / 2 - 0.08, H - 0.56, 0.012, 0, F.shade(P.rope, 0.1), 'rope');     /* the screened door */
-    for (const s of [-1, 1]) F.ball(s * 0.05, H * 0.45, zf + 0.012, 0.02, P.acc, P.af);
-    for (let i = 0; i < 3; i++) F.frustum(-W * 0.3 + i * W * 0.3, H - 0.24, 0, 0.08, 0.06, 0.22, 0, P.clay, P.clf, 10);
+    for (const s of [-1, 1]) {
+      for (const hy of [0.28, H - 0.48]) F.cyl(s * (W / 2 - 0.036), hy, zf + 0.008, 0.01, 0.05, 0, P.acc, P.af);
+      F.ball(s * 0.05, H * 0.45, zf + 0.014, 0.02, P.acc, P.af);
+    }
+    for (let i = 0; i < 3; i++) F.lathe(-W * 0.3 + i * W * 0.3, H - 0.24, 0, [[0, 0], [0.068, 0], [0.088, 0.09], [0.066, 0.18], [0.072, 0.21], [0, 0.22]], 0, P.clay, P.clf, { nu: 10, nv: 6 });
     for (let i = 0; i < 4; i++) F.ball(W / 2 - 0.05, H * 0.35 + i * 0.07, D / 2 - 0.08, 0.035, F.shade(P.rope, 0.3), 'plant');
   };
   /* a two-tier bunk with a ladder */
@@ -1581,10 +1636,15 @@ const FK = (function () {
     F.box(0, 0, 0, W, H, D - 0.02, 0, P.wood, P.wf);
     for (const s of [-1, 1]) {
       F.box(s * W / 4, 0.06, zf, W / 2 - 0.05, H - 0.12, 0.012, 0, F.shade(P.wood, 0.08), P.wf);
+      for (const hy of [0.22, H - 0.26]) F.cyl(s * (W / 2 - 0.022), hy, zf + 0.008, 0.009, 0.048, 0, P.metal, P.mf);
       for (let i = 0; i < 3; i++) F.box(s * W / 4, H - 0.3 - i * 0.05, zf + 0.008, W / 2 - 0.16, 0.015, 0.008, 0, F.shade(P.wood, -0.3), P.wf);
+      F.tube([
+        [s * 0.055, H * 0.54, zf + 0.01], [s * 0.055, H * 0.52, zf + 0.026],
+        [s * 0.055, H * 0.47, zf + 0.026], [s * 0.055, H * 0.45, zf + 0.01]
+      ], 0.006, P.metal, P.mf, { seg: 6 });
     }
     F.box(0.04, H * 0.5, zf + 0.01, 0.04, 0.06, 0.02, 0, P.metal, P.mf);
-    F.box(0, H - 0.04, 0, W, 0.04, D, 0, P.woodD, P.wf);
+    F.box(0, H - 0.04, 0, W + 0.02, 0.04, D + 0.02, 0, P.woodD, P.wf);
   };
   /* a treadle lathe: bed, headstock, tailstock, flywheel and treadle; tools on the wall board */
   B.lathe = function (F, S, o) {
@@ -2049,10 +2109,38 @@ const FK = (function () {
       if (o.stretch || R.stretch) entry.stretch = true;   /* it may run the length of its wall (the placer's span: a cord of pennants) */
       const job = o.job || R.job || (spec.roles === 'trade' ? K.TRADE_JOB[R.role] : null);
       if (job) entry.job = job;
+      const comps = o.compartments || R.compartments || K.ROLE_COMPARTMENTS[R.role];
+      if (comps) entry.compartments = comps.map(function (c) { return Object.assign({}, c); });
       FURN(entry);
       made.push(entry.key);
     }
     return made;
+  };
+  /* Per-compartment interactive metadata for [E]-key individual drawer/door/lid inspection in Godot & hosts */
+  K.ROLE_COMPARTMENTS = {
+    chest: [{ id: 'lid', label: 'Chest Lid', kind: 'hinge_x', node: 'Pivot_Lid' }],
+    desk: [
+      { id: 'drawer_l', label: 'Left Drawer', kind: 'slide_z', node: 'Slide_Drawer_L' },
+      { id: 'drawer_r', label: 'Right Drawer', kind: 'slide_z', node: 'Slide_Drawer_R' }
+    ],
+    cabinet: [
+      { id: 'door_l', label: 'Left Door', kind: 'hinge_y', node: 'Pivot_DoorL' },
+      { id: 'door_r', label: 'Right Door', kind: 'hinge_y', node: 'Pivot_DoorR' },
+      { id: 'drawer_l', label: 'Left Drawer', kind: 'slide_z', node: 'Slide_Drawer_L' },
+      { id: 'drawer_r', label: 'Right Drawer', kind: 'slide_z', node: 'Slide_Drawer_R' }
+    ],
+    larder: [
+      { id: 'door_l', label: 'Left Cupboard Door', kind: 'hinge_y', node: 'Pivot_DoorL' },
+      { id: 'door_r', label: 'Screened Door', kind: 'hinge_y', node: 'Pivot_DoorR' }
+    ],
+    locker: [
+      { id: 'door_l', label: 'Left Locker Door', kind: 'hinge_y', node: 'Pivot_DoorL' },
+      { id: 'door_r', label: 'Right Locker Door', kind: 'hinge_y', node: 'Pivot_DoorR' }
+    ],
+    bin: [
+      { id: 'lid_l', label: 'Left Bin Lid', kind: 'hinge_x', node: 'Pivot_Lid_L' },
+      { id: 'lid_r', label: 'Right Bin Lid', kind: 'hinge_x', node: 'Pivot_Lid_R' }
+    ]
   };
   return K;
 })();
