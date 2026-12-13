@@ -311,6 +311,9 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 
 ## Ride along with the next all-builds rebuild
 
+- **The Archmen culture in the tags vocabulary** (2026-12-13). `kits/archmen/src/53z-am-vocab.js` pushes `archmen` into
+  `KTAGS.VOCAB.cultures` (and `noCatalog`, `cultureNames`) at load, as the tents kit does. Add it to
+  `core/tags/52-core-tags-vocab.js` and drop the fragment from the kit.
 - **The Fleet-born's clicks written `!` in the shared files** (2026-12-13, Travis: "use the ! to denote clicks in both tongues"; the
   Arch Tribes' Ki-Aatzi writes its clicks `!` too). The Fleet-born's own builds, the names generator (`tools/names/crook_ria.py`), the
   lore page and the Godot Deep-Ward scenes are respelled (`cFlīt-qBōn` is now `!Flīt-!Bōn`, `cDīp-cWād` is `!Dīp-!Wād`; `c`, `q` and `x`

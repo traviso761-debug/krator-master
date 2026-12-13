@@ -1,0 +1,34 @@
+# kits/archmen: plan
+
+The proposal doc (https://claude.ai/artifact/AN1jBrGNNbHMmBmoHFKXcv) holds the full design. This file is the
+as-built record. The owner said "commence build" on 2026-12-13.
+
+## Differences from the doc
+
+- Folder `kits/archmen`, culture `archmen`, prefix `am`, record `AMMOD` (the doc said `kits/arch-tribes`, `at_`,
+  `ATMOD`; the people were named Archmen after the doc was written).
+
+## The owner's answers (2026-12-13)
+
+- Descendants of Arcoforte's original land-dwellers; the Fleet-born's ancestors also lived there and at other
+  tsunami-coast arcologies. They live in the inland rainforest, river and lake country, safe from tsunami.
+- One small town and several villages. A palisade on about one village in four.
+- Ground and stone tools, with some traded metal. Trade with the Arc Head Republic.
+- Herds where the land bears them (the laterite plateau).
+- Name: Archmen in English, Ba-Aatzi in Ki-Aatzi.
+- No black void doors or windows; not bundled into the biome pages.
+
+## Core adoption
+
+`core/engine` (the kit engine and its sheet), `core/modhouse` (`AMMOD`), `core/tags` (every house registered),
+`core/ruins` (every abandoned house watched), `kits/interiors` (each record's rooms, furnished from the islander,
+fleet-born and generic catalog cultures), `core/door` through the engine's leaves.
+
+## Steps
+
+- **A0** the record `AMMOD` and its test. Done.
+- **A1** the drawer, nine defs, the sheet, `build.py`, `verify.py`. Done.
+- **A2** interiors on the page and read back as built (`tools/asbuilt`, `ASBUILT_NIGHTLY`).
+- **A3** the fixed pieces: chief's great house and avenue, council shade, granary group, stepped platform shrine,
+  flame shrine, canoe shed, greenstone workshop, tsunami refuge mound.
+- **A4** the village row `core/hamlet/ext/28-hamlet-archmen.js` and its test.
