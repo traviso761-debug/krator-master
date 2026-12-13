@@ -1273,12 +1273,12 @@ func _narrow_detail_radii() -> void:
 		if m == null:
 			continue
 		var r2 := minf(float(m.get("mount_r")), float(DETAIL_R[pair[1]]))
-		m.set("warm_r", float(m.get("mount_r")) * float((m.get_script() as GDScript).get_constant_map().get("WARM_K", 2.0)))
+		m.set("warm_r", float(m.get("mount_r")) * float((m.get_script() as GDScript).get_script_constant_map().get("WARM_K", 2.0)))
 		m.set("mount_r", r2)
 		m.set("drop_r", minf(float(m.get("drop_r")), r2 * DETAIL_DROP_K))
 		n += 1
 	if south_sites_mount != null:
-		var wk := float((south_sites_mount.get_script() as GDScript).get_constant_map().get("WARM_K", 2.0))
+		var wk := float((south_sites_mount.get_script() as GDScript).get_script_constant_map().get("WARM_K", 2.0))
 		for S_v: Variant in (south_sites_mount.get("sites") as Array):
 			var S: Dictionary = S_v
 			var r3 := minf(float(S["mount_r"]), float(DETAIL_R["site"]))

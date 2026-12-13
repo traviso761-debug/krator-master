@@ -36,6 +36,9 @@ var results: Array = []
 var fails := 0
 var drawn0 := 0
 var settling := false
+var towns_wait := false
+var towns_t0 := 0
+const TOWNS_WAIT_MS := 300000   # the longest a stop waits for its towns (a pack parse is ~2 min)
 var settle_frames := 0
 var settle_t0 := 0
 const SPIKE_MS := 30.0
@@ -179,7 +182,15 @@ func _process(_dt: float) -> bool:
 			settling = false
 			var st0: Array = stops[job / hours.size()]
 			print("  settled in %d ms %s at eye %s -> %s" % [Time.get_ticks_msec() - settle_t0, JSON.stringify(_life()), str(st0[1]), str(st0[2])])
-			_mount_sites_now()
+			towns_wait = true
+			towns_t0 = Time.get_ticks_msec()
+		return false
+	# the settlements in range built by the scene's own streaming before the jump settle (see _towns_pending)
+	if towns_wait:
+		var pend := _towns_pending()
+		if pend == 0 or Time.get_ticks_msec() - towns_t0 > TOWNS_WAIT_MS:
+			towns_wait = false
+			print("  towns in range built in %d ms (%d still pending)" % [Time.get_ticks_msec() - towns_t0, pend])
 			# a jump to a new stop (its first hour): the engine's post-jump stall plays out before the warm-up
 			if job % hours.size() == 0 and jump_settle_s > 0.0:
 				jump_until = Time.get_ticks_msec() + int(jump_settle_s * 1000.0)
@@ -507,29 +518,37 @@ func _next() -> void:
 ## the plants and the sward round the stop standing (01-FLORA-AIR-PLAN.md P5: the gate is measured with them on). The library
 ## reads on a worker (2.7 s warm, 12 s cold) and the sward builds on one: a stop measured before them measures a bare world
 ## (perf1, 2026-12-07: every stop passed with no tree or blade drawn)
-## the lake towns (and the Pher and Thalaba sites) within their mount range of the eye built at once, as a shot's jump builds
-## them (xanadu_open.gd): their worker mounts one town a task as the camera nears, which the settle (ground and life) does not
-## wait for, so a stop measured whichever towns had finished by then: door_transition drew 1,000 or 4,200 calls run to run,
-## and the flora pass that happened to run longer looked like the cost (2026-12-13)
-func _mount_sites_now() -> void:
+## the settlements whose detail radius holds the eye and that are not built yet: the lake towns (each town's mount_r), the
+## single-site mounts (Pher, Thalaba, Erehwon, Caves of Ice) and the south sites. The gate's settle (ground and life) does not
+## wait for them and the mounts build one a task as the eye nears, so a stop measured whichever had finished (door_transition
+## 1,009 or 4,237 draws run to run). They are counted, not built: mount_now on the main thread waits on a mount's in-flight
+## pack task, which hung the gate at its first stop (2026-12-13)
+func _towns_pending() -> int:
 	var cam_v: Variant = scene.get("cam")
 	if not (cam_v is Camera3D):
-		return
+		return 0
 	var cg: Vector3 = (cam_v as Camera3D).global_position
 	var n := 0
 	var lt: Variant = scene.get("lake_towns")
 	if lt != null:
-		n = int((lt as Object).call("mount_now", "", cg))
-	var sites := 0
+		for T_v: Variant in ((lt as Object).get("towns") as Array):
+			var T: Dictionary = T_v
+			if T["node"] == null and not bool(T.get("failed", false)) \
+					and float((lt as Object).call("_centre_global", T).distance_to(cg)) < float(T["mount_r"]):
+				n += 1
 	for k: String in ["pher_mount", "thalaba_mount", "erehwon_mount", "caves_of_ice_mount"]:
 		var m: Variant = scene.get(k)
-		if m != null and (m as Object).get("node") == null and float((m as Object).call("distance_to", cg)) < float((m as Object).get("mount_r")):
-			(m as Object).call("mount_now")
-			sites += 1
+		if m != null and (m as Object).get("node") == null and not bool((m as Object).get("_failed")) \
+				and float((m as Object).call("distance_to", cg)) < float((m as Object).get("mount_r")):
+			n += 1
 	var sm: Variant = scene.get("south_sites_mount")
 	if sm != null:
-		(sm as Object).call("mount_now", "", cg)
-	print("  mounted %d lake towns and %d sites at once" % [n, sites])
+		for S_v: Variant in ((sm as Object).get("sites") as Array):
+			var S: Dictionary = S_v
+			if S["node"] == null and not bool(S.get("failed", false)) \
+					and float((sm as Object).call("_centre_global", S).distance_to(cg)) < float(S["mount_r"]):
+				n += 1
+	return n
 
 
 func _life_settled() -> bool:

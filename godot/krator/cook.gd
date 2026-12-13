@@ -572,6 +572,8 @@ static func _shadow_surface(d: Dictionary, arr: Array, levels: Array, rep: Dicti
 	var t0 := Time.get_ticks_usec()
 	var fmt := int(d["format"])
 	var vc := int(d["vertex_count"])
+	if arr.size() <= Mesh.ARRAY_VERTEX or not (arr[Mesh.ARRAY_VERTEX] is PackedVector3Array):
+		return {}   # a surface the importer gave no arrays for (an empty array): no shadow mesh, the surface casts its own
 	var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	if (fmt & (Mesh.ARRAY_FORMAT_BONES | Mesh.ARRAY_FORMAT_WEIGHTS | Mesh.ARRAY_FLAG_USE_2D_VERTICES)) != 0 or verts.size() != vc or vc == 0:
 		return {}
