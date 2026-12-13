@@ -167,7 +167,8 @@ func _checks() -> void:
 	var tree_keys := {}
 	for sp: String in by_sp.keys():
 		var rec_sp: Dictionary = by_sp[sp]
-		for k: String in (rec_sp["hero"] as Array) + (rec_sp["mid"] as Array):
+		# a staged species (God's Hearth's) has only "stages": its tiers are optional, as xa_flora reads them
+		for k: String in (rec_sp.get("hero", []) as Array) + (rec_sp.get("mid", []) as Array):
 			tree_keys[k] = true
 		var smap_sp: Dictionary = rec_sp.get("stages", {})
 		for sk_list_v: Variant in smap_sp.values():
