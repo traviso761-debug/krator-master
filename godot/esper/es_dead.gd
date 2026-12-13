@@ -18,7 +18,7 @@ const KCorpses := preload("res://krator/kcorpses.gd")
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
 
 const TOWN_REACH := 520.0         # metres from the centre: the town's own ground (the walls, the fields, the halt)
-const BEAR_M_MIN := 48.0          # two carrying a litter, metres a sim minute
+static var BEAR_M_MIN: float = 0.9 / KGamePace.game_min_per_s()   # two carrying a litter, metres a game minute (0.9 m/s)
 const WAIT_MIN := 40.0            # a bearer waits this long for the other before carrying alone (dragging)
 const FUNERAL_AFTER := 20.0       # minutes after the body is laid out
 const FUNERAL_MIN := 45.0

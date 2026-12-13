@@ -11,7 +11,8 @@ extends SceneTree
 ## appearing with no giver must be made there (I7); a good used up must be used where someone eats, drinks or works (I3).
 const KTrade := preload("res://krator/items/ktrade.gd")
 const TELEPORT_M := 72.0 * 1.25 + 3.0                   # C1: a minute's walk with a margin
-const STUCK_MIN := 90                                  # C6a: on the way this long and not there
+const STUCK_MIN := 90                                  # C6a: the least bound; the run raises it to the longest planned commute + 15 (at the drawn pace a far field is 157 game min)
+const WALK_SHARE_MAX := 0.15                           # C6b: the town's time on the way, at most (Loj Twenny's JS sim: 0.30)
 const MEALS_DAY := 2                                   # C9
 const DRINKS_DAY := 1
 const HAND_M := 12.0                                   # I2
@@ -132,6 +133,13 @@ func _run() -> void:
 	var teleports := 0
 	var tele_people := {}
 	var stuck_rec := {}
+	# C6a's bound: the longest walk the plan makes (home to work, at the drawn pace) and a margin; past it a walk is lost
+	var stuck_max := float(STUCK_MIN)
+	for c_v: Variant in cits:
+		var cw: Dictionary = c_v
+		if str(cw.get("work", "")) != "":
+			stuck_max = maxf(stuck_max, float(sim.call("_walk_min", str(cw["home"]), str(cw["work"]))) + 15.0)
+	print("  stuck bound: %.0f game min (the longest planned commute + 15)" % stuck_max)
 	var off_bed_n := 0
 	var worked_day := {}
 	var h0: Dictionary = _holders()
@@ -164,8 +172,8 @@ func _run() -> void:
 			if t < float(c["t1"]):
 				if int(far_since[i]) < 0:
 					far_since[i] = int(t)
-				elif int(t) - int(far_since[i]) > STUCK_MIN and not stuck_rec.has(i):
-					stuck_rec[i] = "%s (%s) on its way to %s (%s) for %d min, %s" % [c["id"], c["role"], c["place"], c["act"], STUCK_MIN, stamp]
+				elif int(t) - int(far_since[i]) > int(stuck_max) and not stuck_rec.has(i):
+					stuck_rec[i] = "%s (%s) on its way to %s (%s) for %d min, %s" % [c["id"], c["role"], c["place"], c["act"], int(stuck_max), stamp]
 			else:
 				far_since[i] = -1
 			# C9: a meal or a drink is the need met (eat and drink set back to full)
@@ -230,6 +238,25 @@ func _run() -> void:
 	var routes := int((sim.get("metrics") as Dictionary).get("route_failures", 0)) - routes0
 	if routes > 0:
 		_off("C6a stuck walking", "%d walks found no route" % routes)
+	# C6b: at the drawn walking pace the plan keeps the town's walks short (the owner, 2026-12-12)
+	var ws: float = float(sim.call("walk_share"))
+	print("  walking: %.1f%% of the town's time on the way (%.0f m a game minute); %d meals eaten from a packed bag" % [ws * 100.0,
+		float(sim.get("WALK_M_MIN")), int((sim.get("metrics") as Dictionary).get("meals_packed", 0))])
+	var wba: Dictionary = sim.get("walk_by_act")
+	var wtot := 0.0
+	for k: Variant in wba:
+		wtot += float(wba[k])
+	var wparts: Array = []
+	for k: Variant in wba:
+		wparts.append([float(wba[k]), str(k)])
+	wparts.sort()
+	wparts.reverse()
+	var line := "  walking by purpose:"
+	for pr: Variant in wparts.slice(0, 10):
+		line += " %s %.0f%%" % [(pr as Array)[1], 100.0 * float((pr as Array)[0]) / maxf(wtot, 1.0)]
+	print(line)
+	if ws > WALK_SHARE_MAX:
+		_off("C6b walking share", "%.1f%% of the town's time is spent walking (at most %.0f%%)" % [ws * 100.0, WALK_SHARE_MAX * 100.0])
 	var mt: Dictionary = sim.get("metrics")
 	if int(mt.get("homeless", 0)) > 0:
 		_off("C8 housed past beds", "%d people have no bed of their own" % int(mt["homeless"]))
@@ -458,7 +485,7 @@ func _money_and_trade() -> void:
 
 func _report() -> void:
 	print("==== Esper sim audit: %d days, %d people ====" % [days, (sim.get("citizens") as Array).size()])
-	var rules := ["H1 day fixed", "H2 two clocks", "C1 teleport", "C6a stuck walking", "C7 work", "C8 off bed",
+	var rules := ["H1 day fixed", "H2 two clocks", "C1 teleport", "C6a stuck walking", "C6b walking share", "C7 work", "C8 off bed",
 		"C8 housed past beds", "C9 meals", "I1 lost", "I2 teleport", "I3 used remote", "I4 over containers", "I4 no containers", "I4 holding assumed",
 		"I5 cart over", "I5 no mass limit", "I7 conjured", "G1 ungoverned", "S1 no spoilage", "M1 money books", "T1 trade", "C10 seats", "C11 stacked"]
 	for r: String in rules:

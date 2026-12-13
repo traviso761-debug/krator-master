@@ -112,7 +112,7 @@ func _speed_up() -> void:
 # ------------------------------------------------------------------------------------------------------- the pace
 ## KGamePace, the one place: the base clock, the steps, the overland run (in a town and at close range, a walk)
 func _pace() -> void:
-	ok("KGamePace: a game day in 60 real minutes is 0.4 game minutes a world second", absf(KGamePace.game_min_per_s() - 0.4) < 1e-9 and KGamePace.DAY_REAL_MIN == 60.0)
+	ok("KGamePace: a game day in 72 real minutes is 1/3 game minute a world second (the owner, 2026-12-13)", absf(KGamePace.game_min_per_s() - 1.0 / 3.0) < 1e-9 and KGamePace.DAY_REAL_MIN == 72.0)
 	ok("KGamePace: the steps pause / 1x / 2x / 5x, and the clock takes them", KGamePace.LEVELS == [0.0, 1.0, 2.0, 5.0] and _clock(B).levels == KGamePace.LEVELS)
 	var RB := float(KGamePace.RUN["base"])
 	var RS := float(KGamePace.RUN["athletics_span"])

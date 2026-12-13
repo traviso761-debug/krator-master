@@ -22,8 +22,10 @@ const KPartyCombat := preload("res://krator/party/kparty_combat.gd")
 const LIVE_M := 260.0            # how near the raid's target the player must be for it to be fought for real
 const NEAR_LINE_M := 90.0        # a lancer this near the target has reached the fight
 const TIMEOUT_S := 150.0         # a fight nobody wins in this long is called as it stands
-const CLOCK_CAP := 1.0           # sim seconds a real second while it is fought: real time
-const FORM_CAP := 20.0           # ... and while the two sides are still coming together (the raiders running in, the lancers out)
+## game seconds a real second while it is fought, and while the two sides come together: the 1x clock (KGamePace), at which
+## every figure moves at its drawn speed (it was real time, 1, when the town walked 72 m a game minute)
+static var CLOCK_CAP: float = KGamePace.game_min_per_s() * 60.0
+static var FORM_CAP: float = KGamePace.game_min_per_s() * 60.0
 const SETTLE_S := 2.6            # seconds after it is decided before it is wound up: the last to fall is let fall
 const FORM_MIN := 7.0            # sim minutes after the raiders reach their target that the lancers have to come up
 

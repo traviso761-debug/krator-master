@@ -8,7 +8,8 @@ extends SceneTree
 
 const Econ := preload("res://oidong/ov_monastery_econ.gd")
 const KTrade := preload("res://krator/items/ktrade.gd")
-const TELEPORT_M := 72.0 + 31.0                        # C1: a minute's walk (1.2 m/s) and some
+const TELEPORT_M := 72.0 + 31.0                        # C1: a minute's walk (it was 72 m; at the drawn pace 3.25) and some
+const WALK_SHARE_MAX := 0.15                           # C6b: the house's time on the way, at most
 const ARRIVE_M := 3.0                                  # C6a
 const STUCK_MIN := 60                                  # C6a: an hour on the way and not there
 const BED_M := 1.5                                     # C8: asleep this near its berth
@@ -86,6 +87,12 @@ func _run() -> void:
 	var far_since: Array = []
 	var meals0: Array = []
 	var present: Array = []
+	var lived := 0
+	var walking := 0
+	var walk_by := {}
+	var run_len: Array = []
+	var run_doing: Array = []
+	var runs: Array = []   # [minutes, doing] of each walk that ended
 	var port_state: Array = []
 	for p: Dictionary in people:
 		prev_pos.append(p["page_pos"])
@@ -93,6 +100,8 @@ func _run() -> void:
 		far_since.append(-1)
 		meals0.append(int(p["meals"]))
 		present.append(0)
+		run_len.append(0)
+		run_doing.append("")
 		port_state.append(str((p["port"] as Dictionary).get("state", "")))
 	var stock_start: Dictionary = me.call("get_total_holdings")
 	var stock_peak: Dictionary = stock_start.duplicate()
@@ -114,6 +123,16 @@ func _run() -> void:
 			var pos: Vector3 = p["page_pos"]
 			if md != "away":
 				present[i] = int(present[i]) + 1
+				lived += 1
+				if md == "walk":
+					run_len[i] = int(run_len[i]) + 1
+					run_doing[i] = str(p.get("doing", "?"))
+				elif int(run_len[i]) > 0:
+					runs.append([int(run_len[i]), str(run_doing[i])])
+					run_len[i] = 0
+				if md == "walk":
+					walking += 1
+					walk_by[str(p.get("doing", "?"))] = int(walk_by.get(str(p.get("doing", "?")), 0)) + 1
 			# C1: a person moves at most a minute's walk (or its cart's drive); the away are in the valley
 			if md != "away" and str(prev_mode[i]) != "away":
 				var d: float = pos.distance_to(prev_pos[i] as Vector3)
@@ -178,6 +197,39 @@ func _run() -> void:
 		(found["C1 teleport"]["lines"] as Array).push_front("%d jumps by %d of %d people" % [teleports, tele_people.size(), n])
 	for sr: Variant in stuck_rec:
 		_off("C6a stuck walking", str(stuck_rec[sr]))
+	# C6b: at the drawn walking pace (the owner, 2026-12-12) the plan keeps the house's walks short
+	var ws: float = float(walking) / maxf(1.0, float(lived))
+	var rl: Array = []
+	for r_v: Variant in runs:
+		rl.append(int((r_v as Array)[0]))
+	rl.sort()
+	if not rl.is_empty():
+		print("  walks: %d ended; minutes p50 %d, p90 %d, max %d; %d still walking at the end" % [rl.size(), rl[rl.size() / 2], rl[int(rl.size() * 0.9)], rl[rl.size() - 1], _count_pos(run_len)])
+		var by := {}
+		for r_v: Variant in runs:
+			var k := str((r_v as Array)[1])
+			if not by.has(k):
+				by[k] = []
+			(by[k] as Array).append(int((r_v as Array)[0]))
+		var bl := "  walk minutes by purpose (count, p50, p90):"
+		for k: Variant in by:
+			var a: Array = by[k]
+			a.sort()
+			if a.size() >= 50:
+				bl += " %s %d/%d/%d" % [k, a.size(), a[a.size() / 2], a[int(a.size() * 0.9)]]
+		print(bl)
+	print("  walking: %.1f%% of the house's time on the way (%.2f m a game minute)" % [ws * 100.0, float(ms.get("WALK_M_MIN"))])
+	var wl: Array = []
+	for k: Variant in walk_by:
+		wl.append([int(walk_by[k]), str(k)])
+	wl.sort()
+	wl.reverse()
+	var wline := "  walking by purpose:"
+	for e: Variant in wl.slice(0, 10):
+		wline += " %s %.0f%%" % [(e as Array)[1], 100.0 * float((e as Array)[0]) / maxf(1.0, float(walking))]
+	print(wline)
+	if ws > WALK_SHARE_MAX:
+		_off("C6b walking share", "%.1f%% of the house's time is spent walking (at most %.0f%%)" % [ws * 100.0, WALK_SHARE_MAX * 100.0])
 	for ob: Variant in off_bed:
 		_off("C8 off bed", str(off_bed[ob]))
 	# C8: a home houses no more than its berths
@@ -349,7 +401,7 @@ func _cart_checks(t: int) -> void:
 
 func _report() -> void:
 	print("==== Longsong sim audit: %d days, %d people ====" % [days, (ms.get("people") as Array).size()])
-	var rules := ["H1 day fixed", "H2 two clocks", "C1 teleport", "C2 cart hop", "C6a stuck walking", "C7 work", "C8 off bed",
+	var rules := ["H1 day fixed", "H2 two clocks", "C1 teleport", "C2 cart hop", "C6a stuck walking", "C6b walking share", "C7 work", "C8 off bed",
 		"C8 housed past beds", "C9 meals", "I1 lost", "I2 teleport", "I3 used remote", "I4 over containers", "I4 no containers",
 		"I5 cart over", "I5 no mass limit", "I7 conjured", "G1 ungoverned", "S1 no spoilage", "M1 money books", "T1 trade", "C10 seats", "C11 stacked", "C12 cart indoors"]
 	for r: String in rules:
@@ -362,3 +414,11 @@ func _report() -> void:
 			print("PASS  %s" % r)
 	print("longsong_sim_audit_test: %d passed, %d failed" % [rules.size() - fails, fails])
 	quit(1 if fails > 0 else 0)
+
+
+func _count_pos(a: Array) -> int:
+	var n := 0
+	for v: Variant in a:
+		if int(v) > 0:
+			n += 1
+	return n

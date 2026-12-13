@@ -127,6 +127,27 @@ func _check_town() -> void:
 		int(st.get("wall_runs_built", 0)) >= 20 and int(st.get("wall_runs_scaffold", 0)) >= 20 and int(st.get("gate_houses", 0)) == 3 and int(st.get("merlons", 0)) > 200)
 	ok("the gardens: %d plots, %d date palms, %d dead in the burnt plots" % [int(st.get("plots", 0)), int(st.get("palms", 0)), int(st.get("dead_palms", 0))],
 		int(st.get("plots", 0)) >= 60 and int(st.get("palms", 0)) >= 300 and int(st.get("dead_palms", 0)) >= 20)
+	# the gardens' shades (the owner, 2026-12-13): every plot within a short walk of one, none on a plot, a lot or a road
+	var lz: Dictionary = t.get("laid")
+	var shades: Array = []
+	for L_v: Variant in (lz["lots"] as Array):
+		if bool((L_v as Dictionary).get("field_shade", false)):
+			shades.append(L_v)
+	var far_plot := 0.0
+	for f_v: Variant in (lz["fields"] as Array):
+		var fp := Vector2(float(f_v["x"]), float(f_v["z"]))
+		var nd := 1e9
+		for sh_v: Variant in shades:
+			nd = minf(nd, fp.distance_to(Vector2(float(sh_v["x"]), float(sh_v["z"]))))
+		far_plot = maxf(far_plot, nd)
+	var on_plot := 0
+	for sh_v: Variant in shades:
+		var sp := Vector2(float(sh_v["x"]), float(sh_v["z"]))
+		for f_v: Variant in (lz["fields"] as Array):
+			if bool(t.call("_in_rect", sp, f_v, 4.8)):
+				on_plot += 1
+	ok("the gardens' shades: %d (the Dasri way-shade), every plot within %.0f m of one, %d on a plot" % [shades.size(), far_plot, on_plot],
+		shades.size() >= 40 and far_plot <= 70.0 and on_plot == 0 and int(st.get("field_shades", 0)) == shades.size())
 	ok("no English Label3D in the world (godot/CLAUDE.md rule 4)", _count_class(scene, "Label3D") == 0)
 	var fig_left := 0
 	var city: KratorMultikitCity = t.get("city")
@@ -559,12 +580,12 @@ func _check_heat() -> void:
 		if hstep == 9:
 			for c_v: Variant in cits:
 				var c: Dictionary = c_v
-				if str(c["act"]) == "COOL_OFF" and str(((sim.get("places") as Dictionary).get(str(c["place"]), {}) as Dictionary).get("kind", "")) in ["shade", "well", "bath"]:
+				if str(c["act"]) == "COOL_OFF" and str(((sim.get("places") as Dictionary).get(str(c["place"]), {}) as Dictionary).get("kind", "")) in ["shade", "sablah", "well", "bath"]:
 					at_relief += 1
 	var sm: Dictionary = sim.get("metrics")
 	var cool: int = int(sm.get("cool_trips", 0)) - int(sm0.get("cool_trips", 0))
 	var brk: int = int(sm.get("heat_breaks", 0)) - int(sm0.get("heat_breaks", 0))
-	ok("a dead-heat afternoon (air to %.1f °C): %d trips to cool off, %d broke off work for it, %d at the shade, the tanks or the bath at 15:00, at most %d heat-struck at once" % [
+	ok("a dead-heat afternoon (air to %.1f °C): %d trips to cool off, %d broke off work for it, %d at the shade, the gardens' shades, the tanks or the bath at 15:00, at most %d heat-struck at once" % [
 		peak_air, cool, brk, at_relief, worst_struck], peak_air > 34.0 and cool > 50 and at_relief > 5 and worst_struck < int(cits.size() * 0.03))
 	# a cold night: the region's gale (-14 °C), 22:00 to 05:00; the homes light their braziers, the night watch goes in to warm
 	cl.set("weather", "gale")

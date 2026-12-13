@@ -28,7 +28,6 @@ const ValleyMonasteryOps := preload("res://oidong/ov_monastery_ops.gd")
 const ValleyMonasteryCham := preload("res://oidong/ov_monastery_cham.gd")
 const ValleyMonasteryHud := preload("res://oidong/ov_monastery_hud.gd")
 const ValleyMonasteryInteract := preload("res://oidong/ov_monastery_interact.gd")
-const TradeWindow := preload("res://krator/items/trade_window.gd")
 const ValleyMonasteryAudio := preload("res://oidong/ov_monastery_audio.gd")
 const KSimWorldPolitiesScript := preload("res://krator/sim/ksim_world_polities.gd")
 const KGame := preload("res://krator/kgame.gd")
@@ -62,8 +61,7 @@ var monastery_ops: Node3D = null      # oidong/ov_monastery_ops.gd: Radio Room, 
 var monastery_cham: Node3D = null     # oidong/ov_monastery_cham.gd: Annual Masked Cham Dance of the Cataclysm (pilgrimage festival)
 var monastery_hud: CanvasLayer = null # oidong/ov_monastery_hud.gd: Order Operations & Chronicle drawer [M] + fast-travel
 var monastery_interact: RefCounted = null # oidong/ov_monastery_interact.gd: World-space [E] proximity interactions
-var _trade_layer: CanvasLayer = null
-var _trade_win: Control = null              # the trade screen at the market (krator/items/trade_window.gd)
+# (TradeWindow, _trade_layer and _trade_win, the market's trade screen, are esper.gd's: this scene extends it)
 var monastery_audio: RefCounted = null    # oidong/ov_monastery_audio.gd: Procedural monastery bells, Vault hum, anomaly chime & Cham drum
 var monastery_polities: RefCounted = null # krator/sim/ksim_world_polities.gd: Shared Krator faction & interchangeable governance graph
 var monastery_governance: RefCounted = null # krator/sim/ksim_governance.gd: Longsong's MONASTIC_COUNCIL governance instance

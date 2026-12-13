@@ -75,20 +75,28 @@ Run it 2 days for iteration, 4 days before calling it done.
 ## 3. Walking speed and the clock (the owner, 2026-12-12)
 
 "Citizens ideally should not be zooming around but walk at realistic speed when clock is at 1x."
-- The 1x clock is `KGamePace` (`godot/krator/game_pace.gd`): a game day in 60 real minutes, so a game minute is 2.5
-  real seconds.
-- A figure walks about 1.3 m/s in world (real) seconds, which is about 3.25 m per game minute. Count every walk in the
-  sim at that rate, the same seconds the figure is drawn in.
+- The 1x clock is `KGamePace` (`godot/krator/game_pace.gd`): a game day in 72 real minutes (`clock.day_real_min`, the
+  owner 2026-12-13; 60 before), so a game minute is 3 real seconds.
+- A town's people walk `town.walk_ms` 1.43 m/s (the owner, 2026-12-13), which is 4.29 m per game minute:
+  `KGamePace.town_m_per_min()`. Count every walk in the sim at that rate, the same seconds the figure is drawn in.
 - Never count walks faster than they are drawn: core/simulation's `timeScale` 6 shortcut, or Esper's `WALK_M_MIN` 72 m
   per sim minute, which zooms at 1x.
-- A walk across a town then takes an hour or more of game time: Loj Twenny's median 238 m is about 70 game minutes,
-  and its people spent 30% of their time walking. Absorb it in the plan, not the speed:
+- A walk across a town then takes an hour or more of game time: a 300 m walk is 70 game minutes, and Esper's people
+  spent a quarter of their time walking before its plan was redone. Absorb it in the plan, not the speed:
   - chain errands;
   - eat where you work (a mess at the works);
   - put stalls or kiosks on the homes' streets;
   - house workers near their works;
-  - aim for most daily trips under about 100 m (30 game minutes).
-- Audit the share of time spent walking.
+  - aim for most daily trips under about 100 m (30 game minutes);
+  - match workers to posts by lane distance from home, shortest pairs first (Esper `_give_works`);
+  - far workers go out once a day with packed meals and a full skin, and rest at the works at noon;
+  - pick a place for an act by distance, never in turn by the person's index (Longsong `_place_for` did);
+  - talk where you are when every meeting place is far (Esper `NEAR_TALK_MIN`).
+- Audit the share of time spent walking (C6b, at most 15%), and print it by purpose: the breakdown names the trips to
+  cut. The stuck rule (C6a) is the longest planned walk plus a margin, not a fixed hour.
+- Heat and cold run on game hours, so a long walk in the sun is now its own danger: a hot body is struck in about 11
+  game minutes in a dead-heat sun. Put shade and water where the work is (Esper's gardens' shades), turn for it early
+  on a hot day, and wait out the heat where you are rather than walking into it.
 
 ## 4. When the audit shows hunger or empty shops, trace it
 

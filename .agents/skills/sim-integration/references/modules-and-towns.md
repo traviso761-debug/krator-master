@@ -36,7 +36,8 @@ by kg and m3, governor, spoilage, KMoney wages, tills and prices, conversations,
 Files: `godot/oidong/ov_monastery_sim.gd` (people), `ov_monastery_econ.gd` (depots, recipes, carts, caravans),
 `ov_monastery_ramps.gd`, and the Order's layers (`_affairs`, `_ops`, `_vault`, `_cham`). Audit
 `tests/longsong_sim_audit_test.gd`; tests `longsong_ramps_test.gd` and the full Longsong test (37).
-Commits 55b2b2863, ee0d192e1, c7d5f2100, b7dca9c65, 5b429498d.
+Commits 55b2b2863, ee0d192e1, c7d5f2100, b7dca9c65, 5b429498d. `oidong.gd` must not redeclare what `esper.gd`
+declares (`TradeWindow`, `_trade_layer`, `_trade_win`): a duplicate stops the scene loading.
 - Diners seated on the cushion rows (KSeats from the bake).
 - Stores held in their rooms' drawn furniture.
 - Rooms with no beds and little use made bunks and stores; everyone housed (1494 on 1543).
@@ -60,14 +61,33 @@ Commits 9f555c0d6, b568bd322.
 - KMoney with a 60 treasury reserve and a till float of 20; wage 1.86-2.50 a day.
 - Eight bakers; the pens work fodder into hides and wool.
 
+At the drawn pace (2026-12-13; 72-minute day, 1.43 m/s):
+- walks counted at `WALK_M_MIN` = `KGamePace.town_m_per_min()`; the fight and the `]` key start at 1x;
+- `_give_works`: adults matched to posts by lane distance from home, the rest militia or the nearest field;
+- far workers (`PACK_OVER_MIN` 25 game minutes) pack two meals and a skin, rest at the works at noon;
+- field-bank paths (`_link_fields`): the gardens joined to each other and the gates outside the wall;
+- the gardens' shades: the Dasri way-shade (`ds_vil_shade_loggia`) on a bank among every two or three plots
+  (`es_town._add_field_shades`, 58 of them, each plot within about 50 m), a place of kind `sablah` (rest, drink, cool off;
+  indoors). On a hot sun (`HOT_SUN_C` 40 felt) hands cool off there early, the open plots stop for the afternoon, and
+  anyone at home waits the heat out; the desert scatter keeps off them;
+- audit: 23 of 24, walking 16.2% (WORK 40%, RELAX 18%: the commute to the far plots, about 84 game minutes each way);
+  `esper_test` 55 of 55 (the dead-heat afternoon and the cold night pass).
+
 Open:
+- the walking share is over 15% by the far-plot commute itself;
 - the town still eats more bread than it bakes while its opening stock runs down;
 - loads are not drawn in walkers' hands (session "Draw carried loads in sim walkers' hands").
 
-### Walking speed in every town (open, the owner's 2026-12-12 rule)
-Esper counts a walk at `WALK_M_MIN` 72 m per sim minute, and its clock's default rate is 60 (a sim minute a real second),
-so its walkers zoom. Longsong and Skywatch keep their own clocks. Each must move to KGamePace's 1x with walks at the
-drawn speed (SKILL.md section 3), and re-plan trips that come out too long.
+### Walking speed in every town (the owner's 2026-12-12 rule)
+Esper and Longsong walk at the drawn pace (`KGamePace.town_m_per_min()`, 4.29 m a game minute). Longsong's node grid was
+empty until 2026-12-13 (`(_grid[c] as PackedInt32Array).append(i)` appends to a copy: a packed array is a value), so
+every `nearest_node` gave node 0 and every walk ran straight from the ward's corner through the rock; 72 m a minute hid
+it. With real routes its audit reads 22 of 25: walking 49.1%, the median walk 68 game minutes (MEAL 26%: one refectory
+for the house, and the hungry go there on top of the timetable's meals; STUDY_IN 15%), C6a 1299 (servants and carters
+an hour from their post), C7 the orchard unworked on day 30. `_place_for` now takes the nearest place with room (it
+dealt places in turn by index). Next: food served where the monks are (tea and tsampa in the assembly hall and the
+colleges), the timetable's places by college, the hunger rule after the timetable's meal, not beside it. Still to move: Skywatch
+(`WALK_M_PER_MIN` 80), Battered Port and Erewhon (72, through esper.gd's layer), Girder (3.3 on a 48-minute day).
 
 ### Loj Twenny (JS, `settlements/loj-twenny`): audited, port in progress
 `tests/audit-lt-sim.js` (node, f830e8979): 11 of 19 over 5 days. Walks take a median of 61 game minutes (238 m at the
