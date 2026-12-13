@@ -31,14 +31,14 @@
       "pipeline": "F1+F2+F3+F4+F7+F8",
       "drape": {
         "style_id": "jj_observatory_brass_robe",
-        "drape_ms": 62950,
+        "drape_ms": 93910,
         "self_crossings": 0,
-        "bilateral_asym_p95_mm": 11.437,
+        "bilateral_asym_p95_mm": 0.0,
         "penetrations": 0,
         "hem_y": 0.4033
       },
       "retarget": {
-        "retarget_ms": 55.04,
+        "retarget_ms": 62.55,
         "penetrations": 0
       },
       "geodesic_decal": null,
@@ -47,8 +47,8 @@
         "group": "5A_jimjam_skywatch",
         "body_id": "mpfb_male",
         "glb": "jj_observatory_brass_robe_m.glb",
-        "tris": 11090,
-        "bytes": 1014716,
+        "tris": 11802,
+        "bytes": 1036176,
         "used_materials": [
           "jj_astro_velvet",
           "jj_brass_cable",
@@ -58,7 +58,7 @@
         "taboo_profile": null,
         "scale_tag": 1.0,
         "skin_penetrations_lt_neg2mm": 0,
-        "min_skin_clearance_mm": 6.52,
+        "min_skin_clearance_mm": 8.37,
         "rigid_morph_error_m": 0.0,
         "spring_cloth": {
           "controller": "res://krator/character/kchar_spring_cloth.gd",
@@ -110,8 +110,8 @@
         "group": "5A_jimjam_skywatch",
         "body_id": "mpfb_female",
         "glb": "jj_observatory_brass_robe_f.glb",
-        "tris": 11090,
-        "bytes": 1014716,
+        "tris": 11802,
+        "bytes": 1036180,
         "used_materials": [
           "jj_astro_velvet",
           "jj_brass_cable",
@@ -121,7 +121,7 @@
         "taboo_profile": null,
         "scale_tag": 1.0,
         "skin_penetrations_lt_neg2mm": 0,
-        "min_skin_clearance_mm": 6.56,
+        "min_skin_clearance_mm": 7.68,
         "rigid_morph_error_m": 0.0,
         "spring_cloth": {
           "controller": "res://krator/character/kchar_spring_cloth.gd",
@@ -316,7 +316,7 @@
         "body_id": "mpfb_male",
         "glb": "tb_terrace_merc_plate_m.glb",
         "tris": 10540,
-        "bytes": 1141384,
+        "bytes": 1141388,
         "used_materials": [
           "jj_clock_brass",
           "sw_saddle_leather",
@@ -444,14 +444,14 @@
       "pipeline": "F1+F2+F3+F4+F7+F8",
       "drape": {
         "style_id": "ys_wheelwright_leather_coat",
-        "drape_ms": 53741,
+        "drape_ms": 84336,
         "self_crossings": 0,
-        "bilateral_asym_p95_mm": 17.13,
+        "bilateral_asym_p95_mm": 0.0,
         "penetrations": 0,
         "hem_y": 0.4765
       },
       "retarget": {
-        "retarget_ms": 46.5,
+        "retarget_ms": 49.25,
         "penetrations": 0
       },
       "geodesic_decal": null,
@@ -460,8 +460,8 @@
         "group": "5B_tabisti_yusar",
         "body_id": "mpfb_male",
         "glb": "ys_wheelwright_leather_coat_m.glb",
-        "tris": 10202,
-        "bytes": 1077292,
+        "tris": 10768,
+        "bytes": 1094416,
         "used_materials": [
           "fc_horn_clasp",
           "sw_saddle_leather",
@@ -472,7 +472,7 @@
         "taboo_profile": null,
         "scale_tag": 1.0,
         "skin_penetrations_lt_neg2mm": 0,
-        "min_skin_clearance_mm": 8.2,
+        "min_skin_clearance_mm": 7.42,
         "rigid_morph_error_m": 0.0,
         "spring_cloth": {
           "controller": "res://krator/character/kchar_spring_cloth.gd",
@@ -524,8 +524,8 @@
         "group": "5B_tabisti_yusar",
         "body_id": "mpfb_female",
         "glb": "ys_wheelwright_leather_coat_f.glb",
-        "tris": 10202,
-        "bytes": 1077296,
+        "tris": 10768,
+        "bytes": 1094420,
         "used_materials": [
           "fc_horn_clasp",
           "sw_saddle_leather",
@@ -536,7 +536,7 @@
         "taboo_profile": null,
         "scale_tag": 1.0,
         "skin_penetrations_lt_neg2mm": 0,
-        "min_skin_clearance_mm": 7.41,
+        "min_skin_clearance_mm": 7.56,
         "rigid_morph_error_m": 0.0,
         "spring_cloth": {
           "controller": "res://krator/character/kchar_spring_cloth.gd",
@@ -591,14 +591,14 @@
       "pipeline": "F1+F2+F3+F4+F7+F8",
       "drape": {
         "style_id": "fc_plaid_scout_tunic",
-        "drape_ms": 51686,
+        "drape_ms": 79775,
         "self_crossings": 0,
-        "bilateral_asym_p95_mm": 10.534,
+        "bilateral_asym_p95_mm": 0.0,
         "penetrations": 0,
         "hem_y": 0.5131
       },
       "retarget": {
-        "retarget_ms": 48.69,
+        "retarget_ms": 98.53,
         "penetrations": 0
       },
       "geodesic_decal": null,
@@ -607,8 +607,8 @@
         "group": "5C_freeclans_screamers",
         "body_id": "mpfb_male",
         "glb": "fc_plaid_scout_tunic_m.glb",
-        "tris": 9958,
-        "bytes": 1002500,
+        "tris": 10456,
+        "bytes": 1017588,
         "used_materials": [
           "fc_crimson_sash",
           "fc_horn_clasp",
@@ -618,7 +618,7 @@
         "taboo_profile": null,
         "scale_tag": 1.0,
         "skin_penetrations_lt_neg2mm": 0,
-        "min_skin_clearance_mm": 8.19,
+        "min_skin_clearance_mm": 8.4,
         "rigid_morph_error_m": 0.0,
         "spring_cloth": {
           "controller": "res://krator/character/kchar_spring_cloth.gd",
@@ -670,8 +670,8 @@
         "group": "5C_freeclans_screamers",
         "body_id": "mpfb_female",
         "glb": "fc_plaid_scout_tunic_f.glb",
-        "tris": 9958,
-        "bytes": 1002496,
+        "tris": 10456,
+        "bytes": 1017588,
         "used_materials": [
           "fc_crimson_sash",
           "fc_horn_clasp",
@@ -681,7 +681,7 @@
         "taboo_profile": null,
         "scale_tag": 1.0,
         "skin_penetrations_lt_neg2mm": 0,
-        "min_skin_clearance_mm": 8.2,
+        "min_skin_clearance_mm": 7.11,
         "rigid_morph_error_m": 0.0,
         "spring_cloth": {
           "controller": "res://krator/character/kchar_spring_cloth.gd",
@@ -811,7 +811,7 @@
         "body_id": "mpfb_female",
         "glb": "scr_bone_mask_raider_f.glb",
         "tris": 7156,
-        "bytes": 1025092,
+        "bytes": 1025088,
         "used_materials": [
           "scr_ash_breech",
           "scr_bone_trim",
@@ -876,14 +876,14 @@
       "pipeline": "F1+F2+F3+F4+F7+F8",
       "drape": {
         "style_id": "glz_sand_optic_coat",
-        "drape_ms": 53233,
+        "drape_ms": 81700,
         "self_crossings": 0,
-        "bilateral_asym_p95_mm": 17.13,
+        "bilateral_asym_p95_mm": 0.0,
         "penetrations": 0,
         "hem_y": 0.4765
       },
       "retarget": {
-        "retarget_ms": 45.15,
+        "retarget_ms": 47.03,
         "penetrations": 0
       },
       "geodesic_decal": null,
@@ -892,8 +892,8 @@
         "group": "5D_specialist_guilds",
         "body_id": "mpfb_male",
         "glb": "glz_sand_optic_coat_m.glb",
-        "tris": 10202,
-        "bytes": 1189848,
+        "tris": 10768,
+        "bytes": 1206972,
         "used_materials": [
           "glz_cobalt_sash",
           "glz_optic_lens",
@@ -904,7 +904,7 @@
         "taboo_profile": null,
         "scale_tag": 1.0,
         "skin_penetrations_lt_neg2mm": 0,
-        "min_skin_clearance_mm": 8.2,
+        "min_skin_clearance_mm": 7.42,
         "rigid_morph_error_m": 0.0,
         "spring_cloth": {
           "controller": "res://krator/character/kchar_spring_cloth.gd",
@@ -956,8 +956,8 @@
         "group": "5D_specialist_guilds",
         "body_id": "mpfb_female",
         "glb": "glz_sand_optic_coat_f.glb",
-        "tris": 10202,
-        "bytes": 1189852,
+        "tris": 10768,
+        "bytes": 1206976,
         "used_materials": [
           "glz_cobalt_sash",
           "glz_optic_lens",
@@ -968,7 +968,7 @@
         "taboo_profile": null,
         "scale_tag": 1.0,
         "skin_penetrations_lt_neg2mm": 0,
-        "min_skin_clearance_mm": 7.41,
+        "min_skin_clearance_mm": 7.56,
         "rigid_morph_error_m": 0.0,
         "spring_cloth": {
           "controller": "res://krator/character/kchar_spring_cloth.gd",
@@ -1028,7 +1028,7 @@
         "body_id": "mpfb_male",
         "glb": "geo_oil_hazard_rig_m.glb",
         "tris": 9884,
-        "bytes": 1066392,
+        "bytes": 1066396,
         "used_materials": [
           "geo_brass_valve",
           "geo_hazard_steel",

@@ -31,14 +31,14 @@
       "pipeline": "F1+F2+F3+F4+F7+F8",
       "drape": {
         "style_id": "hk_serpentinite_lodge_tunic",
-        "drape_ms": 51820,
+        "drape_ms": 81530,
         "self_crossings": 0,
-        "bilateral_asym_p95_mm": 10.534,
+        "bilateral_asym_p95_mm": 0.0,
         "penetrations": 0,
         "hem_y": 0.5131
       },
       "retarget": {
-        "retarget_ms": 49.0,
+        "retarget_ms": 113.26,
         "penetrations": 0
       },
       "geodesic_decal": null,
@@ -47,8 +47,8 @@
         "group": "6A_therians",
         "body_id": "mpfb_male",
         "glb": "hk_serpentinite_lodge_tunic_m.glb",
-        "tris": 9958,
-        "bytes": 1366668,
+        "tris": 10456,
+        "bytes": 1381748,
         "used_materials": [
           "hk_flame_terra",
           "hk_serp_wool",
@@ -59,7 +59,7 @@
         "taboo_profile": null,
         "scale_tag": 1.0,
         "skin_penetrations_lt_neg2mm": 0,
-        "min_skin_clearance_mm": 8.19,
+        "min_skin_clearance_mm": 8.4,
         "rigid_morph_error_m": 0.0,
         "spring_cloth": {
           "controller": "res://krator/character/kchar_spring_cloth.gd",
@@ -111,8 +111,8 @@
         "group": "6A_therians",
         "body_id": "mpfb_female",
         "glb": "hk_serpentinite_lodge_tunic_f.glb",
-        "tris": 9958,
-        "bytes": 1366664,
+        "tris": 10456,
+        "bytes": 1381748,
         "used_materials": [
           "hk_flame_terra",
           "hk_serp_wool",
@@ -123,7 +123,7 @@
         "taboo_profile": null,
         "scale_tag": 1.0,
         "skin_penetrations_lt_neg2mm": 0,
-        "min_skin_clearance_mm": 8.2,
+        "min_skin_clearance_mm": 7.11,
         "rigid_morph_error_m": 0.0,
         "spring_cloth": {
           "controller": "res://krator/character/kchar_spring_cloth.gd",
@@ -320,14 +320,14 @@
       "pipeline": "F1+F2+F3+F4+F7+F8",
       "drape": {
         "style_id": "cf_fourarm_artisan_vest",
-        "drape_ms": 42345,
+        "drape_ms": 65143,
         "self_crossings": 0,
-        "bilateral_asym_p95_mm": 11.285,
+        "bilateral_asym_p95_mm": 0.0,
         "penetrations": 0,
         "hem_y": 0.568
       },
       "retarget": {
-        "retarget_ms": 34.39,
+        "retarget_ms": 57.36,
         "penetrations": 0
       },
       "geodesic_decal": null,
@@ -336,8 +336,8 @@
         "group": "6B_four_arm_mods",
         "body_id": "mpfb_male",
         "glb": "cf_fourarm_artisan_vest_m.glb",
-        "tris": 8518,
-        "bytes": 1021292,
+        "tris": 8984,
+        "bytes": 1035368,
         "used_materials": [
           "cf_amber_strap",
           "cf_artisan_canvas",
@@ -399,8 +399,8 @@
         "group": "6B_four_arm_mods",
         "body_id": "mpfb_female",
         "glb": "cf_fourarm_artisan_vest_f.glb",
-        "tris": 8518,
-        "bytes": 1021288,
+        "tris": 8984,
+        "bytes": 1035376,
         "used_materials": [
           "cf_amber_strap",
           "cf_artisan_canvas",
@@ -601,7 +601,7 @@
         "body_id": "mpfb_male",
         "glb": "av_cyber_thrall_polymer_m.glb",
         "tris": 10540,
-        "bytes": 1120008,
+        "bytes": 1120012,
         "used_materials": [
           "av_ancient_gold",
           "av_vault_polymer",
@@ -731,14 +731,14 @@
       "pipeline": "F1+F2+F3+F4+F5+F7+F8",
       "drape": {
         "style_id": "cl_relic_bronze_regalia",
-        "drape_ms": 61049,
+        "drape_ms": 93788,
         "self_crossings": 0,
-        "bilateral_asym_p95_mm": 11.437,
+        "bilateral_asym_p95_mm": 0.0,
         "penetrations": 0,
         "hem_y": 0.4033
       },
       "retarget": {
-        "retarget_ms": 66.42,
+        "retarget_ms": 54.51,
         "penetrations": 0
       },
       "geodesic_decal": null,
@@ -747,8 +747,8 @@
         "group": "6C_ancients_valley",
         "body_id": "mpfb_male",
         "glb": "cl_relic_bronze_regalia_m.glb",
-        "tris": 12738,
-        "bytes": 1192616,
+        "tris": 13450,
+        "bytes": 1214072,
         "used_materials": [
           "cl_lich_velvet",
           "cl_phylactery_gold",
@@ -758,7 +758,7 @@
         "taboo_profile": null,
         "scale_tag": 1.0,
         "skin_penetrations_lt_neg2mm": 0,
-        "min_skin_clearance_mm": 6.52,
+        "min_skin_clearance_mm": 8.37,
         "rigid_morph_error_m": 0.0,
         "spring_cloth": {
           "controller": "res://krator/character/kchar_spring_cloth.gd",
@@ -810,8 +810,8 @@
         "group": "6C_ancients_valley",
         "body_id": "mpfb_female",
         "glb": "cl_relic_bronze_regalia_f.glb",
-        "tris": 12738,
-        "bytes": 1192612,
+        "tris": 13450,
+        "bytes": 1214072,
         "used_materials": [
           "cl_lich_velvet",
           "cl_phylactery_gold",
@@ -821,7 +821,7 @@
         "taboo_profile": null,
         "scale_tag": 1.0,
         "skin_penetrations_lt_neg2mm": 0,
-        "min_skin_clearance_mm": 6.56,
+        "min_skin_clearance_mm": 7.68,
         "rigid_morph_error_m": 0.0,
         "spring_cloth": {
           "controller": "res://krator/character/kchar_spring_cloth.gd",
@@ -876,14 +876,14 @@
       "pipeline": "F1+F2+F3+F4+F6+F7+F8",
       "drape": {
         "style_id": "xp_void_obsidian_herald",
-        "drape_ms": 60093,
+        "drape_ms": 93295,
         "self_crossings": 0,
-        "bilateral_asym_p95_mm": 11.437,
+        "bilateral_asym_p95_mm": 0.0,
         "penetrations": 0,
         "hem_y": 0.4033
       },
       "retarget": {
-        "retarget_ms": 48.61,
+        "retarget_ms": 109.5,
         "penetrations": 0
       },
       "geodesic_decal": {
@@ -899,8 +899,8 @@
         "group": "6D_extraplanar",
         "body_id": "mpfb_male",
         "glb": "xp_void_obsidian_herald_m.glb",
-        "tris": 11090,
-        "bytes": 1116288,
+        "tris": 11802,
+        "bytes": 1137744,
         "used_materials": [
           "xp_obsidian_plate",
           "xp_prismatic_sash",
@@ -910,7 +910,7 @@
         "taboo_profile": null,
         "scale_tag": 1.0,
         "skin_penetrations_lt_neg2mm": 0,
-        "min_skin_clearance_mm": 6.52,
+        "min_skin_clearance_mm": 8.37,
         "rigid_morph_error_m": 0.0,
         "spring_cloth": {
           "controller": "res://krator/character/kchar_spring_cloth.gd",
@@ -962,8 +962,8 @@
         "group": "6D_extraplanar",
         "body_id": "mpfb_female",
         "glb": "xp_void_obsidian_herald_f.glb",
-        "tris": 11090,
-        "bytes": 1116288,
+        "tris": 11802,
+        "bytes": 1137748,
         "used_materials": [
           "xp_obsidian_plate",
           "xp_prismatic_sash",
@@ -973,7 +973,7 @@
         "taboo_profile": null,
         "scale_tag": 1.0,
         "skin_penetrations_lt_neg2mm": 0,
-        "min_skin_clearance_mm": 6.56,
+        "min_skin_clearance_mm": 7.68,
         "rigid_morph_error_m": 0.0,
         "spring_cloth": {
           "controller": "res://krator/character/kchar_spring_cloth.gd",
@@ -1033,7 +1033,7 @@
         "body_id": "mpfb_male",
         "glb": "xp_prismatic_sentinel_plate_m.glb",
         "tris": 10540,
-        "bytes": 1029880,
+        "bytes": 1029884,
         "used_materials": [
           "xp_obsidian_plate",
           "xp_prismatic_sash",
@@ -1096,7 +1096,7 @@
         "body_id": "mpfb_female",
         "glb": "xp_prismatic_sentinel_plate_f.glb",
         "tris": 10124,
-        "bytes": 1017212,
+        "bytes": 1017208,
         "used_materials": [
           "xp_obsidian_plate",
           "xp_prismatic_sash",

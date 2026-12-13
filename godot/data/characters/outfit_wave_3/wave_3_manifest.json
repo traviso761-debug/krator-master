@@ -36,7 +36,7 @@
         "body_id": "mpfb_male",
         "glb": "voth_imperial_damascus_panoply_m.glb",
         "tris": 10540,
-        "bytes": 1079068,
+        "bytes": 1079072,
         "used_materials": [
           "voth_bronze_gilt",
           "voth_crimson_wool",
@@ -99,7 +99,7 @@
         "body_id": "mpfb_female",
         "glb": "voth_imperial_damascus_panoply_f.glb",
         "tris": 10124,
-        "bytes": 1066400,
+        "bytes": 1066396,
         "used_materials": [
           "voth_bronze_gilt",
           "voth_crimson_wool",
@@ -164,14 +164,14 @@
       "pipeline": "F1+F2+F3+F4+F5+F7+F8",
       "drape": {
         "style_id": "sw_arcology_technocrat_mantle",
-        "drape_ms": 56015,
+        "drape_ms": 52548,
         "self_crossings": 0,
-        "bilateral_asym_p95_mm": 17.13,
+        "bilateral_asym_p95_mm": 0.0,
         "penetrations": 0,
         "hem_y": 0.4765
       },
       "retarget": {
-        "retarget_ms": 53.55,
+        "retarget_ms": 46.73,
         "penetrations": 0
       },
       "geodesic_decal": null,
@@ -180,8 +180,8 @@
         "group": "3A_voth_arcology",
         "body_id": "mpfb_male",
         "glb": "sw_arcology_technocrat_mantle_m.glb",
-        "tris": 11850,
-        "bytes": 1074064,
+        "tris": 12416,
+        "bytes": 1091188,
         "used_materials": [
           "sw_arcology_slate",
           "sw_copper_cable",
@@ -192,7 +192,7 @@
         "taboo_profile": null,
         "scale_tag": 1.0,
         "skin_penetrations_lt_neg2mm": 0,
-        "min_skin_clearance_mm": 8.2,
+        "min_skin_clearance_mm": 7.42,
         "rigid_morph_error_m": 0.0,
         "spring_cloth": {
           "controller": "res://krator/character/kchar_spring_cloth.gd",
@@ -244,8 +244,8 @@
         "group": "3A_voth_arcology",
         "body_id": "mpfb_female",
         "glb": "sw_arcology_technocrat_mantle_f.glb",
-        "tris": 11850,
-        "bytes": 1074068,
+        "tris": 12416,
+        "bytes": 1091192,
         "used_materials": [
           "sw_arcology_slate",
           "sw_copper_cable",
@@ -256,7 +256,7 @@
         "taboo_profile": null,
         "scale_tag": 1.0,
         "skin_penetrations_lt_neg2mm": 0,
-        "min_skin_clearance_mm": 7.41,
+        "min_skin_clearance_mm": 7.56,
         "rigid_morph_error_m": 0.0,
         "spring_cloth": {
           "controller": "res://krator/character/kchar_spring_cloth.gd",
@@ -381,7 +381,7 @@
         "body_id": "mpfb_female",
         "glb": "et_primarch_hex_panoply_f.glb",
         "tris": 10124,
-        "bytes": 1265924,
+        "bytes": 1265920,
         "used_materials": [
           "et_hex_plate",
           "et_indigo_kilt",
@@ -448,14 +448,14 @@
       "pipeline": "F1+F2+F3+F4+F5+F7+F8",
       "drape": {
         "style_id": "et_oob_banner_guard_coat",
-        "drape_ms": 60107,
+        "drape_ms": 58562,
         "self_crossings": 0,
-        "bilateral_asym_p95_mm": 11.437,
+        "bilateral_asym_p95_mm": 0.0,
         "penetrations": 0,
         "hem_y": 0.4033
       },
       "retarget": {
-        "retarget_ms": 50.86,
+        "retarget_ms": 53.48,
         "penetrations": 0
       },
       "geodesic_decal": null,
@@ -464,8 +464,8 @@
         "group": "3B_eternian",
         "body_id": "mpfb_male",
         "glb": "et_oob_banner_guard_coat_m.glb",
-        "tris": 12738,
-        "bytes": 1248164,
+        "tris": 13450,
+        "bytes": 1269624,
         "used_materials": [
           "et_indigo_kilt",
           "et_paktong",
@@ -476,7 +476,7 @@
         "taboo_profile": null,
         "scale_tag": 1.0,
         "skin_penetrations_lt_neg2mm": 0,
-        "min_skin_clearance_mm": 6.52,
+        "min_skin_clearance_mm": 8.37,
         "rigid_morph_error_m": 0.0,
         "spring_cloth": {
           "controller": "res://krator/character/kchar_spring_cloth.gd",
@@ -528,8 +528,8 @@
         "group": "3B_eternian",
         "body_id": "mpfb_female",
         "glb": "et_oob_banner_guard_coat_f.glb",
-        "tris": 12738,
-        "bytes": 1248164,
+        "tris": 13450,
+        "bytes": 1269620,
         "used_materials": [
           "et_indigo_kilt",
           "et_paktong",
@@ -540,7 +540,7 @@
         "taboo_profile": null,
         "scale_tag": 1.0,
         "skin_penetrations_lt_neg2mm": 0,
-        "min_skin_clearance_mm": 6.56,
+        "min_skin_clearance_mm": 7.68,
         "rigid_morph_error_m": 0.0,
         "spring_cloth": {
           "controller": "res://krator/character/kchar_spring_cloth.gd",
@@ -600,7 +600,7 @@
         "body_id": "mpfb_male",
         "glb": "hay_basalt_copper_warden_m.glb",
         "tris": 9884,
-        "bytes": 989968,
+        "bytes": 989972,
         "used_materials": [
           "hay_basalt_plate",
           "hay_copper_trim",
@@ -728,14 +728,14 @@
       "pipeline": "F1+F2+F3+F4+F7+F8",
       "drape": {
         "style_id": "hay_terrace_scribe_tunic",
-        "drape_ms": 51339,
+        "drape_ms": 50411,
         "self_crossings": 0,
-        "bilateral_asym_p95_mm": 10.534,
+        "bilateral_asym_p95_mm": 0.0,
         "penetrations": 0,
         "hem_y": 0.5131
       },
       "retarget": {
-        "retarget_ms": 42.91,
+        "retarget_ms": 48.08,
         "penetrations": 0
       },
       "geodesic_decal": null,
@@ -744,8 +744,8 @@
         "group": "3C_hayrant",
         "body_id": "mpfb_male",
         "glb": "hay_terrace_scribe_tunic_m.glb",
-        "tris": 9958,
-        "bytes": 1271944,
+        "tris": 10456,
+        "bytes": 1287024,
         "used_materials": [
           "hay_copper_trim",
           "hay_horn_scroll",
@@ -756,7 +756,7 @@
         "taboo_profile": null,
         "scale_tag": 1.0,
         "skin_penetrations_lt_neg2mm": 0,
-        "min_skin_clearance_mm": 8.19,
+        "min_skin_clearance_mm": 8.4,
         "rigid_morph_error_m": 0.0,
         "spring_cloth": {
           "controller": "res://krator/character/kchar_spring_cloth.gd",
@@ -808,8 +808,8 @@
         "group": "3C_hayrant",
         "body_id": "mpfb_female",
         "glb": "hay_terrace_scribe_tunic_f.glb",
-        "tris": 9958,
-        "bytes": 1271944,
+        "tris": 10456,
+        "bytes": 1287028,
         "used_materials": [
           "hay_copper_trim",
           "hay_horn_scroll",
@@ -820,7 +820,7 @@
         "taboo_profile": null,
         "scale_tag": 1.0,
         "skin_penetrations_lt_neg2mm": 0,
-        "min_skin_clearance_mm": 8.2,
+        "min_skin_clearance_mm": 7.11,
         "rigid_morph_error_m": 0.0,
         "spring_cloth": {
           "controller": "res://krator/character/kchar_spring_cloth.gd",
@@ -880,7 +880,7 @@
         "body_id": "mpfb_male",
         "glb": "rep_kuruneva_cuirassier_m.glb",
         "tris": 10540,
-        "bytes": 1049612,
+        "bytes": 1049616,
         "used_materials": [
           "rep_brass_trim",
           "rep_navy_wool",
@@ -943,7 +943,7 @@
         "body_id": "mpfb_female",
         "glb": "rep_kuruneva_cuirassier_f.glb",
         "tris": 10124,
-        "bytes": 1036944,
+        "bytes": 1036940,
         "used_materials": [
           "rep_brass_trim",
           "rep_navy_wool",
@@ -1020,7 +1020,7 @@
         "body_id": "mpfb_male",
         "glb": "th_bodyguard_ceremonial_plate_m.glb",
         "tris": 10540,
-        "bytes": 1117884,
+        "bytes": 1117888,
         "used_materials": [
           "th_ancient_white",
           "th_imperial_gold",

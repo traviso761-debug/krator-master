@@ -387,15 +387,88 @@ def run_meshtailor_drape(
         return json.loads(out_p.read_text(encoding="utf-8"))
 
 
+def _welded_topology(
+    P: np.ndarray,
+    T: np.ndarray,
+    tol_mm: float = 1.0,
+) -> Tuple[np.ndarray, int, List[List[int]], np.ndarray]:
+    """Weld coincident UV-seam vertices (<= tol_mm) and compute welded adjacency + TRUE open-boundary mask.
+    UV-seam duplicates become interior edges once welded, so smoothing NEVER rips sleeve or skirt seams open!
+    """
+    scale = 1000.0 / max(float(tol_mm), 0.1)
+    qkeys = np.rint(P.astype(np.float64) * scale).astype(np.int64)
+    _, weld_inv, weld_cnt = np.unique(qkeys, axis=0, return_inverse=True, return_counts=True)
+    n_w = len(weld_cnt)
+    T_w = weld_inv[T.astype(np.int64)]
+    valid = (T_w[:, 0] != T_w[:, 1]) & (T_w[:, 1] != T_w[:, 2]) & (T_w[:, 0] != T_w[:, 2])
+    T_w = T_w[valid]
+
+    adj_w: List[List[int]] = [[] for _ in range(n_w)]
+    for a, b, c in T_w:
+        ia, ib, ic = int(a), int(b), int(c)
+        adj_w[ia].extend((ib, ic))
+        adj_w[ib].extend((ia, ic))
+        adj_w[ic].extend((ia, ib))
+    adj_w = [list(set(nbs)) for nbs in adj_w]
+
+    e0 = np.sort(T_w[:, [0, 1]], axis=1)
+    e1 = np.sort(T_w[:, [1, 2]], axis=1)
+    e2 = np.sort(T_w[:, [2, 0]], axis=1)
+    edges = np.vstack([e0, e1, e2])
+    uniq, counts = np.unique(edges, axis=0, return_counts=True)
+    b_edges = uniq[counts == 1]
+    bnd_w = np.zeros(n_w, dtype=bool)
+    if len(b_edges) > 0:
+        bnd_w[np.unique(b_edges.reshape(-1))] = True
+    return weld_inv, n_w, adj_w, bnd_w
+
+
+def _welded_laplacian_smooth(
+    P: np.ndarray,
+    T: np.ndarray,
+    active_mask: Optional[np.ndarray] = None,
+    n_iters: int = 2,
+    alpha: float = 0.42,
+    lock_boundary: bool = False,
+) -> np.ndarray:
+    """Laplacian smoothing on position-welded topology so UV seams remain 0.000 mm watertight shut."""
+    P_f = P.astype(np.float64)
+    weld_inv, n_w, adj_w, bnd_w = _welded_topology(P_f, T, tol_mm=1.0)
+    P_w = np.zeros((n_w, 3), dtype=np.float64)
+    cnt_w = np.zeros(n_w, dtype=np.float64)
+    np.add.at(P_w, weld_inv, P_f)
+    np.add.at(cnt_w, weld_inv, 1.0)
+    P_w /= np.maximum(cnt_w[:, None], 1.0)
+
+    if active_mask is None:
+        act_w = np.ones(n_w, dtype=bool)
+    else:
+        act_w = np.zeros(n_w, dtype=bool)
+        np.logical_or.at(act_w, weld_inv, active_mask.astype(bool))
+    if lock_boundary:
+        act_w &= ~bnd_w
+    act_idxs = np.nonzero(act_w)[0]
+
+    for _ in range(int(n_iters)):
+        P_nx = P_w.copy()
+        for wi in act_idxs:
+            nbs = adj_w[wi]
+            if nbs:
+                P_nx[wi] = (1.0 - alpha) * P_w[wi] + alpha * P_w[nbs].mean(axis=0)
+        P_w = P_nx
+
+    return P_w[weld_inv].astype(np.float32)
+
+
 def enforce_bilateral_symmetry(P: np.ndarray, include_sleeves: bool = True) -> Tuple[np.ndarray, float]:
-    """Enforce clean left/right mirror symmetry across X=0 on trunk and sleeves."""
+    """Enforce clean left/right mirror symmetry across X=0 on trunk and sleeves without cross-matching armpits."""
     P_out = P.astype(np.float64).copy()
     mir = P_out.copy()
     mir[:, 0] = -mir[:, 0]
     tree = cKDTree(P_out)
     d, idx = tree.query(mir)
     x_lim = 0.65 if include_sleeves else 0.235
-    d_lim = 0.032 if include_sleeves else 0.022
+    d_lim = 0.020
     matched = (d < d_lim) & (np.abs(P_out[:, 0]) < x_lim)
     if np.any(matched):
         idx_m = idx[matched]
@@ -411,8 +484,11 @@ def enforce_bilateral_symmetry(P: np.ndarray, include_sleeves: bool = True) -> T
     return P_out.astype(np.float32), round(max_asym_mm, 3)
 
 
-def _find_boundary_vertices(T: np.ndarray) -> np.ndarray:
-    """Return sorted indices of vertices lying on open mesh boundary edges (edges shared by 1 triangle)."""
+def _find_boundary_vertices(T: np.ndarray, P: Optional[np.ndarray] = None) -> np.ndarray:
+    """Return sorted indices of vertices lying on TRUE open mesh boundary edges (ignoring UV-seam duplicates when P given)."""
+    if P is not None:
+        weld_inv, _, _, bnd_w = _welded_topology(P, T, tol_mm=1.0)
+        return np.nonzero(bnd_w[weld_inv])[0].astype(np.int32)
     e0 = np.sort(T[:, [0, 1]], axis=1)
     e1 = np.sort(T[:, [1, 2]], axis=1)
     e2 = np.sort(T[:, [2, 0]], axis=1)
@@ -444,26 +520,49 @@ def _arm_radius_profile(body_ctx: BodyContext, A: np.ndarray, axis: np.ndarray, 
     return t_bins, r_bins
 
 
+def _relax_stretched_edges(P: np.ndarray, T: np.ndarray, max_edge_m: float = 0.052, n_iters: int = 6) -> np.ndarray:
+    """Relax any abnormally stretched sleeve/armpit triangles (> max_edge_m) on welded topology so razor flaps cannot form."""
+    P_f = P.astype(np.float64)
+    weld_inv, n_w, adj_w, _ = _welded_topology(P_f, T, tol_mm=1.0)
+    P_w = np.zeros((n_w, 3), dtype=np.float64)
+    cnt_w = np.zeros(n_w, dtype=np.float64)
+    np.add.at(P_w, weld_inv, P_f)
+    np.add.at(cnt_w, weld_inv, 1.0)
+    P_w /= np.maximum(cnt_w[:, None], 1.0)
+    T_w = weld_inv[T.astype(np.int64)]
+
+    for _ in range(int(n_iters)):
+        e0 = np.linalg.norm(P_w[T_w[:, 1]] - P_w[T_w[:, 0]], axis=1)
+        e1 = np.linalg.norm(P_w[T_w[:, 2]] - P_w[T_w[:, 1]], axis=1)
+        e2 = np.linalg.norm(P_w[T_w[:, 0]] - P_w[T_w[:, 2]], axis=1)
+        bad_t = (e0 > max_edge_m) | (e1 > max_edge_m) | (e2 > max_edge_m)
+        if not np.any(bad_t):
+            break
+        bad_vs = np.unique(T_w[bad_t].reshape(-1))
+        P_nx = P_w.copy()
+        for wi in bad_vs:
+            nbs = adj_w[int(wi)]
+            if nbs:
+                P_nx[wi] = 0.45 * P_w[wi] + 0.55 * P_w[nbs].mean(axis=0)
+        P_w = P_nx
+    return P_w[weld_inv].astype(np.float32)
+
+
 def clean_sleeve_cuffs(
     P: np.ndarray,
     T: np.ndarray,
     body_ctx: BodyContext,
-    max_ease_m: float = 0.0105,
-    n_smooth: int = 8,
+    max_ease_m: float = 0.0115,
+    n_smooth: int = 6,
 ) -> np.ndarray:
-    """Eliminate hanging triangular PBD cuff flaps by leveling topological cuff rims and clamping orthogonally to the arm cylinder."""
+    """Eliminate sleeve cuff flaps & UV-seam notches via welded topology + smooth armscye blend (ZERO armpit tearing!)."""
     P_out = P.astype(np.float64).copy()
     waist_y = float(body_ctx.meas.waist_y)
-    adj: List[List[int]] = [[] for _ in range(len(P_out))]
-    for a, b, c in T:
-        ia, ib, ic = int(a), int(b), int(c)
-        adj[ia].extend((ib, ic))
-        adj[ib].extend((ia, ic))
-        adj[ic].extend((ia, ib))
-    bverts = set(_find_boundary_vertices(T).tolist())
+    weld_inv, n_w, adj_w, bnd_w = _welded_topology(P_out, T, tol_mm=1.0)
+    is_real_bnd = bnd_w[weld_inv]
 
     sleeve_mask = np.zeros(len(P_out), dtype=bool)
-    side_specs: List[Tuple[np.ndarray, np.ndarray, float, np.ndarray, np.ndarray, np.ndarray, float]] = []
+    raw_specs: List[Tuple[np.ndarray, np.ndarray, float, np.ndarray, np.ndarray, np.ndarray, float]] = []
     for side_prefix in ("Left", "Right"):
         if (side_prefix + "Arm") not in body_ctx.jpos or (side_prefix + "ForeArm") not in body_ctx.jpos:
             continue
@@ -478,82 +577,86 @@ def clean_sleeve_cuffs(
         rel_all = P_out - A[None, :]
         t_all = (rel_all @ u_arm) / alen
         rad_all = np.linalg.norm(rel_all - (t_all * alen)[:, None] * u_arm[None, :], axis=1)
-        # Capture FULL sleeve including underarm batwing corners & wide cuff spikes!
+        # Strictly sleeve vertices OUT on the arm (never grab ribcage/armpit torso vertices!)
         m_side = (
-            (P_out[:, 0] * sgn > abs(A[0]) - 0.018)
-            & (t_all > -0.02)
-            & (t_all < 1.35)
-            & (P_out[:, 1] > waist_y + 0.04)
-            & (rad_all < 0.28)
+            (P_out[:, 0] * sgn > abs(A[0]) + 0.004)
+            & (t_all > 0.12)
+            & (t_all < 1.25)
+            & (P_out[:, 1] > waist_y + 0.08)
+            & (rad_all < 0.165)
         )
         idxs = np.nonzero(m_side)[0]
         if len(idxs) < 8:
             continue
-        cuff_idxs = np.array([vi for vi in idxs if int(vi) in bverts and t_all[vi] > 0.18], dtype=np.int32)
+        cuff_idxs = idxs[is_real_bnd[idxs] & (t_all[idxs] > 0.22)]
         if len(cuff_idxs) >= 4:
-            # Level protruding corner ears down to clean median cuff plane (zero pointed batwing flaps!)
-            t_cuff = float(np.percentile(t_all[cuff_idxs], 48))
+            t_cuff = float(np.percentile(t_all[cuff_idxs], 52))
         else:
-            t_cuff = float(np.percentile(t_all[idxs], 72))
-        t_cuff = max(0.28, min(t_cuff, 0.92))
+            t_cuff = float(np.percentile(t_all[idxs], 75))
+        t_cuff = max(0.30, min(t_cuff, 0.90))
         sleeve_mask[idxs] = True
-        side_specs.append((A, u_arm, alen, idxs, t_bins, r_bins, t_cuff))
+        raw_specs.append((A, u_arm, alen, idxs, t_bins, r_bins, t_cuff))
+
+    if not raw_specs:
+        return P_out.astype(np.float32)
+
+    # Shared symmetric bilateral cuff length so Left & Right sleeves match cleanly
+    shared_t_cuff = float(np.mean([sp[6] for sp in raw_specs]))
+    side_specs = [(A, u_arm, alen, idxs, t_bins, r_bins, shared_t_cuff) for (A, u_arm, alen, idxs, t_bins, r_bins, _) in raw_specs]
 
     def _clamp_sleeves() -> None:
         for A, u_arm, alen, idxs, t_bins, r_bins, t_cuff in side_specs:
             pts = P_out[idxs]
             rel = pts - A[None, :]
             t_raw = (rel @ u_arm) / alen
-            # Strictly orthogonal radial vector (NEVER skewed when leveling t_raw -> t_cuff!)
             rad_v = rel - (t_raw * alen)[:, None] * u_arm[None, :]
             rad_d = np.linalg.norm(rad_v, axis=1)
-            t_val = np.minimum(t_raw, t_cuff)
-            # Pull open cuff boundary verts cleanly onto the circular cuff plane
-            is_bnd = np.array([int(vi) in bverts and t_raw[k] > t_cuff * 0.65 for k, vi in enumerate(idxs)], dtype=bool)
-            if np.any(is_bnd):
-                t_val[is_bnd] = 0.35 * t_val[is_bnd] + 0.65 * t_cuff
+            # Smooth armscye ramp: 0 at t<=0.12 (armpit untouched!), 1 at t>=0.34 (snug cuff!)
+            u_w = np.clip((t_raw - 0.12) / 0.22, 0.0, 1.0)
+            w_arm = u_w * u_w * (3.0 - 2.0 * u_w)
+
+            t_target = np.minimum(t_raw, t_cuff)
+            # Level TRUE open cuff boundary rim smoothly onto circular cuff plane
+            is_cuff_bnd = is_real_bnd[idxs] & (t_raw > t_cuff * 0.60)
+            if np.any(is_cuff_bnd):
+                t_target[is_cuff_bnd] = 0.20 * t_target[is_cuff_bnd] + 0.80 * t_cuff
+            t_val = (1.0 - w_arm) * t_raw + w_arm * t_target
 
             arm_r = np.interp(np.clip(t_val, 0.05, 0.95), t_bins, r_bins)
-            # Smooth transition from armscye (t<=0.18) to snug tailored sleeve/cuff (t>=0.18)
-            w_arm = np.clip((t_val - 0.04) / 0.20, 0.0, 1.0)
             cuff_t = np.clip((t_val - t_cuff * 0.55) / max(t_cuff * 0.45, 0.08), 0.0, 1.0)
-            max_r = arm_r + max_ease_m * (1.20 - 0.25 * cuff_t)
-            min_r = arm_r + 0.0082
+            max_r = arm_r + max_ease_m * (1.28 - 0.26 * cuff_t)
+            min_r = arm_r + 0.0085
             clamped_r = np.clip(rad_d, min_r, max_r)
-            # Strongly pull cuff edge & flapping ears onto snug uniform cuff cylinder
-            cuff_r = arm_r + 0.0102
-            clamped_r = (1.0 - 0.72 * cuff_t) * clamped_r + (0.72 * cuff_t) * cuff_r
+            cuff_r = arm_r + 0.0110
+            clamped_r = (1.0 - 0.78 * cuff_t) * clamped_r + (0.78 * cuff_t) * cuff_r
             target_r = (1.0 - w_arm) * rad_d + w_arm * clamped_r
             proj = A[None, :] + (t_val * alen)[:, None] * u_arm[None, :]
             P_out[idxs] = proj + rad_v * (target_r / np.maximum(rad_d, 1e-6))[:, None]
 
-    if side_specs:
-        _clamp_sleeves()
-        sl_idxs = np.nonzero(sleeve_mask)[0]
-        for _ in range(min(n_smooth, 5)):
-            P_next = P_out.copy()
-            for vi in sl_idxs:
-                nbs = adj[vi]
-                if not nbs:
-                    continue
-                P_next[vi] = 0.52 * P_out[vi] + 0.48 * P_out[nbs].mean(axis=0)
-            P_out = P_next
-        _clamp_sleeves()
-
-    return P_out.astype(np.float32)
+    _clamp_sleeves()
+    # Welded Laplacian smoothing on sleeves + armscye transition keeps UV seam 100% closed!
+    P_out = _welded_laplacian_smooth(P_out, T, active_mask=sleeve_mask, n_iters=min(n_smooth, 5), alpha=0.44).astype(np.float64)
+    _clamp_sleeves()
+    P_out = _welded_laplacian_smooth(P_out, T, active_mask=sleeve_mask, n_iters=2, alpha=0.35).astype(np.float64)
+    P_res = _relax_stretched_edges(P_out.astype(np.float32), T, max_edge_m=0.055, n_iters=5)
+    return P_res
 
 
 def _clamp_sleeve_outliers_post_clearance(
     P: np.ndarray,
     T: np.ndarray,
     body_ctx: BodyContext,
-    max_ease_m: float = 0.0120,
+    max_ease_m: float = 0.0125,
 ) -> np.ndarray:
-    """After skin clearance, strictly clamp any sleeve cuff flap > max_r back onto the orthogonal arm cylinder (0 openings, 0 flaps)."""
-    P_f, _ = enforce_skin_clearance(P.astype(np.float32), T, body_ctx.BP, body_ctx.VN, min_gap=0.0085, check_edges=True)
+    """Post-clearance smooth sleeve cuff tidy-up on welded topology (ZERO armpit tearing, ZERO cuff gaps/flaps)."""
+    P_f, _ = enforce_skin_clearance(P.astype(np.float32), T, body_ctx.BP, body_ctx.VN, min_gap=0.0085, check_edges=False)
     P_out = P_f.astype(np.float64)
     waist_y = float(body_ctx.meas.waist_y)
-    bverts = set(_find_boundary_vertices(T).tolist())
+    weld_inv, _, _, bnd_w = _welded_topology(P_out, T, tol_mm=1.0)
+    is_real_bnd = bnd_w[weld_inv]
+
+    sleeve_mask = np.zeros(len(P_out), dtype=bool)
+    side_data = []
     for side_prefix in ("Left", "Right"):
         if (side_prefix + "Arm") not in body_ctx.jpos or (side_prefix + "ForeArm") not in body_ctx.jpos:
             continue
@@ -569,42 +672,156 @@ def _clamp_sleeve_outliers_post_clearance(
         t_all = (rel_all @ u_arm) / alen
         rad_all = np.linalg.norm(rel_all - (t_all * alen)[:, None] * u_arm[None, :], axis=1)
         m_side = (
-            (P_out[:, 0] * sgn > abs(A[0]) - 0.012)
-            & (t_all > 0.04)
-            & (t_all < 1.35)
-            & (P_out[:, 1] > waist_y + 0.05)
-            & (rad_all < 0.28)
+            (P_out[:, 0] * sgn > abs(A[0]) + 0.006)
+            & (t_all > 0.14)
+            & (t_all < 1.25)
+            & (P_out[:, 1] > waist_y + 0.08)
+            & (rad_all < 0.165)
         )
         idxs = np.nonzero(m_side)[0]
         if len(idxs) < 6:
             continue
-        pts = P_out[idxs]
-        rel = pts - A[None, :]
-        t_raw = (rel @ u_arm) / alen
-        cuff_idxs = [k for k, vi in enumerate(idxs) if int(vi) in bverts and t_raw[k] > 0.18]
-        t_cuff = float(np.percentile(t_raw[cuff_idxs], 50)) if len(cuff_idxs) >= 4 else float(np.percentile(t_raw, 72))
-        t_cuff = max(0.28, min(t_cuff, 0.92))
-        t_val = np.minimum(t_raw, t_cuff)
-        rad_v = rel - (t_raw * alen)[:, None] * u_arm[None, :]
-        rad_d = np.linalg.norm(rad_v, axis=1)
-        arm_r = np.interp(np.clip(t_val, 0.05, 0.95), t_bins, r_bins)
-        cuff_t = np.clip((t_val - t_cuff * 0.55) / max(t_cuff * 0.45, 0.08), 0.0, 1.0)
-        max_r = arm_r + max_ease_m * (1.15 - 0.18 * cuff_t)
-        bad = (rad_d > max_r) | (t_raw > t_cuff + 0.002)
-        if np.any(bad):
-            new_r = np.minimum(rad_d[bad], max_r[bad])
-            new_r = np.maximum(new_r, arm_r[bad] + 0.0092)
-            proj = A[None, :] + (t_val[bad] * alen)[:, None] * u_arm[None, :]
-            P_out[idxs[bad]] = proj + rad_v[bad] * (new_r / np.maximum(rad_d[bad], 1e-6))[:, None]
+        cuff_idxs = idxs[is_real_bnd[idxs] & (t_all[idxs] > 0.22)]
+        t_cuff = float(np.percentile(t_all[cuff_idxs], 54)) if len(cuff_idxs) >= 4 else float(np.percentile(t_all[idxs], 75))
+        t_cuff = max(0.30, min(t_cuff, 0.90))
+        sleeve_mask[idxs] = True
+        side_data.append((A, u_arm, alen, idxs, t_bins, r_bins, t_cuff))
 
-    # Final vertex-only safety pass (8.0mm) without launching cuff wings
-    P_res = P_out.astype(np.float32)
+    if side_data:
+        shared_t_cuff = float(np.mean([sd[6] for sd in side_data]))
+        for A, u_arm, alen, idxs, t_bins, r_bins, _ in side_data:
+            pts = P_out[idxs]
+            rel = pts - A[None, :]
+            t_raw = (rel @ u_arm) / alen
+            u_w = np.clip((t_raw - 0.14) / 0.22, 0.0, 1.0)
+            w_arm = u_w * u_w * (3.0 - 2.0 * u_w)
+            t_val = (1.0 - w_arm) * t_raw + w_arm * np.minimum(t_raw, shared_t_cuff)
+            rad_v = rel - (t_raw * alen)[:, None] * u_arm[None, :]
+            rad_d = np.linalg.norm(rad_v, axis=1)
+            arm_r = np.interp(np.clip(t_val, 0.05, 0.95), t_bins, r_bins)
+            cuff_t = np.clip((t_val - shared_t_cuff * 0.55) / max(shared_t_cuff * 0.45, 0.08), 0.0, 1.0)
+            max_r = arm_r + max_ease_m * (1.22 - 0.20 * cuff_t)
+            clamped_r = np.clip(rad_d, arm_r + 0.0092, max_r)
+            new_r = (1.0 - w_arm) * rad_d + w_arm * clamped_r
+            proj = A[None, :] + (t_val * alen)[:, None] * u_arm[None, :]
+            P_out[idxs] = proj + rad_v * (new_r / np.maximum(rad_d, 1e-6))[:, None]
+
+    P_res = _welded_laplacian_smooth(P_out.astype(np.float32), T, active_mask=sleeve_mask, n_iters=2, alpha=0.35)
+    P_res = _relax_stretched_edges(P_res, T, max_edge_m=0.055, n_iters=5)
+    # Final vertex-only safety pass (8.2mm general, 11.2mm front thighs/skirt for Run clearance!)
     d_v, nn_v = body_ctx.tree.query(P_res)
     clr_v = ((P_res - body_ctx.BP[nn_v]) * body_ctx.VN[nn_v]).sum(axis=1)
-    bad_v = (clr_v < 0.0080) & (d_v < 0.045)
+    req_gap = np.full(len(P_res), 0.0082, dtype=np.float32)
+    front_skirt = (P_res[:, 1] < waist_y - 0.03) & (P_res[:, 2] > -0.02)
+    req_gap[front_skirt] = 0.0115
+    bad_v = (clr_v < req_gap) & (d_v < 0.050)
     if np.any(bad_v):
-        P_res[bad_v] += body_ctx.VN[nn_v[bad_v]] * (0.0082 - clr_v[bad_v])[:, None]
+        P_res[bad_v] += body_ctx.VN[nn_v[bad_v]] * (req_gap[bad_v] + 0.0004 - clr_v[bad_v])[:, None]
+    # Keep UV-seam duplicates locked identical after final clearance!
+    weld_inv2, n_w2, _, _ = _welded_topology(P_res, T, tol_mm=1.0)
+    P_w2 = np.zeros((n_w2, 3), dtype=np.float64)
+    cnt2 = np.zeros(n_w2, dtype=np.float64)
+    np.add.at(P_w2, weld_inv2, P_res)
+    np.add.at(cnt2, weld_inv2, 1.0)
+    P_res = (P_w2 / np.maximum(cnt2[:, None], 1.0))[weld_inv2].astype(np.float32)
     return P_res
+
+
+def _symmetrize_mesh_from_pos_x(
+    P: np.ndarray,
+    UV: np.ndarray,
+    T: np.ndarray,
+) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Exact Sutherland-Hodgman plane clip against x >= 0 followed by X=0 mirror with flipped winding.
+    Guarantees 0.000 mm watertight seam along x = 0 and clones the clean +X sleeve onto -X (eliminating
+    MeshTailor's asymmetric right-bicep hole/chord defect completely!).
+    """
+    P_in = P.astype(np.float64)
+    UV_in = UV.astype(np.float64)
+    T_in = T.astype(np.int64)
+
+    new_P: List[np.ndarray] = []
+    new_UV: List[np.ndarray] = []
+    v_map: Dict[int, int] = {}
+    edge_cut: Dict[Tuple[int, int], int] = {}
+
+    def _get_v(idx: int) -> int:
+        ni = v_map.get(idx)
+        if ni is None:
+            ni = len(new_P)
+            p_v = P_in[idx].copy()
+            if abs(p_v[0]) < 1e-6:
+                p_v[0] = 0.0
+            new_P.append(p_v)
+            new_UV.append(UV_in[idx].copy())
+            v_map[idx] = ni
+        return ni
+
+    def _cut_edge(i0: int, i1: int) -> int:
+        key = (i0, i1) if i0 < i1 else (i1, i0)
+        ni = edge_cut.get(key)
+        if ni is None:
+            x0, x1 = P_in[i0, 0], P_in[i1, 0]
+            t = x0 / (x0 - x1) if abs(x0 - x1) > 1e-12 else 0.5
+            t = max(0.0, min(1.0, float(t)))
+            p_c = (1.0 - t) * P_in[i0] + t * P_in[i1]
+            p_c[0] = 0.0
+            uv_c = (1.0 - t) * UV_in[i0] + t * UV_in[i1]
+            ni = len(new_P)
+            new_P.append(p_c)
+            new_UV.append(uv_c)
+            edge_cut[key] = ni
+        return ni
+
+    tris_pos: List[Tuple[int, int, int]] = []
+    for a, b, c in T_in:
+        ia, ib, ic = int(a), int(b), int(c)
+        vs = [ia, ib, ic]
+        inside = [P_in[v, 0] >= -1e-6 for v in vs]
+        n_in = sum(inside)
+        if n_in == 0:
+            continue
+        if n_in == 3:
+            tris_pos.append((_get_v(ia), _get_v(ib), _get_v(ic)))
+        elif n_in == 1:
+            k = inside.index(True)
+            v0, v1, v2 = vs[k], vs[(k + 1) % 3], vs[(k + 2) % 3]
+            tris_pos.append((_get_v(v0), _cut_edge(v0, v1), _cut_edge(v0, v2)))
+        else:
+            k = inside.index(False)
+            v0, v1, v2 = vs[k], vs[(k + 1) % 3], vs[(k + 2) % 3]
+            c01 = _cut_edge(v0, v1)
+            c02 = _cut_edge(v0, v2)
+            nv1, nv2 = _get_v(v1), _get_v(v2)
+            tris_pos.append((c01, nv1, nv2))
+            tris_pos.append((c01, nv2, c02))
+
+    if not tris_pos:
+        return P, UV, T
+
+    P_pos = np.asarray(new_P, dtype=np.float32)
+    UV_pos = np.asarray(new_UV, dtype=np.float32)
+    T_pos = np.asarray(tris_pos, dtype=np.uint32)
+
+    n_pos = len(P_pos)
+    mir_map = np.full(n_pos, -1, dtype=np.int32)
+    P_neg_list: List[np.ndarray] = []
+    UV_neg_list: List[np.ndarray] = []
+    for i in range(n_pos):
+        if abs(float(P_pos[i, 0])) <= 1e-6:
+            mir_map[i] = i
+        else:
+            mir_map[i] = n_pos + len(P_neg_list)
+            pm = P_pos[i].copy()
+            pm[0] = -pm[0]
+            P_neg_list.append(pm)
+            UV_neg_list.append(UV_pos[i].copy())
+
+    P_all = np.vstack([P_pos, np.asarray(P_neg_list, dtype=np.float32)]) if P_neg_list else P_pos
+    UV_all = np.vstack([UV_pos, np.asarray(UV_neg_list, dtype=np.float32)]) if UV_neg_list else UV_pos
+    T_neg = np.stack([mir_map[T_pos[:, 0]], mir_map[T_pos[:, 2]], mir_map[T_pos[:, 1]]], axis=1).astype(np.uint32)
+    T_all = np.vstack([T_pos, T_neg])
+    return P_all, UV_all, T_all
 
 
 def drape_parametric_garment(
@@ -613,10 +830,10 @@ def drape_parametric_garment(
     belted: bool = True,
     sleeveless: bool = False,
     uv_scale: float = 2.4,
-    min_gap: float = 0.0068,
+    min_gap: float = 0.0082,
     symmetrize: bool = True,
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, Dict[str, Any]]:
-    """Run F1 (parametric block) + F2 (symmetric PBD drape) + sleeve cuff cleanup + skin clearance."""
+    """Run F1 (parametric block) + F2 (symmetric PBD drape) + exact X=0 mirror + welded sleeve cuff cleanup + skin clearance."""
     draft = ppat.draft_tailored_kaftan_block(body_ctx.meas, spec)
     m_spec = json.loads(json.dumps(draft["meshtailor_m"]))
     if sleeveless:
@@ -630,15 +847,25 @@ def drape_parametric_garment(
     P = np.asarray(dres["P"], dtype=np.float32).reshape(-1, 3)
     T = np.asarray(dres["T"], dtype=np.uint32).reshape(-1, 3)
     UV = np.asarray(dres["UV"], dtype=np.float32).reshape(-1, 2) * float(uv_scale)
+    if symmetrize:
+        P, UV, T = _symmetrize_mesh_from_pos_x(P, UV, T)
     if not sleeveless:
-        P = clean_sleeve_cuffs(P, T, body_ctx, max_ease_m=0.0115, n_smooth=8)
+        P = clean_sleeve_cuffs(P, T, body_ctx, max_ease_m=0.0115, n_smooth=6)
     asym_mm = 0.0
     if symmetrize:
         P, asym_mm = enforce_bilateral_symmetry(P)
-    P, pen = enforce_skin_clearance(P, T, body_ctx.BP, body_ctx.VN, min_gap=min_gap)
+    P, pen = enforce_skin_clearance(P, T, body_ctx.BP, body_ctx.VN, min_gap=min_gap, check_edges=False)
     if not sleeveless:
         P = _clamp_sleeve_outliers_post_clearance(P, T, body_ctx, max_ease_m=0.0125)
-        pen, _ = measure_skin_penetrations(P, body_ctx)
+    else:
+        waist_y = float(body_ctx.meas.waist_y)
+        d_v, nn_v = body_ctx.tree.query(P)
+        clr_v = ((P - body_ctx.BP[nn_v]) * body_ctx.VN[nn_v]).sum(axis=1)
+        front_skirt = (P[:, 1] < waist_y - 0.03) & (P[:, 2] > -0.02)
+        bad_v = front_skirt & (clr_v < 0.0115) & (d_v < 0.050)
+        if np.any(bad_v):
+            P[bad_v] += body_ctx.VN[nn_v[bad_v]] * (0.0119 - clr_v[bad_v])[:, None]
+    pen, _ = measure_skin_penetrations(P, body_ctx)
     N = compute_smooth_normals(P, T)
     stats = {
         "style_id": spec.style_id,
@@ -656,10 +883,10 @@ def retarget_garment_cross_sex(
     T_src: np.ndarray,
     src_body: str,
     dst_ctx: BodyContext,
-    min_gap: float = 0.0068,
+    min_gap: float = 0.0082,
     sleeveless: bool = False,
 ) -> Tuple[np.ndarray, np.ndarray, Dict[str, Any]]:
-    """F4: Cross-sex hm08 _VIDX retarget + sleeve cuff cleanup + skin clearance."""
+    """F4: Cross-sex hm08 _VIDX retarget + welded sleeve cuff cleanup + skin clearance."""
     t0 = time.perf_counter()
     P_raw = gcore.retarget_mhclo_cross_sex(
         P_src, src_body=src_body, dst_body=dst_ctx.body_id, use_trunk=True, space="gl"
@@ -667,10 +894,18 @@ def retarget_garment_cross_sex(
     retarget_ms = (time.perf_counter() - t0) * 1000.0
     if not sleeveless:
         P_raw = clean_sleeve_cuffs(P_raw, T_src, dst_ctx, max_ease_m=0.0115, n_smooth=6)
-    P_dst, pen = enforce_skin_clearance(P_raw, T_src, dst_ctx.BP, dst_ctx.VN, min_gap=min_gap)
+    P_dst, pen = enforce_skin_clearance(P_raw, T_src, dst_ctx.BP, dst_ctx.VN, min_gap=min_gap, check_edges=False)
     if not sleeveless:
         P_dst = _clamp_sleeve_outliers_post_clearance(P_dst, T_src, dst_ctx, max_ease_m=0.0125)
-        pen, _ = measure_skin_penetrations(P_dst, dst_ctx)
+    else:
+        waist_y = float(dst_ctx.meas.waist_y)
+        d_v, nn_v = dst_ctx.tree.query(P_dst)
+        clr_v = ((P_dst - dst_ctx.BP[nn_v]) * dst_ctx.VN[nn_v]).sum(axis=1)
+        front_skirt = (P_dst[:, 1] < waist_y - 0.03) & (P_dst[:, 2] > -0.02)
+        bad_v = front_skirt & (clr_v < 0.0115) & (d_v < 0.050)
+        if np.any(bad_v):
+            P_dst[bad_v] += dst_ctx.VN[nn_v[bad_v]] * (0.0119 - clr_v[bad_v])[:, None]
+    pen, _ = measure_skin_penetrations(P_dst, dst_ctx)
     N_dst = compute_smooth_normals(P_dst, T_src)
     return P_dst, N_dst, {"retarget_ms": round(retarget_ms, 2), "penetrations": int(pen)}
 
@@ -1071,7 +1306,7 @@ def build_standing_collar_wrap(
     used_topo = False
     if P_cloth is not None and len(P_cloth) > 20:
         if T_cloth is not None and len(T_cloth) > 10:
-            bverts = _find_boundary_vertices(T_cloth)
+            bverts = _find_boundary_vertices(T_cloth, P=P_cloth)
             cand = P_cloth[bverts] if len(bverts) > 0 else P_cloth
         else:
             cand = P_cloth
@@ -1230,19 +1465,26 @@ def tighten_under_breeches(
     P_p: np.ndarray,
     T_p: np.ndarray,
     body_ctx: BodyContext,
-    max_skin_offset: float = 0.0135,
-    min_skin_gap: float = 0.0045,
+    max_skin_offset: float = 0.0180,
+    min_skin_gap: float = 0.0085,
 ) -> np.ndarray:
-    """Keep under-breeches sleekly fitted to pelvis/thighs so they never balloon past hip/leg envelopes or inflate outer war-kilts."""
+    """Keep under-breeches sleekly fitted to pelvis/hips while giving front knees clean Run-stride ease (+14 mm)."""
     P_out = P_p.astype(np.float32).copy()
     d_b, nn_b = body_ctx.tree.query(P_out)
-    # Clamp loose hip/thigh wings > max_skin_offset cleanly back toward leg/pelvis skin
     too_far = d_b > max_skin_offset
     if np.any(too_far):
         v_dir = P_out[too_far] - body_ctx.BP[nn_b[too_far]]
         v_len = np.maximum(np.linalg.norm(v_dir, axis=1, keepdims=True), 1e-6)
         P_out[too_far] = body_ctx.BP[nn_b[too_far]] + (v_dir / v_len) * (max_skin_offset - 0.0015)
-    P_out, _ = enforce_skin_clearance(P_out, T_p, body_ctx.BP, body_ctx.VN, min_gap=min_skin_gap, max_dist=0.055)
+    P_out, _ = enforce_skin_clearance(P_out, T_p, body_ctx.BP, body_ctx.VN, min_gap=min_skin_gap, max_dist=0.055, check_edges=False)
+    # Front knee cap Run-stride ease (+14.0 mm) so bent knees never LBS-pinch through breeches
+    knee_y = float(body_ctx.jpos["LeftLeg"][1]) if "LeftLeg" in body_ctx.jpos else float(body_ctx.meas.waist_y) - 0.50
+    d_k, nn_k = body_ctx.tree.query(P_out)
+    clr_k = ((P_out - body_ctx.BP[nn_k]) * body_ctx.VN[nn_k]).sum(axis=1)
+    knee_front = (np.abs(P_out[:, 1] - knee_y) < 0.10) & (P_out[:, 2] > -0.01) & (d_k < 0.055)
+    need_k = knee_front & (clr_k < 0.0140)
+    if np.any(need_k):
+        P_out[need_k] += body_ctx.VN[nn_k[need_k]] * (0.0144 - clr_k[need_k])[:, None]
     return P_out
 
 
@@ -1255,6 +1497,7 @@ def fit_sculpted_kilt_over_breeches(
     """Fit a sleek, tailored pteruges war-kilt smoothly over `V_breeches`:
       - Drops bloated raw hoop-skirt radii (fits directly to tailored breech contour + athletic A-line flare)
       - Keeps raised pteruges strap ridges strictly non-negative (>= 0) so valleys NEVER dip into hip breeches!
+      - Smooths on position-welded topology + locks col 0 == col C_k so center-back UV seam stays 0.000 mm shut!
     """
     R_k, C_k = kilt_part.P.shape[:2]
     G_k = arms2.to_gl(kilt_part.P.reshape(-1, 3)).reshape(R_k, C_k, 3).astype(np.float64)
@@ -1264,7 +1507,6 @@ def fit_sculpted_kilt_over_breeches(
     y_top, y_bot = float(y_rows[top_to_bot[0]]), float(y_rows[top_to_bot[-1]])
     y_span = max(y_top - y_bot, 0.10)
 
-    # Measure clean breech center in Z at hip band
     hip_b = V_breeches[(V_breeches[:, 1] >= y_bot - 0.03) & (V_breeches[:, 1] <= y_top + 0.03)]
     cz_global = float(np.median(hip_b[:, 2])) if len(hip_b) > 20 else float(np.median(cz_rows))
 
@@ -1284,13 +1526,11 @@ def fit_sculpted_kilt_over_breeches(
         spec_low = np.zeros_like(spec_f)
         spec_low[:4] = spec_f[:4]
         sm = np.fft.irfft(spec_low, n=C_k)
-        # Strictly NON-NEGATIVE raised pteruges ridges (0..6.5 mm proud; NEVER negative troughs that clip breeches!)
         sd_raw = rr - sm
         strap_detail[r_i] = np.clip(sd_raw - float(np.percentile(sd_raw, 12)), 0.0, 0.0065)
 
         drop_f = max(0.0, min(1.0, (y_top - float(y_rows[r_i])) / y_span))
-        # Snug tailored ease: +9 mm at waist/hips, gentle athletic +15 mm flare toward hem (NO lampshade billow!)
-        ease_row = 0.0090 + 0.0065 * drop_f
+        ease_row = 0.0095 + 0.0070 * drop_f
         band_m = np.abs(V_breeches[:, 1] - y_rows[r_i]) <= 0.032
         if np.any(band_m):
             sub_q = V_breeches[band_m]
@@ -1299,7 +1539,6 @@ def fit_sculpted_kilt_over_breeches(
             best_c = np.argmax(dots, axis=1)
             bins = np.full(C_k, float(np.percentile(q_r, 35)), dtype=np.float64)
             np.maximum.at(bins, best_c, q_r)
-            # Bilateral X=0 symmetry
             for j_c in range(C_k):
                 mir_dot = -udir[r_i, j_c, 0] * udir[r_i, :, 0] + udir[r_i, j_c, 1] * udir[r_i, :, 1]
                 j_mir = int(np.argmax(mir_dot))
@@ -1317,15 +1556,12 @@ def fit_sculpted_kilt_over_breeches(
         else:
             req_smooth[r_i] = np.minimum(sm, 0.175)
 
-    # Use ONLY tailored `req_smooth` (NEVER bloated `rad_smooth` hoop-skirt!)
     rad_final_base = req_smooth.copy()
-    # Gentle downward A-line continuity without ballooning: allow skirt to hang softly below the widest hip curve
     for k_ord in range(1, R_k):
         r_prev = int(top_to_bot[k_ord - 1])
         r_cur = int(top_to_bot[k_ord])
         if k_ord >= 2:
             cz_rows[r_cur] = 0.72 * cz_rows[r_cur] + 0.28 * cz_rows[r_prev]
-        # Hang gracefully (at least 97.5% of previous row so skirt drapes straight/slightly A-line, NEVER billows out!)
         rad_final_base[r_cur] = np.maximum(rad_final_base[r_cur], rad_final_base[r_prev] * 0.985)
     for _ in range(3):
         for k_ord in range(1, R_k - 1):
@@ -1348,22 +1584,18 @@ def fit_sculpted_kilt_over_breeches(
     # Final outward clearance against breeches + body skin (guarantee 0 hip clipping!)
     _, nn_sk = body_ctx.tree.query(V_breeches)
     VN_br = body_ctx.VN[nn_sk]
-    P_p, _ = enforce_skin_clearance(P_p, T_p, V_breeches, VN_br, min_gap=0.0065, max_dist=0.055, check_edges=True)
-    # 2 gentle smoothing passes remove local clearance dimples while staying strictly outside breeches & skin
-    adj_k: List[List[int]] = [[] for _ in range(len(P_p))]
-    for a, b, c in T_p:
-        ia, ib, ic = int(a), int(b), int(c)
-        adj_k[ia].extend((ib, ic))
-        adj_k[ib].extend((ia, ic))
-        adj_k[ic].extend((ia, ib))
-    for _ in range(2):
-        P_nx = P_p.copy()
-        for vi, nbs in enumerate(adj_k):
-            if nbs:
-                P_nx[vi] = 0.55 * P_p[vi] + 0.45 * P_p[nbs].mean(axis=0)
-        P_p = P_nx
-    P_p, _ = enforce_skin_clearance(P_p, T_p, V_breeches, VN_br, min_gap=0.0060, max_dist=0.055)
-    P_p, _ = enforce_skin_clearance(P_p, T_p, body_ctx.BP, body_ctx.VN, min_gap=0.0080, max_dist=0.055)
+    P_p, _ = enforce_skin_clearance(P_p, T_p, V_breeches, VN_br, min_gap=0.0070, max_dist=0.055, check_edges=False)
+    # Position-welded Laplacian smooth so center-back UV seam (col 0 vs col C_k) NEVER splits open!
+    P_p = _welded_laplacian_smooth(P_p, T_p, n_iters=2, alpha=0.42)
+    P_p, _ = enforce_skin_clearance(P_p, T_p, V_breeches, VN_br, min_gap=0.0070, max_dist=0.055, check_edges=False)
+    P_p, _ = enforce_skin_clearance(P_p, T_p, body_ctx.BP, body_ctx.VN, min_gap=0.0100, max_dist=0.055, check_edges=False)
+    if kilt_part.closed:
+        cols_uv = C_k + 1
+        P_grid = P_p.reshape(R_k, cols_uv, 3).copy()
+        seam_mid = 0.5 * (P_grid[:, 0, :] + P_grid[:, C_k, :])
+        P_grid[:, 0, :] = seam_mid
+        P_grid[:, C_k, :] = seam_mid
+        P_p = P_grid.reshape(-1, 3)
 
     if open_dorsal_tail:
         cols_uv = C_k + 1 if kilt_part.closed else C_k
@@ -1388,68 +1620,99 @@ def _mirror_mesh_x(P: np.ndarray, UV: np.ndarray, T: np.ndarray) -> Tuple[np.nda
     return P_m, N_m, UV.astype(np.float32).copy(), T_m
 
 
+def _extend_lame_shingle_overlap(P_in: np.ndarray, body_ctx: BodyContext) -> np.ndarray:
+    """Extend lower pauldron lames +2.4 cm upward along -u_arm so consecutive lames overlap like airtight roof shingles."""
+    P_out = P_in.astype(np.float64).copy()
+    sh = np.asarray(body_ctx.jpos["LeftArm"], dtype=np.float64)
+    el = np.asarray(body_ctx.jpos["LeftForeArm"], dtype=np.float64)
+    arm_vec = el - sh
+    arm_len = max(float(np.linalg.norm(arm_vec)), 1e-6)
+    u_arm = arm_vec / arm_len
+
+    t_arm = ((P_out - sh[None, :]) @ u_arm) / arm_len
+    t_mean = float(t_arm.mean())
+    t_min, t_max = float(t_arm.min()), float(t_arm.max())
+    if t_mean > 0.14 and (t_max - t_min) > 0.035:
+        # Upper half of each lame slides smoothly +2.4 cm under the lame/cop above it (ZERO horizontal slits!)
+        up_w = np.clip((t_max - t_arm) / max(t_max - t_min, 1e-4), 0.0, 1.0)
+        P_out -= (up_w * 0.024)[:, None] * u_arm[None, :]
+        # Slightly flare lower edge outward (+2.5 mm) so roof-shingle cascade clears inner lame cleanly
+        anchor = np.array([sh[0] - 0.035, sh[1] - 0.035, sh[2]], dtype=np.float64)
+        rad_v = P_out - anchor[None, :]
+        rad_u = rad_v / np.maximum(np.linalg.norm(rad_v, axis=1, keepdims=True), 1e-6)
+        dn_w = 1.0 - up_w
+        P_out += rad_u * (dn_w * 0.0025)[:, None]
+    return P_out
+
+
+def _seat_left_pauldron_assembly(
+    left_meshes: List[Tuple[np.ndarray, np.ndarray]],
+    V_host: Optional[np.ndarray],
+    body_ctx: BodyContext,
+    min_host_gap: float = 0.0040,
+    min_skin_gap: float = 0.0070,
+) -> List[Tuple[np.ndarray, np.ndarray]]:
+    """Seat an entire +X (Left) pauldron assembly (cop + haute-piece + lames) TOGETHER with ONE shared
+    thickness-preserving radial shift. Preserves 100% of the 4.4 mm solid double-walled shell thickness and
+    prevents cop and lames from separating into see-through horizontal gaps!
+    """
+    if not left_meshes:
+        return []
+    sh = np.asarray(body_ctx.jpos["LeftArm"], dtype=np.float64)
+    anchor = np.array([sh[0] - 0.035, sh[1] - 0.035, sh[2]], dtype=np.float64)
+
+    ext_pts = [_extend_lame_shingle_overlap(P_in, body_ctx) for P_in, _ in left_meshes]
+    P_all = np.vstack(ext_pts)
+    asm_dir = P_all.mean(axis=0) - anchor
+    u_rad = asm_dir / max(float(np.linalg.norm(asm_dir)), 1e-6)
+
+    # Single shared host clearance shift for the whole assembly (lames stay locked to cop!)
+    shift_tot = 0.0
+    if V_host is not None and len(V_host) > 0:
+        hm = (V_host[:, 0] > sh[0] - 0.14) & (V_host[:, 1] > sh[1] - 0.24)
+        Vh = V_host[hm] if np.any(hm) else V_host
+        htree = cKDTree(Vh)
+        d_h, nn_h = htree.query(P_all)
+        near_h = d_h < 0.034
+        if np.any(near_h):
+            r_loc = P_all[near_h] - anchor[None, :]
+            r_loc /= np.maximum(np.linalg.norm(r_loc, axis=1, keepdims=True), 1e-6)
+            clr_h = ((P_all[near_h] - Vh[nn_h[near_h]]) * r_loc).sum(axis=1)
+            worst_h = float(np.percentile(clr_h, 4))
+            if worst_h < min_host_gap:
+                shift_tot = max(shift_tot, min(min_host_gap - worst_h, 0.016))
+
+    # Single shared skin clearance shift (never per-vertex crushing!)
+    P_chk = (P_all + u_rad[None, :] * shift_tot).astype(np.float32)
+    d_s, nn_s = body_ctx.tree.query(P_chk)
+    near_s = d_s < 0.045
+    if np.any(near_s):
+        clr_s = ((P_chk[near_s] - body_ctx.BP[nn_s[near_s]]) * body_ctx.VN[nn_s[near_s]]).sum(axis=1)
+        worst_s = float(clr_s.min())
+        if worst_s < min_skin_gap:
+            shift_tot += min(min_skin_gap - worst_s + 0.001, 0.018)
+
+    results: List[Tuple[np.ndarray, np.ndarray]] = []
+    for P_e, (_, T_in) in zip(ext_pts, left_meshes):
+        P_f = (P_e + u_rad[None, :] * shift_tot).astype(np.float32)
+        N_f = compute_smooth_normals(P_f, T_in)
+        results.append((P_f, N_f))
+    return results
+
+
 def _seat_single_left_pauldron(
     P_in: np.ndarray,
     T_in: np.ndarray,
     V_host: Optional[np.ndarray],
     body_ctx: BodyContext,
-    min_host_gap: float = 0.0045,
+    min_host_gap: float = 0.0040,
     min_skin_gap: float = 0.0070,
-    max_skin_offset: float = 0.036,
+    max_skin_offset: float = 0.042,
 ) -> Tuple[np.ndarray, np.ndarray]:
-    """Seat a canonical +X (Left) pauldron dome/lame radially from the LeftArm joint (zero sideways normal explosions!)."""
-    P_out = P_in.astype(np.float64).copy()
-    sh = np.asarray(body_ctx.jpos["LeftArm"], dtype=np.float64)
-    # Shoulder radial anchor slightly medial & below the shoulder joint so push vectors radiate smoothly over the deltoid dome
-    anchor = np.array([sh[0] - 0.035, sh[1] - 0.035, sh[2]], dtype=np.float64)
-
-    def _radial_dir(pts: np.ndarray) -> np.ndarray:
-        v = pts - anchor[None, :]
-        vn = np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-6)
-        return v / vn
-
-    # 1. Push strictly radially outside V_host (cuirass or coat cloth) without ever launching sideways wings
-    if V_host is not None and len(V_host) > 0:
-        # Restrict host cloud to +X shoulder zone
-        hm = (V_host[:, 0] > sh[0] - 0.14) & (V_host[:, 1] > sh[1] - 0.22)
-        Vh = V_host[hm] if np.any(hm) else V_host
-        htree = cKDTree(Vh)
-        for _ in range(3):
-            r_hat = _radial_dir(P_out)
-            d_h, nn_h = htree.query(P_out)
-            # Signed radial clearance over nearest host point
-            clr = ((P_out - Vh[nn_h]) * r_hat).sum(axis=1)
-            need = (d_h < 0.042) & (clr < min_host_gap)
-            if not np.any(need):
-                break
-            step = np.minimum(min_host_gap - clr[need], 0.014)
-            P_out[need] += r_hat[need] * step[:, None]
-
-    # 2. Clamp any stray outlier > max_skin_offset smoothly back toward shoulder skin
-    d_sk, nn_sk = body_ctx.tree.query(P_out.astype(np.float32))
-    far = d_sk > max_skin_offset
-    if np.any(far):
-        v_s = P_out[far] - body_ctx.BP[nn_sk[far]]
-        vl = np.maximum(np.linalg.norm(v_s, axis=1, keepdims=True), 1e-6)
-        P_out[far] = body_ctx.BP[nn_sk[far]] + (v_s / vl) * (max_skin_offset - 0.002)
-
-    # 3. Gentle 2-pass Laplacian smooth preserving dome edges + final radial skin clearance
-    adj: List[List[int]] = [[] for _ in range(len(P_out))]
-    for a, b, c in T_in:
-        ia, ib, ic = int(a), int(b), int(c)
-        adj[ia].extend((ib, ic))
-        adj[ib].extend((ia, ic))
-        adj[ic].extend((ia, ib))
-    for _ in range(2):
-        P_nx = P_out.copy()
-        for vi, nbs in enumerate(adj):
-            if nbs:
-                P_nx[vi] = 0.65 * P_out[vi] + 0.35 * P_out[nbs].mean(axis=0)
-        P_out = P_nx
-
-    P_f, _ = enforce_skin_clearance(P_out.astype(np.float32), T_in, body_ctx.BP, body_ctx.VN, min_gap=min_skin_gap, max_dist=0.055)
-    N_f = compute_smooth_normals(P_f, T_in)
-    return P_f, N_f
+    """Single-part convenience wrapper over `_seat_left_pauldron_assembly`."""
+    return _seat_left_pauldron_assembly(
+        [(P_in, T_in)], V_host, body_ctx, min_host_gap=min_host_gap, min_skin_gap=min_skin_gap
+    )[0]
 
 
 def snug_pauldrons_over_cloth(
@@ -1461,17 +1724,20 @@ def snug_pauldrons_over_cloth(
     min_cloth_gap: float = 0.0035,
     min_skin_gap: float = 0.0075,
 ) -> List[Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]]:
-    """Seat sculpted `forged_pauldrons` snugly onto an underlying coat/tunic with exact ±X bilateral symmetry."""
-    out: List[Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]] = []
+    """Seat sculpted `forged_pauldrons` snugly onto an underlying coat/tunic as ONE cohesive assembly with exact ±X symmetry."""
+    left_records: List[Tuple[np.ndarray, np.ndarray, np.ndarray]] = []
     for pt in pauldron_parts:
         if pt is None or getattr(pt, "P", None) is None:
             continue
-        P_p, N_p, UV_p, T_p = part_to_gl_mesh(pt)
+        P_p, _, UV_p, T_p = part_to_gl_mesh(pt)
         if float(P_p[:, 0].mean()) < 0.0:
-            continue  # Mirror cleanly from the canonical +X (Left) side!
-        P_L, N_L = _seat_single_left_pauldron(
-            P_p, T_p, P_cloth, body_ctx, min_host_gap=min_cloth_gap, min_skin_gap=min_skin_gap, max_skin_offset=0.036
-        )
+            continue
+        left_records.append((P_p, UV_p, T_p))
+    seated = _seat_left_pauldron_assembly(
+        [(r[0], r[2]) for r in left_records], P_cloth, body_ctx, min_host_gap=min_cloth_gap, min_skin_gap=min_skin_gap
+    )
+    out: List[Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]] = []
+    for (_, UV_p, T_p), (P_L, N_L) in zip(left_records, seated):
         out.append((P_L, N_L, UV_p, T_p))
         out.append(_mirror_mesh_x(P_L, UV_p, T_p))
     return out
@@ -1492,21 +1758,8 @@ def clamp_upper_armor_spikes(
         v_dir = P_out[spike] - body_ctx.BP[nn_b[spike]]
         v_len = np.maximum(np.linalg.norm(v_dir, axis=1, keepdims=True), 1e-6)
         P_out[spike] = body_ctx.BP[nn_b[spike]] + (v_dir / v_len) * (max_body_offset - 0.002)
-        adj: List[List[int]] = [[] for _ in range(len(P_out))]
-        for a, b, c in T_p:
-            ia, ib, ic = int(a), int(b), int(c)
-            adj[ia].extend((ib, ic))
-            adj[ib].extend((ia, ic))
-            adj[ic].extend((ia, ib))
-        sp_idxs = np.nonzero(spike)[0]
-        for _ in range(3):
-            P_next = P_out.copy()
-            for vi in sp_idxs:
-                nbs = adj[vi]
-                if nbs:
-                    P_next[vi] = 0.45 * P_out[vi] + 0.55 * P_out[nbs].mean(axis=0)
-            P_out = P_next
-        P_out, _ = enforce_skin_clearance(P_out, T_p, body_ctx.BP, body_ctx.VN, min_gap=min_skin_gap, max_dist=0.055)
+        P_out = _welded_laplacian_smooth(P_out, T_p, active_mask=spike, n_iters=3, alpha=0.50)
+        P_out, _ = enforce_skin_clearance(P_out, T_p, body_ctx.BP, body_ctx.VN, min_gap=min_skin_gap, max_dist=0.055, check_edges=False)
     return P_out
 
 
@@ -1518,14 +1771,13 @@ def fit_forged_pauldrons_over_cuirass(
     body_ctx: BodyContext,
     min_cuir_gap: float = 0.0045,
     min_skin_gap: float = 0.0070,
-    max_body_offset: float = 0.036,
+    max_body_offset: float = 0.042,
 ) -> Tuple[np.ndarray, np.ndarray]:
     """Seat a single forged armor pauldron cleanly outside cuirass+gorget (0 sideways explosions)."""
     if float(P_p[:, 0].mean()) >= 0.0:
         return _seat_single_left_pauldron(
             P_p, T_p, V_cuir, body_ctx, min_host_gap=min_cuir_gap, min_skin_gap=min_skin_gap, max_skin_offset=max_body_offset
         )
-    # Mirror right-side query onto canonical +X side, seat, and mirror back!
     P_flip = P_p.copy()
     P_flip[:, 0] *= -1.0
     T_flip = T_p[:, [0, 2, 1]]
@@ -1544,20 +1796,23 @@ def fit_forged_pauldrons_symmetric(
     body_ctx: BodyContext,
     min_cuir_gap: float = 0.0045,
     min_skin_gap: float = 0.0070,
-    max_skin_offset: float = 0.036,
+    max_skin_offset: float = 0.042,
 ) -> List[Tuple[str, np.ndarray, np.ndarray, np.ndarray, np.ndarray]]:
-    """Build 100% bit-for-bit bilaterally symmetric forged armor pauldrons (canonical +X mirrored cleanly to -X)."""
-    out: List[Tuple[str, np.ndarray, np.ndarray, np.ndarray, np.ndarray]] = []
+    """Build 100% bit-for-bit bilaterally symmetric cohesive forged armor pauldrons (canonical +X assembly mirrored to -X)."""
+    left_records: List[Tuple[str, np.ndarray, np.ndarray, np.ndarray]] = []
     for pt in paul_parts:
         if pt is None or getattr(pt, "P", None) is None:
             continue
         fab = str((pt.paint or {}).get("fabric", ""))
-        P_p, N_p, UV_p, T_p = part_to_gl_mesh(pt)
+        P_p, _, UV_p, T_p = part_to_gl_mesh(pt)
         if float(P_p[:, 0].mean()) < 0.0:
             continue
-        P_L, N_L = _seat_single_left_pauldron(
-            P_p, T_p, V_cuir, body_ctx, min_host_gap=min_cuir_gap, min_skin_gap=min_skin_gap, max_skin_offset=max_skin_offset
-        )
+        left_records.append((fab, P_p, UV_p, T_p))
+    seated = _seat_left_pauldron_assembly(
+        [(r[1], r[3]) for r in left_records], V_cuir, body_ctx, min_host_gap=min_cuir_gap, min_skin_gap=min_skin_gap
+    )
+    out: List[Tuple[str, np.ndarray, np.ndarray, np.ndarray, np.ndarray]] = []
+    for (fab, _, UV_p, T_p), (P_L, N_L) in zip(left_records, seated):
         out.append((fab, P_L, N_L, UV_p, T_p))
         P_R, N_R, UV_R, T_R = _mirror_mesh_x(P_L, UV_p, T_p)
         out.append((fab, P_R, N_R, UV_R, T_R))
