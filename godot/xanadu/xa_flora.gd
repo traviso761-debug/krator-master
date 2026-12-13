@@ -3487,17 +3487,15 @@ func _compute_staged_lattice(centre: Vector2) -> Dictionary:
 				continue
 			var u_cg := KRand.unit(KRand.mix32(h + 6))
 			var sc_c := lerpf(0.48, 0.74, u_cg / 0.28) if u_cg < 0.28 else (lerpf(0.78, 1.10, (u_cg - 0.28) / 0.46) if u_cg < 0.74 else lerpf(1.12, 1.42, (u_cg - 0.74) / 0.26))
+			# the Opal stations' floor species keep their pages' own size (their instances' median scale), a narrower spread
+			if (by_species[sp] as Dictionary).has("ug_scale"):
+				sc_c = float(by_species[sp]["ug_scale"]) * lerpf(0.8, 1.2, u_cg)
 			var r_ug_pad := 0.45 * sc_c if sp == "xa_boulder" else (0.72 * sc_c)
 			if _excl_blocked(excl_bins, x, z, r_ug_pad, true):
 				continue
 			var pkey: String = keys[int(KRand.unit(KRand.mix32(h + 5)) * keys.size()) % keys.size()]
 			if not out.has(pkey):
 				out[pkey] = PackedFloat32Array()
-			var u_cg := KRand.unit(KRand.mix32(h + 6))
-			var sc_c := lerpf(0.48, 0.74, u_cg / 0.28) if u_cg < 0.28 else (lerpf(0.78, 1.10, (u_cg - 0.28) / 0.46) if u_cg < 0.74 else lerpf(1.12, 1.42, (u_cg - 0.74) / 0.26))
-			# the Opal stations' floor species keep their pages' own size (their instances' median scale), a narrower spread
-			if (by_species[sp] as Dictionary).has("ug_scale"):
-				sc_c = float(by_species[sp]["ug_scale"]) * lerpf(0.8, 1.2, u_cg)
 			if sp.begins_with("op") or sp.begins_with("ov_"):
 				opal_tally[sp] = int(opal_tally.get(sp, 0)) + 1
 			elif sp.begins_with("gh_"):

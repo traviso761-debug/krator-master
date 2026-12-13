@@ -167,7 +167,7 @@ func _run_all() -> void:
 	var mf_raw := FileAccess.get_file_as_string("res://data/biome-testbed/manifest.json")
 	var mf := JSON.parse_string(mf_raw) as Dictionary
 	var biomes: Array = mf.get("biomes", [])
-	_check(biomes.size() == 72, "Manifest has 72 biomes", "got %d" % biomes.size())
+	_check(biomes.size() >= 72, "Manifest has at least 72 biomes (later waves add more)", "got %d" % biomes.size())
 	var total_st := 0
 	var prev_nm := ""
 	var sort_ok := true
@@ -179,7 +179,7 @@ func _run_all() -> void:
 		prev_nm = nm
 		total_st += (b.get("stations", []) as Array).size()
 	_check(sort_ok, "Manifest biomes sorted strictly A -> Z by display name")
-	_check(total_st == 369, "Manifest has 369 total stations", "got %d" % total_st)
+	_check(total_st >= 369, "Manifest has at least 369 total stations", "got %d" % total_st)
 
 	var packed := load("res://biome_testbed.tscn") as PackedScene
 	var host := packed.instantiate() as Node3D
