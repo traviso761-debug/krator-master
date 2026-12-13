@@ -4,7 +4,7 @@
   "build.py": {
    "inputs": {
     "biomes/ancientsvalley/KNOWN_ISSUES.md": "c823b764a2485fd1f69a3c3aa558c6faed60de7898d968c18c4082a76898231f",
-    "biomes/ancientsvalley/PORT.md": "a647547ad2b36cfb3229fbaf68752fbe3f5c6da028281c3c952125dd50168fa2",
+    "biomes/ancientsvalley/PORT.md": "a089601223a0391e6e305c0f8cd778fcdc0dd20705289d1c2a57c2fce5b8308b",
     "biomes/ancientsvalley/build.py": "95e727e21e64d826e0627471b78e3a4d5aacfc1b6baf28dd778561fba013f59b",
     "biomes/ancientsvalley/page-packs.json": "edf6b7fb7b578c127b728ab3132279a1e8d9f558e915224fcbadb3de09c3e083",
     "biomes/ancientsvalley/region/station-overlook.json": "e8dce9536af165c67b4fbae3b4f21e825e46a57f1c1de052a3646446d2304715",
@@ -462,7 +462,7 @@
   "build.py --station stilled": {
    "inputs": {
     "biomes/ancientsvalley/KNOWN_ISSUES.md": "c823b764a2485fd1f69a3c3aa558c6faed60de7898d968c18c4082a76898231f",
-    "biomes/ancientsvalley/PORT.md": "a647547ad2b36cfb3229fbaf68752fbe3f5c6da028281c3c952125dd50168fa2",
+    "biomes/ancientsvalley/PORT.md": "a089601223a0391e6e305c0f8cd778fcdc0dd20705289d1c2a57c2fce5b8308b",
     "biomes/ancientsvalley/build.py": "95e727e21e64d826e0627471b78e3a4d5aacfc1b6baf28dd778561fba013f59b",
     "biomes/ancientsvalley/page-packs.json": "edf6b7fb7b578c127b728ab3132279a1e8d9f558e915224fcbadb3de09c3e083",
     "biomes/ancientsvalley/region/station-stilled.json": "46d788d808cfb3ad09d609e39bab9c135e17af12c4d623c3da1668ca36fcab07",
@@ -901,7 +901,7 @@
   "build.py --station terraces": {
    "inputs": {
     "biomes/ancientsvalley/KNOWN_ISSUES.md": "c823b764a2485fd1f69a3c3aa558c6faed60de7898d968c18c4082a76898231f",
-    "biomes/ancientsvalley/PORT.md": "a647547ad2b36cfb3229fbaf68752fbe3f5c6da028281c3c952125dd50168fa2",
+    "biomes/ancientsvalley/PORT.md": "a089601223a0391e6e305c0f8cd778fcdc0dd20705289d1c2a57c2fce5b8308b",
     "biomes/ancientsvalley/build.py": "95e727e21e64d826e0627471b78e3a4d5aacfc1b6baf28dd778561fba013f59b",
     "biomes/ancientsvalley/page-packs.json": "edf6b7fb7b578c127b728ab3132279a1e8d9f558e915224fcbadb3de09c3e083",
     "biomes/ancientsvalley/region/station-terraces.json": "2093548870cd773348ca913c6d0544332893da3f8468c9c467af361632423fad",
@@ -1178,8 +1178,8 @@
     "kits/ancients/tex/white.rough.webp": "f37b360b881a590c030870f69a1da83031e7aaa8301284ff6e239357bd3e6299",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
-    "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
+    "kits/crops/src/22-crop-material.js": "b3ef96818701d181c12f26da7c50bd51f0f1dd94216ad7f5a5ea5faa2c92dfc0",
+    "kits/crops/src/40-crop-query.js": "59d6a2c682080c0d37a61ded16e48aa87dc6f68cc0b65de7ae5f49ceec397002",
     "kits/crops/tex/card_broadleaf.albedo.webp": "beaf1dd1e53ffbe5e12a2e6f573574b8b117cc2a482caa3487b4cc24a1052982",
     "kits/crops/tex/card_crop.albedo.webp": "e4b75e0f2c84e37527d3f69f0945b9f6da449f860ede6794923232ef776cf936",
     "kits/crops/tex/card_crop_annatto.albedo.webp": "ecf2145165eb3e6ec5bcc383dd6d74de8d9bd514d6efc7f6d0a8b84a7600414b",
@@ -1338,7 +1338,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ancientsvalley/dist/ancientsvalley-terraces.html": "d4aa82f6cf55d5e7ae5020d6ad3d1aa9b41ad5042b80d187641e4d877b6c8ae8",
+    "biomes/ancientsvalley/dist/ancientsvalley-terraces.html": "37c6d79f345ea332b20af5251b6cce539285f7fbed3b8d8d245d4d6e826df249",
     "biomes/ancientsvalley/dist/ancientsvalley-terraces.tex.ancient-transit.js": "ac2266239926018877f94b9832d65543857bbdc4cc35fbbd043e6ea7124416b1",
     "biomes/ancientsvalley/dist/ancientsvalley-terraces.tex.ancients.js": "d8185a3f644648407e1591d4a39ccc1d40a7f1652e040ffef0dd3f97ee4304f9",
     "biomes/ancientsvalley/dist/ancientsvalley-terraces.tex.ancientsvalley.js": "e2aab05428ca3f93aa6b773508b4ed8e11f3bd162fc64296a90b97f47ed4d05f",
@@ -1348,7 +1348,7 @@
     "biomes/ancientsvalley/dist/ancientsvalley-terraces.tex.swlowlands.js": "aa765c47889544240c4c7d6099811a8112e9338addc27c95e759211d120da4bb"
    },
    "outputs_raw": {
-    "biomes/ancientsvalley/dist/ancientsvalley-terraces.html": "d4aa82f6cf55d5e7ae5020d6ad3d1aa9b41ad5042b80d187641e4d877b6c8ae8",
+    "biomes/ancientsvalley/dist/ancientsvalley-terraces.html": "37c6d79f345ea332b20af5251b6cce539285f7fbed3b8d8d245d4d6e826df249",
     "biomes/ancientsvalley/dist/ancientsvalley-terraces.tex.ancient-transit.js": "ac2266239926018877f94b9832d65543857bbdc4cc35fbbd043e6ea7124416b1",
     "biomes/ancientsvalley/dist/ancientsvalley-terraces.tex.ancients.js": "d8185a3f644648407e1591d4a39ccc1d40a7f1652e040ffef0dd3f97ee4304f9",
     "biomes/ancientsvalley/dist/ancientsvalley-terraces.tex.ancientsvalley.js": "e2aab05428ca3f93aa6b773508b4ed8e11f3bd162fc64296a90b97f47ed4d05f",
@@ -1361,7 +1361,7 @@
   "build.py --station yards": {
    "inputs": {
     "biomes/ancientsvalley/KNOWN_ISSUES.md": "c823b764a2485fd1f69a3c3aa558c6faed60de7898d968c18c4082a76898231f",
-    "biomes/ancientsvalley/PORT.md": "a647547ad2b36cfb3229fbaf68752fbe3f5c6da028281c3c952125dd50168fa2",
+    "biomes/ancientsvalley/PORT.md": "a089601223a0391e6e305c0f8cd778fcdc0dd20705289d1c2a57c2fce5b8308b",
     "biomes/ancientsvalley/build.py": "95e727e21e64d826e0627471b78e3a4d5aacfc1b6baf28dd778561fba013f59b",
     "biomes/ancientsvalley/page-packs.json": "edf6b7fb7b578c127b728ab3132279a1e8d9f558e915224fcbadb3de09c3e083",
     "biomes/ancientsvalley/region/station-yards.json": "8b39595ec640f3b057d3405d7fcb5891a5008e9138c586f92331bc2e7d1f49fd",

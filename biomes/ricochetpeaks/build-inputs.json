@@ -175,8 +175,8 @@
     "core/water/geyser/52b-core-water-geyser-draw.js": "2e403145a06bf9b7a06fe4a5e6831d3ae0724a8eba1fbb21b4039ab2ae6cfd3e",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
-    "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
+    "kits/crops/src/22-crop-material.js": "b3ef96818701d181c12f26da7c50bd51f0f1dd94216ad7f5a5ea5faa2c92dfc0",
+    "kits/crops/src/40-crop-query.js": "59d6a2c682080c0d37a61ded16e48aa87dc6f68cc0b65de7ae5f49ceec397002",
     "kits/resources/src/42r-res-ore.js": "a07d772f7dc72bfde527cc3f4c8050685b4eab577e504b5c26a4913d61828b14",
     "kits/resources/src/45r-res-field.js": "ca8bf0860266e0eef84783236767da2b4758be920bd26e7aef63c1f8447440ab",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
@@ -190,11 +190,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ricochetpeaks/dist/ricochetpeaks.html": "8fab8fa3cc9348d50c98495820397ffba389b907d595f5f02de6e84ded667b52",
+    "biomes/ricochetpeaks/dist/ricochetpeaks.html": "b1617942a9036859cd28dbe894f46b33a03c9e0f95c4c47e7f8c6abb8c1b2877",
     "biomes/ricochetpeaks/dist/ricochetpeaks.tex.ricochetpeaks.js": "1db8640582ebc7c868f209e253c398df1e75242f172e2eda24ad220372e9574c"
    },
    "outputs_raw": {
-    "biomes/ricochetpeaks/dist/ricochetpeaks.html": "8fab8fa3cc9348d50c98495820397ffba389b907d595f5f02de6e84ded667b52",
+    "biomes/ricochetpeaks/dist/ricochetpeaks.html": "b1617942a9036859cd28dbe894f46b33a03c9e0f95c4c47e7f8c6abb8c1b2877",
     "biomes/ricochetpeaks/dist/ricochetpeaks.tex.ricochetpeaks.js": "1db8640582ebc7c868f209e253c398df1e75242f172e2eda24ad220372e9574c"
    }
   },
@@ -373,8 +373,8 @@
     "core/water/geyser/52b-core-water-geyser-draw.js": "2e403145a06bf9b7a06fe4a5e6831d3ae0724a8eba1fbb21b4039ab2ae6cfd3e",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
-    "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
+    "kits/crops/src/22-crop-material.js": "b3ef96818701d181c12f26da7c50bd51f0f1dd94216ad7f5a5ea5faa2c92dfc0",
+    "kits/crops/src/40-crop-query.js": "59d6a2c682080c0d37a61ded16e48aa87dc6f68cc0b65de7ae5f49ceec397002",
     "kits/resources/src/42r-res-ore.js": "a07d772f7dc72bfde527cc3f4c8050685b4eab577e504b5c26a4913d61828b14",
     "kits/resources/src/45r-res-field.js": "ca8bf0860266e0eef84783236767da2b4758be920bd26e7aef63c1f8447440ab",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
@@ -388,11 +388,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ricochetpeaks/dist/ricochetpeaks-glasssheet.html": "ffe70a2fe2efe1dc934d2f0902e3a17a798704f858e3efe31acff66db9895316",
+    "biomes/ricochetpeaks/dist/ricochetpeaks-glasssheet.html": "0495e33f8db518be28c0748f1998f439143b3016730e3581d1236999e1e05593",
     "biomes/ricochetpeaks/dist/ricochetpeaks-glasssheet.tex.ricochetpeaks.js": "763cb16e33550cacabc37ba08e082c24cf223babec1b9a7130fb2e48f139ef45"
    },
    "outputs_raw": {
-    "biomes/ricochetpeaks/dist/ricochetpeaks-glasssheet.html": "ffe70a2fe2efe1dc934d2f0902e3a17a798704f858e3efe31acff66db9895316",
+    "biomes/ricochetpeaks/dist/ricochetpeaks-glasssheet.html": "0495e33f8db518be28c0748f1998f439143b3016730e3581d1236999e1e05593",
     "biomes/ricochetpeaks/dist/ricochetpeaks-glasssheet.tex.ricochetpeaks.js": "763cb16e33550cacabc37ba08e082c24cf223babec1b9a7130fb2e48f139ef45"
    }
   },
@@ -554,8 +554,8 @@
     "core/water/geyser/52b-core-water-geyser-draw.js": "2e403145a06bf9b7a06fe4a5e6831d3ae0724a8eba1fbb21b4039ab2ae6cfd3e",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
-    "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
+    "kits/crops/src/22-crop-material.js": "b3ef96818701d181c12f26da7c50bd51f0f1dd94216ad7f5a5ea5faa2c92dfc0",
+    "kits/crops/src/40-crop-query.js": "59d6a2c682080c0d37a61ded16e48aa87dc6f68cc0b65de7ae5f49ceec397002",
     "kits/resources/src/42r-res-ore.js": "a07d772f7dc72bfde527cc3f4c8050685b4eab577e504b5c26a4913d61828b14",
     "kits/resources/src/45r-res-field.js": "ca8bf0860266e0eef84783236767da2b4758be920bd26e7aef63c1f8447440ab",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
@@ -569,11 +569,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ricochetpeaks/dist/ricochetpeaks-highbowl.html": "14604986e901a7f68c5de3fc1a65bcccca5e79367b44dd3489fef0e45a9a76be",
+    "biomes/ricochetpeaks/dist/ricochetpeaks-highbowl.html": "d0569c691581e59b66696b621602ba0b59fba886334164cdb50f5dd4fcf6381e",
     "biomes/ricochetpeaks/dist/ricochetpeaks-highbowl.tex.ricochetpeaks.js": "754976dd5dd91155753be4744c0e02df1c084f32b81f46567922dcb6cb904e2b"
    },
    "outputs_raw": {
-    "biomes/ricochetpeaks/dist/ricochetpeaks-highbowl.html": "14604986e901a7f68c5de3fc1a65bcccca5e79367b44dd3489fef0e45a9a76be",
+    "biomes/ricochetpeaks/dist/ricochetpeaks-highbowl.html": "d0569c691581e59b66696b621602ba0b59fba886334164cdb50f5dd4fcf6381e",
     "biomes/ricochetpeaks/dist/ricochetpeaks-highbowl.tex.ricochetpeaks.js": "754976dd5dd91155753be4744c0e02df1c084f32b81f46567922dcb6cb904e2b"
    }
   },
@@ -749,8 +749,8 @@
     "core/water/geyser/52b-core-water-geyser-draw.js": "2e403145a06bf9b7a06fe4a5e6831d3ae0724a8eba1fbb21b4039ab2ae6cfd3e",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
-    "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
+    "kits/crops/src/22-crop-material.js": "b3ef96818701d181c12f26da7c50bd51f0f1dd94216ad7f5a5ea5faa2c92dfc0",
+    "kits/crops/src/40-crop-query.js": "59d6a2c682080c0d37a61ded16e48aa87dc6f68cc0b65de7ae5f49ceec397002",
     "kits/resources/src/42r-res-ore.js": "a07d772f7dc72bfde527cc3f4c8050685b4eab577e504b5c26a4913d61828b14",
     "kits/resources/src/45r-res-field.js": "ca8bf0860266e0eef84783236767da2b4758be920bd26e7aef63c1f8447440ab",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
@@ -764,11 +764,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ricochetpeaks/dist/ricochetpeaks-notch.html": "4d05c9160a4e10c3c21f27665a4783bc1306d026cfe430a4b89ed2097c72bb95",
+    "biomes/ricochetpeaks/dist/ricochetpeaks-notch.html": "810317cc50f252d9de3b3f2e586349cf7cf58b55c4d012b854b05e455d142c96",
     "biomes/ricochetpeaks/dist/ricochetpeaks-notch.tex.ricochetpeaks.js": "fc137618f6d6cb6d47d47601676adb8596f22c6f6fd55dcb195e34dd0a17767c"
    },
    "outputs_raw": {
-    "biomes/ricochetpeaks/dist/ricochetpeaks-notch.html": "4d05c9160a4e10c3c21f27665a4783bc1306d026cfe430a4b89ed2097c72bb95",
+    "biomes/ricochetpeaks/dist/ricochetpeaks-notch.html": "810317cc50f252d9de3b3f2e586349cf7cf58b55c4d012b854b05e455d142c96",
     "biomes/ricochetpeaks/dist/ricochetpeaks-notch.tex.ricochetpeaks.js": "fc137618f6d6cb6d47d47601676adb8596f22c6f6fd55dcb195e34dd0a17767c"
    }
   },
@@ -946,8 +946,8 @@
     "core/water/geyser/52b-core-water-geyser-draw.js": "2e403145a06bf9b7a06fe4a5e6831d3ae0724a8eba1fbb21b4039ab2ae6cfd3e",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
-    "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
+    "kits/crops/src/22-crop-material.js": "b3ef96818701d181c12f26da7c50bd51f0f1dd94216ad7f5a5ea5faa2c92dfc0",
+    "kits/crops/src/40-crop-query.js": "59d6a2c682080c0d37a61ded16e48aa87dc6f68cc0b65de7ae5f49ceec397002",
     "kits/resources/src/42r-res-ore.js": "a07d772f7dc72bfde527cc3f4c8050685b4eab577e504b5c26a4913d61828b14",
     "kits/resources/src/45r-res-field.js": "ca8bf0860266e0eef84783236767da2b4758be920bd26e7aef63c1f8447440ab",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
@@ -961,11 +961,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ricochetpeaks/dist/ricochetpeaks.html": "8fab8fa3cc9348d50c98495820397ffba389b907d595f5f02de6e84ded667b52",
+    "biomes/ricochetpeaks/dist/ricochetpeaks.html": "b1617942a9036859cd28dbe894f46b33a03c9e0f95c4c47e7f8c6abb8c1b2877",
     "biomes/ricochetpeaks/dist/ricochetpeaks.tex.ricochetpeaks.js": "1db8640582ebc7c868f209e253c398df1e75242f172e2eda24ad220372e9574c"
    },
    "outputs_raw": {
-    "biomes/ricochetpeaks/dist/ricochetpeaks.html": "8fab8fa3cc9348d50c98495820397ffba389b907d595f5f02de6e84ded667b52",
+    "biomes/ricochetpeaks/dist/ricochetpeaks.html": "b1617942a9036859cd28dbe894f46b33a03c9e0f95c4c47e7f8c6abb8c1b2877",
     "biomes/ricochetpeaks/dist/ricochetpeaks.tex.ricochetpeaks.js": "1db8640582ebc7c868f209e253c398df1e75242f172e2eda24ad220372e9574c"
    }
   },
@@ -1148,8 +1148,8 @@
     "core/water/geyser/52b-core-water-geyser-draw.js": "2e403145a06bf9b7a06fe4a5e6831d3ae0724a8eba1fbb21b4039ab2ae6cfd3e",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
-    "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
+    "kits/crops/src/22-crop-material.js": "b3ef96818701d181c12f26da7c50bd51f0f1dd94216ad7f5a5ea5faa2c92dfc0",
+    "kits/crops/src/40-crop-query.js": "59d6a2c682080c0d37a61ded16e48aa87dc6f68cc0b65de7ae5f49ceec397002",
     "kits/resources/src/42r-res-ore.js": "a07d772f7dc72bfde527cc3f4c8050685b4eab577e504b5c26a4913d61828b14",
     "kits/resources/src/45r-res-field.js": "ca8bf0860266e0eef84783236767da2b4758be920bd26e7aef63c1f8447440ab",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
@@ -1163,11 +1163,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ricochetpeaks/dist/ricochetpeaks-vents.html": "8b22695477a57d3546024dd7bdefc67c036bff4d3db2dbbc51e67a5cc4d9a470",
+    "biomes/ricochetpeaks/dist/ricochetpeaks-vents.html": "3d2a9c387fde01249ef7aacc3b9e88a464d3902f22ee276d0aa740dec92996f4",
     "biomes/ricochetpeaks/dist/ricochetpeaks-vents.tex.ricochetpeaks.js": "d8bcdcd885bca7ab9149faface4cff94a3e9eec823ad5d9bbb1c8260d1caab9d"
    },
    "outputs_raw": {
-    "biomes/ricochetpeaks/dist/ricochetpeaks-vents.html": "8b22695477a57d3546024dd7bdefc67c036bff4d3db2dbbc51e67a5cc4d9a470",
+    "biomes/ricochetpeaks/dist/ricochetpeaks-vents.html": "3d2a9c387fde01249ef7aacc3b9e88a464d3902f22ee276d0aa740dec92996f4",
     "biomes/ricochetpeaks/dist/ricochetpeaks-vents.tex.ricochetpeaks.js": "d8bcdcd885bca7ab9149faface4cff94a3e9eec823ad5d9bbb1c8260d1caab9d"
    }
   }

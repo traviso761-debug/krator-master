@@ -189,8 +189,8 @@
     "core/water/geyser/52b-core-water-geyser-draw.js": "2e403145a06bf9b7a06fe4a5e6831d3ae0724a8eba1fbb21b4039ab2ae6cfd3e",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
-    "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
+    "kits/crops/src/22-crop-material.js": "b3ef96818701d181c12f26da7c50bd51f0f1dd94216ad7f5a5ea5faa2c92dfc0",
+    "kits/crops/src/40-crop-query.js": "59d6a2c682080c0d37a61ded16e48aa87dc6f68cc0b65de7ae5f49ceec397002",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
@@ -202,10 +202,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/arachnoids/dist/arachnoids.html": "a7df7631d6317bca5f80e7887485778e8a279efaae80cf10a0e3090c6ca7f491"
+    "biomes/arachnoids/dist/arachnoids.html": "c0091f05389c82102fb3e05dcff5d0ba2f51c8fd15ae9b90ed604aae82dfec6f"
    },
    "outputs_raw": {
-    "biomes/arachnoids/dist/arachnoids.html": "a7df7631d6317bca5f80e7887485778e8a279efaae80cf10a0e3090c6ca7f491"
+    "biomes/arachnoids/dist/arachnoids.html": "c0091f05389c82102fb3e05dcff5d0ba2f51c8fd15ae9b90ed604aae82dfec6f"
    }
   },
   "build.py --station frostrim": {
@@ -363,8 +363,8 @@
     "core/water/geyser/52b-core-water-geyser-draw.js": "2e403145a06bf9b7a06fe4a5e6831d3ae0724a8eba1fbb21b4039ab2ae6cfd3e",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
-    "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
+    "kits/crops/src/22-crop-material.js": "b3ef96818701d181c12f26da7c50bd51f0f1dd94216ad7f5a5ea5faa2c92dfc0",
+    "kits/crops/src/40-crop-query.js": "59d6a2c682080c0d37a61ded16e48aa87dc6f68cc0b65de7ae5f49ceec397002",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
@@ -376,10 +376,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/arachnoids/dist/arachnoids-frostrim.html": "a24104fe863f82cc914ac8a14a6b567d04e3e36b8eec0a2ed0adca572006d2a3"
+    "biomes/arachnoids/dist/arachnoids-frostrim.html": "6da6be4a0ffdb010e697ae6093aef256565deda75a783922cf1658aac9fd8e5d"
    },
    "outputs_raw": {
-    "biomes/arachnoids/dist/arachnoids-frostrim.html": "a24104fe863f82cc914ac8a14a6b567d04e3e36b8eec0a2ed0adca572006d2a3"
+    "biomes/arachnoids/dist/arachnoids-frostrim.html": "6da6be4a0ffdb010e697ae6093aef256565deda75a783922cf1658aac9fd8e5d"
    }
   },
   "build.py --station fumarole": {
@@ -546,8 +546,8 @@
     "core/water/geyser/52b-core-water-geyser-draw.js": "2e403145a06bf9b7a06fe4a5e6831d3ae0724a8eba1fbb21b4039ab2ae6cfd3e",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
-    "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
+    "kits/crops/src/22-crop-material.js": "b3ef96818701d181c12f26da7c50bd51f0f1dd94216ad7f5a5ea5faa2c92dfc0",
+    "kits/crops/src/40-crop-query.js": "59d6a2c682080c0d37a61ded16e48aa87dc6f68cc0b65de7ae5f49ceec397002",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
@@ -559,10 +559,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/arachnoids/dist/arachnoids-fumarole.html": "1e7943cb9d713afe35343f32f8084fd65c00534286b9309c1228fc5fef89f78f"
+    "biomes/arachnoids/dist/arachnoids-fumarole.html": "bf9736a4dbfd5a10736815a6cd7f47635ae9d6d29f285f7b9364ec53e82d9e43"
    },
    "outputs_raw": {
-    "biomes/arachnoids/dist/arachnoids-fumarole.html": "1e7943cb9d713afe35343f32f8084fd65c00534286b9309c1228fc5fef89f78f"
+    "biomes/arachnoids/dist/arachnoids-fumarole.html": "bf9736a4dbfd5a10736815a6cd7f47635ae9d6d29f285f7b9364ec53e82d9e43"
    }
   },
   "build.py --station ledges": {
@@ -737,8 +737,8 @@
     "core/water/geyser/52b-core-water-geyser-draw.js": "2e403145a06bf9b7a06fe4a5e6831d3ae0724a8eba1fbb21b4039ab2ae6cfd3e",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
-    "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
+    "kits/crops/src/22-crop-material.js": "b3ef96818701d181c12f26da7c50bd51f0f1dd94216ad7f5a5ea5faa2c92dfc0",
+    "kits/crops/src/40-crop-query.js": "59d6a2c682080c0d37a61ded16e48aa87dc6f68cc0b65de7ae5f49ceec397002",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
@@ -750,10 +750,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/arachnoids/dist/arachnoids-ledges.html": "13f25438a962b0e355e3cff8b0a5d187fa26979da3de0f3e56aba3bc77a3f414"
+    "biomes/arachnoids/dist/arachnoids-ledges.html": "f668fc050a25faf7ca7876b1bbbf88cf05f0134cff60116bccb07fa380cd5245"
    },
    "outputs_raw": {
-    "biomes/arachnoids/dist/arachnoids-ledges.html": "13f25438a962b0e355e3cff8b0a5d187fa26979da3de0f3e56aba3bc77a3f414"
+    "biomes/arachnoids/dist/arachnoids-ledges.html": "f668fc050a25faf7ca7876b1bbbf88cf05f0134cff60116bccb07fa380cd5245"
    }
   },
   "build.py --station nexus": {
@@ -944,8 +944,8 @@
     "core/water/geyser/52b-core-water-geyser-draw.js": "2e403145a06bf9b7a06fe4a5e6831d3ae0724a8eba1fbb21b4039ab2ae6cfd3e",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
-    "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
+    "kits/crops/src/22-crop-material.js": "b3ef96818701d181c12f26da7c50bd51f0f1dd94216ad7f5a5ea5faa2c92dfc0",
+    "kits/crops/src/40-crop-query.js": "59d6a2c682080c0d37a61ded16e48aa87dc6f68cc0b65de7ae5f49ceec397002",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
@@ -957,10 +957,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/arachnoids/dist/arachnoids.html": "a7df7631d6317bca5f80e7887485778e8a279efaae80cf10a0e3090c6ca7f491"
+    "biomes/arachnoids/dist/arachnoids.html": "c0091f05389c82102fb3e05dcff5d0ba2f51c8fd15ae9b90ed604aae82dfec6f"
    },
    "outputs_raw": {
-    "biomes/arachnoids/dist/arachnoids.html": "a7df7631d6317bca5f80e7887485778e8a279efaae80cf10a0e3090c6ca7f491"
+    "biomes/arachnoids/dist/arachnoids.html": "c0091f05389c82102fb3e05dcff5d0ba2f51c8fd15ae9b90ed604aae82dfec6f"
    }
   }
  }

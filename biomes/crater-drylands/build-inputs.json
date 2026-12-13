@@ -138,7 +138,7 @@
     "kits/fauna/krator-fauna-livestock.js": "72593629178ab8a4e86823e900506050eea0629c16735156b89a1566da0cc5a2",
     "kits/fauna/krator-fauna-mounts.js": "972ea764173a7ac9c6390d37ba8c8c86e63a5cd08a254c7e798afb20420dae7a",
     "kits/fauna/krator-fauna-runtime.js": "7e9d01d231e21ccaf60b45ad886922bae719bac11367f03029c1ce2f029ea785",
-    "kits/fauna/krator-fauna-wild.js": "e11125e9fa646e6d3638d159b332b8daf8968e5f81332bf5dadbfec67ba33273",
+    "kits/fauna/krator-fauna-wild.js": "0afe4feda115e5e8e3c299a32cf0fb35fdd49d064a2a72ff3c2122496284dc63",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
@@ -150,12 +150,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/crater-drylands/dist/crater-drylands-n.html": "4746346ceacd89592122a657eee67fb5497cb534ce198909dba92272ac70c7b3",
-    "biomes/crater-drylands/dist/crater-drylands.html": "4746346ceacd89592122a657eee67fb5497cb534ce198909dba92272ac70c7b3"
+    "biomes/crater-drylands/dist/crater-drylands-n.html": "b39a156155045719c4dfe36f8b41b6c51931eaf7d1f718a3b43a3d169371324b",
+    "biomes/crater-drylands/dist/crater-drylands.html": "b39a156155045719c4dfe36f8b41b6c51931eaf7d1f718a3b43a3d169371324b"
    },
    "outputs_raw": {
-    "biomes/crater-drylands/dist/crater-drylands-n.html": "4746346ceacd89592122a657eee67fb5497cb534ce198909dba92272ac70c7b3",
-    "biomes/crater-drylands/dist/crater-drylands.html": "4746346ceacd89592122a657eee67fb5497cb534ce198909dba92272ac70c7b3"
+    "biomes/crater-drylands/dist/crater-drylands-n.html": "b39a156155045719c4dfe36f8b41b6c51931eaf7d1f718a3b43a3d169371324b",
+    "biomes/crater-drylands/dist/crater-drylands.html": "b39a156155045719c4dfe36f8b41b6c51931eaf7d1f718a3b43a3d169371324b"
    }
   },
   "build.py --station edge": {
@@ -322,7 +322,7 @@
     "kits/fauna/krator-fauna-livestock.js": "72593629178ab8a4e86823e900506050eea0629c16735156b89a1566da0cc5a2",
     "kits/fauna/krator-fauna-mounts.js": "972ea764173a7ac9c6390d37ba8c8c86e63a5cd08a254c7e798afb20420dae7a",
     "kits/fauna/krator-fauna-runtime.js": "7e9d01d231e21ccaf60b45ad886922bae719bac11367f03029c1ce2f029ea785",
-    "kits/fauna/krator-fauna-wild.js": "e11125e9fa646e6d3638d159b332b8daf8968e5f81332bf5dadbfec67ba33273",
+    "kits/fauna/krator-fauna-wild.js": "0afe4feda115e5e8e3c299a32cf0fb35fdd49d064a2a72ff3c2122496284dc63",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
@@ -335,10 +335,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/crater-drylands/dist/crater-drylands-edge.html": "b7429c1be4885bab104b22f273700a611c614d923bad1e338dc70337783fbd85"
+    "biomes/crater-drylands/dist/crater-drylands-edge.html": "5668a61d06746d43f941b7acd44228a4ff06f8f45fea0afdfa9c8c0e55c9f4ec"
    },
    "outputs_raw": {
-    "biomes/crater-drylands/dist/crater-drylands-edge.html": "b7429c1be4885bab104b22f273700a611c614d923bad1e338dc70337783fbd85"
+    "biomes/crater-drylands/dist/crater-drylands-edge.html": "5668a61d06746d43f941b7acd44228a4ff06f8f45fea0afdfa9c8c0e55c9f4ec"
    }
   },
   "build.py --station salt": {
@@ -505,7 +505,7 @@
     "kits/fauna/krator-fauna-livestock.js": "72593629178ab8a4e86823e900506050eea0629c16735156b89a1566da0cc5a2",
     "kits/fauna/krator-fauna-mounts.js": "972ea764173a7ac9c6390d37ba8c8c86e63a5cd08a254c7e798afb20420dae7a",
     "kits/fauna/krator-fauna-runtime.js": "7e9d01d231e21ccaf60b45ad886922bae719bac11367f03029c1ce2f029ea785",
-    "kits/fauna/krator-fauna-wild.js": "e11125e9fa646e6d3638d159b332b8daf8968e5f81332bf5dadbfec67ba33273",
+    "kits/fauna/krator-fauna-wild.js": "0afe4feda115e5e8e3c299a32cf0fb35fdd49d064a2a72ff3c2122496284dc63",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
@@ -518,10 +518,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/crater-drylands/dist/crater-drylands-salt.html": "0cfdbccacbc84d4aeab842df8fe72d808f9876dd723091db1c0954c61d528ac7"
+    "biomes/crater-drylands/dist/crater-drylands-salt.html": "39b06a736757a6093e02cdbfbd47a1b71887f57d154d45ea7658245e2fc75881"
    },
    "outputs_raw": {
-    "biomes/crater-drylands/dist/crater-drylands-salt.html": "0cfdbccacbc84d4aeab842df8fe72d808f9876dd723091db1c0954c61d528ac7"
+    "biomes/crater-drylands/dist/crater-drylands-salt.html": "39b06a736757a6093e02cdbfbd47a1b71887f57d154d45ea7658245e2fc75881"
    }
   },
   "build.py --station south": {
@@ -712,7 +712,7 @@
     "kits/fauna/krator-fauna-livestock.js": "72593629178ab8a4e86823e900506050eea0629c16735156b89a1566da0cc5a2",
     "kits/fauna/krator-fauna-mounts.js": "972ea764173a7ac9c6390d37ba8c8c86e63a5cd08a254c7e798afb20420dae7a",
     "kits/fauna/krator-fauna-runtime.js": "7e9d01d231e21ccaf60b45ad886922bae719bac11367f03029c1ce2f029ea785",
-    "kits/fauna/krator-fauna-wild.js": "e11125e9fa646e6d3638d159b332b8daf8968e5f81332bf5dadbfec67ba33273",
+    "kits/fauna/krator-fauna-wild.js": "0afe4feda115e5e8e3c299a32cf0fb35fdd49d064a2a72ff3c2122496284dc63",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
@@ -725,10 +725,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/crater-drylands/dist/crater-drylands-s.html": "d3ffa6df1fe9c6a36202b75044468534603fadfdb9a374d43d7f64a3bc38a118"
+    "biomes/crater-drylands/dist/crater-drylands-s.html": "36fdb2c402b3a09827a1ad07f1c894f7d0bfe7843b36965279dcb6a170a14f89"
    },
    "outputs_raw": {
-    "biomes/crater-drylands/dist/crater-drylands-s.html": "d3ffa6df1fe9c6a36202b75044468534603fadfdb9a374d43d7f64a3bc38a118"
+    "biomes/crater-drylands/dist/crater-drylands-s.html": "36fdb2c402b3a09827a1ad07f1c894f7d0bfe7843b36965279dcb6a170a14f89"
    }
   }
  }

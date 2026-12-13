@@ -181,7 +181,7 @@
     "kits/fauna/fauna_bundle.py": "4f62f56596ff8458b1655efc885efde66e84138e9668094248803e9829f5de56",
     "kits/fauna/krator-fauna-hyperjungle.js": "ea8c50c7c75a968a7d25489e83a2f28370655a13011cb809749cc40fbf2dd70e",
     "kits/fauna/krator-fauna-runtime.js": "7e9d01d231e21ccaf60b45ad886922bae719bac11367f03029c1ce2f029ea785",
-    "kits/fauna/krator-fauna-wild.js": "e11125e9fa646e6d3638d159b332b8daf8968e5f81332bf5dadbfec67ba33273",
+    "kits/fauna/krator-fauna-wild.js": "0afe4feda115e5e8e3c299a32cf0fb35fdd49d064a2a72ff3c2122496284dc63",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
@@ -229,12 +229,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godshearth/dist/godshearth.html": "c3d4d71d41ba6877b6106b65483ef3610f443a3becb7b158a4087833316bd0a6",
+    "biomes/godshearth/dist/godshearth.html": "3faf84bfdc364e5f5145c199de5041d1b8dbf71f65c109d3f5f5be47c3d5d2c9",
     "biomes/godshearth/dist/godshearth.tex.geyser.js": "4a2437442f3ebd7aa6cde78731713160693f4bbc5fd9e7c6f6e3b07a0916caf2",
     "biomes/godshearth/dist/godshearth.tex.godshearth.js": "39d6818694bf3f1e1be32b545ac5d91cb8801f138d21d860fc49a605ae30f26d"
    },
    "outputs_raw": {
-    "biomes/godshearth/dist/godshearth.html": "c3d4d71d41ba6877b6106b65483ef3610f443a3becb7b158a4087833316bd0a6",
+    "biomes/godshearth/dist/godshearth.html": "3faf84bfdc364e5f5145c199de5041d1b8dbf71f65c109d3f5f5be47c3d5d2c9",
     "biomes/godshearth/dist/godshearth.tex.geyser.js": "4a2437442f3ebd7aa6cde78731713160693f4bbc5fd9e7c6f6e3b07a0916caf2",
     "biomes/godshearth/dist/godshearth.tex.godshearth.js": "39d6818694bf3f1e1be32b545ac5d91cb8801f138d21d860fc49a605ae30f26d"
    }
@@ -436,7 +436,7 @@
     "kits/fauna/fauna_bundle.py": "4f62f56596ff8458b1655efc885efde66e84138e9668094248803e9829f5de56",
     "kits/fauna/krator-fauna-hyperjungle.js": "ea8c50c7c75a968a7d25489e83a2f28370655a13011cb809749cc40fbf2dd70e",
     "kits/fauna/krator-fauna-runtime.js": "7e9d01d231e21ccaf60b45ad886922bae719bac11367f03029c1ce2f029ea785",
-    "kits/fauna/krator-fauna-wild.js": "e11125e9fa646e6d3638d159b332b8daf8968e5f81332bf5dadbfec67ba33273",
+    "kits/fauna/krator-fauna-wild.js": "0afe4feda115e5e8e3c299a32cf0fb35fdd49d064a2a72ff3c2122496284dc63",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
@@ -484,12 +484,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godshearth/dist/godshearth-amberheadwall.html": "4a3a69be1c29df8f58e90c488a9ee1a3da523e8f7751430e4e77e77d159d128b",
+    "biomes/godshearth/dist/godshearth-amberheadwall.html": "abde48484cdc770360c8a495aaef3cef00659c986647b14663ce5db6b190d4eb",
     "biomes/godshearth/dist/godshearth-amberheadwall.tex.geyser.js": "a494814ff04d01aeb3fda2c887b314776212e738985e4dcbc3a8de1d1bd82bbb",
     "biomes/godshearth/dist/godshearth-amberheadwall.tex.godshearth.js": "6ef9e72c318ae3f7b9f1f2fe8456cc47f6f43b00ac77ebe8f815f4c2bb235e2b"
    },
    "outputs_raw": {
-    "biomes/godshearth/dist/godshearth-amberheadwall.html": "4a3a69be1c29df8f58e90c488a9ee1a3da523e8f7751430e4e77e77d159d128b",
+    "biomes/godshearth/dist/godshearth-amberheadwall.html": "abde48484cdc770360c8a495aaef3cef00659c986647b14663ce5db6b190d4eb",
     "biomes/godshearth/dist/godshearth-amberheadwall.tex.geyser.js": "a494814ff04d01aeb3fda2c887b314776212e738985e4dcbc3a8de1d1bd82bbb",
     "biomes/godshearth/dist/godshearth-amberheadwall.tex.godshearth.js": "6ef9e72c318ae3f7b9f1f2fe8456cc47f6f43b00ac77ebe8f815f4c2bb235e2b"
    }
@@ -691,7 +691,7 @@
     "kits/fauna/fauna_bundle.py": "4f62f56596ff8458b1655efc885efde66e84138e9668094248803e9829f5de56",
     "kits/fauna/krator-fauna-hyperjungle.js": "ea8c50c7c75a968a7d25489e83a2f28370655a13011cb809749cc40fbf2dd70e",
     "kits/fauna/krator-fauna-runtime.js": "7e9d01d231e21ccaf60b45ad886922bae719bac11367f03029c1ce2f029ea785",
-    "kits/fauna/krator-fauna-wild.js": "e11125e9fa646e6d3638d159b332b8daf8968e5f81332bf5dadbfec67ba33273",
+    "kits/fauna/krator-fauna-wild.js": "0afe4feda115e5e8e3c299a32cf0fb35fdd49d064a2a72ff3c2122496284dc63",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
@@ -739,12 +739,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godshearth/dist/godshearth-climaxgrove.html": "f5ac21ab2955c5ef0431b5073099431e79cf38772f829383705b5d8cbe9ea886",
+    "biomes/godshearth/dist/godshearth-climaxgrove.html": "19f23ed401cc001354015c038b6820413b01e9a4dc7dc15462e0a323ea2267c9",
     "biomes/godshearth/dist/godshearth-climaxgrove.tex.geyser.js": "7fdd8f01d88c95775fad55835ee52a4bdec7999f2880ed927ec8768c2f8b8a2a",
     "biomes/godshearth/dist/godshearth-climaxgrove.tex.godshearth.js": "9a0dbd660ff9caaa067b41d50fd41e9a0d05c393e7408ca9012baf6f294d0a34"
    },
    "outputs_raw": {
-    "biomes/godshearth/dist/godshearth-climaxgrove.html": "f5ac21ab2955c5ef0431b5073099431e79cf38772f829383705b5d8cbe9ea886",
+    "biomes/godshearth/dist/godshearth-climaxgrove.html": "19f23ed401cc001354015c038b6820413b01e9a4dc7dc15462e0a323ea2267c9",
     "biomes/godshearth/dist/godshearth-climaxgrove.tex.geyser.js": "7fdd8f01d88c95775fad55835ee52a4bdec7999f2880ed927ec8768c2f8b8a2a",
     "biomes/godshearth/dist/godshearth-climaxgrove.tex.godshearth.js": "9a0dbd660ff9caaa067b41d50fd41e9a0d05c393e7408ca9012baf6f294d0a34"
    }
@@ -929,7 +929,7 @@
     "kits/fauna/fauna_bundle.py": "4f62f56596ff8458b1655efc885efde66e84138e9668094248803e9829f5de56",
     "kits/fauna/krator-fauna-hyperjungle.js": "ea8c50c7c75a968a7d25489e83a2f28370655a13011cb809749cc40fbf2dd70e",
     "kits/fauna/krator-fauna-runtime.js": "7e9d01d231e21ccaf60b45ad886922bae719bac11367f03029c1ce2f029ea785",
-    "kits/fauna/krator-fauna-wild.js": "e11125e9fa646e6d3638d159b332b8daf8968e5f81332bf5dadbfec67ba33273",
+    "kits/fauna/krator-fauna-wild.js": "0afe4feda115e5e8e3c299a32cf0fb35fdd49d064a2a72ff3c2122496284dc63",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
@@ -977,12 +977,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godshearth/dist/godshearth.html": "c3d4d71d41ba6877b6106b65483ef3610f443a3becb7b158a4087833316bd0a6",
+    "biomes/godshearth/dist/godshearth.html": "3faf84bfdc364e5f5145c199de5041d1b8dbf71f65c109d3f5f5be47c3d5d2c9",
     "biomes/godshearth/dist/godshearth.tex.geyser.js": "4a2437442f3ebd7aa6cde78731713160693f4bbc5fd9e7c6f6e3b07a0916caf2",
     "biomes/godshearth/dist/godshearth.tex.godshearth.js": "39d6818694bf3f1e1be32b545ac5d91cb8801f138d21d860fc49a605ae30f26d"
    },
    "outputs_raw": {
-    "biomes/godshearth/dist/godshearth.html": "c3d4d71d41ba6877b6106b65483ef3610f443a3becb7b158a4087833316bd0a6",
+    "biomes/godshearth/dist/godshearth.html": "3faf84bfdc364e5f5145c199de5041d1b8dbf71f65c109d3f5f5be47c3d5d2c9",
     "biomes/godshearth/dist/godshearth.tex.geyser.js": "4a2437442f3ebd7aa6cde78731713160693f4bbc5fd9e7c6f6e3b07a0916caf2",
     "biomes/godshearth/dist/godshearth.tex.godshearth.js": "39d6818694bf3f1e1be32b545ac5d91cb8801f138d21d860fc49a605ae30f26d"
    }
@@ -1184,7 +1184,7 @@
     "kits/fauna/fauna_bundle.py": "4f62f56596ff8458b1655efc885efde66e84138e9668094248803e9829f5de56",
     "kits/fauna/krator-fauna-hyperjungle.js": "ea8c50c7c75a968a7d25489e83a2f28370655a13011cb809749cc40fbf2dd70e",
     "kits/fauna/krator-fauna-runtime.js": "7e9d01d231e21ccaf60b45ad886922bae719bac11367f03029c1ce2f029ea785",
-    "kits/fauna/krator-fauna-wild.js": "e11125e9fa646e6d3638d159b332b8daf8968e5f81332bf5dadbfec67ba33273",
+    "kits/fauna/krator-fauna-wild.js": "0afe4feda115e5e8e3c299a32cf0fb35fdd49d064a2a72ff3c2122496284dc63",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
@@ -1232,12 +1232,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godshearth/dist/godshearth-xanaduspill.html": "da61a7af6c87058b03748f219e2c4b9fa42507e2caba74aaa14c0252712939b9",
+    "biomes/godshearth/dist/godshearth-xanaduspill.html": "8055db9f312ed0e90aede9d9679295ecde6c9059e1d62c7bda4d7853c941d0e5",
     "biomes/godshearth/dist/godshearth-xanaduspill.tex.geyser.js": "689d21ea143ca71a71e863566c8f4f41b5020a0dab89f6955825e71a4d97129d",
     "biomes/godshearth/dist/godshearth-xanaduspill.tex.godshearth.js": "e39c999c19a6e7af44e4aa13aa063a56fe38fb919a199c3c50c8dcf1597c97ec"
    },
    "outputs_raw": {
-    "biomes/godshearth/dist/godshearth-xanaduspill.html": "da61a7af6c87058b03748f219e2c4b9fa42507e2caba74aaa14c0252712939b9",
+    "biomes/godshearth/dist/godshearth-xanaduspill.html": "8055db9f312ed0e90aede9d9679295ecde6c9059e1d62c7bda4d7853c941d0e5",
     "biomes/godshearth/dist/godshearth-xanaduspill.tex.geyser.js": "689d21ea143ca71a71e863566c8f4f41b5020a0dab89f6955825e71a4d97129d",
     "biomes/godshearth/dist/godshearth-xanaduspill.tex.godshearth.js": "e39c999c19a6e7af44e4aa13aa063a56fe38fb919a199c3c50c8dcf1597c97ec"
    }

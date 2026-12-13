@@ -160,8 +160,8 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
-    "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
+    "kits/crops/src/22-crop-material.js": "b3ef96818701d181c12f26da7c50bd51f0f1dd94216ad7f5a5ea5faa2c92dfc0",
+    "kits/crops/src/40-crop-query.js": "59d6a2c682080c0d37a61ded16e48aa87dc6f68cc0b65de7ae5f49ceec397002",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
@@ -172,13 +172,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/wouterwall/dist/wouterwall.html": "a90901f18608c3771345bfc4fa22d37d51e1e5d4043b27468905f19e969765eb",
+    "biomes/wouterwall/dist/wouterwall.html": "1e35c9d2d4e5c0fd4ec0ea50784dbfe28a574aef64214e5622208513d389a8b8",
     "biomes/wouterwall/dist/wouterwall.tex.nwlowlands.js": "0e6013ab2da78bc478e6b4449dcc8f987ad179129008dfef66c63af67c4440e0",
     "biomes/wouterwall/dist/wouterwall.tex.nwouterwall.js": "8c1c2c0d6f53ca56ec83d5ba5ff4fc6ee8b2052f82a8e3b3317a634774b9eed8",
     "biomes/wouterwall/dist/wouterwall.tex.wouterwall.js": "dd0fa3db6fbe207bfcc6822c279e9d1c92f244a2e1091c522730907b0c1ba275"
    },
    "outputs_raw": {
-    "biomes/wouterwall/dist/wouterwall.html": "a90901f18608c3771345bfc4fa22d37d51e1e5d4043b27468905f19e969765eb",
+    "biomes/wouterwall/dist/wouterwall.html": "1e35c9d2d4e5c0fd4ec0ea50784dbfe28a574aef64214e5622208513d389a8b8",
     "biomes/wouterwall/dist/wouterwall.tex.nwlowlands.js": "0e6013ab2da78bc478e6b4449dcc8f987ad179129008dfef66c63af67c4440e0",
     "biomes/wouterwall/dist/wouterwall.tex.nwouterwall.js": "8c1c2c0d6f53ca56ec83d5ba5ff4fc6ee8b2052f82a8e3b3317a634774b9eed8",
     "biomes/wouterwall/dist/wouterwall.tex.wouterwall.js": "dd0fa3db6fbe207bfcc6822c279e9d1c92f244a2e1091c522730907b0c1ba275"

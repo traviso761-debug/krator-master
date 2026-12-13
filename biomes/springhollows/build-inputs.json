@@ -197,8 +197,8 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
-    "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
+    "kits/crops/src/22-crop-material.js": "b3ef96818701d181c12f26da7c50bd51f0f1dd94216ad7f5a5ea5faa2c92dfc0",
+    "kits/crops/src/40-crop-query.js": "59d6a2c682080c0d37a61ded16e48aa87dc6f68cc0b65de7ae5f49ceec397002",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
@@ -210,11 +210,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/springhollows/dist/springhollows.html": "0ed9b291444aa457a3cc8d3ab3a84501619e46e4955cae2cf1f6aa2225c566e9",
+    "biomes/springhollows/dist/springhollows.html": "5c2cf7128b015b02f50f2ad8d2fbf2b4e7b9adab07d2bf1fa2e82cdca79242f7",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    },
    "outputs_raw": {
-    "biomes/springhollows/dist/springhollows.html": "0ed9b291444aa457a3cc8d3ab3a84501619e46e4955cae2cf1f6aa2225c566e9",
+    "biomes/springhollows/dist/springhollows.html": "5c2cf7128b015b02f50f2ad8d2fbf2b4e7b9adab07d2bf1fa2e82cdca79242f7",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    }
   },
@@ -414,8 +414,8 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
-    "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
+    "kits/crops/src/22-crop-material.js": "b3ef96818701d181c12f26da7c50bd51f0f1dd94216ad7f5a5ea5faa2c92dfc0",
+    "kits/crops/src/40-crop-query.js": "59d6a2c682080c0d37a61ded16e48aa87dc6f68cc0b65de7ae5f49ceec397002",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
@@ -427,11 +427,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/springhollows/dist/springhollows-fenestre.html": "71f6caa324086c3c365ff734683107831113303d46f447e62c887baac06d264a",
+    "biomes/springhollows/dist/springhollows-fenestre.html": "0875b62debe4c3195a1a7d2adf334b40fb49a4bd4edd22eb935602630e9f57b1",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    },
    "outputs_raw": {
-    "biomes/springhollows/dist/springhollows-fenestre.html": "71f6caa324086c3c365ff734683107831113303d46f447e62c887baac06d264a",
+    "biomes/springhollows/dist/springhollows-fenestre.html": "0875b62debe4c3195a1a7d2adf334b40fb49a4bd4edd22eb935602630e9f57b1",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    }
   },
@@ -631,8 +631,8 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
-    "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
+    "kits/crops/src/22-crop-material.js": "b3ef96818701d181c12f26da7c50bd51f0f1dd94216ad7f5a5ea5faa2c92dfc0",
+    "kits/crops/src/40-crop-query.js": "59d6a2c682080c0d37a61ded16e48aa87dc6f68cc0b65de7ae5f49ceec397002",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
@@ -644,11 +644,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/springhollows/dist/springhollows-glade.html": "b55dc029e1907b823e4cf981fa9fe43eba51519efc9c74fa37f879b5839a7793",
+    "biomes/springhollows/dist/springhollows-glade.html": "35a757d0fb26438bef9ab9e7bfff01d25409c33d8cddba109f2338faab9a9343",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    },
    "outputs_raw": {
-    "biomes/springhollows/dist/springhollows-glade.html": "b55dc029e1907b823e4cf981fa9fe43eba51519efc9c74fa37f879b5839a7793",
+    "biomes/springhollows/dist/springhollows-glade.html": "35a757d0fb26438bef9ab9e7bfff01d25409c33d8cddba109f2338faab9a9343",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    }
   },
@@ -848,8 +848,8 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
-    "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
+    "kits/crops/src/22-crop-material.js": "b3ef96818701d181c12f26da7c50bd51f0f1dd94216ad7f5a5ea5faa2c92dfc0",
+    "kits/crops/src/40-crop-query.js": "59d6a2c682080c0d37a61ded16e48aa87dc6f68cc0b65de7ae5f49ceec397002",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
@@ -861,11 +861,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/springhollows/dist/springhollows-porphyryrelict.html": "7330ee77d3332bdd705befe6183ecda73d631b696607cc111932d0f895ac8bae",
+    "biomes/springhollows/dist/springhollows-porphyryrelict.html": "b166f330c53018163c1037f2a6ea90686a0f5caf922320d16240404c98f44662",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    },
    "outputs_raw": {
-    "biomes/springhollows/dist/springhollows-porphyryrelict.html": "7330ee77d3332bdd705befe6183ecda73d631b696607cc111932d0f895ac8bae",
+    "biomes/springhollows/dist/springhollows-porphyryrelict.html": "b166f330c53018163c1037f2a6ea90686a0f5caf922320d16240404c98f44662",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    }
   },
@@ -1065,8 +1065,8 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
-    "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
+    "kits/crops/src/22-crop-material.js": "b3ef96818701d181c12f26da7c50bd51f0f1dd94216ad7f5a5ea5faa2c92dfc0",
+    "kits/crops/src/40-crop-query.js": "59d6a2c682080c0d37a61ded16e48aa87dc6f68cc0b65de7ae5f49ceec397002",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
@@ -1078,11 +1078,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/springhollows/dist/springhollows-shutin.html": "539e1ed0a7689aa45516d45698810918a0df3c492f5e4eb2ca3d66acf1433de6",
+    "biomes/springhollows/dist/springhollows-shutin.html": "fbcb8dfd0a077024fccda7a073bf6d0225752ceb354243e41a4985aaee6d2be0",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    },
    "outputs_raw": {
-    "biomes/springhollows/dist/springhollows-shutin.html": "539e1ed0a7689aa45516d45698810918a0df3c492f5e4eb2ca3d66acf1433de6",
+    "biomes/springhollows/dist/springhollows-shutin.html": "fbcb8dfd0a077024fccda7a073bf6d0225752ceb354243e41a4985aaee6d2be0",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    }
   },
@@ -1282,8 +1282,8 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
-    "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
+    "kits/crops/src/22-crop-material.js": "b3ef96818701d181c12f26da7c50bd51f0f1dd94216ad7f5a5ea5faa2c92dfc0",
+    "kits/crops/src/40-crop-query.js": "59d6a2c682080c0d37a61ded16e48aa87dc6f68cc0b65de7ae5f49ceec397002",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
@@ -1295,11 +1295,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/springhollows/dist/springhollows.html": "0ed9b291444aa457a3cc8d3ab3a84501619e46e4955cae2cf1f6aa2225c566e9",
+    "biomes/springhollows/dist/springhollows.html": "5c2cf7128b015b02f50f2ad8d2fbf2b4e7b9adab07d2bf1fa2e82cdca79242f7",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    },
    "outputs_raw": {
-    "biomes/springhollows/dist/springhollows.html": "0ed9b291444aa457a3cc8d3ab3a84501619e46e4955cae2cf1f6aa2225c566e9",
+    "biomes/springhollows/dist/springhollows.html": "5c2cf7128b015b02f50f2ad8d2fbf2b4e7b9adab07d2bf1fa2e82cdca79242f7",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    }
   }

@@ -153,7 +153,7 @@
     "kits/fauna/krator-fauna-hyperjungle.js": "ea8c50c7c75a968a7d25489e83a2f28370655a13011cb809749cc40fbf2dd70e",
     "kits/fauna/krator-fauna-loom.js": "ef45ee98bab31755962ef02e594ac97bab7ee4c827a6e97aacd321e58b310853",
     "kits/fauna/krator-fauna-runtime.js": "7e9d01d231e21ccaf60b45ad886922bae719bac11367f03029c1ce2f029ea785",
-    "kits/fauna/krator-fauna-wild.js": "e11125e9fa646e6d3638d159b332b8daf8968e5f81332bf5dadbfec67ba33273",
+    "kits/fauna/krator-fauna-wild.js": "0afe4feda115e5e8e3c299a32cf0fb35fdd49d064a2a72ff3c2122496284dc63",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
@@ -165,10 +165,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/loom-chasms/dist/loom-chasms.html": "479c002d2ffbe5ae9b229b1d1405cf6c32379b7a551f5f0f0d0e25026b160993"
+    "biomes/loom-chasms/dist/loom-chasms.html": "7fe81dde15a58fea542d7e0372e8788ad661e74073adc0b9343e16dfcad03e1e"
    },
    "outputs_raw": {
-    "biomes/loom-chasms/dist/loom-chasms.html": "479c002d2ffbe5ae9b229b1d1405cf6c32379b7a551f5f0f0d0e25026b160993"
+    "biomes/loom-chasms/dist/loom-chasms.html": "7fe81dde15a58fea542d7e0372e8788ad661e74073adc0b9343e16dfcad03e1e"
    }
   },
   "build.py --station caelum": {
@@ -488,8 +488,8 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
-    "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
+    "kits/crops/src/22-crop-material.js": "b3ef96818701d181c12f26da7c50bd51f0f1dd94216ad7f5a5ea5faa2c92dfc0",
+    "kits/crops/src/40-crop-query.js": "59d6a2c682080c0d37a61ded16e48aa87dc6f68cc0b65de7ae5f49ceec397002",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
@@ -500,10 +500,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/loom-chasms/dist/loom-chasms-cradle.html": "4427b29cce51517e7143a31938fc34b6bce2ee54437de21df155f791e6247820"
+    "biomes/loom-chasms/dist/loom-chasms-cradle.html": "f9a01c3c677c6233cbc49e8939fd81586014f000a0b4963508843625e8e7f57c"
    },
    "outputs_raw": {
-    "biomes/loom-chasms/dist/loom-chasms-cradle.html": "4427b29cce51517e7143a31938fc34b6bce2ee54437de21df155f791e6247820"
+    "biomes/loom-chasms/dist/loom-chasms-cradle.html": "f9a01c3c677c6233cbc49e8939fd81586014f000a0b4963508843625e8e7f57c"
    }
   },
   "build.py --station loom": {
@@ -658,7 +658,7 @@
     "kits/fauna/krator-fauna-hyperjungle.js": "ea8c50c7c75a968a7d25489e83a2f28370655a13011cb809749cc40fbf2dd70e",
     "kits/fauna/krator-fauna-loom.js": "ef45ee98bab31755962ef02e594ac97bab7ee4c827a6e97aacd321e58b310853",
     "kits/fauna/krator-fauna-runtime.js": "7e9d01d231e21ccaf60b45ad886922bae719bac11367f03029c1ce2f029ea785",
-    "kits/fauna/krator-fauna-wild.js": "e11125e9fa646e6d3638d159b332b8daf8968e5f81332bf5dadbfec67ba33273",
+    "kits/fauna/krator-fauna-wild.js": "0afe4feda115e5e8e3c299a32cf0fb35fdd49d064a2a72ff3c2122496284dc63",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
@@ -670,10 +670,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/loom-chasms/dist/loom-chasms.html": "479c002d2ffbe5ae9b229b1d1405cf6c32379b7a551f5f0f0d0e25026b160993"
+    "biomes/loom-chasms/dist/loom-chasms.html": "7fe81dde15a58fea542d7e0372e8788ad661e74073adc0b9343e16dfcad03e1e"
    },
    "outputs_raw": {
-    "biomes/loom-chasms/dist/loom-chasms.html": "479c002d2ffbe5ae9b229b1d1405cf6c32379b7a551f5f0f0d0e25026b160993"
+    "biomes/loom-chasms/dist/loom-chasms.html": "7fe81dde15a58fea542d7e0372e8788ad661e74073adc0b9343e16dfcad03e1e"
    }
   },
   "build.py --station monocline": {
@@ -975,7 +975,7 @@
     "kits/fauna/krator-fauna-hyperjungle.js": "ea8c50c7c75a968a7d25489e83a2f28370655a13011cb809749cc40fbf2dd70e",
     "kits/fauna/krator-fauna-loom.js": "ef45ee98bab31755962ef02e594ac97bab7ee4c827a6e97aacd321e58b310853",
     "kits/fauna/krator-fauna-runtime.js": "7e9d01d231e21ccaf60b45ad886922bae719bac11367f03029c1ce2f029ea785",
-    "kits/fauna/krator-fauna-wild.js": "e11125e9fa646e6d3638d159b332b8daf8968e5f81332bf5dadbfec67ba33273",
+    "kits/fauna/krator-fauna-wild.js": "0afe4feda115e5e8e3c299a32cf0fb35fdd49d064a2a72ff3c2122496284dc63",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
@@ -987,10 +987,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/loom-chasms/dist/loom-chasms-whiteloom.html": "0773f8dcc638bf66a6c07ddcf766248bf5355dbb45846a1ab7830ee7762f2a19"
+    "biomes/loom-chasms/dist/loom-chasms-whiteloom.html": "f9f744dc07a16a1197a3d1702143c5f067bc97a3877bdcf682ae79d3d4baf326"
    },
    "outputs_raw": {
-    "biomes/loom-chasms/dist/loom-chasms-whiteloom.html": "0773f8dcc638bf66a6c07ddcf766248bf5355dbb45846a1ab7830ee7762f2a19"
+    "biomes/loom-chasms/dist/loom-chasms-whiteloom.html": "f9f744dc07a16a1197a3d1702143c5f067bc97a3877bdcf682ae79d3d4baf326"
    }
   }
  }

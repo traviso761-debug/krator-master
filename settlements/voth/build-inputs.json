@@ -109,7 +109,7 @@
     "kits/fauna/krator-fauna-farm.js": "32cae8a77cc700314cec10f5b2b193c8aab708c563d694d04d0fed2fe3b629e8",
     "kits/fauna/krator-fauna-pets.js": "39885ffbef620e636c138861a4eb1b12b77a6acf112a69163671adaf43a0fbe6",
     "kits/fauna/krator-fauna-runtime.js": "7e9d01d231e21ccaf60b45ad886922bae719bac11367f03029c1ce2f029ea785",
-    "kits/fauna/krator-fauna-voth.js": "e3aafa48b3bd2e8d13201705b4814934d8e3f7339d2beb9b5c0de8d1fc4d53d4",
+    "kits/fauna/krator-fauna-voth.js": "a3c05ba3c8cf14891d008610a4f236a90a3ba2e2141da436731f50730cfc2761",
     "kits/fauna/models/beetle.json": "fe71845c6336af545b05b1e926c628d715ff86d8d7e5c082962ebdaaf07459f5",
     "kits/fauna/models/bison.json": "af967b139183eaac25706fc062faba5f612585e9ceea7b6a10860f46f705701f",
     "kits/fauna/models/bowl-mantis.json": "17882b9ca2ecc1cd34299e48163574dbaaf961495e2c2650cae345779eaaa2e8",
@@ -447,12 +447,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/voth/dist/voth-city.html": "fb767fee04d13a254fcfd99006660cecce1a854ffa48fd532e613fec8abd95f4",
+    "settlements/voth/dist/voth-city.html": "75f9b43aa21f61d81c3f53a4ff84629424ddb02c0012ce05058eaf0e5cdd5fe5",
     "settlements/voth/dist/voth-city.tex.voth.js": "9d0fed84e1c0b0951f1333013b0d390fc97e010c537f3ef68ccdd83dbf05ca06",
     "settlements/voth/dist/voth-site.html": "af4bb9d8b7d022e62fa739d4868ec029c110b58a34b62a96873f3b0ac7143b35"
    },
    "outputs_raw": {
-    "settlements/voth/dist/voth-city.html": "fb767fee04d13a254fcfd99006660cecce1a854ffa48fd532e613fec8abd95f4",
+    "settlements/voth/dist/voth-city.html": "75f9b43aa21f61d81c3f53a4ff84629424ddb02c0012ce05058eaf0e5cdd5fe5",
     "settlements/voth/dist/voth-city.tex.voth.js": "9d0fed84e1c0b0951f1333013b0d390fc97e010c537f3ef68ccdd83dbf05ca06",
     "settlements/voth/dist/voth-site.html": "af4bb9d8b7d022e62fa739d4868ec029c110b58a34b62a96873f3b0ac7143b35"
    }
