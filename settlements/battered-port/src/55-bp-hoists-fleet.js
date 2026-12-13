@@ -234,7 +234,7 @@ const BP_FLEET = (function(){
    { id: 'skiff_delta_1',   kind: 'bpDeltaSkiff',     rsKey: 'iziz_lighter',    name: 'Leeboard Delta-Skiff Ghost-Reed',               x:  -58, z: -102, ry: 1.48, L: 13.0, B: 3.6, H: 7.5,  foldedMast: false },
    { id: 'skiff_delta_2',   kind: 'bpDeltaSkiff',     rsKey: 'voth_barge',      name: 'Leeboard Delta-Skiff Sponge-Runner',            x:  182, z: -152, ry: 0.0,  L: 13.0, B: 3.6, H: 4.2,  foldedMast: true, onHoist: 3 },
    { id: 'yonni_galley_1',  kind: 'yonniTradeGalley', rsKey: 'hyk_galley',      name: 'Yonni Spear-Queen Truce Galley Sfira-Kande',    x:   12, z:  -82, ry: 1.62, L: 26.0, B: 5.4, H: 14.0, foldedMast: false },
-   { id: 'ark_tri_1',       kind: 'arkScoutTri',      rsKey: 'ark_trimaran',    name: 'cFlit-qBon Paktong Scout Trimaran',             x:  -68, z:   58, ry: 0.42, L: 18.0, B: 8.2, H: 13.0, foldedMast: false },
+   { id: 'ark_tri_1',       kind: 'arkScoutTri',      rsKey: 'ark_trimaran',    name: '!Flit-!Bon Paktong Scout Trimaran',             x:  -68, z:   58, ry: 0.42, L: 18.0, B: 8.2, H: 13.0, foldedMast: false },
    { id: 'hk_whaler_1',     kind: 'hkWhaler',         rsKey: 'hk_whaler',       name: 'Hueru-Kuran Nephrite and Whale-Oil Catamaran',  x:   74, z:   64, ry: -0.38,L: 21.0, B: 7.4, H: 14.5, foldedMast: false },
    /* Subterranean Da-wò-hò Sea-Cave Wet-Berths (tabernacle masts folded flat under +18 m vault crown!) */
    { id: 'lugger_cave_1',   kind: 'bpBlockadeLugger', rsKey: 'voth_dhow',       name: 'Subterranean Blockade-Lugger Night-Oar',        x: -258, z:   -6, ry: 1.57, L: 19.5, B: 4.8, H: 5.0,  foldedMast: true, inCave: true },

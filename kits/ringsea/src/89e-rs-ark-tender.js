@@ -1,5 +1,5 @@
-// ---------------------------------------------------------------- vessel: cFlīt-qBōn Deep-Trench Vent-Harvester Tender
-// Open-decked working catamaran of the cFlīt-qBōn rigged with a heavy red-cypress sheerlegs A-frame capstan crane over
+// ---------------------------------------------------------------- vessel: !Flīt-!Bōn Deep-Trench Vent-Harvester Tender
+// Open-decked working catamaran of the !Flīt-!Bōn rigged with a heavy red-cypress sheerlegs A-frame capstan crane over
 // its stern/midships hoist well, suspending a weighted sawn-green-nephrite & cast-bronze deep-dive sled. Carries coiled
 // 150 m braided trench lines, woven harvest baskets brimming with pale crystalline hydrothermal frost-coral and vivid
 // yellow submarine volcanic sulfur, plus trailing "Hollow-Water" volcanic gas-plume sounding floats (sealed cedar and
@@ -195,6 +195,6 @@ function buildRsArkDiveTender(){reseed(74300);
   rsFigure(B,[px,yD,pz],yaw,col,false,0x6e4c36);
  rsBake(B,V.group,'arkDiveTender');V.deckY=yD;return V;
 }
-RS_VESSEL({key:'arkDiveTender',name:'cFlīt-qBōn Deep-Trench Vent-Harvester Tender',culture:'cflit-qbon',L:22,B:9.5,H:13,
+RS_VESSEL({key:'arkDiveTender',name:'!Flīt-!Bōn Deep-Trench Vent-Harvester Tender',culture:'cflit-qbon',L:22,B:9.5,H:13,
  tags:{type:['workboat','diving tender','harvester'],propulsion:['sail','sweeps'],hull:'catamaran',wealth:'common',crew:8,role:'deep-trench hydrothermal sulfur & frost-coral harvesting and hollow-water gas-plume sounding'},
  blurb:'Open working catamaran with an A-frame capstan crane hoisting a green-nephrite & bronze dive sled, 150 m braided lines, baskets of frost-coral and yellow sulfur, and trailing hollow-water density sounding floats.',build:buildRsArkDiveTender});

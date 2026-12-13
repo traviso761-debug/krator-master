@@ -42,8 +42,8 @@
     guari: 'tiguantin', qori: 'tiguantin', 'hill-talei': 'hilltalei', hill_talei: 'hilltalei', hilltalei: 'hilltalei', ausari: 'hilltalei',
     nomad: 'dasri', 'desert-nomads': 'dasri', desert_nomads: 'dasri', 'ash-nomads': 'ashnomads', ash_nomads: 'ashnomads',
     korona: 'hum', pylon: 'izani', geomancer: 'yuni', 'sw-arcology': 'drumtorus', beacon: 'orders',
-    /* the owner, 2026-12-04: the Arch Tribes (Tok Asi) and the Hill People (Hilmanisht) */
-    archtribes: 'archtribes', arch_tribes: 'archtribes', 'arch-tribes': 'archtribes', arch: 'archtribes', olasi: 'archtribes', 'ol-asi': 'archtribes', tokasi: 'archtribes',
+    /* the owner, 2026-12-04: the Arch Tribes and the Hill People (Hilmanisht); 2026-12-13: the Arch Tribes speak Ki-Aatzi, not Tok Asi */
+    archtribes: 'archtribes', arch_tribes: 'archtribes', 'arch-tribes': 'archtribes', arch: 'archtribes', olasi: 'archtribes', 'ol-asi': 'archtribes', tokasi: 'archtribes', aatzi: 'archtribes', 'ba-aatzi': 'archtribes', baaatzi: 'archtribes', 'ki-aatzi': 'archtribes',
     hillmen: 'hillmen', hill_people: 'hillmen', 'hill-people': 'hillmen', hilmane: 'hillmen', 'hilmanë': 'hillmen', hilmanisht: 'hillmen',
     /* the owner, 2026-12-04: the Eastern Abyssal people and the Reed Lake people are Tabisti; Port Mira and the Hookfleet use Izani
        primarily; the pirates and Mantis are mixes (KNAMES.MIX below), Izani their first tongue where one id must stand for all */

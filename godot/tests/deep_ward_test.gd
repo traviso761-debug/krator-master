@@ -145,7 +145,7 @@ func _run_static_and_sim_checks() -> void:
 
 	# Gallery, Home & Lore checks
 	var nav_e: Dictionary = KratorGalleryNav.find_entry("native:deep-ward")
-	var lore_tip: String = KratorLore.tip_for_name("Deep-Ward (qDīp-cWād) — Pelagic Ark-Ward Anchorage")
+	var lore_tip: String = KratorLore.tip_for_name("Deep-Ward (!Dīp-!Wād) — Pelagic Ark-Ward Anchorage")
 	ok("(a9) registered in gallery_nav.gd, home.json & lore.gd",
 		not nav_e.is_empty() and bool(nav_e.get("ready", false)) and lore_tip != "",
 		str(nav_e.get("scene", "")))

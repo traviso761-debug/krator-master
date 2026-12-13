@@ -126,9 +126,9 @@ func build_all(repo_root: String) -> Dictionary:
 	mats["ocean"] = ocean_mat
 
 	# 6. Pre-built Canonical Token / Tally Plaques (`0` English Label3Ds!)
-	mats["plaque_qdip_cwad"] = get_token_plaque_mat("qDip-cWad", 7)
-	mats["plaque_smelt_reach"] = get_token_plaque_mat("qSmelt-cHold", 5)
-	mats["plaque_prou_torre"] = get_token_plaque_mat("cProu-qTor", 6)
+	mats["plaque_qdip_cwad"] = get_token_plaque_mat("!Dip-!Wad", 7)
+	mats["plaque_smelt_reach"] = get_token_plaque_mat("!Smelt-!Hold", 5)
+	mats["plaque_prou_torre"] = get_token_plaque_mat("!Prou-!Tor", 6)
 
 	return mats
 
@@ -709,7 +709,7 @@ void fragment() {
 	return sm
 
 
-## Canonical Fleet-Born (`cFlīt-qBōn`) Unwritten Sea-Ledger Plaque Generator (`lore/tongues-of-krator.html`):
+## Canonical Fleet-Born (`!Flīt-!Bōn`) Unwritten Sea-Ledger Plaque Generator (`lore/tongues-of-krator.html`):
 ## Because Underwater Whale-Coda Click-English is unwritten at sea, records are kept on drift-slate boards inlaid
 ## with interlocked 3-ring sawn-nephrite & paktong clan emblems, knotted catechu-cord strands, and sea-bone notches
 ## (`0` English `Label3D` text in-world!).

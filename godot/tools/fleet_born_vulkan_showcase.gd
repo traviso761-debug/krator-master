@@ -1,5 +1,5 @@
 extends SceneTree
-## Non-Headless Vulkan Forward+ Showcase for Fleet-Born (cFlīt-qBōn) & Shore-Kin:
+## Non-Headless Vulkan Forward+ Showcase for Fleet-Born (!Flīt-!Bōn) & Shore-Kin:
 ##   Batch 1 (16 tiles): Close-up Dive-Lineage Face Portraits (plum-indigo sclerae/lips, nictitating inner lids, valved nostrils vs Shore-Kin) + Full-Body 1K PBR Wardrobes & Non-Ferrous Props
 ##   Batch 2 (16 tiles): 5 Specialist Vessels (89m-89q), 2 Rigged Pelagic Fauna, Hero Stations, Trade Cargo & Shoal Setpieces
 

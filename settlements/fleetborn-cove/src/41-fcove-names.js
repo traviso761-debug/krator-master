@@ -1,8 +1,8 @@
 // ================================================================= FLEETBORN COVE — named citizens: Fleet-born clicks, Shore-kin creole & Hueru-Kuran (FCOVE_NAMES)  [G data]
 // Deterministic KRAND-seeded citizen naming and people/dive-class metadata matching tools/names/crook_ria.py and
 // core/charactermodels/data/peoples.json (cflit_qbon, shore_kin, hueru_kuran):
-//   1. Fleet-born (cflit_qbon): cetacean-coda click prefixes (c, q, x, ɓ, ɗ) on clipped non-rhotic maritime stems +
-//      hyphenated two-click pelagic Ark-Ward chain-clan bynames (cFlīt-qBōn, qDīp-cWād, cĀk-cHōld, ...); full_diver_25m100m.
+//   1. Fleet-born (cflit_qbon): cetacean-coda click prefixes (clicks written !, the implosives ɓ, ɗ) on clipped non-rhotic maritime stems +
+//      hyphenated two-click pelagic Ark-Ward chain-clan bynames (!Flīt-!Bōn, !Dīp-!Wād, !Āk-!Hōld, ...); full_diver_25m100m.
 //   2. Shore-kin (shore_kin): four-strand Arch/Farport maritime creole blending Low-Ria (Rīwa-Tōka), Eternian, Hueru-Kuran,
 //      and de-clicked Fleet-born stems + Arch/sea village & harbour-yard trade bynames (strictly Arch/sea materials:
 //      zero nephrite, zero red cypress); half_diver_3m25m or land_bound.
@@ -170,7 +170,8 @@ function fleetbornStem(raw,click){
  w=w.replace(/aa/g,'\u0101').replace(/ee/g,'\u012b').replace(/ii/g,'\u012b').replace(/oo/g,'\u014d').replace(/uu/g,'\u016b');
  w=w.replace(/([\u0101\u0113\u012b\u014d\u016baeiou])r(?![aeiou\u0101\u0113\u012b\u014d\u016b])/g,'$1');
  if(!w)throw new Error('FCOVE_NAMES.fleetbornStem: empty stem');
- return clk+w.charAt(0).toUpperCase()+w.slice(1);
+ /* the owner, 2026-12-13: a click (c, q, x) is written !, in this tongue and the Arch Tribes'; the implosives keep their letters */
+ return (clk==='c'||clk==='q'||clk==='x'?'!':clk)+w.charAt(0).toUpperCase()+w.slice(1);
 }
 
 function resolvePeoples(custom){

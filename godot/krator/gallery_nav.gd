@@ -373,12 +373,12 @@ const CURATED := {
 		"blurb": "Jimjam astrological priory spire (+3,817 m ASL) & outer-gate caravan town on the Northern Pass terrain & 720-citizen sim: live moon telescopes, 7 helical minarets, 8 Almanac dates & Longsong-grade PBR interiors."
 	},
 	"native:deep-ward": {
-		"name": "Deep-Ward (qDīp-cWād) — Pelagic Ark-Ward Anchorage",
+		"name": "Deep-Ward (!Dīp-!Wād) — Pelagic Ark-Ward Anchorage",
 		"section": "world",
 		"source": "godot/deep_ward",
 		"tag": "Godot Native · Pelagic + -85 m Trench",
 		"scene": "res://deep_ward.tscn",
-		"blurb": "Home storm roadstead of the Fleet-Born (cFlīt-qBōn, px 148,492; 1.60 atm, 0.75 g): 6 coupled 89g Ark-Wards on 1.881 m KTIDE diurnal heave, zero land cottages, paktong Smelt-Reach, -85 m Lost-City brucite dive grotto, 260 Hz tsunami haul-out drill & 5 sea-nomad fleets."
+		"blurb": "Home storm roadstead of the Fleet-Born (!Flīt-!Bōn, px 148,492; 1.60 atm, 0.75 g): 6 coupled 89g Ark-Wards on 1.881 m KTIDE diurnal heave, zero land cottages, paktong Smelt-Reach, -85 m Lost-City brucite dive grotto, 260 Hz tsunami haul-out drill & 5 sea-nomad fleets."
 	},
 	"native:mavs-refuge": {
 		"name": "Mav's Refuge (Maabin Erepyuj) — Hyperjungle Canopy Capital",

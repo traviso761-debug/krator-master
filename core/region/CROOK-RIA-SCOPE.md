@@ -11,7 +11,7 @@
 flowchart LR
     subgraph W["The Crook & NW Margin (42,000)"]
         HK["Hueru-Kuran (18,000)<br/>Crookshore 4 Ejecta Calderas"]
-        CF["cFlīt-qBōn (8,000)<br/>Drownlands & Arch Pelagic Arks"]
+        CF["!Flīt-!Bōn (8,000)<br/>Drownlands & Arch Pelagic Arks"]
         DV["Dzagh-Vardzi (7,000)<br/>7 Gorge-Kingdoms K1–K7 + Flūmi-Brīdzi"]
         HS["Hush-Kin (9,000)<br/>Silent Vales Sign-Language Sanctuary"]
     end
@@ -45,7 +45,7 @@ flowchart LR
 ```
 
 ### 1.1 Single-Counting Seam Rules (`ΔPop = 0` Across `Spheres 12, 17, 18, 27`)
-1. **`Farport` (`sakq13nyhr`, `Sphere 12` — `14,000` Kept in `#12`):** Relocated on `edit_521_farside.py` from `(294, 588)` onto the **`+212.0 m` tsunami-safe headland plateau at `(248, 585)`** overlooking `Līng-Mā`'s drowned lower harbour at `(243, 586)` (`0.0 m`) after `Farside`'s `55–96 km` seaward extension (`136 km` fortified `Y = 515` river frontier *ɗStara cBruk* + `220+ km` indented coast exposed to Spear-Queen galley raids). Speaks the **3-parent `Farport` Creole** (`Eternian` + `Hueru-Kuran` + `cFlīt-qBōn` clicks).
+1. **`Farport` (`sakq13nyhr`, `Sphere 12` — `14,000` Kept in `#12`):** Relocated on `edit_521_farside.py` from `(294, 588)` onto the **`+212.0 m` tsunami-safe headland plateau at `(248, 585)`** overlooking `Līng-Mā`'s drowned lower harbour at `(243, 586)` (`0.0 m`) after `Farside`'s `55–96 km` seaward extension (`136 km` fortified `Y = 515` river frontier *ɗStara cBruk* + `220+ km` indented coast exposed to Spear-Queen galley raids). Speaks the **3-parent `Farport` Creole** (`Eternian` + `Hueru-Kuran` + `!Flīt-!Bōn` clicks).
 2. **`Yith` → `Yonni` (`svd298453u`, `346, 418`) & `Shroudhills` (`rmwetizlzivnz`):** Canonically renamed **`Yonni`**, citadel of the **Twin-Born Spear-Queens (*Sfīra-Kandētæ*)** ruling `Shroudhills` (*ex-`Scoured hills`*, `53,852 km²`) down to Eternia's `Y = 515` border (`Ruling #51`). To keep `Spheres 1–26` totals invariant (`3,162,072`), `svd298453u`'s `2,800` citadel headcount stays counted in `Sphere 17` while the remaining **`9,200` `Shroudhills` watch-towns, granite-tor keeps, and raid-coves** (`12,000` total Spear-Queen polity; `@ 1.05×` `cal-eq`) are counted in `Sphere 27`.
 3. **`Spider Lake` (`1288, 220`, `3,200`) & `Silkhead` (`934, 424`, `8,600` — Kept in `Sphere 18`):** Headcounts remain in `Sphere 18` (`ΔPop = 0`). `Spider Lake` is a **literate *Hum* Silk-Principality refined under Ria Civilizational hegemony** (`kits/spider-lake/` `SL1–SL4`, `ATMOS` wind-billowing silk), and `Silkhead`'s civic/trade centerpiece is **`sl_caravanserai_silkhead`** (Great Central Silk Caravanserai).
 4. **`Double Delta` (`rmvdoubledelta`, `34,292 km²` — `0` Permanent Residents) & `Battered Isle` (`435, 259`, `2,800`):** Unshadowed `287°–294°` WNW **Ghost Tsunamis** (`12–22 m` every `20–35 yr` with zero local earthquake) keep `Double Delta` uninhabited (`0` permanent pop). All delta-mouth port life clusters above `+65 m` at **`Ria Sound` (`626, 140`)**, while **`Battered Isle` (`435, 259`, `+115 m`, `2,800` souls)** hosts a Koxinga-style maritime holdout of unpainted Eternian exiles brokering `Farport <-> Ria Sound` trade.
@@ -55,7 +55,7 @@ flowchart LR
 | Sub-Sphere / Polity | Kit / Vessel Set | Single-Counted Pop | `1.0×` Cal-Eq | Key Seats & Territorial Rule |
 |---|---|---:|---:|---|
 | **`Hueru-Kuran`** (*Crookshore* Whale-Clans) | `kits/hueru-kuran/`, `hkWhaleCat` | `18,000` | `18,000` | `4` drowned ejecta calderas (`The Eye` `104,562`, `Kopa-North` `89,604`, `Kopa-South` `81,677`, `Cascade-Caldera` `123,659`); rim seats `Kōpa-Hueru` `(75,679)` & `Kāskēdi-Kuran` `(128,660)` (`>= +65 m`) |
-| **`cFlīt-qBōn`** (*Drownlands* & *Arch* Arks) | `kits/ringsea/` (`89c–89g`) | `8,000` | `8,000` | `100%` pelagic Ark-Wards (`0` shore buildings in `Drownlands`); `25-min` free-dive click-speakers; summer `Copper Tarn` `(148,1142)` dumb-barter fair |
+| **`!Flīt-!Bōn`** (*Drownlands* & *Arch* Arks) | `kits/ringsea/` (`89c–89g`) | `8,000` | `8,000` | `100%` pelagic Ark-Wards (`0` shore buildings in `Drownlands`); `25-min` free-dive click-speakers; summer `Copper Tarn` `(148,1142)` dumb-barter fair |
 | **`Dzagh-Vardzi`** (*Vardzieti / Crookwash*) | `kits/dzagh-vardzi/` (`DV2–DV4`) | `7,000` | `7,000` | `7` archaic valley-kingdoms (`K1–K7`) + neutral `Flūmi-Brīdzi` `(94,966)`; slate/tuff/verdigris *koshki* & *gumbat* spires, **Hero-Troubadours**, century-buried ***Mep'e-Qvevri* elixirs**, & **chasm-wind pipe-organs** (`LORE.md` §6.26) |
 | **`Hush-Kin`** (*Silent Vales* Sanctuary) | `kits/hush-kin/` | `9,000` | `9,000` | Twin ribbon lakes `(196,928)` & `(186,1020)` under **"The Great Hush"**; **stepped snow-white quartz heliograph & `440/660 Hz` harmonic spires**, *Handspeak* sightline sanctuaries & *bianzhong*/nephrite chimes (`aggression: 0`, `LORE.md` §6.26) |
 | **`Yonni & Shroudhills`** *(Hinterland)* | `kits/yonni/` (`YC1–YC3`) | `9,200` *(+`2.8k` `#17`)* | `9,660` | Granite-tor round rain-canopy keeps & coastal raid coves down to `Y = 515` (`12,000` total with `Yonni` `(346,418)`); guarded by cat-sized **Shroud-Ants (*Khrōma-Mīra*)** |
@@ -83,13 +83,13 @@ flowchart LR
 ## 3. Biological Lineages, Goods, Workshop Chains & Hazards
 
 ### 3.1 Biological Lineages (`peoples.json` Queue for All-Builds Rebuild)
-- **`cflit_qbon` (*cFlīt-qBōn*, "Fleet-Born"):** Engineered cetacean/pinniped dive lineage (`1.00×` frame, valved nostrils, collapsible rib cartilages, plum-indigo myoglobin lips/sclerae, clear nictitating inner eyelids, **`25-min` free-dive to `100+ m`**, underwater-propagating **Click Language** resolving `LORE.md` §6.19).
+- **`cflit_qbon` (*!Flīt-!Bōn*, "Fleet-Born"):** Engineered cetacean/pinniped dive lineage (`1.00×` frame, valved nostrils, collapsible rib cartilages, plum-indigo myoglobin lips/sclerae, clear nictitating inner eyelids, **`25-min` free-dive to `100+ m`**, underwater-propagating **Click Language** resolving `LORE.md` §6.19).
 - **`yonni` (*Sfīra-Kandētæ*, Spear-Queens):** Engineered **reverse sexual dimorphism** (women `~1.10×` taller/heavier-boned martial caste; men `~0.92×` build) + **`90%` monozygotic identical-twin births** (Dyad two-sister lances, Dual-Throne *Fīlda-Kandē* & *Khārdha-Kandē*, mystic `10%` *Lōni-Bōrna*; `~1.05×` blended `cal-eq`).
 - **`hush_kin` (*Handspeak* Sanctuary Tribes):** Standard human frame (`1.00×`), `100%` fluent in grammatical **Two-Handed Sign Language (*Handspeak*)** + sinusoidal *bianzhong* bronze bells & nephrite lithophones inside `Silent Vales`' broadband-damping acoustic field (`aggression: 0`).
 
 ### 3.2 New Continental Workshop Chains & Regional Hazards
 1. **`superconductor-delve` (`Lodestone` `1058, 224` — Planetary `superconductors` Source):** Delving `Lodestone`'s flux-quenched toroidal sub-tunnels (`85 mT` remanent fields across `46,216 km²`, `lodestone = 220`) **strictly consumes non-ferrous `tin-bronze` and sawn `nephrite-jade` tools (`0` `iron-bar` tools allowed!)**, yielding `superconductors` and `lodestone` magnets shipped to `Upper/Lower Ria`, `Silkhead -> Shell -> Iziz`, and `Ria Sound -> Farport -> Fulcrum / Yusar`.
-2. **`paktong` (`Cu-Ni-Zn` Marine White-Copper):** `cFlīt-qBōn` burn `Arch`/`Drownlands` nickel-hyperaccumulating shrubs (`18–25% Ni` ash), barter at summer **`Copper Tarn` (`148, 1142`)** for `Copper Glacier` `copper` (`240`) + `zinc` (`220`), and smelt corrosion-proof `paktong` on `arkSmelter` hulls.
+2. **`paktong` (`Cu-Ni-Zn` Marine White-Copper):** `!Flīt-!Bōn` burn `Arch`/`Drownlands` nickel-hyperaccumulating shrubs (`18–25% Ni` ash), barter at summer **`Copper Tarn` (`148, 1142`)** for `Copper Glacier` `copper` (`240`) + `zinc` (`220`), and smelt corrosion-proof `paktong` on `arkSmelter` hulls.
 3. **Three-Grade `spider-silk` (`Spider Lake` -> `Silkhead` `sl_caravanserai_silkhead`):** Live 6-day rotational harvest calmed with *bog-myrtle* smudge-smoke + fuel-free `+38–44 °C` alkaline spring sericin-degumming -> `Golden Cable`, `Cloud-Fleece`, and `Lake-Sheen Gossamer`.
 4. **Water-Powered `nephrite-wire-saw` & `30 m` Flume Ship-Logs:** `Hueru-Kuran` quartz-sand pendulum wire-saws at `Cascade-Caldera` `(123, 659)` slice `4-ton` nephrite boulders into lintels, tsunami float-chimes, and `Dzagh-Vardzi` weregild plaques, while `Dzagh-Vardzi` gorge-flumes shoot `30 m` red-cypress mast/hull logs into coastal lagoons.
 5. **`Shroudhills` Cat-Sized Shroud-Ants (*Khrōma-Mīra*, `saltpeter = 200` Hazard):** `28–42 cm` (`2–4 kg`) eusocial canopy ants in `1.3–2.8 m` woody Drum-Galls precipitate `saltpeter = 200` refuse crusts; peaceful toward *smudge-myrtle*-anointed `Yonni` scouts, but answer axe-blows, fire, or unanointed invading columns with a `6 Hz` mandible warning-rattle and an implacable territorial phalanx.
@@ -105,8 +105,8 @@ flowchart LR
 
 | Speech / Script | Polities | Confirmed Shift Rule | Examples |
 |---|---|---|---|
-| **`cFlīt-qBōn`** | Pelagic Ark-Fleet | Cetacean-coda click prefixes (`c / q / x / ɓ / ɗ`) on clipped English roots | `cFlīt-qBōn` (*Fleet-Born*), `qDīp-cWād` (*Deep-Ward*) |
-| **`Farport` Creole** | `Farport` `(248,585)` & `Farside` | 3-parent maritime creole (`Eternian` + `Hueru-Kuran` + `cFlīt-qBōn` clicks) | `Tōng-Sēk-Mā`, `ɗStara cBruk`, `xBrod qRiba` |
+| **`!Flīt-!Bōn`** | Pelagic Ark-Fleet | Cetacean-coda click prefixes (`c / q / x / ɓ / ɗ`) on clipped English roots | `!Flīt-!Bōn` (*Fleet-Born*), `!Dīp-!Wād` (*Deep-Ward*) |
+| **`Farport` Creole** | `Farport` `(248,585)` & `Farside` | 3-parent maritime creole (`Eternian` + `Hueru-Kuran` + `!Flīt-!Bōn` clicks) | `Tōng-Sēk-Mā`, `ɗStara cBruk`, `xBrod qRiba` |
 | **`Utari-Kuran` (`Hueru-Kuran` / `Timpar-Kuran` / `Hayrant`)** | `Crookshore` Whale-Clans, **Veiled Mountains** Timber-Clans (`Kanopi`), & `E6` Outer Wall | Mutually intelligible 3-branch Ainu-shifted chain (`wh → hu`, `l → r`, `cl → kur`; `LORE.md` §6.25) | `Hueru-Kuran` (*Whale-Clans*), `Timpar-Kuran` (*Timber-Clans*), `Kanopi` (*Canopy*) |
 | **`Dzagh-Vardzi`** | `Vardzieti` (`K1–K7`) | Kartvelian / Svan / Vainakh ejectives, `-eti` land, `-i` nom. | `Khāi-Gēti` (*High-Gate*), `Tīn-Flītsi` (*Tin-Fleece*) |
 | ***Handspeak*** | `Silent Vales` (`Hush-Kin`) | Grammatical two-handed Sign Language + *bianzhong* bells | *Sutiru-Kuran* (exonym) |

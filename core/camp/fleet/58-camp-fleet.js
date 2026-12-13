@@ -6,7 +6,7 @@
    Exports on KCAMP:
      KCAMP.FLEET_HULLS               vessel spec table for 89c..89h & semantic aliases (draft_m, crewCap, cargoCap, deepCareen)
      KCAMP.hullSpec(key)             resolves any vessel key ('89g', 'ark_ward', 'arkChainedWard', ...) to its spec
-     KCAMP.CULTURES.fleetborn        pure cFlit-qBon sea-nomad fleet culture row
+     KCAMP.CULTURES.fleetborn        pure !Flit-!Bon sea-nomad fleet culture row
      KCAMP.CULTURES['fleetborn-whaler'] mixed Fleet-born + Hueru-Kuran whaler fleet culture row
      KCAMP.PORTS                     canonical scale-model port & roadstead table (arcoforte, deep_ward, farport, ...)
      KCAMP.portDistanceKm(a, b)      scale-model distance (km, 2 km/px) between two port ids or {px} records

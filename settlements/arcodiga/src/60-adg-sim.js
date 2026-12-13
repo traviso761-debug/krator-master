@@ -4,10 +4,10 @@
 //   - Five active workshop & charter-trade chains (PLAN.md §5):
 //       1. crook-nephrite-sawing        (jade=200 + silica=150 -> sawn_nephrite, chimes, seals)
 //       2. benihi-mast-and-coal-export  (benihi_timber + crook_coal=209 -> Farport state supply junks)
-//       3. arcodiga-relic-and-alloy-salvage (East Wing engineers + cFlit-qBon divers -> ancient_alloy, archive_plates)
+//       3. arcodiga-relic-and-alloy-salvage (East Wing engineers + !Flit-!Bon divers -> ancient_alloy, archive_plates)
 //       4. pelagic-whale-oil-and-glass  (whale_oil + sea_glass + kaen_ceramics)
 //       5. vardzieti-tin-pack-exchange  (tea + porcelain + salt <-> cassiterite_tin=200 + skarn_iron)
-//   - Four SIM.trade routes: Farport, Kōpa-Hueru, Vardzieti (Crookwash), and cFlīt-qBōn Dive-Fleet.
+//   - Four SIM.trade routes: Farport, Kōpa-Hueru, Vardzieti (Crookwash), and !Flīt-!Bōn Dive-Fleet.
 // Pure [G data]: zero THREE, zero DOM, zero Math.random.
 const ADG_TRADE_ROUTES = [
  {
@@ -52,7 +52,7 @@ const ADG_TRADE_ROUTES = [
  {
   id: 'charter:cflit_powerhouse_dive',
   partner: 'cflit_ark_anchorage',
-  partnerName: 'cFlit-qBon Chained Ark-Ward Salvage Fleet',
+  partnerName: '!Flit-!Bon Chained Ark-Ward Salvage Fleet',
   faction: 'cflit_qbon',
   vessel: 'arkChainedWard',
   distKm: 42,
@@ -135,7 +135,7 @@ const ADG_SIM = (function(){
    { id: 'hueru_kuran',   name: 'Kuran-Ota Whale-Clan Ukor Council', culture: 'hueru-kuran' },
    { id: 'eternal_state', name: 'Di-Ga Wai-Si Outer Dam Superintendency', culture: 'eternian' },
    { id: 'dzagh_vardzi',  name: 'Dzagh-Vardzi Crookwash Skarn Guilds', culture: 'rustic' },
-   { id: 'cflit_qbon',    name: 'cFlit-qBon Powerhouse Salvage Arks', culture: 'cflit-qbon' }
+   { id: 'cflit_qbon',    name: '!Flit-!Bon Powerhouse Salvage Arks', culture: 'cflit-qbon' }
   ];
   for (let i = 0; i < factions.length; i++) SIM.faction(factions[i]);
   for (let i = 0; i < factions.length; i++) {
@@ -168,7 +168,7 @@ const ADG_SIM = (function(){
    { id: 'et_magistrate',  name: 'White-Painted Superintendency Clerk', cohort: 'eternian', sched: clerkSched, work: 'TRADE' },
    { id: 'et_engineer',    name: 'East Wing Relic & Hydro Engineer', cohort: 'eternian',    sched: workSched,  work: 'WORK' },
    { id: 'et_halberdier',  name: 'Painted Cantonment Halberdier',    cohort: 'eternian',    sched: workSched,  work: 'WORK' },
-   { id: 'cflit_diver',    name: 'cFlit-qBon Turbine-Vault Diver',   cohort: 'cflit-qbon',  sched: workSched,  work: 'WORK' },
+   { id: 'cflit_diver',    name: '!Flit-!Bon Turbine-Vault Diver',   cohort: 'cflit-qbon',  sched: workSched,  work: 'WORK' },
    { id: 'vardzi_carter',  name: 'Dzagh-Vardzi Cassiterite Muleteer', cohort: 'vardzieti',  sched: clerkSched, work: 'TRADE' }
   ];
   for (let i = 0; i < roles.length; i++) {

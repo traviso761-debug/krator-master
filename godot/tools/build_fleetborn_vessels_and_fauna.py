@@ -83,7 +83,7 @@ def _paint_catechu_tally_board():
         dr.rectangle([16, 16, res - 16, res - 16], outline=(212, 210, 202), width=14)
         dh.rectangle([16, 16, res - 16, res - 16], outline=215, width=14)
         dr.rectangle([34, 34, res - 34, res - 34], outline=(44, 128, 88), width=8)
-        # Top interlocked cFlit-qBon 3-ring paktong & nephrite emblem
+        # Top interlocked !Flit-!Bon 3-ring paktong & nephrite emblem
         cy_top = int(res * 0.22)
         for dx, col in ((-92, (218, 216, 208)), (0, (52, 150, 104)), (92, (218, 216, 208))):
             cx = res // 2 + dx

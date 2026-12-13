@@ -115,20 +115,22 @@ KNAMES.def({ id: 'hilltalei', tongue: 'Hill Talei', peoples: ['hill_talei'], giv
   },
   patterns: [{ w: 1, p: 'given house', note: 'a worn Ancient name and the stone house' }] });
 /* ---------- The Arch Tribes and the Hill People (the owner approved, 2026-12-04: core/names/PROPOSAL-HILL-ARCH.md) ---------- */
-/* The Arch Tribes (Ol Asi): Tok Asi (tools/names/tongues/tokasi.py): English worn as Tok Pisin wore it, with a Highland mouth (Enga, Huli):
-   f > p, v > b, sh ch z > s, an r before a consonant lost, final stops unvoiced, mb nd ngg between vowels, clusters broken by an echo vowel.
-   A person is a given name, the father's (as Huli names), and the clan in -lain; a big-man adds Bikman, earned at the exchange festival;
-   others give an epithet in -pela. The river clans (Ol Rimba) and the crest clans (Ol Ontop) speak it alike. */
-KNAMES.def({ id: 'archtribes', tongue: 'Tok Asi', peoples: ['arch_tribes'], givenSlot: 'given',
+/* The Arch Tribes (Ba-Aatzi): Ki-Aatzi (tools/names/tongues/aatzi.py; the owner, 2026-12-13, replacing Tok Asi): English worn by Kanak,
+   Xhosa and Maya sounds. Clicks at the start, written ! as the Fleet-born's are (th, cl, qu > !), sh kept, ch > tz, j > ch, long vowels
+   doubled, sm sn sl > hm hn hl, tr and dr held, r > l, b d g hummed (mb nd ng), a final stop ejective ('), a final hiss takes -i.
+   A person is a given name, the father's, and the clan with the class prefix ba- (Ba-Siton); others give an epithet with mu-
+   (Mu-Sitron). A chief adds Tziip'. The heirs of Arcoforte's first land-dwellers, in the peninsula's rainforest, river and lake country. */
+KNAMES.def({ id: 'archtribes', typed: { '!': '' }, tongue: 'Ki-Aatzi', peoples: ['arch_tribes'], givenSlot: 'given',
   lists: {
     given: KNAMES.gen('archtribes', 'given', []),
-    clan: KNAMES.gen('archtribes', 'clan', [['Rimba-lain', 'river (the river clans, Ol Rimba)'], ['Siton-lain', 'stone'], ['Inggal-lain', 'eagle']]),
-    epithet: KNAMES.gen('archtribes', 'epithet', [])
+    clan: KNAMES.gen('archtribes', 'clan', [['Ba-Limba', 'river (the river clans)'], ['Ba-Siton', 'stone'], ['Ba-Iingal', 'eagle']]),
+    epithet: KNAMES.gen('archtribes', 'epithet', []),
+    title: [["Tziip'", 'chief']]  /* a list: a quoted literal in a pattern cannot hold the catch */
   },
   patterns: [
-    { w: 4, p: "given =father 'of the' clan", note: "a worn Ancient name, the father's, and the clan" },
-    { w: 1, p: "given epithet 'of the' clan", note: 'a given name, the epithet others gave, and the clan' },
-    { w: 1, rank: 'bigman', sex: 'm', p: "'Bikman' given =father 'of the' clan", note: 'a big-man, made at the exchange festival' }
+    { w: 4, p: 'given =father clan', note: "a worn Ancient name, the father's, and the clan" },
+    { w: 1, p: 'given epithet clan', note: 'a given name, the epithet others gave, and the clan' },
+    { w: 1, rank: 'chief', sex: 'm', p: 'title given =father clan', note: 'a chief, at the head of his clan' }
   ] });
 /* The Hill People (the Hilmanë): Hilmanisht (tools/names/tongues/hilmanisht.py): English worn as Albanian wore Latin, Gheg: k g > q gj
    before i e, s > sh before a consonant, unstressed vowels ë, stressed e > je, rr and ll, a woman's -a. A person is a given name, the

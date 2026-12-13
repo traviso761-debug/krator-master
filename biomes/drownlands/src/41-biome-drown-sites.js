@@ -49,7 +49,7 @@ var DROWN_SITES = {
       speed: 3.4
     },
     reserves: [
-      { id: 'site:ark-ward-trench', name: 'cFlit-qBon Ark-Ward Trench Mooring Reserve', x: -230, z: 120, r: 85, depthM: 84 }
+      { id: 'site:ark-ward-trench', name: '!Flit-!Bon Ark-Ward Trench Mooring Reserve', x: -230, z: 120, r: 85, depthM: 84 }
     ],
     audio: {
       hydro: 'gentle-shoal-wash-and-chimney-gurgle',

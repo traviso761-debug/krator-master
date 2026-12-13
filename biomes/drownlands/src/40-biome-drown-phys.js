@@ -351,7 +351,7 @@ var DROWN_FAUNA = [
     diet: 'piscivore', temperament: 'commensal', aggression: 0,
     tags: { climate: 'tropic', aridity: 'humid', abyssal: false, riparian: 'yes', koppen: ['Am', 'Cfa'], zone: 'kelpchannel' },
     yields: [],
-    note: 'Sacred acoustic dive-kin of the cFlit-qBon; flees into > 80 m trenches 30 min before silent Ghost Tsunamis.',
+    note: 'Sacred acoustic dive-kin of the !Flit-!Bon; flees into > 80 m trenches 30 min before silent Ghost Tsunamis.',
     schedule: [[5, 19, 'HERD_SHOAL'], [19, 24, 'REST_TRENCH'], [0, 5, 'REST_TRENCH']]
   },
   {
