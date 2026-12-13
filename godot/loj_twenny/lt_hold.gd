@@ -462,7 +462,7 @@ func _build_lights(lit: bool) -> void:
 		ol.light_color = _colour(r.get("colour", "#ffffff")).srgb_to_linear()
 		# KCAVELIGHT's range is the lamp's reach in the page's falloff; Godot's attenuation wants a little more
 		ol.omni_range = maxf(2.5, float(r.get("range", 5.0)) * 1.6)
-		ol.light_energy = float(r.get("intensity", 0.5)) * 2.2
+		ol.light_energy = float(r.get("intensity", 0.5)) * 2.6
 		ol.omni_attenuation = 1.2
 		ol.shadow_enabled = false
 		ol.distance_fade_enabled = true

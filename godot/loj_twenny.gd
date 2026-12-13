@@ -90,10 +90,12 @@ func _setup_env() -> void:
 	e.background_mode = Environment.BG_COLOR
 	e.background_color = Color(0.03, 0.035, 0.035)
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color(0.42, 0.40, 0.36)
-	e.ambient_light_energy = 0.22
+	# the page's hemisphere light (#7a766c over #2a2824 at 0.5, ACES at 1.25): AgX reads darker than ACES at the same
+	# exposure, and the station's vertex colours (its true dark lining and steel, on since 2026-12-13) want the page's fill
+	e.ambient_light_color = Color("7a766c")
+	e.ambient_light_energy = 0.42
 	e.tonemap_mode = Environment.TONE_MAPPER_AGX
-	e.tonemap_exposure = 1.3
+	e.tonemap_exposure = 1.55
 	e.fog_enabled = true
 	e.fog_light_color = Color(0.05, 0.055, 0.05)
 	e.fog_density = 0.006
