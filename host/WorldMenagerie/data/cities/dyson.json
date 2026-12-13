@@ -629,6 +629,33 @@
    "tx": 0,
    "ty": 0,
    "tz": 0
+  },
+  "Foundry: a foundry being built": {
+   "stage": "foundry",
+   "az": 0,
+   "el": 0.3,
+   "d": 200,
+   "tx": 0,
+   "ty": 0,
+   "tz": 0
+  },
+  "Foundry: the family, year 3": {
+   "stage": "foundry",
+   "az": 0,
+   "el": 0.3,
+   "d": 200,
+   "tx": 0,
+   "ty": 0,
+   "tz": 0
+  },
+  "Foundry: the family, year 6": {
+   "stage": "foundry",
+   "az": 0,
+   "el": 0.3,
+   "d": 200,
+   "tx": 0,
+   "ty": 0,
+   "tz": 0
   }
  },
  "space": {
@@ -919,7 +946,9 @@
    "shops": "The shops",
    "reserve": "Packs in reserve",
    "engines": "The engine shop and the film folder",
-   "barge": "A barge for the next foundry"
+   "barge": "A barge for the next foundry",
+   "sister": "Another foundry, being built",
+   "working": "Another foundry, at work"
   },
   "cards": {
    "mercury": "Mercury from 97,000 km: 4,880 km across, about three degrees of sky, six times the Moon from the Earth. It is seen gibbous because the foundry is south of Mercury's orbit and toward the Sun. It is denser than any planet but the Earth: four fifths of its radius, and some seven tenths of its mass, is an iron core. Its surface gravity is 0.38 of the Earth's and its escape speed 4.25 km a second, the lowest of any planet: which, with the Sun so close, is why it is the one to take apart.",
@@ -941,7 +970,7 @@
    "fab": "The chip fab. A collector's converter needs control chips, and chips are the hardest thing an industry makes: the first foundries had them sent from the Earth, in the freighters. This fab makes coarse ones (old line widths, which radiation is kinder to anyway) from Mercury's silicon; the fine ones still come from home.",
    "comms": "The dish to the Earth: telemetry and orders, four to fourteen minutes each way. The foundry runs itself between them.",
    "beamtest": "The beam test. One collector from each batch is kept back on a tether and tries its emitter on a rectenna, a mesh of antennas a few hundred metres off: if the beam is not where it should be, or not as strong, the batch is called back. The beam is drawn blue; a microwave beam would not be seen.",
-   "next": "The next foundry, being built a few kilometres off: half its spine, its first furnace, the frame of its ring, and the tugs bringing it parts from this one. The foundries build their own successors as the works on Mercury build theirs, and both double every nine months. The flashes are welding: electron-beam welding needs a vacuum, and here it has one for free.",
+   "next": "A foundry being built by another. Half of what a foundry makes goes into the next: its spine first, then the catcher, the furnaces and their mirrors, the panels and radiators, the wheel and the ring, and last the yard, deck by deck, its lines and its platforms. The faint blue outline is what is still to come; the bright edge is where the work is. Building one takes about nine months, the doubling time of the whole industry.",
    "trim": "A trim station on the stream. The rails' aim scatters each slug by some metres per thousand kilometres, too much for the net. Each slug leaves the driver carrying a charge; stations along the stream track it by radar and, as it passes through their ring of electrodes, push it a few millimetres a second sideways. The last ones are a few kilometres from the catcher.",
    "shuttle": "The Mercury shuttle: the crew hopper from the works, come up to its port on the spine. The climb from Mercury takes it some 4.3 km/s; the main engine burns far off, and here only its thrusters puff.",
    "hangar": "The tug hangar: an open frame where the tugs are refuelled with Mercury's oxygen and mended. Nothing needs walls in a vacuum but a sunshade.",
@@ -968,7 +997,9 @@
    "shops": "Three open bays under a sawtooth of solar panels, where arms at benches finish the parts too fine for the lines: valves, motors, antenna tiles. Beside them is the oxygen tank farm, and past it the dock.",
    "reserve": "Finished packs held back, so that the platforms can go on launching if a line has to stop.",
    "engines": "Ion engines are built and fired here, the row of blue-lit nozzles on its side, before they go down to the lines. At the end of the film line its neighbour folds the film: six hectares of it into a pack sixty metres across.",
-   "barge": "Half of what the foundry makes goes into building the next one. Barges take frames, rollers and arms from the dock to the site a few kilometres off, on ion engines like the collectors' own, and come back empty."
+   "barge": "Half of what the foundry makes goes into building the next one. Barges take frames, rollers and arms from the dock to the site a few kilometres off, on ion engines like the collectors' own, and come back empty.",
+   "sister": "A foundry being built by another, a few kilometres off. The faint outline is what is still to come and the bright edge is where the work is: spine, catcher, furnaces and mirrors, panels, radiators, the wheel and the ring, then the yard. It takes about nine months, and once it works it starts on a copy of its own. Each needs its own slug stream from its own works on Mercury, so the works double too.",
+   "working": "A foundry at work, launching collectors, and building its own next foundry somewhere near. Every one of them was built by another, and they double every nine months: by year three there are a few dozen, by year six a few hundred, and by the end trillions, too many to draw. Each point of light beyond is another: warm ones working, blue ones being built."
   }
  },
  "swarm": {
@@ -1263,6 +1294,14 @@
    10
   ],
   [
+   "Foundry: a foundry being built",
+   8
+  ],
+  [
+   "Foundry: the family, year 6",
+   9
+  ],
+  [
    "Foundry: a collector, close",
    8
   ],
@@ -1338,7 +1377,7 @@
   "Foundry: the catcher": "The catcher: a cone of net a kilometre across. A slug arrives every second at 1.3 km/s and is stopped in under a second.",
   "Foundry: the crew wheel and the freighter": "Sixty people in a wheel spun for the Earth's gravity, and a freighter from the Earth with chips and spares.",
   "Foundry: the beam test": "One collector from each batch tries its beam on a rectenna.",
-  "Foundry: the next foundry, being built": "The foundries build their successors, as the works on Mercury do: both double every nine months.",
+  "Foundry: the next foundry, being built": "The next foundry, being built a few kilometres off: half of what this one makes goes into it.",
   "Foundry: the shuttle and the tug hangar": "The hopper from the works docks on the spine; the tugs are mended in an open frame.",
   "Foundry: a trim station": "Each slug passes through rings like this on its way: radar finds where it is, an electric field nudges it onto the net.",
   "Foundry: a collector, close": "A collector's back: the converter, the emitter that steers its beam with no moving parts, the ion engine and its oxygen.",
@@ -1387,7 +1426,10 @@
   "Foundry: parts in": "Converters, emitters, engines and film come down from the shops, cross over the lines, and drop to the feeders.",
   "Foundry: packs out": "Tested at the line's end, then along the outfeed to a platform. The pack on the belt is the one that is launched.",
   "Foundry: the shops and the dock": "Benches under a sawtooth of panels, the oxygen tanks, packs in reserve, and barges for the next foundry.",
-  "Foundry: ion engines": "Ion engines: a thin push, kept up for two months."
+  "Foundry: ion engines": "Ion engines: a thin push, kept up for two months.",
+  "Foundry: a foundry being built": "A foundry building another: the outline is what is still to come, the bright edge is where the work is.",
+  "Foundry: the family, year 3": "Year three: every foundry builds the next, so there are a few dozen here now, some at work and some half built.",
+  "Foundry: the family, year 6": "Year six: a few hundred, and doubling every nine months. Warm lights work; blue ones are still being built."
  },
  "honesty": {
   "mine": {
