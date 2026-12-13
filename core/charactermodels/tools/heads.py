@@ -731,14 +731,31 @@ def build(body, src, sp=COYOTE):
     V, T, U, N, col, dens, ln, face = box_uv(V, T, N, col, dens, ln, face)
     wn = np.clip((m['cut'] + 0.02 - V[:, 1]) / 0.05, 0, 1)            # the Head, into the Neck at the cut
     # (TEXCOORD_1: the fur's density and length; the strands' UV in metres)
+    def jaw_target(Vs, Ns):
+        """lower mandible swing ('talk_open') about h.jaw[0]: vertices closer to the jaw cone than the upper muzzle"""
+        dj = round_cone(Vs, *h.jaw)
+        dm = round_cone(Vs, *h.muzzle)
+        piv = h.jaw[0]
+        rel = Vs - piv
+        fwd = np.clip((rel[:, 2] + 0.01 * h.s) / (0.045 * h.s), 0.0, 1.0)
+        low = np.clip((dm - dj + 0.006 * h.s) / (0.018 * h.s), 0.0, 1.0) * fwd
+        ang = 0.24 * low                                     # ~13.8 deg downward swing at full opening
+        ca, sa = np.cos(ang), np.sin(ang)
+        dv = np.zeros_like(Vs)
+        dv[:, 1] = rel[:, 1] * (ca - 1.0) - rel[:, 2] * sa
+        dv[:, 2] = rel[:, 1] * sa + rel[:, 2] * (ca - 1.0)
+        dn = np.zeros_like(Ns)
+        dn[:, 1] = Ns[:, 1] * (ca - 1.0) - Ns[:, 2] * sa
+        dn[:, 2] = Ns[:, 1] * sa + Ns[:, 2] * (ca - 1.0)
+        return {'talk_open': (dv, dn)} if float(np.abs(dv).max()) > 2e-4 else None
     prims = []
     if sp.get('face'):
         # a bare face: its triangles on a second material in the skin's colour (role 'skin'), no fur on it
         for (Ts, Vs, Ns, Us, cs, ds, ls), mat, rough in zip(split_by(T, face, V, N, U, col, dens, ln), (MT['head'], MT['face']), (0.9, 0.7)):
             wns = np.clip((m['cut'] + 0.02 - Vs[:, 1]) / 0.05, 0, 1)
-            prims.append(prim(Vs, Ns, cs, Us, np.stack([ds, ls], 1), Ts, wns, vids(Vs), mat, rough=rough))
+            prims.append(prim(Vs, Ns, cs, Us, np.stack([ds, ls], 1), Ts, wns, vids(Vs), mat, jaw_target(Vs, Ns), rough=rough))
     else:
-        prims.append(prim(V, N, col, U, np.stack([dens, ln], 1), T, wn, vids(V), MT['head']))
+        prims.append(prim(V, N, col, U, np.stack([dens, ln], 1), T, wn, vids(V), MT['head'], jaw_target(V, N)))
     # the ears, on a finer grid (on the head's 4 mm grid their hollows stepped)
     for k, (base, tip, w, dp, sd, form, facing) in enumerate(h.ears):
         lo_ = np.minimum(base, tip) - w * 1.6

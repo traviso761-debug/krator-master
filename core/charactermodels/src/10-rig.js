@@ -449,8 +449,96 @@ var KCHAR = (function(){
     return { act:id, clip:clip, prop:f('prop'), enter:f('enter'), exit:f('exit'), gap:e.gap || null, mapped:mapped };
   }
 
+  /* speechPlan(text, opts): turns a dialogue line into a timed sequence of mouth & lip viseme beats with zero audio
+     needed. Vowel/consonant classes: 0 open (a/ah), 1 round (o/u/w), 2 wide (e/i/y), 3 dent (f/v/s/t/d/n/l/r/k partial
+     constriction), 4 press (m/b/p closed-lip press, open=0). Pauses on spaces, commas and sentence stops, and finishes
+     with the mouth shut once the line is spoken. Twin of KChar.speech_plan in godot/krator/character/kchar.gd */
+  function visemeClass(ch){
+    if(ch === 'm' || ch === 'b' || ch === 'p') return 4;
+    if(ch === 'o' || ch === 'u' || ch === 'w' || ch === 'q') return 1;
+    if(ch === 'e' || ch === 'i' || ch === 'y') return 2;
+    if(ch === 'a') return 0;
+    return 3;
+  }
+  function isLetter(ch){
+    var c = ch.charCodeAt(0);
+    return (c >= 97 && c <= 122) || (c >= 65 && c <= 90) || c >= 192;
+  }
+  function speechPlan(text, opts){
+    var s = String(text == null ? '' : text).replace(/\[[^\]]*\]/g, ' ').trim();
+    var rate = opts && opts.rate != null ? Math.max(0.4, opts.rate) : 1.0;
+    var k = 1.0 / rate, steps = [], t = 0, i = 0, n = s.length, wordIdx = 0;
+    while(i < n){
+      var ch = s.charAt(i);
+      if(ch === '.' || ch === '!' || ch === '?' || ch === '…'){
+        var bang = ch === '!' || ch === '?';
+        if(bang && steps.length > 0) steps[steps.length - 1].brow = Math.max(steps[steps.length - 1].brow, 0.65);
+        while(i < n && (s.charAt(i) === '.' || s.charAt(i) === '!' || s.charAt(i) === '?' || s.charAt(i) === '…')) i++;
+        var pd = 0.28 * k;
+        steps.push({ t0:t, t1:t + pd, open:0, vowel:4, brow:0, blink:true });
+        t += pd;
+        continue;
+      }
+      if(ch === ',' || ch === ';' || ch === ':' || ch === '—' || ch === '–'){
+        i++;
+        var cd = 0.16 * k;
+        steps.push({ t0:t, t1:t + cd, open:0, vowel:4, brow:0, blink:false });
+        t += cd;
+        continue;
+      }
+      if(!isLetter(ch)){
+        var hadWord = steps.length > 0 && steps[steps.length - 1].open > 0.12;
+        while(i < n && !isLetter(s.charAt(i)) && ',;:—–.!?…'.indexOf(s.charAt(i)) < 0) i++;
+        if(hadWord && i < n){
+          var wd = 0.042 * k, pv = steps[steps.length - 1].vowel;
+          steps.push({ t0:t, t1:t + wd, open:0.08, vowel:pv, brow:0, blink:false });
+          t += wd;
+        }
+        continue;
+      }
+      var w0 = i;
+      while(i < n && (isLetter(s.charAt(i)) || s.charAt(i) === '\'')) i++;
+      var word = s.slice(w0, i).toLowerCase().replace(/'/g, '');
+      if(!word.length) continue;
+      var sylInWord = 0, j = 0;
+      while(j < word.length){
+        var c0 = word.charAt(j), vc = visemeClass(c0), j0 = j;
+        j++;
+        while(j < word.length && visemeClass(word.charAt(j)) === vc) j++;
+        /* trailing silent 'e' on words > 3 letters softens instead of opening wide */
+        if(vc === 2 && c0 === 'e' && j === word.length && word.length > 3 && sylInWord > 0){
+          continue;
+        }
+        var isVowel = vc <= 2;
+        var stressed = isVowel && sylInWord === 0 && (word.length >= 4 || (wordIdx % 3) === 0);
+        var dur = (vc === 4 ? 0.066 : vc === 3 ? 0.055 : (stressed ? 0.112 : 0.092)) * k;
+        var op = vc === 4 ? 0 : vc === 3 ? 0.30 : (stressed ? 0.96 : 0.72);
+        var br = stressed && (wordIdx % 2 === 0) ? 0.38 : 0;
+        steps.push({ t0:t, t1:t + dur, open:op, vowel:vc, brow:br, blink:false });
+        t += dur;
+        if(isVowel) sylInWord++;
+      }
+      wordIdx++;
+    }
+    return { duration:t, steps:steps };
+  }
+  function speechSample(plan, t){
+    if(!plan || !plan.steps || !plan.steps.length || t < 0 || t >= plan.duration){
+      return { active:false, open:0, vowel:4, brow:0, blink:false };
+    }
+    var L = plan.steps, lo = 0, hi = L.length - 1;
+    while(lo < hi){
+      var mid = (lo + hi) >> 1;
+      if(t >= L[mid].t1) lo = mid + 1; else hi = mid;
+    }
+    var st = L[lo], u = st.t1 > st.t0 ? (t - st.t0) / (st.t1 - st.t0) : 0.5;
+    /* bell envelope on vowel openings so adjacent syllables articulate smoothly; press (4) holds shut */
+    var env = st.vowel <= 2 ? (0.45 + 0.55 * Math.sin(Math.PI * Math.max(0, Math.min(1, u)))) : 1.0;
+    return { active:true, open:st.open * env, vowel:st.vowel, brow:st.brow, blink:!!st.blink && u < 0.25 };
+  }
+
   return { pose:pose, parts:parts, hidden:hidden, hiddenParts:hiddenParts, replacesHead:replacesHead, replacesFeet:replacesFeet, replacesBody:replacesBody, mods:modsOf, arms:arms, fits:fits, unbits:unbits, headOf:headOf, takesHair:takesHair, key:key,
            random:random, blank:blank, fk:fk, morphWeights:morphWeights, morphJoints:morphJoints, stranger:stranger,
-           along:along, crowd:crowd, colliders:colliders, activity:activity };
+           along:along, crowd:crowd, colliders:colliders, activity:activity, speechPlan:speechPlan, speechSample:speechSample };
 })();
 if(typeof module !== 'undefined') module.exports = KCHAR;

@@ -14,6 +14,8 @@ uniform vec3 eye_l = vec3(0.0);
 uniform vec3 eye_r = vec3(0.0);
 uniform vec3 eye_ax = vec3(1.0, 0.0, 0.0);
 uniform vec3 eye_up = vec3(0.0, 1.0, 0.0);
+uniform float eye_blink = 0.0;
+uniform vec3 lid_tint = vec3(0.35, 0.24, 0.18);
 
 varying vec2 v_nict_coord;
 
@@ -42,6 +44,7 @@ void vertex() {
 void fragment() {
 	vec4 t = texture(tex, UV);
 	vec3 eye_col = t.rgb * mix(sclera_tint, tint, t.a);
+	float rough_out = 0.35;
 	if (nictitating > 0.0) {
 		float n_clamped = clamp(nictitating, 0.0, 1.0);
 		float lead_u = n_clamped * 0.62 + 0.065 * v_nict_coord.y * v_nict_coord.y * smoothstep(0.0, 0.25, n_clamped);
@@ -53,10 +56,22 @@ void fragment() {
 		vec3 nict_rim = vec3(0.56, 0.44, 0.66) + 0.20 * fres;
 		float mem_opacity = clamp(0.32 + 0.48 * rim_band + 0.08 * (1.0 - clamp(v_nict_coord.x / max(lead_u, 0.05), 0.0, 1.0)), 0.0, 0.80);
 		eye_col = mix(eye_col, mix(nict_body, nict_rim, 0.72 * rim_band), mem_mask * mem_opacity);
-		ALBEDO = eye_col;
-		ROUGHNESS = 0.09;
-	} else {
-		ALBEDO = eye_col;
-		ROUGHNESS = 0.35;
+		rough_out = 0.09;
 	}
+	if (eye_blink > 0.001) {
+		float hx = (v_nict_coord.x - 0.5) * 0.9;
+		float vy = v_nict_coord.y * 0.55;
+		float arch = 0.08 * (1.0 - min(1.0, hx * hx * 3.5));
+		float top_e = mix(0.52, -0.18, eye_blink) + arch * (1.0 - eye_blink);
+		float bot_e = mix(-0.50, -0.18, eye_blink);
+		float lid_m = max(smoothstep(top_e - 0.035, top_e + 0.025, vy), smoothstep(bot_e + 0.035, bot_e - 0.025, vy));
+		if (lid_m > 0.001) {
+			float lash = exp(-pow((vy - top_e) / 0.032, 2.0));
+			vec3 lid_c = lid_tint * (0.78 + 0.22 * smoothstep(-0.2, 0.35, vy)) * (1.0 - 0.58 * lash);
+			eye_col = mix(eye_col, lid_c, lid_m);
+			rough_out = mix(rough_out, 0.72, lid_m);
+		}
+	}
+	ALBEDO = eye_col;
+	ROUGHNESS = rough_out;
 }

@@ -1453,12 +1453,12 @@
    "sha256": "1c0b746ff34ca883918d0807a6587bc201df6de686437c3deca4a277a3636d56"
   },
   "kits/ancients/dist/hub01.html": {
-   "bytes": 2164177,
-   "sha256": "46c65ba64f0d452672cca1ae6e844c47850eafd1c78018f68e7760cfb699e21d"
+   "bytes": 2179048,
+   "sha256": "f27d85ce9d7fbfcd54c27c24496de84e74c9807ae5dd8864bb1dc34b3a04b2a9"
   },
   "kits/ancients/dist/hub02.html": {
-   "bytes": 1411307,
-   "sha256": "4668e54708e60f689bfa0e1295d7c760e3d1c5e1bd1b417a47b2531d28713d9d"
+   "bytes": 1426178,
+   "sha256": "c615aa785b2bfbc0fe61ff62c668414a6e37c993edb180a88b1c13c896606e69"
   },
   "kits/ancients/dist/interiors.html": {
    "bytes": 1655516,
@@ -2229,8 +2229,8 @@
    "sha256": "e39387b8c144eb490215fdc477de8c5aaf856a20fe3ddecfdf85da58b7a6a8c1"
   },
   "settlements/flashing-eye/dist/flashing-eye.html": {
-   "bytes": 16967557,
-   "sha256": "4cdb9c789355221b9a072747633173d20c99e428d066643274f20abe4400e10d"
+   "bytes": 16982428,
+   "sha256": "fb7e838b48ef778f4c0823c8463dcd5f66713236ab2b5cdd32a410ae81b0a1bb"
   },
   "settlements/fleetborn-cove/dist/fleetborn-cove.html": {
    "bytes": 5552546,
@@ -2317,8 +2317,8 @@
    "sha256": "0ad82487c8cb5e0aba6046757be814f396139fe9d904441bbda85bc5854f1882"
   },
   "settlements/jimjam/dist/jimjam.html": {
-   "bytes": 8007738,
-   "sha256": "07cdd58ae5e6b957f4730ec8bf489e34ea967f696c13582e3d36b1c97d9ceeff"
+   "bytes": 8012067,
+   "sha256": "952987eb98200e9ba84bd625ee060b55877af81c8c6202a7f829444b3a4315ae"
   },
   "settlements/kirstabal/dist/kirstabal.html": {
    "bytes": 16344395,
@@ -2357,8 +2357,8 @@
    "sha256": "229137ac0f8dd52e3590b87e05607ba252f202c2ab109d8d22078c4003380bb2"
   },
   "settlements/longsong/dist/longsong.html": {
-   "bytes": 14269753,
-   "sha256": "24ae3b74d8e5d9779a1b1037f391c997b61c93159510b9715d30fd722f8d1c70"
+   "bytes": 14284624,
+   "sha256": "4caaee29e5ee541330e276a213425f3e19fbc9cdad044ee630e741de4cc34260"
   },
   "settlements/marches/dist/marches.html": {
    "bytes": 11096133,

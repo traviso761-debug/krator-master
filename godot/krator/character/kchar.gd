@@ -531,3 +531,117 @@ static func activity(table: Dictionary, act: String, ctx: Dictionary = {}) -> Di
 				break
 		out[k] = val
 	return out
+
+
+# speech_plan(text, opts) (10-rig.js KCHAR.speechPlan): turns a dialogue line into timed mouth & lip viseme beats with
+# zero audio needed. Classes: 0 open (a), 1 round (o/u/w), 2 wide (e/i/y), 3 dent (f/v/s/t/d/n/l/r/k partial closure),
+# 4 press (m/b/p full lip press, open=0). Pauses on spaces, commas and sentence stops, shutting when done.
+static func _viseme_class(ch: String) -> int:
+	if ch == "m" or ch == "b" or ch == "p":
+		return 4
+	if ch == "o" or ch == "u" or ch == "w" or ch == "q":
+		return 1
+	if ch == "e" or ch == "i" or ch == "y":
+		return 2
+	if ch == "a":
+		return 0
+	return 3
+
+
+static func _is_letter(code: int) -> bool:
+	return (code >= 97 and code <= 122) or (code >= 65 and code <= 90) or code >= 192
+
+
+static func speech_plan(text: String, opts: Dictionary = {}) -> Dictionary:
+	var rx := RegEx.new()
+	rx.compile("\\[[^\\]]*\\]")
+	var s: String = rx.sub(text, " ", true).strip_edges()
+	var rate: float = maxf(0.4, float(opts.get("rate", 1.0)))
+	var k: float = 1.0 / rate
+	var steps: Array = []
+	var t: float = 0.0
+	var i: int = 0
+	var n: int = s.length()
+	var word_idx: int = 0
+	while i < n:
+		var ch: String = s.substr(i, 1)
+		if ch == "." or ch == "!" or ch == "?" or ch == "…":
+			var bang: bool = ch == "!" or ch == "?"
+			if bang and not steps.is_empty():
+				var prev_d: Dictionary = steps[steps.size() - 1]
+				prev_d["brow"] = maxf(float(prev_d["brow"]), 0.65)
+			while i < n:
+				var c2: String = s.substr(i, 1)
+				if c2 != "." and c2 != "!" and c2 != "?" and c2 != "…":
+					break
+				i += 1
+			var pd: float = 0.28 * k
+			steps.append({"t0": t, "t1": t + pd, "open": 0.0, "vowel": 4, "brow": 0.0, "blink": true})
+			t += pd
+			continue
+		if ch == "," or ch == ";" or ch == ":" or ch == "—" or ch == "–":
+			i += 1
+			var cd: float = 0.16 * k
+			steps.append({"t0": t, "t1": t + cd, "open": 0.0, "vowel": 4, "brow": 0.0, "blink": false})
+			t += cd
+			continue
+		if not _is_letter(s.unicode_at(i)):
+			var had_word: bool = (not steps.is_empty()) and float((steps[steps.size() - 1] as Dictionary)["open"]) > 0.12
+			while i < n and not _is_letter(s.unicode_at(i)) and not ",;:—–.!?…".contains(s.substr(i, 1)):
+				i += 1
+			if had_word and i < n:
+				var wd: float = 0.042 * k
+				var pv: int = int((steps[steps.size() - 1] as Dictionary)["vowel"])
+				steps.append({"t0": t, "t1": t + wd, "open": 0.08, "vowel": pv, "brow": 0.0, "blink": false})
+				t += wd
+			continue
+		var w0: int = i
+		while i < n and (_is_letter(s.unicode_at(i)) or s.substr(i, 1) == "'"):
+			i += 1
+		var word: String = s.substr(w0, i - w0).to_lower().replace("'", "")
+		if word.is_empty():
+			continue
+		var syl_in_word: int = 0
+		var j: int = 0
+		var wl: int = word.length()
+		while j < wl:
+			var c0: String = word.substr(j, 1)
+			var vc: int = _viseme_class(c0)
+			j += 1
+			while j < wl and _viseme_class(word.substr(j, 1)) == vc:
+				j += 1
+			if vc == 2 and c0 == "e" and j == wl and wl > 3 and syl_in_word > 0:
+				continue
+			var is_vowel: bool = vc <= 2
+			var stressed: bool = is_vowel and syl_in_word == 0 and (wl >= 4 or (word_idx % 3) == 0)
+			var dur: float = (0.066 if vc == 4 else (0.055 if vc == 3 else (0.112 if stressed else 0.092))) * k
+			var op: float = 0.0 if vc == 4 else (0.30 if vc == 3 else (0.96 if stressed else 0.72))
+			var br: float = 0.38 if (stressed and (word_idx % 2) == 0) else 0.0
+			steps.append({"t0": t, "t1": t + dur, "open": op, "vowel": vc, "brow": br, "blink": false})
+			t += dur
+			if is_vowel:
+				syl_in_word += 1
+		word_idx += 1
+	return {"duration": t, "steps": steps}
+
+
+static func speech_sample(plan: Dictionary, t: float) -> Dictionary:
+	var L: Array = plan.get("steps", [])
+	var dur: float = float(plan.get("duration", 0.0))
+	if L.is_empty() or t < 0.0 or t >= dur:
+		return {"active": false, "open": 0.0, "vowel": 4, "brow": 0.0, "blink": false}
+	var lo: int = 0
+	var hi: int = L.size() - 1
+	while lo < hi:
+		var mid: int = (lo + hi) >> 1
+		if t >= float((L[mid] as Dictionary)["t1"]):
+			lo = mid + 1
+		else:
+			hi = mid
+	var st: Dictionary = L[lo]
+	var t0: float = float(st["t0"])
+	var t1: float = float(st["t1"])
+	var u: float = (t - t0) / (t1 - t0) if t1 > t0 else 0.5
+	var vc: int = int(st["vowel"])
+	var env: float = (0.45 + 0.55 * sin(PI * clampf(u, 0.0, 1.0))) if vc <= 2 else 1.0
+	return {"active": true, "open": float(st["open"]) * env, "vowel": vc, "brow": float(st["brow"]), "blink": bool(st["blink"]) and u < 0.25}

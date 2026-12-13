@@ -317,21 +317,54 @@ static func _build(glb: String, lite: bool = false) -> Array:
 		mesh.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_NORMALIZED if whole else Mesh.BLEND_SHAPE_MODE_RELATIVE
 		for t in shapes:
 			mesh.add_blend_shape("t%d" % t)
-		# a shape the piece itself carries (a therian's lids: 'blink', tools/heads.py), after the morphs' (_blinks)
-		var blink := -1
+		# shapes the piece itself carries (therian/lizard/frog 'blink' & 'talk_open', tools/heads.py), plus synthesized
+		# lower-mandible 'talk_open' for existing therian heads and 'brow_up' for human eyebrow meshes
+		var blink: int = -1
+		var talk_sh_src: int = -1
 		var am := src as ArrayMesh
+		var m0_nm: String = (m0.resource_name if m0 else "").to_lower()
+		var synth_therian_jaw: bool = (not lite) and glb.contains("/mod_head_") and (not glb.contains("lizard")) and (not glb.contains("frog")) and (not m0_nm.contains("eye")) and (not m0_nm.contains("lid")) and (not m0_nm.contains("nose")) and (not m0_nm.contains("ear"))
+		var synth_brow: bool = (not lite) and is_base_glb and m0_nm.contains("eyebrow")
 		if (not lite) and am != null:
 			for i in am.get_blend_shape_count():
-				if am.get_blend_shape_name(i) == "blink":
+				var bsn: String = am.get_blend_shape_name(i)
+				if bsn == "blink":
 					blink = i
+				elif bsn == "talk_open":
+					talk_sh_src = i
+					synth_therian_jaw = false
+		var next_extra: int = shapes.size()
+		var blink_idx: int = -1
+		var talk_extra_idx: int = -1
+		var brow_extra_idx: int = -1
 		if blink >= 0:
 			mesh.add_blend_shape("blink")
+			blink_idx = next_extra
+			next_extra += 1
+		if talk_sh_src >= 0 or synth_therian_jaw:
+			mesh.add_blend_shape("talk_open")
+			talk_extra_idx = next_extra
+			next_extra += 1
+		if synth_brow:
+			mesh.add_blend_shape("brow_up")
+			brow_extra_idx = next_extra
+			next_extra += 1
 		var regions := []                 # per surface: whether it is the joined skin (hidden by region)
 		var joined := {}
 		var verts0 = null                 # the first surface's positions and shapes (the cloth chains' rest)
 		var y_lo := INF
 		var y_hi := -INF
 		var offs0 := []
+		var piv_y: float = 0.0
+		var piv_z: float = 0.0
+		if synth_therian_jaw and gen != null:
+			var hb_g: int = gen.find_bone("mixamorig:Head")
+			if hb_g < 0:
+				hb_g = gen.find_bone("Head")
+			if hb_g >= 0:
+				var hp_g: Vector3 = gen.get_bone_global_rest(hb_g).origin
+				piv_y = hp_g.y + 0.045
+				piv_z = hp_g.z + 0.055
 		for s in src.get_surface_count():
 			var arrays := src.surface_get_arrays(s)
 			var mat := src.surface_get_material(s)
@@ -425,6 +458,62 @@ static func _build(glb: String, lite: bool = false) -> Array:
 					if arr[Mesh.ARRAY_TANGENT] != null:
 						shb[Mesh.ARRAY_TANGENT] = arr[Mesh.ARRAY_TANGENT]
 					bs.append(shb)
+				if talk_sh_src >= 0:
+					var sbt: Array = src.surface_get_blend_shape_arrays(s)[talk_sh_src]
+					var dvt: PackedVector3Array = sbt[Mesh.ARRAY_VERTEX]
+					var v0t: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+					if am.blend_shape_mode == Mesh.BLEND_SHAPE_MODE_NORMALIZED:
+						dvt = dvt.duplicate()
+						for q in dvt.size():
+							dvt[q] -= v0t[q]
+					var sht := []
+					sht.resize(Mesh.ARRAY_MAX)
+					if whole:
+						var wvt := v0t.duplicate()
+						for q in wvt.size():
+							wvt[q] += dvt[q]
+						sht[Mesh.ARRAY_VERTEX] = wvt
+					else:
+						sht[Mesh.ARRAY_VERTEX] = dvt
+					sht[Mesh.ARRAY_NORMAL] = arr[Mesh.ARRAY_NORMAL]
+					if arr[Mesh.ARRAY_TANGENT] != null:
+						sht[Mesh.ARRAY_TANGENT] = arr[Mesh.ARRAY_TANGENT]
+					bs.append(sht)
+				elif synth_therian_jaw:
+					var v0j: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+					var out_vj := PackedVector3Array()
+					out_vj.resize(v0j.size())
+					for q in v0j.size():
+						var p0: Vector3 = v0j[q]
+						var dy_j: float = p0.y - piv_y
+						var dz_j: float = p0.z - piv_z
+						var w_j: float = smoothstep(0.006, -0.022, dy_j) * smoothstep(-0.01, 0.045, dz_j) * smoothstep(-0.092, -0.055, dy_j)
+						var ang_j: float = 0.24 * w_j
+						var ca_j: float = cos(ang_j)
+						var sa_j: float = sin(ang_j)
+						var dv_j := Vector3(0.0, dy_j * (ca_j - 1.0) - dz_j * sa_j, dy_j * sa_j + dz_j * (ca_j - 1.0))
+						out_vj[q] = (p0 + dv_j) if whole else dv_j
+					var shj := []
+					shj.resize(Mesh.ARRAY_MAX)
+					shj[Mesh.ARRAY_VERTEX] = out_vj
+					shj[Mesh.ARRAY_NORMAL] = arr[Mesh.ARRAY_NORMAL]
+					if arr[Mesh.ARRAY_TANGENT] != null:
+						shj[Mesh.ARRAY_TANGENT] = arr[Mesh.ARRAY_TANGENT]
+					bs.append(shj)
+				if synth_brow:
+					var v0b: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+					var out_vb := PackedVector3Array()
+					out_vb.resize(v0b.size())
+					var db := Vector3(0.0, 0.0038, 0.0006)
+					for q in v0b.size():
+						out_vb[q] = (v0b[q] + db) if whole else db
+					var shbr := []
+					shbr.resize(Mesh.ARRAY_MAX)
+					shbr[Mesh.ARRAY_VERTEX] = out_vb
+					shbr[Mesh.ARRAY_NORMAL] = arr[Mesh.ARRAY_NORMAL]
+					if arr[Mesh.ARRAY_TANGENT] != null:
+						shbr[Mesh.ARRAY_TANGENT] = arr[Mesh.ARRAY_TANGENT]
+					bs.append(shbr)
 				mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, bs, {}, flags)
 				if mat:
 					mesh.surface_set_material(mesh.get_surface_count() - 1, mat)
@@ -453,7 +542,7 @@ static func _build(glb: String, lite: bool = false) -> Array:
 				ground = H.get("ground")
 		built.append({"mesh": mesh, "skin": skin, "shapes": shapes, "regions": regions, "ground": ground, "verts0": verts0, "offs0": offs0,
 			"whole": whole, "cover": H.get("cover", []), "cover_items": H.get("cover_items", {}), "y_lo": y_lo, "y_hi": y_hi, "joined": joined.get("arr"),
-			"blink": shapes.size() if blink >= 0 else -1})
+			"blink": blink_idx, "talk_open": talk_extra_idx, "brow_up": brow_extra_idx})
 	scene.free()
 	if lite:
 		_lite_cache[glb] = built
@@ -715,7 +804,8 @@ func apply(rec: Dictionary) -> void:
 		if mi >= 0:
 			worn[mi] = true
 	var hide_parts := KChar.hidden_parts(rec, kit)
-	_no_mouth = KChar.replaces_body(rec, kit)       # Hub 01's robot: no mouth bag, teeth or tongue behind lips it has not got
+	_beast_head = KChar.replaces_head(rec, kit)
+	_no_mouth = KChar.replaces_body(rec, kit) or _beast_head       # robots & animal heads: hide human mouth bag & human teeth
 	var roles: Dictionary = kit.get("tint", {}).get("roles", {})
 	var gain: Dictionary = kit.get("tint", {}).get("gain", {})
 	four_arms = KChar.arms(rec, kit) >= 4          # a mod's second pair (core/charactermodels/tools/mods.py)
@@ -968,6 +1058,10 @@ func _tinted(mat: Material, role: String, part: Dictionary, rec: Dictionary, gai
 		var c := Color(rec.get("eye_color") if rec.get("eye_color") != null else "#5a3a22").srgb_to_linear()
 		var g := float(gain.get("eye", 1.0))
 		sm.set_shader_parameter("tint", Vector3(c.r * g, c.g * g, c.b * g))
+		var sk_hex: String = str(rec.get("skin") if rec.get("skin") != null else "#c58c63")
+		var sk_c: Color = Color(sk_hex).srgb_to_linear()
+		var sk_g: float = float(gain.get("skin", 1.0)) * 0.56
+		sm.set_shader_parameter("lid_tint", Vector3(sk_c.r * sk_g, sk_c.g * sk_g, sk_c.b * sk_g))
 		var is_cflit: bool = _is_cflit_qbon(rec)
 		var sc_raw: Variant = rec.get("sclera_color")
 		if sc_raw == null:
@@ -6043,15 +6137,21 @@ func _jaw() -> void:
 		skeleton.set_bone_pose_rotation(j, KChar._q(skel["joints"][j]["r"]))
 		skeleton.set_bone_pose_position(j, morph["t"][j])
 		return
-	var per := float(_jaw_spec.get("period", 5.0))
-	var hold := float(_jaw_spec.get("hold", 0.35))
-	var ph := fmod(_nh_t, per) / per
-	var o := 0.0
+	var per: float = float(_jaw_spec.get("period", 5.0))
+	var hold: float = float(_jaw_spec.get("hold", 0.35))
+	var base_deg: float = float(_jaw_spec.get("deg", 6.0))
+	if base_deg <= 0.0:
+		base_deg = 6.0
+	var talk_deg: float = float(_jaw_spec.get("talk_deg", 14.5))
+	var ph: float = fmod(_nh_t, per) / per
+	var o: float = 0.0
 	if jaw_open != null:
 		o = float(jaw_open)
+	elif talk_open > 0.001:
+		o = minf(1.4, talk_open) * (talk_deg / base_deg)
 	elif _clip != "" and ph < hold:
 		o = pow(sin(PI * ph / hold), 2)
-	var q := Quaternion(Vector3.RIGHT, o * float(_jaw_spec.get("deg", 0.0)) * PI / 180.0)
+	var q := Quaternion(Vector3.RIGHT, o * base_deg * PI / 180.0)
 	skeleton.set_bone_pose_rotation(j, KChar._q(skel["joints"][j]["r"]) * q)
 	# about the hinge: the joint's rest place, moved so the pivot stays put
 	var pv := KChar._v(_jaw_spec["pivot"])
@@ -6078,8 +6178,9 @@ func play(clip: String) -> void:
 	player.play(clip, 0.25)
 
 
-# ---- blinks (the twin of blinks in 50-figure.js): a piece's 'blink' shape shut every few seconds, a fifth of a second
-# each, at intervals from the figure's own count; blink() starts one now, blink_hold (0 to 1) holds the lids there
+# ---- blinks (the twin of blinks in 50-figure.js): drives mesh 'blink' shapes on animal heads (therians, lizards, frogs)
+# and kchar_eye.gdshader's skin-toned lid sweep (eye_blink) on human bodies (mpfb_male, mpfb_female, mpfb_giant). Blinks
+# slightly more often and at sentence breaks while speaking; blink() starts one now, blink_hold (0 to 1) holds the lids
 var _blink_at := 2.0
 var _blink_n := 0
 var _blink_t := 0.0
@@ -6092,21 +6193,50 @@ func blink() -> void:
 
 func _blinks(dt: float) -> void:
 	_blink_t += dt
+	var speaking: bool = talking or is_saying()
 	if _blink_t > _blink_at + 0.18:
 		_blink_n += 1
-		_blink_at = _blink_t + 2.5 + 3.5 * fmod(_blink_n * 0.6180339887, 1.0)
-	var t := _blink_t - _blink_at
-	var b := 0.0
+		var base_iv: float = 1.9 if speaking else 2.5
+		var span_iv: float = 2.5 if speaking else 3.5
+		_blink_at = _blink_t + base_iv + span_iv * fmod(float(_blink_n) * 0.6180339887, 1.0)
+	var t: float = _blink_t - _blink_at
+	var b: float = 0.0
 	if blink_hold != null:
 		b = float(blink_hold)
 	elif t >= 0.0:
 		b = t / 0.07 if t < 0.07 else (1.0 if t < 0.1 else (1.0 - (t - 0.1) / 0.08 if t < 0.18 else 0.0))
+	var used_morph: bool = false
 	for id in _live:
 		var mi: MeshInstance3D = _live[id]
-		if mi.visible and mi.has_meta("built"):
-			var k := int(mi.get_meta("built").get("blink", -1))
+		if mi != null and mi.visible and mi.has_meta("built"):
+			var k: int = int(mi.get_meta("built").get("blink", -1))
 			if k >= 0:
 				mi.set_blend_shape_value(k, b)
+				used_morph = true
+	if not _eye_mats.is_empty():
+		var eye_b: float = 0.0 if used_morph else b
+		var e: Array = faces.get("eyes", [])
+		var has_eyes: bool = eye_b > 0.001 and _head >= 0 and e.size() > 1
+		var el := Vector3.ZERO
+		var er := Vector3.ZERO
+		var eax := Vector3.RIGHT
+		var eup := Vector3.UP
+		if has_eyes:
+			var h := _gp(_head)
+			var r := h.basis.get_rotation_quaternion() * _rest_q(_head).inverse()
+			el = h.origin + r * Vector3(float(e[0][0]), float(e[0][1]), float(e[0][2]))
+			er = h.origin + r * Vector3(float(e[1][0]), float(e[1][1]), float(e[1][2]))
+			eax = r * Vector3.RIGHT
+			eup = r * Vector3.UP
+		for sm_v in _eye_mats:
+			var sm_eye := sm_v as ShaderMaterial
+			if sm_eye != null:
+				sm_eye.set_shader_parameter("eye_blink", eye_b)
+				if has_eyes:
+					sm_eye.set_shader_parameter("eye_l", el)
+					sm_eye.set_shader_parameter("eye_r", er)
+					sm_eye.set_shader_parameter("eye_ax", eax)
+					sm_eye.set_shader_parameter("eye_up", eup)
 
 
 # ---- contact (the twin of contacts in 50-figure.js): a strike's or a throw's moment of touch (data/clips.json
@@ -6125,36 +6255,60 @@ func _contacts(clip: String, t0: float, t1: float) -> void:
 			contact.emit(clip, t, String(e[1]), String(e[2]))
 
 
-# ---- the mouth while talking: no voice to follow yet, so syllables at about five a second, uneven, with a breath
-# between phrases, each figure on its own count. A body with the kit's talk shapes (expr:talk_open, _round, _wide:
-# MakeHuman's expression units, core/charactermodels/tools/bake_expressions.py) drops its jaw and shapes its lips with
-# them, each syllable a vowel of its own (open, round as an o, wide as an e), the beard following; a body without them
-# (a crowd_lite figure, a mod's head) has kchar_skin.gdshader swing the lower face. `talking` is the host's switch, and
-# a clip with talk (data/clips.json: its strength, a shout's wider) talks while it plays; `talk_open` (0 to 1) what is
-# shown, `talk_hold` (0 to 1, or null) a tool's fixed opening, `talk_vowel` (null, or 0 open, 1 round, 2 wide) a tool's
-# fixed vowel
-const JAW_MAX := 0.24            # radians, the widest a syllable opens (the shader's swing)
-# the shapes the mouth drives live: the three talk shapes, then the grin (only expr_live moves it)
+# ---- the mouth, lips and brows while talking (twin of talk in 50-figure.js):
+# 1. say(text, opts) speaks a line via KChar.speech_plan: timed open/round/wide vowels, partial dental constrictions
+#    (f/v/s/t), full m/b/p lip closures, punctuation pauses, sentence-end blinks, shutting cleanly when the line ends.
+# 2. talking = true or a clip with talk runs procedural syllables (~5/s) with m/b/p closures and dental constrictions.
+# 3. Works across human bodies with baked MakeHuman expr:talk_* shapes (mpfb_male, mpfb_female), Giants & crowd_lite
+#    (kchar_skin.gdshader jaw_hinge + jaw_shape lip rounding/widening + 3D teeth & mouth bag), lizard/frog jaws
+#    (face_jaw), and therian snouts (coyote, cat, lion, rat, monkey, bird: 'talk_open' blendshape).
+const JAW_MAX := 0.24
 const TALK_SHAPES := ["expr:talk_open:positive", "expr:talk_round:positive", "expr:talk_wide:positive", "expr:grin:positive"]
-# per vowel: how much of each shape at a full opening (the open shape at 1.0 drops the chin 3.4 cm, a yawn: a word
-# takes about half)
-const TALK_VOWELS := [[0.55, 0.0, 0.15], [0.3, 0.75, 0.0], [0.3, 0.0, 0.8]]
+const TALK_VOWELS := [[0.58, 0.0, 0.14], [0.28, 0.78, 0.0], [0.26, 0.0, 0.82], [0.18, 0.12, 0.32], [0.0, 0.22, 0.0]]
+const PROC_SEQ := [0, 3, 1, 4, 2, 0, 3, 1, 2, 4]
 var talking := false
 var talk_open := 0.0
+var brow_open := 0.0
 var talk_hold = null
 var talk_vowel = null
-# a host's expressions in motion (the Cosmetic Lab's Play): expression id (talk_open, talk_round, talk_wide, grin) to
-# a weight added over the record's and the syllable's, set each frame; empty when none
 var expr_live := {}
+var _say_plan: Dictionary = {}
+var _say_t: float = 0.0
+var _say_strength: float = 1.0
 var _jaw_t := 0.0
 var _jaw_mis: Array = []
 var _jaw_set := false
 var _morph_w: PackedFloat64Array = PackedFloat64Array()
 var _talk_sh: Array = []          # [mesh, blend index, which of TALK_SHAPES, the record's own weight]
+var _talk_extra_sh: Array = []    # [mesh, blend index] for therian 'talk_open'
+var _brow_sh: Array = []          # [mesh, blend index] for human 'brow_up'
 var _talk_mix := [0.0, 0.0, 0.0]
 
 
+func say(text: String, opts: Dictionary = {}) -> float:
+	var s: String = text.strip_edges()
+	if s.is_empty():
+		_say_plan = {}
+		_say_t = 0.0
+		return 0.0
+	_say_plan = KChar.speech_plan(s, opts)
+	_say_t = 0.0
+	_say_strength = float(opts.get("strength", 1.0))
+	return float(_say_plan.get("duration", 0.0))
+
+
+func stop_say() -> void:
+	_say_plan = {}
+	_say_t = 0.0
+
+
+func is_saying() -> bool:
+	return (not _say_plan.is_empty()) and _say_t < float(_say_plan.get("duration", 0.0))
+
+
 func _talk_strength() -> float:
+	if is_saying():
+		return _say_strength
 	if talking:
 		return 1.0
 	if _clip == "":
@@ -6167,30 +6321,58 @@ func _talk_jaw(dt: float) -> void:
 		_mouth_bag()
 	if _bag != null:
 		_bag.get_parent().visible = not _no_mouth
+	var sample: Dictionary = {}
+	if not _say_plan.is_empty():
+		_say_t += dt
+		if _say_t >= float(_say_plan.get("duration", 0.0)):
+			_say_plan = {}
+			_say_t = 0.0
+		else:
+			sample = KChar.speech_sample(_say_plan, _say_t)
+			if bool(sample.get("blink", false)) and _blink_t > _blink_at + 0.25 and (_blink_at - _blink_t) > 0.45:
+				_blink_at = _blink_t
 	var strength := _talk_strength()
-	if strength <= 0.0 and talk_hold == null and talk_open <= 0.001 and expr_live.is_empty():
+	if strength <= 0.0 and talk_hold == null and talk_open <= 0.001 and brow_open <= 0.001 and expr_live.is_empty():
 		if _jaw_set:
 			for mi_v: Variant in _jaw_mis:
 				if is_instance_valid(mi_v):
 					(mi_v as MeshInstance3D).set_instance_shader_parameter("jaw_hinge", Vector4.ZERO)
-			_talk_shapes_set([0.0, 0.0, 0.0, 0.0])
+					(mi_v as MeshInstance3D).set_instance_shader_parameter("jaw_shape", Vector3.ZERO)
+			_talk_shapes_set([0.0, 0.0, 0.0, 0.0], 0.0)
 			_jaw_set = false
 			talk_open = 0.0
+			brow_open = 0.0
 		return
 	_jaw_t += dt
-	var want := 0.0
-	var ph := float(get_instance_id() % 997) * 0.37
+	var want: float = 0.0
+	var want_brow: float = float(expr_live.get("brow_up", 0.0))
+	var v: int = 0
+	var ph: float = float(get_instance_id() % 997) * 0.37
 	if talk_hold != null:
 		want = float(talk_hold)
+		v = int(talk_vowel) if talk_vowel != null else 0
+	elif bool(sample.get("active", false)):
+		want = clampf(float(sample["open"]) * strength, 0.0, 1.6)
+		v = int(talk_vowel) if talk_vowel != null else int(sample["vowel"])
+		want_brow = maxf(want_brow, float(sample["brow"]) * minf(1.2, strength))
 	elif strength > 0.0:
-		var syl := maxf(0.0, sin(_jaw_t * 31.0 + ph)) * (0.55 + 0.45 * sin(_jaw_t * 7.3 + ph * 1.7))
-		var phrase := smoothstep(-0.35, 0.05, sin(_jaw_t * 1.25 + ph * 0.6) + 0.35 * sin(_jaw_t * 0.53 + ph))
-		want = clampf(syl * phrase * strength, 0.0, 1.6)
-	talk_open = lerpf(talk_open, want, clampf(dt * 22.0, 0.0, 1.0)) if talk_hold == null else want
+		var n_s: int = int(floor((_jaw_t * 31.0 + ph) / TAU))
+		v = int(talk_vowel) if talk_vowel != null else int(PROC_SEQ[int(fposmod(float(n_s) * 3.0 + ph * 2.0, 10.0))])
+		var syl: float = maxf(0.0, sin(_jaw_t * 31.0 + ph)) * (0.55 + 0.45 * sin(_jaw_t * 7.3 + ph * 1.7))
+		var phrase: float = smoothstep(-0.35, 0.05, sin(_jaw_t * 1.25 + ph * 0.6) + 0.35 * sin(_jaw_t * 0.53 + ph))
+		var cons_k: float = 0.0 if v == 4 else (0.36 if v == 3 else 1.0)
+		want = clampf(syl * phrase * strength * cons_k, 0.0, 1.6)
+		if phrase > 0.7 and syl > 0.72:
+			want_brow = maxf(want_brow, 0.30 * minf(1.0, strength))
+	var k_open: float = 32.0 if v == 4 else 24.0
+	talk_open = lerpf(talk_open, want, clampf(dt * k_open, 0.0, 1.0)) if talk_hold == null else want
+	brow_open = lerpf(brow_open, want_brow, clampf(dt * 10.0, 0.0, 1.0)) if talk_hold == null else want_brow
 	if _head < 0:
 		return
 	if not _jaw_set:
 		_talk_sh.clear()
+		_talk_extra_sh.clear()
+		_brow_sh.clear()
 		var tix := []
 		for nm in TALK_SHAPES:
 			tix.append(kit.get("morph", {}).get("targets", []).find(nm))
@@ -6198,11 +6380,19 @@ func _talk_jaw(dt: float) -> void:
 			var mi0 := _live[id] as MeshInstance3D
 			if mi0 == null or not mi0.visible or not mi0.has_meta("built"):
 				continue
-			var shp: PackedInt32Array = mi0.get_meta("built")["shapes"]
-			for s in shp.size():
-				var k := tix.find(shp[s])
-				if k >= 0:
-					_talk_sh.append([mi0, s, k, _morph_w[shp[s]] if shp[s] < _morph_w.size() else 0.0])
+			var b_meta: Dictionary = mi0.get_meta("built")
+			var shp: PackedInt32Array = b_meta["shapes"]
+			if not _beast_head:
+				for s in shp.size():
+					var k := tix.find(shp[s])
+					if k >= 0:
+						_talk_sh.append([mi0, s, k, _morph_w[shp[s]] if shp[s] < _morph_w.size() else 0.0])
+			var k_to: int = int(b_meta.get("talk_open", -1))
+			if k_to >= 0:
+				_talk_extra_sh.append([mi0, k_to])
+			var k_br: int = int(b_meta.get("brow_up", -1))
+			if k_br >= 0 and not _no_mouth:
+				_brow_sh.append([mi0, k_br])
 		_jaw_mis.clear()
 		for id: String in _live:
 			var mi := _live[id] as MeshInstance3D
@@ -6214,19 +6404,16 @@ func _talk_jaw(dt: float) -> void:
 					_jaw_mis.append(mi)
 					break
 		_jaw_set = true
-	if not _talk_sh.is_empty():
-		# a vowel per syllable (each rise of the syllable wave starts the next), from the figure's own count
-		var n := int(floor((_jaw_t * 31.0 + ph) / TAU))
-		var v: int = int(talk_vowel) if talk_vowel != null else int([0, 0, 1, 0, 2, 0, 1, 2][int(fposmod(float(n) * 5.0 + ph * 3.0, 8.0))])
-		var tgt: Array = TALK_VOWELS[clampi(v, 0, 2)]
-		var a := clampf(dt * 18.0, 0.0, 1.0) if talk_hold == null else 1.0
-		var mix := [0.0, 0.0, 0.0, 0.0]
-		for k in 3:
-			_talk_mix[k] = lerpf(float(_talk_mix[k]), float(tgt[k]), a)
-			mix[k] = float(_talk_mix[k]) * talk_open
-		for k in TALK_SHAPES.size():
-			mix[k] += float(expr_live.get(String(TALK_SHAPES[k]).split(":")[1], 0.0))
-		_talk_shapes_set(mix)
+	var tgt: Array = TALK_VOWELS[clampi(v, 0, 4)]
+	var a: float = clampf(dt * 20.0, 0.0, 1.0) if talk_hold == null else 1.0
+	var mix := [0.0, 0.0, 0.0, 0.0]
+	for k in 3:
+		_talk_mix[k] = lerpf(float(_talk_mix[k]), float(tgt[k]), a)
+		mix[k] = float(_talk_mix[k]) * talk_open
+	for k in TALK_SHAPES.size():
+		mix[k] += float(expr_live.get(String(TALK_SHAPES[k]).split(":")[1], 0.0))
+	_talk_shapes_set(mix, brow_open)
+	if not _talk_sh.is_empty() or _beast_head:
 		return
 	var o = faces.get("mouth")
 	if o == null:
@@ -6234,22 +6421,25 @@ func _talk_jaw(dt: float) -> void:
 	var h := _gp(_head)
 	var q := h.basis.get_rotation_quaternion() * skeleton.get_bone_global_rest(_head).basis.get_rotation_quaternion().inverse()
 	var hinge := h.origin + q * Vector3(0.0, float(o[1]) + 0.02, float(o[2]) - 0.09)
+	var shape_v := Vector3(float(mix[1]), float(mix[2]) + 0.7 * float(mix[3]), brow_open)
 	for mi_v: Variant in _jaw_mis:
 		if not is_instance_valid(mi_v):
 			continue
 		var mi2 := mi_v as MeshInstance3D
-		mi2.set_instance_shader_parameter("jaw_hinge", Vector4(hinge.x, hinge.y, hinge.z, talk_open * JAW_MAX))
+		mi2.set_instance_shader_parameter("jaw_hinge", Vector4(hinge.x, hinge.y, hinge.z, float(mix[0]) * (JAW_MAX / 0.58)))
 		mi2.set_instance_shader_parameter("jaw_up", q * Vector3.UP)
 		mi2.set_instance_shader_parameter("jaw_fwd", q * Vector3(0.0, 0.0, 1.0))
+		mi2.set_instance_shader_parameter("jaw_shape", shape_v)
 
 
 # the mouth's inside: MakeHuman's body has none (the lips' surface turns in a centimetre and stops), so an open mouth
 # showed through the head to what was behind it. A ball on the Head joint behind the lips (clips.json faces mouth), drawn
 # from the inside only (its far wall): the face hides it everywhere but through the parted lips; darker up in the throat,
-# the tongue's red low down. Built once per figure with a mouth point and the talk shapes, kept on its head
+# the tongue's red low down. Built once per human figure (including Giants), kept on its head
 var _bag_done := false
 var _bag: MeshInstance3D = null
 var _no_mouth := false
+var _beast_head := false
 const BAG_SHADER_CODE := """
 shader_type spatial;
 render_mode cull_front, unshaded;
@@ -6268,8 +6458,6 @@ func _mouth_bag() -> void:
 	_bag_done = true
 	if crowd_lite or _head < 0 or faces.get("mouth") == null:
 		return
-	if kit.get("morph", {}).get("targets", []).find(TALK_SHAPES[0]) < 0:
-		return                               # a body without the talk shapes never opens its mouth that far
 	if _bag_mesh == null:
 		_bag_mesh = SphereMesh.new()
 		_bag_mesh.radius = 1.0
@@ -6426,15 +6614,23 @@ static func _mouth_parts() -> Array:
 	return out
 
 
-# the talk shapes at these amounts (open, round, wide), each over the record's own weight for it (a face posed open)
-func _talk_shapes_set(mix: Array) -> void:
+# the talk shapes at these amounts (open, round, wide, grin) plus brow lift and therian jaw, each over the record's own weight
+func _talk_shapes_set(mix: Array, brw: float = 0.0) -> void:
 	for e: Array in _talk_sh:
 		var mi := e[0] as MeshInstance3D
 		if is_instance_valid(mi):
 			mi.set_blend_shape_value(int(e[1]), float(e[3]) + float(mix[int(e[2])]))
+	for e_t: Array in _talk_extra_sh:
+		var mi_t := e_t[0] as MeshInstance3D
+		if is_instance_valid(mi_t):
+			mi_t.set_blend_shape_value(int(e_t[1]), clampf(talk_open, 0.0, 1.0))
+	for e_b: Array in _brow_sh:
+		var mi_b := e_b[0] as MeshInstance3D
+		if is_instance_valid(mi_b):
+			mi_b.set_blend_shape_value(int(e_b[1]), clampf(brw, 0.0, 1.2))
 	# the lower teeth and the tongue go with the jaw: each shape's reach (faces teeth jaw) times its weight, the
 	# record's own and the syllable's
-	if _teeth_lo != null and is_instance_valid(_teeth_lo):
+	if _teeth_lo != null and is_instance_valid(_teeth_lo) and not _no_mouth:
 		var off := Vector3.ZERO
 		var T: Array = kit.get("morph", {}).get("targets", [])
 		for k in mini(3, _teeth_jaw.size()):
