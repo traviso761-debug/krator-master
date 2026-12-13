@@ -311,25 +311,17 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 
 ## Ride along with the next all-builds rebuild
 
-- **Wide `core/roof` (`KROOF`) rollout & Godot Phases 3–6 promotion** (2026-12-13; Phases 1–2 done in `core/roof/`, `godot/krator/kroof.gd`,
-  `kits/ringsea-pirates`, `kits/dilihan/extra`, `kits/highlands/extra`, `godot/shaders/library_body.gdshaderinc` Secant POM, and
-  `godot/krator/kinterior_map.gd`):
-  1. Wire `core/roof/10-core-roof.js` + `32-core-roof-draw.js` into high-reach shared kit manifests (`core/engine/engine.py`,
-     `kits/xanadu/extra/88r-xa-mod-houses.js`, `kits/marr/extra/88r-ma-mod-houses.js`, `kits/dalab/extra/88r-dl-mod-houses.js`) for
-     L/U/T-plan multi-wing houses, rebuild reached HTML pages, and re-export their `.glb`s.
-  2. **Phase 3 (Lighting)**: Promote `godot/krator/proto/kproto_lighting.gd` into `godot/krator/kinteriors_light.gd` &
-     `godot/krator/kit_lighting.gd` — Godot 4.7 `AreaLight3D` daylight window/doorway portals (or `OmniLight3D` fallback), per-room
-     box-projected `ReflectionProbe`s (`interior = true`), and opt-in `VoxelGI` landmark interiors gated by `KratorLook`.
-  3. **Phase 4 (Flora)**: Promote `godot/krator/proto/kproto_flora.gd` & `godot/shaders/proto/foliage_dome_trample.gdshader` into
-     `godot/shaders/foliage_body.gdshaderinc` & `godot/krator/world_grass.gd` — automatic spherical dome-blended canopy normals +
-     Rim-SSS backlighting from `crown_c`/`crown_b` metadata, plus a sliding `64×64` player/mount `TrampleField` bend texture.
-  4. **Phase 5 (Octahedral Impostors)**: Promote `godot/krator/proto/kproto_impostor.gd` &
-     `godot/shaders/proto/octahedral_impostor.gdshader` into `godot/krator/cook.gd` & `godot/krator/world_stream.gd` — `8×8`
-     Hemi-Octahedral Impostor baker (`SubViewport` albedo+alpha & world-normal+depth atlases) and `> 120 m` `MultiMesh` distant tier.
-  5. **Phase 6 (Fauna IK, VAT & Compute Boids)**: Promote `godot/krator/proto/kproto_fauna.gd`,
-     `godot/shaders/proto/vat_fauna.gdshader`, and `godot/shaders/proto/boids_compute.glsl` into `godot/krator/world_fauna.gd` —
-     tiered `TwoBoneIK3D` terrain slope/gait solver (`< 35 m`), Vertex Animation Texture GPU herd instancing (`35..250 m`), and
-     SPIR-V `RenderingDevice` compute sky/schooling boids.
+- **Multi-wing `core/roof` (`KROOF`) & Godot Phases 1–6 shipped** (2026-12-13; HTML pages being retired so HTML rebuilds skipped):
+  - `core/roof/` (`10-core-roof.js`, `32-core-roof-draw.js`), `core/engine/engine.py`, and `godot/krator/kroof.gd` shipped and rolled
+    out across all multi-wing colliding-pitched-roof modular kits (`kits/ringsea-pirates`, `kits/dilihan/extra`, `kits/highlands/extra`,
+    `kits/marr/extra`, `kits/iziz-vernacular/extra`) with `.glb` packs exported.
+  - **Phases 2–6 (Godot 4.7.2)** shipped in `godot/shaders/library_body.gdshaderinc` (Secant POM + self-shadowing),
+    `godot/krator/kinterior_map.gd` + `window_interior_map.gdshader`, `godot/krator/kit_lighting.gd` + `look.gd` (`AreaLight3D` portals,
+    nearest-12 box-projected room `ReflectionProbe`s, `attach_landmark_voxel_gi`), `godot/krator/kflora.gd` + `world_grass.gd` +
+    `grass_sward.gdshader` + `world_stream.gd` (auto-bound canopy dome normals + Rim-SSS & sliding `64×64` `TrampleField`),
+    `godot/krator/kimpostor.gd` + `octahedral_impostor.gdshader` (`8×8` Hemi-Octahedral Impostor baker + `KratorCook` cache + `@m` tier),
+    and `godot/krator/fauna_autorig.gd` + `kfauna_lod.gd` + `vat_fauna.gdshader` + `gpu_boids.gdshader` + `micro_fauna.gd` (`TwoBoneIK3D`
+    slope foot-planting `< 35 m`, single-draw-call VAT herds `35..250 m`, and `#version 450` compute boids).
 - **The Yuni frontier's four families into both forks' palettes** (2026-12-09; `kits/yuni/PLAN-FRONTIER.md` section 0): move basalt,
   rammed, turf and felt from `kits/yuni/src/06-yf-families.js` into `settlements/yuni/src/05-palette.js` and Locus's fork (`PAL`, `FAMMAT`),
   add their library sets to both `materials.json` and run `tools/textures/pack.py`, then drop `06-yf-families.js` from `yunikit.FRONTIER`.

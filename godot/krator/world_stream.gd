@@ -62,6 +62,7 @@ var trees_near := 0           # trees of 4 m and over within 30 m of the camera 
 # of detail whose error is under flora_lod_px pixels at the band's near edge. The levels are the cook's (krator/cook.gd);
 # without them a far twin is the mesh itself. KratorLook.apply_stream sets it from the tier's lod_px.
 var flora_lod_px := 0.0
+var flora_impostors := false
 var flora_band_stats := {"pools": 0, "nodes": 0, "bands": {}}
 const FLORA_BANDS := [60.0, 140.0]      # metres: where a hero tree's pool changes band
 const FLORA_PX_M := 0.00107             # metres a pixel covers per metre of distance: 2 tan(30 deg) / 1080
@@ -1837,9 +1838,17 @@ func _ensure_flora_lib() -> void:
 				}
 			var mm := mmi.multimesh
 			if mm != null and mm.mesh != null:
+				var mat_use: Material = mmi.material_override
+				if not pkey.begins_with("ug|") and float(_flora_protos[pkey]["H"]) >= 1.8 and KratorFlora.is_foliage_crown_material(mat_use):
+					var sm_src := mat_use as ShaderMaterial
+					var cur_cc = sm_src.get_shader_parameter("crown_c")
+					if cur_cc == null or (cur_cc is Vector4 and (cur_cc as Vector4).w <= 0.001):
+						var sm_dup := sm_src.duplicate() as ShaderMaterial
+						KratorFlora.apply_crown_dome_uniforms(mm.mesh, sm_dup)
+						mat_use = sm_dup
 				(_flora_protos[pkey]["parts"] as Array).append({
 					"mesh": mm.mesh,
-					"material": mmi.material_override,
+					"material": mat_use,
 					"use_colors": mm.use_colors,
 					"krator": km.duplicate()
 				})
@@ -1859,6 +1868,29 @@ func _ensure_flora_pool(ckey: String) -> Array:
 	var is_ug := pkey.begins_with("ug|")
 	var lv := 2 if (is_ug or pkey.ends_with("|2") or pkey.ends_with("|s")) else 1
 	var cast_sh := (not is_ug and lv == 2) or pkey.begins_with("ug|oid_boulder") or pkey.begins_with("ug|oid_stones")
+	if flora_impostors and ckey.ends_with("@m") and not is_ug and float(proto.get("H", 0.0)) >= 3.5 and not parts.is_empty():
+		var imp := KratorImpostor.for_flora_proto(pkey, parts)
+		if imp.has("quad_mesh") and imp.has("material"):
+			var imp_mmi := MultiMeshInstance3D.new()
+			imp_mmi.name = ("FloraImp_%s" % ckey.replace("|", "_")).validate_node_name()
+			var imp_mm := MultiMesh.new()
+			imp_mm.transform_format = MultiMesh.TRANSFORM_3D
+			imp_mm.use_colors = false
+			imp_mm.use_custom_data = false
+			imp_mm.mesh = imp["quad_mesh"]
+			imp_mm.instance_count = 0
+			imp_mmi.multimesh = imp_mm
+			imp_mmi.material_override = imp["material"]
+			imp_mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			imp_mmi.visible = false
+			imp_mmi.set_meta("flora_key", pkey)
+			imp_mmi.set_meta("flora_lv", lv)
+			imp_mmi.set_meta("flora_impostor", true)
+			imp_mmi.set_meta("krator", (parts[0] as Dictionary).get("krator", {}))
+			_stream_flora_root.add_child(imp_mmi)
+			nodes.append(imp_mmi)
+			_stream_flora_pools[ckey] = nodes
+			return nodes
 	for pi in parts.size():
 		var pt: Dictionary = parts[pi]
 		var mmi := MultiMeshInstance3D.new()

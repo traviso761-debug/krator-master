@@ -32,7 +32,7 @@ FILES = [
 
 # the core folders every kit on the engine reads (its build.py CORE_DIRS): the walk (core/walk and its box reader) is in them, so
 # every kit's walker stands on its buildings' floors and stairs and is stopped by their walls (TODO.md, Viewers)
-CORE_DIRS = ('shader', 'rand', 'materials/record', 'tags', 'furnish', 'atmos', 'door', 'walk', 'walk/box')
+CORE_DIRS = ('shader', 'rand', 'roof', 'materials/record', 'tags', 'furnish', 'atmos', 'door', 'walk', 'walk/box')
 # the host files every kit on the engine takes beside core/host's SHELL: the polygon tool and the one key map (KHOST.standard)
 HOST = ['94-host-polytool.js', '92k-host-keys.js']
 # a kit with interiors takes the host's cut-away too, and the bundle's globals must not clash with its own names

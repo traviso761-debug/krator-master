@@ -342,11 +342,41 @@ static func create_rig(parent: Node3D = null, rig_name := "KitLightingRig") -> D
 		"indoor_mats": [],
 		"mode": MODE_AUTO,
 		"sun_alt": 0.65,
+		"area_portals": true,
+		"interior_probes": true,
+		"max_active_probes": 12,
+		"probe_dist_m": 42.0,
 		"total_fixtures": 0,
 		"total_portals": 0,
+		"total_probes": 0,
 	}
 	root.set_meta("krator_lighting_rig", rig)
 	return rig
+
+
+static func is_software_adapter() -> bool:
+	if DisplayServer.get_name() == "headless":
+		return true
+	var ad := RenderingServer.get_video_adapter_name().to_lower()
+	return ad.contains("llvmpipe") or ad.contains("lavapipe") or ad.contains("swiftshader")
+
+
+static func attach_landmark_voxel_gi(holder: Node3D, bounds: Array, bake_root: Node = null, subdiv := VoxelGI.SUBDIV_64) -> VoxelGI:
+	if holder == null or bounds.size() < 6:
+		return null
+	var bx0 := float(bounds[0]); var by0 := float(bounds[1]); var bz0 := float(bounds[2])
+	var bx1 := float(bounds[3]); var by1 := float(bounds[4]); var bz1 := float(bounds[5])
+	var vgi := VoxelGI.new()
+	vgi.name = "LandmarkVoxelGI"
+	vgi.position = Vector3((bx0 + bx1) * 0.5, (by0 + by1) * 0.5, (bz0 + bz1) * 0.5)
+	vgi.size = Vector3(maxf(4.0, bx1 - bx0 + 2.0), maxf(3.0, by1 - by0 + 2.0), maxf(4.0, bz1 - bz0 + 2.0))
+	vgi.subdiv = subdiv
+	holder.add_child(vgi)
+	if is_software_adapter():
+		vgi.visible = false
+	elif bake_root != null:
+		vgi.bake(bake_root)
+	return vgi
 
 
 static func vertex_corner_ao(p: Vector3, n: Vector3, b: PackedFloat32Array, reach := 0.85) -> float:
@@ -854,36 +884,83 @@ static func add_building_lights(rig: Dictionary, info: Dictionary) -> Dictionary
 			"interior": is_interior,
 		})
 
-	# Daytime doorway / window portal bounce fill lights (max 2 per enclosed building so rooms near doors feel sunlit)
+	# Daytime doorway / window portal lights (Godot 4.7 rectangular AreaLight3D portals, max 2 per enclosed building)
 	var portal_lights: Array = []
 	var raw_portals: Array = lmeta.get("portals", [])
+	var use_area_portals := bool(rig.get("area_portals", true))
 	if enclosed and not raw_portals.is_empty():
 		var p_limit := mini(2, raw_portals.size())
-		var p_range := clampf(minf(bx1 - bx0, bz1 - bz0) * 0.65 + 2.5, 3.5, 9.5)
+		var p_range := clampf(minf(bx1 - bx0, bz1 - bz0) * 0.65 + 2.5, 3.5, 10.5)
 		for pi in p_limit:
 			var pd: Dictionary = raw_portals[pi]
 			var ppa: Array = pd.get("pos", [])
 			if ppa.size() < 3:
 				continue
 			var ppos := Vector3(float(ppa[0]), float(ppa[1]) + 1.35, float(ppa[2]))
-			# Pull portal bounce slightly toward building center so it sits cleanly inside the threshold
 			var to_in := Vector3(local_center.x - ppos.x, 0.0, local_center.z - ppos.z)
+			var in_dir := to_in.normalized() if to_in.length() > 0.15 else Vector3.BACK
 			if to_in.length() > 0.25:
-				ppos += to_in.normalized() * minf(0.85, to_in.length() * 0.45)
+				ppos += in_dir * minf(0.55 if use_area_portals else 0.85, to_in.length() * 0.40)
 			ppos.x = clampf(ppos.x, bx0 + 0.1, bx1 - 0.1)
 			ppos.y = clampf(ppos.y, by0 + 0.3, by1 - 0.15)
 			ppos.z = clampf(ppos.z, bz0 + 0.1, bz1 - 0.1)
 
-			var pomni := OmniLight3D.new()
-			pomni.name = "PortalFill_%d" % pi
-			pomni.position = ppos
-			pomni.light_color = Color(0.82, 0.90, 1.00)
-			pomni.omni_range = p_range
-			pomni.omni_attenuation = 1.45
-			pomni.light_cull_mask = BOTH_LAYERS
-			pomni.shadow_enabled = false
-			holder.add_child(pomni)
-			portal_lights.append(pomni)
+			if use_area_portals:
+				var pal := AreaLight3D.new()
+				pal.name = "PortalArea_%d" % pi
+				var pw := clampf(float(pd.get("w", 1.35)), 0.85, 3.4)
+				var ph := clampf(float(pd.get("h", 2.15)), 1.10, 3.6)
+				pal.area_size = Vector2(pw, ph)
+				pal.area_range = p_range
+				pal.area_attenuation = 1.12
+				pal.area_normalize_energy = true
+				pal.light_color = Color(0.88, 0.93, 1.00)
+				pal.light_indirect_energy = 1.35
+				pal.light_cull_mask = BOTH_LAYERS
+				pal.shadow_enabled = false
+				holder.add_child(pal)
+				var aim := (in_dir + Vector3(0.0, -0.24, 0.0)).normalized()
+				var up_v := Vector3.UP if absf(aim.dot(Vector3.UP)) < 0.95 else Vector3.RIGHT
+				pal.transform = Transform3D(Basis.looking_at(aim, up_v), ppos)
+				portal_lights.append(pal)
+			else:
+				var pomni := OmniLight3D.new()
+				pomni.name = "PortalFill_%d" % pi
+				pomni.position = ppos
+				pomni.light_color = Color(0.82, 0.90, 1.00)
+				pomni.omni_range = p_range
+				pomni.omni_attenuation = 1.45
+				pomni.light_cull_mask = BOTH_LAYERS
+				pomni.shadow_enabled = false
+				holder.add_child(pomni)
+				portal_lights.append(pomni)
+
+	# Box-projected interior ReflectionProbe (`interior = true` prevents sky bleed through roofs; activated only within probe_dist_m)
+	var interior_probe: ReflectionProbe = null
+	if enclosed and bool(rig.get("interior_probes", true)):
+		var ib: Array = lmeta.get("interiorBox", b_arr) if lmeta.get("interiorBox") is Array and (lmeta.get("interiorBox") as Array).size() >= 6 else b_arr
+		var ix0 := float(ib[0]); var iy0 := float(ib[1]); var iz0 := float(ib[2])
+		var ix1 := float(ib[3]); var iy1 := float(ib[4]); var iz1 := float(ib[5])
+		var sx := maxf(2.0, ix1 - ix0 + 0.35)
+		var sy := maxf(2.0, iy1 - iy0 + 0.45)
+		var sz := maxf(2.0, iz1 - iz0 + 0.35)
+		interior_probe = ReflectionProbe.new()
+		interior_probe.name = "InteriorProbe"
+		interior_probe.position = Vector3((ix0 + ix1) * 0.5, (iy0 + iy1) * 0.5, (iz0 + iz1) * 0.5)
+		interior_probe.size = Vector3(sx, sy, sz)
+		interior_probe.max_distance = maxf(12.0, maxf(sx, sz) * 1.35)
+		interior_probe.box_projection = true
+		interior_probe.interior = true
+		interior_probe.intensity = 0.88
+		interior_probe.blend_distance = 0.75
+		interior_probe.ambient_mode = ReflectionProbe.AMBIENT_COLOR
+		var amb_col: Color = (prof["elec_color"] if str(prof["default_mode"]) == MODE_ELECTRIFIED else prof["trad_color"]).lerp(Color(0.75, 0.80, 0.88), 0.35)
+		interior_probe.ambient_color = amb_col
+		interior_probe.ambient_color_energy = 0.36
+		interior_probe.update_mode = ReflectionProbe.UPDATE_ONCE
+		interior_probe.visible = false
+		holder.add_child(interior_probe)
+		rig["total_probes"] = int(rig.get("total_probes", 0)) + 1
 
 	var phase_seed := float((bldg_id.hash() & 0x7fffffff) % 10000) * 0.0017
 	var bset := {
@@ -899,6 +976,7 @@ static func add_building_lights(rig: Dictionary, info: Dictionary) -> Dictionary
 		"sheltered": sheltered,
 		"artificial_lights": art_lights,
 		"portal_lights": portal_lights,
+		"interior_probe": interior_probe,
 		"elec_housings": elec_housings,
 		"trad_housings": trad_housings,
 		"bulb_mat": bulb_mat,
@@ -916,7 +994,7 @@ static func add_building_lights(rig: Dictionary, info: Dictionary) -> Dictionary
 
 static func update_rig(rig: Dictionary, cam_pos: Vector3, sun_alt_rad: float, override_mode := MODE_AUTO, time_sec := 0.0) -> Dictionary:
 	if rig.is_empty():
-		return {"active_buildings": 0, "active_artificial_lights": 0, "active_portal_lights": 0, "day_factor": 1.0, "night_factor": 0.0}
+		return {"active_buildings": 0, "active_artificial_lights": 0, "active_portal_lights": 0, "active_probes": 0, "day_factor": 1.0, "night_factor": 0.0}
 
 	var sin_alt := sin(sun_alt_rad)
 	var day_factor := _smoothstep(-0.06, 0.24, sin_alt)
@@ -936,6 +1014,10 @@ static func update_rig(rig: Dictionary, cam_pos: Vector3, sun_alt_rad: float, ov
 	var active_buildings := 0
 	var active_art := 0
 	var active_port := 0
+	var probe_candidates: Array = []
+	var probe_max_d := float(rig.get("probe_dist_m", 42.0))
+	var max_probes := int(rig.get("max_active_probes", 12))
+	var probes_on := bool(rig.get("interior_probes", true)) and override_mode != MODE_OFF
 
 	var b_list: Array = rig.get("buildings", [])
 	for b in b_list:
@@ -952,12 +1034,20 @@ static func update_rig(rig: Dictionary, cam_pos: Vector3, sun_alt_rad: float, ov
 		var eff_mode := resolve_mode(str(bset["kit_id"]), override_mode)
 		bset["active_mode"] = eff_mode
 
+		var iprobe: ReflectionProbe = bset.get("interior_probe", null)
 		if dist_gain <= 0.002 or eff_mode == MODE_OFF:
 			holder.visible = false
+			if iprobe != null and is_instance_valid(iprobe):
+				iprobe.visible = false
 			continue
 
 		holder.visible = true
 		active_buildings += 1
+		if iprobe != null and is_instance_valid(iprobe):
+			if probes_on and edge_dist <= probe_max_d:
+				probe_candidates.append([edge_dist, iprobe, day_factor, night_factor])
+			else:
+				iprobe.visible = false
 
 		var prof: Dictionary = bset["profile"]
 		var is_elec := (eff_mode == MODE_ELECTRIFIED)
@@ -1007,17 +1097,36 @@ static func update_rig(rig: Dictionary, cam_pos: Vector3, sun_alt_rad: float, ov
 
 		var portal_gain := dist_gain * day_factor * 0.58
 		var p_lights: Array = bset["portal_lights"]
-		for pl in p_lights:
-			var pomni := pl as OmniLight3D
-			pomni.light_energy = portal_gain
-			pomni.visible = portal_gain > 0.01
-			if pomni.visible:
+		for pl_v in p_lights:
+			var pl := pl_v as Light3D
+			if pl == null:
+				continue
+			if pl is AreaLight3D:
+				pl.light_energy = portal_gain * 3.8
+			else:
+				pl.light_energy = portal_gain
+			pl.visible = portal_gain > 0.01
+			if pl.visible:
 				active_port += 1
+
+	var active_probes := 0
+	if not probe_candidates.is_empty():
+		probe_candidates.sort_custom(func(a: Array, b2: Array) -> bool: return float(a[0]) < float(b2[0]))
+		for pci in probe_candidates.size():
+			var pentry: Array = probe_candidates[pci]
+			var prb: ReflectionProbe = pentry[1]
+			if pci < max_probes:
+				prb.visible = true
+				prb.ambient_color_energy = lerpf(0.24, 0.44, float(pentry[2]))
+				active_probes += 1
+			else:
+				prb.visible = false
 
 	return {
 		"active_buildings": active_buildings,
 		"active_artificial_lights": active_art,
 		"active_portal_lights": active_port,
+		"active_probes": active_probes,
 		"day_factor": day_factor,
 		"night_factor": night_factor,
 	}
