@@ -43,4 +43,6 @@ In the cloud container: `KRATOR_CHROME=/opt/pw-browsers/chromium-1243/chrome-lin
 - `src/53z-am-vocab.js`, `src/39j-am-ix.js`, `src/91z-am-world.js`: the culture in the tags vocabulary, the
   interiors' culture family (islander, fleet-born, generic furniture) and the ruins watched.
 
+Villages and the small town: `core/hamlet/ext/28-hamlet-archmen.js` (rows `archmen_<ground>` and `archmen_<ground>_seat`).
+
 The kit is standalone on `core/engine`. It is not bundled into the biome pages (the owner, for every frontier kit).

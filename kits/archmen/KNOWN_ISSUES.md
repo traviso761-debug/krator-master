@@ -8,3 +8,6 @@
 - **The opening view has no ground source** (`eye` notes "no ground source: register KDRAWN"): the sheet stands
   on the engine's plain ground.
 - **No GPU-lane verify yet.** Verified in the cloud on SwiftShader only.
+- **No page lays an Archmen village yet**, and the palisade ring `KHAMLET.archmen` gives a village (about one in four) is
+  data only: no drawer for the ring yet.
+- **The compound courts are not room records**, so the as-built read-back counts 15 doors opening onto unclaimed space (not gated).

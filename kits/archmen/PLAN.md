@@ -33,4 +33,7 @@ fleet-born and generic catalog cultures), `core/door` through the engine's leave
   flame shrine, canoe shed, greenstone workshop, refuge mound. Done: record `AMFIX` (88q, `[G data]`), drawn by 88s as
   defs `amf-<piece>`, the sheet's fifth row. The refuge mound stands for flash floods first (the Archmen live out of the
   tsunamis' reach), with a palisade ring and a lookout.
-- **A4** the village row `core/hamlet/ext/28-hamlet-archmen.js` and its test.
+- **A4** the village rows `core/hamlet/ext/28-hamlet-archmen.js` and their test. Done: a row per ground and a `_seat` twin
+  (the small town: the great house and the platform shrine, about twice a village's people, under 500, since core/hamlet caps
+  a settlement at 500); `KHAMLET.archmen` gives each house its AMMOD options and about one village in four a palisade ring.
+  No page draws a village yet, and the palisade ring is data only (no drawer yet).
