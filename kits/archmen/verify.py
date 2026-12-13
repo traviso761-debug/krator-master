@@ -33,7 +33,7 @@ ASSERT_JS = r"""()=>{const A=window._api;const R=[];const F=A.footprints();
  for(const r of H){const h=r.am;ok(!!h,r.key+' has no record');if(!h)continue;const v=AMMOD.validate(h);ok(!v.length,h.id+': '+v.join('; '));
   ok(r.bbox.mx[1]-r.bbox.mn[1]>2,h.id+' drawn height');}
  const DC=(globalThis.KDOORCUT||{}).archmen||{planned:0,cut:0,uncut:0};
- const plannedDoors=H.filter(r=>r.am&&r.am.state!=='abandoned').reduce((n,r)=>n+r.am.interior.rooms.reduce((m,q)=>m+q.doors.length,0),0);
+ const plannedDoors=A.REG.filter(r=>!r.parent&&r.ix&&!r.ix.skip&&(r.am||r.amf)).reduce((n,r)=>n+r.ix.rooms.reduce((m,q)=>m+q.doors.length,0),0);
  ok(DC.planned===plannedDoors&&DC.uncut===0,'doors cut '+DC.cut+' of '+DC.planned+', planned '+plannedDoors);
  const leaves=typeof KDOOR!=='undefined'&&KDOOR.list?KDOOR.list.filter(d=>d.key&&d.key.indexOf('am-')===0).length:-1;
  ok(leaves<0||leaves>=plannedDoors,'leaves '+leaves+' for '+plannedDoors+' planned doors');
@@ -41,15 +41,21 @@ ASSERT_JS = r"""()=>{const A=window._api;const R=[];const F=A.footprints();
  ok(['strand/cone','laterite/compound','laterite/tower','laterite/dome','lake/apse','strand/beehive'].every(k=>kinds[k]),'frames drawn '+JSON.stringify(kinds));
  const h0=H.find(r=>r.am&&r.am.state!=='abandoned'),dk=h0?Object.keys(h0.am.slots).find(k=>k.indexOf('door.')===0):null;
  const negOk=h0&&dk?AMMOD.validate(AMMOD.edit(h0.am,{slot:dk,part:'openDoor'})).length>0:false;
+ /* the fixed pieces: every AMFIX piece placed and drawn, each keeps its rules, each with rooms gave its item */
+ const FX=A.REG.filter(r=>r.key.indexOf('amf-')===0&&!r.parent),FE=[];
+ for(const id of AMFIX.ids){const r=FX.find(q=>q.amf===id);if(!r){FE.push(id+' not placed');continue;}
+  const c=AMFIX.check(id);if(c.length)FE.push(c.join('; '));if(!(r.bbox.mx[1]-r.bbox.mn[1]>1.5))FE.push(id+' drawn height');
+  if(AMFIX.PIECES[id].room&&!(r.ix&&r.ix.rooms.length))FE.push(id+' has no rooms');}
+ R.push({name:'archmen-fixed',ok:!FE.length,detail:FE.length?'FAILED '+FE.join(' | '):FX.length+' fixed pieces ('+FX.map(r=>r.amf).join(', ')+')'});
  R.push({name:'archmen-houses',ok:H.length>=24&&!E.length&&negOk,detail:(E.length?'FAILED '+E.slice(0,6).join(' | '):H.length+' houses, '+DC.cut+' planned doors cut with leaves, '+JSON.stringify(kinds))+(negOk?'  (negative fails: a door left an open hole)':'  [its negative did not fail]')});
  return R;}"""
 # with --interiors: every house that is not abandoned is planned into rooms and furnished, with no error; the abandoned
 # houses (an item with skip) have none
 IX_JS = r"""()=>{if(typeof SVIX==='undefined'||!SVIX||!SVIX.on)return {name:'archmen-interiors',ok:false,detail:'interiors not on'};
- const H=REG.filter(r=>!r.parent&&r.am),live=H.filter(r=>r.am.state!=='abandoned').length,dead=H.length-live;
- const empty=H.filter(r=>r.am.state!=='abandoned'&&!(r.interior&&r.interior.rooms)).map(r=>r.key+'#'+r.v);
+ const H=REG.filter(r=>!r.parent&&(r.am||(r.amf&&r.ix))),liveOf=r=>r.am?r.am.state!=='abandoned':true,live=H.filter(liveOf).length,dead=H.length-live;
+ const empty=H.filter(r=>liveOf(r)&&!(r.interior&&r.interior.rooms)).map(r=>r.key+'#'+r.v);
  const ok=SVIX.buildings===live&&!SVIX.errors.length&&SVIX.rooms>=live&&SVIX.pieces>=live*4&&!empty.length;
- return {name:'archmen-interiors',ok,detail:SVIX.buildings+'/'+live+' houses planned ('+dead+' abandoned, none), '+SVIX.rooms+' rooms, '+SVIX.pieces+' pieces'+
+ return {name:'archmen-interiors',ok,detail:SVIX.buildings+'/'+live+' houses and pieces planned ('+dead+' abandoned, none), '+SVIX.rooms+' rooms, '+SVIX.pieces+' pieces'+
   (SVIX.errors.length?' ERRORS '+SVIX.errors.slice(0,4).join(' | '):'')+(empty.length?' NO ROOMS '+empty.join(','):'')};}"""
 async def run(a):
     os.makedirs(a.out, exist_ok=True); bad = False

@@ -1,7 +1,8 @@
 # The Archmen houses, as built: review (2026-12-13)
 
 `tools/asbuilt` (adapter `archmen`) on `kits/archmen/dist/archmen.html` (`?interiors=1`): the 30 houses of the sheet, 27 of
-them lived in (3 abandoned houses have no rooms, their item a `skip`). Each interior is `AMMOD.interior`'s item (a round room
+them lived in (3 abandoned houses have no rooms, their item a `skip`), and the three fixed pieces with rooms (the great
+house's hall, the platform shrine's na, the greenstone workshop; `AMFIX.item`, 88q). Each interior is `AMMOD.interior`'s item (a round room
 a hut, an oval na a platform room), planned and furnished at its placement by core/engine's `91i-interiors.js` through
 core/furnish; xanadu.init.js keeps the sets (classify generic). `FINDINGS.md` lists every finding.
 
@@ -13,17 +14,17 @@ python3 tools/asbuilt/asbuilt.py kits/archmen/dist/archmen.html --adapter archme
 
 | | first run | after the fixes |
 |---|---|---|
-| rooms | 54 | 54 |
-| pieces | 301 | 301 |
+| rooms | 54 | 57 (with the fixed pieces) |
+| pieces | 301 | 318 |
 | door (not opened) | 1 | 0 |
 | reach (cut off) | 1 | 0 |
 | height (shell inside) | 3 | 0 |
 | height (shorter) | 3 | 0 |
-| height (taller) | 49 | 50 |
+| height (taller) | 49 | 53 |
 | door (onto unclaimed) | 15 | 15 |
-| unclaimed (enclosed) | 2 | 2 |
+| unclaimed (enclosed) | 2 | 3 |
 
-Every gated count is 0 (`budgets.json`). Every planned door is cut (`KDOORCUT.archmen`: 54 planned, 54 cut).
+Every gated count is 0 (`budgets.json`). Every planned door is cut (`KDOORCUT.archmen`: 57 planned, 57 cut).
 
 ## What the first run found, and the fixes
 
@@ -36,8 +37,8 @@ Every gated count is 0 (`budgets.json`). Every planned door is cut (`KDOORCUT.ar
 
 ## What stays, and why
 
-- **height (taller), 50**: the room's top is the eave (or, under a dome, where the dome closes in); over it is the open
+- **height (taller), 53**: the room's top is the eave (or, under a dome, where the dome closes in); over it is the open
   thatch of the cone, the cap or the hipped roof, which no room claims. That is the house: the Archmen do not ceil their roofs.
 - **door (onto unclaimed), 15**: the compound and tower huts open onto the court, which the eaves overhang; the court is not a
   room record. A court record (outdoor) would clear these.
-- **unclaimed (enclosed), 2**: the roof space of the chief's tall cone and the tower house's loft, over the rooms.
+- **unclaimed (enclosed), 3**: the roof space of the chief's tall cone, the great house's cone and the tower house's loft, over the rooms.

@@ -271,7 +271,7 @@ const AMMOD=(function(){
  /* the point on circlePoly(r, n, cx, cz) along bearing a (+z is a = 0) */
  function onRingAt(r,n,cx,cz,a){const step=Math.PI*2/n,da=(((a%step)+step)%step)-step/2,rad=r*Math.cos(step/2)/Math.cos(da);return[r3(cx+Math.sin(a)*rad),r3(cz+Math.cos(a)*rad)];}
  /* an oval-ended outline (a stadium) of length L along local x, width W, turned by yaw about (cx, cz) */
- function stadium(L,W,cx,cz,yaw,seg){seg=seg||5;const r=W/2,hx=Math.max(0,L/2-r),pts=[];
+ function stadium(L,W,cx,cz,yaw,seg){seg=seg==null?5:seg;const r=W/2,hx=Math.max(0,L/2-r),pts=[];
   for(let i=0;i<=seg;i++){const a=-Math.PI/2+Math.PI*i/seg;pts.push([hx+Math.cos(a)*r,Math.sin(a)*r]);}
   for(let i=0;i<=seg;i++){const a=Math.PI/2+Math.PI*i/seg;pts.push([-hx+Math.cos(a)*r,Math.sin(a)*r]);}
   const c=Math.cos(yaw),s=Math.sin(yaw);

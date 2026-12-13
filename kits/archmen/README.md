@@ -36,7 +36,10 @@ In the cloud container: `KRATOR_CHROME=/opt/pw-browsers/chromium-1243/chrome-lin
 - `src/40-am-kit.js`: the drawing helpers (`am*`): round walls with door gaps, lathed thatch, leaves, vents, painted
   bands, spires, stadium walls, hipped thatch, pens. Every planned door is cut and counted in `KDOORCUT.archmen`.
 - `src/88r-am-mod-houses.js`: the drawer and the nine defs `am-<ground>-<standing>`.
-- `src/89-rows.js`: the sheet's four rows (30 houses).
+- `src/88q-am-fixed-record.js`, `src/88s-am-fixed.js`: `AMFIX`, the shared buildings (`[G data]`), and their drawer, defs
+  `amf-<piece>`: the chief's great house and its avenue of column pines, the council shade, the granary group, the stepped
+  platform shrine, the flame shrine at a hydrogen seep, the canoe shed, the greenstone workshop, the refuge mound.
+- `src/89-rows.js`: the sheet's five rows (30 houses, 8 shared buildings).
 - `src/53z-am-vocab.js`, `src/39j-am-ix.js`, `src/91z-am-world.js`: the culture in the tags vocabulary, the
   interiors' culture family (islander, fleet-born, generic furniture) and the ruins watched.
 

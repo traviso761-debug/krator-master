@@ -15,5 +15,7 @@ const FAMILIES=[
   keys:[{key:'am-strand-commoner',o:{v:10,frame:'beehive',state:'thriving'}},{key:'am-laterite-commoner',o:{v:10,frame:'beehive',state:'thriving'}},
    {key:'am-lake-commoner',o:{v:10,frame:'beehive',state:'thriving'}},{key:'am-strand-commoner',o:{v:11,frame:'cone',state:'struggling'}},
    {key:'am-lake-commoner',o:{v:11,frame:'apse',state:'struggling'}},{key:'am-strand-commoner',o:{v:12,frame:'cone',state:'abandoned'}},
-   {key:'am-laterite-commoner',o:{v:12,frame:'compound',state:'abandoned'}},{key:'am-lake-commoner',o:{v:12,frame:'apse',state:'abandoned'}}]}
+   {key:'am-laterite-commoner',o:{v:12,frame:'compound',state:'abandoned'}},{key:'am-lake-commoner',o:{v:12,frame:'apse',state:'abandoned'}}]},
+ {name:'The shared buildings: the great house and its avenue, the council shade, granaries, shrines, the canoe shed, the greenstone workshop, the refuge mound',
+  keys:AMF_DEFS.map(key=>({key,o:{}}))}
 ];

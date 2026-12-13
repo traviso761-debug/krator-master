@@ -30,5 +30,7 @@ fleet-born and generic catalog cultures), `core/door` through the engine's leave
 - **A1** the drawer, nine defs, the sheet, `build.py`, `verify.py`. Done.
 - **A2** interiors on the page and read back as built (`tools/asbuilt`, `ASBUILT_NIGHTLY`). Done: 54 rooms, 301 pieces, every gated count 0 (`asbuilt/REVIEW.md`).
 - **A3** the fixed pieces: chief's great house and avenue, council shade, granary group, stepped platform shrine,
-  flame shrine, canoe shed, greenstone workshop, tsunami refuge mound.
+  flame shrine, canoe shed, greenstone workshop, refuge mound. Done: record `AMFIX` (88q, `[G data]`), drawn by 88s as
+  defs `amf-<piece>`, the sheet's fifth row. The refuge mound stands for flash floods first (the Archmen live out of the
+  tsunamis' reach), with a palisade ring and a lookout.
 - **A4** the village row `core/hamlet/ext/28-hamlet-archmen.js` and its test.

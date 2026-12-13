@@ -40,7 +40,7 @@ const SVPAL={
  green:[0x2f6a4a,0x2a5e42,0x367452],shell:[0xeae2d2,0xf0e8d8],clay:[0x9a5a36,0x8e5230],rope:[0x8a7450,0x7e6a48],thorn:[0x5a4a34,0x504230],
  iron:[0x3a3836],paktong:[0xc8c4b8],
  /* small things */
- yam:[0x5a7a36,0x4e6e30],fish:[0x8a8a82],ember:[0xff7a2a],flame:[0xffb04a]
+ yam:[0x5a7a36,0x4e6e30],fish:[0x8a8a82],ember:[0xff7a2a],flame:[0xffb04a],hflame:[0xbcd4ff]
 };
 function P(k){return jc(pick(SVPAL[k]),.05);}
 /* ---------------------------------------------------------------- the registry: AMK (88r fills it per drawn house) */
