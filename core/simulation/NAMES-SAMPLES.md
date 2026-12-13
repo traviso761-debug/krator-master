@@ -706,7 +706,7 @@ names on every run. "Built from" is each part's gloss, in order; *canon* marks a
 | **Erreitxal Mista** | Rachel + mist | woman | `erreitxal mista` |
 | **Uskar Sana** | Oscar + sun | man | `uskar sana` |
 
-### The Arch Tribes (Ba-Aatzi) (Ki-Aatzi; `archtribes`)
+### The Archmen (Ba-Aatzi) (Ki-Aatzi; `archtribes`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|

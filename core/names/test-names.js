@@ -83,7 +83,7 @@ const LABEL = {
   hayrant: 'The Hayrant', matok: 'The northern traders (Matok)', shumari: 'The Shumari', paintedmen: 'The Painted Men', kimr: 'The Kimr',
   lowria: 'Low-Ria (the Western Dynasty)', highria: 'High-Ria (the Eastern Dynasty)', kulaneva: 'Külaneva (Arc Head and the zealous Ikki)', moluche: 'The Mōlü-che',
   dilihan: 'Dilihan (Izani and the Count)', orders: "Xanadu's colour Orders", lizardmen: 'The Lizardmen', screamers: 'The Screamers', hushkin: 'The Hush-Kin', sasquatch: 'The Sasquatch',
-  drumtorus: 'Drum and Torus (thin)', tiguantin: 'Tiguantin, the Guari (Qori)', hilltalei: 'The Hill Talei (Hill Talei)', archtribes: 'The Arch Tribes (Ba-Aatzi)', hillmen: 'The Hill People (the Hilmanë)', timpar: 'The Timpar-Kuran (thin)', nazari: 'The Nazari (thin)', monsters: 'Monsters and revenants', yonni: 'The Yonni spear-queens', sumitoka: 'Mo-Veche and the Skeleton Ikki (Sumi-Tōka)', dzagh: 'Dzagh-Vardzi (thin rules)', frogmen: 'The Frogmen (thin rules)', coyote: 'The Coyote Men'
+  drumtorus: 'Drum and Torus (thin)', tiguantin: 'Tiguantin, the Guari (Qori)', hilltalei: 'The Hill Talei (Hill Talei)', archtribes: 'The Archmen (Ba-Aatzi)', hillmen: 'The Hill People (the Hilmanë)', timpar: 'The Timpar-Kuran (thin)', nazari: 'The Nazari (thin)', monsters: 'Monsters and revenants', yonni: 'The Yonni spear-queens', sumitoka: 'Mo-Veche and the Skeleton Ikki (Sumi-Tōka)', dzagh: 'Dzagh-Vardzi (thin rules)', frogmen: 'The Frogmen (thin rules)', coyote: 'The Coyote Men'
 };
 const lines = [];
 Object.keys(all).forEach(c => {

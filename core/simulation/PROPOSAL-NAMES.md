@@ -416,9 +416,9 @@ their data into the same record shape when the module is built (their samples ar
 - **Not yet possible:** Korona's home tongues have no people or tongue on record yet. They stay in the Hum until they are.
 - **The Arch Tribes and the Hill People** (**settled**, the owner 2026-12-04; `core/names/PROPOSAL-HILL-ARCH.md`). The Arch Tribes' tongue
   was **replaced on 2026-12-13** (the owner): Tok Asi, the Papua New Guinea road, gave way to **Ki-Aatzi**, English worn by Kanak, Xhosa and
-  Maya sounds, with clicks shared with the Fleet-born; the people are the *Ba-Aatzi*, heirs of Arcoforte's first land-dwellers in the
+  Maya sounds, with clicks shared with the Fleet-born; the people are the **Archmen** (*Ba-Aatzi* in their tongue; the owner named them 2026-12-13), heirs of Arcoforte's first land-dwellers in the
   peninsula's rainforest, river and lake country: *Chosap' Wen Ba-Ndon*, *Tziip' Eliat' Ngali Ba-Kelen* (`tools/names/tongues/aatzi.py`,
-  record `archtribes`; `lore/tongues-of-krator.html`, the Arch Tribes tab). The Hill People (*the Hilmanë*) are the highlanders of northern Albania: tower
+  record `archtribes`; `lore/tongues-of-krator.html`, the Archmen tab). The Hill People (*the Hilmanë*) are the highlanders of northern Albania: tower
   houses, the Kanën, the qin and the banner, and **Hilmanisht**, English worn as Albanian wore Latin: *Xhon Marku Tomësaj, of the Shtoni
   banner* (`tools/names/tongues/hilmanisht.py`, record `hillmen`).
 
@@ -1267,7 +1267,7 @@ Eight people per culture from the demo, each with what it is built from. The sam
 | **Erreitxal Mista** | Rachel + mist | woman | `erreitxal mista` |
 | **Uskar Sana** | Oscar + sun | man | `uskar sana` |
 
-#### The Arch Tribes (Ba-Aatzi) (Ki-Aatzi; `archtribes`)
+#### The Archmen (Ba-Aatzi) (Ki-Aatzi; `archtribes`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
