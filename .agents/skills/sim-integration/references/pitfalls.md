@@ -93,3 +93,27 @@ Each of these hid behind unbounded stores and showed as hunger or empty shops on
 ## 8. Open
 - Loads in walkers' hands: `krator/sim_crowd.gd` sets a figure's held prop once, when the figure is made; the sack and
   basket props exist in `data/characters/pieces/props/` (`basket`, `car_corded_burlap_bale_sack`).
+
+## 9. Loj Twenny (2026-12-13)
+- **Meters too slow for C9**: C9 counts a meal as `needs.eat` rising more than 0.2 in a minute, so the meter must climb
+  20 points between meals. The JS meters ran on a slowed clock (`TIMESCALE` 6); taken as game-hour rates (eat 3 an hour,
+  sleep filling 1) a pail 5.5 h after breakfast lifted it 0.10-0.15 and never counted. Set rates for the clock the town
+  runs on (Loj Twenny: eat 4.5 an hour), and trace one person (`--trace=<id>`) before tuning anything else.
+- **A runner named for a round that does not fit**: naming the household's errand runner (and blocking the others for
+  two days) before testing that the round fits the free hours starved the west-siding homes (276 hungry meals). Name the
+  runner only for a round that fits; else send the scarcer half alone.
+- **The bag full before the cistern**: food bought up to the carry limit left 8 kg for water. Keep room for the water
+  when the round goes on to the cistern.
+- **Meetings eat meals**: a meeting over supper took a turn's supper; the walk home put them past it. Eat a missed meal
+  at home on return (keyed on the last attempt, so an empty pantry does not loop), and leave the turn at work (and the
+  turn about to go down) at work.
+- **A commute longer than breakfast**: an n1 Fixer's walk to the shop is 90 minutes; the lead-time logic jumped the EAT
+  block. Move breakfast earlier by each worker's own commute.
+- **C6a's limit from the plan**: at the drawn pace the longest walk between two places (the vein to the hall, 498 m)
+  is 156-171 game minutes. Compute the limit from the plan (`longest_walk()`), never a fixed 90.
+- **Half a day judged whole**: the scene opens at noon, so day 0 has one meal; judge C7 and C9 on whole days only.
+- **A census cut to fit the beds**: when berths run out, lay drawn beds (Tungang mat beds on the family's floor), never
+  shrink the town (the owner, 2026-12-12).
+- **`--path .` from PowerShell**: a background PowerShell job starts in the repo root; give Godot the project's absolute
+  path. Machine rule (2026-12-12): start a headless run only with at most one other Godot job and 4 GB RAM free; GPU shots
+  alone.

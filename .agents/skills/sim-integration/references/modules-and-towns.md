@@ -12,6 +12,10 @@
 | `ktown_spoil.gd` | `KTownSpoil.night(stores, SPOIL {good: share a night}, {"whole": false})` |
 | `ktown_money.gd`, `ktown_rota.gd` | prices and wages, shifts and schedules (Skywatch) |
 | `ktown_abstract.gd`, `ktown_trade.gd` | a town nobody is watching (Jimjam), carriers between abstract towns |
+| `ktown_needs.gd` | `new(cfg)` (list, rate, fill by act, work, weight, traits, meal, bands, init); `init_person(c, seed)`, `advance(c, minutes, act, labour, role_rate)`, `meal(c, kind)`, `add_mod(c, n, days, why, minute)` (+ angrier), `happiness(c, minute)`, `band`, `efficiency`, `census(people, key_of, minute)`. `c.nd` is pressure 0-100, `c.needs[m]` satisfaction (what C9 reads). Configure a meal to meet the eat and drink meters (`{"full": {"eat": 100, "drink": 100}}`) so two meals a day register |
+| `ktown_unrest.gd` | `new(cfg, ruler Callable(demand) -> bool)`; `midnight(day, pool {key: mean happiness}, short {good: kg}, ask Callable(goods) -> sent)` returns events: `stage`, `demand`, `answer`, `mood` {keys, n, days, why}, `strike` {key, days, share}, `treason`; `report()` |
+| `ktown_meetings.gd` | `new(list [{id, name, day, every, hour, hours, cheer, days}], call_min)`; `call_due(minute)` (once, call_min ahead), `sitting(minute)`, `hands(minute, n)`, `report()` |
+| `ktown_crisis.gd` | `new(kinds)` (blight, flood, fever by default); `start(kind, minute, days, opt)`, `factor(work_kind, minute)` (multiply production), `active`, `ended`, `report`. The host applies `mood` with `add_mod` |
 
 Money and trade, `godot/krator/items/`:
 
@@ -69,12 +73,25 @@ Esper counts a walk at `WALK_M_MIN` 72 m per sim minute, and its clock's default
 so its walkers zoom. Longsong and Skywatch keep their own clocks. Each must move to KGamePace's 1x with walks at the
 drawn speed (SKILL.md section 3), and re-plan trips that come out too long.
 
-### Loj Twenny (JS, `settlements/loj-twenny`): audited, port in progress
-`tests/audit-lt-sim.js` (node, f830e8979): 11 of 19 over 5 days. Walks take a median of 61 game minutes (238 m at the
-drawn 1.3 m/s, a world minute being 3 s); purchases land in the pantry; the market sells from the stores 171 m away;
-wax, ice and plate are drawn hourly by nobody; goods are counts; there is no money and no player trade. Its own
-features to share: five need meters with traits, unrest by trade, meetings, a crisis model, trade on the drawn
-train's timetable.
+### Loj Twenny, 23/23 (Godot-native, `godot/loj_twenny/`)
+`loj_twenny.tscn` draws the page's own plan (`lt_hold.gd`: KCavern rock, station.glb, the Tungang kit's defs, the page's
+furniture through `catalog-props`, the lamps, volumetric colliders); `lt_sim_layer.gd` runs it at KGamePace's 1x with walks
+at the drawn 1.3 m/s (3.25 m a game minute). `tests/loj_twenny_sim_audit_test.gd --days=5` passes 23 of 23 (166 people,
+0 hungry, 15% of the time walking, residuals 0); `tests/loj_twenny_test.gd` (scene, census, books, blight);
+`tests/sim/ktown_people_test.gd` (the four people modules, 22/22). Gallery row `native:loj-twenny`.
+- **The census is the JS one, on drawn beds.** Three-turn hot bunking (a berth's N, D and E slots); the forty children on
+  `tungang_common_mat_bed` laid on the family's free floor (`lt_hold.gd` `_lay_mats`, clear of every piece and door).
+- **Containers for stand-in places.** The plan's market, stores, stop, shop, vein and shaft foot had no store pieces:
+  `lt_goods.gd` `LAID` lays Tungang store pieces there, ruled in `cargo_amounts.json` (12 parcels rules).
+- **Meters at the 1x clock.** The JS ran its meters on a slowed clock (`LTS.TIMESCALE` 6), so its rates are not game-hour
+  rates; at the drawn pace eat is 4.5 an hour so three meals 6-10 h apart each lift `needs.eat` past C9's 0.2.
+- **Long walks absorbed in the plan:** the pail eaten at the works; breakfast moved earlier by each worker's commute;
+  errands named only when the round fits the free hours (else the scarcer of food or water alone); a meal missed at a
+  meeting eaten at home; the turn at work (and the one about to go down) keeps working through a meeting.
+- **C6a's limit is the plan's longest walk** (`sim.longest_walk()` + 10: the vein to the loj hall, 171 game minutes), not a
+  fixed number; C7 and C9 judge whole days only (the scene opens at noon).
+- Open: the beds make less mash than the hold eats while the governor holds them at 0.65 (the stores' opening stock is
+  over its cover); the strike, the steward election and the demand-for-goods paths run only in the module test.
 
 ### The isle demo (Kautoa, Valapo): next
 Today `case:world-isle-kautoa` in `godot/krator/gallery_nav.gd` opens a page export (`data/world-isle-kautoa`,
