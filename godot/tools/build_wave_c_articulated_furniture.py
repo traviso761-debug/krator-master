@@ -240,9 +240,11 @@ def build_kimr_reliquary_chest(mats: Dict[str, PBRMatSpec]) -> Tuple[str, SceneN
         st.add_box("kimr_bone", (0.09, 0.08, 0.58), (sx, 0.04, 0.0))
     # Watertight CSG carapace & bone reliquary chest body (y = 0.08 .. 0.48, open +Y)
     st.add_hollow_box_csg("kimr_carapace", (0.98, 0.40, 0.54), wall_t=0.034, open_face="+y", bevel=0.006, rabbet_lip=True, center=(0.0, 0.28, 0.0))
-    # Rawhide corner bindings & bone rib straps
+    # Rawhide exterior wrap-around straps (front, rear, underside only — never slicing the hollow chest interior!)
     for sx in (-0.46, 0.0, 0.46):
-        st.add_box("kimr_hide", (0.055, 0.41, 0.56), (sx, 0.28, 0.0))
+        st.add_box("kimr_hide", (0.055, 0.40, 0.012), (sx, 0.28, 0.274))
+        st.add_box("kimr_hide", (0.055, 0.40, 0.012), (sx, 0.28, -0.274))
+        st.add_box("kimr_hide", (0.055, 0.012, 0.56), (sx, 0.078, 0.0))
     # Interior obsidian blades & carved mammoth-ivory tallies
     for k in range(4):
         st.add_box("kimr_bone", (0.16, 0.018, 0.045), (-0.26 + k * 0.16, 0.13, -0.06), rot=rot_y(0.15 * k))
@@ -259,7 +261,7 @@ def build_kimr_reliquary_chest(mats: Dict[str, PBRMatSpec]) -> Tuple[str, SceneN
     lid.add_box("kimr_carapace", (1.00, 0.055, 0.55), (0.0, 0.028, 0.26))
     lid.add_box("kimr_bone", (0.92, 0.040, 0.44), (0.0, 0.068, 0.26))
     for sx in (-0.46, 0.0, 0.46):
-        lid.add_box("kimr_hide", (0.058, 0.075, 0.565), (sx, 0.036, 0.26))
+        lid.add_box("kimr_hide", (0.058, 0.088, 0.565), (sx, 0.046, 0.26))
     # Front carved mammoth-tusk toggle clasp
     lid.add_cylinder("kimr_bone", 0.016, 0.010, 0.11, n_seg=10, axis="x", center=(0.0, -0.01, 0.545))
 
@@ -312,9 +314,11 @@ def build_caravan_travel_trunk(mats: Dict[str, PBRMatSpec]) -> Tuple[str, SceneN
     st.add_hollow_box_csg("walnut", (1.02, 0.18, 0.54), wall_t=0.024, open_face="+z", bevel=0.004, rabbet_lip=True, center=(0.0, 0.15, 0.0))
     # Upper main trunk hold (y = 0.24 .. 0.60, open +Y)
     st.add_hollow_box_csg("coopered_oak", (1.02, 0.36, 0.54), wall_t=0.028, open_face="+y", bevel=0.004, rabbet_lip=True, center=(0.0, 0.42, 0.0))
-    # Damascus iron straps & brass lock hasp
+    # Exterior Damascus iron bands (front strips stop at y=0.24 above the base drawer; rear & underside stay strictly outside cavities!)
     for sx in (-0.42, 0.0, 0.42):
-        st.add_box("damascus", (0.045, 0.54, 0.556), (sx, 0.33, 0.0))
+        st.add_box("damascus", (0.045, 0.36, 0.010), (sx, 0.42, 0.274))
+        st.add_box("damascus", (0.045, 0.54, 0.010), (sx, 0.33, -0.274))
+        st.add_box("damascus", (0.045, 0.010, 0.556), (sx, 0.056, 0.0))
     st.add_box("clock_bronze", (0.11, 0.11, 0.014), (0.0, 0.50, 0.278))
     # Interior goods visible when lid opens: folded trade silks & celadon tea flask
     st.add_box("brocade_saffron", (0.42, 0.10, 0.34), (-0.20, 0.32, 0.0))
@@ -330,7 +334,7 @@ def build_caravan_travel_trunk(mats: Dict[str, PBRMatSpec]) -> Tuple[str, SceneN
     lid.add_box("coopered_oak", (1.04, 0.065, 0.55), (0.0, 0.032, 0.26))
     lid.add_box("walnut", (0.98, 0.055, 0.44), (0.0, 0.088, 0.26))
     for sx in (-0.42, 0.0, 0.42):
-        lid.add_box("damascus", (0.048, 0.125, 0.562), (sx, 0.058, 0.26))
+        lid.add_box("damascus", (0.048, 0.118, 0.562), (sx, 0.060, 0.26))
     lid.add_box("clock_bronze", (0.055, 0.07, 0.018), (0.0, -0.01, 0.542))
 
     # Articulated lower base drawer (`Slide_Drawer_Base` at y = 0.15)
