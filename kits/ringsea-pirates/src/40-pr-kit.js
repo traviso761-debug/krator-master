@@ -484,122 +484,272 @@ function prDoorPortal(x,y0,z,ry,dw,dh,style,o){
  });
 }
 
-/* ================================================================ SIGNATURE BOAT-HULL & SALVAGE ROOFS */
+/* ================================================================ SIGNATURE STRAIGHT-SKELETON, BOAT-HULL & SALVAGE ROOFS */
 
-/* Helper: 4-sided hipped roof skirt from outer eave (w0, d0) at y0 to upper saddle (w1, d1) at y1, 100% outward normals */
-function prHipSkirt(mk,w0,d0,y0,w1,d1,y1,col){
+/* Wrapper around KROOF.straightSkeleton + KROOF_DRAW.drawEngine for watertight L-, T-, and hipped roofs */
+function prStraightSkeletonRoof(poly,weights,eaveY,pitch,overhang,o){
+ if(typeof KROOF==='undefined'||typeof KROOF_DRAW==='undefined')return null;
+ const opt=o||{};
+ const sol=KROOF.straightSkeleton(poly,weights,{
+  eaveY,
+  pitch:pitch==null?.54:pitch,
+  overhang:overhang==null?.34:overhang,
+  fasciaH:opt.fasciaH==null?.08:opt.fasciaH
+ });
+ KROOF_DRAW.drawEngine(sol,{
+  roofMk:opt.roofMk||'marrTile',
+  soffitMk:opt.soffitMk||'tarred',
+  ridgeMk:opt.ridgeMk||(opt.roofMk||'marrTile'),
+  valleyMk:opt.valleyMk||'iron',
+  roofCol:opt.roofCol||P('marrTile'),
+  soffitCol:opt.soffitCol||P('tarTimber'),
+  ridgeCol:opt.ridgeCol||(opt.roofCol||P('marrTile')),
+  valleyCol:opt.valleyCol||P('iron'),
+  ridgeR:opt.ridgeR==null?.085:opt.ridgeR
+ });
+ return sol;
+}
+
+/* 4-sided hipped cradle skirt from outer eave (w0, d0) at y0 to upper saddle (w1, d1) at y1:
+   - true sloped outward normals (never flattened {up:true}),
+   - -0.04 m inset underside soffit lining + hollow perimeter eave fascia (never blocking open interior vaults!),
+   - 4 diagonal 3D hip-rafter strakes + upper saddle curb collar */
+function prHipSkirt(mk,w0,d0,y0,w1,d1,y1,col,o){
+ const opt=o||{};
  const hw0=w0*.5,hd0=d0*.5,hw1=w1*.5,hd1=d1*.5;
- /* Front (+Z) & Back (-Z) hip slopes */
- psurf(mk,(u,v)=>[(u*2-1)*lerp(hw0,hw1,v),lerp(y0,y1,v),lerp(hd0,hd1,v)],6,2,col,{up:true});
- psurf(mk,(u,v)=>[(1-u*2)*lerp(hw0,hw1,v),lerp(y0,y1,v),lerp(-hd0,-hd1,v)],6,2,col,{up:true});
- /* Right (+X) & Left (-X) hip slopes */
- psurf(mk,(u,v)=>[lerp(hw0,hw1,v),lerp(y0,y1,v),(1-u*2)*lerp(hd0,hd1,v)],6,2,col,{up:true});
- psurf(mk,(u,v)=>[lerp(-hw0,-hw1,v),lerp(y0,y1,v),(u*2-1)*lerp(hd0,hd1,v)],6,2,col,{up:true});
- /* Solid eave fascia box sealing the underside of the overhang */
- box('tarred',0,y0-.04,0,w0,.08,d0,P('tarTimber'));
+ const sofMk=opt.soffitMk||'tarred',sofCol=opt.soffitCol||P('tarTimber');
+ const ridMk=opt.ridgeMk||'tarred',ridCol=opt.ridgeCol||sofCol;
+ /* Outer 4 sloped faces (true geometric normals via psurf without {up:true}; flip checked per face) */
+ /* +Z front: du=(+X,0,0), dv=(*,+Y,-Z) -> du x dv = (0,+Z,+Y) outward! */
+ psurf(mk,(u,v)=>[(u*2-1)*lerp(hw0,hw1,v),lerp(y0,y1,v),lerp(hd0,hd1,v)],6,2,col);
+ psurf(sofMk,(u,v)=>[(u*2-1)*lerp(hw0-.03,hw1-.02,v),lerp(y0,y1,v)-.04,lerp(hd0-.03,hd1-.02,v)],4,2,sofCol,{flip:true});
+ /* -Z back: du=(-X,0,0), dv=(*,+Y,+Z) -> du x dv = (0,-Z,+Y) outward! */
+ psurf(mk,(u,v)=>[(1-u*2)*lerp(hw0,hw1,v),lerp(y0,y1,v),lerp(-hd0,-hd1,v)],6,2,col);
+ psurf(sofMk,(u,v)=>[(1-u*2)*lerp(hw0-.03,hw1-.02,v),lerp(y0,y1,v)-.04,lerp(-hd0+.03,-hd1+.02,v)],4,2,sofCol,{flip:true});
+ /* +X right: du=(0,0,-Z), dv=(-X,+Y,*) -> du x dv = (+Y,+X,0) outward! */
+ psurf(mk,(u,v)=>[lerp(hw0,hw1,v),lerp(y0,y1,v),(1-u*2)*lerp(hd0,hd1,v)],6,2,col);
+ psurf(sofMk,(u,v)=>[lerp(hw0-.03,hw1-.02,v),lerp(y0,y1,v)-.04,(1-u*2)*lerp(hd0-.03,hd1-.02,v)],4,2,sofCol,{flip:true});
+ /* -X left: du=(0,0,+Z), dv=(+X,+Y,*) -> du x dv = (-X,+Y,0) outward! */
+ psurf(mk,(u,v)=>[lerp(-hw0,-hw1,v),lerp(y0,y1,v),(u*2-1)*lerp(hd0,hd1,v)],6,2,col);
+ psurf(sofMk,(u,v)=>[lerp(-hw0+.03,-hw1+.02,v),lerp(y0,y1,v)-.04,(u*2-1)*lerp(hd0-.03,hd1-.02,v)],4,2,sofCol,{flip:true});
+
+ /* Hollow perimeter eave fascia ring (0.26 m band, leaving interior room opening clear!) */
+ const band=Math.min(.28,Math.max(.12,(w0-w1)*.45));
+ box(sofMk,0,y0-.05,hd0-band*.5,w0,.07,band,sofCol);
+ box(sofMk,0,y0-.05,-hd0+band*.5,w0,.07,band,sofCol);
+ box(sofMk,hw0-band*.5,y0-.05,0,band,.07,Math.max(.1,d0-band*2),sofCol);
+ box(sofMk,-hw0+band*.5,y0-.05,0,band,.07,Math.max(.1,d0-band*2),sofCol);
+
+ /* 4 diagonal 3D hip-ridge strakes + upper saddle collar */
+ for(const sx of[-1,1])for(const sz of[-1,1]){
+  beam(ridMk,[sx*hw0,y0+.01,sz*hd0],[sx*hw1,y1+.02,sz*hd1],.075,ridCol);
+ }
+ box(sofMk,0,y1-.05,hd1-.06,w1+.08,.08,.12,sofCol);
+ box(sofMk,0,y1-.05,-hd1+.06,w1+.08,.08,.12,sofCol);
+ box(sofMk,hw1-.06,y1-.05,0,.12,.08,Math.max(.1,d1-.16),sofCol);
+ box(sofMk,-hw1+.06,y1-.05,0,.12,.08,Math.max(.1,d1-.16),sofCol);
+}
+
+/* Dresses exposed lower-storey setbacks around an upper cabin (`upCx, upCz, upW, upD`) at `yDeck`:
+   adds sloped lean-to pent-roof eave skirts on wide unwalked shoulders and ship-bulwark taffrail rails on terraces */
+function prStepbackSkirt(mainW,mainD,upCx,upCz,upW,upD,yDeck,o){
+ const opt=o||{};
+ const mk=opt.mk||(opt.motif==='marr'?'marrTile':'hull');
+ const col=opt.col||P(mk==='marrTile'?'marrTile':(opt.motif==='hookfleet'?'catechuRed':'mahogany'));
+ const railCol=P(opt.motif==='hookfleet'?'paktongSilver':(opt.motif==='hykkousoi'?'hullBlue':'shipTeak'));
+ const hw=mainW*.5,hd=mainD*.5;
+ const uL=upCx-upW*.5,uR=upCx+upW*.5,uB=upCz-upD*.5,uF=upCz+upD*.5;
+ svNoWalk(()=>{
+  /* Perimeter drip-moulding eave skirt around the main ground-storey cornice (verified +Y/+outward winding) */
+  const ov=.22,drop=.22;
+  psurf(mk,(u,v)=>[(u*2-1)*(hw+ov*v),yDeck-drop*v,hd+ov*v],6,1,col);
+  psurf(mk,(u,v)=>[(1-u*2)*(hw+ov*v),yDeck-drop*v,-hd-ov*v],6,1,col);
+  psurf(mk,(u,v)=>[hw+ov*v,yDeck-drop*v,(1-u*2)*(hd+ov*v)],6,1,col);
+  psurf(mk,(u,v)=>[-hw-ov*v,yDeck-drop*v,(u*2-1)*(hd+ov*v)],6,1,col);
+  for(const sx of[-1,1])for(const sz of[-1,1]){
+   beam('tarred',[sx*hw,yDeck+.01,sz*hd],[sx*(hw+ov),yDeck-drop,sz*(hd+ov)],.065,P('tarTimber'));
+  }
+  const bulwark=(bx,bz,len,alongZ)=>{
+   if(alongZ){
+    box('hull',bx,yDeck,bz,.09,.38,len,P('mahogany'));
+    box('wood',bx,yDeck+.78,bz,.09,.07,len+.06,railCol);
+    const np=Math.max(2,Math.round(len/1.8));
+    for(let k=0;k<=np;k++)cyl('wood',bx,yDeck+.36,bz-len*.5+len*(k/np),.038,.44,railCol,6);
+   }else{
+    box('hull',bx,yDeck,bz,len,.38,.09,P('mahogany'));
+    box('wood',bx,yDeck+.78,bz,len+.06,.07,.09,railCol);
+    const np=Math.max(2,Math.round(len/1.8));
+    for(let k=0;k<=np;k++)cyl('wood',bx-len*.5+len*(k/np),yDeck+.36,bz,.038,.44,railCol,6);
+   }
+  };
+  /* Sloped lean-to pent-roof over wide exposed side shoulder opposite the stair (`walkSide`: +1 or -1) */
+  const walkSide=opt.walkSide||0;
+  const spanL=uL-(-hw),spanR=hw-uR;
+  if(spanL>.65&&walkSide!==-1){
+   const riseL=Math.min(.88,spanL*.46);
+   /* du=(0,0,+Z), dv=(+X,+Y,0) -> du x dv = (-Y_x, +Y, 0)? Wait: (0,0,1) x (dx,dy,0) = (-dy, dx, 0) -> +Y! Check: i*(0 - dy*1) - j*(0 - dx*1) = (-dy, +dx, 0), +Y!! */
+   psurf(mk,(u,v)=>[lerp(-hw-.14,uL+.04,v),lerp(yDeck-.04,yDeck+riseL,v),(u*2-1)*(hd+.10)],4,3,col);
+   psurf('tarred',(u,v)=>[lerp(-hw-.12,uL+.04,v),lerp(yDeck-.08,yDeck+riseL-.04,v),(u*2-1)*(hd+.08)],4,3,P('tarTimber'),{flip:true});
+   for(const sz of[-1,1]){
+    const zg=sz*(hd-.02);
+    psurf('planks',(u,v)=>[lerp(-hw,uL+.02,u),lerp(yDeck,yDeck+riseL*u,v),zg],2,2,P('driftPlank'),sz<0?{flip:true}:undefined);
+    beam('tarred',[-hw-.14,yDeck-.04,sz*(hd+.10)],[uL+.04,yDeck+riseL,sz*(hd+.10)],.07,P('tarTimber'));
+   }
+  }else if(spanL>.45){
+   /* Walkable side weather-deck ship bulwark (split cleanly around side companionway landing at z=upCz) */
+   const seg=(mainD-2.8)*.5;
+   if(seg>.55){
+    bulwark(-hw+.06,hd-seg*.5-.06,seg,true);
+    bulwark(-hw+.06,-hd+seg*.5+.06,seg,true);
+   }
+   bulwark(-hw+spanL*.5,hd-.06,spanL-.12,false);
+   bulwark(-hw+spanL*.5,-hd+.06,spanL-.12,false);
+  }
+  if(spanR>.65&&walkSide!==1){
+   const riseR=Math.min(.88,spanR*.46);
+   /* (0,0,-1) x (-dx,dy,0) = (+dy, +dx, 0) -> +Y outward! */
+   psurf(mk,(u,v)=>[lerp(hw+.14,uR-.04,v),lerp(yDeck-.04,yDeck+riseR,v),(1-u*2)*(hd+.10)],4,3,col);
+   psurf('tarred',(u,v)=>[lerp(hw+.12,uR-.04,v),lerp(yDeck-.08,yDeck+riseR-.04,v),(1-u*2)*(hd+.08)],4,3,P('tarTimber'),{flip:true});
+   for(const sz of[-1,1]){
+    const zg=sz*(hd-.02);
+    psurf('planks',(u,v)=>[lerp(uR-.02,hw,u),lerp(yDeck+riseR*(1-u),yDeck,v),zg],2,2,P('driftPlank'),sz<0?{flip:true}:undefined);
+    beam('tarred',[hw+.14,yDeck-.04,sz*(hd+.10)],[uR-.04,yDeck+riseR,sz*(hd+.10)],.07,P('tarTimber'));
+   }
+  }else if(spanR>.45){
+   const seg=(mainD-2.8)*.5;
+   if(seg>.55){
+    bulwark(hw-.06,hd-seg*.5-.06,seg,true);
+    bulwark(hw-.06,-hd+seg*.5+.06,seg,true);
+   }
+   bulwark(hw-spanR*.5,hd-.06,spanR-.12,false);
+   bulwark(hw-spanR*.5,-hd+.06,spanR-.12,false);
+  }
+  /* Rear shoulder pent-roof if upper cabin sits forward of -hd */
+  const spanB=uB-(-hd);
+  if(spanB>.55){
+   const riseB=Math.min(.72,spanB*.45);
+   /* (-1,0,0) x (0,dy,+dz) = (0, +dz, -dy) -> +Y,-Z outward! */
+   psurf(mk,(u,v)=>[lerp(uR+.08,uL-.08,u),lerp(yDeck-.04,yDeck+riseB,v),lerp(-hd-.12,uB+.04,v)],4,2,col);
+  }
+  /* Front shoulder ship-bulwark parapet if upper cabin sits back of +hd (unless covered by NOLA iron gallery) */
+  const spanF=hd-uF;
+  if(spanF>.55&&!opt.hasGallery){
+   bulwark(upCx,hd-.06,upW,false);
+  }
+ });
 }
 
 /* Inverted clinker/carvel boat hull roof:
-   - Seals 100% of the rectangular wall top (w x d) with an overhanging tarred-timber eave deck & low hipped cradle skirt;
-   - Seats a full upturned boat hull (double-layered: outer hull strakes + inner plank lining -> zero backface culling!)
-     flush into the cradle with zero gap, matching end transom bulkheads to the exact hull curve, plus interior bent ribs! */
+   - Hipped shingle/tile cradle skirt tapers cleanly to `(w*0.84, d*0.84)` at `y0 + h*0.20`;
+   - Upturned boat hull sits ON TOP of the cradle (`yBase = h*0.19`, `halfL <= 0.44*L`, `halfB <= 0.42*B`) on timber chocks
+     so gunwales NEVER pierce or Z-fight the sloped hip skirt;
+   - End transom bulkheads span strictly from `sheerAt(uEnd)` to `profY(sy,ky,v)` -> ZERO hanging mid-air flaps! */
 function prInvertedHullRoof(w,d,y0,h,o){
  const opt=o||{};
  const alongX=!!opt.alongX;
  const L=alongX?w:d,B=alongX?d:w;
  const ry=alongX?PI*.5:0;
- const hullCol=opt.col||P(opt.motif==='hykkousoi'?'hullBlue':(opt.antifoul?'antifoulRed':'shipTeak'));
+ const isHf=opt.motif==='hookfleet';
+ const hullCol=opt.col||P(opt.motif==='hykkousoi'?'hullBlue':(isHf?'catechuRed':(opt.antifoul?'antifoulRed':'shipTeak')));
  const innerCol=P('driftPlank');
  const keelCol=P('tarTimber');
+ const waleCol=P(isHf?'paktongSilver':(opt.motif==='hykkousoi'?'hookedGold':'antifoulRed'));
  svNoWalk(()=>{
-  /* 1. Rectangular eave fascia & low hipped shingle/plank cradle sealing all 4 corners of the rectangular walls below */
+  /* 1. Hipped base skirt sealing all 4 corners of the rectangular walls below without interpenetrating the hull above */
   if(!opt.noBaseDeck){
-   const skirtMk=opt.skirtMk||'tarred';
+   const skirtMk=opt.skirtMk||(opt.motif==='marr'?'marrTile':'tarred');
    const skirtCol=P(skirtMk==='marrTile'?'marrTile':'tarTimber');
-   prHipSkirt(skirtMk,w+.42,d+.42,y0-.04,w*.72,d*.72,y0+h*.22,skirtCol);
-   box('deck',0,y0+h*.16,0,w*.74,.08,d*.74,P('tarTimber'));
+   prHipSkirt(skirtMk,w+.36,d+.36,y0-.04,w*.84,d*.84,y0+h*.21,skirtCol);
+   box('deck',0,y0+h*.17,0,w*.84,.06,d*.84,P('tarTimber'));
   }
   W(0,y0,0,ry,()=>{
-   const halfL=L*.5+.24,halfB=B*.5+.18;
-   const yBase=opt.noBaseDeck?0:h*.14;
-   const hHull=h-yBase;
-   /* Full-bodied workboat/skiff beam taper so the hull generously covers the cradle */
+   const fitK=opt.noBaseDeck?.49:.43;
+   const halfL=L*fitK,halfB=B*(opt.noBaseDeck?.48:.41);
+   const yBase=opt.noBaseDeck?0:h*.20;
+   const hHull=Math.max(.45,h-yBase);
+   /* Workboat/skiff beam curve seated inside the saddle collar + timber cradle chocks under gunwales */
    const beamAt=u=>{
-    const s=Math.sin(PI*clamp(u,.06,.94));
-    return halfB*(.68+.32*Math.pow(s,.52));
+    const s=Math.sin(PI*clamp(u,.04,.96));
+    return halfB*(.58+.42*Math.pow(s,.55));
    };
-   const sheerAt=u=>yBase+Math.pow(Math.abs(u-.5)*2,2.4)*hHull*.06;
+   const sheerAt=u=>yBase+Math.pow(Math.abs(u-.5)*2,2.2)*hHull*.05;
    const keelAt=u=>{
     const arch=Math.sin(PI*u)*hHull*.06;
-    const prow=Math.pow(Math.abs(u-.5)*2,2.2)*hHull*.10;
+    const prow=Math.pow(Math.abs(u-.5)*2,2.2)*hHull*.09;
     return yBase+hHull*.86+arch+prow;
    };
    const profX=(bm,v)=>bm*Math.pow(1-v,.68);
    const profY=(sy,ky,v)=>lerp(sy,ky,Math.pow(v,.76));
 
+   if(!opt.noBaseDeck){
+    for(const uC of[.22,.50,.78]){
+     const bmC=beamAt(uC),zC=lerp(-halfL,halfL,uC);
+     box('tarred',0,yBase-.03,zC,bmC*1.96,.07,.14,keelCol);
+    }
+   }
+
    for(const side of[-1,1]){
-    /* Outer hull skin: side=-1 has du x dv = (-X, +Y) outward; side=+1 flipped to (+X, +Y) outward */
+    /* Outer hull skin */
     psurf('hull',(u,v)=>{
      const bm=beamAt(u),sy=sheerAt(u),ky=keelAt(u);
      return[side*profX(bm,v),profY(sy,ky,v),lerp(-halfL,halfL,u)];
     },14,6,hullCol,side>0?{flip:true}:undefined);
-    /* Inner hull plank lining (inset 4 cm, opposite facing) so underside & X-cutaway never backface-cull! */
+    /* Inner hull plank lining (inset 4 cm, opposite facing) so underside & X-cutaway never backface-cull */
     psurf('planks',(u,v)=>{
-     const bm=Math.max(.2,beamAt(u)-.05),sy=sheerAt(u),ky=keelAt(u)-.05;
+     const bm=Math.max(.18,beamAt(u)-.045),sy=sheerAt(u),ky=keelAt(u)-.045;
      return[side*profX(bm,v),profY(sy,ky,v),lerp(-halfL*.98,halfL*.98,u)];
     },12,5,innerCol,side<0?{flip:true}:undefined);
 
-    /* Gunwale rubbing strake & mid-hull antifouling/gilt wale band */
+    /* Gunwale rubbing strake & mid-hull antifouling/paktong/gilt wale band */
     const walePts=[],gunPts=[];
     for(let i=0;i<=10;i++){
      const u=i/10,bm=beamAt(u),sy=sheerAt(u),ky=keelAt(u),z=lerp(-halfL,halfL,u);
-     gunPts.push([side*bm,sy+.02,z]);
+     gunPts.push([side*bm,sy+.015,z]);
      walePts.push([side*profX(bm,.36),profY(sy,ky,.36),z]);
     }
     for(let i=0;i<10;i++){
-     beam('tarred',gunPts[i],gunPts[i+1],.09,keelCol);
-     beam('paintFlake',walePts[i],walePts[i+1],.065,P(opt.motif==='hykkousoi'?'hookedGold':'antifoulRed'));
+     beam('tarred',gunPts[i],gunPts[i+1],.08,keelCol);
+     beam(isHf?'iron':'paintFlake',walePts[i],walePts[i+1],.06,waleCol);
     }
    }
    /* Upturned keel spine + raked stem & sternpost horns */
    for(let i=0;i<10;i++){
     const u0=i/10,u1=(i+1)/10;
-    beam('tarred',[0,keelAt(u0)+.03,lerp(-halfL,halfL,u0)],[0,keelAt(u1)+.03,lerp(-halfL,halfL,u1)],.13,keelCol);
+    beam('tarred',[0,keelAt(u0)+.025,lerp(-halfL,halfL,u0)],[0,keelAt(u1)+.025,lerp(-halfL,halfL,u1)],.12,keelCol);
    }
-   beam('hull',[0,keelAt(.96),halfL*.94],[0,yBase+hHull*1.02,halfL*1.03],.12,P('mahogany'));
-   beam('hull',[0,keelAt(.04),-halfL*.94],[0,yBase+hHull*1.00,-halfL*1.03],.12,P('mahogany'));
+   beam('hull',[0,keelAt(.96),halfL*.94],[0,yBase+hHull*.99,halfL*1.04],.11,P('mahogany'));
+   beam('hull',[0,keelAt(.04),-halfL*.94],[0,yBase+hHull*.98,-halfL*1.04],.11,P('mahogany'));
 
-   /* Exposed bent oak/teak ship-ribs & thwarts inside the upturned hull (visible in X cutaway!) */
+   /* Exposed bent oak/teak ship-ribs & thwarts inside the upturned hull (visible in X cutaway) */
    const nRibs=Math.max(4,Math.round(L/1.45));
    for(let r=1;r<nRibs;r++){
-    const u=r/nRibs,bm=beamAt(u)-.09,z=lerp(-halfL,halfL,u),ky=keelAt(u)-.09,sy=sheerAt(u)+.02;
+    const u=r/nRibs,bm=beamAt(u)-.08,z=lerp(-halfL,halfL,u),ky=keelAt(u)-.08,sy=sheerAt(u)+.02;
     for(const side of[-1,1]){
      const p0=[side*bm,sy,z],p1=[side*profX(bm,.45),profY(sy,ky,.45),z],p2=[0,ky,z];
-     beam('wood',p0,p1,.065,P('shipTeak'));
-     beam('wood',p1,p2,.065,P('shipTeak'));
+     beam('wood',p0,p1,.06,P('shipTeak'));
+     beam('wood',p1,p2,.06,P('shipTeak'));
     }
     if(r%2===1){
-     box('tarred',0,sy+.04,z,bm*1.86,.08,.10,keelCol);
+     box('tarred',0,sy+.03,z,bm*1.86,.07,.10,keelCol);
     }
    }
-   /* Double-sided end transom bulkheads parameterized with the EXACT same (profX, profY) curve -> 0.000 m gap! */
+   /* Double-sided end transom bulkheads seated strictly from `sy = sheerAt(uEnd)` to `profY(sy,ky,v)` -> ZERO hanging flaps! */
    for(const [uEnd,sgn] of[[.02,-1],[.98,1]]){
     const bm=beamAt(uEnd),sy=sheerAt(uEnd),ky=keelAt(uEnd),z=lerp(-halfL,halfL,uEnd);
-    /* Outer face: du=(+X,0,0), dv=(0,+Y,0) -> du x dv = +Z; flip when sgn < 0 (-Z) */
     psurf('planks',(u,v)=>{
      const wAt=profX(bm,v);
-     return[(u*2-1)*wAt,lerp(0,profY(sy,ky,v),v>.02?1:v*50),z];
+     return[(u*2-1)*wAt,profY(sy,ky,v),z];
     },6,5,innerCol,sgn<0?{flip:true}:undefined);
-    /* Inner face (inset 4 cm) so cutaway / rear views are solid too */
     psurf('planks',(u,v)=>{
-     const wAt=profX(Math.max(.15,bm-.04),v);
-     return[(u*2-1)*wAt,lerp(0,profY(sy,ky-.04,v),v>.02?1:v*50),z-sgn*.04];
+     const wAt=profX(Math.max(.14,bm-.04),v);
+     return[(u*2-1)*wAt,profY(sy,ky-.04,v),z-sgn*.04];
     },6,5,innerCol,sgn>0?{flip:true}:undefined);
-    /* Curved transom frame arch beams along both edges of the bulkhead */
+    /* Bottom transom sill beam + curved arch cheek timbers */
+    beam('tarred',[-bm,sy,z+sgn*.015],[bm,sy,z+sgn*.015],.08,keelCol);
     for(const side of[-1,1]){
      for(let k=0;k<4;k++){
       const v0=k/4,v1=(k+1)/4;
-      beam('tarred',[side*profX(bm,v0),profY(sy,ky,v0),z+sgn*.02],[side*profX(bm,v1),profY(sy,ky,v1),z+sgn*.02],.085,keelCol);
+      beam('tarred',[side*profX(bm,v0),profY(sy,ky,v0),z+sgn*.015],[side*profX(bm,v1),profY(sy,ky,v1),z+sgn*.015],.08,keelCol);
      }
     }
    }
@@ -607,13 +757,14 @@ function prInvertedHullRoof(w,d,y0,h,o){
  });
 }
 
-/* Sawn ship stern-castle / quarter-gallery upper cabin with raked transom windows & stern lanterns */
+/* Sawn ship stern-castle / quarter-gallery upper cabin with raked transom windows, cambered carvel poop roof & stern lanterns */
 function prSawnSternCastle(w,d,y0,h,o){
  const opt=o||{};
  const hyk=opt.motif==='hykkousoi';
+ const isHf=opt.motif==='hookfleet';
  const wallMk=hyk?'paintFlake':'hull';
- const wallCol=P(hyk?'hullBlue':'mahogany');
- const trimCol=P(hyk?'hookedGold':'bronzeLantaka');
+ const wallCol=P(hyk?'hullBlue':(isHf?'catechuRed':'mahogany'));
+ const trimCol=P(isHf?'paktongSilver':(hyk?'hookedGold':'bronzeLantaka'));
  /* Hollow habitable cabin body */
  const nWin=Math.max(2,Math.min(4,Math.round((w-1.2)/1.35)));
  const frontOps=[];
@@ -630,29 +781,46 @@ function prSawnSternCastle(w,d,y0,h,o){
   left:sideOpsL,right:sideOpsR,ceiling:true
  });
  svNoWalk(()=>{
-  /* Canted ship quarter-badges, gilded/bronze taffrail mouldings & poop-deck balustrade */
+  /* Canted ship quarter-badges, gilded/paktong/bronze taffrail mouldings & poop-deck roof/balustrade */
   const zF=d*.5+.04;
-  box('bronze',0,y0+.58,zF,w+.30,.12,.16,trimCol);
-  box('bronze',0,y0+h-.14,zF,w+.36,.16,.18,trimCol);
+  box('bronze',0,y0+.58,zF,w+.28,.12,.16,trimCol);
+  box('bronze',0,y0+h-.14,zF,w+.34,.16,.18,trimCol);
   for(const sx of[-1,1]){
-   /* Swept carved quarter-gallery cheek knees */
-   beam('hull',[sx*(w*.5+.04),y0,zF-.15],[sx*(w*.5+.18),y0+h,zF+.10],.16,P(hyk?'hookedGold':'mahogany'));
-   box('bronze',sx*(w*.5+.08),y0+h*.45,0,.14,.10,d+.20,trimCol);
+   beam('hull',[sx*(w*.5+.04),y0,zF-.15],[sx*(w*.5+.16),y0+h,zF+.08],.15,P(hyk?'hookedGold':(isHf?'paktongSilver':'mahogany')));
+   box('bronze',sx*(w*.5+.08),y0+h*.45,0,.14,.10,d+.18,trimCol);
   }
-  /* Poop-deck taffrail posts & rail around flat stern-castles; when hullCapped, lanterns sit on the stern fascia */
   const ryTop=y0+h+.18;
   const lxs=w>=6.2?[-w*.34,0,w*.34]:[-w*.28,w*.28];
   if(!opt.hullCapped){
+   /* Cambered carvel quarterdeck roof hood + taffrail balustrade (never a raw flat ceiling box!) */
+   const hw=w*.5+.22,hd=d*.5+.22,camber=Math.min(.62,Math.max(.34,w*.065));
+   psurf('hull',(u,v)=>{
+    const x=(u*2-1)*hw,z=(v*2-1)*hd;
+    const arch=(1-Math.pow(u*2-1,2))*camber*.72+(1-Math.pow(v*2-1,2))*camber*.34;
+    return[x,ryTop-.04+arch,z];
+   },8,5,wallCol,{flip:true});
+   psurf('planks',(u,v)=>{
+    const x=(u*2-1)*(hw-.05),z=(v*2-1)*(hd-.05);
+    const arch=(1-Math.pow(u*2-1,2))*camber*.68+(1-Math.pow(v*2-1,2))*camber*.30;
+    return[x,ryTop-.08+arch,z];
+   },6,4,P('driftPlank'));
+   /* Molded fore/aft & port/starboard carvel eave beams + keel ridge spine */
+   beam('tarred',[-hw,ryTop-.04,hd],[hw,ryTop-.04,hd],.085,trimCol);
+   beam('tarred',[-hw,ryTop-.04,-hd],[hw,ryTop-.04,-hd],.085,trimCol);
+   beam('tarred',[-hw,ryTop-.04,-hd],[-hw,ryTop-.04,hd],.085,trimCol);
+   beam('tarred',[hw,ryTop-.04,-hd],[hw,ryTop-.04,hd],.085,trimCol);
+   beam('bronze',[0,ryTop+camber*.98,-hd*.94],[0,ryTop+camber*.98,hd*.94],.075,trimCol);
+
    for(const sx of[-1,1]){
-    beam('wood',[sx*(w*.5-.08),ryTop,-d*.5+.1],[sx*(w*.5-.08),ryTop+.68,-d*.5+.1],.06,trimCol);
-    beam('wood',[sx*(w*.5-.08),ryTop,d*.5-.1],[sx*(w*.5-.08),ryTop+.68,d*.5-.1],.06,trimCol);
-    box('wood',sx*(w*.5-.08),ryTop+.64,0,.07,.07,d-.16,P(hyk?'hullBlue':'tarTimber'));
+    beam('wood',[sx*(w*.5-.08),ryTop,-d*.5+.1],[sx*(w*.5-.08),ryTop+.56,-d*.5+.1],.055,trimCol);
+    beam('wood',[sx*(w*.5-.08),ryTop,d*.5-.1],[sx*(w*.5-.08),ryTop+.56,d*.5-.1],.055,trimCol);
+    box('wood',sx*(w*.5-.08),ryTop+.52,0,.065,.065,d-.16,P(hyk?'hullBlue':'tarTimber'));
    }
-   box('wood',0,ryTop+.64,d*.5-.1,w-.12,.07,.07,P(hyk?'hullBlue':'tarTimber'));
+   box('wood',0,ryTop+.52,d*.5-.1,w-.12,.065,.065,P(hyk?'hullBlue':'tarTimber'));
    for(const lx of lxs){
-    cyl('bronze',lx,ryTop+.68,d*.5-.08,.05,.24,trimCol,8);
-    sph(opt.lit?'glow':'bronze',lx,ryTop+1.02,d*.5-.08,.16,opt.lit?P('flame'):P('glassAmber'),1.2,8);
-    if(opt.lit)haloAt(lx,ryTop+1.02,d*.5-.08,0xffaa3c,false);
+    cyl('bronze',lx,ryTop+.55,d*.5-.08,.05,.22,trimCol,8);
+    sph(opt.lit?'glow':'bronze',lx,ryTop+.88,d*.5-.08,.15,opt.lit?P('flame'):P('glassAmber'),1.2,8);
+    if(opt.lit)haloAt(lx,ryTop+.88,d*.5-.08,0xffaa3c,false);
    }
   }else{
    for(const lx of[lxs[0],lxs[lxs.length-1]]){
@@ -683,7 +851,9 @@ function prMarrArcadeFront(w,y0,h,zFront,doorX,dw,dh,o){
     const vx=doorX+Math.cos(am)*rArch,vy=dh+.06+Math.sin(am)*rArch*.58;
     box('cantera',vx,vy-.08,.09,.22,.18,.14,P('marrCantera'),0,0,am-PI*.5);
    }
-   psurf('marrTile',(u,v)=>[(u-.5)*(w+.36),lerp(h+.06,h-.24,v),lerp(.02,.56,v)],6,2,P('marrTile'),{up:true});
+   /* Double-sided Marr barrel-tile porch hood so upward street views never cull its soffit */
+   psurf('marrTile',(u,v)=>[(u-.5)*(w+.36),lerp(h+.06,h-.24,v),lerp(.02,.56,v)],6,2,P('marrTile'));
+   psurf('tarred',(u,v)=>[(u-.5)*(w+.34),lerp(h+.02,h-.28,v),lerp(.02,.54,v)],6,2,P('tarTimber'),{flip:true});
   });
  });
 }
@@ -698,13 +868,11 @@ function prMarrIronGallery(x,y,z,ry,w,d,o){
     const bx=lerp(-w*.5+.18,w*.5-.18,i/(nBr-1));
     beam('iron',[bx,-.58,.04],[bx,-.08,d-.08],.045,P('marrIron'));
     cyl('iron',bx,0,d-.06,.024,.94,P('marrIron'),6);
-    /* Lacework scroll ring between posts */
     if(i<nBr-1){
      const mx=(bx+lerp(-w*.5+.18,w*.5-.18,(i+1)/(nBr-1)))*.5;
      ring('iron',mx,.46,d-.06,.22,.02,P('marrIron'),0,PI*.5,0,10);
     }
    }
-   /* Top & bottom carriage-green wrought-iron rails */
    box('iron',0,.06,d-.06,w,.035,.04,P('marrIron'));
    box('iron',0,.90,d-.06,w,.045,.05,P('marrIron'));
    for(const sx of[-1,1]){
@@ -720,30 +888,33 @@ function prMarrIronGallery(x,y,z,ry,w,d,o){
  });
 }
 
-/* Hykkousoi grown cream shell lens-dome / conch vault with rectangular shell-fillet parapet & outward normals */
+/* Hykkousoi grown cream shell lens-dome / conch vault with hollow shell-fillet parapet & outward normals */
 function prHykShellVault(w,d,y0,h,o){
  const opt=o||{};
- const rx=w*.48,rz=d*.48;
+ const rx=w*.47,rz=d*.47;
  const domeCol=P('hykShell');
  svNoWalk(()=>{
   W(0,y0,0,0,()=>{
-   /* 1. Sculpted shell-and-coral roof deck & low organic parapet curb covering 100% of the rectangular wall top! */
-   box('hkShell',0,-.04,0,w+.28,.14,d+.28,domeCol);
-   const pw=w+.24,pd=d+.24,ph=.34;
-   box('hkShell',0,.08,pd*.5-.12,pw,ph,.24,domeCol);
-   box('hkShell',0,.08,-pd*.5+.12,pw,ph,.24,domeCol);
-   box('hkShell',pw*.5-.12,.08,0,.24,ph,pd-.48,domeCol);
-   box('hkShell',-pw*.5+.12,.08,0,.24,ph,pd-.48,domeCol);
-   /* 2. Convex outward-facing shell dome ({flip:true} makes du x dv strictly +X,+Y,+Z outward!) + inner shell lining */
+   /* 1. Hollow perimeter shell-and-coral spandrel collar & organic parapet curb sealing all 4 wall corners */
+   const pw=w+.22,pd=d+.22,ph=.32,spW=Math.max(.35,Math.min(w,d)*.24);
+   box('hkShell',0,-.04,pd*.5-spW*.5,pw,.14,spW,domeCol);
+   box('hkShell',0,-.04,-pd*.5+spW*.5,pw,.14,spW,domeCol);
+   box('hkShell',pw*.5-spW*.5,-.04,0,spW,.14,Math.max(.1,pd-spW*2),domeCol);
+   box('hkShell',-pw*.5+spW*.5,-.04,0,spW,.14,Math.max(.1,pd-spW*2),domeCol);
+   box('hkShell',0,.08,pd*.5-.11,pw,ph,.22,domeCol);
+   box('hkShell',0,.08,-pd*.5+.11,pw,ph,.22,domeCol);
+   box('hkShell',pw*.5-.11,.08,0,.22,ph,pd-.44,domeCol);
+   box('hkShell',-pw*.5+.11,.08,0,.22,ph,pd-.44,domeCol);
+   /* 2. Convex outward-facing shell dome + inner shell lining */
    psurf('hkShell',(u,v)=>{
     const ang=u*TAU,rad=Math.cos(v*PI*.5);
     const flute=1+.045*Math.cos(ang*10)*(1-v);
     return[Math.cos(ang)*rx*rad*flute,.08+Math.sin(v*PI*.5)*(h-.08),Math.sin(ang)*rz*rad*flute];
-   },20,8,domeCol,{flip:true});
+   },20,8,domeCol,{flip:true,pole:[0,1,0]});
    psurf('hkShell',(u,v)=>{
     const ang=u*TAU,rad=Math.cos(v*PI*.5);
     return[Math.cos(ang)*(rx-.06)*rad,.06+Math.sin(v*PI*.5)*(h-.14),Math.sin(ang)*(rz-.06)*rad];
-   },16,6,domeCol);
+   },16,6,domeCol,{pole:[0,-1,0]});
    /* Mother-of-pearl crown collar & sea-glass hammam lenses */
    ring('hkNacre',0,h*.95,0,Math.min(rx,rz)*.24,.065,P('hykNacre'),0,0,0,14);
    for(let i=0;i<6;i++){
@@ -753,19 +924,18 @@ function prHykShellVault(w,d,y0,h,o){
     sph(opt.lit?'glow':'hkNacre',lx,ly+.02,lz,.15,opt.lit?P('pearlGlow'):P('glassSea'),1,8);
     if(opt.lit&&i%2===0)haloAt(lx,ly+.08,lz,0x82e6dc,false);
    }
-   /* Clustered barnacle cones around the shell rim & corners */
    for(let i=0;i<8;i++){
     const a=i*(TAU/8);
-    cone('hkBarn',Math.cos(a)*rx*.96,.10,Math.sin(a)*rz*.96,.26,.30,P('hykBarnacle'),7);
+    cone('hkBarn',Math.cos(a)*rx*.96,.10,Math.sin(a)*rz*.96,.24,.28,P('hykBarnacle'),7);
    }
    for(const sx of[-1,1])for(const sz of[-1,1]){
-    cone('hkBarn',sx*(w*.46),.10,sz*(d*.46),.28,.36,P('hykBarnacle'),7);
+    cone('hkBarn',sx*(w*.45),.10,sz*(d*.45),.26,.34,P('hykBarnacle'),7);
    }
   });
  });
 }
 
-/* Hykkousoi parabolic sea-beast bone-rib porch arch */
+/* Hykkousoi parabolic sea-beast bone-rib porch arch (double-sided canopy so street views never cull underside) */
 function prHykBoneRibPorch(x,y0,z,w,d,h,o){
  svNoWalk(()=>{
   W(x,y0,z,0,()=>{
@@ -780,16 +950,21 @@ function prHykBoneRibPorch(x,y0,z,w,d,h,o){
      prev=cur;
     }
    }
-   /* Stretched translucent/cream shell-sail canopy over the bone ribs */
    psurf('hkShell',(u,v)=>{
     const px=lerp(-w*.48,w*.48,u),py=h*(1-Math.pow(u*2-1,2))+.03;
     return[px,py,v*d];
-   },8,3,P('hykShell'),{up:true});
+   },8,3,P('hykShell'));
+   psurf('hkShell',(u,v)=>{
+    const px=lerp(-w*.47,w*.47,u),py=h*(1-Math.pow(u*2-1,2));
+    return[px,py,v*d];
+   },8,3,P('hykShell'),{flip:true});
   });
  });
 }
 
-/* Islander upswept horned rumah / gonjong saddle roof (double-sided slopes + strictly outward painted gables!) */
+/* Islander upswept horned rumah / gonjong saddle roof:
+   - Single shared `surfPt(u, v, sz)` curve evaluates outer thatch, -0.04 m bamboo soffit, double-sided curved gables,
+     and 4-segment curved bargeboards -> 0.000 m gable/eave gap and 0 floating straight bargeboards! */
 function prIslanderGonjongRoof(w,d,y0,h,o){
  const opt=o||{};
  const alongX=opt.alongX!==false;
@@ -800,59 +975,77 @@ function prIslanderGonjongRoof(w,d,y0,h,o){
  const soffitCol=P('bamboo');
  svNoWalk(()=>{
   W(0,y0,0,ry,()=>{
-   const halfL=L*.5+.34,halfB=B*.5+.36;
+   const halfL=L*.5+.28,halfB=B*.5+.30;
    const wallHalfL=L*.5,wallHalfB=B*.5;
-   box('tarred',0,-.06,0,L+.16,.10,B+.16,P('tarTimber'));
+   /* Hollow perimeter wall-plate timber tie-frame (leaves interior open for cutaway) */
+   box('tarred',0,-.05,wallHalfB-.08,L+.14,.09,.16,P('tarTimber'));
+   box('tarred',0,-.05,-wallHalfB+.08,L+.14,.09,.16,P('tarTimber'));
+   box('tarred',wallHalfL-.08,-.05,0,.16,.09,Math.max(.1,B-.20),P('tarTimber'));
+   box('tarred',-wallHalfL+.08,-.05,0,.16,.09,Math.max(.1,B-.20),P('tarTimber'));
+
    const ridgeAt=u=>{
-    const horn=Math.pow(Math.abs(u-.5)*2,2.25)*(h*.42);
-    return h*.58+horn;
+    const horn=Math.pow(Math.abs(u-.5)*2,2.20)*(h*.40);
+    return h*.60+horn;
    };
-   const spanAt=(u,v)=>halfL*(1+.11*v*Math.pow(Math.abs(u-.5)*2,1.5));
-   const slopeY=(ryU,v)=>lerp(-.10,ryU,v)-.10*Math.sin(PI*v);
+   const spanAt=(u,v)=>lerp(wallHalfL+.18,halfL*(1+.08*Math.pow(Math.abs(u-.5)*2,1.4)),v);
+   const slopeY=(ryU,v)=>lerp(-.06,ryU,v)-.10*Math.sin(PI*v);
+   const surfPt=(u,v,sz)=>{
+    const ryU=ridgeAt(u);
+    return[(u*2-1)*spanAt(u,v),slopeY(ryU,v),sz*halfB*(1-v)];
+   };
 
    for(const sz of[-1,1]){
-    /* Outer thatch slope (+Y, +-Z outward) */
-    psurf(thMk,(u,v)=>{
-     const ryU=ridgeAt(u);
-     return[(u*2-1)*spanAt(u,v),slopeY(ryU,v),sz*halfB*(1-v)];
-    },12,5,thCol,sz<0?{flip:true}:undefined);
-    /* Underside bamboo soffit lining (-Y, -+Z) so upswept eaves never backface-cull from below! */
+    /* Outer thatch slope */
+    psurf(thMk,(u,v)=>surfPt(u,v,sz),12,5,thCol,sz<0?{flip:true}:undefined);
+    /* Underside bamboo soffit lining (-0.04 m offset, opposite facing) */
     psurf('bamboo',(u,v)=>{
-     const ryU=ridgeAt(u)-.04;
-     return[(u*2-1)*spanAt(u,v)*.99,slopeY(ryU,v)-.03,sz*(halfB-.04)*(1-v)];
+     const p=surfPt(u,v,sz);
+     return[p[0]*.992,p[1]-.04,p[2]*.985];
     },10,4,soffitCol,sz>0?{flip:true}:undefined);
    }
-   /* Ridge pole & bargeboards */
+   /* Curved ridge pole following exact ridgeAt(u) */
    for(let i=0;i<10;i++){
     const u0=i/10,u1=(i+1)/10;
-    beam('tarred',[(u0*2-1)*spanAt(u0,1),ridgeAt(u0)+.02,0],[(u1*2-1)*spanAt(u1,1),ridgeAt(u1)+.02,0],.09,P('tarTimber'));
+    const p0=surfPt(u0,1,0),p1=surfPt(u1,1,0);
+    beam('tarred',[p0[0],p0[1]+.02,0],[p1[0],p1[1]+.02,0],.085,P('tarTimber'));
    }
-   /* Double-sided painted Islander gable triangles matching exact slopeY & raked horn profile -> ZERO invisible gables! */
+   /* Double-sided painted Islander gable triangles evaluated from exact `surfPt(uEnd, v, +-1)` + curved bargeboards! */
    for(const sx of[-1,1]){
-    const uEnd=sx<0?0:1,ryEnd=ridgeAt(uEnd),xBase=sx*wallHalfL,xPeak=sx*spanAt(uEnd,1);
-    /* du = (0,0,+Z), dv = (sx*dx,+Y,0) -> du x dv points -X! So sx<0 is outward unflipped; sx>0 needs {flip:true}! */
+    const uEnd=sx<0?0:1;
+    /* Vertical lower gable apron bridging wall top (y=0, x=sx*wallHalfL) out to eave/rake + raked curved upper triangle */
     psurf('patGableW',(u,v)=>{
-     const wZ=wallHalfB*(1-v);
-     return[lerp(xBase,xPeak,v),lerp(0,ryEnd-.04,v)-.08*Math.sin(PI*v),(u*2-1)*wZ];
-    },4,4,P('islandRed'),sx>0?{flip:true}:undefined);
-    /* Inner plank backing facing inward for cutaway & overhang views */
+     const pEdge=surfPt(uEnd,v,1);
+     const xG=lerp(sx*wallHalfL,pEdge[0]-sx*.02,v);
+     const yG=Math.max(0,pEdge[1]-.02);
+     const wZ=Math.min(wallHalfB,pEdge[2]);
+     return[xG,yG,(u*2-1)*wZ];
+    },4,5,P('islandRed'),sx>0?{flip:true}:undefined);
     psurf('planks',(u,v)=>{
-     const wZ=Math.max(.05,(wallHalfB-.06)*(1-v));
-     return[lerp(xBase-sx*.05,xPeak-sx*.05,v),lerp(0,ryEnd-.08,v)-.08*Math.sin(PI*v),(u*2-1)*wZ];
-    },4,4,P('driftPlank'),sx<0?{flip:true}:undefined);
-    /* Heavy carved gable bargeboards on both slopes + upswept horn finial + White Moon medallion */
+     const pEdge=surfPt(uEnd,v,1);
+     const xG=lerp(sx*(wallHalfL-.05),pEdge[0]-sx*.06,v);
+     const yG=Math.max(0,pEdge[1]-.05);
+     const wZ=Math.max(.04,Math.min(wallHalfB-.05,pEdge[2]-.04));
+     return[xG,yG,(u*2-1)*wZ];
+    },4,5,P('driftPlank'),sx<0?{flip:true}:undefined);
+
+    /* 4-segment curved carved bargeboards locked to exact `surfPt(uEnd, v, sz)` -> 0.000 m floating gap! */
     for(const sz of[-1,1]){
-     beam('carved',[xBase,0,sz*wallHalfB],[xPeak,ryEnd-.02,0],.095,P('tarTimber'));
+     for(let k=0;k<4;k++){
+      const a=surfPt(uEnd,k/4,sz),b=surfPt(uEnd,(k+1)/4,sz);
+      beam('carved',a,b,.085,P('tarTimber'));
+     }
     }
-    beam('carved',[sx*halfL*.92,ryEnd-.14,0],[xPeak+sx*.18,ryEnd+.22,0],.09,P('tarTimber'));
-    prWhiteMoonDisc(lerp(xBase,xPeak,.46),ryEnd*.42,0,sx*PI*.5,.24);
+    const pPeak=surfPt(uEnd,1,0);
+    beam('carved',[pPeak[0]-sx*.22,pPeak[1]-.12,0],[pPeak[0]+sx*.14,pPeak[1]+.18,0],.085,P('tarTimber'));
+    const pMid=surfPt(uEnd,.46,0);
+    prWhiteMoonDisc(lerp(sx*wallHalfL,pMid[0],.5),Math.max(.35,pMid[1]*.78),0,sx*PI*.5,.22);
    }
    /* Optional corrugated-iron salvage patches lashed onto poor/pirate thatch */
    if(opt.tinPatch){
     for(const [u0,sz] of[[.22,1],[.68,-1]]){
      psurf('corr',(u,v)=>{
-      const uu=u0+u*.20,vv=.18+v*.42,ryU=ridgeAt(uu);
-      return[(uu*2-1)*spanAt(uu,vv),slopeY(ryU,vv)+.03,sz*halfB*(1-vv)];
+      const p=surfPt(u0+u*.20,.18+v*.42,sz);
+      return[p[0],p[1]+.028,p[2]];
      },3,2,P('corrTin'),sz<0?{flip:true}:undefined);
     }
    }

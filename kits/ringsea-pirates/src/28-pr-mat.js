@@ -14,9 +14,11 @@ if(MAT.azulejo){MAT.azulejo.roughness=.24;}
 if(MAT.zellige){MAT.zellige.roughness=.26;}
 if(MAT.tarred){MAT.tarred.roughness=.62;}
 
-if(typeof KTAGS!=='undefined'&&KTAGS.VOCAB&&KTAGS.VOCAB.cultureAlias&&!KTAGS.VOCAB.cultureAlias.pirates){
- KTAGS.VOCAB.cultureAlias.pirates={culture:'post-apoc',style:'pirates'};
+if(typeof KTAGS!=='undefined'&&KTAGS.VOCAB&&KTAGS.VOCAB.cultureAlias){
+ if(!KTAGS.VOCAB.cultureAlias.pirates)KTAGS.VOCAB.cultureAlias.pirates={culture:'post-apoc',style:'pirates'};
+ if(!KTAGS.VOCAB.cultureAlias.hookfleet)KTAGS.VOCAB.cultureAlias.hookfleet={culture:'post-apoc',style:'hookfleet'};
 }
 if(typeof KratorInteriors!=='undefined'&&KratorInteriors.CULTURE_FAMILY){
- KratorInteriors.CULTURE_FAMILY.pirates=['hykkousoi','iziz','islander','post-apoc','scrap','generic'];
+ KratorInteriors.CULTURE_FAMILY.pirates=['hookfleet','hykkousoi','iziz','islander','post-apoc','scrap','generic'];
+ KratorInteriors.CULTURE_FAMILY.hookfleet=['pirates','islander','iziz','post-apoc','generic','scrap'];
 }

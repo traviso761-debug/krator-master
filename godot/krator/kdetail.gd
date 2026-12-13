@@ -121,12 +121,13 @@ static func texture_array() -> Texture2DArray:
 	return _arr
 
 
-# the globals, from a look (krator/look.gd): detail (the strength, 0 is off) and tangents (the mesh's own frame)
+# the globals, from a look (krator/look.gd): detail (strength, 0 is off), tangents (mesh's own frame), and pom (planar POM scale, 0 is off)
 static func apply(spec: Dictionary) -> void:
 	var k := clampf(float(spec.get("detail", 0.0)), 0.0, 1.5)
+	var p := clampf(float(spec.get("pom", 0.0)), 0.0, 1.5)
 	if k > 0.0:
 		RenderingServer.global_shader_parameter_set("k_detail_arr", texture_array())
-	RenderingServer.global_shader_parameter_set("k_surface", Vector4(k, 1.0 if bool(spec.get("tangents", false)) else 0.0, 0.0, 0.0))
+	RenderingServer.global_shader_parameter_set("k_surface", Vector4(k, 1.0 if bool(spec.get("tangents", false)) else 0.0, p, 0.0))
 
 
 # a material's detail parameters, by its surface class and its own tile (metres): the world importer and KratorKmat call it

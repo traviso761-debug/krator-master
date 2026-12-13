@@ -611,3 +611,12 @@ static func _build_butterfly_wing_tex() -> ImageTexture:
 			img.set_pixel(px, py, Color(shade, shade, shade, 1.0))
 	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
+
+
+## Spawns a Phase 6 `#version 450` Vulkan `RenderingDevice` GLSL compute-shader 3D boids flock/school (`KratorFaunaLod.GpuBoidsFlock`)
+## under this `MicroFauna` node (with deterministic CPU fallback when headless).
+func spawn_gpu_boids_flock(p_count := 128, p_anchor := Vector3(0.0, 24.0, 0.0), p_radius := 22.0, opts := {}) -> Node3D:
+	var flock := KratorFaunaLod.create_boids_flock(self, p_count, p_anchor, p_radius, opts)
+	counts["gpu_boids"] = int(counts.get("gpu_boids", 0)) + flock.count
+	return flock
+

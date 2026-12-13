@@ -745,6 +745,8 @@ def _seal_vernacular(spec):
         base_map[f] = os.path.join(ROOT, 'core', 'rand', f)
     for mf in ('10-core-modhouse.js', '20-modhouse-donors.js'):
         base_map[mf] = os.path.join(ROOT, 'core', 'modhouse', mf)
+    for rf in ('10-core-roof.js', '32-core-roof-draw.js'):
+        base_map[rf] = os.path.join(ROOT, 'core', 'roof', rf)
     for f in kvern.ANCIENTS_CORE:
         base_map[f] = kvern.core_path(f)
     for f in kvern.BUNDLE_BASE:

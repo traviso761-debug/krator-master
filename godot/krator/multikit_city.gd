@@ -15,6 +15,11 @@ var enable_lighting := true
 var enable_fixtures := true
 var birdseye_lightweight := false
 var load_textures := true
+var enable_interior_mapping := true
+var interior_map_all := false
+var use_interior_map_distance := false
+var interior_map_distance := 32.0
+var interior_map_origin := Vector3.ZERO
 var kits_reg: KratorKits = null
 var loaded_kits := {}
 var missing_kits := {}
@@ -427,6 +432,17 @@ static func _bevel_for_class(cls: String) -> float:
 	return 0.048
 
 
+static func _pom_for_class(cls: String) -> float:
+	match cls:
+		"stone", "brick", "paving":
+			return 0.024
+		"roof":
+			return 0.018
+		"wood", "thatch":
+			return 0.010
+	return 0.0
+
+
 static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs: Array, p_repo_root := "", p_kit_id := "") -> Dictionary:
 	var out := {"replaced": 0, "vertex_colored": 0, "families": {}, "unmatched": {}}
 	var fams := {}        # fam -> [F_dict, tex_dir]
@@ -627,18 +643,23 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 					var bev_cls := KratorWeather.class_of(F_entry.get("lib"), matched_name)
 					cm.set_shader_parameter("crease_uv2", true)
 					cm.set_shader_parameter("edge_bevel", _bevel_for_class(bev_cls))
+					if not use_tri:
+						cm.set_shader_parameter("pom_depth", _pom_for_class(bev_cls))
 					cache[mat_ckey] = cm
 				built_sm = cache[mat_ckey]
 			if has_uv_xf and built_sm != null:
 				var bev_cls_xf := KratorWeather.class_of(F_entry.get("lib"), matched_name)
 				built_sm.set_shader_parameter("crease_uv2", true)
 				built_sm.set_shader_parameter("edge_bevel", _bevel_for_class(bev_cls_xf))
+				if not use_tri:
+					built_sm.set_shader_parameter("pom_depth", _pom_for_class(bev_cls_xf))
 			swap[imp] = built_sm
 			out["families"][matched_name] = int(out["families"].get(matched_name, 0)) + 1
 		elif imp is BaseMaterial3D:
 			var bm := imp as BaseMaterial3D
 			var cf_low := clean_fam.to_lower()
-			var skip_plain_lib := is_glow or is_glass or bm.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or bm.albedo_color.a < 0.99 or bm.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED or (cf_low in ["leafy", "leafcard", "hkweed", "moss", "fungus", "water", "mawater", "flumewater", "fig", "dark", "void", "room", "izroom", "pyroom"])
+			var is_fake_room := cf_low in ["room", "izroom", "pyroom"]
+			var skip_plain_lib := is_glow or is_glass or is_fake_room or bm.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or bm.albedo_color.a < 0.99 or bm.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED or (cf_low in ["leafy", "leafcard", "hkweed", "moss", "fungus", "water", "mawater", "flumewater", "fig", "dark", "void"])
 			if not skip_plain_lib:
 				var ds_pl := bool(gmat.get("doubleSided", false)) or bm.cull_mode == BaseMaterial3D.CULL_DISABLED
 				var sm_pl := ShaderMaterial.new()
@@ -666,10 +687,15 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 				KratorDetail.set_on(sm_pl, pl_cls, Vector2(1.0, 1.0) if bool(ex.get("uvMetres", false)) else Vector2(2.0, 2.0))
 				sm_pl.set_shader_parameter("crease_uv2", true)
 				sm_pl.set_shader_parameter("edge_bevel", _bevel_for_class(pl_cls))
+				if bm.roughness_texture != null:
+					sm_pl.set_shader_parameter("pom_depth", _pom_for_class(pl_cls))
 				swap[imp] = sm_pl
 				out["vertex_colored"] = int(out["vertex_colored"]) + 1
 				if clean_fam != "":
 					out["unmatched"][clean_fam] = true
+			elif is_fake_room:
+				swap[imp] = KratorInteriorMap.material_for_kit(p_kit_id, {"use_world_uv": true})
+				out["interior_mapped"] = int(out.get("interior_mapped", 0)) + 1
 			else:
 				# Non-library special material (`leafy`, `fig`, `dark`, `glowmat`, `bulb`, `glass`, `water`, etc.): preserve vertex colors!
 				bm.vertex_color_use_as_albedo = true
@@ -855,12 +881,15 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 
 	var batch_keys: Array = batches.keys()
 	batch_keys.sort()
+	var n_imap_batches := 0
 	for pid0 in batch_keys:
 		var pid := str(pid0)
 		var kit_id_b := pid.get_slice(":", 0)
 		var P2: Dictionary = protos[pid]
 		var lots_list: Array = batches[pid]
 		var surfs: Array = P2["surfaces"]
+		var parsed_im := KratorKits.parse_key(pid.split("#")[0], default_kit)
+		var kid_im := str(parsed_im.get("kitId", default_kit))
 		for si in surfs.size():
 			var surf: Dictionary = surfs[si]
 			if birdseye_lightweight and (bool(surf.get("non_structural", false)) or bool(surf.get("glass", false))):
@@ -894,46 +923,73 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 				var mural_ov: Material = null
 				if mk_s != "":
 					mural_ov = _mural_override_mat(kit_id_b, mk_s, surf["material"])
-				# CHUNKS (chunk_m > 0, the open world): one MultiMesh a proto surface per chunk_m cell instead of one across
-				# the whole town, so frustum, distance and shadow-cascade culling can drop the far ones (Erehwon City's 8,500
-				# town-wide MultiMeshes drew 43 M primitives a frame, every instance in every shadow cascade)
-				var cells := {}
-				if chunk_m > 0.0:
-					for L_c in sub_lots:
-						var Lc: Dictionary = L_c
-						var ck := Vector2i(floori(float(Lc.get("x", 0.0)) / chunk_m), floori(float(Lc.get("z", 0.0)) / chunk_m))
-						if not cells.has(ck):
-							cells[ck] = []
-						(cells[ck] as Array).append(Lc)
+				# glass beyond the interior-map distance (or flagged, or all of it) draws with the kit's interior-mapping
+				# material as its own batch; the near panes keep the pack glass
+				var is_gl := bool(surf.get("glass", false))
+				var near_lots: Array = []
+				var imap_lots: Array = []
+				if is_gl and enable_interior_mapping:
+					for lot_v in sub_lots:
+						var lot_c: Dictionary = lot_v
+						var force_im := interior_map_all or bool(lot_c.get("interior_map", false))
+						if not force_im and use_interior_map_distance:
+							force_im = _lot_transform(lot_c).origin.distance_to(interior_map_origin) >= interior_map_distance
+						if force_im:
+							imap_lots.append(lot_c)
+						else:
+							near_lots.append(lot_c)
 				else:
-					cells[Vector2i.ZERO] = sub_lots
-				var small := bool(surf.get("non_structural", false)) or bool(surf.get("glass", false))
-				var sfx := ("_" + mk_s) if mk_s != "" else ""
-				for ck_v in cells.keys():
-					var c_lots: Array = cells[ck_v]
-					var mm := MultiMesh.new()
-					mm.transform_format = MultiMesh.TRANSFORM_3D
-					mm.mesh = single
-					mm.instance_count = c_lots.size()
-					for li in c_lots.size():
-						mm.set_instance_transform(li, _lot_transform(c_lots[li]))
-					var mmi := MultiMeshInstance3D.new()
-					if mural_ov != null:
-						mmi.material_override = mural_ov
-					mmi.name = (pid + "_s" + str(si) + sfx + ("_c%d_%d" % [ck_v.x, ck_v.y] if chunk_m > 0.0 else "")).validate_node_name()
-					mmi.multimesh = mm
-					if birdseye_lightweight or bool(surf.get("non_structural", false)):
-						mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					near_lots = sub_lots
+				var groups := [[near_lots, mural_ov, ""]]
+				if not imap_lots.is_empty():
+					groups.append([imap_lots, KratorInteriorMap.material_for_kit(kid_im, {"use_world_uv": true}), "_imap"])
+					n_imap_batches += 1
+				for grp in groups:
+					var g_lots: Array = grp[0]
+					if g_lots.is_empty():
+						continue
+					var g_ov: Material = grp[1]
+					var g_sfx := str(grp[2])
+					# CHUNKS (chunk_m > 0, the open world): one MultiMesh a proto surface per chunk_m cell instead of one across
+					# the whole town, so frustum, distance and shadow-cascade culling can drop the far ones (Erehwon City's 8,500
+					# town-wide MultiMeshes drew 43 M primitives a frame, every instance in every shadow cascade)
+					var cells := {}
+					if chunk_m > 0.0:
+						for L_c in g_lots:
+							var Lc: Dictionary = L_c
+							var ck := Vector2i(floori(float(Lc.get("x", 0.0)) / chunk_m), floori(float(Lc.get("z", 0.0)) / chunk_m))
+							if not cells.has(ck):
+								cells[ck] = []
+							(cells[ck] as Array).append(Lc)
 					else:
-						mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
-					if chunk_m > 0.0 and small and small_vis_m > 0.0:
-						# trim, glass and decor fade out past small_vis_m (from the chunk's centre, so a chunk's half-diagonal more)
-						mmi.visibility_range_end = small_vis_m + chunk_m * 0.71
-						mmi.visibility_range_end_margin = 20.0
-					mmi.set_meta("krator_proto", pid)
-					mmi.set_meta("krator_count", c_lots.size())
-					inst_parent.add_child(mmi)
-					mm_nodes += 1
+						cells[Vector2i.ZERO] = g_lots
+					var small := bool(surf.get("non_structural", false)) or bool(surf.get("glass", false))
+					var sfx := ("_" + mk_s) if mk_s != "" else ""
+					for ck_v in cells.keys():
+						var c_lots: Array = cells[ck_v]
+						var mm := MultiMesh.new()
+						mm.transform_format = MultiMesh.TRANSFORM_3D
+						mm.mesh = single
+						mm.instance_count = c_lots.size()
+						for li in c_lots.size():
+							mm.set_instance_transform(li, _lot_transform(c_lots[li]))
+						var mmi := MultiMeshInstance3D.new()
+						if g_ov != null:
+							mmi.material_override = g_ov
+						mmi.name = (pid + "_s" + str(si) + sfx + g_sfx + ("_c%d_%d" % [ck_v.x, ck_v.y] if chunk_m > 0.0 else "")).validate_node_name()
+						mmi.multimesh = mm
+						if birdseye_lightweight or bool(surf.get("non_structural", false)):
+							mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+						else:
+							mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+						if chunk_m > 0.0 and small and small_vis_m > 0.0:
+							# trim, glass and decor fade out past small_vis_m (from the chunk's centre, so a chunk's half-diagonal more)
+							mmi.visibility_range_end = small_vis_m + chunk_m * 0.71
+							mmi.visibility_range_end_margin = 20.0
+						mmi.set_meta("krator_proto", pid)
+						mmi.set_meta("krator_count", c_lots.size())
+						inst_parent.add_child(mmi)
+						mm_nodes += 1
 
 	var light_rig := {}
 	var lit_buildings := 0
@@ -1057,6 +1113,7 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 		"loaded_kits": loaded_kits.keys(),
 		"missing_kits": missing_kits.keys(),
 		"multimesh_nodes": mm_nodes,
+		"interior_map_batches": n_imap_batches,
 		"constructing_nodes": n_constructing,
 		"massing_lots": massing.size(),
 		"lit_buildings": lit_buildings,

@@ -583,3 +583,184 @@ static func _legs(spec: Dictionary, u: float, P: Dictionary) -> Vector3:
 ## the cycle, so the feet do not skate
 static func walk_speed(spec: Dictionary) -> float:
 	return 4.0 * float(spec.get("leg_len", 0.8)) * sin(float(spec.get("swing", 0.35))) / float(spec.get("cycle", 1.0))
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# PHASE 6: NATIVE GODOT 4.7 TwoBoneIK3D TERRAIN SLOPE FOOT-PLANTING (< 35 m HERO TIER)
+# ---------------------------------------------------------------------------------------------------------------------
+
+static func _discover_ik_legs(rigd: Dictionary) -> Array:
+	var idx: Dictionary = rigd["idx"]
+	var legs := []
+	for tag: String in ["FL", "FR", "BL", "BR", "L", "R"]:
+		var u_nm := tag + "_Up"
+		var l_nm := tag + "_Lo"
+		var f_nm := tag + "_Ft"
+		if idx.has(u_nm) and idx.has(l_nm) and idx.has(f_nm):
+			var is_hind := tag.begins_with("B")
+			legs.append([tag, int(idx[u_nm]), int(idx[l_nm]), int(idx[f_nm]), is_hind])
+	return legs
+
+
+## Attaches a Godot 4.7 `TwoBoneIK3D` modifier + per-foot `Marker3D` targets & poles onto `inst` (`instance(rigd)`).
+## Call `update_slope_ik(ik_rig, world_xz, yaw_rad, terrain_h)` when placing or moving the animal on uneven ground.
+static func attach_slope_ik(inst: Node3D, rigd: Dictionary) -> Dictionary:
+	var skel := inst.get_node_or_null("Skeleton3D") as Skeleton3D
+	if skel == null:
+		return {}
+	var legs := _discover_ik_legs(rigd)
+	if legs.is_empty():
+		return {}
+	var heads: PackedVector3Array = rigd["heads"]
+	var aabb: AABB = rigd["aabb"]
+	var sole_y := aabb.position.y
+
+	var ik := TwoBoneIK3D.new()
+	ik.name = "SlopeTwoBoneIK47"
+	skel.add_child(ik)
+	ik.set_setting_count(legs.size())
+
+	var targets: Array[Marker3D] = []
+	var poles: Array[Marker3D] = []
+	var sole_offs := PackedFloat32Array()
+	var max_reaches := PackedFloat32Array()
+
+	for li in range(legs.size()):
+		var lg: Array = legs[li]
+		var tag: String = lg[0]
+		var up_bi: int = lg[1]
+		var lo_bi: int = lg[2]
+		var ft_bi: int = lg[3]
+		var is_hind: bool = lg[4]
+
+		var tgt := Marker3D.new()
+		tgt.name = "IKTarget_" + tag
+		inst.add_child(tgt)
+		tgt.position = heads[ft_bi]
+		targets.append(tgt)
+
+		var pole := Marker3D.new()
+		pole.name = "IKPole_" + tag
+		inst.add_child(pole)
+		# Foreleg knee bends back (-Z) or forward (+Z) according to rest bend; hind hock bends backward (-Z)
+		var bend_z := -1.0 if is_hind else 1.0
+		pole.position = heads[lo_bi] + Vector3(0.0, 0.05, bend_z * 0.95)
+		poles.append(pole)
+
+		sole_offs.append(maxf(heads[ft_bi].y - sole_y, 0.0))
+		var reach := (heads[up_bi].distance_to(heads[lo_bi]) + heads[lo_bi].distance_to(heads[ft_bi])) * 0.975
+		max_reaches.append(maxf(reach, 0.08))
+
+		ik.set_root_bone(li, up_bi)
+		ik.set_middle_bone(li, lo_bi)
+		ik.set_end_bone(li, ft_bi)
+		ik.set_pole_direction(li, SkeletonModifier3D.SECONDARY_DIRECTION_PLUS_Z if bend_z > 0.0 else SkeletonModifier3D.SECONDARY_DIRECTION_MINUS_Z)
+		ik.set_target_node(li, ik.get_path_to(tgt))
+		ik.set_pole_node(li, ik.get_path_to(pole))
+
+	var state := {
+		"instance": inst,
+		"skeleton": skel,
+		"rigd": rigd,
+		"ik_node": ik,
+		"legs": legs,
+		"targets": targets,
+		"poles": poles,
+		"sole_offs": sole_offs,
+		"max_reaches": max_reaches,
+		"sole_y": sole_y,
+		"terrain_h": Callable(),
+		"live_foot_err_m": -1.0,
+	}
+	skel.skeleton_updated.connect(func():
+		var fn: Callable = state["terrain_h"]
+		if fn.is_valid():
+			state["live_foot_err_m"] = _compute_live_foot_err(skel, legs, sole_offs, inst.scale.y, fn)
+	)
+	return state
+
+
+## Plants all leg `TwoBoneIK3D` targets onto `terrain_h(x, z)` and pitches/seats `inst` so hips never over-extend.
+static func update_slope_ik(state: Dictionary, world_xz: Vector2, yaw_rad: float, terrain_h: Callable, scale_f := 1.0) -> void:
+	if state.is_empty() or not terrain_h.is_valid():
+		return
+	var inst: Node3D = state["instance"]
+	if not inst.is_inside_tree():
+		return
+	state["terrain_h"] = terrain_h
+	var heads: PackedVector3Array = state["rigd"]["heads"]
+	var legs: Array = state["legs"]
+	var targets: Array = state["targets"]
+	var sole_offs: PackedFloat32Array = state["sole_offs"]
+	var max_reaches: PackedFloat32Array = state["max_reaches"]
+	var sole_y := float(state["sole_y"])
+
+	var yaw_b := Basis.from_euler(Vector3(0.0, yaw_rad, 0.0))
+	var foot_w := PackedVector3Array()
+	var sum_gy := 0.0
+	for li in range(legs.size()):
+		var ft_bi: int = legs[li][3]
+		var loc_ft := heads[ft_bi] * scale_f
+		var off_xz := yaw_b * Vector3(loc_ft.x, 0.0, loc_ft.z)
+		var wx := world_xz.x + off_xz.x
+		var wz := world_xz.y + off_xz.z
+		var gy := float(terrain_h.call(wx, wz))
+		if not is_finite(gy):
+			gy = 0.0
+		sum_gy += gy
+		foot_w.append(Vector3(wx, gy + sole_offs[li] * scale_f, wz))
+
+	# Estimate terrain normal under body for subtle natural pitch/roll lean (55% blend so legs absorb micro-relief)
+	var eps := 0.45 * scale_f
+	var h_xp := float(terrain_h.call(world_xz.x + eps, world_xz.y))
+	var h_xn := float(terrain_h.call(world_xz.x - eps, world_xz.y))
+	var h_zp := float(terrain_h.call(world_xz.x, world_xz.y + eps))
+	var h_zn := float(terrain_h.call(world_xz.x, world_xz.y - eps))
+	var gn := Vector3(h_xn - h_xp, 2.0 * eps, h_zn - h_zp).normalized() if (is_finite(h_xp) and is_finite(h_zp)) else Vector3.UP
+	var up_lean := Vector3.UP.lerp(gn, 0.52).normalized()
+	var fwd_raw := yaw_b.z
+	var rgt := up_lean.cross(fwd_raw).normalized()
+	var fwd := rgt.cross(up_lean).normalized()
+	var full_basis := Basis(rgt, up_lean, fwd).scaled(Vector3.ONE * scale_f)
+
+	var body_y := (sum_gy / float(legs.size())) - sole_y * scale_f
+	for _it in range(4):
+		var cand_xf := Transform3D(full_basis, Vector3(world_xz.x, body_y, world_xz.y))
+		var max_over := 0.0
+		for li in range(legs.size()):
+			var up_bi: int = legs[li][1]
+			var hip_w := cand_xf * heads[up_bi]
+			var max_r := max_reaches[li] * scale_f
+			var d := hip_w.distance_to(foot_w[li])
+			if d > max_r and hip_w.y > foot_w[li].y:
+				max_over = maxf(max_over, (d - max_r) * 1.12)
+		if max_over <= 1e-4:
+			break
+		body_y -= max_over
+
+	inst.global_transform = Transform3D(full_basis, Vector3(world_xz.x, body_y, world_xz.y))
+	for li in range(legs.size()):
+		(targets[li] as Marker3D).global_position = foot_w[li]
+
+
+static func measure_slope_foot_error(state: Dictionary) -> float:
+	if float(state.get("live_foot_err_m", -1.0)) >= 0.0:
+		return float(state["live_foot_err_m"])
+	var fn: Callable = state.get("terrain_h", Callable())
+	if not fn.is_valid():
+		return -1.0
+	var inst: Node3D = state["instance"]
+	return _compute_live_foot_err(state["skeleton"], state["legs"], state["sole_offs"], inst.scale.y, fn)
+
+
+static func _compute_live_foot_err(skel: Skeleton3D, legs: Array, sole_offs: PackedFloat32Array, scale_y: float, terrain_h: Callable) -> float:
+	var max_err := 0.0
+	for li in range(legs.size()):
+		var ft_bi: int = legs[li][3]
+		var gp := (skel.global_transform * skel.get_bone_global_pose(ft_bi)).origin
+		var sole_wy := gp.y - sole_offs[li] * scale_y
+		var gy := float(terrain_h.call(gp.x, gp.z))
+		if is_finite(gy):
+			max_err = maxf(max_err, absf(sole_wy - gy))
+	return max_err
+

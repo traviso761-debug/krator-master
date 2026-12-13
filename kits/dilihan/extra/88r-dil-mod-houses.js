@@ -27,6 +27,45 @@ function dilmCols(H){
  };
 }
 
+function dilmRidgeMonitor(x,y,z,mw,md,mh,copper,col){
+ const orgC=col.orange,lvC=col.louver,morC=col.mortar;
+ const tileC=copper?null:col.tile;
+ dlnRingBox('dlMortarB',x,y-.20,z,mw+.16,.24,md+.16,.22,0,morC);
+ dlnRingBox('vWood',x,y+.04,z,mw,mh,md,.20,0,lvC);
+ const nPosts=Math.max(3,Math.round(mw/.9));
+ for(let p=0;p<=nPosts;p++){
+  const px=-mw*.5+(mw*p)/nPosts;
+  for(const sz of[-1,1]){
+   vB('vWood',x+px,y+.02,z+sz*(md*.5+.03),.08,mh+.04,.07,0,orgC);
+  }
+ }
+ const hipItem=copper?'vHipCu':'dlHipTile';
+ dlnRingBox('vWood',x,y+mh-.04,z,mw+.96,.12,md+.96,.20,0,orgC);
+ kput(hipItem,[x,y+mh+.06,z],null,[mw+.88,.54,md+.88],tileC);
+}
+
+function dilmSkeletonRoof(poly,eaveY,pitch,over,o){
+ const opt=o||{};
+ if(typeof KROOF==='undefined'||typeof KROOF_DRAW==='undefined'||!KROOF||!KROOF_DRAW||!KROOF_DRAW.drawKit)return null;
+ const copper=!!opt.copper,col=opt.col;
+ const sol=KROOF.straightSkeleton(poly,opt.weights||null,{eaveY,pitch,overhang:over,fasciaH:.16});
+ if(!sol||!sol.faces||!sol.faces.length)return null;
+ const roofMat=copper?(MAT.verdigris||MAT.dlTile):MAT.dlTile;
+ const roofCol=copper?null:col.tile;
+ KROOF_DRAW.drawKit(THREE,sol,{
+  roof:roofMat,
+  soffit:MAT.wood||MAT.dlMortar,
+  ridge:roofMat
+ },{
+  tileM:1.8,
+  ridgeR:.085,
+  roofCol,
+  soffitCol:col.orange,
+  ridgeCol:roofCol
+ });
+ return sol;
+}
+
 function dilmMainRoof(H,col,x,y,z,w,d,ry,gctx){
  const rfId=H.slots['F.roof'],cy=dlnCornice(x,y,z,w,d,ry||0);
  const rise=Math.max(1.65,Math.min(2.85,Math.min(w,d)*.32));
@@ -92,17 +131,34 @@ function dilModDraw(H){
   gctx.yard={x:offX,y:0,z:zf+.85,ry:0};
  }
 
- /* ---- 2. POOR: Jali Workyard L-Wing ---- */
+ /* ---- 2. POOR: Jali Workyard L-Wing (Unified 6-vertex KROOF L-plan valley roof!) ---- */
  else if(F.kind==='jali_workyard'){
   const Y0=F.plinth,H0=F.hs[0],Wg=F.wing,ys=F.yardSide,zfM=F.cz+F.D/2;
   dlnPlinth(F.cx,0,F.cz,F.W,F.D,Y0,0);
   dilmHollowWing(F.cx,Y0,F.cz,F.W,H0,F.D,0,{item:bItem,c:col.brick});
-  dilmMainRoof(H,col,F.cx,Y0+H0,F.cz,F.W,F.D,0,gctx);
 
   dlnPlinth(Wg.cx,0,Wg.cz,Wg.W,Wg.D,Y0,0);
-  dilmHollowWing(Wg.cx,Y0,Wg.cz,Wg.W,Wg.h,Wg.D,0,{item:bItem,c:col.brick,quoins:false});
-  const cyW=dlnCornice(Wg.cx,Y0+Wg.h,Wg.cz,Wg.W,Wg.D,0);
-  dlnMonitorRoof(Wg.cx,cyW,Wg.cz,Wg.W,Wg.D,1.42,0,{monitor:false,over:.56});
+  dilmHollowWing(Wg.cx,Y0,Wg.cz,Wg.W,H0,Wg.D,0,{item:bItem,c:col.brick,quoins:false});
+
+  const cyL=dlnCornice(F.cx,Y0+H0,F.cz,F.W,F.D,0);
+  dlnCornice(Wg.cx,Y0+H0,Wg.cz,Wg.W,Wg.D,0);
+  const mx0=F.cx-F.W*.5,mx1=F.cx+F.W*.5,mz0=F.cz-F.D*.5,mz1=F.cz+F.D*.5,wz1=Wg.cz+Wg.D*.5;
+  const lPoly=ys<0
+   ?[[mx0,mz0],[mx1,mz0],[mx1,wz1],[mx1-Wg.W,wz1],[mx1-Wg.W,mz1],[mx0,mz1]]
+   :[[mx0,mz0],[mx1,mz0],[mx1,mz1],[mx0+Wg.W,mz1],[mx0+Wg.W,wz1],[mx0,wz1]];
+  const lSol=dilmSkeletonRoof(lPoly,cyL,.56,.56,{col,copper:false});
+  if(lSol){
+   const rRise=F.D*.5*.56;
+   if(H.slots['F.roof']==='roof_tile_monitor'){
+    dilmRidgeMonitor(F.cx,cyL+rRise*.68,F.cz,Math.max(2.6,F.W*.46),Math.min(1.65,F.D*.34),.58,false,col);
+   }
+   gctx.roof={x:F.cx,y:cyL,z:F.cz,w:F.W,d:F.D,ry:0};
+   const topId=H.slots['top.0'];
+   if(topId&&DILMOD_DRAW[topId])DILMOD_DRAW[topId]({x:F.cx,y:lSol.apexY,z:F.cz,w:F.W,d:F.D,ry:0,col,H,gctx});
+  }else{
+   dilmMainRoof(H,col,F.cx,Y0+H0,F.cz,F.W,F.D,0,gctx);
+   dlnMonitorRoof(Wg.cx,cyL,Wg.cz,Wg.W,Wg.D,1.42,0,{monitor:false,over:.56});
+  }
 
   /* Main door & wing door into the breeze yard */
   const dx=H.interior.bodies[0].doors[0].at[0],dfn=DILMOD_DRAW[S.door]||DILMOD_DRAW.door_teak_porch;
@@ -128,26 +184,44 @@ function dilModDraw(H){
   gctx.yard={x:Wg.cx,y:0,z:zfY+.75,ry:0};
  }
 
- /* ---- 3. MIDDLE / RICH: Courtyard & Wind-Well U/O-Plan Houses ---- */
+ /* ---- 3. MIDDLE / RICH: Courtyard & Wind-Well U/O-Plan Houses (Unified 8-vertex KROOF U-plan valley roof!) ---- */
  else if(F.kind==='impluvium_courtyard'||F.kind==='windwell_tenement'||F.kind==='peristyle_impluvium_villa'){
   const rich=H.wealth==='rich',Y0=F.plinth,Htot=F.hs.reduce((a,b)=>a+b,0),zfRear=F.cz+F.D/2;
   const cd=F.courtD||F.wellD,czCourt=zfRear+cd/2,zFront=zfRear+cd,ww=F.wingW;
   /* Full monsoon plinth + rear hollow residence wing */
   dlnPlinth(0,0,(F.cz-F.D/2+zFront+.6)/2,F.W,F.D+cd+.6,Y0,0);
   dilmHollowWing(F.cx,Y0,F.cz,F.W,Htot,F.D,0,{item:bItem,c:col.brick,beltY:F.hs[0],orangeBelt:true});
-  dilmMainRoof(H,col,F.cx,Y0+Htot,F.cz,F.W,F.D,0,gctx);
+  const cyU=dlnCornice(F.cx,Y0+Htot,F.cz,F.W,F.D,0);
 
   /* Flanking side wings enclosing the evaporative basin */
   for(const sx of[-1,1]){
    const wx=sx*(F.W/2-ww/2);
    dlnBrickWing(wx,Y0,czCourt,ww,Htot,cd,0,{item:bItem,c:col.brick,beltY:F.hs[0],orangeBelt:true,quoins:false});
-   const cyS=dlnCornice(wx,Y0+Htot,czCourt,ww,cd,0);
-   dlnMonitorRoof(wx,cyS,czCourt,ww,cd,rich?2.1:1.6,Math.PI/2,{copper:rich,monitor:false,over:rich?.78:.58});
+   dlnCornice(wx,Y0+Htot,czCourt,ww,cd,0);
    for(let s=0;s<F.storeys;s++){
     const wy=Y0+s*F.hs[0]+.82;
     dlnOpenWin(wx,wy,zFront,0,1.2,1.25,{kind:rich?'lit':'glass',canvasHood:s===0&&!rich,hoodOut:.66});
     if(F.kind==='windwell_tenement'&&s>0)dlnJali(sx*(F.W/2),wy-.1,czCourt,sx*Math.PI/2,1.75,1.45,{c:col.brick2});
     else dlnOpenWin(sx*(F.W/2),wy,czCourt,sx*Math.PI/2,1.25,1.25,{kind:rich?'lit':'glass',hoodOut:.62});
+   }
+  }
+
+  /* Unified 8-vertex U-plan Weighted Straight-Skeleton valley roof over rear hall + left/right wings */
+  const ux0=-F.W*.5,ux1=F.W*.5,uz0=F.cz-F.D*.5;
+  const uPoly=[[ux0,uz0],[ux1,uz0],[ux1,zFront],[ux1-ww,zFront],[ux1-ww,zfRear],[ux0+ww,zfRear],[ux0+ww,zFront],[ux0,zFront]];
+  const uPitch=rich?.52:.56,uOver=rich?.72:.58;
+  const uSol=dilmSkeletonRoof(uPoly,cyU,uPitch,uOver,{col,copper:rich});
+  if(uSol){
+   const rRise=F.D*.5*uPitch;
+   dilmRidgeMonitor(F.cx,cyU+rRise*.68,F.cz,Math.max(3.2,F.W*.44),Math.min(2.0,F.D*.34),rich?.76:.64,rich,col);
+   gctx.roof={x:F.cx,y:cyU,z:F.cz,w:F.W,d:F.D,ry:0};
+   const topId=H.slots['top.0'];
+   if(topId&&DILMOD_DRAW[topId])DILMOD_DRAW[topId]({x:F.cx,y:uSol.apexY,z:F.cz,w:F.W,d:F.D,ry:0,col,H,gctx});
+  }else{
+   dilmMainRoof(H,col,F.cx,Y0+Htot,F.cz,F.W,F.D,0,gctx);
+   for(const sx of[-1,1]){
+    const wx=sx*(F.W/2-ww/2);
+    dlnMonitorRoof(wx,cyU,czCourt,ww,cd,rich?2.1:1.6,0,{copper:rich,monitor:false,over:uOver});
    }
   }
 
@@ -168,17 +242,17 @@ function dilModDraw(H){
    dlnShadeSail(1.8,Y0+Htot-.10,czCourt+1.5,cwIn*.54,cd*.42,-.08,{orange:false,tiltX:-.09});
   }
 
-  /* Street gateway / front portal range (open zaguan archway into the evaporative impluvium court) */
+  /* Street gateway / front portal range (raised zaguan gatehouse pavilion into the evaporative impluvium court) */
   if(rich){
-   const gw=2.2,segW=(cwIn-gw)*.5;
+   const gw=2.2,segW=(cwIn-gw)*.5,gateH=Htot+.68;
    for(const sx of[-1,1]){
-    dlnBrickWing(sx*(gw*.5+segW*.5),Y0,zFront-1.3,segW,Htot,2.6,0,{item:'dlBrickBandB',c:col.brick2,beltY:F.hs[0],orangeBelt:true,quoins:false});
+    dlnBrickWing(sx*(gw*.5+segW*.5),Y0,zFront-1.3,segW,gateH,2.6,0,{item:'dlBrickBandB',c:col.brick2,beltY:F.hs[0],orangeBelt:true,quoins:false});
    }
-   vB('dlBrickBandB',0,Y0+3.0,zFront-1.3,gw+.2,Htot-3.0,2.6,0,col.brick2);
+   vB('dlBrickBandB',0,Y0+3.0,zFront-1.3,gw+.2,gateH-3.0,2.6,0,col.brick2);
    kput('dlArchMortar',[0,Y0+3.0,zFront+.02],null,[gw+.32,.62,.28],col.mortar);
-   const cyF=dlnCornice(0,Y0+Htot,zFront-1.3,cwIn,2.6,0);
-   dlnMonitorRoof(0,cyF,zFront-1.3,cwIn,2.6,1.95,0,{copper:true,over:.82,monW:cwIn*.55,monD:1.4,monH:.68});
-   dlnSunOrb(0,Y0+Htot-.65,zFront+.04,0,.48);
+   const cyF=dlnCornice(0,Y0+gateH,zFront-1.3,cwIn,2.6,0);
+   dlnMonitorRoof(0,cyF,zFront-1.3,cwIn,2.6,1.85,0,{copper:true,over:.62,monW:cwIn*.52,monD:1.3,monH:.62});
+   dlnSunOrb(0,Y0+gateH-.65,zFront+.04,0,.48);
    vnStairs(0,0,zFront+.85,0,3.6,Y0,4,'vStone',col.mortar);
    for(const sx of[-1,1])vnBannerPole(sx*3.6,Y0,zFront+.55,0,5.8,col.orange);
    gctx.door={x:0,y:Y0,z:zFront+.04,ry:0,w:gw,h:3.0};
@@ -235,19 +309,19 @@ function dilModDraw(H){
   gctx.yard={x:F.W/2-1.2,y:0,z:zVer+.85,ry:0};
  }
 
- /* ---- 5. RICH: Malqaf Factor Manor ---- */
+ /* ---- 5. RICH: Malqaf Factor Manor (ry=0 aligned roofs over F.W x F.D and F.pavW x F.pavD!) ---- */
  else{
   const Y0=F.plinth,H1=F.hs[0],H2=F.hs[1],zf=F.cz+F.D/2,totW=F.W+2*F.pavW+4.0;
   dlnPlinth(0,0,F.cz,totW,F.D+.4,Y0,0);
   dilmHollowWing(0,Y0,F.cz,F.W,H1+H2,F.D,0,{item:'dlBrickBandB',c:col.brick2,beltY:H1,orangeBelt:true});
-  dilmMainRoof(H,col,0,Y0+H1+H2,F.cz,F.W,F.D,Math.PI/2,gctx);
+  dilmMainRoof(H,col,0,Y0+H1+H2,F.cz,F.W,F.D,0,gctx);
 
   /* Flanking pavilions + side impluvium pergola water-courts */
   for(const sx of[-1,1]){
    const px=sx*(totW/2-F.pavW/2),pz=F.cz-F.D/2+F.pavD/2;
    dlnBrickWing(px,Y0,pz,F.pavW,H1+H2-.35,F.pavD,0,{item:bItem,c:col.brick,beltY:H1,orangeBelt:true});
    const cyP=dlnCornice(px,Y0+H1+H2-.35,pz,F.pavW,F.pavD,0);
-   dlnMonitorRoof(px,cyP,pz,F.pavW,F.pavD,2.05,Math.PI/2,{copper:true,monitor:false,over:.76});
+   dlnMonitorRoof(px,cyP,pz,F.pavW,F.pavD,2.05,0,{copper:true,monitor:false,over:.76});
 
    const remD=F.D-F.pavD-.4,czC=zf-remD/2,cxC=sx*(F.W/2+(totW/2-F.W/2)/2);
    vB('dlBrickB',cxC,Y0,zf-.2,totW/2-F.W/2-.2,2.25,.38,0,col.brick);

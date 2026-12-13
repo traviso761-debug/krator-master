@@ -3,6 +3,25 @@
    furnishes rooms through KratorInteriors, populates mandatory inhabited courtyards, and applies opt-in H.grafts via
    izGraftDraw(H, ctx). Seeds: 10060-10098 (reserved Marr block 9801-10099). */
 
+function marmodSkeletonRoof(poly, weights, eaveY, pitch, over, col) {
+  if (typeof KROOF === 'undefined' || typeof KROOF_DRAW === 'undefined' || !KROOF || !KROOF_DRAW || !KROOF_DRAW.drawKit) return null;
+  if (typeof MAT === 'undefined' || !MAT || !MAT.maTile) return null;
+  const sol = KROOF.straightSkeleton(poly, weights || null, { eaveY: eaveY, pitch: pitch, overhang: over, fasciaH: 0.15 });
+  if (!sol || !sol.faces || !sol.faces.length) return null;
+  KROOF_DRAW.drawKit(THREE, sol, {
+    roof: MAT.maTile,
+    soffit: MAT.wood || MAT.plaster || MAT.maTile,
+    ridge: MAT.maTile
+  }, {
+    tileM: 1.65,
+    ridgeR: 0.085,
+    roofCol: col.tile,
+    soffitCol: col.wood,
+    ridgeCol: col.tile
+  });
+  return sol;
+}
+
 function marmodDraw(H) {
   reseed(10060 + (H.seed % 10));
   const F = H.frame, S = H.style, col = MARMOD_DRAW.palette(H);
@@ -87,20 +106,18 @@ function marmodDraw(H) {
     graftCtx.door = { x: F.cx - dOff, y: Y0, z: zf, ry: 0, w: 1.05, h: 2.25 };
   }
 
-  /* ---------------------------------------------------------------- 3. ROOKERY TENEMENT (poor, working yard) */
+  /* ---------------------------------------------------------------- 3. ROOKERY TENEMENT (poor, U-plan working yard) */
   else if (F.kind === 'rookery_tenement') {
     vB('maCantera', 0, -0.1, F.cz, F.W + 0.4, Y0 + 0.1, F.D + 0.4, 0, col.canteraDark);
     const rw = F.wings[0], ww = F.wings[1], ew = F.wings[2];
     body(rw.cx, Y0, rw.cz, rw.w, HT, rw.d, col.wash, 0.25);
     stringCourses(rw.cx, rw.cz, rw.w, rw.d);
-    vnHipRoof('maHipTile', rw.cx, Y0 + HT, rw.cz, rw.w, rw.d, 1.75, 0, col.tile, 0.3);
     vnDoor(0, Y0, rw.cz + rw.d / 2, 0, 1.15, 2.2, 'maCantera', col.canteraDark, col.wood, false);
 
     for (const wg of [ww, ew]) {
       const wzf = wg.cz + wg.d / 2;
       body(wg.cx, Y0, wg.cz, wg.w, HT, wg.d, col.wash2, 0.25);
       stringCourses(wg.cx, wg.cz, wg.w, wg.d);
-      vnHipRoof('maHipTile', wg.cx, Y0 + HT, wg.cz, wg.w, wg.d, 1.5, 0, col.tile, 0.28);
       vnDoor(wg.cx, Y0, wzf, 0, 1.1, 2.2, 'maCantera', col.canteraDark, col.wood);
       let yy = Y0 + F.hs[0];
       for (let st = 1; st < F.storeys; st++) {
@@ -108,6 +125,15 @@ function marmodDraw(H) {
         maShutterWin(wg.cx, yy + 0.55, wzf, 0, 1.15, 1.55, false, col.canteraDark, col.shutter, null);
         yy += F.hs[st];
       }
+    }
+    const zBackR = rw.cz - rw.d * 0.5, zInR = rw.cz + rw.d * 0.5, zFrontR = ww.cz + ww.d * 0.5, hxR = F.W * 0.5;
+    const uPolyR = [
+      [-hxR, zBackR], [hxR, zBackR], [hxR, zFrontR], [hxR - ew.w, zFrontR],
+      [hxR - ew.w, zInR], [-hxR + ww.w, zInR], [-hxR + ww.w, zFrontR], [-hxR, zFrontR]
+    ];
+    if (!marmodSkeletonRoof(uPolyR, null, Y0 + HT, 0.62, 0.30, col)) {
+      vnHipRoof('maHipTile', rw.cx, Y0 + HT, rw.cz, rw.w, rw.d, 1.75, 0, col.tile, 0.3);
+      for (const wg of [ww, ew]) vnHipRoof('maHipTile', wg.cx, Y0 + HT, wg.cz, wg.w, wg.d, 1.5, 0, col.tile, 0.28);
     }
     /* courtyard timber galleries along rear block */
     let gy = Y0 + F.hs[0];
@@ -168,7 +194,7 @@ function marmodDraw(H) {
     graftCtx.roof = { x: F.cx, y: rTop, z: F.cz, w: F.W, d: F.D, ry: 0 };
   }
 
-  /* ---------------------------------------------------------------- 5. ZAGUAN PATIO HOUSE (middle, street-wall flush + patio) */
+  /* ---------------------------------------------------------------- 5. ZAGUAN PATIO HOUSE (middle, street-wall flush + L/U patio) */
   else if (F.kind === 'zaguan_patio') {
     vB('maCantera', 0, -0.1, F.cz, F.W + 0.4, Y0 + 0.1, F.D + 0.5, 0, col.cantera);
     const fw = F.wings[0], zf = F.frontZ;
@@ -176,15 +202,55 @@ function marmodDraw(H) {
     MARMOD_DRAW.zocaloBand(fw.cx, Y0, fw.cz, fw.w, fw.d, F.zocaloH, col, [[0, 2.5]]);
     maQuoins(fw.cx, Y0, fw.cz, fw.w, HT, fw.d, 0, col.cantera, qw);
     stringCourses(fw.cx, fw.cz, fw.w, fw.d);
-    const rTop = MARMOD_DRAW.drawRoof(H, fw.cx, Y0 + HT, fw.cz, fw.w, fw.d, col);
 
     /* non-hollow framing wings (solid patio wings with room-backed courtyard windows) + rear boundary wall */
     for (let wi = 1; wi < F.wings.length; wi++) {
       const wg = F.wings[wi];
       vB('vPlaster', wg.cx, Y0, wg.cz, wg.w, HT, wg.d, 0, col.wash);
       maBand(wg.cx, Y0 + F.hs[0], wg.cz, wg.w, wg.d, 0, col.orange, 0.1, 0.18);
-      vnHipRoof('maHipTile', wg.cx, Y0 + HT, wg.cz, wg.w, wg.d, 1.5, 0, col.tile, 0.28);
     }
+    const rfZ = H.slots['F.roof'];
+    const hasParZ = rfZ === 'roofParapetTile' || rfZ === 'roofEspadana';
+    const insZ = hasParZ ? 0.28 : 0.0;
+    const zFrontZ = fw.cz + fw.d * 0.5 - insZ, zInZ = fw.cz - fw.d * 0.5 + insZ;
+    const zRearZ = F.wings[1].cz - F.wings[1].d * 0.5 + insZ, hxZ = F.W * 0.5 - insZ;
+    const swZ = F.wings[1].w - 2 * insZ;
+    let zPoly;
+    if (F.wings.length === 3) {
+      zPoly = [
+        [-hxZ, zRearZ], [-hxZ + swZ, zRearZ], [-hxZ + swZ, zInZ], [hxZ - swZ, zInZ],
+        [hxZ - swZ, zRearZ], [hxZ, zRearZ], [hxZ, zFrontZ], [-hxZ, zFrontZ]
+      ];
+    } else if (F.wings[1].cx < 0) {
+      zPoly = [
+        [-hxZ, zRearZ], [-hxZ + swZ, zRearZ], [-hxZ + swZ, zInZ],
+        [hxZ, zInZ], [hxZ, zFrontZ], [-hxZ, zFrontZ]
+      ];
+    } else {
+      zPoly = [
+        [hxZ - swZ, zRearZ], [hxZ, zRearZ], [hxZ, zFrontZ],
+        [-hxZ, zFrontZ], [-hxZ, zInZ], [hxZ - swZ, zInZ]
+      ];
+    }
+    let rTop = Y0 + HT + (hasParZ ? 0.90 : 1.85);
+    if (hasParZ) {
+      maParapet(fw.cx, Y0 + HT, fw.cz, fw.w, fw.d, 0, col.wash, col.cantera, 0.80, rfZ === 'roofEspadana');
+      for (let wi = 1; wi < F.wings.length; wi++) {
+        const wg = F.wings[wi];
+        maParapet(wg.cx, Y0 + HT, wg.cz, wg.w, wg.d, 0, col.wash, col.cantera, 0.78, false);
+      }
+      if (rfZ === 'roofEspadana') {
+        maEspadana(fw.cx, Y0 + HT + 0.82, zf - 0.24, 0, Math.min(5.8, fw.w * 0.44), 3.1, col.wash, col.cantera, 2);
+      }
+    }
+    if (!marmodSkeletonRoof(zPoly, null, Y0 + HT + (hasParZ ? 0.16 : 0.0), 0.58, hasParZ ? 0.08 : 0.30, col)) {
+      rTop = MARMOD_DRAW.drawRoof(H, fw.cx, Y0 + HT, fw.cz, fw.w, fw.d, col);
+      for (let wi = 1; wi < F.wings.length; wi++) {
+        const wg = F.wings[wi];
+        vnHipRoof('maHipTile', wg.cx, Y0 + HT, wg.cz, wg.w, wg.d, 1.5, 0, col.tile, 0.28);
+      }
+    }
+
     const backZ = F.cz - F.D / 2 + 0.18;
     vB('vPlaster', F.courtyard.cx, Y0, backZ, F.courtyard.w + 0.8, 2.75, 0.34, 0, col.wash);
     vBq('maTileB', F.courtyard.cx, Y0 + 2.86, backZ, F.courtyard.w + 1.0, 0.14, 0.58, vQ(-0.15, 0, 0), col.tile);
@@ -327,7 +393,7 @@ function marmodDraw(H) {
     graftCtx.roof = { x: F.cx, y: rTop, z: F.cz, w: F.W, d: F.D, ry: 0 };
   }
 
-  /* ---------------------------------------------------------------- 9. BAROQUE PALACIO (rich, Mixtilinear + espadana + pleasure court) */
+  /* ---------------------------------------------------------------- 9. BAROQUE PALACIO (rich, 4-wing O-cloister + espadana) */
   else {
     const zf = F.frontZ, fw = F.wings[0], bw = F.wings[1], ww = F.wings[2], ew = F.wings[3];
     vB('maCantera', 0, -0.1, F.cz, F.W + 0.6, Y0 + 0.1, F.D + 0.6, 0, col.cantera);
@@ -335,13 +401,35 @@ function marmodDraw(H) {
       body(wg.cx, Y0, wg.cz, wg.w, HT, wg.d, col.wash, 0.30);
       MARMOD_DRAW.zocaloBand(wg.cx, Y0, wg.cz, wg.w, wg.d, F.zocaloH, col, wg === fw ? [[0, 3.2]] : [[0, 2.4]]);
       stringCourses(wg.cx, wg.cz, wg.w, wg.d);
-      MARMOD_DRAW.drawRoof(H, wg.cx, Y0 + HT, wg.cz, wg.w, wg.d, col, { frontEspadana: wg === fw });
+      maParapet(wg.cx, Y0 + HT, wg.cz, wg.w, wg.d, 0, col.wash, col.cantera, 0.82, true);
     }
     for (const wg of [ww, ew]) {
       vB('vPlaster', wg.cx, Y0, wg.cz, wg.w, HT, wg.d, 0, col.wash);
       maBand(wg.cx, Y0 + F.hs[0], wg.cz, wg.w, wg.d, 0, col.cantera, 0.14, 0.22, 'maCantera');
       maParapet(wg.cx, Y0 + HT, wg.cz, wg.w, wg.d, 0, col.wash, col.cantera, 0.8, false);
-      vnHipRoof('maHipTile', wg.cx, Y0 + HT + 0.15, wg.cz, wg.w - 0.5, wg.d - 0.5, 1.55, 0, col.tile, 0.1);
+    }
+    if (H.slots['F.roof'] === 'roofEspadana') {
+      maEspadana(fw.cx, Y0 + HT + 0.82, zf - 0.24, 0, Math.min(5.8, fw.w * 0.44), 3.1, col.wash, col.cantera, 2);
+    }
+    /* Unified 4-corner O-cloister Straight-Skeleton valley roof (two symmetric U-halves flush-mitered at z = ww.cz) */
+    const insP = 0.28, hxP = F.W * 0.5 - insP, cwP = ww.w - 2 * insP;
+    const zFrontP = fw.cz + fw.d * 0.5 - insP, zFrontInP = fw.cz - fw.d * 0.5 + insP;
+    const zBackP = bw.cz - bw.d * 0.5 + insP, zBackInP = bw.cz + bw.d * 0.5 - insP, zMidP = ww.cz;
+    const frontUPoly = [
+      [-hxP, zMidP], [-hxP + cwP, zMidP], [-hxP + cwP, zFrontInP], [hxP - cwP, zFrontInP],
+      [hxP - cwP, zMidP], [hxP, zMidP], [hxP, zFrontP], [-hxP, zFrontP]
+    ];
+    const backUPoly = [
+      [-hxP, zBackP], [hxP, zBackP], [hxP, zMidP], [hxP - cwP, zMidP],
+      [hxP - cwP, zBackInP], [-hxP + cwP, zBackInP], [-hxP + cwP, zMidP], [-hxP, zMidP]
+    ];
+    const wFrontU = (typeof KROOF !== 'undefined' && KROOF) ? KROOF.gableWeights(8, [0, 4]) : null;
+    const wBackU = (typeof KROOF !== 'undefined' && KROOF) ? KROOF.gableWeights(8, [2, 6]) : null;
+    const okF = marmodSkeletonRoof(frontUPoly, wFrontU, Y0 + HT + 0.16, 0.56, 0.08, col);
+    const okB = okF ? marmodSkeletonRoof(backUPoly, wBackU, Y0 + HT + 0.16, 0.56, 0.08, col) : null;
+    if (!okF || !okB) {
+      for (const wg of [fw, bw]) vnHipRoof('maHipTile', wg.cx, Y0 + HT + 0.16, wg.cz, wg.w - 0.6, wg.d - 0.6, 1.75, 0, col.tile, 0.1);
+      for (const wg of [ww, ew]) vnHipRoof('maHipTile', wg.cx, Y0 + HT + 0.15, wg.cz, wg.w - 0.5, wg.d - 0.5, 1.55, 0, col.tile, 0.1);
     }
     maQuoins(0, Y0, F.cz, F.W, HT, F.D, 0, col.cantera, 0.54);
 

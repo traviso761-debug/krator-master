@@ -20,6 +20,7 @@ const PIRMOD=(function(){
 
  const DEFAULT_SALVAGE=0.68;
  const MOTIFS=['balanced','marr','hykkousoi','islander'];
+ const ALL_MOTIFS=['balanced','marr','hykkousoi','islander','hookfleet'];
  const ALL=['poor','middle','rich'],MR=['middle','rich'],PM=['poor','middle'];
 
  const FRAMES_BY_WEALTH={
@@ -53,61 +54,61 @@ const PIRMOD=(function(){
  const PARTS={
   /* Wall & hull cladding modes (locked slot wall) */
   coral_rag:             {slot:'wall',wealth:ALL,tris:260,mk:'coral',name:'rough intertidal coral-rag limestone & tarred ship quoins'},
-  salvage_hull_planks:   {slot:'wall',wealth:ALL,tris:280,mk:'hull',name:'stolen carvel/clinker ship-hull planking & antifouling strakes'},
+  salvage_hull_planks:   {slot:'wall',wealth:ALL,tris:280,mk:'hull',hookfleet:true,name:'stolen carvel/clinker ship-hull planking & antifouling strakes'},
   bamboo_pandanus:       {slot:'wall',wealth:PM,tris:240,mk:'patMat',islander:true,name:'split bamboo & plaited Islander pandanus diamond mats'},
   plaster_marr:          {slot:'wall',wealth:MR,tris:300,mk:'plaster',marr:true,name:'limewashed Porta Marr ochre/coral stucco & volcanic cantera quoins'},
   shell_barnacle:        {slot:'wall',wealth:ALL,tris:340,mk:'hkShell',hyk:true,name:'grown Hykkousoi mollusc-shell, coral & barnacle crust'},
-  basalt_iron_clad:      {slot:'wall',wealth:['rich'],tris:380,mk:'stone',wrecker:true,name:'vesicular volcanic basalt hung with salvaged ship-iron plates'},
+  basalt_iron_clad:      {slot:'wall',wealth:['rich'],tris:380,mk:'stone',wrecker:true,hookfleet:true,name:'vesicular volcanic basalt hung with salvaged ship-iron plates'},
 
   /* Primary roofs & crowns (locked slot F.roof) */
-  hull_clinker_skiff:    {slot:'F.roof',wealth:['poor'],tris:1280,hullRoof:true,name:'upturned clinker skiff hull roof with exposed interior ribs'},
+  hull_clinker_skiff:    {slot:'F.roof',wealth:['poor'],tris:1280,hullRoof:true,hookfleet:true,name:'upturned clinker skiff hull roof with exposed interior ribs'},
   gonjong_tin_thatch:    {slot:'F.roof',wealth:['poor'],tris:1120,islander:true,name:'tin-patched Islander horned palm-thatch saddle roof'},
   chalk_shell_dome:      {slot:'F.roof',wealth:['poor'],tris:1180,hyk:true,name:'barnacled chalky Hykkousoi lens-set shell dome'},
   patched_tanja_roof:    {slot:'F.roof',wealth:['poor'],tris:960,name:'catenary shot-patched tanja sailcloth roof over mast spars'},
 
-  sawn_galleon_poop:     {slot:'F.roof',wealth:['middle'],tris:1920,sternCastle:true,name:'sawn galleon stern-castle loft & upturned boat ridge'},
+  sawn_galleon_poop:     {slot:'F.roof',wealth:['middle'],tris:1920,sternCastle:true,hookfleet:true,name:'sawn galleon stern-castle loft & upturned boat ridge'},
   inverted_longboat_tile:{slot:'F.roof',wealth:['middle'],tris:1680,marr:true,hullRoof:true,name:'Marr barrel-tile eaves crowned by an inverted ship longboat'},
   grown_conch_vault:     {slot:'F.roof',wealth:['middle'],tris:1840,hyk:true,name:'grown Hykkousoi conch-shell vault with sea-glass lenses'},
   gonjong_saddle_prow:   {slot:'F.roof',wealth:['middle'],tris:1740,islander:true,name:'soaring West Islander gonjong horned saddle-prow roof'},
 
-  catamaran_twin_hull_roof:{slot:'F.roof',wealth:['rich'],tris:2860,hullRoof:true,catamaran:true,name:'great upturned war-hull roof spanning twin catamaran hulls'},
+  catamaran_twin_hull_roof:{slot:'F.roof',wealth:['rich'],tris:2860,hullRoof:true,catamaran:true,hookfleet:true,name:'great upturned war-hull roof spanning twin catamaran hulls'},
   hyk_galleon_aftcastle: {slot:'F.roof',wealth:['rich'],tris:3120,hyk:true,sternCastle:true,name:'captured three-tier blue-and-gold Hykkousoi galleon aftcastle'},
-  tri_fleet_compound_crown:{slot:'F.roof',wealth:['rich'],tris:2940,name:'Marr tile wing, Hykkousoi nacre shell dome & Islander horned hall crown'},
+  tri_fleet_compound_crown:{slot:'F.roof',wealth:['rich'],tris:2940,hookfleet:true,name:'Marr tile wing, Hykkousoi nacre shell dome & Islander horned hall crown'},
   sulfur_beacon_crown:   {slot:'F.roof',wealth:['rich'],tris:2780,wrecker:true,name:'iron-plated lantaka parapet & Boiling Bay sulfur beacon turret'},
 
   /* Entrance portals (locked slot portal) */
-  ship_bulkhead:         {slot:'portal',wealth:ALL,tris:340,name:'tarred ship-knee bulkhead doorway with brass ship bell'},
+  ship_bulkhead:         {slot:'portal',wealth:ALL,tris:340,hookfleet:true,name:'tarred ship-knee bulkhead doorway with brass ship bell'},
   islander_ancestor_posts:{slot:'portal',wealth:ALL,tris:390,islander:true,name:'red-black-white carved Islander ancestor jambs & white moon lintel'},
   marr_cantera_azulejo:  {slot:'portal',wealth:MR,tris:440,marr:true,name:'Spanish-Colonial volcanic cantera arch & looted azulejo splash'},
   hyk_nacre_lip:         {slot:'portal',wealth:MR,tris:460,hyk:true,nacre:true,name:'grown cream shell & iridescent mother-of-pearl lipped doorway'},
-  iron_vault_hatch:      {slot:'portal',wealth:['rich'],tris:420,wrecker:true,name:'riveted hull-iron strongroom collar & heavy padlock'},
+  iron_vault_hatch:      {slot:'portal',wealth:['rich'],tris:420,wrecker:true,hookfleet:true,name:'riveted hull-iron strongroom collar & heavy padlock'},
 
   /* Windows & portholes */
-  gunport_shutter:       {slot:'window',wealth:ALL,tris:220,name:'propped red-lined ship gunport shutter'},
+  gunport_shutter:       {slot:'window',wealth:ALL,tris:220,hookfleet:true,name:'propped red-lined ship gunport shutter'},
   bamboo_louvre_win:     {slot:'window',wealth:PM,tris:170,islander:true,name:'lashed split-bamboo & pandanus mat shuttered window'},
   hyk_shell_porthole:    {slot:'window',wealth:ALL,tris:230,hyk:true,name:'raised-lip mollusc-shell & abalone porthole'},
   marr_reja_window:      {slot:'window',wealth:MR,tris:260,marr:true,name:'charcoal wrought-iron Marr reja belly-grille window'},
-  ships_wheel_rose:      {slot:'window',wealth:['rich'],tris:440,wheelOculus:true,name:'eight-spoke mahogany & brass ship-helm rose oculus'},
+  ships_wheel_rose:      {slot:'window',wealth:['rich'],tris:440,wheelOculus:true,hookfleet:true,name:'eight-spoke mahogany & brass ship-helm rose oculus'},
 
   /* Porches, galleries & bowsprit rigs */
-  rig_bowsprit_boom:     {slot:'rig',wealth:ALL,tris:320,name:'projecting raked ship bowsprit with pulley & hooded storm-lantern'},
+  rig_bowsprit_boom:     {slot:'rig',wealth:ALL,tris:320,hookfleet:true,name:'projecting raked ship bowsprit with pulley & hooded storm-lantern'},
   rig_patched_tanja:     {slot:'rig',wealth:ALL,tris:360,name:'shot-patched tanja sailcloth porch awning on bamboo/teak spars'},
   marr_iron_gallery:     {slot:'rig',wealth:MR,tris:520,marr:true,name:'salvaged New Orleans wrought-iron lacework balcony'},
   hyk_bone_rib_porch:    {slot:'rig',wealth:MR,tris:490,hyk:true,name:'parabolic sea-beast bone-rib & stretched shell porch'},
   outrigger_veranda:     {slot:'rig',wealth:ALL,tris:380,islander:true,name:'lashed bamboo outrigger-boom & net-drying porch rail'},
 
   /* Emblems, flags & roof crests */
-  hooked_sun_jack:       {slot:'crest',wealth:ALL,tris:260,name:'Gold-on-Black 8-grapnel Hooked-Sun pirate jack'},
+  hooked_sun_jack:       {slot:'crest',wealth:ALL,tris:260,hookfleet:true,name:'Gold-on-Black 8-grapnel Hooked-Sun pirate jack'},
   white_moon_shield:     {slot:'crest',wealth:ALL,tris:220,islander:true,name:'Islander White Moon roundel & captured shield trophies'},
   azulejo_parapet_urns:  {slot:'crest',wealth:MR,tris:290,marr:true,name:'looted Porta Marr glazed azulejo urns & iron hoist hook'},
   hyk_conch_nacre_spire: {slot:'crest',wealth:['rich'],tris:460,hyk:true,nacre:true,name:'twisted mother-of-pearl urchin spire & gilded galleon scroll'},
-  lantaka_swivel_battery:{slot:'crest',wealth:['rich'],tris:520,lantaka:true,name:'twin rail-mounted bronze sea-dragon lantaka swivel guns'},
+  lantaka_swivel_battery:{slot:'crest',wealth:['rich'],tris:520,lantaka:true,hookfleet:true,name:'twin rail-mounted bronze sea-dragon lantaka swivel guns'},
 
   /* Beach & wharfside yard salvage */
   grog_casks_and_rope:   {slot:'yard',wealth:ALL,tris:260,name:'coopered grog puncheons & coiled tarred hawser bollard'},
   outrigger_canoe_rack:  {slot:'yard',wealth:PM,tris:280,islander:true,name:'beached outrigger float rack & drying fish-nets'},
   amphora_and_barnacles: {slot:'yard',wealth:ALL,tris:270,hyk:true,name:'barnacled Tethyan wine amphorae & shell-lamp sconce'},
-  capstan_and_anchor:    {slot:'yard',wealth:MR,tris:380,name:'salvaged ship capstan with bars & forged iron kedge anchor'}
+  capstan_and_anchor:    {slot:'yard',wealth:MR,tris:380,hookfleet:true,name:'salvaged ship capstan with bars & forged iron kedge anchor'}
  };
 
  const ROOF_FOR_FRAME={
@@ -172,7 +173,7 @@ const PIRMOD=(function(){
  }
 
  function normMotif(m){
-  if(m==='marr'||m==='hykkousoi'||m==='islander'||m==='balanced')return m;
+  if(m==='marr'||m==='hykkousoi'||m==='islander'||m==='hookfleet'||m==='balanced')return m;
   return 'balanced';
  }
 
@@ -192,6 +193,11 @@ const PIRMOD=(function(){
    if(wealth==='middle')return[['lanong_prow_longhouse',8],['sawn_stern_shophouse',3],['marr_arcade_bodega',1],['hyk_rib_conch_house',1]];
    return[['catamaran_prow_hall',6],['tri_fleet_syndicate_villa',5],['galleon_poop_manor',1],['boiling_bay_wrecker_keep',2]];
   }
+  if(motif==='hookfleet'){
+   if(wealth==='poor')return[['upturned_skiff_hovel',7],['barrel_tarp_berth',3],['outrigger_pile_shack',2],['barnacle_shell_lean_to',1]];
+   if(wealth==='middle')return[['sawn_stern_shophouse',8],['marr_arcade_bodega',3],['lanong_prow_longhouse',2],['hyk_rib_conch_house',1]];
+   return[['catamaran_prow_hall',6],['tri_fleet_syndicate_villa',4],['boiling_bay_wrecker_keep',3],['galleon_poop_manor',2]];
+  }
   return WEALTH_MENU[wealth].frame;
  }
 
@@ -203,6 +209,7 @@ const PIRMOD=(function(){
    if(motif==='marr'&&P0.marr)return[pk,w*3];
    if(motif==='hykkousoi'&&P0.hyk)return[pk,w*3];
    if(motif==='islander'&&P0.islander)return[pk,w*3];
+   if(motif==='hookfleet'&&P0.hookfleet)return[pk,w*3];
    return pair;
   });
  }
@@ -248,12 +255,14 @@ const PIRMOD=(function(){
   const mw=r2(rng(seed,'mw',13.2,14.6));
   const md=r2(isVilla?rng(seed,'md',8.4,9.0):rng(seed,'md',10.4,11.6));
   const mainCz=isVilla?-2.75:-0.85;
-  const wingCz=r2(mainCz+md*.5+2.75);
+  const wingW=5.6,wingD=5.5;
+  const wingCx=r2(chir*(mw*.5-wingW*.5));
+  const wingCz=r2(mainCz+md*.5+wingD*.5);
   const F={
    kind,wealth,chir,plinth,storeys:twoSt?2:1,doorW:1.62,doorH:2.42,
    lotW:ld.w,lotD:ld.d,targetH:ld.h,
    main:{cx:0,cz:mainCz,w:mw,d:md,wallH:3.75,upperH:twoSt?2.85:0},
-   wing:isVilla?{cx:r2(chir*4.1),cz:wingCz,w:5.6,d:5.4,wallH:3.55}:null,
+   wing:isVilla?{cx:wingCx,cz:wingCz,w:wingW,d:wingD,wallH:3.75}:null,
    stair:twoSt?{navigable:true,riser:0.18,going:0.28,side:chir}:null
   };
   return{lot:{w:ld.w,d:ld.d},frame:F};
@@ -269,24 +278,44 @@ const PIRMOD=(function(){
   let wall=pickW(seed,'wall',biasMenu(M.wall,motif));
   let portal=pickW(seed,'portal',biasMenu(M.portal,motif));
   const window=pickW(seed,'window',biasMenu(M.window,motif));
-  const rig=pickW(seed,'rig',biasMenu(M.rig,motif));
+  let rig=pickW(seed,'rig',biasMenu(M.rig,motif));
   const crest=pickW(seed,'crest',biasMenu(M.crest,motif));
   const yard=pickW(seed,'yard',biasMenu(M.yard,motif));
 
   if(F.kind==='marr_arcade_bodega'&&wealth!=='poor'){
    wall='plaster_marr';
    portal='marr_cantera_azulejo';
+   if(rig==='hyk_bone_rib_porch'||rig==='outrigger_veranda')rig='marr_iron_gallery';
   }else if(F.kind==='hyk_rib_conch_house'||F.kind==='barnacle_shell_lean_to'){
    wall='shell_barnacle';
    if(wealth!=='poor')portal='hyk_nacre_lip';
+   if(rig==='outrigger_veranda'||rig==='marr_iron_gallery')rig=wealth==='poor'?'rig_patched_tanja':'hyk_bone_rib_porch';
   }else if(F.kind==='outrigger_pile_shack'){
    wall='bamboo_pandanus';
    portal='islander_ancestor_posts';
+   if(rig==='hyk_bone_rib_porch'||rig==='marr_iron_gallery')rig='outrigger_veranda';
   }else if(F.kind==='lanong_prow_longhouse'){
+   if(wall==='shell_barnacle'||wall==='plaster_marr')wall='salvage_hull_planks';
    portal='islander_ancestor_posts';
+   if(rig==='hyk_bone_rib_porch'||rig==='marr_iron_gallery')rig='outrigger_veranda';
+  }else if(F.kind==='sawn_stern_shophouse'||F.kind==='catamaran_prow_hall'){
+   if(rig==='hyk_bone_rib_porch'||rig==='outrigger_veranda')rig='rig_bowsprit_boom';
+  }else if(F.kind==='tri_fleet_syndicate_villa'){
+   if(motif==='islander'){
+    wall='salvage_hull_planks';portal='islander_ancestor_posts';
+    if(rig==='hyk_bone_rib_porch'||rig==='marr_iron_gallery')rig='outrigger_veranda';
+   }else if(motif==='hykkousoi'){
+    wall='shell_barnacle';portal='hyk_nacre_lip';
+    if(rig==='outrigger_veranda'||rig==='marr_iron_gallery')rig='hyk_bone_rib_porch';
+   }else{
+    wall=motif==='hookfleet'?'salvage_hull_planks':'plaster_marr';
+    portal=motif==='hookfleet'?'ship_bulkhead':'marr_cantera_azulejo';
+    if(rig==='hyk_bone_rib_porch'||rig==='outrigger_veranda')rig='rig_patched_tanja';
+   }
   }else if(F.kind==='boiling_bay_wrecker_keep'){
    wall='basalt_iron_clad';
    portal='iron_vault_hatch';
+   if(rig==='hyk_bone_rib_porch'||rig==='outrigger_veranda')rig='rig_bowsprit_boom';
   }
 
   return{
@@ -320,15 +349,17 @@ const PIRMOD=(function(){
   return Math.round(320+(H.style.salvage>0?H.style.salvage:0)*420)+(H.frame.storeys>1?1200:0);
  }
 
- /* ---------------------------------------------------------------- KratorInteriors ('noahs-regret' / 'pirates') room records */
+ /* ---------------------------------------------------------------- KratorInteriors ('noahs-regret' / 'hookfleet') room records */
  function interior(H){
-  const F=H.frame,M=F.main;
+  const F=H.frame,M=F.main,S=H.style,isHf=S.motif==='hookfleet';
   const wNum=H.wealth==='poor'?0.24:(H.wealth==='middle'?0.52:0.84);
   const mw=r3(M.w-0.84),md=r3(M.d-0.84),dw=F.doorW;
   const rooms=[];
 
   if(H.wealth==='poor'){
-   const kind=(F.kind==='barrel_tarp_berth'||F.kind==='upturned_skiff_hovel')?'bunkroom':'cottage';
+   const kind=isHf
+    ?((F.kind==='barrel_tarp_berth'||F.kind==='upturned_skiff_hovel')?'hf_salvage_barracks':'hf_factor_home')
+    :((F.kind==='barrel_tarp_berth'||F.kind==='upturned_skiff_hovel')?'bunkroom':'cottage');
    rooms.push({
     id:'shanty_main',kind,poly:rect(mw,md,M.cx,M.cz),y:F.plinth,h:r3(M.wallH-0.16),level:0,
     doors:[{at:[r3(M.cx),r3(M.cz+md*.5)],w:dw,to:'street'}]
@@ -336,20 +367,20 @@ const PIRMOD=(function(){
   }else if(H.wealth==='middle'){
    if(F.storeys===2){
     rooms.push({
-     id:'corsair_ground',kind:F.kind==='marr_arcade_bodega'?'mess':'living',
+     id:'corsair_ground',kind:isHf?(F.kind==='marr_arcade_bodega'?'hf_ranjrum_taproom':'hf_chart_house'):(F.kind==='marr_arcade_bodega'?'mess':'living'),
      poly:rect(mw,md,M.cx,M.cz),y:F.plinth,h:r3(M.wallH-0.20),level:0,
      doors:[{at:[r3(M.cx),r3(M.cz+md*.5)],w:dw,to:'street'}]
     });
     const uw=r3(mw*0.66),ud=r3(md-0.44),ucx=r3(M.cx+F.chir*(mw-uw)*.5);
     rooms.push({
-     id:'stern_loft',kind:'bedroom',
+     id:'stern_loft',kind:isHf?'hf_factor_home':'bedroom',
      poly:rect(uw,ud,ucx,M.cz),y:r3(F.plinth+M.wallH+0.20),h:r3(M.upperH-0.18),level:1,
      doors:[{at:[r3(ucx+F.chir*uw*.5),r3(M.cz)],w:1.18,to:'street'}]
     });
    }else{
     const halfD=r3(md*.5),czF=r3(M.cz+halfD*.5),czB=r3(M.cz-halfD*.5);
     rooms.push({
-     id:'hall_front',kind:'living',poly:rect(mw,halfD,M.cx,czF),y:F.plinth,h:r3(M.wallH-0.18),level:0,
+     id:'hall_front',kind:isHf?'hf_chart_house':'living',poly:rect(mw,halfD,M.cx,czF),y:F.plinth,h:r3(M.wallH-0.18),level:0,
      doors:[
       {at:[r3(M.cx),r3(czF+halfD*.5)],w:dw,to:'street'},
       {at:[r3(M.cx),r3(czF-halfD*.5)],w:1.25,to:'berth_back'}
@@ -366,7 +397,7 @@ const PIRMOD=(function(){
     const wingW=r3(mw*0.36),bridgeW=r3(mw-wingW*2);
     const cxL=r3(M.cx-(bridgeW*.5+wingW*.5)),cxR=r3(M.cx+(bridgeW*.5+wingW*.5));
     rooms.push({
-     id:'cat_bridge_hall',kind:'pir_captain_cabin',poly:rect(bridgeW,md,M.cx,M.cz),y:F.plinth,h:r3(M.wallH-0.20),level:0,
+     id:'cat_bridge_hall',kind:isHf?'hf_prize_court':'pir_captain_cabin',poly:rect(bridgeW,md,M.cx,M.cz),y:F.plinth,h:r3(M.wallH-0.20),level:0,
      doors:[
       {at:[r3(M.cx),r3(M.cz+md*.5)],w:dw,to:'street'},
       {at:[r3(M.cx-bridgeW*.5),r3(M.cz)],w:1.30,to:'cat_port_hull'},
@@ -374,7 +405,7 @@ const PIRMOD=(function(){
      ]
     });
     rooms.push({
-     id:'cat_port_hull',kind:'crew',poly:rect(wingW,md,cxL,M.cz),y:F.plinth,h:r3(M.wallH-0.20),level:0,
+     id:'cat_port_hull',kind:isHf?'hf_salvage_barracks':'crew',poly:rect(wingW,md,cxL,M.cz),y:F.plinth,h:r3(M.wallH-0.20),level:0,
      doors:[{at:[r3(cxL+wingW*.5),r3(M.cz)],w:1.30,to:'cat_bridge_hall'}]
     });
     rooms.push({
@@ -383,32 +414,32 @@ const PIRMOD=(function(){
     });
     const uw=r3(mw*0.58),ud=r3(md*0.64);
     rooms.push({
-     id:'cat_command_deck',kind:'pir_prize_vault',poly:rect(uw,ud,M.cx,M.cz),y:r3(F.plinth+M.wallH+0.22),h:r3(M.upperH-0.20),level:1,
+     id:'cat_command_deck',kind:isHf?'hf_chart_house':'pir_prize_vault',poly:rect(uw,ud,M.cx,M.cz),y:r3(F.plinth+M.wallH+0.22),h:r3(M.upperH-0.20),level:1,
      doors:[{at:[r3(M.cx+F.chir*uw*.5),r3(M.cz)],w:1.20,to:'street'}]
     });
    }else if(F.kind==='tri_fleet_syndicate_villa'){
-    const halfW=r3(mw*.5),cxL=r3(M.cx-halfW*.5),cxR=r3(M.cx+halfW*.5);
+    const halfW=r3(mw*.5),cxHall=r3(M.cx-F.chir*halfW*.5),cxQuar=r3(M.cx+F.chir*halfW*.5);
     rooms.push({
-     id:'syndicate_hall',kind:'pir_captain_cabin',poly:rect(halfW,md,cxL,M.cz),y:F.plinth,h:r3(M.wallH-0.20),level:0,
+     id:'syndicate_hall',kind:isHf?'hf_prize_court':'pir_captain_cabin',poly:rect(halfW,md,cxHall,M.cz),y:F.plinth,h:r3(M.wallH-0.20),level:0,
      doors:[
-      {at:[r3(cxL),r3(M.cz+md*.5)],w:1.50,to:'street'},
-      {at:[r3(cxL+halfW*.5),r3(M.cz)],w:1.35,to:'syndicate_quarters'}
+      {at:[r3(cxHall),r3(M.cz+md*.5)],w:1.50,to:'street'},
+      {at:[r3(cxHall+F.chir*halfW*.5),r3(M.cz)],w:1.35,to:'syndicate_quarters'}
      ]
     });
     rooms.push({
-     id:'syndicate_quarters',kind:'bedroom',poly:rect(halfW,md,cxR,M.cz),y:F.plinth,h:r3(M.wallH-0.20),level:0,
-     doors:[{at:[r3(cxR-halfW*.5),r3(M.cz)],w:1.35,to:'syndicate_hall'}]
+     id:'syndicate_quarters',kind:'bedroom',poly:rect(halfW,md,cxQuar,M.cz),y:F.plinth,h:r3(M.wallH-0.20),level:0,
+     doors:[{at:[r3(cxQuar-F.chir*halfW*.5),r3(M.cz)],w:1.35,to:'syndicate_hall'}]
     });
     const WG=F.wing,ww=r3(WG.w-0.76),wd=r3(WG.d-0.76);
     rooms.push({
-     id:'marr_wing_bodega',kind:'pir_prize_vault',poly:rect(ww,wd,WG.cx,WG.cz),y:F.plinth,h:r3(WG.wallH-0.20),level:0,
+     id:'marr_wing_bodega',kind:isHf?'hf_chart_house':'pir_prize_vault',poly:rect(ww,wd,WG.cx,WG.cz),y:F.plinth,h:r3(WG.wallH-0.20),level:0,
      doors:[{at:[r3(WG.cx-F.chir*ww*.5),r3(WG.cz)],w:1.30,to:'street'}]
     });
    }else{
     /* galleon_poop_manor & boiling_bay_wrecker_keep */
     const halfW=r3(mw*.5),cxL=r3(M.cx-halfW*.5),cxR=r3(M.cx+halfW*.5);
     rooms.push({
-     id:'manor_wardroom',kind:'pir_captain_cabin',poly:rect(halfW,md,cxL,M.cz),y:F.plinth,h:r3(M.wallH-0.20),level:0,
+     id:'manor_wardroom',kind:isHf?'hf_prize_court':'pir_captain_cabin',poly:rect(halfW,md,cxL,M.cz),y:F.plinth,h:r3(M.wallH-0.20),level:0,
      doors:[
       {at:[r3(cxL),r3(M.cz+md*.5)],w:dw,to:'street'},
       {at:[r3(cxL+halfW*.5),r3(M.cz)],w:1.35,to:'manor_berths'}
@@ -420,7 +451,7 @@ const PIRMOD=(function(){
     });
     const uw=r3(mw*0.64),ud=r3(md-0.44),ucx=r3(M.cx-F.chir*(mw-uw)*.5);
     rooms.push({
-     id:'poop_cabin',kind:'pir_prize_vault',poly:rect(uw,ud,ucx,M.cz),y:r3(F.plinth+M.wallH+0.22),h:r3(M.upperH-0.20),level:1,
+     id:'poop_cabin',kind:isHf?'hf_chart_house':'pir_prize_vault',poly:rect(uw,ud,ucx,M.cz),y:r3(F.plinth+M.wallH+0.22),h:r3(M.upperH-0.20),level:1,
      doors:[{at:[r3(ucx+F.chir*uw*.5),r3(M.cz)],w:1.22,to:'street'}]
     });
    }
@@ -428,9 +459,9 @@ const PIRMOD=(function(){
 
   return{
    key:'pir-mod-'+H.wealth+'@'+F.kind+'.'+H.seed+'.'+H.id,
-   name:'Modular Ring Sea Pirate '+H.wealth+' dwelling ('+F.kind+')',
-   set:'noahs-regret',
-   culture:'pirates',
+   name:'Modular '+(isHf?'Hookfleet Truce':'Ring Sea Pirate')+' '+H.wealth+' dwelling ('+F.kind+')',
+   set:isHf?'hookfleet':'noahs-regret',
+   culture:isHf?'hookfleet':'pirates',
    wealth:wNum,
    types:H.wealth==='rich'?['dwelling-multi']:['dwelling-single'],
    residence:true,
@@ -462,7 +493,7 @@ const PIRMOD=(function(){
    if(typeof s!=='number'||!isFinite(s)||s<0||s>1){
     bad.push('style.salvage must be finite in [0, 1], got '+s);
    }
-   if(MOTIFS.indexOf(H.style.motif)<0){
+   if(ALL_MOTIFS.indexOf(H.style.motif)<0){
     bad.push('style.motif unknown: '+H.style.motif);
    }
    return bad;
@@ -532,6 +563,7 @@ const PIRMOD=(function(){
 
  ENGINE.DEFAULT_SALVAGE=DEFAULT_SALVAGE;
  ENGINE.MOTIFS=MOTIFS;
+ ENGINE.ALL_MOTIFS=ALL_MOTIFS;
  ENGINE.WEALTHS=['poor','middle','rich'];
  ENGINE.FRAMES_BY_WEALTH=FRAMES_BY_WEALTH;
  return ENGINE;
