@@ -77,7 +77,7 @@ drawn speed (SKILL.md section 3), and re-plan trips that come out too long.
 `loj_twenny.tscn` draws the page's own plan (`lt_hold.gd`: KCavern rock, station.glb, the Tungang kit's defs, the page's
 furniture through `catalog-props`, the lamps, volumetric colliders); `lt_sim_layer.gd` runs it at KGamePace's 1x with walks
 at the drawn 1.3 m/s (3.25 m a game minute). `tests/loj_twenny_sim_audit_test.gd --days=5` passes 23 of 23 (166 people,
-0 hungry, 15% of the time walking, residuals 0); `tests/loj_twenny_test.gd` (scene, census, books, blight);
+0 hungry, 14% of the time walking, residuals 0); `tests/loj_twenny_test.gd` (scene, census, books, blight);
 `tests/sim/ktown_people_test.gd` (the four people modules, 22/22). Gallery row `native:loj-twenny`.
 - **The census is the JS one, on drawn beds.** Three-turn hot bunking (a berth's N, D and E slots); the forty children on
   `tungang_common_mat_bed` laid on the family's free floor (`lt_hold.gd` `_lay_mats`, clear of every piece and door).
@@ -90,8 +90,17 @@ at the drawn 1.3 m/s (3.25 m a game minute). `tests/loj_twenny_sim_audit_test.gd
   meeting eaten at home; the turn at work (and the one about to go down) keeps working through a meeting.
 - **C6a's limit is the plan's longest walk** (`sim.longest_walk()` + 10: the vein to the loj hall, 171 game minutes), not a
   fixed number; C7 and C9 judge whole days only (the scene opens at noon).
-- Open: the beds make less mash than the hold eats while the governor holds them at 0.65 (the stores' opening stock is
-  over its cover); the strike, the steward election and the demand-for-goods paths run only in the module test.
+- Done 2026-12-13:
+  - **Stairs:** the hold's own stairs (`lt_stairs.gd`) at the mezzanines' north ends, landing through a cut in the station's rail
+    (`_cut_rail` clips the merged steel mesh at two z planes). n1 to the shop went from 92 game minutes to 23, n4 to the signal
+    box from 103 to 19.
+  - **Mash:** the beds run at 1.4 kg a worker-hour, and the governor counts the gap station's 55 kg a day (`elsewhere`).
+    Over 5 days, 142 kg went south.
+  - **Steward:** a ruler demand summons a steward's meeting (`KTownMeetings.summon`), and the steward is chosen by the hands
+    counted there.
+  - **Unrest test:** `tests/loj_twenny_unrest_test.gd` walks the ruler, refused-goods (strike) and granted-goods paths.
+  - **Vertex colours:** the page's glTF vertex colours are enabled at load (`_vertex_colours`). Godot's runtime loader leaves
+    them off, so the station drew in bare textures and the island hut came out white.
 
 ### The isle demo (Kautoa, Valapo): next
 Today `case:world-isle-kautoa` in `godot/krator/gallery_nav.gd` opens a page export (`data/world-isle-kautoa`,

@@ -57,7 +57,9 @@ const PRICE := {"fungus": 0.6, "grain": 1.0, "water": 0.0, "wax": 3.0, "ore": 0.
 const MARKUP := 1.2
 const SHOP_BUYS := {"fungus": 0.7, "grain": 0.7}
 ## the recipes: kg a worker-hour at full rate
-const RECIPE := {"beds": ["fungus", 1.0], "vein": ["ore", 2.0], "cistern": ["water", 15.0]}
+# the beds' full rate (kg a worker-hour at full efficiency): enough for the hold, the gap station's mash and a margin for a
+# blight's recovery (at 1.0 they made 173 kg a day at full, against the hold's 152 and the rot: no surplus for the south)
+const RECIPE := {"beds": ["fungus", 1.4], "vein": ["ore", 2.0], "cistern": ["water", 15.0]}
 const WAX_HR := 0.4                         # the lamps' wax the fans' man burns an hour
 const PLATE_HR := 0.08                      # the plate a Fixer at the bench spends an hour
 const ICE_MELT_DAY := 4.0
@@ -68,7 +70,10 @@ const GOVERN := {"cover": 3.0, "least": {"fungus": 150.0, "ore": 150.0, "water":
 ## the drawn pace), its dwells; first in at 11:30 on day 0
 const TRAIN := {"first": 690.0, "dwell": 120.0, "cycle": 1250.0, "cap_kg": 12000.0, "cap_m3": 40.0}
 const TRAIN_WANTS := {"grain": 4.0, "wax": 4.0, "plate": 4.0}       # days of use the gap station sends up to
-const G2_STOCK := {"grain": 900.0, "wax": 400.0, "plate": 200.0}    # what the gap station has to send (the demands' answer)
+const G2_STOCK := {"grain": 900.0, "wax": 400.0, "plate": 200.0}
+## what the gap station eats of the hold's mash a day (the JS: G2.eats 120 servings against the hold's 332, a share of 0.36):
+## the governor counts it as the trade's demand, so the beds run for it
+const G2_EATS := {"fungus": 55.0}    # what the gap station has to send (the demands' answer)
 const KRADZ_RUN := {"hour": 10.0, "dwell": 60.0, "cap_kg": 60.0, "cap_m3": 0.2, "target": 40.0}
 ## the turns, their starts; the roles, their counts, turns, homes' sidings and works
 const TURNS := {"A": 6.0, "B": 14.0, "C": 22.0}
@@ -1403,7 +1408,8 @@ func _plan_jobs() -> void:
 			if lack >= float(keep[pid][g2]) * 0.4 and have > 5.0:
 				_add_job("lt.stores", pid, g2, minf(lack, have))
 	# the mash the gap station eats: what the stores hold over four days of the hold's own, to the stop before the train
-	var surplus := float((S["stock"] as Dictionary).get("fungus", 0.0)) - 4.0 * float(day_use["fungus"]) - _job_kg("lt.stores", "lt.stop", "fungus")
+	# the stores keep 2.5 days of the hold's mash (under the governor's cover of 3 days of all its demand): above that it goes south
+	var surplus := float((S["stock"] as Dictionary).get("fungus", 0.0)) - 2.5 * float(day_use["fungus"]) - _job_kg("lt.stores", "lt.stop", "fungus")
 	if surplus >= 40.0 and float((places["lt.stop"]["stock"] as Dictionary).get("fungus", 0.0)) < 150.0:
 		_add_job("lt.stores", "lt.stop", "fungus", minf(surplus, 150.0))
 
@@ -1654,7 +1660,8 @@ func _govern_hour() -> void:
 	for ct_v: Variant in carts:
 		for g2: String in ((ct_v as Dictionary)["load"] as Dictionary).keys():
 			pos[g2] = float(pos.get(g2, 0.0)) + float((ct_v as Dictionary)["load"][g2])
-	gov_k = governor.call("look", clock_min, books, recipes, {}, func(g: Variant) -> float: return float(pos.get(g, 0.0)))
+	gov_k = governor.call("look", clock_min, books, recipes, {}, func(g: Variant) -> float: return float(pos.get(g, 0.0)), {},
+		func(g: Variant) -> float: return float(G2_EATS.get(str(g), 0.0)))
 
 
 ## the night's rot (once no one is eating that minute: the audit's rule that a good used is used where someone eats), the
@@ -1737,14 +1744,28 @@ func _ask_g2(goods: Dictionary) -> Dictionary:
 	return sent
 
 
-## a demand for a new ruler: the loj's own to grant, a new steward chosen by show of hands
+## a demand for a new ruler: the loj's own to grant. It summons the hold to the hall that evening (or the next), and the new steward
+## is chosen there by show of hands (the hands counted while that meeting sits: `steward_hands`)
 func _elect_steward(D: Dictionary) -> bool:
-	var hands := 0
-	for c_v: Variant in citizens:
-		if str((c_v as Dictionary)["act"]) == "MEET":
-			hands += 1
-	stewards.append({"t": clock_min, "day": int(floor(clock_min / 1440.0)), "demand": str(D["id"]), "hands": hands})
+	var day := int(floor(clock_min / 1440.0))
+	var at := day * 1440.0 + 18.0 * 60.0
+	if at - clock_min < float(meetings.get("call_min")) + 60.0:
+		at += 1440.0
+	var start: float = meetings.call("summon", "steward", "the steward's meeting", at, 2.0,
+		{"why": str(D.get("id", "")), "cheer": 4.0, "days": 4.0})
+	stewards.append({"t": clock_min, "day": day, "demand": str(D.get("id", "")), "meeting": start, "hands": 0})
 	return true
+
+
+## the hands each steward's election drew (read off its meeting)
+func steward_hands() -> Array:
+	var out: Array = []
+	for s_v: Variant in stewards:
+		var s: Dictionary = s_v
+		var r: Dictionary = meetings.call("held_at", float(s["meeting"]))
+		s["hands"] = int(r.get("hands", 0))
+		out.append(s.duplicate())
+	return out
 
 
 func _on_turn_during(c: Dictionary, a: float, b: float) -> bool:

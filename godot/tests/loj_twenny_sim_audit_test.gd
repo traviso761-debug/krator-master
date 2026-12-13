@@ -297,7 +297,7 @@ func _run() -> void:
 	print("  governor %s; shortfalls %s; jobs %d" % [str(sim.get("gov_k")), str(sim.get("short")), (sim.get("jobs") as Array).size()])
 	var ur: Dictionary = (sim.get("unrest") as RefCounted).call("report")
 	print("  the hold: bells %d; meetings %s; unrest %s; stewards %s; strikes %s" % [int(mt.get("bells", 0)), str((sim.get("meetings") as RefCounted).call("report")),
-		str(ur["stage"]), str(sim.get("stewards")), str(ur["strikes"])])
+		str(ur["stage"]), str(sim.call("steward_hands")), str(ur["strikes"])])
 
 
 func _goods_minute(h0: Dictionary, h1: Dictionary, led0: Dictionary, led1: Dictionary, stamp: String, cits: Array) -> void:

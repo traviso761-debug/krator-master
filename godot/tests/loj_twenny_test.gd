@@ -34,11 +34,17 @@ func _process(_dt: float) -> bool:
 	_ok(int(hs.get("pieces", 0)) >= 550 and (hs.get("missing", []) as Array).is_empty(), "the furniture: %d pieces, missing %s" % [int(hs.get("pieces", 0)), str(hs.get("missing", []))])
 	_ok(int(hs.get("lights", 0)) > 200, "the lamps: %d" % int(hs.get("lights", 0)))
 	_ok(int(hs.get("colliders", 0)) > 500, "the colliders: %d" % int(hs.get("colliders", 0)))
+	var hst: Dictionary = hs.get("hold_stairs", {})
+	_ok(int(hst.get("stairs", 0)) == 2 and int(hst.get("cut_tris", 0)) > 0, "the hold's own stairs: %d drawn, the balcony rail cut (%d triangles clipped, %d dropped)" % [int(hst.get("stairs", 0)), int(hst.get("cut_tris", 0)), int(hst.get("dropped_tris", 0))])
 	var sim: Node3D = scene.get("sim")
 	_ok(sim != null, "the sim is up")
 	if sim == null:
 		quit(1)
 		return true
+	# the stairs shorten the north homes' walks: an n1 home to the Fixers' shop, an n4 home to the signal box
+	var w1 := float(sim.call("walk_min", "lt.n1.l0", "lt.shop"))
+	var w2 := float(sim.call("walk_min", "lt.n4.l0", "lt.signal-box"))
+	_ok(w1 < 40.0 and w2 < 30.0, "the north stairs: n1 to the shop %.0f game minutes, n4 to the signal box %.0f (were 92 and 103)" % [w1, w2])
 	scene.set_process(false)
 	var mt: Dictionary = sim.get("metrics")
 	print("  census: %d people on %d berths (%d the beds do not hold), %d households, seats %s" % [int(mt["population"]), int(mt["berths"]),

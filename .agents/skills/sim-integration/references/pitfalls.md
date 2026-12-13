@@ -117,3 +117,9 @@ Each of these hid behind unbounded stores and showed as hunger or empty shops on
 - **`--path .` from PowerShell**: a background PowerShell job starts in the repo root; give Godot the project's absolute
   path. Machine rule (2026-12-12): start a headless run only with at most one other Godot job and 4 GB RAM free; GPU shots
   alone.
+- **Vertex colours off at runtime**: `GLTFDocument.generate_scene` at runtime leaves `vertex_color_use_as_albedo` off even
+  when the mesh carries COLOR_0, so a page exported with three's vertexColors draws in its bare textures (Loj Twenny's hut
+  white, its steel light). Turn the flag on per material whose surfaces carry colours (linear: `vertex_color_is_srgb` false).
+- **A test that returns early from `_process` loops**: an error before `quit()` ends `_process` and the next frame runs it
+  again, forever (loj_twenny_unrest_test, 50 minutes of errors). Guard with a frame counter so the body runs once. Config
+  dicts from a `const` are read-only: `duplicate(true)` before editing one in a test.

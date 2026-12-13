@@ -90,6 +90,18 @@ func _meetings() -> void:
 	ok("meetings: sitting from the call to the rising", not M.sitting(7 * 1440 + 17 * 60).is_empty() and M.sitting(7 * 1440 + 20 * 60).is_empty())
 	M.hands(7 * 1440 + 18 * 60 + 30, 41)
 	ok("meetings: hands counted", int((M.report().back() as Dictionary)["hands"]) == 41)
+	# a meeting summoned out of the calendar (a steward's): it is called like the others, and moved a day off a calendar one
+	var s1 := M.summon("steward", "the steward's meeting", 9 * 1440 + 18 * 60 + 20, 2.0)
+	var s2 := M.summon("steward", "the steward's meeting", 14 * 1440 + 18 * 60, 2.0)
+	var got := {}
+	for m in range(8 * 1440, 1440 * 16):
+		var r: Dictionary = M.call_due(float(m))
+		if not r.is_empty():
+			got[int(r["start"])] = str(r["id"])
+	ok("meetings: a summoned one sits on its hour (%.0f) and steps off a calendar one (%.0f)" % [s1, s2],
+		s1 == 9 * 1440 + 18 * 60 and s2 == 15 * 1440 + 18 * 60 and got.get(int(s1)) == "steward" and got.get(int(s2)) == "steward" and got.get(14 * 1440 + 18 * 60) == "loj")
+	M.hands(s1 + 60.0, 30)
+	ok("meetings: held_at reads the summoned one's hands", int(M.held_at(s1).get("hands", 0)) == 30)
 
 
 func _crisis() -> void:

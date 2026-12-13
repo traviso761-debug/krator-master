@@ -8,6 +8,8 @@ extends RefCounted
 ##   var due: Dictionary = M.call_due(minute)   # each game minute: {} or the meeting to call now (call_min before it sits)
 ##   var sit: Dictionary = M.sitting(minute)    # the meeting sitting now, or {}
 ##   M.hands(minute, n)                         # the hands counted while it sits (the most is kept)
+##   M.summon(id, name, start, hours, opt)      # a meeting called out of its calendar (a demand's answer: a steward chosen)
+##   M.held_at(start)                           # the record of the meeting that sat (or sits) from `start`
 ##
 ## A meeting falls on `day` and every `every` days after, at `hour`, for `hours`. Its CALL goes out `call_min` game minutes
 ## before it sits, so a walk at the drawn pace (KGamePace's 1x: some 3 m a game minute) reaches the hall in time from the
@@ -17,6 +19,7 @@ extends RefCounted
 var list: Array = []
 var call_min := 120.0
 var held: Array = []          # [{id, name, day, call, start, until, called, hands}]
+var summoned: Array = []      # one-off meetings: [{id, name, start, hours, cheer, days, why}]
 
 
 func _init(p_list: Array = [], p_call_min: float = 120.0) -> void:
@@ -26,6 +29,9 @@ func _init(p_list: Array = [], p_call_min: float = 120.0) -> void:
 
 ## the meeting that falls at the absolute game minute `m` (its start), or {}
 func falls_at(m: float) -> Dictionary:
+	for S_v: Variant in summoned:
+		if float((S_v as Dictionary)["start"]) == m:
+			return S_v
 	if int(m) % 60 != 0:
 		return {}
 	var day := int(floor(m / 1440.0))
@@ -53,11 +59,30 @@ func call_due(m: float) -> Dictionary:
 	return rec
 
 
+## a meeting out of the calendar, sitting from the absolute minute `start` for `hours`; returns its start (the hour after
+## any calendar meeting already falling then: the two never sit together)
+func summon(id: String, name: String, start: float, hours: float, opt: Dictionary = {}) -> float:
+	var s := floorf(start / 60.0) * 60.0
+	while not falls_at(s).is_empty():
+		s += 1440.0
+	summoned.append({"id": id, "name": name, "start": s, "hours": hours, "cheer": float(opt.get("cheer", 0.0)),
+		"days": float(opt.get("days", 0.0)), "why": str(opt.get("why", ""))})
+	return s
+
+
+func held_at(start: float) -> Dictionary:
+	for r_v: Variant in held:
+		if float((r_v as Dictionary)["start"]) == start:
+			return r_v
+	return {}
+
+
 func sitting(m: float) -> Dictionary:
-	if held.is_empty():
-		return {}
-	var r: Dictionary = held.back()
-	return r if m >= float(r["call"]) and m < float(r["until"]) else {}
+	for i in range(held.size() - 1, -1, -1):
+		var r: Dictionary = held[i]
+		if m >= float(r["call"]) and m < float(r["until"]):
+			return r
+	return {}
 
 
 func hands(m: float, n: int) -> void:

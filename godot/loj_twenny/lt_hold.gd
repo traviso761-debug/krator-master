@@ -19,6 +19,7 @@ const CELL_M := 40.0
 const KIT := "tungang"
 const KCavernScript := preload("res://krator/kcavern.gd")
 const LtGoods := preload("res://loj_twenny/lt_goods.gd")
+const LtStairs := preload("res://loj_twenny/lt_stairs.gd")   # the hold's own stairs at the mezzanines' north ends
 const MAT := "tungang_common_mat_bed"   # a child's bed on the family's floor
 const MATS_MAX := 2
 ## the vehicle groups the page drew (hold.json "vehicles", by index in its scene): the shuttle at the stop is the segment's
@@ -47,6 +48,7 @@ func load_hold() -> bool:
 	if not (d is Dictionary):
 		return false
 	hold = d
+	LtStairs.splice(hold)
 	return true
 
 
@@ -62,6 +64,7 @@ func build(parent: Node3D, o: Dictionary = {}) -> Node3D:
 	stats["ms"]["rock"] = Time.get_ticks_msec() - t
 	t = Time.get_ticks_msec()
 	_build_station()
+	stats["hold_stairs"] = LtStairs.build(root, station, hold)
 	_build_vehicles()
 	stats["ms"]["station"] = Time.get_ticks_msec() - t
 	t = Time.get_ticks_msec()
@@ -100,7 +103,32 @@ func _load_glb(file: String) -> Node:
 	if doc.append_from_file(ProjectSettings.globalize_path(DATA + file), st) != OK:
 		push_warning("lt_hold: cannot read %s" % file)
 		return null
-	return doc.generate_scene(st)
+	var sc := doc.generate_scene(st)
+	_vertex_colours(sc)
+	return sc
+
+
+## the page draws its Line and its trains in vertex colours over the library's textures (three's vertexColors: the hut's
+## green plate, the crates, the dark steel, the paint), and its export carries them as COLOR_0; Godot's runtime glTF
+## loader leaves vertex_color_use_as_albedo off, so every surface came out its bare texture (the hut and crates white).
+## The colours are linear, as glTF has them.
+func _vertex_colours(sc: Node) -> void:
+	var done := {}
+	for mi_v: Node in sc.find_children("*", "MeshInstance3D", true, false):
+		var m := (mi_v as MeshInstance3D).mesh
+		if m == null:
+			continue
+		for i in m.get_surface_count():
+			var mat := m.surface_get_material(i) as BaseMaterial3D
+			if mat == null or done.has(mat):
+				continue
+			var a := m.surface_get_arrays(i)
+			if a[Mesh.ARRAY_COLOR] == null or (a[Mesh.ARRAY_COLOR] as PackedColorArray).is_empty():
+				continue
+			mat.vertex_color_use_as_albedo = true
+			mat.vertex_color_is_srgb = false
+			done[mat] = true
+			stats["vcol_materials"] = int(stats.get("vcol_materials", 0)) + 1
 
 
 func _build_station() -> void:
