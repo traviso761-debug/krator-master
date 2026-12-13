@@ -3418,6 +3418,66 @@
    "mode": "parcels",
    "holds_m3": 0.02,
    "holds_kg": 110.0
+  },
+  "tungang_common_mash_bin": {
+   "mode": "parcels",
+   "holds_m3": 0.3,
+   "holds_kg": 240.0
+  },
+  "tungang_common_water_butt": {
+   "mode": "parcels",
+   "holds_m3": 0.3,
+   "holds_kg": 300.0
+  },
+  "tungang_common_plate_shelves": {
+   "mode": "parcels",
+   "holds_m3": 0.25,
+   "holds_kg": 400.0
+  },
+  "tungang_poor_footlocker": {
+   "mode": "parcels",
+   "holds_m3": 0.14,
+   "holds_kg": 90.0
+  },
+  "tungang_common_lockers": {
+   "mode": "parcels",
+   "holds_m3": 0.3,
+   "holds_kg": 150.0
+  },
+  "tungang_common_ore_bins": {
+   "mode": "parcels",
+   "holds_m3": 0.9,
+   "holds_kg": 1800.0
+  },
+  "tungang_common_ore_tub": {
+   "mode": "parcels",
+   "holds_m3": 0.55,
+   "holds_kg": 1100.0
+  },
+  "tungang_common_ice_blocks": {
+   "mode": "parcels",
+   "holds_m3": 0.6,
+   "holds_kg": 560.0
+  },
+  "tungang_common_platform_stall": {
+   "mode": "parcels",
+   "holds_m3": 0.8,
+   "holds_kg": 400.0
+  },
+  "tungang_common_salvage_bins": {
+   "mode": "parcels",
+   "holds_m3": 0.6,
+   "holds_kg": 500.0
+  },
+  "tungang_common_plaster_sacks": {
+   "mode": "parcels",
+   "holds_m3": 0.4,
+   "holds_kg": 320.0
+  },
+  "tungang_common_wax_vat": {
+   "mode": "parcels",
+   "holds_m3": 0.45,
+   "holds_kg": 420.0
   }
  }
 }

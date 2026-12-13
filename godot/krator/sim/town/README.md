@@ -18,6 +18,10 @@ no `class_name`.
 | `ktown_rota.gd` | shifts, sleeping hours, days off, 24-hour role schedules with a week | `77-sim-0-core.js` SIM.sched, `77-sim-3-actors.js` schedOf |
 | `ktown_abstract.gd` | a town nobody is watching: people, trades and stores as books, on all the rules above | `77-sim-7-lod.js` |
 | `ktown_trade.gd` | a carrier between two abstract towns: loads the surplus, lands it where it is short | `77-sim-6-trade.js` |
+| `ktown_needs.gd` | need meters with traits (eat, drink, sleep, company, wash, voice): pressure 0-100 rising by the hour, filled by acts, met by meals; mood modifiers that fade; happiness, its band, work efficiency, loyalty, a census by key | Loj Twenny `40-lt-sim.js` LTS.NEEDS |
+| `ktown_unrest.gd` | a people's unrest at midnight from its happiness pool by key: stages (grumble, demand, strike, treason), demands for goods or a new ruler answered by the host, strikes, the moods that follow | Loj Twenny `40-lt-sim.js` unrest |
+| `ktown_meetings.gd` | meetings on a calendar (the weekly loj meeting, the yearly Big Meeting): called ahead, sitting, hands counted, a cheer | Loj Twenny `40-lt-sim.js` meetings |
+| `ktown_crisis.gd` | crises (blight, flood, fever): a kind of works' output cut for some days, the mood it costs | Loj Twenny PLAN.md 1.2, the blight |
 
 ## Skywatch (`godot/skywatch/sw_sim_layer.gd`)
 
@@ -30,6 +34,14 @@ no `class_name`.
 - `JIMJAM`: the Raja's seat as an abstract town. The royal caravan's load is drawn from its stores (what they do not
   hold it does not bring), and the almanacs it takes from Skywatch land there. `get_jimjam_report()`. Switch:
   `jimjam_enabled`.
+
+## Loj Twenny (`godot/loj_twenny/lt_sim_layer.gd`)
+
+The first host of the four people rules: `needs` (KTownNeeds, meals configured to meet the eat and drink meters),
+`unrest` (KTownUnrest, its ruler demand answered by a steward chosen by show of hands, its goods demands by the gap
+station on the next train), `meetings` (KTownMeetings: everyone but the children to the loj hall, on its benches by
+KSeats), `crisis` (KTownCrisis: `start_crisis(kind, days)`, `start_blight(days)`). Test:
+`tests/loj_twenny_sim_audit_test.gd`, `tests/sim/ktown_people_test.gd`.
 
 ## For Xanadu, and the rest of the JS sim
 
