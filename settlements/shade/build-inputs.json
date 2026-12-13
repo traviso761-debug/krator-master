@@ -48,7 +48,7 @@
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/92k-host-keys.js": "d3eaefd605d5ac360f205e7628bba245fbcfcd518c8fc8d79d2743556143df06",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
@@ -58,6 +58,7 @@
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
+    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
@@ -132,6 +133,8 @@
     "settlements/shade/world/factions.json": "5cc6868d471698f3d0c6ea10f86bba87e4c5bd0bb2c37674d7b0844b1215957a",
     "settlements/shade/world/orgs.json": "91e1201a3eb4816d7f34384c6bb19a5abe35e29521212c375985eb02de02947e",
     "settlements/shade/world/roles.json": "83750caac6010f9e1278a99f69ec915f8ef4e9c53a4eba1f91afc2f26db92503",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
@@ -145,10 +148,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/shade/dist/shade.html": "8e451c1bfea89ed7956f2643faf059f2f86256e6235aae52ed42c8ef7b57cfb9"
+    "settlements/shade/dist/shade.html": "b9209fa12559ace3ce633716c8e219e848497efd9398fe0732f5e9a1d5d1ffd8"
    },
    "outputs_raw": {
-    "settlements/shade/dist/shade.html": "8e451c1bfea89ed7956f2643faf059f2f86256e6235aae52ed42c8ef7b57cfb9"
+    "settlements/shade/dist/shade.html": "b9209fa12559ace3ce633716c8e219e848497efd9398fe0732f5e9a1d5d1ffd8"
    }
   }
  }

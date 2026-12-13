@@ -99,7 +99,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -150,10 +150,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/nsemiarid/dist/nsemiarid.html": "7b0ce3dd6731400456d2c6f7d7cbbab201d176e4c0d322f030c4d287981bf9a8"
+    "biomes/nsemiarid/dist/nsemiarid.html": "fae29ff69422f4fc7fbc971aeb51835271f8a89cafbafd0a9ea6505223ab0635"
    },
    "outputs_raw": {
-    "biomes/nsemiarid/dist/nsemiarid.html": "7b0ce3dd6731400456d2c6f7d7cbbab201d176e4c0d322f030c4d287981bf9a8"
+    "biomes/nsemiarid/dist/nsemiarid.html": "fae29ff69422f4fc7fbc971aeb51835271f8a89cafbafd0a9ea6505223ab0635"
    }
   },
   "build.py --station high": {
@@ -270,7 +270,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -323,10 +323,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/nsemiarid/dist/nsemiarid-high.html": "711f58978c4fb2ca0ec8b9e2c59aedd8f923b73463a35d08dbd7685475b36365"
+    "biomes/nsemiarid/dist/nsemiarid-high.html": "0fcb0ee2d445f570df33f4e414cfbd51a42129b2f45f5c4695052117f4d0399b"
    },
    "outputs_raw": {
-    "biomes/nsemiarid/dist/nsemiarid-high.html": "711f58978c4fb2ca0ec8b9e2c59aedd8f923b73463a35d08dbd7685475b36365"
+    "biomes/nsemiarid/dist/nsemiarid-high.html": "0fcb0ee2d445f570df33f4e414cfbd51a42129b2f45f5c4695052117f4d0399b"
    }
   }
  }

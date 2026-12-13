@@ -84,7 +84,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -138,10 +138,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/highrift/dist/highrift.html": "299493d3cbffc610c927f408f144a86b2e2aab0409b34d6bbb6c63959926572e"
+    "biomes/highrift/dist/highrift.html": "906454c650de93b7ac9ecf89937c90dfd406fa4920e086082581a0d232ba51e9"
    },
    "outputs_raw": {
-    "biomes/highrift/dist/highrift.html": "299493d3cbffc610c927f408f144a86b2e2aab0409b34d6bbb6c63959926572e"
+    "biomes/highrift/dist/highrift.html": "906454c650de93b7ac9ecf89937c90dfd406fa4920e086082581a0d232ba51e9"
    }
   },
   "build.py --station coulee": {
@@ -229,7 +229,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -284,10 +284,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/highrift/dist/highrift-coulee.html": "2941afe0513b324da88be99307ee2bb6c83384e87a19fbed90bffd2d18365146"
+    "biomes/highrift/dist/highrift-coulee.html": "3c959be66758ae939da97c60f489b08042fcdb423048fe3920a4571b10855d3a"
    },
    "outputs_raw": {
-    "biomes/highrift/dist/highrift-coulee.html": "2941afe0513b324da88be99307ee2bb6c83384e87a19fbed90bffd2d18365146"
+    "biomes/highrift/dist/highrift-coulee.html": "3c959be66758ae939da97c60f489b08042fcdb423048fe3920a4571b10855d3a"
    }
   },
   "build.py --station gjar": {
@@ -375,7 +375,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -430,10 +430,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/highrift/dist/highrift-gjar.html": "ed42f88cbad22c592c177c9b3b3cdcce494cdd61fd8dd1691ec1b604cb3301fe"
+    "biomes/highrift/dist/highrift-gjar.html": "599ef142412057f6d8ef40e22520a4241e64ed85fae738cfea7118bb85b34ab5"
    },
    "outputs_raw": {
-    "biomes/highrift/dist/highrift-gjar.html": "ed42f88cbad22c592c177c9b3b3cdcce494cdd61fd8dd1691ec1b604cb3301fe"
+    "biomes/highrift/dist/highrift-gjar.html": "599ef142412057f6d8ef40e22520a4241e64ed85fae738cfea7118bb85b34ab5"
    }
   },
   "build.py --station mirror": {
@@ -526,7 +526,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -581,10 +581,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/highrift/dist/highrift-mirror.html": "f2b54709745a8e6a56262565ba915dd412d6f4704677e47d7435fa39d601df1b"
+    "biomes/highrift/dist/highrift-mirror.html": "38c1a5c18c35db35c7333e950920c92fc405dc86187557cd585b9e1912672ecc"
    },
    "outputs_raw": {
-    "biomes/highrift/dist/highrift-mirror.html": "f2b54709745a8e6a56262565ba915dd412d6f4704677e47d7435fa39d601df1b"
+    "biomes/highrift/dist/highrift-mirror.html": "38c1a5c18c35db35c7333e950920c92fc405dc86187557cd585b9e1912672ecc"
    }
   },
   "build.py --station wedge": {
@@ -670,7 +670,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -725,10 +725,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/highrift/dist/highrift-wedge.html": "79a5332cd3410253ecd38658ad4f0e5c3e3aa92599a15be95e10dd674a8149cb"
+    "biomes/highrift/dist/highrift-wedge.html": "b685a6e9a6e75b6aef101e9072978067aa5f8343bc27f746943e440cc498ec77"
    },
    "outputs_raw": {
-    "biomes/highrift/dist/highrift-wedge.html": "79a5332cd3410253ecd38658ad4f0e5c3e3aa92599a15be95e10dd674a8149cb"
+    "biomes/highrift/dist/highrift-wedge.html": "b685a6e9a6e75b6aef101e9072978067aa5f8343bc27f746943e440cc498ec77"
    }
   }
  }

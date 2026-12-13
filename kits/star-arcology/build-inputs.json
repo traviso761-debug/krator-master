@@ -38,7 +38,7 @@
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -48,6 +48,7 @@
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
+    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
@@ -105,6 +106,8 @@
     "kits/star-arcology/tex/turf.albedo.webp": "84990f5e8bda3a1a405688892b74993a22ebb3f01f5dfa9ce78607e1df1556db",
     "kits/star-arcology/tex/turf.normal.webp": "e0d45799aaf464e0645f43e41a503b75961f8c499316d0f3b98829ca522ae290",
     "kits/star-arcology/tex/turf.rough.webp": "7ab27243a689b989bfc2a0cf686afb9f68f446482d184696cc1d3e0c8aba9f2e",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
@@ -114,11 +117,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/star-arcology/dist/star-arcology.html": "1ba6e045adf19821ae65afca7fb82993626100248fcd65c15b5f987215bc5c81",
+    "kits/star-arcology/dist/star-arcology.html": "1b8cdebc1b23206017d43d4abd77a19e0029a17e2afb147cb26c29d876a52223",
     "kits/star-arcology/dist/star-arcology.tex.star-arcology.js": "dc12fd81fd13637603f0dc65a5e09fa96155a1a6a3eb8960874c4199f5760b0a"
    },
    "outputs_raw": {
-    "kits/star-arcology/dist/star-arcology.html": "1ba6e045adf19821ae65afca7fb82993626100248fcd65c15b5f987215bc5c81",
+    "kits/star-arcology/dist/star-arcology.html": "1b8cdebc1b23206017d43d4abd77a19e0029a17e2afb147cb26c29d876a52223",
     "kits/star-arcology/dist/star-arcology.tex.star-arcology.js": "dc12fd81fd13637603f0dc65a5e09fa96155a1a6a3eb8960874c4199f5760b0a"
    }
   }

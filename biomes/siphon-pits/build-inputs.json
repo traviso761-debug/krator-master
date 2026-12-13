@@ -97,7 +97,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -168,10 +168,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/siphon-pits/dist/siphon-pits.html": "bb87b515c4534e43b92adae07214071fad8e6dd82fe1be361599b29a0582670f"
+    "biomes/siphon-pits/dist/siphon-pits.html": "0629a243b1ac3de0184f517b67a7521a81c652f1eca623f07f8697fc30093c0f"
    },
    "outputs_raw": {
-    "biomes/siphon-pits/dist/siphon-pits.html": "bb87b515c4534e43b92adae07214071fad8e6dd82fe1be361599b29a0582670f"
+    "biomes/siphon-pits/dist/siphon-pits.html": "0629a243b1ac3de0184f517b67a7521a81c652f1eca623f07f8697fc30093c0f"
    }
   },
   "build.py --station arete": {
@@ -255,7 +255,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -322,10 +322,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/siphon-pits/dist/siphon-pits-arete.html": "89892312a06e7e4912c6b54aa85e82017bc6964d02aa17f4a5b71d75cf0f453c"
+    "biomes/siphon-pits/dist/siphon-pits-arete.html": "e14bcc94abe1b5e568b085b89970b41353d51d1e2a1573a9335724d8d51e1fed"
    },
    "outputs_raw": {
-    "biomes/siphon-pits/dist/siphon-pits-arete.html": "89892312a06e7e4912c6b54aa85e82017bc6964d02aa17f4a5b71d75cf0f453c"
+    "biomes/siphon-pits/dist/siphon-pits-arete.html": "e14bcc94abe1b5e568b085b89970b41353d51d1e2a1573a9335724d8d51e1fed"
    }
   },
   "build.py --station pitfloor": {
@@ -424,7 +424,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -495,10 +495,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/siphon-pits/dist/siphon-pits.html": "bb87b515c4534e43b92adae07214071fad8e6dd82fe1be361599b29a0582670f"
+    "biomes/siphon-pits/dist/siphon-pits.html": "0629a243b1ac3de0184f517b67a7521a81c652f1eca623f07f8697fc30093c0f"
    },
    "outputs_raw": {
-    "biomes/siphon-pits/dist/siphon-pits.html": "bb87b515c4534e43b92adae07214071fad8e6dd82fe1be361599b29a0582670f"
+    "biomes/siphon-pits/dist/siphon-pits.html": "0629a243b1ac3de0184f517b67a7521a81c652f1eca623f07f8697fc30093c0f"
    }
   },
   "build.py --station polynya": {
@@ -587,7 +587,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -660,10 +660,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/siphon-pits/dist/siphon-pits-polynya.html": "7543b614fd8d17bb5d0c3f774486a8e9782a194a41dd66c74630067c3e315d93"
+    "biomes/siphon-pits/dist/siphon-pits-polynya.html": "5ede1a9938d94cb3609a17b32a58bc4864d316239d0eea74a60935eab1dda8eb"
    },
    "outputs_raw": {
-    "biomes/siphon-pits/dist/siphon-pits-polynya.html": "7543b614fd8d17bb5d0c3f774486a8e9782a194a41dd66c74630067c3e315d93"
+    "biomes/siphon-pits/dist/siphon-pits-polynya.html": "5ede1a9938d94cb3609a17b32a58bc4864d316239d0eea74a60935eab1dda8eb"
    }
   },
   "build.py --station scarp": {
@@ -747,7 +747,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -814,10 +814,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/siphon-pits/dist/siphon-pits-scarp.html": "6d2c285a41461dfb586e0ec661db21b4bcc02f058a62ee5dd82779376ef20b71"
+    "biomes/siphon-pits/dist/siphon-pits-scarp.html": "12cbce92f7518b2db78af82cbc84231c0e8596ab306e28fde4def30d6534f4aa"
    },
    "outputs_raw": {
-    "biomes/siphon-pits/dist/siphon-pits-scarp.html": "6d2c285a41461dfb586e0ec661db21b4bcc02f058a62ee5dd82779376ef20b71"
+    "biomes/siphon-pits/dist/siphon-pits-scarp.html": "12cbce92f7518b2db78af82cbc84231c0e8596ab306e28fde4def30d6534f4aa"
    }
   },
   "build.py --station terraces": {
@@ -905,7 +905,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -976,10 +976,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/siphon-pits/dist/siphon-pits-terraces.html": "a98c6413ac44309d150e7c3250a5295af980298b2f96b3001f7c2a79c41a1729"
+    "biomes/siphon-pits/dist/siphon-pits-terraces.html": "933033678edafcc48fe0c557a3f531ca40b13eca1b0887c088f2071aa225d0d5"
    },
    "outputs_raw": {
-    "biomes/siphon-pits/dist/siphon-pits-terraces.html": "a98c6413ac44309d150e7c3250a5295af980298b2f96b3001f7c2a79c41a1729"
+    "biomes/siphon-pits/dist/siphon-pits-terraces.html": "933033678edafcc48fe0c557a3f531ca40b13eca1b0887c088f2071aa225d0d5"
    }
   }
  }

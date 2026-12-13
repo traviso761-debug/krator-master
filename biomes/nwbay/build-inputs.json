@@ -119,7 +119,7 @@
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
@@ -163,10 +163,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/nwbay/dist/nwbay.html": "7145880ee60ab5e4f8a69f71964c2b8eb8b9d655173eb57ca8e5a21289c395e6"
+    "biomes/nwbay/dist/nwbay.html": "2d9dd846a375e28b29cf709a319f3bf144033826a31a79455a5111314fec9793"
    },
    "outputs_raw": {
-    "biomes/nwbay/dist/nwbay.html": "7145880ee60ab5e4f8a69f71964c2b8eb8b9d655173eb57ca8e5a21289c395e6"
+    "biomes/nwbay/dist/nwbay.html": "2d9dd846a375e28b29cf709a319f3bf144033826a31a79455a5111314fec9793"
    }
   },
   "build.py --station caverns": {
@@ -292,7 +292,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
@@ -341,10 +341,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/nwbay/dist/nwbay-caverns.html": "db74e5c4a9cc764cdfa82fcf0f3dd2cb1f0055c038e962651eff84eb697db4f9"
+    "biomes/nwbay/dist/nwbay-caverns.html": "8dd283ef4e3ed71c729d3a8b499fbf827cf0fad8de68a4271af40cdab3e5b09e"
    },
    "outputs_raw": {
-    "biomes/nwbay/dist/nwbay-caverns.html": "db74e5c4a9cc764cdfa82fcf0f3dd2cb1f0055c038e962651eff84eb697db4f9"
+    "biomes/nwbay/dist/nwbay-caverns.html": "8dd283ef4e3ed71c729d3a8b499fbf827cf0fad8de68a4271af40cdab3e5b09e"
    }
   }
  }

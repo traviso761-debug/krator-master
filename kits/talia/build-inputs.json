@@ -31,7 +31,7 @@
     "core/hall/80-core-hall-chapter-draw.js": "ce4644f61a804b92d21ed6ae28633a94f336d87abff1698b4226f8f15f6488e2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/92k-host-keys.js": "d3eaefd605d5ac360f205e7628bba245fbcfcd518c8fc8d79d2743556143df06",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
@@ -77,7 +77,7 @@
     "kits/interiors/adapters/runtime-adapter.js": "5958f459962e0bfd8dde8490ec1b0bca3697dd3c86f9697b1c083cfe5f206a57",
     "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
     "kits/interiors/sets/iziz.js": "a1e4be119cf7c1fb3cabd62015844ba362d8162c28c08e7271e90f033bed7169",
-    "kits/interiors/sets/talia.js": "427956857a48f0f7744f2d678dc2d0ad264329e511276708d45f17d7227f26a9",
+    "kits/interiors/sets/talia.js": "d8a10d09c3800922c82100712452bbe9e59cb2389d87126c763fae29e02a1664",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "d01b328fd9eccaae3aa3dac5b7fbd04871cd3ab587be35af1515168a6bae162c",
     "kits/interiors/src/30-programs.js": "c76e2863358373c578312451aac5e5a8a50b6b512098a00573cca1d202f603dc",
@@ -94,7 +94,7 @@
     "kits/iziz-vernacular/extra/88g-iziz-graft-draw.js": "d3507da98381d9d32db6aac71652e44f2cc5cde39a36e356d8b6c3667d587f64",
     "kits/iziz-vernacular/extra/94h-vnh-hall-furnish.js": "3e4891fa1bb4fc531724e295b1794e369399a388dead2ca0a712ad176b0d72a2",
     "kits/iziz-vernacular/src/69b-vern-mat.js": "4026d092d3da80fdb0bad37c23f89b9b7a9ef3bd0a40bab9102d1843d94e8469",
-    "kits/iziz-vernacular/src/69c-vern-helpers.js": "fc766fae77146bc7d66d22cd9218e0ffb343c154bc26799e9bda11315e34d9cb",
+    "kits/iziz-vernacular/src/69c-vern-helpers.js": "04207a5dff292eced2eefb9c889e7a42c4252a42ca012d206244f8487e39f326",
     "kits/iziz-vernacular/src/69e-vern-hollow.js": "4fe31af9b4a5019fdc58397e2e1f786c7e4e66919fff51258d90973802b3b160",
     "kits/iziz-vernacular/src/69e5-iziz-openings.js": "951bf3c9679dcddc4275465c1b1f58b8bce43630e667aee5b7dd74a5008ac9c7",
     "kits/iziz-vernacular/src/69f-iziz-fixtures.js": "051a517813ef02267e3075f08614c43867cefc7b60f5d76bda211388c887c643",
@@ -465,7 +465,7 @@
     "core/tags": "cd6f040d0e4dc63956ba50d287f27cda97e471bfd15ee98f2638981d4f9e1127",
     "core/walk": "c2dba1d905c6546cc60841fa95b468a852915494776bd7eee35713cb4f48c648",
     "kits/catalog": "5141e3752fae96b33b0acd7d7f1bff627357af97761bf3933c1a0f4785f03d70",
-    "kits/interiors/sets": "36aa9f8dd54e2106b735689c8cb8c14e2aacf7f1faba0551769ed0c978679188",
+    "kits/interiors/sets": "caefa960e448b13a3a35586261c3639a69cf3f1480100907752a5c3e3e551571",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "kits/talia": "aafe8b781d537a1000cb0bd10be70bf989d4d98b34a034734189b02040155701",
     "kits/talia/src": "a82f492ceb8a0c972882c0d8160dae8655b8decf50fe971189371472239ac4fe",
@@ -484,22 +484,22 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/talia/build-manifest-keepwell.json": "a46b4095a91b854010495ec53d8928a6a60eea2512ff1cdec57e42a892b206b8",
-    "kits/talia/build-manifest-kit.json": "8638ab32635d36c0ba9e351fd3eb46350f1596509944ff3dfef5931e4179a39b",
+    "kits/talia/build-manifest-keepwell.json": "3b94e0dae9df42edf4517e63142deac008ae6548d0c5f2b2ac1887c2e66b1384",
+    "kits/talia/build-manifest-kit.json": "72cc406fbe7686ec88fde04d375bd104d4b0aa6233f0760b672bdfdf68ccd10a",
     "kits/talia/dist/iziz.tex.iziz-2.js": "67dde6d9eef09e6088163cf900dce234481e2e328627abaef2f63a7bc6d8d5ab",
     "kits/talia/dist/iziz.tex.iziz.js": "81e64b6b5b31ce55185134145b31d10ebbca2c4362c95072006bf1fbf9c22f23",
     "kits/talia/dist/iziz.tex.talia.js": "cc2a7f769d2ddc20007d54a852e70f30ed522e1fbecece63bf87fe1e300316cc",
-    "kits/talia/dist/keepwell.html": "4fc1f17d17cc32cee2f41bdaa0b58ac7b50243530dfee9f559670eb04db9e0cc",
-    "kits/talia/dist/talia.html": "fc47608df5e0368b5d6d8c3c3d6452777aba58f380091542ad9bee713cd4714b"
+    "kits/talia/dist/keepwell.html": "5ea3e03f6b33a5a401d66de3bb402c197cf42c9a62989eebe44e0b4db7e76b6c",
+    "kits/talia/dist/talia.html": "45c5b1c146dd2e6df8d5f36e1bae6791da26db2c771df345ef3a2e01125bc997"
    },
    "outputs_raw": {
-    "kits/talia/build-manifest-keepwell.json": "9e94234cc96ef45064b11eca8f520cb18e31b6222e4a5038b5aa9ab7e76a7820",
-    "kits/talia/build-manifest-kit.json": "bef03483e59f4855359066a84680908b4de2cbc67f7f0fc1b2a94d4b57dce73a",
+    "kits/talia/build-manifest-keepwell.json": "9b2582b32135560415c7df4d2f1acedda2ffba87afdd82009436d6268b67295b",
+    "kits/talia/build-manifest-kit.json": "9fca5921dc2b4dc7e2d85d8338206752da41699888d7520c9c1ae2274fcbd173",
     "kits/talia/dist/iziz.tex.iziz-2.js": "67dde6d9eef09e6088163cf900dce234481e2e328627abaef2f63a7bc6d8d5ab",
     "kits/talia/dist/iziz.tex.iziz.js": "81e64b6b5b31ce55185134145b31d10ebbca2c4362c95072006bf1fbf9c22f23",
     "kits/talia/dist/iziz.tex.talia.js": "cc2a7f769d2ddc20007d54a852e70f30ed522e1fbecece63bf87fe1e300316cc",
-    "kits/talia/dist/keepwell.html": "4fc1f17d17cc32cee2f41bdaa0b58ac7b50243530dfee9f559670eb04db9e0cc",
-    "kits/talia/dist/talia.html": "fc47608df5e0368b5d6d8c3c3d6452777aba58f380091542ad9bee713cd4714b"
+    "kits/talia/dist/keepwell.html": "5ea3e03f6b33a5a401d66de3bb402c197cf42c9a62989eebe44e0b4db7e76b6c",
+    "kits/talia/dist/talia.html": "45c5b1c146dd2e6df8d5f36e1bae6791da26db2c771df345ef3a2e01125bc997"
    }
   },
   "build.py --target keepwell": {
@@ -526,7 +526,7 @@
     "core/hall/80-core-hall-chapter-draw.js": "ce4644f61a804b92d21ed6ae28633a94f336d87abff1698b4226f8f15f6488e2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/92k-host-keys.js": "d3eaefd605d5ac360f205e7628bba245fbcfcd518c8fc8d79d2743556143df06",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
@@ -572,7 +572,7 @@
     "kits/interiors/adapters/runtime-adapter.js": "5958f459962e0bfd8dde8490ec1b0bca3697dd3c86f9697b1c083cfe5f206a57",
     "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
     "kits/interiors/sets/iziz.js": "a1e4be119cf7c1fb3cabd62015844ba362d8162c28c08e7271e90f033bed7169",
-    "kits/interiors/sets/talia.js": "427956857a48f0f7744f2d678dc2d0ad264329e511276708d45f17d7227f26a9",
+    "kits/interiors/sets/talia.js": "d8a10d09c3800922c82100712452bbe9e59cb2389d87126c763fae29e02a1664",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "d01b328fd9eccaae3aa3dac5b7fbd04871cd3ab587be35af1515168a6bae162c",
     "kits/interiors/src/30-programs.js": "c76e2863358373c578312451aac5e5a8a50b6b512098a00573cca1d202f603dc",
@@ -589,7 +589,7 @@
     "kits/iziz-vernacular/extra/88g-iziz-graft-draw.js": "d3507da98381d9d32db6aac71652e44f2cc5cde39a36e356d8b6c3667d587f64",
     "kits/iziz-vernacular/extra/94h-vnh-hall-furnish.js": "3e4891fa1bb4fc531724e295b1794e369399a388dead2ca0a712ad176b0d72a2",
     "kits/iziz-vernacular/src/69b-vern-mat.js": "4026d092d3da80fdb0bad37c23f89b9b7a9ef3bd0a40bab9102d1843d94e8469",
-    "kits/iziz-vernacular/src/69c-vern-helpers.js": "fc766fae77146bc7d66d22cd9218e0ffb343c154bc26799e9bda11315e34d9cb",
+    "kits/iziz-vernacular/src/69c-vern-helpers.js": "04207a5dff292eced2eefb9c889e7a42c4252a42ca012d206244f8487e39f326",
     "kits/iziz-vernacular/src/69e-vern-hollow.js": "4fe31af9b4a5019fdc58397e2e1f786c7e4e66919fff51258d90973802b3b160",
     "kits/iziz-vernacular/src/69e5-iziz-openings.js": "951bf3c9679dcddc4275465c1b1f58b8bce43630e667aee5b7dd74a5008ac9c7",
     "kits/iziz-vernacular/src/69f-iziz-fixtures.js": "051a517813ef02267e3075f08614c43867cefc7b60f5d76bda211388c887c643",
@@ -959,7 +959,7 @@
     "core/tags": "cd6f040d0e4dc63956ba50d287f27cda97e471bfd15ee98f2638981d4f9e1127",
     "core/walk": "c2dba1d905c6546cc60841fa95b468a852915494776bd7eee35713cb4f48c648",
     "kits/catalog": "5141e3752fae96b33b0acd7d7f1bff627357af97761bf3933c1a0f4785f03d70",
-    "kits/interiors/sets": "36aa9f8dd54e2106b735689c8cb8c14e2aacf7f1faba0551769ed0c978679188",
+    "kits/interiors/sets": "caefa960e448b13a3a35586261c3639a69cf3f1480100907752a5c3e3e551571",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "kits/talia": "f35bdba322fa8c6b92146350cce00c21247aa14f35cfc7a0ca822999d0d48c77",
     "kits/talia/src": "a82f492ceb8a0c972882c0d8160dae8655b8decf50fe971189371472239ac4fe",
@@ -978,18 +978,18 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/talia/build-manifest-keepwell.json": "a46b4095a91b854010495ec53d8928a6a60eea2512ff1cdec57e42a892b206b8",
+    "kits/talia/build-manifest-keepwell.json": "3b94e0dae9df42edf4517e63142deac008ae6548d0c5f2b2ac1887c2e66b1384",
     "kits/talia/dist/iziz.tex.iziz-2.js": "67dde6d9eef09e6088163cf900dce234481e2e328627abaef2f63a7bc6d8d5ab",
     "kits/talia/dist/iziz.tex.iziz.js": "81e64b6b5b31ce55185134145b31d10ebbca2c4362c95072006bf1fbf9c22f23",
     "kits/talia/dist/iziz.tex.talia.js": "cc2a7f769d2ddc20007d54a852e70f30ed522e1fbecece63bf87fe1e300316cc",
-    "kits/talia/dist/keepwell.html": "4fc1f17d17cc32cee2f41bdaa0b58ac7b50243530dfee9f559670eb04db9e0cc"
+    "kits/talia/dist/keepwell.html": "5ea3e03f6b33a5a401d66de3bb402c197cf42c9a62989eebe44e0b4db7e76b6c"
    },
    "outputs_raw": {
-    "kits/talia/build-manifest-keepwell.json": "9e94234cc96ef45064b11eca8f520cb18e31b6222e4a5038b5aa9ab7e76a7820",
+    "kits/talia/build-manifest-keepwell.json": "9b2582b32135560415c7df4d2f1acedda2ffba87afdd82009436d6268b67295b",
     "kits/talia/dist/iziz.tex.iziz-2.js": "67dde6d9eef09e6088163cf900dce234481e2e328627abaef2f63a7bc6d8d5ab",
     "kits/talia/dist/iziz.tex.iziz.js": "81e64b6b5b31ce55185134145b31d10ebbca2c4362c95072006bf1fbf9c22f23",
     "kits/talia/dist/iziz.tex.talia.js": "cc2a7f769d2ddc20007d54a852e70f30ed522e1fbecece63bf87fe1e300316cc",
-    "kits/talia/dist/keepwell.html": "4fc1f17d17cc32cee2f41bdaa0b58ac7b50243530dfee9f559670eb04db9e0cc"
+    "kits/talia/dist/keepwell.html": "5ea3e03f6b33a5a401d66de3bb402c197cf42c9a62989eebe44e0b4db7e76b6c"
    }
   }
  }

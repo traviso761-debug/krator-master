@@ -93,7 +93,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -147,10 +147,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ebadlands/dist/ebadlands.html": "052cd89289d4237401483502ec90272d0b63cbb5e508f17b8c9b5aecddcc4a5e"
+    "biomes/ebadlands/dist/ebadlands.html": "2c0526d2ad596f1f109fcec41020830df33098b0a31afb6424c9fa32852aa8a2"
    },
    "outputs_raw": {
-    "biomes/ebadlands/dist/ebadlands.html": "052cd89289d4237401483502ec90272d0b63cbb5e508f17b8c9b5aecddcc4a5e"
+    "biomes/ebadlands/dist/ebadlands.html": "2c0526d2ad596f1f109fcec41020830df33098b0a31afb6424c9fa32852aa8a2"
    }
   },
   "build.py --station canyons": {
@@ -240,7 +240,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -295,10 +295,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ebadlands/dist/ebadlands-canyons.html": "99f6a33d5c459171e68aac880390235bef9dd0c3a94a56cf381336b858d76ed9"
+    "biomes/ebadlands/dist/ebadlands-canyons.html": "cff19cc877dfdb324a712dc605bebdc561852c42fb8870bb9d82dae178d0f5f7"
    },
    "outputs_raw": {
-    "biomes/ebadlands/dist/ebadlands-canyons.html": "99f6a33d5c459171e68aac880390235bef9dd0c3a94a56cf381336b858d76ed9"
+    "biomes/ebadlands/dist/ebadlands-canyons.html": "cff19cc877dfdb324a712dc605bebdc561852c42fb8870bb9d82dae178d0f5f7"
    }
   },
   "build.py --station montane": {
@@ -387,7 +387,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -442,10 +442,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ebadlands/dist/ebadlands-montane.html": "984af39307aefb7ff3b87736eaf97e03c3a7cca5b85a781dce9c62e5105b82e3"
+    "biomes/ebadlands/dist/ebadlands-montane.html": "37f6d6f5fa8034dbb92fa7024f4a92eb99e5b8e7a2156627428f9cfe3ae5a41f"
    },
    "outputs_raw": {
-    "biomes/ebadlands/dist/ebadlands-montane.html": "984af39307aefb7ff3b87736eaf97e03c3a7cca5b85a781dce9c62e5105b82e3"
+    "biomes/ebadlands/dist/ebadlands-montane.html": "37f6d6f5fa8034dbb92fa7024f4a92eb99e5b8e7a2156627428f9cfe3ae5a41f"
    }
   },
   "build.py --station tundra": {
@@ -528,7 +528,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -583,10 +583,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ebadlands/dist/ebadlands-tundra.html": "5504aa0f8755e044e7728f4e814d291db64fe077b8f400c020a865a0fd776b52"
+    "biomes/ebadlands/dist/ebadlands-tundra.html": "82158976fdf4b09ebac632d404039640fd651e2626c64db75e538d508e33c643"
    },
    "outputs_raw": {
-    "biomes/ebadlands/dist/ebadlands-tundra.html": "5504aa0f8755e044e7728f4e814d291db64fe077b8f400c020a865a0fd776b52"
+    "biomes/ebadlands/dist/ebadlands-tundra.html": "82158976fdf4b09ebac632d404039640fd651e2626c64db75e538d508e33c643"
    }
   },
   "build.py --station waste": {
@@ -680,7 +680,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -735,10 +735,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ebadlands/dist/ebadlands-waste.html": "843a815ed7c98f6080f98f5923e2b23bc4fe4a76fb26e67e0c80548e1544f4e6"
+    "biomes/ebadlands/dist/ebadlands-waste.html": "a0919557912217980ebc239c5790e136771dc79b220c2745abcbd30a6e5f48a6"
    },
    "outputs_raw": {
-    "biomes/ebadlands/dist/ebadlands-waste.html": "843a815ed7c98f6080f98f5923e2b23bc4fe4a76fb26e67e0c80548e1544f4e6"
+    "biomes/ebadlands/dist/ebadlands-waste.html": "a0919557912217980ebc239c5790e136771dc79b220c2745abcbd30a6e5f48a6"
    }
   }
  }

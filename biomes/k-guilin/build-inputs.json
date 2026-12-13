@@ -124,7 +124,7 @@
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -171,12 +171,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/k-guilin/dist/k-guilin.html": "9d646576d9d436f1d59469a64e16059fdd4c4848f14618fc0be8b3f9328177b0",
+    "biomes/k-guilin/dist/k-guilin.html": "54f5a5ddbd8d8d7d2b4b9ee5e5bc09023a200f8d3761b84d1cbc6bd5a87c7b2a",
     "biomes/k-guilin/dist/k-guilin.tex.kguilin.js": "8ad6dc81aa12c9397c2867f8404fd516ecbf9a62d8ff30890f4b82a112959776",
     "biomes/k-guilin/dist/k-guilin.tex.nwbay.js": "b27d1366db91a139afc5b7f6401bcee4624fdfee69d43d7e5a13ba0052589aae"
    },
    "outputs_raw": {
-    "biomes/k-guilin/dist/k-guilin.html": "9d646576d9d436f1d59469a64e16059fdd4c4848f14618fc0be8b3f9328177b0",
+    "biomes/k-guilin/dist/k-guilin.html": "54f5a5ddbd8d8d7d2b4b9ee5e5bc09023a200f8d3761b84d1cbc6bd5a87c7b2a",
     "biomes/k-guilin/dist/k-guilin.tex.kguilin.js": "8ad6dc81aa12c9397c2867f8404fd516ecbf9a62d8ff30890f4b82a112959776",
     "biomes/k-guilin/dist/k-guilin.tex.nwbay.js": "b27d1366db91a139afc5b7f6401bcee4624fdfee69d43d7e5a13ba0052589aae"
    }

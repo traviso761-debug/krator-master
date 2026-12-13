@@ -98,7 +98,7 @@
     "core/hamlet/30-hamlet-village.js": "e3c870bf0262903fdfd702bbf6be45dc9ac7993b4922c65a035428e09dee39c7",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/92k-host-keys.js": "d3eaefd605d5ac360f205e7628bba245fbcfcd518c8fc8d79d2743556143df06",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
@@ -515,8 +515,8 @@
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/kit_pack.py": "f1d0f8fae73f359b52d6cda722ad4924efefd66fc0c21f1a7421b35751e12ef8",
-    "tools/skipped_kits_sealers.py": "7ee41fc8be540664cd88555284106c2dcb4768606ba94801b1b4902174fac05c"
+    "tools/kit_pack.py": "5d5422fd0b5b08f4e79b509cd77669fdc7fa5520bf4e86853da614d5e2b24efc",
+    "tools/skipped_kits_sealers.py": "ff4391ac1769f997b2c9903170c166fed6df24970ae84cd3dafbb95faa103929"
    },
    "listings": {
     "core/atmos": "2670157232c499822affa33cde36bdaacced6abe2f74ebe41e47851350b35fec",
@@ -533,21 +533,21 @@
     "core/walk/box": "640d3e2f0368a531fc4c1f0be0fdca8de1f41b5e2f176112f6212377ea41494d",
     "core/water": "467f37df8b9afafb275b618cb910ad2f0444a793d3ca72efce36d0fe96eb855a",
     "kits/catalog": "5141e3752fae96b33b0acd7d7f1bff627357af97761bf3933c1a0f4785f03d70",
-    "kits/interiors/sets": "36aa9f8dd54e2106b735689c8cb8c14e2aacf7f1faba0551769ed0c978679188",
+    "kits/interiors/sets": "caefa960e448b13a3a35586261c3639a69cf3f1480100907752a5c3e3e551571",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "settlements/mirabilis": "c4e14b54aefbdc77682753a904bcae8b5ea92415e753840804a423521c1ecf4b",
     "settlements/mirabilis/src": "40c0548d210f36e172b2b6ccd641d3be705e7ed2f23f4e2ce7ed9ea2f35daad2"
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/mirabilis/build-manifest.json": "be89c40391e7271d3f75f233b05ce265dad12952b715b0181085af79ded558a7",
-    "settlements/mirabilis/dist/mirabilis.html": "3b1082fd42d9fc2ea3ee4353c11fe3482566c27240a036147082aa51bb7e0c66",
+    "settlements/mirabilis/build-manifest.json": "5093d85b49503eb9e76ac3becb84d3220e5ef09c4b82bbbab36bcca2584f584d",
+    "settlements/mirabilis/dist/mirabilis.html": "e47a5bbaef5b5891aab0dfdf17f0e0d201f761c7da05ef1b3fdb1a32100bd32c",
     "settlements/mirabilis/dist/mirabilis.tex.hayrant-2.js": "81e0957b24714bd0e2bb9aba641ab91e329fa4d5e5d3d8ada6f8842fb06cbc44",
     "settlements/mirabilis/dist/mirabilis.tex.hayrant.js": "baa5e6f2fddad6eb17929e08ce9689a9508cf847f1ea05815e58e4fafb9c5e5a"
    },
    "outputs_raw": {
-    "settlements/mirabilis/build-manifest.json": "be89c40391e7271d3f75f233b05ce265dad12952b715b0181085af79ded558a7",
-    "settlements/mirabilis/dist/mirabilis.html": "3b1082fd42d9fc2ea3ee4353c11fe3482566c27240a036147082aa51bb7e0c66",
+    "settlements/mirabilis/build-manifest.json": "5093d85b49503eb9e76ac3becb84d3220e5ef09c4b82bbbab36bcca2584f584d",
+    "settlements/mirabilis/dist/mirabilis.html": "e47a5bbaef5b5891aab0dfdf17f0e0d201f761c7da05ef1b3fdb1a32100bd32c",
     "settlements/mirabilis/dist/mirabilis.tex.hayrant-2.js": "81e0957b24714bd0e2bb9aba641ab91e329fa4d5e5d3d8ada6f8842fb06cbc44",
     "settlements/mirabilis/dist/mirabilis.tex.hayrant.js": "baa5e6f2fddad6eb17929e08ce9689a9508cf847f1ea05815e58e4fafb9c5e5a"
    }

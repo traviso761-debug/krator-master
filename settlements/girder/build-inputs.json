@@ -38,7 +38,7 @@
     "core/furnish/53-core-furnish-host.js": "81927a949cd6d0e5b9da71bfb6b6f4c1d7e6add5e1606b08b0b8a199d5633aea",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/92k-host-keys.js": "d3eaefd605d5ac360f205e7628bba245fbcfcd518c8fc8d79d2743556143df06",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
@@ -291,21 +291,21 @@
     "core/walk": "c2dba1d905c6546cc60841fa95b468a852915494776bd7eee35713cb4f48c648",
     "core/water": "467f37df8b9afafb275b618cb910ad2f0444a793d3ca72efce36d0fe96eb855a",
     "kits/catalog": "5141e3752fae96b33b0acd7d7f1bff627357af97761bf3933c1a0f4785f03d70",
-    "kits/interiors/sets": "36aa9f8dd54e2106b735689c8cb8c14e2aacf7f1faba0551769ed0c978679188",
+    "kits/interiors/sets": "caefa960e448b13a3a35586261c3639a69cf3f1480100907752a5c3e3e551571",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "settlements/girder": "2a01e91d378eddccfd4a4d31e8adaf889617e2101b9a1b846bf0d27a80341937",
     "settlements/girder/src": "a8e98fde79cb0ae6f992a7b644d7cba0118fcd164608848042c72dab01905afb"
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/girder/build-manifest.json": "f0f610cb102a75a548589dd70b0933a9ec378caf310ccb9281c8eaf08d5d650d",
-    "settlements/girder/girder.html": "92fa1ffbb00879b6e617a311c9bd36b19196d0a5566aa4e74588f51d01a3d7d7",
+    "settlements/girder/build-manifest.json": "ae96d8b31c92309071c9adc4c4b52f34b81c156d3986124fc835d88fce1b45fb",
+    "settlements/girder/girder.html": "df73ca58ca64afb1c2f1eaeb48048c68fe77d9fd7b69fe77720b72083a40f978",
     "settlements/girder/girder.tex.girder-2.js": "cedd39d3ce85526bc37f6f86fc997c823d2b32e7f1f2453d223cb6439c10a14d",
     "settlements/girder/girder.tex.girder.js": "29e06cdc13d0c29b626cf91029e60feae6a357b3a6bd399b0deeca3f526cd047"
    },
    "outputs_raw": {
-    "settlements/girder/build-manifest.json": "73f9713d3a925c1e69bc2357d79bab144717784b4a377ebbca20b44abc3b36dd",
-    "settlements/girder/girder.html": "92fa1ffbb00879b6e617a311c9bd36b19196d0a5566aa4e74588f51d01a3d7d7",
+    "settlements/girder/build-manifest.json": "cdaa7a8e747f4da76b67e87ca9e9aa9d6a8bb304a3790d271c00661cde5b2a74",
+    "settlements/girder/girder.html": "df73ca58ca64afb1c2f1eaeb48048c68fe77d9fd7b69fe77720b72083a40f978",
     "settlements/girder/girder.tex.girder-2.js": "cedd39d3ce85526bc37f6f86fc997c823d2b32e7f1f2453d223cb6439c10a14d",
     "settlements/girder/girder.tex.girder.js": "29e06cdc13d0c29b626cf91029e60feae6a357b3a6bd399b0deeca3f526cd047"
    }

@@ -116,7 +116,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -166,12 +166,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/seouterwall/dist/seouterwall.html": "f261163a2e6835d18aa7e6fc5d236e59983e271241b3bc1d86c077f67a14b418",
+    "biomes/seouterwall/dist/seouterwall.html": "fbcf1cdecc90ab670eeeea2b0b8c7e499b2fa5be94092511f1e30cf6981f1a6e",
     "biomes/seouterwall/dist/seouterwall.tex.nwouterwall.js": "b476c1c0f8820b7b4e5eea6c7d34813eae2d76c27f0c8deae23a3a7d6e2c0436",
     "biomes/seouterwall/dist/seouterwall.tex.seouterwall.js": "0bdd0f2e1b99fafa48d838e7be73f98918023f671af412e95d012aee7c15f636"
    },
    "outputs_raw": {
-    "biomes/seouterwall/dist/seouterwall.html": "f261163a2e6835d18aa7e6fc5d236e59983e271241b3bc1d86c077f67a14b418",
+    "biomes/seouterwall/dist/seouterwall.html": "fbcf1cdecc90ab670eeeea2b0b8c7e499b2fa5be94092511f1e30cf6981f1a6e",
     "biomes/seouterwall/dist/seouterwall.tex.nwouterwall.js": "b476c1c0f8820b7b4e5eea6c7d34813eae2d76c27f0c8deae23a3a7d6e2c0436",
     "biomes/seouterwall/dist/seouterwall.tex.seouterwall.js": "0bdd0f2e1b99fafa48d838e7be73f98918023f671af412e95d012aee7c15f636"
    }
@@ -279,7 +279,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -336,13 +336,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/seouterwall/dist/seouterwall-ambertarn.html": "362a6a17cb50ec09cf07771a84a953e4a7c8ea8c327a5955eae202a520b641dd",
+    "biomes/seouterwall/dist/seouterwall-ambertarn.html": "23c42f98cf646d3e2d38ef7723150fb53a9647613216ed8709debca25c44bae1",
     "biomes/seouterwall/dist/seouterwall-ambertarn.tex.hearths.js": "26f47d8655c38ca0827237b1ad33e0dd4c1bdc0b253706fd26c7f544de5a6860",
     "biomes/seouterwall/dist/seouterwall-ambertarn.tex.nwouterwall.js": "06b0422b13600e4a6f7444d47c870f0629795c18a6601cec0b4c044ab3d2c3dd",
     "biomes/seouterwall/dist/seouterwall-ambertarn.tex.seouterwall.js": "3b790e08e0d9e44e7cd774f7692f310023087a5247f33655a8b6952c0fb48407"
    },
    "outputs_raw": {
-    "biomes/seouterwall/dist/seouterwall-ambertarn.html": "362a6a17cb50ec09cf07771a84a953e4a7c8ea8c327a5955eae202a520b641dd",
+    "biomes/seouterwall/dist/seouterwall-ambertarn.html": "23c42f98cf646d3e2d38ef7723150fb53a9647613216ed8709debca25c44bae1",
     "biomes/seouterwall/dist/seouterwall-ambertarn.tex.hearths.js": "26f47d8655c38ca0827237b1ad33e0dd4c1bdc0b253706fd26c7f544de5a6860",
     "biomes/seouterwall/dist/seouterwall-ambertarn.tex.nwouterwall.js": "06b0422b13600e4a6f7444d47c870f0629795c18a6601cec0b4c044ab3d2c3dd",
     "biomes/seouterwall/dist/seouterwall-ambertarn.tex.seouterwall.js": "3b790e08e0d9e44e7cd774f7692f310023087a5247f33655a8b6952c0fb48407"
@@ -461,7 +461,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -513,12 +513,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/seouterwall/dist/seouterwall-coppertarn.html": "6bce0b080db9506dd35a1745cd2f0aa6435192880ea8e81352c57efaf10aa8eb",
+    "biomes/seouterwall/dist/seouterwall-coppertarn.html": "73783c10263db29403e782098cb8d572b63818e02cd96ed045d592e13721c32c",
     "biomes/seouterwall/dist/seouterwall-coppertarn.tex.nwouterwall.js": "0ee1e50122f508dd31bf6f989112e14b58f4fd02a046295d73a06a5ae74bc46a",
     "biomes/seouterwall/dist/seouterwall-coppertarn.tex.seouterwall.js": "588dd46daefb3e40c0d460cb0a5d661d48390c0dabb55afd89d1bd25b72fa502"
    },
    "outputs_raw": {
-    "biomes/seouterwall/dist/seouterwall-coppertarn.html": "6bce0b080db9506dd35a1745cd2f0aa6435192880ea8e81352c57efaf10aa8eb",
+    "biomes/seouterwall/dist/seouterwall-coppertarn.html": "73783c10263db29403e782098cb8d572b63818e02cd96ed045d592e13721c32c",
     "biomes/seouterwall/dist/seouterwall-coppertarn.tex.nwouterwall.js": "0ee1e50122f508dd31bf6f989112e14b58f4fd02a046295d73a06a5ae74bc46a",
     "biomes/seouterwall/dist/seouterwall-coppertarn.tex.seouterwall.js": "588dd46daefb3e40c0d460cb0a5d661d48390c0dabb55afd89d1bd25b72fa502"
    }
@@ -636,7 +636,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -688,12 +688,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/seouterwall/dist/seouterwall-gatetarn.html": "2301d4537d24a7d1c8f16e0ec77c4f258ac8c94decac6983a3ad2d52ffaa5239",
+    "biomes/seouterwall/dist/seouterwall-gatetarn.html": "58241052276b1249d9a02a12216629946927fa3f9cd2c7671aeefb9113cf0e97",
     "biomes/seouterwall/dist/seouterwall-gatetarn.tex.nwouterwall.js": "af2d0aa5e8de4135460fce9e4f7e12ee3816d4e901410a809b796736e0f4e066",
     "biomes/seouterwall/dist/seouterwall-gatetarn.tex.seouterwall.js": "38bfb5f78459e60fb9a4ed89c5f06b448964578bce72c31deb7ef9c9c16e37bf"
    },
    "outputs_raw": {
-    "biomes/seouterwall/dist/seouterwall-gatetarn.html": "2301d4537d24a7d1c8f16e0ec77c4f258ac8c94decac6983a3ad2d52ffaa5239",
+    "biomes/seouterwall/dist/seouterwall-gatetarn.html": "58241052276b1249d9a02a12216629946927fa3f9cd2c7671aeefb9113cf0e97",
     "biomes/seouterwall/dist/seouterwall-gatetarn.tex.nwouterwall.js": "af2d0aa5e8de4135460fce9e4f7e12ee3816d4e901410a809b796736e0f4e066",
     "biomes/seouterwall/dist/seouterwall-gatetarn.tex.seouterwall.js": "38bfb5f78459e60fb9a4ed89c5f06b448964578bce72c31deb7ef9c9c16e37bf"
    }
@@ -811,7 +811,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -863,12 +863,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/seouterwall/dist/seouterwall-jadecrest.html": "eca520e973f891a482c3c4f9ee001b069a51424921610ba5beb647eba376e230",
+    "biomes/seouterwall/dist/seouterwall-jadecrest.html": "f1fa41d0d96b6cc58a962f7bd1003597ee5a2b12c9390668c1de81ff5c299a16",
     "biomes/seouterwall/dist/seouterwall-jadecrest.tex.nwouterwall.js": "a2b5acddcb19b89cadbb8b7afee205ea7d02eb956b4551ddd0444a1890e703d6",
     "biomes/seouterwall/dist/seouterwall-jadecrest.tex.seouterwall.js": "1f9c27051a8302ae0151e50a09c385ce4e85c011c3acb99302753bd4dccac0e4"
    },
    "outputs_raw": {
-    "biomes/seouterwall/dist/seouterwall-jadecrest.html": "eca520e973f891a482c3c4f9ee001b069a51424921610ba5beb647eba376e230",
+    "biomes/seouterwall/dist/seouterwall-jadecrest.html": "f1fa41d0d96b6cc58a962f7bd1003597ee5a2b12c9390668c1de81ff5c299a16",
     "biomes/seouterwall/dist/seouterwall-jadecrest.tex.nwouterwall.js": "a2b5acddcb19b89cadbb8b7afee205ea7d02eb956b4551ddd0444a1890e703d6",
     "biomes/seouterwall/dist/seouterwall-jadecrest.tex.seouterwall.js": "1f9c27051a8302ae0151e50a09c385ce4e85c011c3acb99302753bd4dccac0e4"
    }
@@ -973,7 +973,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -1025,12 +1025,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/seouterwall/dist/seouterwall-mirrorscarp.html": "09f878b7e512624fc0e87b91720e2e8c4e78c72171380b79bfa168ba2f4ad437",
+    "biomes/seouterwall/dist/seouterwall-mirrorscarp.html": "9acefa8689e4097c7059688bc3f627adea4bc17d1a2165cc5261104138731e45",
     "biomes/seouterwall/dist/seouterwall-mirrorscarp.tex.nwouterwall.js": "3d8ec06083896ff5587977e2842579dccc4ac9c5a0c8b36228c0911f82ab3f3b",
     "biomes/seouterwall/dist/seouterwall-mirrorscarp.tex.seouterwall.js": "cebac60c05490915064057d4a282fc8ea829aba0d4be31e076cacbe14affdcef"
    },
    "outputs_raw": {
-    "biomes/seouterwall/dist/seouterwall-mirrorscarp.html": "09f878b7e512624fc0e87b91720e2e8c4e78c72171380b79bfa168ba2f4ad437",
+    "biomes/seouterwall/dist/seouterwall-mirrorscarp.html": "9acefa8689e4097c7059688bc3f627adea4bc17d1a2165cc5261104138731e45",
     "biomes/seouterwall/dist/seouterwall-mirrorscarp.tex.nwouterwall.js": "3d8ec06083896ff5587977e2842579dccc4ac9c5a0c8b36228c0911f82ab3f3b",
     "biomes/seouterwall/dist/seouterwall-mirrorscarp.tex.seouterwall.js": "cebac60c05490915064057d4a282fc8ea829aba0d4be31e076cacbe14affdcef"
    }

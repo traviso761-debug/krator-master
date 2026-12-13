@@ -133,7 +133,7 @@
     "core/furnish/53-core-furnish-host.js": "81927a949cd6d0e5b9da71bfb6b6f4c1d7e6add5e1606b08b0b8a199d5633aea",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/92k-host-keys.js": "d3eaefd605d5ac360f205e7628bba245fbcfcd518c8fc8d79d2743556143df06",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
@@ -520,14 +520,14 @@
    },
    "listings": {
     "kits/catalog": "5141e3752fae96b33b0acd7d7f1bff627357af97761bf3933c1a0f4785f03d70",
-    "kits/interiors/sets": "36aa9f8dd54e2106b735689c8cb8c14e2aacf7f1faba0551769ed0c978679188",
+    "kits/interiors/sets": "caefa960e448b13a3a35586261c3639a69cf3f1480100907752a5c3e3e551571",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "settlements/pinnacle-rock/dist": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "settlements/pinnacle-rock/src": "a07a53062d369a8a1519bc7dcddd31a357cd2d0d2df8481370522ec648940c8e"
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/pinnacle-rock/dist/pinnacle-rock.html": "b414c380c22aeaedd2a010d1551ecee9f52e3d5a14061e406b4bb3477cc7c63c",
+    "settlements/pinnacle-rock/dist/pinnacle-rock.html": "6843a0ccace16b45ff46aa0aafacf090a681acecee8ac5939e0883c23d1aaff2",
     "settlements/pinnacle-rock/dist/pinnacle-rock.tex.beast-riders.js": "ba87aef1cf1c51eb601318f643fb9e204a33a6f46fb9b2f38acc54c6a88e477c",
     "settlements/pinnacle-rock/dist/pinnacle-rock.tex.brtowns.js": "1c05cb86e892336001e73233ab864afc8453424d5f31db5d94a6e81458f891f8",
     "settlements/pinnacle-rock/dist/pinnacle-rock.tex.girder.js": "d37e29202d2809065b0e74dc9fb7e4c33bd1aef3e0998d7c667bdfdcaf213d3b",
@@ -536,7 +536,7 @@
     "settlements/pinnacle-rock/dist/pinnacle-rock.tex.necanyons.js": "efda3cf54395f7702b15c467291755ec2064b8a416f1e2cf35d85ca8fea4c8e0"
    },
    "outputs_raw": {
-    "settlements/pinnacle-rock/dist/pinnacle-rock.html": "b414c380c22aeaedd2a010d1551ecee9f52e3d5a14061e406b4bb3477cc7c63c",
+    "settlements/pinnacle-rock/dist/pinnacle-rock.html": "6843a0ccace16b45ff46aa0aafacf090a681acecee8ac5939e0883c23d1aaff2",
     "settlements/pinnacle-rock/dist/pinnacle-rock.tex.beast-riders.js": "ba87aef1cf1c51eb601318f643fb9e204a33a6f46fb9b2f38acc54c6a88e477c",
     "settlements/pinnacle-rock/dist/pinnacle-rock.tex.brtowns.js": "1c05cb86e892336001e73233ab864afc8453424d5f31db5d94a6e81458f891f8",
     "settlements/pinnacle-rock/dist/pinnacle-rock.tex.girder.js": "d37e29202d2809065b0e74dc9fb7e4c33bd1aef3e0998d7c667bdfdcaf213d3b",

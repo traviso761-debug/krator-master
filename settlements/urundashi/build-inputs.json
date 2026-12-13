@@ -115,7 +115,7 @@
     "core/hamlet/shumari/25-hamlet-shumari.js": "fae84574267fdaccb3304563efff2f3767ece0da9b5d24f8c8a0767166fe58c5",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/92k-host-keys.js": "d3eaefd605d5ac360f205e7628bba245fbcfcd518c8fc8d79d2743556143df06",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
@@ -389,22 +389,22 @@
     "core/walk": "c2dba1d905c6546cc60841fa95b468a852915494776bd7eee35713cb4f48c648",
     "core/walk/box": "640d3e2f0368a531fc4c1f0be0fdca8de1f41b5e2f176112f6212377ea41494d",
     "kits/catalog": "5141e3752fae96b33b0acd7d7f1bff627357af97761bf3933c1a0f4785f03d70",
-    "kits/interiors/sets": "36aa9f8dd54e2106b735689c8cb8c14e2aacf7f1faba0551769ed0c978679188",
+    "kits/interiors/sets": "caefa960e448b13a3a35586261c3639a69cf3f1480100907752a5c3e3e551571",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "settlements/urundashi/dist": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "settlements/urundashi/src": "b507618eb4c111b4624c902960116dbc97d8491a8fa5731b8dcf107e75ca9f10"
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/urundashi/build-manifest.json": "ce1beb60822aca0b141fee93d9e520360d3d7ec843d280b1778577a1eefeb6e2",
-    "settlements/urundashi/dist/urundashi.html": "215cca3f664d8c0de362048b3caa6b59890da6f3624be170f90db3dab16cd0c7",
+    "settlements/urundashi/build-manifest.json": "1f176e2810520fdd3eec2cd351c742de86e3fd03dea31135892ead8025b5cb5d",
+    "settlements/urundashi/dist/urundashi.html": "d47226bed8f80acd1b8028cefdb139ac0092a22d551df41620fbbe08ceb4b183",
     "settlements/urundashi/dist/urundashi.tex.construction.js": "bb7f662d106a5feba4b98816eb87cabedb3a351f7d1cc0517739c3d3a73d180f",
     "settlements/urundashi/dist/urundashi.tex.shigh.js": "9af739b3b0ac7ca6f880efb93d835e8c998a22f431fc0ee635e128eceb0549da",
     "settlements/urundashi/dist/urundashi.tex.shumari.js": "69970ceda505fc0d8b7a24731c0e538c0d103db16aad538148d2b72cd7b1fc90"
    },
    "outputs_raw": {
-    "settlements/urundashi/build-manifest.json": "ce1beb60822aca0b141fee93d9e520360d3d7ec843d280b1778577a1eefeb6e2",
-    "settlements/urundashi/dist/urundashi.html": "215cca3f664d8c0de362048b3caa6b59890da6f3624be170f90db3dab16cd0c7",
+    "settlements/urundashi/build-manifest.json": "1f176e2810520fdd3eec2cd351c742de86e3fd03dea31135892ead8025b5cb5d",
+    "settlements/urundashi/dist/urundashi.html": "d47226bed8f80acd1b8028cefdb139ac0092a22d551df41620fbbe08ceb4b183",
     "settlements/urundashi/dist/urundashi.tex.construction.js": "bb7f662d106a5feba4b98816eb87cabedb3a351f7d1cc0517739c3d3a73d180f",
     "settlements/urundashi/dist/urundashi.tex.shigh.js": "9af739b3b0ac7ca6f880efb93d835e8c998a22f431fc0ee635e128eceb0549da",
     "settlements/urundashi/dist/urundashi.tex.shumari.js": "69970ceda505fc0d8b7a24731c0e538c0d103db16aad538148d2b72cd7b1fc90"

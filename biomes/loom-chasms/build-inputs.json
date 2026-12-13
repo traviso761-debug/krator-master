@@ -103,7 +103,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -165,10 +165,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/loom-chasms/dist/loom-chasms.html": "5f8e1b016332e7ef388231afeef18731957274d5e04c67cf8322819d129bb3ec"
+    "biomes/loom-chasms/dist/loom-chasms.html": "479c002d2ffbe5ae9b229b1d1405cf6c32379b7a551f5f0f0d0e25026b160993"
    },
    "outputs_raw": {
-    "biomes/loom-chasms/dist/loom-chasms.html": "5f8e1b016332e7ef388231afeef18731957274d5e04c67cf8322819d129bb3ec"
+    "biomes/loom-chasms/dist/loom-chasms.html": "479c002d2ffbe5ae9b229b1d1405cf6c32379b7a551f5f0f0d0e25026b160993"
    }
   },
   "build.py --station caelum": {
@@ -267,7 +267,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -322,10 +322,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/loom-chasms/dist/loom-chasms-caelum.html": "f67a4a1f4991f52a17b580844e9e55354512c89683151de89c3da487c36b9644"
+    "biomes/loom-chasms/dist/loom-chasms-caelum.html": "e8dbfb1b5b67f6ef3ab566ad4f38b2a255c4026f8afc33318265db6abfd43045"
    },
    "outputs_raw": {
-    "biomes/loom-chasms/dist/loom-chasms-caelum.html": "f67a4a1f4991f52a17b580844e9e55354512c89683151de89c3da487c36b9644"
+    "biomes/loom-chasms/dist/loom-chasms-caelum.html": "e8dbfb1b5b67f6ef3ab566ad4f38b2a255c4026f8afc33318265db6abfd43045"
    }
   },
   "build.py --station cradle": {
@@ -441,7 +441,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -500,10 +500,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/loom-chasms/dist/loom-chasms-cradle.html": "2d9bb5889eb398bcfd13a863b329089665709c3b45e5e66b5af69df219bf93b0"
+    "biomes/loom-chasms/dist/loom-chasms-cradle.html": "4427b29cce51517e7143a31938fc34b6bce2ee54437de21df155f791e6247820"
    },
    "outputs_raw": {
-    "biomes/loom-chasms/dist/loom-chasms-cradle.html": "2d9bb5889eb398bcfd13a863b329089665709c3b45e5e66b5af69df219bf93b0"
+    "biomes/loom-chasms/dist/loom-chasms-cradle.html": "4427b29cce51517e7143a31938fc34b6bce2ee54437de21df155f791e6247820"
    }
   },
   "build.py --station loom": {
@@ -608,7 +608,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -670,10 +670,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/loom-chasms/dist/loom-chasms.html": "5f8e1b016332e7ef388231afeef18731957274d5e04c67cf8322819d129bb3ec"
+    "biomes/loom-chasms/dist/loom-chasms.html": "479c002d2ffbe5ae9b229b1d1405cf6c32379b7a551f5f0f0d0e25026b160993"
    },
    "outputs_raw": {
-    "biomes/loom-chasms/dist/loom-chasms.html": "5f8e1b016332e7ef388231afeef18731957274d5e04c67cf8322819d129bb3ec"
+    "biomes/loom-chasms/dist/loom-chasms.html": "479c002d2ffbe5ae9b229b1d1405cf6c32379b7a551f5f0f0d0e25026b160993"
    }
   },
   "build.py --station monocline": {
@@ -772,7 +772,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -827,10 +827,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/loom-chasms/dist/loom-chasms-monocline.html": "3bdc1177434e92b0b051ee75e5383a579d37ea7bc79032da7972c10cbdc1b185"
+    "biomes/loom-chasms/dist/loom-chasms-monocline.html": "1bf6a0b494a71e13c02b48b4126741f251963f793f0d87c46ff77b5653036249"
    },
    "outputs_raw": {
-    "biomes/loom-chasms/dist/loom-chasms-monocline.html": "3bdc1177434e92b0b051ee75e5383a579d37ea7bc79032da7972c10cbdc1b185"
+    "biomes/loom-chasms/dist/loom-chasms-monocline.html": "1bf6a0b494a71e13c02b48b4126741f251963f793f0d87c46ff77b5653036249"
    }
   },
   "build.py --station whiteloom": {
@@ -925,7 +925,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -987,10 +987,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/loom-chasms/dist/loom-chasms-whiteloom.html": "eeaba91db5da227384d840eb1c368a9332561c6df2590d40421b179b2f1115bb"
+    "biomes/loom-chasms/dist/loom-chasms-whiteloom.html": "0773f8dcc638bf66a6c07ddcf766248bf5355dbb45846a1ab7830ee7762f2a19"
    },
    "outputs_raw": {
-    "biomes/loom-chasms/dist/loom-chasms-whiteloom.html": "eeaba91db5da227384d840eb1c368a9332561c6df2590d40421b179b2f1115bb"
+    "biomes/loom-chasms/dist/loom-chasms-whiteloom.html": "0773f8dcc638bf66a6c07ddcf766248bf5355dbb45846a1ab7830ee7762f2a19"
    }
   }
  }

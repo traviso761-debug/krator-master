@@ -52,7 +52,7 @@
     "core/furnish/53-core-furnish-host.js": "81927a949cd6d0e5b9da71bfb6b6f4c1d7e6add5e1606b08b0b8a199d5633aea",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/92k-host-keys.js": "d3eaefd605d5ac360f205e7628bba245fbcfcd518c8fc8d79d2743556143df06",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
@@ -290,14 +290,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/molu-che/build-manifest.json": "8aa4482a269b585678e088d5735808bef7ecdbfb8a9e86c2c040d7cb372d7e88",
-    "kits/molu-che/dist/molu-che.html": "3d4c22d4335aa7e6e9d6eebb8942a10250ccc7eb1fa28831a9abd769c77a1b01",
+    "kits/molu-che/build-manifest.json": "5ab05b69728095461e76de447343c222feb80d80d15252e1bed213b698fe29dc",
+    "kits/molu-che/dist/molu-che.html": "9f04f7b47f2f7b6d224e12a24fd525c9920c64202c91ba4c94e59e4259e5266a",
     "kits/molu-che/dist/molu-che.tex.molu-che-2.js": "3ae83595f6a983e6e5dcf1d4366fba84727b8d89944914168b531d0e75e0b182",
     "kits/molu-che/dist/molu-che.tex.molu-che.js": "20ad864ccaeb7823327198e8769693199ac426e261e1ac3840770be730195300"
    },
    "outputs_raw": {
-    "kits/molu-che/build-manifest.json": "8aa4482a269b585678e088d5735808bef7ecdbfb8a9e86c2c040d7cb372d7e88",
-    "kits/molu-che/dist/molu-che.html": "3d4c22d4335aa7e6e9d6eebb8942a10250ccc7eb1fa28831a9abd769c77a1b01",
+    "kits/molu-che/build-manifest.json": "5ab05b69728095461e76de447343c222feb80d80d15252e1bed213b698fe29dc",
+    "kits/molu-che/dist/molu-che.html": "9f04f7b47f2f7b6d224e12a24fd525c9920c64202c91ba4c94e59e4259e5266a",
     "kits/molu-che/dist/molu-che.tex.molu-che-2.js": "3ae83595f6a983e6e5dcf1d4366fba84727b8d89944914168b531d0e75e0b182",
     "kits/molu-che/dist/molu-che.tex.molu-che.js": "20ad864ccaeb7823327198e8769693199ac426e261e1ac3840770be730195300"
    }

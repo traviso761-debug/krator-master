@@ -38,7 +38,7 @@
     "core/furnish/52-core-furnish-draw.js": "e87c79babef49dedde3f5dc4fa0daae11aaae6a3976955d6c51cabd49ca92146",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -353,7 +353,7 @@
    "listings": {
     "kits/ancients-interiors/src": "909eb0c4a1cb98caa84bc495cc9410b3ecd5c2a0ca2e36d4b1e59d7447d9f89d",
     "kits/catalog": "5141e3752fae96b33b0acd7d7f1bff627357af97761bf3933c1a0f4785f03d70",
-    "kits/interiors/sets": "36aa9f8dd54e2106b735689c8cb8c14e2aacf7f1faba0551769ed0c978679188",
+    "kits/interiors/sets": "caefa960e448b13a3a35586261c3639a69cf3f1480100907752a5c3e3e551571",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "kits/metropolis": "57d914056c4b217322d51056e65737b532e5fed8d98debf828c025177c562342",
     "kits/metropolis/dist": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -361,14 +361,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/metropolis/build-manifest.json": "d5a9ada2c1d05c7e691ba836285ddbed05f59a7335c11aab6f30f11076a87524",
-    "kits/metropolis/dist/metropolis.html": "2fb5cdf56bb4002c34fffa88a359b7840b94f675d1f3e8bcff946d9e61b9f3cb",
+    "kits/metropolis/build-manifest.json": "c92ffd5986916518f94f93edb230147558ac8d2c3f78338d15966fd7d5056754",
+    "kits/metropolis/dist/metropolis.html": "f3e78b043382942e9198e170aac92503162bab021e84315aa9b215916d3c30e2",
     "kits/metropolis/dist/metropolis.tex.ancients.js": "5fe5d54e4eb38a88ee7056998f20d76d3fb5836e7ef93321ab3a74bc8fb7f2ee",
     "kits/metropolis/dist/metropolis.tex.metropolis.js": "787a345078b2fdf24fd065437aa2fdae071665d1e027ce216779f1dba8584e97"
    },
    "outputs_raw": {
-    "kits/metropolis/build-manifest.json": "d5a9ada2c1d05c7e691ba836285ddbed05f59a7335c11aab6f30f11076a87524",
-    "kits/metropolis/dist/metropolis.html": "2fb5cdf56bb4002c34fffa88a359b7840b94f675d1f3e8bcff946d9e61b9f3cb",
+    "kits/metropolis/build-manifest.json": "c92ffd5986916518f94f93edb230147558ac8d2c3f78338d15966fd7d5056754",
+    "kits/metropolis/dist/metropolis.html": "f3e78b043382942e9198e170aac92503162bab021e84315aa9b215916d3c30e2",
     "kits/metropolis/dist/metropolis.tex.ancients.js": "5fe5d54e4eb38a88ee7056998f20d76d3fb5836e7ef93321ab3a74bc8fb7f2ee",
     "kits/metropolis/dist/metropolis.tex.metropolis.js": "787a345078b2fdf24fd065437aa2fdae071665d1e027ce216779f1dba8584e97"
    }

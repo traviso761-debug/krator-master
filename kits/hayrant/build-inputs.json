@@ -52,7 +52,7 @@
     "core/furnish/53-core-furnish-host.js": "81927a949cd6d0e5b9da71bfb6b6f4c1d7e6add5e1606b08b0b8a199d5633aea",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/92k-host-keys.js": "d3eaefd605d5ac360f205e7628bba245fbcfcd518c8fc8d79d2743556143df06",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
@@ -432,14 +432,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/hayrant/build-manifest.json": "3d05fbb76c56318f7639953ffbf7e43a81e08938e3f8a9187a35e42de3757348",
-    "kits/hayrant/dist/hayrant.html": "9bf64ebe883a550f0967b036e43830e489a79021896158cd7245408300247c68",
+    "kits/hayrant/build-manifest.json": "68649b0d903ce26c2abdde51b18b7bcbea7e63abc4ce572cce68632afc099e03",
+    "kits/hayrant/dist/hayrant.html": "0fb20b49ea1ca44987dfc8aeb9adfafbbcce3c0e68d88ed2a9da381c76ad633e",
     "kits/hayrant/dist/hayrant.tex.hayrant-2.js": "fe0ecc6f1d679261ae38fdf8d557d22ae8e1e26d66718fd2295977206f34c5f5",
     "kits/hayrant/dist/hayrant.tex.hayrant.js": "553b1d906024ae47616f15892da82620b2f4c5bc5328fd838516c3e5a200c88c"
    },
    "outputs_raw": {
-    "kits/hayrant/build-manifest.json": "3d05fbb76c56318f7639953ffbf7e43a81e08938e3f8a9187a35e42de3757348",
-    "kits/hayrant/dist/hayrant.html": "9bf64ebe883a550f0967b036e43830e489a79021896158cd7245408300247c68",
+    "kits/hayrant/build-manifest.json": "68649b0d903ce26c2abdde51b18b7bcbea7e63abc4ce572cce68632afc099e03",
+    "kits/hayrant/dist/hayrant.html": "0fb20b49ea1ca44987dfc8aeb9adfafbbcce3c0e68d88ed2a9da381c76ad633e",
     "kits/hayrant/dist/hayrant.tex.hayrant-2.js": "fe0ecc6f1d679261ae38fdf8d557d22ae8e1e26d66718fd2295977206f34c5f5",
     "kits/hayrant/dist/hayrant.tex.hayrant.js": "553b1d906024ae47616f15892da82620b2f4c5bc5328fd838516c3e5a200c88c"
    }

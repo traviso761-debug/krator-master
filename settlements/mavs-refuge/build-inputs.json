@@ -27,7 +27,7 @@
     "core/furnish/53-core-furnish-host.js": "81927a949cd6d0e5b9da71bfb6b6f4c1d7e6add5e1606b08b0b8a199d5633aea",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/92k-host-keys.js": "d3eaefd605d5ac360f205e7628bba245fbcfcd518c8fc8d79d2743556143df06",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
@@ -173,18 +173,18 @@
     "core/rand": "2174a8e3e509270343eb7e2c6e69ec9c0a221daa415e05d960123007b253bc77",
     "core/tags": "cd6f040d0e4dc63956ba50d287f27cda97e471bfd15ee98f2638981d4f9e1127",
     "kits/catalog": "5141e3752fae96b33b0acd7d7f1bff627357af97761bf3933c1a0f4785f03d70",
-    "kits/interiors/sets": "36aa9f8dd54e2106b735689c8cb8c14e2aacf7f1faba0551769ed0c978679188",
+    "kits/interiors/sets": "caefa960e448b13a3a35586261c3639a69cf3f1480100907752a5c3e3e551571",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "settlements/mavs-refuge/src": "15cc64875f6a5a016ba3d9e2aed3867e576d9edf03c6c76908565d12eac3b71b"
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/mavs-refuge/build-manifest.json": "804090034ebf7ea5bb5cc88dc02a8653c16a5b6827c4776fb5022ad0a61347ea",
-    "settlements/mavs-refuge/mavs-refuge.html": "92100e70d97056fb0bb67547cb2e1fb450a9269a29c7f8c2ea3f0c56bef2cd8c"
+    "settlements/mavs-refuge/build-manifest.json": "3789be78468e3150e2d5f50826532f3ac1c7f35553f4b1e5634ea24c31e5d8c3",
+    "settlements/mavs-refuge/mavs-refuge.html": "28f7741c602be6f0b8b049daf8d0f2eed911a016f446ca0b8072cb3221cb74c0"
    },
    "outputs_raw": {
-    "settlements/mavs-refuge/build-manifest.json": "aa4d02d91425e17aaeb0d414f492a9008b6822bfc7c7f3e906f8cc787f1955e3",
-    "settlements/mavs-refuge/mavs-refuge.html": "92100e70d97056fb0bb67547cb2e1fb450a9269a29c7f8c2ea3f0c56bef2cd8c"
+    "settlements/mavs-refuge/build-manifest.json": "889837900cc00bfaecd5c39a0642f8b8c85b8644ccc5867a87454d84dea44d93",
+    "settlements/mavs-refuge/mavs-refuge.html": "28f7741c602be6f0b8b049daf8d0f2eed911a016f446ca0b8072cb3221cb74c0"
    }
   }
  }

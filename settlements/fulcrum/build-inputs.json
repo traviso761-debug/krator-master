@@ -57,7 +57,7 @@
     "core/furnish/53-core-furnish-host.js": "81927a949cd6d0e5b9da71bfb6b6f4c1d7e6add5e1606b08b0b8a199d5633aea",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/92k-host-keys.js": "d3eaefd605d5ac360f205e7628bba245fbcfcd518c8fc8d79d2743556143df06",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
@@ -353,21 +353,21 @@
     "core/water": "467f37df8b9afafb275b618cb910ad2f0444a793d3ca72efce36d0fe96eb855a",
     "kits/catalog": "5141e3752fae96b33b0acd7d7f1bff627357af97761bf3933c1a0f4785f03d70",
     "kits/eternian/src": "23886d6fe68c68d4b01a2c05bd11ef1c6744d59346f4d5bbba5f00161d239a18",
-    "kits/interiors/sets": "36aa9f8dd54e2106b735689c8cb8c14e2aacf7f1faba0551769ed0c978679188",
+    "kits/interiors/sets": "caefa960e448b13a3a35586261c3639a69cf3f1480100907752a5c3e3e551571",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "settlements/fulcrum": "c4e14b54aefbdc77682753a904bcae8b5ea92415e753840804a423521c1ecf4b",
     "settlements/fulcrum/src": "ede9c59d3de774cf972c52f86ea5fa29ed4400ecf76913c4174f9ac24f2bd2d7"
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/fulcrum/build-manifest.json": "2ac0fc1b511cceeadfe6dd429c5978bf35a46a11e63860da8803d748b376692c",
-    "settlements/fulcrum/dist/fulcrum.html": "06063e9819595781aecba83981df8bc2c2a8fa4df84bb83f557de6b217df51e8",
+    "settlements/fulcrum/build-manifest.json": "7e00b3741fa3027f175cf00b12977fff9e6b789549104abaa17d3e2152c1e89d",
+    "settlements/fulcrum/dist/fulcrum.html": "38a0106db00ed72ea6c2cccab063dd51d37a69432d01177f75f2969382a2570a",
     "settlements/fulcrum/dist/fulcrum.tex.eternian-2.js": "c6217be23ebaf133fe2a57b291106005ebddfbbf84cc19ff1a4c14ec695e21ea",
     "settlements/fulcrum/dist/fulcrum.tex.eternian.js": "3dfe93b084f28188ef18f8723a52af18e9200a3c7c599d4bf5a178fb4332cf15"
    },
    "outputs_raw": {
-    "settlements/fulcrum/build-manifest.json": "2ac0fc1b511cceeadfe6dd429c5978bf35a46a11e63860da8803d748b376692c",
-    "settlements/fulcrum/dist/fulcrum.html": "06063e9819595781aecba83981df8bc2c2a8fa4df84bb83f557de6b217df51e8",
+    "settlements/fulcrum/build-manifest.json": "7e00b3741fa3027f175cf00b12977fff9e6b789549104abaa17d3e2152c1e89d",
+    "settlements/fulcrum/dist/fulcrum.html": "38a0106db00ed72ea6c2cccab063dd51d37a69432d01177f75f2969382a2570a",
     "settlements/fulcrum/dist/fulcrum.tex.eternian-2.js": "c6217be23ebaf133fe2a57b291106005ebddfbbf84cc19ff1a4c14ec695e21ea",
     "settlements/fulcrum/dist/fulcrum.tex.eternian.js": "3dfe93b084f28188ef18f8723a52af18e9200a3c7c599d4bf5a178fb4332cf15"
    }

@@ -126,7 +126,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -188,12 +188,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/swouterwall/dist/swouterwall.html": "a06aa80844bfb3306524d8c737f1b2f22e11e9ab6815d4332fe39e840fb85246",
+    "biomes/swouterwall/dist/swouterwall.html": "41b20445d04a4eb337bc8d61a8db4ff7cdaed056cac515a49697848ce7d9bf89",
     "biomes/swouterwall/dist/swouterwall.tex.copperglacier.js": "a14d05e0aa86fece52c2db5f20ec90b306d5736714c4596af256a2ac66cd8deb",
     "biomes/swouterwall/dist/swouterwall.tex.swouterwall.js": "ce216cf4ea22d12453b144b3551cd1874e85e7741a6e9b4d830fc450f2a8c279"
    },
    "outputs_raw": {
-    "biomes/swouterwall/dist/swouterwall.html": "a06aa80844bfb3306524d8c737f1b2f22e11e9ab6815d4332fe39e840fb85246",
+    "biomes/swouterwall/dist/swouterwall.html": "41b20445d04a4eb337bc8d61a8db4ff7cdaed056cac515a49697848ce7d9bf89",
     "biomes/swouterwall/dist/swouterwall.tex.copperglacier.js": "a14d05e0aa86fece52c2db5f20ec90b306d5736714c4596af256a2ac66cd8deb",
     "biomes/swouterwall/dist/swouterwall.tex.swouterwall.js": "ce216cf4ea22d12453b144b3551cd1874e85e7741a6e9b4d830fc450f2a8c279"
    }
@@ -323,7 +323,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -385,12 +385,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/swouterwall/dist/swouterwall.html": "a06aa80844bfb3306524d8c737f1b2f22e11e9ab6815d4332fe39e840fb85246",
+    "biomes/swouterwall/dist/swouterwall.html": "41b20445d04a4eb337bc8d61a8db4ff7cdaed056cac515a49697848ce7d9bf89",
     "biomes/swouterwall/dist/swouterwall.tex.copperglacier.js": "a14d05e0aa86fece52c2db5f20ec90b306d5736714c4596af256a2ac66cd8deb",
     "biomes/swouterwall/dist/swouterwall.tex.swouterwall.js": "ce216cf4ea22d12453b144b3551cd1874e85e7741a6e9b4d830fc450f2a8c279"
    },
    "outputs_raw": {
-    "biomes/swouterwall/dist/swouterwall.html": "a06aa80844bfb3306524d8c737f1b2f22e11e9ab6815d4332fe39e840fb85246",
+    "biomes/swouterwall/dist/swouterwall.html": "41b20445d04a4eb337bc8d61a8db4ff7cdaed056cac515a49697848ce7d9bf89",
     "biomes/swouterwall/dist/swouterwall.tex.copperglacier.js": "a14d05e0aa86fece52c2db5f20ec90b306d5736714c4596af256a2ac66cd8deb",
     "biomes/swouterwall/dist/swouterwall.tex.swouterwall.js": "ce216cf4ea22d12453b144b3551cd1874e85e7741a6e9b4d830fc450f2a8c279"
    }
@@ -520,7 +520,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -582,12 +582,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/swouterwall/dist/swouterwall-breathvale.html": "ca6a11c6b200ee9fbcf7bb354e116c227541b9867b6d0e32b91ffb0aab2d6a02",
+    "biomes/swouterwall/dist/swouterwall-breathvale.html": "73d1929b3fae5a3f4be119bbbab73a2e0f865f6279c8d0292ff19ba431542705",
     "biomes/swouterwall/dist/swouterwall.tex.copperglacier.js": "a14d05e0aa86fece52c2db5f20ec90b306d5736714c4596af256a2ac66cd8deb",
     "biomes/swouterwall/dist/swouterwall.tex.swouterwall.js": "ce216cf4ea22d12453b144b3551cd1874e85e7741a6e9b4d830fc450f2a8c279"
    },
    "outputs_raw": {
-    "biomes/swouterwall/dist/swouterwall-breathvale.html": "ca6a11c6b200ee9fbcf7bb354e116c227541b9867b6d0e32b91ffb0aab2d6a02",
+    "biomes/swouterwall/dist/swouterwall-breathvale.html": "73d1929b3fae5a3f4be119bbbab73a2e0f865f6279c8d0292ff19ba431542705",
     "biomes/swouterwall/dist/swouterwall.tex.copperglacier.js": "a14d05e0aa86fece52c2db5f20ec90b306d5736714c4596af256a2ac66cd8deb",
     "biomes/swouterwall/dist/swouterwall.tex.swouterwall.js": "ce216cf4ea22d12453b144b3551cd1874e85e7741a6e9b4d830fc450f2a8c279"
    }
@@ -717,7 +717,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -779,12 +779,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/swouterwall/dist/swouterwall-morainetarn.html": "bba4054df08eeb5814bfaba9e5c8bf47ffe20d75ab5a587a6f9cf19e11de84f0",
+    "biomes/swouterwall/dist/swouterwall-morainetarn.html": "803f74df30fed3f33ee3d7ad4e3917384311caf9b0877f0c575ffa18baf009b5",
     "biomes/swouterwall/dist/swouterwall.tex.copperglacier.js": "a14d05e0aa86fece52c2db5f20ec90b306d5736714c4596af256a2ac66cd8deb",
     "biomes/swouterwall/dist/swouterwall.tex.swouterwall.js": "ce216cf4ea22d12453b144b3551cd1874e85e7741a6e9b4d830fc450f2a8c279"
    },
    "outputs_raw": {
-    "biomes/swouterwall/dist/swouterwall-morainetarn.html": "bba4054df08eeb5814bfaba9e5c8bf47ffe20d75ab5a587a6f9cf19e11de84f0",
+    "biomes/swouterwall/dist/swouterwall-morainetarn.html": "803f74df30fed3f33ee3d7ad4e3917384311caf9b0877f0c575ffa18baf009b5",
     "biomes/swouterwall/dist/swouterwall.tex.copperglacier.js": "a14d05e0aa86fece52c2db5f20ec90b306d5736714c4596af256a2ac66cd8deb",
     "biomes/swouterwall/dist/swouterwall.tex.swouterwall.js": "ce216cf4ea22d12453b144b3551cd1874e85e7741a6e9b4d830fc450f2a8c279"
    }
@@ -914,7 +914,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -976,12 +976,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/swouterwall/dist/swouterwall-trigemini.html": "6233848f49d3c5a29d695328cf7b0bc08f4614038622774ba8cd708acf5a6dab",
+    "biomes/swouterwall/dist/swouterwall-trigemini.html": "0d0130c16f18f170a43d915a7e282ef44895b95e872d8e61f5c4de778a04db8e",
     "biomes/swouterwall/dist/swouterwall.tex.copperglacier.js": "a14d05e0aa86fece52c2db5f20ec90b306d5736714c4596af256a2ac66cd8deb",
     "biomes/swouterwall/dist/swouterwall.tex.swouterwall.js": "ce216cf4ea22d12453b144b3551cd1874e85e7741a6e9b4d830fc450f2a8c279"
    },
    "outputs_raw": {
-    "biomes/swouterwall/dist/swouterwall-trigemini.html": "6233848f49d3c5a29d695328cf7b0bc08f4614038622774ba8cd708acf5a6dab",
+    "biomes/swouterwall/dist/swouterwall-trigemini.html": "0d0130c16f18f170a43d915a7e282ef44895b95e872d8e61f5c4de778a04db8e",
     "biomes/swouterwall/dist/swouterwall.tex.copperglacier.js": "a14d05e0aa86fece52c2db5f20ec90b306d5736714c4596af256a2ac66cd8deb",
     "biomes/swouterwall/dist/swouterwall.tex.swouterwall.js": "ce216cf4ea22d12453b144b3551cd1874e85e7741a6e9b4d830fc450f2a8c279"
    }

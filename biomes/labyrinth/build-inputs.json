@@ -95,7 +95,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -207,12 +207,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/labyrinth/dist/labyrinth.html": "dc814951ba2aa7310a6308ed0b5d5d4efce7e28e753b5f409bb626e937694b19",
+    "biomes/labyrinth/dist/labyrinth.html": "3930bc7ea332cbe9aedf9bc1f0a65dec9e0d969105802e6862516e9317a4cf70",
     "biomes/labyrinth/dist/labyrinth.tex.ancients.js": "6c9800154dcc965eecc8471fe82cd6aa5192966a347f98f110df3a791963e70d",
     "biomes/labyrinth/dist/labyrinth.tex.labyrinth.js": "c72bb65b16dccce4b6e77c24f9a4f6ae2ac22c738f753fddefea707a39b94a8b"
    },
    "outputs_raw": {
-    "biomes/labyrinth/dist/labyrinth.html": "dc814951ba2aa7310a6308ed0b5d5d4efce7e28e753b5f409bb626e937694b19",
+    "biomes/labyrinth/dist/labyrinth.html": "3930bc7ea332cbe9aedf9bc1f0a65dec9e0d969105802e6862516e9317a4cf70",
     "biomes/labyrinth/dist/labyrinth.tex.ancients.js": "6c9800154dcc965eecc8471fe82cd6aa5192966a347f98f110df3a791963e70d",
     "biomes/labyrinth/dist/labyrinth.tex.labyrinth.js": "c72bb65b16dccce4b6e77c24f9a4f6ae2ac22c738f753fddefea707a39b94a8b"
    }
@@ -319,7 +319,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -443,12 +443,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/labyrinth/dist/labyrinth-mesas.html": "0057f4b1439ec2960d6cfbc738f3d991741f1278e303691996b2f92c4cd14e53",
+    "biomes/labyrinth/dist/labyrinth-mesas.html": "b8cf2de53a858d908b4c9ef44864cd71e3485f74222321be9bad186b9c165e2e",
     "biomes/labyrinth/dist/labyrinth-mesas.tex.ancients.js": "4deba90f6d4fa51f8ea67ee046ca0924f9559bb5ec54de1526b893f659a0d27c",
     "biomes/labyrinth/dist/labyrinth-mesas.tex.labyrinth.js": "e7e63ac0ff0b45af64fe0eae1afff1bc650e5587bbb0569f9d235a6938641adb"
    },
    "outputs_raw": {
-    "biomes/labyrinth/dist/labyrinth-mesas.html": "0057f4b1439ec2960d6cfbc738f3d991741f1278e303691996b2f92c4cd14e53",
+    "biomes/labyrinth/dist/labyrinth-mesas.html": "b8cf2de53a858d908b4c9ef44864cd71e3485f74222321be9bad186b9c165e2e",
     "biomes/labyrinth/dist/labyrinth-mesas.tex.ancients.js": "4deba90f6d4fa51f8ea67ee046ca0924f9559bb5ec54de1526b893f659a0d27c",
     "biomes/labyrinth/dist/labyrinth-mesas.tex.labyrinth.js": "e7e63ac0ff0b45af64fe0eae1afff1bc650e5587bbb0569f9d235a6938641adb"
    }
@@ -548,7 +548,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -662,12 +662,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/labyrinth/dist/labyrinth-paddocks.html": "9c7ca290aaa6b07f901630ef46997d7add2354f5c3798c86e0ec3c0af8bfc0de",
+    "biomes/labyrinth/dist/labyrinth-paddocks.html": "435de901c04d3b532de725783919a1890d48b298ab3a9e68c5f87f15c1b2982e",
     "biomes/labyrinth/dist/labyrinth-paddocks.tex.ancients.js": "93d142758a61541b58f8ff6dd1c406684b78c08eb7f1758648728afb9c9c3ff3",
     "biomes/labyrinth/dist/labyrinth-paddocks.tex.labyrinth.js": "79fe01d114ffea91133d1eec27c688f319e37ef0d81ab70c0f481ca6b9325493"
    },
    "outputs_raw": {
-    "biomes/labyrinth/dist/labyrinth-paddocks.html": "9c7ca290aaa6b07f901630ef46997d7add2354f5c3798c86e0ec3c0af8bfc0de",
+    "biomes/labyrinth/dist/labyrinth-paddocks.html": "435de901c04d3b532de725783919a1890d48b298ab3a9e68c5f87f15c1b2982e",
     "biomes/labyrinth/dist/labyrinth-paddocks.tex.ancients.js": "93d142758a61541b58f8ff6dd1c406684b78c08eb7f1758648728afb9c9c3ff3",
     "biomes/labyrinth/dist/labyrinth-paddocks.tex.labyrinth.js": "79fe01d114ffea91133d1eec27c688f319e37ef0d81ab70c0f481ca6b9325493"
    }
@@ -771,7 +771,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -885,12 +885,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/labyrinth/dist/labyrinth-pits.html": "5b8ef5202b60ef4ae49873b4124473f2cf7b7c2c4813390c47f291f7bcdc9bf2",
+    "biomes/labyrinth/dist/labyrinth-pits.html": "52be5d837390ee0ef130b4d1bf98faaafeea999af486fe0d54c3b02c6967ab77",
     "biomes/labyrinth/dist/labyrinth-pits.tex.ancients.js": "c94869767102c74363d8e1375f2ae9f65473b04a14139cb27c45063131a0e3c5",
     "biomes/labyrinth/dist/labyrinth-pits.tex.labyrinth.js": "2b7f1bf19837efcc402dca8786fa526069a04c477d5dbaee8ddac7f660be0364"
    },
    "outputs_raw": {
-    "biomes/labyrinth/dist/labyrinth-pits.html": "5b8ef5202b60ef4ae49873b4124473f2cf7b7c2c4813390c47f291f7bcdc9bf2",
+    "biomes/labyrinth/dist/labyrinth-pits.html": "52be5d837390ee0ef130b4d1bf98faaafeea999af486fe0d54c3b02c6967ab77",
     "biomes/labyrinth/dist/labyrinth-pits.tex.ancients.js": "c94869767102c74363d8e1375f2ae9f65473b04a14139cb27c45063131a0e3c5",
     "biomes/labyrinth/dist/labyrinth-pits.tex.labyrinth.js": "2b7f1bf19837efcc402dca8786fa526069a04c477d5dbaee8ddac7f660be0364"
    }

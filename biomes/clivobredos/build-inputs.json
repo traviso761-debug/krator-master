@@ -104,7 +104,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -156,10 +156,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/clivobredos/dist/clivobredos.html": "361bed758fea5e286e3a408da55eadcad4fb781e31a798ea3d8d30a613b422eb"
+    "biomes/clivobredos/dist/clivobredos.html": "3c9c245254f4206933e7950b2e464c85bc65fc632c4f748fbfa05af1e79e757b"
    },
    "outputs_raw": {
-    "biomes/clivobredos/dist/clivobredos.html": "361bed758fea5e286e3a408da55eadcad4fb781e31a798ea3d8d30a613b422eb"
+    "biomes/clivobredos/dist/clivobredos.html": "3c9c245254f4206933e7950b2e464c85bc65fc632c4f748fbfa05af1e79e757b"
    }
   },
   "build.py --station bells": {
@@ -272,7 +272,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -325,10 +325,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/clivobredos/dist/clivobredos-bells.html": "2899009a8e563843a3e1729fc7ee7a3573501c04c3eb0c1d8c6962960ab56b17"
+    "biomes/clivobredos/dist/clivobredos-bells.html": "7900f2884a3ef710af92bb7a2de2f3a1a65ace3ed2e94f68034e03c7e75f5345"
    },
    "outputs_raw": {
-    "biomes/clivobredos/dist/clivobredos-bells.html": "2899009a8e563843a3e1729fc7ee7a3573501c04c3eb0c1d8c6962960ab56b17"
+    "biomes/clivobredos/dist/clivobredos-bells.html": "7900f2884a3ef710af92bb7a2de2f3a1a65ace3ed2e94f68034e03c7e75f5345"
    }
   },
   "build.py --station stair": {
@@ -438,7 +438,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -491,10 +491,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/clivobredos/dist/clivobredos-stair.html": "039dd946742d45ecc6d3ce3aa6e073e9b437f2925dfcebef2a03bc2691cb220e"
+    "biomes/clivobredos/dist/clivobredos-stair.html": "b2750a8c677fd5f2dc5a953e4f93f604c0be894a4f1614f0638acea6d6954d22"
    },
    "outputs_raw": {
-    "biomes/clivobredos/dist/clivobredos-stair.html": "039dd946742d45ecc6d3ce3aa6e073e9b437f2925dfcebef2a03bc2691cb220e"
+    "biomes/clivobredos/dist/clivobredos-stair.html": "b2750a8c677fd5f2dc5a953e4f93f604c0be894a4f1614f0638acea6d6954d22"
    }
   }
  }

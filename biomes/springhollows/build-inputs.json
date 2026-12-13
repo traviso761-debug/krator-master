@@ -147,7 +147,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -210,11 +210,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/springhollows/dist/springhollows.html": "fe0a5669acf6c4a68a645b5f04a89ac40ad886cb9bc75a4af62f0e214d429cdc",
+    "biomes/springhollows/dist/springhollows.html": "0ed9b291444aa457a3cc8d3ab3a84501619e46e4955cae2cf1f6aa2225c566e9",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    },
    "outputs_raw": {
-    "biomes/springhollows/dist/springhollows.html": "fe0a5669acf6c4a68a645b5f04a89ac40ad886cb9bc75a4af62f0e214d429cdc",
+    "biomes/springhollows/dist/springhollows.html": "0ed9b291444aa457a3cc8d3ab3a84501619e46e4955cae2cf1f6aa2225c566e9",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    }
   },
@@ -364,7 +364,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -427,11 +427,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/springhollows/dist/springhollows-fenestre.html": "c761fc082c64912eca1ea0167c4fab883c93b67c16789926095ae2b56a57fe6c",
+    "biomes/springhollows/dist/springhollows-fenestre.html": "71f6caa324086c3c365ff734683107831113303d46f447e62c887baac06d264a",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    },
    "outputs_raw": {
-    "biomes/springhollows/dist/springhollows-fenestre.html": "c761fc082c64912eca1ea0167c4fab883c93b67c16789926095ae2b56a57fe6c",
+    "biomes/springhollows/dist/springhollows-fenestre.html": "71f6caa324086c3c365ff734683107831113303d46f447e62c887baac06d264a",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    }
   },
@@ -581,7 +581,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -644,11 +644,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/springhollows/dist/springhollows-glade.html": "f92e4b1505859abb4d453ff2e6f7390c7b2a5d543dac3ee6864e0c82f575dea5",
+    "biomes/springhollows/dist/springhollows-glade.html": "b55dc029e1907b823e4cf981fa9fe43eba51519efc9c74fa37f879b5839a7793",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    },
    "outputs_raw": {
-    "biomes/springhollows/dist/springhollows-glade.html": "f92e4b1505859abb4d453ff2e6f7390c7b2a5d543dac3ee6864e0c82f575dea5",
+    "biomes/springhollows/dist/springhollows-glade.html": "b55dc029e1907b823e4cf981fa9fe43eba51519efc9c74fa37f879b5839a7793",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    }
   },
@@ -798,7 +798,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -861,11 +861,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/springhollows/dist/springhollows-porphyryrelict.html": "22006606fae5551599b8162d4a9546f34b75faaddb35684b0d431541b9941d17",
+    "biomes/springhollows/dist/springhollows-porphyryrelict.html": "7330ee77d3332bdd705befe6183ecda73d631b696607cc111932d0f895ac8bae",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    },
    "outputs_raw": {
-    "biomes/springhollows/dist/springhollows-porphyryrelict.html": "22006606fae5551599b8162d4a9546f34b75faaddb35684b0d431541b9941d17",
+    "biomes/springhollows/dist/springhollows-porphyryrelict.html": "7330ee77d3332bdd705befe6183ecda73d631b696607cc111932d0f895ac8bae",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    }
   },
@@ -1015,7 +1015,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -1078,11 +1078,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/springhollows/dist/springhollows-shutin.html": "985e1b1389dcd2e41f626b4cf22fd68fb5f02ea23cd2f37d19e7b8c62f24d122",
+    "biomes/springhollows/dist/springhollows-shutin.html": "539e1ed0a7689aa45516d45698810918a0df3c492f5e4eb2ca3d66acf1433de6",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    },
    "outputs_raw": {
-    "biomes/springhollows/dist/springhollows-shutin.html": "985e1b1389dcd2e41f626b4cf22fd68fb5f02ea23cd2f37d19e7b8c62f24d122",
+    "biomes/springhollows/dist/springhollows-shutin.html": "539e1ed0a7689aa45516d45698810918a0df3c492f5e4eb2ca3d66acf1433de6",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    }
   },
@@ -1232,7 +1232,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -1295,11 +1295,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/springhollows/dist/springhollows.html": "fe0a5669acf6c4a68a645b5f04a89ac40ad886cb9bc75a4af62f0e214d429cdc",
+    "biomes/springhollows/dist/springhollows.html": "0ed9b291444aa457a3cc8d3ab3a84501619e46e4955cae2cf1f6aa2225c566e9",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    },
    "outputs_raw": {
-    "biomes/springhollows/dist/springhollows.html": "fe0a5669acf6c4a68a645b5f04a89ac40ad886cb9bc75a4af62f0e214d429cdc",
+    "biomes/springhollows/dist/springhollows.html": "0ed9b291444aa457a3cc8d3ab3a84501619e46e4955cae2cf1f6aa2225c566e9",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    }
   }

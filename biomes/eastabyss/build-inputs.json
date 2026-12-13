@@ -113,7 +113,7 @@
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
@@ -152,10 +152,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/eastabyss/dist/eastabyss.html": "32280170f9adc721bca2ac0343f32e6784c76fdfb8f099aba9c7521e66b67c0d"
+    "biomes/eastabyss/dist/eastabyss.html": "4c5d5b4f3565340122b55addc0268d69c021e0fd314d5afe5500e88424979a87"
    },
    "outputs_raw": {
-    "biomes/eastabyss/dist/eastabyss.html": "32280170f9adc721bca2ac0343f32e6784c76fdfb8f099aba9c7521e66b67c0d"
+    "biomes/eastabyss/dist/eastabyss.html": "4c5d5b4f3565340122b55addc0268d69c021e0fd314d5afe5500e88424979a87"
    }
   },
   "build.py --station lakes": {
@@ -259,7 +259,7 @@
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
@@ -299,10 +299,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/eastabyss/dist/eastabyss-lakes.html": "849329c972d797418fefd522037a6fda01c1e1935ed32be921de8e0bfe67c757"
+    "biomes/eastabyss/dist/eastabyss-lakes.html": "1742fc065ec82b39227de41b68f7a1c01637a1c4609bb0f9af9474822904d2b1"
    },
    "outputs_raw": {
-    "biomes/eastabyss/dist/eastabyss-lakes.html": "849329c972d797418fefd522037a6fda01c1e1935ed32be921de8e0bfe67c757"
+    "biomes/eastabyss/dist/eastabyss-lakes.html": "1742fc065ec82b39227de41b68f7a1c01637a1c4609bb0f9af9474822904d2b1"
    }
   }
  }

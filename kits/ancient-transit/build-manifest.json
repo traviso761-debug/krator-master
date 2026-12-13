@@ -20,7 +20,7 @@
 "core/export/09-core-export-adapters.js": "e6827d413d1f2ddbb274c240aa545759451b5b74",
 "core/host/90-host-camera.js": "ae9a8b94ac921aafa6def2f8c6f94eabee7cf5d3",
 "core/host/91-host-loop.js": "406a86655cec9f7a08d389fec98a4ca5257ece7c",
-"core/host/92-host-panel.js": "8066aefad37095e81ed7e35ce06afe1dad194f23",
+"core/host/92-host-panel.js": "f08ab4e5b59a54b56a2eaf6aa2adae95cea2d1ee",
 "core/host/94-host-polytool.js": "0a9e4cea5b82b71dfefa7f8be2bc33a30809ea5c",
 "core/host/95-host-probe.js": "deec1b822dad7ed13497d47e4cfbd8f195d346b2",
 "core/materials/record/23-mat-record.js": "ea9d418382b68f5377741df79d7de3d838c8eff3",

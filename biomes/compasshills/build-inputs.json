@@ -139,7 +139,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -197,10 +197,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/compasshills/dist/compasshills.html": "e9e1ae896ac45c7ad5863acf0cb15e8b159d500cdc6085da07bdbf5e8a2b493e"
+    "biomes/compasshills/dist/compasshills.html": "73a1c3730d270038436feef1b3bf18f74dbdc74a6412a5a8486288fe8f39088d"
    },
    "outputs_raw": {
-    "biomes/compasshills/dist/compasshills.html": "e9e1ae896ac45c7ad5863acf0cb15e8b159d500cdc6085da07bdbf5e8a2b493e"
+    "biomes/compasshills/dist/compasshills.html": "73a1c3730d270038436feef1b3bf18f74dbdc74a6412a5a8486288fe8f39088d"
    }
   },
   "build.py --station cuesta": {
@@ -334,7 +334,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -392,10 +392,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/compasshills/dist/compasshills-cuesta.html": "fe13d439c72cb71b71f695417203ac57f7e3d4e899750ae1788445d44c0735c4"
+    "biomes/compasshills/dist/compasshills-cuesta.html": "b44ace6a4b3b036eca7e6e96fb7f0404e4306d51785531c22d4121e496e938f7"
    },
    "outputs_raw": {
-    "biomes/compasshills/dist/compasshills-cuesta.html": "fe13d439c72cb71b71f695417203ac57f7e3d4e899750ae1788445d44c0735c4"
+    "biomes/compasshills/dist/compasshills-cuesta.html": "b44ace6a4b3b036eca7e6e96fb7f0404e4306d51785531c22d4121e496e938f7"
    }
   },
   "build.py --station foundry": {
@@ -536,7 +536,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -594,10 +594,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/compasshills/dist/compasshills.html": "e9e1ae896ac45c7ad5863acf0cb15e8b159d500cdc6085da07bdbf5e8a2b493e"
+    "biomes/compasshills/dist/compasshills.html": "73a1c3730d270038436feef1b3bf18f74dbdc74a6412a5a8486288fe8f39088d"
    },
    "outputs_raw": {
-    "biomes/compasshills/dist/compasshills.html": "e9e1ae896ac45c7ad5863acf0cb15e8b159d500cdc6085da07bdbf5e8a2b493e"
+    "biomes/compasshills/dist/compasshills.html": "73a1c3730d270038436feef1b3bf18f74dbdc74a6412a5a8486288fe8f39088d"
    }
   },
   "build.py --station gorge": {
@@ -732,7 +732,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -790,10 +790,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/compasshills/dist/compasshills-gorge.html": "53948eec54ef1f6dbe7c7a949eedd5a0d430e80933c3488aad5fe082aee586af"
+    "biomes/compasshills/dist/compasshills-gorge.html": "e2b285a75adb162c688ae66823ace3f5db0b66400efaec7a4956332ec5117953"
    },
    "outputs_raw": {
-    "biomes/compasshills/dist/compasshills-gorge.html": "53948eec54ef1f6dbe7c7a949eedd5a0d430e80933c3488aad5fe082aee586af"
+    "biomes/compasshills/dist/compasshills-gorge.html": "e2b285a75adb162c688ae66823ace3f5db0b66400efaec7a4956332ec5117953"
    }
   },
   "build.py --station tors": {
@@ -928,7 +928,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -986,10 +986,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/compasshills/dist/compasshills-tors.html": "579e2c1d225b0e1a530bfea8863abb1d29687df04b78cd52235b5028ee180f67"
+    "biomes/compasshills/dist/compasshills-tors.html": "01d9d7cb002288398b7e70edefd61fcbb85d74dd025e86673b9b47756d166b1a"
    },
    "outputs_raw": {
-    "biomes/compasshills/dist/compasshills-tors.html": "579e2c1d225b0e1a530bfea8863abb1d29687df04b78cd52235b5028ee180f67"
+    "biomes/compasshills/dist/compasshills-tors.html": "01d9d7cb002288398b7e70edefd61fcbb85d74dd025e86673b9b47756d166b1a"
    }
   }
  }

@@ -60,7 +60,7 @@
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -108,10 +108,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/outlands/dist/outlands.html": "9e856ce41f0365d74a6a7bb7d4c4ed46896a5259e09e3266a22440555bdb881a"
+    "biomes/outlands/dist/outlands.html": "7fed6d347dacd424301ded6005d6c43744d065d8ec198a5d4fc686b7efdb5cda"
    },
    "outputs_raw": {
-    "biomes/outlands/dist/outlands.html": "9e856ce41f0365d74a6a7bb7d4c4ed46896a5259e09e3266a22440555bdb881a"
+    "biomes/outlands/dist/outlands.html": "7fed6d347dacd424301ded6005d6c43744d065d8ec198a5d4fc686b7efdb5cda"
    }
   }
  }

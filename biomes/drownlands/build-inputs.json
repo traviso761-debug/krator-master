@@ -120,7 +120,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -178,10 +178,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/drownlands/dist/drownlands.html": "062a960b75568a584772fa9f77bd077c5954a40445e888cb5164963b54429749"
+    "biomes/drownlands/dist/drownlands.html": "3001def6d1f966042b746c0189e5349036661bf44a7466c27e247783b01e1960"
    },
    "outputs_raw": {
-    "biomes/drownlands/dist/drownlands.html": "062a960b75568a584772fa9f77bd077c5954a40445e888cb5164963b54429749"
+    "biomes/drownlands/dist/drownlands.html": "3001def6d1f966042b746c0189e5349036661bf44a7466c27e247783b01e1960"
    }
   },
   "build.py --station bar": {
@@ -305,7 +305,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -364,10 +364,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/drownlands/dist/drownlands-bar.html": "10ecf946b774a332dd13fbe2baf6d821dbd3fdbad30cdd9a472ba7bfe10751cf"
+    "biomes/drownlands/dist/drownlands-bar.html": "d2f182f1315911c8d2a2569e760db6e8db0c089242a37a0db098618a1775c14d"
    },
    "outputs_raw": {
-    "biomes/drownlands/dist/drownlands-bar.html": "10ecf946b774a332dd13fbe2baf6d821dbd3fdbad30cdd9a472ba7bfe10751cf"
+    "biomes/drownlands/dist/drownlands-bar.html": "d2f182f1315911c8d2a2569e760db6e8db0c089242a37a0db098618a1775c14d"
    }
   },
   "build.py --station drowned": {
@@ -487,7 +487,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -546,10 +546,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/drownlands/dist/drownlands-drowned.html": "e96214b7523116199efb84edc7f8e2ac402dddfdb4448cc4d30c27382cda3e8c"
+    "biomes/drownlands/dist/drownlands-drowned.html": "19b18ebbeab08de8ce6ef492b19189047ad77059e4dc254051b10c1b46f7b493"
    },
    "outputs_raw": {
-    "biomes/drownlands/dist/drownlands-drowned.html": "e96214b7523116199efb84edc7f8e2ac402dddfdb4448cc4d30c27382cda3e8c"
+    "biomes/drownlands/dist/drownlands-drowned.html": "19b18ebbeab08de8ce6ef492b19189047ad77059e4dc254051b10c1b46f7b493"
    }
   },
   "build.py --station skerry": {
@@ -676,7 +676,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -735,10 +735,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/drownlands/dist/drownlands-skerry.html": "377ca05ac71db49cd5cf55973a86a8b1e5b47ce55ad78674d4ca77aae09f9dc7"
+    "biomes/drownlands/dist/drownlands-skerry.html": "e06098f2a231747c2798014870bbfc2f8f02fdbfb22b630bbfb02ccc573984be"
    },
    "outputs_raw": {
-    "biomes/drownlands/dist/drownlands-skerry.html": "377ca05ac71db49cd5cf55973a86a8b1e5b47ce55ad78674d4ca77aae09f9dc7"
+    "biomes/drownlands/dist/drownlands-skerry.html": "e06098f2a231747c2798014870bbfc2f8f02fdbfb22b630bbfb02ccc573984be"
    }
   }
  }

@@ -140,7 +140,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -229,12 +229,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godshearth/dist/godshearth.html": "8d30b7b728531b8676a9b2247285eb669b7ed0305d3f4ba2caa66461312ce55a",
+    "biomes/godshearth/dist/godshearth.html": "c3d4d71d41ba6877b6106b65483ef3610f443a3becb7b158a4087833316bd0a6",
     "biomes/godshearth/dist/godshearth.tex.geyser.js": "4a2437442f3ebd7aa6cde78731713160693f4bbc5fd9e7c6f6e3b07a0916caf2",
     "biomes/godshearth/dist/godshearth.tex.godshearth.js": "39d6818694bf3f1e1be32b545ac5d91cb8801f138d21d860fc49a605ae30f26d"
    },
    "outputs_raw": {
-    "biomes/godshearth/dist/godshearth.html": "8d30b7b728531b8676a9b2247285eb669b7ed0305d3f4ba2caa66461312ce55a",
+    "biomes/godshearth/dist/godshearth.html": "c3d4d71d41ba6877b6106b65483ef3610f443a3becb7b158a4087833316bd0a6",
     "biomes/godshearth/dist/godshearth.tex.geyser.js": "4a2437442f3ebd7aa6cde78731713160693f4bbc5fd9e7c6f6e3b07a0916caf2",
     "biomes/godshearth/dist/godshearth.tex.godshearth.js": "39d6818694bf3f1e1be32b545ac5d91cb8801f138d21d860fc49a605ae30f26d"
    }
@@ -395,7 +395,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -484,12 +484,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godshearth/dist/godshearth-amberheadwall.html": "f42353c745da77ede63aa5da16460ff5349ca8292a685776889d9a8a8e85fcbc",
+    "biomes/godshearth/dist/godshearth-amberheadwall.html": "4a3a69be1c29df8f58e90c488a9ee1a3da523e8f7751430e4e77e77d159d128b",
     "biomes/godshearth/dist/godshearth-amberheadwall.tex.geyser.js": "a494814ff04d01aeb3fda2c887b314776212e738985e4dcbc3a8de1d1bd82bbb",
     "biomes/godshearth/dist/godshearth-amberheadwall.tex.godshearth.js": "6ef9e72c318ae3f7b9f1f2fe8456cc47f6f43b00ac77ebe8f815f4c2bb235e2b"
    },
    "outputs_raw": {
-    "biomes/godshearth/dist/godshearth-amberheadwall.html": "f42353c745da77ede63aa5da16460ff5349ca8292a685776889d9a8a8e85fcbc",
+    "biomes/godshearth/dist/godshearth-amberheadwall.html": "4a3a69be1c29df8f58e90c488a9ee1a3da523e8f7751430e4e77e77d159d128b",
     "biomes/godshearth/dist/godshearth-amberheadwall.tex.geyser.js": "a494814ff04d01aeb3fda2c887b314776212e738985e4dcbc3a8de1d1bd82bbb",
     "biomes/godshearth/dist/godshearth-amberheadwall.tex.godshearth.js": "6ef9e72c318ae3f7b9f1f2fe8456cc47f6f43b00ac77ebe8f815f4c2bb235e2b"
    }
@@ -650,7 +650,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -739,12 +739,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godshearth/dist/godshearth-climaxgrove.html": "176d9dcf3fba528631cb0e7f98848c7964b92779ab02a43edf9dbd295cbb5c74",
+    "biomes/godshearth/dist/godshearth-climaxgrove.html": "f5ac21ab2955c5ef0431b5073099431e79cf38772f829383705b5d8cbe9ea886",
     "biomes/godshearth/dist/godshearth-climaxgrove.tex.geyser.js": "7fdd8f01d88c95775fad55835ee52a4bdec7999f2880ed927ec8768c2f8b8a2a",
     "biomes/godshearth/dist/godshearth-climaxgrove.tex.godshearth.js": "9a0dbd660ff9caaa067b41d50fd41e9a0d05c393e7408ca9012baf6f294d0a34"
    },
    "outputs_raw": {
-    "biomes/godshearth/dist/godshearth-climaxgrove.html": "176d9dcf3fba528631cb0e7f98848c7964b92779ab02a43edf9dbd295cbb5c74",
+    "biomes/godshearth/dist/godshearth-climaxgrove.html": "f5ac21ab2955c5ef0431b5073099431e79cf38772f829383705b5d8cbe9ea886",
     "biomes/godshearth/dist/godshearth-climaxgrove.tex.geyser.js": "7fdd8f01d88c95775fad55835ee52a4bdec7999f2880ed927ec8768c2f8b8a2a",
     "biomes/godshearth/dist/godshearth-climaxgrove.tex.godshearth.js": "9a0dbd660ff9caaa067b41d50fd41e9a0d05c393e7408ca9012baf6f294d0a34"
    }
@@ -888,7 +888,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -977,12 +977,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godshearth/dist/godshearth.html": "8d30b7b728531b8676a9b2247285eb669b7ed0305d3f4ba2caa66461312ce55a",
+    "biomes/godshearth/dist/godshearth.html": "c3d4d71d41ba6877b6106b65483ef3610f443a3becb7b158a4087833316bd0a6",
     "biomes/godshearth/dist/godshearth.tex.geyser.js": "4a2437442f3ebd7aa6cde78731713160693f4bbc5fd9e7c6f6e3b07a0916caf2",
     "biomes/godshearth/dist/godshearth.tex.godshearth.js": "39d6818694bf3f1e1be32b545ac5d91cb8801f138d21d860fc49a605ae30f26d"
    },
    "outputs_raw": {
-    "biomes/godshearth/dist/godshearth.html": "8d30b7b728531b8676a9b2247285eb669b7ed0305d3f4ba2caa66461312ce55a",
+    "biomes/godshearth/dist/godshearth.html": "c3d4d71d41ba6877b6106b65483ef3610f443a3becb7b158a4087833316bd0a6",
     "biomes/godshearth/dist/godshearth.tex.geyser.js": "4a2437442f3ebd7aa6cde78731713160693f4bbc5fd9e7c6f6e3b07a0916caf2",
     "biomes/godshearth/dist/godshearth.tex.godshearth.js": "39d6818694bf3f1e1be32b545ac5d91cb8801f138d21d860fc49a605ae30f26d"
    }
@@ -1143,7 +1143,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -1232,12 +1232,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godshearth/dist/godshearth-xanaduspill.html": "919570dd4a692e3e4781fd6b7540d85373cb76b1efaed438eb28536bb3ce6519",
+    "biomes/godshearth/dist/godshearth-xanaduspill.html": "da61a7af6c87058b03748f219e2c4b9fa42507e2caba74aaa14c0252712939b9",
     "biomes/godshearth/dist/godshearth-xanaduspill.tex.geyser.js": "689d21ea143ca71a71e863566c8f4f41b5020a0dab89f6955825e71a4d97129d",
     "biomes/godshearth/dist/godshearth-xanaduspill.tex.godshearth.js": "e39c999c19a6e7af44e4aa13aa063a56fe38fb919a199c3c50c8dcf1597c97ec"
    },
    "outputs_raw": {
-    "biomes/godshearth/dist/godshearth-xanaduspill.html": "919570dd4a692e3e4781fd6b7540d85373cb76b1efaed438eb28536bb3ce6519",
+    "biomes/godshearth/dist/godshearth-xanaduspill.html": "da61a7af6c87058b03748f219e2c4b9fa42507e2caba74aaa14c0252712939b9",
     "biomes/godshearth/dist/godshearth-xanaduspill.tex.geyser.js": "689d21ea143ca71a71e863566c8f4f41b5020a0dab89f6955825e71a4d97129d",
     "biomes/godshearth/dist/godshearth-xanaduspill.tex.godshearth.js": "e39c999c19a6e7af44e4aa13aa063a56fe38fb919a199c3c50c8dcf1597c97ec"
    }

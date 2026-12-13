@@ -13,7 +13,7 @@
     "core/door/90-core-door-host.js": "e54b3d68b7550ea68ae7ab67828ec5ec6873ad8efc30b85684c4cd0212ff9870",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
@@ -159,13 +159,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/yuni/build-manifest.json": "ef575018bf40cec2c881bfec5c7b6be0fb76bc550cf74731847eed0e0d147237",
-    "kits/yuni/dist/yuni.html": "881886de1762c64b5a9a4fb8d9e1ebb9f394e29d713fc805147bad01e382b14d",
+    "kits/yuni/build-manifest.json": "cfcc5a0c093e1448d2719816f9052f407ca99619117ebec37c6ca28f88590263",
+    "kits/yuni/dist/yuni.html": "5c88332f14b72c81b94adeddb36964252023a791d4dbe423980d45c2310cd085",
     "kits/yuni/dist/yuni.tex.yuni.js": "c453c51f51aa91a9081e19036725f5f87ea1577a24dde315f221c8b43ef30a8f"
    },
    "outputs_raw": {
-    "kits/yuni/build-manifest.json": "ef575018bf40cec2c881bfec5c7b6be0fb76bc550cf74731847eed0e0d147237",
-    "kits/yuni/dist/yuni.html": "881886de1762c64b5a9a4fb8d9e1ebb9f394e29d713fc805147bad01e382b14d",
+    "kits/yuni/build-manifest.json": "cfcc5a0c093e1448d2719816f9052f407ca99619117ebec37c6ca28f88590263",
+    "kits/yuni/dist/yuni.html": "5c88332f14b72c81b94adeddb36964252023a791d4dbe423980d45c2310cd085",
     "kits/yuni/dist/yuni.tex.yuni.js": "c453c51f51aa91a9081e19036725f5f87ea1577a24dde315f221c8b43ef30a8f"
    }
   },
@@ -193,7 +193,7 @@
     "core/hall/80-core-hall-chapter-draw.js": "ce4644f61a804b92d21ed6ae28633a94f336d87abff1698b4226f8f15f6488e2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
@@ -337,15 +337,15 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/yuni/build-manifest-chapters.json": "f41238ccee4c245d0de857909edf486e54b62fa23757d2575d295d35ef280ede",
-    "kits/yuni/build-manifest.json": "ef575018bf40cec2c881bfec5c7b6be0fb76bc550cf74731847eed0e0d147237",
-    "kits/yuni/dist/yuni-chapters.html": "3dae599ff2fb368751deb45c8c8a8f41ce4844363817ac4fd0ffba415c259d68",
+    "kits/yuni/build-manifest-chapters.json": "59140d97de09fff610a4e0216e96028a229caf9d5e03eba10c41b1a72159ef90",
+    "kits/yuni/build-manifest.json": "cfcc5a0c093e1448d2719816f9052f407ca99619117ebec37c6ca28f88590263",
+    "kits/yuni/dist/yuni-chapters.html": "50b05ccfa4b891e7e67abe9e029d16db1049bdb866f07d48bb57afa6ab7eedf8",
     "kits/yuni/dist/yuni-chapters.tex.yuni.js": "d834099b19805aa9e8f4069a20334df0d065cd0c0c5998d847b4c4c8831cf528"
    },
    "outputs_raw": {
-    "kits/yuni/build-manifest-chapters.json": "f41238ccee4c245d0de857909edf486e54b62fa23757d2575d295d35ef280ede",
-    "kits/yuni/build-manifest.json": "ef575018bf40cec2c881bfec5c7b6be0fb76bc550cf74731847eed0e0d147237",
-    "kits/yuni/dist/yuni-chapters.html": "3dae599ff2fb368751deb45c8c8a8f41ce4844363817ac4fd0ffba415c259d68",
+    "kits/yuni/build-manifest-chapters.json": "59140d97de09fff610a4e0216e96028a229caf9d5e03eba10c41b1a72159ef90",
+    "kits/yuni/build-manifest.json": "cfcc5a0c093e1448d2719816f9052f407ca99619117ebec37c6ca28f88590263",
+    "kits/yuni/dist/yuni-chapters.html": "50b05ccfa4b891e7e67abe9e029d16db1049bdb866f07d48bb57afa6ab7eedf8",
     "kits/yuni/dist/yuni-chapters.tex.yuni.js": "d834099b19805aa9e8f4069a20334df0d065cd0c0c5998d847b4c4c8831cf528"
    }
   },
@@ -369,7 +369,7 @@
     "core/furnish/53-core-furnish-host.js": "81927a949cd6d0e5b9da71bfb6b6f4c1d7e6add5e1606b08b0b8a199d5633aea",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
@@ -524,7 +524,7 @@
     "core/rand": "2174a8e3e509270343eb7e2c6e69ec9c0a221daa415e05d960123007b253bc77",
     "core/tags": "cd6f040d0e4dc63956ba50d287f27cda97e471bfd15ee98f2638981d4f9e1127",
     "kits/catalog": "5141e3752fae96b33b0acd7d7f1bff627357af97761bf3933c1a0f4785f03d70",
-    "kits/interiors/sets": "36aa9f8dd54e2106b735689c8cb8c14e2aacf7f1faba0551769ed0c978679188",
+    "kits/interiors/sets": "caefa960e448b13a3a35586261c3639a69cf3f1480100907752a5c3e3e551571",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "kits/yuni": "d28dba23e2027fa1acd1f1caf7e23a2471ec286beea17b7f4b2fc5c1efeff8c4",
     "kits/yuni/dist": "0272e5a6af82ebaac8f50bae20717eb78b6868728b0fbddc22a49677f357cc82",
@@ -534,15 +534,15 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/yuni/build-manifest-frontier.json": "9be6e702f902199ce2035baae6d8946b119d3909a84d8c7406b6a24ef33a0734",
-    "kits/yuni/build-manifest.json": "ef575018bf40cec2c881bfec5c7b6be0fb76bc550cf74731847eed0e0d147237",
-    "kits/yuni/dist/yuni-frontier.html": "3d49b092128b059721b2d40bad7cde78abf49dc6aebdf7b9da5d186df0049998",
+    "kits/yuni/build-manifest-frontier.json": "8b71304a49a0035572f01c4dc8cdb5be7b422b4cdba7b1deede667ea58c41708",
+    "kits/yuni/build-manifest.json": "cfcc5a0c093e1448d2719816f9052f407ca99619117ebec37c6ca28f88590263",
+    "kits/yuni/dist/yuni-frontier.html": "438670b2fa88b26abcd617081c5d7ad4040a27107c5b5c96dafd0b6d592f871b",
     "kits/yuni/dist/yuni-frontier.tex.yuni.js": "ea31b598cad7221391357f7f24cd343f010fae82a750f48542ebf403554e821c"
    },
    "outputs_raw": {
-    "kits/yuni/build-manifest-frontier.json": "9be6e702f902199ce2035baae6d8946b119d3909a84d8c7406b6a24ef33a0734",
-    "kits/yuni/build-manifest.json": "ef575018bf40cec2c881bfec5c7b6be0fb76bc550cf74731847eed0e0d147237",
-    "kits/yuni/dist/yuni-frontier.html": "3d49b092128b059721b2d40bad7cde78abf49dc6aebdf7b9da5d186df0049998",
+    "kits/yuni/build-manifest-frontier.json": "8b71304a49a0035572f01c4dc8cdb5be7b422b4cdba7b1deede667ea58c41708",
+    "kits/yuni/build-manifest.json": "cfcc5a0c093e1448d2719816f9052f407ca99619117ebec37c6ca28f88590263",
+    "kits/yuni/dist/yuni-frontier.html": "438670b2fa88b26abcd617081c5d7ad4040a27107c5b5c96dafd0b6d592f871b",
     "kits/yuni/dist/yuni-frontier.tex.yuni.js": "ea31b598cad7221391357f7f24cd343f010fae82a750f48542ebf403554e821c"
    }
   }
