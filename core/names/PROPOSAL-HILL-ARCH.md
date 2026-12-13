@@ -13,6 +13,12 @@ sample names below come from a prototype of those rules run on `given.tsv` and `
 
 ## 1. The Arch Tribes: *Ol Asi*
 
+> **Superseded in part (the owner, 2026-12-13).** The tongue below, Tok Asi, is replaced by **Ki-Aatzi** (Kanak, Xhosa and Maya sounds, clicks
+> shared with the Fleet-born; `tools/names/tongues/aatzi.py`, the tongues page's Arch Tribes tab), and the people are the *Ba-Aatzi*, heirs of
+> Arcoforte's first land-dwellers in the peninsula's rainforest, river and lake country, protected from the tsunamis, with a small town and
+> several villages, trading with Arc Head. The names below (*Ol Rimba*, *-lain*, *Bikman*) are Tok Asi's and no longer generated. The dress,
+> buildings and sound sections are kept until the owner settles them with the Arch Tribes settlement kit.
+
 ### Who and where
 The Arch (`rmvthearch`, political `rmx1o1nufnrdj`) is a chain of long fault-block islands on two horst ridges, with a drowned axial graben
 between them. The ground is green-black serpentinite under red laterite, with white travertine at the springs. The air is hot, wet and dense,

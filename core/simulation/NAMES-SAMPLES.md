@@ -264,6 +264,45 @@ names on every run. "Built from" is each part's gloss, in order; *canon* marks a
 | **Tā-pì** | star + bridge |  | `tapi` |
 | **Tim-wǒ** | dream + water |  | `timwo` |
 
+### hum_human (Hām (human speech); `hum_human`)
+
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Win-sī** | wind + silver |  | `winsi` |
+| **Ai** | iron |  | `ai` |
+| **Ǔ-pe** | earth + bear |  | `upe` |
+| **Tim-tī** | dream + tree |  | `timti` |
+| **Wě-mǒ** | wave + smoke |  | `wemo` |
+| **Len-mu** | rain + mercy |  | `lenmu` |
+| **Tim-tāu** | dream + tower |  | `timtau` |
+| **Au-kǒ** | owl + gold |  | `auko` |
+
+### hum_toad (Hām (toadman speech); `hum_toad`)
+
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Tong-lǎik** | dawn + light |  | `tonglaik` |
+| **Ték** | tepui; table |  | `tek` |
+| **Lǔk-pìh** | root + bridge |  | `lukpih` |
+| **Lǒk-pîh** | road + peace |  | `lokpih` |
+| **Ting-hók** | dream + salt |  | `tinghok` |
+| **Hē-wǔk** | shell + wolf |  | `hewuk` |
+| **Mǒk-mung** | smoke + moon |  | `mokmung` |
+| **Wing-mǐk** | wind + mist |  | `wingmik` |
+
+### hum_bird (Hām (birdperson speech); `hum_bird`)
+
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Tū** | pearl |  | `tu` |
+| **Nu-tu** | mercy + bull |  | `nutu` |
+| **Trin-en** | dream + ember |  | `trinen` |
+| **Trái** | tide |  | `trai` |
+| **Sī-ně** | silver + snake |  | `sine` |
+| **Tōn-in** | foam + wind |  | `tonin` |
+| **Trái-trǎ** | tide + dusk |  | `traitra` |
+| **Ai-tīn** | iron + flint |  | `aitin` |
+
 ### The Tungangs (Tungang; `tungang`)
 
 | Name | Built from | Who | Search as |
@@ -628,18 +667,70 @@ names on every run. "Built from" is each part's gloss, in order; *canon* marks a
 | **Errik Tendermann of the Rinkvolk** | Eric + tender-man: the house that keeps the Tenders niche + of Torus | man | `errik tendermann of the rinkvolk` |
 | **Skot Tendermann of the Rinkvolk** | Scott + tender-man: the house that keeps the Tenders niche + of Torus | man | `skot tendermann of the rinkvolk` |
 
-### Tiguantin (thin) (Tiguantin; `tiguantin`)
+### vothvassal (Komm; `vothvassal`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Miranta of Chakipunku** | Miranda + a highland place | woman | `miranta of chakipunku` |
-| **Uli of Qoripata** | Holly + a highland place | woman | `uli of qoripata` |
-| **Pinchamin of Qoripata** | Benjamin + a highland place | man | `pinchamin of qoripata` |
-| **Sitiwan of Qoripata** | Stephen + a highland place | man | `sitiwan of qoripata` |
-| **Kilatis of Qoripata** | Gladys + a highland place | woman | `kilatis of qoripata` |
-| **Rupirti of Umapampa** | Robert + a highland place | man | `rupirti of umapampa` |
-| **Iliata of Umapampa** | Elliot + a highland place | man | `iliata of umapampa` |
-| **Tinis of Qoripata** | Dennis + a highland place | man | `tinis of qoripata` |
+| **Ema Ford** | Emma + Ford | woman | `ema ford` |
+| **Fran Marsh** | Francis + Marsh | man | `fran marsh` |
+| **Em Mesan** | Amy + Mason | woman | `em mesan` |
+| **Ester Hogan** | Esther + Hogan | woman | `ester hogan` |
+| **Rin Gre** | Irene + Gray | woman | `rin gre` |
+| **Iva Hil** | Eva + Hill | woman | `iva hil` |
+| **Dyna Smit** | Dinah + Smith | woman | `dyna smit` |
+| **Vyelet Holwe** | Violet + Holloway | woman | `vyelet holwe` |
+
+### Tiguantin, the Guari (Qori) (Qori; `tiguantin`)
+
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Niumi of Chakipunku** | Naomi + the salt-fair oasis | woman | `niumi of chakipunku` |
+| **Isapala of Guari** | Isabel + the capital (Qori: the quarry) | woman | `isapala of guari` |
+| **Payan of Guari** | Bryan + the capital (Qori: the quarry) | man | `payan of guari` |
+| **Yuarta of Qoripata** | Stuart + the quarry path, the silver town | man | `yuarta of qoripata` |
+| **Ata of Guari** | Heather + the capital (Qori: the quarry) | woman | `ata of guari` |
+| **Rucha of Qoripata** | Roger + the quarry path, the silver town | man | `rucha of qoripata` |
+| **Yuchin of Umapampa** | Eugene + the sanctuary town on the puna | man | `yuchin of umapampa` |
+| **Talas of Guari** | Douglas + the capital (Qori: the quarry) | man | `talas of guari` |
+
+### The Hill Talei (Hill Talei) (Hill Talei; `hilltalei`)
+
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Tenis Espaitara** | Dennis + spider | man | `tenis espaitara` |
+| **Estar Muna** | Esther + moon | woman | `estar muna` |
+| **Zakri Mila** | Zachary + mill | man | `zakri mila` |
+| **Perl Faiara** | Pearl + fire | woman | `perl faiara` |
+| **Yuku Ikala** | Hugo + eagle | man | `yuku ikala` |
+| **Pritxit Esturma** | Bridget + storm | woman | `pritxit esturma` |
+| **Erreitxal Mista** | Rachel + mist | woman | `erreitxal mista` |
+| **Uskar Sana** | Oscar + sun | man | `uskar sana` |
+
+### The Arch Tribes (Ba-Aatzi) (Ki-Aatzi; `archtribes`)
+
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Netan Chetro Ba-Pel** | Nathan + father: Jethro + pearl | man | `netan chetro bapel` |
+| **Piimbi Haambi Ba-Mbe** | Phoebe + father: Harvey + bear | woman | `piimbi haambi bambe` |
+| **Choocha Mbili Ba-Emba** | Georgia + father: Billy + ember | woman | `choocha mbili baemba` |
+| **Ndona Ngelengali Ba-Sitaa** | Donna + father: Gregory + star | woman | `ndona ngelengali basitaa` |
+| **Chosap' Wen Ba-Ndon** | Joseph + father: Wayne + dawn | man | `chosap wen bandon` |
+| **Mbenchamin Chelal Ba-Aut'**<br>page: Mbenchamin Chelal Ba-!Aut' | Benjamin + father: Gerald + cloud | man | `mbenchamin chelal baaut` |
+| **Tziip' Aligasanda Shon Ba-Hok'** | chief + Alexander + father: Sean + hawk | chief, man | `tziip aligasanda shon bahok` |
+| **Tziip' Eliat' Ngali Ba-Kelen** | chief + Elliot + father: Gary + crane | chief, man | `tziip eliat ngali bakelen` |
+
+### The Hill People (the Hilmanë) (Hilmanisht; `hillmen`)
+
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Ljenërd Frangku Olivraj, of the Grasi banner** | Leonard + father: Frank + Oliver + grass | man | `ljenerd frangku olivraj of the grasi banner` |
+| **Mallkëm Eriku Xhekëbaj** | Malcolm + father: Eric + Jacob | man | `mallkem eriku xhekebaj` |
+| **Klera Hjygo Alënaj, of the Dëshku banner** | Claire + father: Hugo + Alan + dusk | woman | `klera hjygo alenaj of the deshku banner` |
+| **Neomija Trevri Lykaj** | Naomi + father: Trevor + Luke | woman | `neomija trevri lykaj` |
+| **Iditha Rroji Anthënaj** | Edith + father: Roy + Anthony | woman | `iditha rroji anthenaj` |
+| **Kreg Shkoti Iënaj** | Craig + father: Scott + Ian | man | `kreg shkoti ienaj` |
+| **Shvorna Holija Filipi Edriënaj** | Holly + father: Philip + Adrian | sworn, woman | `shvorna holija filipi edrienaj` |
+| **Normën Eliëti Tobaj, Banër-qipër of the Kle** | Norman + father: Elliot + Toby + clay | chief, man | `normen elieti tobaj banerqiper of the kle` |
 
 ### The Timpar-Kuran (thin) (Timpar-Kuran; `timpar`)
 
