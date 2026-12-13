@@ -164,6 +164,7 @@ function prBuildGrogTavern(o){
    left:[{kind:'window',x:0,y:y0+.90,w:1.05,h:1.05,gunport:true}],
    right:[{kind:'window',x:0,y:y0+.90,w:1.05,h:1.05,gunport:true}]
   });
+  prStepbackSkirt(13.2,9.4,0,-1.0,8.4,5.8,y0+3.80,{motif:'marr',walkSide:1,hasGallery:true});
   /* Internal partition between taproom and rear galley/berths */
   W(0,0,-1.9,0,()=>prWallPanel(12.4,y0,3.60,[{kind:'door',x:0,y:y0,w:1.40,h:2.20}],{t:.24,mk:'planks'}));
   prDoorPortal(0,y0,4.70,0,1.65,2.35,'ship_bulkhead',{open:.35});
@@ -190,7 +191,7 @@ function prBuildGrogTavern(o){
   });
   prDoorPortal(4.20,y1,0,PI*.5,1.20,2.05,'ship_bulkhead',{open:.25});
   prShipsWheelOculus(0,y1+1.55,2.94,0,.64,{lit:true});
-  prInvertedHullRoof(8.4,5.8,y1+2.65,2.45,{alongX:true,antifoul:true});
+  prInvertedHullRoof(8.4,5.8,y1+2.65,2.45,{alongX:true,antifoul:true,motif:'marr'});
  });
  /* Walkable exterior side landing + clear outside companionway stair up to the roof terrace & poop loft */
  box('deck',6.45,y1-.12,-1.8,3.10,.12,2.80,P('deckPlank'));
@@ -255,23 +256,29 @@ function prBuildCareeningSlip(o){
    right:[{kind:'door',x:0,y:y0,w:1.35,h:2.15}]
   });
   prDoorPortal(0,y0,4.70,0,1.55,2.28,'islander_ancestor_posts',{open:.35});
-  prIslanderGonjongRoof(8.0,9.6,y0+3.42,2.75,{alongX:false,tinPatch:true});
+  prIslanderGonjongRoof(7.8,9.4,y0+3.42,2.75,{alongX:false,tinPatch:false});
  });
  prNavStair(-5.0,0,4.45,-5.0,y0,3.55,1.85,{rail:false});
 
- /* Adjoining cordage & oakum store cell tucked cleanly beside the shipwright shed */
- W(0.3,0,-2.9,0,()=>{
-  prPlinth(3.8,6.0,y0,{mk:'coral',topMk:'deck'});
-  prHollowBlock(3.8,5.8,y0,3.05,{
-   t:.28,mk:'coral',
+ /* Adjoining cordage & oakum store cell tucked flush beside the shipwright shed under matching palm-thatch lean-to roof */
+ W(0.5,0,-2.9,0,()=>{
+  prPlinth(3.4,6.0,y0,{mk:'coral',topMk:'deck'});
+  prHollowBlock(3.4,5.8,y0,3.05,{
+   t:.28,mk:'planks',motif:'islander',
    front:[{kind:'window',x:0,y:y0+.95,w:.85,h:.85,gunport:true}],
    back:[{kind:'window',x:0,y:y0+.95,w:.85,h:.85}],
    left:[{kind:'door',x:1.7,y:y0,w:1.30,h:2.10}],
    right:[{kind:'window',x:0,y:y0+.95,w:.85,h:.85,gunport:true}]
   });
   svNoWalk(()=>{
-   prHipSkirt('corr',4.15,6.15,y0+3.02,1.65,3.85,y0+4.12,P('corrTin'));
-   box('tarred',0,y0+4.10,0,1.72,.10,3.92,P('tarTimber'));
+   const yHi=y0+3.38,yLo=y0+2.98;
+   /* (+X,-Y,0) x (0,0,+Z) = (-Y,+X,0)? Wait: (dx,-dy,0) x (0,0,dz) = (-dy*dz, -dx*dz, 0) -> -Y! So flip:true gives +Y! */
+   psurf('palm',(u,vv)=>[lerp(-1.62,1.94,u),lerp(yHi,yLo,u),(vv-.5)*6.18],4,4,P('thatchGold'),{flip:true});
+   psurf('bamboo',(u,vv)=>[lerp(-1.60,1.92,u),lerp(yHi,yLo,u)-.04,(vv-.5)*6.12],4,4,P('bamboo'));
+   for(const sz of[-3.04,3.04]){
+    beam('bamboo',[-1.60,yHi-.02,sz],[1.92,yLo-.02,sz],.075,P('bamboo'));
+   }
+   box('bamboo',1.92,yLo-.06,0,.09,.11,6.18,P('bamboo'));
   });
  });
 
@@ -376,28 +383,30 @@ function prBuildSmugglerVault(o){
    left:[{kind:'window',x:0,y:y0+.95,w:1.05,h:1.20,reja:true}],
    right:[{kind:'window',x:0,y:y0+.95,w:1.05,h:1.20,reja:true}]
   });
+  prStepbackSkirt(12.2,9.2,-1.2,-0.6,9.0,6.0,y0+3.86,{motif:'marr',walkSide:1,hasGallery:true});
   W(0,0,-1.5,0,()=>prWallPanel(11.4,y0,3.65,[{kind:'door',x:0,y:y0,w:1.35,h:2.20}],{t:.28,mk:'cantera'}));
   prDoorPortal(0,y0,4.60,0,1.68,2.40,'marr_cantera_azulejo',{open:.30});
   prMarrArcadeFront(12.2,y0,3.68,4.62,0,1.68,2.40);
  });
  prNavStair(0,0,5.05,0,y0,4.05,2.05,{rail:false});
 
- /* Salvaged New Orleans wrought-iron gallery + captured Hykkousoi blue-and-gold galleon factor cabin above! */
+ /* Salvaged New Orleans wrought-iron gallery + coherent Marr/mahogany stern-castle factor cabin + barrel-tile & longboat roof! */
  const y1=y0+3.86;
  prMarrIronGallery(-1.2,y1,2.10,0,9.0,1.65);
  W(-1.2,0,-1.2,0,()=>{
-  prSawnSternCastle(9.0,6.0,y1,2.95,{motif:'hykkousoi',lit:true,sideDoor:1,backDoor:false});
-  /* Side door opening onto exterior stair landing */
-  prDoorPortal(4.50,y1,0,PI*.5,1.20,2.05,'hyk_nacre_lip',{leaf:false});
+  prSawnSternCastle(9.0,6.0,y1,2.45,{motif:'marr',lit:true,sideDoor:1,backDoor:false,hullCapped:true});
+  prDoorPortal(4.50,y1,0,PI*.5,1.20,2.05,'marr_cantera_azulejo',{leaf:false});
+  prHipSkirt('marrTile',9.48,6.48,y1+2.42,6.4,3.4,y1+3.25,P('marrTile'));
+  prInvertedHullRoof(6.2,3.2,y1+3.22,1.15,{alongX:true,noBaseDeck:true,noSkirt:true,antifoul:false,motif:'marr'});
  });
  box('deck',4.45,y1-.12,-1.2,2.10,.12,3.4,P('deckPlank'));
  prNavStair(4.45,y0,3.25,4.45,y1,0.45,1.35,{rail:true});
 
  /* Bruges/salvage cargo hoist boom + Hooked-Sun escutcheon + signal mast to targetH */
- prBowspritBoom(-1.2,y1+2.75,1.85,0,2.55,{lit:true,sulfur:false});
+ prBowspritBoom(-1.2,y1+2.35,1.85,0,2.55,{lit:true,sulfur:false});
  prHookedSunJack(-3.8,y0+2.95,4.08,0,.92);
  prCapstanRig(5.4,.04,4.5);
- prPeakPennantMast(-1.2,y1+3.15,-1.2,targetH,{hyk:true});
+ prPeakPennantMast(-1.2,y1+4.25,-1.2,targetH,{hyk:false});
 
  prWalkTarget('outside',0,0,6.2,{outside:true});
  prWalkTarget('bodega_hall',0,y0,0.6);
@@ -455,44 +464,46 @@ function prBuildWreckerBeacon(o){
  });
  prNavStair(0,0,5.00,0,y0,4.00,1.85,{rail:false});
 
- /* Battery roof deck with scrap-iron breastwork plates & four bronze sea-dragon lantaka swivels! */
- const yBat=y0+3.73;
+ /* Battery roof deck with pitched basalt skirt, scrap-iron breastwork plates & four bronze sea-dragon lantaka swivels! */
+ const yBat=y0+3.55;
  svNoWalk(()=>{
   W(0,yBat,-0.4,0,()=>{
+   prHipSkirt('stone',9.76,9.16,0,5.0,5.0,.48,P('basalt'));
    for(const sx of[-1,1]){
-    box('rust',sx*3.4,0,4.35,2.4,.72,.08,P('rust'));
-    box('rust',sx*4.65,0,0,.08,.72,8.4,P('rust'));
-    prLantakaSwivel(sx*3.2,0,4.05,sx*.22);
-    prLantakaSwivel(sx*4.25,0,1.6,sx*PI*.45);
+    box('rust',sx*3.3,.16,4.28,2.4,.72,.08,P('rust'));
+    box('rust',sx*4.58,.16,0,.08,.72,8.2,P('rust'));
+    prLantakaSwivel(sx*3.2,.18,3.98,sx*.22);
+    prLantakaSwivel(sx*4.18,.18,1.6,sx*PI*.45);
    }
    /* Towering salvaged ship-mast & coral watch-turret crowned by Boiling Bay yellow-sulfur decoy beacon! */
-   prHollowBlock(4.4,4.4,0,4.65,{
+   prHollowBlock(4.4,4.4,.32,4.55,{
     t:.32,mk:'coral',ceiling:true,
-    front:[{kind:'window',x:0,y:2.15,w:.95,h:1.15,glassKind:'amber'}],
-    back:[{kind:'window',x:0,y:2.15,w:.85,h:.95,glassKind:'amber'}],
-    left:[{kind:'window',x:0,y:2.15,w:.85,h:.95,glassKind:'amber'}],
-    right:[{kind:'window',x:0,y:2.15,w:.85,h:.95,glassKind:'amber'}]
+    front:[{kind:'window',x:0,y:2.35,w:.95,h:1.15,glassKind:'amber'}],
+    back:[{kind:'window',x:0,y:2.35,w:.85,h:.95,glassKind:'amber'}],
+    left:[{kind:'window',x:0,y:2.35,w:.85,h:.95,glassKind:'amber'}],
+    right:[{kind:'window',x:0,y:2.35,w:.85,h:.95,glassKind:'amber'}]
    });
-   prShipsWheelOculus(0,3.65,2.24,0,.58,{lit:true});
-   /* Timber signal lantern gallery + tripod hooded yellow-sulfur cresset */
-   const yLan=4.83;
-   for(const sx of[-1.85,1.85])for(const sz of[-1.85,1.85]){
-    beam('tarred',[sx,0,sz],[sx*.82,yLan+1.98,sz*.82],.12,P('tarTimber'));
+   prShipsWheelOculus(0,3.82,2.24,0,.58,{lit:true});
+   /* Iron signal lantern gallery + hooded yellow-sulfur cresset */
+   const yLan=4.95;
+   for(const sx of[-1.65,1.65])for(const sz of[-1.65,1.65]){
+    box('iron',sx,yLan-.12,sz,.24,1.98,.24,P('iron'));
    }
-   for(const sz of[-1.52,1.52])box('tarred',0,yLan+1.88,sz,3.20,.14,.14,P('tarTimber'));
-   for(const sx of[-1.52,1.52])box('tarred',sx,yLan+1.88,0,.14,.14,3.20,P('tarTimber'));
+   for(const sz of[-1.65,1.65])box('iron',0,yLan+1.82,sz,3.54,.14,.18,P('iron'));
+   for(const sx of[-1.65,1.65])box('iron',sx,yLan+1.82,0,.18,.14,3.54,P('iron'));
    /* Directional iron blind-hood + blazing Boiling Bay sulfur flare */
    cyl('iron',0,yLan+.10,0,.62,.42,P('iron'),12);
    box('rust',0,yLan+.52,-.42,1.35,1.18,.14,P('rust'));
    sph('glow',0,yLan+.95,.08,.44,P('sulfurGlow'),1,10);
    haloAt(0,yLan+.98,.14,0xf4df42,true);
-   /* Conical upturned boat-prow cap seated solidly on lantern eave frame */
-   cone('hull',0,yLan+1.95,0,2.46,1.45,P('tarTimber'),8);
-   prHookedSunJack(0,1.45,2.25,0,.88);
-   prWhiteMoonDisc(2.25,1.45,0,PI*.5,.44);
+   /* Hipped iron roof hood seated solidly on lantern eave frame */
+   prHipSkirt('iron',3.88,3.88,yLan+1.80,.38,.38,yLan+2.85,P('iron'));
+   cone('iron',0,yLan+2.82,0,.34,.36,P('iron'),8);
+   prHookedSunJack(0,1.65,2.25,0,.88);
+   prWhiteMoonDisc(2.25,1.65,0,PI*.5,.44);
   });
  });
- prPeakPennantMast(0,yBat+8.20,-0.4,targetH,{hyk:false});
+ prPeakPennantMast(0,yBat+8.10,-0.4,targetH,{hyk:false});
 
  prWalkTarget('outside',0,0,5.8,{outside:true});
  prWalkTarget('guard_casemate',0,y0,0.8);

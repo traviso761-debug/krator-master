@@ -59,7 +59,7 @@ def find_node():
 KIT_ID = 'ringsea-pirates'
 OUT = os.path.join(DIST, KIT_ID + '.html')
 CORE_DIRS = [os.path.join(ROOT, 'core', *d.split('/')) for d in (
-    'shader', 'rand', 'drawn', 'materials/record', 'tags', 'furnish', 'atmos', 'door', 'walk', 'walk/box', 'space', 'mask')]
+    'shader', 'rand', 'drawn', 'materials/record', 'tags', 'furnish', 'atmos', 'door', 'walk', 'walk/box', 'space', 'mask', 'roof')]
 
 sys.path.insert(0, os.path.join(ROOT, 'core', 'host'))
 import host as khost  # noqa: E402
@@ -70,9 +70,9 @@ import engine as kengine  # noqa: E402
 
 MODHOUSE_HOST = ['11-modhouse-seed.js', '96m-modhouse-host.js']
 CORE_HOST = khost.SHELL + kengine.HOST + kengine.INTERIORS_HOST + MODHOUSE_HOST
-INTERIOR_SETS = ['noahs-regret', 'islanders', 'marr']
+INTERIOR_SETS = ['noahs-regret', 'islanders', 'marr', 'hookfleet']
 VENDORED = {}
-FURN_CULTURES = ['pirates', 'islander', 'hykkousoi', 'iziz', 'post-apoc', 'scrap', 'generic', 'generic-goods', 'jobs', 'arms']
+FURN_CULTURES = ['pirates', 'hookfleet', 'islander', 'hykkousoi', 'iziz', 'post-apoc', 'scrap', 'generic', 'generic-goods', 'jobs', 'arms']
 VIRTUAL = {'26-matlib-pack.js', '38-furniture-bundle.js', kengine.INTERIORS_FRAGMENT}
 BUNDLE_GLOBALS = ('KratorFurniture',) + kengine.INTERIORS_GLOBALS
 SIDE = None if '--inline-packs' in sys.argv else {}

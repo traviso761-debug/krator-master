@@ -92,14 +92,21 @@ for(const wealth of ['poor','middle','rich']){
    if(PIRMOD.house({wealth:'middle',motif:'islander',seed}).frame.kind==='lanong_prow_longhouse')islFav++;
   }
  }
- console.log(`  noahs_regret_beach: donors=${JSON.stringify(donorHits)}; motifBias(marr=${marrFav}, hyk=${hykFav}, isl=${islFav})/500`);
+ let hfValid=0,hfFav=0;
+ for(let i=0;i<300;i++){
+  const wth=PIRMOD.WEALTHS[i%3],seed=(510011*i+37)>>>0;
+  const Hhf=PIRMOD.house({wealth:wth,motif:'hookfleet',seed,id:`pr-hf-${i}`});
+  if(PIRMOD.validate(Hhf).length===0&&Hhf.interior.set==='hookfleet')hfValid++;
+  if(PIRMOD.house({wealth:'middle',motif:'hookfleet',seed}).frame.kind==='sawn_stern_shophouse')hfFav++;
+ }
+ console.log(`  noahs_regret_beach: donors=${JSON.stringify(donorHits)}; motifBias(marr=${marrFav}, hyk=${hykFav}, isl=${islFav}, hf=${hfFav}/300)`);
  T.ok(`noahs_regret_beach: all ${PER_GROUP} houses pass PIRMOD.validate`,broken.length===0,broken.join(' | '));
  T.ok('noahs_regret_beach detailMix grafts Marr, Hykkousoi, and Islander donors order-free',
   donorHits.marr>300&&donorHits.hykkousoi>300&&donorHits.islanders>300&&orderClean===500,
   `order=${orderClean}/500, donors=${JSON.stringify(donorHits)}`);
- T.ok('o.motif bias strongly favors Marr, Hykkousoi, and Islander frames (>40% each on middle)',
-  marrFav>200&&hykFav>200&&islFav>200,
-  `marr=${marrFav}, hyk=${hykFav}, isl=${islFav}`);
+ T.ok('o.motif bias strongly favors Marr, Hykkousoi, Islander, and opt-in Hookfleet frames',
+  marrFav>200&&hykFav>200&&islFav>200&&hfValid===300&&hfFav>120,
+  `marr=${marrFav}, hyk=${hykFav}, isl=${islFav}, hfValid=${hfValid}/300, hfFav=${hfFav}/300`);
 }
 
 /* 5. Out-of-range salvage clamping, locked slots, determinism & one-slot edit isolation */
