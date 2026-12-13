@@ -1031,6 +1031,60 @@ func _build_ui() -> void:
 	b_zoom_face.pressed.connect(func(): _set_camera_framing(true, false))
 	face_tip.add_child(b_zoom_face)
 
+	vb_face.add_child(_section_hdr("SPEECH & EXPRESSION PREVIEW"))
+	var say_edit := LineEdit.new()
+	say_edit.name = "CreatorSayLine"
+	say_edit.text = "Welcome, traveler! Mind the mist by the harbour, and share a warm cup of chai."
+	say_edit.placeholder_text = "Type a line for your character to speak..."
+	say_edit.text_submitted.connect(func(txt: String):
+		_set_camera_framing(true, false)
+		if fig != null and is_instance_valid(fig):
+			fig.talking = false
+			fig.say(txt))
+	vb_face.add_child(say_edit)
+	var expr_row := HBoxContainer.new()
+	expr_row.add_theme_constant_override("separation", 4)
+	vb_face.add_child(expr_row)
+	var b_say := KratorHostUI._make_btn("Say Line", "Speak the text line above with timed vowels, m/b/p closures & pauses")
+	b_say.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b_say.pressed.connect(func():
+		_set_camera_framing(true, false)
+		if fig != null and is_instance_valid(fig):
+			fig.talking = false
+			fig.expr_live = {}
+			fig.say(say_edit.text))
+	expr_row.add_child(b_say)
+	var b_tloop := KratorHostUI._make_btn("Talk Loop", "Continuous conversational syllables & blinks")
+	b_tloop.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b_tloop.pressed.connect(func():
+		_set_camera_framing(true, false)
+		if fig != null and is_instance_valid(fig):
+			fig.stop_say()
+			fig.expr_live = {}
+			fig.talking = true)
+	expr_row.add_child(b_tloop)
+	var b_tsmile := KratorHostUI._make_btn("Talk Smiling", "Speak the line while smiling")
+	b_tsmile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b_tsmile.pressed.connect(func():
+		_set_camera_framing(true, false)
+		if fig != null and is_instance_valid(fig):
+			fig.talking = false
+			fig.expr_live = {"grin": 0.5}
+			fig.say(say_edit.text))
+	expr_row.add_child(b_tsmile)
+	var b_blink := KratorHostUI._make_btn("Blink", "Trigger an eye blink")
+	b_blink.pressed.connect(func():
+		if fig != null and is_instance_valid(fig):
+			fig.blink())
+	expr_row.add_child(b_blink)
+	var b_tstop := KratorHostUI._make_btn("Stop", "Stop talking and reset live expression")
+	b_tstop.pressed.connect(func():
+		if fig != null and is_instance_valid(fig):
+			fig.stop_say()
+			fig.talking = false
+			fig.expr_live = {})
+	expr_row.add_child(b_tstop)
+
 	var face_groups := [
 		["NOSE", ["nose-"]],
 		["MOUTH & LIPS", ["mouth-"]],
@@ -2317,6 +2371,18 @@ func _unhandled_input(ev: InputEvent) -> void:
 				_set_camera_framing(false, false)
 			KEY_2:
 				_set_camera_framing(true, false)
+			KEY_T:
+				if fig != null and is_instance_valid(fig):
+					if fig.is_saying() or fig.talking:
+						fig.stop_say()
+						fig.talking = false
+						_set_status("Stopped talking preview.")
+					else:
+						_set_camera_framing(true, false)
+						var se := find_child("CreatorSayLine", true, false) as LineEdit
+						var ln := se.text if se != null and se.text.strip_edges() != "" else "Welcome, traveler! Mind the mist by the harbour, and share a warm cup of chai."
+						fig.say(ln)
+						_set_status("Speaking preview line...")
 
 
 func _process(dt: float) -> void:

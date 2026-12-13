@@ -137,6 +137,7 @@ func _ensure_talk() -> void:
 		talk.name = "GameTalk"
 		add_child(talk)
 		talk.call("setup", _people_root, host.get("cam"), null)
+	talk.set("player_speaker", member)
 	talk.connect("closed", _on_talk_closed)
 
 

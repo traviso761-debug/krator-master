@@ -38,6 +38,7 @@ var sim_layer: Node = null   # the host sim the talk window asks (Skywatch's, or
 var extra_npcs: Array = []   # opt-in: talkable entries drawn outside the crowd's pool (a host's heroes on their own figures), same shape as crowd.npcs
 var main_cam: Camera3D = null
 var walker_hide_node: Node3D = null
+var player_speaker: Node = null
 var suppressed: bool = false
 
 var _root_ctrl: Control = null
@@ -437,14 +438,18 @@ func _begin_talk(e: Dictionary, viewer_world_pos: Vector3, snap_turn: bool = fal
 			lines.append_array(extra as Array)
 			e["talk_lines"] = lines
 	if is_open() and String(_open_npc.get("id", "")) != String(e.get("id", "")):
+		_stop_npc_speech(_open_npc)
 		_open_npc["talking"] = false
+		_open_npc["talk_timed"] = false
 		_open_npc["talk_step_idx"] = 0
 
 	_open_npc = e
 	_step_idx = 0
 	e["talking"] = true
+	e["talk_timed"] = true
 	e["talk_step_idx"] = 0
 	e["moving"] = false
+	_speak_player_line("Greetings.")
 	var actor := e.get("actor") as Node3D
 	if actor != null and is_instance_valid(actor):
 		var dx := viewer_world_pos.x - actor.global_position.x
@@ -505,7 +510,9 @@ func close_talk() -> void:
 	var was := _open_npc
 	var heard := not was.is_empty() and _step_idx >= (was.get("talk_lines", []) as Array).size() - 1
 	if not _open_npc.is_empty():
+		_stop_npc_speech(_open_npc)
 		_open_npc["talking"] = false
+		_open_npc["talk_timed"] = false
 		_open_npc["talk_step_idx"] = 0
 		var scheds: Dictionary = _open_npc.get("schedules", {})
 		var act_s := String(_open_npc.get("active_sched", "day"))
@@ -532,6 +539,43 @@ func close_talk() -> void:
 	_walker_hidden_for_portrait = false
 	if not was.is_empty():
 		closed.emit(was, heard)
+
+
+static func _speak_npc_line(e: Dictionary, line: String) -> void:
+	var fig_v: Variant = e.get("fig", null)
+	if fig_v is Node and is_instance_valid(fig_v) and (fig_v as Node).has_method("say"):
+		(fig_v as Node).set("talking", false)
+		(fig_v as Node).call("say", line)
+
+
+static func _stop_npc_speech(e: Dictionary) -> void:
+	var fig_v: Variant = e.get("fig", null)
+	if fig_v is Node and is_instance_valid(fig_v):
+		if (fig_v as Node).has_method("stop_say"):
+			(fig_v as Node).call("stop_say")
+		if "talking" in (fig_v as Node):
+			(fig_v as Node).set("talking", false)
+
+
+func _resolve_player_speaker() -> Node:
+	if player_speaker != null and is_instance_valid(player_speaker):
+		return player_speaker
+	if walker_hide_node != null and is_instance_valid(walker_hide_node):
+		if walker_hide_node.has_method("say"):
+			return walker_hide_node
+		var f_v: Variant = walker_hide_node.get("fig")
+		if f_v is Node and is_instance_valid(f_v) and (f_v as Node).has_method("say"):
+			return f_v as Node
+		for ch in walker_hide_node.get_children():
+			if ch is KCharFigure:
+				return ch
+	return null
+
+
+func _speak_player_line(line: String) -> void:
+	var sp := _resolve_player_speaker()
+	if sp != null and sp.has_method("say"):
+		sp.call("say", line)
 
 
 static func _resolve_speaker_name_and_role(e: Dictionary) -> Array[String]:
@@ -579,7 +623,9 @@ func _show_current_step() -> void:
 			full_role = full_role.substr(2).strip_edges()
 		_role_lbl.text = full_role
 		_role_badge.visible = full_role != ""
-	_say_lbl.text = String(lines[_step_idx])
+	var step_line := String(lines[_step_idx])
+	_say_lbl.text = step_line
+	_speak_npc_line(_open_npc, step_line)
 	if _spar_btn != null:
 		var c_preset := String(_open_npc.get("combat_preset", ""))
 		_spar_btn.visible = c_preset != ""
@@ -757,19 +803,23 @@ static func _reply_line(rep: Variant) -> String:
 
 
 func _on_share_chai_pressed() -> void:
+	_speak_player_line("Share a cup of warm chai with me, friend.")
 	var ci := _resolve_open_citizen_idx()
 	if ci >= 0 and sim_layer != null and sim_layer.has_method("player_share_chai_with_citizen"):
 		var line := _reply_line(sim_layer.call("player_share_chai_with_citizen", ci))
 		if _say_lbl != null and line != "":
 			_say_lbl.text = line
+			_speak_npc_line(_open_npc, line)
 
 
 func _on_vouch_pressed() -> void:
+	_speak_player_line("Let me give my word and vouch for your good standing.")
 	var ci := _resolve_open_citizen_idx()
 	if ci >= 0 and sim_layer != null and sim_layer.has_method("vouch_with_citizen"):
 		var line := _reply_line(sim_layer.call("vouch_with_citizen", ci))
 		if _say_lbl != null and line != "":
 			_say_lbl.text = line
+			_speak_npc_line(_open_npc, line)
 
 
 # the host sim's own actions with this citizen, as buttons (up to three); none when the host has no get_talk_actions
@@ -796,13 +846,18 @@ func _on_host_action_pressed(slot: int) -> void:
 	var ci := _resolve_open_citizen_idx()
 	if ci < 0 or sim_layer == null or not sim_layer.has_method("do_talk_action") or slot < 0 or slot >= _host_btns.size():
 		return
-	var line := _reply_line(sim_layer.call("do_talk_action", ci, str((_host_btns[slot] as Button).get_meta("talk_action_id", ""))))
+	var btn := _host_btns[slot] as Button
+	if btn != null and btn.text != "":
+		_speak_player_line(btn.text)
+	var line := _reply_line(sim_layer.call("do_talk_action", ci, str(btn.get_meta("talk_action_id", ""))))
 	if _say_lbl != null and line != "":
 		_say_lbl.text = line
+		_speak_npc_line(_open_npc, line)
 	_refresh_host_actions()
 
 
 func _on_gossip_pressed() -> void:
+	_speak_player_line("Tell me of your household and the latest word in town.")
 	var ci := _resolve_open_citizen_idx()
 	if ci >= 0 and sim_layer != null and sim_layer.has_method("build_citizen_family_gossip_lines"):
 		var glines: Array = sim_layer.call("build_citizen_family_gossip_lines", ci) as Array
