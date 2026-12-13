@@ -19,8 +19,11 @@ https://claude.ai/artifact/AN1jBrGNNbHMmBmoHFKXcv.
 ```
 python3 tools/build.py kits/archmen          # dist/archmen.html
 node kits/archmen/tests/test-modular.js       # the record (AMMOD)
-python3 kits/archmen/verify.py kits/archmen/dist/archmen.html --assert
+python3 kits/archmen/verify.py kits/archmen/dist/archmen.html --assert              # add --interiors for the rooms
+python3 tools/asbuilt/asbuilt.py kits/archmen/dist/archmen.html --adapter archmen --out kits/archmen/asbuilt --no-snap --no-png --assert tools/asbuilt/budgets.json
 ```
+
+The interiors are read back as built (`asbuilt/REVIEW.md`; the page is in `ASBUILT_NIGHTLY`).
 
 In the cloud container: `KRATOR_CHROME=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome` (SwiftShader, no GPU lane).
 

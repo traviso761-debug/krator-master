@@ -41,13 +41,13 @@ function amRoundHouse(H){const F=H.frame,S=H.style,y0=S.plinthH,h=F.huts[0],T=AM
    cone(tm,cx-.3,y0,cz-.2,R*.82,Math.max(.6,h.roofH*.22),P('palm'),14);
    beam('post',[cx-R*.7,y0+.1,cz-.5],[cx+R*.8,y0+.1,cz+.4],.12,P('post'),true,7);}}
  else if(F.kind==='beehive'){const Hh=ab?h.wallH*.45:h.wallH;
-  const prof=[[R,y0],[R*1.02,y0+Hh*.3],[R*.86,y0+Hh*.64],[R*.5,y0+Hh*.9],[.05,y0+Hh]];
+  const prof=AMMOD.domeProf('beehive',R,y0,Hh);
   amShell(tm,cx,cz,prof,18,ab?P('palm'):tc,ab?[gap,{b:2.4,w:1.8,h:Hh}]:[gap],.18,{inMk:'thatch',inCol:P('palm')});
   for(const f of[.25,.5,.75])ring('rope',cx,y0+Hh*f,cz,amProfR(prof,y0+Hh*f)+.02,.03,P('rope'));
   if(!ab&&sp)amSpire(sp.kind,cx,y0+Hh-.2,cz,1.1,sp);}
  else{/* the ribbed shell dome of laterite: the ribs are footholds */
   const Hh=ab?h.wallH*.5:h.wallH;
-  const prof=[[R,y0],[R*1.03,y0+Hh*.24],[R*.9,y0+Hh*.55],[R*.58,y0+Hh*.8],[R*.22,y0+Hh*.95],[.05,y0+Hh]];
+  const prof=AMMOD.domeProf('dome',R,y0,Hh);
   amShell('lmud',cx,cz,prof,20,mud,ab?[gap,{b:2.0,w:2.0,h:Hh}]:[gap],.3,{inMk:'lmud',inCol:P('lateriteOchre')});
   const nr=Math.max(14,Math.round(TAU*R/.55));for(let i=0;i<nr;i++){const b=i/nr*TAU;if(Math.abs(Math.atan2(Math.sin(b),Math.cos(b)))<(dw/2+.3)/R)continue;
    for(let k=1;k<9;k++){const y=y0+Hh*(.06+k*.105);if(y>y0+Hh*.93)break;const r=amProfR(prof,y);

@@ -278,6 +278,14 @@ const AMMOD=(function(){
   return pts.map(p=>[r3(cx+p[0]*c+p[1]*s),r3(cz-p[0]*s+p[1]*c)]);}
  /* a na's door point on its patio side (local +z of the na, turned by yaw) */
  function naDoorAt(N,inset){const dz=N.W/2-(inset||0),c=Math.cos(N.yaw),s=Math.sin(N.yaw);return[r3(N.cx+dz*s),r3(N.cz+dz*c)];}
+ /* the beehive's and the shell dome's outlines (radius, height over the floor) as the drawer lathes them, and their linings' thickness;
+    a round room under one stops where the lining comes within 0.3 m of the room's outline (the dome closes in over it) */
+ const DOME_LINE={beehive:{t:.18,p:[[1,0],[1.02,.3],[.86,.64],[.5,.9],[.025,1]]},dome:{t:.3,p:[[1,0],[1.03,.24],[.9,.55],[.58,.8],[.22,.95],[.025,1]]}};
+ function domeProf(kind,R,y0,Hh){return DOME_LINE[kind].p.map(q=>[q[0]===.025?.05:R*q[0],y0+Hh*q[1]]);}
+ function domeRoomH(kind,R,Hh){const L=DOME_LINE[kind],want=R-WALL_T-.32;let top=.6;
+  for(let i=1;i<L.p.length;i++){const a=L.p[i-1],b=L.p[i],ra=R*a[0]-L.t,rb=R*b[0]-L.t;
+   if(rb>=want){top=b[1]*Hh;continue;}if(ra>=want)top=(a[1]+(b[1]-a[1])*(ra-want)/((ra-rb)||1))*Hh;break;}
+  return Math.max(1.6,top+.12);}
  function placePlatform(H){
   const F=H.frame;if(!F.platform)return;
   F.platform.h=H.style.plinthH;
@@ -307,7 +315,7 @@ const AMMOD=(function(){
      doors:[{at:naDoorAt(N,WALL_T),w:r3(Math.min(F.doorW,N.L*.3)),swing:'none',to:'street'}]});});
   }else{
    F.huts.forEach((Hh,i)=>{const rIn=r3(Hh.R-WALL_T);const a=F.kind==='compound'||F.kind==='tower'?Math.atan2(-Hh.cx,-Hh.cz):0;
-    rooms.push({id:Hh.id,kind:kinds[i],poly:circlePoly(rIn,12,Hh.cx,Hh.cz),y:baseY,h:r3(Math.min(3.4,Hh.tower?Hh.loftY:Math.max(2.2,Hh.wallH))),level:0,
+    rooms.push({id:Hh.id,kind:kinds[i],poly:circlePoly(rIn,12,Hh.cx,Hh.cz),y:baseY,h:r3(DOME_LINE[F.kind]?domeRoomH(F.kind,Hh.R,Hh.wallH):Math.min(3.4,Hh.tower?Hh.loftY:Math.max(2.2,Hh.wallH))),level:0,
      doors:[{at:onRingAt(rIn,12,Hh.cx,Hh.cz,a),w:r3(Math.min(F.doorW,rIn*.9)),swing:'none',to:'street'}]});});
   }
   const ab=F.state==='abandoned';
@@ -367,7 +375,7 @@ const AMMOD=(function(){
   return enrich(house0.call(BASE,Object.assign({},o,{wealth:st})));};
  BASE.edit=function(H,d){const N=edit0.call(BASE,H,d);if(d.style==='plinthH'){const S=N.style;S['plinthH']=d.value;};return enrich(N);};
  Object.assign(BASE,{STANDINGS,GROUNDS,STATES,WORKS,GROUND_FRAMES,ROOF_OF,MIN_PITCH,LAKE_PLATFORM,DOOR_H_MIN,DOOR_W_MIN,WALL_T,
-  TO_WEALTH,TO_STANDING,circlePoly,onRingAt,stadium,naDoorAt});
+  TO_WEALTH,TO_STANDING,circlePoly,onRingAt,stadium,naDoorAt,DOME_LINE,domeProf,domeRoomH});
  return BASE;
 })();
 if(typeof module!=='undefined')module.exports=AMMOD;

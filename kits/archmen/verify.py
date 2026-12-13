@@ -43,10 +43,19 @@ ASSERT_JS = r"""()=>{const A=window._api;const R=[];const F=A.footprints();
  const negOk=h0&&dk?AMMOD.validate(AMMOD.edit(h0.am,{slot:dk,part:'openDoor'})).length>0:false;
  R.push({name:'archmen-houses',ok:H.length>=24&&!E.length&&negOk,detail:(E.length?'FAILED '+E.slice(0,6).join(' | '):H.length+' houses, '+DC.cut+' planned doors cut with leaves, '+JSON.stringify(kinds))+(negOk?'  (negative fails: a door left an open hole)':'  [its negative did not fail]')});
  return R;}"""
+# with --interiors: every house that is not abandoned is planned into rooms and furnished, with no error; the abandoned
+# houses (an item with skip) have none
+IX_JS = r"""()=>{if(typeof SVIX==='undefined'||!SVIX||!SVIX.on)return {name:'archmen-interiors',ok:false,detail:'interiors not on'};
+ const H=REG.filter(r=>!r.parent&&r.am),live=H.filter(r=>r.am.state!=='abandoned').length,dead=H.length-live;
+ const empty=H.filter(r=>r.am.state!=='abandoned'&&!(r.interior&&r.interior.rooms)).map(r=>r.key+'#'+r.v);
+ const ok=SVIX.buildings===live&&!SVIX.errors.length&&SVIX.rooms>=live&&SVIX.pieces>=live*4&&!empty.length;
+ return {name:'archmen-interiors',ok,detail:SVIX.buildings+'/'+live+' houses planned ('+dead+' abandoned, none), '+SVIX.rooms+' rooms, '+SVIX.pieces+' pieces'+
+  (SVIX.errors.length?' ERRORS '+SVIX.errors.slice(0,4).join(' | '):'')+(empty.length?' NO ROOMS '+empty.join(','):'')};}"""
 async def run(a):
     os.makedirs(a.out, exist_ok=True); bad = False
     q = ['t=4']
     if a.only: q.append('only=' + a.only)
+    if a.interiors: q.append('interiors=1')
     async with verify_page(a.html, here=os.path.dirname(os.path.abspath(__file__)), size=a.size, query='?' + '&'.join(q), settle_ms=0, checks=_harness.SURVEY) as V:
         pg, fails = V.page, V.fails
         # page errors, then console errors: the harness has watched the console since before the load; take what the build
@@ -65,6 +74,9 @@ async def run(a):
         if a.assert_:
             for r in await pg.evaluate(ASSERT_JS):
                 print(('PASS ' if r['ok'] else 'FAIL ') + r['name'] + ' - ' + r['detail'][:700]); bad |= not r['ok']
+        if a.assert_ and a.interiors:
+            r = await pg.evaluate(IX_JS)
+            print(('PASS ' if r['ok'] else 'FAIL ') + r['name'] + ' - ' + r['detail'][:700]); bad |= not r['ok']
         if a.cut: await pg.evaluate("cutSet(true)")
         if a.night: await pg.evaluate("nightSet(true)")
         if a.eval: print(json.dumps(await pg.evaluate(a.eval), indent=1)[:6000])
@@ -82,6 +94,6 @@ async def run(a):
     return V.exit()
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('html'); ap.add_argument('--views'); ap.add_argument('--all-views', action='store_true'); ap.add_argument('--only')
-    ap.add_argument('--cut', action='store_true'); ap.add_argument('--night', action='store_true')
+    ap.add_argument('--cut', action='store_true'); ap.add_argument('--night', action='store_true'); ap.add_argument('--interiors', action='store_true')
     ap.add_argument('--cam'); ap.add_argument('--eval'); ap.add_argument('--assert', dest='assert_', action='store_true'); ap.add_argument('--out', default='shots'); ap.add_argument('--size', default='1280x800')
     sys.exit(asyncio.run(run(ap.parse_args())))

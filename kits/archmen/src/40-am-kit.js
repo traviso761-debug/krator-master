@@ -28,8 +28,9 @@ function amShell(mk,cx,cz,prof,seg,col,gaps,t,o){o=o||{};const R=prof[0][0],G=am
  const lin=t>0?prof.map(p=>[Math.max(0,p[0]-t),p[1]]):null;
  for(const s of amSpans(G)){lathe(mk,cx,cz,prof,Math.max(3,Math.round(seg*(s[1]-s[0])/TAU)),col,{a0:s[0],a1:s[1],uv:o.uv});
   if(lin)lathe(o.inMk||mk,cx,cz,lin,Math.max(3,Math.round(seg*(s[1]-s[0])/TAU)),o.inCol||col,{a0:s[0],a1:s[1],inward:true,uv:o.uv});}
- for(const g of G){const up=amProfFrom(prof,g.h);if(!up)continue;lathe(mk,cx,cz,up,3,col,{a0:g.a0,a1:g.a1,uv:o.uv});
-  if(lin){const ui=amProfFrom(lin,g.h);if(ui)lathe(o.inMk||mk,cx,cz,ui,3,o.inCol||col,{a0:g.a0,a1:g.a1,inward:true,uv:o.uv});}}}
+ /* a gap's height runs from the profile's foot (a hut on a raised pad has its door hole from the pad up) */
+ for(const g of G){const gy=prof[0][1]+g.h,up=amProfFrom(prof,gy);if(!up)continue;lathe(mk,cx,cz,up,3,col,{a0:g.a0,a1:g.a1,uv:o.uv});
+  if(lin){const ui=amProfFrom(lin,gy);if(ui)lathe(o.inMk||mk,cx,cz,ui,3,o.inCol||col,{a0:g.a0,a1:g.a1,inward:true,uv:o.uv});}}}
 /* a leaf in a doorway at bearing b on a ring of radius R about (cx, cz): mat, plank or carved; never a void */
 function amLeaf(kind,cx,cz,R,b,y,w,h,o){o=o||{};const x=cx+Math.sin(b)*R,z=cz+Math.cos(b)*R;
  const mk=kind==='mat'?'matS':'wood',col=kind==='mat'?P('pandan'):kind==='carved'?P('kauri'):P('kauri');
