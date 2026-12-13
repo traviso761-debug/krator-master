@@ -112,6 +112,15 @@ const CURATED := {
 		"data_dir": "res://data/solta",
 		"blurb": "The Bowl's salt: brine wells and saqiyas, the concentrating ponds and crystallising pans on the sabkha, the ricks, the works yard, the factor's qasr and the quarry.",
 	},
+	"native:ys": {
+		"name": "Ys — The Grown Reef Capital in a Krabi Karst Lagoon",
+		"section": "world",
+		"source": "settlements/ys",
+		"tag": "Godot Native · Ring Sea",
+		"scene": "res://ys.tscn",
+		"data_dir": "res://data/ys",
+		"blurb": "Half-drowned Ring Sea metropolis (-1,500.2 m, Scale Model 5.1 px 788,741): open Krabi lagoon with 38 ruined barnacled Ancient skyscrapers, 12 half-sunk civic ruins, 11 Hykkousoi landmarks, SDF coral pods, 2 enclosed Hongs, Semuc-Champey travertine pools, tri-biome flora, and 6-layer foot/boat/gill-sump sim.",
+	},
 	"native:mantis": {
 		"name": "Mantis — Oasis Town on the Lake",
 		"section": "world",
@@ -650,6 +659,8 @@ const SKIP_DIRS := {
 	"xanadu-sphere": true,     # retired alpha sphere data dir (table & masks read by Greater Xanadu, not a separate Gallery card)
 	"xanadu-strip": true,
 	"world-lod": true,
+	"ys": true,
+	"ys-region": true,
 }
 
 
