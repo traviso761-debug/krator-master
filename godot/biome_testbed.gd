@@ -69,6 +69,7 @@ const ShRegionLookScript := preload("res://shroudhills/sh_region_look.gd")
 const DdRegionLookScript := preload("res://doubledelta/dd_region_look.gd")
 const EhRegionLookScript := preload("res://ehighlands/eh_region_look.gd")
 const SpRegionLookScript := preload("res://springhollows/sp_region_look.gd")
+const DpRegionLookScript := preload("res://deeps/dp_region_look.gd")
 const AncientShipHulks := preload("res://krator/ancient_ship_hulks.gd")
 const MicroFaunaScript := preload("res://krator/micro_fauna.gd")
 const BT_GROUND_SHADER := preload("res://shaders/biome_testbed_ground.gdshader")
@@ -142,6 +143,11 @@ var sh_region_pass: Node3D = null
 var dd_region_pass: Node3D = null
 var eh_region_pass: Node3D = null
 var sp_region_pass: Node3D = null
+var dp_region_pass: Node3D = null
+var underwater_fx: KratorUnderwaterFx = null
+var dive_bar: HBoxContainer = null
+var dive_btns: Dictionary = {}
+var dive_telemetry_lbl: Label = null
 var _cli_ar_overlay := false
 var _cli_db_overlay := false
 var _cli_sc_overlay := false
@@ -349,6 +355,8 @@ func _setup_walker_and_camera() -> void:
 	cam.far = 9000.0
 	cam.current = true
 	add_child(cam)
+	underwater_fx = KratorUnderwaterFx.new()
+	cam.add_child(underwater_fx)
 
 
 func _setup_markers() -> void:
@@ -595,6 +603,10 @@ func _setup_passes() -> void:
 	sp_region_pass.name = "SpringhollowsRegionLookPass"
 	add_child(sp_region_pass)
 
+	dp_region_pass = DpRegionLookScript.new()
+	dp_region_pass.name = "DeepsRegionLookPass"
+	add_child(dp_region_pass)
+
 	ar_overlay_pass = ArOverlayPassScript.new()
 	ar_overlay_pass.name = "ArOverlayPass"
 	add_child(ar_overlay_pass)
@@ -724,6 +736,32 @@ func _setup_ui() -> void:
 	station_info_lbl.add_theme_color_override("font_color", Color(0.92, 0.85, 0.66))
 	host_ui.left_body.add_child(station_info_lbl)
 	host_ui.left_body.move_child(station_info_lbl, 2)
+
+	# Row 2b: Underwater Dive Mode & Hydrostatic/Chemocline Telemetry Bar (shown automatically on `deeps` stations)
+	dive_bar = HBoxContainer.new()
+	dive_bar.add_theme_constant_override("separation", 4)
+	dive_bar.visible = false
+	dive_bar.add_child(KratorHostUI._tag_lbl("Dive Gear:"))
+	for dm_row: Array in [
+		["free_dive", "Free Dive", "Unassisted breath-hold diver (vulnerable to drown, H2S, and >10 atm crush)"],
+		["hykkousoi_gill", "Hykkousoi Gills", "Water-breathing rib-gills (safe in O2 <=22 atm; fatal in H2S Still!)"],
+		["paktong_bell", "Paktong Bell", "Winched open-bottom air-pocket diving bell (<=16 atm)"],
+		["ancient_sub", "Ancient Sub", "Sealed Ancient slSub / salvage pod (immune to H2S & CO2; rated <=95 atm)"],
+		["dalab_bathysphere", "Dalab Sphere", "210 atm titanium & rock-crystal bathysphere (rated to 2,448 m Baikal abyss)"],
+	]:
+		var dkey := str(dm_row[0])
+		var db := KratorHostUI._make_btn(str(dm_row[1]), str(dm_row[2]), true)
+		db.pressed.connect(func() -> void:
+			if dp_region_pass != null:
+				dp_region_pass.call("set_dive_mode", dkey)
+		)
+		dive_btns[dkey] = db
+		dive_bar.add_child(db)
+	dive_telemetry_lbl = KratorHostUI._tag_lbl("")
+	dive_telemetry_lbl.add_theme_color_override("font_color", Color(0.56, 0.94, 0.98))
+	dive_bar.add_child(dive_telemetry_lbl)
+	host_ui.left_body.add_child(dive_bar)
+	host_ui.left_body.move_child(dive_bar, 3)
 
 	# Alphabetical Biomes & Stations Drawer inside HostUI
 	nav_drawer = BiomeTestbedNav.build_nav_drawer(
@@ -1065,6 +1103,12 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 		if sp_cam.has("eye") and sp_cam.has("target"):
 			eye_v = sp_cam["eye"]
 			tgt_v = sp_cam["target"]
+			used_curated = true
+	elif DpRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_DP_PASS") != "0":
+		var dp_cam := DpRegionLookScript.curated_hero_override(current_station_id, sampler)
+		if dp_cam.has("eye") and dp_cam.has("target"):
+			eye_v = dp_cam["eye"]
+			tgt_v = dp_cam["target"]
 			used_curated = true
 	if HgThermosynthScript.handles_station(current_biome_id, current_station_id) and OS.get_environment("KRATOR_HG_PASS") != "0":
 		var hg_cam := HgThermosynthScript.curated_hero_override(current_biome_id, current_station_id, sampler)
@@ -1584,6 +1628,22 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 			])
 		else:
 			_recycle_inactive_pass("sp_region_pass", SpRegionLookScript, "SpringhollowsRegionLookPass")
+	if dp_region_pass != null:
+		if DpRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_DP_PASS") != "0":
+			_dirty_passes["dp_region_pass"] = true
+			var dpst: Dictionary = dp_region_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler, cam, hazard_world)
+			print("dp_region_pass (%s/%s): %d flora, %d landforms, %d structures, %d wrecks, %d fauna, %d trade_goods, %d air_pockets, %d hazards" % [
+				current_biome_id, current_station_id,
+				int(dpst.get("total_flora", 0)), int(dpst.get("landforms_built", 0)),
+				int(dpst.get("structures", 0)), int(dpst.get("wrecks", 0)),
+				int(dpst.get("fauna_total", 0)), int(dpst.get("trade_goods", 0)),
+				int(dpst.get("air_pockets", 0)), int(dpst.get("hazards", 0))
+			])
+		else:
+			_recycle_inactive_pass("dp_region_pass", DpRegionLookScript, "DeepsRegionLookPass")
+			if underwater_fx != null:
+				underwater_fx.reset_defaults()
+				underwater_fx.visible = false
 	if current_biome_id == "batteredisle" and current_station_id == "rampart" and world_root != null and sampler != null:
 		# Rare Far-Inland Megatsunami-Castaway Ancient Ship Hulk on Battered Isle's +38 m WNW Rampart bench (below +56 m trimline!)
 		AncientShipHulks.place_tsunami_inland_castaway_hulk(
@@ -1617,7 +1677,7 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 			sc_overlay_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler, cam, hazard_world)
 		else:
 			_recycle_inactive_pass("sc_overlay_pass", ScOverlayPassScript, "ScOverlayPass")
-	var is_ug := HgThermosynthScript.is_underground_station(current_biome_id, current_station_id)
+	var is_ug := HgThermosynthScript.is_underground_station(current_biome_id, current_station_id) or DpRegionLookScript.is_underwater_station(current_biome_id, current_station_id)
 	var owns_dedicated_landforms := current_biome_id in [
 		"paintedhighlands", "arachnoids", "neouterwall", "necanyons", "tiers", "greatchasm",
 		"ricochetpeaks", "greenstep", "nsemiarid", "dambasins", "scablands", "nwouterwall",
@@ -1628,7 +1688,7 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 		"northern-hyperjungle", "savage-hyperjungle", "k-guilin", "nwbay", "swbay", "ringisles",
 		"leucoxene", "batteredisle", "godstep", "ancientsvalley",
 		"matronscoast", "shroudhills", "doubledelta",
-		"springhollows", "ehighlands",
+		"springhollows", "ehighlands", "deeps",
 	]
 	if not owns_dedicated_landforms:
 		landform_pass.call("bind", sampler, station_center)
@@ -3488,6 +3548,8 @@ func _apply_biome_sky(b_rec: Dictionary) -> void:
 		KratorWeather.apply({"weather": 0.50, "wet": 0.05, "aridity": 0.30})
 	sky._update()
 	if sky.env != null:
+		sky.env.background_mode = Environment.BG_SKY
+		sky.env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 		sky.env.fog_light_energy = 0.85
 		sky.env.fog_aerial_perspective = 0.0
 		sky.env.volumetric_fog_enabled = false
@@ -3569,6 +3631,8 @@ func _refresh_station_ui(station_center: Vector3) -> void:
 		pois.append_array(EhRegionLookScript.extra_station_pois(current_station_id, sampler))
 	if SpRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_SP_PASS") != "0":
 		pois.append_array(SpRegionLookScript.extra_station_pois(current_station_id, sampler))
+	if DpRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_DP_PASS") != "0":
+		pois.append_array(DpRegionLookScript.extra_station_pois(current_station_id, sampler))
 	if HgThermosynthScript.handles_station(current_biome_id, current_station_id) and OS.get_environment("KRATOR_HG_PASS") != "0":
 		pois.append_array(HgThermosynthScript.extra_station_pois(current_biome_id, current_station_id, sampler))
 	if NwRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_NW_PASS") != "0":
@@ -3705,7 +3769,10 @@ func _set_walk_mode(on: bool) -> void:
 	if on and not walk_mode and sampler != null:
 		var p := cam.global_position
 		var gh: float = float(sampler.call("terrain_h", p.x, p.z))
-		walker.global_position = Vector3(p.x, gh + 0.08, p.z)
+		if DpRegionLookScript.is_underwater_station(current_biome_id, current_station_id):
+			walker.global_position = Vector3(p.x, maxf(gh + 0.12, p.y - 1.65), p.z)
+		else:
+			walker.global_position = Vector3(p.x, gh + 0.08, p.z)
 		_vel_y = 0.0
 	walk_mode = on
 	if avatar_rig != null:
@@ -3730,7 +3797,7 @@ func _drop_to_ground() -> void:
 	var p := cam.global_position
 	var gh: float = float(sampler.call("terrain_h", p.x, p.z))
 	var wh: float = float(sampler.call("water_h", p.x, p.z))
-	var surf := maxf(gh, wh)
+	var surf := gh if DpRegionLookScript.is_underwater_station(current_biome_id, current_station_id) else maxf(gh, wh)
 	walker.global_position = Vector3(p.x, surf + 0.06, p.z)
 	_vel_y = 0.0
 	if not walk_mode:
@@ -3872,6 +3939,8 @@ func _apply_exported_flora_visibility() -> void:
 		eh_region_pass.visible = exported_flora_visible
 	if sp_region_pass != null and SpRegionLookScript.handles_biome(current_biome_id):
 		sp_region_pass.visible = exported_flora_visible
+	if dp_region_pass != null and DpRegionLookScript.handles_biome(current_biome_id):
+		dp_region_pass.visible = exported_flora_visible
 	if ar_overlay_pass != null and ArOverlayPassScript.handles_station(current_biome_id, current_station_id, _cli_ar_overlay):
 		ar_overlay_pass.visible = exported_flora_visible
 	if world_root == null:
@@ -4023,7 +4092,7 @@ func _combined_ecology_counts() -> Dictionary:
 		tr_region_pass, gc_region_pass, rp_region_pass, gs_region_pass, ns_region_pass,
 		db_region_pass, sc_region_pass, no_region_pass, cut_region_pass, wr_region_pass,
 		na_region_pass, ol_region_pass, lx_region_pass, bi_region_pass, gp_region_pass, av_region_pass,
-		mc_region_pass, sh_region_pass, dd_region_pass, eh_region_pass, sp_region_pass,
+		mc_region_pass, sh_region_pass, dd_region_pass, eh_region_pass, sp_region_pass, dp_region_pass,
 	]:
 		if p_node == null:
 			continue
@@ -4113,7 +4182,7 @@ func _inspect_biome_at(screen_pos: Vector2, lock_it := false) -> Dictionary:
 		roots.append(understory_pass)
 	if landform_pass != null:
 		roots.append(landform_pass)
-	for extra_pass: Node3D in [xa_station_pass, ov_station_pass, gh_station_pass, rf_station_pass, rr_station_pass, mvg_region_pass, gv_station_pass, lb_station_pass, ct_station_pass, tw_station_pass, bc_region_pass, oh_region_pass, tb_region_pass, ae_region_pass, rs_region_pass, hl_region_pass, hg_thermosynth_pass, cd_region_pass, sr_region_pass, rh_volcanic_pass, vl_lava_pass, kr_region_pass, cb_region_pass, ph_region_pass, ar_region_pass, nw_region_pass, nc_region_pass, tr_region_pass, gc_region_pass, rp_region_pass, gs_region_pass, ns_region_pass, db_region_pass, sc_region_pass, no_region_pass, cut_region_pass, wr_region_pass, na_region_pass, ol_region_pass, ar_overlay_pass, db_overlay_pass, sc_overlay_pass]:
+	for extra_pass: Node3D in [xa_station_pass, ov_station_pass, gh_station_pass, rf_station_pass, rr_station_pass, mvg_region_pass, gv_station_pass, lb_station_pass, ct_station_pass, tw_station_pass, bc_region_pass, oh_region_pass, tb_region_pass, ae_region_pass, rs_region_pass, hl_region_pass, hg_thermosynth_pass, cd_region_pass, sr_region_pass, rh_volcanic_pass, vl_lava_pass, kr_region_pass, cb_region_pass, ph_region_pass, ar_region_pass, nw_region_pass, nc_region_pass, tr_region_pass, gc_region_pass, rp_region_pass, gs_region_pass, ns_region_pass, db_region_pass, sc_region_pass, no_region_pass, cut_region_pass, wr_region_pass, na_region_pass, ol_region_pass, lx_region_pass, bi_region_pass, gp_region_pass, av_region_pass, mc_region_pass, sh_region_pass, dd_region_pass, eh_region_pass, sp_region_pass, dp_region_pass, ar_overlay_pass, db_overlay_pass, sc_overlay_pass]:
 		if extra_pass != null and extra_pass.visible:
 			roots.append(extra_pass)
 	var ctx := {
@@ -4296,13 +4365,28 @@ func _physics_process(dt: float) -> void:
 	if walk_mode:
 		var yaw_b := Basis(Vector3.UP, yaw)
 		var wish := (yaw_b.x * move_in.x + yaw_b.z * move_in.y) * (6.2 * speed_mult * sprint)
+		var pull_y := 0.0
 		if hazard_world != null:
 			var hzd := hazard_world.step(dt, walker.global_position)
-			wish = wish * float(hzd["speed"]) + (hzd["pull"] as Vector3)
-		if walker.is_on_floor():
-			_vel_y = 6.2 if Input.is_key_pressed(KEY_SPACE) else -0.4
+			var hpull := hzd["pull"] as Vector3
+			wish = wish * float(hzd["speed"]) + Vector3(hpull.x, 0.0, hpull.z)
+			pull_y = hpull.y
+		var is_uw := DpRegionLookScript.is_underwater_station(current_biome_id, current_station_id)
+		var in_bell := (dp_region_pass != null and is_uw and bool(dp_region_pass.call("is_point_in_air_pocket", walker.global_position + Vector3(0.0, 1.3, 0.0))))
+		if is_uw and not in_bell:
+			# Neutral-buoyancy 3D swimming / submersible control (`Space`/`E` ascend, `Q`/`Ctrl` descend + limnic downdraft pull!)
+			var v_cmd := 0.0
+			if Input.is_key_pressed(KEY_SPACE) or Input.is_key_pressed(KEY_E):
+				v_cmd += 5.4 * speed_mult * sprint
+			if Input.is_key_pressed(KEY_Q) or Input.is_key_pressed(KEY_CTRL):
+				v_cmd -= 5.4 * speed_mult * sprint
+			v_cmd += (-move_in.y) * sin(pitch) * (4.2 * speed_mult * sprint) + pull_y
+			_vel_y = lerpf(_vel_y, v_cmd, clampf(6.5 * dt, 0.0, 1.0))
 		else:
-			_vel_y = maxf(_vel_y - 18.0 * dt, -36.0)
+			if walker.is_on_floor():
+				_vel_y = 6.2 if Input.is_key_pressed(KEY_SPACE) else -0.4
+			else:
+				_vel_y = maxf(_vel_y - 18.0 * dt, -36.0)
 		walker.velocity = Vector3(wish.x, _vel_y, wish.z)
 		walker.move_and_slide()
 		var floor_y: float = float(sampler.call("terrain_h", walker.global_position.x, walker.global_position.z))
@@ -4437,6 +4521,11 @@ func _apply_batch_job(job: Dictionary) -> void:
 		sp_region_pass.call("set_cave_glow_mode", str(job.get("cave_glow_mode", "auto")))
 	if eh_region_pass != null and EhRegionLookScript.handles_biome(current_biome_id):
 		eh_region_pass.call("_sync_diurnal_optics")
+	if dp_region_pass != null and DpRegionLookScript.handles_biome(current_biome_id):
+		if job.has("dive_mode"):
+			dp_region_pass.call("set_dive_mode", str(job["dive_mode"]))
+		dp_region_pass.call("set_clock_hour", float(sky.hour) if sky != null else float(job.get("hour", 13.4)))
+		dp_region_pass.call("sync_underwater_environment", sky.env if sky != null else null, sky.sun if sky != null else null, underwater_fx, float(sky.hour) if sky != null else 13.4)
 	if ar_overlay_pass != null and job.has("ar_overlay"):
 		ar_overlay_pass.set("force_overlay", bool(job["ar_overlay"]))
 		if bool(job["ar_overlay"]) and current_biome_id != "arachnoids":
@@ -4564,6 +4653,11 @@ func _apply_batch_job(job: Dictionary) -> void:
 			sp_region_pass.call("set_cave_glow_mode", str(job.get("cave_glow_mode", "auto")))
 		if eh_region_pass != null and EhRegionLookScript.handles_biome(current_biome_id):
 			eh_region_pass.call("_sync_diurnal_optics")
+		if dp_region_pass != null and DpRegionLookScript.handles_biome(current_biome_id):
+			if job.has("dive_mode"):
+				dp_region_pass.call("set_dive_mode", str(job["dive_mode"]))
+			dp_region_pass.call("set_clock_hour", float(sky.hour) if sky != null else float(job.get("hour", 13.4)))
+			dp_region_pass.call("sync_underwater_environment", sky.env if sky != null else null, sky.sun if sky != null else null, underwater_fx, float(sky.hour) if sky != null else 13.4)
 		if db_overlay_pass != null and job.has("db_overlay"):
 			db_overlay_pass.set("force_overlay", bool(job["db_overlay"]))
 			if bool(job["db_overlay"]) and current_biome_id != "dambasins":
@@ -4608,6 +4702,43 @@ func _process(dt: float) -> void:
 	if micro_fauna_pass != null and sky != null and sky.sun != null:
 		var sun_alt_bt: float = asin(clampf(sky.sun.global_transform.basis.z.y, -1.0, 1.0))
 		micro_fauna_pass.call("update_time_of_day", sun_alt_bt, 0.0, 0.0)
+
+	# Sync `deeps` 3D water-column optics, chemocline, headlamp & HUD, or generic sub-surface `KratorUnderwaterFx` on surface biomes!
+	if dp_region_pass != null and DpRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_DP_PASS") != "0":
+		var cur_hr := float(sky.hour) if sky != null else 13.4
+		dp_region_pass.call("sync_underwater_environment", sky.env if sky != null else null, sky.sun if sky != null else null, underwater_fx, cur_hr)
+		if dive_bar != null:
+			dive_bar.visible = true
+			var active_dm := str(dp_region_pass.get("dive_mode"))
+			for dk: String in dive_btns:
+				var dbtn := dive_btns[dk] as Button
+				if dbtn != null and dbtn.button_pressed != (dk == active_dm):
+					dbtn.set_pressed_no_signal(dk == active_dm)
+			var tel: Dictionary = dp_region_pass.get("current_column_telemetry")
+			var hzs: Array = dp_region_pass.get("active_ambient_hazards")
+			if dive_telemetry_lbl != null and not tel.is_empty():
+				var hz_txt := "SAFE"
+				if not hzs.is_empty():
+					var names: Array[String] = []
+					for hv: Variant in hzs:
+						if hv is Dictionary and float((hv as Dictionary).get("dose", 0.0)) > 0.01:
+							names.append(str((hv as Dictionary).get("kind", "")).to_upper())
+					if not names.is_empty():
+						hz_txt = "HAZARD: " + " + ".join(names)
+				var ap_txt := " [AIR BELL]" if bool(tel.get("in_air_pocket", false)) else ""
+				dive_telemetry_lbl.text = "  Depth: %.1f m (Zone %d) | P: %.1f atm | O2: %.1f / H2S: %.1f mg/L | pH %.1f | %.1f°C%s | %s" % [
+					float(tel.get("depth_m", 0.0)), int(tel.get("zone_tier", 1)), float(tel.get("p_atm", 1.0)),
+					float(tel.get("o2_mg_l", 0.0)), float(tel.get("h2s_mg_l", 0.0)), float(tel.get("ph", 8.0)),
+					float(tel.get("temp_c", 20.0)), ap_txt, hz_txt
+				]
+	else:
+		if dive_bar != null:
+			dive_bar.visible = false
+		if underwater_fx != null and cam != null and sampler != null:
+			var wy_s := float(sampler.call("water_h", cam.global_position.x, cam.global_position.z))
+			var hr_s := float(sky.hour) if sky != null else 13.4
+			var day_s := smoothstep(5.4, 7.6, hr_s) * (1.0 - smoothstep(17.0, 19.4, hr_s))
+			underwater_fx.update_state(cam.global_position.y, wy_s, _atm_clock, day_s)
 
 	if host_ui != null and cam != null and sampler != null:
 		var btitle := "%s — %s" % [str(current_biome_rec.get("name", current_biome_id)), str(current_station_rec.get("name", current_station_id))]

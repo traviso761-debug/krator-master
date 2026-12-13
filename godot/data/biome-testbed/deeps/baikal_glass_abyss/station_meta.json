@@ -1,0 +1,45 @@
+{
+  "biome": "deeps",
+  "station": "baikal_glass_abyss",
+  "source": "biomes/deeps/PLAN.md + Global Scale-Model-5.1 Underwater Bathymetric Suite (7 Hydro-Provinces, 6 Depth Tiers 0-2,448 m / 184.3 atm at 0.75 g)",
+  "synthetic": "dp_baikal_glass_abyss",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Rift-Rim Baikal Abyss (2,448 m | 184.3 atm) \u2014 58-Deg Fault Mirror & Dalab Bathysphere",
+    "pos": [
+      -34.0,
+      -57.0,
+      42.0
+    ],
+    "target": [
+      4.0,
+      -32.0,
+      -24.0
+    ],
+    "agl": 13.0,
+    "wet": true
+  },
+  "views": [
+    {
+      "name": "Rift-Rim Baikal Abyss (2,448 m | 184.3 atm) \u2014 58-Deg Fault Mirror & Dalab Bathysphere",
+      "pos": [
+        -34.0,
+        -57.0,
+        42.0
+      ],
+      "target": [
+        4.0,
+        -32.0,
+        -24.0
+      ],
+      "agl": 13.0,
+      "wet": true
+    }
+  ],
+  "exported": "2026-12-13"
+}

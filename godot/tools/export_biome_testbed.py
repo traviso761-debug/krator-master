@@ -5264,6 +5264,214 @@ BIOME_CATALOG: list[dict[str, Any]] = [
         ],
     },
     {
+        "id": "deeps",
+        "name": "Deeps",
+        "source": "biomes/deeps",
+        "default_station": "ys_shelf",
+        "region_note": "Planetary 3D underwater & bathymetric biome spanning all 7 Scale-Model-5.1 hydro-provinces and all 6 depth zones (0 m to 2,448 m / 184.3 atm at 0.75 g): the two-storey meromictic Ring Sea (drowned Ys shelf, Hykkousoi nacre sanctuary on the pink-milky H2S Still at 180 m, storm Black-Tide upwelling, Hook Basin's anoxic preserved Cataclysm carrier/submarine fleet at 800 m, and 275 degC Biosphere I black smokers), the oxygenated tidal Western Outer Ocean (60 m giant proto-landkelp & glass-sponge walls, pH 11.5 Lost-City brucite towers in the Drownlands trench, and 1,080 m Tsunami Trench leviathan whale-falls with sighted bathypelagic bioluminescence), Continental Great Lakes & Alpine Fjords (Dorado drowned arcology megablocks & Lake of Shim / Glasklar-Sjo clockwork fjords), Silkhead's 960 m Soda Sea & 420 m underwater brine-lake shoreline, the 2,448 m ultra-clear Rift-Rim Baikal fault-mirror abyss & 1,153 m Cthonos limnic gas trench, Spider Lake's breathable underwater silk air-bell towns, Galvanic copper-dendrite maars, Xanadu's subterranean Sunless Sea, 495 nm phreatic karst & 55 degC flooded Naica selenite halls, and +6,116 m subglacial blue-ice brinicle cathedrals.",
+        "sky_preset": {"turbidity": 2.35, "mie": 0.0085, "hour": 13.4, "fog_density": 0.00018, "grass_tint": [0.14, 0.44, 0.42]},
+        "stations": [
+            {
+                "id": "ys_shelf",
+                "name": "01 · Ring Sea (Zone I-II, 0-80 m) — Drowned Lower Ys Streets, Pearl Beds & Karst Cenote Shelf",
+                "synthetic": "dp_ys_shelf",
+                "summary": "Upper oxygenated hyperoxic storey of the Ring Sea (-1,500 m datum, 1.93 atm air -> 7.9 atm at 80 m, +34 degC, px 789,738): sunlit Snell's-window caustics dancing across Ys's drowned Hykkousoi marble colonnades, amphora middens, giant-oyster aquaculture pens, drowned fenglin karst arches, manta rays, ring dolphins, and water-breathing gill-divers.",
+                "stand_mode": "submerged_photic",
+                "tree_guild": "kelp_nacre",
+                "grass_density": 0.0,
+                "understory_density": 0.35,
+                "landform": "karst",
+            },
+            {
+                "id": "still_edge",
+                "name": "02 · Ring Sea (Zone III, 140-230 m) — Hykkousoi Nacre Sanctuary on the Lip of The Still",
+                "synthetic": "dp_still_edge",
+                "summary": "Sacred deepest floor of Hykkousoi civilization (180 m depth, 15.4 atm, px 785,755): grown nacreous cantilevers and the drowned Temple of Amphitriton perched on a limestone drop-off directly over the billowing pink-milky purple-sulphur bacterial cloud deck of The Still, where breath-holding ring whales plunge through the toxic H2S veil to hunt boat-sized split-jaw veilriders.",
+                "stand_mode": "chemocline_twilight",
+                "tree_guild": "nacre_redox",
+                "grass_density": 0.0,
+                "understory_density": 0.28,
+                "landform": "karst",
+            },
+            {
+                "id": "black_tide",
+                "name": "03 · Ring Sea (Zone I-III, 5-160 m) — Cyclone Seiche Black-Tide H2S Upwelling Reef",
+                "synthetic": "dp_black_tide",
+                "summary": "Storm-tilted internal seiche sloshing the Ring Sea's milky H2S chemocline up into a 15-50 m coral-and-makatea channel (px 812,742): half-bleached coral pinnacles washed by rolling pink-white sulphur clouds, fleeing pelagic schools, daytime veilrider ambush packs, and salvage bell scows riding out the black tide.",
+                "stand_mode": "upwelling_shoal",
+                "tree_guild": "coral_redox",
+                "grass_density": 0.0,
+                "understory_density": 0.30,
+                "landform": "karst",
+            },
+            {
+                "id": "hook_fleet",
+                "name": "04 · Ring Sea (Zone IV, 700-888 m) — Hook Basin Anoxic Preserved Cataclysm Naval Task-Force",
+                "synthetic": "dp_hook_fleet",
+                "summary": "Pitch-black, warm (+30 degC), oxygen-free and borer-free H2S abyssal mud floor of the Ring Sea (54-68.4 atm, px 977,793): an uncorroded Ancient Carrier Strike Group (328 m slCarrier drone carrier, 150 m slSub teardrop submarine, and container freighters) draped in Biosphere I blackweed and hullgardens, patrolled by blind 6-limbed mudwalkers with strictly zero bioluminescence.",
+                "stand_mode": "euxinic_abyss",
+                "tree_guild": "biosphere1_sulphur",
+                "grass_density": 0.0,
+                "understory_density": 0.26,
+                "landform": "basalt",
+            },
+            {
+                "id": "ring_smokers",
+                "name": "05 · Ring Sea (Zone V, 620-917 m) — 275 C Acidic Sulphide Black-Smoker Chimney Forest",
+                "synthetic": "dp_ring_smokers",
+                "summary": "Submarine volcanic rift floor off the Throne & Iziz Deep (48-70.6 atm, px 925,845): 20-42 m (0.75 g) chalcopyrite-anhydrite chimneys jetting superheated 275 degC black sulphide plumes across an all-native Biosphere I sulphur forest of tiered smokerreef cup-candelabras, veilmat bacterial carpets, bismuth-brimstone crusts, and cyclic scald hazards (strictly zero biological glow).",
+                "stand_mode": "hydrothermal_vent",
+                "tree_guild": "biosphere1_sulphur",
+                "grass_density": 0.0,
+                "understory_density": 0.34,
+                "landform": "basalt",
+            },
+            {
+                "id": "farside_kelp",
+                "name": "06 · Outer Ocean (Zone I-II, 0-95 m) — Farside Giant Kelp Cathedral & Glass-Sponge Bioherm Wall",
+                "synthetic": "dp_farside_kelp",
+                "summary": "Open tidal Western Ocean shelf off Farside & Matron's Coast (WL 0 m, 1.60-8.7 atm, 2.3 m/s tidal surge, px 268,575): 45-65 m (0.75 g) ancestral Biosphere III marine giant-kelp forests lit by volumetric sun god-rays, stepping off at -55 m onto a vertical siliceous glass-sponge, golden-byssus, and harpoon-conesnail bioherm wall beneath Hueru-Kuran whaling catamarans.",
+                "stand_mode": "kelp_cathedral",
+                "tree_guild": "biosphere3_kelp",
+                "grass_density": 0.0,
+                "understory_density": 0.44,
+                "landform": "basalt",
+            },
+            {
+                "id": "arch_lostcity",
+                "name": "07 · Outer Ocean (Zone III-IV, 85-340 m) — Drownlands Trench & pH 11.5 Lost-City Brucite Towers",
+                "synthetic": "dp_arch_lostcity",
+                "summary": "Magma-starved ultramafic graben trench in the Drownlands / Arch (8.0-27.0 atm, px 152,488): 50-75 m chalk-white alkaline pH 11.5 serpentinite-brucite carbonate towers venting warm H2/CH4 fluids (geochemical foil to the Ring Sea's acidic black smokers), hung with Fleetborn Ark-Ward tsunami mooring chains and 260 Hz nephrite hydrophone jars.",
+                "stand_mode": "alkaline_vent_trench",
+                "tree_guild": "lostcity_brucite",
+                "grass_density": 0.0,
+                "understory_density": 0.30,
+                "landform": "serpentinite",
+            },
+            {
+                "id": "tsunami_hadal",
+                "name": "08 · Outer Ocean (Zone V, 750-1,080 m) — Oxygenated Tsunami Trench & Leviathan Whale-Fall",
+                "synthetic": "dp_tsunami_hadal",
+                "summary": "Deepest point of the Western Outer Ocean (+4.5 degC cold oxygenated thermohaline trench, 58-82.4 atm, px 205,561): megatsunami serpentinite-and-nephrite turbidite boulder fans framing a 30 m Leviathan whale-fall skeleton grazed by Biosphere III armoured osteochitons and sighted bioluminescent counter-illuminating vampire octopods.",
+                "stand_mode": "hadal_whalefall",
+                "tree_guild": "biosphere3_hadal",
+                "grass_density": 0.0,
+                "understory_density": 0.22,
+                "landform": "serpentinite",
+            },
+            {
+                "id": "dorado_sunken",
+                "name": "09 · Great Lakes (Zone I-IV, 0-484 m) — Dorado Drowned Metropolis & Breached Reactor Crater",
+                "synthetic": "dp_dorado_sunken",
+                "summary": "Ancient's Valley & Carcosa jade-marl inland sea (18,860 km2, WL +17.4 m, 1.6-37.8 atm, px 483,964): vertical urban dive down Dorado's wave-awash skyscraper roofs (-4 m), intact glass transit skybridges (-42 m), silt-draped civic plazas patrolled by giant catfish and lake sturgeons (-95 m), and the breached -484 m arcology reactor crater probed by cybernetic Yusar salvage bells.",
+                "stand_mode": "drowned_metropolis",
+                "tree_guild": "freshwater_biofilm",
+                "grass_density": 0.0,
+                "understory_density": 0.26,
+                "landform": "ruin",
+            },
+            {
+                "id": "shim_fjord_deep",
+                "name": "10 · Great Lakes & Fjords (Zone II-IV, 40-771 m) — Lake of Shim & Clockwork Alpine Fjord Wall",
+                "synthetic": "dp_shim_fjord_deep",
+                "summary": "Krator's largest freshwater sea (Lake of Shim, 39,720 km2, 771 m / 59.3 atm, px 643,1125) paired with Iron Republic glaciated alpine fjords (Glasklar-Sjo, 689 m, +4.2 degC deep): stepped granite U-trough cliffs, drowned pre-Cataclysm hydro-lock intake towers & riveted penstocks, Scablands megaflood boulder erratics, clockwork paktong diving bells, lake plesiosaurs, and 2.3 m eurypterids.",
+                "stand_mode": "freshwater_fjord",
+                "tree_guild": "sponge_charophyte",
+                "grass_density": 0.0,
+                "understory_density": 0.25,
+                "landform": "granite",
+            },
+            {
+                "id": "silkhead_brine",
+                "name": "11 · Relic Dam & Soda Seas (Zone II-V, 30-960 m) — Drowned Megadam & 420 m Abyssal Brine Shoreline",
+                "synthetic": "dp_silkhead_brine",
+                "summary": "Endorheic evaporative Soda Sea of the breached East Megadam (15,028 km2, WL -59.8 m, pH 10.1, 960 m / 73.5 atm, px 915,444): trona- and halite-crystal-encrusted pre-Cataclysm megadam intake towers and sunken industrial barges descending onto a mirror-rippling 420 m underwater hypersaline brine-lake shoreline (1.28 g/cm3 pickled brine pool).",
+                "stand_mode": "halocline_brine_sea",
+                "tree_guild": "evaporite_stromatolite",
+                "grass_density": 0.0,
+                "understory_density": 0.24,
+                "landform": "evaporite",
+            },
+            {
+                "id": "baikal_glass_abyss",
+                "name": "12 · Rift-Rim Graben (Zone I-VI, 0-2,448 m) — Ultra-Clear Fault-Mirror Abyss & 184 atm Bathysphere",
+                "synthetic": "dp_baikal_glass_abyss",
+                "summary": "Deepest water column on Krator (North Rift-Rim Great Fault-Trough Lake, 1,120 km2, WL +3,272 m, 2,448.0 m deep / 184.3 atm, 65 m Secchi clarity, px 534,1390): oxygenated cold sapphire graben plunging down a corrugated 58-deg KSTRATA.rift fault mirror past drowned glass-forest trunks, siliceous sponge trees, and 184 atm floor thermal seeps explored by Dalab's tethered rock-crystal bathysphere.",
+                "stand_mode": "ultra_abyssal_graben",
+                "tree_guild": "sponge_glasstree",
+                "grass_density": 0.0,
+                "understory_density": 0.28,
+                "landform": "fault_mirror",
+            },
+            {
+                "id": "cthonos_limnic",
+                "name": "13 · Rift Trough (Zone III-V, 180-1,153 m) — Cthonos Hyperbaric Gas-Charged Limnic Trench",
+                "synthetic": "dp_cthonos_limnic",
+                "summary": "Lake-Kivu-class CO2/CH4-supersaturated meromictic graben sea on the -1,443 m (1.92 atm) Rift floor beneath ruined Cthonos (5,888 km2, 1,153.1 m / 88.2 atm, px 508,1516): geothermally heated clathrate pockmarks erupting in buoyancy-killing limnic bubble curtains, dark violet-teal gas-seep feather fans, and giant split-jaw gapemaw predators.",
+                "stand_mode": "limnic_gas_trench",
+                "tree_guild": "rift_clathrate",
+                "grass_density": 0.0,
+                "understory_density": 0.26,
+                "landform": "basalt",
+            },
+            {
+                "id": "spider_airbells",
+                "name": "14 · Hydrothermal Crater (Zone I-II, 0-63 m) — Spider Lake Breathable Silk Air-Bell Towns",
+                "synthetic": "dp_spider_airbells",
+                "summary": "Warm (+28-38 degC) polymictic hydrothermal crater floor of Spider Lake (6,240 km2, WL +1,460 m, 63.2 m / 6.1 atm, px 1328,228): steaming alkaline travertine vents, drifting midge-larva marine snow, Hum weighted silk-harvest baskets, and 1.2-4.5 m silvery breathable underwater spider-silk air-bell domes anchored by radial cables across basalt pillars.",
+                "stand_mode": "airbell_crater",
+                "tree_guild": "travertine_macrophyte",
+                "grass_density": 0.0,
+                "understory_density": 0.36,
+                "landform": "travertine",
+            },
+            {
+                "id": "sunless_alph",
+                "name": "15 · Xanadu & Sunless Sea (Zone II-IV, 20-924 m) — Submerged Alph Cataract & Marble Pleasure-Vaults",
+                "synthetic": "dp_sunless_alph",
+                "summary": "Subterranean cavern sea linking Erewhon's 924 m jade caldera lake (WL -520 m, 70.9 atm, px 862,1502) via the Sacred River Alph to Qiblai's Lower Lake: enclosed dark-marble cavern vaults, drowned fluted Xanadui pleasure-dome colonnades, roaring underwater cataract plunge-jets, blind white cave-olms, and alabastercraws.",
+                "stand_mode": "subterranean_sea",
+                "tree_guild": "cavern_fungoid",
+                "grass_density": 0.0,
+                "understory_density": 0.20,
+                "landform": "marble",
+            },
+            {
+                "id": "phreatic_karst",
+                "name": "16 · Flooded Karst & Naica Sump (Zone I-III, 15-160 m) — 495 nm Cenote Road & 55 C Selenite Hall",
+                "synthetic": "dp_phreatic_karst",
+                "summary": "Roofed phreatic conduit uniting Krator's flooded karst highways (Ys/K-Guilin & Springhollows 495 nm sapphire limestone resurgences, px 745,728, with Hykkousoi carved KScript way-steles and drowned Trigon arcology cellar grates) with the Hearth Hold's active 55 degC flooded Naica chamber of growing 14 m (0.75 g) translucent selenite megacrystal beams.",
+                "stand_mode": "phreatic_crystal_sump",
+                "tree_guild": "karst_chemolitho",
+                "grass_density": 0.0,
+                "understory_density": 0.18,
+                "landform": "selenite",
+            },
+            {
+                "id": "galvanic_maar",
+                "name": "17 · Chemical Maars (Zone I-II, 0-90 m) — Ferric Electrolyte Copper-Dendrite Sump & CO2 Patera",
+                "synthetic": "dp_galvanic_maar",
+                "summary": "Volcanic battery maar uniting The Leaner's Patera (90 m deep CO2 maar, px 1601.5,1388.6) with Galvanic pH 2.1 ferric-sulphate electrolyte sumps: blue-absorbing amber-crimson Beer-Lambert optics, 3-8 m subaqueous electro-precipitated native-copper & magnetite cathode dendrite trees, acid-pool eels, and floor-pooling CO2 vents.",
+                "stand_mode": "electrolyte_maar",
+                "tree_guild": "galvanic_dendrite",
+                "grass_density": 0.0,
+                "understory_density": 0.24,
+                "landform": "gossan",
+            },
+            {
+                "id": "outlands_subglacial",
+                "name": "18 · High Cryosphere (Zone I-IV, 15-379 m) — +6,116 m Subglacial Blue-Ice Cathedral & Brinicles",
+                "synthetic": "dp_outlands_subglacial",
+                "summary": "Europa-like ice-roofed alpine sea in South Outlands (3,600 km2, WL +6,115.8 m, 0.74 atm surface -> 29.1 atm floor, px 1754,687): roofed under a 35 m translucent sapphire glacier ceiling with inverted pressure-ridge keels, descending frost brinicles ('icicles of death') freezing the seabed around a warm 379 m subglacial volcanic oasis of colonial Outlands fungoid mats.",
+                "stand_mode": "subglacial_ocean",
+                "tree_guild": "cryo_colonial",
+                "grass_density": 0.0,
+                "understory_density": 0.26,
+                "landform": "glacier",
+            },
+        ],
+    },
+    {
         "id": "ancientsvalley",
         "name": "Ancient's Valley",
         "source": "biomes/ancientsvalley",
@@ -13026,6 +13234,326 @@ def _build_leucoxene_station(biome: dict[str, Any], station: dict[str, Any], out
     )
 
 
+def _build_deeps_station(biome: dict[str, Any], station: dict[str, Any], out_dir: str) -> dict[str, Any]:
+    """Synthesize 2.0 m bathymetric seafloor/trench CoreTerrain + 32 m FarTerrain for all 18 Global Deeps stations."""
+    kind = str(station["synthetic"])
+
+    def eval_hw_col(x: float, z: float) -> tuple[float, float, tuple[float, float, float]]:
+        n_mac = _fbm2(x * 0.0018, z * 0.0018, 7411)
+        n_med = _fbm2(x * 0.0082, z * 0.0082, 7459)
+        n_fin = _fbm2(x * 0.0340, z * 0.0340, 7499)
+
+        if kind == "dp_ys_shelf":
+            # 01: Drowned Ys Shelf (0-80 m, WL = 0.0 local):
+            # Stepped Hykkousoi marble street terraces (-12 m -> -24 m -> -42 m) + drowned fenglin karst stacks & cenote sump (-74 m)
+            slope = -14.0 - 0.11 * max(0.0, z + 140.0) - 0.04 * x
+            terr = math.floor(slope / 7.5) * 7.5 + 7.5 * _sm01(0.20, 0.80, (slope % 7.5) / 7.5)
+            h = slope * 0.45 + terr * 0.55 + 2.4 * n_mac + 0.65 * n_med + 0.18 * n_fin
+            # Submerged fenglin karst towers (keep summits <= -1.8 m below surface, or one emergent stack tip at +4 m far off)
+            for kx, kz, kr, kh in [(-92.0, -78.0, 26.0, 21.0), (108.0, -54.0, 24.0, 19.0), (-128.0, 86.0, 30.0, 26.0), (132.0, 94.0, 28.0, 24.0)]:
+                kd = math.hypot(x - kx, z - kz)
+                if kd < kr:
+                    h += kh * ((1.0 - _sm01(kr * 0.30, kr, kd)) ** 0.75)
+            # Karst cenote sump pit at (36, 62) plunging to -74 m
+            cd = math.hypot(x - 36.0, z - 62.0)
+            if cd < 34.0:
+                h -= 32.0 * (1.0 - _sm01(12.0, 34.0, cd))
+            h = min(h, -3.2) if math.hypot(x, z) < 220.0 else h
+            c = _lerp3((0.46, 0.54, 0.50), (0.72, 0.74, 0.68), 0.45 + 0.45 * n_med)
+            return h, 0.0, c
+
+        if kind == "dp_still_edge":
+            # 02: Nacre Sanctuary on the Lip of The Still (surface_y = +180 m -> local y = 0 is 180 m depth; Still chemocline at y = -4 m):
+            # Upper limestone/nacre sanctuary terrace at y = +8..+24 m (156..172 m depth) plunging down a sheer escarpment at z > 12 m to y = -46 m (226 m depth inside H2S Still!)
+            scarp = _sm01(-18.0, 38.0, z + 14.0 * math.sin(x * 0.016))
+            h = 14.0 - 56.0 * scarp + 4.2 * n_mac + 1.2 * n_med + 0.25 * n_fin
+            # Promontory spur at (0, -8) for grown nacre sanctuary & Temple of Amphitriton
+            pd = math.hypot(x * 0.85, z + 14.0)
+            if pd < 52.0:
+                h = h * _sm01(24.0, 52.0, pd) + (11.5 + 0.4 * n_fin) * (1.0 - _sm01(24.0, 52.0, pd))
+            c = _lerp3((0.52, 0.48, 0.54), (0.22, 0.18, 0.22), scarp)
+            return h, -1e9, c
+
+        if kind == "dp_black_tide":
+            # 03: Storm Seiche Black-Tide Upwelling Reef (WL = 0.0 local; tilted H2S Still sloshing from -48 m on -x up to -14 m on +x!):
+            # Coral-makatea reef channel (-14..-28 m) cutting down into an eastern outer trough (-68 m)
+            trough = _sm01(-40.0, 130.0, x + 18.0 * math.sin(z * 0.018))
+            h = -15.5 - 46.0 * trough + 3.8 * n_mac + 1.3 * n_med + 0.30 * n_fin
+            for rx, rz, rr, rh in [(-54.0, -24.0, 22.0, 8.5), (-18.0, 44.0, 20.0, 7.8), (24.0, -48.0, 24.0, 10.5)]:
+                rd = math.hypot(x - rx, z - rz)
+                if rd < rr:
+                    h += rh * (1.0 - _sm01(rr * 0.35, rr, rd))
+            h = min(h, -3.5)
+            c = _lerp3((0.58, 0.54, 0.48), (0.34, 0.28, 0.32), trough)
+            return h, 0.0, c
+
+        if kind == "dp_hook_fleet":
+            # 04: Hook Basin Preserved Cataclysm Fleet (surface_y = +790 m -> local y = -18 m is 808 m depth / 62.4 atm):
+            # Broad dark sapropel abyssal basin (-24..-12 m) with gentle current-scour moats & flanking volcanic seamount toes
+            basin_r = math.hypot(x * 0.75, z * 0.85)
+            rim_lift = 38.0 * _sm01(190.0, 460.0, basin_r)
+            rip = 0.45 * math.sin(x * 0.08 + z * 0.05 + 2.5 * n_med)
+            h = -20.0 + rim_lift + 2.8 * (n_mac - 0.5) + 0.75 * (n_med - 0.5) + rip
+            c = _lerp3((0.08, 0.09, 0.10), (0.16, 0.17, 0.16), 0.4 + 0.5 * n_med)
+            return h, -1e9, c
+
+        if kind == "dp_ring_smokers":
+            # 05: Ring Sea Acidic Sulphide Black Smokers (surface_y = +760 m -> local y = 0 is 760 m depth / 58.8 atm):
+            # Axial volcanic spreading fissure along x ~ 12*sin(z*0.015) flanked by stepped pillow-basalt & yellow-rust sulphide mounds
+            ax_d = abs(x - 16.0 * math.sin(z * 0.016))
+            fissure = -14.0 * (1.0 - _sm01(12.0, 36.0, ax_d))
+            flank = 26.0 * _sm01(75.0, 240.0, ax_d)
+            h = -8.0 + fissure + flank + 4.6 * n_mac + 1.45 * n_med + 0.35 * n_fin
+            for mx, mz, mr, mh in [(0.0, 12.0, 24.0, 9.5), (-22.0, -46.0, 20.0, 7.8), (26.0, 64.0, 22.0, 8.4)]:
+                md = math.hypot(x - mx, z - mz)
+                if md < mr:
+                    h += mh * (1.0 - _sm01(mr * 0.28, mr, md))
+            sulp = max(0.0, 1.0 - ax_d / 68.0)
+            c = _lerp3((0.09, 0.09, 0.10), (0.42, 0.24, 0.09), sulp * (0.45 + 0.5 * n_fin))
+            return h, -1e9, c
+
+        if kind == "dp_farside_kelp":
+            # 06: Farside Giant Kelp Cathedral & Sponge Bioherm Wall (WL = 0.0 local):
+            # Sunlit basalt kelp bench (-16..-26 m on x < 16 m) dropping steeply down a sponge-encrusted cliff to -86 m on x > 68 m!
+            drop = _sm01(8.0, 74.0, x + 14.0 * math.sin(z * 0.019))
+            h = -18.5 - 66.0 * drop + 3.4 * n_mac + 1.15 * n_med + 0.28 * n_fin
+            # Submerged kelp-anchor sea stack ribs
+            for sx, sz, sr, sh in [(-56.0, -32.0, 20.0, 8.0), (-34.0, 52.0, 18.0, 7.2)]:
+                sd = math.hypot(x - sx, z - sz)
+                if sd < sr:
+                    h += sh * (1.0 - _sm01(sr * 0.3, sr, sd))
+            h = min(h, -4.0)
+            c = _lerp3((0.24, 0.30, 0.26), (0.14, 0.18, 0.22), drop)
+            return h, 0.0, c
+
+        if kind == "dp_arch_lostcity":
+            # 07: Drownlands Serpentinite Trench & pH 11.5 Lost-City Brucite Towers (surface_y = +210 m -> local y = 0 is 210 m depth):
+            # V-walled detachment fault graben: floor at y = -58 m (268 m depth), fault ledges at y = -18..+35 m for 60 m white brucite towers!
+            td = abs(x - 18.0 * math.sin(z * 0.014))
+            wall = 92.0 * (_sm01(22.0, 155.0, td) ** 0.85)
+            step_w = math.floor(wall / 16.0) * 16.0 + 16.0 * _sm01(0.22, 0.78, (wall % 16.0) / 16.0)
+            h = -54.0 + (wall * 0.55 + step_w * 0.45) + 4.0 * n_mac + 1.2 * n_med + 0.25 * n_fin
+            bruc = (1.0 - _sm01(18.0, 85.0, td)) * (0.4 + 0.6 * n_fin)
+            c = _lerp3((0.12, 0.20, 0.17), (0.76, 0.84, 0.82), bruc * 0.65)
+            return h, -1e9, c
+
+        if kind == "dp_tsunami_hadal":
+            # 08: Western Ocean 1,080 m Oxygenated Hadal Trench & Whale-Fall (surface_y = +960 m -> local y = -80 m is 1,040 m / 80 atm!):
+            # Deep narrow hadal axis along z-trending trench (-84 m) with imbricated megatsunami turbidite debris aprons rising on +-x
+            ax = abs(x + 12.0 * math.cos(z * 0.012))
+            h = -82.0 + 78.0 * (_sm01(34.0, 220.0, ax) ** 1.1) + 4.4 * n_mac + 1.3 * n_med + 0.32 * n_fin
+            c = _lerp3((0.14, 0.17, 0.18), (0.24, 0.32, 0.28), 0.35 + 0.5 * n_med)
+            return h, -1e9, c
+
+        if kind == "dp_dorado_sunken":
+            # 09: Dorado Drowned Metropolis & Breached Reactor Crater (WL = 0.0 local):
+            # Civic megablock plaza terrace (-36..-44 m) surrounding a central breached arcology reactor crater at (18, 24) plunging to -156 m!
+            cr_d = math.hypot(x - 18.0, z - 24.0)
+            h = -38.0 + 14.0 * _sm01(140.0, 320.0, cr_d) + 2.2 * (n_mac - 0.5) + 0.55 * (n_med - 0.5)
+            if cr_d < 84.0:
+                u = cr_d / 84.0
+                h -= 114.0 * (max(0.0, 1.0 - u * u) ** 1.15)
+                h += 7.5 * math.exp(-(((u - 0.96) / 0.14) ** 2))
+            h = min(h, -6.0)
+            c = _lerp3((0.26, 0.32, 0.30), (0.14, 0.16, 0.18), 1.0 - _sm01(20.0, 84.0, cr_d))
+            return h, 0.0, c
+
+        if kind == "dp_shim_fjord_deep":
+            # 10: Lake of Shim & Iron Republic Clockwork Alpine Fjord Wall (surface_y = +320 m -> local y = +40..-120 m is 280..440 m depth):
+            # Glaciated granite U-trough step-wall rising on -z/+x, hydro-lock intake bench at (0, -28, y = +12 m), plunging to -118 m basin on +z
+            cliff = _sm01(-52.0, 96.0, z - 0.25 * x)
+            raw = 28.0 - 142.0 * cliff + 5.2 * n_mac + 1.4 * n_med + 0.28 * n_fin
+            step_g = math.floor(raw / 18.0) * 18.0 + 18.0 * _sm01(0.18, 0.82, (raw % 18.0) / 18.0)
+            h = raw * 0.62 + step_g * 0.38
+            c = _lerp3((0.34, 0.36, 0.38), (0.20, 0.24, 0.26), cliff)
+            return h, -1e9, c
+
+        if kind == "dp_silkhead_brine":
+            # 11: Silkhead 960 m Soda Sea & 420 m Underwater Brine-Lake Shoreline (surface_y = +425 m -> local y = +5.0 m is the 420 m Brine Shoreline!):
+            # Upper megadam intake bench at y = +18..+42 m (z < -12 m) sloping across the y = +5.0 m halocline beach into a -52 m hypersaline brine pool (z > 24 m)!
+            drop_b = _sm01(-44.0, 68.0, z + 14.0 * math.sin(x * 0.017))
+            h = 28.0 - 76.0 * drop_b + 3.6 * n_mac + 1.05 * n_med + 0.24 * n_fin
+            shore_band = math.exp(-(((h - 5.0) / 5.5) ** 2))
+            c = _lerp3((0.44, 0.42, 0.38), (0.88, 0.89, 0.85), max(shore_band, drop_b * 0.65))
+            return h, -1e9, c
+
+        if kind == "dp_baikal_glass_abyss":
+            # 12: 2,448 m Ultra-Clear Rift-Rim Baikal Fault-Mirror Abyss (surface_y = +2,380 m -> floor at y = -68.0 m is EXACTLY 2,448.0 m / 184.3 atm!):
+            # Planar 58-deg corrugated fault-mirror cliff rising on z < -18 m (`slope ~ 1.60 * (-z - 18)`), meeting the -68 m ultra-abyssal graben floor on z >= -18 m!
+            fault_z = -(z + 18.0 + 6.0 * math.sin(x * 0.012))
+            if fault_z > 0.0:
+                mull = 1.8 * math.sin(x * 0.14 + fault_z * 0.06)
+                h = -68.0 + min(260.0, fault_z * 1.48) + mull + 1.2 * n_med
+            else:
+                h = -68.0 + 18.0 * _sm01(85.0, 260.0, z) + 2.4 * (n_mac - 0.5) + 0.65 * (n_med - 0.5)
+            c = _lerp3((0.18, 0.22, 0.28), (0.32, 0.36, 0.42), _sm01(-65.0, 40.0, h))
+            return h, -1e9, c
+
+        if kind == "dp_cthonos_limnic":
+            # 13: Cthonos 1,153 m Hyperbaric Gas-Charged Rift Graben (surface_y = +1,060 m -> floor at y = -93.1 m is 1,153.1 m / 88.2 atm!):
+            # Dark volcanic rift graben floor (-93..-68 m) pitted with gas-clathrate pockmark craters & flanked by basalt horst walls
+            horst = 84.0 * _sm01(95.0, 250.0, abs(x))
+            h = -82.0 + horst + 3.6 * n_mac + 1.1 * n_med + 0.25 * n_fin
+            for px, pz, pr, pd in [(0.0, 8.0, 26.0, 11.5), (-38.0, -44.0, 20.0, 9.0), (42.0, 52.0, 22.0, 9.8)]:
+                dd = math.hypot(x - px, z - pz)
+                if dd < pr:
+                    u = dd / pr
+                    h -= pd * max(0.0, 1.0 - u * u)
+            c = _lerp3((0.10, 0.12, 0.16), (0.24, 0.18, 0.30), 0.4 + 0.5 * n_fin)
+            return h, -1e9, c
+
+        if kind == "dp_spider_airbells":
+            # 14: Spider Lake Submerged Silk Air-Bell Towns (0-63 m, WL = 0.0 local):
+            # Warm crater floor (-22..-44 m) studded with flat-topped submerged basalt pillar pedestals & white travertine vent mounds
+            r0 = math.hypot(x, z)
+            h = -30.0 - 12.0 * (1.0 - _sm01(30.0, 180.0, r0)) + 2.8 * n_mac + 0.85 * n_med + 0.20 * n_fin
+            for bx, bz, br, bh in [(-24.0, 6.0, 14.0, 11.0), (26.0, 14.0, 15.0, 12.0), (2.0, -28.0, 13.0, 10.5), (-48.0, -34.0, 12.0, 9.5), (52.0, -24.0, 13.0, 10.0)]:
+                bd = math.hypot(x - bx, z - bz)
+                if bd < br:
+                    h += bh * (1.0 - _sm01(br * 0.48, br, bd))
+            h = min(h, -5.5)
+            c = _lerp3((0.36, 0.38, 0.30), (0.76, 0.74, 0.66), 0.35 + 0.55 * n_med)
+            return h, 0.0, c
+
+        if kind == "dp_sunless_alph":
+            # 15: Xanadu Submerged Alph Cataract & Vaulted Marble Sunless Sea (surface_y = +380 m, enclosed cavern roof at y = +58 m):
+            # Submerged white-and-jade marble gorge (-34..-12 m) with a deep cataract plunge pool (-48 m) at (0, -32) and drowned palace terraces
+            gorge_x = abs(x - 12.0 * math.sin(z * 0.016))
+            h = -28.0 + 26.0 * _sm01(56.0, 145.0, gorge_x) + 2.4 * n_mac + 0.75 * n_med
+            pl_d = math.hypot(x, z + 34.0)
+            if pl_d < 36.0:
+                h -= 18.0 * (1.0 - _sm01(10.0, 36.0, pl_d))
+            c = _lerp3((0.28, 0.38, 0.36), (0.68, 0.72, 0.70), 0.45 + 0.45 * n_med)
+            return h, -1e9, c
+
+        if kind == "dp_phreatic_karst":
+            # 16: 495 nm Phreatic Karst Road & 55 C Active Flooded Naica Selenite Chamber (surface_y = +75 m, enclosed conduit roof at y = +32 m):
+            # Winding phreatic tube floor (-18..-8 m) widening at z > 10 m into a spacious hypogene Naica crystal hall (-24 m)!
+            hall_k = _sm01(-18.0, 36.0, z)
+            half_w = 34.0 + 38.0 * hall_k
+            wall_d = abs(x - 10.0 * math.sin(z * 0.02))
+            h = (-14.0 - 9.0 * hall_k) + 28.0 * _sm01(half_w * 0.65, half_w * 1.35, wall_d) + 1.8 * n_med + 0.3 * n_fin
+            c = _lerp3((0.42, 0.48, 0.52), (0.64, 0.58, 0.50), hall_k)
+            return h, -1e9, c
+
+        if kind == "dp_galvanic_maar":
+            # 17: Ferric Electrolyte Copper-Dendrite Maar & CO2 Patera (0-90 m, WL = 0.0 local):
+            # Concentric phreatomagmatic maar benches descending from -12 m rim shelves to -78 m central electrolyte cathode sump
+            mr_r = math.hypot(x, z)
+            raw_m = -76.0 + 62.0 * (_sm01(24.0, 210.0, mr_r) ** 0.85) + 2.6 * n_mac + 0.8 * n_med
+            step_m = math.floor(raw_m / 11.0) * 11.0 + 11.0 * _sm01(0.24, 0.76, (raw_m % 11.0) / 11.0)
+            h = min(-4.0, raw_m * 0.52 + step_m * 0.48)
+            c = _lerp3((0.42, 0.16, 0.08), (0.18, 0.38, 0.28), _sm01(90.0, 18.0, mr_r) * n_med)
+            return h, 0.0, c
+
+        # 18: `dp_outlands_subglacial`: +6,116 m Subglacial Blue-Ice Cathedral & Brinicle Oasis (surface_y = +240 m, glacier ceiling at y = +36 m):
+        # Cold glacial till floor (-32..-18 m) surrounding a warm subglacial volcanic oasis mound at (0, 22, y = -16 m)
+        oasis_d = math.hypot(x, z - 22.0)
+        h = -28.0 + 9.5 * (1.0 - _sm01(14.0, 48.0, oasis_d)) + 16.0 * _sm01(120.0, 250.0, math.hypot(x, z)) + 2.5 * n_mac + 0.75 * n_med
+        oasis_k = 1.0 - _sm01(18.0, 56.0, oasis_d)
+        c = _lerp3((0.26, 0.32, 0.38), (0.22, 0.38, 0.32), oasis_k)
+        return h, -1e9, c
+
+    hero_specs_map: dict[str, list[tuple[float, float, float, float, float, float, str]]] = {
+        # (eye_x, eye_z, eye_above_bed, tgt_x, tgt_z, tgt_above_bed, view_name)
+        "dp_ys_shelf": [
+            (-18.0, -62.0, 7.5, 6.0, 14.0, 4.2, "Drowned Lower Ys — Marble Colonnades, Pearl Pens & Sunlit Caustics"),
+            (18.0, 24.0, 8.0, 36.0, 62.0, -4.0, "Flooded Fenglin Karst Cenote Sump & Hykkousoi Gill-Road"),
+        ],
+        "dp_still_edge": [
+            (-26.0, -34.0, 9.5, 4.0, 22.0, -6.0, "The Edge (180 m) — Grown Nacre Sanctuary Over the Pink-Milky Still"),
+            (18.0, 42.0, 11.0, -6.0, -8.0, 14.0, "Below The Still — Looking Up Through the H2S Veil Toward Amphitriton"),
+        ],
+        "dp_black_tide": [
+            (-36.0, -32.0, 6.8, 22.0, 18.0, 4.0, "Storm Black Tide — Tilted H2S Chemocline Washing Across Photic Coral Pinnacles"),
+        ],
+        "dp_hook_fleet": [
+            (-58.0, -76.0, 18.0, 12.0, 22.0, 12.0, "Hook Abyss (810 m) — Intact Ancient Drone Carrier & Teardrop Submarine in Anoxic H2S"),
+            (44.0, -24.0, 7.5, -8.0, 8.0, 9.0, "Flight-Deck Blackweed, Hullgardens & Blind Six-Limbed Mudwalkers"),
+        ],
+        "dp_ring_smokers": [
+            (-32.0, -48.0, 11.0, 4.0, 14.0, 14.0, "Ring Sea Black Smokers (760 m) — 35 m Sulphide Chimneys & Biosphere I Smokerreefs"),
+        ],
+        "dp_farside_kelp": [
+            (-34.0, -42.0, 8.5, 16.0, 14.0, 9.0, "Farside Giant Kelp Cathedral — 55 m Buoy-Bladder Canopy & Volumetric Sun Rays"),
+            (46.0, -28.0, 14.0, 18.0, 16.0, 18.0, "Glass-Sponge & Golden-Byssus Bioherm Drop-Off Wall (-75 m)"),
+        ],
+        "dp_arch_lostcity": [
+            (-28.0, -54.0, 18.0, 4.0, 16.0, 24.0, "Drownlands Trench — 60 m Chalk-White pH 11.5 Lost-City Brucite Towers & Ark Chains"),
+        ],
+        "dp_tsunami_hadal": [
+            (-26.0, -44.0, 9.5, 4.0, 12.0, 4.5, "Tsunami Trench (1,040 m) — 30 m Leviathan Whale-Fall & Bioluminescent Vampire Octopods"),
+        ],
+        "dp_dorado_sunken": [
+            (-42.0, -46.0, 14.0, 14.0, 18.0, 8.0, "Dorado Drowned Metropolis — Flooded Skybridges, Arcology Towers & Breached Crater"),
+            (12.0, -22.0, 8.0, 18.0, 24.0, -28.0, "The Lake That Falls — Looking Down Into the Breached Arcology Reactor Throat"),
+        ],
+        "dp_shim_fjord_deep": [
+            (-34.0, -56.0, 12.0, 8.0, 16.0, 4.0, "Lake of Shim & Clockwork Fjord — Drowned Hydro-Lock Tower, Penstocks & Plesiosaurs"),
+        ],
+        "dp_silkhead_brine": [
+            (-32.0, -42.0, 12.0, 8.0, 26.0, -4.0, "Silkhead Soda Sea — Trona-Encrusted Megadam Towers & 420 m Brine-Lake Shoreline"),
+        ],
+        "dp_baikal_glass_abyss": [
+            (-34.0, 42.0, 13.0, 4.0, -24.0, 26.0, "Rift-Rim Baikal Abyss (2,448 m | 184.3 atm) — 58-Deg Fault Mirror & Dalab Bathysphere"),
+        ],
+        "dp_cthonos_limnic": [
+            (-32.0, -44.0, 11.0, 4.0, 12.0, 8.0, "Cthonos Limnic Trench (1,153 m | 88.2 atm) — Ascending CO2/CH4 Bubble Curtains & Gapemaws"),
+        ],
+        "dp_spider_airbells": [
+            (-38.0, -36.0, 7.5, 6.0, 8.0, 6.5, "Spider Lake Crater — Silvery Breathable Underwater Silk Air-Bell Domes & Travertine Vents"),
+        ],
+        "dp_sunless_alph": [
+            (-28.0, 34.0, 10.5, 2.0, -28.0, 8.0, "The Sunless Sea — Vaulted Marble Cavern, Drowned Xanadui Colonnades & Alph Plunge-Jet"),
+        ],
+        "dp_phreatic_karst": [
+            (-16.0, -48.0, 6.5, 2.0, 24.0, 6.5, "Flooded Phreatic Conduit & Active 55 C Naica Chamber of 14 m Selenite Megacrystals"),
+        ],
+        "dp_galvanic_maar": [
+            (-34.0, -38.0, 9.0, 4.0, 10.0, 6.0, "Galvanic Battery Maar — Amber-Crimson pH 2.1 Ferric Optics & Native-Copper Dendrite Trees"),
+        ],
+        "dp_outlands_subglacial": [
+            (-34.0, -36.0, 11.0, 4.0, 18.0, 9.0, "Outlands Subglacial Sea (+6,116 m) — Sapphire Glacier Ceiling, Brinicles & Vent Oasis"),
+        ],
+    }
+
+    rows = hero_specs_map[kind]
+    dummy_specs = [(r[0], r[1], r[3], r[4], r[6]) for r in rows]
+    res = _write_synth_world_bundle(
+        biome, station, out_dir, eval_hw_col, dummy_specs,
+        "biomes/deeps/PLAN.md + Global Scale-Model-5.1 Underwater Bathymetric Suite (7 Hydro-Provinces, 6 Depth Tiers 0-2,448 m / 184.3 atm at 0.75 g)",
+        agl=8.0,
+    )
+
+    # Rewrite `station_meta.json` views so every preset camera spawns UNDERWATER relative to seafloor `eh` (never clamped above `ew`!)
+    uw_views: list[dict[str, Any]] = []
+    for ex, ez, e_agl, tx, tz, t_agl, vname in rows:
+        eh, ew, _ = eval_hw_col(ex, ez)
+        th, tw, _ = eval_hw_col(tx, tz)
+        ey = eh + e_agl
+        ty = th + t_agl
+        if ew > -1e5:
+            ey = min(ey, ew - 2.4)
+            ty = min(ty, ew - 1.2)
+        uw_views.append({
+            "name": vname,
+            "pos": [round(ex, 1), round(ey, 1), round(ez, 1)],
+            "target": [round(tx, 1), round(ty, 1), round(tz, 1)],
+            "agl": round(ey - eh, 2),
+            "wet": True,
+        })
+    meta_path = os.path.join(out_dir, "station_meta.json")
+    with open(meta_path, encoding="utf-8") as fh:
+        meta_doc = json.load(fh)
+    meta_doc["hero_view"] = uw_views[0]
+    meta_doc["views"] = uw_views
+    with open(meta_path, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(meta_doc, fh, indent=2)
+    res["hero_view"] = uw_views[0]
+    res["views"] = uw_views
+    return res
+
+
 def _build_ancientsvalley_station(biome: dict[str, Any], station: dict[str, Any], out_dir: str) -> dict[str, Any]:
     """Synthesize 4.0 m CoreTerrain (±640 m) + 24.0 m FarTerrain (±3,456 m) for all 4 Ancient's Valley stations."""
     kind = str(station["synthetic"])
@@ -14735,6 +15263,8 @@ async def run_export(workers: int, only: set[str] | None, skip_existing: bool, s
             _build_doubledelta_station(b, st, out_dir)
         elif str(b["id"]) == "springhollows":
             _build_springhollows_station(b, st, out_dir)
+        elif str(b["id"]) == "deeps":
+            _build_deeps_station(b, st, out_dir)
         else:
             _build_stalker_gate_station(st, out_dir)
         print(f"  [OK] {b['id']}/{st['id']} (synthetic station) in {time.time() - t0:.1f}s", flush=True)

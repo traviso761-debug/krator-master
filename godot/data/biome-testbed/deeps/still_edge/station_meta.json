@@ -1,0 +1,60 @@
+{
+  "biome": "deeps",
+  "station": "still_edge",
+  "source": "biomes/deeps/PLAN.md + Global Scale-Model-5.1 Underwater Bathymetric Suite (7 Hydro-Provinces, 6 Depth Tiers 0-2,448 m / 184.3 atm at 0.75 g)",
+  "synthetic": "dp_still_edge",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "The Edge (180 m) \u2014 Grown Nacre Sanctuary Over the Pink-Milky Still",
+    "pos": [
+      -26.0,
+      21.3,
+      -34.0
+    ],
+    "target": [
+      4.0,
+      -12.2,
+      22.0
+    ],
+    "agl": 9.5,
+    "wet": true
+  },
+  "views": [
+    {
+      "name": "The Edge (180 m) \u2014 Grown Nacre Sanctuary Over the Pink-Milky Still",
+      "pos": [
+        -26.0,
+        21.3,
+        -34.0
+      ],
+      "target": [
+        4.0,
+        -12.2,
+        22.0
+      ],
+      "agl": 9.5,
+      "wet": true
+    },
+    {
+      "name": "Below The Still \u2014 Looking Up Through the H2S Veil Toward Amphitriton",
+      "pos": [
+        18.0,
+        -31.7,
+        42.0
+      ],
+      "target": [
+        -6.0,
+        25.5,
+        -8.0
+      ],
+      "agl": 11.0,
+      "wet": true
+    }
+  ],
+  "exported": "2026-12-13"
+}

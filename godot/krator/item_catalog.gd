@@ -729,6 +729,14 @@ const REGIONAL_BIOLOGICAL_GOOD_MAP: Dictionary = {
 	"charcoal-iron": {"prop": "valapo_charcoal_iron_bloom_cradle", "kg_m3": 4200},
 	"salvage-alloy": {"prop": "hookfleet_salvage_alloy_bundle", "kg_m3": 3800},
 	"smuggled-biogel": {"prop": "smuggler_false_bottom_amphora_crate", "kg_m3": 1000},
+	# --- Global Deeps underwater biological & chemolithotrophic specialty goods ---
+	"smoker-sulphide-ore": {"prop": "sulfur_block_stack", "kg_m3": 3200},
+	"hullgarden-chelate": {"prop": "hookfleet_salvage_alloy_bundle", "kg_m3": 3800},
+	"airbell-silk": {"prop": "spider_silk_hawser_reel", "kg_m3": 360},
+	"baikal-genestock": {"prop": "dalab_genecraft_coldchain_chest", "kg_m3": 420},
+	"cathode-copper": {"prop": "copper_ingot_oxhide_stack", "kg_m3": 5000},
+	"brucite-soap": {"prop": "pearl_nacre_ambergris_strongbox", "kg_m3": 1180},
+	"cryo-antifreeze": {"prop": "frost_coral_brine_carboy", "kg_m3": 1080},
 }
 
 var vehicles_loader: RefCounted = null

@@ -1,0 +1,60 @@
+{
+  "biome": "deeps",
+  "station": "farside_kelp",
+  "source": "biomes/deeps/PLAN.md + Global Scale-Model-5.1 Underwater Bathymetric Suite (7 Hydro-Provinces, 6 Depth Tiers 0-2,448 m / 184.3 atm at 0.75 g)",
+  "synthetic": "dp_farside_kelp",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Farside Giant Kelp Cathedral \u2014 55 m Buoy-Bladder Canopy & Volumetric Sun Rays",
+    "pos": [
+      -34.0,
+      -10.2,
+      -42.0
+    ],
+    "target": [
+      16.0,
+      -15.3,
+      14.0
+    ],
+    "agl": 8.5,
+    "wet": true
+  },
+  "views": [
+    {
+      "name": "Farside Giant Kelp Cathedral \u2014 55 m Buoy-Bladder Canopy & Volumetric Sun Rays",
+      "pos": [
+        -34.0,
+        -10.2,
+        -42.0
+      ],
+      "target": [
+        16.0,
+        -15.3,
+        14.0
+      ],
+      "agl": 8.5,
+      "wet": true
+    },
+    {
+      "name": "Glass-Sponge & Golden-Byssus Bioherm Drop-Off Wall (-75 m)",
+      "pos": [
+        46.0,
+        -34.9,
+        -28.0
+      ],
+      "target": [
+        18.0,
+        -8.7,
+        16.0
+      ],
+      "agl": 14.0,
+      "wet": true
+    }
+  ],
+  "exported": "2026-12-13"
+}

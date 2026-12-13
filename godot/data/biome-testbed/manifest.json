@@ -1,9 +1,9 @@
 {
   "format": "krator-biome-testbed",
   "version": 1,
-  "generated": "2026-12-12T19:34:50",
-  "biome_count": 73,
-  "station_count": 374,
+  "generated": "2026-12-13T03:34:28",
+  "biome_count": 74,
+  "station_count": 392,
   "biomes": [
     {
       "id": "ancientsvalley",
@@ -4541,6 +4541,1055 @@
           "grass_density": 0.12,
           "understory_density": 0.22,
           "landform": "breccia",
+          "stats": {}
+        }
+      ]
+    },
+    {
+      "id": "deeps",
+      "name": "Deeps",
+      "source": "biomes/deeps",
+      "default_station": "ys_shelf",
+      "region_note": "Planetary 3D underwater & bathymetric biome spanning all 7 Scale-Model-5.1 hydro-provinces and all 6 depth zones (0 m to 2,448 m / 184.3 atm at 0.75 g): the two-storey meromictic Ring Sea (drowned Ys shelf, Hykkousoi nacre sanctuary on the pink-milky H2S Still at 180 m, storm Black-Tide upwelling, Hook Basin's anoxic preserved Cataclysm carrier/submarine fleet at 800 m, and 275 degC Biosphere I black smokers), the oxygenated tidal Western Outer Ocean (60 m giant proto-landkelp & glass-sponge walls, pH 11.5 Lost-City brucite towers in the Drownlands trench, and 1,080 m Tsunami Trench leviathan whale-falls with sighted bathypelagic bioluminescence), Continental Great Lakes & Alpine Fjords (Dorado drowned arcology megablocks & Lake of Shim / Glasklar-Sjo clockwork fjords), Silkhead's 960 m Soda Sea & 420 m underwater brine-lake shoreline, the 2,448 m ultra-clear Rift-Rim Baikal fault-mirror abyss & 1,153 m Cthonos limnic gas trench, Spider Lake's breathable underwater silk air-bell towns, Galvanic copper-dendrite maars, Xanadu's subterranean Sunless Sea, 495 nm phreatic karst & 55 degC flooded Naica selenite halls, and +6,116 m subglacial blue-ice brinicle cathedrals.",
+      "sky_preset": {
+        "turbidity": 2.35,
+        "mie": 0.0085,
+        "hour": 13.4,
+        "fog_density": 0.00018,
+        "grass_tint": [
+          0.14,
+          0.44,
+          0.42
+        ]
+      },
+      "stations": [
+        {
+          "id": "ys_shelf",
+          "name": "01 \u00b7 Ring Sea (Zone I-II, 0-80 m) \u2014 Drowned Lower Ys Streets, Pearl Beds & Karst Cenote Shelf",
+          "summary": "Upper oxygenated hyperoxic storey of the Ring Sea (-1,500 m datum, 1.93 atm air -> 7.9 atm at 80 m, +34 degC, px 789,738): sunlit Snell's-window caustics dancing across Ys's drowned Hykkousoi marble colonnades, amphora middens, giant-oyster aquaculture pens, drowned fenglin karst arches, manta rays, ring dolphins, and water-breathing gill-divers.",
+          "source_page": "biomes/deeps",
+          "world_path": "res://data/biome-testbed/deeps/ys_shelf/world.json",
+          "far_terrain_path": "res://data/biome-testbed/deeps/ys_shelf/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Drowned Lower Ys \u2014 Marble Colonnades, Pearl Pens & Sunlit Caustics",
+            "pos": [
+              -18.0,
+              -15.0,
+              -62.0
+            ],
+            "target": [
+              6.0,
+              -26.6,
+              14.0
+            ],
+            "agl": 7.5,
+            "wet": true
+          },
+          "views": [
+            {
+              "name": "Drowned Lower Ys \u2014 Marble Colonnades, Pearl Pens & Sunlit Caustics",
+              "pos": [
+                -18.0,
+                -15.0,
+                -62.0
+              ],
+              "target": [
+                6.0,
+                -26.6,
+                14.0
+              ],
+              "agl": 7.5,
+              "wet": true
+            },
+            {
+              "name": "Flooded Fenglin Karst Cenote Sump & Hykkousoi Gill-Road",
+              "pos": [
+                18.0,
+                -24.2,
+                24.0
+              ],
+              "target": [
+                36.0,
+                -74.1,
+                62.0
+              ],
+              "agl": 8.0,
+              "wet": true
+            }
+          ],
+          "stand_mode": "submerged_photic",
+          "tree_guild": "kelp_nacre",
+          "grass_density": 0.0,
+          "understory_density": 0.35,
+          "landform": "karst",
+          "stats": {}
+        },
+        {
+          "id": "still_edge",
+          "name": "02 \u00b7 Ring Sea (Zone III, 140-230 m) \u2014 Hykkousoi Nacre Sanctuary on the Lip of The Still",
+          "summary": "Sacred deepest floor of Hykkousoi civilization (180 m depth, 15.4 atm, px 785,755): grown nacreous cantilevers and the drowned Temple of Amphitriton perched on a limestone drop-off directly over the billowing pink-milky purple-sulphur bacterial cloud deck of The Still, where breath-holding ring whales plunge through the toxic H2S veil to hunt boat-sized split-jaw veilriders.",
+          "source_page": "biomes/deeps",
+          "world_path": "res://data/biome-testbed/deeps/still_edge/world.json",
+          "far_terrain_path": "res://data/biome-testbed/deeps/still_edge/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "The Edge (180 m) \u2014 Grown Nacre Sanctuary Over the Pink-Milky Still",
+            "pos": [
+              -26.0,
+              21.3,
+              -34.0
+            ],
+            "target": [
+              4.0,
+              -12.2,
+              22.0
+            ],
+            "agl": 9.5,
+            "wet": true
+          },
+          "views": [
+            {
+              "name": "The Edge (180 m) \u2014 Grown Nacre Sanctuary Over the Pink-Milky Still",
+              "pos": [
+                -26.0,
+                21.3,
+                -34.0
+              ],
+              "target": [
+                4.0,
+                -12.2,
+                22.0
+              ],
+              "agl": 9.5,
+              "wet": true
+            },
+            {
+              "name": "Below The Still \u2014 Looking Up Through the H2S Veil Toward Amphitriton",
+              "pos": [
+                18.0,
+                -31.7,
+                42.0
+              ],
+              "target": [
+                -6.0,
+                25.5,
+                -8.0
+              ],
+              "agl": 11.0,
+              "wet": true
+            }
+          ],
+          "stand_mode": "chemocline_twilight",
+          "tree_guild": "nacre_redox",
+          "grass_density": 0.0,
+          "understory_density": 0.28,
+          "landform": "karst",
+          "stats": {}
+        },
+        {
+          "id": "black_tide",
+          "name": "03 \u00b7 Ring Sea (Zone I-III, 5-160 m) \u2014 Cyclone Seiche Black-Tide H2S Upwelling Reef",
+          "summary": "Storm-tilted internal seiche sloshing the Ring Sea's milky H2S chemocline up into a 15-50 m coral-and-makatea channel (px 812,742): half-bleached coral pinnacles washed by rolling pink-white sulphur clouds, fleeing pelagic schools, daytime veilrider ambush packs, and salvage bell scows riding out the black tide.",
+          "source_page": "biomes/deeps",
+          "world_path": "res://data/biome-testbed/deeps/black_tide/world.json",
+          "far_terrain_path": "res://data/biome-testbed/deeps/black_tide/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Storm Black Tide \u2014 Tilted H2S Chemocline Washing Across Photic Coral Pinnacles",
+            "pos": [
+              -36.0,
+              -8.3,
+              -32.0
+            ],
+            "target": [
+              22.0,
+              -28.0,
+              18.0
+            ],
+            "agl": 6.8,
+            "wet": true
+          },
+          "views": [
+            {
+              "name": "Storm Black Tide \u2014 Tilted H2S Chemocline Washing Across Photic Coral Pinnacles",
+              "pos": [
+                -36.0,
+                -8.3,
+                -32.0
+              ],
+              "target": [
+                22.0,
+                -28.0,
+                18.0
+              ],
+              "agl": 6.8,
+              "wet": true
+            }
+          ],
+          "stand_mode": "upwelling_shoal",
+          "tree_guild": "coral_redox",
+          "grass_density": 0.0,
+          "understory_density": 0.3,
+          "landform": "karst",
+          "stats": {}
+        },
+        {
+          "id": "hook_fleet",
+          "name": "04 \u00b7 Ring Sea (Zone IV, 700-888 m) \u2014 Hook Basin Anoxic Preserved Cataclysm Naval Task-Force",
+          "summary": "Pitch-black, warm (+30 degC), oxygen-free and borer-free H2S abyssal mud floor of the Ring Sea (54-68.4 atm, px 977,793): an uncorroded Ancient Carrier Strike Group (328 m slCarrier drone carrier, 150 m slSub teardrop submarine, and container freighters) draped in Biosphere I blackweed and hullgardens, patrolled by blind 6-limbed mudwalkers with strictly zero bioluminescence.",
+          "source_page": "biomes/deeps",
+          "world_path": "res://data/biome-testbed/deeps/hook_fleet/world.json",
+          "far_terrain_path": "res://data/biome-testbed/deeps/hook_fleet/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Hook Abyss (810 m) \u2014 Intact Ancient Drone Carrier & Teardrop Submarine in Anoxic H2S",
+            "pos": [
+              -58.0,
+              -4.0,
+              -76.0
+            ],
+            "target": [
+              12.0,
+              -9.9,
+              22.0
+            ],
+            "agl": 18.0,
+            "wet": true
+          },
+          "views": [
+            {
+              "name": "Hook Abyss (810 m) \u2014 Intact Ancient Drone Carrier & Teardrop Submarine in Anoxic H2S",
+              "pos": [
+                -58.0,
+                -4.0,
+                -76.0
+              ],
+              "target": [
+                12.0,
+                -9.9,
+                22.0
+              ],
+              "agl": 18.0,
+              "wet": true
+            },
+            {
+              "name": "Flight-Deck Blackweed, Hullgardens & Blind Six-Limbed Mudwalkers",
+              "pos": [
+                44.0,
+                -14.4,
+                -24.0
+              ],
+              "target": [
+                -8.0,
+                -12.9,
+                8.0
+              ],
+              "agl": 7.5,
+              "wet": true
+            }
+          ],
+          "stand_mode": "euxinic_abyss",
+          "tree_guild": "biosphere1_sulphur",
+          "grass_density": 0.0,
+          "understory_density": 0.26,
+          "landform": "basalt",
+          "stats": {}
+        },
+        {
+          "id": "ring_smokers",
+          "name": "05 \u00b7 Ring Sea (Zone V, 620-917 m) \u2014 275 C Acidic Sulphide Black-Smoker Chimney Forest",
+          "summary": "Submarine volcanic rift floor off the Throne & Iziz Deep (48-70.6 atm, px 925,845): 20-42 m (0.75 g) chalcopyrite-anhydrite chimneys jetting superheated 275 degC black sulphide plumes across an all-native Biosphere I sulphur forest of tiered smokerreef cup-candelabras, veilmat bacterial carpets, bismuth-brimstone crusts, and cyclic scald hazards (strictly zero biological glow).",
+          "source_page": "biomes/deeps",
+          "world_path": "res://data/biome-testbed/deeps/ring_smokers/world.json",
+          "far_terrain_path": "res://data/biome-testbed/deeps/ring_smokers/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Ring Sea Black Smokers (760 m) \u2014 35 m Sulphide Chimneys & Biosphere I Smokerreefs",
+            "pos": [
+              -32.0,
+              -1.2,
+              -48.0
+            ],
+            "target": [
+              4.0,
+              1.0,
+              14.0
+            ],
+            "agl": 11.0,
+            "wet": true
+          },
+          "views": [
+            {
+              "name": "Ring Sea Black Smokers (760 m) \u2014 35 m Sulphide Chimneys & Biosphere I Smokerreefs",
+              "pos": [
+                -32.0,
+                -1.2,
+                -48.0
+              ],
+              "target": [
+                4.0,
+                1.0,
+                14.0
+              ],
+              "agl": 11.0,
+              "wet": true
+            }
+          ],
+          "stand_mode": "hydrothermal_vent",
+          "tree_guild": "biosphere1_sulphur",
+          "grass_density": 0.0,
+          "understory_density": 0.34,
+          "landform": "basalt",
+          "stats": {}
+        },
+        {
+          "id": "farside_kelp",
+          "name": "06 \u00b7 Outer Ocean (Zone I-II, 0-95 m) \u2014 Farside Giant Kelp Cathedral & Glass-Sponge Bioherm Wall",
+          "summary": "Open tidal Western Ocean shelf off Farside & Matron's Coast (WL 0 m, 1.60-8.7 atm, 2.3 m/s tidal surge, px 268,575): 45-65 m (0.75 g) ancestral Biosphere III marine giant-kelp forests lit by volumetric sun god-rays, stepping off at -55 m onto a vertical siliceous glass-sponge, golden-byssus, and harpoon-conesnail bioherm wall beneath Hueru-Kuran whaling catamarans.",
+          "source_page": "biomes/deeps",
+          "world_path": "res://data/biome-testbed/deeps/farside_kelp/world.json",
+          "far_terrain_path": "res://data/biome-testbed/deeps/farside_kelp/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Farside Giant Kelp Cathedral \u2014 55 m Buoy-Bladder Canopy & Volumetric Sun Rays",
+            "pos": [
+              -34.0,
+              -10.2,
+              -42.0
+            ],
+            "target": [
+              16.0,
+              -15.3,
+              14.0
+            ],
+            "agl": 8.5,
+            "wet": true
+          },
+          "views": [
+            {
+              "name": "Farside Giant Kelp Cathedral \u2014 55 m Buoy-Bladder Canopy & Volumetric Sun Rays",
+              "pos": [
+                -34.0,
+                -10.2,
+                -42.0
+              ],
+              "target": [
+                16.0,
+                -15.3,
+                14.0
+              ],
+              "agl": 8.5,
+              "wet": true
+            },
+            {
+              "name": "Glass-Sponge & Golden-Byssus Bioherm Drop-Off Wall (-75 m)",
+              "pos": [
+                46.0,
+                -34.9,
+                -28.0
+              ],
+              "target": [
+                18.0,
+                -8.7,
+                16.0
+              ],
+              "agl": 14.0,
+              "wet": true
+            }
+          ],
+          "stand_mode": "kelp_cathedral",
+          "tree_guild": "biosphere3_kelp",
+          "grass_density": 0.0,
+          "understory_density": 0.44,
+          "landform": "basalt",
+          "stats": {}
+        },
+        {
+          "id": "arch_lostcity",
+          "name": "07 \u00b7 Outer Ocean (Zone III-IV, 85-340 m) \u2014 Drownlands Trench & pH 11.5 Lost-City Brucite Towers",
+          "summary": "Magma-starved ultramafic graben trench in the Drownlands / Arch (8.0-27.0 atm, px 152,488): 50-75 m chalk-white alkaline pH 11.5 serpentinite-brucite carbonate towers venting warm H2/CH4 fluids (geochemical foil to the Ring Sea's acidic black smokers), hung with Fleetborn Ark-Ward tsunami mooring chains and 260 Hz nephrite hydrophone jars.",
+          "source_page": "biomes/deeps",
+          "world_path": "res://data/biome-testbed/deeps/arch_lostcity/world.json",
+          "far_terrain_path": "res://data/biome-testbed/deeps/arch_lostcity/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Drownlands Trench \u2014 60 m Chalk-White pH 11.5 Lost-City Brucite Towers & Ark Chains",
+            "pos": [
+              -28.0,
+              -36.4,
+              -54.0
+            ],
+            "target": [
+              4.0,
+              -30.4,
+              16.0
+            ],
+            "agl": 18.0,
+            "wet": true
+          },
+          "views": [
+            {
+              "name": "Drownlands Trench \u2014 60 m Chalk-White pH 11.5 Lost-City Brucite Towers & Ark Chains",
+              "pos": [
+                -28.0,
+                -36.4,
+                -54.0
+              ],
+              "target": [
+                4.0,
+                -30.4,
+                16.0
+              ],
+              "agl": 18.0,
+              "wet": true
+            }
+          ],
+          "stand_mode": "alkaline_vent_trench",
+          "tree_guild": "lostcity_brucite",
+          "grass_density": 0.0,
+          "understory_density": 0.3,
+          "landform": "serpentinite",
+          "stats": {}
+        },
+        {
+          "id": "tsunami_hadal",
+          "name": "08 \u00b7 Outer Ocean (Zone V, 750-1,080 m) \u2014 Oxygenated Tsunami Trench & Leviathan Whale-Fall",
+          "summary": "Deepest point of the Western Outer Ocean (+4.5 degC cold oxygenated thermohaline trench, 58-82.4 atm, px 205,561): megatsunami serpentinite-and-nephrite turbidite boulder fans framing a 30 m Leviathan whale-fall skeleton grazed by Biosphere III armoured osteochitons and sighted bioluminescent counter-illuminating vampire octopods.",
+          "source_page": "biomes/deeps",
+          "world_path": "res://data/biome-testbed/deeps/tsunami_hadal/world.json",
+          "far_terrain_path": "res://data/biome-testbed/deeps/tsunami_hadal/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Tsunami Trench (1,040 m) \u2014 30 m Leviathan Whale-Fall & Bioluminescent Vampire Octopods",
+            "pos": [
+              -26.0,
+              -72.9,
+              -44.0
+            ],
+            "target": [
+              4.0,
+              -78.0,
+              12.0
+            ],
+            "agl": 9.5,
+            "wet": true
+          },
+          "views": [
+            {
+              "name": "Tsunami Trench (1,040 m) \u2014 30 m Leviathan Whale-Fall & Bioluminescent Vampire Octopods",
+              "pos": [
+                -26.0,
+                -72.9,
+                -44.0
+              ],
+              "target": [
+                4.0,
+                -78.0,
+                12.0
+              ],
+              "agl": 9.5,
+              "wet": true
+            }
+          ],
+          "stand_mode": "hadal_whalefall",
+          "tree_guild": "biosphere3_hadal",
+          "grass_density": 0.0,
+          "understory_density": 0.22,
+          "landform": "serpentinite",
+          "stats": {}
+        },
+        {
+          "id": "dorado_sunken",
+          "name": "09 \u00b7 Great Lakes (Zone I-IV, 0-484 m) \u2014 Dorado Drowned Metropolis & Breached Reactor Crater",
+          "summary": "Ancient's Valley & Carcosa jade-marl inland sea (18,860 km2, WL +17.4 m, 1.6-37.8 atm, px 483,964): vertical urban dive down Dorado's wave-awash skyscraper roofs (-4 m), intact glass transit skybridges (-42 m), silt-draped civic plazas patrolled by giant catfish and lake sturgeons (-95 m), and the breached -484 m arcology reactor crater probed by cybernetic Yusar salvage bells.",
+          "source_page": "biomes/deeps",
+          "world_path": "res://data/biome-testbed/deeps/dorado_sunken/world.json",
+          "far_terrain_path": "res://data/biome-testbed/deeps/dorado_sunken/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Dorado Drowned Metropolis \u2014 Flooded Skybridges, Arcology Towers & Breached Crater",
+            "pos": [
+              -42.0,
+              -25.5,
+              -46.0
+            ],
+            "target": [
+              14.0,
+              -144.7,
+              18.0
+            ],
+            "agl": 14.0,
+            "wet": true
+          },
+          "views": [
+            {
+              "name": "Dorado Drowned Metropolis \u2014 Flooded Skybridges, Arcology Towers & Breached Crater",
+              "pos": [
+                -42.0,
+                -25.5,
+                -46.0
+              ],
+              "target": [
+                14.0,
+                -144.7,
+                18.0
+              ],
+              "agl": 14.0,
+              "wet": true
+            },
+            {
+              "name": "The Lake That Falls \u2014 Looking Down Into the Breached Arcology Reactor Throat",
+              "pos": [
+                12.0,
+                -106.7,
+                -22.0
+              ],
+              "target": [
+                18.0,
+                -181.6,
+                24.0
+              ],
+              "agl": 8.0,
+              "wet": true
+            }
+          ],
+          "stand_mode": "drowned_metropolis",
+          "tree_guild": "freshwater_biofilm",
+          "grass_density": 0.0,
+          "understory_density": 0.26,
+          "landform": "ruin",
+          "stats": {}
+        },
+        {
+          "id": "shim_fjord_deep",
+          "name": "10 \u00b7 Great Lakes & Fjords (Zone II-IV, 40-771 m) \u2014 Lake of Shim & Clockwork Alpine Fjord Wall",
+          "summary": "Krator's largest freshwater sea (Lake of Shim, 39,720 km2, 771 m / 59.3 atm, px 643,1125) paired with Iron Republic glaciated alpine fjords (Glasklar-Sjo, 689 m, +4.2 degC deep): stepped granite U-trough cliffs, drowned pre-Cataclysm hydro-lock intake towers & riveted penstocks, Scablands megaflood boulder erratics, clockwork paktong diving bells, lake plesiosaurs, and 2.3 m eurypterids.",
+          "source_page": "biomes/deeps",
+          "world_path": "res://data/biome-testbed/deeps/shim_fjord_deep/world.json",
+          "far_terrain_path": "res://data/biome-testbed/deeps/shim_fjord_deep/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Lake of Shim & Clockwork Fjord \u2014 Drowned Hydro-Lock Tower, Penstocks & Plesiosaurs",
+            "pos": [
+              -34.0,
+              39.2,
+              -56.0
+            ],
+            "target": [
+              8.0,
+              -29.5,
+              16.0
+            ],
+            "agl": 12.0,
+            "wet": true
+          },
+          "views": [
+            {
+              "name": "Lake of Shim & Clockwork Fjord \u2014 Drowned Hydro-Lock Tower, Penstocks & Plesiosaurs",
+              "pos": [
+                -34.0,
+                39.2,
+                -56.0
+              ],
+              "target": [
+                8.0,
+                -29.5,
+                16.0
+              ],
+              "agl": 12.0,
+              "wet": true
+            }
+          ],
+          "stand_mode": "freshwater_fjord",
+          "tree_guild": "sponge_charophyte",
+          "grass_density": 0.0,
+          "understory_density": 0.25,
+          "landform": "granite",
+          "stats": {}
+        },
+        {
+          "id": "silkhead_brine",
+          "name": "11 \u00b7 Relic Dam & Soda Seas (Zone II-V, 30-960 m) \u2014 Drowned Megadam & 420 m Abyssal Brine Shoreline",
+          "summary": "Endorheic evaporative Soda Sea of the breached East Megadam (15,028 km2, WL -59.8 m, pH 10.1, 960 m / 73.5 atm, px 915,444): trona- and halite-crystal-encrusted pre-Cataclysm megadam intake towers and sunken industrial barges descending onto a mirror-rippling 420 m underwater hypersaline brine-lake shoreline (1.28 g/cm3 pickled brine pool).",
+          "source_page": "biomes/deeps",
+          "world_path": "res://data/biome-testbed/deeps/silkhead_brine/world.json",
+          "far_terrain_path": "res://data/biome-testbed/deeps/silkhead_brine/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Silkhead Soda Sea \u2014 Trona-Encrusted Megadam Towers & 420 m Brine-Lake Shoreline",
+            "pos": [
+              -32.0,
+              39.7,
+              -42.0
+            ],
+            "target": [
+              8.0,
+              -30.1,
+              26.0
+            ],
+            "agl": 12.0,
+            "wet": true
+          },
+          "views": [
+            {
+              "name": "Silkhead Soda Sea \u2014 Trona-Encrusted Megadam Towers & 420 m Brine-Lake Shoreline",
+              "pos": [
+                -32.0,
+                39.7,
+                -42.0
+              ],
+              "target": [
+                8.0,
+                -30.1,
+                26.0
+              ],
+              "agl": 12.0,
+              "wet": true
+            }
+          ],
+          "stand_mode": "halocline_brine_sea",
+          "tree_guild": "evaporite_stromatolite",
+          "grass_density": 0.0,
+          "understory_density": 0.24,
+          "landform": "evaporite",
+          "stats": {}
+        },
+        {
+          "id": "baikal_glass_abyss",
+          "name": "12 \u00b7 Rift-Rim Graben (Zone I-VI, 0-2,448 m) \u2014 Ultra-Clear Fault-Mirror Abyss & 184 atm Bathysphere",
+          "summary": "Deepest water column on Krator (North Rift-Rim Great Fault-Trough Lake, 1,120 km2, WL +3,272 m, 2,448.0 m deep / 184.3 atm, 65 m Secchi clarity, px 534,1390): oxygenated cold sapphire graben plunging down a corrugated 58-deg KSTRATA.rift fault mirror past drowned glass-forest trunks, siliceous sponge trees, and 184 atm floor thermal seeps explored by Dalab's tethered rock-crystal bathysphere.",
+          "source_page": "biomes/deeps",
+          "world_path": "res://data/biome-testbed/deeps/baikal_glass_abyss/world.json",
+          "far_terrain_path": "res://data/biome-testbed/deeps/baikal_glass_abyss/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Rift-Rim Baikal Abyss (2,448 m | 184.3 atm) \u2014 58-Deg Fault Mirror & Dalab Bathysphere",
+            "pos": [
+              -34.0,
+              -57.0,
+              42.0
+            ],
+            "target": [
+              4.0,
+              -32.0,
+              -24.0
+            ],
+            "agl": 13.0,
+            "wet": true
+          },
+          "views": [
+            {
+              "name": "Rift-Rim Baikal Abyss (2,448 m | 184.3 atm) \u2014 58-Deg Fault Mirror & Dalab Bathysphere",
+              "pos": [
+                -34.0,
+                -57.0,
+                42.0
+              ],
+              "target": [
+                4.0,
+                -32.0,
+                -24.0
+              ],
+              "agl": 13.0,
+              "wet": true
+            }
+          ],
+          "stand_mode": "ultra_abyssal_graben",
+          "tree_guild": "sponge_glasstree",
+          "grass_density": 0.0,
+          "understory_density": 0.28,
+          "landform": "fault_mirror",
+          "stats": {}
+        },
+        {
+          "id": "cthonos_limnic",
+          "name": "13 \u00b7 Rift Trough (Zone III-V, 180-1,153 m) \u2014 Cthonos Hyperbaric Gas-Charged Limnic Trench",
+          "summary": "Lake-Kivu-class CO2/CH4-supersaturated meromictic graben sea on the -1,443 m (1.92 atm) Rift floor beneath ruined Cthonos (5,888 km2, 1,153.1 m / 88.2 atm, px 508,1516): geothermally heated clathrate pockmarks erupting in buoyancy-killing limnic bubble curtains, dark violet-teal gas-seep feather fans, and giant split-jaw gapemaw predators.",
+          "source_page": "biomes/deeps",
+          "world_path": "res://data/biome-testbed/deeps/cthonos_limnic/world.json",
+          "far_terrain_path": "res://data/biome-testbed/deeps/cthonos_limnic/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Cthonos Limnic Trench (1,153 m | 88.2 atm) \u2014 Ascending CO2/CH4 Bubble Curtains & Gapemaws",
+            "pos": [
+              -32.0,
+              -79.5,
+              -44.0
+            ],
+            "target": [
+              4.0,
+              -85.3,
+              12.0
+            ],
+            "agl": 11.0,
+            "wet": true
+          },
+          "views": [
+            {
+              "name": "Cthonos Limnic Trench (1,153 m | 88.2 atm) \u2014 Ascending CO2/CH4 Bubble Curtains & Gapemaws",
+              "pos": [
+                -32.0,
+                -79.5,
+                -44.0
+              ],
+              "target": [
+                4.0,
+                -85.3,
+                12.0
+              ],
+              "agl": 11.0,
+              "wet": true
+            }
+          ],
+          "stand_mode": "limnic_gas_trench",
+          "tree_guild": "rift_clathrate",
+          "grass_density": 0.0,
+          "understory_density": 0.26,
+          "landform": "basalt",
+          "stats": {}
+        },
+        {
+          "id": "spider_airbells",
+          "name": "14 \u00b7 Hydrothermal Crater (Zone I-II, 0-63 m) \u2014 Spider Lake Breathable Silk Air-Bell Towns",
+          "summary": "Warm (+28-38 degC) polymictic hydrothermal crater floor of Spider Lake (6,240 km2, WL +1,460 m, 63.2 m / 6.1 atm, px 1328,228): steaming alkaline travertine vents, drifting midge-larva marine snow, Hum weighted silk-harvest baskets, and 1.2-4.5 m silvery breathable underwater spider-silk air-bell domes anchored by radial cables across basalt pillars.",
+          "source_page": "biomes/deeps",
+          "world_path": "res://data/biome-testbed/deeps/spider_airbells/world.json",
+          "far_terrain_path": "res://data/biome-testbed/deeps/spider_airbells/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Spider Lake Crater \u2014 Silvery Breathable Underwater Silk Air-Bell Domes & Travertine Vents",
+            "pos": [
+              -38.0,
+              -32.0,
+              -36.0
+            ],
+            "target": [
+              6.0,
+              -35.8,
+              8.0
+            ],
+            "agl": 7.5,
+            "wet": true
+          },
+          "views": [
+            {
+              "name": "Spider Lake Crater \u2014 Silvery Breathable Underwater Silk Air-Bell Domes & Travertine Vents",
+              "pos": [
+                -38.0,
+                -32.0,
+                -36.0
+              ],
+              "target": [
+                6.0,
+                -35.8,
+                8.0
+              ],
+              "agl": 7.5,
+              "wet": true
+            }
+          ],
+          "stand_mode": "airbell_crater",
+          "tree_guild": "travertine_macrophyte",
+          "grass_density": 0.0,
+          "understory_density": 0.36,
+          "landform": "travertine",
+          "stats": {}
+        },
+        {
+          "id": "sunless_alph",
+          "name": "15 \u00b7 Xanadu & Sunless Sea (Zone II-IV, 20-924 m) \u2014 Submerged Alph Cataract & Marble Pleasure-Vaults",
+          "summary": "Subterranean cavern sea linking Erewhon's 924 m jade caldera lake (WL -520 m, 70.9 atm, px 862,1502) via the Sacred River Alph to Qiblai's Lower Lake: enclosed dark-marble cavern vaults, drowned fluted Xanadui pleasure-dome colonnades, roaring underwater cataract plunge-jets, blind white cave-olms, and alabastercraws.",
+          "source_page": "biomes/deeps",
+          "world_path": "res://data/biome-testbed/deeps/sunless_alph/world.json",
+          "far_terrain_path": "res://data/biome-testbed/deeps/sunless_alph/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "The Sunless Sea \u2014 Vaulted Marble Cavern, Drowned Xanadui Colonnades & Alph Plunge-Jet",
+            "pos": [
+              -28.0,
+              -17.9,
+              34.0
+            ],
+            "target": [
+              2.0,
+              -38.3,
+              -28.0
+            ],
+            "agl": 10.5,
+            "wet": true
+          },
+          "views": [
+            {
+              "name": "The Sunless Sea \u2014 Vaulted Marble Cavern, Drowned Xanadui Colonnades & Alph Plunge-Jet",
+              "pos": [
+                -28.0,
+                -17.9,
+                34.0
+              ],
+              "target": [
+                2.0,
+                -38.3,
+                -28.0
+              ],
+              "agl": 10.5,
+              "wet": true
+            }
+          ],
+          "stand_mode": "subterranean_sea",
+          "tree_guild": "cavern_fungoid",
+          "grass_density": 0.0,
+          "understory_density": 0.2,
+          "landform": "marble",
+          "stats": {}
+        },
+        {
+          "id": "phreatic_karst",
+          "name": "16 \u00b7 Flooded Karst & Naica Sump (Zone I-III, 15-160 m) \u2014 495 nm Cenote Road & 55 C Selenite Hall",
+          "summary": "Roofed phreatic conduit uniting Krator's flooded karst highways (Ys/K-Guilin & Springhollows 495 nm sapphire limestone resurgences, px 745,728, with Hykkousoi carved KScript way-steles and drowned Trigon arcology cellar grates) with the Hearth Hold's active 55 degC flooded Naica chamber of growing 14 m (0.75 g) translucent selenite megacrystal beams.",
+          "source_page": "biomes/deeps",
+          "world_path": "res://data/biome-testbed/deeps/phreatic_karst/world.json",
+          "far_terrain_path": "res://data/biome-testbed/deeps/phreatic_karst/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Flooded Phreatic Conduit & Active 55 C Naica Chamber of 14 m Selenite Megacrystals",
+            "pos": [
+              -16.0,
+              -7.5,
+              -48.0
+            ],
+            "target": [
+              2.0,
+              -14.9,
+              24.0
+            ],
+            "agl": 6.5,
+            "wet": true
+          },
+          "views": [
+            {
+              "name": "Flooded Phreatic Conduit & Active 55 C Naica Chamber of 14 m Selenite Megacrystals",
+              "pos": [
+                -16.0,
+                -7.5,
+                -48.0
+              ],
+              "target": [
+                2.0,
+                -14.9,
+                24.0
+              ],
+              "agl": 6.5,
+              "wet": true
+            }
+          ],
+          "stand_mode": "phreatic_crystal_sump",
+          "tree_guild": "karst_chemolitho",
+          "grass_density": 0.0,
+          "understory_density": 0.18,
+          "landform": "selenite",
+          "stats": {}
+        },
+        {
+          "id": "galvanic_maar",
+          "name": "17 \u00b7 Chemical Maars (Zone I-II, 0-90 m) \u2014 Ferric Electrolyte Copper-Dendrite Sump & CO2 Patera",
+          "summary": "Volcanic battery maar uniting The Leaner's Patera (90 m deep CO2 maar, px 1601.5,1388.6) with Galvanic pH 2.1 ferric-sulphate electrolyte sumps: blue-absorbing amber-crimson Beer-Lambert optics, 3-8 m subaqueous electro-precipitated native-copper & magnetite cathode dendrite trees, acid-pool eels, and floor-pooling CO2 vents.",
+          "source_page": "biomes/deeps",
+          "world_path": "res://data/biome-testbed/deeps/galvanic_maar/world.json",
+          "far_terrain_path": "res://data/biome-testbed/deeps/galvanic_maar/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Galvanic Battery Maar \u2014 Amber-Crimson pH 2.1 Ferric Optics & Native-Copper Dendrite Trees",
+            "pos": [
+              -34.0,
+              -61.2,
+              -38.0
+            ],
+            "target": [
+              4.0,
+              -70.6,
+              10.0
+            ],
+            "agl": 9.0,
+            "wet": true
+          },
+          "views": [
+            {
+              "name": "Galvanic Battery Maar \u2014 Amber-Crimson pH 2.1 Ferric Optics & Native-Copper Dendrite Trees",
+              "pos": [
+                -34.0,
+                -61.2,
+                -38.0
+              ],
+              "target": [
+                4.0,
+                -70.6,
+                10.0
+              ],
+              "agl": 9.0,
+              "wet": true
+            }
+          ],
+          "stand_mode": "electrolyte_maar",
+          "tree_guild": "galvanic_dendrite",
+          "grass_density": 0.0,
+          "understory_density": 0.24,
+          "landform": "gossan",
+          "stats": {}
+        },
+        {
+          "id": "outlands_subglacial",
+          "name": "18 \u00b7 High Cryosphere (Zone I-IV, 15-379 m) \u2014 +6,116 m Subglacial Blue-Ice Cathedral & Brinicles",
+          "summary": "Europa-like ice-roofed alpine sea in South Outlands (3,600 km2, WL +6,115.8 m, 0.74 atm surface -> 29.1 atm floor, px 1754,687): roofed under a 35 m translucent sapphire glacier ceiling with inverted pressure-ridge keels, descending frost brinicles ('icicles of death') freezing the seabed around a warm 379 m subglacial volcanic oasis of colonial Outlands fungoid mats.",
+          "source_page": "biomes/deeps",
+          "world_path": "res://data/biome-testbed/deeps/outlands_subglacial/world.json",
+          "far_terrain_path": "res://data/biome-testbed/deeps/outlands_subglacial/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Outlands Subglacial Sea (+6,116 m) \u2014 Sapphire Glacier Ceiling, Brinicles & Vent Oasis",
+            "pos": [
+              -34.0,
+              -17.2,
+              -36.0
+            ],
+            "target": [
+              4.0,
+              -9.8,
+              18.0
+            ],
+            "agl": 11.0,
+            "wet": true
+          },
+          "views": [
+            {
+              "name": "Outlands Subglacial Sea (+6,116 m) \u2014 Sapphire Glacier Ceiling, Brinicles & Vent Oasis",
+              "pos": [
+                -34.0,
+                -17.2,
+                -36.0
+              ],
+              "target": [
+                4.0,
+                -9.8,
+                18.0
+              ],
+              "agl": 11.0,
+              "wet": true
+            }
+          ],
+          "stand_mode": "subglacial_ocean",
+          "tree_guild": "cryo_colonial",
+          "grass_density": 0.0,
+          "understory_density": 0.26,
+          "landform": "glacier",
           "stats": {}
         }
       ]

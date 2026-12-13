@@ -1,0 +1,45 @@
+{
+  "biome": "deeps",
+  "station": "cthonos_limnic",
+  "source": "biomes/deeps/PLAN.md + Global Scale-Model-5.1 Underwater Bathymetric Suite (7 Hydro-Provinces, 6 Depth Tiers 0-2,448 m / 184.3 atm at 0.75 g)",
+  "synthetic": "dp_cthonos_limnic",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Cthonos Limnic Trench (1,153 m | 88.2 atm) \u2014 Ascending CO2/CH4 Bubble Curtains & Gapemaws",
+    "pos": [
+      -32.0,
+      -79.5,
+      -44.0
+    ],
+    "target": [
+      4.0,
+      -85.3,
+      12.0
+    ],
+    "agl": 11.0,
+    "wet": true
+  },
+  "views": [
+    {
+      "name": "Cthonos Limnic Trench (1,153 m | 88.2 atm) \u2014 Ascending CO2/CH4 Bubble Curtains & Gapemaws",
+      "pos": [
+        -32.0,
+        -79.5,
+        -44.0
+      ],
+      "target": [
+        4.0,
+        -85.3,
+        12.0
+      ],
+      "agl": 11.0,
+      "wet": true
+    }
+  ],
+  "exported": "2026-12-13"
+}

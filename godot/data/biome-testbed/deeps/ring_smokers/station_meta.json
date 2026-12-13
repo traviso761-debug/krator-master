@@ -1,0 +1,45 @@
+{
+  "biome": "deeps",
+  "station": "ring_smokers",
+  "source": "biomes/deeps/PLAN.md + Global Scale-Model-5.1 Underwater Bathymetric Suite (7 Hydro-Provinces, 6 Depth Tiers 0-2,448 m / 184.3 atm at 0.75 g)",
+  "synthetic": "dp_ring_smokers",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Ring Sea Black Smokers (760 m) \u2014 35 m Sulphide Chimneys & Biosphere I Smokerreefs",
+    "pos": [
+      -32.0,
+      -1.2,
+      -48.0
+    ],
+    "target": [
+      4.0,
+      1.0,
+      14.0
+    ],
+    "agl": 11.0,
+    "wet": true
+  },
+  "views": [
+    {
+      "name": "Ring Sea Black Smokers (760 m) \u2014 35 m Sulphide Chimneys & Biosphere I Smokerreefs",
+      "pos": [
+        -32.0,
+        -1.2,
+        -48.0
+      ],
+      "target": [
+        4.0,
+        1.0,
+        14.0
+      ],
+      "agl": 11.0,
+      "wet": true
+    }
+  ],
+  "exported": "2026-12-13"
+}

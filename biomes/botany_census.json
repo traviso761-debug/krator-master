@@ -12427,6 +12427,564 @@
     ]
   },
   {
+    "biome": "deeps",
+    "file": "godot/deeps/dp_flora_and_fauna.gd",
+    "key": "blackweed",
+    "name": "H2S abyssal blackweed ribbon",
+    "harvest": {
+      "wood": "cordage, sulfide-proof diving cable",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Matte obsidian-violet sulfur-reducing frond forest rooted across the 845 m Hook-Fleet sunken carrier decks; braided into rot-proof submarine salvage rope.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": true,
+    "is_edible": false,
+    "misc_domains": [
+      "textiles_cordage"
+    ],
+    "economic_roles": [
+      "alchemical-reagent",
+      "fiber-cordage"
+    ],
+    "trade_goods": [
+      "cordage",
+      "reagent"
+    ],
+    "cargo_props": [
+      "korona_reagent_herb_bale",
+      "spinner_cord_cable_reel"
+    ],
+    "production_chains": [
+      "alchemical_reagents",
+      "ropewalk_cordage"
+    ]
+  },
+  {
+    "biome": "deeps",
+    "file": "godot/deeps/dp_flora_and_fauna.gd",
+    "key": "brucite_alkali_frill",
+    "name": "Lost-City brucite alkali-frill",
+    "harvest": {
+      "wood": "coral-lime, soda ash",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Cream-ivory methanogenic organ-flange frill colonizing 90 C pH 10.5 serpentinite Lost-City brucite chimneys off the NW Arch; calcined for marine brucite soap and flux.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": true,
+    "is_edible": false,
+    "misc_domains": [
+      "hygiene_sunscreen"
+    ],
+    "economic_roles": [
+      "alchemical-reagent",
+      "kelp-potash-lime",
+      "medicine-physic"
+    ],
+    "trade_goods": [
+      "coral-lime",
+      "medicine",
+      "potash",
+      "reagent"
+    ],
+    "cargo_props": [
+      "apothecary_antiscurvy_chest",
+      "farside_kelp_potash_coral_lime_barrel",
+      "korona_reagent_herb_bale"
+    ],
+    "production_chains": [
+      "alchemical_reagents",
+      "apothecary_medicine",
+      "kelp_glass_optics"
+    ]
+  },
+  {
+    "biome": "deeps",
+    "file": "godot/deeps/dp_flora_and_fauna.gd",
+    "key": "copper_cathode_dendrite",
+    "name": "Galvanic native-copper cathode dendrite",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Electrotrophic 5-stage bio-mineral branching dendrite precipitating pure electrolytic copper and magnetite out of pH 2.1 ferric-sulfate maar water (hyperaccumulator bio-ore).",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": true,
+    "is_edible": false,
+    "misc_domains": [
+      "metallophytes_mining"
+    ],
+    "economic_roles": [
+      "alchemical-reagent",
+      "phytomining-bio-ore"
+    ],
+    "trade_goods": [
+      "nickel",
+      "reagent"
+    ],
+    "cargo_props": [
+      "korona_reagent_herb_bale",
+      "pycnandra_nickel_bioash_cask"
+    ],
+    "production_chains": [
+      "alchemical_reagents",
+      "phytomining_paktong"
+    ]
+  },
+  {
+    "biome": "deeps",
+    "file": "godot/deeps/dp_flora_and_fauna.gd",
+    "key": "deepcup",
+    "name": "Bathyal marine-snow filter-cup",
+    "harvest": {
+      "wood": "sponge",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Flared translucent-ochre benthic goblet sponge catching falling marine snow across dark abyssal floors, Sunless Alph caverns, and flooded phreatic karst.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "dyes_pigments",
+      "hygiene_sunscreen"
+    ],
+    "economic_roles": [
+      "dye-pigment",
+      "medicine-physic"
+    ],
+    "trade_goods": [
+      "dye-temperate",
+      "medicine"
+    ],
+    "cargo_props": [
+      "apothecary_antiscurvy_chest",
+      "blitrit_purple_dye_vat_cask"
+    ],
+    "production_chains": [
+      "apothecary_medicine",
+      "dyeworks_plaid"
+    ]
+  },
+  {
+    "biome": "deeps",
+    "file": "godot/deeps/dp_flora_and_fauna.gd",
+    "key": "giant_proto_landkelp",
+    "name": "Farside 55 m pelagic giant proto-landkelp",
+    "harvest": {
+      "wood": "kelp potash, rope",
+      "edible": "['roasted kelp blades']",
+      "medicinal": false,
+      "notes": "Subtidal 55 m pneumatic-float canopy kelp of the Farside kelp trench (ancestral stock of terrestrial invading landkelp); burned in Farside seaweed kilns for optical glass potash.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "textiles_cordage"
+    ],
+    "economic_roles": [
+      "fiber-cordage",
+      "kelp-potash-lime",
+      "staple-food"
+    ],
+    "trade_goods": [
+      "cordage",
+      "frostoat",
+      "potash"
+    ],
+    "cargo_props": [
+      "farside_kelp_potash_coral_lime_barrel",
+      "frostoat_sheaf",
+      "spinner_cord_cable_reel"
+    ],
+    "production_chains": [
+      "kelp_glass_optics",
+      "mill_granary_bakery",
+      "ropewalk_cordage"
+    ]
+  },
+  {
+    "biome": "deeps",
+    "file": "godot/deeps/dp_flora_and_fauna.gd",
+    "key": "glass_chimney_bioherm",
+    "name": "Hexactinellid glass-sponge & golden-byssus bioherm",
+    "harvest": {
+      "wood": "silk, silica spicule cullet",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Siliceous cathedral chimney sponge anchored by golden sea-byssus mussel tufts on Farside drop-offs and 2,448 m Lake Baikal fault mirrors; yields optical silica cullet and sea-silk.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "dyes_pigments",
+      "hygiene_sunscreen",
+      "textiles_cordage"
+    ],
+    "economic_roles": [
+      "dye-pigment",
+      "fiber-cordage",
+      "kelp-potash-lime"
+    ],
+    "trade_goods": [
+      "cordage",
+      "dye-temperate",
+      "silica-sand"
+    ],
+    "cargo_props": [
+      "blitrit_purple_dye_vat_cask",
+      "spinner_cord_cable_reel",
+      "washed_silica_cullet_sack"
+    ],
+    "production_chains": [
+      "dyeworks_plaid",
+      "kelp_glass_optics",
+      "ropewalk_cordage"
+    ]
+  },
+  {
+    "biome": "deeps",
+    "file": "godot/deeps/dp_flora_and_fauna.gd",
+    "key": "halite_trona_coral",
+    "name": "Silkhead trona-halite stromatolite bioherm",
+    "harvest": {
+      "wood": "soda ash, potash",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Candelabra evaporite-rimmed haloarchaeal bioherm ringing the 420 m underwater hypersaline brine lake of Silkhead; harvested for pure trona alkali flux.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": true,
+    "is_edible": false,
+    "misc_domains": [
+      "dyes_pigments"
+    ],
+    "economic_roles": [
+      "alchemical-reagent",
+      "dye-pigment",
+      "kelp-potash-lime"
+    ],
+    "trade_goods": [
+      "dye-temperate",
+      "potash",
+      "reagent"
+    ],
+    "cargo_props": [
+      "blitrit_purple_dye_vat_cask",
+      "farside_kelp_potash_coral_lime_barrel",
+      "korona_reagent_herb_bale"
+    ],
+    "production_chains": [
+      "alchemical_reagents",
+      "dyeworks_plaid",
+      "kelp_glass_optics"
+    ]
+  },
+  {
+    "biome": "deeps",
+    "file": "godot/deeps/dp_flora_and_fauna.gd",
+    "key": "hullgarden",
+    "name": "Sunken-hull chelate-coral garden",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Rust-orange and verdigris organometallic bio-crust digesting pre-Cataclysm ship armour and flooded Dorado arcology steel into hyperaccumulator bio-ore nodules.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": true,
+    "is_edible": false,
+    "misc_domains": [
+      "metallophytes_mining"
+    ],
+    "economic_roles": [
+      "alchemical-reagent",
+      "phytomining-bio-ore"
+    ],
+    "trade_goods": [
+      "nickel",
+      "reagent"
+    ],
+    "cargo_props": [
+      "korona_reagent_herb_bale",
+      "pycnandra_nickel_bioash_cask"
+    ],
+    "production_chains": [
+      "alchemical_reagents",
+      "phytomining_paktong"
+    ]
+  },
+  {
+    "biome": "deeps",
+    "file": "godot/deeps/dp_flora_and_fauna.gd",
+    "key": "nacre_oyster_bed",
+    "name": "Hykkousoi royal-nacre pearl-oyster & murex reef",
+    "harvest": {
+      "wood": "coral-lime",
+      "edible": "['pearl-oyster meat']",
+      "medicinal": false,
+      "notes": "Tiered photic reef bioherm across the drowned marble causeways of Old Ys; harvested by gill-grafted Hykkousoi divers for royal pearls, nacre inlay, and murex dye.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "dyes_pigments"
+    ],
+    "economic_roles": [
+      "dye-pigment",
+      "kelp-potash-lime",
+      "staple-food"
+    ],
+    "trade_goods": [
+      "coral-lime",
+      "dye-temperate",
+      "food"
+    ],
+    "cargo_props": [
+      "blitrit_purple_dye_vat_cask",
+      "farside_kelp_potash_coral_lime_barrel",
+      "rice_sack"
+    ],
+    "production_chains": [
+      "dyeworks_plaid",
+      "kelp_glass_optics",
+      "mill_granary_bakery"
+    ]
+  },
+  {
+    "biome": "deeps",
+    "file": "godot/deeps/dp_flora_and_fauna.gd",
+    "key": "rift_clathrate_plume_fan",
+    "name": "Cthonos CO2-clathrate methanotrophic plume-fan",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Lattice-ribbed 81 atm chemolithotrophic fan waving inside effervescent CO2/CH4 gas-curtain vents at 1,068 m in Lake Cthonos; distilled for hyperbaric membrane lipids.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": true,
+    "is_edible": false,
+    "misc_domains": [
+      "dyes_pigments"
+    ],
+    "economic_roles": [
+      "alchemical-reagent",
+      "dye-pigment"
+    ],
+    "trade_goods": [
+      "dye-temperate",
+      "reagent"
+    ],
+    "cargo_props": [
+      "blitrit_purple_dye_vat_cask",
+      "korona_reagent_herb_bale"
+    ],
+    "production_chains": [
+      "alchemical_reagents",
+      "dyeworks_plaid"
+    ]
+  },
+  {
+    "biome": "deeps",
+    "file": "godot/deeps/dp_flora_and_fauna.gd",
+    "key": "smokerreef",
+    "name": "320 C black-smoker sulphide tube-organ bioherm",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Clustered crimson-plumed pyrite/chalcopyrite chimney tubes thriving around 320 C Ring-Sea black smokers beneath The Still; hyperaccumulator sulphide bio-ore.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": true,
+    "is_edible": false,
+    "misc_domains": [
+      "metallophytes_mining"
+    ],
+    "economic_roles": [
+      "alchemical-reagent",
+      "phytomining-bio-ore"
+    ],
+    "trade_goods": [
+      "nickel",
+      "reagent"
+    ],
+    "cargo_props": [
+      "korona_reagent_herb_bale",
+      "pycnandra_nickel_bioash_cask"
+    ],
+    "production_chains": [
+      "alchemical_reagents",
+      "phytomining_paktong"
+    ]
+  },
+  {
+    "biome": "deeps",
+    "file": "godot/deeps/dp_flora_and_fauna.gd",
+    "key": "spider_travertine_chara",
+    "name": "Spider-Lake travertine stonewort & air-bell anchor",
+    "harvest": {
+      "wood": "coral-lime, cordage",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Calcified emerald charophyte whorls anchoring breathable underwater spider-silk air-bell moorings across warm travertine shelves of Spider Lake.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "dyes_pigments",
+      "textiles_cordage"
+    ],
+    "economic_roles": [
+      "dye-pigment",
+      "fiber-cordage",
+      "kelp-potash-lime"
+    ],
+    "trade_goods": [
+      "coral-lime",
+      "cordage",
+      "dye-temperate"
+    ],
+    "cargo_props": [
+      "blitrit_purple_dye_vat_cask",
+      "farside_kelp_potash_coral_lime_barrel",
+      "spinner_cord_cable_reel"
+    ],
+    "production_chains": [
+      "dyeworks_plaid",
+      "kelp_glass_optics",
+      "ropewalk_cordage"
+    ]
+  },
+  {
+    "biome": "deeps",
+    "file": "godot/deeps/dp_flora_and_fauna.gd",
+    "key": "subglacial_cryomat",
+    "name": "Outlands subglacial frost-coral cryomat",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Sapphire-teal psychrophilic colonial fungoid cushion blanketing dropstone moraines under 35 m Outlands glacier ceilings; exudes frost-coral antifreeze mucilage.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": true,
+    "is_edible": true,
+    "misc_domains": [],
+    "economic_roles": [
+      "alchemical-reagent",
+      "beverage-brew",
+      "medicine-physic"
+    ],
+    "trade_goods": [
+      "medicine",
+      "sundew-mucilage",
+      "tea"
+    ],
+    "cargo_props": [
+      "apothecary_antiscurvy_chest",
+      "tea_chest",
+      "theodiga_reagent_case"
+    ],
+    "production_chains": [
+      "alchemical_reagents",
+      "apothecary_medicine",
+      "tea_curing"
+    ]
+  },
+  {
+    "biome": "deeps",
+    "file": "godot/deeps/dp_flora_and_fauna.gd",
+    "key": "veilmat",
+    "name": "Pink-sulfur chemocline bacterial veil-mat",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Billowing rose-violet H2S-oxidizing Thioploca mat carpeting the 150-240 m intersection where The Still meets the Ring-Sea slope; harvested for sulfur-salve pigment and reagent.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": true,
+    "is_edible": false,
+    "misc_domains": [
+      "dyes_pigments",
+      "weaving_thatch_paper"
+    ],
+    "economic_roles": [
+      "alchemical-reagent",
+      "dye-pigment",
+      "medicine-physic",
+      "weaving-thatch"
+    ],
+    "trade_goods": [
+      "dye-temperate",
+      "medicine",
+      "reagent",
+      "thatch"
+    ],
+    "cargo_props": [
+      "apothecary_antiscurvy_chest",
+      "blitrit_purple_dye_vat_cask",
+      "frostoat_sheaf",
+      "korona_reagent_herb_bale"
+    ],
+    "production_chains": [
+      "alchemical_reagents",
+      "apothecary_medicine",
+      "basketry_thatch",
+      "dyeworks_plaid"
+    ]
+  },
+  {
     "biome": "doubledelta",
     "file": "biomes/doubledelta/src/50-biome-ddelta-species.js",
     "key": "bamboorice",
