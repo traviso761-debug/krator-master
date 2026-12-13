@@ -197,7 +197,7 @@ def build_parametric_pair(
 
         if collar_mat:
             P_col, N_col, UV_col, T_col = wk.build_standing_collar_wrap(
-                ctx, height=min(collar_height, 0.052), flare_top=0.005, P_cloth=P_cloth
+                ctx, height=min(collar_height, 0.048), flare_top=0.002, P_cloth=P_cloth, T_cloth=T_c
             )
             mb.add_raw(collar_mat, P_col, N_col, UV_col, T_col.reshape(-1))
             used_mats.append(collar_mat)
@@ -358,7 +358,7 @@ def build_forged_armor_pair(
             if getattr(pt, "P", None) is None:
                 continue
             P_p, N_p, UV_p, T_p = wk.part_to_gl_mesh(pt)
-            P_p, _ = wk.enforce_skin_clearance(P_p, T_p, ctx.BP, ctx.VN, min_gap=0.0040)
+            P_p = wk.tighten_under_breeches(P_p, T_p, ctx, max_skin_offset=0.0180, min_skin_gap=0.0085)
             N_p = wk.compute_smooth_normals(P_p, T_p)
             mb.add_raw(breech_mat, P_p, N_p, UV_p * 2.0, T_p.reshape(-1))
             P_parts.append(P_p)
@@ -408,19 +408,13 @@ def build_forged_armor_pair(
                 cuir_N_cloud.append(cN)
 
         V_cuir = np.vstack(cuir_V_cloud) if cuir_V_cloud else None
-        VN_cuir = np.vstack(cuir_N_cloud) if cuir_N_cloud else None
 
-        for pt in list(paul_parts):
-            if pt is None or getattr(pt, "P", None) is None:
-                continue
-            fab = str((pt.paint or {}).get("fabric", ""))
+        for fab, P_p, N_p, UV_p, T_p in wk.fit_forged_pauldrons_symmetric(
+            paul_parts, V_cuir, ctx, min_cuir_gap=0.0045, min_skin_gap=0.0070, max_skin_offset=0.036
+        ):
             mkey = (pauldron_mat if pauldron_mat else plate_mat) if fab != "plate_trim" else trim_mat
             if mkey not in used_mats:
                 used_mats.append(mkey)
-            P_p, N_p, UV_p, T_p = wk.part_to_gl_mesh(pt)
-            P_p, N_p = wk.fit_forged_pauldrons_over_cuirass(
-                P_p, T_p, V_cuir, VN_cuir, ctx, min_cuir_gap=0.0055, min_skin_gap=0.0070, max_body_offset=0.058
-            )
             mb.add_raw(mkey, P_p, N_p, UV_p * 2.0, T_p.reshape(-1))
             P_parts.append(P_p)
 
