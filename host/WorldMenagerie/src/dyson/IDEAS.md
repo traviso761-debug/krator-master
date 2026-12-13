@@ -231,3 +231,4 @@ Scored by what a visitor learns or sees for the work it takes. **Done** marks wh
 205. **Done.** The foundry's fittings: cells, pipes, modules, stores, slag net, people, pods and drones, with real shadows.
 206. **Done.** One traceable flow through the yard: melt, mills, presses, parts belts and feeders, test stand, outfeed, platforms. Nothing departs that did not come down a line; the old assembly ring now takes worn collectors apart.
 207. **Done.** More industry: a melt shop deck with four rolling mills, an east deck of shops, oxygen tanks, reserve packs and a dock, the engine shop, the scrap line, barges to the next foundry.
+208. **Done.** The other foundries: a family tree that doubles every nine months, each built by another, the near ones drawn in whatever state of building the year gives, the rest as lights.

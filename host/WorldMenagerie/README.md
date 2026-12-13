@@ -2779,7 +2779,9 @@ stops, 104 two-link arms; test stand, outfeed, five launch platforms, ion engine
 are functions of the time alone. Pack `m` is finished at `3m` seconds by line `-m mod 4` and launched from platform `m mod 5`:
 keep the beat, the belt speed and the platforms' clock (`BEAT`, `VB`, `T0`) in step if you change one. The ring on the spine only
 takes old collectors apart. `fittings.js` is the detail on the rest (panel cells, radiator pipes, furnace plumbing, modules,
-stores, crew, pods) and the Sun, with shadows that follow the camera.
+stores, crew, pods) and the Sun, with shadows that follow the camera. `fleet.js` is the foundry's family: a tree of
+foundries, each started by another and built in about nine months (the doubling time), drawn from the page's year; the
+nearest dozen whole, each showing only what is built by then (a per-vertex build order and a uniform), the rest as lights.
 
 ### `/homeworld`: Homeworld, the Kharak system
 

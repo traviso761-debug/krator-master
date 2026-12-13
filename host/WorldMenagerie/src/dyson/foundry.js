@@ -15,10 +15,12 @@
 //   the panels      face the Sun; the radiators edge-on to it, so they see only the black sky
 //   round it        the crew's wheel (spun for gravity) with a freighter from the Earth at its hub, the oxygen depot that
 //                   fills the collectors' tanks, the chip fab, the dish to the Earth, a beam-test range where each new
-//                   collector's emitter is tried on a rectenna, and the next foundry, half built, a few kilometres off
+//                   collector's emitter is tried on a rectenna, and the other foundries, its family, in every state of
+//                   being built (fleet.js)
 import {mkRng} from '../core/rng.js';
 import {fittings} from './fittings.js';
 import {yard} from './yard.js';
+import {fleet} from './fleet.js';
 
 export function foundry(api,kit,K,G,sunDir){
   const {THREE,camera,animHooks,renderer}=api;
@@ -203,15 +205,8 @@ const ring=new THREE.Group();ring.position.set(RING.x,0,0);frame.add(ring);
   const beamMat=new THREE.LineBasicMaterial({color:0x9fd0ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
   {const L=new THREE.Line(new THREE.BufferGeometry().setFromPoints([TC.clone().add(new THREE.Vector3(0,0,-1)),RX]),beamMat);L.userData.noWire=true;frame.add(L);}
   const rxGlow=kit.glow(0x9fd0ff,30,0);rxGlow.position.copy(RX);frame.add(rxGlow);
-  // the next foundry, a few kilometres off: half its spine, the first of its furnaces, tugs bringing it the parts
+  // where the next foundry is being built, a few kilometres off (fleet.js draws it, and all the others)
   const NF=new THREE.Vector3(-40,330,-260),sparks=[];
-  {const B=kit.builder(),h=4,x0=NF.x-150,x1=NF.x+20;
-    for(const [y,z] of [[-h,-h],[-h,h],[h,-h],[h,h]])B.beam([x0,NF.y+y,NF.z+z],[x1,NF.y+y,NF.z+z],0.5,STEEL);
-    for(let x=x0;x<x1;x+=8)B.beam([x,NF.y-h,NF.z-h],[x+8,NF.y+h,NF.z-h],0.25,STEEL).beam([x,NF.y-h,NF.z+h],[x+8,NF.y+h,NF.z+h],0.25,STEEL);
-    B.sphere(8,NF.x-95,NF.y+22,NF.z-4,0x5a5250,{seg:16}).beam([NF.x-95,NF.y,NF.z],[NF.x-95,NF.y+22,NF.z-4],1.2,STEEL).torus(46,2.2,NF.x+20,NF.y,NF.z,0x9a9ca0,{ry:Math.PI/2,ts:40,rs:6});
-    for(let x=x1+4;x<x1+60;x+=14)B.box(6,6,6,x,NF.y-14,NF.z+8,0x8a8c90);
-    add(kit.mesh(B.geo()),'next');lab('The next foundry, being built',NF.x-60,NF.y+60,NF.z);
-    for(let i=0;i<5;i++){const g=kit.glow(0xc8e0ff,7,0);g.position.set(NF.x-140+i*36,NF.y+(i%2?4:-4),NF.z+4);frame.add(g);sparks.push(g);}}
   // detail on the works: the breaker's heat, the deposition sources in the film line, the slugs' pipe to the furnaces, nav lights
   {const B=kit.builder();for(let i=0;i<5;i++)B.box(0.3,12,10,-156+i*5,-12,0,0x5a3028);for(const F of furn)B.beam([-130,0,0],[F.x,F.y*0.4,F.z*0.4],0.5,0x6a6c70);add(kit.mesh(B.geo()),'breaker');
     glowAt(0xff7a30,20,0.5,-150,0,0);for(let i=0;i<4;i++){const g=glowAt(0xfff0c0,5,0,-150+(i-1.5)*3,(i%2?3:-3),5);sparks.push(g);}for(let i=0;i<3;i++)glowAt(0xc8e0ff,9,0.8,-45+i*20,0,21.5);}
@@ -276,6 +271,9 @@ const ring=new THREE.Group();ring.position.set(RING.x,0,0);frame.add(ring);
   // ---- what is on it all (fittings.js), and the Sun's light on it ----
   const YD=yard({THREE,kit,frame,pick,lab,card,hex,NF,seed:K.seed||88});
   const FIT=fittings({THREE,kit,camera,group,frame,add,lab,card,glowAt,furn,RING,CAT,ring,wheel,spin,NF,HGR,sunDir:Z,K,pick});
+  // (after the fittings, which put everything already in the frame into the Sun's shadow map: the shadow map covers this
+  // foundry only, and the others, kilometres off, are lit without it)
+  const FL=fleet({THREE,kit,frame,labels,card,pick,furn,CAT,mouthDir,NF,P:YD.P,UP:YD.UP,AWAY:YD.AWAY,T:kit.T,K});
 
   // ---- every frame ----
   const mm=new THREE.Matrix4(),qq=new THREE.Quaternion(),vv=new THREE.Vector3(),ss=new THREE.Vector3(),fz=new THREE.Vector3(0,0,1);
@@ -289,7 +287,7 @@ const ring=new THREE.Group();ring.position.set(RING.x,0,0);frame.add(ring);
     if(home.t>=0){home.t+=dt*slow;const f=Math.min(1,home.t/24);home.m.visible=true;home.m.position.set(RING.x+800*(1-f)*(1-f)+20,-300*(1-f)*(1-f)+40,200*(1-f)*(1-f));home.m.rotation.set(home.t*0.3,home.t*0.2,0.5);
       home.tug.position.copy(home.m.position).add(vv.set(-8,0,0));home.tug.material.opacity=0.9;if(home.t>28){home.t=-1;home.m.visible=false;home.tug.material.opacity=0;}}
     if(storm>=0){storm+=dt;shelter.position.set(-60,0,-58);shelter.material.opacity=storm<14?0.8*(0.6+0.4*Math.sin(storm*4)):0;if(storm>16)storm=-1;}
-    FIT.tick(t);YD.tick(t);spin.rotation.y=t*0.05;ring.rotation.x=t*0.02;filmTex.offset.y=-t*0.25;
+    FIT.tick(t);YD.tick(t);FL.tick(t);spin.rotation.y=t*0.05;ring.rotation.x=t*0.02;filmTex.offset.y=-t*0.25;
     // the incoming slugs: slug n reaches the mouth at time n seconds
     {const n0=Math.floor(t),fr=t-n0;
       for(let k=0;k<NA;k++){const id=n0+1+k,dist=(k+1-fr)*SPD;slugAt(id,dist,tmp);gPos[k*3]=tmp.x;gPos[k*3+1]=tmp.y;gPos[k*3+2]=tmp.z;
@@ -347,6 +345,9 @@ const ring=new THREE.Group();ring.position.set(RING.x,0,0);frame.add(ring);
     views['Foundry: the assembly lines']=lv(P(-20,2,-6),[-0.8,0.42,0.5],95);
     views['Foundry: the robot arms']=lv(P(31,3,6),[0.12,0.5,0.85],27);
     views['Foundry: the launch platforms']=lv(P(0,12,84),[0.85,0.35,0.75],150);}
+  views['Foundry: a foundry being built']=Object.assign(lv([FL.focus.x,FL.focus.y-20,FL.focus.z],[0.45,0.55,0.7],620),{year:FL.focusYear});
+  views['Foundry: the family, year 3']=Object.assign(lv([0,0,0],[0.3,0.45,0.85],5200),{year:3});
+  views['Foundry: the family, year 6']=Object.assign(lv([0,0,0],[0.3,0.45,0.85],13000),{year:6});
   views['Foundry: the film line']=lv([-12,-8,18],[-0.5,-0.3,0.8],95);
   views['Foundry: furnaces and dishes']=lv([-77,0,-10],[-0.75,0.45,-0.55],120);
   views['Foundry: the stores and the spine']=lv([-5,14,-16],[0.75,0.5,-0.45],85);
