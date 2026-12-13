@@ -1743,8 +1743,6 @@ var blink_open := 0.0                    # live eyelid closure fraction (0 = ope
 var saccade_eyes := Vector2.ZERO         # live (yaw, pitch) radians from micro-saccades
 var _sac_target := Vector2.ZERO
 var _sac_timer := 0.45
-var _blink_timer := 2.4
-var _blink_phase := -1.0
 var _sac_rng: int = 0
 var _blink_mis: Array = []
 var _blink_mis_ready := false
@@ -1771,32 +1769,17 @@ func _saccade_and_blink_step(dt: float) -> void:
 			var amp_p: float = deg_to_rad(1.25 if _sac_rand01() < 0.25 else 0.60)
 			_sac_target = Vector2((_sac_rand01() * 2.0 - 1.0) * amp_y, (_sac_rand01() * 2.0 - 1.0) * amp_p)
 			_sac_timer = 0.38 + _sac_rand01() * 1.05
-			if blink_on and _blink_phase < 0.0 and _blink_timer < 1.8 and _sac_target.distance_to(prev_t) > deg_to_rad(1.7):
-				_blink_phase = 0.0
+			if blink_on and _blink_t < _blink_at and _blink_at - _blink_t < 1.8 and _sac_target.distance_to(prev_t) > deg_to_rad(1.7):
+				blink()
 		saccade_eyes = saccade_eyes.lerp(_sac_target, 1.0 - exp(-dt / 0.028))
 	elif not saccades_on:
 		saccade_eyes = Vector2.ZERO
 
+	# one blink clock: _blinks (speech-aware, blink(), blink_hold) sets _blink_b; the skin shader's lids follow it
 	if blink_hold != null:
 		blink_open = clampf(float(blink_hold), 0.0, 1.0)
-	elif blink_on and dt > 0.0:
-		if _blink_phase >= 0.0:
-			_blink_phase += dt
-			if _blink_phase < 0.050:
-				var u_c: float = _blink_phase / 0.050
-				blink_open = u_c * u_c * (3.0 - 2.0 * u_c)
-			elif _blink_phase < 0.145:
-				var u_o: float = (_blink_phase - 0.050) / 0.095
-				blink_open = 1.0 - u_o * u_o * (3.0 - 2.0 * u_o)
-			else:
-				blink_open = 0.0
-				_blink_phase = -1.0
-				_blink_timer = (0.18 + _sac_rand01() * 0.12) if _sac_rand01() < 0.12 else (2.6 + _sac_rand01() * 3.1)
-		else:
-			blink_open = 0.0
-			_blink_timer -= dt
-			if _blink_timer <= 0.0:
-				_blink_phase = 0.0
+	elif blink_on:
+		blink_open = _blink_b
 	else:
 		blink_open = 0.0
 
@@ -6299,7 +6282,7 @@ func play(clip: String) -> void:
 var _blink_at := 2.0
 var _blink_n := 0
 var _blink_t := 0.0
-var blink_hold = null
+var _blink_b := 0.0                      # this frame's closure (0 open, 1 shut): the skin shader's lids read it too
 
 
 func blink() -> void:
@@ -6318,8 +6301,9 @@ func _blinks(dt: float) -> void:
 	var b: float = 0.0
 	if blink_hold != null:
 		b = float(blink_hold)
-	elif t >= 0.0:
+	elif blink_on and t >= 0.0:
 		b = t / 0.07 if t < 0.07 else (1.0 if t < 0.1 else (1.0 - (t - 0.1) / 0.08 if t < 0.18 else 0.0))
+	_blink_b = b
 	var used_morph: bool = false
 	for id in _live:
 		var mi: MeshInstance3D = _live[id]
