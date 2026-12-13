@@ -179,6 +179,7 @@ func _process(_dt: float) -> bool:
 			settling = false
 			var st0: Array = stops[job / hours.size()]
 			print("  settled in %d ms %s at eye %s -> %s" % [Time.get_ticks_msec() - settle_t0, JSON.stringify(_life()), str(st0[1]), str(st0[2])])
+			_mount_sites_now()
 			# a jump to a new stop (its first hour): the engine's post-jump stall plays out before the warm-up
 			if job % hours.size() == 0 and jump_settle_s > 0.0:
 				jump_until = Time.get_ticks_msec() + int(jump_settle_s * 1000.0)
@@ -506,6 +507,26 @@ func _next() -> void:
 ## the plants and the sward round the stop standing (01-FLORA-AIR-PLAN.md P5: the gate is measured with them on). The library
 ## reads on a worker (2.7 s warm, 12 s cold) and the sward builds on one: a stop measured before them measures a bare world
 ## (perf1, 2026-12-07: every stop passed with no tree or blade drawn)
+## the lake towns (and the Pher and Thalaba sites) within their mount range of the eye built at once, as a shot's jump builds
+## them (xanadu_open.gd): their worker mounts one town a task as the camera nears, which the settle (ground and life) does not
+## wait for, so a stop measured whichever towns had finished by then: door_transition drew 1,000 or 4,200 calls run to run,
+## and the flora pass that happened to run longer looked like the cost (2026-12-13)
+func _mount_sites_now() -> void:
+	var cam_v: Variant = scene.get("cam")
+	if not (cam_v is Camera3D):
+		return
+	var cg: Vector3 = (cam_v as Camera3D).global_position
+	var n := 0
+	var lt: Variant = scene.get("lake_towns")
+	if lt != null:
+		n = int((lt as Object).call("mount_now", "", cg))
+	for k: String in ["pher_mount", "thalaba_mount"]:
+		var m: Variant = scene.get(k)
+		if m != null and float((m as Object).call("distance_to", cg)) < float((m as Object).get("mount_r")):
+			(m as Object).call("mount_now")
+	print("  mounted %d lake towns at once" % n)
+
+
 func _life_settled() -> bool:
 	var fl: Object = scene.get("flora")
 	if fl != null and bool(fl.call("stale")):
