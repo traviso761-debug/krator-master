@@ -102,7 +102,7 @@ const cp = require('child_process');
       { encoding: 'utf8', env: Object.assign({}, process.env, { PYTHONIOENCODING: 'utf-8' }) });
     if (r.status === 0) break;
   }
-  lines.push('### ' + (cul === 'fleetborn' ? 'The Fleet-born (cFlīt-qBōn)' : 'The Shore-kin') + ' (the existing `tools/names/crook_ria.py`, seed 1)', '',
+  lines.push('### ' + (cul === 'fleetborn' ? 'The Fleet-born (!Flīt-!Bōn)' : 'The Shore-kin') + ' (the existing `tools/names/crook_ria.py`, seed 1)', '',
     '| Name | Built from |', '|---|---|');
   if (r && r.status === 0) r.stdout.trim().split(/\r?\n/).forEach(l => {
     const m = /^(.*?)\s{2,}\[(.*)\]\s*$/.exec(l); if (m) lines.push('| **' + m[1].trim() + '** | ' + m[2] + ' |');

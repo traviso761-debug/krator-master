@@ -1332,16 +1332,16 @@ Eight people per culture from the demo, each with what it is built from. The sam
 | **the Alchemical Rebreather-Lich, once Celeste Okonkwo-Hale** | a lich + the Ancient name it bore | revenant,  | `the alchemical rebreatherlich once celeste okonkwohale` |
 | **the Revenant Heir, once Evelyn Strand** | a dead Heir walking + the Ancient name it bore | revenant,  | `the revenant heir once evelyn strand` |
 
-#### The Fleet-born (cFlīt-qBōn) (the existing `tools/names/crook_ria.py`, seed 1)
+#### The Fleet-born (!Flīt-!Bōn) (the existing `tools/names/crook_ria.py`, seed 1)
 
 | Name | Built from |
 |---|---|
-| **xDrift xBrōd-qDaiv** | Drift of Broad-Dive |
-| **ɓKīl-qBrain ɗTaid-ɗRīf** | Keel-Brine of Tide-Reef |
-| **xKant-ɓKēbl qTrens-xWots** | Current-Cable of Trench-Watch |
-| **ɓKant-qTrens cFlīt-ɗRīf** | Current-Trench of Fleet-Reef |
-| **cTaid-cSwel qSmelt-cHōld** | Tide-Swell of Smelt-Hold |
-| **cWēk-xFōm ɓKīl-ɗMāk** | Wake-Foam of Keel-Mark |
+| **!Drift !Brōd-!Daiv** | Drift of Broad-Dive |
+| **ɓKīl-!Brain ɗTaid-ɗRīf** | Keel-Brine of Tide-Reef |
+| **!Kant-ɓKēbl !Trens-!Wots** | Current-Cable of Trench-Watch |
+| **ɓKant-!Trens !Flīt-ɗRīf** | Current-Trench of Fleet-Reef |
+| **!Taid-!Swel !Smelt-!Hōld** | Tide-Swell of Smelt-Hold |
+| **!Wēk-!Fōm ɓKīl-ɗMāk** | Wake-Foam of Keel-Mark |
 
 #### The Shore-kin (the existing `tools/names/crook_ria.py`, seed 1)
 

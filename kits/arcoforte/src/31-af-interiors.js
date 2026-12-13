@@ -64,7 +64,7 @@ const AF_INT = (function () {
       wealth: 0.62
     },
     fleetborn: {
-      label: 'Fleet-born Caretakers (cFlit-qBon)',
+      label: 'Fleet-born Caretakers (!Flit-!Bon)',
       culture: 'fleetborn',
       cultures: ['fleetborn', 'ancient', 'generic', 'generic-goods'],
       dress: 'fleetborn',
@@ -81,7 +81,7 @@ const AF_INT = (function () {
     }
   };
 
-  /* Pure [G data] palettes & part descriptors for Fleet-born (cFlit-qBon) and Shore-kin (Arch local & sea materials ONLY —
+  /* Pure [G data] palettes & part descriptors for Fleet-born (!Flit-!Bon) and Shore-kin (Arch local & sea materials ONLY —
      zero nephrite, zero red cypress). Built on demand via KratorFurniture's frame methods without Three.js in this fragment. */
   const PALETTES = {
     fleetborn: {
@@ -106,7 +106,7 @@ const AF_INT = (function () {
     'sailloft', 'shrine', 'study', 'library', 'school', 'sickbay', 'chartroom', 'strongroom', 'armoury', 'laundry', 'bath', 'antechamber'];
 
   const SOCKET_PIECES = [
-    /* ---------------- FLEET-BORN (cFlit-qBon) CARETAKER FITTINGS ---------------- */
+    /* ---------------- FLEET-BORN (!Flit-!Bon) CARETAKER FITTINGS ---------------- */
     {
       key: 'af_fleetborn_hammock_gallery', name: 'Catechu-red slung hammock gallery', culture: 'fleetborn',
       type: 'bed', role: 'bunk', anchor: 'floor', w: 2.04, d: 0.96, h: 1.82,
@@ -241,7 +241,7 @@ const AF_INT = (function () {
       ]
     },
     {
-      key: 'af_fleetborn_tally_board', name: 'Fleet-born clan tally board (cFlit-qBon)', culture: 'fleetborn',
+      key: 'af_fleetborn_tally_board', name: 'Fleet-born clan tally board (!Flit-!Bon)', culture: 'fleetborn',
       type: 'board', anchor: 'wall', surface: false, w: 1.40, d: 0.18, h: 1.44,
       clearance: { front: 0.45 }, rooms: ['hall', 'study', 'chartroom', 'store', 'workshop', 'tavern', 'school', 'library'],
       materials: ['stone', 'metal', 'bone', 'rope'], task: ['reading', 'writing'],

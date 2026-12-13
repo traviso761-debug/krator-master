@@ -177,14 +177,14 @@ var DROWNLANDS=DROWN;
  SPECIES.forEach((S,i)=>{S.i=i;});
 
  DROWN.HARVEST={
-  verdigrismangrove:HV('timber (worm-proof ship-knees), fuel',[],true,'Worm-proof boat knees; coppiced limbs burned by cFlit-qBon into 18-24% nickel bio-ore ash for Paktong smelting.'),
+  verdigrismangrove:HV('timber (worm-proof ship-knees), fuel',[],true,'Worm-proof boat knees; coppiced limbs burned by !Flit-!Bon into 18-24% nickel bio-ore ash for Paktong smelting.'),
   tealcoppice:HV('fuel',[],false,'Harvested on 3-year coppice rotation and calcined with local coal into rich green nickel-oxide bio-ore ash.'),
   brucitestack:HV('none',[],true,'Natural pH-11 pool water used by Ark-Wards to saponify whale-oil soap and degrease Paktong castings; soft brucite chalk reagent.'),
   spongecoral:HV('none',[],true,'Elastic hull-caulking sponge and calcined lime-silica flux reagent.'),
   tidefan:HV('weaving',[],false,'Tough horny axial skeletons dried for rot-proof fish-trap screens and basket ribs.'),
   shoalkelp:HV('none',['kelp blade'],true,'Burned for potash-iodine ash reagent and boiled with alkaline spring water into salt-lathering marine soap.'),
   ribbonseagrass:HV('thatch, weaving',['seagrass nut'],false,'Rot-resistant salt-hay insulation and woven catamaran deck-mats.'),
-  snaggrove:HV('timber (borer-proof iron-hard keel wood)',['visor oyster'],false,'Winched up by cFlit-qBon divers as rock-hard, borer-proof keel and rudder-post timber.'),
+  snaggrove:HV('timber (borer-proof iron-hard keel wood)',['visor oyster'],false,'Winched up by !Flit-!Bon divers as rock-hard, borer-proof keel and rudder-post timber.'),
   limeshelf:HV('none',[],false,'Calcined into pure slaked lime mortar and flux reagent.'),
   seepcomb:HV('none',[],false,'Prospector indicator marking H2-bearing serpentinization fault seeps.'),
   stormwrack:HV('timber (seasoned driftwood)',['dried wrack sheet'],false,'Tsunami-seasoned Crookshore drift logs salvaged at harvest booms; crimson wrack boiled for agar sizing.'),

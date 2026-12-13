@@ -877,7 +877,7 @@ def build_all_26_fleetborn_props() -> Dict[str, Dict[str, Any]]:
         {
             "label": "Fleet-Born Barbed Paktong Toggle-Harpoon & Golden Byssus Line-Coil",
             "hand": "R", "kind": "spear", "grip": "fist", "blade": [0.68, 1.16],
-            "people": "cflit_qbon", "culture_label": "cFlīt-qBōn (Fleet-Born)", "subset": "Pelagic & Dive Arms",
+            "people": "cflit_qbon", "culture_label": "!Flīt-!Bōn (Fleet-Born)", "subset": "Pelagic & Dive Arms",
         },
         tassel_spec=((0.0, 0.24, -0.026), 0.13, 0.11, t1_h, t2_h),
     )
@@ -926,7 +926,7 @@ def build_all_26_fleetborn_props() -> Dict[str, Dict[str, Any]]:
             "label": "Trench-Ward Three-Pronged Paktong & Sawn-Nephrite Dive Trident-Gaff",
             "hand": "R", "kind": "spear", "grip": "fist",
             "support": [0.0, 0.22, 0.0, 0.0, 0.58, 0.0], "blade": [0.84, 1.38],
-            "people": "cflit_qbon", "culture_label": "cFlīt-qBōn (Fleet-Born)", "subset": "Pelagic & Dive Arms",
+            "people": "cflit_qbon", "culture_label": "!Flīt-!Bōn (Fleet-Born)", "subset": "Pelagic & Dive Arms",
         },
     )
 
@@ -964,7 +964,7 @@ def build_all_26_fleetborn_props() -> Dict[str, Dict[str, Any]]:
         {
             "label": "Sperm-Whale Jawbone & Serrated Mako-Tooth Boarding Club",
             "hand": "R", "kind": "mace", "grip": "fist", "blade": [0.18, 0.71],
-            "people": "cflit_qbon", "culture_label": "cFlīt-qBōn (Fleet-Born)", "subset": "Pelagic & Dive Arms",
+            "people": "cflit_qbon", "culture_label": "!Flīt-!Bōn (Fleet-Born)", "subset": "Pelagic & Dive Arms",
         },
     )
 
@@ -1006,7 +1006,7 @@ def build_all_26_fleetborn_props() -> Dict[str, Dict[str, Any]]:
         {
             "label": "Fleet-Born Heavy Paktong Boarding & Blubber-Flensing Cutlass",
             "hand": "R", "kind": "sword", "grip": "fist", "blade": [0.09, 0.75],
-            "people": "cflit_qbon", "culture_label": "cFlīt-qBōn (Fleet-Born)", "subset": "Pelagic & Dive Arms",
+            "people": "cflit_qbon", "culture_label": "!Flīt-!Bōn (Fleet-Born)", "subset": "Pelagic & Dive Arms",
         },
     )
 
@@ -1032,7 +1032,7 @@ def build_all_26_fleetborn_props() -> Dict[str, Dict[str, Any]]:
         {
             "label": "Abalone-Inlaid Paktong & Nephrite Vent-Diver's Pry Knife",
             "hand": "R", "kind": "dagger", "grip": "fist", "blade": [0.07, 0.355],
-            "people": "cflit_qbon", "culture_label": "cFlīt-qBōn (Fleet-Born)", "subset": "Pelagic & Dive Arms",
+            "people": "cflit_qbon", "culture_label": "!Flīt-!Bōn (Fleet-Born)", "subset": "Pelagic & Dive Arms",
         },
     )
 
@@ -1077,7 +1077,7 @@ def build_all_26_fleetborn_props() -> Dict[str, Dict[str, Any]]:
             "hand": "L", "kind": "bow", "grip": "fist",
             "string": [0.0, 0.645, -0.095, 0.0, -0.645, -0.095],
             "arrow": "arrow", "arrow_arm": 1.65,
-            "people": "cflit_qbon", "culture_label": "cFlīt-qBōn (Fleet-Born)", "subset": "Pelagic & Dive Arms",
+            "people": "cflit_qbon", "culture_label": "!Flīt-!Bōn (Fleet-Born)", "subset": "Pelagic & Dive Arms",
         },
     )
 
@@ -1111,7 +1111,7 @@ def build_all_26_fleetborn_props() -> Dict[str, Dict[str, Any]]:
         {
             "label": "Unshackled Exile's Severed Paktong Shackle & Boarding Gaff",
             "hand": "R", "kind": "axe", "grip": "fist", "blade": [0.44, 0.77],
-            "people": "cflit_qbon", "culture_label": "cFlīt-qBōn (Fleet-Born)", "subset": "Pelagic & Dive Arms",
+            "people": "cflit_qbon", "culture_label": "!Flīt-!Bōn (Fleet-Born)", "subset": "Pelagic & Dive Arms",
         },
         tassel_spec=((0.0, -0.15, 0.0), 0.145, 0.105, c_t1, c_t2),
     )
@@ -1140,7 +1140,7 @@ def build_all_26_fleetborn_props() -> Dict[str, Dict[str, Any]]:
         {
             "label": "Moon-Pool Bruised-Indigo Stingray-Hide & Paktong Boarding Buckler",
             "hand": "L", "kind": "shield", "grip": "fist", "low_turn": 90,
-            "people": "cflit_qbon", "culture_label": "cFlīt-qBōn (Fleet-Born)", "subset": "Pelagic & Dive Arms",
+            "people": "cflit_qbon", "culture_label": "!Flīt-!Bōn (Fleet-Born)", "subset": "Pelagic & Dive Arms",
         },
     )
 
@@ -1174,7 +1174,7 @@ def build_all_26_fleetborn_props() -> Dict[str, Dict[str, Any]]:
         {
             "label": "Ark-Ward Sea-Turtle Carapace & Paktong-Wave-Scale Gangway Pavise",
             "hand": "L", "kind": "shield", "grip": "fist", "low_turn": 90,
-            "people": "cflit_qbon", "culture_label": "cFlīt-qBōn (Fleet-Born)", "subset": "Pelagic & Dive Arms",
+            "people": "cflit_qbon", "culture_label": "!Flīt-!Bōn (Fleet-Born)", "subset": "Pelagic & Dive Arms",
         },
     )
 
@@ -1261,7 +1261,7 @@ def build_all_26_fleetborn_props() -> Dict[str, Dict[str, Any]]:
             "label": "Quick-Jettison Fluted Green-Nephrite & Paktong Trench Descent Weight",
             "hand": "L", "kind": "tool", "grip": "fist",
             "hang": [0, 0, 1], "hang_clear": [0.068, 0.068, 0.22],
-            "people": "cflit_qbon", "culture_label": "cFlīt-qBōn (Fleet-Born)", "subset": "Dive, Acoustic & Tally Gear",
+            "people": "cflit_qbon", "culture_label": "!Flīt-!Bōn (Fleet-Born)", "subset": "Dive, Acoustic & Tally Gear",
         },
     )
 
@@ -1306,7 +1306,7 @@ def build_all_26_fleetborn_props() -> Dict[str, Dict[str, Any]]:
             "label": "Perforated Paktong & Nephrite Glowing Frost-Coral Dive-Cage Lantern",
             "hand": "L", "kind": "tool", "grip": "fist",
             "hang": [0, 0, 1], "hang_clear": [0.078, 0.078, 0.245],
-            "people": "cflit_qbon", "culture_label": "cFlīt-qBōn (Fleet-Born)", "subset": "Dive, Acoustic & Tally Gear",
+            "people": "cflit_qbon", "culture_label": "!Flīt-!Bōn (Fleet-Born)", "subset": "Dive, Acoustic & Tally Gear",
         },
     )
 
@@ -1337,7 +1337,7 @@ def build_all_26_fleetborn_props() -> Dict[str, Dict[str, Any]]:
         {
             "label": "Syzygy Whalebone-Shafted Phonolite & Sawn-Nephrite Lithophone Mallet",
             "hand": "R", "kind": "tool", "grip": "fist", "blade": [0.24, 0.34],
-            "people": "cflit_qbon", "culture_label": "cFlīt-qBōn (Fleet-Born)", "subset": "Dive, Acoustic & Tally Gear",
+            "people": "cflit_qbon", "culture_label": "!Flīt-!Bōn (Fleet-Born)", "subset": "Dive, Acoustic & Tally Gear",
         },
     )
 
@@ -1376,7 +1376,7 @@ def build_all_26_fleetborn_props() -> Dict[str, Dict[str, Any]]:
         {
             "label": "260 Hz Glazed Sea-Ceramic & Sawn-Nephrite Ghost-Tsunami Listening Horn",
             "hand": "R", "kind": "tool", "grip": "fist",
-            "people": "cflit_qbon", "culture_label": "cFlīt-qBōn (Fleet-Born)", "subset": "Dive, Acoustic & Tally Gear",
+            "people": "cflit_qbon", "culture_label": "!Flīt-!Bōn (Fleet-Born)", "subset": "Dive, Acoustic & Tally Gear",
         },
     )
 
@@ -1411,7 +1411,7 @@ def build_all_26_fleetborn_props() -> Dict[str, Dict[str, Any]]:
         {
             "label": "Drift-Slate & Whalebone Knotted Catechu, Paktong & Byssus Sea-Ledger Frame",
             "hand": "L", "kind": "tool", "grip": "flat", "upright": [1, 0, 0],
-            "people": "cflit_qbon", "culture_label": "cFlīt-qBōn (Fleet-Born)", "subset": "Dive, Acoustic & Tally Gear",
+            "people": "cflit_qbon", "culture_label": "!Flīt-!Bōn (Fleet-Born)", "subset": "Dive, Acoustic & Tally Gear",
         },
     )
 
@@ -1439,7 +1439,7 @@ def build_all_26_fleetborn_props() -> Dict[str, Dict[str, Any]]:
         {
             "label": "Tallow-Armed Octagonal Paktong Sounding Lead & Horn Fathom-Reel",
             "hand": "L", "kind": "tool", "grip": "fist", "upright": [0, 1, 0],
-            "people": "cflit_qbon", "culture_label": "cFlīt-qBōn (Fleet-Born)", "subset": "Dive, Acoustic & Tally Gear",
+            "people": "cflit_qbon", "culture_label": "!Flīt-!Bōn (Fleet-Born)", "subset": "Dive, Acoustic & Tally Gear",
         },
         tassel_spec=((0.0, -0.095, 0.056), 0.13, 0.12, sl_1, sl_2),
     )
@@ -1479,7 +1479,7 @@ def build_all_26_fleetborn_props() -> Dict[str, Dict[str, Any]]:
         {
             "label": "Signal-Flag-Patchwork & Paktong Storm-Watch Semaphore Deck Paddles",
             "hand": "R", "kind": "tool", "grip": "fist", "blade": [0.16, 0.54],
-            "people": "cflit_qbon", "culture_label": "cFlīt-qBōn (Fleet-Born)", "subset": "Dive, Acoustic & Tally Gear",
+            "people": "cflit_qbon", "culture_label": "!Flīt-!Bōn (Fleet-Born)", "subset": "Dive, Acoustic & Tally Gear",
         },
     )
 
@@ -1574,7 +1574,7 @@ def build_all_26_fleetborn_props() -> Dict[str, Dict[str, Any]]:
             "hand": "R", "kind": "cup", "grip": "fist",
             "upright": [0, 1, 0], "point": [kx, 0.138, 0.0],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
-            "people": "cflit_qbon", "culture_label": "cFlīt-qBōn (Fleet-Born)", "subset": "Pelagic Edibles & Rations",
+            "people": "cflit_qbon", "culture_label": "!Flīt-!Bōn (Fleet-Born)", "subset": "Pelagic Edibles & Rations",
         },
         stage_nodes=sip_kelp,
         marker_nodes=[("Sip_Pos", (kx, 0.138, 0.0), {"socket": "Sip_Pos"}), ("Sip_Rim", (kx, 0.138, 0.0), {"socket": "Sip_Rim"})],
@@ -1611,7 +1611,7 @@ def build_all_26_fleetborn_props() -> Dict[str, Dict[str, Any]]:
             "hand": "R", "kind": "cup", "grip": "wide",
             "upright": [0, 1, 0], "point": [cx_n, 0.068, 0.0],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
-            "people": "cflit_qbon", "culture_label": "cFlīt-qBōn (Fleet-Born)", "subset": "Pelagic Edibles & Rations",
+            "people": "cflit_qbon", "culture_label": "!Flīt-!Bōn (Fleet-Born)", "subset": "Pelagic Edibles & Rations",
         },
         stage_nodes=sip_broth,
         marker_nodes=[("Sip_Pos", (cx_n, 0.068, 0.0), {"socket": "Sip_Pos"}), ("Sip_Rim", (cx_n, 0.068, 0.0), {"socket": "Sip_Rim"})],
@@ -1642,7 +1642,7 @@ def build_all_26_fleetborn_props() -> Dict[str, Dict[str, Any]]:
             "label": "Catechu-Smoked Pelagic Bonito & Golden Roe Whalebone Skewer",
             "hand": "R", "kind": "food", "grip": "fist", "point": [0.0, 0.238, 0.0],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
-            "people": "cflit_qbon", "culture_label": "cFlīt-qBōn (Fleet-Born)", "subset": "Pelagic Edibles & Rations",
+            "people": "cflit_qbon", "culture_label": "!Flīt-!Bōn (Fleet-Born)", "subset": "Pelagic Edibles & Rations",
         },
         stage_nodes=roe_bites,
         marker_nodes=[("Bite_Pos", (0.0, 0.238, 0.0), {"socket": "Bite_Pos"}), ("Bite_Tip", (0.0, 0.238, 0.0), {"socket": "Bite_Tip"})],
@@ -1672,7 +1672,7 @@ def build_all_26_fleetborn_props() -> Dict[str, Dict[str, Any]]:
             "label": "High-Calorie Cured Marine Blubber & Landkelp Free-Diver Roll",
             "hand": "R", "kind": "food", "grip": "fist", "point": [0.0, 0.172, 0.0],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
-            "people": "cflit_qbon", "culture_label": "cFlīt-qBōn (Fleet-Born)", "subset": "Pelagic Edibles & Rations",
+            "people": "cflit_qbon", "culture_label": "!Flīt-!Bōn (Fleet-Born)", "subset": "Pelagic Edibles & Rations",
         },
         stage_nodes=blub_bites,
         marker_nodes=[("Bite_Pos", (0.0, 0.172, 0.0), {"socket": "Bite_Pos"}), ("Bite_Tip", (0.0, 0.172, 0.0), {"socket": "Bite_Tip"})],

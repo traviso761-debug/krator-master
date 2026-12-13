@@ -4,7 +4,7 @@
 //      the careened 89c Ark-Catamaran) and -1.0 m cradle_shallow when seaLevel <= +0.8 m (stepping onto dry cradle altars if the
 //      lower pit floor is awash between -3.15 m and +0.8 m), and relocate automatically to the +9.2 m coping quays, sk_client_hall,
 //      and foundry when seaLevel > +0.8 m.
-//   2. cFlit-qBon Free-Divers & Sill Rotor Tenders (34..40 full_diver_25m100m): plunge & swim around 89e vent tenders, Ark
+//   2. !Flit-!Bon Free-Divers & Sill Rotor Tenders (34..40 full_diver_25m100m): plunge & swim around 89e vent tenders, Ark
 //      moon-pools, and alkaline seeps; tend the 4 NNW sill-race paktong rotors in the water during slack (|v| <= 0.65 m/s) and
 //      from the +8.6 m pier tops during strong flood/ebb races.
 //   3. Spring-Low White Stacks & Sea-Byssus Gatherers (22..28 gatherers): walk onto the -6.0 m stone causeway & golden sea-byssus
@@ -544,7 +544,7 @@ function create(opts){
  /* =========================================================================
     5. ARCOFORTE CARETAKERS (24 permanent) + DYNAMIC VISITING MOOT FLEETS (408)
     ========================================================================= */
- /* 5A. 24 Permanent cFlit-qBon Caretakers (8 on guard-hulls, 8 in Rotunda, 8 on Bastions/Park) */
+ /* 5A. 24 Permanent !Flit-!Bon Caretakers (8 on guard-hulls, 8 in Rotunda, 8 on Bastions/Park) */
  {
   const ctPhases=KS.slots(24,32,0.9);
   for(let i=0;i<24;i++){

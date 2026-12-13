@@ -27,7 +27,7 @@
 
 ## 2. Cultural & Architectural Synthesis (Arcoforte Phase P3c, §2.2b)
 
-The **Shore-kin** (`900–1,400` hinterland villagers and harbour-yard crews around Arcoforte) are descendants of mixed **Fleet-born (`cFlīt-qBōn`)**, **Rian (Ria Sound)**, **Eternian**, and **Hueru-Kuran** ancestry who lack or carry only a weak copy of the Fleet-born dive traits ("half-divers") and live ashore as clients of the Fleet-born caretaker house.
+The **Shore-kin** (`900–1,400` hinterland villagers and harbour-yard crews around Arcoforte) are descendants of mixed **Fleet-born (`!Flīt-!Bōn`)**, **Rian (Ria Sound)**, **Eternian**, and **Hueru-Kuran** ancestry who lack or carry only a weak copy of the Fleet-born dive traits ("half-divers") and live ashore as clients of the Fleet-born caretaker house.
 
 Every Shore-kin building synthesizes four strands while remaining **strictly constrained to Arch local and sea-derived materials** (**zero** Crookshore nephrite/jade and **zero** red cypress):
 
@@ -46,7 +46,7 @@ Every Shore-kin building synthesizes four strands while remaining **strictly con
    - Steamed `mangrove`-knee and stranded `whalebone_drift` rib vaults lined with *Melaleuca* `paperbark` under coastal `turf_dome` roofs;
    - Wind-rigged oiled `shark_ray_hide` (sharkskin & ray-hide) rain/sun awnings;
    - Sculptural *kaen*-style flame-rimmed `laterite_terracotta` & `verdigris_ash` chimney and kiln crowns.
-4. **Fleet-born (`cFlīt-qBōn`) client accents**:
+4. **Fleet-born (`!Flīt-!Bōn`) client accents**:
    - Mangrove-tannin `catechu_stain` red-brown sails, awnings, and trim;
    - `verdigris_ash` green trim from *Pycnandra* and verdigris-mangrove nickel-ash;
    - White copper-nickel-zinc **`paktong`** fittings, tally scales, tide-mark inlays, and high-status door masks;

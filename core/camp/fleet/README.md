@@ -1,6 +1,6 @@
 # core/camp/fleet: sea-nomad `fleet` bands, Deep-Ward roadstead & macrotidal careening (opt-in)
 
-`58-camp-fleet.js` extends `KCAMP` with the sea-nomad `fleet` band kind for the `cFlīt-qBōn` (Fleet-born) and Hueru-Kuran whaler
+`58-camp-fleet.js` extends `KCAMP` with the sea-nomad `fleet` band kind for the `!Flīt-!Bōn` (Fleet-born) and Hueru-Kuran whaler
 fleets sailing between **Deep-Ward Anchorage** (`px [148, 492]`, ~530 km SSW at `199°`, `1.9 m` diurnal `D1` tide) and
 **Arcoforte / Fleetborn Cove** (`px [236, 242]`, `11 m` mean / `14.3 m` spring macrotidal drydock and Great Careening moot).
 

@@ -1,4 +1,4 @@
-/* ==================== HOST — cFlit-qBon & Hueru-Kuran mooring/phytomining works (?works=0 disables; PLAN.md section 6.1) ==================== */
+/* ==================== HOST — !Flit-!Bon & Hueru-Kuran mooring/phytomining works (?works=0 disables; PLAN.md section 6.1) ==================== */
 /* Zero permanent buildings (class === 'building') anywhere in the Drownlands!
    Only sacrificial / marine mooring, warning, driftwood-boom, and phytomining props (cls: 'furniture', setting: 'outdoor'),
    100% textured with packed library materials (jadeRock, bronze, brick, rope, snag, serpRock, coalRock). */
@@ -182,7 +182,7 @@ const WORKS=(function(){
 
  if(SKEY==='shoal'){
   addJadeMooring(-152,64,0.25,'Cyclopean carved nephrite Ark-Ward mooring ring on -84 m trench lip');
-  addJadeMooring(-158,118,-0.15,'Central nephrite anchor-chain swivel ring (cFlit-qBon trench haul-out)');
+  addJadeMooring(-158,118,-0.15,'Central nephrite anchor-chain swivel ring (!Flit-!Bon trench haul-out)');
   addJadeMooring(-148,166,0.42,'South nephrite storm-cable bollard above escape graben');
   addHydrophoneBuoy(-196,92,'Submerged ceramic-and-nephrite 260 Hz Ghost-Tsunami hydrophone warning buoy');
  }else if(SKEY==='bar'){

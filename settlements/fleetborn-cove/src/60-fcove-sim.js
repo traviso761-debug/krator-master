@@ -336,7 +336,7 @@ function create(opts){
   S.activity({id:a,indoor:a==='SLEEP'});
  });
 
- S.faction({id:'cflit-qbon',name:'Fleet-born (cFlīt-qBōn)',culture:'cflit-qbon'});
+ S.faction({id:'cflit-qbon',name:'Fleet-born (!Flīt-!Bōn)',culture:'cflit-qbon'});
  S.faction({id:'shore-kin',name:'Shore-kin of the Arch',culture:'shore-kin'});
  S.faction({id:'hueru-kuran',name:'Hueru-Kuran Whalers',culture:'hueru-kuran'});
 

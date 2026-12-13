@@ -39,7 +39,7 @@ const BP_SMUGGLER_ROUTES = [
  {
   id: 'ring:crook_whalerun',
   partner: 'crook_whalers',
-  partnerName: 'Hueru-Kuran and cFlit-qBon Outer Fleet',
+  partnerName: 'Hueru-Kuran and !Flit-!Bon Outer Fleet',
   faction: 'crook_mariners',
   vessel: 'hkWhaler',
   distKm: 1010,
@@ -207,7 +207,7 @@ const BP_SIM = (function(){
    { id: 'exile_syndicate',      name: 'Council of Bare Lintels (Bè-tõ-pò)', culture: 'eternian' },
    { id: 'eternian_underground', name: 'Farport Defector and Night-Factor Ring', culture: 'eternian' },
    { id: 'yonni_queens',         name: 'Yonni Spear-Queen Truce Dyads', culture: 'yonni' },
-   { id: 'crook_mariners',       name: 'Hueru-Kuran and cFlit-qBon Mariners', culture: 'hueru-kuran' },
+   { id: 'crook_mariners',       name: 'Hueru-Kuran and !Flit-!Bon Mariners', culture: 'hueru-kuran' },
    { id: 'ria_smugglers',        name: 'Double Delta Ghost-Silk Factors', culture: 'ria' }
   ];
   for (let i = 0; i < factions.length; i++) SIM.faction(factions[i]);

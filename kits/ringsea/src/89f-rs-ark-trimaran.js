@@ -1,5 +1,5 @@
-// ---------------------------------------------------------------- vessel: cFlīt-qBōn Fast Crab-Claw Scout Trimaran
-// Razor-sleek pelagic scout and drift-timber recovery trimaran of the cFlīt-qBōn: a knife-narrow bitumen-tarred
+// ---------------------------------------------------------------- vessel: !Flīt-!Bōn Fast Crab-Claw Scout Trimaran
+// Razor-sleek pelagic scout and drift-timber recovery trimaran of the !Flīt-!Bōn: a knife-narrow bitumen-tarred
 // red-cypress central vaka hull sheathed with a gleaming Paktong white-copper cutwater, twin curved laminated aka
 // cross-booms carrying wave-slicing ama outrigger floats, slatted wing-decks, a high-aspect catechu-red crab-claw
 // speed sail, and a geared Paktong bow harpoon-capstan for snagging megatsunami-uprooted giant red-cypress trunks.
@@ -156,6 +156,6 @@ function buildRsArkScoutTri(){reseed(74400);
  rsFigure(B,[-5.85,dY(HV.uAt(-5.85)),0],Math.PI,PAKD,true,0x6e4c36);
  rsBake(B,V.group,'arkScoutTri');V.deckY=yWD;return V;
 }
-RS_VESSEL({key:'arkScoutTri',name:'cFlīt-qBōn Fast Crab-Claw Scout Trimaran',culture:'cflit-qbon',L:17,B:10,H:14.5,
+RS_VESSEL({key:'arkScoutTri',name:'!Flīt-!Bōn Fast Crab-Claw Scout Trimaran',culture:'cflit-qbon',L:17,B:10,H:14.5,
  tags:{type:['scout','trimaran','salvage','outrigger'],propulsion:['sail','paddles'],hull:'trimaran',wealth:'common',crew:4,role:'fast open-swell scouting and snagging megatsunami-uprooted giant red-cypress drift-timber'},
  blurb:'Razor-sleek central hull with Paktong cutwater, curved aka outrigger floats, raked catechu-red crab-claw speed sail, bow harpoon-capstan and lashed giant red-cypress drift-timber.',build:buildRsArkScoutTri});

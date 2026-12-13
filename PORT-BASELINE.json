@@ -266,7 +266,7 @@
   },
   "biomes/drownlands/dist/drownlands.html": {
    "bytes": 4669213,
-   "sha256": "062a960b75568a584772fa9f77bd077c5954a40445e888cb5164963b54429749"
+   "sha256": "57849ce29ba6f67517514ec6eaaf1a8d506d6dd749842dc4eb071d0e8c816064"
   },
   "biomes/eastabyss/dist/eastabyss-lakes.html": {
    "bytes": 6287792,
@@ -1598,7 +1598,7 @@
   },
   "kits/arcoforte/dist/arcoforte.html": {
    "bytes": 3011361,
-   "sha256": "af3656a88bd3c9909fcce680082a32f73f3a5eff6a461cd8cfbf5cf6ea3e748d"
+   "sha256": "912830f20317552da54d0a85ef5c8cba563a34951475ebbd6e4c0c6c533139bc"
   },
   "kits/ash-nomads/dist/ash-nomads.html": {
    "bytes": 1141712,
@@ -1990,7 +1990,7 @@
   },
   "kits/ringsea/dist/ringsea.html": {
    "bytes": 9701858,
-   "sha256": "3813fd1cf48b7a78ffebe62f965a9ded4db37fdf148fede96f6e628cbc485067"
+   "sha256": "89e71dd37dcdb1d8655a8207e6da84414f3eab257655a0d43c94ebc9004de75a"
   },
   "kits/scyvoi/dist/scyvoi.html": {
    "bytes": 1257239,
@@ -2002,7 +2002,7 @@
   },
   "kits/shore-kin/dist/shore-kin.html": {
    "bytes": 1263979,
-   "sha256": "ef06b865edf779878f13be4f89e2aac353991f8859d7856868923337b66c36cd"
+   "sha256": "acd1a44e62224b8fff3f4f4eba16ddbe6ffa2397ad55836c82a0d40eb74baa6c"
   },
   "kits/shumari/dist/shumari-modular.html": {
    "bytes": 23299298,
@@ -2126,11 +2126,11 @@
   },
   "openworld/isle-demo/dist/isle-demo.artifact.html": {
    "bytes": 10352740,
-   "sha256": "fd9a080e107e8cfc2e76fe3527041ae0d1abf2412a693db7f6b03f9f30ab7496"
+   "sha256": "7713e62135d846cb9bbe77174921cc086ad5ea248f11fb94f044af585b14393c"
   },
   "openworld/isle-demo/dist/isle-demo.html": {
    "bytes": 10352998,
-   "sha256": "7713552da537a4bc79892acad4c4a07ce8063e1f37f94bc060e1a74b48672f11"
+   "sha256": "32391d41e06b50c1f11f3be99ee708c1fce4b80038f1185c8245c9818f6fe277"
   },
   "openworld/iziz-cluster/dist/iziz-cluster.html": {
    "bytes": 7106352,
@@ -2158,7 +2158,7 @@
   },
   "settlements/arcodiga/dist/arcodiga.html": {
    "bytes": 6118128,
-   "sha256": "6ae39992a53d4c8ee36dac6bc2ff174dfc96908914ee2f9556a29febdb7f4ad6"
+   "sha256": "b20b8494b51b2ce60d8b8753f26a901dee0b5f1842e8dafeb9d28e5687f9d61c"
   },
   "settlements/ardent/dist/ardent.html": {
    "bytes": 5698582,
@@ -2190,7 +2190,7 @@
   },
   "settlements/battered-port/dist/battered-port.html": {
    "bytes": 4842677,
-   "sha256": "fff6280993a57613385439fd4146dc6d9da420980bee096e4aaba0b07696a7d9"
+   "sha256": "6a4880c8ab2429df1207231b3fbbc0f6eda2a36fd22d16069823dbae7792730b"
   },
   "settlements/beacon/dist/beacon.html": {
    "bytes": 11716409,
@@ -2233,12 +2233,12 @@
    "sha256": "4cdb9c789355221b9a072747633173d20c99e428d066643274f20abe4400e10d"
   },
   "settlements/fleetborn-cove/dist/fleetborn-cove.html": {
-   "bytes": 5552546,
-   "sha256": "6106d1802522c6f6e30bee442d781f6fa2f023676a798875073f3ce53e05e69d"
+   "bytes": 5552741,
+   "sha256": "ac14d23711513cec4028d14b111c01021c115ec1879f5facaa71ba56ffbdb6bc"
   },
   "settlements/floating-city/dist/floating-city.html": {
    "bytes": 4251590,
-   "sha256": "4e94d3f3d61a3810a59570edd9e6ab46a554f63306009a1d633c75cc40d828e9"
+   "sha256": "96293ca08b008e41b7e476536919519cef568aa22c533f4d31ce03bbec8a9c82"
   },
   "settlements/fulcrum/dist/fulcrum.html": {
    "bytes": 3424876,
@@ -2278,7 +2278,7 @@
   },
   "settlements/isle-demo/dist/isle-city.html": {
    "bytes": 8406235,
-   "sha256": "92911a77300fe769238787b24f6d8f708ef69a2133f231c27075b30222ef0693"
+   "sha256": "c1a2b66accab71f67cf245cef0fc13b1942d6defe27ebb9d09a628e65a626f75"
   },
   "settlements/isle-demo/dist/isle-site.html": {
    "bytes": 1426258,

@@ -265,7 +265,7 @@ doubledelta: {
 | **Architectural & Surgical Sponges** | Biogenic (`silica = 150`, `384` nodes + `18–28 mg/L` river `H4SiO4`) | Outer spongin-felt rind harvested sustainably from `chimneysponge` & `brainsponge` domes (leaving basal plate to regrow in 2 monsoons) | Shock-absorbing **armor/brigandine padding**, sterile surgical dressings, `Mã-wè` sponge-and-mulberry printing paper, optical silica-cullet |
 | **Lignite Coal & Peat** | **`coal = 228`** (`2,456` nd, `94%` of cells!) & **`peat = 158`** (`606` nd) | Black bedded lignite seams in scour-gully walls (`Station 2`); buoyant `peat` rafts (`Station 1` & `2`) | Kiln & river-barge capstan-brazier fuel at `Ria Sound` |
 | **Bitumen & Seep-Oil** | **`oil = 157`** (`413` nd, peaking `136–157` on N margin `562, 114`) & **`bitumen = 118`** (`118` nd) | Warm viscous tar-seeps ringed by `tarfelt` mats (`Station 2 scour`) | Waterproof **bitumen marine pitch** for caulking `Ria Sound` harvesting skiffs, *batea* oyster rafts, and coastal coasters |
-| **W-Lip Nickel & Nephrite** | **`ultramafic = 255`**, **`nickel = 180`** (`46` nd), **`jade = 150`** (`8` nd) | Confined strictly to `X = 493..514` (`Station 5 lip`): `Pycnandra` / `verdigris` bio-ore shrubs & serpentinite-contact cobbles | Links ecologically to `cFlīt-qBōn` phytomining (`Paktong` `Cu-Ni-Zn`) along `The Arch` |
+| **W-Lip Nickel & Nephrite** | **`ultramafic = 255`**, **`nickel = 180`** (`46` nd), **`jade = 150`** (`8` nd) | Confined strictly to `X = 493..514` (`Station 5 lip`): `Pycnandra` / `verdigris` bio-ore shrubs & serpentinite-contact cobbles | Links ecologically to `!Flīt-!Bōn` phytomining (`Paktong` `Cu-Ni-Zn`) along `The Arch` |
 
 ### 7.3 Hazards (`core/hazard`, `KHAZ`)
 

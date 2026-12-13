@@ -3,7 +3,7 @@
 //   - Official Eternal State Superintendency ('eternian'): chalk-white face-paint (#f3efe8), black rank-bar hats & crimson/celadon coats
 //     (contrasting directly against Battered Port's unpainted bare-faced exiles!).
 //   - Hueru-Kuran Whale-Clans ('hueru-kuran'): oiled sea-mammal gutskin, indigo/spruce-bark parkas & kaen headbands.
-//   - Pelagic cFlit-qBon Powerhouse Divers & Upland Dzagh-Vardzi Muleteers trading in Diga-Maketi Charter Market.
+//   - Pelagic !Flit-!Bon Powerhouse Divers & Upland Dzagh-Vardzi Muleteers trading in Diga-Maketi Charter Market.
 const ADG_CHARS = (function(){
  const CAP = 240;
  const RADIUS = 540;

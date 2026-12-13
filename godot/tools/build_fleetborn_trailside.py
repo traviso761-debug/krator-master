@@ -2,7 +2,7 @@
 """
 godot/tools/build_fleetborn_trailside.py
 Deterministic 100%-1K-PBR Multi-Root Procedural Builder for 8 Shoal, Trench & Sacrificial-Shore
-Trailside Setpieces for Deep-Ward (`qDīp-cWād`, px [148, 492]) and The Fleet-Born (`cFlīt-qBōn`):
+Trailside Setpieces for Deep-Ward (`!Dīp-!Wād`, px [148, 492]) and The Fleet-Born (`!Flīt-!Bōn`):
 
   1. DW_CyclopeanNephriteMooringRing      (cyclopean serpentinite & sawn green-nephrite shore mooring ring + paktong chain)
   2. DW_ProuTorreWaveSplitterBeacon       (knife-prowed columnar-basalt Prou-Torre wave-splitter & frost-coral storm beacon)
@@ -113,7 +113,7 @@ def _make_knot_token_painter(
 
 
 def _paint_farport_click_boom_board(alb: np.ndarray, rgh: np.ndarray, met: np.ndarray, ao: np.ndarray, h: np.ndarray) -> None:
-    """Farport outer quarantine boom bilingual contact plaque: top interlocked 3-ring cFlīt-qBōn seal +
+    """Farport outer quarantine boom bilingual contact plaque: top interlocked 3-ring !Flīt-!Bōn seal +
     Farside click `sã-ma` (`office:market` + `~cqa`) — 0 English, 0 closed-eye medallion on pelagic float!"""
     S = alb.shape[0]
     im = Image.fromarray(np.clip(alb * 255.0, 0, 255).astype(np.uint8), mode="RGB")

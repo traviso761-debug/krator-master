@@ -2,7 +2,7 @@
 """
 godot/tools/build_fleetborn_stations.py
 Deterministic 100%-1K-PBR Procedural Builder for 8 Family B (`Pivot_*`) Animated Hero Stations
-for The Fleet-Born (`cFlīt-qBōn`), Deep-Ward Anchorage (`qDīp-cWād`), and Shore-Kin:
+for The Fleet-Born (`!Flīt-!Bōn`), Deep-Ward Anchorage (`!Dīp-!Wād`), and Shore-Kin:
 
   1. fb_trench_hydrophone_tsunami_gong_rig.glb  (3.8x3.4x4.6 m — 260 Hz hydrophone cable-drum + acoustic horn + twin-striker paktong Ghost-Tsunami warning gong)
   2. fb_moonpool_nephrite_dive_winch_rig.glb    (4.2x3.8x4.4 m — moon-pool A-frame paktong davit hoisting green-nephrite dive-sled & frost-coral basket)
@@ -84,7 +84,7 @@ def _make_knot_tally_plaque_painter(
         dc.rectangle([50, 50, S - 50, S - 50], outline=byssus_rgb, width=8)
         dh.rectangle([18, 18, S - 18, S - 18], outline=226, width=22)
 
-        # Header: interlocked three-ring cFlīt-qBōn / Arch covenant bar (or Double-Dark twin moons)
+        # Header: interlocked three-ring !Flīt-!Bōn / Arch covenant bar (or Double-Dark twin moons)
         bar_y = int(S * 0.20)
         dc.line([(84, bar_y), (S - 84, bar_y)], fill=byssus_rgb, width=14)
         dh.line([(84, bar_y), (S - 84, bar_y)], fill=214, width=14)

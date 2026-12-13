@@ -311,6 +311,16 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 
 ## Ride along with the next all-builds rebuild
 
+- **The Fleet-born's clicks written `!` in the shared files** (2026-12-13, Travis: "use the ! to denote clicks in both tongues"; the
+  Arch Tribes' Ki-Aatzi writes its clicks `!` too). The Fleet-born's own builds, the names generator (`tools/names/crook_ria.py`), the
+  lore page and the Godot Deep-Ward scenes are respelled (`cFlīt-qBōn` is now `!Flīt-!Bōn`, `cDīp-cWād` is `!Dīp-!Wād`; `c`, `q` and `x`
+  before a capital all become `!`, while the implosives `ɓ` and `ɗ` keep their letters). Still in the old spelling because each reaches
+  most pages: `core/tags/52-core-tags-vocab.js`, `core/catalog/krator-furniture-core.js`, `kits/catalog/krator-master-furniture-fleetborn.js`,
+  `kits/interiors/src/30-programs.js`, `kits/interiors/sets/fleet-born.js`, `kits/resources/data/geology.json` and `ledger.json`,
+  `core/charactermodels/data/peoples.json`, `gallery/krator-globe/globe_data.json`, `godot/tests/resources/geology.json`, `tools/scale-model/**`,
+  `openworld/settlements/` source `regions.json` and `settlements.json`, the rest of `godot/data/**`, and every Fleet-born river name repo-wide
+  (`cBruk`, `qRiba`, `xBrod` and the rest). Sweep them with the same rule (a boundary-checked `[cqx]` before a capitalised Fleet-born stem;
+  `cDeep`, `cHold` and `cSolt` only when joined to another Fleet-born token), keep ids such as `cflit_qbon` unchanged, then rebuild.
 - **The Yuni frontier's four families into both forks' palettes** (2026-12-09; `kits/yuni/PLAN-FRONTIER.md` section 0): move basalt,
   rammed, turf and felt from `kits/yuni/src/06-yf-families.js` into `settlements/yuni/src/05-palette.js` and Locus's fork (`PAL`, `FAMMAT`),
   add their library sets to both `materials.json` and run `tools/textures/pack.py`, then drop `06-yf-families.js` from `yunikit.FRONTIER`.
@@ -567,7 +577,7 @@ water breakup on by default, the catalog's `tile` detail family, the Highlands g
 runtime and bison table, and the `tools/` listing staleness (every build rebuilt): all rebuilt and GPU-verified, items deleted.
 - **Execute the All-51-Settlements (`60`-Target) Rebuild & Continental-Scope Quality Pass** (`2026-11-22`, `settlements/ALL-BUILDS-REBUILD-PLAN.md`): port remaining bespoke layouts onto `WORLD.H` + `KCITY`, re-anchor stale cuts (`Erewhon` `841,1517`, `Pinnacle Rock` `1007,686`, `Longsong` `1228.88,1621.23`), apply frame turns (`Verge` `-10°`, `Ys` `-55°`, `Dalab` `+45°`, `Hook` `-9.2°`, `Dhelv` `+90°`, `Noah's Regret` `+90°`, `Ledge` `180°`), and place the locked systemic buildings (`10` Mercenary Bourses, `19` Order Chapterhouses + hidden Whisper-Cell radios + *Tzintzun*'s lab at `Voth`, Geomancer Dual HQs & `Verge` `856 m` oil cableway, Colonization Crier/`styleBooks` halls, Prohibition/Thieves' smuggling cellars, and `Rulings #1–101` workshop I/O chains).
 - **Wire multi-kit fragments & sidecars into settlement & regional builds** (2026-11-22, `core/region/MULTI-KIT-SCOPE.md` Phases 1–4, Rulings #99–101; held for the all-builds rebuild by owner's choice): include `core/kits/10-core-kits.js`, `core/city/42-city-multikit.js`, `core/city/53-city-host-multikit.js` (with `tools/kit_pack.py --sidecars` for cosmopolitan multi-kit pages) and `core/region/47s-region-styles.js` in settlement `CITY_JS` / `CITY_DATA_JS` / `REGION_JS` lists when rebuilding all settlements.
-- **Add `Sphere 27` (`Crook` / `Shroudhills`) biological lineages to `peoples.json`** (`2026-11-22`, `core/region/CROOK-RIA-SCOPE.md` §3.1; held here because `core/charactermodels/data/peoples.json` reaches `settlements/longsong`'s 5 pages): add `"cflit_qbon"` (*cFlīt-qBōn* pelagic `25-min` free-dive lineage), `"yonni"` (*Sfīra-Kandētæ* reverse-dimorphic `90%`-twin Spear-Queens), and `"hush_kin"` (*Silent Vales* *Handspeak* sanctuary tribes) to `core/charactermodels/data/peoples.json`, run `node core/charactermodels/test-rig.js` and `python3 godot/tools/sync_core.py`, and rebuild `settlements/longsong` inside the all-builds pass.
+- **Add `Sphere 27` (`Crook` / `Shroudhills`) biological lineages to `peoples.json`** (`2026-11-22`, `core/region/CROOK-RIA-SCOPE.md` §3.1; held here because `core/charactermodels/data/peoples.json` reaches `settlements/longsong`'s 5 pages): add `"cflit_qbon"` (*!Flīt-!Bōn* pelagic `25-min` free-dive lineage), `"yonni"` (*Sfīra-Kandētæ* reverse-dimorphic `90%`-twin Spear-Queens), and `"hush_kin"` (*Silent Vales* *Handspeak* sanctuary tribes) to `core/charactermodels/data/peoples.json`, run `node core/charactermodels/test-rig.js` and `python3 godot/tools/sync_core.py`, and rebuild `settlements/longsong` inside the all-builds pass.
 - **The Orders' catalog pieces and kits/qiblai's interiors options** (2026-11-23, settlements/flashing-eye's interiors):
   `kits/catalog/krator-master-furniture-xanadu.js` takes the Flashing Eye's seven pieces (the heliograph, the fire basket, the Ember's
   hearth, the Book's lectern, the mirror bench, the crimson banner, the veil rack) beside the Beacon's eleven (its B8, 94ffe4aae,

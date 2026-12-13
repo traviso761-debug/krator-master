@@ -168,7 +168,7 @@ const FCOVE_PANEL=(function initFcovePanel(){
   }
   if(S.life){
    const L=S.life,bp=L.byPeople||{};
-   lines.push('Citizens Active: '+L.totalActive+' (cFlīt-qBōn '+(bp.cflit_qbon||0)+', Shore-Kin '+(bp.shore_kin||0)+', Hueru-Kuran '+(bp.hueru_kuran||0)+') · Careening Crew: '+L.careeningInPit+' pit / '+L.careeningBench+' quay · Free-Divers: '+L.diversInWater+' swimming · Byssus Causeway: '+L.byssusOnCauseway);
+   lines.push('Citizens Active: '+L.totalActive+' (!Flīt-!Bōn '+(bp.cflit_qbon||0)+', Shore-Kin '+(bp.shore_kin||0)+', Hueru-Kuran '+(bp.hueru_kuran||0)+') · Careening Crew: '+L.careeningInPit+' pit / '+L.careeningBench+' quay · Free-Divers: '+L.diversInWater+' swimming · Byssus Causeway: '+L.byssusOnCauseway);
   }
   return lines.join('\n');
  }
@@ -558,7 +558,7 @@ const afInt=FCOVE_SCENE.arcoforte&&FCOVE_SCENE.arcoforte.intHost?FCOVE_SCENE.arc
 KHOST.take(KHOST.standard({
  build:'fleetborn-cove',
  title:'Fleetborn Cove — Arcoforte Sanctuary & Macrotidal Drydock',
- hint:'Soleri\'s Arcoforte seated in marginal caretaker state on the +76..+84 m eastern ophiolite cliff-prow of Fleetborn Cove (px 236, 242; 7.5–14.3 m KTIDE lunar tide): zero-pump spring graving cradles (-3 m blocks), salvaged Ancient submarine pens (kits/port d=3), reversible |v|^3 paktong sill rotors, impounding tide-mill, -6 m White Stacks sea-byssus causeway, 5 Shore-kin client villages (kits/shore-kin) + 540 m spar log-chute, 5 dynamic cFlīt-qBōn & Hueru-Kuran nomad fleets, and tide-driven 3D citizen crowds (click any citizen to inspect). Press O for Stocks, X for cutaway ([ / ]), E for doors, F to walk.',
+ hint:'Soleri\'s Arcoforte seated in marginal caretaker state on the +76..+84 m eastern ophiolite cliff-prow of Fleetborn Cove (px 236, 242; 7.5–14.3 m KTIDE lunar tide): zero-pump spring graving cradles (-3 m blocks), salvaged Ancient submarine pens (kits/port d=3), reversible |v|^3 paktong sill rotors, impounding tide-mill, -6 m White Stacks sea-byssus causeway, 5 Shore-kin client villages (kits/shore-kin) + 540 m spar log-chute, 5 dynamic !Flīt-!Bōn & Hueru-Kuran nomad fleets, and tide-driven 3D citizen crowds (click any citizen to inspect). Press O for Stocks, X for cutaway ([ / ]), E for doors, F to walk.',
  scene:scene,
  camera:camera,
  renderer:renderer,
