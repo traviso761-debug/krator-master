@@ -36,7 +36,7 @@
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
     "core/catalog/krator-furniture-detail.js": "486e0ebf0c9910043764063e48046cf1e518a6d8a7d6814a13dca9af16d64507",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/city/10-city-core.js": "cad0879f60fa725f13caa30b6d7d749f92bb13e3ad765c81499436c18403d7b9",
     "core/city/12-city-index.js": "d68e32fa55f752a444d6b08353382477a8eca0a695fc099f3d5fd5475f1d46a2",
@@ -460,12 +460,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/ardent/dist/ardent.html": "318516f59417dce8ef71b9807c37ebb91ec3ce0f1983b56582a625c2fcb38f1d",
+    "settlements/ardent/dist/ardent.html": "3ee7e19078623ef62898f9249c256e1412b22000681f6142d6b40f1f84760183",
     "settlements/ardent/dist/ardent.tex.highlands-2.js": "a7c92bcb392a3c65bdfeebe980c9b9f82ba29a8e240e5d1f6477dbbf58fcccf6",
     "settlements/ardent/dist/ardent.tex.highlands.js": "c75aee1e1800288329d404f96e605fb13db2ac2d0ae0763c191607d56e083c7f"
    },
    "outputs_raw": {
-    "settlements/ardent/dist/ardent.html": "318516f59417dce8ef71b9807c37ebb91ec3ce0f1983b56582a625c2fcb38f1d",
+    "settlements/ardent/dist/ardent.html": "3ee7e19078623ef62898f9249c256e1412b22000681f6142d6b40f1f84760183",
     "settlements/ardent/dist/ardent.tex.highlands-2.js": "a7c92bcb392a3c65bdfeebe980c9b9f82ba29a8e240e5d1f6477dbbf58fcccf6",
     "settlements/ardent/dist/ardent.tex.highlands.js": "c75aee1e1800288329d404f96e605fb13db2ac2d0ae0763c191607d56e083c7f"
    }

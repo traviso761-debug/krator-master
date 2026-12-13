@@ -163,7 +163,7 @@
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
     "core/catalog/krator-furniture-detail.js": "486e0ebf0c9910043764063e48046cf1e518a6d8a7d6814a13dca9af16d64507",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/city/15-city-ground.js": "d040a5d6736697ee5c0e1920f378412bf056e6a782abda0118260fc2b332a454",
     "core/city/33-city-strategies.js": "e81fc5c2721cb9b75f28313c61fb215f18179f292b2a35880607c596c1d6afe9",
@@ -316,8 +316,8 @@
     "kits/catalog/krator-master-furniture-generic-fruit.js": "858ded98e076a6c6f96b5350718a514da4ecf5b161bcaed0805b837999b5dba5",
     "kits/catalog/krator-master-furniture-generic-goods.js": "1436ca9a4c6d8556cb1c6e1647150f5ec7f80c8ab0ded0ba54638805b6c750de",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
-    "kits/catalog/krator-master-furniture-lizardmen.js": "4ba942e28afb0f58681967e7e7e438880ec2ada1a0696e825f1412da8d7bd21b",
-    "kits/catalog/krator-master-furniture.js": "09773ee896c9a5a9acd256dcf385c62a9e40e49e74f2b0d424749f10ee1905c2",
+    "kits/catalog/krator-master-furniture-lizardmen.js": "45dbc3f03c57a167a1fb8412947914cfabd2071365194e72eff3b4ee86248feb",
+    "kits/catalog/krator-master-furniture.js": "1be0415260a602adcc02461fa8b30c955aee0f524ec7eead113d2acdd31213d3",
     "kits/catalog/tex/abalone.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
     "kits/catalog/tex/abaloneSoft.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
     "kits/catalog/tex/adobe.albedo.webp": "ad7114a5c655c2d6eb7b42daf5dbdd307e3bd798684760bd457aa4fffdfdec37",
@@ -821,7 +821,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "openworld/pinnacle/dist/pinnacle.html": "59d96b456eed834b4eaa5f9fec4ddf1a0e33576e1023fe214329c5ff9a86b9ef",
+    "openworld/pinnacle/dist/pinnacle.html": "31149b643feb83bac4d179805cfe3713fb147c5772f05f6f57d9c334039fdc4b",
     "openworld/pinnacle/dist/pinnacle.land.js": "17215409555564cd6c56c1ab7c9e778532e28648c2f3d4678974ac7c5f73f9c7",
     "openworld/pinnacle/dist/pinnacle.tex.abyssal-savannah.js": "5f6c11afcba91f22efabce9d1a97de373a2a02a30ee38d2e9b1e47dd0c131a20",
     "openworld/pinnacle/dist/pinnacle.tex.brtowns.js": "8b0a64a836ed9f8241276c635367d5868add677be8077d5f2a8a957ac15621fa",
@@ -832,7 +832,7 @@
     "openworld/pinnacle/dist/pinnacle.tex.kftex.js": "0e5c040e0e8c278831bc40967cbd0e4f3adcc38b7cf35d346afd2f1b0af04197"
    },
    "outputs_raw": {
-    "openworld/pinnacle/dist/pinnacle.html": "59d96b456eed834b4eaa5f9fec4ddf1a0e33576e1023fe214329c5ff9a86b9ef",
+    "openworld/pinnacle/dist/pinnacle.html": "31149b643feb83bac4d179805cfe3713fb147c5772f05f6f57d9c334039fdc4b",
     "openworld/pinnacle/dist/pinnacle.land.js": "17215409555564cd6c56c1ab7c9e778532e28648c2f3d4678974ac7c5f73f9c7",
     "openworld/pinnacle/dist/pinnacle.tex.abyssal-savannah.js": "5f6c11afcba91f22efabce9d1a97de373a2a02a30ee38d2e9b1e47dd0c131a20",
     "openworld/pinnacle/dist/pinnacle.tex.brtowns.js": "8b0a64a836ed9f8241276c635367d5868add677be8077d5f2a8a957ac15621fa",

@@ -56,7 +56,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -299,15 +299,15 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/shumari/build-manifest.json": "abe0efccc38123c0ae6f247a4434ad9a6aaee9b28dd14121dc8286a102677b09",
-    "kits/shumari/dist/shumari.html": "15f13312cc18c488bb877b93b998912ed69cb3b17526f3b466bf70e2da1e327b",
+    "kits/shumari/build-manifest.json": "5832a867f8e6b198c6ff6c909fa312e61d27c48580c371d703a3d13683ee23be",
+    "kits/shumari/dist/shumari.html": "f06c26370414a93a5c82249ad11b87c031c8f7f4eafce2e6352e351c686e1764",
     "kits/shumari/dist/shumari.tex.shigh.js": "919d5cd9119388039d6bf483cb6458d17b92926456a7194e56d4de5837554c10",
     "kits/shumari/dist/shumari.tex.shumari-2.js": "bd1b3f653d10989b4168acf82541a63cbf085d414af758ac86abcda96a1cac5d",
     "kits/shumari/dist/shumari.tex.shumari.js": "c8227006befb8ed08b225e13d8f272e6616bc94d90b0941a6e35afedfee50c27"
    },
    "outputs_raw": {
-    "kits/shumari/build-manifest.json": "abe0efccc38123c0ae6f247a4434ad9a6aaee9b28dd14121dc8286a102677b09",
-    "kits/shumari/dist/shumari.html": "15f13312cc18c488bb877b93b998912ed69cb3b17526f3b466bf70e2da1e327b",
+    "kits/shumari/build-manifest.json": "5832a867f8e6b198c6ff6c909fa312e61d27c48580c371d703a3d13683ee23be",
+    "kits/shumari/dist/shumari.html": "f06c26370414a93a5c82249ad11b87c031c8f7f4eafce2e6352e351c686e1764",
     "kits/shumari/dist/shumari.tex.shigh.js": "919d5cd9119388039d6bf483cb6458d17b92926456a7194e56d4de5837554c10",
     "kits/shumari/dist/shumari.tex.shumari-2.js": "bd1b3f653d10989b4168acf82541a63cbf085d414af758ac86abcda96a1cac5d",
     "kits/shumari/dist/shumari.tex.shumari.js": "c8227006befb8ed08b225e13d8f272e6616bc94d90b0941a6e35afedfee50c27"
@@ -385,7 +385,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -696,10 +696,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/shumari/dist/shumari-modular.html": "98958c546071e1c34ce70de76bbea071463470dd9449fab1eba909d1cc010108"
+    "kits/shumari/dist/shumari-modular.html": "f929932ea45cb84b1ec803f954160a2276e6692615c8c83e2574a43fee02880d"
    },
    "outputs_raw": {
-    "kits/shumari/dist/shumari-modular.html": "98958c546071e1c34ce70de76bbea071463470dd9449fab1eba909d1cc010108"
+    "kits/shumari/dist/shumari-modular.html": "f929932ea45cb84b1ec803f954160a2276e6692615c8c83e2574a43fee02880d"
    }
   }
  }

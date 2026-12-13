@@ -191,6 +191,10 @@ func _make_exps() -> void:
 		["no_town_lods", func() -> Array: return _collect(func(n: Node) -> bool: return n is Node3D and str(n.name).begins_with("BakedTownLOD"))],
 		["no_buildings", func() -> Array: return _collect(func(n: Node) -> bool: return n is Node3D and str(n.name) == "Buildings")],
 		["no_lights", func() -> Array: return _collect(func(n: Node) -> bool: return n is Light3D and not (n is DirectionalLight3D))],
+		# the lights split: the window and doorway AreaLight3D portals (KitLighting) apart from the omni and spot fixtures
+		["no_area_lights", func() -> Array: return _collect(func(n: Node) -> bool: return n is AreaLight3D)],
+		["no_omni_spot", func() -> Array: return _collect(func(n: Node) -> bool: return n is OmniLight3D or n is SpotLight3D)],
+		["no_interior_probes", func() -> Array: return _collect(func(n: Node) -> bool: return n is ReflectionProbe)],
 		["no_settlements", func() -> Array: return _collect(func(n: Node) -> bool: return n is Node3D and (str(n.name).begins_with("LakeTown_") or str(n.name).begins_with("Erehwon") or str(n.name).begins_with("SouthSite") or str(n.name).begins_with("Pher") or str(n.name).begins_with("Thalaba") or str(n.name).begins_with("CavesOfIce")))],
 		["baseline_again", func() -> Array: return []],
 		["no_3d_render", func() -> Array: root.get_viewport().disable_3d = true; return []],

@@ -37,7 +37,7 @@
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
     "core/catalog/krator-furniture-detail.js": "486e0ebf0c9910043764063e48046cf1e518a6d8a7d6814a13dca9af16d64507",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/city/10-city-core.js": "cad0879f60fa725f13caa30b6d7d749f92bb13e3ad765c81499436c18403d7b9",
     "core/city/12-city-index.js": "d68e32fa55f752a444d6b08353382477a8eca0a695fc099f3d5fd5475f1d46a2",
@@ -132,7 +132,7 @@
     "kits/catalog/krator-master-furniture-arms.js": "5d1f2ee60bcfc1db0bc4d7ad69bdcc1d66c157e7dd2171521207e139cbe71ab3",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
     "kits/catalog/krator-master-furniture-iziz.js": "7aee90abf72273aacd5cc3f13edf9c42eadd65a5c732e613beec50b1e8812743",
-    "kits/catalog/krator-master-furniture-painted.js": "aed26b721928e894985c9c401715bfafa3d4440eca5f5e42da37bb0ab84c675b",
+    "kits/catalog/krator-master-furniture-painted.js": "17d948655babd18814d40eea3f57a7818c1b8a7c9d7ce0156ee20aa452ea066d",
     "kits/catalog/krator-master-furniture-post-apoc.js": "3c0e4921653baad9472be5a9f4480fc00252b49e8e2e98b16c322676e645c1da",
     "kits/catalog/krator-master-furniture-republican.js": "27ebabd5ad8d0eb0f63eee2f44695212592140c7003294bb8fa07afc3679a06e",
     "kits/catalog/krator-master-furniture-rustic.js": "f11e9715a872703ded03b715526aa5def11b96a405193c7f62c35e570a0e4c58",
@@ -467,7 +467,7 @@
     "settlements/jimjam/src/74-jj-sacred.js": "89f93a86123e2f6fdd4d59f7c16bb5804c5bfa84f944c846fb003c490b9eb8d8",
     "settlements/jimjam/src/76-jj-military.js": "a26cadea294d5a25b09ae70c1f625c77646523f8344a18af77f40e7d37ac87a9",
     "settlements/jimjam/src/77-jj-agri.js": "cdac2663ab2475ac81cb7a4c676fa0325e462ff5b3c83d09c151f89aeea125e7",
-    "settlements/jimjam/src/84-jj-furniture.js": "06871ef67c6b0dfd0891c90c1d9c2eb741aaaeb5ec4d0c8148230312d992f652",
+    "settlements/jimjam/src/84-jj-furniture.js": "cd12fbb48383ac8d5cb9e3e2c6f2383a7c9456a6d8593a509783b7dca5b9943f",
     "settlements/jimjam/tex/bandBrick.albedo.webp": "0569d6b21c48835dc0514ea0f2bf93626866023863c2a3cac36eebc83df3322a",
     "settlements/jimjam/tex/bandBrick.normal.webp": "82af18730c7c04e371426aa51ba168f8bef1fd60b9e9b04384c7e6cba9cba49f",
     "settlements/jimjam/tex/bandBrick.rough.webp": "f4bda0e21ddea623ab050f65d03d1b18e488947ac64eaaec5e6b64f90766f021",
@@ -563,13 +563,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/skywatch/dist/skywatch.html": "ff9146beb282c7184b6803b8d82f6b1fe5cad9c0daaec5c2fa4e2dbaf0e655ae",
+    "settlements/skywatch/dist/skywatch.html": "7c6a206a64836bd254c7fe674ee92d7ccafd7a80eeb7712b4b77ebb5e8974ae0",
     "settlements/skywatch/dist/skywatch.tex.highlands-2.js": "8d9f37ce41039e0c7bb7cb4b23ec92c02ab01bc8640319154db0ba686bc963cc",
     "settlements/skywatch/dist/skywatch.tex.highlands.js": "221ce5d342ce59b6a3612faa617a47268b8045fb85319bec7575f3273b028115",
     "settlements/skywatch/dist/skywatch.tex.jimjam.js": "dbedcc264d2ebc504b5b579d207b27699b0cf92e9c3d0e440baefb5a0cb4c96b"
    },
    "outputs_raw": {
-    "settlements/skywatch/dist/skywatch.html": "ff9146beb282c7184b6803b8d82f6b1fe5cad9c0daaec5c2fa4e2dbaf0e655ae",
+    "settlements/skywatch/dist/skywatch.html": "7c6a206a64836bd254c7fe674ee92d7ccafd7a80eeb7712b4b77ebb5e8974ae0",
     "settlements/skywatch/dist/skywatch.tex.highlands-2.js": "8d9f37ce41039e0c7bb7cb4b23ec92c02ab01bc8640319154db0ba686bc963cc",
     "settlements/skywatch/dist/skywatch.tex.highlands.js": "221ce5d342ce59b6a3612faa617a47268b8045fb85319bec7575f3273b028115",
     "settlements/skywatch/dist/skywatch.tex.jimjam.js": "dbedcc264d2ebc504b5b579d207b27699b0cf92e9c3d0e440baefb5a0cb4c96b"

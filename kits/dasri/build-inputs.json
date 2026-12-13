@@ -23,7 +23,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -77,7 +77,7 @@
     "kits/catalog/krator-master-furniture-generic-goods.js": "1436ca9a4c6d8556cb1c6e1647150f5ec7f80c8ab0ded0ba54638805b6c750de",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
     "kits/catalog/krator-master-furniture-jobs.js": "598ea1c1eeeeb4c30206d397021a579b281399ba4bea85fdaf0060d6a433674d",
-    "kits/catalog/krator-master-furniture-nomad.js": "94dde6433ce7166243814ef7cb2ef9a4296642c358e7c0478594db13a132b40b",
+    "kits/catalog/krator-master-furniture-nomad.js": "5eb35fa08481a49aa84660b34ae4ef2eeee62310d9f9fe4e3da789eee80fb3f6",
     "kits/dasri/KNOWN_ISSUES.md": "b0083b050a072e16625612a21046aa7bd9a46988991fc8e963fb5a485ff1a4b7",
     "kits/dasri/PORT.md": "c545fd100ebff4fe33fa0076e92ddff15142a4ccd993b744ad78575e7f52585a",
     "kits/dasri/build.py": "46f97055508ed6cb7c2c3b93ef56d49c2206e1c784b1a3466b8cc062f09f4fca",
@@ -185,13 +185,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/dasri/build-manifest.json": "46693b0437424eb97e255325b3701be4e03903f018eebaac263e91f85a8b2f05",
-    "kits/dasri/dist/dasri.html": "e8d3c1381fc0210bd1a5cd781ef70cd205d21e23141f514d2eadbdefb82187f4",
+    "kits/dasri/build-manifest.json": "928d81f8bfeda7f292fbf1d2d9dbaa5f3cdbdad04562388c39a195a53ceb125a",
+    "kits/dasri/dist/dasri.html": "3c98289b8b9766da1ec4302a55d23b85fe58817ab3f43b0cc9102f04fe34179c",
     "kits/dasri/dist/dasri.tex.dasri.js": "2aaad2d269a7c2e9c6742e76f5219c95bb59a15231ff211e569a5ac5aadcc7e4"
    },
    "outputs_raw": {
-    "kits/dasri/build-manifest.json": "46693b0437424eb97e255325b3701be4e03903f018eebaac263e91f85a8b2f05",
-    "kits/dasri/dist/dasri.html": "e8d3c1381fc0210bd1a5cd781ef70cd205d21e23141f514d2eadbdefb82187f4",
+    "kits/dasri/build-manifest.json": "928d81f8bfeda7f292fbf1d2d9dbaa5f3cdbdad04562388c39a195a53ceb125a",
+    "kits/dasri/dist/dasri.html": "3c98289b8b9766da1ec4302a55d23b85fe58817ab3f43b0cc9102f04fe34179c",
     "kits/dasri/dist/dasri.tex.dasri.js": "2aaad2d269a7c2e9c6742e76f5219c95bb59a15231ff211e569a5ac5aadcc7e4"
    }
   },
@@ -217,7 +217,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -275,7 +275,7 @@
     "kits/catalog/krator-master-furniture-generic-goods.js": "1436ca9a4c6d8556cb1c6e1647150f5ec7f80c8ab0ded0ba54638805b6c750de",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
     "kits/catalog/krator-master-furniture-jobs.js": "598ea1c1eeeeb4c30206d397021a579b281399ba4bea85fdaf0060d6a433674d",
-    "kits/catalog/krator-master-furniture-nomad.js": "94dde6433ce7166243814ef7cb2ef9a4296642c358e7c0478594db13a132b40b",
+    "kits/catalog/krator-master-furniture-nomad.js": "5eb35fa08481a49aa84660b34ae4ef2eeee62310d9f9fe4e3da789eee80fb3f6",
     "kits/dasri/KNOWN_ISSUES.md": "b0083b050a072e16625612a21046aa7bd9a46988991fc8e963fb5a485ff1a4b7",
     "kits/dasri/PORT.md": "c545fd100ebff4fe33fa0076e92ddff15142a4ccd993b744ad78575e7f52585a",
     "kits/dasri/build.py": "46f97055508ed6cb7c2c3b93ef56d49c2206e1c784b1a3466b8cc062f09f4fca",
@@ -391,11 +391,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/dasri/dist/dasri-modular.html": "05322a2e32f4effe6434bc6594bf5c669eb586b5dd34aedd162cfeaca26a3109",
+    "kits/dasri/dist/dasri-modular.html": "6003a369f5c02131e3440150740f5a49ad468365f384b4e92fe269909c9c6639",
     "kits/dasri/dist/dasri.tex.dasri.js": "2aaad2d269a7c2e9c6742e76f5219c95bb59a15231ff211e569a5ac5aadcc7e4"
    },
    "outputs_raw": {
-    "kits/dasri/dist/dasri-modular.html": "05322a2e32f4effe6434bc6594bf5c669eb586b5dd34aedd162cfeaca26a3109",
+    "kits/dasri/dist/dasri-modular.html": "6003a369f5c02131e3440150740f5a49ad468365f384b4e92fe269909c9c6639",
     "kits/dasri/dist/dasri.tex.dasri.js": "2aaad2d269a7c2e9c6742e76f5219c95bb59a15231ff211e569a5ac5aadcc7e4"
    }
   }

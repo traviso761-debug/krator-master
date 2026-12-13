@@ -6,7 +6,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -268,15 +268,15 @@
    "listed_by": "code",
    "outputs": {
     "settlements/screamers/build-manifest-furniture.json": "ba83ea6fb0a5e53adc85281812213832c6f414c6848c8b5ab75f52de89338843",
-    "settlements/screamers/build-manifest-screamers.json": "148b7d232bc367e205a1d82534b424f64505e25979c35f4b2678df9930dd9909",
+    "settlements/screamers/build-manifest-screamers.json": "b7c9951dd2aa90a43fc2d238fba6573b3b01bc8597f472c2d31054687834ba42",
     "settlements/screamers/dist/furniture.html": "b85be7de59100dfbbf7e19b98099fbd19ec4ab604e0f492088e7a16c405bb476",
-    "settlements/screamers/dist/screamers.html": "8b9665fb5c7c8288f7f5a8dea560b1e0a2b3e291c730a02bbfcfb31b462891c1"
+    "settlements/screamers/dist/screamers.html": "ce1a500966490da9468115cca6511030887b3cfaa007cf876539f946ab3e3b0c"
    },
    "outputs_raw": {
     "settlements/screamers/build-manifest-furniture.json": "a6efd11e58c1ace0a0cef1d8270ba9ee1bc35a4fcd4c916d9dc2b4fd5271a4c5",
-    "settlements/screamers/build-manifest-screamers.json": "9766a642e5e91fcf52e18c2eb49c9811c336a07bf5c685b364f3ef924fa3b6a2",
+    "settlements/screamers/build-manifest-screamers.json": "e19894681fcc3b1c73ec88c73a7e3fc4ca27458811d51d416cfa8f591f23ef8d",
     "settlements/screamers/dist/furniture.html": "b85be7de59100dfbbf7e19b98099fbd19ec4ab604e0f492088e7a16c405bb476",
-    "settlements/screamers/dist/screamers.html": "8b9665fb5c7c8288f7f5a8dea560b1e0a2b3e291c730a02bbfcfb31b462891c1"
+    "settlements/screamers/dist/screamers.html": "ce1a500966490da9468115cca6511030887b3cfaa007cf876539f946ab3e3b0c"
    }
   }
  }

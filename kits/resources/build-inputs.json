@@ -23,7 +23,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -304,14 +304,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/resources/build-manifest.json": "dbf5c0fcbf1546c96d1bea81716fcff25dcbbc494a35dd0d38f3b2a7d87199f6",
-    "kits/resources/dist/resources.html": "ada02d68217adcdc1f7ff1aeb01b69bafcf1a7e161beb491172c84b680ddd70a",
+    "kits/resources/build-manifest.json": "523ce05ba3921c6fb0dc43dab8ebb2d7793e81e1205fb7cfba181538d20e3755",
+    "kits/resources/dist/resources.html": "b3ff2c5dbb75be1fc1d59262497ac5ba8003fedc78a3d1354073c99b83c4b1b1",
     "kits/resources/dist/resources.tex.resources-2.js": "99795a9510fa710959d0dc401a851124b199dac6f4f793528c55247dcfe8fe14",
     "kits/resources/dist/resources.tex.resources.js": "3bd266dc2dda6c0432bddf46530284c0a4c070fbe70329efabdb8f86e8a5c170"
    },
    "outputs_raw": {
-    "kits/resources/build-manifest.json": "dbf5c0fcbf1546c96d1bea81716fcff25dcbbc494a35dd0d38f3b2a7d87199f6",
-    "kits/resources/dist/resources.html": "ada02d68217adcdc1f7ff1aeb01b69bafcf1a7e161beb491172c84b680ddd70a",
+    "kits/resources/build-manifest.json": "523ce05ba3921c6fb0dc43dab8ebb2d7793e81e1205fb7cfba181538d20e3755",
+    "kits/resources/dist/resources.html": "b3ff2c5dbb75be1fc1d59262497ac5ba8003fedc78a3d1354073c99b83c4b1b1",
     "kits/resources/dist/resources.tex.resources-2.js": "99795a9510fa710959d0dc401a851124b199dac6f4f793528c55247dcfe8fe14",
     "kits/resources/dist/resources.tex.resources.js": "3bd266dc2dda6c0432bddf46530284c0a4c070fbe70329efabdb8f86e8a5c170"
    }

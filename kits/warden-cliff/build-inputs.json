@@ -23,7 +23,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -145,13 +145,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/warden-cliff/build-manifest.json": "949b8fa34551a0f7b0c3f0d6d6245f23b77d119fe1037064e3b87af316924ffd",
-    "kits/warden-cliff/dist/warden-cliff.html": "ac0957b94aab22f2b10a8e4fcea238e824e7b7530696adccdc49168602021bbd",
+    "kits/warden-cliff/build-manifest.json": "4a423c4c3b036364ce19db548bb43a3b356020f6bc2c055dfd66fe69739e61ed",
+    "kits/warden-cliff/dist/warden-cliff.html": "f568d6d21a890b79442badd03131effa07e39fa1b6f0b93ef1e816ab8ce5a5b5",
     "kits/warden-cliff/dist/warden-cliff.tex.warden-cliff.js": "e29a5e0b04da909cfd4ce0189d54cee3bb9c9feda43c1d6401fcbf07af3183af"
    },
    "outputs_raw": {
-    "kits/warden-cliff/build-manifest.json": "949b8fa34551a0f7b0c3f0d6d6245f23b77d119fe1037064e3b87af316924ffd",
-    "kits/warden-cliff/dist/warden-cliff.html": "ac0957b94aab22f2b10a8e4fcea238e824e7b7530696adccdc49168602021bbd",
+    "kits/warden-cliff/build-manifest.json": "4a423c4c3b036364ce19db548bb43a3b356020f6bc2c055dfd66fe69739e61ed",
+    "kits/warden-cliff/dist/warden-cliff.html": "f568d6d21a890b79442badd03131effa07e39fa1b6f0b93ef1e816ab8ce5a5b5",
     "kits/warden-cliff/dist/warden-cliff.tex.warden-cliff.js": "e29a5e0b04da909cfd4ce0189d54cee3bb9c9feda43c1d6401fcbf07af3183af"
    }
   }

@@ -25,7 +25,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -81,7 +81,7 @@
     "kits/catalog/krator-master-furniture-generic-fruit.js": "858ded98e076a6c6f96b5350718a514da4ecf5b161bcaed0805b837999b5dba5",
     "kits/catalog/krator-master-furniture-generic-goods.js": "1436ca9a4c6d8556cb1c6e1647150f5ec7f80c8ab0ded0ba54638805b6c750de",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
-    "kits/catalog/krator-master-furniture-lizardmen.js": "4ba942e28afb0f58681967e7e7e438880ec2ada1a0696e825f1412da8d7bd21b",
+    "kits/catalog/krator-master-furniture-lizardmen.js": "45dbc3f03c57a167a1fb8412947914cfabd2071365194e72eff3b4ee86248feb",
     "kits/interiors/adapters/runtime-adapter.js": "5958f459962e0bfd8dde8490ec1b0bca3697dd3c86f9697b1c083cfe5f206a57",
     "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
     "kits/interiors/sets/beast-rider.js": "1559bb1aedcf376198311253e3508292bb1878f6bf10e3f5b86b0173497ab2bd",
@@ -298,14 +298,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/girder/build-manifest.json": "ae96d8b31c92309071c9adc4c4b52f34b81c156d3986124fc835d88fce1b45fb",
-    "settlements/girder/girder.html": "df73ca58ca64afb1c2f1eaeb48048c68fe77d9fd7b69fe77720b72083a40f978",
+    "settlements/girder/build-manifest.json": "938235a97f7c20868797db6bedff130d3597181edd556adefdc7772818d1b9b7",
+    "settlements/girder/girder.html": "6fd3ab0de90110f92161704a26dc0f8c5026ce5486d7b48b7672946df233d4cb",
     "settlements/girder/girder.tex.girder-2.js": "cedd39d3ce85526bc37f6f86fc997c823d2b32e7f1f2453d223cb6439c10a14d",
     "settlements/girder/girder.tex.girder.js": "29e06cdc13d0c29b626cf91029e60feae6a357b3a6bd399b0deeca3f526cd047"
    },
    "outputs_raw": {
-    "settlements/girder/build-manifest.json": "cdaa7a8e747f4da76b67e87ca9e9aa9d6a8bb304a3790d271c00661cde5b2a74",
-    "settlements/girder/girder.html": "df73ca58ca64afb1c2f1eaeb48048c68fe77d9fd7b69fe77720b72083a40f978",
+    "settlements/girder/build-manifest.json": "16af194d4d2d8e4fe8728c21e9820fe24ce9293760557ce416eee5e644c6a499",
+    "settlements/girder/girder.html": "6fd3ab0de90110f92161704a26dc0f8c5026ce5486d7b48b7672946df233d4cb",
     "settlements/girder/girder.tex.girder-2.js": "cedd39d3ce85526bc37f6f86fc997c823d2b32e7f1f2453d223cb6439c10a14d",
     "settlements/girder/girder.tex.girder.js": "29e06cdc13d0c29b626cf91029e60feae6a357b3a6bd399b0deeca3f526cd047"
    }

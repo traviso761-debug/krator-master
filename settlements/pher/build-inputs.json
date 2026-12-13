@@ -13,7 +13,7 @@
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
     "core/catalog/krator-furniture-detail.js": "486e0ebf0c9910043764063e48046cf1e518a6d8a7d6814a13dca9af16d64507",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/city/10-city-core.js": "cad0879f60fa725f13caa30b6d7d749f92bb13e3ad765c81499436c18403d7b9",
     "core/city/12-city-index.js": "d68e32fa55f752a444d6b08353382477a8eca0a695fc099f3d5fd5475f1d46a2",
@@ -78,7 +78,7 @@
     "kits/catalog/krator-master-furniture-generic-goods.js": "1436ca9a4c6d8556cb1c6e1647150f5ec7f80c8ab0ded0ba54638805b6c750de",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
     "kits/catalog/krator-master-furniture-jobs.js": "598ea1c1eeeeb4c30206d397021a579b281399ba4bea85fdaf0060d6a433674d",
-    "kits/catalog/krator-master-furniture-xanadu.js": "38d2800f0d7f28fa8e229b76d9049032380b38c997602cac1921a563e9189511",
+    "kits/catalog/krator-master-furniture-xanadu.js": "fe2a832bece690064facb041ef2e0a6f30a442e4034d9d33ff6e94a87422d1b6",
     "kits/catalog/tex/abalone.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
     "kits/catalog/tex/abaloneSoft.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
     "kits/catalog/tex/adobe.albedo.webp": "ad7114a5c655c2d6eb7b42daf5dbdd307e3bd798684760bd457aa4fffdfdec37",
@@ -466,19 +466,19 @@
     "settlements/xanadu/targets/modular": "a2fd8b1ce3c2a5847216ea4406e393be1c8c0dfc63cea670c83c627d6b67831c",
     "settlements/xanadu/targets/scrap": "110dafb507a2d12553bf9fae67bff24f62ea606ee3c6843801219bd84ed1cdc4",
     "settlements/xanadu/targets/xanadu": "cb97764a5b46d2491c979e0a358d119b1e4ba420dc33c53a6fb81f995b773051",
-    "tools": "eb7d96a2adc9d174644924a69c5fc6e136be53f2aca44f093cb08794ca5a6ba5",
+    "tools": "65343d4872ad96839fd87ce2d39eabc03ea779ead4ed2ffbf7e9e4353d5d2edc",
     "tools/_inputs": "1dc3332b767b1b60ea953e5dfdd81df90bf3449d9c313c945bbdb29e78f45ff8"
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/pher/build-manifest-town.json": "25a74f65f8627937a49d8313696be935bbc275f26f011c73349c431527ee4527",
-    "settlements/pher/dist/pher.html": "d0088e6e1a62e8b7c60eb760742ec4121dd9531aad7dea201602be68fbe6ec29",
+    "settlements/pher/build-manifest-town.json": "8cfbd7eef768eaf9e18056d02f1b78cd508e644b1675e15da8a73acd0ea8156f",
+    "settlements/pher/dist/pher.html": "f3612ee12ee82f53d527c20aadd7e41588bfea66cd941c00287d4ddf33b3990b",
     "settlements/pher/dist/pher.tex.xanadu-2.js": "6d801238026833fd29b2f8d9fd6929a761295cd5e7b2adaf7bf0c9ea7aacea6e",
     "settlements/pher/dist/pher.tex.xanadu.js": "5a7fa86318fa22ad377d9b9a8131e8a34d7f72f7dc9aa3ab9133ecc8c68a37bb"
    },
    "outputs_raw": {
-    "settlements/pher/build-manifest-town.json": "25a74f65f8627937a49d8313696be935bbc275f26f011c73349c431527ee4527",
-    "settlements/pher/dist/pher.html": "d0088e6e1a62e8b7c60eb760742ec4121dd9531aad7dea201602be68fbe6ec29",
+    "settlements/pher/build-manifest-town.json": "8cfbd7eef768eaf9e18056d02f1b78cd508e644b1675e15da8a73acd0ea8156f",
+    "settlements/pher/dist/pher.html": "f3612ee12ee82f53d527c20aadd7e41588bfea66cd941c00287d4ddf33b3990b",
     "settlements/pher/dist/pher.tex.xanadu-2.js": "6d801238026833fd29b2f8d9fd6929a761295cd5e7b2adaf7bf0c9ea7aacea6e",
     "settlements/pher/dist/pher.tex.xanadu.js": "5a7fa86318fa22ad377d9b9a8131e8a34d7f72f7dc9aa3ab9133ecc8c68a37bb"
    }

@@ -23,7 +23,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -97,7 +97,7 @@
     "kits/catalog/krator-master-furniture-fleetborn.js": "b78088312cdaa696fcfe030ebe68984b13e23f79f636e8bbbf4f5a4ee00198e3",
     "kits/catalog/krator-master-furniture-generic-goods.js": "1436ca9a4c6d8556cb1c6e1647150f5ec7f80c8ab0ded0ba54638805b6c750de",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
-    "kits/catalog/krator-master-furniture-islander.js": "698edab33c2af878c99a2c55c92205f9d67701c7470eeb83b02e10ef700a3af6",
+    "kits/catalog/krator-master-furniture-islander.js": "b60bded4c745d74caba2e0a2e83cf5ca56f61e5cf329973109111a8fa525a1c6",
     "kits/catalog/krator-master-furniture-jobs.js": "598ea1c1eeeeb4c30206d397021a579b281399ba4bea85fdaf0060d6a433674d",
     "kits/interiors/adapters/runtime-adapter.js": "5958f459962e0bfd8dde8490ec1b0bca3697dd3c86f9697b1c083cfe5f206a57",
     "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
@@ -134,12 +134,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/archmen/build-manifest.json": "aad9ed6d3ceb3ea309616177683ed3ccc965eea8753f1e371c61b3def1098d85",
-    "kits/archmen/dist/archmen.html": "58b700cc43c369b5e87a5f2bedd839c601a1770cf94aa95f72f1c799d8c78ee2"
+    "kits/archmen/build-manifest.json": "f393516a4d734623cd32e0f93fa442f4061ef1cb8e170912648a0d9965209cab",
+    "kits/archmen/dist/archmen.html": "5102c08a3b770c86e661670700f4c6a6e439c935c87cddadd2271c03075d755a"
    },
    "outputs_raw": {
-    "kits/archmen/build-manifest.json": "aad9ed6d3ceb3ea309616177683ed3ccc965eea8753f1e371c61b3def1098d85",
-    "kits/archmen/dist/archmen.html": "58b700cc43c369b5e87a5f2bedd839c601a1770cf94aa95f72f1c799d8c78ee2"
+    "kits/archmen/build-manifest.json": "f393516a4d734623cd32e0f93fa442f4061ef1cb8e170912648a0d9965209cab",
+    "kits/archmen/dist/archmen.html": "5102c08a3b770c86e661670700f4c6a6e439c935c87cddadd2271c03075d755a"
    }
   }
  }

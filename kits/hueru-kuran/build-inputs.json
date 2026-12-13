@@ -23,7 +23,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -339,14 +339,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/hueru-kuran/build-manifest.json": "5ddaa131565c11d22c3352755180bad590cb82985b01994b761a2c4e139b1eab",
-    "kits/hueru-kuran/dist/hueru-kuran.html": "3432c0e25f1c3343f4367ded5ad0a036880ab21def5011f8646e1ded25c553d2",
+    "kits/hueru-kuran/build-manifest.json": "fcaa06e6286a1208be34376ddba8985ecb74a4ff686f28a50d49546d0e525714",
+    "kits/hueru-kuran/dist/hueru-kuran.html": "07a25bcd75ee2151f3f2cffbaa0066ad46056a9dac08bc8988915a01872f8fdf",
     "kits/hueru-kuran/dist/hueru-kuran.tex.hueru-kuran-2.js": "25c5d1996c6ba12098ea91b8d01b96c99176355cabd2da7d5045fcdeda9fd699",
     "kits/hueru-kuran/dist/hueru-kuran.tex.hueru-kuran.js": "7c6eb67359ad1d3156a14627a06362f3d384afcdbfa78e09f94b39660c319085"
    },
    "outputs_raw": {
-    "kits/hueru-kuran/build-manifest.json": "5ddaa131565c11d22c3352755180bad590cb82985b01994b761a2c4e139b1eab",
-    "kits/hueru-kuran/dist/hueru-kuran.html": "3432c0e25f1c3343f4367ded5ad0a036880ab21def5011f8646e1ded25c553d2",
+    "kits/hueru-kuran/build-manifest.json": "fcaa06e6286a1208be34376ddba8985ecb74a4ff686f28a50d49546d0e525714",
+    "kits/hueru-kuran/dist/hueru-kuran.html": "07a25bcd75ee2151f3f2cffbaa0066ad46056a9dac08bc8988915a01872f8fdf",
     "kits/hueru-kuran/dist/hueru-kuran.tex.hueru-kuran-2.js": "25c5d1996c6ba12098ea91b8d01b96c99176355cabd2da7d5045fcdeda9fd699",
     "kits/hueru-kuran/dist/hueru-kuran.tex.hueru-kuran.js": "7c6eb67359ad1d3156a14627a06362f3d384afcdbfa78e09f94b39660c319085"
    }

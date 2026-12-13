@@ -91,7 +91,7 @@
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
     "core/catalog/krator-furniture-detail.js": "486e0ebf0c9910043764063e48046cf1e518a6d8a7d6814a13dca9af16d64507",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/city/10-city-core.js": "cad0879f60fa725f13caa30b6d7d749f92bb13e3ad765c81499436c18403d7b9",
     "core/city/12-city-index.js": "d68e32fa55f752a444d6b08353382477a8eca0a695fc099f3d5fd5475f1d46a2",
@@ -247,7 +247,7 @@
     "kits/catalog/krator-master-furniture-jobs.js": "598ea1c1eeeeb4c30206d397021a579b281399ba4bea85fdaf0060d6a433674d",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
     "kits/catalog/krator-master-furniture-tungang.js": "e91b5219dc08c0808d8487f3301affbe0de4f039d1868bf08eeb10ef50054a1a",
-    "kits/catalog/krator-master-furniture-xanadu.js": "38d2800f0d7f28fa8e229b76d9049032380b38c997602cac1921a563e9189511",
+    "kits/catalog/krator-master-furniture-xanadu.js": "fe2a832bece690064facb041ef2e0a6f30a442e4034d9d33ff6e94a87422d1b6",
     "kits/catalog/tex/abalone.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
     "kits/catalog/tex/abaloneSoft.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
     "kits/catalog/tex/adobe.albedo.webp": "ad7114a5c655c2d6eb7b42daf5dbdd307e3bd798684760bd457aa4fffdfdec37",
@@ -949,7 +949,7 @@
    "listed_by": "code",
    "outputs": {
     "settlements/blakhed/build-manifest.json": "4af5fad00361f0c670a7563de5ce8953c09e518382fc9af6d65c2e33570ada1c",
-    "settlements/blakhed/dist/blakhed.html": "6376cb789bb91cf463945bdaba122816e8ef5ac74893ead0029706c2183c9c54",
+    "settlements/blakhed/dist/blakhed.html": "ec132daea41d62a1ab8b01d3a75a55aef7c54385d181980fd7811c52b0ef7be3",
     "settlements/blakhed/dist/blakhed.tex.blakhed.js": "6e0f150be8f16a9101669460d982a3cdb825cbd188528014a4e99a1d8180693f",
     "settlements/blakhed/dist/blakhed.tex.catalog-furniture.js": "a0a62b0f6852601e8dd7abb8d1a0fdd06a03e519aeaa8f8e57baac2a7f093860",
     "settlements/blakhed/dist/blakhed.tex.dalab-2.js": "0aa5812648a25d805d149320707a66021d626e1fe7e077fd946ae46edcecd8d2",
@@ -962,7 +962,7 @@
    },
    "outputs_raw": {
     "settlements/blakhed/build-manifest.json": "4af5fad00361f0c670a7563de5ce8953c09e518382fc9af6d65c2e33570ada1c",
-    "settlements/blakhed/dist/blakhed.html": "6376cb789bb91cf463945bdaba122816e8ef5ac74893ead0029706c2183c9c54",
+    "settlements/blakhed/dist/blakhed.html": "ec132daea41d62a1ab8b01d3a75a55aef7c54385d181980fd7811c52b0ef7be3",
     "settlements/blakhed/dist/blakhed.tex.blakhed.js": "6e0f150be8f16a9101669460d982a3cdb825cbd188528014a4e99a1d8180693f",
     "settlements/blakhed/dist/blakhed.tex.catalog-furniture.js": "a0a62b0f6852601e8dd7abb8d1a0fdd06a03e519aeaa8f8e57baac2a7f093860",
     "settlements/blakhed/dist/blakhed.tex.dalab-2.js": "0aa5812648a25d805d149320707a66021d626e1fe7e077fd946ae46edcecd8d2",
@@ -981,7 +981,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -1160,16 +1160,16 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/blakhed/build-manifest-chapter.json": "3b605f6d8f1bc76e8ebe499122ddc5fc50d0228563577786785c00332209d62c",
+    "settlements/blakhed/build-manifest-chapter.json": "3e40aa9fb81df9d9a79ec43a06e241bee70040c899f4c22abc4841c0a918dca4",
     "settlements/blakhed/build-manifest.json": "4af5fad00361f0c670a7563de5ce8953c09e518382fc9af6d65c2e33570ada1c",
-    "settlements/blakhed/dist/blakhed-chapter.html": "a872430bb160f4d91bebd9119564de01ef0ce56e8a085c57356c02fd6a21ca07",
+    "settlements/blakhed/dist/blakhed-chapter.html": "92ab2de489bd267f7a918188651d0482306a488d05eb6ace110f57638e71fae1",
     "settlements/blakhed/dist/blakhed-chapter.tex.iziz-vernacular.js": "8484f41b5ad84bd578b13b4a113b607349413a96a4f030f5fa0437fb92a176c0",
     "settlements/blakhed/dist/blakhed-chapter.tex.tungang.js": "8adfe4a0d985a277a97879f50e2739e3724a065493c04dae596d45051e29b0cc"
    },
    "outputs_raw": {
-    "settlements/blakhed/build-manifest-chapter.json": "3b605f6d8f1bc76e8ebe499122ddc5fc50d0228563577786785c00332209d62c",
+    "settlements/blakhed/build-manifest-chapter.json": "3e40aa9fb81df9d9a79ec43a06e241bee70040c899f4c22abc4841c0a918dca4",
     "settlements/blakhed/build-manifest.json": "4af5fad00361f0c670a7563de5ce8953c09e518382fc9af6d65c2e33570ada1c",
-    "settlements/blakhed/dist/blakhed-chapter.html": "a872430bb160f4d91bebd9119564de01ef0ce56e8a085c57356c02fd6a21ca07",
+    "settlements/blakhed/dist/blakhed-chapter.html": "92ab2de489bd267f7a918188651d0482306a488d05eb6ace110f57638e71fae1",
     "settlements/blakhed/dist/blakhed-chapter.tex.iziz-vernacular.js": "8484f41b5ad84bd578b13b4a113b607349413a96a4f030f5fa0437fb92a176c0",
     "settlements/blakhed/dist/blakhed-chapter.tex.tungang.js": "8adfe4a0d985a277a97879f50e2739e3724a065493c04dae596d45051e29b0cc"
    }

@@ -23,7 +23,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -63,8 +63,8 @@
     "kits/catalog/krator-master-furniture-arms.js": "5d1f2ee60bcfc1db0bc4d7ad69bdcc1d66c157e7dd2171521207e139cbe71ab3",
     "kits/catalog/krator-master-furniture-generic-goods.js": "1436ca9a4c6d8556cb1c6e1647150f5ec7f80c8ab0ded0ba54638805b6c750de",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
-    "kits/catalog/krator-master-furniture-nomad.js": "94dde6433ce7166243814ef7cb2ef9a4296642c358e7c0478594db13a132b40b",
-    "kits/catalog/krator-master-furniture-zeijani.js": "407280d6f0bf33842c9d8114d1435d795d7659fc800f8298adb2bdc75feebf2f",
+    "kits/catalog/krator-master-furniture-nomad.js": "5eb35fa08481a49aa84660b34ae4ef2eeee62310d9f9fe4e3da789eee80fb3f6",
+    "kits/catalog/krator-master-furniture-zeijani.js": "c354e0b1331dc489554b4912ec138ca7b9c162a335333c4c5e5dbee29ca17bc2",
     "kits/interiors/adapters/runtime-adapter.js": "5958f459962e0bfd8dde8490ec1b0bca3697dd3c86f9697b1c083cfe5f206a57",
     "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
     "kits/interiors/sets/zeijani.js": "312a83ea72a7983153baa7da65d0bc116e1b28082d0c7514bb361076834ae14c",
@@ -300,14 +300,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/zeijani/build-manifest.json": "ac3d93daecabf694ad4c2301fbed07dd05d8ceda5ecc2d51c6ac68810a2180bb",
-    "kits/zeijani/dist/zeijani.html": "ea354c6d2d590be996a84060b02b3782bf0a08679a98994ecb8748ca2376a9f1",
+    "kits/zeijani/build-manifest.json": "f818d89de5f3125a6a24eb67f2d305eaffb7961b6947f899812219d28ecd621b",
+    "kits/zeijani/dist/zeijani.html": "663941bcb55f69d3fc31db41da989353b10201d3658315267be7079f6326bc3f",
     "kits/zeijani/dist/zeijani.tex.zeijani-2.js": "881e7a27f42349b5d442de90ce86cd9f4aa7fea57978a41474b1bca8c0ac7b05",
     "kits/zeijani/dist/zeijani.tex.zeijani.js": "0dc86061bed335851815799d84c9e7e5644f2fdab44311df7fc9d652f5c25816"
    },
    "outputs_raw": {
-    "kits/zeijani/build-manifest.json": "ac3d93daecabf694ad4c2301fbed07dd05d8ceda5ecc2d51c6ac68810a2180bb",
-    "kits/zeijani/dist/zeijani.html": "ea354c6d2d590be996a84060b02b3782bf0a08679a98994ecb8748ca2376a9f1",
+    "kits/zeijani/build-manifest.json": "f818d89de5f3125a6a24eb67f2d305eaffb7961b6947f899812219d28ecd621b",
+    "kits/zeijani/dist/zeijani.html": "663941bcb55f69d3fc31db41da989353b10201d3658315267be7079f6326bc3f",
     "kits/zeijani/dist/zeijani.tex.zeijani-2.js": "881e7a27f42349b5d442de90ce86cd9f4aa7fea57978a41474b1bca8c0ac7b05",
     "kits/zeijani/dist/zeijani.tex.zeijani.js": "0dc86061bed335851815799d84c9e7e5644f2fdab44311df7fc9d652f5c25816"
    }
@@ -334,7 +334,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -378,8 +378,8 @@
     "kits/catalog/krator-master-furniture-arms.js": "5d1f2ee60bcfc1db0bc4d7ad69bdcc1d66c157e7dd2171521207e139cbe71ab3",
     "kits/catalog/krator-master-furniture-generic-goods.js": "1436ca9a4c6d8556cb1c6e1647150f5ec7f80c8ab0ded0ba54638805b6c750de",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
-    "kits/catalog/krator-master-furniture-nomad.js": "94dde6433ce7166243814ef7cb2ef9a4296642c358e7c0478594db13a132b40b",
-    "kits/catalog/krator-master-furniture-zeijani.js": "407280d6f0bf33842c9d8114d1435d795d7659fc800f8298adb2bdc75feebf2f",
+    "kits/catalog/krator-master-furniture-nomad.js": "5eb35fa08481a49aa84660b34ae4ef2eeee62310d9f9fe4e3da789eee80fb3f6",
+    "kits/catalog/krator-master-furniture-zeijani.js": "c354e0b1331dc489554b4912ec138ca7b9c162a335333c4c5e5dbee29ca17bc2",
     "kits/interiors/adapters/runtime-adapter.js": "5958f459962e0bfd8dde8490ec1b0bca3697dd3c86f9697b1c083cfe5f206a57",
     "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
     "kits/interiors/sets/zeijani.js": "312a83ea72a7983153baa7da65d0bc116e1b28082d0c7514bb361076834ae14c",
@@ -622,12 +622,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/zeijani/dist/zeijani-modular.html": "cd90d85c78109fc88b15930ee8ca25240d66f82d3b0e2dfc63927af2bca21a11",
+    "kits/zeijani/dist/zeijani-modular.html": "36d2256849f62f45bed60583d7eaf325af4072beab6baf1c4afdb09d202a550c",
     "kits/zeijani/dist/zeijani.tex.zeijani-2.js": "881e7a27f42349b5d442de90ce86cd9f4aa7fea57978a41474b1bca8c0ac7b05",
     "kits/zeijani/dist/zeijani.tex.zeijani.js": "0dc86061bed335851815799d84c9e7e5644f2fdab44311df7fc9d652f5c25816"
    },
    "outputs_raw": {
-    "kits/zeijani/dist/zeijani-modular.html": "cd90d85c78109fc88b15930ee8ca25240d66f82d3b0e2dfc63927af2bca21a11",
+    "kits/zeijani/dist/zeijani-modular.html": "36d2256849f62f45bed60583d7eaf325af4072beab6baf1c4afdb09d202a550c",
     "kits/zeijani/dist/zeijani.tex.zeijani-2.js": "881e7a27f42349b5d442de90ce86cd9f4aa7fea57978a41474b1bca8c0ac7b05",
     "kits/zeijani/dist/zeijani.tex.zeijani.js": "0dc86061bed335851815799d84c9e7e5644f2fdab44311df7fc9d652f5c25816"
    }

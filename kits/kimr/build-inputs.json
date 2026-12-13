@@ -23,7 +23,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -103,12 +103,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/kimr/build-manifest.json": "5c1c10ea1fa06521bf3111b4c3ee355b0d65cd736b93ef2aad77112bae33fe59",
-    "kits/kimr/dist/kimr.html": "58473ce8d04176d2a403401ef1217aaf3163f270c40dfaf858215589adbf4793"
+    "kits/kimr/build-manifest.json": "e152bef2ec800508fee8e4283bc7b1ec95af1dcbf003a79e2894f3bb93743952",
+    "kits/kimr/dist/kimr.html": "e80f2192534bdff7ba26b9c67b310069c3f3cdd41bdf165c9a84e5ce5ef3dc5c"
    },
    "outputs_raw": {
-    "kits/kimr/build-manifest.json": "5c1c10ea1fa06521bf3111b4c3ee355b0d65cd736b93ef2aad77112bae33fe59",
-    "kits/kimr/dist/kimr.html": "58473ce8d04176d2a403401ef1217aaf3163f270c40dfaf858215589adbf4793"
+    "kits/kimr/build-manifest.json": "e152bef2ec800508fee8e4283bc7b1ec95af1dcbf003a79e2894f3bb93743952",
+    "kits/kimr/dist/kimr.html": "e80f2192534bdff7ba26b9c67b310069c3f3cdd41bdf165c9a84e5ce5ef3dc5c"
    }
   }
  }

@@ -33,7 +33,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/city/10-city-core.js": "cad0879f60fa725f13caa30b6d7d749f92bb13e3ad765c81499436c18403d7b9",
     "core/city/12-city-index.js": "d68e32fa55f752a444d6b08353382477a8eca0a695fc099f3d5fd5475f1d46a2",
@@ -178,7 +178,7 @@
     "kits/catalog/krator-master-furniture-post-apoc.js": "3c0e4921653baad9472be5a9f4480fc00252b49e8e2e98b16c322676e645c1da",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
     "kits/catalog/krator-master-furniture-scyvoi.js": "0a191e5787635fb652aac512b64c503ed8ce2e40d368b56cc53799689aa91e6e",
-    "kits/catalog/krator-master-furniture-voth.js": "164ec038c7f19b3e86a1a1871dddf29aa5e6e9cd6f5c25bc1032ae6ba881087b",
+    "kits/catalog/krator-master-furniture-voth.js": "88ec3c13c6a37259645093d47f8dbde492d4e434a312e4fe5e0641821d891e64",
     "kits/interiors/adapters/runtime-adapter.js": "5958f459962e0bfd8dde8490ec1b0bca3697dd3c86f9697b1c083cfe5f206a57",
     "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
     "kits/interiors/sets/post-apoc.js": "5ae5659c2f8d6de2992bf2d265c7d36735afb60aa5bb811b3a156aba2dd48c7f",
@@ -272,13 +272,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/drum/build-manifest.json": "aa4fb8b541c22bd8605789a4c3d0b51ec0d2607ce6751c1e2e088cff9ac5b59d",
-    "settlements/drum/dist/drum.html": "5a790ead32df6958a11212ea7dbcb18e23107b8eaa30e4cd3a174d9d461e5ee2",
+    "settlements/drum/build-manifest.json": "d70e95b626983d826c6c74fe6966f8a88b6f78c7ed6524a725ce5132d2aad700",
+    "settlements/drum/dist/drum.html": "612dee778f0b7ad43e90e9f1b526ec9d02d7e16e10b57d37aaacfcd7fa885f8f",
     "settlements/drum/dist/drum.tex.ancients.js": "4c44a66c25ecfe934ca7ee1a32e2c464641dae7cc4cefd991e0e5d30b7abd303"
    },
    "outputs_raw": {
-    "settlements/drum/build-manifest.json": "aa4fb8b541c22bd8605789a4c3d0b51ec0d2607ce6751c1e2e088cff9ac5b59d",
-    "settlements/drum/dist/drum.html": "5a790ead32df6958a11212ea7dbcb18e23107b8eaa30e4cd3a174d9d461e5ee2",
+    "settlements/drum/build-manifest.json": "d70e95b626983d826c6c74fe6966f8a88b6f78c7ed6524a725ce5132d2aad700",
+    "settlements/drum/dist/drum.html": "612dee778f0b7ad43e90e9f1b526ec9d02d7e16e10b57d37aaacfcd7fa885f8f",
     "settlements/drum/dist/drum.tex.ancients.js": "4c44a66c25ecfe934ca7ee1a32e2c464641dae7cc4cefd991e0e5d30b7abd303"
    }
   }

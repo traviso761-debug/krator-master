@@ -23,7 +23,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -94,7 +94,7 @@
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
     "kits/catalog/krator-master-furniture-sw-arcology.js": "02034df2f4e06e5f8d0151453d9c2007084979b2ad4c697fc7d7799b002b7e76",
     "kits/catalog/krator-master-furniture-yusar-wheel.js": "4227e2c9c4504794623e7527b0efd6fd77a47cbb29b7181a57f74a7fc2d33357",
-    "kits/catalog/krator-master-furniture.js": "09773ee896c9a5a9acd256dcf385c62a9e40e49e74f2b0d424749f10ee1905c2",
+    "kits/catalog/krator-master-furniture.js": "1be0415260a602adcc02461fa8b30c955aee0f524ec7eead113d2acdd31213d3",
     "kits/catalog/tex/abalone.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
     "kits/catalog/tex/abaloneSoft.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
     "kits/catalog/tex/adobe.albedo.webp": "ad7114a5c655c2d6eb7b42daf5dbdd307e3bd798684760bd457aa4fffdfdec37",
@@ -376,14 +376,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/yusar/build-manifest.json": "80ca9caf3926ffaec187f848368e27c924d44be9317cb6b27c8377f6cb0e6aab",
-    "kits/yusar/dist/yusar.html": "c07db0dfbd60f875f1358bf430522275c1e95fe16b47f34b3c6c794d134c10e4",
+    "kits/yusar/build-manifest.json": "736179e6ea3f2277d9ffe323923c44a1d43f41703ea08cc8d10e503b7ae083ba",
+    "kits/yusar/dist/yusar.html": "fb1761552da9a04f2ea34ecf3012cb7386609512468600511310a8e54d465206",
     "kits/yusar/dist/yusar.tex.yusar-2.js": "1f082ae4b6cc507096d010c89a610150099651b1299b9334829ee5d961f1c8cd",
     "kits/yusar/dist/yusar.tex.yusar.js": "f7c88bc69e6cc12c9f2f5d7429d5afbd08ef5e34f025296cfb976c99826b4cf5"
    },
    "outputs_raw": {
-    "kits/yusar/build-manifest.json": "80ca9caf3926ffaec187f848368e27c924d44be9317cb6b27c8377f6cb0e6aab",
-    "kits/yusar/dist/yusar.html": "c07db0dfbd60f875f1358bf430522275c1e95fe16b47f34b3c6c794d134c10e4",
+    "kits/yusar/build-manifest.json": "736179e6ea3f2277d9ffe323923c44a1d43f41703ea08cc8d10e503b7ae083ba",
+    "kits/yusar/dist/yusar.html": "fb1761552da9a04f2ea34ecf3012cb7386609512468600511310a8e54d465206",
     "kits/yusar/dist/yusar.tex.yusar-2.js": "1f082ae4b6cc507096d010c89a610150099651b1299b9334829ee5d961f1c8cd",
     "kits/yusar/dist/yusar.tex.yusar.js": "f7c88bc69e6cc12c9f2f5d7429d5afbd08ef5e34f025296cfb976c99826b4cf5"
    }

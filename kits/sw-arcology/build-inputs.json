@@ -6,7 +6,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -150,12 +150,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/sw-arcology/build-manifest.json": "16d1168f711d98baf8ab9f3a562ced28b129cb1b7e85ddcdbd341a279d0902d8",
-    "kits/sw-arcology/dist/sw-arcology.html": "c476674ce775f69d4657442e67d5dad0b15e4b2d6c1aed5a06e8bd996ebb0dde"
+    "kits/sw-arcology/build-manifest.json": "0e534cd5421fb5b887a5564bb07e55c09064d7562fb8b5ec91bcee86971955f6",
+    "kits/sw-arcology/dist/sw-arcology.html": "6a2dcb4ea7591e7903b6518091d1724a2413a7e5c287597df2d2ce0240d39030"
    },
    "outputs_raw": {
-    "kits/sw-arcology/build-manifest.json": "16d1168f711d98baf8ab9f3a562ced28b129cb1b7e85ddcdbd341a279d0902d8",
-    "kits/sw-arcology/dist/sw-arcology.html": "c476674ce775f69d4657442e67d5dad0b15e4b2d6c1aed5a06e8bd996ebb0dde"
+    "kits/sw-arcology/build-manifest.json": "0e534cd5421fb5b887a5564bb07e55c09064d7562fb8b5ec91bcee86971955f6",
+    "kits/sw-arcology/dist/sw-arcology.html": "6a2dcb4ea7591e7903b6518091d1724a2413a7e5c287597df2d2ce0240d39030"
    }
   }
  }

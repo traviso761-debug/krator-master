@@ -23,7 +23,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -84,7 +84,7 @@
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
     "kits/catalog/krator-master-furniture-post-apoc.js": "3c0e4921653baad9472be5a9f4480fc00252b49e8e2e98b16c322676e645c1da",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
-    "kits/catalog/krator-master-furniture.js": "09773ee896c9a5a9acd256dcf385c62a9e40e49e74f2b0d424749f10ee1905c2",
+    "kits/catalog/krator-master-furniture.js": "1be0415260a602adcc02461fa8b30c955aee0f524ec7eead113d2acdd31213d3",
     "kits/interiors/adapters/runtime-adapter.js": "5958f459962e0bfd8dde8490ec1b0bca3697dd3c86f9697b1c083cfe5f206a57",
     "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
     "kits/interiors/sets/noahs-regret.js": "d1b9e238f14d0447021b9545b967770a082dd088252a5153541e090e61d0f2d9",
@@ -250,12 +250,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/noahs-regret/build-manifest.json": "27148f226d32b7224a8a922280c7bf50be9580cb3642cb420c933b01cafbaf80",
-    "settlements/noahs-regret/dist/noahs-regret.html": "d93790ab370ccfdd17cc13a970c754f64b341398491330e09de74369024cca54"
+    "settlements/noahs-regret/build-manifest.json": "2b877c7aa8a6009ce72c465478c79899cd23c8e8c282cd31edaeba72a498174c",
+    "settlements/noahs-regret/dist/noahs-regret.html": "8fdfd8fb64972a1e2099c4ea902614e5d7e91dfea3fba34736aec52e8f736c6a"
    },
    "outputs_raw": {
-    "settlements/noahs-regret/build-manifest.json": "27148f226d32b7224a8a922280c7bf50be9580cb3642cb420c933b01cafbaf80",
-    "settlements/noahs-regret/dist/noahs-regret.html": "d93790ab370ccfdd17cc13a970c754f64b341398491330e09de74369024cca54"
+    "settlements/noahs-regret/build-manifest.json": "2b877c7aa8a6009ce72c465478c79899cd23c8e8c282cd31edaeba72a498174c",
+    "settlements/noahs-regret/dist/noahs-regret.html": "8fdfd8fb64972a1e2099c4ea902614e5d7e91dfea3fba34736aec52e8f736c6a"
    }
   }
  }

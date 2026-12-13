@@ -9,7 +9,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -44,10 +44,10 @@
     "kits/catalog/krator-master-furniture-eastabyss.js": "c954ea72a5a724eda8543e81d2d49a6aed07bbc58e3e4ee7953c187e7a1fa5f1",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
     "kits/catalog/krator-master-furniture-jobs.js": "598ea1c1eeeeb4c30206d397021a579b281399ba4bea85fdaf0060d6a433674d",
-    "kits/catalog/krator-master-furniture-nomad.js": "94dde6433ce7166243814ef7cb2ef9a4296642c358e7c0478594db13a132b40b",
+    "kits/catalog/krator-master-furniture-nomad.js": "5eb35fa08481a49aa84660b34ae4ef2eeee62310d9f9fe4e3da789eee80fb3f6",
     "kits/catalog/krator-master-furniture-reedlake.js": "8bf9bd8e075bbd7ec3f265f870949546a3316fed95ab1e6822c350b3ee5d0fb2",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
-    "kits/catalog/krator-master-furniture.js": "09773ee896c9a5a9acd256dcf385c62a9e40e49e74f2b0d424749f10ee1905c2",
+    "kits/catalog/krator-master-furniture.js": "1be0415260a602adcc02461fa8b30c955aee0f524ec7eead113d2acdd31213d3",
     "kits/eastern-abyssal/PORT.md": "a90a71d3f5e0bfe3cf1175fc5c08d03193df20a84480f55453beed9be9c6ec12",
     "kits/eastern-abyssal/abysskit.py": "387c3f94d0357507f146155daa51ab86d102da49f665b3e19417166e71bf62e4",
     "kits/eastern-abyssal/build.py": "7528ead94b288adacbde66cfba90fb936ba1ded5d7573c1e946469759a2fc233",
@@ -198,13 +198,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/eastern-abyssal/build-manifest.json": "f4e7f3c85a8ce5831e37bbfefa4e2220e5e4ef67ad62ed1224759a14d2fafada",
-    "kits/eastern-abyssal/dist/eastern-abyssal.html": "789e0bc89653fce2cdea95a2aa90d84d3bb075b0c7f61bc9e4a14c448e9309cd",
+    "kits/eastern-abyssal/build-manifest.json": "e7c7cd016d0902050a2501a3b7cc78d1aa986b41fd1e5c12bccbbdc81471275d",
+    "kits/eastern-abyssal/dist/eastern-abyssal.html": "eda3da5dcf7d2f0c1ffbbc797f3e90b22ff57fc728fedc1b70f1443706e43523",
     "kits/eastern-abyssal/dist/eastern-abyssal.tex.locus.js": "62f14adbe9d2fcb1af99e6e72a51e2e87f28d01496f9cd6b2025841083965741"
    },
    "outputs_raw": {
-    "kits/eastern-abyssal/build-manifest.json": "f4e7f3c85a8ce5831e37bbfefa4e2220e5e4ef67ad62ed1224759a14d2fafada",
-    "kits/eastern-abyssal/dist/eastern-abyssal.html": "789e0bc89653fce2cdea95a2aa90d84d3bb075b0c7f61bc9e4a14c448e9309cd",
+    "kits/eastern-abyssal/build-manifest.json": "e7c7cd016d0902050a2501a3b7cc78d1aa986b41fd1e5c12bccbbdc81471275d",
+    "kits/eastern-abyssal/dist/eastern-abyssal.html": "eda3da5dcf7d2f0c1ffbbc797f3e90b22ff57fc728fedc1b70f1443706e43523",
     "kits/eastern-abyssal/dist/eastern-abyssal.tex.locus.js": "62f14adbe9d2fcb1af99e6e72a51e2e87f28d01496f9cd6b2025841083965741"
    }
   }

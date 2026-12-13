@@ -37,7 +37,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/city/10-city-core.js": "cad0879f60fa725f13caa30b6d7d749f92bb13e3ad765c81499436c18403d7b9",
     "core/city/12-city-index.js": "d68e32fa55f752a444d6b08353382477a8eca0a695fc099f3d5fd5475f1d46a2",
@@ -147,9 +147,9 @@
     "kits/eternian/src/38-et-alt.js": "b93f5b757e9f4ed21a935113801a751dcc4877766a5853a01288b2cd1c87e1c9",
     "kits/eternian/src/40-et-kit.js": "ea432fd52657dd55ab72eff0d7d1a10794756c38862567722dada3a90dc4b1e7",
     "kits/eternian/src/41-et-profile.js": "66e71c5591748a211658d92d2a3de9e6bbe9704b1f0ec57790a963c8e28549a2",
-    "kits/eternian/src/42-et-head.js": "75361d8c272d9f01de1c1e97dba5135109e4167d8297b493bd7c989ea4a9c933",
+    "kits/eternian/src/42-et-head.js": "545af38765983f6b738f36d5ad0a9c4dfca9fab659975888841cbfdacae7ff87",
     "kits/eternian/src/42b-et-head-cast.js": "318fa738cedd7821f3b9b2f73f824a50d96881fec68db0cd4d00754a99c6aa5a",
-    "kits/eternian/src/43-et-statue.js": "edc67a948664ebc909916b37a5893c2a86ac1c7728605f58b56e4dca56bfc8d6",
+    "kits/eternian/src/43-et-statue.js": "a2d942b4ddd2cf5568ef49eec9d14c3d1a28de8854e5d73d3b0e2c5cae07dce4",
     "kits/eternian/src/43b-et-statue-cast.js": "b98f2a78e9ab689a279f7fa825eb25a69f772b6651a3e8d032f8420f2b3368c5",
     "kits/eternian/src/44-et-roof.js": "13341bf6e89fe2d2add8348900c6130e690acc3f791c8e16a1202aa04f74d5ea",
     "kits/eternian/src/45-et-samples.js": "34e0f923dc96490161317d8ecd6b8a2eb09aec768f0c611bfec24acea93cb9ac",
@@ -384,14 +384,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/eternian-canal/build-manifest.json": "c5e8c8b60cb4e228d679af7a7201ee8c0a5382ae97c1044ab335d9847edbe3e8",
-    "settlements/eternian-canal/dist/eternian-canal.html": "04841c4e3f390d7442e943dc04db530dca6a9c70de8def54a851fa4401322370",
+    "settlements/eternian-canal/build-manifest.json": "20ac4f95747e9719a9030c613a25512d70b9f2794951fe7dab3829b82ba017b4",
+    "settlements/eternian-canal/dist/eternian-canal.html": "904a00e7a59a1c8214298e27b88322922a9bc635f9a56d91f4d92aea67dc4cd4",
     "settlements/eternian-canal/dist/eternian-canal.tex.eternian-2.js": "30d78cc28a123e001a9b2c3bac2bab7df5559a9cc7ab8b74401acd5540e3d16b",
     "settlements/eternian-canal/dist/eternian-canal.tex.eternian.js": "cdec5b70798ed187486c72dda240cc840619139a97df103574267f0dde0f486d"
    },
    "outputs_raw": {
-    "settlements/eternian-canal/build-manifest.json": "c5e8c8b60cb4e228d679af7a7201ee8c0a5382ae97c1044ab335d9847edbe3e8",
-    "settlements/eternian-canal/dist/eternian-canal.html": "04841c4e3f390d7442e943dc04db530dca6a9c70de8def54a851fa4401322370",
+    "settlements/eternian-canal/build-manifest.json": "20ac4f95747e9719a9030c613a25512d70b9f2794951fe7dab3829b82ba017b4",
+    "settlements/eternian-canal/dist/eternian-canal.html": "904a00e7a59a1c8214298e27b88322922a9bc635f9a56d91f4d92aea67dc4cd4",
     "settlements/eternian-canal/dist/eternian-canal.tex.eternian-2.js": "30d78cc28a123e001a9b2c3bac2bab7df5559a9cc7ab8b74401acd5540e3d16b",
     "settlements/eternian-canal/dist/eternian-canal.tex.eternian.js": "cdec5b70798ed187486c72dda240cc840619139a97df103574267f0dde0f486d"
    }

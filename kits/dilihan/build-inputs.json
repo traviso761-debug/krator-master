@@ -208,7 +208,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -478,16 +478,16 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/dilihan/build-manifest-frontier.json": "3bae7a94cc74691e8a0b3597802417f7a3e47434da51cf796f09e61cd28a21d0",
+    "kits/dilihan/build-manifest-frontier.json": "0a5f3d227e915b08e1db5ce4aada2716a68587048b7399ed155cd4aa93a9d7ac",
     "kits/dilihan/build-manifest.json": "dc0cea61c808abfa38e41c73820dbbdc5bfe85513f3d5b2630c6d311b6bfc1ff",
-    "kits/dilihan/dist/dilihan-frontier.html": "94d5dcd1664bb1b3607a9a9adfd828e7fd59a9d193f1c29bd7d9d59fb1866302",
+    "kits/dilihan/dist/dilihan-frontier.html": "9c50f12dd6fae1636842559f932b1a080a0a9255e8fd2bb7244e43095a629c06",
     "kits/dilihan/dist/dilihan-frontier.tex.dilihan.js": "275951a5324029b748ca3af3a4150180eb9ad27e46902df8c4aeb87d927c9cb2",
     "kits/dilihan/dist/dilihan-frontier.tex.northbasin.js": "f153afc2b53d5121cf17505aed52035b64aaf66e536cd821812de578aa27da09"
    },
    "outputs_raw": {
-    "kits/dilihan/build-manifest-frontier.json": "3bae7a94cc74691e8a0b3597802417f7a3e47434da51cf796f09e61cd28a21d0",
+    "kits/dilihan/build-manifest-frontier.json": "0a5f3d227e915b08e1db5ce4aada2716a68587048b7399ed155cd4aa93a9d7ac",
     "kits/dilihan/build-manifest.json": "dc0cea61c808abfa38e41c73820dbbdc5bfe85513f3d5b2630c6d311b6bfc1ff",
-    "kits/dilihan/dist/dilihan-frontier.html": "94d5dcd1664bb1b3607a9a9adfd828e7fd59a9d193f1c29bd7d9d59fb1866302",
+    "kits/dilihan/dist/dilihan-frontier.html": "9c50f12dd6fae1636842559f932b1a080a0a9255e8fd2bb7244e43095a629c06",
     "kits/dilihan/dist/dilihan-frontier.tex.dilihan.js": "275951a5324029b748ca3af3a4150180eb9ad27e46902df8c4aeb87d927c9cb2",
     "kits/dilihan/dist/dilihan-frontier.tex.northbasin.js": "f153afc2b53d5121cf17505aed52035b64aaf66e536cd821812de578aa27da09"
    }
@@ -499,7 +499,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -728,15 +728,15 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/dilihan/build-manifest-halls.json": "43f41fc952f8d4e0dfd05d17aa75b255afcec86d7139b38fc83ecb84dd2902ef",
+    "kits/dilihan/build-manifest-halls.json": "d73ad92e3b0d2586a68b14b8fd3b17fc0a806fb15fe679cc477c6d6de01d956f",
     "kits/dilihan/build-manifest.json": "dc0cea61c808abfa38e41c73820dbbdc5bfe85513f3d5b2630c6d311b6bfc1ff",
-    "kits/dilihan/dist/dilihan-halls.html": "017d655db10c36fa9f9f807832cb7c75dcbc2f2acc4607d4f1ef8cfce08e04a5",
+    "kits/dilihan/dist/dilihan-halls.html": "92db90960b3ee7c24434ea5cfc5aae50d857f16eb4abdbd86901b6724c31954f",
     "kits/dilihan/dist/dilihan-halls.tex.dilihan.js": "c8419d51678f413059439ec12921a6e86f9f8624ae5ca934788996d9142e89a1"
    },
    "outputs_raw": {
-    "kits/dilihan/build-manifest-halls.json": "43f41fc952f8d4e0dfd05d17aa75b255afcec86d7139b38fc83ecb84dd2902ef",
+    "kits/dilihan/build-manifest-halls.json": "d73ad92e3b0d2586a68b14b8fd3b17fc0a806fb15fe679cc477c6d6de01d956f",
     "kits/dilihan/build-manifest.json": "dc0cea61c808abfa38e41c73820dbbdc5bfe85513f3d5b2630c6d311b6bfc1ff",
-    "kits/dilihan/dist/dilihan-halls.html": "017d655db10c36fa9f9f807832cb7c75dcbc2f2acc4607d4f1ef8cfce08e04a5",
+    "kits/dilihan/dist/dilihan-halls.html": "92db90960b3ee7c24434ea5cfc5aae50d857f16eb4abdbd86901b6724c31954f",
     "kits/dilihan/dist/dilihan-halls.tex.dilihan.js": "c8419d51678f413059439ec12921a6e86f9f8624ae5ca934788996d9142e89a1"
    }
   }

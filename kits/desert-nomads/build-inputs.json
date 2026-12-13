@@ -23,7 +23,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -75,7 +75,7 @@
     "kits/catalog/krator-master-furniture-eastabyss.js": "c954ea72a5a724eda8543e81d2d49a6aed07bbc58e3e4ee7953c187e7a1fa5f1",
     "kits/catalog/krator-master-furniture-generic-goods.js": "1436ca9a4c6d8556cb1c6e1647150f5ec7f80c8ab0ded0ba54638805b6c750de",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
-    "kits/catalog/krator-master-furniture-nomad.js": "94dde6433ce7166243814ef7cb2ef9a4296642c358e7c0478594db13a132b40b",
+    "kits/catalog/krator-master-furniture-nomad.js": "5eb35fa08481a49aa84660b34ae4ef2eeee62310d9f9fe4e3da789eee80fb3f6",
     "kits/desert-nomads/KNOWN_ISSUES.md": "2ad89a466ca23249b6dda7bd25ed0874fa95ab751e1aba2ab398e8644c15adb3",
     "kits/desert-nomads/PORT.md": "8595d770885df1e682020fd347feb99f070f413779582f3c9cb4815ffa3b1cb5",
     "kits/desert-nomads/build.py": "7e12d355efa91c0e5442147344245b4f17e3509b3a3d148855858452a56fd904",
@@ -233,14 +233,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/desert-nomads/build-manifest.json": "7835ebad68ed9839eb062fc148e0cdebd9e58125bd2d66a2918598fb8676ff57",
-    "kits/desert-nomads/dist/desert-nomads.html": "923e4b74677ae9c27c6ab6b0c855f3f2d70e0a29b52b63f49da840279158f9c1",
+    "kits/desert-nomads/build-manifest.json": "9d5dfaaa485e339025e0ed075948086eb088775b1848177f41f2b0af5a3d8677",
+    "kits/desert-nomads/dist/desert-nomads.html": "8c9e44469ee08feaaf6b24b1b39ed4f72845ebe7bdb3c1a1d19f8019855757f9",
     "kits/desert-nomads/dist/desert-nomads.tex.desert-nomads-2.js": "a664b053bf38f90789fd406ec525e23077935e611e384cc3e576f5aaa82b305b",
     "kits/desert-nomads/dist/desert-nomads.tex.desert-nomads.js": "f71e36ce9ab059ad56fb2de999dd0191c40aec36b1671524e2798675e1b3ad2a"
    },
    "outputs_raw": {
-    "kits/desert-nomads/build-manifest.json": "7835ebad68ed9839eb062fc148e0cdebd9e58125bd2d66a2918598fb8676ff57",
-    "kits/desert-nomads/dist/desert-nomads.html": "923e4b74677ae9c27c6ab6b0c855f3f2d70e0a29b52b63f49da840279158f9c1",
+    "kits/desert-nomads/build-manifest.json": "9d5dfaaa485e339025e0ed075948086eb088775b1848177f41f2b0af5a3d8677",
+    "kits/desert-nomads/dist/desert-nomads.html": "8c9e44469ee08feaaf6b24b1b39ed4f72845ebe7bdb3c1a1d19f8019855757f9",
     "kits/desert-nomads/dist/desert-nomads.tex.desert-nomads-2.js": "a664b053bf38f90789fd406ec525e23077935e611e384cc3e576f5aaa82b305b",
     "kits/desert-nomads/dist/desert-nomads.tex.desert-nomads.js": "f71e36ce9ab059ad56fb2de999dd0191c40aec36b1671524e2798675e1b3ad2a"
    }

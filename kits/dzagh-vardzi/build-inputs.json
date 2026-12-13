@@ -23,7 +23,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -298,13 +298,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/dzagh-vardzi/build-manifest.json": "b06e40e99e7abd87f642d024cc230ce70884a843b12b8f99325ae1d0ff19aa01",
-    "kits/dzagh-vardzi/dist/dzagh-vardzi.html": "61c5de89930b095e740d03cfe29a0b701bf45cdc257c90e8e6010cbca20c99fc",
+    "kits/dzagh-vardzi/build-manifest.json": "2a82e104d5fdf700b56cdc7b11b79531954dd2c161754167949b16d240a74710",
+    "kits/dzagh-vardzi/dist/dzagh-vardzi.html": "d8387e936ca363b7388048e1cacac92621831a44f368f7ee60fc0a3a7d0458e1",
     "kits/dzagh-vardzi/dist/dzagh-vardzi.tex.dzagh-vardzi.js": "c73c775e591e06e776c0da0081ea0f84e43ebbb21d9b502be2dbf2356177cdde"
    },
    "outputs_raw": {
-    "kits/dzagh-vardzi/build-manifest.json": "b06e40e99e7abd87f642d024cc230ce70884a843b12b8f99325ae1d0ff19aa01",
-    "kits/dzagh-vardzi/dist/dzagh-vardzi.html": "61c5de89930b095e740d03cfe29a0b701bf45cdc257c90e8e6010cbca20c99fc",
+    "kits/dzagh-vardzi/build-manifest.json": "2a82e104d5fdf700b56cdc7b11b79531954dd2c161754167949b16d240a74710",
+    "kits/dzagh-vardzi/dist/dzagh-vardzi.html": "d8387e936ca363b7388048e1cacac92621831a44f368f7ee60fc0a3a7d0458e1",
     "kits/dzagh-vardzi/dist/dzagh-vardzi.tex.dzagh-vardzi.js": "c73c775e591e06e776c0da0081ea0f84e43ebbb21d9b502be2dbf2356177cdde"
    }
   },
@@ -330,7 +330,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -604,11 +604,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/dzagh-vardzi/dist/dzagh-vardzi-village.html": "9f10356e23b8d64469fcd5ad67f8b77d6ab12092fd47bf1c73887a3341accf5a",
+    "kits/dzagh-vardzi/dist/dzagh-vardzi-village.html": "1199e93c7cb15e72b469d4f6958fa7c39c906dd95aaa8b2eae1c3d9f252892ea",
     "kits/dzagh-vardzi/dist/dzagh-vardzi-village.tex.dzagh-vardzi.js": "72e3aeb0dd8245a6847e1250e20715a852a6ef850026af6ce5520d6bd0e02c2b"
    },
    "outputs_raw": {
-    "kits/dzagh-vardzi/dist/dzagh-vardzi-village.html": "9f10356e23b8d64469fcd5ad67f8b77d6ab12092fd47bf1c73887a3341accf5a",
+    "kits/dzagh-vardzi/dist/dzagh-vardzi-village.html": "1199e93c7cb15e72b469d4f6958fa7c39c906dd95aaa8b2eae1c3d9f252892ea",
     "kits/dzagh-vardzi/dist/dzagh-vardzi-village.tex.dzagh-vardzi.js": "72e3aeb0dd8245a6847e1250e20715a852a6ef850026af6ce5520d6bd0e02c2b"
    }
   }

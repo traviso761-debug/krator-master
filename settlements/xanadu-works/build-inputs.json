@@ -8,7 +8,7 @@
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
     "core/catalog/krator-furniture-detail.js": "486e0ebf0c9910043764063e48046cf1e518a6d8a7d6814a13dca9af16d64507",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/city/33-city-strategies.js": "e81fc5c2721cb9b75f28313c61fb215f18179f292b2a35880607c596c1d6afe9",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
@@ -77,7 +77,7 @@
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
     "kits/catalog/krator-master-furniture-iziz.js": "7aee90abf72273aacd5cc3f13edf9c42eadd65a5c732e613beec50b1e8812743",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
-    "kits/catalog/krator-master-furniture-xanadu.js": "38d2800f0d7f28fa8e229b76d9049032380b38c997602cac1921a563e9189511",
+    "kits/catalog/krator-master-furniture-xanadu.js": "fe2a832bece690064facb041ef2e0a6f30a442e4034d9d33ff6e94a87422d1b6",
     "kits/catalog/tex/abalone.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
     "kits/catalog/tex/abaloneSoft.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
     "kits/catalog/tex/adobe.albedo.webp": "ad7114a5c655c2d6eb7b42daf5dbdd307e3bd798684760bd457aa4fffdfdec37",
@@ -518,14 +518,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/xanadu-works/build-manifest-works.json": "b4df520c1c131494462b8302de29565fa1f51cfbf74cfccc376051b7878da5a8",
-    "settlements/xanadu-works/dist/xanadu-works.html": "90a38f0b111aaff537ec60b6cc0fc64ac1272e4a03287137d364e8eff64890b4",
+    "settlements/xanadu-works/build-manifest-works.json": "008a19522400ba854dd60a240b60d21508c674c10610446d1e67e59c86fd29ef",
+    "settlements/xanadu-works/dist/xanadu-works.html": "660e110186e0cdf31cf565d7f3b0038df6533db5f947204bf0870ffd459df985",
     "settlements/xanadu-works/dist/xanadu-works.tex.tungang.js": "3a969b9cceb30d780d57f9cb6657eb4d19a938af9c4289e220a6d264d26c0f18",
     "settlements/xanadu-works/dist/xanadu-works.tex.xanadu.js": "5326556a12fa487f2c23c4f375ca1a06c8db449b28f632263008c48e61b0526f"
    },
    "outputs_raw": {
-    "settlements/xanadu-works/build-manifest-works.json": "b4df520c1c131494462b8302de29565fa1f51cfbf74cfccc376051b7878da5a8",
-    "settlements/xanadu-works/dist/xanadu-works.html": "90a38f0b111aaff537ec60b6cc0fc64ac1272e4a03287137d364e8eff64890b4",
+    "settlements/xanadu-works/build-manifest-works.json": "008a19522400ba854dd60a240b60d21508c674c10610446d1e67e59c86fd29ef",
+    "settlements/xanadu-works/dist/xanadu-works.html": "660e110186e0cdf31cf565d7f3b0038df6533db5f947204bf0870ffd459df985",
     "settlements/xanadu-works/dist/xanadu-works.tex.tungang.js": "3a969b9cceb30d780d57f9cb6657eb4d19a938af9c4289e220a6d264d26c0f18",
     "settlements/xanadu-works/dist/xanadu-works.tex.xanadu.js": "5326556a12fa487f2c23c4f375ca1a06c8db449b28f632263008c48e61b0526f"
    }

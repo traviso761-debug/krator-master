@@ -23,7 +23,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -308,14 +308,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/shore-kin/build-manifest.json": "56b9d12a6e84bc7f289e1c4a984fc9348d3bfb57eeef51271fcd44164fa5b080",
-    "kits/shore-kin/dist/shore-kin.html": "39c95391ea187edbfefe7c99eb98f4f680bd84b6dc82e8c93b05e9d6c1426b01",
+    "kits/shore-kin/build-manifest.json": "4a85b87532df86b3ae9afe26e0eb18dd0af58da01466fe6c6e60c8684071900b",
+    "kits/shore-kin/dist/shore-kin.html": "128ea3b97a1bee9d99a2620390ad06aa25f337616dd9b6c500b73c7d163d8a19",
     "kits/shore-kin/dist/shore-kin.tex.shore-kin-2.js": "5c70b98dbc033c33918b5152cd7c874f540f97d70870d47b444334b46649d45a",
     "kits/shore-kin/dist/shore-kin.tex.shore-kin.js": "cdcbfae7333737803c195ef03072bc5e6233fa6cc78b939c1834b9eaa2731bfa"
    },
    "outputs_raw": {
-    "kits/shore-kin/build-manifest.json": "56b9d12a6e84bc7f289e1c4a984fc9348d3bfb57eeef51271fcd44164fa5b080",
-    "kits/shore-kin/dist/shore-kin.html": "39c95391ea187edbfefe7c99eb98f4f680bd84b6dc82e8c93b05e9d6c1426b01",
+    "kits/shore-kin/build-manifest.json": "4a85b87532df86b3ae9afe26e0eb18dd0af58da01466fe6c6e60c8684071900b",
+    "kits/shore-kin/dist/shore-kin.html": "128ea3b97a1bee9d99a2620390ad06aa25f337616dd9b6c500b73c7d163d8a19",
     "kits/shore-kin/dist/shore-kin.tex.shore-kin-2.js": "5c70b98dbc033c33918b5152cd7c874f540f97d70870d47b444334b46649d45a",
     "kits/shore-kin/dist/shore-kin.tex.shore-kin.js": "cdcbfae7333737803c195ef03072bc5e6233fa6cc78b939c1834b9eaa2731bfa"
    }

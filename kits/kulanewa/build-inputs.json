@@ -23,7 +23,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -295,14 +295,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/kulanewa/build-manifest.json": "e7d93c0852c5ebe41fef759107a2304c84e0963266e44984f54121de72c783dc",
-    "kits/kulanewa/dist/kulanewa.html": "354dc83708177ee01387d0f78fc064203783d026212aa2609dea45a7d0a8ada8",
+    "kits/kulanewa/build-manifest.json": "98137084dee24c3e17e060a97a38348c403c62d3c75fd809d191fd05ccd8caa3",
+    "kits/kulanewa/dist/kulanewa.html": "142d750c9a8440e022cc66edcc0041f5d11a1df99e160874e96f688cc137fc93",
     "kits/kulanewa/dist/kulanewa.tex.kulanewa-2.js": "67b6169d081078736945b9012d90deaf6dd52c5425a7bb43ccc3c0e60c60453b",
     "kits/kulanewa/dist/kulanewa.tex.kulanewa.js": "7d571d66b63864b40aca4b4780674de0a08637e103ede1045f2209eac2f28ccb"
    },
    "outputs_raw": {
-    "kits/kulanewa/build-manifest.json": "e7d93c0852c5ebe41fef759107a2304c84e0963266e44984f54121de72c783dc",
-    "kits/kulanewa/dist/kulanewa.html": "354dc83708177ee01387d0f78fc064203783d026212aa2609dea45a7d0a8ada8",
+    "kits/kulanewa/build-manifest.json": "98137084dee24c3e17e060a97a38348c403c62d3c75fd809d191fd05ccd8caa3",
+    "kits/kulanewa/dist/kulanewa.html": "142d750c9a8440e022cc66edcc0041f5d11a1df99e160874e96f688cc137fc93",
     "kits/kulanewa/dist/kulanewa.tex.kulanewa-2.js": "67b6169d081078736945b9012d90deaf6dd52c5425a7bb43ccc3c0e60c60453b",
     "kits/kulanewa/dist/kulanewa.tex.kulanewa.js": "7d571d66b63864b40aca4b4780674de0a08637e103ede1045f2209eac2f28ccb"
    }

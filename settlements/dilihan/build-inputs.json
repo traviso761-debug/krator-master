@@ -55,7 +55,7 @@
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
     "core/catalog/krator-furniture-detail.js": "486e0ebf0c9910043764063e48046cf1e518a6d8a7d6814a13dca9af16d64507",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/city/10-city-core.js": "cad0879f60fa725f13caa30b6d7d749f92bb13e3ad765c81499436c18403d7b9",
     "core/city/12-city-index.js": "d68e32fa55f752a444d6b08353382477a8eca0a695fc099f3d5fd5475f1d46a2",
@@ -406,7 +406,7 @@
     "settlements/jimjam/src/76-jj-military.js": "a26cadea294d5a25b09ae70c1f625c77646523f8344a18af77f40e7d37ac87a9",
     "settlements/jimjam/src/77-jj-agri.js": "cdac2663ab2475ac81cb7a4c676fa0325e462ff5b3c83d09c151f89aeea125e7",
     "settlements/jimjam/src/78-jj-trades.js": "e80e41d9b17b6977010f33472da518cbb4a12ea32e427c1ce980e4e73d54cf45",
-    "settlements/jimjam/src/84-jj-furniture.js": "06871ef67c6b0dfd0891c90c1d9c2eb741aaaeb5ec4d0c8148230312d992f652",
+    "settlements/jimjam/src/84-jj-furniture.js": "cd12fbb48383ac8d5cb9e3e2c6f2383a7c9456a6d8593a509783b7dca5b9943f",
     "settlements/jimjam/tex/bandBrick.albedo.webp": "0569d6b21c48835dc0514ea0f2bf93626866023863c2a3cac36eebc83df3322a",
     "settlements/jimjam/tex/bandBrick.normal.webp": "82af18730c7c04e371426aa51ba168f8bef1fd60b9e9b04384c7e6cba9cba49f",
     "settlements/jimjam/tex/bandBrick.rough.webp": "f4bda0e21ddea623ab050f65d03d1b18e488947ac64eaaec5e6b64f90766f021",
@@ -490,13 +490,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/dilihan/dist/dilihan.html": "17c4d9613ce67d857f58a7d8344e204e14938963da9c5a1e6c7b36db42fef421",
+    "settlements/dilihan/dist/dilihan.html": "89ae1c0f479e4e3045b99d0783a95d7a1a554fa0e7c67cd6e14412e14044a76b",
     "settlements/dilihan/dist/dilihan.tex.cut.js": "9d7becbdeba3bb929044840930dce40bad9e4066f34751883b578b10a529e7d6",
     "settlements/dilihan/dist/dilihan.tex.iziz-vernacular.js": "5020c7ea234df80e3d39ffa467c5a73ae386364e7dad7b96731194892d6780b6",
     "settlements/dilihan/dist/dilihan.tex.jimjam.js": "00f7391d65938c750eb71245baf78be41ec94042ea7819f6c98c62c01d0a2ce9"
    },
    "outputs_raw": {
-    "settlements/dilihan/dist/dilihan.html": "17c4d9613ce67d857f58a7d8344e204e14938963da9c5a1e6c7b36db42fef421",
+    "settlements/dilihan/dist/dilihan.html": "89ae1c0f479e4e3045b99d0783a95d7a1a554fa0e7c67cd6e14412e14044a76b",
     "settlements/dilihan/dist/dilihan.tex.cut.js": "9d7becbdeba3bb929044840930dce40bad9e4066f34751883b578b10a529e7d6",
     "settlements/dilihan/dist/dilihan.tex.iziz-vernacular.js": "5020c7ea234df80e3d39ffa467c5a73ae386364e7dad7b96731194892d6780b6",
     "settlements/dilihan/dist/dilihan.tex.jimjam.js": "00f7391d65938c750eb71245baf78be41ec94042ea7819f6c98c62c01d0a2ce9"
