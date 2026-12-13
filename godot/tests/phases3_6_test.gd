@@ -159,7 +159,7 @@ func _test_phase5_impostor_and_cook() -> void:
 	var crown_mat := StandardMaterial3D.new()
 	crown_mat.albedo_color = Color(0.22, 0.48, 0.18)
 
-	var cook_tmp := "/tmp/krator_test_impostor_cook_%d" % Time.get_ticks_usec()
+	var cook_tmp := OS.get_temp_dir().path_join("krator_test_impostor_cook_%d" % Time.get_ticks_usec())
 	KratorCook.use(cook_tmp, true)
 	KratorImpostor.clear_cache()
 
@@ -275,7 +275,7 @@ func _build_test_quadruped_spec() -> Dictionary:
 		"leg_len": 0.80,
 		"graze_y": 0.18,
 		"neck": ["Neck"],
-		"neck_share": [1.0],
+		"share": [1.0],
 		"head": "Head",
 		"muzzle": Vector3(0.0, 1.32, 0.88),
 		"bones": [
