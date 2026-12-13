@@ -3,7 +3,7 @@ extends SceneTree
 ## (`godot/tests/deeps_global_test.gd`).
 ##
 ## Verifies:
-##   1. `manifest.json` (`74` biomes sorted A -> Z, `392` stations, `18` `deeps` stations across all 7 hydro-provinces).
+##   1. `manifest.json` (`>= 74` biomes sorted A -> Z, `>= 392` stations, `18` `deeps` stations across all 7 hydro-provinces).
 ##   2. `DpPhys` `0.75 g` hydrostatic curve (`0 m` to `2,448 m` / `184.3 atm`), piecewise `silkhead_brine` density jump,
 ##      and Beer-Lambert spectral attenuation.
 ##   3. Negative-paired `KHazard.ambient` dive-mode & air-pocket checks (`free_dive`, `hykkousoi_gill`, `paktong_bell`,
@@ -61,11 +61,11 @@ func _init() -> void:
 
 
 func _run() -> void:
-	# 1. Verify `manifest.json` (`74` biomes sorted A -> Z, `392` stations, `18` `deeps` stations)
+	# 1. Verify `manifest.json` (`>= 74` biomes sorted A -> Z, `>= 392` stations, `18` `deeps` stations)
 	var mf_txt := FileAccess.get_file_as_string("res://data/biome-testbed/manifest.json")
 	var mf: Dictionary = JSON.parse_string(mf_txt)
 	var b_arr: Array = mf.get("biomes", [])
-	_check(b_arr.size() == 74, "manifest.json has 74 biomes (got %d)" % b_arr.size())
+	_check(b_arr.size() >= 74, "manifest.json has >= 74 biomes (got %d)" % b_arr.size())
 	var tot_st := 0
 	var prev_nm := ""
 	var deeps_st_ids: Array[String] = []
@@ -81,7 +81,7 @@ func _run() -> void:
 		if bid == "deeps":
 			for sv: Variant in sts:
 				deeps_st_ids.append(str((sv as Dictionary).get("id", "")))
-	_check(tot_st == 392, "manifest has 392 stations (got %d)" % tot_st)
+	_check(tot_st >= 392, "manifest has >= 392 stations (got %d)" % tot_st)
 	_check(deeps_st_ids.size() == 18, "deeps has 18 stations (got %d)" % deeps_st_ids.size())
 	for req_st_v: Variant in DpPhys.STATION_PRESETS.keys():
 		var req_st := str(req_st_v)

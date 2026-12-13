@@ -443,7 +443,7 @@
     "kits/xanadu/src/88m-xa-beast-stable.js": "75190578830e9b91dc902ed7ad6be9cc47456c6d008f4609b9134be04f343d15",
     "kits/xanadu/src/89-xa-trades.js": "882b2e90dc3f6f440a601f6ffc16e67e2efd0f9e44a484bd3b676499b7ea682d",
     "kits/xanadu/xanadu.py": "c754c07b6e85e00cc645078d71ea9403ae1edc091b9b908e57a6bb60354ef605",
-    "lore/tongues-of-krator.html": "9092f4e8089fd45c547dd8a87fbc5919285234eee28edc44f50b538cde250928",
+    "lore/tongues-of-krator.html": "97093a2ff77f5db931865047196abace5c49eea9ab68132cc4c3b3ec6fff991d",
     "openworld/xanadu-oidong-highrift/build.py": "aad8b6cc759dc7766839f2d77f6e6e1db58151fca6c4df9b594833fbb3fb7e93",
     "openworld/xanadu-oidong-highrift/data/biome.png": "4093f1adda13ce6ba4402dc75d7b26cb6188bb5fae11c8df212d0d8c72dff8f3",
     "openworld/xanadu-oidong-highrift/data/clim.png": "dcda77145b6354a29d637ec1179fdad6dc838e29776c6093b8253e4424a62a39",
@@ -468,6 +468,7 @@
     "settlements/lightwall/gen/41w-lw-world-ground.js": "9f02e231ed72e83d17a5f2373fe9368acaf97a6e26c997329636a026628aaf5d",
     "settlements/lightwall/gen/69l-kcity-bundle.js": "3f51c6438d584f3d7f426263db3358b52036944090fe9d6993d2a658a12743f9",
     "settlements/lightwall/gen/69r-lw-flora-bundle.js": "f1ce6d8240442f4a2ff6794532a48c6857c6a1cfa7b1f5a14e47ef2c204f22ac",
+    "settlements/lightwall/gen/69t-tungang-bundle.js": "8da30ee0d6ab32caf11c16491216e6be7b274d5c626966a5429269793ed8ec40",
     "settlements/lightwall/kit.json": "16d7c033c8afd7f7554b8658905c859c126a005bd498f2f1074993253930b94a",
     "settlements/lightwall/targets/town/89z-rows.js": "97b9589280eae84be2af9beb9c559c2e765a3c7750364e25c7dc590336d87d26",
     "settlements/lightwall/targets/town/89zl-lw-site.js": "0ab76bc57520e18823996a3a62e311e0c8eb1a4ee95dbd60060d7f3054813e53",
@@ -639,7 +640,7 @@
     "kits/tungang/src": "2db439b05aff06c744b32a7f3270095a47cdd5322bf3c5c965910097930f7bce",
     "openworld/xanadu-oidong-highrift/data": "aec2f02682f160f9cefc56e99e826b3bf9a17077fad748771cb2860467c01b35",
     "openworld/xanadu-oidong-highrift/src": "c0b0c076e45d0c3c0f8e920a003ad3d0bcce184ac03ebc970d6b6b6d025ff73e",
-    "settlements/lightwall": "b3d223cd5ade5b5ccaf7a40a80f15c53e82fc851c5dcdddec06f88631a45df01",
+    "settlements/lightwall": "3343729cff0e64c80e75ad86f78c6ba34d8d2b2a74bb1294621ff091ebdd0949",
     "settlements/lightwall/targets": "50ac81f970325a3e011f2437818adde426e1278dee5670dd359edfca43a72d79",
     "settlements/lightwall/targets/town": "a32f14f3a2349db8f1194742f59e18deb4d7719c908db007dea6b49e6a3b6ad9",
     "settlements/xanadu/src": "4cd979a6dd0cce6ea10a40187f399cd486fd288a9f029bbf170e6ae2d83d0670",
@@ -657,8 +658,7 @@
     "settlements/lightwall/dist/lightwall.tex.qiblai.js": "83549dae4153430271b0a93459c9085ffa79708c1d91250a4fc0f27721bac35c",
     "settlements/lightwall/dist/lightwall.tex.tungang.js": "1c309d1a5a26ca51bcfe7d55d61b07be4db4f2bb9cb93e49df7b5df9a52a2e38",
     "settlements/lightwall/dist/lightwall.tex.xanadu-bio.js": "fe9fa5e49424a0f49079b0c23e19e195dd7608d10c265cc78643b9f90c1bee08",
-    "settlements/lightwall/dist/lightwall.tex.xanadu.js": "3c248bcbf5a32c47283160cc10f27a0247cccefe2b30e5e7669eca56bc63eeed",
-    "settlements/lightwall/gen/69t-tungang-bundle.js": "8da30ee0d6ab32caf11c16491216e6be7b274d5c626966a5429269793ed8ec40"
+    "settlements/lightwall/dist/lightwall.tex.xanadu.js": "3c248bcbf5a32c47283160cc10f27a0247cccefe2b30e5e7669eca56bc63eeed"
    },
    "outputs_raw": {
     "settlements/lightwall/build-manifest-town.json": "10c97c8b3370a61c27125ca293f88a12230385df5ef473861747e3f6fbebf2c7",
@@ -667,8 +667,7 @@
     "settlements/lightwall/dist/lightwall.tex.qiblai.js": "83549dae4153430271b0a93459c9085ffa79708c1d91250a4fc0f27721bac35c",
     "settlements/lightwall/dist/lightwall.tex.tungang.js": "1c309d1a5a26ca51bcfe7d55d61b07be4db4f2bb9cb93e49df7b5df9a52a2e38",
     "settlements/lightwall/dist/lightwall.tex.xanadu-bio.js": "fe9fa5e49424a0f49079b0c23e19e195dd7608d10c265cc78643b9f90c1bee08",
-    "settlements/lightwall/dist/lightwall.tex.xanadu.js": "3c248bcbf5a32c47283160cc10f27a0247cccefe2b30e5e7669eca56bc63eeed",
-    "settlements/lightwall/gen/69t-tungang-bundle.js": "8da30ee0d6ab32caf11c16491216e6be7b274d5c626966a5429269793ed8ec40"
+    "settlements/lightwall/dist/lightwall.tex.xanadu.js": "3c248bcbf5a32c47283160cc10f27a0247cccefe2b30e5e7669eca56bc63eeed"
    }
   }
  }
