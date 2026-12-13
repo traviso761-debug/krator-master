@@ -1,0 +1,60 @@
+{
+  "biome": "steaming-seamounts",
+  "station": "caldera",
+  "source": "biomes/arch/PLAN.md rmvseamounts (Godot-native Surtseyan black-sand tuff-ring shore, breached Krakatoan sulphur caldera & HCl laze lava-delta)",
+  "synthetic": "ss_caldera",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Breached Krakatoan Palagonite Caldera (+142 m) \u2014 Steaming Sulphur-Turquoise Throat, Blister Islet & Sea Breach",
+    "pos": [
+      -68.0,
+      101.6,
+      -64.0
+    ],
+    "target": [
+      6.0,
+      2.6,
+      8.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Breached Krakatoan Palagonite Caldera (+142 m) \u2014 Steaming Sulphur-Turquoise Throat, Blister Islet & Sea Breach",
+      "pos": [
+        -68.0,
+        101.6,
+        -64.0
+      ],
+      "target": [
+        6.0,
+        2.6,
+        8.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Resurgent Hyaloclastite Blister Islet & >=62 C Bare Yellow Native-Sulphur Fumarole Aprons",
+      "pos": [
+        54.0,
+        38.9,
+        -48.0
+      ],
+      "target": [
+        2.0,
+        12.6,
+        -8.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

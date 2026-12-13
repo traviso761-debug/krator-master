@@ -29,6 +29,7 @@ var _assets_ready: bool = false
 var _tex_cache: Dictionary = {}
 var _pbr_mats: Dictionary = {}
 var _flora_protos: Dictionary = {}
+var _subcanopy_protos: Dictionary = {}
 var _flora_mats: Dictionary = {}
 var _kit_protos: Dictionary = {}
 var _prop_protos: Dictionary = {}
@@ -120,6 +121,7 @@ func _ensure_shared_assets() -> void:
 	if not _assets_ready:
 		_assets_ready = true
 		_flora_mats = KrFlora.build_all_prototypes(_flora_protos, repo, tf)
+		_subcanopy_protos = KrFlora.build_subcanopy_strata_prototypes(_flora_mats)
 
 		# Geological & architectural 1K-PBR materials (100% hydrated sets in `core/materials/library/`, matte-organic stone & silk!)
 		_pbr_mats["quartzite_black"] = OhSereneFauna.make_pbr(lib + "rock.quartzite.tepui", tf, Color(0.28, 0.27, 0.29), 0.86, 0.0, Vector3(0.24, 0.24, 0.24), true)
@@ -331,6 +333,11 @@ static func extra_station_pois(station_id: String, sampler: RefCounted) -> Array
 				"eye": Vector3(-56.0, y_mk + 2.45, 71.5),
 				"target": Vector3(-56.0, y_mk + 1.05, 60.5),
 			})
+			out.append({
+				"label": "[Sub-Canopy Vault] Multi-Tier Rainforest Ceiling, Banyan Prop-Roots & Liana Spans",
+				"eye": Vector3(-48.0, y_mk + 2.15, 78.5),
+				"target": Vector3(-56.0, y_mk + 11.5, 48.0),
+			})
 		"gorge":
 			var y_sp := maxf(float(sampler.call("terrain_h", 10.0, -12.0)), float(sampler.call("water_h", 10.0, -12.0)))
 			out.append({
@@ -399,6 +406,10 @@ func apply_station(
 		"station": station_id,
 		"landforms_placed": 0,
 		"trees_placed": 0,
+		"subcanopy_midstory_placed": 0,
+		"canopy_liana_spans": 0,
+		"canopy_epiphytes_placed": 0,
+		"far_canopy_trees_placed": 0,
 		"understory_placed": 0,
 		"tier1_carnivores_placed": 0,
 		"active_traps_placed": 0,
@@ -1025,11 +1036,11 @@ func _populate_5stage_flora_and_tier1_bogs(station_id: String, sampler: RefCount
 			_queue_plant(placements, "tepui_bonnet", "mature", -56.0, 56.0, sampler, rng, stats, true, false)
 
 		"sima":
-			center = Vector2(6.0, -8.0); span = 145.0
+			center = Vector2(6.0, -8.0); span = 155.0
 			woody_pool = ["cointree", "tepui_bonnet", "lacefan"]
 			under_pool = ["wallfern", "yellowtube", "rainbowfan_teal"]
 			tier1_pool = ["cobralily", "bloodtrumpet", "sunpitcher", "lacepitcher"]
-			tree_goal = 46; under_goal = 85; tier1_goal = 80
+			tree_goal = 58; under_goal = 95; tier1_goal = 84
 			# Hanging `carnmoss_curtain` & night-blue `monkeycup_vine` ringing the Sima collapse walls (`r = 76..88 m`)!
 			for wi: int in range(36):
 				var wa := float(wi) / 36.0 * TAU + rng.next() * 0.08
@@ -1040,25 +1051,25 @@ func _populate_5stage_flora_and_tier1_bogs(station_id: String, sampler: RefCount
 				_queue_exact_hang(placements, wsp, KrFlora.STAGES[wi % 5], Vector3(wx, wy, wz), wa + PI, stats)
 
 		"hollow":
-			center = Vector2(0.0, 0.0); span = 175.0
-			woody_pool = ["lacefan"] # kept to outer rim (`r > 165 m`) so central moor stays open!
+			center = Vector2(0.0, 0.0); span = 185.0
+			woody_pool = ["lacefan", "lacefan", "abyssal_buttress_tree"] # kept strictly to outer rim (`r > 170 m`) so central moor stays open!
 			under_pool = ["yellowtube", "wallfern"]
 			tier1_pool = ["bloodbulb", "bloodbulb", "bloodbulb", "cobralily", "cobralily", "bloodtrumpet"]
-			tree_goal = 26; under_goal = 65; tier1_goal = 135
+			tree_goal = 44; under_goal = 65; tier1_goal = 135
 
 		"planthell":
-			center = Vector2(-24.0, 18.0); span = 165.0
-			woody_pool = ["abyssal_buttress_tree", "abyssal_buttress_tree", "lacefan", "lacefan"]
-			under_pool = ["wallfern", "rainbowfan_crimson"]
+			center = Vector2(0.0, 0.0); span = 310.0
+			woody_pool = ["abyssal_buttress_tree", "abyssal_buttress_tree", "abyssal_buttress_tree", "abyssal_buttress_tree", "lacefan"]
+			under_pool = ["wallfern", "rainbowfan_crimson", "yellowtube"]
 			tier1_pool = ["bloodtrumpet", "bloodbulb", "cobralily", "monkeycup_vine"]
-			tree_goal = 68; under_goal = 85; tier1_goal = 110
+			tree_goal = 270; under_goal = 155; tier1_goal = 128
 
 		"basin":
-			center = Vector2(0.0, 28.0); span = 165.0
-			woody_pool = ["abyssal_buttress_tree", "cointree", "lacefan"]
+			center = Vector2(0.0, 20.0); span = 265.0
+			woody_pool = ["abyssal_buttress_tree", "abyssal_buttress_tree", "cointree", "lacefan"]
 			under_pool = ["rainbowfan_crimson", "rainbowfan_teal", "rainbowfan_gold", "stormpod"]
 			tier1_pool = ["lacepitcher", "bloodtrumpet", "cobralily"] # confined to SW bog corner!
-			tree_goal = 44; under_goal = 125; tier1_goal = 48
+			tree_goal = 96; under_goal = 135; tier1_goal = 48
 			for bi_f: int in range(24):
 				var ba_f := rng.next() * TAU
 				var br_f := sqrt(rng.next()) * 14.0
@@ -1109,23 +1120,79 @@ func _populate_5stage_flora_and_tier1_bogs(station_id: String, sampler: RefCount
 			tier1_pool = ["frosttank", "butterwort", "lacepitcher"]
 			tree_goal = 34; under_goal = 85; tier1_goal = 48
 
-	# 1. Woody 5-stage cohorts (keeping hero sightline clear!)
+	var overstory_crowns: Array[Vector4] = []
+
+	# 0. Curated Overarching Rainforest Canopy Collars framing the KT7 Milking Compound `(-56, 62)`
+	# and the Hero Tier-4 Carnivore Death-Garden `(-28, 8)` on `planthell` so overarching 28..36 m
+	# 2-tier crowns interlock directly overhead without blocking eye-level hut or trap sightlines!
+	if station_id == "planthell":
+		var curated_giants := [
+			# Overarching canopy vault framing the KT7 Carnivore-Milking Compound `(-56, 62)`
+			["abyssal_buttress_tree", "veteran", -82.0, 43.0],
+			["abyssal_buttress_tree", "veteran", -64.5, 38.5],
+			["abyssal_buttress_tree", "mature", -47.5, 38.0],
+			["abyssal_buttress_tree", "veteran", -29.5, 42.0],
+			["abyssal_buttress_tree", "mature", -74.5, 29.5],
+			["abyssal_buttress_tree", "veteran", -55.0, 26.5],
+			["lacefan", "veteran", -38.5, 27.5],
+			["abyssal_buttress_tree", "mature", -20.5, 33.5],
+			["abyssal_buttress_tree", "veteran", -83.5, 58.0],
+			["abyssal_buttress_tree", "mature", -78.5, 68.5],
+			["abyssal_buttress_tree", "veteran", -29.0, 58.5],
+			["abyssal_buttress_tree", "veteran", -33.0, 72.5],
+			["abyssal_buttress_tree", "veteran", -46.5, 93.5],
+			["abyssal_buttress_tree", "veteran", -73.5, 94.5],
+			["lacefan", "veteran", -88.5, 73.0],
+			["lacefan", "veteran", -23.5, 66.0],
+			# Overarching canopy vault enclosing the Hero Tier-4 Sub-Canopy Death-Garden `(-28, 8)`
+			["abyssal_buttress_tree", "veteran", -7.0, 16.5],
+			["abyssal_buttress_tree", "veteran", -25.5, 31.5],
+			["abyssal_buttress_tree", "veteran", -15.5, 1.0],
+			["abyssal_buttress_tree", "veteran", -39.5, 20.0],
+			["abyssal_buttress_tree", "mature", -11.5, -10.0],
+			["abyssal_buttress_tree", "veteran", -47.0, 7.5],
+			["abyssal_buttress_tree", "veteran", -44.5, -8.0],
+			["abyssal_buttress_tree", "veteran", -31.0, -15.0],
+			["lacefan", "veteran", -53.5, -2.0],
+			["lacefan", "veteran", -21.5, -16.5],
+		]
+		for cg: Array in curated_giants:
+			_queue_plant(placements, str(cg[0]), str(cg[1]), float(cg[2]), float(cg[3]), sampler, rng, stats, true, false, overstory_crowns)
+
+	# 1. Woody 5-stage cohorts (keeping hero & structure sightlines clear!)
 	var tries := 0
-	while int(stats["trees_placed"]) < tree_goal and tries < tree_goal * 12 and not woody_pool.is_empty():
+	var dense_canopy_station := station_id in ["planthell", "basin"]
+	while int(stats["trees_placed"]) < tree_goal and tries < tree_goal * 16 and not woody_pool.is_empty():
 		tries += 1
 		var ang := rng.next() * TAU
-		var rad := (165.0 + rng.next() * 55.0) if station_id == "hollow" else (14.0 + sqrt(rng.next()) * span)
-		var px := clampf(center.x + cos(ang) * rad, -295.0, 295.0)
-		var pz := clampf(center.y + sin(ang) * rad, -295.0, 295.0)
-		if _in_sight_cone(Vector2(px, pz), cam_2d, tgt_2d, 11.5):
-			continue
-		if station_id == "planthell" and (Vector2(px + 56.0, pz - 62.0).length() < 18.0 or Vector2(px + 255.0, pz + 245.0).length() < 226.0):
+		var rad := 0.0
+		if station_id == "hollow":
+			rad = 172.0 + rng.next() * 75.0
+		elif station_id == "planthell":
+			rad = 8.0 + sqrt(rng.next()) * span
+		else:
+			rad = 14.0 + sqrt(rng.next()) * span
+		var px := clampf(center.x + cos(ang) * rad, -296.0, 296.0)
+		var pz := clampf(center.y + sin(ang) * rad, -296.0, 296.0)
+		if _conflicts_with_station_clearances(station_id, px, pz, cam_2d, tgt_2d):
 			continue
 		var sp := str(woody_pool[int(rng.next() * float(woody_pool.size())) % woody_pool.size()])
 		if station_id == "trench":
 			sp = ("lacefan" if rng.next() < 0.55 else "cointree") if px < -25.0 else ("dragon_blood_tree" if rng.next() < 0.6 else "bottle_tree")
-		var st_name := KrFlora.STAGES[int(stats["trees_placed"]) % 5]
-		_queue_plant(placements, sp, st_name, px, pz, sampler, rng, stats, true, false)
+		var placed_n := int(stats["trees_placed"])
+		var st_name := KrFlora.STAGES[placed_n % 5]
+		if dense_canopy_station and placed_n >= 40:
+			# Guarantee all 5 stages exist in the stand while weighting canopy forest heavily toward tall interlocking juvenile/mature/veteran crowns!
+			var rw := rng.next()
+			if rw < 0.05:
+				st_name = "seedling" if (placed_n % 2 == 0) else "sapling"
+			elif rw < 0.22:
+				st_name = "juvenile"
+			elif rw < 0.64:
+				st_name = "mature"
+			else:
+				st_name = "veteran"
+		_queue_plant(placements, sp, st_name, px, pz, sampler, rng, stats, true, false, overstory_crowns)
 
 	# 2. Non-carnivorous understory 5-stage cohorts
 	var utries := 0
@@ -1172,10 +1239,16 @@ func _populate_5stage_flora_and_tier1_bogs(station_id: String, sampler: RefCount
 			var cr2 := 5.0 + sqrt(rng.next()) * (68.0 if station_id == "sima" else span * 0.88)
 			cx = clampf(center.x + cos(ca2) * cr2, -290.0, 290.0)
 			cz = clampf(center.y + sin(ca2) * cr2, -290.0, 290.0)
+			if station_id == "planthell" and Vector2(cx + 255.0, cz + 245.0).length() < 225.0:
+				continue
 		var csp := str(tier1_pool[int(rng.next() * float(tier1_pool.size())) % tier1_pool.size()])
 		if csp == "monkeycup_vine":
 			csp = "bloodtrumpet"
 		_queue_plant(placements, csp, KrFlora.STAGES[int(stats["tier1_carnivores_placed"]) % 5], cx, cz, sampler, rng, stats, false, true)
+
+	# 4. Dedicated `6..17 m` Sub-Canopy Mid-Story Stratum, Crown-to-Crown Liana Catenary Vault,
+	#    Suspended Epiphyte Festoons & Continuous `FarTerrain` Rainforest Canopy Sea!
+	_populate_subcanopy_vault_and_far_forest(station_id, placements, overstory_crowns, sampler, rng, cam_2d, tgt_2d, stats)
 
 	var fgrp := Node3D.new()
 	fgrp.name = "Korona5Stage3DFlora"
@@ -1214,7 +1287,52 @@ static func _in_sight_cone(p: Vector2, eye: Vector2, tgt: Vector2, half_w: float
 	if l2 < 1.0:
 		return false
 	var u := clampf((p - eye).dot(seg) / l2, 0.0, 1.0)
-	return u < 0.72 and p.distance_to(eye + seg * u) < half_w
+	return u < 0.78 and p.distance_to(eye + seg * u) < half_w
+
+
+static func _conflicts_with_station_clearances(station_id: String, px: float, pz: float, cam_2d: Vector2, tgt_2d: Vector2) -> bool:
+	var p := Vector2(px, pz)
+	if station_id == "planthell":
+		# Steep Obsidian Pancake Dome #1 face (`(-255, -245)`, `r < 226 m`)
+		if Vector2(px + 255.0, pz + 245.0).length() < 226.0:
+			return true
+		# Building & pen footprints at the KT7 Carnivore-Milking Compound `(-56, 62)` (trunks kept off roofs while boughs arch over!)
+		if Vector2(px + 56.0, pz - 62.0).length() < 9.2:
+			return true
+		if Vector2(px + 71.0, pz - 53.5).length() < 7.4 or Vector2(px + 40.5, pz - 54.5).length() < 7.8:
+			return true
+		if Vector2(px + 61.8, pz - 66.8).length() < 3.6:
+			return true
+		# Central Death-Garden trap focus `(-26.5, 8.0)` & narrow camera sightlines
+		if p.distance_to(Vector2(-26.5, 8.0)) < 6.5:
+			return true
+		if _in_sight_cone(p, cam_2d, tgt_2d, 6.2):
+			return true
+		if _in_sight_cone(p, Vector2(-24.0, 26.0), Vector2(-46.0, -4.0), 5.2):
+			return true
+		if _in_sight_cone(p, Vector2(-56.0, 72.5), Vector2(-56.0, 60.5), 5.2):
+			return true
+		if _in_sight_cone(p, Vector2(-86.0, 82.0), Vector2(-56.0, 62.0), 5.2):
+			return true
+		if _in_sight_cone(p, Vector2(-60.0, 98.0), Vector2(-56.0, 62.0), 5.8):
+			return true
+		return false
+	elif station_id == "basin":
+		if Vector2(px + 30.0, pz + 24.0).length() < 7.8 or Vector2(px + 18.0, pz + 32.0).length() < 7.2 or Vector2(px - 28.0, pz - 16.0).length() < 7.2:
+			return true
+		if _in_sight_cone(p, cam_2d, tgt_2d, 6.8):
+			return true
+		return false
+	elif station_id == "hollow":
+		if p.length() < 168.0:
+			return true
+		if Vector2(px + 112.0, pz - 84.0).length() < 8.5 or Vector2(px + 98.0, pz - 72.0).length() < 7.5:
+			return true
+		return false
+	elif station_id == "sima":
+		if _in_sight_cone(p, Vector2(-8.5, 4.5), Vector2(4.5, -7.5), 4.8) or p.distance_to(Vector2(5.0, -8.0)) < 5.2:
+			return true
+	return _in_sight_cone(p, cam_2d, tgt_2d, 11.5)
 
 
 func _queue_plant(
@@ -1227,7 +1345,8 @@ func _queue_plant(
 	rng: RefCounted,
 	stats: Dictionary,
 	is_woody: bool,
-	is_tier1_carn: bool
+	is_tier1_carn: bool,
+	overstory_out: Variant = null
 ) -> bool:
 	var th := float(sampler.call("terrain_h", px, pz))
 	var wh := float(sampler.call("water_h", px, pz))
@@ -1242,7 +1361,13 @@ func _queue_plant(
 	if not placements.has(key):
 		placements[key] = []
 	var sc := 0.90 + float(rng.call("next")) * 0.24
+	if is_woody and stage in ["mature", "veteran"] and species == "abyssal_buttress_tree":
+		sc = 0.96 + float(rng.call("next")) * 0.30
 	(placements[key] as Array).append(Transform3D(Basis(Vector3.UP, float(rng.call("next")) * TAU).scaled(Vector3.ONE * sc), Vector3(px, th - 0.03, pz)))
+	if is_woody and overstory_out is Array and stage in ["juvenile", "mature", "veteran"]:
+		var st_sc := 0.72 if stage == "juvenile" else (1.00 if stage == "mature" else 1.28)
+		var base_anchor := 15.2 if species == "abyssal_buttress_tree" else 7.4
+		(overstory_out as Array).append(Vector4(px, th, pz, base_anchor * st_sc * sc))
 	var st_d := stats["stages"] as Dictionary
 	st_d[stage] = int(st_d.get(stage, 0)) + 1
 	if is_woody:
@@ -1264,6 +1389,271 @@ func _queue_exact_hang(placements: Dictionary, species: String, stage: String, p
 	var st_d := stats["stages"] as Dictionary
 	st_d[stage] = int(st_d.get(stage, 0)) + 1
 	stats["tier1_carnivores_placed"] = int(stats["tier1_carnivores_placed"]) + 1
+
+
+func _populate_subcanopy_vault_and_far_forest(
+	station_id: String,
+	flora_placements: Dictionary,
+	overstory_crowns: Array[Vector4],
+	sampler: RefCounted,
+	rng: KRand.Stream,
+	cam_2d: Vector2,
+	tgt_2d: Vector2,
+	stats: Dictionary
+) -> void:
+	if not (station_id in ["planthell", "basin", "hollow", "sima"]):
+		return
+
+	var sub_grp := Node3D.new()
+	sub_grp.name = "KoronaSubCanopyStrata"
+	_kr_root.add_child(sub_grp)
+
+	var mid_buckets: Dictionary = {
+		"subcanopy_treefern": [],
+		"subcanopy_fanpalm": [],
+		"subcanopy_banyan": [],
+	}
+
+	# A. Mid-story `6..17 m` sub-canopy stratum (`subcanopy_banyan`, `subcanopy_fanpalm`, `subcanopy_treefern`)
+	var mid_goal := 0
+	var mid_span := 285.0
+	var mid_center := Vector2.ZERO
+	if station_id == "planthell":
+		mid_goal = 245
+		mid_span = 305.0
+		var curated_mid := [
+			# Mid-story canopy framing around KT7 Carnivore-Milking Compound `(-56, 62)`
+			["subcanopy_banyan", -62.5, 45.5, 1.08],
+			["subcanopy_banyan", -48.5, 45.5, 1.05],
+			["subcanopy_fanpalm", -79.5, 48.0, 1.06],
+			["subcanopy_fanpalm", -31.5, 48.5, 1.04],
+			["subcanopy_treefern", -67.0, 42.0, 1.10],
+			["subcanopy_treefern", -43.0, 42.5, 1.08],
+			["subcanopy_banyan", -43.0, 76.5, 1.04],
+			["subcanopy_banyan", -70.5, 81.5, 1.06],
+			["subcanopy_fanpalm", -79.5, 63.5, 1.05],
+			["subcanopy_fanpalm", -31.0, 65.5, 1.08],
+			["subcanopy_treefern", -40.5, 84.5, 1.05],
+			["subcanopy_treefern", -73.0, 89.5, 1.06],
+			# Mid-story canopy framing around Hero Death-Garden `(-28, 8)`
+			["subcanopy_banyan", -10.0, 9.0, 1.06],
+			["subcanopy_banyan", -34.0, 24.5, 1.04],
+			["subcanopy_fanpalm", -42.5, 13.5, 1.08],
+			["subcanopy_fanpalm", -18.5, -7.0, 1.05],
+			["subcanopy_treefern", -38.0, -4.5, 1.10],
+			["subcanopy_treefern", -49.0, 2.5, 1.06],
+		]
+		for cm: Array in curated_mid:
+			_queue_subcanopy_mid(mid_buckets, str(cm[0]), float(cm[1]), float(cm[2]), float(cm[3]), sampler, rng, stats)
+	elif station_id == "basin":
+		mid_goal = 88
+		mid_span = 255.0
+		mid_center = Vector2(0.0, 20.0)
+	elif station_id == "sima":
+		mid_goal = 40
+		mid_span = 66.0
+		mid_center = Vector2(6.0, -8.0)
+
+	var mtries := 0
+	var mid_pool := ["subcanopy_banyan", "subcanopy_fanpalm", "subcanopy_treefern"] if station_id != "sima" else ["subcanopy_treefern", "subcanopy_treefern", "subcanopy_fanpalm"]
+	while int(stats["subcanopy_midstory_placed"]) < mid_goal and mtries < mid_goal * 16:
+		mtries += 1
+		var ma := rng.next() * TAU
+		var mr := 6.0 + sqrt(rng.next()) * mid_span
+		var mx := clampf(mid_center.x + cos(ma) * mr, -295.0, 295.0)
+		var mz := clampf(mid_center.y + sin(ma) * mr, -295.0, 295.0)
+		if station_id == "sima":
+			# Keep refugium palms/tree-ferns strictly on the sheltered `+1,728 m` sinkhole floor (`terrain_h < 1765 m`)!
+			var th_s := float(sampler.call("terrain_h", mx, mz))
+			if th_s > 1765.0:
+				continue
+		if _conflicts_with_station_clearances(station_id, mx, mz, cam_2d, tgt_2d):
+			continue
+		var msp := str(mid_pool[int(rng.next() * float(mid_pool.size())) % mid_pool.size()])
+		var msc := 0.86 + rng.next() * 0.34
+		_queue_subcanopy_mid(mid_buckets, msp, mx, mz, msc, sampler, rng, stats)
+
+	for mk: String in ["subcanopy_treefern", "subcanopy_fanpalm", "subcanopy_banyan"]:
+		var mxfs: Array = mid_buckets[mk]
+		if mxfs.is_empty() or not _subcanopy_protos.has(mk):
+			continue
+		var mmm := MultiMesh.new()
+		mmm.transform_format = MultiMesh.TRANSFORM_3D
+		mmm.mesh = _subcanopy_protos[mk] as Mesh
+		mmm.instance_count = mxfs.size()
+		for i: int in range(mxfs.size()):
+			mmm.set_instance_transform(i, mxfs[i] as Transform3D)
+		var mm_i := MultiMeshInstance3D.new()
+		mm_i.name = "MM_" + mk
+		mm_i.multimesh = mmm
+		mm_i.set_meta("krator", {"id": "kor_" + mk, "kit": "korona", "class": "flora", "kind": mk, "name": mk})
+		sub_grp.add_child(mm_i)
+
+	# B. Crown-to-Crown Woody Catenary Liana Spans (`13..35 m` spans anchored strictly inside real trunk/bough hubs!)
+	#    + High-Bough Suspended `monkeycup_vine` & `carnmoss_curtain` Epiphyte Festoons!
+	var liana_goal := 58 if station_id == "planthell" else (20 if station_id == "basin" else (12 if station_id == "sima" else 0))
+	if liana_goal > 0 and overstory_crowns.size() >= 4:
+		var st_liana := SurfaceTool.new()
+		st_liana.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var used_pairs: Dictionary = {}
+		var spans_built := 0
+		for i_c: int in range(overstory_crowns.size()):
+			if spans_built >= liana_goal:
+				break
+			var c0: Vector4 = overstory_crowns[i_c]
+			var p0_2d := Vector2(c0.x, c0.z)
+			var best_j := -1
+			var best_d := 999.0
+			for j_c: int in range(overstory_crowns.size()):
+				if i_c == j_c:
+					continue
+				var pk := "%d_%d" % [mini(i_c, j_c), maxi(i_c, j_c)]
+				if used_pairs.has(pk):
+					continue
+				var c1_cand: Vector4 = overstory_crowns[j_c]
+				var d2 := p0_2d.distance_to(Vector2(c1_cand.x, c1_cand.z))
+				if d2 >= 12.5 and d2 <= 34.0 and absf(c0.y - c1_cand.y) <= 12.0 and d2 < best_d:
+					best_d = d2
+					best_j = j_c
+			if best_j < 0:
+				continue
+			used_pairs["%d_%d" % [mini(i_c, best_j), maxi(i_c, best_j)]] = true
+			var c1: Vector4 = overstory_crowns[best_j]
+			var a0 := Vector3(c0.x, c0.y + c0.w * (0.86 + rng.next() * 0.16), c0.z)
+			var a1 := Vector3(c1.x, c1.y + c1.w * (0.86 + rng.next() * 0.16), c1.z)
+			var sag := clampf(best_d * (0.11 + rng.next() * 0.06), 1.6, 4.4)
+			var l_pts: Array[Vector3] = []
+			var l_rads: Array[float] = []
+			var l_cols: Array[Color] = []
+			var seg_steps := 10
+			var min_clear_ok := true
+			for s_i: int in range(seg_steps + 1):
+				var u := float(s_i) / float(seg_steps)
+				var pt := a0.lerp(a1, u) - Vector3(0.0, 4.0 * sag * u * (1.0 - u), 0.0)
+				var g_under := float(sampler.call("terrain_h", pt.x, pt.z))
+				if pt.y < g_under + 6.2:
+					min_clear_ok = false
+					break
+				l_pts.append(pt)
+				l_rads.append(lerpf(0.095, 0.068, sin(u * PI)))
+				l_cols.append(Color.WHITE)
+			if not min_clear_ok:
+				continue
+			KrFlora._add_tube(st_liana, l_pts, l_rads, l_cols, 6, false)
+			spans_built += 1
+
+			# Hang an overhead `monkeycup_vine` or `carnmoss_curtain` epiphyte directly from the catenary belly!
+			if spans_built <= 36 and (spans_built % 2 == 1 or station_id == "planthell"):
+				var mid_pt: Vector3 = l_pts[seg_steps / 2]
+				var g_mid := float(sampler.call("terrain_h", mid_pt.x, mid_pt.z))
+				if mid_pt.y - 4.2 > g_mid + 4.8:
+					var ep_sp := "monkeycup_vine" if (spans_built % 2 == 1) else "carnmoss_curtain"
+					var ep_st := "veteran" if (spans_built % 3 != 0) else "mature"
+					_queue_exact_hang(flora_placements, ep_sp, ep_st, mid_pt + Vector3(0.0, 0.04, 0.0), rng.next() * TAU, stats)
+					stats["canopy_epiphytes_placed"] = int(stats["canopy_epiphytes_placed"]) + 1
+
+		if spans_built > 0:
+			st_liana.generate_tangents()
+			var liana_mi := MeshInstance3D.new()
+			liana_mi.name = "KoronaCanopyLianaVault"
+			liana_mi.mesh = st_liana.commit()
+			liana_mi.material_override = _flora_mats["bark_mossy"]
+			liana_mi.set_meta("krator", {"id": "kor_canopy_liana_vault", "kit": "korona", "class": "flora", "name": "Sub-Canopy Woody Liana & Gallows-Vine Vault"})
+			sub_grp.add_child(liana_mi)
+			stats["canopy_liana_spans"] = spans_built
+
+	# C. Continuous `FarTerrain` Rainforest Canopy Sea & Obsidian Dome-Toe Talus Jungle Skirt (`+-1,480 m`)!
+	if station_id in ["planthell", "basin", "hollow"] and _subcanopy_protos.has("far_abyssal_emergent"):
+		var far_xfs: Array[Transform3D] = []
+		if station_id == "planthell":
+			# 1) Dedicated dense dome-toe talus jungle skirt (`r = 228..355 m` around Obsidian Pancake Dome #1 at `(-255, -245)`)
+			var dtries := 0
+			while far_xfs.size() < 110 and dtries < 1400:
+				dtries += 1
+				var da := rng.next() * TAU
+				var dr := 228.0 + rng.next() * 128.0
+				var dx := -255.0 + cos(da) * dr
+				var dz := -245.0 + sin(da) * dr
+				if absf(dx) < 288.0 and absf(dz) < 288.0:
+					continue
+				if absf(dx) > 1480.0 or absf(dz) > 1480.0:
+					continue
+				_try_append_far_tree(far_xfs, dx, dz, sampler, rng, 0.90, 1.30)
+
+		var far_goal := 760 if station_id == "planthell" else (300 if station_id == "basin" else 320)
+		var ftries := 0
+		while far_xfs.size() < far_goal and ftries < far_goal * 16:
+			ftries += 1
+			var fa := rng.next() * TAU
+			var fr := 265.0 + pow(rng.next(), 0.72) * 1180.0
+			var fx := cos(fa) * fr
+			var fz := sin(fa) * fr
+			if absf(fx) < 288.0 and absf(fz) < 288.0:
+				continue
+			if station_id == "planthell" and Vector2(fx + 255.0, fz + 245.0).length() < 228.0:
+				continue
+			_try_append_far_tree(far_xfs, fx, fz, sampler, rng, 0.88, 1.36)
+
+		if not far_xfs.is_empty():
+			var fmm := MultiMesh.new()
+			fmm.transform_format = MultiMesh.TRANSFORM_3D
+			fmm.mesh = _subcanopy_protos["far_abyssal_emergent"] as Mesh
+			fmm.instance_count = far_xfs.size()
+			for i: int in range(far_xfs.size()):
+				fmm.set_instance_transform(i, far_xfs[i])
+			var fmmi := MultiMeshInstance3D.new()
+			fmmi.name = "MM_far_abyssal_emergent"
+			fmmi.multimesh = fmm
+			fmmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			fmmi.set_meta("krator", {"id": "kor_far_abyssal_emergent", "kit": "korona", "class": "flora", "name": "Far-Terrain Abyssal Rainforest Canopy"})
+			sub_grp.add_child(fmmi)
+			stats["far_canopy_trees_placed"] = far_xfs.size()
+			stats["far_trees_placed"] = far_xfs.size()
+
+
+func _queue_subcanopy_mid(
+	mid_buckets: Dictionary,
+	species: String,
+	px: float,
+	pz: float,
+	sc: float,
+	sampler: RefCounted,
+	rng: RefCounted,
+	stats: Dictionary
+) -> bool:
+	if not mid_buckets.has(species):
+		return false
+	var th := float(sampler.call("terrain_h", px, pz))
+	var wh := float(sampler.call("water_h", px, pz))
+	if not is_finite(th) or (is_finite(wh) and wh > th - 0.04):
+		return false
+	var sl := float(sampler.call("slope_deg", px, pz)) if sampler.has_method("slope_deg") else 0.0
+	if sl > 23.0:
+		return false
+	(mid_buckets[species] as Array).append(Transform3D(Basis(Vector3.UP, float(rng.call("next")) * TAU).scaled(Vector3.ONE * sc), Vector3(px, th - 0.04, pz)))
+	stats["subcanopy_midstory_placed"] = int(stats["subcanopy_midstory_placed"]) + 1
+	return true
+
+
+func _try_append_far_tree(
+	far_xfs: Array[Transform3D],
+	fx: float,
+	fz: float,
+	sampler: RefCounted,
+	rng: RefCounted,
+	sc_min: float,
+	sc_max: float
+) -> bool:
+	var th := float(sampler.call("terrain_h", fx, fz))
+	var wh := float(sampler.call("water_h", fx, fz))
+	if not is_finite(th) or (is_finite(wh) and wh > th - 0.08):
+		return false
+	var sl := float(sampler.call("slope_deg", fx, fz)) if sampler.has_method("slope_deg") else 0.0
+	if sl > 21.0:
+		return false
+	var sc := lerpf(sc_min, sc_max, float(rng.call("next")))
+	far_xfs.append(Transform3D(Basis(Vector3.UP, float(rng.call("next")) * TAU).scaled(Vector3.ONE * sc), Vector3(fx, th - 0.12, fz)))
+	return true
 
 
 # ==============================================================================

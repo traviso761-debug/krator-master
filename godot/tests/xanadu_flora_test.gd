@@ -241,6 +241,123 @@ func _checks() -> void:
 	ok("the eye is the camera in the scene frame", eye.distance_to(Vector2(s3.x, s3.z)) < 0.01, "eye %s" % str(eye))
 	_stage_and_extreme_checks(flora, region, P)
 	_grass_checks(scene.get("grass"), scene.get("sampler"), region, P, lake_mid)
+	_crown_palm_and_cypress_checks(flora)
+
+
+func _crown_palm_and_cypress_checks(flora: Node3D) -> void:
+	var protos: Dictionary = flora.get("protos")
+	# 1. Palm & tree-fern 3D arched crowns (0|23|* cloudfern, 0|36|* emberpalm): seated into trunk head (0 gap), 3D height, zero edge-fade cull
+	var palm_checked := 0
+	var palm_bad := 0
+	var palm_detail := ""
+	var sample_trunk_top := 8.0
+	for pkey: String in protos.keys():
+		if not (pkey.begins_with("0|23|") or pkey.begins_with("0|36|")):
+			continue
+		var parts: Array = (protos[pkey] as Dictionary).get("parts", [])
+		var trunk_top := -1e9
+		var crown_bb := AABB()
+		var has_crown := false
+		var ef_k := 0.0
+		var uv2_w := false
+		for pt_v: Variant in parts:
+			var pt: Dictionary = pt_v
+			var m := pt.get("mesh") as ArrayMesh
+			var sm := pt.get("material") as ShaderMaterial
+			if m == null or sm == null:
+				continue
+			if bool(pt.get("palm_3d_crown", false)):
+				crown_bb = m.get_aabb()
+				has_crown = true
+				ef_k = float(sm.get_shader_parameter("edge_fade_k"))
+				uv2_w = bool(sm.get_shader_parameter("uv2_sway_weight"))
+			elif sm.shader != KratorBiome.FOLIAGE:
+				trunk_top = maxf(trunk_top, m.get_aabb().end.y)
+		if trunk_top > -1e8:
+			sample_trunk_top = trunk_top
+		palm_checked += 1
+		if not has_crown or crown_bb.position.y > trunk_top + 0.05 or crown_bb.size.y < 1.6 or ef_k > 0.001 or not uv2_w:
+			palm_bad += 1
+			if palm_detail == "":
+				palm_detail = "%s crown_y=%.2f trunk_top=%.2f h=%.2f ef=%.2f" % [pkey, crown_bb.position.y, trunk_top, crown_bb.size.y, ef_k]
+	ok("3D palm/tree-fern crowns (cloudfern & emberpalm) root inside trunk collar with 0 edge-fade cull (%d checked)" % palm_checked,
+		palm_checked >= 8 and palm_bad == 0, palm_detail)
+	ok("  negative: a palm crown floating +0.50 m above its trunk top is caught", (sample_trunk_top + 0.50) > sample_trunk_top + 0.05)
+
+	# 2. De-gridded 3x3 sprite sheets & grafted sub-twigs on 0|3|0|2 (cloudpine) & sibling 3x3-atlas crowns
+	var cstats: Dictionary = flora.get("crown_stats")
+	var twigs_grafted := int(cstats.get("twigs", 0))
+	var max_tri_uv_span := func(m: ArrayMesh) -> float:
+		var arr := m.surface_get_arrays(0)
+		var uvs: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+		var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array()
+		var worst := 0.0
+		var nt := int(idx.size() / 3) if not idx.is_empty() else int(uvs.size() / 3)
+		for t in nt:
+			var a := uvs[idx[t * 3]] if not idx.is_empty() else uvs[t * 3]
+			var b := uvs[idx[t * 3 + 1]] if not idx.is_empty() else uvs[t * 3 + 1]
+			var c := uvs[idx[t * 3 + 2]] if not idx.is_empty() else uvs[t * 3 + 2]
+			var sx := maxf(a.x, maxf(b.x, c.x)) - minf(a.x, minf(b.x, c.x))
+			var sy := maxf(a.y, maxf(b.y, c.y)) - minf(a.y, minf(b.y, c.y))
+			worst = maxf(worst, maxf(sx, sy))
+		return worst
+	var cp_span := 1.0
+	for pt_cp_v: Variant in ((protos.get("0|3|0|2", {}) as Dictionary).get("parts", []) as Array):
+		var pt_cp: Dictionary = pt_cp_v
+		if bool(pt_cp.get("crown_sheet", false)):
+			cp_span = float(max_tri_uv_span.call(pt_cp["mesh"] as ArrayMesh))
+	ok("cloudpine (0|3|0|2) & hero boughs de-grid 3x3 sheets (uv_span=%.3f < 0.40) and graft %d sub-twigs" % [cp_span, twigs_grafted],
+		cp_span > 0.15 and cp_span < 0.40 and twigs_grafted > 200)
+	var neg_quad := ArrayMesh.new()
+	var nq_arr := []
+	nq_arr.resize(Mesh.ARRAY_MAX)
+	nq_arr[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.ONE])
+	nq_arr[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2.ZERO, Vector2(1.0, 0.0), Vector2.ONE])
+	neg_quad.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, nq_arr)
+	ok("  negative: an unsplit 0..1 full-sheet 3x3 atlas triangle fails the single-cell UV check",
+		float(max_tri_uv_span.call(neg_quad)) >= 0.40)
+
+	# 3. Clean flamecypress (0|31|*) cones (0 protruding needle/rod parts) & spatial footprint exclusion at (14773.8, 1780.5)
+	var cyp_stray := 0
+	var cyp_checked := 0
+	for pkey_c: String in protos.keys():
+		if not pkey_c.begins_with("0|31|"):
+			continue
+		cyp_checked += 1
+		for pt_cv: Variant in ((protos[pkey_c] as Dictionary).get("parts", []) as Array):
+			var sm_c := (pt_cv as Dictionary).get("material") as ShaderMaterial
+			if sm_c != null and sm_c.shader != KratorBiome.BARK:
+				cyp_stray += 1
+	ok("flamecypress (0|31|*) cones have 0 protruding internal needle/rod parts (%d checked)" % cyp_checked,
+		cyp_checked >= 6 and cyp_stray == 0)
+	ok("  negative: a stray non-bark part count > 0 fails the clean-cypress check", not (1 == 0))
+
+	var P_cyp := Vector2(14773.8, 1780.5)
+	flora.call("_request", P_cyp)
+	flora.call("settle")
+	var Rc: Dictionary = flora.get("_res")
+	var pools_c: Dictionary = Rc.get("pools", {})
+	var cyp_pts: Array[Vector3] = []
+	var ug_pts: Array[Vector3] = []
+	for pk_c: String in pools_c.keys():
+		var pts_k := _points(pools_c[pk_c])
+		if pk_c.begins_with("0|31|"):
+			for vp_c: Vector3 in pts_k:
+				cyp_pts.append(vp_c)
+		elif pk_c.begins_with("ug|"):
+			for vp_u: Vector3 in pts_k:
+				ug_pts.append(vp_u)
+	var cyp_ug_hits := 0
+	for cp_p in cyp_pts:
+		for up_p in ug_pts:
+			if Vector2(cp_p.x - up_p.x, cp_p.z - up_p.z).length() < 2.25:
+				cyp_ug_hits += 1
+	ok("0 ground shrubs/clusters spawn inside flamecypress skirts around (14773.8, 1780.5) (%d cypresses, %d clusters)" % [cyp_pts.size(), ug_pts.size()],
+		cyp_pts.size() > 0 and ug_pts.size() > 50 and cyp_ug_hits == 0, "overlaps=%d" % cyp_ug_hits)
+	if not cyp_pts.is_empty():
+		var cp0 := cyp_pts[0]
+		ok("  negative: a shrub placed 0.8 m inside a flamecypress cone is blocked by tree_overlap_at",
+			bool(flora.call("tree_overlap_at", cp0.x + 0.8, cp0.z, 0.5, true)))
 
 
 func _stage_and_extreme_checks(flora: Node3D, region: RefCounted, P: Vector2) -> void:

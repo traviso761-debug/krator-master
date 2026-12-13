@@ -2,7 +2,7 @@ extends RefCounted
 ## Channeled Scablands & Floodlands Mixed Native-Hexapod & Terrestrial Fauna Guild (`0` Glow,
 ## High-Poly Catmull-Rom `OrganicLoft.loft_organic_body` + `build_continuous_limb`, Matte
 ## Hide/Chitin Roughness >= 0.62, `clearcoat == false`, `KCombatBestiary._spec` Metadata):
-##   1. `colonnade_pika`  — 6-limbed plucked-basalt-column talus hexapod (`coulee`, `highline-nw`, + `ScOverlayPass`!)
+##   1. `coulee_hexapika` — 6-limbed plucked-basalt-column talus hexapod (`coulee`, `highline-nw`, + `ScOverlayPass`; disambiguated from High Rift's terrestrial mammal `colonnade_pika`!)
 ##   2. `rust_crab`       — 6-limbed flood-wrack steel scavenger (`highline`, `highline-nw`)
 ##   3. `swift_pronghorn` — Loess-island & rhythmite-bench cursorial grazer (`coulee`, `highline`)
 ##   4. `crag_kestrel`    — Dry Falls cataract cliff & wreck-mast raptor (`coulee`, `highline`, `highline-nw`)
@@ -15,7 +15,7 @@ const OhSereneFauna := preload("res://oidong_highrift/oh_serene_fauna.gd")
 const OrganicLoft := preload("res://krator/organic_loft.gd")
 const KCombatBestiary := preload("res://krator/combat/kcombat_bestiary.gd")
 
-const HEXAPOD_SPECIES: Array[String] = ["colonnade_pika", "rust_crab"]
+const HEXAPOD_SPECIES: Array[String] = ["coulee_hexapika", "rust_crab"]
 
 var _mats: Dictionary = {}
 var _protos: Dictionary = {}
@@ -51,8 +51,8 @@ func ensure_materials(repo: String, tf: Callable) -> void:
 
 func _bestiary_for(sp: String) -> Dictionary:
 	match sp:
-		"colonnade_pika":
-			return KCombatBestiary._spec("colonnade_pika", "fauna", "lizard", [0.42, 0.32, 0.56])
+		"coulee_hexapika", "colonnade_pika":
+			return KCombatBestiary._spec("coulee_hexapika", "fauna", "lizard", [0.42, 0.32, 0.56])
 		"rust_crab":
 			return KCombatBestiary._spec("rust_crab", "fauna", "crab", [0.95, 0.56, 0.88])
 		"swift_pronghorn":
@@ -66,15 +66,16 @@ func _bestiary_for(sp: String) -> Dictionary:
 
 
 func make_colonnade_pika_instance(nm: String) -> Node3D:
-	var proto := _protos.get("colonnade_pika") as Node3D
+	var proto := _protos.get("coulee_hexapika") as Node3D
 	if proto == null:
 		return null
 	var inst := proto.duplicate() as Node3D
 	inst.name = nm
-	inst.set_meta("species", "colonnade_pika")
+	inst.set_meta("species", "coulee_hexapika")
+	inst.set_meta("species_alias", "colonnade_pika")
 	inst.set_meta("lineage", "native_hexapod")
 	inst.set_meta("hexapod", true)
-	inst.set_meta("bestiary_spec", _bestiary_for("colonnade_pika"))
+	inst.set_meta("bestiary_spec", _bestiary_for("coulee_hexapika"))
 	return inst
 
 
@@ -82,8 +83,8 @@ func _build_prototypes() -> void:
 	var cw := Color.WHITE
 	var cv := Color(0.84, 0.80, 0.76)
 
-	# 1. 6-Limbed Hexapods (`colonnade_pika`, `rust_crab`)
-	for hx_rec: Array in [["colonnade_pika", 0.56, "pika_hide"], ["rust_crab", 0.90, "rust_chitin"]]:
+	# 1. 6-Limbed Hexapods (`coulee_hexapika`, `rust_crab`)
+	for hx_rec: Array in [["coulee_hexapika", 0.56, "pika_hide"], ["rust_crab", 0.90, "rust_chitin"]]:
 		var sp := str(hx_rec[0])
 		var sc := float(hx_rec[1])
 		var bmat := _mats[str(hx_rec[2])] as Material
@@ -185,11 +186,11 @@ func spawn_station_fauna(parent: Node3D, station_id: String, sampler: RefCounted
 	var roster: Array = []
 	match station_id:
 		"coulee":
-			roster = [["colonnade_pika", 7], ["swift_pronghorn", 4], ["crag_kestrel", 4], ["red_dire_fox", 2], ["bactrian_camel", 2]]
+			roster = [["coulee_hexapika", 7], ["swift_pronghorn", 4], ["crag_kestrel", 4], ["red_dire_fox", 2], ["bactrian_camel", 2]]
 		"highline":
-			roster = [["rust_crab", 6], ["colonnade_pika", 3], ["swift_pronghorn", 5], ["crag_kestrel", 3], ["bactrian_camel", 3]]
+			roster = [["rust_crab", 6], ["coulee_hexapika", 3], ["swift_pronghorn", 5], ["crag_kestrel", 3], ["bactrian_camel", 3]]
 		_:
-			roster = [["colonnade_pika", 6], ["rust_crab", 4], ["crag_kestrel", 3], ["red_dire_fox", 3]]
+			roster = [["coulee_hexapika", 6], ["rust_crab", 4], ["crag_kestrel", 3], ["red_dire_fox", 3]]
 
 	var rng := KRand.Stream.new(0x5343464E + station_id.hash())
 	var counts: Dictionary = {}

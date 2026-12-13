@@ -34,7 +34,9 @@ static func _pack_tex(tex_dir: String, fams: Dictionary, fam: String, slot: Stri
 		var files: Dictionary = (fams[fam] as Dictionary).get("files", {}) as Dictionary
 		var fn: String = str(files.get(slot, ""))
 		if fn != "" and FileAccess.file_exists(tex_dir + "/" + fn):
-			return KratorKmat._tex(tex_dir + "/" + fn, tex_cache)
+			var t := KratorKmat._tex(tex_dir + "/" + fn, tex_cache)
+			if t != null:
+				return t
 	return KratorKmat._tex(fallback_abs, tex_cache)
 
 
@@ -129,7 +131,8 @@ static func build_all_materials(repo_root: String, tex_cache: Dictionary) -> Dic
 	mats["bismuth_irid"] = _make_bismuth_mat(fb_rock_a, fb_rock_n, tex_cache)
 
 	# 4. 1K-PBR Geological Landform Materials (`core/materials/library/` + `biomes/geyser/tex`)
-	mats["karst_limestone"] = OhFauna.make_pbr(lib_dir + "rock.limestone.karst", tf, Color(0.80, 0.79, 0.75), 0.82, 0.0, Vector3(0.14, 0.14, 0.14), true)
+	mats["karst_limestone"] = OhFauna.make_pbr(lib_dir + "rock.limestone.karst", tf, Color(0.66, 0.70, 0.68), 0.86, 0.0, Vector3(0.14, 0.14, 0.14), true)
+	mats["hyperjungle_laterite_rock"] = OhFauna.make_pbr(lib_dir + "rock.laterite", tf, Color(0.52, 0.34, 0.25), 0.88, 0.0, Vector3(0.18, 0.18, 0.18), true)
 	mats["karst_moss_cap"] = _make_world_mat(world_sh, mr_dir, mr_fams, "leafy", Vector2(2.6, 2.6), Vector3(0.09, 0.24, 0.065), 0.0, 0.96, 0.14, fb_leaf_a, fb_leaf_n, fb_leaf_r, tex_cache)
 	mats["travertine_sinter"] = _make_world_mat(world_sh, gy_dir, gy_fams, "ground.tufa", Vector2(2.8, 2.2), Vector3(0.82, 0.76, 0.64), 0.0, 1.05, 0.12, fb_rock_a, fb_rock_n, fb_rock_r, tex_cache)
 	mats["geyserite_cone"] = _make_world_mat(world_sh, gy_dir, gy_fams, "sinter", Vector2(2.0, 1.8), Vector3(0.78, 0.75, 0.69), 0.0, 1.12, 0.12, fb_rock_a, fb_rock_n, fb_rock_r, tex_cache)
@@ -1405,47 +1408,99 @@ void fragment() {
 # 3D PROCEDURAL LANDFORM & WATERFALL MESH BUILDERS
 # ==============================================================================
 
-static func build_guilin_karst_tower(rad_m: float, h_m: float, notched_sea_stack: bool, mat_rock: Material, mat_moss: Material, seed_i: int) -> ArrayMesh:
-	## Fluted Guilin `fenglin` limestone tower / Phang-Nga libration-notched sea stack crowned with a 3D emerald moss-forest dome!
+static func build_guilin_karst_tower(rad_m: float, h_m: float, notched_sea_stack: bool, mat_rock: Material, mat_moss: Material, seed_i: int, mat_foliage: Material = null) -> ArrayMesh:
+	## Asymmetric multi-pinnacle rain-fluted Guilin `fenglin` karst peak-cluster / Phang-Nga libration-notched sea stack
+	## with stepped horizontal bedding ledges and 3D cliff-fig & moss scrub crowns (`0` uniform brown peanut cylinders!).
 	var am := ArrayMesh.new()
 	var B_rock := TbFlora._new_buf()
 	var B_cap := TbFlora._new_buf()
+	var B_fol := TbFlora._new_buf()
 	var rng := KRand.Stream.new(seed_i)
-	var rings := 18
-	var sides := 18
-	var pts: Array[Vector3] = []
-	var rads: Array[float] = []
-	var lean_x := rng.range_f(-0.08, 0.08) * rad_m
-	var lean_z := rng.range_f(-0.08, 0.08) * rad_m
 
-	for ri: int in range(rings + 1):
-		var t := float(ri) / float(rings)
-		var y := -3.5 + t * (h_m + 3.5)
-		var prof := 1.0 - 0.24 * pow(t, 1.4) + 0.08 * sin(t * 14.0 + float(seed_i))
-		if notched_sea_stack:
-			# Deep wave- & libration-tide solution undercut notch near base (`t ~ 0.08..0.22`)!
-			var notch := exp(-pow((t - 0.14) / 0.065, 2.0)) * 0.42
-			prof -= notch
-		if t > 0.88:
-			prof *= lerpf(1.0, 0.46, (t - 0.88) / 0.12)
-		pts.append(Vector3(lean_x * t, y, lean_z * t))
-		rads.append(maxf(0.8, rad_m * prof))
+	var n_spires := 3
+	for sp_i: int in range(n_spires):
+		var sp_ang := float(sp_i) / float(n_spires) * TAU + rng.range_f(-0.35, 0.35)
+		var sp_off := (0.0 if sp_i == 0 else rng.range_f(0.38, 0.64)) * rad_m
+		var ox := cos(sp_ang) * sp_off
+		var oz := sin(sp_ang) * sp_off
+		var sh := h_m * (1.0 if sp_i == 0 else rng.range_f(0.54, 0.82))
+		var sr := rad_m * (0.76 if sp_i == 0 else rng.range_f(0.42, 0.58))
+		var lean_x := rng.range_f(-0.07, 0.07) * sr
+		var lean_z := rng.range_f(-0.07, 0.07) * sr
+		var rings := 18
+		var sides := 16
+		var pts: Array[Vector3] = []
+		var rads: Array[float] = []
+		var phase_b := rng.range_f(0.0, TAU)
+		for ri: int in range(rings + 1):
+			var t := float(ri) / float(rings)
+			var y := -3.8 + t * (sh + 3.8)
+			# Stepped horizontal limestone bedding benches + sharp karst summit taper (never a bulbous peanut waist!)
+			var step_ledge := 0.055 * sin(t * 22.0 + phase_b) + 0.03 * cos(t * 37.0 - phase_b)
+			var prof := (1.06 - 0.54 * pow(t, 1.32)) + step_ledge
+			if notched_sea_stack:
+				var notch := exp(-pow((t - 0.13) / 0.058, 2.0)) * 0.38
+				prof -= notch
+			if t > 0.84:
+				prof *= lerpf(1.0, 0.28, (t - 0.84) / 0.16)
+			pts.append(Vector3(ox + lean_x * t, y, oz + lean_z * t))
+			rads.append(maxf(0.55, sr * prof))
+		TbFlora._add_tube(B_rock, pts, rads, sides, Color(0.54, 0.58, 0.56), Color(0.84, 0.86, 0.83), 9, 0.16, true)
 
-	TbFlora._add_tube(B_rock, pts, rads, sides, Color(0.68, 0.69, 0.66), Color(0.92, 0.91, 0.87), 7, 0.13, false)
-
-	# Emerald moss & cliff-fig summit cap dome (`t > 0.82`)
-	var cap_pts: Array[Vector3] = []
-	var cap_rads: Array[float] = []
-	for ci: int in range(6):
-		var tc := float(ci) / 5.0
-		var y_c := h_m * 0.84 + tc * (h_m * 0.20)
-		var rc := rad_m * 0.78 * sin((0.18 + tc * 0.82) * PI * 0.92)
-		cap_pts.append(Vector3(lean_x, y_c, lean_z))
-		cap_rads.append(maxf(0.25, rc))
-	TbFlora._add_tube(B_cap, cap_pts, cap_rads, 14, Color(0.45, 0.68, 0.36), Color(0.74, 0.94, 0.52), 5, 0.12, false)
+		# Irregular rocky moss talus & 3D cliff-fig shrub tufts on summit & mid-wall ledges
+		var sum_p := Vector3(ox + lean_x, sh * 0.91, oz + lean_z)
+		var cap_pts: Array[Vector3] = [
+			sum_p + Vector3(0.0, -sh * 0.05, 0.0),
+			sum_p + Vector3(0.0, sh * 0.015, 0.0),
+			sum_p + Vector3(0.0, sh * 0.06, 0.0),
+		]
+		var cap_rads: Array[float] = [sr * 0.44, sr * 0.36, sr * 0.12]
+		TbFlora._add_tube(B_cap, cap_pts, cap_rads, 10, Color(0.28, 0.42, 0.22), Color(0.44, 0.60, 0.32), 5, 0.18, true)
+		if mat_foliage != null:
+			_add_far_dome_leaf_cluster(B_fol, sum_p + Vector3(0.0, sh * 0.04, 0.0), sr * 0.48, sr * 0.28, Color(0.76, 0.86, 0.72), seed_i + sp_i * 13)
+			var la := sp_ang + 1.2
+			var ledge_p := Vector3(ox + cos(la) * sr * 0.68, sh * 0.56, oz + sin(la) * sr * 0.68)
+			_add_far_dome_leaf_cluster(B_fol, ledge_p, sr * 0.34, sr * 0.20, Color(0.72, 0.84, 0.68), seed_i + sp_i * 29 + 7)
 
 	TbFlora._buf_to_surface(am, B_rock, mat_rock)
 	TbFlora._buf_to_surface(am, B_cap, mat_moss)
+	if mat_foliage != null and not (B_fol["v"] as PackedVector3Array).is_empty():
+		TbFlora._buf_to_surface(am, B_fol, mat_foliage)
+	return am
+
+
+static func build_rainforest_moss_outcrop(rad_m: float, h_m: float, mat_rock: Material, mat_moss: Material, seed_i: int) -> ArrayMesh:
+	## Low, wide, moss-draped red-laterite & river-boulder rainforest outcrop for inland `savage-hyperjungle` & `northern-hyperjungle`
+	## (`0` out-of-place Guilin tower-karst spires in howl-bamboo streams or flooded varzea!).
+	var am := ArrayMesh.new()
+	var B_rock := TbFlora._new_buf()
+	var B_moss := TbFlora._new_buf()
+	var rng := KRand.Stream.new(seed_i)
+	for bi: int in range(3):
+		var ang := float(bi) / 3.0 * TAU + rng.range_f(-0.3, 0.3)
+		var off := (0.0 if bi == 0 else rng.range_f(0.42, 0.72)) * rad_m
+		var ox := cos(ang) * off
+		var oz := sin(ang) * off
+		var bh := h_m * (1.0 if bi == 0 else rng.range_f(0.55, 0.80))
+		var br := rad_m * (0.88 if bi == 0 else rng.range_f(0.52, 0.70))
+		var pts: Array[Vector3] = []
+		var rads: Array[float] = []
+		for ri: int in range(7):
+			var t := float(ri) / 6.0
+			var y := -1.2 + t * (bh + 1.2)
+			var prof := (1.08 - 0.62 * pow(t, 1.5)) * (1.0 + 0.08 * sin(t * 9.0 + float(bi)))
+			pts.append(Vector3(ox, y, oz))
+			rads.append(maxf(0.25, br * prof))
+		TbFlora._add_tube(B_rock, pts, rads, 11, Color(0.56, 0.44, 0.38), Color(0.78, 0.66, 0.58), 5, 0.16, true)
+		var m_pts: Array[Vector3] = [
+			Vector3(ox, bh * 0.68, oz),
+			Vector3(ox, bh * 0.92, oz),
+			Vector3(ox, bh * 1.04, oz),
+		]
+		var m_rads: Array[float] = [br * 0.58, br * 0.44, br * 0.14]
+		TbFlora._add_tube(B_moss, m_pts, m_rads, 9, Color(0.26, 0.42, 0.20), Color(0.42, 0.60, 0.30), 4, 0.14, true)
+	TbFlora._buf_to_surface(am, B_rock, mat_rock)
+	TbFlora._buf_to_surface(am, B_moss, mat_moss)
 	return am
 
 
@@ -2043,76 +2098,80 @@ static func populate_3tier_landforms_and_horizon(
 	var far_sink := 4.5
 	var allow_wet_mid := false
 
+	var fol_cliff: Material = mats.get("foliage_baobab", null)
 	match biome_id:
 		"k-guilin":
 			if station_id == "stone-forest":
 				near_mesh = build_tsingy_blade_cluster(5.2, 14.5, mats["karst_limestone"], 8101)
 				mid_mesh = build_tsingy_blade_cluster(8.5, 24.0, mats["karst_limestone"], 8102)
-				far_mesh = build_guilin_karst_tower(38.0, 145.0, false, mats["karst_limestone"], mats["karst_moss_cap"], 8103)
+				far_mesh = build_guilin_karst_tower(38.0, 145.0, false, mats["karst_limestone"], mats["karst_moss_cap"], 8103, fol_cliff)
 				near_n = 22; mid_n = 20; far_n = 16
 			else:
 				near_mesh = build_tsingy_blade_cluster(4.4, 9.5, mats["karst_limestone"], 8111)
-				mid_mesh = build_guilin_karst_tower(18.0, 68.0, station_id == "lakeshore-fenglin", mats["karst_limestone"], mats["karst_moss_cap"], 8112)
-				far_mesh = build_guilin_karst_tower(44.0, 175.0, false, mats["karst_limestone"], mats["karst_moss_cap"], 8113)
+				mid_mesh = build_guilin_karst_tower(18.0, 68.0, station_id == "lakeshore-fenglin", mats["karst_limestone"], mats["karst_moss_cap"], 8112, fol_cliff)
+				far_mesh = build_guilin_karst_tower(44.0, 175.0, false, mats["karst_limestone"], mats["karst_moss_cap"], 8113, fol_cliff)
 				near_n = 12; mid_n = 14; far_n = 18
 				allow_wet_mid = station_id == "lakeshore-fenglin"
 		"nwbay":
 			if station_id == "tsingy-tiankeng":
 				near_mesh = build_tsingy_blade_cluster(5.8, 16.0, mats["karst_limestone"], 8201)
 				mid_mesh = build_tsingy_blade_cluster(10.0, 28.0, mats["karst_limestone"], 8202)
-				far_mesh = build_guilin_karst_tower(42.0, 150.0, false, mats["karst_limestone"], mats["karst_moss_cap"], 8203)
+				far_mesh = build_guilin_karst_tower(42.0, 150.0, false, mats["karst_limestone"], mats["karst_moss_cap"], 8203, fol_cliff)
 				near_n = 20; mid_n = 18; far_n = 14
 			elif station_id == "stacks-jetty":
 				near_mesh = build_coral_makatea_stack(4.2, 6.5, false, mats["karst_limestone"], mats["coral_reef_live"], 8211)
-				mid_mesh = build_guilin_karst_tower(16.0, 56.0, true, mats["karst_limestone"], mats["karst_moss_cap"], 8212)
-				far_mesh = build_guilin_karst_tower(36.0, 125.0, true, mats["karst_limestone"], mats["karst_moss_cap"], 8213)
+				mid_mesh = build_guilin_karst_tower(16.0, 56.0, true, mats["karst_limestone"], mats["karst_moss_cap"], 8212, fol_cliff)
+				far_mesh = build_guilin_karst_tower(36.0, 125.0, true, mats["karst_limestone"], mats["karst_moss_cap"], 8213, fol_cliff)
 				allow_wet_mid = true
 			else:
 				near_mesh = build_tsingy_blade_cluster(4.0, 8.2, mats["karst_limestone"], 8221)
-				mid_mesh = build_guilin_karst_tower(16.0, 52.0, false, mats["karst_limestone"], mats["karst_moss_cap"], 8222)
-				far_mesh = build_guilin_karst_tower(38.0, 130.0, false, mats["karst_limestone"], mats["karst_moss_cap"], 8223)
+				mid_mesh = build_guilin_karst_tower(16.0, 52.0, false, mats["karst_limestone"], mats["karst_moss_cap"], 8222, fol_cliff)
+				far_mesh = build_guilin_karst_tower(38.0, 130.0, false, mats["karst_limestone"], mats["karst_moss_cap"], 8223, fol_cliff)
 		"swbay":
 			if station_id == "parasol-savanna":
 				near_mesh = build_termite_cathedral(2.8, 7.8, mats["termite_clay"], 8301)
 				mid_mesh = build_termite_cathedral(4.2, 12.8, mats["termite_clay"], 8302)
-				far_mesh = build_guilin_karst_tower(34.0, 95.0, false, mats["karst_limestone"], mats["karst_moss_cap"], 8303)
+				far_mesh = build_rainforest_moss_outcrop(28.0, 26.0, mats["hyperjungle_laterite_rock"], mats["karst_moss_cap"], 8303)
 				near_n = 16; mid_n = 18; far_n = 12
 			elif station_id == "skarn-quarry":
 				near_mesh = build_tsingy_blade_cluster(4.6, 8.5, mats["skarn_marble"], 8311)
 				mid_mesh = build_tsingy_blade_cluster(8.2, 16.5, mats["skarn_epidote"], 8312)
-				far_mesh = build_guilin_karst_tower(36.0, 110.0, false, mats["skarn_marble"], mats["karst_moss_cap"], 8313)
+				far_mesh = build_guilin_karst_tower(36.0, 110.0, false, mats["skarn_marble"], mats["karst_moss_cap"], 8313, fol_cliff)
 			else:
 				near_mesh = build_coral_makatea_stack(3.8, 5.4, false, mats["coquina_reef"], mats["coral_reef_live"], 8321)
-				mid_mesh = build_guilin_karst_tower(15.0, 46.0, true, mats["coquina_reef"], mats["karst_moss_cap"], 8322)
-				far_mesh = build_guilin_karst_tower(34.0, 105.0, true, mats["coquina_reef"], mats["karst_moss_cap"], 8323)
+				mid_mesh = build_guilin_karst_tower(15.0, 46.0, true, mats["coquina_reef"], mats["karst_moss_cap"], 8322, fol_cliff)
+				far_mesh = build_guilin_karst_tower(34.0, 105.0, true, mats["coquina_reef"], mats["karst_moss_cap"], 8323, fol_cliff)
 		"ringisles":
 			if station_id == "geyser-salt-isle":
 				near_mesh = build_brimstone_bismuth_cluster(2.4, 3.4, false, mats["tibasalt"], mats["brimstone_sulfur"], mats["bismuth_irid"], 8411)
 				mid_mesh = build_tsingy_blade_cluster(7.6, 14.5, mats["tibasalt"], 8412)
-				far_mesh = build_guilin_karst_tower(40.0, 125.0, true, mats["tibasalt"], mats["karst_moss_cap"], 8413)
+				far_mesh = build_guilin_karst_tower(40.0, 125.0, true, mats["tibasalt"], mats["karst_moss_cap"], 8413, fol_cliff)
 				allow_wet_mid = false
 			elif station_id == "high-valley-falls":
 				near_mesh = build_tsingy_blade_cluster(3.2, 5.4, mats["tibasalt"], 8421)
 				mid_mesh = build_tsingy_blade_cluster(7.4, 14.0, mats["tibasalt"], 8422)
-				far_mesh = build_guilin_karst_tower(42.0, 135.0, false, mats["tibasalt"], mats["karst_moss_cap"], 8423)
+				far_mesh = build_guilin_karst_tower(42.0, 135.0, false, mats["tibasalt"], mats["karst_moss_cap"], 8423, fol_cliff)
 				allow_wet_mid = false
 			else:
 				near_mesh = build_coral_makatea_stack(3.4, 2.2, true, mats["coquina_reef"], mats["coral_reef_live"], 8401)
 				mid_mesh = build_coral_makatea_stack(7.5, 11.5, false, mats["coquina_reef"], mats["coral_reef_live"], 8402)
-				far_mesh = build_guilin_karst_tower(42.0, 135.0, true, mats["coquina_reef"], mats["karst_moss_cap"], 8403)
+				far_mesh = build_guilin_karst_tower(42.0, 135.0, true, mats["coquina_reef"], mats["karst_moss_cap"], 8403, fol_cliff)
 				allow_wet_mid = true
 		"savage-hyperjungle", "northern-hyperjungle":
 			if station_id == "blind-grass-lanes":
 				near_mesh = build_termite_cathedral(2.6, 6.8, mats["termite_clay"], 8501)
 				mid_mesh = build_termite_cathedral(3.8, 10.5, mats["termite_clay"], 8502)
+				far_mesh = build_rainforest_moss_outcrop(24.0, 18.0, mats["hyperjungle_laterite_rock"], mats["karst_moss_cap"], 8503)
 			elif station_id == "talon-bluff":
 				near_mesh = build_coral_makatea_stack(3.6, 2.4, true, mats["coquina_reef"], mats["coral_reef_live"], 8511)
 				mid_mesh = build_coral_makatea_stack(8.8, 13.5, false, mats["coquina_reef"], mats["coral_reef_live"], 8512)
+				far_mesh = build_guilin_karst_tower(34.0, 88.0, true, mats["coquina_reef"], mats["karst_moss_cap"], 8513, fol_cliff)
 				allow_wet_mid = true
 			else:
-				near_mesh = build_tsingy_blade_cluster(3.4, 5.2, mats["karst_limestone"], 8521)
-				mid_mesh = build_guilin_karst_tower(12.5, 32.0, false, mats["karst_limestone"], mats["karst_moss_cap"], 8522)
-			far_mesh = build_guilin_karst_tower(36.0, 115.0, false, mats["karst_limestone"], mats["karst_moss_cap"], 8523)
+				near_mesh = build_rainforest_moss_outcrop(3.8, 3.2, mats["hyperjungle_laterite_rock"], mats["karst_moss_cap"], 8521)
+				mid_mesh = build_rainforest_moss_outcrop(8.2, 6.4, mats["hyperjungle_laterite_rock"], mats["karst_moss_cap"], 8522)
+				far_mesh = build_rainforest_moss_outcrop(28.0, 22.0, mats["hyperjungle_laterite_rock"], mats["karst_moss_cap"], 8523)
+				near_n = 10; mid_n = 10; far_n = 12
 		"throne":
 			if station_id == "rift-vents":
 				near_mesh = build_brimstone_bismuth_cluster(2.6, 3.8, true, mats["tibasalt"], mats["brimstone_sulfur"], mats["bismuth_irid"], 8601)

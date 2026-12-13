@@ -31,6 +31,8 @@ const FRONTIER_SETPIECES_GLB := "res://data/frontier/frontier_trailside_setpiece
 const ALIEN_XENO_SPECIES := {
 	"rift-pack-hexapod": true,
 	"two-snout-mammoth": true,
+	"frost-trunker": true,
+	"gapebill": true,
 	"hookstalker": true,
 	"lattice-mantis": true,
 	"reedneck": true,
@@ -45,17 +47,20 @@ const ALIEN_XENO_SPECIES := {
 const FLYER_SPECIES := {
 	"br_quetzalcoatlus": true,
 	"condor": true,
+	"crag-eagle": true,
 	"thin-air-kite": true,
 	"veil-glider": true,
 	"spore-drifter": true,
 	"cypress-glider": true,
 	"savannah-glider": true,
 	"fang-glider": true,
+	"gapebill": true,
 }
 
 const SHORE_SPECIES := {
 	"long-snout-gharial": true,
 	"giant-river-otter": true,
+	"giant-hellbender": true,
 	"reedneck": true,
 	"capstilt": true,
 }
@@ -85,7 +90,8 @@ func clear_all() -> void:
 
 
 func ensure_materials(lib_dir: String, tex_fn: Callable, shared_mats: Dictionary) -> void:
-	RsFaunaSites._ensure_loaders()
+	RsFaunaSites._ensure_vloader_only()
+	RsFaunaSites.ensure_shared_fauna_pbr_mats(lib_dir, tex_fn)
 	if _mats.is_empty():
 		_mats = shared_mats.duplicate()
 		_mats["plinth_stone"] = OhFauna.make_pbr(lib_dir + "rock.cliff", tex_fn, Color(0.66, 0.64, 0.60), 0.84, 0.0, Vector3(0.24, 0.24, 0.24), true)
@@ -323,32 +329,11 @@ func _place_cultural_monument(
 
 
 func _instantiate_vloader_fauna(species_key: String) -> Node3D:
-	RsFaunaSites._ensure_loaders()
-	var proto_id := "fauna:" + species_key + "#0"
-	var p_v: Variant = RsFaunaSites._vloader.protos.get(proto_id, null)
-	if not (p_v is Dictionary):
-		return null
-	var surfs: Array = (p_v as Dictionary).get("surfaces", [])
-	if surfs.is_empty():
-		return null
-	var am := ArrayMesh.new()
-	var pbr_mat: Material = RsFaunaSites._fauna_pbr_mats.get(species_key, _mats.get("plinth_stone"))
-	for sv: Variant in surfs:
-		var sd: Dictionary = sv
-		var si := am.get_surface_count()
-		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sd["arrays"])
-		var m: Material = sd.get("material", null)
-		if m == null or (m is StandardMaterial3D and (m as StandardMaterial3D).albedo_texture == null and not (m as StandardMaterial3D).vertex_color_use_as_albedo):
-			m = pbr_mat
-		if m != null:
-			am.surface_set_material(si, m)
-	var root := Node3D.new()
-	root.name = ("Wild_" + species_key).validate_node_name()
-	var mi := MeshInstance3D.new()
-	mi.mesh = am
-	root.add_child(mi)
-	RsFaunaSites._upgrade_glossy_eyes_recursive(root)
-	return root
+	var inst := RsFaunaSites._instantiate_vloader_fauna(species_key)
+	if inst != null:
+		inst.name = ("Wild_" + species_key).validate_node_name()
+		inst.set_meta("species", species_key)
+	return inst
 
 
 func _build_polyline(sampler: RefCounted, cx: float, cz: float, rx: float, rz: float, n_pts: int, shore_mode: bool) -> PackedVector3Array:
@@ -549,18 +534,25 @@ func stage_station_life_and_sites(
 			_spawn_species(root, sampler, nwl_roster[i3], 3, c_pt3.x, c_pt3.y, 46.0, seed_b + i3 * 41)
 
 	elif biome_id == "nhighlands":
-		# 75.0% terrestrial (`6 x 3 = 18`) + 25.0% 6-limbed xeno (`2 x 3 = 6`)
+		# 75.0% terrestrial (`6 x 3 = 18`) + 25.0% 6-limbed xeno (`2 x 3 = 6`) — dedicated N Highlands species (`0` proxy slots!)
+		var nh_riparian := "giant-river-otter" if station_id in ["oldgrowth", "bogs"] else "suevite_lynx"
 		var nh_roster := [
-			"chamber_climber", "crater_caribou", "suevite_lynx", "fc_jarnhold_highland_garron", "badland-bighorn", "thin-air-kite",
-			"two-snout-mammoth", "fang-glider",
+			"ridge-ibex", "upland-elk", "grey-highland-wolf", "fc_jarnhold_highland_garron", nh_riparian, "crag-eagle",
+			"frost-trunker", "gapebill",
 		]
 		for i4: int in nh_roster.size():
 			var c_pt4 := focus + right * ((float(i4) - 3.5) * 15.0) + fwd * (float(i4 % 3) * 20.0)
 			_spawn_species(root, sampler, nh_roster[i4], 3, c_pt4.x, c_pt4.y, 46.0, seed_b + i4 * 43)
 
 	elif biome_id == "shighlands":
-		# 100% terrestrial alpine (`0` xeno fauna!)
-		var sh_roster := ["badland-bighorn", "ash-goat", "condor", "llama", "vicuna"] if station_id != "fellfield" else ["badland-bighorn", "condor", "viscacha"]
+		# 100% terrestrial alpine (`0` xeno fauna! Adds riparian `giant-hellbender` on `cloud, shumar` & `mountain-lion` apex predator!)
+		var sh_roster: Array = []
+		if station_id == "fellfield":
+			sh_roster = ["badland-bighorn", "condor", "viscacha", "mountain-lion"]
+		elif station_id in ["cloud", "shumar"]:
+			sh_roster = ["badland-bighorn", "ash-goat", "condor", "giant-hellbender", "llama", "vicuna"]
+		else:
+			sh_roster = ["badland-bighorn", "ash-goat", "condor", "mountain-lion", "llama", "vicuna"]
 		for i5: int in sh_roster.size():
 			var c_pt5 := focus + right * ((float(i5) - 2.0) * 18.0) + fwd * (float(i5 % 2) * 22.0)
 			_spawn_species(root, sampler, sh_roster[i5], 3, c_pt5.x, c_pt5.y, 42.0, seed_b + i5 * 47)

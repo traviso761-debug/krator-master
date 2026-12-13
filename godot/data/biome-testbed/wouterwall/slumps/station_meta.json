@@ -1,0 +1,60 @@
+{
+  "biome": "wouterwall",
+  "station": "slumps",
+  "source": "biomes/wouterwall/PLAN.md (Godot-native buff loess yuan tablelands, yaodong caves, rotational megabreccia slumps & paired sturzstrom lobes)",
+  "synthetic": "wow_slumps",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Rotational Megabreccia Slumps (+4,688 m) \u2014 Antithetic Scarps, Landslip Pinnacles, Puya Spikes & +4,430 m Trench Lake",
+    "pos": [
+      -26.0,
+      4535.7,
+      -58.0
+    ],
+    "target": [
+      42.0,
+      4461.4,
+      14.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Rotational Megabreccia Slumps (+4,688 m) \u2014 Antithetic Scarps, Landslip Pinnacles, Puya Spikes & +4,430 m Trench Lake",
+      "pos": [
+        -26.0,
+        4535.7,
+        -58.0
+      ],
+      "target": [
+        42.0,
+        4461.4,
+        14.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Trench-Lake East Shore, Hayrant Fishery Lodge & Storr Landslip Pinnacles",
+      "pos": [
+        54.0,
+        4457.9,
+        48.0
+      ],
+      "target": [
+        -24.0,
+        4530.8,
+        -12.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

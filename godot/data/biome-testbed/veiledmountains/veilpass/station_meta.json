@@ -1,0 +1,60 @@
+{
+  "biome": "veiledmountains",
+  "station": "veilpass",
+  "source": "biomes/veiledmountains/PLAN.md (Godot-native Hoh-scale nurse-log rainforest, 95 m Kanopi Weeping Oculus, Sol-Cleft chasm logs & pillow-moss labyrinth)",
+  "synthetic": "vm_veilpass",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Veilpass Parabolic U-Trough (+3,520 m) \u2014 Vivid Slide-Alder Avalanche Chutes, 65 m Megabreccia Spires & Boulder Torrent",
+    "pos": [
+      -76.0,
+      3546.7,
+      -34.0
+    ],
+    "target": [
+      28.0,
+      3593.4,
+      12.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Veilpass Parabolic U-Trough (+3,520 m) \u2014 Vivid Slide-Alder Avalanche Chutes, 65 m Megabreccia Spires & Boulder Torrent",
+      "pos": [
+        -76.0,
+        3546.7,
+        -34.0
+      ],
+      "target": [
+        28.0,
+        3593.4,
+        12.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "White Col Frost-Scree Hypoxia Threshold (+3,655 m), Krummholz Stone-Pines & Timpar Ambush Crib",
+      "pos": [
+        56.0,
+        3612.8,
+        -28.0
+      ],
+      "target": [
+        132.0,
+        3643.5,
+        14.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

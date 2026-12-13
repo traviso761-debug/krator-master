@@ -9,6 +9,7 @@ extends Node3D
 const RfGeo := preload("res://rift/rf_alien_flora.gd")
 const RrLook := preload("res://riftrim/rr_station_look.gd")
 const MvgShader := preload("res://shaders/mvg_glaciovolcanic.gdshader")
+const MvgFaunaScript := preload("res://mountain_volcano_glacier/mvg_fauna.gd")
 const KRand := preload("res://tests/rand/krand.gd")
 
 const SUPPORTED_BIOMES := ["godthrone", "copperglacier", "firebliss"]
@@ -16,6 +17,8 @@ const SUPPORTED_BIOMES := ["godthrone", "copperglacier", "firebliss"]
 var _tex_cache := {}
 var _mvg_root: Node3D = null
 var _puff_tex: ImageTexture = null
+var _fauna = null
+var _active_sampler: RefCounted = null
 var _active_biome := ""
 var _active_station := ""
 var last_stats := {}
@@ -25,12 +28,16 @@ func _ready() -> void:
 	_mvg_root = Node3D.new()
 	_mvg_root.name = "MvgRegionPunchUpPass"
 	add_child(_mvg_root)
+	_fauna = MvgFaunaScript.new()
 	set_process(true)
 
 
 func clear_pass() -> void:
 	_active_biome = ""
 	_active_station = ""
+	_active_sampler = null
+	if _fauna != null:
+		_fauna.clear_all()
 	if _mvg_root != null:
 		for ch: Node in _mvg_root.get_children():
 			_mvg_root.remove_child(ch)
@@ -46,9 +53,11 @@ func clear_pass() -> void:
 			env.fog_light_energy = 0.85
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _mvg_root == null or not _mvg_root.visible or _active_biome == "":
 		return
+	if _fauna != null:
+		_fauna.step_all(delta, _active_sampler)
 	var host_p := get_parent()
 	if host_p != null:
 		var sky_v: Variant = host_p.get("sky")
@@ -77,6 +86,7 @@ func apply_station(biome_id: String, station_id: String, world_root: Node3D, sam
 
 	_active_biome = biome_id
 	_active_station = station_id
+	_active_sampler = sampler
 	_mvg_root.visible = true
 
 	var lib_dir := _repo_root() + "/core/materials/library/"
@@ -88,10 +98,17 @@ func apply_station(biome_id: String, station_id: String, world_root: Node3D, sam
 		"water_surfaces": 0,
 		"landmarks_built": 0,
 		"steam_plumes": 0,
+		"fauna_total": 0,
+		"fauna_species": 0,
 	}
 
 	_dress_buckets_and_items(biome_id, station_id, world_root, lib_dir, stats)
 	_build_region_landmarks(biome_id, station_id, world_root, sampler, lib_dir, stats)
+	if _fauna == null:
+		_fauna = MvgFaunaScript.new()
+	if biome_id in ["copperglacier", "firebliss"]:
+		var hero_ov := curated_hero_override(biome_id, station_id, sampler)
+		_fauna.populate_station(_mvg_root, biome_id, station_id, sampler, hero_ov, _cam, lib_dir, Callable(self, "_tex"), stats)
 
 	var host_p := get_parent()
 	if host_p != null:

@@ -1,0 +1,60 @@
+{
+  "biome": "arch",
+  "station": "barrens",
+  "source": "biomes/arch/PLAN.md (Godot-native NW ultramafic serpentinite dome, lavaka nickel-laterite barrens, Nernst proton-gradient curtain & 14.3 m macrotidal Arcoforte Cove)",
+  "synthetic": "arch_barrens",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Nickel-Laterite Barrens (+410 m, Ni=180) \u2014 Garnierite Lavaka Amphitheatres, Araucaria Spurs & Teal-Sap Pycnandra",
+    "pos": [
+      -18.0,
+      399.6,
+      8.0
+    ],
+    "target": [
+      -56.0,
+      404.9,
+      -40.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Nickel-Laterite Barrens (+410 m, Ni=180) \u2014 Garnierite Lavaka Amphitheatres, Araucaria Spurs & Teal-Sap Pycnandra",
+      "pos": [
+        -18.0,
+        399.6,
+        8.0
+      ],
+      "target": [
+        -56.0,
+        404.9,
+        -40.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Apple-Green Garnierite Saprolite Gully Walls & New Caledonian Ultramafic Refuge Canopy",
+      "pos": [
+        22.0,
+        401.4,
+        -12.0
+      ],
+      "target": [
+        66.0,
+        406.7,
+        -34.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

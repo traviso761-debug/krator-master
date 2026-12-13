@@ -292,6 +292,14 @@ func _load_glb_template(res_path: String) -> Node3D:
 
 
 static func _strip_emissive_recursive(n: Node) -> void:
+	var to_drop: Array[Node] = []
+	for ch0: Node in n.get_children():
+		var cl := ch0.name.to_lower()
+		if cl.ends_with("-convcolonly") or cl.ends_with("-colonly") or cl.contains("_convcolonly"):
+			to_drop.append(ch0)
+	for dn: Node in to_drop:
+		n.remove_child(dn)
+		dn.free()
 	if n is MeshInstance3D:
 		var mi := n as MeshInstance3D
 		if mi.mesh != null:

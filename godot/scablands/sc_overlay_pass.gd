@@ -147,7 +147,7 @@ func apply_station(
 		erratics_placed += 1
 
 		if pikas_placed < 4:
-			var pika := _fauna.call("make_colonnade_pika_instance", "ScOverlayColonnadePika_%d" % pikas_placed) as Node3D
+			var pika := _fauna.call("make_colonnade_pika_instance", "ScOverlayCouleeHexapika_%d" % pikas_placed) as Node3D
 			if pika != null:
 				var px := ex + 2.4
 				var pz := ez + 2.0

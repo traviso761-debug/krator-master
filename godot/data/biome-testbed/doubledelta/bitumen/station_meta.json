@@ -1,0 +1,60 @@
+{
+  "biome": "doubledelta",
+  "station": "bitumen",
+  "source": "biomes/doubledelta/PLAN.md & CROOK-RIA-DECISIONS.md \u00a72.1 (Godot-native flat <+25 m hydro-elastic sponge-bioherm & sea-pen delta, blue-clay ria-amber scours & bitumen seeps, +38 m Ria Sound trimline/bluff, outer surf-bar & western serpentinite fault-lip contact)",
+  "synthetic": "dd_bitumen",
+  "box": [
+    -360.0,
+    -360.0,
+    360.0,
+    360.0
+  ],
+  "hero_view": {
+    "name": "Blue-Clay Ria-Amber Scour-Gully & Glossy Bitumen Tar-Seep \u2014 Glauconite Bars, Lignite Ledges & Tar-Striders",
+    "pos": [
+      -136.0,
+      10.1,
+      -24.0
+    ],
+    "target": [
+      -54.0,
+      6.0,
+      -48.0
+    ],
+    "agl": 6.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Blue-Clay Ria-Amber Scour-Gully & Glossy Bitumen Tar-Seep \u2014 Glauconite Bars, Lignite Ledges & Tar-Striders",
+      "pos": [
+        -136.0,
+        10.1,
+        -24.0
+      ],
+      "target": [
+        -54.0,
+        6.0,
+        -48.0
+      ],
+      "agl": 6.5,
+      "wet": false
+    },
+    {
+      "name": "Thixotropic Glauconite Quicksand Mire & Portable Bamboo Amber-Sluice",
+      "pos": [
+        -132.0,
+        4.1,
+        24.0
+      ],
+      "target": [
+        -182.0,
+        2.7,
+        -28.0
+      ],
+      "agl": 6.5,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-12"
+}

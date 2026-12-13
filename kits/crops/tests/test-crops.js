@@ -153,6 +153,23 @@ for (const id of ['maar-yam', 'fumewort'])
  ok('termites: hive-comb and mound-cap grow ONLY in swbay and crater-drylands (never hyperjungle or abyssal-savannah)',
    how(sw, 'hive-comb') === 'wild' && how(cd, 'hive-comb') === 'wild' && how(C.forBiome('swbay', { works: ['termite-hive'] }), 'hive-comb') === 'bed' && how(sw, 'mound-cap') === 'wild' && how(cd, 'mound-cap') === 'wild',
    how(hj2, 'hive-comb') === 'no' && how(as2, 'hive-comb') === 'no' && how(hj2, 'mound-cap') === 'no' && how(as2, 'mound-cap') === 'no');}
+
+// ---- economic roles, trade goods, physical cargo props & production chains
+{const tradeDir = path.join(ROOT, 'godot', 'data', 'props', 'trade');
+ const badEcon = [];
+ C.LIST.forEach(c => {
+   const ec = C.economyOf(c);
+   if (!ec || !ec.roles.length || !ec.goods.length || !ec.chains.length || !ec.prop) badEcon.push(c.id + ':incomplete');
+   else if (!fs.existsSync(path.join(tradeDir, ec.prop + '.glb'))) badEcon.push(c.id + ':missing-glb:' + ec.prop);
+ });
+ ok('every crop record resolves economic roles, trade goods, workshop chains and an existing trade .glb (' + C.LIST.length + ' crops)',
+   badEcon.length === 0, C.economyOf('no-such-crop') === null, badEcon.slice(0, 5).join(', '));
+ ok('specialty botanical chains: pycnandra-sap -> nickel/paktong, kelp-ash -> potash/glass/lenses, wormwick -> wormwick caddy, hearth-wax -> machine-wax',
+   C.economyOf('pycnandra-sap').goods.includes('nickel') && C.economyOf('kelp-ash').goods.includes('potash')
+   && C.economyOf('wormwick').prop === 'wormwick_fungus_lacquer_caddy' && C.economyOf('hearth-wax').goods.includes('machine-wax')
+   && how(C.forBiome('ehighlands'), 'wormwick') === 'wild' && how(C.forBiome('ehighlands'), 'stone-honey') === 'wild'
+   && how(C.forBiome('korona'), 'gallows-cord') === 'wild' && how(C.forBiome('farside'), 'pycnandra-sap') === 'wild',
+   how(C.forBiome('sedesert'), 'pycnandra-sap') === 'no' && how(C.forBiome('swbay'), 'wormwick') === 'no');}
 console.log(bad ? '\n' + bad + ' FAILED' : '\nall passed');
 process.exit(bad ? 1 : 0);
 

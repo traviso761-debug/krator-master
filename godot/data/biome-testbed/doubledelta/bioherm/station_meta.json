@@ -1,0 +1,60 @@
+{
+  "biome": "doubledelta",
+  "station": "bioherm",
+  "source": "biomes/doubledelta/PLAN.md & CROOK-RIA-DECISIONS.md \u00a72.1 (Godot-native flat <+25 m hydro-elastic sponge-bioherm & sea-pen delta, blue-clay ria-amber scours & bitumen seeps, +38 m Ria Sound trimline/bluff, outer surf-bar & western serpentinite fault-lip contact)",
+  "synthetic": "dd_bioherm",
+  "box": [
+    -360.0,
+    -360.0,
+    360.0,
+    360.0
+  ],
+  "hero_view": {
+    "name": "Outer-Mid Sponge-Bioherm Flats \u2014 Fluted Chimney-Sponges, Golden Riwa-Wata Braids, Sea-Pens & Ephemeral Racks",
+    "pos": [
+      -116.0,
+      6.6,
+      -18.0
+    ],
+    "target": [
+      -34.0,
+      8.5,
+      -54.0
+    ],
+    "agl": 6.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Outer-Mid Sponge-Bioherm Flats \u2014 Fluted Chimney-Sponges, Golden Riwa-Wata Braids, Sea-Pens & Ephemeral Racks",
+      "pos": [
+        -116.0,
+        6.6,
+        -18.0
+      ],
+      "target": [
+        -34.0,
+        8.5,
+        -54.0
+      ],
+      "agl": 6.5,
+      "wet": false
+    },
+    {
+      "name": "Tethered Floating Peat-Mat Pond \u2014 Helical-Rhizome Bamboo-Rice Rafts, Tether-Pads & Stilt Amber-Skimmers",
+      "pos": [
+        108.0,
+        9.0,
+        -68.0
+      ],
+      "target": [
+        168.0,
+        3.8,
+        -42.0
+      ],
+      "agl": 6.5,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-12"
+}

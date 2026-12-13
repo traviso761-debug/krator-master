@@ -106,6 +106,11 @@ const TERRESTRIAL_SPECIES := {
 	"thin-air-puma": true,
 	"thin-air-kite": true,
 	"steam-kite": true,
+	"ridge-ibex": true,
+	"upland-elk": true,
+	"grey-highland-wolf": true,
+	"crag-eagle": true,
+	"mountain-lion": true,
 }
 
 const ALIEN_SPECIES := {
@@ -125,6 +130,10 @@ const ALIEN_SPECIES := {
 	"cinder-crawler": true,
 	"lattice-mantis": true,
 	"capstilt": true,
+	"frost-trunker": true,
+	"gapebill": true,
+	"bone-eater": true,
+	"cavern-leaper": true,
 }
 
 const PROCEDURAL_SPECIES := {
@@ -187,6 +196,15 @@ const VLOADER_FAUNA_KEYS := [
 	"cinder-crawler",
 	"lattice-mantis",
 	"capstilt",
+	"ridge-ibex",
+	"upland-elk",
+	"grey-highland-wolf",
+	"crag-eagle",
+	"mountain-lion",
+	"frost-trunker",
+	"gapebill",
+	"bone-eater",
+	"cavern-leaper",
 ]
 
 const RINGSEA_VESSEL_KEYS := [
@@ -264,7 +282,7 @@ func clear_all() -> void:
 	_spawner = null
 
 
-static func _ensure_loaders() -> void:
+static func _ensure_vloader_only() -> void:
 	if _glossy_eye_mat == null:
 		_glossy_eye_mat = StandardMaterial3D.new()
 		_glossy_eye_mat.albedo_color = Color(0.025, 0.030, 0.040, 1.0)
@@ -283,12 +301,6 @@ static func _ensure_loaders() -> void:
 		_compound_eye_mat.clearcoat = 1.0
 		_compound_eye_mat.clearcoat_roughness = 0.025
 		_compound_eye_mat.emission_enabled = false
-	if _multikit == null:
-		_multikit = KratorMultikitCity.new("res://data/kits", "beast-riders")
-		for pk: String in KIT_PROTOS:
-			_multikit.only_protos[pk] = true
-		for kid: String in ["beast-riders", "islanders", "voth", "hykkousoi", "zeijani", "screamers", "korona"]:
-			_multikit.ensure_kit(kid)
 	if _vloader == null:
 		_vloader = KratorVehiclesLoader.new("res://data/vehicles")
 		_vloader.bevel = false
@@ -300,65 +312,86 @@ static func _ensure_loaders() -> void:
 		_vloader.ensure_collection("ringsea")
 
 
+static func _ensure_loaders() -> void:
+	_ensure_vloader_only()
+	if _multikit == null:
+		_multikit = KratorMultikitCity.new("res://data/kits", "beast-riders")
+		for pk: String in KIT_PROTOS:
+			_multikit.only_protos[pk] = true
+		for kid: String in ["beast-riders", "islanders", "voth", "hykkousoi", "zeijani", "screamers", "korona"]:
+			_multikit.ensure_kit(kid)
+
+
+static func ensure_shared_fauna_pbr_mats(lib_dir: String, tex_fn: Callable) -> void:
+	_ensure_vloader_only()
+	if not _fauna_pbr_mats.is_empty():
+		return
+	var chitin_irid := OhFauna.make_pbr(lib_dir + "organic.chitin.iridescent", tex_fn, Color(0.28, 0.58, 0.42), 0.78, 0.06, Vector3(1.8, 1.8, 1.8), true)
+	var chitin_amber := OhFauna.make_pbr(lib_dir + "organic.chitin", tex_fn, Color(0.74, 0.48, 0.20), 0.78, 0.04, Vector3(1.8, 1.8, 1.8), true)
+	var chitin_dark := OhFauna.make_pbr(lib_dir + "organic.chitin.shingle", tex_fn, Color(0.26, 0.20, 0.16), 0.80, 0.04, Vector3(1.8, 1.8, 1.8), true)
+	var fur_moss := OhFauna.make_pbr(lib_dir + "surface.fleece.machinewax", tex_fn, Color(0.52, 0.54, 0.40), 0.84, 0.0, Vector3(1.6, 1.6, 1.6), true)
+	var fur_tapir := OhFauna.make_pbr(lib_dir + "surface.fleece.machinewax", tex_fn, Color(0.38, 0.33, 0.29), 0.82, 0.0, Vector3(1.6, 1.6, 1.6), true)
+	var fur_spotted := OhFauna.make_pbr(lib_dir + "surface.fleece.machinewax", tex_fn, Color(0.72, 0.58, 0.40), 0.80, 0.0, Vector3(1.8, 1.8, 1.8), true)
+	var fur_wolf := OhFauna.make_pbr(lib_dir + "surface.fleece.machinewax", tex_fn, Color(0.46, 0.45, 0.43), 0.84, 0.0, Vector3(1.7, 1.7, 1.7), true)
+	var fur_trunker := OhFauna.make_pbr(lib_dir + "surface.fleece.machinewax", tex_fn, Color(0.44, 0.39, 0.36), 0.85, 0.0, Vector3(1.5, 1.5, 1.5), true)
+	var plumage_jewel := OhFauna.make_pbr(lib_dir + "organic.scale.terracotta", tex_fn, Color(0.84, 0.32, 0.24), 0.78, 0.0, Vector3(2.2, 2.2, 2.2), true)
+	var plumage_sea := OhFauna.make_pbr(lib_dir + "organic.scale", tex_fn, Color(0.32, 0.35, 0.39), 0.80, 0.0, Vector3(2.0, 2.0, 2.0), true)
+	var scale_jungle := OhFauna.make_pbr(lib_dir + "organic.scale.olive", tex_fn, Color(0.36, 0.52, 0.32), 0.78, 0.0, Vector3(1.8, 1.8, 1.8), true)
+	var shell_tortoise := OhFauna.make_pbr(lib_dir + "organic.chitin.shingle", tex_fn, Color(0.40, 0.38, 0.28), 0.78, 0.0, Vector3(1.5, 1.5, 1.5), true)
+	var amphib_wet := OhFauna.make_pbr(lib_dir + "organic.scale.terracotta", tex_fn, Color(0.68, 0.42, 0.28), 0.78, 0.0, Vector3(2.0, 2.0, 2.0), true)
+	var xeno_patagium := OhFauna.make_pbr(lib_dir + "organic.pleat.skin", tex_fn, Color(0.38, 0.50, 0.58), 0.80, 0.0, Vector3(1.6, 1.6, 1.6), true)
+	var xeno_stalker := OhFauna.make_pbr(lib_dir + "organic.comb.throat", tex_fn, Color(0.42, 0.36, 0.44), 0.80, 0.0, Vector3(1.6, 1.6, 1.6), true)
+	var xeno_cavern := OhFauna.make_pbr(lib_dir + "organic.pleat.skin", tex_fn, Color(0.76, 0.72, 0.66), 0.82, 0.0, Vector3(1.7, 1.7, 1.7), true)
+
+	for k: String in ["atlas-moth", "leaf-katydid", "stilt-walkingstick", "lantern-fly"]:
+		_fauna_pbr_mats[k] = chitin_irid
+	for k: String in ["emperor-hornet", "giant-honeybee", "mound-termite"]:
+		_fauna_pbr_mats[k] = chitin_amber
+	for k: String in ["horned-scarab", "funnel-web-spider", "trapdoor-spider"]:
+		_fauna_pbr_mats[k] = chitin_dark
+	for k: String in ["bough-sloth", "moss-sloth"]:
+		_fauna_pbr_mats[k] = fur_moss
+	for k: String in ["forest-tapir", "giant-river-otter", "shore-bear", "badland-bighorn", "ash-goat", "ridge-ibex", "upland-elk"]:
+		_fauna_pbr_mats[k] = fur_tapir
+	for k: String in ["cloud-leopard", "marsh-deer", "thin-air-puma", "mountain-lion"]:
+		_fauna_pbr_mats[k] = fur_spotted
+	_fauna_pbr_mats["grey-highland-wolf"] = fur_wolf
+	_fauna_pbr_mats["frost-trunker"] = fur_trunker
+	for k: String in ["jewel-macaw", "sparkle-hummer"]:
+		_fauna_pbr_mats[k] = plumage_jewel
+	for k: String in ["ring-cormorant", "pumice-petrel", "thin-air-kite", "steam-kite", "crag-eagle", "bone-eater"]:
+		_fauna_pbr_mats[k] = plumage_sea
+	for k: String in ["long-snout-gharial", "shore-iguana"]:
+		_fauna_pbr_mats[k] = scale_jungle
+	for k: String in ["isle-tortoise", "kipuka-tortoise", "giant-sea-turtle"]:
+		_fauna_pbr_mats[k] = shell_tortoise
+	for k: String in ["lantern-tree-frog", "steam-newt", "hot-spring-axolotl", "giant-hellbender", "altiplano-lake-frog"]:
+		_fauna_pbr_mats[k] = amphib_wet
+	for k: String in ["fang-glider", "veil-glider", "cypress-glider", "lamp-glider", "savannah-glider", "spore-drifter", "gapebill"]:
+		_fauna_pbr_mats[k] = xeno_patagium
+	for k: String in ["hookstalker", "bough-panther", "hyperjungle-strider", "reedneck", "tide-crawler", "vent-hunter", "cinder-crawler", "lattice-mantis", "capstilt"]:
+		_fauna_pbr_mats[k] = xeno_stalker
+	_fauna_pbr_mats["cavern-leaper"] = xeno_cavern
+
+
 func ensure_materials(lib_dir: String, tex_fn: Callable, shared_mats: Dictionary) -> void:
 	_ensure_loaders()
+	ensure_shared_fauna_pbr_mats(lib_dir, tex_fn)
 	if not _mats.is_empty():
 		return
 	_mats = shared_mats.duplicate()
-	_mats["chitin_eurypterid"] = OhFauna.make_pbr(lib_dir + "organic.chitin.shingle", tex_fn, Color(0.32, 0.26, 0.18), 0.30, 0.12, Vector3(1.8, 1.8, 1.8), false)
-	_mats["chitin_uropygid"] = OhFauna.make_pbr(lib_dir + "organic.chitin", tex_fn, Color(0.22, 0.12, 0.09), 0.28, 0.14, Vector3(2.0, 2.0, 2.0), false)
-	_mats["chitin_orchid_petal"] = OhFauna.make_pbr(lib_dir + "organic.chitin.iridescent", tex_fn, Color(0.94, 0.72, 0.82), 0.26, 0.08, Vector3(1.6, 1.6, 1.6), false)
-	_mats["chitin_orchid_emerald"] = OhFauna.make_pbr(lib_dir + "organic.chitin.iridescent", tex_fn, Color(0.34, 0.74, 0.42), 0.28, 0.10, Vector3(1.8, 1.8, 1.8), false)
-	_mats["draco_scale"] = OhFauna.make_pbr(lib_dir + "organic.scale.olive", tex_fn, Color(0.30, 0.56, 0.34), 0.38, 0.06, Vector3(2.0, 2.0, 2.0), false)
-	_mats["draco_patagium"] = OhFauna.make_pbr(lib_dir + "organic.pleat.skin", tex_fn, Color(0.88, 0.48, 0.18), 0.44, 0.04, Vector3(1.8, 1.8, 1.8), false)
+	_mats["chitin_eurypterid"] = OhFauna.make_pbr(lib_dir + "organic.chitin.shingle", tex_fn, Color(0.32, 0.26, 0.18), 0.78, 0.04, Vector3(1.8, 1.8, 1.8), false)
+	_mats["chitin_uropygid"] = OhFauna.make_pbr(lib_dir + "organic.chitin", tex_fn, Color(0.22, 0.12, 0.09), 0.78, 0.04, Vector3(2.0, 2.0, 2.0), false)
+	_mats["chitin_orchid_petal"] = OhFauna.make_pbr(lib_dir + "organic.chitin.iridescent", tex_fn, Color(0.94, 0.72, 0.82), 0.78, 0.04, Vector3(1.6, 1.6, 1.6), false)
+	_mats["chitin_orchid_emerald"] = OhFauna.make_pbr(lib_dir + "organic.chitin.iridescent", tex_fn, Color(0.34, 0.74, 0.42), 0.78, 0.04, Vector3(1.8, 1.8, 1.8), false)
+	_mats["draco_scale"] = OhFauna.make_pbr(lib_dir + "organic.scale.olive", tex_fn, Color(0.30, 0.56, 0.34), 0.78, 0.0, Vector3(2.0, 2.0, 2.0), false)
+	_mats["draco_patagium"] = OhFauna.make_pbr(lib_dir + "organic.pleat.skin", tex_fn, Color(0.88, 0.48, 0.18), 0.80, 0.0, Vector3(1.8, 1.8, 1.8), false)
 	_mats["draco_patagium"].cull_mode = BaseMaterial3D.CULL_DISABLED
-	_mats["sky_ray_dorsal"] = OhFauna.make_pbr(lib_dir + "organic.pleat.skin", tex_fn, Color(0.24, 0.46, 0.58), 0.34, 0.08, Vector3(1.4, 1.4, 1.4), false)
+	_mats["sky_ray_dorsal"] = OhFauna.make_pbr(lib_dir + "organic.pleat.skin", tex_fn, Color(0.24, 0.46, 0.58), 0.78, 0.0, Vector3(1.4, 1.4, 1.4), false)
 	_mats["sky_ray_dorsal"].cull_mode = BaseMaterial3D.CULL_DISABLED
 	_mats["plinth_karst"] = OhFauna.make_pbr(lib_dir + "rock.cliff", tex_fn, Color(0.68, 0.66, 0.62), 0.84, 0.0, Vector3(0.26, 0.26, 0.26), true)
 	_mats["plinth_basalt"] = OhFauna.make_pbr(lib_dir + "rock.basalt", tex_fn, Color(0.34, 0.33, 0.35), 0.86, 0.0, Vector3(0.28, 0.28, 0.28), true)
 	_mats["plinth_timber"] = OhFauna.make_pbr(lib_dir + "wood.weathered_brown_planks", tex_fn, Color(0.54, 0.42, 0.30), 0.86, 0.0, Vector3(0.50, 0.50, 0.50), true)
-
-	if _fauna_pbr_mats.is_empty():
-		var chitin_irid := OhFauna.make_pbr(lib_dir + "organic.chitin.iridescent", tex_fn, Color(0.28, 0.58, 0.42), 0.28, 0.14, Vector3(1.8, 1.8, 1.8), true)
-		var chitin_amber := OhFauna.make_pbr(lib_dir + "organic.chitin", tex_fn, Color(0.74, 0.48, 0.20), 0.32, 0.10, Vector3(1.8, 1.8, 1.8), true)
-		var chitin_dark := OhFauna.make_pbr(lib_dir + "organic.chitin.shingle", tex_fn, Color(0.26, 0.20, 0.16), 0.32, 0.12, Vector3(1.8, 1.8, 1.8), true)
-		var fur_moss := OhFauna.make_pbr(lib_dir + "surface.fleece.machinewax", tex_fn, Color(0.52, 0.54, 0.40), 0.84, 0.0, Vector3(1.6, 1.6, 1.6), true)
-		var fur_tapir := OhFauna.make_pbr(lib_dir + "surface.fleece.machinewax", tex_fn, Color(0.34, 0.30, 0.28), 0.80, 0.0, Vector3(1.6, 1.6, 1.6), true)
-		var fur_spotted := OhFauna.make_pbr(lib_dir + "surface.fleece.machinewax", tex_fn, Color(0.74, 0.60, 0.40), 0.78, 0.0, Vector3(1.8, 1.8, 1.8), true)
-		var plumage_jewel := OhFauna.make_pbr(lib_dir + "organic.scale.terracotta", tex_fn, Color(0.84, 0.32, 0.24), 0.54, 0.04, Vector3(2.2, 2.2, 2.2), true)
-		var plumage_sea := OhFauna.make_pbr(lib_dir + "organic.scale", tex_fn, Color(0.28, 0.32, 0.36), 0.58, 0.04, Vector3(2.0, 2.0, 2.0), true)
-		var scale_jungle := OhFauna.make_pbr(lib_dir + "organic.scale.olive", tex_fn, Color(0.36, 0.52, 0.32), 0.38, 0.06, Vector3(1.8, 1.8, 1.8), true)
-		var shell_tortoise := OhFauna.make_pbr(lib_dir + "organic.chitin.shingle", tex_fn, Color(0.40, 0.38, 0.28), 0.38, 0.06, Vector3(1.5, 1.5, 1.5), true)
-		var amphib_wet := OhFauna.make_pbr(lib_dir + "organic.scale.terracotta", tex_fn, Color(0.76, 0.44, 0.28), 0.22, 0.08, Vector3(2.0, 2.0, 2.0), true)
-		var xeno_patagium := OhFauna.make_pbr(lib_dir + "organic.pleat.skin", tex_fn, Color(0.38, 0.52, 0.62), 0.44, 0.06, Vector3(1.6, 1.6, 1.6), true)
-		var xeno_stalker := OhFauna.make_pbr(lib_dir + "organic.comb.throat", tex_fn, Color(0.46, 0.36, 0.48), 0.40, 0.08, Vector3(1.6, 1.6, 1.6), true)
-
-		for k: String in ["atlas-moth", "leaf-katydid", "stilt-walkingstick", "lantern-fly"]:
-			_fauna_pbr_mats[k] = chitin_irid
-		for k: String in ["emperor-hornet", "giant-honeybee", "mound-termite"]:
-			_fauna_pbr_mats[k] = chitin_amber
-		for k: String in ["horned-scarab", "funnel-web-spider", "trapdoor-spider"]:
-			_fauna_pbr_mats[k] = chitin_dark
-		for k: String in ["bough-sloth", "moss-sloth"]:
-			_fauna_pbr_mats[k] = fur_moss
-		for k: String in ["forest-tapir", "giant-river-otter", "shore-bear", "badland-bighorn", "ash-goat"]:
-			_fauna_pbr_mats[k] = fur_tapir
-		for k: String in ["cloud-leopard", "marsh-deer", "thin-air-puma"]:
-			_fauna_pbr_mats[k] = fur_spotted
-		for k: String in ["jewel-macaw", "sparkle-hummer"]:
-			_fauna_pbr_mats[k] = plumage_jewel
-		for k: String in ["ring-cormorant", "pumice-petrel", "thin-air-kite", "steam-kite"]:
-			_fauna_pbr_mats[k] = plumage_sea
-		for k: String in ["long-snout-gharial", "shore-iguana"]:
-			_fauna_pbr_mats[k] = scale_jungle
-		for k: String in ["isle-tortoise", "kipuka-tortoise", "giant-sea-turtle"]:
-			_fauna_pbr_mats[k] = shell_tortoise
-		for k: String in ["lantern-tree-frog", "steam-newt", "hot-spring-axolotl", "giant-hellbender", "altiplano-lake-frog"]:
-			_fauna_pbr_mats[k] = amphib_wet
-		for k: String in ["fang-glider", "veil-glider", "cypress-glider", "lamp-glider", "savannah-glider", "spore-drifter"]:
-			_fauna_pbr_mats[k] = xeno_patagium
-		for k: String in ["hookstalker", "bough-panther", "hyperjungle-strider", "reedneck", "tide-crawler", "vent-hunter", "cinder-crawler", "lattice-mantis", "capstilt"]:
-			_fauna_pbr_mats[k] = xeno_stalker
 
 
 func _ensure_spawner(parent: Node3D) -> KratorCaravanSpawner:
@@ -404,7 +437,7 @@ func fill_ecological_stats(stats: Dictionary) -> void:
 
 
 static func _upgrade_glossy_eyes_recursive(node: Node) -> void:
-	_ensure_loaders()
+	_ensure_vloader_only()
 	var stack: Array[Node] = [node]
 	while not stack.is_empty():
 		var cur: Node = stack.pop_back()
@@ -675,8 +708,68 @@ func _build_procedural_creature(species_key: String, seed_i: int) -> Dictionary:
 # 2. KIT, WATERCRAFT & VLOADER INSTANTIATION + DRY/WATER SEATING
 # ==============================================================================
 
+static func attach_head_glossy_eyes(root: Node3D, am: ArrayMesh, eye_mat: Material) -> void:
+	if root == null or am == null or am.get_surface_count() == 0:
+		return
+	var aabb := am.get_aabb()
+	if aabb.size.length_squared() < 1e-5:
+		return
+	var z_cut := aabb.position.z + aabb.size.z * 0.80
+	var y_floor := aabb.position.y + aabb.size.y * 0.30
+	var z_pts: Array[Vector3] = []
+	var x_cut := aabb.position.x + aabb.size.x * 0.80
+	var x_pts: Array[Vector3] = []
+	for si: int in am.get_surface_count():
+		var arr := am.surface_get_arrays(si)
+		if arr.size() <= Mesh.ARRAY_VERTEX or not (arr[Mesh.ARRAY_VERTEX] is PackedVector3Array):
+			continue
+		var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		for v: Vector3 in verts:
+			if v.y >= y_floor:
+				if v.z >= z_cut and absf(v.x) <= aabb.size.x * 0.24:
+					z_pts.append(v)
+				if v.x >= x_cut and absf(v.z) <= aabb.size.z * 0.24:
+					x_pts.append(v)
+	var use_x := z_pts.size() < 6 and x_pts.size() >= 6
+	var pts: Array[Vector3] = x_pts if use_x else z_pts
+	if pts.is_empty():
+		return
+	var min_v := pts[0]
+	var max_v := pts[0]
+	for p: Vector3 in pts:
+		min_v = Vector3(minf(min_v.x, p.x), minf(min_v.y, p.y), minf(min_v.z, p.z))
+		max_v = Vector3(maxf(max_v.x, p.x), maxf(max_v.y, p.y), maxf(max_v.z, p.z))
+	var head_h := maxf(max_v.y - min_v.y, 0.04)
+	var eye_r := clampf(head_h * 0.11, 0.008, 0.042)
+	var sph := SphereMesh.new()
+	sph.radius = eye_r
+	sph.height = eye_r * 2.0
+	sph.radial_segments = 10
+	sph.rings = 6
+	sph.material = eye_mat
+	var head_y := lerpf(min_v.y, max_v.y, 0.60)
+	if use_x:
+		var lat_z := clampf(maxf(absf(min_v.z), absf(max_v.z)) * 0.76, eye_r * 1.1, aabb.size.z * 0.22)
+		var fwd_x := lerpf(min_v.x, max_v.x, 0.58)
+		for sgn: float in [-1.0, 1.0]:
+			var emi := MeshInstance3D.new()
+			emi.name = "GlossyEye_%s" % ("L" if sgn < 0.0 else "R")
+			emi.mesh = sph
+			emi.position = Vector3(fwd_x, head_y, sgn * lat_z)
+			root.add_child(emi)
+	else:
+		var lat_x := clampf(maxf(absf(min_v.x), absf(max_v.x)) * 0.76, eye_r * 1.1, aabb.size.x * 0.22)
+		var fwd_z := lerpf(min_v.z, max_v.z, 0.58)
+		for sgn2: float in [-1.0, 1.0]:
+			var emi2 := MeshInstance3D.new()
+			emi2.name = "GlossyEye_%s" % ("L" if sgn2 < 0.0 else "R")
+			emi2.mesh = sph
+			emi2.position = Vector3(sgn2 * lat_x, head_y, fwd_z)
+			root.add_child(emi2)
+
+
 static func _instantiate_vloader_fauna(key: String) -> Node3D:
-	_ensure_loaders()
+	_ensure_vloader_only()
 	var rec := _vloader.get_proto("fauna", key, 0)
 	if rec.is_empty():
 		return null
@@ -702,21 +795,7 @@ static func _instantiate_vloader_fauna(key: String) -> Node3D:
 	mi.mesh = am
 	root.add_child(mi)
 	if not has_eye:
-		var aabb := am.get_aabb()
-		var eye_r := clampf(minf(aabb.size.x, aabb.size.y) * 0.052, 0.018, 0.075)
-		var head_z := aabb.position.z + aabb.size.z * 0.84
-		var head_y := aabb.position.y + aabb.size.y * 0.70
-		var eye_x := maxf(eye_r * 1.55, aabb.size.x * 0.20)
-		var sph := SphereMesh.new()
-		sph.radius = eye_r; sph.height = eye_r * 2.0
-		sph.radial_segments = 10; sph.rings = 6
-		sph.material = _glossy_eye_mat
-		for sgn: float in [-1.0, 1.0]:
-			var emi := MeshInstance3D.new()
-			emi.name = "GlossyEye_%s" % ("L" if sgn < 0.0 else "R")
-			emi.mesh = sph
-			emi.position = Vector3(sgn * eye_x, head_y, head_z)
-			root.add_child(emi)
+		attach_head_glossy_eyes(root, am, _glossy_eye_mat)
 	return root
 
 
@@ -1183,6 +1262,8 @@ static func get_station_roster(biome_id: String, station_id: String) -> Dictiona
 			return {"terrestrial": ["giant_eurypterid", "br_giant_dragonfly", "br_loyalist_land_crab", "long-snout-gharial", "forest-tapir", "giant-river-otter"], "alien": ["reedneck", "veil-glider"]}
 		"savage-hyperjungle/great-bai":
 			return {"terrestrial": ["br_jungle_mammoth", "br_threehorn_tricorn", "br_staghorn_beetle", "br_quetzalcoatlus", "br_ridge_raptor", "mound-termite"], "alien": ["hyperjungle-strider", "bough-panther"]}
+		"savage-hyperjungle/hook-ship-graveyard":
+			return {"terrestrial": ["giant_eurypterid", "rs_wild_coconut_crab", "br_giant_dragonfly", "long-snout-gharial", "abyssal_draco_glider", "ring-cormorant"], "alien": ["aero_sky_ray", "tide-crawler"]}
 		"savage-hyperjungle/talon-bluff":
 			return {"terrestrial": ["giant_eurypterid", "rs_wild_coconut_crab", "br_quetzalcoatlus", "br_arena_tiger", "giant-sea-turtle", "ring-cormorant"], "alien": ["aero_sky_ray", "tide-crawler"]}
 
@@ -1362,7 +1443,11 @@ func _populate_cultural_sites_and_boats(
 		"savage-hyperjungle":
 			tongue = "tlaai"
 			plinth_mat = "plinth_timber"
-			if station_id == "talon-bluff" or station_id == "flooded-varzea":
+			if station_id == "hook-ship-graveyard":
+				tongue = "hykkousoi"
+				kit_pair = ["hykkousoi", "hyk_boat_shed"]
+				boat_keys = ["hykGalley", "beastWaa"]
+			elif station_id == "talon-bluff" or station_id == "flooded-varzea":
 				kit_pair = ["beast-riders", "br_bldg_canoe_shed"]
 				boat_keys = ["beastWaa", "beastWaa"]
 			elif station_id == "cathedral-canopy":
@@ -1446,17 +1531,21 @@ func _populate_cultural_sites_and_boats(
 	# Place primary cultural pavilion / shrine on dry slope-plinthed ground + canonical KScript stele
 	var bldg := _instantiate_kit_piece(kit_pair[0], kit_pair[1])
 	if bldg != null:
-		var spot := _find_dry_spot(sampler, tx + 34.0, tz - 26.0, 72.0, 1.05, 3.8, seed_b + 11)
+		var b_cx := -82.0 if (biome_id == "savage-hyperjungle" and station_id == "hook-ship-graveyard") else (tx + 34.0)
+		var b_cz := 48.0 if (biome_id == "savage-hyperjungle" and station_id == "hook-ship-graveyard") else (tz - 26.0)
+		var spot := _find_dry_spot(sampler, b_cx, b_cz, 72.0, 1.05, 3.8, seed_b + 11)
 		_seat_with_terrace_plinth(parent, sampler, bldg, spot.x, spot.z, float(seed_b % 314) * 0.02, 7.5, 0.22, plinth_mat)
 		var st_spot := _find_dry_spot(sampler, spot.x + 9.5, spot.z + 6.5, 22.0, 0.85, 3.5, seed_b + 17)
 		_place_krator_script_stele(parent, sampler, st_spot.x, st_spot.z, atan2(tx - st_spot.x, tz - st_spot.z), tongue, plinth_mat)
 
 	# Moor Ring Sea watercraft where navigable water (`depth >= 1.15 m`) exists
 	for bi: int in boat_keys.size():
-		_moor_vessel(parent, sampler, boat_keys[bi], tx + float(bi * 28 - 14), tz + float(bi * 22 - 11), 165.0, seed_b + 71 + bi * 43)
+		var m_cx := (-38.0 + float(bi * 18)) if (biome_id == "savage-hyperjungle" and station_id == "hook-ship-graveyard") else (tx + float(bi * 28 - 14))
+		var m_cz := (38.0 + float(bi * 16)) if (biome_id == "savage-hyperjungle" and station_id == "hook-ship-graveyard") else (tz + float(bi * 22 - 11))
+		_moor_vessel(parent, sampler, boat_keys[bi], m_cx, m_cz, 165.0, seed_b + 71 + bi * 43)
 
 	# Glistening dew-beaded circular orb spider-web silk on sheltered canopy, Screamer Wood & karst stations (`0` on open savannas or geysers!)
-	var allow_webs := (biome_id == "savage-hyperjungle" and station_id in ["cathedral-canopy", "flooded-varzea"]) \
+	var allow_webs := (biome_id == "savage-hyperjungle" and station_id in ["cathedral-canopy", "flooded-varzea", "hook-ship-graveyard"]) \
 		or (biome_id == "northern-hyperjungle" and station_id in ["screamer-wood-edge", "howl-bamboo-stream"]) \
 		or (biome_id == "nwbay" and station_id == "tsingy-tiankeng") \
 		or (biome_id == "k-guilin" and station_id == "fengcong-peaks") \

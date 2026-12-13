@@ -1,0 +1,60 @@
+{
+  "biome": "wouterwall",
+  "station": "tablelands",
+  "source": "biomes/wouterwall/PLAN.md (Godot-native buff loess yuan tablelands, yaodong caves, rotational megabreccia slumps & paired sturzstrom lobes)",
+  "synthetic": "wow_tablelands",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Loess Yuan Tablelands (+3,664 m) \u2014 145 m Trunk Gully, Yaodong Cave-Houses, Earth Pillars, Dust Towers & 5-Crop Terraces",
+    "pos": [
+      -58.0,
+      3669.6,
+      -64.0
+    ],
+    "target": [
+      12.0,
+      3585.5,
+      18.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Loess Yuan Tablelands (+3,664 m) \u2014 145 m Trunk Gully, Yaodong Cave-Houses, Earth Pillars, Dust Towers & 5-Crop Terraces",
+      "pos": [
+        -58.0,
+        3669.6,
+        -64.0
+      ],
+      "target": [
+        12.0,
+        3585.5,
+        18.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Terraced Mao Knolls, Rotated Hayrant Millet/Buckwheat Strips & Sutar-Pira Cyber-Totem",
+      "pos": [
+        46.0,
+        3674.0,
+        84.0
+      ],
+      "target": [
+        -14.0,
+        3579.0,
+        12.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

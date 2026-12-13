@@ -131,13 +131,24 @@ func _check_5stage_flora_and_zero_day_glow() -> void:
 
 	var abt_am := protos.get("abyssal_buttress_tree:veteran") as ArrayMesh
 	var abt_verts := 0
+	var abt_aabb := AABB()
 	if abt_am != null:
+		abt_aabb = abt_am.get_aabb()
 		for si_t: int in range(abt_am.get_surface_count()):
 			var arr_t := abt_am.surface_get_arrays(si_t)
 			if arr_t[Mesh.ARRAY_VERTEX] is PackedVector3Array:
 				abt_verts += (arr_t[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
-	ok("abyssal_buttress_tree:veteran builds real 3D compound foliage & spline-welded boughs (>= 1800 verts)",
-		abt_verts >= 1800, "verts=%d" % abt_verts)
+	ok("abyssal_buttress_tree:veteran builds real 3D compound foliage & wide 2-tier umbrella crown (>= 24 m span, >= 3500 verts)",
+		abt_verts >= 3500 and abt_aabb.size.x >= 24.0 and abt_aabb.size.z >= 24.0,
+		"verts=%d span=(%.1f, %.1f)" % [abt_verts, abt_aabb.size.x, abt_aabb.size.z])
+
+	var sub_protos := KrFlora.build_subcanopy_strata_prototypes(mats)
+	var sub_ok := sub_protos.size() == 4
+	for sk: String in ["subcanopy_treefern", "subcanopy_fanpalm", "subcanopy_banyan", "far_abyssal_emergent"]:
+		var sam := sub_protos.get(sk) as ArrayMesh
+		if sam == null or sam.get_surface_count() < 2 or sam.get_aabb().size.x < 6.0 or sam.get_aabb().size.y < 6.0:
+			sub_ok = false
+	ok("KrFlora builds all 4 3D sub-canopy mid-story & FarTerrain emergent prototypes", sub_ok, str(sub_protos.keys()))
 
 
 func _check_stationary_carnivore_rigs_and_combat_bestiary() -> void:
@@ -387,9 +398,18 @@ func _run_live_testbed_suite() -> void:
 	ok("korona/hoar spawns cryo Frost-Tanks/Butterworts & sub-freezing ambient temperature (< 0 C)",
 		ok_hoar and int(st_hoar.get("tier1_carnivores_placed", 0)) >= 60 and hoar_temp < 0.0,
 		"tier1=%d temp=%.1f" % [int(st_hoar.get("tier1_carnivores_placed", 0)), hoar_temp])
-	ok("korona/hoar has 0 tropical active predatory traps & 0 woody trees (cryo ecological negative)",
-		int(st_hoar.get("active_traps_placed", 0)) == 0 and int(st_hoar.get("trees_placed", 0)) == 0,
-		"active=%d trees=%d" % [int(st_hoar.get("active_traps_placed", 0)), int(st_hoar.get("trees_placed", 0))])
+	ok("korona/hoar has 0 tropical active predatory traps, 0 woody trees & 0 sub-canopy/far rainforest strata (cryo ecological negative)",
+		int(st_hoar.get("active_traps_placed", 0)) == 0
+		and int(st_hoar.get("trees_placed", 0)) == 0
+		and int(st_hoar.get("subcanopy_midstory_placed", 0)) == 0
+		and int(st_hoar.get("canopy_liana_spans", 0)) == 0
+		and int(st_hoar.get("far_canopy_trees_placed", 0)) == 0,
+		"active=%d trees=%d mid=%d far=%d" % [
+			int(st_hoar.get("active_traps_placed", 0)),
+			int(st_hoar.get("trees_placed", 0)),
+			int(st_hoar.get("subcanopy_midstory_placed", 0)),
+			int(st_hoar.get("far_canopy_trees_placed", 0)),
+		])
 
 	# 3. `gorge` (-380 m dry rain-shadow desert wadi: 100% of carnivore traps clustered within <= 46 m of (10, -12) oasis spring; 0 in outer dry desert!)
 	var ok_gorge := bool(tb.call("load_station", "korona", "gorge"))
@@ -443,6 +463,25 @@ func _run_live_testbed_suite() -> void:
 	ok("korona/planthell stages KT7 Carnivore-Milking Compound & >= 3 reagent trade bales",
 		int(st_ph.get("buildings_and_setpieces", 0)) >= 8 and int(st_ph.get("trade_cargo_placed", 0)) >= 3,
 		str(st_ph))
+	var stg_ph: Dictionary = st_ph.get("stages", {})
+	var all_5_stages_ph := true
+	for stg_k: String in KrFlora.STAGES:
+		if int(stg_ph.get(stg_k, 0)) <= 0:
+			all_5_stages_ph = false
+	ok("korona/planthell builds dense multi-tier sub-canopy rainforest vault (>= 240 overstory trees, >= 200 mid-story banyans/palms/tree-ferns, >= 40 crown liana spans, >= 550 FarTerrain canopy giants)",
+		all_5_stages_ph
+		and int(st_ph.get("trees_placed", 0)) >= 240
+		and int(st_ph.get("subcanopy_midstory_placed", 0)) >= 200
+		and int(st_ph.get("canopy_liana_spans", 0)) >= 40
+		and int(st_ph.get("canopy_epiphytes_placed", 0)) >= 16
+		and int(st_ph.get("far_canopy_trees_placed", 0)) >= 550,
+		"trees=%d mid=%d lianas=%d epiphytes=%d far=%d" % [
+			int(st_ph.get("trees_placed", 0)),
+			int(st_ph.get("subcanopy_midstory_placed", 0)),
+			int(st_ph.get("canopy_liana_spans", 0)),
+			int(st_ph.get("canopy_epiphytes_placed", 0)),
+			int(st_ph.get("far_canopy_trees_placed", 0)),
+		])
 
 	# Step ambient prey capture loop -> verify wandering bog toadlets get visibly caught by traps!
 	for step_i: int in range(45):

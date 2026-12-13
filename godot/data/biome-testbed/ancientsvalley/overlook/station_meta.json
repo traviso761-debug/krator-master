@@ -1,0 +1,90 @@
+{
+  "biome": "ancientsvalley",
+  "station": "overlook",
+  "source": "biomes/ancientsvalley/PLAN.md & PLAN-ANOMALIES.md (Godot-native T0/T1-KSHELL/T2-Impostor/T3-Horizon multi-tier metropolis port, 5-stage feral rooftop/rebar/stilled-ring flora, Ancient Engines, transit, keepers, extraplanars & physics anomalies)",
+  "synthetic": "av_overlook",
+  "box": [
+    -640.0,
+    -640.0,
+    640.0,
+    640.0
+  ],
+  "hero_view": {
+    "name": "The Overlook \u2014 Ruined Megalopolis Skyline, Babel Lakefront, Elevated Transit Viaducts & Gyre Engine",
+    "pos": [
+      260.0,
+      111.3,
+      -190.0
+    ],
+    "target": [
+      -480.0,
+      30.0,
+      420.0
+    ],
+    "agl": 16.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The Overlook \u2014 Ruined Megalopolis Skyline, Babel Lakefront, Elevated Transit Viaducts & Gyre Engine",
+      "pos": [
+        260.0,
+        111.3,
+        -190.0
+      ],
+      "target": [
+        -480.0,
+        30.0,
+        420.0
+      ],
+      "agl": 16.5,
+      "wet": false
+    },
+    {
+      "name": "Residential Street Canyon \u2014 T0 Ruined Skyscrapers, Rebar Lianas, Street Wrecks & Patrolling Keeper",
+      "pos": [
+        46.0,
+        104.2,
+        -52.0
+      ],
+      "target": [
+        -180.0,
+        65.7,
+        120.0
+      ],
+      "agl": 16.5,
+      "wet": false
+    },
+    {
+      "name": "The Dead Lobe \u2014 Vitrified Melt-Glass Scar, Cherenkov Shimmer, Bleached Snags & Salvage Cordon",
+      "pos": [
+        370.0,
+        111.9,
+        -110.0
+      ],
+      "target": [
+        540.0,
+        86.2,
+        -140.0
+      ],
+      "agl": 16.5,
+      "wet": false
+    },
+    {
+      "name": "The Viaduct Over the Drowned NW Inlet \u2014 Extraplanar Shore Portal & Sunken Piers",
+      "pos": [
+        -80.0,
+        90.7,
+        -290.0
+      ],
+      "target": [
+        -320.0,
+        19.8,
+        -540.0
+      ],
+      "agl": 16.5,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

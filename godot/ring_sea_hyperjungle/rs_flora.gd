@@ -621,6 +621,8 @@ static func species_for_station(biome_id: String, station_id: String) -> Array[S
 					return ["hj_strangler_banyan", "hj_candelabra_cecropia", "hj_vfolded_palm_fern", "hj_travellers_fan_banana", "kg_sacred_lotus_rice", "hj_nurse_log_glowfungi"]
 				"great-bai":
 					return ["hj_gate_baobab", "hj_ironbark", "hj_prism_gum", "hj_travellers_fan_banana", "hj_scarlet_bromeliad", "hj_vfolded_palm_fern"]
+				"hook-ship-graveyard":
+					return ["hj_strangler_banyan", "hj_cathedral_comb_fig", "hj_ironbark", "hj_prism_gum", "hj_vfolded_palm_fern", "hj_scarlet_bromeliad", "kg_sacred_lotus_rice"]
 				_: # "talon-bluff"
 					return ["hj_prism_gum", "hj_ironbark", "hj_strangler_banyan", "ri_coconut_pandanus", "hj_travellers_fan_banana", "hj_scarlet_bromeliad"]
 		"northern-hyperjungle":

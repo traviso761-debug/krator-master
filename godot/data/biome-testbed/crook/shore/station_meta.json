@@ -1,0 +1,60 @@
+{
+  "biome": "crook",
+  "station": "shore",
+  "source": "biomes/crook/PLAN.md (Godot-native +65 m tsunami-trimline sponge shore, 16-pool nephrite-skarn Vardzieti gorge & thermogenic hearth-ring Great Hush col)",
+  "synthetic": "ck_shore",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Crookshore (+65 m Megatsunami Trimline) \u2014 Lithistid Sponge Hex-Basalt Benches, Rainforest Bluff & Hueru-Kuran Nuraghe",
+    "pos": [
+      -54.0,
+      10.9,
+      -56.0
+    ],
+    "target": [
+      18.0,
+      75.6,
+      38.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Crookshore (+65 m Megatsunami Trimline) \u2014 Lithistid Sponge Hex-Basalt Benches, Rainforest Bluff & Hueru-Kuran Nuraghe",
+      "pos": [
+        -54.0,
+        10.9,
+        -56.0
+      ],
+      "target": [
+        18.0,
+        75.6,
+        38.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Hueru-Kuran Drawdown Stepwell Terrace (+84 m) Overlooking the Drowned Cascade-Caldera Lagoon",
+      "pos": [
+        58.0,
+        81.7,
+        52.0
+      ],
+      "target": [
+        96.0,
+        2.6,
+        -28.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

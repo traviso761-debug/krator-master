@@ -1,0 +1,60 @@
+{
+  "biome": "shroudhills",
+  "station": "cloaktor",
+  "source": "biomes/shroudhills/PLAN.md (Godot-native 0.75 g 3.4x super-epiphyte cloud rainforest, catenary Root-Hammocks, Paired Sister-Cup Cistern Sky-Ponds, cat-sized Shroud-Ant Drum-Galls, Smudge-Myrtle safe trails & treeless Lithophyte Cloak granite tors)",
+  "synthetic": "sh_cloaktor",
+  "box": [
+    -340.0,
+    -340.0,
+    340.0,
+    340.0
+  ],
+  "hero_view": {
+    "name": "Storm-Washed Cloak-Tor (+1,284 m) \u2014 Scarlet & Saffron Lithophyte Cloaks, Round Yonni Watch-Plinth & Cloud-Sea Belt",
+    "pos": [
+      -52.0,
+      224.7,
+      42.0
+    ],
+    "target": [
+      4.0,
+      234.6,
+      2.0
+    ],
+    "agl": 6.0,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Storm-Washed Cloak-Tor (+1,284 m) \u2014 Scarlet & Saffron Lithophyte Cloaks, Round Yonni Watch-Plinth & Cloud-Sea Belt",
+      "pos": [
+        -52.0,
+        224.7,
+        42.0
+      ],
+      "target": [
+        4.0,
+        234.6,
+        2.0
+      ],
+      "agl": 6.0,
+      "wet": false
+    },
+    {
+      "name": "Summit Granite Gnamma Storm-Tarn (+204.2 m) & Cascade Rill Above the Cloud Forest",
+      "pos": [
+        26.0,
+        241.2,
+        -24.0
+      ],
+      "target": [
+        58.0,
+        204.2,
+        18.0
+      ],
+      "agl": 6.0,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-12"
+}

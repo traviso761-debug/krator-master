@@ -47,4 +47,10 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 
 ## Notes
 
-(none yet: the split lists and the overrides go here)
+- **Godot 4.7.2 Port (`godot/ancientsvalley/`, 2026-12-11):** Ported `overlook` (aliased with `ancientsvalley`), `stilled`, `yards`, and
+  `terraces` to Godot (`av_lod_metropolis.gd`, `av_flora_and_anomalies.gd`, `av_region_look.gd`, `godot/shaders/av_kshell.gdshader`,
+  `godot/shaders/ancientsvalley_ground.gdshader`).
+- **Deferred GPU Vertex-Culling Pass (for when the valley is more finished):** See `LOD-WRITEUP.md` section 12 for the measured RTX 5060
+  `1920x1080` Vulkan Forward+ baseline (`51.5..85.4 FPS`, `340..631` draw calls, `0.61..0.95 ms` CPU setup, `9.68 M..13.80 M` tris/frame) and
+  the two-step hardware `visibility_range_end` sub-chunking proposal (`420..450 m` `T0` cells + `380 m` 3D flora/vine -> `far_canopy_crown`
+  swap) to halve vertex throughput without changing any `T0 <-> T1 KSHELL` LOD transition.

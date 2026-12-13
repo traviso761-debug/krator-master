@@ -1,0 +1,90 @@
+{
+  "biome": "savage-hyperjungle",
+  "station": "hook-ship-graveyard",
+  "source": "LORE.md \u00a76 Hook (px 537,596) & settlements/hook/PROPOSAL-METROPOLIS.md (Cataclysm-drowned mangrove ship graveyard & Hukoa salvage station)",
+  "synthetic": "savage_hook_ship_graveyard",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Hook Mangrove Ship Graveyard \u2014 Strangled 48 m Ancient Freighter, Split Coaster & Stilt-Root Lagoon",
+    "pos": [
+      -28.0,
+      7.2,
+      48.0
+    ],
+    "target": [
+      8.0,
+      4.3,
+      -22.0
+    ],
+    "agl": 7.2,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Hook Mangrove Ship Graveyard \u2014 Strangled 48 m Ancient Freighter, Split Coaster & Stilt-Root Lagoon",
+      "pos": [
+        -28.0,
+        7.2,
+        48.0
+      ],
+      "target": [
+        8.0,
+        4.3,
+        -22.0
+      ],
+      "agl": 7.2,
+      "wet": false
+    },
+    {
+      "name": "Hukoa Plate-Cutters' Salvage Spit, Moored Ring Sea Galley & 11-Rib Skeleton Hulk",
+      "pos": [
+        -68.0,
+        10.1,
+        38.0
+      ],
+      "target": [
+        -48.0,
+        4.0,
+        8.0
+      ],
+      "agl": 7.2,
+      "wet": false
+    },
+    {
+      "name": "Rolled Starboard-Bilge Freighter, Arching Mangrove Prop-Root Cages & Hook Jungle Scarp",
+      "pos": [
+        26.0,
+        7.2,
+        24.0
+      ],
+      "target": [
+        56.0,
+        4.2,
+        -24.0
+      ],
+      "agl": 7.2,
+      "wet": false
+    },
+    {
+      "name": "Broken-Backed Ancient Coaster Split Across the Blackwater Mangrove Creek",
+      "pos": [
+        -18.0,
+        7.2,
+        -8.0
+      ],
+      "target": [
+        -44.0,
+        3.8,
+        -34.0
+      ],
+      "agl": 7.2,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

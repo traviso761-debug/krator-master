@@ -1,0 +1,60 @@
+{
+  "biome": "outland-gate",
+  "station": "threshold",
+  "source": "biomes/outlandgate/PLAN.md (Godot-native NE Outer Wall pull-apart trough, braided Hau-Gel river, Tierhounds' Derbent Long Wall & Toll Gate, skarn seeps, jokulhlaup ripples & Spider Lake mouth)",
+  "synthetic": "og_threshold",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Spider Lake Threshold (+1,396 m) \u2014 Hau-Gel Estuary Mouth, Silkhead Barge Quay & Golden Silk-Spanned Woods",
+    "pos": [
+      -56.0,
+      1412.4,
+      58.0
+    ],
+    "target": [
+      4.0,
+      1398.4,
+      -24.0
+    ],
+    "agl": 7.4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Spider Lake Threshold (+1,396 m) \u2014 Hau-Gel Estuary Mouth, Silkhead Barge Quay & Golden Silk-Spanned Woods",
+      "pos": [
+        -56.0,
+        1412.4,
+        58.0
+      ],
+      "target": [
+        4.0,
+        1398.4,
+        -24.0
+      ],
+      "agl": 7.4,
+      "wet": false
+    },
+    {
+      "name": "Eastern Bay Promontory Looking Across the Estuary Toward the Spider-Lake Caravanserai",
+      "pos": [
+        54.0,
+        1414.2,
+        26.0
+      ],
+      "target": [
+        -48.0,
+        1402.8,
+        26.0
+      ],
+      "agl": 7.4,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

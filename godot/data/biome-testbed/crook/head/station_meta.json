@@ -1,0 +1,60 @@
+{
+  "biome": "crook",
+  "station": "head",
+  "source": "biomes/crook/PLAN.md (Godot-native +65 m tsunami-trimline sponge shore, 16-pool nephrite-skarn Vardzieti gorge & thermogenic hearth-ring Great Hush col)",
+  "synthetic": "ck_head",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Crookhead Snowfield (+4,020 m) \u2014 +15 DegC Thermogenic Hearth-Ring Melt-Wells, Cryosnow Rings & Malachite Cushions",
+    "pos": [
+      -26.0,
+      3979.4,
+      -48.0
+    ],
+    "target": [
+      28.0,
+      4054.8,
+      6.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Crookhead Snowfield (+4,020 m) \u2014 +15 DegC Thermogenic Hearth-Ring Melt-Wells, Cryosnow Rings & Malachite Cushions",
+      "pos": [
+        -26.0,
+        3979.4,
+        -48.0
+      ],
+      "target": [
+        28.0,
+        4054.8,
+        6.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Silent Vales (*The Great Hush*, x >= +95 m) \u2014 Hush-Kin Milky-Quartz Heliograph, Palm Gate & Silent Seed-Chimneys",
+      "pos": [
+        64.0,
+        4113.7,
+        -32.0
+      ],
+      "target": [
+        132.0,
+        4195.0,
+        8.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

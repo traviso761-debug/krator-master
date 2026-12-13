@@ -1,0 +1,60 @@
+{
+  "biome": "arch",
+  "station": "dome",
+  "source": "biomes/arch/PLAN.md (Godot-native NW ultramafic serpentinite dome, lavaka nickel-laterite barrens, Nernst proton-gradient curtain & 14.3 m macrotidal Arcoforte Cove)",
+  "synthetic": "arch_dome",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Exhumed Serpentinite Core-Complex Dome (+863 m) \u2014 Megamullions, 9-Step Travertine Stair & Chimaera Rock-Flames",
+    "pos": [
+      46.0,
+      894.7,
+      48.0
+    ],
+    "target": [
+      -14.0,
+      892.5,
+      8.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Exhumed Serpentinite Core-Complex Dome (+863 m) \u2014 Megamullions, 9-Step Travertine Stair & Chimaera Rock-Flames",
+      "pos": [
+        46.0,
+        894.7,
+        48.0
+      ],
+      "target": [
+        -14.0,
+        892.5,
+        8.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Chrysotile-Veined Tectonic Shear Trench, pH 11.5 Alkaline Vent & Verdigris-Browser Hexapods",
+      "pos": [
+        -64.0,
+        906.1,
+        18.0
+      ],
+      "target": [
+        -12.0,
+        889.0,
+        -6.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}
