@@ -91,13 +91,13 @@ const ELDERS := 14
 ## the page's need meters (LTS.NEEDS) with drink, and a meal that meets the eat and drink meters
 const NEEDS := {
 	"list": ["eat", "drink", "sleep", "company", "wash", "voice"],
-	"rate": {"eat": 3.0, "drink": 3.6, "sleep": 4.2, "company": 2.0, "wash": 1.2, "voice": 0.3},
+	"rate": {"eat": 4.5, "drink": 3.6, "sleep": 4.2, "company": 2.0, "wash": 1.2, "voice": 0.3},
 	"fill": {"SLEEP": {"sleep": 14.0, "eat": 1.0}, "REST": {"sleep": 6.0, "company": 2.0, "wash": 2.0}, "EAT": {"company": 2.0},
 		"PAIL": {"company": 2.0}, "SOCIALIZE": {"company": 24.0}, "PLAY": {"company": 20.0}, "BATHE": {"wash": 40.0, "company": 6.0, "sleep": 2.0},
 		"MEET": {"voice": 30.0, "company": 10.0}, "BUY": {"company": 4.0}, "MOURN": {"company": 3.0}, "FETCH": {"company": 2.0}},
 	"work": {"eat": 1.5, "sleep": 0.6},
 	"weight": {"eat": 1.5, "drink": 1.2, "sleep": 1.3, "company": 1.0, "wash": 0.7, "voice": 1.0},
-	"traits": {"talker": {"company": 1.33}, "quiet": {"company": 0.67}, "hungry": {"eat": 1.33}, "lean": {"eat": 0.67},
+	"traits": {"talker": {"company": 1.33}, "quiet": {"company": 0.67}, "hungry": {"eat": 1.15}, "lean": {"eat": 0.85},
 		"hands": {"voice": 1.33}, "meek": {"voice": 0.67}},
 	"meal": {"full": {"eat": 100.0, "drink": 100.0}, "single": {"eat": 70.0, "drink": 100.0}, "drink": {"drink": 100.0}},
 	"init": {"eat": [10.0, 35.0], "drink": [10.0, 30.0], "sleep": [0.0, 20.0], "company": [10.0, 40.0], "wash": [10.0, 40.0], "voice": [0.0, 25.0]},
@@ -608,7 +608,9 @@ func _schedule(c: Dictionary) -> Array:
 	var out: Array = []
 	if str(c["turn"]) != "":
 		var w: float = TURNS[str(c["turn"])]
-		var rel := [[-9.0, "SLEEP"], [-1.5, "EAT"], [0.0, "WORK"], [4.0, "PAIL"], [4.5, "WORK"], [8.0, "FREE"], [12.5, "EAT"], [13.5, "REST"]]
+		# breakfast at home before the walk to the works (an n1 Fixer's is an hour and a half down the stair at 476)
+		var commute := walk_min(str(c["home"]), str(c["work"])) / 60.0 if places.has(str(c["work"])) else 0.0
+		var rel := [[-9.0, "SLEEP"], [-0.6 - maxf(0.9, commute), "EAT"], [0.0, "WORK"], [4.5, "PAIL"], [5.0, "WORK"], [8.0, "FREE"], [12.5, "EAT"], [13.5, "REST"]]
 		for r: Array in rel:
 			out.append([fposmod(w + float(r[0]), 24.0), str(r[1])])
 	elif role == "child":
@@ -616,7 +618,8 @@ func _schedule(c: Dictionary) -> Array:
 	elif role == "elder":
 		out = [[21.0, "SLEEP"], [5.0, "EAT"], [6.0, "SOCIALIZE"], [11.0, "EAT"], [12.0, "REST"], [14.0, "FREE"], [18.0, "EAT"], [19.0, "REST"]]
 	else:
-		out = [[21.0, "SLEEP"], [5.0, "EAT"], [6.0, "WORK"], [11.0, "EAT"], [12.0, "WORK"], [18.0, "EAT"], [19.0, "REST"]]
+		# the keepers: the last stop's watch by day, the afternoon their own (their household's round to the market)
+		out = [[21.0, "SLEEP"], [5.0, "EAT"], [6.0, "WORK"], [11.0, "EAT"], [12.0, "FREE"], [15.0, "WORK"], [18.0, "EAT"], [19.0, "REST"]]
 	out.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 	return out
 
@@ -926,6 +929,10 @@ func _choose_task(c: Dictionary) -> void:
 		nxt_start = B2[2]
 		lead = walk_min(dest, _dest_for(c, after_act))
 	var end_t := maxf(t + 5.0, nxt_start - lead)
+	# a meal missed (a meeting over supper, a long round): eaten at home first, before the rest or the sleep
+	if act in ["REST", "SLEEP"] and dest == str(c["home"]) and t - maxf(float(c.get("last_meal", -INF)), float(c.get("meal_try", -INF))) > 7.0 * 60.0:
+		_assign(c, dest, "EAT", t + walk_min(str(c["place"]), dest) + 25.0)
+		return
 	# the hauliers: their turn's work is the trolley's jobs
 	if act == "WORK" and str(c["role"]) == "hauler":
 		_haul(c, end_t)
@@ -996,6 +1003,17 @@ func _errand_due(c: Dictionary, hh: Dictionary) -> bool:
 		var have := float((hh["pantry"] as Dictionary).get(g, 0.0))
 		days = minf(days, have / maxf(1e-6, n * MEALS_DAY * float(MEAL[g])))
 	return days < 2.0
+
+
+## the longest walk the plan asks between two of its places (game minutes at the drawn pace)
+func longest_walk() -> float:
+	var m := 0.0
+	for a: String in place_ids:
+		if str((places[a] as Dictionary)["kind"]) == "yard":
+			continue
+		for b: String in place_ids:
+			m = maxf(m, walk_min(a, b))
+	return m
 
 
 func _take_pail(c: Dictionary) -> void:
@@ -1136,6 +1154,7 @@ func _complete(c: Dictionary) -> void:
 
 
 func _eat(c: Dictionary, src: Dictionary, how: String) -> void:
+	c["meal_try"] = clock_min
 	var got := {}
 	for g: String in MEAL.keys():
 		var q := _take(src, g, float(MEAL[g]))
@@ -1146,6 +1165,7 @@ func _eat(c: Dictionary, src: Dictionary, how: String) -> void:
 			_short(g, float(MEAL[g]) - q)
 	var food := float(got["fungus"]) + float(got["grain"])
 	if food >= 0.3:
+		c["last_meal"] = clock_min
 		needs.call("meal", c, "full" if float(got["grain"]) > 0.05 else "single")
 		metrics["meals"] = int(metrics["meals"]) + 1
 	elif float(got["water"]) > 0.2:
@@ -1730,9 +1750,10 @@ func _elect_steward(D: Dictionary) -> bool:
 func _on_turn_during(c: Dictionary, a: float, b: float) -> bool:
 	if str(c["turn"]) == "" and str(c["role"]) != "keeper":
 		return false
-	for t: float in [a, (a + b) * 0.5, b - 1.0]:
+	# (and the turn about to go down: asleep before it, or eating before it, it keeps its rest)
+	for t: float in [a, (a + b) * 0.5, b - 1.0, b + 60.0, b + 150.0]:
 		var B := _block_at(c, t)
-		if str((c["sched"] as Array)[B[0]][1]) in ["WORK", "PAIL"]:
+		if str((c["sched"] as Array)[B[0]][1]) in ["WORK", "PAIL"] and (t < b or str(c["turn"]) != ""):
 			return true
 	return false
 
@@ -1769,7 +1790,9 @@ func _call_meeting(M: Dictionary) -> void:
 		if float(M.get("cheer", 0.0)) > 0.0:
 			needs.call("add_mod", c, -float(M["cheer"]), float(M["days"]), str(M["name"]), clock_min)
 		n += 1
-		# those at a task (not on their way) leave it now; those walking go when they get there
+		# those at a task (not on their way) leave it now; those walking go when they get there (their errands dropped)
+		if clock_min < float(c["t1"]) and str(c["act"]) in ["BUY", "WATER", "BATHE", "SOCIALIZE", "PLAY"]:
+			c["plan"] = []
 		if clock_min >= float(c["t1"]):
 			c["plan"] = []
 			if str(c["role"]) == "hauler" and int(c["cart"]) >= 0:

@@ -7,15 +7,15 @@ extends SceneTree
 ## Where it differs from Esper's, and why:
 ## - C1 reads the sim's own walk (KGamePace's 1x, the drawn pace: some 3.25 m a game minute; sim-integration skill
 ##   section 3), not Esper's 72 m: a minute's walk with the same margin (x 1.25 + 3 m).
-## - C6a allows 150 minutes on the way, not 90: the hold's longest walk at the drawn pace is the west siding (n3) to the
-##   loj hall off the station's east side, some 375 m (115 game minutes), and the Big Meeting calls everyone to it.
+## - C6a allows the plan's own longest walk between two places plus 10 minutes, not 90: at the drawn pace the vein to the
+##   loj hall is 498 m (some 156 game minutes), and the meetings call the hold to the hall.
 ## - A caravan's goods are held at its own door (the train at the stop, the Travellers at the shaft's foot), not one serai.
 ## - I5 also bounds the trolleys (kg and m3), and I4 the households' pantries by the pieces they are kept in.
 ## - The share of the people's time spent walking is reported (the skill's checklist).
 ## - The hold's own features are reported: the turns' bell, the meetings and their hands, the unrest, the stewards.
 ## - C7 and C9 judge only the days watched whole (the scene opens at noon: day 0 is half a day). Run 4 days plus.
 const KTrade := preload("res://krator/items/ktrade.gd")
-const STUCK_MIN := 150
+var STUCK_MIN := 150
 const HAND_M := 12.0
 const RESIDUAL := 1e-3
 const EPS := 1e-5
@@ -58,6 +58,8 @@ func _process(_dt: float) -> bool:
 		quit(1)
 		return true
 	teleport_m = float(sim.get("walk_m_min")) * 1.25 + 3.0
+	STUCK_MIN = int(ceil(float(sim.call("longest_walk")))) + 10
+	print("  C6a: the plan's longest walk between two places is %d game minutes at the drawn pace; stuck past %d" % [STUCK_MIN - 10, STUCK_MIN])
 	_host_checks()
 	scene.set_process(false)
 	scene.set_physics_process(false)
