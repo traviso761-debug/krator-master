@@ -103,7 +103,7 @@ CORE_HOST = khost.SHELL + kengine.HOST   # the polygon tool and the one key map 
 # boxes the tents draw), then core/space and core/camp (KSPACE, KCAMP: the two sample camps and the tents-by-role mapping)
 CORE_DIRS = [os.path.join(ROOT, 'core', *d.split('/')) for d in ('shader', 'rand', 'materials/record', 'tags', 'furnish', 'atmos', 'door', 'walk', 'walk/box',
                                                                     'space', 'camp')]
-assert set(kengine.CORE_DIRS) <= {d for d in ('shader', 'rand', 'materials/record', 'tags', 'furnish', 'atmos', 'door', 'walk', 'walk/box')}, \
+assert set(kengine.CORE_DIRS) <= {d for d in ('shader', 'rand', 'roof', 'materials/record', 'tags', 'furnish', 'atmos', 'door', 'walk', 'walk/box')}, \
     'core/engine/engine.py CORE_DIRS grew: list the new folder here'
 VENDORED = {}
 # GENERATED fragments, never written to src/

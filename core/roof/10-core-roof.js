@@ -257,6 +257,20 @@ const KROOF = (function () {
     return out;
   }
 
+  // per-edge weights for an n-edge footprint whose `gableEdges` (edge indices, edge i runs from vertex i to i + 1) stand as
+  // near-vertical gable faces (weight GABLE_W, past the solver's >= 16 gable threshold) and every other edge slopes at the
+  // base pitch (1.0); the kits' mod houses call it (kits/iziz-vernacular, kits/marr 88r-*-mod-houses.js)
+  const GABLE_W = 24.0;
+  function gableWeights(n, gableEdges) {
+    const out = [];
+    for (let i = 0; i < n; i++) out.push(1.0);
+    for (const e of (Array.isArray(gableEdges) ? gableEdges : [])) {
+      const k = Math.trunc(+e);
+      if (k >= 0 && k < n) out[k] = GABLE_W;
+    }
+    return out;
+  }
+
   function straightSkeleton(rawPoly, rawWeights, o) {
     const opt = o == null ? {} : o;
     const eaveY = opt.eaveY == null ? 0 : +opt.eaveY;
@@ -670,6 +684,7 @@ const KROOF = (function () {
 
   return {
     straightSkeleton,
+    gableWeights,
     triangulate2d,
     signedArea2,
     lFootprint,

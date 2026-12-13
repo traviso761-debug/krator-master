@@ -63,4 +63,15 @@ T.ok('U-shaped courtyard footprint produces 8 sloped faces and >=2 valleys with 
 const centerCovered = rL.soffitQuads.some(q => q.pts.every(p => Math.hypot(p[0], p[2]) < 1.0));
 T.ok('perimeter soffit ring is hollow and leaves interior ceiling unobstructed', rL.soffitQuads.length === 6 && !centerCovered);
 
+/* 7. Gable weights: the listed edges stand near-vertical (>= 16), the rest keep the base pitch; a rectangle gabled on both
+   short ends solves to two slopes (no hips) under one ridge */
+const gw = KROOF.gableWeights(4, [1, 3]);
+T.ok('gableWeights(4, [1, 3]) marks edges 1 and 3 as gables and leaves 0 and 2 at the base pitch',
+  gw.length === 4 && gw[0] === 1.0 && gw[2] === 1.0 && gw[1] >= 16 && gw[3] >= 16);
+T.ok('gableWeights ignores edge indices outside the footprint', KROOF.gableWeights(3, [-1, 5]).every(w => w === 1.0));
+const rG = KROOF.straightSkeleton([[-4, -2], [4, -2], [4, 2], [-4, 2]], KROOF.gableWeights(4, [1, 3]), { eaveY: 4.0, pitch: 0.6, overhang: 0.3 });
+const rH = KROOF.straightSkeleton([[-4, -2], [4, -2], [4, 2], [-4, 2]], null, { eaveY: 4.0, pitch: 0.6, overhang: 0.3 });
+T.ok('a rectangle gabled on its short ends solves with outward faces and its apex where the hipped one has it',
+  rG.faceCount > 0 && checkOutwardTriangles(rG).bad === 0 && Math.abs(rG.apexY - rH.apexY) < 0.05, `gable apex ${rG.apexY}, hip apex ${rH.apexY}`);
+
 T.done();

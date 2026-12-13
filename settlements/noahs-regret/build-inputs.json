@@ -32,7 +32,7 @@
     "core/door/90-core-door-host.js": "e54b3d68b7550ea68ae7ab67828ec5ec6873ad8efc30b85684c4cd0212ff9870",
     "core/engine/30-geo.js": "916e874242a70e334ef2b6baeab445a96a6169fa69f5b18d564429efd5928863",
     "core/engine/36o-open.js": "3099a2be44910e6737fb8e827abad230fca8393b286839764136516d225ed31f",
-    "core/engine/engine.py": "1284053fec5900d39c7f33e4f01c5a56043cca0e9970b00538a19065d4c74aed",
+    "core/engine/engine.py": "025a93e33b93a772cd2ffa23222f42c29492cf032edd633272a8221730cba7e6",
     "core/furnish/50-core-furnish.js": "2c81c2c24d3f2c26a5d67cfcbe2ff1398a0884ab0032dd3596d589c2bd15756b",
     "core/furnish/52-core-furnish-draw.js": "e87c79babef49dedde3f5dc4fa0daae11aaae6a3976955d6c51cabd49ca92146",
     "core/furnish/53-core-furnish-host.js": "81927a949cd6d0e5b9da71bfb6b6f4c1d7e6add5e1606b08b0b8a199d5633aea",

@@ -235,8 +235,11 @@ function dilModDraw(H){
   /* Central evaporative impluvium basin & taut Iziz-orange / silk shade-sails */
   dlnCourtyard(0,Y0-.04,czCourt,cwIn-.2,cd-.2,0,{
    pool:true,poolW:Math.min(5.8,cwIn*.52),poolD:Math.min(6.2,cd*.52),
-   sail:!rich,sailY:Y0+Htot-.25
+   sail:false
   });
+  /* the middle house's court sail (the courtyard's own, same size and tilt) stands on four masts from the court floor: with
+     the wing roofs now aligned to the wings (ry 0) no eave reaches over the court to hold it, and it hung 0.37 m clear */
+  if(!rich)dlnShadeSail(0,Y0+Htot-.25,czCourt,(cwIn-.2)*.76,(cd-.2)*.68,0,{tiltX:.09,tiltZ:-.05,posts:true,postH:Htot-.25});
   if(rich){
    dlnShadeSail(-1.8,Y0+Htot-.35,czCourt-1.4,cwIn*.54,cd*.42,.08,{orange:true,tiltX:.11});
    dlnShadeSail(1.8,Y0+Htot-.10,czCourt+1.5,cwIn*.54,cd*.42,-.08,{orange:false,tiltX:-.09});
