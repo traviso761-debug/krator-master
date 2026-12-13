@@ -1,0 +1,45 @@
+{
+  "biome": "deeps",
+  "station": "galvanic_maar",
+  "source": "biomes/deeps/PLAN.md + Global Scale-Model-5.1 Underwater Bathymetric Suite (7 Hydro-Provinces, 6 Depth Tiers 0-2,448 m / 184.3 atm at 0.75 g)",
+  "synthetic": "dp_galvanic_maar",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Galvanic Battery Maar \u2014 Amber-Crimson pH 2.1 Ferric Optics & Native-Copper Dendrite Trees",
+    "pos": [
+      -34.0,
+      -61.2,
+      -38.0
+    ],
+    "target": [
+      4.0,
+      -70.6,
+      10.0
+    ],
+    "agl": 9.0,
+    "wet": true
+  },
+  "views": [
+    {
+      "name": "Galvanic Battery Maar \u2014 Amber-Crimson pH 2.1 Ferric Optics & Native-Copper Dendrite Trees",
+      "pos": [
+        -34.0,
+        -61.2,
+        -38.0
+      ],
+      "target": [
+        4.0,
+        -70.6,
+        10.0
+      ],
+      "agl": 9.0,
+      "wet": true
+    }
+  ],
+  "exported": "2026-12-13"
+}

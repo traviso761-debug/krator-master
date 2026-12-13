@@ -1,11 +1,11 @@
 # Krator Master Cross-Biome Fauna Census, Biogeographic Audit & Production-Chain Registry
 
 > [!NOTE]
-> Authoritative cross-biome zoological census covering **449 distinct fauna species & autonomous/stationary entities** across **84 biomes** (**73** Godot manifest biomes across **374** stations + **11** unported JS/trunk kits), unifying `kits/fauna/` (**216** procedural JS records), `KratorCaravanSpawner` (**89** rigged `.glb` mount/pack specs), regional Godot 1K-PBR fauna modules, `kr_carnivore_fauna.gd` (**11** active stationary carnivorous plant-animals), Four-Day mineral-siloxane motile grazers, and settlement/marine simulation herds.
+> Authoritative cross-biome zoological census covering **456 distinct fauna species & autonomous/stationary entities** across **84 biomes** (**74** Godot manifest biomes across **392** stations + **10** unported JS/trunk kits), unifying `kits/fauna/` (**216** procedural JS records), `KratorCaravanSpawner` (**89** rigged `.glb` mount/pack specs), regional Godot 1K-PBR fauna modules, `kr_carnivore_fauna.gd` (**11** active stationary carnivorous plant-animals), Four-Day mineral-siloxane motile grazers, and settlement/marine/abyssal simulation guilds.
 >
 > - **Machine-readable database**: [fauna_census.json](fauna_census.json)
 > - **Companion evolutionary phylogeny**: [NATIVE-PHYLOGENY.md](NATIVE-PHYLOGENY.md)
-> - **Companion botanical census (`1,836` flora species across `78` biomes)**: [BOTANY-SURVEY.md](BOTANY-SURVEY.md) & [botany_census.json](botany_census.json)
+> - **Companion botanical census (`1,850` flora species across `79` biomes)**: [BOTANY-SURVEY.md](BOTANY-SURVEY.md) & [botany_census.json](botany_census.json)
 
 ---
 
@@ -14,15 +14,15 @@
 | Origin / Clade Category | Species Count | Anatomical & Ecological Signature |
 | :--- | :---: | :--- |
 | **`terran`** (Mammals, Birds, Reptiles, Amphibians, Fish, Marine Invertebrates) | **253** | Ancient-seeded Holocene, Pleistocene (`two-snout`, `woolly-mammoth`, `sabre-tooth`), Mesozoic/Palaeozoic (`quetzalcoatlus`, `threehorn`, `lake-plesiosaur`) & Dalab genecraft saurians |
-| **`native_hexapod`** (Endoskeletal Closed-Lung Vertebrate-Grade Hexapods) | **116** | 6-limbed `amb: true` vertebrate-grade natives (`hexapod` & tripartite `centaur` gaits, `limbWeb` patagial gliders, 4-winged `faWdGlider` flyers, `gapemaw`/`throatmaw`/`veilrider` split-jaw predators; **never** giant insects) |
-| **`terran_pressure_giant`** (`1.33–2.03 atm` Hyperbaric Arthropods & Mega-Molluscs) | **46** | Tracheal/pulmonary giants exploiting `~0.40 atm pO2` & `0.75 g`: `4.45 m` draught millipedes, `2.3 m` eurypterids, `1 m` Matron's tower-snails, `40 cm` Shroud-Ants, `250k`-female silk-spider colonies, elephant-bugs |
+| **`native_hexapod`** (Endoskeletal Closed-Lung Vertebrate-Grade Hexapods) | **119** | 6-limbed `amb: true` vertebrate-grade natives (`hexapod` & tripartite `centaur` gaits, `limbWeb` patagial gliders, 4-winged `faWdGlider` flyers, `gapemaw`/`throatmaw`/`veilrider`/`rift_abyssal_gapemaw` split-jaw predators; **never** giant insects) |
+| **`terran_pressure_giant`** (`1.33–2.03 atm` & `184 atm` Hyperbaric Arthropods, Crustaceans & Cephalopods) | **49** | Tracheal/piezophilic giants: `4.45 m` draught millipedes, `2.3 m` eurypterids, `1 m` Matron's tower-snails, `250k`-female silk-spiders, subaqueous `bell_silk_weaver`, `184 atm` `baikal_glass_amphipod`, sighted bathypelagic `hadal_vampire_octopod` |
 | **`stationary_carnivore`** (Active Tier 2–4 Carnivorous Plant-Animals) | **11** | Korona live 4-state FSM (`IDLE_LURE -> STRIKING -> HOLDING -> RESETTING`) & `KCombatBestiary.FLORA` predators (`maneater`, `numbthorn`, `punjipit`, `gallows_vine`, `beartrap`...) |
-| **`pelagic_invader`** (Trans-Oceanic Pelagic-to-Land Littoral Clade) | **11** | Farside & tsunami-coast hull/surge invaders: air-breathing 8-armed `lungoctopus`, `seahare`, `bloomslug`, `strandwhelk`, `dikechiton`, `spongechiton`, `harpoon_conesnail`, `mudfish` |
+| **`pelagic_invader`** (Trans-Oceanic Pelagic, Whale-Fall & Littoral Clade) | **12** | Farside, hadal & tsunami-coast clade: air-breathing 8-armed `lungoctopus`, `seahare`, `bloomslug`, `strandwhelk`, `dikechiton`, `spongechiton`, whale-fall `whalefall_osteochiton`, `harpoon_conesnail`, `mudfish` |
 | **`ancient_machine_or_anomaly`** (Keepers & Extraplanar Entities) | **6** | Pre-Collapse Ancient Keeper walkers (`anc_watcher`, `anc_trooper`, `anc_tripod`, `anc_lifter`, `anc_mender`) & phase-shifted `xp_*` entities in Ancient's Valley |
 | **`native_aeromedusa`** (Buoyant Dense-Air Aero-Mantas & Spore-Drifters) | **3** | `5.6–14 m` `sky-ray`, `bay-soarer` & medusoid `spore-drifter` riding `1.8–2.2 atm` Ring-Sea & Rift air |
 | **`native_carnelian`** (Pre-Terraforming NE *Erythrophyll* Silica-Chitin Relicts) | **2** | Ruby-chitin `silicagrazer` & `H2/CH4`-buoyed medusoid `belldrifter` on `Mg/Ca > 8` serpentinite & bleach-scars |
 | **`panspermia_rheolith`** (Four-Day `180–550 °C` Polysiloxane Heterotrophs) | **1** | `HF`/`SiF4`-grazing 6-lobed `fluxcreeper` (& `260 °C` vitriol-retort `staregg`) on anhydrous sulfuric fumaroles |
-| **TOTAL CATALOGUED FAUNA & ACTIVE ENTITIES** | **449** | **100% of Godot's 73 manifest biomes populated & passing all 4 audit criteria** |
+| **TOTAL CATALOGUED FAUNA & ACTIVE ENTITIES** | **456** | **100% of Godot's 74 manifest biomes populated & passing all 4 audit criteria** |
 
 ---
 
@@ -589,7 +589,7 @@ flowchart LR
 
 ## 4. Complete 84-Biome 4-Criterion Audit Matrix
 
-Evaluates every Godot manifest biome (`73`) and unported JS biome (`11`) against the four canonical ecological & gameplay criteria:
+Evaluates every Godot manifest biome (`74`) and unported JS biome (`10`) against the four canonical ecological & gameplay criteria:
 1. **Trophic Complement**: Primary consumers + meso/apex predators + aerial/aquatic niches (respecting `<0.60 atm` hypoxia, `180–550 °C` vitriol, and Oidong Peace laws).
 2. **Neighbor & Enclosed-Basin Sharing**: Biologically plausible shared guilds across enclosed basins and migration corridors.
 3. **Signature Unique Endemic**: At least one unmistakable biome-defining endemic species.
@@ -612,7 +612,7 @@ Evaluates every Godot manifest biome (`73`) and unported JS biome (`11`) against
 | **`crook`** | `outer_coasts_shields` | Godot (3) | **8** | PASS (8 spp: 6 H/O, 2 C) | PARTIAL (1 shared) | **PASS**: chordmoth (obeys Great Hush boundary!) & jadebeetle (nephrite-plated hexapod) | PASS (8 harvestable/mount/salvage spp) |
 | **`cut`** | `north_nw_flood_eigen` | Godot (3) | **8** | PASS (8 spp: 6 H/O, 2 C) | PASS (7/8 shared across basin) | **PASS**: lodestar_moth & chamber_climber ({0.7x, 1.0x, 1.4x} eigenfield-quantized hexapods!) | PASS (7 harvestable/mount/salvage spp) |
 | **`dambasins`** | `north_nw_flood_eigen` | Godot (3) | **6** | PASS (6 spp: 5 H/O, 1 C) | PASS (4/6 shared across basin) | **PASS**: bilge_skitter & rust_crab (ferric-oxide ship-graveyard scavenger) | PASS (6 harvestable/mount/salvage spp) |
-| **`deeps`** | `ring_sea_inner_crater` | JS Kit | **13** | PASS (13 spp: 3 H/O, 10 C) | PASS (11/13 shared across basin) | **PASS**: veilrider & mudwalker (anoxic H2S chemocline & sunken-carrier dwellers) | PASS (12 harvestable/mount/salvage spp) |
+| **`deeps`** | `ring_sea_inner_crater` (+6 planetary hydro-provinces) | Godot (18) | **27** | PASS (27 spp across 7 hydro-provinces & 6 depth tiers: 9 H/O/D, 18 C) | PASS (21/27 shared with Ring Sea, Western Ocean, Great Lakes, Rift & Outlands) | **PASS**: veilrider, mudwalker, hadal_vampire_octopod (sole bioluminescent ocean sp.), baikal_glass_amphipod (184 atm), bell_silk_weaver, rift_abyssal_gapemaw, whalefall_osteochiton, halocline_skimmer & brinicle_worm_hexapod | PASS (26 harvestable/salvage/genecraft/silk spp) |
 | **`doubledelta`** | `outer_coasts_shields` | Godot (5) | **6** | PASS (6 spp: 2 H/O, 4 C) | PASS (3/6 shared across basin) | **PASS**: oscularcrab (glass-sponge symbiote), amberskimmer, tarstrider & byssusray | PASS (6 harvestable/mount/salvage spp) |
 | **`drownlands`** | `outer_coasts_shields` | Godot (4) | **7** | PASS (7 spp: 2 H/O, 5 C) | PASS (2/7 shared across basin) | **PASS**: chelahexapod, brucitesnail, shoaldugong & sacred 260 Hz clickporpoise | PASS (7 harvestable/mount/salvage spp) |
 | **`eastabyss`** | `east_se_outer_moat` | Godot (5) | **19** | PASS (19 spp: 14 H/O, 5 C) | PASS (13/19 shared across basin) | **PASS**: dunewalker (4.4 m sabkha stilt-hexapod), abyssal-saiga & giant-brine-crab | PASS (18 harvestable/mount/salvage spp) |
@@ -686,10 +686,11 @@ Evaluates every Godot manifest biome (`73`) and unported JS biome (`11`) against
 
 ## 5. Completed P0 + P1 Fauna, Homonym & Animal/Plant Cargo-Economy Implementation
 
-### 5A. Biome Fauna & Homonym Passes Implemented (`73/73` Godot Manifest Biomes Active)
+### 5A. Biome Fauna & Homonym Passes Implemented (`74/74` Godot Manifest Biomes Active)
 
 | Tier | Biome(s) & Module | Implemented Guild & Endemic Wiring |
 | :---: | :--- | :--- |
+| **WAVE 13 — DONE** | **`deeps`** (`godot/deeps/dp_region_look.gd` + `dp_flora_and_fauna.gd` + `dp_setpieces_and_wrecks.gd`, 74th Godot Biome, **18 Stations**) | Built global 18-station underwater biome spanning all 7 Scale-Model-5.1 hydro-provinces & all 6 bathymetric tiers (`0 m` to `2,448 m` / `184.3 atm` at `0.75 g`), with 14 5-stage benthic flora/bioherms, 9 `OrganicLoft` rigs (**`veilrider`**, **`mudwalker`**, **`hadal_vampire_octopod`** [sole bioluminescent ocean sp.], **`whalefall_osteochiton`**, **`baikal_glass_amphipod`**, **`bell_silk_weaver`**, **`brinicle_worm_hexapod`**, **`halocline_skimmer`**, **`rift_abyssal_gapemaw`**) + 18 `fauna.glb` swimmers, sunken carriers/subs, breathable silk air-bells, and 5-mode Dive Gear HUD. |
 | **WAVE 12 — DONE** | **`springhollows`** (`godot/springhollows/sp_region_look.gd` + `sp_fauna_and_works.gd`, 73rd Godot Biome) | Ported all 5 walkable Ozark-karst & Carnelian sky-island stations (`spring`, `shutin`, `fenestre`, `glade` [alias `labyrinth`], `porphyryrelict`) with 25 5-stage flora, dusk-gated 495 nm `tufabryum`, 6 `OrganicLoft` fauna (**`alabastercraw`**, **`springhellbender`**, **`fenestregnat`**, **`porphyrylizard`**, **`shutinkingfisher`**, **`chinkapingrouse`**), hydrated `ria.glb` structures, and 11 trade cargo `.glb`s. |
 | **P0 + WAVE 12 — DONE** | **`ehighlands`** (`godot/ehighlands/eh_region_look.gd` + `eh_flora_and_landforms.gd`) | Full 7-station 1K-PBR stratigraphy & NE Gas-Giant-phototropic 5-stage flora punch-up + native `GuArch`/`HtArch` structures, History Monks skylight winch camps, Guari puna herds (`cushion-llama`, `alpaca`, `vicuna`, `plateau-viscacha`, `flamingo`, `thin-air-puma`, `mountain-condor`), Hill-Talei flocks (`sheep`, `goat`, `horse`, `ridge-ibex`, `cliff-sheep`, `crag-eagle`), **`pallidine_root_moth`** & **`pallidine_cliff_bee`**, and live `KHazardWorld` hazards. |
 | **P0 — DONE** | **`copperglacier`** (`godot/mountain_volcano_glacier/mvg_fauna.gd`) | Spawned sculpted 6-limbed Cu-skarn endemic **`azurite_ice_crawler`** (`0` glow, glossy 3D eyes, tripod gait) + shared **`opal_tahr`**, **`frost-trunker`**, and **`bone-eater`**, plus grounded `copper_ingot_oxhide_stack.glb` & `qiviut_fleece_bale.glb`. |

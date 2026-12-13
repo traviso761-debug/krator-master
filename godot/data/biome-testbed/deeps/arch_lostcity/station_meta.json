@@ -1,0 +1,45 @@
+{
+  "biome": "deeps",
+  "station": "arch_lostcity",
+  "source": "biomes/deeps/PLAN.md + Global Scale-Model-5.1 Underwater Bathymetric Suite (7 Hydro-Provinces, 6 Depth Tiers 0-2,448 m / 184.3 atm at 0.75 g)",
+  "synthetic": "dp_arch_lostcity",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Drownlands Trench \u2014 60 m Chalk-White pH 11.5 Lost-City Brucite Towers & Ark Chains",
+    "pos": [
+      -28.0,
+      -36.4,
+      -54.0
+    ],
+    "target": [
+      4.0,
+      -30.4,
+      16.0
+    ],
+    "agl": 18.0,
+    "wet": true
+  },
+  "views": [
+    {
+      "name": "Drownlands Trench \u2014 60 m Chalk-White pH 11.5 Lost-City Brucite Towers & Ark Chains",
+      "pos": [
+        -28.0,
+        -36.4,
+        -54.0
+      ],
+      "target": [
+        4.0,
+        -30.4,
+        16.0
+      ],
+      "agl": 18.0,
+      "wet": true
+    }
+  ],
+  "exported": "2026-12-13"
+}

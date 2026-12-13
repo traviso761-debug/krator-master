@@ -86,6 +86,7 @@ const REQUIRED_BIOMES := [
 	"drownlands",
 	"veiledmountains",
 	"wouterwall",
+	"deeps",
 ]
 
 var fails := 0

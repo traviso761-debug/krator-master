@@ -1,21 +1,21 @@
 {
   "schema_version": 1,
   "summary": {
-    "total_species": 449,
+    "total_species": 456,
     "kits_fauna_species": 216,
-    "godot_and_extra_species": 233,
+    "godot_and_extra_species": 240,
     "total_biomes_audited": 84,
-    "godot_manifest_biomes": 73,
+    "godot_manifest_biomes": 74,
     "by_origin": {
       "ancient_machine_or_anomaly": 6,
       "native_aeromedusa": 3,
       "native_carnelian": 2,
-      "native_hexapod": 116,
+      "native_hexapod": 119,
       "panspermia_rheolith": 1,
-      "pelagic_invader": 11,
+      "pelagic_invader": 12,
       "stationary_carnivore": 11,
       "terran": 253,
-      "terran_pressure_giant": 46
+      "terran_pressure_giant": 49
     }
   },
   "basins": {
@@ -1217,6 +1217,40 @@
       "implementation_status": "godot_and_js"
     },
     {
+      "key": "baikal_glass_amphipod",
+      "name": "Baikal 184-atm Piezophilic Glass-Amphipod",
+      "origin": "terran_pressure_giant",
+      "clade": "Biosphere IV — Hyperbaric Piezophilic Freshwater Crustacean (`0.55 m` translucent glass-carapace gammarid, ZERO glow)",
+      "biomes": [
+        "deeps"
+      ],
+      "godot_biomes": [
+        "deeps"
+      ],
+      "js_biomes": [],
+      "basins": [
+        "north_nw_flood_eigen",
+        "xanadu_inner_south"
+      ],
+      "habitat": "`2,448 m` (`184.3 atm`) Lake Baikal glass-sponge fault mirrors, deep glacial fjords & flooded Sunless Alph / karst sumps",
+      "trophic_role": "Hadal-Lacustrine Scavenger & Sponge-Detritus Grazer",
+      "diet": "omnivore",
+      "mass_kg": 4.2,
+      "prey": "Falling pelagic carrion, `glass_chimney_bioherm` spicule biofilm, `deepcup` organic snow",
+      "predators": "lake-plesiosaur (upper fjord dives), ice-lake-char, giant-hellbender",
+      "traits": {
+        "edible": true,
+        "milkable": false,
+        "tameable": false,
+        "rideable": false,
+        "draught": false,
+        "eggs": true
+      },
+      "yields_summary": "piezophilic pressure-enzyme stock (`genecraft`), translucent chitin (`0.8 kg`), meat (`1.8 kg`)",
+      "production_chain_and_cargo": "Harvested by Dalab `210 atm` bathysphere crews in Lake Baikal for extreme-pressure biogel & enzyme folding (`dalab_genecraft_coldchain_chest.glb`).",
+      "implementation_status": "godot_only"
+    },
+    {
       "key": "banner-reef-fish",
       "name": "Banner reef fish",
       "origin": "terran",
@@ -1566,6 +1600,42 @@
       "yields_summary": "venison meat (95 kg), hide (2.1 m²), hollow wind-resonant antlers (`horn` 4.2 kg)",
       "production_chain_and_cargo": "Prized Fellgang & Dalab quarry: hollow antlers carved into fog-signal horns and musical pipes (`kimr_mammoth_ivory_horn_cradle.glb`).",
       "implementation_status": "godot_native"
+    },
+    {
+      "key": "bell_silk_weaver",
+      "name": "Spider-Lake Subaqueous Air-Bell Silk-Weaver",
+      "origin": "terran_pressure_giant",
+      "clade": "Biosphere IV — Subaqueous Plastron-Breathing Diving-Bell Arachnid (`0.65 m` silver-mercury abdomen cousin of *Arachneapolita*, ZERO glow)",
+      "biomes": [
+        "deeps",
+        "spiderlake"
+      ],
+      "godot_biomes": [
+        "deeps"
+      ],
+      "js_biomes": [
+        "spiderlake"
+      ],
+      "basins": [
+        "ne_tepui_carnelian_frontier"
+      ],
+      "habitat": "`-12..-34 m` travertine shelves of `spider_airbells`, spinning & replenishing `3–6 m` breathable underwater silk air-bell domes",
+      "trophic_role": "Subaqueous Silk-Dome Architect & Ambush Piscivore",
+      "diet": "carnivore",
+      "mass_kg": 6.5,
+      "prey": "hot-spring-axolotl juveniles, small char, aquatic insect larvae",
+      "predators": "giant-pike (outside silk mooring threads)",
+      "traits": {
+        "edible": false,
+        "milkable": false,
+        "tameable": false,
+        "rideable": false,
+        "draught": false,
+        "eggs": true
+      },
+      "yields_summary": "hydrophobic air-bell `silk` (`1.3 GPa` wet-tensile gossamer, `0.9 kg`), plastron wax (`reagent`)",
+      "production_chain_and_cargo": "Creates dry breathable air-pocket refuges underwater (`submerged = 0`); reeled onto `spider_silk_hawser_reel.glb` for waterproof diving suits.",
+      "implementation_status": "godot_and_js"
     },
     {
       "key": "belldrifter",
@@ -2181,6 +2251,40 @@
       "yields_summary": "meat (110 kg), hide (1 count)",
       "production_chain_and_cargo": "rice_sack.glb / salted meat-fish racks (macro `food`); ironwood_arena_beast_cage.glb (macro `mounts` bundle; local `hides` -> `leather`/`vellum`/`shoes`)",
       "implementation_status": "godot_and_js"
+    },
+    {
+      "key": "brinicle_worm_hexapod",
+      "name": "Outlands Subglacial Brinicle Cryo-Hexapod",
+      "origin": "native_hexapod",
+      "clade": "Biosphere I (Branch IC) — Native 6-Limbed Psychrophilic Subglacial Hexapod (`1.25 m`, antifreeze-glycoprotein blood, ZERO glow)",
+      "biomes": [
+        "deeps",
+        "outlands"
+      ],
+      "godot_biomes": [
+        "deeps"
+      ],
+      "js_biomes": [],
+      "basins": [
+        "ne_tepui_carnelian_frontier"
+      ],
+      "habitat": "`-2 °C` ice-roofed subglacial lake floors (`240 m` below `35 m` sapphire glacier ceiling) around descending frost brinicles",
+      "trophic_role": "Psychrophilic Cryomat & Dropstone Biofilm Grazer",
+      "diet": "herbivore",
+      "mass_kg": 18.0,
+      "prey": "`subglacial_cryomat` frost-coral cushions, chemolithotrophic dropstone mats",
+      "predators": "None under sealed glacier ice (trapped if caught inside freezing brinicle sheath!)",
+      "traits": {
+        "edible": true,
+        "milkable": false,
+        "tameable": false,
+        "rideable": false,
+        "draught": false,
+        "eggs": true
+      },
+      "yields_summary": "cryo-antifreeze hemolymph (`frost-coral` carboy, `2.2 L`), pale cryo-chitin (`1.6 kg`), meat (`7 kg`)",
+      "production_chain_and_cargo": "Tapped at Outlands ice-bore holes into `frost_coral_brine_carboy.glb` for sub-zero hydraulic & chrono-cooling fluids.",
+      "implementation_status": "godot_only"
     },
     {
       "key": "bronzehornibex",
@@ -6241,13 +6345,15 @@
       "clade": "Biosphere IV — Terran Pisces (Marine & Freshwater Actinopterygii / Chondrichthyes)",
       "biomes": [
         "cut",
+        "deeps",
         "eastabyss",
         "hyperjungle",
         "nwlowlands",
         "swlowlands"
       ],
       "godot_biomes": [
-        "cut"
+        "cut",
+        "deeps"
       ],
       "js_biomes": [
         "eastabyss",
@@ -6401,11 +6507,13 @@
       "origin": "terran",
       "clade": "Biosphere IV — Terran Amphibia (Pyrophytic / Hydrothermal / Dense-Air)",
       "biomes": [
+        "deeps",
         "greenstep",
         "nwbay",
         "shighlands"
       ],
       "godot_biomes": [
+        "deeps",
         "greenstep",
         "nwbay",
         "shighlands"
@@ -6567,12 +6675,14 @@
       "origin": "terran",
       "clade": "Biosphere IV — Terran Pisces (Marine & Freshwater Actinopterygii / Chondrichthyes)",
       "biomes": [
+        "deeps",
         "nhighlands",
         "nwbay",
         "nwlowlands",
         "xanadu"
       ],
       "godot_biomes": [
+        "deeps",
         "xanadu"
       ],
       "js_biomes": [
@@ -7552,6 +7662,39 @@
       "implementation_status": "godot_native"
     },
     {
+      "key": "hadal_vampire_octopod",
+      "name": "Western-Trench Bioluminescent Vampire Octopod",
+      "origin": "terran_pressure_giant",
+      "clade": "Biosphere IV — Sighted Oxygenated-Ocean Bathypelagic Vampyromorph (`2.1 m` webbed velvet-crimson mantle; **ONLY earned bioluminescent underwater species on Krator**)",
+      "biomes": [
+        "deeps"
+      ],
+      "godot_biomes": [
+        "deeps"
+      ],
+      "js_biomes": [],
+      "basins": [
+        "outer_coasts_shields"
+      ],
+      "habitat": "Oxygenated Western Outer Ocean bathyal/hadal trenches (`arch_lostcity` `720 m` & `tsunami_hadal` `1,040 m` / `80 atm`) — absent from anoxic Ring Sea!",
+      "trophic_role": "Sighted Bathypelagic Photophore-Luring Detritivore / Teuthivore",
+      "diet": "carnivore",
+      "mass_kg": 34.0,
+      "prey": "glass-jelly, bathypelagic prawns, marine-snow filaments, juvenile ring-squid",
+      "predators": "Deep-diving sperm/beaked cetaceans & abyssal sharks of the open western ocean",
+      "traits": {
+        "edible": true,
+        "milkable": false,
+        "tameable": false,
+        "rideable": false,
+        "draught": false,
+        "eggs": true
+      },
+      "yields_summary": "cold-blue luciferin photophore oil (`reagent`), abyssal velvet mantle (`meat` 14 kg)",
+      "production_chain_and_cargo": "Earned sighted bioluminescence in oxygenated ocean water (`biomes/deeps/PLAN.md` §2 contrast); bottled in `theodiga_reagent_case.glb`.",
+      "implementation_status": "godot_only"
+    },
+    {
       "key": "halite-sifter",
       "name": "Halite sifter",
       "origin": "native_hexapod",
@@ -7588,6 +7731,40 @@
       "yields_summary": "meat (700 kg), eggs (2 /yr), hide (1 count), chitin (60 kg)",
       "production_chain_and_cargo": "rice_sack.glb / salted meat-fish racks (macro `food`); marsh_bird_egg_straw_crate.glb (`eggs`; sturgeon roe caviar)",
       "implementation_status": "godot_and_js"
+    },
+    {
+      "key": "halocline_skimmer",
+      "name": "Brine-Mirror Halocline Skimmer Hexapod",
+      "origin": "native_hexapod",
+      "clade": "Biosphere I (Branch IC) — Native 6-Paddle Hyper-Osmotic Interface Hexapod (`1.35 m`, salt-excreting ceramic scutes, ZERO glow)",
+      "biomes": [
+        "deeps"
+      ],
+      "godot_biomes": [
+        "deeps"
+      ],
+      "js_biomes": [],
+      "basins": [
+        "ne_tepui_carnelian_frontier",
+        "rift_system"
+      ],
+      "habitat": "Skims the specular `420 m` (`1,280 kg/m³`) underwater brine-lake shoreline of `silkhead_brine` and `pH 2.1` ferric chemoclines of `galvanic_maar`",
+      "trophic_role": "Chemocline-Surface Biofilm & Pickled-Fall Scavenger",
+      "diet": "omnivore",
+      "mass_kg": 16.0,
+      "prey": "`halite_trona_coral` haloarchaea, pickled organisms floating on the dense brine mirror, `copper_cathode_dendrite` films",
+      "predators": "rift_abyssal_gapemaw (in Rift basins)",
+      "traits": {
+        "edible": false,
+        "milkable": false,
+        "tameable": false,
+        "rideable": false,
+        "draught": false,
+        "eggs": true
+      },
+      "yields_summary": "acid/alkali-proof ceramic scutes (`chitin` 2.4 kg), concentrated trona-salt glands (`alkali`)",
+      "production_chain_and_cargo": "Scutes line Geomancer acid-leach vats (`chitin_scute_bale.glb`, `catch_alkali_natron_keg.glb`).",
+      "implementation_status": "godot_only"
     },
     {
       "key": "hardshell",
@@ -8122,11 +8299,13 @@
       "clade": "Biosphere IV — Terran Amphibia (Pyrophytic / Hydrothermal / Dense-Air)",
       "biomes": [
         "crater-drylands",
+        "deeps",
         "geyser",
         "swbay"
       ],
       "godot_biomes": [
         "crater-drylands",
+        "deeps",
         "geyser",
         "swbay"
       ],
@@ -8197,11 +8376,13 @@
       "origin": "terran",
       "clade": "Biosphere IV — Terran Pisces (Marine & Freshwater Actinopterygii / Chondrichthyes)",
       "biomes": [
+        "deeps",
         "highrift",
         "opalvalley",
         "xanadu"
       ],
       "godot_biomes": [
+        "deeps",
         "highrift",
         "opalvalley",
         "xanadu"
@@ -8722,12 +8903,14 @@
       "origin": "terran",
       "clade": "Biosphere IV — Ancient-Seeded Mesozoic/Archosaurian Reptile & Dalab Genecraft Saurian",
       "biomes": [
+        "deeps",
         "nhighlands",
         "nwbay",
         "opalvalley",
         "xanadu"
       ],
       "godot_biomes": [
+        "deeps",
         "opalvalley",
         "xanadu"
       ],
@@ -8765,12 +8948,14 @@
       "origin": "terran",
       "clade": "Biosphere IV — Terran Pisces (Marine & Freshwater Actinopterygii / Chondrichthyes)",
       "biomes": [
+        "deeps",
         "nhighlands",
         "nwbay",
         "nwlowlands",
         "xanadu"
       ],
       "godot_biomes": [
+        "deeps",
         "xanadu"
       ],
       "js_biomes": [
@@ -10158,7 +10343,9 @@
       "biomes": [
         "deeps"
       ],
-      "godot_biomes": [],
+      "godot_biomes": [
+        "deeps"
+      ],
       "js_biomes": [
         "deeps"
       ],
@@ -10179,7 +10366,7 @@
       },
       "yields_summary": "unharvested below H2S lethal line (seen on remote bathysphere/diving-bell glass)",
       "production_chain_and_cargo": "Grazes unpainted steel decks of preserved pre-Cataclysm warships without rusting or rotting them.",
-      "implementation_status": "js_kit_only"
+      "implementation_status": "godot_and_js"
     },
     {
       "key": "mule",
@@ -12098,6 +12285,40 @@
       "yields_summary": "meat (30 kg)",
       "production_chain_and_cargo": "rice_sack.glb / salted meat-fish racks (macro `food`)",
       "implementation_status": "godot_and_js"
+    },
+    {
+      "key": "rift_abyssal_gapemaw",
+      "name": "Cthonos 81-atm Blind Hydrophone Gapemaw",
+      "origin": "native_hexapod",
+      "clade": "Biosphere I (Branch IC) — Native Blind Split-Mandible Hadal Swimmer (`3.6 m`, **`BIO.kin` of Ring-Sea `veilrider` & Rift `gapemaw`**, ZERO glow)",
+      "biomes": [
+        "deeps",
+        "rift"
+      ],
+      "godot_biomes": [
+        "deeps"
+      ],
+      "js_biomes": [],
+      "basins": [
+        "rift_system"
+      ],
+      "habitat": "`1,068 m` (`81.5 atm`) CO2/CH4-supersaturated floor of Lake Cthonos (`cthonos_limnic`), hunting by acoustic lateral-line resonance",
+      "trophic_role": "Hadal Rift-Lake Apex Ambush Predator",
+      "diet": "carnivore",
+      "mass_kg": 310.0,
+      "prey": "mudwalker, halocline_skimmer, sunken Rift-floor carrion",
+      "predators": "None in the 81 atm limnic abyss (killed only by catastrophic limnic turnover eruptions)",
+      "traits": {
+        "edible": false,
+        "milkable": false,
+        "tameable": false,
+        "rideable": false,
+        "draught": false,
+        "eggs": false
+      },
+      "yields_summary": "hyperbaric acoustic-melon oil (`reagent` 8 kg), 81-atm pressure-hide (`hides` 4.5 m²)",
+      "production_chain_and_cargo": "Acoustic oil prized by Theodiga & Dalab sonar builders (`theodiga_reagent_case.glb`).",
+      "implementation_status": "godot_only"
     },
     {
       "key": "rim-glider",
@@ -15810,7 +16031,9 @@
       "biomes": [
         "deeps"
       ],
-      "godot_biomes": [],
+      "godot_biomes": [
+        "deeps"
+      ],
       "js_biomes": [
         "deeps"
       ],
@@ -15831,7 +16054,7 @@
       },
       "yields_summary": "sulfide-proof silvered hide (12 m²), chemocline-organ `reagent` oil",
       "production_chain_and_cargo": "Hykkousoi deep-pilots track diving `ring-whale` pods to read the exact depth of `The Still` chemocline (`deeps/PLAN.md` §7).",
-      "implementation_status": "js_kit_only"
+      "implementation_status": "godot_and_js"
     },
     {
       "key": "velvet_keelslug",
@@ -16214,6 +16437,39 @@
       "yields_summary": "meat (300 kg), milk (5 L/day), hide (1 count), horn (2.5 kg), rideable mount + draught/pack haulage",
       "production_chain_and_cargo": "Herded/used by lake-people. rice_sack.glb / salted meat-fish racks (macro `food`); sealed_dairy_milk_churns.glb -> waxed_highland_cheese_rack.glb (`milk` -> `cheese`/`butter`)",
       "implementation_status": "godot_and_js"
+    },
+    {
+      "key": "whalefall_osteochiton",
+      "name": "Hadal Whale-Fall Bone-Boring Osteochiton",
+      "origin": "pelagic_invader",
+      "clade": "Biosphere IV — Giant 8-Valved Abyssal Polyplacophoran (`1.15 m`, magnetite-radula bone-rasper, cousin of `dikechiton` & `spongechiton`, ZERO glow)",
+      "biomes": [
+        "deeps"
+      ],
+      "godot_biomes": [
+        "deeps"
+      ],
+      "js_biomes": [],
+      "basins": [
+        "outer_coasts_shields"
+      ],
+      "habitat": "`1,040 m` sunken Leviathan skeletons in `tsunami_hadal` & `720 m` `arch_lostcity` carbonate talus",
+      "trophic_role": "Whale-Fall Osedax-Analogue Osteophage & Carbonate Rasper",
+      "diet": "detritivore",
+      "mass_kg": 28.0,
+      "prey": "Sunken whale-bone lipids, `brucite_alkali_frill` crusts, sulfur-oxidizing bone mats",
+      "predators": "Giant abyssal sleepers & deep-diving toothed whales",
+      "traits": {
+        "edible": true,
+        "milkable": false,
+        "tameable": false,
+        "rideable": false,
+        "draught": false,
+        "eggs": false
+      },
+      "yields_summary": "8 interlocking nacre-lined magnetite shell valves (`nacre` / `shell-money` 4.8 kg), bone-dissolving radula acid (`reagent`)",
+      "production_chain_and_cargo": "Heavy abyssal nacre valves traded via Fleet-Born & Islander diving syndicates (`pearl_nacre_ambergris_strongbox.glb`).",
+      "implementation_status": "godot_only"
     },
     {
       "key": "woolly-mammoth",
@@ -16779,29 +17035,43 @@
     {
       "biome": "deeps",
       "basin": "ring_sea_inner_crater",
-      "in_godot_manifest": false,
-      "godot_stations": 0,
-      "species_count": 13,
+      "in_godot_manifest": true,
+      "godot_stations": 18,
+      "species_count": 27,
       "species_keys": [
+        "baikal_glass_amphipod",
         "banner-reef-fish",
+        "bell_silk_weaver",
         "blue-marlin",
+        "brinicle_worm_hexapod",
+        "giant-catfish",
+        "giant-hellbender",
+        "giant-pike",
         "giant-sea-lion",
         "giant-sea-turtle",
         "glass-jelly",
+        "hadal_vampire_octopod",
+        "halocline_skimmer",
+        "hot-spring-axolotl",
+        "ice-lake-char",
+        "lake-plesiosaur",
+        "lake-sturgeon",
         "manta-ray",
         "mudwalker",
         "reef-octopus",
+        "rift_abyssal_gapemaw",
         "ring-dolphin",
         "ring-shark",
         "ring-squid",
         "ring-whale",
-        "veilrider"
+        "veilrider",
+        "whalefall_osteochiton"
       ],
-      "c1_trophic_complement": "PASS (13 spp: 3 H/O, 10 C)",
-      "c2_basin_sharing": "PASS (11/13 shared across basin)",
+      "c1_trophic_complement": "PASS (27 spp across 7 hydro-provinces & 6 depth tiers: 9 H/O/D, 18 C)",
+      "c2_basin_sharing": "PASS (21/27 shared with Ring Sea, Western Ocean, Great Lakes, Rift & Outlands)",
       "c3_signature_status": "PASS",
-      "signature_endemic": "veilrider & mudwalker (anoxic H2S chemocline & sunken-carrier dwellers)",
-      "c4_economic_wiring": "PASS (12 harvestable/mount/salvage spp)"
+      "signature_endemic": "veilrider, mudwalker, hadal_vampire_octopod (sole bioluminescent ocean sp.), baikal_glass_amphipod (184 atm), bell_silk_weaver, rift_abyssal_gapemaw, whalefall_osteochiton, halocline_skimmer & brinicle_worm_hexapod",
+      "c4_economic_wiring": "PASS (26 harvestable/salvage/genecraft/silk spp)"
     },
     {
       "biome": "doubledelta",

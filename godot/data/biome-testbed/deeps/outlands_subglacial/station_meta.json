@@ -1,0 +1,45 @@
+{
+  "biome": "deeps",
+  "station": "outlands_subglacial",
+  "source": "biomes/deeps/PLAN.md + Global Scale-Model-5.1 Underwater Bathymetric Suite (7 Hydro-Provinces, 6 Depth Tiers 0-2,448 m / 184.3 atm at 0.75 g)",
+  "synthetic": "dp_outlands_subglacial",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Outlands Subglacial Sea (+6,116 m) \u2014 Sapphire Glacier Ceiling, Brinicles & Vent Oasis",
+    "pos": [
+      -34.0,
+      -17.2,
+      -36.0
+    ],
+    "target": [
+      4.0,
+      -9.8,
+      18.0
+    ],
+    "agl": 11.0,
+    "wet": true
+  },
+  "views": [
+    {
+      "name": "Outlands Subglacial Sea (+6,116 m) \u2014 Sapphire Glacier Ceiling, Brinicles & Vent Oasis",
+      "pos": [
+        -34.0,
+        -17.2,
+        -36.0
+      ],
+      "target": [
+        4.0,
+        -9.8,
+        18.0
+      ],
+      "agl": 11.0,
+      "wet": true
+    }
+  ],
+  "exported": "2026-12-13"
+}
