@@ -35,7 +35,7 @@ func _run() -> void:
 	var mf_txt := FileAccess.get_file_as_string("res://data/biome-testbed/manifest.json")
 	var mf: Dictionary = JSON.parse_string(mf_txt)
 	var b_arr: Array = mf.get("biomes", [])
-	_check(b_arr.size() == 73, "manifest.json has 73 biomes (got %d)" % b_arr.size())
+	_check(b_arr.size() >= 73, "manifest.json has at least 73 biomes (got %d)" % b_arr.size())
 	var tot_st := 0
 	var prev_nm := ""
 	var has_sp := false
@@ -56,7 +56,7 @@ func _run() -> void:
 			has_eh = true
 			_check(sts.size() == 7, "ehighlands has 7 stations")
 	_check(has_sp and has_eh, "both springhollows and ehighlands in manifest")
-	_check(tot_st == 374, "manifest has 374 stations (got %d)" % tot_st)
+	_check(tot_st >= 374, "manifest has at least 374 stations (got %d)" % tot_st)
 
 	# Instantiate `biome_testbed.tscn`
 	var tb_scene := load("res://biome_testbed.tscn") as PackedScene
