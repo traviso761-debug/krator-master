@@ -4714,6 +4714,64 @@ function KCharFigure(body, sliders, load){
     afterClip(dt);
   };
 
+  this.saccadesOn = false;
+  this.blinkOn = true;
+  this.blinkOpen = 0.0;
+  this.saccadeEyes = [0.0, 0.0];
+
+  var RAGDOLL_SPECS = [
+    { bone:'Hips', child:'Spine1', kind:'cone', mass:14.0, rFb:0.125 },
+    { bone:'Spine1', child:'Neck', kind:'cone', mass:16.0, rFb:0.132 },
+    { bone:'Head', child:'', kind:'cone', mass:4.8, rFb:0.096, lenFb:0.21 },
+    { bone:'LeftArm', child:'LeftForeArm', kind:'cone', mass:3.2, rFb:0.052 },
+    { bone:'RightArm', child:'RightForeArm', kind:'cone', mass:3.2, rFb:0.052 },
+    { bone:'LeftForeArm', child:'LeftHand', kind:'hinge', mass:2.1, rFb:0.042 },
+    { bone:'RightForeArm', child:'RightHand', kind:'hinge', mass:2.1, rFb:0.042 },
+    { bone:'LeftHand', child:'LeftHandMiddle1', kind:'cone', mass:0.8, rFb:0.036 },
+    { bone:'RightHand', child:'RightHandMiddle1', kind:'cone', mass:0.8, rFb:0.036 },
+    { bone:'LeftUpLeg', child:'LeftLeg', kind:'cone', mass:8.5, rFb:0.076 },
+    { bone:'RightUpLeg', child:'RightLeg', kind:'cone', mass:8.5, rFb:0.076 },
+    { bone:'LeftLeg', child:'LeftFoot', kind:'hinge', mass:5.2, rFb:0.056 },
+    { bone:'RightLeg', child:'RightFoot', kind:'hinge', mass:5.2, rFb:0.056 },
+    { bone:'LeftFoot', child:'LeftToeBase', kind:'cone', mass:1.4, rFb:0.044 },
+    { bone:'RightFoot', child:'RightToeBase', kind:'cone', mass:1.4, rFb:0.044 }
+  ];
+  var SPRING_LEG_SPECS = [
+    { bone:'LeftUpLeg', child:'RightUpLeg', rFb:0.076, inflate:0.008 },
+    { bone:'LeftUpLeg', child:'LeftLeg', rFb:0.082, inflate:0.014 },
+    { bone:'RightUpLeg', child:'RightLeg', rFb:0.082, inflate:0.014 },
+    { bone:'LeftLeg', child:'LeftFoot', rFb:0.060, inflate:0.012 },
+    { bone:'RightLeg', child:'RightFoot', rFb:0.060, inflate:0.012 }
+  ];
+
+  this.describeRagdollCapsules = function(){
+    var out = [], va = new THREE.Vector3(), vb = new THREE.Vector3();
+    for(var s = 0; s < RAGDOLL_SPECS.length; s++){
+      var sp = RAGDOLL_SPECS[s], bi = byName[sp.bone];
+      if(bi === undefined) continue;
+      bones[bi].getWorldPosition(va);
+      var ci = sp.child ? byName[sp.child] : undefined;
+      if(ci !== undefined) bones[ci].getWorldPosition(vb);
+      else vb.set(va.x, va.y + (sp.lenFb == null ? 0.16 : sp.lenFb), va.z);
+      var r = sp.rFb, segLen = Math.max(va.distanceTo(vb), r * 2.05);
+      out.push({ bone:sp.bone, boneIdx:bi, a:[va.x, va.y, va.z], b:[vb.x, vb.y, vb.z], radius:r, height:segLen, kind:sp.kind, mass:sp.mass });
+    }
+    return out;
+  };
+
+  this.describeSpringClothColliders = function(){
+    var out = [], va = new THREE.Vector3(), vb = new THREE.Vector3();
+    for(var s = 0; s < SPRING_LEG_SPECS.length; s++){
+      var sp = SPRING_LEG_SPECS[s], bi = byName[sp.bone], ci = byName[sp.child];
+      if(bi === undefined || ci === undefined) continue;
+      bones[bi].getWorldPosition(va);
+      bones[ci].getWorldPosition(vb);
+      var r = sp.rFb + sp.inflate, segH = Math.max(va.distanceTo(vb) + 2.0 * r, r * 2.2);
+      out.push({ bone:sp.bone, child:sp.child, a:[va.x, va.y, va.z], b:[vb.x, vb.y, vb.z], radius:r, height:segH });
+    }
+    return out;
+  };
+
   this.headWorld = function(v){ return self.headBone.getWorldPosition(v); };
 
   this.dispose = function(){ self.mixer.stopAllAction(); self.group.parent && self.group.parent.remove(self.group); };

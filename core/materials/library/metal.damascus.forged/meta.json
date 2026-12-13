@@ -1,0 +1,43 @@
+{
+ "maps": {
+  "aoMap": "ao.jpg",
+  "map": "albedo.jpg",
+  "metallicMap": "metallic.png",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "script": "tools/textures/mm_export.py",
+  "stats": {
+   "dielectric_texel_fraction": 0.0,
+   "has_cutout_alpha": false,
+   "mean_metallic": 0.957,
+   "mean_roughness": 0.299,
+   "metallic_texel_fraction": 1.0,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "metal",
+  "id": "metal.damascus.forged",
+  "metal": 0.957,
+  "pattern": true,
+  "roughness": 0.299,
+  "scale": [
+   0.32,
+   0.32
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "metal__damascus__forged.ptex",
+  "generator": "Material Maker 1.8 CLI (--export-material --target 'Godot/Godot 4 ORM')",
+  "licence": "CC0 / procedural .ptex authored for Krator",
+  "sha1": "f9d88ee229fe7e631cc25a7f2b867662fb9d733d"
+ }
+}

@@ -198,20 +198,56 @@ FURN({
     F.frustum(0, 1.98, -0.02, 0.07, 0.03, 0.1, 0, B, 'bronze', 8);
     F.ball(0, 1.97, -0.02, 0.04, F.col('bulbWarm'), 'glow');
     F.lamp(0, 1.9, 0.12, 0.5, 4);
-    /* the bust on its herm */
-    F.box(0, 0.95, -0.03, 0.3, 0.18, 0.26, 0, MV, 'stone');
-    F.cyl(0, 1.13, -0.03, 0.08, 0.05, 0, M, 'stone');
-    F.ell(0, 1.3, -0.03, 0.22, 0.14, 0.12, 0, M, 'stone');
-    F.cyl(0, 1.4, -0.03, 0.055, 0.12, 0, M, 'stone');
-    F.ell(0, 1.6, -0.02, 0.095, 0.125, 0.11, 0, M, 'stone');
-    F.box(0, 1.55, 0.085, 0.03, 0.05, 0.03, 0, M, 'stone');
+    /* the sculpted imperial bust on its turned marble herm socle */
+    F.box(0, 0.95, -0.03, 0.30, 0.14, 0.24, 0, MV, 'stone');
+    F.lathe(0, 1.09, -0.03, [
+      [0, 0], [0.105, 0], [0.095, 0.03], [0.058, 0.06], [0.068, 0.10], [0.11, 0.13], [0, 0.13]
+    ], 0, M, 'stone', { nu: 18 });
+    F.box(0, 1.01, 0.095, 0.18, 0.05, 0.012, 0, G, 'gold');                                       /* bust nameplate */
+    /* draped toga shoulders & chest (oval 2-lobe lathe + diagonal paludamentum fold + fibula clasp) */
+    F.lathe(0, 1.20, -0.03, [
+      [0, 0], [0.14, 0], [0.22, 0.07], [0.24, 0.15], [0.19, 0.21], [0.08, 0.24], [0, 0.24]
+    ], 0, M, 'stone', { nu: 20, nv: 10, lobes: { n: 2, amp: 0.24, ph: 0 } });
+    F.tube([
+      [-0.21, 1.38, 0.02], [-0.11, 1.33, 0.11], [0.02, 1.27, 0.12], [0.15, 1.23, 0.07]
+    ], 0.032, F.shade(M, -0.04), 'stone', { seg: 8 });
+    F.tube([
+      [-0.19, 1.33, 0.04], [-0.07, 1.28, 0.12], [0.08, 1.22, 0.11]
+    ], 0.022, F.shade(M, -0.07), 'stone', { seg: 8 });
+    izpDisc(F, -0.17, 1.39, 0.055, 0.028, 0.014, G, 'gold');                                      /* shoulder fibula */
+    /* columnar neck & anatomical portrait head */
+    F.lathe(0, 1.42, -0.03, [
+      [0, 0], [0.068, 0], [0.056, 0.06], [0.060, 0.12], [0, 0.12]
+    ], 0, M, 'stone', { nu: 14 });
+    F.lathe(0, 1.50, -0.02, [
+      [0, 0], [0.052, 0.02], [0.082, 0.07], [0.092, 0.13], [0.098, 0.19], [0.084, 0.24], [0.045, 0.27], [0, 0.28]
+    ], 0, M, 'stone', { nu: 18, nv: 12, lobes: { n: 2, amp: -0.07, ph: 0 } });
+    /* brow ridge, aquiline nose, cheekbones, chin, ears */
+    F.box(0, 1.655, 0.068, 0.115, 0.024, 0.036, 0, M, 'stone');
+    F.beam(0, 1.655, 0.082, 0, 1.595, 0.104, 0.024, 0.026, M, 'stone');
+    F.box(0, 1.555, 0.076, 0.056, 0.018, 0.022, 0, F.shade(M, -0.03), 'stone');
+    for (const s of [-1, 1]) {
+      F.ell(s * 0.095, 1.62, -0.015, 0.018, 0.034, 0.022, 0, M, 'stone');
+    }
     if (F.variant === 1) {
-      izpRing(F, 0, 1.66, -0.025, 0.1, 0.018, IZP_X, IZP_Z, G, 'gold', 16, 5);              /* a gilt laurel */
-      F.ell(0, 1.67, -0.03, 0.098, 0.075, 0.105, 0, F.shade(M, -0.05), 'stone');
+      /* sculpted swept hair crown & overlapping gilt laurel wreath */
+      F.lathe(0, 1.65, -0.032, [
+        [0, 0], [0.098, 0.01], [0.104, 0.07], [0.088, 0.12], [0.042, 0.145], [0, 0.15]
+      ], 0, F.shade(M, -0.05), 'stone', { nu: 16, flute: { n: 10, amp: 0.05, sharp: 1.5 } });
+      izpRing(F, 0, 1.69, -0.024, 0.102, 0.016, IZP_X, IZP_Z, G, 'gold', 18, 6);
+      for (let k = -4; k <= 4; k++) {
+        const a = k * 0.34;
+        F.ell(Math.sin(a) * 0.102, 1.705, -0.024 + Math.cos(a) * 0.102, 0.016, 0.028, 0.008, a, G, 'gold');
+      }
     } else {
-      F.ell(0, 1.5, 0.03, 0.08, 0.07, 0.06, 0, F.shade(M, -0.06), 'stone');                     /* the beard */
-      F.ell(0, 1.67, -0.03, 0.1, 0.08, 0.11, 0, F.shade(M, -0.06), 'stone');                    /* the curls */
-      F.beam(-0.18, 1.4, 0.06, 0.12, 1.2, 0.08, 0.06, 0.03, F.shade(M, -0.04), 'stone');        /* the cloak's fold */
+      /* bearded emperor: carved curly beard, mustache, and layered Roman curls */
+      F.lathe(0, 1.485, 0.012, [
+        [0, 0], [0.045, 0.01], [0.086, 0.048], [0.082, 0.092], [0, 0.096]
+      ], 0, F.shade(M, -0.06), 'stone', { nu: 14, flute: { n: 8, amp: 0.08, sharp: 1.6 } });
+      F.tube([[-0.048, 1.565, 0.072], [0, 1.578, 0.088], [0.048, 1.565, 0.072]], 0.014, F.shade(M, -0.06), 'stone', { seg: 6 });
+      F.lathe(0, 1.65, -0.032, [
+        [0, 0], [0.102, 0.01], [0.110, 0.075], [0.092, 0.125], [0.046, 0.15], [0, 0.155]
+      ], 0, F.shade(M, -0.06), 'stone', { nu: 16, flute: { n: 12, amp: 0.07, sharp: 1.8 } });
     }
   }
 });

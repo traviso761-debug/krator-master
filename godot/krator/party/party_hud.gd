@@ -57,6 +57,8 @@ var _store: Dictionary = {}
 var _row_for: Array = []
 var abilities: PanelContainer = null   # the ability bar (krator/party/ability_bar.gd): shown once a fight is set (set_combat)
 
+signal store_closed(t: Dictionary)
+
 
 func _ready() -> void:
 	layer = 20
@@ -320,20 +322,42 @@ func toggle_equipment(on: Variant = null) -> void:
 
 func close_all() -> bool:
 	var any := inv_win.visible or eq_win.visible or store_win.visible
+	var had_store := store_win.visible
+	var prev_store := _store
 	inv_win.visible = false
 	eq_win.visible = false
 	store_win.visible = false
+	_store = {}
+	if had_store:
+		store_closed.emit(prev_store)
 	return any
 
 
-func _on_store(t: Dictionary, m: Node3D) -> void:
+func close_store() -> bool:
+	if not store_win.visible:
+		return false
+	var prev_store := _store
+	store_win.visible = false
+	_store = {}
+	store_closed.emit(prev_store)
+	return true
+
+
+func open_store(t: Dictionary, m: Node3D = null) -> void:
+	if store_win.visible and not _store.is_empty() and str(_store.get("id", "")) != str(t.get("id", "")):
+		store_closed.emit(_store)
 	_store = t
-	party.call("select", m)
+	if m != null and party != null:
+		party.call("select", m)
 	store_win.call("bind", t["inv"], str(t["label"]))
 	store_win.visible = true
 	inv_win.visible = true
 	inv_win.call("refresh")
 	_place_windows()
+
+
+func _on_store(t: Dictionary, m: Node3D) -> void:
+	open_store(t, m)
 
 
 func windows_open() -> bool:

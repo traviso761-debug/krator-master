@@ -82,6 +82,7 @@ from _trailside_pbr import (
     assert_glb_100pct_pbr,
     build_convex_box_collider,
     export_pbr_setpieces_glb,
+    periodic_fbm,
     rot_x,
     rot_y,
     rot_z,
@@ -139,7 +140,8 @@ def build_materials() -> Dict[str, PBRMatSpec]:
         "ore": M("ore", "rock.quartz.vein", tint=(0.74, 0.70, 0.62), keep=0.62, rough_bias=0.04, tile_m=0.40, out_res=1024),
         "pulp": M("pulp", "ground.tailings.ore", tint=(0.52, 0.48, 0.42), keep=0.62, rough_bias=-0.06, tile_m=0.60, out_res=1024),
         "gravel": M("gravel", "ground.wadi.cobble", tint=(0.62, 0.56, 0.48), keep=0.62, rough_bias=0.04, tile_m=0.80, out_res=1024),
-        "water": M("water", "ice.clear", tint=(0.12, 0.17, 0.18), keep=0.18, rough_bias=-0.45, metallic=0.05, tile_m=0.90, out_res=1024),
+        "water": M("water", "ice.clear", tint=(0.20, 0.48, 0.58), keep=0.45, rough_bias=-0.42, metallic=0.06, tile_m=0.65, out_res=1024,
+                   painter=lambda alb, rgh, met, ao, h: _paint_flowing_water(alb, rgh, met, ao, h)),
         "dark": M("dark", "rock.wet.dark", tint=(0.10, 0.10, 0.10), keep=0.50, rough_bias=0.0, tile_m=0.80, out_res=1024),
         "ember": M("ember", "ground.mushroom.glow", tint=(0.96, 0.48, 0.14), keep=0.35, rough_bias=-0.10,
                    emissive_factor=[1.75, 0.62, 0.16], tile_m=0.40, out_res=1024),
@@ -148,12 +150,132 @@ def build_materials() -> Dict[str, PBRMatSpec]:
         "skin": M("skin", "hide.gut", tint=(0.86, 0.78, 0.62), keep=0.55, rough_bias=-0.04, tile_m=0.30, out_res=1024),
         "pickle": M("pickle", "ground.dyeworks", tint=(0.36, 0.44, 0.34), keep=0.30, rough_bias=-0.40, tile_m=0.60, out_res=1024),
         "earth": M("earth", "earth.rammed", tint=(0.58, 0.48, 0.38), keep=0.62, rough_bias=0.10, tile_m=1.40, out_res=1024),
+        "damascus": M("damascus", "metal.damascus.forged", tint=(0.82, 0.85, 0.90), keep=0.74, rough_bias=-0.04, metallic=0.96, tile_m=0.32, out_res=1024),
+        "clock_bronze": M("clock_bronze", "metal.bronze.clockwork", tint=(0.88, 0.70, 0.36), keep=0.74, rough_bias=-0.06, metallic=0.94, tile_m=0.35, out_res=1024),
+        "coopered_oak": M("coopered_oak", "wood.oak.coopered", tint=(0.68, 0.52, 0.36), keep=0.72, rough_bias=0.02, tile_m=0.48, out_res=1024),
+        "wear_decal": M("wear_decal", "decal.workshop.wear", tint=(1.0, 1.0, 1.0), keep=0.96, wrap_repeat=False, alpha_blend=True, base_alpha=0.92, tile_m=1.20, out_res=512),
     }
 
 
 # ==============================================================================
 # helpers
 # ==============================================================================
+
+def _paint_flowing_water(alb: np.ndarray, rgh: np.ndarray, _met: np.ndarray, ao: np.ndarray, h: np.ndarray) -> None:
+    """Tileable downstream-aligned (`+U`) alpine flume current with aerated whitewater streaks and wave crests."""
+    n = alb.shape[0]
+    v = np.arange(n, dtype=np.float32)[:, None] / float(n)
+    u = np.arange(n, dtype=np.float32)[None, :] / float(n)
+    turb = periodic_fbm(n, [2, 4, 8], [0.55, 0.30, 0.15], seed=409)
+    fine = periodic_fbm(n, [5, 10, 16], [0.50, 0.32, 0.18], seed=713)
+    # Periodic downstream chevrons & longitudinal aerated foam ribbons (seamlessly tileable in both U and V)
+    chevron = 0.5 + 0.5 * np.cos(TAU * (3.0 * u - 0.38 * np.cos(TAU * v) + 0.22 * (turb - 0.5)))
+    ripples = 0.5 + 0.5 * np.cos(TAU * (7.0 * u + 2.0 * v + 0.30 * (fine - 0.5)))
+    streaks = 0.5 + 0.5 * np.cos(TAU * (5.0 * v + 1.0 * u + 0.55 * (turb - 0.5)))
+    edge_foam = np.power(np.cos(math.pi * (v - 0.5) * 0.0 + TAU * v), 2.0) * 0.35
+    foam = np.clip((streaks ** 3.2) * (0.45 + 0.55 * fine) + 0.42 * (chevron ** 4.0) + edge_foam * fine, 0.0, 1.0)
+    deep_col = np.array([0.11, 0.33, 0.43], dtype=np.float32)
+    mid_col = np.array([0.24, 0.55, 0.66], dtype=np.float32)
+    foam_col = np.array([0.88, 0.95, 0.99], dtype=np.float32)
+    body = deep_col[None, None, :] * (1.0 - chevron[..., None]) + mid_col[None, None, :] * chevron[..., None]
+    alb[:] = np.clip((0.30 * alb + 0.70 * body) * (1.0 - 0.78 * foam[..., None]) + foam_col[None, None, :] * (0.78 * foam[..., None]), 0.0, 1.0)
+    rgh[:] = np.clip(0.08 + 0.28 * foam, 0.06, 0.48)
+    ao[:] = np.clip(0.86 + 0.14 * foam, 0.78, 1.0)
+    h[:] = (0.55 * chevron + 0.30 * ripples + 0.25 * streaks - 0.55) * 0.85
+
+
+def _water_ribbon(
+    mb: MultiMatMeshBuilder,
+    mat: str,
+    stations_xywt: List[Tuple[float, float, float, float]],
+    z_c: float,
+    tile_m: float = 0.65,
+) -> None:
+    """Build a closed 3D flowing-water ribbon along `(x, y, width_z, thick_y)` stations at `z_c`.
+    `UV.x` increases monotonically downstream by arc-length `s / tile_m` so negative `uv_offset.x` scrolls downstream."""
+    n = len(stations_xywt)
+    assert n >= 2
+    xy = np.array([(s[0], s[1]) for s in stations_xywt], dtype=np.float64)
+    wz = np.array([s[2] for s in stations_xywt], dtype=np.float64)
+    ty = np.array([s[3] for s in stations_xywt], dtype=np.float64)
+
+    ds = np.linalg.norm(np.diff(xy, axis=0), axis=1)
+    arc = np.concatenate([[0.0], np.cumsum(ds)])
+    tang = np.zeros_like(xy)
+    tang[0] = xy[1] - xy[0]
+    tang[-1] = xy[-1] - xy[-2]
+    if n > 2:
+        tang[1:-1] = xy[2:] - xy[:-2]
+    tlen = np.maximum(np.linalg.norm(tang, axis=1, keepdims=True), 1e-8)
+    tang /= tlen
+    # For flow toward -X (`tang.x < 0`), `(-tang.y, tang.x)` points downward; flip so `nrm2` always points outward/upward!
+    nrm2 = np.column_stack([-tang[:, 1], tang[:, 0]])
+    if float(nrm2[0, 1]) < 0.0:
+        nrm2 = -nrm2
+
+    pos, nrm, uv, idx = [], [], [], []
+    # 4 longitudinal faces around the rectangular cross-section: top, +z bank, bottom, -z bank
+    face_defs = [
+        # (s0_z, s0_n, s1_z, s1_n, normal_mode, v0, v1)
+        (-0.5, +0.5, +0.5, +0.5, "up", 0.0, 1.0),
+        (+0.5, +0.5, +0.5, -0.5, "pz", 0.0, 0.2),
+        (+0.5, -0.5, -0.5, -0.5, "dn", 1.0, 0.0),
+        (-0.5, -0.5, -0.5, +0.5, "nz", 0.2, 0.0),
+    ]
+    for sz0, sn0, sz1, sn1, nmode, v0, v1 in face_defs:
+        base = len(pos)
+        for i in range(n):
+            u_i = float(arc[i] / tile_m)
+            cx, cy = float(xy[i, 0]), float(xy[i, 1])
+            nx_i, ny_i = float(nrm2[i, 0]), float(nrm2[i, 1])
+            if nmode == "up":
+                fn = (nx_i, ny_i, 0.0)
+            elif nmode == "dn":
+                fn = (-nx_i, -ny_i, 0.0)
+            elif nmode == "pz":
+                fn = (0.0, 0.0, 1.0)
+            else:
+                fn = (0.0, 0.0, -1.0)
+            p_a = (cx + sn0 * ty[i] * nx_i, cy + sn0 * ty[i] * ny_i, z_c + sz0 * wz[i])
+            p_b = (cx + sn1 * ty[i] * nx_i, cy + sn1 * ty[i] * ny_i, z_c + sz1 * wz[i])
+            pos.extend([p_a, p_b])
+            nrm.extend([fn, fn])
+            uv.extend([(u_i, v0), (u_i, v1)])
+        for i in range(n - 1):
+            r0 = base + 2 * i
+            r1 = r0 + 2
+            idx.extend([r0, r1, r1 + 1, r0, r1 + 1, r0 + 1])
+
+    # Upstream and downstream end-caps
+    for end_i, flip in ((0, -1.0), (n - 1, 1.0)):
+        base = len(pos)
+        cx, cy = float(xy[end_i, 0]), float(xy[end_i, 1])
+        nx_i, ny_i = float(nrm2[end_i, 0]), float(nrm2[end_i, 1])
+        fn = ( float(tang[end_i, 0]) * flip, float(tang[end_i, 1]) * flip, 0.0 )
+        u_e = float(arc[end_i] / tile_m)
+        corners = [
+            (cx + 0.5 * ty[end_i] * nx_i, cy + 0.5 * ty[end_i] * ny_i, z_c - 0.5 * wz[end_i], (u_e, 0.0)),
+            (cx + 0.5 * ty[end_i] * nx_i, cy + 0.5 * ty[end_i] * ny_i, z_c + 0.5 * wz[end_i], (u_e, 1.0)),
+            (cx - 0.5 * ty[end_i] * nx_i, cy - 0.5 * ty[end_i] * ny_i, z_c + 0.5 * wz[end_i], (u_e + 0.05, 1.0)),
+            (cx - 0.5 * ty[end_i] * nx_i, cy - 0.5 * ty[end_i] * ny_i, z_c - 0.5 * wz[end_i], (u_e + 0.05, 0.0)),
+        ]
+        for px, py, pz, puv in corners:
+            pos.append((px, py, pz))
+            nrm.append(fn)
+            uv.append(puv)
+        if flip < 0.0:
+            idx.extend([base, base + 1, base + 2, base, base + 2, base + 3])
+        else:
+            idx.extend([base, base + 2, base + 1, base, base + 3, base + 2])
+
+    mb.add_raw(
+        mat,
+        np.asarray(pos, dtype=np.float32),
+        np.asarray(nrm, dtype=np.float32),
+        np.asarray(uv, dtype=np.float32),
+        np.asarray(idx, dtype=np.uint32),
+    )
+
 
 def _colliders(sid: str, boxes: List[Tuple[V3, float, Tuple[float, float]]]) -> List[SceneNodeSpec]:
     """Volumetric box colliders: [((sx, sy, sz), y0, (cx, cz))]."""
@@ -292,8 +414,8 @@ STEM_X = [-0.60, -0.30, 0.0, 0.30, 0.60]
 STAMP_TURN = [0, 3, 1, 4, 2]
 SHOE_Y = 0.80             # shoe face at rest over the dies (die tops 0.775)
 CAM_Y, CAM_Z = 2.60, -0.34
-CAM_R = 0.237             # outermost reach of a cam arm
-TAPPET_Y = CAM_Y + CAM_R + 0.038   # tappet's underside at rest, just over the cams' sweep
+CAM_R = 0.240             # outermost reach of a wiper cam arm (stays 5.0 cm clear of z=0 vertical stem)
+TAPPET_Y = CAM_Y + 0.212  # tappet wearing shoe underside at rest over the 0.165 cam hub
 WW_X = 2.60               # water wheel / pinion station on the cam shaft's +x end
 WW_Z = -1.20
 WW_R = 1.50
@@ -304,37 +426,38 @@ WW_Y = CAM_Y - PIN_R - 0.02 - 0.044 - 0.022 - COG_R      # the cog wheel's cogs 
 
 def _stamp(mats, turn: int) -> MultiMatMeshBuilder:
     mb = MultiMatMeshBuilder(f"Mesh_Stamp_{turn}", mats)
-    mb.add_lathe("iron_dark", [(0.0, 0.0), (0.104, 0.0), (0.110, 0.012), (0.110, 0.19), (0.104, 0.20), (0.0, 0.20)], n_seg=22)  # shoe
+    mb.add_lathe("damascus", [(0.0, 0.0), (0.104, 0.0), (0.110, 0.012), (0.110, 0.19), (0.104, 0.20), (0.0, 0.20)], n_seg=22)  # hardened shoe
     mb.add_lathe("iron", [(0.0, 0.20), (0.108, 0.20), (0.110, 0.215), (0.110, 0.50), (0.090, 0.53), (0.058, 0.56), (0.0, 0.56)],
                  n_seg=22)                                                                         # boss, its taper socket
     mb.add_cylinder("oak", 0.05, 0.05, 3.75, n_seg=12, center=(0.0, 0.55 + 3.75 * 0.5, 0.0))     # the wooden stem
     for y in (0.62, 1.30, 3.00, 3.62, 4.22):
         mb.add_cylinder("iron", 0.058, 0.058, 0.05, n_seg=12, center=(0.0, y, 0.0))                # stem bands
     ty = TAPPET_Y - SHOE_Y
-    mb.add_cylinder("iron", 0.064, 0.064, 0.20, n_seg=14, center=(0.0, ty + 0.06, 0.0))           # tappet collar, keyed
-    mb.add_box("oak", (0.08, 0.08, 0.37), (0.0, ty + 0.04, -0.235))                                # the tappet arm over the cam
-    mb.add_box("iron", (0.084, 0.012, 0.33), (0.0, ty + 0.006, -0.245))                            # its iron wearing plate
-    mb.add_box("iron", (0.086, 0.086, 0.03), (0.0, ty + 0.04, -0.40))                              # end strap
-    for z in (-0.12, -0.30):
-        mb.add_cylinder("iron_dark", 0.011, 0.011, 0.10, n_seg=6, axis="x", center=(0.0, ty + 0.04, z))
+    mb.add_cylinder("iron", 0.064, 0.064, 0.22, n_seg=14, center=(0.0, ty + 0.10, 0.0))           # tappet collar, keyed
+    mb.add_box("oak", (0.08, 0.08, 0.36), (0.0, ty + 0.12, -0.23))                                 # raised tappet neck over cam sweep
+    mb.add_box("oak", (0.08, 0.08, 0.18), (0.0, ty + 0.046, -0.31))                                # rear tappet drop lug over CAM_Z
+    mb.add_box("damascus", (0.084, 0.014, 0.18), (0.0, ty + 0.007, -0.31))                         # hardened Damascus wearing shoe
+    mb.add_box("iron", (0.086, 0.15, 0.028), (0.0, ty + 0.08, -0.405))                             # end strap
+    for z in (-0.13, -0.31):
+        mb.add_cylinder("iron_dark", 0.011, 0.011, 0.10, n_seg=6, axis="x", center=(0.0, ty + 0.12, z))
     return mb
 
 
 def _cam(mb: MultiMatMeshBuilder, x: float, a0: float) -> None:
-    """A two-armed curved cam on the cam shaft (local: the shaft along x at the origin)."""
+    """A two-armed curved wiper cam on the cam shaft (local: the shaft along x at the origin)."""
     mb.add_cylinder("iron", 0.165, 0.165, 0.11, n_seg=18, axis="x", center=(x, 0.0, 0.0))         # cam hub
     for arm in (0, 1):
         base = a0 + arm * math.pi
         for dx in (-0.024, 0.024):
             pts = []
-            for k in range(9):
-                t = k / 8.0
-                r = 0.14 + 0.075 * math.sin(t * math.pi * 0.5)
-                a = base + 1.35 * t
+            for k in range(10):
+                t = k / 9.0
+                r = 0.140 + 0.076 * math.sin(t * math.pi * 0.5)
+                a = base + 1.15 * t
                 pts.append((x + dx, r * math.cos(a), r * math.sin(a)))
             mb.add_polyline_tube("iron_dark", pts, 0.022, n_seg=7)
-        tip_a = base + 1.35
-        mb.add_sphere("iron_dark", 0.024, center=(x, 0.215 * math.cos(tip_a), 0.215 * math.sin(tip_a)), n_seg=8, n_rings=5,
+        tip_a = base + 1.15
+        mb.add_sphere("iron_dark", 0.024, center=(x, 0.216 * math.cos(tip_a), 0.216 * math.sin(tip_a)), n_seg=8, n_rings=5,
                       scale_xyz=(2.0, 1.0, 1.0))
 
 
@@ -344,29 +467,26 @@ def build_stamp_battery(mats) -> Tuple[str, SceneNodeSpec]:
 
     # --- the mortar block (oak baulks on a stone footing) and the battery sills
     st.add_box("fieldstone", (2.40, 0.16, 1.10), (0.0, 0.08, 0.0))
+    st.add_wear_decal("wear_decal", 1.95, 0.92, center=(0.0, 0.16, 0.0))
     for z in (-0.32, 0.0, 0.32):
         st.add_box("beam", (2.10, 0.40, 0.30), (0.0, 0.36, z))                                    # block baulks, top 0.56
     for sx in (-1, 1):
         st.add_box("beam", (0.30, 0.16, 1.70), (sx * 1.05, 0.08 + 0.16, 0.0))                     # post sills
-    # --- the iron mortar, 0.56 .. 1.35: walls round a 1.60 x 0.40 well, dies under each stamp, screen in front
-    st.add_box("iron", (1.82, 0.14, 0.66), (0.0, 0.63, 0.0))                                      # mortar bottom, top 0.70
-    st.add_box("iron", (0.11, 0.65, 0.66), (-0.855, 1.025, 0.0))                                  # end walls
-    st.add_box("iron", (0.11, 0.65, 0.66), (0.855, 1.025, 0.0))
-    st.add_box("iron", (1.60, 0.65, 0.13), (0.0, 1.025, -0.265))                                  # back wall, the feed lip
-    st.add_box("iron", (1.60, 0.25, 0.13), (0.0, 0.825, 0.265))                                   # front wall under the screen
-    st.add_box("iron", (1.60, 0.10, 0.13), (0.0, 1.30, 0.265))                                    # lip over the screen
+    # --- watertight manifold3d CSG cast-iron mortar box (0.56 .. 1.35: 1.60 x 0.40 well + front screen window)
+    import manifold3d as m3d
+    mortar_outer = m3d.Manifold.cube([1.82, 0.79, 0.66], True).translate([0.0, 0.955, 0.0])
+    mortar_well = m3d.Manifold.cube([1.60, 0.70, 0.40], True).translate([0.0, 1.05, 0.0])
+    screen_win = m3d.Manifold.cube([1.54, 0.30, 0.22], True).translate([0.0, 1.10, 0.26])
+    st.add_manifold("iron", mortar_outer - mortar_well - screen_win, sharp_angle=48.0)
     for xx in (-0.40, 0.0, 0.40):
-        st.add_box("iron", (0.05, 0.30, 0.13), (xx, 1.10, 0.265))                                 # screen frame bars
-    st.add_box("rust", (1.58, 0.30, 0.012), (0.0, 1.10, 0.300))                                   # the punched screen
-    for i in range(0, 19):
-        for j in range(4):
-            st.add_cylinder("iron_dark", 0.006, 0.006, 0.004, n_seg=6, axis="z",
-                            center=(-0.72 + i * 0.08, 0.99 + j * 0.07, 0.308))
+        st.add_box("iron", (0.045, 0.30, 0.06), (xx, 1.10, 0.24))                                  # screen frame mullions
+    st.add_pierced_jali_screen("rust", width=1.54, height=0.30, thickness=0.022, frame_border=0.028, hex_pitch=0.086,
+                               center=(0.0, 1.10, 0.295))                                          # true CSG pierced pulp screen
     for sx in (-1, 1):
         for sz in (-1, 1):
             st.add_cylinder("iron_dark", 0.024, 0.024, 0.08, n_seg=8, center=(sx * 0.85, 1.37, sz * 0.27))   # hold-down bolts
     for x in STEM_X:
-        st.add_cylinder("iron_dark", 0.11, 0.11, 0.075, n_seg=20, center=(x, 0.7375, 0.0))       # the dies, tops 0.775
+        st.add_cylinder("damascus", 0.11, 0.11, 0.075, n_seg=20, center=(x, 0.7375, 0.0))          # hardened Damascus dies, tops 0.775
     st.add_box("pulp", (1.58, 0.05, 0.38), (0.0, 0.725, 0.0))                                     # ore and pulp round the dies
     # mortar cover planks either side of the stem slot (heads pass through |z| < 0.135)
     for sz in (-1, 1):
@@ -397,14 +517,14 @@ def build_stamp_battery(mats) -> Tuple[str, SceneNodeSpec]:
         for x in (-0.93, 0.93):
             for sz in (-1, 1):
                 st.add_cylinder("iron_dark", 0.016, 0.016, 0.30, n_seg=6, axis="z", center=(x - 0.03 * np.sign(x), yc, 0.0))
-    # cam shaft bearings: iron caps on the back posts' outer faces, the outer pedestal past the pinion
+    # cam shaft bearings: iron caps on the back posts' outer faces, OpenCASCADE B-Rep plummer block on the outer pedestal
     for sx in (-1, 1):
         st.add_box("iron", (0.04, 0.22, 0.22), (sx * 1.19, CAM_Y, CAM_Z))
         _bearing(st, (sx * 1.235, CAM_Y, CAM_Z), "x", 0.06, 0.05)
-    _bearing(st, (3.35, CAM_Y, CAM_Z), "x", 0.06, 0.24)
-    st.add_box("beam", (0.20, CAM_Y - 0.06, 0.24), (3.35, 0.5 * (CAM_Y - 0.06), CAM_Z))
-    st.add_box("iron", (0.24, 0.10, 0.26), (3.35, CAM_Y - 0.08, CAM_Z))
-    st.add_box("iron", (0.24, 0.05, 0.26), (3.35, CAM_Y + 0.085, CAM_Z))
+    st.add_bearing_pillow_block("clock_bronze", bore_r=0.061, width=0.24, center_h=0.09, thickness=0.12, axis="x",
+                                center=(3.35, CAM_Y, CAM_Z))
+    _bearing(st, (3.35, CAM_Y, CAM_Z), "x", 0.06, 0.16, mat="clock_bronze")
+    st.add_box("beam", (0.20, CAM_Y - 0.09, 0.24), (3.35, 0.5 * (CAM_Y - 0.09), CAM_Z))
     st.add_box("fieldstone", (0.50, 0.14, 0.50), (3.35, 0.07, CAM_Z))
 
     # --- the ore bin behind and its feed chute to the mortar's lip
@@ -428,22 +548,35 @@ def build_stamp_battery(mats) -> Tuple[str, SceneNodeSpec]:
     st.add_box("pulp", (0.44, 0.03, 0.35), (0.0, 1.50, -0.62), rot=rot_x(-math.atan2(0.30, 0.42)))
     st.add_box("iron", (0.52, 0.18, 0.03), (0.0, 1.78, bz + 0.50))                                 # the bin's sliding gate
 
-    # --- the water wheel's pedestals, the flume and the tail race
+    # --- the water wheel's pedestals (with B-Rep journal pillow blocks + bronze bush liners), the flume and the tail race
     for z in (WW_Z - 0.45, -0.15):
-        st.add_box("beam", (0.24, WW_Y - 0.08, 0.14), (WW_X, 0.5 * (WW_Y - 0.08), z))
-        st.add_box("iron", (0.26, 0.06, 0.18), (WW_X, WW_Y - 0.09 + 0.02, z))
-        st.add_box("iron", (0.26, 0.04, 0.18), (WW_X, WW_Y + 0.11, z))
-        for sx in (-1, 1):
-            st.add_box("iron", (0.03, 0.22, 0.18), (WW_X + sx * 0.12, WW_Y + 0.01, z))
+        st.add_box("beam", (0.24, WW_Y - 0.11, 0.16), (WW_X, 0.5 * (WW_Y - 0.11), z))
+        st.add_bearing_pillow_block("iron", bore_r=0.076, width=0.26, center_h=0.11, thickness=0.14, axis="z",
+                                    center=(WW_X, WW_Y, z))
+        _bearing(st, (WW_X, WW_Y, z), "z", 0.075, 0.18, mat="clock_bronze")
         st.add_box("fieldstone", (0.44, 0.12, 0.40), (WW_X, 0.06, z))
-        _bearing(st, (WW_X, WW_Y, z), "z", 0.075, 0.16)
     fy = WW_Y + WW_R + 0.10                                                                       # flume bottom over the crown
     fx0, fx1 = WW_X + 0.18, 5.20
     st.add_box("plank", (fx1 - fx0, 0.05, 0.52), (0.5 * (fx0 + fx1), fy + 0.025, WW_Z))
     for sz in (-1, 1):
         st.add_box("plank", (fx1 - fx0, 0.30, 0.05), (0.5 * (fx0 + fx1), fy + 0.15, WW_Z + sz * 0.285))
-    st.add_box("water", (fx1 - fx0 - 0.02, 0.012, 0.50), (0.5 * (fx0 + fx1), fy + 0.16, WW_Z))
-    st.add_box("water", (0.05, 0.10, 0.46), (fx0 - 0.005, fy + 0.10, WW_Z))                        # the spill over the lip
+    flume_stations: List[Tuple[float, float, float, float]] = []
+    for k in range(8):
+        u_f = k / 7.0
+        xf = (fx1 - 0.02) * (1.0 - u_f) + fx0 * u_f
+        yf = fy + 0.172 - 0.016 * u_f
+        flume_stations.append((xf, yf, 0.49, 0.026))
+    # Continuous overshot cascade pitching over the lip into the upper-left buckets (>= 6.4 cm clear of WW_R sweep)
+    ang0 = math.atan2((fy + 0.156) - WW_Y, fx0 - WW_X)
+    r0_jet = math.hypot(fx0 - WW_X, (fy + 0.156) - WW_Y)
+    ang1 = math.radians(128.0)
+    r1_jet = WW_R + 0.075
+    for k in range(1, 9):
+        t_j = k / 8.0
+        ang = ang0 + (ang1 - ang0) * t_j
+        r_j = r0_jet * (1.0 - t_j) ** 1.35 + r1_jet * (1.0 - (1.0 - t_j) ** 1.35)
+        flume_stations.append((WW_X + r_j * math.cos(ang), WW_Y + r_j * math.sin(ang), 0.48 - 0.04 * t_j, 0.024 - 0.005 * t_j))
+    _water_ribbon(st, "water", flume_stations, WW_Z)
     for tx in (3.95, 4.95):
         for sz in (-1, 1):
             st.add_box("timber", (0.12, fy, 0.12), (tx, fy * 0.5, WW_Z + sz * 0.55))
@@ -454,7 +587,13 @@ def build_stamp_battery(mats) -> Tuple[str, SceneNodeSpec]:
     st.add_box("plank", (rx1 - rx0, 0.04, 0.80), (0.5 * (rx0 + rx1), 0.02, WW_Z))
     for sz in (-1, 1):
         st.add_box("plank", (rx1 - rx0, 0.18, 0.05), (0.5 * (rx0 + rx1), 0.09, WW_Z + sz * 0.42))
-    st.add_box("water", (rx1 - rx0 - 0.04, 0.01, 0.76), (0.5 * (rx0 + rx1), 0.06, WW_Z))
+    tail_stations: List[Tuple[float, float, float, float]] = []
+    for k in range(10):
+        u_t = k / 9.0
+        xt = (rx1 - 0.02) * (1.0 - u_t) + (rx0 + 0.02) * u_t
+        swell = 0.008 * math.exp(-(((xt - (WW_X - 0.45)) / 0.55) ** 2))
+        tail_stations.append((xt, 0.068 - 0.008 * u_t + swell, 0.76, 0.018))
+    _water_ribbon(st, "water", tail_stations, WW_Z)
 
     # --- the cam shaft (Pivot_CamShaft, spin_x, at the shaft's axis)
     cam = MultiMatMeshBuilder("Mesh_CamShaft", mats)
@@ -464,7 +603,7 @@ def build_stamp_battery(mats) -> Tuple[str, SceneNodeSpec]:
     cam.add_cylinder("iron", 0.06, 0.06, 0.40, n_seg=12, axis="x", center=(-1.10, 0.0, 0.0))     # journals
     cam.add_cylinder("iron", 0.06, 0.06, 2.55, n_seg=12, axis="x", center=(0.90 + 1.275, 0.0, 0.0))
     for pos, x in enumerate(STEM_X):
-        _cam(cam, x, 0.4 + STAMP_TURN[pos] * TAU / 10.0)
+        _cam(cam, x, 0.404 - STAMP_TURN[pos] * TAU / 10.0)
     # the lantern pinion over the cog wheel: two flanges and ten staves
     for x in (WW_X - 0.13, WW_X + 0.13):
         cam.add_cylinder("oak", 0.245, 0.245, 0.045, n_seg=24, axis="x", center=(x, 0.0, 0.0))
@@ -473,7 +612,7 @@ def build_stamp_battery(mats) -> Tuple[str, SceneNodeSpec]:
         a = k * TAU / 10
         cam.add_cylinder("oak", 0.02, 0.02, 0.26, n_seg=8, axis="x", center=(WW_X, PIN_R * math.cos(a), PIN_R * math.sin(a)))
 
-    # --- the water wheel (Pivot_WaterWheel, spin_z at its axle), its shaft and the cog wheel at the shaft's front end
+    # --- the water wheel (Pivot_WaterWheel, spin_z at its axle), its shaft and the B-Rep backed cog wheel at the shaft's front end
     ww = MultiMatMeshBuilder("Mesh_WaterWheel", mats)
     ww.add_cylinder("iron", 0.075, 0.075, 1.40, n_seg=14, axis="z", center=(0.0, 0.0, 0.30))    # shaft, -0.40 .. 1.00 local
     ww.add_cylinder("oak", 0.20, 0.20, 0.56, n_seg=16, axis="z", center=(0.0, 0.0, 0.0))        # nave
@@ -495,11 +634,9 @@ def build_stamp_battery(mats) -> Tuple[str, SceneNodeSpec]:
         ang = math.atan2(p1[1] - p0[1], p1[0] - p0[0])
         ww.add_box("plank", (math.hypot(p1[0] - p0[0], p1[1] - p0[1]), 0.025, 0.46), (cx, cy, 0.0), rot=rot_z(ang))
     cgz = (-0.15 - 0.10) - WW_Z - 0.17                                                          # the cog wheel's face, local z
-    ww.add_annulus("oak", 0.46, 0.64, cgz - 0.07, cgz, n_seg=36, axis="z")
-    ww.add_cylinder("oak", 0.16, 0.16, 0.10, n_seg=14, axis="z", center=(0.0, 0.0, cgz - 0.035))
-    for k in range(6):
-        a = k * TAU / 6
-        ww.add_box("oak", (0.08, 0.34, 0.06), (0.32 * math.cos(a), 0.32 * math.sin(a), cgz - 0.035), rot=rot_z(a - math.pi * 0.5))
+    ww.add_involute_gear("clock_bronze", n_teeth=28, module_m=0.038, thickness=0.052, bore_r=0.076, spokes=6, axis="z",
+                         center=(0.0, 0.0, cgz - 0.035))
+    ww.add_annulus("oak", 0.46, 0.62, cgz - 0.07, cgz, n_seg=36, axis="z")
     for k in range(30):
         a = k * TAU / 30
         ww.add_cylinder("oak", 0.022, 0.018, 0.15, n_seg=8, axis="z",
@@ -566,20 +703,22 @@ def build_horse_whim(mats) -> Tuple[str, SceneNodeSpec]:
         st.add_box("beam", (0.18, 0.18, (zh + 0.10) - (zs - 0.48) + 0.18), (sx * 0.42, 4.30, 0.5 * (zh + 0.10 + zs - 0.48)))
         _beam(st, "timber", (sx * 0.42, 0.06, zh + 2.6), (sx * 0.42, sh_y - 0.30, zh + 0.18), 0.16, 0.16)   # back stays
         st.add_box("fieldstone", (0.36, 0.12, 0.36), (sx * 0.42, 0.06, zh + 2.6))
-        st.add_box("iron", (0.20, 0.16, 0.24), (sx * 0.42, sh_y, zh + 0.10))                    # bearing blocks
-        _bearing(st, (sx * 0.38, sh_y, zh), "x", 0.04, 0.05, mat="bronze")
+        st.add_box("iron", (0.20, 0.10, 0.24), (sx * 0.42, sh_y - 0.09, zh + 0.05))              # pedestal cap
+        st.add_bearing_pillow_block("clock_bronze", bore_r=0.041, width=0.20, center_h=0.075, thickness=0.08, axis="x",
+                                    center=(sx * 0.38, sh_y, zh))
     st.add_box("beam", (1.02, 0.16, 0.16), (0.0, 4.30, zs - 0.48))
     st.add_box("beam", (1.02, 0.16, 0.16), (0.0, 4.30, zh + 0.10))
     st.add_box("timber", (1.02, 0.10, 0.12), (0.0, 4.30, zs))                                    # fairlead bar
     _bearing(st, (0.0, 4.30, zs), "y", 0.02, 0.12, mat="iron")
     st.add_box("plank", (1.10, 0.05, 0.44), (0.0, 0.585, zs + 0.47))                             # the banksman's landing
+    st.add_wear_decal("wear_decal", 0.96, 0.38, center=(0.0, 0.61, zs + 0.47))
     st.add_rock_boulder("ore", (0.42, 0.20, 0.36), 0.0, cx=1.35, cz=zs + 0.30, seed=31)
     st.add_rock_boulder("ore", (0.30, 0.14, 0.28), 0.0, cx=1.10, cz=zs - 0.40, seed=32)
     st.add_box("timber", (0.10, 1.30, 0.10), (-1.10, 0.65, zs + 0.70))                           # the tally post
     for i in range(6):
         st.add_box("oak", (0.02, 0.012, 0.11), (-1.04, 0.95 + i * 0.05, zs + 0.70))
 
-    # the drum's rope, drum to sheave: leaves the drum toward the head frame and stops short of the sheave's crown
+    # the drum's rope, drum to sheave: analytical 3-strand catenary cable stopping short of the sheave's crown
     p0 = np.array([0.0, 2.55, -drum_r - 0.05])
     tgt = np.array([0.0, sh_y + sh_r + 0.02, zh])
     d = tgt - p0
@@ -587,7 +726,7 @@ def build_horse_whim(mats) -> Tuple[str, SceneNodeSpec]:
     sc = np.array([0.0, sh_y, zh])
     t = float(np.dot(sc - p0, d))
     p1 = p0 + d * (t - 0.62)
-    st.add_tube_between("rope", tuple(p0), tuple(p1), 0.020, 0.020, n_seg=8)
+    st.add_catenary_cable("rope", tuple(p0), tuple(p1), radius=0.020, slack_ratio=1.006, strands=3)
 
     # --- the drum and its sweep (Pivot_WhimDrum, spin_y at the spindle's foot)
     dr = MultiMatMeshBuilder("Mesh_WhimDrum", mats)
@@ -601,7 +740,7 @@ def build_horse_whim(mats) -> Tuple[str, SceneNodeSpec]:
                        rot=rot_y(math.pi * 0.5 - a))
     for k in range(24):                                                                          # staves
         a = k * TAU / 24
-        dr.add_box("plank", (0.20, drum_y1 - drum_y0 - 0.10, 0.04),
+        dr.add_box("coopered_oak", (0.20, drum_y1 - drum_y0 - 0.10, 0.04),
                    (drum_r * 0.97 * math.cos(a), 0.5 * (drum_y0 + drum_y1) - foot_y, drum_r * 0.97 * math.sin(a)), rot=rot_y(math.pi * 0.5 - a))
     for i in range(5):                                                                           # the rope wound on
         dr.add_torus("rope", drum_r + 0.02, 0.020, n_maj=48, n_min=6, offset=(0.0, 2.30 + i * 0.045 - foot_y, 0.0))
@@ -614,6 +753,8 @@ def build_horse_whim(mats) -> Tuple[str, SceneNodeSpec]:
         _beam(dr, "timber", (0.0, ay + 0.06, sgn * (L - 0.3 if sgn > 0 else L - 0.1)), (0.0, drum_y0 - foot_y - 0.05, sgn * (drum_r - 0.30)),
               0.10, 0.10)                                                                         # brace up to the drum
     dr.add_box("iron", (0.22, 0.22, 0.24), (0.0, ay, 0.0))                                       # arm's iron socket on the spindle
+    dr.add_ratchet_wheel("clock_bronze", n_teeth=16, outer_r=0.23, inner_r=0.185, thickness=0.034, bore_r=0.09, axis="y",
+                         center=(0.0, ay + 0.22, 0.0))
     # the yak's yoke at the sweep's end, its pad of yak hide
     dr.add_box("oak", (0.90, 0.10, 0.12), (0.0, ay - 0.08, 3.70))
     dr.add_box("yak", (0.40, 0.05, 0.14), (0.0, ay - 0.15, 3.70))
@@ -763,8 +904,9 @@ def build_rag_chain_pump(mats) -> Tuple[str, SceneNodeSpec]:
     _crib(st, "beam", 0.0, 0.0, 1.20, 1.20, 0.56, log=0.14)
     st.add_box("dark", (1.06, 0.01, 1.06), (0.0, 0.005, 0.0))
     st.add_box("water", (1.04, 0.01, 1.04), (0.0, 0.30, 0.0))                                    # the sump's water
-    # the bored-log pipe on the wheel's +z side and its head box, the trough to the drain
-    st.add_cylinder("oak", 0.10, 0.10, 0.90, n_seg=14, center=(0.0, 0.47, wr))
+    st.add_wear_decal("wear_decal", 0.88, 0.88, center=(0.0, 0.305, 0.0))
+    # the coopered bored-log pipe on the wheel's +z side and its head box, the trough to the drain
+    st.add_cylinder("coopered_oak", 0.10, 0.10, 0.90, n_seg=16, center=(0.0, 0.47, wr))
     for y in (0.20, 0.55, 0.85):
         st.add_torus("iron", 0.10, 0.010, n_maj=16, n_min=4, offset=(0.0, y, wr))
     st.add_box("plank", (0.30, 0.18, 0.30), (0.0, 0.83, wr))
@@ -774,11 +916,11 @@ def build_rag_chain_pump(mats) -> Tuple[str, SceneNodeSpec]:
         _beam(st, "plank", (sx * 0.10, 0.90, wr + 0.15), (sx * 0.10, 0.74, 1.40), 0.02, 0.08)
     st.add_box("water", (0.16, 0.01, 0.80), (0.0, 0.81, 0.98), rot=rot_x(math.atan2(0.16, 0.98)))
     st.add_box("timber", (0.10, 0.70, 0.10), (0.0, 0.35, 1.36))
-    # the frame: two posts on the crib, the bearings, braces
+    # the frame: two posts on the crib, OpenCASCADE B-Rep journal pillow blocks, braces
     for sx in (-1, 1):
-        st.add_box("beam", (0.12, ax_y + 0.12 - 0.42, 0.14), (sx * 0.36, 0.42 + 0.5 * (ax_y + 0.12 - 0.42), 0.0))
-        st.add_box("iron", (0.13, 0.04, 0.16), (sx * 0.36, ax_y + 0.10, 0.0))
-        _bearing(st, (sx * 0.36, ax_y, 0.0), "x", 0.03, 0.12, mat="iron")
+        st.add_box("beam", (0.12, ax_y - 0.06 - 0.42, 0.14), (sx * 0.36, 0.42 + 0.5 * (ax_y - 0.06 - 0.42), 0.0))
+        st.add_bearing_pillow_block("clock_bronze", bore_r=0.031, width=0.14, center_h=0.06, thickness=0.08, axis="x",
+                                    center=(sx * 0.36, ax_y, 0.0))
         for sz in (-1, 1):
             _beam(st, "timber", (sx * 0.36, 0.56, sz * 0.62), (sx * 0.36, 1.05, sz * 0.07), 0.08, 0.08)
     # the chain's guide roller at the falling strand's top, on a bracket
@@ -794,10 +936,12 @@ def build_rag_chain_pump(mats) -> Tuple[str, SceneNodeSpec]:
     st.add_sphere("rag", 0.06, center=(0.52, 0.62, 0.62), n_seg=10, n_rings=6)
     st.add_torus("iron_dark", 0.12, 0.012, n_maj=16, n_min=4, offset=(-0.50, 0.575, 0.66))
 
-    # --- the chain wheel and cranks (Pivot_CrankWheel, spin_x on its axle)
+    # --- the chain wheel, B-Rep anti-rollback ratchet wheel, and cranks (Pivot_CrankWheel, spin_x on its axle)
     wh = MultiMatMeshBuilder("Mesh_CrankWheel", mats)
     wh.add_cylinder("iron", 0.03, 0.03, 1.40, n_seg=10, axis="x")
     wh.add_cylinder("oak", 0.09, 0.09, 0.20, n_seg=14, axis="x")
+    wh.add_ratchet_wheel("clock_bronze", n_teeth=14, outer_r=0.155, inner_r=0.122, thickness=0.026, bore_r=0.03, axis="x",
+                         center=(0.21, 0.0, 0.0))
     wh.add_annulus("oak", wr - 0.07, wr - 0.01, -0.06, 0.06, n_seg=32, axis="x")
     for k in range(8):
         a = k * TAU / 8
@@ -1433,6 +1577,7 @@ def build_mint_rolling_mill(mats) -> Tuple[str, SceneNodeSpec]:
     # the oak bed and the two cast-iron standards with their bearing windows and screw-downs
     st.add_box("beam", (1.20, 0.50, 0.70), (0.0, 0.25, 0.0))
     st.add_box("iron", (0.80, 0.05, 0.42), (0.0, 0.525, 0.0))
+    st.add_wear_decal("wear_decal", 0.72, 0.36, center=(0.0, 0.55, 0.0))
     for sx in (-1, 1):
         x = sx * 0.215
         st.add_box("iron", (0.07, 0.62, 0.10), (x, 0.55 + 0.31, -0.10))
@@ -1440,7 +1585,7 @@ def build_mint_rolling_mill(mats) -> Tuple[str, SceneNodeSpec]:
         st.add_box("iron", (0.07, 0.08, 0.30), (x, 1.21, 0.0))
         st.add_box("iron", (0.07, 0.06, 0.30), (x, 0.58, 0.0))
         for y in (yb, yt):
-            _bearing(st, (x, y, 0.0), "x", 0.045, 0.07, mat="bronze")
+            _bearing(st, (x, y, 0.0), "x", 0.045, 0.07, mat="clock_bronze")
         st.add_cylinder("iron", 0.025, 0.025, 0.20, n_seg=10, center=(x, 1.25 + 0.06, 0.0))      # the screw-downs
         st.add_box("iron", (0.18, 0.02, 0.02), (x, 1.42, 0.0))
         for sz in (-1, 1):
@@ -1455,29 +1600,26 @@ def build_mint_rolling_mill(mats) -> Tuple[str, SceneNodeSpec]:
     st.add_box("gold", (0.03, 0.003, 0.36), (0.06, yb + rr + 0.0015, 0.44))
     st.add_box("gold", (0.03, 0.002, 0.38), (0.0, yb + rr + 0.001, -0.43))
     # the gauge plate and a cast bar mould on the bed's end
-    st.add_box("steel", (0.10, 0.01, 0.06), (-0.40, 0.555, 0.22))
+    st.add_box("damascus", (0.10, 0.01, 0.06), (-0.40, 0.555, 0.22))
     st.add_box("iron_dark", (0.24, 0.05, 0.08), (0.40, 0.575, 0.24))
 
     def _roll(nm: str, gear_r: float) -> MultiMatMeshBuilder:
         m = MultiMatMeshBuilder(nm, mats)
-        m.add_cylinder("steel", rr, rr, 0.30, n_seg=32, axis="x")
+        m.add_cylinder("damascus", rr, rr, 0.30, n_seg=32, axis="x")                              # hardened pattern-welded roll barrel
         m.add_cylinder("iron", 0.04, 0.04, 0.765, n_seg=12, axis="x", center=(0.0675, 0.0, 0.0))  # the necks, -0.315 .. 0.45
         m.add_cylinder("iron", 0.06, 0.06, 0.02, n_seg=16, axis="x", center=(-0.16, 0.0, 0.0))
         m.add_cylinder("iron", 0.06, 0.06, 0.02, n_seg=16, axis="x", center=(0.16, 0.0, 0.0))
-        # the spur gear outside the +x standard
-        m.add_cylinder("iron", gear_r - 0.02, gear_r - 0.02, 0.05, n_seg=24, axis="x", center=(0.34, 0.0, 0.0))
-        for k in range(18):
-            a = k * TAU / 18
-            m.add_box("iron", (0.05, 0.022, 0.022), (0.34, (gear_r - 0.012) * math.cos(a), (gear_r - 0.012) * math.sin(a)),
-                      rot=rot_x(-a))
+        # OpenCASCADE B-Rep involute spur gear outside the +x standard (r_tip = 0.108 m -> 3.6 cm sibling clearance across 16 phases)
+        m.add_involute_gear("clock_bronze", n_teeth=18, module_m=0.0108, thickness=0.048, bore_r=0.04, spokes=5, axis="x",
+                            center=(0.34, 0.0, 0.0))
         return m
 
     top = _roll("Mesh_Roller_Top", 0.11)
     bot = _roll("Mesh_Roller_Bottom", 0.11)
-    # the crank wheel on its own stub outside the bed, coupled to the bottom roll's neck inside the pillow block at x -0.33
-    st.add_box("iron", (0.09, 0.16, 0.12), (-0.33, yb, 0.0))
-    st.add_box("iron", (0.05, yb - 0.55, 0.08), (-0.33, 0.5 * (yb + 0.55) - 0.08, 0.0))
-    _bearing(st, (-0.33, yb, 0.0), "x", 0.040, 0.10, mat="bronze")
+    # the crank wheel on its own stub outside the bed, coupled to the bottom roll's neck inside a B-Rep pillow block at x -0.33
+    st.add_box("iron", (0.07, yb - 0.075 - 0.55, 0.12), (-0.33, 0.55 + 0.5 * (yb - 0.075 - 0.55), 0.0))
+    st.add_bearing_pillow_block("clock_bronze", bore_r=0.041, width=0.14, center_h=0.075, thickness=0.09, axis="x",
+                                center=(-0.33, yb, 0.0))
     ck = MultiMatMeshBuilder("Mesh_CrankWheel", mats)
     xw = -0.68
     ck.add_cylinder("iron", 0.04, 0.04, 0.38, n_seg=12, axis="x", center=(-0.54, 0.0, 0.0))     # the stub, -0.73 .. -0.35
@@ -1485,7 +1627,7 @@ def build_mint_rolling_mill(mats) -> Tuple[str, SceneNodeSpec]:
     ck.add_cylinder("iron", 0.07, 0.07, 0.10, n_seg=14, axis="x", center=(xw, 0.0, 0.0))
     for k in range(6):
         a = k * TAU / 6
-        ck.add_box("iron", (0.03, 0.34, 0.03), (xw, 0.23 * math.cos(a), 0.23 * math.sin(a)), rot=rot_x(-a))
+        ck.add_box("iron", (0.03, 0.36, 0.03), (xw, 0.235 * math.cos(a), 0.235 * math.sin(a)), rot=rot_x(a))
     ck.add_tube_between("iron", (xw, 0.42, 0.0), (xw - 0.16, 0.42, 0.0), 0.014, 0.014, n_seg=8)
     ck.add_tube_between("oak", (xw - 0.16, 0.42, 0.0), (xw - 0.36, 0.42, 0.0), 0.026, 0.026, n_seg=10)
     pivots = [SceneNodeSpec(name="Pivot_Roller_Top", translation=(0.0, yt, 0.0), visual=top),
@@ -1508,37 +1650,39 @@ def build_mint_blank_cutter(mats) -> Tuple[str, SceneNodeSpec]:
     by = 0.86                       # the bolster's top
     st.add_box("beam", (0.70, 0.66, 0.60), (0.0, 0.33, 0.0))
     st.add_box("iron", (0.56, 0.10, 0.46), (0.0, 0.71, 0.0))
+    st.add_wear_decal("wear_decal", 0.50, 0.40, center=(0.0, 0.76, 0.0))
     st.add_box("iron", (0.30, by - 0.76, 0.26), (0.0, 0.5 * (0.76 + by), 0.0))                   # the bolster
-    st.add_cylinder("steel", 0.035, 0.035, 0.012, n_seg=16, center=(0.0, by + 0.006, 0.0))        # the die ring
+    st.add_cylinder("damascus", 0.035, 0.035, 0.012, n_seg=16, center=(0.0, by + 0.006, 0.0))     # hardened Damascus die ring
     st.add_cylinder("dark", 0.010, 0.010, 0.002, n_seg=12, center=(0.0, by + 0.0125, 0.0))
     # the arch frame: two columns, the crosshead with the nut, the ram's guide bar
     for sx in (-1, 1):
         st.add_lathe("iron", [(0.0, 0.0), (0.05, 0.0), (0.04, 0.04), (0.034, 0.60), (0.045, 0.64), (0.0, 0.64)], n_seg=14,
                      offset=(sx * 0.20, 0.76, 0.0))
     st.add_box("iron", (0.52, 0.10, 0.14), (0.0, 1.45, 0.0))
-    st.add_cylinder("bronze", 0.06, 0.06, 0.12, n_seg=18, center=(0.0, 1.45, 0.0))
-    _bearing(st, (0.0, 1.45, 0.0), "y", 0.03, 0.13, mat="bronze")
+    st.add_cylinder("clock_bronze", 0.06, 0.06, 0.12, n_seg=18, center=(0.0, 1.45, 0.0))
+    _bearing(st, (0.0, 1.45, 0.0), "y", 0.03, 0.13, mat="clock_bronze")
     gy = 1.07
     st.add_box("iron", (0.13, 0.05, 0.10), (-0.13, gy, 0.0))
     st.add_box("iron", (0.13, 0.05, 0.10), (0.13, gy, 0.0))
-    _bearing(st, (0.0, gy, 0.0), "y", 0.062, 0.05, mat="bronze")
-    # the gold strip on the bolster, cut through; the blanks in a tray; the scrap
+    _bearing(st, (0.0, gy, 0.0), "y", 0.062, 0.05, mat="clock_bronze")
+    # the gold strip on the bolster, cut through; the blanks in a watertight CSG coopered catch tray; the scrap
     st.add_box("gold", (0.03, 0.002, 0.30), (0.0, by + 0.013, 0.12))
     for i in range(4):
         st.add_cylinder("dark", 0.0095, 0.0095, 0.0022, n_seg=12, center=(0.0, by + 0.0135, 0.04 + i * 0.03))
-    st.add_box("oak", (0.24, 0.03, 0.16), (0.20, 0.775, 0.30))
+    st.add_hollow_box_csg("coopered_oak", (0.24, 0.042, 0.16), wall_t=0.014, bevel=0.003, rabbet_lip=False,
+                          center=(0.20, 0.781, 0.30))
     for i in range(14):
         a = i * 2.4
-        st.add_cylinder("gold", 0.009, 0.009, 0.0016, n_seg=12, center=(0.20 + 0.06 * math.cos(a) * (i % 3) / 2, 0.791 + 0.002 * (i % 2),
+        st.add_cylinder("gold", 0.009, 0.009, 0.0016, n_seg=12, center=(0.20 + 0.06 * math.cos(a) * (i % 3) / 2, 0.777 + 0.002 * (i % 2),
                                                                         0.30 + 0.04 * math.sin(a) * (i % 4) / 3))
     st.add_box("gold", (0.03, 0.002, 0.22), (-0.22, 0.762, 0.26), rot=rot_y(0.4))
 
     fl = MultiMatMeshBuilder("Mesh_PressLever", mats)
     fy = 1.70
-    fl.add_cylinder("steel", 0.03, 0.03, fy - 1.27 + 0.04, n_seg=12, center=(0.0, 0.5 * (1.27 - fy) + 0.02, 0.0))   # the screw
-    fl.add_cylinder("steel", 0.015, 0.015, 0.09, n_seg=10, center=(0.0, 1.235 - fy, 0.0))      # its toe, in the ram's bore
-    for k in range(8):
-        fl.add_torus("steel", 0.032, 0.006, n_maj=12, n_min=4, offset=(0.0, 1.31 - fy + k * 0.045, 0.0))
+    fl.add_cylinder("damascus", 0.03, 0.03, fy - 1.21 + 0.04, n_seg=12, center=(0.0, 0.5 * (1.21 - fy) + 0.02, 0.0))   # the screw, down to 1.21
+    fl.add_cylinder("damascus", 0.027, 0.027, 0.14, n_seg=12, center=(0.0, 1.15 - fy, 0.0))     # swivel journal seated to 1.08 inside ram
+    for k in range(9):
+        fl.add_torus("damascus", 0.032, 0.006, n_maj=12, n_min=4, offset=(0.0, 1.265 - fy + k * 0.045, 0.0))
     fl.add_cylinder("iron", 0.06, 0.06, 0.08, n_seg=14)
     fl.add_tube_between("iron", (-0.60, 0.0, 0.0), (0.60, 0.0, 0.0), 0.022, 0.022, n_seg=10)       # the fly
     for sx in (-1, 1):
@@ -1547,9 +1691,10 @@ def build_mint_blank_cutter(mats) -> Tuple[str, SceneNodeSpec]:
     fl.add_tube_between("oak", (0.62, -0.20, 0.0), (0.62, -0.32, 0.0), 0.02, 0.02, n_seg=8)
     pu = MultiMatMeshBuilder("Mesh_Punch", mats)
     ry0, ry1 = 1.00, 1.23
-    pu.add_lathe("iron", [(0.0, 0.0), (0.062, 0.0), (0.062, ry1 - ry0), (0.05, ry1 - ry0), (0.05, ry1 - ry0 - 0.08),
-                          (0.0, ry1 - ry0 - 0.08)], n_seg=18)                                     # the ram, bored for the screw
-    pu.add_cylinder("steel", 0.0095, 0.0095, 0.08, n_seg=12, center=(0.0, -0.04, 0.0))            # the punch
+    pu.add_lathe("iron", [(0.0, 0.0), (0.062, 0.0), (0.062, ry1 - ry0), (0.031, ry1 - ry0), (0.031, ry1 - ry0 - 0.12),
+                          (0.0, ry1 - ry0 - 0.12)], n_seg=18)                                    # the ram, fitted closely to the screw journal
+    pu.add_cylinder("clock_bronze", 0.044, 0.044, 0.028, n_seg=16, center=(0.0, ry1 - ry0 + 0.014, 0.0))  # top thrust gland collar
+    pu.add_cylinder("damascus", 0.0095, 0.0095, 0.08, n_seg=12, center=(0.0, -0.04, 0.0))         # hardened Damascus punch
     pu.add_cylinder("iron", 0.03, 0.03, 0.02, n_seg=12, center=(0.0, -0.01, 0.0))
     pivots = [SceneNodeSpec(name="Pivot_PressLever", translation=(0.0, fy, 0.0), visual=fl),
               SceneNodeSpec(name="Pivot_Punch", translation=(0.0, ry0, 0.0), visual=pu)]
@@ -1568,19 +1713,18 @@ def build_mint_annealing_furnace(mats) -> Tuple[str, SceneNodeSpec]:
     st = MultiMatMeshBuilder(f"{sid}_Base", mats)
     w, d, h = 1.10, 1.00, 1.30
     fz = d * 0.5
-    # the body with the muffle's mouth (upper) and the fire hole (lower)
+    # Watertight 1-piece manifold3d CSG brickwork furnace body with upper muffle chamber & lower firebox chamber subtracted
     mx0, mx1, my0, my1 = -0.27, 0.27, 0.76, 0.98
     fx0, fx1, fy0, fy1 = -0.17, 0.17, 0.16, 0.46
     depth = 0.50
-    st.add_box("brick", (w, h, d - depth), (0.0, h * 0.5, -depth * 0.5))
-    zc = fz - depth * 0.5
-    st.add_box("brick", (mx0 + w * 0.5, h, depth), (0.5 * (-w * 0.5 + mx0), h * 0.5, zc))
-    st.add_box("brick", (w * 0.5 - mx1, h, depth), (0.5 * (mx1 + w * 0.5), h * 0.5, zc))
-    st.add_box("brick", (mx1 - mx0, h - my1, depth), (0.0, 0.5 * (my1 + h), zc))
-    st.add_box("brick", (mx1 - mx0, my0 - fy1, depth), (0.0, 0.5 * (fy1 + my0), zc))
-    st.add_box("brick", (fx0 - mx0, fy1, depth), (0.5 * (mx0 + fx0), fy1 * 0.5, zc))
-    st.add_box("brick", (mx1 - fx1, fy1, depth), (0.5 * (fx1 + mx1), fy1 * 0.5, zc))
-    st.add_box("brick", (fx1 - fx0, fy0, depth), (0.0, fy0 * 0.5, zc))
+    import manifold3d as m3d
+    furn_outer = m3d.Manifold.cube([w, h, d], True).translate([0.0, h * 0.5, 0.0])
+    muffle_cut = m3d.Manifold.cube([mx1 - mx0, my1 - my0, depth + 0.04], True).translate([0.0, 0.5 * (my0 + my1), fz - depth * 0.5 + 0.02])
+    fire_cut = m3d.Manifold.cube([fx1 - fx0, fy1 - fy0, depth + 0.04], True).translate([0.0, 0.5 * (fy0 + fy1), fz - depth * 0.5 + 0.02])
+    st.add_manifold("brick", furn_outer - muffle_cut - fire_cut, sharp_angle=48.0)
+    # Hearth apron stone + projected RGBA soot/ember wear decal in front of firebox
+    st.add_box("flag", (1.20, 0.03, 0.56), (0.0, 0.015, fz + 0.28))
+    st.add_wear_decal("wear_decal", 1.05, 0.48, center=(0.0, 0.03, fz + 0.28))
     st.add_box("ember", (mx1 - mx0, my1 - my0, 0.02), (0.0, 0.5 * (my0 + my1), fz - depth + 0.01))
     st.add_box("ash", (fx1 - fx0, fy1 - fy0, 0.02), (0.0, 0.5 * (fy0 + fy1), fz - depth + 0.01))
     st.add_sphere("ember", 0.11, center=(0.0, 0.22, fz - depth + 0.10), n_seg=10, n_rings=6, scale_xyz=(1.4, 0.6, 1.0))
@@ -1594,9 +1738,11 @@ def build_mint_annealing_furnace(mats) -> Tuple[str, SceneNodeSpec]:
         st.add_box("iron", (0.03, 0.02, depth + 0.40), (sx * 0.20, ry - 0.01, fz - depth * 0.5 + 0.20))
     for sx in (-1, 1):
         st.add_box("iron", (0.03, ry - 0.02, 0.03), (sx * 0.20, 0.5 * (ry - 0.02), fz + 0.37))
-    # a quench tub and a rack of trays by the furnace
-    st.add_lathe("oak", [(0.0, 0.0), (0.20, 0.0), (0.22, 0.36), (0.20, 0.36), (0.18, 0.04), (0.0, 0.04)], n_seg=20,
+    # a coopered oak quench tub with forged iron hoops and a rack of trays by the furnace
+    st.add_lathe("coopered_oak", [(0.0, 0.0), (0.20, 0.0), (0.22, 0.36), (0.20, 0.36), (0.18, 0.04), (0.0, 0.04)], n_seg=22,
                  offset=(0.85, 0.0, 0.45))
+    for hy in (0.10, 0.28):
+        st.add_torus("iron", 0.212, 0.008, n_maj=22, n_min=4, offset=(0.85, hy, 0.45))
     st.add_cylinder("water", 0.19, 0.19, 0.005, n_seg=20, center=(0.85, 0.30, 0.45))
     for i in range(3):
         st.add_box("iron_dark", (0.36, 0.02, 0.30), (-0.85, 0.20 + i * 0.22, 0.30))

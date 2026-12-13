@@ -315,6 +315,20 @@ def load_library_pbr(lib_id: str, size: int = 256) -> Optional[Dict[str, Any]]:
         _LIB_PBR_CACHE[key] = None
         return None
 
+    met = None
+    for fn in ("metallic.png", "metallic.jpg"):
+        mp_p = _resolve_lfs_path(ldir / fn)
+        if _is_real_file(mp_p):
+            met = np.asarray(Image.open(mp_p).convert("L").resize((size, size), Image.LANCZOS), dtype=np.float32) / 255.0
+            break
+    orm_p = _resolve_lfs_path(ldir / "orm.png")
+    if _is_real_file(orm_p):
+        orm_arr = np.asarray(Image.open(orm_p).convert("RGB").resize((size, size), Image.LANCZOS), dtype=np.float32) / 255.0
+        ao = orm_arr[..., 0]
+        rgh = orm_arr[..., 1]
+        if met is None:
+            met = orm_arr[..., 2]
+
     chroma_mul = None
     for afn in ("albedo.jpg", "albedo.png"):
         ap = _resolve_lfs_path(ldir / afn)
@@ -323,11 +337,15 @@ def load_library_pbr(lib_id: str, size: int = 256) -> Optional[Dict[str, Any]]:
             a_lin = np.power(np.clip(a_srgb, 0.0, 1.0), 2.2)
             # M8 Policy (`keep = 0.72 >= 0.65`): neutralize mean chromaticity while preserving local multi-hue variation!
             mean_rgb = np.maximum(a_lin.mean(axis=(0, 1), keepdims=True), 0.04)
-            rgb_ratio = np.clip(a_lin / mean_rgb, 0.58, 1.55)
-            lum = a_lin @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
-            lum_ratio = np.clip(lum / max(float(lum.mean()), 0.04), 0.58, 1.55)[..., None]
-            # Remove scalar luminance (already applied by paint.py grain) to isolate pure chromatic hue drift at keep=0.72
-            chroma_mul = np.clip(1.0 + 0.72 * (rgb_ratio / np.maximum(lum_ratio, 0.25) - 1.0), 0.76, 1.28).astype(np.float32)
+            if met is not None:
+                # Multi-material Material Maker PBR set (e.g. bronze lames + leather laces + verdigris): preserve full multi-material chroma & luminance relief!
+                chroma_mul = np.clip(a_lin / mean_rgb, 0.28, 1.95).astype(np.float32)
+            else:
+                rgb_ratio = np.clip(a_lin / mean_rgb, 0.58, 1.55)
+                lum = a_lin @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
+                lum_ratio = np.clip(lum / max(float(lum.mean()), 0.04), 0.58, 1.55)[..., None]
+                # Remove scalar luminance (already applied by paint.py grain) to isolate pure chromatic hue drift at keep=0.72
+                chroma_mul = np.clip(1.0 + 0.72 * (rgb_ratio / np.maximum(lum_ratio, 0.25) - 1.0), 0.76, 1.28).astype(np.float32)
             break
 
     n_xyz = None
@@ -343,20 +361,22 @@ def load_library_pbr(lib_id: str, size: int = 256) -> Optional[Dict[str, Any]]:
         _LIB_PBR_CACHE[key] = None
         return None
 
-    rgh = None
-    for fn in ("roughness.png", "roughness.jpg"):
-        rp = _resolve_lfs_path(ldir / fn)
-        if _is_real_file(rp):
-            rgh = np.asarray(Image.open(rp).convert("L").resize((size, size), Image.LANCZOS), dtype=np.float32) / 255.0
-            break
-    ao = None
-    for fn in ("ao.jpg", "ao.png"):
-        ap = _resolve_lfs_path(ldir / fn)
-        if _is_real_file(ap):
-            ao = np.asarray(Image.open(ap).convert("L").resize((size, size), Image.LANCZOS), dtype=np.float32) / 255.0
-            break
+    if rgh is None if "rgh" in locals() else True:
+        rgh = None
+        for fn in ("roughness.png", "roughness.jpg"):
+            rp = _resolve_lfs_path(ldir / fn)
+            if _is_real_file(rp):
+                rgh = np.asarray(Image.open(rp).convert("L").resize((size, size), Image.LANCZOS), dtype=np.float32) / 255.0
+                break
+    if ao is None if "ao" in locals() else True:
+        ao = None
+        for fn in ("ao.jpg", "ao.png"):
+            ap = _resolve_lfs_path(ldir / fn)
+            if _is_real_file(ap):
+                ao = np.asarray(Image.open(ap).convert("L").resize((size, size), Image.LANCZOS), dtype=np.float32) / 255.0
+                break
 
-    res = {"chroma_mul": chroma_mul, "normal_xyz": n_xyz, "roughness": rgh, "ao": ao}
+    res = {"chroma_mul": chroma_mul, "normal_xyz": n_xyz, "roughness": rgh, "ao": ao, "metallic": met}
     _LIB_PBR_CACHE[key] = res
     return res
 
@@ -753,18 +773,22 @@ def synthesize_godot_native_pbr_atlas(
             tile_m = max(float(gpaint.FABRIC.get(gpaint.FABRIC_ALIASES.get(fab, fab), 0.18)), 0.05)
             rep_u = max(1.0, round(max(circ, 0.05) / tile_m))
             rep_v = max(1.0, max(length, 0.05) / tile_m)
+            has_mm_met = lib_pbr.get("metallic") is not None
             if lib_pbr.get("chroma_mul") is not None:
                 cmul = _tile_sample_2d(lib_pbr["chroma_mul"], sh_h, W, rep_u, rep_v)
                 alb[y0:y0 + sh_h] = np.clip(alb[y0:y0 + sh_h] * cmul, 0.0, 1.0)
             if lib_pbr.get("normal_xyz") is not None:
                 lnrm = _tile_sample_2d(lib_pbr["normal_xyz"], sh_h, W, rep_u, rep_v)
-                nrm_s = _blend_rnm(nrm_s, lnrm, 0.58)
+                nrm_s = _blend_rnm(nrm_s, lnrm, 0.88 if has_mm_met else 0.58)
             if lib_pbr.get("roughness") is not None:
                 lrgh = _tile_sample_2d(lib_pbr["roughness"], sh_h, W, rep_u, rep_v)
-                rgh_s = np.clip(base_rgh + 0.36 * (lrgh - float(lrgh.mean())), 0.10, 0.96)
+                rgh_s = np.clip(lrgh, 0.08, 0.96) if has_mm_met else np.clip(base_rgh + 0.36 * (lrgh - float(lrgh.mean())), 0.10, 0.96)
+            if has_mm_met and not forbid_metal:
+                lmet = _tile_sample_2d(lib_pbr["metallic"], sh_h, W, rep_u, rep_v)
+                met_s = np.clip(lmet, 0.0, 1.0)
             if lib_pbr.get("ao") is not None:
                 lao = _tile_sample_2d(lib_pbr["ao"], sh_h, W, rep_u, rep_v)
-                ao_s = np.clip(ao_s * (0.76 + 0.24 * lao), 0.42, 1.0)
+                ao_s = np.clip(ao_s * (0.52 + 0.48 * lao if has_mm_met else 0.76 + 0.24 * lao), 0.32, 1.0)
 
         # 3. Blend explicit `pbr['pattern']` OR auto-inferred cultural motif pattern PBR (`normal.jpg` + `roughness.png`)!
         pat_rel = pbr_cfg.get("pattern")
@@ -1138,21 +1162,24 @@ def _upgrade_glb_with_godot_pbr(
         f.write(struct.pack("<II", len(js), 0x4E4F534A) + js + struct.pack("<II", len(binb), 0x004E4942) + binb)
 
 
-def _write_direct_gshapes(glb_path: Path, gsh_out: Path, gid: str) -> int:
-    """Emit Godot `GSH1` `.gshapes.bin` directly from `BASE_MORPH_D` without `.morph.bin`!"""
+def _write_direct_gshapes(
+    glb_path: Path,
+    gsh_out: Path,
+    gid: str,
+    precomputed_D: Optional[np.ndarray] = None,
+    slot: str = "torso",
+) -> int:
+    """Emit Godot `GSH1` `.gshapes.bin` using `.mhclo` 3-vertex barycentric + normal-tilt & `*rigid` triad morph deltas."""
     j, b = glbio.read_glb(glb_path.read_bytes())
     prim = j["meshes"][0]["primitives"][0]
     VI_arr = np.rint(glbio.accessor(j, b, prim["attributes"]["_VIDX"]).reshape(-1)).astype(np.int32)
     P_arr = glbio.accessor(j, b, prim["attributes"]["POSITION"]).astype(np.float64)
 
-    _, near_base = gcore.BASE_TREE_GL.query(P_arr)
-    used_vi = np.unique(VI_arr)
-    first_gi = np.zeros(int(used_vi.max()) + 1, dtype=np.int32)
-    for gi, vi in enumerate(VI_arr):
-        first_gi[vi] = gi
-    base_vidx_for_vi = gcore.BASE_VIDX[near_base[first_gi[used_vi]]]
-    D_garment = np.zeros((gcore.BASE_MORPH_D.shape[0], int(used_vi.max()) + 1, 3), dtype=np.float32)
-    D_garment[:, used_vi, :] = gcore.BASE_MORPH_D[:, base_vidx_for_vi, :]
+    max_vi = int(VI_arr.max()) if len(VI_arr) else 0
+    if precomputed_D is not None and precomputed_D.shape[1] > max_vi:
+        D_garment = precomputed_D
+    else:
+        D_garment = gcore.compute_mhclo_morph_deltas(P_arr=P_arr, VI_arr=VI_arr, slot=slot)
     gsh_bytes = make_mpfb.godot_shapes(str(glb_path), lambda _n: gid, {"d_" + gid: D_garment})
     gsh_out.write_bytes(gsh_bytes)
     return len(gsh_bytes)
@@ -1423,6 +1450,7 @@ def compile_godot_garment(
     # Stage `assemble_garment`'s temporary `.glb` + `.morph.bin` in an isolated temp directory so `core/charactermodels/`
     # is NEVER touched or dirtied — even when recompiling legacy cultures whose `.glb`s exist in `core/charactermodels/pieces/`!
     orig_root = gcore.ROOT
+    precomputed_D: Optional[np.ndarray] = None
     with tempfile.TemporaryDirectory(prefix="krator_gnat_v2_") as tmp_dir:
         tmp_root = Path(tmp_dir)
         (tmp_root / "pieces" / body_id).mkdir(parents=True, exist_ok=True)
@@ -1441,6 +1469,11 @@ def compile_godot_garment(
                 allow_floating=allow_floating,
             )
             dst_glb.write_bytes((tmp_root / "pieces" / body_id / f"{gid}.glb").read_bytes())
+            tmp_morph = tmp_root / "pieces" / body_id / f"{gid}.morph.bin"
+            if tmp_morph.exists():
+                m_ents = make_mpfb.unpack_morphs(tmp_morph.read_bytes())
+                if m_ents:
+                    precomputed_D = make_mpfb.dense_morphs(m_ents[0], gcore.BASE_MORPH_D.shape[0])
         finally:
             gcore.ROOT = orig_root
 
@@ -1540,10 +1573,10 @@ def compile_godot_garment(
         slv2_glb = out_dir / f"{gid}.sleeves2.glb"
         if mods.split_lower(str(dst_glb), str(slv2_glb), lower_vi_ranges):
             entry["sleeves2"] = f"pieces/{body_id}/{gid}.sleeves2.glb"
-            _write_direct_gshapes(slv2_glb, out_dir / f"{gid}.sleeves2.gshapes.bin", gid)
+            _write_direct_gshapes(slv2_glb, out_dir / f"{gid}.sleeves2.gshapes.bin", gid, precomputed_D=precomputed_D, slot=slot)
             compact_and_slim_v2_glb(slv2_glb)
 
-    _write_direct_gshapes(dst_glb, out_dir / f"{gid}.gshapes.bin", gid)
+    _write_direct_gshapes(dst_glb, out_dir / f"{gid}.gshapes.bin", gid, precomputed_D=precomputed_D, slot=slot)
     compact_and_slim_v2_glb(dst_glb, recompress_bloated_jpegs=True, slot=slot)
     entry.update(pbr_meta)
     entry["made_by"] = "godot_native_v2"

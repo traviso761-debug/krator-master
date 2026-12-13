@@ -1131,7 +1131,7 @@ FURN({
     for (let hi = 0; hi < 2; hi++) {
       const hx = hi === 0 ? -0.32 : 0.34, hy = 0.52;
       /* Tilted hat brim & pinched drover crown (centred at z = 0.01 -> back at -0.155, clear of -0.18) */
-      F.lathe(hx, hy - 0.04, 0.01, [[0.165, 0], [0.14, 0.02], [0.09, 0.03], [0.085, 0.12], [0.05, 0.15]], 0, hatCols[hi], 'cloth', { nu: 18 });
+      F.lathe(hx, hy - 0.04, 0.01, [[0.165, 0], [0.14, 0.02], [0.09, 0.03], [0.085, 0.12], [0.05, 0.15], [0, 0.155]], 0, hatCols[hi], 'cloth', { nu: 18 });
       /* 6 dangling fly-chaser cork bobbles around brim */
       for (let k = 0; k < 6; k++) {
         const a = (k / 6) * F.TAU + 0.3, cx = hx + Math.cos(a) * 0.148, cz = 0.01 + Math.sin(a) * 0.11;
@@ -1139,7 +1139,83 @@ FURN({
         F.cyl(cx, hy - 0.16, cz, 0.012, 0.032, 0, cork, 'wood');
       }
     }
-    /* Hanging tin pannikin mug on center-right peg */
-    F.lathe(0.02, 0.40, 0.05, [[0.042, 0], [0.046, 0.09], [0.048, 0.10]], 0, F.col('tinGalv'), 'metal', { nu: 12 });
+    /* Hanging tin pannikin mug on center-right peg (closed manifold lathe shell) */
+    F.lathe(0.02, 0.40, 0.05, [[0, 0], [0.042, 0], [0.046, 0.09], [0.048, 0.10], [0.043, 0.10], [0.039, 0.012], [0, 0.012]], 0, F.col('tinGalv'), 'metal', { nu: 12 });
+  }
+});
+
+/* ======================================================================
+   Yuni Native Bath Suite (Wave C: yuni-court, shared by yuni-common/poor/order/geomancer)
+   ====================================================================== */
+FURN({
+  key: 'yuni_court_tadelakt_bathtub', name: 'Sculpted tadelakt lime-plaster bath with trencadis mosaic apron and brass spout',
+  culture: 'yuni-court', tier: 'court', type: 'vessel', role: 'bathtub', setting: 'indoor',
+  rooms: ['bath'], anchor: 'floor', clearance: { front: 0.8, left: 0.4, right: 0.4 },
+  materials: ['plaster', 'ceramic', 'metal', 'glass', 'cloth'], w: 1.82, d: 0.96, h: 0.86, variants: 2,
+  build: function (F) {
+    const pl = F.col('ceramicWhite'), tq = F.col('stoneTurquoise'), cb = F.col('stoneCobalt'), br = F.col('brass');
+    F.box(0, 0, 0, 1.80, 0.12, 0.94, 0, F.col('bancoMud'), 'plaster');
+    for (const sx of [-0.76, 0.76]) F.box(sx, 0.12, 0, 0.18, 0.50, 0.88, 0, pl, 'plaster');
+    for (const sz of [-0.36, 0.36]) F.box(0, 0.12, sz, 1.44, 0.50, 0.14, 0, pl, 'plaster');
+    for (const sx of [-0.77, 0.77]) F.box(sx, 0.62, 0, 0.20, 0.05, 0.92, 0, tq, 'ceramic');
+    for (const sz of [-0.38, 0.38]) F.box(0, 0.62, sz, 1.44, 0.05, 0.16, 0, tq, 'ceramic');
+    F.box(0, 0.52, 0, 1.38, 0.035, 0.58, 0, F.col('springWater'), 'glass');
+    F.tube([[0, 0.67, -0.38], [0, 0.82, -0.30], [0, 0.74, -0.18]], 0.020, br, 'metal', { seg: 8 });
+    const cPl = F.css(pl), cTq = F.css(tq), cCb = F.css(cb), cSf = F.css(F.col('clothSaffron'));
+    F.decal(0, 0.37, 0.435, 1.18, 0.24, 0, 'yuni-bath-trencadis-wave', function (g, W, H) {
+      g.fillStyle = cPl; g.fillRect(0, 0, W, H);
+      const cols = [cTq, cCb, cSf];
+      for (let i = 0; i < 18; i++) {
+        g.fillStyle = cols[i % 3];
+        g.beginPath(); g.arc(16 + i * ((W - 32) / 17), H * 0.5 + Math.sin(i * 0.7) * H * 0.22, 8, 0, Math.PI * 2); g.fill();
+      }
+    }, 'ceramic');
+    F.pillow(0.74, 0.70, 0.16, 0.22, 0.05, 0.34, 0, F.col(F.variant ? 'clothIndigo' : 'clothIvory'), 'cloth', { side: 0.4 });
+  }
+});
+FURN({
+  key: 'yuni_court_trencadis_privy', name: 'Tadelakt and walnut water closet with brass qanat flush pipe',
+  culture: 'yuni-court', tier: 'common', type: 'vessel', role: 'toilet', setting: 'indoor',
+  rooms: ['bath'], anchor: 'wall', clearance: { front: 0.7 },
+  materials: ['plaster', 'ceramic', 'timber', 'metal'], w: 0.68, d: 0.68, h: 1.38, variants: 1,
+  build: function (F) {
+    const pl = F.col('ceramicWhite'), wl = F.col('timberWalnut'), tq = F.col('stoneTurquoise'), br = F.col('brass');
+    F.box(0, 0, -0.30, 0.66, 1.32, 0.08, 0, pl, 'plaster');
+    F.lathe(0, 1.08, -0.16, [[0, 0], [0.12, 0], [0.14, 0.12], [0.12, 0.24], [0, 0.26]], 0, tq, 'ceramic', { nu: 14 });
+    F.rod(0, 1.08, -0.16, 0, 0.44, -0.16, 0.020, br, 'metal');
+    F.lathe(0, 0, 0.05, [[0, 0], [0.18, 0], [0.13, 0.14], [0.19, 0.38], [0.21, 0.42], [0.16, 0.42], [0.12, 0.24], [0, 0.24]], 0, pl, 'ceramic', { nu: 16 });
+    const ring = []; for (let k = 0; k <= 16; k++) { const a = k / 16 * Math.PI * 2; ring.push([Math.sin(a) * 0.17, 0.44, 0.05 + Math.cos(a) * 0.17]); }
+    F.tube(ring, 0.028, wl, 'wood', { seg: 6 });
+  }
+});
+FURN({
+  key: 'yuni_court_brass_washstand', name: 'Catenary walnut washstand with hammered brass hammam basin and mirror',
+  culture: 'yuni-court', tier: 'court', type: 'vessel', role: 'washbasin', setting: 'indoor',
+  rooms: ['bath', 'bedroom'], anchor: 'wall', clearance: { front: 0.7 },
+  materials: ['timber', 'metal', 'ceramic', 'glass', 'cloth'], w: 0.82, d: 0.58, h: 1.54, variants: 2,
+  build: function (F) {
+    const wl = F.col('timberWalnut'), br = F.col('brass'), tq = F.col('stoneTurquoise');
+    F.box(0, 0, -0.25, 0.78, 1.44, 0.08, 0, F.col('ceramicWhite'), 'plaster');
+    for (const sx of [-0.32, 0.32]) F.tube([[sx, 0, 0.20], [sx * 0.82, 0.38, 0.06], [sx, 0.76, 0.18]], 0.026, wl, 'wood', { seg: 8 });
+    for (const sx of [-0.32, 0.32]) F.rod(sx, 0, -0.18, sx, 0.76, -0.18, 0.026, wl, 'wood');
+    F.box(0, 0.76, 0.02, 0.78, 0.045, 0.48, 0, wl, 'wood');
+    F.lathe(0, 0.805, 0.03, [[0, 0], [0.12, 0], [0.22, 0.08], [0.24, 0.13], [0.21, 0.13], [0.18, 0.07], [0.10, 0.015], [0, 0.015]], 0, br, 'metal', { nu: 18 });
+    F.cyl(0, 0.87, 0.03, 0.17, 0.015, 0, F.col('springWater'), 'glass');
+    F.tube([[0, 0.96, -0.21], [0, 1.05, -0.11], [0, 0.96, -0.02]], 0.016, br, 'metal', { seg: 8 });
+    F.tube([[-0.18, 1.08, -0.20], [-0.14, 1.44, -0.20], [0, 1.52, -0.20], [0.14, 1.44, -0.20], [0.18, 1.08, -0.20], [-0.18, 1.08, -0.20]], 0.018, tq, 'ceramic', { seg: 6 });
+    F.box(0.36, 0.50, 0.02, 0.04, 0.24, 0.22, 0, F.col(F.variant ? 'clothSaffron' : 'clothIndigo'), 'cloth');
+  }
+});
+FURN({
+  key: 'yuni_court_catenary_bath_bench', name: 'Parabolic-arch walnut and trencadis bath bench',
+  culture: 'yuni-court', tier: 'common', type: 'bench', setting: 'indoor',
+  rooms: ['bath', 'antechamber'], anchor: 'floor', clearance: { front: 0.6 },
+  materials: ['timber', 'ceramic', 'cloth'], w: 1.34, d: 0.46, h: 0.48, variants: 2,
+  build: function (F) {
+    const wl = F.col('timberWalnut'), tq = F.col('stoneTurquoise');
+    for (const sx of [-0.50, 0.50]) F.tube([[sx, 0, -0.18], [sx * 0.86, 0.36, 0], [sx, 0, 0.18]], 0.032, wl, 'wood', { seg: 8 });
+    F.box(0, 0.38, 0, 1.34, 0.05, 0.46, 0, wl, 'wood');
+    F.box(0, 0.405, 0.232, 1.18, 0.025, 0.012, 0, tq, 'ceramic');
+    F.pillow(0, 0.455, 0, 1.14, 0.045, 0.36, 0, F.col(F.variant ? 'clothJade' : 'clothIvory'), 'cloth', { side: 0.4 });
   }
 });

@@ -136,6 +136,10 @@ def build_materials() -> Dict[str, PBRMatSpec]:
         "latex": M("latex", "ground.brown_mud_02", tint=(0.22, 0.13, 0.08), keep=0.45, rough_bias=-0.20, tile_m=0.20, out_res=1024),
         "ember": M("ember", "ground.mushroom.glow", tint=(0.96, 0.48, 0.14), keep=0.35, rough_bias=-0.10,
                    emissive_factor=[1.75, 0.62, 0.16], tile_m=0.40, out_res=1024),
+        "damascus": M("damascus", "metal.damascus.forged", tint=(0.82, 0.85, 0.90), keep=0.74, rough_bias=-0.04, metallic=0.96, tile_m=0.32, out_res=1024),
+        "clock_bronze": M("clock_bronze", "metal.bronze.clockwork", tint=(0.88, 0.70, 0.36), keep=0.74, rough_bias=-0.06, metallic=0.94, tile_m=0.35, out_res=1024),
+        "coopered_oak": M("coopered_oak", "wood.oak.coopered", tint=(0.68, 0.52, 0.36), keep=0.72, rough_bias=0.02, tile_m=0.48, out_res=1024),
+        "wear_decal": M("wear_decal", "decal.workshop.wear", tint=(1.0, 1.0, 1.0), keep=0.96, wrap_repeat=False, alpha_blend=True, base_alpha=0.92, tile_m=1.20, out_res=512),
     }
 
 
@@ -488,6 +492,7 @@ def build_prayer_wheel_lathe(mats) -> Tuple[str, SceneNodeSpec]:
     sid = "xg_prayer_wheel_lathe_rig"
     st = MultiMatMeshBuilder(f"{sid}_Base", mats)
     st.add_box("basalt_flag", (2.60, 0.06, 1.60), (0.0, 0.03, -0.05))
+    st.add_wear_decal("wear_decal", 1.75, 1.15, center=(-0.05, 0.06, 0.05))
     fy = 0.06
     for sz in (-1, 1):
         st.add_box("oak", (1.60, 0.10, 0.08), (-0.05, 0.85, sz * 0.08))                 # bed ways, top 0.90
@@ -497,18 +502,35 @@ def build_prayer_wheel_lathe(mats) -> Tuple[str, SceneNodeSpec]:
         for sz in (-1, 1):
             st.add_tube_between("oak", (x, fy + 0.05, sz * 0.25), (x, 0.70, sz * 0.05), 0.025, 0.025, n_seg=6)
     st.add_box("oak", (1.40, 0.06, 0.06), (-0.05, fy + 0.25, -0.38))                    # stretcher behind the flywheel
-    st.add_box("oak", (0.16, 0.30, 0.24), (-0.55, 1.05, 0.0))                          # headstock
-    st.add_box("oak", (0.14, 0.30, 0.20), (0.25, 1.05, 0.0))                           # tailstock
+    st.add_box("oak", (0.16, 0.20, 0.24), (-0.55, 1.00, 0.0))                          # headstock base
+    st.add_box("oak", (0.14, 0.20, 0.20), (0.25, 1.00, 0.0))                           # tailstock base
     for x in (-0.55, 0.25):
         st.add_box("iron", (0.18, 0.03, 0.26), (x, 0.915, 0.0))
+    # OpenCASCADE B-Rep bronze journal pillow blocks on headstock & tailstock
+    st.add_bearing_pillow_block("clock_bronze", bore_r=0.016, width=0.12, center_h=0.045, thickness=0.055, axis="x",
+                                center=(-0.50, 1.10, 0.0))
+    st.add_bearing_pillow_block("clock_bronze", bore_r=0.016, width=0.11, center_h=0.045, thickness=0.050, axis="x",
+                                center=(0.20, 1.10, 0.0))
     st.add_box("iron", (0.30, 0.03, 0.04), (-0.15, 1.035, 0.20))                       # tool rest, 7 cm off the drum
     st.add_box("iron", (0.04, 0.14, 0.04), (-0.15, 0.96, 0.20))
     st.add_box("oak", (0.06, 0.04, 0.10), (-0.15, 0.91, 0.20))
-    st.add_tube_between("steel", (-0.18, 1.058, 0.215), (-0.15, 1.06, 0.48), 0.008, 0.008, n_seg=6)   # gouge on the rest
-    # flywheel cheeks and treadle hinge block
-    for xs in (-0.28, -0.02):
-        st.add_box("oak", (0.04, 0.44, 0.10), (xs, fy + 0.22, 0.0))
-    st.add_box("oak", (0.24, 0.19, 0.08), (0.27, fy + 0.095, -0.15))                    # top 0.25
+    st.add_tube_between("damascus", (-0.18, 1.058, 0.215), (-0.15, 1.06, 0.48), 0.008, 0.008, n_seg=6)   # Damascus gouge on rest
+    # flywheel cheeks (with B-Rep bearing blocks), right drive-pulley cheek, and bolted treadle hinge pillow blocks
+    for xs in (-0.28, -0.02, 0.13):
+        st.add_box("oak", (0.04, 0.34, 0.10), (xs, fy + 0.17, 0.0))
+        st.add_bearing_pillow_block("iron", bore_r=0.021, width=0.09, center_h=0.04, thickness=0.036, axis="x",
+                                    center=(xs, 0.40, 0.0))
+    st.add_box("oak", (0.30, 0.18, 0.10), (0.27, fy + 0.09, -0.15))                     # treadle hinge block, top 0.24
+    for xh in (0.17, 0.37):
+        st.add_bearing_pillow_block("iron", bore_r=0.021, width=0.085, center_h=0.036, thickness=0.036, axis="x",
+                                    center=(xh, 0.24, -0.15))
+    # Twin analytical 3-strand catenary drive cords linking outboard lower pulley (x=-0.43, y=0.40) to mandrel pulley (x=-0.43, y=1.10)
+    for sz_b in (-0.058, +0.058):
+        st.add_catenary_cable("rope", (-0.43, 0.45, sz_b), (-0.43, 1.05, sz_b), radius=0.0065, slack_ratio=1.003, strands=3)
+    # Wraparound 3-strand catenary treadle-drive cord: rear run links treadle cross-arm eye (x=+0.06, z=-0.055) up to flywheel pulley -Z tangent; front return run anchors to floor sill eye (z=+0.055)
+    st.add_catenary_cable("rope", (0.06, 0.250, -0.055), (0.06, 0.402, -0.055), radius=0.0065, slack_ratio=1.002, strands=3)
+    st.add_catenary_cable("rope", (0.06, 0.085, +0.055), (0.06, 0.402, +0.055), radius=0.0065, slack_ratio=1.002, strands=3)
+    st.add_cylinder("clock_bronze", 0.016, 0.016, 0.05, n_seg=10, center=(0.06, 0.075, +0.055))
     # finished and blank mantra drums on a rack at the back
     st.add_box("cedar", (1.40, 0.04, 0.30), (-0.05, 0.40, -0.55))
     for x in (-0.70, 0.60):
@@ -521,23 +543,35 @@ def build_prayer_wheel_lathe(mats) -> Tuple[str, SceneNodeSpec]:
     st.add_box("copper", (0.50, 0.01, 0.36), (0.95, 0.065, 0.35))                       # sheet copper on the floor
 
     drum = MultiMatMeshBuilder("Mesh_MantraDrum", mats)
-    drum.add_cylinder("steel", 0.015, 0.015, 0.68, n_seg=10, axis="x", center=(0.0, 0.0, 0.0))   # mandrel into both stocks
+    drum.add_cylinder("damascus", 0.015, 0.015, 0.76, n_seg=10, axis="x", center=(0.0, 0.0, 0.0))   # mandrel into both stocks
     drum.add_cylinder("copper", 0.13, 0.13, 0.36, n_seg=28, axis="x", center=(0.0, 0.0, 0.0))
     for x in (-0.17, -0.06, 0.06, 0.17):
         drum.add_torus("gilt", 0.132, 0.008, n_maj=28, n_min=4, axis="x", offset=(x, 0.0, 0.0))
     drum.add_cylinder("oak", 0.07, 0.07, 0.05, n_seg=14, axis="x", center=(-0.205, 0.0, 0.0))
     drum.add_cylinder("oak", 0.07, 0.07, 0.05, n_seg=14, axis="x", center=(0.205, 0.0, 0.0))
-    drum.add_cylinder("bronze", 0.06, 0.06, 0.05, n_seg=14, axis="x", center=(-0.28, 0.0, 0.0))   # drive pulley
+    drum.add_cylinder("bronze", 0.058, 0.058, 0.036, n_seg=16, axis="x", center=(-0.28, 0.0, 0.0))  # grooved belt pulley
+    drum.add_involute_gear("clock_bronze", n_teeth=18, module_m=0.0068, thickness=0.024, bore_r=0.015, spokes=5, axis="x",
+                           center=(-0.325, 0.0, 0.0))                                               # B-Rep headstock index gear
 
     fly = MultiMatMeshBuilder("Mesh_Flywheel", mats)
-    fly.add_cylinder("iron", 0.02, 0.02, 0.32, n_seg=8, axis="x", center=(0.0, 0.0, 0.0))
-    fly.add_cylinder("oak", 0.30, 0.30, 0.08, n_seg=28, axis="x", center=(0.0, 0.0, 0.0))
+    fly.add_cylinder("iron", 0.02, 0.02, 0.76, n_seg=10, axis="x", center=(-0.06, 0.0, 0.0))         # spans x_world = -0.59 .. +0.17
+    fly.add_cylinder("coopered_oak", 0.30, 0.30, 0.08, n_seg=28, axis="x", center=(0.0, 0.0, 0.0))
     fly.add_torus("iron", 0.30, 0.012, n_maj=28, n_min=5, axis="x", offset=(0.0, 0.0, 0.0))
-    fly.add_box("bronze", (0.05, 0.05, 0.05), (0.06, 0.20, 0.0))
+    fly.add_involute_gear("clock_bronze", n_teeth=24, module_m=0.0068, thickness=0.024, bore_r=0.020, spokes=6, axis="x",
+                          center=(-0.21, 0.0, 0.0))
+    fly.add_cylinder("bronze", 0.058, 0.058, 0.036, n_seg=16, axis="x", center=(-0.28, 0.0, 0.0))   # left mandrel-belt pulley
+    fly.add_cylinder("clock_bronze", 0.055, 0.055, 0.038, n_seg=16, axis="x", center=(0.21, 0.0, 0.0))  # right treadle-drive pulley (x_world = +0.06)
 
     tread = MultiMatMeshBuilder("Mesh_Treadle", mats)
-    tread.add_cylinder("iron", 0.02, 0.02, 0.26, n_seg=8, axis="x", center=(0.0, 0.0, 0.0))
-    tread.add_box("oak", (0.20, 0.03, 0.42), (0.0, 0.0, 0.23))
+    tread.add_cylinder("iron", 0.02, 0.02, 0.28, n_seg=10, axis="x", center=(0.0, 0.0, 0.0))
+    for x_col in (-0.135, 0.135):
+        tread.add_cylinder("clock_bronze", 0.026, 0.026, 0.016, n_seg=10, axis="x", center=(x_col, 0.0, 0.0))
+    tread.add_box("oak", (0.20, 0.03, 0.44), (0.0, 0.0, 0.22))
+    # Bolted iron hinge straps & cranked cross-arm at z_local=+0.095 (z_world=-0.055) linking leftward to the drive-cord journal eye under the flywheel pulley
+    for xs_h in (-0.07, 0.07):
+        tread.add_box("iron", (0.028, 0.038, 0.11), (xs_h, 0.004, 0.045))
+    tread.add_box("oak", (0.24, 0.030, 0.042), (-0.11, 0.0, 0.088))
+    tread.add_cylinder("clock_bronze", 0.018, 0.018, 0.045, n_seg=10, axis="x", center=(-0.21, 0.010, 0.095))
 
     root = SceneNodeSpec(name=sid, visual=st, children=[
         SceneNodeSpec(name="Pivot_DrumMandrel", translation=(-0.15, 1.10, 0.0), visual=drum),
@@ -551,12 +585,14 @@ def build_cacao_press(mats) -> Tuple[str, SceneNodeSpec]:
     sid = "xg_cacao_press_rig"
     st = MultiMatMeshBuilder(f"{sid}_Base", mats)
     st.add_box("brick", (2.60, 0.08, 1.80), (0.0, 0.04, 0.0))
+    st.add_wear_decal("wear_decal", 1.55, 1.20, center=(0.0, 0.08, 0.20))
     fy = 0.08
     st.add_box("timber", (0.90, 0.30, 0.70), (0.0, fy + 0.15, 0.0))                    # bed block, top 0.38
-    st.add_box("cedar", (0.80, 0.04, 0.60), (0.0, 0.40, 0.0))                          # press board, top 0.42
-    for sz in (-1, 1):
-        st.add_box("cedar", (0.80, 0.08, 0.04), (0.0, 0.46, sz * 0.28))                # rim, top 0.50
-        st.add_box("cedar", (0.04, 0.08, 0.52), (sz * 0.38, 0.46, 0.0))
+    # Watertight 1-piece manifold3d CSG coopered press vat (0.38 .. 0.50) + pierced bronze cacao-butter strainer plate
+    st.add_hollow_box_csg("coopered_oak", (0.82, 0.12, 0.60), wall_t=0.036, bevel=0.005, rabbet_lip=True,
+                          center=(0.0, 0.44, 0.0))
+    st.add_pierced_jali_screen("clock_bronze", width=0.72, height=0.50, thickness=0.016, frame_border=0.028, hex_pitch=0.075,
+                               center=(0.0, 0.422, 0.0), rot=rot_x(0.5 * math.pi))
     for k in range(3):                                                                 # cloth bags of cacao paste
         st.add_sphere("burlap", 0.17, center=(-0.22 + 0.22 * k, 0.48, 0.0), n_seg=14, n_rings=7, scale_xyz=(0.62, 0.40, 1.30))
     st.add_box("copper", (0.06, 0.03, 0.16), (0.0, 0.40, 0.39))                         # spout
@@ -566,7 +602,7 @@ def build_cacao_press(mats) -> Tuple[str, SceneNodeSpec]:
         st.add_box("timber", (0.18, 1.80, 0.22), (sx * 0.60, fy + 0.90, 0.0))           # posts, inner faces +-0.51
         st.add_box("timber", (0.36, 0.08, 0.40), (sx * 0.60, fy + 0.04, 0.0))
     st.add_box("timber", (1.50, 0.26, 0.26), (0.0, 2.01, 0.0))                         # head beam 1.88 .. 2.14
-    st.add_cylinder("bronze", 0.10, 0.10, 0.03, n_seg=16, center=(0.0, 2.155, 0.0))   # nut collar, top 2.17
+    st.add_cylinder("clock_bronze", 0.10, 0.10, 0.03, n_seg=16, center=(0.0, 2.155, 0.0))   # nut collar, top 2.17
     for sx in (-1, 1):
         st.add_box("iron", (0.04, 0.32, 0.24), (sx * 0.60, 2.01, 0.0))
     # beans, pods and cakes round the press
@@ -585,19 +621,22 @@ def build_cacao_press(mats) -> Tuple[str, SceneNodeSpec]:
             st.add_cylinder("cacao", 0.06, 0.06, 0.03, n_seg=14, center=(-1.07 + 0.12 * k, fy + 0.335 + 0.032 * j, -0.45))
 
     platen = MultiMatMeshBuilder("Mesh_Platen", mats)
-    platen.add_box("oak", (0.97, 0.12, 0.48), (0.0, 0.0, 0.0))
+    platen.add_box("coopered_oak", (0.97, 0.12, 0.48), (0.0, 0.0, 0.0))
     platen.add_box("iron", (0.99, 0.03, 0.06), (0.0, 0.0, 0.21))
     platen.add_box("iron", (0.99, 0.03, 0.06), (0.0, 0.0, -0.21))
-    platen.add_cylinder("bronze", 0.08, 0.08, 0.02, n_seg=14, center=(0.0, 0.07, 0.0))  # thrust cup, top 0.84
+    platen.add_cylinder("clock_bronze", 0.064, 0.064, 0.08, n_seg=16, center=(0.0, 0.09, 0.0))  # thrust socket collar, 0.81 .. 0.89
 
     bar = MultiMatMeshBuilder("Mesh_ScrewAndBar", mats)
     bar.add_cylinder("oak", 0.12, 0.12, 0.16, n_seg=18, center=(0.0, 0.0, 0.0))        # capstan head 2.19 .. 2.35
+    bar.add_ratchet_wheel("clock_bronze", n_teeth=14, outer_r=0.142, inner_r=0.118, thickness=0.024, bore_r=0.05, axis="y",
+                          center=(0.0, -0.055, 0.0))
     bar.add_torus("iron", 0.122, 0.012, n_maj=18, n_min=4, axis="y", offset=(0.0, 0.06, 0.0))
     bar.add_box("oak", (1.30, 0.06, 0.06), (0.0, 0.0, 0.0))                             # the capstan bar
     for s in (-1, 1):
         bar.add_cylinder("iron", 0.034, 0.034, 0.05, n_seg=10, axis="x", center=(s * 0.64, 0.0, 0.0))
-    bar.add_cylinder("oak", 0.05, 0.05, 1.32, n_seg=14, center=(0.0, -0.73, 0.0))       # screw to 0.88, 4 cm over the cup
-    thread = [(0.052 * math.cos(t), -0.10 - 1.25 * t / (TAU * 9.0), 0.052 * math.sin(t)) for t in np.linspace(0.0, TAU * 9.0, 120)]
+    bar.add_cylinder("oak", 0.05, 0.05, 1.34, n_seg=14, center=(0.0, -0.74, 0.0))       # screw to 0.86, seated into thrust collar
+    bar.add_cylinder("clock_bronze", 0.045, 0.045, 0.13, n_seg=14, center=(0.0, -1.46, 0.0))  # swivel thrust journal to 0.745
+    thread = [(0.052 * math.cos(t), -0.10 - 1.29 * t / (TAU * 9.5), 0.052 * math.sin(t)) for t in np.linspace(0.0, TAU * 9.5, 126)]
     bar.add_polyline_tube("oak", thread, 0.008, n_seg=4)
 
     root = SceneNodeSpec(name=sid, visual=st, children=[

@@ -395,7 +395,7 @@ FURN({
   rooms: ['kitchen', 'hall', 'cottage', 'yard', 'tavern'], anchor: 'floor', clearance: { front: 0.6 },
   materials: ['stone', 'timber', 'metal', 'rope', 'emissive'], w: 1.28, d: 1.28, h: 1.52, variants: 2,
   build: function (F) {
-    F.lathe(0, 0, 0, [[0.48, 0], [0.50, 0.12], [0.38, 0.14]], 0, F.col('cobble'), 'stone', { nu: 16 });
+    F.lathe(0, 0, 0, [[0, 0], [0.48, 0], [0.50, 0.12], [0.38, 0.14], [0.33, 0.04], [0, 0.04]], 0, F.col('cobble'), 'stone', { nu: 16 });
     F.ell(0, 0.14, 0, 0.30, 0.05, 0.30, 0, F.col('emberGlow'), 'glow');
     for (let i = 0; i < 3; i++) {
       const a = (i / 3) * F.TAU;
@@ -403,7 +403,7 @@ FURN({
     }
     pmf_ring(F, 0, 1.36, 0, 0.07, 0.016, F.col('rawhide'), 'rope', 10);
     F.rod(0, 0.74, 0, 0, 1.36, 0, 0.010, F.col('raidedIron'), 'metal');
-    F.lathe(0, 0.40, 0, [[0.14, 0], [0.25, 0.12], [0.23, 0.28], [0.25, 0.33]], 0, F.col('raidedIron'), 'metal', { nu: 16 });
+    F.lathe(0, 0.40, 0, [[0, 0], [0.14, 0], [0.25, 0.12], [0.23, 0.28], [0.25, 0.33], [0.225, 0.33], [0.205, 0.27], [0.22, 0.12], [0.12, 0.025], [0, 0.025]], 0, F.col('raidedIron'), 'metal', { nu: 16 });
     F.lamp(0, 0.34, 0, 1.0, 8);
   }
 });

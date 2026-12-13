@@ -1,0 +1,1147 @@
+{
+  "wave": 3,
+  "title": "Wave 3: Heavy Forged Plate, Arcology & State Military",
+  "groups": [
+    {
+      "id": "3A_voth_arcology",
+      "label": "3A Voth/Arcology",
+      "title": "3A \u2014 Voth Empire & SW Arcologies"
+    },
+    {
+      "id": "3B_eternian",
+      "label": "3B Eternian",
+      "title": "3B \u2014 Eternian State & Order of Battle"
+    },
+    {
+      "id": "3C_hayrant",
+      "label": "3C Hayrant",
+      "title": "3C \u2014 Hayrant Basalt & Terrace Wardens"
+    },
+    {
+      "id": "3D_republic_heir",
+      "label": "3D Republic/Heir",
+      "title": "3D \u2014 Iron Republic, Kuruneva & True Heir"
+    }
+  ],
+  "outfits": {
+    "voth_imperial_damascus_panoply": {
+      "label": "Voth Imperial Damascus Panoply",
+      "group": "3A_voth_arcology",
+      "notes": "Voth Empire heavy forged Damascus musculata cuirass, clockwork-bronze gorget, zero-clip full-dome 4-lame pauldrons, 6-part galea helm, and *rigid imperial sun-gear boss over crimson wool breeches.",
+      "pipeline": "F5+F3+F7+F8",
+      "geodesic_decal": null,
+      "m": {
+        "outfit_id": "voth_imperial_damascus_panoply_m",
+        "group": "3A_voth_arcology",
+        "body_id": "mpfb_male",
+        "glb": "voth_imperial_damascus_panoply_m.glb",
+        "tris": 10540,
+        "bytes": 1079072,
+        "used_materials": [
+          "voth_bronze_gilt",
+          "voth_crimson_wool",
+          "voth_damascus",
+          "voth_kilt_leather"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 4.5,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "voth_imperial_damascus_panoply_m",
+          "garment_kind": "forged_pteruges",
+          "active_y_range": [
+            0.6815,
+            1.1615
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      },
+      "f": {
+        "outfit_id": "voth_imperial_damascus_panoply_f",
+        "group": "3A_voth_arcology",
+        "body_id": "mpfb_female",
+        "glb": "voth_imperial_damascus_panoply_f.glb",
+        "tris": 10124,
+        "bytes": 1066396,
+        "used_materials": [
+          "voth_bronze_gilt",
+          "voth_crimson_wool",
+          "voth_damascus",
+          "voth_kilt_leather"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 4.5,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "voth_imperial_damascus_panoply_f",
+          "garment_kind": "forged_pteruges",
+          "active_y_range": [
+            0.5674,
+            1.0474
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      }
+    },
+    "sw_arcology_technocrat_mantle": {
+      "label": "SW Arcology Technocrat Mantle",
+      "group": "3A_voth_arcology",
+      "notes": "SW Arcology civic-military engineer coat: slate-twill PBD mantle + flush copper-cable sash & tight standing collar + snug titanium 3-lame shoulder guards + *rigid hex-seal, brass schematic tube & leather satchel.",
+      "pipeline": "F1+F2+F3+F4+F5+F7+F8",
+      "drape": {
+        "style_id": "sw_arcology_technocrat_mantle",
+        "drape_ms": 52548,
+        "self_crossings": 0,
+        "bilateral_asym_p95_mm": 0.0,
+        "penetrations": 0,
+        "hem_y": 0.4765
+      },
+      "retarget": {
+        "retarget_ms": 46.73,
+        "penetrations": 0
+      },
+      "geodesic_decal": null,
+      "m": {
+        "outfit_id": "sw_arcology_technocrat_mantle_m",
+        "group": "3A_voth_arcology",
+        "body_id": "mpfb_male",
+        "glb": "sw_arcology_technocrat_mantle_m.glb",
+        "tris": 12416,
+        "bytes": 1091188,
+        "used_materials": [
+          "sw_arcology_slate",
+          "sw_copper_cable",
+          "sw_titanium",
+          "voth_bronze_gilt",
+          "voth_kilt_leather"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 7.42,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "sw_arcology_technocrat_mantle_m",
+          "garment_kind": "sw_arcology_technocrat_mantle",
+          "active_y_range": [
+            0.4765,
+            1.1615
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      },
+      "f": {
+        "outfit_id": "sw_arcology_technocrat_mantle_f",
+        "group": "3A_voth_arcology",
+        "body_id": "mpfb_female",
+        "glb": "sw_arcology_technocrat_mantle_f.glb",
+        "tris": 12416,
+        "bytes": 1091192,
+        "used_materials": [
+          "sw_arcology_slate",
+          "sw_copper_cable",
+          "sw_titanium",
+          "voth_bronze_gilt",
+          "voth_kilt_leather"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 7.56,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "sw_arcology_technocrat_mantle_f",
+          "garment_kind": "sw_arcology_technocrat_mantle",
+          "active_y_range": [
+            0.4765,
+            1.0474
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      }
+    },
+    "et_primarch_hex_panoply": {
+      "label": "Eternian Primarch Hex-Plate",
+      "group": "3B_eternian",
+      "notes": "Eternian State Primarch armor: Ancient hex-weave lamellar cuirass, verdigris bronze gorget, paktong 4-lame full-dome pauldrons, and *rigid hexagonal opal state seal over indigo damask breeches.",
+      "pipeline": "F5+F3+F7+F8",
+      "geodesic_decal": null,
+      "m": {
+        "outfit_id": "et_primarch_hex_panoply_m",
+        "group": "3B_eternian",
+        "body_id": "mpfb_male",
+        "glb": "et_primarch_hex_panoply_m.glb",
+        "tris": 10540,
+        "bytes": 1278592,
+        "used_materials": [
+          "et_hex_plate",
+          "et_indigo_kilt",
+          "et_opal_seal",
+          "et_paktong",
+          "et_shell_linen",
+          "et_verdigris_trim"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 4.5,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "et_primarch_hex_panoply_m",
+          "garment_kind": "forged_pteruges",
+          "active_y_range": [
+            0.6815,
+            1.1615
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      },
+      "f": {
+        "outfit_id": "et_primarch_hex_panoply_f",
+        "group": "3B_eternian",
+        "body_id": "mpfb_female",
+        "glb": "et_primarch_hex_panoply_f.glb",
+        "tris": 10124,
+        "bytes": 1265920,
+        "used_materials": [
+          "et_hex_plate",
+          "et_indigo_kilt",
+          "et_opal_seal",
+          "et_paktong",
+          "et_shell_linen",
+          "et_verdigris_trim"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 4.5,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "et_primarch_hex_panoply_f",
+          "garment_kind": "forged_pteruges",
+          "active_y_range": [
+            0.5674,
+            1.0474
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      }
+    },
+    "et_oob_banner_guard_coat": {
+      "label": "Eternian Order of Battle Coat",
+      "group": "3B_eternian",
+      "notes": "Order of Battle banner-officer long coat: shell-limewash slub-silk robe + indigo damask sash & collar + verdigris-bronze 3-lame pauldrons + *rigid paktong badge & dispatch cylinder.",
+      "pipeline": "F1+F2+F3+F4+F5+F7+F8",
+      "drape": {
+        "style_id": "et_oob_banner_guard_coat",
+        "drape_ms": 58562,
+        "self_crossings": 0,
+        "bilateral_asym_p95_mm": 0.0,
+        "penetrations": 0,
+        "hem_y": 0.4033
+      },
+      "retarget": {
+        "retarget_ms": 53.48,
+        "penetrations": 0
+      },
+      "geodesic_decal": null,
+      "m": {
+        "outfit_id": "et_oob_banner_guard_coat_m",
+        "group": "3B_eternian",
+        "body_id": "mpfb_male",
+        "glb": "et_oob_banner_guard_coat_m.glb",
+        "tris": 13450,
+        "bytes": 1269624,
+        "used_materials": [
+          "et_indigo_kilt",
+          "et_paktong",
+          "et_shell_linen",
+          "et_verdigris_trim",
+          "voth_kilt_leather"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 8.37,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "et_oob_banner_guard_coat_m",
+          "garment_kind": "et_oob_banner_guard_coat",
+          "active_y_range": [
+            0.4033,
+            1.1615
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      },
+      "f": {
+        "outfit_id": "et_oob_banner_guard_coat_f",
+        "group": "3B_eternian",
+        "body_id": "mpfb_female",
+        "glb": "et_oob_banner_guard_coat_f.glb",
+        "tris": 13450,
+        "bytes": 1269620,
+        "used_materials": [
+          "et_indigo_kilt",
+          "et_paktong",
+          "et_shell_linen",
+          "et_verdigris_trim",
+          "voth_kilt_leather"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 7.68,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "et_oob_banner_guard_coat_f",
+          "garment_kind": "et_oob_banner_guard_coat",
+          "active_y_range": [
+            0.4033,
+            1.0474
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      }
+    },
+    "hay_basalt_copper_warden": {
+      "label": "Hayrant Basalt & Copper Warden",
+      "group": "3C_hayrant",
+      "notes": "Hayrant citadel guard panoply: blackened hammered-steel basalt-finish cuirass + burnished mantra-copper gorget & 3-lame pauldrons + open-faced terrace helm over terracotta wool breeches.",
+      "pipeline": "F5+F3+F7+F8",
+      "geodesic_decal": null,
+      "m": {
+        "outfit_id": "hay_basalt_copper_warden_m",
+        "group": "3C_hayrant",
+        "body_id": "mpfb_male",
+        "glb": "hay_basalt_copper_warden_m.glb",
+        "tris": 9884,
+        "bytes": 989972,
+        "used_materials": [
+          "hay_basalt_plate",
+          "hay_copper_trim",
+          "hay_terracotta_wool",
+          "voth_kilt_leather"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 4.5,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "hay_basalt_copper_warden_m",
+          "garment_kind": "forged_pteruges",
+          "active_y_range": [
+            0.6815,
+            1.1615
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      },
+      "f": {
+        "outfit_id": "hay_basalt_copper_warden_f",
+        "group": "3C_hayrant",
+        "body_id": "mpfb_female",
+        "glb": "hay_basalt_copper_warden_f.glb",
+        "tris": 9468,
+        "bytes": 977300,
+        "used_materials": [
+          "hay_basalt_plate",
+          "hay_copper_trim",
+          "hay_terracotta_wool",
+          "voth_kilt_leather"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 4.5,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "hay_basalt_copper_warden_f",
+          "garment_kind": "forged_pteruges",
+          "active_y_range": [
+            0.5674,
+            1.0474
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      }
+    },
+    "hay_terrace_scribe_tunic": {
+      "label": "Hayrant Terrace Scribe Tunic",
+      "group": "3C_hayrant",
+      "notes": "Hayrant civic terrace scribe: terracotta wool tailored tunic + flush ochre damask sash & standing collar + *rigid copper terrace emblem, horn scroll tube & leather ledger satchel.",
+      "pipeline": "F1+F2+F3+F4+F7+F8",
+      "drape": {
+        "style_id": "hay_terrace_scribe_tunic",
+        "drape_ms": 50411,
+        "self_crossings": 0,
+        "bilateral_asym_p95_mm": 0.0,
+        "penetrations": 0,
+        "hem_y": 0.5131
+      },
+      "retarget": {
+        "retarget_ms": 48.08,
+        "penetrations": 0
+      },
+      "geodesic_decal": null,
+      "m": {
+        "outfit_id": "hay_terrace_scribe_tunic_m",
+        "group": "3C_hayrant",
+        "body_id": "mpfb_male",
+        "glb": "hay_terrace_scribe_tunic_m.glb",
+        "tris": 10456,
+        "bytes": 1287024,
+        "used_materials": [
+          "hay_copper_trim",
+          "hay_horn_scroll",
+          "hay_ochre_silk",
+          "hay_terracotta_wool",
+          "voth_kilt_leather"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 8.4,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "hay_terrace_scribe_tunic_m",
+          "garment_kind": "hay_terrace_scribe_tunic",
+          "active_y_range": [
+            0.5131,
+            1.1615
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      },
+      "f": {
+        "outfit_id": "hay_terrace_scribe_tunic_f",
+        "group": "3C_hayrant",
+        "body_id": "mpfb_female",
+        "glb": "hay_terrace_scribe_tunic_f.glb",
+        "tris": 10456,
+        "bytes": 1287028,
+        "used_materials": [
+          "hay_copper_trim",
+          "hay_horn_scroll",
+          "hay_ochre_silk",
+          "hay_terracotta_wool",
+          "voth_kilt_leather"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 7.11,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "hay_terrace_scribe_tunic_f",
+          "garment_kind": "hay_terrace_scribe_tunic",
+          "active_y_range": [
+            0.5131,
+            1.0474
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      }
+    },
+    "rep_kuruneva_cuirassier": {
+      "label": "Iron Republic Kuruneva Cuirassier",
+      "group": "3D_republic_heir",
+      "notes": "Iron Republic / Kuruneva heavy line cuirassier: brushed steel musculata plate + burnished brass gorget & 4-lame full-dome pauldrons + crested galea helm over navy fulled-wool breeches.",
+      "pipeline": "F5+F3+F7+F8",
+      "geodesic_decal": null,
+      "m": {
+        "outfit_id": "rep_kuruneva_cuirassier_m",
+        "group": "3D_republic_heir",
+        "body_id": "mpfb_male",
+        "glb": "rep_kuruneva_cuirassier_m.glb",
+        "tris": 10540,
+        "bytes": 1049616,
+        "used_materials": [
+          "rep_brass_trim",
+          "rep_navy_wool",
+          "rep_steel_brushed",
+          "voth_kilt_leather"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 4.5,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "rep_kuruneva_cuirassier_m",
+          "garment_kind": "forged_pteruges",
+          "active_y_range": [
+            0.6815,
+            1.1615
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      },
+      "f": {
+        "outfit_id": "rep_kuruneva_cuirassier_f",
+        "group": "3D_republic_heir",
+        "body_id": "mpfb_female",
+        "glb": "rep_kuruneva_cuirassier_f.glb",
+        "tris": 10124,
+        "bytes": 1036940,
+        "used_materials": [
+          "rep_brass_trim",
+          "rep_navy_wool",
+          "rep_steel_brushed",
+          "voth_kilt_leather"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 4.5,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "rep_kuruneva_cuirassier_f",
+          "garment_kind": "forged_pteruges",
+          "active_y_range": [
+            0.5674,
+            1.0474
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      }
+    },
+    "th_bodyguard_ceremonial_plate": {
+      "label": "True Heir Bodyguard Plate",
+      "group": "3D_republic_heir",
+      "notes": "True Heir Palace Bodyguard: gleaming Ancient-white vault-alloy cuirass + 12-ray imperial gold star medallion, zero-clip 4-lame pauldrons, 1024px geodesic heraldry, and royal crimson velvet under-breeches.",
+      "pipeline": "F5+F3+F6+F7+F8",
+      "geodesic_decal": {
+        "png": "th_heraldry_geodesic_1024.png",
+        "stats": {
+          "welded_3d_verts": 12210,
+          "uv_split_seam_verts_bridged": 1097,
+          "painted_texels": 15602
+        }
+      },
+      "m": {
+        "outfit_id": "th_bodyguard_ceremonial_plate_m",
+        "group": "3D_republic_heir",
+        "body_id": "mpfb_male",
+        "glb": "th_bodyguard_ceremonial_plate_m.glb",
+        "tris": 10540,
+        "bytes": 1117888,
+        "used_materials": [
+          "th_ancient_white",
+          "th_imperial_gold",
+          "th_royal_velvet",
+          "voth_kilt_leather"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 4.5,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "th_bodyguard_ceremonial_plate_m",
+          "garment_kind": "forged_pteruges",
+          "active_y_range": [
+            0.6815,
+            1.1615
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      },
+      "f": {
+        "outfit_id": "th_bodyguard_ceremonial_plate_f",
+        "group": "3D_republic_heir",
+        "body_id": "mpfb_female",
+        "glb": "th_bodyguard_ceremonial_plate_f.glb",
+        "tris": 10124,
+        "bytes": 1105216,
+        "used_materials": [
+          "th_ancient_white",
+          "th_imperial_gold",
+          "th_royal_velvet",
+          "voth_kilt_leather"
+        ],
+        "taboo_profile": null,
+        "scale_tag": 1.0,
+        "skin_penetrations_lt_neg2mm": 0,
+        "min_skin_clearance_mm": 4.5,
+        "rigid_morph_error_m": 0.0,
+        "spring_cloth": {
+          "controller": "res://krator/character/kchar_spring_cloth.gd",
+          "outfit_id": "th_bodyguard_ceremonial_plate_f",
+          "garment_kind": "forged_pteruges",
+          "active_y_range": [
+            0.5674,
+            1.0474
+          ],
+          "stiffness": 0.42,
+          "drag": 0.24,
+          "gravity_scale": 1.0,
+          "colliders": [
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "Hips",
+              "radius": 0.145,
+              "height": 0.24
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightUpLeg",
+              "radius": 0.088,
+              "height": 0.42
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "LeftLeg",
+              "radius": 0.064,
+              "height": 0.38
+            },
+            {
+              "kind": "SpringBoneCollisionCapsule3D",
+              "bone": "RightLeg",
+              "radius": 0.064,
+              "height": 0.38
+            }
+          ]
+        }
+      }
+    }
+  },
+  "total_outfits": 8,
+  "total_glbs": 16
+}

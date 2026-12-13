@@ -1,0 +1,43 @@
+{
+ "maps": {
+  "aoMap": "ao.jpg",
+  "map": "albedo.jpg",
+  "metallicMap": "metallic.png",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "script": "tools/textures/mm_export.py",
+  "stats": {
+   "dielectric_texel_fraction": 1.0,
+   "has_cutout_alpha": false,
+   "mean_metallic": 0.0,
+   "mean_roughness": 0.209,
+   "metallic_texel_fraction": 0.0,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "ceramic",
+  "id": "ceramic.celadon.glazed",
+  "metal": 0.0,
+  "pattern": true,
+  "roughness": 0.209,
+  "scale": [
+   0.36,
+   0.36
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "ceramic__celadon__glazed.ptex",
+  "generator": "Material Maker 1.8 CLI (--export-material --target 'Godot/Godot 4 ORM')",
+  "licence": "CC0 / procedural .ptex authored for Krator",
+  "sha1": "32db5e8dcb985b4e6094d331923fd0bfbcb6f498"
+ }
+}

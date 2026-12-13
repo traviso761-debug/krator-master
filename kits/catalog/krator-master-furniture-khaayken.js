@@ -212,19 +212,45 @@ FURN({
   rooms: ['hall', 'court', 'shrine'], anchor: 'floor', clearance: { front: 0.6 },
   materials: ['stone', 'timber'], w: 0.5, d: 0.5, h: 1.25, variants: 3,
   build: function (F) {
-    const v = F.variant;
-    F.box(0, 0, 0, 0.46, 0.7, 0.46, 0, F.col('larchOld'), 'wood');
-    const s = F.col('soap');
-    if ((v | 0) === 0) {                                                                        /* the dancing bear */
-      F.ell(0, 0.92, 0, 0.12, 0.17, 0.1, 0, s, 'stone'); F.ball(0, 1.13, 0.02, 0.08, s, 'stone');
-      F.rod(-0.09, 1.0, 0, -0.2, 1.15, 0.02, 0.035, s, 'stone'); F.rod(0.09, 1.0, 0, 0.18, 0.9, 0.04, 0.035, s, 'stone');
-      F.rod(-0.05, 0.78, 0, -0.1, 0.71, 0.05, 0.04, s, 'stone'); F.rod(0.05, 0.78, 0, 0.08, 0.71, 0, 0.04, s, 'stone');
-    } else if ((v | 0) === 1) {                                                                 /* mother and child */
-      F.ell(0, 0.92, 0, 0.13, 0.21, 0.11, 0, s, 'stone'); F.ball(0, 1.16, 0, 0.075, s, 'stone');
-      F.ball(0, 1.08, -0.08, 0.05, F.col('soapDark'), 'stone');                                /* the child in the hood */
-    } else {                                                                                    /* the transformation: a person turning owl */
-      F.ell(0, 0.95, 0, 0.12, 0.24, 0.1, 0, s, 'stone'); F.ball(0, 1.17, 0, 0.08, s, 'stone');
-      for (const sx of [-1, 1]) F.ell(sx * 0.12, 0.98, -0.02, 0.06, 0.16, 0.03, sx * 0.3, F.col('soapDark'), 'stone');   /* the wings opening */
+    const v = F.variant | 0;
+    const w = F.col('larchOld'), wD = F.shade(w, -0.10), s = F.col('soap'), sD = F.col('soapDark');
+    /* stepped chamfered larch pedestal */
+    F.box(0, 0, 0, 0.48, 0.08, 0.48, 0, wD, 'wood');
+    F.box(0, 0.08, 0, 0.40, 0.56, 0.40, 0, w, 'wood');
+    F.box(0, 0.64, 0, 0.46, 0.06, 0.46, 0, wD, 'wood');
+    F.lathe(0, 0.70, 0, [[0, 0], [0.16, 0], [0.15, 0.035], [0, 0.035]], 0, sD, 'stone', { nu: 16 });
+    if (v === 0) {                                                                              /* the dancing bear */
+      F.lathe(0, 0.78, 0, [
+        [0, 0], [0.11, 0.02], [0.135, 0.11], [0.12, 0.22], [0.095, 0.30], [0, 0.33]
+      ], 0, s, 'stone', { nu: 18, nv: 10, lobes: { n: 2, amp: 0.10, ph: 0 } });
+      F.lathe(0, 1.07, 0.025, [[0, 0], [0.065, 0.02], [0.085, 0.08], [0.072, 0.14], [0, 0.16]], 0, s, 'stone', { nu: 14 });
+      F.ell(0, 1.135, 0.095, 0.042, 0.036, 0.055, 0, s, 'stone');                               /* snout */
+      for (const sx of [-1, 1]) F.ball(sx * 0.058, 1.205, 0.015, 0.024, sD, 'stone');           /* ears */
+      F.tube([[-0.10, 1.01, 0.01], [-0.17, 1.09, 0.04], [-0.21, 1.16, 0.03]], (t) => 0.040 - 0.008 * t, s, 'stone', { seg: 8 });
+      F.tube([[0.10, 0.99, 0.01], [0.17, 0.95, 0.05], [0.20, 0.89, 0.07]], (t) => 0.040 - 0.008 * t, s, 'stone', { seg: 8 });
+      F.tube([[-0.06, 0.83, 0], [-0.09, 0.77, 0.04], [-0.10, 0.72, 0.06]], 0.042, s, 'stone', { seg: 8 });
+      F.tube([[0.06, 0.83, 0], [0.08, 0.77, -0.01], [0.07, 0.72, 0.01]], 0.042, s, 'stone', { seg: 8 });
+    } else if (v === 1) {                                                                       /* mother and child in amauti */
+      F.lathe(0, 0.73, 0, [
+        [0, 0], [0.14, 0], [0.15, 0.12], [0.135, 0.25], [0.11, 0.34], [0, 0.37]
+      ], 0, s, 'stone', { nu: 20, nv: 12, lobes: { n: 2, amp: 0.12, ph: 0 } });
+      F.lathe(0, 1.08, 0.01, [[0, 0], [0.06, 0.01], [0.078, 0.08], [0.065, 0.14], [0, 0.155]], 0, s, 'stone', { nu: 14 });
+      F.tube([[-0.11, 1.02, 0.02], [-0.12, 0.92, 0.08], [0, 0.89, 0.12], [0.12, 0.92, 0.08], [0.11, 1.02, 0.02]], 0.028, s, 'stone', { seg: 8 });
+      /* hooded pouch & child peeking behind shoulder */
+      F.lathe(0, 0.94, -0.08, [[0, 0], [0.085, 0.02], [0.092, 0.10], [0.075, 0.17], [0, 0.19]], 0, sD, 'stone', { nu: 14 });
+      F.ball(0, 1.11, -0.085, 0.048, s, 'stone');
+    } else {                                                                                    /* shaman-to-owl transformation */
+      F.lathe(0, 0.73, 0, [
+        [0, 0], [0.12, 0], [0.14, 0.14], [0.125, 0.28], [0.095, 0.38], [0, 0.41]
+      ], 0, s, 'stone', { nu: 20, nv: 12, flute: { n: 8, amp: 0.05, sharp: 1.5 } });
+      F.lathe(0, 1.11, 0.005, [[0, 0], [0.068, 0.01], [0.084, 0.07], [0.074, 0.12], [0, 0.135]], 0, s, 'stone', { nu: 14 });
+      F.cone(0, 1.155, 0.082, 0.022, 0.036, 0, sD, 'stone');                                    /* hooked owl beak */
+      for (const sx of [-1, 1]) {
+        F.tube([[sx * 0.03, 1.21, 0.05], [sx * 0.07, 1.24, 0.02]], 0.016, sD, 'stone', { seg: 6 }); /* horned owl brows */
+        /* swept layered stone wings opening from shoulders */
+        F.tube([[sx * 0.09, 1.08, -0.02], [sx * 0.17, 1.04, -0.05], [sx * 0.22, 0.88, -0.07]], (t) => 0.038 - 0.014 * t, sD, 'stone', { seg: 8 });
+        F.tube([[sx * 0.08, 1.00, -0.03], [sx * 0.15, 0.94, -0.06], [sx * 0.18, 0.80, -0.08]], (t) => 0.030 - 0.010 * t, s, 'stone', { seg: 8 });
+      }
     }
   }
 });

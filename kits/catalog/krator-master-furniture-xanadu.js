@@ -4912,7 +4912,10 @@ FURN({
     /* embossed Longsong compressed brick-tea wheel, silver tea-needle, copper kettle & celadon bowls */
     F.cyl(-0.28, 0.405, 0.04, 0.11, 0.032, 0, F.col('soil'), 'food');
     F.rod(-0.24, 0.44, -0.10, -0.06, 0.43, -0.18, 0.008, F.col('ancientWhite'), 'metal');
-    F.lathe(0.24, 0.405, -0.06, [[0.065, 0], [0.105, 0.05], [0.085, 0.10], [0.035, 0.115], [0, 0.115]], 0, F.col('copperWarm'), 'metal', { nu: 16 });
+    F.lathe(0.24, 0.405, -0.06, [[0, 0], [0.065, 0], [0.105, 0.05], [0.085, 0.10], [0.042, 0.115], [0.044, 0.126], [0, 0.132]], 0, F.col('copperWarm'), 'metal', { nu: 16 });
+    F.ball(0.24, 0.545, -0.06, 0.012, br, 'metal');
+    F.tube([[0.32, 0.46, -0.06], [0.365, 0.49, -0.06], [0.385, 0.515, -0.06]], 0.010, F.col('copperWarm'), 'metal', { seg: 6 });
+    F.tube([[0.155, 0.47, -0.06], [0.125, 0.505, -0.06], [0.165, 0.525, -0.06]], 0.008, br, 'metal', { seg: 6 });
     for (let c = 0; c < 3; c++) {
       /* a closed bowl: the foot, the outside up to the rim, the inside back down to its floor (an open profile is drawn inside out) */
       F.lathe(-0.02 + c * 0.15, 0.405, 0.14, [[0, 0], [0.028, 0], [0.048, 0.035], [0.052, 0.055], [0.047, 0.055], [0.043, 0.036], [0.024, 0.009], [0, 0.009]], 0, F.col('clayCeladon'), 'ceramic', { nu: 12 });
@@ -7572,5 +7575,84 @@ FURN({
     }
     F.box(0.06, 0.81, -0.17, 0.1, 0.02, 0.08, 0.3, F.col('clothMaroon'), 'cloth');
     F.box(0.06, 0.83, -0.17, 0.09, 0.02, 0.07, 0.3, F.col('paper'), 'cloth');
+  }
+});
+
+/* ======================================================================
+   Xanadu Native Bath Suite (Wave C: bathtub, toilet, washbasin, bench)
+   ====================================================================== */
+FURN({
+  key: 'xanadu_bath_copper_tub', name: 'Hammered copper lotus-rim bath tub on rosewood plinth',
+  culture: 'xanadu', tier: 'court', type: 'vessel', role: 'bathtub', setting: 'indoor',
+  rooms: ['bath'], anchor: 'floor', clearance: { front: 0.8, left: 0.4, right: 0.4 },
+  materials: ['timber', 'lacquer', 'metal', 'glass', 'cloth'], w: 1.84, d: 0.96, h: 0.86, variants: 2,
+  build: function (F) {
+    const dk = F.col('timberRoseDark'), cu = F.col('copperWarm'), br = F.col('brass'), lac = F.col('lacquerRed');
+    F.box(0, 0, 0, 1.84, 0.08, 0.96, 0, dk, 'wood');
+    for (const sx of [-0.74, 0.74]) for (const sz of [-0.36, 0.36])
+      F.lathe(sx, 0.08, sz, [[0, 0], [0.075, 0], [0.05, 0.04], [0.07, 0.08], [0, 0.08]], 0, br, 'metal', { nu: 12 });
+    F.box(0, 0.16, 0, 1.72, 0.07, 0.86, 0, lac, 'lacquer');
+    for (const sx of [-0.78, 0.78]) F.box(sx, 0.23, 0, 0.14, 0.46, 0.84, 0, cu, 'metal');
+    for (const sz of [-0.36, 0.36]) F.box(0, 0.23, sz, 1.42, 0.46, 0.12, 0, cu, 'metal');
+    for (const sx of [-0.80, 0.80]) F.box(sx, 0.69, 0, 0.18, 0.045, 0.88, 0, br, 'metal');
+    for (const sz of [-0.38, 0.38]) F.box(0, 0.69, sz, 1.42, 0.045, 0.16, 0, br, 'metal');
+    F.box(0, 0.56, 0, 1.40, 0.035, 0.60, 0, F.col('water'), 'glass');
+    F.tube([[0, 0.735, -0.38], [0, 0.84, -0.32], [0, 0.77, -0.22]], 0.020, br, 'metal', { seg: 8 });
+    const cLac = F.css(lac), cBr = F.css(br);
+    F.decal(0, 0.44, 0.422, 1.12, 0.22, 0, 'xanadu-bath-tub-wheel', function (g, W, H) {
+      g.fillStyle = cLac; g.fillRect(0, 0, W, H);
+      g.strokeStyle = cBr; g.lineWidth = 3; g.strokeRect(4, 4, W - 8, H - 8);
+      g.beginPath(); g.arc(W * 0.5, H * 0.5, H * 0.28, 0, Math.PI * 2); g.stroke();
+      for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; g.beginPath(); g.moveTo(W * 0.5, H * 0.5); g.lineTo(W * 0.5 + Math.cos(a) * H * 0.28, H * 0.5 + Math.sin(a) * H * 0.28); g.stroke(); }
+    }, 'lacquer');
+    F.pillow(0.76, 0.755, 0.16, 0.22, 0.05, 0.34, 0, F.col(F.variant ? 'clothSaffron' : 'clothMaroon'), 'cloth', { side: 0.4 });
+  }
+});
+FURN({
+  key: 'xanadu_bath_lacquer_privy', name: 'Lacquered rosewood privy box with celadon chute and brass lid',
+  culture: 'xanadu', tier: 'common', type: 'vessel', role: 'toilet', setting: 'indoor',
+  rooms: ['bath'], anchor: 'wall', clearance: { front: 0.7 },
+  materials: ['timber', 'lacquer', 'ceramic', 'metal'], w: 0.68, d: 0.66, h: 1.04, variants: 1,
+  build: function (F) {
+    const dk = F.col('timberRoseDark'), lac = F.col('lacquerRed'), cel = F.col('clayCeladon'), br = F.col('brass');
+    F.box(0, 0, -0.29, 0.66, 1.02, 0.08, 0, dk, 'wood');
+    F.box(0, 0, 0.02, 0.62, 0.42, 0.54, 0, lac, 'lacquer');
+    F.box(0, 0.42, 0.02, 0.66, 0.04, 0.58, 0, dk, 'wood');
+    F.lathe(0, 0.46, 0.04, [[0, 0], [0.18, 0], [0.19, 0.03], [0.14, 0.03], [0.13, 0.008], [0, 0.008]], 0, cel, 'ceramic', { nu: 16 });
+    F.cyl(0, 0.66, -0.22, 0.18, 0.025, Math.PI * 0.5, dk, 'wood');
+    F.ball(0, 0.90, -0.24, 0.022, br, 'metal');
+  }
+});
+FURN({
+  key: 'xanadu_bath_celadon_basin', name: 'Carved rosewood washstand with celadon lotus basin and copper ewer',
+  culture: 'xanadu', tier: 'common', type: 'vessel', role: 'washbasin', setting: 'indoor',
+  rooms: ['bath', 'bedroom'], anchor: 'wall', clearance: { front: 0.7 },
+  materials: ['timber', 'ceramic', 'metal', 'glass', 'cloth'], w: 0.84, d: 0.58, h: 1.44, variants: 2,
+  build: function (F) {
+    const dk = F.col('timberRoseDark'), wd = F.col('timberRose'), cel = F.col('clayCeladon'), cu = F.col('copperWarm'), br = F.col('brass');
+    F.box(0, 0, -0.25, 0.80, 1.36, 0.08, 0, dk, 'wood');
+    for (const sx of [-0.34, 0.34]) for (const sz of [-0.18, 0.22]) F.cyl(sx, 0, sz, 0.03, 0.74, 0, dk, 'wood');
+    F.box(0, 0.74, 0.02, 0.80, 0.05, 0.50, 0, wd, 'wood');
+    F.box(0, 0.24, 0.02, 0.72, 0.03, 0.42, 0, dk, 'wood');
+    F.lathe(-0.08, 0.79, 0.03, [[0, 0], [0.12, 0], [0.21, 0.08], [0.22, 0.12], [0.195, 0.12], [0.17, 0.07], [0.10, 0.015], [0, 0.015]], 0, cel, 'ceramic', { nu: 18 });
+    F.cyl(-0.08, 0.86, 0.03, 0.16, 0.015, 0, F.col('water'), 'glass');
+    F.lathe(0.24, 0.79, -0.02, [[0, 0], [0.055, 0], [0.08, 0.08], [0.045, 0.18], [0.055, 0.22], [0, 0.225]], 0, cu, 'metal', { nu: 14 });
+    F.cyl(0, 1.12, -0.205, 0.19, 0.018, 0, br, 'metal');
+    F.rod(0.38, 0.68, -0.18, 0.38, 0.68, 0.20, 0.010, br, 'metal');
+    F.box(0.38, 0.44, 0.02, 0.04, 0.24, 0.24, 0, F.col(F.variant ? 'silkCream' : 'clothSaffron'), 'cloth');
+  }
+});
+FURN({
+  key: 'xanadu_bath_rosewood_bench', name: 'Lacquered rosewood bath bench with saffron felt pad',
+  culture: 'xanadu', tier: 'common', type: 'bench', setting: 'indoor',
+  rooms: ['bath', 'antechamber'], anchor: 'floor', clearance: { front: 0.6 },
+  materials: ['timber', 'lacquer', 'cloth', 'metal'], w: 1.36, d: 0.46, h: 0.50, variants: 2,
+  build: function (F) {
+    const dk = F.col('timberRoseDark'), lac = F.col('lacquerRed'), br = F.col('brass');
+    for (const sx of [-0.54, 0.54]) for (const sz of [-0.16, 0.16])
+      F.lathe(sx, 0, sz, [[0, 0], [0.045, 0], [0.032, 0.18], [0.042, 0.38], [0, 0.38]], 0, dk, 'wood', { nu: 10 });
+    F.box(0, 0.38, 0, 1.36, 0.06, 0.46, 0, lac, 'lacquer');
+    for (const sx of [-0.64, 0.64]) F.ball(sx, 0.41, 0.23, 0.016, br, 'metal');
+    F.pillow(0, 0.47, 0, 1.16, 0.05, 0.36, 0, F.col(F.variant ? 'clothMaroon' : 'clothSaffron'), 'cloth', { side: 0.4 });
   }
 });
