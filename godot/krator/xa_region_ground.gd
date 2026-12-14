@@ -1355,6 +1355,28 @@ const DAM_D0 := -40.0                 # the dam's reach along w where it meets t
 const DAM_D1 := 130.0                 # (its downstream toe, page 160 x 0.7, a margin)
 const DAM_IN_LEAN := 200.0            # away from the dam the walls lay back over this
 const DAM_IN_RUN := 150.0             # to this run (the fill's rise over the floor's edge; past the block's ends the same)
+## THE WALLS' FOOT ON THE GRID (the gorge-floor shot, 2026-12-14: a sawtooth where the floor met the walls). The ground is drawn
+## on a 4 m grid that runs oblique to the dam's frame, so a crease or a step along the floor's edge (|u| DAM_UI) is drawn as teeth
+## a cell long: the wall's cone turned from the floor to its slope in one crease (teeth of about slope x 2 m), and the fill's rise
+## to the rim, a lerp of a sheer step and its ramp, kept a sheer part (309 m x (1 - lay)) for 200 m past the dam's toe (225 m in
+## one cell 70 m out). Now the cone rounds its foot over DAM_FILLET, or DAM_FILLET_K x its slope where steeper (a parabola, the floor unchanged inside DAM_UI), and the
+## fill's run grows from DAM_RUN_MIN at the dam's toe (its ends hide the sheer rise there) by DAM_RUN_K a metre down the gorge,
+## to DAM_IN_RUN, so no step stands on the gorge's floor (above the dam the reservoir stands at the walls, as it was)
+const DAM_FILLET := 16.0
+const DAM_FILLET_K := 5.5             # a steeper wall rounds over more (the bend in 4 m about 16 x slope / fillet, under 3 m)
+const DAM_BRINK := 24.0               # the wall's brink, where its cut meets the drawn ground, rounded by a smooth minimum over
+                                      # this (one crease there cast a sawtooth shadow down the wall once the fill laid back)
+const DAM_RUN_MIN := 1.0
+const DAM_RUN_K := 2.0
+
+
+## the wall's run x metres past the floor's edge, its foot rounded over `fil` (0 inside the edge)
+static func _dam_foot(x: float, fil: float) -> float:
+	if x <= 0.0:
+		return 0.0
+	if x < fil:
+		return x * x / (2.0 * fil)
+	return x - fil * 0.5
 var dam := {}                         # {c: the axis (scene), d: the river's way (unit), n: across, b: the foot, box: Rect2}
 var terrace := {}                     # Theodiga's crest terrace: {y: its floor, box: Rect2} (set_theodiga_terrace)
 
@@ -1768,7 +1790,9 @@ func dam_h(x: float, z: float, h: float) -> float:
 	var lay := smoothstep(0.0, DAM_IN_LEAN, maxf(maxf(DAM_D0 - q.y, q.y - DAM_D1), 0.0))
 	var inv_in := lerpf(1.0 / DAM_WALL, 1.0 / (DAM_CH * DAM_S / DAM_IN_RUN), lay)
 	var wall := 1.0 / lerpf(inv_in, 1.0 / DAM_OPEN_WALL, smoothstep(0.0, DAM_LEAN, s))
-	var g := minf(h, lerpf(h, b + maxf(au - DAM_UI, 0.0) * wall, 1.0 - f))
+	var cw := lerpf(h, b + _dam_foot(au - DAM_UI, maxf(DAM_FILLET, DAM_FILLET_K * wall)) * wall, 1.0 - f)
+	var hb := clampf(0.5 + 0.5 * (h - cw) / DAM_BRINK, 0.0, 1.0)
+	var g := minf(minf(h, cw), lerpf(h, cw, hb) - DAM_BRINK * hb * (1.0 - hb))
 	# the page's floor is the ground: where the drawn bed dips under the foot (the reach's -660 near the downstream end) it is
 	# set to the foot, so the floor never stands over air
 	if au <= DAM_UI and t > 0.0:
@@ -1782,7 +1806,16 @@ func dam_h(x: float, z: float, h: float) -> float:
 		# past the block's ends no face stands at DAM_UI to hide the fill's edge: there it rises from the floor's edge over 150 m
 		# (eased in over DAM_FILL_IN: the faces' line goes on as a wall that lays back; at 20 m it dropped 200 m in 20 m)
 		# and inside it away from the dam (THE WALLS LAY BACK): at the dam the rim at DAM_UI (its ends in the walls)
-		e *= lerpf(1.0, smoothstep(DAM_UI, DAM_UI + DAM_IN_RUN, au), maxf(lay, smoothstep(0.0, DAM_FILL_IN, s)))
+		# (the run, not the rise, eased: a lerp of the sheer step and the ramp left a sheer part standing in the open; THE WALLS'
+		# FOOT ON THE GRID)
+		# (below the dam only: above it the reservoir stands at the walls, and the crest terrace's floor is the fill's at the
+		# abutment, so there the rise is the lerp as it was)
+		if q.y > DAM_D1:
+			var run := minf(DAM_IN_RUN, DAM_RUN_MIN + DAM_RUN_K * (q.y - DAM_D1))
+			run = maxf(run, lerpf(DAM_RUN_MIN, DAM_IN_RUN, smoothstep(0.0, DAM_FILL_IN, s)))
+			e *= smoothstep(DAM_UI, DAM_UI + run, au)
+		else:
+			e *= lerpf(1.0, smoothstep(DAM_UI, DAM_UI + DAM_IN_RUN, au), maxf(lay, smoothstep(0.0, DAM_FILL_IN, s)))
 		g = maxf(g, lerpf(g, rim, e * tf))
 	return g
 

@@ -22,6 +22,8 @@ extends SceneTree
 const XaDam := preload("res://xanadu/xa_dam.gd")
 const XaRegion := preload("res://krator/xa_region_ground.gd")
 const XaTheodiga := preload("res://xanadu/xa_theodiga.gd")
+const BEND_MAX := 4.5                 # the walls' foot: the most its slope bends in 4 m (m), below the dam (the 4 m grid draws a crease as
+                                      # teeth: 280 m before the fillet; at 4.1 the RTX shot of the gorge floor reads smooth, 2026-12-14)
 
 var scene: Node3D = null
 var fails := 0
@@ -152,6 +154,36 @@ func _process(_dt: float) -> bool:
 				steep_away = maxf(steep_away, stl)
 	ok("the walls lay back away from the dam (250 m up and down the canyon: steepest under 6 m/m)", steep_away < 6.0, "%.1f m/m" % steep_away)
 	ok("  negative: where the dam meets them they stand sheer", steep_at > 15.0, "%.1f m/m" % steep_at)
+
+	# THE WALLS' FOOT ON THE GRID (krator/xa_region_ground.gd, the 2026-12-14 gorge-floor shot's sawtooth): the ground is drawn on a
+	# 4 m grid oblique to the dam's frame, so a crease or a step along the floor's edge is drawn as teeth. On the gorge's floor below
+	# the dam, from 80 m past its toe (the fill's run full there) to the block's end (past it the cut eases into the drawn V: the
+	# check below), both walls (above the dam the reservoir stands at them), the slope across the foot (the floor's edge to 48 m up
+	# the wall; its brink, where the cut meets the drawn plateau, is a cliff's own edge) bends at most BEND_MAX in 4 m
+	# (|h(u+4) - 2h(u) + h(u-4)|);
+	# negative: where the dam meets the walls (the fill's rise sheer behind its ends) the same measure finds the step
+	var bend_away := 0.0
+	var bend_at := 0.0
+	var bend_where := ""
+	var w_list: Array = [0.5 * (XaRegion.DAM_D0 + XaRegion.DAM_D1)]
+	for k in range(80, int(XaRegion.DAM_W1 - XaRegion.DAM_D1) + 1, 15):
+		w_list.append(XaRegion.DAM_D1 + float(k))
+	for wb: float in w_list:
+		for sgb: float in [-1.0, 1.0]:
+			for ub in range(int(XaRegion.DAM_UI) - 12, int(XaRegion.DAM_UI) + 48, 2):
+				var hh: Array = []
+				for o: float in [-4.0, 0.0, 4.0]:
+					var pp := c + n * (sgb * (float(ub) + o)) + d * wb
+					hh.append(float(region.call("height_at", pp.x, pp.y)))
+				var bend := absf(float(hh[2]) - 2.0 * float(hh[1]) + float(hh[0]))
+				if wb == w_list[0]:
+					bend_at = maxf(bend_at, bend)
+				elif bend > bend_away:
+					bend_away = bend
+					bend_where = "w %+d u %d" % [int(wb), int(sgb * ub)]
+	ok("the walls' foot bends gently on the grid (80 m below the dam to the block's end: at most %.1f m in 4 m)" % BEND_MAX, bend_away <= BEND_MAX,
+		"%.2f m at %s" % [bend_away, bend_where])
+	ok("  negative: where the dam meets the walls the step is found", bend_at > 50.0, "%.1f m" % bend_at)
 
 	# the cut only cuts
 	var over := 0
