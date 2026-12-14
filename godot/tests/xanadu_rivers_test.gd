@@ -59,6 +59,34 @@ func walk(region: RefCounted, pts: Array) -> Array:
 	return out
 
 
+## [bed points whose ground a town cut moves over 5 cm from the world's own, bed points inside a cut's box]
+func town_beds(region: RefCounted, rivers: Array) -> Vector2i:
+	var tc: Array = region.get("town_cuts")
+	var moved := 0
+	var nb := 0
+	for S_v: Variant in rivers:
+		for w_v: Variant in walk(region, (S_v as Dictionary)["pts"]):
+			var w: Array = w_v
+			if bool(w[4]):
+				continue
+			var p := Vector2(float(w[0]), float(w[1]))
+			var under := false
+			for r_v: Variant in tc:
+				if ((r_v as Dictionary)["box"] as Rect2).has_point(p):
+					under = true
+					break
+			if not under or not bool(region.call("river_in_bed", p.x, p.y)):
+				continue
+			var t: float = region.call("height_at", p.x, p.y)
+			region.set("town_cuts", [])
+			var v: float = region.call("height_at", p.x, p.y)
+			region.set("town_cuts", tc)
+			nb += 1
+			if absf(t - v) > 0.05:
+				moved += 1
+	return Vector2i(moved, nb)
+
+
 ## the most the water climbs over the lowest it already reached (a run restarts after a cut)
 func climb(H: PackedFloat32Array, C: Array, rev: bool) -> Vector2:
 	var lo := INF
@@ -190,6 +218,15 @@ func _process(_dt: float) -> bool:
 			bad_cut.append("%s %.0f%% (from %s, ends %s)" % [S["id"], fc * 100.0, str(S["pts"][0]), str((region.get("riv_ends") as Dictionary).get(str(S["id"]), {}))])
 	ok("downhill: no river's water climbs over %.1f m from source to mouth" % CLIMB_MAX, bad_climb.is_empty(), ", ".join(bad_climb))
 	ok("  negative: walked mouth to source, every river falling over 20 m climbs at least %.1f m" % worst_rev, worst_rev > 5.0)
+	# THE TOWNS' CUTS KEEP THE BEDS (krator/xa_region_ground.gd _carve_h): a lake town's or a site's page ground, cut into the
+	# world's last, lay over the rivers' beds (xd.river.0 climbing 1.97 m by Lake Erehwon, xd.river.9 out of a 2 m pit): on every
+	# river's bed under a cut the ground is the world's own (within 5 cm); negative: with the beds not kept, the cuts move them
+	var tb := town_beds(region, rivers)
+	ok("the towns' cuts keep the rivers' beds (%d bed points under a cut)" % tb.y, tb.y > 0 and tb.x == 0, "%d moved" % tb.x)
+	region.set("town_keep_beds", false)
+	var tbn := town_beds(region, rivers)
+	region.set("town_keep_beds", true)
+	ok("  negative: with the beds not kept the cuts move them", tbn.x >= 10, "%d of %d moved" % [tbn.x, tbn.y])
 	# THE ENDS (the owner, 2026-12-08: "make sure all rivers reach their destination / origin completely ... esp alph at lake
 	# erehwon"): every mouth in water, on another river or in its own pond; the Ālph's source out in Lake Erehwon's water
 	var ends: Dictionary = region.get("riv_ends")

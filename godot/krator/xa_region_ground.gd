@@ -337,6 +337,7 @@ func set_carve(c: Vector2, r: float) -> void:
 ## mount; read on the chunk workers (the records never change after)
 const XsLakeMount := preload("res://xsphere/xs_lake_mount.gd")
 var town_cuts: Array = []
+var town_keep_beds := true            # (the rivers test's negative turns it off: the cuts then lie over the beds)
 
 
 func set_town_cuts(recs: Array) -> void:
@@ -402,7 +403,19 @@ func _carve_box(x0: float, z0: float, x1: float, z1: float) -> bool:
 ## then the town cut), so a town's page ground lies over every one of them and eases into what they made at its rim
 func _carve_h(x: float, z: float, h: float, lv: int) -> float:
 	var v := _carve_h_world(x, z, h, lv)
-	return _town_cut_h(x, z, v) if not town_cuts.is_empty() else v
+	if town_cuts.is_empty():
+		return v
+	var t := _town_cut_h(x, z, v)
+	# the rivers run through a town's ground: where its page's ground lies over a river's bed (the page's own was fitted to the
+	# ground before carve_rivers cut it) the channel is cut again (its bed and its banks at their grade), never filled. A town
+	# cut laid over the beds left xd.river.0 climbing 1.97 m by Lake Erehwon, xd.river.9 0.73 m, xd.river.7 90% channelled
+	if riv_on and town_keep_beds and t != v:
+		# the bed itself and its lower bank (within RIV_BED_KEEP of a river's line) is the world's, raised or dug (a cut's pit there left xd.river.9
+		# climbing 0.73 m out of it); its banks are cut through the town's ground at their grade, never filled
+		if river_in_bed(x, z):
+			return v
+		t = minf(t, river_h(x, z, t))
+	return t
 
 
 func _carve_h_world(x: float, z: float, h: float, lv: int) -> float:
@@ -1137,6 +1150,31 @@ func river_h(x: float, z: float, h: float) -> float:
 		var fade := RIV_FADE + RIV_FADE_K * (reach - RIV_HALF - 40.0 - RIV_FADE) / (1.0 / RIV_GRADE + RIV_FADE_K)
 		h = minf(h, lerpf(minf(h0, cone), h0, smoothstep(reach - fade, reach, d)))
 	return h
+
+
+## whether (x, z) lies on a river's bed or its lower bank: within RIV_BED_KEEP of the line of a segment river_h cuts there
+## (pure). Wider than RIV_HALF: carve_rivers' lines are the streams' smoothed, a few metres off the drawn line in places
+const RIV_BED_KEEP := 10.0
+func river_in_bed(x: float, z: float) -> bool:
+	var lst: Variant = riv_grid.get(floori(x / RIV_CELL) * 65536 + floori(z / RIV_CELL))
+	if lst == null:
+		return false
+	if not dam.is_empty() and _in_dam_block(x, z):
+		return false
+	for si in (lst as PackedInt32Array):
+		var o := si * 7
+		var ax := riv_seg[o]
+		var az := riv_seg[o + 1]
+		var dx := riv_seg[o + 2] - ax
+		var dz := riv_seg[o + 3] - az
+		var t := clampf(((x - ax) * dx + (z - az) * dz) / maxf(dx * dx + dz * dz, 1e-6), 0.0, 1.0)
+		var px := ax + dx * t - x
+		var pz := az + dz * t - z
+		if px * px + pz * pz < RIV_BED_KEEP * RIV_BED_KEEP:
+			if not steps.is_empty() and _behind_step(x, z, lerpf(riv_seg[o + 4], riv_seg[o + 5], t)):
+				continue
+			return true
+	return false
 
 
 ## ABORA'S TRAIL (the owner, 2026-12-08: "a single winding, scenic trail to the top"). One footpath from the shore on
