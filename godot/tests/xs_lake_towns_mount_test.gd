@@ -4,8 +4,8 @@ extends SceneTree
 ## Needs the drawn bake (godot/data/xanadu-drawn; --sphere: xs01's godot/data/xanadu-ground) and the lake pack
 ## (godot/data/xanadu-lake/kits), both git-ignored: hard-link them. For every lake town of the table, each check with a negative:
 ##   - it is mounted when it is fitted to this world's ground (towns.json frame.fit), its cut set; the others named, left out;
-##   - THE WORKER: nothing starts with the eye past mount_r; within it the town builds on a worker and is added whole, under the
-##     anchor; past drop_r it is dropped;
+##   - THE WORKER: nothing starts with the eye past mount_r; within it the town builds on a worker and is added under the anchor a few parts a frame
+##     (the staged add); past drop_r it is dropped;
 ##   - every lot of the page drawn from its exact pack entry (no massing box), its colliders and its ways;
 ##   - THE SEAT: the world's ground under each lot is the page's (the cut: within CUT_TOL at its middle), its floor within
 ##     FLOOR_TOL of it or on its plinth;
@@ -146,8 +146,12 @@ func _process(_dt: float) -> bool:
 				return false
 			var nd: Node3D = T["node"]
 			var bms := int(((mount.get("stats") as Dictionary)["build_ms"] as Dictionary).get(key, -1))
-			ok("%s: the worker's town added whole under the anchor, %d ms after the eye reached mount_r (the pack warm: under %d ms)" % [key, bms, BUILD_MS_MAX],
+			ok("%s: the worker's town added under the anchor, %d ms after the eye reached mount_r (the pack warm: under %d ms)" % [key, bms, BUILD_MS_MAX],
 				nd != null and nd.get_parent() == holder and bms >= 0 and bms < BUILD_MS_MAX, "%d ms" % bms)
+			# the staged add: the parts went in over frames, none of them all at once (xs_lake_towns_mount.gd, THE STAGED ADD)
+			var sg: Dictionary = ((mount.get("stats") as Dictionary).get("stage", {}) as Dictionary).get(key, {})
+			ok("%s: the town added in stages (%d parts over %d frames)" % [key, int(sg.get("parts", 0)), int(sg.get("frames", 0))],
+				int(sg.get("parts", 0)) > 0 and int(sg.get("frames", 0)) > 1, str(sg))
 			if nd == null:
 				cur += 1
 				phase = 0
@@ -177,8 +181,44 @@ func _check_town(T: Dictionary) -> void:
 	var lots: Array = t["lots"]
 	ok("%s: every lot of the page drawn from its pack entry (%d lots, %d massing)" % [key, lots.size(), int(st.get("massing_lots", -1))],
 		int(st.get("lots_placed", 0)) == lots.size() and int(st.get("massing_lots", 1)) == 0, str(st))
-	ok("%s: its colliders and its ways (%d strips of %d ways)" % [key, int(st.get("street_strips", 0)), (t.get("ways", []) as Array).size()],
-		int(st.get("box_colliders", 0)) == lots.size() and int(st.get("street_strips", 0)) == (t.get("ways", []) as Array).size(), str(st))
+	# a collider on every lot but the walk-through ones (box_colliders counts shapes: a hollow room's walls are many)
+	var solid_want := 0
+	for L_v: Variant in lots:
+		if not bool((L_v as Dictionary).get("walk_through", false)):
+			solid_want += 1
+	ok("%s: its colliders and its ways (%d of %d solid lots hold a collider, %d shapes; %d strips of %d ways)" % [key, int(st.get("solid_lots", 0)), solid_want,
+		int(st.get("box_colliders", 0)), int(st.get("street_strips", 0)), (t.get("ways", []) as Array).size()],
+		int(st.get("solid_lots", 0)) >= solid_want and int(st.get("solid_lots", 0)) <= lots.size() and int(st.get("box_colliders", 0)) >= solid_want
+			and int(st.get("street_strips", 0)) == (t.get("ways", []) as Array).size(), str(st))
+	# THE STAGED ADD's shapes: every shape queued on a shape body (xanadu/xa_shape_body.gd, split into cell bodies) is on the
+	# physics server once the town is in, none left queued, and every cell body at its town body's origin
+	var on_server := func(n: Node) -> Array:
+		var out: Array = []
+		var queued := 0
+		var kept := 0
+		var stack: Array = [n]
+		while not stack.is_empty():
+			var c: Node = stack.pop_back()
+			stack.append_array(c.get_children())
+			if not (c is StaticBody3D and "pending" in c and "kept" in c):
+				continue
+			queued += int(c.get("shape_count"))
+			kept += (c.get("kept") as Array).size()
+			if not (c.get("pending") as Array).is_empty():
+				out.append("%s: %d shapes still queued" % [c.name, (c.get("pending") as Array).size()])
+			elif c.is_inside_tree() and PhysicsServer3D.body_get_shape_count((c as StaticBody3D).get_rid()) < (c.get("kept") as Array).size():
+				out.append("%s: %d on the server of %d" % [c.name, PhysicsServer3D.body_get_shape_count((c as StaticBody3D).get_rid()), (c.get("kept") as Array).size()])
+			if c.get_parent() is StaticBody3D and "pending" in c.get_parent() and not (c as Node3D).transform.is_equal_approx(Transform3D.IDENTITY):
+				out.append("%s: off its body's origin" % c.name)
+		if kept != queued:
+			out.append("%d shapes on the server of %d queued" % [kept, queued])
+		return out
+	var sv: Array = on_server.call(nd)
+	ok("%s: every queued shape on the physics server (the cell bodies at their body's origin)" % key, sv.is_empty(), str(sv.slice(0, 3)))
+	var stray: StaticBody3D = (load("res://xanadu/xa_shape_body.gd") as GDScript).new()
+	stray.call("queue_shape", BoxShape3D.new(), Transform3D.IDENTITY)
+	neg("%s: ...its negative: a shape body never added is caught" % key, func(n: Node) -> bool: return (on_server.call(n) as Array).is_empty(), stray, Node3D.new())
+	stray.free()
 	var H := func(x: float, z: float) -> float:
 		var s := xf * Vector3(x, 0.0, z)
 		return float(region.call("height_at", s.x, s.z))

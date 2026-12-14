@@ -5,8 +5,9 @@ extends GLTFDocumentExtension
 ## settlement uses a few hundred. GLTFDocument decodes every mesh's vertex data while parsing, before anything can prune the
 ## state, so the open world spent ~4 minutes and a ~3 GB heap spike parsing packs it then threw mostly away. When a load sets
 ## the state's additional data "krator_keep_nodes" (a Dictionary of proto node names), this preflight (run on the parsed JSON
-## before the nodes and meshes are parsed) keeps only those root children and empties every other mesh's primitives, so
-## their accessors are never decoded. Loads that do not set it are untouched.
+## before the nodes and meshes are parsed) keeps only those root children and drops every other mesh from the meshes array
+## (the nodes' mesh indices remapped), so their accessors are never decoded nor their entries parsed. Loads that do not
+## set it are untouched.
 
 const KEY := &"krator_keep_nodes"
 
@@ -16,6 +17,7 @@ func _import_preflight(state: GLTFState, _extensions: PackedStringArray) -> Erro
 	if not (keep is Dictionary) or (keep as Dictionary).is_empty():
 		return OK
 	var want: Dictionary = keep
+	var t0 := Time.get_ticks_usec()
 	var j: Dictionary = state.json
 	var nodes: Array = j.get("nodes", [])
 	var scenes: Array = j.get("scenes", [])
@@ -50,11 +52,27 @@ func _import_preflight(state: GLTFState, _extensions: PackedStringArray) -> Erro
 				used_mesh[int(nd["mesh"])] = true
 			for cc: Variant in (nd.get("children", []) as Array):
 				stack.append(int(cc))
+	# the meshes nobody asked for taken out of the array, the nodes' indices remapped (perf, 2026-12-14): emptying their
+	# primitives skipped the vertex decode, but GLTFDocument still parsed every mesh entry, and xanadu.glb's 9,220 empty
+	# meshes alone cost 10-16 s of its parse (the pack read and its JSON ~4 s)
 	var meshes: Array = j.get("meshes", [])
-	var emptied := 0
+	var emptied := meshes.size() - used_mesh.size()
+	var remap := {}
+	var compact: Array = []
 	for i in meshes.size():
-		if not used_mesh.has(i):
-			(meshes[i] as Dictionary)["primitives"] = []
-			emptied += 1
-	state.set_additional_data(&"krator_keep_stats", {"kept_protos": kept, "meshes_kept": used_mesh.size(), "meshes_skipped": emptied})
+		if used_mesh.has(i):
+			remap[i] = compact.size()
+			compact.append(meshes[i])
+	for n_v: Variant in nodes:
+		var nd: Dictionary = n_v
+		if nd.has("mesh"):
+			var mi := int(nd["mesh"])
+			if remap.has(mi):
+				nd["mesh"] = remap[mi]
+			else:
+				nd.erase("mesh")
+				nd.erase("weights")
+	j["meshes"] = compact
+	state.set_additional_data(&"krator_keep_stats", {"kept_protos": kept, "meshes_kept": used_mesh.size(), "meshes_skipped": emptied,
+		"preflight_ms": (Time.get_ticks_usec() - t0) / 1000})
 	return OK

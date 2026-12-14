@@ -27,6 +27,15 @@ const WAY_PAD := 1.0        # and either side of a way's carriageway
 ## starts on the worker when the eye comes within WARM_K x a town's mount_r, so the town is built in a second when it reaches
 ## mount_r. Kept across towns and drops (one parse a session)
 const WARM_K := 2.5
+## THE STAGED ADD (perf, 2026-12-14): a finished town was added whole under the anchor in one frame: its thousands of
+## building and furniture MultiMeshes entering the render server and its 10,000 to 51,000 wall, floor and furniture shapes
+## going onto the physics server at once (fps fell to ~2 as the towns popped in; Sanles-Si's add, 23,710 shapes, was a
+## 156 ms frame on the RTX, staged its worst frame 33 ms). Now the bare town node goes in first and its parts
+## follow a few at a time, STAGE_MS of main thread a frame: the MultiMeshes and meshes one node at a time, the queued shapes
+## (xanadu/xa_shape_body.gd) split into one body a STAGE_CELL_M cell, a body at a time. The town counts as mounted (its
+## node set) when the last part is in. mount_now (a shot's jump, a test) still adds a town whole.
+const STAGE_MS := 4.0
+const STAGE_CELL_M := 32.0
 
 var region: RefCounted = null
 var holder: Node3D = null            # the anchor: the scene frame
@@ -40,6 +49,7 @@ var _city: KratorMultikitCity = null
 var _task := -1
 var _warm_failed := false
 var _job: Dictionary = {}
+var _stage: Dictionary = {}          # the town being added over frames: {T, node, q: [[parent, child]], i, job, t0, frames, max_us}
 
 
 ## the towns of `table` (xanadu_open.towns_table: rows with sx, sz) fitted to `fit`; their cuts set and keep-outs binned
@@ -153,18 +163,29 @@ func update(cam_global: Vector3) -> void:
 			(T["node"] as Node).queue_free()
 			T["node"] = null
 			stats["dropped"] += 1
+	if not _stage.is_empty():
+		var ST: Dictionary = _stage["T"]
+		if _centre_global(ST).distance_to(cam_global) > float(ST["drop_r"]):
+			_stage_cancel()
+			stats["dropped"] += 1
+		else:
+			_stage_step(STAGE_MS)
+			if not _stage.is_empty():
+				return
 	if _task >= 0:
 		if not WorkerThreadPool.is_task_completed(_task):
 			return
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
 		_finish()
+		if not _stage.is_empty():
+			return
 	var best: Dictionary = {}
 	var bd := INF
 	for T_v: Variant in towns:
 		var T: Dictionary = T_v
 		var d := _centre_global(T).distance_to(cam_global)
-		if T["node"] == null and not bool(T["failed"]) and d < float(T["mount_r"]) and d < bd:
+		if T["node"] == null and not bool(T["failed"]) and not T.has("staging") and d < float(T["mount_r"]) and d < bd:
 			bd = d
 			best = T
 	if not auto:
@@ -179,6 +200,7 @@ func update(cam_global: Vector3) -> void:
 	if best.is_empty():
 		return
 	_job = _new_job(best)
+	_job["staged"] = true
 	_task = WorkerThreadPool.add_task(_build.bind(_job), false, "lake town %s" % best["key"])
 
 
@@ -188,6 +210,8 @@ func mount_now(key: String = "", at := Vector3.INF) -> int:
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
 		_finish()
+	if not _stage.is_empty():
+		_stage_step(-1.0)
 	var n := 0
 	for T_v: Variant in towns:
 		var T: Dictionary = T_v
@@ -199,13 +223,13 @@ func mount_now(key: String = "", at := Vector3.INF) -> int:
 			continue
 		_job = _new_job(T)
 		_build(_job)
-		_finish()
+		_finish(true)
 		n += 1
 	return n
 
 
 func is_busy() -> bool:
-	return _task >= 0
+	return _task >= 0 or not _stage.is_empty()
 
 
 func node_of(key: String) -> Node3D:
@@ -237,9 +261,19 @@ func _build(J: Dictionary) -> void:
 	var ways: Array = t.get("ways", []) as Array
 	_ensure_city()
 	var nd: Node3D = J["node"]
+	var t0 := Time.get_ticks_msec()
 	var st: Dictionary = XsLakeTownBuild.build_buildings(nd, lots, _city, J["height"], ways)
+	var t1 := Time.get_ticks_msec()
 	st["street_strips"] = XsLakeTownBuild.build_ways(nd, ways, J["height"], lots)
 	st["page_lots"] = lots.size()
+	var t2 := Time.get_ticks_msec()
+	# the staged add's queue made here, off the main thread (the town is not in the tree yet): 90 ms on the main thread
+	if bool(J.get("staged", false)):
+		var q: Array = []
+		_strip(nd, q)
+		J["q"] = q
+	st["worker_ms"] = {"buildings": t1 - t0, "ways": t2 - t1, "stage_queue": Time.get_ticks_msec() - t2,
+		"from_job": t0 - int(J["t0"])}
 	J["stats"] = st
 
 
@@ -260,7 +294,8 @@ func _warm(J: Dictionary) -> void:
 	J["ok"] = _city != null and not _city.loaded_kits.is_empty()
 
 
-func _finish() -> void:
+## `whole`: add the town in this frame (mount_now), else stage it over frames
+func _finish(whole := false) -> void:
 	if _job.is_empty():
 		return
 	if _job.has("warm"):
@@ -278,9 +313,90 @@ func _finish() -> void:
 		(_job["node"] as Node).free()
 		_job = {}
 		return
+	if not whole:
+		_stage_begin(T, _job)
+		_job = {}
+		return
 	T["node"] = _job["node"]
+	var ta := Time.get_ticks_usec()
 	holder.add_child(T["node"] as Node)
+	if not stats.has("add_ms"):
+		stats["add_ms"] = {}
+	(stats["add_ms"] as Dictionary)[T["key"]] = snappedf((Time.get_ticks_usec() - ta) / 1000.0, 0.1)
 	stats["mounted"] += 1
 	(stats["build_ms"] as Dictionary)[T["key"]] = Time.get_ticks_msec() - int(_job["t0"])
 	(stats["built"] as Dictionary)[T["key"]] = _job["stats"]
 	_job = {}
+
+
+## the town's parts taken off its node into a queue (parent first), its queued shapes split into cell bodies; the bare node
+## added under the anchor and the first STAGE_MS of parts with it
+func _stage_begin(T: Dictionary, J: Dictionary) -> void:
+	var nd: Node3D = J["node"]
+	var q: Array = J.get("q", [])
+	if not J.has("q"):
+		_strip(nd, q)
+	T["staging"] = true
+	_stage = {"T": T, "node": nd, "q": q, "i": 0, "job": J, "t0": Time.get_ticks_usec(), "frames": 0, "max_us": 0}
+	var ta := Time.get_ticks_usec()
+	holder.add_child(nd)
+	_stage["max_us"] = Time.get_ticks_usec() - ta
+	_stage_step(STAGE_MS)
+
+
+## a script-less node's children come off into the queue (each followed by its own parts); a node with a script keeps its
+## children (its _ready may look for them), a body keeps its shapes, and a shape body's queued shapes become cell bodies
+static func _strip(n: Node, q: Array) -> void:
+	var open := n.get_script() == null and not (n is CollisionObject3D)
+	for c: Node in n.get_children():
+		var cells: Array = []
+		if c.has_method("split"):
+			cells = c.call("split", STAGE_CELL_M)
+		if open:
+			n.remove_child(c)
+			q.append([n, c])
+			_strip(c, q)
+		for b_v: Variant in cells:
+			q.append([c, b_v])
+
+
+## parts added until `budget_ms` of this frame is spent (< 0: all of them); the town mounted when the last is in
+func _stage_step(budget_ms: float) -> void:
+	var q: Array = _stage["q"]
+	var i := int(_stage["i"])
+	var t0 := Time.get_ticks_usec()
+	while i < q.size():
+		var u: Array = q[i]
+		i += 1
+		(u[0] as Node).add_child(u[1] as Node)
+		if budget_ms >= 0.0 and Time.get_ticks_usec() - t0 > int(budget_ms * 1000.0):
+			break
+	_stage["i"] = i
+	_stage["frames"] = int(_stage["frames"]) + 1
+	_stage["max_us"] = maxi(int(_stage["max_us"]), Time.get_ticks_usec() - t0)
+	if i < q.size():
+		return
+	var T: Dictionary = _stage["T"]
+	var J: Dictionary = _stage["job"]
+	T.erase("staging")
+	T["node"] = _stage["node"]
+	stats["mounted"] += 1
+	(stats["build_ms"] as Dictionary)[T["key"]] = Time.get_ticks_msec() - int(J["t0"])
+	(stats["built"] as Dictionary)[T["key"]] = J["stats"]
+	if not stats.has("stage"):
+		stats["stage"] = {}
+	(stats["stage"] as Dictionary)[T["key"]] = {"parts": q.size(), "frames": int(_stage["frames"]),
+		"max_ms": snappedf(int(_stage["max_us"]) / 1000.0, 0.1), "ms": (Time.get_ticks_usec() - int(_stage["t0"])) / 1000}
+	_stage = {}
+
+
+## a town dropped before it was all in: the parts not yet added freed with it
+func _stage_cancel() -> void:
+	var q: Array = _stage["q"]
+	for k in range(int(_stage["i"]), q.size()):
+		var c: Node = (q[k] as Array)[1]
+		if is_instance_valid(c) and c.get_parent() == null:
+			c.free()
+	(_stage["node"] as Node).queue_free()
+	(_stage["T"] as Dictionary).erase("staging")
+	_stage = {}

@@ -112,6 +112,7 @@ static func new_city(kdir: String, lots: Array) -> KratorMultikitCity:
 ## the buildings (the city's plan), a box collider each, and the plinths down to `height` (the frame's ground): the stats
 static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCity, height: Callable, ways: Array = []) -> Dictionary:
 	var st := {}
+	var tb := Time.get_ticks_msec()
 	var city_root := city.build_plan({"lots": lots}, {})
 	city_root.name = "Buildings"
 	parent.add_child(city_root)
@@ -119,13 +120,20 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 	st["lots_placed"] = int(rep.get("standing_lots", 0))
 	st["massing_lots"] = int(rep.get("massing_lots", 0))
 	st["kit_lots"] = int(st["lots_placed"]) - int(st["massing_lots"])
+	var ms := {"plan": Time.get_ticks_msec() - tb}
+	tb = Time.get_ticks_msec()
 	# volumetric BoxShape3D colliders per building (XaShapeBody: the hollow rooms' thousands of walls go straight onto the
 	# physics server as the town enters the tree, not as CollisionShape3D nodes)
 	var body: StaticBody3D = XaShapeBody.new()
 	body.name = "TownColliders"
 	parent.add_child(body)
 	var nb := 0
+	var nb_at := 0
+	var solid := 0                # lots holding at least one shape (a hollow room's walls, a bridge's deck, a garden's court, a box)
 	for L_v: Variant in lots:
+		if nb > nb_at:
+			solid += 1
+		nb_at = nb
 		var L: Dictionary = L_v
 		var y0 := float(L.get("base", L["y"]))
 		var y1 := float(L["y"]) + float(L["h"])
@@ -260,7 +268,12 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 		cs.shape = bs
 		body.add_child(cs)
 		nb += 1
+	if nb > nb_at:
+		solid += 1
 	st["box_colliders"] = nb
+	st["solid_lots"] = solid
+	ms["colliders"] = Time.get_ticks_msec() - tb
+	tb = Time.get_ticks_msec()
 	# furnish hollow rooms & ground-floor shops/halls from the Xanadu furniture catalog (skipped only in lightweight bird's-eye mode)
 	if not city.birdseye_lightweight:
 		var furn_recs: Array = []
@@ -273,6 +286,8 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 			var fz := XaFurnish.new()
 			fz.draw(parent, furn_recs, "TownFurniture", false, 58.0)
 			st["furniture_pieces"] = int(fz.stats.get("pieces", 0))
+	ms["furniture"] = Time.get_ticks_msec() - tb
+	tb = Time.get_ticks_msec()
 	# the plinths and terraces: regular rows share continuous stepped lake-stone retaining walls crowned with flagstone coping,
 	# paved terrace decks, inter-bay connecting steps and wall-hugging access stairs (xs_lake_plinths.gd)
 	var pal := XaPbrMaterials.get_palette()
@@ -285,6 +300,8 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 	st["plinths"] = int(pl["n"])
 	st["terrace_stairs"] = int(pl.get("stairs", 0))
 	st["plinth_max_drop"] = snappedf(float(pl["max_drop"]), 0.1)
+	ms["plinths"] = Time.get_ticks_msec() - tb
+	st["build_ms"] = ms
 	return st
 
 

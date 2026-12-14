@@ -30,6 +30,7 @@ var protos := {}   # "<kitId>:<pieceKey>#<v>" -> { "surfaces": [{mesh, material,
 ## colour conversion are the costly part of a kit's load); empty, every prototype as before.
 var only_protos := {}
 var prune_stats := {}    # kit_id -> {kept, dropped}: proto subtrees generated vs skipped (_prune_unused_protos)
+var kit_ms := {}         # kit_id -> {phase: ms}: where ensure_kit's time went (the parse, the scene, the materials, the surfaces, the GPU)
 ## false (the open world's shared city): each surface's GPU mesh is made as its kit loads and its CPU-side arrays dropped
 ## (12.7 M vertices for Erehwon City alone, ~1.1 GB); construction slicing (lot_progress < 1) then draws the lot whole
 var keep_arrays := true
@@ -71,6 +72,7 @@ static func _surface_mesh(surf: Dictionary, lods := false) -> ArrayMesh:
 		if surf.get("material") != null:
 			single.surface_set_material(0, surf["material"])
 	surf["_sm_"] = single
+	KratorCook.upload_throttle(KratorCook.mesh_bytes(arrs as Array) * (2 if lods else 1))   # a worker's uploads a slice a frame
 	return single
 
 
@@ -104,11 +106,13 @@ func ensure_kit(kit_id: String) -> bool:
 		missing_kits[kit_id] = true
 		return false
 
+	var km := {"_t": Time.get_ticks_usec()}
 	var meta_doc: Dictionary = {}
 	if FileAccess.file_exists(meta_path):
 		var md = KData.read_json(meta_path)
 		if md is Dictionary:
 			meta_doc = md
+	_lap(km, "meta_json")
 
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
@@ -117,6 +121,7 @@ func ensure_kit(kit_id: String) -> bool:
 		_ensure_keep_ext()
 		state.set_additional_data(&"krator_keep_nodes", _wanted_node_names(kit_id, meta_doc.get("prototypes", {}) as Dictionary))
 	var err := doc.append_from_file(glb_path, state)
+	_lap(km, "gltf_parse")
 	if err != OK:
 		missing_kits[kit_id] = true
 		return false
@@ -125,7 +130,9 @@ func ensure_kit(kit_id: String) -> bool:
 		prune_stats[kit_id + "#parse"] = ks
 	if not only_protos.is_empty():
 		_prune_unused_protos(state, kit_id, meta_doc.get("prototypes", {}) as Dictionary)
+	_lap(km, "prune")
 	var scene: Node = doc.generate_scene(state)
+	_lap(km, "generate_scene")
 
 	# Upgrade library & vertex-colored materials from the kit's pack.json chain
 	var tex_rel := str(meta_doc.get("texDir", ""))
@@ -135,8 +142,15 @@ func ensure_kit(kit_id: String) -> bool:
 		kmat_report = _upgrade_kit_scene_materials(scene, state, tex_dirs, repo_root, kit_id)
 		kit_fams[kit_id] = kmat_report.get("_fams", {})
 		kmat_report.erase("_fams")
+		for mk in ["ms_prefetch", "ms_make", "ms_apply", "ms_winds"]:
+			km["materials." + mk.substr(3)] = kmat_report.get(mk, 0)
+	_lap(km, "materials")
 
 	var proto_table: Dictionary = meta_doc.get("prototypes", {})
+	var us_arr := 0
+	var us_crease := 0
+	var us_uv := 0
+	var us_find := 0
 	var indexed := 0
 	var new_pids: Array = []
 	for pkey in proto_table:
@@ -144,9 +158,11 @@ func ensure_kit(kit_id: String) -> bool:
 			continue
 		var pmeta: Dictionary = proto_table[pkey]
 		var node_name := str(pmeta.get("node", ""))
+		var tf := Time.get_ticks_usec()
 		var pnode := scene.find_child(node_name.validate_node_name(), true, false)
 		if pnode == null:
 			pnode = scene.find_child(node_name, true, false)
+		us_find += Time.get_ticks_usec() - tf
 		if pnode == null:
 			continue
 		var surfaces := []
@@ -166,9 +182,12 @@ func ensure_kit(kit_id: String) -> bool:
 					var mat := msh.surface_get_material(si)
 					if mi.material_override != null:
 						mat = mi.material_override
+					var ta := Time.get_ticks_usec()
 					var arrays := msh.surface_get_arrays(si)
+					us_arr += Time.get_ticks_usec() - ta
 					# Synthesize 1:1 world-metre planar UVs for UV-less merged kit surfaces (e.g. `beast-riders` hipRoof shingle/thatch slopes)
 					if arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array and (not (arrays[Mesh.ARRAY_TEX_UV] is PackedVector2Array) or (arrays[Mesh.ARRAY_TEX_UV] as PackedVector2Array).is_empty()):
+						var tu := Time.get_ticks_usec()
 						var v_arr: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 						var n_arr: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL] if arrays[Mesh.ARRAY_NORMAL] is PackedVector3Array else PackedVector3Array()
 						var tm := Vector2(2.0, 2.0)
@@ -189,6 +208,7 @@ func ensure_kit(kit_id: String) -> bool:
 							else:
 								syn_uv[uvi] = Vector2(vp.x / tm.x, -vp.y / tm.y)
 						arrays[Mesh.ARRAY_TEX_UV] = syn_uv
+						us_uv += Time.get_ticks_usec() - tu
 					if mat is ShaderMaterial and (mat as ShaderMaterial).has_meta("srgb_vcol") and arrays[Mesh.ARRAY_COLOR] is PackedColorArray:
 						var cols: PackedColorArray = (arrays[Mesh.ARRAY_COLOR] as PackedColorArray).duplicate()
 						for ci in cols.size():
@@ -196,7 +216,9 @@ func ensure_kit(kit_id: String) -> bool:
 						arrays[Mesh.ARRAY_COLOR] = cols
 					var skip_bevel := bool(s_meta.get("glass", false)) or bool(s_meta.get("emissive", false))
 					if not skip_bevel and mat is ShaderMaterial and KratorKmat.is_lib((mat as ShaderMaterial).shader) and (mat as ShaderMaterial).shader != KratorKmat.LIB_CUTOUT:
+						var tc := Time.get_ticks_usec()
 						KratorKmat.bake_crease_uv2(arrays)
+						us_crease += Time.get_ticks_usec() - tc
 					var idx_arr: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
 					var tri_cnt := int(idx_arr.size() / 3) if idx_arr.size() > 0 else int((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3)
 					surfaces.append({
@@ -217,7 +239,13 @@ func ensure_kit(kit_id: String) -> bool:
 			new_pids.append(kit_id + ":" + str(pkey))
 			indexed += 1
 
+	_lap(km, "surfaces")
+	km["surfaces.get_arrays"] = us_arr / 1000
+	km["surfaces.crease_bake"] = us_crease / 1000
+	km["surfaces.synth_uv"] = us_uv / 1000
+	km["surfaces.find_child"] = us_find / 1000
 	scene.free()
+	_lap(km, "scene_free")
 	# arrays-dropping cities: each surface onto the GPU now (after the parsed scene's own meshes are gone, so the two
 	# never coexist), then its CPU-side copy released
 	if not keep_arrays:
@@ -225,8 +253,19 @@ func ensure_kit(kit_id: String) -> bool:
 			for s_d: Variant in ((protos[np_v] as Dictionary)["surfaces"] as Array):
 				_surface_mesh(s_d as Dictionary, mesh_lods and _lods_wanted())
 				(s_d as Dictionary)["arrays"] = []
+	_lap(km, "gpu_meshes")
+	km.erase("_t")
+	km["protos"] = indexed
+	kit_ms[kit_id] = km
 	loaded_kits[kit_id] = {"kitId": kit_id, "prototypes": indexed, "kmat": kmat_report}
 	return true
+
+
+## ensure_kit's phase timer: the ms since the last lap under `name`
+static func _lap(km: Dictionary, name: String) -> void:
+	var t := Time.get_ticks_usec()
+	km[name] = int(km.get(name, 0)) + (t - int(km["_t"])) / 1000
+	km["_t"] = t
 
 
 ## the proto node names of the protos asked for in one kit (only_protos), for the parse preflight and the scene prune
@@ -461,8 +500,30 @@ static func _pom_for_class(cls: String) -> float:
 	return 0.0
 
 
+## a glTF material's pack family (its extras fam, the fam without its prefix, an alias, else its lib): [F, tex_dir, name],
+## or [] (glow and glass never take a family)
+static func _match_family(ex: Dictionary, fams: Dictionary, by_lib: Dictionary) -> Array:
+	var raw_fam := str(ex.get("fam", "")) if ex.get("fam", null) != null else ""
+	var clean_fam := _strip_fam_prefix(raw_fam)
+	var lib_id := str(ex.get("lib", "")) if ex.get("lib", null) != null else ""
+	if bool(ex.get("emissive", false)) or _is_glow_fam(clean_fam) or bool(ex.get("glass", false)) or _is_glass_fam(clean_fam):
+		return []
+	if raw_fam != "" and fams.has(raw_fam):
+		return [fams[raw_fam][0], fams[raw_fam][1], raw_fam]
+	if clean_fam != "" and fams.has(clean_fam):
+		return [fams[clean_fam][0], fams[clean_fam][1], clean_fam]
+	if clean_fam != "" and FAM_ALIASES.has(clean_fam) and fams.has(str(FAM_ALIASES[clean_fam])):
+		var al := str(FAM_ALIASES[clean_fam])
+		return [fams[al][0], fams[al][1], al]
+	if lib_id != "" and by_lib.has(lib_id):
+		var bl: Array = by_lib[lib_id]
+		return [bl[0], bl[1], str(bl[2])]
+	return []
+
+
 static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs: Array, p_repo_root := "", p_kit_id := "") -> Dictionary:
 	var out := {"replaced": 0, "vertex_colored": 0, "families": {}, "unmatched": {}}
+	var t_up := Time.get_ticks_usec()
 	var fams := {}        # fam -> [F_dict, tex_dir]
 	var by_lib := {}      # lib -> [F_dict, tex_dir, fam]
 	var pack_cache := {}
@@ -520,12 +581,47 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 	var imported: Array = state.get_materials()
 	var swap := {}
 	var cache := {}
+	# only the materials the scene's meshes draw with (perf, 2026-12-14): a pruned pack (_prune_unused_protos) keeps a few
+	# hundred of its thousands of meshes, and making a material for every one of the pack's materials (xanadu-citadel: 315
+	# for the 15 meshes of its 2 protos) cost tens of seconds of map loads the scene never used
+	var used := {}
+	var ustack: Array[Node] = [scene]
+	while not ustack.is_empty():
+		var un: Node = ustack.pop_back()
+		var umesh: Mesh = null
+		if un is MeshInstance3D:
+			umesh = (un as MeshInstance3D).mesh
+			if (un as MeshInstance3D).material_override != null:
+				used[(un as MeshInstance3D).material_override] = true
+		elif un is MultiMeshInstance3D and (un as MultiMeshInstance3D).multimesh:
+			umesh = (un as MultiMeshInstance3D).multimesh.mesh
+		if umesh != null:
+			for us in umesh.get_surface_count():
+				var um := umesh.surface_get_material(us)
+				if um != null:
+					used[um] = true
+		for uc in un.get_children():
+			ustack.append(uc)
+
+	# every map the used materials' families will load, decoded on all cores first (KratorKmat.prefetch)
+	var jobs: Array = []
+	for i in mini(gmats.size(), imported.size()):
+		if imported[i] == null or not used.has(imported[i]):
+			continue
+		var exp: Dictionary = (gmats[i] as Dictionary).get("extras", {})
+		if exp.has("family") and imported[i] is BaseMaterial3D:
+			continue
+		var mtp := _match_family(exp, fams, by_lib)
+		if not mtp.is_empty():
+			jobs.append_array(KratorKmat.maps_of(mtp[0] as Dictionary, str(mtp[1])))
+	out["maps_prefetched"] = KratorKmat.prefetch(jobs)
+	out["ms_prefetch"] = (Time.get_ticks_usec() - t_up) / 1000
 
 	for i in mini(gmats.size(), imported.size()):
 		var gmat: Dictionary = gmats[i]
 		var ex: Dictionary = gmat.get("extras", {})
 		var imp = imported[i]
-		if imp == null:
+		if imp == null or not used.has(imp):
 			continue
 
 		# Catalog detail-mapped vertex-colored families (`extras.family`: beast-riders, voth, voth-scrap, catalog)
@@ -596,23 +692,9 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 		var is_glow := bool(ex.get("emissive", false)) or _is_glow_fam(clean_fam)
 		var is_glass := bool(ex.get("glass", false)) or _is_glass_fam(clean_fam)
 
-		var matched_pair: Array = []
-		var matched_name := ""
-		if not is_glow and not is_glass:
-			if raw_fam != "" and fams.has(raw_fam):
-				matched_pair = fams[raw_fam]
-				matched_name = raw_fam
-			elif clean_fam != "" and fams.has(clean_fam):
-				matched_pair = fams[clean_fam]
-				matched_name = clean_fam
-			elif clean_fam != "" and FAM_ALIASES.has(clean_fam) and fams.has(str(FAM_ALIASES[clean_fam])):
-				var al := str(FAM_ALIASES[clean_fam])
-				matched_pair = fams[al]
-				matched_name = al
-			elif lib_id != "" and by_lib.has(lib_id):
-				var bl: Array = by_lib[lib_id]
-				matched_pair = [bl[0], bl[1]]
-				matched_name = str(bl[2])
+		var mt := _match_family(ex, fams, by_lib)
+		var matched_pair: Array = [mt[0], mt[1]] if not mt.is_empty() else []
+		var matched_name := str(mt[2]) if not mt.is_empty() else ""
 
 		if not matched_pair.is_empty():
 			var F_entry: Dictionary = matched_pair[0]
@@ -731,6 +813,9 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 				if clean_fam != "":
 					out["unmatched"][clean_fam] = true
 
+	out["ms_make"] = (Time.get_ticks_usec() - t_up) / 1000
+	t_up = Time.get_ticks_usec()
+	var us_wind := 0
 	var stack: Array[Node] = [scene]
 	while stack.size() > 0:
 		var n: Node = stack.pop_back()
@@ -740,7 +825,9 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 		elif n is MultiMeshInstance3D and (n as MultiMeshInstance3D).multimesh:
 			mesh = (n as MultiMeshInstance3D).multimesh.mesh
 		if mesh != null:
+			var tw := Time.get_ticks_usec()
 			var mixed_wind := KratorKmat.winds_against(mesh, 1500) > 0.005
+			us_wind += Time.get_ticks_usec() - tw
 			for s in mesh.get_surface_count():
 				var m := mesh.surface_get_material(s)
 				if m != null and swap.has(m):
@@ -768,6 +855,8 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 						bm_s.vertex_color_is_srgb = false
 		for c in n.get_children():
 			stack.append(c)
+	out["ms_apply"] = (Time.get_ticks_usec() - t_up) / 1000
+	out["ms_winds"] = us_wind / 1000
 	out["_fams"] = fams
 	return out
 
