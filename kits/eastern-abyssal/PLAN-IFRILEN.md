@@ -1,8 +1,34 @@
 # BF-14 The Ifrilen (the Red Frills): Tabisti lizard-rider bandits of the East Abyss floor
 
-A proposal (2026-12-14, doc https://claude.ai/artifact/6v65xAbFt6pY3p4sUhYmKp with 16 open questions; asked by the owner: "scope a lizard riding Tabisti bandit group in the abyss"). **Nothing is built.**
+A proposal (2026-12-14, doc https://claude.ai/artifact/6v65xAbFt6pY3p4sUhYmKp with 16 open questions; asked by the owner: "scope a lizard riding Tabisti bandit group in the abyss"). Built in part: section 0.
 The proposal doc with the open questions and their defaults is the project's doc; this file is the plan the build follows
 once the owner agrees. Names, sites and numbers marked *(guess)* are mine and wait on the owner.
+
+## 0. As built (2026-12-14; the owner: "go ahead an build")
+
+| Step | Built | Where | Checks |
+|---|---|---|---|
+| IF0 | LORE 6.9 paragraph; the BF-14 row agreed (boss the Ostler) | `LORE.md`, the bandit scope | |
+| IF1 | `KCAMP.herd(T, o)`: ridden, remounts, pack, breeding, young by year, the great beast; births, replacement, surplus; feed a day; pens from each beast's footprint; `KCAMP.herd.check` | `core/camp/herd/57-camp-herd.js` (opt-in folder) | `node core/camp/herd/test-camp-herd.js` 11 pass |
+| IF2 | `o.herd` on `KCAMP.outlawHQ`: the mounts slot pens the ledger on its pens' area, the store keeps the feed, rule `herd`. 52 taken from PR 42's branch (`claude/project-thread-p47qaw`) with its test | `core/camp/52-camp-outlaw-hq.js` | `node core/camp/test-camp-outlaw-hq.js` 30 pass |
+| IF4 | `KCAMP.CULTURES.ifrilen` (lie-up 12 to 30), `KCAMP.ifrilen.BEASTS` (checked against the fauna records), `KCAMP.ifrilen.hq` (census first, then the herd on it; salt-rice, fish, fodder in drawn containers; fence absent; lacquer bench gap 30 m) | `core/camp/outlaws/58-camp-ifrilen.js` | `node core/camp/outlaws/test-camp-ifrilen.js` 10 pass (3,000 seeds) |
+| IF3 | 17 pieces, row `Ifrilen camp (BF-14)`: every HQ fill, the clutch yard, wallow, breaking ring, and the lie-up keys. In `extra/`, so Locus, Mungo and Verge are untouched | `kits/eastern-abyssal/extra/65t-ifr-camp.js`, `build.py` | `verify.py --assert` and `--query "?interiors=1" --assert` pass (voids 0) |
+| IF5 | `KCAMP.ifrilenRide`: rides only by night (19:00 to 05:00, 45 km a night; a driven pack lizard 25); `chase` is `raidChase` at that pace with the lake rule (a column that reaches the salt lake's shore before it is cut off is away, unless the chasers swim; linger 1 h); `clutchTake` (whole clutches, half the yard, never the last), the good `lizard-eggs` (0.75 kg an egg in a sand basket, 360 kg/m3) carried by `raidCarry`, `eggsAlive` (two warm nights, then a quarter a night), `hatch`; `STAGES` with `commissioned` [80, 120], `next` (commission only from established or surge and only once the Ostler is unmasked), `hq` (a commissioned HQ lifts the toll: tribute absent) | `core/camp/outlaws/59-camp-ifrilen-ride.js` (opt-in) | `node core/camp/outlaws/test-camp-ifrilen-ride.js` 19 pass |
+| IF6 | the riding lizard in `KMount.SPECIES` and `travel.mount` (saddle = the rig's `Socket_Rider`, 1.07 m), its box in `KCombatBestiary.FAUNA` | `godot/krator/party/kmount.gd`, `godot/krator/combat/kcombat_bestiary.gd` | `godot/tests/ifrilen_mount_test.gd` 7 pass |
+
+`kits/tents` rebuilt and verified (it reads core/camp's top level, which now holds 52). Default `established` HQ (world 7):
+105 people, 212 beasts penned (81 ridden, 41 remounts, 14 pack, 3 breeding, 72 young, the great lizard), about 2,800 m2 of
+pens, 124 kg of fish and 42 kg of fodder a day.
+
+IF5 note: `raidChase` spreads a night's ride over the whole day, so the column's first-night lead is understated; a host
+that wants the exact night timeline uses `ride`. Not yet wired into a region host's raid loop (no host loads the East
+Abyss bands yet). Godot `creature_fight_test` fails in the cloud on every species (rigs are not in this checkout, then a
+null crash and a hang): not the lizard's doing; run it on the owner's machine.
+
+**Owed:** a region host calling IF5; IF7 (the Clutch on its ground in
+`openworld/east-abyss`); the great breed as its own Godot mount (needs a scaled rig and saddle); the crimson-frill tack slot
+(`Slot_Tack_IfrilenFrill`, a re-export of `abyss_outlands_fauna_rigged.glb`); the HQ Godot pack (the captured-pack route is
+on PR 34's branch); the three trot and run speeds are stand-ins. When PR 38 and PR 42 land, take the union of 52.
 
 ## 1. Who they are (lore first)
 
