@@ -49,7 +49,7 @@ from garments.types.torso import (
 from garments.types.limbs import limb_tube, sleeve, sleeves, trousers
 from garments.types.footwear import boots
 from garments.types.headgear import (
-    head_rings, sculpted_faceplate, sculpted_cranium, hood,
+    head_rings, sculpted_faceplate, sculpted_cranium, hood, hood_throat,
     tower_hat, crown_band, crest, horn
 )
 from garments.types.accoutrements import (
@@ -369,6 +369,8 @@ def _build_hygiene_upgrades(sex, body_id):
     ac_hood = hood(gid_ac + '_hood', cowl_p, ease=0.032, ease_low=0.050,
                    open_front=0.90, low=-0.52, rows=14, n=34, peak=0.04, high=1.02)
     parts_ac.append(ac_hood)
+    # the throat the face cut leaves bare, under the hood's edges (the owner's review of 2026-12-14: the hood did not connect)
+    parts_ac.append(hood_throat(gid_ac + '_throat', cowl_p, ease_low=0.050, open_front=0.90, low=-0.52))
     V_ah = ac_hood.P.reshape(-1, 3)
     front_ah = V_ah[(np.abs(V_ah[:, 0]) <= 0.025) & (V_ah[:, 1] < float(a[1]) - 0.04) & (V_ah[:, 2] > float(a[2]) + 0.08)]
     if len(front_ah):
@@ -577,7 +579,9 @@ def _build_hygiene_upgrades(sex, body_id):
         B('top', 0.0, 0.025, 'solid', 'bronze'),
         B('bottom', 0.0, 0.025, 'solid', 'bronze'),
     ], [PN(0.15, 0.85, 'lorica_lames', 'iron', 'slate', 0.08)], fabric='cloth.lead.oiled')
-    pad_lp, anc_lp = _order_dorsal_pad(gid_lp, lead_p, z_off=-0.02, pad_size=(0.24, 0.048, 0.26), clearance=0.046)
+    # (clearance 3.3 cm, was 4.6: the Lancer's cuirass stands 2.2 cm off the back, so the pad hung 1.3 cm or more clear
+    # of it, the owner's review of 2026-12-14 "backpack disconnected")
+    pad_lp, anc_lp = _order_dorsal_pad(gid_lp, lead_p, z_off=-0.02, pad_size=(0.24, 0.048, 0.26), clearance=0.033)
     parts_lp.append(pad_lp)
     chas_c = anc_lp + d_bk * 0.012
     parts_lp.append(blob(gid_lp + '_chassis', chas_c, (0.22, 0.065, 0.26), lead_p,

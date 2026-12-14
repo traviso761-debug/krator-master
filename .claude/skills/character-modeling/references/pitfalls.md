@@ -983,3 +983,83 @@ repeated. Each block goes at the end of the section with the same number.
 - **Asymmetric or partly transparent pauldrons & center-back kilt cracks across Waves 3–6** (`_wave_upgrade_kernel.py`) → Laplacian smoothing on `solidify_plate_grid` double-walled `4.4 mm` shells crushes outer/inner walls and shrinks 4-row lames vertically by ~35%, opening see-through horizontal slits; seating cop and lames independently pulls them apart; and Laplacian smoothing on unwelded UV-seam kilt cylinders (`col 0` vs `col C_k`) rips a vertical slot straight down the center back. Seat the entire `+X` pauldron assembly (cop + haute-piece + lames) with ONE shared thickness-preserving rigid radial shift (zero Laplacian smoothing), extend lower lames `+2.4 cm` upward (`-u_arm`) for airtight shingle overlap, and mirror across `X=0`; run kilt smoothing strictly on `1 mm` position-welded topology (`_welded_laplacian_smooth`) and lock `col 0 == col C_k` (`0.0000 mm` back-seam gap).
 - **Right-sleeve bicep holes, armpit razor flaps & cuff notches** (`_wave_upgrade_kernel.py`) → MeshTailor PBD can stretch triangles (`11.5 cm` chords) across the `-X` bicep while `+X` is clean (`5.9 cm`), and hard-clamping armpit vertices (`rad_all < 0.28`) or smoothing unwelded sleeve UV seams tears 28 cm armpit flaps and cuff notches. Apply exact Sutherland-Hodgman `X=0` clip+mirror (`_symmetrize_mesh_from_pos_x`) so both sides inherit the clean `+X` topology (`0.0 mm` asym), restrict cuff clamping strictly to arm vertices (`t_all > 0.12`, smoothstep ramp) on welded topology, and extract collars from true welded neck-hole boundary loops (`_find_boundary_vertices(T_cloth, P=P_cloth)`).
 - **Vertical zig-zag walk seams, Run thigh/knee clipping & sliding helmet/medallion** (`_showcase_rig.py`, `_wave_upgrade_kernel.py`) → `k=1` nearest-vertex transfer causes hard Voronoi `LeftUpLeg`/`RightUpLeg` seam jumps; checking `crosses_mid` at `|x| < 0.036` misclassifies split breeches as skirts via inner-thigh proximity (causing bare knees to poke through breeches in Run); starting skirt leg ramp above `hips_y` pulls the belly inward; and material-substring rules (e.g., `"obsidian"`) mis-pin helmets to `Spine`. Weld UV-seam vertices (`1 mm`), pin helmets/medallions/hardware by welded connected-component geometry (`Head`/`Spine2`/`Spine`), start skirt `tanh` blending at `hips_y + 0.02` (sharper `tanh(x / 0.030)` on front thighs + `11.5 mm` front-skirt ease), classify split breeches strictly at `y < crotch_y - 0.14` and `|x| < 0.014` (with `+14 mm` front-knee ease), and transfer sleeve weights strictly from arm body vertices (`k=3`).
+
+## Outfit review 2026-12-14 (Godot Character Lab, claude/outfit-review-fixes-357bc7)
+
+- **Every long robe and skirt "bounces" on the walk, and damping does nothing** (the owner, 2026-12-05 and 12-14, on more
+  fits than he marked) → the cause was not the Verlet spring: damping 0.04 to 0.5, no collisions, and keeping none of the
+  constraint correction as velocity each moved the hem's jerk under 20%. The chains' rest targets were bouncing:
+  `_rigid`'s lay-on-leg (the 2026-11-30 "follow the top of the leg") had no thigh-angle threshold, so a walk's stride (37
+  degrees from hanging on the man) laid every robe's front on the forward thigh and let it go twice a cycle, 5 cm of
+  ride on the targets alone. Gate it above the walk (`KCharFigure.leg_lay_a0` 40, whole by 54; a kick or raised knee is
+  past it). Measure before tuning: `godot/tests/character/cloth_bounce_probe.gd` (`--all-long` for the whole wardrobe)
+  prints the hem's ride against the body in the hips' heading frame (`ybob`, `yjerk`) and the rest targets' ride
+  (`restbob`) next to the cloth's; when `restbob` is the larger, the bounce is in the targets, not the sim.
+- **A shield held in one hand clips the forearm on the walk** → `hold()` turns a one-hand shield by a fixed angle about the
+  thumb; at 21 degrees the forearm stood 14 cm through a 0.8 m board on every walk frame. Sweep the turn against the
+  forearm, the legs and the trunk with `godot/tests/character/shield_clear_probe.gd` (`--sweep`, `--all-shields`) rather
+  than by shots: 50 / -10 degrees with the board 2 cm out along its face clears all three for a round board
+  (`SHIELD_TURN`, `SHIELD_ROLL`, `SHIELD_OUT`); a tall board (0.5-0.62 m from grip to rim and up) rolls to -20 and
+  stands 6 cm out, or its foot swings into the thigh (`SHIELD_*_TALL`). Over the man's 279 held shields the forearm's
+  depth through the board fell from 14.5 to 1.3 cm. A shield whose board lies more than 7 cm behind its grip origin
+  (27 of them, `back` in the probe's line) clips at any turn: that is the asset's grip, so fix the GLB's origin.
+- **Meshy relic guns upside down or "absurdly large"** → check each imported gun's side silhouette on a grid before trusting
+  `grip: "trigger"` (barrel +Z, sights +Y, the hand grip at the origin): `relic_ornate_assault_rifle` came rolled 180 and
+  pitched 23.7 degrees, `relic_futuristic_carbine` was upright but 0.92 m long with its origin at the magazine well, and
+  the on-disk `rep_steampunk_pistol.glb` was the old Meshy import while its record described the native Stahlborn build.
+  Fix the GLB with a rigid transform (POSITION, NORMAL, TANGENT and the accessor min/max), move `support` and `stock` with
+  it, and mark it (`asset.extras.krator_fix`) so the fix script is idempotent
+  (`godot/tools/godot_native_garments/fix_review_1214_props.py`). A non-uniform squash of a gun never reads as a fix.
+- **A book or a prism held flat at an awkward wrist angle** → a `flat` grip with `upright` and no `carry` twists the wrist
+  to keep the prop level as the arm swings. Give it a `carry` point (where the wrist goes, from the Spine joint, x
+  negative toward the holding side) so the arm brings it in front of the body.
+- **A hood "does not quite connect"** → `hood()` cuts its face opening up from the rim, so any `open_front` runs the cut down
+  the front of the neck to the collar and the neck shows between hood and coat. Add `hood_throat()` (the front arc from
+  the rim to just under the chin, 4 mm inside the hood) and take the rim down onto the shoulders (`low` <= -0.48) where
+  the robe's collar sits below the neck.
+- **A legacy garment will not rebuild: "rigid part shears across morph targets by N mm"** (the Violet Storm coat, the
+  Whistle Raider's wraps, the Longsong monk gloves, 2026-12-14) → Check #11 in `garments/core.py` asked every vertex of a
+  rigid part to take identical morph deltas, but since 38298894d (2026-12-13) `compute_mhclo_morph_deltas` turns small
+  rigid parts with a triad's rotation and leaves full wrap rings (fauld hoops) and over-wide parts with their own deltas
+  so they swell with the body. The check now fits the best rotation and translation (Kabsch) per target and skips what
+  that function skips. When a check and the code it guards disagree, fix the check to the code's rule, not the garment.
+- **A shoulder capelet or mantle clips on the walk** (Fowler) → a `collar_disc` run out past the acromion stands flat off
+  the shoulder and the deltoid comes through it as the arm swings. Clamp each row inside the acromion
+  (`x_cap = 0.090 + (x_acr - 0.090) * u^0.75`), as `proud_collar_shawl` and the Iziz subjects' capelet do; the older
+  copy in `fellgangs._proud_capelet` lacked it.
+- **Back pieces drawn at a fixed offset from a joint** (the Archon's ribbons 8.5 cm behind Spine2, Monk 08's shawl 15 cm
+  behind the spine) → they run inside a robe whose back stands 24-30 cm out and through its sleeves. Seat them from the
+  torso item's own parts (the robe's points near each ribbon point, + 3.5 cm above the waist, + 7 cm below it for the
+  skirt's swing); a rigid strip cannot hang through a cloth skirt at all, so end it at the belt.
+- **A helm over a neck wrap leaves bare neck** (Whistle Raider) → the wrap's top was flat at TOP + 2.8 cm while the boiler
+  dome ends 5.5 cm above TOP. Raise the wrap's top per angle, inside the dome at the sides and nape and under the chin
+  at the front.
+- **A collar's front tips through the beard** (Vizier) → a stand collar that rises toward its open front edges stands
+  beside the jaw. Keep the height behind the head and taper the front edges (here 16 cm to about 5).
+- **An inner cap standing through a hat's crown** (Lu-Tze) → `_order_skullcap` keeps its top at f >= 1.10 and its ease
+  >= 17 mm whatever it is asked, so a hat over it closes above that (here f 1.13 at 26 mm), and the brim and band move
+  out with it.
+- **A Longsong native garment does not change after its builder is edited** (the monastic robes' collar fix of
+  2026-12-14 reached no piece for a round) → `longsong_monastery_native._c` returns the entry cached in
+  `%TEMP%/krator_lsg_entry_cache_v1/<gid>.json` whenever the piece exists, whatever the source says. Pass `--rebuild`
+  (in `sys.argv`) after any edit, and check the `.glb`'s time before taking the after shot.
+- **An under-robe shows through an open-front robe on the walk** (History Monk #08) → `sweeping_bell_gown`'s inner gown
+  was a full ring 2-3 cm inside the outer robe; the walk swings the robe's chains apart at the back and the ring shows
+  between them. An under-layer only needs to fill the opening: build it as the front panel the gap shows (the gap plus
+  0.55 rad each side), doubled back as a thin shell.
+- **Do not fix a collar's shoulder clip by pushing the collar out** (tried on the Longsong printer, 2026-12-14): more
+  clearance at the shoulder ends of `proud_collar_shawl` lifted the scalloped rim into points, and smoothing the push
+  turned the yoke into a shelf showing its inside. Reverted; the sleeve head's rise on the walk is the thing to fix.
+- **A ring kilt "bulging at the belly" on the walk** (the Longsong abbot, 2026-12-14) → measure before tuning the sim:
+  `tests/character/skirt_bulge_probe.gd` prints how far the front stands out per particle row and how far its columns
+  bow past the line from waist to hem. The abbot's front stands ~12 cm out at the hem (the striding thigh pushing it,
+  as cloth must) with a 1.7 cm bow; a thinner thigh at the hip and a five-times stronger pull to the hanging cone each
+  left it as it was, so both were dropped. The look is the gold's highlight on a front a thigh holds out, not a fault
+  in the ring sim. The RGB layer audit (Lab batch job `"debug_mode": 1`) tells another layer coming through (a
+  different colour) from a piece cutting itself (one colour).
+- **Pieces hard-linked from another checkout are written through** → the Godot-native compiler and the Longsong builder
+  write GLBs in place (`write_bytes`), so a worktree whose `pieces/` are hard links to krator-stage8 rewrites stage8's
+  files. Break the links on every file a build will write (copy to a temp name, `os.replace` over the original) before
+  running it; a fix script writes through a temp file and `os.replace` for the same reason. The Longsong builder also
+  keeps a machine-wide entry cache (`%TEMP%/krator_lsg_entry_cache_v1/<gid>.json`): a changed piece rebuilds only with
+  `--rebuild` or its cache file deleted.

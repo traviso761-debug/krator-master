@@ -184,6 +184,36 @@ def hood(gid, paint, ease=0.035, ease_low=0.055, open_front=0.95, low=-0.45, row
     return Part(gid, Q, True, ['body'] * rows, paint)
 
 
+def hood_throat(gid, paint, ease_low=0.055, open_front=0.95, low=-0.45, f_top=-0.12, rows=6, n=24, inset=0.004):
+    """The throat a `hood` leaves bare: its face opening is cut up from the rim, so with any `open_front` the cut runs
+    down the front of the neck to the collar and the neck shows between hood and coat (the owner's review of
+    2026-12-14: "hood does not quite connect"). This open panel fills the front arc the cut takes, from the hood's rim
+    (`low`) up to just under the chin (`f_top` on the head axis; the chin's tip is near -0.10 on the MPFB bodies), on
+    the hood's own radius less `inset`, so the hood's edges lie over it. Pass the hood's `ease_low`, `open_front` and
+    `low`; returns None when the hood has no front opening."""
+    a, b, up, bk, left = head_frame()
+    low_eff = min(float(low), -0.15)
+    open_eff = max(0.0, float(open_front))
+    if open_eff <= 0.05 or f_top <= low_eff:
+        return None
+    half_span = min(math.pi * 0.85, open_eff * 1.18)
+    span = min(math.pi * 0.95, half_span + 0.18)
+    angles = np.linspace(math.pi - span, math.pi + span, n)
+    fs = np.linspace(low_eff, float(f_top), rows)
+    Q = np.zeros((rows, n, 3), dtype=np.float64)
+    for i, f in enumerate(fs):
+        c = a + (b - a) * f
+        for j, an in enumerate(angles):
+            d = bk * math.cos(an) + left * math.sin(an)
+            h_hit = first_hit(c, d)
+            r = min(max(0.045, (h_hit if h_hit is not None else 0.092) + float(ease_low)), 0.22) - float(inset)
+            Q[i, j] = c + d * r
+    # a smooth run round the arc (the neck's hits step where the jaw and the trapezius begin)
+    for _ in range(2):
+        Q[:, 1:-1] = 0.25 * Q[:, :-2] + 0.5 * Q[:, 1:-1] + 0.25 * Q[:, 2:]
+    return Part(gid, Q, False, ['body'] * rows, paint)
+
+
 def brim(name, f, width, paint, ease=0.02, rows=5, n=40, droop=0.0, lift=0.0, scallop=0.0):
     a, b, up, bk, left = head_frame()
     c = a + (b - a) * f

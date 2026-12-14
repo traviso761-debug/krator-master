@@ -1110,12 +1110,14 @@ def _build_lu_tze_melon_monk(sex, body_id):
     # Snug skull-hugging inner cloth/reed cap (`f_low=0.14`) under the wide plaited-straw hat
     inner_cap = _order_skullcap(gid_h + '_inner_cap', brow_sash_p, f_brow=0.60, f_low=0.14, high=1.09, ease=0.017, rows=13, n=38)
     parts_h.append(inner_cap)
-    straw_crown = head_rings(gid_h + '_crown', 0.60, 1.04, 0.020, straw_crown_p, n=38, rows=7, apex=True)
+    # the straw crown closes over the inner cap, which `_order_skullcap` keeps at f >= 1.10 and ease >= 17 mm: at 1.04 and
+    # 20 mm the cap stood through the crown's top (the owner's review of 2026-12-14, "clipping in hat")
+    straw_crown = head_rings(gid_h + '_crown', 0.60, 1.13, 0.026, straw_crown_p, n=38, rows=8, apex=True)
     straw_crown.rigid_joint = 'Head'
     parts_h.append(straw_crown)
-    parts_h.append(brim(gid_h + '_brim', 0.60, 0.125, straw_brim_p, ease=0.020, rows=7, n=42,
+    parts_h.append(brim(gid_h + '_brim', 0.60, 0.125, straw_brim_p, ease=0.026, rows=7, n=42,
                         droop=0.028, lift=0.006, scallop=0.03))
-    parts_h.append(crown_band(gid_h + '_brow_sash', brow_sash_p, f0=0.60, f1=0.71, ease=0.023, flare=0.004, rows=4, n=38))
+    parts_h.append(crown_band(gid_h + '_brow_sash', brow_sash_p, f0=0.60, f1=0.71, ease=0.031, flare=0.004, rows=4, n=38))
 
     c_tok = a + (b - a) * 0.65
     d_tok = -bk * 0.88 + left * 0.48

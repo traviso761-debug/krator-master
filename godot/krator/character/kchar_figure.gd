@@ -1259,6 +1259,35 @@ func _grip_t(side: String) -> Transform3D:
 	return Transform3D(Basis(Quaternion(gr[3], gr[4], gr[5], gr[6])), Vector3(gr[0], gr[1], gr[2]))
 
 
+const SHIELD_TURN := 50.0      # degrees a shield held in one hand turns about the thumb, from the grip frame (hold)
+const SHIELD_ROLL := -10.0
+const SHIELD_OUT := 0.02       # metres the board is set out along its face from the fist
+const SHIELD_ROLL_TALL := -20.0  # a tall board (a tower shield, a scutum: SHIELD_TALL_R0..R1 m from grip to rim) rolls
+const SHIELD_OUT_TALL := 0.06    # further and stands further out, or its foot swings into the thigh on the stride
+const SHIELD_TALL_R0 := 0.50
+const SHIELD_TALL_R1 := 0.62
+
+
+## the reach of a held shield's board from its grip along its height or width (the board in the prop's YZ plane), from its meshes' boxes
+static func _shield_radius(m: Node3D) -> float:
+	var r := 0.0
+	for mi_v: Variant in m.find_children("*", "MeshInstance3D", true, false):
+		var mi := mi_v as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		var tr := Transform3D.IDENTITY
+		var n: Node = mi
+		while n != null and n != m:
+			if n is Node3D:
+				tr = (n as Node3D).transform * tr
+			n = n.get_parent()
+		var bb: AABB = tr * mi.mesh.get_aabb()
+		for k in 8:
+			var c := bb.get_endpoint(k)
+			r = maxf(r, maxf(absf(c.y), absf(c.z)))
+	return r * absf(m.scale.y)
+
+
 func hold(want: Dictionary) -> void:
 	if not skel.has("hands"):
 		return
@@ -1334,10 +1363,18 @@ func hold(want: Dictionary) -> void:
 			if side.length() > 1 and turn != 0.0 and m is Node3D:
 				(m as Node3D).rotation.y = (1.0 if side[0] == "L" else -1.0) * deg_to_rad(turn)
 			elif side.length() == 1 and String(props.get(id, {}).get("kind", "")) == "shield" and m is Node3D:
+				# turned about the thumb so the forearm lies behind the board, and the board set out along its face by 2 cm
+				# (the owner's review of 2026-12-14, "shield clips arm during walk": at 21 degrees the forearm stood 14 cm
+				# through a 0.8 m board on every frame of the walk; tests/character/shield_clear_probe.gd sweeps the turn
+				# against the forearm, the legs and the trunk, and 50 / -10 / 2 cm is clear of all three on the walk)
+				# (a tall board takes SHIELD_ROLL_TALL / SHIELD_OUT_TALL: at -10 / 2 cm a 0.7 m tower shield's foot stood 8 cm
+				# into the thigh on the stride; -20 / 6 cm clears arm and leg)
 				var sh_sgn := 1.0 if side == "L" else -1.0
+				var sh_r := _shield_radius(m as Node3D)
+				var sh_t := smoothstep(SHIELD_TALL_R0, SHIELD_TALL_R1, sh_r)
 				(m as Node3D).rotation_order = EULER_ORDER_XYZ
-				(m as Node3D).rotation = Vector3(0.0, sh_sgn * 0.36, -sh_sgn * 0.20)
-				(m as Node3D).position.x = -0.015 * sh_sgn
+				(m as Node3D).rotation = Vector3(0.0, sh_sgn * deg_to_rad(SHIELD_TURN), sh_sgn * deg_to_rad(lerpf(SHIELD_ROLL, SHIELD_ROLL_TALL, sh_t)))
+				(m as Node3D).position = Vector3(-0.015 * sh_sgn, 0.0, 0.0) + (m as Node3D).basis.orthonormalized() * Vector3(-lerpf(SHIELD_OUT, SHIELD_OUT_TALL, sh_t), 0.0, 0.0)
 			elif side[0] == "L" and props.get(id, {}).get("upright") != null and float(props[id]["upright"][1]) != 0.0 and m is Node3D:
 				(m as Node3D).rotation.x = PI
 			_edible_state[side] = {"step": 0, "was_at_mouth": false, "last_t": -1.0, "clip": ""}
@@ -4036,6 +4073,14 @@ const LEG_FOLLOW_A0 := 30.0     # degrees of thigh swing from hanging where the 
 const LEG_FOLLOW_A1 := 55.0
 const LEG_RIDE_Y0 := 0.55       # the thigh's rise (its direction's y: 0 level, 1 straight up) where the lay-on-leg starts to let go, and is gone
 const LEG_RIDE_Y1 := 0.85
+# degrees of thigh swing from hanging where the lay-on-leg starts, and LEG_LAY_SPAN past it where it is whole (the
+# owner's review of 2026-12-14, "robe bounces" on every long robe and skirt: with no threshold a walk's stride, 37
+# degrees on the man, laid each robe's front on the forward thigh and let it go again twice a cycle, and the hem rode
+# up and down 5 cm on the targets alone; cloth_bounce_probe.gd measures it). A kick or a knee brought up is past it
+static var leg_lay_a0 := 40.0
+const LEG_LAY_SPAN := 14.0
+static var cloth_leg_follow := true      # false: no leg follow and no lay-on-leg (a bounce probe switch)
+static var leg_ang_max := 0.0     # the largest thigh swing from hanging the leg follow has seen, degrees (the bounce probe reads and resets it)
 const LEG_RIDE := 0.06          # metres the cloth laid on a raised leg stands off the leg's capsule: the bare limb's; trousers are worn over it (_rigid)
 const HULL_REACH := 0.46        # metres from the body axis a leg point may tent a loose garment out to (_leg_caps)
 func _rigid(ch: Dictionary) -> Transform3D:
@@ -4130,7 +4175,7 @@ func _rigid(ch: Dictionary) -> Transform3D:
 		# by 70. The targets as they were are kept (tw_rig): the joints' turns are measured from them
 		var tw_rig := tw.duplicate()
 		var followed := false
-		for side: String in ["Left", "Right"]:
+		for side: String in (["Left", "Right"] if cloth_leg_follow else []):
 			var ul_f := skeleton.find_bone(side + "UpLeg")
 			var kn_f := skeleton.find_bone(side + "Leg")
 			if ul_f < 0 or kn_f < 0:
@@ -4139,6 +4184,7 @@ func _rigid(ch: Dictionary) -> Transform3D:
 			var d1: Vector3 = (_gp(kn_f).origin - hj).normalized()
 			var d0: Vector3 = (F.basis.orthonormalized() * (skeleton.get_bone_global_rest(kn_f).origin - skeleton.get_bone_global_rest(ul_f).origin)).normalized()
 			var ang := acos(clampf(d0.dot(d1), -1.0, 1.0))
+			leg_ang_max = maxf(leg_ang_max, rad_to_deg(ang))
 			# on one leg only (the other thigh still under the body): seated or riding, both thighs out, the cloth lies on
 			# them by the collisions as it did. Not by the hips' height: a kicker sinks on the standing leg as the knee comes
 			# up, and the cloth was let go just then
@@ -4193,10 +4239,13 @@ func _rigid(ch: Dictionary) -> Transform3D:
 				var front := o_r.dot(sw_h)
 				# (the cloth at the leg's sides too, and a little behind them: it wraps over from there; only what hung
 				# behind the leg stays under it)
-				# No ramp by the leg's angle: the cloth is lifted as far as the leg's top has come up under where it hangs,
-				# from nothing as the knee first reaches it (an angle's ramp left the knee through the robe's front in a
-				# kick's first instants, and the cloth crumpled between hanging and lying on the leg)
+				# The cloth is lifted as far as the leg's top has come up under where it hangs, from nothing as the knee first
+				# reaches it (a wide ramp by the leg's angle left the knee through the robe's front in a kick's first instants,
+				# and the cloth crumpled between hanging and lying on the leg); only a walk's stride is left out, the
+				# collisions and the hull carry it (leg_lay_a0, a 14-degree ramp above it)
 				var w_top := w_one * smoothstep(0.0, 0.06 / size, drop) * smoothstep(-0.07 / size, 0.02 / size, front)
+				if leg_lay_a0 > 0.0:
+					w_top *= smoothstep(deg_to_rad(leg_lay_a0), deg_to_rad(leg_lay_a0 + LEG_LAY_SPAN), ang)
 				if w_top > 0.001:
 					# along the thigh only: what hung below the knee's reach hangs on from the knee, straight down (laid on along
 					# the shin, a shin folded back under a raised knee took the cloth with it and crumpled the robe)

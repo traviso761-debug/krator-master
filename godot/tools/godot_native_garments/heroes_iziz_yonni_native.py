@@ -712,6 +712,17 @@ def build_yonni_maiden_for_sex(s: str) -> List[Dict[str, Any]]:
         # 4 radial fenestration spokes bridging inner & outer crescent arcs (just like #2!)
         for idx_sp in (0, 2, 4, 6):
             h_parts.append(_strip(f"yom_{s}_spoke_{tag}_{idx_sp}", [inner_arc[idx_sp], outer_arc[idx_sp]], [0.013, 0.013], fwd, p_gold, rigid_joint="Head"))
+        # struts from the diadem band (at the temples) and the crown of the head (near the top) up to the inner arc: without
+        # them the halos stood 3 cm off the head with nothing holding them, the owner's review of 2026-12-14 "crown floats"
+        for idx_st in (1, 4, 6):
+            tip = inner_arc[idx_st]
+            toward = tip - a_mid
+            if idx_st == 1:
+                root = head_v[int(np.argmin(np.linalg.norm(head_v - (a_mid + toward * 0.80)[None, :], axis=1)))].copy()
+                root = root + (root - a_mid) / max(float(np.linalg.norm(root - a_mid)), 1e-6) * 0.004
+            else:
+                root, _ = lib.anchor_on_part(h_parts[0], tip - (tip - cz_base) / max(float(np.linalg.norm(tip - cz_base)), 1e-6) * 0.04, sink=0.002)
+            h_parts.append(lib.capped_tube(f"yom_{s}_strut_{tag}_{idx_st}", [root, root * 0.5 + tip * 0.5, tip], 0.0045, 0.0040, p_gold, n=8, rigid_joint="Head"))
         # Dangling 3-drop golden disc earring (#3) snapped to earlobe!
         q_ear = a_mid + up * (0.34 * h_sp) + left * (sgn * 0.094) + fwd * 0.010
         ear_lobe = head_v[int(np.argmin(np.linalg.norm(head_v - q_ear[None, :], axis=1)))].copy()

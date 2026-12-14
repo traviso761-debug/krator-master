@@ -3129,13 +3129,34 @@ def assemble_garment(gid, label, slot, culture, parts, covers_hair=False, covers
                         )
 
     # Check #11 (Rigid Part Zero Morph Shear — Master of Mines Chain Explosion Guard):
+    # every morph target moves a rigid part as a rigid body: compute_mhclo_morph_deltas gives it a triad's rotation and a
+    # translation (`_eval_rigid_triad_deltas`), so its shape under each target must match its rest shape after the best
+    # rotation and translation (Kabsch). A full wrap ring (a fauld hoop) and an over-wide part keep their per-vertex
+    # deltas there on purpose, to swell with the body, and are skipped as that function skips them. (Until 2026-12-14
+    # this asked for identical deltas, which the triad rotation of 2026-12-13, 38298894d, never gives: the Violet Storm
+    # coat, the Whistle Raider's wraps and the Longsong monk gloves could not be rebuilt.)
     for gs, ge, jname in rigid_overrides:
         vis_rg = VI_arr[gs:ge]
-        if len(vis_rg) > 1:
-            rg_spread = float(np.ptp(D_garment[:, vis_rg, :], axis=1).max())
-            assert rg_spread <= 1.5e-4, (
-                f'[GARMENT CHECK FAIL] {gid} ({jname}): rigid part shears across morph targets by {rg_spread*1000:.2f}mm!'
-            )
+        if len(vis_rg) <= 1:
+            continue
+        P_rg = np.asarray(P_arr[gs:ge], dtype=np.float64)
+        ptp_rg = np.ptp(P_rg, axis=0)
+        if slot not in ('head', 'beard', 'hair', 'implant'):
+            full_wrap = bool(ptp_rg[0] > 0.20 and ptp_rg[2] > 0.16) and slot != 'back'
+            if full_wrap or (float(ptp_rg.max()) > 0.24 and slot != 'back'):
+                continue
+        A0 = P_rg - P_rg.mean(axis=0)
+        rg_spread = 0.0
+        for t_i in range(D_garment.shape[0]):
+            B1 = P_rg + D_garment[t_i, vis_rg, :].astype(np.float64)
+            B0 = B1 - B1.mean(axis=0)
+            U, _sv, Vt = np.linalg.svd(A0.T @ B0)
+            dfix = np.sign(np.linalg.det(U @ Vt))
+            Rk = U @ np.diag([1.0, 1.0, dfix]) @ Vt
+            rg_spread = max(rg_spread, float(np.abs(A0 @ Rk - B0).max()))
+        assert rg_spread <= 1.5e-4, (
+            f'[GARMENT CHECK FAIL] {gid} ({jname}): rigid part shears across morph targets by {rg_spread*1000:.2f}mm!'
+        )
 
     # Check #12 (Shoulder-Flap Deltoid Sync on Torso — White Lily / Monk / Order Shoulder Guard):
     if slot == 'torso' and not is_floating:

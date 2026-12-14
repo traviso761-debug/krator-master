@@ -33,6 +33,7 @@ from .headgear import (
     sculpted_faceplate,
     sculpted_cranium,
     hood,
+    hood_throat,
     brim,
     tower_hat,
     conical_hat,

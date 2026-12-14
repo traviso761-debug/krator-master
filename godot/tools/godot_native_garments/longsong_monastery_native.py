@@ -66,6 +66,7 @@ from garments.types.limbs import limb_tube, full_gloves  # noqa: E402
 from garments.types.headgear import (  # noqa: E402
     head_landmarks_exact,
     hood,
+    hood_throat,
     crown_band,
     brim,
     tower_hat,
@@ -1424,8 +1425,10 @@ def _build_monastic_robe_torso(
     slvs = lib.tapered_sleeves(f"{px}_slv", p_robe, end="wrist", ease=0.020, ease_end=0.0078)
     lib.pre_expand_trunk_for_sleeves(trunk, slvs)
 
-    collar = lib.proud_collar_shawl(f"{px}_khenja", 0.114, p_shawl, [trunk], drop=0.092, clearance=0.0105)
-    sash = lib.proud_sash_baldric(f"{px}_baldric", p_sash, [trunk], width=0.066)
+    # (over the sleeves' tops as well as the trunk: fitted to the trunk alone, the sleeves' deltoids stood through the
+    # shawl and the baldric at the shoulder, the owner's review of 2026-12-14 "shoulder layer clipping")
+    collar = lib.proud_collar_shawl(f"{px}_khenja", 0.114, p_shawl, [trunk] + slvs, drop=0.092, clearance=0.0105)
+    sash = lib.proud_sash_baldric(f"{px}_baldric", p_sash, [trunk, collar] + slvs, width=0.066)
     if stole_fn is not None:
         sash.custom_pbr_fn = stole_fn
     belt = lib.proud_waist_belt(f"{px}_belt", core.WAIST - 0.028, core.WAIST + 0.034, p_belt, [trunk, sash])
@@ -1750,7 +1753,10 @@ def build_monastery_baseline_5_for_sex(s: str) -> List[Dict[str, Any]]:
             ch = False
         elif h_style == "pandita":
             hp = [
-                hood(f"{px}_pandita_lappets", p_saffron, ease=0.032, ease_low=0.050, open_front=0.96, low=-0.34, rows=12, n=36, peak=0.08, high=1.08),
+                # (down onto the shoulders, and the throat under the face cut closed: the owner's review of 2026-12-14, "hood
+                # does not quite connect"; at low -0.34 it ended on the neck above the robe's collar)
+                hood(f"{px}_pandita_lappets", p_saffron, ease=0.032, ease_low=0.050, open_front=0.96, low=-0.48, rows=12, n=36, peak=0.08, high=1.08),
+                hood_throat(f"{px}_pandita_throat", p_saffron, ease_low=0.050, open_front=0.96, low=-0.48),
                 crown_band(f"{px}_pandita_rim", p_gold, f0=0.62, f1=0.70, ease=0.020, flare=0.006, rows=4, n=36),
             ]
             ch = True
