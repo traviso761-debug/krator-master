@@ -918,7 +918,8 @@ func _process(dt: float) -> void:
 			_batch_wait = 45
 	# the lake towns, Pher, Thalaba, Erehwon, Caves of Ice & South Sites: mounted on one worker task at a time so concurrent GLB parses never contend
 	if not _hold_all_towns:
-		var lt_busy := lake_towns != null and int(lake_towns.get("_task")) >= 0
+		# busy while a town builds on its worker or is still being added over frames (its staged add: a half-added town waits for no one)
+		var lt_busy := lake_towns != null and bool(lake_towns.call("is_busy"))
 		var ph_busy := pher_mount != null and int(pher_mount.get("_task")) >= 0
 		var tb_busy := thalaba_mount != null and int(thalaba_mount.get("_task")) >= 0
 		var er_busy := erehwon_mount != null and int(erehwon_mount.get("_task")) >= 0
@@ -935,7 +936,7 @@ func _process(dt: float) -> void:
 			ss_busy = int(south_sites_mount.get("_task")) >= 0
 		if lake_towns != null and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy:
 			lake_towns.call("update", cam.global_position)
-			lt_busy = int(lake_towns.get("_task")) >= 0
+			lt_busy = bool(lake_towns.call("is_busy"))
 		if pher_mount != null and not lt_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy:
 			pher_mount.call("update", cam.global_position)
 			ph_busy = int(pher_mount.get("_task")) >= 0

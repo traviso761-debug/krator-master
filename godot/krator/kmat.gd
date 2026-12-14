@@ -700,10 +700,84 @@ static func vram_mode() -> String:
 	return "bptc" if RenderingServer.has_os_feature("bptc") else "none"
 
 
+## THE SHARED MAPS (perf, 2026-12-14): every map loaded once a session by (path, role), for every caller. The kit packs'
+## material upgrade (krator/multikit_city.gd) called _material with a fresh cache per material, so each of a pack's
+## materials decoded (and in a window BC7-compressed) its maps again, and the four lake-town packs, all on kits/xanadu/tex,
+## did it four times over: 123 s of the lake towns' 191 s parse, and a separate VRAM copy of each map per material.
+## A texture is never written after it is made, so sharing it is safe; the mutex makes the lookup safe from the workers.
+static var _tex_shared := {}
+static var _tex_mx := Mutex.new()
+
+
+## the maps a batch of materials will ask for, decoded on every core at once into the shared maps (perf, 2026-12-14): a
+## pack's 177 maps decoded one after another were 40 s of the lake towns' parse headless (no cook) and a long first load
+## in a window. jobs: [[path, role], ...]; returns how many were made. Safe from a worker (the pool runs nested groups)
+static func prefetch(jobs: Array) -> int:
+	var todo: Array = []
+	var seen := {}
+	_tex_mx.lock()
+	for j_v: Variant in jobs:
+		var j: Array = j_v
+		var sk := str(j[0]) + "|" + str(j[1])
+		if not _tex_shared.has(sk) and not seen.has(sk):
+			seen[sk] = true
+			todo.append(j)
+	_tex_mx.unlock()
+	if todo.is_empty():
+		return 0
+	var one := func(i: int) -> void:
+		var p := str(todo[i][0])
+		var role := str(todo[i][1])
+		var t: Texture2D = KratorCook.texture_file(p, role)
+		if t == null:
+			return
+		_tex_mx.lock()
+		if not _tex_shared.has(p + "|" + role):
+			_tex_shared[p + "|" + role] = t
+		_tex_mx.unlock()
+	var gid := WorkerThreadPool.add_group_task(one, todo.size(), -1, false, "krator maps")
+	WorkerThreadPool.wait_for_group_task_completion(gid)
+	return todo.size()
+
+
+## the maps _material would load for a pack family F in tex_dir, as prefetch jobs
+static func maps_of(F: Dictionary, tex_dir: String) -> Array:
+	var files: Dictionary = F.get("files", {})
+	var out: Array = []
+	if files.has("map"):
+		out.append([tex_dir + "/" + str(files["map"]), "albedo"])
+	if int(F.get("packVersion", 1)) == 2 and files.has("nrcMap"):
+		out.append([tex_dir + "/" + str(files["nrcMap"]), "data"])
+	else:
+		if files.has("normalMap"):
+			out.append([tex_dir + "/" + str(files["normalMap"]), "normal"])
+		if files.has("roughnessMap"):
+			out.append([tex_dir + "/" + str(files["roughnessMap"]), "data"])
+	return out
+
+
+## forget the shared maps (a test or a tool that loads many worlds in one process)
+static func clear_shared_maps() -> void:
+	_tex_mx.lock()
+	_tex_shared.clear()
+	_tex_mx.unlock()
+
+
 static func _tex(path: String, cache: Dictionary, role := "albedo") -> Texture2D:
 	if cache.has(path):
 		return cache[path]
-	var t: Texture2D = KratorCook.texture_file(path, role)   # decoded, mipmapped and compressed once (krator/cook.gd)
+	var sk := path + "|" + role
+	_tex_mx.lock()
+	var t: Texture2D = _tex_shared.get(sk)
+	_tex_mx.unlock()
+	if t == null:
+		t = KratorCook.texture_file(path, role)   # decoded, mipmapped and compressed once (krator/cook.gd)
+		_tex_mx.lock()
+		if _tex_shared.has(sk):
+			t = _tex_shared[sk]   # another thread made it first: keep one copy
+		elif t != null:
+			_tex_shared[sk] = t
+		_tex_mx.unlock()
 	cache[path] = t
 	return t
 
