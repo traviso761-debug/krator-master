@@ -2056,6 +2056,10 @@
    "bytes": 1603360,
    "sha256": "944ba2a0e6fc87157e49f3d6c100a3cf51adcbcdb918fa87b37d11acb46c4b8b"
   },
+  "kits/tin-skulls/dist/tin-skulls.html": {
+   "bytes": 1785464,
+   "sha256": "07272a2d7c19b2a76a2479da28e9e6625c525429e6b1493fc7a3aad266011aab"
+  },
   "kits/transit/dist/transit.html": {
    "bytes": 855693,
    "sha256": "b828cc6d3351658a5e7291de2a6dea67a4febf8b5b87ad844d1c1db0e68269a3"
