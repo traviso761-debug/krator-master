@@ -159,7 +159,7 @@ T.bounties={
   {id:'bounty.rangers.bf06.boss',target:'BF-06.boss.0',targetKind:'outlaw',outlawFaction:'BF-06',polity:'yunicrown',
    issuerSettlement:'sz85a8i5js',tier:3,amount:900,standing:false,
    goodsReward:{grain:120,arms:4},
-   reason:'warrant on The Cracked Retort (Glass-Eaters HQ in Loom Chasms)'}],
+   reason:'warrant on Cracked Davo (Glass-Eaters HQ in Loom Chasms)'}],
  manhunters:[{id:'mh.vapora.watch',name:'Lake Vapora Warrant-Rangers',zone:'mid-basin-gate',polity:'yunicrown',strength:10}]};
 
 T.stalkerWeapons={
