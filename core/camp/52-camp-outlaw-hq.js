@@ -27,6 +27,7 @@
        o.mountsPer        mounts a rider (default 0.5)
        o.lookouts         2 or 3 (default drawn); with o.road and o.ground, KCAMP.lookout places them
        o.hazards          {kind: {kind, gap}} overrides; the forge carries {kind: 'fire', gap: 20} unless a kit says otherwise
+                          (forge: false for a bench with no fire)
        o.containers       {slotId: [{good, cap_kg, cap_m3, n}]}: the containers a kit draws; with them the store and vault
                           rule checks each good's need against min(cap_kg, cap_m3 x density) x n (godot/krator/CARGO.md)
        o.absent           {kind: why}: a required slot the faction has no such thing for (only cages, fence, tribute and
@@ -117,7 +118,7 @@
       n.area = areaOf(k, n);
       var s = {id: o.id + ':' + k, kind: k, required: true, need: n,
                fill: fills[k] || {fill: 'piece', key: DEFAULT_KEY[k] || pre + k}};
-      if (k === 'forge') s.hazard = hz.forge || {kind: 'fire', gap: T.forgeGap};
+      if (k === 'forge') { if (hz.forge !== false) s.hazard = hz.forge || {kind: 'fire', gap: T.forgeGap}; }   /* false: a cold forge (BF-13's bench) */
       else if (hz[k]) s.hazard = hz[k];
       return s;
     });
@@ -142,7 +143,7 @@
     var wind = S.wind ? unit2(S.wind) : null, inward = !wind || wind[0] * ax[0] + wind[1] * ax[1] >= 0;
     var by = {}; slots.forEach(function (s) { if (!isNone(s)) by[s.kind] = s; });
     var haz = slots.filter(function (s) { return s.hazard; }), kitCalm = slots.filter(function (s) { return !s.required && !s.hazard; });
-    var calm = ['mounts', 'cages', 'store'].map(function (k) { return by[k]; }).concat(kitCalm);
+    var calm = ['mounts', 'cages', 'store'].map(function (k) { return by[k]; }).concat(by.forge && !by.forge.hazard ? [by.forge] : [], kitCalm);   /* a cold forge is calm */
     var live = [by.beds, by.boss, by.vault];
     /* mouth to head: gate and tribute first (the fence sits outside, before the gate), boss and vault toward the head; the
        hazard slots past a gap downwind of the beds: at the head when the wind blows in, else between the gate and the beds */
