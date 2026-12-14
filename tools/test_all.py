@@ -85,6 +85,7 @@ ASBUILT_NIGHTLY = [
     ('kits/iziz-vernacular/dist/iziz-vernacular-desert.html', 'iziz-desert', []),   # the desert tier's houses (PLAN-DESERT.md D3)
     ('kits/archmen/dist/archmen.html', 'archmen', []),   # the Archmen houses' interiors (kits/archmen/asbuilt/REVIEW.md)
     ('kits/dust-devils/dist/dust-devils.html', 'dust-devils', []),   # the Dust-Devils pieces' rooms (kits/dust-devils/asbuilt/REVIEW.md)
+    ('kits/hullfall/dist/hullfall.html', 'hullfall', []),   # Hullfall's houses' rooms (kits/hullfall/asbuilt/REVIEW.md)
     ('kits/tin-skulls/dist/tin-skulls.html', 'tin-skulls', []),   # the Tin-Skull shanties and the HQ bays in the wreck (kits/tin-skulls/asbuilt/REVIEW.md)
     # the Throne colony kit's houses drawn hollow with their interiors (settlements/voth/catalog/colony-interiors.html)
     ('settlements/voth/catalog/colony-interiors.html', 'voth-colony', []),

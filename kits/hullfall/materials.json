@@ -1,0 +1,359 @@
+{
+ "build": "hullfall",
+ "note": "kits/hullfall's adapter onto the material library (core/materials/PLAN.md). Run python3 tools/textures/pack.py kits/hullfall after any change. Scales are world metres per tile.",
+ "size": 512,
+ "families": {
+  "hull": {
+   "lib": "metal.ancient.white",
+   "class": "relief",
+   "scale": [
+    3.0,
+    3.0
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0.05,
+   "roughLift": 0.35,
+   "specular": 0.15,
+   "note": "the Tooth's white hull composite: the overhangs, the roofs cut from it, the bulkhead"
+  },
+  "hullEtched": {
+   "lib": "metal.etched",
+   "class": "relief",
+   "scale": [
+    2.0,
+    2.0
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0.05,
+   "roughLift": 0.35,
+   "specular": 0.15,
+   "note": "hull composite etched by three centuries of sand: the plate's top face, the bulkhead's lettering"
+  },
+  "alloy": {
+   "lib": "metal.ancient",
+   "class": "relief",
+   "scale": [
+    1.2,
+    1.2
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0.6,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "the frames' bright alloy: the rib gate, the stiffeners, rivets and wire"
+  },
+  "plate": {
+   "lib": "metal.ancient.white",
+   "class": "relief",
+   "scale": [
+    0.8,
+    0.8
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0.05,
+   "roughLift": 0.35,
+   "specular": 0.15,
+   "note": "cut plate: roofing sheet, offcut scales on the haulers' houses, the stacks"
+  },
+  "pole": {
+   "lib": "bark.juniper",
+   "class": "flat",
+   "scale": [
+    1.2,
+    1.2
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "juniper poles: posts, lattices, the tent's poles"
+  },
+  "wood": {
+   "lib": "bark.mesquite",
+   "class": "flat",
+   "scale": [
+    1.2,
+    1.2
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "mesquite: beams, vigas, the trough, plank doors"
+  },
+  "hide": {
+   "lib": "hide.panels.sewn",
+   "class": "flat",
+   "scale": [
+    1.4,
+    1.4
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "sewn hide: door hides, the sweat lodge cover, the smoke flap"
+  },
+  "buck": {
+   "lib": "leather.buckskin",
+   "class": "flat",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "buckskin: water skins, the drum's head, the tribute saddle"
+  },
+  "canvas": {
+   "lib": "cloth.canvas.tent",
+   "class": "flat",
+   "scale": [
+    1.4,
+    1.4
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "canvas taken from the trains: the trading fly, the tribute bolt"
+  },
+  "rock": {
+   "lib": "rock.megabreccia",
+   "class": "relief",
+   "scale": [
+    4.0,
+    4.0
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "the crater wall: impact breccia, the desert's beds shattered and welded by the fall"
+  },
+  "stone": {
+   "lib": "rock.granite.tor.b",
+   "class": "relief",
+   "scale": [
+    1.6,
+    1.6
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "dry stone: the breastworks, the shelter's wall, the hearth"
+  },
+  "mud": {
+   "lib": "earth.adobe",
+   "class": "relief",
+   "scale": [
+    1.8,
+    1.8
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "the jacal's daub, the ollas"
+  },
+  "reed": {
+   "lib": "reed.bundle",
+   "class": "relief",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "reed: the jacal's roof, the mats over vents, grass bands"
+  },
+  "earth": {
+   "lib": "earth.adobe.pale",
+   "class": "relief",
+   "scale": [
+    2.4,
+    2.4
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "the beaten ground of the dance ring, the roasting mound"
+  },
+  "iron": {
+   "lib": "metal.iron",
+   "class": "flat",
+   "scale": [
+    0.6,
+    0.6
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0.5,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "the iron from the trains at the forge"
+  },
+  "ash": {
+   "lib": "ash.hearth",
+   "class": "relief",
+   "scale": [
+    1.6,
+    1.6
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "hearth ash, the cold fires of the shattered camp"
+  },
+  "goat": {
+   "lib": "cloth.goathair.saha",
+   "class": "flat",
+   "scale": [
+    1.2,
+    1.2
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "Old Woman Crow's black tent of goat hair"
+  },
+  "wool": {
+   "lib": "cloth.wool",
+   "class": "flat",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "the women's wool: the tent's divider, bedrolls, the trading blanket"
+  },
+  "brick": {
+   "lib": "brick.mud.coursed",
+   "class": "relief",
+   "scale": [
+    1.6,
+    1.6
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "the smith families' mudbrick"
+  },
+  "white": {
+   "lib": "earth.adobe.pale",
+   "class": "relief",
+   "scale": [
+    2.0,
+    2.0
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "the Izani buyers' whitewashed adobe"
+  },
+  "slag": {
+   "lib": "ground.cinder",
+   "class": "relief",
+   "scale": [
+    2.0,
+    2.0
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "slag heaps and the cutting grounds' burnt earth"
+  },
+  "charcoal": {
+   "lib": "bark.lava.charcoal",
+   "class": "relief",
+   "scale": [
+    0.8,
+    0.8
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.6
+   },
+   "metal": 0,
+   "roughLift": 0.1,
+   "specular": 0.3,
+   "note": "charcoal in the forge bins"
+  }
+ }
+}

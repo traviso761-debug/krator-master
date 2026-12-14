@@ -18,7 +18,7 @@ const man = k => { for (const kid of ['dasri', 'iziz-vernacular']) { const p = M
 const dims = k => man(k) || H.DSF.dims(k) || (row.pending[k] ? {w: row.pending[k].w, d: row.pending[k].d, h: row.pending[k].h} : null);
 const keys = r => [r.religious, r.civic, r.general, r.food, r.warehouse].concat(...Object.values(r.houses).filter(Array.isArray).map(a => a.map(h => h[0])))
   .concat(...Object.values(r.works).map(a => a.map(w => w.key)));
-const IDS = Object.keys(DSV.VILLAGES);
+const IDS = Object.keys(DSV.VILLAGES).filter(k => !DSV.VILLAGES[k].laidBy);
 
 // 1. the Izani-Dasri row: every key the manifest's at its box, or pending and named for what it is
 {const off = r => keys(r).filter(k => r.pending[k] ? !r.pending[k].what || man(k) : !man(k) || !r.boxes[k] || man(k).w !== r.boxes[k].w || man(k).d !== r.boxes[k].d);
@@ -52,7 +52,14 @@ const L = {}; IDS.forEach(k => { L[k] = DSV.lay(k, {world: 31, dims}); });
  T.ok('the works: ' + Object.entries(want).map(e => L[e[0]].name + ' ' + e[1].map(k => k + ' ' + n(L[e[0]], k)).join(' ')).join('; '), allWorks(L));
  T.neg('a Mulberry with no stud quarter is caught', allWorks, Object.assign({}, L, {W8: Object.assign({}, L.W8, {records: L.W8.records.filter(r => r.key !== 'izd_stud')})}), L);}
 
-// 5. the same village twice; the rows added, not swapped
+// 5. Hullfall (W9): laid by kits/hullfall, so DSV gives its census: about 700 in two quarters, the forges and cutting grounds
+{const W9 = DSV.lay('W9', {world: 31, dims}), H9 = W9.quarters.map(q => q.census);
+ const near = v => !!v.laidBy && v.records.length === 0 && Math.abs(v.pop - 700) <= 21;
+ T.ok('Hullfall: ' + W9.pop + ' people in ' + W9.quarters.length + ' quarters, laid by ' + W9.laidBy.split(':')[0] + ' (' +
+   H9.map(c => c.works.map(w => w.key + ' ' + w.n).join(' ')).join('; ') + ')', near(W9) && H9.every(c => c.works.some(w => w.key === 'hlf-forge' && w.n >= 1)));
+ T.neg('a Hullfall short of its people is caught', near, Object.assign({}, W9, {pop: 450}), W9);}
+
+// 6. the same village twice; the rows added, not swapped
 T.ok('the same village twice', JSON.stringify(DSV.lay('W6', {world: 31, dims}).records.map(H.hashOf ? r => [r.id, r.x.toFixed(3), r.z.toFixed(3)] : r => r.id))
   === JSON.stringify(L.W6.records.map(r => [r.id, r.x.toFixed(3), r.z.toFixed(3)])));
 {const still = ks => ks.every(k => H.CULTURES[k]);

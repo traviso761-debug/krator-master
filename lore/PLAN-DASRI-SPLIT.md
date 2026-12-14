@@ -77,7 +77,8 @@ draws a wall yet.
 
 ### 4a. W9 Hullfall: the Station's crater (Travis, 2026-12-14: "a village that's built in an impact crater where a segment of the orbiting Station fell to earth; curved hull plates form overhangs under which a thriving scrap industry village works")
 
-Proposed; the doc's questions 26-31 carry the defaults.
+**Built 2026-12-14** as `kits/hullfall` (Travis: "work on hullfall"; the doc's defaults for questions 26-31 taken): see
+`kits/hullfall/PLAN.md` section 0. The numbers below are the record's (`HLFIX`).
 
 - **What fell.** The Station (LORE.md, "The station": a torus 24 km across, tube 1.4 km, a sector torn out and its wreckage
   trailing it) shed one piece of that trail: about 600 m of tube, its skin and frames. It came down about three centuries

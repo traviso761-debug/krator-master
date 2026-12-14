@@ -1724,6 +1724,10 @@
    "bytes": 1372239,
    "sha256": "07a25bcd75ee2151f3f2cffbaa0066ad46056a9dac08bc8988915a01872f8fdf"
   },
+  "kits/hullfall/dist/hullfall.html": {
+   "bytes": 1825812,
+   "sha256": "e5302082a9c4d4159796f61284bcf2aeef64cad1aa00e1ae77f7b9c317674af9"
+  },
   "kits/hush-kin/dist/hush-kin.html": {
    "bytes": 1482156,
    "sha256": "133658dcefabdd9a241ff4a9b436bc3673fa1abbb31f2715664d3d99e08ac7bb"
