@@ -91,8 +91,9 @@ until its SPEC carries masses. The builder scene's `M` is the furniture mode (st
 - Style `form` is a reroll, not an edit (it re-dresses the parts themselves). Moving the front door to another bay is a
   reroll too: no single edit is sound on the way.
 - Furniture pieces draw as box proxies until the catalog's glbs (Git LFS) are fetched for the scene.
-- Skills: no `crafting` or `construction` in KProgress.SKILLS yet (adding them needs a gym station and two mods each);
-  `KModFurniture.skill_of` reads them from a member's progress record and takes 15 when absent.
+- Skills: `construction` and `crafting` are KProgress work skills (`WORK_SKILLS`, Travis 2026-12-13: learnt only on the
+  job, no gym station, no mod), beside harvesting, mining, hunting, cooking (baking), electronics, smithing, fishing,
+  herding and tailoring. `KModFurniture.crew_of` reads them; `credit` raises them by the hours worked (`work_use`).
 - Materials are flat StandardMaterial3D by look unless the page passes library materials (`opts.mats`); P9's roles will
   give the library sets.
 - `KOUTPOST` (settlements) has no GDScript twin yet: `KModBuilder` keeps only the place and state its rules read.

@@ -98,6 +98,26 @@ func _initialize() -> void:
 	ok("a wall piece with its back on the wall fits", F.fit(on, String(shelf["id"])) == "")
 	ok("NEG a step off the wall is refused", F.fit(off, String(shelf["id"])).contains("back on a wall"))
 
+	# the work skills (Travis, 2026-12-13): learnt only on the job, apart from the gym's skills, credited by the hours worked
+	var KP := preload("res://krator/kprogress.gd")
+	var overlap: Array = KP.WORK_SKILLS.filter(func(k): return KP.SKILLS.has(k))
+	ok("the work skills are their own list, none of them a gym skill", overlap.is_empty() and KP.WORK_SKILLS.has("crafting") and KP.WORK_SKILLS.has("construction"), str(overlap))
+	var who := Node.new()
+	who.name = "pc-ana"
+	who.set_meta("progress", KP.new())
+	(who.get_meta("progress") as RefCounted).call("from_preset", {})
+	var before := KModFurniture.skill_of(who, "crafting")
+	var crew := KModFurniture.crew_of([who], "crafting")
+	var got := KModFurniture.credit([who], "crafting", 4.0)
+	var rec: RefCounted = who.get_meta("progress")
+	ok("a crew entry reads the member's crafting, and work raises it", absf(before - KP.WORK_DEFAULT) < 1e-9 and String(crew[0]["by"]) == "pc-ana" and got > 0.0 and KModFurniture.skill_of(who, "crafting") > before,
+		"%.3f -> %.3f" % [before, KModFurniture.skill_of(who, "crafting")])
+	ok("NEG work in one trade teaches no other, nor a gym skill", KModFurniture.skill_of(who, "smithing") == KP.WORK_DEFAULT and float(rec.call("work_use", "melee_atk", 4.0)) == 0.0)
+	var back = KP.new()
+	back.call("from_dict", rec.call("to_dict"))
+	ok("the work skills ride in the save", absf(float(back.call("work_skill", "crafting")) - KModFurniture.skill_of(who, "crafting")) < 1e-9)
+	who.free()
+
 	# drawn: each standing piece on its storey's floor
 	var root := Node3D.new()
 	var drawn := 0

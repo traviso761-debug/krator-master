@@ -15,9 +15,10 @@ extends RefCounted
 ##   KModFurniture.piece(key) / pieces()           # res://data/modhouse/furniture.json
 ##   KModFurniture.rect(piece, at) -> 4 Vector2    # the footprint in house metres
 ## at is {x, z, ry} in the HOUSE's metres (its draw list's frame); level the storey. A wall piece stands with its local -z
-## against the wall. Skills: the crew's entries carry their skill; the game reads a member's "crafting" (furniture) or
-## "construction" (houses) from its progress record, 15 when it has none (KProgress has no such skills yet).
+## against the wall. Skills: the crew's entries carry their skill, read from each member's progress record: KProgress's
+## work skills "crafting" (furniture) and "construction" (houses), learnt only on the job (crew_of, then credit).
 
+const KProgress := preload("res://krator/kprogress.gd")
 const PIECES_FILE := "res://data/modhouse/furniture.json"
 const OPS := ["FURN_PLACE", "FURN_BUILD", "FURN_DELIVER", "FURN_WORK", "FURN_FINISH", "FURN_MOVE", "FURN_TAKE", "FURN_REMOVE"]
 const DOOR_DEPTH := 0.9
@@ -54,13 +55,29 @@ static func piece(key: String) -> Dictionary:
 	return pieces().get(key, {})
 
 
-## a member's skill for a crew entry (its progress record's skills, 15 when it has none)
+## a member's work skill for a crew entry (KProgress's WORK_SKILLS: learnt only on the job; WORK_DEFAULT when unset)
 static func skill_of(member: Object, skill: String) -> float:
-	if member and member.has_meta("progress"):
-		var p: Variant = member.get_meta("progress")
-		if p is Object and (p as Object).get("skills") is Dictionary:
-			return float(((p as Object).get("skills") as Dictionary).get(skill, 15.0))
-	return 15.0
+	var p: RefCounted = KProgress.of(member) if member else null
+	return float(p.call("work_skill", skill)) if p else KProgress.WORK_DEFAULT
+
+
+## a crew op's entries from party members (each member's "who" or name is its id in the log)
+static func crew_of(members: Array, skill: String) -> Array:
+	var out: Array = []
+	for m: Object in members:
+		var who: Variant = m.get("who")
+		out.append({"by": str(who) if who != null and str(who) != "" else String((m as Node).name if m is Node else str(m.get_instance_id())), "skill": skill_of(m, skill)})
+	return out
+
+
+## after a taken HOUSE_WORK or FURN_WORK: each member learns its work skill by the hours worked (KProgress.work_use)
+static func credit(members: Array, skill: String, hours: float, difficulty := -1.0) -> float:
+	var got := 0.0
+	for m: Object in members:
+		var p: RefCounted = KProgress.of(m)
+		if p:
+			got += float(p.call("work_use", skill, hours, difficulty))
+	return got
 
 
 func get_rec(id: String) -> Dictionary:
