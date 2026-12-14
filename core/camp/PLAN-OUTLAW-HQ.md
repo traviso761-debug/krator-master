@@ -87,3 +87,20 @@ generic `outlaw` row, `band: [12, 30]`), each with a `tribute` piece on its road
 `core/camp/test-camp-outlaw-hq.js` on `tools/ktest.js`: over 10,000 seeds a form, every required slot filled, beds and
 cages match the census, stores within their containers, hazard gaps held; `T.neg` with a fault and a fix for each (a
 missing `cages`, a store over its containers, a forge beside the beds, a canyon with the boss at the mouth).
+
+## 7. As built (R0, 2026-12-14, by the Glass-Eaters kit)
+
+`core/camp/52-camp-outlaw-hq.js` (`KCAMP.outlawHQ`) and `core/camp/test-camp-outlaw-hq.js` (23 checks, 10,000 seeds a
+form), branch `claude/project-thread-mycddp`, PR 38, commit `ce48dbb55`. The choices the contract left open, each in the
+module's `TUNE` (a kit overrides them through its row or `o`):
+
+- `bought-back` takes the `established` band; `shattered` is 0 people with every slot kept.
+- Roles: boss 1, lieutenants total / 25, smiths / 40, cooks / 30, scouts 8 to 12%, followers 8 to 16%, captives 8%
+  (at least 2), raiders the rest.
+- `store`: water 10 kg and grain 0.6 kg a head a day for 14 days, plus `o.goods`; `vault`: 1.5 kg of silver a head.
+- Mounts 0.5 a rider by default (the Reivers, a mounted company, ask 1.2: set in their row).
+- The forge's hazard is `{kind: 'fire', gap: 20}` by default.
+- Default fills `ol_cache` and `ol_cage`, otherwise the kit prefix and the kind.
+- The `fence` stands outside the mouth; a shell bay may carry `at: {x, z}`.
+- `kits/tents` reads all of `core/camp`, so any new `core/camp` fragment changes the tents page: rebuild it, verify it
+  and update its baseline entry in the same change.
