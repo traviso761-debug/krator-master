@@ -684,6 +684,18 @@ The Screamers’ mental faculties are a bit warped, but they are not stupid. The
   long watch; from Xanadu gilt, click wheels and painted fronts tiered on the scarp. Their tongue is now **half Xanadui**:
   Tungang words in Xanadui grammar and sounds (`lore/tongues-of-krator.html`, "Glazier speech"). They wear **turbans like the
   Xanadui**, with slight touches of the Orient in their dress and halls.
+- **The guarded ruins round Xanadu** (the owner, 2026-12-14: "sounds good, go ahead and build"; working names, which the owner
+  may change; `openworld/xanadu-sphere/PLAN-GUARDED-RUINS.md`, `core/delve/sites/30-delve-xanadu.js`). Five small Ancient sites
+  that nobody has stripped, each because of one danger. **The Gun Prow** (*Gã-Prāu*), an anti-air battery on a spur over the
+  Rift: a live minefield across the spur's neck, a sentry gun on the bunker roof, troopers, a yellow Loader and three wasps in
+  the hangar, and three gun barrels worth tonnes of steel. The Lizardmen call it "the place that eats" and keep away.
+  **The Sighing Stack** (*Sāi-Siṭāk*), the vent and pump station of the Ancients' dead bore from Theodiga to Stair: the great
+  fan still turns every few minutes, bad air lies in the shaft, and two of its keepers are feigners. **The Kennels** (*Qeneḷs*),
+  a charging depot where two Stalkers come home to their cradles; listening spikes in the sand call them. **The Begging Bowl**
+  (*Bhol*), an uplink dish: while the Station passes overhead, a tear opens at its focus and a Haloed may come through; the
+  Order of Historians keeps a cordon on its road. It is the only place outside Ancient's Valley where the extraplanar are known
+  to cross over. **Nowt** (*Nāuṭ*), the adit the Glaziers left out of their register: a photonic opal works behind light-beam
+  traps, still tended by lamplighters. Its finds are the opal and the works' own register.
 
 ### 6.14 Jimjam
 
