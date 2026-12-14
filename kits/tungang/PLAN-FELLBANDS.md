@@ -1,7 +1,7 @@
 # Fellgang raider bands and Wildcat's Pack (BF-08): the plan (proposal, 2026-12-14)
 
 **Status: FB0-FB5 built 2026-12-14** (the owner: "agree with defaults, commence build"; all fourteen defaults taken). See
-section 0. FB6 (Godot) and Skalphorn's pin on the scale model are not done.
+section 0. Not done: FB6 (Godot), Skalphorn's pin on the scale model, and drawing the sub-camps (they are records only).
 
 ## 0. As built
 
