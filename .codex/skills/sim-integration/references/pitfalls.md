@@ -89,6 +89,13 @@ Each of these hid behind unbounded stores and showed as hunger or empty shops on
   farmers carrying baskets in moved the raid's take, so it is measured at the gate's shut.
 - **Log noise**: LFS-pointer texture errors fill the headless logs; grep for PASS, FAIL, SCRIPT ERROR and Parse Error.
 - **Probes**: put them in `godot/tests/_probe/` and delete them before committing.
+- **A probe reads the scene before it has loaded**: a scene's sim can be null for hundreds of frames; wait for it
+  (`if ms == null: return false`) or the probe errors every frame and fills the disk with its log.
+- **A packed array in a Dictionary is a value**: `(d[k] as PackedInt32Array).append(x)` appends to a copy and `d[k]`
+  stays empty. Read it, append, store it back. Longsong's walk-graph grid was empty this way: every walk went from
+  node 0 in a straight line, and only the drawn pace showed it. Check a spatial grid with one lookup of a point on a node.
+- **A fast walk hides a broken route**: at 72 m a minute a straight line through a wall finishes in two minutes. Audit
+  walk lengths (how many walks end, their median) when moving a town to the drawn pace, not only the share.
 
 ## 8. Open
 - Loads in walkers' hands: `krator/sim_crowd.gd` sets a figure's held prop once, when the figure is made; the sack and

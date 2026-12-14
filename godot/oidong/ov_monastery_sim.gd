@@ -38,7 +38,10 @@ const EMBODY_DY := 14.0
 const EMBODY_EVERY := 0.5
 const POOL_SIZE := 32
 
-const WALK_M_MIN := 72.0            # 1.2 m/s
+## metres a game minute at the drawn pace under the game's 1x clock (KGamePace.town_m_per_min: 1.43 m/s at a 72-minute day),
+## so at 1x nobody zooms (the owner, 2026-12-12/13). It was 72 (1.2 m/s only when a game minute took a real minute: 29 m/s
+## on the shared sky's 1x). Long walks are met by the plan, never by walking faster
+static var WALK_M_MIN: float = KGamePace.town_m_per_min()
 const MAX_CATCHUP_MIN := 240        # more than this behind: a skip
 const PATHS_PER_TICK := 300         # walk-graph searches a minute (the rest set off a minute later)
 const HUNGRY_H := 6.5               # hours without a meal before a person goes to eat
@@ -320,9 +323,11 @@ func _build_graph() -> void:
 		node_pos[i] = v
 		astar.add_point(i, v)
 		var c := Vector2i(int(floor(v.x / 8.0)), int(floor(v.z / 8.0)))
-		if not _grid.has(c):
-			_grid[c] = PackedInt32Array()
-		(_grid[c] as PackedInt32Array).append(i)
+		# (a packed array is a value: append to it and store it back, or the grid holds empty cells and every node search
+		# falls through to node 0, which the old 72 m a minute hid)
+		var cell: PackedInt32Array = _grid.get(c, PackedInt32Array())
+		cell.append(i)
+		_grid[c] = cell
 	for e_v: Variant in (data.get("edges", []) as Array):
 		var e: Array = e_v
 		var a := int(e[0])
@@ -367,9 +372,9 @@ func _add_ramps() -> void:
 				astar.add_point(id, v2)
 				ramp_nodes.append(id)
 				var c := Vector2i(int(floor(v2.x / 8.0)), int(floor(v2.z / 8.0)))
-				if not _grid.has(c):
-					_grid[c] = PackedInt32Array()
-				(_grid[c] as PackedInt32Array).append(id)
+				var cell: PackedInt32Array = _grid.get(c, PackedInt32Array())
+				cell.append(id)
+				_grid[c] = cell
 			if prev >= 0 and id >= 0 and prev != id:
 				astar.connect_points(prev, id, true)
 			prev = id
@@ -752,21 +757,27 @@ func _place_for(p: Dictionary, act: String) -> String:
 	for c_v: Variant in cands:
 		if str((c_v as Dictionary)["id"]) == cur:
 			return cur
-	var n := cands.size()
-	var start := int(p["idx"]) % n
+	# the nearest place with room, from where she is (at the drawn pace a hall across the house is an hour's walk: it was
+	# dealt in turn by her index, near or far); all full, the least full
+	var at: Vector3 = p.get("page_pos", Vector3.ZERO)
 	var best := ""
-	var best_r := INF
-	for k in range(n):
-		var pl: Dictionary = cands[(start + k) % n]
+	var best_d := INF
+	var full := ""
+	var full_r := INF
+	for c_v: Variant in cands:
+		var pl: Dictionary = c_v
 		var id := str(pl["id"])
 		var cap := maxf(1.0, float(pl.get("cap", 1)))
 		var r := float(place_load.get(id, 0)) / cap
 		if r < 1.0:
-			return id
-		if r < best_r:
-			best_r = r
-			best = id
-	return best
+			var d: float = Vector3(float(pl.get("x", 0.0)), float(pl.get("y", 0.0)), float(pl.get("z", 0.0))).distance_to(at)
+			if d < best_d:
+				best_d = d
+				best = id
+		elif r < full_r:
+			full_r = r
+			full = id
+	return best if best != "" else full
 
 
 func _set_goal(p: Dictionary, g: Array, doing: String) -> void:

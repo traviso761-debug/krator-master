@@ -235,11 +235,17 @@ func start_defence(_ci: int) -> Dictionary:
 	_set_side("town")
 	# the raid: the Bani Qaht at the outer gardens within the quarter hour (the clock set going if it was held)
 	if clock_rate <= 0.0:
-		clock_rate = 60.0
+		clock_rate = _one_x()
 	var r: Dictionary = sim.call("make_raid", "fields", float(sim.get("clock_min")) + 16.0)
 	if party_hud != null:
 		party_hud.call("say", "Rigo joins you. The raiders come for the outer gardens: follow him out.")
 	return r
+
+
+## the clock's 1x, game seconds a real second: KGamePace's day (a game day in 60 real minutes), at which the town walks at
+## its drawn speed. "]" starts the clock there, then fourfold steps to look ahead; "[" steps back to 1x, then holds it
+static func _one_x() -> float:
+	return KGamePace.game_min_per_s() * 60.0
 
 
 ## Kamal joins the player, and the band rides on the gardens now, from the raiding camp: the party runs in with them and
@@ -249,7 +255,7 @@ func start_raid_with_kamal() -> Dictionary:
 	_make_party("kamal")
 	venture = "raid"
 	_set_side("raiders")
-	clock_rate = 1.0
+	clock_rate = _one_x()
 	var rc: Vector2 = sim.get("raid_camp")
 	# (the fields they go for are the ones nearest the camp: the distance is known before the raid is made)
 	var probe: Dictionary = sim.call("make_raid", "fields", float(sim.get("clock_min")) + 60.0, rc)
@@ -824,9 +830,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 			if walk_mode:
 				_place_walker(cam.global_position.x, cam.global_position.z)
 		elif k == KEY_BRACKETRIGHT:
-			clock_rate = 60.0 if clock_rate <= 0.0 else minf(clock_rate * 4.0, 3840.0)
+			clock_rate = _one_x() if clock_rate <= 0.0 else minf(clock_rate * 4.0, 3840.0)
 		elif k == KEY_BRACKETLEFT:
-			clock_rate = 0.0 if clock_rate <= 60.0 else clock_rate / 4.0
+			clock_rate = 0.0 if clock_rate <= _one_x() + 0.01 else maxf(_one_x(), clock_rate / 4.0)
 		elif k == KEY_H and host != null:
 			host.toggle_chrome()
 		elif k == KEY_L and walk_mode:

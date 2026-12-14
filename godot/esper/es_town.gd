@@ -41,7 +41,7 @@ var _lots_cache: Array = []
 var mats := {}
 var stats := {"lots_placed": 0, "kit_lots": 0, "massing_lots": 0, "wall_runs_built": 0, "wall_runs_scaffold": 0,
 	"merlons": 0, "scaffold_poles": 0, "street_strips": 0, "plots": 0, "palms": 0, "dead_palms": 0, "gate_houses": 0,
-	"towers": 0, "tents": 0}
+	"towers": 0, "tents": 0, "field_shades": 0}
 
 
 func load_data() -> bool:
@@ -50,7 +50,121 @@ func load_data() -> bool:
 		push_error("esper: %s will not load" % laid_file)
 		return false
 	laid = doc as Dictionary
+	if laid_file.get_file() == "esper-laid.json":
+		_add_field_shades()
 	return true
+
+
+## the field shades (the owner, 2026-12-13): at the drawn walking pace (1.43 m/s, a 72-minute day) a far garden is an
+## hour and more from the town's shade and water, and a dead-heat afternoon strikes a field hand down before she can reach
+## them. Each cluster of far gardens gets the Dasri kit's own way-shade (ds_vil_shade_loggia, the sablah: battered walls
+## on three sides, a packed-earth roof, a bench and its water jars) on a bank among them, its open front to the plots.
+## Added to the plan's lots, so the town draws it as a kit piece and the sim takes it as a place (kind "sablah")
+const SHADE_FAR_M := 0.0        # straight metres from the nearest gate past which a garden gets a shade (every garden: a near plot's hands are still an hour from the town's shade by the lanes)
+const SHADE_CLUSTER_M := 50.0   # gardens this close to the cluster's seed share its shade (every plot then within 50 m of one: 12 game minutes at 4.29 m a minute)
+const SHADE_APART_M := 25.0    # one shade from the next at least this far (two side by side read as a row of buildings)
+const SHADE_CLEAR_M := 6.0      # the shade's half-diagonal and a hand: clear of plots, lots and roads by this
+
+
+func _add_field_shades() -> void:
+	var zone := PackedVector2Array()
+	for q_v: Variant in (laid.get("zone", []) as Array):
+		zone.append(Vector2(float((q_v as Array)[0]), float((q_v as Array)[1])))
+	var gates: Array = []
+	for g_v: Variant in (laid.get("gates", []) as Array):
+		gates.append(Vector2(float((g_v as Dictionary)["x"]), float((g_v as Dictionary)["z"])))
+	var cen := Vector2(float((laid["centre"] as Array)[0]), float((laid["centre"] as Array)[1]))
+	var far: Array = []
+	for f_v: Variant in (laid.get("fields", []) as Array):
+		var f: Dictionary = f_v
+		var fp := Vector2(float(f["x"]), float(f["z"]))
+		if Geometry2D.is_point_in_polygon(fp, zone):
+			continue
+		var gd := 1e18
+		for g: Vector2 in gates:
+			gd = minf(gd, fp.distance_to(g))
+		if gd > SHADE_FAR_M:
+			far.append(f)
+	# seeds from the outermost in, so the farthest gardens are served first
+	far.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var da: float = Vector2(float(a["x"]), float(a["z"])).distance_to(cen)
+		var db: float = Vector2(float(b["x"]), float(b["z"])).distance_to(cen)
+		return da > db if absf(da - db) > 1e-6 else str(a["id"]) < str(b["id"]))
+	var taken := {}
+	var lots: Array = laid["lots"]
+	var n := 0
+	for f_v: Variant in far:
+		var f: Dictionary = f_v
+		if taken.has(str(f["id"])):
+			continue
+		var fp := Vector2(float(f["x"]), float(f["z"]))
+		var grp: Array = []
+		for g_v: Variant in far:
+			var g: Dictionary = g_v
+			if not taken.has(str(g["id"])) and Vector2(float(g["x"]), float(g["z"])).distance_to(fp) < SHADE_CLUSTER_M and grp.size() < 3:
+				grp.append(g)
+				taken[str(g["id"])] = true
+		var cc := Vector2.ZERO
+		for g_v: Variant in grp:
+			cc += Vector2(float((g_v as Dictionary)["x"]), float((g_v as Dictionary)["z"]))
+		cc /= float(grp.size())
+		var best := Vector2.INF
+		var bd := 1e18
+		for g_v: Variant in grp:
+			var g: Dictionary = g_v
+			var hw0: float = Vector2(float(g["w"]), float(g["d"])).length()
+			for k in range(24):
+				var ang: float = TAU * float(k) / 24.0
+				for rr: float in [0.6, 0.7, 0.85]:
+					var p := Vector2(float(g["x"]), float(g["z"])) + Vector2(sin(ang), cos(ang)) * hw0 * rr
+					if p.distance_to(cc) >= bd or not _shade_clear(p, zone):
+						continue
+					bd = p.distance_to(cc)
+					best = p
+		if best == Vector2.INF:
+			continue
+		var face: Vector2 = cc - best
+		var ry: float = atan2(face.x, face.y) if face.length() > 1.0 else atan2(cen.x - best.x, cen.y - best.y)
+		var fids: Array = []
+		for g_v: Variant in grp:
+			fids.append(str((g_v as Dictionary)["id"]))
+		lots.append({"id": "es.sablah.%d" % n, "kit": "dasri", "key": "ds_vil_shade_loggia", "v": n % 2, "cls": "civic", "civic": true,
+			"x": snappedf(best.x, 0.01), "z": snappedf(best.y, 0.01), "y": _foot_y(best.x, best.y, ry, 9.6, 6.8) if ground != null else 0.0, "ry": snappedf(ry, 0.0001), "w": 9.6, "d": 6.8, "h": 4.6,
+			"people": 0, "field_shade": true, "fields": fids})
+		n += 1
+	stats["field_shades"] = n
+
+
+## a spot for a field shade: outside the wall, clear of every plot, lot and road
+func _shade_clear(p: Vector2, zone: PackedVector2Array) -> bool:
+	if Geometry2D.is_point_in_polygon(p, zone):
+		return false
+	for L_v: Variant in (laid.get("lots", []) as Array):
+		if bool((L_v as Dictionary).get("field_shade", false)) and Vector2(float(L_v["x"]), float(L_v["z"])).distance_to(p) < SHADE_APART_M:
+			return false
+	for f_v: Variant in (laid.get("fields", []) as Array):
+		if _in_rect(p, f_v, SHADE_CLEAR_M):
+			return false
+	for L_v: Variant in (laid.get("lots", []) as Array):
+		if _in_rect(p, L_v, SHADE_CLEAR_M + 1.0):
+			return false
+	for w_v: Variant in (laid.get("ways", []) as Array):
+		var w: Dictionary = w_v
+		var pts: Array = w["pts"]
+		for i in range(pts.size() - 1):
+			var a := Vector2(float((pts[i] as Array)[0]), float((pts[i] as Array)[1]))
+			var b := Vector2(float((pts[i + 1] as Array)[0]), float((pts[i + 1] as Array)[1]))
+			if Geometry2D.get_closest_point_to_segment(p, a, b).distance_to(p) < float(w.get("w", 6.0)) * 0.5 + SHADE_CLEAR_M:
+				return false
+	return true
+
+
+func _in_rect(p: Vector2, r: Dictionary, m: float) -> bool:
+	var dx: float = p.x - float(r["x"])
+	var dz: float = p.y - float(r["z"])
+	var c := cos(float(r.get("ry", 0.0)))
+	var s := sin(float(r.get("ry", 0.0)))
+	return absf(dx * c - dz * s) <= float(r.get("w", 8.0)) * 0.5 + m and absf(dx * s + dz * c) <= float(r.get("d", 8.0)) * 0.5 + m
 
 
 # ------------------------------------------------------------------------------------------------------------ materials

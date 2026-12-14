@@ -111,10 +111,16 @@
     },
 
     "clock.day_real_min": {
-      "value": 60, "unit": "real minutes a game day at 1x", "domain": "clock", "owner": "needs", "status": "proposed",
-      "source": "owner 2026-12-03 (Kenshi's pacing; 48 min); the owner, 2026-12-09: a 60-minute day with the 1:20 ground (ledger travel-pace-1to20)", "readers": ["godot/krator/game_pace.gd (KGamePace.DAY_REAL_MIN: every scene's clock, sky, breath, KPartyLaw's held day)"],
-      "derived": {"clock.game_min_per_real_s": "1440 / (day_real_min * 60) = 0.4", "sim.secPerMinute": "day_real_min * 60 / 1440 = 2.5 real s a game minute"},
-      "note": "one game day for every scene (ledger godot-four-days). 48 until 2026-12-09; the owner chose 60 when the Xanadu sphere went from 1:30 to 1:20 ground: a 55 km gap is 14.0 real min at 1x whatever the clock (the ground and the one pace fix it), and the 60-minute day holds it to 5.6 game h (the slowest runner's drink 80). 48 gave 7.0 game h and 94; 72 gave 4.7 and 71. growth.* per world second moved by 48/60 with it, so the peak stays 90 game days"
+      "value": 72, "unit": "real minutes a game day at 1x", "domain": "clock", "owner": "needs", "status": "proposed",
+      "source": "owner 2026-12-03 (Kenshi's pacing; 48 min); the owner, 2026-12-09: a 60-minute day with the 1:20 ground (ledger travel-pace-1to20); the owner, 2026-12-13: 72 minutes, with town.walk_ms 1.43, so the towns' people walk at a real pace and still keep their day (ledger town-walk-pace)", "readers": ["godot/krator/game_pace.gd (KGamePace.DAY_REAL_MIN: every scene's clock, sky, breath, KPartyLaw's held day)"],
+      "derived": {"clock.game_min_per_real_s": "1440 / (day_real_min * 60) = 0.333", "sim.secPerMinute": "day_real_min * 60 / 1440 = 3 real s a game minute"},
+      "note": "one game day for every scene (ledger godot-four-days). 48 until 2026-12-09; the owner chose 60 when the Xanadu sphere went from 1:30 to 1:20 ground: a 55 km gap is 14.0 real min at 1x whatever the clock (the ground and the one pace fix it), and the 60-minute day holds it to 5.6 game h (the slowest runner's drink 80). 48 gave 7.0 game h and 94; 72 gave 4.7 and 71. growth.* per world second moved by 48/60 with it, so the peak stays 90 game days. 2026-12-13: 72 (the owner), for the towns: at 60 a citizen's 300 m walk took 92 game minutes and a town walked a quarter of its day; at 72 with town.walk_ms 1.43 it takes 70. The 55 km gap is 4.7 game h; growth.* per world second moved by 60/72, so the peak stays 90 game days"
+    },
+    "town.walk_ms": {
+      "value": 1.43, "unit": "m/s a town's people walk (citizens, porters, farm hands; the drawn speed and the sim's)", "domain": "movement", "owner": "master", "status": "proposed",
+      "source": "the owner, 2026-12-12: \"citizens ideally should not be zooming around but walk at realistic speed when clock is at 1x\"; 2026-12-13: 1.3 m/s plus 10%, with a 72-minute day", "readers": ["godot/krator/game_pace.gd (KGamePace.TOWN_WALK_MPS, town_m_per_min()): Esper, Longsong and every town sim's walk"],
+      "derived": {"m_per_game_min": "walk_ms x day_real_min x 60 / 1440 = 4.29"},
+      "note": "a brisk human walk, under the player's travel.walk_ms (1.9). A town's sim counts its walks at this pace in game minutes (never core/simulation's timeScale shortcut), and its plan keeps trips short (the sim-integration skill: at most 15% of a town's time on the way)"
     },
     "clock.steps": {
       "value": [0, 1, 2, 5], "unit": "clock speed steps (pause, 1x, 2x, 5x)", "domain": "clock", "owner": "needs", "status": "proposed",
@@ -323,7 +329,7 @@
       "note": "one scale for every diet, so a people's foods can differ and its energy cannot (ledger diet-grain-by-tune). fc's T.food (potato .45, dairy .7, meat 1.15) and pinnacle-rock's (meat 1.6, fruit .5) were values, not energies: the economy sub-session may keep a price scale apart. Guessed for goods the world invents: meat_hide (a carcass, bone and hide in: 1,500), lakecake (a dried algae cake: 2,900), goldroot (a root: 800), fungus (the Sim master, 2026-12-04: the dark beds' mash is counted dried, as the Tungang holds and the Kradz count it; it was a fresh mushroom's 300, which left the holds at 0.19-0.21). Drink, salt and spice count 0; a good missing here is not food"
     },
     "growth.use": {
-      "value": {"peak_days": 90.0, "ref_skill": 10.0, "max_skill": 100.0, "anchor_ahead": 10.0, "per_s": 0.00047352},
+      "value": {"peak_days": 90.0, "ref_skill": 10.0, "max_skill": 100.0, "anchor_ahead": 10.0, "per_s": 0.0003946},
       "unit": "per_s: skill points a world second of real use before the rule (KCombatStats.skill_gain: base x the stronger rule / (1 + 0.04 skill)); a use of e seconds grants base = per_s x e x its weight", "domain": "growth", "owner": "combat", "status": "proposed",
       "source": "the owner, 2026-12-04: \"Dummies and training should be 0.2-0.4 x modifier compared to actually using skill in the real world and maybe cap out at half of max skill with diminishing returns before that ... time to peak skill should be something more like at least 3 game months\"; the Sim master's figures, scratchpad peer/growth4.py and growth4.txt",
       "readers": ["godot/krator/kprogress.gd, kcombat_director (06 and the combat owner: a fight exchange's base = per_s x its seconds x its weight)"],
@@ -331,7 +337,7 @@
       "note": "the owner's 'at least 3 game months' to the peak, anchored on a fighter always meeting one 10 points stronger, so steady use against equals takes 169 days. A fighter always meeting one 20 stronger still reaches the peak in 68 days: the stronger rule (up to 6x) is the one way under 90. The fight's grant today (06's kcombat_director, 0.85-1.2 base an exchange) is about 1126x this: it is to read per_s x the exchange's seconds x its weight. Days are of steady use, every world second; a character who also eats, sleeps and walks takes longer"
     },
     "growth.progress": {
-      "value": {"on": true, "level_gain": 5.0, "feat_every": 3, "max_level": 60, "travel_m": 40.0, "walk_base": 0.00179, "run_base": 0.00538, "carry_from": 0.5, "carry_base": 0.00897, "sneak_m": 15.0, "sneak_base": 0.00538},
+      "value": {"on": true, "level_gain": 5.0, "feat_every": 3, "max_level": 60, "travel_m": 40.0, "walk_base": 0.00149167, "run_base": 0.00448333, "carry_from": 0.5, "carry_base": 0.007475, "sneak_m": 15.0, "sneak_base": 0.00448333},
       "unit": "skill points (KCombatStats.skill_gain: base x the stronger rule / (1 + 0.04 skill)); level_gain points a level; a use every travel_m (sneak_m sneaking)", "domain": "growth", "owner": "combat", "status": "proposed",
       "source": "06's proposal (5ae18eaaa, claude/xs06-game-mode-fdf45f, HANDOFF-06); paced by the owner's ruling (2026-12-04, growth.use)",
       "readers": ["godot/krator/kprogress.gd (06: KGamePace.read('growth.progress'))"],
@@ -339,7 +345,7 @@
       "note": "accepted from 06: on, level_gain 5, feat_every 3, max_level 60, travel_m 40, carry_from 0.5, sneak_m 15. The road's bases 33x slower than 06's: running takes athletics 10 to 50 in 52 game days (654 km), at the real-use pace. Training alone can still reach level 60 (fourteen skills 10 to 45 = 490 points) but takes about 3955 game days at the dummies"
     },
     "growth.training": {
-      "value": {"k": 0.3, "k_band": [0.2, 0.4], "ref_skill": 10.0, "per_s": 0.000142056, "cap": 50.0, "taper": "1 - (skill/cap)^2", "caps": {"drill_gong": 35}},
+      "value": {"k": 0.3, "k_band": [0.2, 0.4], "ref_skill": 10.0, "per_s": 0.00011838, "cap": 50.0, "taper": "1 - (skill/cap)^2", "caps": {"drill_gong": 35}},
       "unit": "per_s: skill points a world second of steady work at a station before the rule, x the taper; a station's base a rep = per_s x its rep_s; no gain at or past cap", "domain": "growth", "owner": "combat", "status": "proposed",
       "source": "the owner, 2026-12-04: \"Dummies and training should be 0.2-0.4 x modifier compared to actually using skill in the real world and maybe cap out at half of max skill with diminishing returns before that ... time to peak skill should be something more like at least 3 game months\"; the Sim master's figures, scratchpad peer/growth4.py and growth4.txt",
       "readers": ["godot/krator/ktraining.gd (06: base = per_s x rep_s, x the taper, stop at the cap or its station's caps)"],
@@ -347,7 +353,7 @@
       "note": "a dummy takes a weak character (10) to 25 in 58 game days of steady work, 30 in 88, 35 in 127, 40 in 184, 45 in 282, never to 50: semi-competent at best, never elite (the owner). k 0.3 is the band's middle, the owner's to move within 0.2-0.4. The taper (1 - (s/50)^2) is the Sim master's: gentle low down, steep near the cap. Was 06's cap 40 and station_days 6 (a dummy 10 to 40 in 6 game days); the gong keeps its own 35"
     },
     "growth.dojo": {
-      "value": {"on": true, "to_win": 3, "exchange_s": 1.7, "choose_s": 3.0, "rest_s": 4.0, "k": 0.4, "base": 0.0003219, "cap": 50.0, "taper": "1 - (skill/cap)^2", "guard_bonus": 10.0, "evade_bonus": 5.0, "counter_margin": 12.0, "spread": 22.0},
+      "value": {"on": true, "to_win": 3, "exchange_s": 1.7, "choose_s": 3.0, "rest_s": 4.0, "k": 0.4, "base": 0.00026825, "cap": 50.0, "taper": "1 - (skill/cap)^2", "guard_bonus": 10.0, "evade_bonus": 5.0, "counter_margin": 12.0, "spread": 22.0},
       "unit": "a bout to to_win touches; an exchange every exchange_s world seconds; base skill points an exchange before the stronger rule, x the taper, none at or past cap; bonuses, margin and spread in skill points", "domain": "growth", "owner": "combat", "status": "proposed",
       "source": "the owner, 2026-12-04: \"Dummies and training should be 0.2-0.4 x modifier compared to actually using skill in the real world and maybe cap out at half of max skill with diminishing returns before that ... time to peak skill should be something more like at least 3 game months\"; the Sim master's figures, scratchpad peer/growth4.py and growth4.txt",
       "readers": ["godot/krator/kdojo.gd (06: KGamePace.read('growth.dojo'), its fallback data/game/dojo.json bout)"],

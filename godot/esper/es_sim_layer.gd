@@ -30,9 +30,14 @@ const EsperClimate := preload("res://esper/es_climate.gd")
 const EsperInteriors := preload("res://esper/es_interiors.gd")
 const LANCERS := 20
 
-const WALK_M_MIN := 72.0          # a citizen's walk, metres a sim minute
-const CAMEL_M_MIN := 54.0
-const CAMEL_GAP := 6.0            # metres between camels in file (headway >= 4.8 m)
+## the paces, metres a game minute, at the drawn speed under the game's 1x clock (KGamePace: a game day in 72 real minutes, a
+## game minute 3 real seconds): a figure walks 1.43 m/s on the ground (KGamePace.TOWN_WALK_MPS), so at 1x nobody zooms (the owner, 2026-12-12: "citizens
+## ideally should not be zooming around but walk at realistic speed when clock is at 1x"). They were 72 and 54 m a minute:
+## real speeds only when the clock ran at real time, 24 times too fast at 1x. Long walks are met by the plan (jobs near
+## homes, the midday rest and a packed meal at the works, the nearest square), never by walking faster
+static var WALK_M_MIN: float = KGamePace.town_m_per_min()   # (1.43 m/s at a 72-minute day: 4.29)
+static var CAMEL_M_MIN: float = 1.1 / KGamePace.game_min_per_s()
+const CAMEL_GAP := 7.0            # metres between camels in file along the route (headway >= 4.8 m: 6 bunched to 4.2 at a right-angle turn)
 const SLICE_MIN := 2.0            # the sim's step, minutes
 const EMBODY_EVERY := 0.45        # seconds between pool reassignments
 const EMBODY_RADIUS := 75.0      # sim_crowd culls past 98 m (Gemini's crowd pass, 618265da3); the pool fills within 75
@@ -110,6 +115,9 @@ var live_fights := true
 var fight: Node = null
 const KSeats := preload("res://krator/kseats.gd")
 ## the acts sat for in a furnished room, and what each is sat for (krator/kseats.gd's purposes)
+## a field shade (the Dasri way-shade among the far gardens, es_town._add_field_shades): a hand rests, eats her packed
+## meal, drinks from its jars and sits out the heat there. Its jars are the town's water, as the wells' are (untracked)
+const SABLAH := {"kind": "sablah", "acts": ["REST", "DRINK", "COOL_OFF"], "hours": [0, 24], "posts": 0}   # (no talk or prayer: those stay where she is, or the town's)
 const SEAT_FOR := {"EAT": "eat", "DRINK": "drink", "SOCIALIZE": "social", "RELAX": "relax"}
 var seats: RefCounted = null      # the furnished rooms' seats (krator/kseats.gd; esper.gd sets it once the interiors are in)
 var _mps := 0.5                   # sim minutes a real second, smoothed while the clock goes: the pace of sitting down
@@ -180,6 +188,7 @@ func setup_simulation(p_town: RefCounted, p_ground: RefCounted, day: float, hour
 	metrics["ms_nav"] = Time.get_ticks_msec() - t
 	t = Time.get_ticks_msec()
 	_register_places()
+	_link_fields()
 	_lay_containers()
 	_open_accounts()
 	_setup_band()
@@ -346,6 +355,70 @@ func _build_nav() -> void:
 		_nav_link(int(ids[0]), nearest_nav_in(nav_pts[int(ids[0])], int(ids[0])))
 
 
+## the field banks (2026-12-12, the short-trips plan): the gardens are open ground, walked along their banks. Each field's gate
+## gets a node, linked to its nearest neighbours in the belt, to the path round the wall, and straight to any town gate in
+## reach. Before, a field hand walked the ring round the wall from the gate to the point nearest the field: the lanes tripled
+## the walk (a median 121 game minutes each way at the drawn pace)
+const BANK_NEAR_M := 140.0
+const BANK_GATE_M := 320.0
+func _link_fields() -> void:
+	var fids: Array = []
+	for id: String in place_ids:
+		var p: Dictionary = places[id]
+		if str(p["kind"]) == "field" and not inside_wall(p["door"]):
+			fids.append(id)
+	var nodes := {}
+	for id: String in fids:
+		nodes[id] = _nav_add((places[id] as Dictionary)["door"])
+	var outs: Array = []
+	for g_v: Variant in (laid.get("gates", []) as Array):
+		if (g_v as Dictionary).has("nav_out"):
+			outs.append(int((g_v as Dictionary)["nav_out"]))
+	var n0 := nav_pts.size()
+	var bank_ids := {}
+	for v: Variant in nodes.values():
+		bank_ids[int(v)] = true
+	for id: String in fids:
+		var a: int = nodes[id]
+		var pa: Vector2 = nav_pts[a]
+		var near: Array = []
+		for id2: String in fids:
+			if id2 != id:
+				var d: float = pa.distance_to(nav_pts[int(nodes[id2])])
+				if d <= BANK_NEAR_M:
+					near.append([d, int(nodes[id2])])
+		near.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) < float(y[0]))
+		for k in range(mini(4, near.size())):
+			if _open_line(pa, nav_pts[int(near[k][1])]):
+				_nav_link(a, int(near[k][1]))
+		for o: int in outs:
+			if pa.distance_to(nav_pts[o]) <= BANK_GATE_M and _open_line(pa, nav_pts[o]):
+				_nav_link(a, o)
+		# and the nearest point of the path round the wall
+		var best := -1
+		var bd := 1e18
+		for i in range(n0):
+			if i == a or inside_wall(nav_pts[i]):
+				continue
+			var d2: float = nav_pts[i].distance_squared_to(pa)
+			if d2 < bd and not bank_ids.has(i):
+				bd = d2
+				best = i
+		if best >= 0 and _open_line(pa, nav_pts[best]):
+			_nav_link(a, best)
+	_route_cache.clear()
+	_build_nav_grid()
+
+
+## a straight walk outside the wall the whole way (sampled every 6 m)
+func _open_line(a: Vector2, b: Vector2) -> bool:
+	var n := maxi(2, int(a.distance_to(b) / 6.0))
+	for k in range(1, n):
+		if inside_wall(a.lerp(b, float(k) / float(n))):
+			return false
+	return true
+
+
 func nearest_nav_in(p: Vector2, not_id: int) -> int:
 	var best := -1
 	var bd := 1e18
@@ -438,6 +511,8 @@ func _register_places() -> void:
 		var L: Dictionary = L_v
 		var key: String = str(L["key"])
 		var spec: Dictionary = (ROLE.get(key, {"kind": "house", "acts": ["SLEEP", "EAT", "RELAX"]}) as Dictionary).duplicate()
+		if bool(L.get("field_shade", false)):
+			spec = SABLAH.duplicate(true)   # (es_town._add_field_shades: the gardens' way-shade, its bench and water jars)
 		spec["key"] = key
 		var p := _add_place(str(L["id"]), spec)
 		p["door"] = _lot_door(L, 1.2)
@@ -550,7 +625,7 @@ func _populate() -> void:
 		if int(p["posts"]) > 0 and str(p["kind"]) not in ["guard"]:
 			for k in range(int(p["posts"])):
 				work_ids.append(id)
-	var wi := 0
+	var adults: Array = []
 	var ci := 0
 	for id: String in place_ids:
 		var p: Dictionary = places[id]
@@ -567,25 +642,12 @@ func _populate() -> void:
 			var age := "child" if k >= 2 and _h(ci, 1) < 0.42 else ("elder" if k >= 2 and _h(ci, 2) < 0.18 else "adult")
 			var ppl: Array = PEOPLE_TOWN[ci % PEOPLE_TOWN.size()] if str(p["key"]).begins_with("ds_") or str(p["kind"]) == "tent" else (["izani", "peasant"] if _h(ci, 3) < 0.5 else ["izani", "trade"])
 			var c := _new_citizen(ci, id, hh, k, age, ppl)
-			if age == "adult" and wi < work_ids.size():
-				c["work"] = work_ids[wi]
-				(places[work_ids[wi]]["workers"] as Array).append(c["id"])
-				if str((places[work_ids[wi]] as Dictionary)["kind"]) in ["store", "serai"]:
-					c["role"] = "porter"
-				wi += 1
-			elif age == "adult":
-				# every other adult works the fields (the town's first trade), or stands watch (the militia: one in seven)
-				if _h(ci, 4) < 0.145:   # (one in seven: the stores' porters came out of the same adults)
-					c["work"] = _guard_post(ci)
-					c["role"] = "militia"
-				else:
-					c["work"] = _field_for(ci)
-					c["role"] = "farmer"
-				if str(c["work"]) != "":
-					(places[c["work"]]["workers"] as Array).append(c["id"])
+			if age == "adult":
+				adults.append(c)
 			citizens.append(c)
 			(hh["members"] as Array).append(c["id"])
 			ci += 1
+	_give_works(adults, work_ids)
 	# the lancers: twenty of Iziz's, quartered in the khan, on the gates and the wall by watches
 	var khan_id := ""
 	for id: String in place_ids:
@@ -618,6 +680,225 @@ func _populate() -> void:
 			(hh2["members"] as Array).append(c2["id"])
 			ci += 1
 	metrics["households"] = households.size()
+
+
+## each adult's work, near home (2026-12-12: at the drawn walking pace a far job costs hours a day on the way). The posts of the
+## shops, works and stores go to the nearest adults first (every adult-post pair, shortest first); of the rest one in seven
+## stands watch at the nearest guard post (the militia), and the others farm the nearest field that still has room (a field
+## takes at most a fair share and a quarter, so no field is left unworked)
+func _give_works(adults: Array, work_ids: Array) -> void:
+	var slots := {}
+	for id: String in work_ids:
+		slots[id] = int(slots.get(id, 0)) + 1
+	# the walk from each home along the lanes (out through the gates), one search from each home
+	var from_home := {}
+	for c: Dictionary in adults:
+		var hid: String = str(c["home"])
+		if not from_home.has(hid):
+			from_home[hid] = _nav_dist_from(_place_nav(hid))
+	var pairs: Array = []
+	for i: int in range(adults.size()):
+		var hid2: String = str((adults[i] as Dictionary)["home"])
+		for id: String in slots.keys():
+			pairs.append([_lane_m(hid2, id, from_home[hid2]), i, id])
+	pairs.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	var given := {}
+	for pr: Array in pairs:
+		var i: int = pr[1]
+		var id: String = pr[2]
+		if given.has(i) or int(slots[id]) <= 0:
+			continue
+		given[i] = true
+		slots[id] = int(slots[id]) - 1
+		var c: Dictionary = adults[i]
+		c["work"] = id
+		(places[id]["workers"] as Array).append(c["id"])
+		if str((places[id] as Dictionary)["kind"]) in ["store", "serai"]:
+			c["role"] = "porter"
+	var guards: Array = []
+	var fields: Array = []
+	for id: String in place_ids:
+		var k: String = str((places[id] as Dictionary)["kind"])
+		if k == "guard":
+			guards.append(id)
+		elif k == "field" and not bool((places[id] as Dictionary).get("burnt", false)):
+			fields.append(id)
+	var rest: Array = []
+	for i: int in range(adults.size()):
+		if not given.has(i):
+			rest.append(adults[i])
+	var n_farm := 0
+	for c: Dictionary in rest:
+		if _h(int(c["seed"]), 4) >= 0.145:
+			n_farm += 1
+	var field_cap := ceili(float(n_farm) / maxf(1.0, float(fields.size())) * 1.25)
+	var on_field := {}
+	for c: Dictionary in rest:
+		var militia: bool = _h(int(c["seed"]), 4) < 0.145   # (one in seven: the stores' porters came out of the same adults)
+		var best := ""
+		var bd := INF
+		for id: String in (guards if militia else fields):
+			if not militia and int(on_field.get(id, 0)) >= field_cap:
+				continue
+			var d: float = _lane_m(str(c["home"]), id, from_home[str(c["home"])])
+			if d < bd:
+				bd = d
+				best = id
+		c["role"] = "militia" if militia else "farmer"
+		c["work"] = best
+		if best != "":
+			(places[best]["workers"] as Array).append(c["id"])
+			on_field[best] = int(on_field.get(best, 0)) + 1
+
+
+## metres along the lanes from every nav point to nav point n (Dijkstra on the walk graph, a binary heap)
+func _nav_dist_from(n: int) -> PackedFloat32Array:
+	var d := PackedFloat32Array()
+	d.resize(nav_pts.size())
+	d.fill(1.0e9)
+	if n < 0 or n >= nav_pts.size():
+		return d
+	d[n] = 0.0
+	var heap: Array = [[0.0, n]]
+	while not heap.is_empty():
+		var top: Array = heap[0]
+		var last: Array = heap.pop_back()
+		if not heap.is_empty():
+			heap[0] = last
+			var i := 0
+			while true:
+				var l := 2 * i + 1
+				var r := l + 1
+				var m := i
+				if l < heap.size() and float(heap[l][0]) < float(heap[m][0]):
+					m = l
+				if r < heap.size() and float(heap[r][0]) < float(heap[m][0]):
+					m = r
+				if m == i:
+					break
+				var t: Array = heap[i]
+				heap[i] = heap[m]
+				heap[m] = t
+				i = m
+		var u: int = int(top[1])
+		if float(top[0]) > d[u]:
+			continue
+		for e: Array in nav_adj[u]:
+			var v: int = int(e[0])
+			var nd: float = d[u] + float(e[1])
+			if nd < d[v]:
+				d[v] = nd
+				heap.append([nd, v])
+				var k := heap.size() - 1
+				while k > 0:
+					var pk := (k - 1) / 2
+					if float(heap[pk][0]) <= float(heap[k][0]):
+						break
+					var t2: Array = heap[pk]
+					heap[pk] = heap[k]
+					heap[k] = t2
+					k = pk
+	return d
+
+
+var _pnav := {}
+func _place_nav(id: String) -> int:
+	if not _pnav.has(id):
+		var dp: Vector2 = (places[id] as Dictionary)["door"]
+		_pnav[id] = nearest_nav(dp, 1 if inside_wall(dp) else 0)
+	return int(_pnav[id])
+
+
+## metres along the lanes from a home to a place, given the home's search (_nav_dist_from)
+func _lane_m(home: String, to: String, dist: PackedFloat32Array) -> float:
+	var hd: Vector2 = (places[home] as Dictionary)["door"]
+	var td: Vector2 = (places[to] as Dictionary)["door"]
+	var nt := _place_nav(to)
+	var nh := _place_nav(home)
+	if nt < 0 or nh < 0 or dist[nt] >= 1.0e8:
+		return hd.distance_to(td) * 3.0
+	return hd.distance_to(nav_pts[nh]) + float(dist[nt]) + nav_pts[nt].distance_to(td)
+
+
+## game minutes a walk between two places takes at the drawn pace, along the route the walker takes (out through the gates:
+## a field beyond the wall can be twice its straight-line distance away), cached by the pair
+var _walk_cache := {}
+func _walk_min(a: String, b: String) -> float:
+	if not places.has(a) or not places.has(b):
+		return 0.0
+	var key := a + ">" + b
+	if not _walk_cache.has(key):
+		var pa: Vector2 = (places[a] as Dictionary)["door"]
+		var pb: Vector2 = (places[b] as Dictionary)["door"]
+		var r: Array = find_route(pa, pb)
+		var L := 0.0
+		var prev := pa
+		for q: Variant in r:
+			L += prev.distance_to(q as Vector2)
+			prev = q
+		L += prev.distance_to(pb)
+		_walk_cache[key] = maxf(L, pa.distance_to(pb))
+	return float(_walk_cache[key]) / WALK_M_MIN
+
+
+## a far worker's meal for the day, packed from the household's larder (bread or dates: grain is cooked at home) when it
+## leaves home for its work: eaten at the works, so the midday is not two walks home and back
+const PACK_OVER_MIN := 25.0
+## the midday rest is taken at the works (the field's bank, the shop's back room) when home is this far: a 45-minute rest
+## is not worth two walks of this length
+const REST_AT_WORK_MIN := 10.0
+## the felt heat in the sun past which the open plots stop work for the afternoon (a dead-heat day's 46; an ordinary
+## Bowl afternoon stays under it)
+const SIESTA_SUN_C := 42.0
+## ... once she feels it (heat units): a hand at work in the open plots goes to the shade at this line
+const SIESTA_HEAT := 0.25
+## the felt heat in the sun past which the hands cool off early (FIELD_COOL_H, WALK_COOL_H)
+const HOT_SUN_C := 40.0
+## a hand in the open plots goes to the near gardens' shade at this heat, any day (half an hour there)
+const FIELD_COOL_H := 0.3
+## a walker in the open sun turns for the nearest shade at this heat
+const WALK_COOL_H := 0.3
+## a gardens' shade within this walk of a field takes its hands' midday rest and packed meals
+const SABLAH_NEAR_MIN := 12.0
+## a talk is worth this many game minutes of walking at most (the drawn pace): past it she talks where she is
+const NEAR_TALK_MIN := 15.0     # a home this many game minutes' walk from the works packs a meal and rests there at midday
+func _pack_meal(c: Dictionary, hh: Dictionary) -> void:
+	if str(c["place"]) != str(c["home"]) or str(c["role"]) == "porter":
+		return   # (a porter's bag is the loads it moves: its meal would go into the store with them)
+	c["skin"] = SKIN_DRINKS
+	var pantry: Dictionary = hh["pantry"]
+	for _k in range(2):
+		if _packed_kg(c) >= 2.0 * MEAL - 1e-6:
+			return
+		for g: String in ["bread", "dates", "grain"]:   # (grain: flatbread baked at home from the household's grain)
+			if float(pantry.get(g, 0.0)) >= MEAL and _carry_room(c) >= MEAL:
+				pantry[g] = float(pantry[g]) - MEAL
+				_bag_add(c, g, MEAL)
+				break
+
+
+const SKIN_DRINKS := 4          # a full waterskin: drinks enough for a day at the works
+
+
+## a far worker at home, about to go out, without its two meals or its water (and a larder with food to pack)
+func _needs_pack(c: Dictionary, hh: Dictionary) -> bool:
+	if str(c["place"]) != str(c["home"]) or str(c["role"]) == "porter":
+		return false
+	if int(c.get("skin", 0)) >= SKIN_DRINKS and _packed_kg(c) >= 2.0 * MEAL - 1e-6:
+		return false
+	return clock_min - float(c.get("packed_t", -1e9)) > 600.0
+
+
+func _packed_kg(c: Dictionary) -> float:
+	return float((c["bag"] as Dictionary).get("bread", 0.0)) + float((c["bag"] as Dictionary).get("dates", 0.0)) + float((c["bag"] as Dictionary).get("grain", 0.0))
+
+
+## the food a citizen carries for a meal ("" none)
+func _packed(c: Dictionary) -> String:
+	for g: String in ["bread", "dates", "grain"]:
+		if float((c["bag"] as Dictionary).get(g, 0.0)) >= MEAL - 1e-6:
+			return g
+	return ""
 
 
 func _new_citizen(ci: int, home: String, hh: Dictionary, k: int, age: String, ppl: Array) -> Dictionary:
@@ -672,13 +953,24 @@ func _in_window(h: float, w: Array) -> bool:
 	return h >= float(w[0]) and h < float(w[1])
 
 
+## a worker whose home is a long walk from its works (PACK_OVER_MIN): it goes out once for the day, with two meals and a skin of
+## water, and takes the midday rest at the works (the walks home and back at the drawn pace would eat the rest and the meals)
+func _far(c: Dictionary) -> bool:
+	return str(c["work"]) != "" and _walk_min(str(c["home"]), str(c["work"])) >= PACK_OVER_MIN
+
+
 func _work_window(c: Dictionary) -> Array:
 	var role: String = str(c["role"])
 	if role == "lancer" or role == "militia":
 		return [6.0, 18.0] if str(c.get("shift", "day")) != "night" else [18.0, 30.0]
+	var far := _far(c)
 	if role == "farmer":
+		if far:
+			return [5.0, 18.0]
 		return [5.0, 11.0] if _hour_of(clock_min) < 13.0 else [15.0, 18.0]
 	var w: Array = (places[c["work"]] as Dictionary)["hours"] if str(c["work"]) != "" else [8, 17]
+	if far:
+		return [float(w[0]), minf(float(w[1]), 20.0)] if str(c["shift"]) == "early" else [maxf(float(w[0]), 9.0), float(w[1])]
 	if str(c["shift"]) == "early":
 		return [float(w[0]), minf(float(w[0]) + 6.0, 13.0)] if _hour_of(clock_min) < 13.5 else [16.0, minf(float(w[1]), 20.0)]
 	return [maxf(float(w[0]), 9.0), 13.0] if _hour_of(clock_min) < 13.5 else [16.0, float(w[1])]
@@ -712,9 +1004,14 @@ func _choose_task(c: Dictionary) -> void:
 		act = "SLEEP"
 		dur = minf(60.0 * (fposmod(5.0 - h, 24.0)) + 10.0, 420.0)
 	elif float(n["drink"]) < 0.35:
-		dest = _nearest_with("DRINK", c["pos"])
+		# at home (the house's water jar) or with water in the skin: drunk where one is; otherwise at the nearest well
+		dest = str(c["place"]) if str(c["place"]) == str(c["home"]) or int(c.get("skin", 0)) > 0 else _nearest_with("DRINK", c["pos"])
 		act = "DRINK"
 		dur = 6.0
+	elif float(n["eat"]) < 0.35 and _packed(c) != "" and str(c["place"]) != str(c["home"]):
+		dest = str(c["place"])   # the packed meal, eaten where it is (at the works, in the field's shade)
+		act = "EAT"
+		dur = 20.0
 	elif float(n["eat"]) < 0.35:
 		dest = str(c["home"])
 		act = "EAT"
@@ -742,10 +1039,30 @@ func _choose_task(c: Dictionary) -> void:
 		hh["shopper"] = str(c["id"])
 		hh["shopper_t"] = clock_min
 		c["errand"] = true
-	elif str(c["age"]) == "adult" and str(c["work"]) != "" and (_in_window(h, _work_window(c)) or (on_watch)):
+	elif str(c["age"]) == "adult" and str(c["work"]) != "" and (_in_window(h, _work_window(c)) or on_watch
+			or (str(c["place"]) == str(c["home"]) and _in_window(h + _walk_min(str(c["home"]), str(c["work"])) / 60.0, _work_window(c)))):
+		# (one leaves home a walk's time before the work begins, so the shift starts at its hour)
 		dest = str(c["work"])
 		act = "WORK"
 		dur = 60.0
+		if _far(c) and _needs_pack(c, hh):
+			_assign(c, str(c["home"]), "PACK", 2.0)   # (at the larder first: two meals and the skin filled)
+			return
+		if _far(c) and str(c["place"]) == dest and h >= 12.0 and h < 15.0 and float(n["rest"]) < 0.8:
+			act = "REST"   # the midday rest in the works' shade
+			dur = 45.0
+			if _hot_sun() and _near_sablah(dest) != "":
+				dest = _near_sablah(dest)   # (a hot noon: the gardens' shade; an ordinary one under the plot's palms)
+		if _siesta(c):
+			# the open plots under a fierce sun: the hands sit it out in the gardens' shade (or the plot's palms) till it eases
+			var sh2 := _near_sablah(str(c["work"]))
+			dest = sh2 if sh2 != "" else str(c["work"])
+			act = "COOL_OFF" if sh2 != "" else "REST"
+			dur = 45.0
+			if _place_exposure(str(c["place"])) in ["indoors", "home"] or str(c["place"]) == str(c["home"]):
+				dest = str(c["place"])   # (not yet out: she waits out the heat where she is, never walks out into it)
+				act = "REST"
+			metrics["siesta"] = int(metrics.get("siesta", 0)) + 1
 		if role == "porter":
 			var job := _claim_job(c)
 			if not job.is_empty():
@@ -756,12 +1073,26 @@ func _choose_task(c: Dictionary) -> void:
 		dest = str(c["home"])
 		act = "REST"   # the long midday indoors
 		dur = 45.0
+		# ... at the works when home is far: the walk home and back would eat the rest (at the works since the morning)
+		if str(c["work"]) != "" and str(c["place"]) == str(c["work"]) and _walk_min(str(c["home"]), str(c["work"])) >= REST_AT_WORK_MIN:
+			dest = str(c["work"])
+			var sh := _near_sablah(str(c["work"])) if _hot_sun() else ""
+			if sh != "":
+				dest = sh   # (a hot noon: the gardens' shade, out of the sun)
 	elif float(n["social"]) < 0.45:
-		dest = "es.square" if _h(int(c["seed"]), int(clock_min / 60.0)) < 0.55 else _nearest_with("SOCIALIZE", c["pos"])
+		dest = _nearest_with("SOCIALIZE", c["pos"])
+		if places.has("es.square") and _h(int(c["seed"]), int(clock_min / 60.0)) < 0.55 \
+				and ((places["es.square"] as Dictionary)["door"] as Vector2).distance_to(c["pos"]) / WALK_M_MIN < PACK_OVER_MIN:
+			dest = "es.square"   # the square when it is near; otherwise the nearest place to talk
+		# ... and where she is, when every place to talk is far: the field gang talks in the field, the house at home
+		if dest == "" or not places.has(dest) or ((places[dest] as Dictionary)["door"] as Vector2).distance_to(c["pos"]) / WALK_M_MIN >= NEAR_TALK_MIN:
+			dest = str(c["place"]) if places.has(str(c["place"])) else str(c["home"])
 		act = "SOCIALIZE"
 		dur = 35.0
 	elif str(c["age"]) == "child" and h >= 7.0 and h < 18.0:
-		dest = "es.square"
+		# the square when it is near; otherwise in the lane outside home
+		dest = "es.square" if places.has("es.square") and ((places["es.square"] as Dictionary)["door"] as Vector2).distance_to(
+				(places[str(c["home"])] as Dictionary)["door"]) / WALK_M_MIN < PACK_OVER_MIN else str(c["home"])
 		act = "PLAY"
 		dur = 40.0
 	else:
@@ -780,6 +1111,45 @@ func _hh(c: Dictionary) -> Dictionary:
 	return households[0]
 
 
+## a field hand in the open plots (not under date palms) while the sun is fierce (SIESTA_SUN_C felt in the sun)
+func _siesta(c: Dictionary) -> bool:
+	var w: Dictionary = places.get(str(c["work"]), {})
+	if str(w.get("kind", "")) != "field" or climate == null:
+		return false
+	if ((w.get("recipe", {}) as Dictionary).get("out", {}) as Dictionary).has("dates"):
+		return false
+	if _felt.is_empty():
+		_refresh_felt()
+	return float(_felt.get("sun", 0.0)) >= SIESTA_SUN_C
+
+
+## a hot sun (HOT_SUN_C felt in it): the early cool-offs run (on an ordinary day the hands keep the old break line, so
+## they do not walk to the shade and back all day)
+func _hot_sun() -> bool:
+	if climate == null:
+		return false
+	if _felt.is_empty():
+		_refresh_felt()
+	return float(_felt.get("sun", 0.0)) >= HOT_SUN_C
+
+
+## the gardens' shade nearest a place, when it is a short walk (SABLAH_NEAR_MIN); "" otherwise
+func _near_sablah(from_id: String) -> String:
+	if not places.has(from_id):
+		return ""
+	var at: Vector2 = (places[from_id] as Dictionary)["door"]
+	var best := ""
+	var bd := SABLAH_NEAR_MIN * WALK_M_MIN
+	for id: String in place_ids:
+		if str((places[id] as Dictionary)["kind"]) != "sablah":
+			continue
+		var d: float = ((places[id] as Dictionary)["door"] as Vector2).distance_to(at)
+		if d < bd:
+			bd = d
+			best = id
+	return best
+
+
 func _nearest_with(act: String, from: Vector2) -> String:
 	var best := ""
 	var bd := 1e18
@@ -795,7 +1165,9 @@ func _nearest_with(act: String, from: Vector2) -> String:
 	return best
 
 
-func _assign(c: Dictionary, dest: String, act: String, dur: float, speed: float = WALK_M_MIN) -> void:
+func _assign(c: Dictionary, dest: String, act: String, dur: float, speed: float = -1.0) -> void:
+	if speed <= 0.0:
+		speed = WALK_M_MIN
 	var p: Dictionary = places[dest]
 	# a task interrupted on the way (the bell) starts from where the citizen is, not where it was going
 	var here: Vector2 = (citizen_pos(c)["pos"] as Vector2) if clock_min < float(c.get("t1", 0.0)) else (c["spot"] as Vector2)
@@ -942,7 +1314,19 @@ func _complete(c: Dictionary) -> void:
 	match act:
 		"EAT":
 			var ate := false
+			var pk := _packed(c) if str(c["place"]) != str(c["home"]) else ""
+			if pk != "":
+				(c["bag"] as Dictionary)[pk] = float((c["bag"] as Dictionary)[pk]) - MEAL
+				if float((c["bag"] as Dictionary)[pk]) < 1e-6:
+					(c["bag"] as Dictionary).erase(pk)
+				_book("consumed", pk, MEAL)
+				n["eat"] = 1.0
+				metrics["meals"] += 1
+				metrics["meals_packed"] = int(metrics.get("meals_packed", 0)) + 1
+				ate = true
 			for g: String in FOOD:
+				if ate:
+					break
 				if float(pantry.get(g, 0.0)) >= MEAL:
 					pantry[g] = float(pantry[g]) - MEAL
 					_book("consumed", g, MEAL)
@@ -953,6 +1337,8 @@ func _complete(c: Dictionary) -> void:
 			if not ate:
 				short["bread"] = float(short.get("bread", 0.0)) + MEAL
 		"DRINK":
+			if str(c["place"]) != str(c["home"]) and not (places[str(c["place"])]["acts"] as Array).has("DRINK"):
+				c["skin"] = maxi(0, int(c.get("skin", 0)) - 1)   # (a swallow from the skin)
 			pantry["water"] = maxf(0.0, float(pantry.get("water", 0.0)))
 			_book("made", "water", 1.0)
 			_book("consumed", "water", 1.0)
@@ -963,6 +1349,9 @@ func _complete(c: Dictionary) -> void:
 				return
 		"STOW":
 			_stow(c, hh)
+		"PACK":
+			_pack_meal(c, hh)
+			c["packed_t"] = clock_min
 		"FETCH":
 			if _fetch(c):
 				return
@@ -1275,7 +1664,7 @@ func _store_for(g: String) -> Dictionary:
 
 
 # ================================================================================================================ stores and carriers
-const HAND_ACTS := ["FETCH", "DELIVER", "STOW", "BUY", "DOLE"]   # tasks done at a door: a hand-over, in a ring round it
+const HAND_ACTS := ["FETCH", "DELIVER", "STOW", "BUY", "DOLE", "PACK"]   # tasks done at a door: a hand-over, in a ring round it
 const CAMEL_KG := 150.0                                          # what a pack camel carries
 const CAMEL_M3 := 0.6
 
@@ -1692,6 +2081,8 @@ func _deliver(c: Dictionary) -> bool:
 	var bag: Dictionary = c["bag"]
 	var put_kg := 0.0
 	for g: String in bag.keys():
+		if not j.is_empty() and str(j.get("g", g)) != g:
+			continue   # (only the job's load: a packed meal stays in the bag)
 		var q: float = _put(dst, g, float(bag[g]))
 		if q > 0.0:
 			bag[g] = float(bag[g]) - q
@@ -1708,11 +2099,12 @@ func _deliver(c: Dictionary) -> bool:
 	metrics["carried_kg"] = float(metrics.get("carried_kg", 0.0)) + put_kg
 	if not j.is_empty():
 		j["kg"] = float(j["kg"]) - put_kg
-	if bag.is_empty():
+	var load_g: String = str(j.get("g", "")) if not j.is_empty() else (bag.keys()[0] if not bag.is_empty() else "")
+	if load_g == "" or float(bag.get(load_g, 0.0)) <= 1e-6:
 		_drop_job(c)
 		return false
 	# the rest: to the store with room for it, else back where it came from
-	var g2: String = bag.keys()[0]
+	var g2: String = load_g
 	var alt := _store_for(g2)
 	if alt.is_empty() or str(alt["id"]) == str(dst["id"]):
 		alt = places.get(str(j.get("from", c["work"])), {})
@@ -2104,8 +2496,8 @@ func _trade(cv: Dictionary) -> void:
 ##   t_end       they are gone from the target; the all-clear 20 minutes later opens the gates
 ## What they take is booked as `stolen`, in the wants' order (water, grain, salt, dates: BF-05's); a train still on the road
 ## is outside the town's books, so its loss is the train's (logged, not booked).
-const RIDE_M_MIN := 300.0
-const RUN_M_MIN := 150.0
+static var RIDE_M_MIN: float = 7.5 / KGamePace.game_min_per_s()   # the band at a canter
+static var RUN_M_MIN: float = float(KGamePace.RUN.get("base", 4.4)) / KGamePace.game_min_per_s()   # the run (KGamePace's)
 const SPOT_M := 3500.0
 const DISMOUNT_M := 260.0
 const ALL_CLEAR_MIN := 20.0
@@ -2615,12 +3007,16 @@ const HEAT_SEEK := 0.6
 const HEAT_BREAK := 0.75
 const EXPOSURES := ["sun", "shade", "water", "indoors", "home", "hearth"]
 const KIND_EXPOSURE := {"shop": "indoors", "works": "indoors", "store": "indoors", "market": "sun", "square": "sun", "pens": "sun",
-	"halt": "sun", "raid": "sun", "shade": "shade", "well": "water", "bath": "water", "serai": "hearth", "tavern": "hearth"}
+	"halt": "sun", "raid": "sun", "shade": "shade", "sablah": "indoors", "well": "water", "bath": "water", "serai": "hearth", "tavern": "hearth"}
 
 
 func exposure_of(c: Dictionary) -> String:
 	if clock_min < float(c.get("t1", 0.0)):
-		return "sun" if float(climate.sun_k(_hour_of(clock_min))) > 0.05 else "shade"
+		if float(climate.sun_k(_hour_of(clock_min))) <= 0.05:
+			return "shade"
+		# on the way: the lanes inside the wall run between high walls and under the houses' bridges (shade); the field
+		# banks outside are open sun. At the drawn pace a walk is long enough for this to matter
+		return "shade" if inside_wall(citizen_pos(c)["pos"]) else "sun"
 	var p: Dictionary = places.get(str(c["place"]), {})
 	var kind: String = str(p.get("kind", "house"))
 	if str(c["place"]) == str(c["home"]):
@@ -2628,7 +3024,23 @@ func exposure_of(c: Dictionary) -> String:
 	if kind == "field":
 		# under the date palms is shade; lucerne, grain and a burnt plot are open sun
 		var crop_dates: bool = ((p.get("recipe", {}) as Dictionary).get("out", {}) as Dictionary).has("dates")
-		return "shade" if crop_dates and not bool(p.get("burnt", false)) else "sun"
+		# a hand resting, eating or cooling off sits under the palms on the field's bank (the oasis plants its plots
+		# among palms); at work in lucerne or grain she is in the open
+		var sitting: bool = str(c["act"]) in ["REST", "EAT", "DRINK", "COOL_OFF", "SOCIALIZE"]
+		return "shade" if (crop_dates or sitting) and not bool(p.get("burnt", false)) else "sun"
+	if kind == "guard":
+		return "sun" if bool(p.get("outdoor", false)) else "indoors"
+	if kind == "house" or kind == "tent":
+		return "indoors"
+	return str(KIND_EXPOSURE.get(kind, "sun" if bool(p.get("outdoor", false)) else "indoors"))
+
+
+## a place's exposure as one standing there feels it (exposure_of's rules, for a place)
+func _place_exposure(id: String) -> String:
+	var p: Dictionary = places.get(id, {})
+	var kind: String = str(p.get("kind", "house"))
+	if kind == "field":
+		return "shade" if not bool(p.get("burnt", false)) else "sun"   # (to sit: under the plot's palms, exposure_of)
 	if kind == "guard":
 		return "sun" if bool(p.get("outdoor", false)) else "indoors"
 	if kind == "house" or kind == "tent":
@@ -2657,13 +3069,24 @@ func _tick_heat(dtm: float) -> void:
 		c["heat"] = h
 		if alarm or str(c["act"]) in ["COOL_OFF", "WARM_UP", "SLEEP", "ESCORT"]:
 			continue
-		if (h >= HEAT_BREAK and h0 < HEAT_BREAK) or (h <= -HEAT_BREAK and h0 > -HEAT_BREAK):
+		# on the way in the open sun: she turns for shade at the walker's line, not when she is already overcome
+		if e == "sun" and clock_min < float(c["t1"]) and h >= WALK_COOL_H and h0 < WALK_COOL_H and _hot_sun():
+			_choose_task(c)
+			continue
+		if e in ["sun", "shade"] and clock_min >= float(c["t1"]) and ((str(c["act"]) == "WORK" and e == "sun" and _siesta(c) and h0 >= SIESTA_HEAT)
+				or (h >= FIELD_COOL_H and _hot_sun() and str((places.get(str(c["place"]), {}) as Dictionary).get("kind", "")) == "field" and _near_sablah(str(c["place"])) != "")):
+			_choose_task(c)
+			continue
+		# (the cold breaks off at the seek line: at the drawn pace the walk to a fire is long, and a night gale bites fast)
+		if (h >= HEAT_BREAK and h0 < HEAT_BREAK) or (h <= -HEAT_SEEK and h0 > -HEAT_SEEK):
 			metrics["heat_breaks"] = int(metrics.get("heat_breaks", 0)) + 1
 			_choose_task(c)
 
 
 ## the place to cool off (or warm up) from where the citizen is
 func _relief_place(c: Dictionary, hot: bool) -> String:
+	if not hot and (_hour_of(clock_min) >= 20.0 or _hour_of(clock_min) < 6.0):
+		return str(c["home"])   # (a cold night: home to the brazier and bed, not a tavern's fire and the walk home after)
 	var from: Vector2 = citizen_pos(c)["pos"]
 	var h := _hour_of(clock_min)
 	var best := ""
@@ -2672,17 +3095,20 @@ func _relief_place(c: Dictionary, hot: bool) -> String:
 	for id: String in place_ids:
 		var p: Dictionary = places[id]
 		var k: String = str(p["kind"])
-		if hot and k in ["shade", "well", "bath"] and _in_window(h, p["hours"]):
-			cands.append(id)
+		if hot and k in ["shade", "sablah", "well", "bath"] and _in_window(h, p["hours"]):
+			cands.append(id)   # (a sablah among the far gardens: at the drawn pace the town's shade is an hour off)
 		elif not hot and k in ["tavern", "serai"] and _in_window(h, p["hours"]):
 			cands.append(id)
+		elif not hot and _place_exposure(id) == "indoors" and _in_window(h, p["hours"]):
+			cands.append(id)   # (any open room with a roof and a fire: the nearest, not only the tavern)
 	for id: String in cands:
 		var p2: Dictionary = places[id]
-		var e: String = "home" if id == str(c["home"]) else str(KIND_EXPOSURE.get(str(p2["kind"]), "indoors"))
+		var e: String = "home" if id == str(c["home"]) else _place_exposure(id)
 		var felt: float = float(_felt.get(e, 25.0))
 		var off: float = maxf(0.0, felt - EsperClimate.COMFORT_HI) if hot else maxf(0.0, EsperClimate.COMFORT_LO - felt)
-		# metres to walk, with a heavy cost on every degree the place is still outside the band
-		var score: float = (p2["door"] as Vector2).distance_to(from) + off * 400.0
+		# metres to walk, with a cost on every degree the place is still outside the band (80 m a degree: at the drawn
+		# pace a walk in the open is its own heat, so the near shade beats the cool room an hour off)
+		var score: float = (p2["door"] as Vector2).distance_to(from) + off * 80.0
 		if score < best_score:
 			best_score = score
 			best = id
@@ -2691,7 +3117,16 @@ func _relief_place(c: Dictionary, hot: bool) -> String:
 
 func _heat_task(c: Dictionary) -> bool:
 	var h: float = float(c.get("heat", 0.0))
-	if h >= HEAT_SEEK:
+	# a hand in the open plots with the gardens' shade near cools off there early and often (the drawn pace: the shade is
+	# minutes away, the town's an hour)
+	var at_field: bool = clock_min >= float(c.get("t1", 0.0)) and str((places.get(str(c["place"]), {}) as Dictionary).get("kind", "")) == "field"
+	if h >= FIELD_COOL_H and _hot_sun() and at_field:
+		var sh := _near_sablah(str(c["place"]))
+		if sh != "":
+			_assign(c, sh, "COOL_OFF", 30.0)
+			metrics["cool_trips"] = int(metrics.get("cool_trips", 0)) + 1
+			return true
+	if h >= HEAT_SEEK or (h >= WALK_COOL_H and _hot_sun() and clock_min < float(c.get("t1", 0.0)) and str(c.get("exposure", "")) == "sun"):
 		var dest := _relief_place(c, true)
 		if dest != "":
 			_assign(c, dest, "COOL_OFF" if dest != str(c["home"]) else "REST", 45.0)
@@ -2707,6 +3142,7 @@ func _heat_task(c: Dictionary) -> bool:
 
 
 ## the town's heat at a glance: how many are hot, cold, heat-struck, and the air
+
 func heat_summary() -> Dictionary:
 	var hot := 0
 	var cold := 0
@@ -2775,6 +3211,8 @@ func _place_name(p: Dictionary) -> String:
 	if names.has(k):
 		return str(names[k])
 	match str(p["kind"]):
+		"sablah":
+			return "the gardens' shade"
 		"field":
 			return "the gardens"
 		"house":
@@ -2837,6 +3275,12 @@ func _slice(dtm: float) -> void:
 		var n: Dictionary = c["needs"]
 		for k: String in NEED_KEYS:
 			n[k] = maxf(0.0, float(n[k]) - float(decay[k]) * dtm)
+		if not bool(c.get("dead", false)):
+			_walk_acc[1] += dtm
+			if clock_min < float(c["t1"]):
+				_walk_acc[0] += dtm
+				var wk: String = str(c["act"])
+				walk_by_act[wk] = float(walk_by_act.get(wk, 0.0)) + dtm
 		if clock_min >= float(c["task_end"]):
 			_complete(c)
 	_tick_heat(dtm)
@@ -2857,6 +3301,15 @@ func _slice(dtm: float) -> void:
 	money["treasury"] = _bal(TREASURY)
 	if dead_layer != null:
 		dead_layer.call("tick")
+
+
+var walk_by_act := {}               # citizen-minutes on the way, by what the walk is for (the audit's breakdown)
+var _walk_acc := [0.0, 0.0]       # citizen-minutes on the way, citizen-minutes lived (metrics.walk_share)
+
+
+## the share of the town's time spent walking (2026-12-12: the plan keeps it low at the drawn pace)
+func walk_share() -> float:
+	return float(_walk_acc[0]) / maxf(1.0, float(_walk_acc[1]))
 
 
 var time_moves := true            # the clock went on this frame: with it held (the host's Hold) nobody walks in place mid-stride

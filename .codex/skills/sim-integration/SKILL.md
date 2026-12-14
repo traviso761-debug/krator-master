@@ -72,7 +72,33 @@ Run it 2 days for iteration, 4 days before calling it done.
 5. **Trade screen.** The market's keepers get a Trade action; the host opens `TradeWindow` bound to the sim's own
    shop record and accounts and books the trade back into the sim (`esper.gd` `open_esper_trade`).
 
-## 3. When the audit shows hunger or empty shops, trace it
+## 3. Walking speed and the clock (the owner, 2026-12-12)
+
+"Citizens ideally should not be zooming around but walk at realistic speed when clock is at 1x."
+- The 1x clock is `KGamePace` (`godot/krator/game_pace.gd`): a game day in 72 real minutes (`clock.day_real_min`, the
+  owner 2026-12-13; 60 before), so a game minute is 3 real seconds.
+- A town's people walk `town.walk_ms` 1.43 m/s (the owner, 2026-12-13), which is 4.29 m per game minute:
+  `KGamePace.town_m_per_min()`. Count every walk in the sim at that rate, the same seconds the figure is drawn in.
+- Never count walks faster than they are drawn: core/simulation's `timeScale` 6 shortcut, or Esper's `WALK_M_MIN` 72 m
+  per sim minute, which zooms at 1x.
+- A walk across a town then takes an hour or more of game time: a 300 m walk is 70 game minutes, and Esper's people
+  spent a quarter of their time walking before its plan was redone. Absorb it in the plan, not the speed:
+  - chain errands;
+  - eat where you work (a mess at the works);
+  - put stalls or kiosks on the homes' streets;
+  - house workers near their works;
+  - aim for most daily trips under about 100 m (30 game minutes);
+  - match workers to posts by lane distance from home, shortest pairs first (Esper `_give_works`);
+  - far workers go out once a day with packed meals and a full skin, and rest at the works at noon;
+  - pick a place for an act by distance, never in turn by the person's index (Longsong `_place_for` did);
+  - talk where you are when every meeting place is far (Esper `NEAR_TALK_MIN`).
+- Audit the share of time spent walking (C6b, at most 15%), and print it by purpose: the breakdown names the trips to
+  cut. The stuck rule (C6a) is the longest planned walk plus a margin, not a fixed hour.
+- Heat and cold run on game hours, so a long walk in the sun is now its own danger: a hot body is struck in about 11
+  game minutes in a dead-heat sun. Put shade and water where the work is (Esper's gardens' shades), turn for it early
+  on a hot day, and wait out the heat where you are rather than walking into it.
+
+## 4. When the audit shows hunger or empty shops, trace it
 
 Bounded stores expose an economy the old unbounded sim hid. Do not tune blind. Write a throwaway probe under
 `godot/tests/_probe/` (delete it before committing) that loads the scene, steps `sim.call("step_minutes", 1.0)`, and
@@ -80,7 +106,7 @@ prints one place each sim hour: workers present against `posts`, the governor's 
 jobs bound for it. One run of a probe like this found each cause in Esper (see the pitfalls). Raise a rate only after
 the trace shows the rate is the limit.
 
-## 4. Run and check
+## 5. Run and check
 
 - One Godot job at a time on the machine (`tasklist /FI "IMAGENAME eq Godot_v4.7.2-stable_win64_console.exe"`),
   headless: `Godot_v4.7.2-stable_win64_console.exe --headless --path godot --script res://tests/<test>.gd -- <args>`.
@@ -91,10 +117,11 @@ the trace shows the rate is the limit.
   Inspect every PNG. Hour 10 shots came out dusk-dark: shoot at 12.
 - Commit by path with `python tools/commit.py -F <msg>`; never the `.uid` files or hard-linked kit packs.
 
-## 5. Before calling it done
+## 6. Before calling it done
 
 - [ ] The town's audit passes every rule over 4 days; its own tests pass.
 - [ ] No store holding guessed (`I4 holding assumed`); new pieces' holdings added to `cargo_amounts.json`.
 - [ ] 0 hungry and 0 doles in a normal day, or the reason written down.
+- [ ] Walks counted at the drawn speed under KGamePace's 1x; the share of time spent walking reported.
 - [ ] Shots show the containers on the floors, not inside kit geometry.
 - [ ] The town's state written into [references/modules-and-towns.md](./references/modules-and-towns.md).
