@@ -14,12 +14,13 @@ once the owner agrees. Names, sites and numbers marked *(guess)* are mine and wa
 - **Name.** *Ifrilen*, "the Frills": Tabist plural of *afril* (English *frill* with the *a-* noun prefix and the *i-…-en*
   plural, `LORE.md` 6.9). Outsiders say **the Red Frills**. They lacquer their mounts' frills crimson with stolen
   *abyss-lac* (Liikofi's lacquer); a raised crimson frill is their stand-and-deliver. *(guess: the owner often renames)*
-- **Boss.** **Tahacht, the Abadman.** *Abadman* is "bad-man", a mocking twin of the Tabisti ruler's title *Ahedman*
-  (kits/tabisti); she keeps the man's form on purpose. Outsiders call her **the Hatch-Mother**: every lizard the band rides
-  hatched in her sand, so the band's loyalty is bred, not bought. She rides the band's one great-breed lizard, stolen as an
-  egg from Locus. *(guess)*
-- **Lieutenants** *(guess)*: **Sixth** (*Asikst*), the one rider of a Geomancer six who came back from the hot floor, who
-  knows the patrols' rounds; **Old Cold-Blood**, the breaker, who breaks the four-year-olds to the saddle; **Lacquer-Nails**,
+- **Boss** (chosen by the owner, 2026-12-14): **the Ostler** (Tabist *Awstler*), the stablemaster of Mungo's caravanserai
+  court, where every caravan and nomad squad leaves its beasts for the night (`settlements/mungo/DESIGN.md`). He hears every
+  cargo, route and guard count and passes them to the band; he never sets foot in the Clutch. In Mungo he is a respected
+  neutral, and unmasking him is a quest. The band's one great-breed lizard, stolen from Locus as an egg, is kept for him at
+  the Clutch. The HQ's `boss` slot is his deck, held by Sixth.
+- **Lieutenants** (agreed 2026-12-14): **Sixth** (*Asikst*), the one rider of a Geomancer six who came back from the hot floor, who
+  knows the patrols' rounds and holds the Clutch in the Ostler's name; **Old Cold-Blood**, the breaker, who breaks the four-year-olds to the saddle; **Lacquer-Nails**,
   a Liikofi lac merchant's disowned daughter, the band's fence in Mungo's neutral treaty market.
 - **Ethos and gimmick.** They ride by night and lie up by day in wet shade; camels and horses sicken on the floor
   (`PROPOSAL-EAST-ABYSS-YUNI.md` 151), ox teams are slow, and the common riding lizard swims (`kits/fauna`
@@ -84,7 +85,7 @@ Default home: **`kits/eastern-abyssal`** (the salvage-delta culture the band com
 fragment block like the frontier kits' extras; the urban `kits/tabisti` is zero-salvage and civic, so only its
 `tb_beetle_lizard_kraal` is borrowed as a reference. Pieces *(guess)*:
 
-- `ifr_abadman_deck`: the boss's stilt deck under lacquered sun-sails, a stolen ayvan's carved posts (a room: interiors).
+- `ifr_ostler_deck`: the boss's stilt deck (held by Sixth) under lacquered sun-sails, a stolen ayvan's carved posts (a room: interiors).
 - `ifr_clutch_yard`: the hatchery: a walled warm-sand yard, half sail-covered, egg pits, crimson rags on stakes.
 - `ifr_shade_line`: the stable: open-sided sail lines over mud wallows, a picket rail per stall, sized by the ledger.
 - `ifr_breaking_ring`: a post-and-rope ring with a snubbing post.
