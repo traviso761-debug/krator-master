@@ -165,8 +165,31 @@ const GEMOD=(function(){
  function signature(H){const F=H.frame,S=H.style,ks=Object.keys(H.slots).sort();
   return[H.wealth,F.kind,F.role,F.site,S.age,S.wear,F.cells.map(c=>c.id+':'+r2(c.x1-c.x0)+'x'+r2(c.z1-c.z0)).join(';')].join('/')+'|'+ks.map(k=>k+'='+H.slots[k]).join(',');}
 
+ /* ---------------------------------------------------------------- the naphtha magazine (the HQ's store, 59k yu_ge_magazine)
+    Every container the store rule counts (core/camp/outlaws/53 KCAMP.glassEaters.CONTAINERS must be this list), and where each
+    stands in the piece's own frame (origin the piece's centre, +z the front): a half-sunk bunker, inside x -6.3..2.1,
+    z -3.6..1.2, its door at x -2.1 on the front; the cistern cut beside it. Each item {good, x, y, z, w, h, d} is one container
+    drawn at its true size (a jar 0.44 m by 0.6 m holds 0.091 m3; a sulfur sack 0.5 x 0.35 x 0.3 m; a grain sack 0.6 x 0.42 x
+    0.28 m; the cistern 3.1 x 5.4 x 1.5 m). Sizes and counts are guesses until the HQ is measured on its ground. */
+ const MAGAZINE={
+  containers:[
+   {good:'naphtha',cap_kg:80,cap_m3:0.08,n:40},{good:'kerosene',cap_kg:80,cap_m3:0.08,n:8},
+   {good:'sulfur',cap_kg:50,cap_m3:0.05,n:32},{good:'water',cap_kg:25000,cap_m3:25,n:1},{good:'grain',cap_kg:50,cap_m3:0.07,n:30}],
+  bunker:{x0:-6.9,x1:2.7,z0:-4.2,z1:1.8,t:.6,h:2.4,door:{x:-2.1,w:1.0,h:1.9}},
+  cistern:{x0:3.3,x1:7.0,z0:-4.2,z1:1.8,curb:.3,depth:1.5},
+  layout(){const out=[];
+   /* jars: two rows of twelve against the back wall, two tiers (the upper on a plank shelf): naphtha first, kerosene last */
+   let n=0;for(const ty of[.1,.87])for(const z of[-3.35,-2.85])for(let i=0;i<12;i++){out.push({good:n<40?'naphtha':'kerosene',kind:'jar',x:r2(-6.0+.5*i),y:ty,z,w:.44,h:.6,d:.44});n++;}
+   /* sulfur: eight stacks of four sacks on the east side */
+   for(const x of[.6,1.5])for(const z of[-3.2,-2.4,-1.6,-.8])for(let k=0;k<4;k++)out.push({good:'sulfur',kind:'sack',x,y:r2(.3*k),z,w:.5,h:.3,d:.35});
+   /* grain: six stacks of five sacks on the west side */
+   for(const x of[-5.9,-5.2])for(const z of[-1.9,-1.1,-.3])for(let k=0;k<5;k++)out.push({good:'grain',kind:'sack',x,y:r2(.28*k),z,w:.6,h:.28,d:.42});
+   const C=MAGAZINE.cistern;out.push({good:'water',kind:'cistern',x:r2((C.x0+C.x1)/2),y:-C.depth,z:r2((C.z0+C.z1)/2),w:r2(C.x1-C.x0-.6),h:C.depth,d:r2(C.z1-C.z0-.6)});
+   return out;}
+ };
+
  const E=KMH.create({name:'GEMOD',idPrefix:'gemod-',defaultWealth:'poor',parts:PARTS,wealth:WEALTH,cap:CAP,frameTris:FRAME_TRIS,
   frameOf,styleOf,fill,needOf,extraTris,interior,rules:RULES,signature});
- return Object.assign(E,{GE_PARTS,KINDS,ROLES,CAP,interior,openings:Y.openings,annexes:Y.annexes,links:Y.links,penOf:Y.penOf,LOT:Y.LOT});
+ return Object.assign(E,{MAGAZINE,GE_PARTS,KINDS,ROLES,CAP,interior,openings:Y.openings,annexes:Y.annexes,links:Y.links,penOf:Y.penOf,LOT:Y.LOT});
 })();
 if(typeof module!=='undefined')module.exports=GEMOD;

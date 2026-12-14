@@ -61,9 +61,18 @@ sections below:
   (not on this branch): run against PR 34's branch it exports 9 houses, 818 edits, and `--check 30` draws 269 pairs, all
   exact; with this branch's 59h edits the frontier's pack exports unchanged. **Owed when PR 34 lands:** commit the pack
   (`godot/data/modhouse/glass-eaters.json`, `index.json`) and add the kit to `kmod_kits_test`.
-- **Still owed:** the magazine's inside (the jars its containers count: `KCAMP.glassEaters.CONTAINERS`, 40 naphtha, 8
-  kerosene, 32 sulfur sacks, the cistern, 30 grain sacks) is not drawn; the sub-camp's keys are boxes until a kit draws
-  them; the HQ is not yet laid on the Stalker Gate's ground.
+- **Open issues, worked 2026-12-14** (Travis: "work on open issues"):
+  - The magazine is drawn hollow with every container its store counts inside it, each at a size that holds its cap
+    (`GEMOD.MAGAZINE`: 40 naphtha and 8 kerosene jars on a two-tier shelf, 32 sulfur sacks, 30 grain sacks; the 25 m3
+    cistern cut beside it under a shut plank lid). `KCAMP.glassEaters.CONTAINERS` must equal its list (the kit test checks).
+  - The sub-camp's seven keys are drawn (`yu_ge_camp_*`, `KCAMP.glassEaters.PIECES`), each def the size of its key's box.
+  - Their furniture (15 pieces) is written but **staged** in `kits/yuni/furniture/`: a new catalog culture reaches about
+    700 pages, so it enters the catalog with the next all-builds rebuild (`TODO.md`; the file's header says the steps).
+  - **Blocked:** laying the HQ on the Stalker Gate's ground. `biomes/stalker-gate` has only its plan and no open-world region
+    covers it; the scale model's height grid is about 4 km a cell, too coarse for a 150 m slot.
+  - **The shared programme moved on another branch:** the BF-13 Goldclaws thread (PR 42) added opt-in options to
+    `52-camp-outlaw-hq.js` (`o.absent`, `o.castes`, `o.vault` goods, `o.water`, `o.grain`, a `reforming` stage, a cold
+    forge); `PLAN-OUTLAW-HQ.md` section 8 logs them. When PR 38 and PR 42 meet, take the union.
 
 ## 1. Where they live
 

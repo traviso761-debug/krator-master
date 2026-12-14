@@ -5,13 +5,14 @@
      KCAMP.CULTURES.glass_eaters   a sub-camp of 12 to 30 (a raid camp by the Yuni-Stalker Gate road, a still-cart halt on the
                                    Locus road): Cracked Davo's lieutenant's tent, sleeping tents and lean-tos, the loot cache, a
                                    still cart (they boil naphtha on the road), the mount line, and a tribute cairn; every key
-                                   pending with a box until a kit draws it. For KCAMP.outlawCamp (lookouts, a hidden site)
+                                   pending with a box, drawn by kits/yuni 59k (KCAMP.glassEaters.PIECES: key -> def, the def's
+                                   footprint the box). For KCAMP.outlawCamp (lookouts, a hidden site)
      KCAMP.glassEaters.hq(o)       KCAMP.outlawHQ with the band's programme: faction BF-06, prefix ge_, a canyon by default (the
                                    slot at the Stalker Gate), the fills (the yu_ge_* pieces and Davo's tower, kits/yuni 59k),
                                    the kit's slots (the kiln yard, the sulfur shed: fire and fumes kept from the beds), their
                                    goods (naphtha, kerosene, sulfur) and the magazine's containers, so the store rule checks
                                    what it holds (godot/krator/CARGO.md)
-     KCAMP.glassEaters.FILLS, KIT, GOODS, CONTAINERS, containers(rec)
+     KCAMP.glassEaters.PIECES, FILLS, KIT, GOODS, CONTAINERS, containers(rec)
    Numbers marked (guess) are first guesses, to be measured when the HQ is drawn on its ground. */
 (function () {
   'use strict';
@@ -45,6 +46,10 @@
     }
   };
 
+  /* the drawn pieces for the row's keys (kits/yuni 59k, the frontier page): each def's footprint is the key's pending box */
+  var PIECES = {ge_tent_chief: 'yu_ge_camp_chief', ge_tent: 'yu_ge_camp_tent', ge_leanto: 'yu_ge_camp_leanto', ge_cache: 'yu_ge_camp_cache',
+                ge_still_cart: 'yu_ge_camp_still', ge_tribute: 'yu_ge_camp_cairn', ge_mount_line: 'yu_ge_camp_mounts'};
+
   /* ---- the HQ */
   /* the required slots' fills: the kit's pieces (kits/yuni 59k), the boss in Davo's own tower (yu_ge_rich, its tower cell t0) */
   var FILLS = {
@@ -69,8 +74,9 @@
   var HAZARDS = {forge: {kind: 'fire', gap: 25}};
   /* the store's own goods, kg (guess): a season's cut for the carts, and the sulfur for the retorts */
   var GOODS = {naphtha: 2000, kerosene: 400, sulfur: 1500};
-  /* what the magazine holds, drawn as containers (the yu_ge_magazine piece; its inside is drawn at G5): clay jars of 0.09 m3 on
-     straw for the fuels (a jar 0.6 m by 0.44 m), sulfur in hide sacks, the water in a cut cistern, grain in sacks (guess) */
+  /* what the magazine holds, every container drawn inside the yu_ge_magazine piece (kits/yuni 59i GEMOD.MAGAZINE, whose list
+     this must equal: kits/yuni/tests/test-glasseater.js checks it): clay jars of 0.09 m3 on straw for the fuels (a jar 0.6 m
+     by 0.44 m), sulfur in hide sacks, the water in a cistern cut beside it, grain in sacks (guess) */
   var CONTAINERS = [
     {good: 'naphtha', cap_kg: 80, cap_m3: 0.08, n: 40},
     {good: 'kerosene', cap_kg: 80, cap_m3: 0.08, n: 8},
@@ -90,5 +96,5 @@
     return KCAMP.outlawHQ(p);
   };
 
-  KCAMP.glassEaters = {hq: hq, FILLS: FILLS, KIT: KIT, HAZARDS: HAZARDS, GOODS: GOODS, CONTAINERS: CONTAINERS, containers: containers};
+  KCAMP.glassEaters = {hq: hq, PIECES: PIECES, FILLS: FILLS, KIT: KIT, HAZARDS: HAZARDS, GOODS: GOODS, CONTAINERS: CONTAINERS, containers: containers};
 })();

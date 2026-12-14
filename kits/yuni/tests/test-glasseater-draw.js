@@ -37,7 +37,8 @@ function makeF(v, hollow) {
     box(x, y, z, w, h, d, r, c, f) { tris += 12; const C = Math.abs(Math.cos(r || 0)), S = Math.abs(Math.sin(r || 0)); bound(x, z, w / 2 * C + d / 2 * S, w / 2 * S + d / 2 * C); fam(f); },
     fr8(x, y, z, w, h, d, r, c, f) { tris += 12; bound(x, z, w / 2, d / 2); fam(f); },
     fr5(x, y, z, w, h, d, r, c, f) { tris += 12; bound(x, z, w / 2, d / 2); fam(f); },
-    cyl(x, y, z, r0, h, r, c, f) { tris += 32; bound(x, z, r0, r0); fam(f); },
+    /* a cylinder laid on its side ([0, 0, pi/2]: a wheel on an axle along x) is h wide in x */
+    cyl(x, y, z, r0, h, r, c, f) { tris += 32; const side = Array.isArray(r) && Math.abs(Math.abs(r[2] || 0) - Math.PI / 2) < 1e-6; bound(x, z, side ? h : r0, r0); fam(f); },
     cone(x, y, z, r0, h, r, c, f) { tris += 16; bound(x, z, r0, r0); fam(f); },
     quad(f, a, b, c, d) { tris += 2; pts([a, b, c, d]); fam(f); },
     tri(f, a, b, c) { tris += 1; pts([a, b, c]); fam(f); },
@@ -84,7 +85,7 @@ for (const wealth of ['poor', 'middle', 'rich']) {
   T.ok(key + ': no NaN position', nan.length === 0, nan.slice(0, 4).join(','));
   T.ok(key + ': a door leaf at every planned street door and doorway', fewDoors.length === 0, fewDoors.slice(0, 4).join('; '));
 }
-const PIECES = ['gatewall', 'booth', 'vault', 'cages', 'retort', 'kiln', 'magazine', 'sulfur', 'tribute'];
+const PIECES = ['gatewall', 'booth', 'vault', 'cages', 'retort', 'kiln', 'magazine', 'sulfur', 'tribute', 'camp_chief', 'camp_tent', 'camp_leanto', 'camp_cache', 'camp_still', 'camp_cairn', 'camp_mounts'];
 const PIECE_CAP = 6000, DOORS = { gatewall: 2, booth: 1, vault: 1, kiln: 2, magazine: 1 };
 for (const p of PIECES) {
   const key = 'yu_ge_' + p, D = defs[key];
@@ -98,6 +99,14 @@ for (const p of PIECES) {
     err || ('over ' + ov.toFixed(2) + ' m; fams ' + [...s.fams].join(',')));
   if (DOORS[p]) T.ok(key + ': its ' + DOORS[p] + ' door(s) drawn as leaves', s.doors === DOORS[p], s.doors + ' drawn');
 }
+/* the sub-camp's pieces: each core/camp key maps to a def whose footprint is the key's pending box (so the pitch's slot fits it) */
+{ const fs2 = require('fs'), vm = require('vm'); global.window = global;
+  vm.runInThisContext(fs2.readFileSync(path.join(ROOT, 'core/camp/10-camp-cultures.js'), 'utf8'));
+  vm.runInThisContext(fs2.readFileSync(path.join(ROOT, 'core/camp/outlaws/53-camp-glass-eaters.js'), 'utf8'));
+  const ROW = KCAMP.CULTURES.glass_eaters, PC = KCAMP.glassEaters.PIECES;
+  const fit = (pc) => Object.keys(ROW.pending).filter(k => { const D = defs[pc[k]], b = ROW.pending[k]; return !D || D.w !== b.w || D.d !== b.d || D.h !== b.h; });
+  T.ok('every sub-camp key is drawn by a def the size of its box', fit(PC).length === 0, fit(PC).join(', '));
+  T.neg('a key mapped to a def of another size is caught', pc => fit(pc).length === 0, Object.assign({}, PC, { ge_tent: 'yu_ge_camp_chief' }), PC); }
 /* the fault the dark check exists for: the frontier's vent, drawn on a Glass-Eater house, is caught */
 { const H = GEMOD.house({ wealth: 'poor', seed: 4411 }), k = Object.keys(H.slots).find(q => /\.[NEW]\.0\.\d+$/.test(q) && H.slots[q] !== 'blank' && YFMOD.PARTS[H.slots[q]].slot === 'window');
   const darkOf = H => { const F = makeF(0, false); yfmodDraw(F, H); return F.stats().fams.has('dark'); };

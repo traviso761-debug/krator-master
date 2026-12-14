@@ -92,14 +92,28 @@
   for(let y=0;y<4;y++)F.box(3.6,y*.22,2.2,.9-y*.12,.22,.6,0,col('dung',s+y),'adobe');
   const wt=.45,wh=1.0;F.box(0,0,-3.3,9.2,wh,wt,0,col('basalt',s),'basalt');for(const sd of[-1,1])F.box(sd*4.4,0,0,wt,wh,6.6,0,col('basalt',s+1),'basalt');});
 
- /* store: the naphtha magazine, half sunk, a rock roof under earth, an iron door at the foot of a ramp, its jars in their straw */
- piece('yu_ge_magazine','the naphtha magazine',6.6,7.2,3,['store'],(F,s)=>{const W=5.4,D=4.8,H=1.6;
-  F.box(0,0,-1,W,H,D,0,col('basalt',s),'basalt');F.box(0,H,-1,W+.4,.6,D+.4,0,col('turfDry',s),'turf');
-  F.box(0,0,1.75,1.6,.9,.6,0,col('basalt',s+1),'basalt');   /* the parapet round the door's well */
-  door(F,0,1.42+.02,0,1,1.0,1.5,col('timber',s));strap(F,0,1.48,1.0,1.5);
-  for(let i=0;i<3;i++)F.box(0,0,2.3+i*.45,1.2,.12+i*-.03,.45,0,col('basalt',s+i),'basalt');
-  for(let i=0;i<3;i++){F.box(-1.8+i*.7,0,2.6,.6,.12,.6,0,col('thatch',s+i),'thatch');jar(F,-1.8+i*.7,2.6,.12,s+i);}   /* the day's jars, out for the carts */
-  mark(F,1.4,1.0,1.42);});
+ /* store: the naphtha magazine, a half-sunk bunker (hollow: its door opens into it) under a rock slab and earth, every container
+    the store counts drawn inside at its true size (59i GEMOD.MAGAZINE.layout), and the cistern cut beside it under a plank lid */
+ piece('yu_ge_magazine','the naphtha magazine and its cistern',14.4,9.6,3.4,['store'],(F,s)=>{const M=GEMOD.MAGAZINE,B=M.bunker,t=B.t,H=B.h,dr=B.door;
+  const bas=col('basalt',s),cx=(B.x0+B.x1)/2,cz=(B.z0+B.z1)/2,W=B.x1-B.x0,D=B.z1-B.z0;
+  F.box(cx,0,B.z0+t/2,W,H,t,0,bas,'basalt');F.box(B.x0+t/2,0,cz,t,H,D-2*t,0,bas,'basalt');F.box(B.x1-t/2,0,cz,t,H,D-2*t,0,bas,'basalt');
+  const fl=dr.x-dr.w/2-B.x0,fr=B.x1-(dr.x+dr.w/2);   /* the front wall, split round the door */
+  F.box(B.x0+fl/2,0,B.z1-t/2,fl,H,t,0,bas,'basalt');F.box(B.x1-fr/2,0,B.z1-t/2,fr,H,t,0,bas,'basalt');F.box(dr.x,dr.h,B.z1-t/2,dr.w,H-dr.h,t,0,bas,'basalt');
+  F.box(cx,H,cz,W,.3,D,0,col('basalt',s+1),'basalt');F.box(cx,H+.3,cz-.2,W+.4,.5,D,0,col('turfDry',s),'turf');   /* the slab and the earth on it */
+  F.box(cx,-.02,cz,W-2*t,.04,D-2*t,0,col('plank',s+2),'plank');   /* the floor boards */
+  door(F,dr.x,B.z1+.02,0,1,dr.w,dr.h,col('timber',s));strap(F,dr.x,B.z1+.05,dr.w,dr.h);
+  for(let i=0;i<3;i++)F.box(dr.x,0,B.z1+.35+i*.45,1.4,.12,.45,0,col('basalt',s+i),'basalt');
+  F.box(-3.25,.72,-3.1,6.0,.05,1.0,0,col('plank',s+3),'plank');   /* the jar shelf (the upper tier stands on it) */
+  for(const x of[-6.2,-.3])F.box(x,0,-3.1,.08,.72,.9,0,col('timber',s),'timber');
+  for(const it of M.layout()){
+   if(it.kind==='jar'){F.box(it.x,it.y-.1,it.z,.46,.1,.46,0,col('thatch',s),'thatch');   /* its straw */
+   F.cyl(it.x,it.y,it.z,it.w/2,it.h,0,it.good==='kerosene'?col('adobeDark',s):col('clay',s),'clay');}
+   else if(it.kind==='sack')F.box(it.x,it.y,it.z,it.w,it.h,it.d,0,it.good==='sulfur'?SULFUR[(it.y*10|0)%3]:col('cloth',1),'cloth');
+   else if(it.kind==='cistern'){const C=M.cistern,ccx=(C.x0+C.x1)/2,ccz=(C.z0+C.z1)/2,CW=C.x1-C.x0,CD=C.z1-C.z0;
+    for(const sd of[-1,1]){F.box(ccx,0,ccz+sd*(CD/2-.15),CW,C.curb,.3,0,bas,'basalt');F.box(ccx+sd*(CW/2-.15),0,ccz,.3,C.curb,CD-.6,0,bas,'basalt');}
+    F.box(ccx,C.curb,ccz,CW-.1,.08,CD-.1,0,col('plank',s+4),'plank');F.box(ccx+.8,C.curb+.08,ccz+1.6,.7,.06,.7,0,col('timber',s),'timber');   /* the lid and its hatch, shut */
+    F.cyl(ccx-CW/2+.4,C.curb,ccz-CD/2+.4,.08,1.0,0,IRON,'iron');}}   /* the pump's pipe */
+  mark(F,dr.x+1.0,1.0,B.z1+.02);});
 
  /* the sulfur shed: an open shed, three yellow heaps in basalt bins, a sieve on its trestles */
  piece('yu_ge_sulfur','the sulfur shed',7.2,4.8,3.4,['store'],(F,s)=>{const L=6.6,D=4.2,H=2.4;
@@ -108,6 +122,41 @@
   for(let i=0;i<3;i++){const x=-2.1+2.1*i;for(const sd of[-1,1])F.box(x+sd*.95,0,-.6,.2,.6,2.0,0,col('basalt',s+i),'basalt');
    F.cone(x,0,-.6,.8,.7-.1*i,0,SULFUR[i],'adobe');}
   for(const sd of[-1,1])F.box(sd*.6,0,1.4,.08,.8,.6,0,col('timber',s),'timber');F.box(0,.8,1.4,1.4,.05,.7,0,col('cloth',2),'cloth');});
+
+ /* ---------------------------------------------------------------- the sub-camp's pieces (core/camp/outlaws/53 KCAMP.CULTURES.glass_eaters:
+    the row's pending boxes are these defs' footprints, KCAMP.glassEaters.PIECES maps each key to its def) */
+ /* a ridge tent along x: two slopes and two closed end flaps (no dark mouth: the door flap is down) */
+ const ridge=(F,w,d,h,c,fam,s)=>{const x0=-w/2,x1=w/2,z0=-d/2,z1=d/2;
+  F.quad(fam,[x0,0,z1],[x1,0,z1],[x1,h,0],[x0,h,0],c,[0,1,1]);F.quad(fam,[x1,0,z0],[x0,0,z0],[x0,h,0],[x1,h,0],c,[0,1,-1]);
+  F.tri(fam,[x0,0,z0],[x0,0,z1],[x0,h,0],c,[-1,0,0]);F.tri(fam,[x1,0,z1],[x1,0,z0],[x1,h,0],c,[1,0,0]);
+  F.beam(x0-.15,h,0,x1+.15,h,0,.08,.08,col('timber',s),'timber');for(const x of[x0,x1])F.box(x,0,0,.08,h,.08,0,col('timber',s),'timber');
+  F.box(x1+.01,.02,0,.04,h*.75,d*.28,0,col('hide',s),'felt');};   /* the door flap, down */
+ piece('yu_ge_camp_chief','sub-camp: the lieutenant\'s tent',5,4.5,2.8,['dwelling-single'],(F,s)=>{ridge(F,4.4,4.0,2.5,col('felt',s),'felt',s);
+  F.box(2.35,0,1.8,.08,2.6,.08,0,col('timber',s),'timber');F.box(2.35,2.3,1.8,.22,.3,.22,0,0x6b5a44,'glass');   /* the smoked-glass lamp on its pole */
+  F.box(-.3,.01,2.2,1.4,.02,.25,0,col('cloth',3),'cloth');mark(F,-1.2,.9,1.02);});
+ piece('yu_ge_camp_tent','sub-camp: a sleeping tent',3.5,3,2.2,['dwelling-single'],(F,s)=>{ridge(F,3.1,2.6,2.0,col('hide',s),'felt',s);});
+ piece('yu_ge_camp_leanto','sub-camp: a lean-to over bedrolls',3.2,2.4,1.8,['dwelling-single'],(F,s)=>{
+  F.quad('felt',[-1.5,1.7,-1.1],[1.5,1.7,-1.1],[1.5,.3,1.1],[-1.5,.3,1.1],col('felt',s+1),[0,1,1]);
+  for(const x of[-1.45,1.45])F.box(x,0,-1.1,.08,1.7,.08,0,col('timber',s),'timber');
+  for(let i=0;i<3;i++)F.box(-.9+.9*i,0,-.3,.6,.12,1.6,0,col('cloth',i),'cloth');});
+ piece('yu_ge_camp_cache','sub-camp: the loot cache under hides',3,3,1.6,['store'],(F,s)=>{
+  for(let i=0;i<4;i++)F.box(-.6+.8*(i%2),.6*(i>>1)*0,-.4+.8*(i>>1),.7,.6,.7,0,col('plank',s+i),'plank');
+  F.box(0,.6,0,1.4,.6,1.4,.2,col('plank',s+5),'plank');jar(F,1.0,1.0,0,s);jar(F,-1.0,1.0,0,s+1);
+  F.box(0,1.2,0,2.4,.08,2.4,.1,col('hide',s),'felt');});
+ piece('yu_ge_camp_still','sub-camp: the still cart',2.4,4.5,2.6,['workshop'],(F,s)=>{
+  F.box(0,.7,0,1.8,.12,3.6,0,col('plank',s),'plank');for(const z of[-1.0,1.0])for(const x of[-1.0,1.0])F.cyl(x,.62,z,.6,.12,[0,0,Math.PI/2],col('timber',s),'timber');
+  F.beam(0,.76,1.8,0,.4,2.2,.1,.1,col('timber',s),'timber');   /* the shaft */
+  F.box(0,.82,-.8,.8,.6,.8,0,col('basalt',s),'basalt');F.box(0,.92,-.39,.4,.3,.03,0,col('rust',s),'rust');   /* the firebox, its iron door shut */
+  F.cyl(0,1.42,-.8,.38,.6,0,0xa8683c,'metal');F.cone(0,2.02,-.8,.38,.3,0,0xa8683c,'metal');   /* the copper pot */
+  F.beam(0,2.3,-.8,0,1.3,.5,.05,.05,0xa8683c,'metal');F.cyl(0,.82,.6,.25,.7,0,col('clay',s),'clay');   /* the arm, the receiver */
+  for(let i=0;i<3;i++)jar(F,-.55+.55*i,1.4,.82,s+i);});
+ piece('yu_ge_camp_cairn','sub-camp: the toll cairn',2,2,2.4,['shrine'],(F,s)=>{
+  for(let i=0;i<4;i++)F.cyl(0,i*.25,0,.8-.17*i,.25,i*.6,col('basalt',s+i),'basalt');
+  F.box(0,1.0,0,.08,1.3,.08,0,col('timber',s),'timber');F.cone(0,2.1,0,.2,.28,0,CULLET[s&3],'glass');});
+ piece('yu_ge_camp_mounts','sub-camp: the mount line',12,6,1.6,['stable'],(F,s)=>{
+  for(let i=0;i<5;i++)F.box(-5.6+2.8*i,0,0,.12,1.3,.12,0,col('timber',s+i),'timber');F.rod(-5.6,1.2,0,5.6,1.2,0,.02,col('cloth',2),'cloth');
+  F.box(-4.5,0,2.2,1.6,.7,1.0,0,col('thatch',s),'thatch');F.box(3.8,0,2.4,2.4,.4,.5,0,col('plank',s),'plank');   /* hay, the trough */
+  F.box(3.8,.38,2.4,2.2,.03,.3,0,0x5a6a6e,'glass');});   /* water in it */
 
  /* tribute: the cairn where the caravans leave the band's share, a pole with a cracked retort on it */
  piece('yu_ge_tribute','the tribute cairn',3,3,3.6,['shrine'],(F,s)=>{

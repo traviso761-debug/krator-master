@@ -78,4 +78,25 @@ const keyOf = (H, p) => Object.keys(H.slots).find(k => H.slots[k] === p);
   T.neg('a cave under loess earth is caught', rule('roof follows its wall'), F, H);
   const F2 = C(H); F2.slots[H.frame.cells[0].id + '.wall'] = 'rammed';
   T.neg('a cave walled in rammed loess is caught', rule('a cave is in rock'), F2, H); }
+/* the magazine: every container the store counts is drawn, at a size that holds its cap, inside the bunker, none overlapping;
+   and core/camp's HQ counts the same containers (core/camp/outlaws/53 KCAMP.glassEaters.CONTAINERS) */
+{ const M = G.MAGAZINE, L = M.layout(), B = M.bunker, n = {};
+  L.forEach(it => { n[it.good] = (n[it.good] || 0) + 1; });
+  T.ok('the magazine draws every container it counts', M.containers.every(c => n[c.good] === c.n) && L.length === M.containers.reduce((a, c) => a + c.n, 0), JSON.stringify(n));
+  const vol = it => it.kind === 'jar' ? Math.PI * (it.w / 2) * (it.w / 2) * it.h : it.w * it.h * it.d;
+  const cap = g => M.containers.find(c => c.good === g).cap_m3;
+  T.ok('each drawn container holds its cap (m3)', L.every(it => vol(it) >= cap(it.good) - 1e-9), L.filter(it => vol(it) < cap(it.good)).slice(0, 3).map(it => it.good + ' ' + vol(it).toFixed(3)).join(', '));
+  const inside = it => it.kind === 'cistern' || (it.x - it.w / 2 >= B.x0 + B.t - 1e-6 && it.x + it.w / 2 <= B.x1 - B.t + 1e-6 && it.z - it.d / 2 >= B.z0 + B.t - 1e-6 && it.z + it.d / 2 <= B.z1 - B.t + 1e-6 && it.y + it.h <= B.h);
+  const clash = L => { for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j];
+    if (Math.min(a.x + a.w / 2, b.x + b.w / 2) - Math.max(a.x - a.w / 2, b.x - b.w / 2) > 1e-3 && Math.min(a.z + a.d / 2, b.z + b.d / 2) - Math.max(a.z - a.d / 2, b.z - b.d / 2) > 1e-3 &&
+      Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 1e-3) return i + '/' + j; } return null; };
+  T.ok('every container stands inside the bunker (the cistern beside it)', L.every(inside), L.filter(it => !inside(it)).slice(0, 3).map(it => it.good + '@' + it.x + ',' + it.z).join(' '));
+  const dx = B.door.x, inWay = it => it.kind !== 'cistern' && Math.abs(it.x - dx) < it.w / 2 + B.door.w / 2 && it.z + it.d / 2 > -1.0;
+  T.ok('no container stands in the way in from the door', !L.some(inWay));
+  const bad = L.map(it => Object.assign({}, it)); bad[1].x = bad[0].x;
+  T.neg('two containers in one place are caught', L2 => clash(L2) === null, bad, L);
+  const fs = require('fs'), vm = require('vm');
+  global.window = global; vm.runInThisContext(fs.readFileSync(path.join(ROOT, 'core/camp/10-camp-cultures.js'), 'utf8'));
+  vm.runInThisContext(fs.readFileSync(path.join(ROOT, 'core/camp/outlaws/53-camp-glass-eaters.js'), 'utf8'));
+  T.ok('core/camp\'s HQ counts the same containers as the drawn magazine', JSON.stringify(KCAMP.glassEaters.CONTAINERS) === JSON.stringify(M.containers)); }
 T.done();
