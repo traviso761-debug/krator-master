@@ -119,7 +119,7 @@ INTERIOR_CORE = [(CORE_RAND, '08-core-rand.js'), (CORE_TAGS, '50-core-tags.js'),
                  (CORE_FURNISH, '53-core-furnish-host.js')]
 # A target listed here takes the shared core/rand and core/tags (no interiors): its placement draws from KRAND and it
 # registers what it places with KTAGS before drawing it (CLAUDE.md, "Write code that is the same on every machine").
-TAGS_TARGETS = {'podium', 'sanctum', 'span', 'arcpile', 'strongbow', 'strongbow-today', 'theodiga', 'theodiga-today', 'gatearc', 'parabola', 'stonebow', 'arcoindian3', 'slice', 'tethis', 'arcodiga', 'arckibuz', 'hub01', 'hub02', 'guarded'}
+TAGS_TARGETS = {'podium', 'sanctum', 'span', 'arcpile', 'strongbow', 'strongbow-today', 'theodiga', 'theodiga-today', 'gatearc', 'parabola', 'stonebow', 'arcoindian3', 'slice', 'tethis', 'arcodiga', 'arckibuz', 'hub01', 'hub02', 'guarded', 'xpsites'}
 TAGS_CORE = INTERIOR_CORE[:4]
 _WATER_RUINS_READS = ([(os.path.join(ROOT, 'core', 'ruins'), '20-core-ruins.js'), (os.path.join(ROOT, 'core', 'ruins'), '21-core-ruins-host.js')]
                       + [(os.path.join(ROOT, 'core', 'atmos'), f) for f in ('89-atmos-0-core.js', '89-atmos-0p-presets.js', '89-atmos-a-waves.js', '89-atmos-b-skylight.js')]
@@ -281,7 +281,15 @@ GR_READS = ([(os.path.join(ROOT, 'core', 'space'), '20-core-space.js'), (os.path
             + [(os.path.join(ROOT, 'core', 'ruins'), '20-core-ruins.js'), (os.path.join(ROOT, 'core', 'ruins'), '21-core-ruins-host.js')])
 TARGET_READS['guarded'] = GR_READS
 MECH_TARGETS['guarded'] = ['ancient', 'stalker']
-XP_TARGETS = {'guarded'}
+# TWO EXTRAPLANAR SITES OF GREATER XANADU (targets/xpsites, 2026-12-14; openworld/xanadu-sphere/PLAN-EXTRAPLANAR-SITES.md): the
+# Tethered Storm and the Long Minute, core/delve records with their own portal openers (21-core-delve-xp.js) and hazards
+# (26-core-hazard-xp.js: held time on a wheel, the strike), drawn by the guarded ruins' builder (targets/guarded/8gr0, read in place)
+XP_READS = (GR_READS[:5] + [(os.path.join(ROOT, 'core', 'hazard'), '26-core-hazard-xp.js')]
+            + GR_READS[5:7] + [(os.path.join(ROOT, 'core', 'delve'), '21-core-delve-xp.js'), (os.path.join(ROOT, 'core', 'delve', 'sites'), '31-delve-xanadu-xp.js')]
+            + GR_READS[7:] + [(os.path.join(HERE, 'targets', 'guarded'), '8gr0-guarded-draw.js')])
+TARGET_READS['xpsites'] = XP_READS
+MECH_TARGETS['xpsites'] = ['ancient']
+XP_TARGETS = {'guarded', 'xpsites'}
 XP_BUNDLE = '8ap9b-xp-bundle.js'
 # CHARACTERS (core/charactermodels, read in place as Longsong's page reads it): Hub 01's worker robot (tools/robot.py, a body
 # mod that replaces the body). The r128 GLTFLoader, KCHAR (10-rig), KCharFigure (50-figure) and KCharCrowd (60-crowd), and the
@@ -429,6 +437,7 @@ TARGET_OUT = {
     'arckibuz': 'arckibuz.html',               # Soleri's Arckibuz desert arcology: intact, ruined, refurbished centerpiece with socketed interiors (targets/arckibuz)
     'hub01': 'hub01.html',
     'guarded': 'guarded.html',                 # the five guarded Ancient ruins of Greater Xanadu (targets/guarded)
+    'xpsites': 'xpsites.html',                 # two extraplanar sites of Greater Xanadu (targets/xpsites)
     'hub02': 'hub02.html',                     # Hub 02 and the Ancient Mines, burnt out (targets/hub02)                     # Hub 01: the tower in the industrial pit (Stalker Peaks), its robot hamlets and their economy (targets/hub01)
 }
 
@@ -497,7 +506,7 @@ DETERMINISTIC |= {'8aq7-hub01-hamlet-plan.js', '8aq8-hub01-hamlet-draw.js',   # 
                   '8aq9-hub01-sim.js', '91y-hub01-sim-page.js', '91x-hub01-workers.js', '91x-hub02-dead.js',   # the machines' economy and the worker robots, no rng()
                   '20-core-space.js', '33-city-strategies.js', '10-hamlet-wood.js', '20-hamlet-cultures.js', '30-hamlet-village.js',   # read by hub01
                   '42r-res-ore.js'} | set(HB_SIM_FILES)
-DETERMINISTIC |= {f for _, f in GR_READS}   # targets/guarded: core/hazard and core/delve records (KRAND-hashed), core/ruins' check   # kits/resources's ore rule (plain data); core/simulation (SIM.rng)
+DETERMINISTIC |= {f for _, f in GR_READS} | {f for _, f in XP_READS}   # targets/guarded: core/hazard and core/delve records (KRAND-hashed), core/ruins' check   # kits/resources's ore rule (plain data); core/simulation (SIM.rng)
 
 # PARTS: a fragment cut at its section markers so it can be read (ROADMAP 3.4: none over 80 KB) -> the fragment it
 # continues. A part may open in the middle of a builder: the rules read it joined to the fragment it continues, as one
