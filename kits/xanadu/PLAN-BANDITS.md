@@ -19,8 +19,19 @@ master's study over it; `xa_xb_range`: a cottage and a dormitory a cell, one ron
 `targets/bandits/94b` furnishes them from the catalog (the xanadu chain) with the residence rule; every planned door is counted
 in `KDOORCUT['xanadu-bandits']`; `verify.py` `bandits-interiors`; the as-built read-back is
 `tools/asbuilt/adapters/xanadu-bandits.js`, its review `asbuilt/bandits/REVIEW.md`. A shattered house stays solid and unfurnished.
-**Owed:** the Tower of the Ninth Spoke's halls wait for the modular temples' T3 (the hall inside the temple's own hollow walls,
-`PLAN-MODULAR-TEMPLES.md` section 10), shared code this kit does not edit. Open: the `xanadu-drokpa` tent dress, the
+The tower is hollow too (Travis, 2026-12-14: "go ahead and build the hollowing code as an opt-in"): `extra/88xd`
+(`xtDrawHollow`, the modular temples' opt-in hollow masses; only this page takes it, so the shared `88w`/`88xb`/`88xc` and every other
+temple page are unchanged) draws the shaft a battered 69e body a stage round nine planned storeys (every pair sharing one wall
+line in turn, west, back, east, so the planner runs a stair up each: the Turned Wheel's shrine and the vault's stores, the
+armoury and powder magazine, the dormitories, the Abbot's library and study, the war room, the Abbot's hall and bedroom at the top), arrow slits on
+the west and back, the nave as the drill floor between two rows of columns, the gate hall a shrine; `tests/test-xt-hollow.js` (12). The walls are
+drawn round the plan made where the tower stands (`xtLocalPlan`), the one the furnisher reads: the planner's cuts on a near-square
+storey move with the placement's float noise (the Hold's tower found a storey's doors 0.4 m off the drawn partitions).
+The monastery's works (Travis, the same day: "storerooms and logistics / maintenance buildings (workshops for equipment forging
+and repairs, a kitchen and mess hall, stables)"): `extra/88zl`, four hollow ranges in the back court either side of the tower,
+`xa_xb_stores` (three stores and the powder magazine, a loading stage), `xa_xb_forge` (the smithy and its stack, two repair shops,
+the iron store; the quench trough and grindstone), `xa_xb_kitchen` (the kitchen, two chimneys, the mess hall's two bays, the
+pantry), `xa_xb_stables` (three stables and the tack store, a railed paddock, trough and hay). Open: the `xanadu-drokpa` tent dress, the
 `SIM.outlaws` record and the Godot pack (XB5). The
 faction's row is `BF-11` in `core/region/BANDITS-PIRATES-BOUNTIES-SCOPE.md` section 2.
 

@@ -123,6 +123,12 @@ function xbMonasteryDraw(o){const M=XB_MONASTERY,v=o.v|0,stage=o.stage||'establi
  /* the dojo along the east wall, the ronin's range along the west, both facing the court */
  xnSub('xa_xb_dojo',W/2-M.wallT-9,0,court0+(D/2-court0)*.48,-Math.PI/2,{stage});
  xnSub('xa_xb_range',-W/2+M.wallT+5,0,court0+(D/2-court0)*.48,Math.PI/2,{stage,n:8});
+ /* the works in the back court either side of the tower (88zl; Travis, 2026-12-14: "we can add storerooms and logistics /
+    maintenance buildings ... too"): the kitchen and mess hall and the stables against the west wall, the storehouses and the forge
+    against the east, each facing the tower */
+ {const xw=-W/2+M.wallT+1,xe=W/2-M.wallT-1,B=XB_WORKS;
+  xnSub('xa_xb_kitchen',xw+B.kitchen.D/2,0,-34,Math.PI/2,{stage});xnSub('xa_xb_stables',xw+B.stables.D/2,0,-1,Math.PI/2,{stage});
+  xnSub('xa_xb_stores',xe-B.stores.D/2,0,-30,-Math.PI/2,{stage});xnSub('xa_xb_forge',xe-B.forge.D/2,0,-2,-Math.PI/2,{stage});}
  /* the yard's pieces */
  xnSub('xb_court',0,0,court0+(D/2-court0)*.45,0,{stage});
  xnSub('xb_wheelhouse',-16,0,court0+5,0,{stage});xnSub('xb_cistern',16,0,court0+5,0,{stage});

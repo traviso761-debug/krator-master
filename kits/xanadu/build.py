@@ -116,9 +116,10 @@ if HALLS:
 # library bind and tags read in place. Its families (xb*) are drawn by this page only. The kit's sheet does not take them.
 BANDITS = '--bandits' in sys.argv
 if BANDITS:
-    XT = list(XT_DATA) + ['88xb-xt-temples.js', '88xc-xt-temple-hall-draw.js']
+    # the temples' hollow masses (88xd, opt-in: this page alone takes it, and only xbTower asks for it: PLAN-MODULAR-TEMPLES.md T3)
+    XT = list(XT_DATA) + ['88xb-xt-temples.js', '88xc-xt-temple-hall-draw.js', '88xd-xt-temple-hollow.js']
     XB = ['88xe-xb-mat.js', '88ze-xb-mod-record.js', '88zf-xb-mod-parts.js', '88zg-xb-mod-houses.js', '88zgt-xb-tower.js', '88zh-xb-fixed.js',
-          '88zi-xb-camp.js', '88zj-xb-hq.js', '88zk-xb-monastery.js']
+          '88zi-xb-camp.js', '88zj-xb-hq.js', '88zk-xb-monastery.js', '88zl-xb-works.js']
     paths.update({f: os.path.join(HERE, 'extra', f) for f in XT + XB})
     # core/camp's shared outlaw HQ contract (KCAMP.outlawHQ, 52) and what it reads (the culture rows 10, KCAMP.seedOf 20, the outlaw
     # row and KCAMP.lookout 50), read in place, keyed to load after core/rand and before the kit's camp (88zi)
@@ -134,7 +135,7 @@ if BANDITS:
     sys.path.insert(0, os.path.join(ROOT, 'kits', 'catalog'))
     import furniture_bundle
     S = ksheet.compose(HERE, paths, generative=generative + ['88xb-xt-temples.js', '88xc-xt-temple-hall-draw.js', '88zg-xb-mod-houses.js', '88zgt-xb-tower.js',
-                                                    '88zh-xb-fixed.js', '88zj-xb-hq.js', '88zk-xb-monastery.js'],
+                                                    '88zh-xb-fixed.js', '88zj-xb-hq.js', '88zk-xb-monastery.js', '88zl-xb-works.js'],
                        pack='xanadu', exclude=XAT_ONLY, virtual={'69d-interiors-bundle.js': interiors_bundle(),
                                                                  '69d2-furniture-bundle.js': furniture_bundle.bundle(['xanadu'], tex=True)}, target='bandits')
     BSRC.report()

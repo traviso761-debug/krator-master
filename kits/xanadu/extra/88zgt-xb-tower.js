@@ -45,6 +45,14 @@ function xbTower(o){o=o||{};const v=o.v|0;
   for(const d of[{slot:'crown.nave',part:'crenel'},{slot:'flank.L',part:'bastion'},{slot:'flank.R',part:'bastion'},{style:'skin',value:'basalt'}]){
    if(d.slot&&(!T.slots[d.slot]||T.slots[d.slot]===d.part))continue;try{const E=XTEMPLE.edit(T,d);if(!XTEMPLE.validate(E).length)T=E;}catch(e){}}}
  return T;}
-function buildXbTower(G,o){reseed(36451+(o.v|0));const T=xbTower(o);G.userData.xtemple=T;G.userData.xbtower=true;xtDraw(T);}
+/* hollow (Travis, 2026-12-14: "go ahead and build the hollowing code as an opt-in"): the temples' opt-in hollow masses (88xd
+   xtDrawHollow): the nine storeys of the shaft planned and furnished (the Turned Wheel's shrine and the vault's store at the foot;
+   the armoury and the powder magazine; three floors of the sworn's dormitories; the Abbot's library and study; the war room; the Abbot's
+   hall at the top), the nave the practice hall, the gate hall a shrine; solid where the page draws no interiors or o.stage is
+   'shattered' (sooted, not furnished) */
+const XB_TOWER_HOLLOW={item:'xbBasB',floor:'xbFlagB',cutKey:'xanadu-bandits',set:'xbandit',name:'the Tower of the Ninth Spoke',types:['military'],wealth:.7};
+function buildXbTower(G,o){reseed(36451+(o.v|0));const T=xbTower(o);G.userData.xtemple=T;G.userData.xbtower=true;
+ if(o.stage==='shattered'){xtDraw(T);return;}
+ const it=xtDrawHollow(T,Object.assign({floorC:XB_COL.white},XB_TOWER_HOLLOW));if(it)G.userData.xthollow=it;}
 XA.def({key:'xa_xb_tower',name:'the Tower of the Ninth Spoke',family:'Black Ninth - the Tower of the Ninth Spoke',tags:{type:['religious','military'],wealth:'civic',lit:false},
  w:42,d:76,h:58,fw:41,fd:75,nv:4,build:buildXbTower});

@@ -25,7 +25,10 @@ and what is this plan's guess is marked: **[owner]** is on record in `LORE.md` 6
 **Status: T0, T1 and T2 are done, and T3's halls** (the record, the Orders as data, the tests, the text tool; the drawer and
 every part; a page of their own, `dist/xanadu-temples.html`; each temple's nave and sanctum laid out as data and drawn
 furnished as a hall on its own). The temples' own walls are still solid: marrying the furnished hall into them is what is
-left of T3. Section 10.
+left of T3. Section 10. **Opt-in hollow masses (2026-12-14):** `extra/88xd-xt-temple-hollow.js` (`xtDrawHollow(T, o)`,
+`XT_HOLLOW.item`) draws the tower plan's shaft, nave and gate hall as 69e hollow bodies round rooms the interiors kit plans; a page takes it
+only by listing it (the Black Ninth's `--bandits` page alone so far) and a builder only by calling it, so no other page moves. The other
+plans, the three room kinds and `auditTemple` are still T3's.
 
 ## 1. The script in one line
 

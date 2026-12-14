@@ -201,10 +201,13 @@ BANDITS_JS = r"""()=>{const R=[],Hs=[],Ts=[];if(typeof XBMOD==='undefined')retur
   if(XORDER.list.length!==8)bad.push('XORDER.list holds '+XORDER.list.length);
   R.push({name:'bandits-tower',ok:Ts.length>0&&!bad.length,detail:bad.length?bad.slice(0,4).join(' | '):Ts.length+' nine-storey towers of the ninth Order (shafts 18 m and more, no stair tower), every temple rule kept, '+Ts.map(T=>XTEMPLE.heights(T).crownTip.toFixed(1)).join(', ')+' m to the crown'});}
  {/* XB4: the interiors on, every standing house, the dojo and the range furnished, every residence rule kept, nothing dropped */
-  const I=window._interiors||{},R0=window._xbRooms||[],keys=new Set(R0.map(r=>r.item.replace(/_(foothold|established|surge)(@.*)?$/,''))),bad=[];
+  const I=window._interiors||{},R0=window._xbRooms||[],keys=new Set(R0.map(r=>r.item.replace(/_(foothold|established|surge)(@.*)?$/,'').replace(/^(xt_hollow_.*)@.*$/,'$1'))),bad=[];
   if(!I.on)bad.push('the interiors are off');if((I.residenceFails||[]).length)bad.push(I.residenceFails.length+' residence fails: '+I.residenceFails[0]);
   if((I.dropped||[]).length)bad.push(I.dropped.length+' pieces dropped: '+I.dropped[0]);
-  for(const k of['xb_dojo','xb_range_8'])if(!keys.has(k))bad.push(k+' not furnished');
+  for(const k of['xb_dojo','xb_range_8','xt_hollow_xa_xb_tower#0','xb_works_stores','xb_works_forge','xb_works_kitchen','xb_works_stables'])if(!keys.has(k))bad.push(k+' not furnished');
+  /* the tower hollow (88xd, the temples' opt-in): rooms on all nine storeys of the shaft, the nave and the gate hall */
+  {const tw=R0.filter(r=>/^xt_hollow_xa_xb_tower#0@/.test(r.item)),lv=new Set(tw.filter(r=>/\.shaft\./.test(r.id)).map(r=>Math.round(r.y||0)));
+   if(lv.size<9)bad.push('the tower shaft furnished on '+lv.size+' storeys (9)');if(!tw.some(r=>/\.nave$/.test(r.id))||!tw.some(r=>/\.gate$/.test(r.id)))bad.push('the tower nave or gate hall not furnished');}
   const empty=R0.filter(r=>!r.pieces);if(empty.length)bad.push(empty.length+' rooms empty: '+empty[0].id);
   R.push({name:'bandits-interiors',ok:!bad.length,detail:bad.length?bad.slice(0,4).join(' | '):I.houses+' hollow pieces, '+I.rooms+' rooms, '+I.pieces+' pieces, every residence kept'});}
  {const fam=Object.keys(MAT).filter(k=>/^xb[A-Z]/.test(k)),bad=fam.filter(k=>!MATLIB_BOUND[k]);
