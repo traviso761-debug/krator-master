@@ -113,11 +113,6 @@ func _strip_kit_folk() -> void:
 	stats["ismod_missing"] = (r.get("missing", []) as Array).size()
 
 
-## the kit's plants, drawn by isles/is_flora.gd in the parks, yards and plazas
-func _extra_protos() -> Array:
-	return ["islanders:fl-coconut#0", "islanders:fl-breadfruit#0", "islanders:fl-banana#0"]
-
-
 func _is_shore(L: Dictionary) -> bool:
 	return bool(L.get("shore", false)) or L.has("harbour")
 
@@ -149,16 +144,62 @@ func build_all(town_root: Node3D, wall_root: Node3D, flora_root: Node3D, water_r
 		stats["ms_wards"] = Time.get_ticks_msec() - t1
 		stats["wards_compounds"] = int(W.stats.get("compounds", 0))
 	stats["plan"] = plan_kind
+	_cut_into_slope()
 	super.build_all(town_root, wall_root, flora_root, water_root)
 	var t0 := Time.get_ticks_msec()
 	build_footings(town_root)
 	stats["ms_footings"] = Time.get_ticks_msec() - t0
 
 
-## the footings on the slope (src/60-isle-draw.js): a block of coral rag under each lot whose drop is over 0.35 m, from
-## its base (y + 0.05) down drop + 0.6, 0.92 of its footprint; one mesh a 120 m cell, and a box collider each
+## building back into the slope (the owner, 2026-12-13: "earthen ones and building back into the slope a bit are
+## acceptable"): a lot on a slope is set down by half its drop, at most CUT_MAX, so its uphill side is dug in and its
+## footing is lower; never below the ground in front of its door (the porch and its steps stay clear), never on the shore,
+## the harbour or a wall. The page's drop is lowered with it.
+const CUT_MAX := 1.0
+
+func _cut_into_slope() -> void:
+	var n := 0
+	var cut_sum := 0.0
+	for L_v: Variant in (laid.get("lots", []) as Array):
+		var L: Dictionary = L_v
+		if L.get("y") == null or bool(L.get("shore", false)) or L.has("harbour") or str(L.get("cls", "")) == "wall":
+			continue
+		var x: float = float(L["x"])
+		var z: float = float(L["z"])
+		var ry: float = float(L.get("ry", 0.0))
+		var w: float = float(L.get("w", 0.0))
+		var d: float = float(L.get("d", 0.0))
+		if w <= 0.0 or d <= 0.0:
+			continue
+		var lo := INF
+		for iu in range(3):
+			for iv in range(3):
+				var u: float = (iu * 0.5 - 0.5) * w
+				var v: float = (iv * 0.5 - 0.5) * d
+				lo = minf(lo, _gy(x + u * cos(ry) + v * sin(ry), z - u * sin(ry) + v * cos(ry)))
+		var y: float = float(L["y"])
+		var cut := minf(CUT_MAX, 0.5 * (y - lo))
+		if cut <= 0.1:
+			continue
+		var front := _gy(x + sin(ry) * (d * 0.5 + 0.8), z + cos(ry) * (d * 0.5 + 0.8))
+		var y2 := minf(y, maxf(y - cut, front - 0.1))
+		if y - y2 <= 0.1:
+			continue
+		L["y"] = y2
+		if L.get("drop") != null:
+			L["drop"] = maxf(0.0, float(L["drop"]) - (y - y2))
+		n += 1
+		cut_sum += y - y2
+	_lots_cache = []
+	stats["cut_lots"] = n
+	stats["cut_mean"] = snappedf(cut_sum / maxf(1.0, float(n)), 0.01)
+
+
+## the footings on the slope (src/60-isle-draw.js's footings, made earthen): a terrace of rammed earth under each lot whose
+## drop is over 0.35 m, its top 0.92 of the footprint at the base (y + 0.05), down drop + 0.6, its sides battered out
+## like a dug bank (0.45 of its height, at most 1.6 m); one mesh a 120 m cell, and a box collider each (the top's footprint)
 func build_footings(town_root: Node3D) -> void:
-	var mat := lib_mat("stone.coral", 1.6, Vector3(0.30, 0.27, 0.23), 0.6)   # weathered coral rag (pale, it read as white plinths)
+	var mat := lib_mat("earth.banco.eroded", 1.8, Vector3(0.74, 0.66, 0.56), 1.0)   # dug earth, the warm banco darkened to the ground's brown (earth.rammed is grey, meant to be tinted)
 	var cells := {}
 	var body := StaticBody3D.new()
 	body.name = "FootingCollision"
@@ -191,7 +232,7 @@ func build_footings(town_root: Node3D) -> void:
 		if not cells.has(k):
 			cells[k] = MeshBuild.new()
 		var mb: MeshBuild = cells[k]
-		mb.box(Vector3(x, (top + bot) * 0.5, z), Vector3(hw, (top - bot) * 0.5, hd), Basis(Vector3.UP, ry))
+		_bank(mb, x, z, ry, hw, hd, top, bot, minf(1.6, (top - bot) * 0.45))
 		var cs := CollisionShape3D.new()
 		var bs := BoxShape3D.new()
 		bs.size = Vector3(hw * 2.0, top - bot, hd * 2.0)
@@ -202,6 +243,25 @@ func build_footings(town_root: Node3D) -> void:
 	for k2: Vector2i in cells.keys():
 		_mi(town_root, "Footings_%d_%d" % [k2.x, k2.y], (cells[k2] as MeshBuild).mesh(mat), true)
 	stats["footings"] = n
+
+
+## a battered earthen terrace: a top of hw x hd at `top`, its four sides sloping out by `bat` down to `bot`
+static func _bank(mb: MeshBuild, x: float, z: float, ry: float, hw: float, hd: float, top: float, bot: float, bat: float) -> void:
+	var bx := Vector3(cos(ry), 0.0, -sin(ry))
+	var bz := Vector3(sin(ry), 0.0, cos(ry))
+	var c := Vector3(x, 0.0, z)
+	var t := [c + bx * hw + bz * hd, c - bx * hw + bz * hd, c - bx * hw - bz * hd, c + bx * hw - bz * hd]
+	var b := [c + bx * (hw + bat) + bz * (hd + bat), c - bx * (hw + bat) + bz * (hd + bat), c - bx * (hw + bat) - bz * (hd + bat), c + bx * (hw + bat) - bz * (hd + bat)]
+	for i in 4:
+		t[i].y = top
+		b[i].y = bot
+	mb.quad(t[0], t[1], t[2], t[3], Vector3.UP)
+	for i in 4:
+		var j := (i + 1) % 4
+		var mid: Vector3 = (t[i] + t[j]) * 0.5 - c
+		var out := Vector3(mid.x, 0.0, mid.z).normalized()
+		var n := (out * (top - bot) + Vector3.UP * bat).normalized()
+		mb.quad(t[i], t[j], b[j], b[i], n)
 
 
 ## the lot whose footprint holds (x, z), widened by pad metres; {} if none

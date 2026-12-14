@@ -2,7 +2,9 @@
 ##   grass   the plan's parks (laid.greens kind "park") swarded whole, and the yards round every building: ground within
 ##           YARD_M of a lot, clear of every footprint, way and plaza, above the sea; tufts from the open world's sward
 ##           (krator/world_grass.gd's clump and grass_sward.gdshader), in CHUNK_M chunks faded and culled by distance
-##   trees   the Islanders kit's own plants (fl-coconut, fl-breadfruit, fl-banana from islanders.glb): groves in the parks, one
+##   trees   the Ring Sea isles' own trees (the owner, 2026-12-13: "use real ring sea trees"), grown by the region's flora
+##           builder (ring_sea_hyperjungle/rs_flora.gd, the windward-spice-bay roster: coconut-pandanus, breadfruit, the ranj
+##           spice tree, the traveller's fan banana) in its growth stages, one mesh a (species, stage): groves in the parks, one
 ##           behind most houses, shade trees down the avenues and main streets, a shade tree in a broad plaza; each trunk a CylinderShape3D (volumetric, godot/CLAUDE.md rule 3)
 ## Every place is drawn from a hash of (cell, index, salt), never from a running count. The sampling runs in a worker; the
 ## nodes go in on the main thread when it is done (`done` true).
@@ -30,11 +32,26 @@ const STREET_TREE_SET := 2.6        # standing this far off the way's edge
 const PLAZA_TREE_M2 := 140.0        # a plaza this broad gets a shade tree
 
 ## species: kit piece, trunk radius and height for the collider, share in parks, share in yards
+const RsFlora := preload("res://ring_sea_hyperjungle/rs_flora.gd")
+const RsLandforms := preload("res://ring_sea_hyperjungle/rs_materials_and_landforms.gd")
+
+## species -> its builder's height at stage 1.0 (rs_flora.gd: base_h, H_p), palm or hardwood, and the shares by place
 const TREES := {
-	"fl-coconut": {"r": 0.22, "h": 9.0, "park": 0.40, "yard": 0.45},
-	"fl-breadfruit": {"r": 0.42, "h": 4.0, "park": 0.38, "yard": 0.25},
-	"fl-banana": {"r": 0.16, "h": 2.6, "park": 0.22, "yard": 0.30},
+	"ri_coconut_pandanus": {"base_h": 15.5, "palm": true, "park": 0.36, "yard": 0.40, "street": 0.55},
+	"ri_breadfruit_clove_coral": {"base_h": 18.0, "palm": false, "park": 0.30, "yard": 0.27, "street": 0.45},
+	"th_ranj_spice_tree": {"base_h": 19.0, "palm": false, "park": 0.18, "yard": 0.08, "street": 0.0},
+	"hj_travellers_fan_banana": {"base_h": 7.8, "palm": true, "park": 0.16, "yard": 0.25, "street": 0.0},
 }
+## the stages a place grows (rs_flora.gd STAGES / STAGE_HEIGHT_MULT), with their shares
+const STAGE_MIX := {
+	"park": [["juvenile", 0.30], ["mature", 0.45], ["veteran", 0.25]],
+	"yard": [["sapling", 0.25], ["juvenile", 0.40], ["mature", 0.35]],
+	"street": [["juvenile", 0.45], ["mature", 0.55]],
+	"plaza": [["veteran", 1.0]],
+}
+static var _protos := {}                 # "species@stage" -> ArrayMesh, built once a run
+static var _rs_mats := {}
+static var _rs_tex := {}
 
 var host: Node = null
 var stats := {"grass_tufts": 0, "grass_chunks": 0, "trees": 0, "park_trees": 0, "yard_trees": 0, "plaza_trees": 0,
@@ -246,8 +263,6 @@ func _work() -> void:
 					n_tufts += 1
 	# trees
 	var trees := {}                    # species -> Array[Transform3D]
-	for sp: String in TREES.keys():
-		trees[sp] = []
 	var n_park := 0
 	var n_yard := 0
 	var n_plaza := 0
@@ -262,7 +277,7 @@ func _work() -> void:
 				var z3 := (float(iz) + 0.15 + _h(ix, iz, 32) * 0.7) * PARK_TREE_M
 				if _h(ix, iz, 33) > 0.8 or not Geometry2D.is_point_in_polygon(Vector2(x3, z3), poly2):
 					continue
-				if _tree(trees, x3, z3, _pick(_h(ix, iz, 34), "park"), _h(ix, iz, 35)):
+				if _tree(trees, x3, z3, _pick(_h(ix, iz, 34), "park"), _h(ix, iz, 35), _stage(_h(ix, iz, 36), "park")):
 					n_park += 1
 	for li in _lots.size():
 		var L2: Dictionary = _lots[li]
@@ -278,7 +293,7 @@ func _work() -> void:
 		var side := Vector2(fwd.y, -fwd.x)
 		var back: float = float(L2["d"]) * 0.5 + 2.2 + _h(hx, hz, 42) * 1.8
 		var p := Vector2(float(L2["x"]), float(L2["z"])) - fwd * back + side * (_h(hx, hz, 43) - 0.5) * float(L2["w"]) * 0.8
-		if _tree(trees, p.x, p.y, _pick(_h(hx, hz, 44), "yard"), _h(hx, hz, 45)):
+		if _tree(trees, p.x, p.y, _pick(_h(hx, hz, 44), "yard"), _h(hx, hz, 45), _stage(_h(hx, hz, 46), "yard")):
 			n_yard += 1
 	# shade trees down the avenues and main streets: a coconut or a breadfruit each side every STREET_TREE_M, where clear
 	var n_street := 0
@@ -306,7 +321,7 @@ func _work() -> void:
 					var u2 := _h(wi * 131 + j, int(t * 10.0) + (0 if sd < 0.0 else 7777), 61)
 					if u2 > 0.82:
 						continue
-					if _tree(trees, q.x, q.y, "fl-breadfruit" if u2 < 0.38 else "fl-coconut", _h(wi, int(t), 62)):
+					if _tree(trees, q.x, q.y, _pick(u2 / 0.82, "street"), _h(wi, int(t), 62), _stage(_h(wi, int(t), 63), "street")):
 						n_street += 1
 				t += STREET_TREE_M
 			carry = t - seg_len
@@ -326,7 +341,10 @@ func _work() -> void:
 		var y := _ground(cen.x, cen.y)
 		if y < SEA_CLEAR or _in_lot(cen.x, cen.y, 1.2) or _on_way(cen.x, cen.y, 1.2):
 			continue
-		(trees["fl-breadfruit"] as Array).append(Transform3D(Basis(Vector3.UP, _h(pi2, 7, 51) * TAU), Vector3(cen.x, y - 0.05, cen.y)))
+		var pk := "ri_breadfruit_clove_coral@veteran"
+		if not trees.has(pk):
+			trees[pk] = []
+		(trees[pk] as Array).append(Transform3D(Basis(Vector3.UP, _h(pi2, 7, 51) * TAU), Vector3(cen.x, y - 0.05, cen.y)))
 		n_plaza += 1
 	_out = {"tufts": tufts, "n_tufts": n_tufts, "trees": trees, "n_park": n_park, "n_yard": n_yard, "n_plaza": n_plaza, "n_street": n_street}
 
@@ -360,17 +378,54 @@ func _pick(u: float, where: String) -> String:
 		acc += float(TREES[sp][where])
 		if u <= acc:
 			return sp
-	return "fl-coconut"
+	return "ri_coconut_pandanus"
 
 
-func _tree(trees: Dictionary, x: float, z: float, sp: String, u: float) -> bool:
-	var r: float = float(TREES[sp]["r"])
+static func _stage(u: float, where: String) -> String:
+	var acc := 0.0
+	for e: Array in (STAGE_MIX[where] as Array):
+		acc += float(e[1])
+		if u <= acc:
+			return str(e[0])
+	return str((STAGE_MIX[where] as Array).back()[0])
+
+
+## a (species, stage)'s trunk: [radius, height] from its builder's own sizes (rs_flora.gd: hardwood r0 = H * 0.052, x1.22 a
+## veteran, forking at 0.58 H; a palm's stem r = H * 0.036 x1.25 at the foot, the whole height)
+static func trunk(key: String) -> Vector2:
+	var parts := key.split("@")
+	var t: Dictionary = TREES[parts[0]]
+	var H: float = float(t["base_h"]) * float(RsFlora.STAGE_HEIGHT_MULT[parts[1]])
+	if bool(t["palm"]):
+		return Vector2(maxf(0.05, H * 0.045), H)
+	return Vector2(H * 0.052 * (1.22 if parts[1] == "veteran" else 1.0), H * 0.58)
+
+
+func _tree(trees: Dictionary, x: float, z: float, sp: String, u: float, stage: String) -> bool:
+	var key := sp + "@" + stage
+	var r: float = trunk(key).x
 	var y := _ground(x, z)
 	if y < SEA_CLEAR or _in_lot(x, z, r + 0.9) or _on_way(x, z, r + 0.8) or _in_plaza(x, z):
 		return false
-	var s := lerpf(0.85, 1.15, u)
-	(trees[sp] as Array).append(Transform3D(Basis(Vector3.UP, u * 97.0).scaled(Vector3(s, s, s)), Vector3(x, y - 0.05, z)))
+	var s := lerpf(0.88, 1.12, u)
+	if not trees.has(key):
+		trees[key] = []
+	(trees[key] as Array).append(Transform3D(Basis(Vector3.UP, u * 97.0).scaled(Vector3(s, s, s)), Vector3(x, y - 0.05, z)))
 	return true
+
+
+## the mesh of a (species, stage), grown once by the region's builder with the region's materials
+static func proto(key: String) -> ArrayMesh:
+	if _protos.has(key):
+		return _protos[key]
+	if _rs_mats.is_empty():
+		var repo := ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
+		_rs_mats = RsLandforms.build_all_materials(repo, _rs_tex)
+	var parts := key.split("@")
+	var st_idx: int = RsFlora.STAGES.find(parts[1])
+	var am: ArrayMesh = RsFlora._build_species_stage_mesh(parts[0], parts[1], st_idx, _rs_mats)
+	_protos[key] = am
+	return am
 
 
 # ------------------------------------------------------------------------------------------------------------ the nodes
@@ -404,16 +459,13 @@ func _place() -> void:
 		groot.add_child(mmi)
 		stats["grass_chunks"] = int(stats["grass_chunks"]) + 1
 	stats["grass_tufts"] = int(_out.get("n_tufts", 0))
-	# trees: the kit's own pieces, one MultiMesh per (species, surface, cell); trunks collide
-	var city: Object = (host.get("town") as RefCounted).get("city")
-	var protos: Dictionary = city.get("protos") if city != null else {}
+	# trees: the region's own, one MultiMesh per (species and stage, cell), every surface of its mesh; trunks collide
 	var troot := Node3D.new()
 	troot.name = "TownTrees"
 	add_child(troot)
 	var bodies := {}
 	var trees: Dictionary = _out.get("trees", {})
 	for sp: String in trees.keys():
-		var pid := "islanders:%s#0" % sp
 		var xfs: Array = trees[sp]
 		if xfs.is_empty():
 			continue
@@ -430,37 +482,29 @@ func _place() -> void:
 				bodies[ck2] = sb
 			var cs := CollisionShape3D.new()
 			var cyl := CylinderShape3D.new()
-			cyl.radius = float(TREES[sp]["r"]) * xf.basis.get_scale().x
-			cyl.height = float(TREES[sp]["h"]) * xf.basis.get_scale().y
+			var tk := trunk(sp)
+			cyl.radius = tk.x * xf.basis.get_scale().x
+			cyl.height = tk.y * xf.basis.get_scale().y
 			cs.shape = cyl
 			cs.position = xf.origin + Vector3(0.0, cyl.height * 0.5, 0.0)
 			(bodies[ck2] as StaticBody3D).add_child(cs)
 		stats["trees"] = int(stats["trees"]) + xfs.size()
-		if not protos.has(pid):
-			push_warning("is_flora: no kit piece %s for its trees" % pid)
-			continue
-		var surfs: Array = (protos[pid] as Dictionary)["surfaces"]
+		var am: ArrayMesh = proto(sp)
 		for ck3: Vector2i in cells.keys():
 			var list: Array = cells[ck3]
-			for si in surfs.size():
-				var surf: Dictionary = surfs[si]
-				var single := ArrayMesh.new()
-				single.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surf["arrays"])
-				if surf["material"] != null:
-					single.surface_set_material(0, surf["material"])
-				var mm2 := MultiMesh.new()
-				mm2.transform_format = MultiMesh.TRANSFORM_3D
-				mm2.mesh = single
-				mm2.instance_count = list.size()
-				for k in list.size():
-					mm2.set_instance_transform(k, list[k])
-				var mmi2 := MultiMeshInstance3D.new()
-				mmi2.name = "%s_%d_%d_s%d" % [sp, ck3.x, ck3.y, si]
-				mmi2.multimesh = mm2
-				mmi2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-				mmi2.visibility_range_end = TREE_VIS
-				troot.add_child(mmi2)
-				stats["tree_meshes"] = int(stats.get("tree_meshes", 0)) + 1
+			var mm2 := MultiMesh.new()
+			mm2.transform_format = MultiMesh.TRANSFORM_3D
+			mm2.mesh = am
+			mm2.instance_count = list.size()
+			for k in list.size():
+				mm2.set_instance_transform(k, list[k])
+			var mmi2 := MultiMeshInstance3D.new()
+			mmi2.name = "%s_%d_%d" % [sp.replace("@", "_"), ck3.x, ck3.y]
+			mmi2.multimesh = mm2
+			mmi2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			mmi2.visibility_range_end = TREE_VIS
+			troot.add_child(mmi2)
+			stats["tree_meshes"] = int(stats.get("tree_meshes", 0)) + 1
 	stats["park_trees"] = int(_out.get("n_park", 0))
 	stats["yard_trees"] = int(_out.get("n_yard", 0))
 	stats["plaza_trees"] = int(_out.get("n_plaza", 0))
