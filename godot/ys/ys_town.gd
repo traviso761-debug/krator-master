@@ -615,7 +615,7 @@ func _build_hosts_and_sunk_ruins(town_root: Node3D, body: StaticBody3D, flora: N
 			var mat_use := resolve_ys_surface_mat(fam, S.get("material") as Material, true)
 			var mm_h := MultiMesh.new()
 			mm_h.transform_format = MultiMesh.TRANSFORM_3D
-			mm_h.mesh = S["mesh"]
+			mm_h.mesh = KratorMultikitCity._surface_mesh(S)
 			mm_h.instance_count = xfs_h.size()
 			for ii in range(xfs_h.size()):
 				mm_h.set_instance_transform(ii, xfs_h[ii])
@@ -808,7 +808,7 @@ func _build_lots(town_root: Node3D, body: StaticBody3D, flora: Node) -> void:
 				mat_l = resolve_ys_surface_mat(str(S.get("fam", "")), mat_l, false)
 			var mm_f := MultiMesh.new()
 			mm_f.transform_format = MultiMesh.TRANSFORM_3D
-			mm_f.mesh = S["mesh"]
+			mm_f.mesh = KratorMultikitCity._surface_mesh(S)
 			mm_f.instance_count = xfs_f.size()
 			for i in range(xfs_f.size()):
 				mm_f.set_instance_transform(i, xfs_f[i])
