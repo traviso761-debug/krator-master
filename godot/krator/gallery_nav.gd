@@ -659,6 +659,7 @@ const SKIP_DIRS := {
 	"kits": true,
 	"lizardmen": true,
 	"m1_slice": true,
+	"modhouse": true,  # the modular kits' drawlists (tools/modhouse/export_drawlists.js): read by the kits' own scenes, not a region
 	"sky": true,
 	"south-sites": true,
 	"strongbow": true,
@@ -1025,6 +1026,10 @@ static func discover_entries() -> Array:
 			kid_list.sort()
 			for kid0 in kid_list:
 				var kid := str(kid0)
+				# a guild-halls kit (data/halls/kits: its protos keyed by the hall's record) is drawn by the halls' own scene,
+				# not the inspector's plaza, so it is no kit card of its own (PR 52's manifest listed the three, 2026-12-14)
+				if res_exists("res://data/halls/kits/%s.glb.json" % kid):
+					continue
 				var kinfo: Dictionary = kits_map[kid]
 				var glb_p := "res://data/kits/%s.glb" % kid
 				var glb_ok := res_exists(glb_p) and not is_lfs_pointer(glb_p)
