@@ -1996,6 +1996,10 @@
    "bytes": 9701858,
    "sha256": "89e71dd37dcdb1d8655a8207e6da84414f3eab257655a0d43c94ebc9004de75a"
   },
+  "kits/salt-thirsters/dist/salt-thirsters.html": {
+   "bytes": 1851873,
+   "sha256": "b96203c8a25e79880340e0ed17641152b6c334d0117d57c718a5f7bc896afb42"
+  },
   "kits/scyvoi/dist/scyvoi.html": {
    "bytes": 1268873,
    "sha256": "46cfd660fb1efaa1d9c77b9c35f2485886291630c8a1b91d2b2151130b2660a0"

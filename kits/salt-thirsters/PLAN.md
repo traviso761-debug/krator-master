@@ -12,6 +12,17 @@ file is the plan of record; nothing is built until the owner says go.
 Dry-Tongue's mark is a cracked waterskin; every other default in the doc agreed. What is still marked *(guess)* is a
 measure the build may tune.
 
+## 0. As built (2026-12-14, the owner: "go ahead and commence build")
+
+| Step | State |
+|---|---|
+| S0 | done: `core/camp/52-camp-outlaw-hq.js` taken from BF-06's branch (cherry-pick of ce48dbb55), not copied |
+| S1 | done: `src/88p-sth-mod-record.js` (`STHMOD`), `tests/test-sth.js` 33 checks |
+| S2 | done on vertex colours: toolkit `40`, drawer and defs `88r` (7 defs `sth-<site>-<standing>`), sheet `89`, `verify.py --assert` (30 shacks, every planned door cut with a leaf, the open-door negative). **Owed:** `materials.json` and the pack (KNOWN_ISSUES.md) |
+| S3 | done in part: `88q` (`STHFIX`, 13 pieces) and `88s` (defs `sthf-<piece>`); the court has a planned room; `tools/asbuilt` clean (0 findings, budget in `tools/asbuilt/budgets.json`, nightly row in `tools/test_all.py`); failing shacks watched by `core/ruins`. **Owed:** the culvert's wet and shattered states; rooms for the other chambers; the HQ composed on one page |
+| S4 | done in part: `core/camp/outlaws/54-camp-salt-thirsters.js`: rows `saltthirster_solta` and `saltthirster_road`, `KCAMP.saltThirsters.hq` (each chamber allotted exactly its slot's need, so the shell layout puts every slot where the plan draws it: 1,600 draws over four stages), `.sub`; `test-camp-salt-thirsters.js` 17 checks. **Changed:** the store holds 120 days, not 180: `KCAMP.outlawHQ` counts the store's water on its floor, and at 180 days a surge (150) overflows the north barrel and the jars outrun the dry store's floor. **Owed:** the struck-camp row; laying the camps at their Catch-Bowl pins with lookouts on the road |
+| S5 | not started (Godot pack) |
+
 ## 1. Where
 
 | Camp | Where | People | Prey |

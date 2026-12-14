@@ -78,13 +78,12 @@
   var Z = {north: -(B.w + B.wall), middle: 0, south: B.w + B.wall};
   var CULVERT = {
     barrel: B, z: Z, x0: -B.L / 2, x1: B.L / 2,
-    breaks: [{id: 'east-break', barrel: 'middle', x0: -37, x1: -27}, {id: 'west-break', barrel: 'south', x0: 43, x1: 55}],
-    /* the breaks are named for the court's and the forge's ends of the camp; the court's break lies west of centre */
+    breaks: [{id: 'court-break', barrel: 'middle', x0: -37, x1: -27}, {id: 'forge-break', barrel: 'south', x0: 43, x1: 55}],
     dam: {barrel: 'north', x: -58, depth: 2, x1: -28},                    /* the cistern: the north barrel dammed at its west end */
     breaches: [{id: 'sluice', between: ['north', 'middle'], x: -32, w: 1.2, h: 2, door: 'grille'},   /* the cistern's one way in, by the court */
                {id: 'n-m', between: ['north', 'middle'], x: 12, w: 1.1, h: 1.9, door: 'hide'},
                {id: 'm-s', between: ['middle', 'south'], x: 8, w: 1.1, h: 1.9, door: 'hide'}],
-    mouths: {west: {middle: 'door', north: 'dam', south: 'wall'}, east: {middle: 'gate', north: 'wall', south: 'door'}},
+    mouths: {west: {middle: 'door', north: 'dam', south: 'door'}, east: {middle: 'gate', north: 'wall', south: 'wall'}},   /* west: the market and the pen */
     chambers: {
       stores:   {slots: ['store'], at: [-30, Z.north], parts: [['north', -58, -2]]},
       court:    {slots: ['boss', 'vault'], at: [-31, Z.middle], parts: [['middle', -40, -22]]},
