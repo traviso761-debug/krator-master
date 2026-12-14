@@ -1,0 +1,6797 @@
+{
+"page": "kits/tin-skulls/dist/tin-skulls.html",
+"adapter": "tin-skulls",
+"index": {
+"meshes": 16,
+"leaves": 5,
+"tris": 99940,
+"cap": 172966,
+"arch": 99938,
+"shell": 0,
+"ground": 2,
+"cells": 106236,
+"items": 783170,
+"ms": 58
+},
+"findings": [
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -18.5,
+"y": 2.09,
+"z": -5,
+"text": "the outer architecture stands inside the room: 3.71 m² of faces at about y 2.09 (mesh #ffffff 480.2x216.3x1846.7 under ? in ? 3.71 m²)",
+"room": "ts-mod-dugout@senior.wreck.standing.2241660329:2241660329.c0",
+"unit": "ts-mod-dugout@senior.wreck.standing.2241660329",
+"plane": 0,
+"code": "H1",
+"sheet": "ts-mod-dugout@senior.wreck.standing.2241660329/00-y0.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 61.75,
+"y": 2.09,
+"z": -5,
+"text": "the outer architecture stands inside the room: 4.33 m² of faces at about y 2.09 (mesh #ffffff 480.2x216.3x1846.7 under ? in ? 4.33 m²)",
+"room": "ts-mod-dugout@prime.wreck.standing.2241660329:2241660329.c0",
+"unit": "ts-mod-dugout@prime.wreck.standing.2241660329",
+"plane": 0,
+"code": "H1",
+"sheet": "ts-mod-dugout@prime.wreck.standing.2241660329/00-y0.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -50.5,
+"y": 1.96,
+"z": -37,
+"text": "the outer architecture stands inside the room: 5.26 m² of faces at about y 1.96 (mesh #ffffff 92.9x3.2x667.2 under ? in ? 4.79 m², mesh #ffffff 152.9x3.2x1140.3 under ? in ? 0.48 m²)",
+"room": "ts-mod-ribtent@unit.rim.standing.169658396:169658396.c0",
+"unit": "ts-mod-ribtent@unit.rim.standing.169658396",
+"plane": 0,
+"code": "H1",
+"sheet": "ts-mod-ribtent@unit.rim.standing.169658396/00-y0.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -16.75,
+"y": 2.12,
+"z": -37,
+"text": "the outer architecture stands inside the room: 1.78 m² of faces at about y 2.12 (mesh #ffffff 480.2x216.3x1846.7 under ? in ? 1.78 m²)",
+"room": "ts-mod-dugout@senior.rim.standing.4198552458:4198552458.c0",
+"unit": "ts-mod-dugout@senior.rim.standing.4198552458",
+"plane": 0,
+"code": "H1",
+"sheet": "ts-mod-dugout@senior.rim.standing.4198552458/00-y0.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -34.5,
+"y": 2.12,
+"z": -69,
+"text": "the outer architecture stands inside the room: 3.04 m² of faces at about y 2.12 (mesh #ffffff 123.3x3.8x1129.4 under ? in ? 3.04 m²)",
+"room": "ts-mod-dugout@unit.basin.standing.433495407:433495407.c0",
+"unit": "ts-mod-dugout@unit.basin.standing.433495407",
+"plane": 0,
+"code": "H1",
+"sheet": "ts-mod-dugout@unit.basin.standing.433495407/00-y0.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 44.3,
+"y": 2.09,
+"z": -69,
+"text": "the outer architecture stands inside the room: 4.3 m² of faces at about y 2.09 (mesh #ffffff 123.3x3.8x1129.4 under ? in ? 4.3 m²)",
+"room": "ts-mod-dugout@prime.basin.standing.1689172940:1689172940.c0",
+"unit": "ts-mod-dugout@prime.basin.standing.1689172940",
+"plane": 0,
+"code": "H1",
+"sheet": "ts-mod-dugout@prime.basin.standing.1689172940/00-y0.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -17.08,
+"y": 0,
+"z": -138.95,
+"unit": "ts-fix-chapel",
+"plane": 0,
+"text": "about 20 m² enclosed and claimed by no room (x -18.6..-15.6, z -142.6..-135.6); under mesh #ffffff 298.0x133.3x1743.0 under ? in ? 10.6 m over the probe, over mesh #ae9670 1600.0x1600.0x0.0 under ? in ? 1.5 m under it; beside ts-fix-chapel:ts-fix-chapel.main",
+"code": "U1",
+"sheet": "ts-fix-chapel/00-y0.svg",
+"area": 20,
+"bbox": [
+-18.63,
+-15.63,
+-142.6,
+-135.6
+],
+"beside": [
+"ts-fix-chapel:ts-fix-chapel.main"
+],
+"up": 10.6,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 1.87,
+"y": 0,
+"z": -139.1,
+"unit": "ts-fix-chapel",
+"plane": 0,
+"text": "about 5 m² enclosed and claimed by no room (x 1.4..2.4, z -141.6..-136.6); under mesh #ffffff 298.0x133.3x1743.0 under ? in ? 14.0 m over the probe, over mesh #ae9670 1600.0x1600.0x0.0 under ? in ? 1.5 m under it; beside no room",
+"code": "U2",
+"sheet": "ts-fix-chapel/00-y0.svg",
+"area": 5,
+"bbox": [
+1.37,
+2.37,
+-141.6,
+-136.6
+],
+"beside": [],
+"up": 14.04,
+"down": 1.5
+},
+{
+"kind": "height",
+"sub": "no ceiling",
+"x": -8.2,
+"y": 4.5,
+"z": -139,
+"text": "nothing drawn over the room within 80 m (record top 4.5)",
+"room": "ts-fix-chapel:ts-fix-chapel.main",
+"unit": "ts-fix-chapel",
+"plane": 0,
+"code": "H1",
+"sheet": "ts-fix-chapel/00-y0.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -11.89,
+"y": 0,
+"z": -204.05,
+"unit": "ts-fix-segment",
+"plane": 0,
+"text": "about 19 m² enclosed and claimed by no room (x -13.6..-9.6, z -207.5..-201.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 79.7 m over the probe, over mesh #ae9670 1600.0x1600.0x0.0 under ? in ? 1.5 m under it; beside ts-fix-segment:ts-fix-segment.bay3L, ts-fix-segment:ts-fix-segment.bay2L",
+"code": "U1",
+"sheet": "ts-fix-segment/00-y0.svg",
+"area": 19,
+"bbox": [
+-13.6,
+-9.6,
+-207.5,
+-201.5
+],
+"beside": [
+"ts-fix-segment:ts-fix-segment.bay3L",
+"ts-fix-segment:ts-fix-segment.bay2L"
+],
+"up": 79.7,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -11.6,
+"y": 0,
+"z": -197,
+"unit": "ts-fix-segment",
+"plane": 0,
+"text": "about 28 m² enclosed and claimed by no room (x -13.6..-9.6, z -200.5..-193.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 78.9 m over the probe, over mesh #ae9670 1600.0x1600.0x0.0 under ? in ? 1.5 m under it; beside ts-fix-segment:ts-fix-segment.bay2L, ts-fix-segment:ts-fix-segment.bay1L, ts-fix-segment:ts-fix-segment.bay3L",
+"code": "U2",
+"sheet": "ts-fix-segment/00-y0.svg",
+"area": 28,
+"bbox": [
+-13.6,
+-9.6,
+-200.5,
+-193.5
+],
+"beside": [
+"ts-fix-segment:ts-fix-segment.bay2L",
+"ts-fix-segment:ts-fix-segment.bay1L",
+"ts-fix-segment:ts-fix-segment.bay3L"
+],
+"up": 78.9,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -11.6,
+"y": 0,
+"z": -189.5,
+"unit": "ts-fix-segment",
+"plane": 0,
+"text": "about 24 m² enclosed and claimed by no room (x -13.6..-9.6, z -192.5..-186.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 78.0 m over the probe, over mesh #ae9670 1600.0x1600.0x0.0 under ? in ? 1.5 m under it; beside ts-fix-segment:ts-fix-segment.bay1L, ts-fix-segment:ts-fix-segment.bay2L",
+"code": "U3",
+"sheet": "ts-fix-segment/00-y0.svg",
+"area": 24,
+"bbox": [
+-13.6,
+-9.6,
+-192.5,
+-186.5
+],
+"beside": [
+"ts-fix-segment:ts-fix-segment.bay1L",
+"ts-fix-segment:ts-fix-segment.bay2L"
+],
+"up": 78.02,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -7.1,
+"y": 0,
+"z": -184,
+"unit": "ts-fix-segment",
+"plane": 0,
+"text": "about 39 m² enclosed and claimed by no room (x -13.6..-0.6, z -185.5..-182.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 77.6 m over the probe, over mesh #ae9670 1600.0x1600.0x0.0 under ? in ? 1.5 m under it; beside ts-fix-segment:ts-fix-segment.bay1L, ts-fix-segment:ts-fix-segment.g1",
+"code": "U4",
+"sheet": "ts-fix-segment/00-y0.svg",
+"area": 39,
+"bbox": [
+-13.6,
+-0.6,
+-185.5,
+-182.5
+],
+"beside": [
+"ts-fix-segment:ts-fix-segment.bay1L",
+"ts-fix-segment:ts-fix-segment.g1"
+],
+"up": 77.64,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 11.9,
+"y": 0,
+"z": -197,
+"unit": "ts-fix-segment",
+"plane": 0,
+"text": "about 21 m² enclosed and claimed by no room (x 10.4..13.4, z -200.5..-193.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 78.8 m over the probe, over mesh #ae9670 1600.0x1600.0x0.0 under ? in ? 1.5 m under it; beside ts-fix-segment:ts-fix-segment.bay2R, ts-fix-segment:ts-fix-segment.bay1R, ts-fix-segment:ts-fix-segment.bay3R",
+"code": "U5",
+"sheet": "ts-fix-segment/00-y0.svg",
+"area": 21,
+"bbox": [
+10.4,
+13.4,
+-200.5,
+-193.5
+],
+"beside": [
+"ts-fix-segment:ts-fix-segment.bay2R",
+"ts-fix-segment:ts-fix-segment.bay1R",
+"ts-fix-segment:ts-fix-segment.bay3R"
+],
+"up": 78.84,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 11.9,
+"y": 0,
+"z": -189.5,
+"unit": "ts-fix-segment",
+"plane": 0,
+"text": "about 18 m² enclosed and claimed by no room (x 10.4..13.4, z -192.5..-186.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 78.0 m over the probe, over mesh #ae9670 1600.0x1600.0x0.0 under ? in ? 1.5 m under it; beside ts-fix-segment:ts-fix-segment.bay1R, ts-fix-segment:ts-fix-segment.bay2R",
+"code": "U6",
+"sheet": "ts-fix-segment/00-y0.svg",
+"area": 18,
+"bbox": [
+10.4,
+13.4,
+-192.5,
+-186.5
+],
+"beside": [
+"ts-fix-segment:ts-fix-segment.bay1R",
+"ts-fix-segment:ts-fix-segment.bay2R"
+],
+"up": 77.99,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 12.03,
+"y": 0,
+"z": -204.07,
+"unit": "ts-fix-segment",
+"plane": 0,
+"text": "about 15 m² enclosed and claimed by no room (x 10.4..13.4, z -207.5..-201.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 79.7 m over the probe, over mesh #ae9670 1600.0x1600.0x0.0 under ? in ? 1.5 m under it; beside ts-fix-segment:ts-fix-segment.bay3R, ts-fix-segment:ts-fix-segment.bay2R",
+"code": "U7",
+"sheet": "ts-fix-segment/00-y0.svg",
+"area": 15,
+"bbox": [
+10.4,
+13.4,
+-207.5,
+-201.5
+],
+"beside": [
+"ts-fix-segment:ts-fix-segment.bay3R",
+"ts-fix-segment:ts-fix-segment.bay2R"
+],
+"up": 79.66,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -8.48,
+"y": 4.5,
+"z": -240.57,
+"unit": "ts-fix-segment",
+"plane": 4.5,
+"text": "about 37 m² enclosed and claimed by no room (x -12.6..-1.6, z -244.5..-238.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 79.8 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 2.7 m under it; beside no room",
+"code": "U1",
+"sheet": "ts-fix-segment/01-y4_5.svg",
+"area": 37,
+"bbox": [
+-12.6,
+-1.6,
+-244.5,
+-238.5
+],
+"beside": [],
+"up": 79.77,
+"down": 2.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -6.33,
+"y": 4.5,
+"z": -218.9,
+"unit": "ts-fix-segment",
+"plane": 4.5,
+"text": "about 94 m² enclosed and claimed by no room (x -13.6..0.4, z -222.5..-215.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 77.3 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 2.7 m under it; beside no room",
+"code": "U2",
+"sheet": "ts-fix-segment/01-y4_5.svg",
+"area": 94,
+"bbox": [
+-13.6,
+0.4,
+-222.5,
+-215.5
+],
+"beside": [],
+"up": 77.34,
+"down": 2.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -6.27,
+"y": 4.5,
+"z": -184.02,
+"unit": "ts-fix-segment",
+"plane": 4.5,
+"text": "about 40 m² enclosed and claimed by no room (x -13.6..0.4, z -185.5..-182.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 73.1 m over the probe, over mesh #ae9670 1600.0x1600.0x0.0 under ? in ? 6.0 m under it; beside no room",
+"code": "U3",
+"sheet": "ts-fix-segment/01-y4_5.svg",
+"area": 40,
+"bbox": [
+-13.6,
+0.4,
+-185.5,
+-182.5
+],
+"beside": [],
+"up": 73.14,
+"down": 6
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 4.5,
+"z": -241.5,
+"unit": "ts-fix-segment",
+"plane": 4.5,
+"text": "about 6 m² enclosed and claimed by no room (x -0.6..0.4, z -244.5..-238.5); under mesh #ffffff 298.0x133.3x1743.0 under ? in ? 79.3 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 5.9 m under it; beside no room",
+"code": "U4",
+"sheet": "ts-fix-segment/01-y4_5.svg",
+"area": 6,
+"bbox": [
+-0.6,
+0.4,
+-244.5,
+-238.5
+],
+"beside": [],
+"up": 79.35,
+"down": 5.94
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 4.5,
+"z": -211.5,
+"unit": "ts-fix-segment",
+"plane": 4.5,
+"text": "about 162 m² enclosed and claimed by no room (x -13.6..13.4, z -214.5..-208.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 76.5 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 2.7 m under it; beside no room",
+"code": "U5",
+"sheet": "ts-fix-segment/01-y4_5.svg",
+"area": 162,
+"bbox": [
+-13.6,
+13.4,
+-214.5,
+-208.5
+],
+"beside": [],
+"up": 76.48,
+"down": 2.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 4.5,
+"z": -204.5,
+"unit": "ts-fix-segment",
+"plane": 4.5,
+"text": "about 162 m² enclosed and claimed by no room (x -13.6..13.4, z -207.5..-201.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 75.7 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 2.7 m under it; beside no room",
+"code": "U6",
+"sheet": "ts-fix-segment/01-y4_5.svg",
+"area": 162,
+"bbox": [
+-13.6,
+13.4,
+-207.5,
+-201.5
+],
+"beside": [],
+"up": 75.68,
+"down": 2.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 4.5,
+"z": -197,
+"unit": "ts-fix-segment",
+"plane": 4.5,
+"text": "about 189 m² enclosed and claimed by no room (x -13.6..13.4, z -200.5..-193.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 74.8 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 2.7 m under it; beside no room",
+"code": "U7",
+"sheet": "ts-fix-segment/01-y4_5.svg",
+"area": 189,
+"bbox": [
+-13.6,
+13.4,
+-200.5,
+-193.5
+],
+"beside": [],
+"up": 74.81,
+"down": 2.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 4.5,
+"z": -189.5,
+"unit": "ts-fix-segment",
+"plane": 4.5,
+"text": "about 162 m² enclosed and claimed by no room (x -13.6..13.4, z -192.5..-186.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 74.0 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 2.7 m under it; beside no room",
+"code": "U8",
+"sheet": "ts-fix-segment/01-y4_5.svg",
+"area": 162,
+"bbox": [
+-13.6,
+13.4,
+-192.5,
+-186.5
+],
+"beside": [],
+"up": 73.95,
+"down": 2.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.04,
+"y": 4.5,
+"z": -234.07,
+"unit": "ts-fix-segment",
+"plane": 4.5,
+"text": "about 169 m² enclosed and claimed by no room (x -12.6..12.4, z -237.5..-230.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 79.1 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 2.7 m under it; beside no room",
+"code": "U9",
+"sheet": "ts-fix-segment/01-y4_5.svg",
+"area": 169,
+"bbox": [
+-12.6,
+12.4,
+-237.5,
+-230.5
+],
+"beside": [],
+"up": 79.11,
+"down": 2.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.06,
+"y": 4.5,
+"z": -226.54,
+"unit": "ts-fix-segment",
+"plane": 4.5,
+"text": "about 134 m² enclosed and claimed by no room (x -11.6..11.4, z -229.5..-223.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 78.3 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 2.7 m under it; beside no room",
+"code": "U10",
+"sheet": "ts-fix-segment/01-y4_5.svg",
+"area": 134,
+"bbox": [
+-11.6,
+11.4,
+-229.5,
+-223.5
+],
+"beside": [],
+"up": 78.29,
+"down": 2.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 11.61,
+"y": 4.5,
+"z": -184.14,
+"unit": "ts-fix-segment",
+"plane": 4.5,
+"text": "about 7 m² enclosed and claimed by no room (x 10.4..13.4, z -185.5..-182.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 72.9 m over the probe, over mesh #ae9670 1600.0x1600.0x0.0 under ? in ? 6.0 m under it; beside no room",
+"code": "U11",
+"sheet": "ts-fix-segment/01-y4_5.svg",
+"area": 7,
+"bbox": [
+10.4,
+13.4,
+-185.5,
+-182.5
+],
+"beside": [],
+"up": 72.9,
+"down": 6
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -5.92,
+"y": 9,
+"z": -218.86,
+"unit": "ts-fix-segment",
+"plane": 9,
+"text": "about 88 m² enclosed and claimed by no room (x -13.6..0.4, z -222.5..-215.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 72.8 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 7.2 m under it; beside no room",
+"code": "U1",
+"sheet": "ts-fix-segment/02-y9.svg",
+"area": 88,
+"bbox": [
+-13.6,
+0.4,
+-222.5,
+-215.5
+],
+"beside": [],
+"up": 72.85,
+"down": 7.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -5.78,
+"y": 9,
+"z": -184.03,
+"unit": "ts-fix-segment",
+"plane": 9,
+"text": "about 37 m² enclosed and claimed by no room (x -12.6..0.4, z -185.5..-182.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 68.7 m over the probe, over mesh #ae9670 1600.0x1600.0x0.0 under ? in ? 10.5 m under it; beside no room",
+"code": "U2",
+"sheet": "ts-fix-segment/02-y9.svg",
+"area": 37,
+"bbox": [
+-12.6,
+0.4,
+-185.5,
+-182.5
+],
+"beside": [],
+"up": 68.65,
+"down": 10.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -5.6,
+"y": 9,
+"z": -241.5,
+"unit": "ts-fix-segment",
+"plane": 9,
+"text": "about 72 m² enclosed and claimed by no room (x -11.6..0.4, z -244.5..-238.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 75.5 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 7.2 m under it; beside no room",
+"code": "U3",
+"sheet": "ts-fix-segment/02-y9.svg",
+"area": 72,
+"bbox": [
+-11.6,
+0.4,
+-244.5,
+-238.5
+],
+"beside": [],
+"up": 75.48,
+"down": 7.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 9,
+"z": -211.5,
+"unit": "ts-fix-segment",
+"plane": 9,
+"text": "about 162 m² enclosed and claimed by no room (x -13.6..13.4, z -214.5..-208.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 72.0 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 7.2 m under it; beside no room",
+"code": "U4",
+"sheet": "ts-fix-segment/02-y9.svg",
+"area": 162,
+"bbox": [
+-13.6,
+13.4,
+-214.5,
+-208.5
+],
+"beside": [],
+"up": 71.98,
+"down": 7.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 9,
+"z": -204.5,
+"unit": "ts-fix-segment",
+"plane": 9,
+"text": "about 162 m² enclosed and claimed by no room (x -13.6..13.4, z -207.5..-201.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 71.2 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 7.2 m under it; beside no room",
+"code": "U5",
+"sheet": "ts-fix-segment/02-y9.svg",
+"area": 162,
+"bbox": [
+-13.6,
+13.4,
+-207.5,
+-201.5
+],
+"beside": [],
+"up": 71.18,
+"down": 7.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 9,
+"z": -197,
+"unit": "ts-fix-segment",
+"plane": 9,
+"text": "about 189 m² enclosed and claimed by no room (x -13.6..13.4, z -200.5..-193.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 70.3 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 7.2 m under it; beside no room",
+"code": "U6",
+"sheet": "ts-fix-segment/02-y9.svg",
+"area": 189,
+"bbox": [
+-13.6,
+13.4,
+-200.5,
+-193.5
+],
+"beside": [],
+"up": 70.31,
+"down": 7.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.03,
+"y": 9,
+"z": -234.05,
+"unit": "ts-fix-segment",
+"plane": 9,
+"text": "about 158 m² enclosed and claimed by no room (x -11.6..11.4, z -237.5..-230.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 74.6 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 7.2 m under it; beside no room",
+"code": "U7",
+"sheet": "ts-fix-segment/02-y9.svg",
+"area": 158,
+"bbox": [
+-11.6,
+11.4,
+-237.5,
+-230.5
+],
+"beside": [],
+"up": 74.64,
+"down": 7.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.02,
+"y": 9,
+"z": -189.52,
+"unit": "ts-fix-segment",
+"plane": 9,
+"text": "about 161 m² enclosed and claimed by no room (x -13.6..13.4, z -192.5..-186.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 69.5 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 7.2 m under it; beside no room",
+"code": "U8",
+"sheet": "ts-fix-segment/02-y9.svg",
+"area": 161,
+"bbox": [
+-13.6,
+13.4,
+-192.5,
+-186.5
+],
+"beside": [],
+"up": 69.45,
+"down": 7.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.04,
+"y": 9,
+"z": -255.77,
+"unit": "ts-fix-segment",
+"plane": 9,
+"text": "about 111 m² enclosed and claimed by no room (x -9.6..9.4, z -259.5..-252.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 77.2 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 7.2 m under it; beside no room",
+"code": "U9",
+"sheet": "ts-fix-segment/02-y9.svg",
+"area": 111,
+"bbox": [
+-9.6,
+9.4,
+-259.5,
+-252.5
+],
+"beside": [],
+"up": 77.23,
+"down": 7.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.06,
+"y": 9,
+"z": -226.59,
+"unit": "ts-fix-segment",
+"plane": 9,
+"text": "about 120 m² enclosed and claimed by no room (x -10.6..10.4, z -229.5..-223.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 73.8 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 7.2 m under it; beside no room",
+"code": "U10",
+"sheet": "ts-fix-segment/02-y9.svg",
+"area": 120,
+"bbox": [
+-10.6,
+10.4,
+-229.5,
+-223.5
+],
+"beside": [],
+"up": 73.82,
+"down": 7.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.07,
+"y": 9,
+"z": -248.46,
+"unit": "ts-fix-segment",
+"plane": 9,
+"text": "about 126 m² enclosed and claimed by no room (x -10.6..11.4, z -251.5..-245.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 76.3 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 7.2 m under it; beside no room",
+"code": "U11",
+"sheet": "ts-fix-segment/02-y9.svg",
+"area": 126,
+"bbox": [
+-10.6,
+11.4,
+-251.5,
+-245.5
+],
+"beside": [],
+"up": 76.33,
+"down": 7.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 2.58,
+"y": 9,
+"z": -262.05,
+"unit": "ts-fix-segment",
+"plane": 9,
+"text": "about 19 m² enclosed and claimed by no room (x -0.6..6.4, z -263.5..-260.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 78.0 m over the probe, over mesh #ae9670 1600.0x1600.0x0.0 under ? in ? 10.5 m under it; beside no room",
+"code": "U12",
+"sheet": "ts-fix-segment/02-y9.svg",
+"area": 19,
+"bbox": [
+-0.6,
+6.4,
+-263.5,
+-260.5
+],
+"beside": [],
+"up": 78.02,
+"down": 10.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -4.44,
+"y": 13.5,
+"z": -241.43,
+"unit": "ts-fix-segment",
+"plane": 13.5,
+"text": "about 58 m² enclosed and claimed by no room (x -9.6..0.4, z -244.5..-238.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 71.0 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 11.7 m under it; beside no room",
+"code": "U1",
+"sheet": "ts-fix-segment/03-y13_5.svg",
+"area": 58,
+"bbox": [
+-9.6,
+0.4,
+-244.5,
+-238.5
+],
+"beside": [],
+"up": 71.04,
+"down": 11.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -4.12,
+"y": 13.5,
+"z": -218.62,
+"unit": "ts-fix-segment",
+"plane": 13.5,
+"text": "about 61 m² enclosed and claimed by no room (x -10.6..0.4, z -222.5..-215.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 68.4 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 11.7 m under it; beside no room",
+"code": "U2",
+"sheet": "ts-fix-segment/03-y13_5.svg",
+"area": 61,
+"bbox": [
+-10.6,
+0.4,
+-222.5,
+-215.5
+],
+"beside": [],
+"up": 68.4,
+"down": 11.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -3.14,
+"y": 13.5,
+"z": -184.07,
+"unit": "ts-fix-segment",
+"plane": 13.5,
+"text": "about 27 m² enclosed and claimed by no room (x -8.6..1.4, z -185.5..-182.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 64.3 m over the probe, over mesh #ae9670 1600.0x1600.0x0.0 under ? in ? 15.0 m under it; beside no room",
+"code": "U3",
+"sheet": "ts-fix-segment/03-y13_5.svg",
+"area": 27,
+"bbox": [
+-8.6,
+1.4,
+-185.5,
+-182.5
+],
+"beside": [],
+"up": 64.29,
+"down": 15
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 13.5,
+"z": -248.42,
+"unit": "ts-fix-segment",
+"plane": 13.5,
+"text": "about 98 m² enclosed and claimed by no room (x -8.6..8.4, z -251.5..-245.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 71.9 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 11.7 m under it; beside no room",
+"code": "U4",
+"sheet": "ts-fix-segment/03-y13_5.svg",
+"area": 98,
+"bbox": [
+-8.6,
+8.4,
+-251.5,
+-245.5
+],
+"beside": [],
+"up": 71.89,
+"down": 11.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.02,
+"y": 13.5,
+"z": -211.42,
+"unit": "ts-fix-segment",
+"plane": 13.5,
+"text": "about 143 m² enclosed and claimed by no room (x -12.6..12.4, z -214.5..-208.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 67.5 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 11.7 m under it; beside no room",
+"code": "U5",
+"sheet": "ts-fix-segment/03-y13_5.svg",
+"area": 143,
+"bbox": [
+-12.6,
+12.4,
+-214.5,
+-208.5
+],
+"beside": [],
+"up": 67.53,
+"down": 11.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.01,
+"y": 13.5,
+"z": -226.66,
+"unit": "ts-fix-segment",
+"plane": 13.5,
+"text": "about 89 m² enclosed and claimed by no room (x -8.6..8.4, z -229.5..-223.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 69.4 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 11.7 m under it; beside no room",
+"code": "U6",
+"sheet": "ts-fix-segment/03-y13_5.svg",
+"area": 89,
+"bbox": [
+-8.6,
+8.4,
+-229.5,
+-223.5
+],
+"beside": [],
+"up": 69.42,
+"down": 11.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.01,
+"y": 13.5,
+"z": -189.6,
+"unit": "ts-fix-segment",
+"plane": 13.5,
+"text": "about 129 m² enclosed and claimed by no room (x -11.6..11.4, z -192.5..-186.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 65.0 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 11.7 m under it; beside no room",
+"code": "U7",
+"sheet": "ts-fix-segment/03-y13_5.svg",
+"area": 129,
+"bbox": [
+-11.6,
+11.4,
+-192.5,
+-186.5
+],
+"beside": [],
+"up": 65.05,
+"down": 11.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.04,
+"y": 13.5,
+"z": -234.09,
+"unit": "ts-fix-segment",
+"plane": 13.5,
+"text": "about 127 m² enclosed and claimed by no room (x -9.6..9.4, z -237.5..-230.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 70.2 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 11.7 m under it; beside no room",
+"code": "U8",
+"sheet": "ts-fix-segment/03-y13_5.svg",
+"area": 127,
+"bbox": [
+-9.6,
+9.4,
+-237.5,
+-230.5
+],
+"beside": [],
+"up": 70.21,
+"down": 11.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.05,
+"y": 13.5,
+"z": -197.03,
+"unit": "ts-fix-segment",
+"plane": 13.5,
+"text": "about 177 m² enclosed and claimed by no room (x -12.6..13.4, z -200.5..-193.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 65.8 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 11.7 m under it; beside no room",
+"code": "U9",
+"sheet": "ts-fix-segment/03-y13_5.svg",
+"area": 177,
+"bbox": [
+-12.6,
+13.4,
+-200.5,
+-193.5
+],
+"beside": [],
+"up": 65.84,
+"down": 11.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.07,
+"y": 13.5,
+"z": -255.38,
+"unit": "ts-fix-segment",
+"plane": 13.5,
+"text": "about 66 m² enclosed and claimed by no room (x -6.6..6.4, z -259.5..-252.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 72.8 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 11.7 m under it; beside no room",
+"code": "U10",
+"sheet": "ts-fix-segment/03-y13_5.svg",
+"area": 66,
+"bbox": [
+-6.6,
+6.4,
+-259.5,
+-252.5
+],
+"beside": [],
+"up": 72.75,
+"down": 11.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.07,
+"y": 13.5,
+"z": -204.45,
+"unit": "ts-fix-segment",
+"plane": 13.5,
+"text": "about 156 m² enclosed and claimed by no room (x -13.6..13.4, z -207.5..-201.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 66.7 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 11.7 m under it; beside no room",
+"code": "U11",
+"sheet": "ts-fix-segment/03-y13_5.svg",
+"area": 156,
+"bbox": [
+-13.6,
+13.4,
+-207.5,
+-201.5
+],
+"beside": [],
+"up": 66.69,
+"down": 11.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 1.26,
+"y": 13.5,
+"z": -262.09,
+"unit": "ts-fix-segment",
+"plane": 13.5,
+"text": "about 11 m² enclosed and claimed by no room (x -0.6..3.4, z -263.5..-260.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 73.6 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 14.9 m under it; beside no room",
+"code": "U12",
+"sheet": "ts-fix-segment/03-y13_5.svg",
+"area": 11,
+"bbox": [
+-0.6,
+3.4,
+-263.5,
+-260.5
+],
+"beside": [],
+"up": 73.58,
+"down": 14.94
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -2.95,
+"y": 18,
+"z": -241.4,
+"unit": "ts-fix-segment",
+"plane": 18,
+"text": "about 40 m² enclosed and claimed by no room (x -6.6..0.4, z -244.5..-238.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 66.6 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 16.2 m under it; beside no room",
+"code": "U1",
+"sheet": "ts-fix-segment/04-y18.svg",
+"area": 40,
+"bbox": [
+-6.6,
+0.4,
+-244.5,
+-238.5
+],
+"beside": [],
+"up": 66.59,
+"down": 16.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -1.88,
+"y": 18,
+"z": -216.44,
+"unit": "ts-fix-segment",
+"plane": 18,
+"text": "about 9 m² enclosed and claimed by no room (x -4.6..0.4, z -217.5..-215.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 63.8 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 16.2 m under it; beside no room",
+"code": "U2",
+"sheet": "ts-fix-segment/04-y18.svg",
+"area": 9,
+"bbox": [
+-4.6,
+0.4,
+-217.5,
+-215.5
+],
+"beside": [],
+"up": 63.84,
+"down": 16.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 18,
+"z": -227.02,
+"unit": "ts-fix-segment",
+"plane": 18,
+"text": "about 40 m² enclosed and claimed by no room (x -4.6..4.4, z -229.5..-223.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 65.1 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 16.2 m under it; beside no room",
+"code": "U3",
+"sheet": "ts-fix-segment/04-y18.svg",
+"area": 40,
+"bbox": [
+-4.6,
+4.4,
+-229.5,
+-223.5
+],
+"beside": [],
+"up": 65.08,
+"down": 16.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.03,
+"y": 18,
+"z": -248.24,
+"unit": "ts-fix-segment",
+"plane": 18,
+"text": "about 55 m² enclosed and claimed by no room (x -5.6..5.4, z -251.5..-245.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 67.5 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 16.2 m under it; beside no room",
+"code": "U4",
+"sheet": "ts-fix-segment/04-y18.svg",
+"area": 55,
+"bbox": [
+-5.6,
+5.4,
+-251.5,
+-245.5
+],
+"beside": [],
+"up": 67.46,
+"down": 16.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.02,
+"y": 18,
+"z": -211.36,
+"unit": "ts-fix-segment",
+"plane": 18,
+"text": "about 99 m² enclosed and claimed by no room (x -9.6..9.4, z -214.5..-208.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 63.1 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 16.2 m under it; beside no room",
+"code": "U5",
+"sheet": "ts-fix-segment/04-y18.svg",
+"area": 99,
+"bbox": [
+-9.6,
+9.4,
+-214.5,
+-208.5
+],
+"beside": [],
+"up": 63.13,
+"down": 16.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.02,
+"y": 18,
+"z": -197.07,
+"unit": "ts-fix-segment",
+"plane": 18,
+"text": "about 132 m² enclosed and claimed by no room (x -9.6..10.4, z -200.5..-193.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 61.5 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 16.2 m under it; beside no room",
+"code": "U6",
+"sheet": "ts-fix-segment/04-y18.svg",
+"area": 132,
+"bbox": [
+-9.6,
+10.4,
+-200.5,
+-193.5
+],
+"beside": [],
+"up": 61.46,
+"down": 16.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.04,
+"y": 18,
+"z": -234.13,
+"unit": "ts-fix-segment",
+"plane": 18,
+"text": "about 85 m² enclosed and claimed by no room (x -6.6..6.4, z -237.5..-230.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 65.8 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 16.2 m under it; beside no room",
+"code": "U7",
+"sheet": "ts-fix-segment/04-y18.svg",
+"area": 85,
+"bbox": [
+-6.6,
+6.4,
+-237.5,
+-230.5
+],
+"beside": [],
+"up": 65.8,
+"down": 16.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.07,
+"y": 18,
+"z": -204.44,
+"unit": "ts-fix-segment",
+"plane": 18,
+"text": "about 118 m² enclosed and claimed by no room (x -10.6..10.4, z -207.5..-201.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 62.3 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 16.2 m under it; beside no room",
+"code": "U8",
+"sheet": "ts-fix-segment/04-y18.svg",
+"area": 118,
+"bbox": [
+-10.6,
+10.4,
+-207.5,
+-201.5
+],
+"beside": [],
+"up": 62.3,
+"down": 16.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.07,
+"y": 18,
+"z": -189.91,
+"unit": "ts-fix-segment",
+"plane": 18,
+"text": "about 76 m² enclosed and claimed by no room (x -7.6..8.4, z -192.5..-186.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 60.7 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 16.2 m under it; beside no room",
+"code": "U9",
+"sheet": "ts-fix-segment/04-y18.svg",
+"area": 76,
+"bbox": [
+-7.6,
+8.4,
+-192.5,
+-186.5
+],
+"beside": [],
+"up": 60.7,
+"down": 16.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.3,
+"y": 18,
+"z": -253.2,
+"unit": "ts-fix-segment",
+"plane": 18,
+"text": "about 5 m² enclosed and claimed by no room (x -1.6..2.4, z -254.5..-252.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 68.1 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 19.4 m under it; beside no room",
+"code": "U10",
+"sheet": "ts-fix-segment/04-y18.svg",
+"area": 5,
+"bbox": [
+-1.6,
+2.4,
+-254.5,
+-252.5
+],
+"beside": [],
+"up": 68.1,
+"down": 19.44
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 22.5,
+"z": -204.5,
+"unit": "ts-fix-segment",
+"plane": 22.5,
+"text": "about 18 m² enclosed and claimed by no room (x -1.6..1.4, z -207.5..-201.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 57.9 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 23.9 m under it; beside no room",
+"code": "U1",
+"sheet": "ts-fix-segment/05-y22_5.svg",
+"area": 18,
+"bbox": [
+-1.6,
+1.4,
+-207.5,
+-201.5
+],
+"beside": [],
+"up": 57.92,
+"down": 23.94
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 22.5,
+"z": -197,
+"unit": "ts-fix-segment",
+"plane": 22.5,
+"text": "about 35 m² enclosed and claimed by no room (x -2.6..2.4, z -200.5..-193.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 57.1 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 23.9 m under it; beside no room",
+"code": "U2",
+"sheet": "ts-fix-segment/05-y22_5.svg",
+"area": 35,
+"bbox": [
+-2.6,
+2.4,
+-200.5,
+-193.5
+],
+"beside": [],
+"up": 57.11,
+"down": 23.94
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.03,
+"y": 22.5,
+"z": -189.44,
+"unit": "ts-fix-segment",
+"plane": 22.5,
+"text": "about 41 m² enclosed and claimed by no room (x -3.6..3.4, z -192.5..-186.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 56.2 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 20.7 m under it; beside no room",
+"code": "U3",
+"sheet": "ts-fix-segment/05-y22_5.svg",
+"area": 41,
+"bbox": [
+-3.6,
+3.4,
+-192.5,
+-186.5
+],
+"beside": [],
+"up": 56.24,
+"down": 20.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.15,
+"y": 22.5,
+"z": -211,
+"unit": "ts-fix-segment",
+"plane": 22.5,
+"text": "about 8 m² enclosed and claimed by no room (x -0.6..1.4, z -214.5..-208.5); under mesh #ffffff 298.0x133.3x1743.0 under ? in ? 58.0 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 23.9 m under it; beside no room",
+"code": "U4",
+"sheet": "ts-fix-segment/05-y22_5.svg",
+"area": 8,
+"bbox": [
+-0.6,
+1.4,
+-214.5,
+-208.5
+],
+"beside": [],
+"up": 57.99,
+"down": 23.94
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.56,
+"y": 27,
+"z": -218.77,
+"unit": "ts-fix-segment",
+"plane": 27,
+"text": "about 13 m² enclosed and claimed by no room (x -1.6..0.4, z -222.5..-215.5); under mesh #ffffff 298.0x133.3x1743.0 under ? in ? 54.5 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 28.4 m under it; beside no room",
+"code": "U1",
+"sheet": "ts-fix-segment/06-y27.svg",
+"area": 13,
+"bbox": [
+-1.6,
+0.4,
+-222.5,
+-215.5
+],
+"beside": [],
+"up": 54.53,
+"down": 28.44
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 27,
+"z": -225.5,
+"unit": "ts-fix-segment",
+"plane": 27,
+"text": "about 4 m² enclosed and claimed by no room (x -0.6..0.4, z -227.5..-223.5); under mesh #ffffff 298.0x133.3x1743.0 under ? in ? 55.0 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 28.4 m under it; beside no room",
+"code": "U2",
+"sheet": "ts-fix-segment/06-y27.svg",
+"area": 4,
+"bbox": [
+-0.6,
+0.4,
+-227.5,
+-223.5
+],
+"beside": [],
+"up": 55,
+"down": 28.44
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.03,
+"y": 27,
+"z": -196.79,
+"unit": "ts-fix-segment",
+"plane": 27,
+"text": "about 56 m² enclosed and claimed by no room (x -4.6..4.4, z -200.5..-193.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 52.5 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 25.2 m under it; beside no room",
+"code": "U3",
+"sheet": "ts-fix-segment/06-y27.svg",
+"area": 56,
+"bbox": [
+-4.6,
+4.4,
+-200.5,
+-193.5
+],
+"beside": [],
+"up": 52.54,
+"down": 25.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.04,
+"y": 27,
+"z": -211.36,
+"unit": "ts-fix-segment",
+"plane": 27,
+"text": "about 28 m² enclosed and claimed by no room (x -2.6..2.4, z -214.5..-208.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 54.3 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 28.4 m under it; beside no room",
+"code": "U4",
+"sheet": "ts-fix-segment/06-y27.svg",
+"area": 28,
+"bbox": [
+-2.6,
+2.4,
+-214.5,
+-208.5
+],
+"beside": [],
+"up": 54.26,
+"down": 28.44
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.06,
+"y": 27,
+"z": -204.32,
+"unit": "ts-fix-segment",
+"plane": 27,
+"text": "about 38 m² enclosed and claimed by no room (x -3.6..3.4, z -207.5..-201.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 53.4 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 25.2 m under it; beside no room",
+"code": "U5",
+"sheet": "ts-fix-segment/06-y27.svg",
+"area": 38,
+"bbox": [
+-3.6,
+3.4,
+-207.5,
+-201.5
+],
+"beside": [],
+"up": 53.42,
+"down": 25.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -1.35,
+"y": 31.5,
+"z": -218.75,
+"unit": "ts-fix-segment",
+"plane": 31.5,
+"text": "about 24 m² enclosed and claimed by no room (x -3.6..0.4, z -222.5..-215.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 50.5 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 32.9 m under it; beside no room",
+"code": "U1",
+"sheet": "ts-fix-segment/07-y31_5.svg",
+"area": 24,
+"bbox": [
+-3.6,
+0.4,
+-222.5,
+-215.5
+],
+"beside": [],
+"up": 50.5,
+"down": 32.94
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.5,
+"y": 31.5,
+"z": -241.1,
+"unit": "ts-fix-segment",
+"plane": 31.5,
+"text": "about 10 m² enclosed and claimed by no room (x -1.6..0.4, z -244.5..-238.5); under mesh #ffffff 298.0x133.3x1743.0 under ? in ? 52.6 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 32.9 m under it; beside no room",
+"code": "U2",
+"sheet": "ts-fix-segment/07-y31_5.svg",
+"area": 10,
+"bbox": [
+-1.6,
+0.4,
+-244.5,
+-238.5
+],
+"beside": [],
+"up": 52.58,
+"down": 32.94
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 31.5,
+"z": -248.5,
+"unit": "ts-fix-segment",
+"plane": 31.5,
+"text": "about 6 m² enclosed and claimed by no room (x -0.6..0.4, z -251.5..-245.5); under mesh #ffffff 298.0x133.3x1743.0 under ? in ? 53.2 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 32.9 m under it; beside no room",
+"code": "U3",
+"sheet": "ts-fix-segment/07-y31_5.svg",
+"area": 6,
+"bbox": [
+-0.6,
+0.4,
+-251.5,
+-245.5
+],
+"beside": [],
+"up": 53.16,
+"down": 32.94
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.02,
+"y": 31.5,
+"z": -226.16,
+"unit": "ts-fix-segment",
+"plane": 31.5,
+"text": "about 25 m² enclosed and claimed by no room (x -2.6..2.4, z -229.5..-223.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 51.4 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 32.9 m under it; beside no room",
+"code": "U4",
+"sheet": "ts-fix-segment/07-y31_5.svg",
+"area": 25,
+"bbox": [
+-2.6,
+2.4,
+-229.5,
+-223.5
+],
+"beside": [],
+"up": 51.44,
+"down": 32.94
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.01,
+"y": 31.5,
+"z": -233.95,
+"unit": "ts-fix-segment",
+"plane": 31.5,
+"text": "about 19 m² enclosed and claimed by no room (x -1.6..1.4, z -237.5..-230.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 52.2 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 32.9 m under it; beside no room",
+"code": "U5",
+"sheet": "ts-fix-segment/07-y31_5.svg",
+"area": 19,
+"bbox": [
+-1.6,
+1.4,
+-237.5,
+-230.5
+],
+"beside": [],
+"up": 52.24,
+"down": 32.94
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.07,
+"y": 31.5,
+"z": -211.33,
+"unit": "ts-fix-segment",
+"plane": 31.5,
+"text": "about 48 m² enclosed and claimed by no room (x -4.6..4.4, z -214.5..-208.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 49.7 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 29.7 m under it; beside no room",
+"code": "U6",
+"sheet": "ts-fix-segment/07-y31_5.svg",
+"area": 48,
+"bbox": [
+-4.6,
+4.4,
+-214.5,
+-208.5
+],
+"beside": [],
+"up": 49.73,
+"down": 29.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.07,
+"y": 31.5,
+"z": -204.38,
+"unit": "ts-fix-segment",
+"plane": 31.5,
+"text": "about 58 m² enclosed and claimed by no room (x -5.6..5.4, z -207.5..-201.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 48.9 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 29.7 m under it; beside no room",
+"code": "U7",
+"sheet": "ts-fix-segment/07-y31_5.svg",
+"area": 58,
+"bbox": [
+-5.6,
+5.4,
+-207.5,
+-201.5
+],
+"beside": [],
+"up": 48.92,
+"down": 29.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.13,
+"y": 31.5,
+"z": -196.92,
+"unit": "ts-fix-segment",
+"plane": 31.5,
+"text": "about 80 m² enclosed and claimed by no room (x -5.6..6.4, z -200.5..-193.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 48.0 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 29.7 m under it; beside no room",
+"code": "U8",
+"sheet": "ts-fix-segment/07-y31_5.svg",
+"area": 80,
+"bbox": [
+-5.6,
+6.4,
+-200.5,
+-193.5
+],
+"beside": [],
+"up": 48.04,
+"down": 29.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -2.47,
+"y": 36,
+"z": -218.87,
+"unit": "ts-fix-segment",
+"plane": 36,
+"text": "about 40 m² enclosed and claimed by no room (x -5.6..0.4, z -222.5..-215.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 46.0 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 34.2 m under it; beside no room",
+"code": "U1",
+"sheet": "ts-fix-segment/08-y36.svg",
+"area": 40,
+"bbox": [
+-5.6,
+0.4,
+-222.5,
+-215.5
+],
+"beside": [],
+"up": 46.02,
+"down": 34.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -1.04,
+"y": 36,
+"z": -241.35,
+"unit": "ts-fix-segment",
+"plane": 36,
+"text": "about 17 m² enclosed and claimed by no room (x -2.6..0.4, z -244.5..-238.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 48.6 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 37.4 m under it; beside no room",
+"code": "U2",
+"sheet": "ts-fix-segment/08-y36.svg",
+"area": 17,
+"bbox": [
+-2.6,
+0.4,
+-244.5,
+-238.5
+],
+"beside": [],
+"up": 48.59,
+"down": 37.44
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 36,
+"z": -256,
+"unit": "ts-fix-segment",
+"plane": 36,
+"text": "about 7 m² enclosed and claimed by no room (x -0.6..0.4, z -259.5..-252.5); under mesh #ffffff 298.0x133.3x1743.0 under ? in ? 49.5 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 37.4 m under it; beside no room",
+"code": "U3",
+"sheet": "ts-fix-segment/08-y36.svg",
+"area": 7,
+"bbox": [
+-0.6,
+0.4,
+-259.5,
+-252.5
+],
+"beside": [],
+"up": 49.46,
+"down": 37.44
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 36,
+"z": -248.5,
+"unit": "ts-fix-segment",
+"plane": 36,
+"text": "about 18 m² enclosed and claimed by no room (x -1.6..1.4, z -251.5..-245.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 49.5 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 37.4 m under it; beside no room",
+"code": "U4",
+"sheet": "ts-fix-segment/08-y36.svg",
+"area": 18,
+"bbox": [
+-1.6,
+1.4,
+-251.5,
+-245.5
+],
+"beside": [],
+"up": 49.48,
+"down": 37.44
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.02,
+"y": 36,
+"z": -211.41,
+"unit": "ts-fix-segment",
+"plane": 36,
+"text": "about 75 m² enclosed and claimed by no room (x -6.6..6.4, z -214.5..-208.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 45.2 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 34.2 m under it; beside no room",
+"code": "U5",
+"sheet": "ts-fix-segment/08-y36.svg",
+"area": 75,
+"bbox": [
+-6.6,
+6.4,
+-214.5,
+-208.5
+],
+"beside": [],
+"up": 45.19,
+"down": 34.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.02,
+"y": 36,
+"z": -204.4,
+"unit": "ts-fix-segment",
+"plane": 36,
+"text": "about 85 m² enclosed and claimed by no room (x -7.6..7.4, z -207.5..-201.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 44.4 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 34.2 m under it; beside no room",
+"code": "U6",
+"sheet": "ts-fix-segment/08-y36.svg",
+"area": 85,
+"bbox": [
+-7.6,
+7.4,
+-207.5,
+-201.5
+],
+"beside": [],
+"up": 44.36,
+"down": 34.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.03,
+"y": 36,
+"z": -233.89,
+"unit": "ts-fix-segment",
+"plane": 36,
+"text": "about 47 m² enclosed and claimed by no room (x -3.6..3.4, z -237.5..-230.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 47.8 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 34.2 m under it; beside no room",
+"code": "U7",
+"sheet": "ts-fix-segment/08-y36.svg",
+"area": 47,
+"bbox": [
+-3.6,
+3.4,
+-237.5,
+-230.5
+],
+"beside": [],
+"up": 47.84,
+"down": 34.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.05,
+"y": 36,
+"z": -226.42,
+"unit": "ts-fix-segment",
+"plane": 36,
+"text": "about 52 m² enclosed and claimed by no room (x -4.6..4.4, z -229.5..-223.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 47.0 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 34.2 m under it; beside no room",
+"code": "U8",
+"sheet": "ts-fix-segment/08-y36.svg",
+"area": 52,
+"bbox": [
+-4.6,
+4.4,
+-229.5,
+-223.5
+],
+"beside": [],
+"up": 46.97,
+"down": 34.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 1.26,
+"y": 36,
+"z": -196.95,
+"unit": "ts-fix-segment",
+"plane": 36,
+"text": "about 96 m² enclosed and claimed by no room (x -5.6..8.4, z -200.5..-193.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 43.5 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 34.2 m under it; beside no room",
+"code": "U9",
+"sheet": "ts-fix-segment/08-y36.svg",
+"area": 96,
+"bbox": [
+-5.6,
+8.4,
+-200.5,
+-193.5
+],
+"beside": [],
+"up": 43.5,
+"down": 34.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -3.54,
+"y": 40.5,
+"z": -218.95,
+"unit": "ts-fix-segment",
+"plane": 40.5,
+"text": "about 55 m² enclosed and claimed by no room (x -7.6..0.4, z -222.5..-215.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 41.5 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 38.7 m under it; beside no room",
+"code": "U1",
+"sheet": "ts-fix-segment/09-y40_5.svg",
+"area": 55,
+"bbox": [
+-7.6,
+0.4,
+-222.5,
+-215.5
+],
+"beside": [],
+"up": 41.49,
+"down": 38.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -2.1,
+"y": 40.5,
+"z": -241.5,
+"unit": "ts-fix-segment",
+"plane": 40.5,
+"text": "about 30 m² enclosed and claimed by no room (x -4.6..0.4, z -244.5..-238.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 44.2 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 38.7 m under it; beside no room",
+"code": "U2",
+"sheet": "ts-fix-segment/09-y40_5.svg",
+"area": 30,
+"bbox": [
+-4.6,
+0.4,
+-244.5,
+-238.5
+],
+"beside": [],
+"up": 44.16,
+"down": 38.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 40.5,
+"z": -226.5,
+"unit": "ts-fix-segment",
+"plane": 40.5,
+"text": "about 78 m² enclosed and claimed by no room (x -6.6..6.4, z -229.5..-223.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 42.4 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 38.7 m under it; beside no room",
+"code": "U3",
+"sheet": "ts-fix-segment/09-y40_5.svg",
+"area": 78,
+"bbox": [
+-6.6,
+6.4,
+-229.5,
+-223.5
+],
+"beside": [],
+"up": 42.43,
+"down": 38.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 40.5,
+"z": -211.5,
+"unit": "ts-fix-segment",
+"plane": 40.5,
+"text": "about 102 m² enclosed and claimed by no room (x -8.6..8.4, z -214.5..-208.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 40.6 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 38.7 m under it; beside no room",
+"code": "U4",
+"sheet": "ts-fix-segment/09-y40_5.svg",
+"area": 102,
+"bbox": [
+-8.6,
+8.4,
+-214.5,
+-208.5
+],
+"beside": [],
+"up": 40.64,
+"down": 38.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 40.5,
+"z": -204.5,
+"unit": "ts-fix-segment",
+"plane": 40.5,
+"text": "about 114 m² enclosed and claimed by no room (x -9.6..9.4, z -207.5..-201.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 39.8 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 38.7 m under it; beside no room",
+"code": "U5",
+"sheet": "ts-fix-segment/09-y40_5.svg",
+"area": 114,
+"bbox": [
+-9.6,
+9.4,
+-207.5,
+-201.5
+],
+"beside": [],
+"up": 39.81,
+"down": 38.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.02,
+"y": 40.5,
+"z": -255.79,
+"unit": "ts-fix-segment",
+"plane": 40.5,
+"text": "about 38 m² enclosed and claimed by no room (x -3.6..3.4, z -259.5..-252.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 45.8 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 41.9 m under it; beside no room",
+"code": "U6",
+"sheet": "ts-fix-segment/09-y40_5.svg",
+"area": 38,
+"bbox": [
+-3.6,
+3.4,
+-259.5,
+-252.5
+],
+"beside": [],
+"up": 45.83,
+"down": 41.94
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.02,
+"y": 40.5,
+"z": -233.96,
+"unit": "ts-fix-segment",
+"plane": 40.5,
+"text": "about 78 m² enclosed and claimed by no room (x -5.6..6.4, z -237.5..-230.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 43.3 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 38.7 m under it; beside no room",
+"code": "U7",
+"sheet": "ts-fix-segment/09-y40_5.svg",
+"area": 78,
+"bbox": [
+-5.6,
+6.4,
+-237.5,
+-230.5
+],
+"beside": [],
+"up": 43.3,
+"down": 38.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.01,
+"y": 40.5,
+"z": -248.44,
+"unit": "ts-fix-segment",
+"plane": 40.5,
+"text": "about 43 m² enclosed and claimed by no room (x -3.6..4.4, z -251.5..-245.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 45.0 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 38.7 m under it; beside no room",
+"code": "U8",
+"sheet": "ts-fix-segment/09-y40_5.svg",
+"area": 43,
+"bbox": [
+-3.6,
+4.4,
+-251.5,
+-245.5
+],
+"beside": [],
+"up": 45.01,
+"down": 38.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.78,
+"y": 40.5,
+"z": -261.87,
+"unit": "ts-fix-segment",
+"plane": 40.5,
+"text": "about 8 m² enclosed and claimed by no room (x -0.6..2.4, z -263.5..-260.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 46.6 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 41.9 m under it; beside no room",
+"code": "U9",
+"sheet": "ts-fix-segment/09-y40_5.svg",
+"area": 8,
+"bbox": [
+-0.6,
+2.4,
+-263.5,
+-260.5
+],
+"beside": [],
+"up": 46.58,
+"down": 41.94
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 1.97,
+"y": 40.5,
+"z": -196.97,
+"unit": "ts-fix-segment",
+"plane": 40.5,
+"text": "about 120 m² enclosed and claimed by no room (x -6.6..11.4, z -200.5..-193.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 39.0 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 38.7 m under it; beside no room",
+"code": "U10",
+"sheet": "ts-fix-segment/09-y40_5.svg",
+"area": 120,
+"bbox": [
+-6.6,
+11.4,
+-200.5,
+-193.5
+],
+"beside": [],
+"up": 38.96,
+"down": 38.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -5.03,
+"y": 45,
+"z": -218.96,
+"unit": "ts-fix-segment",
+"plane": 45,
+"text": "about 76 m² enclosed and claimed by no room (x -10.6..0.4, z -222.5..-215.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 36.9 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 43.2 m under it; beside no room",
+"code": "U1",
+"sheet": "ts-fix-segment/10-y45.svg",
+"area": 76,
+"bbox": [
+-10.6,
+0.4,
+-222.5,
+-215.5
+],
+"beside": [],
+"up": 36.9,
+"down": 43.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -3.53,
+"y": 45,
+"z": -241.45,
+"unit": "ts-fix-segment",
+"plane": 45,
+"text": "about 47 m² enclosed and claimed by no room (x -7.6..0.4, z -244.5..-238.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 39.6 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 43.2 m under it; beside no room",
+"code": "U2",
+"sheet": "ts-fix-segment/10-y45.svg",
+"area": 47,
+"bbox": [
+-7.6,
+0.4,
+-244.5,
+-238.5
+],
+"beside": [],
+"up": 39.58,
+"down": 43.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 45,
+"z": -211.5,
+"unit": "ts-fix-segment",
+"plane": 45,
+"text": "about 138 m² enclosed and claimed by no room (x -11.6..11.4, z -214.5..-208.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 36.0 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 43.2 m under it; beside no room",
+"code": "U3",
+"sheet": "ts-fix-segment/10-y45.svg",
+"area": 138,
+"bbox": [
+-11.6,
+11.4,
+-214.5,
+-208.5
+],
+"beside": [],
+"up": 36.05,
+"down": 43.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 45,
+"z": -204.5,
+"unit": "ts-fix-segment",
+"plane": 45,
+"text": "about 150 m² enclosed and claimed by no room (x -12.6..12.4, z -207.5..-201.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 35.2 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 43.2 m under it; beside no room",
+"code": "U4",
+"sheet": "ts-fix-segment/10-y45.svg",
+"area": 150,
+"bbox": [
+-12.6,
+12.4,
+-207.5,
+-201.5
+],
+"beside": [],
+"up": 35.21,
+"down": 43.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.03,
+"y": 45,
+"z": -255.96,
+"unit": "ts-fix-segment",
+"plane": 45,
+"text": "about 76 m² enclosed and claimed by no room (x -5.6..5.4, z -259.5..-252.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 41.3 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 43.2 m under it; beside no room",
+"code": "U5",
+"sheet": "ts-fix-segment/10-y45.svg",
+"area": 76,
+"bbox": [
+-5.6,
+5.4,
+-259.5,
+-252.5
+],
+"beside": [],
+"up": 41.33,
+"down": 43.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.03,
+"y": 45,
+"z": -233.97,
+"unit": "ts-fix-segment",
+"plane": 45,
+"text": "about 118 m² enclosed and claimed by no room (x -8.6..8.4, z -237.5..-230.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 38.7 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 43.2 m under it; beside no room",
+"code": "U6",
+"sheet": "ts-fix-segment/10-y45.svg",
+"area": 118,
+"bbox": [
+-8.6,
+8.4,
+-237.5,
+-230.5
+],
+"beside": [],
+"up": 38.72,
+"down": 43.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.02,
+"y": 45,
+"z": -248.47,
+"unit": "ts-fix-segment",
+"plane": 45,
+"text": "about 77 m² enclosed and claimed by no room (x -6.6..6.4, z -251.5..-245.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 40.5 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 43.2 m under it; beside no room",
+"code": "U7",
+"sheet": "ts-fix-segment/10-y45.svg",
+"area": 77,
+"bbox": [
+-6.6,
+6.4,
+-251.5,
+-245.5
+],
+"beside": [],
+"up": 40.45,
+"down": 43.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.02,
+"y": 45,
+"z": -226.48,
+"unit": "ts-fix-segment",
+"plane": 45,
+"text": "about 113 m² enclosed and claimed by no room (x -9.6..9.4, z -229.5..-223.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 37.8 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 43.2 m under it; beside no room",
+"code": "U8",
+"sheet": "ts-fix-segment/10-y45.svg",
+"area": 113,
+"bbox": [
+-9.6,
+9.4,
+-229.5,
+-223.5
+],
+"beside": [],
+"up": 37.83,
+"down": 43.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 1.9,
+"y": 45,
+"z": -262,
+"unit": "ts-fix-segment",
+"plane": 45,
+"text": "about 15 m² enclosed and claimed by no room (x -0.6..4.4, z -263.5..-260.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 42.1 m over the probe, over mesh #ae9670 1600.0x1600.0x0.0 under ? in ? 46.5 m under it; beside no room",
+"code": "U9",
+"sheet": "ts-fix-segment/10-y45.svg",
+"area": 15,
+"bbox": [
+-0.6,
+4.4,
+-263.5,
+-260.5
+],
+"beside": [],
+"up": 42.07,
+"down": 46.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 2.9,
+"y": 45,
+"z": -197,
+"unit": "ts-fix-segment",
+"plane": 45,
+"text": "about 147 m² enclosed and claimed by no room (x -7.6..13.4, z -200.5..-193.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 34.4 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 43.2 m under it; beside no room",
+"code": "U10",
+"sheet": "ts-fix-segment/10-y45.svg",
+"area": 147,
+"bbox": [
+-7.6,
+13.4,
+-200.5,
+-193.5
+],
+"beside": [],
+"up": 34.39,
+"down": 43.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -6.53,
+"y": 49.5,
+"z": -218.97,
+"unit": "ts-fix-segment",
+"plane": 49.5,
+"text": "about 97 m² enclosed and claimed by no room (x -13.6..0.4, z -222.5..-215.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 32.3 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 47.7 m under it; beside no room",
+"code": "U1",
+"sheet": "ts-fix-segment/11-y49_5.svg",
+"area": 97,
+"bbox": [
+-13.6,
+0.4,
+-222.5,
+-215.5
+],
+"beside": [],
+"up": 32.3,
+"down": 47.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -5.02,
+"y": 49.5,
+"z": -241.46,
+"unit": "ts-fix-segment",
+"plane": 49.5,
+"text": "about 65 m² enclosed and claimed by no room (x -10.6..0.4, z -244.5..-238.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 35.0 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 47.7 m under it; beside no room",
+"code": "U2",
+"sheet": "ts-fix-segment/11-y49_5.svg",
+"area": 65,
+"bbox": [
+-10.6,
+0.4,
+-244.5,
+-238.5
+],
+"beside": [],
+"up": 35,
+"down": 47.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 49.5,
+"z": -226.5,
+"unit": "ts-fix-segment",
+"plane": 49.5,
+"text": "about 150 m² enclosed and claimed by no room (x -12.6..12.4, z -229.5..-223.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 33.2 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 47.7 m under it; beside no room",
+"code": "U3",
+"sheet": "ts-fix-segment/11-y49_5.svg",
+"area": 150,
+"bbox": [
+-12.6,
+12.4,
+-229.5,
+-223.5
+],
+"beside": [],
+"up": 33.24,
+"down": 47.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 49.5,
+"z": -211.5,
+"unit": "ts-fix-segment",
+"plane": 49.5,
+"text": "about 162 m² enclosed and claimed by no room (x -13.6..13.4, z -214.5..-208.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 31.5 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 47.7 m under it; beside no room",
+"code": "U4",
+"sheet": "ts-fix-segment/11-y49_5.svg",
+"area": 162,
+"bbox": [
+-13.6,
+13.4,
+-214.5,
+-208.5
+],
+"beside": [],
+"up": 31.48,
+"down": 47.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 49.5,
+"z": -204.5,
+"unit": "ts-fix-segment",
+"plane": 49.5,
+"text": "about 162 m² enclosed and claimed by no room (x -13.6..13.4, z -207.5..-201.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 30.7 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 47.7 m under it; beside no room",
+"code": "U5",
+"sheet": "ts-fix-segment/11-y49_5.svg",
+"area": 162,
+"bbox": [
+-13.6,
+13.4,
+-207.5,
+-201.5
+],
+"beside": [],
+"up": 30.68,
+"down": 47.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.03,
+"y": 49.5,
+"z": -255.97,
+"unit": "ts-fix-segment",
+"plane": 49.5,
+"text": "about 118 m² enclosed and claimed by no room (x -8.6..8.4, z -259.5..-252.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 36.8 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 47.7 m under it; beside no room",
+"code": "U6",
+"sheet": "ts-fix-segment/11-y49_5.svg",
+"area": 118,
+"bbox": [
+-8.6,
+8.4,
+-259.5,
+-252.5
+],
+"beside": [],
+"up": 36.75,
+"down": 47.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.03,
+"y": 49.5,
+"z": -233.98,
+"unit": "ts-fix-segment",
+"plane": 49.5,
+"text": "about 160 m² enclosed and claimed by no room (x -11.6..11.4, z -237.5..-230.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 34.1 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 47.7 m under it; beside no room",
+"code": "U7",
+"sheet": "ts-fix-segment/11-y49_5.svg",
+"area": 160,
+"bbox": [
+-11.6,
+11.4,
+-237.5,
+-230.5
+],
+"beside": [],
+"up": 34.13,
+"down": 47.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.02,
+"y": 49.5,
+"z": -248.48,
+"unit": "ts-fix-segment",
+"plane": 49.5,
+"text": "about 113 m² enclosed and claimed by no room (x -9.6..9.4, z -251.5..-245.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 35.9 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 47.7 m under it; beside no room",
+"code": "U8",
+"sheet": "ts-fix-segment/11-y49_5.svg",
+"area": 113,
+"bbox": [
+-9.6,
+9.4,
+-251.5,
+-245.5
+],
+"beside": [],
+"up": 35.86,
+"down": 47.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 2.9,
+"y": 49.5,
+"z": -197,
+"unit": "ts-fix-segment",
+"plane": 49.5,
+"text": "about 147 m² enclosed and claimed by no room (x -7.6..13.4, z -200.5..-193.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 29.9 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 47.7 m under it; beside no room",
+"code": "U9",
+"sheet": "ts-fix-segment/11-y49_5.svg",
+"area": 147,
+"bbox": [
+-7.6,
+13.4,
+-200.5,
+-193.5
+],
+"beside": [],
+"up": 29.89,
+"down": 47.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 3.4,
+"y": 49.5,
+"z": -262,
+"unit": "ts-fix-segment",
+"plane": 49.5,
+"text": "about 24 m² enclosed and claimed by no room (x -0.6..7.4, z -263.5..-260.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 37.5 m over the probe, over mesh #ae9670 1600.0x1600.0x0.0 under ? in ? 51.0 m under it; beside no room",
+"code": "U10",
+"sheet": "ts-fix-segment/11-y49_5.svg",
+"area": 24,
+"bbox": [
+-0.6,
+7.4,
+-263.5,
+-260.5
+],
+"beside": [],
+"up": 37.49,
+"down": 51
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -6.6,
+"y": 54,
+"z": -241.5,
+"unit": "ts-fix-segment",
+"plane": 54,
+"text": "about 84 m² enclosed and claimed by no room (x -13.6..0.4, z -244.5..-238.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 30.4 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 52.2 m under it; beside no room",
+"code": "U1",
+"sheet": "ts-fix-segment/12-y54.svg",
+"area": 84,
+"bbox": [
+-13.6,
+0.4,
+-244.5,
+-238.5
+],
+"beside": [],
+"up": 30.41,
+"down": 52.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -6.6,
+"y": 54,
+"z": -219,
+"unit": "ts-fix-segment",
+"plane": 54,
+"text": "about 98 m² enclosed and claimed by no room (x -13.6..0.4, z -222.5..-215.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 27.8 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 52.2 m under it; beside no room",
+"code": "U2",
+"sheet": "ts-fix-segment/12-y54.svg",
+"area": 98,
+"bbox": [
+-13.6,
+0.4,
+-222.5,
+-215.5
+],
+"beside": [],
+"up": 27.8,
+"down": 52.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 54,
+"z": -234,
+"unit": "ts-fix-segment",
+"plane": 54,
+"text": "about 189 m² enclosed and claimed by no room (x -13.6..13.4, z -237.5..-230.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 29.6 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 52.2 m under it; beside no room",
+"code": "U3",
+"sheet": "ts-fix-segment/12-y54.svg",
+"area": 189,
+"bbox": [
+-13.6,
+13.4,
+-237.5,
+-230.5
+],
+"beside": [],
+"up": 29.56,
+"down": 52.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 54,
+"z": -226.5,
+"unit": "ts-fix-segment",
+"plane": 54,
+"text": "about 162 m² enclosed and claimed by no room (x -13.6..13.4, z -229.5..-223.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 28.7 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 52.2 m under it; beside no room",
+"code": "U4",
+"sheet": "ts-fix-segment/12-y54.svg",
+"area": 162,
+"bbox": [
+-13.6,
+13.4,
+-229.5,
+-223.5
+],
+"beside": [],
+"up": 28.7,
+"down": 52.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 54,
+"z": -211.5,
+"unit": "ts-fix-segment",
+"plane": 54,
+"text": "about 162 m² enclosed and claimed by no room (x -13.6..13.4, z -214.5..-208.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 27.0 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 52.2 m under it; beside no room",
+"code": "U5",
+"sheet": "ts-fix-segment/12-y54.svg",
+"area": 162,
+"bbox": [
+-13.6,
+13.4,
+-214.5,
+-208.5
+],
+"beside": [],
+"up": 26.98,
+"down": 52.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 54,
+"z": -204.5,
+"unit": "ts-fix-segment",
+"plane": 54,
+"text": "about 162 m² enclosed and claimed by no room (x -13.6..13.4, z -207.5..-201.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 26.2 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 52.2 m under it; beside no room",
+"code": "U6",
+"sheet": "ts-fix-segment/12-y54.svg",
+"area": 162,
+"bbox": [
+-13.6,
+13.4,
+-207.5,
+-201.5
+],
+"beside": [],
+"up": 26.18,
+"down": 52.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.02,
+"y": 54,
+"z": -248.45,
+"unit": "ts-fix-segment",
+"plane": 54,
+"text": "about 155 m² enclosed and claimed by no room (x -13.6..13.4, z -251.5..-245.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 31.2 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 52.2 m under it; beside no room",
+"code": "U7",
+"sheet": "ts-fix-segment/12-y54.svg",
+"area": 155,
+"bbox": [
+-13.6,
+13.4,
+-251.5,
+-245.5
+],
+"beside": [],
+"up": 31.25,
+"down": 52.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.05,
+"y": 54,
+"z": -255.95,
+"unit": "ts-fix-segment",
+"plane": 54,
+"text": "about 165 m² enclosed and claimed by no room (x -12.6..12.4, z -259.5..-252.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 32.1 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 52.2 m under it; beside no room",
+"code": "U8",
+"sheet": "ts-fix-segment/12-y54.svg",
+"area": 165,
+"bbox": [
+-12.6,
+12.4,
+-259.5,
+-252.5
+],
+"beside": [],
+"up": 32.15,
+"down": 52.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 2.4,
+"y": 54,
+"z": -197,
+"unit": "ts-fix-segment",
+"plane": 54,
+"text": "about 154 m² enclosed and claimed by no room (x -8.6..13.4, z -200.5..-193.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 25.4 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 52.2 m under it; beside no room",
+"code": "U9",
+"sheet": "ts-fix-segment/12-y54.svg",
+"area": 154,
+"bbox": [
+-8.6,
+13.4,
+-200.5,
+-193.5
+],
+"beside": [],
+"up": 25.38,
+"down": 52.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 5.08,
+"y": 54,
+"z": -261.97,
+"unit": "ts-fix-segment",
+"plane": 54,
+"text": "about 34 m² enclosed and claimed by no room (x -0.6..11.4, z -263.5..-260.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 32.9 m over the probe, over mesh #ae9670 1600.0x1600.0x0.0 under ? in ? 55.5 m under it; beside no room",
+"code": "U10",
+"sheet": "ts-fix-segment/12-y54.svg",
+"area": 34,
+"bbox": [
+-0.6,
+11.4,
+-263.5,
+-260.5
+],
+"beside": [],
+"up": 32.87,
+"down": 55.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -6.6,
+"y": 58.5,
+"z": -241.5,
+"unit": "ts-fix-segment",
+"plane": 58.5,
+"text": "about 84 m² enclosed and claimed by no room (x -13.6..0.4, z -244.5..-238.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 25.9 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 56.7 m under it; beside no room",
+"code": "U1",
+"sheet": "ts-fix-segment/13-y58_5.svg",
+"area": 84,
+"bbox": [
+-13.6,
+0.4,
+-244.5,
+-238.5
+],
+"beside": [],
+"up": 25.91,
+"down": 56.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 58.5,
+"z": -256,
+"unit": "ts-fix-segment",
+"plane": 58.5,
+"text": "about 189 m² enclosed and claimed by no room (x -13.6..13.4, z -259.5..-252.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 27.6 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 56.7 m under it; beside no room",
+"code": "U2",
+"sheet": "ts-fix-segment/13-y58_5.svg",
+"area": 189,
+"bbox": [
+-13.6,
+13.4,
+-259.5,
+-252.5
+],
+"beside": [],
+"up": 27.59,
+"down": 56.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 58.5,
+"z": -248.5,
+"unit": "ts-fix-segment",
+"plane": 58.5,
+"text": "about 162 m² enclosed and claimed by no room (x -13.6..13.4, z -251.5..-245.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 26.7 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 56.7 m under it; beside no room",
+"code": "U3",
+"sheet": "ts-fix-segment/13-y58_5.svg",
+"area": 162,
+"bbox": [
+-13.6,
+13.4,
+-251.5,
+-245.5
+],
+"beside": [],
+"up": 26.73,
+"down": 56.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 58.5,
+"z": -234,
+"unit": "ts-fix-segment",
+"plane": 58.5,
+"text": "about 189 m² enclosed and claimed by no room (x -13.6..13.4, z -237.5..-230.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 25.1 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 56.7 m under it; beside no room",
+"code": "U4",
+"sheet": "ts-fix-segment/13-y58_5.svg",
+"area": 189,
+"bbox": [
+-13.6,
+13.4,
+-237.5,
+-230.5
+],
+"beside": [],
+"up": 25.06,
+"down": 56.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 58.5,
+"z": -226.5,
+"unit": "ts-fix-segment",
+"plane": 58.5,
+"text": "about 162 m² enclosed and claimed by no room (x -13.6..13.4, z -229.5..-223.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 24.2 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 56.7 m under it; beside no room",
+"code": "U5",
+"sheet": "ts-fix-segment/13-y58_5.svg",
+"area": 162,
+"bbox": [
+-13.6,
+13.4,
+-229.5,
+-223.5
+],
+"beside": [],
+"up": 24.2,
+"down": 56.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 58.5,
+"z": -211.5,
+"unit": "ts-fix-segment",
+"plane": 58.5,
+"text": "about 162 m² enclosed and claimed by no room (x -13.6..13.4, z -214.5..-208.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 22.5 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 56.7 m under it; beside no room",
+"code": "U6",
+"sheet": "ts-fix-segment/13-y58_5.svg",
+"area": 162,
+"bbox": [
+-13.6,
+13.4,
+-214.5,
+-208.5
+],
+"beside": [],
+"up": 22.48,
+"down": 56.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 1.9,
+"y": 58.5,
+"z": -197,
+"unit": "ts-fix-segment",
+"plane": 58.5,
+"text": "about 161 m² enclosed and claimed by no room (x -9.6..13.4, z -200.5..-193.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 20.9 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 56.7 m under it; beside no room",
+"code": "U7",
+"sheet": "ts-fix-segment/13-y58_5.svg",
+"area": 161,
+"bbox": [
+-9.6,
+13.4,
+-200.5,
+-193.5
+],
+"beside": [],
+"up": 20.87,
+"down": 56.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 6.4,
+"y": 58.5,
+"z": -262,
+"unit": "ts-fix-segment",
+"plane": 58.5,
+"text": "about 42 m² enclosed and claimed by no room (x -0.6..13.4, z -263.5..-260.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 28.3 m over the probe, over mesh #ae9670 1600.0x1600.0x0.0 under ? in ? 60.0 m under it; beside no room",
+"code": "U8",
+"sheet": "ts-fix-segment/13-y58_5.svg",
+"area": 42,
+"bbox": [
+-0.6,
+13.4,
+-263.5,
+-260.5
+],
+"beside": [],
+"up": 28.29,
+"down": 60
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -6.6,
+"y": 63,
+"z": -241.5,
+"unit": "ts-fix-segment",
+"plane": 63,
+"text": "about 84 m² enclosed and claimed by no room (x -13.6..0.4, z -244.5..-238.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 21.4 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 61.2 m under it; beside no room",
+"code": "U1",
+"sheet": "ts-fix-segment/14-y63.svg",
+"area": 84,
+"bbox": [
+-13.6,
+0.4,
+-244.5,
+-238.5
+],
+"beside": [],
+"up": 21.41,
+"down": 61.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 63,
+"z": -234,
+"unit": "ts-fix-segment",
+"plane": 63,
+"text": "about 189 m² enclosed and claimed by no room (x -13.6..13.4, z -237.5..-230.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 20.6 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 61.2 m under it; beside no room",
+"code": "U2",
+"sheet": "ts-fix-segment/14-y63.svg",
+"area": 189,
+"bbox": [
+-13.6,
+13.4,
+-237.5,
+-230.5
+],
+"beside": [],
+"up": 20.56,
+"down": 61.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 63,
+"z": -226.5,
+"unit": "ts-fix-segment",
+"plane": 63,
+"text": "about 162 m² enclosed and claimed by no room (x -13.6..13.4, z -229.5..-223.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 19.7 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 61.2 m under it; beside no room",
+"code": "U3",
+"sheet": "ts-fix-segment/14-y63.svg",
+"area": 162,
+"bbox": [
+-13.6,
+13.4,
+-229.5,
+-223.5
+],
+"beside": [],
+"up": 19.7,
+"down": 61.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 63,
+"z": -211.5,
+"unit": "ts-fix-segment",
+"plane": 63,
+"text": "about 162 m² enclosed and claimed by no room (x -13.6..13.4, z -214.5..-208.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 18.0 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 61.2 m under it; beside no room",
+"code": "U4",
+"sheet": "ts-fix-segment/14-y63.svg",
+"area": 162,
+"bbox": [
+-13.6,
+13.4,
+-214.5,
+-208.5
+],
+"beside": [],
+"up": 17.98,
+"down": 61.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 1.4,
+"y": 63,
+"z": -197,
+"unit": "ts-fix-segment",
+"plane": 63,
+"text": "about 168 m² enclosed and claimed by no room (x -10.6..13.4, z -200.5..-193.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 16.4 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 61.2 m under it; beside no room",
+"code": "U5",
+"sheet": "ts-fix-segment/14-y63.svg",
+"area": 168,
+"bbox": [
+-10.6,
+13.4,
+-200.5,
+-193.5
+],
+"beside": [],
+"up": 16.36,
+"down": 61.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 6.4,
+"y": 63,
+"z": -262,
+"unit": "ts-fix-segment",
+"plane": 63,
+"text": "about 42 m² enclosed and claimed by no room (x -0.6..13.4, z -263.5..-260.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 23.8 m over the probe, over mesh #ae9670 1600.0x1600.0x0.0 under ? in ? 64.5 m under it; beside no room",
+"code": "U6",
+"sheet": "ts-fix-segment/14-y63.svg",
+"area": 42,
+"bbox": [
+-0.6,
+13.4,
+-263.5,
+-260.5
+],
+"beside": [],
+"up": 23.79,
+"down": 64.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -6.6,
+"y": 67.5,
+"z": -241.5,
+"unit": "ts-fix-segment",
+"plane": 67.5,
+"text": "about 84 m² enclosed and claimed by no room (x -13.6..0.4, z -244.5..-238.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 16.9 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 65.7 m under it; beside no room",
+"code": "U1",
+"sheet": "ts-fix-segment/15-y67_5.svg",
+"area": 84,
+"bbox": [
+-13.6,
+0.4,
+-244.5,
+-238.5
+],
+"beside": [],
+"up": 16.91,
+"down": 65.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 67.5,
+"z": -234,
+"unit": "ts-fix-segment",
+"plane": 67.5,
+"text": "about 189 m² enclosed and claimed by no room (x -13.6..13.4, z -237.5..-230.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 16.1 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 65.7 m under it; beside no room",
+"code": "U2",
+"sheet": "ts-fix-segment/15-y67_5.svg",
+"area": 189,
+"bbox": [
+-13.6,
+13.4,
+-237.5,
+-230.5
+],
+"beside": [],
+"up": 16.06,
+"down": 65.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 67.5,
+"z": -226.5,
+"unit": "ts-fix-segment",
+"plane": 67.5,
+"text": "about 162 m² enclosed and claimed by no room (x -13.6..13.4, z -229.5..-223.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 15.2 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 65.7 m under it; beside no room",
+"code": "U3",
+"sheet": "ts-fix-segment/15-y67_5.svg",
+"area": 162,
+"bbox": [
+-13.6,
+13.4,
+-229.5,
+-223.5
+],
+"beside": [],
+"up": 15.2,
+"down": 65.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 67.5,
+"z": -211.5,
+"unit": "ts-fix-segment",
+"plane": 67.5,
+"text": "about 162 m² enclosed and claimed by no room (x -13.6..13.4, z -214.5..-208.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 13.5 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 65.7 m under it; beside no room",
+"code": "U4",
+"sheet": "ts-fix-segment/15-y67_5.svg",
+"area": 162,
+"bbox": [
+-13.6,
+13.4,
+-214.5,
+-208.5
+],
+"beside": [],
+"up": 13.48,
+"down": 65.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 1.4,
+"y": 67.5,
+"z": -197,
+"unit": "ts-fix-segment",
+"plane": 67.5,
+"text": "about 168 m² enclosed and claimed by no room (x -10.6..13.4, z -200.5..-193.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 11.9 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 65.7 m under it; beside no room",
+"code": "U5",
+"sheet": "ts-fix-segment/15-y67_5.svg",
+"area": 168,
+"bbox": [
+-10.6,
+13.4,
+-200.5,
+-193.5
+],
+"beside": [],
+"up": 11.86,
+"down": 65.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 6.4,
+"y": 67.5,
+"z": -262,
+"unit": "ts-fix-segment",
+"plane": 67.5,
+"text": "about 42 m² enclosed and claimed by no room (x -0.6..13.4, z -263.5..-260.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 19.3 m over the probe, over mesh #ae9670 1600.0x1600.0x0.0 under ? in ? 69.0 m under it; beside no room",
+"code": "U6",
+"sheet": "ts-fix-segment/15-y67_5.svg",
+"area": 42,
+"bbox": [
+-0.6,
+13.4,
+-263.5,
+-260.5
+],
+"beside": [],
+"up": 19.29,
+"down": 69
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -6.6,
+"y": 72,
+"z": -241.5,
+"unit": "ts-fix-segment",
+"plane": 72,
+"text": "about 84 m² enclosed and claimed by no room (x -13.6..0.4, z -244.5..-238.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 12.4 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 70.2 m under it; beside no room",
+"code": "U1",
+"sheet": "ts-fix-segment/16-y72.svg",
+"area": 84,
+"bbox": [
+-13.6,
+0.4,
+-244.5,
+-238.5
+],
+"beside": [],
+"up": 12.41,
+"down": 70.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 72,
+"z": -234,
+"unit": "ts-fix-segment",
+"plane": 72,
+"text": "about 189 m² enclosed and claimed by no room (x -13.6..13.4, z -237.5..-230.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 11.6 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 70.2 m under it; beside no room",
+"code": "U2",
+"sheet": "ts-fix-segment/16-y72.svg",
+"area": 189,
+"bbox": [
+-13.6,
+13.4,
+-237.5,
+-230.5
+],
+"beside": [],
+"up": 11.56,
+"down": 70.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 72,
+"z": -226.5,
+"unit": "ts-fix-segment",
+"plane": 72,
+"text": "about 162 m² enclosed and claimed by no room (x -13.6..13.4, z -229.5..-223.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 10.7 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 70.2 m under it; beside no room",
+"code": "U3",
+"sheet": "ts-fix-segment/16-y72.svg",
+"area": 162,
+"bbox": [
+-13.6,
+13.4,
+-229.5,
+-223.5
+],
+"beside": [],
+"up": 10.7,
+"down": 70.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 72,
+"z": -211.5,
+"unit": "ts-fix-segment",
+"plane": 72,
+"text": "about 162 m² enclosed and claimed by no room (x -13.6..13.4, z -214.5..-208.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 9.0 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 70.2 m under it; beside no room",
+"code": "U4",
+"sheet": "ts-fix-segment/16-y72.svg",
+"area": 162,
+"bbox": [
+-13.6,
+13.4,
+-214.5,
+-208.5
+],
+"beside": [],
+"up": 8.98,
+"down": 70.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.9,
+"y": 72,
+"z": -197,
+"unit": "ts-fix-segment",
+"plane": 72,
+"text": "about 175 m² enclosed and claimed by no room (x -11.6..13.4, z -200.5..-193.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 7.3 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 70.2 m under it; beside no room",
+"code": "U5",
+"sheet": "ts-fix-segment/16-y72.svg",
+"area": 175,
+"bbox": [
+-11.6,
+13.4,
+-200.5,
+-193.5
+],
+"beside": [],
+"up": 7.34,
+"down": 70.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 6.4,
+"y": 72,
+"z": -262,
+"unit": "ts-fix-segment",
+"plane": 72,
+"text": "about 42 m² enclosed and claimed by no room (x -0.6..13.4, z -263.5..-260.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 14.8 m over the probe, over mesh #ae9670 1600.0x1600.0x0.0 under ? in ? 73.5 m under it; beside no room",
+"code": "U6",
+"sheet": "ts-fix-segment/16-y72.svg",
+"area": 42,
+"bbox": [
+-0.6,
+13.4,
+-263.5,
+-260.5
+],
+"beside": [],
+"up": 14.79,
+"down": 73.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -6.6,
+"y": 76.5,
+"z": -241.5,
+"unit": "ts-fix-segment",
+"plane": 76.5,
+"text": "about 84 m² enclosed and claimed by no room (x -13.6..0.4, z -244.5..-238.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 7.9 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 74.7 m under it; beside no room",
+"code": "U1",
+"sheet": "ts-fix-segment/17-y76_5.svg",
+"area": 84,
+"bbox": [
+-13.6,
+0.4,
+-244.5,
+-238.5
+],
+"beside": [],
+"up": 7.91,
+"down": 74.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 76.5,
+"z": -234,
+"unit": "ts-fix-segment",
+"plane": 76.5,
+"text": "about 189 m² enclosed and claimed by no room (x -13.6..13.4, z -237.5..-230.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 7.1 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 74.7 m under it; beside no room",
+"code": "U2",
+"sheet": "ts-fix-segment/17-y76_5.svg",
+"area": 189,
+"bbox": [
+-13.6,
+13.4,
+-237.5,
+-230.5
+],
+"beside": [],
+"up": 7.06,
+"down": 74.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 76.5,
+"z": -226.5,
+"unit": "ts-fix-segment",
+"plane": 76.5,
+"text": "about 162 m² enclosed and claimed by no room (x -13.6..13.4, z -229.5..-223.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 6.2 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 74.7 m under it; beside no room",
+"code": "U3",
+"sheet": "ts-fix-segment/17-y76_5.svg",
+"area": 162,
+"bbox": [
+-13.6,
+13.4,
+-229.5,
+-223.5
+],
+"beside": [],
+"up": 6.2,
+"down": 74.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 76.5,
+"z": -211.5,
+"unit": "ts-fix-segment",
+"plane": 76.5,
+"text": "about 162 m² enclosed and claimed by no room (x -13.6..13.4, z -214.5..-208.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 4.5 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 74.7 m under it; beside no room",
+"code": "U4",
+"sheet": "ts-fix-segment/17-y76_5.svg",
+"area": 162,
+"bbox": [
+-13.6,
+13.4,
+-214.5,
+-208.5
+],
+"beside": [],
+"up": 4.48,
+"down": 74.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 76.5,
+"z": -204.5,
+"unit": "ts-fix-segment",
+"plane": 76.5,
+"text": "about 162 m² enclosed and claimed by no room (x -13.6..13.4, z -207.5..-201.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 3.7 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 74.7 m under it; beside no room",
+"code": "U5",
+"sheet": "ts-fix-segment/17-y76_5.svg",
+"area": 162,
+"bbox": [
+-13.6,
+13.4,
+-207.5,
+-201.5
+],
+"beside": [],
+"up": 3.68,
+"down": 74.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.4,
+"y": 76.5,
+"z": -197,
+"unit": "ts-fix-segment",
+"plane": 76.5,
+"text": "about 182 m² enclosed and claimed by no room (x -12.6..13.4, z -200.5..-193.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 2.8 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 74.7 m under it; beside no room",
+"code": "U6",
+"sheet": "ts-fix-segment/17-y76_5.svg",
+"area": 182,
+"bbox": [
+-12.6,
+13.4,
+-200.5,
+-193.5
+],
+"beside": [],
+"up": 2.82,
+"down": 74.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 6.4,
+"y": 76.5,
+"z": -262,
+"unit": "ts-fix-segment",
+"plane": 76.5,
+"text": "about 42 m² enclosed and claimed by no room (x -0.6..13.4, z -263.5..-260.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 10.3 m over the probe, over mesh #ae9670 1600.0x1600.0x0.0 under ? in ? 78.0 m under it; beside no room",
+"code": "U7",
+"sheet": "ts-fix-segment/17-y76_5.svg",
+"area": 42,
+"bbox": [
+-0.6,
+13.4,
+-263.5,
+-260.5
+],
+"beside": [],
+"up": 10.29,
+"down": 78
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -5.29,
+"y": 81,
+"z": -214.1,
+"unit": "ts-fix-segment",
+"plane": 81,
+"text": "about 59 m² enclosed and claimed by no room (x -12.6..-0.6, z -217.5..-208.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 0.4 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 79.2 m under it; beside no room",
+"code": "U1",
+"sheet": "ts-fix-segment/18-y81.svg",
+"area": 59,
+"bbox": [
+-12.6,
+-0.6,
+-217.5,
+-208.5
+],
+"beside": [],
+"up": 0.36,
+"down": 79.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 81,
+"z": -256,
+"unit": "ts-fix-segment",
+"plane": 81,
+"text": "about 189 m² enclosed and claimed by no room (x -13.6..13.4, z -259.5..-252.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 5.1 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 79.2 m under it; beside no room",
+"code": "U2",
+"sheet": "ts-fix-segment/18-y81.svg",
+"area": 189,
+"bbox": [
+-13.6,
+13.4,
+-259.5,
+-252.5
+],
+"beside": [],
+"up": 5.09,
+"down": 79.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 81,
+"z": -248.5,
+"unit": "ts-fix-segment",
+"plane": 81,
+"text": "about 162 m² enclosed and claimed by no room (x -13.6..13.4, z -251.5..-245.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 4.2 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 79.2 m under it; beside no room",
+"code": "U3",
+"sheet": "ts-fix-segment/18-y81.svg",
+"area": 162,
+"bbox": [
+-13.6,
+13.4,
+-251.5,
+-245.5
+],
+"beside": [],
+"up": 4.23,
+"down": 79.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 81,
+"z": -234,
+"unit": "ts-fix-segment",
+"plane": 81,
+"text": "about 189 m² enclosed and claimed by no room (x -13.6..13.4, z -237.5..-230.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 2.6 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 79.2 m under it; beside no room",
+"code": "U4",
+"sheet": "ts-fix-segment/18-y81.svg",
+"area": 189,
+"bbox": [
+-13.6,
+13.4,
+-237.5,
+-230.5
+],
+"beside": [],
+"up": 2.56,
+"down": 79.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.1,
+"y": 81,
+"z": -226.5,
+"unit": "ts-fix-segment",
+"plane": 81,
+"text": "about 162 m² enclosed and claimed by no room (x -13.6..13.4, z -229.5..-223.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 1.7 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 79.2 m under it; beside no room",
+"code": "U5",
+"sheet": "ts-fix-segment/18-y81.svg",
+"area": 162,
+"bbox": [
+-13.6,
+13.4,
+-229.5,
+-223.5
+],
+"beside": [],
+"up": 1.7,
+"down": 79.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 4.45,
+"y": 81,
+"z": -212.47,
+"unit": "ts-fix-segment",
+"plane": 81,
+"text": "about 38 m² enclosed and claimed by no room (x 0.4..11.4, z -215.5..-208.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 0.2 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 79.2 m under it; beside no room",
+"code": "U6",
+"sheet": "ts-fix-segment/18-y81.svg",
+"area": 38,
+"bbox": [
+0.4,
+11.4,
+-215.5,
+-208.5
+],
+"beside": [],
+"up": 0.24,
+"down": 79.2
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -2.74,
+"y": 85.5,
+"z": -250,
+"unit": "ts-fix-segment",
+"plane": 85.5,
+"text": "about 14 m² enclosed and claimed by no room (x -5.6..-0.6, z -251.5..-247.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 0.2 m over the probe, over nothing 99.0 m under it; beside no room",
+"code": "U1",
+"sheet": "ts-fix-segment/19-y85_5.svg",
+"area": 14,
+"bbox": [
+-5.6,
+-0.6,
+-251.5,
+-247.5
+],
+"beside": [],
+"up": 0.19,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.16,
+"y": 85.5,
+"z": -255.6,
+"unit": "ts-fix-segment",
+"plane": 85.5,
+"text": "about 191 m² enclosed and claimed by no room (x -13.6..13.4, z -259.5..-247.5); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 0.6 m over the probe, over nothing 99.0 m under it; beside no room",
+"code": "U2",
+"sheet": "ts-fix-segment/19-y85_5.svg",
+"area": 191,
+"bbox": [
+-13.6,
+13.4,
+-259.5,
+-247.5
+],
+"beside": [],
+"up": 0.58,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -27.19,
+"y": 0,
+"z": -660.69,
+"unit": "ts-fix-overhang",
+"plane": 0,
+"text": "about 20 m² enclosed and claimed by no room (x -29.2..-25.2, z -663.2..-658.2); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 2.6 m over the probe, over mesh #ae9670 1600.0x1600.0x0.0 under ? in ? 1.5 m under it; beside ts-fix-overhang:ts-fix-overhang.n0-c0, ts-fix-overhang:ts-fix-overhang.s0-c0, ts-fix-overhang:ts-fix-overhang.s0-c1, ts-fix-overhang:ts-fix-overhang.n0-c1",
+"code": "U1",
+"sheet": "ts-fix-overhang/00-y0.svg",
+"area": 20,
+"bbox": [
+-29.19,
+-25.19,
+-663.19,
+-658.19
+],
+"beside": [
+"ts-fix-overhang:ts-fix-overhang.n0-c0",
+"ts-fix-overhang:ts-fix-overhang.s0-c0",
+"ts-fix-overhang:ts-fix-overhang.s0-c1",
+"ts-fix-overhang:ts-fix-overhang.n0-c1"
+],
+"up": 2.57,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -15.69,
+"y": 0,
+"z": -660.69,
+"unit": "ts-fix-overhang",
+"plane": 0,
+"text": "about 15 m² enclosed and claimed by no room (x -17.2..-14.2, z -663.2..-658.2); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 4.8 m over the probe, over mesh #ae9670 1600.0x1600.0x0.0 under ? in ? 1.5 m under it; beside ts-fix-overhang:ts-fix-overhang.n1-c0, ts-fix-overhang:ts-fix-overhang.s1-c0, ts-fix-overhang:ts-fix-overhang.s1-c1",
+"code": "U2",
+"sheet": "ts-fix-overhang/00-y0.svg",
+"area": 15,
+"bbox": [
+-17.19,
+-14.19,
+-663.19,
+-658.19
+],
+"beside": [
+"ts-fix-overhang:ts-fix-overhang.n1-c0",
+"ts-fix-overhang:ts-fix-overhang.s1-c0",
+"ts-fix-overhang:ts-fix-overhang.s1-c1"
+],
+"up": 4.78,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -7.19,
+"y": 0,
+"z": -660.69,
+"unit": "ts-fix-overhang",
+"plane": 0,
+"text": "about 10 m² enclosed and claimed by no room (x -8.2..-6.2, z -663.2..-658.2); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 5.8 m over the probe, over mesh #ae9670 1600.0x1600.0x0.0 under ? in ? 1.5 m under it; beside ts-fix-overhang:ts-fix-overhang.n2-c0, ts-fix-overhang:ts-fix-overhang.s2-c0",
+"code": "U3",
+"sheet": "ts-fix-overhang/00-y0.svg",
+"area": 10,
+"bbox": [
+-8.19,
+-6.19,
+-663.19,
+-658.19
+],
+"beside": [
+"ts-fix-overhang:ts-fix-overhang.n2-c0",
+"ts-fix-overhang:ts-fix-overhang.s2-c0"
+],
+"up": 5.76,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.81,
+"y": 0,
+"z": -660.69,
+"unit": "ts-fix-overhang",
+"plane": 0,
+"text": "about 10 m² enclosed and claimed by no room (x -0.2..1.8, z -663.2..-658.2); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 6.0 m over the probe, over mesh #ae9670 1600.0x1600.0x0.0 under ? in ? 1.5 m under it; beside ts-fix-overhang:ts-fix-overhang.n3-c0, ts-fix-overhang:ts-fix-overhang.s3-c0",
+"code": "U4",
+"sheet": "ts-fix-overhang/00-y0.svg",
+"area": 10,
+"bbox": [
+-0.19,
+1.81,
+-663.19,
+-658.19
+],
+"beside": [
+"ts-fix-overhang:ts-fix-overhang.n3-c0",
+"ts-fix-overhang:ts-fix-overhang.s3-c0"
+],
+"up": 6.02,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 8.81,
+"y": 0,
+"z": -660.69,
+"unit": "ts-fix-overhang",
+"plane": 0,
+"text": "about 10 m² enclosed and claimed by no room (x 7.8..9.8, z -663.2..-658.2); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 5.7 m over the probe, over mesh #ae9670 1600.0x1600.0x0.0 under ? in ? 1.5 m under it; beside ts-fix-overhang:ts-fix-overhang.s4-c0, ts-fix-overhang:ts-fix-overhang.n4-c0",
+"code": "U5",
+"sheet": "ts-fix-overhang/00-y0.svg",
+"area": 10,
+"bbox": [
+7.81,
+9.81,
+-663.19,
+-658.19
+],
+"beside": [
+"ts-fix-overhang:ts-fix-overhang.s4-c0",
+"ts-fix-overhang:ts-fix-overhang.n4-c0"
+],
+"up": 5.65,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 16.31,
+"y": 0,
+"z": -660.69,
+"unit": "ts-fix-overhang",
+"plane": 0,
+"text": "about 15 m² enclosed and claimed by no room (x 14.8..17.8, z -663.2..-658.2); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 4.7 m over the probe, over mesh #ae9670 1600.0x1600.0x0.0 under ? in ? 1.5 m under it; beside ts-fix-overhang:ts-fix-overhang.n5-c0, ts-fix-overhang:ts-fix-overhang.s5-c0",
+"code": "U6",
+"sheet": "ts-fix-overhang/00-y0.svg",
+"area": 15,
+"bbox": [
+14.81,
+17.81,
+-663.19,
+-658.19
+],
+"beside": [
+"ts-fix-overhang:ts-fix-overhang.n5-c0",
+"ts-fix-overhang:ts-fix-overhang.s5-c0"
+],
+"up": 4.69,
+"down": 1.5
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -15.24,
+"y": 1.98,
+"z": -656.34,
+"text": "the outer architecture stands inside the room: 5.29 m² of faces at about y 1.98 (mesh #ffffff 92.9x3.2x667.2 under ? in ? 4.82 m², mesh #ffffff 152.9x3.2x1140.3 under ? in ? 0.48 m²)",
+"room": "ts-fix-overhang:ts-fix-overhang.n1-c0",
+"unit": "ts-fix-overhang",
+"plane": 0,
+"code": "H1",
+"sheet": "ts-fix-overhang/00-y0.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 16.26,
+"y": 2.02,
+"z": -656.04,
+"text": "the outer architecture stands inside the room: 6.01 m² of faces at about y 2.02 (mesh #ffffff 92.9x3.2x667.2 under ? in ? 5.35 m², mesh #ffffff 152.9x3.2x1140.3 under ? in ? 0.67 m²)",
+"room": "ts-fix-overhang:ts-fix-overhang.n5-c0",
+"unit": "ts-fix-overhang",
+"plane": 0,
+"code": "H2",
+"sheet": "ts-fix-overhang/00-y0.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -15.74,
+"y": 2.03,
+"z": -665.34,
+"text": "the outer architecture stands inside the room: 4.91 m² of faces at about y 2.03 (mesh #ffffff 92.9x3.2x667.2 under ? in ? 4.47 m², mesh #ffffff 152.9x3.2x1140.3 under ? in ? 0.44 m²)",
+"room": "ts-fix-overhang:ts-fix-overhang.s1-c0",
+"unit": "ts-fix-overhang",
+"plane": 0,
+"code": "H3",
+"sheet": "ts-fix-overhang/00-y0.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -18.74,
+"y": 2.03,
+"z": -665.34,
+"text": "the outer architecture stands inside the room: 4.91 m² of faces at about y 2.03 (mesh #ffffff 92.9x3.2x667.2 under ? in ? 4.47 m², mesh #ffffff 152.9x3.2x1140.3 under ? in ? 0.44 m²)",
+"room": "ts-fix-overhang:ts-fix-overhang.s1-c1",
+"unit": "ts-fix-overhang",
+"plane": 0,
+"code": "H4",
+"sheet": "ts-fix-overhang/00-y0.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -0.44,
+"y": 2.24,
+"z": -665.64,
+"text": "the outer architecture stands inside the room: 3.76 m² of faces at about y 2.24 (mesh #ffffff 480.2x216.3x1846.7 under ? in ? 3.76 m²)",
+"room": "ts-fix-overhang:ts-fix-overhang.s3-c0",
+"unit": "ts-fix-overhang",
+"plane": 0,
+"code": "H5",
+"sheet": "ts-fix-overhang/00-y0.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 7.96,
+"y": 1.88,
+"z": -665.34,
+"text": "the outer architecture stands inside the room: 5.17 m² of faces at about y 1.88 (mesh #ffffff 92.9x3.2x667.2 under ? in ? 4.7 m², mesh #ffffff 152.9x3.2x1140.3 under ? in ? 0.47 m²)",
+"room": "ts-fix-overhang:ts-fix-overhang.s4-c0",
+"unit": "ts-fix-overhang",
+"plane": 0,
+"code": "H6",
+"sheet": "ts-fix-overhang/00-y0.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -16.69,
+"y": 4.5,
+"z": -668.69,
+"unit": "ts-fix-overhang",
+"plane": 4.5,
+"text": "about 9 m² enclosed and claimed by no room (x -18.2..-15.2, z -670.2..-667.2); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 0.3 m over the probe, over mesh #ae9670 1600.0x1600.0x0.0 under ? in ? 6.0 m under it; beside no room",
+"code": "U1",
+"sheet": "ts-fix-overhang/01-y4_5.svg",
+"area": 9,
+"bbox": [
+-18.19,
+-15.19,
+-670.19,
+-667.19
+],
+"beside": [],
+"up": 0.28,
+"down": 6
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -16.69,
+"y": 4.5,
+"z": -664.69,
+"unit": "ts-fix-overhang",
+"plane": 4.5,
+"text": "about 9 m² enclosed and claimed by no room (x -18.2..-15.2, z -666.2..-663.2); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 0.3 m over the probe, over mesh #ffffff 92.9x3.2x667.2 under ? in ? 4.1 m under it; beside no room",
+"code": "U2",
+"sheet": "ts-fix-overhang/01-y4_5.svg",
+"area": 9,
+"bbox": [
+-18.19,
+-15.19,
+-666.19,
+-663.19
+],
+"beside": [],
+"up": 0.28,
+"down": 4.09
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -16.69,
+"y": 4.5,
+"z": -660.69,
+"unit": "ts-fix-overhang",
+"plane": 4.5,
+"text": "about 9 m² enclosed and claimed by no room (x -18.2..-15.2, z -662.2..-659.2); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 0.3 m over the probe, over mesh #ae9670 1600.0x1600.0x0.0 under ? in ? 6.0 m under it; beside no room",
+"code": "U3",
+"sheet": "ts-fix-overhang/01-y4_5.svg",
+"area": 9,
+"bbox": [
+-18.19,
+-15.19,
+-662.19,
+-659.19
+],
+"beside": [],
+"up": 0.28,
+"down": 6
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -16.69,
+"y": 4.5,
+"z": -656.69,
+"unit": "ts-fix-overhang",
+"plane": 4.5,
+"text": "about 9 m² enclosed and claimed by no room (x -18.2..-15.2, z -658.2..-655.2); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 0.3 m over the probe, over mesh #ffffff 92.9x3.2x667.2 under ? in ? 4.5 m under it; beside no room",
+"code": "U4",
+"sheet": "ts-fix-overhang/01-y4_5.svg",
+"area": 9,
+"bbox": [
+-18.19,
+-15.19,
+-658.19,
+-655.19
+],
+"beside": [],
+"up": 0.28,
+"down": 4.48
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -16.69,
+"y": 4.5,
+"z": -652.69,
+"unit": "ts-fix-overhang",
+"plane": 4.5,
+"text": "about 9 m² enclosed and claimed by no room (x -18.2..-15.2, z -654.2..-651.2); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 0.3 m over the probe, over mesh #ae9670 1600.0x1600.0x0.0 under ? in ? 6.0 m under it; beside no room",
+"code": "U5",
+"sheet": "ts-fix-overhang/01-y4_5.svg",
+"area": 9,
+"bbox": [
+-18.19,
+-15.19,
+-654.19,
+-651.19
+],
+"beside": [],
+"up": 0.28,
+"down": 6
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 16.81,
+"y": 4.5,
+"z": -668.69,
+"unit": "ts-fix-overhang",
+"plane": 4.5,
+"text": "about 6 m² enclosed and claimed by no room (x 15.8..17.8, z -670.2..-667.2); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 0.3 m over the probe, over mesh #ae9670 1600.0x1600.0x0.0 under ? in ? 6.0 m under it; beside no room",
+"code": "U6",
+"sheet": "ts-fix-overhang/01-y4_5.svg",
+"area": 6,
+"bbox": [
+15.81,
+17.81,
+-670.19,
+-667.19
+],
+"beside": [],
+"up": 0.34,
+"down": 6
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 16.81,
+"y": 4.5,
+"z": -664.69,
+"unit": "ts-fix-overhang",
+"plane": 4.5,
+"text": "about 6 m² enclosed and claimed by no room (x 15.8..17.8, z -666.2..-663.2); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 0.3 m over the probe, over mesh #ffffff 480.2x216.3x1846.7 under ? in ? 4.0 m under it; beside no room",
+"code": "U7",
+"sheet": "ts-fix-overhang/01-y4_5.svg",
+"area": 6,
+"bbox": [
+15.81,
+17.81,
+-666.19,
+-663.19
+],
+"beside": [],
+"up": 0.34,
+"down": 3.97
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 16.81,
+"y": 4.5,
+"z": -660.69,
+"unit": "ts-fix-overhang",
+"plane": 4.5,
+"text": "about 6 m² enclosed and claimed by no room (x 15.8..17.8, z -662.2..-659.2); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 0.3 m over the probe, over mesh #ae9670 1600.0x1600.0x0.0 under ? in ? 6.0 m under it; beside no room",
+"code": "U8",
+"sheet": "ts-fix-overhang/01-y4_5.svg",
+"area": 6,
+"bbox": [
+15.81,
+17.81,
+-662.19,
+-659.19
+],
+"beside": [],
+"up": 0.34,
+"down": 6
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 16.81,
+"y": 4.5,
+"z": -656.69,
+"unit": "ts-fix-overhang",
+"plane": 4.5,
+"text": "about 6 m² enclosed and claimed by no room (x 15.8..17.8, z -658.2..-655.2); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 0.3 m over the probe, over mesh #ffffff 92.9x3.2x667.2 under ? in ? 4.1 m under it; beside no room",
+"code": "U9",
+"sheet": "ts-fix-overhang/01-y4_5.svg",
+"area": 6,
+"bbox": [
+15.81,
+17.81,
+-658.19,
+-655.19
+],
+"beside": [],
+"up": 0.34,
+"down": 4.1
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 16.81,
+"y": 4.5,
+"z": -652.69,
+"unit": "ts-fix-overhang",
+"plane": 4.5,
+"text": "about 6 m² enclosed and claimed by no room (x 15.8..17.8, z -654.2..-651.2); under mesh #ffffff 480.2x216.3x1846.7 under ? in ? 0.3 m over the probe, over mesh #ae9670 1600.0x1600.0x0.0 under ? in ? 6.0 m under it; beside no room",
+"code": "U10",
+"sheet": "ts-fix-overhang/01-y4_5.svg",
+"area": 6,
+"bbox": [
+15.81,
+17.81,
+-654.19,
+-651.19
+],
+"beside": [],
+"up": 0.34,
+"down": 6
+}
+],
+"rooms": {
+"ts-mod-lean@unit.wreck.standing.4013067706:4013067706.c0": {
+"floor": 0,
+"ceiling": 2.58,
+"pieces": 4,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-69.7,
+3.02,
+-6.84,
+-66.8,
+3.02,
+-6.84,
+-66.8,
+2.32,
+-2.84
+],
+"ceilAt": [
+-67.81,
+-4.29
+]
+},
+"ts-mod-ribtent@unit.wreck.standing.2598771799:2598771799.c0": {
+"floor": 0,
+"ceiling": 2.18,
+"pieces": 4,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 92.9x3.2x667.2 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-51.43,
+1.67,
+-6.8,
+-51.82,
+2.19,
+-6.8,
+-51.82,
+2.19,
+-3.2
+],
+"ceilAt": [
+-51.81,
+-5.71
+]
+},
+"ts-mod-wingshade@unit.wreck.standing.2041314206:2041314206.c0": {
+"floor": 0,
+"ceiling": 2.49,
+"pieces": 5,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 92.9x3.2x667.2 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-38.05,
+2.49,
+-6.5,
+-34.45,
+2.49,
+-6.5,
+-34.45,
+2.49,
+-3.5
+],
+"ceilAt": [
+-35.54,
+-5.57
+]
+},
+"ts-mod-dugout@senior.wreck.standing.2241660329:2241660329.c0": {
+"floor": 0.05,
+"ceiling": 2.39,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-20.05,
+0.05,
+-3.45,
+-16.95,
+0.05,
+-3.45,
+-16.95,
+0.05,
+-6.55
+],
+"ceilTri": [
+-19.07,
+2.44,
+-6.8,
+-19.07,
+2.44,
+-3.2,
+-19.57,
+2.23,
+-6.8
+],
+"ceilAt": [
+-19.21,
+-4.29
+]
+},
+"ts-mod-panel@senior.wreck.standing.737324268:737324268.c0": {
+"floor": 0.02,
+"ceiling": 2.51,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 99.1x2.5x662.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-0.32,
+0.02,
+-6.24,
+-0.32,
+0.02,
+-3.76,
+2.32,
+0.02,
+-6.24
+],
+"ceilTri": [
+-0.95,
+2.51,
+-7,
+2.95,
+2.51,
+-7,
+2.95,
+2.51,
+-3
+],
+"ceilAt": [
+1.71,
+-5.71
+]
+},
+"ts-mod-lean@senior.wreck.standing.169658396:169658396.c0": {
+"floor": 0.02,
+"ceiling": 2.69,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 99.1x2.5x662.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 152.9x3.2x1140.3 under ? in ?",
+"floorTri": [
+17.68,
+0.02,
+-6,
+17.68,
+0.02,
+-4,
+20.32,
+0.02,
+-6
+],
+"ceilTri": [
+19,
+3.06,
+-6.52,
+19,
+2.24,
+-3.22,
+18.94,
+3.1,
+-6.51
+],
+"ceilAt": [
+19,
+-5
+]
+},
+"ts-mod-lean@senior.wreck.standing.169658396:169658396.c1": {
+"floor": 0.02,
+"ceiling": 2.69,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 99.1x2.5x662.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 152.9x3.2x1140.3 under ? in ?",
+"floorTri": [
+21.24,
+0.02,
+-6,
+21.24,
+0.02,
+-4,
+23.36,
+0.02,
+-6
+],
+"ceilTri": [
+22.36,
+2.28,
+-3.21,
+22.3,
+2.24,
+-3.22,
+22.3,
+3.06,
+-6.52
+],
+"ceilAt": [
+22.3,
+-5
+]
+},
+"ts-mod-panel@prime.wreck.standing.737324268:737324268.c0": {
+"floor": 0.05,
+"ceiling": 2.51,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+38.7,
+0.05,
+-3.15,
+41.8,
+0.05,
+-3.15,
+41.8,
+0.05,
+-6.85
+],
+"ceilTri": [
+38.3,
+2.51,
+-7.3,
+45.2,
+2.51,
+-7.3,
+45.2,
+2.51,
+-2.7
+],
+"ceilAt": [
+40.96,
+-5.85
+]
+},
+"ts-mod-panel@prime.wreck.standing.737324268:737324268.c1": {
+"floor": 0.05,
+"ceiling": 2.51,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+42.3,
+0.05,
+-3.15,
+44.8,
+0.05,
+-3.15,
+44.8,
+0.05,
+-6.85
+],
+"ceilTri": [
+38.3,
+2.51,
+-7.3,
+45.2,
+2.51,
+-7.3,
+45.2,
+2.51,
+-2.7
+],
+"ceilAt": [
+44.13,
+-5.85
+]
+},
+"ts-mod-dugout@prime.wreck.standing.2241660329:2241660329.c0": {
+"floor": 0.02,
+"ceiling": 2.39,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 99.1x2.5x662.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+60.43,
+0.02,
+-6.48,
+60.43,
+0.02,
+-3.52,
+63.07,
+0.02,
+-6.48
+],
+"ceilTri": [
+61.18,
+2.44,
+-7.1,
+61.18,
+2.44,
+-2.9,
+60.68,
+2.23,
+-7.1
+],
+"ceilAt": [
+61.04,
+-4.15
+]
+},
+"ts-mod-dugout@prime.wreck.standing.2241660329:2241660329.c1": {
+"floor": 0.02,
+"ceiling": 2.4,
+"pieces": 2,
+"floorWhat": "mesh #ffffff 99.1x2.5x662.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+63.99,
+0.02,
+-6.48,
+63.99,
+0.02,
+-3.52,
+66.11,
+0.02,
+-6.48
+],
+"ceilTri": [
+64.57,
+2.44,
+-7.1,
+64.57,
+2.44,
+-2.9,
+64.15,
+2.23,
+-7.1
+],
+"ceilAt": [
+64.47,
+-5.85
+]
+},
+"ts-mod-dugout@prime.wreck.standing.2241660329:2241660329.c2": {
+"floor": 0.02,
+"ceiling": 2.4,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 99.1x2.5x662.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+66.99,
+0.02,
+-6.48,
+66.99,
+0.02,
+-3.52,
+69.11,
+0.02,
+-6.48
+],
+"ceilTri": [
+67.57,
+2.44,
+-7.1,
+67.57,
+2.44,
+-2.9,
+67.15,
+2.23,
+-7.1
+],
+"ceilAt": [
+67.47,
+-5.85
+]
+},
+"ts-mod-ribtent@unit.rim.standing.169658396:169658396.c0": {
+"floor": 0,
+"ceiling": 2.24,
+"pieces": 5,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 92.9x3.2x667.2 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-51.16,
+2.29,
+-35.5,
+-51.16,
+2.29,
+-38.5,
+-51.75,
+1.75,
+-35.5
+],
+"ceilAt": [
+-51.21,
+-36.42
+]
+},
+"ts-mod-lean@unit.rim.standing.4198552458:4198552458.c0": {
+"floor": 0,
+"ceiling": 2.46,
+"pieces": 5,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-36.55,
+2.82,
+-38.85,
+-32.45,
+2.82,
+-38.85,
+-32.45,
+2.25,
+-34.85
+],
+"ceilAt": [
+-33.79,
+-36.29
+]
+},
+"ts-mod-dugout@senior.rim.standing.4198552458:4198552458.c0": {
+"floor": 0.02,
+"ceiling": 2.42,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 99.1x2.5x662.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-18.07,
+0.02,
+-38.24,
+-18.07,
+0.02,
+-35.76,
+-15.43,
+0.02,
+-38.24
+],
+"ceilTri": [
+-17.32,
+2.47,
+-38.8,
+-17.32,
+2.47,
+-35.2,
+-17.82,
+2.28,
+-38.8
+],
+"ceilAt": [
+-17.46,
+-37.71
+]
+},
+"ts-mod-panel@senior.rim.standing.169658396:169658396.c0": {
+"floor": 0.02,
+"ceiling": 2.27,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 99.1x2.5x662.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 99.1x2.5x662.8 under ? in ?",
+"floorTri": [
+-0.07,
+0.02,
+-38,
+-0.07,
+0.02,
+-36,
+2.57,
+0.02,
+-38
+],
+"ceilTri": [
+-0.7,
+2.27,
+-38.7,
+6.2,
+2.27,
+-38.7,
+6.2,
+2.27,
+-35.3
+],
+"ceilAt": [
+1.96,
+-37.58
+]
+},
+"ts-mod-panel@senior.rim.standing.169658396:169658396.c1": {
+"floor": 0.02,
+"ceiling": 2.27,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 99.1x2.5x662.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 99.1x2.5x662.8 under ? in ?",
+"floorTri": [
+3.49,
+0.02,
+-38,
+3.49,
+0.02,
+-36,
+5.61,
+0.02,
+-38
+],
+"ceilTri": [
+-0.7,
+2.27,
+-38.7,
+6.2,
+2.27,
+-38.7,
+6.2,
+2.27,
+-35.3
+],
+"ceilAt": [
+5.13,
+-37.58
+]
+},
+"ts-mod-panel@prime.rim.standing.433495407:433495407.c0": {
+"floor": 0.05,
+"ceiling": 2.43,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+20.95,
+0.05,
+-38.55,
+20.95,
+0.05,
+-35.45,
+24.05,
+0.05,
+-38.55
+],
+"ceilTri": [
+20.55,
+2.43,
+-39,
+27.45,
+2.43,
+-39,
+27.45,
+2.43,
+-35
+],
+"ceilAt": [
+23.21,
+-37.71
+]
+},
+"ts-mod-panel@prime.rim.standing.433495407:433495407.c1": {
+"floor": 0.05,
+"ceiling": 2.43,
+"pieces": 2,
+"floorWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+24.55,
+0.05,
+-35.45,
+27.05,
+0.05,
+-35.45,
+27.05,
+0.05,
+-38.55
+],
+"ceilTri": [
+20.55,
+2.43,
+-39,
+27.45,
+2.43,
+-39,
+27.45,
+2.43,
+-35
+],
+"ceilAt": [
+26.38,
+-37.71
+]
+},
+"ts-mod-dugout@prime.rim.standing.2068557306:2068557306.c0": {
+"floor": 0.05,
+"ceiling": 2.42,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"ceilWhat": "mesh #ffffff 123.3x3.8x1129.4 under ? in ?",
+"floorTri": [
+44.85,
+0.05,
+-35.45,
+46.75,
+0.05,
+-35.45,
+46.75,
+0.05,
+-38.55
+],
+"ceilTri": [
+45.41,
+2.45,
+-38.8,
+45.41,
+2.45,
+-35.2,
+45.07,
+2.25,
+-38.8
+],
+"ceilAt": [
+45.36,
+-37.71
+]
+},
+"ts-mod-dugout@prime.rim.standing.2068557306:2068557306.c1": {
+"floor": 0.05,
+"ceiling": 2.42,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"ceilWhat": "mesh #ffffff 123.3x3.8x1129.4 under ? in ?",
+"floorTri": [
+47.25,
+0.05,
+-38.55,
+47.25,
+0.05,
+-35.45,
+49.15,
+0.05,
+-38.55
+],
+"ceilTri": [
+48.93,
+2.25,
+-35.2,
+48.59,
+2.45,
+-35.2,
+48.59,
+2.45,
+-38.8
+],
+"ceilAt": [
+48.64,
+-37.71
+]
+},
+"ts-mod-ribtent@unit.basin.standing.2068557306:2068557306.c0": {
+"floor": 0,
+"ceiling": 2.2,
+"pieces": 4,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 92.9x3.2x667.2 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-49.68,
+1.69,
+-70.8,
+-50.07,
+2.21,
+-70.8,
+-50.07,
+2.21,
+-67.2
+],
+"ceilAt": [
+-50.06,
+-69.71
+]
+},
+"ts-mod-dugout@unit.basin.standing.433495407:433495407.c0": {
+"floor": 0,
+"ceiling": 2.4,
+"pieces": 5,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 123.3x3.8x1129.4 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-35.07,
+2.46,
+-70.5,
+-35.07,
+2.46,
+-67.5,
+-35.57,
+2.26,
+-70.5
+],
+"ceilAt": [
+-35.21,
+-68.42
+]
+},
+"ts-mod-panel@senior.basin.standing.1689172940:1689172940.c0": {
+"floor": 0.02,
+"ceiling": 2.37,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 99.1x2.5x662.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 99.1x2.5x662.8 under ? in ?",
+"floorTri": [
+-19.57,
+0.02,
+-70.24,
+-19.57,
+0.02,
+-67.76,
+-16.93,
+0.02,
+-70.24
+],
+"ceilTri": [
+-20.2,
+2.37,
+-71,
+-13.3,
+2.37,
+-71,
+-13.3,
+2.37,
+-67
+],
+"ceilAt": [
+-17.54,
+-69.71
+]
+},
+"ts-mod-panel@senior.basin.standing.1689172940:1689172940.c1": {
+"floor": 0.02,
+"ceiling": 2.37,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 99.1x2.5x662.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 99.1x2.5x662.8 under ? in ?",
+"floorTri": [
+-16.01,
+0.02,
+-70.24,
+-16.01,
+0.02,
+-67.76,
+-13.89,
+0.02,
+-70.24
+],
+"ceilTri": [
+-20.2,
+2.37,
+-71,
+-13.3,
+2.37,
+-71,
+-13.3,
+2.37,
+-67
+],
+"ceilAt": [
+-14.37,
+-69.71
+]
+},
+"ts-mod-dugout@senior.basin.standing.1055919566:1055919566.c0": {
+"floor": 0.02,
+"ceiling": 2.34,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 99.1x2.5x662.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 123.3x3.8x1129.4 under ? in ?",
+"floorTri": [
+1.69,
+0.02,
+-70.24,
+1.69,
+0.02,
+-67.76,
+3.81,
+0.02,
+-70.24
+],
+"ceilTri": [
+2.27,
+2.38,
+-70.8,
+2.27,
+2.38,
+-67.2,
+1.85,
+2.19,
+-70.8
+],
+"ceilAt": [
+2.17,
+-69.71
+]
+},
+"ts-mod-panel@prime.basin.standing.1055919566:1055919566.c0": {
+"floor": 0.02,
+"ceiling": 2.41,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 99.1x2.5x662.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 99.1x2.5x662.8 under ? in ?",
+"floorTri": [
+21.44,
+0.02,
+-70.24,
+21.44,
+0.02,
+-67.76,
+23.56,
+0.02,
+-70.24
+],
+"ceilTri": [
+20.85,
+2.41,
+-71,
+27.15,
+2.41,
+-71,
+27.15,
+2.41,
+-67
+],
+"ceilAt": [
+23.08,
+-69.71
+]
+},
+"ts-mod-panel@prime.basin.standing.1055919566:1055919566.c1": {
+"floor": 0.02,
+"ceiling": 2.41,
+"pieces": 2,
+"floorWhat": "mesh #ffffff 99.1x2.5x662.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 99.1x2.5x662.8 under ? in ?",
+"floorTri": [
+24.44,
+0.02,
+-70.24,
+24.44,
+0.02,
+-67.76,
+26.56,
+0.02,
+-70.24
+],
+"ceilTri": [
+20.85,
+2.41,
+-71,
+27.15,
+2.41,
+-71,
+27.15,
+2.41,
+-67
+],
+"ceilAt": [
+26.08,
+-69.71
+]
+},
+"ts-mod-dugout@prime.basin.standing.1689172940:1689172940.c0": {
+"floor": 0.02,
+"ceiling": 2.38,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 99.1x2.5x662.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 123.3x3.8x1129.4 under ? in ?",
+"floorTri": [
+42.98,
+0.02,
+-67.52,
+45.62,
+0.02,
+-67.52,
+45.62,
+0.02,
+-70.48
+],
+"ceilTri": [
+43.73,
+2.44,
+-71.1,
+43.73,
+2.44,
+-66.9,
+43.23,
+2.23,
+-71.1
+],
+"ceilAt": [
+43.59,
+-69.85
+]
+},
+"ts-mod-dugout@prime.basin.standing.1689172940:1689172940.c1": {
+"floor": 0.02,
+"ceiling": 2.39,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 99.1x2.5x662.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 123.3x3.8x1129.4 under ? in ?",
+"floorTri": [
+46.54,
+0.02,
+-70.48,
+46.54,
+0.02,
+-67.52,
+48.66,
+0.02,
+-70.48
+],
+"ceilTri": [
+48.5,
+2.23,
+-66.9,
+48.08,
+2.43,
+-66.9,
+48.08,
+2.43,
+-71.1
+],
+"ceilAt": [
+48.18,
+-69.85
+]
+},
+"ts-mod-dugout@prime.basin.standing.1689172940:1689172940.c2": {
+"floor": 0.02,
+"ceiling": 2.41,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 99.1x2.5x662.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 123.3x3.8x1129.4 under ? in ?",
+"floorTri": [
+49.49,
+0.02,
+-70.48,
+49.49,
+0.02,
+-67.52,
+51.11,
+0.02,
+-70.48
+],
+"ceilTri": [
+49.91,
+2.43,
+-71.1,
+49.91,
+2.43,
+-66.9,
+49.57,
+2.23,
+-71.1
+],
+"ceilAt": [
+49.86,
+-69.85
+]
+},
+"ts-fix-chapel:ts-fix-chapel.main": {
+"floor": 0,
+"ceiling": null,
+"pieces": 11,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": null,
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": null,
+"ceilAt": null
+},
+"ts-fix-cages:ts-fix-cages.cell0": {
+"floor": 0.06,
+"ceiling": 2.6,
+"pieces": 2,
+"floorWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"ceilWhat": "mesh #ffffff 160.5x12.8x666.5 under ? in ?",
+"floorTri": [
+23.8,
+0.06,
+-141.2,
+23.8,
+0.06,
+-136.8,
+31.8,
+0.06,
+-141.2
+],
+"ceilTri": [
+23.65,
+2.6,
+-136.65,
+23.65,
+2.6,
+-141.35,
+31.95,
+2.6,
+-136.65
+],
+"ceilAt": [
+25.69,
+-139.96
+]
+},
+"ts-fix-cages:ts-fix-cages.cell1": {
+"floor": 0.06,
+"ceiling": 2.6,
+"pieces": 2,
+"floorWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"ceilWhat": "mesh #ffffff 160.5x12.8x666.5 under ? in ?",
+"floorTri": [
+23.8,
+0.06,
+-141.2,
+23.8,
+0.06,
+-136.8,
+31.8,
+0.06,
+-141.2
+],
+"ceilTri": [
+23.65,
+2.6,
+-141.35,
+31.95,
+2.6,
+-141.35,
+31.95,
+2.6,
+-136.65
+],
+"ceilAt": [
+28.36,
+-139.96
+]
+},
+"ts-fix-cages:ts-fix-cages.cell2": {
+"floor": 0.06,
+"ceiling": 2.6,
+"pieces": 2,
+"floorWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"ceilWhat": "mesh #ffffff 160.5x12.8x666.5 under ? in ?",
+"floorTri": [
+23.8,
+0.06,
+-136.8,
+31.8,
+0.06,
+-136.8,
+31.8,
+0.06,
+-141.2
+],
+"ceilTri": [
+23.65,
+2.6,
+-141.35,
+31.95,
+2.6,
+-141.35,
+31.95,
+2.6,
+-136.65
+],
+"ceilAt": [
+31.02,
+-139.96
+]
+},
+"ts-fix-declare:ts-fix-declare.main": {
+"floor": 0.2,
+"ceiling": 3,
+"pieces": 9,
+"floorWhat": "mesh #ffffff 123.3x3.8x1129.4 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+39,
+0.2,
+-142.1,
+39,
+0.2,
+-135.9,
+47.6,
+0.2,
+-142.1
+],
+"ceilTri": [
+38.9,
+3,
+-142.4,
+47.7,
+3,
+-142.4,
+47.7,
+3,
+-135.4
+],
+"ceilAt": [
+45.09,
+-140.6
+]
+},
+"ts-fix-segment:ts-fix-segment.bay1L": {
+"floor": 0,
+"ceiling": 3.2,
+"pieces": 6,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-9.72,
+3.2,
+-192.77,
+-1.48,
+3.2,
+-192.77,
+-1.48,
+3.2,
+-186.23
+],
+"ceilAt": [
+-3.76,
+-190.95
+]
+},
+"ts-fix-segment:ts-fix-segment.bay1R": {
+"floor": 0,
+"ceiling": 3.2,
+"pieces": 8,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+1.48,
+3.2,
+-192.77,
+9.72,
+3.2,
+-192.77,
+9.72,
+3.2,
+-186.23
+],
+"ceilAt": [
+7.44,
+-190.95
+]
+},
+"ts-fix-segment:ts-fix-segment.bay2L": {
+"floor": 0,
+"ceiling": 3.2,
+"pieces": 9,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-9.72,
+3.2,
+-200.17,
+-1.48,
+3.2,
+-200.17,
+-1.48,
+3.2,
+-193.63
+],
+"ceilAt": [
+-3.76,
+-198.35
+]
+},
+"ts-fix-segment:ts-fix-segment.bay2R": {
+"floor": 0,
+"ceiling": 3.2,
+"pieces": 9,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+1.48,
+3.2,
+-200.17,
+9.72,
+3.2,
+-200.17,
+9.72,
+3.2,
+-193.63
+],
+"ceilAt": [
+7.44,
+-198.35
+]
+},
+"ts-fix-segment:ts-fix-segment.bay3L": {
+"floor": 0,
+"ceiling": 3.2,
+"pieces": 9,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-9.72,
+3.2,
+-207.57,
+-1.48,
+3.2,
+-207.57,
+-1.48,
+3.2,
+-201.03
+],
+"ceilAt": [
+-3.76,
+-205.75
+]
+},
+"ts-fix-segment:ts-fix-segment.bay3R": {
+"floor": 0,
+"ceiling": 3.2,
+"pieces": 9,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+1.48,
+3.2,
+-207.57,
+9.72,
+3.2,
+-207.57,
+9.72,
+3.2,
+-201.03
+],
+"ceilAt": [
+7.44,
+-205.75
+]
+},
+"ts-fix-segment:ts-fix-segment.bay4L": {
+"floor": 0,
+"ceiling": 3.2,
+"pieces": 9,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-9.72,
+3.2,
+-214.97,
+-1.48,
+3.2,
+-214.97,
+-1.48,
+3.2,
+-208.43
+],
+"ceilAt": [
+-3.76,
+-213.15
+]
+},
+"ts-fix-segment:ts-fix-segment.bay4R": {
+"floor": 0,
+"ceiling": 3.2,
+"pieces": 7,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+1.48,
+3.2,
+-214.97,
+9.72,
+3.2,
+-214.97,
+9.72,
+3.2,
+-208.43
+],
+"ceilAt": [
+7.44,
+-213.15
+]
+},
+"ts-fix-segment:ts-fix-segment.bay5L": {
+"floor": 0,
+"ceiling": 3.2,
+"pieces": 9,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-9.72,
+3.2,
+-222.37,
+-1.48,
+3.2,
+-222.37,
+-1.48,
+3.2,
+-215.83
+],
+"ceilAt": [
+-3.76,
+-220.55
+]
+},
+"ts-fix-segment:ts-fix-segment.bay5R": {
+"floor": 0,
+"ceiling": 3.2,
+"pieces": 9,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+1.48,
+3.2,
+-222.37,
+9.72,
+3.2,
+-222.37,
+9.72,
+3.2,
+-215.83
+],
+"ceilAt": [
+7.44,
+-220.55
+]
+},
+"ts-fix-segment:ts-fix-segment.bay6L": {
+"floor": 0,
+"ceiling": 3.2,
+"pieces": 7,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-9.72,
+3.2,
+-229.77,
+-1.48,
+3.2,
+-229.77,
+-1.48,
+3.2,
+-223.23
+],
+"ceilAt": [
+-3.76,
+-227.95
+]
+},
+"ts-fix-segment:ts-fix-segment.bay6R": {
+"floor": 0,
+"ceiling": 3.2,
+"pieces": 9,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+1.48,
+3.2,
+-229.77,
+9.72,
+3.2,
+-229.77,
+9.72,
+3.2,
+-223.23
+],
+"ceilAt": [
+7.44,
+-227.95
+]
+},
+"ts-fix-segment:ts-fix-segment.bay7L": {
+"floor": 0,
+"ceiling": 3.2,
+"pieces": 9,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-9.72,
+3.2,
+-237.17,
+-1.48,
+3.2,
+-237.17,
+-1.48,
+3.2,
+-230.63
+],
+"ceilAt": [
+-3.76,
+-235.35
+]
+},
+"ts-fix-segment:ts-fix-segment.bay7R": {
+"floor": 0,
+"ceiling": 3.2,
+"pieces": 7,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+1.48,
+3.2,
+-237.17,
+9.72,
+3.2,
+-237.17,
+9.72,
+3.2,
+-230.63
+],
+"ceilAt": [
+7.44,
+-235.35
+]
+},
+"ts-fix-segment:ts-fix-segment.bay8L": {
+"floor": 0,
+"ceiling": 3.2,
+"pieces": 9,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-9.72,
+3.2,
+-244.57,
+-1.48,
+3.2,
+-244.57,
+-1.48,
+3.2,
+-238.03
+],
+"ceilAt": [
+-3.76,
+-242.75
+]
+},
+"ts-fix-segment:ts-fix-segment.bay8R": {
+"floor": 0,
+"ceiling": 3.2,
+"pieces": 9,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+1.48,
+3.2,
+-244.57,
+9.72,
+3.2,
+-244.57,
+9.72,
+3.2,
+-238.03
+],
+"ceilAt": [
+7.44,
+-242.75
+]
+},
+"ts-fix-segment:ts-fix-segment.bay9L": {
+"floor": 0,
+"ceiling": 3.2,
+"pieces": 9,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-9.72,
+3.2,
+-251.97,
+-1.48,
+3.2,
+-251.97,
+-1.48,
+3.2,
+-245.43
+],
+"ceilAt": [
+-3.76,
+-250.15
+]
+},
+"ts-fix-segment:ts-fix-segment.bay9Ra": {
+"floor": 0,
+"ceiling": 3.2,
+"pieces": 2,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+1.48,
+3.2,
+-251.97,
+9.72,
+3.2,
+-251.97,
+9.72,
+3.2,
+-245.43
+],
+"ceilAt": [
+7.44,
+-251.3
+]
+},
+"ts-fix-segment:ts-fix-segment.bay9Rb": {
+"floor": 0,
+"ceiling": 3.2,
+"pieces": 2,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+1.48,
+3.2,
+-251.97,
+9.72,
+3.2,
+-251.97,
+9.72,
+3.2,
+-245.43
+],
+"ceilAt": [
+7.44,
+-249.16
+]
+},
+"ts-fix-segment:ts-fix-segment.bay9Rc": {
+"floor": 0,
+"ceiling": 3.2,
+"pieces": 2,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+1.48,
+3.2,
+-245.43,
+1.48,
+3.2,
+-251.97,
+9.72,
+3.2,
+-245.43
+],
+"ceilAt": [
+7.44,
+-247.04
+]
+},
+"ts-fix-segment:ts-fix-segment.bay10L": {
+"floor": 0,
+"ceiling": 3.2,
+"pieces": 9,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-9.72,
+3.2,
+-259.37,
+-1.48,
+3.2,
+-259.37,
+-1.48,
+3.2,
+-252.83
+],
+"ceilAt": [
+-3.76,
+-257.55
+]
+},
+"ts-fix-segment:ts-fix-segment.bay10R": {
+"floor": 0,
+"ceiling": 3.2,
+"pieces": 9,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+1.48,
+3.2,
+-259.37,
+9.72,
+3.2,
+-259.37,
+9.72,
+3.2,
+-252.83
+],
+"ceilAt": [
+7.44,
+-257.55
+]
+},
+"ts-fix-segment:ts-fix-segment.g1": {
+"floor": 0.06,
+"ceiling": 80.21,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-1.6,
+0.06,
+-183,
+1.6,
+0.06,
+-183,
+1.6,
+0.06,
+-331
+],
+"ceilTri": [
+0,
+80.86,
+-193.2,
+0,
+80.01,
+-185.8,
+-10.44,
+79.32,
+-185.8
+],
+"ceilAt": [
+-0.69,
+-187.94
+]
+},
+"ts-fix-segment:ts-fix-segment.g2": {
+"floor": 0.06,
+"ceiling": 81.06,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-1.6,
+0.06,
+-183,
+1.6,
+0.06,
+-183,
+1.6,
+0.06,
+-331
+],
+"ceilTri": [
+10.66,
+81.01,
+-200.6,
+0,
+80.86,
+-193.2,
+0,
+81.71,
+-200.6
+],
+"ceilAt": [
+0.69,
+-195.34
+]
+},
+"ts-fix-segment:ts-fix-segment.g3": {
+"floor": 0.06,
+"ceiling": 80.99,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"ceilWhat": "mesh #ffffff 298.0x133.3x1743.0 under ? in ?",
+"floorTri": [
+-1.6,
+0.06,
+-183,
+1.6,
+0.06,
+-183,
+1.6,
+0.06,
+-331
+],
+"ceilTri": [
+-0.45,
+78.47,
+-182.55,
+-0.45,
+95.7,
+-331.55,
+0.45,
+78.47,
+-182.55
+],
+"ceilAt": [
+0,
+-204.3
+]
+},
+"ts-fix-segment:ts-fix-segment.g4": {
+"floor": 0.06,
+"ceiling": null,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"ceilWhat": null,
+"floorTri": [
+-1.6,
+0.06,
+-183,
+1.6,
+0.06,
+-183,
+1.6,
+0.06,
+-331
+],
+"ceilTri": null,
+"ceilAt": null
+},
+"ts-fix-segment:ts-fix-segment.g5": {
+"floor": 0.06,
+"ceiling": null,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"ceilWhat": null,
+"floorTri": [
+-1.6,
+0.06,
+-183,
+1.6,
+0.06,
+-183,
+1.6,
+0.06,
+-331
+],
+"ceilTri": null,
+"ceilAt": null
+},
+"ts-fix-segment:ts-fix-segment.g6": {
+"floor": 0.06,
+"ceiling": null,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"ceilWhat": null,
+"floorTri": [
+-1.6,
+0.06,
+-183,
+1.6,
+0.06,
+-183,
+1.6,
+0.06,
+-331
+],
+"ceilTri": null,
+"ceilAt": null
+},
+"ts-fix-segment:ts-fix-segment.g7": {
+"floor": 0.06,
+"ceiling": null,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"ceilWhat": null,
+"floorTri": [
+-1.6,
+0.06,
+-183,
+1.6,
+0.06,
+-183,
+1.6,
+0.06,
+-331
+],
+"ceilTri": null,
+"ceilAt": null
+},
+"ts-fix-segment:ts-fix-segment.g8": {
+"floor": 0.06,
+"ceiling": null,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"ceilWhat": null,
+"floorTri": [
+-1.6,
+0.06,
+-183,
+1.6,
+0.06,
+-183,
+1.6,
+0.06,
+-331
+],
+"ceilTri": null,
+"ceilAt": null
+},
+"ts-fix-segment:ts-fix-segment.g9": {
+"floor": 0.06,
+"ceiling": null,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"ceilWhat": null,
+"floorTri": [
+-1.6,
+0.06,
+-183,
+1.6,
+0.06,
+-183,
+1.6,
+0.06,
+-331
+],
+"ceilTri": null,
+"ceilAt": null
+},
+"ts-fix-segment:ts-fix-segment.g10": {
+"floor": 0.06,
+"ceiling": null,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"ceilWhat": null,
+"floorTri": [
+-1.6,
+0.06,
+-183,
+1.6,
+0.06,
+-183,
+1.6,
+0.06,
+-331
+],
+"ceilTri": null,
+"ceilAt": null
+},
+"ts-fix-overhang:ts-fix-overhang.n0-c0": {
+"floor": 0.05,
+"ceiling": 2.55,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-28.19,
+0.05,
+-657.29,
+-28.19,
+0.05,
+-654.19,
+-25.09,
+0.05,
+-657.29
+],
+"ceilTri": [
+-28.69,
+2.29,
+-653.58,
+-28.69,
+3.01,
+-657.58,
+-21.59,
+2.29,
+-653.58
+],
+"ceilAt": [
+-25.93,
+-655.03
+]
+},
+"ts-fix-overhang:ts-fix-overhang.n0-c1": {
+"floor": 0.05,
+"ceiling": 2.55,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-24.59,
+0.05,
+-657.29,
+-24.59,
+0.05,
+-654.19,
+-22.09,
+0.05,
+-657.29
+],
+"ceilTri": [
+-28.69,
+3.01,
+-657.58,
+-21.59,
+3.01,
+-657.58,
+-21.59,
+2.29,
+-653.58
+],
+"ceilAt": [
+-22.76,
+-655.03
+]
+},
+"ts-fix-overhang:ts-fix-overhang.n1-c0": {
+"floor": 0.02,
+"ceiling": 2.27,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 99.1x2.5x662.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 92.9x3.2x667.2 under ? in ?",
+"floorTri": [
+-16.56,
+0.02,
+-657.34,
+-16.56,
+0.02,
+-655.34,
+-13.92,
+0.02,
+-657.34
+],
+"ceilTri": [
+-13.99,
+1.77,
+-657.84,
+-14.58,
+2.32,
+-657.84,
+-14.58,
+2.32,
+-654.84
+],
+"ceilAt": [
+-14.53,
+-656.92
+]
+},
+"ts-fix-overhang:ts-fix-overhang.n2-c0": {
+"floor": 0.02,
+"ceiling": 2.27,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 99.1x2.5x662.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-8.17,
+0.02,
+-657.28,
+-8.17,
+0.02,
+-654.8,
+-5.53,
+0.02,
+-657.28
+],
+"ceilTri": [
+-8.8,
+2.27,
+-658.04,
+-4.9,
+2.27,
+-658.04,
+-4.9,
+2.27,
+-654.04
+],
+"ceilAt": [
+-6.14,
+-656.75
+]
+},
+"ts-fix-overhang:ts-fix-overhang.n3-c0": {
+"floor": 0,
+"ceiling": 2.53,
+"pieces": 5,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-0.4,
+2.53,
+-658.04,
+2.9,
+2.53,
+-658.04,
+2.9,
+2.53,
+-654.04
+],
+"ceilAt": [
+1.83,
+-656.75
+]
+},
+"ts-fix-overhang:ts-fix-overhang.n4-c0": {
+"floor": 0.02,
+"ceiling": 2.2,
+"pieces": 2,
+"floorWhat": "mesh #ffffff 99.1x2.5x662.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 92.9x3.2x667.2 under ? in ?",
+"floorTri": [
+7.94,
+0.02,
+-657.34,
+7.94,
+0.02,
+-655.34,
+9.56,
+0.02,
+-657.34
+],
+"ceilTri": [
+9.57,
+1.69,
+-657.84,
+9.18,
+2.21,
+-657.84,
+9.18,
+2.21,
+-654.84
+],
+"ceilAt": [
+9.19,
+-656.92
+]
+},
+"ts-fix-overhang:ts-fix-overhang.n5-c0": {
+"floor": 0.02,
+"ceiling": 2.33,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 99.1x2.5x662.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 92.9x3.2x667.2 under ? in ?",
+"floorTri": [
+15.2,
+0.02,
+-657.28,
+15.2,
+0.02,
+-654.8,
+17.32,
+0.02,
+-657.28
+],
+"ceilTri": [
+15.72,
+2.37,
+-654.24,
+15.72,
+2.37,
+-657.84,
+15.23,
+1.81,
+-654.24
+],
+"ceilAt": [
+15.69,
+-656.75
+]
+},
+"ts-fix-overhang:ts-fix-overhang.n6-c0": {
+"floor": 0.02,
+"ceiling": 2.34,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 99.1x2.5x662.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+23,
+0.02,
+-657.34,
+23,
+0.02,
+-655.34,
+25.12,
+0.02,
+-657.34
+],
+"ceilTri": [
+24.96,
+2.19,
+-654.84,
+24.54,
+2.38,
+-654.84,
+24.54,
+2.38,
+-657.84
+],
+"ceilAt": [
+24.64,
+-656.92
+]
+},
+"ts-fix-overhang:ts-fix-overhang.s0-c0": {
+"floor": 0.02,
+"ceiling": 2.3,
+"pieces": 2,
+"floorWhat": "mesh #ffffff 99.1x2.5x662.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-25.43,
+0.02,
+-666.34,
+-27.05,
+0.02,
+-666.34,
+-27.05,
+0.02,
+-664.34
+],
+"ceilTri": [
+-24.89,
+2.3,
+-667.04,
+-24.89,
+2.3,
+-663.64,
+-30.59,
+2.3,
+-667.04
+],
+"ceilAt": [
+-25.8,
+-665.92
+]
+},
+"ts-fix-overhang:ts-fix-overhang.s0-c1": {
+"floor": 0.02,
+"ceiling": 2.3,
+"pieces": 1,
+"floorWhat": "mesh #ffffff 99.1x2.5x662.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-27.88,
+0.02,
+-666.34,
+-30,
+0.02,
+-666.34,
+-30,
+0.02,
+-664.34
+],
+"ceilTri": [
+-24.89,
+2.3,
+-667.04,
+-24.89,
+2.3,
+-663.64,
+-30.59,
+2.3,
+-667.04
+],
+"ceilAt": [
+-28.36,
+-665.92
+]
+},
+"ts-fix-overhang:ts-fix-overhang.s1-c0": {
+"floor": 0.05,
+"ceiling": 2.34,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"ceilWhat": "mesh #ffffff 92.9x3.2x667.2 under ? in ?",
+"floorTri": [
+-14.49,
+0.05,
+-664.09,
+-14.49,
+0.05,
+-666.59,
+-16.99,
+0.05,
+-664.09
+],
+"ceilTri": [
+-15.2,
+2.38,
+-666.84,
+-15.2,
+2.38,
+-663.84,
+-14.71,
+1.81,
+-666.84
+],
+"ceilAt": [
+-15.16,
+-665.92
+]
+},
+"ts-fix-overhang:ts-fix-overhang.s1-c1": {
+"floor": 0.05,
+"ceiling": 2.34,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"ceilWhat": "mesh #ffffff 92.9x3.2x667.2 under ? in ?",
+"floorTri": [
+-17.49,
+0.05,
+-664.09,
+-17.49,
+0.05,
+-666.59,
+-19.99,
+0.05,
+-664.09
+],
+"ceilTri": [
+-18.2,
+2.38,
+-666.84,
+-18.2,
+2.38,
+-663.84,
+-17.71,
+1.81,
+-666.84
+],
+"ceilAt": [
+-18.16,
+-665.92
+]
+},
+"ts-fix-overhang:ts-fix-overhang.s2-c0": {
+"floor": 0,
+"ceiling": 2.56,
+"pieces": 2,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 152.9x3.2x1140.3 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-8.3,
+2.18,
+-667.43,
+-8.24,
+2.14,
+-667.42,
+-8.24,
+2.91,
+-664.12
+],
+"ceilAt": [
+-8.24,
+-665.64
+]
+},
+"ts-fix-overhang:ts-fix-overhang.s3-c0": {
+"floor": 0,
+"ceiling": 2.55,
+"pieces": 5,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+0.13,
+2.61,
+-663.84,
+0.13,
+2.61,
+-667.44,
+0.63,
+2.39,
+-663.84
+],
+"ceilAt": [
+0.27,
+-666.35
+]
+},
+"ts-fix-overhang:ts-fix-overhang.s4-c0": {
+"floor": 0,
+"ceiling": 2.15,
+"pieces": 5,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 92.9x3.2x667.2 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+6.71,
+1.67,
+-663.84,
+7.3,
+2.2,
+-663.84,
+7.3,
+2.2,
+-666.84
+],
+"ceilAt": [
+7.25,
+-665.92
+]
+},
+"ts-fix-overhang:ts-fix-overhang.s5-c0": {
+"floor": 0,
+"ceiling": 2.53,
+"pieces": 5,
+"floorWhat": "mesh #ae9670 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 480.2x216.3x1846.7 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+15.16,
+2.37,
+-666.84,
+15.58,
+2.57,
+-666.84,
+15.58,
+2.57,
+-663.84
+],
+"ceilAt": [
+15.49,
+-665.92
+]
+}
+}
+}
