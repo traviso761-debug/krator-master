@@ -46,6 +46,16 @@ var door_stream_m := 60.0
 ## surfaces fade out past small_vis_m
 var chunk_m := 0.0
 var small_vis_m := 0.0
+## > 0 (the open world's shared city, with chunk_m): THE SHADOW STAND-INS. A chunk whose centre is past shadow_near_m from the
+## eye stops casting from its surfaces, and one box a building casts in their place: a shadow-only MultiMesh a chunk, so a
+## far chunk is one draw a cascade instead of one a proto surface (Erehwon City's sun shadows were 7 M of the city block's
+## 12 M primitives and most of its 15 ms of render CPU, 2026-12-14). The box is the proto's structural bounds pulled in
+## (SHADOW_BOX_XZ of its footprint, SHADOW_BOX_Y of its height), so the building's own walls and roof stand outside it and
+## are never shadowed by their own stand-in. update_lighting switches them at its 4 Hz. 0: every surface casts (as before)
+var shadow_near_m := 0.0
+const SHADOW_BOX_XZ := 0.82
+const SHADOW_BOX_Y := 0.72
+const SHADOW_HYST_M := 16.0
 ## true (the open world's shared city): each surface's GPU mesh carries meshoptimizer LODs (ImporterMesh.generate_lods, as
 ## Godot's own glTF import makes them; a runtime-parsed pack gets none), so a chunk's MultiMesh draws fewer triangles as it
 ## falls away. --no-mesh-lods turns it off (A/B)
@@ -989,6 +999,8 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 	var batch_keys: Array = batches.keys()
 	batch_keys.sort()
 	var n_imap_batches := 0
+	var sh_on := chunk_m > 0.0 and shadow_near_m > 0.0
+	var sh_casters := {}   # chunk -> the chunk's shadow-casting MultiMeshInstance3Ds (THE SHADOW STAND-INS)
 	for pid0 in batch_keys:
 		var pid := str(pid0)
 		var kit_id_b := pid.get_slice(":", 0)
@@ -1097,6 +1109,14 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 						mmi.set_meta("krator_count", c_lots.size())
 						inst_parent.add_child(mmi)
 						mm_nodes += 1
+						if sh_on and mmi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+							if not sh_casters.has(ck_v):
+								sh_casters[ck_v] = []
+							(sh_casters[ck_v] as Array).append(mmi)
+
+	var sh_chunks := 0
+	if sh_on and not sh_casters.is_empty():
+		sh_chunks = _build_shadow_stand_ins(root, inst_parent, batches, batch_keys, sh_casters)
 
 	var light_rig := {}
 	var lit_buildings := 0
@@ -1226,8 +1246,99 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 		"lit_buildings": lit_buildings,
 		"light_fixtures": int(light_rig.get("total_fixtures", 0)),
 		"doors": (door_rig.get("doors", []) as Array).size(),
+		"shadow_chunks": sh_chunks,
 	})
 	return root
+
+
+## THE SHADOW STAND-INS (see shadow_near_m): a shadow-only box MultiMesh a chunk, hidden until update_lighting finds the
+## chunk past shadow_near_m; the chunks' records on the root's "shadow_chunks" meta. Returns the chunks given stand-ins
+func _build_shadow_stand_ins(root: Node3D, inst_parent: Node3D, batches: Dictionary, batch_keys: Array, sh_casters: Dictionary) -> int:
+	var bounds := {}   # pid -> its structural surfaces' AABB, in the lot's frame
+	for pid_v in batch_keys:
+		var pid := str(pid_v)
+		var have := false
+		var bb := AABB()
+		for surf_v in (protos[pid]["surfaces"] as Array):
+			var surf: Dictionary = surf_v
+			if bool(surf.get("non_structural", false)) or bool(surf.get("glass", false)):
+				continue
+			var sm: ArrayMesh = surf.get("_sm_", null)
+			if sm == null:
+				continue
+			var a := sm.get_aabb()
+			bb = a if not have else bb.merge(a)
+			have = true
+		if have and bb.size.x > 0.5 and bb.size.y > 0.5 and bb.size.z > 0.5:
+			bounds[pid] = bb
+	var per := {}   # chunk -> [box transforms, y sum]
+	for pid_v in batch_keys:
+		var pid := str(pid_v)
+		if not bounds.has(pid):
+			continue
+		var bb: AABB = bounds[pid]
+		var c := bb.get_center()
+		var sz := Vector3(bb.size.x * SHADOW_BOX_XZ, bb.size.y * SHADOW_BOX_Y, bb.size.z * SHADOW_BOX_XZ)
+		var box_xf := Transform3D(Basis.from_scale(sz), Vector3(c.x, bb.position.y + sz.y * 0.5, c.z))
+		for L_v in (batches[pid] as Array):
+			var L: Dictionary = L_v
+			var ck := Vector2i(floori(float(L.get("x", 0.0)) / chunk_m), floori(float(L.get("z", 0.0)) / chunk_m))
+			if not sh_casters.has(ck):
+				continue
+			if not per.has(ck):
+				per[ck] = [[], 0.0]
+			(per[ck][0] as Array).append(_lot_transform(L) * box_xf)
+			per[ck][1] = float(per[ck][1]) + float(L.get("y", 0.0))
+	var box := BoxMesh.new()
+	var recs: Array = []
+	for ck_v in per.keys():
+		var ck: Vector2i = ck_v
+		var xfs: Array = per[ck][0]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = box
+		mm.instance_count = xfs.size()
+		for i in xfs.size():
+			mm.set_instance_transform(i, xfs[i])
+		var px := MultiMeshInstance3D.new()
+		px.name = "ShadowStandIn_c%d_%d" % [ck.x, ck.y]
+		px.multimesh = mm
+		px.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		px.visible = false
+		inst_parent.add_child(px)
+		recs.append({"proxy": px, "casters": sh_casters[ck], "near": true,
+			"c": Vector3((float(ck.x) + 0.5) * chunk_m, float(per[ck][1]) / float(xfs.size()), (float(ck.y) + 0.5) * chunk_m)})
+	root.set_meta("shadow_chunks", {"near_m": shadow_near_m, "chunks": recs})
+	return recs.size()
+
+
+## THE SHADOW STAND-INS' switch (see shadow_near_m), from update_lighting: a chunk past shadow_near_m (with SHADOW_HYST_M
+## either way) casts by its boxes, a nearer one by its surfaces. Returns the chunks now casting by their boxes
+static func update_shadow_stand_ins(city_root: Node3D, cam_pos: Vector3) -> int:
+	if not city_root.has_meta("shadow_chunks"):
+		return 0
+	var S: Dictionary = city_root.get_meta("shadow_chunks")
+	var near_m := float(S["near_m"])
+	var far_n := 0
+	for rec_v in (S["chunks"] as Array):
+		var rec: Dictionary = rec_v
+		var px: MultiMeshInstance3D = rec["proxy"]
+		if not is_instance_valid(px) or not px.is_inside_tree():
+			continue
+		var near := bool(rec["near"])
+		var d := (px.global_transform * (rec["c"] as Vector3)).distance_to(cam_pos)
+		var want := d < near_m + (SHADOW_HYST_M if near else -SHADOW_HYST_M)
+		if want != near:
+			rec["near"] = want
+			px.visible = not want
+			var cs := GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED if want else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			for m_v in (rec["casters"] as Array):
+				var m := m_v as GeometryInstance3D
+				if m != null and is_instance_valid(m):
+					m.cast_shadow = cs
+		if not want:
+			far_n += 1
+	return far_n
 
 
 static func update_doors(city_root: Node3D, dt: float) -> int:
@@ -1240,6 +1351,7 @@ static func update_doors(city_root: Node3D, dt: float) -> int:
 static func update_lighting(city_root: Node3D, cam_pos: Vector3, sun_alt_rad: float, override_mode := "auto", time_sec := 0.0) -> Dictionary:
 	if city_root == null:
 		return {}
+	update_shadow_stand_ins(city_root, cam_pos)
 	# lazy door rigs stream their leaves and colliders round the eye at the lighting's 4 Hz (KratorKitDoors.stream)
 	if city_root.has_meta("door_rig"):
 		var drig: Dictionary = city_root.get_meta("door_rig")
