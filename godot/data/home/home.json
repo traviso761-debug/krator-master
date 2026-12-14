@@ -24,7 +24,8 @@
             "lab:combat",
             "lab:arsenal",
             "lab:trade",
-            "lab:party"
+            "lab:party",
+            "lab:props"
           ],
           "labels": {
             "lab:wardrobe": "Outfits",
@@ -32,7 +33,8 @@
             "lab:combat": "Combat",
             "lab:arsenal": "Props & arms",
             "lab:trade": "Jobs & trade",
-            "lab:party": "Party, items & hauling"
+            "lab:party": "Party, items & hauling",
+            "lab:props": "Item viewer"
           }
         }
       ]
