@@ -42,8 +42,8 @@ const KSeats := preload("res://krator/kseats.gd")
 ## and a walk across Kautoa an hour or more. The town absorbs that in its schedules, not in the speed: workers take posts
 ## within COMMUTE_M of home and leave for work early by their walk, those who live far carry a basket meal and eat at work,
 ## and the split day (home at midday) is kept only by those who live by their work.
-const WALK_MPS := 1.3
-static var WALK_M_MIN: float = WALK_MPS * KGamePace.DAY_REAL_MIN * 60.0 / 1440.0
+static var WALK_MPS: float = KGamePace.TOWN_WALK_MPS                 # the owner's town walk (params.json town.walk_ms)
+static var WALK_M_MIN: float = KGamePace.town_m_per_min()             # metres a game minute at the 1x clock
 const COMMUTE_M := 450.0          # the farthest post a worker is given from home
 const NEAR_M := 150.0             # lives by its work: home at midday, no basket meal
 const JOB_M := 320.0              # the farthest a porter goes to pick up a job
@@ -90,7 +90,7 @@ const STORE_GOODS := ["rice", "taro", "coconut", "banana", "salt", "kava", "fibr
 	"hides", "leather", "cloves", "cacao", "fish", "meat"]
 const CARRY_KG := {"adult": 30.0, "elder": 12.0, "child": 8.0}
 const KEEP_KG := 40.0
-const FOOD_KEEP_KG := 160.0
+const FOOD_KEEP_KG := 240.0
 const BASKET_KG := 10.0
 const JOB_KG := 60.0
 const SHOP_MARKUP := 1.2
@@ -121,7 +121,7 @@ const KIND_ROLE := {
 	"workshop": {"kind": "works", "acts": ["WORK"], "hours": [7, 18], "posts": 2},
 	"dockyard": {"kind": "works", "acts": ["WORK"], "hours": [6, 18], "posts": 10},
 	"saltworks": {"kind": "works", "acts": ["WORK"], "hours": [6, 17], "posts": 3, "recipe": {"in": {"water": 5.0}, "out": {"salt": 1.0}, "per_hour": 4.0}},
-	"quarry": {"kind": "works", "acts": ["WORK"], "hours": [6, 16], "posts": 4, "recipe": {"in": {}, "out": {"stone": 1.0, "clay": 2.0}, "per_hour": 6.0}},
+	"quarry": {"kind": "works", "acts": ["WORK"], "hours": [6, 16], "posts": 4, "recipe": {"in": {}, "out": {"clay": 3.0}, "per_hour": 6.0}},
 	"fishdock": {"kind": "works", "acts": ["BUY", "WORK"], "hours": [4, 15], "posts": 8, "shop": ["fish"],
 		"recipe": {"in": {}, "out": {"fish": 1.0}, "per_hour": 36.0}},
 	"granary": {"kind": "store", "acts": ["WORK"], "hours": [5, 19], "posts": 1, "store": true},

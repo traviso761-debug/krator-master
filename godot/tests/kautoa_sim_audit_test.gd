@@ -13,7 +13,8 @@ extends SceneTree
 const KTrade := preload("res://krator/items/ktrade.gd")
 var TELEPORT_M := 7.0                                  # C1: a minute's walk at 1x with a margin (set from the sim's walk)
 const STUCK_MIN := 300                                 # C6a: on the way this long and not there (Kautoa is 2 km across: 975 m at the 1x walk, a cross-town walk with room)
-## the owner's rule (2026-12-12): at 1x a figure walks 1.3 m/s and never zooms, so a game minute's walk is ~3.25 m and the
+## the owner's rule (2026-12-12, paced 2026-12-13): at 1x a figure walks KGamePace.TOWN_WALK_MPS (1.43 m/s in a 72-minute
+## day: ~4.3 m a game minute) and never zooms; the
 ## town must keep walks short; the audit reports the share of the people's time spent walking (Loj Twenny's 30% too much)
 const MEALS_DAY := 2                                   # C9
 const DRINKS_DAY := 1
@@ -62,8 +63,8 @@ func _process(_dt: float) -> bool:
 		return true
 	_host_checks()
 	TELEPORT_M = float(sim.call("walk_m_min")) * 1.25 + 3.0
-	if float(sim.call("walk_m_min")) > 5.0:
-		_off("C1 teleport", "the sim walks %.1f m a game minute: faster than 1.3 m/s at the 1x clock" % float(sim.call("walk_m_min")))
+	if float(sim.call("walk_m_min")) > KGamePace.town_m_per_min() + 1e-3:
+		_off("C1 teleport", "the sim walks %.1f m a game minute: faster than the town walk (%.2f m) at the 1x clock" % [float(sim.call("walk_m_min")), KGamePace.town_m_per_min()])
 	scene.set_process(false)
 	scene.set_physics_process(false)
 	var t0 := Time.get_ticks_msec()
