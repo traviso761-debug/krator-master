@@ -191,10 +191,32 @@ func _atmos() -> Node:
 	return get_node_or_null("/root/Atmos")
 
 
+static var _disc: GradientTexture2D = null
+
+
+## a soft round flake (a bare quad reads as a square: the snow shot, 2026-12-14): white, alpha falling to 0 at the rim
+static func disc() -> GradientTexture2D:
+	if _disc == null:
+		var g := Gradient.new()
+		g.set_color(0, Color(1, 1, 1, 1))
+		g.set_color(1, Color(1, 1, 1, 0))
+		g.add_point(0.45, Color(1, 1, 1, 0.85))
+		_disc = GradientTexture2D.new()
+		_disc.gradient = g
+		_disc.fill = GradientTexture2D.FILL_RADIAL
+		_disc.fill_from = Vector2(0.5, 0.5)
+		_disc.fill_to = Vector2(1.0, 0.5)
+		_disc.width = 32
+		_disc.height = 32
+	return _disc
+
+
 static func _quad(size: Vector2, col: Color, bb: int, keep_scale: bool) -> QuadMesh:
 	var q := QuadMesh.new()
 	q.size = size
 	var m := StandardMaterial3D.new()
+	if bb == BaseMaterial3D.BILLBOARD_ENABLED:
+		m.albedo_texture = disc()   # flakes, motes and splashes are round; the rain's streaks stay streaks
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.albedo_color = col
