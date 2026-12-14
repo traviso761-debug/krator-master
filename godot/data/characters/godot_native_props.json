@@ -19005,7 +19005,12 @@
    "id": "iridescent_opal_prism",
    "name": "Iridescent Order Gilt-Fork Crystal-Opal Dispersion Prism",
    "glb": "pieces/props/iridescent_opal_prism.glb",
-   "godot_native": true
+   "godot_native": true,
+   "carry": [
+    -0.12,
+    0.18,
+    0.25
+   ]
   },
   {
    "label": "Laitwal Bevel-Cut Milky Potch-Opal & Copper-Came Moonglass Pane",
