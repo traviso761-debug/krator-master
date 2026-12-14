@@ -6,7 +6,7 @@ Tags: `[G data]` engine-neutral, port or export · `[G shader]` rewrite once as 
 
 | | [G data] | [G shader] | [G native] | [web] | [draw] |
 |---|---|---|---|---|---|
-| KB | 309 (38%) | 0 (0%) | 0 (0%) | 0 (0%) | 497 (62%) |
+| KB | 318 (39%) | 0 (0%) | 0 (0%) | 0 (0%) | 500 (61%) |
 
 Columns: matching lines per API family. `canvas` is canvas 2D (texture painters), `DOM` and `events` and `loop` are the browser, `shader` is GLSL and shader hooks, `inst` is InstancedMesh, `ray` is Raycaster, `geom` is geometry-kit calls (BOX, F.box, kdef, *Geometry). `store` and `net` should stay 0.
 
@@ -53,7 +53,6 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `targets/lake-pirates/89z-rows.js` | 3.5 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the lake pirates page's rows (SHEET): the Reaver frames, the Bargewreckers masked and unmasked, the pieces, the coves by stage |
 | `targets/lake-pirates/91t-lp-tags.js` | 2.9 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the page's REG as core/tags records (as the frontier page's 91t) |
 | `targets/lake-pirates/94f-lp-furnish.js` | 3.6 | [draw] | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | furnishes the lake pirates' houses' rooms (88r-hl-fr HLF_JOBS) through KratorInteriors |
-| `targets/frontier/94f-hlfr-furnish.js` | 3.6 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | furnishes the homesteads' rooms (88r HLF_JOBS) through KratorInteriors and the catalog batch |
 | `targets/reivers/88y-hlrv-matlib.js` | 2.1 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | binds the highlands and northbasin packs onto MAT (as the frontier's 88y; 88r's MAT.rv* keys) |
 | `targets/reivers/89z-rows.js` | 2.5 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the Reivers page's rows (SHEET): houses by stage and role, the code's pieces, lie-ups, the hold at five stages |
 | `targets/reivers/91t-hlrv-tags.js` | 2.9 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the Reivers page's REG as core/tags records (the frontier's 91t) |

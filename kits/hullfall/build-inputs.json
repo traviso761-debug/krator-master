@@ -27,7 +27,9 @@
     "core/camp/50-camp-beasts.js": "ce187b24583575313a07f39456b2f60eec690a0f568b28017a8f2a7187270626",
     "core/camp/50-camp-outlaw.js": "9c3fa21fb9a442114c344e0f0787dd969a65546b07b070fccd988cbefcf29c7a",
     "core/camp/50-camp-tents.js": "a32406e028e0dc17aa2e028cbcec2c84c0b4560ed2205869a21eaaf48d0354c5",
-    "core/camp/52-camp-outlaw-hq.js": "45573223ded9dba212d18b83d8b17da8d28ea055da527d6b87b41f9aaaee382c",
+    "core/camp/52-camp-outlaw-hq.js": "151d48f22d5c0697aeec9e446d29d14d545b15b157bf1a4d1ebc8bbc23873c88",
+    "core/camp/53-camp-pirate-cove.js": "6816308247034625085133156ca37881b5c01fafdb7537b790b5013e07133060",
+    "core/camp/54-camp-detachment.js": "cf6eca7431aabc016ad9863524da71b83c37ec624e8ea218bb24dbd290d285fa",
     "core/camp/55-camp-raid.js": "8885c41e062dc6ea0a1bdba3228563f46b8ffc47a07a3c067678ccd4c1397d44",
     "core/camp/60-camp-world.js": "0baec3ec14285dbcde038b9bd63d88d1ae33f16b7fb263287376724a1b360cfc",
     "core/camp/65-camp-trade.js": "5c994b6ed5e033a5252fdfb4546de807c4088dc686ec24a5ed59a3dda9823627",
@@ -95,6 +97,8 @@
     "kits/catalog/krator-master-furniture-jobs.js": "598ea1c1eeeeb4c30206d397021a579b281399ba4bea85fdaf0060d6a433674d",
     "kits/catalog/krator-master-furniture-nomad.js": "5eb35fa08481a49aa84660b34ae4ef2eeee62310d9f9fe4e3da789eee80fb3f6",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
+    "kits/hullfall/KNOWN_ISSUES.md": "5f17c41cf658ecf21ad52b3be9d79fbd3b48e16238a4a6b9fda357f0ef77ce3c",
+    "kits/hullfall/PORT.md": "efb28e52722a26a128ecfb31bf9c8463479d06a0361307cca175978436c06442",
     "kits/hullfall/build.py": "cd7fa60289df41e661e0a038b92373ea349487822186f42ad19e68b2da2d2b0e",
     "kits/hullfall/src/00-head.html": "fd481f362d9121da050cebf49dbca387f0b289486dc1924f365c244868f9bd7a",
     "kits/hullfall/src/26k-kit.js": "0396bc251fa75cb35a0ce8be177cb3e5b644c4ca3a2305d8e606267754276c66",
@@ -185,12 +189,12 @@
     "kits/interiors/src/48b-sets.js": "02cbc8536110a5f9e4689b4b03dd41281a94f33698832b8cdce366cbb603fcab",
     "kits/interiors/src/49-exports.js": "7e82aa654402da6427f41635f0f59a0146aa19e19773a7c389ea2b6bd7ea12cf",
     "kits/interiors/src/49b-walk.js": "d90cf2cba70ac876a1831790124e5a4c5ba7072e90599572e458dca1704c16ac",
-    "kits/tin-skulls/src/40-ts-kit.js": "f8f18ad5aec2e1e2bc525859b209a858bea2a4f5da9f50999f1cae1b34906000",
+    "kits/tin-skulls/src/40-ts-kit.js": "63a66e479a85229233bd10e9f8cb8fffd6e3235e651196e881cee5434a7cdae1",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "core/atmos": "2670157232c499822affa33cde36bdaacced6abe2f74ebe41e47851350b35fec",
-    "core/camp": "a3031daed70dc9b479d72e8f650401df7bfb4cbf3d72942832665904d3b02e9a",
+    "core/camp": "27a035e33dccf2a930a7c0002909be628edef6bb1ae552858661a6a47b62b431",
     "core/door": "606c86cebee6cecd509a1319eb00f4f3b96202499526068992bd052a85bdca4a",
     "core/furnish": "ce80f99bac79c2ceb339d05ec0e601e97b7ebdf9aba7b964e57178fb20fccdd4",
     "core/materials/record": "c3dcf470f10b505c0a4d79ef700e1dfc35b2cecbc45b7b061f2a5b8a80df2fda",
@@ -202,20 +206,20 @@
     "core/walk": "c2dba1d905c6546cc60841fa95b468a852915494776bd7eee35713cb4f48c648",
     "core/walk/box": "640d3e2f0368a531fc4c1f0be0fdca8de1f41b5e2f176112f6212377ea41494d",
     "kits/catalog": "5141e3752fae96b33b0acd7d7f1bff627357af97761bf3933c1a0f4785f03d70",
-    "kits/hullfall": "096028184588d0dbe19afd4f39def2be99b7fabc5e4f889b9641334ab34869ed",
+    "kits/hullfall": "6e5f5a488e3d616f5f805124815551fd79419326726fcbdc737c274ce828d704",
     "kits/hullfall/src": "fce83de22fd65cfa3235432b41ef33778a34eec46cee4802c6b02f0b1723fdb4",
     "kits/interiors/sets": "caefa960e448b13a3a35586261c3639a69cf3f1480100907752a5c3e3e551571",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab"
    },
    "listed_by": "code",
    "outputs": {
-    "kits/hullfall/build-manifest.json": "028660267c0cdab43eb5a5edeeb7450559d6b91d20bb504aee3bb0c6bcc691ff",
-    "kits/hullfall/dist/hullfall.html": "e5302082a9c4d4159796f61284bcf2aeef64cad1aa00e1ae77f7b9c317674af9",
+    "kits/hullfall/build-manifest.json": "05e5c5a533cf3c063061c98ae0471c94c9e6394a109adde08e2a220e1035ef88",
+    "kits/hullfall/dist/hullfall.html": "54ef2e18090d809d6a608b37a982e3b04dd8a5f19f21363a6a05b4ebd2e24740",
     "kits/hullfall/dist/hullfall.tex.hullfall.js": "3331091083af9479c7c6c4016d9ec0ef654ff89c85ebb0a0dcbe4f11d8ba43f4"
    },
    "outputs_raw": {
-    "kits/hullfall/build-manifest.json": "028660267c0cdab43eb5a5edeeb7450559d6b91d20bb504aee3bb0c6bcc691ff",
-    "kits/hullfall/dist/hullfall.html": "e5302082a9c4d4159796f61284bcf2aeef64cad1aa00e1ae77f7b9c317674af9",
+    "kits/hullfall/build-manifest.json": "05e5c5a533cf3c063061c98ae0471c94c9e6394a109adde08e2a220e1035ef88",
+    "kits/hullfall/dist/hullfall.html": "54ef2e18090d809d6a608b37a982e3b04dd8a5f19f21363a6a05b4ebd2e24740",
     "kits/hullfall/dist/hullfall.tex.hullfall.js": "3331091083af9479c7c6c4016d9ec0ef654ff89c85ebb0a0dcbe4f11d8ba43f4"
    }
   }

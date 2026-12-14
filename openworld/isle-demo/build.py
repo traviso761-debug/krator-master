@@ -145,7 +145,7 @@ ORDER = (
        ('kits/beast-riders/src', '79-br-camp.js'), ('src', '48k-world-camps.js')]
     # PF-02 Tei Lete, the Red Tails' cove (kits/islanders/PLAN-SEA-ROVERS.md K4): core/camp's outlaw camp, HQ and cove forms,
     # core/modhouse with its donors, ISMOD's and KRMOD's records (all [G data], read in place) and this world's cove (48q; 88q draws it)
-    + [('core/camp', '50-camp-outlaw.js'), ('core/camp', '52-camp-outlaw-hq.js'), ('core/camp', '53-camp-pirate-cove.js'),
+    + [('core/camp', '50-camp-outlaw.js'), ('core/camp', '52-camp-outlaw-hq.js'), ('core/camp', '53-camp-pirate-cove.js'), ('core/camp/pirates', '55-camp-sea-rovers.js'),
        ('core/modhouse', '10-core-modhouse.js'), ('core/modhouse', '20-modhouse-donors.js'),
        ('kits/islanders/extra', '88p-is-mod-record.js'), ('kits/islanders/extra', '88s-kr-mod-record.js'), ('src', '48q-world-rovers.js')]
     # M7 (settlements/isle-demo/PLAN.md section 7): the two towns planned live here, as the city page plans them: the city

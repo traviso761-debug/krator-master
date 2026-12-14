@@ -23,7 +23,7 @@
     "core/camp/20-camp-census.js": "61906ecdefbc13d6e88050acfd90a3cc0a9b138162fb0b9cae8e3d3a4440ed00",
     "core/camp/30-camp-pitch.js": "ea87934a6ac6fd14bba4d3373047790b5070014bdee679b7725a30391cfa59ee",
     "core/camp/50-camp-outlaw.js": "9c3fa21fb9a442114c344e0f0787dd969a65546b07b070fccd988cbefcf29c7a",
-    "core/camp/52-camp-outlaw-hq.js": "45573223ded9dba212d18b83d8b17da8d28ea055da527d6b87b41f9aaaee382c",
+    "core/camp/52-camp-outlaw-hq.js": "151d48f22d5c0697aeec9e446d29d14d545b15b157bf1a4d1ebc8bbc23873c88",
     "core/camp/fellgang/52-camp-fellgang.js": "df149ba3dec3d3e41785c8123603fdce32e75d59dfadc536bec480a36a9052d2",
     "core/camp/fellgang/53-camp-fellband.js": "f33082301bea0a60bec00b229ea444e6fff8e382a103f86ace71dc2b7d0dc1ed",
     "core/camp/fellgang/54-camp-fellband-sim.js": "5a44026fbeaa97bf3ac5ffeb1ce8a0d0ab63b1f8d590e2cf5053869ca000c8f9",
@@ -406,14 +406,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/tungang/build-manifest.json": "9710442060aafb3e709709c16868418f29121dbb766d288ca10f09fcfc839b6d",
-    "kits/tungang/dist/tungang.html": "51615ed0c5fb71d412abdd8e6ee13e46ce0318acaa7f02adc689fc247d829688",
+    "kits/tungang/build-manifest.json": "139025cf6759123c5f76029ae5cfb3b0cec17248123282078b6d192f16ef32f1",
+    "kits/tungang/dist/tungang.html": "d74b40902e56fe69d995e878256d088a9f36620feaf555b342954075bbfb101b",
     "kits/tungang/dist/tungang.tex.tungang-2.js": "ab87c83897a8f8dc02152f299453914b573834df2519af0062c021a2de63f8ab",
     "kits/tungang/dist/tungang.tex.tungang.js": "17137393bdcfddca568f5d517a23da3c67fc382371148681e8cc8f2f8e30aa89"
    },
    "outputs_raw": {
-    "kits/tungang/build-manifest.json": "9710442060aafb3e709709c16868418f29121dbb766d288ca10f09fcfc839b6d",
-    "kits/tungang/dist/tungang.html": "51615ed0c5fb71d412abdd8e6ee13e46ce0318acaa7f02adc689fc247d829688",
+    "kits/tungang/build-manifest.json": "139025cf6759123c5f76029ae5cfb3b0cec17248123282078b6d192f16ef32f1",
+    "kits/tungang/dist/tungang.html": "d74b40902e56fe69d995e878256d088a9f36620feaf555b342954075bbfb101b",
     "kits/tungang/dist/tungang.tex.tungang-2.js": "ab87c83897a8f8dc02152f299453914b573834df2519af0062c021a2de63f8ab",
     "kits/tungang/dist/tungang.tex.tungang.js": "17137393bdcfddca568f5d517a23da3c67fc382371148681e8cc8f2f8e30aa89"
    }
