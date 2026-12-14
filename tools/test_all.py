@@ -70,6 +70,8 @@ ASBUILT_NIGHTLY = [
     ('kits/cascade/dist/cascade.html', 'cascade', []),
     # the Atitlan houses' roof stairs and decks (no interiors yet: the storeys are solid stone, unclaimed volume, never gated)
     ('kits/xanadu/dist/xanadu-atitlan.html', 'xanadu-atitlan', []),
+    # the Black Ninth camp kit's hollow houses, dojo and ronin's range (kits/xanadu PLAN-BANDITS.md XB4; review kits/xanadu/asbuilt/bandits)
+    ('kits/xanadu/dist/xanadu-bandits.html', 'xanadu-bandits', []),
     # the highlander frontier homesteads and civic buildings (kits/highlands PLAN-FRONTIER.md HF2; review kits/highlands/asbuilt/frontier)
     ('kits/highlands/dist/highlands-frontier.html', 'highlands-frontier', []),
     # N7: the vassal kits' governor's palaces (their kit sheets) and Voth's cantons, indexed a unit at a time (the whole city

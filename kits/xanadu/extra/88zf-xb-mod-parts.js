@@ -26,11 +26,17 @@ const xbFaceZ=(st,dy)=>st.d/2*(1-(1-st.k)*Math.max(0,Math.min(1,dy/st.h)));
 const xbFaceX=(st,dy)=>st.w/2*(1-(1-st.k)*Math.max(0,Math.min(1,dy/st.h)));
 
 /* a hanging over a doorway: the room card behind, the cloth a hand proud of it, a juniper pole over it */
-function xbHanging(x,y,z,ry,w,h,item,c){const r=loc(x,z,0,.03,ry);xnRoom(r[0],y,r[1],w,h,.04,ry);
- const p=loc(x,z,0,.09,ry);vB(item,p[0],y+.04,p[1],w+.12,h-.02,.05,ry,c);
+/* on a hollow face (69e, the interiors on) an opening a part closes without vnDoor or vnWin is noted on its body as they note theirs
+   (so the wall is cut round it and the furnishing keeps it clear), and the room card behind it is left out: the room is there */
+function xbHollowOp(x,y,z,ry,w,h,door){const F=typeof vnFaceOf==='function'?vnFaceOf(x,y,z,ry):null;if(!F)return false;
+ F.B.ops.push({face:F.face,u:F.u,w,y0:y-F.B.y,y1:y-F.B.y+h,door:!!door});return true;}
+function xbHanging(x,y,z,ry,w,h,item,c){const r=loc(x,z,0,.03,ry),hollow=xbHollowOp(x,y,z,ry,w,h,true);if(!hollow)xnRoom(r[0],y,r[1],w,h,.04,ry);
+ /* drawn across the doorway; on a hollow face pulled aside, bunched against the left jamb (the room is there) */
+ if(hollow){const p=loc(x,z,-w/2+.12,.09,ry);vB(item,p[0],y+.04,p[1],.3,h-.02,.12,ry,c);}
+ else{const p=loc(x,z,0,.09,ry);vB(item,p[0],y+.04,p[1],w+.12,h-.02,.05,ry,c);}
  const q=loc(x,z,0,.16,ry);vB('xbJunB',q[0],y+h+.02,q[1],w+.5,.12,.12,ry,XB_COL.jun);}
 /* a gut pane: the room card, the scraped gut stretched on a juniper frame */
-function xbGutPane(x,y,z,ry,w,h){const r=loc(x,z,0,.03,ry);xnRoom(r[0],y,r[1],w,h,.04,ry);const g=loc(x,z,0,.07,ry);vB('xbGutB',g[0],y,g[1],w,h,.03,ry,XB_COL.white);
+function xbGutPane(x,y,z,ry,w,h){const r=loc(x,z,0,.03,ry);if(!xbHollowOp(x,y,z,ry,w,h,false))xnRoom(r[0],y,r[1],w,h,.04,ry);const g=loc(x,z,0,.07,ry);vB('xbGutB',g[0],y,g[1],w,h,.03,ry,XB_COL.white);
  for(const s of[-1,1]){const q=loc(x,z,s*(w/2+.05),.1,ry);vB('xbJunB',q[0],y-.06,q[1],.1,h+.12,.1,ry,XB_COL.jun);}
  const t=loc(x,z,0,.1,ry);vB('xbJunB',t[0],y+h,t[1],w+.2,.1,.1,ry,XB_COL.jun);vB('xbJunB',t[0],y-.1,t[1],w+.24,.1,.16,ry,XB_COL.jun);}
 
@@ -47,7 +53,7 @@ function xbPart(key,x,y,z,ry,H){const P=XBMOD.PARTS[key];if(!P)return;const w=P.
   case'lacquer_door':vnDoor(x,y,z,ry,w,h,'xbJunB',J,xC(0xa8302a),true);break;
   case'hidden_door':vnDoor(x,y,z,ry,w,h,'xbBasB',XB_COL.stone,xC(0x8a857c),true);break;
   case'felt_hanging':xbHanging(x,y,z,ry,w,h,'xbFeltB',XB_COL.felt);break;
-  case'brocade_hanging':xbHanging(x,y,z,ry,w,h,'xPaint',XB_COL.brocade);{const p=loc(x,z,0,.12,ry);vB('xPaint',p[0],y+h*.55,p[1],w+.1,.12,.02,ry,XB_COL.silk);}break;
+  case'brocade_hanging':{const hol=typeof vnFaceOf==='function'&&!!vnFaceOf(x,y,z,ry);xbHanging(x,y,z,ry,w,h,'xPaint',XB_COL.brocade);if(!hol){const p=loc(x,z,0,.12,ry);vB('xPaint',p[0],y+h*.55,p[1],w+.1,.12,.02,ry,XB_COL.silk);}}break;
   case'slit_shutter':vnWin(x,y,z,ry,w,h,'shut','xbJunB',J,false);break;
   case'gut_pane':xbGutPane(x,y,z,ry,w,h);break;
   case'tib_shutter':xnTibWin(x,y,z,ry,w,h,'shut',xC(0x4a3a2a),{noVal:false,valC:XB_COL.black});break;
@@ -64,5 +70,9 @@ function xbOpening(st,face,u,y,part,c){const P=XBMOD.PARTS[part];if(!P)return;co
  /* the surround: from just inside the head's face out to the sill's face */
  const dd=lean+.16,mid=out-dd/2,sw=w+.42,sh=h+.34;
  const at=(o)=>side?[o,u]:[u*sg,o*sg];
- const m=at(mid);vB('xPaint',m[0],y0-.17,m[1],side?dd:sw,sh,side?sw:dd,0,c||XB_COL.black);
- const p=at(out);xbPart(part,p[0],y0,p[1],ry);}
+ const p=at(out),hollow=typeof vnFaceOf==='function'&&!!vnFaceOf(p[0],y0,p[1],ry);
+ /* a solid wall: the surround one plate behind the closer; a hollow one: its jambs, head and sill, the opening clear through */
+ if(!hollow){const m=at(mid);vB('xPaint',m[0],y0-.17,m[1],side?dd:sw,sh,side?sw:dd,0,c||XB_COL.black);}
+ else for(const[du,dy,bw,bh]of[[-(w/2+.105),-.17,.21,sh],[w/2+.105,-.17,.21,sh],[0,h,w,.17],[0,-.17,w,.17]]){
+  const q=side?[mid,u+du]:[(u+du)*sg,mid*sg];vB('xPaint',q[0],y0+dy,q[1],side?dd:bw,bh,side?bw:dd,0,c||XB_COL.black);}
+ xbPart(part,p[0],y0,p[1],ry);}

@@ -1,6 +1,6 @@
 # The Black Ninth's camp kit (XBMOD): the plan (2026-12-14)
 
-**Status (2026-12-14): XB0-XB3 built, XB4-XB5 open.** Travis, 2026-12-14: "a new Xanadui bandit group living on the highlands
+**Status (2026-12-14): XB0-XB3 built, XB4 built but for the tower's halls, XB5 open.** Travis, 2026-12-14: "a new Xanadui bandit group living on the highlands
 just south of the Twins", scoped as a camp kit; the proposal doc is https://claude.ai/artifact/PEtoCcU1dSsduNQKq7P7dg . Travis
 took every default ("agree with defaults ... commence build"), then asked for "an imposing tower/temple HQ we can maybe build out of
 the temple code": the HQ's centre is **the Tower of the Ninth Spoke** (`extra/88zgt`), a great-tier temple on the modular temples'
@@ -10,7 +10,17 @@ small hold stays as the lieutenants' keep. Built: `88xe` (kit-local materials), 
 `88zgt` (the tower), `88zh` (the thirteen fixed pieces), `88zi` (XBCAMP: the HQ on `KCAMP.outlawHQ`, shell form, and the
 `KCAMP.CULTURES.xb_outlaw` row), `88zj` (the Hold drawn whole), `88zk` (the monastery); `build.py --bandits` writes `dist/xanadu-bandits.html`, and
 `verify.py --assert` passes on it (bandits-records, -drawn, -tower, -matlib, the shattered stage under core/ruins); tests
-`tests/test-xb-mod.js` (56) and `tests/test-xb-camp.js` (8). Open: the interiors (XB4), the `xanadu-drokpa` tent dress, the
+`tests/test-xb-mod.js` (56) and `tests/test-xb-camp.js` (8). XB4 (Travis, 2026-12-14: "ok work on interiors"): with the interiors on (`targets/bandits/89z-rows.js` sets `VERN.interiors`; the
+Vernacular's hollow bodies `69e` read in place), every standing house is drawn round its record's rooms (`88ze` `XBMOD.interior`:
+a built house's storeys as battered 69e bodies whose levels are each storey's head outline, its upper floors ringed out to the
+wall; the caves' cells as bodies with the rock cut round them; the tent as cloth panels, the flap tied back; a hanging pulled
+aside), and so are the dojo and the ronin's range, now defs of their own (`xa_xb_dojo`: the training hall, dormitories and the
+master's study over it; `xa_xb_range`: a cottage and a dormitory a cell, one ronin a cell, the upper doors onto the gallery).
+`targets/bandits/94b` furnishes them from the catalog (the xanadu chain) with the residence rule; every planned door is counted
+in `KDOORCUT['xanadu-bandits']`; `verify.py` `bandits-interiors`; the as-built read-back is
+`tools/asbuilt/adapters/xanadu-bandits.js`, its review `asbuilt/bandits/REVIEW.md`. A shattered house stays solid and unfurnished.
+**Owed:** the Tower of the Ninth Spoke's halls wait for the modular temples' T3 (the hall inside the temple's own hollow walls,
+`PLAN-MODULAR-TEMPLES.md` section 10), shared code this kit does not edit. Open: the `xanadu-drokpa` tent dress, the
 `SIM.outlaws` record and the Godot pack (XB5). The
 faction's row is `BF-11` in `core/region/BANDITS-PIRATES-BOUNTIES-SCOPE.md` section 2.
 

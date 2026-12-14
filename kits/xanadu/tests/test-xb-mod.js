@@ -44,6 +44,26 @@ for (const wealth of ['raider', 'sworn', 'ninth']) {
   }
 }
 
+/* the interiors (XB4): every built house's levels share the back and west walls (the planner's stair rule), each level inside the
+   storey's head and the doors on the outline; the negative: a level's own centred outline shares no wall with the one above */
+{
+  const sharesBW = (L) => L.every(l => {const xs = l.poly.map(p => p[0]), zs = l.poly.map(p => p[1]);
+    return Math.abs(Math.min(...xs) - Math.min(...L[L.length - 1].poly.map(p => p[0]))) < 1e-6 && Math.abs(Math.min(...zs) - Math.min(...L[L.length - 1].poly.map(p => p[1]))) < 1e-6;});
+  const bad = [];
+  for (let i = 0; i < 400; i++) for (const wealth of ['sworn', 'ninth']) {
+    const H = XB.house({wealth, seed: 900007 * i + 3, id: 'ix' + i});const B = H.interior.bodies[0];if (!B) continue;
+    const ST = XB.storeysOf(H.frame);
+    if (!sharesBW(B.levels)) bad.push(H.id + ' levels share no back and west wall');
+    B.levels.forEach((l, s) => {const xs = l.poly.map(p => p[0]), zs = l.poly.map(p => p[1]);
+      if (Math.max(...xs) > ST[s].wt / 2 + 1e-3 || Math.max(...zs) > ST[s].dt / 2 + 1e-3) bad.push(H.id + ' level ' + s + ' outside its head');});
+    for (const d of B.doors) if (Math.abs(Math.abs(d.at[1]) - (d.at[1] > 0 ? ST[0].dt / 2 : ST[ST.length - 1].dt / 2)) > 1e-3) bad.push(H.id + ' door off the outline');
+  }
+  T.ok('every built house\'s levels share the back and west walls, inside their heads, the doors on the outline', !bad.length, bad.slice(0, 3).join(' | '));
+  const H = XB.house({wealth: 'ninth', seed: 31, id: 'neg'}), ST = XB.storeysOf(H.frame);
+  const centred = ST.map(st => ({poly: [[-st.wt / 2, -st.dt / 2], [st.wt / 2, -st.dt / 2], [st.wt / 2, st.dt / 2], [-st.wt / 2, st.dt / 2]]}));
+  T.neg('a centred outline a storey is caught', L => sharesBW(L), centred, H.interior.bodies[0].levels);
+}
+
 /* determinism and edits by slot id */
 {
   const a = XB.house({wealth: 'sworn', seed: 4242, id: 'a'}), b = XB.house({wealth: 'sworn', seed: 4242, id: 'a'});
