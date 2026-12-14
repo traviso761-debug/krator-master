@@ -181,9 +181,34 @@ const ok=!bad.length&&negPost&&negWin,nt=W.reduce((s,w)=>s+w.tops.length,0);
 R.push({name:'atitlan-stair-walk',ok,detail:(bad.length?bad.length+' of ':'')+W.length+' roof stairs walked from the foot onto the roof ('+sum.ns+' steps of 0.1 m), '+nt+' roof tops reached across the deck ('+nc+' cells), '+W.reduce((s,w)=>s+w.nw,0)+' window faces clear of the stair; on the stairs headroom '+sum.minHead.toFixed(2)+' m at least, a rise of '+sum.maxRise.toFixed(2)+' m at most, shoulder room '+Math.min(sum.minSide,.6).toFixed(2)+' m at least; the negatives catch '+(negPost?'a post on a landing':'NOT a post on a landing')+' and '+(negWin?'a window behind a flight':'NOT a window behind a flight')+' ('+T.length+' triangles, '+Math.round(performance.now()-t0)+' ms)'+(bad.length?' | '+bad.slice(0,4).join(' | '):'')});
 return R;}"""
 
+# the Black Ninth camp kit's page (build.py --bandits; PLAN-BANDITS.md):
+#   bandits-records  every house carries its record (G.userData.xbmod) and keeps every rule (XBMOD.validate), the opening rule among
+#                    them (Travis, 2026-12-10: no black void doors or windows); the negative: a doorway left bare is caught
+#   bandits-drawn    every frame (windbreak, hut, house, caves, hold), every standing and every stage is drawn somewhere
+#   bandits-tower    the Tower of the Ninth Spoke stands on the tower plan, of the ninth Order (XB_ORDER), keeps the temples' rules,
+#                    and XORDER.list still holds the eight
+#   bandits-matlib   every kit-local family (xb*) is bound to its library set on this page
+BANDITS_JS = r"""()=>{const R=[],Hs=[],Ts=[];if(typeof XBMOD==='undefined')return [{name:'bandits-records',ok:false,detail:'XBMOD missing (extra/88ze-xb-mod-record.js)'}];
+ scene.traverse(o=>{const u=o.userData||{};if(u.xbmod)Hs.push(u.xbmod);if(u.xbtower&&u.xtemple)Ts.push(u.xtemple);});
+ {const bad=[];for(const H of Hs){const v=XBMOD.validate(H);if(v.length)bad.push(H.id+': '+v[0]);}
+  const h=Hs.find(H=>H.slots['F.0.0']);const neg=h?XBMOD.validate(Object.assign({},h,{slots:Object.assign({},h.slots,{'F.0.0':'bare_hole'})})).length>0:false;
+  R.push({name:'bandits-records',ok:Hs.length>0&&!bad.length&&neg,detail:bad.length?bad.slice(0,4).join(' | '):Hs.length+' houses, every rule kept; the negative '+(neg?'catches a bare doorway':'FAILED')});}
+ {const seen={};for(const H of Hs){seen['frame '+H.frame.kind]=1;seen['standing '+H.wealth]=1;seen['stage '+H.style.stage]=1;}
+  const miss=['windbreak','hut','house','caves','hold'].map(k=>'frame '+k).concat(['raider','sworn','ninth'].map(k=>'standing '+k),XBMOD.STAGES.map(k=>'stage '+k)).filter(k=>!seen[k]);
+  R.push({name:'bandits-drawn',ok:!miss.length,detail:miss.length?'not drawn: '+miss.join(', '):'every frame, standing and stage drawn'});}
+ {const bad=[];for(const T of Ts){if(T.style.skin!=='basalt')bad.push(T.id+' skin '+T.style.skin);if(T.frame.kind!=='tower')bad.push(T.id+' plan '+T.frame.kind);if(T.frame.storeys!==9)bad.push(T.id+' storeys '+T.frame.storeys);{const M=id=>T.frame.masses.find(m=>m.id===id),sa=M('sanctum'),st=M('stair'),nv=M('nave');if(!(sa&&sa.w>=18))bad.push(T.id+' shaft '+(sa&&sa.w)+' m wide');if(st&&nv&&st.h>nv.h+.01)bad.push(T.id+' stair rises over the nave');}if(T.style.order!=='black')bad.push(T.id+' order '+T.style.order);
+   const v=XTEMPLE.validate(T);if(v.length)bad.push(T.id+': '+v[0]);}
+  if(XORDER.list.length!==8)bad.push('XORDER.list holds '+XORDER.list.length);
+  R.push({name:'bandits-tower',ok:Ts.length>0&&!bad.length,detail:bad.length?bad.slice(0,4).join(' | '):Ts.length+' nine-storey towers of the ninth Order (shafts 18 m and more, no stair tower), every temple rule kept, '+Ts.map(T=>XTEMPLE.heights(T).crownTip.toFixed(1)).join(', ')+' m to the crown'});}
+ {const fam=Object.keys(MAT).filter(k=>/^xb[A-Z]/.test(k)),bad=fam.filter(k=>!MATLIB_BOUND[k]);
+  R.push({name:'bandits-matlib',ok:fam.length===11&&!bad.length,detail:bad.length?'unbound: '+bad.join(', '):fam.length+' kit-local families bound'});}
+return R;}"""
+
 if __name__ == '__main__':
     if any(os.path.basename(a).startswith('xanadu-atitlan') for a in sys.argv[1:]):
         sheet_verify.run('xanadu', extra='()=>[...(' + ATITLAN_JS + ')(),...(' + WALK_JS + ')()]')
+    elif any(os.path.basename(a).startswith('xanadu-bandits') for a in sys.argv[1:]):
+        sheet_verify.run('xanadu', extra=BANDITS_JS)
     elif any(os.path.basename(a).startswith('xanadu-halls') for a in sys.argv[1:]):
         sheet_verify.run('xanadu', extra=HALL_JS)
     elif any(os.path.basename(a).startswith('xanadu-temples') for a in sys.argv[1:]):
