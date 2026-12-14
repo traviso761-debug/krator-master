@@ -1,6 +1,6 @@
 # Jimjam modular houses (JJMOD): the plan (2026-12-14)
 
-**Status (2026-12-14): J0-J3 built** (the owner took every default in section 6, then "go ahead and commence builds").
+**Status (2026-12-14): J0-J3 built, J4's hamlet row built (the city infill open)** (the owner took every default in section 6, then "go ahead and commence builds").
 The proposal is the owner's doc "Jimjam modular houses (JJMOD): proposal" (https://claude.ai/artifact/Ss8i6VVg2mWBoRC9zQevHn).
 The page is `dist/jimjam-modular.html` (`python3 tools/build.py settlements/jimjam --modular`): 43 houses in nine rows, every
 house hollow and furnished, `verify.py --assert --interiors` and the as-built (`asbuilt/modular/REVIEW.md`) clean.
@@ -70,7 +70,7 @@ chained to `order`, `iziz`, `generic`. Roof terraces furnished for sleeping. Doo
    Dilihan's other pages byte-identical.
 3. **J2** (done) interiors, doors, as-built.
 4. **J3** (done) trades, the `strand`, `kiln` and `handu` frames, `fired`, the worn state.
-5. **J4** a core/hamlet row `jimjam_handu`; JJMOD as a core/city infill class for the city build (`PLAN.md` 4.1).
+5. **J4** (the hamlet row done: `core/hamlet/ext/30-hamlet-jimjam-handu.js`; the city infill open, KNOWN_ISSUES.md) a core/hamlet row `jimjam_handu`; JJMOD as a core/city infill class for the city build (`PLAN.md` 4.1).
 
 ## 6. Open questions (defaults in brackets)
 
