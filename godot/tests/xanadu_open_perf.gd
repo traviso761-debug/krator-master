@@ -277,6 +277,16 @@ func _ablate_start() -> void:
 				for k: Node in c.get_children():
 					if k is Node3D:
 						cands.append(k)
+			# a town's parts (its furniture, gardens, lamps, stations) and its kit city's (the building MultiMeshes, the
+			# lights, the doors): the city block's render CPU hunt, 2026-12-14
+			if str(c.name) in ["ErehwonCity", "LakeTown"]:
+				for k: Node in c.get_children():
+					if k is Node3D:
+						cands.append(k)
+						if str(k.name) == "Buildings":
+							for k2: Node in k.get_children():
+								if k2 is Node3D:
+									cands.append(k2)
 	if OS.get_cmdline_user_args().has("--ablate=settings"):
 		cands = cands.filter(func(c: Node3D) -> bool: return str(c.name) in ["TerrainRoot", "XanaduWorld"])
 	for c: Node3D in cands:
