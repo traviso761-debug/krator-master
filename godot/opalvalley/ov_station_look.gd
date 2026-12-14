@@ -1732,9 +1732,9 @@ static func _soften_array_mesh(src: ArrayMesh, cos_thr: float) -> ArrayMesh:
 	for i: int in nv:
 		var p := V[i]
 		var k := Vector3i(roundi(p.x * 250.0), roundi(p.y * 250.0), roundi(p.z * 250.0))
-		if not buckets.has(k):
-			buckets[k] = PackedInt32Array()
-		(buckets[k] as PackedInt32Array).append(i)
+		var grp0: PackedInt32Array = buckets.get(k, PackedInt32Array())
+		grp0.append(i)
+		buckets[k] = grp0
 	var N2 := N.duplicate()
 	for k_v: Variant in buckets.keys():
 		var grp: PackedInt32Array = buckets[k_v]
