@@ -4,9 +4,29 @@
 Red Tail), fast outrigger `lanong`s and a `karakoa`, mangrove coves off R1 and the isle demo's outer reefs; they take
 spice, cloth and iron tools, spare poor Islander fishing canoes, and sell charts of shoals and drowned Tier 2 wrecks.
 
-This is a plan: nothing is built. The proposal, with its open questions and defaults, is the doc
-https://claude.ai/artifact/Lo9vgxe78f31nf3CFnS7KV . Everything here past the scope's own line is *proposed* until the
-owner answers it.
+The proposal, with its open questions and defaults, is the doc https://claude.ai/artifact/Lo9vgxe78f31nf3CFnS7KV . The
+owner liked it (2026-12-14) with one change, Kautoa keeps a decent navy of its own (section 1, "Kautoa"), and said "build it".
+
+## 0. As built (2026-12-14)
+
+- **K0** `core/camp/53-camp-pirate-cove.js` (`KCAMP.pirateCove`, `o.areas` per slot) and the `kautoan_rovers` skiff-post row;
+  `core/camp/test-camp-pirate-cove.js` (18).
+- **K1** `extra/88s-kr-mod-record.js` (`KRMOD`): houses by standing, grafts, `cove(o)` in two passes (the census's houses, then
+  each slot a band along the walkway: its depth plus a 2 m path, times the strand's width), `chart(seed)`; `tests/test-kr-mod.js` (15).
+- **K2** `extra/88t-kr-pieces.js` (ten `kr-*` pieces, three rover houses, the whole cove `kr-cove`), `extra/89k-kr-rows.js`;
+  `build.py --rovers` writes `dist/islanders-rovers.html`.
+- **K3** `verify.py dist/islanders-rovers.html --assert --interiors` (`rovers-cove`, two negatives) and the as-built gate
+  (`islanders-rovers`, all gated counts 0, in `ASBUILT_NIGHTLY`); kits/tents rebuilt (it reads all of core/camp).
+- **K4** `openworld/isle-demo/src/48q-world-rovers.js` (`ISLE_ROVERS`, [G data]) lays the cove at the head of a bay at
+  about (69200, -106450), its strand running north-north-east, and one skiff post on the bay's west shore; `88q` draws them as
+  massing and keeps the flora off; the isle demo's verify checks them with a negative.
+- **Deviations.** The vault is a back bedroom (`b0`) of the kapitan's clan house: ISMOD has no room under the floor. One skiff
+  post, not two: the east shore and the islets off the mouth are low and open, and `KCAMP.outlawCamp` finds no ground there out
+  of sight of the way in. On the isle the cove is massing, not the kit's pieces: the Islanders bundle (`isk`) does not carry
+  ISMOD and KRMOD's drawers yet.
+- **Owed.** The kit's pieces drawn on the isle (the bundle); the band on core/simulation and its raids on the coasters by
+  flag; the charts sold at `wary`, the fence at `associate`; a creek cut into the land (the berths stand on the strand's edge
+  with a strip of water drawn beside it).
 
 ## 1. Lore (proposed)
 
@@ -38,7 +58,7 @@ dry ground. No `face` layer; instead a kit rule: no mast above the canopy (berth
 | Slot | Fill | Sized by |
 |---|---|---|
 | `boss` | ISMOD East `clan`, rich, over water, PIRMOD `white_moon_shield` + `lantaka_swivel_battery` | Manuʻa and a guard |
-| `vault` | a room under the boss house: strung shells, tool chests | contract default |
+| `vault` | a back bedroom (`b0`) of the boss house: strung shells, tool chests (built: ISMOD has no room under the floor) | contract default |
 | `store` | `kr_store` pile store (rat-guard collars): spice, cloth, tools in drawn containers | CARGO rule |
 | `cages` | `kr_cage` on piles, lit behind | ransomed officers (8%) |
 | `fence` | `kr_chart_house` | 1 |

@@ -368,6 +368,13 @@ async def run(a):
                 r = (await pg.evaluate('_camps.checks(%r)' % neg))[0]
                 print(('  PASS  ' if not r['ok'] else '  MISSED') + ' negative (%s) : ' % neg + r['detail'])
                 if r['ok']: fails.append('negative camps ' + neg)
+            print('--- the Red Tails cove (PF-02, kits/islanders/PLAN-SEA-ROVERS.md K4) ---')
+            r = (await pg.evaluate('_rovers.checks()'))[0]
+            print(('  PASS  ' if r['ok'] else '  FAIL  ') + r['name'] + ' : ' + r['detail'])
+            if not r['ok']: fails.append(r['name'])
+            r = (await pg.evaluate("_rovers.checks('clear')"))[0]
+            print(('  PASS  ' if not r['ok'] else '  MISSED') + ' negative (clear) : ' + r['detail'])
+            if r['ok']: fails.append('negative rovers clear')
             print('--- the towns (M7) ---')
             for r in await pg.evaluate(TOWNS_JS, None):
                 print(('  PASS  ' if r['ok'] else '  FAIL  ') + r['name'] + ' : ' + r['detail'])
