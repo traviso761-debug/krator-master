@@ -118,7 +118,7 @@ function run(d, o) {
   if (typeof d === 'string') { const f = path.resolve(d); d = require(f); d.__file = f; }
   const T = require(rp('tools/ktest.js'))(__filename, { noExit: true });
   const declPath = d.__file || o.file;
-  const KMH = boot(HELPERS), E = engine(d), W = wealthsOf(d, E), n = d.n || 40, skip = Object.assign({}, d.skip || {});
+  const KMH = boot(HELPERS), E = engine(d), W = wealthsOf(d, E), n = d.n ?? 40, skip = Object.assign({}, d.skip || {});
   const status = {};
   const say = (p, s) => { status[p] = s; };
   const off = (p, why) => { skip[p] = why; for (const l of sectionLines(p)) T.skip(l); say(p, 'SKIP: ' + why); };

@@ -7,7 +7,7 @@
    0 from the box's floor (y), storey 1 from y + h; drum frames put R.0.<sector> round the main drum at ry = sector / sectors
    turns (dnOnRing: [cx + r sin a, cz + r cos a]), and a cluster's wing door W.0.0 and window W.0.2 on the wing drum. */
 const ring = (D, a) => [D.cx + D.r * Math.sin(a), D.cz + D.r * Math.cos(a)];
-const topOf = (B, F) => B.y + B.h + (F.storeys > 1 ? (B.h1 || 2.7) : 0);
+const topOf = (B, F) => B.y + B.h + (F.storeys > 1 ? (B.h1 ?? 2.7) : 0);
 /* the roof's rise over the eaves, as dmodDrumRoof / dmodBoxRoof draw it */
 const drumRise = (D, roof) => roof === 'turf_dome' ? D.r * .68 : roof === 'thatch_tier' ? D.r * 1.02 * 1.12 : D.r * 1.02;
 const boxRise = roof => ({ flat_terrace: .55, stepped_pyr: 2.4, turf_dome: .97 })[roof] || 1.85;
@@ -48,7 +48,7 @@ module.exports = {
       let q = /^F\.(\d+)\.(\d+)$/.exec(slot);
       if (q && B) {
         const s = +q[1], b = +q[2], bw = B.W / B.bays;
-        return { o: [B.cx - B.W / 2 + bw * (b + .5), s === 0 ? B.y : B.y + B.h, B.cz + B.D / 2], ry: 0, w: bw * .9, h: s === 0 ? B.h : (B.h1 || 2.7), d: F.wallT, storey: s, face: 'F' };
+        return { o: [B.cx - B.W / 2 + bw * (b + .5), s === 0 ? B.y : B.y + B.h, B.cz + B.D / 2], ry: 0, w: bw * .9, h: s === 0 ? B.h : (B.h1 ?? 2.7), d: F.wallT, storey: s, face: 'F' };
       }
       q = /^R\.0\.(\d+)$/.exec(slot);
       if (q && D0) {
