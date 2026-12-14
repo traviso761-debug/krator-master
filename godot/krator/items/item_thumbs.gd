@@ -6,13 +6,19 @@ extends Node
 ##                                           a few frames later, so nothing has to be bound again)
 ## Each picture is the item's own model (KItems' `glb`, or for an item with no model file one KItemModels draws in
 ## GDScript) drawn once in a small viewport of its own and kept, in memory and under user://item_thumbs. With no renderer
-## (a headless test) the tiles stay.
+## (a headless test) the tiles stay. An item with no model of its own (a host's trade good, a field supply) has its
+## picture baked in the repo (data/items/thumbs/<id>.png, by the Prop Viewer from a stand-in: krator/items/kitem_gaps.gd),
+## shown first, with a renderer or without.
 
 const KItems := preload("res://krator/items/kitems.gd")
 const KItemModels := preload("res://krator/items/kitem_models.gd")
 const SIZE := 112
 const CACHE_DIR := "user://item_thumbs"
 const MODEL_ROOT := "res://data/characters/"
+## pictures baked into the repo (the Prop Viewer's --bake-gaps: the items with no model of their own), shown first
+const BAKED_DIR := "res://data/items/thumbs"
+
+signal drawn(id: String, img: Image)
 
 static var _templates: Dictionary = {}       # item id -> Node3D (kept out of the tree), or null when it has no model
 
@@ -25,6 +31,17 @@ var _busy := ""
 var _wait := 0
 var rendered := 0
 var can_render := true
+## where the model to draw comes from (id -> Node3D): model() unless a caller (the Prop Viewer's bake) says otherwise
+var models_from := Callable()
+
+
+## the item's baked picture (data/items/thumbs/<id>.png): there for an item with no model of its own
+static func baked_path(id: String) -> String:
+	return "%s/%s.png" % [BAKED_DIR, id.validate_filename()]
+
+
+static func has_baked(id: String) -> bool:
+	return FileAccess.file_exists(baked_path(id))
 
 
 static func model_path(id: String) -> String:
@@ -124,6 +141,14 @@ func texture(id: String) -> Texture2D:
 		return _tex[id]
 	var cached := "%s/%s.png" % [CACHE_DIR, id.validate_filename()]
 	var img: Image = null
+	# a baked picture first (data/ is .gdignore'd: read as a file), with a renderer or without
+	if has_baked(id):
+		img = Image.load_from_file(ProjectSettings.globalize_path(baked_path(id)))
+		if img != null and img.get_width() == SIZE:
+			var bt := ImageTexture.create_from_image(img)
+			_tex[id] = bt
+			return bt
+		img = null
 	if can_render and FileAccess.file_exists(cached):
 		img = Image.load_from_file(cached)
 	var have := img != null and img.get_width() == SIZE
@@ -134,6 +159,14 @@ func texture(id: String) -> Texture2D:
 	if can_render and not have and has_model(id):
 		_queue.append(id)
 	return t
+
+
+## draw the item's picture now, cached or baked or not (the Prop Viewer's bake); drawn(id, img) says when it is done
+func draw(id: String) -> void:
+	if not _tex.has(id):
+		_tex[id] = ImageTexture.create_from_image(tile(id))
+	if can_render and not _queue.has(id) and _busy != id:
+		_queue.append(id)
 
 
 func pending() -> int:
@@ -153,6 +186,7 @@ func _process(_dt: float) -> void:
 			(_tex[_busy] as ImageTexture).update(img)
 			img.save_png("%s/%s.png" % [CACHE_DIR, _busy.validate_filename()])
 			rendered += 1
+			drawn.emit(_busy, img)
 		for c in _holder.get_children():
 			c.queue_free()
 		_busy = ""
@@ -160,7 +194,7 @@ func _process(_dt: float) -> void:
 	if _queue.is_empty():
 		return
 	var id: String = _queue.pop_front()
-	var m := model(id)
+	var m: Node3D = models_from.call(id) if models_from.is_valid() else model(id)
 	if m == null:
 		return
 	_holder.add_child(m)

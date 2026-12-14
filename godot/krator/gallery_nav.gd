@@ -520,6 +520,17 @@ const CURATED := {
 		"scene": "res://party_yard.tscn",
 		"blurb": "Kira and Kiri under your hand: click to select, right click to send, pick things up, slide them onto the body, open chests, haul loads alone or together, pull a cart, or walk one of them by hand in first person."
 	},
+	"lab:props": {
+		"name": "Prop Viewer",
+		"subtitle": "Every item, one at a time · Inventory pictures",
+		"section": "lab",
+		"source": "godot/prop_viewer.gd",
+		"tag": "ITEMS",
+		"badge": "ITEMS",
+		"accent": Color(0.86, 0.74, 0.46),
+		"scene": "res://prop_viewer.tscn",
+		"blurb": "Every item of the world on a studio turntable: weapons, tools, garments, packs, food and the hosts' trade goods, searched by name or kind, with its weight, material, model and inventory picture."
+	},
 	"lab:wardrobe": {
 		"name": "Character & Wardrobe Studio",
 		"subtitle": "59 Peoples · 6,600+ 1K PBR Garments · Named NPC Baker",
