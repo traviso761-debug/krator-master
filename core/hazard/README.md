@@ -15,6 +15,7 @@ module is plain functions on those records (`[G data]`: no THREE, no DOM), porte
 | `22-core-hazard-tunnel.js` | opt-in: the tunnels' kinds `rockburst`, `inrush`, `seal` (their rows added to the vocabulary at first use), `KHAZ.TUNNEL`, `burstAt`, `spalls`, `flood`, `pressure`, `breach`, `reseal`, `bindDoor`, `sealStep`, `tunnelAudit`; `test-hazard-tunnel.js` |
 | `23-core-hazard-tide.js` | opt-in: 2D macrotidal submergence & Ghost-Tsunami drawdown warning (`KHAZ.tide`, `bindTide`, `tideSample`), reversing flood/ebb sluice & narrows currents (`KHAZ.race`, directional `drift`), `KHAZ.TIDE` (`bench`, `race`); no vocabulary edited; `test-hazard-tide.js` |
 | `24-core-hazard-tsunami.js` | opt-in: tsunami wave-train inundation, breaking bore impact, backwash scour & trimline safe refuge (`KHAZ.tsunami`, `bindTsunami`, `tsunamiSample`, directional surge/backwash `drift`, `KHAZ.TSUNAMI.zone`); uses existing vocabulary (`drown`, `crush`, `grab`); `test-hazard-tsunami.js` |
+| `25-core-hazard-ancient.js` | opt-in: the made traps of an Ancient ruin (`openworld/xanadu-sphere/PLAN-GUARDED-RUINS.md` R2): `KHAZ.sentry`, `blastDoor`, `fanDraught`, `fanBlades`, `beamWire` (state `KHAZ.beam`, `setBeam`), `listenSpike` (calls guardians), `discharge`, `dust`, `cureLamp`; no vocabulary edited; `test-hazard-ancient.js` |
 | `GODOT.md` | the Area3D, navigation and status mapping for the port |
 
 What else it touches (all in this workstream, 2026-10-26):
