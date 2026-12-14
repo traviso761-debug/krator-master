@@ -10,6 +10,8 @@ thing is: ids, class, tags), `space/` (the one spatial index placement passes sh
 `krator-world` container every module gives its part to, for Godot). `charactermodels/` (the people: MakeHuman bodies,
 clothes, peoples and clips, with two labs) is a build of its own as well as a module. `audio/` (sound: the clip
 catalogue and its license policy so far; cues, soundscapes, the music director and the Audio Lab to come; `audio/PLAN.md`).
+`quest/` (quest hooks as records: the premises a place offers the player, on its plan ids; `hooks/<site>.json` is the one
+place they are tracked; `quest/README.md`).
 
 ## `ruins/`
 

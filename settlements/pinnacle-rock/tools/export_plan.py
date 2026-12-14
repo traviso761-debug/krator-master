@@ -42,6 +42,20 @@ JS = r'''() => {
    tents:(G.items||[]).map((t,i)=>({id:G.tribe+':'+G.ground+':'+i,key:t.key,v:t.v||0,x:r1(t.x),y:r1(t.y||0),z:r1(t.z),w:r1(t.w),d:r1(t.d),ry:r1(t.ry||0)}))}));}});
  tryIt('roost',()=>{if(typeof ROOST!=='undefined'&&ROOST){(ROOST.ways||[]).forEach((W,i)=>out.ways.push({id:W.id||('rw'+i),kind:W.kind||'way',pts:P(W.pts||[])}));
   (ROOST.lifts||[]).forEach((L,i)=>out.ways.push({id:L.id||('lift'+i),kind:'lift',pts:P([L.foot||L.a||[0,0,0],L.head||L.b||[0,0,0]].map(p=>Array.isArray(p)?p:[p.x,p.y||0,p.z]))}));}});
+ // the rest of the station's records, for the Godot port (godot/pinnacle_rock: the station's own plan, never a redrawn
+ // stand-in): plain records, numbers to the centimetre, functions and three.js objects left out
+ const SAN=(v,d)=>{if(v==null)return null;const t=typeof v;if(t==='number')return isFinite(v)?Math.round(v*100)/100:null;if(t==='string'||t==='boolean')return v;
+  if(t==='function'||d>7)return undefined;if(v.isObject3D||v.isBufferGeometry||v.isMaterial)return undefined;
+  if(Array.isArray(v)||ArrayBuffer.isView(v)){const o=[];for(let i=0;i<v.length;i++){const s=SAN(v[i],d+1);o.push(s===undefined?null:s);}return o;}
+  if(t==='object'){const o={};for(const k of Object.keys(v)){if(k==='S'||k==='B'||k==='body'&&typeof v[k]==='object'||k==='parent'||k==='mesh'||k==='userData')continue;const s=SAN(v[k],d+1);if(s!==undefined)o[k]=s;}return o;}return undefined;};
+ tryIt('rock',()=>{const K=KSTACKS,NA=96;out.rock=ROCK.map(B=>({id:B.id,kind:B.kind,name:B.name||null,x:r1(B.x),z:r1(B.z),y0:r1(B.y0),top:r1(B.top),R:r1(B.R),
+  wing:B.wing||null,group:B.group||null,ring:!!B.ring,garden:!!B.garden,heart:!!B.heart,
+  beds:B.beds.map(b=>{const tp=b.tp==null?1:b.tp,foot=[],rim=[];for(let i=0;i<NA;i++){const a=i/NA*Math.PI*2,R=K.footR(b,a);foot.push(r1(R));rim.push(r1(R*tp*(1-(b.ch||0))));}
+   return {k:b.k,y:r1(b.y),h:r1(b.h),cx:r1(b.cx),cz:r1(b.cz),rx:r1(b.rx),rz:r1(b.rz),ry:r1(b.ry||0),tp:r1(tp),tx:r1(b.tx||0),tz:r1(b.tz||0),ch:r1(b.ch||0),foot,rim};})}));});
+ tryIt('roost_full',()=>{if(typeof ROOST!=='undefined'&&ROOST){const o={};['decks','roosts','shelters','climbs','bridges','lifts','stair','roads','ways','ascents'].forEach(k=>{o[k]=SAN(ROOST[k],0);});out.roost=o;}});
+ tryIt('garden',()=>{if(typeof GARDEN_TOWN!=='undefined'&&GARDEN_TOWN){out.garden={houses:SAN(GARDEN_TOWN.houses,0),ways:SAN(GARDEN_TOWN.ways,0),stores:SAN(GARDEN_TOWN.stores,0)};}});
+ tryIt('farms_full',()=>{if(typeof FARMS!=='undefined'&&FARMS){const o={};for(const k of Object.keys(FARMS)){if(k==='log')continue;o[k]=SAN(FARMS[k],0);}out.farms_full=o;}});
+ tryIt('camps_full',()=>{if(typeof CAMPS!=='undefined'&&CAMPS){const o={};for(const k of Object.keys(CAMPS)){if(k==='log'||k==='grounds')continue;o[k]=SAN(CAMPS[k],0);}out.camps_full=o;}});
  tryIt('log',()=>{out.log={camps:(typeof CAMPS!=='undefined'&&CAMPS)?CAMPS.log:null,town:T?{missing:T.missing,failed:(T.failed||[]).length,lots:(T.lots||[]).length}:null,farms:(typeof FARMS!=='undefined'&&FARMS)?FARMS.log:null};});
  return JSON.stringify(out);
 }'''
@@ -60,6 +74,11 @@ async def main():
     D['hash'] = hashlib.sha256(body.encode('utf-8')).hexdigest()[:12]
     os.makedirs(os.path.join(BUILD, 'plan'), exist_ok=True)
     with open(os.path.join(BUILD, 'plan', 'pinnacle.json'), 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(D, f, ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+    # the Godot port reads the same records (godot/pinnacle_rock/pr_plan.gd)
+    gd = os.path.join(ROOT, 'godot', 'data', 'pinnacle_rock')
+    os.makedirs(gd, exist_ok=True)
+    with open(os.path.join(gd, 'plan.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump(D, f, ensure_ascii=False, separators=(',', ':'), sort_keys=True)
     T = D.get('town') or {}
     print('log', json.dumps(D.get('log'))[:1500]); print('errors', D.get('errors'))

@@ -12,19 +12,23 @@ const PR_LAT_DEG := -32.0
 
 # 3-Tier Mesa & Valley Elevations (`y = 0` datum shifted so valley knoll foot is `+28.0 m`)
 const VALLEY_Y := 28.0
-const MESA_RX := 330.0
-const MESA_RZ := 465.0
+const PRPlan := preload("res://pinnacle_rock/pr_plan.gd")
+# the plan's rock (settlements/pinnacle-rock/src/40-pr-layout.js PR.MESA: 1.2 km north-south by 0.8 km; the exact rims are
+# the plan's own tables, PRPlan.norm_r): these are the ellipses' half-axes, for rough bounds only
+const MESA_RX := 400.0
+const MESA_RZ := 600.0
 const MESA_TOP_Y := 250.0
 const GARDEN_CENTER := Vector2(0.0, 10.0)
-const GARDEN_RX := 156.0
-const GARDEN_RZ := 174.0
+const GARDEN_RX := 212.0
+const GARDEN_RZ := 192.0
 const GARDEN_TOP_Y := 305.0
 const HEART_CENTER := Vector2(-4.0, 10.0)
-const HEART_RX := 62.0
-const HEART_RZ := 68.0
+const HEART_RX := 76.0
+const HEART_RZ := 70.0
 const HEART_TOP_Y := 415.0
-const CAVERN_CENTER := Vector2(-132.0, -142.0)
+const CAVERN_CENTER := Vector2(-215.0, -205.0)   # PR.TOP.precinct: the Deep Root's stones
 const CAVERN_FLOOR_Y := 232.0
+const GORGE_Z0 := -730.0        # PR.GORGE's line (z = -730 + 25 sin(0.004 x))
 
 const PR_SPECIES := [
 	{"id": 0, "name": "Ironbark",    "h_min": 185.0, "h_max": 245.0, "rb_min": 13.0, "rb_max": 16.5, "crown0": 0.50, "cr_min": 92.0,  "cr_max": 120.0},
@@ -41,6 +45,19 @@ var shrine_rock: Dictionary = {}
 var deep_root_cavern: Dictionary = {}
 var south_stair: Dictionary = {}
 var garden_stairs: Array[Dictionary] = []
+var roost_climbs: Array[Dictionary] = []     # the station's climbs up each stack to its decks (PRR.plan)
+var roost_shelters: Array[Dictionary] = []   # the keepers' shelters on the decks (PRR.plan)
+
+# the fins' names (the plan's ids; English for the HUD, the Tł'aai for the carved plaques)
+const FIN_NAMES := {
+	"fin-n0": ["North Wingclaw Fin West", "Tsé-Bit'a' Náhookǫs I"], "fin-n1": ["North Wingclaw Fin East", "Tsé-Bit'a' Náhookǫs II"],
+	"fin-e0": ["East Quetzal Fin North", "K'etsaal Tsé-Íí'áh I"], "fin-e1": ["East Quetzal Fin Mid", "K'etsaal Tsé-Íí'áh II"],
+	"fin-e2": ["East Quetzal Fin South", "K'etsaal Tsé-Íí'áh III"], "fin-w0": ["West Nightwing Fin North", "Ch'osh-Bit'a' Tsé I"],
+	"fin-w1": ["West Nightwing Fin South", "Ch'osh-Bit'a' Tsé II"], "fin-ne": ["Northeast Signal Fin", "Tsé-Ha'a'aah"],
+	"fin-sw": ["Southwest Watch Fin", "Tsé-Shádi'ááh-E'e"], "fin-se": ["Southeast Caravan Fin", "Tsé-Ha'a'aah-Shá"],
+	"garden-0": ["Garden Pinnacle West Roost", "Dá'ák'eh-Tsé I"], "garden-2": ["Garden Pinnacle North Roost", "Dá'ák'eh-Tsé II"],
+	"garden-4": ["Heart Pinnacle Roost", "Ats'íís-Tsé"], "garden-7": ["Garden Pinnacle South Roost", "Dá'ák'eh-Tsé III"],
+}
 var water_ponds: Array[Dictionary] = []
 var brook_bridges: Array[Dictionary] = []
 
@@ -51,8 +68,25 @@ var town_civic_lots: Array[Dictionary] = [] # union of mesa + garden + floor civ
 var mesa_slots: Array[Dictionary] = []      # procedural double-fronted mesa houses w/ warm occupancy windows
 var garden_lots: Array[Dictionary] = []
 var rock_cut_facades: Array[Dictionary] = []
+var town_kit_lots: Array[Dictionary] = []    # every kit building the plan lays (top, Garden, floor), drawn by KratorMultikitCity
+
+# the houses the sim beds its households in, and what each kit building's keeper does
+const DWELLING_KEYS := ["br_port_girder_dwelling", "br_port_girder_house", "br_bldg_terrace_row", "br_bldg_great_house"]
+const TRADE_OF_KEY := {
+	"br_bldg_shophouse": "weaver", "br_bldg_storehouse": "saddler", "br_bldg_beetle_pen": "storehouse", "br_bldg_weaver": "weaver",
+	"br_bldg_granary": "granary", "br_bldg_mead_hall": "brewer", "br_bldg_potter": "weaver", "br_bldg_butcher": "butcher",
+	"br_bldg_bakehouse": "baker", "br_port_mavs_shrine": "priest", "br_bldg_healer": "fungus_grower", "br_bldg_chief_compound": "guard",
+	"br_bldg_tannery": "saddler", "br_bldg_smithy": "scrap_smith", "br_bldg_barracks": "guard", "br_bldg_beacon_tower": "guard",
+	"br_bldg_temple": "priest", "br_bldg_school": "weaver", "br_bldg_fungus_house": "fungus_grower", "br_bldg_raptor_stable": "saddler",
+	"br_bldg_riders_inn": "innkeeper", "br_bldg_market_hall": "storehouse", "br_bldg_toll_house": "guard", "br_bldg_beast_stage": "storehouse",
+	"br_bldg_watch_tower": "guard", "br_bldg_mill": "miller", "br_bldg_hauling_yard": "storehouse", "br_bldg_quarry": "storehouse",
+	"br_bldg_ropewalk": "fletcher",
+}
 
 var floor_terraces: Array[Dictionary] = []
+var farm_cells: Array[Dictionary] = []       # PRF.plan's field cells (corners in x, z)
+var palisade_runs: Array = []                # PRF.plan's palisade runs (Array[Vector2] each)
+var palisade_poly := PackedVector2Array()
 var floor_palisade_gates: Array[Dictionary] = []
 var floor_watch_posts: Array[Dictionary] = []
 var fair_ground: Dictionary = {}
@@ -65,28 +99,17 @@ static func ground_plane(x: float, z: float) -> float:
 	return VALLEY_Y - 0.0032 * (0.35 * x + 0.78 * z)
 
 
+## 1 on a tier's top rim, < 1 inside it: read on the plan's own rims (the KSTACKS bodies the station drew)
 static func mesa_norm_r(x: float, z: float) -> float:
-	var ang: float = atan2(z, x)
-	var lobe: float = 1.0 + 0.065 * cos(3.0 * ang - 0.5) + 0.045 * sin(5.0 * ang + 1.1)
-	var nx: float = x / (MESA_RX * lobe)
-	var nz: float = z / (MESA_RZ * lobe)
-	return sqrt(nx * nx + nz * nz)
+	return PRPlan.norm_r(PRPlan.body("mesa"), x, z)
 
 
 static func garden_norm_r(x: float, z: float) -> float:
-	var dx: float = x - GARDEN_CENTER.x
-	var dz: float = z - GARDEN_CENTER.y
-	var ang: float = atan2(dz, dx)
-	var lobe: float = 1.0 + 0.05 * cos(4.0 * ang + 0.4)
-	return sqrt(pow(dx / (GARDEN_RX * lobe), 2.0) + pow(dz / (GARDEN_RZ * lobe), 2.0))
+	return PRPlan.norm_r(PRPlan.body("garden-mesa"), x, z)
 
 
 static func heart_norm_r(x: float, z: float) -> float:
-	var dx: float = x - HEART_CENTER.x
-	var dz: float = z - HEART_CENTER.y
-	var ang: float = atan2(dz, dx)
-	var lobe: float = 1.0 + 0.07 * sin(3.0 * ang - 0.8)
-	return sqrt(pow(dx / (HEART_RX * lobe), 2.0) + pow(dz / (HEART_RZ * lobe), 2.0))
+	return PRPlan.norm_r(PRPlan.body("heart-mesa"), x, z)
 
 
 func mesa_surface_y(x: float, z: float) -> float:
@@ -117,11 +140,14 @@ func build_all() -> void:
 func _build_irrigation_stream_and_ponds() -> void:
 	# Flowing spring-fed irrigation brook emerging near the West Seep / South Spring, curving south-east
 	# around the 6-terrace farm apron and feeding the SE Dragonfly reach!
+	# The station's plan has no brook inside the palisade (its water is the spring, the paddies and the seep pond: PR.SPRING,
+	# PR.POND): this port's forest brook runs outside it, through the western pastures and past the dragonfly pond, so it
+	# never crosses a farm cell, a camp or the town's ways.
 	var ctrl: Array[Vector2] = [
-		Vector2(-1500.0, -480.0), Vector2(-1040.0, -240.0), Vector2(-620.0, -90.0),
-		Vector2(-490.0, 290.0),   Vector2(-240.0, 665.0),   Vector2(-45.0, 885.0),
-		Vector2(240.0, 1020.0),   Vector2(540.0, 1175.0),   Vector2(980.0, 1340.0),
-		Vector2(1650.0, 1520.0),  Vector2(2600.0, 1780.0),  Vector2(3550.0, 1980.0),
+		Vector2(-1500.0, -480.0), Vector2(-1090.0, -260.0), Vector2(-985.0, 280.0),
+		Vector2(-1000.0, 800.0),  Vector2(-700.0, 1340.0),  Vector2(-300.0, 1565.0),
+		Vector2(250.0, 1565.0),   Vector2(560.0, 1480.0),   Vector2(980.0, 1520.0),
+		Vector2(1650.0, 1620.0),  Vector2(2600.0, 1780.0),  Vector2(3550.0, 1980.0),
 	]
 	river_pts.clear()
 	for i: int in range(ctrl.size() - 1):
@@ -151,12 +177,12 @@ func _build_irrigation_stream_and_ponds() -> void:
 	var best_idx: int = 0
 	var best_d: float = 1e9
 	for i: int in range(river_pts.size()):
-		var d: float = river_pts[i].distance_to(Vector2(-210.0, 685.0))
+		var d: float = river_pts[i].distance_to(Vector2(-990.0, 520.0))
 		if d < best_d:
 			best_d = d
 			best_idx = i
 	cataracts = [{
-		"name": "South Spring Terrace Spillway",
+		"name": "West Pasture Spillway",
 		"tlaai": "Tsé-Tó Baa-Ch'il",
 		"x": river_pts[best_idx].x,
 		"z": river_pts[best_idx].y,
@@ -166,9 +192,9 @@ func _build_irrigation_stream_and_ponds() -> void:
 	}]
 
 	water_ponds = [
-		{"id": "south_spring", "name": "South Spring Basin", "tlaai": "Shádi'ááh Tó", "x": -185.0, "z": 660.0, "rx": 36.0, "rz": 24.0, "kind": "ground"},
-		{"id": "west_seep",    "name": "West Cliff Seep Pond", "tlaai": "E'e'aah Tsé-Tó", "x": -565.0, "z": -90.0, "rx": 58.0, "rz": 38.0, "kind": "ground"},
-		{"id": "dragonfly_pond", "name": "Dragonfly Netted Breeding Pond", "tlaai": "Tániil'áí Be'ek'id", "x": 545.0, "z": 1170.0, "rx": 34.0, "rz": 26.0, "kind": "ground"},
+		{"id": "south_spring", "name": "South Spring Basin", "tlaai": "Shádi'ááh Tó", "x": -180.0, "z": 720.0, "rx": 40.0, "rz": 26.0, "kind": "ground"},
+		{"id": "west_seep",    "name": "West Cliff Seep Pond", "tlaai": "E'e'aah Tsé-Tó", "x": -560.0, "z": -90.0, "rx": 70.0, "rz": 45.0, "kind": "ground"},
+		{"id": "dragonfly_pond", "name": "Dragonfly Netted Breeding Pond", "tlaai": "Tániil'áí Be'ek'id", "x": 560.0, "z": 1420.0, "rx": 34.0, "rz": 26.0, "kind": "ground"},
 		{"id": "deep_root_pool", "name": "Deep Root Rain Pool", "tlaai": "Kétł'óól Tó-Bił", "x": CAVERN_CENTER.x, "z": CAVERN_CENTER.y, "rx": 4.2, "rz": 4.2, "y": CAVERN_FLOOR_Y + 0.12, "kind": "cavern"},
 		{"id": "heart_pothole", "name": "Heart Slickrock Sky-Pool", "tlaai": "Tsé-Bijéí Tó", "x": -6.0, "z": 6.0, "rx": 9.5, "rz": 7.5, "y": HEART_TOP_Y + 0.08, "kind": "mesa"},
 	]
@@ -226,253 +252,213 @@ func _build_mesa_fins_spires_roosts_and_lifts() -> void:
 	mesa_spurs.clear()
 	rim_fins.clear()
 	garden_spires.clear()
+	roost_climbs.clear()
+	roost_shelters.clear()
+	var P: Dictionary = PRPlan.plan()
+	var R: Dictionary = P.get("roost", {})
 
-	# 7 Wall Buttress Spurs around Main Mesa (`18°, 58°, 128°, 168°, 205°, 238°, 318°` — leaving N & S clear for Lifts & Stair!)
-	for ang_deg: float in [18.0, 58.0, 128.0, 168.0, 205.0, 238.0, 318.0]:
-		var ar: float = deg_to_rad(ang_deg)
-		mesa_spurs.append({
-			"ang": ar,
-			"x": cos(ar) * (MESA_RX * 0.96),
-			"z": sin(ar) * (MESA_RZ * 0.96),
-			"r": _rr(48.0, 68.0),
-			"h": _rr(135.0, 195.0),
-		})
+	# THE ROCK, as the station's KSTACKS bodies (settlements/pinnacle-rock/src/45-host-stage.js): the seven spurs, the ten fins
+	# (set in from the rim where the station set them), the Garden's sixteen pinnacles and the shrine's balanced rock. Each
+	# keeps its lowest bed's half-axes and strike (rx along ry, the angle atan2(z, x)) and its top.
+	for b_v: Variant in (P.get("rock", []) as Array):
+		var b: Dictionary = b_v
+		var bid: String = str(b["id"])
+		var b0: Dictionary = (b["beds"] as Array)[0]
+		var rec := {"id": bid, "kind": str(b["kind"]), "x": float(b["x"]), "z": float(b["z"]), "y0": float(b["y0"]), "top": float(b["top"]),
+			"rx": float(b0["rx"]), "rz": float(b0["rz"]), "ry": float(b0["ry"]), "name": str(b.get("name", ""))}
+		if bid.begins_with("spur-"):
+			rec["ang"] = atan2(float(b["z"]), float(b["x"]))
+			rec["h"] = float(b["top"])
+			rec["r"] = 0.5 * (float(b0["rx"]) + float(b0["rz"]))
+			mesa_spurs.append(rec)
+		elif bid.begins_with("fin-"):
+			var names: Array = FIN_NAMES.get(bid, [bid, bid])
+			var out2 := Vector2(float(b["x"]), float(b["z"])).normalized()
+			rec["name"] = str(names[0])
+			rec["tlaai"] = str(names[1])
+			rec["y0"] = MESA_TOP_Y
+			rec["L"] = float(b0["rx"]) * 2.0
+			rec["w"] = float(b0["rz"]) * 2.0
+			rec["H"] = float(b["top"]) - MESA_TOP_Y
+			rec["wing"] = str(b["wing"]) if b.get("wing") != null else ""
+			rec["out"] = out2
+			rec["plat_id"] = -1
+			rec["deck_y"] = 0.0
+			rim_fins.append(rec)
+		elif bid.begins_with("garden-") and bid != "garden-mesa":
+			var on_heart: bool = float(b["y0"]) > GARDEN_TOP_Y + 20.0
+			rec["y0"] = HEART_TOP_Y if on_heart else GARDEN_TOP_Y
+			rec["r"] = 0.5 * (float(b0["rx"]) + float(b0["rz"]))
+			rec["H"] = float(b["top"]) - float(rec["y0"])
+			rec["has_roost_ring"] = bool(b.get("ring", false))
+			rec["ring_y"] = 0.0
+			garden_spires.append(rec)
+		elif bid == "shrine-rock":
+			rec["y0"] = MESA_TOP_Y
+			rec["r"] = 0.5 * (float(b0["rx"]) + float(b0["rz"]))
+			rec["H"] = float(b["top"]) - MESA_TOP_Y
+			rec["name"] = "Balanced Rock of the Winged Ones"
+			rec["tlaai"] = "Tsé-Dah-Azká"
+			shrine_rock = rec
 
-	# 10 Canonical Rim Fins (`PR.FINS`: 2 North Wingclaw, 3 East Quetzal, 2 West Nightwing, 3 Corner Lookouts)
-	var fin_specs: Array = [
-		["fin-n0", "North Wingclaw Fin West",  "Tsé-Bit'a' Náhookǫs I",  -58.0, -425.0, 28.0, 86.0, "wingclaw",  Vector2(0.0, -1.0)],
-		["fin-n1", "North Wingclaw Fin East",  "Tsé-Bit'a' Náhookǫs II",  58.0, -425.0, 30.0, 88.0, "wingclaw",  Vector2(0.0, -1.0)],
-		["fin-e0", "East Quetzal Fin North",   "K'etsaal Tsé-Íí'áh I",   296.0, -128.0, 28.0, 78.0, "quetzal",   Vector2(1.0, 0.0)],
-		["fin-e1", "East Quetzal Fin Mid",     "K'etsaal Tsé-Íí'áh II",  304.0,    0.0, 26.0, 68.0, "quetzal",   Vector2(1.0, 0.0)],
-		["fin-e2", "East Quetzal Fin South",   "K'etsaal Tsé-Íí'áh III", 294.0,  128.0, 28.0, 74.0, "quetzal",   Vector2(1.0, 0.0)],
-		["fin-w0", "West Nightwing Fin North", "Ch'osh-Bit'a' Tsé I",   -298.0,  -58.0, 28.0, 74.0, "nightwing", Vector2(-1.0, 0.0)],
-		["fin-w1", "West Nightwing Fin South", "Ch'osh-Bit'a' Tsé II",  -292.0,   92.0, 26.0, 64.0, "nightwing", Vector2(-1.0, 0.0)],
-		["fin-ne", "Northeast Signal Fin",     "Tsé-Ha'a'aah",           225.0, -335.0, 20.0, 52.0, "",          Vector2(0.7, -0.7).normalized()],
-		["fin-sw", "Southwest Watch Fin",      "Tsé-Shádi'ááh-E'e",     -215.0,  345.0, 20.0, 46.0, "",          Vector2(-0.7, 0.7).normalized()],
-		["fin-se", "Southeast Caravan Fin",    "Tsé-Ha'a'aah-Shá",       215.0,  345.0, 20.0, 44.0, "",          Vector2(0.7, 0.7).normalized()],
-	]
-	for fs: Array in fin_specs:
-		var fx: float = float(fs[3])
-		var fz: float = float(fs[4])
-		var fh: float = float(fs[6])
-		var wing_s: String = str(fs[7])
-		var out2: Vector2 = fs[8]
-		var pid: int = -1
-		var deck_y: float = MESA_TOP_Y + fh * 0.56
-		if wing_s != "":
-			pid = plats.size()
-			var p_rec: Dictionary = {
-				"id": pid,
-				"tree_id": -1,
-				"name": str(fs[1]),
-				"tlaai": str(fs[2]),
-				"kind": "main",
-				"tribe": wing_s,
-				"x": fx,
-				"z": fz,
-				"y": deck_y,
-				"R": 21.0,
-				"rt": 7.5,
-				"half": 21.0,
-				"inner": 7.5,
-				"sx": 1.0,
-				"sz": 1.0,
-				"yBottom": deck_y - 6.0,
-				"lobe": 0.0,
-				"phi": 0.0,
-				"levels": [{"k": 0, "y": deck_y, "H": 5.0, "Rin": 7.5, "Rout": 21.0}],
-				"nav_rings": {0: {"inner": []}},
-			}
-			plats.append(p_rec)
-			plat_by_name[str(fs[1])] = p_rec
+	# THE ROOSTS (PRR.plan, 43-pr-roosts.js): every deck a ring round its stack, its stalls, shelters, climbs and bridges
+	var plat_of: Dictionary = {}
+	for d_v: Variant in (R.get("decks", []) as Array):
+		var D: Dictionary = d_v
+		var pid: int = plats.size()
+		var inner: Array = D.get("inner", [])
+		var outer: Array = D.get("outer", [])
+		var rin_t: Array = D.get("rin", [])
+		var r_in_m := 0.0
+		for v: Variant in rin_t:
+			r_in_m += float(v)
+		r_in_m /= maxf(1.0, float(rin_t.size()))
+		var stack: String = str(D.get("stack", ""))
+		var is_main: bool = str(D.get("level", "")) == "stall"
+		var p_rec: Dictionary = {
+			"id": pid, "plan_id": str(D["id"]), "tree_id": -1, "stack": stack,
+			"name": "%s (%s)" % [str(FIN_NAMES.get(stack, [stack])[0]), str(D.get("level", ""))],
+			"tlaai": str(FIN_NAMES.get(stack, ["", stack])[1]),
+			"kind": "main" if is_main else "look",
+			"tribe": str(D.get("wing", "")) if D.get("wing") != null else "",
+			"x": float(D["x"]), "z": float(D["z"]), "y": float(D["y"]),
+			"R": r_in_m + float(D.get("W", 6.0)), "rt": r_in_m, "W": float(D.get("W", 6.0)),
+			"half": r_in_m + float(D.get("W", 6.0)), "inner_poly": inner, "outer_poly": outer, "feet": D.get("feet", []),
+			"below": str(D.get("below", "")), "sx": 1.0, "sz": 1.0, "yBottom": float(D["y"]) - 6.0, "lobe": 0.0, "phi": 0.0,
+			"levels": [{"k": 0, "y": float(D["y"]), "H": 5.0, "Rin": r_in_m, "Rout": r_in_m + float(D.get("W", 6.0))}],
+			"nav_rings": {0: {"inner": []}},
+		}
+		plats.append(p_rec)
+		plat_by_name[str(p_rec["name"])] = p_rec
+		plat_of[str(D["id"])] = pid
+		if is_main:
 			main_plats.append(p_rec)
-			# Register 6 Girder/Pinnacle-spec Flyer Stalls around the cantilevered fin roost ring!
-			for si_r: int in range(6):
-				var sa_r: float = atan2(out2.y, out2.x) + (float(si_r) - 2.5) * 0.52
-				var s_dir := Vector2(cos(sa_r), sin(sa_r))
-				roosts.append({
-					"id": roosts.size(),
-					"plat_id": pid,
-					"fin_id": str(fs[0]),
-					"tribe": wing_s,
-					"x": fx + s_dir.x * 16.5,
-					"y": deck_y,
-					"z": fz + s_dir.y * 16.5,
-					"ox": s_dir.x,
-					"oz": s_dir.y,
-					"w": 9.2,
-					"lip_l": 4.2,
-					"big": si_r == 2,
-				})
-		rim_fins.append({
-			"id": str(fs[0]),
-			"name": str(fs[1]),
-			"tlaai": str(fs[2]),
-			"x": fx,
-			"z": fz,
-			"y0": MESA_TOP_Y,
-			"L": float(fs[5]),
-			"w": 11.0,
-			"H": fh,
-			"wing": wing_s,
-			"out": out2,
-			"plat_id": pid,
-			"deck_y": deck_y,
+		else:
+			sat_plats.append(p_rec)
+	for fn: Dictionary in rim_fins:
+		var dk: String = "deck-" + str(fn["id"])
+		if plat_of.has(dk):
+			fn["plat_id"] = int(plat_of[dk])
+			fn["deck_y"] = float((plats[int(plat_of[dk])] as Dictionary)["y"])
+	for gs: Dictionary in garden_spires:
+		var dk2: String = "deck-" + str(gs["id"])
+		if plat_of.has(dk2):
+			gs["ring_y"] = float((plats[int(plat_of[dk2])] as Dictionary)["y"])
+			gs["plat_id"] = int(plat_of[dk2])
+	for r_v: Variant in (R.get("roosts", []) as Array):
+		var RS: Dictionary = r_v
+		roosts.append({
+			"id": roosts.size(), "plan_id": str(RS["id"]), "plat_id": int(plat_of.get(str(RS["plat"]), -1)),
+			"fin_id": str((plats[int(plat_of.get(str(RS["plat"]), 0))] as Dictionary)["stack"]),
+			"tribe": str(RS.get("wing", "")) if RS.get("wing") != null else "",
+			"x": float(RS["x"]), "y": float(RS["y"]), "z": float(RS["z"]), "ox": float(RS["ox"]), "oz": float(RS["oz"]),
+			"w": float(RS["w"]), "H": float(RS.get("H", 7.0)), "quad": RS.get("quad", []), "lip_l": 4.2, "big": false,
 		})
-
-	shrine_rock = {
-		"x": 142.0,
-		"z": -218.0,
-		"y0": MESA_TOP_Y,
-		"r": 9.5,
-		"H": 31.0,
-		"name": "Balanced Rock of the Winged Ones",
-		"tlaai": "Tsé-Dah-Azká",
-	}
-
-	# 16 Garden Pinnacles (`garden-0..15`: 13 ring/mid spires on Garden's Mesa + 3 central spires crowning The Heart to `+545 m`!)
-	for gi: int in range(13):
-		var ga: float = float(gi) / 13.0 * TAU + 0.22
-		var gr_dist: float = 116.0 if gi % 2 == 0 else 94.0
-		var gx: float = GARDEN_CENTER.x + cos(ga) * gr_dist
-		var gz: float = GARDEN_CENTER.y + sin(ga) * (gr_dist * 1.08)
-		var gh: float = _rr(95.0, 155.0)
-		var has_ring: bool = gi in [0, 3, 6, 9]
-		garden_spires.append({
-			"id": "garden-%d" % gi,
-			"x": gx,
-			"z": gz,
-			"y0": GARDEN_TOP_Y,
-			"r": _rr(12.5, 18.0),
-			"H": gh,
-			"has_roost_ring": has_ring,
-			"ring_y": GARDEN_TOP_Y + gh * 0.54,
-		})
-	var heart_spire_specs: Array = [
-		["garden-13",  14.0, 20.0, 15.5, 118.0],
-		["garden-14", -18.0, 18.0, 15.0, 112.0],
-		["garden-15",  -4.0, -8.0, 17.5, 130.0], # Tallest central spire reaching `415 + 130 = +545 m`!
-	]
-	for hs: Array in heart_spire_specs:
-		garden_spires.append({
-			"id": str(hs[0]),
-			"x": float(hs[1]),
-			"z": float(hs[2]),
-			"y0": HEART_TOP_Y,
-			"r": float(hs[3]),
-			"H": float(hs[4]),
-			"has_roost_ring": false,
-			"ring_y": 0.0,
-		})
-
-	# 4 Catenary Fin-to-Fin Rope Bridges (`North n0<->n1`, `East e0<->e1`, `East e1<->e2`, `West w0<->w1`)
-	var br_pairs: Array = [[0, 1], [2, 3], [3, 4], [5, 6]]
-	for bp_arr: Array in br_pairs:
-		var fa: Dictionary = rim_fins[int(bp_arr[0])]
-		var fb: Dictionary = rim_fins[int(bp_arr[1])]
-		var dv := Vector2(float(fb["x"]) - float(fa["x"]), float(fb["z"]) - float(fa["z"]))
-		var dn: Vector2 = dv.normalized()
-		var ax_b: float = float(fa["x"]) + dn.x * 18.5
-		var az_b: float = float(fa["z"]) + dn.y * 18.5
-		var bx_b: float = float(fb["x"]) - dn.x * 18.5
-		var bz_b: float = float(fb["z"]) - dn.y * 18.5
-		var blen: float = Vector2(bx_b - ax_b, bz_b - az_b).length()
+	for sh_v: Variant in (R.get("shelters", []) as Array):
+		var SH: Dictionary = sh_v
+		roost_shelters.append({"id": str(SH["id"]), "plat_id": int(plat_of.get(str(SH["deck"]), -1)), "pos": Vector3(float(SH["x"]), float(SH["y"]), float(SH["z"])),
+			"ry": float(SH["ry"]), "w": float(SH["w"]), "d": float(SH["d"])})
+	for c_v: Variant in (R.get("climbs", []) as Array):
+		var C: Dictionary = c_v
+		roost_climbs.append({"id": str(C["id"]), "plat_id": int(plat_of.get(str(C["deck"]), -1)),
+			"from_plat": int(plat_of.get(str(C["from"]), -1)), "w": float(C.get("w", 1.8)), "pts": _plan_pts3(C["pts"])})
+	for b2_v: Variant in (R.get("bridges", []) as Array):
+		var BR: Dictionary = b2_v
+		var ha: Dictionary = BR["a"]
+		var hb: Dictionary = BR["b"]
 		bridges.append({
-			"id": bridges.size(),
-			"a": {"plat_id": int(fa["plat_id"]), "x": ax_b, "y": float(fa["deck_y"]), "z": az_b},
-			"b": {"plat_id": int(fb["plat_id"]), "x": bx_b, "y": float(fb["deck_y"]), "z": bz_b},
-			"L": blen,
-			"w": 2.8,
-			"sag": maxf(1.8, blen * 0.045),
+			"id": bridges.size(), "plan_id": str(BR["id"]),
+			"a": {"plat_id": int(plat_of.get(str(ha["deck"]), -1)), "x": float(ha["x"]), "y": float(ha["y"]), "z": float(ha["z"])},
+			"b": {"plat_id": int(plat_of.get(str(hb["deck"]), -1)), "x": float(hb["x"]), "y": float(hb["y"]), "z": float(hb["z"])},
+			"L": float(BR["L"]), "w": float(BR["w"]), "sag": float(BR["sag"]),
 		})
-
 	if not plats.is_empty():
 		council_plat = plats[0]
 
-	# 4 Working Roofed & Guided-Counterweight Capstan Elevators (`[E]` Summon & Ride!):
-	#   0: North Gorge Beast Lift (`(0, -552)` — Valley Talus Stage <-> Mid Cliff Gallery <-> North Wingclaw Rim `250 m`)
-	#   1: South Nose Freight Lift (`(46, 574)` — South Fair Ground <-> Mid Cliff Landing <-> Caravan Market Rim `250 m`)
-	#   2: West Seep Nightwing Cliff Lift (`(-396, -18)` — West Seep Stage <-> Mid Cliff Gallery <-> West Nightwing Rim `250 m`)
-	#   3: Garden's Mesa Council Hoist (`(0, 214)` — Main Mesa Ring Avenue `250 m` <-> Mid Gallery `278 m` <-> Garden's Mesa `305 m`)
-	var lift_defs: Array = [
-		[0, "North Gorge Beast Lift",     "Náhookǫs Naaldlooshii-Lift",   0.0, -552.0, Vector2(0.0, -1.0), 30.0, 142.0, MESA_TOP_Y,   0, Vector3( 14.0, MESA_TOP_Y,  -440.0)],
-		[1, "South Nose Capstan Lift",    "Shádi'ááh Hééł-Lift",         46.0,  574.0, Vector2(0.0,  1.0), 29.0, 140.0, MESA_TOP_Y,   4, Vector3( 36.0, MESA_TOP_Y,   442.0)],
-		[2, "West Seep Cliff Lift",       "E'e'aah Tsé-Lift",          -396.0,  -18.0, Vector2(-1.0, 0.0), 28.5, 139.0, MESA_TOP_Y,   5, Vector3(-302.0, MESA_TOP_Y,   -6.0)],
-		[3, "Garden's Mesa Council Lift", "Dá'ák'eh-Tsé Aláahdi-Lift",    0.0,  214.0, Vector2(0.0,  1.0), MESA_TOP_Y, 277.5, GARDEN_TOP_Y, 2, Vector3( 14.0, GARDEN_TOP_Y, 162.0)],
-	]
-	for ld: Array in lift_defs:
-		var lid: int = int(ld[0])
-		var out_v: Vector2 = ld[5]
-		var ly0: float = float(ld[6])
-		var lym: float = float(ld[7])
-		var lyt: float = float(ld[8])
+	# THE LIFTS (PRR.plan's two: the beast lift down the gorge face, the capstan lift up the south nose). The car runs at the
+	# jib's tip; its foot stands on this world's drawn ground there (feed the builder the open world's ground), its head at
+	# the rim's level, and a boom carries the way from the head back over the rim to the capstan.
+	var lift_names := {"lift-north": "Náhookǫs Naaldlooshii-Lift", "lift-south": "Shádi'ááh Hééł-Lift"}
+	for l_v: Variant in (R.get("lifts", []) as Array):
+		var LF: Dictionary = l_v
+		var foot: Dictionary = LF["foot"]
+		var root_d: Dictionary = LF["root"]
+		var cap: Dictionary = LF["capstan"]
+		var fx2: float = float(foot["x"])
+		var fz2: float = float(foot["z"])
+		var out_v := Vector2(fx2 - float(root_d["x"]), fz2 - float(root_d["z"])).normalized()
+		var y0_l: float = raw_terrain_h(fx2, fz2, false)
+		var y_top: float = MESA_TOP_Y
+		var y_mid: float = 0.5 * (y0_l + y_top)
 		lifts.append({
-			"id": lid,
-			"plat_id": int(ld[9]),
-			"name": str(ld[1]),
-			"tlaai": str(ld[2]),
-			"x": float(ld[3]),
-			"z": float(ld[4]),
-			"ox": out_v.x,
-			"oz": out_v.y,
-			"a": atan2(out_v.y, out_v.x),
-			"y0": ly0,
-			"y_mid": lym,
-			"y_top": lyt,
+			"id": lifts.size(), "plan_id": str(LF["id"]), "plat_id": -1, "name": str(LF["name"]), "tlaai": str(lift_names.get(str(LF["id"]), "Tsé-Lift")),
+			"x": fx2, "z": fz2, "ox": out_v.x, "oz": out_v.y, "a": atan2(out_v.y, out_v.x),
+			"y0": y0_l, "y_mid": y_mid, "y_top": y_top,
+			"boom": Vector2(fx2, fz2).distance_to(Vector2(float(cap["x"]), float(cap["z"]))) + 6.0,
 			"stops": [
-				{"idx": 0, "y": ly0, "label": "Base Stage (%.0f m)" % ly0},
-				{"idx": 1, "y": lym, "label": "Mid Cliff Gallery (%.0f m)" % lym},
-				{"idx": 2, "y": lyt, "label": "Upper Rim Deck (%.0f m)" % lyt},
+				{"idx": 0, "y": y0_l, "label": "Base Stage (%.0f m)" % y0_l},
+				{"idx": 1, "y": y_mid, "label": "Mid Cliff Gallery (%.0f m)" % y_mid},
+				{"idx": 2, "y": y_top, "label": "Upper Rim Deck (%.0f m)" % y_top},
 			],
-			"capstan": ld[10] as Vector3,
+			"capstan": Vector3(float(cap["x"]), MESA_TOP_Y, float(cap["z"])),
 		})
 
-	# Great South Stair (`ROOST.stair`): 6-flight alternating switchback rock-cut & timber gallery stair
-	# from South Nose `(0, 462, y=250)` down the south cliff & talus to the Fair Ground `(0, 610, y=28.5)`!
-	var stair_wp: Array[Vector3] = [
-		Vector3(  0.0, MESA_TOP_Y, 458.0),
-		Vector3(-34.0, 212.0,      472.0),
-		Vector3( 28.0, 172.0,      486.0),
-		Vector3(-30.0, 132.0,      504.0),
-		Vector3( 24.0,  92.0,      528.0),
-		Vector3(-16.0,  56.0,      562.0),
-		Vector3(  0.0,  28.6,      604.0),
-	]
+	# THE STAIR (PRR.plan's: cut in the south nose, its flights and landings, the head and foot gates) and its path down the
+	# debris slope; the station's treads are kept, the foot seated on this world's ground
+	var S: Dictionary = R.get("stair", {})
+	var spts: Array[Vector3] = _plan_pts3(S.get("pts", []))
+	var gpts: Array = S.get("ground", [])
+	for g_v: Variant in gpts:
+		var g: Array = g_v
+		spts.append(Vector3(float(g[0]), raw_terrain_h(float(g[0]), float(g[2]), false), float(g[2])))
+	var stair_wp: Array[Vector3] = _thin_pts(spts, 12.0)
+	var gates: Array = S.get("gates", [])
 	south_stair = {
 		"name": "The Great South Stair",
 		"tlaai": "Tsé-Bił-Haaz'éí",
-		"w": 4.4,
+		"w": float(S.get("w", 3.0)),
+		"pts": spts,
 		"waypoints": stair_wp,
-		"gate_head": Vector3(0.0, MESA_TOP_Y, 452.0),
-		"gate_foot": Vector3(0.0, 28.6, 608.0),
+		"gate_head": Vector3(float((gates[0] as Dictionary)["x"]), MESA_TOP_Y, float((gates[0] as Dictionary)["z"])) if gates.size() > 0 else stair_wp[0],
+		"gate_foot": stair_wp[stair_wp.size() - 1],
 	}
 
-	garden_stairs = [
-		{
-			"id": "garden_south_stair",
-			"name": "Garden's Mesa South Stair",
-			"w": 3.4,
-			"bot": Vector3(-28.0, MESA_TOP_Y, 192.0),
-			"mid": Vector3(-28.0, 277.5, 181.0),
-			"top": Vector3(-28.0, GARDEN_TOP_Y, 170.0),
-		},
-		{
-			"id": "garden_east_ramp",
-			"name": "Garden's Mesa Beast Ramp",
-			"w": 4.2,
-			"bot": Vector3(166.0, MESA_TOP_Y, -36.0),
-			"mid": Vector3(158.0, 277.5, 10.0),
-			"top": Vector3(148.0, GARDEN_TOP_Y, 48.0),
-		},
-		{
-			"id": "heart_east_stair",
-			"name": "The Heart Slickrock Climb",
-			"w": 2.6,
-			"bot": Vector3(66.0, GARDEN_TOP_Y, 10.0),
-			"mid": Vector3(58.0, 360.0, -14.0),
-			"top": Vector3(48.0, HEART_TOP_Y, 6.0),
-		},
-	]
+	# THE GARDEN'S WAYS UP (PRR.plan's ascents: the Garden's stair and its beasts' ramp, the stair up the Heart)
+	garden_stairs.clear()
+	for a_v: Variant in (R.get("ascents", []) as Array):
+		var A: Dictionary = a_v
+		var apts: Array[Vector3] = _plan_pts3(A["pts"])
+		garden_stairs.append({
+			"id": str(A["id"]), "name": str(A["name"]), "kind": str(A.get("kind", "stair")), "body": str(A.get("body", "")),
+			"w": 3.4 if str(A.get("kind", "")) == "stair" else 4.2,
+			"pts": apts, "waypoints": _thin_pts(apts, 14.0),
+			"bot": apts[0], "top": apts[apts.size() - 1], "mid": apts[apts.size() / 2],
+		})
+
+
+## the station's tread lists ([x, y, z, ...] each: a tread's middle, then its riser's foot) as points
+static func _plan_pts3(pts_v: Variant) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for p_v: Variant in (pts_v as Array):
+		var p: Array = p_v
+		if p.size() >= 3:
+			out.append(Vector3(float(p[0]), float(p[1]), float(p[2])))
+	return out
+
+
+## a polyline thinned to points about `step` apart (its ends kept), for the walk graph
+static func _thin_pts(pts: Array[Vector3], step: float) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	if pts.is_empty():
+		return out
+	out.append(pts[0])
+	var acc := 0.0
+	for i: int in range(1, pts.size()):
+		acc += pts[i].distance_to(pts[i - 1])
+		if acc >= step or i == pts.size() - 1:
+			out.append(pts[i])
+			acc = 0.0
+	return out
 
 
 # ---------------------------------------------------------------------------
@@ -486,199 +472,67 @@ func _build_mesa_town_garden_and_cavern() -> void:
 	garden_lots.clear()
 	rock_cut_facades.clear()
 	town_civic_lots.clear()
-
-	# A. The Crown `(0, -268, y = 250 m)` — Round Tajug Confederacy Assembly Hall & 36 Striped Market Stalls!
-	assembly_hall = {
-		"name": "Confederacy Crown Tajug Assembly Hall",
-		"tlaai": "Tsé-Íí'áh Aláahdi-Khaan",
-		"x": 0.0,
-		"y": MESA_TOP_Y,
-		"z": -268.0,
-		"R": 16.5,
-		"rw": 13.0,
-		"doors": [0.0, PI * 0.5, PI, -PI * 0.5],
-	}
+	town_kit_lots.clear()
+	var P: Dictionary = PRPlan.plan()
 	var stall_goods: Array[String] = ["grain", "roasted_meat", "dried_fish", "glow_fungus", "fungus_ale", "silk_cloth", "leather_tack", "scrap_iron", "bone_spears", "lamp_oil"]
-	for si: int in range(34):
-		var sa: float = float(si) / 34.0 * TAU
-		if absf(sin(sa)) > 0.94 or absf(cos(sa)) > 0.94:
-			continue
-		var sr: float = 28.5 + float(si % 2) * 5.8
-		var sx: float = assembly_hall["x"] + cos(sa) * sr
-		var sz: float = assembly_hall["z"] + sin(sa) * sr
-		market_stall_defs.append({
-			"id": "pr_crown_stall_%d" % market_stall_defs.size(),
-			"pos": Vector3(sx, MESA_TOP_Y, sz),
-			"yaw": atan2(assembly_hall["x"] - sx, assembly_hall["z"] - sz),
-			"good": stall_goods[market_stall_defs.size() % stall_goods.size()],
-			"warm": market_stall_defs.size() % 2 == 0,
-		})
-	# South Gate Caravan Market `(58, 368)` (`14` stalls)
-	for ci_m: int in range(14):
-		var ca: float = float(ci_m) / 14.0 * TAU
-		var sx2: float = 58.0 + cos(ca) * 19.0
-		var sz2: float = 368.0 + sin(ca) * 15.0
-		market_stall_defs.append({
-			"id": "pr_caravan_stall_%d" % ci_m,
-			"pos": Vector3(sx2, MESA_TOP_Y, sz2),
-			"yaw": atan2(58.0 - sx2, 368.0 - sz2),
-			"good": stall_goods[(ci_m + 3) % stall_goods.size()],
-			"warm": ci_m % 2 == 1,
-		})
+	var tribes_cycle: Array[String] = ["wingclaw", "quetzal", "nightwing", "threehorn", "hardshell", "staghorn", "longcrawler", "raptor", "tiger", "mammoth", "spider", "dragonfly"]
 
-	# B. Main Mesa Civic, Wing Barracks & Trade Quarter `beast-riders.glb` Buildings
-	var civic_specs: Array = [
-		# Crown & Shrine
-		["pr_crown_market_hall",  "br_bldg_market_hall",   "storehouse",    -48.0, -268.0,  1.57],
-		["pr_winged_shrine",      "br_bldg_temple",        "priest",        116.0, -222.0, -0.65],
-		# 3 Posted Wing Complexes (`Wingclaw` N, `Quetzal` E, `Nightwing` W)
-		["pr_wingclaw_barracks",  "br_bldg_barracks",      "guard",         -36.0, -395.0,  0.00],
-		["pr_wingclaw_store",     "br_bldg_storehouse",    "saddler",        36.0, -395.0,  0.00],
-		["pr_wingclaw_tower",     "br_bldg_rookery_tower", "guard",           0.0, -412.0,  0.00],
-		["pr_quetzal_barracks",   "br_bldg_barracks",      "guard",         248.0,  -48.0, -1.57],
-		["pr_quetzal_store",      "br_bldg_storehouse",    "saddler",       248.0,   32.0, -1.57],
-		["pr_nightwing_barracks", "br_bldg_barracks",      "guard",        -248.0,   12.0,  1.57],
-		["pr_nightwing_store",    "br_bldg_storehouse",    "saddler",      -248.0,   72.0,  1.57],
-		# Lift & Stair Gate Infrastructure
-		["pr_north_beast_stage",  "br_bldg_beast_stage",   "storehouse",    -28.0, -445.0,  0.00],
-		["pr_north_watch_tower",  "br_bldg_watch_tower",   "guard",          34.0, -448.0,  0.00],
-		["pr_ne_beacon_tower",    "br_bldg_beacon_tower",  "guard",         198.0, -310.0, -0.75],
-		["pr_stair_toll_house",   "br_bldg_toll_house",    "guard",         -22.0,  432.0,  3.14],
-		["pr_south_beacon",       "br_bldg_beacon_tower",  "guard",          24.0,  436.0,  3.14],
-		["pr_caravan_market_hall","br_bldg_market_hall",   "storehouse",     58.0,  396.0,  3.14],
-		["pr_caravan_riders_inn", "br_bldg_riders_inn",    "innkeeper",      96.0,  368.0, -1.57],
-		# East Trades Quarter (`x = +178..+242, z = -160..+240`)
-		["pr_east_smithy_0",      "br_bldg_smithy",        "scrap_smith",   192.0, -118.0, -1.57],
-		["pr_east_smithy_1",      "br_bldg_smithy",        "scrap_smith",   224.0,  -92.0, -1.57],
-		["pr_east_tannery_0",     "br_bldg_tannery",       "saddler",       196.0,  -22.0, -1.57],
-		["pr_east_weaver_0",      "br_bldg_weaver",        "weaver",        196.0,   44.0, -1.57],
-		["pr_east_weaver_1",      "br_bldg_weaver",        "weaver",        228.0,   72.0, -1.57],
-		["pr_east_ropewalk",      "br_bldg_ropewalk",      "fletcher",      212.0,  118.0, -1.57],
-		["pr_east_bakehouse_0",   "br_bldg_bakehouse",     "baker",         186.0,  156.0, -1.57],
-		["pr_east_butcher_0",     "br_bldg_butcher",       "butcher",       218.0,  164.0, -1.57],
-		["pr_east_mead_hall_0",   "br_bldg_mead_hall",     "brewer",        178.0,  204.0, -0.80],
-		["pr_east_granary_0",     "br_bldg_granary",       "granary",       214.0,  212.0, -1.57],
-		["pr_east_mill_0",        "br_bldg_mill",          "miller",        236.0,  138.0, -1.57],
-		["pr_east_fungus_0",      "br_bldg_fungus_house",  "fungus_grower", 224.0, -148.0, -1.57],
-		["pr_east_potter_0",      "br_bldg_potter",        "weaver",        188.0,  -68.0, -1.57],
-		["pr_east_raptor_stable", "br_bldg_raptor_stable", "saddler",       152.0,  275.0,  3.14],
-		# West House & Civic Quarter (`x = -242..-178, z = -120..+260`)
-		["pr_west_chief_0",       "br_bldg_chief_compound","guard",        -204.0,  -86.0,  1.57],
-		["pr_west_mead_hall_0",   "br_bldg_mead_hall",     "innkeeper",    -192.0,  -28.0,  1.57],
-		["pr_west_healer_0",      "br_bldg_healer",        "fungus_grower",-218.0,   38.0,  1.57],
-		["pr_west_school_0",      "br_bldg_school",        "weaver",       -192.0,   92.0,  1.57],
-		["pr_west_granary_0",     "br_bldg_granary",       "granary",      -222.0,  148.0,  1.57],
-		["pr_west_bakehouse_0",   "br_bldg_bakehouse",     "baker",        -188.0,  196.0,  1.57],
-		["pr_west_great_house_0", "br_bldg_great_house",   "storehouse",   -156.0,  258.0,  0.45],
-		["pr_west_shophouse_0",   "br_bldg_shophouse",     "weaver",       -122.0, -214.0,  0.30],
-		["pr_east_shophouse_0",   "br_bldg_shophouse",     "saddler",        82.0, -216.0, -0.35],
-	]
-	for cs: Array in civic_specs:
-		var rec_c: Dictionary = {
-			"id": str(cs[0]),
-			"proto": str(cs[1]),
-			"trade": str(cs[2]),
-			"pos": Vector3(float(cs[3]), MESA_TOP_Y, float(cs[4])),
-			"yaw": float(cs[5]),
-			"tier": "mesa",
-		}
+	# THE TOWN ON THE TOP (PRT.plan on core/city, 54-pr-town.js): every lot the station laid, drawn from its own kit piece.
+	# The assembly hall is the one Godot-native landmark (the Girder hall's walkable round Tajug, at the hall's lot); the
+	# stalls are kit pieces with a hold each; the houses are kit pieces furnished inside (beds, hearths) for the sim.
+	for L_v: Variant in ((P.get("town", {}) as Dictionary).get("lots", []) as Array):
+		var L: Dictionary = L_v
+		if L.get("died") != null:
+			continue
+		var key: String = str(L["key"])
+		var lid: String = str(L["id"])
+		var pos := Vector3(float(L["x"]), float(L["y"]), float(L["z"]))
+		var ry: float = float(L.get("ry", 0.0))
+		if key == "br_port_girder_hall":
+			assembly_hall = {"name": "Confederacy Crown Tajug Assembly Hall", "tlaai": "Tsé-Íí'áh Aláahdi-Khaan", "id": lid,
+				"x": pos.x, "y": MESA_TOP_Y, "z": pos.z, "R": minf(18.0, float(L["w"]) * 0.45), "rw": 13.0,
+				"doors": [0.0, PI * 0.5, PI, -PI * 0.5]}
+			continue
+		town_kit_lots.append(_kit_lot(L, "town"))
+		if key == "br_port_girder_stall":
+			market_stall_defs.append({"id": "pr_stall_" + lid, "lot": lid, "pos": pos, "yaw": ry, "kit": true,
+				"good": stall_goods[market_stall_defs.size() % stall_goods.size()], "warm": market_stall_defs.size() % 2 == 0})
+			continue
+		if key in DWELLING_KEYS:
+			var fwd := Vector2(sin(ry), cos(ry))
+			mesa_slots.append({"id": "pr_home_" + lid, "lot": lid, "k": mesa_slots.size() % 6,
+				"kind": "home", "tribe": tribes_cycle[mesa_slots.size() % tribes_cycle.size()],
+				"x": pos.x, "y": pos.y, "z": pos.z, "ox": fwd.x, "oz": fwd.y, "kit": true,
+				"w": maxf(4.0, float(L["w"]) - 1.6), "d": maxf(4.0, float(L["d"]) - 1.6), "h": maxf(3.0, float(L.get("h", 4.0))),
+				"open_above": false})
+			continue
+		var rec_c: Dictionary = {"id": "pr_" + lid, "lot": lid, "proto": key, "trade": str(TRADE_OF_KEY.get(key, "storehouse")),
+			"pos": pos, "yaw": ry, "tier": "mesa", "kit": true, "name": str(L.get("name", ""))}
 		mesa_civic_lots.append(rec_c)
 		town_civic_lots.append(rec_c)
 
-	# C. Procedural Double-Fronted Mesa Residential & Craft Streets (`mesa_slots` -> warm `~2600 K` night occupancy windows + indoor beds!)
-	var tribes_cycle: Array[String] = ["wingclaw", "quetzal", "nightwing", "threehorn", "hardshell", "staghorn", "longcrawler", "raptor", "tiger", "mammoth", "spider", "dragonfly"]
-	var slot_idx: int = 0
-	for street_cfg: Array in [
-		# West Residential Lanes (`x = -232..-174`, avoiding Deep Root Cavern at `(-188, -168)`)
-		[-228.0, -60.0,  220.0,  1.0, 0.0, 9],
-		[-178.0, -45.0,  235.0, -1.0, 0.0, 9],
-		# North Crown Flanking Lanes
-		[-140.0, -332.0, -245.0, 1.0, 0.0, 4],
-		[ 140.0, -332.0, -245.0,-1.0, 0.0, 4],
-		# South Mesa Residential Terrace Lanes (`z = +235..+340`)
-		[-135.0,  238.0,  338.0, 1.0, 0.0, 5],
-		[ -75.0,  238.0,  338.0,-1.0, 0.0, 5],
-		[ 135.0,  232.0,  325.0,-1.0, 0.0, 4],
-		# East Artisan Back-Lanes
-		[ 244.0, -135.0,  195.0,-1.0, 0.0, 10],
-	]:
-		var lx_s: float = float(street_cfg[0])
-		var z_a: float = float(street_cfg[1])
-		var z_b: float = float(street_cfg[2])
-		var ox_s: float = float(street_cfg[3])
-		var oz_s: float = float(street_cfg[4])
-		var cnt_s: int = int(street_cfg[5])
-		for ki: int in range(cnt_s):
-			var u_k: float = (float(ki) + 0.5) / float(cnt_s)
-			var sz_k: float = lerpf(z_a, z_b, u_k)
-			var sx_k: float = lx_s + sin(float(slot_idx) * 1.7) * 1.8
-			# Skip if overlapping a civic building
-			var clash: bool = false
-			for cv_chk: Dictionary in mesa_civic_lots:
-				if Vector2((cv_chk["pos"] as Vector3).x - sx_k, (cv_chk["pos"] as Vector3).z - sz_k).length() < 15.5:
-					clash = true
-					break
-			if clash:
-				continue
-			var skind: String = "home"
-			if slot_idx % 9 == 3:
-				skind = "workshop"
-			elif slot_idx % 11 == 5:
-				skind = "store"
-			elif slot_idx % 13 == 7:
-				skind = "common"
-			elif slot_idx % 17 == 11:
-				skind = "shrine"
-			mesa_slots.append({
-				"id": "pr_mesa_slot_%03d" % slot_idx,
-				"k": slot_idx % 6,
-				"kind": skind,
-				"tribe": tribes_cycle[slot_idx % tribes_cycle.size()],
-				"x": sx_k,
-				"y": MESA_TOP_Y,
-				"z": sz_k,
-				"ox": ox_s,
-				"oz": oz_s,
-				"w": 8.4,
-				"d": 7.2,
-				"h": 3.8,
-				"open_above": true,
-			})
-			slot_idx += 1
-
-	# D. Garden's Mesa (`+305 m`) Clan Great-Houses, Chief Compounds & Rock-Cut Cliff Storerooms!
-	for gi_h: int in range(10):
-		var ga_h: float = float(gi_h) / 10.0 * TAU + 0.31
-		var gx_h: float = GARDEN_CENTER.x + cos(ga_h) * 86.0
-		var gz_h: float = GARDEN_CENTER.y + sin(ga_h) * 94.0
-		var gyaw: float = atan2(HEART_CENTER.x - gx_h, HEART_CENTER.y - gz_h)
-		var gproto: String = "br_bldg_chief_compound" if (gi_h % 5 == 0) else ("br_bldg_longhouse_block" if (gi_h % 3 == 1) else "br_bldg_great_house")
-		var grec: Dictionary = {
-			"id": "pr_garden_house_%d" % gi_h,
-			"proto": gproto,
-			"trade": "guard" if (gi_h % 5 == 0) else "storehouse",
-			"pos": Vector3(gx_h, GARDEN_TOP_Y, gz_h),
-			"yaw": gyaw,
-			"tier": "garden",
-		}
+	# THE GARDEN (PRG.plan, 58-pr-garden.js): its great-houses, the chiefs' compounds and the rock longhouses among the
+	# pinnacles, and the storerooms cut in its wall
+	var G: Dictionary = P.get("garden", {})
+	for H_v: Variant in (G.get("houses", []) as Array):
+		var H: Dictionary = H_v
+		var gid: String = "garden_" + str(H.get("tag", garden_lots.size()))
+		H["id"] = gid
+		town_kit_lots.append(_kit_lot(H, "garden"))
+		var grec: Dictionary = {"id": "pr_" + gid, "lot": gid, "proto": str(H["key"]), "trade": "guard" if str(H["key"]) == "br_bldg_chief_compound" else "storehouse",
+			"pos": Vector3(float(H["x"]), float(H["y"]), float(H["z"])), "yaw": float(H.get("ry", 0.0)), "tier": "garden", "kit": true}
 		garden_lots.append(grec)
 		town_civic_lots.append(grec)
+	for S_v: Variant in (G.get("stores", []) as Array):
+		var Sd: Dictionary = S_v
+		var sid: String = "store_" + str(Sd.get("tag", rock_cut_facades.size()))
+		Sd["id"] = sid
+		town_kit_lots.append(_kit_lot(Sd, "garden"))
+		rock_cut_facades.append({"id": "pr_" + sid, "lot": sid, "proto": str(Sd["key"]), "kit": true,
+			"pos": Vector3(float(Sd["x"]), float(Sd["y"]), float(Sd["z"])), "yaw": float(Sd.get("ry", 0.0))})
 
-	# 12 Rock-Cut Storerooms carved into the base of the Garden's Mesa cliff facing Main Mesa (`y = 250 m`)
-	for rf_i: int in range(12):
-		var rfa: float = float(rf_i) / 12.0 * TAU + 0.16
-		if absf(sin(rfa) - 1.0) < 0.18 or absf(cos(rfa) - 1.0) < 0.18:
-			continue # keep south stair & east ramp clear
-		var rx_f: float = GARDEN_CENTER.x + cos(rfa) * (GARDEN_RX + 1.5)
-		var rz_f: float = GARDEN_CENTER.y + sin(rfa) * (GARDEN_RZ + 1.5)
-		rock_cut_facades.append({
-			"id": "pr_rock_store_%d" % rf_i,
-			"proto": "br_bldg_rock_facade" if rf_i % 2 == 0 else "br_bldg_rock_room_front",
-			"pos": Vector3(rx_f, MESA_TOP_Y, rz_f),
-			"yaw": atan2(cos(rfa), sin(rfa)),
-		})
-
-	# E. The Deep Root Sanctuary Cavern (`(-188, -168)` — subterranean vaulted hall at `y = 232 m` under `r = 5.2 m` skylight & 12 Standing Stones!)
+	# THE DEEP ROOT (the precinct the plan keeps clear, PR.TOP.precinct (-215, -205): the town has no lot inside its stones).
+	# The station cuts it with KCAVERN from the Garden's wall; this port keeps its own walkable hall under the precinct.
 	deep_root_cavern = {
 		"name": "The Deep Root Sanctuary",
 		"tlaai": "Kétł'óól Hodílzin",
@@ -693,6 +547,18 @@ func _build_mesa_town_garden_and_cavern() -> void:
 	}
 
 
+## a plan record as a kit lot for KratorMultikitCity ("<kit>:<key>": the Girder and Mav's ports live in their towns' packs)
+static func _kit_lot(L: Dictionary, tier: String) -> Dictionary:
+	var key: String = str(L["key"])
+	var kit: String = "beast-riders"
+	if key.begins_with("br_port_girder_"):
+		kit = "girder"
+	elif key.begins_with("br_port_mavs_"):
+		kit = "mavs-refuge"
+	return {"id": str(L["id"]), "key": kit + ":" + key, "v": int(L.get("v", 0)), "x": float(L["x"]), "y": float(L["y"]), "z": float(L["z"]),
+		"ry": float(L.get("ry", 0.0)), "w": float(L.get("w", 8.0)), "d": float(L.get("d", 8.0)), "h": float(L.get("h", 6.0)), "tier": tier}
+
+
 # ---------------------------------------------------------------------------
 # 4. Palisaded 6-Terrace Floor Farm Ring, 4 Clearing Hamlets (`916` pop),
 #    Yuni Oil Enclave & All `18` Canonical Beast-Rider & Flyer Band Berths!
@@ -705,35 +571,67 @@ func _build_floor_terraces_hamlets_and_18_bands() -> void:
 	ranches.clear()
 	nomad_berths.clear()
 
-	# A. 6 Stepped Contour Agricultural Terraces on the South/SE/SW Apron (`z = 590..940, x = -390..+390`)
-	var crop_kinds: Array[String] = ["fonio", "millet", "paddy", "pigeon_pea", "gourd", "orchard"]
-	for ti: int in range(6):
-		var tz_c: float = 618.0 + float(ti) * 52.0
-		var ty_t: float = 28.2 - float(ti) * 1.15
-		floor_terraces.append({
-			"id": "terrace_%d" % ti,
-			"idx": ti,
-			"z0": tz_c - 22.0,
-			"z1": tz_c + 22.0,
-			"x0": -360.0 + float(ti) * 14.0,
-			"x1":  360.0 - float(ti) * 14.0,
-			"y": ty_t,
-			"crop": crop_kinds[ti % crop_kinds.size()],
-		})
+	# A. THE FARMS (PRF.plan, 55-pr-farms.js): the ring's 637 cells in six terraces measured out from the mesa's foot (crops,
+	# orchards, paddies by the spring, pens, gardens, farmsteads), the twelve farmhouses, the palisade's runs, gates and
+	# watch posts. Each is seated on this world's drawn ground where it is drawn (the station's ground is the scale model's).
+	var P: Dictionary = PRPlan.plan()
+	var F: Dictionary = P.get("farms_full", {})
+	farm_cells.clear()
+	for c_v: Variant in (F.get("cells", []) as Array):
+		var C: Dictionary = c_v
+		var cn: Array[Vector2] = []
+		for q_v: Variant in (C.get("corners", []) as Array):
+			cn.append(Vector2(float((q_v as Array)[0]), float((q_v as Array)[1])))
+		farm_cells.append({"id": str(C["id"]), "kind": str(C["kind"]), "crop": str(C.get("crop", "")), "terrace": int(C.get("k", 0)),
+			"x": float(C["x"]), "z": float(C["z"]), "corners": cn, "along": float(C.get("along", 0.0)), "across": float(C.get("across", 0.0))})
+	for t_i: int in range(6):
+		floor_terraces.append({"id": "terrace_%d" % t_i, "idx": t_i, "cells": farm_cells.filter(func(c: Dictionary) -> bool: return int(c["terrace"]) == t_i).size()})
+	for H_v: Variant in (F.get("houses", []) as Array):
+		var Hh: Dictionary = H_v
+		var fl: Dictionary = _kit_lot(Hh, "floor")
+		fl["seat"] = true
+		town_kit_lots.append(fl)
+	var PAL: Dictionary = F.get("palisade", {})
+	palisade_runs.clear()
+	for r_v: Variant in (PAL.get("runs", []) as Array):
+		var run: Array[Vector2] = []
+		for q2: Variant in ((r_v as Dictionary).get("pts", []) as Array):
+			run.append(Vector2(float((q2 as Array)[0]), float((q2 as Array)[1])))
+		palisade_runs.append(run)
+	var gate_tlaai := ["Tsintah Ch'é'étiin", "Náhookǫs Ch'é'étiin", "E'e'aah Ch'é'étiin", "Ha'a'aah Ch'é'étiin"]
+	for gi: int in range((PAL.get("gates", []) as Array).size()):
+		var Gt: Dictionary = (PAL["gates"] as Array)[gi]
+		Gt["id"] = "palisade_gate_%d" % gi
+		var gl: Dictionary = _kit_lot(Gt, "floor")
+		gl["seat"] = true
+		town_kit_lots.append(gl)
+		floor_palisade_gates.append({"id": "palisade_gate_%d" % gi, "name": str(Gt["name"]), "tlaai": gate_tlaai[gi % gate_tlaai.size()],
+			"x": float(Gt["x"]), "z": float(Gt["z"]), "a": float(Gt.get("ry", 0.0)), "road": bool(Gt.get("road", false))})
+	for pi_p: int in range((PAL.get("posts", []) as Array).size()):
+		var Po: Dictionary = (PAL["posts"] as Array)[pi_p]
+		Po["id"] = "palisade_post_%d" % pi_p
+		var pl: Dictionary = _kit_lot(Po, "floor")
+		pl["seat"] = true
+		town_kit_lots.append(pl)
+		floor_watch_posts.append({"id": str(Po["id"]), "pos": Vector3(float(Po["x"]), 0.0, float(Po["z"]))})
 
+	# the fair ground below the Stair (PR.FAIR)
 	fair_ground = {
 		"name": "South Stair Fair Ground",
 		"tlaai": "Nda-Na'iniihí",
-		"pos": Vector3(0.0, 28.4, 622.0),
-		"r": 34.0,
+		"pos": Vector3(0.0, 0.0, 820.0),
+		"r": 70.0,
 	}
 
-	floor_palisade_gates = [
-		{"id": "gate_forest_south", "name": "Forest Gate",      "tlaai": "Tsintah Ch'é'étiin", "x":    0.0, "z": 925.0, "a": PI * 0.5},
-		{"id": "gate_west_terrace", "name": "West Terrace Gate","tlaai": "E'e'aah Ch'é'étiin", "x": -395.0, "z": 745.0, "a": PI},
-		{"id": "gate_east_terrace", "name": "East Terrace Gate","tlaai": "Ha'a'aah Ch'é'étiin","x":  395.0, "z": 745.0, "a": 0.0},
-		{"id": "gate_nw_lift_road", "name": "NW Lift-Road Gate","tlaai": "Náhookǫs Ch'é'étiin","x": -535.0, "z":  18.0, "a": PI},
-	]
+	# the bands' grounds (PRC.plan, 56-pr-camps.js): every tent and pen the station pitched, top and floor
+	for cp_v: Variant in (P.get("camps", []) as Array):
+		var CP: Dictionary = cp_v
+		for t_v: Variant in (CP.get("tents", []) as Array):
+			var T: Dictionary = t_v
+			var tl: Dictionary = _kit_lot(T, "camp")
+			tl["seat"] = str(CP.get("ground", "")) != "upper"
+			tl["camp"] = str(CP["id"])
+			town_kit_lots.append(tl)
 
 	# B. 4 Canonical Jungle-Clearing Farming Hamlets (`4 × 229 = 916` residents from `openworld/pinnacle/plan/sites.json`)
 	var hamlet_defs: Array = [
@@ -822,7 +720,13 @@ func _build_floor_terraces_hamlets_and_18_bands() -> void:
 		["pr_band_raptor_up",     "Ridge-Raptor Upper Outriders",   "raptor",       82.0,  394.0, false, "br_ridge_raptor",           Vector3( 42.0, MESA_TOP_Y,  445.0), "inter_hub", "Coyote Canyon & Nusidi Frontier"],
 		["pr_band_tiger_up",      "Jungle-Tiger Upper Fang-Camp",   "tiger",       154.0,  308.0, false, "br_arena_tiger",            Vector3( 46.0, MESA_TOP_Y,  442.0), "rooted",    "Tsékooh Gorge Stalking Grounds"],
 	]
+	var camp_at := {}
+	for cp2_v: Variant in (P.get("camps", []) as Array):
+		camp_at[str((cp2_v as Dictionary)["tribe"]) + ":" + str((cp2_v as Dictionary)["ground"])] = Vector2(float((cp2_v as Dictionary)["x"]), float((cp2_v as Dictionary)["z"]))
 	for ubs: Array in upper_berth_specs:
+		var cu: Vector2 = camp_at.get(str(ubs[2]) + ":upper", Vector2(float(ubs[3]), float(ubs[4])))
+		ubs[3] = cu.x
+		ubs[4] = cu.y
 		nomad_berths.append({
 			"id": str(ubs[0]),
 			"name": str(ubs[1]),
@@ -849,8 +753,9 @@ func _build_floor_terraces_hamlets_and_18_bands() -> void:
 		["pr_band_dragonfly_lo",  "Dragonfly SE Netted-Pond Wing",  "dragonfly",    640.0, 1140.0, true,  "br_giant_dragonfly",      "rooted",    "South Marsh & Tsékooh Patrol"],
 	]
 	for lbs: Array in lower_berth_specs:
-		var lx_b: float = float(lbs[3])
-		var lz_b: float = float(lbs[4])
+		var cl: Vector2 = camp_at.get(str(lbs[2]) + ":lower", Vector2(float(lbs[3]), float(lbs[4])))
+		var lx_b: float = cl.x
+		var lz_b: float = cl.y
 		nomad_berths.append({
 			"id": str(lbs[0]),
 			"name": str(lbs[1]),
@@ -874,15 +779,32 @@ func _build_pads_and_roads() -> void:
 	ground_precincts.clear()
 	clan_camps.clear()
 
-	# Level the Fair Ground, 3 Cliff Lift Base Docks & 6 Floor Terraces
-	_add_flat_pad(0.0, 622.0, 48.0, 38.0, 16.0, 28.4)
-	_add_flat_pad(0.0, -552.0, 22.0, 22.0, 12.0, 30.0)
-	_add_flat_pad(46.0, 574.0, 22.0, 22.0, 12.0, 29.0)
-	_add_flat_pad(-396.0, -18.0, 22.0, 22.0, 12.0, 28.5)
-	for tr_d: Dictionary in floor_terraces:
-		var z_mid: float = 0.5 * (float(tr_d["z0"]) + float(tr_d["z1"]))
-		var x_half: float = 0.5 * (float(tr_d["x1"]) - float(tr_d["x0"]))
-		_add_flat_pad(0.0, z_mid, x_half, 24.0, 10.0, float(tr_d["y"]))
+	# Level the fair ground (PR.FAIR) and the lifts' landing stages
+	var fy: float = _add_flat_pad(0.0, 820.0, 110.0, 75.0, 24.0)
+	fair_ground["pos"] = Vector3(0.0, fy, 820.0)
+	for lf_p: Dictionary in lifts:
+		var ly: float = _add_flat_pad(float(lf_p["x"]), float(lf_p["z"]), 12.0, 12.0, 10.0)
+		lf_p["y0"] = ly
+		lf_p["y_mid"] = 0.5 * (ly + float(lf_p["y_top"]))
+		(lf_p["stops"] as Array)[0]["y"] = ly
+		(lf_p["stops"] as Array)[1]["y"] = float(lf_p["y_mid"])
+	# a level yard under each farmhouse and gate, and under each band's ground on the floor (its tents' extent)
+	for kl: Dictionary in town_kit_lots:
+		if str(kl["tier"]) == "floor":
+			_add_flat_pad(float(kl["x"]), float(kl["z"]), 0.6 * maxf(float(kl["w"]), float(kl["d"])) + 2.0, 0.6 * maxf(float(kl["w"]), float(kl["d"])) + 2.0, 8.0)
+	for cp_v: Variant in (PRPlan.plan().get("camps", []) as Array):
+		var CP: Dictionary = cp_v
+		if str(CP.get("ground", "")) == "upper":
+			continue
+		var lo := Vector2(INF, INF)
+		var hi := Vector2(-INF, -INF)
+		for t_v: Variant in (CP.get("tents", []) as Array):
+			var T: Dictionary = t_v
+			var r_t: float = 0.5 * maxf(float(T.get("w", 6.0)), float(T.get("d", 6.0))) + 3.0
+			lo = Vector2(minf(lo.x, float(T["x"]) - r_t), minf(lo.y, float(T["z"]) - r_t))
+			hi = Vector2(maxf(hi.x, float(T["x"]) + r_t), maxf(hi.y, float(T["z"]) + r_t))
+		if lo.x < hi.x:
+			_add_flat_pad(0.5 * (lo.x + hi.x), 0.5 * (lo.y + hi.y), 0.5 * (hi.x - lo.x), 0.5 * (hi.y - lo.y), 14.0)
 
 	# Level the 4 Clearing Hamlets
 	for hm: Dictionary in hamlets:
@@ -956,55 +878,71 @@ func _build_pads_and_roads() -> void:
 		"radius": 44.0,
 	}
 
-	# 3 Walkable Stream Bridges across the South Spring Irrigation Stream
+	# 3 walkable bridges where the forest road and the western and dragonfly tracks cross the brook
 	brook_bridges = [
-		_make_brook_bridge("pr_bridge_south_road", "South Forest-Gate Bridge", Vector2(20.0, 910.0), 5.2),
-		_make_brook_bridge("pr_bridge_west_seep",  "West Clearing Ford Bridge", Vector2(-520.0, 120.0), 5.0),
-		_make_brook_bridge("pr_bridge_se_pond",    "Southeast Dragonfly Bridge", Vector2(460.0, 1120.0), 5.0),
+		_make_brook_bridge("pr_bridge_south_road", "South Forest-Road Bridge", Vector2(0.0, 1565.0), 5.2),
+		_make_brook_bridge("pr_bridge_west_seep",  "West Pasture Ford Bridge", Vector2(-990.0, 520.0), 5.0),
+		_make_brook_bridge("pr_bridge_se_pond",    "Southeast Dragonfly Bridge", Vector2(700.0, 1480.0), 5.0),
 	]
-	var br_s: Dictionary = brook_bridges[0]
-	var br_w: Dictionary = brook_bridges[1]
-	var br_e: Dictionary = brook_bridges[2]
 
-	ground_trails = [
-		# 0: South Stair -> Fair Ground -> Terraces -> Forest Gate -> South Bridge -> Longcrawler Clearing & Mammoth Band
-		{"id": "road_south_main", "pts": [
-			Vector2(0.0, 608.0), Vector2(0.0, 760.0), Vector2(0.0, 925.0),
-			Vector2((br_s["a"] as Vector3).x, (br_s["a"] as Vector3).z),
-			Vector2((br_s["b"] as Vector3).x, (br_s["b"] as Vector3).z),
-			Vector2(110.0, 1090.0), Vector2(220.0, 1240.0),
-		]},
-		# 1: Mammoth & Southwest Hardshell Clearing Spur
-		{"id": "road_sw_clearing", "pts": [
-			Vector2((br_s["b"] as Vector3).x, (br_s["b"] as Vector3).z),
-			Vector2(-165.0, 1180.0), Vector2(-640.0, 1060.0), Vector2(-940.0, 1020.0),
-		]},
-		# 2: West Terrace Gate -> Longcrawler/Threehorn Pastures -> West Bridge -> Threehorn West Clearing
-		{"id": "road_west_clearing", "pts": [
-			Vector2(0.0, 622.0), Vector2(-395.0, 745.0), Vector2(-820.0, 640.0), Vector2(-860.0, 160.0),
-			Vector2((br_w["b"] as Vector3).x, (br_w["b"] as Vector3).z),
-			Vector2((br_w["a"] as Vector3).x, (br_w["a"] as Vector3).z),
-			Vector2(-1060.0, -320.0),
-		]},
-		# 3: NW Lift-Road (`West Pasture` <-> `NW Gate` <-> `West Seep Lift` <-> `North Gorge Lift` & `NW Clearing`!)
-		{"id": "road_nw_lift", "pts": [
-			Vector2(-860.0, 160.0), Vector2(-535.0, 18.0), Vector2(-396.0, -18.0),
-			Vector2(-355.0, -395.0), Vector2(0.0, -552.0),
-		]},
-		{"id": "road_nw_clearing", "pts": [
-			Vector2(-535.0, 18.0), Vector2(-740.0, -420.0), Vector2(-860.0, -740.0), Vector2(-640.0, -1080.0),
-		]},
-		# 4: East Terrace Gate -> Raptor & Tiger Pastures -> Spider Grove & SE Dragonfly Bridge
-		{"id": "road_east_pastures", "pts": [
-			Vector2(0.0, 622.0), Vector2(395.0, 745.0), Vector2(820.0, 840.0), Vector2(860.0, 360.0), Vector2(760.0, -290.0),
-		]},
-		{"id": "road_se_dragonfly", "pts": [
-			Vector2(395.0, 745.0),
-			Vector2((br_e["a"] as Vector3).x, (br_e["a"] as Vector3).z),
-			Vector2((br_e["b"] as Vector3).x, (br_e["b"] as Vector3).z),
-			Vector2(640.0, 1140.0),
-		]},
-	]
+	# THE FLOOR'S WAYS, the station's own: the Stair's path down the debris slope, the lift road to the north-west gate, the
+	# forest road (PR.ROAD) through the forest gate, the farms' tracks and the terrace way, the bands' tracks to the gates;
+	# and this port's tracks out to the region's four clearing hamlets and the Yuni seep, joined to the nearest of them
+	var P: Dictionary = PRPlan.plan()
+	var R: Dictionary = P.get("roost", {})
+	ground_trails = []
+	var stair_g: Array = []
+	for g_v: Variant in ((R.get("stair", {}) as Dictionary).get("ground", []) as Array):
+		stair_g.append(Vector2(float((g_v as Array)[0]), float((g_v as Array)[2])))
+	stair_g.append(Vector2(0.0, 820.0))
+	ground_trails.append({"id": "way_stair_path", "pts": _thin2(stair_g, 24.0)})
+	for rd_v: Variant in (R.get("roads", []) as Array):
+		var rp: Array = []
+		for q_v: Variant in ((rd_v as Dictionary).get("pts", []) as Array):
+			rp.append(Vector2(float((q_v as Array)[0]), float((q_v as Array)[2])))
+		ground_trails.append({"id": str((rd_v as Dictionary)["id"]), "pts": _thin2(rp, 24.0)})
+	ground_trails.append({"id": "road_forest", "pts": [Vector2(0.0, 820.0), Vector2(0.0, 1000.0), Vector2(0.0, 1260.0), Vector2(0.0, 1565.0), Vector2(0.0, 1730.0), Vector2(0.0, 2400.0)]})
+	for tk_v: Variant in ((P.get("farms_full", {}) as Dictionary).get("tracks", []) as Array):
+		var tp: Array = []
+		for q2_v: Variant in ((tk_v as Dictionary).get("pts", []) as Array):
+			tp.append(Vector2(float((q2_v as Array)[0]), float((q2_v as Array)[1])))
+		ground_trails.append({"id": "farm_" + str((tk_v as Dictionary).get("name", "")).validate_node_name(), "pts": _thin2(tp, 24.0)})
+	for ct_v: Variant in ((P.get("camps_full", {}) as Dictionary).get("tracks", []) as Array):
+		var cp: Array = []
+		for q3_v: Variant in ((ct_v as Dictionary).get("pts", []) as Array):
+			cp.append(Vector2(float((q3_v as Array)[0]), float((q3_v as Array)[1])))
+		ground_trails.append({"id": str((ct_v as Dictionary)["id"]), "pts": _thin2(cp, 24.0)})
+	# out to the clearings and the seep lease: from the nearest point of the station's ways, over the brook's bridges
+	var outs: Array = []
+	for hm2: Dictionary in hamlets:
+		outs.append(hm2["center"] as Vector2)
+	outs.append(Vector2((geomancer_enclave["pos"] as Vector3).x, (geomancer_enclave["pos"] as Vector3).z))
+	for o: Vector2 in outs:
+		var best := Vector2.ZERO
+		var bd := INF
+		for tr0: Dictionary in ground_trails:
+			for q4: Vector2 in (tr0["pts"] as Array):
+				var d4: float = q4.distance_to(o)
+				if d4 < bd:
+					bd = d4
+					best = q4
+		ground_trails.append({"id": "track_out_%d_%d" % [int(o.x), int(o.y)], "pts": _thin2([best, o], 40.0)})
+
+
+static func _thin2(pts: Array, step: float) -> Array:
+	var out: Array = []
+	if pts.is_empty():
+		return out
+	out.append(pts[0])
+	for i: int in range(1, pts.size()):
+		var a2: Vector2 = out[out.size() - 1]
+		var b2: Vector2 = pts[i]
+		var dd: float = a2.distance_to(b2)
+		if dd >= step or i == pts.size() - 1:
+			var n: int = maxi(1, int(ceil(dd / (step * 2.0))))
+			for k: int in range(1, n + 1):
+				out.append(a2.lerp(b2, float(k) / float(n)))
+	return out
 
 
 # ---------------------------------------------------------------------------
@@ -1018,10 +956,10 @@ func is_site_flora_keepout(x: float, z: float, pad_extra: float = 0.0) -> bool:
 	if mr < 1.34 + pad_extra * 0.003:
 		return true
 	# Floor farm ring & Fair Ground
-	if z > 575.0 - pad_extra and z < 945.0 + pad_extra and absf(x) < 405.0 + pad_extra:
+	if _in_farm_ring(x, z, pad_extra):
 		return true
 	# North Dry Gorge floor
-	var gz_n: float = -650.0 + 24.0 * sin(0.004 * x)
+	var gz_n: float = GORGE_Z0 + 25.0 * sin(0.004 * x)
 	if absf(x) < 760.0 and absf(z - gz_n) < 44.0 + pad_extra:
 		return true
 	for wp: Dictionary in water_ponds:
@@ -1031,6 +969,31 @@ func is_site_flora_keepout(x: float, z: float, pad_extra: float = 0.0) -> bool:
 			if dx_p * dx_p + dz_p * dz_p < 1.0:
 				return true
 	return false
+
+
+var _mesa_b: Dictionary = {}
+
+
+func _mesa_body() -> Dictionary:
+	if _mesa_b.is_empty():
+		_mesa_b = PRPlan.body("mesa")
+	return _mesa_b
+
+
+## inside the palisade's ring (PRF.plan: the farms, the fair ground, the Stair's foot), where no forest grows
+func _in_farm_ring(x: float, z: float, pad: float = 0.0) -> bool:
+	if palisade_poly.is_empty():
+		for run_v: Variant in palisade_runs:
+			for q: Vector2 in (run_v as Array):
+				palisade_poly.append(q)
+		if palisade_poly.size() > 2:
+			# the ring is open against the mesa's foot: close it there
+			palisade_poly.append(Vector2(0.0, 300.0))
+	if palisade_poly.size() < 3:
+		return false
+	if Geometry2D.is_point_in_polygon(Vector2(x, z), palisade_poly):
+		return true
+	return pad > 0.0 and Geometry2D.is_point_in_polygon(Vector2(x, z + pad), palisade_poly)
 
 
 func raw_terrain_h(x: float, z: float, apply_pads: bool = true) -> float:
@@ -1053,9 +1016,9 @@ func raw_terrain_h(x: float, z: float, apply_pads: bool = true) -> float:
 
 	# North Dry Gorge (`PR.GORGE` along `z(x) = -650 + 24*sin(0.004*x)`, `depth = 26 m`)
 	if absf(x) < 920.0:
-		var gz_c: float = -650.0 + 24.0 * sin(0.004 * x)
+		var gz_c: float = GORGE_Z0 + 25.0 * sin(0.004 * x)   # PR.GORGE: under the north rim
 		var gd: float = absf(z - gz_c)
-		if gd < 68.0 and Vector2(x, z + 552.0).length() > 54.0: # preserve North Lift landing stage!
+		if gd < 68.0 and Vector2(x, z + 608.0).length() > 54.0: # preserve the beast lift's landing
 			var gu: float = 1.0 - smooth01(14.0, 68.0, gd)
 			var gx_fade: float = 1.0 - smooth01(680.0, 920.0, absf(x))
 			h -= 22.0 * gu * gx_fade
@@ -1070,18 +1033,17 @@ func raw_terrain_h(x: float, z: float, apply_pads: bool = true) -> float:
 				var pu: float = 1.0 - smooth01(0.55, 1.35, pr2)
 				h -= 2.35 * pu
 
-	# Broad Natural Red-Sandstone Talus Skirt (`mr` from `1.30` inward to `0.95` rises smoothly by `+62 m`,
-	# burying the foot of the vertical sandstone cliff wall naturally with zero cake-stand overhang!
-	# Keeps N/S/W Lift Stages & South Stair foot gently graded for clean walk-up access!)
+	# THE DEBRIS APRON the station piles against the mesa's foot (the Stair's path down it, PRR.plan's stair ground): about
+	# 88 m above the plan's floor (y -8) at the foot, falling away over 145 m. In absolute height it meets this world's
+	# plain (about 25 m) some 80 m out, so the apron is the plan's own wherever it stands above the plain: the Stair's foot,
+	# both lifts' feet and the debris slope's path stand where the station planned them.
 	var mr: float = mesa_norm_r(x, z)
-	if mr < 1.32:
-		var gate_keep: float = 1.0
-		for keep_pt: Vector2 in [Vector2(0.0, -552.0), Vector2(32.0, 580.0), Vector2(-396.0, -18.0)]:
-			var kd: float = Vector2(x, z).distance_to(keep_pt)
-			if kd < 85.0:
-				gate_keep = minf(gate_keep, smooth01(36.0, 85.0, kd))
-		var talus_u: float = 1.0 - smooth01(0.92, 1.32, mr)
-		h += (58.0 * talus_u * talus_u + 3.2 * talus_u * sig2(x, z, 0.045)) * (0.12 + 0.88 * gate_keep)
+	var fd: float = PRPlan.foot_d(_mesa_body(), x, z)
+	if fd < 150.0:
+		# level at the foot's height under the rock (the cliff covers it; rising further would poke through the beds)
+		var prof: float = pow(clampf(1.0 - fd / 145.0, 0.0, 1.0), 1.25)
+		var apron_y: float = -8.0 + 88.0 * prof + 1.6 * sig2(x, z, 0.045) * clampf(prof, 0.0, 1.0)
+		h = maxf(h, apron_y)
 
 	# Deep U-shaped irrigation stream channel (`d < half + 17 m`)
 	if d < half + 17.0:
@@ -1206,122 +1168,136 @@ func _build_pinnacle_nav_graph() -> void:
 	nav_nodes.clear()
 	nav_edges.clear()
 	nav_adj.clear()
+	var P: Dictionary = PRPlan.plan()
 
-	# 1. Main Mesa Outer Ring Avenue (`r_x = 215, r_z = 320` around Garden's Mesa at `y = 250 m`) & Crown Plaza Ring!
-	var mesa_ring: Array[int] = []
-	for i: int in range(28):
-		var a: float = float(i) / 28.0 * TAU
-		mesa_ring.append(_nav_add(Vector3(cos(a) * 212.0, MESA_TOP_Y, sin(a) * 315.0), -1, 10, "mesa_avenue"))
-	for i2: int in range(mesa_ring.size()):
-		_nav_edge(mesa_ring[i2], mesa_ring[(i2 + 1) % mesa_ring.size()], "deck")
-
-	var crown_ring: Array[int] = []
-	for ci: int in range(12):
-		var ca: float = float(ci) / 12.0 * TAU
-		crown_ring.append(_nav_add(Vector3(assembly_hall["x"] + cos(ca) * 24.0, MESA_TOP_Y, assembly_hall["z"] + sin(ca) * 24.0), -1, 10, "market"))
-	for ci2: int in range(12):
-		_nav_edge(crown_ring[ci2], crown_ring[(ci2 + 1) % 12], "deck")
-	_nav_edge(crown_ring[0], _nearest_in_list(mesa_ring, Vector3(24.0, MESA_TOP_Y, -268.0)), "deck")
-	_nav_edge(crown_ring[6], _nearest_in_list(mesa_ring, Vector3(-24.0, MESA_TOP_Y, -268.0)), "deck")
-
-	var mesa_trunk: Array[int] = []
-	mesa_trunk.append_array(mesa_ring)
-	mesa_trunk.append_array(crown_ring)
-
-	# South Caravan Market Plaza `(58, 368)`
-	var n_caravan: int = _nav_add(Vector3(58.0, MESA_TOP_Y, 368.0), -1, 10, "market")
-	_nav_edge(n_caravan, _nearest_in_list(mesa_ring, Vector3(58.0, MESA_TOP_Y, 368.0)), "deck")
-	mesa_trunk.append(n_caravan)
-
-	# Connect Mesa Civic Lots & Deep Root Cavern (`portal -> spiral -> subterranean hall`)
+	# 1. THE TOP: the town's streets and squares as the station laid them (PRT.plan's ways), joined where they meet
+	var mesa_trunk: Array[int] = _nav_ways(((P.get("town", {}) as Dictionary).get("ways", []) as Array), MESA_TOP_Y, 10, "mesa_street")
+	var mesa_ring: Array[int] = mesa_trunk
+	if assembly_hall.has("x"):
+		var hp := Vector3(float(assembly_hall["x"]), MESA_TOP_Y, float(assembly_hall["z"]))
+		var hn: int = _nav_add(hp, -1, 10, "market")
+		_nav_edge(hn, _nearest_in_list(mesa_trunk, hp), "deck")
+		mesa_trunk.append(hn)
 	for cv: Dictionary in mesa_civic_lots:
 		var cp: Vector3 = cv["pos"]
 		var cn: int = _nav_add(cp, -1, 10, "civic")
 		_nav_edge(cn, _nearest_in_list(mesa_trunk, cp), "deck")
 		cv["nav_id"] = cn
+	for sl: Dictionary in mesa_slots:
+		var sp := Vector3(float(sl["x"]), float(sl["y"]), float(sl["z"]))
+		var sn: int = _nav_add(sp, -1, 10, "home")
+		_nav_edge(sn, _nearest_in_list(mesa_trunk, sp), "deck")
+		sl["nav_id"] = sn
+	for st: Dictionary in market_stall_defs:
+		var stp: Vector3 = st["pos"]
+		var stn: int = _nav_add(stp, -1, 10, "market")
+		_nav_edge(stn, _nearest_in_list(mesa_trunk, stp), "deck")
+		st["nav_id"] = stn
 
 	var n_cav_portal: int = _nav_add(deep_root_cavern["portal_pos"] as Vector3, -1, 10, "cavern_portal")
 	var n_cav_hall: int = _nav_add(deep_root_cavern["center"] as Vector3, -1, 9, "cavern_hall")
-	_nav_edge(n_cav_portal, _nearest_in_list(mesa_ring, deep_root_cavern["portal_pos"] as Vector3), "deck")
+	_nav_edge(n_cav_portal, _nearest_in_list(mesa_trunk, deep_root_cavern["portal_pos"] as Vector3), "deck")
 	_nav_edge(n_cav_portal, n_cav_hall, "stair")
 	deep_root_cavern["nav_id"] = n_cav_hall
 
-	# 2. Garden's Mesa (`+305 m`) Ring Path + 2 Stairs/Ramps + Heart Climb (`+415 m`)!
-	var garden_ring: Array[int] = []
-	for gi: int in range(16):
-		var ga: float = float(gi) / 16.0 * TAU
-		garden_ring.append(_nav_add(Vector3(GARDEN_CENTER.x + cos(ga) * 92.0, GARDEN_TOP_Y, GARDEN_CENTER.y + sin(ga) * 102.0), -1, 12, "garden_ring"))
-	for gi2: int in range(16):
-		_nav_edge(garden_ring[gi2], garden_ring[(gi2 + 1) % 16], "deck")
+	# 2. THE GARDEN'S MESA AND THE HEART: the Garden's paths (PRG.plan), its ascents (PRR.plan's stair, ramp and Heart stair)
+	var garden_ring: Array[int] = _nav_ways(((P.get("garden", {}) as Dictionary).get("ways", []) as Array), GARDEN_TOP_Y, 12, "garden_path")
 	for gl: Dictionary in garden_lots:
 		var gp_l: Vector3 = gl["pos"]
 		var gn_l: int = _nav_add(gp_l, -1, 12, "garden_house")
-		_nav_edge(gn_l, _nearest_in_list(garden_ring, gp_l), "deck")
-		gl["nav_id"] = gn_l
-
-	for gst: Dictionary in garden_stairs:
-		var nb_s: int = _nav_add(gst["bot"] as Vector3, -1, 10, "stair")
-		var nm_s: int = _nav_add(gst["mid"] as Vector3, -1, 11, "stair")
-		var nt_s: int = _nav_add(gst["top"] as Vector3, -1, 12, "stair")
-		_nav_edge(nb_s, nm_s, "stair")
-		_nav_edge(nm_s, nt_s, "stair")
-		if str(gst["id"]) == "heart_east_stair":
-			_nav_edge(nb_s, _nearest_in_list(garden_ring, gst["bot"] as Vector3), "deck")
+		if garden_ring.is_empty():
+			garden_ring.append(gn_l)
 		else:
-			_nav_edge(nb_s, _nearest_in_list(mesa_ring, gst["bot"] as Vector3), "deck")
-			_nav_edge(nt_s, _nearest_in_list(garden_ring, gst["top"] as Vector3), "deck")
+			_nav_edge(gn_l, _nearest_in_list(garden_ring, gp_l), "deck")
+		gl["nav_id"] = gn_l
+	for rf: Dictionary in rock_cut_facades:
+		var rp: Vector3 = rf["pos"]
+		var rn: int = _nav_add(rp, -1, 10, "rock_store")
+		_nav_edge(rn, _nearest_in_list(mesa_trunk, rp), "deck")
+	var heart_top: Array[int] = []
+	for gst: Dictionary in garden_stairs:
+		var wps: Array[Vector3] = gst["waypoints"]
+		var ids: Array[int] = []
+		for wi: int in range(wps.size()):
+			ids.append(_nav_add(wps[wi], -1, 11, "stair"))
+			if wi > 0:
+				_nav_edge(ids[wi - 1], ids[wi], "stair")
+		if str(gst["body"]) == "heart-mesa":
+			_nav_edge(ids[0], _nearest_in_list(garden_ring, wps[0]), "deck")
+			heart_top.append(ids[ids.size() - 1])
+		else:
+			_nav_edge(ids[0], _nearest_in_list(mesa_trunk, wps[0]), "deck")
+			_nav_edge(ids[ids.size() - 1], _nearest_in_list(garden_ring, wps[wps.size() - 1]), "deck")
 
-	# 3. 7 Wing Fin Roost Rings + Fin Stairs down to Main Mesa + 4 Catenary Rope Bridges!
-	var fin_rings: Dictionary = {}
-	for fn: Dictionary in rim_fins:
-		var pid: int = int(fn["plat_id"])
-		if pid < 0:
+	# 3. THE ROOSTS: each deck's ring (its own inner and outer edges), the climbs up each stack, the bridges between decks
+	var deck_rings: Dictionary = {}
+	for pl: Dictionary in plats:
+		var pid: int = int(pl["id"])
+		var inner: Array = pl.get("inner_poly", [])
+		var outer: Array = pl.get("outer_poly", [])
+		var ring: Array[int] = []
+		var n_s: int = 12
+		for ri: int in range(n_s):
+			var k: int = int(float(ri) / float(n_s) * float(maxi(1, inner.size())))
+			var pos := Vector3(float(pl["x"]), float(pl["y"]), float(pl["z"]))
+			if k < inner.size() and k < outer.size():
+				var a_i: Array = inner[k]
+				var a_o: Array = outer[k]
+				pos = Vector3(0.5 * (float(a_i[0]) + float(a_o[0])), float(pl["y"]), 0.5 * (float(a_i[1]) + float(a_o[1])))
+			ring.append(_nav_add(pos, pid, 14, "roost_ring"))
+		for ri2: int in range(n_s):
+			_nav_edge(ring[ri2], ring[(ri2 + 1) % n_s], "deck")
+		deck_rings[pid] = ring
+		((pl["nav_rings"] as Dictionary)[0] as Dictionary)["inner"] = ring
+	for cl: Dictionary in roost_climbs:
+		var cpts: Array[Vector3] = _thin_pts(cl["pts"] as Array[Vector3], 10.0)
+		if cpts.is_empty() or not deck_rings.has(int(cl["plat_id"])):
 			continue
-		var dy: float = float(fn["deck_y"])
-		var fx: float = float(fn["x"])
-		var fz: float = float(fn["z"])
-		var dr_ring: Array[int] = []
-		for ri: int in range(10):
-			var ra: float = float(ri) / 10.0 * TAU
-			dr_ring.append(_nav_add(Vector3(fx + cos(ra) * 14.5, dy, fz + sin(ra) * 14.5), pid, 14, "roost_ring"))
-		for ri2: int in range(10):
-			_nav_edge(dr_ring[ri2], dr_ring[(ri2 + 1) % 10], "deck")
-		var n_fin_foot: int = _nav_add(Vector3(fx * 0.88, MESA_TOP_Y, fz * 0.88), -1, 10, "fin_stair")
-		_nav_edge(n_fin_foot, _nearest_in_list(mesa_ring, Vector3(fx * 0.88, MESA_TOP_Y, fz * 0.88)), "deck")
-		_nav_edge(n_fin_foot, dr_ring[0], "stair")
-		fin_rings[pid] = dr_ring
-		((plats[pid] as Dictionary)["nav_rings"][0] as Dictionary)["inner"] = dr_ring
-
+		var cids: Array[int] = []
+		for ci: int in range(cpts.size()):
+			cids.append(_nav_add(cpts[ci], -1, 13, "climb"))
+			if ci > 0:
+				_nav_edge(cids[ci - 1], cids[ci], "stair")
+		var fp: int = int(cl["from_plat"])
+		var base: Array[int] = mesa_trunk
+		if fp >= 0 and deck_rings.has(fp):
+			base = deck_rings[fp]
+		elif cpts[0].y > HEART_TOP_Y - 3.0 and not heart_top.is_empty():
+			base = heart_top
+		elif cpts[0].y > GARDEN_TOP_Y - 3.0:
+			base = garden_ring
+		_nav_edge(cids[0], _nearest_in_list(base, cpts[0]), "deck")
+		_nav_edge(cids[cids.size() - 1], _nearest_in_list(deck_rings[int(cl["plat_id"])], cpts[cpts.size() - 1]), "deck")
 	for br: Dictionary in bridges:
 		var ha: Dictionary = br["a"]
 		var hb: Dictionary = br["b"]
-		var ring_a: Array[int] = fin_rings[int(ha["plat_id"])]
-		var ring_b: Array[int] = fin_rings[int(hb["plat_id"])]
-		var na_h: int = _nav_add(Vector3(float(ha["x"]), float(ha["y"]), float(ha["z"])), int(ha["plat_id"]), 14, "bridgehead")
-		var nb_h: int = _nav_add(Vector3(float(hb["x"]), float(hb["y"]), float(hb["z"])), int(hb["plat_id"]), 14, "bridgehead")
-		var n_mid: int = _nav_add(Vector3(0.5 * (float(ha["x"]) + float(hb["x"])), bridge_y(br, 0.5), 0.5 * (float(ha["z"]) + float(hb["z"]))), -1, 14, "bridge")
-		_nav_edge(na_h, _nearest_in_list(ring_a, Vector3(float(ha["x"]), float(ha["y"]), float(ha["z"]))), "deck")
-		_nav_edge(nb_h, _nearest_in_list(ring_b, Vector3(float(hb["x"]), float(hb["y"]), float(hb["z"]))), "deck")
+		if not deck_rings.has(int(ha["plat_id"])) or not deck_rings.has(int(hb["plat_id"])):
+			continue
+		var pa := Vector3(float(ha["x"]), float(ha["y"]), float(ha["z"]))
+		var pb := Vector3(float(hb["x"]), float(hb["y"]), float(hb["z"]))
+		var na_h: int = _nav_add(pa, int(ha["plat_id"]), 14, "bridgehead")
+		var nb_h: int = _nav_add(pb, int(hb["plat_id"]), 14, "bridgehead")
+		var n_mid: int = _nav_add(Vector3(0.5 * (pa.x + pb.x), bridge_y(br, 0.5), 0.5 * (pa.z + pb.z)), -1, 14, "bridge")
+		_nav_edge(na_h, _nearest_in_list(deck_rings[int(ha["plat_id"])], pa), "deck")
+		_nav_edge(nb_h, _nearest_in_list(deck_rings[int(hb["plat_id"])], pb), "deck")
 		_nav_edge(na_h, n_mid, "bridge")
 		_nav_edge(n_mid, nb_h, "bridge")
 
-	# 4. Great South Stair (`Mesa Rim <-> Fair Ground`) + Valley Road Network + 4 Capstan Lifts!
+	# 4. THE STAIR, the floor's ways and the two lifts
 	var wp_arr: Array = south_stair["waypoints"]
 	var stair_ids: Array[int] = []
-	for wi: int in range(wp_arr.size()):
-		var swp: Vector3 = wp_arr[wi]
-		stair_ids.append(_nav_add(swp, -1, 10 - wi, "south_stair"))
-		if wi > 0:
-			_nav_edge(stair_ids[wi - 1], stair_ids[wi], "stair")
-	_nav_edge(stair_ids[0], _nearest_in_list(mesa_ring, wp_arr[0] as Vector3), "deck")
+	for wi2: int in range(wp_arr.size()):
+		stair_ids.append(_nav_add(wp_arr[wi2] as Vector3, -1, 10, "south_stair"))
+		if wi2 > 0:
+			_nav_edge(stair_ids[wi2 - 1], stair_ids[wi2], "stair")
+	_nav_edge(stair_ids[0], _nearest_in_list(mesa_trunk, wp_arr[0] as Vector3), "deck")
 	var n_fair: int = stair_ids[stair_ids.size() - 1]
-
 	var valley_nodes: Array[int] = [n_fair]
 	for tr_d: Dictionary in ground_trails:
 		var pts: Array = tr_d["pts"]
 		var prev_v: int = -1
-		for pi_v: int in range(pts.size()):
-			var p2: Vector2 = pts[pi_v]
+		for p_v: Variant in pts:
+			var p2: Vector2 = p_v
 			var py: float = terrain_h(p2.x, p2.y)
 			for bbr: Dictionary in brook_bridges:
 				for end_k: String in ["a", "b"]:
@@ -1336,46 +1312,32 @@ func _build_pinnacle_nav_graph() -> void:
 					break
 			if existing < 0:
 				existing = _nav_add(Vector3(p2.x, py, p2.y), -1, 0, "country_road")
+				if prev_v < 0 and valley_nodes.size() > 0:
+					_nav_edge(existing, _nearest_in_list(valley_nodes, Vector3(p2.x, py, p2.y)), "ground")
 				valley_nodes.append(existing)
 			if prev_v >= 0 and prev_v != existing:
 				_nav_edge(prev_v, existing, "ground")
 			prev_v = existing
-
-	# Connect 6 Floor Terraces to Fair Ground / South Road
-	for tr_f: Dictionary in floor_terraces:
-		var z_m: float = 0.5 * (float(tr_f["z0"]) + float(tr_f["z1"]))
-		for sx_t: float in [-180.0, 0.0, 180.0]:
-			var tn: int = _nav_add(Vector3(sx_t, float(tr_f["y"]), z_m), -1, 0, "terrace")
-			_nav_edge(tn, _nearest_in_list(valley_nodes, Vector3(sx_t, float(tr_f["y"]), z_m)), "ground")
-			valley_nodes.append(tn)
-
-	# Connect all 4 Working Capstan Lifts (`valley/mesa <-> upper rim`)
 	for lf_d: Dictionary in lifts:
 		var lbx := Vector3(float(lf_d["x"]), float(lf_d["y0"]), float(lf_d["z"]))
 		var ltx := Vector3(float(lf_d["x"]), float(lf_d["y_top"]), float(lf_d["z"]))
 		var n_lb: int = _nav_add(lbx, -1, 0, "liftfoot")
 		var n_lt: int = _nav_add(ltx, int(lf_d["plat_id"]), 10, "lifthead")
 		_nav_edge(n_lb, n_lt, "lift")
-		if int(lf_d["id"]) == 3:
-			_nav_edge(n_lb, _nearest_in_list(mesa_ring, lbx), "deck")
-			_nav_edge(n_lt, _nearest_in_list(garden_ring, ltx), "deck")
-		else:
-			_nav_edge(n_lb, _nearest_in_list(valley_nodes, lbx), "ground")
-			_nav_edge(n_lt, _nearest_in_list(mesa_ring, ltx), "deck")
-			valley_nodes.append(n_lb)
+		_nav_edge(n_lb, _nearest_in_list(valley_nodes, lbx), "ground")
+		_nav_edge(n_lt, _nearest_in_list(mesa_trunk, ltx), "deck")
+		valley_nodes.append(n_lb)
 		lf_d["nav_bot_id"] = n_lb
 		lf_d["nav_top_id"] = n_lt
 
-	# Connect 4 Clearing Hamlets, Yuni Enclave, and all 18 Nomad/Flyer Berths!
+	# 5. The clearings, the seep lease and the eighteen bands' grounds
 	for hm: Dictionary in hamlets:
-		var hp: Vector3 = hm["pos"]
-		var hn: int = _nav_add(hp, -1, -2, "hamlet")
-		_nav_edge(hn, _nearest_in_list(valley_nodes, hp), "ground")
-		hm["nav_id"] = hn
-
+		var hp2: Vector3 = hm["pos"]
+		var hn2: int = _nav_add(hp2, -1, -2, "hamlet")
+		_nav_edge(hn2, _nearest_in_list(valley_nodes, hp2), "ground")
+		hm["nav_id"] = hn2
 	var yn: int = _nav_add(geomancer_enclave["pos"] as Vector3, -1, -2, "enclave")
 	_nav_edge(yn, _nearest_in_list(valley_nodes, geomancer_enclave["pos"] as Vector3), "ground")
-
 	for nb: Dictionary in nomad_berths:
 		var np_b: Vector3 = nb["pos"]
 		var nbn: int = _nav_add(np_b, -1, 10 if str(nb["tier"]) == "upper" else -2, "nomad_berth")
@@ -1385,7 +1347,7 @@ func _build_pinnacle_nav_graph() -> void:
 			_nav_edge(nbn, _nearest_in_list(valley_nodes, np_b), "ground")
 		nb["nav_id"] = nbn
 
-	# BFS Connectivity Audit across 100% of `nav_nodes`!
+	# BFS: every node reached from the first
 	var visited := PackedByteArray()
 	visited.resize(nav_nodes.size())
 	var q: Array[int] = [0]
@@ -1405,6 +1367,71 @@ func _build_pinnacle_nav_graph() -> void:
 	nav_reachable_count = reach
 
 
+## a set of the station's ways (polylines of [x, z]) as walk nodes on a level top: nodes about 12 m apart, one node where
+## ways meet (within 4 m), each way's nodes chained; returns the nodes, and joins any piece left apart to the largest
+func _nav_ways(ways: Array, y: float, lvl: int, tag: String) -> Array[int]:
+	var out: Array[int] = []
+	var grid := {}
+	var piece_of := {}
+	for w_v: Variant in ways:
+		var pts: Array = (w_v as Dictionary).get("pts", [])
+		var prev := -1
+		var acc := 0.0
+		for i: int in range(pts.size()):
+			var q: Array = pts[i]
+			var p := Vector2(float(q[0]), float(q[1]))
+			if i > 0:
+				var qp: Array = pts[i - 1]
+				acc += p.distance_to(Vector2(float(qp[0]), float(qp[1])))
+			if i > 0 and i < pts.size() - 1 and acc < 12.0:
+				continue
+			acc = 0.0
+			var key := Vector2i(int(floor(p.x / 4.0)), int(floor(p.y / 4.0)))
+			var nid: int = int(grid.get(key, -1))
+			if nid < 0:
+				nid = _nav_add(Vector3(p.x, y, p.y), -1, lvl, tag)
+				for dx: int in range(-1, 2):
+					for dz: int in range(-1, 2):
+						var k2 := Vector2i(key.x + dx, key.y + dz)
+						if not grid.has(k2):
+							grid[k2] = nid
+				out.append(nid)
+			if prev >= 0 and prev != nid:
+				_nav_edge(prev, nid, "deck")
+			prev = nid
+	# join pieces: any node with no way to the first node is tied to its nearest reached neighbour
+	if out.size() > 1:
+		var seen := {out[0]: true}
+		var stack: Array[int] = [out[0]]
+		while not stack.is_empty():
+			var u: int = stack.pop_back()
+			for eid_v: Variant in nav_adj[u]:
+				var ed: Dictionary = nav_edges[int(eid_v)]
+				var v: int = int(ed["b"]) if int(ed["a"]) == u else int(ed["a"])
+				if not seen.has(v):
+					seen[v] = true
+					stack.append(v)
+		for nid2: int in out:
+			if seen.has(nid2):
+				continue
+			var reached: Array[int] = []
+			for k3: Variant in seen:
+				reached.append(int(k3))
+			var nn: int = _nearest_in_list(reached, (nav_nodes[nid2] as Dictionary)["pos"] as Vector3)
+			_nav_edge(nid2, nn, "deck")
+			var st2: Array[int] = [nid2]
+			seen[nid2] = true
+			while not st2.is_empty():
+				var u2: int = st2.pop_back()
+				for eid2: Variant in nav_adj[u2]:
+					var ed2: Dictionary = nav_edges[int(eid2)]
+					var v2: int = int(ed2["b"]) if int(ed2["a"]) == u2 else int(ed2["a"])
+					if not seen.has(v2):
+						seen[v2] = true
+						st2.append(v2)
+	return out
+
+
 func _nearest_in_list(ids: Array[int], target: Vector3) -> int:
 	var best: int = -1
 	var bd2: float = 1e18
@@ -1414,3 +1441,52 @@ func _nearest_in_list(ids: Array[int], target: Vector3) -> int:
 			bd2 = d2
 			best = nid
 	return best
+
+
+## core/quest's resolver for this place (KQuestHooks): a hook's reference by the plan's ids to a point in this world.
+## Points on the top, the Garden and the decks are the plan's; points on the floor are seated on this world's ground.
+func quest_at(at: Dictionary) -> Variant:
+	var P: Dictionary = PRPlan.plan()
+	var e: Variant = null
+	var on_floor := false
+	if at.has("lot"):
+		e = _q_find((P.get("town", {}) as Dictionary).get("lots"), "id", str(at["lot"]))
+	elif at.has("deck"):
+		e = _q_find((P.get("roost", {}) as Dictionary).get("decks"), "id", str(at["deck"]))
+	elif at.has("house"):
+		e = _q_find((P.get("garden", {}) as Dictionary).get("houses"), "tag", str(at["house"]))
+	elif at.has("body"):
+		e = _q_find(P.get("rock"), "id", str(at["body"]))
+		if e != null:
+			return Vector3(float(e["x"]), float(e["top"]), float(e["z"]))
+	elif at.has("camp"):
+		e = _q_find(P.get("camps"), "id", str(at["camp"]))
+		on_floor = e != null and str((e as Dictionary).get("ground", "")) != "upper"
+		if e != null and not on_floor:
+			return Vector3(float(e["x"]), MESA_TOP_Y, float(e["z"]))
+	elif at.has("farm"):
+		var farms: Dictionary = P.get("farms", {})
+		e = _q_find(farms.get("houses"), "id", str(at["farm"]))
+		if e == null:
+			e = _q_find(farms.get("fields"), "id", str(at["farm"]))
+		on_floor = true
+	elif at.has("lift"):
+		var lf: Variant = _q_find((P.get("roost", {}) as Dictionary).get("lifts"), "id", str(at["lift"]))
+		if lf == null:
+			return null
+		on_floor = str(at.get("end", "top")) == "foot"
+		e = (lf as Dictionary).get("foot") if on_floor else (lf as Dictionary).get("capstan")
+	if not (e is Dictionary):
+		return null
+	var x: float = float(e["x"])
+	var z: float = float(e["z"])
+	return Vector3(x, terrain_h(x, z) if on_floor else float((e as Dictionary).get("y", MESA_TOP_Y)), z)
+
+
+static func _q_find(arr: Variant, key: String, v: String) -> Variant:
+	if not (arr is Array):
+		return null
+	for e: Variant in arr:
+		if e is Dictionary and str((e as Dictionary).get(key, "")) == v:
+			return e
+	return null
