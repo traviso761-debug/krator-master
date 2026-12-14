@@ -1,7 +1,7 @@
 # Fellgang raider bands and Wildcat's Pack (BF-08): the plan (proposal, 2026-12-14)
 
 **Status: FB0-FB5 built 2026-12-14** (the owner: "agree with defaults, commence build"; all fourteen defaults taken). See
-section 0. Not done: FB6 (Godot) and Skalphorn's pin on the scale model.
+section 0. Not done: FB6 (Godot); Skalphorn is not a settlement pin on the scale model (its site and both gorges are probed and recorded in the band records instead).
 
 ## 0. As built
 
@@ -15,7 +15,10 @@ section 0. Not done: FB6 (Godot) and Skalphorn's pin on the scale model.
 - Sub-camps (2026-12-14, the owner: "continue"): `KCAMP.fellBand.subCamp(band, leg, o)` pitches a leg with the band's row
   through `KCAMP.outlawCamp` (hidden from its road, two lookouts) and sets the token's post by the road. The sheet draws all
   seven legs on stand-in tiles east of the rows (x 1150 and 1400, a ridge between camp and road, each pitch dug level);
-  `subcamps-drawn` checks them. The leader's shelter `fg-halt-chief` has no def yet and is drawn as a bender.
+  `subcamps-drawn` checks them.
+- Sites probed on scale model 5.1 (2026-12-14): the Neck at 391,1472 (~2,800 m; the gorge climbs from 1,110 m at the Hall
+  to 3,390 m under Skalphorn at 403,1472), the Notch at 376,1515 (a 1,970-2,030 m floor, the east wall 4,000-4,800 m).
+  Skalphorn's model height is 3,390 m against the scope's 3,520 m. The sheet still draws both gorges as stand-ins. The leader's shelter `fg-halt-chief` has no def yet and is drawn as a bender.
 - Docs: BF-08 row and new BF-08b/c rows, Wildcat 1,145 in both scopes, `LORE.md` 6.1.
 
 The owner asked (2026-12-14): "let's scope the wildcat's pack and raider

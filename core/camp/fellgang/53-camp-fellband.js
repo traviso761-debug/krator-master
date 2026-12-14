@@ -109,14 +109,14 @@
       beasts: {pack: 'pack beasts', sledge: 'sledge dogs'}, riders: false
     },
     'fb-skalphorn': {
-      id: 'fb-skalphorn', faction: 'BF-08b', name: 'the Hornbairns', pueblo: {name: 'Skalphorn', px: [405, 1471], m: 3520, pop: 650, pinned: false},
+      id: 'fb-skalphorn', faction: 'BF-08b', name: 'the Hornbairns', pueblo: {name: 'Skalphorn', px: [405, 1471], m: 3520, pop: 650, pinned: false, probed: 3390},
       title: 't\'Skalphorn',
       bigun: {name: 'Hwyl Bonesinger', blood: 'Kimr', deeds: [27, 24], note: 'a singer of the Tellings; the great houses pay the band in ivory to keep their dead\'s road'},
       kimr: 0.7, warShare: 0.12,
       code: {sign: {id: 'never-rob-the-dead', say: 'never rob the dead\'s road'}},
       token: {id: 'ivory-ring', name: 'the Ivory Ring', what: 'a ring cut from mammoth ivory, worn on a thong', v: 1},
-      fellfire: {name: 'the Neck', px: [390, 1472], m: 2600, form: 'canyon', site: {form: 'canyon', x: 0, z: 0, axis: [1, 0], length: 260, width: 40, wind: [-1, 0]},
-                 note: 'the gorge from the Hall of Heroes up to Skalphorn\'s shelf; every funeral party passes it'},
+      fellfire: {name: 'the Neck', px: [391, 1472], m: 2800, form: 'canyon', site: {form: 'canyon', x: 0, z: 0, axis: [1, 0], length: 260, width: 40, wind: [-1, 0]},
+                 note: 'the gorge from the Hall of Heroes up to Skalphorn\'s shelf; every funeral party passes it. Probed on scale model 5.1 (2026-12-14): the floor climbs east from 1,110 m at the Hall (376,1472) to 3,390 m under Skalphorn (403,1472), walls 4,700-6,400 m north and 3,000-3,800 m south; the fell-fire at 2,800 m'},
       subs: [
         {id: 'hall-road', road: 'kimr.hall.road', px: [384, 1472], season: 'all', does: 'keeps the dead\'s road; kills grave robbers for the great houses\' ivory'},
         {id: 'kopa-rim', road: 'wr.rim.kopa', px: [410, 1466], season: 'summer', does: 'raids the rim\'s traders and the other bands\' hunters'}],
@@ -132,7 +132,7 @@
       code: {sign: {id: 'never-take-the-last-beast', say: 'never take the last beast'}},
       token: {id: 'horn-tip', name: 'the Notched Horn', what: 'a horn tip notched for each beast the drove may pass', v: 2},
       fellfire: {name: 'the Notch', px: [376, 1515], m: 2000, form: 'canyon', site: {form: 'canyon', x: 0, z: 0, axis: [0, 1], length: 240, width: 44, wind: [0.2, 0.98]},
-                 note: 'the saddle\'s notch behind the obsidian and carapace barricade'},
+                 note: 'the saddle\'s notch behind the obsidian and carapace barricade. Probed on scale model 5.1 (2026-12-14): a floor of 1,970-2,030 m from 368 to 380 px along y 1514-1520, the east wall 4,000-4,800 m from 380 px'},
       subs: [
         {id: 'herd-trail', road: 'kimr.herd.k2', px: [340, 1514], season: 'winter', does: 'lifts Kimr herds on the winter trails toward Tawn Shwfl'},
         {id: 'sunstep-drove', road: 'wr.drove.sunstep', px: [470, 1474], season: 'winter', does: 'drives the herds to the Sunstep Bench for grain and melinbru'}],
