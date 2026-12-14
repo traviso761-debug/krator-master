@@ -54,6 +54,18 @@ TEMPLES = ['77a-xa-statue-cast.js', '77b-xa-shrines.js', '88v-xt-orders.js', '88
            '88wd-xt-temple-lights.js', '88we-xt-order-houses.js', '88x-xt-temple-parts.js', '88xb-xt-temples.js', '88xc-xt-temple-hall-draw.js']
 
 
+# The guild halls and mercenary halls (core/modhouse/PLAN-GUILD-AND-MERCENARY-HALLS.md H5), opt-in (halls=True, for the Godot
+# pack 'xanadu-halls': tools/kit_pack.py): the temples' files they draw through (the matt wash, the flat roof: 88x, 88xc), core/hall
+# (KHALL, under its page names), the kit's spec and drawer (88za, 88zc), as build.py --halls lists them. The pieces stay a host's
+HALLS = ['88za-xh-hall-record.js', '88zc-xh-hall-draw.js']
+HALLS_CORE = {'11-core-hall.js': '10-core-hall.js', '12-core-hall-plan.js': '20-core-hall-plan.js', '13-core-hall-layout.js': '30-core-hall-layout.js',
+              '14-core-hall-spec.js': '40-core-hall-spec.js'}
+HALLS_BIND = 'var KHALL = XAK_WIN.KHALL;' + NL
+# a halls menu entry's options (its kind, trade or tradition, rank, cut, seed and the page's v) reach the def's build; only those it names
+HALLS_PLACE_OLD = '{ y: 0, v: v | 0, drop: o.drop || 0, footC: o.footC, rotor: o.rotor }'
+HALLS_PLACE_NEW = ('Object.assign({ y: 0, v: v | 0, drop: o.drop || 0, footC: o.footC, rotor: o.rotor }, (function () { var r = {}; ["kind", "trade", "rank", "tradition", "bourse", "masters", "atm", "cut", "seed", "reuse", "v"]'
+                   '.forEach(function (k) { if (o[k] != null) r[k] = o[k]; }); return r; })())')
+
 # The Atitlan block houses (ATITLAN.md, 2026-12-08), opt-in (atitlan=True, for the Godot pack 'xanadu-atitlan': tools/kit_pack.py)
 ATITLAN = ['88oa-xat-mat.js', '88ob-xat-record.js', '88oc-xat-parts.js', '88od-xat-houses.js']
 
@@ -65,7 +77,7 @@ TEMPLES_PLACE_OLD = 'footC: o.footC, rotor: o.rotor }'
 TEMPLES_PLACE_NEW = 'footC: o.footC, rotor: o.rotor, lit: o.lit, open: o.open }'
 
 
-def files(scrap=False, qiblai=False, modular=False, temples=False, atitlan=False, garden=False):
+def files(scrap=False, qiblai=False, modular=False, temples=False, atitlan=False, garden=False, halls=False):
     """The kit's fragments and what they draw through, in filename order: the Ancients core from kits/ancients/src, the
     Vernacular's materials and helpers from kits/iziz-vernacular, core/materials (until 2026-11-03 the first two were
     Xanadu's byte-identical copies in settlements/xanadu/src)."""
@@ -78,6 +90,10 @@ def files(scrap=False, qiblai=False, modular=False, temples=False, atitlan=False
         names['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
     if qiblai:   # the Qiblai kit's buildings (QIBLAI above), read in place
         names.update({f: os.path.join(QIBLAI_DIR, f) for f in QIBLAI})
+    if halls:   # the halls draw through the temples' parts (HALLS above)
+        temples = True
+        names.update({f: os.path.join(HERE, 'extra', f) for f in HALLS})
+        names.update({f: os.path.join(ROOT, 'core', 'hall', cf) for f, cf in HALLS_CORE.items()})
     if temples:
         names['08-core-rand.js'] = os.path.join(ROOT, 'core', 'rand', '08-core-rand.js')
         names['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
@@ -219,22 +235,22 @@ QIBLAI_BIND_NEW = ("var b = K.bindMat('xanadu', MAT, { tile: K.ANCIENT_TILES });
 HOLLOW_EXTRA = os.path.join(HERE, 'extra', '89yh-xak-hollow.js')
 
 
-def bundle(key='XAK', scrap=False, qiblai=False, hollow=False, modular=False, temples=False, atitlan=False, garden=False):
+def bundle(key='XAK', scrap=False, qiblai=False, hollow=False, modular=False, temples=False, atitlan=False, garden=False, halls=False):
     """scrap=True adds Scrap Xanadu (kits/xanadu/PLAN-SCRAP.md: the xa_scrap_* defs) and core/rand (its KRAND lands on the
     kit's shadow window and is bound as the kit's own, as core/door's are). qiblai=True adds the Qiblai kit's buildings
     (QIBLAI above): XAK.dims lists the qb_* defs too, and XAK.bind binds the page's 'qiblai' pack where it registered one.
     hollow=True builds every def that has an interior set item with hollow walls round its rooms (HOLLOW_EXTRA above).
     modular=True adds the modular houses (core/modhouse, the kit's or Qiblai's mod records and parts, core/rand and the
     Vernacular's hollow bodies: PLAN-MODULAR-HOUSES.md). temples=True adds the modular temples and the grand chapels (TEMPLES
-    above). atitlan=True adds the Atitlan block houses (ATITLAN above). garden=True adds 88m/88n garden & shrine tiles."""
-    fs = files(scrap, qiblai, modular=modular, temples=temples, atitlan=atitlan, garden=garden)
+    above). halls=True adds the guild and mercenary halls with the temples' files they draw through (HALLS above). atitlan=True adds the Atitlan block houses (ATITLAN above). garden=True adds 88m/88n garden & shrine tiles."""
+    fs = files(scrap, qiblai, modular=modular, temples=temples, atitlan=atitlan, garden=garden, halls=halls)
     if hollow:
         import xanadu as kxa
         vsrc = os.path.join(ROOT, 'kits', 'iziz-vernacular', 'src')
         have = set(os.path.basename(f) for f in fs)
         fs = sorted(fs + [os.path.join(vsrc, f) for f in kxa.HOLLOW_VERN if f not in have], key=os.path.basename) + [HOLLOW_EXTRA]
     body = ''.join('/* ---- %s ---- */%s%s%s;%s' % (rel(f), NL, rd(f), NL, NL) + (DOOR_BIND if f.endswith('20-core-glass.js') else '')
-                   + (RAND_BIND if f.endswith('08-core-rand.js') else '') for f in fs)
+                   + (RAND_BIND if f.endswith('08-core-rand.js') else '') + (HALLS_BIND if halls and f.endswith(os.path.join('hall', '10-core-hall.js')) else '') for f in fs)
     if hollow:
         ix_sets = ['xanadu', 'xanadu-lake']
         if qiblai:
@@ -245,11 +261,14 @@ def bundle(key='XAK', scrap=False, qiblai=False, hollow=False, modular=False, te
         body = '/* ---- kits/interiors (kit_bundle.py) ---- */' + NL + ix + NL + body
         fs = [os.path.join(ROOT, 'kits', 'interiors', 'kit_bundle.py')] + fs
     tail = TAIL
-    if scrap or modular or temples or atitlan:
+    if scrap or modular or temples or atitlan or halls:
         body = 'var KRAND;' + NL + body
     if scrap:
         assert SCRAP_LOCK_OLD in tail, 'kit_bundle: the proto door line moved; update SCRAP_LOCK_OLD'
         tail = SCRAP_TAIL_HEAD + tail.replace(SCRAP_LOCK_OLD, SCRAP_LOCK_NEW)
+    if halls:
+        assert HALLS_PLACE_OLD in tail, 'kit_bundle: the proto place line moved; update HALLS_PLACE_OLD'
+        tail = tail.replace(HALLS_PLACE_OLD, HALLS_PLACE_NEW)
     if temples:   # XAK.proto(key, v, {lit: true}) reaches the hall's builder (88xc: the host lights the hall itself)
         assert TEMPLES_PLACE_OLD in tail, 'kit_bundle: the proto place line moved; update TEMPLES_PLACE_OLD'
         tail = tail.replace(TEMPLES_PLACE_OLD, TEMPLES_PLACE_NEW)
