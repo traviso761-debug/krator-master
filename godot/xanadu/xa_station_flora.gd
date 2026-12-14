@@ -54,6 +54,40 @@ static func _pad(fol: Dictionary, p: Vector3, size: float, flat: float, col: Col
 			size, size * 0.7, 0.10, rc, col * 0.8, col, tip, 3 if hero else 2, true)
 
 
+## a spray ON a bough (the owner, 2026-12-14: "leaf sprays not attached" to "flat plank branches"): fronds fanned forward and
+## to the sides from a point of the bough, about its own direction `along`, so every frond's base is on the wood. _pad's tuft
+## (fronds all round a point) is kept for the leader's top, where the trunk ends under it
+static func _spray(fol: Dictionary, p: Vector3, along: Vector3, size: float, flat: float, col: Color, seed_i: int, hero: bool) -> void:
+	var h := Vector3(along.x, 0.0, along.z)
+	var a0 := atan2(h.z, h.x) if h.length_squared() > 1e-6 else float(seed_i % 7)
+	var n := (5 if size > 1.2 else 4) if hero else 3
+	var tip := col.lerp(Color(0.30, 0.72, 0.64), 0.35)
+	for k in n:
+		var hs := KRand.mix32(seed_i + k * 31 + 3)
+		var f := (float(k) / float(maxi(n - 1, 1))) * 2.0 - 1.0          # -1 .. 1 across the fan
+		var az := a0 + f * 1.15 + (KRand.unit(hs) - 0.5) * 0.3
+		var rc: Rect2 = NEEDLE_CELLS[(k + seed_i) % NEEDLE_CELLS.size()]
+		var ln := size * (1.0 - 0.3 * absf(f))                           # the forward fronds longest
+		XaOrientalFlora._add_arched_frond(fol, p, Vector3(cos(az), 0.0, sin(az)), 0.10 + 0.25 * flat, 0.25,
+			ln, ln * 0.7, 0.10, rc, col * 0.8, col, tip, 3 if hero else 2, true)
+
+
+## a bough: a curved, tapered, round tube from `o` along (dx, dz), `L` long, falling `droop` x L and lifting at the tip (`lift`
+## x L), with `rods` sides; returns its points, so the sprays sit on it. Four-sided straight rods read as planks (3.webp)
+static func _bough(wood: Dictionary, o: Vector3, d: Vector3, L: float, droop: float, lift: float, r0: float, col: Color,
+		sides: int, phase: float) -> Array:
+	var bp: Array = []
+	var br: Array = []
+	var bc: Array = []
+	for i in 5:
+		var t := float(i) / 4.0
+		bp.append(o + d * (L * t) + Vector3(0.0, droop * L * t + lift * L * t * t * t, 0.0))
+		br.append(maxf(0.018, r0 * (1.0 - 0.85 * t)))
+		bc.append(col)
+	XaOrientalFlora._add_tube(wood, bp, br, bc, sides, 1.0, 0.5, 0.7, 0.3, phase, 0, 0.0, true)
+	return bp
+
+
 ## the conifer builder (87-host-ranges.js conifer(): the pine, the spire, the krummholz), at one size: placement scales it
 static func _build_conifer(sp: String, variant: int, hero: bool) -> Dictionary:
 	var S: Dictionary = REC[sp]
@@ -116,11 +150,12 @@ static func _build_conifer(sp: String, variant: int, hero: bool) -> Dictionary:
 				lp.append(o + Vector3(cos(a) * cos(el) * L * t, sin(el) * L * t + t * t * 1.2, sin(a) * cos(el) * L * t))
 				lr.append(float(rat.call(t0)) * 0.45 * (1.0 - 0.7 * t) + 0.04)
 				lc.append(cols[k % cols.size()])
-			XaOrientalFlora._add_tube(wood, lp, lr, lc, 6, 1.0, 0.5, 0.8, 0.3, float(k), 0, 0.0, true)
-			var e: Vector3 = lp[4]
+			XaOrientalFlora._add_tube(wood, lp, lr, lc, 8, 1.0, 0.5, 0.8, 0.3, float(k), 0, 0.0, true)
+			# the limb's sprays on its own points (its outer half and its tip), not tufts floating round its end
 			for c in 3:
-				_pad(fol, e + Vector3((float(u.call(50 + k * 3 + c)) - 0.5) * 0.8, float(u.call(60 + c)) * 0.5, (float(u.call(70 + c)) - 0.5) * 0.8),
-					lerpf(1.4, 2.1, float(u.call(80 + c))), 0.42, leaf_c.call(k + c), seed0 + k * 7 + c, hero)
+				var li := 2 + c
+				var along: Vector3 = ((lp[li] as Vector3) - (lp[li - 1] as Vector3)).normalized()
+				_spray(fol, lp[li], along, lerpf(1.4, 2.1, float(u.call(80 + c))), 0.42, leaf_c.call(k + c), seed0 + k * 7 + c, hero)
 	# the whorls of boughs: level (the pine, the crown's upper half, tufted at the ends), drooping tiers (the spire, from near the
 	# foot), or low and down the wind (the krummholz)
 	var u0 := 0.14 if spire else (0.1 if krumm else 0.5)
@@ -147,9 +182,12 @@ static func _build_conifer(sp: String, variant: int, hero: bool) -> Dictionary:
 			var dz := sin(a) + (wind.z * 1.3 if krumm else 0.0)
 			var dl := maxf(Vector2(dx, dz).length(), 1e-3)
 			var droop := -0.35 if spire else (-0.05 if krumm else 0.12)
-			var e := o + Vector3(dx / dl * Lw, droop * Lw, dz / dl * Lw)
-			if hero or spire:
-				XaOrientalFlora._add_tube(wood, [o, e], [maxf(0.03, float(rat.call(tw)) * 0.35), 0.02], [rod, rod], 4, 1.0, 0.5, 0.7, 0.3, float(b), 0, 0.0, true)
+			# every tree's boughs are wood now (only heroes and spires had them: the far pines' sprays hung in the air), round
+			# and curved: the pine's fall a little then lift at the tip, the spire's droop, the krummholz's lie low
+			var lift := 0.0 if spire else (0.02 if krumm else 0.16)
+			var fall := droop - lift * 0.5 if not spire else droop
+			var bp: Array = _bough(wood, o, Vector3(dx / dl, 0.0, dz / dl), Lw, fall - 0.08 if not spire else fall, lift,
+				maxf(0.035, float(rat.call(tw)) * 0.32), rod, 7 if hero else 5, float(b))
 			var np := (4 if hero else 3) if spire else (3 if hero else 2)
 			for c in np:
 				var t := float(c + 1) / float(np) if spire else 1.0 - 0.28 * float(c)
@@ -160,7 +198,12 @@ static func _build_conifer(sp: String, variant: int, hero: bool) -> Dictionary:
 					size = lerpf(0.7, 1.1, float(u.call(200 + w + c))) * 1.4
 				else:
 					size = lerpf(1.3, 2.0, float(u.call(200 + w + c))) * 1.7
-				_pad(fol, o.lerp(e, t), size, 0.38 if spire else 0.45, leaf_c.call(w + b + c), seed0 + w * 31 + b * 5 + c, hero)
+				# the spray on the bough at t (its points every quarter): its base on the wood, fanned about the bough's way
+				var ft := t * 4.0
+				var i0 := mini(3, int(floor(ft)))
+				var sp_p: Vector3 = (bp[i0] as Vector3).lerp(bp[i0 + 1] as Vector3, ft - float(i0))
+				var sp_d: Vector3 = ((bp[i0 + 1] as Vector3) - (bp[i0] as Vector3)).normalized()
+				_spray(fol, sp_p, sp_d, size, 0.38 if spire else 0.45, leaf_c.call(w + b + c), seed0 + w * 31 + b * 5 + c, hero)
 	var top: Vector3 = pts[n]
 	_pad(fol, top + Vector3(0.0, 0.2, 0.0), 1.3 if spire else 2.4, 0.5, leaf_c.call(0), seed0 + 999, hero)
 	return {
