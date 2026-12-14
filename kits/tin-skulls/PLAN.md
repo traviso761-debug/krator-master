@@ -8,35 +8,45 @@ https://claude.ai/artifact/2bRZ1JaGtgm2NsJqmLGfkh (2026-12-14). Nothing here is 
 ## Shape
 
 - Folder `kits/tin-skulls`, culture `tinskull`, prefix `ts`, on `core/engine` (as `kits/archmen`, `kits/islanders`).
-- **HQ** (60-150): one fixed piece, a half-buried Ancient heavy transport (~64 m x 8 m, two decks, broken tail as the
-  cargo-ramp door, a wing stub roofing the yard) near Stair (scale model 5.1 px 1106,1442), on the interior hills' east
-  ridge above the spring hollow. The shared HQ programme is laid into its bays first, then into the lee yard.
-- **Shanties**: `TSMOD` on `core/modhouse` for everything outside the hull and in the sub-camps.
-- **Fixed pieces**: `TSFIX` (`tsf-<piece>`): fuselage, gate, cistern, plate shop, Oil Chapel, Listening Mast, cages,
-  Declaration Post, picket line, sand bed.
-- **Sub-camps** (12-30 each): Godsgate highway foot (not the saddle: `openworld/catch-bowl/PLAN-RAIDS.md` R4), Lasso,
-  the Qiblai-Locus road. `KCAMP.CULTURES.tinskull` on `KCAMP.outlawCamp`.
+- **HQ** (60-150): **a crashed Launch arcology** (the owner, 2026-12-14: "make the fuselage be a crashed Launch
+  arcology smeared across the landscape ... near an oasis that's far off the main caravan trail"; this replaces the
+  scope's buried fuselage near Stair). The vehicle-city of `kits/ancients/src/87-launch.js` (body 512 m tall, r 117-58 m,
+  storeys on 7.4 m, six terraces, a payload shroud) hit engine-first and broke up along a ~6 km trail, half buried by
+  dunes: the crater (skirt, plug and bells upended, ~400 m across, the spring at its floor: the oasis), the crumpled
+  lower body (0.5 km), **the HQ segment** (1-1.5 km: a ~150 m body section on its side, sand filling it to a level floor,
+  the storey slabs standing on edge as 7.4 m bays up to 100 m wide; the band uses the 15-20 bays at the torn end), torn
+  terraces and galleries strewn 1-5 km, the shroud at 6 km with its pilot mast out of the sand.
+- **Site** (default): the Catch floor east of the crossing, 40-80 km off it, short of the Stalker Peaks' foothills; the
+  pixel set on the scale model at T5. A sixth oasis, off the crossing, so the lore's five on the crossing stand.
+  *Proposed*: the crash made it, the engine section punching through the lake-bed clay into the aquifer the interior
+  hills dam. Still out of the Stalker Range and the Godsgate saddle (`openworld/catch-bowl/PLAN-RAIDS.md` R4).
+  `core/region/BANDITS-PIRATES-BOUNTIES-SCOPE.md` and `PLAN-RAIDS.md` still say "near Stair": correct them at T5.
+- **Shanties**: `TSMOD` on `core/modhouse`, inside the bays and outside.
+- **Fixed pieces**: the wreck is the Ancients kit's (`launch-crash`, T3a); the band's own pieces are `TSFIX`
+  (`tsf-<piece>`): gate, cistern, plate shop, Oil Chapel, mast, cages, Declaration Post, picket line, sand bed.
+- **Sub-camps** (12-30 each): Godsgate highway foot (not the saddle), Lasso, the Qiblai-Locus road.
+  `KCAMP.CULTURES.tinskull` on `KCAMP.outlawCamp`.
 
-## The HQ programme in the fuselage
+## The HQ programme in the wreck
 
-| Bay | Deck | Slot kind | Sized by |
-|---|---|---|---|
-| The Cockpit | flight deck | boss | boss + guard 2-4 |
-| The Manifest Hold | hold, forward 3-4 bays | vault | kilograms held by drawn containers (`godot/krator/CARGO.md`) |
-| The Charging Racks | cabin deck, 8-10 bays | beds (triple bunks from seat frames) | census; overflow to TSMOD shanties |
-| Unassigned Units | hold, aft 2 bays | cages | ransom count |
-| The Wax Galley | cabin deck, mid | kitchen (kit slot) | census |
-| The Plate Shop | yard, under the wing | forge | one smith per 20 |
-| The Declaration Post | yard, gate | fence | one fence + 2 guards |
-| The Oil Chapel | yard, on the hull | shrine (kit slot) | census |
-| The Listening Mast | yardang top | lookout (kit slot) | `KCAMP.lookout` |
-| Picket line | lee yard | mounts | herd count |
+| Place | Slot | Sized by |
+|---|---|---|
+| The Bridge, a terrace gallery on the HQ segment's top | boss | boss + guard 2-4 |
+| Sealed bays behind original bulkhead doors | vault | kilograms held by drawn containers (`godot/krator/CARGO.md`) |
+| The crater cistern (cracked propellant tank) and the galley larder | store | water, food, by kind |
+| The Charging Racks, bays 3-12 | beds | census |
+| Unassigned Units, a bay with grilles and plate doors | cages | ransom count |
+| The Plate Shop, under a torn terrace | forge | one smith per 20 |
+| The Oil Chapel, in an upturned engine bell on the crater rim | `ts_chapel` | census |
+| The Declaration Post, at the shroud, 6 km from the water | fence, tribute | one fence + 2 guards |
+| The Listening Mast, the shroud's pilot mast | `ts_mast` (lookouts in cover nearby) | `KCAMP.lookout` |
+| Picket line on the crater rim | mounts | herd count |
 
 ## TSMOD
 
-- Frames: `lean` (hull panels against hull or yardang), `panel` (panel box on tamarisk posts), `dugout` (dune or
-  yardang face, hull-skin roof), `ribtent` (hide and felt over hull ribs or poles), `wingshade` (open bay under a wing
-  or tail, hide screens). Cells span at most 3.6 m on a 0.6 m grid, 1-3 cells.
+- Frames: `lean` (hull panels against a wreck piece or yardang), `panel` (panel box on tamarisk posts), `dugout` (dune or
+  yardang face, hull-skin roof), `ribtent` (hide and felt over hull ribs or poles), `wingshade` (open bay under a torn
+  terrace or body plate, hide screens). Cells span at most 3.6 m on a 0.6 m grid, 1-3 cells.
 - Slots: footing, wall per face, roof, door, vent/window, plating, yard dress. Every draw keyed by slot id (`KRAND`).
 - Ranks in place of wealth: `unit`, `senior`, `prime`; plus `shattered` (a cleared camp, watched by `core/ruins`).
 - Interior: a `kits/interiors` item from the record.
@@ -47,10 +57,10 @@ https://claude.ai/artifact/2bRZ1JaGtgm2NsJqmLGfkh (2026-12-14). Nothing here is 
   `core/door`; surviving Ancient glazing, plate shutters, slit hide screens.
 - New families (machine-wax gloss, hull panel) live on this kit's page only until the all-builds rebuild (owner,
   2026-12-10, for the Yuni frontier).
-- The fuselage and every shattered shanty are ruins: `KRUINS.watch`, seated by rotated extents.
+- Every wreck piece and every shattered shanty is a ruin: `KRUINS.watch`, seated by rotated extents.
 - Every piece registered in `core/tags` before it is drawn. Placement on `core/rand`, never draw order.
 - The SE basin's salvage is scarce: the Qiblai-Locus sub shows plates only on helmets and totems. The Catch keeps
-  Ancient metal (`biomes/catch/PLAN.md` 6a), so the HQ and the Godsgate sub are plate-rich.
+  Ancient metal (`biomes/catch/PLAN.md` 6a), so the HQ and the Godsgate sub are plate-rich (the HQ more than any: it lives in an Ancient city).
 - Reuse, do not redraw: Tin-Skull and Unit Zero-Nine outfits and the wax pot
   (`godot/tools/godot_native_garments/bandits_cluster2_native.py`, `bandits_screamers_mercs_props_native.py`); the gate
   matches Godot setpiece 18 (`godot/tools/build_frontier_trailside_setpieces.py`); Stalker parts from `kits/mechs`.
@@ -58,36 +68,48 @@ https://claude.ai/artifact/2bRZ1JaGtgm2NsJqmLGfkh (2026-12-14). Nothing here is 
 ## Shared base (with the BF-04, BF-05, BF-06 and Xanadui highland kits)
 
 The contract is `core/camp/PLAN-OUTLAW-HQ.md` (branch `claude/project-thread-z373z2`, written by the BF-04 thread):
-`KCAMP.outlawHQ`, `site.form` `shell` with `o.shell` bays for the fuselage, the fixed required slots (boss, vault, store,
+`KCAMP.outlawHQ`, `site.form` `shell` with `o.shell` bays for the wreck's HQ segment, the fixed required slots (boss, vault, store,
 cages, fence, forge, beds, mounts, lookouts, gate, tribute) and kit slots under the `ts_` prefix. Cite it; ask that thread
-for changes. This kit fills `store` with the wing-tank cistern (water) and the Wax Galley's larder (food), `tribute` with
+for changes. This kit fills `store` with the crater cistern (water) and the Wax Galley's larder (food), `tribute` with
 the Declaration Post's "cargo declaration" toll, and adds kit slots `ts_galley`, `ts_chapel`, `ts_plateshop` (beside the
 required forge) and `ts_mast`.
 
 ## Steps
 
-- **T0** (shared) `KCAMP.outlawHQ` with shell mode and its test, unless another bandit kit has written it.
+- **T0** (shared) done elsewhere: `core/camp/52-camp-outlaw-hq.js` and its test, PR 38 (branch
+  `claude/project-thread-mycddp`); its defaults are section 7 of `core/camp/PLAN-OUTLAW-HQ.md`. This kit builds on it
+  and writes no second copy. Its store default (water 10 kg a head a day for 14 days: 21 t at 150) sizes the crater
+  cistern. `kits/tents` reads all of `core/camp`: a new `core/camp` fragment rebuilds and re-baselines the tents page.
 - **T1** `TSMOD` (record, `[G data]`) and `tests/test-tsmod.js`, a pinned digest over many records.
 - **T2** the drawer, defs `ts-<frame>-<rank>`, the sheet, `build.py`, `verify.py --assert`; `tools/new_build/`
   templates; listed in `tools/checks_optin.json`; `Core adoption` written here first; `check_core_use` clean.
-- **T3** `TSFIX` and the ten `tsf-` defs; the fuselage on `core/ruins`.
-- **T4** interiors for the bays and the shanties; `tools/asbuilt`, `asbuilt/REVIEW.md`, `ASBUILT_NIGHTLY`, budgets,
-  every door cut (`KDOORCUT`).
+- **T3a** the crash, in `kits/ancients`: a fragment beside `87-launch.js` that breaks the same measured vehicle (its
+  profile, stringers, storeys, terraces, bells, shroud) into the trail above, each piece on `core/ruins` and seated by
+  its rotated extents, the HQ segment's bays exported as `o.shell` records; its own sheet row; the existing launch pages
+  unchanged (`tools/port_baseline.py`). Ask the Ancients kit's owners before claiming a seed block (87 notes the
+  9500/9510 clashes).
+- **T3b** `TSFIX` and the nine `tsf-` defs.
+- **T4** interiors for the HQ segment's bays and the shanties; `tools/asbuilt`, `asbuilt/REVIEW.md`,
+  `ASBUILT_NIGHTLY`, budgets, every door cut (`KDOORCUT`).
 - **T5** `KCAMP.CULTURES.tinskull` (band 12-30, keys `ts_tent_chief`, `ts_tent`, `ts_leanto`, `ts_cache`, `ts_forge`,
-  `ts_mount_line`, `ts_sandbed`), the HQ laid into the fuselage's bays, the `tinskull` dress in `kits/tents`; tests.
+  `ts_mount_line`, `ts_sandbed`), the HQ laid into the wreck's bays, the `tinskull` dress in `kits/tents`, the oasis as
+  a record on the scale model, the scope docs' "near Stair" corrected; tests.
 - **T6** Godot: a row in `tools/modhouse/captured.json` and a pack via `tools/modhouse/kit_capture.js`.
 
 Placing the camps on the Catch's ground is the region's job (`openworld/catch-bowl/PLAN-RAIDS.md` R4).
 
-## Open questions (defaults taken unless the owner says otherwise)
+## Open questions (the owner's answers, 2026-12-14: the wreck and its site as above; "otherwise agree with defaults")
 
-1. The fuselage: an Ancient heavy transport aircraft (alternatives: an airship gondola, the alt-04 starport craft).
-2. "High-altitude": the hills above Stair at ~1.6-1.8 km, not the Stalker Range or the Godsgate saddle.
-3. The Godsgate sub at the highway's foot on the Catch side.
-4. They do not live in Stair; Stair's merchants fence at the Declaration Post.
-5. Working Ancient tech is rare: dead cells as rank badges, live ones sold; the mast is dead.
-6. Water: the wing-tank cistern, carted from Stair's spring and raided skins.
-7. Mounts: taken caravan beasts on a picket line.
-8. New families stay off the shared palettes until the all-builds rebuild.
-9. Shattered camps are drawn, on `core/ruins`.
-10. The sand-bed pits copy the Stalkers' ambush.
+1. The HQ: decided, a crashed Launch arcology.
+2. The site: decided, by an oasis far off the trail; the default spot is the Catch floor east of the crossing.
+3. The Godsgate sub at the highway's foot on the Catch side. Agreed.
+4. They do not live in Stair; traders deal at the Declaration Post at the shroud. Agreed.
+5. Working Ancient tech is rare: dead cells as rank badges, live ones sold; the mast is dead. Agreed.
+6. Water: the crater spring into a cracked propellant tank.
+7. Mounts: taken caravan beasts on a picket line. Agreed.
+8. New families stay off the shared palettes until the all-builds rebuild. Agreed.
+9. Shattered camps are drawn, on `core/ruins`. Agreed.
+10. The sand-bed pits copy the Stalkers' ambush. Agreed.
+11. New: what brought it down. Default left open (a failed launch, a failed return, or shot down all fit).
+12. New: the oasis's name. Default a name in the Catch's four tongues at the build; the band calls it by a serial.
+13. New: who knows of it. Default Stair's divers rumour a "sky-wreck"; no caravan goes.
