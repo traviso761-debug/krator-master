@@ -76,7 +76,7 @@ The table above was read from the code by hand. The one below is the audit's own
 ### 3.1 The one audit's output (step 1, 2026-12-14)
 
 `tests/sim/town_audit.gd` was run on every town through its adapter (`tests/sim/adapters/<town>.gd`, each read-only),
-two sim days each, headless:
+two sim days each (Loj Twenny four, as its own audit runs), headless:
 
 ```
 & <godot> --headless --path godot --script res://tests/sim/town_audit.gd '--' --town=esper --days=2 --no-desert
@@ -85,39 +85,42 @@ two sim days each, headless:
 & <godot> --headless --path godot --script res://tests/sim/town_audit.gd '--' --town=battered_port --days=2 --no-flora --no-crowd
 & <godot> --headless --path godot --script res://tests/sim/town_audit.gd '--' --town=erewhon --days=2 --no-crowd
 & <godot> --headless --path godot --script res://tests/sim/town_audit.gd '--' --town=girder --days=2
+& <godot> --headless --path godot --script res://tests/sim/town_audit.gd '--' --town=mavs_refuge --days=2
+& <godot> --headless --path godot --script res://tests/sim/town_audit.gd '--' --town=pinnacle_rock --days=2
+& <godot> --headless --path godot --script res://tests/sim/town_audit.gd '--' --town=loj_twenny --days=4 --no-crowd
 ```
 
 FAIL n is the count of findings the runner reports for the rule. MISS means the town cannot be read on that rule: the
 system is missing, which is a finding too.
 
-| Rule | Esper | Longsong | Skywatch | B. Port | Erewhon | Girder |
-|---|---|---|---|---|---|---|
-| P1 pace | PASS | PASS | **FAIL 1** | **FAIL 1** | **FAIL 1** | **FAIL 1** |
-| H1 day fixed | PASS | PASS | PASS | PASS | PASS | PASS |
-| H2 two clocks | PASS | PASS | PASS | PASS | PASS | PASS |
-| C1 teleport | PASS | PASS | PASS | **FAIL 2** | PASS | **FAIL 12928** |
-| C6a stuck walking | PASS | PASS | PASS | **FAIL 20** | PASS | **FAIL 72** |
-| C6b walking share | **FAIL 1** | PASS | PASS | MISS | MISS | **FAIL 1** |
-| C7 work | PASS | PASS | PASS | PASS | PASS | **FAIL 60** |
-| C8 off bed | PASS | PASS | PASS | PASS | PASS | PASS |
-| C8 housed past beds | PASS | PASS | PASS | PASS | **FAIL 1** | **FAIL 1** |
-| C9 meals | PASS | **FAIL 1** | PASS | **FAIL 50** | **FAIL 12** | **FAIL 2288** |
-| C10 seats | PASS | PASS | MISS | MISS | MISS | PASS |
-| C11 stacked | PASS | PASS | MISS | **FAIL 4246** | MISS | **FAIL 108391** |
-| I1 lost | PASS | PASS | PASS | PASS | PASS | PASS |
-| I2 teleport | PASS | **FAIL 84** | **FAIL 649** | **FAIL 2060** | **FAIL 47** | **FAIL 1765** |
-| I3 used remote | PASS | **FAIL 792** | **FAIL 6** | PASS | **FAIL 38** | **FAIL 240** |
-| I4 over containers | PASS | PASS | PASS | PASS | PASS | PASS |
-| I4 no containers | PASS | PASS | PASS | **FAIL 69748** | **FAIL 7774** | **FAIL 11326** |
-| I4 holding assumed | PASS | PASS | PASS | PASS | PASS | PASS |
-| I5 cart over | PASS | PASS | PASS | PASS | PASS | PASS |
-| I5 no mass limit | PASS | PASS | PASS | **FAIL 3131** | **FAIL 204** | **FAIL 6336** |
-| I7 conjured | PASS | PASS | PASS | PASS | PASS | PASS |
-| G1 ungoverned | PASS | PASS | PASS | **FAIL 11** | PASS | **FAIL 1** |
-| S1 no spoilage | PASS | PASS | PASS | MISS | MISS | PASS |
-| M1 money books | PASS | PASS | PASS | **FAIL 1** | **FAIL 1** | **FAIL 1** |
-| T1 trade | PASS | PASS | PASS | **FAIL 1** | **FAIL 1** | **FAIL 1** |
-| **Total (of 25)** | 24 / 1 / 0 | 22 / 3 / 0 | 20 / 3 / 2 | 11 / 11 / 3 | 12 / 9 / 4 | 10 / 15 / 0 |
+| Rule | Esper | Longsong | Loj Twenny | Skywatch | B. Port | Erewhon | Girder | Mav's | Pinnacle |
+|---|---|---|---|---|---|---|---|---|---|
+| P1 pace | PASS | PASS | **FAIL 1** | **FAIL 1** | **FAIL 1** | **FAIL 1** | **FAIL 1** | **FAIL 1** | **FAIL 1** |
+| H1 day fixed | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| H2 two clocks | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| C1 teleport | PASS | PASS | PASS | PASS | **FAIL 2** | PASS | **FAIL 12928** | **FAIL 43412** | **FAIL 35824** |
+| C6a stuck walking | PASS | PASS | PASS | PASS | **FAIL 20** | PASS | **FAIL 72** | **FAIL 20** | **FAIL 315** |
+| C6b walking share | **FAIL 1** | PASS | PASS | PASS | MISS | MISS | **FAIL 1** | **FAIL 1** | **FAIL 1** |
+| C7 work | PASS | PASS | PASS | PASS | PASS | PASS | **FAIL 60** | **FAIL 520** | **FAIL 18** |
+| C8 off bed | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| C8 housed past beds | PASS | PASS | PASS | PASS | PASS | **FAIL 1** | **FAIL 1** | **FAIL 1** | **FAIL 1** |
+| C9 meals | PASS | **FAIL 1** | PASS | PASS | **FAIL 50** | **FAIL 12** | **FAIL 2288** | **FAIL 11044** | **FAIL 7800** |
+| C10 seats | PASS | PASS | PASS | MISS | MISS | MISS | PASS | PASS | PASS |
+| C11 stacked | PASS | PASS | PASS | MISS | **FAIL 4246** | MISS | **FAIL 108391** | **FAIL 216931** | **FAIL 405349** |
+| I1 lost | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| I2 teleport | PASS | **FAIL 84** | PASS | **FAIL 649** | **FAIL 2060** | **FAIL 47** | **FAIL 1765** | **FAIL 440** | **FAIL 1068** |
+| I3 used remote | PASS | **FAIL 792** | PASS | **FAIL 6** | PASS | **FAIL 38** | **FAIL 240** | **FAIL 1767** | **FAIL 1493** |
+| I4 over containers | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| I4 no containers | PASS | PASS | PASS | PASS | **FAIL 69748** | **FAIL 7774** | **FAIL 11326** | **FAIL 31065** | **FAIL 9085** |
+| I4 holding assumed | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| I5 cart over | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| I5 no mass limit | PASS | PASS | PASS | PASS | **FAIL 3131** | **FAIL 204** | **FAIL 6336** | **FAIL 6624** | **FAIL 6336** |
+| I7 conjured | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| G1 ungoverned | PASS | PASS | PASS | PASS | **FAIL 11** | PASS | **FAIL 1** | **FAIL 1** | **FAIL 1** |
+| S1 no spoilage | PASS | PASS | PASS | PASS | MISS | MISS | PASS | PASS | PASS |
+| M1 money books | PASS | PASS | PASS | PASS | **FAIL 1** | **FAIL 1** | **FAIL 1** | **FAIL 1** | **FAIL 1** |
+| T1 trade | PASS | PASS | PASS | PASS | **FAIL 1** | **FAIL 1** | **FAIL 1** | **FAIL 1** | **FAIL 1** |
+| **Total (of 25)** | 24 / 1 / 0 | 22 / 3 / 0 | 24 / 1 / 0 | 20 / 3 / 2 | 11 / 11 / 3 | 12 / 9 / 4 | 10 / 15 / 0 | 10 / 15 / 0 | 10 / 15 / 0 |
 
 (Totals are passed / failed / missing.)
 
@@ -146,6 +149,16 @@ expected:
   cradle sampled once a minute may sit short of its head, so some I2 lines may come from that.
 - **Erewhon.** No walk share, seats, stacking or spoilage (MISS). C8 off bed passes by construction (sleepers are put on
   their bed). Its 88 unbedded people share beds dealt by modulo. Inputs are used up at the works with nobody there (I3).
+- **Loj Twenny** (`godot/loj_twenny/`, merged from `claude/ecstatic-kalam-5cf909` on 2026-12-14; it had been ported
+  on 12-13 but never merged). Its own audit (`tests/loj_twenny_sim_audit_test.gd --days=4 --no-crowd`) gives 23 of 23,
+  and the runner gives the same verdict on every rule the two share, with the same counts (2042 meals, 2008 drinks).
+  It fails only P1: it walks at 1.3 m/s (3.90 m a game minute), not KGamePace's 1.43. It also brought shared people
+  modules to `krator/sim/town/` (`ktown_needs`, `ktown_unrest`, `ktown_crisis`, `ktown_meetings`), so section 4's
+  needs module starts from them, not from scratch.
+- **Mav's Refuge and Pinnacle Rock** are read through Girder's adapter (Mav's overrides its porters, goods and a third
+  money pot; Pinnacle's sim subclasses Girder's and changes only its census). Both break the same rules as Girder.
+- **Girder's sim is not repeatable.** Three runs of the same build gave I2 counts of 1765, 1764 and 1811, with every
+  verdict the same. A gate on counts needs a repeatable sim; Girder's rebuild (decision 3) has to fix that first.
 - **Girder.** C8 off bed passes by construction (sleepers are set on their bed); C1 counts those jumps instead. It
   keeps no per-person meal count, so C9 is read from the household pantries, and drinks equal meals. Porters and
   convoys have no load limit, and stalls have no containers. Its route failures cannot be read (no route search).

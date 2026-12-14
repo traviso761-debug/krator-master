@@ -58,7 +58,7 @@ func bind(sc: Node) -> bool:
 		recs.append(["named", nd])
 	for nm: Dictionary in (sim.get("nomad_members") as Array):
 		recs.append(["nomad", nm])
-	for pt: Dictionary in (sim.get("town_porters") as Array):
+	for pt: Dictionary in _porters():
 		recs.append(["porter", pt])
 	for hh: Dictionary in (sim.get("households") as Array):
 		_hh_prev.append(_food(hh["pantry"]))
@@ -104,7 +104,7 @@ func _near_station(p: Vector3) -> String:
 
 func _food(p: Dictionary) -> Array:
 	var out: Array = []
-	for g: String in GiSim.FOOD_GOODS:
+	for g: String in _food_goods():
 		out.append(float(p.get(g, 0.0)))
 	return out
 
@@ -126,6 +126,30 @@ func label() -> String:
 ## the pace the sim moves its people at: WALK_M_SIM_MIN metres a sim minute (_update_citizen_poses_for_hour's max_step)
 func walk_m_min() -> float:
 	return GiSim.WALK_M_SIM_MIN
+
+
+## the hooks a town forked from Girder (Mav's Refuge) overrides to read its own layer's constants and fields; Girder's
+## answers are its own sim's (gi_sim_layer.gd)
+func _food_goods() -> Array:
+	return GiSim.FOOD_GOODS
+
+
+func _porter_m_min() -> float:
+	return GiSim.PORTER_M_SIM_MIN
+
+
+func _porters() -> Array:
+	return sim.get("town_porters")
+
+
+func _porter_role() -> String:
+	return "Rigger-Hauler"
+
+
+## a convoy's lead beast where the sim's own polyline sampler puts it
+func _convoy_head(cv: Dictionary) -> Vector2:
+	var pose: Dictionary = GiSim._sample_poly(cv["poly"] as PackedVector2Array, cv["cum"] as PackedFloat32Array, float(cv["head_s"]))
+	return pose["pos"] as Vector2
 
 
 func now() -> float:
@@ -207,7 +231,7 @@ func person(r: Array) -> Dictionary:
 		"named":
 			role = str(c["name"])
 		_:
-			role = "Rigger-Hauler"
+			role = _porter_role()
 	# named NPCs and porters are never fed by the sim: they eat 0 times, which C9 reports
 	var wp := ""
 	if act == "WORK" and not walking:
@@ -218,7 +242,7 @@ func person(r: Array) -> Dictionary:
 				break
 	var away := _skip(r)
 	return {"id": id, "role": role, "pos": Vector2(p3.x, p3.z), "act": act, "skip": away, "walking": walking,
-		"m_min": GiSim.WALK_M_SIM_MIN, "work_place": wp, "meals": meals, "drinks": meals, "dead": false, "away_day": away}
+		"m_min": walk_m_min(), "work_place": wp, "meals": meals, "drinks": meals, "dead": false, "away_day": away}
 
 
 ## C6a's bound: the longest leg the plan walks (work to its second spot, to the social spot; legs with 4.5 m of height
@@ -229,7 +253,7 @@ func stuck_bound() -> float:
 		var kind: String = r[0]
 		var c: Dictionary = r[1]
 		if kind == "porter":
-			b = maxf(b, float(c["len"]) / GiSim.PORTER_M_SIM_MIN + 15.0)
+			b = maxf(b, float(c["len"]) / _porter_m_min() + 15.0)
 			continue
 		if kind == "named":
 			continue
@@ -239,7 +263,7 @@ func stuck_bound() -> float:
 				var pa: Vector3 = pts[a]
 				var pb: Vector3 = pts[e]
 				if absf(pa.y - pb.y) <= 4.5:
-					b = maxf(b, pa.distance_to(pb) / GiSim.WALK_M_SIM_MIN + 15.0)
+					b = maxf(b, pa.distance_to(pb) / walk_m_min() + 15.0)
 	return b
 
 
@@ -297,12 +321,11 @@ func holders() -> Variant:
 		if not mem.is_empty() and int(mem[0]) < nms.size():
 			at = _v2((nms[int(mem[0])] as Dictionary)["bed_pos"])
 		out["pantry:" + str(nhh["id"])] = [at, (nhh["pantry"] as Dictionary).duplicate()]
-	for pt: Dictionary in (sim.get("town_porters") as Array):
+	for pt: Dictionary in _porters():
 		if float(pt.get("carry_kg", 0.0)) > EPS:
 			out["cit:" + str(pt["id"])] = [_v2(pt["pos"]), {str(pt["good"]): float(pt["carry_kg"])}]
 	for cv: Dictionary in (sim.get("convoys") as Array):
-		var pose: Dictionary = GiSim._sample_poly(cv["poly"] as PackedVector2Array, cv["cum"] as PackedFloat32Array, float(cv["head_s"]))
-		out["cv:" + str(cv["id"])] = [pose["pos"] as Vector2, {str(cv["good"]): float(cv.get("carry_kg", 0.0))}]
+		out["cv:" + str(cv["id"])] = [_convoy_head(cv), {str(cv["good"]): float(cv.get("carry_kg", 0.0))}]
 	return out
 
 
@@ -376,7 +399,7 @@ func stores() -> Variant:
 ## record and no check against a porter's strength or a beast's pack
 func carriers() -> Variant:
 	var out: Array = []
-	for pt: Dictionary in (sim.get("town_porters") as Array):
+	for pt: Dictionary in _porters():
 		out.append({"id": "porter %s" % str(pt["id"]), "kg": float(pt.get("carry_kg", 0.0)), "cap_kg": -1.0})
 	for cv: Dictionary in (sim.get("convoys") as Array):
 		out.append({"id": "convoy %s (%d beasts)" % [str(cv["id"]), (cv["units"] as Array).size()], "kg": float(cv.get("carry_kg", 0.0)),
