@@ -5,6 +5,7 @@ tools/harness.py):
     python3 verify.py dist/highlands.html --assert [--views "Opening|Overview"] [--all-views] [--only key1,key2] [--out shots]
     python3 verify.py dist/highlands-halls.html --assert           # the Republic's guild halls and mercenary halls
     python3 verify.py dist/highlands-frontier.html --assert        # the north-basin frontier homesteads (build.py --frontier)
+    python3 verify.py dist/highlands-lake-pirates.html --assert    # the Lake Reavers and the Bargewreckers (build.py --lake-pirates)
 
 The trades table (src/89-hl-trades.js, HL_TRADES) is checked against the Voth census by tools/check_trades.py, as Highlands'
 verify.py did, plus extra asserts on the Slavic procedural motifs and the 7 Hydropower defs and mechanisms."""
@@ -67,7 +68,63 @@ FRONTIER_JS = r"""() => {
   return R;
 }"""
 
+LAKE_VIEWS = 'Overview|Lake Reavers - oar-halls|Bargewreckers - unmasked (the same houses found out)|Lake Reavers - the cove at Lake Serai, by stage|Bargewreckers - the hamlet on Jimjam Lake, by stage'
+LAKE_JS = r"""() => {
+  const R = [];
+  /* 1. the six lake-pirate defs, tagged */
+  const keys = Object.keys(VERN.defs).filter(k => /^(lr|bw)_/.test(k)).sort();
+  R.push({ name: 'lake-defs', ok: keys.join(' ') === 'bw_cove bw_house bw_piece lr_cove lr_house lr_piece', detail: keys.join(' ') });
+  /* 2. every house drawn is a valid record with its layer seated; every Reaver frame, both masks */
+  const bad = [], frames = {}, masks = {};
+  let unseated = 0;
+  for (const P of LP_PLACED.filter(p => p.kind === 'house')) {
+    const M = P.fac === 'lr' ? LRMOD : BWMOD, v = M.validate(P.rec);
+    if (v.length) bad.push(P.key + ': ' + v.slice(0, 2).join('; '));
+    if (!P.plan.prims.length) bad.push(P.key + ': no primitives');
+    unseated += P.plan.unseated || 0;
+    if (P.fac === 'lr') frames[P.rec.frame] = 1; else masks[P.rec.masked ? 'masked' : 'unmasked'] = 1;
+  }
+  const nbad = typeof TSTAT !== 'undefined' && TSTAT.bad ? TSTAT.bad.filter(b => /^hlf_/.test(b.item)).length : 0;
+  const nh = LP_PLACED.filter(p => p.kind === 'house').length;
+  R.push({ name: 'lake-houses-valid', ok: nh >= 60 && bad.length === 0 && nbad === 0 && unseated === 0 && Object.keys(frames).length === 4 && Object.keys(masks).length === 2,
+    detail: nh + ' houses, Reaver frames ' + Object.keys(frames).sort().join(' ') + ', ' + Object.keys(masks).sort().join(' ') + ', ' + bad.length + ' invalid, ' + unseated + ' unseated, ' + nbad + ' bad instances' + (bad.length ? ': ' + bad.slice(0, 3).join(' | ') : '') });
+  /* 3. every fixed piece drawn */
+  const drawn = new Set(LP_PLACED.filter(p => p.kind === 'piece').map(p => p.key)), miss = LPPIECE.KEYS.filter(k => !drawn.has(k));
+  R.push({ name: 'lake-pieces', ok: miss.length === 0, detail: LPPIECE.KEYS.length - miss.length + '/' + LPPIECE.KEYS.length + ' pieces drawn' + (miss.length ? ', missing ' + miss.join(' ') : '') });
+  /* 4. both coves at four stages, each record sound and its drawn layout clean (no overlap, hazard gaps, berths, stores) */
+  const cv = LP_COVES.map(C => C.fac + ' ' + C.stage), cbad = LP_COVES.filter(C => C.cove.rec.error || C.faults.length);
+  R.push({ name: 'lake-coves', ok: LP_COVES.length === 8 && cbad.length === 0,
+    detail: LP_COVES.length + ' coves (' + cv.join(', ') + ')' + (cbad.length ? '; ' + cbad.map(C => C.fac + ' ' + C.stage + ': ' + (C.cove.rec.error || C.faults.slice(0, 2).join('; '))).join(' | ') : '') });
+  /* 5. the families bound from the library: the north basin's and the lake pirates' own */
+  const fams = ['basalt', 'turf', 'reed', 'poplar', 'wattle', 'felt', 'salvage', 'bronze', 'tar', 'rope', 'oilskin', 'soda'];
+  const unbound = KMAT.mode === 'lib' ? fams.filter(f => { const m = MAT[HLF_MAT[f]]; return !m || !m.userData || !m.userData.lib; }) : [];
+  R.push({ name: 'lake-materials', ok: unbound.length === 0, detail: unbound.length ? 'unbound: ' + unbound.join(', ') : fams.length + ' families bound' });
+  /* 6. no two defs overlap on the sheet, and every house's lot and piece fits its def */
+  const ov = [];
+  for (let i = 0; i < SITES.length; i++) for (let j = i + 1; j < SITES.length; j++) {
+    const a = SITES[i], b = SITES[j], da = VERN.defs[a.key], db = VERN.defs[b.key];
+    if (Math.abs(a.x - b.x) < (da.w + db.w) * .5 - .05 && Math.abs(a.z - b.z) < (da.d + db.d) * .5 - .05) ov.push(a.key + '<>' + b.key);
+  }
+  const big = LP_PLACED.filter(P => P.kind === 'house' && !P.cove).filter(P => { const d = VERN.defs[P.fac + '_house'], L = P.plan.lot; return L.x1 - L.x0 > d.w + .01 || L.z1 - L.z0 > d.d + .01; });
+  const bigP = LP_PLACED.filter(P => P.kind === 'piece' && !P.cove).filter(P => P.piece.w > VERN.defs.lr_piece.w + .01 || P.piece.d > VERN.defs.lr_piece.d + .01);
+  const bigC = LP_COVES.filter(C => C.cove.lot.x1 - C.cove.lot.x0 > VERN.defs[C.key].w + .01 || C.cove.lot.z1 - C.cove.lot.z0 > VERN.defs[C.key].d + .01);
+  R.push({ name: 'lake-zero-overlaps', ok: ov.length === 0 && big.length === 0 && bigP.length === 0 && bigC.length === 0,
+    detail: 'overlaps=' + ov.length + ', larger than the def: houses ' + big.length + ', pieces ' + bigP.map(P => P.key + ' ' + P.piece.w + 'x' + P.piece.d).join(' ') + ', coves ' + bigC.length });
+  /* 7. every furnished house's rooms to the residence rule, every planned door cut; the shattered coves watched */
+  const I = window._interiors || {}, K = (globalThis.KDOORCUT || {})['highlands-frontier'] || {};
+  R.push({ name: 'lake-interiors', ok: !!I.on && I.done === HLF_JOBS.length && I.residenceFails === 0 && I.pieces >= I.rooms,
+    detail: (I.done || 0) + '/' + HLF_JOBS.length + ' houses furnished, ' + (I.rooms || 0) + ' rooms, ' + (I.pieces || 0) + ' pieces, ' + (I.residenceFails || 0) + ' residence fails' + (I.residenceFailList && I.residenceFailList.length ? ': ' + I.residenceFailList.slice(0, 2).join(' | ') : '') });
+  R.push({ name: 'lake-doors-cut', ok: K.planned > 0 && K.uncut === 0, detail: (K.cut || 0) + '/' + (K.planned || 0) + ' planned doors cut' });
+  R.push({ name: 'lake-ruins-watched', ok: typeof KRUINS !== 'undefined' && KRUINS.watched.length === 2, detail: (typeof KRUINS !== 'undefined' ? KRUINS.watched.length : 0) + ' shattered coves watched' });
+  return R;
+}"""
+
 if __name__ == '__main__':
+    if any(os.path.basename(a).startswith('highlands-lake-pirates') for a in sys.argv[1:]):   # build.py --lake-pirates
+        if '--views' not in sys.argv and '--all-views' not in sys.argv and '--cam' not in sys.argv:
+            sys.argv.extend(['--views', LAKE_VIEWS])
+        sheet_verify.run('highlands', census=False, extra=LAKE_JS)
+        sys.exit(0)
     if any(os.path.basename(a).startswith('highlands-frontier') for a in sys.argv[1:]):   # build.py --frontier (PLAN-FRONTIER.md HF1)
         if '--views' not in sys.argv and '--all-views' not in sys.argv and '--cam' not in sys.argv:
             sys.argv.extend(['--views', FRONTIER_VIEWS])
