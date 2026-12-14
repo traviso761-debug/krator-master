@@ -838,8 +838,8 @@ func _near_collision(near_body: Node3D) -> void:
 ## A RIVER'S CURRENT AND WHITE WATER, BAKED (the owner, 2026-12-14, after Waterways, godotengine.org asset 805: its flow and foam
 ## maps baked from the river's curve and what stands in the water). `S` (a region stream: its "flow", 1 when absent) sets the
 ## current: 1.2 m/s times flow, faster down a slope (x 1 + 3 slope), fastest mid-channel (x 1 - 0.55 u^2 across), turned aside
-## round ground that stands up under the water (the ground's fall line where the water runs shallow). Each vertex carries its
-## foam (CUSTOM1.y, water_flow.gdshader use_bake): shallows and rocks breaking the surface, fast water, a channel narrowing
+## round ground that stands over the channel's floor (down its fall line). Each vertex carries its foam (CUSTOM1.y,
+## water_flow.gdshader use_bake): bars and rocks standing over the floor, and fast water; a flat (carved) bed runs clear
 func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: float, shallow: Color, deep: Color, S: Dictionary = {}) -> void:
 	if line.size() < 2:
 		return
@@ -907,26 +907,36 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 				var bz := p.z + nrm.y * (width * 0.5 * frac)
 				row_y = maxf(row_y, height_at(bx, bz) + min_clear)
 		var row_speed := speed * (1.0 + 3.0 * slope)
+		# the row's channel floor: the lowest ground under its water. What stands over it (a bar, a rock, a step) breaks the
+		# surface; a flat bed (a carved one) runs clear. (Not the water's depth: a ribbon rides a hand's breadth over its bed
+		# everywhere, so depth alone would whiten every river.)
+		var hgs := PackedFloat32Array()
+		var floor_y := INF
+		for k0 in range(na + 1):
+			var u0 := (float(k0) / float(na)) * 2.0 - 1.0
+			var h0 := height_at(p.x + nrm.x * u0 * hw, p.z + nrm.y * u0 * hw)
+			hgs.append(h0)
+			if width * 0.5 - absf(u0 * hw) > 0.0:
+				floor_y = minf(floor_y, h0)
 		for k in range(na + 1):
 			var u_s := (float(k) / float(na)) * 2.0 - 1.0
 			var off_m := u_s * hw
 			var vx := p.x + nrm.x * off_m
 			var vz := p.z + nrm.y * off_m
 			var vy := row_y
-			var hg := height_at(vx, vz)
+			var hg := hgs[k]
 			if clamp_ground:
 				var edge_clear := min_clear if absf(u_s) <= 0.80 else 0.06
 				vy = maxf(vy, hg + edge_clear)
 			var bank_d := width * 0.5 - absf(off_m)
 			V.append(Vector3(vx, vy, vz))
 			N.append(Vector3.UP)
-			# the current: fastest mid-channel, turned off ground that stands up under shallow water (down its fall line)
+			# the current: fastest mid-channel, turned off ground that stands up over the channel's floor (down its fall line)
 			var vs := row_speed * (1.0 - 0.55 * u_s * u_s)
-			var depth_w := vy - hg
 			var vdir := dir
 			var foam := 0.0
 			if bank_d > 0.0:
-				var shoal := 1.0 - smoothstep(0.12, 0.7, depth_w)
+				var shoal := smoothstep(0.12, 0.6, hg - floor_y) * smoothstep(0.0, 1.5, bank_d)
 				if shoal > 0.0:
 					var gx := height_at(vx + 1.5, vz) - height_at(vx - 1.5, vz)
 					var gz := height_at(vx, vz + 1.5) - height_at(vx, vz - 1.5)
@@ -934,8 +944,8 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 					if g2.length() > 0.02:
 						vdir = (dir + g2.normalized() * 0.6 * shoal).normalized()
 					vs *= 1.0 - 0.35 * shoal
-				foam = maxf(foam, shoal * 0.9)
-				foam = maxf(foam, smoothstep(2.6, 6.5, vs) * 0.8)
+				foam = maxf(foam, shoal * 0.75)
+				foam = maxf(foam, smoothstep(3.2, 7.0, vs) * 0.7)
 			CU.append_array([vdir.x * vs, vdir.y * vs, slope, bank_d])
 			CB.append_array([1.0, foam, vs, 0.0])
 	var stride := na + 1

@@ -6,7 +6,7 @@
 // host's own function: the ribbon fades out where other water lies); cf_n discs (x, z, r, feather) fading the ribbon out inside each
 // confluence it belongs to (WATER.fadeRibbons; twin KWater.confluence_ribbon_fade); the breakup with the current (lib/water_breakup).
 // 2026-12-14 (the owner: Waterways-style rivers, a stronger Ālph): use_bake reads CUSTOM1 = (keep, foam, speed, 0) baked by
-// es_ground _ribbon (shallows and rocks breaking the surface, fast water); flow_k scales the current (the dam's breach water,
+// es_ground _ribbon (bars and rocks over the channel floor, fast water); flow_k scales the current (the dam's breach water,
 // xa_dam), foam_k adds white water over the whole surface by its slope and speed.
 shader_type spatial;
 render_mode blend_mix, cull_disabled, depth_draw_opaque;
