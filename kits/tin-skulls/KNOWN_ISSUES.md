@@ -9,4 +9,9 @@
 - **Dugout vaults** run under the record's room height near the walls (the curve; `tools/asbuilt` "height", not gated).
 - **The Oil Chapel is open to the sky** (a bell stood on its throat): `tools/asbuilt` reads "nothing drawn over the room".
 - **Godot**: not captured yet (T6); `tools/modhouse/kit_capture.js` lives on PR 34's branch.
+- **The field is data, the page draws its pieces one each.** `TSCRASH.FIELD` places 58 shed panels, 25 overhangs and the
+  ring sections; the sheet shows one overhang (`tsw-overhang`), not the field laid out. Laying it is for the region
+  (`openworld/catch-bowl`) with the oasis.
+- **The crash's numbers are assumed** (tail first, 260 m/s, 10 degrees; the bridge in the shroud's barrel): LORE says none
+  of them. The field's length was tuned to keep the Declaration Post 5 km or more from the water.
 - **The sub-camps** draw nothing on this page: `TSCAMP.subCamp` is data for the region (`openworld/catch-bowl`) to place.

@@ -16,5 +16,6 @@ const FAMILIES=[
  {name:'The bands pieces, gate, cistern, plate shop, chapel, mast, cages, post, picket, sand bed',keys:TSF_DEFS.map(key=>({key,o:{}}))},
  {name:'The HQ segment of the Launch wreck',keys:[{key:'tsw-segment',o:{}}]},
  {name:'The wreck trail, a torn terrace, the crumpled lower body, the buried shroud',keys:[{key:'tsw-terrace',o:{}},{key:'tsw-crumple',o:{}},{key:'tsw-shroud',o:{}}]},
+ {name:'A hull panel come down as a vault, households in its shade',keys:[{key:'tsw-overhang',o:{}}]},
  {name:'The crater and its spring, the skirt and bells upended',keys:[{key:'tsw-crater',o:{}}]}
 ];

@@ -16,7 +16,7 @@ global.KMODHOUSE = require(path.join(ROOT, 'core', 'modhouse', '10-core-modhouse
 load('kits/tin-skulls/src/88p-ts-mod-record.js'); load('kits/tin-skulls/src/88q-ts-fixed-record.js');
 const outlawRows = JSON.stringify(Object.keys(KCAMP.CULTURES));
 const census0 = JSON.stringify(KCAMP.census({ id: 'band-1', world: 1, culture: 'outlaw', program: KCAMP.CULTURES.outlaw.program }));
-load('kits/tin-skulls/src/88t-ts-camp.js');
+load('kits/tin-skulls/src/88t-ts-camp.js'); load('kits/tin-skulls/src/88u-ts-crash-record.js');
 const F = TSFIX, S = F.SEG;
 
 /* the wreck is the measured vehicle */
@@ -24,7 +24,7 @@ T.ok('the segment is storeys 260-410 of the Launch body, its radii from 87-launc
   S.L === 150 && Math.abs(S.rBack - 97.047) < .01 && Math.abs(S.rFront - 79.82) < .01 && S.slabs.length === 20, S.rBack + ' ' + S.rFront + ' ' + S.slabs.length);
 T.ok('the slabs stand on the 7.4 m storey pitch', S.slabs.every((s, i) => !i || Math.abs(s.z - S.slabs[i - 1].z - 7.4) < 1e-6));
 T.ok('every piece keeps its rules', F.ids.concat(F.wreckIds).every(id => !F.check(id).length), F.ids.concat(F.wreckIds).map(id => F.check(id).join(';')).filter(Boolean).join(' | '));
-T.ok('the trail runs about 6 km, the crater at its start, the shroud at its end', F.TRAIL.length === 6000 && F.TRAIL.pieces[0].id === 'crater' && F.TRAIL.pieces[F.TRAIL.pieces.length - 1].s === 6000);
+T.ok('the trail runs about 6 km (the crash model, 88u), the crater at its start, the shroud at its end', F.TRAIL.length > 5500 && F.TRAIL.length < 6600 && F.TRAIL.pieces[0].id === 'crater' && F.TRAIL.pieces[F.TRAIL.pieces.length - 1].id === 'shroud', F.TRAIL.length);
 {const I = F.item('tsw-segment').rooms, Ic = F.item('tsw-segment', { bay3L: 'cell' }).rooms;
 T.ok('the segment item: a room in each of 20 lived bays (the cage bay three cells), each door on its gangway passage, the 10 passages joined arch to arch out to the mouth',
   I.length === 30 && Ic.length === 32 && I.every(r => r.doors.length === 1) && I.filter(r => /^bay/.test(r.id)).every(r => r.doors[0].to === 'g' + r.id.match(/\d+/)[0]) &&
@@ -67,6 +67,13 @@ for (let w = 0; w < 60; w++) { const C = sub({ id: 'ts-sub-' + w, world: w });
 T.ok('every sub-camp hides with its band of 12-30 and two to four sand beds by the road, one harpooner (60 worlds)',
   !sb.length && pops.every(p => p >= 12 && p <= 30), sb.slice(0, 4).join(' | ') || 'pop ' + Math.min(...pops) + '-' + Math.max(...pops));
 
+/* the hull vault: households under it, every roof clear of the skin by the head room, every room with a door */
+const OV = F.overhang(), OW = F.WRECK['tsw-overhang'], oi = F.item('tsw-overhang');
+T.ok('the hull vault shades its households (13 or so, every roof clear of the skin, every room in the item with a door)',
+  OV.homes.length >= 10 && F.check('tsw-overhang').length === 0 && oi.rooms.length >= OV.homes.length && oi.rooms.every(r => r.doors.length)
+  && Math.abs(OW.apex - (OW.sag - OW.sink)) < .02 && OV.homes.every(h => Math.abs(h.x) + h.w / 2 <= OW.chord / 2),
+  OV.homes.length + ' homes, ' + oi.rooms.length + ' rooms, apex ' + OW.apex + ', ' + F.check('tsw-overhang').join('; '));
+
 /* negatives */
 const withArch = r => { const k = S.arch.r; S.arch.r = r; try { return F.check('tsw-segment').length === 0; } finally { S.arch.r = k; } };
 T.neg('a slab arch lower than its door fails', withArch, 2.0, S.arch.r);
@@ -78,4 +85,6 @@ const twoInOne = JSON.parse(JSON.stringify(hq)), vb = twoInOne.slots.find(s => s
 delete vb.at.bay;
 T.neg('a required slot laid outside while a bay has room is caught (the shell rule)', r => KCAMP.outlawHQ.RULES.shell(r, { shell: S.bays.map(b => ({ id: b.id, area: b.area })) }).length === 0, twoInOne, hq);
 T.neg('a sub-camp with no road to watch is an error, not a camp', o => !sub(o).error, { ground: { h: () => 0, ok: () => true } }, {});
+const withHead = h => { const k = OW.headroom; OW.headroom = h; try { return F.check('tsw-overhang').length === 0; } finally { OW.headroom = k; } };
+T.neg('a household whose roof meets the hull vault fails', withHead, 6, OW.headroom);
 T.done();

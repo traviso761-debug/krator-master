@@ -202,17 +202,38 @@ function tsSandBed(){const B=TSFIX.PIECES.sandbed;
 /* the defs */
 const TS_FIXDRAW={gate:tsGate,cistern:tsCistern,plateshop:tsPlateShop,chapel:tsChapel,mast:tsMast,cages:tsCages,declare:tsDeclare,picket:tsPicket,sandbed:tsSandBed};
 /* the sheet's names (no colon or apostrophe: they name views) */
+/* ---------------------------------------------------------------- a hull panel come down as a vault, households in its shade
+   Two bays of one 32 m band (TSCRASH's shed panels, 88u): the skin over its three stringers and the ring frames inside, resting on
+   its torn edges in the sand, sand drifted up the outside; the households (TSFIX.overhang) back to back under it, doors to the ends */
+function tsOverhang(){const O=TSFIX.WRECK['tsw-overhang'],V=TSFIX.overhang(),ha=O.bays*PI/16,a0=PI/2-ha,a1=PI/2+ha,yc=V.yc,z0=-O.band/2,z1=O.band/2;
+ const at=(a,r)=>[Math.cos(a)*r,Math.sin(a)*r-yc];
+ tsHalfSkin('hull',P('hullEtched'),P('liner'),()=>O.r,z0,z1,a0,a1,18,6,-yc);
+ /* the stringers: at the bay edges, under the skin, the length of the band */
+ for(let i=0;i<=O.bays;i++){const a=a0+(a1-a0)*i/O.bays,[x,y]=at(a,O.r-.7);W(x,y,0,0,()=>box('alloy',0,-.35,0,.6,.8,O.band,P('alloy')));}
+ /* the ring frames, every 4 m: a T under the skin, in chords */
+ for(let z=z0+2;z<z1;z+=4){const n=14;for(let j=0;j<n;j++){const p0=at(a0+(a1-a0)*j/n,O.r-.45),p1=at(a0+(a1-a0)*(j+1)/n,O.r-.45);
+   pole('alloy',[p0[0],p0[1],z],[p1[0],p1[1],z],.22,P('alloy'),5);}}
+ /* sand up the outside of both edges, a little blown under */
+ tsNoCut(()=>{for(const sg of[-1,1]){const [x]=at(sg<0?a1:a0,O.r);tsDrift(x+sg*1.5,0,4,1.6,O.band/2+1,0,12);}});
+ /* the households */
+ for(const h of V.homes)W(h.x,0,h.z,h.yaw,()=>tsDraw(h.house));
+ /* the shared hearth at the north end, under the edge of the shade, its smoke drawn out of the open end */
+ svNoWalk(()=>{W(0,0,z1-2.5,0,()=>{cyl('silt',0,0,0,.9,.35,P('silt'),10);});});
+ smokeAt(0,.4,z1-2.5,{r:.3,kind:'fire'});
+ tsRuin({w:O.w,d:O.d});TSK.fixed.push({id:'tsw-overhang',homes:V.homes.length,apex:O.apex});}
+
 const TS_FIXNAME={gate:'the gate',cistern:'the crater cistern',plateshop:'the Plate Shop',chapel:'the Oil Chapel',mast:'the Listening Mast',cages:'the yard cages',
  declare:'the Declaration Post',picket:'the picket line',sandbed:'a sand bed'};
-const TS_WRECKNAME={'tsw-segment':'the HQ segment','tsw-crater':'the crater and the spring','tsw-crumple':'the crumpled lower body','tsw-terrace':'a torn terrace','tsw-shroud':'the buried shroud'};
-const TS_WRECKDRAW={'tsw-segment':tsSegment,'tsw-crater':tsCrater,'tsw-crumple':tsCrumple,'tsw-terrace':tsTerrace,'tsw-shroud':tsShroud};
+const TS_WRECKNAME={'tsw-segment':'the HQ segment','tsw-crater':'the crater and the spring','tsw-crumple':'the crumpled lower body','tsw-terrace':'a torn terrace','tsw-shroud':'the buried shroud','tsw-overhang':'a hull vault over households'};
+const TS_WRECKDRAW={'tsw-segment':tsSegment,'tsw-crater':tsCrater,'tsw-crumple':tsCrumple,'tsw-terrace':tsTerrace,'tsw-shroud':tsShroud,'tsw-overhang':tsOverhang};
 if(typeof defBuilding==='function'){
  TSFIX.wreckIds.forEach((key,i)=>{const D=TSFIX.WRECK[key];TSW_DEFS.push(key);
-  defBuilding({key,name:'Launch wreck, '+TS_WRECKNAME[key],seed:TS_SEEDW+i,cut:key==='tsw-segment',w:D.w,d:D.d,h:D.h,budget:key==='tsw-segment'?260000:160000,
+  defBuilding({key,name:'Launch wreck, '+TS_WRECKNAME[key],seed:TS_SEEDW+i,cut:key==='tsw-segment'||key==='tsw-overhang',w:D.w,d:D.d,h:D.h,budget:key==='tsw-segment'?260000:160000,
    tags:{types:D.types.slice(),wealth:'poor',style:'wreck',role:D.role,state:'ruined'},front:{x:0,yaw:0},
    note:'The Tin-Skulls\' Launch wreck (kits/tin-skulls/PLAN.md; TSFIX in 88q): '+D.name+'; a ruin watched by core/ruins',
    build(){if(typeof CURREC!=='undefined'&&CURREC)CURREC.tsw=key;
     if(typeof CURREC!=='undefined'&&CURREC&&key==='tsw-segment'){CURREC.ix=TSFIX.item('tsw-segment',tsHQrec().kinds);}
+    else if(typeof CURREC!=='undefined'&&CURREC&&key==='tsw-overhang'){CURREC.ix=TSFIX.item('tsw-overhang');}
     else if(typeof CURREC!=='undefined'&&CURREC)CURREC.ix={skip:'a wreck: no rooms'};
     TS_WRECKDRAW[key]();}});});
  TSFIX.ids.forEach((id,i)=>{const Pc=TSFIX.PIECES[id],key='tsf-'+id;TSF_DEFS.push(key);

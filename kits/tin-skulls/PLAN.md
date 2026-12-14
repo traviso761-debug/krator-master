@@ -9,9 +9,9 @@ built the shared outlaw HQ); section 0 says what was built and where it differs 
 ## 0. As built (2026-12-14)
 
 The page: `python3 tools/build.py kits/tin-skulls` writes `dist/tin-skulls.html`; `python3 verify.py dist/tin-skulls.html
---assert [--interiors]` passes (25 shanties, 9 band pieces, 5 wreck pieces, every planned door cut, every ruin seated);
+--assert [--interiors]` passes (25 shanties, 9 band pieces, 6 wreck pieces, every planned door cut, every ruin seated);
 `tools/asbuilt` (adapter `tin-skulls`) has every gated count at 0 (`asbuilt/REVIEW.md`). Tests: `node tests/test-tsmod.js`,
-`node tests/test-tsfix.js`.
+`node tests/test-tsfix.js`, `node tests/test-tscrash.js`.
 
 | Fragment | Tag | What |
 |---|---|---|
@@ -20,8 +20,9 @@ The page: `python3 tools/build.py kits/tin-skulls` writes `dist/tin-skulls.html`
 | `88p-ts-mod-record.js` | G data | `TSMOD`, the shanties on core/modhouse |
 | `88q-ts-fixed-record.js` | G data | `TSFIX`: the Launch's numbers, the trail, the site, the HQ segment and its bays, the band's pieces, `hq()` |
 | `88r-ts-mod-houses.js` | draw | the shanties' drawer; defs `ts-<site>-<rank>` (seeds 9571-9579; frame and state are build options) |
-| `88s-ts-fixed.js` | draw | the wreck (`tsw-*`, seeds 9580-9584) and the band's pieces (`tsf-*`, 9560-9568) |
+| `88s-ts-fixed.js` | draw | the wreck (`tsw-*`, seeds 9580-9585) and the band's pieces (`tsf-*`, 9560-9568) |
 | `88t-ts-camp.js` | G data | `KCAMP.CULTURES.tinskull` and `TSCAMP.subCamp` (the sand beds) |
+| `88u-ts-crash-record.js` | G data | `TSCRASH`: the Launch's crash and its wreckage field, every part placed once; sets `TSFIX.TRAIL` (section 0a) |
 | `89-rows.js`, `91z-ts-world.js` | data | the sheet's rows; core/ruins watches the wreck and the shattered shanties |
 
 Where it differs from the plan:
@@ -40,6 +41,29 @@ Where it differs from the plan:
 - **Not done:** T6 (the Godot capture: `tools/modhouse/kit_capture.js` is on PR 34's branch, not on main); the scope docs'
   "near Stair" (`core/region/BANDITS-PIRATES-BOUNTIES-SCOPE.md`, `openworld/catch-bowl/PLAN-RAIDS.md`) not yet corrected;
   the oasis is not yet a record on the scale model; textures (vertex colours only, `KNOWN_ISSUES.md`).
+
+## 0a. The crash and the wreckage field (TSCRASH, 88u; the owner, 2026-12-14)
+
+The ask: "model a launch arcology crash-landing and design a wreckage field based on its trajectory that accounts for all
+parts of its structure ... sections of the curved hull plates being an overhang that keeps homes underneath cooler ... the
+cockpit/bridge toward one end of the field and the engines to be at the other". The plan in a picture: `FIELD-PLAN.svg`
+(`node tools/field_plan.js`).
+
+- **The inventory.** `TSCRASH.PARTS` takes `87-launch.js`'s numbers: the skirt, the plug, the seven bells, 256 hull plates
+  (16 bays round x 16 bands of 32 m), 16 stringer runs, 69 floors, 6 terraces, the shroud's four panels, the bridge, the
+  pilot mast. Masses from areal densities (`RHO`); 1.79 Mt. Every part is placed exactly once (`TSCRASH.audit()`): in a
+  piece on the field, or in the dust share of the body pieces (3%).
+- **The crash (assumed: the lore does not say).** A failed powered return, tail first: 260 m/s on a 10 degree path. The
+  engines hit first and dig the crater (271 m, 21 m deep; a 5 kt impact, the skirt's footprint at least); the body breaks at
+  joints (y 140, 200, 260, 410, 470, 540, 600) and each section slides on with what the whip gave it, the higher the
+  further (`release`), friction by kind (`mu`). So the engines are at 0 km and the bridge at the far end.
+- **The bridge** is not in `87-launch.js`. Placed in the shroud's barrel (y 610-655), it rides the shroud to 6.1 km, where
+  the Declaration Post already stood. The pilot mast lies beside it; shroud panels 1 and 3 came away early.
+- **The HQ segment** (y 260-410) lands at about 2.95 km, keeping 88% of its skin; the lower and upper rings shed half.
+- **Shed hull panels** (58): one or two bays of one band, lying as a vault on their edges, a lean on a debris ridge (3-8 m)
+  or flat. 25 of them clear 3 m over at least 6 m of shade: overhangs, room for about 273 households. One is drawn,
+  `tsw-overhang` (two bays at r 113, 86 m chord, 7.8 m under the crown): 13 shanties back to back under it, doors to the
+  open ends, a shared hearth at one end (`TSFIX.overhang()`; each roof clears the skin by 0.6 m).
 
 ## Core adoption
 

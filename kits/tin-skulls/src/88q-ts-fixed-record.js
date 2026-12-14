@@ -73,11 +73,16 @@ const TSFIX=(function(){
   'tsw-segment':{name:'the HQ segment: a body section of the Launch wreck on its side, half buried',w:SEG.lot.w,d:SEG.lot.d,h:SEG.h,types:['military'],role:'hq'},
   'tsw-crater':{name:'the crater: the skirt, the plug and the bells upended round the spring',w:620,d:620,h:200,   /* h: the box from the buried skirt's lowest point to the bells */
   types:['infrastructure'],role:'oasis',
-   craterR:300,craterD:22,poolR:46,skirtTilt:.3},
+   craterR:271,craterD:21,poolR:46,skirtTilt:.3},
   'tsw-crumple':{name:'the crumpled lower body: a ridge of plates and stringers',w:240,d:160,h:62,types:['infrastructure'],role:'salvage'},
   'tsw-terrace':{name:'a torn terrace and its glazed gallery',w:46,d:34,h:14,types:['infrastructure'],role:'wreck'},
-  'tsw-shroud':{name:'the payload shroud, mostly buried, its pilot mast out of the sand',w:150,d:220,h:62,types:['infrastructure'],role:'landmark'}
+  'tsw-shroud':{name:'the payload shroud, mostly buried, its pilot mast out of the sand',w:150,d:220,h:62,types:['infrastructure'],role:'landmark'},
+  /* a shed hull panel (TSCRASH, 88u): two bays of one 32 m band from low on the body (r 113), come down on its edges as a vault,
+     sunk 0.8 m; under it the band's shanties in its shade, two rows back to back, doors to the open ends where the wind goes through */
+  'tsw-overhang':{name:'a hull panel come down as a vault, shanties in its shade',w:100,d:36,h:9,types:['dwelling-multi'],role:'dwelling',
+   r:113,bays:2,band:32,sink:.8,headroom:.6}
  };
+ {const O=WRECK['tsw-overhang'],a=O.bays*Math.PI/16;O.chord=r2(2*O.r*Math.sin(a));O.sag=r2(O.r*(1-Math.cos(a)));O.apex=r2(O.sag-O.sink);}
 
  /* ---------------------------------------------------------------- the band's pieces */
  const PIECES={
@@ -101,6 +106,30 @@ const TSFIX=(function(){
     above two thirds of its radius, so it fills to there */
  (function(){const P=PIECES.cistern,R=P.R,h=R*(1+.33),seg=R*R*Math.acos((R-h)/R)-(R-h)*Math.sqrt(2*R*h-h*h);P.holdsKg=Math.round(seg*P.L*1000);P.fillH=r2(h);})();
 
+ /* the overhang's households: shanties (TSMOD, 88p) in two rows back to back under the vault, each where the vault clears its
+    roof by the head room; row +1 faces +z, row -1 faces -z (yaw PI), both to the open ends. Seeded by (9585, row, slot). */
+ const FRAMES_UNDER=['panel','lean','dugout','ribtent'],RANKS_UNDER=['unit','unit','senior','unit','prime','senior'];
+ let OVH=null;
+ function overhang(){if(OVH)return OVH;const O=WRECK['tsw-overhang'],yc=O.r*Math.cos(O.bays*Math.PI/16)+O.sink,homes=[];
+  const under=x=>Math.sqrt(Math.max(0,O.r*O.r-x*x))-yc;   /* the vault's underside height over x */
+  if(typeof TSMOD==='undefined')return OVH={homes,under,error:'TSMOD (88p) not loaded'};
+  for(const row of[1,-1]){let x=-O.chord/2,k=0;
+   while(k<40){const seed=KRAND.hash(9585,row+1,k),rank=RANKS_UNDER[KRAND.hash(9586,row+1,k)%RANKS_UNDER.length],
+     frame=FRAMES_UNDER[KRAND.hash(9587,row+1,k)%FRAMES_UNDER.length];
+    const H=TSMOD.house({rank,site:'wreck',seed,id:'tsw-overhang#'+(row>0?'n':'s')+k,frame});k++;
+    const w=H.lot.w,d=H.lot.d,x0=x,x1=x+w;
+    if(x1>O.chord/2)break;
+    /* the roof's highest point anywhere on the lot must clear the vault by the head room; slide on until it does */
+    if(Math.min(under(x0),under(x1))<H.frame.apex+O.headroom){x+=1;k--;if(x>O.chord/2)break;continue;}
+    homes.push({id:H.id,house:H,x:r2((x0+x1)/2),z:r2(row*(d/2+.9)),yaw:row>0?0:Math.PI,w,d});x=x1+1.2;}}
+  /* the item: every household's rooms, moved to where it stands */
+  const rooms=[];
+  for(const h of homes){if(!h.house.interior)continue;const f=h.yaw?-1:1,tp=([a,b])=>[r3(h.x+f*a),r3(h.z+f*b)];
+   for(const r of h.house.interior.rooms)rooms.push(Object.assign({},r,{id:h.id.split('#')[1]+'-'+r.id,poly:r.poly.map(tp),
+    doors:r.doors.map(dd=>Object.assign({},dd,{at:tp(dd.at)}))}));}
+  return OVH={homes,under,yc:r2(yc),item:{key:'ts-fix-overhang',name:'Tin-Skull households under a hull vault',set:'tinskull',culture:'tinskull',wealth:.35,
+   types:['dwelling-multi'],residence:true,house:true,units:homes.length,lot:[WRECK['tsw-overhang'].w,WRECK['tsw-overhang'].d],bodies:[],rooms}};}
+
  /* the items of the pieces with rooms */
  function rect(x0,z0,x1,z1){return[[r3(x0),r3(z0)],[r3(x1),r3(z0)],[r3(x1),r3(z1)],[r3(x0),r3(z1)]];}
  function item(id,kinds){
@@ -116,6 +145,7 @@ const TSFIX=(function(){
     doors:[{at:[g.door.x,g.door.z],w:SEG.arch.doorW,swing:'none',to:g.to}]});
    return{key:'ts-fix-segment',name:'Tin-Skull HQ in the Launch wreck',set:'tinskull',culture:'tinskull',wealth:.55,types:['military'],
     residence:true,house:false,units:1,lot:[SEG.lot.w,SEG.lot.d],bodies:[],rooms};}
+  if(id==='tsw-overhang')return overhang().item||null;
   const P=PIECES[id];if(!P||!P.room)return null;let rooms;
   if(id==='chapel'){const r=P.R-.6;rooms=[{id:'main',kind:P.room,poly:M.circlePoly?M.circlePoly(r,14,0,0):circ(r,14),y:0,h:4.5,level:0,
    doors:[{at:[0,r3(r)],w:P.door.w,swing:'none',to:'street'}]}];}
@@ -178,11 +208,13 @@ const TSFIX=(function(){
   if(id==='tsw-segment'){if(SEG.arch.r<SEG.arch.doorH+.3)o.push('the slab arch is lower than its door');
    for(const b of SEG.bays)if(b.z1-b.z0<5)o.push(b.id+' is under 5 m deep');
    if(SEG.bays.some(b=>Math.abs(b.x0)>SEG.rFront||Math.abs(b.x1)>SEG.rFront))o.push('a bay room runs past the hull');}
+  if(id==='tsw-overhang'){const V=overhang();if(V.error)o.push(V.error);if(V.homes.length<6)o.push('only '+V.homes.length+' households under the vault');
+   for(const h of V.homes){const lo=Math.min(V.under(h.x-h.w/2),V.under(h.x+h.w/2));if(lo<h.house.frame.apex+P.headroom-1e-6)o.push(h.id+' roof under the vault');}}
   if(id==='cistern'&&!(P.holdsKg>0))o.push('the cistern holds nothing');
   if(id==='declare'){const s=TRAIL.pieces.find(p=>p.id==='shroud'),c=TRAIL.pieces.find(p=>p.id==='crater');if(s.s-c.s<5000)o.push('the Declaration Post is in sight of the water');}
   const it=item(id);if(it)for(const r of it.rooms)if(!r.doors.length)o.push(id+': room '+r.id+' has no door');
   return o;}
- const API={LAUNCH,rAt,TRAIL,SITE,SEG,WRECK,PIECES,wreckIds:Object.keys(WRECK),ids:Object.keys(PIECES),item,hq,cisternHolds,check,KIT_SLOTS,FILLS,ROOM_KIND,DOOR_H,DOOR_W};
+ const API={LAUNCH,rAt,TRAIL,SITE,SEG,WRECK,PIECES,overhang,wreckIds:Object.keys(WRECK),ids:Object.keys(PIECES),item,hq,cisternHolds,check,KIT_SLOTS,FILLS,ROOM_KIND,DOOR_H,DOOR_W};
  if(typeof module!=='undefined'&&module.exports)module.exports=API;
  return API;
 })();

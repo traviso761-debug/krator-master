@@ -23,5 +23,6 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | `88r-ts-mod-houses.js` | 10 | TIN-SKULLS: the shanties' drawer and the defs (8 (2) |
 | `88s-ts-fixed.js` | 21 | TIN-SKULLS: the wreck and the band's pieces, dra (2) |
 | `88t-ts-camp.js` | 4 | TIN-SKULLS: the sub-camps (PLAN.md, step T5) (1) |
+| `88u-ts-crash-record.js` | 16 | TIN-SKULLS: the Launch's crash and its wreckage field, TSCRASH (PLAN.md, section 0a) (1) |
 | `89-rows.js` | 2 |  |
 | `91z-ts-world.js` | <1 |  |

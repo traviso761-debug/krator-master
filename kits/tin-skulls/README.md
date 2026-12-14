@@ -23,7 +23,11 @@ python3 tools/asbuilt/asbuilt.py kits/tin-skulls/dist/tin-skulls.html --adapter 
   (hide, plank, Stalker plate, an Ancient hatch); every vent a cover. Defs `ts-<site>-<rank>`; `o.frame`, `o.state`, `o.v`.
 - **The wreck** (`TSFIX`, 88q; drawn by 88s): `tsw-segment` (the HQ: the body on its side, the storey slabs on edge as bays,
   rooms either side of the gangway), `tsw-crater` (the skirt and bells upended round the spring), `tsw-crumple`,
-  `tsw-terrace`, `tsw-shroud`. All are ruins watched by `core/ruins`.
+  `tsw-terrace`, `tsw-shroud`, `tsw-overhang` (a shed hull panel come down as a vault, 13 shanties in its shade). All are
+  ruins watched by `core/ruins`.
+- **The crash** (`TSCRASH`, 88u): the Launch's every part placed once along a 6.1 km trail from the crater (engines) to the
+  shroud (the bridge); its shed hull panels, the overhangs among them; `TSFIX.TRAIL` is set from it. `FIELD-PLAN.svg` is the
+  plan (`node tools/field_plan.js`); PLAN.md section 0a has the assumptions.
 - **The band's pieces** (`tsf-*`): the gate, the crater cistern (holds 242 t: the CARGO rule), the Plate Shop, the Oil
   Chapel in a bell's throat, the Listening Mast, the yard cages, the Declaration Post (at the shroud, 6 km from the water),
   the picket line, a sand bed.

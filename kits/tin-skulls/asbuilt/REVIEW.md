@@ -2,7 +2,8 @@
 
 `tools/asbuilt` (adapter `tin-skulls`) on `kits/tin-skulls/dist/tin-skulls.html` (`?interiors=1`): the 25 shanties of the
 sheet, 20 of them standing (5 shattered have no rooms, their item a `skip`), the HQ segment's bays and gangway passages, and
-the three band pieces with rooms (the Oil Chapel, the yard cages, the Declaration Post; `TSFIX.item`, 88q). Planned and
+the three band pieces with rooms (the Oil Chapel, the yard cages, the Declaration Post; `TSFIX.item`, 88q), and the 13
+shanties under the hull vault (`tsw-overhang`, 16 rooms in one item, `TSFIX.overhang()`). Planned and
 furnished at placement by core/engine's `91i-interiors.js` through core/furnish; classify generic. `FINDINGS.md` lists
 every finding.
 
