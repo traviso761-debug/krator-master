@@ -38,7 +38,7 @@ for (const stage of ['foothold', 'established', 'surge', 'bought-back', 'shatter
   if (R.spine) maxLen = Math.max(maxLen, R.spine.length || 0);
 }
 T.ok('the HQ keeps every rule over every stage (' + n + ' draws)', bad.length === 0, bad.slice(0, 3).join(' | '));
-T.ok('the HQ fits its 360 m slot (longest spine ' + Math.round(maxLen) + ' m)', over.length === 0, over.slice(0, 3).join(', '));
+T.ok('the HQ fits its 150 m slot (longest spine ' + Math.round(maxLen) + ' m)', over.length === 0, over.slice(0, 3).join(', '));
 const H = GE.hq({ id: 'ge-hq', world: 3, stage: 'surge' }), by = {};
 H.slots.forEach(s => { by[s.kind] = s; });
 T.ok('every required slot takes the kit\'s piece or Davo\'s tower', by.boss.fill.house === 'yu_ge_rich' && by.forge.fill.key === 'yu_ge_retort' &&

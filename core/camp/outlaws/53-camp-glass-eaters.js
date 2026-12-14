@@ -84,7 +84,7 @@
   var hq = function (o) {
     o = o || {};
     var id = o.id == null ? 'ge-hq' : o.id;
-    var site = Object.assign({form: 'canyon', x: 0, z: 0, axis: [0, 1], length: 360, width: 40, wind: [0, -1]}, o.site || {});
+    var site = Object.assign({form: 'canyon', x: 0, z: 0, axis: [0, 1], length: 150, width: 40, wind: [0, -1]}, o.site || {});
     var p = Object.assign({faction: 'BF-06', prefix: 'ge_', stage: 'established', fills: FILLS, kit: KIT, hazards: HAZARDS,
                            goods: GOODS, containers: containers(id)}, o, {id: id, site: site});
     return KCAMP.outlawHQ(p);

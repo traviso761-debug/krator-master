@@ -29,6 +29,42 @@ Travis agreed every default in section 10 and named the boss **Cracked Davo** (2
 The tents kit's page (`kits/tents`) reads all of `core/camp`, so it carries the new fragment; it was rebuilt and passes
 `verify.py --assert` (SwiftShader). The sim's `bossTitle` rename waits for the all-builds rebuild (`TODO.md`).
 
+**G1 to G5 are built** (Travis: "commence rest of build", 2026-12-14). What was built, and where it differs from the
+sections below:
+
+- **G1** `src/59i-yu-glasseater-record.js` (`GEMOD`, `[G data]`): a `KMODHOUSE.create` spec composed on the frontier tier.
+  A Glass-Eater house is a `YFMOD` outlaw house (same grid, span cap, frames, openings, annex spots and rules) that the band
+  made its own. **Four frames, not six:** `ledge` (a frontier longhouse on basalt; the plan's `bunkrow` is a ledge), `cave`
+  (a frontier dugout cut into basalt: walls `cut`, roof `rock`, `frame.rock`), `claim`, `towerhouse`; the `works` frame is
+  the retort row, a fixed piece. Roles raider (poor), apprentice (middle ledge), lieutenant (middle tower), boss (rich).
+  Seventeen parts added to `YFMOD.PARTS` (YFMOD's own fill never picks them): `cut`, `rock`, `tin`, `ironStrap`, `smoked`,
+  `grate` (new: the frontier's dark `vents` become an iron grate over a shut shutter), `flue`, `signal`, `smokePots`,
+  `potRack`, `jarStack`, `shardWall`, `cullet`, `glassMosaic` (the plan's `trencadis`; that name is YFMOD's civic part),
+  `sootBand`, `sulfurStain`, `warnMark`. The frontier's sunk cistern (a dark jar mouth) becomes a jar stack. Rules: YFMOD's,
+  plus no void openings, one stolen part, smoked glass only middle and rich and never on the front, the boss's signal,
+  the band's mark, no Yuni dress, a cave in rock. Test `tests/test-glasseater.js` (29 checks, 10,000 seeds a wealth).
+- **G2** `src/59j` (the parts' drawers, and two hooks 59h now reads: `YFMOD_DRAW.roof`, `YFMOD_DRAW.yard`) and `src/59k`
+  (defs `yu_ge_poor`, `yu_ge_middle`, `yu_ge_rich`, eight variants each, and nine solid fixed pieces: `yu_ge_gatewall`,
+  `yu_ge_booth`, `yu_ge_vault`, `yu_ge_cages`, `yu_ge_retort`, `yu_ge_kiln`, `yu_ge_magazine`, `yu_ge_sulfur`,
+  `yu_ge_tribute`; keys `yu_ge_<piece>`, not `ge_<piece>`). A "glass-eaters" row on the frontier page (`build.py
+  --frontier`), whose verify passes. Test `tests/test-glasseater-draw.js` (51 checks: nothing in the `dark` family).
+- **G3** The interiors are the frontier's, planned on the GEMOD record (`set: 'glass-eaters'`, keys `yu_ge_*`). **No
+  furniture culture or interiors set of their own yet:** they furnish from the frontier's chains (`yuni-poor`,
+  `yuni-common`). `asbuilt/REVIEW.md` has the run: 154 rooms all reached, budgets unchanged, 134 doors planned and cut.
+  Test `tests/test-glasseater-interiors.js` (27 checks).
+- **G4** `core/camp/outlaws/53-camp-glass-eaters.js` (opt-in, reaches no page): `KCAMP.CULTURES.glass_eaters` (12-30) and
+  `KCAMP.glassEaters.hq(o)` (a 150 m side slot by default; fills, the kiln and sulfur slots, the magazine's containers).
+  Test `core/camp/outlaws/test-camp-glass-eaters.js` (11 checks, 2,000 HQ draws). naphtha (700) and kerosene (800) are in
+  `godot/krator/item_catalog.gd`'s tier-2 goods map (the canonical map is held at 123 goods by a test). The sim template's
+  camp row waits for the all-builds rebuild (`TODO.md`, with the `bossTitle` rename).
+- **G5** `tools/modhouse/adapters/glass-eaters.js`: the draw-list adapter (nine houses). The draw-list tools are on PR 34
+  (not on this branch): run against PR 34's branch it exports 9 houses, 818 edits, and `--check 30` draws 269 pairs, all
+  exact; with this branch's 59h edits the frontier's pack exports unchanged. **Owed when PR 34 lands:** commit the pack
+  (`godot/data/modhouse/glass-eaters.json`, `index.json`) and add the kit to `kmod_kits_test`.
+- **Still owed:** the magazine's inside (the jars its containers count: `KCAMP.glassEaters.CONTAINERS`, 40 naphtha, 8
+  kerosene, 32 sulfur sacks, the cistern, 30 grain sacks) is not drawn; the sub-camp's keys are boxes until a kit draws
+  them; the HQ is not yet laid on the Stalker Gate's ground.
+
 ## 1. Where they live
 
 - **HQ pin (1385, 1110)** is inside the Stalker Gate's polygon (`rmvstalkergate`, px 1333-1554 x 1093-1422), at its NW
