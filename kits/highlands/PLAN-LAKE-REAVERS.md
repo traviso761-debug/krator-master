@@ -4,7 +4,7 @@ The camp kit for pirate faction `PF-07`, the **Lake Reavers** (*Sjø-Rajvrar*, "
 (`core/region/BANDITS-PIRATES-BOUNTIES-SCOPE.md` section 3; `LORE.md` section 6.4; the owner's map pin "Lake Reavers",
 875, 417, "Free Clan lake pirates", 2026-11-29). A sixth spec on `core/modhouse` in the Highlands kit (`LRMOD`) beside
 `HLREP_MOD`, `HLRUS_MOD`, `HLFR_MOD` and the Reivers' `RVMOD`, a set of fixed pieces, one new hull, and a skiff-post row
-on `core/camp`. This is a plan only: no source, page or baseline changes until a step is taken (section 7).
+on `core/camp`. Built 2026-12-14: section 8 says what was built and where it differs.
 The owner's working copy is the doc "The Lake Reavers of Lake Serai: pirate cove kit proposal"
 (https://claude.ai/artifact/5MVs4Vf7ZywtFk5ycofQ3G), which holds the 16 questions and their answers.
 
@@ -109,3 +109,27 @@ All sixteen take their defaults (the owner, 2026-12-14: "otherwise agree with de
 | L2 | `88s`, `88t` fixed pieces; the lye-boat fragment; the lighter's dress | each piece draws; ward-post, hulk and mast read from 100 m |
 | L3 | interiors (naust, oar-hall, stubtower); `tools/asbuilt`, `ASBUILT_NIGHTLY`, `KDOORCUT` | every room reached, every planned door cut |
 | L4 | `88u` `LRCOVE.cove(o)` at the pin, four stages, the skiff-post row; `KRUINS.watch` on the shattered state | each stage draws; the owner looks at one shot a stage |
+
+## 8. As built (2026-12-14, the owner: "build lake reavers & bargewreckers")
+
+Built on one page with the Bargewreckers, `dist/highlands-lake-pirates.html` (`python3 tools/build.py kits/highlands
+--lake-pirates`; `verify.py dist/highlands-lake-pirates.html --assert`; as-built review `asbuilt/lake-pirates/REVIEW.md`,
+in `ASBUILT_NIGHTLY`). Where it differs from sections 3 to 5:
+
+- **The record wraps `HLFR_MOD` instead of new frames.** `LRMOD` (`extra/88p-hl-lr-mod-record.js`) takes a frontier house
+  of the frame's kind (bothy = burdei, sodahouse = soddy, stubtower = koshki, oarhall = a three-cell khata), re-dressed
+  (no felt, hide or hatch doors, no slits: every door a plank door under bronze) and adds the Reaver layer (bronze
+  sheaths, a ward-disc string for every two seasons, the season post, oar racks, nets, the soda flue, the hull roof, the
+  lookout deck, the Oar-King's flag and blade). So the rooms, doors, furnishing and as-built read come from the frontier
+  kit unedited. The naust is a fixed piece (a boat in each), not a frame.
+- **Files.** One planner for both factions, `extra/88q-hl-lp-plan.js` (`LPPLAN`: the layers, `stripRoof`, the boats);
+  the pieces `extra/88s-hl-lp-pieces.js` (`LPPIECE`, 29 pieces of both factions); the coves `extra/88u-hl-lp-cove.js`
+  (`LPCOVE`); the drawer `extra/88r-hl-lp-draw.js`; targets `targets/lake-pirates/`. The faction rows and options are
+  `core/camp/pirates/54-camp-lake-pirates.js`.
+- **The boats are records here, not `kits/ringsea` fragments**: `LPPLAN.boat` draws the lye-boat, the grey lighter,
+  the uska and the break-raft from primitives, so `kits/ringsea` and every page it reaches are untouched.
+- **Materials**: a third pack, `kits/highlands/lake-pirates/materials.json` (bronze, tar, rope, oilskin, soda); nets and
+  water are colours. Still owed: the dry-stone set (basalt rubble stands in, as BF-04 notes).
+- **Beds** are bothies (4) and soda houses (6), the vault a room under the oar-hall, the cove's houses fenced lots.
+- Skiff posts are records (`LPCOVE.posts`: the `lake_reavers` row's band census at each map site); not drawn yet.
+- The shattered cove is drawn burned (roofs off, charred beams, burned boats) and watched by `core/ruins`.

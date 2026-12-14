@@ -1712,6 +1712,10 @@
    "bytes": 2653246,
    "sha256": "44eea5ac2e506049cb4b9b70f692a36e9060d5f915abec4839b26c3723c4e33e"
   },
+  "kits/highlands/dist/highlands-lake-pirates.html": {
+   "bytes": 2653368,
+   "sha256": "8bd1763fb03904dfe71d9eca65a57f2b232cba74f0d5e67588469aea6d65baaa"
+  },
   "kits/highlands/dist/highlands.html": {
    "bytes": 2396521,
    "sha256": "b41a3f3850b426ea7656d42f196def43dd4c107d11546256c41a6018ce56b703"
@@ -2045,8 +2049,8 @@
    "sha256": "6b2582d4c0558c63625ce20142b73ffb3b168ff2108b11922e8eb1f4c57e5f50"
   },
   "kits/tents/dist/tents.html": {
-   "bytes": 3419788,
-   "sha256": "4616db554e783cd1094f8cace6f8fff90efdacd543f2f20a84bd805c4f0d5f74"
+   "bytes": 3429653,
+   "sha256": "3894fa0fc61d06efbb93831dfd1d2aa3d86dc02540d5ec0637174ccf02f5eef0"
   },
   "kits/timpar-kuran/dist/timpar-kuran.html": {
    "bytes": 1603360,

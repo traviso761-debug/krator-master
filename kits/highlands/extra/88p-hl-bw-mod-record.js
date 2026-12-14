@@ -43,10 +43,15 @@ const BWMOD=(function(){
   for(let i=0;i<2000;i++){
    const H=HM.house({wealth,seed:K.hash(seed>>>0,0xb3a6,i),occupant:'fisher',ground:kin==='clan'?'basalt':'silt',wet:kin==='clan'?.45:.6,
     lean:kin==='republic'?'jimjam':'none',beds:false});
-   if(H.style.guard==='stockade')continue;   /* a stockade gives a hamlet away */
+   if(H.style.guard==='stockade'||cramped(H))continue;   /* a stockade gives a hamlet away */
    return H;}
   throw new Error('BWMOD: no fisher house in 2000 tries');
  }
+ /* a sleeping room the furniture placer cannot bed: its long side under 3.3 m with a door on each end (a 3 m soddy
+    bedroom between the warm room and the byre); such a house is passed over */
+ function cramped(H){for(const R of (H.interior?H.interior.rooms:[])){if(R.kind!=='bedroom'&&R.kind!=='cottage')continue;
+  const xs=R.poly.map(p=>p[0]),zs=R.poly.map(p=>p[1]),w=Math.max(...xs)-Math.min(...xs),d=Math.max(...zs)-Math.min(...zs);
+  if(Math.max(w,d)<3.3&&R.doors.length>=2)return true;}return false;}
  function redress(H){
   for(const sl of Object.keys(H.slots).sort()){const p=H.slots[sl];
    if(DOOR_FIX[p])H=HM.edit(H,{slot:sl,part:DOOR_FIX[p]});else if(WIN_FIX[p])H=HM.edit(H,{slot:sl,part:WIN_FIX[p]});}
@@ -85,6 +90,7 @@ const BWMOD=(function(){
    for(const k in X.hid){const p=PARTS[X.hid[k].part];if(p&&p.wealth.indexOf(X.wealth)<0)b.push(k+': '+X.hid[k].part+' not for '+X.wealth);}
    const seen={};for(const k in X.hid){if(seen[X.hid[k].part])b.push('two '+X.hid[k].part);seen[X.hid[k].part]=1;}return b;},
   'an unmasked hamlet shows itself':X=>X.stage==='unmasked'&&X.masked?['masked at the unmasked stage']:[],
+  'no sleeping room too cramped to bed':X=>cramped(X.base)?['a cramped bedroom']:[],
   'no stockade: it would give the hamlet away':X=>X.base.style.guard==='stockade'?['a stockade']:[],
   'within its triangle cap':X=>X.tris<=CAP[X.wealth]?[]:[X.tris+' > '+CAP[X.wealth]]
  };

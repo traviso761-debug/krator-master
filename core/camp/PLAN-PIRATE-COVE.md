@@ -56,3 +56,12 @@ its relief, and a `tribute` piece on the water.
 `core/camp/test-camp-pirate-cove.js` on `tools/ktest.js`: over 10,000 seeds every required slot filled, berths equal to
 the hulls, beds and cages matching the census, the cove's order held, faces hidden; `T.neg` with a fault and a fix for a
 boss at the waterline, a berth with no hull, a forge beside the beds, a hidden part in sight of the shore.
+
+## 5. As built (2026-12-14)
+
+`core/camp/53-camp-pirate-cove.js` (`KCAMP.pirateCove`, `.validate`, `.RULES` berths, strand, faces, `.unmask`, `.TUNE`)
+and `core/camp/pirates/54-camp-lake-pirates.js` (the rows `lake_reavers` and `bargewreckers`, band 8-16, and
+`KCAMP.lakePirates.LAKE_REAVERS`, `.BARGEWRECKERS`, `.cove(F, o)`: each faction's fills, kit slots, faces, goods and hulls
+by stage). The cove calls `KCAMP.outlawHQ` for the census and slots with its own stage bands, then re-lays every slot on
+the strand (s from the waterline, `lat` across) and runs the HQ's rules and its own. Test `node core/camp/test-camp-pirate-cove.js`
+(10,000 seeds a faction over every stage, a negative a rule). The drawn coves are `kits/highlands/extra/88u-hl-lp-cove.js`.

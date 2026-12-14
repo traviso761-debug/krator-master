@@ -5,7 +5,7 @@ between the owner's settler pins Irongate (628, 622; Iron Republic settlers "wit
 own") and Broadknuckle (652, 588; Ardent settlers "whom many call brigands"), both 2026-11-29
 (`core/region/BANDITS-PIRATES-BOUNTIES-SCOPE.md` section 3; `LORE.md` sections 6.3, 6.4). A thin spec on `core/modhouse`
 in the Highlands kit (`BWMOD`) that wraps `HLFR_MOD`, a set of fixed pieces, one new hull, and a skiff-post row on
-`core/camp`. This is a plan only: no source, page or baseline changes until a step is taken (section 7).
+`core/camp`. Built 2026-12-14: section 8 says what was built.
 The owner's working copy is the doc "The Bargewreckers of Jimjam's Lake: pirate cove kit proposal"
 (https://claude.ai/artifact/5ZGb3mrVEoR4VbSdW1GyyV), which holds the 16 open questions and their answers.
 
@@ -117,3 +117,17 @@ All answered 2026-12-14: the owner's four answers above, defaults for the rest (
 | D4 | `88u` `BWCOVE.cove(o)` near 641, 596, five stages, the skiff-post row; `KRUINS.watch` on the shattered state | each stage draws; the owner looks at one shot a stage |
 
 Owed: a model for Jimjam's lake barges (for the break-yard and the barges the player sees); a GPU-lane verify.
+
+## 8. As built (2026-12-14, the owner: "build lake reavers & bargewreckers")
+
+Built on one page with the Lake Reavers, `dist/highlands-lake-pirates.html` (`python3 tools/build.py kits/highlands
+--lake-pirates`; `verify.py ... --assert`; as-built review `asbuilt/lake-pirates/REVIEW.md`). `BWMOD`
+(`extra/88p-hl-bw-mod-record.js`) wraps `HLFR_MOD` unedited as planned: a fisher's house (re-dressed: no felt, hide or
+hatch doors, no slits; no stockade), kin `republic` or `clan`, and 1 to 4 hidden slots by stage, each with its face and a
+side (N, E or W, never the street face). Hidden parts: arms loft (face: net loft), strong cellar (root-cellar mound),
+wrecking stones (net weights), signal flue (plain flue), watch belfry (chapel bell), loose-brick cache (woodpile), iron
+bars (shutters), hook-boat (upturned boat). Masked, the signature reads the faces, so two houses hiding different things
+look alike. The shared files are as the Lake Reavers' plan section 8 says (`LPPLAN`, `LPPIECE`, `LPCOVE`, the drawer);
+the uska and break-raft are `LPPLAN.boat` records, not `kits/ringsea` fragments. The store is a piece (`bw_saltshed`,
+its tubs, casks and sacks counted by the cargo rule), not a room, so its containers are drawn. Brann Twice-Turned's house
+is the boss slot (a rich house); the Drowned Thing's ring (`bw_thingring`) is a kit slot. Skiff posts are records only.

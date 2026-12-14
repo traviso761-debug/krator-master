@@ -57,11 +57,16 @@ const LRMOD=(function(){
    const H=HM.house({wealth:F.wealth,seed:K.hash(seed>>>0,0x1a7e,i),occupant:F.occupant,ground:'basalt',wet:.25,lean:'none',beds:false});
    if(H.frame.kind!==F.kind)continue;const n=H.frame.cells.length;
    if(n<F.cells[0]||n>F.cells[1])continue;
-   if(H.style.guard==='stockade')continue;   /* a Reaver house has no stockade: the cove is the fence */
+   if(H.style.guard==='stockade'||cramped(H))continue;   /* a Reaver house has no stockade: the cove is the fence */
    return H;}
   throw new Error('LRMOD: no '+F.kind+' house in 4000 tries');
  }
  /* the lake's re-dress: every door a plank door, every slit a shutter (the edits are deltas by slot id, HLFR_MOD.edit) */
+ /* a sleeping room the furniture placer cannot bed: its long side under 3.3 m with a door on each end (a 3 m soddy
+    bedroom between the warm room and the byre); such a house is passed over */
+ function cramped(H){for(const R of (H.interior?H.interior.rooms:[])){if(R.kind!=='bedroom'&&R.kind!=='cottage')continue;
+  const xs=R.poly.map(p=>p[0]),zs=R.poly.map(p=>p[1]),w=Math.max(...xs)-Math.min(...xs),d=Math.max(...zs)-Math.min(...zs);
+  if(Math.max(w,d)<3.3&&R.doors.length>=2)return true;}return false;}
  function redress(H){
   for(const sl of Object.keys(H.slots).sort()){const p=H.slots[sl];
    if(DOOR_FIX[p])H=HM.edit(H,{slot:sl,part:DOOR_FIX[p]});
@@ -111,6 +116,7 @@ const LRMOD=(function(){
    if((s.roof==='lr_hullroof')!==(X.frame==='oarhall'))b.push('hull roof on a '+X.frame);
    if((s.deck==='lr_lookdeck')!==(X.frame==='stubtower'))b.push('lookout deck on a '+X.frame);
    if(X.frame==='stubtower'&&!X.base.frame.tower)b.push('a stub tower with no tower');return b;},
+  'no sleeping room too cramped to bed':X=>cramped(X.base)?['a cramped bedroom']:[],
   'no stockade: the cove is the fence':X=>X.base.style.guard==='stockade'?['a stockade']:[],
   'within its triangle cap':X=>X.tris<=CAP[X.frame]?[]:[X.tris+' > '+CAP[X.frame]],
   'every Reaver part is known':X=>Object.keys(X.lr.slots).filter(k=>!PARTS[X.lr.slots[k]]).map(k=>k+': '+X.lr.slots[k])
