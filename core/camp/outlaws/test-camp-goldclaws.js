@@ -38,11 +38,14 @@ for (let w = 0; w < 2000; w++) {
   const D = KCAMP.detachment(SPEC(w));
   if (w % 3 === 1) D.stage = 'surge', D.census.castes.line += 22, D.census.total += 22, D.census.start = D.census.total;   /* a surge's reprisal party */
   if (w % 5 === 2) D.hoard.now.gold = 1 + (w % 359);
-  const R = GC.hq({ detachment: D, site: { form: ['open', 'canyon'][w % 2], x: 0, z: 0, axis: [0, 1], length: 160, width: 40, wind: [0, -1] } }); n++;
+  const R = GC.hq({ detachment: D, site: { form: ['open', 'canyon'][w % 2], x: 0, z: 0, axis: [0, 1], length: 300, width: 70, wind: [0, -1] } }); n++;
   if (R.error || R.faults.length) bad.push(w + ': ' + (R.error || R.faults[0]));
   else if (R.census.total !== D.census.total) bad.push(w + ': census ' + R.census.total + ' not ' + D.census.total);
+  else { const L = R.slots.filter(s => s.at && s.at.r > 0); for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+    const a = L[i].at, b = L[j].at, gap = R.form === 'canyon' ? Math.max(a.s0, b.s0) - Math.min(a.s1, b.s1) : Math.hypot(a.x - b.x, a.z - b.z) - a.r - b.r;
+    if (gap < -1e-6) bad.push(w + ': ' + L[i].kind + ' and ' + L[j].kind + ' overlap'); } }
 }
-T.ok('the HQ keeps every rule over ' + n + ' detachments, open and canyon, surge and gold', bad.length === 0, bad.slice(0, 3).join(' | '));
+T.ok('the HQ keeps every rule over ' + n + ' detachments, open and canyon (a 70 m floor: the coil is 80 m by 62 m), surge and gold, and no two slots overlap', bad.length === 0, bad.slice(0, 3).join(' | '));
 const D3 = KCAMP.detachment(SPEC(3)); D3.hoard.now.gold = 120;
 const H = GC.hq({ detachment: D3 }), by = {};
 H.slots.forEach(s => { by[s.kind] = s; });

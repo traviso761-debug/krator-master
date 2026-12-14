@@ -14,6 +14,7 @@ The page is one <script> made of, in filename order:
   core/furnish          50/52/53-core-furnish*.js (KFURN: the catalog furniture placement pass)
   core/walk             20-core-walk.js, box/24-core-walk-box.js (KWALK, KWALKBOX: the boxes a building draws are its floors and walls; src/37-wk-rec.js)
   core/atmos            89-atmos-*.js (ATMOS: the sky's light on the library materials, ATMOS.skylight)
+  core/camp             10, 20, 52, 54, outlaws/56 (KCAMP.goldclaws: the Goldclaws' HQ laid as src/57f's lf-hq; kit page only)
   core/door             10-core-door.js, 20-core-glass.js, 90-core-door-host.js (KDOOR, KGLASS, KDOORHOST: doors that open, real glass;
                         core/engine/36o-open.js draws them)
   26-matlib-pack.js     GENERATED from tex/ (tools/textures/pack.py from materials.json): the library maps as data URLs
@@ -102,6 +103,9 @@ sys.path.insert(0, os.path.join(ROOT, 'core', 'engine'))
 import engine as kengine   # the building-kit engine, read in place: MODULARITY-PLAN.md step 2
 CORE_HOST = khost.SHELL + kengine.HOST + (kengine.INTERIORS_HOST if MODULAR else [])   # the polygon tool, key map, and cutaway under --modular
 VENDORED = {}
+# core/camp on the kit's own page only (not a settlement's): KCAMP.goldclaws.hq lays the BF-13 HQ (kits/lizardmen/PLAN-GOLDCLAWS.md)
+CAMP_FILES = ['core/camp/10-camp-cultures.js', 'core/camp/20-camp-census.js', 'core/camp/52-camp-outlaw-hq.js',
+              'core/camp/54-camp-detachment.js', 'core/camp/outlaws/56-camp-goldclaws.js']
 # GENERATED fragments, never written to src/
 FURN_CULTURES = ['lizardmen', 'generic', 'generic-goods', 'jobs']   # the Lizardmen's pieces, the shared goods, the trades
 VIRTUAL = {'26-matlib-pack.js', '38-furniture-bundle.js'} | ({kengine.INTERIORS_FRAGMENT} if MODULAR else set())
@@ -169,6 +173,9 @@ def sources():
     paths.update({f: khost.path(f) for f in CORE_HOST})
     paths.update(psky.paths(psky.SKY))
     paths.update(kengine.paths())
+    if not SETTLE:   # the kit page's Goldclaws HQ (src/57f lf-hq): core/camp's outlaw HQ and detachment records, read in place
+        for cf in CAMP_FILES:
+            paths[os.path.basename(cf)] = os.path.join(ROOT, *cf.split('/'))
     if SETTLE:   # the core files the settlement adds ("path" or "path=name" to sort at name), by repo path
         for entry in SET_CFG.get('core', []):
             p, _, nm = entry.partition('=')

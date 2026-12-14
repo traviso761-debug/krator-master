@@ -138,3 +138,27 @@ defBuilding({key:'lf-blind',name:'Ambush blind',seed:7441,caste:4,cut:false,w:6.
   psurf('hide',(u,v)=>{const a=PI*(u*.96+.02),r=(R+.02)*v;return [Math.cos(a)*r,Math.sin(a)*r*1.05,L/2+.02];},10,3,P('hideP'),{flip:true});
   W(0,0,L/2+.05,0,()=>{psurf('hide',(u,v)=>[(u-.5)*1.2*(1-v),.02+1.35*v,.03+.02*Math.sin(u*PI)],4,4,P('hideD'),{});cyl('bronzeC',0,.6,.06,.03,.06,P('bronze'),8);});
   door(0,0,L/2+.1,0,1.2);}});
+/* ---------------------------------------------------------------- the whole HQ, laid from its record (core/camp KCAMP.goldclaws.hq) */
+/* the first incarnation of the Goldclaws as Komodo sends it (KCAMP.detachment of the world seed 20261117), its HQ laid on open
+   ground by the shared outlaw HQ (core/camp/52: no cages, fence, toll or mounts; every slot sized to hold its piece whole) and
+   each slot filled with its lf piece, its door turned to the yard. The kit page alone loads core/camp (build.py CAMP_FILES):
+   on a settlement's page this draws only the marker stone. */
+function lfHQ(){if(typeof KCAMP==='undefined'||!KCAMP.goldclaws||!KCAMP.detachment)return null;
+ const D=KCAMP.detachment({id:'goldclaws',world:20261117,name:'the Goldclaws',faction:'BF-13',prey:{roads:['road.sw-gh'],goods:['gold'],past:.5},
+  leader:{id:'recurrent-interdictor',caste:'interpreter'},sites:[{id:'shelf',x:942,z:1623}]});
+ D.hoard.now.gold=120;D.hoard.taken.gold=120;
+ return KCAMP.goldclaws.hq({detachment:D,site:{form:'open',x:0,z:0,wind:[0,-1]}});}
+defBuilding({key:'lf-hq',name:'The Goldclaws HQ',seed:7442,caste:'all',cut:false,w:250,d:250,h:12,budget:1400000,
+ tags:{types:['military'],wealth:'middle',role:'dwelling'},
+ note:"the Goldclaws' HQ on the ravine shelf as its record lays it: 66 by caste (one Interpreter, the Recurrent Interdictor), the lying-up coil, the Interdictor's seat, the laying floor with 120 kg of gold on its trays, the basket granary, the cold mending bench, the thorn gate, the larder, the cache and the haul racks round a bare yard, perches on the downwind side; no cage, no fence, no toll cairn, no pen",
+ build(o){const H=lfHQ();
+  if(!H||H.error){box('basalt',0,0,0,2.2,.35,1.6,P('basaltD'));door(0,0,1,0,1);return;}
+  const L=H.slots.filter(s=>s.at&&s.at.r>0&&s.fill&&s.fill.key).map(s=>({key:s.fill.key,x:s.at.x,z:s.at.z,r:s.at.r}));
+  /* the perches (the record's count) on the downwind rim of the yard */
+  const nl=(H.slots.find(s=>s.kind==='lookouts')||{need:{n:2}}).need.n;
+  for(let i=0;i<nl;i++){const a=PI*(-.25+.5*(nl>1?i/(nl-1):.5));L.push({key:'lf-perch',x:Math.sin(a)*24,z:-Math.cos(a)*24,r:4.3});}
+  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;L.forEach(s=>{x0=Math.min(x0,s.x-s.r);x1=Math.max(x1,s.x+s.r);z0=Math.min(z0,s.z-s.r);z1=Math.max(z1,s.z+s.r);});
+  const cx=(x0+x1)/2,cz=(z0+z1)/2;
+  L.forEach(s=>place(s.key,s.x-cx,s.z-cz,Math.atan2(-s.x,-s.z),{y:0}));
+  box('basalt',-cx,0,-cz,2.2,.35,1.6,P('basaltD'));     /* the yard's basking stone */
+  door(-cx,0,-cz+3,0,2);}});

@@ -1793,8 +1793,8 @@
    "sha256": "5850802fe3b3ee02369179599c2e7130cb36e49229198979a7db2f8e4c7d0298"
   },
   "kits/lizardmen/dist/lizardmen.html": {
-   "bytes": 1346488,
-   "sha256": "8b7f5c0141b49c59aaf37e2dd5af7e1a8150816bd560b719a71e8e105fa4b8f3"
+   "bytes": 1407822,
+   "sha256": "3a827358fda678878e96fef4866903793fea80d4eb7176c4e7d999936c9e9165"
   },
   "kits/locus/dist/locus-chapters.html": {
    "bytes": 1951587,
@@ -2045,8 +2045,8 @@
    "sha256": "6b2582d4c0558c63625ce20142b73ffb3b168ff2108b11922e8eb1f4c57e5f50"
   },
   "kits/tents/dist/tents.html": {
-   "bytes": 3439375,
-   "sha256": "8238263e558224b7bd588fd15fb1d2238c351e3b7c3a003b81d01c7d74ec9271"
+   "bytes": 3440330,
+   "sha256": "0645a1d42e84a713debd9c13b552e137cdde9e5e6081beba81a0f4263a6c9f2e"
   },
   "kits/timpar-kuran/dist/timpar-kuran.html": {
    "bytes": 1603360,

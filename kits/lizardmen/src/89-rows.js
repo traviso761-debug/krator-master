@@ -8,7 +8,7 @@ const FAMILIES=[
  {name:'Works and Coil ways',keys:['lz-mine','lz-quarry','lz-weir','lz-skimmer','lz-placer','lz-cistern','lz-fungus','lz-waystone','lz-wayhalt']},
  {name:'Military',keys:['lz-barracks','lz-muster','lz-lookout']},
  {name:'The camp',keys:['lc-hide','lc-shield','lc-seer','lc-sail']},
- {name:'The Goldclaws (BF-13)',keys:['lf-coil','lf-seat','lf-weighfloor','lf-granary','lf-mend','lf-perch','lf-gate','lf-haulrack','lf-larder','lf-cache','lf-blind']},
+ {name:'The Goldclaws (BF-13)',keys:['lf-coil','lf-seat','lf-weighfloor','lf-granary','lf-mend','lf-perch','lf-gate','lf-haulrack','lf-larder','lf-cache','lf-blind','lf-hq']},
  {name:'Specialists and stores',keys:['lz-seer','lz-medicine','lz-warehouse']},
  {name:'Monuments',keys:['lz-stela-pair','lz-stela-turned','lz-obelisk','lz-circle','lz-ley','lz-bells']},
  {name:'The capital, in stone',keys:['lk-gate','lk-slot','lk-wall','lk-watchtower','lk-greathall','lk-college','lk-archive','lk-tower','lk-warren','lk-makers','lk-terrace','lk-kilnhouse','lk-insula','lk-guildhall','lk-longhouse','lk-rowhouse','lk-caravanserai','lk-lodge','lk-bastion','lk-granary','lk-nest']},

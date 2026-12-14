@@ -18,10 +18,11 @@ Goldclaws, led by the Recurrent Interdictor; "agree with defaults otherwise" (se
 
 Differences from the plan: the census is 56-88 (the odd ranges below sum to that, not 61-91); the HQ's census is given by caste,
 so the contract's stage bands do not size it. The sub-camp row is `56-camp-goldclaws.js` and uses the kit's keys
-(`lc-hide`, `lf-blind`, `lf-cache`, `lf-haulrack`), not `lf_*` boxes. The two fall-back HQ sites (`gully-n` 947,1617 and
-`gully-s` 937,1629) are guesses, to be surveyed on the scale model. The bullion escort's strength (60 a train) is a guess.
+(`lc-hide`, `lf-blind`, `lf-cache`, `lf-haulrack`), not `lf_*` boxes. The two fall-back HQ sites were surveyed on scale model 5.1
+(the steepest 2 km cells 3-9 km off the road's lower half): `west-bench` 933,1622 (-697 m) across the road, and
+`lower-gorge` 952,1616 (-1,207 m) near Gihon. The bullion escort's strength (60 a train) is a guess.
 The sim strikes a train only past half way down (below sea level); a break from outside (the player, an army) is
-`H.detachBreak(id, day, cause, by)` or a scheduled `strikes` entry. Owed: F5 Godot (the kit's capture pack), F6 LORE.md,
+`H.detachBreak(id, day, cause, by)` or a scheduled `strikes` entry. F6 done (LORE.md 6.20). Owed: F5 Godot (the kit's capture pack),
 and the HQ drawn on its ground in a page (nothing lays `KCAMP.goldclaws.hq` out yet).
 The proposal doc for review: https://claude.ai/artifact/XsTt1q2zg26oyTsSEYpHXV. Every fact below marked *proposed* was this
 plan's invention (all agreed with the defaults); the rest is quoted from the files named.

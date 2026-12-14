@@ -74,6 +74,13 @@
   };
   var containers = function (id) { var C = {}; C[id + ':store'] = CONTAINERS.store; C[id + ':vault'] = CONTAINERS.vault; return C; };
 
+  /* each fill's own footprint (kits/lizardmen 57f's declared w x d), as the circle round it (pi x half the diagonal squared),
+     so a slot laid as a circle holds its piece whole */
+  var DIMS = {boss: [11, 12], vault: [12, 12], store: [8, 6], forge: [7, 6], beds: [80, 62], gate: [26, 4],
+              lf_larder: [11, 6], lf_cache: [4, 4], lf_haulrack: [9, 3]};
+  var AREAS = {};
+  Object.keys(DIMS).forEach(function (k) { var r = Math.hypot(DIMS[k][0], DIMS[k][1]) / 2; AREAS[k] = Math.PI * r * r; });
+
   var rolesOf = function (c) {
     var dr = c.drover || 0, sc = Math.floor(dr / 2);
     return {boss: c.interpreter || 0, lieutenants: c.bulwark || 0, raiders: c.line || 0, scouts: sc, smiths: c.maker || 0, cooks: 0,
@@ -91,7 +98,7 @@
     if (vaultKg == null) vaultKg = D && D.hoard && D.hoard.now ? (D.hoard.now.gold || 0) : 0;
     var site = Object.assign({form: 'open', x: 0, z: 0, wind: [0, -1]}, o.site || {});
     var p = Object.assign({faction: 'BF-13', prefix: 'lf_', fills: FILLS, kit: KIT, hazards: HAZARDS, absent: ABSENT,
-                           mountsPer: 0, water: 0, grain: 0.4, vault: [['gold', vaultKg]], containers: containers(id)},
+                           mountsPer: 0, water: 0, grain: 0.4, areas: AREAS, vault: [['gold', vaultKg]], containers: containers(id)},
                           o, {id: id, site: site, stage: stage});
     delete p.detachment;
     if (castes) { p.castes = castes; p.census = {total: sum(castes), roles: rolesOf(castes)}; }
@@ -99,5 +106,5 @@
     return KCAMP.outlawHQ(p);
   };
 
-  KCAMP.goldclaws = {hq: hq, rolesOf: rolesOf, FILLS: FILLS, KIT: KIT, ABSENT: ABSENT, HAZARDS: HAZARDS, CONTAINERS: CONTAINERS, containers: containers};
+  KCAMP.goldclaws = {hq: hq, rolesOf: rolesOf, DIMS: DIMS, AREAS: AREAS, FILLS: FILLS, KIT: KIT, ABSENT: ABSENT, HAZARDS: HAZARDS, CONTAINERS: CONTAINERS, containers: containers};
 })();
