@@ -1,0 +1,69 @@
+{
+ "format": "krator-esper-ground",
+ "version": 2,
+ "site": "kautoa",
+ "from": "settlements/isle-demo/tools/export-godot-town.js",
+ "px": [
+  692,
+  395
+ ],
+ "m_per_px": 2000,
+ "datum_m": 0,
+ "frame": "metres east (x) and south (z) of Kautoa's settlement point; y metres above the Ring Sea; Godot -Z is north",
+ "near": {
+  "file": "near.bin",
+  "dtype": "float32le",
+  "min": -313.2,
+  "max": 518.81,
+  "n": 1401,
+  "cell": 4,
+  "half": 2800
+ },
+ "mid": {
+  "file": "mid.bin",
+  "dtype": "float32le",
+  "min": -355.26,
+  "max": 632.05,
+  "n": 601,
+  "cell": 32,
+  "half": 9600
+ },
+ "wide": {
+  "file": "wide.bin",
+  "dtype": "float32le",
+  "min": -946.91,
+  "max": 840.14,
+  "n": 501,
+  "cell": 160,
+  "half": 40000
+ },
+ "region": "res://data/isle-region/",
+ "ground": {
+  "kind": "the isle demo's ground: WORLD.H in the town's frame with the owner's edits and the plan's terraces (ISLE.siteGround) to 4400 m, WORLD.H beyond",
+  "grid_cell": 5,
+  "town_err_m": 0
+ },
+ "mesh": {
+  "diagonal": "adaptive"
+ },
+ "sea": {
+  "level": 0,
+  "note": "the Ring Sea round the isles, one level"
+ },
+ "lakes": [
+  {
+   "id": "kautoa.sea",
+   "kind": "sea",
+   "level": 0,
+   "x": 0,
+   "z": 0,
+   "box": [
+    -80000,
+    -80000,
+    80000,
+    80000
+   ],
+   "note": "the Ring Sea: one still water over the far ring; the ground above 0 m is the shore"
+  }
+ ]
+}

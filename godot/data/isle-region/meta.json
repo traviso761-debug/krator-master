@@ -1,0 +1,56 @@
+{
+ "region": "isle-region",
+ "from": "settlements/isle-demo/tools/export-godot-town.js",
+ "map": "Krator Scale Model 4.23",
+ "note": "the isle demo's region (openworld/isle-demo) from WORLD.H at 1 km, heights over the Ring Sea (0 m): the far ring of the isles' towns (godot/data/kautoa, valapo)",
+ "box_px": [
+  616,
+  352,
+  748,
+  498
+ ],
+ "origin_px": [
+  674,
+  424
+ ],
+ "step": 2,
+ "m_per_sample": 1000,
+ "size": [
+  265,
+  293
+ ],
+ "km": [
+  264,
+  292
+ ],
+ "height": {
+  "lo": -939.08,
+  "hi": 4812.8
+ },
+ "sea_m": -1500.09,
+ "f32": {
+  "file": "height.f32",
+  "dtype": "float32le",
+  "note": "row-major, sample (i, j) at px (box_px[0] + i / step, box_px[1] + j / step)"
+ },
+ "settlements": [
+  {
+   "name": "Kautoa",
+   "px": [
+    692,
+    395
+   ],
+   "x": 36000,
+   "z": -58000
+  },
+  {
+   "name": "Valapo",
+   "px": [
+    670,
+    452
+   ],
+   "x": -8000,
+   "z": 56000
+  }
+ ]
+}

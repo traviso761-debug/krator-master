@@ -414,14 +414,14 @@ const CURATED := {
 		"data_dir": "res://data/pinnacle_rock",
 		"blurb": "Northern Beast Rider Confederacy seat (-1,287 m ASL, 1.88 atm): 3-tier red sandstone mesa (+250/+305/+415 m) & 26 fins/spires, Deep Root cavern, 4 roofed counterweight lifts, Great South Stair, 6-terrace farms, 4 clearing hamlets (916 pop), 18 seasonal nomad/flyer bands [N/U], & playable flying mounts."
 	},
-	"case:world-isle-kautoa": {
-		"name": "Kautoa — Ring Sea Port Capital",
+	"native:kautoa": {
+		"name": "Kautoan Kingdom — Kautoa, the Ring Sea Port Capital",
 		"section": "world",
 		"source": "settlements/isle-demo",
-		"tag": "Open-World Terrain + Sim",
-		"scene": "res://main.tscn",
-		"case_id": "world-isle-kautoa",
-		"blurb": "The Ring Sea Islanders' port capital built on the island terrain & sea-trade sim: Sumba spire roofs over thatch skirts, harbour quays, market streets, and tropical coast."
+		"tag": "Godot Native · 5,900-Citizen Sim",
+		"scene": "res://kautoa.tscn",
+		"data_dir": "res://data/kautoa",
+		"blurb": "The Islanders' port capital built and run in Godot from the isle demo's own plan: Sumba spire roofs over thatch skirts on coral-rag footings, furnished rooms and sleeping mats, the quays and the moored fleet, and a town of fishers, weavers and smiths trading with Valapo by lakatoi and oruwa.",
 	},
 	"place:sq80bzd7ep-monastery": {
 		"name": "Longsong — Head Monastery & Valley Town",

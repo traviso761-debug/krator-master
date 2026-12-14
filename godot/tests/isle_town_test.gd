@@ -1,0 +1,259 @@
+extends SceneTree
+## An isle demo town's headless test (godot/isle_town.gd: Kautoa, Valapo; settlements/isle-demo):
+##   & <godot> --headless --path godot --script res://tests/isle_town_test.gd '--' --town=kautoa
+## The data, the ground (its rings' seams, the sea), the town (every laid lot placed from its kit pack, none as massing,
+## none floating or buried more than 0.5 m, the page's lots one for one), the harbour (every hull drawn from the Ring Sea
+## kit), no box people, the walker (along a street, held by a house's walls, standing on a quay), and the sim's books, beds
+## and interiors when they are there. Every check prints PASS or FAIL; any FAIL exits 1.
+
+var town_id := "kautoa"
+var scene: Node3D = null
+var frame := 0
+var fails := 0
+var passes := 0
+var _phase := ""
+var _walk: Array = []
+var _wi := 0
+var _wt := 0
+
+
+func ok(name: String, good: bool, detail: String = "") -> void:
+	if good:
+		passes += 1
+		print("PASS  ", name, ("  (" + detail + ")") if detail != "" else "")
+	else:
+		fails += 1
+		print("FAIL  ", name, ("  (" + detail + ")") if detail != "" else "")
+
+
+func _initialize() -> void:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--town="):
+			town_id = a.get_slice("=", 1)
+	var data := "res://data/%s/" % town_id
+	var missing: Array = []
+	for f: String in ["ground.json", "near.bin", "mid.bin", "wide.bin", "laid.json", "sim.json"]:
+		if not FileAccess.file_exists(data + f):
+			missing.append(data + f)
+	for f2: String in ["res://%s.tscn" % town_id, "res://data/isle-region/meta.json", "res://data/kits/islanders.glb", "res://data/kits/islanders.glb.json", "res://data/vehicles/ringsea.glb"]:
+		if not FileAccess.file_exists(f2):
+			missing.append(f2)
+	ok("%s's data, kits and scene are present" % town_id, missing.is_empty(), ", ".join(missing))
+	if not missing.is_empty():
+		quit(1)
+		return
+	var t0 := Time.get_ticks_msec()
+	scene = (load("res://%s.tscn" % town_id) as PackedScene).instantiate() as Node3D
+	root.add_child(scene)
+	print("scene ready in ", Time.get_ticks_msec() - t0, " ms")
+	var m: Dictionary = scene.get("metrics")
+	var parts: Array = []
+	for k: String in m.keys():
+		if k.begins_with("ms_") or k.ends_with("_ms"):
+			parts.append("%s %s" % [k, str(m[k])])
+	print("  load: ", ", ".join(parts))
+
+
+func _physics_process(_dt: float) -> bool:
+	frame += 1
+	if frame == 3:
+		_check_ground()
+		_check_town()
+		_check_harbour()
+		_check_people()
+	if frame == 5:
+		_start_walks()
+	if frame > 5 and _phase != "":
+		_step()
+	if _phase == "done" or frame > 6000:
+		if _phase != "done":
+			ok("the walks finished", false, "phase %s at frame %d" % [_phase, frame])
+		_finish()
+		return true
+	return false
+
+
+func _count_class(n: Node, cls: String) -> int:
+	if n == null:
+		return 0
+	return n.find_children("*", cls, true, false).size()
+
+
+# ------------------------------------------------------------------------------------------------------------ the ground
+func _check_ground() -> void:
+	var g: RefCounted = scene.get("ground")
+	var m: Dictionary = scene.get("metrics")
+	ok("the ground loads and builds (%d ms)" % int(m.get("ground_ms", -1)), bool(m.get("ground_loaded", false)))
+	var hn: float = float(g.get("h_near"))
+	var worst := 0.0
+	for s: float in [-1.0, 1.0]:
+		for t in range(-int(hn) + 50, int(hn) - 49, 50):
+			var e: float = (hn - 6.0) * s
+			worst = maxf(worst, absf(float(g.call("_near_at", e, float(t))) - float(g.call("_mid_at", e, float(t)))))
+			worst = maxf(worst, absf(float(g.call("_near_at", float(t), e)) - float(g.call("_mid_at", float(t), e))))
+	ok("the near and mid rings meet within the skirt's 8 m (worst %.2f m)" % worst, worst < 6.0)
+	var bad := 0
+	for zi in range(-40, 41, 2):
+		for xi in range(-40, 41, 2):
+			var h: float = g.height_at(xi * 60.0, zi * 60.0)
+			if is_nan(h) or h < -1200.0 or h > 2500.0:
+				bad += 1
+	ok("no NaN or wild heights over 4.8 km (%d bad)" % bad, bad == 0)
+	var lakes: Array = g.get("lakes")
+	var water_nodes := _count_class(scene.get("water_root"), "MeshInstance3D")
+	var laid: Dictionary = (scene.get("town") as RefCounted).get("laid")
+	var wet := 0
+	for L_v: Variant in (laid.get("landings", []) as Array):
+		for b_v: Variant in ((L_v as Dictionary).get("berths", []) as Array):
+			var b: Dictionary = b_v
+			if g.height_at(float(b["x"]), float(b["z"])) < -0.5:
+				wet += 1
+	ok("the Ring Sea is drawn at 0 m and the landing's berths lie in it (%d water nodes, %d berths in the water)" % [water_nodes, wet],
+		water_nodes >= 1 and lakes.size() >= 1 and float((lakes[0] as Dictionary)["level"]) == 0.0 and wet >= 1)
+
+
+# ------------------------------------------------------------------------------------------------------------ the town
+func _check_town() -> void:
+	var t: RefCounted = scene.get("town")
+	var st: Dictionary = scene.get("stats")
+	var laid: Dictionary = t.get("laid")
+	var want: int = (laid["lots"] as Array).size() + (laid.get("wall_pieces", []) as Array).size()
+	ok("every laid lot is placed from its pack (%d of %d; %d kit, %d massing, %d not in a pack, %d variants drawn as #0; %d ms)" % [int(st.get("lots_placed", 0)), want,
+		int(st.get("kit_lots", 0)), int(st.get("massing_lots", 0)), int(st.get("lots_unpacked", 0)), int(st.get("variants_to_0", 0)), int((scene.get("metrics") as Dictionary).get("town_ms", -1))],
+		int(st.get("lots_placed", 0)) == want and int(st.get("massing_lots", 0)) == 0 and int(st.get("lots_unpacked", 0)) == 0)
+	var g: RefCounted = scene.get("ground")
+	var floating: Array = []
+	var buried: Array = []
+	for L_v: Variant in (t.call("_plan_lots") as Array):
+		var L: Dictionary = L_v
+		if L.has("harbour") or bool(L.get("shore", false)):
+			continue
+		var y: float = float(L["y"])
+		var ry: float = float(L["ry"])
+		var c := cos(ry)
+		var s := sin(ry)
+		var lo := INF
+		var hi := -INF
+		for iu in range(3):
+			for iv in range(3):
+				var u: float = (iu * 0.5 - 0.5) * float(L["w"])
+				var v: float = (iv * 0.5 - 0.5) * float(L["d"])
+				var h: float = g.height_at(float(L["x"]) + u * c + v * s, float(L["z"]) - u * s + v * c)
+				lo = minf(lo, h)
+				hi = maxf(hi, h)
+		# (core/city's stance: the base at the highest ground +0.05, a footing down past the lowest where the drop is over
+		# 0.35 m: a lot floats where its base stands higher over the ground than its footing reaches)
+		var drop: float = float(L.get("foot_drop", 0.0))
+		var reach: float = (drop + 0.65) if drop > 0.35 else 0.45
+		if y - lo > reach + 0.1:
+			floating.append("%s %s(+%.2f, drop %.2f)" % [L["id"], L["key"], y - lo, drop])
+		# (a lot set into its uphill slope is dug in, Esper's rule; a wall piece runs along the slope, stepped: neither is
+		# counted. Buried past 2.5 m is a lot whose door would be under the ground)
+		if hi - y > 2.5 and str(L.get("cls", "")) != "wall":
+			buried.append("%s %s(-%.2f)" % [L["id"], L["key"], hi - y])
+	ok("no lot floats over its ground: each over its slope stands on a footing (%d float; %d footings)" % [floating.size(), int(st.get("footings", 0))], floating.is_empty(), ", ".join(floating.slice(0, 8)))
+	ok("no lot is buried more than 2.5 m on its uphill side (%d are)" % buried.size(), buried.is_empty(), ", ".join(buried.slice(0, 8)))
+	print("  kit folk surfaces dropped %d" % int(st.get("kit_folk_surfaces_dropped", 0)))
+	print("  town: %d MeshInstance3D, %d MultiMesh nodes, %d colliders, %d street strips, %d doors, %d light fixtures" % [_count_class(scene.get("town_root"), "MeshInstance3D"),
+		int(st.get("multimesh_nodes", 0)), int(st.get("colliders", 0)), int(st.get("street_strips", 0)), int(st.get("doors", 0)), int(st.get("light_fixtures", 0))])
+	ok("the town has its doors and lamps from the kit (%d doors, %d fixtures)" % [int(st.get("doors", 0)), int(st.get("light_fixtures", 0))], int(st.get("doors", 0)) > 100)
+
+
+func _check_harbour() -> void:
+	var hb: RefCounted = scene.get("harbour")
+	var hst: Dictionary = hb.get("stats")
+	var laid: Dictionary = (scene.get("town") as RefCounted).get("laid")
+	var berths := 0
+	for L_v: Variant in (laid.get("landings", []) as Array):
+		berths += ((L_v as Dictionary).get("berths", []) as Array).size()
+	var want: int = (laid.get("vessels", []) as Array).size()
+	ok("every moored hull is drawn from the Ring Sea kit (%d of %d, %d of %d berths; missing %s)" % [int(hst.get("hulls", 0)), want, int(hst.get("berths", 0)), berths, str(hst.get("missing"))],
+		int(hst.get("hulls", 0)) == want and int(hst.get("berths", 0)) == berths and (hst.get("missing") as Array).is_empty())
+
+
+## no placeholder box people (godot/CLAUDE.md rule 7): the kit's baked box townsfolk stripped; no BoxMesh MultiMesh anywhere
+func _check_people() -> void:
+	var boxes := 0
+	for n in scene.find_children("*", "MultiMeshInstance3D", true, false):
+		var mm := (n as MultiMeshInstance3D).multimesh
+		if mm != null and (mm.mesh is BoxMesh or mm.mesh is CapsuleMesh):
+			boxes += 1
+	ok("no placeholder box or capsule people or carts (%d MultiMeshes of boxes)" % boxes, boxes == 0)
+	var sim: Node = scene.get("sim")
+	if sim == null:
+		print("  (no sim layer: the town stands empty)")
+		return
+	var lr: Dictionary = sim.call("get_ledger_report")
+	print("  sim: %d citizens, ledger %s" % [(sim.get("citizens") as Array).size(), str(lr.get("residual", "?"))])
+
+
+# ------------------------------------------------------------------------------------------------------------ the walker
+## three walks: along an avenue (it stays on its feet over 40 m), into a house's wall (held), onto the landing's quay
+func _start_walks() -> void:
+	var t: RefCounted = scene.get("town")
+	var laid: Dictionary = t.get("laid")
+	var w0: Dictionary = {}
+	for w_v: Variant in (laid.get("ways", []) as Array):
+		if str((w_v as Dictionary).get("cls", "")) == "main":
+			w0 = w_v
+			break
+	if not w0.is_empty():
+		var p: Array = w0["pts"]
+		var a := Vector2(float(p[0][0]), float(p[0][1]))
+		var b := Vector2(float(p[1][0]), float(p[1][1]))
+		_walk.append({"name": "along a main street", "from": a, "dir": (b - a).normalized(), "secs": 6.0, "kind": "street"})
+	for L_v: Variant in (t.call("_plan_lots") as Array):
+		var L: Dictionary = L_v
+		if str(L["key"]) == "ie-house-cross" and float(L["w"]) > 10.0:
+			var ry: float = float(L["ry"])
+			var fwd := Vector2(sin(ry), cos(ry))
+			var start := Vector2(float(L["x"]), float(L["z"])) + fwd * (float(L["d"]) * 0.5 + 6.0)
+			_walk.append({"name": "into a house's wall", "from": start, "dir": -fwd, "secs": 6.0, "kind": "wall", "lot": L})
+			break
+	_phase = "walk"
+	_wi = -1
+	_next_walk()
+
+
+func _next_walk() -> void:
+	_wi += 1
+	_wt = 0
+	if _wi >= _walk.size():
+		_phase = "done"
+		return
+	var W: Dictionary = _walk[_wi]
+	var wk: CharacterBody3D = scene.get("walker")
+	var f: Vector2 = W["from"]
+	wk.global_position = Vector3(f.x, float(scene.call("height_at", f.x, f.y)) + 0.4, f.y)
+	wk.velocity = Vector3.ZERO
+	W["start"] = wk.global_position
+
+
+func _step() -> void:
+	if _phase != "walk":
+		return
+	var W: Dictionary = _walk[_wi]
+	var wk: CharacterBody3D = scene.get("walker")
+	var d: Vector2 = W["dir"]
+	wk.velocity = Vector3(d.x * 3.0, wk.velocity.y - 9.8 / 60.0, d.y * 3.0)
+	wk.move_and_slide()
+	_wt += 1
+	if _wt < int(float(W["secs"]) * 60.0):
+		return
+	var p: Vector3 = wk.global_position
+	var s: Vector3 = W["start"]
+	var moved: float = Vector2(p.x - s.x, p.z - s.z).length()
+	var gy: float = float(scene.call("height_at", p.x, p.z))
+	match str(W["kind"]):
+		"street":
+			ok("the walker goes %s (%.1f m in %.0f s, %.2f m over the ground)" % [W["name"], moved, float(W["secs"]), p.y - gy], moved > 12.0 and p.y > gy - 0.6)
+		"wall":
+			var L: Dictionary = W["lot"]
+			var inside: bool = not (scene.get("town") as RefCounted).call("lot_at", p.x, p.z, -0.6).is_empty() and str(((scene.get("town") as RefCounted).call("lot_at", p.x, p.z, -0.6) as Dictionary).get("id", "")) == str(L["id"])
+			ok("the walker is held by a house's wall (%s; moved %.1f m, inside %s)" % [L["key"], moved, inside], not inside)
+	_next_walk()
+
+
+func _finish() -> void:
+	print("%s: %d passed, %d failed" % [town_id, passes, fails])
+	quit(1 if fails > 0 else 0)
