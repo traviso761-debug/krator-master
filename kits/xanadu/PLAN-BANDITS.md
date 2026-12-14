@@ -96,8 +96,9 @@ optional gap: a mani stone carved with the Song's syllabary (its prompt goes in 
 Each step ends with its node test, its page rebuilt and `verify.py --assert` passing on what it reaches
 (`tools/reach.py`), `check_port`, `check_insulation`, `check_encoding`, `check_core_use`, and `port_baseline.py`.
 
-- **XB0, the record.** If no bandit kit has written it yet, the shared step 0 first: `core/camp/52-camp-outlaw-hq.js` and
-  `core/camp/test-camp-outlaw-hq.js` to `core/camp/PLAN-OUTLAW-HQ.md`. Then `extra/88ze-xb-mod-record.js` (`[G data]`):
+- **XB0, the record.** The shared step 0 is done by the Glass-Eaters' kit (`core/camp/52-camp-outlaw-hq.js` and its test,
+  PR 38, branch `claude/project-thread-mycddp`; its defaults are TUNE values in `core/camp/PLAN-OUTLAW-HQ.md` section 7):
+  take it, never write a second copy; override its TUNE values in the kit where the Black Ninth differ. Then `extra/88ze-xb-mod-record.js` (`[G data]`):
   XBMOD on `KMODHOUSE.create`, the frames, parts by slot and standing, the stage axis, the opening rule; `tests/test-xb-mod.js`
   on `tools/ktest.js` over 10,000 seeds (every slot filled, no opening without a closer, a `T.neg` fault and fix for each rule).
 - **XB1, the drawer and page.** `extra/88zf-xb-mod-parts.js` and `88zg-xb-mod-houses.js` on the Xanadu helpers (`xnWall`
@@ -105,7 +106,8 @@ Each step ends with its node test, its page rebuilt and `verify.py --assert` pas
   `build.py --bandits` writing `dist/xanadu-bandits.html` (every frame by standing and stage), with `build_sources.report()`;
   `verify.py --assert` on it; the new page listed under each of `tools/checks_optin.json`'s checks.
 - **XB2, the fixed pieces.** `extra/88zh-xb-fixed.js`: the thirteen pieces; the `xanadu-drokpa` dress in `kits/tents/src/41-tn-dress.js`
-  (rebuild and verify the tents page); the shattered stage drawn and watched by `core/ruins`.
+  (rebuild and verify the tents page and update its baseline entry: `kits/tents` reads all of `core/camp`, so a
+  new `core/camp` fragment moves its page too); the shattered stage drawn and watched by `core/ruins`.
 - **XB3, the HQ and sub-camps.** `extra/88zi-xb-camp.js`: the Hold laid by `KCAMP.outlawHQ` on the `shell` form; the
   `KCAMP.CULTURES.xb_outlaw` row; a Hollow target on the page (the HQ and one sub-camp on ground cut from the model).
 - **XB4, interiors.** The `xbandit` set in `kits/interiors/sets/`, furnishing, every door cut (`KDOORCUT`), `tools/asbuilt` on
