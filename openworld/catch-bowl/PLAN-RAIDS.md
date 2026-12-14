@@ -13,7 +13,7 @@ quotes the owner or an approved scope.
 |---|---|---|---|
 | **BF-05 The Salt-Thirsters** (*Dust-Cloaks*), boss "Dry-Tongue" | the Imperial Bowl | sun-crazed ruined caravaneers and salt-pan debtors; **demand water, grain and salt before silver** | HQ: a collapsed Ancient culvert east of **Mantis** (1113,1164); subs on Talia-Mantis-Verge and at **Solta** (1169,1150) |
 | **BF-07 The Tin-Skulls** (*Stalker-Mimics*), boss "Unit Zero-Nine" | the SE Basin and **the Catch rim** | high-altitude scavengers who rivet **Stalker scrap-plates** to their helmets and smear themselves in machine-wax, believing Hub 01's mechs see them as fellow machines | HQ: a buried fuselage near **Stair** (1106,1442); subs at the **Godsgate** (1028,1246), **Lasso** and the Qiblai-Locus road |
-| **BF-06 The Glass-Eaters** (*Naphtha-Breathers*), boss "The Cracked Retort" | the eastern deserts and Mid Basin | rogue Yuni alchemist-apprentices fighting with naphtha fire-pots; hijack Geomancer kerosene, fireclay and sulfur trains | HQ in the Loom Chasms; subs on **Yuni-Stalker Gate** and the **Jabal** desert tracks |
+| **BF-06 The Glass-Eaters** (*Naphtha-Breathers*), boss "Cracked Davo" | the eastern deserts and Mid Basin | rogue Yuni alchemist-apprentices fighting with naphtha fire-pots; hijack Geomancer kerosene, fireclay and sulfur trains | HQ in the Loom Chasms; subs on **Yuni-Stalker Gate** and the **Jabal** desert tracks |
 
 BF-07 is the one that matters most, because it is a joke the world plays on itself: a gang that dresses as Stalkers on
 the one road where the real Stalkers hunt. The scope's own note — *players wearing Ancient or cybernetic gear can bluff

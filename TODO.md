@@ -311,6 +311,8 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 
 ## Ride along with the next all-builds rebuild
 
+- **BF-11 the Black Ninth's sim template** (Travis took the plan's defaults, 2026-12-14; `kits/xanadu/PLAN-BANDITS.md` XB5): add `XBCAMP.SIM_TEMPLATE` (`kits/xanadu/extra/88zi-xb-camp.js`) as `'BF-11'` in `SIM.OUTLAW_TEMPLATES` (`core/simulation/77-sim-6-outlaws.js`; it reaches 208 pages, so it waits for this rebuild) and move `test-outlaws.js`'s template count from 16 to 17 (more if PF-07/PF-08 land first).
+- **BF-06's boss is "Cracked Davo"** (Travis, 2026-12-14; was "The Cracked Retort"): change `bossTitle` in `core/simulation/77-sim-6-outlaws.js` (it reaches 208 pages, so it waits for this rebuild) and the boss labels in `godot/tools/godot_native_garments/out/z_bandits_cluster2_manifest.json` (`kits/yuni/PLAN-GLASS-EATERS.md`). The plans, the scope and `core/region/data/stalker-tune.js` already say it.
 - **Multi-wing `core/roof` (`KROOF`) & Godot Phases 1–6 shipped** (2026-12-13; HTML pages being retired so HTML rebuilds skipped):
   - `core/roof/` (`10-core-roof.js`, `32-core-roof-draw.js`), `core/engine/engine.py`, and `godot/krator/kroof.gd` shipped and rolled
     out across all multi-wing colliding-pitched-roof modular kits (`kits/ringsea-pirates`, `kits/dilihan/extra`, `kits/highlands/extra`,
