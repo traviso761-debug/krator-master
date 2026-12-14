@@ -27,8 +27,17 @@
        o.mountsPer        mounts a rider (default 0.5)
        o.lookouts         2 or 3 (default drawn); with o.road and o.ground, KCAMP.lookout places them
        o.hazards          {kind: {kind, gap}} overrides; the forge carries {kind: 'fire', gap: 20} unless a kit says otherwise
+                          (forge: false for a bench with no fire)
        o.containers       {slotId: [{good, cap_kg, cap_m3, n}]}: the containers a kit draws; with them the store and vault
                           rule checks each good's need against min(cap_kg, cap_m3 x density) x n (godot/krator/CARGO.md)
+       o.absent           {kind: why}: a required slot the faction has no such thing for (only cages, fence, tribute and
+                          mounts may be absent: KCAMP.outlawHQ.MAY_BE_ABSENT). Its fill is {fill: 'none', why}, it is not
+                          laid, and the rule 'absent' holds it to its need being nothing (no captives, no mounts). BF-13
+                          the Goldclaws take no captives, never trade, keep no toll and go on foot (kits/lizardmen/PLAN-GOLDCLAWS.md)
+       o.castes           {caste: n}: a non-human census by caste, kept on census.castes beside the roles (which the kit
+                          gives in o.census.roles); the rule 'castes' holds them to the total
+       o.vault            [[good, kg], ...]: what the vault holds instead of silver (default [['silver', vaultKg x total]])
+       o.water, o.grain   kg a head a day the store keeps (defaults TUNE.water, TUNE.grain; 0 for a band on a stream)
 
      A slot: {id ('<hq>:<kind>'), kind, required, need {beds, captives, mounts, n, area, goods [{good, kg, m3, density}]},
               fill, hazard?, at {x, z, r, s0?, s1?, side?, bay?}}
@@ -41,16 +50,20 @@
   'use strict';
   var REQUIRED = ['boss', 'vault', 'store', 'cages', 'fence', 'forge', 'beds', 'mounts', 'lookouts', 'gate', 'tribute'];
   var T = {
-    stages: {foothold: [60, 80], established: [80, 120], surge: [120, 150], 'bought-back': [80, 120], shattered: [0, 0]},
+    stages: {foothold: [60, 80], established: [80, 120], surge: [120, 150], 'bought-back': [80, 120], shattered: [0, 0],
+             reforming: [0, 0]},                                    /* reforming: a broken detachment's HQ, empty till it is sent again */
     captiveShare: 0.08, minCaptives: 2,
     water: 10, grain: 0.6, storeDays: 14,                        /* kg a head a day (guess) */
     vaultKg: 1.5, mountsPer: 0.5, forgeGap: 20,
-    density: {water: 1000, grain: 750, salt: 1200, silver: 2600, sulfur: 1100, fireclay: 1200, naphtha: 700, kerosene: 800},
+    density: {water: 1000, grain: 750, salt: 1200, silver: 2600, gold: 19300, sulfur: 1100, fireclay: 1200, naphtha: 700, kerosene: 800},
     area: {boss: 40, vault: 12, fence: 20, forge: 25, gate: 6, tribute: 4, bed: 3.5, captive: 2.5, mount: 6, kit: 30},
     stack: 1.5,                                                  /* m a store is stacked (its floor = m3 / stack x 1.5 aisle) */
     canyonWidth: 40, yardPad: 4
   };
   var DEFAULT_KEY = {vault: 'ol_cache', cages: 'ol_cage'};
+  var MAY_BE_ABSENT = ['cages', 'fence', 'tribute', 'mounts'];
+  var absentOf = function (o, k) { var a = o && o.absent; return a && a[k] != null && MAY_BE_ABSENT.indexOf(k) >= 0 ? String(a[k]) : null; };
+  var isNone = function (s) { return s && s.fill && s.fill.fill === 'none'; };
   var num = function (x, d) { return x == null ? d : x; };
   var round = function (x) { return Math.round(x); };
 
@@ -82,11 +95,11 @@
   var slotsOf = function (o, C, u) {
     var r = C.roles, total = C.total, pre = o.prefix || 'ol_', fills = o.fills || {}, hz = o.hazards || {};
     var riders = r.boss + r.lieutenants + r.raiders + r.scouts, days = num(o.storeDays, T.storeDays);
-    var store = [['water', total * T.water * days], ['grain', total * T.grain * days]];
+    var store = [['water', total * num(o.water, T.water) * days], ['grain', total * num(o.grain, T.grain) * days]];
     Object.keys(o.goods || {}).sort().forEach(function (g) { store.push([g, o.goods[g]]); });
     var nLook = o.lookouts != null ? o.lookouts : (u(4) < 0.5 ? 2 : 3);
     var need = {
-      boss: {beds: 2}, vault: {goods: goodsNeed(o, [['silver', num(o.vaultKg, T.vaultKg) * total]])},
+      boss: {beds: 2}, vault: {goods: goodsNeed(o, o.vault || [['silver', num(o.vaultKg, T.vaultKg) * total]])},
       store: {goods: goodsNeed(o, store)}, cages: {captives: r.captives}, fence: {n: 1}, forge: {smiths: r.smiths},
       beds: {beds: total - r.captives}, mounts: {mounts: round(riders * num(o.mountsPer, T.mountsPer))},
       lookouts: {n: nLook}, gate: {n: 1}, tribute: {n: 1}
@@ -100,10 +113,12 @@
       return T.area[k] || T.area.kit;
     };
     var out = REQUIRED.map(function (k) {
-      var n = need[k]; n.area = areaOf(k, n);
+      var n = need[k], why = absentOf(o, k);
+      if (why != null) { n.area = 0; return {id: o.id + ':' + k, kind: k, required: true, need: n, fill: {fill: 'none', why: why}}; }
+      n.area = areaOf(k, n);
       var s = {id: o.id + ':' + k, kind: k, required: true, need: n,
                fill: fills[k] || {fill: 'piece', key: DEFAULT_KEY[k] || pre + k}};
-      if (k === 'forge') s.hazard = hz.forge || {kind: 'fire', gap: T.forgeGap};
+      if (k === 'forge') { if (hz.forge !== false) s.hazard = hz.forge || {kind: 'fire', gap: T.forgeGap}; }   /* false: a cold forge (BF-13's bench) */
       else if (hz[k]) s.hazard = hz[k];
       return s;
     });
@@ -126,9 +141,9 @@
   var layCanyon = function (o, slots) {
     var S = o.site, ax = unit2(S.axis || [1, 0]), w = num(S.width, T.canyonWidth), x0 = num(S.x, 0), z0 = num(S.z, 0);
     var wind = S.wind ? unit2(S.wind) : null, inward = !wind || wind[0] * ax[0] + wind[1] * ax[1] >= 0;
-    var by = {}; slots.forEach(function (s) { by[s.kind] = s; });
+    var by = {}; slots.forEach(function (s) { if (!isNone(s)) by[s.kind] = s; });
     var haz = slots.filter(function (s) { return s.hazard; }), kitCalm = slots.filter(function (s) { return !s.required && !s.hazard; });
-    var calm = ['mounts', 'cages', 'store'].map(function (k) { return by[k]; }).concat(kitCalm);
+    var calm = ['mounts', 'cages', 'store'].map(function (k) { return by[k]; }).concat(by.forge && !by.forge.hazard ? [by.forge] : [], kitCalm);   /* a cold forge is calm */
     var live = [by.beds, by.boss, by.vault];
     /* mouth to head: gate and tribute first (the fence sits outside, before the gate), boss and vault toward the head; the
        hazard slots past a gap downwind of the beds: at the head when the wind blows in, else between the gate and the beds */
@@ -139,8 +154,8 @@
       sl.at = {x: x0 + ax[0] * mid, z: z0 + ax[1] * mid, r: len / 2, s0: s, s1: s + len, side: 0};
       spine.push({id: sl.id, s0: s, s1: s + len}); s += len; placed[sl.id] = true;
     };
-    by.fence.at = {x: x0 - ax[0] * 10, z: z0 - ax[1] * 10, r: radius(by.fence.need.area), s0: -14, s1: -6, side: 0};
-    placed[by.fence.id] = true;
+    if (by.fence) { by.fence.at = {x: x0 - ax[0] * 10, z: z0 - ax[1] * 10, r: radius(by.fence.need.area), s0: -14, s1: -6, side: 0};
+      placed[by.fence.id] = true; }
     order.forEach(function (sl, i) {
       if (!sl || placed[sl.id]) return;
       var prev = order[i - 1];
@@ -153,7 +168,7 @@
 
   var layOpen = function (o, slots, centre) {
     var S = o.site, c = centre || [num(S.x, 0), num(S.z, 0)], wind = S.wind ? unit2(S.wind) : [0, 1];
-    var haz = slots.filter(function (s) { return s.hazard && !s.at; }), rest = slots.filter(function (s) { return !s.hazard && !s.at && s.kind !== 'lookouts'; });
+    var haz = slots.filter(function (s) { return s.hazard && !s.at && !isNone(s); }), rest = slots.filter(function (s) { return !s.hazard && !s.at && s.kind !== 'lookouts' && !isNone(s); });
     var ring = Math.max(12, Math.sqrt(rest.reduce(function (a, s) { return a + s.need.area; }, 0)) * 0.9);
     /* the calm slots round the upwind half of a yard, the hazard slots downwind beyond the gap */
     rest.forEach(function (sl, i) {
@@ -176,7 +191,7 @@
     var bays = (o.shell || []).map(function (b) { return {b: b, left: b.area}; });
     /* required slots before kit slots, the biggest first, each into the smallest bay that holds it; a hazard slot goes into
        a bay only when that bay has a position and the gap holds, else outside with the overflow */
-    var want = slots.filter(function (s) { return s.kind !== 'lookouts' && s.kind !== 'fence' && s.kind !== 'tribute'; })
+    var want = slots.filter(function (s) { return s.kind !== 'lookouts' && s.kind !== 'fence' && s.kind !== 'tribute' && !isNone(s); })
       .sort(function (a, b) { return (b.required - a.required) || (b.need.area - a.need.area) || (a.id < b.id ? -1 : 1); });
     var inBay = [];
     want.forEach(function (sl) {
@@ -222,6 +237,7 @@
       REQUIRED.forEach(function (k) {
         var s = by[k];
         if (!s) f.push('no ' + k + ' slot');
+        else if (isNone(s)) { if (!(s.fill.why && MAY_BE_ABSENT.indexOf(k) >= 0)) f.push(k + ' is absent without a reason it may be'); }
         else if (!s.fill || !(s.fill.fill === 'piece' ? s.fill.key : s.fill.fill === 'room' && s.fill.house && s.fill.room)) f.push(k + ' has no fill');
         else if (!s.at) f.push(k + ' is not laid');
       });
@@ -275,13 +291,32 @@
       if (rec.form !== 'canyon') return [];
       var f = [], s = function (k) { var x = slot(rec, k); return x && x.at ? x.at.s0 : null; };
       var mouth = Math.max(s('gate'), s('tribute')), head = Math.min(s('boss'), s('vault'));
-      if (!(s('gate') <= s('tribute'))) f.push('the tribute is before the gate');
+      if (s('tribute') != null && !(s('gate') <= s('tribute'))) f.push('the tribute is before the gate');
       rec.slots.forEach(function (x) {
-        if (x.kind === 'gate' || x.kind === 'tribute' || x.kind === 'fence' || x.kind === 'lookouts' || !x.at) return;
+        if (x.kind === 'gate' || x.kind === 'tribute' || x.kind === 'fence' || x.kind === 'lookouts' || !x.at || isNone(x)) return;
         if (x.at.s0 < mouth) f.push(x.kind + ' is between the mouth and the gate');
       });
-      ['mounts', 'cages', 'store', 'beds'].forEach(function (k) { if (s(k) > head) f.push(k + ' is past the boss and the vault, toward the head'); });
+      ['mounts', 'cages', 'store', 'beds'].forEach(function (k) { if (s(k) != null && s(k) > head) f.push(k + ' is past the boss and the vault, toward the head'); });
       if (rec.spine && rec.spine.overrun) f.push('the slot is too short: ' + rec.spine.length.toFixed(0) + ' m laid');
+      return f;
+    },
+    absent: function (rec, o) {
+      /* an absent slot needs nothing: an HQ that takes captives or keeps mounts must cage and pen them; and only the four
+         that may be absent are */
+      var f = [];
+      Object.keys((o && o.absent) || {}).sort().forEach(function (k) { if (MAY_BE_ABSENT.indexOf(k) < 0) f.push(k + ' may not be absent'); });
+      rec.slots.forEach(function (s) {
+        if (!isNone(s)) return;
+        if (s.need.captives) f.push(s.kind + ' is absent but ' + s.need.captives + ' captives need it');
+        if (s.need.mounts) f.push(s.kind + ' is absent but ' + s.need.mounts + ' mounts need it');
+      });
+      return f;
+    },
+    castes: function (rec) {
+      var c = rec.census.castes; if (!c) return [];
+      var sum = 0, f = [];
+      Object.keys(c).forEach(function (k) { if (!(c[k] >= 0)) f.push('caste ' + k + ' is ' + c[k]); sum += c[k] || 0; });
+      if (sum !== rec.census.total) f.push('the castes sum to ' + sum + ', not ' + rec.census.total);
       return f;
     },
     shell: function (rec, o) {
@@ -313,9 +348,9 @@
     else if (form === 'shell') lay = layShell(o, slots);
     else lay = layOpen(o, slots);
     var rec = {id: o.id, faction: o.faction || null, stage: o.stage || 'established', form: form,
-               census: {total: C.total, roles: C.roles}, slots: slots, spine: lay.spine, lookouts: []};
+               census: o.castes ? {total: C.total, roles: C.roles, castes: o.castes} : {total: C.total, roles: C.roles}, slots: slots, spine: lay.spine, lookouts: []};
     var L = slot(rec, 'lookouts');
-    if (o.road && o.ground && typeof KCAMP.lookout === 'function') {
+    if (L && o.road && o.ground && typeof KCAMP.lookout === 'function') {
       rec.lookouts = KCAMP.lookout({road: o.road, ground: o.ground, cover: o.cover, box: o.box, candidates: o.candidates,
                                     n: L.need.n, world: o.world, id: o.id + ':look'});
     }
@@ -325,6 +360,7 @@
   };
   KCAMP.outlawHQ.REQUIRED = REQUIRED;
   KCAMP.outlawHQ.ROLES = REQUIRED_ROLES;
+  KCAMP.outlawHQ.MAY_BE_ABSENT = MAY_BE_ABSENT;
   KCAMP.outlawHQ.TUNE = T;
   KCAMP.outlawHQ.RULES = RULES;
   KCAMP.outlawHQ.validate = function (rec, o) { return validate(rec, o); };
