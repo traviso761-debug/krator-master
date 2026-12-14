@@ -403,6 +403,86 @@ func _build_erebus_ice_chimney(wx: float, wz: float, h_m: float, r_base: float, 
 	_living.call("build_steam_or_flame_plume", _tw_root, wx + top_p.x, gy + h_m + 0.15, wz + top_p.z, "steam", 6.2, r_base * 0.68)
 
 
+func _wreck_box(grp: Node3D, size: Vector3, pos: Vector3, rot: Vector3, mat: Material) -> void:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.position = pos
+	mi.rotation = rot
+	mi.material_override = mat
+	grp.add_child(mi)
+
+
+func _wreck_wheel(grp: Node3D, pos: Vector3, rot: Vector3, r: float, wood: Material, rime: Material) -> void:
+	var w := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = r
+	cm.bottom_radius = r
+	cm.height = 0.12
+	cm.radial_segments = 14
+	w.mesh = cm
+	w.position = pos
+	w.rotation = rot
+	w.material_override = wood
+	grp.add_child(w)
+	var rim := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = r - 0.07
+	tm.outer_radius = r + 0.02
+	tm.rings = 18
+	tm.ring_segments = 6
+	rim.mesh = tm
+	rim.position = pos
+	rim.rotation = rot
+	rim.material_override = rime
+	grp.add_child(rim)
+
+
+# A high-sided caravan wagon frozen where the guide left it: bed tilted into the drift, a wheel off, the shafts snapped,
+# rime feathers on every upwind edge and a snow wedge banked against it (Trap F1, biomes/twins/PLAN.md section 2.4)
+func _build_rimed_wagon_wreck(wx: float, wz: float, yaw: float, v: float, sampler: RefCounted) -> void:
+	var lm: Dictionary = _living.get("_mats")
+	var wood: Material = lm.get("weathered_wood", _pbr_mats["tibasalt"])
+	var rime: Material = _pbr_mats["rime_snow"]
+	var gy := float(sampler.call("terrain_h", wx, wz))
+	var grp := Node3D.new()
+	grp.name = "RimedWagonWreck"
+	grp.position = Vector3(wx, gy, wz)
+	grp.rotation.y = yaw
+	var tilt := lerpf(0.10, 0.26, v)
+	# the bed, sunk at one corner into the drift
+	_wreck_box(grp, Vector3(3.8, 0.16, 1.7), Vector3(0.0, 0.55, 0.0), Vector3(0.05, 0.0, tilt), wood)
+	for sz: float in [-0.82, 0.82]:
+		_wreck_box(grp, Vector3(3.8, 0.62, 0.08), Vector3(0.0, 0.92, sz), Vector3(0.05, 0.0, tilt), wood)
+		_wreck_box(grp, Vector3(3.86, 0.06, 0.16), Vector3(0.0, 1.25 + 0.0, sz), Vector3(0.05, 0.0, tilt), rime)
+	_wreck_box(grp, Vector3(0.08, 0.62, 1.7), Vector3(-1.88, 0.62, 0.0), Vector3(0.0, 0.0, tilt), wood)
+	# three wheels on, one lying in the snow
+	_wreck_wheel(grp, Vector3(1.25, 0.66, 0.95), Vector3(PI * 0.5, 0.0, 0.0), 0.62, wood, rime)
+	_wreck_wheel(grp, Vector3(1.25, 0.66, -0.95), Vector3(PI * 0.5, 0.0, 0.0), 0.62, wood, rime)
+	_wreck_wheel(grp, Vector3(-1.30, 0.30, 0.98), Vector3(PI * 0.5, 0.0, 0.0), 0.62, wood, rime)
+	_wreck_wheel(grp, Vector3(-0.6, 0.08, -2.1), Vector3(0.0, 0.0, 0.08), 0.62, wood, rime)
+	# snapped shafts and a load of chests spilled and frozen
+	_wreck_box(grp, Vector3(2.6, 0.09, 0.09), Vector3(3.1, 0.38, 0.42), Vector3(0.0, 0.18, -0.12), wood)
+	_wreck_box(grp, Vector3(1.4, 0.09, 0.09), Vector3(2.6, 0.12, -0.55), Vector3(0.0, -0.35, 0.05), wood)
+	for k: int in 3:
+		_wreck_box(grp, Vector3(0.7, 0.45, 0.5), Vector3(-0.4 + float(k) * 0.75, 0.95 + float(k % 2) * 0.12, 0.1), Vector3(0.0, 0.3 * float(k), tilt), wood)
+	# the drift banked on the upwind side and a rime crust over the load
+	var drift := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 1.0
+	sm.height = 1.0
+	sm.radial_segments = 18
+	sm.rings = 8
+	drift.mesh = sm
+	drift.scale = Vector3(2.6, 0.9, 1.3)
+	drift.position = Vector3(-0.4, 0.0, -1.35)
+	drift.material_override = rime
+	grp.add_child(drift)
+	_wreck_box(grp, Vector3(2.2, 0.05, 1.4), Vector3(-0.1, 1.24, 0.0), Vector3(0.05, 0.0, tilt), rime)
+	_tw_root.add_child(grp)
+
+
 func _build_subglacial_steam_cave(wx: float, wz: float, yaw_rad: float, sampler: RefCounted) -> void:
 	## Sculpted 3D glacier-embedded Erebus steam-cave grotto (`0` primitive TorusMesh rings or SphereMesh balls!):
 	## Wind-drifted firn snowback mound arching over a spoon-scalloped deep-blue glacial ice portal and dark basalt vent recess.
@@ -779,8 +859,10 @@ func _stage_twins_stop(station_id: String, sampler: RefCounted, stats: Dictionar
 			for wi: int in range(7):
 				var wx_w := -758.0 + float(wi) * 14.5 + (rng_sv.next() - 0.5) * 8.0
 				var wz_w := -1832.0 - float(wi % 3) * 22.0 + (rng_sv.next() - 0.5) * 8.0
-				var wy_w := float(sampler.call("terrain_h", wx_w, wz_w)) - 0.35
-				_place_sp("Catch_YardangStormShelterAndWreck", wx_w, wz_w, rng_sv.next() * TAU, sampler, stats, wy_w)
+				# the betrayed caravan's own wagons, rimed where they froze (quality pass 2026-12-14: these were the Catch's
+				# ochre silt yardang shelter, seven times over, on blue ice)
+				_build_rimed_wagon_wreck(wx_w, wz_w, rng_sv.next() * TAU, rng_sv.next(), sampler)
+				stats["compounds_placed"] = int(stats["compounds_placed"]) + 1
 				if wi % 2 == 0:
 					_place_cg(["talent_coffer", "prayer_chest", "tea_chest"], wx_w + 3.5, wz_w - 2.5, rng_sv.next() * TAU, sampler, stats)
 			# Hanging blue glacier serac ribs framing the sink + rogue guide disappearing into Guide's Needle
