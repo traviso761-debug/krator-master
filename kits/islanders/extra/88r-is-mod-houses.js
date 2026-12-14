@@ -216,8 +216,8 @@ if(typeof defBuilding==='function'&&typeof ISMOD!=='undefined'){
  ismMakeDef('west','poor',9601,22,20,9.5);
  ismMakeDef('west','middle',9602,24,24,13.5);
  ismMakeDef('west','rich',9603,36,30,17.5);
- ismMakeDef('east','poor',9604,17,16,9.5);
- ismMakeDef('east','middle',9605,24,22,17);
+ ismMakeDef('east','poor',9604,17,17.5,9.5);   /* the lots hold every default house in every setting (over the water a walkway in front) */
+ ismMakeDef('east','middle',9605,24,23.5,17);
  ismMakeDef('east','rich',9606,34,32,24);
  ismMakeDef('west','poor',9607,18,24,9.5,{suffix:'-water',setting:'water',hook:true});
 }

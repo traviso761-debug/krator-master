@@ -61,6 +61,7 @@ MOD_JS = r"""()=>{const A=window._api,E=[];const ok=(c,t)=>{if(!c)E.push(t);};
  const kinds={};for(const d of ISMK.drawn)kinds[d.style+'/'+d.kind]=(kinds[d.style+'/'+d.kind]||0)+1;
  ok(['west/hut','west/longhut','west/rumah','west/batak','west/tongkonan','west/gadang','west/hull','east/hut','east/longhut','east/uma','east/hipped','east/twin','east/clan','east/compound'].every(k=>kinds[k]),'frames drawn '+JSON.stringify(kinds));
  ok(ISMK.drawn.some(d=>d.setting==='water'),'nothing stands over the water');
+ const states={};for(const d of ISMK.drawn)states[d.state]=1;ok(['new','kept','worn','patched','abandoned'].every(k=>states[k]),'states drawn '+Object.keys(states).join(','));
  const h0=H.find(r=>r.ism&&r.ism.state!=='abandoned'),dk=h0?Object.keys(h0.ism.slots).find(k=>k.indexOf('door')===0):null;
  const negOk=h0&&dk?ISMOD.validate(ISMOD.edit(h0.ism,{slot:dk,part:'openHole'})).length>0:false;
  return [{name:'islanders-modular',ok:H.length>=30&&!E.length&&negOk,detail:(E.length?'FAILED '+E.slice(0,6).join(' | '):H.length+' houses, '+DC.cut+' planned doors cut with leaves, '+JSON.stringify(kinds))+(negOk?'  (negative fails: a door left an open hole)':'  [its negative did not fail]')}];}"""

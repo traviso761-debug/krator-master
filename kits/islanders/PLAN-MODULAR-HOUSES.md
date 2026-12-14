@@ -63,8 +63,8 @@ ladder hatch). Furniture from the catalog's `islander` sets. Doors in `KDOORCUT`
 2. **I1** (done 2026-12-14; the planner is the record's `roomPlan`) planner, drawer, the page (a West village, a Kautoan street, a Hook strand over water; seed controls);
    `verify.py --assert`, `--vendor-check`; Islanders, Hook and isle demo pages byte-identical.
 3. **I2** (done 2026-12-14; `asbuilt/REVIEW.md`) interiors, doors, as-built.
-4. **I3** the `hipped` and `hull` frames; worn, patched, abandoned; walkways over water.
-5. **I4** core/hamlet rows `islander_west` and `islander_east`; ISMOD as a core/city infill class for the isle demo's
+4. **I3** (done 2026-12-14: drawn on the page and checked by `verify.py`) the `hipped` and `hull` frames; worn, patched, abandoned; walkways over water.
+5. **I4** (the rows done 2026-12-14: `core/hamlet/ext/29-hamlet-islanders-mod.js`, `islander_west` and `islander_east_mod`, the kit's own `islander_east` left as it is; the city infill waits for the isle demo's P6 and the kit's `bundle()`) core/hamlet rows `islander_west` and `islander_east`; ISMOD as a core/city infill class for the isle demo's
    city plan (its P6, which also owes the kit's `bundle()`).
 
 ## 6. Open questions (defaults in brackets)

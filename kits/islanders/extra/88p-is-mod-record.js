@@ -158,7 +158,7 @@ const ISMOD=(function(){
   let kind=o.frame&&FRAME_WEALTH[o.frame]&&FRAME_WEALTH[o.frame].indexOf(wealth)>=0&&(FRAME_STYLE[o.frame]==='both'||FRAME_STYLE[o.frame]===style)?o.frame:null;
   if(!kind){const L=FRAMES[style][wealth].slice();
    if(style==='west'&&wealth==='poor'&&(setting==='water'||o.hook))L.push(['hull',o.hook?4:2]);   /* Hook's boats turned to houses */
-   kind=pickW(seed,'kind',L.filter(e=>e[1]>0));}
+   kind=pickW(seed,'kind',L.filter(e=>e[1]>0&&!(setting==='water'&&e[0]==='tongkonan')));}   /* a tongkonan, the ancestral house, stands on land */
   const rank=style==='east'?(o.rank>=1&&o.rank<=3?o.rank|0:(wealth==='rich'?irng(seed,'rank',2,3):wealth==='middle'?irng(seed,'rank',1,2):1)):0;
   const F={kind,style,set:st.set,setting,rank,gableFront:!!GABLE_FRONT[kind],bayW:BAY,baseBays:1,maxBays:1,households:1,
    water:0,bx:0,bz:0,fy:0,wallH:2.1,roof:{},verFront:0,ver:0,towers:[],units:false};

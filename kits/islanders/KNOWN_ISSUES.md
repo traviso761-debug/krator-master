@@ -131,3 +131,6 @@ The audit: every unlocked door opened, `KWALK.reach` (core/walk defaults: 0.4 m 
   `89m` and `91z` are `[draw]`.
 - [ ] **The roof space over each room is open** (asbuilt's "taller", never gated): the rooms stop at the wall plate and the
   thatch rises over them, as in the real houses.
+- [ ] **No core/city infill yet** (I4's second half): the isle demo's city plan would take ISMOD houses as an infill class
+  once the kit has its `bundle()` (the isle demo's P6). The core/hamlet rows (`ext/29`) are done; a page that lays a village
+  from them and reads the modular defs is still to come.
