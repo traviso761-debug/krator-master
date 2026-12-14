@@ -513,6 +513,16 @@ The Screamers’ mental faculties are a bit warped, but they are not stupid. The
   - Lizard riders patrol in sixes.
 - **Language and script.** The abyssal people speak **Tabist** (they are the *Ibisen*, one *abis*): the same English as Dasrī (§6.8) gone Berber (nouns in *a-*, feminines in *t-…-t*, plurals in *i-…-en* from *oxen*; p > f, v > b, g kept). Mutually intelligible with Dasrī like Spanish and Italian, and as full of Yuni words. Yuni's letters reduced to painted strokes, rings and dots, like Tifinagh. `lore/tongues-of-krator.html` [the owner, Oct 2026]
 
+- **The Ifrilen, the Red Frills** (bandit faction `BF-14`; the owner, 2026-12-14; `kits/eastern-abyssal/PLAN-IFRILEN.md`). The floor's old
+  lizard drovers, who carried its trade on the common riding lizard until the Geomancers licensed ox teams and their own great lizards
+  on the Mungo to Lower Verge road, turned robbers. *Ifrilen* is Tabist for "the Frills" (*afril*, *i-…-en*): they lacquer their
+  mounts' frills crimson with stolen abyss-lac, and a raised red frill means stand and deliver. They ride by night, lie up by day in
+  wet shade and escape across the salt lakes, where camels, horses and ox teams cannot follow. Their boss is **the Ostler**, the
+  stablemaster of Mungo's caravanserai court, who hears every caravan's cargo and never sets foot in their HQ, the **Clutch** by
+  Tafidda's lake; **Sixth**, the one rider of a Geomancer six who came back from the hot sump, holds it in his name. They breed
+  their own mounts from stolen clutches, and they rob Sfenops' protection gifts to the Free Dasri at Furrow. Their toll token is
+  a red scale: a shed lizard scale lacquered crimson.
+
 ### 6.10 Reed Lake: the lake people
 
 - Live on reed islands in the lakes of the Eastern Abyss; cousins of the Abyssal culture

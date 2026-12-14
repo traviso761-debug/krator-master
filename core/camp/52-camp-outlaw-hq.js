@@ -38,6 +38,10 @@
                           gives in o.census.roles); the rule 'castes' holds them to the total
        o.vault            [[good, kg], ...]: what the vault holds instead of silver (default [['silver', vaultKg x total]])
        o.water, o.grain   kg a head a day the store keeps (defaults TUNE.water, TUNE.grain; 0 for a band on a stream)
+       o.herd             a KCAMP.herd ledger (core/camp/herd/57-camp-herd.js; BF-14 the Ifrilen, kits/eastern-abyssal/
+                          PLAN-IFRILEN.md): the mounts slot holds the ledger's penned head (not riders x mountsPer) on its
+                          pens' area (each beast's footprint, not TUNE.area.mount), and the store keeps the herd's feed a day
+                          (ledger.feed {good: kg}) for storeDays; the rule 'herd' holds the slot to the ledger
 
      A slot: {id ('<hq>:<kind>'), kind, required, need {beds, captives, mounts, n, area, goods [{good, kg, m3, density}]},
               fill, hazard?, at {x, z, r, s0?, s1?, side?, bay?}}
@@ -97,17 +101,20 @@
     var riders = r.boss + r.lieutenants + r.raiders + r.scouts, days = num(o.storeDays, T.storeDays);
     var store = [['water', total * num(o.water, T.water) * days], ['grain', total * num(o.grain, T.grain) * days]];
     Object.keys(o.goods || {}).sort().forEach(function (g) { store.push([g, o.goods[g]]); });
+    var H = o.herd;
+    if (H && H.feed) Object.keys(H.feed).sort().forEach(function (g) { store.push([g, H.feed[g] * days]); });   /* the herd's feed */
     var nLook = o.lookouts != null ? o.lookouts : (u(4) < 0.5 ? 2 : 3);
     var need = {
       boss: {beds: 2}, vault: {goods: goodsNeed(o, o.vault || [['silver', num(o.vaultKg, T.vaultKg) * total]])},
       store: {goods: goodsNeed(o, store)}, cages: {captives: r.captives}, fence: {n: 1}, forge: {smiths: r.smiths},
-      beds: {beds: total - r.captives}, mounts: {mounts: round(riders * num(o.mountsPer, T.mountsPer))},
+      beds: {beds: total - r.captives},
+      mounts: H ? {mounts: H.penned, pen: H.pen.area, herd: H.classes} : {mounts: round(riders * num(o.mountsPer, T.mountsPer))},
       lookouts: {n: nLook}, gate: {n: 1}, tribute: {n: 1}
     };
     var areaOf = function (k, n) {
       if (k === 'beds') return n.beds * T.area.bed;
       if (k === 'cages') return Math.max(1, n.captives) * T.area.captive;
-      if (k === 'mounts') return Math.max(1, n.mounts) * T.area.mount;
+      if (k === 'mounts') return n.pen != null ? n.pen : Math.max(1, n.mounts) * T.area.mount;
       if (k === 'store') return n.goods.reduce(function (s, g) { return s + (g.m3 || 0); }, 0) / T.stack * 1.5;
       if (k === 'lookouts') return 0;
       return T.area[k] || T.area.kit;
@@ -310,6 +317,16 @@
         if (s.need.captives) f.push(s.kind + ' is absent but ' + s.need.captives + ' captives need it');
         if (s.need.mounts) f.push(s.kind + ' is absent but ' + s.need.mounts + ' mounts need it');
       });
+      return f;
+    },
+    herd: function (rec, o) {
+      /* with a herd ledger the mounts slot pens the ledger's penned head on its pens' area, and the ledger itself holds */
+      var H = o && o.herd; if (!H) return [];
+      var s = slot(rec, 'mounts'), f = [];
+      if (!s || isNone(s)) return ['a herd of ' + H.penned + ' has no mounts slot'];
+      if (s.need.mounts !== H.penned) f.push('the mounts slot pens ' + s.need.mounts + ', the herd ' + H.penned);
+      if (s.need.area < H.pen.area) f.push('the pens are ' + Math.round(s.need.area) + ' m2, the herd needs ' + Math.round(H.pen.area));
+      (H.faults || []).forEach(function (m) { f.push(m); });
       return f;
     },
     castes: function (rec) {
