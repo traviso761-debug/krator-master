@@ -11,7 +11,7 @@ extends SceneTree
 ## flight starts from a settled world, as tests/xanadu_open_perf.gd's stops do: the ground and the plants standing, the towns
 ## in range built and the jump settle (JUMP_SETTLE_S) played out. GPU, never headless (frame times):
 ##   python tools/harness.py lock --lane rtx -- <godot> --path godot --script res://tests/xanadu_sward_pace_test.gd '--' --drawn --out=<dir>
-## --speeds=<m/s>[,<m/s>], --secs=<s> and --jump-settle=<s> narrow a run (--workers=<n> sets the sward's cell workers; --no-sward flies with it off, for the frames' floor); pace.json goes into --out. With --gate the run
+## --speeds=<m/s>[,<m/s>], --secs=<s> and --jump-settle=<s> narrow a run (--workers=<n> sets the sward's cell workers; --no-sward flies with it off, for the frames' floor; --heading=<n> flies every run on the full run's nth heading, so one speed's runs compare); pace.json goes into --out. With --gate the run
 ## fails when, at a speed of GATE_SPEED or under, the near ring's deficit passes BARE_M on more than GATE_FRAC of the flying
 ## frames; --gate-negative runs the same flights with the sward's cell workers held at one and its look-ahead off, and must
 ## fail. Each speed flies its own heading from the meadow point, so no run starts on ground an earlier run built.
@@ -59,6 +59,7 @@ var batches: Array = []
 
 var workers_arg := -1                 # --workers=N: the sward's cell workers (a tuning run)
 var no_sward := false                 # --no-sward: the same flights with the sward off (the frames' floor)
+var heading_arg := -1                 # --heading=N: every flight on the full run's Nth heading (runs of one speed compared)
 
 
 func _initialize() -> void:
@@ -73,6 +74,8 @@ func _initialize() -> void:
 			jump_settle_s = float(a.get_slice("=", 1))
 		elif a == "--no-sward":
 			no_sward = true
+		elif a.begins_with("--heading="):
+			heading_arg = int(a.get_slice("=", 1))
 		elif a.begins_with("--workers="):
 			workers_arg = int(a.get_slice("=", 1))
 		elif a == "--gate":
@@ -275,7 +278,7 @@ func _next() -> void:
 	if run_i >= speeds.size():
 		return
 	# each run its own heading (72 degrees apart), from 400 m out along it, so no run starts on ground built before
-	var a := TAU * float(run_i) / 5.0 + 0.3
+	var a := TAU * float(run_i if heading_arg < 0 else heading_arg) / 5.0 + 0.3
 	fly_dir = Vector2(cos(a), sin(a))
 	fly_p = P + fly_dir * 400.0
 	scene.call("jump_to", fly_p.x, fly_p.y, 6.0, false)

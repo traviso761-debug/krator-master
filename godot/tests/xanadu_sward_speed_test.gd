@@ -15,6 +15,8 @@ extends SceneTree
 ##   - the cells read in bulk (Grass._build_cell_fast) put their blades on the blade-at-a-time cells' lattice points at
 ##     their heights (within 6 cm), as many (within 12%), over 3x quicker (negative: the next cell's blades match none);
 ##     across lakes' shores no bulk blade stands in water (negative: those cells hold water)
+##   - a cell the band's edge crosses draws its squares in the band only: every blade in each ring's band drawn, under half
+##     as many past it (negative: whole cells draw more past it)
 
 var scene: Node3D = null
 var frame := 0
@@ -139,7 +141,49 @@ func _process(_dt: float) -> bool:
 	ok("  and the lattice's heights over 3x quicker than exact heights (negative: exact heights)", ratio > 3.0, "%s s, %.1fx" % [str(times_exact), ratio])
 	print("lattice tiles filled: %d; workers %d" % [int(smp.get("ht_fills")), int(g.get("workers_max"))])
 	_bulk_checks(smp, region)
+	_trim_checks(g, region)
 	return _end()
+
+
+## 5. a cell the band's edge crosses draws its squares in the band only: round the eye, every ring's blades in its band are
+## all drawn (as many as with whole cells) and those past it fewer than half as many (negative: whole cells, sub_cells off)
+func _trim_checks(g: Node, region: RefCounted) -> void:
+	var pt: Vector2 = PLACES[0]
+	var p := _over(region, Vector3(pt.x + 37.0, 0.0, pt.y + 23.0))
+	var trim := _band_counts(g, p, true)
+	var whole := _band_counts(g, p, false)
+	g.set("sub_cells", true)
+	var in_same := true
+	for li in 3:
+		in_same = in_same and trim[li].x == whole[li].x
+	var out_t: int = trim[0].y + trim[1].y + trim[2].y
+	var out_w: int = whole[0].y + whole[1].y + whole[2].y
+	ok("crossed cells draw their squares in the band: every blade in the band drawn, those past it under half", in_same and out_w > 0 and float(out_t) < 0.5 * float(out_w),
+		"in band %s against %s; past it %d against %d" % [str(trim.map(func(v: Vector2i) -> int: return v.x)), str(whole.map(func(v: Vector2i) -> int: return v.x)), out_t, out_w])
+	ok("  negative: whole cells draw blades past the band", out_w > out_t)
+
+
+## per ring (near, mid, far): Vector2i(blades in the shader's band round p, blades past it), drawn with sub_cells on or off
+func _band_counts(g: Node, p: Vector3, sub: bool) -> Array:
+	g.set("sub_cells", sub)
+	g.call("rebuild_now", p)
+	var r: Array = []
+	for li in 3:
+		var nm: String = Grass.L_NAME[li]
+		var lo: float = Grass.L_VIS0[li]
+		var hi: float = Grass.L_VIS1[li]
+		var v := Vector2i.ZERO
+		for mmi_v: Variant in (g.call("out_mmis", nm) as Array):
+			var mmi: MultiMeshInstance3D = mmi_v
+			var buf: PackedFloat32Array = mmi.multimesh.buffer
+			for q in range(0, mmi.multimesh.instance_count * 16, 16):
+				var d := Vector2(mmi.position.x + buf[q + 3] - p.x, mmi.position.z + buf[q + 11] - p.z).length()
+				if d >= lo and d <= hi:
+					v.x += 1
+				else:
+					v.y += 1
+		r.append(v)
+	return r
 
 
 ## 4. the cells read in bulk (Grass._build_cell_fast) are the blade-at-a-time cells: the same lattice points (a blade at the

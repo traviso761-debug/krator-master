@@ -519,10 +519,105 @@ func _dispatch() -> void:
 func _cell_job(k: Vector3i, g: int, smp: RefCounted, ctx: Dictionary) -> void:
 	var t0 := Time.get_ticks_usec()
 	var cell := _build_cell(smp, ctx, k.x, k.y, k.z)
+	_sub_sort(cell, k.x, k.y, k.z)
 	var us := Time.get_ticks_usec() - t0
 	_mutex.lock()
 	_done.append([k, g, cell, us])
 	_mutex.unlock()
+
+
+## THE CELL IN SUB-SQUARES (2026-12-14). A ring's cell is square and its band round: a cell the band's edge crosses drew
+## every blade, and the drawn blades ran half again over the old rings' (the shader shrinks those past its band to nothing,
+## but each is still uploaded and its vertices run). Each output's blades are put in order of the cell's SUB x SUB squares
+## (row by row, the blades' order within a square kept) and cell["_sub"][output] holds the squares' first blades
+## (SUB * SUB + 1 offsets): _snapshot draws a crossed cell's squares in the band only, each a slice of the buffer
+const SUB := 4
+const SUB_QUARTER := [0x0033, 0x00CC, 0x3300, 0xCC00]  # the squares of each quarter (x low, z low first), SUB 4
+var sub_cells := true                                    # false: a crossed cell drawn whole (a test's negative)
+
+
+static func _sub_sort(cell: Dictionary, li: int, cx: int, cz: int) -> void:
+	var C: float = L_CELL[li]
+	var x0 := float(cx) * C - floorf(float(cx) * C / BLOCK) * BLOCK
+	var z0 := float(cz) * C - floorf(float(cz) * C / BLOCK) * BLOCK
+	var kq := float(SUB) / C
+	var ns := SUB * SUB
+	var subs := {}
+	for o: String in cell.keys():
+		var buf: PackedFloat32Array = cell[o]
+		var n := buf.size() / 16
+		var off := PackedInt32Array()
+		off.resize(ns + 1)
+		if n == 0:
+			subs[o] = off
+			continue
+		var ids := PackedByteArray()
+		ids.resize(n)
+		var cnt := PackedInt32Array()
+		cnt.resize(ns)
+		var in_order := true
+		var prev := 0
+		for q in n:
+			var si := clampi(floori((buf[q * 16 + 3] - x0) * kq), 0, SUB - 1)
+			var sj := clampi(floori((buf[q * 16 + 11] - z0) * kq), 0, SUB - 1)
+			var s := sj * SUB + si
+			ids[q] = s
+			cnt[s] += 1
+			if s < prev:
+				in_order = false
+			prev = s
+		for s in ns:
+			off[s + 1] = off[s] + cnt[s]
+		subs[o] = off
+		if in_order:
+			continue
+		# the runs of one square (a row's blades in one square follow each other), gathered square by square
+		var runs: Array = []
+		runs.resize(ns)
+		for s in ns:
+			runs[s] = PackedInt32Array()
+		var a := 0
+		while a < n:
+			var s := ids[a]
+			var b := a + 1
+			while b < n and ids[b] == s:
+				b += 1
+			var r: PackedInt32Array = runs[s]
+			r.append(a)
+			r.append(b)
+			runs[s] = r
+			a = b
+		var nb := PackedFloat32Array()
+		for s in ns:
+			var r: PackedInt32Array = runs[s]
+			for q in range(0, r.size(), 2):
+				nb.append_array(buf.slice(r[q] * 16, r[q + 1] * 16))
+		cell[o] = nb
+	cell["_sub"] = subs
+
+
+## the squares of a cell (corner x0, z0, square side sq) that meet the band [inner, reach] round a (a square counts by its
+## centre, its half diagonal and pad), as runs [first, last + 1) of square indices; the squares whose bit is set in skip are
+## left out. Empty: none
+static func _sub_runs(a: Vector2, x0: float, z0: float, sq: float, pad: float, reach: float, inner: float, skip := 0) -> PackedInt32Array:
+	var hs := sq * 0.7072 + pad
+	var runs := PackedInt32Array()
+	var open := -1
+	for s in SUB * SUB:
+		var dx := x0 + (float(s % SUB) + 0.5) * sq - a.x
+		var dz := z0 + (float(s / SUB) + 0.5) * sq - a.y
+		var ds := sqrt(dx * dx + dz * dz)
+		var inc := ((skip >> s) & 1) == 0 and ds - hs <= reach and not (inner > 0.0 and ds + hs < inner)
+		if inc and open < 0:
+			open = s
+		elif not inc and open >= 0:
+			runs.append(open)
+			runs.append(s)
+			open = -1
+	if open >= 0:
+		runs.append(open)
+		runs.append(SUB * SUB)
+	return runs
 
 
 func _reap_tasks() -> void:
@@ -565,7 +660,7 @@ func _evict(p: Vector3) -> void:
 ## the cells to draw round the eye now (built ones only: a missing cell is drawn when it lands), grouped by output and block
 func _snapshot(p: Vector3) -> Dictionary:
 	var a := Vector2(p.x, p.z)
-	var groups := {}                 # Vector3i(output, bx, bz) -> [out, Vector2i, Array of buffers, Array of keys]
+	var groups := {}                 # Vector3i(output, bx, bz) -> [out, Vector2i, Array of [buffer, from, to], Array of keys]
 	var keys := {}
 	for li in 5:
 		var C: float = L_CELL[li]
@@ -586,18 +681,20 @@ func _snapshot(p: Vector3) -> Dictionary:
 				var dc := Vector2((float(cx) + 0.5) * C, (float(cz) + 0.5) * C).distance_to(a)
 				if dc - hd > reach or (inner > 0.0 and dc + hd < inner):
 					continue
+				# a cell the band's edge crosses: its squares in the band only
+				var runs := PackedInt32Array()
+				var whole := dc + hd <= reach and (inner <= 0.0 or dc - hd >= inner)
+				if not whole and sub_cells and (cell as Dictionary).has("_sub"):
+					runs = _sub_runs(a, float(cx) * C, float(cz) * C, C / float(SUB), float(L_STEP[li]), reach, inner)
+					if runs.is_empty():
+						continue
+				else:
+					whole = true
 				keys[k] = true
 				var blk := Vector2i(floori(float(cx) * C / BLOCK), floori(float(cz) * C / BLOCK))
 				for o: String in outs:
-					var buf: PackedFloat32Array = (cell as Dictionary)[o]
-					if buf.is_empty():
-						continue
-					var gk := Vector3i(OUT_IDX[o], blk.x, blk.y)
-					if not groups.has(gk):
-						groups[gk] = [o, blk, [], []]
-					(groups[gk][2] as Array).append(buf)
-					(groups[gk][3] as Array).append(k)
-	# the fill: a built mid cell over the near ring's reach whose four near cells are not all built (keyed Vector3i(-1, ...))
+					_group_add(groups, o, blk, cell, o, k, runs if not whole else PackedInt32Array())
+	# the fill: a built mid cell's squares over the near ring's reach whose near cell is not built (keyed Vector3i(-1, ...))
 	var Cm: float = L_CELL[1]
 	var hdm := Cm * 0.7072
 	var rn: float = L_R1[0] + L_STEP[0]
@@ -608,21 +705,46 @@ func _snapshot(p: Vector3) -> Dictionary:
 				continue
 			if Vector2((float(cx) + 0.5) * Cm, (float(cz) + 0.5) * Cm).distance_to(a) - hdm > rn:
 				continue
-			if _cells.has(Vector3i(0, 2 * cx, 2 * cz)) and _cells.has(Vector3i(0, 2 * cx + 1, 2 * cz)) \
-					and _cells.has(Vector3i(0, 2 * cx, 2 * cz + 1)) and _cells.has(Vector3i(0, 2 * cx + 1, 2 * cz + 1)):
+			# the squares over each built near cell (a quarter of the mid cell's squares) left out
+			var skip := 0
+			for q in 4:
+				if _cells.has(Vector3i(0, 2 * cx + (q & 1), 2 * cz + (q >> 1))):
+					skip |= int(SUB_QUARTER[q])
+			if skip == 0xFFFF:
 				continue
-			var buf: PackedFloat32Array = (cell as Dictionary)["mid"]
-			if buf.is_empty():
-				continue
+			var runs := PackedInt32Array()
+			if sub_cells and (cell as Dictionary).has("_sub"):
+				runs = _sub_runs(a, float(cx) * Cm, float(cz) * Cm, Cm / float(SUB), MID_STEP, rn, 0.0, skip)
+				if runs.is_empty():
+					continue
 			var fk := Vector3i(-1, cx, cz)
 			keys[fk] = true
 			var blk := Vector2i(floori(float(cx) * Cm / BLOCK), floori(float(cz) * Cm / BLOCK))
-			var gk := Vector3i(OUT_IDX["fill"], blk.x, blk.y)
-			if not groups.has(gk):
-				groups[gk] = ["fill", blk, [], []]
-			(groups[gk][2] as Array).append(buf)
-			(groups[gk][3] as Array).append(fk)
+			_group_add(groups, "fill", blk, cell, "mid", fk, runs)
 	return {"eye": p, "groups": groups, "keys": keys}
+
+
+## a cell's output into its output and block's group: the whole buffer (no runs), or its squares' runs as slices
+static func _group_add(groups: Dictionary, o: String, blk: Vector2i, cell: Dictionary, src: String, k: Vector3i, runs: PackedInt32Array) -> void:
+	var buf: PackedFloat32Array = cell[src]
+	if buf.is_empty():
+		return
+	var gk := Vector3i(OUT_IDX[o], blk.x, blk.y)
+	if not groups.has(gk):
+		groups[gk] = [o, blk, [], []]
+	var parts: Array = groups[gk][2]
+	var ks: Array = groups[gk][3]
+	ks.append(k)
+	if runs.is_empty():
+		parts.append([buf, 0, -1])
+		return
+	var off: PackedInt32Array = (cell["_sub"] as Dictionary)[src]
+	for q in range(0, runs.size(), 2):
+		var f := off[runs[q]]
+		var t := off[runs[q + 1]]
+		if t > f:
+			parts.append([buf, f, t])
+			ks.append(Vector2i(f, t))
 
 
 ## the snapshot's buffers concatenated per output and block (a worker, or here)
@@ -631,8 +753,12 @@ static func _assemble(snap: Dictionary) -> Dictionary:
 	for gk: Vector3i in (snap["groups"] as Dictionary).keys():
 		var g: Array = snap["groups"][gk]
 		var buf := PackedFloat32Array()
-		for b: PackedFloat32Array in (g[2] as Array):
-			buf.append_array(b)
+		for e: Array in (g[2] as Array):
+			var b: PackedFloat32Array = e[0]
+			if int(e[2]) < 0:
+				buf.append_array(b)
+			else:
+				buf.append_array(b.slice(int(e[1]) * 16, int(e[2]) * 16))
 		out[gk] = [g[0], g[1], buf, buf.size() / 16, hash(g[3])]
 	return {"eye": snap["eye"], "out": out, "keys": snap["keys"]}
 
