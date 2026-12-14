@@ -54,6 +54,8 @@ JS = r'''() => {
    return {k:b.k,y:r1(b.y),h:r1(b.h),cx:r1(b.cx),cz:r1(b.cz),rx:r1(b.rx),rz:r1(b.rz),ry:r1(b.ry||0),tp:r1(tp),tx:r1(b.tx||0),tz:r1(b.tz||0),ch:r1(b.ch||0),foot,rim};})}));});
  tryIt('roost_full',()=>{if(typeof ROOST!=='undefined'&&ROOST){const o={};['decks','roosts','shelters','climbs','bridges','lifts','stair','roads','ways','ascents'].forEach(k=>{o[k]=SAN(ROOST[k],0);});out.roost=o;}});
  tryIt('garden',()=>{if(typeof GARDEN_TOWN!=='undefined'&&GARDEN_TOWN){out.garden={houses:SAN(GARDEN_TOWN.houses,0),ways:SAN(GARDEN_TOWN.ways,0),stores:SAN(GARDEN_TOWN.stores,0)};}});
+ tryIt('cavern',()=>{if(typeof CAVERN!=='undefined'&&CAVERN){const D=CAVERN;out.cavern={id:'cavern',name:'The Deep Root',hall:SAN(D.hall,0),well:SAN(D.well,0),door:SAN(D.door,0),
+  path:SAN(D.path,0),axis:SAN(D.axis,0),stones:SAN(D.stones,0),fig:SAN(D.fig,0),pool:SAN(D.pool,0),dress:SAN(D.dress,0),y:SAN(D.y,0)};}});
  tryIt('farms_full',()=>{if(typeof FARMS!=='undefined'&&FARMS){const o={};for(const k of Object.keys(FARMS)){if(k==='log')continue;o[k]=SAN(FARMS[k],0);}out.farms_full=o;}});
  tryIt('camps_full',()=>{if(typeof CAMPS!=='undefined'&&CAMPS){const o={};for(const k of Object.keys(CAMPS)){if(k==='log'||k==='grounds')continue;o[k]=SAN(CAMPS[k],0);}out.camps_full=o;}});
  tryIt('log',()=>{out.log={camps:(typeof CAMPS!=='undefined'&&CAMPS)?CAMPS.log:null,town:T?{missing:T.missing,failed:(T.failed||[]).length,lots:(T.lots||[]).length}:null,farms:(typeof FARMS!=='undefined'&&FARMS)?FARMS.log:null};});

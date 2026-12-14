@@ -112,6 +112,15 @@ func _build_three_tier_mesa_fins_spires_and_cavern(
 	var cav: Dictionary = layout.get("deep_root_cavern")
 	var cav_c: Vector3 = cav["center"]
 	var sky_r: float = float(cav["skylight_r"])
+	# the main top is open where the Deep Root passes up through it: over the light well (a collar of slickrock round
+	# it) and, hidden under the Garden's mesa, where the passage turns down round its newel through the top's level
+	var well_c: Vector2 = cav["well_c"]
+	var cap_holes: Array = [[well_c, 12.0], [cav["spiral_c"] as Vector2, float(cav["spiral_r"]) + 3.6]]
+	var in_hole := func(x: float, z: float) -> bool:
+		for h_v: Variant in cap_holes:
+			if Vector2(x, z).distance_to((h_v as Array)[0] as Vector2) < float((h_v as Array)[1]):
+				return true
+		return false
 
 	# A. Tier 1 — Main Mesa (`y = 20..250 m`, `rx = 330, rz = 465`, `144` segs):
 	#    7 differentially weathered sandstone cliff & 40°-stepped rim-shoulder beds (`KSTACKS` `shoulder: {h: 28, back: 24}`),
@@ -161,7 +170,7 @@ func _build_three_tier_mesa_fins_spires_and_cavern(
 			var q11: Vector3 = cap_pts[k_r2 + 1][j_a]
 			var q01: Vector3 = cap_pts[k_r2 + 1][i_a2]
 			var qm: Vector3 = (q00 + q10 + q11 + q01) * 0.25
-			if Vector2(qm.x - cav_c.x, qm.z - cav_c.z).length() < 18.0:
+			if in_hole.call(qm.x, qm.z):
 				continue
 			# same turning as the cells it replaces (p00, p01, p11, p10: their first edges cross to +y)
 			_emit_rock_quad_ao(cap_st, q00, Vector3.UP, Vector2(q00.x * 0.1, q00.z * 0.1), 1.0, q10, Vector3.UP, Vector2(q10.x * 0.1, q10.z * 0.1), 1.0, q11, Vector3.UP, Vector2(q11.x * 0.1, q11.z * 0.1), 1.0, q01, Vector3.UP, Vector2(q01.x * 0.1, q01.z * 0.1), 1.0)
@@ -171,7 +180,7 @@ func _build_three_tier_mesa_fins_spires_and_cavern(
 		var run0: float = NAN
 		for ix_c: int in range(int(-440.0 / cell_c), int(440.0 / cell_c) + 1):
 			var xc: float = (float(ix_c) + 0.5) * cell_c
-			var inside: bool = ix_c < int(440.0 / cell_c) and float(layout.call("mesa_norm_r", xc, zc)) < 0.99 and Vector2(xc - cav_c.x, zc - cav_c.z).length() >= 18.0
+			var inside: bool = ix_c < int(440.0 / cell_c) and float(layout.call("mesa_norm_r", xc, zc)) < 0.99 and not in_hole.call(xc, zc)
 			if inside and is_nan(run0):
 				run0 = xc - 0.5 * cell_c
 			elif not inside and not is_nan(run0):
@@ -179,28 +188,32 @@ func _build_three_tier_mesa_fins_spires_and_cavern(
 				MRTerrain._add_oriented_box_collider(col_sb, Vector3(0.5 * (run0 + x_b), y_top - 0.45, zc), Vector3.RIGHT, Vector3.BACK, x_b - run0, 0.90, cell_c + 0.05)
 				run0 = NAN
 
-	# Collar ring around the Deep Root Skylight (`r = sky_r .. 34.0 m`) so zero grid seams show around the 12 Standing Stones!
+	# the collar round the light well (sky_r .. 22 m: past every cap quad the well's opening skips) and its curb; the ring of twelve standing stones as the station set them
 	var n_sky_seg: int = 24
 	for si_s: int in range(n_sky_seg):
 		var as0: float = float(si_s) / float(n_sky_seg) * TAU
 		var as1: float = float(si_s + 1) / float(n_sky_seg) * TAU
 		var r_in_s: float = sky_r
-		var r_out_s: float = 34.0
-		var s00 := Vector3(cav_c.x + cos(as0) * r_in_s, y_top + 0.02, cav_c.z + sin(as0) * r_in_s)
-		var s10 := Vector3(cav_c.x + cos(as1) * r_in_s, y_top + 0.02, cav_c.z + sin(as1) * r_in_s)
-		var s11 := Vector3(cav_c.x + cos(as1) * r_out_s, y_top + 0.02, cav_c.z + sin(as1) * r_out_s)
-		var s01 := Vector3(cav_c.x + cos(as0) * r_out_s, y_top + 0.02, cav_c.z + sin(as0) * r_out_s)
+		var r_out_s: float = 22.0
+		var s00 := Vector3(well_c.x + cos(as0) * r_in_s, y_top + 0.02, well_c.y + sin(as0) * r_in_s)
+		var s10 := Vector3(well_c.x + cos(as1) * r_in_s, y_top + 0.02, well_c.y + sin(as1) * r_in_s)
+		var s11 := Vector3(well_c.x + cos(as1) * r_out_s, y_top + 0.02, well_c.y + sin(as1) * r_out_s)
+		var s01 := Vector3(well_c.x + cos(as0) * r_out_s, y_top + 0.02, well_c.y + sin(as0) * r_out_s)
 		_emit_rock_quad_ao(cap_st, s00, Vector3.UP, Vector2(0, 0), 0.85, s10, Vector3.UP, Vector2(1, 0), 0.85, s11, Vector3.UP, Vector2(1, 1), 1.0, s01, Vector3.UP, Vector2(0, 1), 1.0)
-		var smid_s: Vector3 = (s00 + s10 + s11 + s01) * 0.25
 		var srad_d := Vector3(cos(0.5 * (as0 + as1)), 0.0, sin(0.5 * (as0 + as1)))
 		var stan_d := Vector3(-srad_d.z, 0.0, srad_d.x)
+		var smid_s: Vector3 = (s00 + s10 + s11 + s01) * 0.25
 		MRTerrain._add_oriented_box_collider(col_sb, smid_s - Vector3(0.0, 0.35, 0.0), srad_d, stan_d, r_out_s - r_in_s, 0.72, s01.distance_to(s11) + 0.4)
-		# Low safety curb & 12 Standing Stones (`si_s % 2 == 0`) around the Deep Root Light-Well!
 		MRTerrain._add_oriented_box_mesh(mono_st, (s00 + s10) * 0.5 + Vector3(0.0, 0.38, 0.0), stan_d, srad_d, s00.distance_to(s10) + 0.1, 0.76, 0.45)
-		if si_s % 2 == 0:
-			var st_p := Vector3(cav_c.x + cos(as0) * 14.5, y_top, cav_c.z + sin(as0) * 14.5)
-			MRTerrain._add_oriented_box_mesh(mono_st, st_p + Vector3(0.0, 2.35, 0.0), Vector3.UP, stan_d, 4.7, 1.15, 0.75)
-			MRTerrain._add_oriented_box_collider(col_sb, st_p + Vector3(0.0, 2.35, 0.0), Vector3.UP, stan_d, 4.7, 1.15, 0.75)
+		MRTerrain._add_oriented_box_collider(col_sb, (s00 + s10) * 0.5 + Vector3(0.0, 0.38, 0.0), stan_d, srad_d, s00.distance_to(s10) + 0.1, 0.76, 0.45)
+	for stn_v: Variant in (cav["stones"] as Array):
+		var stn: Dictionary = stn_v
+		var ry_n: float = float(stn.get("ry", 0.0))
+		var ax_n := Vector3(cos(ry_n), 0.0, -sin(ry_n))
+		var st_p := Vector3(float(stn["x"]), y_top, float(stn["z"]))
+		var h_n: float = float(stn.get("h", 4.0))
+		MRTerrain._add_oriented_box_mesh(mono_st, st_p + Vector3(0.0, h_n * 0.5 - 0.3, 0.0), Vector3.UP, ax_n, h_n + 0.6, float(stn.get("w", 1.2)), float(stn.get("d", 0.7)))
+		MRTerrain._add_oriented_box_collider(col_sb, st_p + Vector3(0.0, h_n * 0.5 - 0.3, 0.0), Vector3.UP, ax_n, h_n + 0.6, float(stn.get("w", 1.2)), float(stn.get("d", 0.7)))
 
 	# 7 Stepped Sandstone Wall Buttress Spurs (`mesa_spurs` — fluted multi-bed cliff buttes, zero cones!)
 	var spur_idx: int = 0
@@ -226,11 +239,15 @@ func _build_three_tier_mesa_fins_spires_and_cavern(
 	]
 	var gm_b: Dictionary = PRPlan.body("garden-mesa")
 	var gm_c: Vector2 = PRPlan.top_centre(gm_b)
+	var door_p: Vector3 = cav["portal_pos"]
+	var door_n: Vector2 = cav["door_n"]
 	_emit_sculpted_mesa_tier(
 		cliff_st, cap_st, col_sb,
 		gm_c.x, gm_c.y, 1.0, 1.0, garden_beds, 160, 18,
 		func(a: float) -> float: return PRPlan.rim_r(gm_b, a),
-		true
+		true,
+		# the Deep Root's door is cut through this wall (the carved face stands round it)
+		{"p": Vector2(door_p.x, door_p.z), "n": door_n, "hw": 6.8, "y1": door_p.y + 8.0}
 	)
 
 	var heart_beds: Array = [
@@ -307,38 +324,8 @@ func _build_three_tier_mesa_fins_spires_and_cavern(
 		_append_stack_foot_talus(stack_talus_xfs, gx_s, gy0, gz_s, rx_g, rz_g, gyaw, 2300 + g_idx, 8)
 		g_idx += 1
 
-	# D. Walkable Subterranean Deep Root Sanctuary Cavern (`y = 232 m`, vaulted hall + ramp from `(-156, 250, -168)` + Stack Fig & Hanging Roots!)
-	var chx: float = float(cav["hall_rx"])
-	var chz: float = float(cav["hall_rz"])
-	var chh: float = float(cav["hall_h"])
-	MRTerrain._add_oriented_box_mesh(cavern_st, cav_c - Vector3(0.0, 0.35, 0.0), Vector3.RIGHT, Vector3.BACK, chx * 2.1, 0.70, chz * 2.1)
-	MRTerrain._add_oriented_box_collider(col_sb, cav_c - Vector3(0.0, 0.35, 0.0), Vector3.RIGHT, Vector3.BACK, chx * 2.1, 0.70, chz * 2.1)
-	for side_c: Array in [[0.0, -1.0], [0.0, 1.0], [-1.0, 0.0]]:
-		var scx: float = float(side_c[0]); var scz: float = float(side_c[1])
-		var wp_c := cav_c + Vector3(scx * chx, chh * 0.5, scz * chz)
-		var tang_c := Vector3(1.0, 0.0, 0.0) if absf(scz) > 0.5 else Vector3(0.0, 0.0, 1.0)
-		var span_c: float = (chx * 2.1) if absf(scz) > 0.5 else (chz * 2.1)
-		MRTerrain._add_oriented_box_mesh(cavern_st, wp_c, tang_c, Vector3(scx, 0.0, scz), span_c, chh + 3.8, 1.2)
-		MRTerrain._add_oriented_box_collider(col_sb, wp_c, tang_c, Vector3(scx, 0.0, scz), span_c, chh + 3.8, 1.2)
-	# Walkable rock-cut ramp tunnel from East Portal down into Cavern Hall!
-	var rp_top := Vector3(cav_c.x + 36.0, 250.0, cav_c.z)
-	var rp_bot := Vector3(cav_c.x + chx - 4.0, 232.0, cav_c.z)
-	var rp_v: Vector3 = rp_bot - rp_top
-	MRTerrain._add_oriented_box_mesh(cavern_st, (rp_top + rp_bot) * 0.5 - Vector3(0.0, 0.25, 0.0), rp_v.normalized(), Vector3.BACK, rp_v.length() + 1.2, 0.50, 4.6)
-	MRTerrain._add_oriented_box_collider(col_sb, (rp_top + rp_bot) * 0.5 - Vector3(0.0, 0.25, 0.0), rp_v.normalized(), Vector3.BACK, rp_v.length() + 1.2, 0.54, 4.6)
-	# Portal lintel & Tł'aai Sanctuary Plaque + Hanging Stack-Fig Roots into the Rain Pool + 5 Glow-Cresset Lights!
-	_spawn_plaque(grp, mat_lib, rp_top + Vector3(1.5, 3.65, 0.0), Vector3.BACK, Vector3.RIGHT, str(cav["tlaai"]), "quetzal", Vector3(2.8, 0.58, 0.10))
-	for rt_i: int in range(6):
-		var ra_t: float = float(rt_i) / 6.0 * TAU + 0.4
-		var r_top := Vector3(cav_c.x + cos(ra_t) * (sky_r - 0.6), 250.2, cav_c.z + sin(ra_t) * (sky_r - 0.6))
-		var r_end := Vector3(cav_c.x + cos(ra_t + 0.3) * 2.4, 232.5, cav_c.z + sin(ra_t + 0.3) * 2.4)
-		var rv_t: Vector3 = r_end - r_top
-		MRTerrain._add_oriented_box_mesh(root_st, (r_top + r_end) * 0.5, rv_t.normalized(), Vector3.RIGHT, rv_t.length(), 0.24, 0.24)
-	for sh_i: int in range(5):
-		var sha: float = PI * 0.35 + float(sh_i) * 0.56
-		var shp := cav_c + Vector3(cos(sha) * (chx - 2.4), 0.05, sin(sha) * (chz - 2.2))
-		interiors.call("place_prop", "br_common_glow_fungus_cresset#0", shp, atan2(-cos(sha), -sin(sha)), 1.25, true, "deep_root_cavern")
-		_spawn_indoor_omni(lights_grp, shp + Vector3(0.0, 2.2, 0.0), false, 1.35, 18.0, "deep_root_cavern", "shrine")
+	# D. THE DEEP ROOT as the station cuts it (PRD.plan): the passage leg by leg, then the hall
+	_build_deep_root(cav, cavern_st, root_st, col_sb, grp, mat_lib, lights_grp)
 
 	# E. The town's streets and the Garden's paths as the station laid them (PRT.plan, PRG.plan), and the Garden's ascents
 	var P: Dictionary = PRPlan.plan()
@@ -396,7 +383,7 @@ func _build_three_tier_mesa_fins_spires_and_cavern(
 	MRArch._commit_st(grp, "DeepRootCavernStone", cavern_st, mat_lib.get_mat("cavern_sandstone"), 3)
 	MRArch._commit_st(grp, "StandingStonesAndStairs", mono_st, mat_lib.get_mat("mesa_cut_ashlar"), 1)
 	MRArch._commit_st(grp, "MesaAvenuePaving", road_st, mat_lib.get_mat("road_laterite"), 1)
-	MRArch._commit_st(grp, "DeepRootHangingRoots", root_st, mat_lib.get_mat("bark_banyan"), 3)
+	MRArch._commit_st(grp, "DeepRootHangingRoots", root_st, mat_lib.get_mat("bark_deadwood"), 3)
 	stats["towers_built"] = 3
 
 
@@ -446,7 +433,8 @@ static func _emit_ring_strip_smooth(
 	up_tilt_lo: float,
 	up_tilt_hi: float,
 	v_lo: float,
-	v_hi: float
+	v_hi: float,
+	skip: Callable = Callable()
 ) -> void:
 	var n: int = ring_lo.size()
 	var nrms_lo := PackedVector3Array(); nrms_lo.resize(n)
@@ -469,6 +457,8 @@ static func _emit_ring_strip_smooth(
 		var j2: int = (i2 + 1) % n
 		var u0: float = float(i2) / float(n) * 16.0
 		var u1: float = float(i2 + 1) / float(n) * 16.0
+		if skip.is_valid() and bool(skip.call((ring_lo[i2] + ring_lo[j2] + ring_hi[j2] + ring_hi[i2]) * 0.25)):
+			continue
 		_emit_rock_quad_ao(
 			st,
 			ring_lo[i2], nrms_lo[i2], Vector2(u0, v_lo), ao_lo,
@@ -532,8 +522,20 @@ static func _emit_sculpted_mesa_tier(
 	n_seg: int,
 	n_flutes: int,
 	lobe_fn: Callable,
-	emit_cap_disc: bool
+	emit_cap_disc: bool,
+	cut: Dictionary = {}
 ) -> void:
+	# an opening cut through the wall (a door): the wall's quads and its colliders below cut.y1 within cut.hw of the door
+	var cut_fn := Callable()
+	if not cut.is_empty():
+		var cp: Vector2 = cut["p"]
+		var cn: Vector2 = cut["n"]
+		var ct := Vector2(-cn.y, cn.x)
+		var chw: float = float(cut["hw"])
+		var cy1: float = float(cut["y1"])
+		cut_fn = func(q: Vector3) -> bool:
+			var d := Vector2(q.x, q.z) - cp
+			return q.y < cy1 and absf(d.dot(ct)) < chw and absf(d.dot(cn)) < 9.0
 	var prev_top_ring := PackedVector3Array()
 	var y_min_all: float = float((beds[0] as Array)[0])
 	var y_max_all: float = float((beds[beds.size() - 1] as Array)[1])
@@ -583,7 +585,7 @@ static func _emit_sculpted_mesa_tier(
 			_emit_ring_strip_smooth(
 				cliff_st, rings[ri], rings[ri + 1], cx, cz,
 				float(r_a[2]), float(r_b[2]), float(r_a[3]), float(r_b[3]),
-				float(r_a[0]) * 0.16, float(r_b[0]) * 0.16
+				float(r_a[0]) * 0.16, float(r_b[0]) * 0.16, cut_fn
 			)
 		prev_top_ring = rings[rings.size() - 1]
 
@@ -640,6 +642,12 @@ static func _emit_sculpted_mesa_tier(
 		var tan_m: Vector3 = (q10 - q00).normalized()
 		var out_c := Vector3(cos(0.5 * (a0 + a1)), 0.0, sin(0.5 * (a0 + a1)))
 		var slp_m: Vector3 = ((q01 + q11) * 0.5 - (q00 + q10) * 0.5)
+		if cut_fn.is_valid() and bool(cut_fn.call(Vector3(seg_mid.x, float(cut["y1"]) - 1.0, seg_mid.z))):
+			# over the door only: the panel from the opening's head up
+			var yh: float = float(cut["y1"])
+			var mid_h := Vector3(seg_mid.x, 0.5 * (yh + y_max_all), seg_mid.z)
+			MRTerrain._add_oriented_box_collider(col_sb, mid_h - out_c * 1.4, tan_m, out_c, q00.distance_to(q10) + 0.8, y_max_all - yh + 1.0, 3.0)
+			continue
 		MRTerrain._add_oriented_box_collider(col_sb, seg_mid - out_c * 1.4, tan_m, out_c, q00.distance_to(q10) + 0.8, slp_m.length() + 1.0, 3.0)
 
 
@@ -897,6 +905,7 @@ func _build_roost_rings_bridges_stair_and_lifts(
 	var rope_st := SurfaceTool.new();    rope_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var stone_st := SurfaceTool.new();   stone_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var flag_st := SurfaceTool.new();    flag_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var ashlar_dk_st := SurfaceTool.new(); ashlar_dk_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 
 	# A. THE ROOST DECKS as the station planned them (PRR.plan): each a ring round its stack between its own inner and outer
 	# edges (the rock's girth at that height), on raking struts down to the stack's face; the climbs up each stack; the
@@ -1016,22 +1025,31 @@ func _build_roost_rings_bridges_stair_and_lifts(
 				MRTerrain._add_oriented_box_mesh(rope_st, smid_b + lat_v + Vector3(0.0, 1.05, 0.0), sdir_b, side_b, sl_b, 0.06, 0.06)
 		stats["bridges_built"] = int(stats["bridges_built"]) + 1
 
-	# D. The Great South Stair (`south_stair`: alternating rock-cut sandstone flights & cantilevered timber galleries +Head/Foot Shingled Gates!)
+	# D. THE STAIR as the station draws it (89-host-roosts.js): the head's steps cut down through the shoulder; then flight
+	# by flight, the cut ones (k even) in red sandstone with masonry down to the rock 2.7 m under both edges and a parapet,
+	# the returns (k odd) a timber gallery on brackets let into the rock with a rope rail; a stone landing at each turn on its
+	# wedge; the path of steps down the debris slope; the head and foot gates
 	var sst: Dictionary = layout.get("south_stair")
 	if not sst.is_empty():
-		# the station's treads, flight by flight down the south nose, then its path down the debris slope
+		_build_stair(sst, stone_st, ashlar_dk_st, plank_st, timber_st, rope_st, shingle_st, col_sb)
 		var spts: Array[Vector3] = sst["pts"]
-		var sw: float = float(sst["w"])
-		_emit_tread_way(stone_st, col_sb, spts, sw)
 		for li_s: int in range(0, spts.size(), 45):
 			_spawn_lantern_omni(lights_grp, spts[li_s] + Vector3(0.0, 2.6, 0.0), false, 1.25, 22.0)
-		for g_k: String in ["gate_head", "gate_foot"]:
-			var gp_s: Vector3 = sst[g_k]
-			for sg_gt: float in [-2.6, 2.6]:
-				MRTerrain._add_oriented_box_mesh(timber_st, gp_s + Vector3(sg_gt, 2.4, 0.0), Vector3.UP, Vector3.RIGHT, 4.8, 0.44, 0.44)
-			MRTerrain._add_oriented_box_mesh(timber_st, gp_s + Vector3(0.0, 4.5, 0.0), Vector3.RIGHT, Vector3.BACK, 6.4, 0.46, 0.46)
-			MRTerrain._add_oriented_box_mesh(shingle_st, gp_s + Vector3(0.0, 5.1, 0.0), Vector3.RIGHT, Vector3.BACK, 7.2, 0.22, 2.2)
-			_spawn_plaque(grp, mat_lib, gp_s + Vector3(0.0, 4.5, 0.30), Vector3.RIGHT, Vector3.BACK, str(sst["tlaai"]), "wingclaw", Vector3(2.8, 0.55, 0.10))
+		for g_v: Variant in (sst["gates"] as Array):
+			var G: Dictionary = g_v
+			var gp_s := Vector3(float(G["x"]), float(G["y"]), float(G["z"]))
+			if "foot" in str(G.get("id", "")):
+				gp_s.y = maxf(gp_s.y, float(layout.call("terrain_h", gp_s.x, gp_s.z)))
+			var ry_g: float = float(G.get("ry", 0.0))
+			var ax := Vector3(cos(ry_g), 0.0, -sin(ry_g))
+			var bz := Vector3(sin(ry_g), 0.0, cos(ry_g))
+			var hw_g: float = float(G.get("w", 3.6)) * 0.5
+			for sg_gt: float in [-1.0, 1.0]:
+				MRTerrain._add_oriented_box_mesh(timber_st, gp_s + ax * sg_gt * (hw_g + 0.3) + Vector3(0.0, 2.05, 0.0), Vector3.UP, ax, 5.1, 0.5, 0.5)
+			MRTerrain._add_oriented_box_mesh(timber_st, gp_s + Vector3(0.0, 4.4, 0.0), ax, bz, hw_g * 2.0 + 1.8, 0.5, 0.5)
+			MRTerrain._add_oriented_box_mesh(flag_st, gp_s + Vector3(0.0, 4.05, 0.0) + bz * 0.28, ax, bz, hw_g * 2.0 + 1.8, 0.3, 0.08)
+			MRTerrain._add_oriented_box_mesh(shingle_st, gp_s + Vector3(0.0, 5.05, 0.0), ax, bz, hw_g * 2.0 + 2.4, 0.18, 1.8)
+			_spawn_plaque(grp, mat_lib, gp_s + Vector3(0.0, 4.4, 0.0) + bz * 0.30, ax, bz, str(sst["tlaai"]), "wingclaw", Vector3(2.8, 0.55, 0.10))
 
 	# E. 4 Working `AnimatableBody3D` Cliff & Garden Capstan Elevators (`[E]` Summon & Ride —
 	#    with Shingled `CageRoofCanopy` Roofs, Braced 2-Rail Counterweight Guide Tracks, Top & Bottom
@@ -1246,6 +1264,7 @@ func _build_roost_rings_bridges_stair_and_lifts(
 	MRArch._commit_st(grp, "FinRoostPartitions", wall_st, mat_lib.get_mat("wall_dark"), 1)
 	MRArch._commit_st(grp, "FinRoostRopes", rope_st, mat_lib.get_mat("rope"), 1, false)
 	MRArch._commit_st(grp, "SouthStairAshlar", stone_st, mat_lib.get_mat("mesa_cut_ashlar"), 1)
+	MRArch._commit_st(grp, "SouthStairMasonry", ashlar_dk_st, mat_lib.get_mat("mesa_sandstone"), 1)
 	MRArch._commit_st(grp, "FinRoostPennants", flag_st, mat_lib.get_mat("banner_wingclaw"), 1, false)
 
 
@@ -1286,18 +1305,12 @@ func _build_mesa_dwellings_civic_and_floor_terraces(
 	var crop_grn_st := SurfaceTool.new();  crop_grn_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var stake_st := SurfaceTool.new();     stake_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 
-	# A. The town's houses are the plan's kit pieces (C): each is furnished inside for the sim (beds, hearth, workstation)
+	# A. The town's houses are the plan's kit pieces (C): each is furnished inside for the sim (beds, hearth, workstation);
+	# its lamp panes are set on the kit house's own front wall once the kit city is built (D)
 	for sl_v: Variant in layout.get("mesa_slots"):
 		var sl: Dictionary = sl_v
 		interiors.call("furnish_mesa_slot", sl, interiors_root)
-		# the household's lamp, seen through its front: a pane each side of the door on the kit house's front face, which
-		# the sim lights while the household is up after dark (apply_room_occupancy_lights)
 		var cpos := Vector3(float(sl["x"]), float(sl["y"]), float(sl["z"]))
-		var fwd := Vector3(float(sl["ox"]), 0.0, float(sl["oz"])).normalized()
-		var right := Vector3(-fwd.z, 0.0, fwd.x)
-		var face: Vector3 = cpos + fwd * (0.5 * float(sl["d"]) + 0.8 + 0.04)
-		for sg_w: float in [-1.0, 1.0]:
-			_record_occupancy_window(str(sl["id"]), str(sl["kind"]), face + right * (sg_w * 0.3 * float(sl["w"])) + Vector3(0.0, 1.75, 0.0), right, fwd, 0.9, 0.85)
 		if int(stats["tower_dwellings"]) % 5 == 0:
 			_spawn_indoor_omni(lights_grp, cpos + Vector3(0.0, 2.35, 0.0), false, 1.18, 15.0, str(sl["id"]), str(sl["kind"]))
 		stats["tower_dwellings"] = int(stats["tower_dwellings"]) + 1
@@ -1405,6 +1418,29 @@ func _build_mesa_dwellings_civic_and_floor_terraces(
 		grp.add_child(town_br_city)
 		MRArch._build_kit_lot_colliders(br_city, kit_lots, town_br_city)
 		KratorMultikitCity.update_lighting(town_br_city, Vector3.ZERO, 0.4, KratorKitLighting.MODE_TRADITIONAL, 0.0)
+		# D. THE HOUSEHOLDS' LAMP PANES (the sim lights them while a household is up after dark,
+		# apply_room_occupancy_lights): two on each kit house's front, each laid on the house's own drawn wall (a ray from
+		# in front of the house at lamp height against the piece's mesh in its own frame), never on a box's nominal face
+		var lot_by_id := {}
+		for kl3: Dictionary in kit_lots:
+			lot_by_id[str(kl3["id"])] = kl3
+		var hit_cache := {}
+		for sl_v2: Variant in layout.get("mesa_slots"):
+			var sl2: Dictionary = sl_v2
+			var L3: Variant = lot_by_id.get(str(sl2["lot"]))
+			if not (L3 is Dictionary):
+				continue
+			var xf := KratorMultikitCity._lot_transform(L3 as Dictionary)
+			for x_l: float in [-1.0, 1.0]:
+				var hit: Variant = _kit_front_at(br_city, L3 as Dictionary, x_l, hit_cache)
+				if hit == null:
+					continue
+				var hp: Array = hit
+				var lp: Vector3 = hp[0]
+				var ln: Vector3 = hp[1]
+				var wn: Vector3 = (xf.basis * ln).normalized()
+				var wp: Vector3 = xf * lp + wn * 0.05
+				_record_occupancy_window(str(sl2["id"]), str(sl2["kind"]), wp, Vector3(-wn.z, 0.0, wn.x), wn, 0.8, 0.8)
 
 	MRArch._commit_st(grp, "MesaDwellingCaneWalls", wall_cane_st, mat_lib.get_mat("wall_cane"), 3)
 	MRArch._commit_st(grp, "MesaDwellingDarkWalls", wall_dark_st, mat_lib.get_mat("wall_dark"), 3)
@@ -1446,6 +1482,389 @@ func _build_pinnacle_decals_and_rain_ripples(layout: RefCounted, mat_lib: RefCou
 		dec_grp.add_child(rmi)
 		stats["rain_ripple_sheets"] = int(stats["rain_ripple_sheets"]) + 1
 	var _unused_l := layout
+
+
+## where a kit piece's own front wall is at lamp height, in the piece's frame: a ray from in front of the piece (+z, its
+## front) back toward it 1.75 m (or 2.6 m) over the household's floor, at a lateral offset either side of the door (side -1 or 1); [point, outward
+## normal] or null. Tried at 0.3, 0.2, 0.38 and 0.12 of the piece's width; cached by piece and side.
+static func _kit_front_at(city: RefCounted, L: Dictionary, side: float, cache: Dictionary) -> Variant:
+	var parsed: Dictionary = KratorKits.parse_key(str(L.get("key", "")), "beast-riders")
+	var protos: Dictionary = city.get("protos")
+	var pid: String = str(parsed["qkey"]) + "#" + str(int(L.get("v", 0)))
+	if not protos.has(pid):
+		pid = str(parsed["qkey"]) + "#0"
+	if not protos.has(pid):
+		return null
+	var ck: String = pid + "|" + str(side)
+	if cache.has(ck):
+		return cache[ck]
+	var P: Dictionary = protos[pid]
+	var b: Array = ((P.get("meta", {}) as Dictionary).get("lighting", {}) as Dictionary).get("bounds", [])
+	var x0: float = float(b[0]) if b.size() == 6 else -float(L.get("w", 8.0)) * 0.5
+	var x1: float = float(b[3]) if b.size() == 6 else float(L.get("w", 8.0)) * 0.5
+	var z1: float = float(b[5]) if b.size() == 6 else float(L.get("d", 8.0)) * 0.5
+	var z0: float = float(b[2]) if b.size() == 6 else -float(L.get("d", 8.0)) * 0.5
+	var res: Variant = null
+	# the household's floor: a house on stilts lives a storey up (the pack's habY0)
+	var hab: float = float(((P.get("meta", {}) as Dictionary).get("lighting", {}) as Dictionary).get("habY0", 0.0))
+	for try_v: Variant in [[0.3, 1.75], [0.2, 1.75], [0.38, 1.75], [0.12, 1.75], [0.3, 2.6], [0.2, 2.6]]:
+		var frac: float = float((try_v as Array)[0])
+		var y_l: float = hab + float((try_v as Array)[1])
+		var x: float = lerpf(0.5 * (x0 + x1), (x1 if side > 0.0 else x0), frac / 0.5)
+		var a := Vector3(x, y_l, z1 + 2.0)
+		var e := Vector3(x, y_l, z0 - 0.5)
+		var best_z: float = -1e9
+		var best_n := Vector3.ZERO
+		for surf_v: Variant in (P.get("surfaces", []) as Array):
+			var surf: Dictionary = surf_v
+			if bool(surf.get("glass", false)) or bool(surf.get("non_structural", false)):
+				continue
+			var arr: Array = surf["arrays"]
+			var vtx: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+			var n_t: int = idx.size() / 3 if idx.size() > 0 else vtx.size() / 3
+			for t: int in range(n_t):
+				var p0: Vector3 = vtx[idx[3 * t]] if idx.size() > 0 else vtx[3 * t]
+				var p1: Vector3 = vtx[idx[3 * t + 1]] if idx.size() > 0 else vtx[3 * t + 1]
+				var p2: Vector3 = vtx[idx[3 * t + 2]] if idx.size() > 0 else vtx[3 * t + 2]
+				var h: Variant = Geometry3D.segment_intersects_triangle(a, e, p0, p1, p2)
+				if h != null and (h as Vector3).z > best_z:
+					best_z = (h as Vector3).z
+					var n: Vector3 = (p1 - p0).cross(p2 - p0).normalized()
+					best_n = -n if n.z < 0.0 else n
+		# the first thing the ray meets must be the front wall: upright, facing out, in the front 40% of the piece (a ray
+		# through a door or window would meet the back wall's inside)
+		if best_z > z0 + 0.6 * (z1 - z0) and best_n.z > 0.35 and absf(best_n.y) < 0.5:
+			res = [Vector3(x, y_l, best_z), Vector3(best_n.x, 0.0, best_n.z).normalized()]
+			break
+	cache[ck] = res
+	return res
+
+
+
+## the Deep Root as PRD.plan lays it: every leg of the passage a hewn tunnel (floor, walls, roof) 5.4 m high, the hall a
+## room of the plan's size on its axis with a vault's height, its roof open under the light well, the shaft up through
+## the top; the stack fig over the well with its roots down it; the rock behind the door's carved face; a lamp lit in
+## each niche
+func _build_deep_root(cav: Dictionary, st: SurfaceTool, root_st: SurfaceTool, col_sb: StaticBody3D, grp: Node3D,
+		mat_lib: RefCounted, lights_grp: Node3D) -> void:
+	var c: Vector3 = cav["center"]
+	var u2: Vector2 = cav["u"]
+	var v2: Vector2 = cav["v"]
+	var U := Vector3(u2.x, 0.0, u2.y)
+	var V := Vector3(v2.x, 0.0, v2.y)
+	var hl: float = float(cav["hall_l"]) * 0.5
+	var hw: float = float(cav["hall_w"]) * 0.5
+	var H: float = float(cav["hall_h"]) + float(cav["hall_rise"])
+	var ph: float = float(cav["pass_h"])
+	var path: Array[Vector3] = cav["path"]
+	var pw: Array[float] = cav["path_w"]
+	var local := func(p: Vector3) -> Vector2: return Vector2((p - c).dot(U), (p - c).dot(V))
+	var in_hall := func(p: Vector3) -> bool:
+		var l: Vector2 = local.call(p)
+		return absf(l.x) < hl - 0.05 and absf(l.y) < hw - 0.05
+	# THE PASSAGE: a leg from each point to the next
+	var entry := Vector2.ZERO
+	var entry_w: float = 5.0
+	for i: int in range(1, path.size()):
+		var a: Vector3 = path[i - 1]
+		var b: Vector3 = path[i]
+		var w: float = maxf(pw[i - 1], pw[i])
+		if in_hall.call(b) and not in_hall.call(a):
+			# the leg ends in the hall: its tunnel stops at the hall's wall
+			var la: Vector2 = local.call(a)
+			var lb: Vector2 = local.call(b)
+			var t: float = 1.0
+			if absf(lb.x - la.x) > 1e-3:
+				t = clampf((signf(la.x) * hl - la.x) / (lb.x - la.x), 0.0, 1.0)
+			entry = la.lerp(lb, t)
+			entry_w = w
+			_emit_tread_way(st, col_sb, [a, b] as Array[Vector3], w)
+			b = a.lerp(b, t)
+		else:
+			_emit_tread_way(st, col_sb, [a, b] as Array[Vector3], w)
+		var dv: Vector3 = b - a
+		if dv.length() < 0.05:
+			continue
+		var dn: Vector3 = dv.normalized()
+		var sd := Vector3(-dv.z, 0.0, dv.x).normalized()
+		var mid: Vector3 = (a + b) * 0.5
+		for sg: float in [-1.0, 1.0]:
+			var wc: Vector3 = mid + sd * sg * (w * 0.5 + 0.4) + Vector3(0.0, ph * 0.5, 0.0)
+			MRTerrain._add_oriented_box_mesh(st, wc, dn, sd, dv.length() + 0.9, ph + 1.0, 0.8)
+			MRTerrain._add_oriented_box_collider(col_sb, wc, dn, sd, dv.length() + 0.9, ph + 1.0, 0.8)
+		MRTerrain._add_oriented_box_mesh(st, mid + Vector3(0.0, ph + 0.3, 0.0), dn, sd, dv.length() + 0.9, 0.6, w + 1.6)
+	# THE HALL: floor, walls (the passage's end open), the roof at the vault's crown, open under the light well
+	MRTerrain._add_oriented_box_mesh(st, c - Vector3(0.0, 0.35, 0.0), U, V, hl * 2.0 + 1.6, 0.7, hw * 2.0 + 1.6)
+	MRTerrain._add_oriented_box_collider(col_sb, c - Vector3(0.0, 0.35, 0.0), U, V, hl * 2.0 + 1.6, 0.7, hw * 2.0 + 1.6)
+	var wall := func(c0: Vector2, c1: Vector2) -> void:
+		var p0: Vector3 = c + U * c0.x + V * c0.y
+		var p1: Vector3 = c + U * c1.x + V * c1.y
+		var d: Vector3 = p1 - p0
+		if d.length() < 0.1:
+			return
+		var s_n := Vector3(-d.z, 0.0, d.x).normalized()
+		var m: Vector3 = (p0 + p1) * 0.5 + Vector3(0.0, H * 0.5, 0.0)
+		MRTerrain._add_oriented_box_mesh(st, m, d.normalized(), s_n, d.length() + 1.6, H + 0.6, 0.8)
+		MRTerrain._add_oriented_box_collider(col_sb, m, d.normalized(), s_n, d.length() + 1.6, H + 0.6, 0.8)
+	wall.call(Vector2(-hl, -hw - 0.4), Vector2(hl, -hw - 0.4))
+	wall.call(Vector2(-hl, hw + 0.4), Vector2(hl, hw + 0.4))
+	for ex: float in [-1.0, 1.0]:
+		var xe: float = ex * (hl + 0.4)
+		if entry != Vector2.ZERO and signf(entry.x) == ex:
+			var g0: float = entry.y - entry_w * 0.5 - 0.2
+			var g1: float = entry.y + entry_w * 0.5 + 0.2
+			wall.call(Vector2(xe, -hw), Vector2(xe, g0 - 0.8))
+			wall.call(Vector2(xe, g1 + 0.8), Vector2(xe, hw))
+			# over the opening, from the passage's roof to the hall's
+			var mo: Vector3 = c + U * xe + V * entry.y + Vector3(0.0, (ph + H) * 0.5 + 0.3, 0.0)
+			MRTerrain._add_oriented_box_mesh(st, mo, V, U, g1 - g0, H - ph, 0.8)
+		else:
+			wall.call(Vector2(xe, -hw), Vector2(xe, hw))
+	var wl: Vector2 = local.call(Vector3((cav["well_c"] as Vector2).x, c.y, (cav["well_c"] as Vector2).y))
+	var wr: float = float(cav["skylight_r"]) + 0.4
+	var roof := func(a0: float, a1: float, b0: float, b1: float) -> void:
+		if a1 - a0 < 0.1 or b1 - b0 < 0.1:
+			return
+		var m: Vector3 = c + U * (0.5 * (a0 + a1)) + V * (0.5 * (b0 + b1)) + Vector3(0.0, H + 0.4, 0.0)
+		MRTerrain._add_oriented_box_mesh(st, m, U, V, a1 - a0 + 0.8, 0.8, b1 - b0 + 0.8)
+	roof.call(-hl - 0.8, wl.x - wr, -hw - 0.8, hw + 0.8)
+	roof.call(wl.x + wr, hl + 0.8, -hw - 0.8, hw + 0.8)
+	roof.call(wl.x - wr, wl.x + wr, -hw - 0.8, wl.y - wr)
+	roof.call(wl.x - wr, wl.x + wr, wl.y + wr, hw + 0.8)
+	# THE LIGHT WELL: its shaft from the hall's roof up to the top
+	var wc3 := Vector3((cav["well_c"] as Vector2).x, 0.0, (cav["well_c"] as Vector2).y)
+	var y_r: float = c.y + H
+	var y_t: float = 250.0
+	for k: int in range(16):
+		var a_k: float = (float(k) + 0.5) / 16.0 * TAU
+		var o_k := Vector3(cos(a_k), 0.0, sin(a_k))
+		var t_k := Vector3(-o_k.z, 0.0, o_k.x)
+		MRTerrain._add_oriented_box_mesh(st, wc3 + o_k * (wr + 0.4) + Vector3(0.0, 0.5 * (y_r + y_t), 0.0), t_k, o_k, TAU * (wr + 0.4) / 16.0 + 0.3, y_t - y_r + 0.4, 0.8)
+	var fig: Dictionary = cav.get("fig", {})
+	# THE STACK FIG over the light well (89f-host-cavern.js): its trunk, five crowns, and roots from its foot over the lip
+	# and down the well
+	if not fig.is_empty():
+		var fp := Vector3(float(fig["x"]), float(fig["y"]), float(fig["z"]))
+		var fh2: float = float(fig.get("H", 16.0))
+		var tr := MeshInstance3D.new()
+		tr.name = "DeepRootStackFig"
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = 0.55
+		cyl.bottom_radius = 1.1
+		cyl.height = fh2 * 0.55
+		cyl.radial_segments = 10
+		tr.mesh = cyl
+		tr.material_override = mat_lib.get_mat("bark_deadwood")
+		tr.position = fp + Vector3(0.0, fh2 * 0.275, 0.0)
+		grp.add_child(tr)
+		MRTerrain._add_oriented_box_collider(col_sb, tr.position, Vector3.UP, Vector3.RIGHT, fh2 * 0.55, 1.4, 1.4)
+		for k_c: int in range(5):
+			var a_c: float = float(k_c) * 1.26
+			var r_c: float = 2.5 + 1.5 * float(k_c % 2)
+			var cr := MeshInstance3D.new()
+			var sph := SphereMesh.new()
+			sph.radius = 3.4 + 0.6 * float(k_c % 3)
+			sph.height = sph.radius * 2.0
+			sph.radial_segments = 12
+			sph.rings = 6
+			cr.mesh = sph
+			cr.material_override = mat_lib.get_mat("foliage_banyan")
+			cr.scale = Vector3(1.2, 0.75, 1.2)
+			cr.position = fp + Vector3(cos(a_c) * r_c, fh2 * 0.62 + float(k_c % 3) * 1.4, sin(a_c) * r_c)
+			grp.add_child(cr)
+		# the roots from the trunk's foot over the well's lip, then down
+		var to_w := Vector3(wc3.x - fp.x, 0.0, wc3.z - fp.z)
+		var dl: float = maxf(0.01, to_w.length())
+		for k_r: int in range(14):
+			var a_r: float = float(k_r) / 14.0 * TAU
+			var s0 := Vector3(fp.x + cos(a_r) * 0.9, fp.y + 0.6, fp.z + sin(a_r) * 0.9)
+			var lip := Vector3(wc3.x - to_w.x / dl * (wr - 1.0) + cos(a_r) * 0.8, fp.y - 1.5, wc3.z - to_w.z / dl * (wr - 1.0) + sin(a_r) * 0.8)
+			var mid2 := Vector3((s0.x + lip.x) * 0.5, fp.y + 0.2, (s0.z + lip.z) * 0.5)
+			var hsh2: float = fposmod(sin(float(k_r) * 78.233) * 43758.5453, 1.0)
+			# the station's root length (fig.roots m, 0.8 to 1.2 of it), from the fig's foot
+			var bot := Vector3(lip.x + cos(a_r) * 0.3, fp.y - float(fig.get("roots", 17.0)) * (0.8 + 0.4 * hsh2), lip.z + sin(a_r) * 0.3)
+			var th2: float = 0.14 + 0.1 * float(k_r % 3)
+			var prev2: Vector3 = s0
+			# hanging, a root sways a little either way on its way down
+			var side_r := Vector3(-sin(a_r), 0.0, cos(a_r))
+			var dn1: Vector3 = lip.lerp(bot, 0.35) + side_r * (0.5 * (hsh2 - 0.5)) + Vector3(cos(a_r), 0.0, sin(a_r)) * 0.25
+			var dn2: Vector3 = lip.lerp(bot, 0.7) - side_r * (0.6 * (hsh2 - 0.3))
+			for q_r: Vector3 in [mid2, lip, dn1, dn2, bot]:
+				var rv2: Vector3 = q_r - prev2
+				MRTerrain._add_oriented_box_mesh(root_st, (prev2 + q_r) * 0.5, rv2.normalized(), Vector3(-sin(a_r), 0.0, cos(a_r)), rv2.length() + 0.1, th2, th2)
+				prev2 = q_r
+	# the rock behind the carved face: the face stands where the station's wall was; this world's wall is drawn a little
+	# differently, so the cut is lined from the face's back into the wall (cheeks either side of the passage, a lintel over
+	# it), the gap closed and the opening cut through the wall framed
+	for d0_v: Variant in ((PRPlan.plan().get("cavern", {}) as Dictionary).get("dress", []) as Array):
+		var F: Dictionary = d0_v
+		if str(F.get("key", "")) != "br_bldg_rock_cavern_door":
+			continue
+		var ry_f: float = float(F.get("ry", 0.0))
+		var fw := Vector3(sin(ry_f), 0.0, cos(ry_f))
+		var lat := Vector3(cos(ry_f), 0.0, -sin(ry_f))
+		var fc := Vector3(float(F["x"]), float(F["y"]), float(F["z"]))
+		var half_w: float = float(F.get("w", 16.9)) * 0.5 - 0.2
+		var fh: float = float(F.get("h", 14.8)) - 0.4
+		var depth: float = 9.0
+		var back: Vector3 = fc - fw * (float(F.get("d", 3.2)) * 0.5 + depth * 0.5 - 0.1)
+		var pw2: float = float(pw[0]) * 0.5 + 0.8
+		var cw: float = half_w - pw2
+		for sg_f: float in [-1.0, 1.0]:
+			var cc: Vector3 = back + lat * sg_f * (pw2 + cw * 0.5) + Vector3(0.0, fh * 0.5, 0.0)
+			MRTerrain._add_oriented_box_mesh(st, cc, lat, fw, cw, fh, depth)
+			MRTerrain._add_oriented_box_collider(col_sb, cc, lat, fw, cw, fh, depth)
+		var lh: float = fh - (ph + 0.6)
+		MRTerrain._add_oriented_box_mesh(st, back + Vector3(0.0, ph + 0.6 + lh * 0.5, 0.0), lat, fw, pw2 * 2.0 + 0.1, lh, depth)
+	# the plaque over the door, and a lamp in each lamp niche (the station's five shrines)
+	var dp: Vector3 = cav["portal_pos"]
+	var dn2: Vector2 = cav["door_n"]
+	var dN := Vector3(dn2.x, 0.0, dn2.y)
+	_spawn_plaque(grp, mat_lib, dp + Vector3(0.0, 7.2, 0.0) + dN * 1.2, Vector3(dN.z, 0.0, -dN.x), dN, str(cav["tlaai"]), "quetzal", Vector3(2.8, 0.58, 0.10))
+	for d_v: Variant in ((PRPlan.plan().get("cavern", {}) as Dictionary).get("dress", []) as Array):
+		var D: Dictionary = d_v
+		if str(D.get("key", "")) != "br_bldg_rock_lamp_niche" and str(D.get("key", "")) != "br_bldg_rock_tribe_niche":
+			continue
+		var ry_d: float = float(D.get("ry", 0.0))
+		var fwd := Vector3(sin(ry_d), 0.0, cos(ry_d))
+		var lp := Vector3(float(D["x"]), float(D["y"]) + 2.0, float(D["z"])) + fwd * 0.9
+		var shrine: bool = str(D["key"]) == "br_bldg_rock_lamp_niche"
+		_spawn_indoor_omni(lights_grp, lp, false, 1.35 if shrine else 0.8, 16.0 if shrine else 9.0, "deep_root_cavern", "shrine")
+
+
+
+## the Stair as 89-host-roosts.js draws it, from the station's tread records [x, y, z, r, k, rf, w]
+func _build_stair(sst: Dictionary, stone_st: SurfaceTool, dk_st: SurfaceTool, plank_st: SurfaceTool, timber_st: SurfaceTool,
+		rope_st: SurfaceTool, shingle_st: SurfaceTool, col_sb: StaticBody3D) -> void:
+	var raw: Array = sst["raw"]
+	if raw.size() < 2:
+		return
+	var c: Vector2 = sst["c"]
+	var w0: float = float(sst["w"])
+	var P := func(p: Array) -> Vector3: return Vector3(float(p[0]), float(p[1]), float(p[2]))
+	# a point moved dr out from the mesa's centre (and dy up)
+	var ray := func(p: Vector3, dr: float, dy: float) -> Vector3:
+		var a: float = atan2(p.z - c.y, p.x - c.x)
+		return Vector3(p.x + cos(a) * dr, p.y + dy, p.z + sin(a) * dr)
+	var sh: int = clampi(int(sst["shoulder"]), 1, raw.size() - 1)
+	var head: Array[Vector3] = []
+	for i: int in range(sh + 1):
+		head.append(P.call(raw[i]))
+	_emit_tread_way(stone_st, col_sb, head, float((raw[0] as Array)[6]) if (raw[0] as Array).size() > 6 else w0)
+	# the run, flight by flight (k): each flight carries the last tread of the one before
+	var segs: Array = []
+	var seg: Array = []
+	for i2: int in range(sh, raw.size()):
+		var p: Array = raw[i2]
+		if not seg.is_empty() and int((seg[seg.size() - 1] as Array)[4]) != int(p[4]):
+			segs.append(seg)
+			var last: Array = (seg[seg.size() - 1] as Array).duplicate()
+			last[4] = p[4]
+			seg = [last]
+		seg.append(p)
+	segs.append(seg)
+	for sg_v: Variant in segs:
+		var sg: Array = sg_v
+		if sg.size() < 2:
+			continue
+		var odd: bool = int((sg[0] as Array)[4]) % 2 == 1
+		var ww: float = float((sg[sg.size() - 1] as Array)[6]) if (sg[sg.size() - 1] as Array).size() > 6 else w0
+		var pts: Array[Vector3] = []
+		for q_v: Variant in sg:
+			pts.append(P.call(q_v))
+		_emit_tread_way(plank_st if odd else stone_st, col_sb, pts, ww)
+		if odd:
+			# the gallery: a rope rail on posts along its outer edge, brackets and ledgers into the rock 3.6 m under it
+			for i3: int in range(0, sg.size(), 5):
+				var q: Array = sg[i3]
+				var pq: Vector3 = pts[i3]
+				var o: Vector3 = ray.call(pq, ww * 0.5, 0.0)
+				var inn: Vector3 = ray.call(pq, -ww * 0.5, 0.0)
+				MRTerrain._add_oriented_box_mesh(timber_st, o + Vector3(0.0, 0.5, 0.0), Vector3.UP, (o - inn).normalized(), 1.1, 0.14, 0.14)
+				var rf: float = float(q[5]) if q.size() > 5 and q[5] != null else 0.0
+				if rf > 0.0:
+					var ft: Vector3 = ray.call(pq, rf - 0.3 - float(q[3]), -3.6)
+					for e: Vector3 in [o, inn]:
+						var top_e: Vector3 = e - Vector3(0.0, 0.2, 0.0)
+						var dv: Vector3 = top_e - ft
+						MRTerrain._add_oriented_box_mesh(timber_st, (ft + top_e) * 0.5, dv.normalized(), Vector3(-dv.z, 0.0, dv.x).normalized(), dv.length(), 0.3, 0.3)
+			for i4: int in range(1, pts.size()):
+				var a: Vector3 = ray.call(pts[i4 - 1], ww * 0.5, 1.0)
+				var b: Vector3 = ray.call(pts[i4], ww * 0.5, 1.0)
+				if a.distance_to(b) > 0.05:
+					MRTerrain._add_oriented_box_mesh(rope_st, (a + b) * 0.5, (b - a).normalized(), Vector3(-(b - a).z, 0.0, (b - a).x).normalized(), a.distance_to(b), 0.06, 0.06)
+		else:
+			# the masonry under the cut flight: from both edges down to the rock 2.7 m under it
+			for i5: int in range(sg.size() - 1):
+				var p0: Array = sg[i5]
+				var p1: Array = sg[i5 + 1]
+				var r0: float = float(p0[5]) if p0.size() > 5 and p0[5] != null and float(p0[5]) > 0.0 else float(p0[3])
+				var r1: float = float(p1[5]) if p1.size() > 5 and p1[5] != null and float(p1[5]) > 0.0 else float(p1[3])
+				var fp: Vector3 = ray.call(pts[i5], r0 - 0.2 - float(p0[3]), -2.7)
+				var fq: Vector3 = ray.call(pts[i5 + 1], r1 - 0.2 - float(p1[3]), -2.7)
+				for sd: float in [0.5, -0.5]:
+					var e0: Vector3 = ray.call(pts[i5], ww * sd, 0.0)
+					var e1: Vector3 = ray.call(pts[i5 + 1], ww * sd, 0.0)
+					_quad_both(dk_st, e0, e1, fq, fp)
+			# the parapet: a stone coping every second tread along the outer edge
+			for i6: int in range(0, sg.size() - 2, 2):
+				var a2: Vector3 = ray.call(pts[i6], ww * 0.5, 0.45)
+				var b2: Vector3 = ray.call(pts[i6 + 2], ww * 0.5, 0.45)
+				if a2.distance_to(b2) > 0.05:
+					var d2: Vector3 = (b2 - a2).normalized()
+					var s2 := Vector3(-d2.z, 0.0, d2.x).normalized()
+					MRTerrain._add_oriented_box_mesh(stone_st, (a2 + b2) * 0.5, d2, s2, a2.distance_to(b2) + 0.1, 0.9, 0.5)
+					MRTerrain._add_oriented_box_collider(col_sb, (a2 + b2) * 0.5, d2, s2, a2.distance_to(b2) + 0.1, 0.9, 0.5)
+	# THE LANDINGS: a stone platform at each turn, from the cut flight's inner edge out past the gallery, on its wedge
+	for L_v: Variant in (sst["slabs"] as Array):
+		var L: Dictionary = L_v
+		var y: float = float(L["y"])
+		var E: Array = L["ends"]
+		if E.size() < 2:
+			continue
+		var outer: float = float(L["outer"])
+		var rf_l: float = (float(L["rf"]) if L.get("rf") != null and float(L["rf"]) > 0.0 else float((E[1] as Dictionary)["inner"]) + 1.5) - 0.2
+		var A := func(a: float, r: float, h: float) -> Vector3: return Vector3(c.x + cos(a) * r, y + h, c.y + sin(a) * r)
+		for i7: int in range(E.size() - 1):
+			var e: Dictionary = E[i7]
+			var f: Dictionary = E[i7 + 1]
+			var ea: float = float(e["a"])
+			var fa: float = float(f["a"])
+			_quad_both(stone_st, A.call(ea, float(e["inner"]), 0.02), A.call(ea, outer, 0.02), A.call(fa, outer, 0.02), A.call(fa, float(f["inner"]), 0.02))
+			_quad_both(dk_st, A.call(ea, outer, 0.0), A.call(fa, outer, 0.0), A.call(fa, rf_l, -3.0), A.call(ea, rf_l, -3.0))
+			_quad_both(dk_st, A.call(ea, float(e["inner"]), 0.0), A.call(fa, float(f["inner"]), 0.0), A.call(fa, rf_l, -3.0), A.call(ea, rf_l, -3.0))
+			var m: Vector3 = (A.call(ea, (float(e["inner"]) + outer) * 0.5, -0.15) + A.call(fa, (float(f["inner"]) + outer) * 0.5, -0.15)) * 0.5
+			var dl: Vector3 = A.call(fa, outer, 0.0) - A.call(ea, outer, 0.0)
+			var ln: float = maxf(dl.length(), 0.3)
+			var sdl := Vector3(-dl.z, 0.0, dl.x).normalized()
+			MRTerrain._add_oriented_box_collider(col_sb, m, dl.normalized() if dl.length() > 0.01 else Vector3.RIGHT, sdl if dl.length() > 0.01 else Vector3.BACK, ln + 0.2, 0.3, absf(outer - float(e["inner"])) + 0.4)
+			var c0: Vector3 = A.call(ea, outer - 0.25, 0.45)
+			var c1: Vector3 = A.call(fa, outer - 0.25, 0.45)
+			if c0.distance_to(c1) > 0.05:
+				MRTerrain._add_oriented_box_mesh(stone_st, (c0 + c1) * 0.5, (c1 - c0).normalized(), Vector3(-(c1 - c0).z, 0.0, (c1 - c0).x).normalized(), c0.distance_to(c1) + 0.1, 0.9, 0.5)
+				MRTerrain._add_oriented_box_collider(col_sb, (c0 + c1) * 0.5, (c1 - c0).normalized(), Vector3(-(c1 - c0).z, 0.0, (c1 - c0).x).normalized(), c0.distance_to(c1) + 0.1, 0.9, 0.5)
+	# the path of steps down the debris slope, 2.4 m wide, seated on this world's ground
+	var gpts: Array[Vector3] = []
+	for g_v: Variant in (sst["ground"] as Array):
+		gpts.append((g_v as Vector3) + Vector3(0.0, 0.15, 0.0))
+	if gpts.size() > 1:
+		_emit_tread_way(stone_st, col_sb, gpts, 2.4)
+
+
+## a quad drawn from both sides (the Stair's masonry is seen from below and above)
+static func _quad_both(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
+	var n: Vector3 = (b - a).cross(d - a)
+	if n.length_squared() < 1e-8:
+		n = (c - a).cross(d - b)
+	if n.length_squared() < 1e-8:
+		return
+	n = n.normalized()
+	for side: float in [1.0, -1.0]:
+		var nn: Vector3 = n * side
+		MRTerrain._emit_quad_outward(st, a, nn, Vector2(a.x + a.z, a.y) * 0.25, b, nn, Vector2(b.x + b.z, b.y) * 0.25,
+			c, nn, Vector2(c.x + c.z, c.y) * 0.25, d, nn, Vector2(d.x + d.z, d.y) * 0.25)
+
 
 
 ## a way of the station's treads (a stair, a ramp, a climb): a slab from each point to the next, walkable, with colliders

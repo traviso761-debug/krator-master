@@ -38,12 +38,12 @@
     "site": "pinnacle-rock",
     "title": "Lamps for the Deep Root",
     "kind": "rite",
-    "giver": {"role": "root keeper", "at": {"body": "garden-mesa"}},
+    "giver": {"role": "root keeper", "at": {"cavern": "hall"}},
     "premise": "The five lamp niches in the Deep Root's hall must burn through the night of the new moon, and the cavern's store of glow fungus has run low. The root keeper asks for fresh fungus from the town's fungus house and lamp oil to carry down the passage of the tribes.",
     "steps": [
       {"do": "buy glow fungus at the fungus house", "at": {"lot": "town.60"}},
-      {"do": "carry it with lamp oil to the cavern door in the Garden's mesa", "at": {"body": "garden-mesa"}},
-      {"do": "fill and light the five niches before the night watch", "at": {"body": "garden-mesa"}}
+      {"do": "carry it with lamp oil to the cavern door in the Garden's mesa", "at": {"cavern": "door"}},
+      {"do": "fill and light the five niches before the night watch", "at": {"cavern": "hall"}}
     ],
     "needs": ["time: new moon, night", "standing: pinnacle-rock 0 or more"],
     "rewards": {"standing": {"pinnacle-rock": 6, "shrine:deep-root": 10}},

@@ -217,6 +217,9 @@ func _register_pois() -> void:
 	# fair, the farms and the bands' grounds, seated where this world draws them
 	var cav: Dictionary = layout.get("deep_root_cavern")
 	var cav_c: Vector3 = cav["center"]
+	var cav_u := Vector3((cav["u"] as Vector2).x, 0.0, (cav["u"] as Vector2).y)
+	var cav_door: Vector3 = cav["portal_pos"]
+	var cav_dn := Vector3((cav["door_n"] as Vector2).x, 0.0, (cav["door_n"] as Vector2).y)
 	var fair: Vector3 = (layout.get("fair_ground") as Dictionary)["pos"]
 	var lift_s: Dictionary = (layout.get("lifts") as Array)[(layout.get("lifts") as Array).size() - 1]
 	var lsp := Vector3(float(lift_s["x"]), float(lift_s["y0"]), float(lift_s["z"]))
@@ -256,10 +259,19 @@ func _register_pois() -> void:
 			"id": "DeepRootCavern",
 			"label": "The Deep Root Sanctuary — 12 Standing Stones & Subterranean Hall (+232 m)",
 			"kind": "place",
-			"eye": cav_c + Vector3(34.0, 31.0, 30.0),
-			"target": cav_c + Vector3(0.0, 15.0, 0.0),
+			"eye": cav_c - cav_u * 17.0 + Vector3(0.0, 6.5, 0.0),
+			"target": cav_c + cav_u * 18.0 + Vector3(0.0, 3.0, 0.0),
 			"walk": false,
-			"walk_pos": cav_c + Vector3(4.0, 1.05, 0.0),
+			"walk_pos": cav_c + Vector3(0.0, 1.05, 0.0),
+		},
+		{
+			"id": "DeepRootDoor",
+			"label": "The Deep Root's Door — the Carved Face in the Garden's Mesa",
+			"kind": "place",
+			"eye": cav_door + cav_dn * 34.0 + Vector3(0.0, 9.0, 0.0),
+			"target": cav_door + Vector3(0.0, 6.0, 0.0),
+			"walk": false,
+			"walk_pos": cav_door + cav_dn * 6.0 + Vector3(0.0, 1.05, 0.0),
 		},
 		{
 			"id": "SouthCapstanLift",

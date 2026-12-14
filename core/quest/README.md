@@ -47,6 +47,7 @@ An `at` names exactly one reference into the site's plan:
 | `{house: 'bld_00818'}` | `plan.garden.houses[].tag` |
 | `{farm: 'farmhouse.3'}` | `plan.farms.houses[].id` or `plan.farms.fields[].id` |
 | `{lift: 'lift-north', end?: 'top' \| 'foot'}` | `plan.roost.lifts[].id`: its capstan, or its foot |
+| `{cavern: 'door' \| 'hall' \| 'well'}` | `plan.cavern` (the Deep Root): its door, its hall's floor, the foot of its light well |
 | `{xyz: [x, y, z]}` | as given |
 
 **The rule: a hook references plan ids, never coordinates, when a plan id exists.** `xyz` is for a place the plan has

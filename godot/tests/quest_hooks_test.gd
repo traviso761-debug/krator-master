@@ -68,6 +68,22 @@ func resolve_pinnacle(at: Dictionary) -> Variant:
 			return null
 		var end: Variant = (e as Dictionary).get("foot") if str(at.get("end", "top")) == "foot" else (e as Dictionary).get("capstan")
 		return _pt(end) if end is Dictionary else null
+	if at.has("cavern"):
+		var C: Dictionary = plan.get("cavern", {})
+		if C.is_empty():
+			return null
+		match str(at["cavern"]):
+			"door":
+				return _pt(C["door"], (C["y"] as Dictionary)["door"])
+			"well":
+				return Vector3(float(C["well"]["c"][0]), float(C["hall"]["y"]), float(C["well"]["c"][1]))
+			"hall":
+				var s := Vector2.ZERO
+				for q: Variant in (C["hall"]["poly"] as Array):
+					s += Vector2(float(q[0]), float(q[1]))
+				s /= float((C["hall"]["poly"] as Array).size())
+				return Vector3(s.x, float(C["hall"]["y"]), s.y)
+		return null
 	return null
 
 

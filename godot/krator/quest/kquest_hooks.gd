@@ -2,7 +2,7 @@ class_name KQuestHooks
 extends RefCounted
 ## Quest hooks (core/quest, KQUEST): the premises a place offers the player, read from the repo's
 ## core/quest/hooks/<site>.json (outside res://, so by the globalized project path and "..").
-## A hook's giver and steps name plan references ({lot}, {deck}, {camp}, {body}, {house}, {farm}, {lift}, {xyz});
+## A hook's giver and steps name plan references ({lot}, {deck}, {camp}, {body}, {house}, {farm}, {lift}, {cavern}, {xyz});
 ## the site supplies the resolver that turns one into a position, since only it knows its plan.
 ## Nothing English goes into the world: a giver is a bare Marker3D, its title kept as metadata for the HUD.
 

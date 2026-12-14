@@ -182,7 +182,7 @@ func _run() -> void:
 			pr_inter_slots += 1
 	ok("All 18 Beast-Rider & Sky-Wing Band Berths (9 upper mesa + 9 lower pasture, 4 flyer wings, rooted + inter-hub) & Shortcuts ▾ UI",
 		camp_slots.size() == 18 and pr_flyer_slots == 4 and pr_rooted_slots >= 8 and pr_inter_slots >= 8
-		and hui_pr.pois.size() == 10
+		and hui_pr.pois.size() == 11
 		and hui_pr.btn_shortcuts != null and hui_pr.btn_shortcuts.get_popup().item_count >= 12,
 		"berths=%d flyers=%d rooted=%d inter=%d" % [camp_slots.size(), pr_flyer_slots, pr_rooted_slots, pr_inter_slots])
 
@@ -229,11 +229,35 @@ func _run() -> void:
 		float(res_garden["min_y"]) > 304.4 and int(res_garden["floored"]) >= 10,
 		"min_y=%.2f floored=%d" % [float(res_garden["min_y"]), int(res_garden["floored"])])
 
-	var cav_c: Vector3 = (layout.get("deep_root_cavern") as Dictionary)["center"]
-	var res_cav: Dictionary = await _walk_sweep(w, cav_c + Vector3(-8.0, 0.96, 0.0), Vector3(2.8, 0.0, 0.0), 16)
+	var cav_d: Dictionary = layout.get("deep_root_cavern")
+	var cav_c: Vector3 = cav_d["center"]
+	var cav_u := Vector3((cav_d["u"] as Vector2).x, 0.0, (cav_d["u"] as Vector2).y)
+	var res_cav: Dictionary = await _walk_sweep(w, cav_c - cav_u * 8.0 + Vector3(0.0, 0.96, 0.0), cav_u * 2.8, 16)
 	ok("Walker traverses Subterranean Deep Root Sanctuary Hall (+232 m) without fall-through",
 		float(res_cav["min_y"]) > 231.4 and int(res_cav["floored"]) >= 10,
 		"min_y=%.2f floored=%d" % [float(res_cav["min_y"]), int(res_cav["floored"])])
+
+	# the Deep Root's passage as the plan lays it: on every fourth leg, a walker set on the leg's floor and walked down it
+	# stays on that floor (the door cut through the Garden's wall, the cap open where the passage turns down through it)
+	var cpath: Array[Vector3] = cav_d["path"]
+	var legs_ok: int = 0
+	var legs_n: int = 0
+	var worst: String = ""
+	for li: int in range(1, cpath.size(), 4):
+		var la: Vector3 = cpath[li - 1]
+		var lb: Vector3 = cpath[li]
+		var ld := Vector3(lb.x - la.x, 0.0, lb.z - la.z)
+		if ld.length() < 0.5:
+			continue
+		legs_n += 1
+		var st_p: Vector3 = la.lerp(lb, 0.25) + Vector3(0.0, 1.0, 0.0)
+		var rl: Dictionary = await _walk_sweep(w, st_p, ld.normalized() * 2.0, 14)
+		if float(rl["min_y"]) > minf(la.y, lb.y) - 0.6 and int(rl["floored"]) >= 6:
+			legs_ok += 1
+		else:
+			worst = "leg %d min_y=%.2f floored=%d" % [li, float(rl["min_y"]), int(rl["floored"])]
+	ok("Walker keeps to the Deep Root's passage, leg by leg, from the door to the hall",
+		legs_n >= 8 and legs_ok == legs_n, "%d/%d %s" % [legs_ok, legs_n, worst])
 
 	var lr0: Dictionary = (arch.get("lifts_runtime") as Array)[0]
 	var cage0: AnimatableBody3D = lr0["cage"]

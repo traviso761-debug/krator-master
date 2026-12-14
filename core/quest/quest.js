@@ -1,13 +1,13 @@
 /* core/quest/quest.js: KQUEST, quest hooks as records ([G data]: no three.js, no DOM, no Math.random).
    A hook is a premise a place offers the player (README.md): an id, a site, a HUD title, a kind, a giver and steps
-   placed by plan references ({lot}, {deck}, {camp}, {body}, {house}, {farm}, {lift}, or {xyz} where no plan id
+   placed by plan references ({lot}, {deck}, {camp}, {body}, {house}, {farm}, {lift}, {cavern}, or {xyz} where no plan id
    exists), needs, rewards, refs and tags. The hooks themselves live in core/quest/hooks/<site>.json. */
 (function () {
   'use strict';
 
   const KINDS = ['fetch', 'deliver', 'escort', 'hunt', 'investigate', 'rescue', 'diplomacy', 'craft', 'explore',
     'bounty', 'rite'];
-  const AT_KEYS = ['lot', 'deck', 'camp', 'body', 'house', 'farm', 'lift', 'xyz'];
+  const AT_KEYS = ['lot', 'deck', 'camp', 'body', 'house', 'farm', 'lift', 'cavern', 'xyz'];
   const ID_RE = /^q-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
   function isObj(x) { return x != null && typeof x === 'object' && !Array.isArray(x); }
@@ -103,7 +103,8 @@
   /* resolveAt(at, plan) -> {x, y, z} or null, against a Pinnacle-shaped plan (godot/data/pinnacle_rock/plan.json):
      lot plan.town.lots[].id; deck plan.roost.decks[].id; camp plan.camps[].id (y the mean of its tents');
      body plan.rock[].id (y its top); house plan.garden.houses[].tag; farm plan.farms.houses[].id or
-     plan.farms.fields[].id; lift plan.roost.lifts[].id (its capstan, or its foot with end: 'foot'); xyz as given. */
+     plan.farms.fields[].id; lift plan.roost.lifts[].id (its capstan, or its foot with end: 'foot'); cavern a part of
+     plan.cavern (door, hall: its floor's middle, well: its foot); xyz as given. */
   function resolveAt(at, plan) {
     const k = atKey(at);
     if (!k || !plan) return null;
@@ -129,6 +130,17 @@
       if (!e) return null;
       const end = at.end === 'foot' ? e.foot : (e.capstan || e.root);
       return end ? pt(end) : null;
+    }
+    if (key === 'cavern') {
+      const C = plan.cavern;
+      if (!C) return null;
+      if (v === 'door') return C.door ? pt(C.door, C.y && C.y.door) : null;
+      if (v === 'well') return C.well && Array.isArray(C.well.c) ? {x: C.well.c[0], y: C.hall ? C.hall.y : C.well.y0, z: C.well.c[1]} : null;
+      if (v === 'hall' && C.hall && Array.isArray(C.hall.poly) && C.hall.poly.length) {
+        const P = C.hall.poly, n = P.length;
+        return {x: P.reduce((a, q) => a + q[0], 0) / n, y: C.hall.y, z: P.reduce((a, q) => a + q[1], 0) / n};
+      }
+      return null;
     }
     return null;
   }

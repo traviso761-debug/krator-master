@@ -195,7 +195,7 @@ func _build_irrigation_stream_and_ponds() -> void:
 		{"id": "south_spring", "name": "South Spring Basin", "tlaai": "Shádi'ááh Tó", "x": -180.0, "z": 720.0, "rx": 40.0, "rz": 26.0, "kind": "ground"},
 		{"id": "west_seep",    "name": "West Cliff Seep Pond", "tlaai": "E'e'aah Tsé-Tó", "x": -560.0, "z": -90.0, "rx": 70.0, "rz": 45.0, "kind": "ground"},
 		{"id": "dragonfly_pond", "name": "Dragonfly Netted Breeding Pond", "tlaai": "Tániil'áí Be'ek'id", "x": 560.0, "z": 1420.0, "rx": 34.0, "rz": 26.0, "kind": "ground"},
-		{"id": "deep_root_pool", "name": "Deep Root Rain Pool", "tlaai": "Kétł'óól Tó-Bił", "x": CAVERN_CENTER.x, "z": CAVERN_CENTER.y, "rx": 4.2, "rz": 4.2, "y": CAVERN_FLOOR_Y + 0.12, "kind": "cavern"},
+		{"id": "deep_root_pool", "name": "Deep Root Rain Pool", "tlaai": "Kétł'óól Tó-Bił", "x": _cav_pool()[0], "z": _cav_pool()[1], "rx": _cav_pool()[2], "rz": _cav_pool()[2], "y": CAVERN_FLOOR_Y + 0.12, "kind": "cavern"},
 		{"id": "heart_pothole", "name": "Heart Slickrock Sky-Pool", "tlaai": "Tsé-Bijéí Tó", "x": -6.0, "z": 6.0, "rx": 9.5, "rz": 7.5, "y": HEART_TOP_Y + 0.08, "kind": "mesa"},
 	]
 
@@ -421,6 +421,12 @@ func _build_mesa_fins_spires_roosts_and_lifts() -> void:
 		"waypoints": stair_wp,
 		"gate_head": Vector3(float((gates[0] as Dictionary)["x"]), MESA_TOP_Y, float((gates[0] as Dictionary)["z"])) if gates.size() > 0 else stair_wp[0],
 		"gate_foot": stair_wp[stair_wp.size() - 1],
+		# the station's own records, for drawing it as 89-host-roosts.js does: every tread [x, y, z, r, k, rf, w] (r its
+		# distance from the mesa's centre, k its flight: even cut in the face, odd a timber return; rf the rock's reach),
+		# the head's last tread (shoulder), the landings' slabs, the gates, the path down the slope (2.4 m)
+		"raw": S.get("pts", []), "shoulder": int(S.get("shoulder", 0)), "slabs": S.get("slabs", []), "gates": gates,
+		"ground": spts.slice((S.get("pts", []) as Array).size()),
+		"c": Vector2(float(_mesa_body()["x"]), float(_mesa_body()["z"])),
 	}
 
 	# THE GARDEN'S WAYS UP (PRR.plan's ascents: the Garden's stair and its beasts' ramp, the stair up the Heart)
@@ -531,20 +537,86 @@ func _build_mesa_town_garden_and_cavern() -> void:
 		rock_cut_facades.append({"id": "pr_" + sid, "lot": sid, "proto": str(Sd["key"]), "kit": true,
 			"pos": Vector3(float(Sd["x"]), float(Sd["y"]), float(Sd["z"])), "yaw": float(Sd.get("ry", 0.0))})
 
-	# THE DEEP ROOT (the precinct the plan keeps clear, PR.TOP.precinct (-215, -205): the town has no lot inside its stones).
-	# The station cuts it with KCAVERN from the Garden's wall; this port keeps its own walkable hall under the precinct.
+	# THE DEEP ROOT as the station lays it (PRD.plan, 57-pr-cavern.js; exported as the plan's `cavern`): the door cut in the
+	# Garden's mesa's wall with the kit's carved face round it, the passage in level, down round its newel one and a half
+	# turns inside the Garden's mesa, then under the first mesa's top as the passage of the tribes (a niche for each tribe)
+	# to the hall (44 by 26 m, 15 m to its vault's crown, 18 m under the top): the lamp niches, the offering ledges, the
+	# altar; the light well up to the top, and round it the ring of twelve standing stones and the stack fig
+	var CV: Dictionary = P.get("cavern", {})
+	var hall: Dictionary = CV.get("hall", {})
+	var poly: Array = hall.get("poly", [])
+	var hc := Vector2.ZERO
+	for q_v: Variant in poly:
+		hc += Vector2(float((q_v as Array)[0]), float((q_v as Array)[1]))
+	hc /= maxf(1.0, float(poly.size()))
+	var ax: Array = (CV.get("axis", {}) as Dictionary).get("u", [1.0, 0.0])
+	var u_h := Vector2(float(ax[0]), float(ax[1])).normalized()
+	var v_h := Vector2(-u_h.y, u_h.x)
+	var hall_l: float = 44.0
+	var hall_w: float = 26.0
+	if poly.size() == 4:
+		var p0 := Vector2(float((poly[0] as Array)[0]), float((poly[0] as Array)[1]))
+		var p1 := Vector2(float((poly[1] as Array)[0]), float((poly[1] as Array)[1]))
+		var p3 := Vector2(float((poly[3] as Array)[0]), float((poly[3] as Array)[1]))
+		hall_l = p0.distance_to(p1)
+		hall_w = p0.distance_to(p3)
+		u_h = (p1 - p0).normalized()
+		v_h = (p3 - p0).normalized()
+	var hy: float = float(hall.get("y", CAVERN_FLOOR_Y))
+	var well: Dictionary = CV.get("well", {})
+	var wc_a: Array = well.get("c", [hc.x, hc.y])
+	var well_c := Vector2(float(wc_a[0]), float(wc_a[1]))
+	var door: Dictionary = CV.get("door", {})
+	var door_p := Vector3(float(door.get("x", hc.x)), float((CV.get("y", {}) as Dictionary).get("door", MESA_TOP_Y)), float(door.get("z", hc.y)))
+	var dn_a: Array = door.get("n", [1.0, 0.0])
+	var cpath: Array[Vector3] = []
+	var cpath_w: Array[float] = []
+	for q2_v: Variant in (CV.get("path", []) as Array):
+		var q2: Array = q2_v
+		cpath.append(Vector3(float(q2[0]), float(q2[1]), float(q2[2])))
+		cpath_w.append(float(q2[3]) if q2.size() > 3 else 3.6)
+	# the newel the passage turns round: the middle of the legs that go down inside the Garden's mesa
+	var sp_c := Vector2.ZERO
+	var sp_n: int = 0
+	for q3: Vector3 in cpath:
+		if q3.y < door_p.y - 0.2 and q3.y > door_p.y - 13.0 and Vector2(q3.x, q3.z).distance_to(Vector2(door_p.x, door_p.z)) < 40.0:
+			sp_c += Vector2(q3.x, q3.z)
+			sp_n += 1
+	sp_c = sp_c / float(sp_n) if sp_n > 0 else Vector2(door_p.x, door_p.z)
 	deep_root_cavern = {
+		"id": "cavern",
 		"name": "The Deep Root Sanctuary",
 		"tlaai": "Kétł'óól Hodílzin",
-		"center": Vector3(CAVERN_CENTER.x, CAVERN_FLOOR_Y, CAVERN_CENTER.y),
-		"surface_pos": Vector3(CAVERN_CENTER.x, MESA_TOP_Y, CAVERN_CENTER.y),
-		"portal_pos": Vector3(CAVERN_CENTER.x + 32.0, MESA_TOP_Y, CAVERN_CENTER.y),
-		"hall_rx": 21.0,
-		"hall_rz": 14.0,
-		"hall_h": 14.5,
-		"skylight_r": 5.2,
-		"standing_stones_r": 14.5,
+		"center": Vector3(hc.x, hy, hc.y),
+		"u": u_h, "v": v_h, "hall_l": hall_l, "hall_w": hall_w,
+		"hall_h": float(hall.get("h", 10.0)), "hall_rise": float(hall.get("rise", 5.0)),
+		"well_c": well_c, "skylight_r": float(well.get("r1", 3.9)),
+		"surface_pos": Vector3(well_c.x, MESA_TOP_Y, well_c.y),
+		"portal_pos": door_p,
+		"door_n": Vector2(float(dn_a[0]), float(dn_a[1])).normalized(),
+		"path": cpath, "path_w": cpath_w, "pass_h": 5.4,
+		"spiral_c": sp_c, "spiral_r": 10.0,
+		"stones": CV.get("stones", []),
+		"fig": CV.get("fig", {}),
+		"pool": CV.get("pool", {}),
+		# the pieces round the passage and in the hall
+		"hall_rx": hall_l * 0.5, "hall_rz": hall_w * 0.5,
 	}
+	# the rock-cut dressing (the kit's carved face, the twelve tribes' niches, the lamp niches, the offering ledges, the
+	# altar) from the Beast Riders' pack, each standing as the station set it against its wall
+	var di: int = 0
+	for d_v: Variant in (CV.get("dress", []) as Array):
+		var Dd: Dictionary = (d_v as Dictionary).duplicate()
+		Dd["id"] = "cavern.dress." + str(di)
+		town_kit_lots.append(_kit_lot(Dd, "cavern"))
+		di += 1
+
+
+## the rain pool under the light well as the plan sets it: [x, z, r]
+static func _cav_pool() -> Array:
+	var pl: Dictionary = (PRPlan.plan().get("cavern", {}) as Dictionary).get("pool", {})
+	var c: Array = pl.get("c", [CAVERN_CENTER.x, CAVERN_CENTER.y])
+	return [float(c[0]), float(c[1]), float(pl.get("r", 3.2))]
 
 
 ## a plan record as a kit lot for KratorMultikitCity ("<kit>:<key>": the Girder and Mav's ports live in their towns' packs)
@@ -1197,7 +1269,13 @@ func _build_pinnacle_nav_graph() -> void:
 	var n_cav_portal: int = _nav_add(deep_root_cavern["portal_pos"] as Vector3, -1, 10, "cavern_portal")
 	var n_cav_hall: int = _nav_add(deep_root_cavern["center"] as Vector3, -1, 9, "cavern_hall")
 	_nav_edge(n_cav_portal, _nearest_in_list(mesa_trunk, deep_root_cavern["portal_pos"] as Vector3), "deck")
-	_nav_edge(n_cav_portal, n_cav_hall, "stair")
+	var prev_c: int = n_cav_portal
+	var cwp: Array[Vector3] = _thin_pts(deep_root_cavern["path"] as Array[Vector3], 8.0)
+	for ci: int in range(1, cwp.size() - 1):
+		var nc: int = _nav_add(cwp[ci], -1, 9, "cavern_passage")
+		_nav_edge(prev_c, nc, "stair")
+		prev_c = nc
+	_nav_edge(prev_c, n_cav_hall, "stair")
 	deep_root_cavern["nav_id"] = n_cav_hall
 
 	# 2. THE GARDEN'S MESA AND THE HEART: the Garden's paths (PRG.plan), its ascents (PRR.plan's stair, ramp and Heart stair)
@@ -1470,6 +1548,17 @@ func quest_at(at: Dictionary) -> Variant:
 		if e == null:
 			e = _q_find(farms.get("fields"), "id", str(at["farm"]))
 		on_floor = true
+	elif at.has("cavern"):
+		var cv: Dictionary = deep_root_cavern
+		match str(at["cavern"]):
+			"door":
+				return cv.get("portal_pos")
+			"hall":
+				return cv.get("center")
+			"well":
+				var wc: Vector2 = cv["well_c"]
+				return Vector3(wc.x, (cv["center"] as Vector3).y, wc.y)
+		return null
 	elif at.has("lift"):
 		var lf: Variant = _q_find((P.get("roost", {}) as Dictionary).get("lifts"), "id", str(at["lift"]))
 		if lf == null:

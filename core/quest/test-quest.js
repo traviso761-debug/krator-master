@@ -50,6 +50,8 @@ const p0 = KQUEST.resolveAt({lot: 'town.0'}, plan);
 T.ok('a lot resolves to its position', p0 && p0.z === -358 && p0.y > 200, JSON.stringify(p0));
 const foot = KQUEST.resolveAt({lift: 'lift-north', end: 'foot'}, plan), top = KQUEST.resolveAt({lift: 'lift-north'}, plan);
 T.ok('a lift resolves to its capstan and its foot', foot && top && top.y - foot.y > 100, JSON.stringify([top, foot]));
+const ch = KQUEST.resolveAt({cavern: 'hall'}, plan), cd = KQUEST.resolveAt({cavern: 'door'}, plan);
+T.ok('the Deep Root resolves its hall under the top and its door on it', ch && cd && cd.y - ch.y > 15, JSON.stringify([ch, cd]));
 const xyz = KQUEST.resolveAt({xyz: [1, 2, 3]}, plan);
 T.ok('xyz resolves as given', xyz && xyz.x === 1 && xyz.y === 2 && xyz.z === 3);
 

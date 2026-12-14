@@ -26,7 +26,8 @@ func build_all(repo_root: String) -> void:
 	mats["mesa_cap_slickrock"]  = _make_mesa_slickrock_top_mat(nc_dir, nc_fams, br_dir, br_fams)
 	mats["mesa_talus_red"]      = _make_world_pbr(nc_dir, nc_fams, "rock.red",   Vector2(3.60, 3.60), Vector3(0.48, 0.23, 0.13), false, 0.0, 0.98, 0.18, 0.045)
 	mats["mesa_cut_ashlar"]     = _make_world_pbr(nc_dir, nc_fams, "rock.cap",   Vector2(2.10, 2.10), Vector3(0.50, 0.26, 0.15), false, 0.0, 0.92, 0.14, 0.042)
-	mats["cavern_sandstone"]    = _make_world_pbr(nc_dir, nc_fams, "rock.wall",  Vector2(2.80, 2.80), Vector3(0.30, 0.16, 0.10), false, 0.02, 0.92, 0.16, 0.048)
+	# the Deep Root's hewn rock: the cap's sandstone cut back, darker underground (the varnished wall set streaks like bark)
+	mats["cavern_sandstone"]    = _make_world_pbr(nc_dir, nc_fams, "rock.cap",   Vector2(2.40, 2.40), Vector3(0.37, 0.19, 0.11), false, 0.02, 0.94, 0.16, 0.048)
 	mats["standing_monolith"]   = _make_world_pbr(nc_dir, nc_fams, "rock.cap",   Vector2(2.20, 2.80), Vector3(0.42, 0.24, 0.15), false, 0.02, 0.94, 0.14, 0.055)
 
 	# 2. Savanna-Ecotone Dry Grass, Terraced Crop Loam & Roost Tarred Timber
