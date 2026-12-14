@@ -235,7 +235,7 @@ func _process(_dt: float) -> bool:
 		return false
 	_finish_job()
 	# --ablate: after the last stop, at its pose, each group hidden in turn and the render CPU measured without it
-	if job + 1 >= stops.size() * hours.size() and (OS.get_cmdline_user_args().has("--ablate") or OS.get_cmdline_user_args().has("--ablate=settings")) and abl_i < 0:
+	if job + 1 >= stops.size() * hours.size() and (OS.get_cmdline_user_args().has("--ablate") or OS.get_cmdline_user_args().has("--ablate=settings") or OS.get_cmdline_user_args().has("--ablate=ground")) and abl_i < 0:
 		_ablate_start()
 		return false
 	_next()
@@ -287,8 +287,11 @@ func _ablate_start() -> void:
 							for k2: Node in k.get_children():
 								if k2 is Node3D:
 									cands.append(k2)
+	var abl_ground := OS.get_cmdline_user_args().has("--ablate=ground")
 	if OS.get_cmdline_user_args().has("--ablate=settings"):
 		cands = cands.filter(func(c: Node3D) -> bool: return str(c.name) in ["TerrainRoot", "XanaduWorld"])
+	if abl_ground:
+		cands = cands.filter(func(c: Node3D) -> bool: return str(c.name) == "TerrainRoot")
 	for c: Node3D in cands:
 		if c.visible:
 			abl.append([str(scene.get_path_to(c)), c])
@@ -304,7 +307,12 @@ func _ablate_start() -> void:
 		"objects_in_frame": Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)}
 	print("  render state: ", JSON.stringify(st))
 	results[-1]["render_state"] = st
-	for k: String in ["sdfgi", "vol_fog", "ssr", "ssao", "ssil", "glow", "msaa", "sun_shadow", "sky_process", "root_process", "everything", "skip:super", "skip:rebase", "skip:region", "skip:air", "skip:water", "skip:town", "skip:strongbow", "skip:gate", "ground:1", "ground:2", "ground:4", "ground:8", "ground:16", "ground:31"]:
+	var keys: Array = ["sdfgi", "vol_fog", "ssr", "ssao", "ssil", "glow", "msaa", "sun_shadow", "sky_process", "root_process", "everything", "skip:super", "skip:rebase", "skip:region", "skip:air", "skip:water", "skip:town", "skip:strongbow", "skip:gate", "ground:1", "ground:2", "ground:4", "ground:8", "ground:16", "ground:31"]
+	# --ablate=ground: the ground's GPU cost taken apart (2026-12-14): its five blocks switched off by the uniform and
+	# compiled out, the shader cut to its base texture, the ground casting no shadow
+	if abl_ground:
+		keys = ["msaa", "ground:31", "gshader:const31", "gshader:base", "gshader:noshadow"]
+	for k: String in keys:
 		abl.append([k, k])
 	abl.append(["(baseline again)", null])
 	abl_i = 0
@@ -360,6 +368,8 @@ func _setting(k: String, on: bool) -> void:
 		_ when k.begins_with("ground:"):
 			var gm: ShaderMaterial = (scene.get("region") as Object).get("mat_ground")
 			gm.set_shader_parameter("perf_off", 0 if on else int(k.substr(7)))
+		_ when k.begins_with("gshader:"):
+			_ground_variant(k.substr(8), not on)
 		_ when k.begins_with("skip:"):
 			var ps: Dictionary = scene.get("perf_skip")
 			if on:
@@ -374,6 +384,52 @@ func _setting(k: String, on: bool) -> void:
 		"sky_process":
 			var sky: Node = scene.get("sky") as Node
 			if sky: sky.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+
+
+## THE GROUND'S VARIANTS (--ablate=ground): "const31" the same shader with perf_off a constant (its five blocks compiled out,
+## where the uniform only skips them and the compiler still sizes the shader for them), "base" a shader of the base texture
+## alone (the floor: the ground's triangles, depth and MSAA), "noshadow" the ground's meshes casting no shadow
+var _gs_orig: Shader = null
+var _gs_cur := ""
+var _gs_cast := {}
+const GS_BASE := """shader_type spatial;
+render_mode blend_mix, cull_back, depth_draw_opaque;
+uniform sampler2D tex_base_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float tex_base_tile = 1.9;
+varying vec3 v_w;
+void vertex() { v_w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment() { ALBEDO = texture(tex_base_albedo, v_w.xz / tex_base_tile).rgb * 0.6; ROUGHNESS = 0.9; }
+"""
+
+
+func _ground_variant(kind: String, active: bool) -> void:
+	var gm: ShaderMaterial = (scene.get("region") as Object).get("mat_ground")
+	var want := kind if active else ""
+	if want == _gs_cur or gm == null:
+		return
+	if _gs_orig == null:
+		_gs_orig = gm.shader
+	gm.shader = _gs_orig
+	for gi: Variant in _gs_cast.keys():
+		if is_instance_valid(gi):
+			(gi as GeometryInstance3D).cast_shadow = _gs_cast[gi]
+	_gs_cast.clear()
+	_gs_cur = want
+	match want:
+		"const31":
+			var sh := Shader.new()
+			sh.code = _gs_orig.code.replace("uniform int perf_off = 0;", "const int perf_off = 31;")
+			gm.shader = sh
+		"base":
+			var sh2 := Shader.new()
+			sh2.code = GS_BASE
+			gm.shader = sh2
+		"noshadow":
+			var tr: Node = (scene.get("anchor") as Node).get_node_or_null("TerrainRoot")
+			if tr != null:
+				for gi2: Node in tr.find_children("*", "GeometryInstance3D", true, false):
+					_gs_cast[gi2] = (gi2 as GeometryInstance3D).cast_shadow
+					(gi2 as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _setting_get(k: String) -> Variant:
