@@ -91,6 +91,12 @@ func set_weather(mode: String) -> void:
 	_next_strike = t * 1000.0 + 6000.0
 
 
+## a strike drawn elsewhere (krator/weather_volumes.gd: the weather cells' own strikes in mode live) lights the double flash
+## now, as a named storm's strike does above (flash_at on the module clock)
+func flash_now() -> void:
+	_t0 = t * 1000.0
+
+
 static func weather_state(mode: String) -> Dictionary:
 	return {"mode": mode if mode != "" else "auto", "rain": 0.0, "fog": 0.0, "wet": 0.0, "flash": 0.0, "wind": 1.0}
 

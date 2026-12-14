@@ -325,7 +325,8 @@ as the sky material's uniforms; `atmWx`, `atmCloudCoverAt`; the flat cumulus clo
 replaces `volGLSL.sky()`'s one `atmVSM` line with the pages' mask arithmetic, so the volumes' footprint, a storm's darkness and
 its precipitation come from the map; `core/atmos`'s own file keeps its bytes). The host sets the sky's three uniforms with the
 globals and feeds the sky by `ATMOS.wxLook`'s law (grey from the eye's weather, no cover while live). With no host the box's
-`w` is 0 and every scene draws the sky it drew before. Still owed: the strikes as bolts, the shafts and the splashes.
+`w` is 0 and every scene draws the sky it drew before. The strikes as bolts, the shafts and the splashes: built 2026-12-14
+(below, "The weather toggle and the full weather").
 
 **The volumes' march refined for Godot (2026-12-01, the owner: "those clouds still look sort of pixelated").** The pages march 56
 coarse steps from a jittered start and average the grain away over frames; Godot's sky pass (quarter resolution, no history) drew
@@ -357,3 +358,27 @@ offset still unless frames are gathered: the dither is a fixed pattern.
 5. **Colours are display-space `[r,g,b]` in presets.** Convert them in each engine, once.
 
 **The katabatic wind (`fx/89-atmos-fx-katabatic.js`, 2026-11-10).** Its record (`type: 'katabatic'`: from, speed, on, off, ramp, gust, and the day's base) is in the export's effects; a port sets the wind's base each frame to `ATMOS.katabaticAt(hour)`'s `wind` (the same smoothstep of the hour, the same mix with the day's base) and the gust amplitude to at least its `gust`. No shader of its own: the riders read the one wind.
+
+## The weather toggle and the full weather (2026-12-14)
+
+The owner: "implement weather toggle / full volumetric weather in greater xanadu" and "we should have weather toggle for all
+testbed biomes". Three files, opt-in (a scene that makes none draws what it drew):
+
+- `godot/krator/weather_control.gd` (`KratorWeatherControl`): the switch. Modes `off`, `live` (the climate's cells), `clear`,
+  `rain`, `storm`, `fog` (the autoload's named weathers) and `snow`, `dust`, `ash` (`atmos_wx_host.gd` `FORCED`: the host eases
+  the eye toward the kind's own row of `PRESETS.wxcells.kinds` and hands it on as live). N steps through the modes the place's
+  climate allows (a kind whose weight in `weights()` is at least 0.01), Shift+N through all; a drop-down on the host's canvas.
+  The climate: a station's own Koppen codes and pressure (the testbed manifest's summaries), else kits/crops' axes
+  (`godot/tools/export_wxcells.py` now reads every `CROPS.BIOMES` record, 50, equal to `ATMOS.wxAxesFromCrops`), else the
+  biome note's codes, else its words; flags (ash, cold, frozen, dry) from codes and words. Off restores the env's volumetric
+  fog, the sky's weather and murk and the wet.
+- `godot/krator/weather_volumes.gd`: the drawing. Rain (weather_fx.gd's numbers) stopped by a follow-camera
+  `GPUParticlesCollisionHeightField3D` (roofs, canopy) with a splash sub-emitter; snow; dust and ash motes; a FogVolume veil
+  round the eye (Forward+ volumetric fog; the scene's own density left at 0 when the control turned it on); the shafts as a
+  MultiMesh of open cylinders (`godot/shaders/wx_shafts.gdshader`, the page's shader); bolts by `ATMOS.boltPath` on KRand's
+  mulberry32 (to float32), an OmniLight3D pulse, `thunder(dist, power)` at `t + dist / 343`; the cells' own strikes in live
+  (`atmos.gd flash_now`), the autoload's `strike` in a named storm.
+- `godot/xanadu/xa_weather_climate.gd`: Greater Xanadu's climate under the eye (the sphere's rain bake, the site's mean carried
+  by the lapse rate, the barometric law); `xanadu_open.gd` follows it once `--weather=` is given or the toggle is used.
+
+Test: `godot --headless --path godot --script res://tests/atmos/weather_control_test.gd`.
