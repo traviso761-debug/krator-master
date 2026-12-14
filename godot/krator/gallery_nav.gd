@@ -653,6 +653,7 @@ const CURATED := {
 const SKIP_DIRS := {
 	"biome-testbed": true,
 	"characters": true,
+	"ehighlands-ground": true,  # the Highlands' git-ignored ground bake (biomes/ehighlands/tools): read by ehighlands.tscn, not walk.tscn's
 	"ground_layers": true,
 	"isle": true,
 	"kits": true,
