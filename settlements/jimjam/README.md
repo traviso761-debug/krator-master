@@ -71,3 +71,14 @@ draw calls as three.js counts them. Frame times were too noisy under the shared 
 
 The kit sheet is mostly instanced detail (furniture, ornament, plants) spread over a long sheet, so far rows drop their
 small pieces and simplify their bigger ones. The eye-level view looks the same with LOD on and off.
+
+## Modular houses (JJMOD)
+
+`python3 tools/build.py settlements/jimjam --modular` writes `dist/jimjam-modular.html`: the ordinary houses of the city and
+its hanḍu farm belt on `core/modhouse` (`PLAN-MODULAR-HOUSES.md`). The record is `extra/88p-jj-mod-record.js` (`JJMOD`: ten
+frames, five wards, the census trades, storeys, the states new, kept and worn, and the household's birth-reading as colour;
+growth by a storey, `JJMOD.grow`), the planner `extra/88q-jj-mod-plan.js` (`JJPLAN`), the drawer `extra/88r-jj-mod-draw.js`.
+The page is on the Iziz Vernacular's sheet contract (`modular.py`), not the kit sheet: its houses are hollow, every door cut
+and every room furnished. Jimjam's `src/` is not read, so the kit sheet, the city and Dilihan's pages are untouched. Checks:
+`node tests/test-jj-mod.js`, `python3 verify.py dist/jimjam-modular.html --assert --interiors`, the as-built
+(`asbuilt/modular/REVIEW.md`).
