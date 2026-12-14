@@ -41,6 +41,10 @@ func _init() -> void:
 	data_dir = STATION_DIR
 	# the rings morph into their parents' surfaces across their outer bands (eh_region_ground.gd geomorph); --no-geomorph off
 	geomorph = not OS.get_cmdline_user_args().has("--no-geomorph")
+	# the lakes' shores held still as the eye moves (eh_region_ground.gd THE SHORE BAND); --no-shore-band off
+	shore_band = not OS.get_cmdline_user_args().has("--no-shore-band")
+	# --morph-own: the geomorph's old target, each ring's own surface thinned (the before, for shots)
+	morph_parent = not OS.get_cmdline_user_args().has("--morph-own")
 
 
 func use_drawn() -> void:

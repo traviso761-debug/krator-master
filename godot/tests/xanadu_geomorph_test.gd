@@ -5,8 +5,11 @@ extends SceneTree
 ##   & <godot> --headless --path <abs godot> --script res://tests/xanadu_geomorph_test.gd '--' --drawn --no-grass --no-flora
 ## Checks, each with a negative:
 ##   - every vertex of a ring's chunk, moved by its morph offset (CUSTOM3.x), lies on its parent ring's surface (the parent
-##     chunk's own triangles, split on its flatter diagonal), on a steep valley wall and on the meadow, for the 4 m -> 8 m and
-##     the 16 m -> 32 m steps (negative: unmoved, the same vertices are off the parent's surface by a slope's metres)
+##     chunk's own triangles, split on its flatter diagonal, each chunk at its level_drop), on a steep valley wall, on the
+##     meadow and by Lake Erehwon's shore, for the 4 m -> 8 m, 8 m -> 16 m (the rubble), 16 m -> 32 m and 64 m -> 128 m (the
+##     wide layer) steps (negative: unmoved, the same vertices are off the parent's surface by a slope's metres; and on the
+##     8 m and 64 m steps the morph before 2026-12-13, onto the ring's own surface thinned, is off it too).
+##     --geo-debug prints the worst vertex, its parent's corners, and each step again without the shore band
 ##   - the shader takes it: es_ground.gdshader moves VERTEX.y by CUSTOM3.x (negative: the region without it carries none)
 
 var scene: Node3D = null
@@ -53,6 +56,56 @@ func parent_h(V: PackedVector3Array, cellp: float, x0: float, z0: float, x: floa
 	return d + (c - d) * (1.0 - tx) + (b - d) * (1.0 - tz)
 
 
+## level lv's chunks at PLACES against their parents' as drawn (each node at level_drop): [worst moved, worst unmoved, vertices]
+func step_worst(region: RefCounted, lv: int) -> Array:
+	var worst := 0.0
+	var worst_raw := 0.0
+	var n := 0
+	var worst_at: Array = []
+	var cell: float = region.LEVEL_CELLS[lv]
+	var cm := cell * 64.0
+	var cellp: float = region.LEVEL_CELLS[lv + 1]
+	var cmp := cellp * 64.0
+	var dl: float = region.call("level_drop", lv)
+	var dp: float = region.call("level_drop", lv + 1)
+	for pt: Vector2 in PLACES:
+		var ci := floori(pt.x / cm)
+		var cj := floori(pt.y / cm)
+		var arr: Array = region.call("_chunk_arrays", lv, ci, cj)
+		var pi := floori(float(ci) / 2.0)
+		var pj := floori(float(cj) / 2.0)
+		var parr: Array = region.call("_chunk_arrays", lv + 1, pi, pj)
+		var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var MO: Variant = arr[Mesh.ARRAY_CUSTOM3]
+		var PV: PackedVector3Array = parr[Mesh.ARRAY_VERTEX]
+		if MO == null:
+			return []
+		var mo: PackedFloat32Array = MO
+		for k in range(65 * 65):
+			var x := ci * cm + V[k].x
+			var z := cj * cm + V[k].z
+			var hp := parent_h(PV, cellp, pi * cmp, pj * cmp, x, z) + dp
+			var e := absf(V[k].y + dl + mo[k * 4] - hp)
+			if e > worst:
+				worst_at = [x, z, V[k].y + dl, mo[k * 4], hp, k % 65, k / 65]
+			worst = maxf(worst, e)
+			worst_raw = maxf(worst_raw, absf(V[k].y + dl - hp))
+			n += 1
+	if OS.get_cmdline_user_args().has("--geo-debug") and worst > 0.05:
+		var wx: float = worst_at[0]
+		var wz: float = worst_at[1]
+		print("    lv %d worst at (%.1f, %.1f) [i %d j %d]: drawn %.2f + morph %.2f = %.2f, the parent as drawn %.2f; level_h(lv+1)+drop %.2f, level_h(lv) %.2f, true %.2f; shore levels here %s" % [lv, wx, wz, worst_at[5], worst_at[6], worst_at[2], worst_at[3], worst_at[2] + worst_at[3], worst_at[4], float(region.call("level_h", wx, wz, lv + 1)) + dp, region.call("level_h", wx, wz, lv), region.call("level_h", wx, wz, 0), str(region.call("_shore_levels", wx - 1.0, wz - 1.0, wx + 1.0, wz + 1.0))])
+		var ci2 := floori(wx / cm)
+		var cj2 := floori(wz / cm)
+		var pi2 := floori(float(ci2) / 2.0)
+		var pj2 := floori(float(cj2) / 2.0)
+		var PV2: PackedVector3Array = (region.call("_chunk_arrays", lv + 1, pi2, pj2) as Array)[Mesh.ARRAY_VERTEX]
+		for cz: float in [floorf(wz / cellp) * cellp, floorf(wz / cellp) * cellp + cellp]:
+			for cx: float in [floorf(wx / cellp) * cellp, floorf(wx / cellp) * cellp + cellp]:
+				print("      corner (%.0f, %.0f): the parent drew %.3f; level_h(lv+1) %.3f, without the sites %.3f; level_h(lv) %.3f" % [cx, cz, parent_h(PV2, cellp, pi2 * cmp, pj2 * cmp, cx, cz), region.call("level_h", cx, cz, lv + 1), region.call("level_h", cx, cz, lv + 1, null, false), region.call("level_h", cx, cz, lv)])
+	return [worst, worst_raw, n]
+
+
 func _process(_dt: float) -> bool:
 	frame += 1
 	if frame < 5:
@@ -62,37 +115,25 @@ func _process(_dt: float) -> bool:
 		ok("the Xanadu region morphs its rings", false)
 		return _end()
 	ok("the Xanadu region morphs its rings", true)
-	for lv: int in [0, 2]:
-		var worst := 0.0
-		var worst_raw := 0.0
-		var n := 0
-		var cell: float = region.LEVEL_CELLS[lv]
-		var cm := cell * 64.0
-		var cellp: float = region.LEVEL_CELLS[lv + 1]
-		var cmp := cellp * 64.0
-		for pt: Vector2 in PLACES:
-			var ci := floori(pt.x / cm)
-			var cj := floori(pt.y / cm)
-			var arr: Array = region.call("_chunk_arrays", lv, ci, cj)
-			var pi := floori(float(ci) / 2.0)
-			var pj := floori(float(cj) / 2.0)
-			var parr: Array = region.call("_chunk_arrays", lv + 1, pi, pj)
-			var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
-			var MO: Variant = arr[Mesh.ARRAY_CUSTOM3]
-			var PV: PackedVector3Array = parr[Mesh.ARRAY_VERTEX]
-			if MO == null:
-				ok("level %d's chunk carries its morph" % lv, false)
-				return _end()
-			var mo: PackedFloat32Array = MO
-			for k in range(65 * 65):
-				var x := ci * cm + V[k].x
-				var z := cj * cm + V[k].z
-				var hp := parent_h(PV, cellp, pi * cmp, pj * cmp, x, z)
-				worst = maxf(worst, absf(V[k].y + mo[k * 4] - hp))
-				worst_raw = maxf(worst_raw, absf(V[k].y - hp))
-				n += 1
-		ok("level %d (%d m) moved by its morph lies on level %d's surface: worst %.3f m over %d vertices" % [lv, int(cell), lv + 1, worst, n], worst < 0.05)
-		ok("  negative: unmoved, it is off it by %.2f m" % worst_raw, worst_raw > 0.3)
+	# the steps where the parent draws what this ring draws (4 -> 8 m, 16 -> 32 m) and where it does not (8 -> 16 m: the rubble;
+	# 64 -> 128 m: the wide layer), each as drawn: its chunk's node stands at level_drop (2026-12-13)
+	for lv: int in [0, 1, 2, 4]:
+		var r := step_worst(region, lv)
+		if r.is_empty():
+			ok("level %d's chunk carries its morph" % lv, false)
+			return _end()
+		ok("level %d (%d m) moved by its morph lies on level %d's surface as drawn: worst %.3f m over %d vertices" % [lv, int(region.LEVEL_CELLS[lv]), lv + 1, r[0], r[2]], r[0] < 0.05)
+		ok("  negative: unmoved, it is off it by %.2f m" % r[1], r[1] > 0.3)
+		if lv == 1 or lv == 4:
+			# the morph before 2026-12-13 (onto its own surface thinned): off the parent where the parent's ground is not its own
+			region.set("morph_parent", false)
+			var r0 := step_worst(region, lv)
+			region.set("morph_parent", true)
+			ok("  negative: the old morph (its own surface thinned) leaves it off by %.2f m" % r0[0], r0[0] > 0.1)
+		if OS.get_cmdline_user_args().has("--geo-debug"):
+			region.set("shore_band", false)
+			print("    lv %d without the shore band: worst %.3f m" % [lv, step_worst(region, lv)[0]])
+			region.set("shore_band", true)
 	var sh := FileAccess.get_file_as_string("res://esper/es_ground.gdshader")
 	ok("es_ground.gdshader moves the vertex by CUSTOM3.x", sh.contains("VERTEX.y += CUSTOM3.x"))
 	ok("  negative: the base region (geomorph off) carries no morph", not bool(load("res://krator/eh_region_ground.gd").new().get("geomorph")))
