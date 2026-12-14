@@ -1044,6 +1044,13 @@ repeated. Each block goes at the end of the section with the same number.
 - **Do not fix a collar's shoulder clip by pushing the collar out** (tried on the Longsong printer, 2026-12-14): more
   clearance at the shoulder ends of `proud_collar_shawl` lifted the scalloped rim into points, and smoothing the push
   turned the yoke into a shelf showing its inside. Reverted; the sleeve head's rise on the walk is the thing to fix.
+- **A ring kilt "bulging at the belly" on the walk** (the Longsong abbot, 2026-12-14) → measure before tuning the sim:
+  `tests/character/skirt_bulge_probe.gd` prints how far the front stands out per particle row and how far its columns
+  bow past the line from waist to hem. The abbot's front stands ~12 cm out at the hem (the striding thigh pushing it,
+  as cloth must) with a 1.7 cm bow; a thinner thigh at the hip and a five-times stronger pull to the hanging cone each
+  left it as it was, so both were dropped. The look is the gold's highlight on a front a thigh holds out, not a fault
+  in the ring sim. The RGB layer audit (Lab batch job `"debug_mode": 1`) tells another layer coming through (a
+  different colour) from a piece cutting itself (one colour).
 - **Pieces hard-linked from another checkout are written through** → the Godot-native compiler and the Longsong builder
   write GLBs in place (`write_bytes`), so a worktree whose `pieces/` are hard links to krator-stage8 rewrites stage8's
   files. Break the links on every file a build will write (copy to a temp name, `os.replace` over the original) before
