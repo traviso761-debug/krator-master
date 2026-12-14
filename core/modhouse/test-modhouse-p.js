@@ -250,6 +250,8 @@ const os = require('os'), tmp = path.join(os.tmpdir(), 'modhouse-p3-' + process.
 cp.execFileSync('python3', [path.join(ROOT, 'tools', 'kit_rooms.py'), 'qiblai', '--out', tmp, '--mod-record', path.join(ROOT, 'kits', 'qiblai', 'mod-record.json')], { stdio: ['ignore', 'ignore', 'inherit'] });
 const RJ = JSON.parse(fs.readFileSync(tmp, 'utf8')); fs.unlinkSync(tmp);
 const QMOD = require(path.join(ROOT, 'kits', 'qiblai', 'src', '89q6a-qb-mod-record.js'));
+/* the menu's fit: Qiblai's drawer plans its roof stair with the planner, and so does kit_rooms.py (kits/qiblai/mod-record.json) */
+if (JSON.parse(fs.readFileSync(path.join(ROOT, 'kits', 'qiblai', 'mod-record.json'), 'utf8')).fit) QMOD.setFit(fits);
 let p3 = [], p3n = 0;
 for (let i = 0; i < 300; i++) { const p = KMH.lotPick({ id: 'q' + i, cls: ['poor', 'middle', 'rich'][i % 3] }, { world: 2, kit: { key: w => 'qb_mod_' + w, base: 33201 }, menu: 24, fixedShare: 0 });
   const R = RJ.items[p.key + '#' + p.v]; p3n++;

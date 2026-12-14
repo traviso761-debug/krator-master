@@ -263,7 +263,7 @@ def _seal_dalab(spec):
 
     ordered = _ancients_foundation_files(include_vern=True, include_hl=True) + [
         os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js'),
-    ] + [
+    ] + [os.path.join(ROOT, 'core', 'modhouse', mf) for mf in _kp.MODHOUSE_HELPERS] + [
         os.path.join(dl_kit, 'src', fn) for fn in (
             '69d-dalab-mat.js', '69e-dalab-helpers.js',
             '70-dalab-dwellings.js', '71-dalab-trade.js', '71c-dalab-town.js',
@@ -2183,6 +2183,9 @@ NEW_KITS = [
         'sealer': 'dalab',
         'pack': 'dalab',
         'trades_file': 'kits/dalab/src/77-dalab-trades.js',
+        # the modular houses' seed menu (core/modhouse/PROPOSALS.md P3; kits/dalab/mod-record.json, kits/dalab/mod-p.js)
+        'mod_record': 'kits/dalab/mod-record.json',
+        'mod_variants': 24,
         'defaultDoorH': 2.4,
         'access': 'ground',
     },

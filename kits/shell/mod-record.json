@@ -1,0 +1,18 @@
+{
+  "about": "The Shell modular houses' seed menu for Godot (core/modhouse/PROPOSALS.md P3): tools/kit_rooms.py --mod-record kits/shell/mod-record.json writes each entry shl_mod_<wealth>#v with its rooms, the house src/88r shlmodBuild draws for v (seed KMODHOUSE.seedFor(8801, wealth index, v), id 'shl_mod_<wealth>#v'), which KMODHOUSE.lotPick names with KMODHOUSE.menuKit(this json). fit: shlmodBuild sets SHLMOD's fit hook to the interiors planner (SHLMOD_FIT), so kit_rooms plans as the page does. drawer: the drawer's lines that seed an entry (kits/shell/tests/test-mod-p.js checks they are there). The fixed defs (src/70w: shl_clamshell_arcology and the rest) are not modular and take no menu. fit \"dropped\": the drawer's hook rejects a plan that drops a room too, so kit_rooms does.",
+  "global": "SHLMOD",
+  "files": ["core/rand/08-core-rand.js", "core/modhouse/10-core-modhouse.js", "core/modhouse/20-modhouse-donors.js", "kits/shell/src/88p-shl-mod-record.js"],
+  "n": 24,
+  "fit": "dropped",
+  "drawer": [
+    {"file": "kits/shell/src/88r-shl-mod-houses.js", "expr": "const wi=['poor','middle','rich'].indexOf(wealth),v=o.v|0;"},
+    {"file": "kits/shell/src/88r-shl-mod-houses.js", "expr": "KMODHOUSE.seedFor(8801,wi,v)"},
+    {"file": "kits/shell/src/88r-shl-mod-houses.js", "expr": "const id=o.id!=null?String(o.id):'shl_mod_'+wealth+'#'+v;"},
+    {"file": "kits/shell/src/88r-shl-mod-houses.js", "expr": "SHLMOD.setFit("}
+  ],
+  "defs": {
+    "shl_mod_poor": {"wealth": "poor", "base": 8801, "a": 0},
+    "shl_mod_middle": {"wealth": "middle", "base": 8801, "a": 1},
+    "shl_mod_rich": {"wealth": "rich", "base": 8801, "a": 2}
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "about": "The Scrap Xanadu modular houses' seed menu for Godot (core/modhouse/PROPOSALS.md P3): tools/kit_rooms.py --mod-record kits/xanadu/scrap-mod-record.json writes each entry xa_scrap_mod_<wealth>#v with its rooms, the house extra/88u xsmodBuild draws for v (seed KMODHOUSE.seedFor(33221, wealth index, v); the drawer's id 'xa_scrap_mod_<wealth>#v', no world), which KMODHOUSE.lotPick names with kit {key: w => 'xa_scrap_mod_' + w, base: 33221} or KMODHOUSE.menuKit(this json). fit: with interiors on (VERN.interiors, the page's ?interiors=1) xsmodBuild sets XSMOD's fit hook to the interiors planner, so kit_rooms plans as that page does (XSMOD's interior itself tries no candidates, so the hook changes no item). The tank rooms' kinds xs_drum and xs_bunk are kits/interiors/sets/xanadu-scrap.js's (xsEnsureDrumPrograms registers the same): kit_rooms must bundle that set. drawer: the drawer's lines that seed an entry (kits/xanadu/tests/test-scrap-mod-p.js checks they are there).",
+  "global": "XSMOD",
+  "files": ["core/rand/08-core-rand.js", "core/modhouse/10-core-modhouse.js", "kits/xanadu/extra/88s-xs-mod-record.js"],
+  "n": 24,
+  "fit": true,
+  "drawer": [
+    {"file": "kits/xanadu/extra/88u-xs-mod-houses.js", "expr": "const wi=['poor','middle','rich'].indexOf(wealth),v=o.v|0;"},
+    {"file": "kits/xanadu/extra/88u-xs-mod-houses.js", "expr": "KMODHOUSE.seedFor(33221,wi,v)"},
+    {"file": "kits/xanadu/extra/88u-xs-mod-houses.js", "expr": "XSMOD.setFit("}
+  ],
+  "defs": {
+    "xa_scrap_mod_poor": {"wealth": "poor", "base": 33221, "a": 0},
+    "xa_scrap_mod_middle": {"wealth": "middle", "base": 33221, "a": 1},
+    "xa_scrap_mod_rich": {"wealth": "rich", "base": 33221, "a": 2}
+  }
+}

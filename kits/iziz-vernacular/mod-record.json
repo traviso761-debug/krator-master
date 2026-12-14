@@ -1,0 +1,18 @@
+{
+  "about": "The Iziz Vernacular modular houses' seed menu for Godot (core/modhouse/PROPOSALS.md P3): tools/kit_rooms.py --mod-record kits/iziz-vernacular/mod-record.json writes each entry vern_mod_<wealth>#v with its rooms, the house extra/88r izmodBuild draws for v (seed KMODHOUSE.seedFor(8651, wealth index, v), id 'vern_mod_<wealth>#v'), which KMODHOUSE.lotPick names with KMODHOUSE.menuKit(this json). fit: izmodBuild sets IZMOD's fit hook to the interiors planner (IZMOD_FIT), so kit_rooms plans as the page does. drawer: the drawer's lines that seed an entry (kits/iziz-vernacular/tests/test-mod-p.js checks they are there). fit \"dropped\": the drawer's hook rejects a plan that drops a room too, so kit_rooms does.",
+  "global": "IZMOD",
+  "files": ["core/rand/08-core-rand.js", "core/modhouse/10-core-modhouse.js", "core/modhouse/20-modhouse-donors.js", "kits/iziz-vernacular/extra/88p-iz-mod-record.js"],
+  "n": 24,
+  "fit": "dropped",
+  "drawer": [
+    {"file": "kits/iziz-vernacular/extra/88r-iz-mod-houses.js", "expr": "const wi=['poor','middle','rich'].indexOf(wealth),v=o.v|0;"},
+    {"file": "kits/iziz-vernacular/extra/88r-iz-mod-houses.js", "expr": "KMODHOUSE.seedFor(8651,wi,v)"},
+    {"file": "kits/iziz-vernacular/extra/88r-iz-mod-houses.js", "expr": "const id=o.id!=null?String(o.id):'vern_mod_'+wealth+'#'+v;"},
+    {"file": "kits/iziz-vernacular/extra/88r-iz-mod-houses.js", "expr": "IZMOD.setFit("}
+  ],
+  "defs": {
+    "vern_mod_poor": {"wealth": "poor", "base": 8651, "a": 0},
+    "vern_mod_middle": {"wealth": "middle", "base": 8651, "a": 1},
+    "vern_mod_rich": {"wealth": "rich", "base": 8651, "a": 2}
+  }
+}

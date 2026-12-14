@@ -1,0 +1,28 @@
+{
+  "about": "The Lizardmen (Guari) modular houses' seed menu for Godot (core/modhouse/PROPOSALS.md P3): tools/kit_rooms.py --mod-record kits/lizardmen/mod-record.json writes each entry <key>#v with its rooms, the house extra/88r lmodMakeDef's build draws for v: LMOD.house({caste, standing, seed: KMODHOUSE.seedFor(seedNum, caste, v), id, site}) (seed [base, caste, v]), standing cycling ['outer', 'middle', 'inner'][v % 3], site 'gila' but at v 23 (an inner house) 'basilisk', the green-stone site. A page's o.standing / o.site / o.world / o.rain / o.house override is not in the menu: an entry is the drawer's default house. The defs name no wealth (the standing cycles with v), so KMODHOUSE.menuKit names none: lotPick does not pick from this menu (mod-p.js skip.P1). drawer: the drawer's lines that seed an entry (kits/lizardmen/tests/test-mod-p.js checks they are there).",
+  "global": "LMOD",
+  "files": ["core/rand/08-core-rand.js", "core/modhouse/10-core-modhouse.js", "kits/lizardmen/extra/88p-lz-mod-record.js"],
+  "n": 24,
+  "drawer": [
+    {"file": "kits/lizardmen/extra/88r-lz-mod-houses.js", "expr": "const v=o.v|0;"},
+    {"file": "kits/lizardmen/extra/88r-lz-mod-houses.js", "expr": "const standing=o.standing||(['outer','middle','inner'][v%3]);"},
+    {"file": "kits/lizardmen/extra/88r-lz-mod-houses.js", "expr": "const site=o.site||(standing==='inner'&&v>=23?'basilisk':'gila');"},
+    {"file": "kits/lizardmen/extra/88r-lz-mod-houses.js", "expr": "KMODHOUSE.seedFor(seedNum,caste,v)"},
+    {"file": "kits/lizardmen/extra/88r-lz-mod-houses.js", "expr": "const id=o.id!=null?o.id:(key+'#'+v);"},
+    {"file": "kits/lizardmen/extra/88r-lz-mod-houses.js", "expr": "LMOD.house({caste,standing,seed:hSeed,id,site,world:o.world,rain:o.rain})"}
+  ],
+  "defs": {
+    "lz-mod-tender": {"seed": [7006, 1, "v"], "opts": {"caste": 1, "site": "gila"}, "cycle": {"standing": ["outer", "middle", "inner"]}, "at": {"23": {"site": "basilisk"}},
+      "drawer": {"file": "kits/lizardmen/extra/88r-lz-mod-houses.js", "expr": "lmodMakeDef('lz-mod-tender','Modular Tender house',7006,1,"}},
+    "lz-mod-maker": {"seed": [7007, 2, "v"], "opts": {"caste": 2, "site": "gila"}, "cycle": {"standing": ["outer", "middle", "inner"]}, "at": {"23": {"site": "basilisk"}},
+      "drawer": {"file": "kits/lizardmen/extra/88r-lz-mod-houses.js", "expr": "lmodMakeDef('lz-mod-maker','Modular Maker house',7007,2,"}},
+    "lz-mod-drover": {"seed": [7008, 3, "v"], "opts": {"caste": 3, "site": "gila"}, "cycle": {"standing": ["outer", "middle", "inner"]}, "at": {"23": {"site": "basilisk"}},
+      "drawer": {"file": "kits/lizardmen/extra/88r-lz-mod-houses.js", "expr": "lmodMakeDef('lz-mod-drover','Modular Drover house',7008,3,"}},
+    "lz-mod-warrior": {"seed": [7009, 4, "v"], "opts": {"caste": 4, "site": "gila"}, "cycle": {"standing": ["outer", "middle", "inner"]}, "at": {"23": {"site": "basilisk"}},
+      "drawer": {"file": "kits/lizardmen/extra/88r-lz-mod-houses.js", "expr": "lmodMakeDef('lz-mod-warrior','Modular Warrior lodge',7009,4,"}},
+    "lz-mod-seer": {"seed": [7010, 5, "v"], "opts": {"caste": 5, "site": "gila"}, "cycle": {"standing": ["outer", "middle", "inner"]}, "at": {"23": {"site": "basilisk"}},
+      "drawer": {"file": "kits/lizardmen/extra/88r-lz-mod-houses.js", "expr": "lmodMakeDef('lz-mod-seer','Modular Interpreter tower',7010,5,"}},
+    "lz-mod-bulwark": {"seed": [7011, 6, "v"], "opts": {"caste": 6, "site": "gila"}, "cycle": {"standing": ["outer", "middle", "inner"]}, "at": {"23": {"site": "basilisk"}},
+      "drawer": {"file": "kits/lizardmen/extra/88r-lz-mod-houses.js", "expr": "lmodMakeDef('lz-mod-bulwark','Modular Bulwark vault',7011,6,"}}
+  }
+}

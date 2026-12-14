@@ -1,0 +1,18 @@
+{
+  "about": "The Yuni modular houses' seed menu for Godot (core/modhouse/PROPOSALS.md P3): tools/kit_rooms.py --mod-record kits/yuni/mod-record.json writes each entry yu_mod_<wealth>#v with its rooms, the house src/59o regDef's build draws for variant v: seed KMODHOUSE.seedFor(seedBase, v, 0), the wealth's own base (590101 poor, 590201 middle, 590301 rich) with v second, id 'yu_mod_<wealth>#v', no world (the same seeds tools/modhouse/export_drawlists.js packs for P7). KMODHOUSE.lotPick names an entry with KMODHOUSE.menuKit(this json) (its seedOf follows each def's seed). No fit: 59o never sets YMOD's fit hook (only tools/modhouse/adapters/yuni.js and the kit's tests do), so the page keeps the first roof-kiosk spot and kit_rooms plans the record as the page builds it. drawer: the drawer's lines that seed an entry (kits/yuni/tests/test-mod-p.js checks they are there).",
+  "global": "YMOD",
+  "files": ["core/rand/08-core-rand.js", "core/modhouse/10-core-modhouse.js", "kits/yuni/src/59m-yu-mod-record.js"],
+  "n": 24,
+  "drawer": [
+    {"file": "kits/yuni/src/59o-yu-mod-houses.js", "expr": "const v=F.variant|0,seed=KMODHOUSE.seedFor(seedBase,v,0);"},
+    {"file": "kits/yuni/src/59o-yu-mod-houses.js", "expr": "YMOD.house({wealth,seed,id:'yu_mod_'+wealth+'#'+v})"},
+    {"file": "kits/yuni/src/59o-yu-mod-houses.js", "expr": "regDef('poor',11,11,9,590101)"},
+    {"file": "kits/yuni/src/59o-yu-mod-houses.js", "expr": "regDef('middle',14,14,13,590201)"},
+    {"file": "kits/yuni/src/59o-yu-mod-houses.js", "expr": "regDef('rich',20,20,16,590301)"}
+  ],
+  "defs": {
+    "yu_mod_poor": {"wealth": "poor", "seed": [590101, "v", 0]},
+    "yu_mod_middle": {"wealth": "middle", "seed": [590201, "v", 0]},
+    "yu_mod_rich": {"wealth": "rich", "seed": [590301, "v", 0]}
+  }
+}

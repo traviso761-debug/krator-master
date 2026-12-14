@@ -269,15 +269,21 @@ if (mod && mod.n > 0) {
 }
 // any kit's modular record (--mod-record, core/modhouse/PROPOSALS.md P3): a def's menu entries <key>#v, the record's house for
 // seed KMODHOUSE.seedFor(base, a, v), as the kit's drawer seeds them and KMODHOUSE.lotPick names them
+// (KMODHOUSE.menuEntry, core/modhouse/30-modhouse-lot.js: a def's seed [base, a, b] with 'v', cycle, at and opts). A file two
+// records share runs once; rec.fit: the drawer sets the record's fit hook to the planner, so the rooms are planned as it does
+const ranFiles = new Set();
 for (const R of (mod && mod.records) || []) {
-  for (const f of R.files) vm.runInContext(fs.readFileSync(f, 'utf8'), ctx, { filename: f });
+  for (const f of R.files) { if (ranFiles.has(f)) continue; ranFiles.add(f); vm.runInContext(fs.readFileSync(f, 'utf8'), ctx, { filename: f }); }
   vm.runInContext('this.KMODHOUSE = KMODHOUSE; this.' + R.global + ' = ' + R.global + ';', ctx);
   const E = ctx[R.global];
+  // fit: the drawer's fit hook (true: no warning or unreached room; 'dropped': no dropped room either); a plan that throws does not fit
+  if (R.fit) E.setFit((it) => { try { return IX.sets.instantiate(it, 0, 0, 0, { baseY: 0, register: false, seed: 0, prefix: 'local.' })
+    .buildings.every((B) => { const Q = B.report || {}; return !(Q.warnings || []).length && !(Q.unreached || []).length && !(R.fit === 'dropped' && (Q.dropped || []).length); }); } catch (e) { return false; } });
   for (const key of Object.keys(R.defs).sort()) {
     const d = R.defs[key];
     for (let v = 0; v < (d.n || R.n); v++) {
-      const H = E.house(Object.assign({}, d.opts || {}, { wealth: d.wealth, seed: ctx.KMODHOUSE.seedFor(d.base, d.a == null ? 0 : d.a, v), id: key + '#' + v }));
-      if (!H.interior) throw new Error(key + '#' + v + ': no interior');
+      const H = E.house(ctx.KMODHOUSE.menuEntry(R, key, v));
+      if (!H.interior) { if (R.rooms === false) continue; throw new Error(key + '#' + v + ': no interior'); }   // rooms: false, a kit whose houses have none
       todo.push([key + '#' + v, H.interior, null]);
     }
   }
@@ -690,7 +696,7 @@ def main():
     ap.add_argument('--xa-mod', type=int, default=0, metavar='N',
                     help="the Xanadu modular houses' seed menu: items xa_mod_<wealth>#v for v < N (the pack's menu, tools/kit_pack.py mod_variants)")
     ap.add_argument('--mod-record', action='append', default=[], metavar='JSON',
-                    help="any kit's modular seed menu (core/modhouse/PROPOSALS.md P3): {global, files, n, defs: {key: {wealth, base, a, n?, opts?}}}")
+                    help="any kit's modular seed menu (core/modhouse/PROPOSALS.md P3): {global, files, n, fit? (true, or 'dropped': a dropped room does not fit either), rooms? (false: no interior, none written), defs: {key: {wealth, base, a, n?, opts?, seed?, cycle?, at?}}} (KMODHOUSE.menuEntry)")
     a = ap.parse_args()
     mod = None
     if a.xa_mod > 0:
@@ -711,6 +717,10 @@ def main():
         for rp_ in a.mod_record:
             with open(rp_, encoding='utf-8') as fh:
                 R = json.load(fh)
+            # the menu's entries are KMODHOUSE.menuEntry's (core/modhouse/30-modhouse-lot.js), after core/modhouse
+            if 'core/modhouse/30-modhouse-lot.js' not in R['files']:
+                i = R['files'].index('core/modhouse/10-core-modhouse.js') + 1 if 'core/modhouse/10-core-modhouse.js' in R['files'] else 0
+                R['files'] = R['files'][:i] + ['core/modhouse/30-modhouse-lot.js'] + R['files'][i:]
             R['files'] = [os.path.join(ROOT, *f.split('/')) for f in R['files']]
             mod['records'].append(R)
     with tempfile.TemporaryDirectory() as td:
