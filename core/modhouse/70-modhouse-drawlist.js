@@ -24,6 +24,9 @@
      beam {a, b, w, d}  (local x horizontal)   rod {a, b, r}
      pane {p: centre, n:[nx,nz], w, h}  door {p: sill centre, n, w, h, style, leaves, hinge}
      arch {p:[x,y0,z], ry, ow, oh, t, dep, ex}  disc {p, n, r, t}  quad {v:[a,b,c,d]}  tri {v:[a,b,c]}  light {p, amp, rad}
+     g    {g: a geometry of the pack's library (lib[g] = {v, n, i, vol, tris}), M: [12] the 3x4 matrix by rows}: a kit captured
+          through its sealed bundle (tools/modhouse/kit_capture.js) rather than drawn on this frame
+   An adapter may give record(H) -> {prims, doors, unsupported} in place of draw(F, H) (the captured kits do).
    Test: node core/modhouse/test-drawlist.js. (File: core/modhouse/70-modhouse-drawlist.js) */
 (function(){
  'use strict';
@@ -120,7 +123,12 @@
   case'door':return p.w*p.h*(p.m==='cloth'?.004:.06);
   case'arch':return(Math.PI/2*(p.ow+p.oh))*p.t*Math.max(.05,p.dep);
   case'disc':return Math.PI*p.r*p.r*p.t;
+  case'g':{const L=LIB[p.g],M=p.M;if(!L||!L.vol)return 0;   /* a library shape: its volume times the matrix's determinant */
+   return L.vol*Math.abs(M[0]*(M[5]*M[10]-M[6]*M[9])-M[1]*(M[4]*M[10]-M[6]*M[8])+M[2]*(M[4]*M[9]-M[5]*M[8]));}
   default:return 0;}}
+ /* the geometry library 'g' primitives name (a captured kit's: tools/modhouse/kit_capture.js), for the bill */
+ let LIB={};
+ function useLib(L){LIB=L||{};return LIB;}
  function bill(prims,goods){const G=goods||FAM,kg={},m3={};
   for(const p of prims){const g=G[p.m];if(!g)continue;const v=vol(p);if(!(v>0))continue;
    m3[p.m]=(m3[p.m]||0)+v;kg[g[0]]=(kg[g[0]]||0)+v*g[1];}
@@ -164,7 +172,7 @@
  /* ---------------------------------------------------------------- the pack */
  /* adapter: {kit, draw(F, H), shell?(H) -> {runs, match(prims) -> prims less the shell}, plan?(H) -> planned building | null,
     slotKind?(E, H, slot) -> the PARTS slot kind, styleAxes?(E, H) -> {axis: [values]}, goods?} */
- function drawHouse(E,H,A){const F=frame({hollow:true});A.draw(F,H);const rec=F.done();let runs=[],prims=rec.prims;
+ function drawHouse(E,H,A){let rec;if(A.record)rec=A.record(H);else{const F=frame({hollow:true});A.draw(F,H);rec=F.done();}let runs=[],prims=rec.prims;
   if(A.shell){const S=A.shell(H);runs=S.runs;prims=S.strip(prims);}
   let ix=null;if(A.plan){const B=A.plan(H);if(B)ix={prims:ixPrims(B,A.ixStyle&&A.ixStyle(H)),rooms:ixRooms(B),key:B.setItem&&B.setItem.key||null};}
   return{prims,runs,doors:rec.doors,unsupported:rec.unsupported,ix};}
@@ -205,6 +213,9 @@
    for(const pa of Object.keys(edited[a]))for(const pb of Object.keys(edited[b])){let N=H;
     for(const sl of sa)N=E.edit(N,{slot:sl,part:pa});for(const sl of sb)N=E.edit(N,{slot:sl,part:pb});
     if(E.validate(N).length)clash.push(a+'='+pa+' '+b+'='+pb);}}});
+  /* with no shell (a captured kit draws its walls as shapes), two edits that take away the same shape (a wall piece between two
+     windows, each cutting it its own way) cannot both apply: the second is refused */
+  if(!A.shell)overlapClash(out.alts,out.groups,clash);
   out.clash=clash;
   for(const s in own)out.own[s]=[...own[s]].sort((a,b)=>a-b);
   const axes=A.styleAxes?A.styleAxes(E,H):{};
@@ -221,7 +232,17 @@
     quick(()=>{for(const id of Object.keys(edited))for(const pa of Object.keys(edited[id])){let M=N;for(const sl of edited[id][pa])M=E.edit(M,{slot:sl,part:pa});
      if(E.validate(M).length)clash.push(id+'='+pa+' style:'+axis+'='+v);}});}
    if(Object.keys(vals).length)out.styleAlts[axis]=vals;}
+  if(!A.shell){const sa={};for(const ax in out.styleAlts)sa['style:'+ax]=out.styleAlts[ax];overlapClash(Object.assign({},out.alts,sa),out.groups,clash,true);}
   return out;}
+ function overlapClash(alts,groups,clash,styles){const have=new Set(clash),ids=Object.keys(alts).sort();
+  const sl=id=>groups[id]||(id.startsWith('style:')?[]:[id]);
+  for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){const a=ids[i],b=ids[j];
+   if(styles&&!a.startsWith('style:')&&!b.startsWith('style:'))continue;
+   const sa=sl(a),sb=sl(b);if(sa.some(x=>sb.indexOf(x)>=0))continue;
+   for(const pa of Object.keys(alts[a])){const D=new Set(alts[a][pa].del);if(!D.size)continue;
+    for(const pb of Object.keys(alts[b])){if(!alts[b][pb].del.some(x=>D.has(x)))continue;
+     const ka=a.startsWith('style:')?a+'='+pa:a+'='+pa,kb=b.startsWith('style:')?b+'='+pb:b+'='+pb;
+     const k=(a.startsWith('style:')&&!b.startsWith('style:'))?kb+' '+ka:ka+' '+kb;if(!have.has(k)){have.add(k);clash.push(k);}}}}}
  /* a shell run as the boxes Godot will build from it (for the bill and the tests) */
  function runPrims(runs){const out=[];for(const R of runs||[])out.push(...wallBoxes(R.a,R.b,R.y,R.h,R.t,R.ops,R.c,R.m,'shell'));return out;}
 
@@ -270,6 +291,6 @@
   runs.forEach(R=>R.ops.sort((a,b)=>a.u-b.u));
   return{prims,runs,ix,slots:slotsNow,stale:bad};}
 
- KMH.drawlist={version:1,frame,key,gkey,diff,recolour,bill,billDelta,FAM,vol,ixPrims,ixRooms,slabBoxes,wallBoxes,runPrims,pack,apply,drawHouse};
+ KMH.drawlist={version:1,useLib,frame,key,gkey,diff,recolour,bill,billDelta,FAM,vol,ixPrims,ixRooms,slabBoxes,wallBoxes,runPrims,pack,apply,drawHouse};
 })();
 if(typeof module!=='undefined')module.exports=(typeof KMODHOUSE!=='undefined'?KMODHOUSE:require('./10-core-modhouse.js')).drawlist;
