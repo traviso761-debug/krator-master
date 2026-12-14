@@ -83,9 +83,12 @@ const STORES := {
 	"library_hall": [["serving vat", 3, 300.0, 0.4]],
 	"wheel_hall": [["meal ark", 1, 120.0, 0.2]],
 	"vault_hall": [["meal ark", 1, 120.0, 0.2]],
-	"drill_hall": [["meal ark", 2, 120.0, 0.2]],
-	"gardens_hall": [["meal ark", 2, 120.0, 0.2]],
-	"orchard_hall": [["meal ark", 2, 120.0, 0.2]],
+	"drill_hall": [["meal ark", 3, 120.0, 0.2]],
+	"gardens_hall": [["meal ark", 4, 120.0, 0.2]],
+	"orchard_hall": [["meal ark", 4, 120.0, 0.2]],
+	# (the lay's paid food near their work: the owner's go-ahead, 2026-12-13, "lay food stalls")
+	"works_stall": [["stall chest", 3, 360.0, 0.6]],
+	"hostel_stall": [["stall chest", 3, 360.0, 0.6]],
 }
 ## the stores whose stock is held in the store furniture drawn in their rooms (the interiors' sacks, casks, jars, crates,
 ## bins, larders, vats, kegs, chests and baskets: the exporter's `containers`): their room is what those hold, and the
@@ -244,6 +247,8 @@ const DEPOT_DEFS := {
 	"drill_hall": {"name": "The drill ground's meal arks", "kind": "hall", "pos": Vector3(-52.0, -1.5, -30.0), "bay": Vector3(-52.0, -1.5, -30.0), "cap": 0.0},
 	"gardens_hall": {"name": "The gardens' meal arks", "kind": "hall", "pos": Vector3(148.0, -1.5, -22.0), "bay": Vector3(148.0, -1.5, -22.0), "cap": 0.0},
 	"orchard_hall": {"name": "The orchard's meal arks", "kind": "hall", "pos": Vector3(-152.0, -1.5, -22.0), "bay": Vector3(-152.0, -1.5, -22.0), "cap": 0.0},
+	"works_stall": {"name": "The tea stall by the workshops", "kind": "hall", "pos": Vector3(-136.0, -7.5, -126.0), "bay": Vector3(-136.0, -7.5, -126.0), "cap": 0.0},
+	"hostel_stall": {"name": "The pilgrims' hostel's tea stall", "kind": "hall", "pos": Vector3(84.0, -7.5, -178.0), "bay": Vector3(84.0, -7.5, -178.0), "cap": 0.0},
 	# Light, highly skilled artisanal craftsmanship (no heavy industry): clockwork, operative gear, & finicky mini-procrastinators
 	"restoration_halls": {"name": "Restoration Halls & Artisans' Bench", "kind": "artisan", "pos": Vector3(-118.0, -7.5, -112.0), "bay": Vector3(-106.0, -7.5, -116.0), "cap": 280.0,
 		"recipes": [
@@ -413,8 +418,8 @@ func _init_depots_and_stocks() -> void:
 	(depots["assembly_hall"]["stock"] as Dictionary)["lamp_oil"] = 30.0
 	(depots["assembly_hall"]["stock"] as Dictionary)["incense"] = 24.0
 	for hs: Array in [["assembly_hall", 250.0, 330.0], ["debate_hall", 150.0, 200.0], ["library_hall", 150.0, 200.0],
-			["wheel_hall", 20.0, 28.0], ["vault_hall", 20.0, 28.0], ["drill_hall", 40.0, 56.0], ["gardens_hall", 40.0, 56.0],
-			["orchard_hall", 40.0, 56.0]]:
+			["wheel_hall", 20.0, 28.0], ["vault_hall", 20.0, 28.0], ["drill_hall", 70.0, 98.0], ["gardens_hall", 40.0, 56.0],
+			["orchard_hall", 40.0, 56.0], ["works_stall", 40.0, 56.0], ["hostel_stall", 60.0, 84.0]]:
 		(depots[hs[0]]["stock"] as Dictionary)["tsampa"] = float(hs[1])
 		(depots[hs[0]]["stock"] as Dictionary)["butter_tea"] = float(hs[2])
 

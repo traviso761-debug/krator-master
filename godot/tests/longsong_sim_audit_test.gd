@@ -129,6 +129,9 @@ func _run() -> void:
 			if md != "away":
 				present[i] = int(present[i]) + 1
 				lived += 1
+				# (off the kora by the ring, the way in: a walk like any other)
+				if md == "kora" and p.has("kora_exit"):
+					md = "walk"
 				if md == "walk":
 					run_len[i] = int(run_len[i]) + 1
 					run_doing[i] = str(p.get("doing", "?"))
@@ -298,6 +301,7 @@ func _run() -> void:
 	print("  people: %d housed on %d berths, %d live in the valley; %d meals (%d short); %d porter trips; %.2f Talents wages; %d paths (%d failed); %d skips" % [
 		n - int(mt["housed_out"]), int(mt["beds_total"]), int(mt["housed_out"]), int(mt["meals"]), int(mt["meals_short"]), int(mt["porter_trips"]),
 		float(mt["wages_paid_t"]), int(mt["paths"]), int(mt["path_fail"]), int(mt["skips"])])
+	print("  short meals by why: %s" % str(mt.get("short_at", {})))
 	var emt: Dictionary = me.get("metrics")
 	print("  goods: %.0f meals served, %d caravan trades (%.0f kg unlanded), treasury %.2f T" % [float(emt["meals_served"]), int(emt["caravan_trades"]),
 		float(emt.get("caravan_unlanded_kg", 0.0)), float((me.get("money") as Dictionary)["treasury"])])

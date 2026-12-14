@@ -80,9 +80,15 @@ const HAULS := [["refectory", "refectory_hall", {"tsampa": 600.0, "butter_tea": 
 	["refectory", "library_hall", {"tsampa": 150.0, "butter_tea": 200.0}],
 	["refectory", "wheel_hall", {"tsampa": 20.0, "butter_tea": 28.0}],
 	["refectory", "vault_hall", {"tsampa": 20.0, "butter_tea": 28.0}],
-	["refectory", "drill_hall", {"tsampa": 40.0, "butter_tea": 56.0}],
-	["refectory", "gardens_hall", {"tsampa": 40.0, "butter_tea": 56.0}],
-	["refectory", "orchard_hall", {"tsampa": 40.0, "butter_tea": 56.0}]]
+	["refectory", "drill_hall", {"tsampa": 70.0, "butter_tea": 98.0}],
+	["refectory", "gardens_hall", {"tsampa": 90.0, "butter_tea": 126.0}],
+	["refectory", "orchard_hall", {"tsampa": 90.0, "butter_tea": 126.0}],
+	["refectory", "works_stall", {"tsampa": 90.0, "butter_tea": 126.0}],
+	["refectory", "hostel_stall", {"tsampa": 60.0, "butter_tea": 84.0}]]
+## the lay eat and pay at the tea houses, or at a stall near their work or lodging (the owner's go-ahead, 2026-12-13):
+## [the place, its store]; the fields' arks sell to the lay working there too
+const LAY_MESS := {"tea": "market", "works-stall": "works_stall", "hostel": "hostel_stall", "gardens": "gardens_hall",
+	"orchard": "orchard_hall"}
 ## food in the halls (the owner's ruling, 2026-12-13): a monastic eats in the hall his day is kept in, from its serving
 ## vats, not across the rock in the refectory: [the day's act, its place, the hall's store]
 const HALL_MESS := {"PRAY": ["assembly", "assembly_hall"], "DEBATE": ["debate", "debate_hall"], "STUDY_IN": ["library", "library_hall"],
@@ -186,6 +192,8 @@ func setup(p_monastery: RefCounted, p_people_root: Node3D, day: int = 0, hour: f
 	# the kitchens (the econ's refectory store in the ward): where the cooks work
 	places_by_id["kitchens"] = {"id": "kitchens", "x": 36.0, "y": -7.5, "z": -62.0, "spots": [[30, -58, -7.5], [33, -56, -7.5], [36, -56, -7.5], [39, -56, -7.5], [42, -58, -7.5], [33, -66, -7.5], [39, -66, -7.5], [36, -60, -7.5], [33, -60, -7.5], [39, -60, -7.5], [36, -64, -7.5], [33, -63, -7.5], [39, -63, -7.5]]}
 	place_node["kitchens"] = nearest_node(Vector3(36.0, -7.5, -62.0))
+	places_by_id["works-stall"] = {"id": "works-stall", "x": -136.0, "y": -7.5, "z": -126.0, "spots": [[-139, -123, -7.5], [-136, -122, -7.5], [-133, -123, -7.5], [-139, -129, -7.5], [-136, -130, -7.5], [-133, -129, -7.5], [-140, -126, -7.5], [-132, -126, -7.5]]}
+	place_node["works-stall"] = nearest_node(Vector3(-136.0, -7.5, -126.0))
 	for k in range(72):
 		var a := float(k) / 72.0 * TAU
 		_kora_nodes.append([a, nearest_node(_kora_at(a))])
@@ -672,6 +680,8 @@ func _goal_for(p: Dictionary, act: String) -> Array:
 		pid = "kitchens"
 	elif act == "EAT":
 		pid = _mess_for(p)
+	elif act == "TEA" and not (str(p["base_role"]) in MONASTIC):
+		pid = _lay_mess(p)
 	else:
 		pid = _place_for(p, act)
 	return _place_goal(p, pid, act, "place")
@@ -701,6 +711,47 @@ func _fed_today(p: Dictionary) -> bool:
 
 ## where a monastic eats: the refectory on the rock, or the ward's mess in the kitchens for one down in the ward
 ## or, for one whose day is kept in a hall (prayer, debate, the archives), that hall's vats while they hold a meal
+func _lay_mess(p: Dictionary) -> String:
+	var here := str(p["place_id"])
+	var at: Vector3 = p["page_pos"]
+	if str(p["mode"]) == "at" and LAY_MESS.has(here) and _stall_has(here):
+		return here
+	var best := "tea"
+	var bd := INF
+	# the nearest by the walk, not the crow: from the workshops the orchard and the works stall were 0.6 m apart as the
+	# crow flies, and the orchard is down the terraces (the artisans walked to it all evening and never ate)
+	var from := nearest_node(at)
+	for pl: String in LAY_MESS:
+		if not places_by_id.has(pl) or not _stall_has(pl):
+			continue
+		var q: Dictionary = places_by_id[pl]
+		var d := _walk_len(from, int(place_node.get(pl, -1)), at, Vector3(float(q["x"]), float(q["y"]), float(q["z"])))
+		if d < bd:
+			bd = d
+			best = pl
+	return best
+
+
+## the length of the walk between two walk-graph nodes (the crow's line if the graph has no way)
+func _walk_len(n0: int, n1: int, a: Vector3, b: Vector3) -> float:
+	if n0 < 0 or n1 < 0 or not astar.has_point(n0) or not astar.has_point(n1):
+		return a.distance_to(b)
+	var pts := astar.get_point_path(n0, n1)
+	if pts.is_empty():
+		return a.distance_to(b) * 4.0
+	var d := a.distance_to(pts[0]) + pts[pts.size() - 1].distance_to(b)
+	for i in range(1, pts.size()):
+		d += pts[i - 1].distance_to(pts[i])
+	return d
+
+
+func _stall_has(pl: String) -> bool:
+	if econ == null:
+		return pl == "tea"
+	var stk: Dictionary = ((econ.get("depots") as Dictionary)[str(LAY_MESS[pl])] as Dictionary)["stock"]
+	return float(stk.get("tsampa", 0.0)) >= float(Econ.MEAL["tsampa"])
+
+
 func _mess_for(p: Dictionary) -> String:
 	var hall := _day_hall(p)
 	if hall != "" and econ != null:
@@ -941,7 +992,7 @@ func _place_for(p: Dictionary, act: String) -> String:
 
 
 func _set_goal(p: Dictionary, g: Array, doing: String) -> void:
-	if doing in ["EAT", "MEAL"] and not (str(p["doing"]) in ["EAT", "MEAL"]):
+	if doing in ["EAT", "MEAL", "TEA"] and not (str(p["doing"]) in ["EAT", "MEAL", "TEA"]):
 		p["meal_set"] = now_min
 	p["doing"] = doing
 	if str(g[1]) != str(p.get("load_pid", "")):
@@ -963,6 +1014,24 @@ func _set_goal(p: Dictionary, g: Array, doing: String) -> void:
 	p["goal_node"] = int(g[3])
 	if str(p["mode"]) == "ride":
 		_release_cart(p)
+	# off the kora by the kora: a pilgrim far round the rock walks the ring (the shorter way) to the way in nearest where
+	# it goes, not over the rock (one ending the round on the far side climbed the rock for three hours to its supper)
+	if str(p["mode"]) == "kora" and str(g[0]) != "kora":
+		var tgt: Vector3 = g[2]
+		var ea := 0.0
+		var ed := INF
+		for kn: Variant in _kora_nodes:
+			var ka := float((kn as Array)[0])
+			var kd := _kora_at(ka).distance_to(tgt)
+			if kd < ed:
+				ed = kd
+				ea = ka
+		p["kora_exit"] = ea
+		p["need_path"] = false
+		p["path"] = PackedVector3Array()
+		p["pi"] = 0
+		return
+	p.erase("kora_exit")
 	p["mode"] = "walk"
 	p["need_path"] = true
 	p["path"] = PackedVector3Array()
@@ -977,13 +1046,15 @@ func _decide(p: Dictionary) -> void:
 	# a meal under way holds; so does the way to one, until fed (or MEAL_HOLD_MIN on)
 	if int(p["meal_until"]) > now_min:
 		return
-	if str(p["doing"]) in ["EAT", "MEAL"] and int(p["fed_min"]) < int(p.get("meal_set", now_min)) and now_min - int(p.get("meal_set", now_min)) < MEAL_HOLD_MIN:
+	# (the lay's tea is their meal: a pilgrim far round the kora when it falls keeps on to the stall past the hour, not to bed unfed)
+	var meal_walk := str(p["doing"]) in ["EAT", "MEAL"] or lay and str(p["doing"]) == "TEA"
+	if meal_walk and int(p["fed_min"]) < int(p.get("meal_set", now_min)) and now_min - int(p.get("meal_set", now_min)) < MEAL_HOLD_MIN:
 		return
 	# hunger: a person awake who has gone HUNGRY_H hours without goes to eat (a porter or carter mid-load finishes first)
 	var awake := not (act in SLEEP_ACTS) and act != "AWAY"
 	var busy := not (p["port"] as Dictionary).is_empty() or str(p["mode"]) == "ride" and _cart_busy(int(p["cart"]))
 	if awake and not busy and now_min - int(p["fed_min"]) >= int((HUNGRY_FED_H if _fed_today(p) else HUNGRY_H) * 60.0) and now_min - int(p["meal_try"]) >= 60 and not _meal_soon(p):
-		var mp := "tea" if lay else _mess_for(p)
+		var mp := _lay_mess(p) if lay else _mess_for(p)
 		_set_goal(p, _place_goal(p, mp, "MEAL", "meal"), "MEAL")
 		return
 	var job := str(p["job"])
@@ -1043,6 +1114,9 @@ func _hall_target(dst: String) -> Vector3:
 	for pl: String in HALL_STORE:
 		if str(HALL_STORE[pl]) == dst:
 			return node_pos[int(place_node[pl])]
+	for pl2: String in LAY_MESS:
+		if str(LAY_MESS[pl2]) == dst:
+			return node_pos[int(place_node[pl2])]
 	return node_pos[int(place_node["assembly"])]
 
 
@@ -1225,6 +1299,8 @@ func _tick() -> void:
 			walking += 1
 			_walk(p3)
 		elif md == "kora":
+			if p3.has("kora_exit"):
+				walking += 1
 			_kora_step(p3)
 		elif md == "wheel":
 			_wheel_step(p3)
@@ -1324,7 +1400,15 @@ func _arrive(p: Dictionary) -> void:
 
 
 func _kora_step(p: Dictionary) -> void:
-	var a := float(p.get("kora_a", 0.0)) + WALK_M_MIN / ((KORA_R.x + KORA_R.y) * 0.5)
+	var da := WALK_M_MIN / ((KORA_R.x + KORA_R.y) * 0.5)
+	var a := float(p.get("kora_a", 0.0)) + da
+	if p.has("kora_exit"):
+		# on the way off the ring (a walk like any other, counted so in step): the shorter way round to the way in, then in
+		var off := wrapf(float(p["kora_exit"]) - float(p.get("kora_a", 0.0)), -PI, PI)
+		if absf(off) <= da:
+			a = float(p["kora_exit"])
+		else:
+			a = float(p.get("kora_a", 0.0)) + signf(off) * da
 	p["kora_a"] = a
 	var v := _kora_at(a)
 	p["yaw"] = atan2(v.x - (p["page_pos"] as Vector3).x, v.z - (p["page_pos"] as Vector3).z)
@@ -1333,6 +1417,11 @@ func _kora_step(p: Dictionary) -> void:
 	# leaving the ring: from the node nearest where it walks now
 	var k := int(round(fposmod(a, TAU) / TAU * float(_kora_nodes.size()))) % _kora_nodes.size()
 	p["node"] = int(_kora_nodes[k][1])
+	if p.has("kora_exit") and is_equal_approx(a, float(p["kora_exit"])):
+		p.erase("kora_exit")
+		p["mode"] = "walk"
+		p["need_path"] = true
+		_path_queue.append(int(p["idx"]))
 
 
 func _wheel_step(p: Dictionary) -> void:
@@ -1369,12 +1458,20 @@ func _at(p: Dictionary) -> void:
 		# (at the tables: one waiting for a seat stands and waits)
 		if not place_seats.has(pid) or str(p["seat"]) != "":
 			_eat(p, "refectory_hall", false)
+	elif LAY_MESS.has(pid) and not (str(p["base_role"]) in MONASTIC) and (doing == "MEAL" or doing == "TEA" and now_min - int(p["fed_min"]) >= int(TEA_MEAL_AFTER_H * 60.0)):
+		_eat(p, str(LAY_MESS[pid]), true)   # (bought at the tea house or a stall)
 	elif HALL_STORE.has(pid) and pid != "refectory" and (doing == "EAT" or doing == "MEAL") and now_min - int(p["fed_min"]) >= FED_MIN:
 		_eat(p, str(HALL_STORE[pid]), false)   # (the hall's vats: eaten at his place in the hall)
 	elif pid == "kitchens" and (doing == "EAT" or doing == "MEAL") and now_min - int(p["fed_min"]) >= FED_MIN:
 		_eat(p, "refectory", false)   # (the ward's mess: the kitchens' own store)
-	elif pid == "tea" and (doing == "MEAL" or doing == "TEA" and now_min - int(p["fed_min"]) >= int(TEA_MEAL_AFTER_H * 60.0)):
-		_eat(p, "market", true)
+
+
+## a meal not had, and why: the store it was wanted from run dry, or no money to pay for it
+func _short_at(why: String) -> void:
+	metrics["meals_short"] = int(metrics["meals_short"]) + 1
+	var sa: Dictionary = metrics.get("short_at", {})
+	sa[why] = int(sa.get(why, 0)) + 1
+	metrics["short_at"] = sa
 
 
 func _eat(p: Dictionary, store: String, pays: bool) -> void:
@@ -1391,10 +1488,10 @@ func _eat(p: Dictionary, store: String, pays: bool) -> void:
 			t += float(Econ.MEAL[g]) * float(pr[g])
 		price = maxi(1, int(round(t * TEA_MARKUP * 100.0)))
 		if str(p["purse"]) == "" or int(km.call("balance", str(p["purse"]))) < price:
-			metrics["meals_short"] = int(metrics["meals_short"]) + 1
+			_short_at("no money")
 			return
 	if not bool(econ.call("serve_meal", store)):
-		metrics["meals_short"] = int(metrics["meals_short"]) + 1
+		_short_at(store)
 		return
 	if pays:
 		km.call("pay", str(p["purse"]), "till:longsong_tea", price, "a meal")
