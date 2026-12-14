@@ -42,7 +42,34 @@ const UPLOADS_PER_FRAME := 8         # chunks put in the tree a frame
 ## parent's flatter diagonal; .y its cell) and es_ground.gdshader moves it there across the outer band of its ring, by the
 ## camera's own distance (continuous as the eye moves): a ring's outer edge is the parent's surface, its inner edge its own
 var geomorph := false
-const FALLBACK_LV := 5               # the first level on the wide layer: quick to build, drawn under the slow rings until they land
+## THE SHORE BAND (opt-in: shore_band; the Xanadu sphere's, the owner, 2026-12-13, flying along Lake Erehwon by Sanles-Sī:
+## "shoreline/water level also moves up and down as you move the camera along the shore"). A ring past the first is drawn a
+## little low (level_drop: 0.12 m at 8 m cells to 15 m at 1024 m, so a coarse chunk left under a finer one hides), and the
+## geomorph carried each ring onto its own surface thinned, not its parent's as drawn (the drop, the rubble the 8 m level has
+## and the 16 m one has not, the wide layer under the 64 m level). On a gentle bank the waterline is a metre's error over the
+## slope: it slid tens of metres as the eye's distance carried a point from ring to ring, and jumped where a ring re-planned.
+## Now (1) the morph's target is the parent ring's surface as drawn (its drop, its own heights where its function differs,
+## its band and its fit), so a vertex's height runs on without a step from ring to ring; (2) within SHORE_B0 m of a lake's
+## level (fading out over SHORE_B1, wider for the deeper drops) no ring is dropped; (3) on the 8 m to 128 m rings the waterline
+## is fitted (_fit_wet): a vertex within SHORE_SNAP m of the level takes the true ground's side of it, and a wet vertex beside a
+## dry one is lowered so the edge crosses the level where the true ground (the 4 m level) does. The rings then draw the same
+## shoreline to within their cells, and the drift falls by half (tests/xanadu_shore_drift_test.gd measures it: before and after).
+## The fit costs the chunk build on a shore chunk (on the workers), not the draw. shore_smooth (off) would leave the 8 m and
+## 4 m rings' rubble out in the band too, but height_at and the colliders keep it, so the drawn ground would not be the walked.
+var shore_band := false
+var shore_smooth := false            # the band leaves the 4 m and 8 m levels' rubble out too
+var morph_parent := true             # the geomorph's target is the parent ring as drawn (false: its own surface thinned, the before)
+const SHORE_B0 := 2.0
+const SHORE_B1 := 4.0
+const SHORE_MARGIN := 640.0          # a lake's box grown by this: the chunks that may hold its shore
+const SHORE_FIT_LV := 5              # the rings whose waterline is fitted (_fit_wet): 8 m to 128 m (the 4 m one is the truth's
+                                     # own; past 128 m the tiles it reads are not kept)
+const SHORE_FIT_DEEP := 600.0        # the deepest a fit lowers a point (the caldera's walls drop hundreds of metres in a cell)
+const SHORE_SNAP := 3.0              # a point this near a level is read on the true ground and takes its side of the level
+const SHORE_FIT_STEPS := 7          # the bisection's halvings along an edge (to 1/128 of it)
+var _shore_lakes: Array = []         # [Rect2 (the box grown), level] (rebuilt on the main thread when the lakes change)
+var _shore_n := -1
+const FALLBACK_LV := 5              # the first level on the wide layer: quick to build, drawn under the slow rings until they land
 
 var idx: Dictionary = {}
 var terr_on := false                 # the bake wrote terrace weights (t_I_J_t.z), drawn as CUSTOM2.x
@@ -103,6 +130,153 @@ var ready_once := false              # every wanted chunk of the first update is
 
 static func chunk_m(lv: int) -> float:
 	return LEVEL_CELLS[lv] * CN
+
+
+## how far a ring's chunks stand under the ground (their node's y): a coarse chunk left drawn under a finer one hides under it
+static func level_drop(lv: int) -> float:
+	return -0.015 * LEVEL_CELLS[lv] if lv > 0 else 0.0
+
+
+## THE SHORE BAND's lakes: their boxes grown by SHORE_MARGIN and their levels (main thread, when the lakes change)
+func _shore_index() -> void:
+	if region_lakes.size() == _shore_n:
+		return
+	_shore_n = region_lakes.size()
+	var out: Array = []
+	for L_v: Variant in region_lakes:
+		var L: Dictionary = L_v
+		var b: Array = L["box"]
+		out.append([Rect2(float(b[0]) - SHORE_MARGIN, float(b[1]) - SHORE_MARGIN, float(b[2]) - float(b[0]) + 2.0 * SHORE_MARGIN,
+			float(b[3]) - float(b[1]) + 2.0 * SHORE_MARGIN), float(L["level"])])
+	_shore_lakes = out
+
+
+## the levels of the lakes whose shore may reach a box (scene frame)
+func _shore_levels(x0: float, z0: float, x1: float, z1: float) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	var box := Rect2(x0, z0, x1 - x0, z1 - z0)
+	var lst: Array = _shore_lakes
+	for e_v: Variant in lst:
+		var e: Array = e_v
+		if (e[0] as Rect2).intersects(box):
+			var lvl: float = e[1]
+			var dup := false
+			for q in out:
+				if absf(q - lvl) < 0.005:
+					dup = true
+					break
+			if not dup:
+				out.append(lvl)
+	return out
+
+
+## the shore band's weight at a height on level lv: 1 within SHORE_B0 of a level, easing to 0 over SHORE_B1 (or twice the
+## level's drop, so the drop eased back in never takes the ground under the water)
+func _shore_w(h: float, levels: PackedFloat32Array, lv: int) -> float:
+	var b1 := maxf(SHORE_B1, 2.0 * absf(level_drop(lv)))
+	var w := 0.0
+	for L in levels:
+		var d := absf(h - L)
+		if d < SHORE_B0 + b1:
+			w = maxf(w, 1.0 - smoothstep(SHORE_B0, SHORE_B0 + b1, d))
+	return w
+
+
+## THE WATERLINE FITTED: a ring's grid G (n x n points sp apart from gx0, gz0: the ground as drawn) with each point under a
+## lake's level that has a neighbour over it (its 8: the triangles' diagonals too) lowered or raised, under the level, so every
+## edge from a dry neighbour crosses the level where the true ground (level 0's, height_at) crosses it along that edge (by
+## bisection), the mean of what its edges ask. A coarse ring's straight edges across a curved bank or a quay's wall put the
+## waterline tens of metres off the fine ring's and the morph slid it as the eye moved; fitted, every ring's waterline lies on
+## the true one at its edges, and only ground under the water (where the lake hides it) is moved. Points are read once each
+func _fit_wet(G: PackedFloat32Array, n: int, gx0: float, gz0: float, sp: float, levels: PackedFloat32Array, lt: Variant) -> PackedFloat32Array:
+	var T := PackedFloat32Array()        # the true ground at the grid's points, read when first wanted
+	T.resize(n * n)
+	T.fill(NAN)
+	# first, a point near a level whose drawn ground is on the other side of it from the true (the coarse rings' heights are
+	# the bake's 16 m samples, without the 4 m ring's rubble and cuts) takes the true height, so the drawn wet and dry are the true
+	G = G.duplicate()
+	for L in levels:
+		for j in range(n):
+			for i in range(n):
+				var k := j * n + i
+				var h := G[k]
+				if is_nan(h) or absf(h - L) > SHORE_SNAP:
+					continue
+				if is_nan(T[k]):
+					T[k] = level_h(gx0 + i * sp, gz0 + j * sp, 0, lt)
+				if (T[k] > L) != (h > L):
+					G[k] = T[k]
+	var out := G.duplicate()
+	for L in levels:
+		for j in range(n):
+			for i in range(n):
+				var kb := j * n + i
+				var hb := G[kb]
+				if is_nan(hb) or hb >= L:
+					continue
+				var sum := 0.0
+				var cnt := 0
+				var wsum := 0.0
+				for dj in range(-1, 2):
+					var j2 := j + dj
+					if j2 < 0 or j2 >= n:
+						continue
+					for di in range(-1, 2):
+						var i2 := i + di
+						if (di == 0 and dj == 0) or i2 < 0 or i2 >= n:
+							continue
+						var ka := j2 * n + i2
+						var ha := G[ka]
+						if is_nan(ha) or ha <= L:
+							continue
+						var xa := gx0 + i2 * sp
+						var za := gz0 + j2 * sp
+						var xb := gx0 + i * sp
+						var zb := gz0 + j * sp
+						if is_nan(T[ka]):
+							T[ka] = level_h(xa, za, 0, lt)
+						if is_nan(T[kb]):
+							T[kb] = level_h(xb, zb, 0, lt)
+						if T[ka] <= L or T[kb] >= L:
+							continue              # the true ground does not cross here as the drawn does: left as it is
+						var lo := 0.0
+						var hi := 1.0
+						for _q in range(SHORE_FIT_STEPS):
+							var m := (lo + hi) * 0.5
+							if level_h(xa + (xb - xa) * m, za + (zb - za) * m, 0, lt) > L:
+								lo = m
+							else:
+								hi = m
+						# the depth under the level this edge asks of b: its crossing a's height over the level times (1 - t) / t
+						# along it. Weighted by how far a metre of depth moves the crossing (A len / (A + D)^2, squared: a
+						# Gauss-Newton step on the crossings' errors in metres), so a steep edge where depth barely matters
+						# does not pull the gentle one's crossing off
+						var ts := maxf((lo + hi) * 0.5, 0.04)
+						var A := ha - L
+						var D := A * (1.0 - ts) / ts
+						var el := sp * (1.4142135 if di != 0 and dj != 0 else 1.0)
+						var wq := A * el / ((A + D) * (A + D))
+						wq *= wq
+						sum += D * wq
+						cnt += 1
+						wsum += wq
+				if cnt > 0 and wsum > 0.0:
+					out[kb] = clampf(L - sum / wsum, L - SHORE_FIT_DEEP, L - 0.02)
+	return out
+
+
+## the 4 m and 8 m levels' ground at (x, z) without the rubble's octave (the 16 m level's at its own samples, where the
+## bicubic passes through them): the bake's bicubic, the settlements and the cuts of level lv. raw: the chunk's fast heights
+## (_heights_fast, the rubble in), k its index there, or empty
+func _smooth_at(x: float, z: float, lv: int, lt: Variant, use_sites: bool, raw: PackedFloat32Array, k: int) -> float:
+	var h: float
+	if not raw.is_empty():
+		h = raw[k] - detail(x + off.x, z + off.y)
+	else:
+		h = _tile_bicubic(x + off.x, z + off.y, lt)
+		if is_nan(h):
+			return level_h(x, z, lv, lt, use_sites)
+	return _carve_h(x, z, _site_mix(x, z, h, lv) if use_sites else h, lv)
 
 
 ## a settlement's grids as one chunk's worker reads them: its arrays referenced once (es_ground's height_at passes its
@@ -751,6 +925,8 @@ func _evict_tiles(cam: Vector3) -> void:
 
 
 func _plan(cam: Vector3) -> void:
+	if shore_band:
+		_shore_index()
 	var cp := Vector2(cam.x, cam.z)
 	_rings.clear()
 	for lv in range(LEVEL_CELLS.size()):
@@ -974,7 +1150,7 @@ func _drain_results() -> void:
 		mi.mesh = m
 		mi.material_override = mat_ground
 		var cm := chunk_m(lv)
-		mi.position = Vector3(float((c as Dictionary)["i"]) * cm, -0.015 * LEVEL_CELLS[lv] if lv > 0 else 0.0, float((c as Dictionary)["j"]) * cm)
+		mi.position = Vector3(float((c as Dictionary)["i"]) * cm, level_drop(lv), float((c as Dictionary)["j"]) * cm)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if lv <= 1 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(mi)
 		(c as Dictionary)["node"] = mi
@@ -1163,8 +1339,12 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 				break
 		if not ok_core:
 			H = PackedFloat32Array()
+	var h_core := not H.is_empty()        # a settlement's own heights: no rubble in them
+	var h_raw := PackedFloat32Array()     # the 4 m and 8 m levels' bake before the settlements and the cuts (the shore band's)
 	if H.is_empty() and cell <= 64.0:
 		H = _heights_fast(lv, x0, z0, lt)
+		if lv <= 1 and (geomorph or shore_band):
+			h_raw = H.duplicate()
 		if not H.is_empty() and sites_on:
 			for jj in range(-1, nx + 1):
 				var zs := z0 + jj * cell
@@ -1200,29 +1380,126 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 			for ii in range(-1, nx + 1):
 				H[ro + ii] = level_h(x0 + ii * cell, z, lv, lt, sites_on)
 	var nv := nx * nx
-	var MO := PackedFloat32Array()        # CUSTOM3 (geomorph): x the parent's surface less this one, y the cell
+	# the ground as drawn a vertex (F, on the bordered grid: its ring's drop in, so the chunk's node stands at level_drop), the
+	# shore band's (THE SHORE BAND, above) where a lake's level is near, and its waterline fitted (_fit_wet)
+	var drop_l := level_drop(lv)
+	var shl := _shore_levels(x0 - 2.0 * cell, z0 - 2.0 * cell, x0 + cm + 2.0 * cell, z0 + cm + 2.0 * cell) if shore_band else PackedFloat32Array()
+	var smooth_ok := lv <= 1 and not h_core and shore_smooth
+	var F := PackedFloat32Array()
+	F.resize(nb * nb)
+	for jj in range(-1, nx + 1):
+		var hr := (jj + 1) * nb + 1
+		for ii in range(-1, nx + 1):
+			var h := H[hr + ii]
+			var f := h + drop_l
+			if not shl.is_empty():
+				var w := _shore_w(h, shl, lv)
+				if w > 0.0:
+					if smooth_ok:
+						h += (_smooth_at(x0 + ii * cell, z0 + jj * cell, lv, lt, sites_on, h_raw, hr + ii) - h) * w
+					f = h + drop_l * (1.0 - w)
+			F[hr + ii] = f
+	if not shl.is_empty() and lv >= 1 and lv <= SHORE_FIT_LV:
+		F = _fit_wet(F, nb, x0 - cell, z0 - cell, cell, shl, lt)
+	var MO := PackedFloat32Array()        # CUSTOM3 (geomorph): x the parent's surface as drawn less this one's, y the cell
 	if geomorph:
 		MO.resize(nv * 4)
+		# the parent ring's ground as it draws it, at its own vertices (this chunk's even ones and one round it, for its fit):
+		# the same heights where its function is this one's (4 m to 8 m, 16 m to 64 m, the wide levels), its own where not (the
+		# 8 m level's rubble the 16 m one has not; the wide layer under the 64 m level), its drop, its shore band and its fit
+		var lp := mini(lv + 1, LEVEL_CELLS.size() - 1)
+		var drop_p := level_drop(lp)
+		var to_wide: bool = cell <= 64.0 and LEVEL_CELLS[lp] > 64.0
+		var np := (nx - 1) / 2 + 3
+		var PG := PackedFloat32Array()
+		PG.resize(np * np)
+		if not morph_parent:
+			# the morph before 2026-12-13 (tests/xanadu_shore_drift_test.gd's negative): onto this ring's own surface, thinned
+			for qj in range(1, np - 1):
+				for qi in range(1, np - 1):
+					PG[qj * np + qi] = F[((qj - 1) * 2 + 1) * nb + (qi - 1) * 2 + 1]
+		else:
+			# the lakes the parent's chunk reads (its own box, twice this one's: a lake this chunk's box misses can be in it,
+			# and its band and fit then differ from the parent's by up to hundreds of metres on the caldera's walls)
+			var cmp := 2.0 * cm
+			var px0 := floorf(x0 / cmp) * cmp
+			var pz0 := floorf(z0 / cmp) * cmp
+			var cellp := 2.0 * cell
+			var shp := _shore_levels(px0 - 2.0 * cellp, pz0 - 2.0 * cellp, px0 + cmp + 2.0 * cellp, pz0 + cmp + 2.0 * cellp) if shore_band and lp != lv else PackedFloat32Array()
+			var fit_p := not shp.is_empty() and lp >= 1 and lp <= SHORE_FIT_LV
+			var r32 := PackedFloat32Array([0.0])
+			var carve_p := lv == 1 and lp == 2 and _carve_box(px0 - cellp, pz0 - cellp, px0 + cmp + cellp, pz0 + cmp + cellp)
+			for qj in range(np):
+				var jj := (qj - 1) * 2
+				var z := z0 + jj * cell
+				for qi in range(np):
+					var ii := (qi - 1) * 2
+					var x := x0 + ii * cell
+					var inside := jj >= 0 and jj < nx and ii >= 0 and ii < nx
+					if not inside and not fit_p:
+						continue
+					var hp: float
+					var sm := NAN
+					if inside:
+						var hk := (jj + 1) * nb + ii + 1
+						hp = H[hk]
+						if to_wide:
+							hp = level_h(x, z, lp, lt, false)
+						elif lv == 1 and lp == 2:
+							# the 16 m level's own: the bake's samples, bilinear (the 8 m level's bicubic less its rubble passes
+							# through them only where the tiles' grid meets this chunk's even vertices), cut only where the
+							# parent's box meets a cut, as its chunk is
+							hp = _region_h(x + off.x, z + off.y, lp, lt)
+							if sites_on:
+								hp = _site_mix(x, z, hp, lp)
+							if carve_p:
+								hp = _carve_h(x, z, hp, lp)
+						if lp <= 1 and smooth_ok:
+							sm = _smooth_at(x, z, lp, lt, sites_on, h_raw, hk)
+					else:
+						hp = level_h(x, z, lp, lt, true)
+						if lp <= 1 and smooth_ok:
+							sm = _smooth_at(x, z, lp, lt, true, PackedFloat32Array(), 0)
+					# in 32 bits first, as the parent's chunk holds its heights (H): on an even slope its quads' diagonals tie,
+					# and a rounding apart splits a twisted quad the other way (0.18 m off at the 8 m step)
+					r32[0] = hp
+					hp = r32[0]
+					var fp := hp + drop_p
+					if not shp.is_empty():
+						var wp := _shore_w(hp, shp, lp)
+						if wp > 0.0:
+							if not is_nan(sm):
+								hp += (sm - hp) * wp
+							fp = hp + drop_p * (1.0 - wp)
+					PG[qj * np + qi] = fp
+			if fit_p:
+				PG = _fit_wet(PG, np, x0 - 2.0 * cell, z0 - 2.0 * cell, 2.0 * cell, shp, lt)
+		# the parent's vertices as its chunk stores them (its drop out, in 32 bits), so its diagonals are chosen on the same
+		# numbers (a near tie on a flat lake bed otherwise splits a quad the other way: 0.2 m off at the 64 m step)
+		var PV := PackedFloat32Array()
+		PV.resize(np * np)
+		for q in range(np * np):
+			PV[q] = PG[q] - drop_p
 		for jj in range(nx):
-			var hr := (jj + 1) * nb + 1
 			var oj := jj % 2 == 1
+			var qj := jj / 2 + 1
 			for ii in range(nx):
 				var oi := ii % 2 == 1
-				var h := H[hr + ii]
-				var hc := h
+				var qk := qj * np + ii / 2 + 1
+				var pc := PG[qk]
 				if oi and not oj:
-					hc = 0.5 * (H[hr + ii - 1] + H[hr + ii + 1])
+					pc = 0.5 * (PG[qk] + PG[qk + 1])
 				elif oj and not oi:
-					hc = 0.5 * (H[hr + ii - nb] + H[hr + ii + nb])
+					pc = 0.5 * (PG[qk] + PG[qk + np])
 				elif oi and oj:
-					var ha := H[hr + ii - nb - 1]
-					var hb := H[hr + ii - nb + 1]
-					var hcc := H[hr + ii + nb - 1]
-					var hd := H[hr + ii + nb + 1]
+					var pa := PG[qk]
+					var pb := PG[qk + 1]
+					var pcc := PG[qk + np]
+					var pd := PG[qk + np + 1]
 					# the parent's quad split as its chunk splits it (the flatter diagonal, below)
-					hc = 0.5 * (ha + hd) if absf(hb - hcc) > absf(ha - hd) else 0.5 * (hb + hcc)
+					pc = 0.5 * (pa + pd) if absf(PV[qk + 1] - PV[qk + np]) > absf(PV[qk] - PV[qk + np + 1]) else 0.5 * (pb + pcc)
 				var m4 := (jj * nx + ii) * 4
-				MO[m4] = hc - h
+				MO[m4] = pc - F[(jj + 1) * nb + ii + 1]
 				MO[m4 + 1] = cell
 	var V := PackedVector3Array()
 	var N := PackedVector3Array()
@@ -1264,7 +1541,7 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 		var wj := clampi(int(round((rz - w_z0) / wc_cell)), 0, wc_nz - 1)
 		for ii in range(nx):
 			var x := x0 + ii * cell
-			var h: float = H[hr + ii]
+			var h: float = F[hr + ii] - drop_l
 			var nrm := Vector3(H[hr + ii - 1] - H[hr + ii + 1], two, H[hr + ii - nb] - H[hr + ii + nb]).normalized()
 			var k := jj * nx + ii
 			V[k] = Vector3(x - x0, h, z - z0)
