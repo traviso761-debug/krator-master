@@ -3,7 +3,26 @@
 Travis, 2026-12-14: *"a different sort of bandit - a guerilla Lizardman detachment that preys on the gold trains of Xanadu.
 this group is sponsored by the Lizardmen and if destroyed, they will attempt to reform it within a month's time."*
 
-**Status: agreed, not built.** Travis, 2026-12-14: the Goldclaws, led by the Recurrent Interdictor; "agree with defaults otherwise" (section 9). The steps are section 8 (F0-F6).
+**Status: F0-F4 built (2026-12-14, Travis: "commence build"); F5 (Godot) and F6 (LORE.md) owed.** Travis, 2026-12-14: the
+Goldclaws, led by the Recurrent Interdictor; "agree with defaults otherwise" (section 9). The steps are section 8 (F0-F6).
+
+## 0. As built
+
+| Step | Where | Checks |
+|---|---|---|
+| F0 | `core/camp/52-camp-outlaw-hq.js`: `o.absent` (only cages, fence, tribute, mounts; fill `none` with its reason, never laid; rule `absent`), `o.castes` (rule `castes`), `o.vault` goods, `o.water`/`o.grain`, gold 19,300 kg/m3, stage `reforming`, `hazards.forge: false` (a cold forge, laid with the calm slots). Every other call unchanged | `test-camp-outlaw-hq.js` 30 pass; tents rebuilt, verified, baseline updated |
+| F1 | `core/camp/54-camp-detachment.js` (`KCAMP.detachment`, `KCAMP.DETACH`) | `test-camp-detachment.js` 18 pass (reform 21-30 days over 10,000 seeds) |
+| F2 | `kits/lizardmen/src/57f-lf-goldclaws.js`: lf-coil, lf-seat, lf-weighfloor, lf-granary, lf-mend, lf-perch, lf-gate, lf-haulrack, lf-larder, lf-cache, lf-blind (seeds 7431-7441); row "The Goldclaws (BF-13)" | `verify.py --assert` passes all but `life-records` (kits/fauna's bundle is an LFS pointer in the cloud container) |
+| F3 | `core/camp/outlaws/56-camp-goldclaws.js` (opt-in): `KCAMP.CULTURES.goldclaws` (12-30, the kit's own keys, no fire, no pen) and `KCAMP.goldclaws.hq` (the HQ from a detachment record: its castes, stage, hoard) | `core/camp/outlaws/test-camp-goldclaws.js` 12 pass (2,000 detachments, open and canyon) |
+| F4 | `core/region/55-region-detach.js` (opt-in `V.detachments`), `LZ_JOIN.valley(Px, {detachments})`, `LZ_JOIN.goldclaws(o)` | `core/region/tests/test-lz-goldclaws.js` 9 pass (110 days: 9 ambushes, 22.5 kg taken off the map, broken day 40, reformed day 66 on another site, books balance); `test-lz-join.js` unchanged |
+
+Differences from the plan: the census is 56-88 (the odd ranges below sum to that, not 61-91); the HQ's census is given by caste,
+so the contract's stage bands do not size it. The sub-camp row is `56-camp-goldclaws.js` and uses the kit's keys
+(`lc-hide`, `lf-blind`, `lf-cache`, `lf-haulrack`), not `lf_*` boxes. The two fall-back HQ sites (`gully-n` 947,1617 and
+`gully-s` 937,1629) are guesses, to be surveyed on the scale model. The bullion escort's strength (60 a train) is a guess.
+The sim strikes a train only past half way down (below sea level); a break from outside (the player, an army) is
+`H.detachBreak(id, day, cause, by)` or a scheduled `strikes` entry. Owed: F5 Godot (the kit's capture pack), F6 LORE.md,
+and the HQ drawn on its ground in a page (nothing lays `KCAMP.goldclaws.hq` out yet).
 The proposal doc for review: https://claude.ai/artifact/XsTt1q2zg26oyTsSEYpHXV. Every fact below marked *proposed* was this
 plan's invention (all agreed with the defaults); the rest is quoted from the files named.
 
@@ -132,7 +151,7 @@ filled `{fill: 'none', why}` when the faction's row says the role does not exist
 `castes` split for a non-human census. Stage gains the faction end state `reforming` (the contract allows a faction's
 own end state).
 
-**Census (*proposed*, odd counts):** 61-91 in all at `established` (contract band 60-120): the Interdictor 1, Bulwarks 5-7,
+**Census (odd counts):** 56-88 in all at `established` (contract band 60-120): the Interdictor 1, Bulwarks 5-7,
 Line warriors 33-51, Drovers 13-21, Makers 3-5, Tenders 1-3. `surge` (after reforms, section 5) to 111.
 
 **The sub-camp row**: `core/camp/outlaws/5x-camp-goldclaws.js`, `KCAMP.CULTURES.goldclaws` (keys `lf_*`, band 12-30,
