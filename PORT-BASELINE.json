@@ -1665,8 +1665,8 @@
    "sha256": "3c776d7eccbffc1e0b4f61b4d6def4fff4d00d9feb556a47bc992426918f807c"
   },
   "kits/dust-devils/dist/dust-devils.html": {
-   "bytes": 1720232,
-   "sha256": "36d8c30e4ebdad970a4db0dabd578effa8bb8781f96bc23200267abb4209cff4"
+   "bytes": 1721420,
+   "sha256": "a503940defa618068af6cf520080b35ba535650467d033d22d1e8cef1f7735f9"
   },
   "kits/dzagh-vardzi/dist/dzagh-vardzi-village.html": {
    "bytes": 1416215,
@@ -1727,6 +1727,10 @@
   "kits/hueru-kuran/dist/hueru-kuran.html": {
    "bytes": 1372239,
    "sha256": "07a25bcd75ee2151f3f2cffbaa0066ad46056a9dac08bc8988915a01872f8fdf"
+  },
+  "kits/hullfall/dist/hullfall.html": {
+   "bytes": 1825812,
+   "sha256": "e5302082a9c4d4159796f61284bcf2aeef64cad1aa00e1ae77f7b9c317674af9"
   },
   "kits/hush-kin/dist/hush-kin.html": {
    "bytes": 1482156,
