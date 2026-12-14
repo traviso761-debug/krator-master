@@ -121,8 +121,29 @@ def stem(r, tongue='dasri'):
     return w
 
 
-def wear(r):
-    return stem(r, 'dasri')
+NASAL = {'a': 'ą', 'e': 'ę', 'i': 'į', 'o': 'ǫ', 'u': 'ų'}
+
+
+def free(w):
+    """the Free Dasri dialect of Nomad Country (LORE.md 6.8, lore/PLAN-DASRI-SPLIT.md section 2): seven rules worn after the
+    Bowl's. 1 the emphatics turn ejective (ṣ ts', ṭ t', q k'); 2 ḥ is a plain h, dh is d (š stays, written sh on the tongues
+    page); 3 long vowels are written double; 4 a vowel before a final n is nasal (a long one doubled); 5 l before a consonant
+    or at the end is ł; 6 a final t is t'; 7 the Bowl's vowel before a cluster is dropped, but kept before j (Ijrays)."""
+    import re
+    if len(w) > 2 and w[0] == 'i' and w[1] not in 'aeiouyāīūj' and w[2] not in 'aeiouyāīū':
+        w = w[1:]                                                # istār > stār, iqrā > qrā (rule 7)
+    w = w.replace('ṣ', "ts'").replace('ṭ', "t'").replace('q', "k'").replace('ḥ', 'h').replace('dh', 'd')
+    w = w.replace('ā', 'aa').replace('ī', 'ii').replace('ū', 'uu')
+    w = re.sub(r"([aeiou])\1n$", lambda m: NASAL[m.group(1)] * 2, w)
+    w = re.sub(r"([aeiou])n$", lambda m: NASAL[m.group(1)], w)
+    w = re.sub(r"l(?=[^aeiouy']|$)", 'ł', w)
+    w = re.sub(r"t$", "t'", w)
+    return w
+
+
+def wear(r, dialect='bowl'):
+    w = stem(r, 'dasri')
+    return free(w) if dialect == 'free' else w
 
 
 TABLE = [
@@ -139,8 +160,18 @@ TABLE = [
     ('ha.ri', 'ḥarī', 'Harry, the demo'), ('ou.in', 'awin', 'Owen, the demo'), ('pOl', 'bawl', 'Paul, the demo'), ('ke.vin', 'kifin', 'Kevin, the demo'),
     ('sea.rU', 'ṣāra', 'Sarah, the demo'), ('greis', 'ijrays', 'Grace, the demo'), ('fii.\'ou.nU', 'fiyūna', 'Fiona, the demo'),
     ('ruuT', 'rūth', 'Ruth, the demo'), ('vii.rU', 'fīra', 'Vera, the demo'), ('geil', 'jayl', 'Gail, the demo'), ('houp', 'ḥūb', 'Hope, the demo'),
+    # Free Dasri (lore/PLAN-DASRI-SPLIT.md section 2, the proposal's table; Travis, 2026-12-14)
+    ('sUn', "ts'ą", 'sun, Free Dasri', {'dialect': 'free'}), ('wO.tR', "waat'ar", 'water, Free Dasri', {'dialect': 'free'}),
+    ('ka.mUl', "k'amał", 'camel, Free Dasri', {'dialect': 'free'}), ('tent', "t'ant'", 'tent, Free Dasri', {'dialect': 'free'}),
+    ('hed.man', 'hadmąą', 'headman, Free Dasri', {'dialect': 'free'}), ('kraa', "k'raa", 'crow, Free Dasri', {'dialect': 'free'}),
+    ('sOft', "ts'aaft'", 'soft, Free Dasri', {'dialect': 'free'}), ('brou.kUn', "bruuk'ą", 'broken, Free Dasri', {'dialect': 'free'}),
+    ('staar', 'staar', 'star, Free Dasri', {'dialect': 'free'}), ('greis', 'ijrays', 'Grace, Free Dasri (the vowel kept before j)', {'dialect': 'free'}),
+    ('pii.tR', "biit'ar", 'Peter, Free Dasri', {'dialect': 'free'}), ('dei.vid', 'daafid', 'David, Free Dasri', {'dialect': 'free'}),
 ]
 
 CANON = {}
 
-OUTPUTS = [{'culture': 'dasri', 'slot': 'given', 'source': 'given'}]
+VARIANTS = {'free': {'dialect': 'free'}}
+
+OUTPUTS = [{'culture': 'dasri', 'slot': 'given', 'source': 'given'},
+           {'culture': 'dasri_free', 'slot': 'given', 'source': 'given', 'variant': 'free'}]

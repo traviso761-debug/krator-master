@@ -467,6 +467,26 @@ The Screamers’ mental faculties are a bit warped, but they are not stupid. The
 - Faith: the **Shrine of the Deep Aquifer**, carved behind the falls. Worship at dawn and dusk.
 - The Khan (caravanserai), camel lines. Sign: **horns**.
 - **Language and script.** **Dasrī**: English gone Arabic (emphatics, ḥ, q, the article *al-* from *all*, plurals by vowel change generalised from *man/men*: *qamal*, *qumūl*). A cousin of the abyssals' Tabist (§6.9), mutually intelligible like Spanish and Italian, with regular differences (p > b, v > f, g > j; th and dh kept). Heavily Yuni-influenced: Yuni loans for trade, oil and rank (*sarfū* from Yuni *servo*); outsiders' *Emir* for Yuni's ruler is the Dasrī form. Letters learned at Yuni, written as a joined caravan hand told apart by dots, short vowels unwritten. `lore/tongues-of-krator.html` [the owner, Oct 2026]
+- **Two Dasri peoples: the Bowl and the Free** [the owner, 2026-12-14; `lore/PLAN-DASRI-SPLIT.md`].
+  - **The Bowl Dasri** keep the Arab register: the Jabal Sheikhdom and the Train of Jabal, Mantis's Dasri, Solta, Kolli,
+    Arfwai, Ṣalṭ al-Bān, and the Izani-Dasri oases on the Empire's highways (Esper, Riceford, Wagonhold, Mulberry) and
+    Windrock. Tower towns, walled oases, salt works and copper mezcal stills; names on the father (*Dāfid ṣan Bīṭar
+    ar-Rāydar*).
+  - **The Free Dasri** of Nomad Country (Shade, Furrow, Cline, Starfall, Horsewell, Saltcross, the wadi camps and the
+    summer valleys) lean Apache: camps of related households under a war leader followed by reputation, brush wickiups
+    and shades beside the black tent, horse strings as well as camels, agave roasted in pits, and two kinds of riding kept
+    apart, *the taking* (beasts and goods, killing no one if it can be helped) and *the paying back* (a blood raid after a
+    death). A child has a given name; an adult earns a deed-name; a person is placed by the mother's group.
+  - **Free Dasri speech** is a dialect of Dasrī, about as near the Bowl's as Scots is to English: the emphatics are
+    ejectives (*ṣ* ts', *ṭ* t', *q* k'), *ḥ* is a plain h, long vowels are written double, a vowel before a final n is
+    nasal, l before a consonant or at the end is ł, a final t is t', and the Bowl's vowel before a cluster is dropped
+    (camel *qamal* > *k'amał*, crow *iqrā* > *k'raa*). The ejectives, nasals and ł came from centuries of meeting the Beast
+    Riders (Tł'aai) at Shade and their lake.
+  - Each thinks little of the other: the Free call the Bowl folk *Ts'aaft'í*, the soft ones, who pay for water and sleep
+    behind walls; the Bowl calls the north *al-Wayldī*, the wild, and the Train pays some bands grass-silver to leave its
+    caravans alone. The map's Nomad Country names were written by the Train's factors and stay in Bowl form.
+  - The first Free band in the game is BF-12, **the Dust-Devils** (`kits/dust-devils`), raiding the Empire's highway
+    oases between Verge and Eidolon.
 
 ### 6.9 The abyssal people and the Geomancers (eastern Abyss; Locus; Yuni)
 

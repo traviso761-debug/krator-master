@@ -62,3 +62,32 @@ with its test (wickiups, black tents, corrals, `ds_vil` store-houses; foci `ranc
 Free villages as rows with their sites; **V2** the four highway villages as Izani-Dasri rows (new pieces: paddies, silk
 shed, mulberry grove, stud); **V3** names on the model (`tools/scale-model`, pins renamed, types kept) and each village's
 raid state from the Dust-Devils' sim.
+
+### 4a. W9 Hullfall: the Station's crater (Travis, 2026-12-14: "a village that's built in an impact crater where a segment of the orbiting Station fell to earth; curved hull plates form overhangs under which a thriving scrap industry village works")
+
+Proposed; the doc's questions 26-31 carry the defaults.
+
+- **What fell.** The Station (LORE.md, "The station": a torus 24 km across, tube 1.4 km, a sector torn out and its wreckage
+  trailing it) shed one piece of that trail: about 600 m of tube, its skin and frames. It came down about three centuries
+  ago (the Dasri call it *the Tooth*, the piece the Broken Wheel lost) and dug a crater about 1.8 km across.
+- **Where.** Pin **W9 px 1204,901** on the 5.1 model: a sharp pit already in the heightfield, floor about 1,261 m against
+  1,400-1,460 m round it, 125 mm of rain, between Saltcross (W3, 1243,844) and Riceford (W4, 1184,935), about 75 km from each.
+  The crater is cut into it as a `core/terrain` carve patch at build time; the pit's floor reaches the water table (one deep well and a seep).
+- **The village.** Hullfall (English; Bowl Dasri *Ḥalfawl*, Free *Hałfawł*), about 700 people and mixed: Bowl Dasri smith
+  families who own the cutting rights, Free Dasri haulers and plate-runners, an Izani buyers' house. The hull's plates, the
+  tube's own curve (radius 700 m) bent harder by the impact, lean off the crater wall as overhangs 20-60 m deep; the shops,
+  forges and houses stand in their shade, and the plate is the roof. The crater floor is the slag yard, the cutting ground
+  and the market.
+- **The trade.** Hull plate is hard and does not rust. It is cut with heat and saltpeter-fed charcoal (from Starfall, W1),
+  split, beaten and drawn: roofing sheet sold across the desert, wire, blades and arrowheads, shield faces, rivets, the
+  bracing of wells. Caravans come in empty and go out heavy (the cargo rule: every load is plate by mass on a real bed).
+- **The Dust-Devils.** Hullfall sells them blades and arrowheads and is never raided: their arms come from here.
+  The Bowl calls it a scandal; Hullfall calls it peace.
+- **A hook.** One compartment of the segment lies sealed under the crater's north wall. The smiths have never opened it
+  and say why in different ways.
+
+Build (step **V4**, after PR 44, the Tin-Skulls, lands): no new engine. The curved plate, the vault and the wreckage field
+come from `kits/tin-skulls` read in place (`40-ts-kit.js` plates and vaults, the crash record's way of placing every part
+once, `TSMOD` shanties as the poorest houses) with the Station's numbers as data in a new record `HLFIX` (prefix `hlf_`;
+`hf` is taken by the Hook fleet's furniture); a `KHAMLET` row `dasri_scrap` (focus `salvage`) for the village; every
+wreck piece watched by `core/ruins`; the doors real leaves or hides, never voids.
