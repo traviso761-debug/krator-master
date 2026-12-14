@@ -2324,6 +2324,10 @@
    "bytes": 9958123,
    "sha256": "4594867fa3a92c85842b1a9c5a22c9f0ec69e54a0f0e7fcc1fe630347b7563b8"
   },
+  "settlements/jimjam/dist/jimjam-modular.html": {
+   "bytes": 1532750,
+   "sha256": "462c242046a2096acf31fe5b235630cb633fea1824976a8d5b40cb24ab98970d"
+  },
   "settlements/jimjam/dist/jimjam.html": {
    "bytes": 8037732,
    "sha256": "3408d26ba7ccb8867e274841eeda91763c79602aef1506a5878a980044c0b135"

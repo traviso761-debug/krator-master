@@ -1,8 +1,13 @@
 # Jimjam modular houses (JJMOD): the plan (2026-12-14)
 
-**Status: proposed, nothing built.** The proposal with open questions is the owner's doc
-"Jimjam modular houses (JJMOD): proposal" (https://claude.ai/artifact/Ss8i6VVg2mWBoRC9zQevHn). Steps start once the
-owner answers or accepts the defaults (section 6).
+**Status (2026-12-14): J0-J3 built** (the owner took every default in section 6, then "go ahead and commence builds").
+The proposal is the owner's doc "Jimjam modular houses (JJMOD): proposal" (https://claude.ai/artifact/Ss8i6VVg2mWBoRC9zQevHn).
+The page is `dist/jimjam-modular.html` (`python3 tools/build.py settlements/jimjam --modular`): 43 houses in nine rows, every
+house hollow and furnished, `verify.py --assert --interiors` and the as-built (`asbuilt/modular/REVIEW.md`) clean.
+
+**One change from the plan below:** the drawer is not on the kit sheet's JJ helpers (`src/61-jj-helpers.js`). The kit sheet
+has no hollow walls, door cuts or furnishing, so the page is on the Iziz Vernacular's sheet contract instead (as Dilihan's
+modular and frontier pages are), with Jimjam's own texture pack bound onto it (`modular.py`).
 
 JJMOD is a spec on `core/modhouse` (`KMODHOUSE.create`) for the ordinary houses of Jimjam, the brick city of 50,000 on
 the Great Trough Lake (`PLAN.md` section 2), and its hanḍu farm belt (zone 6). The 18 fixed houses on the kit sheet
@@ -23,7 +28,8 @@ the Great Trough Lake (`PLAN.md` section 2), and its hanḍu farm belt (zone 6).
 |---|---|
 | `extra/88p-jj-mod-record.js` | JJMOD: parts, menus, frames, styles, rules, interior (`[G data]`) |
 | `extra/88q-jj-mod-plan.js` | planner: lots, rooms, stairs, party walls (`[G data]`) |
-| `extra/88r-jj-mod-draw.js` | drawer on `src/61-jj-helpers.js` and `60-jj-mat.js` |
+| `extra/88r-jj-mod-draw.js` | drawer on the Iziz Vernacular's helpers (hollow `vnBody`, `vnDoor`, `vnWin`), Jimjam's packed sets |
+| `modular.py`, `modular_verify.py`, `targets/modular/` | the page (`build.py --modular` hands over to `modular.py`) and its checks (`verify.py` hands a jimjam-modular page to `modular_verify.py`) |
 | `tests/test-jj-mod.js` | record tests on `tools/ktest.js` |
 | `dist/jimjam-modular.html` | `python3 tools/build.py settlements/jimjam --modular` |
 
@@ -59,11 +65,11 @@ chained to `order`, `iziz`, `generic`. Roof terraces furnished for sleeping. Doo
 
 ## 5. Steps
 
-1. **J0** the record and its tests; `tools/fragment_needs.json`; a row in `core/modhouse/README.md`.
-2. **J1** planner, drawer, the page (a seeded street per ward, seed controls); `verify.py --assert`; Jimjam's and
+1. **J0** (done) the record and its tests; `tools/fragment_needs.json`; a row in `core/modhouse/README.md`.
+2. **J1** (done) planner, drawer, the page (a seeded street per ward, seed controls); `verify.py --assert`; Jimjam's and
    Dilihan's other pages byte-identical.
-3. **J2** interiors, doors, as-built.
-4. **J3** trades, the `strand`, `kiln` and `handu` frames, `fired`, the worn state.
+3. **J2** (done) interiors, doors, as-built.
+4. **J3** (done) trades, the `strand`, `kiln` and `handu` frames, `fired`, the worn state.
 5. **J4** a core/hamlet row `jimjam_handu`; JJMOD as a core/city infill class for the city build (`PLAN.md` 4.1).
 
 ## 6. Open questions (defaults in brackets)

@@ -1,0 +1,9058 @@
+{
+"page": "settlements/jimjam/dist/jimjam-modular.html",
+"adapter": "jimjam-modular",
+"index": {
+"meshes": 39,
+"leaves": 1,
+"tris": 157540,
+"cap": 157540,
+"arch": 157540,
+"shell": 0,
+"ground": 0,
+"cells": 94128,
+"items": 424032,
+"ms": 76
+},
+"findings": [
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -43.13,
+"y": 1.3,
+"z": -12.88,
+"text": "the outer architecture stands inside the room: 53.03 m² of faces at about y 1.3 (kit vWood in ? 53.03 m²)",
+"room": "iziz.jj_mod_poor.0.jj_mod_poor@2090397720.chawl.4.main:main.jj_cottage2",
+"unit": "iziz.jj_mod_poor.0.jj_mod_poor@2090397720.chawl.4.main",
+"plane": 0.3,
+"code": "H1",
+"sheet": "iziz.jj_mod_poor.0.jj_mod_poor@2090397720.chawl.4.main/00-y0_3.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -43.63,
+"y": 4.3,
+"z": -8.12,
+"text": "the outer architecture stands inside the room: 53.03 m² of faces at about y 4.3 (kit vWood in ? 53.03 m²)",
+"room": "iziz.jj_mod_poor.0.jj_mod_poor@2090397720.chawl.4.main:main.jj_cottage4",
+"unit": "iziz.jj_mod_poor.0.jj_mod_poor@2090397720.chawl.4.main",
+"plane": 3.3,
+"code": "H1",
+"sheet": "iziz.jj_mod_poor.0.jj_mod_poor@2090397720.chawl.4.main/01-y3_3.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -43.63,
+"y": 7.3,
+"z": -12.88,
+"text": "the outer architecture stands inside the room: 53.03 m² of faces at about y 7.3 (kit vWood in ? 53.03 m²)",
+"room": "iziz.jj_mod_poor.0.jj_mod_poor@2090397720.chawl.4.main:main.jj_cottage6",
+"unit": "iziz.jj_mod_poor.0.jj_mod_poor@2090397720.chawl.4.main",
+"plane": 6.3,
+"code": "H1",
+"sheet": "iziz.jj_mod_poor.0.jj_mod_poor@2090397720.chawl.4.main/02-y6_3.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -18.13,
+"y": 1.3,
+"z": -12.96,
+"text": "the outer architecture stands inside the room: 53.03 m² of faces at about y 1.3 (kit vWood in ? 53.03 m²)",
+"room": "iziz.jj_mod_poor.1.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage",
+"unit": "iziz.jj_mod_poor.1.jj_mod_poor@3700522871.chawl.3.main",
+"plane": 0.3,
+"code": "H1",
+"sheet": "iziz.jj_mod_poor.1.jj_mod_poor@3700522871.chawl.3.main/00-y0_3.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.3,
+"text": "the way out iziz.jj_mod_poor.1.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage2>out#2 (\"outside\") comes out in enclosed space no room claims (under kit jjm_box_jjmDeep in ?, 0.66 m up)",
+"x": -14.5,
+"z": -7.455,
+"id": "iziz.jj_mod_poor.1.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage2>out#2",
+"to": "outside",
+"room": "iziz.jj_mod_poor.1.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage2",
+"unit": "iziz.jj_mod_poor.1.jj_mod_poor@3700522871.chawl.3.main",
+"plane": 0.3,
+"code": "D1",
+"sheet": "iziz.jj_mod_poor.1.jj_mod_poor@3700522871.chawl.3.main/00-y0_3.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.3,
+"text": "the way out iziz.jj_mod_poor.1.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage3>out#1 (\"outside\") comes out in enclosed space no room claims (under kit jjm_box_jjmDeep in ?, 0.66 m up)",
+"x": -8.5,
+"z": -7.455,
+"id": "iziz.jj_mod_poor.1.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage3>out#1",
+"to": "outside",
+"room": "iziz.jj_mod_poor.1.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage3",
+"unit": "iziz.jj_mod_poor.1.jj_mod_poor@3700522871.chawl.3.main",
+"plane": 0.3,
+"code": "D2",
+"sheet": "iziz.jj_mod_poor.1.jj_mod_poor@3700522871.chawl.3.main/00-y0_3.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -22.54,
+"y": 4.3,
+"z": -10.95,
+"text": "the outer architecture stands inside the room: 53.03 m² of faces at about y 4.3 (kit vWood in ? 53.03 m²)",
+"room": "iziz.jj_mod_poor.1.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage4",
+"unit": "iziz.jj_mod_poor.1.jj_mod_poor@3700522871.chawl.3.main",
+"plane": 3.3,
+"code": "H1",
+"sheet": "iziz.jj_mod_poor.1.jj_mod_poor@3700522871.chawl.3.main/01-y3_3.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 14.87,
+"y": 1.3,
+"z": -12.79,
+"text": "the outer architecture stands inside the room: 53.03 m² of faces at about y 1.3 (kit vWood in ? 53.03 m²)",
+"room": "iziz.jj_mod_poor.2.jj_mod_poor@3460897909.chawl.4.main:main.jj_cottage2",
+"unit": "iziz.jj_mod_poor.2.jj_mod_poor@3460897909.chawl.4.main",
+"plane": 0.3,
+"code": "H1",
+"sheet": "iziz.jj_mod_poor.2.jj_mod_poor@3460897909.chawl.4.main/00-y0_3.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 14.87,
+"y": 4.3,
+"z": -8.21,
+"text": "the outer architecture stands inside the room: 53.03 m² of faces at about y 4.3 (kit vWood in ? 53.03 m²)",
+"room": "iziz.jj_mod_poor.2.jj_mod_poor@3460897909.chawl.4.main:main.jj_cottage4",
+"unit": "iziz.jj_mod_poor.2.jj_mod_poor@3460897909.chawl.4.main",
+"plane": 3.3,
+"code": "H1",
+"sheet": "iziz.jj_mod_poor.2.jj_mod_poor@3460897909.chawl.4.main/01-y3_3.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 14.62,
+"y": 7.3,
+"z": -12.79,
+"text": "the outer architecture stands inside the room: 53.03 m² of faces at about y 7.3 (kit vWood in ? 53.03 m²)",
+"room": "iziz.jj_mod_poor.2.jj_mod_poor@3460897909.chawl.4.main:main.jj_cottage6",
+"unit": "iziz.jj_mod_poor.2.jj_mod_poor@3460897909.chawl.4.main",
+"plane": 6.3,
+"code": "H1",
+"sheet": "iziz.jj_mod_poor.2.jj_mod_poor@3460897909.chawl.4.main/02-y6_3.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 40.87,
+"y": 1.3,
+"z": -13.04,
+"text": "the outer architecture stands inside the room: 53.03 m² of faces at about y 1.3 (kit vWood in ? 53.03 m²)",
+"room": "iziz.jj_mod_poor.3.jj_mod_poor@2861129400.chawl.3.main:main.jj_cottage",
+"unit": "iziz.jj_mod_poor.3.jj_mod_poor@2861129400.chawl.3.main",
+"plane": 0.3,
+"code": "H1",
+"sheet": "iziz.jj_mod_poor.3.jj_mod_poor@2861129400.chawl.3.main/00-y0_3.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 40.37,
+"y": 4.3,
+"z": -7.96,
+"text": "the outer architecture stands inside the room: 53.03 m² of faces at about y 4.3 (kit vWood in ? 53.03 m²)",
+"room": "iziz.jj_mod_poor.3.jj_mod_poor@2861129400.chawl.3.main:main.jj_cottage4",
+"unit": "iziz.jj_mod_poor.3.jj_mod_poor@2861129400.chawl.3.main",
+"plane": 3.3,
+"code": "H1",
+"sheet": "iziz.jj_mod_poor.3.jj_mod_poor@2861129400.chawl.3.main/01-y3_3.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -43.5,
+"y": 3.3,
+"z": -58.2,
+"text": "drawn ceiling at 4.59 (kit jjm_vault_jjmPlaster in ?), the record's top at 3.3 (+1.29 m, the space over the record no room claims)",
+"room": "iziz.jj_mod_poor.4.jj_mod_poor@2090397720.yard.1.main:main.jj_cottage",
+"unit": "iziz.jj_mod_poor.4.jj_mod_poor@2090397720.yard.1.main",
+"plane": 0.3,
+"code": "H1",
+"sheet": "iziz.jj_mod_poor.4.jj_mod_poor@2090397720.yard.1.main/00-y0_3.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.3,
+"text": "the way out iziz.jj_mod_poor.4.jj_mod_poor@2090397720.yard.1.main:main.jj_cottage>out (\"outside\") comes out in enclosed space no room claims (under kit jjm_box_jjmDeep in ?, 0.66 m up)",
+"x": -43.5,
+"z": -56.395,
+"id": "iziz.jj_mod_poor.4.jj_mod_poor@2090397720.yard.1.main:main.jj_cottage>out",
+"to": "outside",
+"room": "iziz.jj_mod_poor.4.jj_mod_poor@2090397720.yard.1.main:main.jj_cottage",
+"unit": "iziz.jj_mod_poor.4.jj_mod_poor@2090397720.yard.1.main",
+"plane": 0.3,
+"code": "D1",
+"sheet": "iziz.jj_mod_poor.4.jj_mod_poor@2090397720.yard.1.main/00-y0_3.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -14.5,
+"y": 3.3,
+"z": -58.2,
+"text": "drawn ceiling at 4.65 (kit jjm_vault_jjmPlaster in ?), the record's top at 3.3 (+1.35 m, the space over the record no room claims)",
+"room": "iziz.jj_mod_poor.5.jj_mod_poor@3700522871.yard.1.main:main.jj_cottage",
+"unit": "iziz.jj_mod_poor.5.jj_mod_poor@3700522871.yard.1.main",
+"plane": 0.3,
+"code": "H1",
+"sheet": "iziz.jj_mod_poor.5.jj_mod_poor@3700522871.yard.1.main/00-y0_3.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.3,
+"text": "the way out iziz.jj_mod_poor.5.jj_mod_poor@3700522871.yard.1.main:main.jj_cottage>out (\"outside\") comes out in enclosed space no room claims (under kit jjm_box_jjmDeep in ?, 0.66 m up)",
+"x": -14.5,
+"z": -56.3,
+"id": "iziz.jj_mod_poor.5.jj_mod_poor@3700522871.yard.1.main:main.jj_cottage>out",
+"to": "outside",
+"room": "iziz.jj_mod_poor.5.jj_mod_poor@3700522871.yard.1.main:main.jj_cottage",
+"unit": "iziz.jj_mod_poor.5.jj_mod_poor@3700522871.yard.1.main",
+"plane": 0.3,
+"code": "D1",
+"sheet": "iziz.jj_mod_poor.5.jj_mod_poor@3700522871.yard.1.main/00-y0_3.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 14.5,
+"y": 3.3,
+"z": -58.2,
+"text": "drawn ceiling at 4.53 (kit jjm_vault_jjmBrick in ?), the record's top at 3.3 (+1.23 m, the space over the record no room claims)",
+"room": "iziz.jj_mod_poor.6.jj_mod_poor@3460897909.yard.1.main:main.jj_cottage",
+"unit": "iziz.jj_mod_poor.6.jj_mod_poor@3460897909.yard.1.main",
+"plane": 0.3,
+"code": "H1",
+"sheet": "iziz.jj_mod_poor.6.jj_mod_poor@3460897909.yard.1.main/00-y0_3.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 43.5,
+"y": 3.3,
+"z": -58.2,
+"text": "drawn ceiling at 4.7 (kit jjm_vault_jjmClinker in ?), the record's top at 3.3 (+1.4 m, the space over the record no room claims)",
+"room": "iziz.jj_mod_poor.7.jj_mod_poor@2861129400.yard.1.main:main.jj_cottage",
+"unit": "iziz.jj_mod_poor.7.jj_mod_poor@2861129400.yard.1.main",
+"plane": 0.3,
+"code": "H1",
+"sheet": "iziz.jj_mod_poor.7.jj_mod_poor@2861129400.yard.1.main/00-y0_3.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.3,
+"text": "the way out iziz.jj_mod_poor.7.jj_mod_poor@2861129400.yard.1.main:main.jj_cottage>out (\"outside\") comes out in enclosed space no room claims (under kit jjm_box_jjmLime in ?, 0.66 m up)",
+"x": 43.5,
+"z": -56.2,
+"id": "iziz.jj_mod_poor.7.jj_mod_poor@2861129400.yard.1.main:main.jj_cottage>out",
+"to": "outside",
+"room": "iziz.jj_mod_poor.7.jj_mod_poor@2861129400.yard.1.main:main.jj_cottage",
+"unit": "iziz.jj_mod_poor.7.jj_mod_poor@2861129400.yard.1.main",
+"plane": 0.3,
+"code": "D1",
+"sheet": "iziz.jj_mod_poor.7.jj_mod_poor@2861129400.yard.1.main/00-y0_3.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -67.83,
+"y": 1.57,
+"z": -105.27,
+"text": "the outer architecture stands inside the room: 60.25 m² of faces at about y 1.57 (kit vWood in ? 60.25 m²)",
+"room": "iziz.jj_mod_middle.8.jj_mod_middle@2468647962.shophouse.3.main:main.jj_shop",
+"unit": "iziz.jj_mod_middle.8.jj_mod_middle@2468647962.shophouse.3.main",
+"plane": 0.5,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.8.jj_mod_middle@2468647962.shophouse.3.main/00-y0_5.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -67.25,
+"y": 3.7,
+"z": -104.43,
+"unit": "iziz.jj_mod_middle.8.jj_mod_middle@2468647962.shophouse.3.main",
+"plane": 3.7,
+"text": "about 6 m² enclosed and claimed by no room (x -67.8..-66.8, z -107.4..-101.4); under kit vWood in ? 1.4 m over the probe, over kit vWood in ? 1.5 m under it; beside iziz.jj_mod_middle.8.jj_mod_middle@2468647962.shophouse.3.main:main.jj_living, iziz.jj_mod_middle.8.jj_mod_middle@2468647962.shophouse.3.main:main.kitchen",
+"code": "U1",
+"sheet": "iziz.jj_mod_middle.8.jj_mod_middle@2468647962.shophouse.3.main/01-y3_7.svg",
+"area": 6,
+"bbox": [
+-67.75,
+-66.75,
+-107.43,
+-101.43
+],
+"beside": [
+"iziz.jj_mod_middle.8.jj_mod_middle@2468647962.shophouse.3.main:main.jj_living",
+"iziz.jj_mod_middle.8.jj_mod_middle@2468647962.shophouse.3.main:main.kitchen"
+],
+"up": 1.45,
+"down": 1.5
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -72.17,
+"y": 4.77,
+"z": -105.27,
+"text": "the outer architecture stands inside the room: 60.25 m² of faces at about y 4.77 (kit vWood in ? 60.25 m²)",
+"room": "iziz.jj_mod_middle.8.jj_mod_middle@2468647962.shophouse.3.main:main.jj_living",
+"unit": "iziz.jj_mod_middle.8.jj_mod_middle@2468647962.shophouse.3.main",
+"plane": 3.7,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.8.jj_mod_middle@2468647962.shophouse.3.main/01-y3_7.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -67.25,
+"y": 6.9,
+"z": -104.43,
+"unit": "iziz.jj_mod_middle.8.jj_mod_middle@2468647962.shophouse.3.main",
+"plane": 6.9,
+"text": "about 6 m² enclosed and claimed by no room (x -67.8..-66.8, z -107.4..-101.4); under kit jjm_box_jjmBrick in ? 1.7 m over the probe, over kit vWood in ? 1.5 m under it; beside iziz.jj_mod_middle.8.jj_mod_middle@2468647962.shophouse.3.main:main.bedroom, iziz.jj_mod_middle.8.jj_mod_middle@2468647962.shophouse.3.main:main.bedroom2",
+"code": "U1",
+"sheet": "iziz.jj_mod_middle.8.jj_mod_middle@2468647962.shophouse.3.main/02-y6_9.svg",
+"area": 6,
+"bbox": [
+-67.75,
+-66.75,
+-107.43,
+-101.43
+],
+"beside": [
+"iziz.jj_mod_middle.8.jj_mod_middle@2468647962.shophouse.3.main:main.bedroom",
+"iziz.jj_mod_middle.8.jj_mod_middle@2468647962.shophouse.3.main:main.bedroom2"
+],
+"up": 1.7,
+"down": 1.5
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -38.23,
+"y": 1.57,
+"z": -105.77,
+"text": "the outer architecture stands inside the room: 60.25 m² of faces at about y 1.57 (kit vWood in ? 60.25 m²)",
+"room": "iziz.jj_mod_middle.9.jj_mod_middle@673864680.shophouse.3.main:main.jj_shop",
+"unit": "iziz.jj_mod_middle.9.jj_mod_middle@673864680.shophouse.3.main",
+"plane": 0.5,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.9.jj_mod_middle@673864680.shophouse.3.main/00-y0_5.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -45.77,
+"y": 4.77,
+"z": -105.77,
+"text": "the outer architecture stands inside the room: 60.25 m² of faces at about y 4.77 (kit vWood in ? 60.25 m²)",
+"room": "iziz.jj_mod_middle.9.jj_mod_middle@673864680.shophouse.3.main:main.kitchen",
+"unit": "iziz.jj_mod_middle.9.jj_mod_middle@673864680.shophouse.3.main",
+"plane": 3.7,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.9.jj_mod_middle@673864680.shophouse.3.main/01-y3_7.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -10.23,
+"y": 1.57,
+"z": -105.97,
+"text": "the outer architecture stands inside the room: 60.25 m² of faces at about y 1.57 (kit vWood in ? 60.25 m²)",
+"room": "iziz.jj_mod_middle.10.jj_mod_middle@3219452705.shophouse.2.main:main.jj_shop",
+"unit": "iziz.jj_mod_middle.10.jj_mod_middle@3219452705.shophouse.2.main",
+"plane": 0.5,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.10.jj_mod_middle@3219452705.shophouse.2.main/00-y0_5.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 15.65,
+"y": 2.04,
+"z": -105.54,
+"text": "the outer architecture stands inside the room: 1.54 m² of faces at about y 2.04 (kit vWood in ? 1.54 m²)",
+"room": "iziz.jj_mod_middle.11.jj_mod_middle@2468647962.tower.4.main:main.jj_living",
+"unit": "iziz.jj_mod_middle.11.jj_mod_middle@2468647962.tower.4.main",
+"plane": 0.5,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.11.jj_mod_middle@2468647962.tower.4.main/00-y0_5.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 12.29,
+"y": 4.77,
+"z": -106.42,
+"text": "the outer architecture stands inside the room: 60.25 m² of faces at about y 4.77 (kit vWood in ? 60.25 m²)",
+"room": "iziz.jj_mod_middle.11.jj_mod_middle@2468647962.tower.4.main:main.kitchen",
+"unit": "iziz.jj_mod_middle.11.jj_mod_middle@2468647962.tower.4.main",
+"plane": 3.7,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.11.jj_mod_middle@2468647962.tower.4.main/01-y3_7.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 15.71,
+"y": 7.97,
+"z": -106.42,
+"text": "the outer architecture stands inside the room: 60.25 m² of faces at about y 7.97 (kit vWood in ? 60.25 m²)",
+"room": "iziz.jj_mod_middle.11.jj_mod_middle@2468647962.tower.4.main:main.bedroom",
+"unit": "iziz.jj_mod_middle.11.jj_mod_middle@2468647962.tower.4.main",
+"plane": 6.9,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.11.jj_mod_middle@2468647962.tower.4.main/02-y6_9.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 43.9,
+"y": 2.04,
+"z": -105.1,
+"text": "the outer architecture stands inside the room: 1.54 m² of faces at about y 2.04 (kit vWood in ? 1.54 m²)",
+"room": "iziz.jj_mod_middle.12.jj_mod_middle@673864680.tower.5.main:main.jj_living",
+"unit": "iziz.jj_mod_middle.12.jj_mod_middle@673864680.tower.5.main",
+"plane": 0.5,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.12.jj_mod_middle@673864680.tower.5.main/00-y0_5.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 40.1,
+"y": 5.24,
+"z": -105.35,
+"text": "the outer architecture stands inside the room: 1.54 m² of faces at about y 5.24 (kit vWood in ? 1.54 m²)",
+"room": "iziz.jj_mod_middle.12.jj_mod_middle@673864680.tower.5.main:main.kitchen",
+"unit": "iziz.jj_mod_middle.12.jj_mod_middle@673864680.tower.5.main",
+"plane": 3.7,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.12.jj_mod_middle@673864680.tower.5.main/01-y3_7.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 43.9,
+"y": 8.44,
+"z": -105.1,
+"text": "the outer architecture stands inside the room: 1.54 m² of faces at about y 8.44 (kit vWood in ? 1.54 m²)",
+"room": "iziz.jj_mod_middle.12.jj_mod_middle@673864680.tower.5.main:main.bedroom",
+"unit": "iziz.jj_mod_middle.12.jj_mod_middle@673864680.tower.5.main",
+"plane": 6.9,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.12.jj_mod_middle@673864680.tower.5.main/02-y6_9.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 40.1,
+"y": 11.64,
+"z": -105.1,
+"text": "the outer architecture stands inside the room: 1.54 m² of faces at about y 11.64 (kit vWood in ? 1.54 m²)",
+"room": "iziz.jj_mod_middle.12.jj_mod_middle@673864680.tower.5.main:main.bedroom2",
+"unit": "iziz.jj_mod_middle.12.jj_mod_middle@673864680.tower.5.main",
+"plane": 10.1,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.12.jj_mod_middle@673864680.tower.5.main/03-y10_1.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 68.34,
+"y": 2.04,
+"z": -106.07,
+"text": "the outer architecture stands inside the room: 1.54 m² of faces at about y 2.04 (kit vWood in ? 1.54 m²)",
+"room": "iziz.jj_mod_middle.13.jj_mod_middle@3219452705.tower.3.main:main.jj_living",
+"unit": "iziz.jj_mod_middle.13.jj_mod_middle@3219452705.tower.3.main",
+"plane": 0.5,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.13.jj_mod_middle@3219452705.tower.3.main/00-y0_5.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 71.66,
+"y": 5.24,
+"z": -104.82,
+"text": "the outer architecture stands inside the room: 1.54 m² of faces at about y 5.24 (kit vWood in ? 1.54 m²)",
+"room": "iziz.jj_mod_middle.13.jj_mod_middle@3219452705.tower.3.main:main.kitchen",
+"unit": "iziz.jj_mod_middle.13.jj_mod_middle@3219452705.tower.3.main",
+"plane": 3.7,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.13.jj_mod_middle@3219452705.tower.3.main/01-y3_7.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -39.61,
+"y": 0.5,
+"z": -151.24,
+"unit": "iziz.jj_mod_middle.14.jj_mod_middle@2468647962.gallery.21.main",
+"plane": 0.5,
+"text": "about 4 m² enclosed and claimed by no room (x -41.6..-37.6, z -151.7..-150.7); under kit jjm_box_jjmTimber in ? 1.5 m over the probe, over kit jjm_box_jjmClinker in ? 2.0 m under it; beside iziz.jj_mod_middle.14.jj_mod_middle@2468647962.gallery.21.main:main.jj_living",
+"code": "U1",
+"sheet": "iziz.jj_mod_middle.14.jj_mod_middle@2468647962.gallery.21.main/00-y0_5.svg",
+"area": 4,
+"bbox": [
+-41.61,
+-37.61,
+-151.74,
+-150.74
+],
+"beside": [
+"iziz.jj_mod_middle.14.jj_mod_middle@2468647962.gallery.21.main:main.jj_living"
+],
+"up": 1.5,
+"down": 1.96
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -39.96,
+"y": 1.57,
+"z": -157.16,
+"text": "the outer architecture stands inside the room: 60.25 m² of faces at about y 1.57 (kit vWood in ? 60.25 m²)",
+"room": "iziz.jj_mod_middle.14.jj_mod_middle@2468647962.gallery.21.main:main.jj_living",
+"unit": "iziz.jj_mod_middle.14.jj_mod_middle@2468647962.gallery.21.main",
+"plane": 0.5,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.14.jj_mod_middle@2468647962.gallery.21.main/00-y0_5.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -44.98,
+"y": 2.35,
+"z": -150.88,
+"text": "the outer architecture stands inside the room: 2.63 m² of faces at about y 2.35 (kit jjm_box_jjmTimber in ? 2.63 m²)",
+"room": "iziz.jj_mod_middle.14.jj_mod_middle@2468647962.gallery.21.wing:wing.workshop",
+"unit": "iziz.jj_mod_middle.14.jj_mod_middle@2468647962.gallery.21.wing",
+"plane": 0.5,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.14.jj_mod_middle@2468647962.gallery.21.wing/00-y0_5.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -11.53,
+"y": 0.5,
+"z": -152.56,
+"unit": "iziz.jj_mod_middle.15.jj_mod_middle@673864680.gallery.21.main",
+"plane": 0.5,
+"text": "about 5 m² enclosed and claimed by no room (x -14.0..-9.0, z -153.1..-152.1); under kit jjm_box_jjmTimber in ? 1.5 m over the probe, over kit jjm_box_jjmClinker in ? 2.0 m under it; beside iziz.jj_mod_middle.15.jj_mod_middle@673864680.gallery.21.main:main.kitchen, iziz.jj_mod_middle.15.jj_mod_middle@673864680.gallery.21.main:main.jj_living",
+"code": "U1",
+"sheet": "iziz.jj_mod_middle.15.jj_mod_middle@673864680.gallery.21.main/00-y0_5.svg",
+"area": 5,
+"bbox": [
+-14.03,
+-9.03,
+-153.06,
+-152.06
+],
+"beside": [
+"iziz.jj_mod_middle.15.jj_mod_middle@673864680.gallery.21.main:main.kitchen",
+"iziz.jj_mod_middle.15.jj_mod_middle@673864680.gallery.21.main:main.jj_living"
+],
+"up": 1.5,
+"down": 1.96
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -16.62,
+"y": 1.57,
+"z": -157.48,
+"text": "the outer architecture stands inside the room: 60.25 m² of faces at about y 1.57 (kit vWood in ? 60.25 m²)",
+"room": "iziz.jj_mod_middle.15.jj_mod_middle@673864680.gallery.21.main:main.jj_living",
+"unit": "iziz.jj_mod_middle.15.jj_mod_middle@673864680.gallery.21.main",
+"plane": 0.5,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.15.jj_mod_middle@673864680.gallery.21.main/00-y0_5.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -14.04,
+"y": 0.5,
+"z": -152.13,
+"unit": "iziz.jj_mod_middle.15.jj_mod_middle@673864680.gallery.21.wing",
+"plane": 0.5,
+"text": "about 4 m² enclosed and claimed by no room (x -16.0..-12.0, z -152.6..-151.6); under kit jjm_box_jjmTimber in ? 1.5 m over the probe, over kit jjm_box_jjmClinker in ? 2.0 m under it; beside iziz.jj_mod_middle.15.jj_mod_middle@673864680.gallery.21.main:main.jj_living, iziz.jj_mod_middle.15.jj_mod_middle@673864680.gallery.21.wing:wing.workshop, iziz.jj_mod_middle.15.jj_mod_middle@673864680.gallery.21.main:main.kitchen",
+"code": "U1",
+"sheet": "iziz.jj_mod_middle.15.jj_mod_middle@673864680.gallery.21.wing/00-y0_5.svg",
+"area": 4,
+"bbox": [
+-16.04,
+-12.04,
+-152.63,
+-151.63
+],
+"beside": [
+"iziz.jj_mod_middle.15.jj_mod_middle@673864680.gallery.21.main:main.jj_living",
+"iziz.jj_mod_middle.15.jj_mod_middle@673864680.gallery.21.wing:wing.workshop",
+"iziz.jj_mod_middle.15.jj_mod_middle@673864680.gallery.21.main:main.kitchen"
+],
+"up": 1.5,
+"down": 1.96
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -17.23,
+"y": 2.35,
+"z": -151.76,
+"text": "the outer architecture stands inside the room: 2.63 m² of faces at about y 2.35 (kit jjm_box_jjmTimber in ? 2.63 m²)",
+"room": "iziz.jj_mod_middle.15.jj_mod_middle@673864680.gallery.21.wing:wing.workshop",
+"unit": "iziz.jj_mod_middle.15.jj_mod_middle@673864680.gallery.21.wing",
+"plane": 0.5,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.15.jj_mod_middle@673864680.gallery.21.wing/00-y0_5.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 14.37,
+"y": 0.5,
+"z": -152.07,
+"unit": "iziz.jj_mod_middle.16.jj_mod_middle@3219452705.gallery.21.main",
+"plane": 0.5,
+"text": "about 4 m² enclosed and claimed by no room (x 12.4..16.4, z -152.6..-151.6); under kit jjm_box_jjmTimber in ? 1.5 m over the probe, over kit jjm_box_jjmClinker in ? 2.0 m under it; beside iziz.jj_mod_middle.16.jj_mod_middle@3219452705.gallery.21.main:main.jj_living, iziz.jj_mod_middle.16.jj_mod_middle@3219452705.gallery.21.wing:wing.workshop, iziz.jj_mod_middle.16.jj_mod_middle@3219452705.gallery.21.main:main.kitchen",
+"code": "U1",
+"sheet": "iziz.jj_mod_middle.16.jj_mod_middle@3219452705.gallery.21.main/00-y0_5.svg",
+"area": 4,
+"bbox": [
+12.37,
+16.37,
+-152.57,
+-151.57
+],
+"beside": [
+"iziz.jj_mod_middle.16.jj_mod_middle@3219452705.gallery.21.main:main.jj_living",
+"iziz.jj_mod_middle.16.jj_mod_middle@3219452705.gallery.21.wing:wing.workshop",
+"iziz.jj_mod_middle.16.jj_mod_middle@3219452705.gallery.21.main:main.kitchen"
+],
+"up": 1.5,
+"down": 1.96
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 15.53,
+"y": 1.57,
+"z": -156.99,
+"text": "the outer architecture stands inside the room: 60.25 m² of faces at about y 1.57 (kit vWood in ? 60.25 m²)",
+"room": "iziz.jj_mod_middle.16.jj_mod_middle@3219452705.gallery.21.main:main.jj_living",
+"unit": "iziz.jj_mod_middle.16.jj_mod_middle@3219452705.gallery.21.main",
+"plane": 0.5,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.16.jj_mod_middle@3219452705.gallery.21.main/00-y0_5.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 14.37,
+"y": 0.5,
+"z": -151.61,
+"unit": "iziz.jj_mod_middle.16.jj_mod_middle@3219452705.gallery.21.wing",
+"plane": 0.5,
+"text": "about 4 m² enclosed and claimed by no room (x 12.4..16.4, z -152.1..-151.1); under kit jjm_box_jjmTimber in ? 1.5 m over the probe, over kit jjm_box_jjmClinker in ? 2.0 m under it; beside iziz.jj_mod_middle.16.jj_mod_middle@3219452705.gallery.21.main:main.jj_living, iziz.jj_mod_middle.16.jj_mod_middle@3219452705.gallery.21.wing:wing.workshop, iziz.jj_mod_middle.16.jj_mod_middle@3219452705.gallery.21.main:main.kitchen",
+"code": "U1",
+"sheet": "iziz.jj_mod_middle.16.jj_mod_middle@3219452705.gallery.21.wing/00-y0_5.svg",
+"area": 4,
+"bbox": [
+12.37,
+16.37,
+-152.11,
+-151.11
+],
+"beside": [
+"iziz.jj_mod_middle.16.jj_mod_middle@3219452705.gallery.21.main:main.jj_living",
+"iziz.jj_mod_middle.16.jj_mod_middle@3219452705.gallery.21.wing:wing.workshop",
+"iziz.jj_mod_middle.16.jj_mod_middle@3219452705.gallery.21.main:main.kitchen"
+],
+"up": 1.5,
+"down": 1.96
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 11.01,
+"y": 2.35,
+"z": -151.24,
+"text": "the outer architecture stands inside the room: 2.63 m² of faces at about y 2.35 (kit jjm_box_jjmTimber in ? 2.63 m²)",
+"room": "iziz.jj_mod_middle.16.jj_mod_middle@3219452705.gallery.21.wing:wing.workshop",
+"unit": "iziz.jj_mod_middle.16.jj_mod_middle@3219452705.gallery.21.wing",
+"plane": 0.5,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.16.jj_mod_middle@3219452705.gallery.21.wing/00-y0_5.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 39.08,
+"y": 0.5,
+"z": -152.66,
+"unit": "iziz.jj_mod_middle.17.jj_mod_middle@34203506.gallery.21.main",
+"plane": 0.5,
+"text": "about 4 m² enclosed and claimed by no room (x 37.1..41.1, z -153.2..-152.2); under kit jjm_box_jjmTimber in ? 1.5 m over the probe, over kit jjm_box_jjmClinker in ? 2.0 m under it; beside iziz.jj_mod_middle.17.jj_mod_middle@34203506.gallery.21.main:main.jj_living",
+"code": "U1",
+"sheet": "iziz.jj_mod_middle.17.jj_mod_middle@34203506.gallery.21.main/00-y0_5.svg",
+"area": 4,
+"bbox": [
+37.08,
+41.08,
+-153.16,
+-152.16
+],
+"beside": [
+"iziz.jj_mod_middle.17.jj_mod_middle@34203506.gallery.21.main:main.jj_living"
+],
+"up": 1.5,
+"down": 1.96
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 39.51,
+"y": 1.57,
+"z": -157.58,
+"text": "the outer architecture stands inside the room: 60.25 m² of faces at about y 1.57 (kit vWood in ? 60.25 m²)",
+"room": "iziz.jj_mod_middle.17.jj_mod_middle@34203506.gallery.21.main:main.jj_living",
+"unit": "iziz.jj_mod_middle.17.jj_mod_middle@34203506.gallery.21.main",
+"plane": 0.5,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.17.jj_mod_middle@34203506.gallery.21.main/00-y0_5.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 45.16,
+"y": 2.35,
+"z": -151.82,
+"text": "the outer architecture stands inside the room: 2.63 m² of faces at about y 2.35 (kit jjm_box_jjmTimber in ? 2.63 m²)",
+"room": "iziz.jj_mod_middle.17.jj_mod_middle@34203506.gallery.21.wing:wing.workshop",
+"unit": "iziz.jj_mod_middle.17.jj_mod_middle@34203506.gallery.21.wing",
+"plane": 0.5,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.17.jj_mod_middle@34203506.gallery.21.wing/00-y0_5.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -54.46,
+"y": 2.1,
+"z": -208.98,
+"text": "the outer architecture stands inside the room: 76.05 m² of faces at about y 2.1 (kit vWood in ? 76.05 m²)",
+"room": "iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.back:back.jj_living",
+"unit": "iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.back",
+"plane": 0.9,
+"code": "H1",
+"sheet": "iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.back/00-y0_9.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -63.04,
+"y": 5.7,
+"z": -208.98,
+"text": "the outer architecture stands inside the room: 76.05 m² of faces at about y 5.7 (kit vWood in ? 76.05 m²)",
+"room": "iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.back:back.bedroom2",
+"unit": "iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.back",
+"plane": 4.5,
+"code": "H1",
+"sheet": "iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.back/01-y4_5.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -67.86,
+"y": 2.1,
+"z": -204.59,
+"text": "the outer architecture stands inside the room: 76.05 m² of faces at about y 2.1 (kit vWood in ? 76.05 m²)",
+"room": "iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.west:west.store",
+"unit": "iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.west",
+"plane": 0.9,
+"code": "H1",
+"sheet": "iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.west/00-y0_9.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -56.1,
+"y": 0.9,
+"z": -204.39,
+"unit": "iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.east",
+"plane": 0.9,
+"text": "about 6 m² enclosed and claimed by no room (x -56.6..-55.6, z -207.4..-201.4); under kit jjm_box_jjmMarble in ? 2.0 m over the probe, over kit jjm_box_jjmMarble in ? 1.5 m under it; beside iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.east:east.kitchen, iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.back:back.jj_living",
+"code": "U1",
+"sheet": "iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.east/00-y0_9.svg",
+"area": 6,
+"bbox": [
+-56.6,
+-55.6,
+-207.39,
+-201.39
+],
+"beside": [
+"iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.east:east.kitchen",
+"iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.back:back.jj_living"
+],
+"up": 1.98,
+"down": 1.5
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -52.14,
+"y": 2.1,
+"z": -203.41,
+"text": "the outer architecture stands inside the room: 76.05 m² of faces at about y 2.1 (kit vWood in ? 76.05 m²)",
+"room": "iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.east:east.kitchen",
+"unit": "iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.east",
+"plane": 0.9,
+"code": "H1",
+"sheet": "iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.east/00-y0_9.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -56.1,
+"y": 4.5,
+"z": -204.39,
+"unit": "iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.east",
+"plane": 4.5,
+"text": "about 6 m² enclosed and claimed by no room (x -56.6..-55.6, z -207.4..-201.4); under kit jjm_box_jjmLime in ? 2.1 m over the probe, over kit jjm_box_jjmMarble in ? 1.4 m under it; beside iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.east:east.bedroom, iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.back:back.bedroom",
+"code": "U1",
+"sheet": "iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.east/01-y4_5.svg",
+"area": 6,
+"bbox": [
+-56.6,
+-55.6,
+-207.39,
+-201.39
+],
+"beside": [
+"iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.east:east.bedroom",
+"iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.back:back.bedroom"
+],
+"up": 2.1,
+"down": 1.38
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -54.21,
+"y": 2.1,
+"z": -197.14,
+"text": "the outer architecture stands inside the room: 76.05 m² of faces at about y 2.1 (kit vWood in ? 76.05 m²)",
+"room": "iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.front:front.hall",
+"unit": "iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.front",
+"plane": 0.9,
+"code": "H1",
+"sheet": "iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.front/00-y0_9.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -24.44,
+"y": 2.1,
+"z": -209.35,
+"text": "the outer architecture stands inside the room: 76.05 m² of faces at about y 2.1 (kit vWood in ? 76.05 m²)",
+"room": "iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.back:back.jj_living",
+"unit": "iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.back",
+"plane": 0.9,
+"code": "H1",
+"sheet": "iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.back/00-y0_9.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -33.31,
+"y": 5.7,
+"z": -209.35,
+"text": "the outer architecture stands inside the room: 76.05 m² of faces at about y 5.7 (kit vWood in ? 76.05 m²)",
+"room": "iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.back:back.bedroom2",
+"unit": "iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.back",
+"plane": 4.5,
+"code": "H1",
+"sheet": "iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.back/01-y4_5.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -39.93,
+"y": 0.9,
+"z": -204.27,
+"unit": "iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.west",
+"plane": 0.9,
+"text": "about 7 m² enclosed and claimed by no room (x -40.4..-39.4, z -207.8..-200.8); under kit jjm_box_jjmMarble in ? 2.0 m over the probe, over kit jjm_box_jjmBrick in ? 1.5 m under it; beside iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.west:west.store, iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.back:back.kitchen",
+"code": "U1",
+"sheet": "iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.west/00-y0_9.svg",
+"area": 7,
+"bbox": [
+-40.43,
+-39.43,
+-207.77,
+-200.77
+],
+"beside": [
+"iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.west:west.store",
+"iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.back:back.kitchen"
+],
+"up": 1.98,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -32.43,
+"y": 0.9,
+"z": -208.27,
+"unit": "iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.west",
+"plane": 0.9,
+"text": "about 4 m² enclosed and claimed by no room (x -34.4..-30.4, z -208.8..-207.8); under kit jjm_box_jjmMarble in ? 2.0 m over the probe, over kit jjm_box_jjmMarble in ? 1.5 m under it; beside iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.back:back.kitchen, iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.back:back.jj_living, iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.west:west.store",
+"code": "U2",
+"sheet": "iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.west/00-y0_9.svg",
+"area": 4,
+"bbox": [
+-34.43,
+-30.43,
+-208.77,
+-207.77
+],
+"beside": [
+"iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.back:back.kitchen",
+"iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.back:back.jj_living",
+"iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.west:west.store"
+],
+"up": 1.98,
+"down": 1.5
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -38.85,
+"y": 2.1,
+"z": -203.53,
+"text": "the outer architecture stands inside the room: 76.05 m² of faces at about y 2.1 (kit vWood in ? 76.05 m²)",
+"room": "iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.west:west.store",
+"unit": "iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.west",
+"plane": 0.9,
+"code": "H1",
+"sheet": "iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.west/00-y0_9.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -39.93,
+"y": 4.5,
+"z": -204.27,
+"unit": "iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.west",
+"plane": 4.5,
+"text": "about 7 m² enclosed and claimed by no room (x -40.4..-39.4, z -207.8..-200.8); under kit jjm_box_jjmLime in ? 2.1 m over the probe, over kit jjm_box_jjmMarble in ? 1.4 m under it; beside iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.west:west.bedroom, iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.back:back.bedroom2",
+"code": "U1",
+"sheet": "iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.west/01-y4_5.svg",
+"area": 7,
+"bbox": [
+-40.43,
+-39.43,
+-207.77,
+-200.77
+],
+"beside": [
+"iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.west:west.bedroom",
+"iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.back:back.bedroom2"
+],
+"up": 2.1,
+"down": 1.38
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -32.43,
+"y": 4.5,
+"z": -208.27,
+"unit": "iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.west",
+"plane": 4.5,
+"text": "about 4 m² enclosed and claimed by no room (x -34.4..-30.4, z -208.8..-207.8); under kit jjm_box_jjmMarble in ? 2.0 m over the probe, over kit jjm_box_jjmMarble in ? 1.4 m under it; beside iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.back:back.bedroom2, iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.west:west.bedroom",
+"code": "U2",
+"sheet": "iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.west/01-y4_5.svg",
+"area": 4,
+"bbox": [
+-34.43,
+-30.43,
+-208.77,
+-207.77
+],
+"beside": [
+"iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.back:back.bedroom2",
+"iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.west:west.bedroom"
+],
+"up": 1.98,
+"down": 1.38
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -25.9,
+"y": 0.9,
+"z": -206.6,
+"unit": "iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.east",
+"plane": 0.9,
+"text": "about 6 m² enclosed and claimed by no room (x -27.2..-25.2, z -208.8..-203.8); under kit jjm_box_jjmMarble in ? 2.0 m over the probe, over kit jjm_box_jjmMarble in ? 1.5 m under it; beside iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.east:east.kitchen, iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.back:back.jj_living",
+"code": "U1",
+"sheet": "iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.east/00-y0_9.svg",
+"area": 6,
+"bbox": [
+-27.23,
+-25.23,
+-208.77,
+-203.77
+],
+"beside": [
+"iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.east:east.kitchen",
+"iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.back:back.jj_living"
+],
+"up": 1.98,
+"down": 1.5
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -21.15,
+"y": 2.1,
+"z": -204.97,
+"text": "the outer architecture stands inside the room: 76.05 m² of faces at about y 2.1 (kit vWood in ? 76.05 m²)",
+"room": "iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.east:east.kitchen",
+"unit": "iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.east",
+"plane": 0.9,
+"code": "H1",
+"sheet": "iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.east/00-y0_9.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -35.56,
+"y": 2.1,
+"z": -196.29,
+"text": "the outer architecture stands inside the room: 76.05 m² of faces at about y 2.1 (kit vWood in ? 76.05 m²)",
+"room": "iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.front:front.store",
+"unit": "iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.front",
+"plane": 0.9,
+"code": "H1",
+"sheet": "iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.front/00-y0_9.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -5.75,
+"y": 2.1,
+"z": -209.16,
+"text": "the outer architecture stands inside the room: 76.05 m² of faces at about y 2.1 (kit vWood in ? 76.05 m²)",
+"room": "iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.back:back.kitchen",
+"unit": "iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.back",
+"plane": 0.9,
+"code": "H1",
+"sheet": "iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.back/00-y0_9.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 2.5,
+"y": 5.7,
+"z": -209.16,
+"text": "the outer architecture stands inside the room: 76.05 m² of faces at about y 5.7 (kit vWood in ? 76.05 m²)",
+"room": "iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.back:back.bedroom2",
+"unit": "iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.back",
+"plane": 4.5,
+"code": "H1",
+"sheet": "iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.back/01-y4_5.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -9.98,
+"y": 0.9,
+"z": -204.08,
+"unit": "iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.west",
+"plane": 0.9,
+"text": "about 7 m² enclosed and claimed by no room (x -10.5..-9.5, z -207.6..-200.6); under kit jjm_box_jjmMarble in ? 2.0 m over the probe, over kit jjm_box_jjmMarble in ? 1.5 m under it; beside iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.west:west.store, iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.back:back.kitchen, iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.front:front.store",
+"code": "U1",
+"sheet": "iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.west/00-y0_9.svg",
+"area": 7,
+"bbox": [
+-10.48,
+-9.48,
+-207.58,
+-200.58
+],
+"beside": [
+"iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.west:west.store",
+"iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.back:back.kitchen",
+"iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.front:front.store"
+],
+"up": 1.98,
+"down": 1.5
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -8.9,
+"y": 2.1,
+"z": -204.9,
+"text": "the outer architecture stands inside the room: 76.05 m² of faces at about y 2.1 (kit vWood in ? 76.05 m²)",
+"room": "iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.west:west.store",
+"unit": "iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.west",
+"plane": 0.9,
+"code": "H1",
+"sheet": "iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.west/00-y0_9.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -9.98,
+"y": 4.5,
+"z": -204.08,
+"unit": "iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.west",
+"plane": 4.5,
+"text": "about 7 m² enclosed and claimed by no room (x -10.5..-9.5, z -207.6..-200.6); under kit jjm_box_jjmLime in ? 2.1 m over the probe, over kit jjm_box_jjmMarble in ? 1.4 m under it; beside iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.west:west.bedroom, iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.back:back.bedroom, iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.front:front.study",
+"code": "U1",
+"sheet": "iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.west/01-y4_5.svg",
+"area": 7,
+"bbox": [
+-10.48,
+-9.48,
+-207.58,
+-200.58
+],
+"beside": [
+"iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.west:west.bedroom",
+"iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.back:back.bedroom",
+"iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.front:front.study"
+],
+"up": 2.1,
+"down": 1.38
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 8.91,
+"y": 2.1,
+"z": -203.1,
+"text": "the outer architecture stands inside the room: 76.05 m² of faces at about y 2.1 (kit vWood in ? 76.05 m²)",
+"room": "iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.east:east.kitchen",
+"unit": "iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.east",
+"plane": 0.9,
+"code": "H1",
+"sheet": "iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.east/00-y0_9.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -9.98,
+"y": 0.9,
+"z": -197.91,
+"unit": "iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.front",
+"plane": 0.9,
+"text": "about 5 m² enclosed and claimed by no room (x -10.5..-9.5, z -200.4..-195.4); under kit jjm_box_jjmMarble in ? 2.0 m over the probe, over kit jjm_box_jjmMarble in ? 1.5 m under it; beside iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.front:front.store, iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.west:west.store",
+"code": "U1",
+"sheet": "iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.front/00-y0_9.svg",
+"area": 5,
+"bbox": [
+-10.48,
+-9.48,
+-200.41,
+-195.41
+],
+"beside": [
+"iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.front:front.store",
+"iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.west:west.store"
+],
+"up": 1.98,
+"down": 1.5
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -6.25,
+"y": 2.1,
+"z": -196.27,
+"text": "the outer architecture stands inside the room: 76.05 m² of faces at about y 2.1 (kit vWood in ? 76.05 m²)",
+"room": "iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.front:front.store",
+"unit": "iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.front",
+"plane": 0.9,
+"code": "H1",
+"sheet": "iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.front/00-y0_9.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 35.87,
+"y": 2.1,
+"z": -206.87,
+"text": "the outer architecture stands inside the room: 76.05 m² of faces at about y 2.1 (kit vWood in ? 76.05 m²)",
+"room": "iziz.jj_mod_rich.21.jj_mod_rich@2791739658.villa.2.main:main.jj_living",
+"unit": "iziz.jj_mod_rich.21.jj_mod_rich@2791739658.villa.2.main",
+"plane": 0.9,
+"code": "H1",
+"sheet": "iziz.jj_mod_rich.21.jj_mod_rich@2791739658.villa.2.main/00-y0_9.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 30.05,
+"y": 9,
+"z": -207.18,
+"unit": "iziz.jj_mod_rich.21.jj_mod_rich@2791739658.villa.2.main",
+"plane": 9,
+"text": "about 16 m² enclosed and claimed by no room (x 27.6..32.5, z -209.2..-205.2); under kit jjm_dome_jjmMarble in ? 1.7 m over the probe, over kit jjm_box_jjmMarble in ? 1.3 m under it; beside no room",
+"code": "U1",
+"sheet": "iziz.jj_mod_rich.21.jj_mod_rich@2791739658.villa.2.main/02-y9.svg",
+"area": 16,
+"bbox": [
+27.55,
+32.55,
+-209.18,
+-205.18
+],
+"beside": [],
+"up": 1.74,
+"down": 1.33
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 54.47,
+"y": 2.1,
+"z": -206.55,
+"text": "the outer architecture stands inside the room: 76.05 m² of faces at about y 2.1 (kit vWood in ? 76.05 m²)",
+"room": "iziz.jj_mod_rich.22.jj_mod_rich@1472508422.villa.2.main:main.jj_living",
+"unit": "iziz.jj_mod_rich.22.jj_mod_rich@1472508422.villa.2.main",
+"plane": 0.9,
+"code": "H1",
+"sheet": "iziz.jj_mod_rich.22.jj_mod_rich@1472508422.villa.2.main/00-y0_9.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 59.89,
+"y": 9,
+"z": -206.64,
+"unit": "iziz.jj_mod_rich.22.jj_mod_rich@1472508422.villa.2.main",
+"plane": 9,
+"text": "about 16 m² enclosed and claimed by no room (x 57.9..61.9, z -208.6..-204.6); under kit jjm_dome_jjmMarble in ? 1.7 m over the probe, over kit jjm_box_jjmMarble in ? 1.3 m under it; beside no room",
+"code": "U1",
+"sheet": "iziz.jj_mod_rich.22.jj_mod_rich@1472508422.villa.2.main/02-y9.svg",
+"area": 16,
+"bbox": [
+57.89,
+61.89,
+-208.64,
+-204.64
+],
+"beside": [],
+"up": 1.68,
+"down": 1.33
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -43.5,
+"y": 3.3,
+"z": -267.1,
+"text": "drawn ceiling at 4.59 (kit jjm_vault_jjmPlaster in ?), the record's top at 3.3 (+1.29 m, the space over the record no room claims)",
+"room": "iziz.jj_mod_poor.23.jj_mod_poor@2090397720.kiln.1.main:main.jj_cottage",
+"unit": "iziz.jj_mod_poor.23.jj_mod_poor@2090397720.kiln.1.main",
+"plane": 0.3,
+"code": "H1",
+"sheet": "iziz.jj_mod_poor.23.jj_mod_poor@2090397720.kiln.1.main/00-y0_3.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -14.5,
+"y": 3.3,
+"z": -267.1,
+"text": "drawn ceiling at 4.65 (kit jjm_vault_jjmPlaster in ?), the record's top at 3.3 (+1.35 m, the space over the record no room claims)",
+"room": "iziz.jj_mod_poor.24.jj_mod_poor@3700522871.kiln.1.main:main.jj_cottage",
+"unit": "iziz.jj_mod_poor.24.jj_mod_poor@3700522871.kiln.1.main",
+"plane": 0.3,
+"code": "H1",
+"sheet": "iziz.jj_mod_poor.24.jj_mod_poor@3700522871.kiln.1.main/00-y0_3.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 14.5,
+"y": 3.3,
+"z": -267.1,
+"text": "drawn ceiling at 4.53 (kit jjm_vault_jjmBrick in ?), the record's top at 3.3 (+1.23 m, the space over the record no room claims)",
+"room": "iziz.jj_mod_poor.25.jj_mod_poor@3460897909.kiln.1.main:main.jj_cottage",
+"unit": "iziz.jj_mod_poor.25.jj_mod_poor@3460897909.kiln.1.main",
+"plane": 0.3,
+"code": "H1",
+"sheet": "iziz.jj_mod_poor.25.jj_mod_poor@3460897909.kiln.1.main/00-y0_3.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 43.5,
+"y": 3.3,
+"z": -267.1,
+"text": "drawn ceiling at 4.7 (kit jjm_vault_jjmClinker in ?), the record's top at 3.3 (+1.4 m, the space over the record no room claims)",
+"room": "iziz.jj_mod_poor.26.jj_mod_poor@2861129400.kiln.1.main:main.jj_cottage",
+"unit": "iziz.jj_mod_poor.26.jj_mod_poor@2861129400.kiln.1.main",
+"plane": 0.3,
+"code": "H1",
+"sheet": "iziz.jj_mod_poor.26.jj_mod_poor@2861129400.kiln.1.main/00-y0_3.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -44.44,
+"y": 1.75,
+"z": -315.07,
+"text": "the outer architecture stands inside the room: 1.42 m² of faces at about y 1.75 (kit vWood in ? 1.42 m²)",
+"room": "iziz.jj_mod_poor.27.jj_mod_poor@2090397720.strand.2.main:main.jj_cottage",
+"unit": "iziz.jj_mod_poor.27.jj_mod_poor@2090397720.strand.2.main",
+"plane": 0.3,
+"code": "H1",
+"sheet": "iziz.jj_mod_poor.27.jj_mod_poor@2090397720.strand.2.main/00-y0_3.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -15.54,
+"y": 1.75,
+"z": -315.23,
+"text": "the outer architecture stands inside the room: 1.42 m² of faces at about y 1.75 (kit vWood in ? 1.42 m²)",
+"room": "iziz.jj_mod_poor.28.jj_mod_poor@3700522871.strand.2.main:main.jj_cottage",
+"unit": "iziz.jj_mod_poor.28.jj_mod_poor@3700522871.strand.2.main",
+"plane": 0.3,
+"code": "H1",
+"sheet": "iziz.jj_mod_poor.28.jj_mod_poor@3700522871.strand.2.main/00-y0_3.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.3,
+"text": "the way out iziz.jj_mod_poor.28.jj_mod_poor@3700522871.strand.2.main:main.jj_cottage>out#1 (\"outside\") comes out in enclosed space no room claims (under kit jjm_box_jjmDeep in ?, 0.66 m up)",
+"x": -15.03,
+"z": -312.2,
+"id": "iziz.jj_mod_poor.28.jj_mod_poor@3700522871.strand.2.main:main.jj_cottage>out#1",
+"to": "outside",
+"room": "iziz.jj_mod_poor.28.jj_mod_poor@3700522871.strand.2.main:main.jj_cottage",
+"unit": "iziz.jj_mod_poor.28.jj_mod_poor@3700522871.strand.2.main",
+"plane": 0.3,
+"code": "D1",
+"sheet": "iziz.jj_mod_poor.28.jj_mod_poor@3700522871.strand.2.main/00-y0_3.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 13.25,
+"y": 2.04,
+"z": -314.84,
+"text": "the outer architecture stands inside the room: 1.54 m² of faces at about y 2.04 (kit vWood in ? 1.54 m²)",
+"room": "iziz.jj_mod_middle.29.jj_mod_middle@2468647962.strand.2.main:main.jj_living",
+"unit": "iziz.jj_mod_middle.29.jj_mod_middle@2468647962.strand.2.main",
+"plane": 0.5,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.29.jj_mod_middle@2468647962.strand.2.main/00-y0_5.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 40.95,
+"y": 2.04,
+"z": -315.3,
+"text": "the outer architecture stands inside the room: 1.54 m² of faces at about y 2.04 (kit vWood in ? 1.54 m²)",
+"room": "iziz.jj_mod_middle.30.jj_mod_middle@673864680.strand.2.main:main.jj_living",
+"unit": "iziz.jj_mod_middle.30.jj_mod_middle@673864680.strand.2.main",
+"plane": 0.5,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.30.jj_mod_middle@673864680.strand.2.main/00-y0_5.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -36.36,
+"y": 0.3,
+"z": -363.3,
+"unit": "iziz.jj_mod_poor.31.jj_mod_poor@2090397720.handu.1.main",
+"plane": 0.3,
+"text": "about 10 m² enclosed and claimed by no room (x -37.4..-35.4, z -365.8..-360.8); under kit jjm_box_jjmMud in ? 0.6 m over the probe, over kit jjm_box_jjmMud in ? 1.8 m under it; beside no room",
+"code": "U1",
+"sheet": "iziz.jj_mod_poor.31.jj_mod_poor@2090397720.handu.1.main/00-y0_3.svg",
+"area": 10,
+"bbox": [
+-37.35,
+-35.35,
+-365.8,
+-360.8
+],
+"beside": [],
+"up": 0.6,
+"down": 1.8
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.3,
+"text": "the way out iziz.jj_mod_poor.31.jj_mod_poor@2090397720.handu.1.main:main.jj_cottage>out#1 (\"outside\") comes out in enclosed space no room claims (under kit jjm_box_jjmDeep in ?, 0.66 m up)",
+"x": -42.5,
+"z": -360.195,
+"id": "iziz.jj_mod_poor.31.jj_mod_poor@2090397720.handu.1.main:main.jj_cottage>out#1",
+"to": "outside",
+"room": "iziz.jj_mod_poor.31.jj_mod_poor@2090397720.handu.1.main:main.jj_cottage",
+"unit": "iziz.jj_mod_poor.31.jj_mod_poor@2090397720.handu.1.main",
+"plane": 0.3,
+"code": "D1",
+"sheet": "iziz.jj_mod_poor.31.jj_mod_poor@2090397720.handu.1.main/00-y0_3.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -7.51,
+"y": 0.3,
+"z": -363.4,
+"unit": "iziz.jj_mod_poor.32.jj_mod_poor@3700522871.handu.1.main",
+"plane": 0.3,
+"text": "about 10 m² enclosed and claimed by no room (x -8.5..-6.5, z -365.9..-360.9); under kit jjm_box_jjmMud in ? 0.6 m over the probe, over kit jjm_box_jjmMud in ? 1.8 m under it; beside no room",
+"code": "U1",
+"sheet": "iziz.jj_mod_poor.32.jj_mod_poor@3700522871.handu.1.main/00-y0_3.svg",
+"area": 10,
+"bbox": [
+-8.51,
+-6.51,
+-365.9,
+-360.9
+],
+"beside": [],
+"up": 0.6,
+"down": 1.8
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 20.38,
+"y": 0.5,
+"z": -363.04,
+"unit": "iziz.jj_mod_middle.33.jj_mod_middle@2468647962.handu.2.main",
+"plane": 0.5,
+"text": "about 8 m² enclosed and claimed by no room (x 19.4..21.4, z -365.0..-361.0); under kit jjm_hip_jjmReed in ? 0.4 m over the probe, over kit jjm_box_jjmMud in ? 2.0 m under it; beside no room",
+"code": "U1",
+"sheet": "iziz.jj_mod_middle.33.jj_mod_middle@2468647962.handu.2.main/00-y0_5.svg",
+"area": 8,
+"bbox": [
+19.38,
+21.39,
+-365.04,
+-361.04
+],
+"beside": [],
+"up": 0.4,
+"down": 2
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 16.97,
+"y": 2.04,
+"z": -361.49,
+"text": "the outer architecture stands inside the room: 1.54 m² of faces at about y 2.04 (kit vWood in ? 1.54 m²)",
+"room": "iziz.jj_mod_middle.33.jj_mod_middle@2468647962.handu.2.main:main.jj_living",
+"unit": "iziz.jj_mod_middle.33.jj_mod_middle@2468647962.handu.2.main",
+"plane": 0.5,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.33.jj_mod_middle@2468647962.handu.2.main/00-y0_5.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 48.97,
+"y": 0.5,
+"z": -363.07,
+"unit": "iziz.jj_mod_middle.34.jj_mod_middle@673864680.handu.2.main",
+"plane": 0.5,
+"text": "about 10 m² enclosed and claimed by no room (x 48.0..50.0, z -365.6..-360.6); under kit jjm_hip_jjmReed in ? 0.4 m over the probe, over kit jjm_box_jjmMud in ? 2.0 m under it; beside no room",
+"code": "U1",
+"sheet": "iziz.jj_mod_middle.34.jj_mod_middle@673864680.handu.2.main/00-y0_5.svg",
+"area": 10,
+"bbox": [
+47.97,
+49.97,
+-365.57,
+-360.57
+],
+"beside": [],
+"up": 0.4,
+"down": 2
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 42.38,
+"y": 1.57,
+"z": -363.99,
+"text": "the outer architecture stands inside the room: 60.25 m² of faces at about y 1.57 (kit vWood in ? 60.25 m²)",
+"room": "iziz.jj_mod_middle.34.jj_mod_middle@673864680.handu.2.main:main.jj_living",
+"unit": "iziz.jj_mod_middle.34.jj_mod_middle@673864680.handu.2.main",
+"plane": 0.5,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.34.jj_mod_middle@673864680.handu.2.main/00-y0_5.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -96.75,
+"y": 0.5,
+"z": -410.24,
+"unit": "iziz.jj_mod_middle.35.jj_mod_middle@2468647962.shophouse.3.main",
+"plane": 0.5,
+"text": "about 9 m² enclosed and claimed by no room (x -97.2..-96.2, z -414.7..-405.7); under kit vWood in ? 1.4 m over the probe, over kit vWood in ? 1.5 m under it; beside iziz.jj_mod_middle.35.jj_mod_middle@2468647962.shophouse.3.main:main.jj_shop, iziz.jj_mod_middle.35.jj_mod_middle@2468647962.shophouse.3.main:main.store",
+"code": "U1",
+"sheet": "iziz.jj_mod_middle.35.jj_mod_middle@2468647962.shophouse.3.main/00-y0_5.svg",
+"area": 9,
+"bbox": [
+-97.25,
+-96.25,
+-414.73,
+-405.73
+],
+"beside": [
+"iziz.jj_mod_middle.35.jj_mod_middle@2468647962.shophouse.3.main:main.jj_shop",
+"iziz.jj_mod_middle.35.jj_mod_middle@2468647962.shophouse.3.main:main.store"
+],
+"up": 1.45,
+"down": 1.48
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -101.67,
+"y": 1.57,
+"z": -409.32,
+"text": "the outer architecture stands inside the room: 60.25 m² of faces at about y 1.57 (kit vWood in ? 60.25 m²)",
+"room": "iziz.jj_mod_middle.35.jj_mod_middle@2468647962.shophouse.3.main:main.jj_shop",
+"unit": "iziz.jj_mod_middle.35.jj_mod_middle@2468647962.shophouse.3.main",
+"plane": 0.5,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.35.jj_mod_middle@2468647962.shophouse.3.main/00-y0_5.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -96.75,
+"y": 3.7,
+"z": -412.73,
+"unit": "iziz.jj_mod_middle.35.jj_mod_middle@2468647962.shophouse.3.main",
+"plane": 3.7,
+"text": "about 4 m² enclosed and claimed by no room (x -97.2..-96.2, z -414.7..-410.7); under kit vWood in ? 1.4 m over the probe, over kit vWood in ? 1.5 m under it; beside iziz.jj_mod_middle.35.jj_mod_middle@2468647962.shophouse.3.main:main.kitchen, iziz.jj_mod_middle.35.jj_mod_middle@2468647962.shophouse.3.main:main.jj_living",
+"code": "U1",
+"sheet": "iziz.jj_mod_middle.35.jj_mod_middle@2468647962.shophouse.3.main/01-y3_7.svg",
+"area": 4,
+"bbox": [
+-97.25,
+-96.25,
+-414.73,
+-410.73
+],
+"beside": [
+"iziz.jj_mod_middle.35.jj_mod_middle@2468647962.shophouse.3.main:main.kitchen",
+"iziz.jj_mod_middle.35.jj_mod_middle@2468647962.shophouse.3.main:main.jj_living"
+],
+"up": 1.45,
+"down": 1.5
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -97.33,
+"y": 4.77,
+"z": -409.32,
+"text": "the outer architecture stands inside the room: 60.25 m² of faces at about y 4.77 (kit vWood in ? 60.25 m²)",
+"room": "iziz.jj_mod_middle.35.jj_mod_middle@2468647962.shophouse.3.main:main.jj_living",
+"unit": "iziz.jj_mod_middle.35.jj_mod_middle@2468647962.shophouse.3.main",
+"plane": 3.7,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.35.jj_mod_middle@2468647962.shophouse.3.main/01-y3_7.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -96.75,
+"y": 6.9,
+"z": -410.24,
+"unit": "iziz.jj_mod_middle.35.jj_mod_middle@2468647962.shophouse.3.main",
+"plane": 6.9,
+"text": "about 9 m² enclosed and claimed by no room (x -97.2..-96.2, z -414.7..-405.7); under kit jjm_box_jjmLime in ? 1.7 m over the probe, over kit vWood in ? 1.5 m under it; beside iziz.jj_mod_middle.35.jj_mod_middle@2468647962.shophouse.3.main:main.bedroom, iziz.jj_mod_middle.35.jj_mod_middle@2468647962.shophouse.3.main:main.bedroom2",
+"code": "U1",
+"sheet": "iziz.jj_mod_middle.35.jj_mod_middle@2468647962.shophouse.3.main/02-y6_9.svg",
+"area": 9,
+"bbox": [
+-97.25,
+-96.25,
+-414.73,
+-405.73
+],
+"beside": [
+"iziz.jj_mod_middle.35.jj_mod_middle@2468647962.shophouse.3.main:main.bedroom",
+"iziz.jj_mod_middle.35.jj_mod_middle@2468647962.shophouse.3.main:main.bedroom2"
+],
+"up": 1.7,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -68.75,
+"y": 0.5,
+"z": -410.24,
+"unit": "iziz.jj_mod_middle.36.jj_mod_middle@2468647962.shophouse.3.main",
+"plane": 0.5,
+"text": "about 9 m² enclosed and claimed by no room (x -69.2..-68.2, z -414.7..-405.7); under kit vWood in ? 1.4 m over the probe, over kit vWood in ? 1.5 m under it; beside iziz.jj_mod_middle.36.jj_mod_middle@2468647962.shophouse.3.main:main.jj_shop, iziz.jj_mod_middle.36.jj_mod_middle@2468647962.shophouse.3.main:main.store",
+"code": "U1",
+"sheet": "iziz.jj_mod_middle.36.jj_mod_middle@2468647962.shophouse.3.main/00-y0_5.svg",
+"area": 9,
+"bbox": [
+-69.25,
+-68.25,
+-414.73,
+-405.73
+],
+"beside": [
+"iziz.jj_mod_middle.36.jj_mod_middle@2468647962.shophouse.3.main:main.jj_shop",
+"iziz.jj_mod_middle.36.jj_mod_middle@2468647962.shophouse.3.main:main.store"
+],
+"up": 1.45,
+"down": 1.48
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -73.67,
+"y": 1.57,
+"z": -409.32,
+"text": "the outer architecture stands inside the room: 60.25 m² of faces at about y 1.57 (kit vWood in ? 60.25 m²)",
+"room": "iziz.jj_mod_middle.36.jj_mod_middle@2468647962.shophouse.3.main:main.jj_shop",
+"unit": "iziz.jj_mod_middle.36.jj_mod_middle@2468647962.shophouse.3.main",
+"plane": 0.5,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.36.jj_mod_middle@2468647962.shophouse.3.main/00-y0_5.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -68.75,
+"y": 3.7,
+"z": -407.73,
+"unit": "iziz.jj_mod_middle.36.jj_mod_middle@2468647962.shophouse.3.main",
+"plane": 3.7,
+"text": "about 4 m² enclosed and claimed by no room (x -69.2..-68.2, z -409.7..-405.7); under kit vWood in ? 1.4 m over the probe, over kit vWood in ? 1.5 m under it; beside iziz.jj_mod_middle.36.jj_mod_middle@2468647962.shophouse.3.main:main.kitchen",
+"code": "U1",
+"sheet": "iziz.jj_mod_middle.36.jj_mod_middle@2468647962.shophouse.3.main/01-y3_7.svg",
+"area": 4,
+"bbox": [
+-69.25,
+-68.25,
+-409.73,
+-405.73
+],
+"beside": [
+"iziz.jj_mod_middle.36.jj_mod_middle@2468647962.shophouse.3.main:main.kitchen"
+],
+"up": 1.45,
+"down": 1.5
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -69.33,
+"y": 4.77,
+"z": -410.57,
+"text": "the outer architecture stands inside the room: 60.25 m² of faces at about y 4.77 (kit vWood in ? 60.25 m²)",
+"room": "iziz.jj_mod_middle.36.jj_mod_middle@2468647962.shophouse.3.main:main.kitchen",
+"unit": "iziz.jj_mod_middle.36.jj_mod_middle@2468647962.shophouse.3.main",
+"plane": 3.7,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.36.jj_mod_middle@2468647962.shophouse.3.main/01-y3_7.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -68.75,
+"y": 6.9,
+"z": -410.24,
+"unit": "iziz.jj_mod_middle.36.jj_mod_middle@2468647962.shophouse.3.main",
+"plane": 6.9,
+"text": "about 9 m² enclosed and claimed by no room (x -69.2..-68.2, z -414.7..-405.7); under kit jjm_box_jjmLime in ? 1.7 m over the probe, over kit vWood in ? 1.5 m under it; beside iziz.jj_mod_middle.36.jj_mod_middle@2468647962.shophouse.3.main:main.bedroom",
+"code": "U1",
+"sheet": "iziz.jj_mod_middle.36.jj_mod_middle@2468647962.shophouse.3.main/02-y6_9.svg",
+"area": 9,
+"bbox": [
+-69.25,
+-68.25,
+-414.73,
+-405.73
+],
+"beside": [
+"iziz.jj_mod_middle.36.jj_mod_middle@2468647962.shophouse.3.main:main.bedroom"
+],
+"up": 1.7,
+"down": 1.5
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -41.33,
+"y": 1.57,
+"z": -409.57,
+"text": "the outer architecture stands inside the room: 60.25 m² of faces at about y 1.57 (kit vWood in ? 60.25 m²)",
+"room": "iziz.jj_mod_middle.37.jj_mod_middle@2468647962.shophouse.3.main:main.jj_shop",
+"unit": "iziz.jj_mod_middle.37.jj_mod_middle@2468647962.shophouse.3.main",
+"plane": 0.5,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.37.jj_mod_middle@2468647962.shophouse.3.main/00-y0_5.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -40.75,
+"y": 3.7,
+"z": -410.24,
+"unit": "iziz.jj_mod_middle.37.jj_mod_middle@2468647962.shophouse.3.main",
+"plane": 3.7,
+"text": "about 9 m² enclosed and claimed by no room (x -41.2..-40.2, z -414.7..-405.7); under kit vWood in ? 1.4 m over the probe, over kit vWood in ? 1.5 m under it; beside iziz.jj_mod_middle.37.jj_mod_middle@2468647962.shophouse.3.main:main.jj_living",
+"code": "U1",
+"sheet": "iziz.jj_mod_middle.37.jj_mod_middle@2468647962.shophouse.3.main/01-y3_7.svg",
+"area": 9,
+"bbox": [
+-41.25,
+-40.25,
+-414.73,
+-405.73
+],
+"beside": [
+"iziz.jj_mod_middle.37.jj_mod_middle@2468647962.shophouse.3.main:main.jj_living"
+],
+"up": 1.45,
+"down": 1.5
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -45.67,
+"y": 4.77,
+"z": -410.32,
+"text": "the outer architecture stands inside the room: 60.25 m² of faces at about y 4.77 (kit vWood in ? 60.25 m²)",
+"room": "iziz.jj_mod_middle.37.jj_mod_middle@2468647962.shophouse.3.main:main.kitchen",
+"unit": "iziz.jj_mod_middle.37.jj_mod_middle@2468647962.shophouse.3.main",
+"plane": 3.7,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.37.jj_mod_middle@2468647962.shophouse.3.main/01-y3_7.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -40.75,
+"y": 6.9,
+"z": -410.24,
+"unit": "iziz.jj_mod_middle.37.jj_mod_middle@2468647962.shophouse.3.main",
+"plane": 6.9,
+"text": "about 9 m² enclosed and claimed by no room (x -41.2..-40.2, z -414.7..-405.7); under kit jjm_box_jjmLime in ? 1.7 m over the probe, over kit vWood in ? 1.5 m under it; beside iziz.jj_mod_middle.37.jj_mod_middle@2468647962.shophouse.3.main:main.bedroom2",
+"code": "U1",
+"sheet": "iziz.jj_mod_middle.37.jj_mod_middle@2468647962.shophouse.3.main/02-y6_9.svg",
+"area": 9,
+"bbox": [
+-41.25,
+-40.25,
+-414.73,
+-405.73
+],
+"beside": [
+"iziz.jj_mod_middle.37.jj_mod_middle@2468647962.shophouse.3.main:main.bedroom2"
+],
+"up": 1.7,
+"down": 1.5
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -13.33,
+"y": 1.57,
+"z": -409.57,
+"text": "the outer architecture stands inside the room: 60.25 m² of faces at about y 1.57 (kit vWood in ? 60.25 m²)",
+"room": "iziz.jj_mod_middle.38.jj_mod_middle@2468647962.shophouse.3.main:main.jj_shop",
+"unit": "iziz.jj_mod_middle.38.jj_mod_middle@2468647962.shophouse.3.main",
+"plane": 0.5,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.38.jj_mod_middle@2468647962.shophouse.3.main/00-y0_5.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -12.75,
+"y": 3.7,
+"z": -410.24,
+"unit": "iziz.jj_mod_middle.38.jj_mod_middle@2468647962.shophouse.3.main",
+"plane": 3.7,
+"text": "about 9 m² enclosed and claimed by no room (x -13.2..-12.2, z -414.7..-405.7); under kit vWood in ? 1.4 m over the probe, over kit vWood in ? 1.5 m under it; beside iziz.jj_mod_middle.38.jj_mod_middle@2468647962.shophouse.3.main:main.jj_living",
+"code": "U1",
+"sheet": "iziz.jj_mod_middle.38.jj_mod_middle@2468647962.shophouse.3.main/01-y3_7.svg",
+"area": 9,
+"bbox": [
+-13.25,
+-12.25,
+-414.73,
+-405.73
+],
+"beside": [
+"iziz.jj_mod_middle.38.jj_mod_middle@2468647962.shophouse.3.main:main.jj_living"
+],
+"up": 1.45,
+"down": 1.5
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -17.67,
+"y": 4.77,
+"z": -410.07,
+"text": "the outer architecture stands inside the room: 60.25 m² of faces at about y 4.77 (kit vWood in ? 60.25 m²)",
+"room": "iziz.jj_mod_middle.38.jj_mod_middle@2468647962.shophouse.3.main:main.kitchen",
+"unit": "iziz.jj_mod_middle.38.jj_mod_middle@2468647962.shophouse.3.main",
+"plane": 3.7,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.38.jj_mod_middle@2468647962.shophouse.3.main/01-y3_7.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -12.75,
+"y": 6.9,
+"z": -410.24,
+"unit": "iziz.jj_mod_middle.38.jj_mod_middle@2468647962.shophouse.3.main",
+"plane": 6.9,
+"text": "about 9 m² enclosed and claimed by no room (x -13.2..-12.2, z -414.7..-405.7); under kit jjm_box_jjmLime in ? 1.7 m over the probe, over kit vWood in ? 1.5 m under it; beside iziz.jj_mod_middle.38.jj_mod_middle@2468647962.shophouse.3.main:main.bedroom2",
+"code": "U1",
+"sheet": "iziz.jj_mod_middle.38.jj_mod_middle@2468647962.shophouse.3.main/02-y6_9.svg",
+"area": 9,
+"bbox": [
+-13.25,
+-12.25,
+-414.73,
+-405.73
+],
+"beside": [
+"iziz.jj_mod_middle.38.jj_mod_middle@2468647962.shophouse.3.main:main.bedroom2"
+],
+"up": 1.7,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 21.68,
+"y": 0.3,
+"z": -405.94,
+"unit": "iziz.jj_mod_poor.39.jj_mod_poor@3700522871.chawl.3.main",
+"plane": 0.3,
+"text": "about 5 m² enclosed and claimed by no room (x 19.4..23.4, z -407.2..-405.2); under kit jjm_box_jjmTimber in ? 1.3 m over the probe, over nothing 99.0 m under it; beside iziz.jj_mod_poor.39.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage3",
+"code": "U1",
+"sheet": "iziz.jj_mod_poor.39.jj_mod_poor@3700522871.chawl.3.main/00-y0_3.svg",
+"area": 5,
+"bbox": [
+19.38,
+23.38,
+-407.24,
+-405.24
+],
+"beside": [
+"iziz.jj_mod_poor.39.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage3"
+],
+"up": 1.3,
+"down": 99
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 9.37,
+"y": 1.3,
+"z": -412.66,
+"text": "the outer architecture stands inside the room: 53.03 m² of faces at about y 1.3 (kit vWood in ? 53.03 m²)",
+"room": "iziz.jj_mod_poor.39.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage",
+"unit": "iziz.jj_mod_poor.39.jj_mod_poor@3700522871.chawl.3.main",
+"plane": 0.3,
+"code": "H1",
+"sheet": "iziz.jj_mod_poor.39.jj_mod_poor@3700522871.chawl.3.main/00-y0_3.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 15.38,
+"y": 3.3,
+"z": -405.74,
+"unit": "iziz.jj_mod_poor.39.jj_mod_poor@3700522871.chawl.3.main",
+"plane": 3.3,
+"text": "about 6 m² enclosed and claimed by no room (x 12.4..18.4, z -406.2..-405.2); under kit jjm_box_jjmTimber in ? 1.3 m over the probe, over kit jjm_box_jjmTimber in ? 1.5 m under it; beside iziz.jj_mod_poor.39.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage5, iziz.jj_mod_poor.39.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage6, iziz.jj_mod_poor.39.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage4",
+"code": "U1",
+"sheet": "iziz.jj_mod_poor.39.jj_mod_poor@3700522871.chawl.3.main/01-y3_3.svg",
+"area": 6,
+"bbox": [
+12.38,
+18.38,
+-406.24,
+-405.24
+],
+"beside": [
+"iziz.jj_mod_poor.39.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage5",
+"iziz.jj_mod_poor.39.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage6",
+"iziz.jj_mod_poor.39.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage4"
+],
+"up": 1.3,
+"down": 1.5
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 4.96,
+"y": 4.3,
+"z": -410.9,
+"text": "the outer architecture stands inside the room: 53.03 m² of faces at about y 4.3 (kit vWood in ? 53.03 m²)",
+"room": "iziz.jj_mod_poor.39.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage4",
+"unit": "iziz.jj_mod_poor.39.jj_mod_poor@3700522871.chawl.3.main",
+"plane": 3.3,
+"code": "H1",
+"sheet": "iziz.jj_mod_poor.39.jj_mod_poor@3700522871.chawl.3.main/01-y3_3.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 50.21,
+"y": 0.3,
+"z": -405.91,
+"unit": "iziz.jj_mod_poor.40.jj_mod_poor@3700522871.chawl.3.main",
+"plane": 0.3,
+"text": "about 6 m² enclosed and claimed by no room (x 47.4..52.4, z -407.2..-405.2); under kit jjm_box_jjmTimber in ? 1.3 m over the probe, over nothing 99.0 m under it; beside iziz.jj_mod_poor.40.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage3",
+"code": "U1",
+"sheet": "iziz.jj_mod_poor.40.jj_mod_poor@3700522871.chawl.3.main/00-y0_3.svg",
+"area": 6,
+"bbox": [
+47.38,
+52.38,
+-407.24,
+-405.24
+],
+"beside": [
+"iziz.jj_mod_poor.40.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage3"
+],
+"up": 1.3,
+"down": 99
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 37.87,
+"y": 1.3,
+"z": -412.66,
+"text": "the outer architecture stands inside the room: 53.03 m² of faces at about y 1.3 (kit vWood in ? 53.03 m²)",
+"room": "iziz.jj_mod_poor.40.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage",
+"unit": "iziz.jj_mod_poor.40.jj_mod_poor@3700522871.chawl.3.main",
+"plane": 0.3,
+"code": "H1",
+"sheet": "iziz.jj_mod_poor.40.jj_mod_poor@3700522871.chawl.3.main/00-y0_3.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 42.88,
+"y": 3.3,
+"z": -405.74,
+"unit": "iziz.jj_mod_poor.40.jj_mod_poor@3700522871.chawl.3.main",
+"plane": 3.3,
+"text": "about 7 m² enclosed and claimed by no room (x 39.4..46.4, z -406.2..-405.2); under kit jjm_box_jjmTimber in ? 1.3 m over the probe, over kit jjm_box_jjmTimber in ? 1.5 m under it; beside iziz.jj_mod_poor.40.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage5, iziz.jj_mod_poor.40.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage4, iziz.jj_mod_poor.40.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage6",
+"code": "U1",
+"sheet": "iziz.jj_mod_poor.40.jj_mod_poor@3700522871.chawl.3.main/01-y3_3.svg",
+"area": 7,
+"bbox": [
+39.38,
+46.38,
+-406.24,
+-405.24
+],
+"beside": [
+"iziz.jj_mod_poor.40.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage5",
+"iziz.jj_mod_poor.40.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage4",
+"iziz.jj_mod_poor.40.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage6"
+],
+"up": 1.3,
+"down": 1.5
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 38.37,
+"y": 4.3,
+"z": -407.74,
+"text": "the outer architecture stands inside the room: 53.03 m² of faces at about y 4.3 (kit vWood in ? 53.03 m²)",
+"room": "iziz.jj_mod_poor.40.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage4",
+"unit": "iziz.jj_mod_poor.40.jj_mod_poor@3700522871.chawl.3.main",
+"plane": 3.3,
+"code": "H1",
+"sheet": "iziz.jj_mod_poor.40.jj_mod_poor@3700522871.chawl.3.main/01-y3_3.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 70.87,
+"y": 1.3,
+"z": -412.49,
+"text": "the outer architecture stands inside the room: 53.03 m² of faces at about y 1.3 (kit vWood in ? 53.03 m²)",
+"room": "iziz.jj_mod_poor.41.jj_mod_poor@3460897909.chawl.3.main:main.jj_cottage2",
+"unit": "iziz.jj_mod_poor.41.jj_mod_poor@3460897909.chawl.3.main",
+"plane": 0.3,
+"code": "H1",
+"sheet": "iziz.jj_mod_poor.41.jj_mod_poor@3460897909.chawl.3.main/00-y0_3.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 71.87,
+"y": 4.3,
+"z": -407.91,
+"text": "the outer architecture stands inside the room: 53.03 m² of faces at about y 4.3 (kit vWood in ? 53.03 m²)",
+"room": "iziz.jj_mod_poor.41.jj_mod_poor@3460897909.chawl.3.main:main.jj_cottage4",
+"unit": "iziz.jj_mod_poor.41.jj_mod_poor@3460897909.chawl.3.main",
+"plane": 3.3,
+"code": "H1",
+"sheet": "iziz.jj_mod_poor.41.jj_mod_poor@3460897909.chawl.3.main/01-y3_3.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 97.6,
+"y": 2.04,
+"z": -409.15,
+"text": "the outer architecture stands inside the room: 1.54 m² of faces at about y 2.04 (kit vWood in ? 1.54 m²)",
+"room": "iziz.jj_mod_middle.42.jj_mod_middle@673864680.tower.4.main:main.jj_living",
+"unit": "iziz.jj_mod_middle.42.jj_mod_middle@673864680.tower.4.main",
+"plane": 0.5,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.42.jj_mod_middle@673864680.tower.4.main/00-y0_5.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 101.4,
+"y": 5.24,
+"z": -409.15,
+"text": "the outer architecture stands inside the room: 1.54 m² of faces at about y 5.24 (kit vWood in ? 1.54 m²)",
+"room": "iziz.jj_mod_middle.42.jj_mod_middle@673864680.tower.4.main:main.kitchen",
+"unit": "iziz.jj_mod_middle.42.jj_mod_middle@673864680.tower.4.main",
+"plane": 3.7,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.42.jj_mod_middle@673864680.tower.4.main/01-y3_7.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 97.6,
+"y": 8.44,
+"z": -409.65,
+"text": "the outer architecture stands inside the room: 1.54 m² of faces at about y 8.44 (kit vWood in ? 1.54 m²)",
+"room": "iziz.jj_mod_middle.42.jj_mod_middle@673864680.tower.4.main:main.bedroom",
+"unit": "iziz.jj_mod_middle.42.jj_mod_middle@673864680.tower.4.main",
+"plane": 6.9,
+"code": "H1",
+"sheet": "iziz.jj_mod_middle.42.jj_mod_middle@673864680.tower.4.main/02-y6_9.svg"
+}
+],
+"rooms": {
+"iziz.jj_mod_poor.0.jj_mod_poor@2090397720.chawl.4.main:main.jj_cottage": {
+"floor": 0.32,
+"ceiling": 3.05,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-47.63,
+0.32,
+-7.53,
+-39.37,
+0.32,
+-7.53,
+-39.37,
+0.32,
+-13.48
+],
+"ceilTri": [
+-47.64,
+3.05,
+-12.44,
+-39.36,
+3.05,
+-12.44,
+-39.36,
+3.05,
+-7.52
+],
+"ceilAt": [
+-41.6,
+-9.66
+]
+},
+"iziz.jj_mod_poor.0.jj_mod_poor@2090397720.chawl.4.main:main.jj_cottage2": {
+"floor": 0.32,
+"ceiling": 3.05,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-47.63,
+0.32,
+-13.48,
+-47.63,
+0.32,
+-7.53,
+-39.37,
+0.32,
+-13.48
+],
+"ceilTri": [
+-47.64,
+3.05,
+-12.44,
+-39.36,
+3.05,
+-12.44,
+-39.36,
+3.05,
+-7.52
+],
+"ceilAt": [
+-45.4,
+-11.34
+]
+},
+"iziz.jj_mod_poor.0.jj_mod_poor@2090397720.chawl.4.main:main.jj_cottage3": {
+"floor": 3.3,
+"ceiling": 6.05,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-41.82,
+3.3,
+-13.44,
+-41.82,
+3.3,
+-12.44,
+-39.36,
+3.3,
+-13.44
+],
+"ceilTri": [
+-47.64,
+6.05,
+-13.48,
+-39.36,
+6.05,
+-13.48,
+-39.36,
+6.05,
+-8.56
+],
+"ceilAt": [
+-41.6,
+-12.68
+]
+},
+"iziz.jj_mod_poor.0.jj_mod_poor@2090397720.chawl.4.main:main.jj_cottage4": {
+"floor": 3.3,
+"ceiling": 6.05,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-47.64,
+3.3,
+-7.52,
+-39.36,
+3.3,
+-7.52,
+-39.36,
+3.3,
+-12.44
+],
+"ceilTri": [
+-47.64,
+6.05,
+-8.56,
+-47.64,
+6.05,
+-13.48,
+-39.36,
+6.05,
+-8.56
+],
+"ceilAt": [
+-41.6,
+-9.66
+]
+},
+"iziz.jj_mod_poor.0.jj_mod_poor@2090397720.chawl.4.main:main.jj_cottage5": {
+"floor": 6.3,
+"ceiling": 9.05,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-47.64,
+6.3,
+-8.56,
+-39.36,
+6.3,
+-8.56,
+-39.36,
+6.3,
+-13.48
+],
+"ceilTri": [
+-47.64,
+9.05,
+-12.44,
+-39.36,
+9.05,
+-12.44,
+-39.36,
+9.05,
+-7.52
+],
+"ceilAt": [
+-41.6,
+-9.66
+]
+},
+"iziz.jj_mod_poor.0.jj_mod_poor@2090397720.chawl.4.main:main.jj_cottage6": {
+"floor": 6.3,
+"ceiling": 9.05,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-47.64,
+6.3,
+-13.48,
+-47.64,
+6.3,
+-8.56,
+-39.36,
+6.3,
+-13.48
+],
+"ceilTri": [
+-47.64,
+9.05,
+-12.44,
+-39.36,
+9.05,
+-12.44,
+-39.36,
+9.05,
+-7.52
+],
+"ceilAt": [
+-45.4,
+-11.34
+]
+},
+"iziz.jj_mod_poor.0.jj_mod_poor@2090397720.chawl.4.main:main.jj_cottage7": {
+"floor": 9.3,
+"ceiling": 12.3,
+"pieces": 11,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-47.64,
+9.3,
+-12.44,
+-47.64,
+9.3,
+-7.52,
+-39.36,
+9.3,
+-12.44
+],
+"ceilTri": [
+-48,
+12.3,
+-13.85,
+-39,
+12.3,
+-13.85,
+-39,
+12.3,
+-7.15
+],
+"ceilAt": [
+-41.6,
+-11.86
+]
+},
+"iziz.jj_mod_poor.1.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage": {
+"floor": 0.32,
+"ceiling": 3.05,
+"pieces": 10,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-23.13,
+0.32,
+-13.56,
+-23.13,
+0.32,
+-7.44,
+-5.87,
+0.32,
+-13.56
+],
+"ceilTri": [
+-23.14,
+3.05,
+-12.52,
+-5.86,
+3.05,
+-12.52,
+-5.86,
+3.05,
+-7.44
+],
+"ceilAt": [
+-17.75,
+-11.9
+]
+},
+"iziz.jj_mod_poor.1.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage2": {
+"floor": 0.32,
+"ceiling": 3.05,
+"pieces": 8,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-23.13,
+0.32,
+-13.56,
+-23.13,
+0.32,
+-7.44,
+-5.87,
+0.32,
+-13.56
+],
+"ceilTri": [
+-23.14,
+3.05,
+-12.52,
+-5.86,
+3.05,
+-12.52,
+-5.86,
+3.05,
+-7.44
+],
+"ceilAt": [
+-12.14,
+-11.9
+]
+},
+"iziz.jj_mod_poor.1.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage3": {
+"floor": 0.32,
+"ceiling": 3.05,
+"pieces": 8,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-23.13,
+0.32,
+-7.44,
+-5.87,
+0.32,
+-7.44,
+-5.87,
+0.32,
+-13.56
+],
+"ceilTri": [
+-23.14,
+3.05,
+-12.52,
+-5.86,
+3.05,
+-12.52,
+-5.86,
+3.05,
+-7.44
+],
+"ceilAt": [
+-7.19,
+-11.9
+]
+},
+"iziz.jj_mod_poor.1.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage4": {
+"floor": 3.3,
+"ceiling": 6.05,
+"pieces": 10,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-23.14,
+3.3,
+-12.52,
+-23.14,
+3.3,
+-7.44,
+-5.86,
+3.3,
+-12.52
+],
+"ceilTri": [
+-22.09,
+6.05,
+-12.26,
+-5.86,
+6.05,
+-12.26,
+-5.86,
+6.05,
+-8.51
+],
+"ceilAt": [
+-17.75,
+-11.9
+]
+},
+"iziz.jj_mod_poor.1.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage5": {
+"floor": 3.3,
+"ceiling": 6.05,
+"pieces": 8,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-23.14,
+3.3,
+-12.52,
+-23.14,
+3.3,
+-7.44,
+-5.86,
+3.3,
+-12.52
+],
+"ceilTri": [
+-22.09,
+6.05,
+-12.26,
+-5.86,
+6.05,
+-12.26,
+-5.86,
+6.05,
+-8.51
+],
+"ceilAt": [
+-12.14,
+-11.9
+]
+},
+"iziz.jj_mod_poor.1.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage6": {
+"floor": 3.3,
+"ceiling": 6.05,
+"pieces": 8,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-23.14,
+3.3,
+-7.44,
+-5.86,
+3.3,
+-7.44,
+-5.86,
+3.3,
+-12.52
+],
+"ceilTri": [
+-22.09,
+6.05,
+-12.26,
+-5.86,
+6.05,
+-12.26,
+-5.86,
+6.05,
+-8.51
+],
+"ceilAt": [
+-7.19,
+-11.9
+]
+},
+"iziz.jj_mod_poor.1.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage7": {
+"floor": 6.3,
+"ceiling": 9.3,
+"pieces": 12,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-22.09,
+6.3,
+-12.26,
+-22.09,
+6.3,
+-8.51,
+-5.86,
+6.3,
+-12.26
+],
+"ceilTri": [
+-23.5,
+9.3,
+-13.93,
+-5.5,
+9.3,
+-13.93,
+-5.5,
+9.3,
+-7.07
+],
+"ceilAt": [
+-16.87,
+-11.9
+]
+},
+"iziz.jj_mod_poor.1.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage8": {
+"floor": 6.3,
+"ceiling": 9.3,
+"pieces": 12,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-22.09,
+6.3,
+-12.26,
+-22.09,
+6.3,
+-8.51,
+-5.86,
+6.3,
+-12.26
+],
+"ceilTri": [
+-23.5,
+9.3,
+-13.93,
+-5.5,
+9.3,
+-13.93,
+-5.5,
+9.3,
+-7.07
+],
+"ceilAt": [
+-8.19,
+-11.9
+]
+},
+"iziz.jj_mod_poor.2.jj_mod_poor@3460897909.chawl.4.main:main.jj_cottage": {
+"floor": 0.32,
+"ceiling": 3.05,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+10.37,
+0.32,
+-7.61,
+18.63,
+0.32,
+-7.61,
+18.63,
+0.32,
+-13.39
+],
+"ceilTri": [
+10.36,
+3.05,
+-12.35,
+18.64,
+3.05,
+-12.35,
+18.64,
+3.05,
+-7.61
+],
+"ceilAt": [
+16.4,
+-9.68
+]
+},
+"iziz.jj_mod_poor.2.jj_mod_poor@3460897909.chawl.4.main:main.jj_cottage2": {
+"floor": 0.32,
+"ceiling": 3.05,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+10.37,
+0.32,
+-13.39,
+10.37,
+0.32,
+-7.61,
+18.63,
+0.32,
+-13.39
+],
+"ceilTri": [
+10.36,
+3.05,
+-12.35,
+18.64,
+3.05,
+-12.35,
+18.64,
+3.05,
+-7.61
+],
+"ceilAt": [
+12.6,
+-11.32
+]
+},
+"iziz.jj_mod_poor.2.jj_mod_poor@3460897909.chawl.4.main:main.jj_cottage3": {
+"floor": 3.3,
+"ceiling": 6.05,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+16.18,
+3.3,
+-13.35,
+16.18,
+3.3,
+-12.35,
+18.64,
+3.3,
+-13.35
+],
+"ceilTri": [
+10.36,
+6.05,
+-13.39,
+18.64,
+6.05,
+-13.39,
+18.64,
+6.05,
+-8.65
+],
+"ceilAt": [
+16.4,
+-12.61
+]
+},
+"iziz.jj_mod_poor.2.jj_mod_poor@3460897909.chawl.4.main:main.jj_cottage4": {
+"floor": 3.3,
+"ceiling": 6.05,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+10.36,
+3.3,
+-7.61,
+18.64,
+3.3,
+-7.61,
+18.64,
+3.3,
+-12.35
+],
+"ceilTri": [
+10.36,
+6.05,
+-8.65,
+10.36,
+6.05,
+-13.39,
+18.64,
+6.05,
+-8.65
+],
+"ceilAt": [
+16.4,
+-9.68
+]
+},
+"iziz.jj_mod_poor.2.jj_mod_poor@3460897909.chawl.4.main:main.jj_cottage5": {
+"floor": 6.3,
+"ceiling": 9.05,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+10.36,
+6.3,
+-8.65,
+18.64,
+6.3,
+-8.65,
+18.64,
+6.3,
+-13.39
+],
+"ceilTri": [
+10.36,
+9.05,
+-12.35,
+18.64,
+9.05,
+-12.35,
+18.64,
+9.05,
+-7.61
+],
+"ceilAt": [
+16.4,
+-9.68
+]
+},
+"iziz.jj_mod_poor.2.jj_mod_poor@3460897909.chawl.4.main:main.jj_cottage6": {
+"floor": 6.3,
+"ceiling": 9.05,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+10.36,
+6.3,
+-13.39,
+10.36,
+6.3,
+-8.65,
+18.64,
+6.3,
+-13.39
+],
+"ceilTri": [
+10.36,
+9.05,
+-12.35,
+18.64,
+9.05,
+-12.35,
+18.64,
+9.05,
+-7.61
+],
+"ceilAt": [
+12.6,
+-11.32
+]
+},
+"iziz.jj_mod_poor.2.jj_mod_poor@3460897909.chawl.4.main:main.jj_cottage7": {
+"floor": 9.3,
+"ceiling": 12.3,
+"pieces": 11,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+10.36,
+9.3,
+-12.35,
+10.36,
+9.3,
+-7.61,
+18.64,
+9.3,
+-12.35
+],
+"ceilTri": [
+10,
+12.3,
+-13.76,
+19,
+12.3,
+-13.76,
+19,
+12.3,
+-7.24
+],
+"ceilAt": [
+16.4,
+-11.82
+]
+},
+"iziz.jj_mod_poor.3.jj_mod_poor@2861129400.chawl.3.main:main.jj_cottage": {
+"floor": 0.32,
+"ceiling": 3.05,
+"pieces": 10,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+36.37,
+0.32,
+-13.64,
+36.37,
+0.32,
+-7.36,
+50.63,
+0.32,
+-13.64
+],
+"ceilTri": [
+36.36,
+3.05,
+-12.6,
+50.64,
+3.05,
+-12.6,
+50.64,
+3.05,
+-7.36
+],
+"ceilAt": [
+41.39,
+-11.94
+]
+},
+"iziz.jj_mod_poor.3.jj_mod_poor@2861129400.chawl.3.main:main.jj_cottage2": {
+"floor": 0.32,
+"ceiling": 3.05,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+36.37,
+0.32,
+-13.64,
+36.37,
+0.32,
+-7.36,
+50.63,
+0.32,
+-13.64
+],
+"ceilTri": [
+36.36,
+3.05,
+-12.6,
+50.64,
+3.05,
+-12.6,
+50.64,
+3.05,
+-7.36
+],
+"ceilAt": [
+45.94,
+-11.94
+]
+},
+"iziz.jj_mod_poor.3.jj_mod_poor@2861129400.chawl.3.main:main.jj_cottage3": {
+"floor": 0.32,
+"ceiling": 3.05,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+36.37,
+0.32,
+-7.36,
+50.63,
+0.32,
+-7.36,
+50.63,
+0.32,
+-13.64
+],
+"ceilTri": [
+36.36,
+3.05,
+-12.6,
+50.64,
+3.05,
+-12.6,
+50.64,
+3.05,
+-7.36
+],
+"ceilAt": [
+49.65,
+-11.94
+]
+},
+"iziz.jj_mod_poor.3.jj_mod_poor@2861129400.chawl.3.main:main.jj_cottage4": {
+"floor": 3.3,
+"ceiling": 6.05,
+"pieces": 10,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+36.36,
+3.3,
+-12.6,
+36.36,
+3.3,
+-7.36,
+50.64,
+3.3,
+-12.6
+],
+"ceilTri": [
+36.36,
+6.05,
+-13.64,
+50.64,
+6.05,
+-13.64,
+50.64,
+6.05,
+-8.4
+],
+"ceilAt": [
+41.39,
+-11.94
+]
+},
+"iziz.jj_mod_poor.3.jj_mod_poor@2861129400.chawl.3.main:main.jj_cottage5": {
+"floor": 3.3,
+"ceiling": 6.05,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+36.36,
+3.3,
+-12.6,
+36.36,
+3.3,
+-7.36,
+50.64,
+3.3,
+-12.6
+],
+"ceilTri": [
+36.36,
+6.05,
+-13.64,
+50.64,
+6.05,
+-13.64,
+50.64,
+6.05,
+-8.4
+],
+"ceilAt": [
+45.94,
+-11.94
+]
+},
+"iziz.jj_mod_poor.3.jj_mod_poor@2861129400.chawl.3.main:main.jj_cottage6": {
+"floor": 3.3,
+"ceiling": 6.05,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+36.36,
+3.3,
+-7.36,
+50.64,
+3.3,
+-7.36,
+50.64,
+3.3,
+-12.6
+],
+"ceilTri": [
+36.36,
+6.05,
+-13.64,
+50.64,
+6.05,
+-13.64,
+50.64,
+6.05,
+-8.4
+],
+"ceilAt": [
+49.65,
+-11.94
+]
+},
+"iziz.jj_mod_poor.3.jj_mod_poor@2861129400.chawl.3.main:main.jj_cottage7": {
+"floor": 6.3,
+"ceiling": 9.3,
+"pieces": 10,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+36.36,
+6.3,
+-13.64,
+36.36,
+6.3,
+-8.4,
+50.64,
+6.3,
+-13.64
+],
+"ceilTri": [
+36,
+9.3,
+-14.01,
+51,
+9.3,
+-14.01,
+51,
+9.3,
+-6.99
+],
+"ceilAt": [
+41.53,
+-11.94
+]
+},
+"iziz.jj_mod_poor.3.jj_mod_poor@2861129400.chawl.3.main:main.jj_cottage8": {
+"floor": 6.3,
+"ceiling": 9.3,
+"pieces": 10,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+36.36,
+6.3,
+-8.4,
+50.64,
+6.3,
+-8.4,
+50.64,
+6.3,
+-13.64
+],
+"ceilTri": [
+36,
+9.3,
+-14.01,
+51,
+9.3,
+-14.01,
+51,
+9.3,
+-6.99
+],
+"ceilAt": [
+48.71,
+-11.94
+]
+},
+"iziz.jj_mod_poor.4.jj_mod_poor@2090397720.yard.1.main:main.jj_cottage": {
+"floor": 0.32,
+"ceiling": 4.59,
+"pieces": 6,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_vault_jjmPlaster in ?",
+"floorTri": [
+-45.47,
+0.32,
+-56.39,
+-41.53,
+0.32,
+-56.39,
+-41.53,
+0.32,
+-60.01
+],
+"ceilTri": [
+-41.16,
+4.67,
+-58.63,
+-41.16,
+4.59,
+-59.04,
+-45.84,
+4.59,
+-59.04
+],
+"ceilAt": [
+-44.4,
+-59.03
+]
+},
+"iziz.jj_mod_poor.5.jj_mod_poor@3700522871.yard.1.main:main.jj_cottage": {
+"floor": 0.32,
+"ceiling": 4.65,
+"pieces": 6,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_vault_jjmPlaster in ?",
+"floorTri": [
+-16.57,
+0.32,
+-56.29,
+-12.43,
+0.32,
+-56.29,
+-12.43,
+0.32,
+-60.11
+],
+"ceilTri": [
+-16.93,
+4.65,
+-59.07,
+-12.07,
+4.65,
+-59.07,
+-16.93,
+4.51,
+-59.47
+],
+"ceilAt": [
+-15.45,
+-59.07
+]
+},
+"iziz.jj_mod_poor.6.jj_mod_poor@3460897909.yard.1.main:main.jj_cottage": {
+"floor": 0.32,
+"ceiling": 4.53,
+"pieces": 6,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_vault_jjmBrick in ?",
+"floorTri": [
+12.47,
+0.32,
+-56.5,
+16.53,
+0.32,
+-56.5,
+16.53,
+0.32,
+-59.9
+],
+"ceilTri": [
+16.9,
+4.6,
+-58.6,
+16.9,
+4.52,
+-58.99,
+12.1,
+4.52,
+-58.99
+],
+"ceilAt": [
+13.57,
+-58.98
+]
+},
+"iziz.jj_mod_poor.7.jj_mod_poor@2861129400.yard.1.main:main.jj_cottage": {
+"floor": 0.32,
+"ceiling": 4.7,
+"pieces": 6,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_vault_jjmClinker in ?",
+"floorTri": [
+41.67,
+0.32,
+-60.21,
+41.67,
+0.32,
+-56.19,
+45.33,
+0.32,
+-60.21
+],
+"ceilTri": [
+41.29,
+4.71,
+-59.11,
+45.71,
+4.71,
+-59.11,
+41.29,
+4.57,
+-59.52
+],
+"ceilAt": [
+42.66,
+-59.12
+]
+},
+"iziz.jj_mod_middle.8.jj_mod_middle@2468647962.shophouse.3.main:main.jj_shop": {
+"floor": 0.52,
+"ceiling": 3.45,
+"pieces": 9,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-72.76,
+0.52,
+-101.36,
+-67.24,
+0.52,
+-101.36,
+-67.24,
+0.52,
+-110.44
+],
+"ceilTri": [
+-72.77,
+3.45,
+-106.67,
+-68.28,
+3.45,
+-106.67,
+-68.28,
+3.45,
+-102.67
+],
+"ceilAt": [
+-68.73,
+-106.01
+]
+},
+"iziz.jj_mod_middle.8.jj_mod_middle@2468647962.shophouse.3.main:main.store": {
+"floor": 0.52,
+"ceiling": 3.45,
+"pieces": 5,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-72.76,
+0.52,
+-110.44,
+-72.76,
+0.52,
+-101.36,
+-67.24,
+0.52,
+-110.44
+],
+"ceilTri": [
+-72.77,
+3.45,
+-110.45,
+-67.23,
+3.45,
+-110.45,
+-67.23,
+3.45,
+-106.67
+],
+"ceilAt": [
+-68.73,
+-109.74
+]
+},
+"iziz.jj_mod_middle.8.jj_mod_middle@2468647962.shophouse.3.main:main.jj_living": {
+"floor": 3.7,
+"ceiling": 6.65,
+"pieces": 12,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-72.77,
+3.7,
+-102.67,
+-68.28,
+3.7,
+-102.67,
+-68.28,
+3.7,
+-106.67
+],
+"ceilTri": [
+-71.72,
+6.65,
+-106.67,
+-67.23,
+6.65,
+-106.67,
+-67.23,
+6.65,
+-102.67
+],
+"ceilAt": [
+-68.73,
+-106.01
+]
+},
+"iziz.jj_mod_middle.8.jj_mod_middle@2468647962.shophouse.3.main:main.kitchen": {
+"floor": 3.7,
+"ceiling": 6.65,
+"pieces": 4,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-72.77,
+3.7,
+-110.45,
+-72.77,
+3.7,
+-106.67,
+-67.23,
+3.7,
+-110.45
+],
+"ceilTri": [
+-72.77,
+6.65,
+-110.45,
+-67.23,
+6.65,
+-110.45,
+-67.23,
+6.65,
+-106.67
+],
+"ceilAt": [
+-68.73,
+-109.74
+]
+},
+"iziz.jj_mod_middle.8.jj_mod_middle@2468647962.shophouse.3.main:main.bedroom": {
+"floor": 6.9,
+"ceiling": 10.1,
+"pieces": 9,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-71.72,
+6.9,
+-106.67,
+-71.72,
+6.9,
+-102.67,
+-67.23,
+6.9,
+-106.67
+],
+"ceilTri": [
+-73.2,
+10.1,
+-110.89,
+-66.8,
+10.1,
+-110.89,
+-66.8,
+10.1,
+-100.92
+],
+"ceilAt": [
+-68.73,
+-106.01
+]
+},
+"iziz.jj_mod_middle.8.jj_mod_middle@2468647962.shophouse.3.main:main.bedroom2": {
+"floor": 6.9,
+"ceiling": 10.1,
+"pieces": 4,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-72.77,
+6.9,
+-110.45,
+-72.77,
+6.9,
+-106.67,
+-67.23,
+6.9,
+-110.45
+],
+"ceilTri": [
+-73.2,
+10.1,
+-110.89,
+-66.8,
+10.1,
+-110.89,
+-66.8,
+10.1,
+-100.92
+],
+"ceilAt": [
+-68.73,
+-109.74
+]
+},
+"iziz.jj_mod_middle.9.jj_mod_middle@673864680.shophouse.3.main:main.jj_shop": {
+"floor": 0.52,
+"ceiling": 3.45,
+"pieces": 12,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-46.36,
+0.52,
+-102.1,
+-37.64,
+0.52,
+-102.1,
+-37.64,
+0.52,
+-109.7
+],
+"ceilTri": [
+-46.37,
+3.45,
+-109.71,
+-37.63,
+3.45,
+-109.71,
+-37.63,
+3.45,
+-107.16
+],
+"ceilAt": [
+-39.24,
+-107.64
+]
+},
+"iziz.jj_mod_middle.9.jj_mod_middle@673864680.shophouse.3.main:main.store": {
+"floor": 0.52,
+"ceiling": 3.45,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-46.36,
+0.52,
+-109.7,
+-46.36,
+0.52,
+-102.1,
+-37.64,
+0.52,
+-109.7
+],
+"ceilTri": [
+-46.37,
+3.45,
+-107.16,
+-46.37,
+3.45,
+-109.71,
+-37.63,
+3.45,
+-107.16
+],
+"ceilAt": [
+-44.37,
+-107.64
+]
+},
+"iziz.jj_mod_middle.9.jj_mod_middle@673864680.shophouse.3.main:main.jj_living": {
+"floor": 3.7,
+"ceiling": 6.65,
+"pieces": 14,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-46.37,
+3.7,
+-107.16,
+-37.63,
+3.7,
+-107.16,
+-37.63,
+3.7,
+-109.71
+],
+"ceilTri": [
+-46.37,
+6.65,
+-109.71,
+-37.63,
+6.65,
+-109.71,
+-37.63,
+6.65,
+-107.16
+],
+"ceilAt": [
+-39.08,
+-107.64
+]
+},
+"iziz.jj_mod_middle.9.jj_mod_middle@673864680.shophouse.3.main:main.kitchen": {
+"floor": 3.7,
+"ceiling": 6.65,
+"pieces": 6,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-46.37,
+3.7,
+-107.16,
+-37.63,
+3.7,
+-107.16,
+-37.63,
+3.7,
+-109.71
+],
+"ceilTri": [
+-46.37,
+6.65,
+-107.16,
+-46.37,
+6.65,
+-109.71,
+-37.63,
+6.65,
+-107.16
+],
+"ceilAt": [
+-43.95,
+-107.64
+]
+},
+"iziz.jj_mod_middle.9.jj_mod_middle@673864680.shophouse.3.main:main.bedroom": {
+"floor": 6.9,
+"ceiling": 10.1,
+"pieces": 8,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-46.37,
+6.9,
+-107.16,
+-37.63,
+6.9,
+-107.16,
+-37.63,
+6.9,
+-109.71
+],
+"ceilTri": [
+-46.8,
+10.1,
+-110.14,
+-37.2,
+10.1,
+-110.14,
+-37.2,
+10.1,
+-101.66
+],
+"ceilAt": [
+-43.22,
+-107.64
+]
+},
+"iziz.jj_mod_middle.9.jj_mod_middle@673864680.shophouse.3.main:main.bedroom2": {
+"floor": 6.9,
+"ceiling": 10.1,
+"pieces": 8,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-46.37,
+6.9,
+-107.16,
+-37.63,
+6.9,
+-107.16,
+-37.63,
+6.9,
+-109.71
+],
+"ceilTri": [
+-46.8,
+10.1,
+-110.14,
+-37.2,
+10.1,
+-110.14,
+-37.2,
+10.1,
+-101.66
+],
+"ceilAt": [
+-38.81,
+-107.64
+]
+},
+"iziz.jj_mod_middle.10.jj_mod_middle@3219452705.shophouse.2.main:main.jj_shop": {
+"floor": 0.52,
+"ceiling": 3.45,
+"pieces": 13,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-18.36,
+0.52,
+-102.06,
+-9.64,
+0.52,
+-102.06,
+-9.64,
+0.52,
+-109.75
+],
+"ceilTri": [
+-18.37,
+3.45,
+-107.36,
+-18.37,
+3.45,
+-109.75,
+-9.63,
+3.45,
+-107.36
+],
+"ceilAt": [
+-11.24,
+-107.66
+]
+},
+"iziz.jj_mod_middle.10.jj_mod_middle@3219452705.shophouse.2.main:main.store": {
+"floor": 0.52,
+"ceiling": 3.45,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-18.36,
+0.52,
+-109.75,
+-18.36,
+0.52,
+-102.06,
+-9.64,
+0.52,
+-109.75
+],
+"ceilTri": [
+-18.37,
+3.45,
+-107.36,
+-18.37,
+3.45,
+-109.75,
+-9.63,
+3.45,
+-107.36
+],
+"ceilAt": [
+-16.37,
+-107.66
+]
+},
+"iziz.jj_mod_middle.10.jj_mod_middle@3219452705.shophouse.2.main:main.jj_living": {
+"floor": 3.7,
+"ceiling": 6.9,
+"pieces": 14,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-18.37,
+3.7,
+-107.36,
+-9.63,
+3.7,
+-107.36,
+-9.63,
+3.7,
+-109.75
+],
+"ceilTri": [
+-18.8,
+6.9,
+-110.18,
+-9.2,
+6.9,
+-110.18,
+-9.2,
+6.9,
+-101.62
+],
+"ceilAt": [
+-11.08,
+-107.66
+]
+},
+"iziz.jj_mod_middle.10.jj_mod_middle@3219452705.shophouse.2.main:main.kitchen": {
+"floor": 3.7,
+"ceiling": 6.9,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-18.37,
+3.7,
+-107.36,
+-9.63,
+3.7,
+-107.36,
+-9.63,
+3.7,
+-109.75
+],
+"ceilTri": [
+-18.8,
+6.9,
+-110.18,
+-9.2,
+6.9,
+-110.18,
+-9.2,
+6.9,
+-101.62
+],
+"ceilAt": [
+-15.95,
+-107.66
+]
+},
+"iziz.jj_mod_middle.11.jj_mod_middle@2468647962.tower.4.main:main.jj_living": {
+"floor": 0.52,
+"ceiling": 3.45,
+"pieces": 10,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+11.7,
+0.52,
+-109.05,
+11.7,
+0.52,
+-102.75,
+16.3,
+0.52,
+-109.05
+],
+"ceilTri": [
+11.69,
+3.45,
+-109.06,
+16.31,
+3.45,
+-109.06,
+16.31,
+3.45,
+-106.16
+],
+"ceilAt": [
+15.05,
+-107.34
+]
+},
+"iziz.jj_mod_middle.11.jj_mod_middle@2468647962.tower.4.main:main.kitchen": {
+"floor": 3.7,
+"ceiling": 6.65,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+11.69,
+3.7,
+-106.16,
+16.31,
+3.7,
+-106.16,
+16.31,
+3.7,
+-109.06
+],
+"ceilTri": [
+12.74,
+6.65,
+-107.81,
+16.31,
+6.65,
+-107.81,
+16.31,
+6.65,
+-103.81
+],
+"ceilAt": [
+15.05,
+-107.34
+]
+},
+"iziz.jj_mod_middle.11.jj_mod_middle@2468647962.tower.4.main:main.bedroom": {
+"floor": 6.9,
+"ceiling": 9.85,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+12.74,
+6.9,
+-107.81,
+12.74,
+6.9,
+-103.81,
+16.31,
+6.9,
+-107.81
+],
+"ceilTri": [
+11.69,
+9.85,
+-107.81,
+15.26,
+9.85,
+-107.81,
+15.26,
+9.85,
+-103.81
+],
+"ceilAt": [
+15.05,
+-107.34
+]
+},
+"iziz.jj_mod_middle.11.jj_mod_middle@2468647962.tower.4.main:main.bedroom2": {
+"floor": 10.1,
+"ceiling": 13.3,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+11.69,
+10.1,
+-103.81,
+15.26,
+10.1,
+-103.81,
+15.26,
+10.1,
+-107.81
+],
+"ceilTri": [
+11.26,
+13.3,
+-109.49,
+16.74,
+13.3,
+-109.49,
+16.74,
+13.3,
+-102.31
+],
+"ceilAt": [
+15.05,
+-107.34
+]
+},
+"iziz.jj_mod_middle.12.jj_mod_middle@673864680.tower.5.main:main.jj_living": {
+"floor": 0.52,
+"ceiling": 3.45,
+"pieces": 10,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+39.45,
+0.52,
+-108.49,
+39.45,
+0.52,
+-103.31,
+44.55,
+0.52,
+-108.49
+],
+"ceilTri": [
+39.44,
+3.45,
+-108.5,
+44.56,
+3.45,
+-108.5,
+44.56,
+3.45,
+-105.72
+],
+"ceilAt": [
+43.17,
+-107.09
+]
+},
+"iziz.jj_mod_middle.12.jj_mod_middle@673864680.tower.5.main:main.kitchen": {
+"floor": 3.7,
+"ceiling": 6.65,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+39.44,
+3.7,
+-105.72,
+44.56,
+3.7,
+-105.72,
+44.56,
+3.7,
+-108.5
+],
+"ceilTri": [
+39.44,
+6.65,
+-108.5,
+44.56,
+6.65,
+-108.5,
+44.56,
+6.65,
+-105.97
+],
+"ceilAt": [
+43.17,
+-107.09
+]
+},
+"iziz.jj_mod_middle.12.jj_mod_middle@673864680.tower.5.main:main.bedroom": {
+"floor": 6.9,
+"ceiling": 9.85,
+"pieces": 8,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+39.44,
+6.9,
+-105.97,
+44.56,
+6.9,
+-105.97,
+44.56,
+6.9,
+-108.5
+],
+"ceilTri": [
+39.44,
+9.85,
+-108.5,
+44.56,
+9.85,
+-108.5,
+44.56,
+9.85,
+-105.72
+],
+"ceilAt": [
+43.17,
+-107.09
+]
+},
+"iziz.jj_mod_middle.12.jj_mod_middle@673864680.tower.5.main:main.bedroom2": {
+"floor": 10.1,
+"ceiling": 13.05,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+39.44,
+10.1,
+-105.72,
+44.56,
+10.1,
+-105.72,
+44.56,
+10.1,
+-108.5
+],
+"ceilTri": [
+39.44,
+13.05,
+-108.5,
+44.56,
+13.05,
+-108.5,
+44.56,
+13.05,
+-105.72
+],
+"ceilAt": [
+43.17,
+-107.09
+]
+},
+"iziz.jj_mod_middle.12.jj_mod_middle@673864680.tower.5.main:main.study": {
+"floor": 13.3,
+"ceiling": 16.5,
+"pieces": 6,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+39.44,
+13.3,
+-105.72,
+44.56,
+13.3,
+-105.72,
+44.56,
+13.3,
+-108.5
+],
+"ceilTri": [
+39.01,
+16.5,
+-108.93,
+44.99,
+16.5,
+-108.93,
+44.99,
+16.5,
+-102.87
+],
+"ceilAt": [
+43.17,
+-107.09
+]
+},
+"iziz.jj_mod_middle.13.jj_mod_middle@3219452705.tower.3.main:main.jj_living": {
+"floor": 0.52,
+"ceiling": 3.45,
+"pieces": 9,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+67.69,
+0.52,
+-103.28,
+72.31,
+0.52,
+-103.28,
+72.31,
+0.52,
+-108.52
+],
+"ceilTri": [
+67.68,
+3.45,
+-106.69,
+67.68,
+3.45,
+-108.53,
+72.32,
+3.45,
+-106.69
+],
+"ceilAt": [
+71.06,
+-107.1
+]
+},
+"iziz.jj_mod_middle.13.jj_mod_middle@3219452705.tower.3.main:main.kitchen": {
+"floor": 3.7,
+"ceiling": 6.65,
+"pieces": 6,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+67.68,
+3.7,
+-106.69,
+72.32,
+3.7,
+-106.69,
+72.32,
+3.7,
+-108.53
+],
+"ceilTri": [
+67.68,
+6.65,
+-108.53,
+72.32,
+6.65,
+-108.53,
+72.32,
+6.65,
+-105.44
+],
+"ceilAt": [
+71.06,
+-107.1
+]
+},
+"iziz.jj_mod_middle.13.jj_mod_middle@3219452705.tower.3.main:main.bedroom": {
+"floor": 6.9,
+"ceiling": 10.1,
+"pieces": 6,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+67.68,
+6.9,
+-105.44,
+72.32,
+6.9,
+-105.44,
+72.32,
+6.9,
+-108.53
+],
+"ceilTri": [
+67.25,
+10.1,
+-108.96,
+72.75,
+10.1,
+-108.96,
+72.75,
+10.1,
+-102.84
+],
+"ceilAt": [
+71.06,
+-107.1
+]
+},
+"iziz.jj_mod_middle.14.jj_mod_middle@2468647962.gallery.21.main:main.jj_living": {
+"floor": 0.52,
+"ceiling": 3.45,
+"pieces": 11,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-46.62,
+0.52,
+-152.65,
+-37.37,
+0.52,
+-152.65,
+-37.37,
+0.52,
+-157.75
+],
+"ceilTri": [
+-46.64,
+3.45,
+-156.71,
+-37.36,
+3.45,
+-156.71,
+-37.36,
+3.45,
+-152.64
+],
+"ceilAt": [
+-39.07,
+-156.37
+]
+},
+"iziz.jj_mod_middle.14.jj_mod_middle@2468647962.gallery.21.main:main.kitchen": {
+"floor": 0.52,
+"ceiling": 3.45,
+"pieces": 4,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-46.62,
+0.52,
+-157.75,
+-46.62,
+0.52,
+-152.65,
+-37.37,
+0.52,
+-157.75
+],
+"ceilTri": [
+-46.64,
+3.45,
+-156.71,
+-37.36,
+3.45,
+-156.71,
+-37.36,
+3.45,
+-152.64
+],
+"ceilAt": [
+-44.52,
+-156.37
+]
+},
+"iziz.jj_mod_middle.14.jj_mod_middle@2468647962.gallery.21.main:main.bedroom": {
+"floor": 3.7,
+"ceiling": 6.9,
+"pieces": 6,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-46.63,
+3.7,
+-156.71,
+-42.56,
+3.7,
+-156.71,
+-42.56,
+3.7,
+-157.71
+],
+"ceilTri": [
+-47.06,
+6.9,
+-158.19,
+-36.94,
+6.9,
+-158.19,
+-36.94,
+6.9,
+-152.21
+],
+"ceilAt": [
+-39.88,
+-157.15
+]
+},
+"iziz.jj_mod_middle.14.jj_mod_middle@2468647962.gallery.21.main:main.bedroom2": {
+"floor": 3.7,
+"ceiling": 6.9,
+"pieces": 4,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-46.64,
+3.7,
+-152.64,
+-37.36,
+3.7,
+-152.64,
+-37.36,
+3.7,
+-156.71
+],
+"ceilTri": [
+-47.06,
+6.9,
+-158.19,
+-36.94,
+6.9,
+-158.19,
+-36.94,
+6.9,
+-152.21
+],
+"ceilAt": [
+-38.79,
+-154.68
+]
+},
+"iziz.jj_mod_middle.14.jj_mod_middle@2468647962.gallery.21.main:main.study": {
+"floor": 3.7,
+"ceiling": 6.9,
+"pieces": 3,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-46.64,
+3.7,
+-156.71,
+-46.64,
+3.7,
+-152.64,
+-37.36,
+3.7,
+-156.71
+],
+"ceilTri": [
+-47.06,
+6.9,
+-152.21,
+-47.06,
+6.9,
+-158.19,
+-36.94,
+6.9,
+-152.21
+],
+"ceilAt": [
+-43.76,
+-154.68
+]
+},
+"iziz.jj_mod_middle.14.jj_mod_middle@2468647962.gallery.21.wing:wing.workshop": {
+"floor": 0.52,
+"ceiling": 3.7,
+"pieces": 2,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-46.63,
+0.52,
+-151.76,
+-46.63,
+0.52,
+-147.64,
+-43.91,
+0.52,
+-151.76
+],
+"ceilTri": [
+-47.07,
+3.7,
+-152.2,
+-43.47,
+3.7,
+-152.2,
+-43.47,
+3.7,
+-147.2
+],
+"ceilAt": [
+-44.65,
+-150.64
+]
+},
+"iziz.jj_mod_middle.15.jj_mod_middle@673864680.gallery.21.main:main.jj_living": {
+"floor": 0.52,
+"ceiling": 3.45,
+"pieces": 11,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-19.05,
+0.52,
+-158.07,
+-19.05,
+0.52,
+-153.53,
+-8.95,
+0.52,
+-158.07
+],
+"ceilTri": [
+-19.06,
+3.45,
+-157.03,
+-8.94,
+3.45,
+-157.03,
+-8.94,
+3.45,
+-153.51
+],
+"ceilAt": [
+-14.55,
+-156.84
+]
+},
+"iziz.jj_mod_middle.15.jj_mod_middle@673864680.gallery.21.main:main.kitchen": {
+"floor": 0.52,
+"ceiling": 3.45,
+"pieces": 5,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-19.05,
+0.52,
+-153.53,
+-8.95,
+0.52,
+-153.53,
+-8.95,
+0.52,
+-158.07
+],
+"ceilTri": [
+-19.06,
+3.45,
+-157.03,
+-8.94,
+3.45,
+-157.03,
+-8.94,
+3.45,
+-153.51
+],
+"ceilAt": [
+-9.99,
+-156.84
+]
+},
+"iziz.jj_mod_middle.15.jj_mod_middle@673864680.gallery.21.main:main.bedroom": {
+"floor": 3.7,
+"ceiling": 6.9,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-19.06,
+3.7,
+-157.03,
+-19.06,
+3.7,
+-153.51,
+-8.94,
+3.7,
+-157.03
+],
+"ceilTri": [
+-19.49,
+6.9,
+-158.51,
+-8.51,
+6.9,
+-158.51,
+-8.51,
+6.9,
+-153.09
+],
+"ceilAt": [
+-14.6,
+-156.84
+]
+},
+"iziz.jj_mod_middle.15.jj_mod_middle@673864680.gallery.21.main:main.bedroom2": {
+"floor": 3.7,
+"ceiling": 6.9,
+"pieces": 5,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-19.06,
+3.7,
+-157.03,
+-19.06,
+3.7,
+-153.51,
+-8.94,
+3.7,
+-157.03
+],
+"ceilTri": [
+-19.49,
+6.9,
+-158.51,
+-8.51,
+6.9,
+-158.51,
+-8.51,
+6.9,
+-153.09
+],
+"ceilAt": [
+-10.01,
+-156.84
+]
+},
+"iziz.jj_mod_middle.15.jj_mod_middle@673864680.gallery.21.wing:wing.workshop": {
+"floor": 0.52,
+"ceiling": 3.7,
+"pieces": 2,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-19.05,
+0.52,
+-152.64,
+-19.05,
+0.52,
+-147.32,
+-16.33,
+0.52,
+-152.64
+],
+"ceilTri": [
+-19.49,
+3.7,
+-153.08,
+-15.89,
+3.7,
+-153.08,
+-15.89,
+3.7,
+-146.87
+],
+"ceilAt": [
+-17.07,
+-151.2
+]
+},
+"iziz.jj_mod_middle.16.jj_mod_middle@3219452705.gallery.21.main:main.jj_living": {
+"floor": 0.52,
+"ceiling": 3.45,
+"pieces": 11,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+9.36,
+0.52,
+-153,
+18.64,
+0.52,
+-153,
+18.64,
+0.52,
+-157.58
+],
+"ceilTri": [
+9.35,
+3.45,
+-156.54,
+18.65,
+3.45,
+-156.54,
+18.65,
+3.45,
+-152.99
+],
+"ceilAt": [
+16.8,
+-156.34
+]
+},
+"iziz.jj_mod_middle.16.jj_mod_middle@3219452705.gallery.21.main:main.kitchen": {
+"floor": 0.52,
+"ceiling": 3.45,
+"pieces": 4,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+9.36,
+0.52,
+-157.58,
+9.36,
+0.52,
+-153,
+18.64,
+0.52,
+-157.58
+],
+"ceilTri": [
+9.35,
+3.45,
+-156.54,
+18.65,
+3.45,
+-156.54,
+18.65,
+3.45,
+-152.99
+],
+"ceilAt": [
+11.1,
+-156.34
+]
+},
+"iziz.jj_mod_middle.16.jj_mod_middle@3219452705.gallery.21.main:main.bedroom": {
+"floor": 3.7,
+"ceiling": 6.9,
+"pieces": 6,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+9.35,
+3.7,
+-156.54,
+12.92,
+3.7,
+-156.54,
+12.92,
+3.7,
+-157.54
+],
+"ceilTri": [
+8.92,
+6.9,
+-158.02,
+19.08,
+6.9,
+-158.02,
+19.08,
+6.9,
+-152.56
+],
+"ceilAt": [
+16.13,
+-156.97
+]
+},
+"iziz.jj_mod_middle.16.jj_mod_middle@3219452705.gallery.21.main:main.bedroom2": {
+"floor": 3.7,
+"ceiling": 6.9,
+"pieces": 4,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+9.35,
+3.7,
+-152.99,
+18.65,
+3.7,
+-152.99,
+18.65,
+3.7,
+-156.54
+],
+"ceilTri": [
+8.92,
+6.9,
+-158.02,
+19.08,
+6.9,
+-158.02,
+19.08,
+6.9,
+-152.56
+],
+"ceilAt": [
+17.22,
+-154.64
+]
+},
+"iziz.jj_mod_middle.16.jj_mod_middle@3219452705.gallery.21.main:main.study": {
+"floor": 3.7,
+"ceiling": 6.9,
+"pieces": 3,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+9.35,
+3.7,
+-156.54,
+9.35,
+3.7,
+-152.99,
+18.65,
+3.7,
+-156.54
+],
+"ceilTri": [
+8.92,
+6.9,
+-152.56,
+8.92,
+6.9,
+-158.02,
+19.08,
+6.9,
+-152.56
+],
+"ceilAt": [
+12.24,
+-154.64
+]
+},
+"iziz.jj_mod_middle.16.jj_mod_middle@3219452705.gallery.21.wing:wing.workshop": {
+"floor": 0.52,
+"ceiling": 3.7,
+"pieces": 2,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+9.36,
+0.52,
+-152.12,
+9.36,
+0.52,
+-147.82,
+12.08,
+0.52,
+-152.12
+],
+"ceilTri": [
+8.92,
+3.7,
+-152.57,
+12.52,
+3.7,
+-152.57,
+12.52,
+3.7,
+-147.37
+],
+"ceilAt": [
+11.34,
+-150.96
+]
+},
+"iziz.jj_mod_middle.17.jj_mod_middle@34203506.gallery.21.main:main.jj_living": {
+"floor": 0.52,
+"ceiling": 3.45,
+"pieces": 11,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+37.07,
+0.52,
+-158.18,
+37.07,
+0.52,
+-153.59,
+46.93,
+0.52,
+-158.18
+],
+"ceilTri": [
+37.06,
+3.45,
+-157.13,
+46.94,
+3.45,
+-157.13,
+46.94,
+3.45,
+-153.57
+],
+"ceilAt": [
+41.53,
+-156.93
+]
+},
+"iziz.jj_mod_middle.17.jj_mod_middle@34203506.gallery.21.main:main.kitchen": {
+"floor": 0.52,
+"ceiling": 3.45,
+"pieces": 5,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+37.07,
+0.52,
+-153.59,
+46.93,
+0.52,
+-153.59,
+46.93,
+0.52,
+-158.18
+],
+"ceilTri": [
+37.06,
+3.45,
+-157.13,
+46.94,
+3.45,
+-157.13,
+46.94,
+3.45,
+-153.57
+],
+"ceilAt": [
+45.94,
+-156.93
+]
+},
+"iziz.jj_mod_middle.17.jj_mod_middle@34203506.gallery.21.main:main.bedroom": {
+"floor": 3.7,
+"ceiling": 6.9,
+"pieces": 8,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+37.06,
+3.7,
+-157.13,
+37.06,
+3.7,
+-153.57,
+46.94,
+3.7,
+-157.13
+],
+"ceilTri": [
+36.63,
+6.9,
+-158.62,
+47.37,
+6.9,
+-158.62,
+47.37,
+6.9,
+-153.15
+],
+"ceilAt": [
+41.53,
+-156.93
+]
+},
+"iziz.jj_mod_middle.17.jj_mod_middle@34203506.gallery.21.main:main.bedroom2": {
+"floor": 3.7,
+"ceiling": 6.9,
+"pieces": 5,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+37.06,
+3.7,
+-157.13,
+37.06,
+3.7,
+-153.57,
+46.94,
+3.7,
+-157.13
+],
+"ceilTri": [
+36.63,
+6.9,
+-158.62,
+47.37,
+6.9,
+-158.62,
+47.37,
+6.9,
+-153.15
+],
+"ceilAt": [
+45.94,
+-156.93
+]
+},
+"iziz.jj_mod_middle.17.jj_mod_middle@34203506.gallery.21.wing:wing.workshop": {
+"floor": 0.52,
+"ceiling": 3.7,
+"pieces": 2,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+44.21,
+0.52,
+-152.71,
+44.21,
+0.52,
+-147.22,
+46.93,
+0.52,
+-152.71
+],
+"ceilTri": [
+43.77,
+3.7,
+-153.15,
+47.37,
+3.7,
+-153.15,
+47.37,
+3.7,
+-146.78
+],
+"ceilAt": [
+46.19,
+-151.22
+]
+},
+"iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.back:back.jj_living": {
+"floor": 0.92,
+"ceiling": 4.25,
+"pieces": 16,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-68.46,
+0.92,
+-208.38,
+-51.54,
+0.92,
+-208.38,
+-51.54,
+0.92,
+-212.46
+],
+"ceilTri": [
+-68.46,
+4.25,
+-212.47,
+-51.53,
+4.25,
+-212.47,
+-51.53,
+4.25,
+-209.43
+],
+"ceilAt": [
+-54.35,
+-211.35
+]
+},
+"iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.back:back.kitchen": {
+"floor": 0.92,
+"ceiling": 4.25,
+"pieces": 8,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-68.46,
+0.92,
+-212.46,
+-68.46,
+0.92,
+-208.38,
+-51.54,
+0.92,
+-212.46
+],
+"ceilTri": [
+-68.46,
+4.25,
+-209.43,
+-68.46,
+4.25,
+-212.47,
+-51.53,
+4.25,
+-209.43
+],
+"ceilAt": [
+-63.75,
+-211.35
+]
+},
+"iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.back:back.bedroom": {
+"floor": 4.5,
+"ceiling": 7.85,
+"pieces": 10,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-68.46,
+4.5,
+-209.43,
+-51.53,
+4.5,
+-209.43,
+-51.53,
+4.5,
+-212.47
+],
+"ceilTri": [
+-68.46,
+7.85,
+-212.47,
+-51.53,
+7.85,
+-212.47,
+-51.53,
+7.85,
+-209.43
+],
+"ceilAt": [
+-53.55,
+-211.35
+]
+},
+"iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.back:back.bedroom2": {
+"floor": 4.5,
+"ceiling": 7.85,
+"pieces": 11,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-68.46,
+4.5,
+-212.47,
+-68.46,
+4.5,
+-209.43,
+-51.53,
+4.5,
+-212.47
+],
+"ceilTri": [
+-68.46,
+7.85,
+-212.47,
+-51.53,
+7.85,
+-212.47,
+-51.53,
+7.85,
+-209.43
+],
+"ceilAt": [
+-61.59,
+-211.35
+]
+},
+"iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.back:back.study": {
+"floor": 8.1,
+"ceiling": 11.7,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-68.46,
+8.1,
+-212.47,
+-68.46,
+8.1,
+-209.43,
+-51.53,
+8.1,
+-212.47
+],
+"ceilTri": [
+-68.94,
+11.7,
+-212.94,
+-51.06,
+11.7,
+-212.94,
+-51.06,
+11.7,
+-207.9
+],
+"ceilAt": [
+-61.55,
+-211.35
+]
+},
+"iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.back:back.bedroom3": {
+"floor": 8.1,
+"ceiling": 11.7,
+"pieces": 10,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-68.46,
+8.1,
+-209.43,
+-51.53,
+8.1,
+-209.43,
+-51.53,
+8.1,
+-212.47
+],
+"ceilTri": [
+-68.94,
+11.7,
+-212.94,
+-51.06,
+11.7,
+-212.94,
+-51.06,
+11.7,
+-207.9
+],
+"ceilAt": [
+-53.53,
+-211.35
+]
+},
+"iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.west:west.store": {
+"floor": 0.92,
+"ceiling": 4.25,
+"pieces": 9,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-68.46,
+0.92,
+-207.4,
+-68.46,
+0.92,
+-200.6,
+-64.38,
+0.92,
+-207.4
+],
+"ceilTri": [
+-67.41,
+4.25,
+-206.15,
+-64.37,
+4.25,
+-206.15,
+-64.37,
+4.25,
+-201.65
+],
+"ceilAt": [
+-65.49,
+-205.56
+]
+},
+"iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.west:west.bedroom": {
+"floor": 4.5,
+"ceiling": 8.1,
+"pieces": 10,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-67.41,
+4.5,
+-206.15,
+-67.41,
+4.5,
+-201.65,
+-64.37,
+4.5,
+-206.15
+],
+"ceilTri": [
+-68.94,
+8.1,
+-207.9,
+-63.89,
+8.1,
+-207.9,
+-63.89,
+8.1,
+-200.1
+],
+"ceilAt": [
+-65.49,
+-205.56
+]
+},
+"iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.east:east.kitchen": {
+"floor": 0.92,
+"ceiling": 4.25,
+"pieces": 8,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-55.62,
+0.92,
+-207.4,
+-55.62,
+0.92,
+-200.6,
+-51.55,
+0.92,
+-207.4
+],
+"ceilTri": [
+-55.62,
+4.25,
+-206.35,
+-52.58,
+4.25,
+-206.35,
+-52.58,
+4.25,
+-201.85
+],
+"ceilAt": [
+-52.65,
+-205.56
+]
+},
+"iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.east:east.bedroom": {
+"floor": 4.5,
+"ceiling": 8.1,
+"pieces": 9,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-55.62,
+4.5,
+-201.85,
+-52.58,
+4.5,
+-201.85,
+-52.58,
+4.5,
+-206.35
+],
+"ceilTri": [
+-56.11,
+8.1,
+-207.9,
+-51.06,
+8.1,
+-207.9,
+-51.06,
+8.1,
+-200.1
+],
+"ceilAt": [
+-52.65,
+-205.56
+]
+},
+"iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.front:front.hall": {
+"floor": 0.92,
+"ceiling": 4.25,
+"pieces": 9,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-68.46,
+0.92,
+-196.55,
+-51.54,
+0.92,
+-196.55,
+-51.54,
+0.92,
+-199.61
+],
+"ceilTri": [
+-68.46,
+4.25,
+-199.62,
+-51.53,
+4.25,
+-199.62,
+-51.53,
+4.25,
+-197.59
+],
+"ceilAt": [
+-60.09,
+-198.78
+]
+},
+"iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.front:front.store": {
+"floor": 0.92,
+"ceiling": 4.25,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-68.46,
+0.92,
+-199.61,
+-68.46,
+0.92,
+-196.55,
+-51.54,
+0.92,
+-199.61
+],
+"ceilTri": [
+-68.46,
+4.25,
+-197.59,
+-68.46,
+4.25,
+-199.62,
+-51.53,
+4.25,
+-197.59
+],
+"ceilAt": [
+-64.74,
+-198.78
+]
+},
+"iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.front:front.study": {
+"floor": 4.5,
+"ceiling": 8.1,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-68.46,
+4.5,
+-197.59,
+-51.53,
+4.5,
+-197.59,
+-51.53,
+4.5,
+-199.62
+],
+"ceilTri": [
+-68.94,
+8.1,
+-200.1,
+-51.06,
+8.1,
+-200.1,
+-51.06,
+8.1,
+-196.06
+],
+"ceilAt": [
+-53.7,
+-198.78
+]
+},
+"iziz.jj_mod_rich.18.jj_mod_rich@2791739658.haveli.3222.front:front.bedroom": {
+"floor": 4.5,
+"ceiling": 8.1,
+"pieces": 9,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-68.46,
+4.5,
+-199.62,
+-68.46,
+4.5,
+-197.59,
+-51.53,
+4.5,
+-199.62
+],
+"ceilTri": [
+-68.94,
+8.1,
+-200.1,
+-51.06,
+8.1,
+-200.1,
+-51.06,
+8.1,
+-196.06
+],
+"ceilAt": [
+-62,
+-198.78
+]
+},
+"iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.back:back.jj_living": {
+"floor": 0.92,
+"ceiling": 4.25,
+"pieces": 18,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-39.44,
+0.92,
+-208.76,
+-20.56,
+0.92,
+-208.76,
+-20.56,
+0.92,
+-213.44
+],
+"ceilTri": [
+-39.45,
+4.25,
+-213.45,
+-20.55,
+4.25,
+-213.45,
+-20.55,
+4.25,
+-209.8
+],
+"ceilAt": [
+-23.69,
+-212.17
+]
+},
+"iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.back:back.kitchen": {
+"floor": 0.92,
+"ceiling": 4.25,
+"pieces": 8,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-39.44,
+0.92,
+-213.44,
+-39.44,
+0.92,
+-208.76,
+-20.56,
+0.92,
+-213.44
+],
+"ceilTri": [
+-39.45,
+4.25,
+-209.8,
+-39.45,
+4.25,
+-213.45,
+-20.55,
+4.25,
+-209.8
+],
+"ceilAt": [
+-34.18,
+-212.17
+]
+},
+"iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.back:back.bedroom": {
+"floor": 4.5,
+"ceiling": 7.85,
+"pieces": 11,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-39.45,
+4.5,
+-209.8,
+-20.55,
+4.5,
+-209.8,
+-20.55,
+4.5,
+-213.45
+],
+"ceilTri": [
+-39.45,
+7.85,
+-213.45,
+-20.55,
+7.85,
+-213.45,
+-20.55,
+7.85,
+-209.8
+],
+"ceilAt": [
+-22.9,
+-212.17
+]
+},
+"iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.back:back.bedroom2": {
+"floor": 4.5,
+"ceiling": 7.85,
+"pieces": 11,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-39.45,
+4.5,
+-213.45,
+-39.45,
+4.5,
+-209.8,
+-20.55,
+4.5,
+-213.45
+],
+"ceilTri": [
+-39.45,
+7.85,
+-213.45,
+-20.55,
+7.85,
+-213.45,
+-20.55,
+7.85,
+-209.8
+],
+"ceilAt": [
+-32.04,
+-212.17
+]
+},
+"iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.back:back.study": {
+"floor": 8.1,
+"ceiling": 11.7,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-39.45,
+8.1,
+-213.45,
+-39.45,
+8.1,
+-209.8,
+-20.55,
+8.1,
+-213.45
+],
+"ceilTri": [
+-39.93,
+11.7,
+-213.93,
+-20.07,
+11.7,
+-213.93,
+-20.07,
+11.7,
+-208.27
+],
+"ceilAt": [
+-32.04,
+-212.17
+]
+},
+"iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.back:back.bedroom3": {
+"floor": 8.1,
+"ceiling": 11.7,
+"pieces": 11,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-39.45,
+8.1,
+-209.8,
+-20.55,
+8.1,
+-209.8,
+-20.55,
+8.1,
+-213.45
+],
+"ceilTri": [
+-39.93,
+11.7,
+-213.93,
+-20.07,
+11.7,
+-213.93,
+-20.07,
+11.7,
+-208.27
+],
+"ceilAt": [
+-22.9,
+-212.17
+]
+},
+"iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.west:west.store": {
+"floor": 0.92,
+"ceiling": 4.25,
+"pieces": 9,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-39.44,
+0.92,
+-207.78,
+-39.44,
+0.92,
+-200.22,
+-34.76,
+0.92,
+-207.78
+],
+"ceilTri": [
+-38.4,
+4.25,
+-206.47,
+-34.75,
+4.25,
+-206.47,
+-34.75,
+4.25,
+-201.97
+],
+"ceilAt": [
+-36.03,
+-205.73
+]
+},
+"iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.west:west.bedroom": {
+"floor": 4.5,
+"ceiling": 8.1,
+"pieces": 10,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-38.4,
+4.5,
+-206.47,
+-38.4,
+4.5,
+-201.97,
+-34.75,
+4.5,
+-206.47
+],
+"ceilTri": [
+-39.93,
+8.1,
+-208.27,
+-34.27,
+8.1,
+-208.27,
+-34.27,
+8.1,
+-199.73
+],
+"ceilAt": [
+-36.03,
+-205.73
+]
+},
+"iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.east:east.kitchen": {
+"floor": 0.92,
+"ceiling": 4.25,
+"pieces": 8,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-25.24,
+0.92,
+-207.78,
+-25.24,
+0.92,
+-200.22,
+-20.56,
+0.92,
+-207.78
+],
+"ceilTri": [
+-25.25,
+4.25,
+-206.53,
+-21.6,
+4.25,
+-206.53,
+-21.6,
+4.25,
+-202.03
+],
+"ceilAt": [
+-21.83,
+-205.73
+]
+},
+"iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.east:east.bedroom": {
+"floor": 4.5,
+"ceiling": 8.1,
+"pieces": 10,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-25.25,
+4.5,
+-202.03,
+-21.6,
+4.5,
+-202.03,
+-21.6,
+4.5,
+-206.53
+],
+"ceilTri": [
+-25.73,
+8.1,
+-208.27,
+-20.07,
+8.1,
+-208.27,
+-20.07,
+8.1,
+-199.73
+],
+"ceilAt": [
+-21.83,
+-205.73
+]
+},
+"iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.front:front.hall": {
+"floor": 0.92,
+"ceiling": 4.25,
+"pieces": 10,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-39.44,
+0.92,
+-195.7,
+-20.56,
+0.92,
+-195.7,
+-20.56,
+0.92,
+-199.24
+],
+"ceilTri": [
+-39.45,
+4.25,
+-199.25,
+-20.55,
+4.25,
+-199.25,
+-20.55,
+4.25,
+-196.74
+],
+"ceilAt": [
+-23.5,
+-198.28
+]
+},
+"iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.front:front.store": {
+"floor": 0.92,
+"ceiling": 4.25,
+"pieces": 9,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-39.44,
+0.92,
+-199.24,
+-39.44,
+0.92,
+-195.7,
+-20.56,
+0.92,
+-199.24
+],
+"ceilTri": [
+-39.45,
+4.25,
+-196.74,
+-39.45,
+4.25,
+-199.25,
+-20.55,
+4.25,
+-196.74
+],
+"ceilAt": [
+-33.68,
+-198.28
+]
+},
+"iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.front:front.study": {
+"floor": 4.5,
+"ceiling": 8.1,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-39.45,
+4.5,
+-199.25,
+-39.45,
+4.5,
+-196.74,
+-20.55,
+4.5,
+-199.25
+],
+"ceilTri": [
+-39.93,
+8.1,
+-199.74,
+-20.07,
+8.1,
+-199.74,
+-20.07,
+8.1,
+-195.21
+],
+"ceilAt": [
+-32.95,
+-198.28
+]
+},
+"iziz.jj_mod_rich.19.jj_mod_rich@1472508422.haveli.3222.front:front.bedroom": {
+"floor": 4.5,
+"ceiling": 8.1,
+"pieces": 10,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-39.45,
+4.5,
+-196.74,
+-20.55,
+4.5,
+-196.74,
+-20.55,
+4.5,
+-199.25
+],
+"ceilTri": [
+-39.93,
+8.1,
+-199.74,
+-20.07,
+8.1,
+-199.74,
+-20.07,
+8.1,
+-195.21
+],
+"ceilAt": [
+-23.23,
+-198.28
+]
+},
+"iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.back:back.jj_living": {
+"floor": 0.92,
+"ceiling": 4.25,
+"pieces": 18,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-9.49,
+0.92,
+-208.57,
+9.49,
+0.92,
+-208.57,
+9.49,
+0.92,
+-213.49
+],
+"ceilTri": [
+-9.51,
+4.25,
+-213.5,
+9.51,
+4.25,
+-213.5,
+9.51,
+4.25,
+-209.61
+],
+"ceilAt": [
+6.48,
+-212.16
+]
+},
+"iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.back:back.kitchen": {
+"floor": 0.92,
+"ceiling": 4.25,
+"pieces": 8,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-9.49,
+0.92,
+-213.49,
+-9.49,
+0.92,
+-208.57,
+9.49,
+0.92,
+-213.49
+],
+"ceilTri": [
+-9.51,
+4.25,
+-209.61,
+-9.51,
+4.25,
+-213.5,
+9.51,
+4.25,
+-209.61
+],
+"ceilAt": [
+-3.84,
+-212.16
+]
+},
+"iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.back:back.bedroom": {
+"floor": 4.5,
+"ceiling": 7.85,
+"pieces": 11,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-9.51,
+4.5,
+-213.5,
+-9.51,
+4.5,
+-209.61,
+9.51,
+4.5,
+-213.5
+],
+"ceilTri": [
+-9.51,
+7.85,
+-209.61,
+-9.51,
+7.85,
+-213.5,
+9.51,
+7.85,
+-209.61
+],
+"ceilAt": [
+-3.77,
+-212.16
+]
+},
+"iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.back:back.bedroom2": {
+"floor": 4.5,
+"ceiling": 7.85,
+"pieces": 10,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-9.51,
+4.5,
+-209.61,
+9.51,
+4.5,
+-209.61,
+9.51,
+4.5,
+-213.5
+],
+"ceilTri": [
+-9.51,
+7.85,
+-213.5,
+9.51,
+7.85,
+-213.5,
+9.51,
+7.85,
+-209.61
+],
+"ceilAt": [
+6.51,
+-212.16
+]
+},
+"iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.back:back.study": {
+"floor": 8.1,
+"ceiling": 11.7,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-9.51,
+8.1,
+-209.61,
+9.51,
+8.1,
+-209.61,
+9.51,
+8.1,
+-213.5
+],
+"ceilTri": [
+-9.98,
+11.7,
+-213.98,
+9.98,
+11.7,
+-213.98,
+9.98,
+11.7,
+-208.08
+],
+"ceilAt": [
+6.52,
+-212.16
+]
+},
+"iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.back:back.bedroom3": {
+"floor": 8.1,
+"ceiling": 11.7,
+"pieces": 11,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-9.51,
+8.1,
+-213.5,
+-9.51,
+8.1,
+-209.61,
+9.51,
+8.1,
+-213.5
+],
+"ceilTri": [
+-9.98,
+11.7,
+-213.98,
+9.98,
+11.7,
+-213.98,
+9.98,
+11.7,
+-208.08
+],
+"ceilAt": [
+-3.74,
+-212.16
+]
+},
+"iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.west:west.store": {
+"floor": 0.92,
+"ceiling": 4.25,
+"pieces": 9,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-9.49,
+0.92,
+-207.6,
+-9.49,
+0.92,
+-200.4,
+-4.57,
+0.92,
+-207.6
+],
+"ceilTri": [
+-8.45,
+4.25,
+-206.46,
+-4.56,
+4.25,
+-206.46,
+-4.56,
+4.25,
+-201.96
+],
+"ceilAt": [
+-5.9,
+-205.65
+]
+},
+"iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.west:west.bedroom": {
+"floor": 4.5,
+"ceiling": 8.1,
+"pieces": 11,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-8.45,
+4.5,
+-206.46,
+-8.45,
+4.5,
+-201.96,
+-4.56,
+4.5,
+-206.46
+],
+"ceilTri": [
+-9.98,
+8.1,
+-208.09,
+-4.08,
+8.1,
+-208.09,
+-4.08,
+8.1,
+-199.91
+],
+"ceilAt": [
+-5.9,
+-205.65
+]
+},
+"iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.east:east.kitchen": {
+"floor": 0.92,
+"ceiling": 4.25,
+"pieces": 8,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+4.58,
+0.92,
+-207.6,
+4.58,
+0.92,
+-200.4,
+9.5,
+0.92,
+-207.6
+],
+"ceilTri": [
+4.57,
+4.25,
+-206.04,
+8.46,
+4.25,
+-206.04,
+8.46,
+4.25,
+-201.54
+],
+"ceilAt": [
+8.17,
+-205.65
+]
+},
+"iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.east:east.bedroom": {
+"floor": 4.5,
+"ceiling": 8.1,
+"pieces": 10,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+4.57,
+4.5,
+-201.54,
+8.46,
+4.5,
+-201.54,
+8.46,
+4.5,
+-206.04
+],
+"ceilTri": [
+4.09,
+8.1,
+-208.09,
+9.99,
+8.1,
+-208.09,
+9.99,
+8.1,
+-199.91
+],
+"ceilAt": [
+8.17,
+-205.65
+]
+},
+"iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.front:front.hall": {
+"floor": 0.92,
+"ceiling": 4.25,
+"pieces": 11,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-9.49,
+0.92,
+-195.68,
+9.49,
+0.92,
+-195.68,
+9.49,
+0.92,
+-199.42
+],
+"ceilTri": [
+-9.51,
+4.25,
+-199.43,
+9.51,
+4.25,
+-199.43,
+9.51,
+4.25,
+-196.72
+],
+"ceilAt": [
+6.34,
+-198.41
+]
+},
+"iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.front:front.store": {
+"floor": 0.92,
+"ceiling": 4.25,
+"pieces": 9,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-9.49,
+0.92,
+-199.42,
+-9.49,
+0.92,
+-195.68,
+9.49,
+0.92,
+-199.42
+],
+"ceilTri": [
+-9.51,
+4.25,
+-196.72,
+-9.51,
+4.25,
+-199.43,
+9.51,
+4.25,
+-196.72
+],
+"ceilAt": [
+-7.54,
+-198.41
+]
+},
+"iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.front:front.study": {
+"floor": 4.5,
+"ceiling": 8.1,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-9.51,
+4.5,
+-199.43,
+-9.51,
+4.5,
+-196.72,
+9.51,
+4.5,
+-199.43
+],
+"ceilTri": [
+-9.98,
+8.1,
+-199.91,
+9.98,
+8.1,
+-199.91,
+9.98,
+8.1,
+-195.19
+],
+"ceilAt": [
+-2.97,
+-198.41
+]
+},
+"iziz.jj_mod_rich.20.jj_mod_rich@654347205.haveli.3222.front:front.bedroom": {
+"floor": 4.5,
+"ceiling": 8.1,
+"pieces": 11,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-9.51,
+4.5,
+-196.72,
+9.51,
+4.5,
+-196.72,
+9.51,
+4.5,
+-199.43
+],
+"ceilTri": [
+-9.98,
+8.1,
+-199.91,
+9.98,
+8.1,
+-199.91,
+9.98,
+8.1,
+-195.19
+],
+"ceilAt": [
+6.81,
+-198.41
+]
+},
+"iziz.jj_mod_rich.21.jj_mod_rich@2791739658.villa.2.main:main.jj_living": {
+"floor": 0.92,
+"ceiling": 4.25,
+"pieces": 18,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+23.54,
+0.92,
+-211.19,
+23.54,
+0.92,
+-202.87,
+36.46,
+0.92,
+-211.19
+],
+"ceilTri": [
+23.53,
+4.25,
+-208.43,
+23.53,
+4.25,
+-211.2,
+36.47,
+4.25,
+-208.43
+],
+"ceilAt": [
+32.97,
+-208.94
+]
+},
+"iziz.jj_mod_rich.21.jj_mod_rich@2791739658.villa.2.main:main.bedroom": {
+"floor": 4.5,
+"ceiling": 8.1,
+"pieces": 11,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+23.53,
+4.5,
+-208.43,
+36.47,
+4.5,
+-208.43,
+36.47,
+4.5,
+-211.2
+],
+"ceilTri": [
+23.05,
+8.1,
+-211.68,
+36.95,
+8.1,
+-211.68,
+36.95,
+8.1,
+-202.38
+],
+"ceilAt": [
+35.27,
+-208.94
+]
+},
+"iziz.jj_mod_rich.21.jj_mod_rich@2791739658.villa.2.main:main.bedroom2": {
+"floor": 4.5,
+"ceiling": 8.1,
+"pieces": 10,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+23.53,
+4.5,
+-208.43,
+36.47,
+4.5,
+-208.43,
+36.47,
+4.5,
+-211.2
+],
+"ceilTri": [
+23.05,
+8.1,
+-211.68,
+36.95,
+8.1,
+-211.68,
+36.95,
+8.1,
+-202.38
+],
+"ceilAt": [
+30.77,
+-208.94
+]
+},
+"iziz.jj_mod_rich.21.jj_mod_rich@2791739658.villa.2.main:main.study": {
+"floor": 4.5,
+"ceiling": 8.1,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+23.53,
+4.5,
+-208.43,
+36.47,
+4.5,
+-208.43,
+36.47,
+4.5,
+-211.2
+],
+"ceilTri": [
+23.05,
+8.1,
+-202.38,
+23.05,
+8.1,
+-211.68,
+36.95,
+8.1,
+-202.38
+],
+"ceilAt": [
+26.43,
+-208.94
+]
+},
+"iziz.jj_mod_rich.22.jj_mod_rich@1472508422.villa.2.main:main.jj_living": {
+"floor": 0.92,
+"ceiling": 4.25,
+"pieces": 18,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+53.88,
+0.92,
+-202.55,
+66.13,
+0.92,
+-202.55,
+66.13,
+0.92,
+-210.65
+],
+"ceilTri": [
+53.86,
+4.25,
+-208.11,
+53.86,
+4.25,
+-210.66,
+66.14,
+4.25,
+-208.11
+],
+"ceilAt": [
+62.81,
+-208.46
+]
+},
+"iziz.jj_mod_rich.22.jj_mod_rich@1472508422.villa.2.main:main.bedroom": {
+"floor": 4.5,
+"ceiling": 8.1,
+"pieces": 11,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+53.86,
+4.5,
+-208.11,
+66.14,
+4.5,
+-208.11,
+66.14,
+4.5,
+-210.66
+],
+"ceilTri": [
+53.39,
+8.1,
+-202.06,
+53.39,
+8.1,
+-211.14,
+66.61,
+8.1,
+-202.06
+],
+"ceilAt": [
+56.92,
+-208.46
+]
+},
+"iziz.jj_mod_rich.22.jj_mod_rich@1472508422.villa.2.main:main.bedroom2": {
+"floor": 4.5,
+"ceiling": 8.1,
+"pieces": 10,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+54.92,
+4.5,
+-203.61,
+66.14,
+4.5,
+-203.61,
+66.14,
+4.5,
+-208.11
+],
+"ceilTri": [
+53.39,
+8.1,
+-211.14,
+66.61,
+8.1,
+-211.14,
+66.61,
+8.1,
+-202.06
+],
+"ceilAt": [
+63.97,
+-205.91
+]
+},
+"iziz.jj_mod_rich.22.jj_mod_rich@1472508422.villa.2.main:main.study": {
+"floor": 4.5,
+"ceiling": 8.1,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+53.86,
+4.5,
+-208.11,
+66.14,
+4.5,
+-208.11,
+66.14,
+4.5,
+-210.66
+],
+"ceilTri": [
+53.39,
+8.1,
+-211.14,
+66.61,
+8.1,
+-211.14,
+66.61,
+8.1,
+-202.06
+],
+"ceilAt": [
+63.97,
+-209.73
+]
+},
+"iziz.jj_mod_poor.23.jj_mod_poor@2090397720.kiln.1.main:main.jj_cottage": {
+"floor": 0.32,
+"ceiling": 4.59,
+"pieces": 6,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_vault_jjmPlaster in ?",
+"floorTri": [
+-45.47,
+0.32,
+-265.29,
+-41.53,
+0.32,
+-265.29,
+-41.53,
+0.32,
+-268.92
+],
+"ceilTri": [
+-41.16,
+4.67,
+-267.53,
+-41.16,
+4.59,
+-267.94,
+-45.84,
+4.59,
+-267.94
+],
+"ceilAt": [
+-44.4,
+-267.93
+]
+},
+"iziz.jj_mod_poor.24.jj_mod_poor@3700522871.kiln.1.main:main.jj_cottage": {
+"floor": 0.32,
+"ceiling": 4.65,
+"pieces": 6,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_vault_jjmPlaster in ?",
+"floorTri": [
+-16.57,
+0.32,
+-265.19,
+-12.43,
+0.32,
+-265.19,
+-12.43,
+0.32,
+-269.01
+],
+"ceilTri": [
+-16.93,
+4.65,
+-267.97,
+-12.07,
+4.65,
+-267.97,
+-16.93,
+4.51,
+-268.37
+],
+"ceilAt": [
+-15.45,
+-267.97
+]
+},
+"iziz.jj_mod_poor.25.jj_mod_poor@3460897909.kiln.1.main:main.jj_cottage": {
+"floor": 0.32,
+"ceiling": 4.53,
+"pieces": 6,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_vault_jjmBrick in ?",
+"floorTri": [
+12.47,
+0.32,
+-265.4,
+16.53,
+0.32,
+-265.4,
+16.53,
+0.32,
+-268.8
+],
+"ceilTri": [
+16.9,
+4.6,
+-267.5,
+16.9,
+4.52,
+-267.89,
+12.1,
+4.52,
+-267.89
+],
+"ceilAt": [
+13.57,
+-267.88
+]
+},
+"iziz.jj_mod_poor.26.jj_mod_poor@2861129400.kiln.1.main:main.jj_cottage": {
+"floor": 0.32,
+"ceiling": 4.7,
+"pieces": 6,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_vault_jjmClinker in ?",
+"floorTri": [
+41.67,
+0.32,
+-265.09,
+45.33,
+0.32,
+-265.09,
+45.33,
+0.32,
+-269.11
+],
+"ceilTri": [
+41.29,
+4.71,
+-268.01,
+45.71,
+4.71,
+-268.01,
+41.29,
+4.57,
+-268.42
+],
+"ceilAt": [
+42.66,
+-268.02
+]
+},
+"iziz.jj_mod_poor.27.jj_mod_poor@2090397720.strand.2.main:main.jj_cottage": {
+"floor": 0.32,
+"ceiling": 3.05,
+"pieces": 6,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-45.1,
+0.32,
+-317.32,
+-45.1,
+0.32,
+-312.28,
+-39.9,
+0.32,
+-317.32
+],
+"ceilTri": [
+-45.1,
+3.05,
+-315.7,
+-45.1,
+3.05,
+-317.33,
+-39.9,
+3.05,
+-315.7
+],
+"ceilAt": [
+-42.98,
+-315.95
+]
+},
+"iziz.jj_mod_poor.27.jj_mod_poor@2090397720.strand.2.main:main.store": {
+"floor": 0.32,
+"ceiling": 3.05,
+"pieces": 3,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-45.1,
+0.32,
+-312.28,
+-39.9,
+0.32,
+-312.28,
+-39.9,
+0.32,
+-317.32
+],
+"ceilTri": [
+-45.1,
+3.05,
+-317.33,
+-39.9,
+3.05,
+-317.33,
+-39.9,
+3.05,
+-315.7
+],
+"ceilAt": [
+-40.5,
+-315.95
+]
+},
+"iziz.jj_mod_poor.27.jj_mod_poor@2090397720.strand.2.main:main.bedroom": {
+"floor": 3.3,
+"ceiling": 6.3,
+"pieces": 5,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-45.1,
+3.3,
+-315.7,
+-39.9,
+3.3,
+-315.7,
+-39.9,
+3.3,
+-317.33
+],
+"ceilTri": [
+-45.47,
+6.3,
+-317.68,
+-39.53,
+6.3,
+-317.68,
+-39.53,
+6.3,
+-311.91
+],
+"ceilAt": [
+-41.31,
+-315.95
+]
+},
+"iziz.jj_mod_poor.28.jj_mod_poor@3700522871.strand.2.main:main.jj_cottage": {
+"floor": 0.32,
+"ceiling": 3.05,
+"pieces": 6,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-16.2,
+0.32,
+-317.41,
+-16.2,
+0.32,
+-312.19,
+-10.8,
+0.32,
+-317.41
+],
+"ceilTri": [
+-16.21,
+3.05,
+-315.85,
+-16.21,
+3.05,
+-317.42,
+-10.79,
+3.05,
+-315.85
+],
+"ceilAt": [
+-13.98,
+-316
+]
+},
+"iziz.jj_mod_poor.28.jj_mod_poor@3700522871.strand.2.main:main.store": {
+"floor": 0.32,
+"ceiling": 3.05,
+"pieces": 4,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-16.2,
+0.32,
+-312.19,
+-10.8,
+0.32,
+-312.19,
+-10.8,
+0.32,
+-317.41
+],
+"ceilTri": [
+-16.21,
+3.05,
+-315.85,
+-16.21,
+3.05,
+-317.42,
+-10.79,
+3.05,
+-315.85
+],
+"ceilAt": [
+-11.41,
+-316
+]
+},
+"iziz.jj_mod_poor.28.jj_mod_poor@3700522871.strand.2.main:main.bedroom": {
+"floor": 3.3,
+"ceiling": 6.3,
+"pieces": 5,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-16.21,
+3.3,
+-315.85,
+-10.79,
+3.3,
+-315.85,
+-10.79,
+3.3,
+-317.42
+],
+"ceilTri": [
+-16.57,
+6.3,
+-317.78,
+-10.43,
+6.3,
+-317.78,
+-10.43,
+6.3,
+-311.82
+],
+"ceilAt": [
+-12.26,
+-316
+]
+},
+"iziz.jj_mod_middle.29.jj_mod_middle@2468647962.strand.2.main:main.jj_living": {
+"floor": 0.52,
+"ceiling": 3.45,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+12.6,
+0.52,
+-317.55,
+12.6,
+0.52,
+-312.05,
+17.41,
+0.52,
+-317.55
+],
+"ceilTri": [
+12.59,
+3.45,
+-315.46,
+12.59,
+3.45,
+-317.56,
+17.42,
+3.45,
+-315.46
+],
+"ceilAt": [
+14.42,
+-316.06
+]
+},
+"iziz.jj_mod_middle.29.jj_mod_middle@2468647962.strand.2.main:main.kitchen": {
+"floor": 0.52,
+"ceiling": 3.45,
+"pieces": 4,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+12.6,
+0.52,
+-312.05,
+17.41,
+0.52,
+-312.05,
+17.41,
+0.52,
+-317.55
+],
+"ceilTri": [
+12.59,
+3.45,
+-317.56,
+17.42,
+3.45,
+-317.56,
+17.42,
+3.45,
+-315.46
+],
+"ceilAt": [
+16.81,
+-316.06
+]
+},
+"iziz.jj_mod_middle.29.jj_mod_middle@2468647962.strand.2.main:main.bedroom": {
+"floor": 3.7,
+"ceiling": 6.9,
+"pieces": 4,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+12.59,
+3.7,
+-315.46,
+17.42,
+3.7,
+-315.46,
+17.42,
+3.7,
+-317.56
+],
+"ceilTri": [
+12.15,
+6.9,
+-317.99,
+17.84,
+6.9,
+-317.99,
+17.84,
+6.9,
+-311.61
+],
+"ceilAt": [
+14.31,
+-316.06
+]
+},
+"iziz.jj_mod_middle.29.jj_mod_middle@2468647962.strand.2.main:main.bedroom2": {
+"floor": 3.7,
+"ceiling": 6.9,
+"pieces": 4,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+12.59,
+3.7,
+-315.46,
+17.42,
+3.7,
+-315.46,
+17.42,
+3.7,
+-317.56
+],
+"ceilTri": [
+12.15,
+6.9,
+-317.99,
+17.84,
+6.9,
+-317.99,
+17.84,
+6.9,
+-311.61
+],
+"ceilAt": [
+16.76,
+-316.06
+]
+},
+"iziz.jj_mod_middle.30.jj_mod_middle@673864680.strand.2.main:main.jj_living": {
+"floor": 0.52,
+"ceiling": 3.45,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+40.3,
+0.52,
+-317.08,
+40.3,
+0.52,
+-312.51,
+45.7,
+0.52,
+-317.08
+],
+"ceilTri": [
+41.04,
+3.45,
+-315.93,
+45.71,
+3.45,
+-315.93,
+45.71,
+3.45,
+-314.73
+],
+"ceilAt": [
+42.54,
+-315.85
+]
+},
+"iziz.jj_mod_middle.30.jj_mod_middle@673864680.strand.2.main:main.kitchen": {
+"floor": 0.52,
+"ceiling": 3.45,
+"pieces": 4,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+40.3,
+0.52,
+-312.51,
+45.7,
+0.52,
+-312.51,
+45.7,
+0.52,
+-317.08
+],
+"ceilTri": [
+41.04,
+3.45,
+-315.93,
+45.71,
+3.45,
+-315.93,
+45.71,
+3.45,
+-314.73
+],
+"ceilAt": [
+45.09,
+-315.85
+]
+},
+"iziz.jj_mod_middle.30.jj_mod_middle@673864680.strand.2.main:main.bedroom": {
+"floor": 3.7,
+"ceiling": 6.9,
+"pieces": 4,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+41.04,
+3.7,
+-315.93,
+41.04,
+3.7,
+-314.73,
+45.71,
+3.7,
+-315.93
+],
+"ceilTri": [
+39.86,
+6.9,
+-317.52,
+46.14,
+6.9,
+-317.52,
+46.14,
+6.9,
+-312.07
+],
+"ceilAt": [
+42.23,
+-315.85
+]
+},
+"iziz.jj_mod_middle.30.jj_mod_middle@673864680.strand.2.main:main.bedroom2": {
+"floor": 3.7,
+"ceiling": 6.9,
+"pieces": 4,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+41.04,
+3.7,
+-315.93,
+41.04,
+3.7,
+-314.73,
+45.71,
+3.7,
+-315.93
+],
+"ceilTri": [
+39.86,
+6.9,
+-317.52,
+46.14,
+6.9,
+-317.52,
+46.14,
+6.9,
+-312.07
+],
+"ceilAt": [
+44.98,
+-315.85
+]
+},
+"iziz.jj_mod_poor.31.jj_mod_poor@2090397720.handu.1.main:main.jj_cottage": {
+"floor": 0.32,
+"ceiling": 3.3,
+"pieces": 6,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-45.37,
+0.32,
+-360.18,
+-39.63,
+0.32,
+-360.18,
+-39.63,
+0.32,
+-364.82
+],
+"ceilTri": [
+-45.74,
+3.3,
+-365.18,
+-39.26,
+3.3,
+-365.18,
+-39.26,
+3.3,
+-359.82
+],
+"ceilAt": [
+-41.19,
+-361.9
+]
+},
+"iziz.jj_mod_poor.31.jj_mod_poor@2090397720.handu.1.main:main.kitchen": {
+"floor": 0.32,
+"ceiling": 3.3,
+"pieces": 3,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-45.37,
+0.32,
+-364.82,
+-45.37,
+0.32,
+-360.18,
+-39.63,
+0.32,
+-364.82
+],
+"ceilTri": [
+-45.74,
+3.3,
+-365.18,
+-39.26,
+3.3,
+-365.18,
+-39.26,
+3.3,
+-359.82
+],
+"ceilAt": [
+-41.19,
+-364.22
+]
+},
+"iziz.jj_mod_poor.32.jj_mod_poor@3700522871.handu.1.main:main.jj_cottage": {
+"floor": 0.32,
+"ceiling": 3.3,
+"pieces": 6,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-16.52,
+0.32,
+-360.09,
+-10.48,
+0.32,
+-360.09,
+-10.48,
+0.32,
+-364.91
+],
+"ceilTri": [
+-16.89,
+3.3,
+-365.28,
+-10.11,
+3.3,
+-365.28,
+-10.11,
+3.3,
+-359.72
+],
+"ceilAt": [
+-11.45,
+-363.6
+]
+},
+"iziz.jj_mod_poor.32.jj_mod_poor@3700522871.handu.1.main:main.kitchen": {
+"floor": 0.32,
+"ceiling": 3.3,
+"pieces": 3,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-16.52,
+0.32,
+-364.91,
+-16.52,
+0.32,
+-360.09,
+-10.48,
+0.32,
+-364.91
+],
+"ceilTri": [
+-16.89,
+3.3,
+-365.28,
+-10.11,
+3.3,
+-365.28,
+-10.11,
+3.3,
+-359.72
+],
+"ceilAt": [
+-14.8,
+-363.6
+]
+},
+"iziz.jj_mod_middle.33.jj_mod_middle@2468647962.handu.2.main:main.jj_living": {
+"floor": 0.52,
+"ceiling": 3.45,
+"pieces": 10,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+12.38,
+0.52,
+-359.95,
+17.63,
+0.52,
+-359.95,
+17.63,
+0.52,
+-365.05
+],
+"ceilTri": [
+12.36,
+3.45,
+-365.06,
+17.64,
+3.45,
+-365.06,
+17.64,
+3.45,
+-362.11
+],
+"ceilAt": [
+16.2,
+-363.67
+]
+},
+"iziz.jj_mod_middle.33.jj_mod_middle@2468647962.handu.2.main:main.bedroom": {
+"floor": 3.7,
+"ceiling": 6.9,
+"pieces": 4,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+12.36,
+3.7,
+-362.11,
+17.64,
+3.7,
+-362.11,
+17.64,
+3.7,
+-365.06
+],
+"ceilTri": [
+11.93,
+6.9,
+-365.49,
+18.07,
+6.9,
+-365.49,
+18.07,
+6.9,
+-359.51
+],
+"ceilAt": [
+16.93,
+-363.67
+]
+},
+"iziz.jj_mod_middle.33.jj_mod_middle@2468647962.handu.2.main:main.bedroom2": {
+"floor": 3.7,
+"ceiling": 6.9,
+"pieces": 4,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+12.36,
+3.7,
+-365.06,
+12.36,
+3.7,
+-362.11,
+17.64,
+3.7,
+-365.06
+],
+"ceilTri": [
+11.93,
+6.9,
+-365.49,
+18.07,
+6.9,
+-365.49,
+18.07,
+6.9,
+-359.51
+],
+"ceilAt": [
+14.25,
+-363.67
+]
+},
+"iziz.jj_mod_middle.34.jj_mod_middle@673864680.handu.2.main:main.jj_living": {
+"floor": 0.52,
+"ceiling": 3.45,
+"pieces": 10,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+39.96,
+0.52,
+-360.42,
+46.04,
+0.52,
+-360.42,
+46.04,
+0.52,
+-364.58
+],
+"ceilTri": [
+39.94,
+3.45,
+-363.55,
+46.06,
+3.45,
+-363.55,
+46.06,
+3.45,
+-360.4
+],
+"ceilAt": [
+44.4,
+-363.45
+]
+},
+"iziz.jj_mod_middle.34.jj_mod_middle@673864680.handu.2.main:main.bedroom": {
+"floor": 3.7,
+"ceiling": 6.9,
+"pieces": 8,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+39.94,
+3.7,
+-363.55,
+39.94,
+3.7,
+-360.4,
+46.06,
+3.7,
+-363.55
+],
+"ceilTri": [
+39.51,
+6.9,
+-365.02,
+46.49,
+6.9,
+-365.02,
+46.49,
+6.9,
+-359.98
+],
+"ceilAt": [
+44.4,
+-363.45
+]
+},
+"iziz.jj_mod_middle.35.jj_mod_middle@2468647962.shophouse.3.main:main.jj_shop": {
+"floor": 0.52,
+"ceiling": 3.45,
+"pieces": 9,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-102.26,
+0.52,
+-405.65,
+-96.74,
+0.52,
+-405.65,
+-96.74,
+0.52,
+-414.75
+],
+"ceilTri": [
+-101.22,
+3.45,
+-410.71,
+-96.73,
+3.45,
+-410.71,
+-96.73,
+3.45,
+-406.71
+],
+"ceilAt": [
+-98.23,
+-410.14
+]
+},
+"iziz.jj_mod_middle.35.jj_mod_middle@2468647962.shophouse.3.main:main.store": {
+"floor": 0.52,
+"ceiling": 3.45,
+"pieces": 5,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-102.26,
+0.52,
+-414.75,
+-102.26,
+0.52,
+-405.65,
+-96.74,
+0.52,
+-414.75
+],
+"ceilTri": [
+-102.27,
+3.45,
+-414.75,
+-96.73,
+3.45,
+-414.75,
+-96.73,
+3.45,
+-410.71
+],
+"ceilAt": [
+-98.23,
+-413.97
+]
+},
+"iziz.jj_mod_middle.35.jj_mod_middle@2468647962.shophouse.3.main:main.jj_living": {
+"floor": 3.7,
+"ceiling": 6.65,
+"pieces": 11,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-101.22,
+3.7,
+-410.71,
+-101.22,
+3.7,
+-406.71,
+-96.73,
+3.7,
+-410.71
+],
+"ceilTri": [
+-102.27,
+6.65,
+-410.71,
+-97.78,
+6.65,
+-410.71,
+-97.78,
+6.65,
+-406.71
+],
+"ceilAt": [
+-98.23,
+-410.13
+]
+},
+"iziz.jj_mod_middle.35.jj_mod_middle@2468647962.shophouse.3.main:main.kitchen": {
+"floor": 3.7,
+"ceiling": 6.65,
+"pieces": 5,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-102.27,
+3.7,
+-414.75,
+-102.27,
+3.7,
+-410.71,
+-96.73,
+3.7,
+-414.75
+],
+"ceilTri": [
+-102.27,
+6.65,
+-414.75,
+-96.73,
+6.65,
+-414.75,
+-96.73,
+6.65,
+-410.71
+],
+"ceilAt": [
+-98.23,
+-413.97
+]
+},
+"iziz.jj_mod_middle.35.jj_mod_middle@2468647962.shophouse.3.main:main.bedroom": {
+"floor": 6.9,
+"ceiling": 10.1,
+"pieces": 9,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-102.27,
+6.9,
+-406.71,
+-97.78,
+6.9,
+-406.71,
+-97.78,
+6.9,
+-410.71
+],
+"ceilTri": [
+-102.7,
+10.1,
+-415.18,
+-96.3,
+10.1,
+-415.18,
+-96.3,
+10.1,
+-405.22
+],
+"ceilAt": [
+-98.23,
+-410.13
+]
+},
+"iziz.jj_mod_middle.35.jj_mod_middle@2468647962.shophouse.3.main:main.bedroom2": {
+"floor": 6.9,
+"ceiling": 10.1,
+"pieces": 5,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-102.27,
+6.9,
+-414.75,
+-102.27,
+6.9,
+-410.71,
+-96.73,
+6.9,
+-414.75
+],
+"ceilTri": [
+-102.7,
+10.1,
+-415.18,
+-96.3,
+10.1,
+-415.18,
+-96.3,
+10.1,
+-405.22
+],
+"ceilAt": [
+-98.23,
+-413.97
+]
+},
+"iziz.jj_mod_middle.36.jj_mod_middle@2468647962.shophouse.3.main:main.jj_shop": {
+"floor": 0.52,
+"ceiling": 3.45,
+"pieces": 9,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-74.26,
+0.52,
+-405.65,
+-68.74,
+0.52,
+-405.65,
+-68.74,
+0.52,
+-414.75
+],
+"ceilTri": [
+-73.22,
+3.45,
+-410.71,
+-68.73,
+3.45,
+-410.71,
+-68.73,
+3.45,
+-406.71
+],
+"ceilAt": [
+-70.23,
+-410.14
+]
+},
+"iziz.jj_mod_middle.36.jj_mod_middle@2468647962.shophouse.3.main:main.store": {
+"floor": 0.52,
+"ceiling": 3.45,
+"pieces": 5,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-74.26,
+0.52,
+-414.75,
+-74.26,
+0.52,
+-405.65,
+-68.74,
+0.52,
+-414.75
+],
+"ceilTri": [
+-74.27,
+3.45,
+-414.75,
+-68.73,
+3.45,
+-414.75,
+-68.73,
+3.45,
+-410.71
+],
+"ceilAt": [
+-70.23,
+-413.97
+]
+},
+"iziz.jj_mod_middle.36.jj_mod_middle@2468647962.shophouse.3.main:main.jj_living": {
+"floor": 3.7,
+"ceiling": 6.65,
+"pieces": 10,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-74.27,
+3.7,
+-414.75,
+-74.27,
+3.7,
+-410.71,
+-68.73,
+3.7,
+-414.75
+],
+"ceilTri": [
+-74.27,
+6.65,
+-411.96,
+-74.27,
+6.65,
+-414.75,
+-68.73,
+6.65,
+-411.96
+],
+"ceilAt": [
+-71.9,
+-412.29
+]
+},
+"iziz.jj_mod_middle.36.jj_mod_middle@2468647962.shophouse.3.main:main.kitchen": {
+"floor": 3.7,
+"ceiling": 6.65,
+"pieces": 5,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-74.27,
+3.7,
+-410.71,
+-68.73,
+3.7,
+-410.71,
+-68.73,
+3.7,
+-414.75
+],
+"ceilTri": [
+-74.27,
+6.65,
+-414.75,
+-68.73,
+6.65,
+-414.75,
+-68.73,
+6.65,
+-411.96
+],
+"ceilAt": [
+-69.33,
+-412.29
+]
+},
+"iziz.jj_mod_middle.36.jj_mod_middle@2468647962.shophouse.3.main:main.bedroom": {
+"floor": 6.9,
+"ceiling": 10.1,
+"pieces": 6,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-74.27,
+6.9,
+-411.96,
+-68.73,
+6.9,
+-411.96,
+-68.73,
+6.9,
+-414.75
+],
+"ceilTri": [
+-74.7,
+10.1,
+-415.18,
+-68.3,
+10.1,
+-415.18,
+-68.3,
+10.1,
+-405.22
+],
+"ceilAt": [
+-69.48,
+-412.29
+]
+},
+"iziz.jj_mod_middle.36.jj_mod_middle@2468647962.shophouse.3.main:main.bedroom2": {
+"floor": 6.9,
+"ceiling": 10.1,
+"pieces": 6,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-74.27,
+6.9,
+-411.96,
+-68.73,
+6.9,
+-411.96,
+-68.73,
+6.9,
+-414.75
+],
+"ceilTri": [
+-74.7,
+10.1,
+-415.18,
+-68.3,
+10.1,
+-415.18,
+-68.3,
+10.1,
+-405.22
+],
+"ceilAt": [
+-72.29,
+-412.29
+]
+},
+"iziz.jj_mod_middle.37.jj_mod_middle@2468647962.shophouse.3.main:main.jj_shop": {
+"floor": 0.52,
+"ceiling": 3.45,
+"pieces": 10,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-46.26,
+0.52,
+-405.65,
+-40.74,
+0.52,
+-405.65,
+-40.74,
+0.52,
+-414.75
+],
+"ceilTri": [
+-46.27,
+3.45,
+-410.96,
+-41.78,
+3.45,
+-410.96,
+-41.78,
+3.45,
+-406.96
+],
+"ceilAt": [
+-42.23,
+-410.31
+]
+},
+"iziz.jj_mod_middle.37.jj_mod_middle@2468647962.shophouse.3.main:main.store": {
+"floor": 0.52,
+"ceiling": 3.45,
+"pieces": 5,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-46.26,
+0.52,
+-414.75,
+-46.26,
+0.52,
+-405.65,
+-40.74,
+0.52,
+-414.75
+],
+"ceilTri": [
+-46.27,
+3.45,
+-414.75,
+-40.73,
+3.45,
+-414.75,
+-40.73,
+3.45,
+-410.96
+],
+"ceilAt": [
+-42.23,
+-414.04
+]
+},
+"iziz.jj_mod_middle.37.jj_mod_middle@2468647962.shophouse.3.main:main.jj_living": {
+"floor": 3.7,
+"ceiling": 6.65,
+"pieces": 10,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-46.27,
+3.7,
+-410.96,
+-40.73,
+3.7,
+-410.96,
+-40.73,
+3.7,
+-414.75
+],
+"ceilTri": [
+-46.27,
+6.65,
+-414.75,
+-40.73,
+6.65,
+-414.75,
+-40.73,
+6.65,
+-411.71
+],
+"ceilAt": [
+-41.62,
+-412.29
+]
+},
+"iziz.jj_mod_middle.37.jj_mod_middle@2468647962.shophouse.3.main:main.kitchen": {
+"floor": 3.7,
+"ceiling": 6.65,
+"pieces": 5,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-46.27,
+3.7,
+-414.75,
+-46.27,
+3.7,
+-410.96,
+-40.73,
+3.7,
+-414.75
+],
+"ceilTri": [
+-46.27,
+6.65,
+-411.71,
+-46.27,
+6.65,
+-414.75,
+-40.73,
+6.65,
+-411.71
+],
+"ceilAt": [
+-44.68,
+-412.29
+]
+},
+"iziz.jj_mod_middle.37.jj_mod_middle@2468647962.shophouse.3.main:main.bedroom": {
+"floor": 6.9,
+"ceiling": 10.1,
+"pieces": 6,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-46.27,
+6.9,
+-414.75,
+-46.27,
+6.9,
+-411.71,
+-40.73,
+6.9,
+-414.75
+],
+"ceilTri": [
+-46.7,
+10.1,
+-415.18,
+-40.3,
+10.1,
+-415.18,
+-40.3,
+10.1,
+-405.22
+],
+"ceilAt": [
+-44.29,
+-412.29
+]
+},
+"iziz.jj_mod_middle.37.jj_mod_middle@2468647962.shophouse.3.main:main.bedroom2": {
+"floor": 6.9,
+"ceiling": 10.1,
+"pieces": 6,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-46.27,
+6.9,
+-411.71,
+-40.73,
+6.9,
+-411.71,
+-40.73,
+6.9,
+-414.75
+],
+"ceilTri": [
+-46.7,
+10.1,
+-415.18,
+-40.3,
+10.1,
+-415.18,
+-40.3,
+10.1,
+-405.22
+],
+"ceilAt": [
+-41.48,
+-412.29
+]
+},
+"iziz.jj_mod_middle.38.jj_mod_middle@2468647962.shophouse.3.main:main.jj_shop": {
+"floor": 0.52,
+"ceiling": 3.45,
+"pieces": 10,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-18.26,
+0.52,
+-405.65,
+-12.74,
+0.52,
+-405.65,
+-12.74,
+0.52,
+-414.75
+],
+"ceilTri": [
+-18.27,
+3.45,
+-410.96,
+-13.78,
+3.45,
+-410.96,
+-13.78,
+3.45,
+-406.96
+],
+"ceilAt": [
+-14.23,
+-410.31
+]
+},
+"iziz.jj_mod_middle.38.jj_mod_middle@2468647962.shophouse.3.main:main.store": {
+"floor": 0.52,
+"ceiling": 3.45,
+"pieces": 5,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-18.26,
+0.52,
+-414.75,
+-18.26,
+0.52,
+-405.65,
+-12.74,
+0.52,
+-414.75
+],
+"ceilTri": [
+-18.27,
+3.45,
+-414.75,
+-12.73,
+3.45,
+-414.75,
+-12.73,
+3.45,
+-410.96
+],
+"ceilAt": [
+-14.23,
+-414.04
+]
+},
+"iziz.jj_mod_middle.38.jj_mod_middle@2468647962.shophouse.3.main:main.jj_living": {
+"floor": 3.7,
+"ceiling": 6.65,
+"pieces": 11,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-18.27,
+3.7,
+-410.96,
+-12.73,
+3.7,
+-410.96,
+-12.73,
+3.7,
+-414.75
+],
+"ceilTri": [
+-18.27,
+6.65,
+-414.75,
+-12.73,
+6.65,
+-414.75,
+-12.73,
+6.65,
+-411.46
+],
+"ceilAt": [
+-13.62,
+-412.29
+]
+},
+"iziz.jj_mod_middle.38.jj_mod_middle@2468647962.shophouse.3.main:main.kitchen": {
+"floor": 3.7,
+"ceiling": 6.65,
+"pieces": 5,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-18.27,
+3.7,
+-414.75,
+-18.27,
+3.7,
+-410.96,
+-12.73,
+3.7,
+-414.75
+],
+"ceilTri": [
+-18.27,
+6.65,
+-411.46,
+-18.27,
+6.65,
+-414.75,
+-12.73,
+6.65,
+-411.46
+],
+"ceilAt": [
+-16.68,
+-412.29
+]
+},
+"iziz.jj_mod_middle.38.jj_mod_middle@2468647962.shophouse.3.main:main.bedroom": {
+"floor": 6.9,
+"ceiling": 10.1,
+"pieces": 6,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-18.27,
+6.9,
+-414.75,
+-18.27,
+6.9,
+-411.46,
+-12.73,
+6.9,
+-414.75
+],
+"ceilTri": [
+-18.7,
+10.1,
+-415.18,
+-12.3,
+10.1,
+-415.18,
+-12.3,
+10.1,
+-405.22
+],
+"ceilAt": [
+-16.29,
+-412.29
+]
+},
+"iziz.jj_mod_middle.38.jj_mod_middle@2468647962.shophouse.3.main:main.bedroom2": {
+"floor": 6.9,
+"ceiling": 10.1,
+"pieces": 6,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+-18.27,
+6.9,
+-411.46,
+-12.73,
+6.9,
+-411.46,
+-12.73,
+6.9,
+-414.75
+],
+"ceilTri": [
+-18.7,
+10.1,
+-415.18,
+-12.3,
+10.1,
+-415.18,
+-12.3,
+10.1,
+-405.22
+],
+"ceilAt": [
+-13.48,
+-412.29
+]
+},
+"iziz.jj_mod_poor.39.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage": {
+"floor": 0.32,
+"ceiling": 3.05,
+"pieces": 10,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+4.37,
+0.32,
+-413.26,
+4.37,
+0.32,
+-407.15,
+21.63,
+0.32,
+-413.26
+],
+"ceilTri": [
+4.36,
+3.05,
+-412.21,
+21.64,
+3.05,
+-412.21,
+21.64,
+3.05,
+-407.13
+],
+"ceilAt": [
+9.75,
+-411.6
+]
+},
+"iziz.jj_mod_poor.39.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage2": {
+"floor": 0.32,
+"ceiling": 3.05,
+"pieces": 8,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+4.37,
+0.32,
+-413.26,
+4.37,
+0.32,
+-407.15,
+21.63,
+0.32,
+-413.26
+],
+"ceilTri": [
+4.36,
+3.05,
+-412.21,
+21.64,
+3.05,
+-412.21,
+21.64,
+3.05,
+-407.13
+],
+"ceilAt": [
+15.36,
+-411.6
+]
+},
+"iziz.jj_mod_poor.39.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage3": {
+"floor": 0.32,
+"ceiling": 3.05,
+"pieces": 8,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+4.37,
+0.32,
+-407.15,
+21.63,
+0.32,
+-407.15,
+21.63,
+0.32,
+-413.26
+],
+"ceilTri": [
+4.36,
+3.05,
+-412.21,
+21.64,
+3.05,
+-412.21,
+21.64,
+3.05,
+-407.13
+],
+"ceilAt": [
+20.31,
+-411.6
+]
+},
+"iziz.jj_mod_poor.39.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage4": {
+"floor": 3.3,
+"ceiling": 6.05,
+"pieces": 10,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+4.36,
+3.3,
+-412.21,
+4.36,
+3.3,
+-407.13,
+21.64,
+3.3,
+-412.21
+],
+"ceilTri": [
+5.41,
+6.05,
+-412.2,
+21.64,
+6.05,
+-412.2,
+21.64,
+6.05,
+-408.45
+],
+"ceilAt": [
+9.75,
+-411.6
+]
+},
+"iziz.jj_mod_poor.39.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage5": {
+"floor": 3.3,
+"ceiling": 6.05,
+"pieces": 8,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+4.36,
+3.3,
+-412.21,
+4.36,
+3.3,
+-407.13,
+21.64,
+3.3,
+-412.21
+],
+"ceilTri": [
+5.41,
+6.05,
+-412.2,
+21.64,
+6.05,
+-412.2,
+21.64,
+6.05,
+-408.45
+],
+"ceilAt": [
+15.36,
+-411.6
+]
+},
+"iziz.jj_mod_poor.39.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage6": {
+"floor": 3.3,
+"ceiling": 6.05,
+"pieces": 8,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+4.36,
+3.3,
+-407.13,
+21.64,
+3.3,
+-407.13,
+21.64,
+3.3,
+-412.21
+],
+"ceilTri": [
+5.41,
+6.05,
+-412.2,
+21.64,
+6.05,
+-412.2,
+21.64,
+6.05,
+-408.45
+],
+"ceilAt": [
+20.31,
+-411.6
+]
+},
+"iziz.jj_mod_poor.39.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage7": {
+"floor": 6.3,
+"ceiling": 9.3,
+"pieces": 12,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+5.41,
+6.3,
+-412.2,
+5.41,
+6.3,
+-408.45,
+21.64,
+6.3,
+-412.2
+],
+"ceilTri": [
+4,
+9.3,
+-413.62,
+22,
+9.3,
+-413.62,
+22,
+9.3,
+-406.78
+],
+"ceilAt": [
+10.63,
+-411.6
+]
+},
+"iziz.jj_mod_poor.39.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage8": {
+"floor": 6.3,
+"ceiling": 9.3,
+"pieces": 12,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+5.41,
+6.3,
+-408.45,
+21.64,
+6.3,
+-408.45,
+21.64,
+6.3,
+-412.2
+],
+"ceilTri": [
+4,
+9.3,
+-413.62,
+22,
+9.3,
+-413.62,
+22,
+9.3,
+-406.78
+],
+"ceilAt": [
+19.31,
+-411.6
+]
+},
+"iziz.jj_mod_poor.40.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage": {
+"floor": 0.32,
+"ceiling": 3.05,
+"pieces": 10,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+33.37,
+0.32,
+-413.26,
+33.37,
+0.32,
+-407.15,
+50.63,
+0.32,
+-413.26
+],
+"ceilTri": [
+33.36,
+3.05,
+-412.21,
+50.64,
+3.05,
+-412.21,
+50.64,
+3.05,
+-407.13
+],
+"ceilAt": [
+38.41,
+-411.6
+]
+},
+"iziz.jj_mod_poor.40.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage2": {
+"floor": 0.32,
+"ceiling": 3.05,
+"pieces": 8,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+33.37,
+0.32,
+-407.15,
+50.63,
+0.32,
+-407.15,
+50.63,
+0.32,
+-413.26
+],
+"ceilTri": [
+33.36,
+3.05,
+-412.21,
+50.64,
+3.05,
+-412.21,
+50.64,
+3.05,
+-407.13
+],
+"ceilAt": [
+44.06,
+-411.6
+]
+},
+"iziz.jj_mod_poor.40.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage3": {
+"floor": 0.32,
+"ceiling": 3.05,
+"pieces": 8,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+33.37,
+0.32,
+-407.15,
+50.63,
+0.32,
+-407.15,
+50.63,
+0.32,
+-413.26
+],
+"ceilTri": [
+33.36,
+3.05,
+-412.21,
+50.64,
+3.05,
+-412.21,
+50.64,
+3.05,
+-407.13
+],
+"ceilAt": [
+49.25,
+-411.6
+]
+},
+"iziz.jj_mod_poor.40.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage4": {
+"floor": 3.3,
+"ceiling": 6.05,
+"pieces": 10,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+33.36,
+3.3,
+-412.21,
+33.36,
+3.3,
+-407.13,
+50.64,
+3.3,
+-412.21
+],
+"ceilTri": [
+33.36,
+6.05,
+-408.18,
+33.36,
+6.05,
+-413.27,
+50.64,
+6.05,
+-408.18
+],
+"ceilAt": [
+38.75,
+-411.6
+]
+},
+"iziz.jj_mod_poor.40.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage5": {
+"floor": 3.3,
+"ceiling": 6.05,
+"pieces": 8,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+33.36,
+3.3,
+-412.21,
+33.36,
+3.3,
+-407.13,
+50.64,
+3.3,
+-412.21
+],
+"ceilTri": [
+33.36,
+6.05,
+-413.27,
+50.64,
+6.05,
+-413.27,
+50.64,
+6.05,
+-408.18
+],
+"ceilAt": [
+44.36,
+-411.6
+]
+},
+"iziz.jj_mod_poor.40.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage6": {
+"floor": 3.3,
+"ceiling": 6.05,
+"pieces": 8,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+33.36,
+3.3,
+-407.13,
+50.64,
+3.3,
+-407.13,
+50.64,
+3.3,
+-412.21
+],
+"ceilTri": [
+33.36,
+6.05,
+-413.27,
+50.64,
+6.05,
+-413.27,
+50.64,
+6.05,
+-408.18
+],
+"ceilAt": [
+49.31,
+-411.6
+]
+},
+"iziz.jj_mod_poor.40.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage7": {
+"floor": 6.3,
+"ceiling": 9.3,
+"pieces": 12,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+33.36,
+6.3,
+-413.27,
+33.36,
+6.3,
+-408.18,
+50.64,
+6.3,
+-413.27
+],
+"ceilTri": [
+33,
+9.3,
+-413.62,
+51,
+9.3,
+-413.62,
+51,
+9.3,
+-406.78
+],
+"ceilAt": [
+39.63,
+-411.6
+]
+},
+"iziz.jj_mod_poor.40.jj_mod_poor@3700522871.chawl.3.main:main.jj_cottage8": {
+"floor": 6.3,
+"ceiling": 9.3,
+"pieces": 12,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+33.36,
+6.3,
+-408.18,
+50.64,
+6.3,
+-408.18,
+50.64,
+6.3,
+-413.27
+],
+"ceilTri": [
+33,
+9.3,
+-413.62,
+51,
+9.3,
+-413.62,
+51,
+9.3,
+-406.78
+],
+"ceilAt": [
+48.31,
+-411.6
+]
+},
+"iziz.jj_mod_poor.41.jj_mod_poor@3460897909.chawl.3.main:main.jj_cottage": {
+"floor": 0.32,
+"ceiling": 3.05,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+66.87,
+0.32,
+-407.32,
+75.13,
+0.32,
+-407.32,
+75.13,
+0.32,
+-413.09
+],
+"ceilTri": [
+66.86,
+3.05,
+-412.04,
+75.14,
+3.05,
+-412.04,
+75.14,
+3.05,
+-407.3
+],
+"ceilAt": [
+72.9,
+-409.38
+]
+},
+"iziz.jj_mod_poor.41.jj_mod_poor@3460897909.chawl.3.main:main.jj_cottage2": {
+"floor": 0.32,
+"ceiling": 3.05,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+66.87,
+0.32,
+-413.09,
+66.87,
+0.32,
+-407.32,
+75.13,
+0.32,
+-413.09
+],
+"ceilTri": [
+66.86,
+3.05,
+-412.04,
+75.14,
+3.05,
+-412.04,
+75.14,
+3.05,
+-407.3
+],
+"ceilAt": [
+69.1,
+-411.02
+]
+},
+"iziz.jj_mod_poor.41.jj_mod_poor@3460897909.chawl.3.main:main.jj_cottage3": {
+"floor": 3.3,
+"ceiling": 6.05,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+72.18,
+3.3,
+-413.05,
+72.18,
+3.3,
+-412.05,
+75.14,
+3.3,
+-413.05
+],
+"ceilTri": [
+66.86,
+6.05,
+-413.1,
+75.14,
+6.05,
+-413.1,
+75.14,
+6.05,
+-408.36
+],
+"ceilAt": [
+72.9,
+-412.31
+]
+},
+"iziz.jj_mod_poor.41.jj_mod_poor@3460897909.chawl.3.main:main.jj_cottage4": {
+"floor": 3.3,
+"ceiling": 6.05,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+66.86,
+3.3,
+-407.3,
+75.14,
+3.3,
+-407.3,
+75.14,
+3.3,
+-412.04
+],
+"ceilTri": [
+66.86,
+6.05,
+-408.36,
+66.86,
+6.05,
+-413.1,
+75.14,
+6.05,
+-408.36
+],
+"ceilAt": [
+69.1,
+-409.38
+]
+},
+"iziz.jj_mod_poor.41.jj_mod_poor@3460897909.chawl.3.main:main.jj_cottage5": {
+"floor": 6.3,
+"ceiling": 9.3,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+66.86,
+6.3,
+-408.36,
+75.14,
+6.3,
+-408.36,
+75.14,
+6.3,
+-413.1
+],
+"ceilTri": [
+66.5,
+9.3,
+-413.46,
+75.5,
+9.3,
+-413.46,
+75.5,
+9.3,
+-406.95
+],
+"ceilAt": [
+72.9,
+-409.38
+]
+},
+"iziz.jj_mod_poor.41.jj_mod_poor@3460897909.chawl.3.main:main.jj_cottage6": {
+"floor": 6.3,
+"ceiling": 9.3,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+66.86,
+6.3,
+-413.1,
+66.86,
+6.3,
+-408.36,
+75.14,
+6.3,
+-413.1
+],
+"ceilTri": [
+66.5,
+9.3,
+-413.46,
+75.5,
+9.3,
+-413.46,
+75.5,
+9.3,
+-406.95
+],
+"ceilAt": [
+72.9,
+-412.31
+]
+},
+"iziz.jj_mod_middle.42.jj_mod_middle@673864680.tower.4.main:main.jj_living": {
+"floor": 0.52,
+"ceiling": 3.45,
+"pieces": 11,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+96.95,
+0.52,
+-407.61,
+102.05,
+0.52,
+-407.61,
+102.05,
+0.52,
+-412.79
+],
+"ceilTri": [
+96.94,
+3.45,
+-412.8,
+102.06,
+3.45,
+-412.8,
+102.06,
+3.45,
+-409.77
+],
+"ceilAt": [
+100.67,
+-411.39
+]
+},
+"iziz.jj_mod_middle.42.jj_mod_middle@673864680.tower.4.main:main.kitchen": {
+"floor": 3.7,
+"ceiling": 6.65,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+96.94,
+3.7,
+-409.77,
+102.06,
+3.7,
+-409.77,
+102.06,
+3.7,
+-412.8
+],
+"ceilTri": [
+96.94,
+6.65,
+-412.8,
+102.06,
+6.65,
+-412.8,
+102.06,
+6.65,
+-409.77
+],
+"ceilAt": [
+100.67,
+-411.39
+]
+},
+"iziz.jj_mod_middle.42.jj_mod_middle@673864680.tower.4.main:main.bedroom": {
+"floor": 6.9,
+"ceiling": 9.85,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+96.94,
+6.9,
+-409.77,
+102.06,
+6.9,
+-409.77,
+102.06,
+6.9,
+-412.8
+],
+"ceilTri": [
+96.94,
+9.85,
+-412.8,
+102.06,
+9.85,
+-412.8,
+102.06,
+9.85,
+-410.27
+],
+"ceilAt": [
+100.67,
+-411.39
+]
+},
+"iziz.jj_mod_middle.42.jj_mod_middle@673864680.tower.4.main:main.bedroom2": {
+"floor": 10.1,
+"ceiling": 13.3,
+"pieces": 8,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit jjm_box_jjmLime in ?",
+"floorTri": [
+96.94,
+10.1,
+-410.27,
+102.06,
+10.1,
+-410.27,
+102.06,
+10.1,
+-412.8
+],
+"ceilTri": [
+96.51,
+13.3,
+-413.23,
+102.49,
+13.3,
+-413.23,
+102.49,
+13.3,
+-407.17
+],
+"ceilAt": [
+100.67,
+-411.39
+]
+}
+}
+}
