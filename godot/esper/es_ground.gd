@@ -754,8 +754,12 @@ func _lake(parent: Node3D, L: Dictionary) -> void:
 			GU.append(Vector2(float(i) / float(sw), float(j) / float(sd)))
 			var a := 1.0
 			if (i == 0 or j == 0 or i == sw or j == sd) and height_at(cxm + lx, czm + lz) < lv - 0.25:
-				a = 0.0
-				open_n += 1
+				# open unless water at this level goes on past it (a big lake's next row, a neighbour: a seam, not an edge)
+				var ox := -3.0 if i == 0 else (3.0 if i == sw else 0.0)
+				var oz := -3.0 if j == 0 else (3.0 if j == sd else 0.0)
+				if not (_water_on(cxm + lx + ox, czm + lz, lv) or _water_on(cxm + lx, czm + lz + oz, lv) or _water_on(cxm + lx + ox, czm + lz + oz, lv)):
+					a = 0.0
+					open_n += 1
 			GC.append(Color(1.0, 1.0, 1.0, a))
 	for j2 in range(sd):
 		for i2 in range(sw):
@@ -783,6 +787,12 @@ func _lake(parent: Node3D, L: Dictionary) -> void:
 	mi.position = Vector3((float(b[0]) + float(b[2])) * 0.5, float(L["level"]), (float(b[1]) + float(b[3])) * 0.5)
 	parent.add_child(mi)
 	stats["lakes"] = int(stats.get("lakes", 0)) + 1
+
+
+## whether a lake at `level` (within 0.5 m) holds water at (x, z): past a sheet's rim, the water goes on there
+func _water_on(x: float, z: float, level: float) -> bool:
+	var L := lake_at(x, z)
+	return not L.is_empty() and absf(float(L["level"]) - level) < 0.5
 
 
 ## a ring's heights for its collision, its samples more than two of its cells inside the finer ring's square (inner_half) sunk 90 m
@@ -972,7 +982,8 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 			var vdir := dir
 			var foam := 0.0
 			if bank_d > 0.0:
-				var shoal := smoothstep(0.12, 0.6, hg - floor_y) * smoothstep(0.0, 1.5, bank_d)
+				# (and near the surface: a lip far under the water, a lake's outlet over its own deep floor, runs smooth)
+				var shoal := smoothstep(0.12, 0.6, hg - floor_y) * smoothstep(0.0, 3.0, bank_d) * (1.0 - smoothstep(0.35, 1.2, vy - hg))
 				if shoal > 0.0:
 					var gx := height_at(vx + 1.5, vz) - height_at(vx - 1.5, vz)
 					var gz := height_at(vx, vz + 1.5) - height_at(vx, vz - 1.5)
@@ -980,7 +991,7 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 					if g2.length() > 0.02:
 						vdir = (dir + g2.normalized() * 0.6 * shoal).normalized()
 					vs *= 1.0 - 0.35 * shoal
-				foam = maxf(foam, shoal * 0.75)
+				foam = maxf(foam, shoal * 0.6)
 				foam = maxf(foam, smoothstep(3.2, 7.0, vs) * 0.7)
 			CU.append_array([vdir.x * vs, vdir.y * vs, slope, bank_d])
 			CB.append_array([1.0, foam, vs, 0.0])

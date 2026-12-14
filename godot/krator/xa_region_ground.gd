@@ -1759,8 +1759,10 @@ func _lake_sheet(parent: Node3D, key: String, rows: Array) -> void:
 					var ii := ci + e.x
 					var jj := cj + e.y
 					if ii < 0 or jj < 0 or ii >= nx or jj >= nz or draw[jj * nx + ii] == 0:
-						rim = true
-						break
+						# an undrawn cell beside it: open unless water at this level lies there (another lake's sheet: a seam)
+						if not _water_on(x0 + (float(ii) + 0.5) * cell, z0 + (float(jj) + 0.5) * cell, level):
+							rim = true
+							break
 				var a := 1.0
 				if rim and height_at(cxm + p.x, czm + p.z) < level - 0.25:
 					a = 0.0
