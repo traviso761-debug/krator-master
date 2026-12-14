@@ -168,7 +168,9 @@ func _build_notched_stack(parent: Node3D, body: StaticBody3D, st: Dictionary, gr
 	var is_marine := (base_g < 2.6)
 
 	var nu := 52 if r0 * ecc < 95.0 else 64
-	var nv := 34
+	# rows: the strata benches repeat every ~11 m (sin(y * 0.56)); a fixed 34 rows put ~5.5 m between rows on the tall
+	# towers, two per bench, and the benches aliased into a sawtooth of folded facets. Keep the wall rows <= 2.2 m apart
+	var nv := clampi(ceili((h_top * 0.88 - y_bot) / 2.2 / 0.82), 34, 110)
 	var verts := PackedVector3Array()
 	var nrms := PackedVector3Array()
 	var uvs := PackedVector2Array()
@@ -259,24 +261,7 @@ func _build_notched_stack(parent: Node3D, body: StaticBody3D, st: Dictionary, gr
 			var b_col := clampf(0.68 + 0.12 * drip, 0.42, 0.94)
 			cols.append(Color(r_col, g_col, b_col, 1.0))
 
-	for j in range(nv):
-		for i in range(nu):
-			var a := j * stride + i
-			var b := a + 1
-			var c := (j + 1) * stride + (i + 1)
-			var d := (j + 1) * stride + i
-			for tri: Array in [[a, b, c], [a, c, d]]:
-				var i0: int = tri[0]
-				var i1: int = tri[1]
-				var i2: int = tri[2]
-				var cr := (verts[i1] - verts[i0]).cross(verts[i2] - verts[i0])
-				if cr.length_squared() < 1e-10:
-					continue
-				var navg := (nrms[i0] + nrms[i1] + nrms[i2]).normalized()
-				if cr.dot(navg) > 0.0:
-					indices.append_array([i0, i2, i1])
-				else:
-					indices.append_array([i0, i1, i2])
+	indices = grid_indices(verts, nrms, nu, nv)
 
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
@@ -489,24 +474,7 @@ func _build_travertine_gorge(parent: Node3D, water_root: Node3D, body: StaticBod
 				uvs.append(Vector2(1.0, 0.85))
 				cols.append(Color.WHITE)
 
-		for j in range(nv):
-			for i in range(nu):
-				var a := j * stride + i
-				var b := a + 1
-				var c := (j + 1) * stride + (i + 1)
-				var d := (j + 1) * stride + i
-				for tri: Array in [[a, b, c], [a, c, d]]:
-					var i0: int = tri[0]
-					var i1: int = tri[1]
-					var i2: int = tri[2]
-					var cr := (verts[i1] - verts[i0]).cross(verts[i2] - verts[i0])
-					if cr.length_squared() < 1e-10:
-						continue
-					var navg := (nrms[i0] + nrms[i1] + nrms[i2]).normalized()
-					if cr.dot(navg) > 0.0:
-						indices.append_array([i0, i2, i1])
-					else:
-						indices.append_array([i0, i1, i2])
+		indices = grid_indices(verts, nrms, nu, nv)
 
 		var arr := []
 		arr.resize(Mesh.ARRAY_MAX)
@@ -551,12 +519,81 @@ func _build_travertine_gorge(parent: Node3D, water_root: Node3D, body: StaticBod
 		stats["colliders"] = int(stats["colliders"]) + 1
 
 
+## Triangle indices for a (nu x nv) parametric grid starting at vertex `base`, all wound one way. The way is chosen once
+## per grid by an area-weighted vote of the triangles' facets against their vertex normals, so the grid stays one
+## consistently oriented surface. (Choosing per triangle flipped facets on folds and stepped ledges, where a facet leans
+## away from its vertices' normals: back-face culling then dropped them and the sky showed through the karst towers. The
+## Hykkousoi shell builders keep their own per-triangle rule: their shells fold on purpose)
+static func grid_indices(verts: PackedVector3Array, nrms: PackedVector3Array, nu: int, nv: int, base := 0) -> PackedInt32Array:
+	var stride := nu + 1
+	var tris := PackedInt32Array()
+	var vote := 0.0
+	for j in range(nv):
+		for i in range(nu):
+			var a := base + j * stride + i
+			var b := a + 1
+			var c := base + (j + 1) * stride + (i + 1)
+			var d := base + (j + 1) * stride + i
+			for t in [[a, b, c], [a, c, d]]:
+				var i0: int = t[0]
+				var i1: int = t[1]
+				var i2: int = t[2]
+				var cr := (verts[i1] - verts[i0]).cross(verts[i2] - verts[i0])
+				if cr.length_squared() < 1e-12:
+					continue
+				vote += cr.dot(nrms[i0] + nrms[i1] + nrms[i2])
+				tris.append_array([i0, i1, i2])
+	if vote > 0.0:
+		for k in range(0, tris.size(), 3):
+			var s := tris[k + 1]
+			tris[k + 1] = tris[k + 2]
+			tris[k + 2] = s
+	return tris
+
+## Replace a whole-map lake quad with four strips that leave a (+-hole) square open for the lagoon sheet
+func _frame_lake_around_sheet(water_root: Node3D, lq: MeshInstance3D, hole: float) -> void:
+	var sz: Vector2 = (lq.mesh as PlaneMesh).size
+	var c := lq.position
+	var x0 := c.x - sz.x * 0.5
+	var x1 := c.x + sz.x * 0.5
+	var z0 := c.z - sz.y * 0.5
+	var z1 := c.z + sz.y * 0.5
+	if x0 >= -hole or x1 <= hole or z0 >= -hole or z1 <= hole:
+		return   # the lake doesn't reach past the sheet all round: leave it be
+	lq.visible = false
+	# [x_min, z_min, x_max, z_max]: south and north strips full width, west and east strips between them
+	var strips := [[x0, z0, x1, -hole], [x0, hole, x1, z1], [x0, -hole, -hole, hole], [hole, -hole, x1, hole]]
+	for k in range(strips.size()):
+		var s: Array = strips[k]
+		var w := float(s[2]) - float(s[0])
+		var d := float(s[3]) - float(s[1])
+		var pm := PlaneMesh.new()
+		pm.size = Vector2(w, d)
+		var mi := MeshInstance3D.new()
+		mi.name = "%s_Frame%d" % [lq.name, k]
+		mi.mesh = pm
+		mi.material_override = lq.material_override
+		mi.cast_shadow = lq.cast_shadow
+		mi.position = Vector3((float(s[0]) + float(s[2])) * 0.5, c.y, (float(s[1]) + float(s[3])) * 0.5)
+		water_root.add_child(mi)
+
+
 ## Subdivided Krabi turquoise bathymetric water plane (`hyk_water_lagoon.gdshader`) over +-2,400 m near ring
 func _build_lagoon_water_sheet(water_root: Node3D) -> void:
-	# Hide or lift slightly above es_ground's flat far-lake quad inside the near basin (+0.03 m avoids coplanar Z-fighting)
+	# es_ground's Ring Sea lake is one flat quad over the whole map at sea level. Under the lagoon sheet it is cut away:
+	# it was only lowered 6 cm, and at a few hundred metres the depth buffer can't tell 6 cm (or the shoals and tombolo
+	# spits that sit at sea level) apart, so it z-fought them in sand/water speckle that crawled as the camera moved. The
+	# quad is hidden and four strips frame the sheet's +-2,400 m square in its place. Other water (streams) keeps -0.06
+	var lake_quads: Array[MeshInstance3D] = []
 	for ch: Node in water_root.get_children():
 		if ch is MeshInstance3D and not ch.name.ends_with("_Water"):
-			(ch as MeshInstance3D).position.y = -0.06
+			var cmi := ch as MeshInstance3D
+			if cmi.mesh is PlaneMesh and (cmi.mesh as PlaneMesh).size.x > 4800.0 and (cmi.mesh as PlaneMesh).size.y > 4800.0:
+				lake_quads.append(cmi)
+			else:
+				cmi.position.y = -0.06
+	for lq: MeshInstance3D in lake_quads:
+		_frame_lake_around_sheet(water_root, lq, 2400.0)
 
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(4800.0, 4800.0)
