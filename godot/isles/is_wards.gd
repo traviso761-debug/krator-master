@@ -57,6 +57,7 @@ const WARD_SPACING := 190.0
 const WARD_RMAX := 112.0
 const WEDGE_PERIOD := 520.0
 const WEDGE_WIDTH := 60.0
+const WEDGE_PLOT := 80.0          # a garden wedge is cut into plots this long across the slope
 const STRAND_SET := 30.0
 const IZANI_X := [930.0, 1700.0]
 const MAX_DROP := 9.0
@@ -303,6 +304,7 @@ func plan(laid: Dictionary, gy_fn: Callable, opts := {}) -> Dictionary:
 	_fill()
 	_prune_lanes()
 	_close_ends()
+	_shortcuts()
 	_door_spurs()
 	_drop_unreached()
 	_seat()
@@ -580,7 +582,7 @@ func _precinct() -> void:
 	_reserve(lane, MAIN_W * 0.5, [Z_FREE, Z_STRAND, Z_WEDGE])
 	_way("processional", "main", MAIN_W, "processional lane", lane, true)
 	var side := _side_away(lane, precinct_c)
-	var placed := _row(lane, side, MAIN_W * 0.5 + 1.2, func(_i: int) -> String: return "east-rich", [Z_FREE], -1, "lineage", 7000, 3.0)
+	var placed := _row(lane, side, MAIN_W * 0.5 + 1.2, func(_i: int) -> String: return "east-rich", [Z_FREE], -1, "lineage", 7000, 3.0, 3)
 	stats["lineage_compounds"] = placed
 
 
@@ -657,8 +659,33 @@ func _front_at(pts: Array, cum: PackedFloat32Array, t: float, w: float, d: float
 	return [(a + b) * 0.5 + nrm * (setback + bow + d * 0.5), atan2(-nrm.x, -nrm.y)]
 
 
+const CROSS_W := 6.0
+const CROSS_MAX := 48.0
+
+## a lane out from a row's path at arc length t, on the row's side, through the ground the row will be built on; it stops
+## where that ground ends (at another way, a wedge, the shore) or at CROSS_MAX
+func _cross(pts: Array, cum: PackedFloat32Array, t: float, side: float, allow: Array, tag: String) -> void:
+	var a := _at(pts, cum, t)
+	var u := (_at(pts, cum, t + 1.0) - _at(pts, cum, t - 1.0)).normalized()
+	var nrm := Vector2(u.y, -u.x) * side
+	var s := 4.5
+	while s < CROSS_MAX:
+		var k := _k(a + nrm * (s + 1.5))
+		if k < 0 or not (int(zone[k]) in allow):
+			break
+		s += 1.5
+	if s < 18.0:
+		return
+	var b := a + nrm * s
+	_reserve([a + nrm * 3.0, b], LANE_W * 0.5 + 0.6, allow)
+	_way("cross.%s" % tag, "alley", LANE_W, "cross lane", [a, b])
+	stats["cross_lanes"] = int(stats.get("cross_lanes", 0)) + 1
+
+
 ## a row of lots along one side of a path, each fronting it: pick(i) gives a def; returns how many were laid
-func _row(pts: Array, side: float, setback: float, pick: Callable, allow: Array, ward_id: int, district: String, row_id: int, gap := 2.0) -> int:
+## (cross_every > 0: after every so many compounds a gap, and a lane out through it behind the row: K4's audit found the row
+## round the precinct walled the processional lane off from the wards behind it, walks of 1.2 km for 80 m)
+func _row(pts: Array, side: float, setback: float, pick: Callable, allow: Array, ward_id: int, district: String, row_id: int, gap := 2.0, cross_every := 0) -> int:
 	var placed := 0
 	var cum := _cum(pts)
 	var total := cum[cum.size() - 1]
@@ -674,6 +701,9 @@ func _row(pts: Array, side: float, setback: float, pick: Callable, allow: Array,
 		if _compound({"id": district, "i": ward_id}, at[0], at[1], def, v, allow, row_id, i):
 			placed += 1
 			t += sz.x + gap
+			if cross_every > 0 and placed % cross_every == 0 and t + CROSS_W < total:
+				_cross(pts, cum, t + CROSS_W * 0.5, side, allow, "%d.%d" % [row_id, placed])
+				t += CROSS_W + gap
 		else:
 			t += 3.0
 		i += 1
@@ -962,15 +992,25 @@ func _wedges() -> void:
 			var s := p.dot(u) + 140.0
 			if fposmod(s, WEDGE_PERIOD) < WEDGE_WIDTH:
 				zone[k] = Z_WEDGE
+				# a strip is cut into plots of WEDGE_PLOT m along it (a ward's garden is the plots nearest its natara);
+				# the cells go in an Array: appending to a PackedVector2Array held in a Dictionary appends to a copy
 				var sid := int(floor(s / WEDGE_PERIOD))
-				if not by_strip.has(sid):
-					by_strip[sid] = PackedVector2Array()
-				(by_strip[sid] as PackedVector2Array).append(p)
-	for sid: int in by_strip:
-		var hull := Geometry2D.convex_hull(by_strip[sid])
-		if hull.size() >= 3:
-			out_greens.append({"id": "wedge.%d" % sid, "kind": "park", "district": "garden", "poly": _arr(Array(hull))})
-	stats["wedges"] = by_strip.size()
+				var key := Vector2i(sid, int(floor(p.dot(Vector2(-u.y, u.x)) / WEDGE_PLOT)))
+				if not by_strip.has(key):
+					by_strip[key] = []
+				(by_strip[key] as Array).append(p)
+	var strips := {}
+	for key: Vector2i in by_strip:
+		var cells: Array = by_strip[key]
+		if cells.size() < 40:
+			continue                       # a scrap (under 360 m2) is left as ground
+		var hull := Geometry2D.convex_hull(PackedVector2Array(cells))
+		if hull.size() >= 4:
+			out_greens.append({"id": "wedge.%d.%d" % [key.x, key.y], "kind": "park", "district": "garden", "garden": true,
+				"area": snappedf(float(cells.size()) * CELL * CELL, 1.0), "poly": _arr(Array(hull).slice(0, -1))})
+			strips[key.x] = true
+	stats["wedges"] = strips.size()
+	stats["wedge_plots"] = out_greens.filter(func(g: Dictionary) -> bool: return bool(g.get("garden", false))).size()
 
 
 # ------------------------------------------------------------------------------------------------------- the wards
@@ -1070,6 +1110,39 @@ func _links() -> void:
 		deg[wj] = int(deg.get(wj, 0)) + 1
 		parent[find.call(wi)] = find.call(wj)
 		nlinks += 1
+	# a ward still joined by fewer than two links tries a bent path (one bend, either side) to the neighbours it could not
+	# reach straight (K4's audit: ward 2, joined west only, sent its east side 1.3 km round)
+	for e2: Array in pairs:
+		var wi2 := int(e2[1])
+		var wj2 := int(e2[2])
+		if mini(int(deg.get(wi2, 0)), int(deg.get(wj2, 0))) >= 2 or maxi(int(deg.get(wi2, 0)), int(deg.get(wj2, 0))) >= 4:
+			continue
+		var A2: Dictionary = wards[wi2]
+		var B2: Dictionary = wards[wj2]
+		var ca2: Vector2 = A2["c"]
+		var cb2: Vector2 = B2["c"]
+		if (A2.get("dirs", []) as Array).any(func(a0: float) -> bool: return absf(angle_difference(a0, (cb2 - ca2).angle())) < 0.5):
+			continue                     # (already joined that way)
+		var u2 := (cb2 - ca2).normalized()
+		var nrm2 := Vector2(-u2.y, u2.x)
+		for k2: float in [45.0, -45.0, 90.0, -90.0]:
+			var m := (ca2 + cb2) * 0.5 + nrm2 * k2
+			var ua := (m - ca2).normalized()
+			var ub := (m - cb2).normalized()
+			var pa2 := ca2 + ua * float(A2["lane0"])
+			var pb2 := cb2 + ub * float(B2["lane0"])
+			if not (_clear(pa2, m) and _clear(m, pb2)):
+				continue
+			_reserve([pa2, m, pb2], LINK_W * 0.5, [Z_FREE, Z_WEDGE, Z_RING, Z_STRAND])
+			_way("link.%d-%d" % [wi2, wj2], "side", LINK_W, "ward path", [pa2, m, pb2])
+			(A2.get_or_add("dirs", []) as Array).append(ua.angle())
+			(B2.get_or_add("dirs", []) as Array).append(ub.angle())
+			deg[wi2] = int(deg.get(wi2, 0)) + 1
+			deg[wj2] = int(deg.get(wj2, 0)) + 1
+			parent[find.call(wi2)] = find.call(wj2)
+			nlinks += 1
+			stats["links_bent"] = int(stats.get("links_bent", 0)) + 1
+			break
 	var targets: Array = kept_ways.duplicate()
 	for w: Dictionary in out_ways:
 		if str(w["tag"]) in ["Izanitown", "strand", "processional lane"]:
@@ -1242,7 +1315,7 @@ func _fill() -> void:
 			var r0 := rid
 			placed += _row(pts, side, hw + 1.2, func(i: int) -> String:
 				var x := _h(r0, i, 0, 81)
-				return "east-rich" if x < 0.08 else ("east-middle" if x < 0.5 else "east-poor"), [Z_FREE, Z_WEDGE], -1, "fill", rid, 2.0)
+				return "east-rich" if x < 0.08 else ("east-middle" if x < 0.5 else "east-poor"), [Z_FREE, Z_WEDGE], -1, "fill", rid, 2.0, 4)
 	# each filled compound takes the nearest ward's name
 	for C: Dictionary in compounds:
 		if str(C["ward"]) != "fill":
@@ -1438,6 +1511,75 @@ func _clear_spur(a: Vector2, b: Vector2, own: Dictionary) -> bool:
 				if Geometry2D.is_point_in_polygon(p, _rect_poly(q, float(K["w"]) * 0.5, float(K["d"]) * 0.5, float(K.get("ry", 0.0)))):
 					return false
 	return true
+
+
+## shortcuts between neighbouring ways (the K4 audit: two compounds 50 m apart in adjacent wards were 1.4 km apart by the
+## paths, the wards joined only natara to natara): where a point of one way is within SHORT_M of another way, over ground no
+## compound or kept lot stands on, a footpath joins them; the shortest first, at most SHORT_PAIR between two ways, none
+## within SHORT_GAP of another
+const SHORT_M := 28.0
+const SHORT_PAIR := 2
+const SHORT_GAP := 50.0
+
+func _shortcuts() -> void:
+	var all: Array = kept_ways + out_ways
+	var grid := {}
+	var pts: Array = []                   # [Vector2, way index]
+	for wi in all.size():
+		var P := _pts((all[wi] as Dictionary)["pts"])
+		for j in P.size() - 1:
+			var a: Vector2 = P[j]
+			var b: Vector2 = P[j + 1]
+			var n := maxi(1, int(ceil(a.distance_to(b) / 8.0)))
+			for s in range(n):
+				var q := a.lerp(b, float(s) / float(n))
+				var k := Vector2i(int(floor(q.x / SHORT_M)), int(floor(q.y / SHORT_M)))
+				if not grid.has(k):
+					grid[k] = []
+				(grid[k] as Array).append(pts.size())
+				pts.append([q, wi])
+	var cand: Array = []
+	for i in pts.size():
+		var p: Vector2 = pts[i][0]
+		var wa: int = pts[i][1]
+		var k0 := Vector2i(int(floor(p.x / SHORT_M)), int(floor(p.y / SHORT_M)))
+		var best := -1
+		var bd := SHORT_M
+		for dx in range(-1, 2):
+			for dz in range(-1, 2):
+				for jv: Variant in grid.get(k0 + Vector2i(dx, dz), []):
+					var j: int = jv
+					if int(pts[j][1]) <= wa:
+						continue                  # (each pair of ways once, from the lower index)
+					var d: float = p.distance_to(pts[j][0])
+					if d < bd and d > 3.0:
+						bd = d
+						best = j
+		if best >= 0:
+			cand.append([bd, i, best])
+	cand.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	var pair_n := {}
+	var placed: Array = []
+	var n_short := 0
+	for c: Array in cand:
+		var a2: Vector2 = pts[int(c[1])][0]
+		var b2: Vector2 = pts[int(c[2])][0]
+		var key := "%d|%d" % [int(pts[int(c[1])][1]), int(pts[int(c[2])][1])]
+		if int(pair_n.get(key, 0)) >= SHORT_PAIR:
+			continue
+		var near := false
+		for q2: Vector2 in placed:
+			if q2.distance_to(a2) < SHORT_GAP or q2.distance_to(b2) < SHORT_GAP:
+				near = true
+				break
+		if near or not _clear(a2, b2, 1.5, 1.5) or absf(_gy_at(a2) - _gy_at(b2)) > float(c[0]) * 0.5:
+			continue
+		_way("short.%d" % n_short, "alley", 2.5, "shortcut", [a2, b2])
+		pair_n[key] = int(pair_n.get(key, 0)) + 1
+		placed.append(a2)
+		placed.append(b2)
+		n_short += 1
+	stats["shortcuts"] = n_short
 
 
 ## a compound with no path at its front is dropped, its lots with it

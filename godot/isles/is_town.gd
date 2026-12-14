@@ -24,6 +24,7 @@ const IsModHouses := preload("res://isles/is_mod_houses.gd")
 ## the plan the town is built on: "wards" (isles/is_wards.gd, the Pacific re-plan, the owner's proposal step K2) or "js"
 ## (the JS export as laid); Kautoa takes the wards unless --plan=js
 var plan_kind := ""
+var js_lot_ids := {}                 # the JS plan's lots (id -> [x, z, ry]), kept when the ward plan replaces it (isles/is_sim_wards.gd)
 var wards_stats := {}
 var wards_audit := {}
 
@@ -137,6 +138,9 @@ func build_all(town_root: Node3D, wall_root: Node3D, flora_root: Node3D, water_r
 	if plan_kind == "wards":
 		var t1 := Time.get_ticks_msec()
 		var W := IsWards.new()
+		for L_v: Variant in (laid.get("lots", []) as Array):
+			var Lj: Dictionary = L_v
+			js_lot_ids[str(Lj["id"])] = [float(Lj["x"]), float(Lj["z"]), float(Lj.get("ry", 0.0))]
 		laid = W.plan(laid, Callable(ground, "height_at"))
 		_lots_cache = []
 		wards_stats = W.stats

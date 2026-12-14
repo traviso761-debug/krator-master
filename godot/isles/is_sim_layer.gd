@@ -36,6 +36,8 @@ const KTownGovern := preload("res://krator/sim/town/ktown_govern.gd")
 const KTownSpoil := preload("res://krator/sim/town/ktown_spoil.gd")
 const KTownAbstract := preload("res://krator/sim/town/ktown_abstract.gd")
 const KSeats := preload("res://krator/kseats.gd")
+const IsSimWards := preload("res://isles/is_sim_wards.gd")
+const IsHooks := preload("res://isles/is_hooks.gd")
 
 ## THE WALK AT 1x (the owner's rule, 2026-12-12): a figure walks 1.3 m a WORLD second and never zooms. KGamePace sets the
 ## 1x clock (a game day in DAY_REAL_MIN real minutes: 60, so a game minute is 2.5 s), so a walk is ~3.25 m a game minute
@@ -45,6 +47,7 @@ const KSeats := preload("res://krator/kseats.gd")
 static var WALK_MPS: float = KGamePace.TOWN_WALK_MPS                 # the owner's town walk (params.json town.walk_ms)
 static var WALK_M_MIN: float = KGamePace.town_m_per_min()             # metres a game minute at the 1x clock
 const COMMUTE_M := 450.0          # the farthest post a worker is given from home
+const COMMUTE_ROUTE_M := 900.0    # and the longest walk to it by the streets
 const NEAR_M := 150.0             # lives by its work: home at midday, no basket meal
 const JOB_M := 320.0              # the farthest a porter goes to pick up a job
 const BEAT_M := 320.0             # a porter's beat round its store
@@ -74,20 +77,20 @@ const DECAY := {"eat": 1.0 / 420.0, "drink": 1.0 / 260.0, "sleep": 1.0 / 1080.0,
 ## the goods (kg) and their packed densities (kg a m3)
 const KG_M3 := {"water": 1000.0, "rice": 750.0, "taro": 650.0, "banana": 450.0, "coconut": 400.0, "fish": 550.0, "meat": 700.0,
 	"bread": 300.0, "salt": 1200.0, "kava": 400.0, "fibre": 120.0, "mats": 150.0, "clay": 1500.0, "pots": 400.0, "stone": 1600.0,
-	"iron": 2000.0, "tools": 900.0, "hides": 400.0, "leather": 500.0, "cloves": 350.0, "cacao": 550.0}
+	"iron": 2000.0, "tools": 900.0, "hides": 400.0, "leather": 500.0, "cloves": 350.0, "cacao": 550.0, "timber": 600.0}
 const GOODS := ["water", "rice", "taro", "banana", "coconut", "fish", "meat", "bread", "salt", "kava", "fibre", "mats", "clay", "pots",
-	"stone", "iron", "tools", "hides", "leather", "cloves", "cacao"]
+	"stone", "iron", "tools", "hides", "leather", "cloves", "cacao", "timber"]
 const FOOD := ["bread", "rice", "taro", "fish", "banana", "coconut", "meat"]   # rice and taro cooked at the household's own hearth
 const MEAL := 0.3
 ## prices in shell-strings a kg (the Kautoan shell money: a string is a tenth of an Izani Talent)
 const PRICE := {"water": 0.0, "rice": 0.5, "taro": 0.4, "banana": 0.5, "coconut": 0.4, "fish": 0.9, "meat": 1.6, "bread": 0.8,
 	"salt": 0.6, "kava": 4.0, "fibre": 0.6, "mats": 3.0, "clay": 0.1, "pots": 2.5, "stone": 0.2, "iron": 3.0, "tools": 9.0,
-	"hides": 1.2, "leather": 3.4, "cloves": 8.0, "cacao": 5.0}
+	"hides": 1.2, "leather": 3.4, "cloves": 8.0, "cacao": 5.0, "timber": 0.6}
 const SPOIL := {"bread": 0.10, "fish": 0.18, "meat": 0.12, "banana": 0.05, "taro": 0.008, "coconut": 0.004, "rice": 0.002, "hides": 0.02}
 const GOVERN := {"cover": 3.0, "least": {"bread": 80.0, "fish": 60.0, "rice": 200.0, "taro": 200.0, "mats": 30.0, "pots": 30.0, "tools": 20.0,
 	"leather": 20.0, "salt": 40.0, "clay": 60.0}, "min": 0.25, "max": 1.6}
 const STORE_GOODS := ["rice", "taro", "coconut", "banana", "salt", "kava", "fibre", "mats", "clay", "pots", "stone", "iron", "tools",
-	"hides", "leather", "cloves", "cacao", "fish", "meat"]
+	"hides", "leather", "cloves", "cacao", "fish", "meat", "timber"]
 const CARRY_KG := {"adult": 30.0, "elder": 12.0, "child": 8.0}
 const KEEP_KG := 40.0
 const FOOD_KEEP_KG := 240.0
@@ -156,6 +159,7 @@ const KIND_ROLE := {
 	"camp": {"kind": "house", "acts": ["SLEEP", "EAT", "RELAX", "DRINK"], "hours": [0, 24], "outdoor": true},
 }
 const KEY_ROLE := {
+	"ward-stall": {"kind": "shop", "acts": ["BUY", "WORK"], "hours": [5, 22], "posts": 2, "shop": ["fish", "taro", "banana", "coconut", "rice", "salt"]},
 	"ie-chandler": {"kind": "shop", "acts": ["BUY", "WORK"], "hours": [7, 19], "posts": 2, "shop": ["salt", "mats", "pots", "tools"]},
 	"ie-market": {"kind": "market", "acts": ["BUY", "SOCIALIZE", "WORK"], "hours": [6, 20], "posts": 8, "outdoor": true,
 		"shop": ["fish", "taro", "banana", "coconut", "rice", "salt", "mats", "pots", "kava"]},
@@ -171,6 +175,7 @@ const FIELD_POSTS := 12
 const STORE_PIECES := {
 	"store": ["generic_sack", 90], "quay": ["islander_trade_bin", 14], "market": ["generic_sack", 30], "shop": ["generic_storage_jar", 12],
 	"works": ["generic_sack", 14], "tavern": ["generic_storage_jar", 8], "pens": ["islander_trade_hayrack", 6],
+	"ward-stall": ["generic_sack", 30],   # (by key: a ward's corner stall under a house, sacks of its quarter's food)
 }
 ## who the town's figures are (core/charactermodels peoples: the Islanders' tiers), by role
 const LOOKS := [["islanders", "kau_fisher_diver"], ["islanders", "kau_salt_weaver"], ["islanders", "kau_shell_factor"], ["islanders", "west_rumah_planter"],
@@ -222,6 +227,7 @@ var metrics := {"population": 0, "homeless": 0, "route_failures": 0, "meals": 0,
 	"produced": 0.0, "outdoor": 0, "rigged": 0, "embodied_hidden": 0, "ship_arrivals": 0, "ship_departures": 0, "ship_trades": 0,
 	"voyages_landed": 0, "feast_days": 0, "days_off": 0}
 var clock_min := 0.0
+var hooks: RefCounted = null      # the quest hooks (isles/is_hooks.gd): states the sim reaches, a notice while each holds
 var seed := 20261212
 var _last_hour_bucket := -1
 var _last_day_bucket := -1
@@ -265,6 +271,11 @@ func setup_simulation(p_town: RefCounted, p_ground: RefCounted, day: float, hour
 	var dd: String = str(town.get("data_dir"))
 	var sj: Variant = JSON.parse_string(FileAccess.get_file_as_string(dd.path_join("sim.json")))
 	simdata = sj if sj is Dictionary else {}
+	if str(town.get("plan_kind")) == "wards":
+		# the ward plan (isles/is_wards.gd): the page's places turned onto its compounds, plots and natara
+		var ws: Dictionary = IsSimWards.adapt(simdata, laid, town.get("js_lot_ids"))
+		for k: String in ws.keys():
+			metrics["wards_" + k] = ws[k]
 	var t := Time.get_ticks_msec()
 	_build_nav()
 	metrics["ms_nav"] = Time.get_ticks_msec() - t
@@ -295,6 +306,9 @@ func setup_simulation(p_town: RefCounted, p_ground: RefCounted, day: float, hour
 	_setup_farms()
 	_plan_jobs()
 	metrics["population"] = citizens.size()
+	if str(town.get("plan_kind")) == "wards":
+		hooks = IsHooks.new()
+		hooks.call("setup", self)
 
 
 func _h(a: int, b: int, c: int = 0) -> float:
@@ -722,6 +736,10 @@ func _register_places() -> void:
 		var p := _add_place(str(sp["id"]), spec)
 		p["page_kind"] = str(sp.get("kind", ""))
 		p["district"] = str(tags.get("district", ""))
+		p["ward"] = str(tags.get("ward", ""))
+		p["compound"] = str(tags.get("compound", ""))
+		p["ward_plot"] = bool(tags.get("ward_plot", false))
+		p["under_house"] = bool(tags.get("under_house", false))
 		var c := Vector2(float(sp["x"]), float(sp["z"]))
 		p["centre"] = c
 		var dr: Dictionary = sp.get("door", {})
@@ -889,7 +907,17 @@ func _populate() -> void:
 			var c := _new_citizen(ci, id, hh, k, age)
 			if age == "adult":
 				var w := _nearest_post(p["door"], post_grid, free)
-				if w != "" and ((places[w] as Dictionary)["door"] as Vector2).distance_to(p["door"]) > COMMUTE_M:
+				# the walk by the streets, not the crow's line (K4: a ward joined to the town on one side sent its
+				# traders 1.3 km round to a post 360 m off): up to four posts tried, nearest first
+				var skipped := {}
+				while w != "" and skipped.size() < 4 and ((places[w] as Dictionary)["door"] as Vector2).distance_to(p["door"]) <= COMMUTE_M \
+						and _route_len(p["door"], (places[w] as Dictionary)["door"]) > COMMUTE_ROUTE_M:
+					skipped[w] = int(free[w])
+					free[w] = 0
+					w = _nearest_post(p["door"], post_grid, free)
+				for sk: String in skipped.keys():
+					free[sk] = skipped[sk]
+				if w != "" and (((places[w] as Dictionary)["door"] as Vector2).distance_to(p["door"]) > COMMUTE_M or skipped.has(w)):
 					w = ""
 				if w != "":
 					free[w] = int(free[w]) - 1
@@ -899,8 +927,9 @@ func _populate() -> void:
 					if wk == "guard":
 						c["shift"] = "night" if _h(ci, 6) < 0.5 else "day"
 				elif _h(ci, 4) < FARM_SHARE and not fields.is_empty():
-					var fw := _nearest_of(p["door"], fields)
-					if ((places[fw] as Dictionary)["door"] as Vector2).distance_to(p["door"]) <= COMMUTE_M:
+					var fw := _nearest_of(p["door"], fields.filter(func(f: String) -> bool: return ((places[f] as Dictionary)["workers"] as Array).size() < FIELD_POSTS))
+					if fw != "" and ((places[fw] as Dictionary)["door"] as Vector2).distance_to(p["door"]) <= COMMUTE_M \
+							and _route_len(p["door"], (places[fw] as Dictionary)["door"]) <= COMMUTE_ROUTE_M:
 						c["work"] = fw
 						c["role"] = "farmer"
 				if str(c["work"]) != "":
@@ -1140,10 +1169,24 @@ func _choose_task(c: Dictionary) -> void:
 		if role == "porter" and (at_work_now or (str(c["place"]) != str(c["home"])
 				and ((places[c["place"]] as Dictionary)["door"] as Vector2).distance_to((places[c["work"]] as Dictionary)["door"]) <= BEAT_M)):
 			var job := _claim_job(c)
+			if job.is_empty() and at_work_now:
+				job = _claim_job_to(c, str(c["work"]))   # (its own store's stock, fetched from the next quarter's)
 			if not job.is_empty():
 				_assign(c, str(job["from"]), "FETCH", 3.0)
 				return
 			dur = 10.0
+		elif role != "porter" and at_work_now and str((places[c["work"]] as Dictionary)["kind"]) == "shop":
+			# a shopkeeper fetches its own shop's stock when the porters have not (one of its hands at a time: the other keeps
+			# the counter; K4's audit found 21 of 57 food shops empty on day 4 with their jobs unclaimed)
+			var minding := false
+			for wid: Variant in ((places[c["work"]] as Dictionary)["workers"] as Array):
+				if str(wid) != str(c["id"]) and str((_cit(str(wid)).get("job", {}) as Dictionary).get("to", "")) == str(c["work"]):
+					minding = true
+			if not minding:
+				var job2 := _claim_job_to(c, str(c["work"]))
+				if not job2.is_empty():
+					_assign(c, str(job2["from"]), "FETCH", 3.0)
+					return
 	elif _feast_now(h):
 		dest = _feast_ground(c)
 		act = "FEAST"
@@ -1431,18 +1474,23 @@ func _buy(c: Dictionary, hh: Dictionary) -> bool:
 	var acct := "hh:" + str(hh["id"])
 	if str(c["act"]) == "BUY":
 		var need: float = float((hh["members"] as Array).size()) * MEAL * 6.0
-		for g: String in FOOD:
-			if not (p["shop"] as Array).has(g) or need < MEAL:
-				continue
-			var q: float = minf(minf(need, float(stock.get(g, 0.0))), _carry_room(c))
-			q = minf(q, _bal(acct) / maxf(float(PRICE[g]), 0.01))
-			if q < MEAL:
-				continue
-			var got: float = _take(p, g, q)
-			_bag_add(c, g, got)
-			_pay(acct, str(p["till"]) if str(p["till"]) != "" else treasury, got * float(PRICE[g]), "food")
-			metrics["purchases"] += 1
-			need -= got
+		# a mixed basket: first an even share of each food the shop has, then what is still wanted in the usual order (K4: buying
+		# rice and taro first left the fish unsold and piling at the docks)
+		var sold: Array = FOOD.filter(func(gf: String) -> bool: return (p["shop"] as Array).has(gf) and float(stock.get(gf, 0.0)) >= MEAL)
+		var share: float = need / maxf(1.0, float(sold.size()))
+		for pass_i in 2:
+			for g: String in (sold if pass_i == 0 else FOOD):
+				if not (p["shop"] as Array).has(g) or need < MEAL:
+					continue
+				var q: float = minf(minf(need if pass_i == 1 else minf(need, share), float(stock.get(g, 0.0))), _carry_room(c))
+				q = minf(q, _bal(acct) / maxf(float(PRICE[g]), 0.01))
+				if q < MEAL:
+					continue
+				var got: float = _take(p, g, q)
+				_bag_add(c, g, got)
+				_pay(acct, str(p["till"]) if str(p["till"]) != "" else treasury, got * float(PRICE[g]), "food")
+				metrics["purchases"] += 1
+				need -= got
 	if _bag_kg(c) <= 1e-6 and bool(c.get("errand", false)):
 		c.erase("errand")
 		hh["shopper"] = ""
@@ -1500,7 +1548,7 @@ func _dole_source(from: Vector2, not_id: String = "") -> String:
 	var bd := INF
 	for id: String in _holder_ids:
 		var p: Dictionary = places[id]
-		if id == not_id or str(p["kind"]) in ["field", "house"]:
+		if id == not_id or str(p["kind"]) in ["field", "house"] or bool(p.get("sealed", false)):
 			continue
 		var food := 0.0
 		for g: String in ["rice", "taro", "coconut", "banana", "fish"]:
@@ -1663,8 +1711,8 @@ func _produce_hour() -> void:
 	for id: String in _work_places:
 		var p: Dictionary = places[id]
 		var rc: Dictionary = p["recipe"]
-		if rc.is_empty():
-			continue
+		if rc.is_empty() or bool(p.get("blight", false)):
+			continue                      # (a blighted plot yields nothing until replanted: is_hooks.gd, hook 6)
 		var present := 0
 		for cid: Variant in (p["workers"] as Array):
 			var c: Dictionary = _cit(str(cid))
@@ -1722,7 +1770,7 @@ func _store_for(g: String, not_id: String = "") -> Dictionary:
 		if id == not_id:
 			continue
 		var p: Dictionary = places[id]
-		if not _holds(p, g):
+		if not _holds(p, g) or bool(p.get("sealed", false)):
 			continue
 		var r := room_for(id, g) - float(_coming.get(id + "|" + g, 0.0))
 		if r > br:
@@ -1732,19 +1780,21 @@ func _store_for(g: String, not_id: String = "") -> Dictionary:
 
 
 ## the nearest store with room for a good (a farmer's basket goes to the granary of its quarter, not across the town)
-func _store_near(g: String, from: Vector2, need: float) -> Dictionary:
+func _store_near(g: String, from: Vector2, need: float, max_m: float = INF) -> Dictionary:
 	var best: Dictionary = {}
 	var bd := INF
 	for id: String in _store_ids:
 		var p: Dictionary = places[id]
-		if not _holds(p, g) or str(p["kind"]) == "quay":
+		if not _holds(p, g) or str(p["kind"]) == "quay" or bool(p.get("sealed", false)):
 			continue
 		if room_for(id, g) < need:
 			continue
 		var d: float = (p["door"] as Vector2).distance_squared_to(from)
-		if d < bd:
+		if d < bd and d <= max_m * max_m:
 			bd = d
 			best = p
+	if best.is_empty() and max_m < INF:
+		return {}                         # (none within its walk: the crop waits in the field's own baskets)
 	return best if not best.is_empty() else _store_for(g)
 
 
@@ -1827,7 +1877,7 @@ func _lay_containers() -> void:
 				var m: Dictionary = m_v
 				if m.has("u"):
 					occ.append([float(m["u"]), float(m["v"]), 0.5, 1.0])
-			var spec: Array = STORE_PIECES.get(kind, [])
+			var spec: Array = STORE_PIECES.get(str(p.get("key", "")), STORE_PIECES.get(kind, []))
 			if not spec.is_empty():
 				for r3_v: Variant in EsGoods.plan_store(L, ib, str(spec[0]), int(spec[1]), dims, occ):
 					var r3: Dictionary = r3_v
@@ -1850,6 +1900,11 @@ func _lay_containers() -> void:
 		if kind == "quay":
 			for g: String in QUAY_KEEP.keys():
 				(p["keep"] as Dictionary)[g] = minf(float(QUAY_KEEP[g]), room_for(id, g) / 4.0)
+		elif bool(p["store"]) and str(p.get("key", "")).begins_with("ie-granary") and bool((p.get("lot", {}) as Dictionary).get("outbuilding", false)):
+			# a compound's granary keeps its ward a stock of the staples (K4: the ward stalls stood 600 m from the harbour's
+			# warehouses with nothing between, and sold out)
+			for g: String in STORE_KEEP.keys():
+				(p["keep"] as Dictionary)[g] = minf(float(STORE_KEEP[g]), room_for(id, g) / 4.0)
 		elif not bool(p["store"]) and kind != "field":
 			for g: String in (p["shop"] as Array):
 				(p["keep"] as Dictionary)[g] = minf(FOOD_KEEP_KG if g in FOOD else KEEP_KG, room_for(id, g) / 3.0)
@@ -1960,7 +2015,7 @@ func _hand_spot(p: Dictionary, c: Dictionary) -> Vector2:
 	return q
 
 
-func _source_for(g: String, not_id: String, near: Vector2) -> Dictionary:
+func _source_for(g: String, not_id: String, near: Vector2, reach: float = HAUL_M) -> Dictionary:
 	var best: Dictionary = {}
 	var bscore := -INF
 	for id: String in _holder_ids:
@@ -1968,8 +2023,8 @@ func _source_for(g: String, not_id: String, near: Vector2) -> Dictionary:
 			continue
 		var p: Dictionary = places[id]
 		var kind := str(p["kind"])
-		if kind == "field":
-			continue
+		if kind == "field" or bool(p.get("sealed", false)):
+			continue                      # (a sealed store's holdings stay where they are: the old arsenal, is_hooks.gd)
 		var have: float = float((p["stock"] as Dictionary).get(g, 0.0)) - float(_claimed.get(id + "|" + g, 0.0))
 		var spare: float
 		if bool(p["store"]):
@@ -1980,7 +2035,7 @@ func _source_for(g: String, not_id: String, near: Vector2) -> Dictionary:
 			continue
 		if spare <= 4.0:
 			continue
-		if (p["door"] as Vector2).distance_to(near) > HAUL_M:
+		if (p["door"] as Vector2).distance_to(near) > reach:
 			continue
 		# the most to spare, the nearer the better (a kilometre counts as much as 60 kg)
 		var score: float = minf(spare, JOB_KG) - (p["door"] as Vector2).distance_to(near) / 1000.0 * 60.0
@@ -2013,6 +2068,8 @@ func _plan_jobs() -> void:
 			var want: float = minf(fill - have, room_for(id, g) - float(_coming.get(id + "|" + g, 0.0)))
 			while want >= 4.0:
 				var src := _source_for(g, id, p["door"])
+				if src.is_empty():
+					src = _source_for(g, id, p["door"], HAUL_M * 2.0)   # (nothing to spare in its quarter: the next one's)
 				if src.is_empty():
 					break
 				var avail: float = float((src["stock"] as Dictionary).get(g, 0.0)) - float(_claimed.get(str(src["id"]) + "|" + g, 0.0))
@@ -2087,7 +2144,7 @@ func _claim_job_to(c: Dictionary, to: String) -> Dictionary:
 		var j: Dictionary = j_v
 		if str(j["by"]) != "" or str(j["to"]) != to:
 			continue
-		if ((places[str(j["from"])] as Dictionary)["door"] as Vector2).distance_to((places[to] as Dictionary)["door"]) > HAUL_M:
+		if ((places[str(j["from"])] as Dictionary)["door"] as Vector2).distance_to((places[to] as Dictionary)["door"]) > HAUL_M * 2.0:
 			continue
 		j["by"] = str(c["id"])
 		c["job"] = j
@@ -2181,7 +2238,7 @@ func _carry_crop(c: Dictionary) -> bool:
 		if float((p["stock"] as Dictionary)[g]) < 1.0:
 			continue
 		var q0: float = minf(_carry_room(c), float((p["stock"] as Dictionary)[g]))
-		var dst := _store_near(g, p["door"], q0)
+		var dst := _store_near(g, p["door"], q0, COMMUTE_M)
 		if dst.is_empty():
 			continue
 		var q: float = minf(q0, room_for(str(dst["id"]), g))
@@ -2402,7 +2459,7 @@ func _hungriest_store() -> String:
 	var low := INF
 	for id: String in _store_ids:
 		var p: Dictionary = places[id]
-		if str(p["kind"]) != "store" or room_for(id, "rice") < 300.0:
+		if str(p["kind"]) != "store" or room_for(id, "rice") < 300.0 or bool(p.get("sealed", false)):
 			continue
 		var f := 0.0
 		for g: String in ["rice", "taro", "coconut", "banana"]:
@@ -2427,8 +2484,8 @@ func _setup_farms() -> void:
 	var nf := 0
 	for id: String in place_ids:
 		var p: Dictionary = places[id]
-		if str(p["kind"]) != "field":
-			continue
+		if str(p["kind"]) != "field" or bool(p.get("ward_plot", false)):
+			continue                      # (a ward's plot is worked by the ward's own people, not kept in the farms' books)
 		nf += 1
 		for g: String in ((p["recipe"] as Dictionary).get("out", {}) as Dictionary).keys():
 			# a field's day: its crew of FIELD_POSTS for ten hours at the crop's rate
@@ -2589,6 +2646,8 @@ func _ship_at_far(s: Dictionary) -> void:
 ## spare (over three days of its own use) and the hold takes
 func _load_far(s: Dictionary) -> void:
 	var far := _far(s)
+	s["bill_kg"] = 0.0                # the voyage's bill (what the far town says it loaded), and what it fell short by
+	s["short_kg"] = 0.0
 	var brings: Array = s.get("brings", ["iron", "kava", "fibre", "taro", "fish"])
 	var dock: Dictionary = places.get(str(s["quay"]), {})
 	for g: String in brings:
@@ -2602,10 +2661,19 @@ func _load_far(s: Dictionary) -> void:
 			var staples := 0.0
 			for g5: String in ["rice", "taro", "coconut", "banana"]:
 				staples += _town_has(g5)
-			if staples > FOOD_TARGET:
+			# (each staple judged by its own: the ward plots' taro kept the total over the target while the rice, which no field
+			# here grows, ran out of the shops by day 4)
+			if staples > FOOD_TARGET and _town_has(g) > maxf(200.0, float((ledger.get(g, {}) as Dictionary).get("opening", 0.0))):
 				q = 0.0
 		if far == farms:
 			q = minf(q, float(s["cap_kg"]) / float(brings.size()) * 1.6)
+			# each staple no more than its stores' usual stock again and a bit (what is afloat counted) (a staple the town eats little of, Valapo's
+			# bananas, was brought as much of as its rice and piled up: G1)
+			var usual: float = maxf(200.0, float((ledger.get(g, {}) as Dictionary).get("opening", 0.0)))
+			var afloat := 0.0
+			for s3: Dictionary in ships:
+				afloat += float((s3["cargo"] as Dictionary).get(g, 0.0))
+			q = minf(q, maxf(0.0, usual * 2.2 - _town_has(g) - afloat))
 			if g in ["cloves", "cacao"]:
 				var aboard := 0.0
 				for s2: Dictionary in ships:
@@ -2616,6 +2684,12 @@ func _load_far(s: Dictionary) -> void:
 			continue
 		var got: float = float(far.call("draw", g, q, clock_min))
 		(s["cargo"] as Dictionary)[g] = float((s["cargo"] as Dictionary).get(g, 0.0)) + got
+		# short weight (hook 4): the far town bills the ship for more than it loaded; the town's own books see only what lands
+		var sk: float = float(s.get("skim", 0.0))
+		var billed: float = got / (1.0 - sk) if sk > 0.0 else got
+		s["bill_kg"] = float(s["bill_kg"]) + billed
+		s["short_kg"] = float(s["short_kg"]) + billed - got
+	s["skim"] = 0.0
 
 
 ## at the quay: the ship sells its cargo into the quay's bins as far as they have room (the treasury pays), the rest stays
@@ -2704,6 +2778,8 @@ func _slice(dtm: float) -> void:
 		_produce_hour()
 		_govern_hour()
 		_plan_jobs()
+		if hooks != null:
+			hooks.call("hour", self)
 		if partner != null:
 			partner.call("hour", clock_min, 1.0)
 		if farms != null:
@@ -2712,6 +2788,8 @@ func _slice(dtm: float) -> void:
 	if db != _last_day_bucket:
 		_last_day_bucket = db
 		_end_of_day()
+		if hooks != null:
+			hooks.call("dawn", self)
 		if partner != null:
 			partner.call("night", clock_min)
 		if farms != null:

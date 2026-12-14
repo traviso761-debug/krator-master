@@ -258,7 +258,7 @@ func _run() -> void:
 					(c9_who[day - 1] as Dictionary)[kw] = int((c9_who[day - 1] as Dictionary).get(kw, 0)) + 1
 					if int(c9_days[day - 1]) <= 4:
 						(c9_who[day - 1] as Dictionary)["e.g. " + str(c2["id"])] = int(ate[i2])
-					_off("C9 meals", "%s (%s, %s) ate %d times on day %d" % [c2["id"], c2["role"], c2["age"], int(ate[i2]), day - 1])
+					_off("C9 meals", "%s (%s, %s) ate %d times on day %d; %s" % [c2["id"], c2["role"], c2["age"], int(ate[i2]), day - 1, str(c2.get("why", ""))])
 				if int(drank[i2]) < DRINKS_DAY:
 					_off("C9 meals", "%s (%s) drank %d times on day %d" % [c2["id"], c2["role"], int(drank[i2]), day - 1])
 				ate[i2] = 0
@@ -377,6 +377,32 @@ func _run() -> void:
 	print("  porters: %s; jobs %d: %s" % [str(porters), (sim.get("jobs") as Array).size(), ", ".join(js)])
 	print("  metrics: hungry %d, no food shop %d, undelivered %.0f kg, player trades %d" % [int(sim.get("metrics").get("hungry", 0)),
 		int(sim.get("metrics").get("no_food_shop", 0)), float(sim.get("metrics").get("undelivered_kg", 0.0)), int(sim.get("metrics").get("player_trades", 0))])
+	# the food shops by the food they hold, their keep and room (a corner shop that sells out is a C9 waiting to happen)
+	var shops: Array = []
+	for sid: String in (sim.get("place_ids") as Array):
+		var sp: Dictionary = (sim.get("places") as Dictionary)[sid]
+		if str(sp["kind"]) != "shop" or not str(sp.get("key", "")) in ["ward-stall", "ie-trader"]:
+			continue
+		var f := 0.0
+		var kp := 0.0
+		for g: String in ["rice", "taro", "fish", "banana", "coconut"]:
+			f += float((sp["stock"] as Dictionary).get(g, 0.0))
+			kp += float((sp["keep"] as Dictionary).get(g, 0.0))
+		shops.append([f, sid, kp, float(sp.get("cap_kg", 0.0)), (sp["workers"] as Array).size()])
+	shops.sort()
+	var empty := shops.filter(func(e: Array) -> bool: return float(e[0]) < 5.0).size()
+	print("  food shops: %d, %d empty at the end; the emptiest [food, id, keep, cap, workers] %s" % [shops.size(), empty, str(shops.slice(0, 8))])
+	for e: Array in shops.slice(0, 3):
+		var eid: String = e[1]
+		var ep: Dictionary = (sim.get("places") as Dictionary)[eid]
+		var wk: Array = []
+		for wid: Variant in (ep["workers"] as Array):
+			var wc: Dictionary = sim.call("_cit", str(wid))
+			wk.append("%s@%s %s" % [wc.get("act", "?"), wc.get("place", "?"), str((wc.get("job", {}) as Dictionary).get("g", ""))])
+		var jn: Array = (sim.get("jobs") as Array).filter(func(j: Dictionary) -> bool: return str(j["to"]) == eid)
+		var src: Dictionary = sim.call("_source_for", "taro", eid, ep["door"], 600.0)
+		print("    %s: hours %s, workers %s; jobs to it %d %s; a taro source within 600 m: %s" % [eid, str(ep["hours"]), str(wk), jn.size(),
+			str(jn.slice(0, 2)), str(src.get("id", "none"))])
 
 
 ## I2, I3, I7: each minute's changes, holder by holder
