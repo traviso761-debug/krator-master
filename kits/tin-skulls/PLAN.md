@@ -57,11 +57,12 @@ https://claude.ai/artifact/2bRZ1JaGtgm2NsJqmLGfkh (2026-12-14). Nothing here is 
 
 ## Shared base (with the BF-04, BF-05, BF-06 and Xanadui highland kits)
 
-`core/camp/52-camp-outlaw-hq.js`, `KCAMP.outlawHQ(o)` (proposed by the BF-04 Red-Chalk Reivers scope): a `[G data]`
-programme in the `core/hall` style, census 60-150 by lifecycle stage; required slots boss, vault, cages, fence, forge,
-beds, mounts, lookouts, gate; optional kit slots. **Shell mode** (this kit's addition): `o.shell` lists a ruin's bays
-(floor area, height, openings); the programme fills them first and spills into a yard round the shell's mouth, as
-`core/hall` 20 fits a hall into an Ancient shell. Whichever bandit kit builds first writes it.
+The contract is `core/camp/PLAN-OUTLAW-HQ.md` (branch `claude/project-thread-z373z2`, written by the BF-04 thread):
+`KCAMP.outlawHQ`, `site.form` `shell` with `o.shell` bays for the fuselage, the fixed required slots (boss, vault, store,
+cages, fence, forge, beds, mounts, lookouts, gate, tribute) and kit slots under the `ts_` prefix. Cite it; ask that thread
+for changes. This kit fills `store` with the wing-tank cistern (water) and the Wax Galley's larder (food), `tribute` with
+the Declaration Post's "cargo declaration" toll, and adds kit slots `ts_galley`, `ts_chapel`, `ts_plateshop` (beside the
+required forge) and `ts_mast`.
 
 ## Steps
 
