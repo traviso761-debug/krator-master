@@ -265,7 +265,33 @@ Each phase ends in its targeted tests, a rebuild and verify of what it reaches, 
 Throughout, the xs01 performance test is held at Theodiga with no fps loss. The town and villages are gated by distance
 as the stations are (d17d656af).
 
-## 9. Questions for the owner
+## 9a. The owner's rulings (2026-12-14)
+- **No Dalab mission niche.** The Hall of the Eight Spokes is the eight orders only.
+- **Theodiga's architecture is about 70% Scrap Xanadu, 20% Qiblai and 10% classic Xanadu.** The lot picker draws the three
+  kits in that mix, by lot count, within each quarter's wealth. Classic Xanadu means the `xanadu` kit's own houses and modular
+  records (XMOD `xa_mod_*`), beside XSMOD's scrap and the Qiblai `qb_*` defs. The town's `kit_order` takes the `xanadu` pack too.
+- **Villages: B1 and B2 both, plus two large villages:**
+  - **B1:** the Notch quarry and salvage hamlet on the west plateau;
+  - **B2:** the reed and fishing hamlet on Lake Theodiga's north-west shore;
+  - **C:** a large village along the Ḍhom Ḍrāi, on its valley floor between the 4th lake and Lake Theodiga, sited by a
+    slope and water study. "Large" is `core/hamlet`'s top size, about 400-500 people;
+  - **D:** a large village where the Ālph meets the lake. I read this as where the Ālph falls the 10 m from Erehwon's arm
+    into Lake Theodiga's head: mills on the fall, fishing and fields on the basin's floor.
+
+  With the dock village and the bench village, the province has six villages.
+- **Misṭ-Gārḍan is built where it is** (px 962,1562), as its own mount, **upscaled to about 1,200 people in all**, the estate
+  and its environs. The plan has 440 on the estate. The rest go to:
+  - the valley village (V7), grown to a large `core/hamlet`;
+  - the dry-garden grange;
+  - the lay lines;
+  - a second village on the tea road.
+
+  The estate's records (V4) and the tune (V2) are re-scaled to match.
+- **The bench village is agreed.**
+- The ground (question 1) and the flora's early start (question 6) were not ruled on. The ground goes ahead as proposed in
+  section 2a, through the edit queue, where the owner sees it before the re-bake.
+
+## 9. Questions for the owner (answered: 9a)
 1. **The ground:** widen the shelf to about 0.45 km² and lay the slope above back to about 0.45 for the terrace rows, as one
    records-only model edit. Yes, or a different extent?
 2. **Shrine:** eight chapels, one to each order. Add a guest niche for Dalab's mission, or not?
