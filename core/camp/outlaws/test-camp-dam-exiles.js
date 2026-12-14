@@ -62,6 +62,8 @@ bad = sweep(H, ['foothold', 'established', 'surge', 'queened'], (r, w) => {
   const P = r.pairs;
   if (P.pairs * 2 + P.unpaired !== P.fighters || P.unpaired > 1) return w + ': pairs ' + JSON.stringify(P);
   if (P.queen !== 1) return w + ': no One-Queen';
+  const inGallery = r.slots.find(s => !s.at.bay && s.kind !== 'lookouts' && s.at.x + s.at.r > 0);
+  if (inGallery) return w + ': ' + inGallery.kind + ' (outside the shell) is laid inside the gallery';
   const beds = slot(r, 'beds'), works = slot(r, 'khv_nitre_works'), mag = slot(r, 'khv_magazine');
   if (works.at.bay || mag.at.bay) return w + ': a hazard is inside the gallery';
   if (dist(works.at, beds.at) < 40) return w + ': the nitre works ' + dist(works.at, beds.at).toFixed(1) + ' m from the alcoves';

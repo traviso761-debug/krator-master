@@ -154,7 +154,9 @@
   var containers = function (id) { var C = {}; C[id + ':store'] = CONTAINERS.store; C[id + ':vault'] = CONTAINERS.vault; return C; };
   /* Monomer (scale model 5.1 pin 548, 460, about 1,260 m: an arcology ruin joined by the old tunnels to Dimer, where the
      Spear-Queens come from); the gallery's rim gate faces east over Torque's basin (the gallery's -x), and the old tunnel
-     breathes out through it, so the works and the magazine stand outside the gate, downwind of the alcoves */
+     breathes out through it, so the works and the magazine stand outside the gate, downwind of the alcoves. The yard of what the
+     gallery does not hold (the powder stall, the pack pen, the tribute stone) is laid round a point 40 m before the rim gate,
+     so nothing lands inside the gallery (x 0 to 94); the works go out on the flats beyond it */
   var SITE = {px: [548, 460], ground: 1260, form: 'shell', wind: [-1, 0]};   /* the tunnel's draught blows out the rim gate (guess) */
 
   var pairs = function (rec) {
@@ -170,7 +172,7 @@
   var hq = function (o) {
     o = o || {};
     var id = o.id == null ? 'khv-hq' : o.id;
-    var site = Object.assign({form: 'shell', x: -10, z: 0, wind: SITE.wind}, o.site || {});
+    var site = Object.assign({form: 'shell', x: -40, z: 0, wind: SITE.wind}, o.site || {});
     var p = Object.assign({faction: 'BF-17', prefix: 'khv_', stage: 'established', stages: STAGES, fills: FILLS, density: DENSITY,
                            mountsPer: 0.15, areas: AREAS, containers: containers(id)}, o, {id: id, site: site});
     var first = KCAMP.outlawHQ(Object.assign({}, p, {site: Object.assign({}, site, {form: 'open'}), containers: null}));

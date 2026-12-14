@@ -2096,9 +2096,13 @@
    "bytes": 1692828,
    "sha256": "10699e1880115ac5075abdd3a429baebd6ec10662c587352d560f963e77a8820"
   },
+  "kits/yonni/dist/yonni-bandits.html": {
+   "bytes": 1697389,
+   "sha256": "13f617edcc6dd80dd4936dd5573f934512e3920cd5320c29784374af3a252fab"
+  },
   "kits/yonni/dist/yonni.html": {
-   "bytes": 1500440,
-   "sha256": "d575a0150a31525997389a76b25670d59d84c5a2123b3f9be72dd6326f19faad"
+   "bytes": 1500713,
+   "sha256": "3d341d16e4d077f0e83d9a2bec4b5165f88ba81e1bfaa1afb8f5d4f8ccbc0bce"
   },
   "kits/yuni/dist/yuni-chapters.html": {
    "bytes": 1020390,
