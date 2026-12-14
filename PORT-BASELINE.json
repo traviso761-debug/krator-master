@@ -1744,6 +1744,10 @@
    "bytes": 1769926,
    "sha256": "7af3350cbd2239762593f872f0318770a54fcbdbc686c6d39c42fab92c4d10ef"
   },
+  "kits/islanders/dist/islanders-modular.html": {
+   "bytes": 1933120,
+   "sha256": "37d5935bdd7a3468a336a3ae7330997d3493f5ef7aec2a918cef37ea0c863ce7"
+  },
   "kits/islanders/dist/islanders.html": {
    "bytes": 1529143,
    "sha256": "3b65a5421108e7665ffb3583e9d0224853c9b734585d430a0534060cec6f0745"

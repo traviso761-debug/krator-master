@@ -86,6 +86,7 @@ before adding an option, so each new option proves it left the default houses al
 | Dalab (`kits/dalab`) | `kits/dalab/extra/88p-dalab-mod-record.js` (`DMOD`) | D-R0 to D-R9 live on `dalab-set.html`, `settlements/dalab`, & `settlements/blakhed` (`settlements/dalab/PLAN-REVAMP.md`) |
 | Talovolci (`kits/talovolci`) | `kits/talovolci/src/88p-tv-mod-record.js` (`TVMOD`) | Gaulish-Izani `murus gallicus` & timber/slate modular houses live on `talovolci.html` & `settlements/tallwalls` |
 | Vrivolci (`kits/vrivolci`) | `kits/vrivolci/src/88p-vv-mod-record.js` (`VVMOD`) | Free Giants Gaulish-over-Dalab/Shumari Giant-cleared (`4.45 m`) modular houses live on `vrivolci.html` & `settlements/tallwalls` |
+| Islanders (`kits/islanders`) | `kits/islanders/extra/88p-is-mod-record.js` (`ISMOD`) | I0-I2 live on `islanders-modular.html` (`build.py --modular`): West, Kautoan and mixed houses, Hook's hull houses over the water, growth by a bay, hollow furnished rooms, asbuilt clean (`kits/islanders/PLAN-MODULAR-HOUSES.md`) |
 
 Modular houses **mix** with each kit's fixed houses (the owner, 2026-12-05): they fill ordinary streets, the fixed houses stay
 as landmarks and variety.

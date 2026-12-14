@@ -120,3 +120,14 @@ The audit: every unlocked door opened, `KWALK.reach` (core/walk defaults: 0.4 m 
 - [ ] **The rooms' stand-ins are core/hall's blocks** (bunks, desks, shelves as boxes); only the Order's Oidong pieces
   (`oidong_scriptorium_bench`) are catalog furniture. The whisper cell's radio console is not drawn: the cell is never opened.
 - [ ] **`extra/` is not in PORT.md** (`tools/audit_port.py` reads `src/` only); `extra/71-is-hall-chapter.js` is `[draw]`, the rows `[draw]`.
+
+## The modular houses (ISMOD, 2026-12-14)
+
+- [ ] **The water is a flat sheet on the lot** (88r `ismWater`): Hook's Strand over the shallows shows the water as a plane at
+  the record's water level with a sand rim, not the isle demo's water. A page that places these houses on a real shore should
+  pass the shore's water level and leave the sheet off.
+- [ ] **No GPU-lane verify yet**: the page is checked on SwiftShader only.
+- [ ] **`extra/` is not in PORT.md** (`tools/audit_port.py` reads `src/` only): `88p-is-mod-record.js` is `[G data]`, `88r`,
+  `89m` and `91z` are `[draw]`.
+- [ ] **The roof space over each room is open** (asbuilt's "taller", never gated): the rooms stop at the wall plate and the
+  thatch rises over them, as in the real houses.

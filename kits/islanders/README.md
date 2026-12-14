@@ -85,3 +85,28 @@ with FURNISH: the page bundles the catalog's `oidong` culture). The page's one r
 of `src/89-rows.js`. `python3 verify.py dist/islanders-chapters.html --assert` runs the kit's checks less those that need the
 whole sheet (every def placed, the mines on their nodes, the fauna) and the halls' own (`kits/iziz-vernacular/hall_verify.py`,
 chapters mode: hall-records, hall-layouts, chapterhouses).
+
+## The modular houses (ISMOD; core/modhouse, 2026-12-14)
+
+`python3 tools/build.py kits/islanders --modular` writes `dist/islanders-modular.html` (manifest `build-manifest-modular.json`; the
+sheet `dist/islanders.html` is unchanged): the Islanders' ordinary houses as records on core/modhouse (`PLAN-MODULAR-HOUSES.md`).
+`extra/88p-is-mod-record.js` is the record (`ISMOD`, `[G data]`): style west, east or mixed; setting inland, shore or water
+(Hook's Strand: the deck 1.8 m over the water); state new, kept, worn, patched or abandoned; trade; a Kautoan house's rank (1 to
+3, the tower's height). The frames: West hut, longhut, rumah, Batak house, tongkonan, rumah gadang and hull house; Kautoan hut,
+longhut, uma, hipped house, twin peaks, clan house and noble compound. A rumah, gadang or longhut grows by a bay (`ISMOD.grow`).
+The rooms come from one plan (`roomPlan`) that the drawer's partitions and the interior item both read. No black voids: every
+door a leaf, every window a blind, shutter or (the rich, two at most) a pane; an open hole is refused by the rules.
+`extra/88r-is-mod-houses.js` draws a record through `iwHouse` and `ieHouse` (and its own hull house and ruin), cuts each planned
+door and counts it in `KDOORCUT.islanders`; seven defs `is-mod-<style>-<wealth>` (seeds 9601-9607, the last over the water).
+`extra/89m-is-mod-rows.js` is the page's rows, in place of `src/89-rows.js`; `extra/91z-is-mod-world.js` watches the abandoned
+houses with core/ruins. `?interiors=1` furnishes the rooms (kits/interiors' `islanders` set).
+
+```
+node kits/islanders/tests/test-is-mod.js
+python3 verify.py dist/islanders-modular.html --assert --interiors
+python3 tools/asbuilt/asbuilt.py kits/islanders/dist/islanders-modular.html --adapter islanders-modular --out kits/islanders/asbuilt --no-snap --no-png --assert tools/asbuilt/budgets.json
+```
+
+The verify runs the kit's checks less those that need the whole sheet (every def placed, trades, mines, fauna) and adds
+`islanders-modular` (every record keeps its rules, every planned door cut, every frame drawn, its negative) and, with
+`--interiors`, `islanders-modular-interiors`. The as-built review is `asbuilt/REVIEW.md`.

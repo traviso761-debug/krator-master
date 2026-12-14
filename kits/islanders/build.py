@@ -80,7 +80,12 @@ KIT_ID = 'islanders'
 # (core/hall/host/90, as 18-hall-engine-chapter.js), the dress and def (extra/71) and the page's one row (extra/89, in place of
 # src/89-rows.js); the catalog's oidong culture in the bundle. Its manifest is build-manifest-chapters.json; the sheet is unchanged.
 CHAPTERS = '--chapters' in sys.argv
-OUT = os.path.join(DIST, KIT_ID + ('-chapters.html' if CHAPTERS else '.html'))
+# THE MODULAR HOUSES (PLAN-MODULAR-HOUSES.md, ISMOD; 2026-12-14): python3 build.py --modular writes dist/islanders-modular.html: the kit
+# with core/modhouse (and its seed bar), core/ruins (the abandoned houses), kits/interiors (?interiors=1), the record, drawer, rows and
+# world hook (extra/88p, 88r, 89m, 91z; 89m in place of src/89-rows.js). Its manifest is build-manifest-modular.json; the sheet is unchanged.
+MODULAR = '--modular' in sys.argv
+OUT = os.path.join(DIST, KIT_ID + ('-chapters.html' if CHAPTERS else '-modular.html' if MODULAR else '.html'))
+MODULAR_EXTRA = ('88p-is-mod-record.js', '88r-is-mod-houses.js', '89m-is-mod-rows.js', '91z-is-mod-world.js')
 HALL_DIR = os.path.join(ROOT, 'core', 'hall')
 HALL_FILES = {n: os.path.join(HALL_DIR, f) for n, f in (('11-core-hall.js', '10-core-hall.js'), ('12-core-hall-plan.js', '20-core-hall-plan.js'),
               ('13-core-hall-layout.js', '30-core-hall-layout.js'), ('14-core-hall-spec.js', '40-core-hall-spec.js'),
@@ -90,7 +95,7 @@ HALL_FILES['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-c
 HALL_FILES['18-hall-engine-chapter.js'] = os.path.join(HALL_DIR, 'host', '90-hall-engine-chapter.js')
 CHAPTER_EXTRA = ('71-is-hall-chapter.js', '89-is-chapter-rows.js')
 TEX_DIR = os.path.join(HERE, 'tex')
-CORE_DIRS = [os.path.join(ROOT, 'core', *d.split('/')) for d in ('shader', 'rand', 'materials/record', 'tags', 'furnish', 'atmos', 'door', 'walk', 'walk/box')]
+CORE_DIRS = [os.path.join(ROOT, 'core', *d.split('/')) for d in ('shader', 'rand', 'materials/record', 'tags', 'furnish', 'atmos', 'door', 'walk', 'walk/box') + (('ruins',) if MODULAR else ())]
 # kits/resources' ore (owner, 2026-10-15: the nodes are their own kit): read in place, never copied
 RESOURCES = {f: os.path.join(ROOT, 'kits', 'resources', 'src', f) for f in ('42r-res-ore.js', '44r-res-nodes.js')}
 # the host shell from core/host (core/host/README.md): the camera, the frame loop and its clock (core/clock), the panel, the probe,
@@ -102,13 +107,13 @@ sys.path.insert(0, os.path.join(ROOT, 'core', 'atmos', 'placeholder'))
 import placeholder as psky   # the placeholder sky (KratorSky), read in place: MODULARITY-PLAN.md step 1
 sys.path.insert(0, os.path.join(ROOT, 'core', 'engine'))
 import engine as kengine   # the building-kit engine, read in place: MODULARITY-PLAN.md step 2
-CORE_HOST = khost.SHELL + kengine.HOST   # the polygon tool and the one key map (core/host/92k-host-keys.js)
+CORE_HOST = khost.SHELL + kengine.HOST + (kengine.INTERIORS_HOST if MODULAR else [])   # the polygon tool, the one key map (core/host/92k-host-keys.js), the cutaway under --modular
 VENDORED = {}
 # GENERATED fragments, never written to src/
 FURN_CULTURES = ['islander', 'generic', 'generic-goods', 'jobs', 'scrap']   # the Islanders' pieces, the shared goods, the trades, scrap
 if CHAPTERS: FURN_CULTURES = FURN_CULTURES + ['oidong']   # the Order's pieces in the chapter's cuts
-VIRTUAL = {'26-matlib-pack.js', '38-furniture-bundle.js'}
-BUNDLE_GLOBALS = ('KratorFurniture',)
+VIRTUAL = {'26-matlib-pack.js', '38-furniture-bundle.js'} | ({kengine.INTERIORS_FRAGMENT} if MODULAR else set())
+BUNDLE_GLOBALS = ('KratorFurniture',) + (kengine.INTERIORS_GLOBALS if MODULAR else ())
 
 
 # the library pack beside the page (<build>.tex.<key>.js); --inline-packs puts it back in the page (2026-10-14: the
@@ -147,7 +152,10 @@ def matlib_pack():
 def virtual_bodies():
     sys.path.insert(0, os.path.join(ROOT, 'kits', 'catalog'))
     import furniture_bundle
-    return {'26-matlib-pack.js': matlib_pack(), '38-furniture-bundle.js': furniture_bundle.bundle(FURN_CULTURES)}
+    out = {'26-matlib-pack.js': matlib_pack(), '38-furniture-bundle.js': furniture_bundle.bundle(FURN_CULTURES)}
+    if MODULAR:
+        out.update(kengine.interiors(['islanders']))
+    return out
 
 
 RE_DECL = re.compile(r'^(?:const|let|var|function|class)\s+([A-Za-z_$][\w$]*)', re.M)
@@ -170,6 +178,14 @@ def sources():
     if CHAPTERS:   # build.py --chapters: core/hall and the chapter, the page's own row
         paths.update(HALL_FILES); core.update(HALL_FILES)
         paths.update({f: os.path.join(HERE, 'extra', f) for f in CHAPTER_EXTRA})
+        paths.pop('89-rows.js', None)
+    if MODULAR:   # build.py --modular: core/modhouse and its seed bar, the record, drawer, rows and world hook
+        paths['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
+        core['10-core-modhouse.js'] = paths['10-core-modhouse.js']
+        for hf in ('11-modhouse-seed.js', '96m-modhouse-host.js'):
+            paths[hf] = core[hf] = os.path.join(ROOT, 'core', 'modhouse', 'host', hf)
+            if hf not in CORE_HOST: CORE_HOST.append(hf)
+        paths.update({f: os.path.join(HERE, 'extra', f) for f in MODULAR_EXTRA})
         paths.pop('89-rows.js', None)
     return paths, core
 
@@ -216,7 +232,7 @@ def main():
         import matlib_pack as _mp
         html = _mp.write_sidecar(SIDE, html, os.path.dirname(OUT), 'islanders.tex.js', prune=False)
     open(OUT, 'w', encoding='utf-8', newline='').write(html)
-    json.dump({f: hashlib.sha1(bodies[f].encode()).hexdigest()[:12] for f in files}, open(os.path.join(HERE, 'build-manifest-chapters.json' if CHAPTERS else 'build-manifest.json'), 'w', encoding='utf-8', newline='\n'), indent=1, sort_keys=True)
+    json.dump({f: hashlib.sha1(bodies[f].encode()).hexdigest()[:12] for f in files}, open(os.path.join(HERE, 'build-manifest-chapters.json' if CHAPTERS else 'build-manifest-modular.json' if MODULAR else 'build-manifest.json'), 'w', encoding='utf-8', newline='\n'), indent=1, sort_keys=True)
     body = html.rsplit('<script>', 1)[1].rsplit('</script>', 1)[0]
     node = find_node()
     if node:

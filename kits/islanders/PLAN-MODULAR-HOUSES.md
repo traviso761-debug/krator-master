@@ -59,10 +59,10 @@ ladder hatch). Furniture from the catalog's `islander` sets. Doors in `KDOORCUT`
 
 ## 5. Steps
 
-1. **I0** the record and its tests; `tools/fragment_needs.json`; a row in `core/modhouse/README.md`.
-2. **I1** planner, drawer, the page (a West village, a Kautoan street, a Hook strand over water; seed controls);
+1. **I0** (done 2026-12-14) the record and its tests; `tools/fragment_needs.json`; a row in `core/modhouse/README.md`.
+2. **I1** (done 2026-12-14; the planner is the record's `roomPlan`) planner, drawer, the page (a West village, a Kautoan street, a Hook strand over water; seed controls);
    `verify.py --assert`, `--vendor-check`; Islanders, Hook and isle demo pages byte-identical.
-3. **I2** interiors, doors, as-built.
+3. **I2** (done 2026-12-14; `asbuilt/REVIEW.md`) interiors, doors, as-built.
 4. **I3** the `hipped` and `hull` frames; worn, patched, abandoned; walkways over water.
 5. **I4** core/hamlet rows `islander_west` and `islander_east`; ISMOD as a core/city infill class for the isle demo's
    city plan (its P6, which also owes the kit's `bundle()`).
