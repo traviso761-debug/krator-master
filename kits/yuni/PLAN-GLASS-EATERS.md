@@ -3,11 +3,31 @@
 A proposal: nothing is built. The owner's doc with the open questions and their defaults is
 [Glass-Eaters camp kit (BF-06): proposal](https://claude.ai/artifact/BVx2XH5BP21iJcvJdKNnQm).
 
-The Glass-Eaters (`core/region/BANDITS-PIRATES-BOUNTIES-SCOPE.md`, `BF-06`; boss "The Cracked Retort") are runaway
+The Glass-Eaters (`core/region/BANDITS-PIRATES-BOUNTIES-SCOPE.md`, `BF-06`; boss "Cracked Davo" (Travis, 2026-12-14; the scope said "The Cracked Retort")) are runaway
 alchemist apprentices and desert outlaws who crack stolen Geomancer kerosene into bootleg naphtha in fireclay retorts and
 fight with clay fire-pots and sulfur smoke. This plan gives them a camp kit: **`GEMOD`**, a third modular tier in
 `kits/yuni` beside `YMOD` and the frontier tier `YFMOD` (`PLAN-FRONTIER.md`), on `core/modhouse`; seven fixed pieces; and
 a `KCAMP.CULTURES` row for their sub-camps. The HQ programme is the shared one every bandit kit fills.
+
+## 0. Status (2026-12-14)
+
+Travis agreed every default in section 10 and named the boss **Cracked Davo** (2026-12-14). **G0 is built**:
+`core/camp/52-camp-outlaw-hq.js` and `core/camp/test-camp-outlaw-hq.js` (23 checks, 10,000 seeds a form), to
+`core/camp/PLAN-OUTLAW-HQ.md`. Choices the contract left open, made there:
+
+- `bought-back` takes the `established` band (80-120); `shattered` is 0 people with every slot kept, to draw the ruin;
+  a faction's own end state can pass its band in `o.stages`.
+- Roles: 1 boss; lieutenants total/25; smiths total/40; cooks total/30; scouts 8-12%; followers 8-16%; captives 8% (at
+  least 2) or `o.captives`; raiders the rest. Riders = boss, lieutenants, raiders, scouts; mounts 0.5 a rider.
+- Store: water 10 and grain 0.6 kg a head a day for 14 days, plus the kit's `o.goods`; vault silver 1.5 kg a head; all
+  guesses in `TUNE`. The store rule runs when the kit passes the containers it draws (`o.containers`).
+- The forge's hazard is `{kind: 'fire', gap: 20}` unless the kit overrides it. Hazard gaps are edge to edge (along the
+  spine in a canyon).
+- Default fills: `ol_cache` (vault), `ol_cage` (cages), else `<prefix><kind>`. The fence stands outside the mouth.
+- A shell bay may carry `at {x, z}`; a hazard slot goes into a bay only with one and its gap held, else outside.
+
+The tents kit's page (`kits/tents`) reads all of `core/camp`, so it carries the new fragment; it was rebuilt and passes
+`verify.py --assert` (SwiftShader). The sim's `bossTitle` rename waits for the all-builds rebuild (`TODO.md`).
 
 ## 1. Where they live
 
@@ -53,7 +73,7 @@ failing on a shattered HQ), `stage` (from the HQ record).
 | `cave` | 1-2 rock-cut rooms, built front | poor, middle | a dugout in basalt |
 | `bunkrow` | 3-5 under one sod or tin roof | poor | barracks |
 | `claim` | 1 pole cell under felt or hide (`YFMOD`'s) | poor | recruits, sub-camps |
-| `towerhouse` | 2-3 storeys against the wall, 1-3 low cells | rich | The Cracked Retort's hold |
+| `towerhouse` | 2-3 storeys against the wall, 1-3 low cells | rich | Cracked Davo's hold |
 | `works` | 2-4 open-sided cells over furnace benches | works | the retort row's sheds |
 
 | Slot | Parts (`YFMOD`'s unless new) |
