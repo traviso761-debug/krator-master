@@ -1468,6 +1468,7 @@ const SHEET_REACH := 40.0            # metres past a row's box the flood may rea
 const SHEET_CELLS := 160.0           # the grid's cells across the lake's longest side (between 4 and 10 m a cell)
 var _sheet_of := {}                  # row id -> the lake's key ("xd.lake.<k>"), for rows of lakes drawn as one sheet
 var _sheet_rows := {}                # lake key -> its rows
+var _lake_family := {}               # lake key -> all its rows (drawn as one sheet or not): what _basinless judges
 var sheet_stats := {}                # lake key -> {cells, cell, ms}
 
 
@@ -1486,6 +1487,7 @@ func _sheet_index() -> void:
 		if not groups.has(key):
 			groups[key] = []
 		(groups[key] as Array).append(L)
+	_lake_family = groups
 	for key: String in groups.keys():
 		var area := 0.0
 		for L2: Dictionary in groups[key]:
@@ -1498,12 +1500,52 @@ func _sheet_index() -> void:
 			_sheet_of[str(L3["id"])] = key
 
 
+## A LAKE WITH NO BASIN (2026-12-14): a bake's lake whose ground has since been cut away under it (the dam's gorge below
+## Theodiga, its floor 29 m under xd.lake.662.525's level) would hang in the air as a sheet of glass: when the ground at its
+## box's centre and all round its rim lies more than LAKE_DRY m under its level, it is not drawn (a stub keeps the water scan's
+## count). The lake stays in region_lakes (lake_at): only its sheet goes
+const LAKE_DRY := 3.0
+var lakes_dry: Array = []
+
+
+func _basinless(rows: Array) -> bool:
+	for R_v: Variant in rows:
+		var R: Dictionary = R_v
+		var b: Array = R["box"]
+		var lv := float(R["level"]) - LAKE_DRY
+		var x0 := float(b[0])
+		var z0 := float(b[1])
+		var x1 := float(b[2])
+		var z1 := float(b[3])
+		if height_at((x0 + x1) * 0.5, (z0 + z1) * 0.5) >= lv:
+			return false
+		for e in range(16):
+			var f := float(e) / 15.0
+			for q: Vector2 in [Vector2(lerpf(x0, x1, f), z0), Vector2(lerpf(x0, x1, f), z1), Vector2(x0, lerpf(z0, z1, f)), Vector2(x1, lerpf(z0, z1, f))]:
+				if height_at(q.x, q.y) >= lv:
+					return false
+	return true
+
+
 func _lake(parent: Node3D, L: Dictionary) -> void:
 	if L.has("clip"):
 		_lake_clipped(parent, L)
 		return
 	_sheet_index()
 	var key := str(_sheet_of.get(str(L.get("id", "")), ""))
+	var parts_l := str(L.get("id", "")).split(".")
+	var fam_key := "%s.%s.%s" % [parts_l[0], parts_l[1], parts_l[2]] if parts_l.size() >= 4 else ""
+	var grp: Array = _lake_family.get(fam_key, [L]) as Array
+	# (a row of a lake whose family is not indexed, --lake-rows, is never judged alone: a mid-lake row has no shore of its own)
+	var judged := fam_key == "" or _lake_family.has(fam_key)
+	if judged and not OS.get_cmdline_user_args().has("--keep-dry-lakes") and _basinless(grp):
+		var dry := Node3D.new()
+		dry.name = str(L["id"])
+		dry.set_meta("lake_dry", true)
+		parent.add_child(dry)
+		if not lakes_dry.has(str(L["id"])):
+			lakes_dry.append(str(L["id"]))
+		return
 	if key == "":
 		super._lake(parent, L)
 		return
@@ -1695,6 +1737,10 @@ func _lake_sheet(parent: Node3D, key: String, rows: Array) -> void:
 	var V := PackedVector3Array()
 	var N := PackedVector3Array()
 	var UV := PackedVector2Array()
+	var CL := PackedColorArray()
+	# OPEN EDGES (2026-12-14): a corner on the sheet's rim (a cell beside it undrawn) over ground under the level is where the flood
+	# stopped at its reach, not at a bank: it goes clear (water_still edge_fade), the water thinning out instead of a cut wall
+	var open_n := 0
 	for j3 in nz:
 		for i3 in nx:
 			if draw[j3 * nx + i3] == 0:
@@ -1706,6 +1752,20 @@ func _lake_sheet(parent: Node3D, key: String, rows: Array) -> void:
 				V.append(p)
 				N.append(Vector3.UP)
 				UV.append(Vector2(p.x, p.z) / 64.0)
+				var ci := i3 + int(q.x)
+				var cj := j3 + int(q.y)
+				var rim := false
+				for e: Vector2i in [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]:
+					var ii := ci + e.x
+					var jj := cj + e.y
+					if ii < 0 or jj < 0 or ii >= nx or jj >= nz or draw[jj * nx + ii] == 0:
+						rim = true
+						break
+				var a := 1.0
+				if rim and height_at(cxm + p.x, czm + p.z) < level - 0.25:
+					a = 0.0
+					open_n += 1
+				CL.append(Color(1.0, 1.0, 1.0, a))
 	if V.is_empty():
 		super._lake(parent, rows[0])
 		return
@@ -1715,12 +1775,14 @@ func _lake_sheet(parent: Node3D, key: String, rows: Array) -> void:
 	arr[Mesh.ARRAY_VERTEX] = V
 	arr[Mesh.ARRAY_NORMAL] = N
 	arr[Mesh.ARRAY_TEX_UV] = UV
+	arr[Mesh.ARRAY_COLOR] = CL
 	var am := ArrayMesh.new()
 	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	var mat := ShaderMaterial.new()
 	mat.shader = STILL_SHADER
 	mat.set_shader_parameter("colour", lake_colour)
 	mat.set_shader_parameter("roughness", 0.05)
+	mat.set_shader_parameter("edge_fade", open_n > 0)
 	var mi := MeshInstance3D.new()
 	mi.name = str((rows[0] as Dictionary)["id"])
 	mi.mesh = am

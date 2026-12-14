@@ -21,6 +21,9 @@ uniform int thermal_mode = 0;                     // 0=normal still, 1=hot miner
 uniform vec4 thermal_center = vec4(0.0, 0.0, 10.0, 0.7); // (cx, cz, radius, temp)
 uniform bool fountain_local = false;              // true when wk_fountain.xy is in local mesh space (kit fountains)
 uniform bool shore = false;
+// edge_fade (2026-12-14): the vertex colour's alpha fades a sheet's open edges (where it ends over ground under its level: a box's
+// side across a gorge, a flood's reach), so the water thins out there instead of standing as a straight cut wall of glass
+uniform bool edge_fade = false;
 uniform vec3 sigma = vec3(0.9, 0.36, 0.30);         // absorption a metre of water (red goes first)
 uniform float shore_foam = 1.0;
 uniform float shore_far = 520.0;
@@ -107,6 +110,9 @@ void fragment() {
 		c_lin = mix(c_lin, vec3(0.82, 0.86, 0.86), foam);
 		// the contact softened (scaled with distance: a far bank's last centimetres are one depth-buffer step)
 		alpha *= mix(1.0, smoothstep(0.0, 0.10 + 0.0018 * dist, depth_v), near_k);
+	}
+	if (edge_fade) {
+		alpha *= smoothstep(0.0, 1.0, COLOR.a);
 	}
 	ALBEDO = k_albedo(c_lin);
 	EMISSION = k_albedo(em_lin);

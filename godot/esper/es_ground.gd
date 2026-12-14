@@ -727,16 +727,52 @@ func _litho_colour(u: float) -> Color:
 
 ## a laguna: still water (shaders/water_still.gdshader, core/water's still kind) at its level over its box; the ground above
 ## the level hides the rest, so the shore is the ground's own contour
+## Its OPEN EDGES (2026-12-14): where the box's side stands over ground under the level (a box across a gorge) the edge's vertices
+## go clear (COLOR.a 0; water_still edge_fade), so the water thins out over one cell there, not a straight cut sheet in the air
 func _lake(parent: Node3D, L: Dictionary) -> void:
 	var b: Array = L["box"]
 	var w: float = float(b[2]) - float(b[0])
 	var d: float = float(b[3]) - float(b[1])
-	var pm := PlaneMesh.new()
-	pm.size = Vector2(w, d)
-	pm.subdivide_width = int(clampf(w / 24.0, 1.0, 64.0))
-	pm.subdivide_depth = int(clampf(d / 24.0, 1.0, 64.0))
+	var sw := int(clampf(w / 24.0, 1.0, 64.0))
+	var sd := int(clampf(d / 24.0, 1.0, 64.0))
+	var lv := float(L["level"])
+	var cxm := (float(b[0]) + float(b[2])) * 0.5
+	var czm := (float(b[1]) + float(b[3])) * 0.5
+	var pm := ArrayMesh.new()
+	var GV := PackedVector3Array()
+	var GN := PackedVector3Array()
+	var GU := PackedVector2Array()
+	var GC := PackedColorArray()
+	var GI := PackedInt32Array()
+	var open_n := 0
+	for j in range(sd + 1):
+		for i in range(sw + 1):
+			var lx := -w * 0.5 + w * float(i) / float(sw)
+			var lz := -d * 0.5 + d * float(j) / float(sd)
+			GV.append(Vector3(lx, 0.0, lz))
+			GN.append(Vector3.UP)
+			GU.append(Vector2(float(i) / float(sw), float(j) / float(sd)))
+			var a := 1.0
+			if (i == 0 or j == 0 or i == sw or j == sd) and height_at(cxm + lx, czm + lz) < lv - 0.25:
+				a = 0.0
+				open_n += 1
+			GC.append(Color(1.0, 1.0, 1.0, a))
+	for j2 in range(sd):
+		for i2 in range(sw):
+			var v0 := j2 * (sw + 1) + i2
+			# clockwise seen from above (Godot's front faces): these face up
+			GI.append_array([v0, v0 + 1, v0 + sw + 2, v0, v0 + sw + 2, v0 + sw + 1])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = GV
+	arr[Mesh.ARRAY_NORMAL] = GN
+	arr[Mesh.ARRAY_TEX_UV] = GU
+	arr[Mesh.ARRAY_COLOR] = GC
+	arr[Mesh.ARRAY_INDEX] = GI
+	pm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	var mat := ShaderMaterial.new()
 	mat.shader = STILL_SHADER
+	mat.set_shader_parameter("edge_fade", open_n > 0)
 	mat.set_shader_parameter("colour", L.get("colour", lake_colour))
 	mat.set_shader_parameter("roughness", 0.05)
 	var mi := MeshInstance3D.new()
