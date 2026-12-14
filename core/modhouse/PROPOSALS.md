@@ -1,6 +1,10 @@
 # core/modhouse: proposals for growing the modular system (2026-12-07)
 
-Proposals only: nothing here is built or agreed. They come from planning Xanadu's cities on the modular kits
+**Status (2026-12-14, Travis: "do P1 to P11"):** P1, P2, P4 (the data side), P5, P6, P9, P10 and P11 are built as opt-in fragments
+(README.md, "The opt-in helpers"); P3's packer side is `tools/kit_rooms.py --mod-record` with Qiblai as the example; P7 and P8 are
+in their own work. No kit has adopted them yet: each kit opts in in its own stage, as "What not to do" says.
+
+Proposals when written (2026-12-07): nothing here was built or agreed. They come from planning Xanadu's cities on the modular kits
 (`settlements/xanadu/PLAN-MODULAR-CITIES.md`), but each is meant for every kit on `KMODHOUSE` (25 specs on main, README's table).
 Ranked by value against cost. **Value** is what it unlocks for the game and the towns; **cost** is session-sized pieces of work
 and the number of builds it reaches.
