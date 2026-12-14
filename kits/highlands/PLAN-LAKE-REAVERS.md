@@ -6,9 +6,9 @@ The camp kit for pirate faction `PF-07`, the **Lake Reavers** (*Sjø-Rajvrar*, "
 `HLREP_MOD`, `HLRUS_MOD`, `HLFR_MOD` and the Reivers' `RVMOD`, a set of fixed pieces, one new hull, and a skiff-post row
 on `core/camp`. This is a plan only: no source, page or baseline changes until a step is taken (section 7).
 The owner's working copy is the doc "The Lake Reavers of Lake Serai: pirate cove kit proposal"
-(https://claude.ai/artifact/5MVs4Vf7ZywtFk5ycofQ3G), which holds the 16 open questions and their defaults.
+(https://claude.ai/artifact/5MVs4Vf7ZywtFk5ycofQ3G), which holds the 16 questions and their answers.
 
-Everything not quoted from the repo is a guess and waits on the owner.
+Everything not quoted from the repo was a proposal; the owner took every default on 2026-12-14.
 
 ## 1. The idea
 
@@ -97,7 +97,7 @@ bronze swivel gun). Foothold: one lye-boat; established: two and the lighter; su
 
 ## 6. Open questions
 
-Sixteen, in the doc, lore first; defaults stand unless the owner says otherwise.
+All sixteen take their defaults (the owner, 2026-12-14: "otherwise agree with defaults"), in the doc.
 
 ## 7. Steps
 

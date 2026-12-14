@@ -1,18 +1,17 @@
-# The Drowned Thing's hamlet: the plan (2026-12-14)
+# The Bargewreckers' hamlet: the plan (2026-12-14)
 
-The camp kit for pirate faction `PF-08`, **the Drowned Thing** (*Drunkna Tinget*, "the Net-Kin"), on Jimjam's Lake
+The camp kit for pirate faction `PF-08`, **the Bargewreckers**, on Jimjam's Lake
 between the owner's settler pins Irongate (628, 622; Iron Republic settlers "with a smuggling, shady element of their
 own") and Broadknuckle (652, 588; Ardent settlers "whom many call brigands"), both 2026-11-29
 (`core/region/BANDITS-PIRATES-BOUNTIES-SCOPE.md` section 3; `LORE.md` sections 6.3, 6.4). A thin spec on `core/modhouse`
-in the Highlands kit (`DTMOD`) that wraps `HLFR_MOD`, a set of fixed pieces, one new hull, and a skiff-post row on
+in the Highlands kit (`BWMOD`) that wraps `HLFR_MOD`, a set of fixed pieces, one new hull, and a skiff-post row on
 `core/camp`. This is a plan only: no source, page or baseline changes until a step is taken (section 7).
-The owner's working copy is the doc "The Drowned Thing of Jimjam's Lake: pirate cove kit proposal"
-(https://claude.ai/artifact/5ZGb3mrVEoR4VbSdW1GyyV), which holds the 16 open questions and their defaults.
+The owner's working copy is the doc "The Bargewreckers of Jimjam's Lake: pirate cove kit proposal"
+(https://claude.ai/artifact/5ZGb3mrVEoR4VbSdW1GyyV), which holds the 16 open questions and their answers.
 
-Everything not quoted from the repo is a guess and waits on the owner. **Open question 1:** the owner asked for "the lake
-east of Jimjam", but Irongate and Broadknuckle stand on Jimjam's own lake (the Great Trough Lake, `lbl=77`), which lies
-west of Jimjam; the lake east of Jimjam is Lake Serai (PF-07). This plan takes Jimjam's Lake. The map spells
-Broadknuckle; the owner wrote Brassknuckle (open question 2).
+**The owner's answers (2026-12-14):** Jimjam's own lake (the Great Trough Lake, `lbl=77`) is the lake meant; Broadknuckle
+is the right spelling; the faction is **the Bargewreckers**; **Brann Twice-Turned** leads it; every other question takes
+its default. *The Drowned Thing* (*Drunkna Tinget*) is now only the name of their mid-lake assembly.
 
 ## 1. The idea
 
@@ -28,8 +27,9 @@ hamlet; the pirate layer hides under it.
   byre, a belfry turned to the barge lane.
 - **The prey.** The Jimjam to Palewharf barge line (alabaster, marble, potash, scrap; 58% Jimjam, 42% Eternian flag;
   `core/simulation/PROPOSAL-ETERNIANS.md`). Never a Republic or Clan boat. Irongate fences; Broadknuckle sends the muscle.
-- **The leader.** Marta Ninefinger (*Najnfingr*), the Lake-Speaker (*Sjø-Talr*), an Irongate fisher-widow; her right hand
-  Brann Twice-Turned, a Broadknuckle veteran no clan will own.
+- **The leader.** Brann Twice-Turned, the Lake-Speaker (*Sjø-Talr*), a Broadknuckle veteran who turned his clan disc down,
+  then up again, and whom no clan will now own (the owner, 2026-12-14). His right hand is Marta Ninefinger (*Najnfingr*), an
+  Irongate fisher-widow who keeps the crew roll and the fence.
 
 ## 2. Where
 
@@ -48,34 +48,34 @@ Read off the scale model with `tools/scale-model/smodel/page.py` (`heights`, `wa
 | File (new) | What | Tag |
 |---|---|---|
 | `core/camp/53-camp-pirate-cove.js` | `KCAMP.pirateCove(o)` with the `face` layer, shared with PF-07 (`core/camp/PLAN-PIRATE-COVE.md`) | `[G data]` |
-| `kits/highlands/extra/88p-hl-dt-mod-record.js` | `DTMOD`: `HLFR_MOD.house` (occupant `fisher`) plus the hidden slots `hid.<n>`, rules, record | `[G data]` |
-| `kits/highlands/extra/88q-hl-dt-mod-plan.js` | the planner for the hidden layer, `masked` and `unmasked` | `[G data]` |
-| `kits/highlands/extra/88r-hl-dt-houses.js` | the drawer (the face through `88r-hl-fr-mod-houses.js`, the hidden parts its own) | draw |
-| `kits/highlands/extra/88s-hl-dt-pieces.js` | the fixed pieces of section 5 as records | `[G data]` |
-| `kits/highlands/extra/88t-hl-dt-pieces-draw.js` | their drawer | draw |
-| `kits/highlands/extra/88u-hl-dt-cove.js` | `DTCOVE.cove(o)`: the hamlet on `KCAMP.pirateCove`, the stages | `[G data]` |
+| `kits/highlands/extra/88p-hl-bw-mod-record.js` | `BWMOD`: `HLFR_MOD.house` (occupant `fisher`) plus the hidden slots `hid.<n>`, rules, record | `[G data]` |
+| `kits/highlands/extra/88q-hl-bw-mod-plan.js` | the planner for the hidden layer, `masked` and `unmasked` | `[G data]` |
+| `kits/highlands/extra/88r-hl-bw-houses.js` | the drawer (the face through `88r-hl-fr-mod-houses.js`, the hidden parts its own) | draw |
+| `kits/highlands/extra/88s-hl-bw-pieces.js` | the fixed pieces of section 5 as records | `[G data]` |
+| `kits/highlands/extra/88t-hl-bw-pieces-draw.js` | their drawer | draw |
+| `kits/highlands/extra/88u-hl-bw-cove.js` | `BWCOVE.cove(o)`: the hamlet on `KCAMP.pirateCove`, the stages | `[G data]` |
 | `kits/ringsea/src/89y-rs-uska.js` | the *uška*, sunk and afloat (fragment number to be taken free at D2) | draw |
-| `kits/highlands/tests/test-hl-drowned-thing.js` | the record's rules | test |
+| `kits/highlands/tests/test-hl-bargewreckers.js` | the record's rules | test |
 
 `HLFR_MOD` is not edited: the frontier page (`tools/build.py kits/highlands --frontier`) and its baseline must not move.
 Materials: the `kits/north-basin` table bound as the `northbasin` pack (basalt, rammed, turf, wattle, reed, poplar,
 brick), plus `fibre.net`, `fibre.rope`, `wood.tarred`, `metal.bronze.cast`. No new texture.
 
-## 4. The modular part: `DTMOD`
+## 4. The modular part: `BWMOD`
 
 The face: `HLFR_MOD`'s fisher frames (`khata`, `soddy`, `burdei`), the Lake-Speaker's `dvor`, the `koshki` guard tower,
 on the lush-shore register with the `jimjam` lean. The hidden layer, about 14 parts:
 
 | Part | Where | Seen from the shore |
 |---|---|---|
-| `dtg_armsloft` | in a net-loft | no |
-| `dtg_cellarvault` | under a smokehouse | no |
-| `dtg_sinkpen` | yard, at the water: a windlass gantry over a reed pen | yes, as a windlass (a tell: no nets) |
-| `dtg_ballast` | yard, basalt ballast stacked by each pen | yes (a tell) |
-| `dtg_signalflue` | the smokehouse flue: damper and green-wood rack | yes, as a chimney |
-| `dtg_belfry` | the chapel, turned to the barge lane, a shuttered lantern | yes (a tell) |
-| `dtg_wrongbrick` | a byre wall of Jimjam brick or barge planks | yes (a tell) |
-| `dtg_barred` | an ice-house room: bars, a lamp behind, an `NBHULK` `hatch` door | no |
+| `bw_armsloft` | in a net-loft | no |
+| `bw_cellarvault` | under a smokehouse | no |
+| `bw_sinkpen` | yard, at the water: a windlass gantry over a reed pen | yes, as a windlass (a tell: no nets) |
+| `bw_ballast` | yard, basalt ballast stacked by each pen | yes (a tell) |
+| `bw_signalflue` | the smokehouse flue: damper and green-wood rack | yes, as a chimney |
+| `bw_belfry` | the chapel, turned to the barge lane, a shuttered lantern | yes (a tell) |
+| `bw_wrongbrick` | a byre wall of Jimjam brick or barge planks | yes (a tell) |
+| `bw_barred` | an ice-house room: bars, a lamp behind, an `NBHULK` `hatch` door | no |
 
 Rules: every part marked "no" is out of sight of the street face and the shore; each stage shows a few tells, never none
 and never all. Axes `stage` (foothold, established, surge, unmasked, shattered), `masked`, `kin` (`republic` hangs a
@@ -97,23 +97,23 @@ triskelion indoors, `clan` a disc face-up). Every opening is a real door or shut
 | `gate` | the lane to the jetty | |
 | `tribute` | the lake's-share cairn at the jetty's end | where Irongate's buyers leave payment; the Thing's mooring |
 
-Optional: `dtg_thingring` (boats lashed in a ring, a raft floor, the hung net), `dtg_breakyard`, `dtg_tells`. Skiff
-posts: `KCAMP.CULTURES` row `drowned_thing`, band 8 to 16. Hulls: 2 to 3 *uška*s (12 m, clinker lake poplar, 10 oars, a
+Optional: `bw_thingring` (boats lashed in a ring, a raft floor, the hung net), `bw_breakyard`, `bw_tells`. Skiff
+posts: `KCAMP.CULTURES` row `bargewreckers`, band 8 to 16. Hulls: 2 to 3 *uška*s (12 m, clinker lake poplar, 10 oars, a
 lug sail, basalt ballast, a bung each end); foothold two, established three, surge three plus Broadknuckle's.
 
 ## 6. Open questions
 
-Sixteen, in the doc, lore first; defaults stand unless the owner says otherwise.
+All answered 2026-12-14: the owner's four answers above, defaults for the rest (in the doc).
 
 ## 7. Steps
 
 | Step | What | Done when |
 |---|---|---|
 | C0 (shared) | `core/camp/53-camp-pirate-cove.js` and its test, with the `face` layer (`core/camp/PLAN-PIRATE-COVE.md`) | its test passes over 10,000 seeds with its `T.neg` cases |
-| D0 | `88p` record and rules; `tests/test-hl-drowned-thing.js` with `T.neg` (a hidden part seen from the street, a stage with no tells, a void opening) | every rule holds over 10,000 seeds; `tests/test-hl-frontier.js` unchanged |
-| D1 | `88q`, `88r`; the page `tools/build.py kits/highlands --drowned-thing` (`tools/new_build/` pattern, listed in `tools/checks_optin.json`), `masked` and `unmasked` views | 24 seeds a frame draw under the caps; `verify.py --assert` passes; the frontier page's hash unchanged |
+| D0 | `88p` record and rules; `tests/test-hl-bargewreckers.js` with `T.neg` (a hidden part seen from the street, a stage with no tells, a void opening) | every rule holds over 10,000 seeds; `tests/test-hl-frontier.js` unchanged |
+| D1 | `88q`, `88r`; the page `tools/build.py kits/highlands --bargewreckers` (`tools/new_build/` pattern, listed in `tools/checks_optin.json`), `masked` and `unmasked` views | 24 seeds a frame draw under the caps; `verify.py --assert` passes; the frontier page's hash unchanged |
 | D2 | `88s`, `88t` fixed pieces; the *uška* fragment, sunk and afloat | each piece draws; a sunk boat shows only its windlass and slack chain |
 | D3 | interiors of the hidden rooms; `tools/asbuilt`, `ASBUILT_NIGHTLY`, `KDOORCUT` | every room reached, every planned door cut |
-| D4 | `88u` `DTCOVE.cove(o)` near 641, 596, five stages, the skiff-post row; `KRUINS.watch` on the shattered state | each stage draws; the owner looks at one shot a stage |
+| D4 | `88u` `BWCOVE.cove(o)` near 641, 596, five stages, the skiff-post row; `KRUINS.watch` on the shattered state | each stage draws; the owner looks at one shot a stage |
 
 Owed: a model for Jimjam's lake barges (for the break-yard and the barges the player sees); a GPU-lane verify.

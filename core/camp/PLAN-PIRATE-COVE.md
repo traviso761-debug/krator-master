@@ -11,7 +11,7 @@ The first two kits on it are the lake pirates scoped on 2026-12-14:
 | Faction | Kit plan | Prefix |
 |---|---|---|
 | `PF-07` Lake Reavers (Lake Serai) | `kits/highlands/PLAN-LAKE-REAVERS.md` (`LRMOD`) | `lr_` |
-| `PF-08` The Drowned Thing (Jimjam's Lake) | `kits/highlands/PLAN-DROWNED-THING.md` (`DTMOD`) | `dtg_` |
+| `PF-08` The Bargewreckers (Jimjam's Lake) | `kits/highlands/PLAN-BARGEWRECKERS.md` (`BWMOD`) | `bw_` |
 
 This is a plan: nothing is built. It waits on `core/camp/52-camp-outlaw-hq.js` (the BF-06 Glass-Eaters thread is writing
 it, branch `claude/project-thread-mycddp`). Whichever lake kit builds first writes `53` and its test; a change to the
@@ -48,7 +48,7 @@ It calls `KCAMP.outlawHQ` with `site.form: 'cove'` and these changes, and return
 ## 3. Skiff posts
 
 The scope's 1 to 2 strait skiff-ambush posts a cove are sub-camps on `KCAMP.outlawCamp`, one `KCAMP.CULTURES` row a
-faction (`lake_reavers`, `drowned_thing`), with a smaller band than a bandit sub-camp: `band: [8, 16]`, a boat's crew and
+faction (`lake_reavers`, `bargewreckers`), with a smaller band than a bandit sub-camp: `band: [8, 16]`, a boat's crew and
 its relief, and a `tribute` piece on the water.
 
 ## 4. The test
