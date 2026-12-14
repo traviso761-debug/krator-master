@@ -107,7 +107,7 @@
     "kits/interiors/src/48b-sets.js": "02cbc8536110a5f9e4689b4b03dd41281a94f33698832b8cdce366cbb603fcab",
     "kits/interiors/src/49-exports.js": "7e82aa654402da6427f41635f0f59a0146aa19e19773a7c389ea2b6bd7ea12cf",
     "kits/interiors/src/49b-walk.js": "d90cf2cba70ac876a1831790124e5a4c5ba7072e90599572e458dca1704c16ac",
-    "kits/tin-skulls/KNOWN_ISSUES.md": "486c64bf496d4febe0dea0b54d951cbb7e2afb9b79a887af33cf432044727620",
+    "kits/tin-skulls/KNOWN_ISSUES.md": "fedb461960738e4fad137edcc3017d11f5c2133d264cd148635eb88921f2da74",
     "kits/tin-skulls/PORT.md": "a5e6163547d55c58e1233358d6db448f1f931ad342e08fe6ac052aad509f56a3",
     "kits/tin-skulls/build.py": "0c8937d1b3a67b41a0317b5a18d73b7dfb83c543757af99e924a9e9050c22b3e",
     "kits/tin-skulls/src/00-head.html": "ec26a7af8c6d59eddfb10f88770c90d5afeea6161d738711cc171c31ab867664",
@@ -116,12 +116,12 @@
     "kits/tin-skulls/src/40-ts-kit.js": "f8f18ad5aec2e1e2bc525859b209a858bea2a4f5da9f50999f1cae1b34906000",
     "kits/tin-skulls/src/53z-ts-vocab.js": "257da1eadea5cd2f9b7ce214cb2c53c456acad007db06e28a9d69de97b81089e",
     "kits/tin-skulls/src/88p-ts-mod-record.js": "c34d1b6dce00f9931bbec80803c1e1e6d641d76577ab00a0ffdb9e68c4acecfe",
-    "kits/tin-skulls/src/88q-ts-fixed-record.js": "56b89dad76086e4d50f35f0765b992e35b396b13cc173861c5f6bfc113e80063",
+    "kits/tin-skulls/src/88q-ts-fixed-record.js": "971a9e505ff836ec049323e4b160624283dbd24c42220a74e456070748e1818c",
     "kits/tin-skulls/src/88r-ts-mod-houses.js": "c9b0eba5d7deb75c65b63d53c30515b1582eb422b36d2dfedb63c2d0c7aa48fa",
-    "kits/tin-skulls/src/88s-ts-fixed.js": "872a4b8a6624a5d6dd8d770471c07b362bc9592e533eae998a44d3429adf0a22",
+    "kits/tin-skulls/src/88s-ts-fixed.js": "59f81e6f479d19b237f500113b3087b4e5b7abfbf5c2f5f0360ad690556e8ffc",
     "kits/tin-skulls/src/88t-ts-camp.js": "2b0f2edbda19c72e245fb71f2fdb033f5676db53bf3b00d8668dde7fe6c1247b",
-    "kits/tin-skulls/src/88u-ts-crash-record.js": "aeb16c58201b2affae272d66a304583de525e9cf05755e1ac634ac0a03cd5287",
-    "kits/tin-skulls/src/89-rows.js": "be2c977983f8b83ffd09d101ef7c26c6a537abc2e0641506d7abdc4268950590",
+    "kits/tin-skulls/src/88u-ts-crash-record.js": "b196d9eccd0e0626ee4da59aba4b3346ba0d7d19ce649ec7f0b60b8f74d694a5",
+    "kits/tin-skulls/src/89-rows.js": "f7538096afd40daafbb5f10afec925e472dcfc60b11b0468aa9cd0f9e577942d",
     "kits/tin-skulls/src/91z-ts-world.js": "3fa7c052089b6d52efce49107a0de2bf86ef65ef3a0236feffe60630ee7bf92f",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -145,12 +145,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/tin-skulls/build-manifest.json": "3f168b3bf974ba1f856b85f51b4dc35abbc187dea07bdadadecfc2aee84bcfbb",
-    "kits/tin-skulls/dist/tin-skulls.html": "e7f203ca6da7c1b8ce6078714ac0fe27ca3e922336fbae17873c2830dca87103"
+    "kits/tin-skulls/build-manifest.json": "8c1a600a8dfefe42d9eefd1d505764d833a6327d9f017b13b4945c320af23315",
+    "kits/tin-skulls/dist/tin-skulls.html": "aeffc77df3f808bab461891a9e5af687fc2a4e0eafbfc7c50c695446b8e1a91e"
    },
    "outputs_raw": {
-    "kits/tin-skulls/build-manifest.json": "3f168b3bf974ba1f856b85f51b4dc35abbc187dea07bdadadecfc2aee84bcfbb",
-    "kits/tin-skulls/dist/tin-skulls.html": "e7f203ca6da7c1b8ce6078714ac0fe27ca3e922336fbae17873c2830dca87103"
+    "kits/tin-skulls/build-manifest.json": "8c1a600a8dfefe42d9eefd1d505764d833a6327d9f017b13b4945c320af23315",
+    "kits/tin-skulls/dist/tin-skulls.html": "aeffc77df3f808bab461891a9e5af687fc2a4e0eafbfc7c50c695446b8e1a91e"
    }
   }
  }

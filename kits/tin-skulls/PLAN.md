@@ -33,8 +33,8 @@ Where it differs from the plan:
   slab's arch out to the mouth. The cages' bay is three cells. The vault is a `store` room (the catalog has no strongroom
   pieces for this culture's chain).
 - **The programme's post-pass** (`TSFIX.hq`): one slot a bay; the gate moved to a mouth bay (swapping with its occupant when
-  both are taken); the fence and the tribute at the shroud.
-- **The crater's skirt** is tilted 0.3 rad, not 0.95: upended with the plug to the sky and the rim in the sand. Its def's
+  both are taken); the fence and the tribute at the engines.
+- **The engine block's skirt** is tilted 0.3 rad, not 0.95: upended with the plug to the sky and the rim in the sand. Its def's
   height (200 m) runs from the buried rim to the bells.
 - **The sub-camp row** lives in this kit (88t), registered when core/camp is on the page, so `kits/tents` is untouched; the
   `tinskull` tent dress was not made (the sub-camps draw TSMOD shanties).
@@ -53,15 +53,21 @@ cockpit/bridge toward one end of the field and the engines to be at the other". 
   (16 bays round x 16 bands of 32 m), 16 stringer runs, 69 floors, 6 terraces, the shroud's four panels, the bridge, the
   pilot mast. Masses from areal densities (`RHO`); 1.79 Mt. Every part is placed exactly once (`TSCRASH.audit()`): in a
   piece on the field, or in the dust share of the body pieces (3%).
-- **The crash (assumed: the lore does not say).** A failed powered return, tail first: 260 m/s on a 10 degree path. The
-  engines hit first and dig the crater (271 m, 21 m deep; a 5 kt impact, the skirt's footprint at least); the body breaks at
-  joints (y 140, 200, 260, 410, 470, 540, 600) and each section slides on with what the whip gave it, the higher the
-  further (`release`), friction by kind (`mu`). So the engines are at 0 km and the bridge at the far end.
-- **The bridge** is not in `87-launch.js`. Placed in the shroud's barrel (y 610-655), it rides the shroud to 6.1 km, where
-  the Declaration Post already stood. The pilot mast lies beside it; shroud panels 1 and 3 came away early.
-- **The HQ segment** (y 260-410) lands at about 2.95 km, keeping 88% of its skin; the lower and upper rings shed half.
-- **Shed hull panels** (58): one or two bays of one band, lying as a vault on their edges, a lean on a debris ridge (3-8 m)
-  or flat. 25 of them clear 3 m over at least 6 m of shade: overhangs, room for about 273 households. One is drawn,
+- **The crash** (the owner, 2026-12-14: "nose first from orbit ... at an oblique angle"; the numbers are the model's). In from
+  orbit nose first on a shallow slant: 280 m/s at the ground on an 8 degree path. In the last of the entry the air tore off
+  what stood out of the stack, the six terraces and two of the shroud's four panels: they lie 0.3-2.5 km short of the impact.
+  The nose struck first and dug an oblique gouge (272 m across, 534 m long, 14 m deep; 1.2 kt), the shroud crushed back
+  into its far wall and the top of the body (above 540) accordioned against it. The stack broke at its joints (140, 200,
+  260, 410, 470, 540) and pivoted on over the buried nose: each section was stopped the less the further it was from the
+  nose (`release`), then hopped and slid on its friction (`mu`). The engine block, the far end of the stack and the
+  heaviest thing in it, ploughed furthest.
+- **The bridge** is not in `87-launch.js`. Placed in the shroud's barrel (y 610-655), it lies in the nose in the gouge, by
+  the spring, its viewports round the barrel and its torn aft end closed by the bulkhead. The pilot mast is bent under it.
+- **The HQ segment** (y 260-410) lands at about 2.7 km, keeping 88% of its skin; the other rings shed half.
+- **The engines** end the field at 5.9 km: the skirt dug in, the plug and bells to the sky (`tsw-engines`), where the
+  Declaration Post stands, 6 km from the water.
+- **Shed hull panels** (53): one or two bays of one band, lying as a vault on their edges, a lean on a debris ridge (3-8 m)
+  or flat. 21 of them clear 3 m over at least 6 m of shade: overhangs, room for about 276 households. One is drawn,
   `tsw-overhang` (two bays at r 113, 86 m chord, 7.8 m under the crown): 13 shanties back to back under it, doors to the
   open ends, a shared hearth at one end (`TSFIX.overhang()`; each roof clears the skin by 0.6 m).
 
@@ -80,14 +86,15 @@ KCAMP.outlawCamp the sub-camps), `core/atmos` (the placeholder sky). No PRNG, no
 - **HQ** (60-150): **a crashed Launch arcology** (the owner, 2026-12-14: "make the fuselage be a crashed Launch
   arcology smeared across the landscape ... near an oasis that's far off the main caravan trail"; this replaces the
   scope's buried fuselage near Stair). The vehicle-city of `kits/ancients/src/87-launch.js` (body 512 m tall, r 117-58 m,
-  storeys on 7.4 m, six terraces, a payload shroud) hit engine-first and broke up along a ~6 km trail, half buried by
-  dunes: the crater (skirt, plug and bells upended, ~400 m across, the spring at its floor: the oasis), the crumpled
-  lower body (0.5 km), **the HQ segment** (1-1.5 km: a ~150 m body section on its side, sand filling it to a level floor,
-  the storey slabs standing on edge as 7.4 m bays up to 100 m wide; the band uses the 15-20 bays at the torn end), torn
-  terraces and galleries strewn 1-5 km, the shroud at 6 km with its pilot mast out of the sand.
+  storeys on 7.4 m, six terraces, a payload shroud) came in nose first from orbit at a slant (section 0a, which
+  supersedes the engine-first sketch first written here) and broke up along a ~6 km trail, half buried by dunes: the
+  terraces the air tore off short of the impact, the gouge (the nose with the bridge in it, the spring at its floor: the
+  oasis), the crumpled top of the body, **the HQ segment** (about 2.7 km: a ~150 m body section on its side, sand filling it
+  to a level floor, the storey slabs standing on edge as 7.4 m bays; the band uses the bays at the torn end), the rings,
+  and the engine block at 6 km, its bells to the sky.
 - **Site** (default): the Catch floor east of the crossing, 40-80 km off it, short of the Stalker Peaks' foothills; the
   pixel set on the scale model at T5. A sixth oasis, off the crossing, so the lore's five on the crossing stand.
-  *Proposed*: the crash made it, the engine section punching through the lake-bed clay into the aquifer the interior
+  *Proposed*: the crash made it, the nose punching through the lake-bed clay into the aquifer the interior
   hills dam. Still out of the Stalker Range and the Godsgate saddle (`openworld/catch-bowl/PLAN-RAIDS.md` R4).
   `core/region/BANDITS-PIRATES-BOUNTIES-SCOPE.md` and `PLAN-RAIDS.md` still say "near Stair": correct them at T5.
 - **Shanties**: `TSMOD` on `core/modhouse`, inside the bays and outside.
@@ -107,7 +114,7 @@ KCAMP.outlawCamp the sub-camps), `core/atmos` (the placeholder sky). No PRNG, no
 | Unassigned Units, a bay with grilles and plate doors | cages | ransom count |
 | The Plate Shop, under a torn terrace | forge | one smith per 20 |
 | The Oil Chapel, in an upturned engine bell on the crater rim | `ts_chapel` | census |
-| The Declaration Post, at the shroud, 6 km from the water | fence, tribute | one fence + 2 guards |
+| The Declaration Post, at the engines, 6 km from the water | fence, tribute | one fence + 2 guards |
 | The Listening Mast, the shroud's pilot mast | `ts_mast` (lookouts in cover nearby) | `KCAMP.lookout` |
 | Picket line on the crater rim | mounts | herd count |
 

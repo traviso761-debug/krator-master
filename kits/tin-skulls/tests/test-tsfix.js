@@ -2,7 +2,7 @@
 /* Tin-Skulls wreck, fixed pieces, HQ programme and sub-camps test (kits/tin-skulls/PLAN.md, steps T3 and T5) on tools/ktest.js.
    The wreck keeps the Launch arcology's numbers; every piece keeps its rules; the shared outlaw HQ (core/camp 52) lays into the
    HQ segment's bays over many worlds and stages with no fault, one room a slot, the boss deep and the gate at the mouth, the
-   cistern holding the store's water, the Declaration Post at the shroud; the sub-camp row is opt-in and its camps hide, with
+   cistern holding the store's water, the Declaration Post at the engines; the sub-camp row is opt-in and its camps hide, with
    two to four sand beds by the road; and negatives, each a fault caught and its fix passed. */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -24,7 +24,7 @@ T.ok('the segment is storeys 260-410 of the Launch body, its radii from 87-launc
   S.L === 150 && Math.abs(S.rBack - 97.047) < .01 && Math.abs(S.rFront - 79.82) < .01 && S.slabs.length === 20, S.rBack + ' ' + S.rFront + ' ' + S.slabs.length);
 T.ok('the slabs stand on the 7.4 m storey pitch', S.slabs.every((s, i) => !i || Math.abs(s.z - S.slabs[i - 1].z - 7.4) < 1e-6));
 T.ok('every piece keeps its rules', F.ids.concat(F.wreckIds).every(id => !F.check(id).length), F.ids.concat(F.wreckIds).map(id => F.check(id).join(';')).filter(Boolean).join(' | '));
-T.ok('the trail runs about 6 km (the crash model, 88u), the crater at its start, the shroud at its end', F.TRAIL.length > 5500 && F.TRAIL.length < 6600 && F.TRAIL.pieces[0].id === 'crater' && F.TRAIL.pieces[F.TRAIL.pieces.length - 1].id === 'shroud', F.TRAIL.length);
+T.ok('the trail runs about 6 km (the crash model, 88u), the gouge at 0, the engines at its end', F.TRAIL.length > 5500 && F.TRAIL.length < 6600 && F.TRAIL.pieces.find(p => p.id === 'crater').s === 0 && F.TRAIL.pieces[F.TRAIL.pieces.length - 1].id === 'engines', F.TRAIL.length);
 {const I = F.item('tsw-segment').rooms, Ic = F.item('tsw-segment', { bay3L: 'cell' }).rooms;
 T.ok('the segment item: a room in each of 20 lived bays (the cage bay three cells), each door on its gangway passage, the 10 passages joined arch to arch out to the mouth',
   I.length === 30 && Ic.length === 32 && I.every(r => r.doors.length === 1) && I.filter(r => /^bay/.test(r.id)).every(r => r.doors[0].to === 'g' + r.id.match(/\d+/)[0]) &&
@@ -43,10 +43,10 @@ for (let w = 0; w < 3000; w++) {
   if (!(boss.at.bay && +boss.at.bay.replace(/\D/g, '') >= 8) && bad.length < 4) bad.push(w + ': boss at ' + boss.at.bay);
   if (!(gate.at.bay && /^bay1[LR]$/.test(gate.at.bay)) && bad.length < 4) bad.push(w + ': gate at ' + gate.at.bay);
   if (!F.cisternHolds(r).ok && bad.length < 4) bad.push(w + ': cistern ' + JSON.stringify(F.cisternHolds(r)));
-  if (!r.slots.filter(s => s.kind === 'fence' || s.kind === 'tribute').every(s => s.at.trail && s.at.trail.piece === 'shroud') && bad.length < 4) bad.push(w + ': fence off the shroud');
+  if (!r.slots.filter(s => s.kind === 'fence' || s.kind === 'tribute').every(s => s.at.trail && s.at.trail.piece === 'engines') && bad.length < 4) bad.push(w + ': fence off the engines');
   stats.inBays += Object.keys(r.byBay).length; stats.n++;
 }
-T.ok('the HQ lays into the wreck with no fault, one room a slot, the boss deep, the gate at the mouth, the water in the cistern, the fence at the shroud (3,000 worlds)',
+T.ok('the HQ lays into the wreck with no fault, one room a slot, the boss deep, the gate at the mouth, the water in the cistern, the fence at the engines (3,000 worlds)',
   !bad.length, bad.join(' | ') || (stats.inBays / stats.n).toFixed(1) + ' bays a programme');
 const hq = F.hq({ id: 'bf07', world: 7 });
 console.log('  bf07: ' + hq.census.total + ' outlaws; ' + JSON.stringify(hq.byBay) + '; racks ' + hq.racks);
@@ -77,7 +77,7 @@ T.ok('the hull vault shades its households (13 or so, every roof clear of the sk
 /* negatives */
 const withArch = r => { const k = S.arch.r; S.arch.r = r; try { return F.check('tsw-segment').length === 0; } finally { S.arch.r = k; } };
 T.neg('a slab arch lower than its door fails', withArch, 2.0, S.arch.r);
-const withTrail = s1 => { const p = F.TRAIL.pieces.find(q => q.id === 'shroud'), k = p.s; p.s = s1; try { return F.check('declare').length === 0; } finally { p.s = k; } };
+const withTrail = s1 => { const p = F.TRAIL.pieces.find(q => q.id === 'engines'), k = p.s; p.s = s1; try { return F.check('declare').length === 0; } finally { p.s = k; } };
 T.neg('a Declaration Post in sight of the water fails', withTrail, 1500, 6000);
 const withTank = kg => { const k = F.PIECES.cistern.holdsKg; F.PIECES.cistern.holdsKg = kg; try { return F.cisternHolds(F.hq({ id: 'bf07', world: 7, stage: 'surge' })).ok; } finally { F.PIECES.cistern.holdsKg = k; } };
 T.neg('a cistern smaller than the store\'s water fails (the CARGO rule)', withTank, 5000, F.PIECES.cistern.holdsKg);

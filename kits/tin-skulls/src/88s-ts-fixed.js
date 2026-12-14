@@ -1,8 +1,8 @@
 // prefix: ts
 /* ================================================================= TIN-SKULLS: the wreck and the band's pieces, drawn (88s)
    [draw]. From TSFIX (88q). The wreck's pieces (tsw-*) are the Launch arcology broken along its trail: the HQ segment on its side
-   with the storey slabs on edge as bays, the crater with the skirt and bells upended round the spring, the crumpled lower body,
-   a torn terrace, the buried shroud. Every one is a ruin watched by core/ruins (91z). The band's pieces (tsf-*): the gate, the
+   with the storey slabs on edge as bays, the gouge round the spring with the nose (the bridge in it) driven into it, the
+   crumpled top of the body, a terrace the air tore off, the engine block at the field's far end, a hull vault over households. Every one is a ruin watched by core/ruins (91z). The band's pieces (tsf-*): the gate, the
    cistern, the plate shop, the Oil Chapel, the Listening Mast, the yard cages, the Declaration Post, the picket line, a sand bed.
    Every planned door is a gap with a leaf (KDOORCUT.tinskull); the bays, the chapel, the cages and the post carry rooms. */
 const TSF_DEFS=[],TSW_DEFS=[],TS_SEEDW=9580,TS_SEEDF=9560;   /* the defs' seeds: 9560.. the pieces, 9580.. the wreck (88r: 9571..9579) */
@@ -62,28 +62,43 @@ function tsSegment(){const S=TSFIX.SEG,L=S.L,R=v=>S.rBack+(S.rFront-S.rBack)*v,h
  tsRuin({w:S.lot.w,d:S.lot.d});
  TSK.fixed.push({id:'tsw-segment',bays:S.bays.length,slabs:S.slabs.length,kinds:Object.assign({},hq.kinds),hq:!hq.error});}
 
-/* ---------------------------------------------------------------- the crater and the spring */
-function tsCrater(){const D=TSFIX.WRECK['tsw-crater'],L=TSFIX.LAUNCH,rC=D.craterR,tilt=D.skirtTilt;
- /* the ejecta rim */
- tsNoCut(()=>{lathe('sand',0,0,[[rC*.86,0],[rC*.93,13],[rC*1.0,0]],64,P('sand'));lathe('rock',0,0,[[rC*.9,0],[rC*.925,8],[rC*.95,0]],40,P('rock'));});
- /* the spring: the pool, its reeds and tamarisks (the oasis) */
- const px=-90,pz=70;cyl('plain',px,.02,pz,D.poolR,.06,P('water'),40);
+/* ---------------------------------------------------------------- the gouge, the spring and the nose in it
+   The nose came in at a slant down +z: the gouge is an oval craterLong down the path by craterR across, its ejecta thrown
+   forward; the shroud lies crushed in its far half with the bridge in the barrel, the spring rising in the near half */
+function tsCrater(){const D=TSFIX.WRECK['tsw-crater'],L=TSFIX.LAUNCH,rx=D.craterR,rz=D.craterLong;
+ /* the ejecta rim, an oval, heaped higher downrange where the strike threw it */
+ tsNoCut(()=>{psurf('sand',(u,v)=>{const a=u*TAU,k=.86+.14*v,f=1+.6*Math.max(0,Math.sin(a));return[Math.cos(a)*rx*k,9*f*Math.sin(v*PI),Math.sin(a)*rz*k];},64,6,P('sand'),{up:true});});
+ /* the spring: the pool, its reeds and tamarisks (the oasis), in the near half of the gouge */
+ const px=-30,pz=-110;cyl('plain',px,.02,pz,D.poolR,.06,P('water'),40);
  tsNoCut(()=>ring('silt',px,.04,pz,D.poolR+1,.8,P('silt')));
  for(let i=0;i<60;i++){const a=i/60*TAU,r=D.poolR+2+3*KRAND.unit(KRAND.hash(9591,i,1));cone('plain',px+Math.cos(a)*r,0,pz+Math.sin(a)*r,.5,1.8+1.2*KRAND.unit(KRAND.hash(9591,i,2)),P('reedG'),5);}
  for(let i=0;i<14;i++){const a=i/14*TAU+.2,r=D.poolR+9+6*KRAND.unit(KRAND.hash(9591,i,3)),x=px+Math.cos(a)*r,z=pz+Math.sin(a)*r;
   cyl('pole',x,0,z,.25,2.2,P('pole'),6);ellip('plain',x,3.4,z,2.6,1.8,2.6,P('tamarisk'),0,8);}
- /* the skirt, the plug and the bells, upended: the plug faces the sky, the skirt flares down into the sand */
- WX(60,0,-40,.4,tilt,0,()=>{
+ /* the nose: the shroud's barrel and its ogive crushed back to half its length, more than half buried, tip downrange */
+ const z0=20,zb=80,z1=200,yc=-30,R=v=>{const z=z0+(z1-z0)*v;if(z<=zb)return 62-(4.5*(z-z0)/(zb-z0));const t=(z-zb)/(z1-zb);return Math.max(1.5,57.5*Math.pow(Math.max(0,1-t*t),.55));};
+ tsHalfSkin('hull',P('hullEtched'),P('liner'),R,z0,z1,.25,PI-.25,18,12,yc);
+ /* the bridge: the barrel's aft end is torn open on the bulkhead below the bridge deck; its viewports run round the barrel */
+ W(0,yc,0,0,()=>tsSlabDisc('hull',P('hull'),z0+.3,0,61.5,.25,PI-.25,.6));
+ for(let i=0;i<9;i++){const a=PI/2+(i-4)*.13,r=R(.25)+.05;W(Math.cos(a)*r,yc+Math.sin(a)*r,z0+40,0,()=>box('glass',0,0,0,4.2,.3,2.2,0x7d97a3,0,0,a-PI/2));}
+ /* the pilot mast, snapped at its foot and bent under the tip */
+ pole('alloy',[4,0,z1-6],[26,.9,z1+26],.9,P('alloy'),10);
+ tsNoCut(()=>{for(const s of[-1,1])tsDrift(s*50,z0+70,18,16,70,0);});
+ tsRuin({w:D.w,d:D.d});TSK.fixed.push({id:'tsw-crater',pool:D.poolR});}
+
+/* ---------------------------------------------------------------- the engine block at the far end of the field */
+function tsEngines(){const D=TSFIX.WRECK['tsw-engines'],L=TSFIX.LAUNCH,tilt=D.skirtTilt;
+ /* the skirt, the plug and the bells, upended: the plug faces the sky, the skirt flares down into the sand it ploughed */
+ WX(0,0,0,.4,tilt,0,()=>{
   lathe('hull',0,0,[[L.skirtR,-50],[L.plugR,10]],56,P('hullEtched'));lathe('hull',0,0,[[L.skirtR-1.5,-50],[L.plugR-1.5,10]],56,P('liner'),{inward:true});
   cyl('alloy',0,8,0,L.plugR,3,P('alloy'),56);
   const bell=(x,z,b)=>{lathe('alloy',x,z,[[b.r0,11],[b.r1,11+b.L]],24,P('alloy'));lathe('alloy',x,z,[[b.r0-.4,11],[b.r1-.4,11+b.L]],24,P('scorch'),{inward:true});
    ring('alloy',x,11+b.L,z,b.r1,.8,P('alloy'));};
   bell(0,0,L.bellC);for(let i=0;i<L.bell.n;i++){const a=i/L.bell.n*TAU+.3;if(i===4)continue;bell(Math.cos(a)*L.bell.ring,Math.sin(a)*L.bell.ring,L.bell);}});
- /* the bell that broke off (the Oil Chapel is cut from another like it, tsf-chapel) lies on the crater floor */
- tsNoCut(()=>tsDrift(60,-40,L.skirtR*.9,24,L.skirtR*.9,0,24));
- tsRuin({w:D.w,d:D.d});TSK.fixed.push({id:'tsw-crater',pool:D.poolR});}
+ /* the bell that broke off is the Oil Chapel's (tsf-chapel); the sand the block pushed before it lies heaped at its front */
+ tsNoCut(()=>{tsDrift(0,0,L.skirtR*.9,24,L.skirtR*.9,0,24);tsDrift(0,L.skirtR*.85,L.skirtR*.8,14,40,0,20);});
+ tsRuin({w:D.w,d:D.d});TSK.fixed.push({id:'tsw-engines'});}
 
-/* ---------------------------------------------------------------- the crumpled lower body */
+/* ---------------------------------------------------------------- the crumpled top of the body */
 function tsCrumple(){const D=TSFIX.WRECK['tsw-crumple'],sd=9592,rs=KRAND.stream(sd);
  for(let i=0;i<6;i++){const x=-80+i*32+rs.range(-6,6),z=rs.range(-25,25),r=rs.range(40,60),yaw=rs.range(-.5,.5)+PI/2,a0=rs.range(0,.4),a1=PI-rs.range(0,.6);
   WX(x,-r*.35,z,yaw,-PI/2,rs.range(-.15,.15),()=>{sector('hull',0,0,r-1.2,r,a0,a1,0,7.4,P(i%2?'hull':'hullEtched'));for(let k=1;k<8;k+=2){const a=k*PI/8;if(a<a0||a>a1)continue;
@@ -104,15 +119,6 @@ function tsTerrace(){const D=TSFIX.WRECK['tsw-terrace'],cz=-67,r0=62,r1=72,a0=PI
   lathe('alloy',0,cz,[[r1-.3,4.2],[r1-.3,4.4]],28,P('alloy'),{a0,a1});});
  tsNoCut(()=>tsDrift(-4,-2,15,3.5,7,.2));
  tsRuin({w:D.w,d:D.d});TSK.fixed.push({id:'tsw-terrace'});}
-
-/* ---------------------------------------------------------------- the shroud, mostly buried, its pilot mast out of the sand */
-function tsShroud(){const D=TSFIX.WRECK['tsw-shroud'],L=TSFIX.LAUNCH,R0=L.r1,yc=-24,z0=-100,z1=100;
- tsHalfSkin('hull',P('hullEtched'),P('liner'),v=>Math.max(1.5,R0*Math.sqrt(Math.max(0,1-v*v*.96))),z0,z1,.28,PI-.28,16,10,yc);
- const zm=82,ym=Math.sqrt(Math.max(0,1-Math.pow((zm-z0)/(z1-z0),2)*.96))*R0+yc-.6;
- pole('alloy',[0,ym,zm],[0,ym+L.pilotMast*.72,zm+L.pilotMast*.7],.9,P('alloy'),10);
- for(let i=0;i<4;i++){const t=.4+i*.15;ring('alloy',0,ym+L.pilotMast*.72*t,zm+L.pilotMast*.7*t,1.4,.25,P('alloy'));}
- tsNoCut(()=>{for(const s of[-1,1])tsDrift(s*44,0,22,18,90,0);tsDrift(0,z0+4,50,22,12,0);});
- tsRuin({w:D.w,d:D.d});TSK.fixed.push({id:'tsw-shroud'});}
 
 /* ---------------------------------------------------------------- the band's pieces */
 function tsGate(){const G=TSFIX.PIECES.gate,R=G.R,d=1.2;
@@ -224,8 +230,8 @@ function tsOverhang(){const O=TSFIX.WRECK['tsw-overhang'],V=TSFIX.overhang(),ha=
 
 const TS_FIXNAME={gate:'the gate',cistern:'the crater cistern',plateshop:'the Plate Shop',chapel:'the Oil Chapel',mast:'the Listening Mast',cages:'the yard cages',
  declare:'the Declaration Post',picket:'the picket line',sandbed:'a sand bed'};
-const TS_WRECKNAME={'tsw-segment':'the HQ segment','tsw-crater':'the crater and the spring','tsw-crumple':'the crumpled lower body','tsw-terrace':'a torn terrace','tsw-shroud':'the buried shroud','tsw-overhang':'a hull vault over households'};
-const TS_WRECKDRAW={'tsw-segment':tsSegment,'tsw-crater':tsCrater,'tsw-crumple':tsCrumple,'tsw-terrace':tsTerrace,'tsw-shroud':tsShroud,'tsw-overhang':tsOverhang};
+const TS_WRECKNAME={'tsw-segment':'the HQ segment','tsw-crater':'the gouge, the spring and the nose','tsw-crumple':'the crumpled top of the body','tsw-terrace':'a torn terrace','tsw-engines':'the engine block','tsw-overhang':'a hull vault over households'};
+const TS_WRECKDRAW={'tsw-segment':tsSegment,'tsw-crater':tsCrater,'tsw-crumple':tsCrumple,'tsw-terrace':tsTerrace,'tsw-engines':tsEngines,'tsw-overhang':tsOverhang};
 if(typeof defBuilding==='function'){
  TSFIX.wreckIds.forEach((key,i)=>{const D=TSFIX.WRECK[key];TSW_DEFS.push(key);
   defBuilding({key,name:'Launch wreck, '+TS_WRECKNAME[key],seed:TS_SEEDW+i,cut:key==='tsw-segment'||key==='tsw-overhang',w:D.w,d:D.d,h:D.h,budget:key==='tsw-segment'?260000:160000,

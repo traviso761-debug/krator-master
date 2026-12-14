@@ -6,16 +6,18 @@
    a blast skirt of rim r 242 over a thrust plug of r 150 carrying seven bells, the centre one r 10 -> 30 over 42 m, six more
    r 7 -> 24 over 38 m). Its numbers are copied here as data (LAUNCH) so the wreck is the same measured vehicle; the Ancients
    kit's pages are not touched. The body's radius is taken as linear in height between its two ends (87 flutes and crushes it).
-   It came down engine first and broke along a trail of about 6 km (TRAIL, metres along it), every piece half under the dunes:
-     crater    the skirt, the plug and the bells upended in the crater the impact made; the spring at its floor: the oasis
-     crumple   the lower body crushed into a ridge of plates and stringers (the salvage pile)
+   It came in from orbit nose first at a slant (the owner, 2026-12-14) and broke along a trail of about 6 km (TRAIL, metres
+   along it; TSCRASH in 88u sets it), every piece half under the dunes:
+     crater    the oblique gouge the nose dug, the shroud crushed into its far wall with the bridge in it; the spring at its
+               floor: the oasis
+     crumple   the top of the body accordioned against the nose (the salvage pile)
      segment   THE HQ: a body section of 150 m (storeys 260 .. 410 m of the standing tower) on its side, its axis at the sand,
                sand filling it to a level floor; the storey slabs stand on edge across it as bays 7.4 m deep; the band lives in
                the bays nearest its torn upper end (the mouth), each cut through at its foot by an arch on the gangway, a door in it
-   terrace   torn terraces and galleries strewn along the trail
-   shroud    the payload shroud at the trail's far end, mostly buried, its pilot mast standing out of the sand
+   terrace   torn terraces and galleries the air took off, strewn short of the gouge
+   engines   the engine block at the trail's far end: the skirt dug in, the plug and the bells to the sky
    THE BAND'S PIECES (PIECES): the gate at the mouth, the crater cistern, the plate shop, the Oil Chapel in a bell's throat, the
-   Listening Mast, the yard cages, the Declaration Post (at the shroud, 6 km from the water), the picket line, the sand bed.
+   Listening Mast, the yard cages, the Declaration Post (at the engines, 6 km from the water), the picket line, the sand bed.
    THE HQ (hq): the shared outlaw HQ programme (core/camp/52-camp-outlaw-hq.js, KCAMP.outlawHQ; core/camp/PLAN-OUTLAW-HQ.md)
    on the 'shell' form: the segment's lived bay rooms are the shell's bays, so the boss, the vault, the cages, the store and the
    kit's rooms go in first and the rest spills into the yard before the mouth (the beds into TSMOD shanties).
@@ -33,15 +35,14 @@ const TSFIX=(function(){
 
  /* ---------------------------------------------------------------- the trail: where each piece lies (s along, n across, m) */
  const TRAIL={length:6000,heading:'away from the crater, down the line it came in on',pieces:[
+  {id:'terrace1',s:-1900,n:110,piece:'tsw-terrace'},{id:'terrace2',s:-800,n:-330,piece:'tsw-terrace'},
   {id:'crater',s:0,n:0,piece:'tsw-crater'},
-  {id:'crumple',s:520,n:-40,piece:'tsw-crumple'},
-  {id:'segment',s:1250,n:30,piece:'tsw-segment'},
-  {id:'terrace1',s:1900,n:-160,piece:'tsw-terrace'},{id:'terrace2',s:2600,n:120,piece:'tsw-terrace'},
-  {id:'terrace3',s:3400,n:-80,piece:'tsw-terrace'},{id:'terrace4',s:4300,n:200,piece:'tsw-terrace'},
-  {id:'shroud',s:6000,n:-60,piece:'tsw-shroud'}]};
+  {id:'crumple',s:150,n:-20,piece:'tsw-crumple'},
+  {id:'segment',s:2750,n:60,piece:'tsw-segment'},
+  {id:'engines',s:5950,n:90,piece:'tsw-engines'}]};
  /* the site (the owner's ruling and the defaults Travis kept, 2026-12-14) */
  const SITE={where:'the Catch floor east of the crossing, 40-80 km off the caravan trail, short of the Stalker Peaks (the pixel set on the scale model)',
-  oasis:{kind:'crater spring',why:'(proposed) the engine section broke the lake-bed clay over the aquifer the interior hills dam',name:null,
+  oasis:{kind:'crater spring',why:'(proposed) the nose broke the lake-bed clay over the aquifer the interior hills dam',name:null,
    bandName:'WELL 09'},cause:'left open, as Hub 01\'s madness is: a failed launch, a failed return or a shooting down all fit',
   known:'a semi-open secret: Stair\'s divers and the caravans speak of a sky-wreck out there; the Tin-Skulls have always driven looters off',
   subCamps:[{id:'godsgate',where:'the Godsgate highway\'s foot on the Catch side (1028,1246), not the saddle',site:'rim'},
@@ -71,12 +72,13 @@ const TSFIX=(function(){
  /* the wreck's pieces as defs (lot, height); the segment's lot carries the yard before its mouth */
  const WRECK={
   'tsw-segment':{name:'the HQ segment: a body section of the Launch wreck on its side, half buried',w:SEG.lot.w,d:SEG.lot.d,h:SEG.h,types:['military'],role:'hq'},
-  'tsw-crater':{name:'the crater: the skirt, the plug and the bells upended round the spring',w:620,d:620,h:200,   /* h: the box from the buried skirt's lowest point to the bells */
+  'tsw-crater':{name:'the gouge: the nose driven in at a slant round the spring, the bridge in it',w:300,d:560,h:70,   /* the gouge is drawn along z, its long axis */
   types:['infrastructure'],role:'oasis',
-   craterR:271,craterD:21,poolR:46,skirtTilt:.3},
-  'tsw-crumple':{name:'the crumpled lower body: a ridge of plates and stringers',w:240,d:160,h:62,types:['infrastructure'],role:'salvage'},
-  'tsw-terrace':{name:'a torn terrace and its glazed gallery',w:46,d:34,h:14,types:['infrastructure'],role:'wreck'},
-  'tsw-shroud':{name:'the payload shroud, mostly buried, its pilot mast out of the sand',w:150,d:220,h:62,types:['infrastructure'],role:'landmark'},
+   craterR:136,craterLong:267,craterD:14,poolR:40},
+  'tsw-engines':{name:'the engine block: the skirt dug in, the plug and the bells upended',w:560,d:560,h:200,   /* h: the box from the buried skirt's lowest point to the bells */
+  types:['infrastructure'],role:'landmark',skirtTilt:.3},
+  'tsw-crumple':{name:'the crumpled top of the body: a ridge of plates and stringers',w:240,d:160,h:62,types:['infrastructure'],role:'salvage'},
+  'tsw-terrace':{name:'a terrace the air tore off, its glazed gallery',w:46,d:34,h:14,types:['infrastructure'],role:'wreck'},
   /* a shed hull panel (TSCRASH, 88u): two bays of one 32 m band from low on the body (r 113), come down on its edges as a vault,
      sunk 0.8 m; under it the band's shanties in its shade, two rows back to back, doors to the open ends where the wind goes through */
   'tsw-overhang':{name:'a hull panel come down as a vault, shanties in its shade',w:100,d:36,h:9,types:['dwelling-multi'],role:'dwelling',
@@ -193,9 +195,9 @@ const TSFIX=(function(){
     g.at.bay=mb.id;g.at.x=r2((mb.x0+mb.x1)/2);g.at.z=mb.zc;kinds[mb.id]=ROOM_KIND.gate;byBay[mb.id]=['gate'];}}
   let k=0;for(const b of SEG.bays)if(!kinds[b.id])kinds[b.id]=(k++)%3===2?'store':'barracks';
   const racks=SEG.bays.filter(b=>kinds[b.id]==='barracks').length;
-  /* the fence and the tribute: the Declaration Post stands at the shroud, 6 km from the water, so no trader sees the oasis */
-  const sh=TRAIL.pieces.find(p=>p.id==='shroud');
-  for(const s of rec.slots)if(s.kind==='fence'||s.kind==='tribute')s.at.trail={piece:'shroud',s:sh.s,n:sh.n};
+  /* the fence and the tribute: the Declaration Post stands at the engines, 6 km from the water, so no trader sees the oasis */
+  const sh=TRAIL.pieces.find(p=>p.id==='engines');
+  for(const s of rec.slots)if(s.kind==='fence'||s.kind==='tribute')s.at.trail={piece:'engines',s:sh.s,n:sh.n};
   return Object.assign(rec,{kinds,byBay,racks,racksBeds:racks*12});
  }
  /* the cistern holds the HQ's water: the programme's store need against the tank (the CARGO rule) */
@@ -211,7 +213,7 @@ const TSFIX=(function(){
   if(id==='tsw-overhang'){const V=overhang();if(V.error)o.push(V.error);if(V.homes.length<6)o.push('only '+V.homes.length+' households under the vault');
    for(const h of V.homes){const lo=Math.min(V.under(h.x-h.w/2),V.under(h.x+h.w/2));if(lo<h.house.frame.apex+P.headroom-1e-6)o.push(h.id+' roof under the vault');}}
   if(id==='cistern'&&!(P.holdsKg>0))o.push('the cistern holds nothing');
-  if(id==='declare'){const s=TRAIL.pieces.find(p=>p.id==='shroud'),c=TRAIL.pieces.find(p=>p.id==='crater');if(s.s-c.s<5000)o.push('the Declaration Post is in sight of the water');}
+  if(id==='declare'){const s=TRAIL.pieces.find(p=>p.id==='engines'),c=TRAIL.pieces.find(p=>p.id==='crater');if(s.s-c.s<5000)o.push('the Declaration Post is in sight of the water');}
   const it=item(id);if(it)for(const r of it.rooms)if(!r.doors.length)o.push(id+': room '+r.id+' has no door');
   return o;}
  const API={LAUNCH,rAt,TRAIL,SITE,SEG,WRECK,PIECES,overhang,wreckIds:Object.keys(WRECK),ids:Object.keys(PIECES),item,hq,cisternHolds,check,KIT_SLOTS,FILLS,ROOM_KIND,DOOR_H,DOOR_W};
