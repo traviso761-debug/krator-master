@@ -9,6 +9,7 @@
      XBCAMP.hq(o)     KCAMP.outlawHQ(XBCAMP.opts(o)): the record, every slot with its fill and its place
      XBCAMP.FILLS     the kit's fills: a slot kind to an XA def key (the page's xa_xb_hq draws them), or a bay of the shell
      XBCAMP.SITE      where the HQ's pieces stand round the yard's centre (the tower behind it, the caves to the west)
+     XBCAMP.SIM_TEMPLATE  the faction's SIM.OUTLAW_TEMPLATES row, for core/simulation at the next all-builds rebuild
      XBCAMP.row       the KCAMP.CULTURES row the sub-camps take (registered as xb_outlaw where KCAMP is loaded): the generic
                       outlaw war-camp row, a band of 12-30 (the scope's sub-camps), their mounts the horse archers'
    The Black Ninth's TUNE, where they differ from the contract's (guesses, as its own): mounts 0.7 a rider (horse archers);
@@ -37,8 +38,15 @@ const XBCAMP=(function(){
   const R0=C.outlawHQ(O),need=k=>{const s=R0.slots&&R0.slots.find(x=>x.kind===k);return s?s.need.area:0;};
   if(R0.slots){O.shell[0].area=need('boss')+need('vault')+need('store')+.01;O.shell[1].area=need('cages')+.01;}
   return C.outlawHQ(O);}
+ /* the faction's SIM.OUTLAW_TEMPLATES row (core/simulation/77-sim-6-outlaws.js), held here until the next all-builds rebuild adds
+    it there (TODO.md, "Ride along with the next all-builds rebuild": 77 reaches 208 pages). The toll is the Sixth; the pass token
+    the strip of black yak hair tied to a caravan's lead animal; they want iron and arms (Izani gunlocks), tea and salt before silver */
+ const SIM_TEMPLATE={id:'BF-11',kind:'bandit',name:'The Black Ninth',bossTitle:'The Shadow Abbot',zone:'twins-south',hqPx:[1038,1552],
+  wants:['iron','arms','tea','salt','grain'],fenceSell:['tea','silk','arms'],bribeGoods:['iron','tea'],passToken:'a strip of black yak hair',
+  tollShare:1/6,maulShare:.3,strength:6,rivalPolities:['xanadu'],
+  ethos:'unpaid Xanadui wardens turned ronin and night-raiding ninja under an expelled Violet Storm sword master, who keep a code, take a sixth and turn their prayer wheels widdershins'};
  const row=function(base){return Object.assign({},base,{band:[12,30],mountsPer:.7,idle:[['raider',.6],['scout',.4]]});};
  if(typeof KCAMP!=='undefined'&&KCAMP.CULTURES&&KCAMP.CULTURES.outlaw&&!KCAMP.CULTURES.xb_outlaw)KCAMP.CULTURES.xb_outlaw=row(KCAMP.CULTURES.outlaw);
- return{SITE,FILLS,KIT,opts,hq,row};
+ return{SITE,FILLS,KIT,SIM_TEMPLATE,opts,hq,row};
 })();
 if(typeof module!=='undefined')module.exports=XBCAMP;
