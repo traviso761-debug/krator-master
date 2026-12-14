@@ -133,6 +133,13 @@ func setup(sky: Node, look: Dictionary, vp: Viewport, p_region_id := "", floor_y
 			atlas_set = atlas_set or a.begins_with("--atlas=")
 		if not atlas_set:
 			look["shadow_atlas"] = mini(int(look.get("shadow_atlas", 4096)), int(spec["shadow_atlas"]))
+	# MSAA 2x in the open world (the owner, 2026-12-14, on the trial's shots: 4x cost the city block about 5 ms of GPU for a
+	# little less stepping on roof edges and rails); --msaa=<n> (KratorLook) wins
+	var msaa_set := false
+	for a: String in OS.get_cmdline_user_args():
+		msaa_set = msaa_set or a.begins_with("--msaa=")
+	if not msaa_set:
+		look["msaa"] = mini(int(look.get("msaa", 4)), 2)
 	var env: Environment = sky.get("env")
 	var sun: DirectionalLight3D = sky.get("sun")
 	if env != null and sun != null:

@@ -1,0 +1,168 @@
+# Hand-off: open-world frame rate (Xanadu sphere), 2026-12-14
+
+For an outside reviewer (another model or engineer) with no history in this project. The goal is to find
+further optimizations that keep the look. Everything below was measured on the integration branch as pushed
+with this file.
+
+## What we are trying to hit
+
+- **Gate:** 50 fps (20 ms frame) at five camera stops, at three hours of the day (12:00, 16:20, 22:00).
+  The gate is `godot/tests/xanadu_open_perf.gd`.
+- **Machine:** NVIDIA GeForce RTX 5060 Laptop GPU, Godot 4.7.2 stable, Vulkan Forward+, vsync off,
+  1600 x 900 viewport. The laptop GPU drifts 3–4 ms between runs and over a run, as it heats up and
+  changes clocks. Compare options inside one run (the ablation tool below), not across separate runs.
+- **Status:**
+  - The full gate passed 6 of 15 the last time it was run with everything on, before MSAA dropped to 2x.
+  - **door_transition** (62–77 fps) and **meadow** (54–63 fps) pass.
+  - **city_block**, **water_ground** and **forest_edge** run 32–40 fps at noon and in the afternoon. They pass
+    or come close at 22:00, when the sun's shadow work drops.
+
+Latest single-hour numbers (noon, one run each, so expect a few ms of drift between rows):
+
+| stop | MSAA 4x (before) | MSAA 2x (now the default) | GPU ms | render CPU ms | draws | primitives |
+|---|---|---|---|---|---|---|
+| city_block | 35.9 fps | 38.5 fps | 21–26 | 12–14 | 5,712 | 7.2 M |
+| water_ground | 40.4 | 39.6 | 19–24 | 9–10 | 4,107 | 7.5 M |
+| forest_edge | 37.0 | 37.4 | 23–27 | 8–9 | 3,271 | 5.7 M |
+| meadow | 62.6 | 55.7 | 13 | 5 | 2,039 | 5.2 M |
+
+The MSAA saving is clearer measured inside one run: about 5 ms of GPU at city_block and about 2.3 ms at
+water_ground (see below). Both GPU and CPU are over budget at city_block. At the other two failing stops
+the GPU is the limit.
+
+## How to run things
+
+All commands run from a checkout's root, in PowerShell. `godot` below is the Godot 4.7.2 console executable.
+
+```powershell
+# the gate (every stop, every hour): exit 1 = gate failed (plus engine leak noise at exit, ignore it)
+godot --path godot --script res://tests/xanadu_open_perf.gd -- --drawn --groups --out=<dir>
+
+# a narrower run while hunting
+godot --path godot --script res://tests/xanadu_open_perf.gd -- --drawn --groups --only=city_block --hours=12 --out=<dir>
+
+# the ablation: at the last stop, hide each scene group / switch each render setting in turn, with a baseline
+godot --path godot --script res://tests/xanadu_open_perf.gd -- --drawn --groups --only=city_block --hours=12 --ablate --out=<dir>
+
+# the ground's own A/B, a baseline measured beside every step; pick the steps
+godot --path godot --script res://tests/xanadu_open_perf.gd -- --drawn --groups --only=city_block --hours=12 --ablate=ground --ablate-keys=msaa2,gshader:const7,gshader:file=C:/path/variant.gdshader --out=<dir>
+```
+
+- **Ablation steps** (`--ablate-keys=`, all in `_setting` / `_ground_variant` of the perf test):
+  - render settings: `msaa`, `msaa2`, `sun_shadow`, `sdfgi`, `ssao` and the rest;
+  - `ground:<bits>`: the ground shader's `perf_off` uniform;
+  - `gshader:const<bits>`: the same blocks compiled out;
+  - `gshader:base`: the ground with its base texture only;
+  - `gshader:noshadow`: the ground casting no shadow;
+  - `gshader:file=<path>`: any other build of the ground shader;
+  - `gshader:farlite_off`: switches the far-rings trial off.
+- **Look switches:** `--msaa=0|2|4|8`, `--shadow=<m>`, `--atlas=<px>`, `--scale=`, `--fsr1` and others
+  (`godot/krator/look.gd`, header).
+- **Open-world switches:** `--no-grass --no-flora --no-life` (lighter runs), `--no-shadow-stand-ins`,
+  `--far-lite=<ring>` (trial, off by default).
+
+## Where the time goes (city_block, noon)
+
+Measured by hiding things in turn (the ablation). Before the shadow stand-ins the baseline was GPU 30 ms and
+render CPU 15 ms; since then it is GPU 22–28 ms and render CPU 12–13 ms.
+
+**GPU:**
+- **The ground:** hiding it (TerrainRoot) saves about 14 ms of GPU.
+  - Drawn with only its base texture, it still costs about 6.5 ms. That part is its triangles (about 1.3 M on
+    screen) and MSAA, not the shader.
+  - Its detail shader costs about 7 ms more. Compiling out the five optional blocks saves about 5 ms.
+    Switching them off with a uniform saves only about 1.5 ms, because the compiler sizes registers for the
+    heaviest path.
+  - Three blocks hold that cost, about 4 ms together: the far sward's tussock and bush cells (bit 1), the far
+    forest's canopy cells (bit 2) and the slope relief (bit 4). The opal strata (16) and Abora's gullies (8)
+    cost nothing at the city.
+  - The ground's own shadow casting costs nothing measurable.
+- **MSAA:** 4x → off saves about 6 ms of GPU; 4x → 2x saves about 3–5 ms. 2x is now the default.
+- **The sun's shadows:** KratorSky's sun, when hidden, drops primitives from 12.1 M to 4.95 M. That was before
+  the stand-ins below.
+
+**Render CPU:**
+- **The city** (ErehwonCity): render CPU drops from 15 ms to 1.6 ms when it is hidden. Of that, the
+  buildings' MultiMeshes are about 8.7 ms (about 24.7 k nodes, culled one by one). The garden tiles are
+  about 5–6 ms.
+- **Street lamps:** about 4 M primitives before they were simplified.
+
+## What has been done (all on the branch)
+
+- **Shadow stand-ins for the city** (`godot/krator/multikit_city.gd`, `_build_shadow_stand_ins`,
+  `update_shadow_stand_ins`):
+  - Past 150 m, a city chunk's buildings stop casting sun shadows. A per-chunk MultiMesh of boxes casts
+    in their place.
+  - Shadow-casting surfaces went from 22,174 to 1,009, with the same look in shots.
+- **Small casters off:** meshes under 1 m tall cast no shadow (`shadow_min_h`).
+- **Lamps simplified:** fewer segments, and the glass casts no shadow.
+- **MSAA 2x** in the open world (`godot/xanadu/xa_look.gd`; `--msaa=` overrides).
+- **Ground ablation tools** as above.
+- **Far-rings lighter ground** (`--far-lite=<ring>`, off by default). Rings from `<ring>` out draw a build of
+  the ground shader with blocks 1, 2 and 4 compiled out; the nearer rings fade those blocks out first.
+  - It saves only about 1.4 ms at city_block and about 0.8 ms at water_ground.
+  - It visibly loses Abora's gully relief on the far view, so it stays off.
+
+## Tried and found to give nothing measurable
+
+- **A cheaper value-noise hash:** the corner hashes sharing their multiplies, giving bit-identical values.
+  This was about 35 `vn()` calls a pixel, against a baseline that drifts by more than any gain. The driver
+  probably already does this.
+- **Opal and gully blocks per region:** compiled out on chunks away from their sites. They cost nothing at
+  the slow stops.
+- **The ground not casting shadows:** no change.
+
+## Constraints for any suggestion
+
+- **The look is owned:** several ground features were asked for by the owner, by date, in the shader
+  comments:
+  - the far sward's tussocks and bushes;
+  - the canopy cells of the far woods;
+  - the relief on far slopes and on Abora;
+  - the meadow's colour patches.
+  An idea that drops one of them is a look decision to be shown in before/after shots, not a free win.
+- **Noise and hashes are shared:** the ground shader's noise fields and cell hashes are mirrored on the CPU.
+  Bush placement in `godot/xanadu/xa_bushes.gd`, the baked cells from `godot/tools/bake_ground_cells.py`,
+  and the gully cut in `godot/krator/xa_region_ground.gd` must stay bit-for-bit in step. Some tests read the
+  shader text to check this (`tests/xanadu_bushes_test.gd`, `tests/xanadu_gully_test.gd`). Moving the noise
+  to a texture would move the woods, clearings and bushes.
+- **Floating origin:** the scene is rebased every 4 km (`xa_region_ground.gd` `rebase_to`). The shader keys
+  its noise to the scene frame through `noise_off`.
+- **Godot 4.7.2** Forward+ is the target. No engine patches.
+
+## Open ideas, roughly by expected gain
+
+1. **City render CPU: merge chunk meshes.**
+   - The buildings are about 24.7 k MultiMesh nodes, culled one by one (about 8.7 ms).
+   - Merging each 96 m chunk's static parts into fewer meshes per material, or using visibility ranges /
+     HLODs per chunk, would cut culling and draw submission.
+   - Code: `godot/krator/multikit_city.gd` `build_plan` (chunk_m 96, mesh LODs, lazy lights and doors).
+2. **The ground's fixed 6.5 ms.**
+   - The geometry rings are nested squares with 64 x 64 cells a chunk, from 4 m cells to 1024 m cells
+     (`godot/krator/eh_region_ground.gd`, header and `_plan`).
+   - It may be worth checking for overdraw from skirts and from fallback chunks left under finer rings,
+     the vertex cost of its 7 varyings (about 25 floats), and the depth prepass on the ground.
+   - A coarser near ring, or fewer far-ring triangles, would be a look trade.
+3. **The ground's 7 ms of shading.**
+   - The fragment is one long shader (`godot/esper/es_ground.gdshader`, about 770 lines: about 35 `vn()`
+     calls, 18 texture reads and baked-cell lookups a pixel).
+   - Lossless ideas would be welcome: lower register pressure, fewer dependent texture reads, splitting
+     rarely used paths into separate builds per chunk. Compiling blocks out is the only thing that has
+     measurably helped so far.
+4. **Shadows.**
+   - The sun's cascades redraw the scene's casters (the city's stand-ins, the flora, the ground's rings 0–1).
+   - The cascade splits, the reach and the atlas are per-region settings in `godot/xanadu/xa_look.gd`.
+   - A cheaper far cascade, or no far-flora casting, are candidates.
+5. **Resolution scaling (FSR 1 or 2) at the city.** A look decision; `--scale=` and `--fsr1` exist to try it.
+
+## Key files
+
+| area | file |
+|---|---|
+| the gate, ablation and A/B | `godot/tests/xanadu_open_perf.gd` |
+| the open world scene | `godot/xanadu_open.gd` (its `_process`; `_active_city_roots`) |
+| the ground's rings | `godot/krator/eh_region_ground.gd` (base), `godot/krator/xa_region_ground.gd` (Xanadu, floating origin, far-lite) |
+| the ground's shader | `godot/esper/es_ground.gdshader` |
+| the city | `godot/krator/multikit_city.gd`, `godot/xsphere/xs_lake_town_build.gd` |
+| the look tiers and switches | `godot/krator/look.gd`, `godot/xanadu/xa_look.gd` |
+| the per-frame city lighting | `godot/esper.gd` `_process` → `KratorMultikitCity.update_lighting` (4 Hz) |
