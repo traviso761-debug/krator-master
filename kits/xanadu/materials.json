@@ -1,6 +1,6 @@
 {
  "build": "xanadu",
- "note": "The Xanadu kit's adapter onto the material library (core/materials/PLAN.md), for the kit's own sheet (build.py, 2026-11-09): settlements/xanadu/materials.json's rows copied unchanged (every family is the kit's). targets/sheet/88y-xasheet-matlib.js binds them (KMAT.bindMat). Longsong's XAK still takes Xanadu's pack. Keep it in step with Xanadu's until the matlib item (MODULARITY-PLAN.md step 4) gives the kit one adapter. (2026-11-09) xMarble (rock.marble012, the colour map only) is the vein map of the Pleasure Dome's black-and-white pattern system (kits/xanadu/src/78b-xa-pattern.js reads it through KMAT.packed, not KMAT.bindMat: the two stones are made from it in the shader); a polished nero and a statuario are owed (core/materials/PROMPTS-NEEDED.md). (2026-11-10) xMarbleB (stone.marble.black), xMarbleW (stone.marble.calacatta) and xOpArt (patterns/xanadu/op-art-arcs) are the Pleasure Domes' owed sets (core/materials/PROMPTS-NEEDED.md section 41), optional until delivered: 78b's xpLib takes the two marbles in place of xMarble's lift and inversion as soon as both are packed; the op-art sheet is not read yet (the wallcovering is the shader's). (2026-12-08) xat*: the Atitlan stone houses (kits/xanadu/ATITLAN.md, extra/88oa-88od), of the lake's own stone, no concrete (the owner): xatBlock the rubble walls (rock.old_stone_wall), xatSlab the dressed courses, quoins and copings (stone.cut), xatTank the copper cistern; xatM_<id> are the painted murals (core/materials/patterns/xanadu-atitlan, made by kits/xanadu/tools/xat_murals.js; zigzag, lozenge, bird and deer the kit's own).",
+ "note": "The Xanadu kit's adapter onto the material library (core/materials/PLAN.md), for the kit's own sheet (build.py, 2026-11-09): settlements/xanadu/materials.json's rows copied unchanged (every family is the kit's). targets/sheet/88y-xasheet-matlib.js binds them (KMAT.bindMat). Longsong's XAK still takes Xanadu's pack. Keep it in step with Xanadu's until the matlib item (MODULARITY-PLAN.md step 4) gives the kit one adapter. (2026-11-09) xMarble (rock.marble012, the colour map only) is the vein map of the Pleasure Dome's black-and-white pattern system (kits/xanadu/src/78b-xa-pattern.js reads it through KMAT.packed, not KMAT.bindMat: the two stones are made from it in the shader); a polished nero and a statuario are owed (core/materials/PROMPTS-NEEDED.md). (2026-11-10) xMarbleB (stone.marble.black), xMarbleW (stone.marble.calacatta) and xOpArt (patterns/xanadu/op-art-arcs) are the Pleasure Domes' owed sets (core/materials/PROMPTS-NEEDED.md section 41), optional until delivered: 78b's xpLib takes the two marbles in place of xMarble's lift and inversion as soon as both are packed; the op-art sheet is not read yet (the wallcovering is the shader's). (2026-12-08) xat*: the Atitlan stone houses (kits/xanadu/ATITLAN.md, extra/88oa-88od), of the lake's own stone, no concrete (the owner): xatBlock the rubble walls (rock.old_stone_wall), xatSlab the dressed courses, quoins and copings (stone.cut), xatTank the copper cistern; xatM_<id> are the painted murals (core/materials/patterns/xanadu-atitlan, made by kits/xanadu/tools/xat_murals.js; zigzag, lozenge, bird and deer the kit's own). (2026-12-14) xb* (xbBasalt .. xbLacq): the Black Ninth camp kit's own families (kits/xanadu/PLAN-BANDITS.md, extra/88zf), drawn only by build.py --bandits: the other pages leave them out (XB_ONLY), as the xat* families are left out.",
  "size": 512,
  "families": {
   "wood": {
@@ -1752,6 +1752,160 @@
    },
    "metal": 0,
    "normalScale": 0.4
+  },
+  "xbBasalt": {
+   "lib": "rock.basalt.frostshatter",
+   "class": "relief",
+   "scale": [
+    2.2,
+    2.2
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.95
+  },
+  "xbFlag": {
+   "lib": "stone.flag.basalt",
+   "class": "relief",
+   "scale": [
+    2.0,
+    2.0
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.8
+  },
+  "xbTent": {
+   "lib": "cloth.tent.black",
+   "class": "flat",
+   "scale": [
+    1.6,
+    1.6
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.6
+  },
+  "xbFelt": {
+   "lib": "cloth.felt.boiled",
+   "class": "flat",
+   "scale": [
+    1.4,
+    1.4
+   ],
+   "tint": {
+    "keep": 0,
+    "mean": 0.7
+   },
+   "metal": 0,
+   "normalScale": 0.5
+  },
+  "xbDung": {
+   "lib": "earth.dung.stack",
+   "class": "relief",
+   "scale": [
+    1.2,
+    1.2
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.9
+  },
+  "xbGut": {
+   "lib": "hide.gut",
+   "class": "flat",
+   "scale": [
+    0.8,
+    0.8
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xbJuniper": {
+   "lib": "bark.juniper",
+   "class": "relief",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.8
+  },
+  "xbTurf": {
+   "lib": "roof.turf",
+   "class": "relief",
+   "scale": [
+    2.0,
+    2.0
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.8
+  },
+  "xbRug": {
+   "lib": "cloth.rug.wool",
+   "class": "flat",
+   "scale": [
+    1.2,
+    1.2
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.5
+  },
+  "xbYak": {
+   "lib": "fur.yak",
+   "class": "flat",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.6
+  },
+  "xbLacq": {
+   "lib": "wood.lacquer.crimson",
+   "class": "flat",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.5
   }
  }
 }

@@ -1,9 +1,18 @@
 # The Black Ninth's camp kit (XBMOD): the plan (2026-12-14)
 
-**Status: a plan, nothing built.** Travis, 2026-12-14: "a new Xanadui bandit group living on the highlands just south of
-the Twins", scoped as a camp kit. The proposal doc, with the lore and the open questions, is
-https://claude.ai/artifact/PEtoCcU1dSsduNQKq7P7dg . Everything below is *proposed* until Travis answers it there. The
-faction's row is `BF-11` in `core/region/BANDITS-PIRATES-BOUNTIES-SCOPE.md` section 2, marked proposed.
+**Status (2026-12-14): XB0-XB3 built, XB4-XB5 open.** Travis, 2026-12-14: "a new Xanadui bandit group living on the highlands
+just south of the Twins", scoped as a camp kit; the proposal doc is https://claude.ai/artifact/PEtoCcU1dSsduNQKq7P7dg . Travis
+took every default ("agree with defaults ... commence build"), then asked for "an imposing tower/temple HQ we can maybe build out of
+the temple code": the HQ's centre is **the Tower of the Ninth Spoke** (`extra/88zgt`), a great-tier temple on the modular temples'
+tower plan (XTEMPLE), of a kit-local ninth Order (XB_ORDER: proposed lore, the forbidden ninth spoke of the eight Prismatic Orders),
+in black basalt with the Violet Storm's crenels and bastions, 28-31 m to its crown. It holds the HQ's boss, vault and store; the
+small hold stays as the lieutenants' keep. Built: `88xe` (kit-local materials), `88ze` (XBMOD), `88zf`/`88zg` (drawers and defs),
+`88zgt` (the tower), `88zh` (the thirteen fixed pieces), `88zi` (XBCAMP: the HQ on `KCAMP.outlawHQ`, shell form, and the
+`KCAMP.CULTURES.xb_outlaw` row), `88zj` (the Hold drawn whole); `build.py --bandits` writes `dist/xanadu-bandits.html`, and
+`verify.py --assert` passes on it (bandits-records, -drawn, -tower, -matlib, the shattered stage under core/ruins); tests
+`tests/test-xb-mod.js` (56) and `tests/test-xb-camp.js` (8). Open: the interiors (XB4), the `xanadu-drokpa` tent dress, the
+`SIM.outlaws` record and the Godot pack (XB5). The
+faction's row is `BF-11` in `core/region/BANDITS-PIRATES-BOUNTIES-SCOPE.md` section 2.
 
 ## 1. The faction in brief
 

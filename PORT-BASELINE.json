@@ -2076,6 +2076,10 @@
    "bytes": 5061669,
    "sha256": "c60a88e063c2f5dee2e4afd08cac217338e468dd9d22cac11f30948925f05c7a"
   },
+  "kits/xanadu/dist/xanadu-bandits.html": {
+   "bytes": 2047939,
+   "sha256": "81a51bb68b86fafdc1eaf574a032c1555442effd31e601ee5779ecba5663d8f1"
+  },
   "kits/xanadu/dist/xanadu-halls.html": {
    "bytes": 5278544,
    "sha256": "d2cba66e59fe566e7a684b9b3944da6c14dc601b09403000fbed4f4e1195fdf0"
