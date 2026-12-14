@@ -1,4 +1,4 @@
-# The Widdershins' camp kit (XBMOD): the plan (2026-12-14)
+# The Black Ninth's camp kit (XBMOD): the plan (2026-12-14)
 
 **Status: a plan, nothing built.** Travis, 2026-12-14: "a new Xanadui bandit group living on the highlands just south of
 the Twins", scoped as a camp kit. The proposal doc, with the lore and the open questions, is
@@ -7,11 +7,19 @@ faction's row is `BF-11` in `core/region/BANDITS-PIRATES-BOUNTIES-SCOPE.md` sect
 
 ## 1. The faction in brief
 
-- **The Widdershins** (*Widarśinj*, the crews' Northern English worn into Xanadui; outsiders say **the Black Ninth**). About
-  110 at the HQ when established. Unpaid Strongbow road wardens (about 30 %), disowned cadets of the Brotherhood of the Two
-  Horns (15 %), yak and mule herders squeezed by the Sultan's tithe (30 %), Gold March runaways (20 %), captives (5 %).
-- **The heresy:** they turn the prayer wheels backwards, unsinging the Song, and fly a black ninth banner beside the
-  Prismarchy's eight colours (LORE 6.13, the Decree). **The boss:** the Ninth Prismarch (*Nāinth Pirijmārk*).
+- **The Black Ninth** (*Balāk Nāinth*; Travis, 2026-12-14: "black ninth is a cooler name for the faction. Leader the
+  Shadow Abbot. they could be ninja/ronin flavored with xanadu flair"). About 110 at the HQ when established. Unpaid
+  Strongbow road wardens (about 30 %), disowned cadets of the Brotherhood of the Two Horns (15 %), yak and mule herders
+  squeezed by the Sultan's tithe (30 %), Gold March runaways (20 %), captives (5 %).
+- **The boss: the Shadow Abbot** (*Śaḍḍox Abbaṭ*). Proposed: a sword master of the Order of the Violet Storm, expelled for
+  taking a life, who runs the Hollow as a mock monastery; seldom seen, his lieutenants speak for him behind a black veil.
+- **Ronin:** masterless wardens keeping sword, musket, seal and a code (the Sixth paid is not touched, a guide's tally is
+  honoured, a captive is ransomed, never sold). **Ninja:** night and rime-fog raids out of the feeder tube's skylights and
+  down the cliffs on ropes, caltrops of stolen iron, dung-smoke pots, scouts walking caravans as wheel-turning pilgrims.
+  **Xanadu flair:** black-dyed silk and yak-hair veils over turbans, the eight-spoked wheel inverted and blacked, shrine gilt
+  on sword fittings, Violet Storm horse archery, black prayer flags. The feel only: no Japanese blades or names.
+- **The heresy:** they turn the prayer wheels backwards (*widdershins*, worn into Xanadui as *Widarśinj*) and fly a black
+  ninth banner beside the Prismarchy's eight colours (LORE 6.13, the Decree).
 - **Appetite:** iron, gunlocks and powder, tea bricks, salt, beasts, then gold. **Toll:** "the Sixth" (the Sultan takes a
   Fifth), a black yak-hair strip on the lead beast as the pass, paid half at the foot and half at the top on a black tally
   as the guides' Split Tally is (`biomes/twins/PLAN.md`).
@@ -55,13 +63,17 @@ No camera, probe, PRNG, noise, sky or harness is written for the kit (`tools/che
 **Frames:** `windbreak` (black yak-hair tent in a 1.0-1.4 m dry-stone ring; 7 x 4.5 or 11 x 5.5 m), `hut` (one room,
 4 x 3.6 to 6 x 4.8 m, earth-and-turf roof on juniper poles), `house` (two storeys battered, 7 x 6 to 10 x 8 m, byre below,
 hall above), `caves` (2-6 sky-cave cells in 1-3 tiers on the Hollow's west cliff, masonry fronts, galleries, ladders),
-`hold` (the boss's keep, 3-4 storeys, limewash with a black band, vault sunk in the base, wheel gallery on top).
+`hold` (the Shadow Abbot's black monastery, a small keep, 3-4 storeys, limewash with a black band, vault sunk in the base, wheel gallery on top).
 
 **Standings** (the wealth axis): `raider`, `sworn`, `ninth`. **Stages** (a second axis, from the scope's lifecycle):
 `foothold`, `established`, `surge`, `shattered`.
 
 **Fixed pieces** (`xb_` keys): `xb_gate`, `xb_wheelhouse`, `xb_cages`, `xb_forge` (hazard), `xb_corral`, `xb_lhato`,
-`xb_bazaar`, `xb_cistern`, `xb_tally`. Kit slots on the HQ contract: `xb_wheels`, `xb_water`.
+`xb_bazaar`, `xb_cistern`, `xb_tally`, and for the ronin and ninja turn `xb_court` (practice court: cutting posts,
+horse-archery butts, a night-drill sand pit), `xb_ropes` (rope galleries and grapnel posts on the cave cliff), `xb_hidden`
+(a shut door set flush in a mani wall or cave front, dressed as stone: a real leaf, counted in `KDOORCUT`) and `xb_smoke`
+(the smoke-pot store, a hazard slot). Kit slots on the HQ contract: `xb_wheels`, `xb_water`, `xb_training`. Camps burn
+dung in pits so no fire shows on the skyline.
 
 **HQ fills** on the contract's `shell` form: `boss` the hold's top hall, `vault` its sunken base, `store` house ground floors
 and cave cells, `cages` the lower cave cells (overflow `xb_cages`), `fence` `xb_bazaar`, `forge` `xb_forge`, `beds` tents,
@@ -92,7 +104,7 @@ Each step ends with its node test, its page rebuilt and `verify.py --assert` pas
   battered, `xnTibWin`, `vnDoor`, `xnFlatRoof`); the kit-local families in `materials.json` and `tex/` (`pack.py`);
   `build.py --bandits` writing `dist/xanadu-bandits.html` (every frame by standing and stage), with `build_sources.report()`;
   `verify.py --assert` on it; the new page listed under each of `tools/checks_optin.json`'s checks.
-- **XB2, the fixed pieces.** `extra/88zh-xb-fixed.js`: the nine pieces; the `xanadu-drokpa` dress in `kits/tents/src/41-tn-dress.js`
+- **XB2, the fixed pieces.** `extra/88zh-xb-fixed.js`: the thirteen pieces; the `xanadu-drokpa` dress in `kits/tents/src/41-tn-dress.js`
   (rebuild and verify the tents page); the shattered stage drawn and watched by `core/ruins`.
 - **XB3, the HQ and sub-camps.** `extra/88zi-xb-camp.js`: the Hold laid by `KCAMP.outlawHQ` on the `shell` form; the
   `KCAMP.CULTURES.xb_outlaw` row; a Hollow target on the page (the HQ and one sub-camp on ground cut from the model).
@@ -103,9 +115,10 @@ Each step ends with its node test, its page rebuilt and `verify.py --assert` pas
 
 ## 6. Open questions (answered in the doc; defaults taken if not)
 
-1. Name: the Widdershins. 2. The heresy: kept. 3. Boss: a former warden-captain. 4. The dropped Twins fort pin: stays
+1. Name: the Black Ninth (settled). 2. The heresy: kept. 3. Boss: the Shadow Abbot (settled), an expelled Violet Storm master. 4. The dropped Twins fort pin: stays
 dropped; the Hold is in the Hollow. 5. Founding members: as in section 1. 6. Toll: the Sixth. 7. Glyptodont: one at most,
 at the HQ. 8. Ancient salvage: none. 9. Sky caves: yes. 10. The hold: at established and surge; a great tent at foothold.
 11. Sub-camps: three usual, the east saddle in a surge. 12. Home: `kits/xanadu/extra`, page `dist/xanadu-bandits.html`.
 13. Families: kit-local. 14. Bundling into `XAK`: later, when a region places the HQ. 15. The region that places it: the one
-that holds the `twins` polygon when it is cut.
+that holds the `twins` polygon when it is cut. 16. The Violet Storm link: yes. 17. Pilgrim disguise: yes.
+18. Weapons: warden swords and muskets, Violet Storm bows, caltrops, smoke pots.
