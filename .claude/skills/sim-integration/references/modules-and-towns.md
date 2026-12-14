@@ -88,10 +88,12 @@ gives each role a rota (`ROTA[(weekday + variant) % n]`): a monastic keeps to on
 in three sittings an hour apart (the refectory seats 273); a library day's afternoon is in the open Debate Court, so
 everyone is seen outdoors (the JS test). The Godot sim keeps a meal walk until fed (`MEAL_HOLD_MIN` 180), feeds the ward at
 its kitchens (`_mess_for`), sends cell study to the bed, holds a spot per share (`_spot_share`) and fills a works' crew
-before the nearest. Audit 23 of 25: walking 21.3% (was 39.5%; monk 21, novice 23, operative 30, servant 26, warden 19,
-pilgrim 15), the median walk 53 game minutes; still failing C6b and C9 (about 370 monastics eat once on some day). At
-3-6 times the straight distance on Longsong's paths, four moves a day is 15% already: under the limit needs food where
-the monks are or fewer daily moves, the owner's call. Still to move: Skywatch (`WALK_M_PER_MIN` 80), Battered Port and Erewhon (72, through esper.gd's layer), Girder (3.3 on a 48-minute day).
+before the nearest. The owner chose food in the halls (2026-12-13): serving vats in the
+assembly hall, the Debate Court and the archives, meal arks at the wheel, the Vault, the drill ground and both fields, each a
+store the porters keep stocked from the kitchens (`HAULS`); a monastic eats in the hall he is at, else the one his day next
+takes him to (`_day_hall`), a porter at the kitchens where he loads. Audit 23 of 25: walking 15.5% (monk 13, novice 18,
+operative 22, servant 25, warden 15), C9 down to 15 (pilgrims on a kora day, one servant). A wardens' mess at the barracks
+made it worse (20%, meals short) and was dropped. Left: the lay eat only at the tea house. Still to move: Skywatch (`WALK_M_PER_MIN` 80), Battered Port and Erewhon (72, through esper.gd's layer), Girder (3.3 on a 48-minute day).
 
 ### Loj Twenny (JS, `settlements/loj-twenny`): audited, port in progress
 `tests/audit-lt-sim.js` (node, f830e8979): 11 of 19 over 5 days. Walks take a median of 61 game minutes (238 m at the

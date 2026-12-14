@@ -56,6 +56,7 @@ const HUNGRY_FED_H := 14.0          # one whose timetable feeds it today (EAT, T
                                     # the house eats at dawn and noon and keeps the fast after noon (40-ls-plan WEEK_SCHEDULES)
 const TEA_MEAL_AFTER_H := 3.0       # at a tea house the lay eat if this long since their last meal
 const PORTER_KG := 25.0
+const PORTER_MEAL_H := 5            # a porter eats at the kitchens when he loads there this long after his last meal
 const WAGE_T := 0.35                # a day's wage, Talents (Skywatch's)
 const WORK_DAY_H := 9.0
 const TEA_MARKUP := 1.2
@@ -73,7 +74,21 @@ const WAGED := ["servant", "artisan", "trader"]
 const JOBS := [["cook", 12], ["porter", 16], ["carter", 6]]
 ## what the porters keep stocked up on the rock: [the store in the ward, the hall's store, {good: the level kept, kg}]
 const HAULS := [["refectory", "refectory_hall", {"tsampa": 600.0, "butter_tea": 800.0}],
-	["assembly", "assembly_hall", {"lamp_oil": 30.0, "incense": 24.0}]]
+	["assembly", "assembly_hall", {"lamp_oil": 30.0, "incense": 24.0}],
+	["refectory", "assembly_hall", {"tsampa": 250.0, "butter_tea": 330.0}],
+	["refectory", "debate_hall", {"tsampa": 150.0, "butter_tea": 200.0}],
+	["refectory", "library_hall", {"tsampa": 150.0, "butter_tea": 200.0}],
+	["refectory", "wheel_hall", {"tsampa": 20.0, "butter_tea": 28.0}],
+	["refectory", "vault_hall", {"tsampa": 20.0, "butter_tea": 28.0}],
+	["refectory", "drill_hall", {"tsampa": 40.0, "butter_tea": 56.0}],
+	["refectory", "gardens_hall", {"tsampa": 40.0, "butter_tea": 56.0}],
+	["refectory", "orchard_hall", {"tsampa": 40.0, "butter_tea": 56.0}]]
+## food in the halls (the owner's ruling, 2026-12-13): a monastic eats in the hall his day is kept in, from its serving
+## vats, not across the rock in the refectory: [the day's act, its place, the hall's store]
+const HALL_MESS := {"PRAY": ["assembly", "assembly_hall"], "DEBATE": ["debate", "debate_hall"], "STUDY_IN": ["library", "library_hall"],
+	"TURN_WHEEL": ["wheel", "wheel_hall"], "KEEP": ["vault", "vault_hall"], "DRILL": ["drill", "drill_hall"]}
+const HALL_STORE := {"refectory": "refectory_hall", "assembly": "assembly_hall", "debate": "debate_hall", "library": "library_hall",
+	"wheel": "wheel_hall", "vault": "vault_hall", "drill": "drill_hall", "gardens": "gardens_hall", "orchard": "orchard_hall"}
 ## the econ's works and who counts as at work there: [the sim's place, the activities, the people's jobs]
 const STAFF := {"gardens": [["gardens"], ["FARM"]], "orchard": [["orchard"], ["FARM"]],
 	"printing_house": [["workshops"], ["WORK"], 0], "restoration_halls": [["workshops"], ["WORK"], 1],
@@ -685,8 +700,46 @@ func _fed_today(p: Dictionary) -> bool:
 
 
 ## where a monastic eats: the refectory on the rock, or the ward's mess in the kitchens for one down in the ward
+## or, for one whose day is kept in a hall (prayer, debate, the archives), that hall's vats while they hold a meal
 func _mess_for(p: Dictionary) -> String:
-	return "kitchens" if (p["page_pos"] as Vector3).y < WARD_Y_MAX else "refectory"
+	var hall := _day_hall(p)
+	if hall != "" and econ != null:
+		var stk: Dictionary = ((econ.get("depots") as Dictionary)[str(HALL_STORE[hall])] as Dictionary)["stock"]
+		if float(stk.get("tsampa", 0.0)) >= float(Econ.MEAL["tsampa"]):
+			return hall
+	if (p["page_pos"] as Vector3).y < WARD_Y_MAX or _next_in_ward(p):
+		return "kitchens"
+	return "refectory"
+
+
+## the next act today keeps him in the ward (the drill ground, the fields): he eats at its mess on the way down
+func _next_in_ward(p: Dictionary) -> bool:
+	var day := int(floor(now_min / 1440.0))
+	for h in range(int(fposmod(now_min / 60.0, 24.0)), 24):
+		var a := _sched_act(p, day, h)
+		if a == "DRILL" or a == "FARM":
+			return true
+		if not (a in ["EAT", "MEAL", "TEA"]):
+			return false
+	return false
+
+
+## the hall a monastic eats in now: the one he is at (the meal at the end of a watch or a morning), else the one his
+## timetable next keeps him in today (the meal on the way there), else ""
+func _day_hall(p: Dictionary) -> String:
+	if not (str(p["base_role"]) in MONASTIC):
+		return ""
+	var here := str(p["place_id"])
+	if str(p["mode"]) == "at" and HALL_STORE.has(here) and here != "refectory":
+		return here
+	var day := int(floor(now_min / 1440.0))
+	for h in range(int(fposmod(now_min / 60.0, 24.0)), 24):
+		var a := _sched_act(p, day, h)
+		if HALL_MESS.has(a):
+			return str(HALL_MESS[a][0])
+		if a == "FARM":
+			return _place_for(p, "FARM")   # (the field he is set to: the gardens' or the orchard's arks)
+	return ""
 
 
 ## a goal at a place: a seat of its room when the act is sat for and one is free (or already its own), else a standing
@@ -987,7 +1040,10 @@ func _hall_target(dst: String) -> Vector3:
 	# (a hall held in its drawn store furniture: at that store's room)
 	if econ != null and (econ.get("depots") as Dictionary).has(dst) and int(((econ.get("depots") as Dictionary)[dst] as Dictionary).get("drawn", 0)) > 0:
 		return ((econ.get("depots") as Dictionary)[dst] as Dictionary)["pos"]
-	return node_pos[int(place_node["refectory" if dst == "refectory_hall" else "assembly"])]
+	for pl: String in HALL_STORE:
+		if str(HALL_STORE[pl]) == dst:
+			return node_pos[int(place_node[pl])]
+	return node_pos[int(place_node["assembly"])]
 
 
 func _port_arrive(p: Dictionary) -> void:
@@ -996,6 +1052,10 @@ func _port_arrive(p: Dictionary) -> void:
 	var cg: Dictionary = p["cargo"]
 	match str(pt["state"]):
 		"to_src":
+			# (a porter loading at the kitchens takes his meal there, at the staff's mess: the hauls keep him from the tea
+			# house at noon and evening)
+			if str(pt["src"]) == "refectory" and now_min - int(p["fed_min"]) >= PORTER_MEAL_H * 60:
+				_eat(p, "refectory", false)
 			var got: float = float(econ.call("take", str(pt["src"]), g, float(pt["kg"])))
 			if got <= 1e-6:
 				p["port"] = {}
@@ -1309,6 +1369,8 @@ func _at(p: Dictionary) -> void:
 		# (at the tables: one waiting for a seat stands and waits)
 		if not place_seats.has(pid) or str(p["seat"]) != "":
 			_eat(p, "refectory_hall", false)
+	elif HALL_STORE.has(pid) and pid != "refectory" and (doing == "EAT" or doing == "MEAL") and now_min - int(p["fed_min"]) >= FED_MIN:
+		_eat(p, str(HALL_STORE[pid]), false)   # (the hall's vats: eaten at his place in the hall)
 	elif pid == "kitchens" and (doing == "EAT" or doing == "MEAL") and now_min - int(p["fed_min"]) >= FED_MIN:
 		_eat(p, "refectory", false)   # (the ward's mess: the kitchens' own store)
 	elif pid == "tea" and (doing == "MEAL" or doing == "TEA" and now_min - int(p["fed_min"]) >= int(TEA_MEAL_AFTER_H * 60.0)):

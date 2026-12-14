@@ -77,7 +77,15 @@ const STORES := {
 	"assembly": [["shrine chest", 6, 340.0, 0.5]],
 	"restoration_halls": [["bench locker", 10, 300.0, 0.5]],
 	"refectory_hall": [["serving vat", 16, 300.0, 0.4]],
-	"assembly_hall": [["lamp-oil jar", 6, 60.0, 0.07], ["incense chest", 4, 30.0, 0.06]],
+	"assembly_hall": [["lamp-oil jar", 6, 60.0, 0.07], ["incense chest", 4, 30.0, 0.06], ["serving vat", 4, 300.0, 0.4]],
+	# (food served in the halls the monks keep their day in: the owner's ruling, 2026-12-13, "food in the halls")
+	"debate_hall": [["serving vat", 3, 300.0, 0.4]],
+	"library_hall": [["serving vat", 3, 300.0, 0.4]],
+	"wheel_hall": [["meal ark", 1, 120.0, 0.2]],
+	"vault_hall": [["meal ark", 1, 120.0, 0.2]],
+	"drill_hall": [["meal ark", 2, 120.0, 0.2]],
+	"gardens_hall": [["meal ark", 2, 120.0, 0.2]],
+	"orchard_hall": [["meal ark", 2, 120.0, 0.2]],
 }
 ## the stores whose stock is held in the store furniture drawn in their rooms (the interiors' sacks, casks, jars, crates,
 ## bins, larders, vats, kegs, chests and baskets: the exporter's `containers`): their room is what those hold, and the
@@ -96,7 +104,7 @@ const DRAWN_STORES := {
 const FILL := [["_sack", 0.7], ["_barrel", 0.55], ["storage_jar", 0.45], ["_crate", 0.65], ["trade_bin", 0.7], ["_larder", 0.5],
 	["trade_vat", 0.6], ["_keg", 0.5], ["_chest", 0.6], ["poor_store", 0.5], ["meal_ark", 0.6], ["_basket", 0.5]]
 const BEAR_KG_M3 := 1100.0
-## a meal (kg): tsampa and butter tea, drawn by the eater where it is eaten (the refectory hall, a tea house)
+## a meal (kg): tsampa and butter tea, drawn by the eater where it is eaten (the refectory hall, a hall's vats, a tea house)
 const MEAL := {"tsampa": 0.25, "butter_tea": 0.35}
 ## what a person at prayer in the assembly hall burns an hour (kg): the butter lamps and the incense
 const BURN_PER_PRAYER_H := {"lamp_oil": 0.004, "incense": 0.003}
@@ -228,7 +236,14 @@ const DEPOT_DEFS := {
 	# the serving stores where the food is eaten and the lamps burn, up on the rock (the refectory and the Great Assembly
 	# Hall, the sim's places): the porters carry their stock up from the kitchens and the shrine store in the ward
 	"refectory_hall": {"name": "The Refectory's serving vats", "kind": "hall", "pos": Vector3(40.0, 40.0, 40.0), "bay": Vector3(40.0, 40.0, 40.0), "cap": 0.0},
-	"assembly_hall": {"name": "The Assembly Hall's lamps and censers", "kind": "hall", "pos": Vector3(0.0, 40.0, 82.0), "bay": Vector3(0.0, 40.0, 82.0), "cap": 0.0},
+	"assembly_hall": {"name": "The Assembly Hall's lamps, censers and serving vats", "kind": "hall", "pos": Vector3(0.0, 40.0, 82.0), "bay": Vector3(0.0, 40.0, 82.0), "cap": 0.0},
+	"debate_hall": {"name": "The Debate Court's serving vats", "kind": "hall", "pos": Vector3(0.0, 40.0, 52.0), "bay": Vector3(0.0, 40.0, 52.0), "cap": 0.0},
+	"library_hall": {"name": "The archives' serving vats", "kind": "hall", "pos": Vector3(44.7, 53.5, 62.4), "bay": Vector3(44.7, 53.5, 62.4), "cap": 0.0},
+	"wheel_hall": {"name": "The wheel-keepers' meal ark", "kind": "hall", "pos": Vector3(0.0, -62.0, 145.0), "bay": Vector3(0.0, -62.0, 145.0), "cap": 0.0},
+	"vault_hall": {"name": "The Vault-keepers' meal ark", "kind": "hall", "pos": Vector3(-16.0, -14.0, 88.0), "bay": Vector3(-16.0, -14.0, 88.0), "cap": 0.0},
+	"drill_hall": {"name": "The drill ground's meal arks", "kind": "hall", "pos": Vector3(-52.0, -1.5, -30.0), "bay": Vector3(-52.0, -1.5, -30.0), "cap": 0.0},
+	"gardens_hall": {"name": "The gardens' meal arks", "kind": "hall", "pos": Vector3(148.0, -1.5, -22.0), "bay": Vector3(148.0, -1.5, -22.0), "cap": 0.0},
+	"orchard_hall": {"name": "The orchard's meal arks", "kind": "hall", "pos": Vector3(-152.0, -1.5, -22.0), "bay": Vector3(-152.0, -1.5, -22.0), "cap": 0.0},
 	# Light, highly skilled artisanal craftsmanship (no heavy industry): clockwork, operative gear, & finicky mini-procrastinators
 	"restoration_halls": {"name": "Restoration Halls & Artisans' Bench", "kind": "artisan", "pos": Vector3(-118.0, -7.5, -112.0), "bay": Vector3(-106.0, -7.5, -116.0), "cap": 280.0,
 		"recipes": [
@@ -397,6 +412,11 @@ func _init_depots_and_stocks() -> void:
 	(depots["refectory_hall"]["stock"] as Dictionary)["butter_tea"] = 800.0
 	(depots["assembly_hall"]["stock"] as Dictionary)["lamp_oil"] = 30.0
 	(depots["assembly_hall"]["stock"] as Dictionary)["incense"] = 24.0
+	for hs: Array in [["assembly_hall", 250.0, 330.0], ["debate_hall", 150.0, 200.0], ["library_hall", 150.0, 200.0],
+			["wheel_hall", 20.0, 28.0], ["vault_hall", 20.0, 28.0], ["drill_hall", 40.0, 56.0], ["gardens_hall", 40.0, 56.0],
+			["orchard_hall", 40.0, 56.0]]:
+		(depots[hs[0]]["stock"] as Dictionary)["tsampa"] = float(hs[1])
+		(depots[hs[0]]["stock"] as Dictionary)["butter_tea"] = float(hs[2])
 
 
 func _init_prices_and_ledger() -> void:
