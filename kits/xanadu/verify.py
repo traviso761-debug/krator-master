@@ -196,10 +196,10 @@ BANDITS_JS = r"""()=>{const R=[],Hs=[],Ts=[];if(typeof XBMOD==='undefined')retur
  {const seen={};for(const H of Hs){seen['frame '+H.frame.kind]=1;seen['standing '+H.wealth]=1;seen['stage '+H.style.stage]=1;}
   const miss=['windbreak','hut','house','caves','hold'].map(k=>'frame '+k).concat(['raider','sworn','ninth'].map(k=>'standing '+k),XBMOD.STAGES.map(k=>'stage '+k)).filter(k=>!seen[k]);
   R.push({name:'bandits-drawn',ok:!miss.length,detail:miss.length?'not drawn: '+miss.join(', '):'every frame, standing and stage drawn'});}
- {const bad=[];for(const T of Ts){if(T.style.skin!=='basalt')bad.push(T.id+' skin '+T.style.skin);if(T.frame.kind!=='tower')bad.push(T.id+' plan '+T.frame.kind);if(T.frame.storeys!==9)bad.push(T.id+' storeys '+T.frame.storeys);if(T.style.order!=='black')bad.push(T.id+' order '+T.style.order);
+ {const bad=[];for(const T of Ts){if(T.style.skin!=='basalt')bad.push(T.id+' skin '+T.style.skin);if(T.frame.kind!=='tower')bad.push(T.id+' plan '+T.frame.kind);if(T.frame.storeys!==9)bad.push(T.id+' storeys '+T.frame.storeys);{const M=id=>T.frame.masses.find(m=>m.id===id),sa=M('sanctum'),st=M('stair'),nv=M('nave');if(!(sa&&sa.w>=18))bad.push(T.id+' shaft '+(sa&&sa.w)+' m wide');if(st&&nv&&st.h>nv.h+.01)bad.push(T.id+' stair rises over the nave');}if(T.style.order!=='black')bad.push(T.id+' order '+T.style.order);
    const v=XTEMPLE.validate(T);if(v.length)bad.push(T.id+': '+v[0]);}
   if(XORDER.list.length!==8)bad.push('XORDER.list holds '+XORDER.list.length);
-  R.push({name:'bandits-tower',ok:Ts.length>0&&!bad.length,detail:bad.length?bad.slice(0,4).join(' | '):Ts.length+' nine-storey towers of the ninth Order, every temple rule kept, '+Ts.map(T=>XTEMPLE.heights(T).crownTip.toFixed(1)).join(', ')+' m to the crown'});}
+  R.push({name:'bandits-tower',ok:Ts.length>0&&!bad.length,detail:bad.length?bad.slice(0,4).join(' | '):Ts.length+' nine-storey towers of the ninth Order (shafts 18 m and more, no stair tower), every temple rule kept, '+Ts.map(T=>XTEMPLE.heights(T).crownTip.toFixed(1)).join(', ')+' m to the crown'});}
  {const fam=Object.keys(MAT).filter(k=>/^xb[A-Z]/.test(k)),bad=fam.filter(k=>!MATLIB_BOUND[k]);
   R.push({name:'bandits-matlib',ok:fam.length===11&&!bad.length,detail:bad.length?'unbound: '+bad.join(', '):fam.length+' kit-local families bound'});}
 return R;}"""

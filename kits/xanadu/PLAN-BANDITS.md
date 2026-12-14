@@ -5,10 +5,10 @@ just south of the Twins", scoped as a camp kit; the proposal doc is https://clau
 took every default ("agree with defaults ... commence build"), then asked for "an imposing tower/temple HQ we can maybe build out of
 the temple code": the HQ's centre is **the Tower of the Ninth Spoke** (`extra/88zgt`), a great-tier temple on the modular temples'
 tower plan (XTEMPLE), of a kit-local ninth Order (XB_ORDER: proposed lore, the forbidden ninth spoke of the eight Prismatic Orders),
-in black basalt with the Violet Storm's crenels and bastions; nine storeys (Travis, 2026-12-14), 44-50 m to its crown. It holds the HQ's boss, vault and store; the
+in black basalt with the Violet Storm's crenels and bastions; nine storeys (Travis, 2026-12-14), 44-50 m to its crown, its shaft widened to 18-19.5 m with no separate stair tower (Travis: "the main tower be wider and occupy more of the temple base"). It stands at the back of **the Monastery of the Ninth** (`extra/88zk`, Travis: "a proper ninja stronghold/monastery/dojo"): a 104 x 140 m battered basalt curtain with four bastions and the gate, the dojo (the Hall of the Withheld Storm) on the east, the ronin's range of eight cells on the west, the training court, wheel house, cistern, rope frame and hidden door inside. It holds the HQ's boss, vault and store; the
 small hold stays as the lieutenants' keep. Built: `88xe` (kit-local materials), `88ze` (XBMOD), `88zf`/`88zg` (drawers and defs),
 `88zgt` (the tower), `88zh` (the thirteen fixed pieces), `88zi` (XBCAMP: the HQ on `KCAMP.outlawHQ`, shell form, and the
-`KCAMP.CULTURES.xb_outlaw` row), `88zj` (the Hold drawn whole); `build.py --bandits` writes `dist/xanadu-bandits.html`, and
+`KCAMP.CULTURES.xb_outlaw` row), `88zj` (the Hold drawn whole), `88zk` (the monastery); `build.py --bandits` writes `dist/xanadu-bandits.html`, and
 `verify.py --assert` passes on it (bandits-records, -drawn, -tower, -matlib, the shattered stage under core/ruins); tests
 `tests/test-xb-mod.js` (56) and `tests/test-xb-camp.js` (8). Open: the interiors (XB4), the `xanadu-drokpa` tent dress, the
 `SIM.outlaws` record and the Godot pack (XB5). The

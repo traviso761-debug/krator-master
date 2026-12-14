@@ -17,7 +17,7 @@
    (300 kg) and the smoke pots (the kit slot xb_smoke, a hazard: 25 m). */
 const XBCAMP=(function(){
  'use strict';
- const SITE={x:0,z:0,tower:{x:0,z:-74},caves:{x:-64,z:-14},wind:[1,0]};
+ const SITE={x:0,z:0,tower:{x:0,z:-110},caves:{x:-64,z:-14},wind:[1,0]};
  const FILLS={boss:{fill:'room',house:'xa_xb_tower',room:'the Abbot\'s hall'},vault:{fill:'room',house:'xa_xb_tower',room:'the sunken vault'},
   store:{fill:'room',house:'xa_xb_tower',room:'the undercroft stores'},cages:{fill:'room',house:'xa_xb_raider.caves',room:'the grated cells'},
   fence:{fill:'piece',key:'xb_bazaar'},forge:{fill:'piece',key:'xb_forge'},beds:{fill:'piece',key:'xa_xb_raider.windbreak'},

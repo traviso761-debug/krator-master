@@ -26,13 +26,25 @@ XT_SKIN.basalt={kind:'dressed',pre:'xbBat',c:[0x9a948e,0x8e8882,0xa29c96],c0:[0x
 /* nine storeys, one for each spoke and the ninth (Travis, 2026-12-14: "can we make the HQ a 9-storey tower actually"): the tower
    plan's own levels option (XTEMPLE.temple o.levels), its shaft 45-50 m to the crown, every temple rule kept */
 const XB_TOWER_LEVELS=9;
+/* the shaft wide (Travis, 2026-12-14: "can we have the main tower be wider and occupy more of the temple base"): the great tier's
+   tower width (XTEMPLE.TIER.great.tower.w, 12-13.5 m) is set to 18-19.5 m for this record's draw and put back at once, so no other
+   temple moves; the nave and the lot grow round it by the plan's own rule */
+const XB_TOWER_W=[18,19.5];
 function xbTower(o){o=o||{};const v=o.v|0;
- let T=o.temple||XTEMPLE.temple({tier:'great',order:'black',site:'town',plan:'tower',levels:o.levels==null?XB_TOWER_LEVELS:o.levels,seed:o.seed!=null?o.seed:KMODHOUSE.seedFor(36451,0,v),
-  id:o.id!=null?o.id:'xa_xb_tower#'+v,world:o.world});
- /* the Violet Storm's dress, kept only where the record still keeps every rule: the crenel, the square bastions */
- if(!o.temple){for(const d of[{slot:'crown.nave',part:'crenel'},{slot:'flank.L',part:'bastion'},{slot:'flank.R',part:'bastion'},{style:'skin',value:'basalt'}]){
-  if(d.slot&&(!T.slots[d.slot]||T.slots[d.slot]===d.part))continue;try{const E=XTEMPLE.edit(T,d);if(!XTEMPLE.validate(E).length)T=E;}catch(e){}}}
+ let T=o.temple;
+ if(!T){const TW=XTEMPLE.TIER.great.tower,w0=TW.w;TW.w=XB_TOWER_W;
+  try{T=XTEMPLE.temple({tier:'great',order:'black',site:'town',plan:'tower',levels:o.levels==null?XB_TOWER_LEVELS:o.levels,seed:o.seed!=null?o.seed:KMODHOUSE.seedFor(36451,0,v),
+   id:o.id!=null?o.id:'xa_xb_tower#'+v,world:o.world});}finally{TW.w=w0;}
+  /* no second tower beside the shaft (Travis, the same day: "i don't know if i like the little 2nd accessory tower"): the stair
+     mass the plan sets beside the shaft keeps its place (the rules: it opens off the nave, the rooms upstairs are reached by it)
+     but rises only to the nave's roof, a low stair house in the angle of the shaft and the nave; above it the stair climbs
+     inside the shaft's wall */
+  const F=T.frame,st=F.masses.find(m=>m.id==='stair'),nv=F.masses.find(m=>m.id==='nave');
+  if(st&&nv&&st.h>nv.h){st.levels=[nv.h];st.h=nv.h;}
+  /* the Violet Storm's dress, kept only where the record still keeps every rule: the crenel, the square bastions */
+  for(const d of[{slot:'crown.nave',part:'crenel'},{slot:'flank.L',part:'bastion'},{slot:'flank.R',part:'bastion'},{style:'skin',value:'basalt'}]){
+   if(d.slot&&(!T.slots[d.slot]||T.slots[d.slot]===d.part))continue;try{const E=XTEMPLE.edit(T,d);if(!XTEMPLE.validate(E).length)T=E;}catch(e){}}}
  return T;}
 function buildXbTower(G,o){reseed(36451+(o.v|0));const T=xbTower(o);G.userData.xtemple=T;G.userData.xbtower=true;xtDraw(T);}
 XA.def({key:'xa_xb_tower',name:'the Tower of the Ninth Spoke',family:'Black Ninth - the Tower of the Ninth Spoke',tags:{type:['religious','military'],wealth:'civic',lit:false},
- w:36,d:58,h:52,fw:35,fd:57,nv:4,build:buildXbTower});
+ w:42,d:76,h:58,fw:41,fd:75,nv:4,build:buildXbTower});

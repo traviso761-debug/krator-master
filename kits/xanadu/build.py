@@ -118,7 +118,7 @@ BANDITS = '--bandits' in sys.argv
 if BANDITS:
     XT = list(XT_DATA) + ['88xb-xt-temples.js', '88xc-xt-temple-hall-draw.js']
     XB = ['88xe-xb-mat.js', '88ze-xb-mod-record.js', '88zf-xb-mod-parts.js', '88zg-xb-mod-houses.js', '88zgt-xb-tower.js', '88zh-xb-fixed.js',
-          '88zi-xb-camp.js', '88zj-xb-hq.js']
+          '88zi-xb-camp.js', '88zj-xb-hq.js', '88zk-xb-monastery.js']
     paths.update({f: os.path.join(HERE, 'extra', f) for f in XT + XB})
     # core/camp's shared outlaw HQ contract (KCAMP.outlawHQ, 52) and what it reads (the culture rows 10, KCAMP.seedOf 20, the outlaw
     # row and KCAMP.lookout 50), read in place, keyed to load after core/rand and before the kit's camp (88zi)
@@ -129,7 +129,7 @@ if BANDITS:
     paths.update({f: os.path.join(HERE, 'targets', 'sheet', f) for f in ('88y-xasheet-matlib.js', '91t-xasheet-tags.js')})
     paths['89q0-qb-helpers.js'] = os.path.join(ROOT, 'kits', 'qiblai', 'src', '89q0-qb-helpers.js')
     S = ksheet.compose(HERE, paths, generative=generative + ['88xb-xt-temples.js', '88xc-xt-temple-hall-draw.js', '88zg-xb-mod-houses.js', '88zgt-xb-tower.js',
-                                                    '88zh-xb-fixed.js', '88zj-xb-hq.js'],
+                                                    '88zh-xb-fixed.js', '88zj-xb-hq.js', '88zk-xb-monastery.js'],
                        pack='xanadu', exclude=XAT_ONLY, virtual={'69d-interiors-bundle.js': interiors_bundle()}, target='bandits')
     BSRC.report()
     mf = os.path.join(HERE, 'build-manifest.json')

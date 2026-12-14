@@ -1,6 +1,5 @@
 /* ================================================================= THE BLACK NINTH: the Hold in the Dry Hollow, drawn (PLAN-BANDITS.md XB3)
-   [draw]. xa_xb_hq draws one HQ record (XBCAMP.hq, 88zi, on core/camp's KCAMP.outlawHQ) as a showcase: the Tower of the Ninth
-   Spoke behind the yard (its bay: the boss, the vault, the store), the sky caves to the west (theirs: the cages), and every slot
+   [draw]. xa_xb_hq draws one HQ record (XBCAMP.hq, 88zi, on core/camp's KCAMP.outlawHQ) as a showcase: the monastery of the Ninth Spoke (88zk) and its tower behind the yard (its bay: the boss, the vault, the store), the sky caves to the west (theirs: the cages), and every slot
    the contract laid in the yard as its fill, at the place it gave: the bazaar (fence), the corral (mounts), the gate and its tally
    post, the wheel house, the cistern, the practice court, the forge and the smoke-pot store downwind beyond their gaps, the
    lhatos (lookouts) on the yard's corners. The beds are the camp round the beds slot: the lieutenants' sworn houses, then the
@@ -12,7 +11,8 @@ function xbHqDraw(G,o){const v=o.v|0,stage=o.stage||'established',R=XBCAMP.hq({w
  const S=XBCAMP.SITE,by={},taken=[];R.slots.forEach(s=>{by[s.kind]=s;});
  const put=(key,x,z,ry,oo,r)=>{xnSub(key,x,0,z,ry||0,Object.assign({stage},oo||{}));taken.push({x,z,r:r||4});};
  /* the bays: the tower, the caves */
- const TD=VERN.defs.xa_xb_tower;put('xa_xb_tower',S.tower.x,S.tower.z,0,{v:v%3},Math.max(TD.w,TD.d)/2*.8);
+ /* the tower inside its monastery (88zk: Travis, 2026-12-14, "a proper ninja stronghold/monastery/dojo") */
+ const MD=VERN.defs.xa_xb_monastery;put('xa_xb_monastery',S.tower.x,S.tower.z,0,{v:v%3},Math.max(MD.w,MD.d)/2*.85);
  put('xa_xb_raider',S.caves.x,S.caves.z,Math.PI/2,{v:1,frame:'caves'},10);
  /* the yard's pieces, each at its slot */
  const PIECE={fence:'xb_bazaar',mounts:'xb_corral',gate:'xb_gate',tribute:'xb_tally',xb_wheels:'xb_wheelhouse',xb_water:'xb_cistern',xb_training:'xb_court',forge:'xb_forge',xb_smoke:'xb_smoke'};
@@ -27,4 +27,4 @@ function xbHqDraw(G,o){const v=o.v|0,stage=o.stage||'established',R=XBCAMP.hq({w
    if(taken.some(t=>Math.hypot(t.x-x,t.z-z)<t.r+r))continue;put(key,x,z,0,oo,r);k++;break;}}}
 function buildXbHq(G,o){reseed(36491+(o.v|0));xbHqDraw(G,o);}
 XA.def({key:'xa_xb_hq',name:'the Hold in the Dry Hollow (the Black Ninth HQ)',family:'Black Ninth - the HQ',tags:{type:['military'],wealth:'poor',lit:false},
- w:190,d:216,h:38,fw:189,fd:215,nv:2,build:buildXbHq});
+ w:200,d:380,h:58,fw:199,fd:379,nv:2,build:buildXbHq});
