@@ -289,10 +289,9 @@ FURN({
     }
     F.rod(-0.78, 0.24, 0, 0.78, 0.24, 0, 0.020, iron, 'metal');
     F.box(0, 0.70, 0, 2.04, 0.08, 0.96, 0, mah, 'wood');
-    F.decal(0, 0.782, 0, 1.56, 0.28, 0, 'marr-table-azulejo', marrFurn_paintAzulejoFrieze(
-      F.css(F.col('azulejoWhite')), F.css(F.col('azulejoCobalt')), F.css(F.col('azulejoAzure')),
-      F.css(F.col('izizOrange')), F.css(F.col('brass'))
-    ), 'stone');
+    /* Flush azulejo runner: white tile strip with cobalt edge bands (F.decal stands upright, so the flat runner is geometry) */
+    F.box(0, 0.78, 0, 1.56, 0.008, 0.28, 0, F.col('azulejoWhite'), 'stone');
+    for (const sz of [-0.11, 0.11]) F.box(0, 0.788, sz, 1.52, 0.003, 0.03, 0, F.col('azulejoCobalt'), 'stone');
   }
 });
 
@@ -416,10 +415,12 @@ FURN({
     F.box(0, 0.78, -0.32, 1.58, 0.20, 0.22, 0, dk, 'wood');
     for (const px of [-0.52, -0.18, 0.18, 0.52]) F.box(px, 0.78, -0.31, 0.03, 0.18, 0.20, 0, mah, 'wood');
     F.box(-0.08, 0.78, 0.08, 0.96, 0.016, 0.54, 0, F.col('linenCream'), 'cloth');
-    F.decal(-0.08, 0.798, 0.08, 0.90, 0.48, 0, 'marr-greta-charta', marrFurn_paintGretaCharta(
-      F.css(F.col('linenCream')), F.css(F.col('azulejoCobalt')), F.css(F.col('izizOrange')),
-      F.css(br), F.css(F.col('wroughtIron'))
-    ), 'cloth');
+    /* The chart lies flat, so its compass rose and rhumb lines are geometry (F.decal stands upright) */
+    F.cyl(-0.08, 0.796, 0.08, 0.06, 0.004, 0, F.col('izizOrange'), 'cloth');
+    for (let k = 0; k < 4; k++) {
+      const a = k * Math.PI / 4, ex = Math.cos(a) * 0.42, ez = Math.sin(a) * 0.22;
+      F.rod(-0.08 - ex, 0.799, 0.08 - ez, -0.08 + ex, 0.799, 0.08 + ez, 0.003, F.col('azulejoCobalt'), 'cloth');
+    }
     /* Brass dividers & miniature armillary sphere */
     F.lathe(0.56, 0.78, 0.10, [[0.045, 0], [0.020, 0.04], [0.055, 0.11], [0.020, 0.16]], 0, br, 'bronze', { nu: 12 });
   }

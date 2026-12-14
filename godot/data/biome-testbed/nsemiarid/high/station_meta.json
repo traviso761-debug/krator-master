@@ -1,0 +1,60 @@
+{
+  "biome": "nsemiarid",
+  "station": "high",
+  "source": "biomes/nsemiarid/PLAN.md (Godot-native Walking Steppe, wind-spinning trumpet rotors, night lanterns & aragonite strandlines)",
+  "synthetic": "ns_high",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "High Montane Steppe \u2014 Twisted Bristlecones, Pastoralist Camp & Bare South-Aspect Snowbeds",
+    "pos": [
+      -54.0,
+      3186.6,
+      -48.0
+    ],
+    "target": [
+      -6.0,
+      3182.9,
+      22.0
+    ],
+    "agl": 6.2,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "High Montane Steppe \u2014 Twisted Bristlecones, Pastoralist Camp & Bare South-Aspect Snowbeds",
+      "pos": [
+        -54.0,
+        3186.6,
+        -48.0
+      ],
+      "target": [
+        -6.0,
+        3182.9,
+        22.0
+      ],
+      "agl": 6.2,
+      "wet": false
+    },
+    {
+      "name": "Flora-Excluded South-Aspect Snowbed Hollow & Wind-Scoured Pinyon Bench",
+      "pos": [
+        14.0,
+        3186.7,
+        2.0
+      ],
+      "target": [
+        42.0,
+        3181.8,
+        48.0
+      ],
+      "agl": 6.2,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

@@ -1,0 +1,60 @@
+{
+  "biome": "matronscoast",
+  "station": "kelpfront",
+  "source": "biomes/matronscoast/PLAN.md (Godot-native 1.59-1.22 atm giant pulmonate tower-snail coast, 98%/2% Queen-Shell chirality, 2.20 m radula browse-line cathedral, sunken opalescent Mucus Silver-Highways, Coquina Conch-Middens, kelp-grazing front & 6-tread shell-tufa cataract)",
+  "synthetic": "mc_kelpfront",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Southern Kelp-Grazing Front \u2014 Matron Tower-Snails Rasping Farside Land-Kelp Down to 0.5 m Holdfast Stubs",
+    "pos": [
+      46.0,
+      11.5,
+      32.0
+    ],
+    "target": [
+      -14.0,
+      2.7,
+      -16.0
+    ],
+    "agl": 6.2,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Southern Kelp-Grazing Front \u2014 Matron Tower-Snails Rasping Farside Land-Kelp Down to 0.5 m Holdfast Stubs",
+      "pos": [
+        46.0,
+        11.5,
+        32.0
+      ],
+      "target": [
+        -14.0,
+        2.7,
+        -16.0
+      ],
+      "agl": 6.2,
+      "wet": false
+    },
+    {
+      "name": "Southern Frontier Wrack-Watch Plinth, Coquina Wrack Rampart & 2.20 m Browse-Pruned Coastal Bluff",
+      "pos": [
+        84.0,
+        17.0,
+        -56.0
+      ],
+      "target": [
+        126.0,
+        16.5,
+        -92.0
+      ],
+      "agl": 6.2,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-12"
+}

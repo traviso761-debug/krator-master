@@ -11,7 +11,7 @@
     "name": "Gate Tarn & Stalker Rampart",
     "pos": [
       -54.0,
-      2479.6,
+      2478.4,
       72.0
     ],
     "target": [
@@ -27,7 +27,7 @@
       "name": "Gate Tarn & Stalker Rampart",
       "pos": [
         -54.0,
-        2479.6,
+        2478.4,
         72.0
       ],
       "target": [
@@ -42,17 +42,17 @@
       "name": "North Col Crest",
       "pos": [
         92.0,
-        2473.5,
+        2471.9,
         -68.0
       ],
       "target": [
         -20.0,
-        2464.9,
+        2464.8,
         24.0
       ],
       "agl": 8.5,
       "wet": false
     }
   ],
-  "exported": "2026-12-02"
+  "exported": "2026-12-09"
 }

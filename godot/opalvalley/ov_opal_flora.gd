@@ -963,6 +963,12 @@ static func _tex(path: String, role: String, cache: Dictionary) -> Texture2D:
 		push_warning("ov_opal_flora: no texture %s" % path)
 		cache[key] = null
 		return null
+	# a Git LFS pointer (the set not pulled) is a small text file where the image should be: named, like a missing one
+	var fh := FileAccess.open(path, FileAccess.READ)
+	if fh != null and fh.get_length() < 400 and fh.get_buffer(24).get_string_from_ascii().begins_with("version https://git-lfs"):
+		push_warning("ov_opal_flora: LFS pointer, not pulled: %s" % path)
+		cache[key] = null
+		return null
 	var t := KratorCook.texture_file(path, role)
 	cache[key] = t
 	return t

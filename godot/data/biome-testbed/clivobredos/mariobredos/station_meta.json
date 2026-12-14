@@ -1,0 +1,60 @@
+{
+  "biome": "clivobredos",
+  "station": "mariobredos",
+  "source": "biomes/clivobredos/PLAN.md (Godot-native Cliff-Lungs scarp, breath-guild & Talovolci station)",
+  "synthetic": "clivobredos_mariobredos",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Marios Bredos Great Mouth, Lung-Stair Guardhouse & Uelos Cistern",
+    "pos": [
+      -46.0,
+      3126.9,
+      -42.0
+    ],
+    "target": [
+      -10.0,
+      3123.1,
+      -68.0
+    ],
+    "agl": 5.4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Marios Bredos Great Mouth, Lung-Stair Guardhouse & Uelos Cistern",
+      "pos": [
+        -46.0,
+        3126.9,
+        -42.0
+      ],
+      "target": [
+        -10.0,
+        3123.1,
+        -68.0
+      ],
+      "agl": 5.4,
+      "wet": false
+    },
+    {
+      "name": "Fog-Irrigated Rinolinos Terraces, Ropewalk & Comb-Press House",
+      "pos": [
+        -8.0,
+        3128.6,
+        28.0
+      ],
+      "target": [
+        28.0,
+        3125.1,
+        -8.0
+      ],
+      "agl": 5.4,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

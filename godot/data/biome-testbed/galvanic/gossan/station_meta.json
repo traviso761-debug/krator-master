@@ -1,0 +1,56 @@
+{
+  "biome": "galvanic",
+  "station": "gossan",
+  "page": "biomes/galvanic/dist/galvanic-gossan.html",
+  "box": [
+    -208,
+    48,
+    272,
+    528
+  ],
+  "hero_view": {
+    "name": "The seeps on the line",
+    "pos": [
+      54.96,
+      -2187.94,
+      270.29
+    ],
+    "target": [
+      -10.04,
+      -2193.16,
+      310.29
+    ],
+    "agl": 2.4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The seeps on the line",
+      "pos": [
+        54.96,
+        -2187.94,
+        270.29
+      ],
+      "target": [
+        -10.04,
+        -2193.16,
+        310.29
+      ],
+      "agl": 2.4,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 54,
+    "instances": 5094,
+    "buckets": 1,
+    "triangles": 10108,
+    "materials": 20,
+    "textures": 17,
+    "records": 118,
+    "errors": 0,
+    "hazards": 3
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

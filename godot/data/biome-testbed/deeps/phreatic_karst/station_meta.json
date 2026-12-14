@@ -1,0 +1,45 @@
+{
+  "biome": "deeps",
+  "station": "phreatic_karst",
+  "source": "biomes/deeps/PLAN.md + Global Scale-Model-5.1 Underwater Bathymetric Suite (7 Hydro-Provinces, 6 Depth Tiers 0-2,448 m / 184.3 atm at 0.75 g)",
+  "synthetic": "dp_phreatic_karst",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Flooded Phreatic Conduit & Active 55 C Naica Chamber of 14 m Selenite Megacrystals",
+    "pos": [
+      -16.0,
+      -7.5,
+      -48.0
+    ],
+    "target": [
+      2.0,
+      -14.9,
+      24.0
+    ],
+    "agl": 6.5,
+    "wet": true
+  },
+  "views": [
+    {
+      "name": "Flooded Phreatic Conduit & Active 55 C Naica Chamber of 14 m Selenite Megacrystals",
+      "pos": [
+        -16.0,
+        -7.5,
+        -48.0
+      ],
+      "target": [
+        2.0,
+        -14.9,
+        24.0
+      ],
+      "agl": 6.5,
+      "wet": true
+    }
+  ],
+  "exported": "2026-12-13"
+}

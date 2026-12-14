@@ -1,0 +1,86 @@
+{
+  "biome": "twins",
+  "station": "route-b-sinter-gate",
+  "page": "biomes/twins/dist/twins-catchlookout.html",
+  "box": [
+    -436,
+    -284,
+    84,
+    236
+  ],
+  "hero_view": {
+    "name": "The Lookout Spring",
+    "pos": [
+      -43.81,
+      3685.75,
+      55.5
+    ],
+    "target": [
+      -19.81,
+      3682.59,
+      30.12
+    ],
+    "agl": 2.4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The Lookout Spring",
+      "pos": [
+        -43.81,
+        3685.75,
+        55.5
+      ],
+      "target": [
+        -19.81,
+        3682.59,
+        30.12
+      ],
+      "agl": 2.4,
+      "wet": false
+    },
+    {
+      "name": "Dwarf agate-pines",
+      "pos": [
+        -223.55,
+        3687.89,
+        -58.85
+      ],
+      "target": [
+        -223.52,
+        3688.14,
+        -66.47
+      ],
+      "agl": 1.6,
+      "wet": false
+    },
+    {
+      "name": "Night at the spring",
+      "pos": [
+        -66.15,
+        3687.1,
+        125.79
+      ],
+      "target": [
+        -19.81,
+        3683.59,
+        30.12
+      ],
+      "agl": 3,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 70,
+    "instances": 47484,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 13,
+    "textures": 6,
+    "records": 27,
+    "errors": 0,
+    "hazards": 4
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

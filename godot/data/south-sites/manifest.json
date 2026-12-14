@@ -1,0 +1,110 @@
+{
+  "format": "krator-south-sites-manifest",
+  "version": 1,
+  "sites": [
+    {
+      "key": "gret_ail",
+      "table_id": "sgretail0001",
+      "name": "Gr\u0113\u1e6d-\u0100il \u2014 Order of the Azure Dream",
+      "origin_sphere": [
+        -235639.1,
+        -65875.2
+      ],
+      "lots": 164,
+      "boats": 17,
+      "stations": 4,
+      "setpieces": 5
+    },
+    {
+      "key": "bay_isle",
+      "table_id": "xl.bay-isle",
+      "name": "B\u0113-\u0100il \u2014 The Sultan's Fishponds",
+      "origin_sphere": [
+        -236681.0,
+        -64986.0
+      ],
+      "lots": 37,
+      "boats": 7,
+      "stations": 0,
+      "setpieces": 1
+    },
+    {
+      "key": "west_isle",
+      "table_id": "xl.west-isle",
+      "name": "Wes\u1e6d-\u0100il \u2014 Fishermen's Isle",
+      "origin_sphere": [
+        -241620.0,
+        -68794.0
+      ],
+      "lots": 23,
+      "boats": 12,
+      "stations": 0,
+      "setpieces": 0
+    },
+    {
+      "key": "east_isle",
+      "table_id": "xl.east-isle",
+      "name": "L\u0101i\u1e6d-H\u0101us \u2014 Channel Lighthouse & Customs Islet",
+      "origin_sphere": [
+        -233440.0,
+        -67061.0
+      ],
+      "lots": 5,
+      "boats": 3,
+      "stations": 0,
+      "setpieces": 1
+    },
+    {
+      "key": "flashing_eye",
+      "table_id": "sflasheye01",
+      "name": "The Flashing Eye \u2014 Red Monastery on the Lip",
+      "origin_sphere": [
+        -232181.2,
+        -63309.9
+      ],
+      "lots": 50,
+      "boats": 0,
+      "stations": 2,
+      "setpieces": 2
+    },
+    {
+      "key": "beacon",
+      "table_id": "sbeacon00001",
+      "name": "The Beacon \u2014 Gold Order Head Monastery & Watch Fort",
+      "origin_sphere": [
+        -236301.5,
+        -61063.6
+      ],
+      "lots": 55,
+      "boats": 0,
+      "stations": 4,
+      "setpieces": 4
+    },
+    {
+      "key": "march_west",
+      "table_id": "smarchw0001",
+      "name": "West Watch Fort \u2014 Western Scarp Bastion",
+      "origin_sphere": [
+        -241961.5,
+        -62276.7
+      ],
+      "lots": 23,
+      "boats": 0,
+      "stations": 3,
+      "setpieces": 4
+    },
+    {
+      "key": "march_south",
+      "table_id": "smarchs0001",
+      "name": "South Watch Fort \u2014 Gold March Road Fortress",
+      "origin_sphere": [
+        -237894.1,
+        -60355.0
+      ],
+      "lots": 4,
+      "boats": 0,
+      "stations": 4,
+      "setpieces": 4
+    }
+  ]
+}

@@ -134,6 +134,8 @@ func _ready() -> void:
 			jump_entry_id = "vehicle:inspector"
 		elif arg in ["--biomes", "--biome-testbed"]:
 			jump_entry_id = "biome:testbed"
+		elif arg == "--ys":
+			jump_entry_id = "native:ys"
 		elif arg in ["--demo", "--hub"]:
 			jump_demo = true
 	_build()

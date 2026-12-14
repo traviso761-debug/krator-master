@@ -104,7 +104,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -159,10 +159,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/greenstep/dist/greenstep.html": "434d55d0ce185cf94527f68c7ca37c7fbfd33b1ce074050dd5bf512e10382571"
+    "biomes/greenstep/dist/greenstep.html": "6599249f2c72847573b3ef0f9ec711bc05737bfefd04622049025538fa1358c3"
    },
    "outputs_raw": {
-    "biomes/greenstep/dist/greenstep.html": "434d55d0ce185cf94527f68c7ca37c7fbfd33b1ce074050dd5bf512e10382571"
+    "biomes/greenstep/dist/greenstep.html": "6599249f2c72847573b3ef0f9ec711bc05737bfefd04622049025538fa1358c3"
    }
   },
   "build.py --station cloudstep": {
@@ -258,7 +258,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -315,10 +315,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/greenstep/dist/greenstep-cloudstep.html": "f7326da09f491679c99eabf6a22d57b00b3be64bb6f061f36e789a00bbfdedab"
+    "biomes/greenstep/dist/greenstep-cloudstep.html": "6638bbba5b3d7e58e5c805efcf4187ffbf21aad1b4d0907b47cabdcf11253055"
    },
    "outputs_raw": {
-    "biomes/greenstep/dist/greenstep-cloudstep.html": "f7326da09f491679c99eabf6a22d57b00b3be64bb6f061f36e789a00bbfdedab"
+    "biomes/greenstep/dist/greenstep-cloudstep.html": "6638bbba5b3d7e58e5c805efcf4187ffbf21aad1b4d0907b47cabdcf11253055"
    }
   },
   "build.py --station gatestep": {
@@ -417,7 +417,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -472,10 +472,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/greenstep/dist/greenstep-gatestep.html": "f7a1439ba1145feda646c53436697ecbd12f7d2d0ab5c90441a859b9d121baa8"
+    "biomes/greenstep/dist/greenstep-gatestep.html": "e3d040eaf602cf9db25954366e31375b45504b6da6709ba4022172c8e04fde33"
    },
    "outputs_raw": {
-    "biomes/greenstep/dist/greenstep-gatestep.html": "f7a1439ba1145feda646c53436697ecbd12f7d2d0ab5c90441a859b9d121baa8"
+    "biomes/greenstep/dist/greenstep-gatestep.html": "e3d040eaf602cf9db25954366e31375b45504b6da6709ba4022172c8e04fde33"
    }
   },
   "build.py --station headvent": {
@@ -566,7 +566,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -624,10 +624,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/greenstep/dist/greenstep-headvent.html": "89b123327d727e6a9c8a6f73fff4a4aaac845ad70e1a4952313422fb5b0d185c"
+    "biomes/greenstep/dist/greenstep-headvent.html": "8e1c0d9e484e2ae158fb62430bdfc51c443ac236c0c1f12c372a0f7921d8c74e"
    },
    "outputs_raw": {
-    "biomes/greenstep/dist/greenstep-headvent.html": "89b123327d727e6a9c8a6f73fff4a4aaac845ad70e1a4952313422fb5b0d185c"
+    "biomes/greenstep/dist/greenstep-headvent.html": "8e1c0d9e484e2ae158fb62430bdfc51c443ac236c0c1f12c372a0f7921d8c74e"
    }
   },
   "build.py --station loamstep": {
@@ -729,7 +729,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -784,10 +784,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/greenstep/dist/greenstep-loamstep.html": "eeaeea44d1adb601aee51209b4edd74a7e94409937712722f6c9b4dac89af51d"
+    "biomes/greenstep/dist/greenstep-loamstep.html": "4ded9bf028da10af23781a5d56bc191f897bc54867aab64814aea5f1ce27326a"
    },
    "outputs_raw": {
-    "biomes/greenstep/dist/greenstep-loamstep.html": "eeaeea44d1adb601aee51209b4edd74a7e94409937712722f6c9b4dac89af51d"
+    "biomes/greenstep/dist/greenstep-loamstep.html": "4ded9bf028da10af23781a5d56bc191f897bc54867aab64814aea5f1ce27326a"
    }
   },
   "build.py --station rilleforge": {
@@ -888,7 +888,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -945,10 +945,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/greenstep/dist/greenstep-rilleforge.html": "c759572587fa560f7ab28d478e05c265f9ef4b509d4ce485f89e5310df19922e"
+    "biomes/greenstep/dist/greenstep-rilleforge.html": "e9086a40f895370ba8a4d5df6d324ceaadab85531aaec0d688a3c8e2a9d32afb"
    },
    "outputs_raw": {
-    "biomes/greenstep/dist/greenstep-rilleforge.html": "c759572587fa560f7ab28d478e05c265f9ef4b509d4ce485f89e5310df19922e"
+    "biomes/greenstep/dist/greenstep-rilleforge.html": "e9086a40f895370ba8a4d5df6d324ceaadab85531aaec0d688a3c8e2a9d32afb"
    }
   },
   "build.py --station tallwalls": {
@@ -1054,7 +1054,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -1109,10 +1109,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/greenstep/dist/greenstep.html": "434d55d0ce185cf94527f68c7ca37c7fbfd33b1ce074050dd5bf512e10382571"
+    "biomes/greenstep/dist/greenstep.html": "6599249f2c72847573b3ef0f9ec711bc05737bfefd04622049025538fa1358c3"
    },
    "outputs_raw": {
-    "biomes/greenstep/dist/greenstep.html": "434d55d0ce185cf94527f68c7ca37c7fbfd33b1ce074050dd5bf512e10382571"
+    "biomes/greenstep/dist/greenstep.html": "6599249f2c72847573b3ef0f9ec711bc05737bfefd04622049025538fa1358c3"
    }
   }
  }

@@ -365,20 +365,36 @@ function KCharFigure(body, sliders, load){
      by that mask, so the whites stay white */
   function irisTint(mat){
     var u = mat.userData.eyeTint = { value:new THREE.Color(1, 1, 1) };
-    // the gaze (look): each eye turned by eyeG about its own centre (eyeL, eyeR: the left one on +eyeAx's side), in
-    // the mesh's rest space before the skinning carries it with the head; identity leaves the eyes as the head has them
+    /* the gaze (look) and human blink (blinks): each eye turned by eyeG about its own centre (eyeL, eyeR: the left one on
+       +eyeAx's side), in the mesh's rest space before skinning; eyeBlink sweeps skin-toned upper/lower lids across the
+       un-gazed orbital vertical axis with a soft lash crease */
     var g = mat.userData.eyeGaze = { eyeG:{ value:new THREE.Matrix3() }, eyeL:{ value:new THREE.Vector3() },
-      eyeR:{ value:new THREE.Vector3() }, eyeAx:{ value:new THREE.Vector3(1, 0, 0) } };
+      eyeR:{ value:new THREE.Vector3() }, eyeAx:{ value:new THREE.Vector3(1, 0, 0) },
+      eyeBlink:{ value:0 }, lidTint:{ value:new THREE.Color(0.35, 0.24, 0.18) } };
     mat.onBeforeCompile = function(sh){
       sh.uniforms.eyeTint = u;
       Object.keys(g).forEach(function(k){ sh.uniforms[k] = g[k]; });
-      sh.vertexShader = 'uniform mat3 eyeG;\nuniform vec3 eyeL;\nuniform vec3 eyeR;\nuniform vec3 eyeAx;\n' + sh.vertexShader
+      sh.vertexShader = 'uniform mat3 eyeG;\nuniform vec3 eyeL;\nuniform vec3 eyeR;\nuniform vec3 eyeAx;\nvarying vec2 vEyeOrb;\n' + sh.vertexShader
         .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n\tobjectNormal = eyeG * objectNormal;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvec3 eyeC = dot( transformed - 0.5 * ( eyeL + eyeR ), eyeAx ) > 0.0 ? eyeL : eyeR;\n' +
-                 '\ttransformed = eyeG * ( transformed - eyeC ) + eyeC;');
-      sh.fragmentShader = 'uniform vec3 eyeTint;\n' + sh.fragmentShader.replace('#include <map_fragment>',
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n\tbool eyeIsL = dot( transformed - 0.5 * ( eyeL + eyeR ), eyeAx ) > 0.0;\n' +
+                 '\tvec3 eyeC = eyeIsL ? eyeL : eyeR;\n' +
+                 '\tvec3 eyeRel = transformed - eyeC;\n' +
+                 '\tvec3 eyeDir = eyeRel / max( length( eyeRel ), 1e-4 );\n' +
+                 '\tvEyeOrb = vec2( dot( eyeDir, eyeIsL ? -eyeAx : eyeAx ), eyeDir.y );\n' +
+                 '\ttransformed = eyeG * eyeRel + eyeC;');
+      sh.fragmentShader = 'uniform vec3 eyeTint;\nuniform float eyeBlink;\nuniform vec3 lidTint;\nvarying vec2 vEyeOrb;\n' + sh.fragmentShader.replace('#include <map_fragment>',
         '#ifdef USE_MAP\n\tvec4 texelColor = mapTexelToLinear( texture2D( map, vUv ) );\n' +
-        '\tdiffuseColor.rgb *= texelColor.rgb * mix( vec3( 1.0 ), eyeTint, texelColor.a );\n#endif');
+        '\tdiffuseColor.rgb *= texelColor.rgb * mix( vec3( 1.0 ), eyeTint, texelColor.a );\n#endif\n' +
+        '\tif( eyeBlink > 0.001 ){\n' +
+        '\t\tfloat arch = 0.08 * ( 1.0 - min( 1.0, vEyeOrb.x * vEyeOrb.x * 3.5 ) );\n' +
+        '\t\tfloat topE = mix( 0.52, -0.18, eyeBlink ) + arch * ( 1.0 - eyeBlink );\n' +
+        '\t\tfloat botE = mix( -0.50, -0.18, eyeBlink );\n' +
+        '\t\tfloat lidM = max( smoothstep( topE - 0.035, topE + 0.025, vEyeOrb.y ), smoothstep( botE + 0.035, botE - 0.025, vEyeOrb.y ) );\n' +
+        '\t\tif( lidM > 0.001 ){\n' +
+        '\t\t\tfloat lash = exp( -pow( ( vEyeOrb.y - topE ) / 0.032, 2.0 ) );\n' +
+        '\t\t\tvec3 lidC = lidTint * ( 0.78 + 0.22 * smoothstep( -0.2, 0.35, vEyeOrb.y ) ) * ( 1.0 - 0.58 * lash );\n' +
+        '\t\t\tdiffuseColor.rgb = mix( diffuseColor.rgb, lidC, lidM );\n' +
+        '\t\t}\n\t}');
     };
   }
 
@@ -1149,8 +1165,9 @@ function KCharFigure(body, sliders, load){
           var wd = worn.filter(function(m){ return m.digitigrade; })[0];
           if(!DG || !wd || DG.spec !== wd.digitigrade) digiSetup(wd);
           var hide = KCHAR.hidden(rec, kit), hideParts = KCHAR.hiddenParts(rec, kit), head = KCHAR.headOf(rec, kit);
-          /* a machine frame in place of the body (Hub 01's robot) has no mouth: the ball, teeth and tongue behind the lips go too */
-          self._noMouth = !!(mpfb && KCHAR.replacesBody(rec, kit));
+          /* a machine frame (Hub 01's robot) or a non-human head has no human mouth: the ball, teeth and tongue behind the lips go too */
+          self._beastHead = !!(mpfb && KCHAR.replacesHead(rec, kit));
+          self._noMouth = !!(mpfb && (KCHAR.replacesBody(rec, kit) || self._beastHead));
           var top = rec.armour && rec.armour.torso && kit.items && kit.items.filter(function(it){ return it.id === rec.armour.torso && (!mpfb || KCHAR.fits(it, rec, kit)); })[0];
           pushU.kcT.value = top && top.tucks ? TUCK : 0;
           // trousers (legs, not loose) under a loose top: the top's push clears them too (PAD_OVER more)
@@ -1248,7 +1265,20 @@ function KCharFigure(body, sliders, load){
             else if(role === 'skin') m.material.color.copy(tintOf(pat ? patternColours(rec, pat).skin : rec.skin || DEFAULT_SKIN, gain.skin));
             else if(role === 'hair') m.material.color.copy(tintOf(rec.hair_color || DEFAULT_HAIR, gain.hair));
             else if(role === 'coat') m.material.color.copy(tintOf(rec.hair_color || DEFAULT_HAIR, gain.coat || gain.hair));   // a therian's head (tools/heads.py)
-            else if(role === 'eye'){ m.material.color.set('#ffffff'); if(m.material.userData.eyeTint) m.material.userData.eyeTint.value.copy(tintOf(rec.eye_color || DEFAULT_EYE, gain.eye || 1)); }
+            else if(role === 'eye'){
+              m.material.color.set('#ffffff');
+              if(m.material.userData.eyeTint) m.material.userData.eyeTint.value.copy(tintOf(rec.eye_color || DEFAULT_EYE, gain.eye == null ? 1 : gain.eye));
+              var eg = m.material.userData.eyeGaze, ed = eyeData();
+              if(eg){
+                eg.lidTint.value.copy(tintOf(pat ? patternColours(rec, pat).skin : rec.skin || DEFAULT_SKIN, gain.skin)).multiplyScalar(0.56);
+                if(ed && byName.Head !== undefined && m.skeleton && m.skeleton.boneInverses[byName.Head]){
+                  lkM.copy(m.skeleton.boneInverses[byName.Head]).invert();
+                  lkE2.setFromMatrixPosition(lkM);
+                  eg.eyeL.value.fromArray(ed[0]).add(lkE2);
+                  eg.eyeR.value.fromArray(ed[1]).add(lkE2);
+                }
+              }
+            }
             else {
               var dye = rec.dye && (part.role === 'armour' ? rec.dye[part.slot] : (part.role === 'hair' || part.role === 'beard') ? rec.dye.hair : null);
               m.material.color.set(dye || '#ffffff');
@@ -4237,20 +4267,24 @@ function KCharFigure(body, sliders, load){
   }
   this.digiState = function(){ return DG; };
 
-  /* the jaw of an animal head (a mod with a jaw: tools/mods.py lizard_head, its lower jaw weighted to face_jaw, which
-     no clip moves): opened about its hinge (kit jaw.pivot, in Head's frame) by up to jaw.deg, for a share (hold) of
-     every period seconds, a breath taken with the mouth a little open; shut otherwise. self.jawOpen (0..1) holds it
-     open instead (the labs) */
+  /* the jaw of an animal head (a mod with a jaw: tools/mods.py lizard_head, frog_head, its lower jaw weighted to
+     face_jaw, which no clip moves): while talking it articulates syllables with talkOpen; otherwise it opens gently
+     for a breath once every period seconds. self.jawOpen (0..1) holds it open instead (the labs) */
   var JAW = null;
   this.jawOpen = null;
   function jaw(){
     var j = byName.face_jaw; if(j === undefined) return;
     var b = bones[j];
     if(!JAW){ if(b.userData.nh){ b.quaternion.fromArray(J[j].r); b.position.fromArray(self.pose.t[j]); b.userData.nh = false; } return; }
-    var ph = (nhT % JAW.period) / JAW.period, o = self.jawOpen != null ? self.jawOpen : (self.action && ph < JAW.hold ? Math.pow(Math.sin(Math.PI * ph / JAW.hold), 2) : 0);
-    tlQ.setFromAxisAngle(tlA.set(1, 0, 0), o * JAW.deg * Math.PI / 180);
+    var baseDeg = JAW.deg == null ? 6 : JAW.deg;
+    var talkDeg = JAW.talk_deg == null ? 14.5 : JAW.talk_deg;
+    var ph = (nhT % JAW.period) / JAW.period, o = 0;
+    if(self.jawOpen != null) o = self.jawOpen;
+    else if(self.talkOpen > 0.001) o = Math.min(1.4, self.talkOpen) * (talkDeg / baseDeg);
+    else if(self.action && ph < JAW.hold) o = Math.pow(Math.sin(Math.PI * ph / JAW.hold), 2);
+    tlQ.setFromAxisAngle(tlA.set(1, 0, 0), o * baseDeg * Math.PI / 180);
     b.quaternion.fromArray(J[j].r).multiply(tlQ);
-    // about the hinge: the joint's rest place, moved so the pivot stays put
+    /* about the hinge: the joint's rest place, moved so the pivot stays put */
     tlB.fromArray(JAW.pivot); tlC.copy(tlB).applyQuaternion(tlQ);
     b.position.fromArray(self.pose.t[j]).add(tlB.sub(tlC));
     b.userData.nh = true;
@@ -4293,44 +4327,65 @@ function KCharFigure(body, sliders, load){
      scrubbed clip, a held pose) kept last frame's turned bone and the passes turned it again, frame after frame */
   var clipQ = J.map(function(j){ return Q().fromArray(j.r); });
 
-  /* ---- blinks: a piece with a 'blink' morph target (a therian's lids, tools/heads.py) shuts it every few seconds,
-     a fifth of a second each (shut in 70 ms, held 30, open in 80), at intervals from the figure's own count (the same
-     every run). blink() starts one now; blinkHold (0 to 1) holds the lids there (a still shot) ---- */
-  var blinkAt = 2.0, blinkN = 0, blinkT = 0;
+  /* ---- blinks: drives glTF 'blink' morph targets on animal heads (therians, lizards, frogs) and the eye shader's
+     skin-toned lid sweep (eyeBlink) on human bodies (mpfb_male, mpfb_female, mpfb_giant). Blinks slightly more often
+     and at sentence breaks while speaking. blink() starts one now; blinkHold (0 to 1) holds the lids there ---- */
+  var blinkAt = 2.0, blinkN = 0, blinkT = 0, sayPlan = null, sayT = 0, sayStrength = 1.0;
   function blinkWeight(t){ return t < 0.07 ? t / 0.07 : t < 0.1 ? 1 : t < 0.18 ? 1 - (t - 0.1) / 0.08 : 0; }
   function blinks(dt){
-    blinkT += dt;
-    if(blinkT > blinkAt + 0.18){ blinkN++; blinkAt = blinkT + 2.5 + 3.5 * ((blinkN * 0.6180339887) % 1); }
+    var stepDt = dt == null ? 0 : dt;
+    blinkT += stepDt;
+    var speaking = self.talking || (sayPlan !== null && sayT < sayPlan.duration);
+    if(blinkT > blinkAt + 0.18){
+      blinkN++;
+      var baseIv = speaking ? 1.9 : 2.5, spanIv = speaking ? 2.5 : 3.5;
+      blinkAt = blinkT + baseIv + spanIv * ((blinkN * 0.6180339887) % 1);
+    }
     var b = self.blinkHold != null ? self.blinkHold : blinkT >= blinkAt ? blinkWeight(blinkT - blinkAt) : 0;
+    var usedMorph = false;
     Object.keys(live).forEach(function(k){
       var m = live[k], d = m.morphTargetDictionary;
-      if(d && d.blink !== undefined && m.visible) m.morphTargetInfluences[d.blink] = b;
+      if(d && d.blink !== undefined && m.visible){ m.morphTargetInfluences[d.blink] = b; usedMorph = true; }
+    });
+    Object.keys(live).forEach(function(k){
+      var m = live[k], eg = m.visible && m.material && m.material.userData && m.material.userData.eyeGaze;
+      if(eg) eg.eyeBlink.value = usedMorph ? 0 : b;
     });
   }
   this.blink = function(){ blinkAt = blinkT; };
 
-  /* ---- the mouth while talking (the twin of _talk_jaw in kchar_figure.gd): no voice to follow yet, so syllables at
-     about five a second, uneven, with a breath between phrases, each figure on its own count, and each syllable a vowel
-     of its own: the kit's talk shapes (expr:talk_open, _round, _wide: tools/bake_expressions.py) mixed per TALK_VOWELS
-     over the record's own weights, on the vertices they move only (the mesh's normals are left as they were). A clip
-     with talk (data/clips.json: its strength, a shout's wider) talks while it plays; self.talking is the host's switch,
-     talkHold (0 to 1) and talkVowel (0 open, 1 round, 2 wide) a still shot's fixed mouth. MakeHuman's body has no inside
-     to its mouth (the lips' surface turns in a centimetre and stops): a ball on the head behind the lips (faces mouth),
-     drawn from the inside only, is what shows through them, with the teeth and the tongue (mouthParts) ---- */
-  /* the shapes the mouth drives live: the three talk shapes, then the grin (only exprLive moves it) */
+  /* ---- the mouth, lips and brows while talking (the twin of _talk_jaw in kchar_figure.gd):
+     1. say(text, opts) speaks a line via KCHAR.speechPlan: timed open/round/wide vowels, partial dental constrictions
+        (f/v/s/t), full m/b/p lip closures, punctuation pauses, natural sentence-end blinks, and shuts cleanly when done.
+     2. talking = true or a clip with talk (data/clips.json) runs procedural syllables (~5/s) with m/b/p closures and
+        dental constrictions mixed in so lips visibly meet between phrases and words.
+     3. Works across human bodies with baked MakeHuman expr:talk_* shapes (mpfb_male, mpfb_female), Giants (mpfb_giant:
+        procedural 3-shape lip parting + rounding + widening over 3D teeth & mouthBag), lizard/frog jaws (face_jaw), and
+        therian snouts (coyote, cat, lion, rat, monkey, bird: glTF talk_open target or lower-mandible hinge) ---- */
   var TALK_SHAPES = ['expr:talk_open:positive', 'expr:talk_round:positive', 'expr:talk_wide:positive', 'expr:grin:positive'];
-  var TALK_VOWELS = [[0.55, 0, 0.15], [0.3, 0.75, 0], [0.3, 0, 0.8]];
-  var talkT = 0, talkSet = null, talkMix = [0, 0, 0], talkPh = ((KCharFigure._talkN = (KCharFigure._talkN || 0) + 1) * 0.618034 % 1) * 368.9, bag = null;
-  this.talking = false; this.talkOpen = 0; this.talkHold = null; this.talkVowel = null;
-  /* a host's expressions in motion (the Cosmetic Lab's Play): expression id (talk_open, talk_round, talk_wide, grin) to a
-     weight added over the record's and the syllable's, set each frame; null when none */
+  var TALK_VOWELS = [[0.58, 0, 0.14], [0.28, 0.78, 0], [0.26, 0, 0.82], [0.18, 0.12, 0.32], [0, 0.22, 0]];
+  var PROC_SEQ = [0, 3, 1, 4, 2, 0, 3, 1, 2, 4];
+  var talkT = 0, talkSet = null, browSet = null, talkMix = [0, 0, 0], browOpen = 0;
+  var talkPh = ((KCharFigure._talkN = ((KCharFigure._talkN == null ? 0 : KCharFigure._talkN) + 1)) * 0.618034 % 1) * 368.9, bag = null;
+  this.talking = false; this.talkOpen = 0; this.talkHold = null; this.talkVowel = null; this.browOpen = 0;
   this.exprLive = null;
+  this.say = function(text, opts){
+    var s = String(text == null ? '' : text).trim();
+    if(!s.length){ sayPlan = null; sayT = 0; return 0; }
+    sayPlan = KCHAR.speechPlan(s, opts);
+    sayT = 0;
+    sayStrength = opts && opts.strength != null ? opts.strength : 1.0;
+    return sayPlan.duration;
+  };
+  this.stopSay = function(){ sayPlan = null; sayT = 0; };
+  this.isSaying = function(){ return !!(sayPlan && sayT < sayPlan.duration); };
   function talkStrength(){
+    if(sayPlan && sayT < sayPlan.duration) return sayStrength;
     if(self.talking) return 1;
     var c = self.action && KCharFigure.clipData && KCharFigure.clipData[self.action.getClip().name];
     return c && c.talk ? c.talk : 0;
   }
-  function talkPut(mix){
+  function talkPut(mix, brw){
     (talkSet || []).forEach(function(e){
       var P = e.m.geometry.attributes.position.array, v = e.v, b = e.b;
       for(var k = 0; k < v.length; k++){
@@ -4340,30 +4395,134 @@ function KCharFigure(body, sliders, load){
       }
       e.m.geometry.attributes.position.needsUpdate = true;
     });
+    (browSet || []).forEach(function(e){
+      var P = e.m.geometry.attributes.position.array, v = e.v, b = e.b, d = e.d;
+      for(var k = 0; k < v.length; k++){
+        var i = 3 * v[k];
+        P[i] = b[3*k] + brw * d[3*k];
+        P[i+1] = b[3*k+1] + brw * d[3*k+1];
+        P[i+2] = b[3*k+2] + brw * d[3*k+2];
+      }
+      e.m.geometry.attributes.position.needsUpdate = true;
+    });
+    Object.keys(live).forEach(function(k){
+      var m = live[k], d = m.morphTargetDictionary;
+      if(d && d.talk_open !== undefined && m.visible) m.morphTargetInfluences[d.talk_open] = Math.min(1, self.talkOpen);
+    });
     teethFollow(mix);
   }
+  function sstep(a, b, x){ var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
   function talkSetup(){
     var T = kit.morph && kit.morph.targets ? TALK_SHAPES.map(function(n){ return kit.morph.targets.indexOf(n); }) : TALK_SHAPES.map(function(){ return -1; });
-    talkSet = [];
-    if(T[0] < 0) return;
-    Object.keys(live).forEach(function(key){
-      var m = live[key], M = m.userData.morph; if(!M || !m.visible) return;
-      var per = T.map(function(t){ return M.targets.filter(function(tg){ return tg.t === t; })[0] || null; });
-      if(!per.some(function(x){ return x; })) return;
-      /* the vertices any of the three moves, and each shape's delta on them */
-      var at = new Map(); per.forEach(function(tg){ if(tg) for(var k = 0; k < tg.v.length; k++) if(!at.has(tg.v[k])) at.set(tg.v[k], at.size); });
-      var v = new Int32Array(at.size), P = m.geometry.attributes.position.array, b = new Float32Array(3 * at.size);
-      at.forEach(function(j, vi){ v[j] = vi; b[3*j] = P[3*vi]; b[3*j+1] = P[3*vi+1]; b[3*j+2] = P[3*vi+2]; });
-      var d = per.map(function(tg){
-        if(!tg) return null;
-        var o = new Float32Array(3 * at.size);
-        for(var k = 0; k < tg.v.length; k++){ var j = at.get(tg.v[k]); o[3*j] += tg.d[3*k]; o[3*j+1] += tg.d[3*k+1]; o[3*j+2] += tg.d[3*k+2]; }
-        return o;
+    talkSet = []; browSet = [];
+    if(T[0] >= 0 && !self._beastHead){
+      Object.keys(live).forEach(function(key){
+        var m = live[key], M = m.userData.morph; if(!M || !m.visible) return;
+        var per = T.map(function(t){ return M.targets.filter(function(tg){ return tg.t === t; })[0] || null; });
+        if(!per.some(function(x){ return x; })) return;
+        var at = new Map(); per.forEach(function(tg){ if(tg) for(var k = 0; k < tg.v.length; k++) if(!at.has(tg.v[k])) at.set(tg.v[k], at.size); });
+        var v = new Int32Array(at.size), P = m.geometry.attributes.position.array, b = new Float32Array(3 * at.size);
+        at.forEach(function(j, vi){ v[j] = vi; b[3*j] = P[3*vi]; b[3*j+1] = P[3*vi+1]; b[3*j+2] = P[3*vi+2]; });
+        var d = per.map(function(tg){
+          if(!tg) return null;
+          var o = new Float32Array(3 * at.size);
+          for(var k = 0; k < tg.v.length; k++){ var j = at.get(tg.v[k]); o[3*j] += tg.d[3*k]; o[3*j+1] += tg.d[3*k+1]; o[3*j+2] += tg.d[3*k+2]; }
+          return o;
+        });
+        talkSet.push({ m:m, v:v, b:b, d:d });
       });
-      talkSet.push({ m:m, v:v, b:b, d:d });
-    });
+    } else if(!self._noMouth && byName.Head !== undefined){
+      /* Giant / unbaked human body fallback: procedural lip-parting, rounding & widening around faces.teeth.lip */
+      var F = KCharFigure.faces || {}, fc = F[kit.body] || F.mpfb_male || {}, th = fc.teeth;
+      if(th && th.lip){
+        Object.keys(live).forEach(function(key){
+          var m = live[key]; if(!m.visible || !m.skeleton || !m.skeleton.boneInverses[byName.Head]) return;
+          var isSkin = m.userData.srcMaterial === kit.base_material, isBeard = m.userData.part && m.userData.part.slot === 'beard';
+          if(!isSkin && !isBeard) return;
+          lkM.copy(m.skeleton.boneInverses[byName.Head]).invert();
+          var hp = V().setFromMatrixPosition(lkM), lx = hp.x + th.lip[0], ly = hp.y + th.lip[1], lz = hp.z + th.lip[2];
+          var P = m.geometry.attributes.position.array, cnt = P.length / 3, idx = [];
+          for(var vi = 0; vi < cnt; vi++){
+            var dx = P[3*vi] - lx, dy = P[3*vi+1] - ly, dz = P[3*vi+2] - lz;
+            if(Math.abs(dx) < 0.068 && dy > -0.115 && dy < 0.032 && dz > -0.095) idx.push(vi);
+          }
+          if(!idx.length) return;
+          var v = new Int32Array(idx.length), b = new Float32Array(3 * idx.length);
+          var d0 = new Float32Array(3 * idx.length), d1 = new Float32Array(3 * idx.length), d2 = new Float32Array(3 * idx.length), d3 = new Float32Array(3 * idx.length);
+          for(var j = 0; j < idx.length; j++){
+            var i0 = idx[j]; v[j] = i0;
+            var px = P[3*i0], py = P[3*i0+1], pz = P[3*i0+2];
+            b[3*j] = px; b[3*j+1] = py; b[3*j+2] = pz;
+            var rx = px - lx, ry = py - ly, rz = pz - lz, ax = Math.abs(rx);
+            var fwd = sstep(-0.085, -0.025, rz);
+            var corner = 1 - sstep(0.018, 0.030, ax) * sstep(-0.012, 0.004, ry);
+            var lowW = (ry < -0.0003 ? 1 : 0) * sstep(-0.11, -0.055, ry) * (1 - sstep(0.035, 0.066, ax)) * fwd * corner;
+            var upW = (ry >= 0.0003 ? 1 : 0) * (1 - sstep(0.008, 0.024, ry)) * (1 - sstep(0.014, 0.028, ax)) * sstep(-0.024, -0.004, rz);
+            d0[3*j+1] = -0.026 * lowW + 0.0035 * upW;
+            d0[3*j+2] = -0.0075 * lowW;
+            var lipW = (1 - sstep(0.012, 0.028, Math.abs(ry))) * (1 - sstep(0.022, 0.038, ax)) * sstep(-0.030, -0.006, rz);
+            d1[3*j] = -0.30 * rx * lipW;
+            d1[3*j+2] = 0.0055 * lipW;
+            var wideW = (1 - sstep(0.010, 0.026, Math.abs(ry))) * sstep(0.006, 0.018, ax) * (1 - sstep(0.028, 0.044, ax)) * sstep(-0.035, -0.008, rz);
+            var sg = rx >= 0 ? 1 : -1;
+            d2[3*j] = 0.0075 * sg * wideW; d2[3*j+1] = 0.0015 * wideW; d2[3*j+2] = -0.0025 * wideW;
+            d3[3*j] = 0.0065 * sg * wideW; d3[3*j+1] = 0.0055 * wideW; d3[3*j+2] = -0.0020 * wideW;
+          }
+          talkSet.push({ m:m, v:v, b:b, d:[d0, d1, d2, d3] });
+        });
+      }
+    } else if(self._beastHead && !JAW && byName.Head !== undefined){
+      /* Therian snout fallback (coyote, cat, lion, rat, monkey, bird) when glTF lacks talk_open and face_jaw */
+      var hasMorphJaw = Object.keys(live).some(function(k){ var m = live[k]; return m.visible && m.morphTargetDictionary && m.morphTargetDictionary.talk_open !== undefined; });
+      if(!hasMorphJaw){
+        Object.keys(live).forEach(function(key){
+          var m = live[key]; if(!m.visible || !m.skeleton || !m.skeleton.boneInverses[byName.Head]) return;
+          var pt = m.userData.part;
+          if(!pt || (pt.role !== 'mod' && pt.slot !== 'head')) return;
+          var sm = String(m.userData.srcMaterial == null ? '' : m.userData.srcMaterial).toLowerCase();
+          if(sm.indexOf('eye') >= 0 || sm.indexOf('lid') >= 0 || sm.indexOf('nose') >= 0 || sm.indexOf('ear') >= 0) return;
+          lkM.copy(m.skeleton.boneInverses[byName.Head]).invert();
+          var hp = V().setFromMatrixPosition(lkM), pivY = hp.y + 0.045, pivZ = hp.z + 0.055;
+          var P = m.geometry.attributes.position.array, cnt = P.length / 3, idx = [];
+          for(var vi = 0; vi < cnt; vi++){
+            var ry = P[3*vi+1] - pivY, rz = P[3*vi+2] - pivZ;
+            if(ry < 0.008 && ry > -0.095 && rz > -0.015) idx.push(vi);
+          }
+          if(!idx.length) return;
+          var v = new Int32Array(idx.length), b = new Float32Array(3 * idx.length), d0 = new Float32Array(3 * idx.length);
+          for(var j = 0; j < idx.length; j++){
+            var i0 = idx[j]; v[j] = i0;
+            var px = P[3*i0], py = P[3*i0+1], pz = P[3*i0+2];
+            b[3*j] = px; b[3*j+1] = py; b[3*j+2] = pz;
+            var dy = py - pivY, dz = pz - pivZ;
+            var w = sstep(0.006, -0.022, dy) * sstep(-0.01, 0.045, dz) * sstep(-0.092, -0.055, dy);
+            var ang = 0.24 * w, ca = Math.cos(ang), sa = Math.sin(ang);
+            d0[3*j+1] = dy * (ca - 1) - dz * sa;
+            d0[3*j+2] = dy * sa + dz * (ca - 1);
+          }
+          talkSet.push({ m:m, v:v, b:b, d:[d0, null, null, null] });
+        });
+      }
+    }
+    if(!self._noMouth){
+      Object.keys(live).forEach(function(key){
+        var m = live[key]; if(!m.visible) return;
+        var sm = String(m.userData.srcMaterial == null ? '' : m.userData.srcMaterial).toLowerCase();
+        if(sm.indexOf('eyebrow') < 0) return;
+        var P = m.geometry.attributes.position.array, cnt = P.length / 3;
+        var v = new Int32Array(cnt), b = new Float32Array(P.length), d = new Float32Array(P.length);
+        for(var k = 0; k < cnt; k++){
+          v[k] = k; b[3*k] = P[3*k]; b[3*k+1] = P[3*k+1]; b[3*k+2] = P[3*k+2];
+          d[3*k+1] = 0.0038; d[3*k+2] = 0.0006;
+        }
+        browSet.push({ m:m, v:v, b:b, d:d });
+      });
+    }
   }
-  function talkReset(){ if(talkSet){ talkPut([0, 0, 0, 0]); talkSet = null; } self.talkOpen = 0; }
+  function talkReset(){
+    if(talkSet || browSet){ talkPut([0, 0, 0, 0], 0); talkSet = null; browSet = null; }
+    self.talkOpen = 0; self.browOpen = 0; browOpen = 0;
+  }
   /* the teeth, the gums and the tongue (the twin of _mouth_parts in kchar_figure.gd), in the lips' frame (x left, y up,
      z forward from where the lips meet at their front): five teeth a side on an arch (half an ellipse, 2.4 cm across and
      2.6 cm deep), the uppers' fronts 12.5 mm behind the lips, their edges 1.2 mm over the lips' line (hidden while the
@@ -4439,10 +4598,10 @@ function KCharFigure(body, sliders, load){
     }
   }
   function mouthBag(){
-    var F = KCharFigure.faces || {}, o = (F[kit.body] || {}).mouth;
+    var F = KCharFigure.faces || {}, fc = F[kit.body] || F.mpfb_male || {}, o = fc.mouth;
     if(bag !== null) return;
     bag = false;
-    if(!o || byName.Head === undefined || kit.style !== 'mpfb' || !kit.morph || kit.morph.targets.indexOf(TALK_SHAPES[0]) < 0) return;
+    if(!o || byName.Head === undefined || kit.style !== 'mpfb' || !kit.morph) return;
     if(!KCharFigure._bagGeo){
       var g = new THREE.SphereGeometry(1, 16, 8), p = g.attributes.position, col = new Float32Array(3 * p.count);
       for(var i = 0; i < p.count; i++){
@@ -4464,7 +4623,7 @@ function KCharFigure(body, sliders, load){
     bag.scale.set(0.031, 0.024, 0.032);
     fr.add(bag);
     /* the teeth and the tongue (faces teeth): the upper set fixed to the head, the lower with the jaw */
-    var th = (F[kit.body] || {}).teeth;
+    var th = fc.teeth;
     if(!th) return;
     teethJaw = th.jaw; teethLip = V().fromArray(th.lip);
     mouthParts().forEach(function(gm, k){
@@ -4476,27 +4635,53 @@ function KCharFigure(body, sliders, load){
     });
   }
   function talk(dt){
+    var stepDt = dt == null ? 0 : dt;
     mouthBag();
     if(bag && bag.parent) bag.parent.visible = !self._noMouth;
+    var sample = null;
+    if(sayPlan){
+      sayT += stepDt;
+      if(sayT >= sayPlan.duration){ sayPlan = null; sayT = 0; }
+      else {
+        sample = KCHAR.speechSample(sayPlan, sayT);
+        if(sample.blink && blinkT > blinkAt + 0.25 && (blinkAt - blinkT) > 0.45) blinkAt = blinkT;
+      }
+    }
     var str = talkStrength();
     var xl = self.exprLive;
-    if(str <= 0 && self.talkHold == null && self.talkOpen <= 0.001 && !xl){ if(talkSet) talkReset(); return; }
-    talkT += dt || 0;
-    var want = 0;
-    if(self.talkHold != null) want = self.talkHold;
-    else if(str > 0){
+    if(str <= 0 && self.talkHold == null && self.talkOpen <= 0.001 && browOpen <= 0.001 && !xl){
+      if(talkSet || browSet) talkReset();
+      return;
+    }
+    talkT += stepDt;
+    var want = 0, wantBrow = xl && xl.brow_up != null ? +xl.brow_up : 0, v = 0;
+    if(self.talkHold != null){
+      want = self.talkHold;
+      v = self.talkVowel == null ? 0 : self.talkVowel;
+    } else if(sample && sample.active){
+      want = Math.min(1.6, Math.max(0, sample.open * str));
+      v = self.talkVowel == null ? sample.vowel : self.talkVowel;
+      wantBrow = Math.max(wantBrow, sample.brow * Math.min(1.2, str));
+    } else if(str > 0){
+      var n = Math.floor((talkT * 31 + talkPh) / (2 * Math.PI));
+      v = self.talkVowel == null ? PROC_SEQ[Math.floor((((n * 3 + talkPh * 2) % 10) + 10) % 10)] : self.talkVowel;
       var syl = Math.max(0, Math.sin(talkT * 31 + talkPh)) * (0.55 + 0.45 * Math.sin(talkT * 7.3 + talkPh * 1.7));
       var phrase = THREE.MathUtils.smoothstep(Math.sin(talkT * 1.25 + talkPh * 0.6) + 0.35 * Math.sin(talkT * 0.53 + talkPh), -0.35, 0.05);
-      want = Math.min(1.6, Math.max(0, syl * phrase * str));
+      var consScale = v === 4 ? 0 : (v === 3 ? 0.36 : 1.0);
+      want = Math.min(1.6, Math.max(0, syl * phrase * str * consScale));
+      if(phrase > 0.7 && syl > 0.72) wantBrow = Math.max(wantBrow, 0.30 * Math.min(1.0, str));
     }
-    self.talkOpen = self.talkHold != null ? want : self.talkOpen + (want - self.talkOpen) * Math.min(1, (dt || 0) * 22);
+    var kOpen = v === 4 ? 32 : 24;
+    self.talkOpen = self.talkHold != null ? want : self.talkOpen + (want - self.talkOpen) * Math.min(1, stepDt * kOpen);
+    browOpen = self.talkHold != null ? wantBrow : browOpen + (wantBrow - browOpen) * Math.min(1, stepDt * 10);
+    self.browOpen = browOpen;
     if(!talkSet) talkSetup();
-    if(!talkSet.length) return;
-    var n = Math.floor((talkT * 31 + talkPh) / (2 * Math.PI));
-    var v = self.talkVowel != null ? self.talkVowel : [0, 0, 1, 0, 2, 0, 1, 2][Math.floor((((n * 5 + talkPh * 3) % 8) + 8) % 8)];
-    var tg = TALK_VOWELS[Math.max(0, Math.min(2, v))], a = self.talkHold != null ? 1 : Math.min(1, (dt || 0) * 18);
+    var tg = TALK_VOWELS[Math.max(0, Math.min(4, v))], a = self.talkHold != null ? 1 : Math.min(1, stepDt * 20);
     for(var k = 0; k < 3; k++) talkMix[k] += (tg[k] - talkMix[k]) * a;
-    talkPut(TALK_SHAPES.map(function(n, k){ return (k < 3 ? talkMix[k] * self.talkOpen : 0) + (xl && +xl[n.split(':')[1]] || 0); }));
+    talkPut(TALK_SHAPES.map(function(nm, k){
+      var ek = nm.split(':')[1], lv = xl && xl[ek] != null ? +xl[ek] : 0;
+      return (k < 3 ? talkMix[k] * self.talkOpen : 0) + lv;
+    }), browOpen);
   }
 
   /* ---- contact: a strike's or a throw's moment of touch (data/clips.json contact: [[t, end, target], ...] in clip
@@ -4527,6 +4712,64 @@ function KCharFigure(body, sliders, load){
     self.hips.position.y += self.pose.lift;
     hipsMorph();
     afterClip(dt);
+  };
+
+  this.saccadesOn = false;
+  this.blinkOn = true;
+  this.blinkOpen = 0.0;
+  this.saccadeEyes = [0.0, 0.0];
+
+  var RAGDOLL_SPECS = [
+    { bone:'Hips', child:'Spine1', kind:'cone', mass:14.0, rFb:0.125 },
+    { bone:'Spine1', child:'Neck', kind:'cone', mass:16.0, rFb:0.132 },
+    { bone:'Head', child:'', kind:'cone', mass:4.8, rFb:0.096, lenFb:0.21 },
+    { bone:'LeftArm', child:'LeftForeArm', kind:'cone', mass:3.2, rFb:0.052 },
+    { bone:'RightArm', child:'RightForeArm', kind:'cone', mass:3.2, rFb:0.052 },
+    { bone:'LeftForeArm', child:'LeftHand', kind:'hinge', mass:2.1, rFb:0.042 },
+    { bone:'RightForeArm', child:'RightHand', kind:'hinge', mass:2.1, rFb:0.042 },
+    { bone:'LeftHand', child:'LeftHandMiddle1', kind:'cone', mass:0.8, rFb:0.036 },
+    { bone:'RightHand', child:'RightHandMiddle1', kind:'cone', mass:0.8, rFb:0.036 },
+    { bone:'LeftUpLeg', child:'LeftLeg', kind:'cone', mass:8.5, rFb:0.076 },
+    { bone:'RightUpLeg', child:'RightLeg', kind:'cone', mass:8.5, rFb:0.076 },
+    { bone:'LeftLeg', child:'LeftFoot', kind:'hinge', mass:5.2, rFb:0.056 },
+    { bone:'RightLeg', child:'RightFoot', kind:'hinge', mass:5.2, rFb:0.056 },
+    { bone:'LeftFoot', child:'LeftToeBase', kind:'cone', mass:1.4, rFb:0.044 },
+    { bone:'RightFoot', child:'RightToeBase', kind:'cone', mass:1.4, rFb:0.044 }
+  ];
+  var SPRING_LEG_SPECS = [
+    { bone:'LeftUpLeg', child:'RightUpLeg', rFb:0.076, inflate:0.008 },
+    { bone:'LeftUpLeg', child:'LeftLeg', rFb:0.082, inflate:0.014 },
+    { bone:'RightUpLeg', child:'RightLeg', rFb:0.082, inflate:0.014 },
+    { bone:'LeftLeg', child:'LeftFoot', rFb:0.060, inflate:0.012 },
+    { bone:'RightLeg', child:'RightFoot', rFb:0.060, inflate:0.012 }
+  ];
+
+  this.describeRagdollCapsules = function(){
+    var out = [], va = new THREE.Vector3(), vb = new THREE.Vector3();
+    for(var s = 0; s < RAGDOLL_SPECS.length; s++){
+      var sp = RAGDOLL_SPECS[s], bi = byName[sp.bone];
+      if(bi === undefined) continue;
+      bones[bi].getWorldPosition(va);
+      var ci = sp.child ? byName[sp.child] : undefined;
+      if(ci !== undefined) bones[ci].getWorldPosition(vb);
+      else vb.set(va.x, va.y + (sp.lenFb == null ? 0.16 : sp.lenFb), va.z);
+      var r = sp.rFb, segLen = Math.max(va.distanceTo(vb), r * 2.05);
+      out.push({ bone:sp.bone, boneIdx:bi, a:[va.x, va.y, va.z], b:[vb.x, vb.y, vb.z], radius:r, height:segLen, kind:sp.kind, mass:sp.mass });
+    }
+    return out;
+  };
+
+  this.describeSpringClothColliders = function(){
+    var out = [], va = new THREE.Vector3(), vb = new THREE.Vector3();
+    for(var s = 0; s < SPRING_LEG_SPECS.length; s++){
+      var sp = SPRING_LEG_SPECS[s], bi = byName[sp.bone], ci = byName[sp.child];
+      if(bi === undefined || ci === undefined) continue;
+      bones[bi].getWorldPosition(va);
+      bones[ci].getWorldPosition(vb);
+      var r = sp.rFb + sp.inflate, segH = Math.max(va.distanceTo(vb) + 2.0 * r, r * 2.2);
+      out.push({ bone:sp.bone, child:sp.child, a:[va.x, va.y, va.z], b:[vb.x, vb.y, vb.z], radius:r, height:segH });
+    }
+    return out;
   };
 
   this.headWorld = function(v){ return self.headBone.getWorldPosition(v); };

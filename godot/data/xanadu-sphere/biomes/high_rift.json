@@ -1,0 +1,77 @@
+{
+ "biome": "High Rift",
+ "frame": "the sphere frame: drawn metres east and south of px 960,1540 (region scene_to_sphere)",
+ "box": [
+  -193568.0,
+  -59136.0,
+  -154256.0,
+  -43216.0
+ ],
+ "cell": 16.0,
+ "n": [
+  2457,
+  995
+ ],
+ "scale": 16.0,
+ "encoding": "L8: 128 + signed distance / scale (negative inside), clamped",
+ "inside_cells": 865891,
+ "neighbours": {
+  "(none)": 1161,
+  "Ricochet Peaks": 221,
+  "Oidong Valley": 99,
+  "Siphon Pits": 42
+ },
+ "stations": {
+  "valley": {
+   "px": [
+    1358,
+    1661
+   ],
+   "drawn": [
+    -184129.7,
+    -50627.7
+   ]
+  },
+  "mirror": {
+   "px": [
+    1430,
+    1630
+   ],
+   "drawn": [
+    -176873.8,
+    -53935.5
+   ]
+  },
+  "wedge": {
+   "px": [
+    1457,
+    1660
+   ],
+   "drawn": [
+    -174195.8,
+    -50845.0
+   ]
+  },
+  "coulee": {
+   "px": [
+    1452,
+    1684
+   ],
+   "drawn": [
+    -174722.3,
+    -48351.5
+   ]
+  },
+  "gjar": {
+   "px": [
+    1572,
+    1643
+   ],
+   "drawn": [
+    -162660.9,
+    -52696.5
+   ]
+  }
+ },
+ "tool": "openworld/xanadu-sphere/tools/bake_biome_mask.py"
+}

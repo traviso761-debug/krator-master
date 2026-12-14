@@ -1,0 +1,55 @@
+{
+  "biome": "riftrim",
+  "station": "ice",
+  "page": "biomes/riftrim/dist/riftrim-ice.html",
+  "box": [
+    856,
+    88,
+    1416,
+    648
+  ],
+  "hero_view": {
+    "name": "The cold lake",
+    "pos": [
+      1252.5,
+      4615.62,
+      400
+    ],
+    "target": [
+      994.9,
+      4517,
+      333.6
+    ],
+    "agl": 6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The cold lake",
+      "pos": [
+        1252.5,
+        4615.62,
+        400
+      ],
+      "target": [
+        -300,
+        4517,
+        0
+      ],
+      "agl": 6,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 21,
+    "instances": 2786,
+    "buckets": 1,
+    "triangles": 144,
+    "materials": 20,
+    "textures": 16,
+    "records": 28,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-10"
+}

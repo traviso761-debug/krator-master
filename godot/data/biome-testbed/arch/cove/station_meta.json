@@ -1,0 +1,60 @@
+{
+  "biome": "arch",
+  "station": "cove",
+  "source": "biomes/arch/PLAN.md (Godot-native NW ultramafic serpentinite dome, lavaka nickel-laterite barrens, Nernst proton-gradient curtain & 14.3 m macrotidal Arcoforte Cove)",
+  "synthetic": "arch_cove",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Fleet-Born Sanctuary Cove \u2014 +76 m Arcoforte Spur, 14.3 m Macrotide, Lost-City Stacks & Travertine Draperies",
+    "pos": [
+      -58.0,
+      6.9,
+      38.0
+    ],
+    "target": [
+      34.0,
+      2.4,
+      -16.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Fleet-Born Sanctuary Cove \u2014 +76 m Arcoforte Spur, 14.3 m Macrotide, Lost-City Stacks & Travertine Draperies",
+      "pos": [
+        -58.0,
+        6.9,
+        38.0
+      ],
+      "target": [
+        34.0,
+        2.4,
+        -16.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Shore-Kin Paktong-Foundry & Byssus-Court Harbour Bench Village Above Moored Twin-Hull Arks",
+      "pos": [
+        -36.0,
+        6.6,
+        22.0
+      ],
+      "target": [
+        -82.0,
+        16.3,
+        -6.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

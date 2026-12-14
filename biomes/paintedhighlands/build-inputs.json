@@ -101,7 +101,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -162,10 +162,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/paintedhighlands/dist/paintedhighlands.html": "631d5daf4a8e499d1c364b6d6c2618e55949322d581bfddf9e2733b2d0e597a7"
+    "biomes/paintedhighlands/dist/paintedhighlands.html": "59de20af1bd61b3d6bab30d9687380b0fd310f4c0164bf5759a5abf942a0e7ba"
    },
    "outputs_raw": {
-    "biomes/paintedhighlands/dist/paintedhighlands.html": "631d5daf4a8e499d1c364b6d6c2618e55949322d581bfddf9e2733b2d0e597a7"
+    "biomes/paintedhighlands/dist/paintedhighlands.html": "59de20af1bd61b3d6bab30d9687380b0fd310f4c0164bf5759a5abf942a0e7ba"
    }
   },
   "build.py --station bloom": {
@@ -269,7 +269,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -331,10 +331,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/paintedhighlands/dist/paintedhighlands-bloom.html": "7866776dfdf5dde9fb57bd195551c0aa3f93a830123567bdb9571941a139bf10"
+    "biomes/paintedhighlands/dist/paintedhighlands-bloom.html": "f8f24f3150da0306216c06531486983fad15c6363133897451b5671e7f9c73a9"
    },
    "outputs_raw": {
-    "biomes/paintedhighlands/dist/paintedhighlands-bloom.html": "7866776dfdf5dde9fb57bd195551c0aa3f93a830123567bdb9571941a139bf10"
+    "biomes/paintedhighlands/dist/paintedhighlands-bloom.html": "f8f24f3150da0306216c06531486983fad15c6363133897451b5671e7f9c73a9"
    }
   },
   "build.py --station canyon": {
@@ -438,7 +438,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -500,10 +500,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/paintedhighlands/dist/paintedhighlands-canyon.html": "2e2a933e01b6dd103fe6ab22d65f3c9d598949fa4cc2f39eb93d243c15f70d63"
+    "biomes/paintedhighlands/dist/paintedhighlands-canyon.html": "78328fc30130c35607eef4b37e30bbcc9dd8b599d3b755d636a72a41bd33f49c"
    },
    "outputs_raw": {
-    "biomes/paintedhighlands/dist/paintedhighlands-canyon.html": "2e2a933e01b6dd103fe6ab22d65f3c9d598949fa4cc2f39eb93d243c15f70d63"
+    "biomes/paintedhighlands/dist/paintedhighlands-canyon.html": "78328fc30130c35607eef4b37e30bbcc9dd8b599d3b755d636a72a41bd33f49c"
    }
   },
   "build.py --station cliff": {
@@ -607,7 +607,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -669,10 +669,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/paintedhighlands/dist/paintedhighlands-cliff.html": "bfbb697061a221c94ef4001d199ca8efbe55d9e311fc5c911c6115b24358d460"
+    "biomes/paintedhighlands/dist/paintedhighlands-cliff.html": "e392239af796a6d71cb9c2ecd83525e1037e6b5d6d63598816ef6b11f522f90c"
    },
    "outputs_raw": {
-    "biomes/paintedhighlands/dist/paintedhighlands-cliff.html": "bfbb697061a221c94ef4001d199ca8efbe55d9e311fc5c911c6115b24358d460"
+    "biomes/paintedhighlands/dist/paintedhighlands-cliff.html": "e392239af796a6d71cb9c2ecd83525e1037e6b5d6d63598816ef6b11f522f90c"
    }
   }
  }

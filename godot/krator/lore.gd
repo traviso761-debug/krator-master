@@ -17,10 +17,10 @@ static var _loaded := false
 const PLACE_BLURBS := {
 	"deep-ward": {
 		"id": "deep-ward",
-		"title": "Deep-Ward (qDīp-cWād)",
+		"title": "Deep-Ward (!Dīp-!Wād)",
 		"category": "cities",
 		"aliases": ["deep-ward", "deep-ward (qdīp-cwād)", "qdīp-cwād", "deep-ward anchorage"],
-		"text": "Deep-Ward (qDīp-cWād, px 148,492) is the sheltered home storm roadstead of the Fleet-Born (cFlīt-qBōn) in the Drownlands: two thousand pelagic dive-nomads living aboard coupled three-hull Ark-Wards moored behind a +125.4 m serpentinite refuge skerry beside an -85 m Lost-City brucite fault trench. With zero land cottages and a 1.88 m diurnal tide unable to careen deep hulls, crews smelt silvery paktong offshore, dive caustic vents for frost-coral, and warp out over the deep trench within four minutes when 260 Hz hydrophones catch an approaching Ghost Tsunami.",
+		"text": "Deep-Ward (!Dīp-!Wād, px 148,492) is the sheltered home storm roadstead of the Fleet-Born (!Flīt-!Bōn) in the Drownlands: two thousand pelagic dive-nomads living aboard coupled three-hull Ark-Wards moored behind a +125.4 m serpentinite refuge skerry beside an -85 m Lost-City brucite fault trench. With zero land cottages and a 1.88 m diurnal tide unable to careen deep hulls, crews smelt silvery paktong offshore, dive caustic vents for frost-coral, and warp out over the deep trench within four minutes when 260 Hz hydrophones catch an approaching Ghost Tsunami.",
 	},
 }
 

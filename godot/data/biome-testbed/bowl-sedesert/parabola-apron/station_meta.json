@@ -1,0 +1,85 @@
+{
+  "biome": "bowl-sedesert",
+  "station": "parabola-apron",
+  "page": "biomes/sedesert/dist/sedesert-steppe.html",
+  "box": [
+    -820,
+    -468,
+    -300,
+    52
+  ],
+  "hero_view": {
+    "name": "A balanced tor",
+    "pos": [
+      -673.16,
+      715.27,
+      -263.64
+    ],
+    "target": [
+      -705.21,
+      718.19,
+      -287.68
+    ],
+    "agl": 3.39,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "A balanced tor",
+      "pos": [
+        -673.16,
+        715.27,
+        -263.64
+      ],
+      "target": [
+        -705.21,
+        718.19,
+        -287.68
+      ],
+      "agl": 3.39,
+      "wet": false
+    },
+    {
+      "name": "Honeycomb in the granite",
+      "pos": [
+        -689.18,
+        713.3,
+        -275.66
+      ],
+      "target": [
+        -705.21,
+        714.54,
+        -287.68
+      ],
+      "agl": 1.7,
+      "wet": false
+    },
+    {
+      "name": "A gnamma pool",
+      "pos": [
+        -717.02,
+        711.61,
+        -298.25
+      ],
+      "target": [
+        -730.12,
+        706.86,
+        -309.33
+      ],
+      "agl": 1.7,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 25,
+    "instances": 10782,
+    "buckets": 7,
+    "triangles": 183349,
+    "materials": 29,
+    "textures": 20,
+    "records": 93,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

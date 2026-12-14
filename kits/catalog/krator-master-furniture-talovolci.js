@@ -345,18 +345,48 @@ FURN({
   rooms: ['hall', 'shrine', 'court', 'temple', 'garden'], anchor: 'floor', clearance: { front: 0.9 },
   materials: ['stone', 'timber', 'gold', 'bronze'], w: 0.8, d: 0.7, h: 2.6, variants: 1,
   build: function (F) {
-    F.box(0, 0, 0, 0.8, 0.3, 0.7, 0, F.col('stone'), 'stone');
-    F.cyl(0, 0.3, 0, 0.24, 1.6, 0, F.col('oak'), 'wood');                                                 /* the trunk, cut to a body */
-    for (const sx of [-1, 1]) F.box(sx * 0.15, 1.2, 0.17, 0.08, 0.6, 0.1, 0.0, F.col('oakDark'), 'wood');  /* arms carved flat to the body */
-    TALOVOLCI_FX.spiral(F, 0, 1.2, 0.243, 0.12, 2.2, 0.012, F.col('oakDark'), 'wood', 'z');
-    F.ell(0, 2.15, 0, 0.21, 0.26, 0.2, 0, F.col('oak'), 'wood');                                         /* the head */
-    for (const sx of [-1, 1]) F.ball(sx * 0.07, 2.2, 0.18, 0.035, F.col('oakDark'), 'wood');             /* the great eyes */
-    F.box(0, 2.0, 0.19, 0.12, 0.02, 0.02, 0, F.col('oakDark'), 'wood');
-    F.ell(0, 2.42, -0.02, 0.18, 0.08, 0.17, 0, F.col('oakDark'), 'wood');                                /* the hair, swept back */
-    const torc = []; for (let i = 0; i <= 20; i++) { const a = Math.PI * 0.62 + i * (F.TAU - Math.PI * 0.24) / 20; torc.push([Math.cos(a) * 0.2, 1.9, Math.sin(a) * 0.2]); }
-    F.tube(torc, 0.03, F.col('gold'), 'gold');                                                            /* the gold torc, open at the front */
-    for (const sx of [-1, 1]) F.ball(sx * 0.06, 1.9, 0.2, 0.05, F.col('gold'), 'gold');
-    F.ball(0.12, 1.52, 0.235, 0.04, F.col('bronze'), 'bronze');                                          /* a brooch */
+    const st = F.col('stone'), oak = F.col('oak'), oakD = F.col('oakDark'), g = F.col('gold'), br = F.col('bronze');
+    /* stepped lichened stone plinth */
+    F.box(0, 0, 0, 0.80, 0.18, 0.70, 0, F.shade(st, -0.08), 'stone');
+    F.box(0, 0.18, 0, 0.68, 0.14, 0.58, 0, st, 'stone');
+    /* carved oak anthropomorphic herm: waisted robe column, swelling shoulders, carved belt */
+    F.lathe(0, 0.32, 0, [
+      [0, 0], [0.25, 0], [0.23, 0.45], [0.20, 0.92], [0.22, 1.18], [0.27, 1.44], [0.23, 1.56], [0.13, 1.62], [0, 1.62]
+    ], 0, oak, 'wood', { nu: 20, nv: 14, lobes: { n: 2, amp: 0.14, ph: 0 } });
+    F.lathe(0, 1.16, 0, [[0, 0], [0.22, 0], [0.235, 0.05], [0.22, 0.10], [0, 0.10]], 0, oakD, 'wood', { nu: 18, lobes: { n: 2, amp: 0.14, ph: 0 } });
+    /* arms carved in relief clasping the ritual waist-spiral */
+    for (const sx of [-1, 1]) {
+      F.tube([
+        [sx * 0.26, 1.72, 0.02], [sx * 0.25, 1.46, 0.12], [sx * 0.14, 1.28, 0.21], [sx * 0.05, 1.24, 0.22]
+      ], (t) => 0.052 - 0.010 * t, oakD, 'wood', { seg: 8 });
+    }
+    TALOVOLCI_FX.spiral(F, 0, 1.22, 0.225, 0.11, 2.2, 0.012, oakD, 'wood', 'z');
+    /* carved oak head: tapered jaw, strong Celtic brow, nose bridge, drooping mustache, swept braided hair */
+    F.lathe(0, 1.92, 0, [
+      [0, 0], [0.11, 0], [0.14, 0.08], [0.19, 0.20], [0.20, 0.34], [0.17, 0.46], [0.09, 0.54], [0, 0.56]
+    ], 0, oak, 'wood', { nu: 18, nv: 10, lobes: { n: 2, amp: -0.06, ph: 0 } });
+    F.box(0, 2.24, 0.155, 0.22, 0.045, 0.06, 0, oakD, 'wood');                                             /* brow bar */
+    F.beam(0, 2.24, 0.175, 0, 2.12, 0.215, 0.04, 0.04, oak, 'wood');                                      /* nose wedge */
+    for (const sx of [-1, 1]) F.ell(sx * 0.065, 2.19, 0.175, 0.036, 0.026, 0.022, 0, oakD, 'wood');       /* carved lentoid eyes */
+    F.tube([[-0.11, 2.02, 0.155], [-0.05, 2.07, 0.195], [0, 2.08, 0.202], [0.05, 2.07, 0.195], [0.11, 2.02, 0.155]], 0.022, oakD, 'wood', { seg: 6 });
+    F.lathe(0, 2.26, -0.025, [
+      [0, 0], [0.20, 0], [0.21, 0.12], [0.17, 0.22], [0.08, 0.27], [0, 0.28]
+    ], 0, oakD, 'wood', { nu: 16, flute: { n: 10, amp: 0.07, sharp: 1.6 } });
+    /* heavy twisted gold torc with flaring buffer terminals */
+    const torc = [];
+    for (let i = 0; i <= 24; i++) {
+      const a = Math.PI * 0.62 + i * (F.TAU - Math.PI * 0.24) / 24;
+      torc.push([Math.cos(a) * 0.195, 1.92 + 0.012 * Math.sin(i * 1.4), Math.sin(a) * 0.185]);
+    }
+    F.tube(torc, 0.028, g, 'gold', { seg: 10 });
+    for (const sx of [-1, 1]) {
+      F.lathe(sx * 0.072, 1.88, 0.188, [[0, 0], [0.032, 0], [0.052, 0.03], [0.044, 0.07], [0, 0.07]], 0, g, 'gold', { nu: 12 });
+    }
+    /* cast bronze penannular cloak clasp */
+    const pin = [];
+    for (let i = 0; i <= 14; i++) { const a = 0.4 + i * (F.TAU - 0.8) / 14; pin.push([0.13 + Math.cos(a) * 0.045, 1.56 + Math.sin(a) * 0.045, 0.228]); }
+    F.tube(pin, 0.010, br, 'bronze', { seg: 6 });
+    F.rod(0.08, 1.52, 0.236, 0.19, 1.61, 0.236, 0.008, br, 'bronze');
   }
 });
 FURN({
@@ -530,7 +560,7 @@ FURN({
   materials: ['stone', 'bronze', 'gold'], w: 0.88, d: 0.66, h: 2.68, variants: 1,
   build: function (F) {
     F.box(0, 0, 0, 0.86, 0.22, 0.64, 0, F.shade(F.col('stone'), -0.12), 'stone');
-    F.frustum(0, 0.22, 0, 0.28, 0.22, 2.32, Math.PI / 4, F.col('stone'), 'stone', 4);
+    F.frustum(0, 0.22, 0, 0.198, 0.156, 2.32, 0, F.col('stone'), 'stone', 4);
     F.cone(0, 2.54, 0, 0.22, 0.14, Math.PI / 4, F.col('stone'), 'stone');
     /* Bookending start (bottom) and end (top) clockwise spirals + edge-notched Ogham stave strokes along front arrises */
     TALOVOLCI_FX.spiral(F, 0, 0.56, 0.195, 0.14, 2.0, 0.012, F.col('bronze'), 'bronze', 'z');

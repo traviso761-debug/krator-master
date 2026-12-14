@@ -1,3 +1,4 @@
+# Working Rules — Placement, Geometry, Style, Interiors, Budgets, Shaders, Verify, Shared Code & Git (Rounds 1b–5ad)
 # Working Rules — Placement, Geometry, Style, Interiors, Budgets, Shaders, Verify, Shared Code & Git (Rounds 1b–5ag & Dec 2026 Sweeps)
 
 Extracted verbatim from `SKILL.md` so both `SKILL.md` and this reference fit cleanly within a single read (`< 46 KB`).
@@ -178,6 +179,9 @@ Extracted verbatim from `SKILL.md` so both `SKILL.md` and this reference fit cle
   on leaf cards), a material made after `ATMOS.heightFogScene` ran (hook it again), a carve `fn` returning `0` for `[0]`,
   `vertexColors` with no colour attribute, a dark tint on a coloured card, a hook another hook replaced. Read the material (5y).
   And `BIO.kin` creates vertex-coloured `biome:far` chunk meshes with `!material.map` at `BIO.bake()`: bind a packed bark map
+  after bake or exempt `biome:far` in strict texture audits (5z).
+  no `BufferGeometry.applyQuaternion`; SkinnedMesh materials need `skinning: true` (5g, 1b, 5u, 5k;
+  `references/threejs-pitfalls.md`). Pass per-material numbers as uniforms and key `customProgramCacheKey` on structural flags
   after bake or exempt `biome:far` in strict texture audits (5z). Pass per-material numbers as uniforms and key `customProgramCacheKey` on structural flags
   only (97 programs to ~10); tag `KHOOK` composites (`__khst`) so `m.clone()` copies named layers instead of running them twice;
   count linked `ACTIVE_UNIFORMS` samplers (`min(16, GL)`); dilate `alpha < 48` texels on a `{willReadFrequently: true}` canvas (5z).

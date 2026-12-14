@@ -1,0 +1,60 @@
+{
+  "biome": "necanyons",
+  "station": "canyons",
+  "source": "biomes/necanyons/PLAN.md (Godot-native red sandstone canyon rim, tepui unconformity, 1.9 atm carnivores & Fort Kreia)",
+  "synthetic": "necanyons_canyons",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Pinnacle Rock Canyon \u2014 285 m Spring Waterfall, Plunge Pool, Monkeycups & High Cap Mesas",
+    "pos": [
+      12.0,
+      -943.3,
+      26.0
+    ],
+    "target": [
+      -38.0,
+      -949.2,
+      -76.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Pinnacle Rock Canyon \u2014 285 m Spring Waterfall, Plunge Pool, Monkeycups & High Cap Mesas",
+      "pos": [
+        12.0,
+        -943.3,
+        26.0
+      ],
+      "target": [
+        -38.0,
+        -949.2,
+        -76.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "38 m Natural Red-Sandstone Arch & Beast Rider Pinnacle Rock Cliff-Cut Rookery",
+      "pos": [
+        22.0,
+        -943.5,
+        14.0
+      ],
+      "target": [
+        88.0,
+        -945.6,
+        -22.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

@@ -1,0 +1,60 @@
+{
+  "biome": "dambasins",
+  "station": "port",
+  "source": "biomes/dambasins/PLAN.md (Godot-native catastrophically drained pre-breach harbor quays, sheared rebar dam monoliths & 1K-PBR vessel hulks)",
+  "synthetic": "db_port",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "High-and-Dry Port \u2014 Bone-Dry Mudcracked Harbor, Stranded Steel Hulks, Exposed-Piling Quays & +640 m Calcite Ring",
+    "pos": [
+      -64.0,
+      604.6,
+      56.0
+    ],
+    "target": [
+      -4.0,
+      600.3,
+      -12.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "High-and-Dry Port \u2014 Bone-Dry Mudcracked Harbor, Stranded Steel Hulks, Exposed-Piling Quays & +640 m Calcite Ring",
+      "pos": [
+        -64.0,
+        604.6,
+        56.0
+      ],
+      "target": [
+        -4.0,
+        600.3,
+        -12.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Concrete Quay Pilings, Lattice Gantry Cranes & Salvage Watchtower",
+      "pos": [
+        18.0,
+        604.7,
+        -56.0
+      ],
+      "target": [
+        -18.0,
+        600.2,
+        6.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

@@ -796,12 +796,12 @@ FURN({
       const a = (i * F.TAU) / 3 + 0.52;
       F.rod(Math.cos(a) * 0.64, 0, Math.sin(a) * 0.64, 0, 1.68, 0, 0.026, iron, 'metal');
     }
-    F.lathe(0, 1.62, 0, [[0.065, 0], [0.075, 0.05], [0.04, 0.12]], 0, brass, 'bronze', { nu: 10 });
+    F.lathe(0, 1.62, 0, [[0, 0], [0.065, 0], [0.075, 0.05], [0.04, 0.12], [0, 0.13]], 0, brass, 'bronze', { nu: 10 });
     F.rod(0, 0.96, 0, 0, 1.64, 0, 0.016, iron, 'metal');
 
     /* Revered hammered-copper regimental kazan cauldron with flared rim & twin drop-ring handles */
     F.lathe(0, 0.36, 0, [
-      [0.12, 0], [0.34, 0.08], [0.42, 0.26], [0.39, 0.48], [0.45, 0.56], [0.42, 0.58]
+      [0, 0], [0.12, 0], [0.34, 0.08], [0.42, 0.26], [0.39, 0.48], [0.45, 0.56], [0.42, 0.58], [0.38, 0.55], [0.36, 0.46], [0, 0.46]
     ], 0, copper, 'bronze', { nu: 18, flute: { n: 12, amp: 0.018, sharp: 2 } });
     /* Simmering golden mutton-and-barley pottage surface + long brass ladle */
     F.cyl(0, 0.84, 0, 0.37, 0.04, 0, F.col('wcOchre'), 'food');

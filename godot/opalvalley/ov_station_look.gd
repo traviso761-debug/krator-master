@@ -14,6 +14,7 @@ extends Node3D
 
 const OvOpalFlora := preload("res://opalvalley/ov_opal_flora.gd")
 const XaDreamAir := preload("res://xanadu/xa_dream_air.gd")
+const XaFauna := preload("res://xanadu/xa_fauna.gd")
 const SamplerScript := preload("res://krator/biome_testbed_sampler.gd")
 const GlacierIceShader := preload("res://shaders/ov_glacier_ice.gdshader")
 
@@ -29,6 +30,8 @@ var _opal_protos := {}
 var _opal_by_species := {}
 var _opal_root: Node3D = null
 var _dream_air: Node3D = null
+var _fauna: RefCounted = null
+var _active_sampler: RefCounted = null
 var last_stats := {}
 
 var _nacre_lotus_mesh: ArrayMesh = null
@@ -39,16 +42,33 @@ func _ready() -> void:
 	_opal_root = Node3D.new()
 	_opal_root.name = "OpalValleyHeroFlora"
 	add_child(_opal_root)
+	set_process(true)
 
 
 func clear_pass() -> void:
+	_active_sampler = null
+	if _fauna != null:
+		_fauna.call("clear_all")
 	if _opal_root != null:
 		for ch: Node in _opal_root.get_children():
 			_opal_root.remove_child(ch)
-			ch.queue_free()
+			ch.free()
 		_opal_root.visible = false
 	if _dream_air != null:
 		_dream_air.visible = false
+
+
+func _process(delta: float) -> void:
+	if _opal_root == null or not _opal_root.visible or _fauna == null:
+		return
+	_fauna.call("step", clampf(delta, 0.0, 0.1), _active_sampler)
+	var host_p := get_parent()
+	if host_p != null:
+		var sky_v: Variant = host_p.get("sky")
+		if sky_v is Object and (sky_v as Object).get("hour") != null:
+			var hr := float((sky_v as Object).get("hour"))
+			var nk := maxf(smoothstep(17.5, 19.8, hr), 1.0 - smoothstep(4.8, 7.2, hr))
+			_fauna.call("set_diurnal_glow", nk)
 
 
 func _repo_root() -> String:
@@ -76,6 +96,9 @@ func _ensure_shared_assets() -> void:
 		_opal_ready = true
 		OvOpalFlora.build_prototypes(_opal_protos, _opal_by_species)
 		OvOpalFlora.dress_materials(_opal_protos, _repo_root(), _tex_cache, 1.02)
+	if _fauna == null:
+		_fauna = XaFauna.new()
+	_fauna.call("ensure_materials", _repo_root() + "/core/materials/library/", Callable(self, "_tex"))
 
 
 ## Main entry point called by `biome_testbed.gd` when `current_biome_id == "opalvalley"`.
@@ -84,6 +107,8 @@ func apply_station(station_id: String, world_root: Node3D, sampler: RefCounted, 
 	if world_root == null or sampler == null:
 		return {}
 	_ensure_shared_assets()
+	_opal_root.visible = true
+	_active_sampler = sampler
 
 	var repo := _repo_root()
 	var xa_tex := repo + "/biomes/xanadu/tex/"
@@ -96,6 +121,9 @@ func apply_station(station_id: String, world_root: Node3D, sampler: RefCounted, 
 		"items_dressed": 0,
 		"opal_trees": 0,
 		"opal_clusters": 0,
+		"fauna_total": 0,
+		"fauna_species": 0,
+		"fauna_by_species": {},
 	}
 
 	_dress_buckets(station_id, world_root, xa_tex, lib_dir, dream_k, stats)
@@ -105,6 +133,7 @@ func apply_station(station_id: String, world_root: Node3D, sampler: RefCounted, 
 	if station_id == "glacier":
 		_build_glacier_ice_portal(sampler, lib_dir)
 	_populate_opal_flora(station_id, sampler, stats)
+	_populate_opal_fauna(station_id, sampler, stats)
 	_ensure_opaline_air(cam, station_id)
 	last_stats = stats
 	return stats
@@ -220,6 +249,29 @@ static func extra_station_pois(station_id: String, sampler: RefCounted) -> Array
 		var ey := maxf(float(sampler.call("terrain_h", ex, ez)), float(sampler.call("water_h", ex, ez))) + 4.8
 		var ty := maxf(float(sampler.call("terrain_h", cx + 28.0, cz - 24.0)), float(sampler.call("water_h", cx + 28.0, cz - 24.0))) + 4.2
 		out.append({"label": "Opal-Bark & Sinter Candelabra Shore", "eye": Vector3(ex, ey, ez), "target": Vector3(cx + 28.0, ty, cz - 24.0)})
+		var th_hit: Dictionary = XaFauna.find_habitat_point(sampler, "crag", cx - 18.0, cz + 16.0, 0.0, 40.0)
+		var th_p: Vector3 = th_hit.get("pos", Vector3(cx - 18.0, ey - 3.0, cz + 16.0))
+		out.append({
+			"label": "[Fauna] Shimmer-Coated Opal Tahr & Sinter Mussel Beds",
+			"eye": th_p + Vector3(-5.2, 2.1, 5.4),
+			"target": th_p + Vector3(0.0, 0.85, 0.0),
+		})
+	elif station_id == "upperbed":
+		var ut_hit: Dictionary = XaFauna.find_habitat_point(sampler, "land", 698.0, 462.0, 0.0, 28.0)
+		var ut_p: Vector3 = ut_hit.get("pos", Vector3(698.0, float(sampler.call("terrain_h", 698.0, 462.0)), 462.0))
+		out.append({
+			"label": "[Fauna] Milk-Opal Tarn Opal Tahr & Plateau Kiang",
+			"eye": ut_p + Vector3(-6.0, 2.3, -5.5),
+			"target": ut_p + Vector3(0.0, 0.95, 0.0),
+		})
+	elif station_id == "riftmouth":
+		var rm_hit: Dictionary = XaFauna.find_habitat_point(sampler, "flutter", cx + 14.0, cz + 12.0, 0.0, 45.0)
+		var rm_p: Vector3 = rm_hit.get("pos", Vector3(cx + 14.0, float(sampler.call("terrain_h", cx + 14.0, cz + 12.0)) + 1.6, cz + 12.0))
+		out.append({
+			"label": "[Fauna] Rift-Mouth Lamp-Gliders & Prism Damselflies",
+			"eye": rm_p + Vector3(-4.2, 0.85, 4.4),
+			"target": rm_p,
+		})
 	elif station_id == "glacier":
 		var site := _glacier_cave_site(sampler, 0)
 		var flr := float(site["floor_y"])
@@ -1835,3 +1887,136 @@ func _bind_bark_pbr(sm: ShaderMaterial, slot: String, _xa_tex: String, lib_dir: 
 		sm.set_shader_parameter("rough_tex", rt)
 		sm.set_shader_parameter("has_rough", true)
 		sm.set_shader_parameter("rough_lift", r_lift)
+
+
+# ==============================================================================
+# 5. COMPLETE OPAL VALLEY ENDEMIC & SHARED NEIGHBOUR FAUNA EMBODIMENT
+# ==============================================================================
+
+func _populate_opal_fauna(station_id: String, sampler: RefCounted, stats: Dictionary) -> void:
+	if _fauna == null or sampler == null:
+		return
+	var fgrp := Node3D.new()
+	fgrp.name = "OpalValleyFauna"
+	_opal_root.add_child(fgrp)
+
+	var bx: Vector4 = sampler.get("core_box")
+	var cx := 0.5 * (bx.x + bx.z)
+	var cz := 0.5 * (bx.y + bx.w)
+
+	var roster: Array = []
+	match station_id:
+		"glacier":
+			var site := _glacier_cave_site(sampler, 0)
+			var alm := float(site["al_mouth"])
+			var p_mor := _cave_to_world(site, alm + 30.0, 14.0, 0.0)
+			var p_out := _cave_to_world(site, alm + 54.0, -24.0, 0.0)
+			var p_ldg := _cave_to_world(site, alm + 18.0, 26.0, 0.0)
+			roster = [
+				["frost_trunker", p_mor.x, p_mor.z, 0.65, 5.5, 1.04, 0],
+				["frost_trunker", p_mor.x + 5.5, p_mor.z + 3.2, 0.85, 5.5, 0.96, 1],
+				["frost_trunker", p_mor.x - 4.2, p_mor.z + 4.8, 0.45, 5.5, 0.68, 2],
+				["plateau_kiang", p_out.x, p_out.z, -0.75, 7.5, 1.02, 0],
+				["plateau_kiang", p_out.x + 6.0, p_out.z - 4.0, -0.65, 7.5, 0.97, 1],
+				["plateau_kiang", p_out.x - 5.0, p_out.z + 3.5, -0.85, 7.5, 0.94, 2],
+				["opal_tahr", p_ldg.x, p_ldg.z, -1.15, 3.5, 1.04, 0],
+				["opal_tahr", p_ldg.x + 3.8, p_ldg.z + 2.6, -0.95, 3.5, 0.96, 1],
+				["bone_eater", p_mor.x, p_mor.z, 0.35, 24.0, 1.06, 0],
+				["bone_eater", p_out.x, p_out.z, 2.15, 26.0, 1.00, 1],
+			]
+		"upperbed":
+			roster = [
+				["opal_tahr", 698.0, 462.0, 1.15, 4.5, 1.06, 0],
+				["opal_tahr", 704.0, 466.0, 1.35, 4.5, 0.98, 1],
+				["opal_tahr", 692.0, 456.0, 0.95, 4.5, 0.94, 2],
+				["opal_tahr", 712.0, 472.0, 1.25, 4.5, 0.72, 3],
+				["opal_mussel", 764.0, 486.0, 0.35, 0.0, 1.12, 0],
+				["opal_mussel", 776.0, 492.0, 1.25, 0.0, 1.05, 1],
+				["opal_mussel", 752.0, 478.0, -0.65, 0.0, 1.08, 2],
+				["ice_lake_char", 782.0, 494.0, 0.45, 7.0, 1.04, 0],
+				["ice_lake_char", 788.0, 498.0, 0.85, 7.0, 0.96, 1],
+				["ice_lake_char", 772.0, 488.0, -0.45, 7.0, 1.00, 2],
+				["lake_diver", 768.0, 490.0, 0.95, 6.0, 1.05, 0],
+				["lake_diver", 774.0, 494.0, 1.15, 6.0, 0.98, 1],
+				["plateau_kiang", 674.0, 448.0, 1.05, 6.5, 1.02, 0],
+				["plateau_kiang", 680.0, 452.0, 1.25, 6.5, 0.96, 1],
+				["yak", 666.0, 430.0, 0.75, 5.0, 1.02, 0],
+				["yak", 672.0, 426.0, 0.95, 5.0, 0.96, 1],
+				["cloud_leopard", 642.0, 474.0, 0.55, 4.5, 1.04, 0],
+				["bone_eater", 735.0, 475.0, 0.25, 24.0, 1.05, 0],
+				["bone_eater", 760.0, 485.0, 2.35, 26.0, 0.98, 1],
+			]
+		"middlebed":
+			roster = [
+				["opal_tahr", cx - 18.0, cz + 16.0, -0.65, 4.0, 1.08, 0],
+				["opal_tahr", cx - 14.0, cz + 19.0, -0.45, 4.0, 1.00, 1],
+				["opal_tahr", cx - 22.0, cz + 13.0, -0.85, 4.0, 0.95, 2],
+				["opal_tahr", cx - 11.0, cz + 14.0, -0.55, 4.0, 0.72, 3],
+				["opal_tahr", cx + 34.0, cz - 28.0, 1.45, 4.5, 1.04, 4],
+				["opal_mussel", cx + 8.0, cz - 6.0, 0.25, 0.0, 1.18, 0],
+				["opal_mussel", cx + 16.0, cz - 12.0, 1.15, 0.0, 1.10, 1],
+				["opal_mussel", cx - 4.0, cz + 4.0, -0.75, 0.0, 1.14, 2],
+				["opal_mussel", cx + 22.0, cz - 18.0, 2.05, 0.0, 1.06, 3],
+				["opal_damselfly", cx - 15.0, cz + 15.0, 0.45, 2.2, 1.08, 0],
+				["opal_damselfly", cx + 6.0, cz - 4.0, 1.35, 3.2, 0.98, 1],
+				["opal_damselfly", cx + 14.0, cz - 10.0, -0.65, 3.2, 1.02, 2],
+				["yak", cx - 48.0, cz + 52.0, -0.75, 5.5, 1.04, 0],
+				["yak", cx - 42.0, cz + 56.0, -0.55, 5.5, 0.96, 1],
+				["cloud_leopard", cx + 52.0, cz - 46.0, 2.25, 5.0, 1.05, 0],
+				["lake_diver", cx + 12.0, cz - 8.0, -0.55, 6.5, 1.04, 0],
+				["lake_diver", cx + 18.0, cz - 14.0, -0.35, 6.5, 0.98, 1],
+				["ice_lake_char", cx + 14.0, cz - 10.0, 0.65, 7.5, 1.02, 0],
+				["ice_lake_char", cx + 20.0, cz - 16.0, 0.95, 7.5, 0.96, 1],
+				["bone_eater", cx, cz, 0.45, 24.0, 1.05, 0],
+				["bone_eater", cx + 24.0, cz - 20.0, 2.55, 26.0, 0.98, 1],
+			]
+		"lowerbed":
+			roster = [
+				["opal_tahr", cx - 24.0, cz + 22.0, -0.55, 4.5, 1.04, 0],
+				["opal_tahr", cx - 18.0, cz + 26.0, -0.35, 4.5, 0.96, 1],
+				["opal_tahr", cx + 28.0, cz - 24.0, 1.65, 4.5, 1.00, 2],
+				["opal_mussel", cx + 6.0, cz - 4.0, 0.45, 0.0, 1.16, 0],
+				["opal_mussel", cx - 8.0, cz + 6.0, 1.55, 0.0, 1.10, 1],
+				["opal_mussel", cx + 16.0, cz - 12.0, -0.85, 0.0, 1.08, 2],
+				["opal_damselfly", cx + 4.0, cz - 2.0, 0.35, 3.6, 1.08, 0],
+				["opal_damselfly", cx - 6.0, cz + 8.0, 1.25, 3.6, 1.02, 1],
+				["opal_damselfly", cx + 12.0, cz - 10.0, -0.75, 3.6, 0.98, 2],
+				["opal_damselfly", cx - 12.0, cz + 12.0, 2.05, 3.6, 1.04, 3],
+				["lake_diver", cx + 10.0, cz - 8.0, -0.45, 6.0, 1.04, 0],
+				["lake_diver", cx - 4.0, cz + 4.0, 0.75, 6.0, 0.98, 1],
+				["yak", cx - 44.0, cz + 38.0, -0.65, 5.0, 1.02, 0],
+				["cloud_leopard", cx + 46.0, cz - 42.0, 2.35, 5.0, 1.04, 0],
+				["bone_eater", cx, cz, 0.55, 24.0, 1.04, 0],
+			]
+		_: # "riftmouth" (+60 m Opal Cataract Gorge & Rift-floor threshold: Rift lamp-gliders reach up!)
+			roster = [
+				["lamp_glider", cx + 14.0, cz + 12.0, -0.65, 4.8, 1.06, 0],
+				["lamp_glider", cx + 18.0, cz + 15.0, -0.45, 4.8, 1.00, 1],
+				["lamp_glider", cx - 12.0, cz - 10.0, 1.35, 5.2, 1.04, 2],
+				["lamp_glider", cx + 8.0, cz - 14.0, 0.85, 5.0, 0.96, 3],
+				["opal_damselfly", cx + 6.0, cz + 4.0, 0.25, 3.8, 1.08, 0],
+				["opal_damselfly", cx - 6.0, cz + 6.0, 1.45, 3.8, 1.02, 1],
+				["opal_damselfly", cx + 10.0, cz - 8.0, -0.85, 3.8, 0.98, 2],
+				["opal_damselfly", cx - 10.0, cz - 6.0, 2.15, 3.8, 1.04, 3],
+				["opal_mussel", cx + 4.0, cz - 4.0, 0.55, 0.0, 1.15, 0],
+				["opal_mussel", cx - 8.0, cz + 4.0, -0.95, 0.0, 1.08, 1],
+				["opal_mussel", cx + 12.0, cz + 6.0, 1.75, 0.0, 1.10, 2],
+				["opal_tahr", cx - 32.0, cz + 28.0, -0.65, 4.0, 1.02, 0],
+				["opal_tahr", cx - 26.0, cz + 32.0, -0.45, 4.0, 0.96, 1],
+				["lake_diver", cx + 8.0, cz - 2.0, 0.65, 5.5, 1.04, 0],
+				["lake_diver", cx - 4.0, cz - 6.0, -0.45, 5.5, 0.98, 1],
+				["bone_eater", cx, cz, 0.35, 25.0, 1.04, 0],
+			]
+
+	for entry: Array in roster:
+		var sp_k := str(entry[0])
+		_fauna.call("spawn_species", fgrp, sampler, sp_k, float(entry[1]), float(entry[2]), float(entry[3]), float(entry[4]), float(entry[5]), int(entry[6]))
+
+	_fauna.call("step", 0.35, sampler)
+	var counts: Dictionary = (_fauna.get("species_counts") as Dictionary).duplicate()
+	var tot := 0
+	for k: String in counts.keys():
+		tot += int(counts[k])
+	stats["fauna_total"] = tot
+	stats["fauna_species"] = counts.size()
+	stats["fauna_by_species"] = counts

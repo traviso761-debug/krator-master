@@ -95,7 +95,7 @@ ATITLAN_JS = r"""()=>{const R=[],Hs=[];if(typeof XATMOD==='undefined')return [{n
   const want={frame:XATMOD.KINDS,roof:['flat','terrace','sheet','half'],finish:['bare','part','render'],mural:['none','wall','frieze','panel']},miss=[];
   for(const k in want)for(const v of want[k])if(!seen[k][v])miss.push(k+' '+v);
   R.push({name:'atitlan-drawn',ok:!miss.length,detail:miss.length?'not drawn: '+miss.join(', '):'every frame, roof, finish and mural kind drawn'});}
- {const sets=new Set();for(const H of Hs){if(H.style.muralSet)sets.add(H.style.muralSet);if(H.style.frieze)sets.add(H.style.frieze);}
+ {const sets=new Set();for(const H of Hs){if(H.style.muralSet)sets.add(H.style.muralSet);if(H.style.frieze)sets.add(H.style.frieze);if(H.style.sideMuralSet)sets.add(H.style.sideMuralSet);}
   const bad=[...sets].filter(id=>{const m=MAT['xatM_'+id.replace(/-/g,'_')];return !(m&&m.userData&&m.userData.lib);});
   R.push({name:'atitlan-murals',ok:sets.size>0&&!bad.length,detail:bad.length?'unbound: '+bad.join(', '):sets.size+' mural sets drawn, each bound to its library set'});}
  /* the plants are biome plants' sockets (88oc xatPlant): no leaf stand-in drawn, every socket held by a pot or a bed and sized */

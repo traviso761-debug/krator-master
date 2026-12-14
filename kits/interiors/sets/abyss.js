@@ -392,7 +392,7 @@
       skip: 'machinery: a lattice windpump tower and a water tank on a timber stand' },
     { key: 'abyss_warehouse', name: 'Salt-marsh warehouse', culture: 'eastabyss', wealth: 0.5, types: ['industry', 'market/shop'], lot: [36, 22],
       bodies: [{ id: 'shed', poly: rect(32, 13, 0, -0.5), y: 1.2, levels: [{ h: 5.5 }], wall: 0.1, roof: 'gable', pitch: 0.35,
-        doors: [{ at: [0.2, 6], w: 4.4 }], program: ['store', 'store', 'store'] }],
+        doors: [{ at: [0.2, 6], w: 4.4, swing: 'none' }], program: ['store', 'store', 'store'] }],
       note: 'variant 0: the corrugated shed (32 x 13) on piles at H 1.2, entered by the one slid-open door. Variant 1 (containers under a ' +
         'shared sail) is abyss_warehouse#1' },
     { key: 'abyss_warehouse#1', name: 'Salt-marsh warehouse (variant 2: containers under a shared sail)', culture: 'eastabyss', wealth: 0.5,

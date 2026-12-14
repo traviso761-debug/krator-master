@@ -1,0 +1,45 @@
+{
+  "biome": "deeps",
+  "station": "black_tide",
+  "source": "biomes/deeps/PLAN.md + Global Scale-Model-5.1 Underwater Bathymetric Suite (7 Hydro-Provinces, 6 Depth Tiers 0-2,448 m / 184.3 atm at 0.75 g)",
+  "synthetic": "dp_black_tide",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Storm Black Tide \u2014 Tilted H2S Chemocline Washing Across Photic Coral Pinnacles",
+    "pos": [
+      -36.0,
+      -8.3,
+      -32.0
+    ],
+    "target": [
+      22.0,
+      -28.0,
+      18.0
+    ],
+    "agl": 6.8,
+    "wet": true
+  },
+  "views": [
+    {
+      "name": "Storm Black Tide \u2014 Tilted H2S Chemocline Washing Across Photic Coral Pinnacles",
+      "pos": [
+        -36.0,
+        -8.3,
+        -32.0
+      ],
+      "target": [
+        22.0,
+        -28.0,
+        18.0
+      ],
+      "agl": 6.8,
+      "wet": true
+    }
+  ],
+  "exported": "2026-12-13"
+}

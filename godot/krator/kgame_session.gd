@@ -137,6 +137,7 @@ func _ensure_talk() -> void:
 		talk.name = "GameTalk"
 		add_child(talk)
 		talk.call("setup", _people_root, host.get("cam"), null)
+	talk.set("player_speaker", member)
 	talk.connect("closed", _on_talk_closed)
 
 
@@ -517,6 +518,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 		elif intro != null and k in [KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE]:
 			close_intro()
 			get_viewport().set_input_as_handled()
+		elif k == KEY_E and intro == null and member != null and host.get("walk_mode") != false and _interact_furniture_e():
+			get_viewport().set_input_as_handled()
 		elif k == KEY_E and intro == null and member != null and host.get("walk_mode") != false and dojo != null and bool(dojo.call("interact", member.call("feet"))):
 			get_viewport().set_input_as_handled()
 		elif k == KEY_E and intro == null and member != null and host.get("walk_mode") != false and talk_nearest(member.call("feet")):
@@ -527,3 +530,29 @@ func _unhandled_input(ev: InputEvent) -> void:
 			else:
 				progress_panel.call("show_for", member)
 			get_viewport().set_input_as_handled()
+
+
+func _interact_furniture_e() -> bool:
+	if host == null or member == null:
+		return false
+	var fc: Variant = host.get("furniture_compartments")
+	if fc == null or not (fc is Object):
+		return false
+	var feet: Vector3 = member.call("feet")
+	var cam_v: Variant = host.get("camera")
+	var ro := Vector3.ZERO
+	var rd := Vector3.ZERO
+	if cam_v is Camera3D:
+		var c3 := cam_v as Camera3D
+		ro = c3.global_position
+		rd = -c3.global_transform.basis.z
+	var res: Dictionary = fc.call("interact_e", feet, member, ro, rd)
+	if not bool(res.get("handled", false)):
+		return false
+	var ph: Node = host.get("party_hud")
+	if ph != null:
+		if bool(res.get("opened", false)):
+			ph.call("open_store", res["comp"], member)
+		else:
+			ph.call("close_store")
+	return true

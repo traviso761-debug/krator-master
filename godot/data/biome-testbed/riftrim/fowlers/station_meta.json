@@ -1,0 +1,55 @@
+{
+  "biome": "riftrim",
+  "station": "fowlers",
+  "page": "biomes/riftrim/dist/riftrim-fowlers.html",
+  "box": [
+    -2672,
+    -1432,
+    -2112,
+    -872
+  ],
+  "hero_view": {
+    "name": "The glass forest on the spur",
+    "pos": [
+      -2399.38,
+      3566.41,
+      -1144.96
+    ],
+    "target": [
+      -2381.68,
+      3579.14,
+      -1161.17
+    ],
+    "agl": 3.44,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The glass forest on the spur",
+      "pos": [
+        -2399.38,
+        3566.41,
+        -1144.96
+      ],
+      "target": [
+        -2381.68,
+        3579.14,
+        -1161.17
+      ],
+      "agl": 3.44,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 13,
+    "instances": 27998,
+    "buckets": 3,
+    "triangles": 287626,
+    "materials": 47,
+    "textures": 14,
+    "records": 319,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-10"
+}

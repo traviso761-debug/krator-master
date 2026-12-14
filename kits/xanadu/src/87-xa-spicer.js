@@ -16,12 +16,13 @@ function xnXNChillies(a,b,n){vBeam(a,b,.012,xC(0x5a4632),'vRope');for(let k=0;k<
 function xnXNStall(x,z,ry,lit){const P=(u,v)=>loc(x,z,u,v,ry),tim=xC(XSP.timberD);
  const t=P(0,0);vB('vWood',t[0],.78,t[1],2.8,.08,1.1,ry,xC(XSP.timber));for(const s of[-1,1])for(const v of[-.4,.4]){const p=P(s*1.2,v,ry);vPst('vPost',p[0],0,p[1],.05,.78,tim);}
  for(let i=0;i<6;i++){const p=P(-1.1+i*.44,rr(-.25,.25));xnXNSpiceCone(p[0],.86,p[1],rr(.16,.22),xC(XSPICES[(i*3+Math.floor(rng()*3))%XSPICES.length]));}
- const back=P(0,-.9);vB('vWood',back[0],.7,back[1],3,1.3,.12,ry,xC(XSP.timber));for(let i=0;i<4;i++){const p=P(-1.05+i*.7,-.86);vPst('xDrumS',p[0],1.35,p[1],.13,.32,xC(xPick(XSPICES)));}   // the shelf of jars
+ const back=P(0,-.9);vB('vWood',back[0],0,back[1],3,2.0,.12,ry,xC(XSP.timber));   /* the back board stands on the ground (it hung from nothing at .7 until 2026-12-12) */
+ for(let i=0;i<4;i++){const p=P(-1.05+i*.7,-.86);vPst('xDrumS',p[0],1.35,p[1],.13,.32,xC(xPick(XSPICES)));}   // the shelf of jars
  for(const s of[-1,1]){const p=P(s*1.4,.7);vPst('vPost',p[0],0,p[1],.05,2.5,tim);}const aw=P(0,.6);vnAwning(aw[0],2.45,aw[1],ry,3.0,1.5,xC(xPick([0xa8382a,0x2f7a4a,0xe8a030,0x8a3aa8])));
  const c1=P(-1.4,.72),c2=P(1.4,.72);xnXNChillies([c1[0],2.35,c1[1]],[c2[0],2.35,c2[1]],7);
  const sk=P(-.6,1.3);vnSacks(sk[0],0,sk[1],3);const bk=P(1.0,1.3);vPst('vBarrel',bk[0],0,bk[1],.3,.4,xC(0xc8a068));kput('xConeP',[bk[0],.4,bk[1]],null,[.26,.3,.26],xC(xPick(XSPICES)));
  rng();rng();
- if(lit){const l=P(0,.2);vBall('vBulb',l[0],2.3,l[1],.06);}}
+ if(lit){const l=P(.2,.72);vBall('vBulb',l[0],2.3,l[1],.06);}}   // hung on the chilli line between the awning's posts (it hung in the air at v .2 until 2026-12-12)
 // a tiered spire on an octagonal bay: three tiled cones stepping in, gold finial
 function xnXNSpire(x,y,z,R,c){let yy=y,r=R;for(let k=0;k<3;k++){kput('xOctP',[x,yy,z],qEuler(0,Math.PI/8,0),[r+.3,.22,r+.3],xC(XSP.timberD));kput('xConeP',[x,yy+.22,z],null,[r,1.0,r],c);yy+=1.0;r*=.7;}
  vPst('xGold',x,yy,z,.06,.6,xC(XSP.gold));vBall('xGold',x,yy+.7,z,.16,xC(XSP.gold));}
@@ -51,7 +52,7 @@ function buildXaGuildSpicer(G,o){reseed(32501+(o.v|0));const V=xV(o),lit=xLit();
   for(const s of[-1,1]){kput('xConeP',[X0+s*2.2,4.0,z+pd-.2],qEuler(Math.PI,0,0),[.22,.4,.22],xC(0x3a2a20));if(lit)vBall('vBulb',X0+s*2.2,3.72,z+pd-.2,.1);}
   xnFlight(X0,0,z+pd+1.6,0,5.4,1.0,'vWood',tim);for(const s of[-1,1]){for(let k=0;k<3;k++){vB('vWood',X0+s*2.9,1.0-k*.3,z+pd+.3+k*.55,.36,1.1+k*.3,.36,0,timD);}
    kput('xBulbT',[X0+s*2.9,2.1,z+pd+.3],null,[.34,.42,.34],saf);vBall('xGold',X0+s*2.9,2.55,z+pd+.3,.08,gold);
-   for(let k=0;k<4;k++){vPst('vPipe',X0+s*2.9,1.0-.1*k,z+pd+.75+k*.42,.03,.8,timD);}vB('vWood',X0+s*2.9,1.85-.2,z+pd+1.4,.1,.08,2.0,0,timD);}}
+   for(let k=0;k<4;k++){vPst('vPipe',X0+s*2.9,1.0-.1*k,z+pd+.75+k*.42,.03,.73+.1*k,timD);}vB('vWood',X0+s*2.9,1.85-.2,z+pd+1.4,.1,.08,2.0,0,timD);}}   // each baluster up to the rail's top (1.73; the lowest stopped .15 short of it until 2026-12-12)
  // the octagonal timber bays on the front corners, rising two tiers, under tiered spires
  for(const s of[-1,1]){const bx=X0+s*(W/2-.4),bz=D/2-.6,R=1.9,yb=4.2,hb=5.6,ap=R*Math.cos(Math.PI/8);   // XOCT is unit-RADIUS: ap is the face's distancekput('xOctW',[bx,yb,bz],qEuler(0,Math.PI/8,0),[R,hb,R],tim);kput('xOctP',[bx,yb-.24,bz],qEuler(0,Math.PI/8,0),[R+.4,.26,R+.4],timD);
   for(const a of[0,s*Math.PI/4,s*Math.PI/2]){const p=loc(bx,bz,0,ap+.02,a);for(const yy of[yb+.6,yb+3.2])xnTibWin(p[0],yy,p[1],a,1.0,1.6,lit?'lit':'glass',cream,{noVal:true});}

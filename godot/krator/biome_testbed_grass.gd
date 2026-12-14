@@ -6,6 +6,7 @@ extends Node3D
 const GRASS_SHADER := preload("res://shaders/grass_sward.gdshader")
 const UNDER_SHADER := preload("res://shaders/underfoot.gdshader")
 const SamplerScript := preload("res://krator/biome_testbed_sampler.gd")
+const LandformsScript := preload("res://krator/biome_testbed_landforms.gd")
 
 const NEAR_R := 56.0
 const NEAR_STEP := 0.52
@@ -319,12 +320,58 @@ static func _upload_mmi(mmi: MultiMeshInstance3D, buf: PackedFloat32Array, count
 		mmi.visible = false
 
 
-static func _eco_mode_for(bid: String, moist: float) -> float:
+static func _eco_mode_for(bid: String, moist: float, sid := "") -> float:
+	if bid == "rift":
+		if sid in ["highland", "plateau"]:
+			return 3.0 # cool dew-silvered cloud-forest & horst-plateau moss/heath turf (never dry steppe wheat!)
+		if sid in ["jungle", "floor"]:
+			return 1.0 if moist > 0.22 else 0.0 # lush emerald-teal hyperjungle moss & sedge sward
+		return 1.0 if moist > 0.30 else 2.0 # abyssal gold-violet savanna thatch (`savannah`)
+	if bid == "riftrim" and OS.get_environment("KRATOR_RR_PASS") != "0":
+		if sid in ["escarpment", "gorge"]:
+			return 1.0 if moist > 0.25 else 0.0 # copper-moss & cloud-belt bog sward (West Veiled Rim)
+		return 3.0 # subalpine glass-rim & high black-barrens fellfield turf (North & South Rim)
+	if bid == "labyrinth" and OS.get_environment("KRATOR_LB_PASS") != "0":
+		if sid == "pits":
+			return 3.0 # subalpine cold-steppe turf around the 2,858 m Pit Tarn
+		if sid == "mesas":
+			return 2.0 # dry golden feather-grass & wormwood steppe (BSk)
+		return 1.0 if moist > 0.28 else 2.0 # riparian sedge along Graben Lake / Gowd Warra -> golden mammoth-steppe
+	if bid == "twins" and OS.get_environment("KRATOR_TW_PASS") != "0":
+		return 3.0 # geothermal bobby-sock sedge & alpine fumarole turf
+	if bid == "catch" and OS.get_environment("KRATOR_CT_PASS") != "0":
+		return 1.0 if moist > 0.36 else 2.0 # spring-margin sedge -> dry alkali-steppe bunchgrass
+	if bid in ["loom-chasms", "siphon-pits", "slabfields"] and OS.get_environment("KRATOR_TB_PASS") != "0":
+		if sid in ["cradle", "spindle-fan", "terraces", "polynya", "siphon-breach", "relay-corridor"]:
+			return 1.0 if moist > 0.30 else 2.0 # Yuni irrigated terrace sedge & golden piedmont loess verge
+		return 3.0 # cold flood-basalt bench & subpolar rim fellfield turf
+	if bid in ["savage-hyperjungle", "northern-hyperjungle", "nwbay", "k-guilin", "swbay", "ringisles"]:
+		if sid in ["blind-grass-lanes", "parasol-savanna"]:
+			return 2.0 # tall golden-green savanna & termite-lane sward
+		return 1.0 if moist > 0.28 else 0.0 # lush emerald tropical forest floor & karst bank sward
+	if bid == "throne":
+		return 3.0 if sid == "elfin-cloud" else (1.0 if moist > 0.25 else 0.0)
+	if bid == "geyser":
+		if sid in ["puna", "basin"]:
+			return 3.0 # altiplano ichu & Yellowstone hydrothermal turf
+		return 1.0 if moist > 0.25 else 0.0
+	if bid == "korona":
+		if sid in ["silkhead", "summit", "hoar"]:
+			return 3.0 # high tepui lip turf & bog fellfield
+		return 1.0 if moist > 0.20 else 0.0 # acid black-peat moor & abyssal rainforest sedge
+	if bid == "clivobredos":
+		if sid in ["bells", "tin-flume"]:
+			return 1.0 if moist > 0.22 else 0.0 # humid hyperjungle floor & stream-bench sward
+		if sid == "stair":
+			return 1.0 # bryophyte cloud-belt bench sedge
+		return 3.0 # golden-olive +3,000 m paramo tussock & breath-meadow sward
 	if moist > 0.35:
 		return 1.0 # moist sedge
-	if bid in ["xanadu", "oidong", "catch"] or (bid == "rift" and moist > 0.15):
+	if bid in ["xanadu", "oidong"]:
 		return 0.0 # valley lush
-	if bid in ["rift", "bowl-sedesert", "ebadlands", "eastabyss", "godstep"]:
+	if bid == "ebadlands" and sid == "tundra":
+		return 3.0 # alpine fellfield & glacial-margin tundra turf
+	if bid in ["bowl-sedesert", "catch", "ebadlands", "eastabyss", "godstep"]:
 		return 2.0 # golden steppe / savanna
 	return 3.0 # alpine / montane turf (highrift, riftrim, seouterwall, stalker-gate, godthrone, godshearth)
 
@@ -336,16 +383,86 @@ static func _eval_grass_suitability(smp: RefCounted, wx: float, wz: float) -> Ve
 		return Vector4(0.0, 0.0, 0.0, 1.0)
 	var bid0: String = str(smp.get("biome_id"))
 	var sid0: String = str(smp.get("station_id"))
+	if LandformsScript._near_ctb_landmark(bid0, sid0, wx, wz):
+		return Vector4(0.0, 0.0, 0.0, 1.0)
 	if bid0 == "opalvalley" and sid0 == "glacier":
 		if wx > -348.0 and absf(wz) < 336.0:
 			return Vector4(0.0, 0.0, 0.0, 1.0)
 		var gcol_gl: Color = smp.call("ground_color_linear", wx, wz)
 		if gcol_gl.b > 0.36 and gcol_gl.b >= gcol_gl.r * 1.01:
 			return Vector4(0.0, 0.0, 0.0, 1.0)
+	if bid0 == "ebadlands" and sid0 == "tundra":
+		if Vector2((wx - 944.0) / 56.0, (wz - 146.0) / 60.0).length() < 1.0:
+			return Vector4(0.0, 0.0, 0.0, 1.0)
 	var gh: float = float(smp.call("terrain_h", wx, wz))
 	var wh: float = float(smp.call("water_h", wx, wz))
-	if wh > gh - 0.05:
+	if wh > gh - 0.05 or (bid0 == "rift" and sid0 in ["savannah", "jungle", "floor"] and gh < 0.18):
 		return Vector4(0.0, 0.0, 0.0, 1.0)
+	if bid0 == "riftrim" and OS.get_environment("KRATOR_RR_PASS") != "0":
+		if sid0 in ["barrens", "pass"]:
+			return Vector4(0.0, 0.0, 0.0, 1.0)
+		if sid0 == "hearths" and Vector2(wx, wz).length() < 68.0:
+			return Vector4(0.0, 0.0, 0.0, 1.0)
+	if OS.get_environment("KRATOR_MVG_PASS") != "0":
+		if bid0 in ["godthrone", "copperglacier"]:
+			return Vector4(0.0, 0.0, 0.0, 1.0)
+		if bid0 == "firebliss" and sid0 == "mons" and Vector2(wx - 450.0, wz - 1205.0).length() < 78.0:
+			return Vector4(0.0, 0.0, 0.0, 1.0)
+		if bid0 == "firebliss" and sid0 == "glen" and Vector2(wx + 1200.0, wz - 925.0).length() < 56.0:
+			return Vector4(0.0, 0.0, 0.0, 1.0)
+	if bid0 == "galvanic" and OS.get_environment("KRATOR_GV_PASS") != "0":
+		return Vector4(0.0, 0.0, 0.0, 1.0)
+	if bid0 == "labyrinth" and OS.get_environment("KRATOR_LB_PASS") != "0":
+		if sid0 == "gate" and Vector2(wx, wz).length() < 245.0:
+			return Vector4(0.0, 0.0, 0.0, 1.0)
+		if sid0 == "mesas" and Vector2(wx + 685.0, wz - 250.0).length() < 64.0:
+			return Vector4(0.0, 0.0, 0.0, 1.0)
+	if bid0 == "catch" and OS.get_environment("KRATOR_CT_PASS") != "0":
+		if sid0 in ["salt-al-ban", "sand-sea", "white-dragon", "gills-candles"]:
+			return Vector4(0.0, 0.0, 0.0, 1.0)
+	if bid0 == "twins" and OS.get_environment("KRATOR_TW_PASS") != "0":
+		if sid0 in ["route-a-tally-hall", "trap-red-cistern", "trap-shroud-vale", "erebus-rime-twin", "route-a-choke-portal"]:
+			return Vector4(0.0, 0.0, 0.0, 1.0)
+	if bid0 == "bowl-sedesert" and OS.get_environment("KRATOR_BC_PASS") != "0":
+		if sid0 in ["bowl", "jabal-solta"]:
+			return Vector4(0.0, 0.0, 0.0, 1.0)
+	if bid0 in ["loom-chasms", "siphon-pits", "slabfields"] and OS.get_environment("KRATOR_TB_PASS") != "0":
+		if (bid0 == "loom-chasms" and sid0 in ["whiteloom", "caelum"]) or (bid0 == "siphon-pits" and sid0 in ["arete", "pitfloor"]):
+			return Vector4(0.0, 0.0, 0.0, 1.0)
+	if OS.get_environment("KRATOR_RS_PASS") != "0":
+		if (bid0 == "throne" and sid0 in ["caldera-rim", "ash-plume", "lava-delta", "rift-vents"]) or (bid0 == "geyser" and sid0 == "ice"):
+			return Vector4(0.0, 0.0, 0.0, 1.0)
+	if bid0 == "clivobredos" and OS.get_environment("KRATOR_CB_PASS") != "0":
+		if sid0 == "husks":
+			var z_rim_cb := 92.0 + 12.0 * sin(wx * 0.012)
+			if z_rim_cb - wz > 2.0:
+				return Vector4(0.0, 0.0, 0.0, 1.0) # raw sturzstrom husk-landslide talus chute is bare rock & huscos drums
+		elif sid0 == "mariobredos" and Vector2(wx + 36.0, wz + 34.0).length() < 26.0:
+			return Vector4(0.0, 0.0, 0.0, 1.0) # compacted Talovolci flagstone hamlet yard
+		elif sid0 == "tin-flume" and absf(wx - (-22.0 + 16.0 * sin(wz * 0.015))) < 18.0:
+			return Vector4(0.0, 0.0, 0.0, 1.0) # Gowld Bruk cassiterite placer gravel bar
+	if bid0 == "korona" and OS.get_environment("KRATOR_KR_PASS") != "0":
+		if sid0 == "hoar":
+			var hm: float = float(smp.call("shore_moisture", wx, wz))
+			if hm < 0.24:
+				return Vector4(0.0, 0.0, 0.0, 1.0) # frost-sorted polygons & rime snow bare except tarn sedge rims
+		elif sid0 == "summit":
+			var sm_m: float = float(smp.call("shore_moisture", wx, wz))
+			var gc_s: Color = smp.call("ground_color_linear", wx, wz)
+			if sm_m < 0.14 and (gc_s.g - gc_s.b) < 0.02:
+				return Vector4(0.0, 0.0, 0.0, 1.0) # jointed orthoquartzite slabs bare; bog & silt pockets sedge-tufted
+		elif sid0 == "silkhead":
+			var sk_p := SamplerScript.vnoise2(wx * 0.09, wz * 0.09, 503)
+			if sk_p < 0.62:
+				return Vector4(0.0, 0.0, 0.0, 1.0) # sparse grike-crevice tussocks only
+		elif sid0 == "hollow":
+			var gc_h: Color = smp.call("ground_color_linear", wx, wz)
+			if gc_h.r > 0.15 and gc_h.b > 0.12:
+				return Vector4(0.0, 0.0, 0.0, 1.0) # keep crushed-quartzite Ham-cairn safe causeway clear
+		elif sid0 == "gorge" and Vector2(wx - 10.0, wz - (-12.0)).length() > 44.0:
+			return Vector4(0.0, 0.0, 0.0, 1.0) # dry rain-shadow red arkose sand outside the single oasis collar
+		elif sid0 == "trench" and wx > -24.0:
+			return Vector4(0.0, 0.0, 0.0, 1.0) # dry east desert scree & white halite flats
 	var sl: float = float(smp.call("slope", wx, wz))
 	# the steepest ground the sward takes: a sampler may say (the Eastern Highlands' open world: the ichu climbs the blocks'
 	# talus); 0.27 otherwise, as every station had it
@@ -374,10 +491,45 @@ static func _eval_grass_suitability(smp: RefCounted, wx: float, wz: float) -> Ve
 		prob *= lerpf(1.0, 0.28, smoothstep(0.45, 0.85, cov))
 
 	var bid: String = str(smp.get("biome_id"))
-	var eco := _eco_mode_for(bid, moist)
+	var eco := _eco_mode_for(bid, moist, sid0)
 	var sy := lerpf(0.62, 1.38, clampf(prob * 0.65 + patch * 0.35, 0.0, 1.0))
-	if bid == "rift" and str(smp.get("station_id")) == "savannah":
-		sy *= 1.24
+	if bid == "rift":
+		if sid0 == "savannah":
+			sy *= 1.24
+		elif sid0 in ["jungle", "floor"]:
+			sy *= 0.64
+			prob *= 0.68
+		elif sid0 in ["highland", "plateau"]:
+			sy *= 0.72
+	elif bid == "riftrim" and OS.get_environment("KRATOR_RR_PASS") != "0":
+		if sid0 in ["barrens", "pass"]:
+			sy *= 0.52
+			prob *= (0.44 if sid0 == "barrens" else 0.28)
+		elif sid0 in ["lakes", "hearths"]:
+			sy *= 0.72
+		else:
+			sy *= 0.80
+	elif bid == "oidong" and OS.get_environment("KRATOR_OH_PASS") != "0":
+		if sid0 in ["passes", "hearths"]:
+			sy *= 0.46
+			prob *= 0.34
+		else:
+			sy *= 0.84
+	elif bid == "highrift" and OS.get_environment("KRATOR_OH_PASS") != "0":
+		if sid0 in ["wedge", "gjar", "coulee"]:
+			sy *= 0.48
+			prob *= 0.36
+		elif sid0 == "valley":
+			sy *= 0.62
+			prob *= 0.52
+		else:
+			sy *= 0.78
+	elif bid in ["loom-chasms", "siphon-pits", "slabfields"] and OS.get_environment("KRATOR_TB_PASS") != "0":
+		if sid0 in ["cradle", "spindle-fan", "terraces", "polynya", "siphon-breach", "relay-corridor"]:
+			sy *= 0.82
+		else:
+			sy *= 0.54
+			prob *= 0.46
 	elif bid in ["ebadlands", "seouterwall", "highrift", "riftrim"]:
 		sy *= 0.86
 	return Vector4(prob, sy, eco, 0.0 if prob > 0.03 else 1.0)
@@ -420,7 +572,34 @@ static func _build_all_buffers(smp: RefCounted, cam_pos: Vector3) -> Dictionary:
 
 	var base_dens: float = float(smp.get("grass_density"))
 	var gtint: Vector3 = smp.get("grass_tint")
-	var has_plume := KratorGroundLayers.plume_tex != null
+	var bid_g: String = str(smp.get("biome_id"))
+	var sid_g: String = str(smp.get("station_id"))
+	var rr_on := (bid_g == "riftrim" and OS.get_environment("KRATOR_RR_PASS") != "0")
+	if bid_g == "rift":
+		if sid_g in ["highland", "plateau"]:
+			gtint = Vector3(0.18, 0.46, 0.28) # cool dew-emerald & sage cloud-forest moss sward
+		elif sid_g in ["jungle", "floor"]:
+			gtint = Vector3(0.10, 0.42, 0.28) # deep emerald-teal hyperjungle moss turf
+	elif rr_on:
+		if sid_g in ["lakes", "hearths"]:
+			gtint = Vector3(0.14, 0.44, 0.36) # North Glass Rim frosted teal-emerald turf
+		elif sid_g in ["barrens", "pass"]:
+			gtint = Vector3(0.24, 0.16, 0.24) # South Black Rim dark violet-charcoal & rust high fellfield
+		else:
+			gtint = Vector3(0.26, 0.44, 0.20) # West Veiled Rim copper-moss & olive cloud-belt bog sward
+	var tb_no_plume := (bid_g in ["loom-chasms", "siphon-pits", "slabfields"] and OS.get_environment("KRATOR_TB_PASS") != "0" and not (sid_g in ["cradle", "spindle-fan", "terraces", "polynya", "siphon-breach", "relay-corridor"]))
+	var ae_on := (bid_g in ["bowl-sedesert", "ebadlands", "eastabyss"] and OS.get_environment("KRATOR_AE_PASS") != "0")
+	if ae_on:
+		if sid_g in ["erg-kaluts", "bowl", "jabal-solta", "waste", "lakes"]:
+			base_dens = 0.0
+		elif bid_g == "eastabyss" and sid_g in ["savanna-belt", "bench"]:
+			gtint = Vector3(0.56, 0.46, 0.19) # dense-air golden savannah thatch grass
+		elif bid_g == "eastabyss" and sid_g == "chasm":
+			gtint = Vector3(0.14, 0.46, 0.26) # emerald coal-swamp clubmoss floor sward
+		elif bid_g == "bowl-sedesert" and sid_g in ["steppe", "parabola-apron"]:
+			gtint = Vector3(0.54, 0.44, 0.22) # golden semi-arid fairy-circle bunchgrass
+	var ae_no_plume := (ae_on and sid_g in ["erg-kaluts", "bowl", "jabal-solta", "waste", "lakes", "hoodoos"])
+	var has_plume := KratorGroundLayers.plume_tex != null and not (bid_g == "rift" and sid_g in ["highland", "plateau", "jungle", "floor"]) and not rr_on and not tb_no_plume and not ae_no_plume
 
 	if base_dens > 0.01:
 		# 1. Near ring (0..NEAR_R)
@@ -584,6 +763,11 @@ static func _build_all_buffers(smp: RefCounted, cam_pos: Vector3) -> Dictionary:
 			var col := Color(gcol.r, gcol.g, gcol.b, 0.5)
 			var sc := 0.85 + 0.55 * SamplerScript.hash01(i, j, 947)
 
+			if rr_on and sid_g in ["barrens", "pass"]:
+				continue
+			if (bid == "korona" and OS.get_environment("KRATOR_KR_PASS") != "0") or (bid == "clivobredos" and OS.get_environment("KRATOR_CB_PASS") != "0"):
+				# Dedicated `kr_ground_pass.gd` / `cb_ground_pass.gd` places bevelled slab clasts, 3D hummocks & shed husk shards (suppress polka-dot cube grid)
+				continue
 			if stand == "treeless":
 				var on_ov_glacier_snow := (bid == "opalvalley" and str(smp.get("station_id")) == "glacier" and ((wx > -356.0 and absf(wz) < 340.0) or (gcol.b > 0.34 and gcol.b > gcol.r * 1.03)))
 				if not on_ov_glacier_snow and roll < 0.34:

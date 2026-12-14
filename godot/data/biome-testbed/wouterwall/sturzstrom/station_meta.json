@@ -1,0 +1,60 @@
+{
+  "biome": "wouterwall",
+  "station": "sturzstrom",
+  "source": "biomes/wouterwall/PLAN.md (Godot-native buff loess yuan tablelands, yaodong caves, rotational megabreccia slumps & paired sturzstrom lobes)",
+  "synthetic": "wow_sturzstrom",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Paired Sturzstrom Runout Lobes (+4,989 m) \u2014 Soliflucted Old Lobe vs Angular Fresh Megablocks",
+    "pos": [
+      62.0,
+      4994.3,
+      -54.0
+    ],
+    "target": [
+      -18.0,
+      4984.3,
+      16.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Paired Sturzstrom Runout Lobes (+4,989 m) \u2014 Soliflucted Old Lobe vs Angular Fresh Megablocks",
+      "pos": [
+        62.0,
+        4994.3,
+        -54.0
+      ],
+      "target": [
+        -18.0,
+        4984.3,
+        16.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Distal Sturzstrom Rampart Damming the +4,978 m Meltwater Lake & Rafted Megablocks",
+      "pos": [
+        74.0,
+        4997.7,
+        42.0
+      ],
+      "target": [
+        136.0,
+        4980.9,
+        4.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

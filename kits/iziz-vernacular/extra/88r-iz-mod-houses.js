@@ -221,7 +221,28 @@ function izmodDraw(H){
   const Wg=F.wing;
   vB('vStone',Wg.cx,-.08,Wg.cz,Wg.W+.42,F.plinth+.08,Wg.D+.42,0,col.stoneDark);
   vnBody(gIt,Wg.cx,F.plinth,Wg.cz,Wg.W,Wg.h,Wg.D,0,col.wall2,{t:.24});
-  vnShedRoof(Wg.cx,F.plinth+Wg.h,Wg.cz,Wg.W,Wg.D,.85,0,'vShingleB',col.shingle,.55,.14);
+  let drewWingSkel=false;
+  if(typeof KROOF!=='undefined'&&typeof KROOF_DRAW!=='undefined'&&KROOF&&KROOF_DRAW&&KROOF_DRAW.drawKit&&typeof MAT!=='undefined'&&MAT){
+   const rfId=H.slots['F.roof'];
+   const isCorr=rfId==='roof_corr_gable'||rfId==='roof_corr_hip'||rfId==='roof_corr_shed';
+   const isThatch=rfId==='roof_thatch_hip'||rfId==='roof_thatch_gable';
+   const isCu=rfId==='roof_copper_hip'||rfId==='roof_copper_dome';
+   const rMat=isCorr?(MAT.corrugate||MAT.shingle):isThatch?(MAT.thatch||MAT.shingle):isCu?(MAT.verdigris||MAT.shingle):MAT.shingle;
+   const rCol=isCorr||isCu?null:(isThatch?col.thatch:col.shingle);
+   const wx0=Wg.cx-Wg.W*.5,wx1=Wg.cx+Wg.W*.5,wz0=Wg.cz-Wg.D*.5,wz1=Wg.cz+Wg.D*.5;
+   const wPoly=[[wx0,wz0],[wx1,wz0],[wx1,wz1],[wx0,wz1]];
+   /* Edge 1 (wx1,wz0)->(wx1,wz1) abuts the 2-storey main wall: weight 25 keeps it flush against the house wall */
+   const wSol=rMat?KROOF.straightSkeleton(wPoly,KROOF.gableWeights(4,[1]),{eaveY:F.plinth+Wg.h,pitch:.58,overhang:.48,fasciaH:.14}):null;
+   if(wSol&&wSol.faces&&wSol.faces.length){
+    KROOF_DRAW.drawKit(THREE,wSol,{roof:rMat,soffit:MAT.wood||rMat,ridge:rMat},{
+     tileM:1.5,ridgeR:.075,roofCol:rCol,soffitCol:col.wood,ridgeCol:rCol
+    });
+    drewWingSkel=true;
+   }
+  }
+  if(!drewWingSkel){
+   vnShedRoof(Wg.cx,F.plinth+Wg.h,Wg.cz,Wg.W,Wg.D,.85,0,'vShingleB',col.shingle,.55,.14);
+  }
  }
 
  /* 4. Facade openings, awnings, yard dress & emblems */

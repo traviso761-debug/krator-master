@@ -284,37 +284,59 @@ static func _smoke(e: Array, preset: Dictionary) -> GPUParticles3D:
 	var life := 1.0 / maxf(rate, 0.01)
 	var gp := GPUParticles3D.new()
 	gp.position = Vector3(float(e[0]), float(e[1]), float(e[2]))
-	gp.amount = int(p.get("n", 12))
+	gp.amount = maxi(int(p.get("n", 14)) * 2, 24)
 	gp.lifetime = life
 	gp.preprocess = life
-	gp.visibility_aabb = AABB(Vector3(-30, -5, -30), Vector3(60, 60, 60))
+	gp.visibility_aabb = AABB(Vector3(-36, -5, -36), Vector3(72, 72, 72))
+	gp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	pm.emission_sphere_radius = 0.85
 	pm.direction = Vector3(0, 1, 0)
-	pm.spread = 8.0
-	pm.initial_velocity_min = float(p.get("rise", 10)) / life
-	pm.initial_velocity_max = pm.initial_velocity_min * 1.2
+	pm.spread = 20.0
+	pm.initial_velocity_min = float(p.get("rise", 10)) / life * 0.82
+	pm.initial_velocity_max = float(p.get("rise", 10)) / life * 1.24
 	pm.gravity = Vector3(float(p.get("drift", 4)) / life, 0, 0)   # downwind drift; a process shader reading atm_wind_at is the real port
 	pm.turbulence_enabled = true
-	var sz: Array = p.get("size", [1, 4])
-	pm.scale_min = float(sz[0])
-	pm.scale_max = float(sz[0])
+	var sz: Array = p.get("size", [2.2, 6.5])
+	var s0 := maxf(float(sz[0]), 2.4)
+	var s1 := maxf(float(sz[1]), s0 * 2.2)
+	pm.scale_min = s0 * 0.85
+	pm.scale_max = s0 * 1.35
 	var curve := Curve.new()
-	curve.max_value = float(sz[1]) / maxf(float(sz[0]), 0.01)
-	curve.add_point(Vector2(0, 1))
+	curve.max_value = s1 / maxf(s0, 0.01)
+	curve.add_point(Vector2(0, 0.75))
 	curve.add_point(Vector2(1, curve.max_value))
 	var ct := CurveTexture.new()
 	ct.curve = curve
 	pm.scale_curve = ct
+	var col: Array = p.get("color", [0.85, 0.88, 0.90])
+	var base_a := clampf(float(p.get("alpha", 0.24)) * 0.62, 0.06, 0.24)
+	var cr := float(col[0]); var cg := float(col[1]); var cb := float(col[2])
+	var ramp := Gradient.new()
+	ramp.offsets = PackedFloat32Array([0.0, 0.22, 0.68, 1.0])
+	ramp.colors = PackedColorArray([
+		Color(cr, cg, cb, 0.0),
+		Color(cr, cg, cb, base_a),
+		Color(cr, cg, cb, base_a * 0.60),
+		Color(cr, cg, cb, 0.0),
+	])
+	var rtex := GradientTexture1D.new()
+	rtex.gradient = ramp
+	pm.color_ramp = rtex
 	gp.process_material = pm
 	var q := QuadMesh.new()
 	q.size = Vector2(1, 1)
 	var sm := StandardMaterial3D.new()
 	sm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	sm.billboard_keep_scale = true
 	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var col: Array = p.get("color", [0.5, 0.5, 0.5])
-	sm.albedo_color = Color(float(col[0]), float(col[1]), float(col[2]), float(p.get("alpha", 0.3)))
+	sm.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
+	sm.vertex_color_use_as_albedo = true
+	sm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	sm.albedo_color = Color.WHITE
 	sm.albedo_texture = _puff()
+	sm.roughness = 0.96
 	q.material = sm
 	gp.draw_pass_1 = q
 	gp.name = "Smoke_" + kind
@@ -327,13 +349,12 @@ static var _puff_tex: Texture2D
 static func _puff() -> Texture2D:
 	if _puff_tex:
 		return _puff_tex
-	var g := GradientTexture2D.new()
-	g.fill = GradientTexture2D.FILL_RADIAL
-	g.fill_from = Vector2(0.5, 0.5)
-	g.fill_to = Vector2(1.0, 0.5)
-	var gr := Gradient.new()
-	gr.set_color(0, Color(1, 1, 1, 1))
-	gr.set_color(1, Color(1, 1, 1, 0))
-	g.gradient = gr
-	_puff_tex = g
-	return g
+	var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	for py_i: int in 64:
+		for px_i: int in 64:
+			var dx_p := (float(px_i) - 31.5) / 31.5
+			var dy_p := (float(py_i) - 31.5) / 31.5
+			var a_p := pow(clampf(1.0 - sqrt(dx_p * dx_p + dy_p * dy_p), 0.0, 1.0), 2.4)
+			img.set_pixel(px_i, py_i, Color(1.0, 1.0, 1.0, a_p))
+	_puff_tex = ImageTexture.create_from_image(img)
+	return _puff_tex

@@ -68,34 +68,51 @@ const PIRMOD_DRAW=(function(){
   svNoWalk(()=>{
    W(ctx.x||0,y,ctx.z||0,0,()=>{
     const eaveW=w+.48,eaveD=d+.48,ryPeak=h*.88;
-    box('tarred',0,-.05,0,w+.24,.10,d+.24,P('tarTimber'));
-    /* Solid double-sided plank gable triangles at BOTH x = -w/2 and x = +w/2 + tarred bargeboards -> ZERO open gables! */
+    const hollowP=.28;
+    box('tarred',0,-.05,(d*.5),eaveW-.16,.10,hollowP,P('tarTimber'));
+    box('tarred',0,-.05,-(d*.5),eaveW-.16,.10,hollowP,P('tarTimber'));
+    box('tarred',-(w*.5),-.05,0,hollowP,.10,d,P('tarTimber'));
+    box('tarred',(w*.5),-.05,0,hollowP,.10,d,P('tarTimber'));
+    const sailPt=(u,v,sz,dy)=>{
+     const sag=.12*Math.sin(PI*v);
+     return[(u-.5)*eaveW,lerp(-.06,ryPeak,v)-sag+(dy||0),sz*lerp(eaveD*.5,0,v)];
+    };
+    /* Solid double-sided plank gable triangles + curved 4-segment bargeboards tracking catenary sag */
     for(const sx of[-1,1]){
      const xG=sx*(w*.5-.04);
-     /* du = (0,0,+Z), dv = (0,+Y,0) -> du x dv = -X! So sx<0 is outward unflipped; sx>0 needs {flip:true} */
      psurf('planks',(u,v)=>{
-      const wZ=(d*.5)*(1-v),gy=lerp(0,ryPeak,v)-.12*Math.sin(PI*v);
+      const wZ=(d*.5)*(1-v),gy=lerp(-.06,ryPeak,v)-.12*Math.sin(PI*v);
       return[xG,gy,(u*2-1)*wZ];
-     },4,4,P('driftPlank'),sx>0?{flip:true}:undefined);
+     },4,5,P('driftPlank'),sx>0?{flip:true}:undefined);
      psurf('planks',(u,v)=>{
-      const wZ=Math.max(.04,(d*.5-.06)*(1-v)),gy=lerp(0,ryPeak-.04,v)-.12*Math.sin(PI*v);
+      const wZ=Math.max(.04,(d*.5-.06)*(1-v)),gy=lerp(-.06,ryPeak-.04,v)-.12*Math.sin(PI*v);
       return[xG-sx*.05,gy,(u*2-1)*wZ];
-     },4,4,P('driftPlank'),sx<0?{flip:true}:undefined);
+     },4,5,P('driftPlank'),sx<0?{flip:true}:undefined);
+     const xB=sx*(eaveW*.5-.03);
      for(const sz of[-1,1]){
-      beam('tarred',[sx*(eaveW*.5-.04),-.06,sz*(eaveD*.5-.04)],[sx*(eaveW*.5-.04),ryPeak,0],.085,P('tarTimber'));
+      const segN=4;
+      for(let s=0;s<segN;s++){
+       const v0=s/segN,v1=(s+1)/segN;
+       const p0=[xB,lerp(-.06,ryPeak,v0)-.12*Math.sin(PI*v0),sz*lerp(eaveD*.5-.02,0,v0)];
+       const p1=[xB,lerp(-.06,ryPeak,v1)-.12*Math.sin(PI*v1),sz*lerp(eaveD*.5-.02,0,v1)];
+       beam('tarred',p0,p1,.085,P('tarTimber'));
+      }
      }
     }
-    /* Broken mast ridge-spar + catenary patched tanja sail ridge roof */
+    /* Broken mast ridge-spar + double-sided catenary patched tanja sail ridge roof */
     beam('tarred',[-eaveW*.52,ryPeak+.02,0],[eaveW*.52,ryPeak+.02,0],.11,P('tarTimber'));
     for(const sz of[-1,1]){
-     psurf('sail',(u,v)=>{
-      const sag=.12*Math.sin(PI*v);
-      return[(u-.5)*eaveW,lerp(-.06,ryPeak,v)-sag,sz*lerp(eaveD*.5,0,v)];
-     },8,5,P('sailCanvas'),{up:true});
+     /* du=(+X,0,0), dv=(0,+Y,-sz*Z) -> du x dv has +Y when sz>0, -Y when sz<0 */
+     psurf('sail',(u,v)=>sailPt(u,v,sz,0),8,6,P('sailCanvas'),sz<0?{flip:true}:undefined);
+     psurf('sail',(u,v)=>sailPt(u,v,sz,-.035),8,6,P('sailCanvas'),sz>0?{flip:true}:undefined);
+     for(let r=1;r<=3;r++){
+      const xr=lerp(-w*.36,w*.36,(r-1)/2);
+      beam('bamboo',[xr,-.08,sz*(eaveD*.5-.04)],[xr,ryPeak-.06,0],.045,P('bamboo'));
+     }
      psurf('tarp',(u,v)=>{
-      const uu=.20+u*.34,vv=.25+v*.42,sag=.12*Math.sin(PI*vv);
-      return[(uu-.5)*eaveW,lerp(-.06,ryPeak,vv)-sag+.02,sz*lerp(eaveD*.5,0,vv)];
-     },3,2,P(sz>0?'hullPatchPurp':'tarpBlue'),{up:true});
+      const uu=.20+u*.34,vv=.25+v*.42;
+      return sailPt(uu,vv,sz,.022);
+     },3,3,P(sz>0?'hullPatchPurp':'tarpBlue'),sz<0?{flip:true}:undefined);
     }
    });
   });
@@ -105,7 +122,7 @@ const PIRMOD_DRAW=(function(){
   W(ctx.x||0,0,ctx.z||0,0,()=>{
    const w=(ctx.w == null ? 6.5 : ctx.w),d=(ctx.d == null ? 6.2 : ctx.d),y=(ctx.y == null ? 3.8 : ctx.y),h=(ctx.h == null ? 2.55 : ctx.h);
    prSawnSternCastle(w,d,y,h,{motif:ctx.H?ctx.H.style.motif:'balanced',lit:ctx.H?ctx.H.style.lit:true,hullCapped:true});
-   prInvertedHullRoof(w,d,y+h,1.48,{alongX:true,antifoul:true});
+   prInvertedHullRoof(w,d,y+h,1.48,{alongX:true,antifoul:true,motif:ctx.H?ctx.H.style.motif:'balanced'});
   });
  };
  D.inverted_longboat_tile=ctx=>{
@@ -114,8 +131,7 @@ const PIRMOD_DRAW=(function(){
    W(ctx.x||0,0,ctx.z||0,0,()=>{
     /* Complete 4-sided Marr barrel-clay tile hip skirt + inverted ship longboat seated flush in the ridge saddle */
     prHipSkirt('marrTile',w+.48,d+.48,y-.04,w*.72,d*.56,y+h*.46,P('marrTile'));
-    box('deck',0,y+h*.40,0,w*.74,.08,d*.58,P('tarTimber'));
-    prInvertedHullRoof(w*.74,d*.56,y+h*.44,h*.66,{alongX:true,noBaseDeck:true,antifoul:false,motif:'marr'});
+    prInvertedHullRoof(w*.70,d*.54,y+h*.45,h*.64,{alongX:true,noBaseDeck:true,noSkirt:true,antifoul:false,motif:'marr'});
    });
   });
  };
@@ -141,37 +157,63 @@ const PIRMOD_DRAW=(function(){
   W(ctx.x||0,0,ctx.z||0,0,()=>{
    prSawnSternCastle(w,d,y,h,{motif:'hykkousoi',lit:true});
    /* Stepped upper poop tier in Hykkousoi cobalt & gold */
-   svNoWalk(()=>prSawnSternCastle(w*.62,d*.64,y+h+.18,1.85,{motif:'hykkousoi',lit:true}));
+   svNoWalk(()=>prSawnSternCastle(w*.62,d*.64,y+h+.06,1.85,{motif:'hykkousoi',lit:true}));
   });
  };
  D.tri_fleet_compound_crown=ctx=>{
   const w=(ctx.w == null ? 12 : ctx.w),d=(ctx.d == null ? 10 : ctx.d),y=(ctx.y == null ? 4.2 : ctx.y),h=(ctx.h == null ? 3.20 : ctx.h);
+  const motif=ctx.H?ctx.H.style.motif:'balanced';
   W(ctx.x||0,0,ctx.z||0,0,()=>{
-   W(-w*.22,0,0,0,()=>prIslanderGonjongRoof(w*.56,d*.88,y,h*.88,{alongX:false,tinPatch:false}));
-   W(w*.26,0,0,0,()=>prHykShellVault(w*.48,d*.76,y,h*.82,{lit:true}));
+   const lPoly=(typeof KROOF!=='undefined'&&KROOF)?KROOF.lFootprint(w*.94,d*.62,w*.42,d*.34,1)
+    :[[-w*.47,-d*.47],[w*.47,-d*.47],[w*.47,d*.47],[w*.05,d*.47],[w*.05,d*.15],[-w*.47,d*.15]];
+   const rMk=motif==='islander'?'palm':(motif==='hykkousoi'?'hkShell':'marrTile');
+   const rCol=motif==='islander'?P('thatchGold'):(motif==='hykkousoi'?P('hykShell'):(motif==='hookfleet'?P('catechuRed'):P('marrTile')));
+   prStraightSkeletonRoof(lPoly,null,y,0.52,0.26,{
+    roofMk:rMk,roofCol:rCol,
+    soffitMk:motif==='islander'?'bamboo':'tarred',
+    soffitCol:P(motif==='islander'?'bamboo':'tarTimber'),
+    ridgeMk:rMk,ridgeCol:rCol
+   });
+   /* Optional upturned longboat hull on main ridge (`roofstyle + hull`), never mixing thatch/shell/tile */
+   if(motif!=='islander'&&motif!=='hykkousoi'){
+    W(0,0,-d*.16,0,()=>prInvertedHullRoof(w*.56,d*.34,y+d*.15,h*.42,{alongX:true,noBaseDeck:true,noSkirt:true,antifoul:true,motif}));
+   }
   });
  };
  D.sulfur_beacon_crown=ctx=>{
   const w=(ctx.w == null ? 8.6 : ctx.w),d=(ctx.d == null ? 7.6 : ctx.d),y=(ctx.y == null ? 4.4 : ctx.y),h=(ctx.h == null ? 2.85 : ctx.h);
   svNoWalk(()=>{
    W(ctx.x||0,0,ctx.z||0,0,()=>{
-    /* Hooded Boiling Bay yellow-sulfur watch-cresset turret */
-    prHollowBlock(w*.48,d*.48,y,h,{
-     t:.30,mk:'stone',ceiling:true,
-     front:[{kind:'window',x:0,y:y+.95,w:.88,h:.98,glassKind:'amber'}],
-     back:[{kind:'window',x:0,y:y+.95,w:.82,h:.88,glassKind:'amber'}],
-     left:[{kind:'window',x:0,y:y+.95,w:.82,h:.88,glassKind:'amber'}],
-     right:[{kind:'window',x:0,y:y+.95,w:.82,h:.88,glassKind:'amber'}]
+    /* Pitched basalt-and-iron Straight-Skeleton hipped casemate roof covering the full upper casemate */
+    const casematePoly=[[-w*.5,-d*.5],[w*.5,-d*.5],[w*.5,d*.5],[-w*.5,d*.5]];
+    const casemateRise=Math.min(1.05,Math.min(w,d)*.16);
+    prStraightSkeletonRoof(casematePoly,null,y-.04,casemateRise/(Math.min(w,d)*.5),0.26,{
+     roofMk:'stone',roofCol:P('basalt'),
+     soffitMk:'tarred',soffitCol:P('tarTimber'),
+     fasciaMk:'iron',fasciaCol:P('iron'),
+     ridgeMk:'iron',ridgeCol:P('iron')
     });
-    const yl=y+h+.18;
-    for(const sx of[-1.15,1.15])for(const sz of[-1.15,1.15]){
-     beam('tarred',[sx,yl-.18,sz],[sx*.92,yl+1.52,sz*.92],.095,P('tarTimber'));
+    /* Hooded Boiling Bay yellow-sulfur watch-cresset turret rising solidly through the hipped crown */
+    const tw=Math.max(2.6,w*.44),td=Math.max(2.6,d*.44),ty=y+.42,th=Math.max(1.65,h-.32);
+    prHollowBlock(tw,td,ty,th,{
+     t:.28,mk:'stone',ceiling:true,
+     front:[{kind:'window',x:0,y:ty+th*.36,w:.82,h:.86,glassKind:'amber'}],
+     back:[{kind:'window',x:0,y:ty+th*.36,w:.78,h:.80,glassKind:'amber'}],
+     left:[{kind:'window',x:0,y:ty+th*.36,w:.78,h:.80,glassKind:'amber'}],
+     right:[{kind:'window',x:0,y:ty+th*.36,w:.78,h:.80,glassKind:'amber'}]
+    });
+    const yl=ty+th+.08,px=tw*.40,pz=td*.40;
+    for(const sx of[-px,px])for(const sz of[-pz,pz]){
+     box('iron',sx,yl-.12,sz,.22,1.52,.22,P('iron'));
     }
+    for(const sz of[-pz,pz])box('iron',0,yl+1.34,sz,px*2+.24,.14,.16,P('iron'));
+    for(const sx of[-px,px])box('iron',sx,yl+1.34,0,.16,.14,pz*2+.24,P('iron'));
     cyl('iron',0,yl,0,.52,.36,P('iron'),10);
     box('rust',0,yl+.38,-.34,1.15,.98,.12,P('rust'));
     sph('glow',0,yl+.78,.06,.36,P('sulfurGlow'),1,9);
     haloAt(0,yl+.82,.10,0xf4df42,true);
-    cone('hull',0,yl+1.48,0,1.82,1.18,P('tarTimber'),8);
+    prHipSkirt('iron',tw+.44,td+.44,yl+1.32,.36,.36,yl+2.18,P('iron'));
+    cone('iron',0,yl+2.14,0,.32,.34,P('iron'),8);
    });
   });
  };
@@ -191,7 +233,8 @@ const PIRMOD_DRAW=(function(){
     const w=(ctx.w == null ? .90 : ctx.w),h=(ctx.h == null ? .95 : ctx.h);
     box('bamboo',0,-.04,.03,w+.16,.06,.08,P('bamboo'));
     box('bamboo',0,h,.03,w+.18,.07,.08,P('bamboo'));
-    psurf('patMat',(u,v)=>[(u-.5)*w,h*(1-v*.35),v*.52],3,2,P('thatchGold'),{up:true});
+    psurf('patMat',(u,v)=>[(u-.5)*w,h*(1-v*.35),v*.52],3,2,P('thatchGold'));
+    psurf('patMat',(u,v)=>[(u-.5)*w,h*(1-v*.35)-.025,v*.52],3,2,P('bamboo'),{flip:true});
    });
   });
  };
@@ -242,7 +285,8 @@ const PIRMOD_DRAW=(function(){
      beam('wood',[sx*(w*.5-.1),2.15,0],[sx*(w*.5-.1),1.95,d+.12],.065,P('shipTeak'));
     }
     beam('bamboo',[-w*.5,.86,d],[w*.5,.86,d],.048,P('bamboo'),true,7);
-    psurf('palm',(u,v)=>[(u-.5)*(w+.24),lerp(2.22,1.92,v),v*(d+.16)],5,2,P('thatchGold'),{up:true});
+    psurf('palm',(u,v)=>[(u-.5)*(w+.24),lerp(2.22,1.92,v),v*(d+.16)],5,2,P('thatchGold'));
+    psurf('bamboo',(u,v)=>[(u-.5)*(w+.22),lerp(2.19,1.89,v),v*(d+.15)],5,2,P('bamboo'),{flip:true});
    });
   });
  };

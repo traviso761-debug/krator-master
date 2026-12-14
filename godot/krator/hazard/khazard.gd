@@ -96,7 +96,7 @@ const MINES := {
 
 ## KTAGS.VOCAB.ambientKinds: the air and the cold everywhere, sampled from fields (KHazardSet.provide), each ramped from
 ## `start` (k 0) to `worst` (k 1); a row with `times` needs both fields and multiplies their ramps
-const AMBIENT_FIELDS := ["pressure", "temperature", "rain", "ph", "dust", "ash", "alkali", "visibility"]
+const AMBIENT_FIELDS := ["pressure", "temperature", "rain", "ph", "dust", "ash", "alkali", "visibility", "submerged", "h2s", "co2_sat"]
 const AMBIENT := {
 	"dust": {"field": "dust", "start": 2.0, "worst": 50.0, "effect": "suffocate", "dose": 0.3, "danger": 0.4},
 	"ash": {"field": "ash", "start": 1.0, "worst": 25.0, "effect": "suffocate", "dose": 0.5, "danger": 0.6},
@@ -105,6 +105,12 @@ const AMBIENT := {
 	"thin-air": {"field": "pressure", "start": 0.6, "worst": 0.06, "effect": "suffocate", "dose": 1.0, "danger": 1.0},
 	"cold": {"field": "temperature", "start": 0.0, "worst": -40.0, "effect": "freeze", "dose": 0.5, "danger": 0.7},
 	"hot": {"field": "temperature", "start": 45.0, "worst": 70.0, "effect": "burn", "dose": 0.5, "danger": 0.6},
+	# Planetary underwater column providers (`godot/deeps/dp_phys.gd`, active only when submerged / high-baric):
+	"submerged-drown": {"field": "submerged", "start": 0.05, "worst": 1.0, "effect": "drown", "dose": 0.55, "danger": 0.85},
+	"hydrostatic-crush": {"field": "pressure", "start": 10.0, "worst": 48.0, "effect": "crushing", "dose": 4.5, "danger": 1.0},
+	"h2s-still": {"field": "h2s", "start": 0.5, "worst": 16.0, "effect": "suffocate", "dose": 3.5, "danger": 1.0},
+	"limnic-co2": {"field": "co2_sat", "start": 0.30, "worst": 0.95, "effect": "suffocate", "dose": 2.8, "danger": 0.95},
+	"acid-water": {"field": "ph", "start": 3.5, "worst": 1.5, "times": {"field": "submerged", "start": 0.0, "worst": 1.0}, "effect": "corrode", "dose": 1.4, "danger": 0.8},
 }
 const DUST_SIGHT := {"c": 56.0, "p": 1.25}        # VOCAB.dustSight: V km = (c / C)^(1/p), C mg/m3
 const SIGHT_THRESHOLD := 0.02                      # VOCAB.sightContrast.threshold (Koschmieder)

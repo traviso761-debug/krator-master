@@ -3,24 +3,24 @@
   "station": "valley",
   "page": "biomes/oidong/dist/oidong.html",
   "box": [
-    1576,
-    -192,
-    2056,
-    288
+    1580,
+    -236,
+    2180,
+    364
   ],
   "hero_view": {
-    "name": "The headwall from the plunge pool",
+    "name": "Moss-ball trees",
     "pos": [
-      1658,
-      1945.28,
-      -5.56
+      1772.32,
+      1934.11,
+      102.88
     ],
     "target": [
-      2080,
-      2380.98,
-      142.75
+      1758.28,
+      1938.21,
+      110.55
     ],
-    "agl": 14,
+    "agl": 2.57,
     "wet": false
   },
   "views": [
@@ -55,6 +55,21 @@
       "wet": false
     },
     {
+      "name": "Chalice trees in the mist",
+      "pos": [
+        2164.77,
+        2237.46,
+        170.52
+      ],
+      "target": [
+        2199.05,
+        2246.33,
+        149.9
+      ],
+      "agl": 5.62,
+      "wet": false
+    },
+    {
       "name": "Moss-ball trees",
       "pos": [
         1772.32,
@@ -73,7 +88,7 @@
       "name": "The headwall from the plunge pool",
       "pos": [
         1658,
-        1945.28,
+        1946.28,
         -5.56
       ],
       "target": [
@@ -81,20 +96,20 @@
         2380.98,
         142.75
       ],
-      "agl": 14,
+      "agl": 15,
       "wet": false
     }
   ],
   "stats": {
     "items": 40,
-    "instances": 86997,
+    "instances": 108624,
     "buckets": 9,
-    "triangles": 927881,
+    "triangles": 1206184,
     "materials": 49,
     "textures": 41,
-    "records": 500,
+    "records": 678,
     "errors": 0
   },
   "page_errors": [],
-  "exported": "2026-12-02"
+  "exported": "2026-12-09"
 }

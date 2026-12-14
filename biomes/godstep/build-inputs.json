@@ -77,7 +77,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -128,10 +128,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godstep/dist/godstep.html": "d589612a576c041db33f6ff14c5469bd617f2cc1abbd5d23b9304e3e8e8a60ac"
+    "biomes/godstep/dist/godstep.html": "25f6e8acef8e07a439a7405bdd5277305fa4001df72a1bd002800d31617a3d75"
    },
    "outputs_raw": {
-    "biomes/godstep/dist/godstep.html": "d589612a576c041db33f6ff14c5469bd617f2cc1abbd5d23b9304e3e8e8a60ac"
+    "biomes/godstep/dist/godstep.html": "25f6e8acef8e07a439a7405bdd5277305fa4001df72a1bd002800d31617a3d75"
    }
   },
   "build.py --station hearths": {
@@ -221,7 +221,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -276,10 +276,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godstep/dist/godstep-hearths.html": "58e005cf62da017faf6a4c01f6c9147e7df712018db0b9689f274a60900420c7"
+    "biomes/godstep/dist/godstep-hearths.html": "df9c3acb8b636dcdb9e29a2392457d7ec49782e51c240d65d1b62c0e8acb15c7"
    },
    "outputs_raw": {
-    "biomes/godstep/dist/godstep-hearths.html": "58e005cf62da017faf6a4c01f6c9147e7df712018db0b9689f274a60900420c7"
+    "biomes/godstep/dist/godstep-hearths.html": "df9c3acb8b636dcdb9e29a2392457d7ec49782e51c240d65d1b62c0e8acb15c7"
    }
   },
   "build.py --station redlands": {
@@ -368,7 +368,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -424,10 +424,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godstep/dist/godstep-redlands.html": "3164af78363ac1c98bfacabf022f9fc32d068b1c9efbd473fd172b1a582c0e8e"
+    "biomes/godstep/dist/godstep-redlands.html": "0125504a31fb7a6d2c75e2aaf42b3fcc8650dabcdd50f73e127308d0ea601635"
    },
    "outputs_raw": {
-    "biomes/godstep/dist/godstep-redlands.html": "3164af78363ac1c98bfacabf022f9fc32d068b1c9efbd473fd172b1a582c0e8e"
+    "biomes/godstep/dist/godstep-redlands.html": "0125504a31fb7a6d2c75e2aaf42b3fcc8650dabcdd50f73e127308d0ea601635"
    }
   },
   "build.py --station rille": {
@@ -510,7 +510,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -566,10 +566,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godstep/dist/godstep-rille.html": "77a6b1f1224a67e26b8b32de0ee0ec71b76c3aab58292e38745cccfd1253c171"
+    "biomes/godstep/dist/godstep-rille.html": "4793999175059829e43fe5f1e6656947e295a805ec96d59ec4ee16c2071e548c"
    },
    "outputs_raw": {
-    "biomes/godstep/dist/godstep-rille.html": "77a6b1f1224a67e26b8b32de0ee0ec71b76c3aab58292e38745cccfd1253c171"
+    "biomes/godstep/dist/godstep-rille.html": "4793999175059829e43fe5f1e6656947e295a805ec96d59ec4ee16c2071e548c"
    }
   },
   "build.py --station wall": {
@@ -668,7 +668,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -722,10 +722,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godstep/dist/godstep-wall.html": "10af408a33317426e3a24c6031a113fb97477e7a11c1c35167227328d090298e"
+    "biomes/godstep/dist/godstep-wall.html": "7d5cf3f1243e1c1f7c6a249624644d68ea915a7562cd3f529d24f9d80b96a2ee"
    },
    "outputs_raw": {
-    "biomes/godstep/dist/godstep-wall.html": "10af408a33317426e3a24c6031a113fb97477e7a11c1c35167227328d090298e"
+    "biomes/godstep/dist/godstep-wall.html": "7d5cf3f1243e1c1f7c6a249624644d68ea915a7562cd3f529d24f9d80b96a2ee"
    }
   }
  }

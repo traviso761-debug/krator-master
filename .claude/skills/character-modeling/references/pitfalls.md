@@ -662,7 +662,7 @@ From the fourth survey's character, animation, garment and rig answers: animatio
 garment fits, capes and kilts (`claude/charming-lumiere-119702`, merged into `claude/esper-godot`), sim and host on Esper and
 Skywatch (`claude/esper-godot`), and the Guari fauna (`claude/guari-fauna-props-7c352c`). Each block goes at the end of the
 section with the same number; section 13 is new. Entries already in this file are not repeated. Open bugs are in
-`BUGS-2026-12-02.md` (H1-H8, G9-G21, K1-K2).
+`docs/archive/BUGS-2026-12-02.md` (H1-H8, G9-G21, K1-K2).
 
 ### 1. Rig, skeleton and retarget
 
@@ -808,7 +808,7 @@ section with the same number; section 13 is new. Entries already in this file ar
 
 Mined, not the session's own words: `claude/flashing-eye-people` (6437a9d73, unpushed), which put the Flashing Eye's 320 people on
 its page from core/charactermodels crowd bakes. Each entry goes at the end of the section with the same number. Open bugs: the
-addendum to `BUGS-2026-12-02.md` (H9, H10).
+addendum to `docs/archive/BUGS-2026-12-02.md` (H9, H10).
 
 #### 3. Clothing fit and clipping
 
@@ -843,7 +843,7 @@ addendum to `BUGS-2026-12-02.md` (H9, H10).
 
 ### Sweep 2026-12-03 additions, by area
 
-From the coordinator's knowledge sweep (`SWEEP-2026-12-03.md`): Integration 2, sim + host (`claude/esper-godot`) and the
+From the coordinator's knowledge sweep (`docs/archive/SWEEP-2026-12-03.md`): Integration 2, sim + host (`claude/esper-godot`) and the
 Animation posture session (`claude/posture-clips`, `claude/limb-fixes-2`, `claude/hand-props-2`). Entries already above are not
 repeated. Each block goes at the end of the section with the same number.
 
@@ -958,3 +958,22 @@ repeated. Each block goes at the end of the section with the same number.
   clip kneels at t = 0, so a corpse posed there is kneeling. Seat each baked set by its geometry's bbox min y, draw it
   instanced, and darken a burnt one with a Lambert multiplier. 267 robots bake in about 2.5 s; hold `window._hostPending`
   while the bakes run so the harness waits. Any other settlement posing corpses from `dead` may show the kneel.
+
+## Godot 4.7 Skeleton Modifiers & Pre-Generation Multi-View Gates
+
+- **`SkeletonModifier3D` poses exist only inside `skeleton_updated`:** In Godot 4.7, `SkeletonModifier3D` evaluates during `Skeleton3D`'s end-of-frame deferred update, after which the skeleton restores the animation's local poses. Reading `get_bone_pose_rotation` on the next frame returns the raw animation pose, not the modifier's result—connect to the `skeleton_updated` signal to inspect or chain modifier output (or step manually with `modifier_callback_mode_process = MANUAL` + `skeleton.advance(dt)`).
+- **`SpringBoneSimulator3D` setup & unscaled giant-rig rule:** Every spring chain requires an explicit tip bone for its final segment; bind roots by index via `set_root_bone(i, bone_idx)` (`set_root_bone_name` fails to resolve); wait one deferred `_update_joints` tick before writing per-joint settings; toggle `set_active` only on state transitions (setting it resets the simulation); and keep `Skeleton3D.scale == Vector3.ONE`—spring positions simulate in global skeleton space while bone lengths stay in unscaled bone units, so scaling `Skeleton3D` (e.g. on giants) breaks spring physics.
+- **Check limb count and grounded stance in reference views before spending 3D credits:** Image-to-3D generators (Meshy/Tripo) faithfully copy the reference views and ignore conflicting prompt text (`"exactly eight legs"` in text still produces a six-legged spider if two reference sheets show six legs, and pinned-specimen top/belly sheets yield models that cannot stand). Visually count legs and confirm a grounded standing posture across every reference image—using top-3/4 views for arthropods or image-to-image from an already-correct rig's renders—before paying for 3D generation.
+
+## Sweep 2026-12-13 additions (clothing pipeline, Waves 1–6 outfit pass & PinNotes)
+
+- **Sleeves showing hanging cuff tags, cloth flaps, or half-rendered shoulder pads** (Wave 1 Vizier sleeve flap; Wave 2 open sleeves / partial shoulder pads) → open-cuff grids left unclosed border strips or asymmetric deltoid normal orientation. Close/weld sleeve cuff loops, mirror shoulder-pad placement symmetrically across `±X` with outward-normal verification, and inspect every wave in `Walk`, `Run`, and `Idle` clips (not static rest pose alone).
+- **Stand collar wider than the neck hole** (`fg_drover_m`) → collars built from fixed chest/neck radii float outside the garment neckline. Derive the collar's inner ring directly from the cut neck-hole boundary vertices (`+4–6 mm` ease) so it sits flush around the neck opening.
+- **Belts floating off outfits, pouches off belts, and emblems buried under belts** → fixed-radius belts and floating pouch offsets detach on tapered torsos, and mid-torso emblems get covered by wide sashes. Conform belt rings to the fitted torso contour (`+3–5 mm`), embed pouches `-2 mm` into the outer belt face, and place chest emblems `>= 6 cm` above the belt's upper rim.
+- **Lizardman skirmisher shoulder clipping & stray vertex spike** → humanoid deltoid tubes clip Lizardman dorsal crests and create stray elongated spikes at sharp sleeve-to-crest seams. Always verify Lizardman outfits directly on the Lizardman body mesh (`mod_head_lizard`), preserve dorsal `open_torso` clearance, and prune/weld degenerate spike triangles at build time.
+- **Hip clipping on rigid forged armor (`voth_forged_damascus_panoply` m/f) & mottled metal textures** → rigid hip/tasset rings sized to neutral male stance clip male and female hips in stride, and low-frequency blotchy roughness reads as mottled rather than forged steel. Clear trochanter envelopes + stride flare on both male and female bodies, and generate directional folded-steel / brushed metallic maps via `tools/textures/mm_export.py` (`metal.damascus.forged`).
+- **Floating shoulder pads (`kimr_carapace_shaman_coat_m`) & stray grey/blue decal patches** (`xanadu_parametric_court_kaftan_m`, `painted_geodesic_ceremonial_tunic_m`) → pauldrons positioned from raw shoulder joint coords float 1–2 cm above sloped shoulders, and unmasked decal UVs bleed stray grey squares or tinted spots. Ray-seat pauldrons directly onto the outer shoulder garment (`-3 mm` embed), hard-clamp decal masks inside panel bounds, and enforce 1K texel density on shoulder UVs to avoid fuzzy/pixelated shoulders.
+- **PinNotes copy button silently failing in sandboxed HTML previews** (`tools/pin_notes.js`) → `navigator.clipboard.writeText()` is blocked in sandboxed `srcdoc`/`file://` iframes. Always include a `<textarea>` + `document.execCommand('copy')` fallback plus a selectable text box so notes can always be copied cleanly.
+- **Asymmetric or partly transparent pauldrons & center-back kilt cracks across Waves 3–6** (`_wave_upgrade_kernel.py`) → Laplacian smoothing on `solidify_plate_grid` double-walled `4.4 mm` shells crushes outer/inner walls and shrinks 4-row lames vertically by ~35%, opening see-through horizontal slits; seating cop and lames independently pulls them apart; and Laplacian smoothing on unwelded UV-seam kilt cylinders (`col 0` vs `col C_k`) rips a vertical slot straight down the center back. Seat the entire `+X` pauldron assembly (cop + haute-piece + lames) with ONE shared thickness-preserving rigid radial shift (zero Laplacian smoothing), extend lower lames `+2.4 cm` upward (`-u_arm`) for airtight shingle overlap, and mirror across `X=0`; run kilt smoothing strictly on `1 mm` position-welded topology (`_welded_laplacian_smooth`) and lock `col 0 == col C_k` (`0.0000 mm` back-seam gap).
+- **Right-sleeve bicep holes, armpit razor flaps & cuff notches** (`_wave_upgrade_kernel.py`) → MeshTailor PBD can stretch triangles (`11.5 cm` chords) across the `-X` bicep while `+X` is clean (`5.9 cm`), and hard-clamping armpit vertices (`rad_all < 0.28`) or smoothing unwelded sleeve UV seams tears 28 cm armpit flaps and cuff notches. Apply exact Sutherland-Hodgman `X=0` clip+mirror (`_symmetrize_mesh_from_pos_x`) so both sides inherit the clean `+X` topology (`0.0 mm` asym), restrict cuff clamping strictly to arm vertices (`t_all > 0.12`, smoothstep ramp) on welded topology, and extract collars from true welded neck-hole boundary loops (`_find_boundary_vertices(T_cloth, P=P_cloth)`).
+- **Vertical zig-zag walk seams, Run thigh/knee clipping & sliding helmet/medallion** (`_showcase_rig.py`, `_wave_upgrade_kernel.py`) → `k=1` nearest-vertex transfer causes hard Voronoi `LeftUpLeg`/`RightUpLeg` seam jumps; checking `crosses_mid` at `|x| < 0.036` misclassifies split breeches as skirts via inner-thigh proximity (causing bare knees to poke through breeches in Run); starting skirt leg ramp above `hips_y` pulls the belly inward; and material-substring rules (e.g., `"obsidian"`) mis-pin helmets to `Spine`. Weld UV-seam vertices (`1 mm`), pin helmets/medallions/hardware by welded connected-component geometry (`Head`/`Spine2`/`Spine`), start skirt `tanh` blending at `hips_y + 0.02` (sharper `tanh(x / 0.030)` on front thighs + `11.5 mm` front-skirt ease), classify split breeches strictly at `y < crotch_y - 0.14` and `|x| < 0.014` (with `+14 mm` front-knee ease), and transfer sleeve weights strictly from arm body vertices (`k=3`).

@@ -1,0 +1,60 @@
+{
+  "biome": "tiers",
+  "station": "lip",
+  "source": "biomes/tiers/PLAN.md (Godot-native 5-step Coyote Kingdom staircase, travertine pools, 911 m lip cataract & tiered flora)",
+  "synthetic": "tiers_lip",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "The Great Lip \u2014 +1,180 m Basalt Sill Cataract, Arachnoid Dike Boxwork & Silk Bridge-Webs",
+    "pos": [
+      54.0,
+      1186.5,
+      -56.0
+    ],
+    "target": [
+      -8.0,
+      1182.4,
+      -24.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The Great Lip \u2014 +1,180 m Basalt Sill Cataract, Arachnoid Dike Boxwork & Silk Bridge-Webs",
+      "pos": [
+        54.0,
+        1186.5,
+        -56.0
+      ],
+      "target": [
+        -8.0,
+        1182.4,
+        -24.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Foot of the 911 m Waterfall \u2014 +269 m Spray Tree-Fern Rainforest & Plunge Basin",
+      "pos": [
+        56.0,
+        275.6,
+        256.0
+      ],
+      "target": [
+        -8.0,
+        305.9,
+        162.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

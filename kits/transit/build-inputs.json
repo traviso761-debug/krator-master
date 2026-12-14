@@ -28,7 +28,7 @@
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/92k-host-keys.js": "d3eaefd605d5ac360f205e7628bba245fbcfcd518c8fc8d79d2743556143df06",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
@@ -97,12 +97,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/transit/build-manifest.json": "67b6ccaa15d139e9c877519d3243695cc859c62049638b2ad997809e1407c01c",
-    "kits/transit/dist/transit.html": "acdd1df1a0e1a593a5bfd3ab8f8e48f8e3b99a67f39ace82f604b7f98b199b47"
+    "kits/transit/build-manifest.json": "68fdff05798bba9cac9c6223182c62841c608fe598b9df0004af0bc735c35d62",
+    "kits/transit/dist/transit.html": "b828cc6d3351658a5e7291de2a6dea67a4febf8b5b87ad844d1c1db0e68269a3"
    },
    "outputs_raw": {
-    "kits/transit/build-manifest.json": "67b6ccaa15d139e9c877519d3243695cc859c62049638b2ad997809e1407c01c",
-    "kits/transit/dist/transit.html": "acdd1df1a0e1a593a5bfd3ab8f8e48f8e3b99a67f39ace82f604b7f98b199b47"
+    "kits/transit/build-manifest.json": "68fdff05798bba9cac9c6223182c62841c608fe598b9df0004af0bc735c35d62",
+    "kits/transit/dist/transit.html": "b828cc6d3351658a5e7291de2a6dea67a4febf8b5b87ad844d1c1db0e68269a3"
    }
   }
  }

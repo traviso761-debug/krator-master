@@ -1,0 +1,60 @@
+{
+  "biome": "outland-gate",
+  "station": "tarn",
+  "source": "biomes/outlandgate/PLAN.md (Godot-native NE Outer Wall pull-apart trough, braided Hau-Gel river, Tierhounds' Derbent Long Wall & Toll Gate, skarn seeps, jokulhlaup ripples & Spider Lake mouth)",
+  "synthetic": "og_tarn",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Upper Gate Tarn (+1,521 m) \u2014 Jokulhlaup Giant Current Ripples, Flood Erratics & Leaking Outlands Pleat-Columns",
+    "pos": [
+      68.0,
+      1531.8,
+      46.0
+    ],
+    "target": [
+      -28.0,
+      1523.4,
+      -14.0
+    ],
+    "agl": 7.4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Upper Gate Tarn (+1,521 m) \u2014 Jokulhlaup Giant Current Ripples, Flood Erratics & Leaking Outlands Pleat-Columns",
+      "pos": [
+        68.0,
+        1531.8,
+        46.0
+      ],
+      "target": [
+        -28.0,
+        1523.4,
+        -14.0
+      ],
+      "agl": 7.4,
+      "wet": false
+    },
+    {
+      "name": "One-Way Ecotone Shore Looking South Toward the 2.2 km Nursery Bench Headwall Scarp",
+      "pos": [
+        22.0,
+        1528.4,
+        -48.0
+      ],
+      "target": [
+        24.0,
+        1525.4,
+        128.0
+      ],
+      "agl": 7.4,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

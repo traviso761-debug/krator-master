@@ -9548,7 +9548,7 @@
     {
       "id": "supp.scopptarn1",
       "settlement": "Copper Tarn",
-      "polity": "cFlit-qBon",
+      "polity": "!Flit-!Bon",
       "class": "dirt_road",
       "km": 356.0,
       "px": [

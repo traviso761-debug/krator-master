@@ -1,0 +1,60 @@
+{
+  "biome": "arch",
+  "station": "sound",
+  "source": "biomes/arch/PLAN.md (Godot-native NW ultramafic serpentinite dome, lavaka nickel-laterite barrens, Nernst proton-gradient curtain & 14.3 m macrotidal Arcoforte Cove)",
+  "synthetic": "arch_sound",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Segment-9 Flooded Gjar Basalt Sound \u2014 Ropy Pahoehoe Pseudocraters & 11 Lost-City Brucite White Stacks",
+    "pos": [
+      -52.0,
+      21.0,
+      28.0
+    ],
+    "target": [
+      4.0,
+      2.4,
+      -24.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Segment-9 Flooded Gjar Basalt Sound \u2014 Ropy Pahoehoe Pseudocraters & 11 Lost-City Brucite White Stacks",
+      "pos": [
+        -52.0,
+        21.0,
+        28.0
+      ],
+      "target": [
+        4.0,
+        2.4,
+        -24.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Sunken CO2 Mofette Bone-Drift Hollow & Stalking 6-Limbed Hollow-Waiter Hexapods",
+      "pos": [
+        28.0,
+        20.7,
+        24.0
+      ],
+      "target": [
+        56.0,
+        -5.1,
+        38.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

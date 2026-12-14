@@ -1,0 +1,60 @@
+{
+  "biome": "arcflow",
+  "station": "auger",
+  "source": "biomes/arcflow/PLAN.md (Godot-native 55 m Kukersite Klint falls, zebra-cumulate Koski rapids, Jumala-Tuli H2/CH4 seep, Raha-Maak Carnelian islands & Ancient Soil-Auger)",
+  "synthetic": "af_auger",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Ancient Soil-Auger & 68 m Orbital Bleach-Swath \u2014 28 m Rotating 3-Legged Rig, 45 m Green Earth Oasis & Carnelian Barren",
+    "pos": [
+      4.0,
+      178.2,
+      -64.0
+    ],
+    "target": [
+      56.0,
+      173.5,
+      -22.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Ancient Soil-Auger & 68 m Orbital Bleach-Swath \u2014 28 m Rotating 3-Legged Rig, 45 m Green Earth Oasis & Carnelian Barren",
+      "pos": [
+        4.0,
+        178.2,
+        -64.0
+      ],
+      "target": [
+        56.0,
+        173.5,
+        -22.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Kulaneva Watch-Frustum Overlooking Petrified White Chitin Skeletons in the Sterile Bleach-Swath",
+      "pos": [
+        -54.0,
+        178.2,
+        48.0
+      ],
+      "target": [
+        -6.0,
+        172.6,
+        -6.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

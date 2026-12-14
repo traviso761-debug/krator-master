@@ -7,7 +7,7 @@
 #define K_DETAIL_INC
 
 global uniform sampler2DArray k_detail_arr : repeat_enable, filter_linear_mipmap_anisotropic;
-global uniform vec4 k_surface;   // x: detail strength 0..1 (0: off); y: 1 where the mesh's own tangents frame the normal map (M10)
+global uniform vec4 k_surface;   // x: detail strength 0..1 (0: off); y: 1 where mesh tangents frame normal map (M10); z: planar POM scale 0..1.5 (0: off)
 
 // the detail normal's tangent-space xy at uv (in detail tiles), faded by the eye's distance in metres; scale by k_surface.x
 vec2 kd_detail(vec2 uv, float layer, float dist) {

@@ -9,8 +9,8 @@ the stack's reports or the lore is *proposed*; session counts are estimates.
 
 Read with it: `BUILD-PLAN.md` (phase A, the settlements), and on the stack branch (`git show
 origin/claude/vertical-stack:<file>`): `GRAPHICS-TERRAIN-PROPOSAL.md` 8, 9.2, 11, 12, 12c; `STAGE-3-4-REPORT.md` (S1-S5,
-the 3D grass), `STAGE-5-REPORT.md` (M1, the packing table), `STAGE-6-7-REPORT.md` (Longsong's I1-I4 and Gate 5),
-`VERTICAL-STACK-REPORT.md` (relief version 2). The worked examples: `openworld/oidong-highrift` (a region on the stack) and
+the 3D grass), `STAGE-5-REPORT.md` (M1, the packing table), `docs/archive/STAGE-6-7-REPORT.md` (Longsong's I1-I4 and Gate 5),
+`docs/archive/VERTICAL-STACK-REPORT.md` (relief version 2). The worked examples: `openworld/oidong-highrift` (a region on the stack) and
 `settlements/longsong` (an interior on the stack: `godot/data/world-oidong-highrift/places/sq80bzd7ep-monastery/interiors.json`).
 
 ## 0. The owner's answers (2026-11-22, this plan's batch)
@@ -234,7 +234,7 @@ recording stub), so the data cannot drift from the page unseen.
   and in `pickPool`; a door takes `shut` (or `o.shut(room, door)`, core/door's live state), so a leaf is a wall to the light;
   a room takes sized `skylights`, and `pickPool` reads a `sky: true` window as a column of light down from its opening (the
   oculus 41 m up lights the hall's floor; the Godot twin `pick_pool` the same); Longsong's two skylit rooms are named in
-  its own `40g` (outside `40c`, whose text keys its interiors bake) instead of the module naming them; `STAGE-6-7-REPORT.md` 2.1 describes the code; `test-roomlight.js` is on
+  its own `40g` (outside `40c`, whose text keys its interiors bake) instead of the module naming them; `docs/archive/STAGE-6-7-REPORT.md` 2.1 describes the code; `test-roomlight.js` is on
   `tools/ktest.js`. Without the new fields every table is what it was: Longsong's, byte for byte. Still open there: the
   Godot `pick_pool` was already apart from the JS before (a window's energy 1.25 against 1.35; the night factor), left as
   it was: looks, after Stage 8.

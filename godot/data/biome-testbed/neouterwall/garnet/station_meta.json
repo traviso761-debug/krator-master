@@ -1,0 +1,60 @@
+{
+  "biome": "neouterwall",
+  "station": "garnet",
+  "source": "biomes/neouterwall/PLAN.md + region/station-*.json (Godot-native Glass-Skarn Bastion & subterranean Marble Hall)",
+  "synthetic": "neow_garnet",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Red Grossular-Garnet Cauldron Tarn, Garnet Spring, 5-Tread Sinter Stair & N05W Dikes",
+    "pos": [
+      68.0,
+      2819.5,
+      66.0
+    ],
+    "target": [
+      -14.0,
+      2812.4,
+      -22.0
+    ],
+    "agl": 6.4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Red Grossular-Garnet Cauldron Tarn, Garnet Spring, 5-Tread Sinter Stair & N05W Dikes",
+      "pos": [
+        68.0,
+        2819.5,
+        66.0
+      ],
+      "target": [
+        -14.0,
+        2812.4,
+        -22.0
+      ],
+      "agl": 6.4,
+      "wet": false
+    },
+    {
+      "name": "Coyote Garnet Prospector Adit, Ore-Sorting Shed & Flame-Orange Lichen Scarp",
+      "pos": [
+        -36.0,
+        2823.4,
+        108.0
+      ],
+      "target": [
+        -76.0,
+        2820.5,
+        68.0
+      ],
+      "agl": 6.4,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

@@ -1,0 +1,60 @@
+{
+  "biome": "springhollows",
+  "station": "fenestre",
+  "source": "biomes/springhollows/PLAN.md (Godot-native cherty-dolomite & purple-red rhyolite-porphyry karst plateau: 26 m3/s mammoth-spring resurgence arch & cypress hollow, Tlila-Wada whitewater shut-in & boat-lift, 18 m sinkhole skylight & 14 m MVT celestine cathedral, saffron terraces, 412-yr Bleach-Scar & +2,570 m Carnelian porphyry sky-island)",
+  "synthetic": "sp_fenestre",
+  "box": [
+    -360.0,
+    -360.0,
+    360.0,
+    360.0
+  ],
+  "hero_view": {
+    "name": "18 m Sinkhole Fern-Fenestre Skylight \u2014 Sunbeam Cone Piercing Into the -26 m Celestine & Cave-Onyx Cathedral",
+    "pos": [
+      -26.0,
+      -3.0,
+      -24.0
+    ],
+    "target": [
+      14.0,
+      -22.5,
+      12.0
+    ],
+    "agl": 7.0,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "18 m Sinkhole Fern-Fenestre Skylight \u2014 Sunbeam Cone Piercing Into the -26 m Celestine & Cave-Onyx Cathedral",
+      "pos": [
+        -26.0,
+        -3.0,
+        -24.0
+      ],
+      "target": [
+        14.0,
+        -22.5,
+        12.0
+      ],
+      "agl": 7.0,
+      "wet": false
+    },
+    {
+      "name": "High-Ria Calamine-Zinc Foundry & Optical Celestine Lapidary Shophouse",
+      "pos": [
+        -82.0,
+        23.6,
+        -64.0
+      ],
+      "target": [
+        -118.0,
+        13.5,
+        -96.0
+      ],
+      "agl": 7.0,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-12"
+}

@@ -1,0 +1,55 @@
+{
+  "biome": "swhighlands",
+  "station": "rainwall",
+  "page": "biomes/swhighlands/dist/swhighlands-rainwall.html",
+  "box": [
+    -688,
+    -1488,
+    -208,
+    -1008
+  ],
+  "hero_view": {
+    "name": "Fluted pinnacles over the scar",
+    "pos": [
+      -421.92,
+      781.12,
+      -1228.49
+    ],
+    "target": [
+      -491.92,
+      772.9,
+      -1288.49
+    ],
+    "agl": 12,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Fluted pinnacles over the scar",
+      "pos": [
+        -421.92,
+        781.12,
+        -1228.49
+      ],
+      "target": [
+        -491.92,
+        772.9,
+        -1288.49
+      ],
+      "agl": 12,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 16,
+    "instances": 13938,
+    "buckets": 3,
+    "triangles": 108038,
+    "materials": 13,
+    "textures": 6,
+    "records": 189,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

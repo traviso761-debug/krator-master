@@ -590,7 +590,7 @@ shown together on one place in Godot, before anything goes project-wide.
 
 ## 12c. Stage 8 runbook (for the all-builds rebuild) and next expansion: Xanadu *(owner, 2026-11-22)*
 
-Stages 0 through 7 are proven on `claude/vertical-stack` (`STAGE-3-4-REPORT.md`, `STAGE-5-REPORT.md`, `STAGE-6-7-REPORT.md`). Stage 8 waits to ride along with the next all-builds rebuild once the other collected sessions merge into `main` (also queued in `TODO.md`, *"Ride along with the next all-builds rebuild"*):
+Stages 0 through 7 are proven on `claude/vertical-stack` (`STAGE-3-4-REPORT.md`, `STAGE-5-REPORT.md`, `docs/archive/STAGE-6-7-REPORT.md`). Stage 8 waits to ride along with the next all-builds rebuild once the other collected sessions merge into `main` (also queued in `TODO.md`, *"Ride along with the next all-builds rebuild"*):
 
 1. **Relief `relief.micro: 2` & regional `S1` horizon bakes:**
    - Enable `"relief": {"micro": 2}` in every `openworld/*/region.json` (plus `D` residual rasters where `T2` passed).

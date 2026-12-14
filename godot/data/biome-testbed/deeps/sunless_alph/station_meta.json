@@ -1,0 +1,45 @@
+{
+  "biome": "deeps",
+  "station": "sunless_alph",
+  "source": "biomes/deeps/PLAN.md + Global Scale-Model-5.1 Underwater Bathymetric Suite (7 Hydro-Provinces, 6 Depth Tiers 0-2,448 m / 184.3 atm at 0.75 g)",
+  "synthetic": "dp_sunless_alph",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "The Sunless Sea \u2014 Vaulted Marble Cavern, Drowned Xanadui Colonnades & Alph Plunge-Jet",
+    "pos": [
+      -28.0,
+      -17.9,
+      34.0
+    ],
+    "target": [
+      2.0,
+      -38.3,
+      -28.0
+    ],
+    "agl": 10.5,
+    "wet": true
+  },
+  "views": [
+    {
+      "name": "The Sunless Sea \u2014 Vaulted Marble Cavern, Drowned Xanadui Colonnades & Alph Plunge-Jet",
+      "pos": [
+        -28.0,
+        -17.9,
+        34.0
+      ],
+      "target": [
+        2.0,
+        -38.3,
+        -28.0
+      ],
+      "agl": 10.5,
+      "wet": true
+    }
+  ],
+  "exported": "2026-12-13"
+}

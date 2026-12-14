@@ -1,0 +1,60 @@
+{
+  "biome": "arachnoids",
+  "station": "frostrim",
+  "source": "biomes/arachnoids/PLAN.md (Godot-native radial dike boxwork, 0.75 g bridge-webs & vertical-inversion station)",
+  "synthetic": "arachnoids_frostrim",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Periglacial Polygons, 21 m Obsidian-Vitrophyre Dike Hogbacks & 2 km Chasm Lip",
+    "pos": [
+      -52.0,
+      4793.9,
+      -28.0
+    ],
+    "target": [
+      18.0,
+      4807.8,
+      96.0
+    ],
+    "agl": 5.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Periglacial Polygons, 21 m Obsidian-Vitrophyre Dike Hogbacks & 2 km Chasm Lip",
+      "pos": [
+        -52.0,
+        4793.9,
+        -28.0
+      ],
+      "target": [
+        18.0,
+        4807.8,
+        96.0
+      ],
+      "agl": 5.6,
+      "wet": false
+    },
+    {
+      "name": "Hum High-Rim Obsidian Cairn, Portage Shelter & Wind-Sheared Rim-Krummholz",
+      "pos": [
+        -64.0,
+        4794.5,
+        -48.0
+      ],
+      "target": [
+        -38.0,
+        4790.6,
+        -32.0
+      ],
+      "agl": 5.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

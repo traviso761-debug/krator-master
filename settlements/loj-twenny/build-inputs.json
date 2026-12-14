@@ -48,7 +48,7 @@
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
     "core/catalog/krator-furniture-detail.js": "486e0ebf0c9910043764063e48046cf1e518a6d8a7d6814a13dca9af16d64507",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/cavelight/10-core-cavelight.js": "b7a1a18d631e35b1cfc57f22a385aae46118a16ba17b0e92e35b16aad34075e9",
     "core/cavelight/90-core-cavelight-host.js": "fcbf68918b3309201002730fee54f4c10dcafc269de3dffdf5cfe29f68db3c5c",
@@ -64,7 +64,7 @@
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
     "core/host/91b-host-follow.js": "816e8b667b2b0ae5784c37d680933f1ebfe9f9ef33108bcf5882e2e34b6d1ea6",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -393,10 +393,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/loj-twenny/dist/loj-twenny.html": "229137ac0f8dd52e3590b87e05607ba252f202c2ab109d8d22078c4003380bb2"
+    "settlements/loj-twenny/dist/loj-twenny.html": "2ac380a203558240e617d3da94d2d99bd6b8637e3fa5cbea1f3cb3ae9bc9b138"
    },
    "outputs_raw": {
-    "settlements/loj-twenny/dist/loj-twenny.html": "229137ac0f8dd52e3590b87e05607ba252f202c2ab109d8d22078c4003380bb2"
+    "settlements/loj-twenny/dist/loj-twenny.html": "2ac380a203558240e617d3da94d2d99bd6b8637e3fa5cbea1f3cb3ae9bc9b138"
    }
   }
  }

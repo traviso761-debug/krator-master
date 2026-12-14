@@ -121,7 +121,11 @@ func setup(sky: Node, look: Dictionary, vp: Viewport, p_region_id := "", floor_y
 		look["glow_intensity"] = float(spec["glow_intensity"])
 		look["glow_bloom"] = float(spec["glow_bloom"])
 		look["glow_threshold"] = float(spec["glow_threshold"])
-		look["shadow_max"] = float(spec["shadow_max"])
+		var shadow_set := false   # --shadow=<m> (KratorLook) wins over the region's reach, as --atlas does below
+		for a: String in OS.get_cmdline_user_args():
+			shadow_set = shadow_set or a.begins_with("--shadow=")
+		if not shadow_set:
+			look["shadow_max"] = float(spec["shadow_max"])
 		var sp: Vector3 = spec["shadow_splits"]
 		look["shadow_splits"] = [sp.x, sp.y, sp.z]
 		var atlas_set := false

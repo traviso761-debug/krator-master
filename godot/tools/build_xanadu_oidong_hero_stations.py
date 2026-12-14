@@ -309,12 +309,12 @@ def synthesize_hero_atlases() -> Tuple[bytes, bytes, bytes, bytes, bytes, bytes]
     paktong_nrm = _safe_nrm("metal.paktong.brushed", "normal.jpg")
     paktong_rgh = _safe_gray("metal.paktong.brushed", "roughness.png", 0.32)
 
-    steel_alb = _safe_rgb("metal.steel.hammered", "albedo.jpg", 0.52)
-    steel_nrm = _safe_nrm("metal.steel.hammered", "normal.jpg")
-    steel_rgh = _safe_gray("metal.steel.hammered", "roughness.png", 0.44)
+    steel_alb = _safe_rgb("metal.damascus.forged", "albedo.jpg", 0.52)
+    steel_nrm = _safe_nrm("metal.damascus.forged", "normal.jpg")
+    steel_rgh = _safe_gray("metal.damascus.forged", "roughness.png", 0.34)
 
-    bronze_alb = _safe_rgb("metal.bronze.leafscale", "albedo.jpg", 0.58)
-    bronze_nrm = _safe_nrm("metal.bronze.leafscale", "normal.jpg")
+    bronze_alb = _safe_rgb("metal.bronze.clockwork", "albedo.jpg", 0.58)
+    bronze_nrm = _safe_nrm("metal.bronze.clockwork", "normal.jpg")
 
     porcelain_alb = _safe_rgb("ceramic.mask.porcelain", "albedo.jpg", 0.88)
     porcelain_nrm = _safe_nrm("ceramic.mask.porcelain", "normal.jpg")
@@ -1945,9 +1945,20 @@ def build_gihon_qud_coin_press() -> SceneNodeSpec:
     anvil.add_lathe("copper", [(0.0, 0.82), (0.11, 0.82), (0.14, 0.86), (0.125, 0.86), (0.095, 0.83), (0.0, 0.83)], n_seg=24, offset=(-0.34, 0.0, 0.24))
     for ci, (cx, cz, cy) in enumerate([(-0.34, 0.24, 0.838), (-0.31, 0.26, 0.844), (-0.36, 0.22, 0.844), (-0.33, 0.21, 0.850), (-0.35, 0.26, 0.852)]):
         anvil.add_cylinder("gold_bullion", 0.024, 0.024, 0.008, n_seg=16, center=(cx, cy, cz))
-    # Brass coining tongs on right ledge
+    # Brass coining tongs on right ledge + watertight manifold3d CSG blank catch box
     anvil.add_tube_between("brass", (0.28, 0.83, 0.30), (0.12, 0.83, 0.10), r0=0.007, n_seg=8)
     anvil.add_tube_between("brass", (0.33, 0.83, 0.28), (0.14, 0.83, 0.09), r0=0.007, n_seg=8)
+    import sys as _sys
+    _geom_dir = str(REPO_ROOT / "tools" / "geometry")
+    if _geom_dir not in _sys.path:
+        _sys.path.insert(0, _geom_dir)
+    import manifold_csg as _mcsg
+    import cad_station_parts as _ccad
+    _tray_solid, _ = _mcsg.build_hollow_box_csg(0.22, 0.045, 0.16, wall_t=0.016, bevel=0.004, rabbet_lip=False)
+    _tm = _mcsg.manifold_to_uv_mesh(_tray_solid, sharp_angle=48.0, uv_mode="unit01")
+    anvil.add_raw("rosewood", _tm["P"], _tm["N"], _tm["UV"], _tm["T"].reshape(-1), offset=(0.33, 0.842, -0.22))
+    for bx_i, (bx, bz) in enumerate([(0.30, -0.22), (0.35, -0.20), (0.33, -0.24)]):
+        anvil.add_cylinder("gold_bullion", 0.022, 0.022, 0.008, n_seg=14, center=(bx, 0.840 + 0.004 * bx_i, bz))
 
     # --- CastBronzeArchFrame (y = 0.820 .. 2.350 m) ---
     arch = MultiMatMeshBuilder("CastBronzeArchFrame")
@@ -2514,31 +2525,53 @@ def build_longsong_hall_of_hours_clocks() -> SceneNodeSpec:
     clep.add_sphere("brass", 0.038, center=(0.36, 2.08, +0.10), n_seg=12, n_rings=8)
     # Central vertical bronze drive shaft linking water wheel -> jack carousel (stopped below top gallery deck so globe clears)
     clep.add_cylinder("brass", 0.024, 0.022, 2.66, n_seg=14, center=(0.0, 1.48, -0.10))
+    import sys as _sys
+    _geom_dir = str(REPO_ROOT / "tools" / "geometry")
+    if _geom_dir not in _sys.path:
+        _sys.path.insert(0, _geom_dir)
+    import cad_station_parts as _ccad
+    # OpenCASCADE B-Rep journal pillow blocks + transverse axle beams supporting EscapementWaterWheelPivot (0, 1.58, +0.10)
+    _pb_part = _ccad.build_bearing_pillow_block(bore_r=0.025, width=0.14, center_h=0.068, thickness=0.044)
+    _pbm = _ccad.brep_to_uv_mesh(_pb_part, tol=0.012, uv_mode="unit01")
+    for _zb in (-0.06, +0.24):
+        clep.add_box("rosewood", (1.08, 0.055, 0.068), (0.0, 1.485, _zb))
+        clep.add_raw("gilt_bronze", _pbm["P"], _pbm["N"], _pbm["UV"], _pbm["T"].reshape(-1), offset=(0.0, 1.58, _zb))
+    # Horizontal B-Rep 16T bevel/crown gear on the central vertical shaft at y_loc = 1.47 m
+    _g_vert = _ccad.build_involute_spur_gear(n_teeth=16, module_m=0.0105, thickness=0.024, bore_r=0.023, spokes=0, n_flank=2)
+    _gvm = _ccad.brep_to_uv_mesh(_g_vert, tol=0.009, uv_mode="unit01")
+    clep.add_raw("brass", _gvm["P"], _gvm["N"], _gvm["UV"], _gvm["T"].reshape(-1), rot=_rot_x(-0.5 * math.pi), offset=(0.0, 1.47, -0.10))
 
     # 1. CelestialGlobePivot at (0, 3.19, 0) -> bottom 2.924 > 2.89 gallery deck, top 3.456 -> world 3.796 m H
     globe = MultiMatMeshBuilder("CelestialGlobeMesh")
-    globe.add_sphere("turquoise_tile", 0.19, center=(0.0, 0.0, 0.0), n_seg=28, n_rings=14)
+    globe.add_sphere("turquoise_tile", 0.19, center=(0.0, 0.0, 0.0), n_seg=22, n_rings=12)
     # Outer vertical meridian ring (R_outer = 0.250 + 0.016 = 0.266 m; clears cornice bore r_in=0.36 and top deck!)
-    globe.add_torus("gilt_bronze", 0.250, 0.016, n_maj=36, n_min=10, axis="z")
+    globe.add_torus("gilt_bronze", 0.250, 0.016, n_maj=28, n_min=8, axis="z")
     # Horizon & tilted ecliptic rings
-    globe.add_torus("brass_scale", 0.236, 0.014, n_maj=36, n_min=8, axis="y")
-    globe.add_torus("gold_bullion", 0.205, 0.011, n_maj=32, n_min=8, axis="y", rot=_rot_z(0.41))
+    globe.add_torus("brass_scale", 0.236, 0.014, n_maj=28, n_min=7, axis="y")
+    globe.add_torus("gold_bullion", 0.205, 0.011, n_maj=26, n_min=7, axis="y", rot=_rot_z(0.41))
 
-    # 2. EscapementWaterWheelPivot at (0, 1.58, +0.10) (Spoked Ø 0.88 m bronze wheel + 12 tipping water scoops!)
+    # 2. EscapementWaterWheelPivot at (0, 1.58, +0.10) (Spoked Ø 0.88 m bronze wheel + 12 tipping scoops + B-Rep 16T pinion & 12T Su Song ratchet!)
     wwheel = MultiMatMeshBuilder("EscapementWaterWheelMesh")
-    wwheel.add_spoked_wheel("gilt_bronze", "brass", 0.40, 0.35, 0.075, 0.038, n_spokes=8, n_seg=36, axis="z")
+    wwheel.add_cylinder("steel", 0.024, 0.024, 0.36, n_seg=12, axis="z", center=(0.0, 0.0, +0.02))
+    wwheel.add_spoked_wheel("gilt_bronze", "brass", 0.40, 0.35, 0.075, 0.038, n_spokes=8, n_seg=28, axis="z")
+    _ratch_part, _ = _ccad.build_ratchet_wheel_and_pawl(n_teeth=12, outer_r=0.185, inner_r=0.150, thickness=0.022, bore_r=0.025)
+    _rm = _ccad.brep_to_uv_mesh(_ratch_part, tol=0.009, uv_mode="unit01")
+    wwheel.add_raw("brass", _rm["P"], _rm["N"], _rm["UV"], _rm["T"].reshape(-1), offset=(0.0, 0.0, +0.065))
+    wwheel.add_raw("gilt_bronze", _gvm["P"], _gvm["N"], _gvm["UV"], _gvm["T"].reshape(-1), offset=(0.0, 0.0, -0.095))
     for k in range(12):
         a = k * TAU / 12.0
         sx_w, sy_w = 0.43 * math.cos(a), 0.43 * math.sin(a)
         # Open-topped bronze scoop bucket around rim
         wwheel.add_lathe("copper", [
             (0.0, -0.04), (0.036, -0.035), (0.045, +0.035), (0.038, +0.035), (0.030, -0.025), (0.0, -0.03)
-        ], n_seg=12, rot=_rot_z(a - 0.35), offset=(sx_w, sy_w, 0.0))
+        ], n_seg=10, rot=_rot_z(a - 0.35), offset=(sx_w, sy_w, 0.0))
 
-    # 3. HourJackTrackPivot at (0, 0.56, +0.10) (Revolving carousel of 8 painted monastic hour-tablet figurines!)
+    # 3. HourJackTrackPivot at (0, 0.56, +0.10) (Revolving carousel of 8 painted monastic hour-tablet figurines + B-Rep 18T drive ring!)
     jacks = MultiMatMeshBuilder("HourJackTrackMesh")
-    jacks.add_annulus("brass_scale", 0.24, 0.34, -0.02, +0.02, n_seg=32, bevel=0.005)
-    jacks.add_spoked_wheel("gilt_bronze", "brass", 0.25, 0.21, 0.05, 0.022, n_spokes=6, n_seg=24, axis="y")
+    jacks.add_annulus("brass_scale", 0.24, 0.34, -0.02, +0.02, n_seg=26, bevel=0.005)
+    _g_jack = _ccad.build_involute_spur_gear(n_teeth=18, module_m=0.011, thickness=0.022, bore_r=0.024, spokes=0, n_flank=2)
+    _gjm = _ccad.brep_to_uv_mesh(_g_jack, tol=0.009, uv_mode="unit01")
+    jacks.add_raw("gilt_bronze", _gjm["P"], _gjm["N"], _gjm["UV"], _gjm["T"].reshape(-1), rot=_rot_x(-0.5 * math.pi), offset=(0.0, -0.028, 0.0))
     for k in range(8):
         a = k * TAU / 8.0
         jx, jz = 0.29 * math.sin(a), 0.29 * math.cos(a)
@@ -2568,9 +2601,9 @@ def build_longsong_hall_of_hours_clocks() -> SceneNodeSpec:
     anc.add_torus("brass", 0.025, 0.006, n_maj=12, n_min=6, axis="z", arc0=0.0, arc1=math.pi, offset=(-0.22, 0.49, +0.39))
     anc.add_cylinder("cinnabar", 0.026, 0.026, 0.012, n_seg=14, axis="z", center=(-0.22, 0.34, +0.39))
 
-    # 14 Stacked Radial Copper Heat-Pipe Cooling Fins around mid-upper core (y_loc = 1.08 .. 1.38 m)
+    # 11 Stacked Radial Copper Heat-Pipe Cooling Fins around mid-upper core (y_loc = 1.08 .. 1.38 m)
     for fy in np.linspace(1.10, 1.36, 11):
-        anc.add_annulus("copper", 0.35, 0.435, float(fy) - 0.005, float(fy) + 0.005, n_seg=24)
+        anc.add_annulus("copper", 0.35, 0.435, float(fy) - 0.005, float(fy) + 0.005, n_seg=16)
     for k in range(4):
         a = (k + 0.5) * 0.5 * math.pi
         anc.add_cylinder("copper", 0.018, 0.018, 0.96, n_seg=10, center=(0.39 * math.sin(a), 0.92, 0.39 * math.cos(a)))

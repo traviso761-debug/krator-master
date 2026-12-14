@@ -1,0 +1,60 @@
+{
+  "biome": "neouterwall",
+  "station": "shoulder",
+  "source": "biomes/neouterwall/PLAN.md + region/station-*.json (Godot-native Glass-Skarn Bastion & subterranean Marble Hall)",
+  "synthetic": "neow_shoulder",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Back-Tilted Slump Blocks, Polished Black Pseudotachylite Fault-Mirrors & Spires",
+    "pos": [
+      -68.0,
+      2891.7,
+      -44.0
+    ],
+    "target": [
+      24.0,
+      2831.7,
+      18.0
+    ],
+    "agl": 6.4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Back-Tilted Slump Blocks, Polished Black Pseudotachylite Fault-Mirrors & Spires",
+      "pos": [
+        -68.0,
+        2891.7,
+        -44.0
+      ],
+      "target": [
+        24.0,
+        2831.7,
+        18.0
+      ],
+      "agl": 6.4,
+      "wet": false
+    },
+    {
+      "name": "Outland Gate Coyote Long-Wall Watch-Bastion, Wall Run & Ostrich Pen",
+      "pos": [
+        -62.0,
+        2890.1,
+        78.0
+      ],
+      "target": [
+        -24.0,
+        2878.1,
+        46.0
+      ],
+      "agl": 6.4,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

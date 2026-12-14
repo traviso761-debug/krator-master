@@ -213,8 +213,8 @@ pages); `core/audio/test-audio.js`, 68 clips in categories `categories.json` lac
 Twins' cards held by their stems; `core/charactermodels` `--list-sources`; the Godot character data synced; Xanadu's footprint test and
 the outposts test fixed for this checkout); left failing: `core/audio/test-audio.js` (two catalogue checks, as its branch committed it)
 and `check_stale` for Longsong (owed, below).
-**Performance:** `PERF-PLAN.md` is the plan for the next all-builds rebuild, from this pass's numbers (`heaviest-pages-2026-11-10.md`)
-and Gemini's second opinion (`OPTIMIZATION-PLAN-2026-11-10.md`), with the cloud lanes for its verify.
+**Performance:** `PERF-PLAN.md` is the plan for the next all-builds rebuild, from this pass's numbers (`docs/archive/heaviest-pages-2026-11-10.md`)
+and Gemini's second opinion (`docs/archive/OPTIMIZATION-PLAN-2026-11-10.md`), with the cloud lanes for its verify.
 
 **Owed:** Longsong's rebuild (the garment branch's 112 new Xanadu and Order outfit pieces are published only in the garment
 session's worktree: rebuild once they are; its page stays the allbuilds one, verified there); the Audio Lab's 147 `||` defaults and its

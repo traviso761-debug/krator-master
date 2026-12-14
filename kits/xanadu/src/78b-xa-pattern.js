@@ -21,7 +21,7 @@
 //   xpRunner(x,y,z,w,len,ry)                       a Greek-key runner
 //   xpSqHole(pat,x,y,z,w,h,d)                      a slab with a round hole (a ceiling under a dome, the square under a drum)
 //   xpBalustrade(a,b,ya,yb,o)                      white balusters under a gold rail from a to b (local [x,z]); rises with ya, yb
-//   xpChandelier(x,y,z,r,drop)                     a crystal chandelier hung from y
+//   xpChandelier(x,y,z,r,drop,top)                 a crystal chandelier hung from y (its chain on up to top, if given)
 //   xpShellDome(x,y,z,r,hk,kind,c,fin)             the outside of a dome over a gored one (the kit's dome, open underneath)
 //   xpOrb(x,y,z,r,h)                               a black sphere on a white fluted pedestal (ref 08)
 //   xpBlackCol(x,y,z,r,h)                          a black marble column under a gold capital, on a gold base (ref 12)
@@ -166,7 +166,7 @@ function xpSqHole(pat,x,y,z,w,h,d){xpLib();kput('xpHole_'+pat,[x,y,z],null,[w,h,
 function xpBalustrade(a,b,ya,yb,o){xpLib();o=o||{};const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),n=Math.max(1,Math.round(L/(o.pitch==null?.45:o.pitch))),h=o.h==null?.95:o.h,ry=Math.atan2(dx,dz);
  for(let i=0;i<=n;i++){const t=i/n;kput('xpBal',[a[0]+dx*t,ya+(yb-ya)*t,a[1]+dz*t],null,[.055,h,.055],xpInk('W'));}
  const pit=Math.atan2(yb-ya,L);kput('xGoldB',[(a[0]+b[0])/2,(ya+yb)/2+h+.04,(a[1]+b[1])/2],qEuler(0,ry,0).multiply(qEuler(-pit,0,0)),[.12,.08,Math.hypot(L,yb-ya)+.1],xpGold());}
-function xpChandelier(x,y,z,r,drop){xpLib();const g=xpGold();vB('xGoldB',x,y-drop,z,.05,drop,.05,0,g);
+function xpChandelier(x,y,z,r,drop,top){xpLib();const g=xpGold(),y1=top==null?y:top;vB('xGoldB',x,y-drop-1,z,.05,y1-(y-drop-1),.05,0,g);   // the stem runs on through the three tiers (their hubs hung clear of it until 2026-12-12), from y, or up to top where the ceiling is higher than the hang point
  for(let t=0;t<3;t++){const rr2=r*(1-t*.3),yy=y-drop-.25-t*.5,n=Math.round(22-t*6);kput('xDiscG',[x,yy+.34,z],null,[rr2*.3,.03,rr2*.3],g);for(let k=0;k<n;k+=2){const a=k/n*TAU;vB('xGoldB',x+Math.sin(a)*rr2*.65,yy+.3,z+Math.cos(a)*rr2*.65,.03,.03,rr2*.7,a,g);}
   for(let k=0;k<n;k++){const a=k/n*TAU;kput('xpCrystal',[x+Math.sin(a)*rr2,yy,z+Math.cos(a)*rr2],null,[.07,.2,.07]);}}
  kput('xpCrystal',[x,y-drop-1.9,z],null,[.16,.34,.16]);}

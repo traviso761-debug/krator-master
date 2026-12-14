@@ -43,27 +43,83 @@ vec2 kc_skin_detail(vec2 d_uv, float layer, float dist) {
 	return d * (1.0 - smoothstep(2.5, 5.0, dist));
 }
 
-// the jaw (KCharFigure.talking): the lower face swung about a hinge by the ear. The heads carry no jaw joint's weights, so
-// it is done here, per figure (instance uniforms), on the skinned vertex: jaw_hinge.xyz the hinge in the mesh's space and
-// .w the opening in radians (0: nothing is done), jaw_up and jaw_fwd the head's up and forward there
+// the jaw & lips (KCharFigure.talking): for bodies without baked talk blendshapes (Giants, crowd_lite), jaw_hinge swings
+// the lower lip & chin open below the lip seam while jaw_shape (x = round, y = wide, z = brow_up) shapes the lips & brow
 instance uniform vec4 jaw_hinge = vec4(0.0);
 instance uniform vec3 jaw_up = vec3(0.0, 1.0, 0.0);
 instance uniform vec3 jaw_fwd = vec3(0.0, 0.0, 1.0);
+instance uniform vec3 jaw_shape = vec3(0.0);
+
+// Procedural blinks & saccadic upper-lid gaze follow (KCharFigure._blink_step):
+// blink_eye_l.xyz / blink_eye_r.xyz = left/right eyeball centres in skinned mesh space;
+// blink_eye_l.w = blink closure angle (rad, 0..0.52), blink_eye_r.w = vertical-gaze upper-lid follow (rad, -0.14..0.14).
+instance uniform vec4 blink_eye_l = vec4(0.0);
+instance uniform vec4 blink_eye_r = vec4(0.0);
+instance uniform vec3 blink_up = vec3(0.0, 1.0, 0.0);
+instance uniform vec3 blink_fwd = vec3(0.0, 0.0, 1.0);
 
 void vertex() {
 	hidden = texelFetch(hide_tex, ivec2(int(CUSTOM0.x + 0.5), 0), 0).r;
-	if (jaw_hinge.w > 0.0005) {
+	if (jaw_hinge.w > 0.0005 || dot(jaw_shape, jaw_shape) > 1e-6) {
 		vec3 p = VERTEX - jaw_hinge.xyz;
+		vec3 ax = cross(jaw_up, jaw_fwd);
+		float x = dot(p, ax);
 		float y = dot(p, jaw_up);
 		float z = dot(p, jaw_fwd);
-		// from the lower lip down to the chin, forward of the ear; the throat and everything below stay
-		float w = smoothstep(-0.016, -0.030, y) * smoothstep(0.02, 0.06, z) * smoothstep(-0.165, -0.125, y) * step(dot(p, p), 0.05);
-		if (w > 0.0) {
-			vec3 ax = cross(jaw_up, jaw_fwd);
-			float a = jaw_hinge.w * w;
-			float c = cos(a);
-			float sn = sin(a);
-			VERTEX = jaw_hinge.xyz + ax * dot(p, ax) + jaw_up * (y * c - z * sn) + jaw_fwd * (y * sn + z * c);
+		float r2 = dot(p, p);
+		if (jaw_hinge.w > 0.0005 && r2 < 0.05) {
+			// from the lower lip down to the chin, tapering at the mouth corners so lips part cleanly over the teeth
+			float corner = 1.0 - smoothstep(0.018, 0.032, abs(x)) * smoothstep(-0.034, -0.016, y);
+			float w = smoothstep(-0.016, -0.028, y) * smoothstep(0.02, 0.06, z) * smoothstep(-0.165, -0.125, y) * corner;
+			if (w > 0.0) {
+				float a = jaw_hinge.w * w;
+				float c = cos(a);
+				float sn = sin(a);
+				float ny = y * c - z * sn;
+				float nz = y * sn + z * c;
+				y = ny;
+				z = nz;
+			}
+		}
+		if (r2 < 0.06 && (abs(jaw_shape.x) > 0.001 || abs(jaw_shape.y) > 0.001)) {
+			float lip_y = y + 0.014;
+			float lip_w = (1.0 - smoothstep(0.012, 0.028, abs(lip_y))) * (1.0 - smoothstep(0.022, 0.040, abs(x))) * smoothstep(0.055, 0.085, z);
+			x -= 0.30 * x * lip_w * jaw_shape.x;
+			z += 0.0055 * lip_w * jaw_shape.x;
+			float wide_w = (1.0 - smoothstep(0.010, 0.026, abs(lip_y))) * smoothstep(0.006, 0.018, abs(x)) * (1.0 - smoothstep(0.028, 0.044, abs(x))) * smoothstep(0.050, 0.082, z);
+			float sg = x >= 0.0 ? 1.0 : -1.0;
+			x += 0.0075 * sg * wide_w * jaw_shape.y;
+			y += 0.0015 * wide_w * jaw_shape.y;
+			z -= 0.0025 * wide_w * jaw_shape.y;
+		}
+		if (r2 < 0.06 && jaw_shape.z > 0.001) {
+			float brow_w = smoothstep(0.055, 0.075, y) * (1.0 - smoothstep(0.095, 0.120, y)) * (1.0 - smoothstep(0.040, 0.062, abs(x))) * smoothstep(0.055, 0.085, z);
+			y += 0.0038 * brow_w * jaw_shape.z;
+		}
+		VERTEX = jaw_hinge.xyz + ax * x + jaw_up * y + jaw_fwd * z;
+	}
+	if (abs(blink_eye_l.w) + abs(blink_eye_r.w) > 0.0005) {
+		vec3 ax_e = cross(blink_up, blink_fwd);
+		vec3 d_l = VERTEX - blink_eye_l.xyz;
+		vec3 d_r = VERTEX - blink_eye_r.xyz;
+		vec3 ec = dot(d_l, d_l) < dot(d_r, d_r) ? blink_eye_l.xyz : blink_eye_r.xyz;
+		vec3 pe = VERTEX - ec;
+		float r2 = dot(pe, pe);
+		if (r2 < 0.00062) {
+			float ye = dot(pe, blink_up);
+			float ze = dot(pe, blink_fwd);
+			float xe = abs(dot(pe, ax_e));
+			float orb_w = smoothstep(0.005, 0.010, ze) * (1.0 - smoothstep(0.012, 0.020, xe));
+			if (orb_w > 0.001) {
+				float up_w = smoothstep(0.0005, 0.0055, ye) * (1.0 - smoothstep(0.011, 0.018, ye));
+				float lo_w = smoothstep(-0.0005, -0.0045, ye) * (1.0 - smoothstep(-0.009, -0.015, ye));
+				float ang_e = orb_w * (up_w * clamp(blink_eye_l.w + blink_eye_r.w, -0.14, 0.54) - lo_w * (0.22 * blink_eye_l.w));
+				if (abs(ang_e) > 0.0003) {
+					float ce = cos(ang_e);
+					float se = sin(ang_e);
+					VERTEX = ec + ax_e * dot(pe, ax_e) + blink_up * (ye * ce - ze * se) + blink_fwd * (ye * se + ze * ce);
+				}
+			}
 		}
 	}
 }

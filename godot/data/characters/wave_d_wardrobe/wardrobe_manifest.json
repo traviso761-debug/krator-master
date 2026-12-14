@@ -1,0 +1,44 @@
+{
+  "generator": "build_wave_d_parametric_wardrobe.py",
+  "items": {
+    "xanadu_parametric_court_kaftan": {
+      "male_glb": "xanadu_parametric_court_kaftan_m.glb",
+      "female_glb": "xanadu_parametric_court_kaftan_f.glb",
+      "tris": 7462,
+      "drape_ms": 49056,
+      "self_crossings": 0,
+      "retarget_ms": 1582.72,
+      "rigid_buckle_distortion_m": 0.0,
+      "male_penetrations": 0,
+      "female_penetrations": 0
+    },
+    "voth_forged_damascus_panoply_m": {
+      "glb": "voth_forged_damascus_panoply_m.glb",
+      "tris": 10316,
+      "parts": 23,
+      "penetrations": 0
+    },
+    "voth_forged_damascus_panoply_f": {
+      "glb": "voth_forged_damascus_panoply_f.glb",
+      "tris": 9900,
+      "parts": 23,
+      "penetrations": 0
+    },
+    "painted_geodesic_ceremonial_tunic_m": {
+      "glb": "painted_geodesic_ceremonial_tunic_m.glb",
+      "geodesic_mask_png": "painted_shoulder_warpaint_geodesic_mask.png",
+      "geodesic_stats": {
+        "welded_3d_verts": 12210,
+        "uv_split_seam_verts_bridged": 1097,
+        "painted_texels": 13738
+      },
+      "tris": 6714,
+      "penetrations": 0
+    },
+    "kimr_carapace_shaman_coat_m": {
+      "glb": "kimr_carapace_shaman_coat_m.glb",
+      "tris": 9110,
+      "metallicFactor": 0.0
+    }
+  }
+}

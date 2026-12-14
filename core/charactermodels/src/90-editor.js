@@ -310,6 +310,7 @@
       refreshPanel:function(force){ if(force || _panelDirty){ _panelDirty = false; buildPanel(); } },
       body:setBody,
       exprPlay:function(id){ playExpr(id || null); },
+      say:function(txt, opts){ if(!fig) return 0; if(!cam.face) view(true); return fig.say(txt, opts); },
       comments:{ getAll:loadComments, list:commentList, save:saveComments, setFilter:function(f){ filterComments = f || 'all'; buildPanel(); } }
     };
     return done;
@@ -324,14 +325,14 @@
   function frame(){
     var dt = Math.min(0.05, clock.getDelta());
     if(fig && exprPlay.fn) exprPlay.fn(dt);
-    if(fig && !(window._kchar && window._kchar.still)) fig.update(dt);   // still: tools/shots.py steps the figure itself
+    if(fig && !(window._kchar && window._kchar.still)) fig.update(dt);
     if(cam.spin) cam.yaw += dt * 0.5;
     if(cam.face && fig){ fig.headWorld(hv); cam.want.ty = hv.y + 0.06; }
     else if(fig) cam.want.ty = 0.70 * fig.pose.root * figScale();
     var k = 1 - Math.pow(0.001, dt);
     cam.dist += (cam.want.dist - cam.dist) * k; cam.ty += (cam.want.ty - cam.ty) * k; cam.pitch += (cam.want.pitch - cam.pitch) * k;
     var cp = Math.cos(cam.pitch);
-    var tx = cam.at ? cam.at[0] : 0, tz = cam.at ? cam.at[2] : 0, ty = cam.at ? cam.at[1] : cam.ty;   // cam.at: verify.py's close-ups
+    var tx = cam.at ? cam.at[0] : 0, tz = cam.at ? cam.at[2] : 0, ty = cam.at ? cam.at[1] : cam.ty;
     camera.position.set(tx + Math.sin(cam.yaw) * cp * cam.dist, ty + Math.sin(cam.pitch) * cam.dist, tz + Math.cos(cam.yaw) * cp * cam.dist);
     camera.lookAt(tx, ty, tz);
     renderer.render(scene, camera);
@@ -356,8 +357,12 @@
 
   /* ---- the expressions in motion (the Face page's Play): each player sets the figure's talking and exprLive every
      frame (KCharFigure talk), so it holds across a body or outfit change; Stop clears both ---- */
-  var exprPlay = { id:null, fn:null, t:0 };
+  var SAMPLE_LINE = 'Welcome, traveler! Mind the morning mist by the harbour, and share a cup of hot chai before you set off.';
+  var exprPlay = { id:null, fn:null, t:0, line:SAMPLE_LINE };
   var EXPR_PLAYS = [
+    { id:'say', label:'Say line', title:'Speak the text line below with timed vowels, m/b/p lip closures, pauses and blinks, shutting when done',
+      start:function(){ if(fig) fig.say(exprPlay.line); },
+      fn:function(){ return { talking:false, live:null }; } },
     { id:'talk', label:'Talk', title:'Syllables at about five a second, a vowel each, a breath between phrases (what a talk clip does)',
       fn:function(){ return { talking:true, live:null }; } },
     { id:'vowels', label:'Vowels', title:'Open, o, e in turn, each opened and closed slowly',
@@ -375,6 +380,8 @@
   function playExpr(id){
     var P = EXPR_PLAYS.filter(function(x){ return x.id === id; })[0];
     exprPlay.id = P ? id : null; exprPlay.t = 0;
+    if(fig) fig.stopSay();
+    if(P && P.start) P.start();
     exprPlay.fn = P ? function(dt){ exprPlay.t += dt; var s = P.fn(exprPlay.t); fig.talking = s.talking; fig.exprLive = s.live; } : null;
     if(fig && !P){ fig.talking = false; fig.exprLive = null; }
     if(P && !cam.face) view(true);
@@ -2213,18 +2220,24 @@
         sliderRow(page, s, s.minus === undefined ? 0 : -1, function(){ return +(vals()[s.id] || 0); },
                   function(v){ if(v) vals()[s.id] = v; else delete vals()[s.id]; });
       });
-      // the expressions (tools/bake_expressions.py: the grin) under the face targets; a stranger never draws them
       var ex = M.morphs.filter(function(s){ return s.group === 'Expression'; });
-      if(group === 'Face' && ex.length){
+      if(group === 'Face'){
         var h3 = document.createElement('h3'); h3.textContent = 'Expression'; page.appendChild(h3);
         ex.forEach(function(s){
-          sliderRow(page, s, 0, function(){ return +(vals()[s.id] || 0); },
+          sliderRow(page, s, 0, function(){ return +(vals()[s.id] == null ? 0 : vals()[s.id]); },
                     function(v){ if(v) vals()[s.id] = v; else delete vals()[s.id]; });
         });
         /* Play: the expressions in motion over the sliders' own pose (the sliders stay where they are) */
         var ph = document.createElement('p'); ph.className = 'hint';
-        ph.textContent = 'Play: the mouth in motion, over the sliders above (the camera goes to the face). Stop puts it back.';
+        ph.textContent = 'Play: the mouth & blinks in motion, or speak a custom line (camera frames the face; mouth shuts when the line ends).';
         page.appendChild(ph);
+        var inp = document.createElement('input');
+        inp.type = 'text'; inp.value = exprPlay.line;
+        inp.placeholder = 'Type a line to speak...';
+        inp.style.cssText = 'width:100%;box-sizing:border-box;margin:0 0 8px;padding:6px 8px;border-radius:4px;border:1px solid #3a3f4a;background:#15181e;color:#e8e6e0;font-size:12px;';
+        inp.addEventListener('input', function(){ exprPlay.line = inp.value; });
+        inp.addEventListener('keydown', function(ev){ if(ev.key === 'Enter'){ playExpr('say'); } });
+        page.appendChild(inp);
         var pb = document.createElement('div'); pb.className = 'chips';
         EXPR_PLAYS.concat([{ id:'', label:'Stop', title:'Stop the mouth' }]).forEach(function(P){
           var b = document.createElement('button'); b.className = 'chip'; b.style.padding = '7px 8px'; b.textContent = P.label; b.title = P.title;

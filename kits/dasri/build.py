@@ -70,7 +70,7 @@ CORE_DIRS = [os.path.join(ROOT, 'core', *d.split('/')) for d in (
     'shader', 'rand', 'materials/record', 'tags', 'furnish', 'atmos', 'door', 'walk', 'walk/box'
 )]
 assert set(kengine.CORE_DIRS) <= {
-    'shader', 'rand', 'materials/record', 'tags', 'furnish', 'atmos', 'door', 'walk', 'walk/box'
+    'shader', 'rand', 'roof', 'materials/record', 'tags', 'furnish', 'atmos', 'door', 'walk', 'walk/box'
 }, 'core/engine/engine.py CORE_DIRS grew: list the new folder here'
 
 CORE_FILES = [

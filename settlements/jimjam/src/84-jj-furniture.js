@@ -15,7 +15,37 @@ function jjFurnGlow(jjX,jjY,jjZ,jjScale){jjPut('jj_furn_glow',JJGEO.sphere,jjFur
 function jjFurnPoint(G,x,y,z,power,range,on){if(!on)return;const light=new THREE.PointLight(0xff9a42,power,range,2);light.position.set(x,y,z);G.add(light);}
 function jjFurnBuildBench(){jjBox(-.72,.3,0,.28,.6,.62,'brickDeep');jjBox(.72,.3,0,.28,.6,.62,'brickDeep');jjBox(0,.68,0,1.9,.2,.72,'terracotta');jjBox(0,1.18,-.25,1.9,.16,.2,'brickDeep');jjBox(0,.98,-.31,.15,.62,.18,'brickDeep');}
 function jjFurnBuildFountain(){jjCylinder(0,.2,0,1.75,.4,'marble',undefined,32);jjCylinder(0,.43,0,1.48,.08,'cream',undefined,32);jjPut('jj_furn_water',JJGEO.cyl32,jjFurnMat.water,0,.48,0,1.34,.06,1.34);jjCylinder(0,.78,0,.28,.66,'brickYellow',undefined,32);jjCylinder(0,1.18,0,.82,.22,'marble',undefined,32);jjCylinder(0,1.31,0,.64,.08,'cream',undefined,32);jjCylinder(0,1.55,0,.12,.42,'gold',undefined,16);jjFurnGlow(0,1.83,0,.13);}
-function jjFurnBuildStatue(){jjCylinder(0,.23,0,.86,.46,'brickDeep',undefined,8);jjBox(0,.53,0,1.25,.16,1.25,'marble');jjCylinder(0,1.38,0,.32,1.55,'gold',undefined,8);jjBeam([-.18,1.8,0],[-.72,1.4,.04],.12,'brickYellow');jjBeam([.18,1.8,0],[.72,1.4,.04],.12,'brickYellow');jjPut('jj_furn_statue_head',JJGEO.sphere,jjFurnMat.bronze,0,2.35,0,.38,.42,.38);jjCylinder(0,2.87,0,.1,.55,'gold',undefined,8);}
+function jjFurnBuildStatue(){
+ // 3-tier octagonal lotus dais (brickDeep -> terracotta -> marble -> gold collar)
+ jjCylinder(0,.14,0,.88,.28,'brickDeep',undefined,8);
+ jjCylinder(0,.34,0,.74,.14,'terracotta',undefined,8);
+ jjBox(0,.48,0,1.22,.14,1.22,'marble');
+ jjCylinder(0,.58,0,.52,.07,'gold',undefined,12);
+ // Fluted lower robe column + sculpted waist sash + broad torso & pectoral collar
+ jjCylinder(0,1.02,0,.36,.82,'gold',undefined,12);
+ for(let k=0;k<8;k++){const a=k*Math.PI/4;jjCylinder(Math.cos(a)*.34,1.02,Math.sin(a)*.34,.055,.78,'brickYellow',undefined,8);}
+ jjCylinder(0,1.46,0,.31,.12,'terracotta',undefined,12);
+ jjCylinder(0,1.76,0,.35,.52,'gold',undefined,12);
+ jjBox(0,1.98,0,.92,.18,.34,'gold');
+ jjCylinder(0,2.08,0,.22,.10,'brickYellow',undefined,12);
+ // Bent arms holding raised gilt sun-discs
+ for(const sx of [-1,1]){
+  jjBeam([sx*.44,1.94,0],[sx*.62,1.62,.08],.10,'gold');
+  jjBeam([sx*.62,1.62,.08],[sx*.56,1.38,.26],.09,'brickYellow');
+  jjPut('jj_furn_statue_disc',JJGEO.cyl16,jjFurnMat.bronze,sx*.56,1.38,.32,.18,.04,.18,undefined,qEuler(Math.PI/2,0,0));
+ }
+ // Bronze sculpted guardian head, brow-band, tiered mukuta spire, and 9-ray sunburst halo
+ jjCylinder(0,2.17,0,.12,.14,'gold',undefined,10);
+ jjPut('jj_furn_statue_head',JJGEO.sphere,jjFurnMat.bronze,0,2.39,0,.30,.36,.30);
+ jjCylinder(0,2.56,0,.26,.09,'gold',undefined,12);
+ jjCylinder(0,2.74,0,.19,.26,'gold',undefined,10);
+ jjCylinder(0,2.98,0,.11,.24,'gold',undefined,8);
+ jjFurnGlow(0,3.16,0,.085);
+ for(let k=0;k<9;k++){
+  const a=-Math.PI*.62+k*(Math.PI*1.24)/8;
+  jjBeam([Math.sin(a)*.30,2.42+Math.cos(a)*.30,-.16],[Math.sin(a)*.74,2.42+Math.cos(a)*.74,-.16],.042,'gold');
+ }
+}
 function jjFurnBuildBrazier(G,o){jjCylinder(0,.18,0,.48,.36,'brickDeep',undefined,8);jjCylinder(0,.88,0,.16,1.12,'gold',undefined,12);jjCylinder(0,1.58,0,.58,.28,'brickYellow',undefined,12);jjCylinder(0,1.78,0,.42,.18,'gold',undefined,12);if(o&&o.lit!==false){jjFurnGlow(0,2.13,0,.27);jjFurnPoint(G,0,2.1,0,1.15,7,true);}}
 function jjFurnBuildOilLamp(G,o){jjCylinder(0,.18,0,.32,.36,'brickDeep',undefined,12);jjCylinder(0,1.45,0,.11,2.55,'gold',undefined,12);jjCylinder(0,2.77,0,.25,.26,'brickYellow',undefined,12);jjCylinder(0,3.07,0,.42,.34,'marble',undefined,16);jjPut('jj_furn_lamp_glass',JJGEO.sphere,jjFurnMat.glow,0,3.1,0,.23,.25,.23);jjCylinder(0,3.31,0,.34,.11,'gold',undefined,16);if(o&&o.lit!==false)jjFurnPoint(G,0,3.1,0,.85,6,true);}
 function jjFurnBuildBannerPole(){jjCylinder(0,2.7,0,.12,5.4,'brickDeep',undefined,12);jjCylinder(0,5.45,0,.22,.22,'gold',undefined,12);jjBeam([0,5.05,0],[1.6,5.05,0],.055,'gold');}

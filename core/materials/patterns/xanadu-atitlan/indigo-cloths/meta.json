@@ -1,0 +1,60 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.409,
+    0.223
+   ],
+   "seam_before": [
+    0.461,
+    0.226
+   ],
+   "source_size": [
+    1024,
+    717
+   ]
+  },
+  "options": {
+   "band": 0.004,
+   "dark_gloss": 0.0,
+   "delight": 0.0,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": true,
+   "lift": 0.0,
+   "mute": 0.0,
+   "normal_strength": 0.3,
+   "pattern": false,
+   "rough": 0.85,
+   "rough_var": 0.1,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "paint",
+  "id": "xanadu-atitlan/indigo-cloths",
+  "metal": 0,
+  "pattern": true,
+  "roughness": 0.85,
+  "scale": [
+   4,
+   2.8
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "indigo-cloths.png",
+  "generator": "kits/xanadu/tools/xat_murals.js (recipe indigocloths, palette indigocloths), procedural",
+  "licence": "generated for this project",
+  "sha1": "7fa15221103fd988f328e1a285f077f533c4b5c1"
+ }
+}

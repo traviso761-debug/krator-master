@@ -390,10 +390,13 @@
       const room = function (id) { return !!byId[id][7]; };
       const at = function (s) { return E.axis === 'u' ? PX(E.c, s) : PX(s, E.c); };
       const list = E.kind === 'open' ? [{ s: (E.s0 + E.s1) / 2, w: E.s1 - E.s0 - 0.1 }] : E.doors;
+      /* an open edge has no leaf: swing 'none', not the default 'in', whose quarter disc of radius w (8.9 m on the galleries)
+         covered the room (pitfalls-and-wiring.md section 6; tests/test-set-openings.js) */
+      const sw = E.kind === 'open' ? { swing: 'none' } : {};
       list.forEach(function (d) {
         const p = at(d.s);
-        if (room(E.a)) addDoor(E.a, { at: snap(E.a, E.axis, p[0], p[1]), w: d.w, to: room(E.b) ? '.' + E.b : 'open' });
-        if (room(E.b)) addDoor(E.b, { at: snap(E.b, E.axis, p[0], p[1]), w: d.w, to: room(E.a) ? '.' + E.a : 'open' });
+        if (room(E.a)) addDoor(E.a, Object.assign({ at: snap(E.a, E.axis, p[0], p[1]), w: d.w, to: room(E.b) ? '.' + E.b : 'open' }, sw));
+        if (room(E.b)) addDoor(E.b, Object.assign({ at: snap(E.b, E.axis, p[0], p[1]), w: d.w, to: room(E.a) ? '.' + E.a : 'open' }, sw));
       });
     });
     /* a disc less the block (the corner of the block a pavilion stands over), as a polygon: the circle's points outside the block,

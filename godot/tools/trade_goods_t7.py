@@ -88,10 +88,10 @@ def tiles(surf, noise) -> None:
     grain = noise["grain"]
     surf("t7_gold", "#E8B83C", 0.30, "metal.gold", metal=True, met=0.80, tint=0.85, nrm=0.8)
     surf("t7_gold_stamp", "#D8A436", 0.42, "metal.gold.sheet.beaten", metal=True, met=0.78, tint=0.85, nrm=1.6)
-    surf("t7_walnut", "#4E3322", 0.62, "wood.timber", h=grain, tint=0.75)
-    surf("t7_cedar", "#94603C", 0.64, "wood.timber", h=grain, tint=0.70)
+    surf("t7_walnut", "#4E3322", 0.60, "wood.oak.coopered", h=grain, tint=0.65)
+    surf("t7_cedar", "#94603C", 0.62, "wood.oak.coopered", h=grain, tint=0.62)
     surf("t7_felt_crimson", "#7A1E1C", 0.90, "cloth.felt", tint=0.70, nrm=1.6)
-    surf("t7_iron", "#3E4246", 0.50, "metal.iron.pitted", metal=True, met=0.85, tint=0.45, nrm=2.0)
+    surf("t7_iron", "#3E4246", 0.44, "metal.damascus.forged", metal=True, met=0.88, tint=0.45, nrm=1.8)
     surf("t7_wax_red", "#9C1E16", 0.36, "wax.candle", tint=0.80, nrm=0.8)
     surf("t7_cord_silk", "#B23A26", 0.55, "cloth.silk", tint=0.75, nrm=1.0)
     surf("t7_rope", "#B49A66", 0.84, "fibre.rope.twist", tint=0.55, nrm=2.6)
@@ -104,7 +104,7 @@ def tiles(surf, noise) -> None:
     surf("t7_leaf", "#F0C24C", 0.26, "metal.gilt.leaf", metal=True, met=0.78, tint=0.88, nrm=0.6)
     surf("t7_gold_thread", "#E2B448", 0.34, "cloth.silk.golden_cable", metal=True, met=0.72, tint=0.85, nrm=1.8)
     surf("t7_spool_wood", "#A87A4C", 0.60, "wood.timber", h=grain, tint=0.65)
-    surf("t7_brass", "#B08A3E", 0.36, "metal.brass.burnished", metal=True, met=0.90, tint=0.50)
+    surf("t7_brass", "#B08A3E", 0.32, "metal.bronze.clockwork", metal=True, met=0.92, tint=0.45)
 
 
 # ---------------------------------------------------------------- helpers
@@ -173,22 +173,21 @@ def _bar(p) -> None:
 
 # ---------------------------------------------------------------- the props
 def _bullion_stack(stacks) -> None:
-    # stack: a walnut tray (floor, felt lining, rails, end cleats with rope handles, iron corner straps) is the base; a
-    # 1 kg bar is the piece; three courses of twelve, the middle one crossed, back row first in each course
+    # stack: a walnut tray (watertight CSG carcass, felt lining, end cleats with catenary rope handles, iron corner straps)
+    # is the base; a 1 kg bar is the piece; three courses of twelve, the middle one crossed, back row first in each course
     st = W.Stack("xau_bullion_bar_stack", n_variants=1, solid="t7_gold")
     IX, IZ = 0.364, 0.244       # the tray's inside
     t, fl, felt, rail = 0.016, 0.016, 0.004, 0.034
     b = st.base
-    b.add_box("t7_walnut", (IX + 2 * t, fl, IZ + 2 * t), center=(0.0, fl * 0.5, 0.0))
+    b.add_hollow_box_csg("t7_walnut", (IX + 2 * t, fl + rail, IZ + 2 * t), wall_t=t, open_face="+y", bevel=0.003,
+                         rabbet_lip=False, center=(0.0, (fl + rail) * 0.5, 0.0))
     b.add_box("t7_felt_crimson", (IX, felt, IZ), center=(0.0, fl + felt * 0.5, 0.0))
     for s in (-1.0, 1.0):
-        b.add_box("t7_walnut", (IX + 2 * t, rail, t), center=(0.0, fl + rail * 0.5, s * (IZ + t) * 0.5))
-        b.add_box("t7_walnut", (t, rail, IZ), center=(s * (IX + t) * 0.5, fl + rail * 0.5, 0.0))
-        # the end cleat and its rope handle
+        # the end cleat and its analytical 3-strand catenary rope handle (within <= 0.51 m LONG envelope)
         b.add_box("t7_walnut", (0.022, 0.026, 0.14), center=(s * (IX * 0.5 + t + 0.011), 0.024, 0.0))
         ex = s * (IX * 0.5 + t + 0.022)
-        b.add_polyline_tube("t7_rope", [(ex, 0.026, -0.045), (ex + s * 0.020, 0.026, -0.030), (ex + s * 0.026, 0.026, 0.0),
-                                        (ex + s * 0.020, 0.026, 0.030), (ex, 0.026, 0.045)], 0.006, n_seg=6)
+        b.add_catenary_cable("t7_rope", (ex + s * 0.006, 0.032, -0.045), (ex + s * 0.006, 0.032, +0.045),
+                             radius=0.0055, slack_ratio=1.14, strands=3, n_pts=10, n_sides=6)
         for sz in (-1.0, 1.0):
             # iron corner straps over the rail ends
             b.add_box("t7_iron", (0.05, 0.020, 0.004), center=(s * (IX * 0.5 + t - 0.025), fl + rail - 0.012, sz * (IZ * 0.5 + t + 0.002)))
@@ -224,7 +223,8 @@ def _bullion_chest(props) -> None:
     m.add_box("t7_walnut", (W_ - 0.02, 0.02, 0.04), center=(0.0, 0.01, -D_ * 0.32))
     m.add_box("t7_walnut", (W_ - 0.02, 0.02, 0.04), center=(0.0, 0.01, D_ * 0.32))
     y0 = 0.02
-    m.add_box("t7_walnut", (W_, H_ - lid, D_), center=(0.0, y0 + (H_ - lid) * 0.5, 0.0))
+    m.add_hollow_box_csg("t7_walnut", (W_, H_ - lid, D_), wall_t=0.018, open_face="+y", bevel=0.004, rabbet_lip=True,
+                         center=(0.0, y0 + (H_ - lid) * 0.5, 0.0))
     # the lid: a shallow coped lid, a hair proud of the body
     m.add_trapezoid_prism("t7_walnut", (W_ + 0.008, D_ + 0.008), (W_ - 0.02, D_ - 0.05), lid, center=(0.0, y0 + H_ - lid * 0.5 + 0.002, 0.0))
     yt = y0 + H_ + 0.002
@@ -285,13 +285,12 @@ def _concentrate_sack(props) -> None:
 
 
 def _open_case(m, w, d, h, lid_a=1.95):
-    """a cedar case with brass corners, its lid hinged at the back and stood open (lid_a from shut), the wheel inlaid in
-    gilt inside the lid; returns the inside floor's height"""
+    """Watertight 1-piece manifold3d CSG cedar case with brass corners, its lid hinged at the back and stood open (lid_a from shut),
+    the wheel inlaid in gilt inside the lid; returns the inside floor's height."""
     t, fl = 0.012, 0.012
-    m.add_box("t7_cedar", (w, fl, d), center=(0.0, fl * 0.5, 0.0))
+    m.add_hollow_box_csg("t7_cedar", (w, h, d), wall_t=t, open_face="+y", bevel=0.0028, rabbet_lip=True,
+                         center=(0.0, h * 0.5, 0.0))
     for s in (-1.0, 1.0):
-        m.add_box("t7_cedar", (w, h - fl, t), center=(0.0, fl + (h - fl) * 0.5, s * (d - t) * 0.5))
-        m.add_box("t7_cedar", (t, h - fl, d - 2 * t), center=(s * (w - t) * 0.5, fl + (h - fl) * 0.5, 0.0))
         for sz in (-1.0, 1.0):
             m.add_box("t7_brass", (0.03, 0.02, 0.003), center=(s * (w * 0.5 - 0.015), h - 0.01, sz * (d * 0.5 + 0.0015)))
     # the lid: a board and its rim, hinged at the top of the back wall

@@ -17,7 +17,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/edits/40-core-edits.js": "7eeb4220c100904bd42d761b29ad688a818620deaf2cb03dad8fb1bdff2b187b",
@@ -26,7 +26,7 @@
     "core/furnish/53-core-furnish-host.js": "81927a949cd6d0e5b9da71bfb6b6f4c1d7e6add5e1606b08b0b8a199d5633aea",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/92k-host-keys.js": "d3eaefd605d5ac360f205e7628bba245fbcfcd518c8fc8d79d2743556143df06",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
@@ -125,7 +125,7 @@
     "kits/dalab/src/73-dalab-sacred.js": "07f2261d98bf12de8c8f1187f7bd26b9bf0994d42f56056eccc5c05e4065e64a",
     "kits/interiors/adapters/runtime-adapter.js": "5958f459962e0bfd8dde8490ec1b0bca3697dd3c86f9697b1c083cfe5f206a57",
     "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
-    "kits/interiors/sets/post-apoc.js": "9d7dc61c1c8f62fe563c4a8226932f4c6fd666a456ab14d61dedfbcdba0e45e0",
+    "kits/interiors/sets/post-apoc.js": "5ae5659c2f8d6de2992bf2d265c7d36735afb60aa5bb811b3a156aba2dd48c7f",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "d01b328fd9eccaae3aa3dac5b7fbd04871cd3ab587be35af1515168a6bae162c",
     "kits/interiors/src/30-programs.js": "c76e2863358373c578312451aac5e5a8a50b6b512098a00573cca1d202f603dc",
@@ -318,8 +318,7 @@
     "settlements/span/tex/pillarTop.albedo.webp": "2a32ef5f23c9215dbb367499da0d9ceb4e0faa27530c3e0a3723c1eb00d2217f",
     "settlements/span/tex/pillarWall.albedo.webp": "d8bbfcef4d0c6e3aba12874b970a25a3e78496e96e6fc22f1615d485506447f7",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "core/furnish": "ce80f99bac79c2ceb339d05ec0e601e97b7ebdf9aba7b964e57178fb20fccdd4",
@@ -327,7 +326,7 @@
     "core/sockets": "6216ac29803c8319ef932a89b4c3913096098f5698307764f731bbd769c202f9",
     "core/tags": "cd6f040d0e4dc63956ba50d287f27cda97e471bfd15ee98f2638981d4f9e1127",
     "kits/catalog": "5141e3752fae96b33b0acd7d7f1bff627357af97761bf3933c1a0f4785f03d70",
-    "kits/interiors/sets": "36aa9f8dd54e2106b735689c8cb8c14e2aacf7f1faba0551769ed0c978679188",
+    "kits/interiors/sets": "caefa960e448b13a3a35586261c3639a69cf3f1480100907752a5c3e3e551571",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "settlements/span": "c9846c655ffffc86f95eed9cd660fcd79520bd820b8b3f174508f9b75c815608",
     "settlements/span/dist": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -335,14 +334,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/span/dist/span.html": "ac4b7c4176ae6a357daaa167bd564edc7e3ba4e06e3851259785cd22cae76ec5",
+    "settlements/span/dist/span.html": "08df3ee4e01fda3cd7448b6ee44415d13830ede97fa7868a082b480f73f816ba",
     "settlements/span/dist/span.tex.ancients.js": "7d64c65e9cb0989ca9b07f08c3c090b46791ec73915e9af727a4b5d05d409349",
     "settlements/span/dist/span.tex.dalab-2.js": "f526b3dc0e2438d876987e698e6900b3acaf1a0da12dadc5039a89314995bb94",
     "settlements/span/dist/span.tex.dalab.js": "ed602ccc5977f37c18dc73afa899289c67953db66da2b0985bf486e14cfe0eb1",
     "settlements/span/dist/span.tex.span.js": "f71dd7d64211262fd6d14d8e71013c888ed706cb5419b4df8555c5552bb402b8"
    },
    "outputs_raw": {
-    "settlements/span/dist/span.html": "ac4b7c4176ae6a357daaa167bd564edc7e3ba4e06e3851259785cd22cae76ec5",
+    "settlements/span/dist/span.html": "08df3ee4e01fda3cd7448b6ee44415d13830ede97fa7868a082b480f73f816ba",
     "settlements/span/dist/span.tex.ancients.js": "7d64c65e9cb0989ca9b07f08c3c090b46791ec73915e9af727a4b5d05d409349",
     "settlements/span/dist/span.tex.dalab-2.js": "f526b3dc0e2438d876987e698e6900b3acaf1a0da12dadc5039a89314995bb94",
     "settlements/span/dist/span.tex.dalab.js": "ed602ccc5977f37c18dc73afa899289c67953db66da2b0985bf486e14cfe0eb1",

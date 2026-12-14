@@ -41,6 +41,7 @@ TUNE = 'core/region/data/xan-tune.js'
 CROPS_JS = ['kits/crops/src/10-crop-core.js', 'kits/crops/src/20-crop-records.js', 'kits/crops/src/22-crop-material.js', 'kits/crops/src/40-crop-query.js']
 GEN = os.path.join(HERE, 'gen')
 MOD_MENU = 'kits/xanadu/mod-menu.json'
+ATL_LOTS = 'kits/xanadu/atitlan-lots.json'   # the Atitlan houses' lot table (XATMOD's): a town with layout.atitlan lays them
 
 
 def rd(rel):
@@ -74,7 +75,8 @@ def write_gen():
             '89zc-crops-bundle.js': '/* CROPS: kits/crops in one closure (settlements/xanadu-lake/build.py). GENERATED: edit kits/crops. */\n(function(){\n' +
                                     ''.join('\n/* ---- %s ---- */\n%s\n' % (f, rd(f)) for f in CROPS_JS) + '\n})();\n',
             # the modular houses' Godot seed menu (MC3): the lots name its entries (89zq xlModLot), so the page and Godot draw one house
-            '89zj-xl-mod-menu.js': '/* %s, read at every build (settlements/xanadu-lake/build.py). GENERATED: edit it (tools/lake_mod_menu.js). */\nvar XA_MOD_MENU = %s;\n' % (MOD_MENU, rd(MOD_MENU).strip())}
+            '89zj-xl-mod-menu.js': '/* %s, read at every build (settlements/xanadu-lake/build.py). GENERATED: edit it (tools/lake_mod_menu.js). */\nvar XA_MOD_MENU = %s;\n' % (MOD_MENU, rd(MOD_MENU).strip()) +
+    '/* %s, read at every build. GENERATED: node kits/xanadu/tools/xat_lots.js */\nvar XAT_LOTS = %s;\n' % (ATL_LOTS, rd(ATL_LOTS).strip())}
     for f, rel in BIO_MIN.items():
         outs[f] = '/* %s, read from core at every build (settlements/xanadu-lake/build.py BIO_MIN). GENERATED: edit core/biome. */\n%s' % (rel, rd(rel))
     for f, new in outs.items():

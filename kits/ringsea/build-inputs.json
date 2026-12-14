@@ -64,11 +64,11 @@
     "kits/ringsea/src/88-rs-islander-drua.js": "0071077ab81429902fc168de66df0ff6d7544305ac9bedd1c8d2f7fe89748b36",
     "kits/ringsea/src/89-rs-islander-korakora.js": "b006e0890fc62a7e64bbdba973bf47dd50f4c6cb7c0804f0dac961cb588489a4",
     "kits/ringsea/src/89b-rs-islander-lanong.js": "00a765d0299242e43bb6f251ecbfe92a302765af2f4047e905c0dc37e17a0677",
-    "kits/ringsea/src/89c-rs-ark-catamaran.js": "1c6a4ba10605e5785a6d2e303a6c9e85d139a7ef7e41523f2dd038ef20f627c2",
-    "kits/ringsea/src/89d-rs-ark-smelter.js": "e619e40813ef607eb761b970e556bed1b7a1c05543b6027abeff8b9093f0ac38",
-    "kits/ringsea/src/89e-rs-ark-tender.js": "a4f7f53b9d8679965e951634c569c1d3cdc07d057f1c735c66c1afa076ae7b4b",
-    "kits/ringsea/src/89f-rs-ark-trimaran.js": "12737cc2fab4227a2b12057cdb7502cb1749791b440aedf284657a218f422ca1",
-    "kits/ringsea/src/89g-rs-ark-ward.js": "62074ad14ebeeb348428b1bd92819c35d3acd28b2aa240ed4953724a1935e2d1",
+    "kits/ringsea/src/89c-rs-ark-catamaran.js": "52d908e5daab842e96ba488830288da1868773ef393b5c975a4c28d8c1d2fc8e",
+    "kits/ringsea/src/89d-rs-ark-smelter.js": "c256f45bcb7be801427bd144cfb9f58a87cf0f248209875cd24dcb4aedd7befc",
+    "kits/ringsea/src/89e-rs-ark-tender.js": "c592381830b0a555aa3ead942e6c896355bf59fa17883cc2809b677f0f5e8875",
+    "kits/ringsea/src/89f-rs-ark-trimaran.js": "c13fd091a5c2876cca3855aa05d13c2527c23b74a21783913af8871a1936f40f",
+    "kits/ringsea/src/89g-rs-ark-ward.js": "fd31ca34b98580575a30e125129a15221fe8ca0d937eb2125efeaeeda42e87f4",
     "kits/ringsea/src/89h-rs-hk-whaler.js": "a0095cbeb1244483f5a708b87d0072f34dfeecc5d5dda04cd16b707230c74d1a",
     "kits/ringsea/src/89i-rs-ria-west-palace.js": "dfef35c93817783ae50ed20ce741312db006f635ff5e8dc4d95c0e2803c6ced0",
     "kits/ringsea/src/89j-rs-ria-east-palace.js": "a1d50a7f2d71d4cebd1a75789b38f34685573260434f836fb510928e4be5948e",
@@ -139,8 +139,6 @@
     "kits/ringsea/tex/wood.albedo.webp": "e338ce05cdb287219dc9e4b00ad5f646e91dc3888b9e735c6cf90d1915baf8a1",
     "kits/ringsea/tex/wood.normal.webp": "c796d63d9346406da4c4729b72ef357f2f7ce70b6011803b545ddeafa9d42349",
     "kits/ringsea/tex/wood.rough.webp": "57c012b483efd2b1a4c7459d010adc5611ebb734539112acb46eeecf88c153e7",
-    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
-    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
@@ -150,12 +148,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/ringsea/build-manifest.json": "3c634e851b8185ebedfc30b60c9c71cf77c54e89a5de7a132f56ac9e591a2382",
-    "kits/ringsea/dist/ringsea.html": "3813fd1cf48b7a78ffebe62f965a9ded4db37fdf148fede96f6e628cbc485067"
+    "kits/ringsea/build-manifest.json": "d2d476fd20eb95493e630fe79c637379ee9da8c80d1ccb4e740394f4255d9a28",
+    "kits/ringsea/dist/ringsea.html": "89e71dd37dcdb1d8655a8207e6da84414f3eab257655a0d43c94ebc9004de75a"
    },
    "outputs_raw": {
-    "kits/ringsea/build-manifest.json": "4005efd58f8eca00a29cddd4bff077c51140e90c72818416533d930d0eb86fb1",
-    "kits/ringsea/dist/ringsea.html": "3813fd1cf48b7a78ffebe62f965a9ded4db37fdf148fede96f6e628cbc485067"
+    "kits/ringsea/build-manifest.json": "d2d476fd20eb95493e630fe79c637379ee9da8c80d1ccb4e740394f4255d9a28",
+    "kits/ringsea/dist/ringsea.html": "89e71dd37dcdb1d8655a8207e6da84414f3eab257655a0d43c94ebc9004de75a"
    }
   }
  }

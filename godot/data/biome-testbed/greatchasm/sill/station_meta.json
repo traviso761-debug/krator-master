@@ -1,0 +1,60 @@
+{
+  "biome": "greatchasm",
+  "station": "sill",
+  "source": "biomes/greatchasm/PLAN.md (Godot-native 12.8 km bone-dry failed rift graben, dual Sill post, CO2 hollows & halite-sifters)",
+  "synthetic": "greatchasm_sill",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "The Sill ('The Deppo') \u2014 Yuni Qanat Cistern, Spoil Shafts, West Compound & Seven Boundary Stones",
+    "pos": [
+      8.0,
+      1700.5,
+      -34.0
+    ],
+    "target": [
+      -28.0,
+      1697.9,
+      10.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The Sill ('The Deppo') \u2014 Yuni Qanat Cistern, Spoil Shafts, West Compound & Seven Boundary Stones",
+      "pos": [
+        8.0,
+        1700.5,
+        -34.0
+      ],
+      "target": [
+        -28.0,
+        1697.9,
+        10.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Coyote East Trade Half, Runner Shrine, Ostrich Fold & Seven Carved Boundary Stones",
+      "pos": [
+        -14.0,
+        1699.8,
+        -26.0
+      ],
+      "target": [
+        38.0,
+        1697.9,
+        18.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

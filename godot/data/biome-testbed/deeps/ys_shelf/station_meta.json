@@ -1,0 +1,60 @@
+{
+  "biome": "deeps",
+  "station": "ys_shelf",
+  "source": "biomes/deeps/PLAN.md + Global Scale-Model-5.1 Underwater Bathymetric Suite (7 Hydro-Provinces, 6 Depth Tiers 0-2,448 m / 184.3 atm at 0.75 g)",
+  "synthetic": "dp_ys_shelf",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Drowned Lower Ys \u2014 Marble Colonnades, Pearl Pens & Sunlit Caustics",
+    "pos": [
+      -18.0,
+      -15.0,
+      -62.0
+    ],
+    "target": [
+      6.0,
+      -26.6,
+      14.0
+    ],
+    "agl": 7.5,
+    "wet": true
+  },
+  "views": [
+    {
+      "name": "Drowned Lower Ys \u2014 Marble Colonnades, Pearl Pens & Sunlit Caustics",
+      "pos": [
+        -18.0,
+        -15.0,
+        -62.0
+      ],
+      "target": [
+        6.0,
+        -26.6,
+        14.0
+      ],
+      "agl": 7.5,
+      "wet": true
+    },
+    {
+      "name": "Flooded Fenglin Karst Cenote Sump & Hykkousoi Gill-Road",
+      "pos": [
+        18.0,
+        -24.2,
+        24.0
+      ],
+      "target": [
+        36.0,
+        -74.1,
+        62.0
+      ],
+      "agl": 8.0,
+      "wet": true
+    }
+  ],
+  "exported": "2026-12-13"
+}

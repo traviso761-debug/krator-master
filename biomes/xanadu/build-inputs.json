@@ -113,7 +113,7 @@
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -172,10 +172,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/xanadu/dist/xanadu.html": "f14402375db41330f0ce22cda5650e6d23589288f25766cc07882842a5ee8ae9"
+    "biomes/xanadu/dist/xanadu.html": "056bc3baa5893eec3c3da253a00f6ada7b9a5b4cb3dd0da13191be8bc9c6802b"
    },
    "outputs_raw": {
-    "biomes/xanadu/dist/xanadu.html": "f14402375db41330f0ce22cda5650e6d23589288f25766cc07882842a5ee8ae9"
+    "biomes/xanadu/dist/xanadu.html": "056bc3baa5893eec3c3da253a00f6ada7b9a5b4cb3dd0da13191be8bc9c6802b"
    }
   },
   "build.py --station cloud": {
@@ -297,7 +297,7 @@
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -357,10 +357,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/xanadu/dist/xanadu-cloud.html": "97ad0d204bba2f4490f52c4cedf2624f07f8565183f4578dde4e0ffb1c0fa8dc"
+    "biomes/xanadu/dist/xanadu-cloud.html": "3960e0191a87e36a3c529aea772728689fdd50f1f36abc2a33f7c180313fd379"
    },
    "outputs_raw": {
-    "biomes/xanadu/dist/xanadu-cloud.html": "97ad0d204bba2f4490f52c4cedf2624f07f8565183f4578dde4e0ffb1c0fa8dc"
+    "biomes/xanadu/dist/xanadu-cloud.html": "3960e0191a87e36a3c529aea772728689fdd50f1f36abc2a33f7c180313fd379"
    }
   },
   "build.py --station descent": {
@@ -478,7 +478,7 @@
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -538,10 +538,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/xanadu/dist/xanadu-descent.html": "fb714a9518bed28eed3875adc315db118badfd099fc6c3eb000c4ba0e215e304"
+    "biomes/xanadu/dist/xanadu-descent.html": "0972be66608b8d9e0719be5b6991cee491143e48850716f30585bbe0d7d26363"
    },
    "outputs_raw": {
-    "biomes/xanadu/dist/xanadu-descent.html": "fb714a9518bed28eed3875adc315db118badfd099fc6c3eb000c4ba0e215e304"
+    "biomes/xanadu/dist/xanadu-descent.html": "0972be66608b8d9e0719be5b6991cee491143e48850716f30585bbe0d7d26363"
    }
   },
   "build.py --station floor": {
@@ -653,7 +653,7 @@
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -713,10 +713,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/xanadu/dist/xanadu-floor.html": "a127fd5e38e042f3b3086932709ab731f96e79b0be9915b1d37bb04678b3a3bf"
+    "biomes/xanadu/dist/xanadu-floor.html": "e3f87349625a8a6a49b0928914d2af90dd404ec7de44c1149d01907a2de3bbad"
    },
    "outputs_raw": {
-    "biomes/xanadu/dist/xanadu-floor.html": "a127fd5e38e042f3b3086932709ab731f96e79b0be9915b1d37bb04678b3a3bf"
+    "biomes/xanadu/dist/xanadu-floor.html": "e3f87349625a8a6a49b0928914d2af90dd404ec7de44c1149d01907a2de3bbad"
    }
   },
   "build.py --station gills": {
@@ -845,7 +845,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -907,10 +907,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/xanadu/dist/xanadu-gills.html": "0a42a5e0e6a2bbe4fc7bef7e2cc12a136be53217c76418df4fae846d4c8632b0"
+    "biomes/xanadu/dist/xanadu-gills.html": "441309957193a7a8df33701f21f0905d9eeb7a1af8ffb0336ce498032a929809"
    },
    "outputs_raw": {
-    "biomes/xanadu/dist/xanadu-gills.html": "0a42a5e0e6a2bbe4fc7bef7e2cc12a136be53217c76418df4fae846d4c8632b0"
+    "biomes/xanadu/dist/xanadu-gills.html": "441309957193a7a8df33701f21f0905d9eeb7a1af8ffb0336ce498032a929809"
    }
   },
   "build.py --station ranges": {
@@ -1010,7 +1010,7 @@
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -1070,10 +1070,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/xanadu/dist/xanadu-ranges.html": "5f59a8c001683fffebbe4524651a237bdae88817f1a0d953aeec9b6efdbf2d80"
+    "biomes/xanadu/dist/xanadu-ranges.html": "4b2651c5368d16dadfef65d6e840fd2c87d3831f39a6178f406f50f9b00eb63f"
    },
    "outputs_raw": {
-    "biomes/xanadu/dist/xanadu-ranges.html": "5f59a8c001683fffebbe4524651a237bdae88817f1a0d953aeec9b6efdbf2d80"
+    "biomes/xanadu/dist/xanadu-ranges.html": "4b2651c5368d16dadfef65d6e840fd2c87d3831f39a6178f406f50f9b00eb63f"
    }
   }
  }

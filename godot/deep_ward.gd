@@ -1,6 +1,6 @@
 extends Node3D
-## Godot-Native Deep-Ward (`qDīp-cWād` / `Deep-Ward Anchorage`, `res://deep_ward.tscn`, `px [148, 492]`):
-## Home roadstead of the `cFlīt-qBōn` (*The Fleet-Born*, `8,000` pelagic dive-lineage nomads) & all `5` mobile
+## Godot-Native Deep-Ward (`!Dīp-!Wād` / `Deep-Ward Anchorage`, `res://deep_ward.tscn`, `px [148, 492]`):
+## Home roadstead of the `!Flīt-!Bōn` (*The Fleet-Born*, `8,000` pelagic dive-lineage nomads) & all `5` mobile
 ## Ark-Fleets (`ward_ring`, `smelt_fleet`, `trench_fleet`, `outer_whalers`, `island_traders`).
 ## - Geodesy & Atmosphere: `px [148.0, 492.0]` (`296.0 km E, 984.0 km S`), `1.60 atm`, `0.75 g = 7.4 m/s²`,
 ##   `Am` tropical monsoon sky & warm humid haze (`TONE_MAPPER_AGX`, `glow_hdr_luminance_cap = 5.5`).
@@ -100,7 +100,7 @@ var metrics: Dictionary = {}
 
 
 func site_title() -> String:
-	return "Deep-Ward (qDīp-cWād) — Pelagic Ark-Ward Anchorage & -85 m Brucite Trench"
+	return "Deep-Ward (!Dīp-!Wād) — Pelagic Ark-Ward Anchorage & -85 m Brucite Trench"
 
 
 func site_subtitle() -> String:
@@ -371,7 +371,7 @@ func _setup_hud() -> void:
 		host_ui.minimap.set_frame(-260.0, 260.0, -260.0, 260.0)
 		host_ui.minimap.build_relief_from_callable(func(x: float, z: float) -> float: return height_at(x, z), 0.0, 84, true)
 		if host_ui.minimap_title != null:
-			host_ui.minimap_title.text = "MAP — DEEP-WARD (qDīp-cWād)"
+			host_ui.minimap_title.text = "MAP — DEEP-WARD (!Dīp-!Wād)"
 	host_ui.register_shortcut("dw_interact", "Settlement & Simulation", "Interact (Diving Bell / 260 Hz Gong)", "E", KEY_E, _interact_nearest)
 	host_ui.register_shortcut("dw_bell", "Settlement & Simulation", "Lower / Raise -52 m Diving Bell", "B", KEY_B, toggle_diving_bell)
 	host_ui.register_shortcut("dw_drill", "Settlement & Simulation", "260 Hz Tsunami Trench Haul-Out Drill", "U", KEY_U, toggle_tsunami_drill)
@@ -872,7 +872,7 @@ func _update_underwater_optics() -> void:
 func _update_hud_readout() -> void:
 	if host_ui != null and sky != null and cam != null and host_ui.chrome_visible:
 		var gi_on_dw: bool = sky.env.sdfgi_enabled if sky.env != null else false
-		host_ui.sync_standalone_state("DEEP-WARD · qDīp-cWād (1.60 atm · 0.75 g)", float(sky.hour), clock_rate, gi_on_dw, false)
+		host_ui.sync_standalone_state("DEEP-WARD · !Dīp-!Wād (1.60 atm · 0.75 g)", float(sky.hour), clock_rate, gi_on_dw, false)
 		host_ui._syncing = true
 		if host_ui.btn_walk != null:
 			host_ui.btn_walk.button_pressed = walk_mode
@@ -899,7 +899,7 @@ func _update_hud_readout() -> void:
 	var drill_txt: String = ("HAUL-OUT %.0fs / 195s (depth %.1fm)" % [tsunami_drill_sim_sec, bed_d]) if tsunami_drill_active else "Calm Lee Berth"
 
 	dw_telemetry_lbl.text = (
-		"qDīp-cWād [148, 492] · Day %d %02d:%02d · 1.60 atm · 0.75 g\n" % [int(sky.day), int(sky.hour), int(fmod(sky.hour * 60.0, 60.0))]
+		"!Dīp-!Wād [148, 492] · Day %d %02d:%02d · 1.60 atm · 0.75 g\n" % [int(sky.day), int(sky.hour), int(fmod(sky.hour * 60.0, 60.0))]
 		+ "KTIDE D1: %+.2f m (%s, range %.3f m, spring %.2fx, deepCareen=0)\n" % [current_tide_y, t_state, float(sim.call("mean_diurnal_range_m")), sp_fac]
 		+ "Moored Fleets (%d/5): %s\n" % [moored.size(), (", ".join(moored) if not moored.is_empty() else "At Arcoforte Moot")]
 		+ "Bell: %.1f m · Status: %s · Ledger Res: %.5f" % [bell_y, drill_txt, float(sim.get("ledger_residual"))]

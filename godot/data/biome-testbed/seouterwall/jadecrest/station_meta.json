@@ -1,0 +1,70 @@
+{
+  "biome": "seouterwall",
+  "station": "jadecrest",
+  "page": "biomes/seouterwall/dist/seouterwall-jadecrest.html",
+  "box": [
+    -356,
+    -756,
+    324,
+    -76
+  ],
+  "hero_view": {
+    "name": "station_hero",
+    "pos": [
+      -150,
+      8.5,
+      -316
+    ],
+    "target": [
+      -112,
+      2.2,
+      -360
+    ],
+    "agl": 8.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "station_hero",
+      "pos": [
+        -150,
+        8.5,
+        -316
+      ],
+      "target": [
+        -112,
+        2.2,
+        -360
+      ],
+      "agl": 8.5,
+      "wet": false
+    },
+    {
+      "name": "The polje's limestone cliffs",
+      "pos": [
+        -300,
+        4.38,
+        -700
+      ],
+      "target": [
+        -800,
+        175.66,
+        -1800
+      ],
+      "agl": 4.38,
+      "wet": true
+    }
+  ],
+  "stats": {
+    "items": 12,
+    "instances": 420,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 37,
+    "textures": 30,
+    "records": 13,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

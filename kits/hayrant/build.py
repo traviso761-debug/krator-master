@@ -94,7 +94,7 @@ sys.path.insert(0, os.path.join(ROOT, 'core', 'engine'))
 import engine as kengine   # the building-kit engine, read in place
 CORE_HOST = khost.SHELL + kengine.HOST
 CORE_DIRS = [os.path.join(ROOT, 'core', *d.split('/')) for d in ('shader', 'rand', 'materials/record', 'tags', 'furnish', 'atmos', 'door', 'walk', 'walk/box')]
-assert set(kengine.CORE_DIRS) <= {'shader', 'rand', 'materials/record', 'tags', 'furnish', 'atmos', 'door', 'walk', 'walk/box'}, \
+assert set(kengine.CORE_DIRS) <= {'shader', 'rand', 'roof', 'materials/record', 'tags', 'furnish', 'atmos', 'door', 'walk', 'walk/box'}, \
     'core/engine/engine.py CORE_DIRS grew: list the new folder here'
 _WATER = os.path.join(ROOT, 'core', 'water')
 CORE_FILES = ([os.path.join(ROOT, 'core', 'drawn', '10-core-drawn.js')] +

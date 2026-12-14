@@ -75,6 +75,95 @@ Written before the first fragment (CLAUDE.md, "Start a new build from the neares
   `godot/xanadu_lake_town.gd` draws them from the lake pack (`godot/data/xanadu-lake/kits/`, git-ignored: `python3
   tools/kit_pack.py --export-glb xanadu --only <the towns' keys> --variants 4 --out godot/data/xanadu-lake/kits`).
 
+## Fitted to the open world's ground (2026-12-08)
+
+Godot is canonical, so the towns are fitted to the ground the player walks: xs01's bake (`godot/data/xanadu-ground`,
+git-ignored; hard-link it from xs01's worktree), read through `krator/xa_region_ground.gd`, not core/world's region rasters.
+
+```
+& <godot> --headless --path godot --script res://tests/export/xs_lake_ground_dump.gd     # -> ground-xs01/ (git-ignored)
+python3 tools/fit_lake_town.py --all --ground xs01                                     # every fitted town; a row says `ground:'xs01'`
+node settlements/xanadu-lake/tools/export_godot_lake_towns.js                          # towns.json's frame.fit, ground/<key>.f32 at +-2 km
+& <godot> --headless --path godot --script res://tests/xs_lake_town_ground_test.gd
+```
+
+- **What a fit holds.** The 40 m rest grid reproduces xs01's ground to 0.2-0.4 m (p90) round every town: the bake's 16 m tiles
+  hold nothing finer, so a denser grid buys nothing. What departs from it is the page's core, where the profile and the benches
+  stand in for the land. On xs01's ground the core is drawn in to the town (`89zp` xlGeo: the layout's or benches' half-width
+  and 60 m, faded over 150 m), and its depth is measured from the shore at the town's own stretch (a shore bending up a valley
+  beyond it moved the rest in by a step). After the refit, the page's ground sits a median of 0.1-2 m off xs01's in most towns.
+- **The town cut.** In the open world each town fitted so lays the page's own ground round its lots and ways, eased into xs01's
+  over 250 m (`godot/xsphere/xs_lake_mount.gd` cut_records, `xa_region_ground.gd` set_town_cuts): the ground under every lot is
+  the page's to the millimetre, and the rim meets xs01's exactly.
+- **Contour rows (layout.hug, 2026-12-09; the owner: "less grid-like, hugging its canyon as it slopes upward").** On an
+  own-ground town the plan's row depths are nominal: `xlDw(key, x, d)` (`89zp`) moves each row to where the land at x reaches
+  the height depth d has across the town, so the rows, stairs, blocks and benches run up a valley and round a spur as contours
+  do (`hug.k` the share, `hug.max` the most a row moves, `hug.smooth` the bend's smoothing along the shore). Weaver takes it
+  (`{k:.85,max:160,smooth:70}`): its rows climb up to 155 m up the canyon and draw back up to 60 m round the spurs. A town
+  without `hug` is laid as before, bit for bit (its export unchanged). A check measuring a depth takes `xlDwInv` (the nominal
+  depth of a point). Where two rows part further than `hug.fill` m (Weaver's mouth: 40 to 236 m) canyon lanes run between them
+  (`xlCanyonLanes`, ending at a stair within 70 m, broken round a civic piece) and the blocks there split at them (`xlBandW`),
+  so the canyon floor is built, not a field. `layout.cut {k, max}` sets a town's own cut of its regular houses into the slope
+  (Weaver 0.6 and 4.5 m: their plinths 3.3 m at the median, from 6.3), and Weaver's regular houses stand in the landing and
+  looms quarters on the canyon floor, not on the steep flanks (`fixedSkip`). `layout.halfE` ends the blocks short of the
+  half-width on the east (Weaver 300: its census keeps the houses nearest the landing, and its far-east blocks held only two
+  loom houses its rows ran on to); the streets-only-where-the-town-is pass trims the canyon lanes too. Two-row regular blocks:
+  `layout.omit [[row, x0, x1]]` leaves a row's street out between two x and merges the bands either side into one block (its
+  room in the quarters' take scaled by `omitRoom`, 0.6: a merged block fronts two streets as a band does), and `hug.skip [j]`
+  keeps a band whole of canyon lanes. Weaver drops row 4 (208 m) and keeps band 2 (124-180) whole: its regular blocks hold a
+  house each side back to back (15, 13 and 21 houses where 7 to 9 stood one row deep), the cut 0.7 and 5.5 m.
+  `hug.snapIn` (m) draws a canyon lane's end in to the stair inside it when no stair lies within 70 m outward, so no 45-55 m strip
+  of a column is left beside the lane; `layout.remnant` lets go whole the census's last, thinned block when fewer than that many
+  houses would stand in it. Weaver: snapIn 60, remnant 8 (its canyon's east side one block, 77 houses wall to wall).
+  `layout.terrace {gap, lat, ry, works}` (`xlTerraceLots`): regular houses (and inline works when `works` is set) side by side along
+  their contour row or stair form an ordered chain on their canonical downhill yaw (`pry`, `tord`, `pw`, `pdu` in the export), drawn in
+  Godot (`godot/xsphere/xs_lake_plinths.gd`) as one continuous battered lake-stone retaining wall per row with mitered joints, broad
+  stepped terrace plots across climbing row gaps, projecting flagstone coping, a paved terrace ledge (`FRONT_PAD`, trimmed automatically
+  where lower-row houses stand close), dressed flagstone inter-bay steps along the front walkway, and battered-wall-hugging stone access
+  flights down to the street or hillside (also on solo regular houses, works and civic terraces). Weaver takes
+  `{gap:36,lat:7.5,ry:.52,works:true}` (69 of 83 regular houses + 2 inline shore works in 26 runs), with `marginQ:{dyes:.8}`,
+  `worksNear:true`, `benchE:105` and `cut.works:true` so every canyon block is filled, all ten loom houses stand inside populated blocks,
+  and the east spur keeps its natural relief free of empty bench cuts and orphan tracks. Physical walk audit:
+  `godot/tests/xs_lake_weaver_walk_test.gd` drives `esper.gd` `CharacterBody3D` walkers across all 19 ways (both directions), landmark
+  routes, all 56 elevated terrace access climbs, and all 26 along-row terrace walkways (both directions) with `>= 2.2 m` headroom.
+- **The mount (2026-12-09).** `xanadu_open` mounts every town fitted to the ground it draws (`frame.fit` `drawn` on `--drawn`,
+  `xs01` on the sphere's): `godot/xsphere/xs_lake_towns_mount.gd` sets the cut before the first chunks, puts the lots and ways
+  in the plants' keep-out bins, and builds the town with the lake scene's own builder (`xs_lake_town_build.gd`, which
+  `xanadu_lake_town.gd` runs too) on a worker at the table's `mount_r`, dropped past `drop_r`. The 0.5 GB pack takes 110-140 s
+  to parse, so it is parsed on the worker from 2.5 x `mount_r` on; the town then builds in about a second. Shot jobs take
+  `"lake_town": "<key>"` to give eye, at and walk_pos in the town's frame. Test: `tests/xs_lake_towns_mount_test.gd` (`--sphere`
+  for xs01's). On the drawn world only Weaver is fitted so far: the other towns' profile layouts fail the site checks there
+  (2026-12-09), and eleven overlap a neighbour at the drawn points' 1.1 km spacing. Not yet in the open world: the scene's
+  craft, crowd and garden placer (`xs_lake_flora.gd`; the world's plants plant the ring round each town instead).
+- **Not fitted.** Cocoa (Milk-Pāradāis) and Net stand on 833 m and 1,074 m of xs01's ground with no water by their pins: they keep
+  the region's fit and get no cut until the table re-pins them. Orchard (Sīdarn-Kabhar) is fitted and cut, but its plan's bearing
+  (90) and one cross-shore profile cannot hold both xs01's ridge on its west and an inlet on its east: its page ground drops 200 m
+  at its east edge (the ground test's KNOWN_STEP). It wants re-siting along xs01's shore.
+- **The plan's guard.** A host (a work, a landmark) is placed only where its box, turned as `xlPlaceCivic` will turn it to the
+  shore's line, clears every civic piece by 3 m and stays between its block's rows (`89zq` placedClash): on a bent shore the box
+  at the block's middle unturned had let drying floors overlap and reach the streets.
+- **A town's own bearing on xs01.** `world.xs01: {brg, at}` overrides `world.brg`/`world.at` for the open world's fit (none set:
+  a plan is laid on its bearing, and Orchard's census fell apart on the land's own).
+
+## Packed and turned (2026-12-08)
+
+The owner: "denser and more chaotic", with the hill towns of Lake Atitlán as the reference. The households are the tune's, so a
+town cannot gain houses: it packs the same ones into less ground (`89zq`).
+- **The courts' fill** (`XL.GAPS`, `XL.GARDEN`, `XL.COURTS`): 0.4-3 m between neighbours along a street (were 3-7), a garden in
+  every 25 frontages (every 10), plots that may stand 0.8 m apart, and the blocks' middles packed on a 7 m lattice whose houses
+  front a street up to 34 m off (they had stopped at 22 m, leaving each 57 m block a grass middle).
+- **The census by block.** A quarter keeps its blocks nearest the landing whole and lets the farthest go whole (it had let houses
+  go one by one, leaving every block half empty); `XL.MARGIN` 1.15 (1.4), `XL.DENSITY` 1/520 (1/1100). Romāntik-Kāzam: 14 blocks
+  (18), 34 % of their ground under a roof (26 %).
+- **The rows trimmed.** A contour row runs only as far as the buildings that line it (`XL.ROW_REACH`); the shore road, the stairs
+  and the bench lanes stay whole.
+- **The turn** (`xlTurn`): each court house off its street's square by up to 8 degrees (a seeded draw by lot id), kept only where
+  the turned box clears every footprint by 0.3 m and every street; else half, else square.
+- A ghat house of a trade with no ghat entry in Godot's menu (the dyers', the farmers') is a boatman's: the boat store, no yard.
+
+What this pass does not reach: the towns are 1,500-8,000 people, and the houses 10-22 m on a side, so a town is a few hundred
+buildings, and the rows stay 66 m apart (the benches, the works and the temples are sized to them). Closer rows, smaller and
+taller houses on terraced plots, and narrower stairs are the next step.
 ## Build and verify
 
 ```

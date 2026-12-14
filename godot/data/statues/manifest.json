@@ -1,0 +1,346 @@
+{
+  "generator": "godot/tools/build_statues_pbr_suite.py",
+  "count": 20,
+  "statues": [
+    {
+      "id": "xa_statue_flashing_eye",
+      "glb": "godot/data/statues/xanadu/xa_statue_flashing_eye.glb",
+      "lod1": "godot/data/statues/xanadu/xa_statue_flashing_eye_lod1.glb",
+      "tris_lod0": 12928,
+      "tris_lod1": 4597,
+      "size": [
+        1.284,
+        2.279,
+        1.096
+      ],
+      "min_y": 0.0,
+      "bytes_lod0": 2500708,
+      "bytes_lod1": 927224,
+      "family": "xanadu",
+      "label": "The Flashing Eye"
+    },
+    {
+      "id": "xa_statue_history_monks",
+      "glb": "godot/data/statues/xanadu/xa_statue_history_monks.glb",
+      "lod1": "godot/data/statues/xanadu/xa_statue_history_monks_lod1.glb",
+      "tris_lod0": 11621,
+      "tris_lod1": 3800,
+      "size": [
+        1.273,
+        1.542,
+        1.273
+      ],
+      "min_y": 0.0,
+      "bytes_lod0": 2382068,
+      "bytes_lod1": 832416,
+      "family": "xanadu",
+      "label": "The History Monks"
+    },
+    {
+      "id": "xa_statue_beacon",
+      "glb": "godot/data/statues/xanadu/xa_statue_beacon.glb",
+      "lod1": "godot/data/statues/xanadu/xa_statue_beacon_lod1.glb",
+      "tris_lod0": 8505,
+      "tris_lod1": 3389,
+      "size": [
+        1.139,
+        2.688,
+        1.075
+      ],
+      "min_y": 0.0,
+      "bytes_lod0": 2063256,
+      "bytes_lod1": 741580,
+      "family": "xanadu",
+      "label": "The Beacon"
+    },
+    {
+      "id": "xa_statue_viridian_thought",
+      "glb": "godot/data/statues/xanadu/xa_statue_viridian_thought.glb",
+      "lod1": "godot/data/statues/xanadu/xa_statue_viridian_thought_lod1.glb",
+      "tris_lod0": 8141,
+      "tris_lod1": 2903,
+      "size": [
+        1.204,
+        1.341,
+        1.204
+      ],
+      "min_y": 0.0,
+      "bytes_lod0": 2101292,
+      "bytes_lod1": 702444,
+      "family": "xanadu",
+      "label": "Viridian Thought"
+    },
+    {
+      "id": "xa_statue_iridescent",
+      "glb": "godot/data/statues/xanadu/xa_statue_iridescent.glb",
+      "lod1": "godot/data/statues/xanadu/xa_statue_iridescent_lod1.glb",
+      "tris_lod0": 8345,
+      "tris_lod1": 3245,
+      "size": [
+        0.999,
+        2.092,
+        1.012
+      ],
+      "min_y": 0.0,
+      "bytes_lod0": 2038148,
+      "bytes_lod1": 743496,
+      "family": "xanadu",
+      "label": "The Iridescent Order"
+    },
+    {
+      "id": "xa_statue_azure_dream",
+      "glb": "godot/data/statues/xanadu/xa_statue_azure_dream.glb",
+      "lod1": "godot/data/statues/xanadu/xa_statue_azure_dream_lod1.glb",
+      "tris_lod0": 10038,
+      "tris_lod1": 4298,
+      "size": [
+        1.137,
+        1.513,
+        1.137
+      ],
+      "min_y": 0.0,
+      "bytes_lod0": 2216400,
+      "bytes_lod1": 870100,
+      "family": "xanadu",
+      "label": "The Azure Dream"
+    },
+    {
+      "id": "xa_statue_violet_storm",
+      "glb": "godot/data/statues/xanadu/xa_statue_violet_storm.glb",
+      "lod1": "godot/data/statues/xanadu/xa_statue_violet_storm_lod1.glb",
+      "tris_lod0": 13136,
+      "tris_lod1": 3908,
+      "size": [
+        1.162,
+        2.443,
+        1.076
+      ],
+      "min_y": 0.0,
+      "bytes_lod0": 2542300,
+      "bytes_lod1": 836992,
+      "family": "xanadu",
+      "label": "The Violet Storm"
+    },
+    {
+      "id": "xa_statue_white_lily",
+      "glb": "godot/data/statues/xanadu/xa_statue_white_lily.glb",
+      "lod1": "godot/data/statues/xanadu/xa_statue_white_lily_lod1.glb",
+      "tris_lod0": 11399,
+      "tris_lod1": 3858,
+      "size": [
+        1.034,
+        2.145,
+        1.034
+      ],
+      "min_y": 0.0,
+      "bytes_lod0": 2362076,
+      "bytes_lod1": 847700,
+      "family": "xanadu",
+      "label": "The White Lily"
+    },
+    {
+      "id": "et_statue_orans_gold",
+      "glb": "godot/data/statues/eternian/et_statue_orans_gold.glb",
+      "lod1": "godot/data/statues/eternian/et_statue_orans_gold_lod1.glb",
+      "tris_lod0": 2037,
+      "tris_lod1": 1193,
+      "size": [
+        1.479,
+        3.098,
+        1.06
+      ],
+      "min_y": 0.0,
+      "bytes_lod0": 950712,
+      "bytes_lod1": 340620,
+      "family": "eternian",
+      "label": "Eternian Orans Ancestor (Gold)"
+    },
+    {
+      "id": "et_statue_pray_bronze",
+      "glb": "godot/data/statues/eternian/et_statue_pray_bronze.glb",
+      "lod1": "godot/data/statues/eternian/et_statue_pray_bronze_lod1.glb",
+      "tris_lod0": 2346,
+      "tris_lod1": 1342,
+      "size": [
+        1.24,
+        3.034,
+        1.06
+      ],
+      "min_y": 0.0,
+      "bytes_lod0": 890584,
+      "bytes_lod1": 335488,
+      "family": "eternian",
+      "label": "Eternian Praying Ancestor (Bronze + Hair Shell)"
+    },
+    {
+      "id": "et_statue_tablet_titanium",
+      "glb": "godot/data/statues/eternian/et_statue_tablet_titanium.glb",
+      "lod1": "godot/data/statues/eternian/et_statue_tablet_titanium_lod1.glb",
+      "tris_lod0": 2307,
+      "tris_lod1": 1379,
+      "size": [
+        1.24,
+        3.0,
+        1.06
+      ],
+      "min_y": 0.0,
+      "bytes_lod0": 832748,
+      "bytes_lod1": 327044,
+      "family": "eternian",
+      "label": "Eternian Tablet Keeper (Titanium + Ring Halo)"
+    },
+    {
+      "id": "et_statue_cross_stone",
+      "glb": "godot/data/statues/eternian/et_statue_cross_stone.glb",
+      "lod1": "godot/data/statues/eternian/et_statue_cross_stone_lod1.glb",
+      "tris_lod0": 2064,
+      "tris_lod1": 1240,
+      "size": [
+        1.24,
+        2.98,
+        1.06
+      ],
+      "min_y": 0.0,
+      "bytes_lod0": 870052,
+      "bytes_lod1": 326388,
+      "family": "eternian",
+      "label": "Eternian Bowed Ancestor (Carved Alabaster)"
+    },
+    {
+      "id": "et_head_colossus_veiled_bronze",
+      "glb": "godot/data/statues/eternian/et_head_colossus_veiled_bronze.glb",
+      "lod1": "godot/data/statues/eternian/et_head_colossus_veiled_bronze_lod1.glb",
+      "tris_lod0": 2408,
+      "tris_lod1": 1852,
+      "size": [
+        1.593,
+        2.644,
+        1.855
+      ],
+      "min_y": 0.0,
+      "bytes_lod0": 1024160,
+      "bytes_lod1": 438752,
+      "family": "eternian",
+      "label": "Eternian Veiled Ancestor Colossus (Bronze)"
+    },
+    {
+      "id": "et_head_colossus_crowned_gold",
+      "glb": "godot/data/statues/eternian/et_head_colossus_crowned_gold.glb",
+      "lod1": "godot/data/statues/eternian/et_head_colossus_crowned_gold_lod1.glb",
+      "tris_lod0": 1508,
+      "tris_lod1": 920,
+      "size": [
+        1.18,
+        2.75,
+        1.43
+      ],
+      "min_y": 0.0,
+      "bytes_lod0": 894280,
+      "bytes_lod1": 306104,
+      "family": "eternian",
+      "label": "Eternian Crowned Ancestor Colossus (Gold)"
+    },
+    {
+      "id": "voth_robed_statue",
+      "glb": "godot/data/statues/catalog/voth_robed_statue.glb",
+      "lod1": "godot/data/statues/catalog/voth_robed_statue_lod1.glb",
+      "tris_lod0": 3876,
+      "tris_lod1": 1988,
+      "size": [
+        1.42,
+        3.84,
+        1.42
+      ],
+      "min_y": 0.0,
+      "bytes_lod0": 1319184,
+      "bytes_lod1": 508568,
+      "family": "catalog",
+      "label": "Voth Robed Plaza Guardian"
+    },
+    {
+      "id": "iziz_colossus_herald",
+      "glb": "godot/data/statues/catalog/iziz_colossus_herald.glb",
+      "lod1": "godot/data/statues/catalog/iziz_colossus_herald_lod1.glb",
+      "tris_lod0": 2888,
+      "tris_lod1": 1570,
+      "size": [
+        1.66,
+        5.26,
+        1.66
+      ],
+      "min_y": 0.0,
+      "bytes_lod0": 1506936,
+      "bytes_lod1": 488652,
+      "family": "catalog",
+      "label": "Iziz Colossus \u2014 Herald"
+    },
+    {
+      "id": "iziz_colossus_winged",
+      "glb": "godot/data/statues/catalog/iziz_colossus_winged.glb",
+      "lod1": "godot/data/statues/catalog/iziz_colossus_winged_lod1.glb",
+      "tris_lod0": 10036,
+      "tris_lod1": 3938,
+      "size": [
+        3.127,
+        4.015,
+        1.702
+      ],
+      "min_y": 0.0,
+      "bytes_lod0": 2110712,
+      "bytes_lod1": 773124,
+      "family": "catalog",
+      "label": "Iziz Colossus \u2014 Winged Guardian"
+    },
+    {
+      "id": "iziz_emperor_bust_niche",
+      "glb": "godot/data/statues/catalog/iziz_emperor_bust_niche.glb",
+      "lod1": "godot/data/statues/catalog/iziz_emperor_bust_niche_lod1.glb",
+      "tris_lod0": 2760,
+      "tris_lod1": 1153,
+      "size": [
+        1.23,
+        2.6,
+        0.505
+      ],
+      "min_y": 0.0,
+      "bytes_lod0": 1443564,
+      "bytes_lod1": 484704,
+      "family": "catalog",
+      "label": "Iziz Imperial Bust Niche"
+    },
+    {
+      "id": "talovolci_torc_figure",
+      "glb": "godot/data/statues/catalog/talovolci_torc_figure.glb",
+      "lod1": "godot/data/statues/catalog/talovolci_torc_figure_lod1.glb",
+      "tris_lod0": 3996,
+      "tris_lod1": 1766,
+      "size": [
+        0.82,
+        2.53,
+        0.72
+      ],
+      "min_y": 0.0,
+      "bytes_lod0": 1340992,
+      "bytes_lod1": 497816,
+      "family": "catalog",
+      "label": "Talovolci Oak Figure with Gold Torc"
+    },
+    {
+      "id": "jimjam_sun_guardian_statue",
+      "glb": "godot/data/statues/catalog/jimjam_sun_guardian_statue.glb",
+      "lod1": "godot/data/statues/catalog/jimjam_sun_guardian_statue_lod1.glb",
+      "tris_lod0": 3904,
+      "tris_lod1": 1778,
+      "size": [
+        1.76,
+        3.275,
+        1.76
+      ],
+      "min_y": 0.0,
+      "bytes_lod0": 1274276,
+      "bytes_lod1": 463408,
+      "family": "catalog",
+      "label": "Jimjam Sun Guardian Statue"
+    }
+  ]
+}

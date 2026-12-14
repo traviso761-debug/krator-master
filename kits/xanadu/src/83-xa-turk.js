@@ -99,7 +99,7 @@ function buildXaHouseTurkA(G,o){reseed(32021+(o.v|0));const V=xV(o),W=13,D=10,H1
  else{xnXTRoof(0,Y+H2,0,W+.4,D+.4,0,tile,1.5);vB('vStone',3.5,Y+H2+1.4,-2,.8,2.6,.8,0,stone);vB('vStone',3.5,Y+H2+4,-2,1.1,.2,1.1,0,stone);}
  // the garden: a low wall, a tree, planters, a bench
  for(const s of[-1,1])vB('vStone',s*(W/2+2.5),0,D/2+2,.4,1.0,7,0,stone);vB('vStone',0,0,D/2+5.5,W+5,1.0,.4,0,stone);xnDoorway(-1.4,0,D/2+5.7,0,1.8,1.0);   /* the garden gate in the low wall */
- xnTree(W/2+.6,D/2+3.5,4.2);vnPlanter(2.6,0,D/2+1.2,2,.6,0,tim);vB('vWood',-W/2-.8,.45,D/2+3,.5,.08,1.8,0,tim);}
+ xnTree(W/2+.6,D/2+3.5,4.2);vnPlanter(2.6,0,D/2+1.2,2,.6,0,tim);vB('vWood',-W/2-.8,.45,D/2+3,.5,.08,1.8,0,tim);for(const s of[-1,1])vB('vWood',-W/2-.8,0,D/2+3+s*.7,.4,.45,.1,0,tim);}   // the bench's seat on two legs (a plank in the air until 2026-12-12)
 // B — the timber corner house: a brick ground storey with big arched windows, two timber storeys above with an
 // octagonal bay on the street corner, glazed-tile bands between the storeys and beside the windows, a wide timber
 // eave, a flat roof. Rich.

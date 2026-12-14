@@ -1,0 +1,35 @@
+{
+  "drawn_pin_sphere": [
+    -237273.4,
+    -70971.3
+  ],
+  "dry_share": 0.795,
+  "format": "krator-pher-town-ground",
+  "frame": "shore-aligned at landing: +x along shore (ESE), +z lakeward (SSW, 202 deg), -z inland (NNE), y metres over lake (-520 m)",
+  "from": "godot/tools/pher_town_ground.gd",
+  "hi": 298.1,
+  "id": "spher0north1",
+  "lake_level_m": -520.0,
+  "landing_scene": [
+    683.0,
+    -6663.4
+  ],
+  "landing_sphere": [
+    -237317.0,
+    -70863.4
+  ],
+  "lo": -9.7,
+  "name": "Phēr",
+  "nx": 601,
+  "nz": 451,
+  "open_bearing_deg": 202.0,
+  "pin_inland_m": 116.3,
+  "rot_rad": -0.384,
+  "step": 4.0,
+  "unit": "int16 decimetres over lake_level_m (-520.0 m), row-major z then x",
+  "version": 1,
+  "x0": -1200.0,
+  "x1": 1200.0,
+  "z0": -1400.0,
+  "z1": 400.0
+}

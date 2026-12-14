@@ -1,0 +1,60 @@
+{
+  "biome": "arcflow",
+  "station": "neva",
+  "source": "biomes/arcflow/PLAN.md (Godot-native 55 m Kukersite Klint falls, zebra-cumulate Koski rapids, Jumala-Tuli H2/CH4 seep, Raha-Maak Carnelian islands & Ancient Soil-Auger)",
+  "synthetic": "af_neva",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Raha-Maak Penny-Ore Neva \u2014 Humic Fe-Ni Fen Pierced by 6 Ruby-Crimson Carnelian Serpentinite Islands",
+    "pos": [
+      -32.0,
+      56.3,
+      -56.0
+    ],
+    "target": [
+      8.0,
+      50.6,
+      4.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Raha-Maak Penny-Ore Neva \u2014 Humic Fe-Ni Fen Pierced by 6 Ruby-Crimson Carnelian Serpentinite Islands",
+      "pos": [
+        -32.0,
+        56.3,
+        -56.0
+      ],
+      "target": [
+        8.0,
+        50.6,
+        4.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Kulaneva Bog-Ore Rake Landing, Sawmill, Treaty Barge & Buoyant Belldrifter Medusoids",
+      "pos": [
+        56.0,
+        59.4,
+        -14.0
+      ],
+      "target": [
+        24.0,
+        51.9,
+        12.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

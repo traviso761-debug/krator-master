@@ -1,0 +1,60 @@
+{
+  "biome": "doubledelta",
+  "station": "bar",
+  "source": "biomes/doubledelta/PLAN.md & CROOK-RIA-DECISIONS.md \u00a72.1 (Godot-native flat <+25 m hydro-elastic sponge-bioherm & sea-pen delta, blue-clay ria-amber scours & bitumen seeps, +38 m Ria Sound trimline/bluff, outer surf-bar & western serpentinite fault-lip contact)",
+  "synthetic": "dd_bar",
+  "box": [
+    -360.0,
+    -360.0,
+    360.0,
+    360.0
+  ],
+  "hero_view": {
+    "name": "Outer Surf-Bar & Plume Mouth \u2014 Golden Riwa-Wata Silt Front Meeting Emerald Surf Over Sea-Byssus Shell Bars",
+    "pos": [
+      -32.0,
+      6.8,
+      48.0
+    ],
+    "target": [
+      18.0,
+      2.4,
+      -12.0
+    ],
+    "agl": 6.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Outer Surf-Bar & Plume Mouth \u2014 Golden Riwa-Wata Silt Front Meeting Emerald Surf Over Sea-Byssus Shell Bars",
+      "pos": [
+        -32.0,
+        6.8,
+        48.0
+      ],
+      "target": [
+        18.0,
+        2.4,
+        -12.0
+      ],
+      "agl": 6.5,
+      "wet": false
+    },
+    {
+      "name": "Drift-Sown Coconut & Pandan Shell-Chenier Spit Above Sheltered Sea-Pen Lagoon",
+      "pos": [
+        106.0,
+        6.5,
+        46.0
+      ],
+      "target": [
+        164.0,
+        6.2,
+        88.0
+      ],
+      "agl": 6.5,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-12"
+}

@@ -102,8 +102,8 @@ def tiles(surf, noise) -> None:
     surf("t5_gold_thread", "#D2A645", 0.34, "metal.gilt.leaf", metal=True, met=0.90, tint=0.60, nrm=1.2)
     surf("t5_wrap_cotton", "#E4DCC6", 0.86, "cloth.cotton.coarse", tint=0.60)
     surf("t5_lacquer_tray", "#5A1712", 0.22, "wood.lacquer.crimson", tint=0.70, nrm=0.8)
-    surf("t5_chest_wood", "#5C3B22", 0.62, "wood.timber", h=grain, tint=0.72)
-    surf("t5_iron_strap", "#3A3734", 0.48, "metal.iron", metal=True, met=0.80, tint=0.60)
+    surf("t5_chest_wood", "#5C3B22", 0.62, "wood.oak.coopered", h=grain, tint=0.60)
+    surf("t5_iron_strap", "#3A3734", 0.44, "metal.damascus.forged", metal=True, met=0.84, tint=0.55)
     surf("t5_coin_gold", "#D8B04A", 0.26, "metal.gold", metal=True, met=0.95, tint=0.55, nrm=1.0)
     surf("t5_coin_bag", "#7A5332", 0.76, "leather.buckskin", tint=0.65)
     surf("t5_casket_lacquer", "#2A1A14", 0.20, "wood.lacquer", tint=0.85, nrm=0.7)
@@ -122,7 +122,7 @@ def tiles(surf, noise) -> None:
     surf("t5_ore_quartz", "#D8D2C4", 0.56, "rock.quartz.vein", tint=0.25, nrm=2.6)
     surf("t5_ore_gold", "#E0B040", 0.30, "metal.gold", metal=True, met=0.95, tint=0.60)
     surf("t5_ore_sack", "#8A6844", 0.84, "cloth.weave.burlap", tint=0.60, nrm=2.6)
-    surf("t5_honey_jar", "#6E4A26", 0.32, "ceramic.glaze", tint=0.82, nrm=1.4)
+    surf("t5_honey_jar", "#768D7A", 0.24, "ceramic.celadon.glazed", tint=0.45, nrm=1.2)
     surf("t5_honey", "#C88A1E", 0.18, None, h=0.5 + 0.2 * fa, nrm=0.6)
     surf("t5_beeswax", "#D9A93A", 0.46, "wax.candle", tint=0.72, nrm=1.0)
     surf("t5_beeswax_pale", "#E8D7A0", 0.46, "wax.candle", tint=0.72, nrm=1.0)
@@ -132,20 +132,18 @@ def tiles(surf, noise) -> None:
     surf("t5_leaf_wrap", "#B39A62", 0.78, "leaf.palm.thatch", tint=0.58, nrm=2.4)
     surf("t5_bamboo", "#C2A867", 0.58, "wood.bamboo001c", tint=0.60, nrm=1.8)
     surf("t5_red_paper", "#A8231C", 0.70, "paper.parchment", tint=0.85, nrm=1.0)
-    surf("t5_brass", "#C09A48", 0.30, "metal.brass.burnished", metal=True, met=0.92, tint=0.55)
-    surf("t5_brass_dark", "#7E6230", 0.42, "metal.brass.burnished", metal=True, met=0.85, tint=0.75)
+    surf("t5_brass", "#C09A48", 0.28, "metal.bronze.clockwork", metal=True, met=0.93, tint=0.45)
+    surf("t5_brass_dark", "#7E6230", 0.40, "metal.bronze.clockwork", metal=True, met=0.88, tint=0.68)
     surf("t5_lamp_oil", "#B78A2A", 0.20, None, h=0.5 + 0.2 * fa, nrm=0.6)
 
 
 # ---------------------------------------------------------------- shared parts
 def _open_box(m, tile, w, d, h, t, y0=0.0):
-    """a box open at the top: floor, two long walls, two end walls between them"""
-    m.add_box(tile, (w, t, d), center=(0.0, y0 + t * 0.5, 0.0))
-    hw = h - t
-    for sz in (-1.0, 1.0):
-        m.add_box(tile, (w, hw, t), center=(0.0, y0 + t + hw * 0.5, sz * (d - t) * 0.5))
-    for sx in (-1.0, 1.0):
-        m.add_box(tile, (t, hw, d - 2 * t), center=(sx * (w - t) * 0.5, y0 + t + hw * 0.5, 0.0))
+    """Watertight 1-piece manifold3d CSG open-top crate/chest carcass with chamfered edges & rabbeted rim."""
+    return m.add_hollow_box_csg(
+        tile, (w, h, d), wall_t=t, open_face="+y", bevel=min(0.005, 0.22 * t), rabbet_lip=True,
+        center=(0.0, y0 + h * 0.5, 0.0),
+    )
 
 
 def _lid_up(m, tile, w, d, t, y_hinge, lining=None):
@@ -241,22 +239,35 @@ def _coin(props) -> None:
         m.add_box("t5_iron_strap", (w + 0.004, 0.024, 0.004), center=(0.0, h - 0.03, sz * (d * 0.5 + 0.002)))
     m.add_box("t5_iron_strap", (0.05, 0.07, 0.008), center=(0.0, h - 0.04, d * 0.5 + 0.004))
     m.add_box("t5_iron_strap", (w + 0.004, 0.03, 0.004), center=(0.0, h + 0.15, -d * 0.5 + 0.002))
-    # the bags: plump, tied at the neck
-    for k, (bx, bz) in enumerate(((-0.11, -0.06), (0.0, -0.065), (0.11, -0.055), (-0.06, 0.06), (0.07, 0.06))):
-        yb = t + 0.075
-        m.add_ellipsoid("t5_coin_bag", (0.072, 0.055, 0.062), center=(bx, yb - 0.01, bz), n_seg=10, n_rings=5, wobble_seed=5100 + k, wobble_amp=0.12)
+    # packed lower liner bed + five plump tied leather coin bags
+    bed_top = t + 0.072
+    m.add_box("t5_coin_bag", (w - 2 * t - 0.006, 0.072, d - 2 * t - 0.006), center=(0.0, t + 0.036, 0.0))
+    bag_xy = ((-0.11, -0.06), (0.0, -0.065), (0.11, -0.055), (-0.06, 0.052), (0.07, 0.052))
+    yb = t + 0.075
+    yc_bag = yb - 0.01
+    for k, (bx, bz) in enumerate(bag_xy):
+        m.add_ellipsoid("t5_coin_bag", (0.072, 0.055, 0.062), center=(bx, yc_bag, bz), n_seg=10, n_rings=5, wobble_seed=5100 + k, wobble_amp=0.08)
         m.add_cylinder("t5_coin_bag", 0.026, 0.020, 0.022, n_seg=8, center=(bx, yb + 0.050, bz))
-        m.add_ellipsoid("t5_coin_bag", (0.03, 0.012, 0.03), center=(bx, yb + 0.064, bz), n_seg=8, n_rings=3, wobble_seed=5120 + k, wobble_amp=0.3)
+        m.add_ellipsoid("t5_coin_bag", (0.03, 0.012, 0.03), center=(bx, yb + 0.064, bz), n_seg=8, n_rings=3, wobble_seed=5120 + k, wobble_amp=0.25)
         m.add_torus("hemp_rope", 0.024, 0.004, n_maj=8, n_min=3, offset=(bx, yb + 0.045, bz))
-    # paper rolls of coin along the front, their coin ends showing
+    # paper rolls of coin resting directly on the front liner bed, their coin ends showing
+    roll_y = bed_top + 0.0145
     for k, x in enumerate((-0.10, 0.10)):
-        m.add_cylinder("t5_paper", 0.016, 0.016, 0.12, n_seg=10, axis="x", center=(x, t + 0.12, 0.115))
+        m.add_cylinder("t5_paper", 0.016, 0.016, 0.12, n_seg=10, axis="x", center=(x, roll_y, 0.112))
         for sx in (-1.0, 1.0):
-            m.add_cylinder("t5_coin_gold", 0.0155, 0.0155, 0.004, n_seg=10, axis="x", center=(x + sx * 0.061, t + 0.12, 0.115))
-    rng = np.random.default_rng(5150)
-    for k in range(9):
-        x, z = float(rng.uniform(-0.15, 0.15)), float(rng.uniform(-0.02, 0.10))
-        m.add_cylinder("t5_coin_gold", 0.012, 0.012, 0.0025, n_seg=8, center=(x, t + 0.142 + 0.003 * (k % 3), z), rot=B._rot_x(float(rng.uniform(-0.3, 0.3))))
+            m.add_cylinder("t5_coin_gold", 0.0155, 0.0155, 0.004, n_seg=10, axis="x", center=(x + sx * 0.061, roll_y, 0.112))
+    # loose gold coins resting directly on the packed bed (zero floating coins!)
+    coin_spots = (
+        (-0.155, 0.020), (-0.142, 0.055), (-0.010, 0.098), (0.012, 0.105),
+        (0.148, 0.025), (0.135, 0.062), (-0.004, 0.002), (-0.162, -0.015), (0.158, -0.010),
+    )
+    for k, (cx_c, cz_c) in enumerate(coin_spots):
+        y_surf = bed_top
+        for bx, bz in bag_xy:
+            q = ((cx_c - bx) / 0.064) ** 2 + ((cz_c - bz) / 0.054) ** 2
+            if q < 0.82:
+                y_surf = max(y_surf, yc_bag + 0.049 * math.sqrt(max(0.0, 1.0 - q)))
+        m.add_cylinder("t5_coin_gold", 0.012, 0.012, 0.003, n_seg=10, center=(cx_c, y_surf + 0.0008, cz_c))
     _parcel(props, m.name, m, _sk(m, top=(0.0, -d * 0.5 + t * 0.5), fy=0.25, tie=(0.17, 0.08, d * 0.5)))
 
 
@@ -403,31 +414,45 @@ def _goldore(props) -> None:
 
 def _honey(props) -> None:
     # honey_jar_crate: four squat glazed honey jars, wooden lids sealed with beeswax (wax run down the necks), honey run on
-    # one shoulder, in a rattan-walled carrier on a plank floor. Parcels: about 20 kg of honey
+    # one shoulder, in a timber-rimmed rattan-walled carrier on a plank floor. Parcels: about 20 kg of honey
     m = PMB("honey_jar_crate")
     w, d, hw = 0.46, 0.38, 0.14
     m.add_box("timber_stave", (w, 0.02, d), center=(0.0, 0.01, 0.0))
     for sx in (-1.0, 1.0):
         for sz in (-1.0, 1.0):
             m.add_box("timber_stave", (0.03, hw + 0.03, 0.03), center=(sx * (w * 0.5 - 0.015), (hw + 0.03) * 0.5, sz * (d * 0.5 - 0.015)))
-        m.add_box("t5_rattan", (0.012, hw, d - 0.03), center=(sx * (w * 0.5 - 0.006), 0.02 + hw * 0.5, 0.0))
+        m.add_box("t5_rattan", (0.012, hw - 0.01, d - 0.03), center=(sx * (w * 0.5 - 0.010), 0.02 + (hw - 0.01) * 0.5, 0.0))
+        m.add_box("timber_stave", (0.024, 0.020, d - 0.02), center=(sx * (w * 0.5 - 0.012), 0.02 + hw, 0.0))
     for sz in (-1.0, 1.0):
-        m.add_box("t5_rattan", (w - 0.03, hw, 0.012), center=(0.0, 0.02 + hw * 0.5, sz * (d * 0.5 - 0.006)))
+        m.add_box("t5_rattan", (w - 0.03, hw - 0.01, 0.012), center=(0.0, 0.02 + (hw - 0.01) * 0.5, sz * (d * 0.5 - 0.010)))
+        m.add_box("timber_stave", (w - 0.02, 0.020, 0.024), center=(0.0, 0.02 + hw, sz * (d * 0.5 - 0.012)))
     m.add_box("straw_nest", (w - 0.04, 0.025, d - 0.04), center=(0.0, 0.032, 0.0))
-    jar = [(0.0, 0.0), (0.060, 0.0), (0.082, 0.04), (0.090, 0.11), (0.084, 0.17), (0.064, 0.205), (0.054, 0.215),
+    jar = [(0.0, 0.0), (0.060, 0.0), (0.082, 0.04), (0.088, 0.11), (0.082, 0.17), (0.063, 0.205), (0.054, 0.215),
            (0.054, 0.235), (0.0, 0.235)]
-    for k, (jx, jz) in enumerate(((-0.11, -0.09), (0.11, -0.09), (-0.11, 0.09), (0.11, 0.09))):
+    for k, (jx, jz) in enumerate(((-0.104, -0.082), (0.104, -0.082), (-0.104, 0.082), (0.104, 0.082))):
         y0 = 0.04
         m.add_lathe("t5_honey_jar", jar, n_seg=14, offset=(jx, y0, jz))
         m.add_cylinder("t5_bolt_board", 0.058, 0.058, 0.014, n_seg=12, center=(jx, y0 + 0.242, jz))
-        m.add_torus("t5_beeswax", 0.057, 0.009, n_maj=12, n_min=4, offset=(jx, y0 + 0.236, jz))
+        m.add_torus("t5_beeswax", 0.055, 0.008, n_maj=12, n_min=4, offset=(jx, y0 + 0.236, jz))
         a = 0.5 + k
-        m.add_tube("t5_beeswax", (jx + 0.057 * math.cos(a), y0 + 0.232, jz + 0.057 * math.sin(a)),
-                   (jx + 0.060 * math.cos(a), y0 + 0.205, jz + 0.060 * math.sin(a)), 0.006, 0.004, n_seg=5)
+        ca, sa = math.cos(a), math.sin(a)
+        m.add_polyline_tube(
+            "t5_beeswax",
+            [(jx + 0.053 * ca, y0 + 0.234, jz + 0.053 * sa), (jx + 0.054 * ca, y0 + 0.216, jz + 0.054 * sa), (jx + 0.062 * ca, y0 + 0.205, jz + 0.062 * sa)],
+            radius=0.0045, n_seg=5, taper_end=0.65,
+        )
         if k == 3:
-            pts = [(jx + 0.06, y0 + 0.21, jz + 0.035), (jx + 0.078, y0 + 0.175, jz + 0.045), (jx + 0.088, y0 + 0.13, jz + 0.05)]
-            m.add_polyline_tube("t5_honey", pts, radius=0.007, n_seg=6, taper_end=0.6)
-    _parcel(props, m.name, m, _sk(m, top=(0.11, 0.09), fy=0.30, tie=(0.18, 0.08, d * 0.5)))
+            ah = 0.52
+            ch_a, sh_a = math.cos(ah), math.sin(ah)
+            pts = [
+                (jx + 0.053 * ch_a, y0 + 0.234, jz + 0.053 * sh_a),
+                (jx + 0.054 * ch_a, y0 + 0.215, jz + 0.054 * sh_a),
+                (jx + 0.063 * ch_a, y0 + 0.204, jz + 0.063 * sh_a),
+                (jx + 0.082 * ch_a, y0 + 0.170, jz + 0.082 * sh_a),
+                (jx + 0.087 * ch_a, y0 + 0.130, jz + 0.087 * sh_a),
+            ]
+            m.add_polyline_tube("t5_honey", pts, radius=0.0055, n_seg=6, taper_end=0.55)
+    _parcel(props, m.name, m, _sk(m, top=(0.104, 0.082), fy=0.30, tie=(0.18, 0.08, d * 0.5)))
 
 
 def _wax(stacks) -> None:

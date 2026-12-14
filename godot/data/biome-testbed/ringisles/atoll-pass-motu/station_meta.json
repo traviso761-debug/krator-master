@@ -1,0 +1,94 @@
+{
+  "biome": "ringisles",
+  "station": "atoll-pass-motu",
+  "page": "biomes/ringisles/dist/ringisles-lagoon.html",
+  "box": [
+    1876,
+    -2060,
+    2476,
+    -1460
+  ],
+  "hero_view": {
+    "name": "The north-east motu (the fish camp)",
+    "pos": [
+      2097.75,
+      22,
+      -1685.69
+    ],
+    "target": [
+      2273.36,
+      4.2,
+      -1849.29
+    ],
+    "agl": 22,
+    "wet": true
+  },
+  "views": [
+    {
+      "name": "The north-east motu (the fish camp)",
+      "pos": [
+        2097.75,
+        22,
+        -1685.69
+      ],
+      "target": [
+        2273.36,
+        4.2,
+        -1849.29
+      ],
+      "agl": 22,
+      "wet": true
+    },
+    {
+      "name": "The beachrock tide pools",
+      "pos": [
+        2406.94,
+        2.35,
+        -1931.76
+      ],
+      "target": [
+        2399.94,
+        0.18,
+        -1936.76
+      ],
+      "agl": 1.71,
+      "wet": false
+    },
+    {
+      "name": "The far rim from the camp",
+      "pos": [
+        2273.36,
+        6,
+        -1849.29
+      ],
+      "target": [
+        -2341.4,
+        0,
+        1908.59
+      ],
+      "agl": 3.8,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 57,
+    "instances": 82879,
+    "buckets": 8,
+    "triangles": 295592,
+    "materials": 59,
+    "textures": 52,
+    "records": 1022,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09",
+  "geyser_records": {
+    "geysers": [],
+    "springs": [],
+    "mud": [],
+    "fumaroles": [],
+    "ice_towers": [],
+    "ice_caves": [],
+    "bay_vents": []
+  }
+}

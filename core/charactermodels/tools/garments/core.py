@@ -131,7 +131,545 @@ TPL_J = TPL_B = None
 BASE_MORPH_ENTS = None
 _N_TARGETS = 0
 BASE_MORPH_D = None
+BASE_VN0_VID = None
+BASE_MORPH_DVN = None
 BODY_CONTACT = None
+MHCLO_POOL_ALL = None
+MHCLO_POOL_TRUNK = None
+MHCLO_POOL_ARM = None
+
+
+def _build_body_morph_vnormals(V_gl, T_all, vidx_arr, morph_D):
+    """Precompute UV-seam-unified rest vertex normals `BASE_VN0_VID` and per-target smooth vertex-normal deltas `BASE_MORPH_DVN`.
+
+    Summing face normals by `hm08` `_VIDX` ensures C0 continuity across every triangle edge AND every UV seam on `Human.body`.
+    """
+    V_f = np.asarray(V_gl, dtype=np.float64)
+    T_f = np.asarray(T_all, dtype=np.int32).reshape(-1, 3)
+    vid_map = np.asarray(vidx_arr, dtype=np.int32)
+    n_vid = int(max(vid_map.max() + 1, morph_D.shape[1]))
+    T_vid = vid_map[T_f]
+
+    A0 = V_f[T_f[:, 0]]
+    B0 = V_f[T_f[:, 1]]
+    C0 = V_f[T_f[:, 2]]
+    AB0 = B0 - A0
+    AC0 = C0 - A0
+    fn0 = np.cross(AB0, AC0)
+
+    vn0_raw = np.zeros((n_vid, 3), dtype=np.float64)
+    for k in range(3):
+        tk = T_vid[:, k]
+        for a in range(3):
+            vn0_raw[:, a] += np.bincount(tk, fn0[:, a], minlength=n_vid)
+    vn0_len = np.linalg.norm(vn0_raw, axis=1, keepdims=True)
+    vn0_unit = np.where(vn0_len > 1e-12, vn0_raw / np.maximum(vn0_len, 1e-12), 0.0)
+
+    n_t = morph_D.shape[0]
+    dvn = np.zeros((n_t, n_vid, 3), dtype=np.float32)
+    v0_all, v1_all, v2_all = T_vid[:, 0], T_vid[:, 1], T_vid[:, 2]
+    for t in range(n_t):
+        Dt = morph_D[t]
+        d0 = Dt[v0_all]
+        d1 = Dt[v1_all]
+        d2 = Dt[v2_all]
+        mv = (
+            (np.abs(d0).max(axis=1) > 1e-6)
+            | (np.abs(d1).max(axis=1) > 1e-6)
+            | (np.abs(d2).max(axis=1) > 1e-6)
+        )
+        if not mv.any():
+            continue
+        ab_m = AB0[mv] + (d1[mv] - d0[mv]).astype(np.float64)
+        ac_m = AC0[mv] + (d2[mv] - d0[mv]).astype(np.float64)
+        dfn = np.cross(ab_m, ac_m) - fn0[mv]
+        T_mv = T_vid[mv]
+        uniq_v = np.unique(T_mv)
+        vn_t_sub = vn0_raw[uniq_v].copy()
+        # Local index mapping for fast bincount over touched vertices only
+        loc_map = np.zeros(n_vid, dtype=np.int32)
+        loc_map[uniq_v] = np.arange(len(uniq_v), dtype=np.int32)
+        n_u = len(uniq_v)
+        for k in range(3):
+            lk = loc_map[T_mv[:, k]]
+            for a in range(3):
+                vn_t_sub[:, a] += np.bincount(lk, dfn[:, a], minlength=n_u)
+        l_sub = np.linalg.norm(vn_t_sub, axis=1, keepdims=True)
+        u_sub = np.where(l_sub > 1e-12, vn_t_sub / np.maximum(l_sub, 1e-12), vn0_unit[uniq_v])
+        dvn[t, uniq_v, :] = (u_sub - vn0_unit[uniq_v]).astype(np.float32)
+
+    return vn0_unit, dvn
+
+
+def _build_mhclo_tri_pool(V_gl, T_sub):
+    """Precompute an anatomical body-triangle pool with orthonormal reference triads `F0 = [e1, e2, n0]` and centroid KD-tree."""
+    V_f = np.asarray(V_gl, dtype=np.float64)
+    T_f = np.asarray(T_sub, dtype=np.int32).reshape(-1, 3)
+    if len(T_f) == 0:
+        return None
+    A = V_f[T_f[:, 0]]
+    B = V_f[T_f[:, 1]]
+    C = V_f[T_f[:, 2]]
+    AB = B - A
+    AC = C - A
+    ab_len = np.linalg.norm(AB, axis=1)
+    fn = np.cross(AB, AC)
+    fn_len = np.linalg.norm(fn, axis=1)
+    ok = (ab_len > 1e-7) & (fn_len > 1e-10)
+    if not ok.any():
+        return None
+    T_ok = T_f[ok]
+    A, B, C = A[ok], B[ok], C[ok]
+    AB, AC = AB[ok], AC[ok]
+    e1 = AB / ab_len[ok, None]
+    n0 = fn[ok] / fn_len[ok, None]
+    e2 = np.cross(n0, e1)
+    e2 /= np.maximum(np.linalg.norm(e2, axis=1, keepdims=True), 1e-12)
+    F0 = np.stack([e1, e2, n0], axis=-1)
+    ctr = (A + B + C) / 3.0
+    area = 0.5 * fn_len[ok]
+    return {
+        'T': T_ok,
+        'A': A,
+        'B': B,
+        'C': C,
+        'N0': n0,
+        'F0': F0,
+        'area': area,
+        'ctr': ctr,
+        'tree': cKDTree(ctr),
+    }
+
+
+def _closest_mhclo_triangles(pool, Q, k_cand=12):
+    """Exact vectorized closest-point-on-triangle (Ericson 5.1.5) over top `k_cand` candidate body triangles.
+
+    Returns `(tri_idx, bary, p_surf)` with `bary` shape `(N, 3)` (`w0 + w1 + w2 == 1`, `w_i >= 0`).
+    """
+    Q_f = np.asarray(Q, dtype=np.float64).reshape(-1, 3)
+    n_q = len(Q_f)
+    if n_q == 0:
+        return (
+            np.zeros(0, dtype=np.int32),
+            np.zeros((0, 3), dtype=np.float64),
+            np.zeros((0, 3), dtype=np.float64),
+        )
+    k_eff = min(int(k_cand), len(pool['T']))
+    _, cand = pool['tree'].query(Q_f, k=k_eff)
+    if k_eff == 1:
+        cand = cand[:, None]
+    cand = np.asarray(cand, dtype=np.int32)
+
+    A = pool['A'][cand]
+    B = pool['B'][cand]
+    C = pool['C'][cand]
+    AB = B - A
+    AC = C - A
+    AP = Q_f[:, None, :] - A
+
+    d1 = (AB * AP).sum(axis=-1)
+    d2 = (AC * AP).sum(axis=-1)
+    BP = Q_f[:, None, :] - B
+    d3 = (AB * BP).sum(axis=-1)
+    d4 = (AC * BP).sum(axis=-1)
+    CP = Q_f[:, None, :] - C
+    d5 = (AB * CP).sum(axis=-1)
+    d6 = (AC * CP).sum(axis=-1)
+
+    vc = d1 * d4 - d3 * d2
+    vb = d5 * d2 - d1 * d6
+    va = d3 * d6 - d5 * d4
+
+    w0 = np.zeros((n_q, k_eff), dtype=np.float64)
+    w1 = np.zeros((n_q, k_eff), dtype=np.float64)
+    w2 = np.zeros((n_q, k_eff), dtype=np.float64)
+
+    m_a = (d1 <= 0.0) & (d2 <= 0.0)
+    w0[m_a] = 1.0
+    done = m_a.copy()
+
+    m_b = (~done) & (d3 >= 0.0) & (d4 <= d3)
+    w1[m_b] = 1.0
+    done |= m_b
+
+    m_ab = (~done) & (vc <= 0.0) & (d1 >= 0.0) & (d3 <= 0.0)
+    v_ab = d1 / np.maximum(d1 - d3, 1e-15)
+    w0[m_ab] = 1.0 - v_ab[m_ab]
+    w1[m_ab] = v_ab[m_ab]
+    done |= m_ab
+
+    m_c = (~done) & (d6 >= 0.0) & (d5 <= d6)
+    w2[m_c] = 1.0
+    done |= m_c
+
+    m_ac = (~done) & (vb <= 0.0) & (d2 >= 0.0) & (d6 <= 0.0)
+    w_ac = d2 / np.maximum(d2 - d6, 1e-15)
+    w0[m_ac] = 1.0 - w_ac[m_ac]
+    w2[m_ac] = w_ac[m_ac]
+    done |= m_ac
+
+    m_bc = (~done) & (va <= 0.0) & ((d4 - d3) >= 0.0) & ((d5 - d6) >= 0.0)
+    w_bc = (d4 - d3) / np.maximum((d4 - d3) + (d5 - d6), 1e-15)
+    w1[m_bc] = 1.0 - w_bc[m_bc]
+    w2[m_bc] = w_bc[m_bc]
+    done |= m_bc
+
+    m_in = ~done
+    if m_in.any():
+        inv_d = 1.0 / np.maximum(va + vb + vc, 1e-15)
+        v_in = vb * inv_d
+        w_in = vc * inv_d
+        w0[m_in] = 1.0 - v_in[m_in] - w_in[m_in]
+        w1[m_in] = v_in[m_in]
+        w2[m_in] = w_in[m_in]
+
+    P_cand = w0[:, :, None] * A + w1[:, :, None] * B + w2[:, :, None] * C
+    dist2 = ((Q_f[:, None, :] - P_cand) ** 2).sum(axis=-1)
+    best = np.argmin(dist2, axis=1)
+    rows = np.arange(n_q)
+    tri_idx = cand[rows, best].astype(np.int32)
+    bary = np.stack([w0[rows, best], w1[rows, best], w2[rows, best]], axis=-1)
+    bary = np.clip(bary, 0.0, 1.0)
+    bary /= np.maximum(bary.sum(axis=1, keepdims=True), 1e-12)
+    p_surf = P_cand[rows, best]
+    return tri_idx, bary, p_surf
+
+
+def _eval_mhclo_bary_and_normal_tilt(pool, tri_idx, bary, p_surf, P_actual):
+    """Evaluate C0-continuous `.mhclo` 3-vertex barycentric translation + smooth vertex-normal standoff tilt."""
+    n_t_all = BASE_MORPH_D.shape[0]
+    n_v = len(tri_idx)
+    if n_v == 0:
+        return np.zeros((n_t_all, 0, 3), dtype=np.float32)
+
+    T_v = pool['T'][tri_idx]
+    vid = BASE_VIDX[T_v]
+    v0, v1, v2 = vid[:, 0], vid[:, 1], vid[:, 2]
+    w0 = bary[:, 0].astype(np.float32)
+    w1 = bary[:, 1].astype(np.float32)
+    w2 = bary[:, 2].astype(np.float32)
+
+    d_bary = (
+        BASE_MORPH_D[:, v0, :] * w0[None, :, None]
+        + BASE_MORPH_D[:, v1, :] * w1[None, :, None]
+        + BASE_MORPH_D[:, v2, :] * w2[None, :, None]
+    )
+
+    n0_sm = (
+        BASE_VN0_VID[v0] * bary[:, 0:1]
+        + BASE_VN0_VID[v1] * bary[:, 1:2]
+        + BASE_VN0_VID[v2] * bary[:, 2:3]
+    )
+    n0_sm /= np.maximum(np.linalg.norm(n0_sm, axis=1, keepdims=True), 1e-12)
+
+    raw_off = np.asarray(P_actual, dtype=np.float64) - p_surf
+    dist_surf = np.linalg.norm(raw_off, axis=1)
+    d_n = (raw_off * n0_sm).sum(axis=1)
+    atten = np.exp(-np.maximum(0.0, dist_surf - 0.055) / 0.060)
+    d_n_eff = (np.clip(d_n, -0.020, 0.045) * atten).astype(np.float32)
+
+    d_vn = (
+        BASE_MORPH_DVN[:, v0, :] * w0[None, :, None]
+        + BASE_MORPH_DVN[:, v1, :] * w1[None, :, None]
+        + BASE_MORPH_DVN[:, v2, :] * w2[None, :, None]
+    )
+    return (d_bary + d_vn * d_n_eff[None, :, None]).astype(np.float32)
+
+
+def _eval_rigid_triad_deltas(pool, c_query, P_piece, host_anchor=None):
+    """Evaluate MakeClothes `*rigid` 3-vertex reference-triangle orthonormal triad rotation (`R_t = F_t @ F_0^T`).
+
+    Preserves 100% rigid internal edge lengths & angles (`0` shear/distortion) on buckles, brooches, pectoral
+    rosettes, pouches, and dorsal shields while tilting them flush with morphed chest/belly/waist/back slopes.
+    """
+    P_f = np.asarray(P_piece, dtype=np.float64).reshape(-1, 3)
+    n_t_all = BASE_MORPH_D.shape[0]
+    if len(P_f) == 0:
+        return np.zeros((n_t_all, 0, 3), dtype=np.float32)
+
+    tri_idx, bary, p_surf = _closest_mhclo_triangles(pool, np.asarray(c_query, dtype=np.float64)[None, :])
+    tid = int(tri_idx[0])
+    A0, B0, C0 = pool['A'][tid], pool['B'][tid], pool['C'][tid]
+    F0 = pool['F0'][tid]
+    vid0, vid1, vid2 = BASE_VIDX[pool['T'][tid]]
+    D0 = BASE_MORPH_D[:, vid0, :].astype(np.float64)
+    D1 = BASE_MORPH_D[:, vid1, :].astype(np.float64)
+    D2 = BASE_MORPH_D[:, vid2, :].astype(np.float64)
+
+    AB_t = (B0 - A0)[None, :] + (D1 - D0)
+    AC_t = (C0 - A0)[None, :] + (D2 - D0)
+    ab_len = np.linalg.norm(AB_t, axis=-1, keepdims=True)
+    e1_t = np.where(ab_len > 1e-12, AB_t / np.maximum(ab_len, 1e-12), F0[:, 0][None, :])
+    fn_t = np.cross(AB_t, AC_t)
+    fn_len = np.linalg.norm(fn_t, axis=-1, keepdims=True)
+    n_t = np.where(fn_len > 1e-12, fn_t / np.maximum(fn_len, 1e-12), F0[:, 2][None, :])
+    e2_t = np.cross(n_t, e1_t)
+    e2_len = np.linalg.norm(e2_t, axis=-1, keepdims=True)
+    e2_t = np.where(e2_len > 1e-12, e2_t / np.maximum(e2_len, 1e-12), F0[:, 1][None, :])
+    F_t = np.stack([e1_t, e2_t, n_t], axis=-1)
+
+    R_t = np.einsum('tij,kj->tik', F_t, F0)
+    dR_t = R_t - np.eye(3, dtype=np.float64)[None, :, :]
+    c_piece = P_f.mean(axis=0)
+
+    if host_anchor is not None:
+        d_host, p_host = host_anchor
+        raw_off_h = c_piece - np.asarray(p_host, dtype=np.float64)
+        dist_h = float(np.linalg.norm(raw_off_h))
+        off_eff = raw_off_h * min(1.0, 0.045 / max(dist_h, 1e-6))
+        d_anchor = np.asarray(d_host, dtype=np.float64) + np.einsum('tij,j->ti', dR_t, off_eff)
+    else:
+        w0, w1, w2 = float(bary[0, 0]), float(bary[0, 1]), float(bary[0, 2])
+        d_bary_c = w0 * D0 + w1 * D1 + w2 * D2
+        raw_off_c = c_piece - p_surf[0]
+        dist_c = float(np.linalg.norm(raw_off_c))
+        atten_c = math.exp(-max(0.0, dist_c - 0.055) / 0.060)
+        off_eff_c = raw_off_c * min(1.0, 0.045 / max(dist_c, 1e-6)) * atten_c
+        d_anchor = d_bary_c + np.einsum('tij,j->ti', dR_t, off_eff_c)
+
+    rel = P_f - c_piece[None, :]
+    D_piece = d_anchor[:, None, :] + np.einsum('tij,mj->tmi', dR_t, rel)
+    return D_piece.astype(np.float32)
+
+
+def _pull_exterior_trunk_queries(Q_arr):
+    """Keep normal clothing/armor queries (`r_xz <= 0.24 m`) outside the body surface (avoiding interior ribcage
+    medial-axis jumps!) while gently drawing wide flaring cape/skirt hems (`r_xz > 0.24 m`) toward the outer hip silhouette.
+    """
+    r_xz = np.hypot(Q_arr[:, 0], Q_arr[:, 2])
+    far = r_xz > 0.24
+    if far.any():
+        r_pull = 0.24 + 0.30 * (r_xz[far] - 0.24)
+        sc = np.minimum(r_pull, 0.34) / r_xz[far]
+        Q_arr[far, 0] *= sc
+        Q_arr[far, 2] *= sc
+
+
+def compute_mhclo_morph_deltas(
+    P_arr,
+    VI_arr,
+    slot='torso',
+    use_trunk_arr=None,
+    arm_part_ranges=None,
+    follower_ops=None,
+    acc_mounts=None,
+    rigid_overrides=None,
+):
+    """Compute dense `D_garment` (`(N_targets, max_vi + 1, 3)` float32) using:
+    1. `.mhclo` 3-vertex triangle barycentric interpolation + C0-smooth vertex-normal standoff tilt,
+    2. Multi-layer host-follower locks (collars, waist bands, sleeve-shoulder blends, barycentric overlay tabards),
+    3. `*rigid` 3-vertex reference triad affine frame rotation for surface hardware (`acc_mounts` & compact/dorsal `rigid_overrides`).
+    """
+    P_f = np.asarray(P_arr, dtype=np.float64)
+    VI_i = np.asarray(VI_arr, dtype=np.int32).reshape(-1)
+    n_v = len(P_f)
+    n_t_all = BASE_MORPH_D.shape[0]
+    D_gi = np.zeros((n_t_all, n_v, 3), dtype=np.float32)
+
+    if use_trunk_arr is None:
+        if slot in ('torso', 'back', 'feet'):
+            use_trunk_arr = np.ones(n_v, dtype=bool)
+        else:
+            use_trunk_arr = np.zeros(n_v, dtype=bool)
+    else:
+        use_trunk_arr = np.asarray(use_trunk_arr, dtype=bool)
+
+    arm_mask = np.zeros(n_v, dtype=bool)
+    if arm_part_ranges and MHCLO_POOL_ARM is not None:
+        for item in arm_part_ranges:
+            gs, ge = int(item[0]), int(item[1])
+            arm_mask[gs:ge] = True
+
+    gen_mask = (~use_trunk_arr) & (~arm_mask)
+    if gen_mask.any():
+        Q_gen = P_f[gen_mask].copy()
+        if slot in ('head', 'beard', 'hair', 'implant'):
+            brow_y = float(RIG.jpos[RIG.J['Head']][1]) + 0.12
+            Q_gen[:, 1] = np.maximum(Q_gen[:, 1], brow_y)
+            r_xz = np.hypot(Q_gen[:, 0], Q_gen[:, 2])
+            far_h = r_xz > 0.125
+            if far_h.any():
+                sc_h = (0.125 + 0.25 * (r_xz[far_h] - 0.125)) / r_xz[far_h]
+                Q_gen[far_h, 0] *= sc_h
+                Q_gen[far_h, 2] *= sc_h
+        t_i, b_w, p_s = _closest_mhclo_triangles(MHCLO_POOL_ALL, Q_gen)
+        D_gi[:, gen_mask, :] = _eval_mhclo_bary_and_normal_tilt(MHCLO_POOL_ALL, t_i, b_w, p_s, P_f[gen_mask])
+
+    trunk_only_mask = use_trunk_arr & (~arm_mask)
+    if trunk_only_mask.any():
+        pool_tr = MHCLO_POOL_TRUNK if MHCLO_POOL_TRUNK is not None else MHCLO_POOL_ALL
+        Q_tr = P_f[trunk_only_mask].copy()
+        if slot in ('torso', 'legs'):
+            crotch_y = float(RIG.jpos[RIG.J['LeftUpLeg']][1]) - 0.01
+            Q_tr[:, 1] = np.maximum(Q_tr[:, 1], crotch_y)
+            _pull_exterior_trunk_queries(Q_tr)
+        t_i, b_w, p_s = _closest_mhclo_triangles(pool_tr, Q_tr)
+        D_gi[:, trunk_only_mask, :] = _eval_mhclo_bary_and_normal_tilt(pool_tr, t_i, b_w, p_s, P_f[trunk_only_mask])
+
+    if arm_mask.any():
+        pool_ar = MHCLO_POOL_ARM if MHCLO_POOL_ARM is not None else MHCLO_POOL_ALL
+        t_i, b_w, p_s = _closest_mhclo_triangles(pool_ar, P_f[arm_mask])
+        D_gi[:, arm_mask, :] = _eval_mhclo_bary_and_normal_tilt(pool_ar, t_i, b_w, p_s, P_f[arm_mask])
+
+    if follower_ops:
+        for op in follower_ops:
+            kind = op[0]
+            if kind == 'copy_range':
+                _, gs, ge, src = op
+                D_gi[:, gs:ge, :] = D_gi[:, src, :]
+            elif kind == 'blend_one':
+                _, gi, src_i, w_bl = op
+                D_gi[:, gi, :] = (1.0 - w_bl) * D_gi[:, gi, :] + w_bl * D_gi[:, src_i, :]
+            elif kind == 'bary_one':
+                _, gi, ta_i, tb_i, tc_i, la, lb, lc = op
+                D_gi[:, gi, :] = la * D_gi[:, ta_i, :] + lb * D_gi[:, tb_i, :] + lc * D_gi[:, tc_i, :]
+
+    done_rigid = set()
+    if acc_mounts:
+        pool_acc = MHCLO_POOL_TRUNK if MHCLO_POOL_TRUNK is not None else MHCLO_POOL_ALL
+        for gs_a, ge_a, src_a in acc_mounts:
+            c_q = P_f[gs_a:ge_a].mean(axis=0).copy()
+            r_c = math.hypot(float(c_q[0]), float(c_q[2]))
+            if r_c > 0.24:
+                c_q[0] *= 0.24 / r_c
+                c_q[2] *= 0.24 / r_c
+            host_anc = (D_gi[:, int(src_a), :].copy(), P_f[int(src_a)]) if src_a is not None else None
+            D_gi[:, gs_a:ge_a, :] = _eval_rigid_triad_deltas(pool_acc, c_q, P_f[gs_a:ge_a], host_anchor=host_anc)
+            done_rigid.add((int(gs_a), int(ge_a)))
+
+    if rigid_overrides:
+        pool_tr = MHCLO_POOL_TRUNK if MHCLO_POOL_TRUNK is not None else MHCLO_POOL_ALL
+        for gs_r, ge_r, _jn in rigid_overrides:
+            key_r = (int(gs_r), int(ge_r))
+            if key_r in done_rigid or ge_r <= gs_r:
+                continue
+            P_sub = P_f[gs_r:ge_r]
+            q_ctr = P_sub.mean(axis=0).copy()
+            if slot in ('head', 'beard', 'hair', 'implant'):
+                # Centered cranium pieces (`|x| < 1.5 cm`) lock strictly to midline `x = 0` so helmets/visors never yaw,
+                # while paired lateral cheek-plates (`|x| >= 1.5 cm`) translate with their respective temple width!
+                brow_y = float(RIG.jpos[RIG.J['Head']][1]) + 0.12
+                qx = 0.0 if abs(float(q_ctr[0])) < 0.015 else float(np.clip(q_ctr[0], -0.095, 0.095))
+                q_sym = np.array([[qx, max(float(q_ctr[1]), brow_y), float(np.clip(q_ctr[2], -0.105, 0.105))]], dtype=np.float64)
+                t_i, b_w, p_s = _closest_mhclo_triangles(MHCLO_POOL_ALL, q_sym)
+                d_sym = _eval_mhclo_bary_and_normal_tilt(MHCLO_POOL_ALL, t_i, b_w, p_s, q_sym)
+                if abs(qx) < 1e-6:
+                    d_sym[:, :, 0] = 0.0
+                D_gi[:, gs_r:ge_r, :] = d_sym
+            else:
+                ptp = np.ptp(P_sub, axis=0)
+                is_full_wrap_ring = bool(ptp[0] > 0.20 and ptp[2] > 0.16) and slot != 'back'
+                if not is_full_wrap_ring and (float(ptp.max()) <= 0.24 or slot == 'back'):
+                    pool_rg = pool_tr if (slot in ('torso', 'legs', 'back') and use_trunk_arr[gs_r:ge_r].any()) else MHCLO_POOL_ALL
+                    if pool_rg is pool_tr:
+                        r_c = math.hypot(float(q_ctr[0]), float(q_ctr[2]))
+                        if r_c > 0.24:
+                            q_ctr[0] *= 0.24 / r_c
+                            q_ctr[2] *= 0.24 / r_c
+                    D_gi[:, gs_r:ge_r, :] = _eval_rigid_triad_deltas(pool_rg, q_ctr, P_sub, host_anchor=None)
+
+    used_vi = np.unique(VI_i)
+    first_gi = np.zeros(int(used_vi.max()) + 1, dtype=np.int32)
+    for gi, vi in enumerate(VI_i):
+        first_gi[vi] = gi
+    D_garment = np.zeros((n_t_all, int(used_vi.max()) + 1, 3), dtype=np.float32)
+    D_garment[:, used_vi, :] = D_gi[:, first_gi[used_vi], :]
+    return D_garment
+
+
+def retarget_mhclo_cross_sex(V_src, src_body='mpfb_male', dst_body='mpfb_female', use_trunk=True, space='char'):
+    """Transfer a draped garment or `plate_forge` armor vertex array `V_src` (`(..., 3)`) between `mpfb_male` and `mpfb_female`
+    in `< 15 ms` via MakeHuman `hm08`'s shared `_VIDX` triangle topology + local orthonormal triangle-triad frames.
+
+    Preserves exact surface-normal fabric/plate standoff (`u_n`) while scaling tangent offsets isotropically with local triangle area.
+    """
+    arr = np.asarray(V_src, dtype=np.float64)
+    orig_shape = arr.shape
+    flat = arr.reshape(-1, 3)
+    if len(flat) == 0 or src_body == dst_body:
+        return arr.copy()
+
+    prev_body = BODY_ID
+    try:
+        set_body(src_body)
+        V_gl_src = arms2.to_gl(flat) if space == 'char' else flat.copy()
+        pool_src = (MHCLO_POOL_TRUNK if (use_trunk and MHCLO_POOL_TRUNK is not None) else MHCLO_POOL_ALL)
+        tri_idx, bary, p_surf_src = _closest_mhclo_triangles(pool_src, V_gl_src)
+        tri_v_src = pool_src['T'][tri_idx]
+        vidx_tri = BASE_VIDX[tri_v_src]
+        area_src = pool_src['area'][tri_idx]
+        off_src = V_gl_src - p_surf_src
+
+        # C0-continuous smooth vertex-normal on source body (eliminates flat-triangle edge horns across clavicle/deltoid!)
+        vn_src_tri = BASE_VN0_VID[vidx_tri]
+        n_s = (
+            bary[:, 0:1] * vn_src_tri[:, 0, :]
+            + bary[:, 1:2] * vn_src_tri[:, 1, :]
+            + bary[:, 2:3] * vn_src_tri[:, 2, :]
+        )
+        ns_l = np.linalg.norm(n_s, axis=1, keepdims=True)
+        n_s = np.where(ns_l > 1e-10, n_s / np.maximum(ns_l, 1e-10), pool_src['F0'][tri_idx, :, 2])
+
+        set_body(dst_body)
+        max_vid = int(max(BASE_VIDX.max(), vidx_tri.max())) + 1
+        vid_to_gl = np.zeros((max_vid, 3), dtype=np.float64)
+        vid_to_vn = np.zeros((max_vid, 3), dtype=np.float64)
+        vid_valid = np.zeros(max_vid, dtype=bool)
+        rev_idx = np.arange(len(BASE_VIDX) - 1, -1, -1)
+        vid_to_gl[BASE_VIDX[rev_idx]] = BP_GL[rev_idx]
+        vid_to_vn[:len(BASE_VN0_VID)] = BASE_VN0_VID
+        vid_valid[BASE_VIDX] = True
+
+        ok_tri = vid_valid[vidx_tri].all(axis=1)
+        A_dst = vid_to_gl[vidx_tri[:, 0]]
+        B_dst = vid_to_gl[vidx_tri[:, 1]]
+        C_dst = vid_to_gl[vidx_tri[:, 2]]
+        fn_d = np.cross(B_dst - A_dst, C_dst - A_dst)
+        area_dst = 0.5 * np.linalg.norm(fn_d, axis=1)
+
+        vn_dst_tri = vid_to_vn[vidx_tri]
+        n_d = (
+            bary[:, 0:1] * vn_dst_tri[:, 0, :]
+            + bary[:, 1:2] * vn_dst_tri[:, 1, :]
+            + bary[:, 2:3] * vn_dst_tri[:, 2, :]
+        )
+        nd_l = np.linalg.norm(n_d, axis=1, keepdims=True)
+        n_d = np.where(nd_l > 1e-10, n_d / np.maximum(nd_l, 1e-10), n_s)
+
+        # Decompose off_src into C0 normal standoff `d_n` and smooth tangent offset `off_tan`,
+        # damping normal-tilt rotation on loose hanging cloth (`|off_src| > 3.5 cm`, e.g. skirts spanning inner thighs)
+        d_n = (off_src * n_s).sum(axis=1, keepdims=True)
+        off_tan = off_src - d_n * n_s
+        dist_surf = np.linalg.norm(off_src, axis=1, keepdims=True)
+        tilt_w = np.exp(-((np.maximum(0.0, dist_surf - 0.030) / 0.045) ** 2))
+        n_eff = n_s + tilt_w * (n_d - n_s)
+        n_eff /= np.maximum(np.linalg.norm(n_eff, axis=1, keepdims=True), 1e-10)
+
+        # Shortest-arc Rodrigues rotation R(n_s -> n_eff) applied to tangent offset
+        v_cr = np.cross(n_s, n_eff)
+        c_dot = np.clip((n_s * n_eff).sum(axis=1, keepdims=True), -1.0, 1.0)
+        k_denom = np.maximum(1.0 + c_dot, 1e-6)
+        v_dot_t = (v_cr * off_tan).sum(axis=1, keepdims=True)
+        tan_rot = off_tan * c_dot + np.cross(v_cr, off_tan) + v_cr * (v_dot_t / k_denom)
+
+        s_tan = np.clip(np.sqrt(area_dst / np.maximum(area_src, 1e-12)), 0.80, 1.25)[:, None]
+        # Blend toward global height/width body ratio for free-hanging skirt vertices far from skin (`dist_surf > 5 cm`)
+        free_w = 1.0 - tilt_w
+        p_surf_dst = (
+            bary[:, 0:1] * A_dst
+            + bary[:, 1:2] * B_dst
+            + bary[:, 2:3] * C_dst
+        )
+        off_dst_close = d_n * n_eff + tan_rot * s_tan
+        off_dst_free = off_src * (0.5 + 0.5 * s_tan)
+        V_gl_dst = p_surf_dst + (1.0 - free_w) * off_dst_close + free_w * off_dst_free
+        if not ok_tri.all():
+            V_gl_dst[~ok_tri] = V_gl_src[~ok_tri]
+        out_flat = arms2.from_gl(V_gl_dst) if space == 'char' else V_gl_dst
+        return out_flat.reshape(orig_shape)
+    finally:
+        if prev_body is not None and BODY_ID != prev_body:
+            set_body(prev_body)
 
 
 def J(n, end='head'):
@@ -179,16 +717,39 @@ def _limb_mask():
     return m
 
 
+_BODY_CACHE = {}
+_BODY_STATE_KEYS = (
+    'BODY_ID', 'BASE_GLB', 'RIG', 'BP_GL', 'BT', 'CO', 'POLY', 'BASE_JJ', 'BASE_WW', 'BASE_VIDX', 'BASE_TREE_GL',
+    'BASE_ARM_W', 'TRUNK_IDX', 'TRUNK_TREE_GL', 'ARM_ONLY_IDX', 'ARM_TREE_GL', 'ARM', '_LM', 'BVH', 'BVH_T', 'BVH_A',
+    'HIPS', 'NECK', 'HEAD', 'CROTCH', 'WAIST', 'CHEST', 'TOP', 'KNEE', 'ANKLE', 'SHOULDER',
+    'TEMPLATE_GLB', 'TPL_J', 'TPL_B', 'BASE_MORPH_ENTS', '_N_TARGETS', 'BASE_MORPH_D', 'BASE_VN0_VID', 'BASE_MORPH_DVN',
+    'BODY_CONTACT', 'MHCLO_POOL_ALL', 'MHCLO_POOL_TRUNK', 'MHCLO_POOL_ARM',
+)
+
+
 def set_body(body_id='mpfb_male'):
-    """Switch active body globals between 'mpfb_male' and 'mpfb_female'."""
+    """Switch active body globals between 'mpfb_male' and 'mpfb_female' (memoized in `_BODY_CACHE`)."""
     global BODY_ID, BASE_GLB, RIG, BP_GL, BT, CO, POLY, BASE_JJ, BASE_WW, BASE_VIDX, BASE_TREE_GL
     global BASE_ARM_W, TRUNK_IDX, TRUNK_TREE_GL, ARM_ONLY_IDX, ARM_TREE_GL, ARM, _LM, BVH, BVH_T, BVH_A, HIPS, NECK, HEAD, CROTCH
     global WAIST, CHEST, TOP, KNEE, ANKLE, SHOULDER
-    global TEMPLATE_GLB, TPL_J, TPL_B, BASE_MORPH_ENTS, _N_TARGETS, BASE_MORPH_D, BODY_CONTACT
+    global TEMPLATE_GLB, TPL_J, TPL_B, BASE_MORPH_ENTS, _N_TARGETS, BASE_MORPH_D, BASE_VN0_VID, BASE_MORPH_DVN, BODY_CONTACT
+    global MHCLO_POOL_ALL, MHCLO_POOL_TRUNK, MHCLO_POOL_ARM
     if BODY_ID == body_id:
         return
+    base_p = ROOT / 'pieces' / body_id / 'base.glb'
+    ckey = (str(base_p), body_id)
+    cached = _BODY_CACHE.get(ckey)
+    if cached is not None:
+        gdict = globals()
+        for k, v in cached.items():
+            gdict[k] = v
+        pkg = sys.modules.get('garments')
+        if pkg is not None:
+            for _k in ('BVH', 'BVH_T', 'BVH_A', 'HIPS', 'NECK', 'HEAD', 'CROTCH', 'WAIST', 'CHEST', 'TOP', 'KNEE', 'ANKLE', 'SHOULDER'):
+                setattr(pkg, _k, gdict[_k])
+        return
     BODY_ID = body_id
-    BASE_GLB = ROOT / 'pieces' / body_id / 'base.glb'
+    BASE_GLB = base_p
     RIG = mp.load(str(BASE_GLB))
     RIG.J = {n: i for i, n in enumerate(RIG.joints)}
     _, BP_GL, BT = make_mpfb.body_primitive(str(BASE_GLB))
@@ -218,6 +779,11 @@ def set_body(body_id='mpfb_male'):
     _pure_arm_w = (BASE_WW * _pure_arm_mask[BASE_JJ]).sum(axis=1)
     ARM_ONLY_IDX = np.nonzero(_pure_arm_w > 0.65)[0]
     ARM_TREE_GL = cKDTree(BP_GL[ARM_ONLY_IDX])
+    MHCLO_POOL_ALL = _build_mhclo_tri_pool(BP_GL, BT)
+    _tr_v_mask = BASE_ARM_W < 0.08
+    MHCLO_POOL_TRUNK = _build_mhclo_tri_pool(BP_GL, BT[_tr_v_mask[BT].all(axis=1)]) or MHCLO_POOL_ALL
+    _ar_v_mask = _pure_arm_w > 0.65
+    MHCLO_POOL_ARM = _build_mhclo_tri_pool(BP_GL, BT[_ar_v_mask[BT].all(axis=1)]) or MHCLO_POOL_ALL
     ARM = _arm_mask()
     _LM = _limb_mask()
     BVH = FastBVH(CO, POLY)
@@ -237,11 +803,14 @@ def set_body(body_id='mpfb_male'):
     BASE_MORPH_ENTS = make_mpfb.unpack_morphs((ROOT / 'pieces' / body_id / 'base.morph.bin').read_bytes())
     _N_TARGETS = len(json.loads((ROOT / 'data' / body_id / 'kit.json').read_text(encoding='utf-8'))['morph']['targets'])
     BASE_MORPH_D = make_mpfb.dense_morphs(next(x for x in BASE_MORPH_ENTS if 'Human.body' in x[0]), _N_TARGETS)
+    BASE_VN0_VID, BASE_MORPH_DVN = _build_body_morph_vnormals(BP_GL, BT, BASE_VIDX, BASE_MORPH_D)
     BODY_CONTACT = make_mpfb.body_contact(str(BASE_GLB))
+    gdict = globals()
+    _BODY_CACHE[ckey] = {k: gdict[k] for k in _BODY_STATE_KEYS}
     pkg = sys.modules.get('garments')
     if pkg is not None:
         for _k in ('BVH', 'BVH_T', 'BVH_A', 'HIPS', 'NECK', 'HEAD', 'CROTCH', 'WAIST', 'CHEST', 'TOP', 'KNEE', 'ANKLE', 'SHOULDER'):
-            setattr(pkg, _k, globals()[_k])
+            setattr(pkg, _k, gdict[_k])
 
 
 # Initialize default male body on import
@@ -1636,6 +2205,8 @@ def assemble_garment(gid, label, slot, culture, parts, covers_hair=False, covers
             near_base[gs:ge] = ARM_ONLY_IDX[near_arm]
             near_morph[gs:ge] = ARM_ONLY_IDX[near_arm]
     band_src, acc_src = [], []
+    follower_ops = []
+    acc_mounts_map = {}
     if trunk_ranges and (band_ranges or acc_ranges):
         trunk_gi = np.concatenate([np.arange(gs, ge) for gs, ge in trunk_ranges])
         trunk_tree = cKDTree(P_arr[trunk_gi])
@@ -1645,12 +2216,14 @@ def assemble_garment(gid, label, slot, culture, parts, covers_hair=False, covers
             near_base[gs:ge] = near_base[src]
             near_morph[gs:ge] = near_morph[src]
             band_src.append((gs, ge, src))
+            follower_ops.append(('copy_range', gs, ge, src))
         for gs, ge in acc_ranges:
             _, nn = trunk_tree.query(P_arr[gs:ge].mean(axis=0))
             src = int(trunk_gi[int(nn)])
             near_base[gs:ge] = near_base[src]
             near_morph[gs:ge] = near_morph[src]
             acc_src.append((gs, ge, src))
+            acc_mounts_map[(gs, ge)] = src
     JJ_arr = BASE_JJ[near_base].copy()
     WW_arr = BASE_WW[near_base].copy()
 
@@ -1760,6 +2333,8 @@ def assemble_garment(gid, label, slot, culture, parts, covers_hair=False, covers
                                 t_sm = float(np.clip((abs(px_g) - (x_arm_gl - 0.028)) / 0.048, 0.0, 1.0))
                                 t_sm = t_sm * t_sm * (3.0 - 2.0 * t_sm)
                                 make_mpfb.take_weights(JJ_arr, WW_arr, gi, src_slv, t_sm)
+                                if t_sm > 1e-3:
+                                    follower_ops.append(('blend_one', gi, src_slv, t_sm))
                                 if t_sm >= 0.5:
                                     near_morph[gi] = near_morph[src_slv]
 
@@ -2185,6 +2760,7 @@ def assemble_garment(gid, label, slot, culture, parts, covers_hair=False, covers
                                     t_sm = t_x * t_d
                                     if t_sm > 1e-3:
                                         make_mpfb.take_weights(JJ_post, WW_post, gi, src_slv, t_sm)
+                                        follower_ops.append(('blend_one', gi, src_slv, t_sm))
                                         if t_sm >= 0.5:
                                             near_morph[gi] = near_morph[src_slv]
 
@@ -2203,6 +2779,7 @@ def assemble_garment(gid, label, slot, culture, parts, covers_hair=False, covers
                         JJ_post[gs_c:ge_c] = JJ_post[src_c]
                         WW_post[gs_c:ge_c] = WW_post[src_c]
                         near_morph[gs_c:ge_c] = near_morph[src_c]
+                        follower_ops.append(('copy_range', gs_c, ge_c, src_c))
 
         for gs, ge, jname in rigid_overrides:
             if jname in joint_names:
@@ -2243,7 +2820,6 @@ def assemble_garment(gid, label, slot, culture, parts, covers_hair=False, covers
             j_tpl['buffers'] = [{'byteLength': len(binb)}]
 
     # Sync backed open panels (tabards/aprons/bishts), waist belts & surface buttons/trinkets to post-cloth_bones trunk weights
-    acc_set = set(acc_ranges)
     if slot == 'torso' and trunk_ranges and (overlay_panel_ranges or band_ranges or acc_ranges):
         trunk_gi_f = np.concatenate([np.arange(gs, ge) for gs, ge in trunk_ranges])
         trunk_tree_f = cKDTree(P_arr[trunk_gi_f])
@@ -2306,12 +2882,14 @@ def assemble_garment(gid, label, slot, culture, parts, covers_hair=False, covers
                     JJ_fin[gi_v] = top4_j.astype(JJ_fin.dtype)
                     WW_fin[gi_v] = top4_w.astype(np.float32)
                     near_morph[gi_v] = near_morph[int(ta_i if la >= max(lb, lc) else (tb_i if lb >= lc else tc_i))]
+                    follower_ops.append(('bary_one', gi_v, int(ta_i), int(tb_i), int(tc_i), float(la), float(lb), float(lc)))
             else:
                 _, nn_ov = trunk_tree_f.query(Q_query)
                 src_o = trunk_gi_f[nn_ov]
                 JJ_fin[gs_o:ge_o] = JJ_fin[src_o]
                 WW_fin[gs_o:ge_o] = WW_fin[src_o]
                 near_morph[gs_o:ge_o] = near_morph[src_o]
+                follower_ops.append(('copy_range', gs_o, ge_o, src_o))
             changed_fin = True
         for gs_b, ge_b in band_ranges:
             if float(P_arr[gs_b:ge_b, 1].max()) <= float(RIG.jpos[RIG.J['Spine1']][1]) + 0.04:
@@ -2320,6 +2898,7 @@ def assemble_garment(gid, label, slot, culture, parts, covers_hair=False, covers
                 JJ_fin[gs_b:ge_b] = JJ_fin[src_b]
                 WW_fin[gs_b:ge_b] = WW_fin[src_b]
                 near_morph[gs_b:ge_b] = near_morph[src_b]
+                follower_ops.append(('copy_range', gs_b, ge_b, src_b))
                 changed_fin = True
         if acc_ranges:
             host_gi_f = np.concatenate(
@@ -2334,6 +2913,7 @@ def assemble_garment(gid, label, slot, culture, parts, covers_hair=False, covers
                 JJ_fin[gs_a:ge_a] = JJ_fin[src_a]
                 WW_fin[gs_a:ge_a] = WW_fin[src_a]
                 near_morph[gs_a:ge_a] = near_morph[src_a]
+                acc_mounts_map[(gs_a, ge_a)] = src_a
                 changed_fin = True
         if changed_fin:
             bv_jf = j_tpl['bufferViews'][j_tpl['accessors'][at['JOINTS_0']]['bufferView']]
@@ -2353,27 +2933,18 @@ def assemble_garment(gid, label, slot, culture, parts, covers_hair=False, covers
         f.write(struct.pack('<III', 0x46546C67, 2, 28 + len(js) + len(binb)))
         f.write(struct.pack('<II', len(js), 0x4E4F534A) + js + struct.pack('<II', len(binb), 0x004E4942) + bytes(binb))
 
-    for gs, ge, _ in rigid_overrides:
-        if (gs, ge) in acc_set:
-            continue
-        q_ctr = P_arr[gs:ge].mean(axis=0).copy()
-        if slot in ('head', 'beard', 'hair', 'implant'):
-            _, idx_c = BASE_TREE_GL.query(q_ctr)
-            near_morph[gs:ge] = int(idx_c)
-        else:
-            r_c = math.hypot(float(q_ctr[0]), float(q_ctr[2]))
-            if r_c > 0.085:
-                q_ctr[0] *= 0.085 / r_c
-                q_ctr[2] *= 0.085 / r_c
-            _, idx_c = TRUNK_TREE_GL.query(q_ctr)
-            near_morph[gs:ge] = int(TRUNK_IDX[int(idx_c)])
+    acc_mounts = [(gs_a, ge_a, acc_mounts_map.get((gs_a, ge_a))) for gs_a, ge_a in acc_ranges]
     used_vi = np.unique(VI_arr)
-    first_gi = np.zeros(int(used_vi.max()) + 1, dtype=np.int32)
-    for gi, vi in enumerate(VI_arr):
-        first_gi[vi] = gi
-    base_vidx_for_vi = BASE_VIDX[near_morph[first_gi[used_vi]]]
-    D_garment = np.zeros((BASE_MORPH_D.shape[0], int(used_vi.max()) + 1, 3), dtype=np.float32)
-    D_garment[:, used_vi, :] = BASE_MORPH_D[:, base_vidx_for_vi, :]
+    D_garment = compute_mhclo_morph_deltas(
+        P_arr=P_arr,
+        VI_arr=VI_arr,
+        slot=slot,
+        use_trunk_arr=use_trunk_arr,
+        arm_part_ranges=arm_part_ranges,
+        follower_ops=follower_ops,
+        acc_mounts=acc_mounts,
+        rigid_overrides=rigid_overrides,
+    )
     morph_bytes = make_mpfb.pack_morphs([(gid, [gid], used_vi)], {'d_' + gid: D_garment})
     (ROOT / 'pieces' / BODY_ID / f'{gid}.morph.bin').write_bytes(morph_bytes)
 

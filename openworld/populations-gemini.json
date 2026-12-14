@@ -1623,7 +1623,7 @@
       "sphere_group": "inner_1_26"
     },
     {
-      "polity": "cFlit-qBon",
+      "polity": "!Flit-!Bon",
       "is_exterior": false,
       "is_sphere27": true,
       "sphere_group": "sphere_27",
@@ -5344,7 +5344,7 @@
       "name": "Deep-Ward Anchorage",
       "pin_name": "Deep-Ward Anchorage",
       "in_scale_model": true,
-      "polity": "cFlit-qBon",
+      "polity": "!Flit-!Bon",
       "stage": "town",
       "is_exterior": false,
       "is_sphere27": true,
@@ -5354,14 +5354,14 @@
       "sim_urban_pop": 2500,
       "pop_known": true,
       "pop_source": "CONTINENTAL-SCOPE.md & CROOK-RIA-SCOPE.md (2026-11-22)",
-      "note": "Pelagic cFlit-qBon Ark-Fleet careening & paktong smelter anchorage (148,492)"
+      "note": "Pelagic !Flit-!Bon Ark-Fleet careening & paktong smelter anchorage (148,492)"
     },
     {
       "id": "scopptarn1",
       "name": "Copper Tarn",
       "pin_name": "Copper Tarn",
       "in_scale_model": true,
-      "polity": "cFlit-qBon",
+      "polity": "!Flit-!Bon",
       "stage": "outpost",
       "is_exterior": false,
       "is_sphere27": true,
@@ -5620,7 +5620,7 @@
     },
     {
       "name": "Fleetborn Cove",
-      "polity": "cFlit-qBon",
+      "polity": "!Flit-!Bon",
       "on_screen_pop": 1612,
       "sim_urban_pop": 2480
     }

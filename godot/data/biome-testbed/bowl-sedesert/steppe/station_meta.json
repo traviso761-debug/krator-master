@@ -3,53 +3,68 @@
   "station": "steppe",
   "page": "biomes/sedesert/dist/sedesert-steppe.html",
   "box": [
-    -2240,
-    -2064,
-    -1760,
-    -1584
+    280,
+    -1040,
+    840,
+    -480
   ],
   "hero_view": {
-    "name": "The desert's edge",
+    "name": "station_hero",
     "pos": [
-      -1788,
-      681.4,
-      -1612
+      586,
+      675,
+      -772
     ],
     "target": [
-      -2500,
-      708.16,
-      -2350
+      624,
+      668.7,
+      -816
     ],
-    "agl": 8,
+    "agl": 8.5,
     "wet": false
   },
   "views": [
     {
-      "name": "The desert's edge",
+      "name": "station_hero",
       "pos": [
-        -1788,
-        681.4,
-        -1612
+        586,
+        675,
+        -772
       ],
       "target": [
-        -2500,
-        708.16,
-        -2350
+        624,
+        668.7,
+        -816
       ],
-      "agl": 8,
+      "agl": 8.5,
+      "wet": false
+    },
+    {
+      "name": "Whistle reeds at the pan",
+      "pos": [
+        313,
+        669.22,
+        -577.5
+      ],
+      "target": [
+        528,
+        667.52,
+        -771
+      ],
+      "agl": 1.8,
       "wet": false
     }
   ],
   "stats": {
-    "items": 22,
-    "instances": 1146,
-    "buckets": 4,
-    "triangles": 10762,
-    "materials": 28,
+    "items": 15,
+    "instances": 4950,
+    "buckets": 2,
+    "triangles": 37462,
+    "materials": 29,
     "textures": 20,
-    "records": 40,
+    "records": 37,
     "errors": 0
   },
   "page_errors": [],
-  "exported": "2026-12-02"
+  "exported": "2026-12-09"
 }

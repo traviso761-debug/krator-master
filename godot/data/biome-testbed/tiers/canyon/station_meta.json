@@ -1,0 +1,60 @@
+{
+  "biome": "tiers",
+  "station": "canyon",
+  "source": "biomes/tiers/PLAN.md (Godot-native 5-step Coyote Kingdom staircase, travertine pools, 911 m lip cataract & tiered flora)",
+  "synthetic": "tiers_canyon",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Coyote Canyon \u2014 Nine Stepcut Redbed & Basalt Treads, Tufa Stream & Ledge Capital",
+    "pos": [
+      -82.0,
+      1607.3,
+      -34.0
+    ],
+    "target": [
+      18.0,
+      1591.8,
+      6.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Coyote Canyon \u2014 Nine Stepcut Redbed & Basalt Treads, Tufa Stream & Ledge Capital",
+      "pos": [
+        -82.0,
+        1607.3,
+        -34.0
+      ],
+      "target": [
+        18.0,
+        1591.8,
+        6.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "King's Tufa Spring Hall, Carved Treasury Ledges & Whorl-Pine Groves",
+      "pos": [
+        26.0,
+        1616.6,
+        -42.0
+      ],
+      "target": [
+        -14.0,
+        1598.2,
+        18.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

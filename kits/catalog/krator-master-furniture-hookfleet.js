@@ -391,7 +391,7 @@ FURN({
   culture: 'hookfleet', tier: 'common', type: 'chair',
   setting: 'indoor', rooms: ['signals', 'study', 'war_room', 'hall', 'committee', 'hf_chart_house', 'hf_prize_court'],
   anchor: 'floor', clearance: { front: 0.55, back: 0.25, left: 0.25, right: 0.25 },
-  materials: ['timber', 'metal', 'bronze', 'cloth'],
+  materials: ['timber', 'metal', 'bronze', 'cloth', 'hide'],
   w: 0.68, d: 0.66, h: 0.98, variants: 2, variantNames: ['cupronickel-swivel', 'teak-captain'],
   build: function (F) {
     /* Four-legged deck-bolted cupronickel spider base + brass swivel column */

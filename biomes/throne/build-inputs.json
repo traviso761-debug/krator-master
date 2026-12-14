@@ -121,7 +121,7 @@
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -163,11 +163,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/throne/dist/throne.html": "8e63cc396b0b9470fd699b1ee27c6e97548155ad5a947acab7b6288f15cf4a96",
+    "biomes/throne/dist/throne.html": "0f897a196f1ab0455b81d3f14ce05c1e90e32e8b67639cc805eefd57556b621d",
     "biomes/throne/dist/throne.tex.throne.js": "c888445039e0d5c5af60702add255f65647787dd24159cfecfbe4ddfcd2c31de"
    },
    "outputs_raw": {
-    "biomes/throne/dist/throne.html": "8e63cc396b0b9470fd699b1ee27c6e97548155ad5a947acab7b6288f15cf4a96",
+    "biomes/throne/dist/throne.html": "0f897a196f1ab0455b81d3f14ce05c1e90e32e8b67639cc805eefd57556b621d",
     "biomes/throne/dist/throne.tex.throne.js": "c888445039e0d5c5af60702add255f65647787dd24159cfecfbe4ddfcd2c31de"
    }
   },
@@ -270,7 +270,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -303,11 +303,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/throne/dist/throne-ash.html": "6bf0c36b7cad841c356383b277d3a4cfa564d6aca924912883ffa4fb395d2f64",
+    "biomes/throne/dist/throne-ash.html": "66f89daddf3ddc0736a938a922c0047d95dd406de2c1fc175079c7874fba288d",
     "biomes/throne/dist/throne-ash.tex.throne.js": "ba571ac190df78ab8ff20c6550d64797ac7fa308262eb50f0bd3b24e510c88ed"
    },
    "outputs_raw": {
-    "biomes/throne/dist/throne-ash.html": "6bf0c36b7cad841c356383b277d3a4cfa564d6aca924912883ffa4fb395d2f64",
+    "biomes/throne/dist/throne-ash.html": "66f89daddf3ddc0736a938a922c0047d95dd406de2c1fc175079c7874fba288d",
     "biomes/throne/dist/throne-ash.tex.throne.js": "ba571ac190df78ab8ff20c6550d64797ac7fa308262eb50f0bd3b24e510c88ed"
    }
   },
@@ -398,7 +398,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -432,11 +432,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/throne/dist/throne-blast.html": "39b0b22e3cb6f96993dacf2a9937a3e6e1f701e59ce8c8b5146357aefa134087",
+    "biomes/throne/dist/throne-blast.html": "8d5cf22038d83da63552836e621c8c8c21059208e3cb03465fd698a126aafd0d",
     "biomes/throne/dist/throne-blast.tex.throne.js": "965c21890eb89680ef2ee7e251aa2aa616a8f07a474b6135fcfed4f9a80f0fdf"
    },
    "outputs_raw": {
-    "biomes/throne/dist/throne-blast.html": "39b0b22e3cb6f96993dacf2a9937a3e6e1f701e59ce8c8b5146357aefa134087",
+    "biomes/throne/dist/throne-blast.html": "8d5cf22038d83da63552836e621c8c8c21059208e3cb03465fd698a126aafd0d",
     "biomes/throne/dist/throne-blast.tex.throne.js": "965c21890eb89680ef2ee7e251aa2aa616a8f07a474b6135fcfed4f9a80f0fdf"
    }
   },
@@ -528,7 +528,7 @@
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -563,11 +563,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/throne/dist/throne-caldera.html": "31c6f889e98f107a13d8c3b2fb6a2de2f4a7eee9ecfb502be3fba3c35157675e",
+    "biomes/throne/dist/throne-caldera.html": "ccb59b625a298f4f605d7f3dc9364d89796c07db39603a44797134ecad05ea39",
     "biomes/throne/dist/throne-caldera.tex.throne.js": "2ff5c9f4a0c91cca16255e7ebe8b5e55a6e109ecd624c5b9e2ce488dfe5eb7c8"
    },
    "outputs_raw": {
-    "biomes/throne/dist/throne-caldera.html": "31c6f889e98f107a13d8c3b2fb6a2de2f4a7eee9ecfb502be3fba3c35157675e",
+    "biomes/throne/dist/throne-caldera.html": "ccb59b625a298f4f605d7f3dc9364d89796c07db39603a44797134ecad05ea39",
     "biomes/throne/dist/throne-caldera.tex.throne.js": "2ff5c9f4a0c91cca16255e7ebe8b5e55a6e109ecd624c5b9e2ce488dfe5eb7c8"
    }
   },
@@ -664,7 +664,7 @@
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -708,11 +708,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/throne/dist/throne-cloud.html": "5308d88b01e261684189fdc54f9b97404fd30d933355db3d9615abcfdee680a4",
+    "biomes/throne/dist/throne-cloud.html": "910367c7a176c9830f32892adfe14b386d81c03a8fb07b594edab71d22bb6d34",
     "biomes/throne/dist/throne-cloud.tex.throne.js": "44a5bde53cc6c64d8e4a6e185b6bb7dc6118c0f1ba5d6c73866adf89a32d78e6"
    },
    "outputs_raw": {
-    "biomes/throne/dist/throne-cloud.html": "5308d88b01e261684189fdc54f9b97404fd30d933355db3d9615abcfdee680a4",
+    "biomes/throne/dist/throne-cloud.html": "910367c7a176c9830f32892adfe14b386d81c03a8fb07b594edab71d22bb6d34",
     "biomes/throne/dist/throne-cloud.tex.throne.js": "44a5bde53cc6c64d8e4a6e185b6bb7dc6118c0f1ba5d6c73866adf89a32d78e6"
    }
   },
@@ -807,7 +807,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -849,11 +849,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/throne/dist/throne-delta.html": "81dd0915cb03a58d9ceae95cf4a03c639b17a63708a2b6b87c536a6c2413470c",
+    "biomes/throne/dist/throne-delta.html": "4feb2c9590444f84b19907af32f5943386d810c95a7781a92a7d7ed4655453d9",
     "biomes/throne/dist/throne-delta.tex.throne.js": "0ec4169d88f2a1177d4ab6414fde8c93a598e9e7f6dca149823ea9c7b06af1fe"
    },
    "outputs_raw": {
-    "biomes/throne/dist/throne-delta.html": "81dd0915cb03a58d9ceae95cf4a03c639b17a63708a2b6b87c536a6c2413470c",
+    "biomes/throne/dist/throne-delta.html": "4feb2c9590444f84b19907af32f5943386d810c95a7781a92a7d7ed4655453d9",
     "biomes/throne/dist/throne-delta.tex.throne.js": "0ec4169d88f2a1177d4ab6414fde8c93a598e9e7f6dca149823ea9c7b06af1fe"
    }
   },
@@ -983,7 +983,7 @@
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -1026,12 +1026,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/throne/dist/throne-frontier.html": "5b95dc68d839c176a5694027c0525b249e2f098f527820ff7b263229c36b1da9",
+    "biomes/throne/dist/throne-frontier.html": "ddcaa52ec50fcac88c9f9dbfc21563f46de98abfd9bb35ebf824e2a6a825d36e",
     "biomes/throne/dist/throne-frontier.tex.hyperjungle.js": "df001a500f5ba744ed74daaae3fc3f35fa59da05c494690cb042d71fc1b559a3",
     "biomes/throne/dist/throne-frontier.tex.throne.js": "ddd4a6a5672afdc84829543584a02be1306982874199054642dcef076175ef2d"
    },
    "outputs_raw": {
-    "biomes/throne/dist/throne-frontier.html": "5b95dc68d839c176a5694027c0525b249e2f098f527820ff7b263229c36b1da9",
+    "biomes/throne/dist/throne-frontier.html": "ddcaa52ec50fcac88c9f9dbfc21563f46de98abfd9bb35ebf824e2a6a825d36e",
     "biomes/throne/dist/throne-frontier.tex.hyperjungle.js": "df001a500f5ba744ed74daaae3fc3f35fa59da05c494690cb042d71fc1b559a3",
     "biomes/throne/dist/throne-frontier.tex.throne.js": "ddd4a6a5672afdc84829543584a02be1306982874199054642dcef076175ef2d"
    }
@@ -1121,7 +1121,7 @@
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -1167,11 +1167,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/throne/dist/throne-glacier.html": "bf6c169305ab14e7594161a28ea9c25e6f3e69c1d8667c4f7cda8bada687614f",
+    "biomes/throne/dist/throne-glacier.html": "a2c3816846058b920144419d17208cc8fa04429cab6eeeabaa0793914c35ba32",
     "biomes/throne/dist/throne-glacier.tex.throne.js": "92f9cf8b117bd32387aca7a0945e433cf96a22107f99d0371b998641aaf6dea5"
    },
    "outputs_raw": {
-    "biomes/throne/dist/throne-glacier.html": "bf6c169305ab14e7594161a28ea9c25e6f3e69c1d8667c4f7cda8bada687614f",
+    "biomes/throne/dist/throne-glacier.html": "a2c3816846058b920144419d17208cc8fa04429cab6eeeabaa0793914c35ba32",
     "biomes/throne/dist/throne-glacier.tex.throne.js": "92f9cf8b117bd32387aca7a0945e433cf96a22107f99d0371b998641aaf6dea5"
    }
   },
@@ -1300,7 +1300,7 @@
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -1345,12 +1345,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/throne/dist/throne-isle.html": "475fa024a286cf28d90d535c586459a1a3ce6bef9dd502d292b6d951daf7d624",
+    "biomes/throne/dist/throne-isle.html": "43d9d0928fc14633aef8e0711f2b3587342354dc9cd4ced3ca24c80ae077255c",
     "biomes/throne/dist/throne-isle.tex.ringisles.js": "8d460232a82cd131ef83bb3ba45ca2a1e08b40156e3bd8ab9788f3c7e46c5798",
     "biomes/throne/dist/throne-isle.tex.throne.js": "bcea5fbbff92a75ce71af4c916dbcd9358550915d71e1a7fe25139f4980e789d"
    },
    "outputs_raw": {
-    "biomes/throne/dist/throne-isle.html": "475fa024a286cf28d90d535c586459a1a3ce6bef9dd502d292b6d951daf7d624",
+    "biomes/throne/dist/throne-isle.html": "43d9d0928fc14633aef8e0711f2b3587342354dc9cd4ced3ca24c80ae077255c",
     "biomes/throne/dist/throne-isle.tex.ringisles.js": "8d460232a82cd131ef83bb3ba45ca2a1e08b40156e3bd8ab9788f3c7e46c5798",
     "biomes/throne/dist/throne-isle.tex.throne.js": "bcea5fbbff92a75ce71af4c916dbcd9358550915d71e1a7fe25139f4980e789d"
    }
@@ -1491,7 +1491,7 @@
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -1536,12 +1536,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/throne/dist/throne-kipuka.html": "923acec19350e8bfcc9d80e1e98a0a564894c00125805abf2269a3e008affbc1",
+    "biomes/throne/dist/throne-kipuka.html": "881dff953a66723d6ff762cfbb2c0b8f0380c72aa6a60f0e0717a89d9c6dfbd8",
     "biomes/throne/dist/throne-kipuka.tex.hyperjungle.js": "d29abbf411296c2663ede383beec65583811d1e53e1d06ea9e1edff82c461f04",
     "biomes/throne/dist/throne-kipuka.tex.throne.js": "b64f13fc477c0c158c0a60656c6d760376d25b0f6b1ed47d5238f7a983768316"
    },
    "outputs_raw": {
-    "biomes/throne/dist/throne-kipuka.html": "923acec19350e8bfcc9d80e1e98a0a564894c00125805abf2269a3e008affbc1",
+    "biomes/throne/dist/throne-kipuka.html": "881dff953a66723d6ff762cfbb2c0b8f0380c72aa6a60f0e0717a89d9c6dfbd8",
     "biomes/throne/dist/throne-kipuka.tex.hyperjungle.js": "d29abbf411296c2663ede383beec65583811d1e53e1d06ea9e1edff82c461f04",
     "biomes/throne/dist/throne-kipuka.tex.throne.js": "b64f13fc477c0c158c0a60656c6d760376d25b0f6b1ed47d5238f7a983768316"
    }
@@ -1622,7 +1622,7 @@
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -1655,11 +1655,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/throne/dist/throne-penitentes.html": "f0fdefb603a86581321226bd9f36be5c9bc796c4e4faa86a5756907eccc9d6b0",
+    "biomes/throne/dist/throne-penitentes.html": "9d23a44858f6d0655dcd6ec0cdbdad9afc3eda4e5e908e1d2208ea8519db8a63",
     "biomes/throne/dist/throne-penitentes.tex.throne.js": "e4a4bcec6abf25ac3a5f3ff90c37e5a1cb473287c77a4882b5c4e1d4667d353d"
    },
    "outputs_raw": {
-    "biomes/throne/dist/throne-penitentes.html": "f0fdefb603a86581321226bd9f36be5c9bc796c4e4faa86a5756907eccc9d6b0",
+    "biomes/throne/dist/throne-penitentes.html": "9d23a44858f6d0655dcd6ec0cdbdad9afc3eda4e5e908e1d2208ea8519db8a63",
     "biomes/throne/dist/throne-penitentes.tex.throne.js": "e4a4bcec6abf25ac3a5f3ff90c37e5a1cb473287c77a4882b5c4e1d4667d353d"
    }
   },
@@ -1757,7 +1757,7 @@
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -1799,11 +1799,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/throne/dist/throne-savanna.html": "47a8b380f52baff03a5ed6a708aa5c61df6f3e46d2933d8b3142d434b7fe211d",
+    "biomes/throne/dist/throne-savanna.html": "48a4f3a84c04200733baa7f4b26a43d88f8aec8f3995d41ebf3f5caab3b03ae8",
     "biomes/throne/dist/throne-savanna.tex.throne.js": "951aed6628180aadeb745c04c613b06e649b4cb411eb7ba0edaf55fedff90288"
    },
    "outputs_raw": {
-    "biomes/throne/dist/throne-savanna.html": "47a8b380f52baff03a5ed6a708aa5c61df6f3e46d2933d8b3142d434b7fe211d",
+    "biomes/throne/dist/throne-savanna.html": "48a4f3a84c04200733baa7f4b26a43d88f8aec8f3995d41ebf3f5caab3b03ae8",
     "biomes/throne/dist/throne-savanna.tex.throne.js": "951aed6628180aadeb745c04c613b06e649b4cb411eb7ba0edaf55fedff90288"
    }
   },
@@ -1891,7 +1891,7 @@
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -1924,11 +1924,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/throne/dist/throne-tube.html": "1445537804a14a856393b483bd1d12a6805955e5837137949331d165992bf031",
+    "biomes/throne/dist/throne-tube.html": "a57df69c89e5854294d3fcb1ea36a0f5ce182026692282e1575022e7db0545c0",
     "biomes/throne/dist/throne-tube.tex.throne.js": "dc2ab8cb0fce9e2d2556e56d0f41f08f444353065b50e6525a0d491b79fd55cc"
    },
    "outputs_raw": {
-    "biomes/throne/dist/throne-tube.html": "1445537804a14a856393b483bd1d12a6805955e5837137949331d165992bf031",
+    "biomes/throne/dist/throne-tube.html": "a57df69c89e5854294d3fcb1ea36a0f5ce182026692282e1575022e7db0545c0",
     "biomes/throne/dist/throne-tube.tex.throne.js": "dc2ab8cb0fce9e2d2556e56d0f41f08f444353065b50e6525a0d491b79fd55cc"
    }
   },
@@ -2056,7 +2056,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -2105,11 +2105,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/throne/dist/throne-vents.html": "237d1a695afd9d7661581eb5b5ab4632c48cc2900a8f5dd6dd3640a83c9e7aad",
+    "biomes/throne/dist/throne-vents.html": "9a6771badd135c27515241ad348dba3f3e6a5debab136e18a61c511abf225d64",
     "biomes/throne/dist/throne-vents.tex.throne.js": "e39ecd3dcbda7d91ef3a037b79a1db18337a636fac52363820803f214c33b312"
    },
    "outputs_raw": {
-    "biomes/throne/dist/throne-vents.html": "237d1a695afd9d7661581eb5b5ab4632c48cc2900a8f5dd6dd3640a83c9e7aad",
+    "biomes/throne/dist/throne-vents.html": "9a6771badd135c27515241ad348dba3f3e6a5debab136e18a61c511abf225d64",
     "biomes/throne/dist/throne-vents.tex.throne.js": "e39ecd3dcbda7d91ef3a037b79a1db18337a636fac52363820803f214c33b312"
    }
   }

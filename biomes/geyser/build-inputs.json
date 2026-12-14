@@ -126,7 +126,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -171,12 +171,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/geyser/dist/geyser.html": "b8f98e7480444c80fae829964d5dca351720a8b41b34d51f3341bf44721d1e01",
+    "biomes/geyser/dist/geyser.html": "54d37dc18605251aee76ed8fb289c180cbb6444020c4007666ff37a6bf9abcdb",
     "biomes/geyser/dist/geyser.tex.geyser.js": "b0361eb4a6edce2d616cd03823b5ea220ad22110af3def47736274d5ac9d28a3",
     "biomes/geyser/dist/geyser.tex.hyperjungle.js": "c626d5e281c7994ba46cff733f25004d42a7077210d143f825ec5522c1636b9e"
    },
    "outputs_raw": {
-    "biomes/geyser/dist/geyser.html": "b8f98e7480444c80fae829964d5dca351720a8b41b34d51f3341bf44721d1e01",
+    "biomes/geyser/dist/geyser.html": "54d37dc18605251aee76ed8fb289c180cbb6444020c4007666ff37a6bf9abcdb",
     "biomes/geyser/dist/geyser.tex.geyser.js": "b0361eb4a6edce2d616cd03823b5ea220ad22110af3def47736274d5ac9d28a3",
     "biomes/geyser/dist/geyser.tex.hyperjungle.js": "c626d5e281c7994ba46cff733f25004d42a7077210d143f825ec5522c1636b9e"
    }
@@ -272,7 +272,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -319,11 +319,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/geyser/dist/geyser-basin.html": "a27884bb51a1c010f0ecb3b876a260b06e1b7350617a1af73e783662a7159a1f",
+    "biomes/geyser/dist/geyser-basin.html": "353fce74552d36c8f0aff63bcf3a78700506c394d28b7e25de859dcfd4bb9731",
     "biomes/geyser/dist/geyser-basin.tex.geyser.js": "e29b69009e1b374acf58cd4990c7050e5785f809f7a7c496a17d12abb3795cc5"
    },
    "outputs_raw": {
-    "biomes/geyser/dist/geyser-basin.html": "a27884bb51a1c010f0ecb3b876a260b06e1b7350617a1af73e783662a7159a1f",
+    "biomes/geyser/dist/geyser-basin.html": "353fce74552d36c8f0aff63bcf3a78700506c394d28b7e25de859dcfd4bb9731",
     "biomes/geyser/dist/geyser-basin.tex.geyser.js": "e29b69009e1b374acf58cd4990c7050e5785f809f7a7c496a17d12abb3795cc5"
    }
   },
@@ -454,7 +454,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -501,12 +501,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/geyser/dist/geyser-corona.html": "2e2017d81c102e01b263752664b4e45bbd482ea1a8977df0d6867018cf508b85",
+    "biomes/geyser/dist/geyser-corona.html": "c269b2f47e9f8e9e7f907b25d330d68a34af9681f4698a15fabf1a4620bfa95d",
     "biomes/geyser/dist/geyser-corona.tex.geyser.js": "b6fa6556c74cca640bc246f3e2f1c42bdf1b81ba52706d10435c6fb326664eac",
     "biomes/geyser/dist/geyser-corona.tex.hyperjungle.js": "b58ec8713a0069788213b88686a72cea733207e46b2c9da5ed0752856362778c"
    },
    "outputs_raw": {
-    "biomes/geyser/dist/geyser-corona.html": "2e2017d81c102e01b263752664b4e45bbd482ea1a8977df0d6867018cf508b85",
+    "biomes/geyser/dist/geyser-corona.html": "c269b2f47e9f8e9e7f907b25d330d68a34af9681f4698a15fabf1a4620bfa95d",
     "biomes/geyser/dist/geyser-corona.tex.geyser.js": "b6fa6556c74cca640bc246f3e2f1c42bdf1b81ba52706d10435c6fb326664eac",
     "biomes/geyser/dist/geyser-corona.tex.hyperjungle.js": "b58ec8713a0069788213b88686a72cea733207e46b2c9da5ed0752856362778c"
    }
@@ -640,7 +640,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -701,12 +701,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/geyser/dist/geyser-cove.html": "3a764272c0a0d226d82cc2dab1c14bce1d710c7f2c4dbd38672ad1ad06b10d68",
+    "biomes/geyser/dist/geyser-cove.html": "2fc09f5ba6a9e32852e44d3a497792fef1ff7adab45f9b2482e7ef98f90e400e",
     "biomes/geyser/dist/geyser-cove.tex.geyser.js": "15ae26a89faecf5276f015c7bc40d57dbc0264a0e893212a6ce37d1191ea761e",
     "biomes/geyser/dist/geyser-cove.tex.hyperjungle.js": "ad0aacebfe6e7e70a66473ee9262dd4a997074f28b05d04d5489b954e271376e"
    },
    "outputs_raw": {
-    "biomes/geyser/dist/geyser-cove.html": "3a764272c0a0d226d82cc2dab1c14bce1d710c7f2c4dbd38672ad1ad06b10d68",
+    "biomes/geyser/dist/geyser-cove.html": "2fc09f5ba6a9e32852e44d3a497792fef1ff7adab45f9b2482e7ef98f90e400e",
     "biomes/geyser/dist/geyser-cove.tex.geyser.js": "15ae26a89faecf5276f015c7bc40d57dbc0264a0e893212a6ce37d1191ea761e",
     "biomes/geyser/dist/geyser-cove.tex.hyperjungle.js": "ad0aacebfe6e7e70a66473ee9262dd4a997074f28b05d04d5489b954e271376e"
    }
@@ -792,7 +792,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -841,11 +841,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/geyser/dist/geyser-ice.html": "d91d8b51fe650b15b49f5fa5fcef762f0930c25530446facd6268420104413b0",
+    "biomes/geyser/dist/geyser-ice.html": "7600491188a56c80473c1b73db570dedd4e4c95c944a435bc0c7ed2ed766d454",
     "biomes/geyser/dist/geyser-ice.tex.geyser.js": "f78aea32dd4a530cfd8c00d5d245ea2bf870cc34938b14f3aa7499bbefe32571"
    },
    "outputs_raw": {
-    "biomes/geyser/dist/geyser-ice.html": "d91d8b51fe650b15b49f5fa5fcef762f0930c25530446facd6268420104413b0",
+    "biomes/geyser/dist/geyser-ice.html": "7600491188a56c80473c1b73db570dedd4e4c95c944a435bc0c7ed2ed766d454",
     "biomes/geyser/dist/geyser-ice.tex.geyser.js": "f78aea32dd4a530cfd8c00d5d245ea2bf870cc34938b14f3aa7499bbefe32571"
    }
   },
@@ -930,7 +930,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -977,11 +977,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/geyser/dist/geyser-puna.html": "f0a09468ae84c6cb4c9f3bc79afb41b798b7554663e3e91f952251cb3d7b24c7",
+    "biomes/geyser/dist/geyser-puna.html": "4dadbff0354f7e6119d4c1c63d281b833f98bfbb7582386da43240e6dd106a53",
     "biomes/geyser/dist/geyser-puna.tex.geyser.js": "00fec9f639d97c5861de3ddbdd082eee787742e209396408405820cb566e7376"
    },
    "outputs_raw": {
-    "biomes/geyser/dist/geyser-puna.html": "f0a09468ae84c6cb4c9f3bc79afb41b798b7554663e3e91f952251cb3d7b24c7",
+    "biomes/geyser/dist/geyser-puna.html": "4dadbff0354f7e6119d4c1c63d281b833f98bfbb7582386da43240e6dd106a53",
     "biomes/geyser/dist/geyser-puna.tex.geyser.js": "00fec9f639d97c5861de3ddbdd082eee787742e209396408405820cb566e7376"
    }
   },
@@ -1115,7 +1115,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -1161,12 +1161,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/geyser/dist/geyser-stills.html": "ab145d563669d900731fef6797c6d188bb98ab337c7e0ce82a49c64f7fad18e8",
+    "biomes/geyser/dist/geyser-stills.html": "d54f1ad93c4c1fdcb9803bf3586209dffa96c181652390de36b30776eb6ad33b",
     "biomes/geyser/dist/geyser-stills.tex.geyser.js": "628094a64deb010b625ab11a9b1d0ff1e33bfc36a67b0fc18f0ca6a8b6bc06e1",
     "biomes/geyser/dist/geyser-stills.tex.hyperjungle.js": "74fd558ff5cc474d89ac3b9b4d72135710912c7f05db1fac28876d014a4a0d94"
    },
    "outputs_raw": {
-    "biomes/geyser/dist/geyser-stills.html": "ab145d563669d900731fef6797c6d188bb98ab337c7e0ce82a49c64f7fad18e8",
+    "biomes/geyser/dist/geyser-stills.html": "d54f1ad93c4c1fdcb9803bf3586209dffa96c181652390de36b30776eb6ad33b",
     "biomes/geyser/dist/geyser-stills.tex.geyser.js": "628094a64deb010b625ab11a9b1d0ff1e33bfc36a67b0fc18f0ca6a8b6bc06e1",
     "biomes/geyser/dist/geyser-stills.tex.hyperjungle.js": "74fd558ff5cc474d89ac3b9b4d72135710912c7f05db1fac28876d014a4a0d94"
    }

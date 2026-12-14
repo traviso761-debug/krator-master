@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""python3 tools/add_expressions.py <male|female> <dir of expressions.npz> [--pieces <dir> ...]
+"""python3 tools/add_expressions.py <male|female|giant> <dir of expressions.npz> [--pieces <dir> ...]
 
-Adds the expression sliders that tools/bake_expressions.py baked (in Blender) to a body's kit, without a whole build:
+Adds the expression sliders that tools/bake_expressions.py baked (in Blender; giant takes the man's export, since
+mpfb_giant shares mpfb_male's 1x base mesh and scales 2x at the figure root) to a body's kit, without a whole build:
 - data/mpfb_<body>/kit.json and its Godot copy (godot/data/characters/mpfb_<body>/kit.json): each expression a target
   ('expr:<id>:positive', after the targets there are, or in its own place again on a rerun) and a slider in the group
   'Expression' (the page's editor shows it; neither runtime draws it for a stranger, so no crowd changes);
@@ -11,7 +12,7 @@ Adds the expression sliders that tools/bake_expressions.py baked (in Blender) to
   vertices, by inverse squared distance: MPFB's refit fits a beard to the skin the same way, and most library beards
   are not installed in the Blender this runs on). Each file is rewritten whole (a new file, so a hard link to
   another checkout's pieces is left as it was); the targets it had keep their bytes.
-Mods and non-human heads (their deltas are the base's: make_mpfb.py NpzAlias) do not take expressions yet.
+Mods and non-human heads (their deltas are the base's: make_mpfb.py NpzAlias) take their own jaw / blink targets.
 """
 import json
 import os
@@ -28,7 +29,8 @@ import glbio  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(HERE))
 UNIT = 1e-4
-LABELS = {'grin': 'Grin', 'talk_open': 'Mouth open', 'talk_round': 'Lips rounded', 'talk_wide': 'Lips wide'}
+LABELS = {'grin': 'Grin', 'talk_open': 'Mouth open', 'talk_round': 'Lips rounded', 'talk_wide': 'Lips wide',
+          'talk_press': 'Lips pressed', 'talk_dent': 'Lip bite (f/v)', 'blink': 'Eyes closed', 'brow_up': 'Brows raised'}
 
 
 def write_new(path, data):

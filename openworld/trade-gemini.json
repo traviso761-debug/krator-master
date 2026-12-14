@@ -2391,7 +2391,7 @@
       "captured": 12.97,
       "fenced": 11.93,
       "top_victims": [
-        "cFlit-qBon (12.97)"
+        "!Flit-!Bon (12.97)"
       ],
       "top_fence_buyers": [
         "Empire of Iziz (4.8)",
@@ -2969,7 +2969,7 @@
       "fenced": 6.79,
       "top_victims": [
         "Hueru-Kuran (4.18)",
-        "cFlit-qBon (3.2)"
+        "!Flit-!Bon (3.2)"
       ],
       "top_fence_buyers": [
         "Empire of Iziz (3.32)",
@@ -10128,8 +10128,8 @@
         }
       ]
     },
-    "cFlit-qBon": {
-      "polity": "cFlit-qBon",
+    "!Flit-!Bon": {
+      "polity": "!Flit-!Bon",
       "settlement_count": 3,
       "population": 9612,
       "settlements": [
@@ -14915,7 +14915,7 @@
           "exported": 5.21
         },
         {
-          "polity": "cFlit-qBon",
+          "polity": "!Flit-!Bon",
           "surplus": 190.06,
           "share_pct": 3.0,
           "exported": 22.18
@@ -15103,7 +15103,7 @@
         {
           "id": "sdeepward1",
           "name": "Deep-Ward Anchorage",
-          "polity": "cFlit-qBon",
+          "polity": "!Flit-!Bon",
           "pos": [
             148,
             492
@@ -19194,7 +19194,7 @@
         {
           "from_id": "sdeepward1",
           "from": "Deep-Ward Anchorage",
-          "from_polity": "cFlit-qBon",
+          "from_polity": "!Flit-!Bon",
           "from_pos": [
             148,
             492
@@ -30561,7 +30561,7 @@
           "exported": 66.51
         },
         {
-          "polity": "cFlit-qBon",
+          "polity": "!Flit-!Bon",
           "surplus": 99.32,
           "share_pct": 10.4,
           "exported": 42.91
@@ -30741,7 +30741,7 @@
         {
           "id": "sdeepward1",
           "name": "Deep-Ward Anchorage",
-          "polity": "cFlit-qBon",
+          "polity": "!Flit-!Bon",
           "pos": [
             148,
             492
@@ -30751,7 +30751,7 @@
         {
           "id": "scopptarn1",
           "name": "Copper Tarn",
-          "polity": "cFlit-qBon",
+          "polity": "!Flit-!Bon",
           "pos": [
             148,
             1142
@@ -31699,7 +31699,7 @@
         {
           "from_id": "sdeepward1",
           "from": "Deep-Ward Anchorage",
-          "from_polity": "cFlit-qBon",
+          "from_polity": "!Flit-!Bon",
           "from_pos": [
             148,
             492
@@ -32061,7 +32061,7 @@
         {
           "from_id": "scopptarn1",
           "from": "Copper Tarn",
-          "from_polity": "cFlit-qBon",
+          "from_polity": "!Flit-!Bon",
           "from_pos": [
             148,
             1142
@@ -33439,7 +33439,7 @@
         {
           "from_id": "sdeepward1",
           "from": "Deep-Ward Anchorage",
-          "from_polity": "cFlit-qBon",
+          "from_polity": "!Flit-!Bon",
           "from_pos": [
             148,
             492
@@ -35956,7 +35956,7 @@
           "exported": 48.06
         },
         {
-          "polity": "cFlit-qBon",
+          "polity": "!Flit-!Bon",
           "surplus": 123.33,
           "share_pct": 29.0,
           "exported": 45.78
@@ -36070,7 +36070,7 @@
         {
           "id": "sdeepward1",
           "name": "Deep-Ward Anchorage",
-          "polity": "cFlit-qBon",
+          "polity": "!Flit-!Bon",
           "pos": [
             148,
             492
@@ -36080,7 +36080,7 @@
         {
           "id": "sfleetborn1",
           "name": "Fleetborn Cove",
-          "polity": "cFlit-qBon",
+          "polity": "!Flit-!Bon",
           "pos": [
             236,
             240
@@ -36521,7 +36521,7 @@
         {
           "from_id": "sdeepward1",
           "from": "Deep-Ward Anchorage",
-          "from_polity": "cFlit-qBon",
+          "from_polity": "!Flit-!Bon",
           "from_pos": [
             148,
             492
@@ -36838,7 +36838,7 @@
         {
           "from_id": "sfleetborn1",
           "from": "Fleetborn Cove",
-          "from_polity": "cFlit-qBon",
+          "from_polity": "!Flit-!Bon",
           "from_pos": [
             236,
             240
@@ -37175,7 +37175,7 @@
         {
           "from_id": "sdeepward1",
           "from": "Deep-Ward Anchorage",
-          "from_polity": "cFlit-qBon",
+          "from_polity": "!Flit-!Bon",
           "from_pos": [
             148,
             492
@@ -37859,7 +37859,7 @@
         {
           "from_id": "sdeepward1",
           "from": "Deep-Ward Anchorage",
-          "from_polity": "cFlit-qBon",
+          "from_polity": "!Flit-!Bon",
           "from_pos": [
             148,
             492
@@ -38985,7 +38985,7 @@
         {
           "from_id": "sdeepward1",
           "from": "Deep-Ward Anchorage",
-          "from_polity": "cFlit-qBon",
+          "from_polity": "!Flit-!Bon",
           "from_pos": [
             148,
             492
@@ -39332,7 +39332,7 @@
         {
           "from_id": "sdeepward1",
           "from": "Deep-Ward Anchorage",
-          "from_polity": "cFlit-qBon",
+          "from_polity": "!Flit-!Bon",
           "from_pos": [
             148,
             492
@@ -40625,7 +40625,7 @@
         {
           "from_id": "sfleetborn1",
           "from": "Fleetborn Cove",
-          "from_polity": "cFlit-qBon",
+          "from_polity": "!Flit-!Bon",
           "from_pos": [
             236,
             240
@@ -89217,7 +89217,7 @@
           "exported": 114.48
         },
         {
-          "polity": "cFlit-qBon",
+          "polity": "!Flit-!Bon",
           "surplus": 1937.37,
           "share_pct": 3.9,
           "exported": 162.59
@@ -89319,7 +89319,7 @@
         {
           "id": "sdeepward1",
           "name": "Deep-Ward Anchorage",
-          "polity": "cFlit-qBon",
+          "polity": "!Flit-!Bon",
           "pos": [
             148,
             492
@@ -154603,7 +154603,7 @@
           "exported": 6.33
         },
         {
-          "polity": "cFlit-qBon",
+          "polity": "!Flit-!Bon",
           "surplus": 49544.45,
           "share_pct": 0.9,
           "exported": 9.27
@@ -154741,7 +154741,7 @@
         {
           "id": "sdeepward1",
           "name": "Deep-Ward Anchorage",
-          "polity": "cFlit-qBon",
+          "polity": "!Flit-!Bon",
           "pos": [
             148,
             492
@@ -164821,7 +164821,7 @@
           "exported": 16.92
         },
         {
-          "polity": "cFlit-qBon",
+          "polity": "!Flit-!Bon",
           "surplus": 12.25,
           "share_pct": 5.9,
           "exported": 1.22
@@ -170118,7 +170118,7 @@
           "exported": 12.26
         },
         {
-          "polity": "cFlit-qBon",
+          "polity": "!Flit-!Bon",
           "surplus": 7.18,
           "share_pct": 1.1,
           "exported": 7.1
@@ -206606,7 +206606,7 @@
       ],
       "importers": [
         {
-          "polity": "cFlit-qBon",
+          "polity": "!Flit-!Bon",
           "deficit": 56.56,
           "share_pct": 15.6,
           "imported": 54.17
@@ -206832,7 +206832,7 @@
         {
           "id": "sfleetborn1",
           "name": "Fleetborn Cove",
-          "polity": "cFlit-qBon",
+          "polity": "!Flit-!Bon",
           "pos": [
             236,
             240
@@ -206842,7 +206842,7 @@
         {
           "id": "sdeepward1",
           "name": "Deep-Ward Anchorage",
-          "polity": "cFlit-qBon",
+          "polity": "!Flit-!Bon",
           "pos": [
             148,
             492
@@ -206852,7 +206852,7 @@
         {
           "id": "scopptarn1",
           "name": "Copper Tarn",
-          "polity": "cFlit-qBon",
+          "polity": "!Flit-!Bon",
           "pos": [
             148,
             1142
@@ -207962,7 +207962,7 @@
           ],
           "to_id": "sfleetborn1",
           "to": "Fleetborn Cove",
-          "to_polity": "cFlit-qBon",
+          "to_polity": "!Flit-!Bon",
           "to_pos": [
             236,
             240
@@ -208319,7 +208319,7 @@
           ],
           "to_id": "scopptarn1",
           "to": "Copper Tarn",
-          "to_polity": "cFlit-qBon",
+          "to_polity": "!Flit-!Bon",
           "to_pos": [
             148,
             1142
@@ -208641,7 +208641,7 @@
           ],
           "to_id": "sdeepward1",
           "to": "Deep-Ward Anchorage",
-          "to_polity": "cFlit-qBon",
+          "to_polity": "!Flit-!Bon",
           "to_pos": [
             148,
             492
@@ -209792,7 +209792,7 @@
           ],
           "to_id": "sdeepward1",
           "to": "Deep-Ward Anchorage",
-          "to_polity": "cFlit-qBon",
+          "to_polity": "!Flit-!Bon",
           "to_pos": [
             148,
             492
@@ -210958,7 +210958,7 @@
           ],
           "to_id": "sfleetborn1",
           "to": "Fleetborn Cove",
-          "to_polity": "cFlit-qBon",
+          "to_polity": "!Flit-!Bon",
           "to_pos": [
             236,
             240
@@ -234806,7 +234806,7 @@
           "imported": 337.37
         },
         {
-          "polity": "cFlit-qBon",
+          "polity": "!Flit-!Bon",
           "deficit": 254.5,
           "share_pct": 1.4,
           "imported": 169.67
@@ -250298,7 +250298,7 @@
           "imported": 2.79
         },
         {
-          "polity": "cFlit-qBon",
+          "polity": "!Flit-!Bon",
           "deficit": 2.5,
           "share_pct": 1.5,
           "imported": 0.35
@@ -438895,7 +438895,7 @@
           "exported": 86.52
         },
         {
-          "polity": "cFlit-qBon",
+          "polity": "!Flit-!Bon",
           "surplus": 82.31,
           "share_pct": 3.0,
           "exported": 81.16
@@ -441782,7 +441782,7 @@
         {
           "from_id": "sdeepward1",
           "from": "Deep-Ward Anchorage",
-          "from_polity": "cFlit-qBon",
+          "from_polity": "!Flit-!Bon",
           "from_pos": [
             148,
             492
@@ -580436,7 +580436,7 @@
       "class": "luxury",
       "tier": "compact",
       "unit": "unit",
-      "note": "sub-polar Hueru-Kuran & cFlit-qBon whale-oil, frost-coral & glacier pelts shipped from Crookshore calderas via Farport & Battered Isle",
+      "note": "sub-polar Hueru-Kuran & !Flit-!Bon whale-oil, frost-coral & glacier pelts shipped from Crookshore calderas via Farport & Battered Isle",
       "total_traded": 181.91,
       "pirate_captured": 7.376,
       "mode_pct": {
@@ -580454,7 +580454,7 @@
           "exported": 98.29
         },
         {
-          "polity": "cFlit-qBon",
+          "polity": "!Flit-!Bon",
           "surplus": 86.21,
           "share_pct": 42.8,
           "exported": 76.83
@@ -580548,7 +580548,7 @@
         {
           "id": "sdeepward1",
           "name": "Deep-Ward Anchorage",
-          "polity": "cFlit-qBon",
+          "polity": "!Flit-!Bon",
           "pos": [
             148,
             492
@@ -580568,7 +580568,7 @@
         {
           "id": "sfleetborn1",
           "name": "Fleetborn Cove",
-          "polity": "cFlit-qBon",
+          "polity": "!Flit-!Bon",
           "pos": [
             236,
             240
@@ -581054,7 +581054,7 @@
         {
           "from_id": "sdeepward1",
           "from": "Deep-Ward Anchorage",
-          "from_polity": "cFlit-qBon",
+          "from_polity": "!Flit-!Bon",
           "from_pos": [
             148,
             492
@@ -582120,7 +582120,7 @@
         {
           "from_id": "sdeepward1",
           "from": "Deep-Ward Anchorage",
-          "from_polity": "cFlit-qBon",
+          "from_polity": "!Flit-!Bon",
           "from_pos": [
             148,
             492
@@ -583730,7 +583730,7 @@
         {
           "from_id": "sfleetborn1",
           "from": "Fleetborn Cove",
-          "from_polity": "cFlit-qBon",
+          "from_polity": "!Flit-!Bon",
           "from_pos": [
             236,
             240
@@ -584042,7 +584042,7 @@
         {
           "from_id": "sfleetborn1",
           "from": "Fleetborn Cove",
-          "from_polity": "cFlit-qBon",
+          "from_polity": "!Flit-!Bon",
           "from_pos": [
             236,
             240
@@ -584354,7 +584354,7 @@
         {
           "from_id": "sdeepward1",
           "from": "Deep-Ward Anchorage",
-          "from_polity": "cFlit-qBon",
+          "from_polity": "!Flit-!Bon",
           "from_pos": [
             148,
             492
@@ -613714,11 +613714,11 @@
     },
     "paktong": {
       "id": "paktong",
-      "label": "cFlit-qBon marine white-copper (Cu-Ni-Zn paktong)",
+      "label": "!Flit-!Bon marine white-copper (Cu-Ni-Zn paktong)",
       "class": "metal",
       "tier": "medium",
       "unit": "t",
-      "note": "corrosion-proof Cu-Ni-Zn alloy smelted on cFlit-qBon arkSmelters from Arch phytomined nickel-ash + Copper Tarn (148,1142) native copper/zinc; exported to Farport, Ria Sound & Ring Sea fleets",
+      "note": "corrosion-proof Cu-Ni-Zn alloy smelted on !Flit-!Bon arkSmelters from Arch phytomined nickel-ash + Copper Tarn (148,1142) native copper/zinc; exported to Farport, Ria Sound & Ring Sea fleets",
       "total_traded": 285.34,
       "pirate_captured": 12.967,
       "mode_pct": {
@@ -613730,7 +613730,7 @@
       },
       "producers": [
         {
-          "polity": "cFlit-qBon",
+          "polity": "!Flit-!Bon",
           "surplus": 290.32,
           "share_pct": 96.1,
           "exported": 273.41
@@ -613814,7 +613814,7 @@
         {
           "id": "sdeepward1",
           "name": "Deep-Ward Anchorage",
-          "polity": "cFlit-qBon",
+          "polity": "!Flit-!Bon",
           "pos": [
             148,
             492
@@ -613824,7 +613824,7 @@
         {
           "id": "sfleetborn1",
           "name": "Fleetborn Cove",
-          "polity": "cFlit-qBon",
+          "polity": "!Flit-!Bon",
           "pos": [
             236,
             240
@@ -613834,7 +613834,7 @@
         {
           "id": "scopptarn1",
           "name": "Copper Tarn",
-          "polity": "cFlit-qBon",
+          "polity": "!Flit-!Bon",
           "pos": [
             148,
             1142
@@ -614008,7 +614008,7 @@
         {
           "from_id": "sdeepward1",
           "from": "Deep-Ward Anchorage",
-          "from_polity": "cFlit-qBon",
+          "from_polity": "!Flit-!Bon",
           "from_pos": [
             148,
             492
@@ -614370,7 +614370,7 @@
         {
           "from_id": "sdeepward1",
           "from": "Deep-Ward Anchorage",
-          "from_polity": "cFlit-qBon",
+          "from_polity": "!Flit-!Bon",
           "from_pos": [
             148,
             492
@@ -614697,7 +614697,7 @@
         {
           "from_id": "sfleetborn1",
           "from": "Fleetborn Cove",
-          "from_polity": "cFlit-qBon",
+          "from_polity": "!Flit-!Bon",
           "from_pos": [
             236,
             240
@@ -615009,7 +615009,7 @@
         {
           "from_id": "sfleetborn1",
           "from": "Fleetborn Cove",
-          "from_polity": "cFlit-qBon",
+          "from_polity": "!Flit-!Bon",
           "from_pos": [
             236,
             240
@@ -615321,7 +615321,7 @@
         {
           "from_id": "sdeepward1",
           "from": "Deep-Ward Anchorage",
-          "from_polity": "cFlit-qBon",
+          "from_polity": "!Flit-!Bon",
           "from_pos": [
             148,
             492
@@ -615648,7 +615648,7 @@
         {
           "from_id": "sdeepward1",
           "from": "Deep-Ward Anchorage",
-          "from_polity": "cFlit-qBon",
+          "from_polity": "!Flit-!Bon",
           "from_pos": [
             148,
             492
@@ -616377,7 +616377,7 @@
         {
           "from_id": "sfleetborn1",
           "from": "Fleetborn Cove",
-          "from_polity": "cFlit-qBon",
+          "from_polity": "!Flit-!Bon",
           "from_pos": [
             236,
             240
@@ -616684,7 +616684,7 @@
         {
           "from_id": "scopptarn1",
           "from": "Copper Tarn",
-          "from_polity": "cFlit-qBon",
+          "from_polity": "!Flit-!Bon",
           "from_pos": [
             148,
             1142
@@ -617001,7 +617001,7 @@
         {
           "from_id": "sdeepward1",
           "from": "Deep-Ward Anchorage",
-          "from_polity": "cFlit-qBon",
+          "from_polity": "!Flit-!Bon",
           "from_pos": [
             148,
             492
@@ -617418,7 +617418,7 @@
         {
           "from_id": "sfleetborn1",
           "from": "Fleetborn Cove",
-          "from_polity": "cFlit-qBon",
+          "from_polity": "!Flit-!Bon",
           "from_pos": [
             236,
             240
@@ -617775,7 +617775,7 @@
         {
           "from_id": "sdeepward1",
           "from": "Deep-Ward Anchorage",
-          "from_polity": "cFlit-qBon",
+          "from_polity": "!Flit-!Bon",
           "from_pos": [
             148,
             492
@@ -618112,7 +618112,7 @@
         {
           "from_id": "sdeepward1",
           "from": "Deep-Ward Anchorage",
-          "from_polity": "cFlit-qBon",
+          "from_polity": "!Flit-!Bon",
           "from_pos": [
             148,
             492
@@ -618574,7 +618574,7 @@
         {
           "from_id": "sdeepward1",
           "from": "Deep-Ward Anchorage",
-          "from_polity": "cFlit-qBon",
+          "from_polity": "!Flit-!Bon",
           "from_pos": [
             148,
             492

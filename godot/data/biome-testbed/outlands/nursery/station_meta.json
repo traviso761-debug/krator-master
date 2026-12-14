@@ -1,0 +1,60 @@
+{
+  "biome": "outlands",
+  "station": "nursery",
+  "source": "biomes/outlands/PLAN.md (Godot-native 9-colony Power-Voronoi mycelial mosaic, 32 colonial forms + 3 solitary decomposers, Fog Wall belt, Gem Hills emerald pits, Nursery Bench yardangs, Trickster's House & Mires)",
+  "synthetic": "ol_nursery",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "The Nursery Bench (+3,963 m) \u2014 Outland-Bore Yardangs, Pod-Tower Hexapod Nests, Brood Pads & 2.2 km Gap Scarp",
+    "pos": [
+      -36.0,
+      3970.2,
+      48.0
+    ],
+    "target": [
+      8.0,
+      3965.7,
+      -56.0
+    ],
+    "agl": 7.2,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The Nursery Bench (+3,963 m) \u2014 Outland-Bore Yardangs, Pod-Tower Hexapod Nests, Brood Pads & 2.2 km Gap Scarp",
+      "pos": [
+        -36.0,
+        3970.2,
+        48.0
+      ],
+      "target": [
+        8.0,
+        3965.7,
+        -56.0
+      ],
+      "agl": 7.2,
+      "wet": false
+    },
+    {
+      "name": "Gap-Head Rim Overlooking the 2.2 km Plunge into the Lush Outland Gate Trough",
+      "pos": [
+        48.0,
+        3970.3,
+        -44.0
+      ],
+      "target": [
+        -12.0,
+        3856.5,
+        -140.0
+      ],
+      "agl": 7.2,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

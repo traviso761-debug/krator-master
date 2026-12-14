@@ -11,7 +11,7 @@
     "name": "Four-Way Pass & Spring Tarn",
     "pos": [
       -84.0,
-      1529.3,
+      1529.2,
       58.0
     ],
     "target": [
@@ -27,7 +27,7 @@
       "name": "Four-Way Pass & Spring Tarn",
       "pos": [
         -84.0,
-        1529.3,
+        1529.2,
         58.0
       ],
       "target": [
@@ -47,12 +47,12 @@
       ],
       "target": [
         -12.0,
-        1522.4,
+        1522.3,
         10.0
       ],
       "agl": 8.5,
       "wet": false
     }
   ],
-  "exported": "2026-12-02"
+  "exported": "2026-12-09"
 }

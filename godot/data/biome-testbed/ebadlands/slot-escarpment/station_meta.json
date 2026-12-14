@@ -1,0 +1,70 @@
+{
+  "biome": "ebadlands",
+  "station": "slot-escarpment",
+  "page": "biomes/ebadlands/dist/ebadlands-waste.html",
+  "box": [
+    1240,
+    -920,
+    1800,
+    -360
+  ],
+  "hero_view": {
+    "name": "The slot canyon",
+    "pos": [
+      1424.07,
+      216.6,
+      -626.17
+    ],
+    "target": [
+      1664.07,
+      214.11,
+      -674.85
+    ],
+    "agl": 6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The dissected badlands from the step",
+      "pos": [
+        1736.65,
+        463.32,
+        -900
+      ],
+      "target": [
+        316.65,
+        228.72,
+        -700
+      ],
+      "agl": 30,
+      "wet": false
+    },
+    {
+      "name": "The slot canyon",
+      "pos": [
+        1424.07,
+        216.6,
+        -626.17
+      ],
+      "target": [
+        1664.07,
+        214.11,
+        -674.85
+      ],
+      "agl": 6,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 33,
+    "instances": 14370,
+    "buckets": 2,
+    "triangles": 39024,
+    "materials": 40,
+    "textures": 32,
+    "records": 171,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

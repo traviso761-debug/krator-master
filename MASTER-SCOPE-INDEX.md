@@ -37,7 +37,7 @@
 | **Lower Ria & Upper Ria Dynasties v3 (SE Asian × African, Rank 1–4 Pinnacled/Nāga/Swan Helms)** | [ria_dynasties_garment_and_arms_scope.md](file:///C:/Users/travi/.gemini/antigravity/brain/90fc1231-0f9f-4770-9ae3-2ed1dc1add67/ria_dynasties_garment_and_arms_scope.md) | **SHIPPED** (`24` M+F tiers, `4` procedural props, `8` PBR swatches) |
 | **Visionary Order of the Needle (*Seers*) & Court of the Amber Seal** | [order_of_the_needle_refinement.md](file:///C:/Users/travi/.gemini/antigravity/brain/90fc1231-0f9f-4770-9ae3-2ed1dc1add67/order_of_the_needle_refinement.md) | **SHIPPED** (`10` M+F tiers = `120` fits, `14` props/edibles, `6` stations, `4` trailside, `6` clips, `1` combat profile; `0%` ferrous iron verified) |
 | **Zeijani, Andarū, Islanders, Hookfleet, Throne & Mariners/Pirates** | [zeijani_andaru_ring_sea_scope.md](file:///C:/Users/travi/.gemini/antigravity/brain/90fc1231-0f9f-4770-9ae3-2ed1dc1add67/zeijani_andaru_ring_sea_scope.md) | **SHIPPED** (`385681d6a` / `923006315`) |
-| **Fleet-Born (`cFlīt-qBōn`), Shore-Kin & Deep-Ward (`godot/deep_ward.tscn`)** | [fleet_born_and_deep_ward_scope.md](file:///C:/Users/travi/.gemini/antigravity/brain/90fc1231-0f9f-4770-9ae3-2ed1dc1add67/fleet_born_and_deep_ward_scope.md) | **SHIPPED** (`f1f1b64d2` / `923006315`) |
+| **Fleet-Born (`!Flīt-!Bōn`), Shore-Kin & Deep-Ward (`godot/deep_ward.tscn`)** | [fleet_born_and_deep_ward_scope.md](file:///C:/Users/travi/.gemini/antigravity/brain/90fc1231-0f9f-4770-9ae3-2ed1dc1add67/fleet_born_and_deep_ward_scope.md) | **SHIPPED** (`f1f1b64d2` / `923006315`) |
 | **Voth, Twin Arcologies (`Drum` & `Torus`) & Eternal State / Farport / Hayrant** | [voth_arcologies_and_eternal_state_scope.md](file:///C:/Users/travi/.gemini/antigravity/brain/90fc1231-0f9f-4770-9ae3-2ed1dc1add67/voth_arcologies_and_eternal_state_scope.md) | **SHIPPED** (`4a8838140` / `05f2feeab`) |
 | **Eastern Highlands Props, Furniture, Fauna & Animations** | [ehighlands_props_and_animations_scope.md](file:///C:/Users/travi/.gemini/antigravity/brain/90fc1231-0f9f-4770-9ae3-2ed1dc1add67/ehighlands_props_and_animations_scope.md) | **SHIPPED** |
 | **Jimjam, Ardent, The Cut, Catch/Bowl & Stalker Range Props/Stations/Fauna** | [jimjam_ardent_cut_catch_bowl_stalker_prop_scope.md](file:///C:/Users/travi/.gemini/antigravity/brain/90fc1231-0f9f-4770-9ae3-2ed1dc1add67/jimjam_ardent_cut_catch_bowl_stalker_prop_scope.md) | **SHIPPED** |
@@ -104,7 +104,7 @@
 | [GODOT-LOOK-PLAN.md](file:///C:/Users/travi/Documents/krator-garments/GODOT-LOOK-PLAN.md) | `876` | Krator in Godot: the look plan |
 | [GODOT-PLAN.md](file:///C:/Users/travi/Documents/krator-garments/GODOT-PLAN.md) | `952` | Krator to Godot: the audit and the port plan |
 | [MODULARITY-PLAN.md](file:///C:/Users/travi/Documents/krator-garments/MODULARITY-PLAN.md) | `543` | Modularity plan: move shared code off kits and settlements onto core |
-| [OPTIMIZATION-PLAN-2026-11-10.md](file:///C:/Users/travi/Documents/krator-garments/OPTIMIZATION-PLAN-2026-11-10.md) | `253` | Krator Optimization Analysis & Implementation Plan (2026-11-10) |
+| [docs/archive/OPTIMIZATION-PLAN-2026-11-10.md](file:///C:/Users/travi/Documents/krator-garments/OPTIMIZATION-PLAN-2026-11-10.md) | `253` | Krator Optimization Analysis & Implementation Plan (2026-11-10) |
 | [PERF-PLAN.md](file:///C:/Users/travi/Documents/krator-garments/PERF-PLAN.md) | `123` | Krator: the optimization plan for the next all-builds rebuild (2026-11-10) |
 
 ### STAGE-8 (`1`)

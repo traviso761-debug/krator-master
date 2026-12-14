@@ -1,0 +1,20 @@
+{
+  "format": "krator-relocatable-site-ground",
+  "version": 1,
+  "id": "er.caves",
+  "name": "The Caves of Ice (Self-Contained Relocatable Sanctuary Unit)",
+  "default_pin_sphere": [
+    -239375.0,
+    -63615.0
+  ],
+  "auto_orient_uphill": true,
+  "step": 4.0,
+  "half": 160.0,
+  "nx": 81,
+  "nz": 81,
+  "x0": -160.0,
+  "x1": 160.0,
+  "z0": -160.0,
+  "z1": 160.0,
+  "unit": "relative metres around the target pin's live open-world ground height; drop anywhere by changing pin_sphere"
+}

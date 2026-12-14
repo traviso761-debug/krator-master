@@ -1,0 +1,60 @@
+{
+  "biome": "greatchasm",
+  "station": "bench",
+  "source": "biomes/greatchasm/PLAN.md (Godot-native 12.8 km bone-dry failed rift graben, dual Sill post, CO2 hollows & halite-sifters)",
+  "synthetic": "greatchasm_bench",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "East Bench Caravan Road, Towering Basalt Feeder-Dike Fins & 2.9 km Abyss Drop",
+    "pos": [
+      30.0,
+      1756.7,
+      -36.0
+    ],
+    "target": [
+      -24.0,
+      1752.5,
+      12.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "East Bench Caravan Road, Towering Basalt Feeder-Dike Fins & 2.9 km Abyss Drop",
+      "pos": [
+        30.0,
+        1756.7,
+        -36.0
+      ],
+      "target": [
+        -24.0,
+        1752.5,
+        12.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Yuni Caravan Night-Halt Tents, Pleat-Columns & Thermal-Spear Blades",
+      "pos": [
+        22.0,
+        1756.7,
+        -46.0
+      ],
+      "target": [
+        12.0,
+        1758.7,
+        12.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

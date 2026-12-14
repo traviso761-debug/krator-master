@@ -1,0 +1,55 @@
+{
+  "biome": "galvanic",
+  "station": "strand",
+  "page": "biomes/galvanic/dist/galvanic.html",
+  "box": [
+    -400,
+    -328,
+    80,
+    152
+  ],
+  "hero_view": {
+    "name": "A stream's iron terraces",
+    "pos": [
+      -153.52,
+      -2596.63,
+      -100.97
+    ],
+    "target": [
+      -173.52,
+      -2599.73,
+      -74.97
+    ],
+    "agl": 2.2,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "A stream's iron terraces",
+      "pos": [
+        -153.52,
+        -2596.63,
+        -100.97
+      ],
+      "target": [
+        -173.52,
+        -2599.73,
+        -74.97
+      ],
+      "agl": 2.2,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 54,
+    "instances": 4239,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 21,
+    "textures": 18,
+    "records": 25,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

@@ -1,0 +1,60 @@
+{
+  "biome": "arcflow",
+  "station": "seep",
+  "source": "biomes/arcflow/PLAN.md (Godot-native 55 m Kukersite Klint falls, zebra-cumulate Koski rapids, Jumala-Tuli H2/CH4 seep, Raha-Maak Carnelian islands & Ancient Soil-Auger)",
+  "synthetic": "af_seep",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Jumala-Tuli Alkaline Seep \u2014 6-Tread Cerulean Travertine Cascade, 4 H2/CH4 Cold-Flames & Carnelian Thrust Scarp",
+    "pos": [
+      -44.0,
+      153.8,
+      46.0
+    ],
+    "target": [
+      2.0,
+      164.0,
+      -4.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Jumala-Tuli Alkaline Seep \u2014 6-Tread Cerulean Travertine Cascade, 4 H2/CH4 Cold-Flames & Carnelian Thrust Scarp",
+      "pos": [
+        -44.0,
+        153.8,
+        46.0
+      ],
+      "target": [
+        2.0,
+        164.0,
+        -4.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Kulaneva Ikki Covenant Citadel & Covered Weir Guarding the Serpentinite Obduction Front",
+      "pos": [
+        48.0,
+        154.0,
+        34.0
+      ],
+      "target": [
+        -34.0,
+        149.7,
+        18.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

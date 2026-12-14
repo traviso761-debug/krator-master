@@ -1,0 +1,60 @@
+{
+  "biome": "tiers",
+  "station": "tread",
+  "source": "biomes/tiers/PLAN.md (Godot-native 5-step Coyote Kingdom staircase, travertine pools, 911 m lip cataract & tiered flora)",
+  "synthetic": "tiers_tread",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "High White-and-Grey Step Outlier Table Buttes, Terracettes & Coyote Summer Fold",
+    "pos": [
+      -24.0,
+      4642.5,
+      -6.0
+    ],
+    "target": [
+      46.0,
+      4672.0,
+      -56.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "High White-and-Grey Step Outlier Table Buttes, Terracettes & Coyote Summer Fold",
+      "pos": [
+        -24.0,
+        4642.5,
+        -6.0
+      ],
+      "target": [
+        46.0,
+        4672.0,
+        -56.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "70 m Dry Stepcut Sandstone Gorge, Stack-Cushions & Riser Ibex",
+      "pos": [
+        -54.0,
+        4576.6,
+        44.0
+      ],
+      "target": [
+        12.0,
+        4572.2,
+        78.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

@@ -140,7 +140,7 @@
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/92k-host-keys.js": "d3eaefd605d5ac360f205e7628bba245fbcfcd518c8fc8d79d2743556143df06",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
@@ -193,12 +193,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/necanyons/dist/necanyons.html": "48d51309102ef7199f5a5fc04b6dac2645ef6f9588e77191e40a17323710fe4c",
+    "biomes/necanyons/dist/necanyons.html": "7db8945793dcee0b1a61a538c68f79359671a906673f0264f2431ec4badd4138",
     "biomes/necanyons/dist/necanyons.tex.hyperjungle.js": "88a537ac6f64053ddc13941a133d36e8d1802a313ed1873b3e6a1e73ec741b4d",
     "biomes/necanyons/dist/necanyons.tex.necanyons.js": "ded93b86c9c76702215a5839857bdb982d0da358450cabd25f8d02fb127c2f54"
    },
    "outputs_raw": {
-    "biomes/necanyons/dist/necanyons.html": "48d51309102ef7199f5a5fc04b6dac2645ef6f9588e77191e40a17323710fe4c",
+    "biomes/necanyons/dist/necanyons.html": "7db8945793dcee0b1a61a538c68f79359671a906673f0264f2431ec4badd4138",
     "biomes/necanyons/dist/necanyons.tex.hyperjungle.js": "88a537ac6f64053ddc13941a133d36e8d1802a313ed1873b3e6a1e73ec741b4d",
     "biomes/necanyons/dist/necanyons.tex.necanyons.js": "ded93b86c9c76702215a5839857bdb982d0da358450cabd25f8d02fb127c2f54"
    }
@@ -346,7 +346,7 @@
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/92k-host-keys.js": "d3eaefd605d5ac360f205e7628bba245fbcfcd518c8fc8d79d2743556143df06",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
@@ -400,12 +400,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/necanyons/dist/necanyons-benches.html": "3c7034834624e4bff93409cac10b576774e4f815f2f813633a814364ed20acd5",
+    "biomes/necanyons/dist/necanyons-benches.html": "d902a97da38deb64208ce80559356896489ea30a084680a2bbddee3f4727f42e",
     "biomes/necanyons/dist/necanyons-benches.tex.hyperjungle.js": "b35e25046e177e19cc50917083c1b2ba2a3e9fdd8d880bcf1bced6d09d9da891",
     "biomes/necanyons/dist/necanyons-benches.tex.necanyons.js": "97909805bd73eef137bd665d170fe3a5f118dab059f2041f1df47d0e9454928b"
    },
    "outputs_raw": {
-    "biomes/necanyons/dist/necanyons-benches.html": "3c7034834624e4bff93409cac10b576774e4f815f2f813633a814364ed20acd5",
+    "biomes/necanyons/dist/necanyons-benches.html": "d902a97da38deb64208ce80559356896489ea30a084680a2bbddee3f4727f42e",
     "biomes/necanyons/dist/necanyons-benches.tex.hyperjungle.js": "b35e25046e177e19cc50917083c1b2ba2a3e9fdd8d880bcf1bced6d09d9da891",
     "biomes/necanyons/dist/necanyons-benches.tex.necanyons.js": "97909805bd73eef137bd665d170fe3a5f118dab059f2041f1df47d0e9454928b"
    }
@@ -546,7 +546,7 @@
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/92k-host-keys.js": "d3eaefd605d5ac360f205e7628bba245fbcfcd518c8fc8d79d2743556143df06",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
@@ -600,12 +600,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/necanyons/dist/necanyons-savanna.html": "c55fc0ea8fdfcc6710747365f20af3ebb3dfc20a639c076fcc3cb9c32953ccb5",
+    "biomes/necanyons/dist/necanyons-savanna.html": "3e0e38aa42c879dac12d1960846e6589766b81a12c6ec44678f8fcb10e882ec2",
     "biomes/necanyons/dist/necanyons-savanna.tex.hyperjungle.js": "261fc976d0fb474bde404a2250bc2a52a1c0021205f6669393dae2f3d3309b4a",
     "biomes/necanyons/dist/necanyons-savanna.tex.necanyons.js": "888ce36da4072e29e09b2bdc22fdbe24d277e5351b862834929c83bcce3496b4"
    },
    "outputs_raw": {
-    "biomes/necanyons/dist/necanyons-savanna.html": "c55fc0ea8fdfcc6710747365f20af3ebb3dfc20a639c076fcc3cb9c32953ccb5",
+    "biomes/necanyons/dist/necanyons-savanna.html": "3e0e38aa42c879dac12d1960846e6589766b81a12c6ec44678f8fcb10e882ec2",
     "biomes/necanyons/dist/necanyons-savanna.tex.hyperjungle.js": "261fc976d0fb474bde404a2250bc2a52a1c0021205f6669393dae2f3d3309b4a",
     "biomes/necanyons/dist/necanyons-savanna.tex.necanyons.js": "888ce36da4072e29e09b2bdc22fdbe24d277e5351b862834929c83bcce3496b4"
    }

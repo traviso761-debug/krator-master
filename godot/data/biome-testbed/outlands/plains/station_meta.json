@@ -1,0 +1,60 @@
+{
+  "biome": "outlands",
+  "station": "plains",
+  "source": "biomes/outlands/PLAN.md (Godot-native 9-colony Power-Voronoi mycelial mosaic, 32 colonial forms + 3 solitary decomposers, Fog Wall belt, Gem Hills emerald pits, Nursery Bench yardangs, Trickster's House & Mires)",
+  "synthetic": "ol_plains",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Plains of Runners (+3,685 m) \u2014 Cracked Voronoi Steppe Mosaic, Scarlet Ember Seams, Ostrich Herds & Rose Salt-Pan",
+    "pos": [
+      -56.0,
+      3692.4,
+      -38.0
+    ],
+    "target": [
+      28.0,
+      3681.3,
+      26.0
+    ],
+    "agl": 7.2,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Plains of Runners (+3,685 m) \u2014 Cracked Voronoi Steppe Mosaic, Scarlet Ember Seams, Ostrich Herds & Rose Salt-Pan",
+      "pos": [
+        -56.0,
+        3692.4,
+        -38.0
+      ],
+      "target": [
+        28.0,
+        3681.3,
+        26.0
+      ],
+      "agl": 7.2,
+      "wet": false
+    },
+    {
+      "name": "Rose-Pink Brine-Film Terminal Salt Pan, Desalinating Glass Tubes, Salt Fans & Sunrise-Tribe Camp",
+      "pos": [
+        42.0,
+        3685.3,
+        38.0
+      ],
+      "target": [
+        84.0,
+        3680.2,
+        86.0
+      ],
+      "agl": 7.2,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

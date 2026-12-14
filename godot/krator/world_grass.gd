@@ -16,6 +16,7 @@ const KRand := preload("res://tests/rand/krand.gd")
 #       thinned it between the patches left the lawn barer than before: withdrawn)
 #   P7  what lies underfoot: stones, twigs, leaf litter and flowers within UNDER_R of the camera
 static var dress := false
+static var trample_enabled := true
 const UNDER_R := 28.0
 const UNDER_STEP := 0.72
 const UNDER_KINDS := ["stone", "twig", "litter", "flower"]
@@ -35,6 +36,7 @@ var plume_mmi: MultiMeshInstance3D
 var _near_mat: ShaderMaterial
 var _mid_mat: ShaderMaterial
 var _plume_mat: ShaderMaterial
+var trample_field: KratorFlora.TrampleField = null
 
 var under := {}              # kind -> MultiMeshInstance3D (P7)
 var _last_cam := Vector3(1e9, 1e9, 1e9)
@@ -88,6 +90,21 @@ func _init() -> void:
 		um.set_shader_parameter("rough", 0.78 if kind == "stone" else 0.9)
 		under[kind] = _make_mmi("Under_" + kind, under_mesh(kind), um)
 		add_child(under[kind])
+
+
+func update_trample(center_reg_xz: Vector2, agents_reg: Array, dt: float) -> Vector4:
+	if not trample_enabled or not enabled:
+		var off := Vector4(center_reg_xz.x, center_reg_xz.y, 1.0 / 24.0, 0.0)
+		_near_mat.set_shader_parameter("trample_box", off)
+		_mid_mat.set_shader_parameter("trample_box", off)
+		_plume_mat.set_shader_parameter("trample_box", off)
+		return off
+	if trample_field == null:
+		trample_field = KratorFlora.TrampleField.new(center_reg_xz, 24.0, 64)
+		trample_field.bind_material(_near_mat)
+		trample_field.bind_material(_mid_mat)
+		trample_field.bind_material(_plume_mat)
+	return trample_field.step(center_reg_xz, agents_reg, dt)
 
 
 # every ring this draws (the stream shifts their rows on a rebase)

@@ -268,6 +268,11 @@ func step(dt: float, manual_vel: Vector3 = Vector3.ZERO) -> void:
 		else:
 			want = "crouch_walk" if sneaking and fig.player.has_animation("crouch_walk") else "walk"
 			scale_t = clampf(spd / 1.7, 0.45, 1.6)
+	elif is_talking():
+		if fig.player.has_animation("ual_talk"):
+			want = "ual_talk"
+		elif fig.player.has_animation("talk_open"):
+			want = "talk_open"
 	if not fig.player.has_animation(want):
 		want = "idle"
 	if fig._clip != want:
@@ -275,6 +280,23 @@ func step(dt: float, manual_vel: Vector3 = Vector3.ZERO) -> void:
 	# a hitch's long frame is clamped for the cloth's sake; a figure with its cloth still (es_heroes.gd's far heroes, stepped
 	# every few frames with the time gathered) plays its whole time, or its feet slide under a body moved the full step
 	fig._process(clampf(dt, 0.0, 0.05 if fig.cloth else 0.25) * scale_t)
+
+
+## speak a line with timed visemes & lip closures (KCharFigure.say), shutting when the sentence finishes
+func say(text: String, opts: Dictionary = {}) -> float:
+	if fig == null:
+		return 0.0
+	return fig.say(text, opts)
+
+
+func stop_say() -> void:
+	if fig != null:
+		fig.stop_say()
+		fig.talking = false
+
+
+func is_talking() -> bool:
+	return fig != null and (fig.talking or fig.is_saying())
 
 
 ## play a clip once (stooping to pick a thing up), then go back to standing or walking

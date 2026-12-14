@@ -53,8 +53,8 @@ func _process(_dt: float) -> bool:
 	var code := FileAccess.get_file_as_string("res://esper/es_ground.gdshader")
 	var want := ["float csz = lay == 0 ? 2.2 : (lay == 1 ? 8.0", "vec2 cg = sq / csz + vec2(3.7, 11.9) * float(lay);",
 		"vec2 o = vec2(hsh(c + vec2(5.0, 61.0 + float(lay) * 13.0)), hsh(c + vec2(83.0, 2.0 + float(lay) * 7.0))) * 0.7 + 0.15;",
-		"0.30 + 0.22 * hsh(c + vec2(19.0, 3.0))", "cd = dn; cv = dv; ch = hsh(c + vec2(47.0, 29.0));",
-		"float bden = 0.2 + 0.25 * smoothstep(0.4, 0.8, vn(sq * 0.006 + vec2(7.0, 3.0)));",
+		"0.14 + 0.38 * pow(hsh(c + vec2(19.0, 3.0)), 1.6)", "cd = dn; cv = dv; ch = hsh(c + vec2(47.0, 29.0));",
+		"float bden = 0.04 + 0.18 * smoothstep(0.45, 0.85, vn(sq * 0.006 + vec2(7.0, 3.0)));",
 		"uint h = uint(int(p.x) * 73856093) ^ uint(int(p.y) * 19349663);"]
 	var missing := []
 	for w: Variant in want:

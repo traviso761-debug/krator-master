@@ -180,11 +180,11 @@ func _init() -> void:
 			# Day vs Night intensity check
 			KitLighting.update_rig(rig, c_world + Vector3(0.0, 0.0, 8.0), 0.85, KitLighting.MODE_AUTO, 0.0)
 			var day_e := (art_lights[0] as OmniLight3D).light_energy if art_lights.size() > 0 else 0.0
-			var day_port := (port_lights[0] as OmniLight3D).light_energy if port_lights.size() > 0 else 0.0
+			var day_port := (port_lights[0] as Light3D).light_energy if port_lights.size() > 0 else 0.0
 
 			KitLighting.update_rig(rig, c_world + Vector3(0.0, 0.0, 8.0), -0.55, KitLighting.MODE_AUTO, 0.0)
 			var night_e := (art_lights[0] as OmniLight3D).light_energy if art_lights.size() > 0 else 0.0
-			var night_port := (port_lights[0] as OmniLight3D).light_energy if port_lights.size() > 0 else 0.0
+			var night_port := (port_lights[0] as Light3D).light_energy if port_lights.size() > 0 else 0.0
 
 			check(night_e > day_e, "%s: artificial light night energy (%.3f) > day energy (%.3f)" % [kid, night_e, day_e])
 			if port_lights.size() > 0:

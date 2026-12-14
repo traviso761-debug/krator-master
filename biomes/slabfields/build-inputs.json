@@ -86,7 +86,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -141,10 +141,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/slabfields/dist/slabfields.html": "63d92fe90a4b033ea70e757b4d47430065bf22af3a11142cec696b9b551d6759"
+    "biomes/slabfields/dist/slabfields.html": "28f58fc52b904be530a1843ff316d584278ff37318621cc53bddabadb5862cc5"
    },
    "outputs_raw": {
-    "biomes/slabfields/dist/slabfields.html": "63d92fe90a4b033ea70e757b4d47430065bf22af3a11142cec696b9b551d6759"
+    "biomes/slabfields/dist/slabfields.html": "28f58fc52b904be530a1843ff316d584278ff37318621cc53bddabadb5862cc5"
    }
   },
   "build.py --station halves": {
@@ -241,7 +241,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -298,10 +298,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/slabfields/dist/slabfields-halves.html": "94326ed489ad6804a19f3256dd08a0eb10bf45a92531204c4b154909fe71adf8"
+    "biomes/slabfields/dist/slabfields-halves.html": "2fb8a3c498a3e0cf624cc6a440cb3b0818aa10a76b58f4f5facb054d1b15f527"
    },
    "outputs_raw": {
-    "biomes/slabfields/dist/slabfields-halves.html": "94326ed489ad6804a19f3256dd08a0eb10bf45a92531204c4b154909fe71adf8"
+    "biomes/slabfields/dist/slabfields-halves.html": "2fb8a3c498a3e0cf624cc6a440cb3b0818aa10a76b58f4f5facb054d1b15f527"
    }
   },
   "build.py --station leaner": {
@@ -398,7 +398,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -455,10 +455,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/slabfields/dist/slabfields-leaner.html": "181b7f38bfba6b2c234641d7866c3d33a4d0b19c9c13edeae54e6e969e8698fe"
+    "biomes/slabfields/dist/slabfields-leaner.html": "acfe60e55618e64978b933861a6eed9fcf9a28af0baba36b17d3543d48f98600"
    },
    "outputs_raw": {
-    "biomes/slabfields/dist/slabfields-leaner.html": "181b7f38bfba6b2c234641d7866c3d33a4d0b19c9c13edeae54e6e969e8698fe"
+    "biomes/slabfields/dist/slabfields-leaner.html": "acfe60e55618e64978b933861a6eed9fcf9a28af0baba36b17d3543d48f98600"
    }
   }
  }

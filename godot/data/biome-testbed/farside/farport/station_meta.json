@@ -1,0 +1,60 @@
+{
+  "biome": "farside",
+  "station": "farport",
+  "source": "biomes/farside/PLAN.md (Godot-native 40 m terrestrial land-kelp coast, emergent spray-coral strand, dead-kauri invasion front & Yith fog-sponge ridge)",
+  "synthetic": "fs_farport",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Farport Kelp Coast & Drowned Ling-Ma Harbour \u2014 40 m Land Kelp, Spray-Coral Steps & +100 m Warning Stelae",
+    "pos": [
+      -16.0,
+      6.6,
+      -72.0
+    ],
+    "target": [
+      -32.0,
+      22.2,
+      34.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Farport Kelp Coast & Drowned Ling-Ma Harbour \u2014 40 m Land Kelp, Spray-Coral Steps & +100 m Warning Stelae",
+      "pos": [
+        -16.0,
+        6.6,
+        -72.0
+      ],
+      "target": [
+        -32.0,
+        22.2,
+        34.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Megatsunami <+65 m Scour Bench, +38 m Boulder Chevrons, Perched +9 m Lagoon & Kelp Kilns",
+      "pos": [
+        18.0,
+        6.6,
+        -82.0
+      ],
+      "target": [
+        52.0,
+        16.4,
+        -18.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

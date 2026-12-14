@@ -1,0 +1,70 @@
+{
+  "biome": "savage-hyperjungle",
+  "station": "great-bai",
+  "page": "biomes/hyperjungle/dist/hyperjungle-savage.html",
+  "box": [
+    52,
+    -652,
+    652,
+    -52
+  ],
+  "hero_view": {
+    "name": "The bai",
+    "pos": [
+      254,
+      -14.79,
+      -268
+    ],
+    "target": [
+      476.5,
+      19.34,
+      -446
+    ],
+    "agl": 3,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The bai",
+      "pos": [
+        254,
+        -14.79,
+        -268
+      ],
+      "target": [
+        634,
+        19.34,
+        -572
+      ],
+      "agl": 3,
+      "wet": false
+    },
+    {
+      "name": "A herd in the bai",
+      "pos": [
+        192.55,
+        -17.26,
+        -505.35
+      ],
+      "target": [
+        252.55,
+        -17.73,
+        -460.35
+      ],
+      "agl": 6,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 63,
+    "instances": 59979,
+    "buckets": 6,
+    "triangles": 10186,
+    "materials": 54,
+    "textures": 33,
+    "records": 78,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

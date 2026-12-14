@@ -141,7 +141,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
@@ -179,10 +179,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/swbay/dist/swbay.html": "4b0b19b367b96ae104cacd1c053d640a4e35b82f2303a5dd7457f4283b056058"
+    "biomes/swbay/dist/swbay.html": "402084bd298d39975e268e54622ed29b7b380012527c60b1b45053a6f77b329a"
    },
    "outputs_raw": {
-    "biomes/swbay/dist/swbay.html": "4b0b19b367b96ae104cacd1c053d640a4e35b82f2303a5dd7457f4283b056058"
+    "biomes/swbay/dist/swbay.html": "402084bd298d39975e268e54622ed29b7b380012527c60b1b45053a6f77b329a"
    }
   },
   "build.py --station skarn": {
@@ -289,7 +289,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
@@ -330,10 +330,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/swbay/dist/swbay-skarn.html": "741bd173bb9f3b1550426949355e5a6d35974ee6268ab1b1206ca12bea05426b"
+    "biomes/swbay/dist/swbay-skarn.html": "6dd153b439268a97d97991f200c52d77201022df7481fd80538070355401aeb4"
    },
    "outputs_raw": {
-    "biomes/swbay/dist/swbay-skarn.html": "741bd173bb9f3b1550426949355e5a6d35974ee6268ab1b1206ca12bea05426b"
+    "biomes/swbay/dist/swbay-skarn.html": "6dd153b439268a97d97991f200c52d77201022df7481fd80538070355401aeb4"
    }
   }
  }

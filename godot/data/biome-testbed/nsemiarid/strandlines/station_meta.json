@@ -1,0 +1,60 @@
+{
+  "biome": "nsemiarid",
+  "station": "strandlines",
+  "source": "biomes/nsemiarid/PLAN.md (Godot-native Walking Steppe, wind-spinning trumpet rotors, night lanterns & aragonite strandlines)",
+  "synthetic": "ns_strandlines",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Eighteen Concentric Aragonite Recession Steps, Selenite Gypsum Slabs & Rose Borate Pan",
+    "pos": [
+      -26.0,
+      499.1,
+      -78.0
+    ],
+    "target": [
+      -18.0,
+      488.8,
+      28.0
+    ],
+    "agl": 6.2,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Eighteen Concentric Aragonite Recession Steps, Selenite Gypsum Slabs & Rose Borate Pan",
+      "pos": [
+        -26.0,
+        499.1,
+        -78.0
+      ],
+      "target": [
+        -18.0,
+        488.8,
+        28.0
+      ],
+      "agl": 6.2,
+      "wet": false
+    },
+    {
+      "name": "Salt-Cutter Camp, Borate Crystal Blocks & `yearsDry`-Tiered Stepcones",
+      "pos": [
+        -86.0,
+        499.0,
+        -66.0
+      ],
+      "target": [
+        -56.0,
+        493.4,
+        -38.0
+      ],
+      "agl": 6.2,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

@@ -1,0 +1,60 @@
+{
+  "biome": "arcflow",
+  "station": "koski",
+  "source": "biomes/arcflow/PLAN.md (Godot-native 55 m Kukersite Klint falls, zebra-cumulate Koski rapids, Jumala-Tuli H2/CH4 seep, Raha-Maak Carnelian islands & Ancient Soil-Auger)",
+  "synthetic": "af_koski",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Zebra-Cumulate Koski Rapids \u2014 3-Step Chromitite-Anorthosite Cataract, Hiidenkirnu Amber Pots & Sampo Forge",
+    "pos": [
+      62.0,
+      98.3,
+      24.0
+    ],
+    "target": [
+      -14.0,
+      107.8,
+      -2.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Zebra-Cumulate Koski Rapids \u2014 3-Step Chromitite-Anorthosite Cataract, Hiidenkirnu Amber Pots & Sampo Forge",
+      "pos": [
+        62.0,
+        98.3,
+        24.0
+      ],
+      "target": [
+        -14.0,
+        107.8,
+        -2.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Kulaneva Bell Foundry & Amber Press Facing Mg/Ca>8 Crimson Carnelian Ultramafic Ridges",
+      "pos": [
+        -42.0,
+        114.0,
+        -18.0
+      ],
+      "target": [
+        18.0,
+        103.7,
+        44.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

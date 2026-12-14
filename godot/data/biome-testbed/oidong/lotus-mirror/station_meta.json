@@ -1,0 +1,70 @@
+{
+  "biome": "oidong",
+  "station": "lotus-mirror",
+  "page": "biomes/oidong/dist/oidong.html",
+  "box": [
+    92,
+    -308,
+    772,
+    372
+  ],
+  "hero_view": {
+    "name": "Giant lotuses",
+    "pos": [
+      344.7,
+      1919.17,
+      94.86
+    ],
+    "target": [
+      357.65,
+      1917.97,
+      77.08
+    ],
+    "agl": 5.05,
+    "wet": true
+  },
+  "views": [
+    {
+      "name": "Giant lotuses",
+      "pos": [
+        344.7,
+        1919.17,
+        94.86
+      ],
+      "target": [
+        357.65,
+        1917.97,
+        77.08
+      ],
+      "agl": 5.05,
+      "wet": true
+    },
+    {
+      "name": "The lotus pool from the rock",
+      "pos": [
+        570,
+        1986.32,
+        -138.1
+      ],
+      "target": [
+        350,
+        1915.62,
+        155.29
+      ],
+      "agl": 5,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 50,
+    "instances": 83457,
+    "buckets": 10,
+    "triangles": 634010,
+    "materials": 49,
+    "textures": 41,
+    "records": 513,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

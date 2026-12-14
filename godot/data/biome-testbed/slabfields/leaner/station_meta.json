@@ -1,0 +1,56 @@
+{
+  "biome": "slabfields",
+  "station": "leaner",
+  "page": "biomes/slabfields/dist/slabfields-leaner.html",
+  "box": [
+    -1148,
+    -580,
+    -468,
+    100
+  ],
+  "hero_view": {
+    "name": "The Leaner over its patera",
+    "pos": [
+      -1120,
+      2098.4,
+      -552
+    ],
+    "target": [
+      1071.54,
+      3645.51,
+      655.95
+    ],
+    "agl": 3,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The Leaner over its patera",
+      "pos": [
+        -1120,
+        2098.4,
+        -552
+      ],
+      "target": [
+        1071.54,
+        3645.51,
+        655.95
+      ],
+      "agl": 3,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 20,
+    "instances": 454,
+    "buckets": 1,
+    "triangles": 36728,
+    "materials": 14,
+    "textures": 7,
+    "records": 15,
+    "errors": 0,
+    "hazards": 1
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

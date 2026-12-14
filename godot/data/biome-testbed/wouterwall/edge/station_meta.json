@@ -1,0 +1,60 @@
+{
+  "biome": "wouterwall",
+  "station": "edge",
+  "source": "biomes/wouterwall/PLAN.md (Godot-native buff loess yuan tablelands, yaodong caves, rotational megabreccia slumps & paired sturzstrom lobes)",
+  "synthetic": "wow_edge",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Eastern Escarpment Amphitheatre Box Canyon (+3,680 m) \u2014 Mid-Wall Loess-Contact Spring Waterfall",
+    "pos": [
+      48.0,
+      3673.9,
+      -68.0
+    ],
+    "target": [
+      -28.0,
+      3547.1,
+      0.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Eastern Escarpment Amphitheatre Box Canyon (+3,680 m) \u2014 Mid-Wall Loess-Contact Spring Waterfall",
+      "pos": [
+        48.0,
+        3673.9,
+        -68.0
+      ],
+      "target": [
+        -28.0,
+        3547.1,
+        0.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Yuan Plateau Dust-Tower Mounds & Southern Dalab Escarpment Road-Station",
+      "pos": [
+        -86.0,
+        3685.5,
+        44.0
+      ],
+      "target": [
+        -34.0,
+        3559.1,
+        -18.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

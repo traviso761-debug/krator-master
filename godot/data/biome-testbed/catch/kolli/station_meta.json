@@ -1,0 +1,70 @@
+{
+  "biome": "catch",
+  "station": "kolli",
+  "page": "biomes/catch/dist/catch-fan.html",
+  "box": [
+    92,
+    1788,
+    612,
+    2308
+  ],
+  "hero_view": {
+    "name": "Kolli, the first oasis",
+    "pos": [
+      290,
+      1219.4,
+      2120
+    ],
+    "target": [
+      350,
+      1216.62,
+      2050
+    ],
+    "agl": 4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Kolli, the first oasis",
+      "pos": [
+        290,
+        1219.4,
+        2120
+      ],
+      "target": [
+        350,
+        1216.62,
+        2050
+      ],
+      "agl": 4,
+      "wet": false
+    },
+    {
+      "name": "A poplar at the seep",
+      "pos": [
+        314.35,
+        1221.2,
+        2041.93
+      ],
+      "target": [
+        329.77,
+        1225.13,
+        2032.65
+      ],
+      "agl": 2,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 20,
+    "instances": 19048,
+    "buckets": 4,
+    "triangles": 73288,
+    "materials": 9,
+    "textures": 5,
+    "records": 188,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

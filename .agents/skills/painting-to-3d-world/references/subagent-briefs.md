@@ -61,4 +61,4 @@ The settlement-kits round (2026-11-09/10) ran 14 local agents, then 15 cloud ses
   the first brief, not a later message.
 - **Ask each session for tips and pitfalls at the end** (that is how this section was written).
 - **Leave a handoff** at the branch root for the integration session: merged, in flight, how conflicts were resolved, known
-  failures, owner decisions, what is owed (`HANDOFF-KITS-2026-11-10.md` is the example).
+  failures, owner decisions, what is owed (`docs/archive/HANDOFF-KITS-2026-11-10.md` is the example).

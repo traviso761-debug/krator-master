@@ -1,6 +1,6 @@
 // node settlements/fleetborn-cove/tests/test-fcove-life-export.js
 // Verifies Phase P6 (FCOVE_NAMES + FCOVE_LIFE_PLAN on core/sched + FCOVE_TIDE + FCOVE_SIM) and Phase P7 (core/export contract):
-//   1. FCOVE_NAMES: deterministic KRAND-seeded Fleet-born click names (c, q, x, ɓ, ɗ), Shore-kin 4-strand creole names
+//   1. FCOVE_NAMES: deterministic KRAND-seeded Fleet-born click names (!, ɓ, ɗ), Shore-kin 4-strand creole names
 //      (strictly Arch/sea trade bynames), Hueru-Kuran whaler names, peoples.json skin stops, and diveClass invariants.
 //   2. FCOVE_LIFE_PLAN:
 //      - 0 non-diving citizens below seaLevel across -7.26 m, 0.0 m, +7.05 m, and a full [-7.27..+7.11 m] sweep;
@@ -95,7 +95,7 @@ T.ok('peoples.json provides both cflit_qbon and shore_kin presets resolved into 
 const fbCitizens = LP.roster.filter(c => c.people === 'cflit_qbon');
 const skCitizens = LP.roster.filter(c => c.people === 'shore_kin');
 const hkCitizens = LP.roster.filter(c => c.people === 'hueru_kuran');
-const clickRe = /^[cqx\u0253\u0257][A-Z\u0100\u0112\u012a\u014c\u016a]/;
+const clickRe = /^[!\u0253\u0257][A-Z\u0100\u0112\u012a\u014c\u016a]/;   /* clicks written ! (the owner, 2026-12-13) */
 
 T.ok('all Fleet-born citizens carry click prefixes + hyphenated chain-clan bynames and full_diver_25m100m trait',
   fbCitizens.length >= 350 &&

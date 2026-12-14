@@ -1,0 +1,71 @@
+{
+  "biome": "swbay",
+  "station": "cataract-springs",
+  "page": "biomes/swbay/dist/swbay.html",
+  "box": [
+    488,
+    -920,
+    1048,
+    -360
+  ],
+  "hero_view": {
+    "name": "A cataract, close",
+    "pos": [
+      765,
+      190.2,
+      -627
+    ],
+    "target": [
+      774,
+      187.2,
+      -656
+    ],
+    "agl": 12.09,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "A cataract, close",
+      "pos": [
+        765,
+        190.2,
+        -627
+      ],
+      "target": [
+        774,
+        187.2,
+        -656
+      ],
+      "agl": 12.09,
+      "wet": false
+    },
+    {
+      "name": "Monkey-puzzle parasols",
+      "pos": [
+        776.88,
+        181.53,
+        -522.33
+      ],
+      "target": [
+        897.09,
+        220.48,
+        -543.54
+      ],
+      "agl": 3,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 143,
+    "instances": 23730,
+    "buckets": 17,
+    "triangles": 39502,
+    "materials": 117,
+    "textures": 58,
+    "records": 129,
+    "errors": 0,
+    "hazards": 3
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

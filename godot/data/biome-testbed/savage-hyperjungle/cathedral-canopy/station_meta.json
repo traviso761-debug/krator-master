@@ -1,0 +1,55 @@
+{
+  "biome": "savage-hyperjungle",
+  "station": "cathedral-canopy",
+  "page": "biomes/hyperjungle/dist/hyperjungle-savage.html",
+  "box": [
+    -516,
+    -76,
+    84,
+    524
+  ],
+  "hero_view": {
+    "name": "station_hero",
+    "pos": [
+      -177.8,
+      -2.4,
+      293
+    ],
+    "target": [
+      -216,
+      -9.7,
+      264
+    ],
+    "agl": 8.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "station_hero",
+      "pos": [
+        -177.8,
+        -2.4,
+        293
+      ],
+      "target": [
+        -216,
+        -9.7,
+        264
+      ],
+      "agl": 8.5,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 156,
+    "instances": 31571,
+    "buckets": 13,
+    "triangles": 26097,
+    "materials": 54,
+    "textures": 33,
+    "records": 132,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

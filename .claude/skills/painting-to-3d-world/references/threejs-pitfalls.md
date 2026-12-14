@@ -350,3 +350,32 @@
   that run past `core/engine`'s `GROUND_SIZE = 1600` (`z = -800 m`), scale `groundM` *and* multiply `groundM.material` texture `repeat` by
   the same factor so far rows keep drawn ground and directional shadows; pass `prune=True` to `matlib_pack.write_sidecar`; call
   `python3 tools/lfs_needs.py <build> --pull` one build per invocation; and cap software SwiftShader `--views` batches at `<= 8` views per run.
+- **Seat cliff structures and preset cameras against the *drawn* mesh triangles (`drawnH` & outward `ROCKRAY`), never analytic outlines alone.**
+  `KSTACKS.mesh` caps a bed's wall ring at `160` segments, so on a large mesa (`~1.2 km`, e.g. Pinnacle Rock) the rendered rock face stands
+  `4–12 m` inside the analytic `topAt`/`footR`/`reach` outline, and weathered soft-bed overhangs clip stairs and galleries. Likewise, `12 m`
+  biome ground cells ride above `terrainH` over fine caves, moats, and stream banks, causing cameras at `terrainH + 1.7` to fail `harness.py`
+  `EYE_JS` underground checks. Fit cliff attachments to the mesh's own wall rows (`ROCKRAY` casting *outward* from candidate points to read
+  the first wall's facing—inward rays inside large mesas hit nothing), and set preset camera heights from `max(drawnTriangleY, terrainH, waterH)`.
+- **Authentic ruin debris uses `KRUBBLE` talus mounds (`core/terrain/37c-core-rubble.js`), never scattered `kput('rubble')` boxes.**
+  Model ruin debris as lumpy mounds at natural talus angle (one dark-hollowed bed mesh + one broken-chunk cover mesh, seating curved fallen
+  wall shards on `KRUBBLE.at`) paired with `KRUINS.watch(root, { name, ground })` so rotated wreck extents rest cleanly on the ground.
+- **Zone trees & floor plants off layered cliff faces (`1 - cliff`), respect the 5-layer `KSTRATA` splat limit, and cast real-terrain horizons.**
+  In every biome's `zones()`, multiply vegetation densities by `1 - cliff` where `cliff = smooth(0.8, 0.96, slope) * smooth(0.3, 0.6, rock)`
+  (world `slope` saturates near `~32°`) and assert `0` trees on steep exposed strata with a negative control. Keep `KSTRATA` / `KGROUND`
+  grounds within their `5`-layer splat ceiling (`35c-core-strata-vary.js` for intra-bed variety), plant settlement gardens strictly from their
+  host biome kit's species fragments (adding missing species to the biome kit first), and cast `core/atmos` shared-sky far horizons exclusively
+  from real regional terrain profiles (`0` painted volcano/mountain backdrop cheats).
+- **Silent r128 GLSL compile failures, packed-fragment trailing `//` comments, and V8 `4 GB` typed-array OOM diagnosis.**
+  Three.js r128 reports shader compile errors only via `console.error('THREE.WebGLProgram: shader error ...')` (`window.onerror` stays clean
+  while the mesh silently disappears): guard every number spliced into `onBeforeCompile` GLSL with `Number.isFinite()` and forward WebGL
+  shader `console.error`s to `reportErr`. Never end a scripted edit to a packed multi-statement JS fragment with a trailing `//` comment
+  (which swallows everything after it on the line; use `/* ... */` or ensure a trailing newline). Real GPU verification requires `KRATOR_GL=gpu`
+  (unset runs software SwiftShader even under a GPU lock, where `>4M`-tri pages lose WebGL context with empty link logs). When
+  `chrome-headless-shell` crashes with `0xe0000008` (V8's `4,192 MB` limit), sum `geometry.attributes[*].array.byteLength` by top-level scene
+  owner—CDP `HeapProfiler` misses typed arrays—and release finished builder closure arrays.
+- **Generic reusable texture IDs, matte scan calibration, complete `#ff00ff` prompts, and LFS pointer checks.**
+  Name shared material sets generically (`wood.mahogany`, `fibre.reedmat`, `patterns/common/`) and check existing library/worktrees before
+  requesting new art. Calibrate scan-library ground/pavement roughness matte in `core/materials/demo` (keeping painted panels `--keep-aspect`,
+  `delight 0`). Write texture prompts as complete paste-ready blocks with explicit tintability sentences and solid `#ff00ff` bright magenta
+  backgrounds for cutouts. In `GIT_LFS_SKIP_SMUDGE=1` worktrees, pull `<build>/tex/*` and `core/materials/{library,patterns}/**` first—`130`-byte
+  LFS pointer stubs pack silently into `199`-byte data URLs that render every library surface black with zero console errors.

@@ -1224,7 +1224,7 @@ bugs they found and did not fix; 13 answered: Integration 2 (Stage 8), the scale
 words re-derived, Eternian signs, the Oidong Valley in Godot, the eastern highlands buildout (Guari, Tiguantin Viejo, floralib),
 the eastern highlands in the Godot biome testbed, the Guari fauna and props, grass inside settlements, and three Bowl sessions
 (sim and host, animation and combat, garment fits). The story is the skill's 5ae (`references/stories-rounds.md`); the
-character lessons are in the character skill's `references/pitfalls.md`; every unfixed bug is in `BUGS-2026-12-02.md`. Per the
+character lessons are in the character skill's `references/pitfalls.md`; every unfixed bug is in `docs/archive/BUGS-2026-12-02.md`. Per the
 growth rule, each lesson two or more sessions hit, or one that recurred after a rule meant to stop it, is a numbered check
 request below, with where it lives and the negative control that must fail.
 
@@ -1336,7 +1336,7 @@ watchdog. Both hold: safe for one run, not for several.
 Twelve sessions on the survey's list did not answer; their transcripts were mined (not their own words): the Xanadu / open-world
 master, weather tier 2, Hook P1-P3, Huka M1, the Throne's rebuild turn, the Xanadu plans and lake-town refits, enterable towers, the
 Tungang/Fellgang coordinator, the Flashing Eye's interiors, Stair and Rest House, and monks, and the Voth City verify fixes. The story
-is the skill's 5ae, part 2; the bugs are the addendum to `BUGS-2026-12-02.md`. Seen again and already requested: a step timeout that
+is the skill's 5ae, part 2; the bugs are the addendum to `docs/archive/BUGS-2026-12-02.md`. Seen again and already requested: a step timeout that
 ends `test_all` (monks; item 37), context loss read as shader errors (Xanadu master, Voth fixes; item 44).
 
 - **75. A verify reports the checks it ran** (FE interiors, the Throne, Xanadu plans, enterable towers). `tools/harness.py` runs

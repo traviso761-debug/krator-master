@@ -49,6 +49,12 @@ STATIONS = {
     'godshearth': {'amberheadwall': (848, 1375), 'ventgrove': (836, 1388), 'prismbasin': (842, 1394),
                    'terraces': (844, 1396), 'xanaduspill': (848, 1422)},     # the Spillway's pin (845, 1422) lies on the
                    # tail's west edge (the polygon's spike 845,1408-845,1451-854,1411): its station drawn mid-tail, 3 px east
+    # Oidong (biomes/oidong/PLAN-STATIONS.md): the valley floor, the passes' shelf, the Cold Hearths' vent; the Lotus Mirror
+    # is Longsong's Rock and its pool, on the apron south of the east lake (Longsong's pin)
+    'Oidong Valley': {'valley': (1080, 1595), 'passes': (1212, 1637), 'hearths': (1186, 1591), 'lotus-mirror': (1226, 1626)},
+    # the High Rift (biomes/highrift/PLAN.md section 6): the Caldron is the "valley" station (dist/highrift.html)
+    'High Rift': {'valley': (1358, 1661), 'mirror': (1430, 1630), 'wedge': (1457, 1660), 'coulee': (1452, 1684),
+                  'gjar': (1572, 1643)},
 }
 
 

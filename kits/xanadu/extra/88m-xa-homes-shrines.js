@@ -50,7 +50,7 @@ function buildXaPoorD(G,o){reseed(35001+(o.v|0));const V=xV(o)%3,W=5,D=4.4,F=.35
   vB('xRubB',W/2+1.25,0,Z,.4,1.7,D,0,rub);vB('xRubB',W/2+.65,0,Z-D/2+.2,1.2,1.7,.4,0,rub);
   vnShedRoof(W/2+.75,1.75,Z,D+.2,1.7,.4,Math.PI/2,'xEarthB',earth,.2,.2);kput('vThatchB',[W/2+.75,.35,Z+.4],null,[.9,.7,1.4],xC(xPick(VPAL.thatch)));}
  else{/* a ladder to the roof, and a cloth shelter on poles over its front half */
-  vnLadder(-W/2-.45,F,Z+.6,-Math.PI/2,H+.4,aged);
+  vnLadder(-W/2-.42,0,Z+.6,-Math.PI/2,F+H+.45,aged);
   for(const sx of[-1,1])for(const sz of[0,1])vPst('vPost',sx*1.6,top-.45,Z+.2+sz*1.6,.045,1.9-sz*.2,aged);
   kput('vClothB',[0,top+1.38,Z+1.0],qEuler(.12,0,0),[3.6,.05,2.0],xC(xPick(XPAL.cloth)));}
  vPst('vPost',3.6,0,ZF+1.3,.05,3.3,aged);xnPennants([W*k/2-.2,top+.1,Z+D*k/2-.2],[3.6,3.25,ZF+1.3],7);

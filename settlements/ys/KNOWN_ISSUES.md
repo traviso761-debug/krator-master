@@ -39,6 +39,18 @@ remind him of this list first. Tick `[x]` and date an item when it is fixed.
   new name clash upstream shows up as the build's duplicate-name error.
 
 ## Open
+- [x] (2026-12-13) **Godot 4.7.2 native Krabi-lagoon build (`res://ys.tscn`, `native:ys` in Gallery/Home)**: sited at
+  Scale Model `5.1` pin `siauw28o8v` (`px 788, 741`, local Ring Sea datum `0.0 m` = `-1500.2 m` planetary datum;
+  `settlements/ys/tools/{export_ys_region,bake_ys_ground,bake_ys_city,export_ys_ruins_glb}.py`, `godot/ys/*.gd`,
+  `godot/krator/{khyk_sdf.gd,khykkousoi.gd,hyk_lagoon_flora.gd,hyk_shell.gdshader,hyk_water_lagoon.gdshader}`). Opens a
+  wide `~1,850 × 1,450 m` inner lagoon with 38 drowned + 6 landward `d = 1` (`YS_CUT`) ruined & barnacle-encrusted Ancient
+  skyscrapers (`0` pristine white), 12 half-sunk un-podded Ancient civic ruins, 11 authentic original Hykkousoi landmarks
+  (`ys-landmarks.glb`, `hykkousoi.glb`, `ys-hyk-extra.glb`, and `skyH_pharos` with seated `hyk_pharos_crown` at `cutY = 228`),
+  809 climbing 3D barnacle colonies, 257 shaft-radius-seated SDF pods, 32 bone-rib spans, `nwbay` + `ringisles` + `k-guilin`
+  3D flora/reef (`26,842` instances), and 6-layer foot/boat/gill-sump navigation (`godot/tests/ys_lagoon_test.gd`: 37/37 pass).
+  *Note on `tools/kit_pack.py`:* `_seal_vernacular` (`hyk: True`) omits `core/rand/08-core-rand.js`, skipping 7 `KRAND`-using
+  pieces (`hyk_pearlmongers_guild`, `hyk_house_rich_1..3`, `hyk_shop_pearl`, `hyk_shrine_tides`, `hyk_shrine_seagods`);
+  `export_ys_ruins_glb.py --extra-hyk` exports them to `godot/data/kits/ys-hyk-extra.glb` without touching `kit_pack.py`.
 - [x] (2026-11-10) **The city page threw in the biome** (`BIO.phaseAnimMat is not a function` in nwbay's fauna): Ys read nwbay
   in place with only four of core/biome's fragments (10, 20, 30, 40), and the bay's fauna calls 35's `phaseAnimMat`, so the biome
   never built (858 of 2219 volumes empty, 891 untagged: prism gum and the rest). It predates the chain's read in place (the

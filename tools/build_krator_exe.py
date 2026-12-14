@@ -30,12 +30,13 @@ as well as `godot --path godot res://gallery.tscn -- <flag>` and `res://characte
     Krator.exe --look           -> Material, Bevel & Weathering Look Lab (`res://look_lab.tscn`)
     Krator.exe --kits           -> Walkable 3D Building Kits Inspector (`res://kits_inspector.tscn`)
     Krator.exe --objects        -> Krator Objects, Furniture & Trade Cargo Inspector (`res://vehicles_inspector.tscn`)
-    Krator.exe --biomes         -> 15-Biome Godot Look Testbed (`res://biome_testbed.tscn`)
+    Krator.exe --biomes         -> 33-Biome Godot Look Testbed (`res://biome_testbed.tscn`)
     Krator.exe --demo           -> Vertical Slice Playable Demo Hub (`res://demo_launcher.tscn`)
     Krator.exe --skywatch       -> Skywatch Priory & Karavan-Pet (`res://skywatch.tscn`)
     Krator.exe --oidong         -> Oidong Valley & Longsong Open World (`res://walk.tscn`)
     Krator.exe --ehighlands     -> Eastern Highlands Plateau Open World (`res://ehighlands.tscn`)
-    Krator.exe --xanadu-01      -> Xanadu Sphere 01, the drawn world (`res://xanadu_open.tscn -- --drawn`; the git-ignored bake)
+    Krator.exe --greater-xanadu -> Greater Xanadu (`res://xanadu_open.tscn -- --drawn`)
+    Krator.exe --xanadu         -> Greater Xanadu (`res://xanadu_open.tscn -- --drawn`)
     Krator.exe --catch-bowl     -> Catch & Bowl Open World (`res://catch_bowl.tscn`)
     Krator.exe --guari          -> Guari Silver-Assay Capital (`res://guari.tscn`)
     Krator.exe --viejo          -> Tiguantin Viejo Archive Monastery (`res://tiguantin_viejo.tscn`)
@@ -85,15 +86,15 @@ SHORTCUTS: dict[str, tuple[str, list[str], str]] = {
     "--modular": ("res://gallery.tscn", ["--section=modular"], "Modular Building & Catacomb Showcases"),
     "--objects": ("res://vehicles_inspector.tscn", [], "Props, Furniture & Vehicles Inspector"),
     "--vehicles": ("res://vehicles_inspector.tscn", [], "Props, Furniture & Vehicles Inspector"),
-    "--biomes": ("res://biome_testbed.tscn", [], "15-Biome Flora, Wind & Landform Testbed"),
-    "--biome-testbed": ("res://biome_testbed.tscn", [], "15-Biome Flora, Wind & Landform Testbed"),
+    "--biomes": ("res://biome_testbed.tscn", [], "33-Biome Flora, Wind & Landform Testbed"),
+    "--biome-testbed": ("res://biome_testbed.tscn", [], "33-Biome Flora, Wind & Landform Testbed"),
     "--demo": ("res://demo_launcher.tscn", [], "Vertical Slice Playable Demo Hub"),
     "--hub": ("res://demo_launcher.tscn", [], "Vertical Slice Playable Demo Hub"),
     "--skywatch": ("res://skywatch.tscn", [], "Skywatch Priory & Karavan-Pet"),
     "--oidong": ("res://walk.tscn", [], "Oidong Valley & Longsong Open World"),
-    "--xanadu": ("res://xanadu_sphere.tscn", [], "Functional Xanadu Sphere (6-Polygon Open World)"),
-    "--xanadu-sphere": ("res://xanadu_sphere.tscn", [], "Functional Xanadu Sphere (6-Polygon Open World)"),
-    "--xanadu-01": ("res://xanadu_open.tscn", ["--drawn"], "Xanadu Sphere 01: the drawn world (needs the git-ignored bake)"),
+    "--greater-xanadu": ("res://xanadu_open.tscn", ["--drawn"], "Greater Xanadu — Erehwon, Lake Erehwon, Theodiga's Dam, Lake Qiblai & Abora"),
+    "--xanadu": ("res://xanadu_open.tscn", ["--drawn"], "Greater Xanadu — Erehwon, Lake Erehwon, Theodiga's Dam, Lake Qiblai & Abora"),
+    "--xanadu-01": ("res://xanadu_open.tscn", ["--drawn"], "Greater Xanadu — Erehwon, Lake Erehwon, Theodiga's Dam, Lake Qiblai & Abora"),
     "--ehighlands": ("res://ehighlands.tscn", [], "Eastern Highlands Plateau (`e highlands` Open World)"),
     "--guari": ("res://guari.tscn", [], "Guari — Silver-Assay Plateau Capital"),
     "--viejo": ("res://tiguantin_viejo.tscn", [], "Tiguantin Viejo — Archive Monastery & Cloud Saddle"),

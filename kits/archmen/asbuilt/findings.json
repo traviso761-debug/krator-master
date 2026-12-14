@@ -1,0 +1,2881 @@
+{
+"page": "kits/archmen/dist/archmen.html",
+"adapter": "archmen",
+"index": {
+"meshes": 22,
+"leaves": 3,
+"tris": 222602,
+"cap": 222602,
+"arch": 222600,
+"shell": 0,
+"ground": 2,
+"cells": 58232,
+"items": 504181,
+"ms": 60
+},
+"findings": [
+{
+"kind": "height",
+"sub": "taller",
+"x": -71.5,
+"y": 2.4,
+"z": -9.95,
+"text": "drawn ceiling at 4.47 (mesh #ffffff 151.3x11.1x217.3 under ? in ?), the record's top at 2.4 (+2.07 m, the space over the record no room claims)",
+"room": "am-mod-cone@commoner.strand.thriving.3596351410:3596351410.main",
+"unit": "am-mod-cone@commoner.strand.thriving.3596351410",
+"plane": 0.2,
+"code": "H1",
+"sheet": "am-mod-cone@commoner.strand.thriving.3596351410/00-y0_2.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -49,
+"y": 2.36,
+"z": -9.95,
+"text": "drawn ceiling at 3.75 (mesh #ffffff 151.3x11.1x217.3 under ? in ?), the record's top at 2.36 (+1.39 m, the space over the record no room claims)",
+"room": "am-mod-cone@commoner.strand.thriving.2995536663:2995536663.main",
+"unit": "am-mod-cone@commoner.strand.thriving.2995536663",
+"plane": 0.16,
+"code": "H1",
+"sheet": "am-mod-cone@commoner.strand.thriving.2995536663/00-y0_16.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -26.5,
+"y": 2.37,
+"z": -9.95,
+"text": "drawn ceiling at 4.42 (mesh #ffffff 151.3x11.1x217.3 under ? in ?), the record's top at 2.37 (+2.05 m, the space over the record no room claims)",
+"room": "am-mod-cone@commoner.strand.thriving.899674313:899674313.main",
+"unit": "am-mod-cone@commoner.strand.thriving.899674313",
+"plane": 0.17,
+"code": "H1",
+"sheet": "am-mod-cone@commoner.strand.thriving.899674313/00-y0_17.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -3.5,
+"y": 2.55,
+"z": -9.95,
+"text": "drawn ceiling at 4.35 (mesh #ffffff 151.3x11.1x217.3 under ? in ?), the record's top at 2.55 (+1.8 m, the space over the record no room claims)",
+"room": "am-mod-cone@lineage.strand.thriving.3290961083:3290961083.main",
+"unit": "am-mod-cone@lineage.strand.thriving.3290961083",
+"plane": 0.35,
+"code": "H1",
+"sheet": "am-mod-cone@lineage.strand.thriving.3290961083/00-y0_35.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 20,
+"y": 2.47,
+"z": -9.95,
+"text": "drawn ceiling at 4.86 (mesh #ffffff 151.3x11.1x217.3 under ? in ?), the record's top at 2.47 (+2.39 m, the space over the record no room claims)",
+"room": "am-mod-cone@lineage.strand.thriving.899674313:899674313.main",
+"unit": "am-mod-cone@lineage.strand.thriving.899674313",
+"plane": 0.27,
+"code": "H1",
+"sheet": "am-mod-cone@lineage.strand.thriving.899674313/00-y0_27.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 44.5,
+"y": 2.57,
+"z": -9.95,
+"text": "drawn ceiling at 5.56 (mesh #ffffff 151.3x11.1x217.3 under ? in ?), the record's top at 2.57 (+2.99 m, the space over the record no room claims)",
+"room": "am-mod-cone@chief.strand.thriving.899674313:899674313.main",
+"unit": "am-mod-cone@chief.strand.thriving.899674313",
+"plane": 0.27,
+"code": "H1",
+"sheet": "am-mod-cone@chief.strand.thriving.899674313/00-y0_27.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 44.56,
+"y": 4.77,
+"z": -9.89,
+"unit": "am-mod-cone@chief.strand.thriving.899674313",
+"plane": 4.77,
+"text": "about 12 m² enclosed and claimed by no room (x 42.6..46.6, z -11.9..-7.9); under mesh #ffffff 151.3x11.1x217.3 under ? in ? 0.8 m over the probe, over mesh #ffffff 198.5x0.3x147.6 under ? in ? 6.0 m under it; beside no room",
+"code": "U1",
+"sheet": "am-mod-cone@chief.strand.thriving.899674313/01-y4_77.svg",
+"area": 12,
+"bbox": [
+42.56,
+46.56,
+-11.89,
+-7.89
+],
+"beside": [],
+"up": 0.82,
+"down": 6
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 70,
+"y": 2.55,
+"z": -9.95,
+"text": "drawn ceiling at 4.97 (mesh #ffffff 151.3x11.1x217.3 under ? in ?), the record's top at 2.55 (+2.42 m, the space over the record no room claims)",
+"room": "am-mod-cone@chief.strand.thriving.3290961083:3290961083.main",
+"unit": "am-mod-cone@chief.strand.thriving.3290961083",
+"plane": 0.35,
+"code": "H1",
+"sheet": "am-mod-cone@chief.strand.thriving.3290961083/00-y0_35.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -105.03,
+"y": 2.39,
+"z": -52.68,
+"text": "drawn ceiling at 3.75 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 2.39 (+1.36 m, the space over the record no room claims)",
+"room": "am-mod-compound@commoner.laterite.thriving.2767854122:2767854122.h0",
+"unit": "am-mod-compound@commoner.laterite.thriving.2767854122",
+"plane": 0.19,
+"code": "H1",
+"sheet": "am-mod-compound@commoner.laterite.thriving.2767854122/00-y0_19.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -110.25,
+"y": 2.39,
+"z": -60.36,
+"text": "drawn ceiling at 3.49 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 2.39 (+1.1 m, the space over the record no room claims)",
+"room": "am-mod-compound@commoner.laterite.thriving.2767854122:2767854122.h1",
+"unit": "am-mod-compound@commoner.laterite.thriving.2767854122",
+"plane": 0.19,
+"code": "H2",
+"sheet": "am-mod-compound@commoner.laterite.thriving.2767854122/00-y0_19.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -115.47,
+"y": 2.39,
+"z": -52.68,
+"text": "drawn ceiling at 3.56 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 2.39 (+1.17 m, the space over the record no room claims)",
+"room": "am-mod-compound@commoner.laterite.thriving.2767854122:2767854122.h2",
+"unit": "am-mod-compound@commoner.laterite.thriving.2767854122",
+"plane": 0.19,
+"code": "H3",
+"sheet": "am-mod-compound@commoner.laterite.thriving.2767854122/00-y0_19.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -74.84,
+"y": 2.54,
+"z": -52.81,
+"text": "drawn ceiling at 3.79 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 2.54 (+1.25 m, the space over the record no room claims)",
+"room": "am-mod-compound@commoner.laterite.thriving.3732341185:3732341185.h0",
+"unit": "am-mod-compound@commoner.laterite.thriving.3732341185",
+"plane": 0.34,
+"code": "H1",
+"sheet": "am-mod-compound@commoner.laterite.thriving.3732341185/00-y0_34.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -79.75,
+"y": 2.54,
+"z": -60.03,
+"text": "drawn ceiling at 3.74 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 2.54 (+1.2 m, the space over the record no room claims)",
+"room": "am-mod-compound@commoner.laterite.thriving.3732341185:3732341185.h1",
+"unit": "am-mod-compound@commoner.laterite.thriving.3732341185",
+"plane": 0.34,
+"code": "H2",
+"sheet": "am-mod-compound@commoner.laterite.thriving.3732341185/00-y0_34.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -84.66,
+"y": 2.63,
+"z": -52.81,
+"text": "drawn ceiling at 3.99 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 2.63 (+1.36 m, the space over the record no room claims)",
+"room": "am-mod-compound@commoner.laterite.thriving.3732341185:3732341185.h2",
+"unit": "am-mod-compound@commoner.laterite.thriving.3732341185",
+"plane": 0.34,
+"code": "H3",
+"sheet": "am-mod-compound@commoner.laterite.thriving.3732341185/00-y0_34.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -49.25,
+"y": 3.05,
+"z": -54.95,
+"text": "drawn ceiling at 3.97 (mesh #ffffff 234.4x5.6x160.9 under ? in ?), the record's top at 3.05 (+0.92 m, the space over the record no room claims)",
+"room": "am-mod-dome@commoner.laterite.thriving.1845129263:1845129263.main",
+"unit": "am-mod-dome@commoner.laterite.thriving.1845129263",
+"plane": 0.21,
+"code": "H1",
+"sheet": "am-mod-dome@commoner.laterite.thriving.1845129263/00-y0_21.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -14.07,
+"y": 2.41,
+"z": -50.83,
+"text": "drawn ceiling at 3.66 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 2.41 (+1.25 m, the space over the record no room claims)",
+"room": "am-mod-compound@lineage.laterite.thriving.3732341185:3732341185.h0",
+"unit": "am-mod-compound@lineage.laterite.thriving.3732341185",
+"plane": 0.21,
+"code": "H1",
+"sheet": "am-mod-compound@lineage.laterite.thriving.3732341185/00-y0_21.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -14.24,
+"y": 2.41,
+"z": -58.84,
+"text": "drawn ceiling at 3.61 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 2.41 (+1.2 m, the space over the record no room claims)",
+"room": "am-mod-compound@lineage.laterite.thriving.3732341185:3732341185.h1",
+"unit": "am-mod-compound@lineage.laterite.thriving.3732341185",
+"plane": 0.21,
+"code": "H2",
+"sheet": "am-mod-compound@lineage.laterite.thriving.3732341185/00-y0_21.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -22.26,
+"y": 2.5,
+"z": -58.84,
+"text": "drawn ceiling at 3.86 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 2.5 (+1.36 m, the space over the record no room claims)",
+"room": "am-mod-compound@lineage.laterite.thriving.3732341185:3732341185.h2",
+"unit": "am-mod-compound@lineage.laterite.thriving.3732341185",
+"plane": 0.21,
+"code": "H3",
+"sheet": "am-mod-compound@lineage.laterite.thriving.3732341185/00-y0_21.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -22.43,
+"y": 2.41,
+"z": -50.83,
+"text": "drawn ceiling at 3.57 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 2.41 (+1.16 m, the space over the record no room claims)",
+"room": "am-mod-compound@lineage.laterite.thriving.3732341185:3732341185.h3",
+"unit": "am-mod-compound@lineage.laterite.thriving.3732341185",
+"plane": 0.21,
+"code": "H4",
+"sheet": "am-mod-compound@lineage.laterite.thriving.3732341185/00-y0_21.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.21,
+"text": "the way out am-mod-compound@lineage.laterite.thriving.3732341185:3732341185.h0>out (\"outside\") comes out in enclosed space no room claims (under mesh #ffffff 237.3x11.1x220.1 under ? in ?, 0.67 m up)",
+"x": -15.405,
+"z": -52.078,
+"id": "am-mod-compound@lineage.laterite.thriving.3732341185:3732341185.h0>out",
+"to": "outside",
+"room": "am-mod-compound@lineage.laterite.thriving.3732341185:3732341185.h0",
+"unit": "am-mod-compound@lineage.laterite.thriving.3732341185",
+"plane": 0.21,
+"code": "D1",
+"sheet": "am-mod-compound@lineage.laterite.thriving.3732341185/00-y0_21.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.21,
+"text": "the way out am-mod-compound@lineage.laterite.thriving.3732341185:3732341185.h1>out (\"outside\") comes out in enclosed space no room claims (under mesh #ffffff 237.3x11.1x220.1 under ? in ?, 0.6 m up)",
+"x": -15.329,
+"z": -57.733,
+"id": "am-mod-compound@lineage.laterite.thriving.3732341185:3732341185.h1>out",
+"to": "outside",
+"room": "am-mod-compound@lineage.laterite.thriving.3732341185:3732341185.h1",
+"unit": "am-mod-compound@lineage.laterite.thriving.3732341185",
+"plane": 0.21,
+"code": "D2",
+"sheet": "am-mod-compound@lineage.laterite.thriving.3732341185/00-y0_21.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.21,
+"text": "the way out am-mod-compound@lineage.laterite.thriving.3732341185:3732341185.h2>out (\"outside\") comes out in enclosed space no room claims (under mesh #ffffff 237.3x11.1x220.1 under ? in ?, 0.77 m up)",
+"x": -21.049,
+"z": -57.609,
+"id": "am-mod-compound@lineage.laterite.thriving.3732341185:3732341185.h2>out",
+"to": "outside",
+"room": "am-mod-compound@lineage.laterite.thriving.3732341185:3732341185.h2",
+"unit": "am-mod-compound@lineage.laterite.thriving.3732341185",
+"plane": 0.21,
+"code": "D3",
+"sheet": "am-mod-compound@lineage.laterite.thriving.3732341185/00-y0_21.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.21,
+"text": "the way out am-mod-compound@lineage.laterite.thriving.3732341185:3732341185.h3>out (\"outside\") comes out in enclosed space no room claims (under mesh #ffffff 237.3x11.1x220.1 under ? in ?, 0.51 m up)",
+"x": -21.257,
+"z": -51.926,
+"id": "am-mod-compound@lineage.laterite.thriving.3732341185:3732341185.h3>out",
+"to": "outside",
+"room": "am-mod-compound@lineage.laterite.thriving.3732341185:3732341185.h3",
+"unit": "am-mod-compound@lineage.laterite.thriving.3732341185",
+"plane": 0.21,
+"code": "D4",
+"sheet": "am-mod-compound@lineage.laterite.thriving.3732341185/00-y0_21.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 17.67,
+"y": 2.5,
+"z": -50.6,
+"text": "drawn ceiling at 3.86 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 2.5 (+1.36 m, the space over the record no room claims)",
+"room": "am-mod-compound@lineage.laterite.thriving.2767854122:2767854122.h0",
+"unit": "am-mod-compound@lineage.laterite.thriving.2767854122",
+"plane": 0.3,
+"code": "H1",
+"sheet": "am-mod-compound@lineage.laterite.thriving.2767854122/00-y0_3.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 17.49,
+"y": 2.5,
+"z": -59.08,
+"text": "drawn ceiling at 3.6 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 2.5 (+1.1 m, the space over the record no room claims)",
+"room": "am-mod-compound@lineage.laterite.thriving.2767854122:2767854122.h1",
+"unit": "am-mod-compound@lineage.laterite.thriving.2767854122",
+"plane": 0.3,
+"code": "H2",
+"sheet": "am-mod-compound@lineage.laterite.thriving.2767854122/00-y0_3.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 9.01,
+"y": 2.5,
+"z": -59.08,
+"text": "drawn ceiling at 3.67 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 2.5 (+1.17 m, the space over the record no room claims)",
+"room": "am-mod-compound@lineage.laterite.thriving.2767854122:2767854122.h2",
+"unit": "am-mod-compound@lineage.laterite.thriving.2767854122",
+"plane": 0.3,
+"code": "H3",
+"sheet": "am-mod-compound@lineage.laterite.thriving.2767854122/00-y0_3.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 8.83,
+"y": 2.52,
+"z": -50.6,
+"text": "drawn ceiling at 3.79 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 2.52 (+1.27 m, the space over the record no room claims)",
+"room": "am-mod-compound@lineage.laterite.thriving.2767854122:2767854122.h3",
+"unit": "am-mod-compound@lineage.laterite.thriving.2767854122",
+"plane": 0.3,
+"code": "H4",
+"sheet": "am-mod-compound@lineage.laterite.thriving.2767854122/00-y0_3.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.3,
+"text": "the way out am-mod-compound@lineage.laterite.thriving.2767854122:2767854122.h0>out (\"outside\") comes out in enclosed space no room claims (under mesh #ffffff 237.3x11.1x220.1 under ? in ?, 0.59 m up)",
+"x": 16.203,
+"z": -51.978,
+"id": "am-mod-compound@lineage.laterite.thriving.2767854122:2767854122.h0>out",
+"to": "outside",
+"room": "am-mod-compound@lineage.laterite.thriving.2767854122:2767854122.h0",
+"unit": "am-mod-compound@lineage.laterite.thriving.2767854122",
+"plane": 0.3,
+"code": "D1",
+"sheet": "am-mod-compound@lineage.laterite.thriving.2767854122/00-y0_3.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.3,
+"text": "the way out am-mod-compound@lineage.laterite.thriving.2767854122:2767854122.h1>out (\"outside\") comes out in enclosed space no room claims (under mesh #ffffff 237.3x11.1x220.1 under ? in ?, 0.56 m up)",
+"x": 16.226,
+"z": -57.79,
+"id": "am-mod-compound@lineage.laterite.thriving.2767854122:2767854122.h1>out",
+"to": "outside",
+"room": "am-mod-compound@lineage.laterite.thriving.2767854122:2767854122.h1",
+"unit": "am-mod-compound@lineage.laterite.thriving.2767854122",
+"plane": 0.3,
+"code": "D2",
+"sheet": "am-mod-compound@lineage.laterite.thriving.2767854122/00-y0_3.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.3,
+"text": "the way out am-mod-compound@lineage.laterite.thriving.2767854122:2767854122.h2>out (\"outside\") comes out in enclosed space no room claims (under mesh #ffffff 237.3x11.1x220.1 under ? in ?, 0.6 m up)",
+"x": 10.153,
+"z": -57.913,
+"id": "am-mod-compound@lineage.laterite.thriving.2767854122:2767854122.h2>out",
+"to": "outside",
+"room": "am-mod-compound@lineage.laterite.thriving.2767854122:2767854122.h2",
+"unit": "am-mod-compound@lineage.laterite.thriving.2767854122",
+"plane": 0.3,
+"code": "D3",
+"sheet": "am-mod-compound@lineage.laterite.thriving.2767854122/00-y0_3.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.3,
+"text": "the way out am-mod-compound@lineage.laterite.thriving.2767854122:2767854122.h3>out (\"outside\") comes out in enclosed space no room claims (under mesh #ffffff 237.3x11.1x220.1 under ? in ?, 0.69 m up)",
+"x": 10.206,
+"z": -51.892,
+"id": "am-mod-compound@lineage.laterite.thriving.2767854122:2767854122.h3>out",
+"to": "outside",
+"room": "am-mod-compound@lineage.laterite.thriving.2767854122:2767854122.h3",
+"unit": "am-mod-compound@lineage.laterite.thriving.2767854122",
+"plane": 0.3,
+"code": "D4",
+"sheet": "am-mod-compound@lineage.laterite.thriving.2767854122/00-y0_3.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 49.07,
+"y": 2.35,
+"z": -50.7,
+"text": "drawn ceiling at 3.54 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 2.35 (+1.19 m, the space over the record no room claims)",
+"room": "am-mod-tower@lineage.laterite.thriving.2634639549:2634639549.h0",
+"unit": "am-mod-tower@lineage.laterite.thriving.2634639549",
+"plane": 0.15,
+"code": "H1",
+"sheet": "am-mod-tower@lineage.laterite.thriving.2634639549/00-y0_15.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 48.89,
+"y": 2.35,
+"z": -58.98,
+"text": "drawn ceiling at 3.29 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 2.35 (+0.94 m, the space over the record no room claims)",
+"room": "am-mod-tower@lineage.laterite.thriving.2634639549:2634639549.h1",
+"unit": "am-mod-tower@lineage.laterite.thriving.2634639549",
+"plane": 0.15,
+"code": "H2",
+"sheet": "am-mod-tower@lineage.laterite.thriving.2634639549/00-y0_15.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 40.44,
+"y": 2.35,
+"z": -50.7,
+"text": "drawn ceiling at 3.55 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 2.35 (+1.2 m, the space over the record no room claims)",
+"room": "am-mod-tower@lineage.laterite.thriving.2634639549:2634639549.h3",
+"unit": "am-mod-tower@lineage.laterite.thriving.2634639549",
+"plane": 0.15,
+"code": "H3",
+"sheet": "am-mod-tower@lineage.laterite.thriving.2634639549/00-y0_15.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.15,
+"text": "the way out am-mod-tower@lineage.laterite.thriving.2634639549:2634639549.h0>out (\"outside\") comes out in enclosed space no room claims (under mesh #ffffff 192.4x9.2x152.1 under ? in ?, 0.61 m up)",
+"x": 47.832,
+"z": -51.855,
+"id": "am-mod-tower@lineage.laterite.thriving.2634639549:2634639549.h0>out",
+"to": "outside",
+"room": "am-mod-tower@lineage.laterite.thriving.2634639549:2634639549.h0",
+"unit": "am-mod-tower@lineage.laterite.thriving.2634639549",
+"plane": 0.15,
+"code": "D1",
+"sheet": "am-mod-tower@lineage.laterite.thriving.2634639549/00-y0_15.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.15,
+"text": "the way out am-mod-tower@lineage.laterite.thriving.2634639549:2634639549.h1>out (\"outside\") comes out in enclosed space no room claims (under mesh #ffffff 192.4x9.2x152.1 under ? in ?, 0.45 m up)",
+"x": 47.764,
+"z": -57.827,
+"id": "am-mod-tower@lineage.laterite.thriving.2634639549:2634639549.h1>out",
+"to": "outside",
+"room": "am-mod-tower@lineage.laterite.thriving.2634639549:2634639549.h1",
+"unit": "am-mod-tower@lineage.laterite.thriving.2634639549",
+"plane": 0.15,
+"code": "D2",
+"sheet": "am-mod-tower@lineage.laterite.thriving.2634639549/00-y0_15.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.15,
+"text": "the way out am-mod-tower@lineage.laterite.thriving.2634639549:2634639549.h2>out (\"outside\") comes out in enclosed space no room claims (under mesh #ffffff 192.4x9.2x152.1 under ? in ?, 3.15 m up)",
+"x": 42.048,
+"z": -57.51,
+"id": "am-mod-tower@lineage.laterite.thriving.2634639549:2634639549.h2>out",
+"to": "outside",
+"room": "am-mod-tower@lineage.laterite.thriving.2634639549:2634639549.h2",
+"unit": "am-mod-tower@lineage.laterite.thriving.2634639549",
+"plane": 0.15,
+"code": "D3",
+"sheet": "am-mod-tower@lineage.laterite.thriving.2634639549/00-y0_15.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.15,
+"text": "the way out am-mod-tower@lineage.laterite.thriving.2634639549:2634639549.h3>out (\"outside\") comes out in enclosed space no room claims (under mesh #ffffff 192.4x9.2x152.1 under ? in ?, 0.6 m up)",
+"x": 41.703,
+"z": -51.888,
+"id": "am-mod-tower@lineage.laterite.thriving.2634639549:2634639549.h3>out",
+"to": "outside",
+"room": "am-mod-tower@lineage.laterite.thriving.2634639549:2634639549.h3",
+"unit": "am-mod-tower@lineage.laterite.thriving.2634639549",
+"plane": 0.15,
+"code": "D4",
+"sheet": "am-mod-tower@lineage.laterite.thriving.2634639549/00-y0_15.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 40.48,
+"y": 4.65,
+"z": -59.11,
+"unit": "am-mod-tower@lineage.laterite.thriving.2634639549",
+"plane": 4.65,
+"text": "about 4 m² enclosed and claimed by no room (x 39.5..41.5, z -60.1..-58.1); under mesh #ffffff 237.3x11.1x220.1 under ? in ? 0.8 m over the probe, over mesh #ffffff 236.9x12.4x213.5 under ? in ? 3.5 m under it; beside no room",
+"code": "U1",
+"sheet": "am-mod-tower@lineage.laterite.thriving.2634639549/01-y4_65.svg",
+"area": 4,
+"bbox": [
+39.48,
+41.48,
+-60.11,
+-58.11
+],
+"beside": [],
+"up": 0.82,
+"down": 3.55
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 81.44,
+"y": 2.48,
+"z": -50.35,
+"text": "drawn ceiling at 3.82 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 2.48 (+1.34 m, the space over the record no room claims)",
+"room": "am-mod-compound@chief.laterite.thriving.1845129263:1845129263.h0",
+"unit": "am-mod-compound@chief.laterite.thriving.1845129263",
+"plane": 0.21,
+"code": "H1",
+"sheet": "am-mod-compound@chief.laterite.thriving.1845129263/00-y0_21.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 82.65,
+"y": 2.41,
+"z": -57.3,
+"text": "drawn ceiling at 3.7 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 2.41 (+1.29 m, the space over the record no room claims)",
+"room": "am-mod-compound@chief.laterite.thriving.1845129263:1845129263.h1",
+"unit": "am-mod-compound@chief.laterite.thriving.1845129263",
+"plane": 0.21,
+"code": "H2",
+"sheet": "am-mod-compound@chief.laterite.thriving.1845129263/00-y0_21.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 76.75,
+"y": 2.41,
+"z": -61.18,
+"text": "drawn ceiling at 3.66 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 2.41 (+1.25 m, the space over the record no room claims)",
+"room": "am-mod-compound@chief.laterite.thriving.1845129263:1845129263.h2",
+"unit": "am-mod-compound@chief.laterite.thriving.1845129263",
+"plane": 0.21,
+"code": "H3",
+"sheet": "am-mod-compound@chief.laterite.thriving.1845129263/00-y0_21.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 70.85,
+"y": 2.41,
+"z": -57.3,
+"text": "drawn ceiling at 3.5 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 2.41 (+1.09 m, the space over the record no room claims)",
+"room": "am-mod-compound@chief.laterite.thriving.1845129263:1845129263.h3",
+"unit": "am-mod-compound@chief.laterite.thriving.1845129263",
+"plane": 0.21,
+"code": "H4",
+"sheet": "am-mod-compound@chief.laterite.thriving.1845129263/00-y0_21.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 72.06,
+"y": 2.49,
+"z": -50.35,
+"text": "drawn ceiling at 3.77 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 2.49 (+1.28 m, the space over the record no room claims)",
+"room": "am-mod-compound@chief.laterite.thriving.1845129263:1845129263.h4",
+"unit": "am-mod-compound@chief.laterite.thriving.1845129263",
+"plane": 0.21,
+"code": "H5",
+"sheet": "am-mod-compound@chief.laterite.thriving.1845129263/00-y0_21.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.21,
+"text": "the way out am-mod-compound@chief.laterite.thriving.1845129263:1845129263.h0>out (\"outside\") comes out in enclosed space no room claims (under mesh #ffffff 237.3x11.1x220.1 under ? in ?, 0.75 m up)",
+"x": 79.866,
+"z": -51.823,
+"id": "am-mod-compound@chief.laterite.thriving.1845129263:1845129263.h0>out",
+"to": "outside",
+"room": "am-mod-compound@chief.laterite.thriving.1845129263:1845129263.h0",
+"unit": "am-mod-compound@chief.laterite.thriving.1845129263",
+"plane": 0.21,
+"code": "D1",
+"sheet": "am-mod-compound@chief.laterite.thriving.1845129263/00-y0_21.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.21,
+"text": "the way out am-mod-compound@chief.laterite.thriving.1845129263:1845129263.h1>out (\"outside\") comes out in enclosed space no room claims (under mesh #ffffff 237.3x11.1x220.1 under ? in ?, 0.64 m up)",
+"x": 81.056,
+"z": -56.614,
+"id": "am-mod-compound@chief.laterite.thriving.1845129263:1845129263.h1>out",
+"to": "outside",
+"room": "am-mod-compound@chief.laterite.thriving.1845129263:1845129263.h1",
+"unit": "am-mod-compound@chief.laterite.thriving.1845129263",
+"plane": 0.21,
+"code": "D2",
+"sheet": "am-mod-compound@chief.laterite.thriving.1845129263/00-y0_21.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.21,
+"text": "the way out am-mod-compound@chief.laterite.thriving.1845129263:1845129263.h4>out (\"outside\") comes out in enclosed space no room claims (under mesh #ffffff 237.3x11.1x220.1 under ? in ?, 0.75 m up)",
+"x": 73.31,
+"z": -51.519,
+"id": "am-mod-compound@chief.laterite.thriving.1845129263:1845129263.h4>out",
+"to": "outside",
+"room": "am-mod-compound@chief.laterite.thriving.1845129263:1845129263.h4",
+"unit": "am-mod-compound@chief.laterite.thriving.1845129263",
+"plane": 0.21,
+"code": "D3",
+"sheet": "am-mod-compound@chief.laterite.thriving.1845129263/00-y0_21.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 113.89,
+"y": 2.35,
+"z": -50.39,
+"text": "drawn ceiling at 3.54 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 2.35 (+1.19 m, the space over the record no room claims)",
+"room": "am-mod-compound@chief.laterite.thriving.2634639549:2634639549.h0",
+"unit": "am-mod-compound@chief.laterite.thriving.2634639549",
+"plane": 0.15,
+"code": "H1",
+"sheet": "am-mod-compound@chief.laterite.thriving.2634639549/00-y0_15.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 115.1,
+"y": 2.35,
+"z": -57.28,
+"text": "drawn ceiling at 3.29 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 2.35 (+0.94 m, the space over the record no room claims)",
+"room": "am-mod-compound@chief.laterite.thriving.2634639549:2634639549.h1",
+"unit": "am-mod-compound@chief.laterite.thriving.2634639549",
+"plane": 0.15,
+"code": "H2",
+"sheet": "am-mod-compound@chief.laterite.thriving.2634639549/00-y0_15.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 109.25,
+"y": 2.35,
+"z": -61.12,
+"text": "drawn ceiling at 3.33 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 2.35 (+0.98 m, the space over the record no room claims)",
+"room": "am-mod-compound@chief.laterite.thriving.2634639549:2634639549.h2",
+"unit": "am-mod-compound@chief.laterite.thriving.2634639549",
+"plane": 0.15,
+"code": "H3",
+"sheet": "am-mod-compound@chief.laterite.thriving.2634639549/00-y0_15.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 103.4,
+"y": 2.35,
+"z": -57.28,
+"text": "drawn ceiling at 3.55 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 2.35 (+1.2 m, the space over the record no room claims)",
+"room": "am-mod-compound@chief.laterite.thriving.2634639549:2634639549.h3",
+"unit": "am-mod-compound@chief.laterite.thriving.2634639549",
+"plane": 0.15,
+"code": "H4",
+"sheet": "am-mod-compound@chief.laterite.thriving.2634639549/00-y0_15.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 104.61,
+"y": 2.35,
+"z": -50.39,
+"text": "drawn ceiling at 3.62 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 2.35 (+1.27 m, the space over the record no room claims)",
+"room": "am-mod-compound@chief.laterite.thriving.2634639549:2634639549.h4",
+"unit": "am-mod-compound@chief.laterite.thriving.2634639549",
+"plane": 0.15,
+"code": "H5",
+"sheet": "am-mod-compound@chief.laterite.thriving.2634639549/00-y0_15.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -85,
+"y": 3.24,
+"z": -105.57,
+"text": "drawn ceiling at 6.11 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 3.24 (+2.87 m, the space over the record no room claims)",
+"room": "am-mod-apse@commoner.lake.thriving.2634639549:2634639549.na0",
+"unit": "am-mod-apse@commoner.lake.thriving.2634639549",
+"plane": 0.92,
+"code": "H1",
+"sheet": "am-mod-apse@commoner.lake.thriving.2634639549/00-y0_92.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -61,
+"y": 3.41,
+"z": -105.91,
+"text": "drawn ceiling at 5.09 (mesh #ffffff 154.9x5.3x105.0 under ? in ?), the record's top at 3.41 (+1.68 m, the space over the record no room claims)",
+"room": "am-mod-apse@commoner.lake.thriving.1845129263:1845129263.na0",
+"unit": "am-mod-apse@commoner.lake.thriving.1845129263",
+"plane": 1.12,
+"code": "H1",
+"sheet": "am-mod-apse@commoner.lake.thriving.1845129263/00-y1_12.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -37,
+"y": 3.37,
+"z": -105.73,
+"text": "drawn ceiling at 5.83 (mesh #ffffff 154.9x5.3x105.0 under ? in ?), the record's top at 3.37 (+2.46 m, the space over the record no room claims)",
+"room": "am-mod-apse@commoner.lake.thriving.3732341185:3732341185.na0",
+"unit": "am-mod-apse@commoner.lake.thriving.3732341185",
+"plane": 1.13,
+"code": "H1",
+"sheet": "am-mod-apse@commoner.lake.thriving.3732341185/00-y1_13.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -9.67,
+"y": 3.05,
+"z": -106.67,
+"text": "drawn ceiling at 5.5 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 3.05 (+2.45 m, the space over the record no room claims)",
+"room": "am-mod-apse@lineage.lake.thriving.492437592:492437592.na0",
+"unit": "am-mod-apse@lineage.lake.thriving.492437592",
+"plane": 0.83,
+"code": "H1",
+"sheet": "am-mod-apse@lineage.lake.thriving.492437592/00-y0_83.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -14.29,
+"y": 2.96,
+"z": -101.31,
+"text": "drawn ceiling at 5.94 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 2.96 (+2.98 m, the space over the record no room claims)",
+"room": "am-mod-apse@lineage.lake.thriving.492437592:492437592.na1",
+"unit": "am-mod-apse@lineage.lake.thriving.492437592",
+"plane": 0.83,
+"code": "H2",
+"sheet": "am-mod-apse@lineage.lake.thriving.492437592/00-y0_83.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 18.4,
+"y": 3.84,
+"z": -106.98,
+"text": "drawn ceiling at 5.89 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 3.84 (+2.05 m, the space over the record no room claims)",
+"room": "am-mod-apse@lineage.lake.thriving.4289519846:4289519846.na0",
+"unit": "am-mod-apse@lineage.lake.thriving.4289519846",
+"plane": 1.5,
+"code": "H1",
+"sheet": "am-mod-apse@lineage.lake.thriving.4289519846/00-y1_5.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 13.49,
+"y": 3.74,
+"z": -101.15,
+"text": "drawn ceiling at 6.25 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 3.74 (+2.51 m, the space over the record no room claims)",
+"room": "am-mod-apse@lineage.lake.thriving.4289519846:4289519846.na1",
+"unit": "am-mod-apse@lineage.lake.thriving.4289519846",
+"plane": 1.5,
+"code": "H2",
+"sheet": "am-mod-apse@lineage.lake.thriving.4289519846/00-y1_5.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 47.49,
+"y": 3.84,
+"z": -107.72,
+"text": "drawn ceiling at 5.88 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 3.84 (+2.04 m, the space over the record no room claims)",
+"room": "am-mod-apse@chief.lake.thriving.4289519846:4289519846.na0",
+"unit": "am-mod-apse@chief.lake.thriving.4289519846",
+"plane": 1.5,
+"code": "H1",
+"sheet": "am-mod-apse@chief.lake.thriving.4289519846/00-y1_5.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 41.65,
+"y": 3.74,
+"z": -101.11,
+"text": "drawn ceiling at 5.63 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 3.74 (+1.89 m, the space over the record no room claims)",
+"room": "am-mod-apse@chief.lake.thriving.4289519846:4289519846.na1",
+"unit": "am-mod-apse@chief.lake.thriving.4289519846",
+"plane": 1.5,
+"code": "H2",
+"sheet": "am-mod-apse@chief.lake.thriving.4289519846/00-y1_5.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 53.36,
+"y": 3.74,
+"z": -101.14,
+"text": "drawn ceiling at 5.63 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 3.74 (+1.89 m, the space over the record no room claims)",
+"room": "am-mod-apse@chief.lake.thriving.4289519846:4289519846.na2",
+"unit": "am-mod-apse@chief.lake.thriving.4289519846",
+"plane": 1.5,
+"code": "H3",
+"sheet": "am-mod-apse@chief.lake.thriving.4289519846/00-y1_5.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 80.5,
+"y": 3.05,
+"z": -107.34,
+"text": "drawn ceiling at 5.49 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 3.05 (+2.44 m, the space over the record no room claims)",
+"room": "am-mod-apse@chief.lake.thriving.492437592:492437592.na0",
+"unit": "am-mod-apse@chief.lake.thriving.492437592",
+"plane": 0.83,
+"code": "H1",
+"sheet": "am-mod-apse@chief.lake.thriving.492437592/00-y0_83.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 75.01,
+"y": 2.96,
+"z": -101.28,
+"text": "drawn ceiling at 5.23 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 2.96 (+2.27 m, the space over the record no room claims)",
+"room": "am-mod-apse@chief.lake.thriving.492437592:492437592.na1",
+"unit": "am-mod-apse@chief.lake.thriving.492437592",
+"plane": 0.83,
+"code": "H2",
+"sheet": "am-mod-apse@chief.lake.thriving.492437592/00-y0_83.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 86,
+"y": 2.96,
+"z": -101.3,
+"text": "drawn ceiling at 5.23 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 2.96 (+2.27 m, the space over the record no room claims)",
+"room": "am-mod-apse@chief.lake.thriving.492437592:492437592.na2",
+"unit": "am-mod-apse@chief.lake.thriving.492437592",
+"plane": 0.83,
+"code": "H3",
+"sheet": "am-mod-apse@chief.lake.thriving.492437592/00-y0_83.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -12,
+"y": 2.36,
+"z": -149.95,
+"text": "drawn ceiling at 4.94 (mesh #ffffff 151.3x11.1x217.3 under ? in ?), the record's top at 2.36 (+2.58 m, the space over the record no room claims)",
+"room": "am-mod-cone@commoner.strand.struggling.1774062151:1774062151.main",
+"unit": "am-mod-cone@commoner.strand.struggling.1774062151",
+"plane": 0.16,
+"code": "H1",
+"sheet": "am-mod-cone@commoner.strand.struggling.1774062151/00-y0_16.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 11.25,
+"y": 3.33,
+"z": -152.98,
+"text": "drawn ceiling at 5.03 (mesh #ffffff 154.9x5.3x105.0 under ? in ?), the record's top at 3.33 (+1.7 m, the space over the record no room claims)",
+"room": "am-mod-apse@commoner.lake.struggling.3466039369:3466039369.na0",
+"unit": "am-mod-apse@commoner.lake.struggling.3466039369",
+"plane": 0.96,
+"code": "H1",
+"sheet": "am-mod-apse@commoner.lake.struggling.3466039369/00-y0_96.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -70.75,
+"y": 3,
+"z": -216.5,
+"text": "drawn ceiling at 6.16 (mesh #ffffff 151.3x11.1x217.3 under ? in ?), the record's top at 3 (+3.16 m, the space over the record no room claims)",
+"room": "am-fix-greatHouse:am-fix-greatHouse.main",
+"unit": "am-fix-greatHouse",
+"plane": 0.6,
+"code": "H1",
+"sheet": "am-fix-greatHouse/00-y0_6.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -70.83,
+"y": 5.1,
+"z": -216.58,
+"unit": "am-fix-greatHouse",
+"plane": 5.1,
+"text": "about 25 m² enclosed and claimed by no room (x -74.1..-68.1, z -219.9..-213.9); under mesh #ffffff 151.3x11.1x217.3 under ? in ? 1.6 m over the probe, over mesh #ffffff 235.0x4.0x216.9 under ? in ? 6.0 m under it; beside no room",
+"code": "U1",
+"sheet": "am-fix-greatHouse/01-y5_1.svg",
+"area": 25,
+"bbox": [
+-74.13,
+-68.13,
+-219.88,
+-213.88
+],
+"beside": [],
+"up": 1.55,
+"down": 6
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -10.75,
+"y": 5.3,
+"z": -206.2,
+"text": "drawn ceiling at 7.14 (mesh #ffffff 237.3x11.1x220.1 under ? in ?), the record's top at 5.3 (+1.84 m, the space over the record no room claims)",
+"room": "am-fix-platformShrine:am-fix-platformShrine.na",
+"unit": "am-fix-platformShrine",
+"plane": 3,
+"code": "H1",
+"sheet": "am-fix-platformShrine/00-y3.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 43.35,
+"y": 2.35,
+"z": -205.2,
+"text": "drawn ceiling at 3.93 (mesh #ffffff 151.3x11.1x217.3 under ? in ?), the record's top at 2.35 (+1.58 m, the space over the record no room claims)",
+"room": "am-fix-greenstone:am-fix-greenstone.main",
+"unit": "am-fix-greenstone",
+"plane": 0.15,
+"code": "H1",
+"sheet": "am-fix-greenstone/00-y0_15.svg"
+}
+],
+"rooms": {
+"am-mod-cone@commoner.strand.thriving.3596351410:3596351410.main": {
+"floor": 0.2,
+"ceiling": 4.47,
+"pieces": 7,
+"floorWhat": "mesh #ffffff 235.0x4.0x216.9 under ? in ?",
+"ceilWhat": "mesh #ffffff 151.3x11.1x217.3 under ? in ?",
+"floorTri": [
+-74.53,
+0.2,
+-8.2,
+-73.75,
+0.2,
+-7.27,
+-71.5,
+0.2,
+-9.95
+],
+"ceilTri": [
+-69.85,
+4.16,
+-8.89,
+-70.21,
+4.16,
+-8.46,
+-71,
+5.83,
+-9.38
+],
+"ceilAt": [
+-70.28,
+-8.73
+]
+},
+"am-mod-cone@commoner.strand.thriving.2995536663:2995536663.main": {
+"floor": 0.16,
+"ceiling": 3.75,
+"pieces": 7,
+"floorWhat": "mesh #ffffff 235.0x4.0x216.9 under ? in ?",
+"ceilWhat": "mesh #ffffff 151.3x11.1x217.3 under ? in ?",
+"floorTri": [
+-46.03,
+0.16,
+-11.66,
+-46.8,
+0.16,
+-12.58,
+-49,
+0.16,
+-9.95
+],
+"ceilTri": [
+-50.62,
+3.48,
+-10.99,
+-50.26,
+3.48,
+-11.4,
+-49.48,
+4.9,
+-10.51
+],
+"ceilAt": [
+-50.19,
+-11.14
+]
+},
+"am-mod-cone@commoner.strand.thriving.899674313:899674313.main": {
+"floor": 0.17,
+"ceiling": 4.42,
+"pieces": 7,
+"floorWhat": "mesh #ffffff 235.0x4.0x216.9 under ? in ?",
+"ceilWhat": "mesh #ffffff 151.3x11.1x217.3 under ? in ?",
+"floorTri": [
+-29.52,
+0.17,
+-8.2,
+-28.74,
+0.17,
+-7.28,
+-26.5,
+0.17,
+-9.95
+],
+"ceilTri": [
+-28.15,
+4.11,
+-11.01,
+-27.78,
+4.11,
+-11.43,
+-26.99,
+5.77,
+-10.52
+],
+"ceilAt": [
+-27.72,
+-11.17
+]
+},
+"am-mod-cone@lineage.strand.thriving.3290961083:3290961083.main": {
+"floor": 0.35,
+"ceiling": 4.35,
+"pieces": 9,
+"floorWhat": "mesh #ffffff 198.5x0.3x147.6 under ? in ?",
+"ceilWhat": "mesh #ffffff 151.3x11.1x217.3 under ? in ?",
+"floorTri": [
+-1.09,
+0.35,
+-7.08,
+-0.25,
+0.35,
+-8.07,
+-3.5,
+0.35,
+-9.95
+],
+"ceilTri": [
+-2.11,
+4.08,
+-11.55,
+-1.71,
+4.08,
+-11.1,
+-2.8,
+5.75,
+-10.4
+],
+"ceilAt": [
+-2.16,
+-11.29
+]
+},
+"am-mod-cone@lineage.strand.thriving.899674313:899674313.main": {
+"floor": 0.27,
+"ceiling": 4.86,
+"pieces": 10,
+"floorWhat": "mesh #ffffff 198.5x0.3x147.6 under ? in ?",
+"ceilWhat": "mesh #ffffff 151.3x11.1x217.3 under ? in ?",
+"floorTri": [
+20,
+0.27,
+-13.96,
+18.63,
+0.27,
+-13.72,
+20,
+0.27,
+-9.95
+],
+"ceilTri": [
+21.92,
+4.57,
+-8.72,
+21.5,
+4.57,
+-8.22,
+20.59,
+6.51,
+-9.27
+],
+"ceilAt": [
+21.46,
+-8.49
+]
+},
+"am-mod-cone@chief.strand.thriving.899674313:899674313.main": {
+"floor": 0.27,
+"ceiling": 5.56,
+"pieces": 15,
+"floorWhat": "mesh #ffffff 198.5x0.3x147.6 under ? in ?",
+"ceilWhat": "mesh #ffffff 151.3x11.1x217.3 under ? in ?",
+"floorTri": [
+48.64,
+0.27,
+-12.34,
+47.57,
+0.27,
+-13.61,
+44.5,
+0.27,
+-9.95
+],
+"ceilTri": [
+46.82,
+5.3,
+-8.46,
+46.31,
+5.3,
+-7.86,
+45.23,
+7.67,
+-9.11
+],
+"ceilAt": [
+46.31,
+-8.14
+]
+},
+"am-mod-cone@chief.strand.thriving.3290961083:3290961083.main": {
+"floor": 0.35,
+"ceiling": 4.97,
+"pieces": 14,
+"floorWhat": "mesh #ffffff 198.5x0.3x147.6 under ? in ?",
+"ceilWhat": "mesh #ffffff 151.3x11.1x217.3 under ? in ?",
+"floorTri": [
+66.13,
+0.35,
+-7.72,
+67.13,
+0.35,
+-6.53,
+70,
+0.35,
+-9.95
+],
+"ceilTri": [
+67.84,
+4.72,
+-11.34,
+68.32,
+4.72,
+-11.89,
+69.33,
+6.76,
+-10.73
+],
+"ceilAt": [
+68.33,
+-11.62
+]
+},
+"am-mod-compound@commoner.laterite.thriving.2767854122:2767854122.h0": {
+"floor": 0.19,
+"ceiling": 3.75,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 235.0x4.0x216.9 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+-106.87,
+0.19,
+-54.52,
+-107.44,
+0.19,
+-53.68,
+-105.03,
+0.19,
+-52.69
+],
+"ceilTri": [
+-107.33,
+2.2,
+-53.63,
+-106.79,
+2.2,
+-54.44,
+-105.93,
+3.86,
+-53.59
+],
+"ceilAt": [
+-105.99,
+-53.64
+]
+},
+"am-mod-compound@commoner.laterite.thriving.2767854122:2767854122.h1": {
+"floor": 0.19,
+"ceiling": 3.49,
+"pieces": 2,
+"floorWhat": "mesh #ffffff 235.0x4.0x216.9 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+-110.25,
+0.19,
+-57.97,
+-109.34,
+0.19,
+-58.15,
+-110.25,
+0.19,
+-60.36
+],
+"ceilTri": [
+-108.64,
+2.17,
+-61.97,
+-109.18,
+3.57,
+-60.8,
+-109.43,
+3.57,
+-61.18
+],
+"ceilAt": [
+-109.39,
+-61.22
+]
+},
+"am-mod-compound@commoner.laterite.thriving.2767854122:2767854122.h2": {
+"floor": 0.19,
+"ceiling": 3.56,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 235.0x4.0x216.9 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+-113.9,
+0.19,
+-51.12,
+-113.42,
+0.19,
+-51.84,
+-115.47,
+0.19,
+-52.69
+],
+"ceilTri": [
+-117.4,
+2.22,
+-53.48,
+-116.94,
+2.22,
+-54.16,
+-116.22,
+3.62,
+-53.43
+],
+"ceilAt": [
+-116.24,
+-53.46
+]
+},
+"am-mod-compound@commoner.laterite.thriving.3732341185:3732341185.h0": {
+"floor": 0.34,
+"ceiling": 3.79,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 198.5x0.3x147.6 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+-72.61,
+0.34,
+-53.73,
+-73.14,
+0.34,
+-54.51,
+-74.84,
+0.34,
+-52.81
+],
+"ceilTri": [
+-73.96,
+2.44,
+-54.92,
+-73.22,
+2.44,
+-54.43,
+-74.01,
+3.86,
+-53.63
+],
+"ceilAt": [
+-73.97,
+-53.68
+]
+},
+"am-mod-compound@commoner.laterite.thriving.3732341185:3732341185.h1": {
+"floor": 0.34,
+"ceiling": 3.74,
+"pieces": 2,
+"floorWhat": "mesh #ffffff 198.5x0.3x147.6 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+-78.93,
+0.34,
+-62,
+-79.75,
+0.34,
+-62.16,
+-79.75,
+0.34,
+-60.03
+],
+"ceilTri": [
+-77.89,
+2.37,
+-59.26,
+-78.33,
+2.37,
+-58.61,
+-79.03,
+3.78,
+-59.31
+],
+"ceilAt": [
+-79.01,
+-59.29
+]
+},
+"am-mod-compound@commoner.laterite.thriving.3732341185:3732341185.h2": {
+"floor": 0.34,
+"ceiling": 3.99,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 198.5x0.3x147.6 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+-86.29,
+0.34,
+-51.17,
+-85.54,
+0.34,
+-50.67,
+-84.66,
+0.34,
+-52.81
+],
+"ceilTri": [
+-83.82,
+2.53,
+-54.83,
+-83.11,
+2.53,
+-54.35,
+-83.87,
+4.06,
+-53.59
+],
+"ceilAt": [
+-83.84,
+-53.63
+]
+},
+"am-mod-dome@commoner.laterite.thriving.1845129263:1845129263.main": {
+"floor": 0.21,
+"ceiling": 3.97,
+"pieces": 7,
+"floorWhat": "mesh #ffffff 235.0x4.0x216.9 under ? in ?",
+"ceilWhat": "mesh #ffffff 234.4x5.6x160.9 under ? in ?",
+"floorTri": [
+-52.3,
+0.21,
+-53.19,
+-51.51,
+0.21,
+-52.25,
+-49.25,
+0.21,
+-54.95
+],
+"ceilTri": [
+-47.62,
+3.15,
+-56.59,
+-48.02,
+4.49,
+-55.58,
+-48.28,
+4.49,
+-55.93
+],
+"ceilAt": [
+-48.02,
+-56.18
+]
+},
+"am-mod-compound@lineage.laterite.thriving.3732341185:3732341185.h0": {
+"floor": 0.21,
+"ceiling": 3.66,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 235.0x4.0x216.9 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+-12.37,
+0.21,
+-52.53,
+-13.15,
+0.21,
+-53.05,
+-14.07,
+0.21,
+-50.83
+],
+"ceilTri": [
+-15.69,
+2.31,
+-49.21,
+-15.15,
+3.73,
+-50.38,
+-14.9,
+3.73,
+-50
+],
+"ceilAt": [
+-14.94,
+-49.96
+]
+},
+"am-mod-compound@lineage.laterite.thriving.3732341185:3732341185.h1": {
+"floor": 0.21,
+"ceiling": 3.61,
+"pieces": 2,
+"floorWhat": "mesh #ffffff 235.0x4.0x216.9 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+-14.24,
+0.21,
+-56.71,
+-13.43,
+0.21,
+-56.88,
+-14.24,
+0.21,
+-58.84
+],
+"ceilTri": [
+-13.47,
+2.24,
+-60.7,
+-12.82,
+2.24,
+-60.27,
+-13.52,
+3.65,
+-59.56
+],
+"ceilAt": [
+-13.5,
+-59.58
+]
+},
+"am-mod-compound@lineage.laterite.thriving.3732341185:3732341185.h2": {
+"floor": 0.21,
+"ceiling": 3.86,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 235.0x4.0x216.9 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+-20.12,
+0.21,
+-59.73,
+-20.63,
+0.21,
+-60.48,
+-22.26,
+0.21,
+-58.84
+],
+"ceilTri": [
+-24.28,
+2.4,
+-59.68,
+-23.81,
+2.4,
+-60.39,
+-23.05,
+3.93,
+-59.63
+],
+"ceilAt": [
+-23.08,
+-59.67
+]
+},
+"am-mod-compound@lineage.laterite.thriving.3732341185:3732341185.h3": {
+"floor": 0.21,
+"ceiling": 3.57,
+"pieces": 2,
+"floorWhat": "mesh #ffffff 235.0x4.0x216.9 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+-23.26,
+0.21,
+-52.84,
+-23.97,
+0.21,
+-52.37,
+-22.43,
+0.21,
+-50.83
+],
+"ceilTri": [
+-20.97,
+2.15,
+-52.28,
+-21.46,
+3.62,
+-51.23,
+-21.69,
+3.62,
+-51.57
+],
+"ceilAt": [
+-21.66,
+-51.59
+]
+},
+"am-mod-compound@lineage.laterite.thriving.2767854122:2767854122.h0": {
+"floor": 0.3,
+"ceiling": 3.86,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 198.5x0.3x147.6 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+15.83,
+0.3,
+-52.44,
+15.27,
+0.3,
+-51.6,
+17.67,
+0.3,
+-50.6
+],
+"ceilTri": [
+19.96,
+2.31,
+-49.65,
+19.42,
+2.31,
+-48.85,
+18.57,
+3.97,
+-49.7
+],
+"ceilAt": [
+18.62,
+-49.65
+]
+},
+"am-mod-compound@lineage.laterite.thriving.2767854122:2767854122.h1": {
+"floor": 0.3,
+"ceiling": 3.6,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 198.5x0.3x147.6 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+17.49,
+0.3,
+-56.69,
+18.4,
+0.3,
+-56.87,
+17.49,
+0.3,
+-59.08
+],
+"ceilTri": [
+19.1,
+2.28,
+-60.69,
+18.56,
+3.68,
+-59.52,
+18.31,
+3.68,
+-59.9
+],
+"ceilAt": [
+18.35,
+-59.94
+]
+},
+"am-mod-compound@lineage.laterite.thriving.2767854122:2767854122.h2": {
+"floor": 0.3,
+"ceiling": 3.67,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 198.5x0.3x147.6 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+9.86,
+0.3,
+-57.04,
+10.57,
+0.3,
+-57.52,
+9.01,
+0.3,
+-59.08
+],
+"ceilTri": [
+9.81,
+2.33,
+-61.01,
+10.49,
+2.33,
+-60.56,
+9.76,
+3.73,
+-59.83
+],
+"ceilAt": [
+9.79,
+-59.86
+]
+},
+"am-mod-compound@lineage.laterite.thriving.2767854122:2767854122.h3": {
+"floor": 0.3,
+"ceiling": 3.79,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 198.5x0.3x147.6 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+9.78,
+0.3,
+-48.32,
+10.58,
+0.3,
+-48.86,
+8.83,
+0.3,
+-50.6
+],
+"ceilTri": [
+6.66,
+2.42,
+-51.5,
+7.17,
+2.42,
+-52.26,
+7.98,
+3.87,
+-51.45
+],
+"ceilAt": [
+7.94,
+-51.5
+]
+},
+"am-mod-tower@lineage.laterite.thriving.2634639549:2634639549.h0": {
+"floor": 0.15,
+"ceiling": 3.54,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 235.0x4.0x216.9 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+48.2,
+0.15,
+-52.79,
+47.46,
+0.15,
+-52.3,
+49.06,
+0.15,
+-50.7
+],
+"ceilTri": [
+51.05,
+2.2,
+-49.87,
+50.59,
+2.2,
+-49.18,
+49.84,
+3.6,
+-49.92
+],
+"ceilAt": [
+49.87,
+-49.89
+]
+},
+"am-mod-tower@lineage.laterite.thriving.2634639549:2634639549.h1": {
+"floor": 0.15,
+"ceiling": 3.29,
+"pieces": 2,
+"floorWhat": "mesh #ffffff 235.0x4.0x216.9 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+50.44,
+0.15,
+-57.43,
+50.92,
+0.15,
+-58.14,
+48.89,
+0.15,
+-58.98
+],
+"ceilTri": [
+47.43,
+2.03,
+-60.44,
+48.49,
+3.33,
+-59.95,
+48.15,
+3.33,
+-59.72
+],
+"ceilAt": [
+48.12,
+-59.75
+]
+},
+"am-mod-tower@lineage.laterite.thriving.2634639549:2634639549.h2": {
+"floor": 0.15,
+"ceiling": 2.48,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 235.0x4.0x216.9 under ? in ?",
+"ceilWhat": "mesh #ffffff 236.9x12.4x213.5 under ? in ?",
+"floorTri": [
+42.48,
+0.15,
+-60.85,
+41.62,
+0.15,
+-61.43,
+40.61,
+0.15,
+-58.98
+],
+"ceilTri": [
+41.53,
+2.48,
+-60.9,
+42.27,
+2.48,
+-60.31,
+40.61,
+2.48,
+-58.98
+],
+"ceilAt": [
+41.59,
+-59.96
+]
+},
+"am-mod-tower@lineage.laterite.thriving.2634639549:2634639549.h3": {
+"floor": 0.15,
+"ceiling": 3.55,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 235.0x4.0x216.9 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+42.08,
+0.15,
+-52.34,
+41.32,
+0.15,
+-52.84,
+40.44,
+0.15,
+-50.7
+],
+"ceilTri": [
+39.59,
+2.18,
+-48.66,
+38.88,
+2.18,
+-49.14,
+39.64,
+3.62,
+-49.91
+],
+"ceilAt": [
+39.61,
+-49.87
+]
+},
+"am-mod-compound@chief.laterite.thriving.1845129263:1845129263.h0": {
+"floor": 0.21,
+"ceiling": 3.82,
+"pieces": 7,
+"floorWhat": "mesh #ffffff 235.0x4.0x216.9 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+80.38,
+0.21,
+-52.89,
+79.49,
+0.21,
+-52.29,
+81.44,
+0.21,
+-50.35
+],
+"ceilTri": [
+79.58,
+2.38,
+-52.21,
+80.92,
+3.94,
+-51.6,
+80.48,
+3.94,
+-51.31
+],
+"ceilAt": [
+80.41,
+-51.37
+]
+},
+"am-mod-compound@chief.laterite.thriving.1845129263:1845129263.h1": {
+"floor": 0.21,
+"ceiling": 3.7,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 235.0x4.0x216.9 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+84.78,
+0.21,
+-58.18,
+84.28,
+0.21,
+-58.93,
+82.65,
+0.21,
+-57.3
+],
+"ceilTri": [
+84.19,
+2.3,
+-58.85,
+83.68,
+3.76,
+-57.73,
+83.44,
+3.76,
+-58.09
+],
+"ceilAt": [
+83.47,
+-58.12
+]
+},
+"am-mod-compound@chief.laterite.thriving.1845129263:1845129263.h2": {
+"floor": 0.21,
+"ceiling": 3.66,
+"pieces": 2,
+"floorWhat": "mesh #ffffff 235.0x4.0x216.9 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+75.03,
+0.21,
+-62.9,
+74.5,
+0.21,
+-62.11,
+76.75,
+0.21,
+-61.18
+],
+"ceilTri": [
+78.38,
+2.29,
+-62.81,
+77.84,
+3.74,
+-61.63,
+77.58,
+3.74,
+-62.01
+],
+"ceilAt": [
+77.63,
+-62.06
+]
+},
+"am-mod-compound@chief.laterite.thriving.1845129263:1845129263.h3": {
+"floor": 0.21,
+"ceiling": 3.5,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 235.0x4.0x216.9 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+72.34,
+0.21,
+-55.81,
+72.8,
+0.21,
+-56.5,
+70.85,
+0.21,
+-57.3
+],
+"ceilTri": [
+70.09,
+2.1,
+-55.47,
+69.44,
+2.1,
+-55.9,
+70.14,
+3.54,
+-56.59
+],
+"ceilAt": [
+70.12,
+-56.57
+]
+},
+"am-mod-compound@chief.laterite.thriving.1845129263:1845129263.h4": {
+"floor": 0.21,
+"ceiling": 3.77,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 235.0x4.0x216.9 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+73.68,
+0.21,
+-51.97,
+72.94,
+0.21,
+-52.46,
+72.06,
+0.21,
+-50.35
+],
+"ceilTri": [
+74.07,
+2.39,
+-49.52,
+73.6,
+2.39,
+-48.81,
+72.84,
+3.84,
+-49.57
+],
+"ceilAt": [
+72.88,
+-49.53
+]
+},
+"am-mod-compound@chief.laterite.thriving.2634639549:2634639549.h0": {
+"floor": 0.15,
+"ceiling": 3.54,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 235.0x4.0x216.9 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+112.29,
+0.15,
+-48.78,
+113.03,
+0.15,
+-48.29,
+113.89,
+0.15,
+-50.39
+],
+"ceilTri": [
+112.37,
+2.2,
+-51.91,
+113.48,
+3.6,
+-51.4,
+113.12,
+3.6,
+-51.16
+],
+"ceilAt": [
+113.09,
+-51.19
+]
+},
+"am-mod-compound@chief.laterite.thriving.2634639549:2634639549.h1": {
+"floor": 0.15,
+"ceiling": 3.29,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 235.0x4.0x216.9 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+114.26,
+0.15,
+-59.3,
+113.55,
+0.15,
+-58.83,
+115.1,
+0.15,
+-57.28
+],
+"ceilTri": [
+113.63,
+2.03,
+-55.82,
+114.13,
+3.33,
+-56.88,
+114.35,
+3.33,
+-56.54
+],
+"ceilAt": [
+114.33,
+-56.51
+]
+},
+"am-mod-compound@chief.laterite.thriving.2634639549:2634639549.h2": {
+"floor": 0.15,
+"ceiling": 3.33,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 235.0x4.0x216.9 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+110.1,
+0.15,
+-59.07,
+110.82,
+0.15,
+-59.55,
+109.25,
+0.15,
+-61.12
+],
+"ceilTri": [
+107.31,
+2.02,
+-61.92,
+107.77,
+2.02,
+-62.6,
+108.5,
+3.38,
+-61.87
+],
+"ceilAt": [
+108.47,
+-61.9
+]
+},
+"am-mod-compound@chief.laterite.thriving.2634639549:2634639549.h3": {
+"floor": 0.15,
+"ceiling": 3.55,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 235.0x4.0x216.9 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+105.04,
+0.15,
+-58.92,
+104.29,
+0.15,
+-59.42,
+103.4,
+0.15,
+-57.28
+],
+"ceilTri": [
+104.25,
+2.18,
+-59.31,
+104.96,
+2.18,
+-58.84,
+104.2,
+3.62,
+-58.07
+],
+"ceilAt": [
+104.23,
+-58.11
+]
+},
+"am-mod-compound@chief.laterite.thriving.2634639549:2634639549.h4": {
+"floor": 0.15,
+"ceiling": 3.62,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 235.0x4.0x216.9 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+102.63,
+0.15,
+-51.21,
+102.47,
+0.15,
+-50.39,
+104.61,
+0.15,
+-50.39
+],
+"ceilTri": [
+103.18,
+2.23,
+-51.82,
+104.22,
+3.67,
+-51.33,
+103.88,
+3.67,
+-51.11
+],
+"ceilAt": [
+103.86,
+-51.13
+]
+},
+"am-mod-apse@commoner.lake.thriving.2634639549:2634639549.na0": {
+"floor": 0.92,
+"ceiling": 6.11,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 181.0x3.0x114.7 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+-88.74,
+0.92,
+-108.06,
+-88.74,
+0.92,
+-99.04,
+-81.25,
+0.92,
+-108.06
+],
+"ceilTri": [
+-83.75,
+6.11,
+-105.57,
+-86.25,
+6.11,
+-105.57,
+-83.75,
+6.17,
+-105.73
+],
+"ceilAt": [
+-85,
+-105.57
+]
+},
+"am-mod-apse@commoner.lake.thriving.1845129263:1845129263.na0": {
+"floor": 1.12,
+"ceiling": 5.09,
+"pieces": 7,
+"floorWhat": "mesh #ffffff 181.0x3.0x114.7 under ? in ?",
+"ceilWhat": "mesh #ffffff 154.9x5.3x105.0 under ? in ?",
+"floorTri": [
+-65.23,
+1.12,
+-108.36,
+-65.23,
+1.12,
+-98.74,
+-56.77,
+1.12,
+-108.36
+],
+"ceilTri": [
+-62.78,
+3.02,
+-103.4,
+-62.78,
+5.85,
+-105.8,
+-59.22,
+3.02,
+-103.4
+],
+"ceilAt": [
+-62.53,
+-105.16
+]
+},
+"am-mod-apse@commoner.lake.thriving.3732341185:3732341185.na0": {
+"floor": 1.13,
+"ceiling": 5.83,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 181.1x3.0x116.6 under ? in ?",
+"ceilWhat": "mesh #ffffff 154.9x5.3x105.0 under ? in ?",
+"floorTri": [
+-40.79,
+1.13,
+-108.3,
+-40.79,
+1.13,
+-98.8,
+-33.21,
+1.13,
+-108.3
+],
+"ceilTri": [
+-38.22,
+5.89,
+-105.57,
+-38.22,
+5.83,
+-105.73,
+-35.78,
+5.83,
+-105.73
+],
+"ceilAt": [
+-37,
+-105.73
+]
+},
+"am-mod-apse@lineage.lake.thriving.492437592:492437592.na0": {
+"floor": 0.83,
+"ceiling": 5.5,
+"pieces": 8,
+"floorWhat": "mesh #ffffff 181.0x3.0x114.7 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+-16.75,
+0.83,
+-109.33,
+-16.75,
+0.83,
+-97.77,
+-5.25,
+0.83,
+-109.33
+],
+"ceilTri": [
+-11.43,
+6.61,
+-106.79,
+-11.43,
+2.65,
+-109.4,
+-7.91,
+6.61,
+-106.79
+],
+"ceilAt": [
+-11.28,
+-107.52
+]
+},
+"am-mod-apse@lineage.lake.thriving.492437592:492437592.na1": {
+"floor": 0.83,
+"ceiling": 5.94,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 181.1x3.0x116.6 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+-16.82,
+0.83,
+-109.4,
+-16.82,
+0.83,
+-97.7,
+-5.18,
+0.83,
+-109.4
+],
+"ceilTri": [
+-14.29,
+5.94,
+-102.4,
+-14.29,
+5.94,
+-100.22,
+-14.45,
+6,
+-102.4
+],
+"ceilAt": [
+-14.29,
+-101.31
+]
+},
+"am-mod-apse@lineage.lake.thriving.4289519846:4289519846.na0": {
+"floor": 1.5,
+"ceiling": 5.89,
+"pieces": 9,
+"floorWhat": "mesh #ffffff 181.0x3.0x114.7 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+10.89,
+1.5,
+-109.81,
+10.89,
+1.5,
+-97.29,
+23.12,
+1.5,
+-109.81
+],
+"ceilTri": [
+16.51,
+3.45,
+-104.1,
+16.51,
+6.9,
+-106.87,
+20.29,
+3.45,
+-104.1
+],
+"ceilAt": [
+16.65,
+-106.06
+]
+},
+"am-mod-apse@lineage.lake.thriving.4289519846:4289519846.na1": {
+"floor": 1.5,
+"ceiling": 6.25,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 181.0x3.0x114.7 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+10.89,
+1.5,
+-109.81,
+10.89,
+1.5,
+-97.29,
+23.12,
+1.5,
+-109.81
+],
+"ceilTri": [
+13.65,
+6.31,
+-99.9,
+13.49,
+6.25,
+-99.9,
+13.49,
+6.25,
+-102.4
+],
+"ceilAt": [
+13.49,
+-101.15
+]
+},
+"am-mod-apse@chief.lake.thriving.4289519846:4289519846.na0": {
+"floor": 1.5,
+"ceiling": 5.88,
+"pieces": 13,
+"floorWhat": "mesh #ffffff 181.0x3.0x114.7 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+39.01,
+1.5,
+-110.58,
+39.01,
+1.5,
+-96.51,
+55.99,
+1.5,
+-110.58
+],
+"ceilTri": [
+44.69,
+6.9,
+-107.83,
+44.69,
+3.45,
+-110.64,
+50.28,
+6.9,
+-107.83
+],
+"ceilAt": [
+45.31,
+-108.66
+]
+},
+"am-mod-apse@chief.lake.thriving.4289519846:4289519846.na1": {
+"floor": 1.5,
+"ceiling": 5.63,
+"pieces": 8,
+"floorWhat": "mesh #ffffff 181.0x3.0x114.7 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+39.01,
+1.5,
+-110.58,
+39.01,
+1.5,
+-96.51,
+55.99,
+1.5,
+-110.58
+],
+"ceilTri": [
+38.96,
+3.35,
+-99.14,
+38.96,
+3.35,
+-103.07,
+41.54,
+6.52,
+-103.07
+],
+"ceilAt": [
+40.82,
+-102.81
+]
+},
+"am-mod-apse@chief.lake.thriving.4289519846:4289519846.na2": {
+"floor": 1.5,
+"ceiling": 5.63,
+"pieces": 9,
+"floorWhat": "mesh #ffffff 181.0x3.0x114.7 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+39.01,
+1.5,
+-96.51,
+55.99,
+1.5,
+-96.51,
+55.99,
+1.5,
+-110.58
+],
+"ceilTri": [
+53.47,
+6.52,
+-103.08,
+56.05,
+3.35,
+-103.08,
+53.47,
+6.52,
+-99.2
+],
+"ceilAt": [
+54.19,
+-102.83
+]
+},
+"am-mod-apse@chief.lake.thriving.492437592:492437592.na0": {
+"floor": 0.83,
+"ceiling": 5.49,
+"pieces": 11,
+"floorWhat": "mesh #ffffff 181.0x3.0x114.7 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+72.52,
+0.83,
+-110.04,
+72.52,
+0.83,
+-97.06,
+88.48,
+0.83,
+-110.04
+],
+"ceilTri": [
+77.9,
+6.61,
+-107.46,
+77.9,
+2.65,
+-110.1,
+83.1,
+6.61,
+-107.46
+],
+"ceilAt": [
+78.48,
+-108.2
+]
+},
+"am-mod-apse@chief.lake.thriving.492437592:492437592.na1": {
+"floor": 0.83,
+"ceiling": 5.23,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 181.0x3.0x114.7 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+72.52,
+0.83,
+-110.04,
+72.52,
+0.83,
+-97.06,
+88.48,
+0.83,
+-110.04
+],
+"ceilTri": [
+75.13,
+6.2,
+-99.54,
+75.13,
+6.2,
+-103.01,
+77.56,
+2.56,
+-103.01
+],
+"ceilAt": [
+75.78,
+-102.81
+]
+},
+"am-mod-apse@chief.lake.thriving.492437592:492437592.na2": {
+"floor": 0.83,
+"ceiling": 5.23,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 181.0x3.0x114.7 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+72.52,
+0.83,
+-97.06,
+88.48,
+0.83,
+-97.06,
+88.48,
+0.83,
+-110.04
+],
+"ceilTri": [
+86.12,
+6.2,
+-103.01,
+88.55,
+2.56,
+-103.01,
+86.12,
+6.2,
+-99.58
+],
+"ceilAt": [
+86.77,
+-102.82
+]
+},
+"am-mod-beehive@commoner.strand.thriving.2965525099:2965525099.main": {
+"floor": 0.21,
+"ceiling": 2.27,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 235.0x4.0x216.9 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+-88.08,
+0.21,
+-152.49,
+-89,
+0.21,
+-152.65,
+-89,
+0.21,
+-149.95
+],
+"ceilTri": [
+-90.22,
+1.91,
+-151,
+-89.42,
+2.6,
+-150.7,
+-89.65,
+2.6,
+-150.51
+],
+"ceilAt": [
+-89.86,
+-150.81
+]
+},
+"am-mod-beehive@commoner.laterite.thriving.2421228582:2421228582.main": {
+"floor": 0.21,
+"ceiling": 2.52,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 198.5x0.3x147.6 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+-64.94,
+0.21,
+-148.54,
+-64.31,
+0.21,
+-147.79,
+-62.5,
+0.21,
+-149.95
+],
+"ceilTri": [
+-63.8,
+2.12,
+-151.07,
+-62.95,
+2.89,
+-150.75,
+-63.2,
+2.89,
+-150.55
+],
+"ceilAt": [
+-63.41,
+-150.86
+]
+},
+"am-mod-beehive@commoner.lake.thriving.2727322656:2727322656.main": {
+"floor": 1.04,
+"ceiling": 3.1,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 235.0x4.0x216.9 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+-32.86,
+1.04,
+-151.33,
+-33.48,
+1.04,
+-152.06,
+-35.25,
+1.04,
+-149.95
+],
+"ceilTri": [
+-34.43,
+2.74,
+-151.39,
+-33.99,
+2.74,
+-151.03,
+-34.58,
+3.43,
+-150.53
+],
+"ceilAt": [
+-34.37,
+-150.83
+]
+},
+"am-mod-cone@commoner.strand.struggling.1774062151:1774062151.main": {
+"floor": 0.16,
+"ceiling": 4.94,
+"pieces": 7,
+"floorWhat": "mesh #ffffff 235.0x4.0x216.9 under ? in ?",
+"ceilWhat": "mesh #ffffff 151.3x11.1x217.3 under ? in ?",
+"floorTri": [
+-14.28,
+0.16,
+-152.67,
+-15.07,
+0.16,
+-151.73,
+-12,
+0.16,
+-149.95
+],
+"ceilTri": [
+-13.68,
+4.57,
+-151.03,
+-13.31,
+4.57,
+-151.46,
+-12.5,
+6.58,
+-150.53
+],
+"ceilAt": [
+-13.25,
+-151.2
+]
+},
+"am-mod-apse@commoner.lake.struggling.3466039369:3466039369.na0": {
+"floor": 0.96,
+"ceiling": 5.03,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 181.0x3.0x114.7 under ? in ?",
+"ceilWhat": "mesh #ffffff 154.9x5.3x105.0 under ? in ?",
+"floorTri": [
+7.44,
+0.96,
+-155.34,
+7.44,
+0.96,
+-145.76,
+15.06,
+0.96,
+-155.34
+],
+"ceilTri": [
+9.8,
+2.94,
+-150.56,
+9.8,
+5.77,
+-152.87,
+12.7,
+2.94,
+-150.56
+],
+"ceilAt": [
+9.91,
+-152.27
+]
+},
+"am-fix-greatHouse:am-fix-greatHouse.main": {
+"floor": 0.6,
+"ceiling": 6.16,
+"pieces": 13,
+"floorWhat": "mesh #ffffff 235.0x4.0x216.9 under ? in ?",
+"ceilWhat": "mesh #ffffff 151.3x11.1x217.3 under ? in ?",
+"floorTri": [
+-65.94,
+0.6,
+-221.31,
+-67.35,
+0.6,
+-222.39,
+-70.75,
+0.6,
+-216.5
+],
+"ceilTri": [
+-73.58,
+6.02,
+-218.76,
+-73.01,
+6.02,
+-219.33,
+-71.63,
+9.19,
+-217.6
+],
+"ceilAt": [
+-73.22,
+-218.97
+]
+},
+"am-fix-platformShrine:am-fix-platformShrine.na": {
+"floor": 3,
+"ceiling": 7.14,
+"pieces": 1,
+"floorWhat": "mesh #ffffff 181.0x3.0x114.7 under ? in ?",
+"ceilWhat": "mesh #ffffff 237.3x11.1x220.1 under ? in ?",
+"floorTri": [
+-13.35,
+3,
+-203.6,
+-8.15,
+3,
+-203.6,
+-8.15,
+3,
+-208.8
+],
+"ceilTri": [
+-10.1,
+7.14,
+-206.2,
+-11.4,
+7.14,
+-206.2,
+-10.1,
+7.2,
+-206.36
+],
+"ceilAt": [
+-10.75,
+-206.2
+]
+},
+"am-fix-greenstone:am-fix-greenstone.main": {
+"floor": 0.15,
+"ceiling": 3.93,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 235.0x4.0x216.9 under ? in ?",
+"ceilWhat": "mesh #ffffff 151.3x11.1x217.3 under ? in ?",
+"floorTri": [
+46.42,
+0.15,
+-206.98,
+45.63,
+0.15,
+-207.92,
+43.35,
+0.15,
+-205.2
+],
+"ceilTri": [
+42.21,
+3.78,
+-203.63,
+41.78,
+3.78,
+-204.06,
+42.77,
+5.39,
+-204.78
+],
+"ceilAt": [
+42.07,
+-203.92
+]
+}
+}
+}

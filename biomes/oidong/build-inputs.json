@@ -89,7 +89,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -138,10 +138,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/oidong/dist/oidong.html": "62989a275b452fabbee41f6ce36f0ab3e1f2653d11958e69b6ed19a02f167c3b"
+    "biomes/oidong/dist/oidong.html": "56d2103d8e48bef28376b9ea482f58163de0456f2048847cae953d3a4879e216"
    },
    "outputs_raw": {
-    "biomes/oidong/dist/oidong.html": "62989a275b452fabbee41f6ce36f0ab3e1f2653d11958e69b6ed19a02f167c3b"
+    "biomes/oidong/dist/oidong.html": "56d2103d8e48bef28376b9ea482f58163de0456f2048847cae953d3a4879e216"
    }
   },
   "build.py --station hearths": {
@@ -219,7 +219,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -271,10 +271,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/oidong/dist/oidong-hearths.html": "9aae5205fee1409b3585ddc2d08b348d8b55d328382e7cb8f45c76c4b31303ae"
+    "biomes/oidong/dist/oidong-hearths.html": "e148f0ced9e36e8901b668d2b6ad005033cb0eb50940fdf8d6542e3f8d05badf"
    },
    "outputs_raw": {
-    "biomes/oidong/dist/oidong-hearths.html": "9aae5205fee1409b3585ddc2d08b348d8b55d328382e7cb8f45c76c4b31303ae"
+    "biomes/oidong/dist/oidong-hearths.html": "e148f0ced9e36e8901b668d2b6ad005033cb0eb50940fdf8d6542e3f8d05badf"
    }
   },
   "build.py --station passes": {
@@ -343,7 +343,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -393,10 +393,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/oidong/dist/oidong-passes.html": "df65a94bbf168472070cb460f3dab840e819c01212c932b36bd0e7dc5f6dd007"
+    "biomes/oidong/dist/oidong-passes.html": "0c467b64441b24001ddb7233fe849ff676890898aa251c83778472f33f39cdc6"
    },
    "outputs_raw": {
-    "biomes/oidong/dist/oidong-passes.html": "df65a94bbf168472070cb460f3dab840e819c01212c932b36bd0e7dc5f6dd007"
+    "biomes/oidong/dist/oidong-passes.html": "0c467b64441b24001ddb7233fe849ff676890898aa251c83778472f33f39cdc6"
    }
   }
  }

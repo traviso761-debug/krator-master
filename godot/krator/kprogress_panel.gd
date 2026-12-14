@@ -77,6 +77,16 @@ func redraw() -> void:
 		var g := float(gains.get(k, 0.0))
 		grid.add_child(_l(k.replace("_", " ").capitalize(), 14, INK))
 		grid.add_child(_l("%.1f%s" % [float(p.call("effective", k)), ("  (+%.1f)" % g) if g >= 0.05 else ""], 14, BRASS if g >= 0.05 else INK))
+	# the work skills: learnt only by the work (no gym), so shown apart
+	_box.add_child(_l("Work  ·  learnt on the job", 17, BRASS))
+	var wgrid := GridContainer.new()
+	wgrid.columns = 4
+	wgrid.add_theme_constant_override("h_separation", 18)
+	_box.add_child(wgrid)
+	for k: String in KProgress.WORK_SKILLS:
+		var g := float(gains.get(k, 0.0))
+		wgrid.add_child(_l(k.capitalize(), 14, INK))
+		wgrid.add_child(_l("%.1f%s" % [float(p.call("work_skill", k)), ("  (+%.1f)" % g) if g >= 0.05 else ""], 14, BRASS if g >= 0.05 else INK))
 	var fp := int(p.call("feat_points"))
 	_box.add_child(_l("Feats" + (("  ·  %d point%s to spend" % [fp, "" if fp == 1 else "s"]) if fp > 0 else ""), 17, BRASS))
 	for id_v: Variant in (p.get("feats") as Array):

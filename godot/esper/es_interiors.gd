@@ -176,6 +176,8 @@ static func roof_grid(P: Dictionary, ib: Array, ymin: float = 3.0, cell: float =
 	g.resize(nx * nz)
 	for s_v: Variant in (P.get("surfaces", []) as Array):
 		var arr: Array = (s_v as Dictionary)["arrays"]
+		if arr.size() <= Mesh.ARRAY_INDEX:
+			continue   # a city that dropped its CPU-side arrays (KratorMultikitCity.keep_arrays false)
 		var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 		var I: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array()
 		var nt: int = I.size() / 3 if I.size() > 0 else V.size() / 3

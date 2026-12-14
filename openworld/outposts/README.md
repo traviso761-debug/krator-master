@@ -12,6 +12,9 @@ place.
 | Path | What |
 |---|---|
 | `src/10-outposts-registry.js` | `KOUTPOST`: the record and its check, map and region coordinates, the op log (`apply`, `fold`, `save`), the founding rule, stable ids, `layout`, `simSpec`, `tradeWith`, `nearWorld`, `keepClear`, candidate sites |
+| `src/20-outposts-houses.js` | `KOHOUSE`: the player's houses on the same op log (place, edit, reroll, deliver, a crew's work, finish, remove), on core/modhouse's draw-list packs (`core/modhouse/DRAWLIST.md`); Godot twin `godot/krator/modhouse/kmod_builder.gd` |
+| `src/22-outposts-furniture.js` | `KOFURN`: furniture in the player's built houses (Travis, 2026-12-13): a piece placed from a character's own inventory or a store, or built in place from its goods and the crafters' labour; the room rules (inside a room, wall pieces on a wall, clear of doors, stairs and other pieces); pieces `godot/data/modhouse/furniture.json` (`tools/modhouse/export_furniture.js`); Godot twin `godot/krator/modhouse/kmod_furniture.gd` |
+| `tests/test-outposts-houses.js` | `node openworld/outposts/tests/test-outposts-houses.js [--write]`: the houses' script, and the fixture Godot replays |
 | `tests/test-outposts.js` | `node openworld/outposts/tests/test-outposts.js`: 25 checks, each with a negative (run by `tools/test_all.py`) |
 | `PORT.md` | the port lint's row (`python3 tools/check_port.py openworld/outposts`) |
 

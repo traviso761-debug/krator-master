@@ -1,0 +1,60 @@
+{
+  "biome": "outlands",
+  "station": "gems",
+  "source": "biomes/outlands/PLAN.md (Godot-native 9-colony Power-Voronoi mycelial mosaic, 32 colonial forms + 3 solitary decomposers, Fog Wall belt, Gem Hills emerald pits, Nursery Bench yardangs, Trickster's House & Mires)",
+  "synthetic": "ol_gems",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "The Gem Hills (+2,274 m) \u2014 Five-Bench Muzo Emerald & Turquoise Quarry, Copper Lace-Crust Miners & Peak Adits",
+    "pos": [
+      62.0,
+      2283.0,
+      56.0
+    ],
+    "target": [
+      4.0,
+      2256.9,
+      -10.0
+    ],
+    "agl": 7.2,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The Gem Hills (+2,274 m) \u2014 Five-Bench Muzo Emerald & Turquoise Quarry, Copper Lace-Crust Miners & Peak Adits",
+      "pos": [
+        62.0,
+        2283.0,
+        56.0
+      ],
+      "target": [
+        4.0,
+        2256.9,
+        -10.0
+      ],
+      "agl": 7.2,
+      "wet": false
+    },
+    {
+      "name": "Malachite-Banded Mesas, Spoil-Heap Green Fans, Water Drums & Scraping Rock-Grazer Hexapods",
+      "pos": [
+        -54.0,
+        2281.2,
+        -34.0
+      ],
+      "target": [
+        46.0,
+        2269.5,
+        22.0
+      ],
+      "agl": 7.2,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

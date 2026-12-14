@@ -10,6 +10,7 @@ extends "res://erehwon_vale/ev_flora.gd"
 ##     town's own (its gardens and orchards come with its kit), the trails' tread and a margin stay clear, as do the
 ##     rivers' channels (the wet field, as the Vale's).
 
+const SHRUB_VARY := {"hivelily": Vector2(0.45, 1.5), "silverscrub": Vector2(0.5, 1.4), "adenium": Vector2(0.6, 1.3)}
 const TRAIL_CLEAR := 5.0            # metres either side of a trail's line kept clear of trees and clusters
 const XaOrientalFlora := preload("res://xanadu/xa_oriental_flora.gd")
 const XaDreamAir := preload("res://xanadu/xa_dream_air.gd")
@@ -28,6 +29,7 @@ const XMOVE := 50.0                 # the eye's move that recomputes the lattice
 
 const XaMaquis := preload("res://xanadu/xa_maquis.gd")
 const XaGH := preload("res://xanadu/xa_godshearth.gd")
+const XaOH := preload("res://xanadu/xa_oh.gd")
 ## THE UPLANDS' MAQUIS (xanadu/xa_maquis.gd): the kit's plantDry mix on the dry zone's clusters, as the kit draws its share
 ## of each (the library's tuft 14 + 8 of the kit's grasses, its blood grass 10, the four shrubs 8, 8, 8 and 6 of 100, the
 ## limestone 7): every cluster cell of the zone planted, the maquis gathered where the patch field is up (its mounds stand
@@ -68,10 +70,14 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 			h.call("_prune_foreign_protos")
 			var skip_w := OS.get_environment("KRATOR_XA_SKIP").split(",", false)
 			if OS.get_environment("KRATOR_XA_PASS") != "0":
+				if not skip_w.has("cypress"):
+					h.call("_clean_cypress_cones")
 				if not skip_w.has("soft"):
 					h.call("_soften_lib")
 				if not skip_w.has("trumpet"):
 					h.call("_upgrade_trumpets", not skip_w.has("libtex"))
+				if not skip_w.has("palm"):
+					h.call("_upgrade_palms", not skip_w.has("libtex") and not skip_w.has("libleaf"))
 				h.call("_stretch_ribbons", not skip_w.has("libtex"))
 				h.call("_upgrade_crowns", not skip_w.has("libtex") and not skip_w.has("libleaf"))
 				if not skip_w.has("oriental"):
@@ -115,8 +121,10 @@ func _adopt_lib() -> void:
 	lib_ms = int(_lib_helper.get("lib_ms"))
 	protos = _lib_helper.get("protos")
 	by_species = _lib_helper.get("by_species")
+	cypress_stats = _lib_helper.get("cypress_stats")
 	soft_stats = _lib_helper.get("soft_stats")
 	trumpet_stats = _lib_helper.get("trumpet_stats")
+	palm_stats = _lib_helper.get("palm_stats")
 	ribbon_stats = _lib_helper.get("ribbon_stats")
 	crown_stats = _lib_helper.get("crown_stats")
 	oriental_stats = _lib_helper.get("oriental_stats")
@@ -129,14 +137,21 @@ func _adopt_lib() -> void:
 		print("xa_flora: Opal Valley: %d prototypes (%d native species, %d floor species, %d features) in %d ms" % [opal_stats["protos"], opal_stats["native"], opal_stats["floor"], opal_stats["features"], opal_stats["ms"]])
 	if not station_stats.is_empty():
 		print("xa_flora: built %d station-species prototypes (%d species) and %d kin in %d ms" % [station_stats["protos"], station_stats["species"], station_stats.get("kin", 0), station_stats["ms"]])
+	if not cypress_stats.is_empty():
+		print("xa_flora: cleaned %d flamecypress cones (%d protruding parts stripped, %d columns subdivided) in %d ms" % [
+			cypress_stats["protos"], cypress_stats["stripped"], cypress_stats["columns"], cypress_stats["ms"]])
 	if not soft_stats.is_empty():
 		print("xa_flora: softened %d solid/bark meshes (%d vertices) in %d ms" % [soft_stats["meshes"], soft_stats["vertices"], soft_stats["ms"]])
 	if not trumpet_stats.is_empty():
 		print("xa_flora: upgraded %d trumpet funnel meshes and %d lotus bloom parts in %d ms" % [trumpet_stats["cups"], trumpet_stats["blooms"], trumpet_stats["ms"]])
+	if not palm_stats.is_empty():
+		print("xa_flora: rebuilt %d 3D palm/tree-fern crowns (%d trunks collared, %d fan crowns seated) in %d ms" % [
+			palm_stats["palms"], palm_stats["trunks"], palm_stats["fans"], palm_stats["ms"]])
 	if not ribbon_stats.is_empty():
 		print("xa_flora: stretched %d hanging ribbon parts (%d chains) in %d ms" % [ribbon_stats["meshes"], ribbon_stats["chains"], ribbon_stats["ms"]])
 	if not crown_stats.is_empty():
-		print("xa_flora: seated %d floating crown clumps and de-gridded %d broadleaf meshes in %d ms" % [crown_stats["seated"], crown_stats["meshes"], crown_stats["ms"]])
+		print("xa_flora: seated %d crown clumps, grafted %d woody sub-twigs and de-gridded %d crown meshes in %d ms" % [
+			crown_stats["seated"], crown_stats.get("twigs", 0), crown_stats["meshes"], crown_stats["ms"]])
 	if not oriental_stats.is_empty():
 		print("xa_flora: built %d orientalist flora prototypes (%d species) in %d ms" % [oriental_stats["protos"], oriental_stats["species"], oriental_stats["ms"]])
 	_lib_helper.free()
@@ -147,10 +162,22 @@ func _adopt_lib() -> void:
 	if lib_ok and OS.get_environment("KRATOR_XA_PASS") != "0":
 		_dress_lib()
 		_ensure_dream_air()
-	# a lattice asked for while the library read was placed from no species: dropped, and the eye's asked for again
+	# a lattice asked for while the library read was placed from no species: dropped, and the eye's asked for again (waited
+	# on before the library grows below: that lattice reads protos and by_species on its worker)
 	if _task != -1:
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
+	# Oidong Valley's and the High Rift's own flora (xa_oh.gd: oh_flora.gd's five-stage species, already dressed), after the
+	# dresser so its passes never see their parts. Built on a worker into its own library (7.4 s on the main thread froze the
+	# walk), merged in _process between lattices (_merge_oh)
+	if lib_ok and not OS.get_environment("KRATOR_XA_SKIP").split(",", false).has("oh") and XaOH.load_masks():
+		var repo_oh := ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
+		_oh_lib = {}
+		_oh_task = WorkerThreadPool.add_task(func() -> void:
+			var P := {}
+			var B := {}
+			var st := XaOH.build_protos(P, B, repo_oh, {})
+			_oh_lib = {"protos": P, "by_species": B, "stats": st}, true, "xa_flora: Oidong & High Rift")
 	_centre = Vector2(INF, INF)
 	if lib_ok:
 		_request(_eye())
@@ -170,12 +197,17 @@ var dressed := {}                   # what _dress_lib did: {"crowns": parts give
 ## the crown's box from its mesh: shaded as a mass, darker low and deep inside. Other scenes on the library keep theirs
 const SOFT_COS := 0.57              # cos 55 deg: faces meeting at less than this share their normal at the seam
 const BARK_SOFT_COS := 0.26         # cos ~75 deg: rounds 5- and 6-sided BIO.tube limbs while keeping 90 deg end-caps crisp
+var cypress_stats := {}
 var soft_stats := {}
 var trumpet_stats := {}
+var palm_stats := {}
 var ribbon_stats := {}
 var crown_stats := {}
 var oriental_stats := {}
 var station_stats := {}
+var oh_stats := {}                  # Oidong Valley's and the High Rift's prototypes (xa_oh.gd), once merged
+var _oh_task := -1                  # their build on a worker
+var _oh_lib := {}                   # what it built: {protos, by_species, stats}
 var gh_stats := {}                  # God's Hearth's prototypes (xa_godshearth.gd): its four trees in five stages, three floor species
 var opal_stats := {}                # Opal Valley's prototypes (xa_opal.gd): natives in their stages, the stations' floor
 var _dream_air: Node3D = null
@@ -250,10 +282,10 @@ const WILLOW_CELLS := [
 	Rect2(0.066, 0.670, 0.232, 0.285), Rect2(0.414, 0.670, 0.164, 0.293), Rect2(0.699, 0.670, 0.236, 0.293),
 ]
 const RACEME_CELLS := [
-	Rect2(0.018, 0.670, 0.309, 0.301), Rect2(0.352, 0.670, 0.301, 0.303), Rect2(0.676, 0.670, 0.289, 0.303),
+	Rect2(0.018, 0.658, 0.309, 0.322), Rect2(0.352, 0.658, 0.301, 0.324), Rect2(0.676, 0.658, 0.289, 0.324),
 ]
 const HANG_CELLS := [Rect2(0.184, 0.016, 0.631, 0.936)]
-# Individual bough-bush cells of card.shelfoak & card.beech.southern so single quads never render a 3x3 tic-tac-toe dot grid
+# Individual bough-bush & sprig cells of every 3x3 atlas sheet so single quads never render a 9-sprig tic-tac-toe dot grid
 const SHELFOAK_CELLS := [
 	Rect2(0.019, 0.031, 0.291, 0.271), Rect2(0.350, 0.018, 0.297, 0.285), Rect2(0.678, 0.025, 0.308, 0.277),
 	Rect2(0.015, 0.354, 0.301, 0.279), Rect2(0.350, 0.354, 0.301, 0.279), Rect2(0.680, 0.348, 0.308, 0.286),
@@ -264,6 +296,751 @@ const BEECH_CELLS := [
 	Rect2(0.033, 0.343, 0.263, 0.307), Rect2(0.354, 0.343, 0.292, 0.308), Rect2(0.707, 0.343, 0.258, 0.308),
 	Rect2(0.032, 0.672, 0.273, 0.310), Rect2(0.361, 0.672, 0.274, 0.310), Rect2(0.699, 0.672, 0.267, 0.312),
 ]
+const NEEDLE_SHEET_CELLS := [
+	Rect2(0.016, 0.016, 0.304, 0.304), Rect2(0.346, 0.016, 0.308, 0.304), Rect2(0.676, 0.016, 0.308, 0.304),
+	Rect2(0.016, 0.346, 0.304, 0.308), Rect2(0.346, 0.346, 0.308, 0.308), Rect2(0.676, 0.346, 0.308, 0.308),
+	Rect2(0.016, 0.676, 0.304, 0.308), Rect2(0.346, 0.676, 0.308, 0.308), Rect2(0.676, 0.676, 0.308, 0.308),
+]
+const GINKGO_SHEET_CELLS := [
+	Rect2(0.018, 0.016, 0.302, 0.308), Rect2(0.348, 0.016, 0.304, 0.308), Rect2(0.678, 0.016, 0.306, 0.308),
+	Rect2(0.018, 0.346, 0.302, 0.308), Rect2(0.348, 0.346, 0.304, 0.308), Rect2(0.678, 0.346, 0.306, 0.308),
+	Rect2(0.018, 0.676, 0.302, 0.310), Rect2(0.348, 0.676, 0.304, 0.310), Rect2(0.678, 0.676, 0.306, 0.310),
+]
+const FEATHER_SHEET_CELLS := [
+	Rect2(0.016, 0.016, 0.306, 0.306), Rect2(0.346, 0.016, 0.308, 0.306), Rect2(0.676, 0.016, 0.308, 0.306),
+	Rect2(0.016, 0.346, 0.306, 0.308), Rect2(0.346, 0.346, 0.308, 0.308), Rect2(0.676, 0.346, 0.308, 0.308),
+	Rect2(0.016, 0.676, 0.306, 0.310), Rect2(0.346, 0.676, 0.308, 0.310), Rect2(0.676, 0.676, 0.308, 0.310),
+]
+# Top 6 cherry/plum blossom spray cells only (rows 0-1; row 2 of blossom.albedo.webp holds hanging wisteria racemes!)
+const BLOSSOM_SHEET_CELLS := [
+	Rect2(0.016, 0.016, 0.306, 0.304), Rect2(0.346, 0.016, 0.308, 0.304), Rect2(0.676, 0.016, 0.308, 0.304),
+	Rect2(0.016, 0.346, 0.306, 0.304), Rect2(0.346, 0.346, 0.308, 0.304), Rect2(0.676, 0.346, 0.308, 0.304),
+]
+const FAN_WHEEL_CELLS := [
+	Rect2(0.344, 0.014, 0.312, 0.312),
+	Rect2(0.344, 0.340, 0.312, 0.316),
+	Rect2(0.344, 0.670, 0.312, 0.316),
+]
+const STRAIGHT_FROND_RECT := Rect2(0.060, 0.030, 0.880, 0.950)
+const OLIVE_CELLS := [Rect2(0.037, 0.010, 0.926, 0.943)]
+
+
+## Clean 0|31|* (flamecypress) spiral cones: strip the random protruding BIO.beam('rod') sticks and sparse 3x3 needle cards
+## that poked out of the green cypress shell at random heights (reading as another plant trapped inside the cone), and round
+## the 12-segment spiral xleaf lathe column to 24 smooth segments.
+func _clean_cypress_cones() -> void:
+	var t0 := Time.get_ticks_msec()
+	var n_protos := 0
+	var n_stripped := 0
+	var n_cols := 0
+	var col_done := {}
+	for pkey: String in protos.keys():
+		if not pkey.begins_with("0|31|"):
+			continue
+		var old_parts: Array = protos[pkey]["parts"]
+		var kept: Array = []
+		var touched := false
+		for pt_v: Variant in old_parts:
+			var pt: Dictionary = pt_v
+			var sm := pt.get("material") as ShaderMaterial
+			var mesh := pt.get("mesh") as ArrayMesh
+			if sm != null and (sm.shader == KratorBiome.FOLIAGE or KratorKmat.is_lib(sm.shader)):
+				n_stripped += 1
+				touched = true
+				continue
+			if sm != null and sm.shader == KratorBiome.BARK and mesh != null and mesh.get_surface_count() > 0:
+				var atex := sm.get_shader_parameter("albedo_tex") as Texture2D
+				if atex != null and atex.get_width() == atex.get_height():
+					if col_done.has(mesh):
+						pt["mesh"] = col_done[mesh]
+					else:
+						var sub_m := _subdivide_lathe_column(mesh)
+						col_done[mesh] = sub_m
+						pt["mesh"] = sub_m
+						if sub_m != mesh:
+							n_cols += 1
+							touched = true
+			kept.append(pt)
+		if touched:
+			protos[pkey]["parts"] = kept
+			n_protos += 1
+	cypress_stats = {"protos": n_protos, "stripped": n_stripped, "columns": n_cols, "ms": Time.get_ticks_msec() - t0}
+
+
+static func _subdivide_lathe_column(mesh: ArrayMesh) -> ArrayMesh:
+	var arr := mesh.surface_get_arrays(0)
+	if not (arr[Mesh.ARRAY_VERTEX] is PackedVector3Array) or not (arr[Mesh.ARRAY_NORMAL] is PackedVector3Array) or not (arr[Mesh.ARRAY_TEX_UV] is PackedVector2Array):
+		return mesh
+	var V_in: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var N_in: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var UV_in: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+	var C_in: PackedColorArray = arr[Mesh.ARRAY_COLOR] if arr[Mesh.ARRAY_COLOR] is PackedColorArray else PackedColorArray()
+	var idx_in: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array()
+	var has_col := C_in.size() == V_in.size()
+	var V := PackedVector3Array()
+	var N := PackedVector3Array()
+	var UV0 := PackedVector2Array()
+	var C := PackedColorArray()
+	if not idx_in.is_empty():
+		V.resize(idx_in.size())
+		N.resize(idx_in.size())
+		UV0.resize(idx_in.size())
+		if has_col:
+			C.resize(idx_in.size())
+		for k in idx_in.size():
+			var vi := idx_in[k]
+			V[k] = V_in[vi]
+			N[k] = N_in[vi]
+			UV0[k] = UV_in[vi]
+			if has_col:
+				C[k] = C_in[vi]
+	else:
+		V = V_in
+		N = N_in
+		UV0 = UV_in
+		C = C_in
+	var n_tri := int(V.size() / 3)
+	if n_tri < 12:
+		return mesh
+	var ring_sum := {}
+	var ring_cnt := {}
+	for i in V.size():
+		var qy := roundi(V[i].y * 250.0)
+		ring_sum[qy] = (ring_sum.get(qy, Vector3.ZERO) as Vector3) + V[i]
+		ring_cnt[qy] = int(ring_cnt.get(qy, 0)) + 1
+	var sv := PackedVector3Array()
+	var sn := PackedVector3Array()
+	var suv := PackedVector2Array()
+	var sc := PackedColorArray()
+	var any_split := false
+	for t in n_tri:
+		var i0 := t * 3
+		var i1 := i0 + 1
+		var i2 := i0 + 2
+		var split_e := -1
+		var pairs := [[i0, i1], [i1, i2], [i2, i0]]
+		for e in 3:
+			var a: int = pairs[e][0]
+			var b: int = pairs[e][1]
+			if absf(V[a].y - V[b].y) < 0.004 and V[a].distance_squared_to(V[b]) > 1e-6:
+				split_e = e
+				break
+		if split_e < 0:
+			for ik: int in [i0, i1, i2]:
+				sv.append(V[ik]); sn.append(N[ik]); suv.append(UV0[ik])
+				if has_col:
+					sc.append(C[ik])
+			continue
+		any_split = true
+		var ea := i0 if split_e == 0 else (i1 if split_e == 1 else i2)
+		var eb := i1 if split_e == 0 else (i2 if split_e == 1 else i0)
+		var qy_e := roundi(V[ea].y * 250.0)
+		var ctr_r: Vector3 = (ring_sum.get(qy_e, Vector3.ZERO) as Vector3) / float(maxi(1, int(ring_cnt.get(qy_e, 1))))
+		var ra := Vector2(V[ea].x - ctr_r.x, V[ea].z - ctr_r.z)
+		var rb := Vector2(V[eb].x - ctr_r.x, V[eb].z - ctr_r.z)
+		var r_mid := 0.5 * (ra.length() + rb.length())
+		var r_dir := (ra + rb).normalized()
+		var m_v := 0.5 * (V[ea] + V[eb])
+		if r_dir.length_squared() > 0.25 and r_mid > 0.02:
+			m_v = Vector3(ctr_r.x + r_dir.x * r_mid, 0.5 * (V[ea].y + V[eb].y), ctr_r.z + r_dir.y * r_mid)
+		var m_n := (N[ea] + N[eb]).normalized()
+		var m_uv := 0.5 * (UV0[ea] + UV0[eb])
+		var m_c := 0.5 * (C[ea] + C[eb]) if has_col else Color.WHITE
+		if split_e == 0:
+			sv.append_array([V[i0], m_v, V[i2], m_v, V[i1], V[i2]])
+			sn.append_array([N[i0], m_n, N[i2], m_n, N[i1], N[i2]])
+			suv.append_array([UV0[i0], m_uv, UV0[i2], m_uv, UV0[i1], UV0[i2]])
+			if has_col:
+				sc.append_array([C[i0], m_c, C[i2], m_c, C[i1], C[i2]])
+		elif split_e == 1:
+			sv.append_array([V[i0], V[i1], m_v, V[i0], m_v, V[i2]])
+			sn.append_array([N[i0], N[i1], m_n, N[i0], m_n, N[i2]])
+			suv.append_array([UV0[i0], UV0[i1], m_uv, UV0[i0], m_uv, UV0[i2]])
+			if has_col:
+				sc.append_array([C[i0], C[i1], m_c, C[i0], m_c, C[i2]])
+		else:
+			sv.append_array([V[i0], V[i1], m_v, m_v, V[i1], V[i2]])
+			sn.append_array([N[i0], N[i1], m_n, m_n, N[i1], N[i2]])
+			suv.append_array([UV0[i0], UV0[i1], m_uv, m_uv, UV0[i1], UV0[i2]])
+			if has_col:
+				sc.append_array([C[i0], C[i1], m_c, m_c, C[i1], C[i2]])
+	if not any_split:
+		return mesh
+	var out_arr := []
+	out_arr.resize(Mesh.ARRAY_MAX)
+	out_arr[Mesh.ARRAY_VERTEX] = sv
+	out_arr[Mesh.ARRAY_NORMAL] = sn
+	out_arr[Mesh.ARRAY_TEX_UV] = suv
+	if has_col:
+		out_arr[Mesh.ARRAY_COLOR] = sc
+	var out_m := ArrayMesh.new()
+	out_m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out_arr)
+	return KratorCook.cook_mesh(out_m)
+
+
+## THE PALM & TREE-FERN 3D CROWN PASS (0|23|* cloudfern, 0|36|* emberpalm, 0|25|* silverfan):
+##   1. Replaces B[23]/B[36]'s flat 2D horizontal bigfrond planes (whose horizontal main crown vanished at grazing camera
+##      angles and left 3..5 upper fronds hovering +0.5 m above the flat-cut trunk) with a 3-whorl 3D arched, V-folded,
+##      parabolically drooping pinnate frond crown rooted directly inside a fibrous trunk-head collar (0.00 m gap), visible
+##      cleanly from 1 m out to 1.5 km, plus tucks trunk moss mats onto the leaned trunk wall.
+##   2. Seats 0|25|* (silverfan) fan-palm wheels directly onto their forked wood tips with 3D palm-cup camber and UV2 sway anchor.
+func _upgrade_palms(use_sheet: bool) -> void:
+	var t0 := Time.get_ticks_msec()
+	var n_palms := 0
+	var n_trunks := 0
+	var n_fans := 0
+	var trunk_info_cache := {}
+	for pkey: String in protos.keys():
+		if not pkey.begins_with("0|"):
+			continue
+		var sp_idx := int(pkey.get_slice("|", 1))
+		if not (sp_idx in [23, 25, 36]):
+			continue
+		var is_hero := pkey.ends_with("|2")
+		var seed_base := pkey.hash()
+		var proto_parts: Array = protos[pkey]["parts"]
+		if sp_idx in [23, 36]:
+			var t_info := {}
+			for pt_v: Variant in proto_parts:
+				var pt: Dictionary = pt_v
+				var wm := pt.get("mesh") as ArrayMesh
+				var wsm := pt.get("material") as ShaderMaterial
+				if wm == null or wsm == null or wm.get_surface_count() == 0:
+					continue
+				if wsm.shader == KratorBiome.BARK or KratorKmat.is_lib(wsm.shader):
+					if trunk_info_cache.has(wm):
+						t_info = trunk_info_cache[wm]
+					else:
+						t_info = _cap_palm_trunk(wm)
+						trunk_info_cache[wm] = t_info
+						if (t_info.get("mesh") as ArrayMesh) != wm:
+							n_trunks += 1
+					pt["mesh"] = t_info["mesh"]
+					break
+			if t_info.is_empty():
+				continue
+			var foot_ctr: Vector3 = t_info["foot_ctr"]
+			var top_ctr: Vector3 = t_info["top_ctr"]
+			var r_foot := float(t_info["r_foot"])
+			var r_top := float(t_info["r_top"])
+			var trunk_axis: Vector3 = t_info["axis"]
+			for pt_v: Variant in proto_parts:
+				var pt: Dictionary = pt_v
+				var fm := pt.get("mesh") as ArrayMesh
+				var fsm := pt.get("material") as ShaderMaterial
+				if fm == null or fsm == null or fsm.shader != KratorBiome.FOLIAGE or fm.get_surface_count() == 0:
+					continue
+				var at := float(fsm.get_shader_parameter("alpha_test"))
+				if absf(at - 0.30) < 0.025:
+					pt["mesh"] = _tuck_palm_moss(fm, foot_ctr, top_ctr, r_foot, r_top)
+				elif absf(at - 0.42) < 0.03:
+					var bb := fm.get_aabb()
+					var crown_r := clampf(0.46 * maxf(bb.size.x, bb.size.z), 2.5, 6.6)
+					var base_col := _sample_mean_vcol(fm, Color(0.28, 0.72, 0.18) if sp_idx == 23 else Color(0.96, 0.32, 0.05))
+					pt["mesh"] = _build_palm_crown_mesh(top_ctr, trunk_axis, r_top, crown_r, sp_idx, base_col, seed_base, is_hero, use_sheet)
+					pt["palm_3d_crown"] = true
+					pt["uv2_anchored"] = true
+					n_palms += 1
+		elif sp_idx == 25:
+			var wood_pts := PackedVector3Array()
+			for pt_v: Variant in proto_parts:
+				var pt: Dictionary = pt_v
+				var wm := pt.get("mesh") as ArrayMesh
+				var wsm := pt.get("material") as ShaderMaterial
+				if wm == null or wsm == null or wm.get_surface_count() == 0:
+					continue
+				if wsm.shader == KratorBiome.BARK or KratorKmat.is_lib(wsm.shader):
+					_collect_dense_wood_points(wm, wood_pts)
+			for pt_v: Variant in proto_parts:
+				var pt: Dictionary = pt_v
+				var fm := pt.get("mesh") as ArrayMesh
+				var fsm := pt.get("material") as ShaderMaterial
+				if fm == null or fsm == null or fsm.shader != KratorBiome.FOLIAGE or fm.get_surface_count() == 0:
+					continue
+				if absf(float(fsm.get_shader_parameter("alpha_test")) - 0.45) < 0.03:
+					var fan_m := _rebuild_silverfan_mesh(fm, wood_pts, seed_base, use_sheet)
+					if fan_m != fm:
+						pt["mesh"] = fan_m
+						if use_sheet:
+							pt["fan_sheet"] = true
+						pt["uv2_anchored"] = true
+						n_fans += 1
+	palm_stats = {"palms": n_palms, "trunks": n_trunks, "fans": n_fans, "ms": Time.get_ticks_msec() - t0}
+
+
+static func _sample_mean_vcol(mesh: ArrayMesh, fallback: Color) -> Color:
+	var arr := mesh.surface_get_arrays(0)
+	if not (arr[Mesh.ARRAY_COLOR] is PackedColorArray):
+		return fallback
+	var C: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+	if C.is_empty():
+		return fallback
+	var acc := Color(0.0, 0.0, 0.0, 0.0)
+	var cnt := mini(36, C.size())
+	var step := maxi(1, int(C.size() / cnt))
+	var taken := 0
+	var i := 0
+	while i < C.size() and taken < cnt:
+		acc += C[i]
+		taken += 1
+		i += step
+	return (acc / float(maxi(1, taken))) if taken > 0 else fallback
+
+
+static func _cap_palm_trunk(mesh: ArrayMesh) -> Dictionary:
+	var arr := mesh.surface_get_arrays(0)
+	if not (arr[Mesh.ARRAY_VERTEX] is PackedVector3Array):
+		return {"mesh": mesh, "foot_ctr": Vector3.ZERO, "top_ctr": Vector3(0.0, 8.0, 0.0), "r_foot": 0.45, "r_top": 0.25, "axis": Vector3.UP}
+	var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var C: PackedColorArray = arr[Mesh.ARRAY_COLOR] if arr[Mesh.ARRAY_COLOR] is PackedColorArray else PackedColorArray()
+	var has_col := C.size() == V.size()
+	var min_y := 1e9
+	var max_y := -1e9
+	for p in V:
+		if p.y < min_y:
+			min_y = p.y
+		if p.y > max_y:
+			max_y = p.y
+	var f_sum := Vector3.ZERO
+	var f_cnt := 0
+	var t_sum := Vector3.ZERO
+	var t_cnt := 0
+	var col_sum := Color(0.0, 0.0, 0.0, 0.0)
+	for i in V.size():
+		var p := V[i]
+		if p.y <= min_y + 0.65:
+			f_sum += p
+			f_cnt += 1
+		if p.y >= max_y - 0.22:
+			t_sum += p
+			t_cnt += 1
+			if has_col:
+				col_sum += C[i]
+	var foot_ctr := (f_sum / float(f_cnt)) if f_cnt > 0 else Vector3(0.0, min_y, 0.0)
+	var top_ctr := (t_sum / float(t_cnt)) if t_cnt > 0 else Vector3(0.0, max_y, 0.0)
+	var top_col := (col_sum / float(t_cnt)) if (has_col and t_cnt > 0) else Color(0.32, 0.24, 0.18, 1.0)
+	var rf_acc := 0.0
+	var rt_acc := 0.0
+	for p in V:
+		if p.y <= min_y + 0.65:
+			rf_acc += Vector2(p.x - foot_ctr.x, p.z - foot_ctr.z).length()
+		if p.y >= max_y - 0.22:
+			rt_acc += Vector2(p.x - top_ctr.x, p.z - top_ctr.z).length()
+	var r_foot := clampf(rf_acc / float(maxi(1, f_cnt)), 0.22, 1.25)
+	var r_top := clampf(rt_acc / float(maxi(1, t_cnt)), 0.12, 0.55)
+	var axis_raw := top_ctr - foot_ctr
+	var axis := axis_raw.normalized() if axis_raw.length_squared() > 0.04 else Vector3.UP
+	# Append a dark fibrous petiolar crownhead sheath over top_ctr so the flat cylinder cut is never exposed from below
+	var twigs := [[
+		top_ctr - axis * 0.20,
+		top_ctr + axis * 0.05,
+		top_ctr + axis * 0.22,
+		r_top * 1.08,
+		r_top * 0.86,
+		0.03,
+		Color(top_col.r * 0.72, top_col.g * 0.68, top_col.b * 0.62, 1.0),
+	]]
+	var capped := _append_twigs_to_wood_mesh(mesh, twigs, 8)
+	return {
+		"mesh": capped,
+		"foot_ctr": foot_ctr,
+		"top_ctr": top_ctr,
+		"r_foot": r_foot,
+		"r_top": r_top,
+		"axis": axis,
+	}
+
+
+static func _tuck_palm_moss(mesh: ArrayMesh, foot_ctr: Vector3, top_ctr: Vector3, r_foot: float, r_top: float) -> ArrayMesh:
+	var arr := mesh.surface_get_arrays(0)
+	if not (arr[Mesh.ARRAY_VERTEX] is PackedVector3Array):
+		return mesh
+	var V: PackedVector3Array = (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).duplicate()
+	var stride := 18 if (V.size() >= 18 and (V.size() % 18) == 0) else (6 if (V.size() >= 6 and (V.size() % 6) == 0) else 0)
+	if stride == 0:
+		return mesh
+	var h_span := maxf(0.5, top_ctr.y - foot_ctr.y)
+	var n_grp := int(V.size() / stride)
+	for g in n_grp:
+		var gb := g * stride
+		var mc := Vector3.ZERO
+		for k in stride:
+			mc += V[gb + k]
+		mc /= float(stride)
+		var ty := clampf((mc.y - foot_ctr.y) / h_span, 0.08, 0.90)
+		var ax_p := foot_ctr.lerp(top_ctr, ty)
+		var r_here := lerpf(r_foot, r_top, ty)
+		var rad_xz := Vector2(mc.x - ax_p.x, mc.z - ax_p.z)
+		var dir_xz := rad_xz.normalized() if rad_xz.length_squared() > 1e-5 else Vector2.RIGHT
+		var target := Vector3(ax_p.x + dir_xz.x * (r_here * 0.80), ax_p.y, ax_p.z + dir_xz.y * (r_here * 0.80))
+		var delta := target - mc
+		for k in stride:
+			V[gb + k] += delta
+	arr[Mesh.ARRAY_VERTEX] = V
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], _surface_lods(mesh, 0))
+	if mesh.shadow_mesh != null:
+		out.shadow_mesh = mesh.shadow_mesh
+	return out
+
+
+static func _build_palm_crown_mesh(top_ctr: Vector3, trunk_axis: Vector3, r_top: float, crown_r: float,
+		_sp_idx: int, base_col: Color, seed_base: int, is_hero: bool, use_sheet: bool) -> ArrayMesh:
+	var out_v := PackedVector3Array()
+	var out_n := PackedVector3Array()
+	var out_uv := PackedVector2Array()
+	var out_uv2 := PackedVector2Array()
+	var out_c := PackedColorArray()
+	var out_idx := PackedInt32Array()
+	var rc := STRAIGHT_FROND_RECT if use_sheet else Rect2(0.0, 0.0, 1.0, 1.0)
+	var segs_l := 5 if is_hero else 3
+	var e1_t := _ortho_fallback(trunk_axis)
+	var e2_t := trunk_axis.cross(e1_t).normalized()
+	# 3 interleaved whorls all rooted directly inside the fibrous trunk crownhead (zero floating gap!):
+	#   whorl 0: gracefully drooping lower skirt (broad silhouette from 50 m .. 1.5 km hillsides)
+	#   whorl 1: overarching main fountain umbrella
+	#   whorl 2: ascending young inner fronds emerging directly from the crownhead heart
+	var whorls := [
+		[7 if is_hero else 5, -0.10, 0.42, 0.96, 1.12, 0.46, 0.24, 0.38, 0.66, 0.88, 0.16, 0.84],
+		[8 if is_hero else 6, -0.02, 0.34, 1.04, 1.18, 0.50, 0.48, 0.68, 0.34, 0.54, 0.18, 1.02],
+		[5 if is_hero else 4, 0.05, 0.20, 0.68, 0.84, 0.44, 0.86, 1.12, 0.06, 0.22, 0.20, 1.15],
+	]
+	var a_seed := KRand.unit(KRand.mix32(seed_base + 401)) * TAU
+	var fi_global := 0
+	for wi in whorls.size():
+		var w: Array = whorls[wi]
+		var nf := int(w[0])
+		var y_off := float(w[1])
+		var r_k := float(w[2])
+		var az_phase := a_seed + float(wi) * 0.41
+		for k in nf:
+			var hf := KRand.cell(seed_base + 5501 + wi * 97, k, nf)
+			var u0 := KRand.unit(hf)
+			var u1 := KRand.unit(KRand.mix32(hf + 1))
+			var u2 := KRand.unit(KRand.mix32(hf + 2))
+			var u3 := KRand.unit(KRand.mix32(hf + 3))
+			var u4 := KRand.unit(KRand.mix32(hf + 4))
+			var az := az_phase + (float(k) + (u0 - 0.5) * 0.38) * TAU / float(nf)
+			var radial := (e1_t * cos(az) + e2_t * sin(az)).normalized()
+			var stem_pos := top_ctr + trunk_axis * y_off + radial * (r_top * r_k)
+			var flen := crown_r * lerpf(float(w[3]), float(w[4]), u1)
+			var fwid := flen * float(w[5]) * lerpf(0.92, 1.10, u2)
+			var pitch0 := lerpf(float(w[6]), float(w[7]), u3)
+			var droop1 := lerpf(float(w[8]), float(w[9]), 1.0 - u3 * 0.45)
+			var v_fold := float(w[10])
+			var sh := float(w[11]) * lerpf(0.93, 1.07, u4)
+			var roll := (KRand.unit(KRand.mix32(hf + 5)) - 0.5) * 0.24
+			var c_base := Color(base_col.r * 0.64 * sh, base_col.g * 0.66 * sh, base_col.b * 0.60 * sh, 1.0)
+			var c_mid := Color(base_col.r * 1.02 * sh, base_col.g * 1.02 * sh, base_col.b * 0.98 * sh, 1.0)
+			var c_tip := Color(base_col.r * 1.18 * sh, base_col.g * 1.14 * sh, base_col.b * 0.94 * sh, 1.0)
+			_append_palm_frond(out_v, out_n, out_uv, out_uv2, out_c, out_idx,
+				stem_pos, trunk_axis, radial, roll, pitch0, droop1, flen, fwid, v_fold, rc,
+				c_base, c_mid, c_tip, segs_l, float(fi_global) * 0.73)
+			fi_global += 1
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = out_v
+	arr[Mesh.ARRAY_NORMAL] = out_n
+	arr[Mesh.ARRAY_TEX_UV] = out_uv
+	arr[Mesh.ARRAY_TEX_UV2] = out_uv2
+	arr[Mesh.ARRAY_COLOR] = out_c
+	arr[Mesh.ARRAY_INDEX] = out_idx
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return KratorCook.cook_mesh(out)
+
+
+static func _append_palm_frond(out_v: PackedVector3Array, out_n: PackedVector3Array, out_uv: PackedVector2Array,
+		out_uv2: PackedVector2Array, out_c: PackedColorArray, out_idx: PackedInt32Array,
+		stem_pos: Vector3, up_axis: Vector3, radial_dir: Vector3, roll: float,
+		pitch_rad: float, droop_rad: float, length: float, width: float, v_fold: float, rc: Rect2,
+		col_base: Color, col_mid: Color, col_tip: Color, segs_l: int, phase: float) -> void:
+	var side_raw := up_axis.cross(radial_dir).normalized()
+	var side := (side_raw * cos(roll) + up_axis * sin(roll)).normalized()
+	var b0 := out_v.size()
+	var cur := stem_pos
+	var step_l := length / float(segs_l)
+	for r in range(segs_l + 1):
+		var t := float(r) / float(segs_l)
+		var ang := lerpf(pitch_rad, -droop_rad, pow(t, 1.22))
+		var tan_r := (radial_dir * cos(ang) + up_axis * sin(ang)).normalized()
+		var n_up := tan_r.cross(side).normalized()
+		if n_up.dot(up_axis) < -0.25 and r == 0:
+			n_up = -n_up
+		var w_cur := width * sin(clampf(0.14 + 0.83 * t, 0.0, 1.0) * PI * 0.88)
+		var col_t := col_base.lerp(col_mid, clampf(t * 2.0, 0.0, 1.0)) if t < 0.5 else col_mid.lerp(col_tip, clampf((t - 0.5) * 2.0, 0.0, 1.0))
+		# With flip_v=false on frond.albedo.webp, bottom (rc.end.y) is the stem and top (rc.position.y) is the frond tip
+		var v_uv := rc.position.y + (1.0 - t) * rc.size.y
+		var sway_w := lerpf(0.02, 0.78, pow(t, 1.35))
+		for wi in 3:
+			var u := float(wi) * 0.5
+			var s_x := (u - 0.5) * 2.0
+			var fold_y := (1.0 - absf(s_x)) * v_fold * w_cur
+			var p_w := cur + side * (s_x * w_cur * 0.5) + n_up * fold_y
+			var n_w := (n_up + side * (s_x * 0.36)).normalized()
+			out_v.append(p_w)
+			out_n.append(n_w)
+			out_uv.append(Vector2(rc.position.x + u * rc.size.x, v_uv))
+			out_uv2.append(Vector2(sway_w, phase))
+			out_c.append(col_t)
+		if r < segs_l:
+			cur += tan_r * step_l
+	for r in segs_l:
+		for wi in 2:
+			var a := b0 + r * 3 + wi
+			var b := a + 1
+			var c_v := a + 3
+			var d := c_v + 1
+			var n_q := (out_n[a] + out_n[b] + out_n[c_v] + out_n[d]).normalized()
+			if (out_v[d] - out_v[a]).cross(out_v[b] - out_v[a]).dot(n_q) >= 0.0:
+				out_idx.append_array([a, b, d, a, d, c_v])
+			else:
+				out_idx.append_array([a, d, b, a, c_v, d])
+
+
+static func _collect_dense_wood_points(wm: ArrayMesh, out_pts: PackedVector3Array) -> void:
+	var warr := wm.surface_get_arrays(0)
+	if not (warr[Mesh.ARRAY_VERTEX] is PackedVector3Array):
+		return
+	var wv: PackedVector3Array = warr[Mesh.ARRAY_VERTEX]
+	var widx: PackedInt32Array = warr[Mesh.ARRAY_INDEX] if warr[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array()
+	var n_tri := int(widx.size() / 3) if not widx.is_empty() else int(wv.size() / 3)
+	var t_step := maxi(1, int(n_tri / 320))
+	var ti := 0
+	while ti < n_tri:
+		var i0 := widx[ti * 3] if not widx.is_empty() else (ti * 3)
+		var i1 := widx[ti * 3 + 1] if not widx.is_empty() else (ti * 3 + 1)
+		var i2 := widx[ti * 3 + 2] if not widx.is_empty() else (ti * 3 + 2)
+		var p0 := wv[i0]
+		var p1 := wv[i1]
+		var p2 := wv[i2]
+		out_pts.append(p0)
+		out_pts.append(0.333333 * (p0 + p1 + p2))
+		for pair: Array in [[p0, p1], [p1, p2], [p2, p0]]:
+			var pa: Vector3 = pair[0]
+			var pb: Vector3 = pair[1]
+			var elen := pa.distance_to(pb)
+			if elen > 0.55:
+				var n_sub := mini(10, int(ceil(elen / 0.45)))
+				for s in range(1, n_sub):
+					out_pts.append(pa.lerp(pb, float(s) / float(n_sub)))
+		ti += t_step
+
+
+static func _rebuild_silverfan_mesh(mesh: ArrayMesh, wood_pts: PackedVector3Array, seed_base: int, use_sheet: bool) -> ArrayMesh:
+	var arr := mesh.surface_get_arrays(0)
+	if not (arr[Mesh.ARRAY_VERTEX] is PackedVector3Array) or not (arr[Mesh.ARRAY_TEX_UV] is PackedVector2Array):
+		return mesh
+	var V: PackedVector3Array = (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).duplicate()
+	var N: PackedVector3Array = (arr[Mesh.ARRAY_NORMAL] as PackedVector3Array).duplicate() if arr[Mesh.ARRAY_NORMAL] is PackedVector3Array else PackedVector3Array()
+	var UV0: PackedVector2Array = (arr[Mesh.ARRAY_TEX_UV] as PackedVector2Array).duplicate()
+	if V.size() < 6 or (V.size() % 6) != 0:
+		return mesh
+	var UV2 := PackedVector2Array()
+	UV2.resize(V.size())
+	var nq := int(V.size() / 6)
+	var cells: Array = FAN_WHEEL_CELLS if use_sheet else [Rect2(0.0, 0.0, 1.0, 1.0)]
+	for q in nq:
+		var qb := q * 6
+		var qc := Vector3.ZERO
+		for k in 6:
+			qc += V[qb + k]
+		qc /= 6.0
+		var best_w := qc
+		if not wood_pts.is_empty():
+			var best_d2 := 1e18
+			for wp in wood_pts:
+				var d2 := qc.distance_squared_to(wp)
+				if d2 < best_d2:
+					best_d2 = d2
+					best_w = wp
+		# Find the vertex/edge closest to best_w (the stem side of the fan quad) and seat it right into the wood fork tip
+		var stem_mid := best_w
+		var min_v_d2 := 1e18
+		for k in 6:
+			var d2_k := V[qb + k].distance_squared_to(best_w)
+			if d2_k < min_v_d2:
+				min_v_d2 = d2_k
+				stem_mid = V[qb + k]
+		var pull := (best_w - stem_mid) * 0.72
+		var p0 := V[qb] + pull
+		var p1 := V[qb + 1] + pull
+		var p2 := V[qb + 2] + pull
+		var qn := (p1 - p0).cross(p2 - p0)
+		qn = qn.normalized() if qn.length_squared() > 1e-6 else (N[qb] if N.size() == V.size() else Vector3.UP)
+		var q_span := maxf(0.4, p0.distance_to(p2))
+		var rc: Rect2 = cells[int(KRand.unit(KRand.cell(seed_base + 6211, q, nq)) * cells.size()) % cells.size()]
+		for k in 6:
+			var vp := V[qb + k] + pull
+			var lu := Vector2(clampf(UV0[qb + k].x, 0.0, 1.0), clampf(UV0[qb + k].y, 0.0, 1.0))
+			var cup := qn * (0.10 * q_span * (1.0 - absf(lu.x * 2.0 - 1.0)))
+			vp += cup
+			V[qb + k] = vp
+			UV0[qb + k] = rc.position + lu * rc.size
+			var dw := vp.distance_to(best_w)
+			UV2[qb + k] = Vector2(clampf(0.03 + 0.65 * smoothstep(0.05, q_span, dw), 0.03, 0.68), float(q) * 0.57)
+	arr[Mesh.ARRAY_VERTEX] = V
+	arr[Mesh.ARRAY_TEX_UV] = UV0
+	arr[Mesh.ARRAY_TEX_UV2] = UV2
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], _surface_lods(mesh, 0))
+	if mesh.shadow_mesh != null:
+		out.shadow_mesh = mesh.shadow_mesh
+	return out
+
+
+## Append tapered N-sided woody sub-twigs `[p0, p1, p2, r0, r1, r2, col]` directly into an existing wood ArrayMesh
+## (`BARK` or `library_twosided`) so forked twigs share the limb's exact shader, PBR maps, and draw call (0 extra nodes!).
+static func _append_twigs_to_wood_mesh(mesh: ArrayMesh, twigs: Array, segs := 5) -> ArrayMesh:
+	if twigs.is_empty() or mesh == null or mesh.get_surface_count() == 0:
+		return mesh
+	var arr := mesh.surface_get_arrays(0)
+	if not (arr[Mesh.ARRAY_VERTEX] is PackedVector3Array) or not (arr[Mesh.ARRAY_NORMAL] is PackedVector3Array):
+		return mesh
+	var V_orig: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var N_orig: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var has_uv := arr[Mesh.ARRAY_TEX_UV] is PackedVector2Array and (arr[Mesh.ARRAY_TEX_UV] as PackedVector2Array).size() == V_orig.size()
+	var has_uv2 := arr[Mesh.ARRAY_TEX_UV2] is PackedVector2Array and (arr[Mesh.ARRAY_TEX_UV2] as PackedVector2Array).size() == V_orig.size()
+	var has_col := arr[Mesh.ARRAY_COLOR] is PackedColorArray and (arr[Mesh.ARRAY_COLOR] as PackedColorArray).size() == V_orig.size()
+	var has_tan := arr[Mesh.ARRAY_TANGENT] is PackedFloat32Array and (arr[Mesh.ARRAY_TANGENT] as PackedFloat32Array).size() == V_orig.size() * 4
+	var is_indexed := arr[Mesh.ARRAY_INDEX] is PackedInt32Array and not (arr[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty()
+	var V := V_orig.duplicate()
+	var N := N_orig.duplicate()
+	var UV0: PackedVector2Array = (arr[Mesh.ARRAY_TEX_UV] as PackedVector2Array).duplicate() if has_uv else PackedVector2Array()
+	var UV2: PackedVector2Array = (arr[Mesh.ARRAY_TEX_UV2] as PackedVector2Array).duplicate() if has_uv2 else PackedVector2Array()
+	var C: PackedColorArray = (arr[Mesh.ARRAY_COLOR] as PackedColorArray).duplicate() if has_col else PackedColorArray()
+	var T: PackedFloat32Array = (arr[Mesh.ARRAY_TANGENT] as PackedFloat32Array).duplicate() if has_tan else PackedFloat32Array()
+	var IDX: PackedInt32Array = (arr[Mesh.ARRAY_INDEX] as PackedInt32Array).duplicate() if is_indexed else PackedInt32Array()
+
+	for tw_v: Variant in twigs:
+		var tw: Array = tw_v
+		var pts := [tw[0] as Vector3, tw[1] as Vector3, tw[2] as Vector3]
+		var rads := [float(tw[3]), float(tw[4]), float(tw[5])]
+		var col_b: Color = tw[6]
+		var ring_v: Array = []
+		var ring_n: Array = []
+		var ring_uv: Array = []
+		var ring_t: Array = []
+		var ring_c: Array = []
+		var arc := 0.0
+		var e1 := Vector3.RIGHT
+		var e2 := Vector3.BACK
+		for ri in 3:
+			if ri > 0:
+				arc += (pts[ri] as Vector3).distance_to(pts[ri - 1] as Vector3)
+			var tan_v: Vector3 = ((pts[1] as Vector3) - (pts[0] as Vector3)) if ri == 0 else (((pts[2] as Vector3) - (pts[1] as Vector3)) if ri == 2 else ((pts[2] as Vector3) - (pts[0] as Vector3)))
+			tan_v = tan_v.normalized() if tan_v.length_squared() > 1e-7 else Vector3.UP
+			if ri == 0:
+				e1 = _ortho_fallback(tan_v)
+			else:
+				e1 = e1 - tan_v * tan_v.dot(e1)
+				e1 = e1.normalized() if e1.length_squared() > 1e-6 else _ortho_fallback(tan_v)
+			e2 = tan_v.cross(e1).normalized()
+			var rv := PackedVector3Array()
+			var rn := PackedVector3Array()
+			var ruv := PackedVector2Array()
+			var rt := PackedVector3Array()
+			var sh_r := lerpf(0.96, 0.80, float(ri) * 0.5)
+			var cr := Color(col_b.r * sh_r, col_b.g * sh_r, col_b.b * sh_r, col_b.a)
+			for s in range(segs + 1):
+				var u := float(s) / float(segs)
+				var ang := u * TAU
+				var d_out := (e1 * cos(ang) + e2 * sin(ang)).normalized()
+				rv.append((pts[ri] as Vector3) + d_out * float(rads[ri]))
+				rn.append(d_out)
+				ruv.append(Vector2(u, arc * 1.4))
+				rt.append((-e1 * sin(ang) + e2 * cos(ang)).normalized())
+			ring_v.append(rv)
+			ring_n.append(rn)
+			ring_uv.append(ruv)
+			ring_t.append(rt)
+			ring_c.append(cr)
+		if is_indexed:
+			var base := V.size()
+			var stride := segs + 1
+			for ri in 3:
+				var rv_i: PackedVector3Array = ring_v[ri]
+				var rn_i: PackedVector3Array = ring_n[ri]
+				var ruv_i: PackedVector2Array = ring_uv[ri]
+				var rt_i: PackedVector3Array = ring_t[ri]
+				var cr_i: Color = ring_c[ri]
+				for s in stride:
+					V.append(rv_i[s])
+					N.append(rn_i[s])
+					if has_uv:
+						UV0.append(ruv_i[s])
+					if has_uv2:
+						UV2.append(Vector2(0.92, 0.0))
+					if has_col:
+						C.append(cr_i)
+					if has_tan:
+						var tv := rt_i[s]
+						T.append_array([tv.x, tv.y, tv.z, 1.0])
+			for ri in 2:
+				for s in segs:
+					var a := base + ri * stride + s
+					var b := a + 1
+					var c_i := a + stride
+					var d := c_i + 1
+					var n_q := (N[a] + N[b] + N[c_i] + N[d]).normalized()
+					if (V[d] - V[a]).cross(V[b] - V[a]).dot(n_q) >= 0.0:
+						IDX.append_array([a, b, d, a, d, c_i])
+					else:
+						IDX.append_array([a, d, b, a, c_i, d])
+		else:
+			for ri in 2:
+				var rv0: PackedVector3Array = ring_v[ri]
+				var rv1: PackedVector3Array = ring_v[ri + 1]
+				var rn0: PackedVector3Array = ring_n[ri]
+				var rn1: PackedVector3Array = ring_n[ri + 1]
+				var ruv0: PackedVector2Array = ring_uv[ri]
+				var ruv1: PackedVector2Array = ring_uv[ri + 1]
+				var rt0: PackedVector3Array = ring_t[ri]
+				var rt1: PackedVector3Array = ring_t[ri + 1]
+				var c0: Color = ring_c[ri]
+				var c1: Color = ring_c[ri + 1]
+				for s in segs:
+					var pa := rv0[s]; var pb := rv0[s + 1]; var pc := rv1[s]; var pd := rv1[s + 1]
+					var na := rn0[s]; var nb := rn0[s + 1]; var nc := rn1[s]; var nd := rn1[s + 1]
+					var ua := ruv0[s]; var ub := ruv0[s + 1]; var uc := ruv1[s]; var ud := ruv1[s + 1]
+					var ta := rt0[s]; var tb := rt0[s + 1]; var tc := rt1[s]; var td := rt1[s + 1]
+					var n_q := (na + nb + nc + nd).normalized()
+					var flip_w := (pd - pa).cross(pb - pa).dot(n_q) < 0.0
+					var tri_v := [pa, pd, pb, pa, pc, pd] if flip_w else [pa, pb, pd, pa, pd, pc]
+					var tri_n := [na, nd, nb, na, nc, nd] if flip_w else [na, nb, nd, na, nd, nc]
+					var tri_u := [ua, ud, ub, ua, uc, ud] if flip_w else [ua, ub, ud, ua, ud, uc]
+					var tri_t := [ta, td, tb, ta, tc, td] if flip_w else [ta, tb, td, ta, td, tc]
+					var tri_c := [c0, c1, c0, c0, c1, c1] if flip_w else [c0, c0, c1, c0, c1, c1]
+					for k in 6:
+						V.append(tri_v[k])
+						N.append(tri_n[k])
+						if has_uv:
+							UV0.append(tri_u[k])
+						if has_uv2:
+							UV2.append(Vector2(0.92, 0.0))
+						if has_col:
+							C.append(tri_c[k])
+						if has_tan:
+							var tv2: Vector3 = tri_t[k]
+							T.append_array([tv2.x, tv2.y, tv2.z, 1.0])
+	arr[Mesh.ARRAY_VERTEX] = V
+	arr[Mesh.ARRAY_NORMAL] = N
+	if has_uv:
+		arr[Mesh.ARRAY_TEX_UV] = UV0
+	if has_uv2:
+		arr[Mesh.ARRAY_TEX_UV2] = UV2
+	if has_col:
+		arr[Mesh.ARRAY_COLOR] = C
+	if has_tan:
+		arr[Mesh.ARRAY_TANGENT] = T
+	if is_indexed:
+		arr[Mesh.ARRAY_INDEX] = IDX
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	for s in range(1, mesh.get_surface_count()):
+		out.add_surface_from_arrays(mesh.surface_get_primitive_type(s), mesh.surface_get_arrays(s), [], _surface_lods(mesh, s))
+		out.surface_set_material(out.get_surface_count() - 1, mesh.surface_get_material(s))
+	return out
 
 
 ## THE SOFTENED EDGES (the owner's bevelling, 2026-12-08): the kit's solids (the topiary's and the moss's mounds, rocks,
@@ -935,48 +1712,106 @@ static func _stretch_ribbon_mesh(mesh: ArrayMesh, cells: Array, seed_base: int) 
 	return [out, chains]
 
 
-## 1. Seat detached floating top BIO.geo.clump() islands (hyrcanoak 0|11, veiloak 0|37, ringbeech 0|7, arbutus 0|32) onto their
-##    prototype's highest nearby boughs so zero foliage clumps hover in empty sky (forward-compatible: no-op if wood reaches them).
-## 2. Map broad_oak (card.shelfoak) & broad_beech (card.beech.southern) quads to individual bush cells (1 rotated cell/quad at mid
-##    tier for 0 extra triangles; 2x2 overlapping jittered sub-cards on wide hero quads) so single cards never show a 3x3 dot grid.
+## 1. Seat detached or hovering BIO.geo.clump() islands across all woody species directly onto dense triangle+edge wood
+##    samples (closing 0.3..3.1 m gaps above blunt BIO.beam('rod') tips on cloudpine 0|3, ginkgo 0|1, dawnredwood 0|0,
+##    wollemi 0|22, hazeblossom 0|18, oaks 0|11/0|37, etc.), and graft tapered 5-sided forked woody sub-twigs onto hero boughs.
+## 2. De-grid all 3x3 9-cell sprite sheets (needle, ginkgo, feather, blossom, leaflet, broad_oak, broad_beech) + olive into
+##    crisp single-sprig cells with 3D spherical-dome splay on hero crowns and UV2.x wood-pinned wind sway weights.
+const TWIG_SPECIES := [0, 1, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 18, 22, 24, 29, 32, 37]
+const FORK_PAD_SPECIES := [1, 3, 5, 18, 29, 32]
+
 func _upgrade_crowns(use_libleaf: bool) -> void:
 	var t0 := Time.get_ticks_msec()
+	var use_libtex := not OS.get_environment("KRATOR_XA_SKIP").split(",", false).has("libtex")
 	var slots := _discover_slots(protos)
 	var card_of: Dictionary = slots["card"]
 	var seated_total := 0
+	var twigs_total := 0
 	var meshes_built := 0
 	for pkey: String in protos.keys():
 		if not pkey.begins_with("0|"):
 			continue
 		var sp_idx := int(pkey.get_slice("|", 1))
-		if sp_idx == 2:
+		if sp_idx in [2, 31]:
 			continue
 		var is_hero := pkey.ends_with("|2")
 		var seed_base := pkey.hash()
 		var proto_parts: Array = protos[pkey]["parts"]
 		var wood_pts := PackedVector3Array()
+		var wood_pidx := PackedInt32Array()
+		var wood_cols := PackedColorArray()
 		var max_wood_y := -1e9
-		for pt_v: Variant in proto_parts:
-			var pt: Dictionary = pt_v
-			var wm := pt.get("mesh") as ArrayMesh
-			var wsm := pt.get("material") as ShaderMaterial
+		var tree_ctr_xz := Vector2.ZERO
+		var tree_ctr_n := 0
+		for pidx in proto_parts.size():
+			var pt_w: Dictionary = proto_parts[pidx]
+			var wm := pt_w.get("mesh") as ArrayMesh
+			var wsm := pt_w.get("material") as ShaderMaterial
 			if wm == null or wsm == null or wm.get_surface_count() == 0:
 				continue
-			if wsm.shader == KratorBiome.BARK or KratorKmat.is_lib(wsm.shader):
-				var warr := wm.surface_get_arrays(0)
-				if warr[Mesh.ARRAY_VERTEX] is PackedVector3Array:
-					var wv: PackedVector3Array = warr[Mesh.ARRAY_VERTEX]
-					var wstep := maxi(1, int(wv.size() / 600))
-					var wi := 0
-					while wi < wv.size():
-						var wp := wv[wi]
-						wood_pts.append(wp)
-						if wp.y > max_wood_y:
-							max_wood_y = wp.y
-						wi += wstep
+			var is_bark := wsm.shader == KratorBiome.BARK
+			var is_lib_w := KratorKmat.is_lib(wsm.shader)
+			if not is_bark and not is_lib_w:
+				continue
+			# Exclude small untextured fruit/berry/pod solids (short <0.50 m triangle edges) on fruit-bearing species
+			var filter_long_rods := is_lib_w and not bool(wsm.get_shader_parameter("has_albedo")) and (sp_idx in [5, 13, 14, 15, 17, 21, 22, 24, 32, 35])
+			var warr := wm.surface_get_arrays(0)
+			if not (warr[Mesh.ARRAY_VERTEX] is PackedVector3Array):
+				continue
+			var wv: PackedVector3Array = warr[Mesh.ARRAY_VERTEX]
+			var wc: PackedColorArray = warr[Mesh.ARRAY_COLOR] if warr[Mesh.ARRAY_COLOR] is PackedColorArray else PackedColorArray()
+			var has_wc := wc.size() == wv.size()
+			var widx: PackedInt32Array = warr[Mesh.ARRAY_INDEX] if warr[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array()
+			var n_tri := int(widx.size() / 3) if not widx.is_empty() else int(wv.size() / 3)
+			var t_step := maxi(1, int(n_tri / 360))
+			var ti := 0
+			while ti < n_tri:
+				var i0 := widx[ti * 3] if not widx.is_empty() else (ti * 3)
+				var i1 := widx[ti * 3 + 1] if not widx.is_empty() else (ti * 3 + 1)
+				var i2 := widx[ti * 3 + 2] if not widx.is_empty() else (ti * 3 + 2)
+				var p0 := wv[i0]
+				var p1 := wv[i1]
+				var p2 := wv[i2]
+				var e01 := p0.distance_to(p1)
+				var e12 := p1.distance_to(p2)
+				var e20 := p2.distance_to(p0)
+				var max_e := maxf(e01, maxf(e12, e20))
+				if filter_long_rods and max_e < 0.50:
+					ti += t_step
+					continue
+				var c_tri := wc[i0] if has_wc else Color(0.36, 0.26, 0.20, 1.0)
+				for sample_p: Vector3 in [p0, 0.333333 * (p0 + p1 + p2)]:
+					wood_pts.append(sample_p)
+					wood_pidx.append(pidx)
+					wood_cols.append(c_tri)
+					if sample_p.y > max_wood_y:
+						max_wood_y = sample_p.y
+					if sample_p.y < 2.2:
+						tree_ctr_xz += Vector2(sample_p.x, sample_p.z)
+						tree_ctr_n += 1
+				for pair: Array in [[p0, p1, e01], [p1, p2, e12], [p2, p0, e20]]:
+					var elen := float(pair[2])
+					if elen > 0.52:
+						var pa: Vector3 = pair[0]
+						var pb: Vector3 = pair[1]
+						var n_sub := mini(10, int(ceil(elen / 0.44)))
+						for s in range(1, n_sub):
+							var sp_pt := pa.lerp(pb, float(s) / float(n_sub))
+							wood_pts.append(sp_pt)
+							wood_pidx.append(pidx)
+							wood_cols.append(c_tri)
+							if sp_pt.y > max_wood_y:
+								max_wood_y = sp_pt.y
+				ti += t_step
+		var bole_xz := (tree_ctr_xz / float(tree_ctr_n)) if tree_ctr_n > 0 else Vector2.ZERO
+		var twigs_by_part := {}
+		var twigs_here := 0
+		var tight_pad_sp: bool = sp_idx in [0, 1, 3, 5, 13, 17, 18, 22, 24, 29, 32]
+		var can_graft := is_hero and (sp_idx in TWIG_SPECIES) and not wood_pts.is_empty()
+
 		for pt_v: Variant in proto_parts:
 			var pt: Dictionary = pt_v
-			if bool(pt.get("ribbon_sheet", false)) or bool(pt.get("trumpet_lotus_sheet", false)):
+			if bool(pt.get("ribbon_sheet", false)) or bool(pt.get("trumpet_lotus_sheet", false)) or bool(pt.get("palm_3d_crown", false)) or bool(pt.get("fan_sheet", false)):
 				continue
 			var mesh := pt.get("mesh") as ArrayMesh
 			var sm := pt.get("material") as ShaderMaterial
@@ -988,90 +1823,144 @@ func _upgrade_crowns(use_libleaf: bool) -> void:
 			var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 			if V.size() < 18 or (V.size() % 18) != 0:
 				continue
-			# Verify 6-vertex quad UV signature (0,0)-(1,0)-(1,1) of BIO.geo.clump()
 			var UV0: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
 			if UV0[0].distance_squared_to(Vector2.ZERO) > 0.01 or UV0[2].distance_squared_to(Vector2.ONE) > 0.01:
 				continue
 			var V_work := V.duplicate()
+			var n_clumps := int(V_work.size() / 18)
+			var clump_anchor := PackedVector3Array()
+			clump_anchor.resize(n_clumps)
 			var seated_here := 0
 			if not wood_pts.is_empty():
-				var n_clumps := int(V_work.size() / 18)
 				for ci in n_clumps:
 					var cb := ci * 18
 					var c_sum := Vector3.ZERO
 					var c_min := V_work[cb]
 					var c_max := V_work[cb]
-					var min_d2 := 1e18
 					for k in 18:
 						var vp := V_work[cb + k]
 						c_sum += vp
 						c_min = c_min.min(vp)
 						c_max = c_max.max(vp)
 					var ctr := c_sum / 18.0
-					var rad := 0.5 * c_min.distance_to(c_max)
-					if ctr.y < max_wood_y - 1.5:
-						min_d2 = 0.0
-					elif ctr.y > max_wood_y + 2.0:
-						min_d2 = (ctr.y - max_wood_y) * (ctr.y - max_wood_y)
-					else:
-						for k in range(0, 18, 2):
-							var vp2 := V_work[cb + k]
-							for wp in wood_pts:
-								var d2 := vp2.distance_squared_to(wp)
-								if d2 < min_d2:
-									min_d2 = d2
-									if min_d2 <= 9.6:
-										break
-							if min_d2 <= 9.6:
-								break
-					if min_d2 > 9.6 or ctr.y > max_wood_y + 2.1:
-						var best_w := wood_pts[0]
-						var best_sc := -1e9
-						for wp in wood_pts:
-							var dxz := Vector2(wp.x - ctr.x, wp.z - ctr.z).length()
-							var sc_w := wp.y - 0.65 * dxz
-							if sc_w > best_sc:
-								best_sc = sc_w
-								best_w = wp
-						var target := Vector3(lerpf(ctr.x, best_w.x, 0.75), best_w.y + 0.28 * clampf(rad, 1.0, 4.5), lerpf(ctr.z, best_w.z, 0.75))
-						var delta := target - ctr
+					var rad := maxf(0.35, 0.36 * c_min.distance_to(c_max))
+					var best_i := 0
+					var best_metric := 1e18
+					for wi in wood_pts.size():
+						var wp := wood_pts[wi]
+						var dx := ctr.x - wp.x
+						var dz := ctr.z - wp.z
+						var dy := ctr.y - wp.y
+						# Slightly favour wood directly below or level with the clump over higher limbs
+						var wy := 1.05 if (dy >= -0.25 and dy <= 1.2) else 1.45
+						var m_d2 := dx * dx + dz * dz + wy * dy * dy
+						if m_d2 < best_metric:
+							best_metric = m_d2
+							best_i = wi
+					var best_w := wood_pts[best_i]
+					var off := ctr - best_w
+					var d_off := off.length()
+					var max_dist := clampf((0.28 if tight_pad_sp else 0.40) * rad, 0.20, 0.62 if tight_pad_sp else 1.02)
+					var max_above := clampf((0.10 if tight_pad_sp else 0.22) * rad, 0.07, 0.26 if tight_pad_sp else 0.56)
+					var new_ctr := ctr
+					var moved := false
+					if d_off > max_dist:
+						new_ctr = best_w + (off / d_off) * max_dist
+						moved = true
+					if new_ctr.y - best_w.y > max_above:
+						new_ctr.y = best_w.y + max_above
+						moved = true
+					if new_ctr.y > max_wood_y + max_above:
+						new_ctr.y = max_wood_y + max_above
+						moved = true
+					if moved:
+						var delta := new_ctr - ctr
 						for k in 18:
 							V_work[cb + k] += delta
 						seated_here += 1
+					clump_anchor[ci] = best_w
+					if can_graft and twigs_here < 84:
+						var wp_part := wood_pidx[best_i]
+						var wp_col := wood_cols[best_i]
+						var out_raw := Vector3(new_ctr.x - best_w.x, (new_ctr.y - best_w.y) * 0.65, new_ctr.z - best_w.z)
+						if out_raw.length_squared() < 0.02:
+							out_raw = Vector3(best_w.x - bole_xz.x, 0.18, best_w.z - bole_xz.y)
+						var out_dir := out_raw.normalized() if out_raw.length_squared() > 1e-5 else Vector3.UP
+						var p_root := best_w - out_dir * 0.07
+						var p_mid := best_w.lerp(new_ctr, 0.65)
+						var p_tip := new_ctr + out_dir * clampf(0.32 * rad, 0.16, 0.68)
+						var r0 := clampf(0.036 * rad, 0.026, 0.072)
+						if not twigs_by_part.has(wp_part):
+							twigs_by_part[wp_part] = []
+						var tlist: Array = twigs_by_part[wp_part]
+						tlist.append([p_root, p_mid, p_tip, r0, r0 * 0.62, 0.012, wp_col])
+						twigs_here += 1
+						# Fork 2 short bonsai sub-branchlets into exposed horizontal pads (cloudpine, ginkgo, olive, hazeblossom)
+						if (sp_idx in FORK_PAD_SPECIES) and rad >= 0.85 and twigs_here <= 80:
+							var side_t := Vector3(-out_dir.z, 0.0, out_dir.x)
+							side_t = side_t.normalized() if side_t.length_squared() > 1e-5 else Vector3.RIGHT
+							for sgn: float in [-1.0, 1.0]:
+								var f_dir := (out_dir * 0.72 + side_t * (0.66 * sgn) + Vector3.UP * 0.08).normalized()
+								var f_end := p_mid + f_dir * clampf(0.42 * rad, 0.22, 0.78)
+								tlist.append([p_mid - out_dir * 0.04, p_mid.lerp(f_end, 0.52), f_end, r0 * 0.64, r0 * 0.38, 0.010, wp_col])
+								twigs_here += 1
+			else:
+				for ci in n_clumps:
+					clump_anchor[ci] = V_work[ci * 18]
+
 			var cslot := str(card_of.get(sm, ""))
-			var is_broad := use_libleaf and cslot == "broad_oak"
-			if seated_here == 0 and not is_broad:
-				continue
+			var cells: Array = []
+			var isotropic := false
+			var stem_at_top := false
+			if use_libleaf and cslot == "broad_oak":
+				cells = BEECH_CELLS if (sp_idx in [4, 7, 8, 9, 10, 12, 13, 24]) else SHELFOAK_CELLS
+				isotropic = true
+			elif use_libleaf and cslot == "needle":
+				cells = NEEDLE_SHEET_CELLS
+			elif use_libleaf and cslot == "ginkgo":
+				cells = GINKGO_SHEET_CELLS
+			elif use_libleaf and cslot in ["feather", "leaflet"]:
+				cells = FEATHER_SHEET_CELLS
+			elif use_libleaf and cslot == "olive":
+				cells = OLIVE_CELLS
+				stem_at_top = true
+			elif use_libtex and cslot == "blossom":
+				cells = BLOSSOM_SHEET_CELLS
+
 			seated_total += seated_here
-			if not is_broad:
-				arr[Mesh.ARRAY_VERTEX] = V_work
-				var out_seated := ArrayMesh.new()
-				out_seated.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], _surface_lods(mesh, 0))
-				if mesh.shadow_mesh != null:
-					out_seated.shadow_mesh = mesh.shadow_mesh
-				pt["mesh"] = out_seated
-				meshes_built += 1
+			if cells.is_empty():
+				if seated_here > 0:
+					arr[Mesh.ARRAY_VERTEX] = V_work
+					var out_seated := ArrayMesh.new()
+					out_seated.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], _surface_lods(mesh, 0))
+					if mesh.shadow_mesh != null:
+						out_seated.shadow_mesh = mesh.shadow_mesh
+					pt["mesh"] = out_seated
+					meshes_built += 1
 				continue
-			var use_beech_c: bool = sp_idx in [7, 8, 10, 12]
-			var cells: Array = BEECH_CELLS if use_beech_c else SHELFOAK_CELLS
+
 			var N0: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
-			var C0: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+			var C0: PackedColorArray = arr[Mesh.ARRAY_COLOR] if arr[Mesh.ARRAY_COLOR] is PackedColorArray else PackedColorArray()
 			var has_col := C0.size() == V_work.size()
 			var nq := int(V_work.size() / 6)
-			if not is_hero or not (sp_idx in [6, 11, 37]):
-				# Mid tier (>96 m) & medium broadleaf crowns: 0 extra triangles, 1 rotated bush cell per quad + 3D corner camber
+			if not is_hero:
+				# Mid tier (>90 m): 0 extra triangles, 1 crisp single-sprig cell per quad + 3D saddle camber + UV2 sway pin
 				var UV_mid := UV0.duplicate()
+				var UV2_mid := PackedVector2Array()
+				UV2_mid.resize(V_work.size())
 				for q in nq:
 					var qb := q * 6
+					var anchor_w := clump_anchor[int(q / 3)]
 					var p00_m := V_work[qb]
 					var p10_m := V_work[qb + 1]
 					var p11_m := V_work[qb + 2]
 					var p01_m := V_work[qb + 5]
 					var ex_m := 0.25 * ((p10_m - p00_m) + (p11_m - p01_m))
 					var ey_m := 0.25 * ((p01_m - p00_m) + (p11_m - p10_m))
+					var q_rad_m := maxf(0.35, maxf(ex_m.length(), ey_m.length()))
 					var qn_m := ex_m.cross(ey_m)
 					qn_m = qn_m.normalized() if qn_m.length_squared() > 1e-6 else N0[qb]
-					var cam_m := qn_m * (0.10 * maxf(ex_m.length(), ey_m.length()))
+					var cam_m := qn_m * (0.11 * q_rad_m)
 					V_work[qb] = p00_m - cam_m
 					V_work[qb + 1] = p10_m + cam_m
 					V_work[qb + 2] = p11_m - cam_m
@@ -1080,38 +1969,44 @@ func _upgrade_crowns(use_libleaf: bool) -> void:
 					V_work[qb + 5] = p01_m + cam_m
 					var hq := KRand.cell(seed_base + 9137, q, nq)
 					var rc_m: Rect2 = cells[int(KRand.unit(hq) * cells.size()) % cells.size()]
-					var rot_q := int(KRand.unit(KRand.mix32(hq + 1)) * 4.0) & 3
+					var rot_q := (int(KRand.unit(KRand.mix32(hq + 1)) * 4.0) & 3) if isotropic else 0
 					var flip_u := KRand.unit(KRand.mix32(hq + 2)) < 0.5
-					var c_uvs := [
-						Vector2(0.0, 0.0), Vector2(1.0, 0.0), Vector2(1.0, 1.0), Vector2(0.0, 1.0)
-					]
+					var c_uvs := [Vector2(0.0, 0.0), Vector2(1.0, 0.0), Vector2(1.0, 1.0), Vector2(0.0, 1.0)]
 					var map_idx := [0, 1, 2, 0, 2, 3]
 					for k in 6:
 						var ci_uv := (int(map_idx[k]) + rot_q) & 3
 						var lu: Vector2 = c_uvs[ci_uv]
 						if flip_u:
 							lu.x = 1.0 - lu.x
+						if stem_at_top:
+							lu.y = 1.0 - lu.y
 						UV_mid[qb + k] = rc_m.position + lu * rc_m.size
+						var dw_m := V_work[qb + k].distance_to(anchor_w)
+						UV2_mid[qb + k] = Vector2(clampf(0.05 + 0.72 * smoothstep(0.08, 1.8 * q_rad_m, dw_m), 0.05, 0.78), float(q) * 0.41)
 				arr[Mesh.ARRAY_VERTEX] = V_work
 				arr[Mesh.ARRAY_TEX_UV] = UV_mid
+				arr[Mesh.ARRAY_TEX_UV2] = UV2_mid
 				var out_m := ArrayMesh.new()
 				out_m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], _surface_lods(mesh, 0))
 				if mesh.shadow_mesh != null:
 					out_m.shadow_mesh = mesh.shadow_mesh
 				pt["mesh"] = out_m
-				pt["broad_sheet"] = true
+				pt["crown_sheet"] = true
+				pt["uv2_anchored"] = true
 				meshes_built += 1
 			else:
-				# Hero tier (<=110 m): splay 2x2 sub-cards around a 3D spherical dome (~28 deg out of parent quad plane) with
-				# 3D saddle camber & true per-subcard normals so looking up into crowns never aligns flat coplanar sheets!
+				# Hero tier (<=90 m): splay 2x2 sub-cards across a 3D spherical dome (~28 deg out-of-plane) with outward
+				# stem-to-tip orientation, 3D saddle camber, and UV2.x wood-anchoring across ALL clump species!
 				var out_v := PackedVector3Array()
 				var out_n := PackedVector3Array()
 				var out_uv := PackedVector2Array()
+				var out_uv2 := PackedVector2Array()
 				var out_c := PackedColorArray()
 				var out_idx := PackedInt32Array()
-				var sub_offs := [Vector2(-0.38, -0.38), Vector2(0.38, -0.38), Vector2(-0.38, 0.38), Vector2(0.38, 0.38)]
+				var sub_offs := [Vector2(-0.35, -0.35), Vector2(0.35, -0.35), Vector2(-0.35, 0.35), Vector2(0.35, 0.35)]
 				for q in nq:
 					var qb := q * 6
+					var anchor_h := clump_anchor[int(q / 3)]
 					var p00 := V_work[qb]
 					var p10 := V_work[qb + 1]
 					var p11 := V_work[qb + 2]
@@ -1121,19 +2016,28 @@ func _upgrade_crowns(use_libleaf: bool) -> void:
 					var ey := 0.25 * ((p01 - p00) + (p11 - p10))
 					var ex_len := ex.length()
 					var ey_len := ey.length()
-					var q_rad := maxf(ex_len, ey_len)
+					var q_rad := maxf(0.25, maxf(ex_len, ey_len))
 					var qn := N0[qb]
 					var qn_face := ex.cross(ey)
 					qn_face = qn_face.normalized() if qn_face.length_squared() > 1e-6 else qn
 					var qcol := C0[qb] if has_col else Color.WHITE
 					var hq := KRand.cell(seed_base + 9137, q, nq)
-					if q_rad < 2.95:
+					if q_rad < 0.85 or stem_at_top:
 						var rc_s: Rect2 = cells[int(KRand.unit(hq) * cells.size()) % cells.size()]
-						var cam_s := qn_face * (0.11 * q_rad)
+						var cam_s := qn_face * (0.12 * q_rad)
 						var bv0 := out_v.size()
-						out_v.append_array([p00 - cam_s, p10 + cam_s, p11 - cam_s, p01 + cam_s])
+						var qv4 := [p00 - cam_s, p10 + cam_s, p11 - cam_s, p01 + cam_s]
+						out_v.append_array(qv4)
 						out_n.append_array([qn_face, qn_face, qn_face, qn_face])
-						out_uv.append_array([rc_s.position, Vector2(rc_s.end.x, rc_s.position.y), rc_s.end, Vector2(rc_s.position.x, rc_s.end.y)])
+						if stem_at_top and (p11.y + p01.y) < (p00.y + p10.y):
+							out_uv.append_array([rc_s.position, Vector2(rc_s.end.x, rc_s.position.y), rc_s.end, Vector2(rc_s.position.x, rc_s.end.y)])
+						elif stem_at_top:
+							out_uv.append_array([Vector2(rc_s.position.x, rc_s.end.y), rc_s.end, Vector2(rc_s.end.x, rc_s.position.y), rc_s.position])
+						else:
+							out_uv.append_array([Vector2(rc_s.position.x, rc_s.end.y), rc_s.end, Vector2(rc_s.end.x, rc_s.position.y), rc_s.position])
+						for pv_s: Vector3 in qv4:
+							var dw_s := pv_s.distance_to(anchor_h)
+							out_uv2.append(Vector2(clampf(0.04 + 0.74 * smoothstep(0.06, 1.8 * q_rad, dw_s), 0.04, 0.80), float(q) * 0.41))
 						if has_col:
 							out_c.append_array([C0[qb], C0[qb + 1], C0[qb + 2], C0[qb + 5]])
 						out_idx.append_array([bv0, bv0 + 1, bv0 + 2, bv0, bv0 + 2, bv0 + 3])
@@ -1144,47 +2048,86 @@ func _upgrade_crowns(use_libleaf: bool) -> void:
 						for si in 4:
 							var hs := KRand.mix32(hq + si * 17 + 3)
 							var off2: Vector2 = sub_offs[si]
-							var jx := (KRand.unit(hs) - 0.5) * 0.22
-							var jy := (KRand.unit(KRand.mix32(hs + 1)) - 0.5) * 0.22
+							var jx := (KRand.unit(hs) - 0.5) * 0.20
+							var jy := (KRand.unit(KRand.mix32(hs + 1)) - 0.5) * 0.20
 							var jz := (KRand.unit(KRand.mix32(hs + 6)) - 0.5) * 0.14 * q_rad
-							var sc_sub := lerpf(0.56, 0.66, KRand.unit(KRand.mix32(hs + 2)))
-							var ang := KRand.unit(KRand.mix32(hs + 3)) * TAU
-							var ca := cos(ang)
-							var sa := sin(ang)
-							var splay := (ex_u * (off2.x + jx) + ey_u * (off2.y + jy)) * (0.72 * flip_dome)
+							var sc_sub := lerpf(0.58, 0.68, KRand.unit(KRand.mix32(hs + 2)))
+							var splay := (ex_u * (off2.x + jx) + ey_u * (off2.y + jy)) * (0.74 * flip_dome)
 							var n_sub := (qn_face + splay).normalized()
-							var u_sub := (ex_u - n_sub * n_sub.dot(ex_u))
-							u_sub = u_sub.normalized() if u_sub.length_squared() > 1e-6 else _ortho_fallback(n_sub)
-							var v_sub := n_sub.cross(u_sub).normalized()
-							var sx := (u_sub * ca + v_sub * sa) * (ex_len * sc_sub)
-							var sy := (-u_sub * sa + v_sub * ca) * (ey_len * sc_sub)
 							var dome_bow := (0.20 - 0.16 * off2.length_squared()) * q_rad * flip_dome + jz
 							var sctr := qc + ex * (off2.x + jx) + ey * (off2.y + jy) + qn_face * dome_bow
-							var camber := n_sub * (0.11 * q_rad * sc_sub)
+							var sx: Vector3
+							var sy: Vector3
+							if isotropic:
+								var ang := KRand.unit(KRand.mix32(hs + 3)) * TAU
+								var u_sub := (ex_u - n_sub * n_sub.dot(ex_u))
+								u_sub = u_sub.normalized() if u_sub.length_squared() > 1e-6 else _ortho_fallback(n_sub)
+								var v_sub := n_sub.cross(u_sub).normalized()
+								sx = (u_sub * cos(ang) + v_sub * sin(ang)) * (ex_len * sc_sub)
+								sy = (-u_sub * sin(ang) + v_sub * cos(ang)) * (ey_len * sc_sub)
+							else:
+								# Radiate sprig tips (+sy -> rc.position.y) outward away from the branch anchor (`anchor_h`)!
+								var out_v3 := sctr - anchor_h
+								var out_proj := out_v3 - n_sub * n_sub.dot(out_v3)
+								var v_out := out_proj.normalized() if out_proj.length_squared() > 1e-5 else _ortho_fallback(n_sub)
+								var u_out := v_out.cross(n_sub).normalized()
+								var j_ang := (KRand.unit(KRand.mix32(hs + 3)) - 0.5) * 0.72
+								var cj := cos(j_ang)
+								var sj := sin(j_ang)
+								sx = (u_out * cj + v_out * sj) * (ex_len * sc_sub)
+								sy = (-u_out * sj + v_out * cj) * (ey_len * sc_sub)
+							var camber := n_sub * (0.12 * q_rad * sc_sub)
 							var rc_h: Rect2 = cells[int(KRand.unit(KRand.mix32(hs + 4)) * cells.size()) % cells.size()]
+							var flip_uh := KRand.unit(KRand.mix32(hs + 7)) < 0.5
+							var u_l := rc_h.end.x if flip_uh else rc_h.position.x
+							var u_r := rc_h.position.x if flip_uh else rc_h.end.x
 							var bv := out_v.size()
-							out_v.append_array([sctr - sx - sy - camber, sctr + sx - sy + camber, sctr + sx + sy - camber, sctr - sx + sy + camber])
+							var sv4 := [sctr - sx - sy - camber, sctr + sx - sy + camber, sctr + sx + sy - camber, sctr - sx + sy + camber]
+							out_v.append_array(sv4)
 							out_n.append_array([n_sub, n_sub, n_sub, n_sub])
-							out_uv.append_array([rc_h.position, Vector2(rc_h.end.x, rc_h.position.y), rc_h.end, Vector2(rc_h.position.x, rc_h.end.y)])
+							# With flip_v=false: stem at bottom (rc_h.end.y) sits inward (-sy), outer leaf/needle tips (rc_h.position.y) fan outward (+sy)
+							out_uv.append_array([
+								Vector2(u_l, rc_h.end.y),
+								Vector2(u_r, rc_h.end.y),
+								Vector2(u_r, rc_h.position.y),
+								Vector2(u_l, rc_h.position.y),
+							])
+							for pv_h: Vector3 in sv4:
+								var dw_h := pv_h.distance_to(anchor_h)
+								out_uv2.append(Vector2(clampf(0.04 + 0.76 * smoothstep(0.06, maxf(0.75, 1.85 * q_rad), dw_h), 0.04, 0.82), float(q * 4 + si) * 0.37))
 							if has_col:
 								var c_var := lerpf(0.93, 1.07, KRand.unit(KRand.mix32(hs + 5)))
 								var qc_s := Color(qcol.r * c_var, qcol.g * c_var, qcol.b * c_var, qcol.a)
 								out_c.append_array([qc_s, qc_s, qc_s, qc_s])
-							out_idx.append_array([bv, bv + 1, bv + 2, bv, bv + 2, bv + 3])
+							if (sv4[2] - sv4[0]).cross(sv4[1] - sv4[0]).dot(n_sub) >= 0.0:
+								out_idx.append_array([bv, bv + 1, bv + 2, bv, bv + 2, bv + 3])
+							else:
+								out_idx.append_array([bv, bv + 2, bv + 1, bv, bv + 3, bv + 2])
 				var h_arr := []
 				h_arr.resize(Mesh.ARRAY_MAX)
 				h_arr[Mesh.ARRAY_VERTEX] = out_v
 				h_arr[Mesh.ARRAY_NORMAL] = out_n
 				h_arr[Mesh.ARRAY_TEX_UV] = out_uv
+				h_arr[Mesh.ARRAY_TEX_UV2] = out_uv2
 				if has_col:
 					h_arr[Mesh.ARRAY_COLOR] = out_c
 				h_arr[Mesh.ARRAY_INDEX] = out_idx
 				var out_h := ArrayMesh.new()
 				out_h.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, h_arr)
-				pt["mesh"] = KratorCook.cook_mesh(out_h)
-				pt["broad_sheet"] = true
+				pt["mesh"] = out_h
+				pt["crown_sheet"] = true
+				pt["uv2_anchored"] = true
 				meshes_built += 1
-	crown_stats = {"seated": seated_total, "meshes": meshes_built, "ms": Time.get_ticks_msec() - t0}
+
+		for wp_idx_v: Variant in twigs_by_part.keys():
+			var wp_idx := int(wp_idx_v)
+			var tlist_p: Array = twigs_by_part[wp_idx]
+			var pt_wood: Dictionary = proto_parts[wp_idx]
+			var wm_orig := pt_wood.get("mesh") as ArrayMesh
+			pt_wood["mesh"] = _append_twigs_to_wood_mesh(wm_orig, tlist_p, 5)
+			twigs_total += tlist_p.size()
+
+	crown_stats = {"seated": seated_total, "twigs": twigs_total, "meshes": meshes_built, "ms": Time.get_ticks_msec() - t0}
 
 
 static func _ortho_fallback(n: Vector3) -> Vector3:
@@ -1203,6 +2146,7 @@ const BARK_PBR := {
 	"bark6": ["xa:bark6.albedo.webp", "skin.cactus/normal.jpg", "skin.cactus/roughness.png", Vector3.ONE, 1.0, 0.18],
 	"rock": ["xa:rock.albedo.webp", "rock.limestone.karst/normal.png", "rock.limestone.karst/roughness.png", Vector3.ONE, 1.15, 0.20],
 	"cushion": ["grey:foliage.tea.clipped/albedo.jpg", "foliage.tea.clipped/normal.jpg", "foliage.tea.clipped/roughness.png", Vector3(1.82, 1.82, 1.82), 1.15, 0.12],
+	"cypress_col": ["keep:", "foliage.tea.clipped/normal.jpg", "foliage.tea.clipped/roughness.png", Vector3.ONE, 1.32, 0.24],
 }
 
 const CARD_LIB := {
@@ -1212,16 +2156,18 @@ const CARD_LIB := {
 	"star": ["star.albedo.webp", Rect2(0.342, 0.318, 0.314, 0.365), true, 0.0],
 	"anemone": ["anemone.albedo.webp", Rect2(0.340, 0.025, 0.320, 0.308), true, 0.0],
 	"banana": ["banana.albedo.webp", Rect2(0.338, 0.324, 0.328, 0.326), false, 0.0],
-	"fan": ["fan.albedo.webp", Rect2(0.345, 0.335, 0.305, 0.325), false, 0.0],
+	"fan": ["fan.albedo.webp", Rect2(0.344, 0.340, 0.312, 0.316), false, 0.0],
 	"raceme": ["raceme.albedo.webp", Rect2(0.352, 0.670, 0.301, 0.303), true, 0.0],
-	"blossom": ["blossom.albedo.webp", Rect2(0.0, 0.0, 1.0, 1.0), true, 0.0],
-	"feather": ["feather.albedo.webp", Rect2(0.0, 0.0, 1.0, 1.0), false, 0.0],
-	"ginkgo": ["ginkgo.albedo.webp", Rect2(0.0, 0.0, 1.0, 1.0), false, 0.0],
-	"needle": ["needle.albedo.webp", Rect2(0.0, 0.0, 1.0, 1.0), false, 0.0],
-	"broad_oak": ["lib:card.shelfoak/albedo.png", Rect2(0.0, 0.0, 1.0, 1.0), false, 2.85],
-	"broad_beech": ["lib:card.beech.southern/albedo.png", Rect2(0.0, 0.0, 1.0, 1.0), false, 2.30],
+	"blossom": ["blossom.albedo.webp", Rect2(0.346, 0.016, 0.308, 0.304), true, 0.0],
+	"feather": ["feather.albedo.webp", Rect2(0.346, 0.346, 0.308, 0.308), false, 0.0],
+	"leaflet": ["leaflet.albedo.webp", Rect2(0.346, 0.346, 0.308, 0.308), false, 0.0],
+	"ginkgo": ["ginkgo.albedo.webp", Rect2(0.348, 0.346, 0.304, 0.308), false, 0.0],
+	"needle": ["needle.albedo.webp", Rect2(0.016, 0.016, 0.304, 0.304), false, 0.0],
+	"broad_oak": ["lib:card.shelfoak/albedo.png", Rect2(0.350, 0.354, 0.301, 0.279), false, 2.85],
+	"broad_beech": ["lib:card.beech.southern/albedo.png", Rect2(0.354, 0.343, 0.292, 0.308), false, 2.30],
 	"olive": ["olive.albedo.webp", Rect2(0.037, 0.010, 0.926, 0.943), false, 0.0],
-	"bigfrond": ["bigfrond.albedo.webp", Rect2(0.024, 0.112, 0.954, 0.881), false, 0.0],
+	"palm_frond": ["frond.albedo.webp", Rect2(0.060, 0.030, 0.880, 0.950), false, 0.0],
+	"bigfrond": ["frond.albedo.webp", Rect2(0.060, 0.030, 0.880, 0.950), false, 0.0],
 	"beard": ["beard.albedo.webp", Rect2(0.375, 0.348, 0.250, 0.309), false, 0.0],
 	"willow": ["willow.albedo.webp", Rect2(0.408, 0.336, 0.184, 0.330), false, 0.0],
 	"hang": ["hang.albedo.webp", Rect2(0.184, 0.016, 0.631, 0.936), false, 0.0],
@@ -1234,10 +2180,33 @@ const CARD_LIB := {
 }
 
 
+static func _is_lfs_or_missing(path: String) -> bool:
+	if not FileAccess.file_exists(path):
+		return true
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return true
+	var len_b := f.get_length()
+	f.close()
+	return len_b < 256
+static func _is_lfs_pointer_or_missing(path: String) -> bool:
+	if not FileAccess.file_exists(path):
+		return true
+	var fa := FileAccess.open(path, FileAccess.READ)
+	if fa == null:
+		return true
+	var sz := fa.get_length()
+	fa.close()
+	return sz < 256
+
+
 static func _cook_tex(path: String, role: String, cache: Dictionary) -> Texture2D:
 	var key := path + "|" + role
 	if cache.has(key):
 		return cache[key]
+	if _is_lfs_or_missing(path):
+		cache[key] = null
+		return null
 	var t := KratorCook.texture_file(path, role)
 	cache[key] = t
 	return t
@@ -1247,8 +2216,12 @@ static func _cook_grey_tex(path: String, cache: Dictionary) -> Texture2D:
 	var key := path + "|grey_albedo"
 	if cache.has(key):
 		return cache[key]
+	if _is_lfs_or_missing(path):
+		cache[key] = null
+		return null
 	var img := Image.load_from_file(path)
 	if img == null or img.is_empty():
+		cache[key] = null
 		return null
 	img.convert(Image.FORMAT_L8)
 	img.convert(Image.FORMAT_RGB8)
@@ -1289,7 +2262,9 @@ static func _discover_slots(p_protos: Dictionary) -> Dictionary:
 						bark_of[sm] = "bark4_rib"
 					elif sp_idx in [7, 16, 17]:
 						bark_of[sm] = "bark5"
-			elif KratorKmat.is_lib(sm.shader) and (sm.get_shader_parameter("has_albedo") == true) and not bark_of.has(sm):
+				elif sp_idx == 31 and atex != null and atex.get_width() == atex.get_height():
+					bark_of[sm] = "cypress_col"
+			elif KratorKmat.is_lib(sm.shader) and bool(sm.get_shader_parameter("has_albedo")) and not bark_of.has(sm):
 				if sp_idx == 4 or pkey.begins_with("ug|xa_box"):
 					bark_of[sm] = "std:cushion"
 				elif sp_idx == 24:
@@ -1329,9 +2304,11 @@ static func _discover_slots(p_protos: Dictionary) -> Dictionary:
 					card_of[sm] = "ginkgo"
 				elif sp_idx in [3, 22, 31] and absf(at - 0.42) < 0.004 and cw == 512:
 					card_of[sm] = "needle"
-				elif sp_idx == 18 and absf(at - 0.42) < 0.004 and cw == 512:
+				elif sp_idx in [18, 34] and absf(at - 0.42) < 0.004 and cw == 512:
 					card_of[sm] = "blossom"
-				elif sp_idx in [6, 7, 8, 10, 11, 12, 32, 37] and absf(at - 0.42) < 0.004 and cw == 512:
+				elif sp_idx in [27, 29] and absf(at - 0.42) < 0.004 and cw == 512:
+					card_of[sm] = "leaflet"
+				elif sp_idx in [4, 6, 7, 8, 9, 10, 11, 12, 13, 24, 32, 37] and absf(at - 0.42) < 0.004 and cw == 512:
 					card_of[sm] = "broad_oak"
 				elif sp_idx == 5 and absf(at - 0.42) < 0.004 and cw == 512:
 					card_of[sm] = "olive"
@@ -1339,8 +2316,8 @@ static func _discover_slots(p_protos: Dictionary) -> Dictionary:
 					card_of[sm] = "willow"
 				elif sp_idx in [29, 37] and absf(at - 0.35) < 0.004 and cw == 256:
 					card_of[sm] = "beard"
-				elif sp_idx in [23, 36] and absf(at - 0.42) < 0.004 and cw == 256:
-					card_of[sm] = "bigfrond"
+				elif sp_idx in [23, 36] and absf(at - 0.42) < 0.02:
+					card_of[sm] = "palm_frond"
 				elif pkey.begins_with("ug|xa_"):
 					if absf(at - 0.30) < 0.004:
 						card_of[sm] = "moss"
@@ -1353,7 +2330,7 @@ static func _discover_slots(p_protos: Dictionary) -> Dictionary:
 	return {"bark": bark_of, "card": card_of}
 
 
-## Each step can be left out for a before/after pair: KRATOR_XA_SKIP=<step>[,<step>] (vcol, crown, petal, bark, libtex, libleaf, trumpet, dream, oriental)
+## Each step can be left out for a before/after pair: KRATOR_XA_SKIP=<step>[,<step>] (vcol, crown, petal, bark, libtex, libleaf, trumpet, palm, cypress, dream, oriental)
 func _dress_lib() -> void:
 	var skip := OS.get_environment("KRATOR_XA_SKIP").split(",", false)
 	var want := OS.get_environment("KRATOR_XA_WANT").split(",", false)   # steps off by default (glow: CROWN_GLOW read muddy)
@@ -1393,9 +2370,12 @@ func _dress_lib() -> void:
 			var mesh := pt.get("mesh") as Mesh
 			if orig_sm == null:
 				continue
-			var sheet_baked := bool(pt.get("trumpet_lotus_sheet", false)) or bool(pt.get("ribbon_sheet", false)) or bool(pt.get("broad_sheet", false))
-			var use_beech: bool = str(card_of.get(orig_sm, "")) == "broad_oak" and (sp_idx in [7, 8, 10, 12])
-			var vtag := ("ug" if is_ug else "tr") + ("|sheet" if sheet_baked else "") + ("|beech" if use_beech else "") + ("|trumpet" if (sp_idx == 2 and orig_sm.shader == KratorBiome.BARK) else "")
+			var is_palm3d := bool(pt.get("palm_3d_crown", false))
+			var is_fan3d := bool(pt.get("fan_sheet", false))
+			var is_uv2_anch := bool(pt.get("uv2_anchored", false))
+			var sheet_baked := bool(pt.get("trumpet_lotus_sheet", false)) or bool(pt.get("ribbon_sheet", false)) or bool(pt.get("broad_sheet", false)) or bool(pt.get("crown_sheet", false)) or is_palm3d or is_fan3d
+			var use_beech: bool = str(card_of.get(orig_sm, "")) == "broad_oak" and (sp_idx in [4, 7, 8, 9, 10, 12, 13, 24])
+			var vtag := ("ug" if is_ug else "tr") + ("|sheet" if sheet_baked else "") + ("|beech" if use_beech else "") + ("|palm3d" if is_palm3d else "") + ("|fan3d" if is_fan3d else "") + ("|uv2w" if is_uv2_anch else "") + ("|trumpet" if (sp_idx == 2 and orig_sm.shader == KratorBiome.BARK) else "")
 			var mkey := "%d|%s" % [orig_sm.get_instance_id(), vtag]
 			var sm: ShaderMaterial
 			if dressed_mat.has(mkey):
@@ -1404,6 +2384,16 @@ func _dress_lib() -> void:
 				sm = orig_sm.duplicate() as ShaderMaterial
 				if sm.shader == KratorBiome.FOLIAGE or sm.shader == KratorBiome.BARK:
 					sm.set_shader_parameter("dream_k", dream_val)
+				if sm.shader == KratorBiome.FOLIAGE:
+					if is_uv2_anch:
+						sm.set_shader_parameter("uv2_sway_weight", true)
+					if is_palm3d:
+						sm.set_shader_parameter("alpha_test", 0.30)
+						sm.set_shader_parameter("back_light", 0.46)
+						sm.set_shader_parameter("edge_fade_k", 0.0)
+					elif is_fan3d or sp_idx in [16, 20, 21]:
+						sm.set_shader_parameter("alpha_test", 0.34)
+						sm.set_shader_parameter("edge_fade_k", 0.0)
 				# 1. Linear vertex colours on non-ug foliage and bark (ug| ground clusters keep sRGB byte decode)
 				if not skip.has("vcol") and not is_ug and (sm.shader == KratorBiome.FOLIAGE or sm.shader == KratorBiome.BARK) and bool(sm.get_shader_parameter("srgb_vcol")):
 					sm.set_shader_parameter("srgb_vcol", false)
@@ -1418,7 +2408,9 @@ func _dress_lib() -> void:
 					var spec: Array = BARK_PBR[bkey]
 					var asrc := str(spec[0])
 					var atex: Texture2D = null
-					if asrc.begins_with("grey:"):
+					if asrc == "keep:":
+						atex = null
+					elif asrc.begins_with("grey:"):
 						atex = _cook_grey_tex(lib_dir + asrc.trim_prefix("grey:"), tex_cache)
 					elif asrc.begins_with("xa:"):
 						atex = _cook_tex(xa_tex + asrc.trim_prefix("xa:"), "albedo", tex_cache)
@@ -1427,25 +2419,38 @@ func _dress_lib() -> void:
 					var ntex := _cook_tex(lib_dir + str(spec[1]), "normal", tex_cache)
 					var rtex := _cook_tex(lib_dir + str(spec[2]), "data", tex_cache)
 					if not skip.has("libtex") and atex != null:
-						sm.set_shader_parameter("albedo_tex", atex)
-						var c_mul: Vector3 = spec[3]
-						if c_mul != Vector3.ONE:
-							sm.set_shader_parameter("colour", c_mul)
 						if bkey == "cushion":
-							sm.set_shader_parameter("use_nrc", false)
-							sm.set_shader_parameter("uv_scale", Vector3(5.0, 5.0, 1.0))
-					if ntex != null:
-						sm.set_shader_parameter("normal_tex", ntex)
-						sm.set_shader_parameter("has_normal", true)
-						sm.set_shader_parameter("normal_scale", float(spec[4]))
-					if rtex != null:
-						sm.set_shader_parameter("rough_tex", rtex)
-						sm.set_shader_parameter("has_rough", true)
-						if not is_std:
-							sm.set_shader_parameter("rough_lift", float(spec[5]))
-						elif bkey == "cushion":
-							sm.set_shader_parameter("roughness_k", 0.92)
-					nb += 1
+							sm = ShaderMaterial.new()
+							sm.shader = KratorBiome.BARK
+							sm.set_shader_parameter("srgb_vcol", false)
+							sm.set_shader_parameter("dream_k", dream_val)
+							sm.set_shader_parameter("has_tex", true)
+							sm.set_shader_parameter("albedo_tex", atex)
+							sm.set_shader_parameter("colour", Vector3(2.35, 2.35, 2.35))
+							sm.set_shader_parameter("uv_repeat", Vector2(4.5, 4.5))
+							if ntex != null:
+								sm.set_shader_parameter("normal_tex", ntex)
+								sm.set_shader_parameter("has_normal", true)
+								sm.set_shader_parameter("normal_scale", float(spec[4]))
+							if rtex != null:
+								sm.set_shader_parameter("rough_tex", rtex)
+								sm.set_shader_parameter("has_rough", true)
+								sm.set_shader_parameter("rough_lift", float(spec[5]))
+						else:
+							sm.set_shader_parameter("albedo_tex", atex)
+							var c_mul: Vector3 = spec[3]
+							if c_mul != Vector3.ONE:
+								sm.set_shader_parameter("colour", c_mul)
+							if ntex != null:
+								sm.set_shader_parameter("normal_tex", ntex)
+								sm.set_shader_parameter("has_normal", true)
+								sm.set_shader_parameter("normal_scale", float(spec[4]))
+							if rtex != null:
+								sm.set_shader_parameter("rough_tex", rtex)
+								sm.set_shader_parameter("has_rough", true)
+								if not is_std:
+									sm.set_shader_parameter("rough_lift", float(spec[5]))
+						nb += 1
 				if sp_idx == 2 and sm.shader == KratorBiome.BARK and int(sm.get_shader_parameter("mode")) == 1 and not skip.has("trumpet"):
 					sm.set_shader_parameter("leaf_cup_k", 1.0)
 				# 3. Botanical flower & leaf library packs (restoring the packs openworld/xanadu-oidong-highrift's xapack overwrite dropped)
@@ -1457,14 +2462,27 @@ func _dress_lib() -> void:
 						var cfile := str(cspec[0])
 						var cpath := (lib_dir + cfile.trim_prefix("lib:")) if cfile.begins_with("lib:") else (xa_tex + cfile)
 						var ctex := _cook_tex(cpath, "albedo", tex_cache)
+						var fallback_rc := Rect2(0.0, 0.0, 1.0, 1.0)
+						var fallback_desat := 0.0
+						if ctex == null and cslot in ["palm_frond", "bigfrond"]:
+							ctex = _cook_tex(lib_dir + "card.fern.green/albedo.png", "albedo", tex_cache)
+							fallback_rc = Rect2(0.035, 0.362, 0.297, 0.293)
+							fallback_desat = 2.35
 						if ctex != null:
 							sm.set_shader_parameter("albedo_tex", ctex)
 							sm.set_shader_parameter("flip_v", false)
-							var rc: Rect2 = Rect2(0.0, 0.0, 1.0, 1.0) if sheet_baked else (cspec[1] as Rect2)
+							var rc: Rect2
+							if fallback_desat > 0.0:
+								rc = fallback_rc
+							elif sheet_baked:
+								rc = Rect2(0.0, 0.0, 1.0, 1.0)
+							else:
+								rc = cspec[1] as Rect2
 							sm.set_shader_parameter("uv_offset", rc.position)
 							sm.set_shader_parameter("uv_repeat", rc.size)
-							if float(cspec[3]) > 0.0:
-								sm.set_shader_parameter("desat_gain", float(cspec[3]))
+							var d_gain := fallback_desat if fallback_desat > 0.0 else float(cspec[3])
+							if d_gain > 0.0:
+								sm.set_shader_parameter("desat_gain", d_gain)
 							if is_flower_card and not skip.has("petal"):
 								sm.set_shader_parameter("petal_irid", Vector4(0.96, 0.78, 0.88, 0.42) if cslot == "lotus" else Vector4(0.96, 0.86, 0.98, 0.48))
 							nc += 1
@@ -1485,7 +2503,7 @@ func _dress_lib() -> void:
 				continue
 			var bb := mesh.get_aabb()
 			# a crown, not a ground card or a sprig: taller than a man and wider than a bush
-			if bb.size.y < 2.5 or maxf(bb.size.x, bb.size.z) < 2.5:
+			if bb.size.y < 2.2 or maxf(bb.size.x, bb.size.z) < 2.5:
 				continue
 			var at_cur := float(sm.get_shader_parameter("alpha_test"))
 			var cslot_cur := str(card_of.get(orig_sm, ""))
@@ -1505,8 +2523,10 @@ func _dress_lib() -> void:
 			has_crown_bb = true
 			var m2 := sm.duplicate() as ShaderMaterial
 			var c := bb.get_center()
-			m2.set_shader_parameter("crown_c", Vector4(c.x, c.y, c.z, CROWN_N))
-			m2.set_shader_parameter("crown_b", Vector4(bb.position.y, bb.end.y, 0.5 * maxf(bb.size.x, bb.size.z), CROWN_SHADE))
+			var cn_w := 0.14 if is_palm3d else CROWN_N
+			var cs_w := 0.24 if is_palm3d else CROWN_SHADE
+			m2.set_shader_parameter("crown_c", Vector4(c.x, c.y, c.z, cn_w))
+			m2.set_shader_parameter("crown_b", Vector4(bb.position.y, bb.end.y, 0.5 * maxf(bb.size.x, bb.size.z), cs_w))
 			if want.has("glow"):
 				m2.set_shader_parameter("back_light", CROWN_GLOW)
 			pt["material"] = m2
@@ -1549,7 +2569,7 @@ func loading() -> bool:
 
 ## the plants round the eye are not standing yet: the library reading, a lattice computing, or the eye moved off the last one
 func stale() -> bool:
-	return loading() or _task != -1 or (lib_ok and (_centre.x == INF or _eye().distance_to(_centre) > XMOVE))
+	return loading() or _task != -1 or _oh_task != -1 or (lib_ok and (_centre.x == INF or _eye().distance_to(_centre) > XMOVE))
 
 
 ## no lattice while the library reads (it would place from no species and stand as the eye's: the first shot of a batch drew
@@ -1589,6 +2609,14 @@ func _keep_outs() -> void:
 			for f in range(n + 1):
 				var p := a.lerp(b, float(f) / n)
 				trail_bins[Vector2i(floori(p.x / TRAIL_BIN), floori(p.y / TRAIL_BIN))] = true
+	var ab: Dictionary = idx.get("abora", {})
+	if not ab.is_empty() and ab.has("centre"):
+		_abora_ctr = region.call("sphere_to_scene", float((ab["centre"] as Array)[0]), float((ab["centre"] as Array)[1]))
+		_abora_r = maxf(float(ab.get("radius", 3600.0)), 3600.0)
+
+
+var _abora_ctr := Vector2.INF
+var _abora_r := 0.0
 
 
 ## in a town's core, on a trail (its tread and TRAIL_CLEAR either side), or in Theodiga's canyon and gorge (xa_region_ground dam_keep)
@@ -1623,8 +2651,13 @@ const HILL_WOOD := 0.75
 func zones(x: float, z: float, y: float) -> Dictionary:
 	var Z: Dictionary = super.zones(x, z, y)
 	var c: Vector3 = ground.call("clim_at", x, z)
-	var rain := c.x if c.x >= 0.0 else 1150.0
-	var temp := c.y if c.x >= 0.0 else (20.0 - 0.0062 * maxf(0.0, y - LAKE))
+	# Guard against drawn-bake no-data cells (-40 C, 0 mm) and Abora's lowered lens (xanadu_open.gd:240, 526: Abora's flanks
+	# sit at +110..+240 m warm tea-estate elevation while the un-lensed climate grid still stores pre-lens summit cold!)
+	var clim_valid := c.x > 5.0 and c.y > -28.0
+	var in_abora_lens := _abora_ctr.x != INF and Vector2(x - _abora_ctr.x, z - _abora_ctr.y).length() < _abora_r * 1.45 and y < 550.0
+	var lapse_temp := 20.0 - 0.0062 * maxf(0.0, y - LAKE)
+	var rain := c.x if clim_valid else 1150.0
+	var temp := lapse_temp if (not clim_valid or in_abora_lens) else c.y
 	var up_v := float(Z["up"])
 	var a_v := float(Z["a"])
 	# Extreme climate poles of the Xanadu sphere (PLAN-STATIONS.md & wide_clim.bin):
@@ -1632,6 +2665,12 @@ func zones(x: float, z: float, y: float) -> Dictionary:
 	#   2. Hot arid rain-shadow & sun-baked saline basin flats (BSk/XS: rain < 480 mm & warm T > 11 C)
 	var subalpine := maxf(_sm(7.2, 2.2, temp) * _sm(-3.5, 0.5, temp), smoothstep(0.46, 0.68, up_v) * _sm(2200.0, 1550.0, a_v))
 	var alpine := maxf(_sm(2.6, -2.5, temp) * _sm(-13.5, -8.5, temp), smoothstep(1750.0, 2450.0, a_v))
+	# Lowland valley & tea-estate foothills below +340 m ASL (>2,300 m below the 2,640 m treeline) are warm (+20..+27 C) even where
+	# un-lensed 1:1 mountain cells in wide_clim.bin overlap drawn valleys (e.g. Viridian hillside at y ~ 245 m, +23.2 C)
+	if y < 340.0:
+		var warm_gate := smoothstep(255.0, 340.0, y)
+		subalpine *= warm_gate
+		alpine *= warm_gate
 	var arid := maxf(
 		smoothstep(10.5, 17.0, temp) * _sm(480.0, 170.0, rain) * (1.0 if rain >= 14.0 else 0.0),
 		float(Z["dry"]) * _sm(580.0, 260.0, rain)
@@ -1696,7 +2735,7 @@ const GARDEN_TREES := {
 ## grows none); "?" leaves the point to Xanadu's (outside the valley, or the kin's share inside it)
 ## the opal lotus pads float on the lake, as Xanadu's lotus does
 func _cluster_y(sp: String, x: float, z: float, y: float) -> float:
-	if sp == "oppad":
+	if sp == "oppad" or sp == XaOH.LOTUS:
 		var L: Dictionary = ground.call("lake_at", x, z)
 		if not L.is_empty():
 			return float(L["level"]) + 0.01
@@ -1745,6 +2784,51 @@ func _gh_cluster(x: float, z: float, y: float, u: float, u2: float, Z: Dictionar
 	if u2 >= XaGH.FLOOR_SHARE:
 		return "?"
 	var sp := XaGH.floor_at(sp2.x, sp2.y, KRand.unit(KRand.mix32(hc + 2)))
+	if sp == "?" or sp == "":
+		return sp
+	return sp if by_species.has(sp) else "?"
+
+
+## OIDONG VALLEY AND THE HIGH RIFT (xa_oh.gd): inside their dithered weight, their nearest station's trees (none on the treeless
+## passes and the Wedge, the woody ones under the treeline), its floor by the same; "?" leaves the point to Xanadu's
+func _oh_tree(x: float, z: float, y: float, u: float, u2: float, Z: Dictionary) -> String:
+	if oh_stats.is_empty() or not XaOH.loaded():
+		return "?"
+	var sp2: Vector2 = region.call("scene_to_sphere", x, z)
+	var w := XaOH.weight(sp2.x, sp2.y)
+	if w <= 0.0:
+		return "?"
+	var hw := KRand.cell(SEED + 1311, int(floor(x / 3.0)), int(floor(z / 3.0)))
+	if KRand.unit(hw) >= w:
+		return "?"
+	if u2 >= XaOH.OWN_SHARE:
+		return "?"
+	if float(Z["sl"]) > XaOH.MAX_SLOPE:
+		return ""
+	var u_st := KRand.unit(KRand.mix32(hw + 1))
+	if u > XaOH.tree_p(sp2.x, sp2.y, u_st):
+		return ""
+	var sp := XaOH.tree_at(sp2.x, sp2.y, KRand.unit(KRand.mix32(hw + 2)), u_st, float(Z.get("alpine", 0.0)))
+	if sp == "?" or sp == "":
+		return sp
+	return sp if by_species.has(sp) else "?"
+
+
+func _oh_cluster(x: float, z: float, y: float, u: float, u2: float, Z: Dictionary) -> String:
+	if oh_stats.is_empty() or not XaOH.loaded():
+		return "?"
+	var sp2: Vector2 = region.call("scene_to_sphere", x, z)
+	var w := XaOH.weight(sp2.x, sp2.y)
+	if w <= 0.0:
+		return "?"
+	var hc := KRand.cell(SEED + 1313, int(floor(x / 2.0)), int(floor(z / 2.0)))
+	if KRand.unit(hc) >= w:
+		return "?"
+	if u2 >= XaOH.FLOOR_SHARE:
+		return "?"
+	if u > 0.5 or float(Z["sl"]) > XaOH.MAX_SLOPE:
+		return ""
+	var sp := XaOH.floor_at(sp2.x, sp2.y, KRand.unit(KRand.mix32(hc + 2)), KRand.unit(KRand.mix32(hc + 1)))
 	if sp == "?" or sp == "":
 		return sp
 	return sp if by_species.has(sp) else "?"
@@ -1825,6 +2909,9 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 	var ov := _opal_tree(x, z, y, u, u2, Z)
 	if ov != "?":
 		return ov
+	var oht := _oh_tree(x, z, y, u, u2, Z)
+	if oht != "?":
+		return oht
 
 	if _in_ring(x, z) and sl < 0.3:
 		var h := KRand.cell(SEED + 77, int(floor(x / 3.0)), int(floor(z / 3.0)))
@@ -1967,6 +3054,11 @@ func _cluster_species(x: float, z: float, y: float, u: float, u2: float) -> Stri
 	if not (ground.call("lake_at", x, z) as Dictionary).is_empty():
 		# the Opal Valley's lower lakes and pools: its opal lotus pads (xa_opal.gd)
 		var pad := _opal_cluster(x, z, y, u, u2, {}, "xa_lotus")
+		if pad == "?" and not oh_stats.is_empty() and by_species.has(XaOH.LOTUS) and u < 0.3:
+			# Oidong's lakes: the station's giant lotus (xa_oh.gd)
+			var spl: Vector2 = region.call("scene_to_sphere", x, z)
+			if XaOH.lotus_at(spl.x, spl.y):
+				return XaOH.LOTUS
 		return pad if pad != "?" else base
 	var Z := zones(x, z, y)
 	var sl := float(Z["sl"])
@@ -1978,6 +3070,9 @@ func _cluster_species(x: float, z: float, y: float, u: float, u2: float) -> Stri
 	var ov := _opal_cluster(x, z, y, u, u2, Z, base)
 	if ov != "?":
 		return ov
+	var ohc := _oh_cluster(x, z, y, u, u2, Z)
+	if ohc != "?":
+		return ohc
 	var alpine := float(Z.get("alpine", 0.0))
 	var subalpine := float(Z.get("subalpine", 0.0))
 	var arid := float(Z.get("arid", 0.0))
@@ -2078,8 +3173,64 @@ static func _xform_3d(arr: PackedFloat32Array, x: float, y: float, z: float, yaw
 	arr.append_array([c, 0.0, sn, x, 0.0, sy, 0.0, y, -sn, 0.0, c, z])
 
 
-func _append_staged_tree(out: Dictionary, sp: String, stage_name: String, d: float,
-		x: float, y: float, z: float, yaw: float, u_var: float, u_sz: float, dist_boost: float) -> bool:
+const EXCL_BIN := 8.0
+const LOW_SKIRT_TREES := [
+	"flamecypress", "topiary", "pitaya", "opuntia", "adenium", "violetplantain",
+	"barrelfrill", "silverscrub", "hivelily", "frostlantern", "windbonsai", "royalmusa", "pagodabell",
+]
+var tree_excl_bins := {}
+
+
+static func _excl_key(bx: int, bz: int) -> int:
+	return ((bx + 65536) << 18) | ((bz + 65536) & 0x3FFFF)
+
+
+static func _tree_excl_radii(sp: String, stage_name: String, sxz: float) -> Vector2:
+	if sp == "flamecypress":
+		var rc := clampf(sxz, 0.45, 1.45)
+		return Vector2(maxf(2.15, 2.80 * rc), maxf(2.55, 3.25 * rc))
+	if sp in LOW_SKIRT_TREES:
+		var rl := clampf(sxz, 0.40, 1.40)
+		return Vector2(maxf(1.45, 2.20 * rl), maxf(1.65, 2.45 * rl))
+	if stage_name in ["seedling", "sapling"]:
+		var rs := clampf(sxz, 0.25, 0.75)
+		return Vector2(clampf(2.10 * rs, 0.85, 1.50), clampf(2.20 * rs, 0.90, 1.60))
+	return Vector2(clampf(1.80 * sxz, 1.15, 2.75), clampf(1.25 * sxz, 0.85, 1.80))
+
+
+static func _excl_blocked(bins: Dictionary, x: float, z: float, r_self: float, is_ug: bool) -> bool:
+	var bx := floori(x / EXCL_BIN)
+	var bz := floori(z / EXCL_BIN)
+	for dz in range(-1, 2):
+		for dx in range(-1, 2):
+			var k := _excl_key(bx + dx, bz + dz)
+			if not bins.has(k):
+				continue
+			var arr: PackedFloat32Array = bins[k]
+			var i := 0
+			while i < arr.size():
+				var ddx := x - arr[i]
+				var ddz := z - arr[i + 1]
+				var r_need := (arr[i + 3] if is_ug else arr[i + 2]) + r_self
+				if ddx * ddx + ddz * ddz < r_need * r_need:
+					return true
+				i += 4
+	return false
+
+
+static func _excl_add(bins: Dictionary, x: float, z: float, r_vs_tree: float, r_vs_ug: float) -> void:
+	var k := _excl_key(floori(x / EXCL_BIN), floori(z / EXCL_BIN))
+	var arr: PackedFloat32Array = bins.get(k, PackedFloat32Array())
+	arr.append_array([x, z, r_vs_tree, r_vs_ug])
+	bins[k] = arr
+
+
+func tree_overlap_at(x: float, z: float, r_pad: float, is_ug := true) -> bool:
+	return _excl_blocked(tree_excl_bins, x, z, r_pad, is_ug)
+
+
+func _append_staged_tree(out: Dictionary, excl_bins: Dictionary, sp: String, stage_name: String, d: float,
+		x: float, y: float, z: float, yaw: float, u_var: float, u_sz: float, dist_boost: float, is_halo_kid := false) -> bool:
 	if not by_species.has(sp):
 		return false
 	var rec: Dictionary = by_species[sp]
@@ -2149,6 +3300,22 @@ func _append_staged_tree(out: Dictionary, sp: String, stage_name: String, d: flo
 		sxz *= ks.x
 		sy *= ks.y
 		sink *= ks.y
+	if SHRUB_VARY.has(sp):
+		# THE SHRUBS' SIZES (the owner, 2026-12-09: "those near-mid bushes need work, or maybe we need more variety in the shrub
+		# size"): the library's four prototypes of a low shrub stood as one dome size across the Oidong table. Each plant takes
+		# its own size from its place (not the stage's draw), wide and skewed small, its spread apart from its height
+		var hs := KRand.cell(SEED + 977, int(round(x * 4.0)), int(round(z * 4.0)))
+		var r := SHRUB_VARY[sp] as Vector2
+		var k := lerpf(r.x, r.y, pow(KRand.unit(hs), 1.6))
+		sy *= k
+		sxz *= k * lerpf(0.8, 1.25, KRand.unit(KRand.mix32(hs + 1)))
+		sink *= k
+	var er := _tree_excl_radii(sp, stage_name, sxz)
+	# Primary 12 m-cell trees only yield on direct trunk/cone collision; halo saplings respect full crown-skirt clearance
+	var check_r := er.x if is_halo_kid else (er.x * 0.42)
+	if _excl_blocked(excl_bins, x, z, check_r, false):
+		return false
+	_excl_add(excl_bins, x, z, er.x if is_halo_kid else (er.x * 0.72), er.y)
 	if not out.has(pkey):
 		out[pkey] = PackedFloat32Array()
 	_xform_3d(out[pkey], x, y - sink, z, yaw, sxz, sy)
@@ -2156,13 +3323,16 @@ func _append_staged_tree(out: Dictionary, sp: String, stage_name: String, d: flo
 
 
 ## Multi-stage lattice across all 5 botanical stages of growth (`seedling`, `sapling`, `juvenile`, `mature`, `veteran`)
-## plus conspecific seed-parent dispersal halos around near-camera mature & veteran elders.
+## plus conspecific seed-parent dispersal halos around near-camera mature & veteran elders, with spatial footprint exclusion
+## so zero saplings, shrubs, or neighboring trees spawn inside flamecypress cones or tree trunks.
 func _compute_staged_lattice(centre: Vector2) -> Dictionary:
 	var out := {}
+	var excl_bins := {}
 	var stg_n := {"seedling": 0, "sapling": 0, "juvenile": 0, "mature": 0, "veteran": 0}
 	var n := {"trees": 0, "clusters": 0, "planted": 0}
 	var opal_tally := {}            # Opal Valley's species placed in this lattice (the audit's: xa_opal.gd)
 	var gh_tally := {}              # God's Hearth's (xa_godshearth.gd)
+	var oh_tally := {}              # Oidong's and the High Rift's (xa_oh.gd)
 
 	# 1. Town/hamlet planted stand-ins
 	for e_v: Variant in planted:
@@ -2185,15 +3355,20 @@ func _compute_staged_lattice(centre: Vector2) -> Dictionary:
 		if keys.is_empty():
 			continue
 		var pkey: String = keys[int(KRand.unit(KRand.mix32(hp + 5)) * keys.size()) % keys.size()]
-		if not out.has(pkey):
-			out[pkey] = PackedFloat32Array()
 		var s := 0.55 + 0.2 * KRand.unit(KRand.mix32(hp + 6))
 		if kind != "flowers":
 			s = clampf(float(e[4]) * (1.1 + 0.25 * KRand.unit(KRand.mix32(hp + 6))) / maxf(float((protos[pkey] as Dictionary)["H"]), 1.0), 0.22, 1.25)
+			var er_p := _tree_excl_radii(sp, "mature", s)
+			_excl_add(excl_bins, x, z, er_p.x, er_p.y)
+		elif _excl_blocked(excl_bins, x, z, 0.55 * s, true):
+			continue
+		if not out.has(pkey):
+			out[pkey] = PackedFloat32Array()
 		_xform(out[pkey], x, float(e[1]) - (0.04 if kind == "flowers" else 0.1), z, TAU * KRand.unit(KRand.mix32(hp + 7)), s)
 		n["planted"] += 1
 
-	# 2. Country & extreme-climate tree lattice across all 5 growth stages + near-eye parent dispersal halos
+	# 2a. Primary country & extreme-climate tree lattice across all 5 growth stages (placed BEFORE dispersal halos!)
+	var halo_parents: Array = []
 	var half := int(TREE_R / TREE_CELL)
 	var ci := int(floor(centre.x / TREE_CELL))
 	var cj := int(floor(centre.y / TREE_CELL))
@@ -2242,40 +3417,55 @@ func _compute_staged_lattice(centre: Vector2) -> Dictionary:
 				# Beyond 220 m sub-meter seedlings would be <1.5 px; draw sub-canopy juveniles, mature canopy & tall veterans
 				stage_name = "juvenile" if u_stg < 0.18 else ("veteran" if u_stg > 0.78 else "mature")
 
-			if _append_staged_tree(out, sp, stage_name, d, x, y, z, yaw, u_var, u_sz, dist_boost):
+			if _append_staged_tree(out, excl_bins, sp, stage_name, d, x, y, z, yaw, u_var, u_sz, dist_boost, false):
 				n["trees"] += 1
 				stg_n[stage_name] = int(stg_n[stage_name]) + 1
 				if XaOpal.TREE_SPECIES.has(sp):
 					opal_tally[sp] = int(opal_tally.get(sp, 0)) + 1
 				elif XaGH.GhHearthFlora.TREE_SPECIES.has(sp):
 					gh_tally[sp] = int(gh_tally.get(sp, 0)) + 1
-
-				# Seed-parent dispersal halo: mature & veteran parents within 90 m recruit 1-2 seedlings/saplings at their feet
+				elif XaOH.OhFlora.WOODY_SPECIES.has(sp):
+					oh_tally[sp] = int(oh_tally.get(sp, 0)) + 1
 				if d <= XHERO_R and stage_name in ["mature", "veteran"]:
-					var p_halo := (0.40 if stage_name == "veteran" else 0.26) * (1.0 - 0.55 * climax_w)
-					var max_kids := 2 if (stage_name == "veteran" and KRand.unit(KRand.mix32(h + 13)) < 0.42) else 1
-					if KRand.unit(KRand.mix32(h + 12)) < p_halo:
-						for ki in max_kids:
-							var hk := KRand.mix32(h + 17 + ki * 23)
-							var r_az := KRand.unit(hk) * TAU
-							var r_dist := lerpf(3.4, 7.8, KRand.unit(KRand.mix32(hk + 1)))
-							var rx := x + cos(r_az) * r_dist
-							var rz := z + sin(r_az) * r_dist
-							if Vector2(rx, rz).length() < CITY_R or _in_house(rx, rz, 0.0):
-								continue
-							if not (ground.call("lake_at", rx, rz) as Dictionary).is_empty():
-								continue
-							var ry := float(ground.call("height_at", rx, rz))
-							if _slope(rx, rz, ry) > 0.62 or float(ground.call("wet_at", rx, rz)) > 0.98:
-								continue
-							var kid_stg := "seedling" if KRand.unit(KRand.mix32(hk + 2)) < 0.58 else "sapling"
-							var rd := Vector2(rx - centre.x, rz - centre.y).length()
-							if _append_staged_tree(out, sp, kid_stg, rd, rx, ry, rz,
-									KRand.unit(KRand.mix32(hk + 3)) * TAU,
-									KRand.unit(KRand.mix32(hk + 4)),
-									KRand.unit(KRand.mix32(hk + 5)), 1.0):
-								n["trees"] += 1
-								stg_n[kid_stg] = int(stg_n[kid_stg]) + 1
+					halo_parents.append([h, sp, stage_name, x, z, climax_w])
+
+	# 2b. Seed-parent dispersal halos: placed AFTER all primary trees so halo saplings never evict primary trees!
+	for hp_v: Variant in halo_parents:
+		var hp_rec: Array = hp_v
+		var h_p := int(hp_rec[0])
+		var sp_p := str(hp_rec[1])
+		var stg_p := str(hp_rec[2])
+		var x_p := float(hp_rec[3])
+		var z_p := float(hp_rec[4])
+		var cw_p := float(hp_rec[5])
+		var p_halo := (0.40 if stg_p == "veteran" else 0.26) * (1.0 - 0.55 * cw_p)
+		var max_kids := 2 if (stg_p == "veteran" and KRand.unit(KRand.mix32(h_p + 13)) < 0.42) else 1
+		if KRand.unit(KRand.mix32(h_p + 12)) < p_halo:
+			for ki in max_kids:
+				var hk := KRand.mix32(h_p + 17 + ki * 23)
+				var base_az := KRand.unit(hk) * TAU
+				var base_dist := lerpf(4.2, 8.2, KRand.unit(KRand.mix32(hk + 1)))
+				var kid_stg := "seedling" if KRand.unit(KRand.mix32(hk + 2)) < 0.58 else "sapling"
+				for attempt in 3:
+					var r_az := base_az + float(attempt) * 2.399963
+					var r_dist := base_dist + float(attempt) * 0.75
+					var rx := x_p + cos(r_az) * r_dist
+					var rz := z_p + sin(r_az) * r_dist
+					if Vector2(rx, rz).length() < CITY_R or _in_house(rx, rz, 0.0):
+						continue
+					if not (ground.call("lake_at", rx, rz) as Dictionary).is_empty():
+						continue
+					var ry := float(ground.call("height_at", rx, rz))
+					if _slope(rx, rz, ry) > 0.62 or float(ground.call("wet_at", rx, rz)) > 0.98:
+						continue
+					var rd := Vector2(rx - centre.x, rz - centre.y).length()
+					if _append_staged_tree(out, excl_bins, sp_p, kid_stg, rd, rx, ry, rz,
+							KRand.unit(KRand.mix32(hk + 3)) * TAU,
+							KRand.unit(KRand.mix32(hk + 4)),
+							KRand.unit(KRand.mix32(hk + 5)), 1.0, true):
+						n["trees"] += 1
+						stg_n[kid_stg] = int(stg_n[kid_stg]) + 1
+						break
 
 	# 3. Ground clusters across young sprout tufts (0.48..0.72), establishing clumps (0.80..1.08), and mature colonies (1.12..1.42)
 	half = int(UG_R / UG_CELL)
@@ -2295,21 +3485,26 @@ func _compute_staged_lattice(centre: Vector2) -> Dictionary:
 			var keys: Array = by_species[sp]["ug"]
 			if keys.is_empty():
 				continue
-			var pkey: String = keys[int(KRand.unit(KRand.mix32(h + 5)) * keys.size()) % keys.size()]
-			if not out.has(pkey):
-				out[pkey] = PackedFloat32Array()
 			var u_cg := KRand.unit(KRand.mix32(h + 6))
 			var sc_c := lerpf(0.48, 0.74, u_cg / 0.28) if u_cg < 0.28 else (lerpf(0.78, 1.10, (u_cg - 0.28) / 0.46) if u_cg < 0.74 else lerpf(1.12, 1.42, (u_cg - 0.74) / 0.26))
 			# the Opal stations' floor species keep their pages' own size (their instances' median scale), a narrower spread
 			if (by_species[sp] as Dictionary).has("ug_scale"):
 				sc_c = float(by_species[sp]["ug_scale"]) * lerpf(0.8, 1.2, u_cg)
+			var r_ug_pad := 0.45 * sc_c if sp == "xa_boulder" else (0.72 * sc_c)
+			if _excl_blocked(excl_bins, x, z, r_ug_pad, true):
+				continue
+			var pkey: String = keys[int(KRand.unit(KRand.mix32(h + 5)) * keys.size()) % keys.size()]
+			if not out.has(pkey):
+				out[pkey] = PackedFloat32Array()
 			if sp.begins_with("op") or sp.begins_with("ov_"):
 				opal_tally[sp] = int(opal_tally.get(sp, 0)) + 1
 			elif sp.begins_with("gh_"):
 				gh_tally[sp] = int(gh_tally.get(sp, 0)) + 1
+			elif XaOH.OhFlora.UNDERSTORY_SPECIES.has(sp):
+				oh_tally[sp] = int(oh_tally.get(sp, 0)) + 1
 			_xform(out[pkey], x, _cluster_y(sp, x, z, y), z, TAU * KRand.unit(KRand.mix32(h + 7)), sc_c)
 			n["clusters"] += 1
-	return {"centre": centre, "pools": out, "n": n, "stages": stg_n, "opal": opal_tally, "gh": gh_tally}
+	return {"centre": centre, "pools": out, "n": n, "stages": stg_n, "opal": opal_tally, "gh": gh_tally, "oh": oh_tally, "excl_bins": excl_bins}
 
 
 ## the Vale's lattice, then (still on the worker) each prototype's buffer split by tile: R["tiles"], tkey -> [pkey, buffer, box]
@@ -2369,6 +3564,7 @@ func _compute(centre: Vector2) -> Dictionary:
 
 
 func _apply(R: Dictionary) -> void:
+	tree_excl_bins = R.get("excl_bins", {})
 	if UNTILED:
 		super._apply(R)
 		return
@@ -2413,10 +3609,24 @@ func _apply(R: Dictionary) -> void:
 		counts["stages"] = R["stages"]
 	counts["opal"] = R.get("opal", {})
 	counts["gh"] = R.get("gh", {})
+	counts["oh"] = R.get("oh", {})
 	ready_once = true
 
 
+## the main thread's time in this node's _process last frame, and in its parts (the perf gate reads it after a jump)
+var process_us := {}
+
+
 func _process(_dt: float) -> void:
+	var t0 := Time.get_ticks_usec()
+	_process_parts()
+	if has_meta("perf_stall_us"):   # the perf gate's negative only (tests/xanadu_open_perf.gd --flora-stall-test)
+		while Time.get_ticks_usec() - t0 < int(get_meta("perf_stall_us")):
+			pass
+	process_us["all"] = Time.get_ticks_usec() - t0
+
+
+func _process_parts() -> void:
 	if _lib_task != -1:
 		if WorkerThreadPool.is_task_completed(_lib_task):
 			_adopt_lib()
@@ -2427,6 +3637,8 @@ func _process(_dt: float) -> void:
 			_task = -1
 			_apply(_res)
 		return
+	if _oh_task != -1 and WorkerThreadPool.is_task_completed(_oh_task):
+		_merge_oh()
 	if cam == null or region == null or not lib_ok:
 		return
 	var c := _eye()
@@ -2434,7 +3646,29 @@ func _process(_dt: float) -> void:
 		_request(c)
 
 
+## Oidong's and the High Rift's library, built on its worker, joins the placer's: only here, with no lattice in flight (a
+## lattice reads protos and by_species on its worker), and the lattice asked for again so it draws them
+func _merge_oh() -> void:
+	WorkerThreadPool.wait_for_task_completion(_oh_task)
+	_oh_task = -1
+	if _oh_lib.is_empty():
+		return
+	var t0 := Time.get_ticks_usec()
+	protos.merge(_oh_lib["protos"] as Dictionary, true)
+	by_species.merge(_oh_lib["by_species"] as Dictionary, true)
+	var st: Dictionary = _oh_lib["stats"]
+	st["merge_us"] = Time.get_ticks_usec() - t0
+	st["worker"] = true
+	_oh_lib = {}
+	oh_stats = st
+	_centre = Vector2(INF, INF)
+	print("xa_flora: Oidong & High Rift: %d prototypes (%d species in %d stages, %d vertices) in %d ms on a worker, merged in %d us" % [st["protos"], st["species"], st["stages"], st["vertices"], st["ms"], st["merge_us"]])
+
+
 func _exit_tree() -> void:
+	if _oh_task != -1:
+		WorkerThreadPool.wait_for_task_completion(_oh_task)
+		_oh_task = -1
 	if _dream_air != null and is_instance_valid(_dream_air):
 		_dream_air.queue_free()
 		_dream_air = null

@@ -1,0 +1,55 @@
+{
+  "biome": "savage-hyperjungle",
+  "station": "flooded-varzea",
+  "page": "biomes/hyperjungle/dist/hyperjungle-lake.html",
+  "box": [
+    -800,
+    -376,
+    -240,
+    184
+  ],
+  "hero_view": {
+    "name": "The v\u00e1rzea",
+    "pos": [
+      -640,
+      7,
+      -120
+    ],
+    "target": [
+      -330,
+      14,
+      -60
+    ],
+    "agl": 4.15,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The v\u00e1rzea",
+      "pos": [
+        -640,
+        7,
+        -120
+      ],
+      "target": [
+        -330,
+        14,
+        -60
+      ],
+      "agl": 4.15,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 93,
+    "instances": 21839,
+    "buckets": 15,
+    "triangles": 93557,
+    "materials": 49,
+    "textures": 33,
+    "records": 64,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

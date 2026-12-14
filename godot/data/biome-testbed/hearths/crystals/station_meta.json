@@ -1,0 +1,116 @@
+{
+  "biome": "hearths",
+  "station": "crystals",
+  "page": "biomes/hearths/dist/hearths-crystals.html",
+  "box": [
+    -704,
+    -520,
+    -384,
+    -200
+  ],
+  "hero_view": {
+    "name": "The Cave of Crystals",
+    "pos": [
+      -528.01,
+      -37.86,
+      -328.1
+    ],
+    "target": [
+      -508.65,
+      -33.06,
+      -383.11
+    ],
+    "agl": 1.8,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The Cave of Crystals",
+      "pos": [
+        -528.01,
+        -37.86,
+        -328.1
+      ],
+      "target": [
+        -508.65,
+        -33.06,
+        -383.11
+      ],
+      "agl": 2.61,
+      "wet": false
+    },
+    {
+      "name": "Among the beams",
+      "pos": [
+        -500.82,
+        -38.36,
+        -363.18
+      ],
+      "target": [
+        -523.46,
+        -31.06,
+        -371.15
+      ],
+      "agl": 8.11,
+      "wet": false
+    },
+    {
+      "name": "The feeder well (55 degC water below)",
+      "pos": [
+        -509.98,
+        -37.46,
+        -367.33
+      ],
+      "target": [
+        -514.03,
+        -69,
+        -367.83
+      ],
+      "agl": 9.01,
+      "wet": false
+    },
+    {
+      "name": "Daylight down the vent",
+      "pos": [
+        -488.49,
+        -38.26,
+        -372.78
+      ],
+      "target": [
+        -497.49,
+        -3.65,
+        -379.78
+      ],
+      "agl": 1.74,
+      "wet": false
+    },
+    {
+      "name": "The hold's hall (reserved, empty)",
+      "pos": [
+        -527.79,
+        -38.85,
+        -327.8
+      ],
+      "target": [
+        -545.47,
+        -36.55,
+        -279.97
+      ],
+      "agl": 1.62,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 0,
+    "instances": 0,
+    "buckets": 39,
+    "triangles": 488271,
+    "materials": 55,
+    "textures": 0,
+    "records": 82,
+    "errors": 0,
+    "hazards": 44
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

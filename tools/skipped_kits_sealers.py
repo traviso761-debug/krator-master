@@ -1457,9 +1457,11 @@ def _seal_xanadu_settlement(spec):
         fmap['20-core-ruins.js'] = os.path.join(ROOT, 'core', 'ruins', '20-core-ruins.js')
         fmap['80f-xa-fort-data.js'] = kxa.path('80f-xa-fort-data.js')
         fmap['80g-xa-fort.js'] = kxa.path('80g-xa-fort.js')
-    if spec.get('needs_hollow_citadel'):
+    if spec.get('needs_hollow_citadel') or spec.get('needs_hollow_xak'):
         for fn in kxa.HOLLOW_VERN:
             fmap[fn] = os.path.join(ROOT, 'kits', 'iziz-vernacular', 'src', fn)
+    if spec.get('needs_hollow_xak'):
+        fmap['89zz-xak-hollow.js'] = os.path.join(xdir, 'extra', '89yh-xak-hollow.js')
 
     for rel_f in spec.get('extra_files', ()):
         full_p = os.path.join(ROOT, *rel_f.split('/'))
@@ -1488,6 +1490,12 @@ def _seal_xanadu_settlement(spec):
             body_chunks.append('var KRUBBLE = XAK_WIN.KRUBBLE;' + NL)
         elif bn == '20-core-ruins.js':
             body_chunks.append('var KRUINS = XAK_WIN.KRUINS;' + NL)
+        elif bn == '80g-xa-fort.js' and spec.get('needs_hollow_xak'):
+            body_chunks.append(
+                'if (typeof xfIxHost === "function" && typeof XF_PLANS !== "undefined" && XF_PLANS.watch) {'
+                ' xfIxHost("xa_fort_beacon", Object.assign({}, XF_PLANS.watch, { buildings: XF_PLANS.watch.buildings.filter(function (b) { return b.kind !== "keep"; }) }), "Beacon fort");'
+                '}' + NL
+            )
 
     kfilter = spec['key_filter']
     pack_key = spec.get('pack', 'xanadu')
@@ -1523,7 +1531,7 @@ def _seal_xanadu_settlement(spec):
         IIFE_OPEN + WINDOW_PROXY_HEAD + kmat_pre + xak_closure +
         'var _KF = new RegExp(%s);' % json.dumps(kfilter) + NL +
         'function _xsDims() { var raw = _XAK.dims(), out = {}; Object.keys(raw).forEach(function (k) { if (_KF.test(k)) out[k] = raw[k]; }); return out; }' + NL +
-        'function _xsProto(k, v, o) { if (!_KF.test(k)) return null; return _XAK.proto(k, v | 0, o); }' + NL +
+        'function _xsProto(k, v, o) { if (!_KF.test(k)) return null; return _XAK.proto(k, v | 0, Object.assign({ carved: true }, o || {})); }' + NL +
         _register_tail_ex(kit_id, '{ id: %s, name: %s, culture: %s, lineage: "xanadu", pack: %s, dims: _xsDims, proto: _xsProto, bind: _XAK.bind, trades: %s, errors: _XAK.errors || [] }' % (
             json.dumps(kit_id), json.dumps(spec['name']), json.dumps(spec['culture']), json.dumps(pack_key), json.dumps(trades, sort_keys=True))) +
         IIFE_CLOSE
@@ -2271,6 +2279,8 @@ NEW_KITS = [
         'sealer': 'xanadu_settlement',
         'pack': 'flashing-eye',
         'needs_qiblai': True,
+        'needs_hollow_xak': True,
+        'interior_sets': ['qiblai', 'xanadu-orders'],
         'extra_files': (
             'settlements/flashing-eye/src/89q0w-fe-mats.js',
             'settlements/flashing-eye/src/89qe-fe-roofs.js',
@@ -2289,6 +2299,8 @@ NEW_KITS = [
         'sealer': 'xanadu_settlement',
         'pack': 'qiblai',
         'needs_qiblai': True,
+        'needs_hollow_xak': True,
+        'interior_sets': ['qiblai', 'xanadu-orders'],
         'extra_files': (
             'settlements/azure-dream/src/89qa-ad-hall.js',
             'settlements/azure-dream/src/89qb-ad-wharf.js',
@@ -2339,9 +2351,12 @@ NEW_KITS = [
         'lineage': 'xanadu',
         'sealer': 'xanadu_settlement',
         'pack': 'xanadu',
+        'needs_hollow_xak': True,
+        'interior_sets': ['xanadu'],
         'extra_files': (
             'settlements/thalaba/src/89t0-tb-matlib.js',
             'settlements/thalaba/src/89t1-tb-pieces.js',
+            'settlements/thalaba/src/89t2-tb-interiors.js',
         ),
         'key_filter': r'^tb_',
         'defaultDoorH': 2.5,
@@ -2492,7 +2507,8 @@ NEW_KITS = [
         'pack': 'xanadu',
         'needs_forts': True,
         'needs_hollow_citadel': True,
-        'interior_sets': ['xanadu-citadel'],
+        'needs_hollow_xak': True,
+        'interior_sets': ['xanadu', 'xanadu-citadel'],
         'extra_files': (
             'kits/xanadu/src/78l-xa-moorish-data.js',
             'kits/xanadu/src/78m-xa-moorish.js',

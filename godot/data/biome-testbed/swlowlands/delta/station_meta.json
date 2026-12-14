@@ -1,0 +1,55 @@
+{
+  "biome": "swlowlands",
+  "station": "delta",
+  "page": "biomes/swlowlands/dist/swlowlands-delta.html",
+  "box": [
+    -72,
+    -296,
+    408,
+    184
+  ],
+  "hero_view": {
+    "name": "A cataract",
+    "pos": [
+      213.05,
+      54.64,
+      -43.35
+    ],
+    "target": [
+      103.75,
+      29.68,
+      -75.46
+    ],
+    "agl": 14,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "A cataract",
+      "pos": [
+        213.05,
+        54.64,
+        -43.35
+      ],
+      "target": [
+        103.75,
+        29.68,
+        -75.46
+      ],
+      "agl": 14,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 118,
+    "instances": 15700,
+    "buckets": 18,
+    "triangles": 59487,
+    "materials": 70,
+    "textures": 59,
+    "records": 89,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

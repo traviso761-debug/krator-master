@@ -129,7 +129,9 @@ for (const [w, opt] of [['poor', { frame: 'hut' }], ['poor', { frame: 'rowend' }
   ['middle', { frame: 'rowend' }], ['middle', { frame: 'arcade' }], ['middle', { frame: 'ghat' }], ['rich', { frame: 'terrace' }],
   ['poor', { small: true }], ['middle', { mix: { frame: { terrace: 2, arcade: 1 }, part: { badgir: 5 } } }]]) run(w, opt, NO);
 for (const w of ['poor', 'middle', 'rich']) for (const t of Object.keys(X.TRADES)) run(w, { trade: t }, Math.max(20, Math.round(N / 40)));
+for (const w of ['poor', 'middle', 'rich']) for (const d of ['cellar', 'one', 'one-tall', 'two', 'two-tall']) run(w, { drop: d }, Math.max(20, Math.round(N / 40)));
 run('poor', { small: true, trade: 'farmer' }, NO);
+run('poor', { small: true, drop: 'two' }, Math.max(20, Math.round(N / 40)));
 
 /* negatives: a fault and its fix */
 const H0 = X.house({ wealth: 'middle', seed: 17, id: 'neg' }), it0 = H0.interior;

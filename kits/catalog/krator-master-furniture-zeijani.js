@@ -574,10 +574,24 @@ FURN({
   w: 0.4, d: 0.16, h: 0.32, variants: 1,
   build: function (F) {
     [[-0.13, 0.24], [0, 0.32], [0.13, 0.22]].forEach(function (p, i) {
-      const c = F.pick(['tuff', 'tuffRose', 'basalt']);
-      F.frustum(p[0], 0, 0, 0.045, 0.03, p[1] * 0.7, 0, c, 'stone', 6);
-      F.ball(p[0], p[1] * 0.78, 0, 0.035, c, 'stone');
-      F.box(p[0], p[1] * 0.85, 0, 0.07, 0.04, 0.02, 0, F.col(['ochre', 'alecap', 'turquoise'][i]), 'cloth');
+      const c = F.pick(['tuff', 'tuffRose', 'basalt']), cD = F.shade(c, -0.10);
+      const cloth = F.col(['ochre', 'alecap', 'turquoise'][i]), h = p[1];
+      /* carved waisted kachina torso & rounded mask head */
+      F.lathe(p[0], 0, 0, [
+        [0, 0], [0.046, 0], [0.040, h * 0.25], [0.032, h * 0.44], [0.044, h * 0.62], [0.024, h * 0.70], [0, h * 0.70]
+      ], 0, c, 'stone', { nu: 12 });
+      F.lathe(p[0], h * 0.67, 0, [
+        [0, 0], [0.026, h * 0.02], [0.035, h * 0.09], [0.030, h * 0.17], [0, h * 0.19]
+      ], 0, c, 'stone', { nu: 12 });
+      /* woven cloth collar sash & folded carved arms */
+      F.lathe(p[0], h * 0.42, 0, [[0, 0], [0.036, 0], [0.038, h * 0.07], [0, h * 0.07]], 0, cloth, 'cloth', { nu: 12 });
+      for (const sx of [-1, 1]) {
+        F.tube([[p[0] + sx * 0.042, h * 0.58, 0.004], [p[0] + sx * 0.038, h * 0.47, 0.026], [p[0] + sx * 0.014, h * 0.45, 0.034]], 0.011, cD, 'stone', { seg: 6 });
+      }
+      /* stepped cloud-terrace tableta crown */
+      F.box(p[0], h * 0.84, 0, 0.080, h * 0.06, 0.016, 0, cloth, 'cloth');
+      F.box(p[0], h * 0.90, 0, 0.052, h * 0.055, 0.016, 0, cloth, 'cloth');
+      F.box(p[0], h * 0.955, 0, 0.026, h * 0.045, 0.016, 0, cloth, 'cloth');
     });
   }
 });

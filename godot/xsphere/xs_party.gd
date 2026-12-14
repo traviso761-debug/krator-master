@@ -153,6 +153,20 @@ func _say(t: String) -> void:
 	log.append(t)
 	if log.size() > 16:
 		log.pop_front()
+	if party != null and t != "":
+		var spoke := false
+		var mems: Variant = party.get("members")
+		if mems is Array:
+			for m_v: Variant in (mems as Array):
+				var mn := m_v as Node3D
+				if mn != null and is_instance_valid(mn):
+					var wname: String = str(mn.get("who")).strip_edges()
+					if wname != "" and t.begins_with(wname + " ") and mn.has_method("say"):
+						mn.call("say", t)
+						spoke = true
+						break
+		if not spoke and party.has_method("say_leader") and not t.begins_with("The party "):
+			party.call("say_leader", t)
 	if hud != null and party != null:
 		hud.call("say", t)
 	said.emit(t)

@@ -84,6 +84,12 @@ if os.path.isdir(_own_src):
 for f in os.listdir(_sd):
     if re.match(r'\d',f): PATH[f]=os.path.join(_sd,f)
 for f,pth in SJ.get('core',{}).items(): PATH.setdefault(f,J(pth))
+# the shared field base attaches KSHADOW in its own 88 and drops 85, so the geyser kit's 89zz (guarded on 85's SHADOW_WANT)
+# never runs here: leave it off the page (check_assembly read its second window._shadow as a clash, 2026-12-12)
+_b88=os.path.join(_bd,'88-host-build.js')
+if os.path.exists(_b88):
+    with open(_b88,encoding='utf-8') as _fh:
+        if 'KSHADOW.attach' in _fh.read(): PATH.pop('89zz-host-shadow.js',None)
 # core/terrain (the geyser kit's list): 35 + 35b KSTRATA's lamina column (the sinter's couplets), 43 KGROUND, 44 KFAR, 45 KHORIZON. The station adds
 # 47 KTHERM (the Hearths' heat) by its station.json
 CORE_TERRAIN=['35-core-strata.js','35b-core-lamina.js','43-core-ground.js','44-core-farfield.js','45-core-horizon.js']
@@ -92,7 +98,7 @@ for f in ['44-core-farfield-draw.js','45-core-horizon-shade.js']: PATH.setdefaul
 PATH.setdefault('35c-core-lamina-shade.js',J('core','terrain','host','35b-core-lamina-shade.js'))   # keyed 35c: it needs 35b, which sorts after its own name
 # the biome core from core/biome (core/README.md): the geyser kit's list. 33 the fungoid parts (the hearth trees' feet and stalks), 35 the motion modes
 # (the fans' breath), 37 the one clock core/hazard runs on; the station adds 39 the lean (the stalks bow to the sun)
-CORE_BIOME=['10-core-head.js','20-core-kit.js','30-core-foliage.js','31j-core-joint.js','32-core-variants.js','33-core-fungoid.js','34-core-impostor.js','35-core-anim.js',
+CORE_BIOME=['10-core-head.js','20-core-kit.js','30-core-foliage.js','31b-core-leafset.js','31j-core-joint.js','32-core-variants.js','33-core-fungoid.js','34-core-impostor.js','35-core-anim.js',
  '36-core-walker.js','37-core-traps.js','40-core-place.js','41-core-env.js','42-core-export.js','43-core-export-host.js','44-core-stage.js']
 # the geyser kit's globals (TAU, clamp, smooth, fbm...) live in the hyperjungle's 41; no jungle here, only its globals (the geyser stations' "nojungle")
 PATH['41-hyperjungle-globals.js']=J('biomes','hyperjungle','src','41-hyperjungle-globals.js')

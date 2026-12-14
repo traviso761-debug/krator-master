@@ -1,7 +1,7 @@
 # Biome Kits — Individualized Survey for the Stage 8 All-Builds Rebuild
 
 **Branch:** `claude/vertical-stack`  
-**Companion Docs:** `GRAPHICS-TERRAIN-PROPOSAL.md` (§3–7, §11, §12c–12d), `TODO.md` (*"Ride along with the next all-builds rebuild"*), `KIT-REBUILD-SURVEY.md`, `STAGE-3-4-REPORT.md`, `STAGE-5-REPORT.md`, `STAGE-6-7-REPORT.md`  
+**Companion Docs:** `GRAPHICS-TERRAIN-PROPOSAL.md` (§3–7, §11, §12c–12d), `TODO.md` (*"Ride along with the next all-builds rebuild"*), `KIT-REBUILD-SURVEY.md`, `STAGE-3-4-REPORT.md`, `STAGE-5-REPORT.md`, `docs/archive/STAGE-6-7-REPORT.md`  
 **Scope:** All **64** directories under `biomes/`: **48** active/built biome folders (`47` standalone/station page builds producing **196** `dist/*.html` pages + **1** headless companion flora sub-kit `biomes/gills`) and **16** unbuilt `PLAN.md` biome folders.
 
 ---
@@ -325,7 +325,7 @@
 
 ### 7.1 `biomes/ancientsvalley` *(3 stations, 44 fragments, 10 own materials / 2 cards + `kits/ancients` & `kits/metropolis`, `.tex` split: `4.85–5.07 MB` HTML + `25.7 MB` sidecars)*
 - **Build Commands:** `build.py` + `--station terraces|yards` (`BUDGETS.json`: `20M` tris, `1,200` calls on main & `yards`).
-- **Stage 6 Already Completed on `claude/vertical-stack` (`8a4d69ff`, `STAGE-6-7-REPORT.md`):**
+- **Stage 6 Already Completed on `claude/vertical-stack` (`8a4d69ff`, `docs/archive/STAGE-6-7-REPORT.md`):**
   - Landed `A0.1`–`A0.5` (`KDRAWN` plant-on-mesh `plant_err = 0.000 m`, indexed items/foliage/shells saving `-500.7 MB` VRAM down to `1,111.5 MB`, `12 <= 16` samplers) and `A2.1`–`A2.5` (hourly sky-lit tower impostor atlas + lowland `BIO.bakeImpostors`, `S1`/`S2` valley-wall penumbrae, `M4` roof/ledge humus, creeper stem contact AO, feral backlit foliage).
 - **Stage 8 Rebuild Role:** Rebuild after `kits/ancients`, `kits/metropolis`, `kits/ancient-transit`, `kits/ancients-interiors`, and `kits/mechs`, then re-verify `tools/route_harness.py --route ancientsvalley` (`71/71` `test-av.js`, `40/40` `hostChecks`, `44/44` `hostNegatives`).
 

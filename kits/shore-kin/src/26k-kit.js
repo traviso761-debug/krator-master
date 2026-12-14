@@ -1,6 +1,6 @@
 // ================================================================= THE KIT: identity, Arch material limits, rigging math & palette ([G data])
 // Shore-Kin Vernacular Architectural Kit (Arcoforte Phase P3c, §2.2b):
-//   Mixed Fleet-born (cFlit-qBon) + Rian (Ria Sound) + Eternian + Hueru-Kuran client villages & harbour crews in the Arch
+//   Mixed Fleet-born (!Flit-!Bon) + Rian (Ria Sound) + Eternian + Hueru-Kuran client villages & harbour crews in the Arch
 //   hinterland around Arcoforte. Strictly constrained to Arch local & sea-derived materials (ZERO Crookshore nephrite/jade,
 //   ZERO red cypress):
 //     - Rian strand: arched laterite cuirasse & pillow-basalt flood socles, mangrove boardwalks & drying decks, 2-to-3 tier

@@ -1,0 +1,116 @@
+{
+  "biome": "twins",
+  "station": "route-b-mud-kettle",
+  "page": "biomes/twins/dist/twins-brazier.html",
+  "box": [
+    -36,
+    -44,
+    484,
+    476
+  ],
+  "hero_view": {
+    "name": "Fissure Vent NW from the oasis",
+    "pos": [
+      229.9,
+      4680.82,
+      226.16
+    ],
+    "target": [
+      -18000,
+      5152.97,
+      -14000
+    ],
+    "agl": 2,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The Chatterer (a spouter)",
+      "pos": [
+        119.06,
+        4679.16,
+        101.12
+      ],
+      "target": [
+        122.8,
+        4680.47,
+        86.35
+      ],
+      "agl": 1.8,
+      "wet": false
+    },
+    {
+      "name": "The Horn-Spout's cone",
+      "pos": [
+        -23.5,
+        4678.07,
+        -10.42
+      ],
+      "target": [
+        -13.78,
+        4679.3,
+        -23.13
+      ],
+      "agl": 1.8,
+      "wet": false
+    },
+    {
+      "name": "The mud pots",
+      "pos": [
+        208.87,
+        4680.3,
+        228.96
+      ],
+      "target": [
+        218.31,
+        4678.17,
+        224.85
+      ],
+      "agl": 1.8,
+      "wet": false
+    },
+    {
+      "name": "The Shrine of the Split Horn",
+      "pos": [
+        60.89,
+        4678.32,
+        -30.23
+      ],
+      "target": [
+        66.35,
+        4678.68,
+        -37.38
+      ],
+      "agl": 1.7,
+      "wet": false
+    },
+    {
+      "name": "Fissure Vent NW from the oasis",
+      "pos": [
+        229.9,
+        4680.82,
+        226.16
+      ],
+      "target": [
+        -18000,
+        5152.97,
+        -14000
+      ],
+      "agl": 2,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 67,
+    "instances": 42287,
+    "buckets": 3,
+    "triangles": 864,
+    "materials": 26,
+    "textures": 7,
+    "records": 145,
+    "errors": 0,
+    "hazards": 10
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

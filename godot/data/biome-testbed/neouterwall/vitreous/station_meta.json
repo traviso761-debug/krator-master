@@ -1,0 +1,60 @@
+{
+  "biome": "neouterwall",
+  "station": "vitreous",
+  "source": "biomes/neouterwall/PLAN.md + region/station-*.json (Godot-native Glass-Skarn Bastion & subterranean Marble Hall)",
+  "synthetic": "neow_vitreous",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Vitreous Hollow Tarn, 7-Tread White Silica Sinter Stair, Springs & N25E Dike Islets",
+    "pos": [
+      76.0,
+      2962.1,
+      74.0
+    ],
+    "target": [
+      -12.0,
+      2952.5,
+      -24.0
+    ],
+    "agl": 6.4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Vitreous Hollow Tarn, 7-Tread White Silica Sinter Stair, Springs & N25E Dike Islets",
+      "pos": [
+        76.0,
+        2962.1,
+        74.0
+      ],
+      "target": [
+        -12.0,
+        2952.5,
+        -24.0
+      ],
+      "agl": 6.4,
+      "wet": false
+    },
+    {
+      "name": "Hounds' Road (NE3) Coyote Halfway Stage Post, Runner Station & Milestones",
+      "pos": [
+        -42.0,
+        2969.7,
+        114.0
+      ],
+      "target": [
+        -82.0,
+        2960.8,
+        74.0
+      ],
+      "agl": 6.4,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

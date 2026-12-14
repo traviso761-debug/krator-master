@@ -1,0 +1,56 @@
+{
+  "biome": "godthrone",
+  "station": "gills-ladder",
+  "page": "biomes/godthrone/dist/godthrone-gills-ladder.html",
+  "box": [
+    -1192,
+    1592,
+    -472,
+    2312
+  ],
+  "hero_view": {
+    "name": "The ice towers",
+    "pos": [
+      -821.57,
+      8279.35,
+      1966.65
+    ],
+    "target": [
+      -851.57,
+      8297.8,
+      1942.65
+    ],
+    "agl": 18.97,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The ice towers",
+      "pos": [
+        -821.57,
+        8279.35,
+        1966.65
+      ],
+      "target": [
+        -851.57,
+        8297.8,
+        1942.65
+      ],
+      "agl": 18.98,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 7,
+    "instances": 1836,
+    "buckets": 8,
+    "triangles": 52288,
+    "materials": 92,
+    "textures": 1,
+    "records": 60,
+    "errors": 0,
+    "hazards": 2
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

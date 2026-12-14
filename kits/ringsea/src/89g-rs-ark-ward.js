@@ -1,5 +1,5 @@
-// ---------------------------------------------------------------- vessel: cFlīt-qBōn Coupled 3-Hull Chained Ark-Ward
-// Shows how the cFlīt-qBōn live moored together over 80-150 m fault trenches: three modular twin-hulled catamarans
+// ---------------------------------------------------------------- vessel: !Flīt-!Bōn Coupled 3-Hull Chained Ark-Ward
+// Shows how the !Flīt-!Bōn live moored together over 80-150 m fault trenches: three modular twin-hulled catamarans
 // (central command & moon-pool ark + starboard dwelling/drying catamaran + port boatwright/net-loft catamaran, six hulls
 // in all) coupled side-by-side via sawn green-nephrite ball-and-socket hinge-bridges into a continuous walkable floating
 // village street, anchored at the bow by a cyclopean alternating Paktong-link and carved-nephrite-ring trench chain.
@@ -254,6 +254,6 @@ function buildRsArkChainedWard(){reseed(74500);
  }
  rsBake(B,V.group,'arkChainedWard');V.deckY=yD;return V;
 }
-RS_VESSEL({key:'arkChainedWard',name:'cFlīt-qBōn Coupled 3-Hull Chained Ark-Ward',culture:'cflit-qbon',L:40,B:32,H:20,
+RS_VESSEL({key:'arkChainedWard',name:'!Flīt-!Bōn Coupled 3-Hull Chained Ark-Ward',culture:'cflit-qbon',L:40,B:32,H:20,
  tags:{type:['floating village','ark-ward','catamaran formation','dwelling'],propulsion:['sail','sweeps'],hull:'catamaran',wealth:'state',crew:110,role:'coupled three-catamaran pelagic village ward moored over 80-150 m fault trenches'},
  blurb:'Three modular twin-hulled catamarans coupled side-by-side via sawn green-nephrite ball-and-socket hinge-bridges into a floating village street, moored by a cyclopean Paktong and nephrite-ring trench chain.',build:buildRsArkChainedWard});

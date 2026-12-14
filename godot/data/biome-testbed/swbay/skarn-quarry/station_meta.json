@@ -1,0 +1,85 @@
+{
+  "biome": "swbay",
+  "station": "skarn-quarry",
+  "page": "biomes/swbay/dist/swbay-skarn.html",
+  "box": [
+    -688,
+    -928,
+    -128,
+    -368
+  ],
+  "hero_view": {
+    "name": "Cut blocks on the raised bench",
+    "pos": [
+      -376.77,
+      295.51,
+      -631.26
+    ],
+    "target": [
+      -445.14,
+      303.4,
+      -665.19
+    ],
+    "agl": 38.66,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Cut blocks on the raised bench",
+      "pos": [
+        -376.77,
+        295.51,
+        -631.26
+      ],
+      "target": [
+        -445.14,
+        303.4,
+        -665.19
+      ],
+      "agl": 38.65,
+      "wet": false
+    },
+    {
+      "name": "The crown and its baobabs",
+      "pos": [
+        -623.23,
+        354.76,
+        -506.74
+      ],
+      "target": [
+        -561.73,
+        361.05,
+        -710.25
+      ],
+      "agl": 4,
+      "wet": false
+    },
+    {
+      "name": "Monkey puzzles on the treads",
+      "pos": [
+        -254.33,
+        295.39,
+        -784.42
+      ],
+      "target": [
+        -499.2,
+        427.6,
+        -666.79
+      ],
+      "agl": 40,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 53,
+    "instances": 9122,
+    "buckets": 10,
+    "triangles": 25284,
+    "materials": 47,
+    "textures": 37,
+    "records": 71,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

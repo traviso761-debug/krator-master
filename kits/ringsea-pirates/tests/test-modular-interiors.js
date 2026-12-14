@@ -26,12 +26,12 @@ for(const py of ['python','python3']){
  try{
   ixJs=cp.execFileSync(py,[
    '-c',
-   'import sys; sys.path.insert(0, sys.argv[1]); import kit_bundle; sys.stdout.buffer.write(kit_bundle.bundle(["noahs-regret","islanders","marr"]).encode("utf-8"))',
+   'import sys; sys.path.insert(0, sys.argv[1]); import kit_bundle; sys.stdout.buffer.write(kit_bundle.bundle(["noahs-regret","hookfleet","islanders","marr"]).encode("utf-8"))',
    path.join(ROOT,'kits','interiors')
   ],{encoding:'utf8',maxBuffer:64<<20,stdio:['ignore','pipe','inherit']});
   furnJs=cp.execFileSync(py,[
    '-c',
-   'import sys; sys.path.insert(0, sys.argv[1]); import furniture_bundle; sys.stdout.buffer.write(furniture_bundle.bundle(["pirates","islander","hykkousoi","iziz","post-apoc","scrap","generic","generic-goods","jobs","arms"], tex=False, harvested=True).encode("utf-8"))',
+   'import sys; sys.path.insert(0, sys.argv[1]); import furniture_bundle; sys.stdout.buffer.write(furniture_bundle.bundle(["pirates","hookfleet","islander","hykkousoi","iziz","post-apoc","scrap","generic","generic-goods","jobs","arms"], tex=False, harvested=True).encode("utf-8"))',
    path.join(ROOT,'kits','catalog')
   ],{encoding:'utf8',maxBuffer:64<<20,stdio:['ignore','pipe','inherit']});
   break;
@@ -43,6 +43,7 @@ global.THREE=require(path.join(ROOT,'kits','catalog','three.min.js'));
 (0,eval)(ixJs+';global.KratorInteriors=KratorInteriors;');
 (0,eval)(furnJs+';global.KratorFurniture=KratorFurniture;');
 global.KratorInteriors.CULTURE_FAMILY.pirates=['hykkousoi','iziz','islander','post-apoc','scrap','generic'];
+global.KratorInteriors.CULTURE_FAMILY.hookfleet=['islander','iziz','post-apoc','generic','scrap'];
 global.KFURN=require(path.join(ROOT,'core','furnish','50-core-furnish.js'));
 require(path.join(ROOT,'core','furnish','52-core-furnish-draw.js'));
 
@@ -66,13 +67,15 @@ function polyEdgeDist(poly,pt){
 }
 
 const isResidence=kinds=>kinds.includes('cottage')||kinds.includes('bunkroom')||kinds.includes('crew')
- ||((kinds.includes('living')||kinds.includes('mess')||kinds.includes('pir_captain_cabin'))&&kinds.includes('bedroom'));
+ ||kinds.includes('hf_factor_home')||kinds.includes('hf_salvage_barracks')
+ ||((kinds.includes('living')||kinds.includes('mess')||kinds.includes('pir_captain_cabin')||kinds.includes('hf_prize_court')||kinds.includes('hf_chart_house'))&&kinds.includes('bedroom'));
 
 const GROUPS=[
  {label:'poor',wealth:'poor',motif:'balanced',mix:null},
  {label:'middle',wealth:'middle',motif:'balanced',mix:null},
  {label:'rich',wealth:'rich',motif:'balanced',mix:null},
- {label:'noahs_regret_beach',wealth:null,motif:'balanced',mix:KMODHOUSE.PRESET_POLICIES.noahs_regret_beach.detailMix}
+ {label:'noahs_regret_beach',wealth:null,motif:'balanced',mix:KMODHOUSE.PRESET_POLICIES.noahs_regret_beach.detailMix},
+ {label:'hookfleet_truce',wealth:null,motif:'hookfleet',mix:null}
 ];
 
 const keys=new Set();
@@ -83,7 +86,7 @@ for(const G of GROUPS){
  let totalRooms=0;
  for(let i=0;i<PER_GROUP;i++){
   const wealth=G.wealth||PIRMOD.WEALTHS[i%3];
-  const motif=PIRMOD.MOTIFS[i%4];
+  const motif=G.motif==='hookfleet'?'hookfleet':PIRMOD.MOTIFS[i%4];
   const H=PIRMOD.house({wealth,motif,detailMix:G.mix,seed:(630017*i+41)>>>0,id:`ix-${G.label}-${i}`});
   const it=H.interior;
   if(keys.has(it.key))dupKeys++;

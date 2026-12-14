@@ -1,0 +1,60 @@
+{
+  "biome": "veiledmountains",
+  "station": "hall",
+  "source": "biomes/veiledmountains/PLAN.md (Godot-native Hoh-scale nurse-log rainforest, 95 m Kanopi Weeping Oculus, Sol-Cleft chasm logs & pillow-moss labyrinth)",
+  "synthetic": "vm_hall",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Nurse-Log Cathedral Valley (+2,380 m) \u2014 60 m Stilt-Rooted Veil-Cedars, 14 m Giant Veil-Ferns & Mire Spore-Spikes",
+    "pos": [
+      -64.0,
+      2387.7,
+      38.0
+    ],
+    "target": [
+      14.0,
+      2383.5,
+      -12.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Nurse-Log Cathedral Valley (+2,380 m) \u2014 60 m Stilt-Rooted Veil-Cedars, 14 m Giant Veil-Ferns & Mire Spore-Spikes",
+      "pos": [
+        -64.0,
+        2387.7,
+        38.0
+      ],
+      "target": [
+        14.0,
+        2383.5,
+        -12.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Timpar-Kuran Formline Chieftain Totem-Hall, Salmon Smokehouse & Carved Inau Cairns",
+      "pos": [
+        54.0,
+        2387.9,
+        -76.0
+      ],
+      "target": [
+        92.0,
+        2383.5,
+        -48.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

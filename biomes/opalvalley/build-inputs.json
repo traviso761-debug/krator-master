@@ -93,7 +93,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -150,10 +150,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/opalvalley/dist/opalvalley.html": "ba6fd6e06a59a36e79b76ad9dcb796756cd5b65f3b40e11a53e6945ed06040b6"
+    "biomes/opalvalley/dist/opalvalley.html": "f79ca98c69d3cdc35cb64fe402b7f10ae85df2ddc2a139620e1c74b068e91db8"
    },
    "outputs_raw": {
-    "biomes/opalvalley/dist/opalvalley.html": "ba6fd6e06a59a36e79b76ad9dcb796756cd5b65f3b40e11a53e6945ed06040b6"
+    "biomes/opalvalley/dist/opalvalley.html": "f79ca98c69d3cdc35cb64fe402b7f10ae85df2ddc2a139620e1c74b068e91db8"
    }
   },
   "build.py --station glacier": {
@@ -245,7 +245,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -306,10 +306,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/opalvalley/dist/opalvalley-glacier.html": "55ec4552b87ec1978a4cac7aed297cead99a032c8c2f8067e93fb7ebc4fe7546"
+    "biomes/opalvalley/dist/opalvalley-glacier.html": "c2f9361228a07298747d678db1e17c90a5867672f8256e4304fe8c24d034a967"
    },
    "outputs_raw": {
-    "biomes/opalvalley/dist/opalvalley-glacier.html": "55ec4552b87ec1978a4cac7aed297cead99a032c8c2f8067e93fb7ebc4fe7546"
+    "biomes/opalvalley/dist/opalvalley-glacier.html": "c2f9361228a07298747d678db1e17c90a5867672f8256e4304fe8c24d034a967"
    }
   },
   "build.py --station lowerbed": {
@@ -402,7 +402,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -460,10 +460,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/opalvalley/dist/opalvalley-lowerbed.html": "49df5bc13e1e05e885db3e18d8c180e8ea33a81d1f50b08383e39b8615012d2e"
+    "biomes/opalvalley/dist/opalvalley-lowerbed.html": "dcc8929739532333f22415fb4f2f42bac7fae812b37a172ea57c57530bab658f"
    },
    "outputs_raw": {
-    "biomes/opalvalley/dist/opalvalley-lowerbed.html": "49df5bc13e1e05e885db3e18d8c180e8ea33a81d1f50b08383e39b8615012d2e"
+    "biomes/opalvalley/dist/opalvalley-lowerbed.html": "dcc8929739532333f22415fb4f2f42bac7fae812b37a172ea57c57530bab658f"
    }
   },
   "build.py --station riftmouth": {
@@ -559,7 +559,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -617,10 +617,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/opalvalley/dist/opalvalley-riftmouth.html": "a2519e8501d05fc8f0d79b81146ca72365a40a576588dcecd7422abe61ce9bbd"
+    "biomes/opalvalley/dist/opalvalley-riftmouth.html": "780e65653d99f27e6d33a47f8ec7b8113dbf87c031abbf2101fb6c34bd6b7143"
    },
    "outputs_raw": {
-    "biomes/opalvalley/dist/opalvalley-riftmouth.html": "a2519e8501d05fc8f0d79b81146ca72365a40a576588dcecd7422abe61ce9bbd"
+    "biomes/opalvalley/dist/opalvalley-riftmouth.html": "780e65653d99f27e6d33a47f8ec7b8113dbf87c031abbf2101fb6c34bd6b7143"
    }
   },
   "build.py --station upperbed": {
@@ -715,7 +715,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -773,10 +773,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/opalvalley/dist/opalvalley-upperbed.html": "e08f349d830cc267927818038b37f8ca578e2dc8a5a5f7ed5640a62a8d6c571f"
+    "biomes/opalvalley/dist/opalvalley-upperbed.html": "0995d676043f9fbe0feea18c52e45dfc4f6df28f10872995c71eb76d325e895b"
    },
    "outputs_raw": {
-    "biomes/opalvalley/dist/opalvalley-upperbed.html": "e08f349d830cc267927818038b37f8ca578e2dc8a5a5f7ed5640a62a8d6c571f"
+    "biomes/opalvalley/dist/opalvalley-upperbed.html": "0995d676043f9fbe0feea18c52e45dfc4f6df28f10872995c71eb76d325e895b"
    }
   }
  }

@@ -61,7 +61,7 @@ def build_blueprint():
             'hueruKuran': 'Kōpa-Dīga',
             'eternianPaper': 'Dī-Gā Wài-Sī',
             'eternianLowland': 'Dò-gā-pò',
-            'farportCreole': 'qDī-gā cMā-pò',
+            'farportCreole': '!Dī-gā !Mā-pò',
         },
         'regionId': 'rmw4wknusgc7h',
         'subregion': 'crookshore',

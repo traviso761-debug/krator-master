@@ -58,11 +58,11 @@ From `core/materials/` (shared; see `core/README.md`): `20-textures.js`, `22-mat
 | `88-rs-islander-drua.js` | 10 | vessel: Islander Drua (the Kautoan great double  (1) |
 | `89-rs-islander-korakora.js` | 9 | vessel: Islander Kora-kora (royal war galley of  (1) |
 | `89b-rs-islander-lanong.js` | 11 | vessel: Islander Lanong (pirate raider) (1) |
-| `89c-rs-ark-catamaran.js` | 19 | vessel: cFlīt-qBōn Great Moon-Pool Ark-Catamaran (1) |
-| `89d-rs-ark-smelter.js` | 17 | vessel: cFlīt-qBōn Paktong Phytomining Smelt-Bar (1) |
-| `89e-rs-ark-tender.js` | 15 | vessel: cFlīt-qBōn Deep-Trench Vent-Harvester Te (1) |
-| `89f-rs-ark-trimaran.js` | 12 | vessel: cFlīt-qBōn Fast Crab-Claw Scout Trimaran (1) |
-| `89g-rs-ark-ward.js` | 18 | vessel: cFlīt-qBōn Coupled 3-Hull Chained Ark-Wa (1) |
+| `89c-rs-ark-catamaran.js` | 19 | vessel: !Flīt-!Bōn Great Moon-Pool Ark-Catamaran (1) |
+| `89d-rs-ark-smelter.js` | 17 | vessel: !Flīt-!Bōn Paktong Phytomining Smelt-Bar (1) |
+| `89e-rs-ark-tender.js` | 15 | vessel: !Flīt-!Bōn Deep-Trench Vent-Harvester Te (1) |
+| `89f-rs-ark-trimaran.js` | 12 | vessel: !Flīt-!Bōn Fast Crab-Claw Scout Trimaran (1) |
+| `89g-rs-ark-ward.js` | 18 | vessel: !Flīt-!Bōn Coupled 3-Hull Chained Ark-Wa (1) |
 | `89h-rs-hk-whaler.js` | 19 | vessel: Hueru-Kuran Whalebone Baidarka Whaler (1) |
 | `89i-rs-ria-west-palace.js` | 19 | vessel: Lower-Ria Heartland Dynastic Palace-Barg (1) |
 | `89j-rs-ria-east-palace.js` | 18 | vessel: Upper-Ria Dynastic Swan-Prow Palace-Barg (1) |

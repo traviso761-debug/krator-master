@@ -88,7 +88,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -141,10 +141,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/copperglacier/dist/copperglacier.html": "6d89b0cd601940e7f072111041e808095f43431bc99135b65f93c3c667212147"
+    "biomes/copperglacier/dist/copperglacier.html": "9dfbe1f4be6cdaeeb397f62b43da5343a40f928be92956b72557ed353c695977"
    },
    "outputs_raw": {
-    "biomes/copperglacier/dist/copperglacier.html": "6d89b0cd601940e7f072111041e808095f43431bc99135b65f93c3c667212147"
+    "biomes/copperglacier/dist/copperglacier.html": "9dfbe1f4be6cdaeeb397f62b43da5343a40f928be92956b72557ed353c695977"
    }
   },
   "build.py --station azurite": {
@@ -232,7 +232,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -288,10 +288,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/copperglacier/dist/copperglacier-azurite.html": "82195ad30689f8469ce2b19aec3f492c73e9823a5579d04facbd392e4576369b"
+    "biomes/copperglacier/dist/copperglacier-azurite.html": "5319c0129f5c4bd8da51c654dd247faeea8efe04fa5fe8cf923a1def9cb4e2c7"
    },
    "outputs_raw": {
-    "biomes/copperglacier/dist/copperglacier-azurite.html": "82195ad30689f8469ce2b19aec3f492c73e9823a5579d04facbd392e4576369b"
+    "biomes/copperglacier/dist/copperglacier-azurite.html": "5319c0129f5c4bd8da51c654dd247faeea8efe04fa5fe8cf923a1def9cb4e2c7"
    }
   },
   "build.py --station icefield": {
@@ -377,7 +377,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -431,10 +431,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/copperglacier/dist/copperglacier-icefield.html": "cfa64c38abee26cbb0c4b3021b07d5e698d5c4c46849692fea6f403904f27029"
+    "biomes/copperglacier/dist/copperglacier-icefield.html": "3d35b3ec7443fb34905b2fb798c2589a9f5da57f6096a53b2a41cad887cf3cb2"
    },
    "outputs_raw": {
-    "biomes/copperglacier/dist/copperglacier-icefield.html": "cfa64c38abee26cbb0c4b3021b07d5e698d5c4c46849692fea6f403904f27029"
+    "biomes/copperglacier/dist/copperglacier-icefield.html": "3d35b3ec7443fb34905b2fb798c2589a9f5da57f6096a53b2a41cad887cf3cb2"
    }
   },
   "build.py --station pass": {
@@ -526,7 +526,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -580,10 +580,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/copperglacier/dist/copperglacier-pass.html": "3bd401b4464f3425b62ddadc4c115f24d4983a9846847028801a9ac3bdf3909d"
+    "biomes/copperglacier/dist/copperglacier-pass.html": "c6f9eaf43e52d14f454db3f499025bfc194266a3379bb4f13937ffece998f67c"
    },
    "outputs_raw": {
-    "biomes/copperglacier/dist/copperglacier-pass.html": "3bd401b4464f3425b62ddadc4c115f24d4983a9846847028801a9ac3bdf3909d"
+    "biomes/copperglacier/dist/copperglacier-pass.html": "c6f9eaf43e52d14f454db3f499025bfc194266a3379bb4f13937ffece998f67c"
    }
   }
  }
