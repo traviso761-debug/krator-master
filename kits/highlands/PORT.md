@@ -6,7 +6,7 @@ Tags: `[G data]` engine-neutral, port or export · `[G shader]` rewrite once as 
 
 | | [G data] | [G shader] | [G native] | [web] | [draw] |
 |---|---|---|---|---|---|
-| KB | 293 (38%) | 0 (0%) | 0 (0%) | 0 (0%) | 488 (62%) |
+| KB | 318 (39%) | 0 (0%) | 0 (0%) | 0 (0%) | 500 (61%) |
 
 Columns: matching lines per API family. `canvas` is canvas 2D (texture painters), `DOM` and `events` and `loop` are the browser, `shader` is GLSL and shader hooks, `inst` is InstancedMesh, `ray` is Raycaster, `geom` is geometry-kit calls (BOX, F.box, kdef, *Geometry). `store` and `net` should stay 0.
 
@@ -21,16 +21,16 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/73-hl-carve.js` | 32.1 | [draw] | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | split: data candidate that also draws |
 | `src/73b-hl-frame.js` | 32.0 | [draw] | 3 | 6 | 0 | 0 | 0 | 11 | 1 | 0 | 0 | 0 | 0 |  |
 | `src/74-rep-dwell.js` | 32.9 | [draw] | 4 | 0 | 0 | 0 | 0 | 5 | 0 | 0 | 0 | 0 | 0 |  |
-| `src/75-rep-trade.js` | 46.5 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
-| `src/76-rep-civic.js` | 43.9 | [draw] | 12 | 0 | 0 | 0 | 0 | 14 | 0 | 0 | 0 | 0 | 0 |  |
-| `src/76c-rep-capital.js` | 7.6 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
-| `src/77-rep-guild.js` | 19.7 | [draw] | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 |  |
-| `src/77b-rep-guild2.js` | 16.5 | [draw] | 14 | 1 | 0 | 0 | 0 | 7 | 0 | 0 | 0 | 0 | 0 |  |
+| `src/75-rep-trade.js` | 46.6 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
+| `src/76-rep-civic.js` | 44.1 | [draw] | 12 | 0 | 0 | 0 | 0 | 14 | 0 | 0 | 0 | 0 | 0 |  |
+| `src/76c-rep-capital.js` | 7.7 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
+| `src/77-rep-guild.js` | 19.8 | [draw] | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 |  |
+| `src/77b-rep-guild2.js` | 16.7 | [draw] | 14 | 1 | 0 | 0 | 0 | 7 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/77c-rep-hydro.js` | 38.9 | [draw] | 60 | 0 | 0 | 0 | 0 | 44 | 0 | 0 | 0 | 0 | 0 |  |
-| `src/78-rep-grand.js` | 57.8 | [draw] | 3 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 |  |
+| `src/78-rep-grand.js` | 58.6 | [draw] | 5 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/79-rep-land.js` | 27.6 | [draw] | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | split: data candidate that also draws |
-| `src/79b-rep-salvage.js` | 14.8 | [draw] | 3 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 |  |
-| `src/79c-rep-apoc.js` | 25.3 | [draw] | 2 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 |  |
+| `src/79b-rep-salvage.js` | 15.1 | [draw] | 5 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 |  |
+| `src/79c-rep-apoc.js` | 25.5 | [draw] | 2 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/79d-rep-scrap2.js` | 9.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/79e-rep-arco.js` | 12.9 | [draw] | 6 | 2 | 0 | 0 | 0 | 8 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/79f-rep-shipbreak.js` | 7.8 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
@@ -44,11 +44,20 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/89-hl-trades.js` | 9.1 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the Voth census table: plain data |
 | `src/89y-hl-furnish.js` | 7.6 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | the draw adapter onto core/furnish (2026-10-05): the placement pass is core/furnish/50-core-furnish.js. Kept here: the seed rule (place in the list), the VERN frame, the murals' keep-clear boxes, full detail outside, world-placed town furniture (Roketstad), the shader colour step at kbake |
 | `src/94-hl-anim.js` | 2.3 | [draw] | 4 | 0 | 0 | 0 | 0 | 1 | 0 | 1 | 0 | 0 | 0 |  |
-| `targets/halls/89z-rows.js` | 3.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the halls page's rows (SHEET): a row a guild, the Frikompanier, the Roketstad kontor's bourse |
-| `targets/frontier/88y-hlfr-matlib.js` | 1.8 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | binds the highlands and northbasin packs onto MAT (as the sheet's 88y) |
-| `targets/frontier/89z-rows.js` | 1.7 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the frontier page's rows (SHEET): a row a frame, occupant or register |
+| `targets/frontier/88y-hlfr-matlib.js` | 2.1 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | binds the highlands and northbasin packs onto MAT (as the sheet's 88y) |
+| `targets/frontier/89z-rows.js` | 2.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the frontier page's rows (SHEET): a row a frame, occupant or register |
 | `targets/frontier/91t-hlfr-tags.js` | 2.9 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the frontier page's REG as core/tags records (the sheet's spellings) |
-| `targets/frontier/94f-hlfr-furnish.js` | 3.6 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | furnishes the homesteads' rooms (88r HLF_JOBS) through KratorInteriors and the catalog batch |
+| `targets/frontier/94f-hlfr-furnish.js` | 3.6 | [draw] | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | furnishes the homesteads' rooms (88r HLF_JOBS) through KratorInteriors and the catalog batch |
+| `targets/halls/89z-rows.js` | 3.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the halls page's rows (SHEET): a row a guild, the Frikompanier, the Roketstad kontor's bourse |
+| `targets/lake-pirates/88y-lp-matlib.js` | 2.3 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | binds the highlands, northbasin and lakepirates packs onto MAT (as the frontier page's 88y) |
+| `targets/lake-pirates/89z-rows.js` | 3.5 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the lake pirates page's rows (SHEET): the Reaver frames, the Bargewreckers masked and unmasked, the pieces, the coves by stage |
+| `targets/lake-pirates/91t-lp-tags.js` | 2.9 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the page's REG as core/tags records (as the frontier page's 91t) |
+| `targets/lake-pirates/94f-lp-furnish.js` | 3.6 | [draw] | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | furnishes the lake pirates' houses' rooms (88r-hl-fr HLF_JOBS) through KratorInteriors |
+| `targets/reivers/88y-hlrv-matlib.js` | 2.1 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | binds the highlands and northbasin packs onto MAT (as the frontier's 88y; 88r's MAT.rv* keys) |
+| `targets/reivers/89z-rows.js` | 2.5 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the Reivers page's rows (SHEET): houses by stage and role, the code's pieces, lie-ups, the hold at five stages |
+| `targets/reivers/91t-hlrv-tags.js` | 2.9 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the Reivers page's REG as core/tags records (the frontier's 91t) |
+| `targets/reivers/91u-hlrv-ruins.js` | 1.2 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the shattered stage watched by core/ruins (each burnt house's lot, in the hold too) |
+| `targets/reivers/94f-hlrv-furnish.js` | 3.5 | [draw] | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | furnishes the Reivers' rooms (88r RV_JOBS) through KratorInteriors and the catalog batch |
 | `targets/sheet/88y-hlsheet-matlib.js` | 3.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `targets/sheet/89z-rows.js` | 1.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `targets/sheet/91t-hlsheet-tags.js` | 2.9 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  |
@@ -59,3 +68,5 @@ Moved with the files from `settlements/highlands/PORT.md` on 2026-11-03 (MODULAR
 The sheet's files (`targets/sheet/`) were added on 2026-11-09 for the kit's own sheet (README.md, "Its own sheet").
 The halls' files (`extra/87h*`, `targets/halls/`) were added on 2026-12-07 for `dist/highlands-halls.html` (`build.py --halls`; core/hall, H3).
 The frontier's files (`extra/88p-hl-fr-*`, `88q-hl-fr-*`, `88r-hl-fr-*`, `targets/frontier/`) were added on 2026-12-10 for `dist/highlands-frontier.html` (`build.py --frontier`; PLAN-FRONTIER.md HF1): 88p and 88q are [G data] (the record and the planner, plain primitives), 88r is [draw]. HF2 and HF3 (2026-12-10) added `extra/88s-hl-fr-civic.js` ([G data]: the four civic buildings as primitives) and `targets/frontier/94f-hlfr-furnish.js` ([draw]: the furnishing pass).
+
+The Reivers' files (`extra/88p-hl-rv-*` RVMOD and `88q-hl-rv-*` RVPLAN, `88s-hl-rv-code.js` RVCODE and `88u-hl-rv-hold.js` RVHOLD, all [G data]; `88r-hl-rv-draw.js` [draw]; `targets/reivers/`) were added on 2026-12-14 for `dist/highlands-reivers.html` (`build.py --reivers`, PLAN-REIVERS.md). The extras are read by that page only, so they stay out of the table as the frontier's do.

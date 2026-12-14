@@ -143,6 +143,11 @@ ORDER = (
     # (BR_CAMP, read in place: [G data]), and this world's bands; CAT carries the kit's tent set (cat_bundle(tents=True))
     + [('core/camp', '10-camp-cultures.js'), ('core/camp', '20-camp-census.js'), ('core/camp', '30-camp-pitch.js'), ('core/camp', '40-camp-work.js'),
        ('kits/beast-riders/src', '79-br-camp.js'), ('src', '48k-world-camps.js')]
+    # PF-02 Tei Lete, the Red Tails' cove (kits/islanders/PLAN-SEA-ROVERS.md K4): core/camp's outlaw camp, HQ and cove forms,
+    # core/modhouse with its donors, ISMOD's and KRMOD's records (all [G data], read in place) and this world's cove (48q; 88q draws it)
+    + [('core/camp', '50-camp-outlaw.js'), ('core/camp', '52-camp-outlaw-hq.js'), ('core/camp', '53-camp-pirate-cove.js'), ('core/camp/pirates', '55-camp-sea-rovers.js'),
+       ('core/modhouse', '10-core-modhouse.js'), ('core/modhouse', '20-modhouse-donors.js'),
+       ('kits/islanders/extra', '88p-is-mod-record.js'), ('kits/islanders/extra', '88s-kr-mod-record.js'), ('src', '48q-world-rovers.js')]
     # M7 (settlements/isle-demo/PLAN.md section 7): the two towns planned live here, as the city page plans them: the city
     # page's data (the kits' boxes, the census trades, the site file), the Iziz Vernacular and its pack, core/city (KCITY),
     # the Ring Sea vessels, core/simulation, core/export (+ core/biome's stage), the city page's [G data] half (src/15-50),
@@ -157,7 +162,7 @@ ORDER = (
     + LDF('80-world-sky.js', '81-world-terrain.js', '83-world-water.js', '83w-world-seas.js', '84-world-nursery.js',
           '85-world-flora.js', '86-world-floor.js', '87-world-places.js', '88-world-towns.js')
     + [('core/city', '54-city-host-construct.js'), ('kits/construction/src', '10-cons-site.js')]   # the empty lots' works (settlements/isle-demo 60): a building site and a piece going up
-    + [('src', '88h-world-hamlets.js'), ('isledraw', '60-isle-draw.js'), ('isleexport', '62-isle-export-scene.js'), ('src', '88a-world-atlas.js'), ('src', '88t-world-towns.js'), ('src', '88k-world-camps.js'), ('src', '88p-world-colony.js'),
+    + [('src', '88h-world-hamlets.js'), ('isledraw', '60-isle-draw.js'), ('isleexport', '62-isle-export-scene.js'), ('src', '88a-world-atlas.js'), ('src', '88t-world-towns.js'), ('src', '88k-world-camps.js'), ('src', '88q-world-rovers.js'), ('src', '88p-world-colony.js'),
        ('settlements/isle-demo/src', '59-isle-citizens.js'), ('src', '88c-world-life.js'), ('src', '89-world-geysers.js')]
     + [('resgeo', 'geology')] + RES_FRAGS + [('ld', '49r-world-resources.js'), ('ld', '89r-world-resources-map.js')]   # the resources: census, layers, markers
     + LDF('90-world-camera.js', '91-world-probe.js', '93-world-propose.js', '98-world-start.js', '99-tail.html')   # 93: proposing a site

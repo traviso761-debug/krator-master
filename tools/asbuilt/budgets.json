@@ -1,5 +1,29 @@
 {
  "pages": {
+  "kits/hullfall/dist/hullfall.html hullfall": {
+   "door:barred by decoration": 0,
+   "door:into a wall": 0,
+   "door:not opened": 0,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 0,
+   "piece:over a void": 0,
+   "reach": 0,
+   "sparse": 0,
+   "unfurnished": 0
+  },
+  "kits/xanadu/dist/xanadu-bandits.html xanadu-bandits": {
+   "door:barred by decoration": 0,
+   "door:into a wall": 0,
+   "door:not opened": 0,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 0,
+   "piece:over a void": 0,
+   "reach": 0,
+   "sparse": 0,
+   "unfurnished": 0
+  },
   "kits/ancients/dist/arckibuz.html ancients": {
    "door:into a wall": 25,
    "door:not opened": 72,
@@ -44,7 +68,43 @@
    "sparse": 0,
    "unfurnished": 0
   },
+  "kits/dust-devils/dist/dust-devils.html dust-devils": {
+   "door:barred by decoration": 0,
+   "door:into a wall": 0,
+   "door:not opened": 0,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 0,
+   "piece:over a void": 0,
+   "reach": 0,
+   "sparse": 0,
+   "unfurnished": 0
+  },
   "kits/highlands/dist/highlands-frontier.html highlands-frontier": {
+   "door:barred by decoration": 0,
+   "door:into a wall": 0,
+   "door:not opened": 0,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 0,
+   "piece:over a void": 0,
+   "reach": 0,
+   "sparse": 0,
+   "unfurnished": 0
+  },
+  "kits/highlands/dist/highlands-reivers.html highlands-reivers": {
+   "door:barred by decoration": 0,
+   "door:into a wall": 0,
+   "door:not opened": 0,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 0,
+   "piece:over a void": 0,
+   "reach": 0,
+   "sparse": 0,
+   "unfurnished": 0
+  },
+  "kits/highlands/dist/highlands-lake-pirates.html highlands-lake-pirates": {
    "door:barred by decoration": 0,
    "door:into a wall": 0,
    "door:not opened": 0,
@@ -66,6 +126,30 @@
    "piece:over a void": 116,
    "reach": 187,
    "sparse": 91,
+   "unfurnished": 0
+  },
+  "kits/islanders/dist/islanders-modular.html islanders-modular": {
+   "door:barred by decoration": 0,
+   "door:into a wall": 0,
+   "door:not opened": 0,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 0,
+   "piece:over a void": 0,
+   "reach": 0,
+   "sparse": 0,
+   "unfurnished": 0
+  },
+  "kits/islanders/dist/islanders-rovers.html islanders-rovers": {
+   "door:barred by decoration": 0,
+   "door:into a wall": 0,
+   "door:not opened": 0,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 0,
+   "piece:over a void": 0,
+   "reach": 0,
+   "sparse": 0,
    "unfurnished": 0
   },
   "kits/iziz-vernacular/dist/iziz-vernacular-desert.html iziz-desert": {
@@ -102,6 +186,18 @@
    "sparse": 0,
    "unfurnished": 1
   },
+  "kits/salt-thirsters/dist/salt-thirsters.html salt-thirsters": {
+   "door:barred by decoration": 0,
+   "door:into a wall": 0,
+   "door:not opened": 0,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 0,
+   "piece:over a void": 0,
+   "reach": 0,
+   "sparse": 0,
+   "unfurnished": 0
+  },
   "kits/talia/dist/talia.html vassal-palace": {
    "door:into a wall": 6,
    "door:not opened": 8,
@@ -112,6 +208,18 @@
    "reach": 4,
    "sparse": 0,
    "unfurnished": 1
+  },
+  "kits/tin-skulls/dist/tin-skulls.html tin-skulls": {
+   "door:barred by decoration": 0,
+   "door:into a wall": 0,
+   "door:not opened": 0,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 0,
+   "piece:over a void": 0,
+   "reach": 0,
+   "sparse": 0,
+   "unfurnished": 0
   },
   "kits/xanadu/dist/xanadu-atitlan.html xanadu-atitlan": {
    "door:barred by decoration": 0,
@@ -202,6 +310,18 @@
    "height:floor": 0,
    "piece:over a void": 0,
    "reach": 1,
+   "sparse": 0,
+   "unfurnished": 0
+  },
+  "settlements/jimjam/dist/jimjam-modular.html jimjam-modular": {
+   "door:barred by decoration": 0,
+   "door:into a wall": 0,
+   "door:not opened": 0,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 0,
+   "piece:over a void": 0,
+   "reach": 0,
    "sparse": 0,
    "unfurnished": 0
   },

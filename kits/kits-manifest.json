@@ -2,7 +2,7 @@
   "format": "krator-kits-manifest",
   "version": 1,
   "kitCount": 93,
-  "totalPieces": 3541,
+  "totalPieces": 3574,
   "kits": {
     "islanders": {
       "id": "islanders",
@@ -12,7 +12,7 @@
       "pack": "islanders",
       "defaultDoorH": 2.2,
       "access": "pile",
-      "pieceCount": 190,
+      "pieceCount": 211,
       "tradeCount": 40,
       "order": [
         "node-iron-low",
@@ -204,7 +204,28 @@
         "ie-shelter-aframe",
         "ie-shelter-long",
         "ie-camp-kitchen",
-        "ie-camp-store"
+        "ie-camp-store",
+        "is-mod-west-poor",
+        "is-mod-west-middle",
+        "is-mod-west-rich",
+        "is-mod-east-poor",
+        "is-mod-east-middle",
+        "is-mod-east-rich",
+        "is-mod-west-poor-water",
+        "kr-chart-house",
+        "kr-store",
+        "kr-cage",
+        "kr-tar-works",
+        "kr-root-berth",
+        "kr-mast-tree",
+        "kr-pass-boom",
+        "kr-offering-raft",
+        "kr-careen",
+        "kr-ancestor",
+        "kr-mod-oar",
+        "kr-mod-hand",
+        "kr-mod-kapitan",
+        "kr-cove"
       ],
       "pieces": {
         "node-iron-low": {
@@ -2470,6 +2491,260 @@
           "wealth": "poor",
           "types": [
             "industry"
+          ]
+        },
+        "is-mod-west-poor": {
+          "name": "Modular West Islander house (poor)",
+          "w": 22.0,
+          "d": 20.0,
+          "h": 9.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "is-mod-west-middle": {
+          "name": "Modular West Islander house (middle)",
+          "w": 24.0,
+          "d": 24.0,
+          "h": 13.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "is-mod-west-rich": {
+          "name": "Modular West Islander house (rich)",
+          "w": 36.0,
+          "d": 30.0,
+          "h": 17.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "is-mod-east-poor": {
+          "name": "Modular Kautoan house (poor)",
+          "w": 17.0,
+          "d": 17.5,
+          "h": 9.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "is-mod-east-middle": {
+          "name": "Modular Kautoan house (middle)",
+          "w": 24.0,
+          "d": 23.5,
+          "h": 17.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "is-mod-east-rich": {
+          "name": "Modular Kautoan house (rich)",
+          "w": 34.0,
+          "d": 32.0,
+          "h": 24.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "is-mod-west-poor-water": {
+          "name": "Modular West Islander house (poor, water)",
+          "w": 18.0,
+          "d": 24.0,
+          "h": 9.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "kr-chart-house": {
+          "name": "Chart house (Tei Lete)",
+          "w": 9.0,
+          "d": 7.0,
+          "h": 9.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "military"
+          ]
+        },
+        "kr-store": {
+          "name": "Pile store (Tei Lete)",
+          "w": 7.0,
+          "d": 5.0,
+          "h": 7.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "industry"
+          ]
+        },
+        "kr-cage": {
+          "name": "Ransom cage (Tei Lete)",
+          "w": 4.4,
+          "d": 3.4,
+          "h": 3.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "military"
+          ]
+        },
+        "kr-tar-works": {
+          "name": "Tar works (Tei Lete)",
+          "w": 8.0,
+          "d": 6.0,
+          "h": 4.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "industry"
+          ]
+        },
+        "kr-root-berth": {
+          "name": "Root berth (Tei Lete)",
+          "w": 9.0,
+          "d": 30.0,
+          "h": 8.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "kr-mast-tree": {
+          "name": "Mast tree lookout (Tei Lete)",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 16.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "military"
+          ]
+        },
+        "kr-pass-boom": {
+          "name": "Pass boom (Tei Lete)",
+          "w": 24.0,
+          "d": 3.0,
+          "h": 5.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "military",
+            "infrastructure"
+          ]
+        },
+        "kr-offering-raft": {
+          "name": "Offering raft (Tei Lete)",
+          "w": 4.0,
+          "d": 3.0,
+          "h": 5.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "religious"
+          ]
+        },
+        "kr-careen": {
+          "name": "Careening spit (Tei Lete)",
+          "w": 16.0,
+          "d": 28.0,
+          "h": 5.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "industry"
+          ]
+        },
+        "kr-ancestor": {
+          "name": "Ancestor shrine (Tei Lete)",
+          "w": 5.0,
+          "d": 5.0,
+          "h": 4.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "religious"
+          ]
+        },
+        "kr-mod-oar": {
+          "name": "Rover house (oar, Tei Lete)",
+          "w": 20.0,
+          "d": 22.0,
+          "h": 11.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "kr-mod-hand": {
+          "name": "Rover house (hand, Tei Lete)",
+          "w": 26.0,
+          "d": 28.0,
+          "h": 18.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "kr-mod-kapitan": {
+          "name": "Rover house (kapitan, Tei Lete)",
+          "w": 34.0,
+          "d": 34.0,
+          "h": 24.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "kr-cove": {
+          "name": "The Red Tails' cove (established)",
+          "w": 110.0,
+          "d": 284.0,
+          "h": 24.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "military",
+            "dwelling-multi"
           ]
         }
       },
@@ -5830,7 +6105,7 @@
       "pack": "lizardmen",
       "defaultDoorH": 2.4,
       "access": "ground",
-      "pieceCount": 91,
+      "pieceCount": 103,
       "tradeCount": 27,
       "order": [
         "lz-warren",
@@ -5855,6 +6130,18 @@
         "lc-shield",
         "lc-seer",
         "lc-sail",
+        "lf-coil",
+        "lf-seat",
+        "lf-weighfloor",
+        "lf-granary",
+        "lf-mend",
+        "lf-perch",
+        "lf-gate",
+        "lf-haulrack",
+        "lf-larder",
+        "lf-cache",
+        "lf-blind",
+        "lf-hq",
         "lz-stela-pair",
         "lz-stela-turned",
         "lz-obelisk",
@@ -6203,6 +6490,157 @@
             "dwelling-multi",
             "military",
             "civic"
+          ]
+        },
+        "lf-coil": {
+          "name": "Lying-up coil",
+          "w": 80.0,
+          "d": 62.0,
+          "h": 11.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-multi",
+            "military"
+          ]
+        },
+        "lf-seat": {
+          "name": "Interdictor's seat",
+          "w": 11.0,
+          "d": 12.0,
+          "h": 12.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single",
+            "military"
+          ]
+        },
+        "lf-weighfloor": {
+          "name": "Laying floor",
+          "w": 12.0,
+          "d": 12.0,
+          "h": 6.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "military",
+            "industry"
+          ]
+        },
+        "lf-granary": {
+          "name": "Basket granary",
+          "w": 8.0,
+          "d": 6.0,
+          "h": 4.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military",
+            "farm"
+          ]
+        },
+        "lf-mend": {
+          "name": "Mending bench",
+          "w": 7.0,
+          "d": 6.0,
+          "h": 4.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "military",
+            "industry"
+          ]
+        },
+        "lf-perch": {
+          "name": "Canopy perch",
+          "w": 6.0,
+          "d": 6.0,
+          "h": 11.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ]
+        },
+        "lf-gate": {
+          "name": "Thorn gate",
+          "w": 26.0,
+          "d": 4.0,
+          "h": 7.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military",
+            "infrastructure"
+          ]
+        },
+        "lf-haulrack": {
+          "name": "Carrying-frame rack",
+          "w": 9.0,
+          "d": 3.0,
+          "h": 3.2,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ]
+        },
+        "lf-larder": {
+          "name": "Field larder",
+          "w": 11.0,
+          "d": 6.0,
+          "h": 4.6,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ]
+        },
+        "lf-cache": {
+          "name": "Coil cache",
+          "w": 4.0,
+          "d": 4.0,
+          "h": 3.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military",
+            "infrastructure"
+          ]
+        },
+        "lf-blind": {
+          "name": "Ambush blind",
+          "w": 6.4,
+          "d": 4.4,
+          "h": 3.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ]
+        },
+        "lf-hq": {
+          "name": "The Goldclaws HQ",
+          "w": 250.0,
+          "d": 250.0,
+          "h": 12.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "military"
           ]
         },
         "lz-stela-pair": {

@@ -26,7 +26,7 @@ Below are **three matching Benchhold-sized warm benches** carved cleanly into ex
 
 Completes a **three-pueblo western Fellgang–Kimr raider arc** bridging `Wildcat` and `Skalphorn` across the southern flank of the Kimr Labyrinth:
 
-1. **`Wildcat`** (`px 427, 1453`, `+3,427 m`, ~400 souls) — eastern anchor, raids the Ice-cutters' road & Dalab trains; now backed by **Sunstep Bench (`482, 1474`)** to its east.
+1. **`Wildcat`** (`px 427, 1453`, `+3,427 m`, ~1,145 souls) — eastern anchor, raids the Ice-cutters' road & Dalab trains; now backed by **Sunstep Bench (`482, 1474`)** to its east.
 2. **`Skalphorn`** (`px 405, 1471`, `+3,520 m`, ~650 souls) — central Kopa-Rim raider pueblo overlooking the Hall of Heroes neck.
 3. **`Kraghoul` (*Crag-Hold*, NEW)** (`px 372, 1514`, **`+2,450 m`** on the SW labyrinth-rim saddle, **~500 souls**):
    - **Position**: `66 km` WSW of `Skalphorn`, `115 km` WSW of `Wildcat`, and `128 km` E of Kimr `K2 Tawn Shwfl (308, 1514, +1,815 m)`.

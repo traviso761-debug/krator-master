@@ -85,3 +85,52 @@ with FURNISH: the page bundles the catalog's `oidong` culture). The page's one r
 of `src/89-rows.js`. `python3 verify.py dist/islanders-chapters.html --assert` runs the kit's checks less those that need the
 whole sheet (every def placed, the mines on their nodes, the fauna) and the halls' own (`kits/iziz-vernacular/hall_verify.py`,
 chapters mode: hall-records, hall-layouts, chapterhouses).
+
+## The modular houses (ISMOD; core/modhouse, 2026-12-14)
+
+`python3 tools/build.py kits/islanders --modular` writes `dist/islanders-modular.html` (manifest `build-manifest-modular.json`; the
+sheet `dist/islanders.html` is unchanged): the Islanders' ordinary houses as records on core/modhouse (`PLAN-MODULAR-HOUSES.md`).
+`extra/88p-is-mod-record.js` is the record (`ISMOD`, `[G data]`): style west, east or mixed; setting inland, shore or water
+(Hook's Strand: the deck 1.8 m over the water); state new, kept, worn, patched or abandoned; trade; a Kautoan house's rank (1 to
+3, the tower's height). The frames: West hut, longhut, rumah, Batak house, tongkonan, rumah gadang and hull house; Kautoan hut,
+longhut, uma, hipped house, twin peaks, clan house and noble compound. A rumah, gadang or longhut grows by a bay (`ISMOD.grow`).
+The rooms come from one plan (`roomPlan`) that the drawer's partitions and the interior item both read. No black voids: every
+door a leaf, every window a blind, shutter or (the rich, two at most) a pane; an open hole is refused by the rules.
+`extra/88r-is-mod-houses.js` draws a record through `iwHouse` and `ieHouse` (and its own hull house and ruin), cuts each planned
+door and counts it in `KDOORCUT.islanders`; seven defs `is-mod-<style>-<wealth>` (seeds 9601-9607, the last over the water).
+`extra/89m-is-mod-rows.js` is the page's rows, in place of `src/89-rows.js`; `extra/91z-is-mod-world.js` watches the abandoned
+houses with core/ruins. `?interiors=1` furnishes the rooms (kits/interiors' `islanders` set).
+
+```
+node kits/islanders/tests/test-is-mod.js
+python3 verify.py dist/islanders-modular.html --assert --interiors
+python3 tools/asbuilt/asbuilt.py kits/islanders/dist/islanders-modular.html --adapter islanders-modular --out kits/islanders/asbuilt --no-snap --no-png --assert tools/asbuilt/budgets.json
+```
+
+The verify runs the kit's checks less those that need the whole sheet (every def placed, trades, mines, fauna) and adds
+`islanders-modular` (every record keeps its rules, every planned door cut, every frame drawn, its negative) and, with
+`--interiors`, `islanders-modular-interiors`. The as-built review is `asbuilt/REVIEW.md`.
+
+## Tei Lete, the Red Tails' cove (KRMOD; PF-02, 2026-12-14)
+
+`python3 tools/build.py kits/islanders --rovers` writes `dist/islanders-rovers.html` (manifest `build-manifest-rovers.json`; the
+sheet and the modular page are unchanged): the Kautoan sea-rovers' mangrove cove (`PLAN-SEA-ROVERS.md`), the first kit on
+`KCAMP.pirateCove` (`core/camp/53-camp-pirate-cove.js`, the cove form of the outlaw HQ contract). `extra/88s-kr-mod-record.js` is
+`KRMOD` (`[G data]`), a preset over ISMOD: Kautoan houses over the water by standing (oar, hand, kapitan), the cove's stage
+setting their state, the grafts (the White Moon and Red Tail jack, float racks, a patched tanja sail, carved jambs, a lantaka, a
+prize capstan) from the modhouse donors, the prop-root skirt; `KRMOD.cove(o)` lays the cove record (the census's houses, then the
+strand sized from their lots and the pieces' boxes) and `KRMOD.chart(seed)` a stick chart. `extra/88t-kr-pieces.js` draws ten
+`kr-*` pieces (seeds 9701-9710: chart house, pile store, ransom cage, tar works, root berth, mast tree, pass boom, offering raft,
+careening spit, ancestor shrine), the three rover houses (`kr-mod-oar|hand|kapitan`, 9711-9713) and the whole cove (`kr-cove`,
+9714) from one record. `extra/89k-kr-rows.js` is the page's rows.
+
+```
+node kits/islanders/tests/test-kr-mod.js
+node core/camp/test-camp-pirate-cove.js
+python3 verify.py dist/islanders-rovers.html --assert --interiors
+python3 tools/asbuilt/asbuilt.py kits/islanders/dist/islanders-rovers.html --adapter islanders-rovers --out /tmp/asb-rovers --no-snap --no-png --assert tools/asbuilt/budgets.json
+```
+
+The verify adds `rovers-cove` (every rover house keeps ISMOD's and KRMOD's rules, every planned door cut including the cove's own
+houses, the cove keeps the contract with a berth for each hull; negatives: a hull without its berth, a door left an open hole).
+The as-built read is in `asbuilt/REVIEW.md`, "The rovers' houses".

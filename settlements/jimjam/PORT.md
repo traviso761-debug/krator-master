@@ -6,7 +6,7 @@ Tags: `[G data]` engine-neutral, port or export · `[G shader]` rewrite once as 
 
 | | [G data] | [G shader] | [G native] | [web] | [draw] |
 |---|---|---|---|---|---|
-| KB | 241 (24%) | 26 (3%) | 10 (1%) | 82 (8%) | 633 (64%) |
+| KB | 248 (25%) | 28 (3%) | 10 (1%) | 82 (8%) | 641 (64%) |
 
 Columns: matching lines per API family. `canvas` is canvas 2D (texture painters), `DOM` and `events` and `loop` are the browser, `shader` is GLSL and shader hooks, `inst` is InstancedMesh, `ray` is Raycaster, `geom` is geometry-kit calls (BOX, F.box, kdef, *Geometry). `store` and `net` should stay 0.
 
@@ -44,7 +44,7 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/78-jj-trades.js` | 7.7 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the Voth census table: plain data |
 | `src/80-cultures.js` | 15.3 | [draw] | 2 | 1 | 0 | 0 | 0 | 13 | 0 | 0 | 0 | 0 | 0 | split: data candidate that also draws |
 | `src/81-sky.js` | 9.5 | [G native] | 23 | 4 | 0 | 0 | 0 | 3 | 6 | 0 | 0 | 0 | 0 | shader hook inside |
-| `src/84-jj-furniture.js` | 6.9 | [draw] | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  |
+| `src/84-jj-furniture.js` | 8.1 | [draw] | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/85-jj-flora-placeholder.js` | 1.7 | [draw] | 3 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/87hr-jj-hall-record.js` | 1.8 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the Order's chapter HM-13 on core/hall (KHALL.spec, JJHALL): the owner, the Order's blue, the Jimjam strongbox; Godot reads core/hall's record as it is |
 | `src/87hs-jj-halls.js` | 8.2 | [draw] | 7 | 0 | 0 | 0 | 0 | 8 | 0 | 0 | 0 | 0 | 0 | jj_hall_chapter: the dress (banded brick, Cut marble, cobalt band, flat roofs, the Tudor clustered stack, the jharokha) drawn by vncDraw inside JJ.place; a port takes the record and redraws the dress |
@@ -64,14 +64,18 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `targets/city/78-jj-sim.js` | 75.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `targets/city/82-jj-cityglue.js` | 4.3 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | dual-kit JJ/VERN socket dispatch, KFURN catalog batch & Veil +-50 deg pylons |
 | `targets/city/89z-jj-sky.js` | 1.7 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ATMOS.skyBiome (-34.34 deg S, 56.27 deg, 1.506 atm) & ATMOS.bindHost |
-| `targets/city/89zp-jj-place.js` | 70.0 | [draw] | 20 | 0 | 0 | 0 | 2 | 7 | 2 | 5 | 0 | 0 | 0 | JJ/Dilihan/Vernacular placement, KCONS, WATER, KWALK, nwlowlands flora & Double Dark |
-| `targets/city/90-jj-interiors.js` | 29.6 | [draw] | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | split: data candidate that also draws |
+| `targets/city/89zp-jj-place.js` | 73.3 | [draw] | 20 | 0 | 0 | 0 | 2 | 7 | 2 | 5 | 0 | 0 | 0 | JJ/Dilihan/Vernacular placement, KCONS, WATER, KWALK, nwlowlands flora & Double Dark |
+| `targets/city/90-jj-interiors.js` | 33.1 | [draw] | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | split: data candidate that also draws |
 | `targets/city/92-jj-life.js` | 12.1 | [web] | 23 | 0 | 0 | 0 | 1 | 7 | 0 | 2 | 0 | 0 | 0 | split: data inside host code |
 | `targets/city/94-jj-export.js` | 8.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  |
 | `targets/city/99-jj-host.js` | 14.4 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 preset VIEWS (no apostrophes or colons), solstice/Double-Dark clocks & KHOST.take |
 | `targets/city/99-tail.html` | 0.0 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | page shell |
 | `targets/kit/89z-rows.js` | 4.2 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `targets/kit/91z-views.js` | 2.1 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
+| `targets/modular/88y-jjmod-matlib.js` | 2.1 | [G shader] | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |  |
+| `targets/modular/89z-rows.js` | 4.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
+| `targets/modular/91t-jjmod-tags.js` | 2.2 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  |
+| `targets/modular/95j-jjmod-doors.js` | 0.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  |
 
 ## Notes
 

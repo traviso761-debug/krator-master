@@ -50,7 +50,6 @@
     "core/atmos/89-atmos-a-waves.js": "77ab3264db6d412a82c8d7b2f0f1e643a1cc65537c3456248f9193b6621dbc98",
     "core/atmos/89-atmos-b-skylight.js": "fdd81ff12eb4e98d7d9bc07691b033a71cd2add1b8a0d23d7ffb6149d781c6d0",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
-    "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
     "core/catalog/krator-furniture-detail.js": "486e0ebf0c9910043764063e48046cf1e518a6d8a7d6814a13dca9af16d64507",
@@ -92,7 +91,6 @@
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
-    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/interiors/10-core-roomlight.js": "92a2ef2006e02d680ca1d8f126751b5f8c24c15a5bf0d7ec70cfb8c3e5ed9408",
     "core/kits/10-core-kits.js": "586303941a774ec7b14d7bb60b143ea0942e49ad6b642d21a6ff6b5fc59debdc",
     "core/lod/09-lod.js": "eb45c6a34a0131af2d973e3be72bf27b6c2fa465b2c6406edbe5a0240841375a",
@@ -123,7 +121,6 @@
     "core/water/50-core-water-draw.js": "4ed05f61f1a9ce4e8ecc28553ce46eeac5b893fd9ac69e401a1cf50321560279",
     "core/water/51-core-water-kinds.js": "cbc0dce8cf09b7fe9bf84d1ac68b0c66d806825ecd54aea560c84a9ceb8ceff4",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
-    "kits/catalog/furniture_bundle.py": "16066b29d08c813505122b65c808fb1f04bf365538a80a941849934a68782cba",
     "kits/catalog/krator-master-furniture-eastabyss.js": "c954ea72a5a724eda8543e81d2d49a6aed07bbc58e3e4ee7953c187e7a1fa5f1",
     "kits/catalog/krator-master-furniture-generic-goods.js": "1436ca9a4c6d8556cb1c6e1647150f5ec7f80c8ab0ded0ba54638805b6c750de",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
@@ -246,7 +243,6 @@
     "kits/catalog/tex/wood.albedo.webp": "bdf1af0b681f77edfadda2ac8e991cbd0b9bb44a8abf65a1a17690da70e7112c",
     "kits/catalog/tex/wool.albedo.webp": "b26c999cf6e2bfb817b17cf9bb0e3b27486624b8fcdaac6d275ef1e6658a37d3",
     "kits/interiors/adapters/runtime-adapter.js": "5958f459962e0bfd8dde8490ec1b0bca3697dd3c86f9697b1c083cfe5f206a57",
-    "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
     "kits/interiors/sets/xanadu.js": "a3bfe119ee4551218af75b895493c441d030e23a69e99dafba7e7f6e5b3ee5fa",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "d01b328fd9eccaae3aa3dac5b7fbd04871cd3ab587be35af1515168a6bae162c",
@@ -312,7 +308,6 @@
     "kits/qiblai/tex/qRug.albedo.webp": "56e41a1240755f76a6893ab4e1149bad55a36b8e7934b00a1c585beff94b36f4",
     "kits/qiblai/tex/qRug.normal.webp": "cac8887946a83d673936ead4cc3079629334e6aed33d55d282824c4ae64dc45a",
     "kits/qiblai/tex/qRug.rough.webp": "fa6d89c542516a3cf513c09cb89408680a9fe02ca2e0f740749e2760d6e86e88",
-    "kits/qiblai/xanadui_script.py": "77ed856a3c5136e57615f490b11640d8ce2718c9502fe89939790d793fcc4a4c",
     "kits/xanadu/extra/88j-xa-crossing.js": "42eccdc7e74c08b6fbea318a1de8502b9d49b5900c2e5c8498aebd48fc587006",
     "kits/xanadu/src/70-xa-tex.js": "2efcc6922687bd9e374c03bdc8c3b75d5d2a1f06bf7da6656e4f95d0d32df02f",
     "kits/xanadu/src/71-xa-mat.js": "d08001da45495ca8d49b9df566d56c8c5b2567ee7d49b8e8b60c73deac436d41",
@@ -352,14 +347,10 @@
     "kits/xanadu/src/88l-xa-mine-works.js": "e24e4f28cbd0ca7189328798cc94aae72163a8443e20eb6887bef2f760de7a95",
     "kits/xanadu/src/88m-xa-beast-stable.js": "75190578830e9b91dc902ed7ad6be9cc47456c6d008f4609b9134be04f343d15",
     "kits/xanadu/src/89-xa-trades.js": "882b2e90dc3f6f440a601f6ffc16e67e2efd0f9e44a484bd3b676499b7ea682d",
-    "kits/xanadu/xanadu.py": "c754c07b6e85e00cc645078d71ea9403ae1edc091b9b908e57a6bb60354ef605",
-    "lore/tongues-of-krator.html": "97093a2ff77f5db931865047196abace5c49eea9ab68132cc4c3b3ec6fff991d",
+    "lore/tongues-of-krator.html": "4d290fccd5ce6ae85afab44e36f4d0d95ce505ddaec580ea8b9380b160415cbe",
     "settlements/opal-ford/KNOWN_ISSUES.md": "bca099f7a87ccb4cf53c3b0226e99e64127b42228d62435a0ce3aa8211bcace8",
     "settlements/opal-ford/PORT.md": "d0d32a526caeefeb961d19b4f8fb90fa47d55ab74e6beb38cda0d5c0d67255c1",
     "settlements/opal-ford/build.py": "a69a919f50e479e83e8694405fabc712ccb79070e6c669afd76ae83dd54157b7",
-    "settlements/opal-ford/gen/69m-of-tune.js": "91e7e60677a7cabb10f7e00d7b089d8ee438bfe0b89bd3d43f15647249b47b93",
-    "settlements/opal-ford/gen/69p-kcity-bundle.js": "87df91ed3d2e09f10c9f672332b9f37babe3e1d535fc5cec4dcef61560d9e170",
-    "settlements/opal-ford/gen/86-bio-31b-core-leafset.js": "45fcd1f65195be2f5ee9bfe2e8d3caa77586d7e81e1a70fc3b3c1520f85fe2ef",
     "settlements/opal-ford/kit.json": "9a49040e6d7c5efcd9432f770755fdf221a3ca325e36f530dc129f1e013ec34e",
     "settlements/opal-ford/src/89q8-of-order-pieces.js": "1519865a7bf3fa53db92b6d4e31ffc4e9e02cdb1959bc3ee8d447a5be4a83256",
     "settlements/opal-ford/targets/town/89z-rows.js": "32a62761783b6429ad43b8fff37f245829e75455bcb956d8e1e0d1a014800e44",
@@ -558,10 +549,7 @@
     "settlements/xanadu/tex/xZel.albedo.webp": "97fa4a26d7fa438a84e673bdeeba8f95e731bdc63178299ba40c173a72f59d64",
     "settlements/xanadu/tex/xZel.normal.webp": "8a9a40a79a61e717d3efd5521ecf70a0f3fa4456db95de1894023fe9cbbfd8e6",
     "settlements/xanadu/tex/xZel.rough.webp": "ac851819ff2a7cc5cc2ba114080d2125e068ab234ada8b3faf6b643d4cbcd4ee",
-    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
-    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/page_pack.py": "9b2c9bb314c01713546f8c42ace5ee1de64111255082d084d5d300a415f25fc8"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "core/city": "fdfeb06cf5cce6cffb7da7a98256aada2e5f9ab528deebfa5403ac081830b9e1",
@@ -576,7 +564,7 @@
     "kits/interiors/sets": "caefa960e448b13a3a35586261c3639a69cf3f1480100907752a5c3e3e551571",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "kits/qiblai/src": "5e5136f8a02cc93955fefd74cf5c523738f0538d9a3cd447625bf96045a98a27",
-    "settlements/opal-ford": "12cc835deb9248dffa7aed80b5908eed87ba4875be3afec1cbd91f2b9811a55f",
+    "settlements/opal-ford": "3fe726235ca8f20b73ba8245778f817f02f3952f4b6b2462c9475f3573a1251d",
     "settlements/opal-ford/src": "bba896426a58da47545a23141a342825b3ec7e05d40beb9f600032de14d48cc7",
     "settlements/opal-ford/targets": "50ac81f970325a3e011f2437818adde426e1278dee5670dd359edfca43a72d79",
     "settlements/opal-ford/targets/town": "7376c0d1f631ed817d3dc9029a69c17ee470be9aa6666d4975100a2f8b55e745",
@@ -595,7 +583,10 @@
     "settlements/opal-ford/dist/opal-ford.tex.qiblai.js": "75740524e477e300d29de12071aed53910abd62c0ee64c66e2d7511bd3b2b37a",
     "settlements/opal-ford/dist/opal-ford.tex.xanadu-2.js": "b66160901a3e204221d7083d32f8232301b51ae8eaf182fd2d13874814289b65",
     "settlements/opal-ford/dist/opal-ford.tex.xanadu-bio.js": "f5e400150ff5966d734c6a13d45fbd1fa2b77d76815522d4822f7643d37b9238",
-    "settlements/opal-ford/dist/opal-ford.tex.xanadu.js": "1d91d2d4f3ea891454644ce04ef035d88ad782a26899d867cc3ef4755ba86e8f"
+    "settlements/opal-ford/dist/opal-ford.tex.xanadu.js": "1d91d2d4f3ea891454644ce04ef035d88ad782a26899d867cc3ef4755ba86e8f",
+    "settlements/opal-ford/gen/69m-of-tune.js": "91e7e60677a7cabb10f7e00d7b089d8ee438bfe0b89bd3d43f15647249b47b93",
+    "settlements/opal-ford/gen/69p-kcity-bundle.js": "87df91ed3d2e09f10c9f672332b9f37babe3e1d535fc5cec4dcef61560d9e170",
+    "settlements/opal-ford/gen/86-bio-31b-core-leafset.js": "45fcd1f65195be2f5ee9bfe2e8d3caa77586d7e81e1a70fc3b3c1520f85fe2ef"
    },
    "outputs_raw": {
     "settlements/opal-ford/build-manifest-town.json": "c9b0390a883af637cc2e5c57c70f41dcb25a1ed166c3b661f477bf037acdc62e",
@@ -604,7 +595,10 @@
     "settlements/opal-ford/dist/opal-ford.tex.qiblai.js": "75740524e477e300d29de12071aed53910abd62c0ee64c66e2d7511bd3b2b37a",
     "settlements/opal-ford/dist/opal-ford.tex.xanadu-2.js": "b66160901a3e204221d7083d32f8232301b51ae8eaf182fd2d13874814289b65",
     "settlements/opal-ford/dist/opal-ford.tex.xanadu-bio.js": "f5e400150ff5966d734c6a13d45fbd1fa2b77d76815522d4822f7643d37b9238",
-    "settlements/opal-ford/dist/opal-ford.tex.xanadu.js": "1d91d2d4f3ea891454644ce04ef035d88ad782a26899d867cc3ef4755ba86e8f"
+    "settlements/opal-ford/dist/opal-ford.tex.xanadu.js": "1d91d2d4f3ea891454644ce04ef035d88ad782a26899d867cc3ef4755ba86e8f",
+    "settlements/opal-ford/gen/69m-of-tune.js": "91e7e60677a7cabb10f7e00d7b089d8ee438bfe0b89bd3d43f15647249b47b93",
+    "settlements/opal-ford/gen/69p-kcity-bundle.js": "87df91ed3d2e09f10c9f672332b9f37babe3e1d535fc5cec4dcef61560d9e170",
+    "settlements/opal-ford/gen/86-bio-31b-core-leafset.js": "45fcd1f65195be2f5ee9bfe2e8d3caa77586d7e81e1a70fc3b3c1520f85fe2ef"
    }
   }
  }

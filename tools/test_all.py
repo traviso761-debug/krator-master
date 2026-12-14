@@ -70,8 +70,14 @@ ASBUILT_NIGHTLY = [
     ('kits/cascade/dist/cascade.html', 'cascade', []),
     # the Atitlan houses' roof stairs and decks (no interiors yet: the storeys are solid stone, unclaimed volume, never gated)
     ('kits/xanadu/dist/xanadu-atitlan.html', 'xanadu-atitlan', []),
+    # the Black Ninth camp kit's hollow houses, dojo and ronin's range (kits/xanadu PLAN-BANDITS.md XB4; review kits/xanadu/asbuilt/bandits)
+    ('kits/xanadu/dist/xanadu-bandits.html', 'xanadu-bandits', []),
     # the highlander frontier homesteads and civic buildings (kits/highlands PLAN-FRONTIER.md HF2; review kits/highlands/asbuilt/frontier)
     ('kits/highlands/dist/highlands-frontier.html', 'highlands-frontier', []),
+    # the lake pirates' houses (frontier houses re-dressed; kits/highlands PLAN-LAKE-REAVERS.md L3; review kits/highlands/asbuilt/lake-pirates)
+    ('kits/highlands/dist/highlands-lake-pirates.html', 'highlands-lake-pirates', []),
+    # BF-04 the Red-Chalk Reivers' bastles and half-peels, on the sheet and in the hold (kits/highlands PLAN-REIVERS.md R4; review kits/highlands/asbuilt/reivers)
+    ('kits/highlands/dist/highlands-reivers.html', 'highlands-reivers', []),
     # N7: the vassal kits' governor's palaces (their kit sheets) and Voth's cantons, indexed a unit at a time (the whole city
     # ran the browser out of memory three times); budgets accepted from the reviews of 2026-12-07 (338f400b1's tool)
     ('settlements/iziz/dist/iziz-vernacular.html', 'vassal-palace', []),
@@ -84,6 +90,13 @@ ASBUILT_NIGHTLY = [
     ('kits/yuni/dist/yuni-frontier.html', 'yuni-frontier', []),   # the frontier homesteads' interiors (kits/yuni/asbuilt/REVIEW.md)
     ('kits/iziz-vernacular/dist/iziz-vernacular-desert.html', 'iziz-desert', []),   # the desert tier's houses (PLAN-DESERT.md D3)
     ('kits/archmen/dist/archmen.html', 'archmen', []),   # the Archmen houses' interiors (kits/archmen/asbuilt/REVIEW.md)
+    ('kits/islanders/dist/islanders-modular.html', 'islanders-modular', []),   # the Islanders' modular houses (kits/islanders/asbuilt/REVIEW.md)
+    ('kits/islanders/dist/islanders-rovers.html', 'islanders-rovers', []),   # Tei Lete's rover houses, PF-02 (kits/islanders/asbuilt/REVIEW.md)
+    ('settlements/jimjam/dist/jimjam-modular.html', 'jimjam-modular', []),   # Jimjam's modular houses (settlements/jimjam/asbuilt/modular/REVIEW.md)
+    ('kits/tin-skulls/dist/tin-skulls.html', 'tin-skulls', []),   # the Tin-Skull shanties and the HQ bays in the wreck (kits/tin-skulls/asbuilt/REVIEW.md)
+    ('kits/salt-thirsters/dist/salt-thirsters.html', 'salt-thirsters', []),   # the Salt-Thirsters' shacks and court (kits/salt-thirsters/asbuilt/REVIEW.md)
+    ('kits/dust-devils/dist/dust-devils.html', 'dust-devils', []),   # the Dust-Devils pieces' rooms (kits/dust-devils/asbuilt/REVIEW.md)
+    ('kits/hullfall/dist/hullfall.html', 'hullfall', []),   # Hullfall's houses' rooms (kits/hullfall/asbuilt/REVIEW.md)
     # the Throne colony kit's houses drawn hollow with their interiors (settlements/voth/catalog/colony-interiors.html)
     ('settlements/voth/catalog/colony-interiors.html', 'voth-colony', []),
     # the towns (as-built session B, 2026-12-10; budgets accepted from each town's reviewed findings.json). Qiblai's city

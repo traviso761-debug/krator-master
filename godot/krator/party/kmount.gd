@@ -41,6 +41,11 @@ const SPECIES := {
 		"clip_mps": {"walk": 7.0, "trot": 11.5, "run": 16.5, "fly_soar": 13.5, "fly_flap": 10.0}},
 	"br_giant_dragonfly": {"name": "giant dragonfly", "flying": true, "saddle_y": 1.12, "saddle_z": 0.15, "girth": 1.10,
 		"clip_mps": {"walk": 7.5, "trot": 12.5, "run": 18.0, "fly_soar": 14.5, "fly_flap": 11.0}},
+	## the East Abyss's riding lizard (kits/eastern-abyssal/PLAN-IFRILEN.md IF6: the Ifrilen's mount, bought or stolen): the
+	## saddle is the rig's Socket_Rider (abyss_outlands_fauna_rigged.glb: 1.07 m up, 0.02 m forward); the walk is the rig's
+	## stride (caravan_spawner.gd 1.85 m/s), the trot and run STAND-INS
+	"abyss_riding_lizard": {"name": "riding lizard", "saddle_y": 1.07, "saddle_z": 0.02, "girth": 0.95,
+		"clip_mps": {"walk": 1.85, "trot": 3.6, "run": 6.6}},
 }
 ## travel.mount: a beast's walk and run (m/s) overland; `fight_ms` its pace in a fight (a canter, not a flat gallop)
 static var GAIT: Dictionary = KGamePace.read("travel.mount", {
@@ -54,6 +59,7 @@ static var GAIT: Dictionary = KGamePace.read("travel.mount", {
 	"br_wingclaw_archaeopteryx": {"walk_ms": 8.0, "run_ms": 17.0, "fight_ms": 13.0},
 	"br_nightwing_bat": {"walk_ms": 7.5, "run_ms": 16.5, "fight_ms": 12.5},
 	"br_giant_dragonfly": {"walk_ms": 8.2, "run_ms": 17.5, "fight_ms": 13.5},
+	"abyss_riding_lizard": {"walk_ms": 1.6, "run_ms": 4.4, "fight_ms": 6.0},
 })
 
 var species := ""

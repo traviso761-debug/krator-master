@@ -73,6 +73,9 @@ def interiors_bundle():
 # the Atitlan houses' families (xat*: their walls, stone and murals) are drawn only by the --atitlan page: the others leave them out
 import json as _json
 XAT_ONLY = tuple(f for f in _json.load(open(os.path.join(HERE, 'tex', 'pack.json'), encoding='utf-8')).get('families', {}) if f.startswith('xat'))
+# the Black Ninth camp kit's families (xb*: PLAN-BANDITS.md, the Yuni frontier rule of 2026-12-10: new families stay kit-local) are
+# drawn only by the --bandits page: the others leave them out
+XB_ONLY = tuple(f for f in _json.load(open(os.path.join(HERE, 'tex', 'pack.json'), encoding='utf-8')).get('families', {}) if f.startswith('xb'))
 TEMPLES = '--temples' in sys.argv
 # the guild halls and mercenary halls (core/modhouse/PLAN-GUILD-AND-MERCENARY-HALLS.md H1, H2; 2026-12-07): dist/xanadu-halls.html, from
 # targets/halls/, with core/hall (KHALL: the programmes, the set-out, the layout, the spec), the kit's spec and drawer (88za, 88zc) and the temples' parts they
@@ -91,7 +94,7 @@ if HALLS:
     paths.update({f: os.path.join(HERE, 'targets', 'sheet', f) for f in ('88y-xasheet-matlib.js', '91t-xasheet-tags.js')})
     paths['89q0-qb-helpers.js'] = os.path.join(ROOT, 'kits', 'qiblai', 'src', '89q0-qb-helpers.js')
     paths['94t-xatemples-furnish.js'] = os.path.join(HERE, 'targets', 'temples', '94t-xatemples-furnish.js')   # the catalog pieces a cut hands over (XT_FURN), built as the temples' halls build theirs
-    S = ksheet.compose(HERE, paths, generative=generative + ['88xb-xt-temples.js', '88xc-xt-temple-hall-draw.js', '88zc-xh-hall-draw.js'], pack='xanadu', exclude=XAT_ONLY,
+    S = ksheet.compose(HERE, paths, generative=generative + ['88xb-xt-temples.js', '88xc-xt-temple-hall-draw.js', '88zc-xh-hall-draw.js'], pack='xanadu', exclude=XAT_ONLY + XB_ONLY,
                        virtual={'69d-interiors-bundle.js': interiors_bundle(),
                                 '69d2-furniture-bundle.js': furniture_bundle.bundle(['xanadu', 'qiblai'], tex=True)}, target='halls')
     BSRC.report()
@@ -100,6 +103,46 @@ if HALLS:
     ksheet.write(S, 'xanadu-halls.html', do_checks='--no-checks' not in sys.argv)
     if os.path.isfile(mf):   # the sheet keeps build-manifest.json; this page's is build-manifest-halls.json
         with open(os.path.join(HERE, 'build-manifest-halls.json'), 'wb') as fh:
+            fh.write(open(mf, 'rb').read())
+        if prev_mf is not None:
+            with open(mf, 'wb') as fh:
+                fh.write(prev_mf)
+        else:
+            os.remove(mf)
+    sys.exit(0)
+# the Black Ninth's camp kit (PLAN-BANDITS.md; BF-11, 2026-12-14): dist/xanadu-bandits.html, from targets/bandits/, with the record
+# (88ze: XBMOD, on core/modhouse), the materials and parts (88zf), the frames and defs (88zg) and the Tower of the Ninth Spoke (88zgt: the
+# modular temples' tower plan, so the temples' record and drawer are read from extra/ as the halls page reads them), and the sheet's own
+# library bind and tags read in place. Its families (xb*) are drawn by this page only. The kit's sheet does not take them.
+BANDITS = '--bandits' in sys.argv
+if BANDITS:
+    XT = list(XT_DATA) + ['88xb-xt-temples.js', '88xc-xt-temple-hall-draw.js']
+    XB = ['88xe-xb-mat.js', '88ze-xb-mod-record.js', '88zf-xb-mod-parts.js', '88zg-xb-mod-houses.js', '88zgt-xb-tower.js', '88zh-xb-fixed.js',
+          '88zi-xb-camp.js', '88zj-xb-hq.js', '88zk-xb-monastery.js']
+    paths.update({f: os.path.join(HERE, 'extra', f) for f in XT + XB})
+    # core/camp's shared outlaw HQ contract (KCAMP.outlawHQ, 52) and what it reads (the culture rows 10, KCAMP.seedOf 20, the outlaw
+    # row and KCAMP.lookout 50), read in place, keyed to load after core/rand and before the kit's camp (88zi)
+    paths.update({'62a-camp-cultures.js': os.path.join(ROOT, 'core', 'camp', '10-camp-cultures.js'),
+                  '62b-camp-census.js': os.path.join(ROOT, 'core', 'camp', '20-camp-census.js'),
+                  '62c-camp-outlaw.js': os.path.join(ROOT, 'core', 'camp', '50-camp-outlaw.js'),
+                  '62d-camp-outlaw-hq.js': os.path.join(ROOT, 'core', 'camp', '52-camp-outlaw-hq.js')})
+    paths.update({f: os.path.join(HERE, 'targets', 'sheet', f) for f in ('88y-xasheet-matlib.js', '91t-xasheet-tags.js')})
+    paths['89q0-qb-helpers.js'] = os.path.join(ROOT, 'kits', 'qiblai', 'src', '89q0-qb-helpers.js')
+    # the interiors (XB4, 2026-12-14): the Vernacular's hollow bodies (69e, read in place) draw the houses round the record's planned
+    # rooms (88zg); the catalog's furniture (the xanadu culture through its chain, one closure) furnishes them (targets/bandits/94b)
+    paths['69e-vern-hollow.js'] = os.path.join(ROOT, 'kits', 'iziz-vernacular', 'src', '69e-vern-hollow.js')
+    sys.path.insert(0, os.path.join(ROOT, 'kits', 'catalog'))
+    import furniture_bundle
+    S = ksheet.compose(HERE, paths, generative=generative + ['88xb-xt-temples.js', '88xc-xt-temple-hall-draw.js', '88zg-xb-mod-houses.js', '88zgt-xb-tower.js',
+                                                    '88zh-xb-fixed.js', '88zj-xb-hq.js', '88zk-xb-monastery.js'],
+                       pack='xanadu', exclude=XAT_ONLY, virtual={'69d-interiors-bundle.js': interiors_bundle(),
+                                                                 '69d2-furniture-bundle.js': furniture_bundle.bundle(['xanadu'], tex=True)}, target='bandits')
+    BSRC.report()
+    mf = os.path.join(HERE, 'build-manifest.json')
+    prev_mf = open(mf, 'rb').read() if os.path.isfile(mf) else None
+    ksheet.write(S, 'xanadu-bandits.html', do_checks='--no-checks' not in sys.argv)
+    if os.path.isfile(mf):   # the sheet keeps build-manifest.json; this page's is build-manifest-bandits.json
+        with open(os.path.join(HERE, 'build-manifest-bandits.json'), 'wb') as fh:
             fh.write(open(mf, 'rb').read())
         if prev_mf is not None:
             with open(mf, 'wb') as fh:
@@ -120,7 +163,7 @@ if ATITLAN:
     paths['69e-vern-hollow.js'] = os.path.join(ROOT, 'kits', 'iziz-vernacular', 'src', '69e-vern-hollow.js')
     sys.path.insert(0, os.path.join(ROOT, 'kits', 'catalog'))
     import furniture_bundle
-    S = ksheet.compose(HERE, paths, generative=generative + ['88od-xat-houses.js'], pack='xanadu',
+    S = ksheet.compose(HERE, paths, generative=generative + ['88od-xat-houses.js'], pack='xanadu', exclude=XB_ONLY,
                        virtual={'69d-interiors-bundle.js': interiors_bundle(),
                                 '69d2-furniture-bundle.js': furniture_bundle.bundle(['xanadu'], tex=True)}, target='atitlan')
     BSRC.report()
@@ -147,7 +190,7 @@ if TEMPLES:
     # the grand chapels of Qiblai are drawn in the Qiblai kit's grammar: its helpers (qnCube, qnBatK, qnWheelDeer, qnBanner,
     # qnChorten), read in place; none of its buildings
     paths['89q0-qb-helpers.js'] = os.path.join(ROOT, 'kits', 'qiblai', 'src', '89q0-qb-helpers.js')
-    S = ksheet.compose(HERE, paths, generative=generative + ['77b-xa-shrines.js', '88xb-xt-temples.js', '88xc-xt-temple-hall-draw.js'], pack='xanadu', exclude=XAT_ONLY,
+    S = ksheet.compose(HERE, paths, generative=generative + ['77b-xa-shrines.js', '88xb-xt-temples.js', '88xc-xt-temple-hall-draw.js'], pack='xanadu', exclude=XAT_ONLY + XB_ONLY,
                        virtual={'69d-interiors-bundle.js': interiors_bundle(),
                                 '69d2-furniture-bundle.js': furniture_bundle.bundle(['xanadu', 'qiblai'], tex=True)}, target='temples')
     BSRC.report()
@@ -162,6 +205,6 @@ if TEMPLES:
                 fh.write(prev_mf)
     sys.exit(0)
 
-S = ksheet.compose(HERE, paths, generative=generative, pack='xanadu', exclude=XAT_ONLY, virtual={'69d-interiors-bundle.js': interiors_bundle()})
+S = ksheet.compose(HERE, paths, generative=generative, pack='xanadu', exclude=XAT_ONLY + XB_ONLY, virtual={'69d-interiors-bundle.js': interiors_bundle()})
 BSRC.report()   # --list-sources: every file read above, then exit
 ksheet.write(S, 'xanadu.html', do_checks='--no-checks' not in sys.argv)

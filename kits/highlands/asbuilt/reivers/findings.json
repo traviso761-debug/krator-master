@@ -1,0 +1,2519 @@
+{
+"page": "kits/highlands/dist/highlands-reivers.html",
+"adapter": "highlands-reivers",
+"index": {
+"meshes": 24,
+"leaves": 1,
+"tris": 130074,
+"cap": 130168,
+"arch": 130074,
+"shell": 0,
+"ground": 0,
+"cells": 476035,
+"items": 525786,
+"ms": 75
+},
+"findings": [
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 70.45,
+"y": 0,
+"z": -447.9,
+"unit": "hlrv.rv_halfpeel@2109242632:foothold,-,gorge+bf04-hq-foothold:boss:13.20.rv_halfpeel@2109242632",
+"plane": 0,
+"text": "about 8 m² enclosed and claimed by no room (x 66.5..74.5, z -448.4..-447.4); under kit rv_box_hl_wood in ? 3.9 m over the probe, over kit rv_box_rammed in ? 1.5 m under it; beside hlrv.rv_halfpeel@2109242632:foothold,-,gorge+bf04-hq-foothold:boss:13.20.rv_halfpeel@2109242632:rv_halfpeel@2109242632.c0s0",
+"code": "U1",
+"sheet": "hlrv.rv_halfpeel@2109242632_foothold,-,gorge+bf04-hq-foothold_boss_13.20.rv_halfpeel@2109242632/00-y0.svg",
+"area": 8,
+"bbox": [
+66.45,
+74.45,
+-448.4,
+-447.4
+],
+"beside": [
+"hlrv.rv_halfpeel@2109242632:foothold,-,gorge+bf04-hq-foothold:boss:13.20.rv_halfpeel@2109242632:rv_halfpeel@2109242632.c0s0"
+],
+"up": 3.9,
+"down": 1.47
+}
+],
+"rooms": {
+"hlrv.rv_shieling@3420579070:foothold,-,gorge.0.rv_shieling@3420579070:rv_shieling@3420579070.c0": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 5,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-49.5,
+0.04,
+-7.5,
+-49.5,
+0.04,
+-4.5,
+-46.5,
+0.04,
+-7.5
+],
+"ceilTri": [
+-49.5,
+2.4,
+-7.5,
+-46.5,
+2.4,
+-7.5,
+-46.5,
+2.4,
+-4.5
+],
+"ceilAt": [
+-47.31,
+-6.69
+]
+},
+"hlrv.rv_shieling@1000125353:established,-,gorge.1.rv_shieling@1000125353:rv_shieling@1000125353.c0": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 5,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-28.2,
+0.04,
+-7.2,
+-28.2,
+0.04,
+-4.8,
+-24.6,
+0.04,
+-7.2
+],
+"ceilTri": [
+-28.2,
+2.4,
+-7.2,
+-19.8,
+2.4,
+-7.2,
+-19.8,
+2.4,
+-4.8
+],
+"ceilAt": [
+-25.57,
+-6.55
+]
+},
+"hlrv.rv_shieling@1000125353:established,-,gorge.1.rv_shieling@1000125353:rv_shieling@1000125353.c1": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 3,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-23.7,
+0.04,
+-4.8,
+-19.8,
+0.04,
+-4.8,
+-19.8,
+0.04,
+-7.2
+],
+"ceilTri": [
+-28.2,
+2.4,
+-7.2,
+-19.8,
+2.4,
+-7.2,
+-19.8,
+2.4,
+-4.8
+],
+"ceilAt": [
+-20.85,
+-6.55
+]
+},
+"hlrv.rv_shieling@1008041542:surge,-,gorge.2.rv_shieling@1008041542:rv_shieling@1008041542.c0": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 5,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-1.5,
+0.04,
+-7.2,
+-1.5,
+0.04,
+-4.8,
+1.5,
+0.04,
+-7.2
+],
+"ceilTri": [
+-1.5,
+2.4,
+-7.2,
+1.5,
+2.4,
+-7.2,
+1.5,
+2.4,
+-4.8
+],
+"ceilAt": [
+0.69,
+-6.55
+]
+},
+"hlrv.rv_shieling@664220984:bought-back,-,gorge.3.rv_shieling@664220984:rv_shieling@664220984.c0": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 5,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+22.2,
+0.04,
+-4.8,
+25.8,
+0.04,
+-4.8,
+25.8,
+0.04,
+-7.2
+],
+"ceilTri": [
+22.2,
+2.4,
+-7.2,
+25.8,
+2.4,
+-7.2,
+25.8,
+2.4,
+-4.8
+],
+"ceilAt": [
+24.83,
+-6.55
+]
+},
+"hlrv.rv_bastle@1280593835:established,ransom,gorge.4.rv_bastle@1280593835:rv_bastle@1280593835.c0s0": {
+"floor": 0.04,
+"ceiling": 2.5,
+"pieces": 2,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-51.9,
+0.04,
+-38.5,
+-44.1,
+0.04,
+-38.5,
+-44.1,
+0.04,
+-43.9
+],
+"ceilTri": [
+-51.9,
+2.5,
+-43.9,
+-44.1,
+2.5,
+-43.9,
+-44.1,
+2.5,
+-38.5
+],
+"ceilAt": [
+-46.21,
+-42.44
+]
+},
+"hlrv.rv_bastle@1280593835:established,ransom,gorge.4.rv_bastle@1280593835:rv_bastle@1280593835.c0s1": {
+"floor": 2.7,
+"ceiling": 5.4,
+"pieces": 12,
+"floorWhat": "kit rv_box_hl_wood in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-51.9,
+2.7,
+-38.5,
+-44.1,
+2.7,
+-38.5,
+-44.1,
+2.7,
+-43.9
+],
+"ceilTri": [
+-51.9,
+5.4,
+-43.9,
+-44.1,
+5.4,
+-43.9,
+-44.1,
+5.4,
+-38.5
+],
+"ceilAt": [
+-46.21,
+-42.44
+]
+},
+"hlrv.rv_bastle@3317328902:established,loot,gorge.5.rv_bastle@3317328902:rv_bastle@3317328902.c0s0": {
+"floor": 0.04,
+"ceiling": 2.5,
+"pieces": 7,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-27,
+0.04,
+-38.5,
+-21,
+0.04,
+-38.5,
+-21,
+0.04,
+-43.9
+],
+"ceilTri": [
+-27,
+2.5,
+-43.9,
+-21,
+2.5,
+-43.9,
+-21,
+2.5,
+-38.5
+],
+"ceilAt": [
+-22.62,
+-42.44
+]
+},
+"hlrv.rv_bastle@3317328902:established,loot,gorge.5.rv_bastle@3317328902:rv_bastle@3317328902.c0s1": {
+"floor": 2.7,
+"ceiling": 5.4,
+"pieces": 9,
+"floorWhat": "kit rv_box_hl_wood in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-27,
+2.7,
+-38.5,
+-21,
+2.7,
+-38.5,
+-21,
+2.7,
+-43.9
+],
+"ceilTri": [
+-27,
+5.4,
+-43.9,
+-21,
+5.4,
+-43.9,
+-21,
+5.4,
+-38.5
+],
+"ceilAt": [
+-22.62,
+-42.44
+]
+},
+"hlrv.rv_bastle@1282008618:established,officer,gorge.6.rv_bastle@1282008618:rv_bastle@1282008618.c0s0": {
+"floor": 0.04,
+"ceiling": 2.5,
+"pieces": 3,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-3,
+0.04,
+-39.1,
+3,
+0.04,
+-39.1,
+3,
+0.04,
+-43.3
+],
+"ceilTri": [
+-3,
+2.5,
+-43.3,
+3,
+2.5,
+-43.3,
+3,
+2.5,
+-39.1
+],
+"ceilAt": [
+1.38,
+-42.17
+]
+},
+"hlrv.rv_bastle@1282008618:established,officer,gorge.6.rv_bastle@1282008618:rv_bastle@1282008618.c0s1": {
+"floor": 2.7,
+"ceiling": 5.4,
+"pieces": 8,
+"floorWhat": "kit rv_box_hl_wood in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-3,
+2.7,
+-39.1,
+3,
+2.7,
+-39.1,
+3,
+2.7,
+-43.3
+],
+"ceilTri": [
+-3,
+5.4,
+-43.3,
+3,
+5.4,
+-43.3,
+3,
+5.4,
+-39.1
+],
+"ceilAt": [
+1.38,
+-42.17
+]
+},
+"hlrv.rv_bastle@1042029974:established,officer,gorge.7.rv_bastle@1042029974:rv_bastle@1042029974.c0s0": {
+"floor": 0.04,
+"ceiling": 2.5,
+"pieces": 4,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+20.7,
+0.04,
+-39.1,
+27.3,
+0.04,
+-39.1,
+27.3,
+0.04,
+-43.3
+],
+"ceilTri": [
+20.7,
+2.5,
+-43.3,
+27.3,
+2.5,
+-43.3,
+27.3,
+2.5,
+-39.1
+],
+"ceilAt": [
+25.52,
+-42.17
+]
+},
+"hlrv.rv_bastle@1042029974:established,officer,gorge.7.rv_bastle@1042029974:rv_bastle@1042029974.c0s1": {
+"floor": 2.7,
+"ceiling": 5.4,
+"pieces": 8,
+"floorWhat": "kit rv_box_hl_wood in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+20.7,
+2.7,
+-39.1,
+27.3,
+2.7,
+-39.1,
+27.3,
+2.7,
+-43.3
+],
+"ceilTri": [
+20.7,
+5.4,
+-43.3,
+27.3,
+5.4,
+-43.3,
+27.3,
+5.4,
+-39.1
+],
+"ceilAt": [
+25.52,
+-42.17
+]
+},
+"hlrv.rv_bastle@312959175:established,officer,gorge.8.rv_bastle@312959175:rv_bastle@312959175.c0s0": {
+"floor": 0.04,
+"ceiling": 2.5,
+"pieces": 4,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+44.4,
+0.04,
+-39.1,
+51.6,
+0.04,
+-39.1,
+51.6,
+0.04,
+-43.3
+],
+"ceilTri": [
+44.4,
+2.5,
+-43.3,
+51.6,
+2.5,
+-43.3,
+51.6,
+2.5,
+-39.1
+],
+"ceilAt": [
+49.66,
+-42.17
+]
+},
+"hlrv.rv_bastle@312959175:established,officer,gorge.8.rv_bastle@312959175:rv_bastle@312959175.c0s1": {
+"floor": 2.7,
+"ceiling": 5.4,
+"pieces": 9,
+"floorWhat": "kit rv_box_hl_wood in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+44.4,
+2.7,
+-39.1,
+51.6,
+2.7,
+-39.1,
+51.6,
+2.7,
+-43.3
+],
+"ceilTri": [
+44.4,
+5.4,
+-43.3,
+51.6,
+5.4,
+-43.3,
+51.6,
+5.4,
+-39.1
+],
+"ceilAt": [
+49.66,
+-42.17
+]
+},
+"hlrv.rv_bastle@1280593835:foothold,officer,gorge.9.rv_bastle@1280593835:rv_bastle@1280593835.c0s0": {
+"floor": 0.04,
+"ceiling": 2.5,
+"pieces": 5,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-51.9,
+0.04,
+-75.7,
+-44.1,
+0.04,
+-75.7,
+-44.1,
+0.04,
+-81.1
+],
+"ceilTri": [
+-51.9,
+2.5,
+-81.1,
+-44.1,
+2.5,
+-81.1,
+-44.1,
+2.5,
+-75.7
+],
+"ceilAt": [
+-46.21,
+-79.64
+]
+},
+"hlrv.rv_bastle@1280593835:foothold,officer,gorge.9.rv_bastle@1280593835:rv_bastle@1280593835.c0s1": {
+"floor": 2.7,
+"ceiling": 5.4,
+"pieces": 11,
+"floorWhat": "kit rv_box_hl_wood in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-51.9,
+2.7,
+-81.1,
+-51.9,
+2.7,
+-75.7,
+-44.1,
+2.7,
+-81.1
+],
+"ceilTri": [
+-51.9,
+5.4,
+-81.1,
+-44.1,
+5.4,
+-81.1,
+-44.1,
+5.4,
+-75.7
+],
+"ceilAt": [
+-46.21,
+-79.64
+]
+},
+"hlrv.rv_bastle@3317328902:established,officer,gorge.10.rv_bastle@3317328902:rv_bastle@3317328902.c0s0": {
+"floor": 0.04,
+"ceiling": 2.5,
+"pieces": 4,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-27,
+0.04,
+-75.7,
+-21,
+0.04,
+-75.7,
+-21,
+0.04,
+-81.1
+],
+"ceilTri": [
+-27,
+2.5,
+-81.1,
+-21,
+2.5,
+-81.1,
+-21,
+2.5,
+-75.7
+],
+"ceilAt": [
+-22.62,
+-79.64
+]
+},
+"hlrv.rv_bastle@3317328902:established,officer,gorge.10.rv_bastle@3317328902:rv_bastle@3317328902.c0s1": {
+"floor": 2.7,
+"ceiling": 5.4,
+"pieces": 9,
+"floorWhat": "kit rv_box_hl_wood in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-27,
+2.7,
+-75.7,
+-21,
+2.7,
+-75.7,
+-21,
+2.7,
+-81.1
+],
+"ceilTri": [
+-27,
+5.4,
+-81.1,
+-21,
+5.4,
+-81.1,
+-21,
+5.4,
+-75.7
+],
+"ceilAt": [
+-22.62,
+-79.64
+]
+},
+"hlrv.rv_bastle@1282008618:surge,officer,gorge.11.rv_bastle@1282008618:rv_bastle@1282008618.c0s0": {
+"floor": 0.04,
+"ceiling": 2.5,
+"pieces": 3,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-3,
+0.04,
+-76.3,
+3,
+0.04,
+-76.3,
+3,
+0.04,
+-80.5
+],
+"ceilTri": [
+-3,
+2.5,
+-80.5,
+3,
+2.5,
+-80.5,
+3,
+2.5,
+-76.3
+],
+"ceilAt": [
+1.38,
+-79.37
+]
+},
+"hlrv.rv_bastle@1282008618:surge,officer,gorge.11.rv_bastle@1282008618:rv_bastle@1282008618.c0s1": {
+"floor": 2.7,
+"ceiling": 5.4,
+"pieces": 8,
+"floorWhat": "kit rv_box_hl_wood in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-3,
+2.7,
+-76.3,
+3,
+2.7,
+-76.3,
+3,
+2.7,
+-80.5
+],
+"ceilTri": [
+-3,
+5.4,
+-80.5,
+3,
+5.4,
+-80.5,
+3,
+5.4,
+-76.3
+],
+"ceilAt": [
+1.38,
+-79.37
+]
+},
+"hlrv.rv_bastle@1042029974:bought-back,officer,gorge.12.rv_bastle@1042029974:rv_bastle@1042029974.c0s0": {
+"floor": 0.04,
+"ceiling": 2.5,
+"pieces": 4,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+20.7,
+0.04,
+-76.3,
+27.3,
+0.04,
+-76.3,
+27.3,
+0.04,
+-80.5
+],
+"ceilTri": [
+20.7,
+2.5,
+-80.5,
+27.3,
+2.5,
+-80.5,
+27.3,
+2.5,
+-76.3
+],
+"ceilAt": [
+25.52,
+-79.37
+]
+},
+"hlrv.rv_bastle@1042029974:bought-back,officer,gorge.12.rv_bastle@1042029974:rv_bastle@1042029974.c0s1": {
+"floor": 2.7,
+"ceiling": 5.4,
+"pieces": 8,
+"floorWhat": "kit rv_box_hl_wood in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+20.7,
+2.7,
+-76.3,
+27.3,
+2.7,
+-76.3,
+27.3,
+2.7,
+-80.5
+],
+"ceilTri": [
+20.7,
+5.4,
+-80.5,
+27.3,
+5.4,
+-80.5,
+27.3,
+5.4,
+-76.3
+],
+"ceilAt": [
+25.52,
+-79.37
+]
+},
+"hlrv.rv_halfpeel@1809767754:foothold,-,gorge.13.rv_halfpeel@1809767754:rv_halfpeel@1809767754.c0s0": {
+"floor": 0.04,
+"ceiling": 2.5,
+"pieces": 6,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-57.8,
+0.04,
+-113.3,
+-54.2,
+0.04,
+-113.3,
+-54.2,
+0.04,
+-116.9
+],
+"ceilTri": [
+-56.9,
+2.5,
+-116.9,
+-54.2,
+2.5,
+-116.9,
+-54.2,
+2.5,
+-113.3
+],
+"ceilAt": [
+-55.17,
+-115.93
+]
+},
+"hlrv.rv_halfpeel@1809767754:foothold,-,gorge.13.rv_halfpeel@1809767754:rv_halfpeel@1809767754.c0s1": {
+"floor": 2.7,
+"ceiling": 5.2,
+"pieces": 4,
+"floorWhat": "kit rv_box_hl_wood in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-56.9,
+2.7,
+-116.9,
+-56.9,
+2.7,
+-113.3,
+-54.2,
+2.7,
+-116.9
+],
+"ceilTri": [
+-57.8,
+5.2,
+-116.9,
+-54.2,
+5.2,
+-116.9,
+-54.2,
+5.2,
+-113.3
+],
+"ceilAt": [
+-55.17,
+-115.93
+]
+},
+"hlrv.rv_halfpeel@2930965091:established,-,gorge.14.rv_halfpeel@2930965091:rv_halfpeel@2930965091.c0s0": {
+"floor": 0.04,
+"ceiling": 2.5,
+"pieces": 8,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-32.2,
+0.04,
+-117.2,
+-32.2,
+0.04,
+-113,
+-28,
+0.04,
+-117.2
+],
+"ceilTri": [
+-31.3,
+2.5,
+-117.2,
+-28,
+2.5,
+-117.2,
+-28,
+2.5,
+-113
+],
+"ceilAt": [
+-29.13,
+-116.07
+]
+},
+"hlrv.rv_halfpeel@2930965091:established,-,gorge.14.rv_halfpeel@2930965091:rv_halfpeel@2930965091.c0s1": {
+"floor": 2.7,
+"ceiling": 5.2,
+"pieces": 6,
+"floorWhat": "kit rv_box_hl_wood in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-31.3,
+2.7,
+-117.2,
+-31.3,
+2.7,
+-113,
+-28,
+2.7,
+-117.2
+],
+"ceilTri": [
+-31.3,
+5.2,
+-117.2,
+-28,
+5.2,
+-117.2,
+-28,
+5.2,
+-113
+],
+"ceilAt": [
+-29.13,
+-116.07
+]
+},
+"hlrv.rv_halfpeel@2930965091:established,-,gorge.14.rv_halfpeel@2930965091:rv_halfpeel@2930965091.c0s2": {
+"floor": 5.4,
+"ceiling": 7.9,
+"pieces": 5,
+"floorWhat": "kit rv_box_hl_wood in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-31.3,
+5.4,
+-117.2,
+-31.3,
+5.4,
+-113,
+-28,
+5.4,
+-117.2
+],
+"ceilTri": [
+-32.2,
+7.9,
+-117.2,
+-28,
+7.9,
+-117.2,
+-28,
+7.9,
+-113
+],
+"ceilAt": [
+-29.13,
+-116.07
+]
+},
+"hlrv.rv_halfpeel@2930965091:established,-,gorge.14.rv_halfpeel@2930965091:rv_halfpeel@2930965091.c1": {
+"floor": 0.04,
+"ceiling": 2.32,
+"pieces": 3,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-27.1,
+0.04,
+-113,
+-23.8,
+0.04,
+-113,
+-23.8,
+0.04,
+-116
+],
+"ceilTri": [
+-27.1,
+2.32,
+-116,
+-23.8,
+2.32,
+-116,
+-23.8,
+2.32,
+-113
+],
+"ceilAt": [
+-24.69,
+-115.19
+]
+},
+"hlrv.rv_halfpeel@466990318:surge,-,gorge.15.rv_halfpeel@466990318:rv_halfpeel@466990318.c0s0": {
+"floor": 0.04,
+"ceiling": 2.5,
+"pieces": 8,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-4.5,
+0.04,
+-117.2,
+-4.5,
+0.04,
+-113,
+-0.3,
+0.04,
+-117.2
+],
+"ceilTri": [
+-3.6,
+2.5,
+-117.2,
+-0.3,
+2.5,
+-117.2,
+-0.3,
+2.5,
+-113
+],
+"ceilAt": [
+-1.43,
+-116.07
+]
+},
+"hlrv.rv_halfpeel@466990318:surge,-,gorge.15.rv_halfpeel@466990318:rv_halfpeel@466990318.c0s1": {
+"floor": 2.7,
+"ceiling": 5.2,
+"pieces": 6,
+"floorWhat": "kit rv_box_hl_wood in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-3.6,
+2.7,
+-117.2,
+-3.6,
+2.7,
+-113,
+-0.3,
+2.7,
+-117.2
+],
+"ceilTri": [
+-3.6,
+5.2,
+-117.2,
+-0.3,
+5.2,
+-117.2,
+-0.3,
+5.2,
+-113
+],
+"ceilAt": [
+-1.43,
+-116.07
+]
+},
+"hlrv.rv_halfpeel@466990318:surge,-,gorge.15.rv_halfpeel@466990318:rv_halfpeel@466990318.c0s2": {
+"floor": 5.4,
+"ceiling": 7.9,
+"pieces": 5,
+"floorWhat": "kit rv_box_hl_wood in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-3.6,
+5.4,
+-117.2,
+-3.6,
+5.4,
+-113,
+-0.3,
+5.4,
+-117.2
+],
+"ceilTri": [
+-4.5,
+7.9,
+-117.2,
+-0.3,
+7.9,
+-117.2,
+-0.3,
+7.9,
+-113
+],
+"ceilAt": [
+-1.43,
+-116.07
+]
+},
+"hlrv.rv_halfpeel@466990318:surge,-,gorge.15.rv_halfpeel@466990318:rv_halfpeel@466990318.c1": {
+"floor": 0.04,
+"ceiling": 2.32,
+"pieces": 4,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+0.6,
+0.04,
+-113,
+4.5,
+0.04,
+-113,
+4.5,
+0.04,
+-116
+],
+"ceilTri": [
+0.6,
+2.32,
+-116,
+4.5,
+2.32,
+-116,
+4.5,
+2.32,
+-113
+],
+"ceilAt": [
+3.45,
+-115.19
+]
+},
+"hlrv.rv_halfpeel@1556381594:bought-back,-,gorge.16.rv_halfpeel@1556381594:rv_halfpeel@1556381594.c0s0": {
+"floor": 0.04,
+"ceiling": 2.5,
+"pieces": 8,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+23.5,
+0.04,
+-117.2,
+23.5,
+0.04,
+-113,
+27.7,
+0.04,
+-117.2
+],
+"ceilTri": [
+24.4,
+2.5,
+-117.2,
+27.7,
+2.5,
+-117.2,
+27.7,
+2.5,
+-113
+],
+"ceilAt": [
+26.57,
+-116.07
+]
+},
+"hlrv.rv_halfpeel@1556381594:bought-back,-,gorge.16.rv_halfpeel@1556381594:rv_halfpeel@1556381594.c0s1": {
+"floor": 2.7,
+"ceiling": 5.2,
+"pieces": 5,
+"floorWhat": "kit rv_box_hl_wood in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+24.4,
+2.7,
+-117.2,
+24.4,
+2.7,
+-113,
+27.7,
+2.7,
+-117.2
+],
+"ceilTri": [
+23.5,
+5.2,
+-117.2,
+27.7,
+5.2,
+-117.2,
+27.7,
+5.2,
+-113
+],
+"ceilAt": [
+26.57,
+-116.07
+]
+},
+"hlrv.rv_halfpeel@1556381594:bought-back,-,gorge.16.rv_halfpeel@1556381594:rv_halfpeel@1556381594.c1": {
+"floor": 0.04,
+"ceiling": 2.32,
+"pieces": 4,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+28.6,
+0.04,
+-113,
+32.5,
+0.04,
+-113,
+32.5,
+0.04,
+-116
+],
+"ceilTri": [
+28.6,
+2.32,
+-116,
+32.5,
+2.32,
+-116,
+32.5,
+2.32,
+-113
+],
+"ceilAt": [
+31.45,
+-115.19
+]
+},
+"hlrv.rv_shieling@2722910080:established,-,gorge+bf04-sub-2:shieling.17.rv_shieling@2722910080:rv_shieling@2722910080.c0": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 5,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+66.5,
+0.04,
+-281.1,
+69.5,
+0.04,
+-281.1,
+69.5,
+0.04,
+-284.1
+],
+"ceilTri": [
+66.5,
+2.4,
+-284.1,
+69.5,
+2.4,
+-284.1,
+69.5,
+2.4,
+-281.1
+],
+"ceilAt": [
+68.69,
+-283.29
+]
+},
+"hlrv.rv_bastle@2617132530:foothold,ransom,gorge+bf04-hq-foothold:cages:6.18.rv_bastle@2617132530:rv_bastle@2617132530.c0s0": {
+"floor": 0.04,
+"ceiling": 2.5,
+"pieces": 2,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-46.45,
+0.04,
+-434.4,
+-51.85,
+0.04,
+-434.4,
+-51.85,
+0.04,
+-430.2
+],
+"ceilTri": [
+-46.45,
+2.5,
+-434.4,
+-46.45,
+2.5,
+-430.2,
+-51.85,
+2.5,
+-434.4
+],
+"ceilAt": [
+-47.91,
+-433.27
+]
+},
+"hlrv.rv_bastle@2617132530:foothold,ransom,gorge+bf04-hq-foothold:cages:6.18.rv_bastle@2617132530:rv_bastle@2617132530.c0s1": {
+"floor": 2.7,
+"ceiling": 5.4,
+"pieces": 8,
+"floorWhat": "kit rv_box_hl_wood in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-46.45,
+2.7,
+-434.4,
+-51.85,
+2.7,
+-434.4,
+-51.85,
+2.7,
+-430.2
+],
+"ceilTri": [
+-46.45,
+5.4,
+-434.4,
+-46.45,
+5.4,
+-430.2,
+-51.85,
+5.4,
+-434.4
+],
+"ceilAt": [
+-47.91,
+-433.27
+]
+},
+"hlrv.rv_bastle@3925406879:foothold,loot,gorge+bf04-hq-foothold:store:7.19.rv_bastle@3925406879:rv_bastle@3925406879.c0s0": {
+"floor": 0.04,
+"ceiling": 2.5,
+"pieces": 7,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-26.35,
+0.04,
+-434.4,
+-34.15,
+0.04,
+-434.4,
+-34.15,
+0.04,
+-429.6
+],
+"ceilTri": [
+-26.35,
+2.5,
+-434.4,
+-26.35,
+2.5,
+-429.6,
+-34.15,
+2.5,
+-434.4
+],
+"ceilAt": [
+-28.46,
+-433.1
+]
+},
+"hlrv.rv_bastle@3925406879:foothold,loot,gorge+bf04-hq-foothold:store:7.19.rv_bastle@3925406879:rv_bastle@3925406879.c0s1": {
+"floor": 2.7,
+"ceiling": 5.4,
+"pieces": 10,
+"floorWhat": "kit rv_box_hl_wood in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-26.35,
+2.7,
+-434.4,
+-34.15,
+2.7,
+-434.4,
+-34.15,
+2.7,
+-429.6
+],
+"ceilTri": [
+-26.35,
+5.4,
+-434.4,
+-26.35,
+5.4,
+-429.6,
+-34.15,
+5.4,
+-434.4
+],
+"ceilAt": [
+-28.46,
+-433.1
+]
+},
+"hlrv.rv_halfpeel@2109242632:foothold,-,gorge+bf04-hq-foothold:boss:13.20.rv_halfpeel@2109242632:rv_halfpeel@2109242632.c0s0": {
+"floor": 0.04,
+"ceiling": 2.5,
+"pieces": 8,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+68.45,
+0.04,
+-453.4,
+68.45,
+0.04,
+-449.2,
+72.65,
+0.04,
+-453.4
+],
+"ceilTri": [
+69.35,
+2.5,
+-453.4,
+72.65,
+2.5,
+-453.4,
+72.65,
+2.5,
+-449.2
+],
+"ceilAt": [
+71.52,
+-452.27
+]
+},
+"hlrv.rv_halfpeel@2109242632:foothold,-,gorge+bf04-hq-foothold:boss:13.20.rv_halfpeel@2109242632:rv_halfpeel@2109242632.c0s1": {
+"floor": 2.7,
+"ceiling": 5.2,
+"pieces": 5,
+"floorWhat": "kit rv_box_hl_wood in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+69.35,
+2.7,
+-453.4,
+69.35,
+2.7,
+-449.2,
+72.65,
+2.7,
+-453.4
+],
+"ceilTri": [
+68.45,
+5.2,
+-453.4,
+72.65,
+5.2,
+-453.4,
+72.65,
+5.2,
+-449.2
+],
+"ceilAt": [
+71.52,
+-452.27
+]
+},
+"hlrv.rv_bastle@1014117455:established,ransom,gorge+bf04-hq-established:cages:6.21.rv_bastle@1014117455:rv_bastle@1014117455.c0s0": {
+"floor": 0.04,
+"ceiling": 2.5,
+"pieces": 2,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-53.19,
+0.04,
+-1055.9,
+-53.19,
+0.04,
+-1060.7,
+-59.19,
+0.04,
+-1055.9
+],
+"ceilTri": [
+-53.19,
+2.5,
+-1060.7,
+-53.19,
+2.5,
+-1055.9,
+-59.19,
+2.5,
+-1060.7
+],
+"ceilAt": [
+-54.81,
+-1059.4
+]
+},
+"hlrv.rv_bastle@1014117455:established,ransom,gorge+bf04-hq-established:cages:6.21.rv_bastle@1014117455:rv_bastle@1014117455.c0s1": {
+"floor": 2.7,
+"ceiling": 5.4,
+"pieces": 9,
+"floorWhat": "kit rv_box_hl_wood in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-53.19,
+2.7,
+-1055.9,
+-53.19,
+2.7,
+-1060.7,
+-59.19,
+2.7,
+-1055.9
+],
+"ceilTri": [
+-53.19,
+5.4,
+-1060.7,
+-53.19,
+5.4,
+-1055.9,
+-59.19,
+5.4,
+-1060.7
+],
+"ceilAt": [
+-54.81,
+-1059.4
+]
+},
+"hlrv.rv_bastle@917329473:established,loot,gorge+bf04-hq-established:store:7.22.rv_bastle@917329473:rv_bastle@917329473.c0s0": {
+"floor": 0.04,
+"ceiling": 2.5,
+"pieces": 7,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-33.09,
+0.04,
+-1060.7,
+-40.89,
+0.04,
+-1060.7,
+-40.89,
+0.04,
+-1056.5
+],
+"ceilTri": [
+-33.09,
+2.5,
+-1060.7,
+-33.09,
+2.5,
+-1056.5,
+-40.89,
+2.5,
+-1060.7
+],
+"ceilAt": [
+-35.2,
+-1059.57
+]
+},
+"hlrv.rv_bastle@917329473:established,loot,gorge+bf04-hq-established:store:7.22.rv_bastle@917329473:rv_bastle@917329473.c0s1": {
+"floor": 2.7,
+"ceiling": 5.4,
+"pieces": 9,
+"floorWhat": "kit rv_box_hl_wood in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-33.09,
+2.7,
+-1060.7,
+-40.89,
+2.7,
+-1060.7,
+-40.89,
+2.7,
+-1056.5
+],
+"ceilTri": [
+-33.09,
+5.4,
+-1060.7,
+-33.09,
+5.4,
+-1056.5,
+-40.89,
+5.4,
+-1060.7
+],
+"ceilAt": [
+-35.2,
+-1059.57
+]
+},
+"hlrv.rv_bastle@3321085383:established,officer,gorge+bf04-hq-established:beds:17.23.rv_bastle@3321085383:rv_bastle@3321085383.c0s0": {
+"floor": 0.04,
+"ceiling": 2.5,
+"pieces": 3,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+31.71,
+0.04,
+-1075.5,
+37.11,
+0.04,
+-1075.5,
+37.11,
+0.04,
+-1080.3
+],
+"ceilTri": [
+31.71,
+2.5,
+-1080.3,
+37.11,
+2.5,
+-1080.3,
+37.11,
+2.5,
+-1075.5
+],
+"ceilAt": [
+35.65,
+-1079
+]
+},
+"hlrv.rv_bastle@3321085383:established,officer,gorge+bf04-hq-established:beds:17.23.rv_bastle@3321085383:rv_bastle@3321085383.c0s1": {
+"floor": 2.7,
+"ceiling": 5.4,
+"pieces": 8,
+"floorWhat": "kit rv_box_hl_wood in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+31.71,
+2.7,
+-1075.5,
+37.11,
+2.7,
+-1075.5,
+37.11,
+2.7,
+-1080.3
+],
+"ceilTri": [
+31.71,
+5.4,
+-1080.3,
+37.11,
+5.4,
+-1080.3,
+37.11,
+5.4,
+-1075.5
+],
+"ceilAt": [
+35.65,
+-1079
+]
+},
+"hlrv.rv_halfpeel@1373360585:established,-,gorge+bf04-hq-established:boss:13.24.rv_halfpeel@1373360585:rv_halfpeel@1373360585.c0s0": {
+"floor": 0.04,
+"ceiling": 2.5,
+"pieces": 8,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+79.41,
+0.04,
+-1079.7,
+79.41,
+0.04,
+-1075.5,
+83.61,
+0.04,
+-1079.7
+],
+"ceilTri": [
+80.31,
+2.5,
+-1079.7,
+83.61,
+2.5,
+-1079.7,
+83.61,
+2.5,
+-1075.5
+],
+"ceilAt": [
+82.48,
+-1078.57
+]
+},
+"hlrv.rv_halfpeel@1373360585:established,-,gorge+bf04-hq-established:boss:13.24.rv_halfpeel@1373360585:rv_halfpeel@1373360585.c0s1": {
+"floor": 2.7,
+"ceiling": 5.2,
+"pieces": 6,
+"floorWhat": "kit rv_box_hl_wood in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+80.31,
+2.7,
+-1079.7,
+80.31,
+2.7,
+-1075.5,
+83.61,
+2.7,
+-1079.7
+],
+"ceilTri": [
+80.31,
+5.2,
+-1079.7,
+83.61,
+5.2,
+-1079.7,
+83.61,
+5.2,
+-1075.5
+],
+"ceilAt": [
+82.48,
+-1078.57
+]
+},
+"hlrv.rv_halfpeel@1373360585:established,-,gorge+bf04-hq-established:boss:13.24.rv_halfpeel@1373360585:rv_halfpeel@1373360585.c0s2": {
+"floor": 5.4,
+"ceiling": 7.9,
+"pieces": 5,
+"floorWhat": "kit rv_box_hl_wood in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+80.31,
+5.4,
+-1079.7,
+80.31,
+5.4,
+-1075.5,
+83.61,
+5.4,
+-1079.7
+],
+"ceilTri": [
+79.41,
+7.9,
+-1079.7,
+83.61,
+7.9,
+-1079.7,
+83.61,
+7.9,
+-1075.5
+],
+"ceilAt": [
+82.48,
+-1078.57
+]
+},
+"hlrv.rv_bastle@917329473:surge,ransom,gorge+bf04-hq-surge:cages:6.25.rv_bastle@917329473:rv_bastle@917329473.c0s0": {
+"floor": 0.04,
+"ceiling": 2.5,
+"pieces": 2,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-69.5,
+0.04,
+-1682.8,
+-69.5,
+0.04,
+-1687,
+-77.3,
+0.04,
+-1682.8
+],
+"ceilTri": [
+-69.5,
+2.5,
+-1687,
+-69.5,
+2.5,
+-1682.8,
+-77.3,
+2.5,
+-1687
+],
+"ceilAt": [
+-71.61,
+-1685.87
+]
+},
+"hlrv.rv_bastle@917329473:surge,ransom,gorge+bf04-hq-surge:cages:6.25.rv_bastle@917329473:rv_bastle@917329473.c0s1": {
+"floor": 2.7,
+"ceiling": 5.4,
+"pieces": 10,
+"floorWhat": "kit rv_box_hl_wood in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-69.5,
+2.7,
+-1682.8,
+-69.5,
+2.7,
+-1687,
+-77.3,
+2.7,
+-1682.8
+],
+"ceilTri": [
+-69.5,
+5.4,
+-1687,
+-69.5,
+5.4,
+-1682.8,
+-77.3,
+5.4,
+-1687
+],
+"ceilAt": [
+-71.61,
+-1685.87
+]
+},
+"hlrv.rv_bastle@1014117455:surge,loot,gorge+bf04-hq-surge:store:7.26.rv_bastle@1014117455:rv_bastle@1014117455.c0s0": {
+"floor": 0.04,
+"ceiling": 2.5,
+"pieces": 7,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-51.2,
+0.04,
+-1687,
+-57.2,
+0.04,
+-1687,
+-57.2,
+0.04,
+-1682.2
+],
+"ceilTri": [
+-51.2,
+2.5,
+-1687,
+-51.2,
+2.5,
+-1682.2,
+-57.2,
+2.5,
+-1687
+],
+"ceilAt": [
+-52.82,
+-1685.7
+]
+},
+"hlrv.rv_bastle@1014117455:surge,loot,gorge+bf04-hq-surge:store:7.26.rv_bastle@1014117455:rv_bastle@1014117455.c0s1": {
+"floor": 2.7,
+"ceiling": 5.4,
+"pieces": 9,
+"floorWhat": "kit rv_box_hl_wood in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-51.2,
+2.7,
+-1687,
+-57.2,
+2.7,
+-1687,
+-57.2,
+2.7,
+-1682.2
+],
+"ceilTri": [
+-51.2,
+5.4,
+-1687,
+-51.2,
+5.4,
+-1682.2,
+-57.2,
+5.4,
+-1687
+],
+"ceilAt": [
+-52.82,
+-1685.7
+]
+},
+"hlrv.rv_bastle@831354698:surge,officer,gorge+bf04-hq-surge:beds:17.27.rv_bastle@831354698:rv_bastle@831354698.c0s0": {
+"floor": 0.04,
+"ceiling": 2.5,
+"pieces": 4,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+13.6,
+0.04,
+-1701.8,
+20.8,
+0.04,
+-1701.8,
+20.8,
+0.04,
+-1706
+],
+"ceilTri": [
+13.6,
+2.5,
+-1706,
+20.8,
+2.5,
+-1706,
+20.8,
+2.5,
+-1701.8
+],
+"ceilAt": [
+18.86,
+-1704.87
+]
+},
+"hlrv.rv_bastle@831354698:surge,officer,gorge+bf04-hq-surge:beds:17.27.rv_bastle@831354698:rv_bastle@831354698.c0s1": {
+"floor": 2.7,
+"ceiling": 5.4,
+"pieces": 9,
+"floorWhat": "kit rv_box_hl_wood in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+13.6,
+2.7,
+-1701.8,
+20.8,
+2.7,
+-1701.8,
+20.8,
+2.7,
+-1706
+],
+"ceilTri": [
+13.6,
+5.4,
+-1706,
+20.8,
+5.4,
+-1706,
+20.8,
+5.4,
+-1701.8
+],
+"ceilAt": [
+18.86,
+-1704.87
+]
+},
+"hlrv.rv_bastle@50709269:surge,officer,gorge+bf04-hq-surge:beds:18.28.rv_bastle@50709269:rv_bastle@50709269.c0s0": {
+"floor": 0.04,
+"ceiling": 2.5,
+"pieces": 3,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+19,
+0.04,
+-1687,
+13.6,
+0.04,
+-1687,
+13.6,
+0.04,
+-1682.2
+],
+"ceilTri": [
+19,
+2.5,
+-1687,
+19,
+2.5,
+-1682.2,
+13.6,
+2.5,
+-1687
+],
+"ceilAt": [
+17.54,
+-1685.7
+]
+},
+"hlrv.rv_bastle@50709269:surge,officer,gorge+bf04-hq-surge:beds:18.28.rv_bastle@50709269:rv_bastle@50709269.c0s1": {
+"floor": 2.7,
+"ceiling": 5.4,
+"pieces": 8,
+"floorWhat": "kit rv_box_hl_wood in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+19,
+2.7,
+-1687,
+13.6,
+2.7,
+-1687,
+13.6,
+2.7,
+-1682.2
+],
+"ceilTri": [
+19,
+5.4,
+-1687,
+19,
+5.4,
+-1682.2,
+13.6,
+5.4,
+-1687
+],
+"ceilAt": [
+17.54,
+-1685.7
+]
+},
+"hlrv.rv_bastle@1781311732:surge,officer,gorge+bf04-hq-surge:beds:19.29.rv_bastle@1781311732:rv_bastle@1781311732.c0s0": {
+"floor": 0.04,
+"ceiling": 2.5,
+"pieces": 4,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+33.1,
+0.04,
+-1701.8,
+40.3,
+0.04,
+-1701.8,
+40.3,
+0.04,
+-1706
+],
+"ceilTri": [
+33.1,
+2.5,
+-1706,
+40.3,
+2.5,
+-1706,
+40.3,
+2.5,
+-1701.8
+],
+"ceilAt": [
+38.36,
+-1704.87
+]
+},
+"hlrv.rv_bastle@1781311732:surge,officer,gorge+bf04-hq-surge:beds:19.29.rv_bastle@1781311732:rv_bastle@1781311732.c0s1": {
+"floor": 2.7,
+"ceiling": 5.4,
+"pieces": 9,
+"floorWhat": "kit rv_box_hl_wood in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+33.1,
+2.7,
+-1701.8,
+40.3,
+2.7,
+-1701.8,
+40.3,
+2.7,
+-1706
+],
+"ceilTri": [
+33.1,
+5.4,
+-1706,
+40.3,
+5.4,
+-1706,
+40.3,
+5.4,
+-1701.8
+],
+"ceilAt": [
+38.36,
+-1704.87
+]
+},
+"hlrv.rv_halfpeel@3414200608:surge,-,gorge+bf04-hq-surge:boss:13.30.rv_halfpeel@3414200608:rv_halfpeel@3414200608.c0s0": {
+"floor": 0.04,
+"ceiling": 2.5,
+"pieces": 8,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+104.5,
+0.04,
+-1701.8,
+108.7,
+0.04,
+-1701.8,
+108.7,
+0.04,
+-1706
+],
+"ceilTri": [
+105.4,
+2.5,
+-1706,
+108.7,
+2.5,
+-1706,
+108.7,
+2.5,
+-1701.8
+],
+"ceilAt": [
+107.57,
+-1704.87
+]
+},
+"hlrv.rv_halfpeel@3414200608:surge,-,gorge+bf04-hq-surge:boss:13.30.rv_halfpeel@3414200608:rv_halfpeel@3414200608.c0s1": {
+"floor": 2.7,
+"ceiling": 5.2,
+"pieces": 5,
+"floorWhat": "kit rv_box_hl_wood in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+105.4,
+2.7,
+-1706,
+105.4,
+2.7,
+-1701.8,
+108.7,
+2.7,
+-1706
+],
+"ceilTri": [
+104.5,
+5.2,
+-1706,
+108.7,
+5.2,
+-1706,
+108.7,
+5.2,
+-1701.8
+],
+"ceilAt": [
+107.57,
+-1704.87
+]
+},
+"hlrv.rv_bastle@928592357:bought-back,ransom,gorge+bf04-hq-bought-back:cages:6.31.rv_bastle@928592357:rv_bastle@928592357.c0s0": {
+"floor": 0.04,
+"ceiling": 2.5,
+"pieces": 2,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-53.42,
+0.04,
+-2307.9,
+-53.42,
+0.04,
+-2313.3,
+-60.02,
+0.04,
+-2307.9
+],
+"ceilTri": [
+-53.42,
+2.5,
+-2313.3,
+-53.42,
+2.5,
+-2307.9,
+-60.02,
+2.5,
+-2313.3
+],
+"ceilAt": [
+-55.2,
+-2311.84
+]
+},
+"hlrv.rv_bastle@928592357:bought-back,ransom,gorge+bf04-hq-bought-back:cages:6.31.rv_bastle@928592357:rv_bastle@928592357.c0s1": {
+"floor": 2.7,
+"ceiling": 5.4,
+"pieces": 11,
+"floorWhat": "kit rv_box_hl_wood in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-53.42,
+2.7,
+-2307.9,
+-53.42,
+2.7,
+-2313.3,
+-60.02,
+2.7,
+-2307.9
+],
+"ceilTri": [
+-53.42,
+5.4,
+-2313.3,
+-53.42,
+5.4,
+-2307.9,
+-60.02,
+5.4,
+-2313.3
+],
+"ceilAt": [
+-55.2,
+-2311.84
+]
+},
+"hlrv.rv_bastle@168635660:bought-back,loot,gorge+bf04-hq-bought-back:store:7.32.rv_bastle@168635660:rv_bastle@168635660.c0s0": {
+"floor": 0.04,
+"ceiling": 2.5,
+"pieces": 7,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-35.12,
+0.04,
+-2307.9,
+-35.12,
+0.04,
+-2313.3,
+-41.12,
+0.04,
+-2307.9
+],
+"ceilTri": [
+-35.12,
+2.5,
+-2313.3,
+-35.12,
+2.5,
+-2307.9,
+-41.12,
+2.5,
+-2313.3
+],
+"ceilAt": [
+-36.74,
+-2311.84
+]
+},
+"hlrv.rv_bastle@168635660:bought-back,loot,gorge+bf04-hq-bought-back:store:7.32.rv_bastle@168635660:rv_bastle@168635660.c0s1": {
+"floor": 2.7,
+"ceiling": 5.4,
+"pieces": 9,
+"floorWhat": "kit rv_box_hl_wood in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+-35.12,
+2.7,
+-2307.9,
+-35.12,
+2.7,
+-2313.3,
+-41.12,
+2.7,
+-2307.9
+],
+"ceilTri": [
+-35.12,
+5.4,
+-2313.3,
+-35.12,
+5.4,
+-2307.9,
+-41.12,
+5.4,
+-2313.3
+],
+"ceilAt": [
+-36.74,
+-2311.84
+]
+},
+"hlrv.rv_bastle@427702252:bought-back,officer,gorge+bf04-hq-bought-back:beds:17.33.rv_bastle@427702252:rv_bastle@427702252.c0s0": {
+"floor": 0.04,
+"ceiling": 2.5,
+"pieces": 4,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+29.68,
+0.04,
+-2332.3,
+29.68,
+0.04,
+-2328.1,
+36.88,
+0.04,
+-2332.3
+],
+"ceilTri": [
+29.68,
+2.5,
+-2332.3,
+36.88,
+2.5,
+-2332.3,
+36.88,
+2.5,
+-2328.1
+],
+"ceilAt": [
+34.94,
+-2331.17
+]
+},
+"hlrv.rv_bastle@427702252:bought-back,officer,gorge+bf04-hq-bought-back:beds:17.33.rv_bastle@427702252:rv_bastle@427702252.c0s1": {
+"floor": 2.7,
+"ceiling": 5.4,
+"pieces": 9,
+"floorWhat": "kit rv_box_hl_wood in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+29.68,
+2.7,
+-2332.3,
+29.68,
+2.7,
+-2328.1,
+36.88,
+2.7,
+-2332.3
+],
+"ceilTri": [
+29.68,
+5.4,
+-2332.3,
+36.88,
+5.4,
+-2332.3,
+36.88,
+5.4,
+-2328.1
+],
+"ceilAt": [
+34.94,
+-2331.17
+]
+},
+"hlrv.rv_bastle@3369490493:bought-back,officer,gorge+bf04-hq-bought-back:beds:18.34.rv_bastle@3369490493:rv_bastle@3369490493.c0s0": {
+"floor": 0.04,
+"ceiling": 2.5,
+"pieces": 4,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+36.28,
+0.04,
+-2313.3,
+29.68,
+0.04,
+-2313.3,
+29.68,
+0.04,
+-2308.5
+],
+"ceilTri": [
+36.28,
+2.5,
+-2313.3,
+36.28,
+2.5,
+-2308.5,
+29.68,
+2.5,
+-2313.3
+],
+"ceilAt": [
+34.5,
+-2312
+]
+},
+"hlrv.rv_bastle@3369490493:bought-back,officer,gorge+bf04-hq-bought-back:beds:18.34.rv_bastle@3369490493:rv_bastle@3369490493.c0s1": {
+"floor": 2.7,
+"ceiling": 5.4,
+"pieces": 9,
+"floorWhat": "kit rv_box_hl_wood in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+36.28,
+2.7,
+-2313.3,
+29.68,
+2.7,
+-2313.3,
+29.68,
+2.7,
+-2308.5
+],
+"ceilTri": [
+36.28,
+5.4,
+-2313.3,
+36.28,
+5.4,
+-2308.5,
+29.68,
+5.4,
+-2313.3
+],
+"ceilAt": [
+34.5,
+-2312
+]
+},
+"hlrv.rv_halfpeel@3107699000:bought-back,-,gorge+bf04-hq-bought-back:boss:13.35.rv_halfpeel@3107699000:rv_halfpeel@3107699000.c0s0": {
+"floor": 0.04,
+"ceiling": 2.5,
+"pieces": 6,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+81.78,
+0.04,
+-2331.7,
+81.78,
+0.04,
+-2328.1,
+85.38,
+0.04,
+-2331.7
+],
+"ceilTri": [
+82.68,
+2.5,
+-2331.7,
+85.38,
+2.5,
+-2331.7,
+85.38,
+2.5,
+-2328.1
+],
+"ceilAt": [
+84.41,
+-2330.73
+]
+},
+"hlrv.rv_halfpeel@3107699000:bought-back,-,gorge+bf04-hq-bought-back:boss:13.35.rv_halfpeel@3107699000:rv_halfpeel@3107699000.c0s1": {
+"floor": 2.7,
+"ceiling": 5.2,
+"pieces": 4,
+"floorWhat": "kit rv_box_hl_wood in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+82.68,
+2.7,
+-2331.7,
+82.68,
+2.7,
+-2328.1,
+85.38,
+2.7,
+-2331.7
+],
+"ceilTri": [
+81.78,
+5.2,
+-2331.7,
+85.38,
+5.2,
+-2331.7,
+85.38,
+5.2,
+-2328.1
+],
+"ceilAt": [
+84.41,
+-2330.73
+]
+},
+"hlrv.rv_halfpeel@3107699000:bought-back,-,gorge+bf04-hq-bought-back:boss:13.35.rv_halfpeel@3107699000:rv_halfpeel@3107699000.c1": {
+"floor": 0.04,
+"ceiling": 2.32,
+"pieces": 3,
+"floorWhat": "kit rv_box_rammed in ?",
+"ceilWhat": "kit rv_box_hl_wood in ?",
+"floorTri": [
+86.28,
+0.04,
+-2328.1,
+89.58,
+0.04,
+-2328.1,
+89.58,
+0.04,
+-2331.1
+],
+"ceilTri": [
+86.28,
+2.32,
+-2331.1,
+89.58,
+2.32,
+-2331.1,
+89.58,
+2.32,
+-2328.1
+],
+"ceilAt": [
+88.69,
+-2330.29
+]
+}
+}
+}

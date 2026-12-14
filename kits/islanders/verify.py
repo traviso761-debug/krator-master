@@ -2,6 +2,8 @@
 """Headless check for the Islanders kit.
 
   python3 verify.py dist/islanders-chapters.html --assert   (build.py --chapters: the Order's chapterhouse, the halls' checks)
+  python3 verify.py dist/islanders-modular.html --assert [--interiors]   (build.py --modular: the ISMOD houses, their rules, doors and rooms)
+  python3 verify.py dist/islanders-rovers.html --assert [--interiors]    (build.py --rovers: Tei Lete's cove, PF-02: pieces, houses, the cove record)
   python3 verify.py dist/islanders.html [--views "Opening|Small tents"] [--cut] [--night] [--cam cx,cy,cz,tx,ty,tz]
                                      [--assert] [--eval "()=>..."] [--out shots] [--size 1280x800] [--only key1,key2] [--all-views]
 
@@ -47,9 +49,56 @@ ASSERT_JS = r"""()=>{const A=window._api;const R=[];const F=A.footprints();
  const lifeRecs=A.REG.filter(r=>r.cls==='life');const nol=lifeRecs.filter(r=>!A.SV_LIFE.some(l=>l.id===r.tid));R.push({name:'life-records',ok:!nol.length&&lifeRecs.length>0,detail:nol.length?'no life data: '+nol.map(r=>r.key).join(', '):lifeRecs.length+' animals (from kits/fauna), each with faction, sub-faction, job, schedule and the kit\'s traits'});
  const M=A.materials();R.push({name:'material-records',ok:!!(M&&M.records&&M.records.length>15),detail:M?M.records.length+' records, '+M.records.filter(r=>r.lib).length+' from the library':'none'});
  return R;}"""
+# build.py --modular (dist/islanders-modular.html): the ISMOD houses (PLAN-MODULAR-HOUSES.md). Every house's record keeps every rule,
+# every planned door is cut with a leaf (KDOORCUT.islanders), every frame of both styles is drawn, Hook's hulls stand over the water;
+# the negative: the same record with its door left an open hole fails the rules
+MOD_JS = r"""()=>{const A=window._api,E=[];const ok=(c,t)=>{if(!c)E.push(t);};
+ const H=A.REG.filter(r=>r.key.indexOf('is-mod-')===0&&!r.parent);
+ for(const r of H){const h=r.ism;ok(!!h,r.key+' has no record');if(!h)continue;const v=ISMOD.validate(h);ok(!v.length,h.id+': '+v.join('; '));
+  ok(r.bbox.mx[1]-r.bbox.mn[1]>2,h.id+' drawn height');}
+ const DC=(globalThis.KDOORCUT||{}).islanders||{planned:0,cut:0,uncut:0};
+ const plannedDoors=H.filter(r=>r.ix&&!r.ix.skip).reduce((n,r)=>n+r.ix.rooms.reduce((m,q)=>m+q.doors.length,0),0);
+ ok(DC.planned===plannedDoors&&DC.uncut===0,'doors cut '+DC.cut+' of '+DC.planned+', planned '+plannedDoors);
+ const kinds={};for(const d of ISMK.drawn)kinds[d.style+'/'+d.kind]=(kinds[d.style+'/'+d.kind]||0)+1;
+ ok(['west/hut','west/longhut','west/rumah','west/batak','west/tongkonan','west/gadang','west/hull','east/hut','east/longhut','east/uma','east/hipped','east/twin','east/clan','east/compound'].every(k=>kinds[k]),'frames drawn '+JSON.stringify(kinds));
+ ok(ISMK.drawn.some(d=>d.setting==='water'),'nothing stands over the water');
+ const states={};for(const d of ISMK.drawn)states[d.state]=1;ok(['new','kept','worn','patched','abandoned'].every(k=>states[k]),'states drawn '+Object.keys(states).join(','));
+ const h0=H.find(r=>r.ism&&r.ism.state!=='abandoned'),dk=h0?Object.keys(h0.ism.slots).find(k=>k.indexOf('door')===0):null;
+ const negOk=h0&&dk?ISMOD.validate(ISMOD.edit(h0.ism,{slot:dk,part:'openHole'})).length>0:false;
+ return [{name:'islanders-modular',ok:H.length>=30&&!E.length&&negOk,detail:(E.length?'FAILED '+E.slice(0,6).join(' | '):H.length+' houses, '+DC.cut+' planned doors cut with leaves, '+JSON.stringify(kinds))+(negOk?'  (negative fails: a door left an open hole)':'  [its negative did not fail]')}];}"""
+# build.py --rovers (dist/islanders-rovers.html): Tei Lete, the Red Tails' cove (PF-02, PLAN-SEA-ROVERS.md). Every rover house keeps
+# ISMOD's rules and KRMOD's, every planned door is cut with a leaf, the cove's record keeps KCAMP.pirateCove's contract and the
+# drawn cove has a berth for each hull; the negatives: a hull with its berth taken away, and a house's door left an open hole, fail
+ROV_JS = r"""()=>{const A=window._api,E=[];const ok=(c,t)=>{if(!c)E.push(t);};
+ const H=A.REG.filter(r=>r.key.indexOf('kr-mod-')===0&&!r.parent);
+ for(const r of H){const h=r.ism;ok(!!h,r.key+' has no record');if(!h)continue;const v=KRMOD.validate(h);ok(!v.length,h.id+': '+v.join('; '));
+  ok(r.bbox.mx[1]-r.bbox.mn[1]>2,h.id+' drawn height');}
+ const DC=(globalThis.KDOORCUT||{}).islanders||{planned:0,cut:0,uncut:0};
+ const dn=ix=>ix&&!ix.skip&&ix.rooms?ix.rooms.reduce((m,q)=>m+q.doors.length,0):0;
+ const plannedDoors=A.REG.filter(r=>!r.parent).reduce((n,r)=>n+dn(r.ix),0)+KRK.rec.houses.filter(h=>h.state!=='abandoned').reduce((n,h)=>n+dn(h.interior),0);   /* the cove's houses are drawn in the cove's record */
+ ok(DC.planned===plannedDoors&&DC.uncut===0,'doors cut '+DC.cut+' of '+DC.planned+', planned '+plannedDoors);
+ const st={},ss={};for(const d of KRK.drawn){st[d.standing]=1;ss[d.state]=1;}
+ ok(['oar','hand','kapitan'].every(k=>st[k]),'standings drawn '+Object.keys(st).join(','));
+ ok(['new','kept','patched','abandoned'].every(k=>ss[k]),'states drawn '+Object.keys(ss).join(','));
+ const C=KRK.rec,R=C.cove;ok(!C.faults.length,'cove faults: '+C.faults.slice(0,4).join('; '));
+ const cv=KCAMP.pirateCove.validate(R);ok(!cv.length,'contract: '+cv.slice(0,4).join('; '));
+ ok(KRK.cove&&!KRK.cove.error&&KRK.cove.berths===C.hulls.length&&KRK.cove.houses===C.houses.length,'drawn cove '+JSON.stringify(KRK.cove));
+ ok(C.beds>=R.census.total-R.census.roles.captives,'beds '+C.beds+' for '+R.census.total);
+ const lost=JSON.parse(JSON.stringify(R));lost.berths.pop();const negB=KCAMP.pirateCove.validate(lost).length>0;
+ const h0=H.find(r=>r.ism&&r.ism.state!=='abandoned'),dk=h0?Object.keys(h0.ism.slots).find(k=>k.indexOf('door')===0):null;
+ const negD=h0&&dk?KRMOD.validate(ISMOD.edit(h0.ism,{slot:dk,part:'openHole'})).length>0:false;
+ return [{name:'rovers-cove',ok:H.length>=8&&!E.length&&negB&&negD,detail:(E.length?'FAILED '+E.slice(0,6).join(' | '):H.length+' rover houses, '+DC.cut+' planned doors cut with leaves; the cove: '+R.census.total+' rovers, '+C.houses.length+' houses ('+C.beds+' beds), '+R.berths.length+' berths for '+C.hulls.map(h=>h.kind).join('+'))+
+  (negB?'  (negative fails: a hull without its berth)':'  [the berth negative did not fail]')+(negD?'  (negative fails: a door left an open hole)':'  [the door negative did not fail]')}];}"""
+IX_JS = r"""()=>{if(typeof SVIX==='undefined'||!SVIX||!SVIX.on)return {name:'islanders-modular-interiors',ok:false,detail:'interiors not on'};
+ const H=REG.filter(r=>!r.parent&&r.ism),live=H.filter(r=>r.ism.state!=='abandoned').length,dead=H.length-live;
+ const empty=H.filter(r=>r.ism.state!=='abandoned'&&!(r.interior&&r.interior.rooms)).map(r=>r.key+'#'+r.v);
+ const ok=SVIX.buildings===live&&!SVIX.errors.length&&SVIX.rooms>=live&&SVIX.pieces>=live*4&&!empty.length;
+ return {name:'islanders-modular-interiors',ok,detail:SVIX.buildings+'/'+live+' houses planned ('+dead+' abandoned, none), '+SVIX.rooms+' rooms, '+SVIX.pieces+' pieces'+
+  (SVIX.errors.length?' ERRORS '+SVIX.errors.slice(0,4).join(' | '):'')+(empty.length?' NO ROOMS '+empty.join(','):'')};}"""
 async def run(a):
     os.makedirs(a.out, exist_ok=True); bad = False
     q = ['t=4']
+    if getattr(a, 'interiors', False): q.append('interiors=1')
     if a.only: q.append('only=' + a.only)
     async with verify_page(a.html, here=os.path.dirname(os.path.abspath(__file__)), size=a.size, query='?' + '&'.join(q), settle_ms=0) as V:
         pg, fails = V.page, V.fails
@@ -70,6 +119,18 @@ async def run(a):
                 miss = await pg.evaluate("()=>window._api.kitCoverage().filter(k=>/chapter/.test(k))")
                 res.append({'name': 'kit-coverage', 'ok': not miss, 'detail': ('not placed: ' + ', '.join(miss)) if miss else 'every chapter def placed (the chapters page lays out only those; the sheet is dist/islanders.html)'})
                 res += await pg.evaluate(hall_verify.hall_js('ISHALL', chapters=True))
+            if MODULAR:   # build.py --modular: the page lays out the modular houses only; the sheet's whole-kit checks are dist/islanders.html's
+                res = [r for r in res if r['name'] not in MODULAR_SKIP]
+                miss = await pg.evaluate("()=>window._api.kitCoverage().filter(k=>/^is-mod-/.test(k))")
+                res.append({'name': 'kit-coverage', 'ok': not miss, 'detail': ('not placed: ' + ', '.join(miss)) if miss else 'every modular def placed (the modular page lays out only those; the sheet is dist/islanders.html)'})
+                res += await pg.evaluate(MOD_JS)
+                if a.interiors: res.append(await pg.evaluate(IX_JS))
+            if ROVERS:    # build.py --rovers: the cove's pieces, its houses and the whole cove only
+                res = [r for r in res if r['name'] not in MODULAR_SKIP]
+                miss = await pg.evaluate("()=>window._api.kitCoverage().filter(k=>/^kr-/.test(k))")
+                res.append({'name': 'kit-coverage', 'ok': not miss, 'detail': ('not placed: ' + ', '.join(miss)) if miss else 'every rovers def placed (the rovers page lays out only those; the sheet is dist/islanders.html)'})
+                res += await pg.evaluate(ROV_JS)
+                if a.interiors: res.append(await pg.evaluate(IX_JS))   # the rover houses carry their ISMOD record (r.ism) as the modular page's do
             for r in res:
                 print(('PASS ' if r['ok'] else 'FAIL ') + r['name'] + ' - ' + r['detail'][:700]); bad |= not r['ok']
         if a.cut: await pg.evaluate("cutSet(true)")
@@ -92,11 +153,14 @@ async def run(a):
 # (kits/iziz-vernacular/hall_verify.py, chapters mode: hall-records, hall-layouts, chapterhouses)
 CHAPTERS = any(os.path.basename(x).startswith('islanders-chapters') for x in sys.argv[1:])
 CHAPTER_SKIP = {'kit-coverage', 'mine-sources', 'life-records'}
+MODULAR = any(os.path.basename(x).startswith('islanders-modular') for x in sys.argv[1:])
+ROVERS = any(os.path.basename(x).startswith('islanders-rovers') for x in sys.argv[1:])
+MODULAR_SKIP = {'kit-coverage', 'mine-sources', 'life-records', 'voth-trades', 'buildings-furnished'}
 if CHAPTERS:
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'iziz-vernacular'))
     import hall_verify
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('html'); ap.add_argument('--views'); ap.add_argument('--all-views', action='store_true'); ap.add_argument('--only')
-    ap.add_argument('--cut', action='store_true'); ap.add_argument('--night', action='store_true')
+    ap.add_argument('--cut', action='store_true'); ap.add_argument('--night', action='store_true'); ap.add_argument('--interiors', action='store_true')
     ap.add_argument('--cam'); ap.add_argument('--eval'); ap.add_argument('--assert', dest='assert_', action='store_true'); ap.add_argument('--out', default='shots'); ap.add_argument('--size', default='1280x800')
     asyncio.run(run(ap.parse_args()))

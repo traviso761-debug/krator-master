@@ -1577,6 +1577,8 @@ KITS = [
     # Lineage 1: core/engine
     {'id': 'islanders', 'name': 'Ring Sea Islanders (West Rumah & Kautoa)', 'culture': 'islander', 'lineage': 'core_engine',
      'dir': 'kits/islanders', 'pack': 'islanders', 'trades_dir': 'kits/islanders',
+     # extra/88s-88t (KRMOD, PF-02 Tei Lete's cove) lay the whole cove at load on core/camp's KCAMP.pirateCove: the bundle takes core/camp
+     'needs_camp': True,
      'resources': ('42r-res-ore.js', '44r-res-nodes.js'), 'defaultDoorH': 2.2, 'access': 'pile'},
     {'id': 'eternian', 'name': 'Eternal State (Grand Canal & Scholar-Official)', 'culture': 'eternian', 'lineage': 'core_engine',
      'dir': 'kits/eternian', 'pack': 'eternian', 'trades_dir': 'kits/eternian', 'defaultDoorH': 2.5, 'access': 'ground'},

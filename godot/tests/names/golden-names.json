@@ -9,10 +9,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Netan Jesi of the Pel-lain",
-    "typed": "Netan Jesi of the Pel-lain",
-    "key": "netan jesi of the pellain",
-    "gloss": "Nathan + father: Jesse + pearl",
+    "name": "Netan Chetro Ba-Pel",
+    "typed": "Netan Chetro Ba-Pel",
+    "key": "netan chetro bapel",
+    "gloss": "Nathan + father: Jethro + pearl",
     "sex": "m",
     "given": "Netan"
    }
@@ -22,15 +22,15 @@
    "world": 2,
    "id": "archtribes:1",
    "opt": {
-    "rank": "bigman"
+    "rank": "chief"
    },
    "expect": {
-    "name": "Galandis Sitorong-pela of the Kele-lain",
-    "typed": "Galandis Sitorong-pela of the Kele-lain",
-    "key": "galandis sitorongpela of the kelelain",
-    "gloss": "Gladys + strong + clay",
+    "name": "!Andisi Mu-Sitron Ba-Ndasat'",
+    "typed": "Andisi Mu-Sitron Ba-Ndasat'",
+    "key": "andisi musitron bandasat",
+    "gloss": "Gladys + strong + dust",
     "sex": "f",
-    "given": "Galandis"
+    "given": "!Andisi"
    }
   },
   {
@@ -41,12 +41,12 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Dona Jasitin of the Sipainda-lain",
-    "typed": "Dona Jasitin of the Sipainda-lain",
-    "key": "dona jasitin of the sipaindalain",
-    "gloss": "Donna + father: Justin + spider",
+    "name": "Ndona Kiit' Ba-Sipainda",
+    "typed": "Ndona Kiit' Ba-Sipainda",
+    "key": "ndona kiit basipainda",
+    "gloss": "Donna + father: Keith + spider",
     "sex": "f",
-    "given": "Dona"
+    "given": "Ndona"
    }
   },
   {
@@ -54,15 +54,15 @@
    "world": 1,
    "id": "archtribes:3",
    "opt": {
-    "rank": "bigman"
+    "rank": "chief"
    },
    "expect": {
-    "name": "Dona Gerenggari of the Sita-lain",
-    "typed": "Dona Gerenggari of the Sita-lain",
-    "key": "dona gerenggari of the sitalain",
+    "name": "Ndona Ngelengali Ba-Sitaa",
+    "typed": "Ndona Ngelengali Ba-Sitaa",
+    "key": "ndona ngelengali basitaa",
     "gloss": "Donna + father: Gregory + star",
     "sex": "f",
-    "given": "Dona"
+    "given": "Ndona"
    }
   },
   {
@@ -73,10 +73,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Alisan Kalbin of the Aul-lain",
-    "typed": "Alisan Kalbin of the Aul-lain",
-    "key": "alisan kalbin of the aullain",
-    "gloss": "Alison + father: Calvin + owl",
+    "name": "Alisan Kalbin Ba-Lemban",
+    "typed": "Alisan Kalbin Ba-Lemban",
+    "key": "alisan kalbin balemban",
+    "gloss": "Alison + father: Calvin + raven",
     "sex": "f",
     "given": "Alisan"
    }
@@ -86,15 +86,15 @@
    "world": 3,
    "id": "archtribes:5",
    "opt": {
-    "rank": "bigman"
+    "rank": "chief"
    },
    "expect": {
-    "name": "Olip Benat of the Ton-lain",
-    "typed": "Olip Benat of the Ton-lain",
-    "key": "olip benat of the tonlain",
-    "gloss": "Olive + father: Bernard + thorn",
+    "name": "Olip' Mbenat' Ba-Ngalasi",
+    "typed": "Olip' Mbenat' Ba-Ngalasi",
+    "key": "olip mbenat bangalasi",
+    "gloss": "Olive + father: Bernard + grass",
     "sex": "f",
-    "given": "Olip"
+    "given": "Olip'"
    }
   },
   {
@@ -105,9 +105,9 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Alisan Son of the Hok-lain",
-    "typed": "Alisan Son of the Hok-lain",
-    "key": "alisan son of the hoklain",
+    "name": "Alisan Shon Ba-Hok'",
+    "typed": "Alisan Shon Ba-Hok'",
+    "key": "alisan shon bahok",
     "gloss": "Alison + father: Sean + hawk",
     "sex": "f",
     "given": "Alisan"
@@ -118,16 +118,16 @@
    "world": 2,
    "id": "archtribes:7",
    "opt": {
-    "rank": "bigman",
+    "rank": "chief",
     "sex": "f"
    },
    "expect": {
-    "name": "Jun Garat of the Koral-lain",
-    "typed": "Jun Garat of the Koral-lain",
-    "key": "jun garat of the korallain",
-    "gloss": "June + father: Gareth + coral",
+    "name": "Kalan Ngalat' Ba-Pel",
+    "typed": "Kalan Ngalat' Ba-Pel",
+    "key": "kalan ngalat bapel",
+    "gloss": "Karen + father: Gareth + pearl",
     "sex": "f",
-    "given": "Jun"
+    "given": "Kalan"
    }
   },
   {
@@ -141,12 +141,12 @@
     }
    },
    "expect": {
-    "name": "Josua Peter of the Sando-lain",
-    "typed": "Josua Peter of the Sando-lain",
-    "key": "josua peter of the sandolain",
-    "gloss": "Joshua + father's name + shadow",
+    "name": "Chuulian Peter Ba-Ndaak'",
+    "typed": "Chuulian Peter Ba-Ndaak'",
+    "key": "chuulian peter bandaak",
+    "gloss": "Julian + father's name + dark",
     "sex": "m",
-    "given": "Josua"
+    "given": "Chuulian"
    }
   },
   {
@@ -154,15 +154,15 @@
    "world": 1,
    "id": "archtribes:9",
    "opt": {
-    "rank": "bigman"
+    "rank": "chief"
    },
    "expect": {
-    "name": "Bikman Jasapa Pita of the Kele-lain",
-    "typed": "Bikman Jasapa Pita of the Kele-lain",
-    "key": "bikman jasapa pita of the kelelain",
-    "gloss": "Jasper + father: Peter + clay",
+    "name": "Tziip' Pesi Chasapa Ba-Pel",
+    "typed": "Tziip' Pesi Chasapa Ba-Pel",
+    "key": "tziip pesi chasapa bapel",
+    "gloss": "chief + Percy + father: Jasper + pearl",
     "sex": "m",
-    "given": "Jasapa"
+    "given": "Pesi"
    }
   },
   {
@@ -1147,6 +1147,170 @@
     "gloss": "Theodore + son of (English son; it sounds like ṣan, the sun) + father: Henry",
     "sex": "m",
     "given": "Thiyadur"
+   }
+  },
+  {
+   "culture": "dasri_free",
+   "world": 1,
+   "id": "dasri_free:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Raamand Naytwaak'ar",
+    "typed": "Raamand Naytwaak'ar",
+    "key": "raamand naytwaakar",
+    "gloss": "Raymond + Night-Walker",
+    "sex": "m",
+    "given": "Raamand"
+   }
+  },
+  {
+   "culture": "dasri_free",
+   "world": 2,
+   "id": "dasri_free:1",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Fayth",
+    "typed": "Fayth",
+    "key": "fayth",
+    "gloss": "Faith",
+    "sex": "f",
+    "given": "Fayth"
+   }
+  },
+  {
+   "culture": "dasri_free",
+   "world": 3,
+   "id": "dasri_free:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Kamaał Naytwaak'ar",
+    "typed": "Kamaalh Naytwaak'ar",
+    "key": "kamaalh naytwaakar",
+    "gloss": "Kamal + Night-Walker",
+    "sex": "m",
+    "given": "Kamaał"
+   }
+  },
+  {
+   "culture": "dasri_free",
+   "world": 1,
+   "id": "dasri_free:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Hiłą T'uu Husaz",
+    "typed": "Hilha T'uu Husaz",
+    "key": "hilha tuu husaz",
+    "gloss": "Helen + Two Horses",
+    "sex": "f",
+    "given": "Hiłą"
+   }
+  },
+  {
+   "culture": "dasri_free",
+   "world": 2,
+   "id": "dasri_free:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ima",
+    "typed": "Ima",
+    "key": "ima",
+    "gloss": "Emma",
+    "sex": "f",
+    "given": "Ima"
+   }
+  },
+  {
+   "culture": "dasri_free",
+   "world": 3,
+   "id": "dasri_free:5",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Jisii",
+    "typed": "Jisii",
+    "key": "jisii",
+    "gloss": "Jesse",
+    "sex": "m",
+    "given": "Jisii"
+   }
+  },
+  {
+   "culture": "dasri_free",
+   "world": 1,
+   "id": "dasri_free:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Faayalat' Lisnarí",
+    "typed": "Faayalat' Lisnarí",
+    "key": "faayalat lisnari",
+    "gloss": "Violet + the one who listens",
+    "sex": "f",
+    "given": "Faayalat'"
+   }
+  },
+  {
+   "culture": "dasri_free",
+   "world": 2,
+   "id": "dasri_free:7",
+   "opt": {
+    "rank": "common",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Ambar af Sbrinj Biibał",
+    "typed": "Ambar af Sbrinj Biibalh",
+    "key": "ambar af sbrinj biibalh",
+    "gloss": "Amber + the Spring people",
+    "sex": "f",
+    "given": "Ambar"
+   }
+  },
+  {
+   "culture": "dasri_free",
+   "world": 3,
+   "id": "dasri_free:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Ajnis Snaak'",
+    "typed": "Ajnis Snaak'",
+    "key": "ajnis snaak",
+    "gloss": "Agnes + Snake",
+    "sex": "f",
+    "given": "Ajnis"
+   }
+  },
+  {
+   "culture": "dasri_free",
+   "world": 1,
+   "id": "dasri_free:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Rabik'a Swift'",
+    "typed": "Rabik'a Swift'",
+    "key": "rabika swift",
+    "gloss": "Rebecca + Swift",
+    "sex": "f",
+    "given": "Rabik'a"
    }
   },
   {
@@ -9680,6 +9844,10 @@
  ],
  "forCulture": [
   [
+   "aatzi",
+   "archtribes"
+  ],
+  [
    "ancient",
    ""
   ],
@@ -9722,6 +9890,14 @@
   [
    "ausari",
    "hilltalei"
+  ],
+  [
+   "ba-aatzi",
+   "archtribes"
+  ],
+  [
+   "baaatzi",
+   "archtribes"
   ],
   [
    "bandits",
@@ -9796,12 +9972,16 @@
    "dasri"
   ],
   [
+   "dasri_free",
+   "dasri_free"
+  ],
+  [
    "desert-nomads",
-   "dasri"
+   "dasri_free"
   ],
   [
    "desert_nomads",
-   "dasri"
+   "dasri_free"
   ],
   [
    "dilihan",
@@ -9814,6 +9994,14 @@
   [
    "drumtorus",
    "drumtorus"
+  ],
+  [
+   "dust-devils",
+   "dasri_free"
+  ],
+  [
+   "dustdevil",
+   "dasri_free"
   ],
   [
    "dzagh",
@@ -9854,6 +10042,10 @@
   [
    "fellgangs",
    "fellgang"
+  ],
+  [
+   "free-dasri",
+   "dasri_free"
   ],
   [
    "free_giants",
@@ -10036,6 +10228,10 @@
    "khaayken"
   ],
   [
+   "ki-aatzi",
+   "archtribes"
+  ],
+  [
    "kimr",
    "kimr"
   ],
@@ -10137,7 +10333,7 @@
   ],
   [
    "nomad",
-   "dasri"
+   "dasri_free"
   ],
   [
    "ol-asi",
