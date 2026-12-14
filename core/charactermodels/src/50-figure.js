@@ -52,8 +52,13 @@ function KCharFigure(body, sliders, load){
     self.clips[c.name] = c; }); });
   // a giant (kit.scale, tools/giant.py) is the man's body made big: his clips play slower by the square root of the
   // scale (a pendulum's pace: a stride takes as long as a leg twice as long swings), so he walks like something heavy
-  var SCALE = kit.scale || 1, CADENCE = 1 / Math.sqrt(SCALE);
-  this.scale = SCALE; this.cadence = CADENCE;
+  // A record's own scale (rec.scale: a people's stature) and a child's (CHILDREN.md: KCHAR.youth, the stature its age
+  // knots give) multiply it when the record is applied; a child's clips also play quicker (its legs are shorter than the
+  // stature says: the cadence goes by the hips' height, HIPS) and their hips motion is scaled to its legs (hipsTrack),
+  // and the face's points and the mouth are sized to its head (HEAD). A game moving a figure by a clip's root speed
+  // scales that by fig.stride
+  var KSCALE = kit.scale || 1, SCALE = KSCALE, CADENCE = 1 / Math.sqrt(SCALE), HIPS = 1, HEAD = 1;
+  this.scale = SCALE; this.cadence = CADENCE; this.hipsScale = HIPS; this.headScale = HEAD; this.stride = SCALE;
 
   function need(k){
     if(!gltfs[k]) gltfs[k] = load(k);
@@ -457,7 +462,7 @@ function KCharFigure(body, sliders, load){
     if(!g.attributes.aFaceCoord){
       var M = m.userData.morph, P = M ? M.pos0 : g.attributes.position.array;
       var si = g.attributes.skinIndex, sw = g.attributes.skinWeight, n = P.length / 3;
-      var sc = SCALE || 1, rx = 0.072 * sc, ry = 0.085 * sc;
+      var sc = KSCALE, rx = 0.072 * sc, ry = 0.085 * sc;
       var ny, nz;
       if(n > 5250){
         ny = P[3 * 5250 + 1]; nz = P[3 * 5250 + 2];
@@ -1171,6 +1176,13 @@ function KCharFigure(body, sliders, load){
           Object.keys(want).forEach(function(k){ var u = want[k].userData.pad, pt = want[k].userData.part;
             if(u && u.base){ u.value = u.base + (pt.slot === 'torso' && legs && legs.loose ? PAD_SKIRT : 0); u.over.value = pt.slot === 'torso' && ((legs && !legs.loose) || (feet && top && top.long)) ? PAD_OVER : 0; u.hem.value = hemLow; } });
           var p = self.pose = KCHAR.pose(skel, sliders, kit.style === 'mpfb' ? {} : rec.sliders, head && head.face), mj = null;
+          var yo = mpfb ? KCHAR.youth(rec, kit) : null;
+          SCALE = KSCALE * (rec.scale == null ? 1 : +rec.scale) * (yo ? yo.scale : 1);
+          HIPS = yo ? yo.hips : 1; HEAD = yo ? yo.head : 1;
+          CADENCE = 1 / Math.sqrt(SCALE * HIPS);
+          self.scale = SCALE; self.cadence = CADENCE; self.hipsScale = HIPS; self.headScale = HEAD; self.stride = SCALE * HIPS;
+          var mouthFr = self.headBone.getObjectByName('mouth');
+          if(mouthFr) mouthFr.scale.setScalar(HEAD);
           if(mpfb){
             var w = KCHAR.morphWeights(rec, kit), wkey = Array.prototype.join.call(w, ',');
             mj = KCHAR.morphJoints(skel, kit, w);
@@ -1736,7 +1748,7 @@ function KCharFigure(body, sliders, load){
     var o = (rMods.indexOf('mod_head_lizard') >= 0 && F.mod_head_lizard && F.mod_head_lizard[name]) || (F[kit.body] || F.mpfb_male || {})[name];
     if(!o) return null;
     if(!fOff[name]) fOff[name] = V().fromArray(o).applyQuaternion(Q().copy(pRest[byName.Head]).invert());
-    var u = self.group.getWorldScale(cS).x * SCALE;
+    var u = self.group.getWorldScale(cS).x * SCALE * HEAD;          /* the face's points in the head's own size */
     self.headBone.getWorldQuaternion(fQ);
     out.copy(fOff[name]).multiplyScalar(u).applyQuaternion(fQ).add(self.headBone.getWorldPosition(fH));
     return o.length > 3 ? o[3] * u : 0;
@@ -2332,7 +2344,7 @@ function KCharFigure(body, sliders, load){
       cQ = new THREE.Quaternion(), cQ2 = new THREE.Quaternion(), cQ3 = new THREE.Quaternion(), cS = new THREE.Vector3();
   // the chains' rest from the morphed garment: each point at its vertex, each bone's inverse bind T(-p)
   function clothRest(want, w){
-    caps = w ? KCHAR.colliders(skel, w) : [];
+    caps = w ? KCHAR.colliders(skel, w, self.morphDelta) : [];
     Object.keys(clothItems).forEach(function(key){
       var c = clothItems[key], m = c.meshes.filter(function(x){ return want[x.name]; })[0];
       c.on = !!m;
@@ -3729,7 +3741,7 @@ function KCharFigure(body, sliders, load){
   function lookFrom(out){
     var e = eyeData(), H = byName.Head;
     self.headBone.getWorldQuaternion(lkR);
-    var u = self.group.getWorldScale(cS).x * SCALE;
+    var u = self.group.getWorldScale(cS).x * SCALE * HEAD;
     out.set((e[0][0] + e[1][0]) / 2, (e[0][1] + e[1][1]) / 2, (e[0][2] + e[1][2]) / 2).applyQuaternion(pRi[H]).multiplyScalar(u)
       .applyQuaternion(lkR).add(self.headBone.getWorldPosition(lkE2));
     lkR.multiply(pRi[H]);                       // world <- the head's own figure frame
@@ -3783,8 +3795,8 @@ function KCharFigure(body, sliders, load){
       g.eyeG.value.copy(lkG);
       lkM.copy(m.skeleton.boneInverses[byName.Head]).invert();
       lkE2.setFromMatrixPosition(lkM);
-      g.eyeL.value.fromArray(e[0]).add(lkE2);
-      g.eyeR.value.fromArray(e[1]).add(lkE2);
+      g.eyeL.value.fromArray(e[0]).multiplyScalar(HEAD).add(lkE2);     /* a child's eyes nearer the head joint */
+      g.eyeR.value.fromArray(e[1]).multiplyScalar(HEAD).add(lkE2);
     });
   }
 
@@ -4284,7 +4296,7 @@ function KCharFigure(body, sliders, load){
       var tr = a.getClip().hipsTrack, w = a.isScheduled() ? a.getEffectiveWeight() : 0;
       if(!tr || !(w > 0)) return;
       var it = tr._kInterp || (tr._kInterp = tr.createInterpolant());
-      p.addScaledVector(hV.fromArray(it.evaluate(a.time)).sub(hR), w);
+      p.addScaledVector(hV.fromArray(it.evaluate(a.time)).sub(hR), w * HIPS);      /* a child's sit drops as far as its legs are long */
     });
   }
 
@@ -4457,6 +4469,7 @@ function KCharFigure(body, sliders, load){
     var fr = new THREE.Group();
     fr.name = 'mouth';
     fr.quaternion.copy(pRest[byName.Head]).invert();
+    fr.scale.setScalar(HEAD);
     self.headBone.add(fr);
     bag = new THREE.Mesh(KCharFigure._bagGeo, KCharFigure._bagMat);
     bag.name = 'mouthBag';

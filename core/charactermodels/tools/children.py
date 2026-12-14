@@ -47,3 +47,26 @@ def target(age):
 
 def is_child_target(name):
     return str(name).startswith('child:')
+
+
+CHIN = 732              # the MakeHuman base mesh's menton (the chin's underside), by Blender index: the same on every body
+SKIN = 13380            # the base mesh's skin vertices (the helpers follow)
+
+
+def knots(ages, tindex, p_base, d_base, p_joints, d_joints, bones):
+    """kit.morph.child: per age [age, target index, head, hips, scale], head the head's height (crown to chin) over the
+    adult's and hips the hip joint's height over the adult's, at that target alone, and scale the stature's (SCALE). The
+    figure blends them by the child weights: the face's points and mouth by head, a clip's hips motion by hips, the whole
+    figure by scale (CHILDREN.md, the figure's hooks)"""
+    hips = [str(b).replace('mixamorig:', '') for b in bones].index('Hips')
+
+    def head(P):
+        S = P[:SKIN]
+        return float(S[:, 1].max() - P[CHIN, 1])
+    h0, y0 = head(p_base), float(p_joints[hips][1] - p_base[:SKIN, 1].min())
+    out = []
+    for k, a in enumerate(ages):
+        P = p_base + d_base[k]
+        out.append([a, tindex[k], round(head(P) / h0, 4),
+                    round(float(p_joints[hips][1] + d_joints[k][hips][1] - P[:SKIN, 1].min()) / y0, 4), SCALE[a]])
+    return out

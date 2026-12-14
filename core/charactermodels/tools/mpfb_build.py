@@ -429,6 +429,7 @@ for path in FACE + ONE_SIDED:
         for kb in keys: kb.value = 0.0
 refit()
 np.savez_compressed(os.path.join(OUT, 'morphs.npz'), targets=np.array(targets), bones=np.array(bones),
+                    p_base=ref['base'], p_joints=ref['joints'],          # the adult at rest: children.knots measures from it
                     race0=np.array([race0['african'], race0['asian'], race0['caucasian']]),
                     **{'d_' + k: np.array(v, np.float32) for k, v in deltas.items()})
 print('MORPHS', len(targets))

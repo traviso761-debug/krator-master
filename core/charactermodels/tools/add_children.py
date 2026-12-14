@@ -7,7 +7,7 @@ body and every item of the children's wardrobe refitted by MPFB itself (no neare
 is MPFB's).
 - data/mpfb_<body>/kit.json and its Godot copy: the targets child:<age> (after the targets there are, or in their own
   place again on a rerun), the joints they move (morph_joints: the joints by name, the second pair of arms as the first),
-  kit.morph.child ([[age, target]]) and child: true on each wardrobe item it fitted;
+  kit.morph.child ([[age, target, head, hips]]: children.knots) and child: true on each wardrobe item it fitted;
 - data/mpfb_<body>/skeleton.json and its Godot copy: each collider's radius change at each child target (dr), measured
   by make_mpfb.colliders as every other target's: without it bodyFix holds a 4-year-old's arms out from a man's trunk;
 - the pieces (core/charactermodels/pieces/mpfb_<body> and godot/data/characters/pieces/mpfb_<body> by default):
@@ -16,7 +16,10 @@ is MPFB's).
   targets keep their bytes.
 A piece is checked first: the base's rest positions must be the Blender adult's (2 mm); an item's must be MPFB's fit
 for at least 80% of its vertices (make_mpfb.py settles some afterwards), else it is left out and reported (a piece built
-from another version of its garment has another vertex order). Then rerun
+from another version of its garment has another vertex order). A vertex the piece moved after the fit (make_mpfb's
+settle, pins, a fringe or collar laid down) takes the deltas of the nearest vertex still on the fit (by the piece's rest):
+MPFB's own deltas there are for a shape the piece no longer has, and on the Beast Riders' fringed shirt they stood its
+collar up at 8 (CHILDREN.md). Then rerun
 godot/tools/godot_native_garments/merge_native_overlay.py: Godot reads the skin's shapes from base_godot_native.gshapes.bin.
 """
 import json
@@ -24,6 +27,7 @@ import os
 import sys
 
 import numpy as np
+from scipy.spatial import cKDTree
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(HERE, 'tools'))
@@ -37,7 +41,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 TOL = 0.002
 
 
-def kit_children(path, names, rows_of, knots, fitted):
+def kit_children(path, names, rows_of, knots_of, fitted):
     """the targets, their joints, the knots and the wardrobe flags into one kit.json; returns {target name: index}"""
     kit = json.load(open(path, encoding='utf-8'))
     M = kit['morph']
@@ -51,7 +55,7 @@ def kit_children(path, names, rows_of, knots, fitted):
             M['morph_joints'][str(idx[t])] = rows
         else:
             M['morph_joints'].pop(str(idx[t]), None)
-    M['child'] = [[a, idx[CH.target(a)]] for a in knots]
+    M['child'] = knots_of(idx)
     for e in kit['items']:
         if e['id'] in fitted:
             e['child'] = True
@@ -87,6 +91,7 @@ def main():
         assert err < TOL, 'the base (%s) is not the Blender adult: %.1f mm off' % (nm, err * 1000)
         key_of[tuple(mats)] = k
     fitted = []
+    moved = {}                 # item -> (Blender indices off the fit, the on-fit index each takes its deltas from)
     for iid in items:
         g = os.path.join(pd0, iid + '.glb')
         if not os.path.exists(g):
@@ -108,6 +113,16 @@ def main():
             report['left_out'][iid] = bad
             continue
         fitted.append(iid)
+        Rall = np.full_like(P, np.nan)
+        for nm, mats, R, used in AE.glb_rest(g):
+            Rall[used] = R[used]
+        have = ~np.isnan(Rall[:, 0])
+        off = have & (np.linalg.norm(np.nan_to_num(Rall) - P, axis=1) >= TOL)
+        on = np.flatnonzero(have & ~off)
+        if off.any() and len(on):
+            _, k = cKDTree(Rall[on]).query(Rall[off])
+            moved[iid] = (np.flatnonzero(off), on[k])
+            report.setdefault('moved', {})[iid] = int(off.sum())
     report['fitted'] = fitted
 
     # the kits
@@ -126,7 +141,8 @@ def main():
     idx = None
     for kp in (os.path.join(HERE, 'data', name, 'kit.json'), os.path.join(REPO, 'godot', 'data', 'characters', name, 'kit.json')):
         if os.path.exists(kp):
-            i2, kit = kit_children(kp, names, rows_of, ages, set(fitted))
+            i2, kit = kit_children(kp, names, rows_of, lambda ix: CH.knots(ages, [ix[t] for t in names], z['p_base'], z['d_base'],
+                                                                           z['p_joints'], z['d_joints'], z['bones']), set(fitted))
             assert idx is None or idx == i2, 'the two kit.json copies disagree on target order'
             idx = i2
     report['indices'] = idx
@@ -169,7 +185,11 @@ def main():
             if os.path.exists(p):
                 AE.write_new(p, AE.gsh_add(open(p, 'rb').read(), base_glb, base_d, ti))
             for iid in fitted:
-                item_d = lambda mats, iid=iid, n=n: z['d_' + iid][n].astype(float)
+                def item_d(mats, iid=iid, n=n):
+                    d = z['d_' + iid][n].astype(float)
+                    if iid in moved:
+                        d[moved[iid][0]] = d[moved[iid][1]]
+                    return d
                 g = os.path.join(pd, iid + '.glb')
                 mp = os.path.join(pd, iid + '.morph.bin')
                 if os.path.exists(mp):

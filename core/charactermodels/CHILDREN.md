@@ -62,7 +62,47 @@ Found by the spike, and needed whichever way children are drawn:
    itself; an append tool (like `add_expressions.py`) must remember it. The seat capsules' rest ends (`pa`, `pb`) do
    not move with a target yet; check them on the 4-year-old's sit.
 
-## Wiring it in (not done here)
+## Wired (2026-12-13, branch `claude/bold-tesla-c95331`)
+
+Approach B, done as the plan below says, with these choices:
+
+- **Pipeline.** The kit's Blender build records the ages: `blender -b --python tools/mpfb_build.py -- <body> <dir>
+  --children` fits only the children's wardrobe (`tools/children.py` `WARDROBE`, 21 items for boys, 22 for girls, MPFB's
+  own refit at each age, skirts included) and writes `<dir>/children.npz`; `python tools/add_children.py <body> <dir>`
+  appends `child:4`, `child:8`, `child:12` to the kit that stands (both `kit.json` copies, the collider `dr` in both
+  `skeleton.json`, the pieces' KMR1 and GSH1 files; it refuses an item whose base is not the kit's within 2 mm). A
+  whole build (`mpfb_build.py` without `--children`) records them too. Then
+  `godot/tools/godot_native_garments/merge_native_overlay.py` for Godot's native base (unlink a hard-linked
+  `base_godot_native.gshapes.bin` first; revert the four JSONs it rewrites). Targets: male 89-91, female 93-95.
+- **`kit.morph.child`**: per age `[age, target, head, hips, scale]`: head and hip height over the adult's (measured on
+  the base in Blender) and the stature scale (1.15, 1.08, 1.04).
+- **KCHAR** (`src/10-rig.js`, `kchar.gd`, held together by `golden-mpfb.json`): `rec.age` in years; `KCHAR.youth(rec, kit)`
+  weighs the knots (4 and under: the first; from 12 to 19.4 the last fades as the age slider's young end comes in) and
+  blends head, hips and scale; `morphWeights` sets the child targets and damps the rest (the age slider off, body sliders
+  to 0.3 of their delta, cupsize and firmness off until 12, face and ancestry by the head's size); `fits` gives a child
+  the items marked `child` alone; `KCHAR.child(seed, kit, people, age)` draws a child of a people (its own draw: grown
+  strangers and the golden strangers are unchanged); `KCHAR.crowd(..., children)` draws a share of a crowd as children,
+  in bands round 4, 8 and 12 (off unless asked; `tools/npcs.js --children yes`).
+- **The figure** (`50-figure.js`, `kchar_figure.gd`): the stature (`kit.scale` x `rec.scale` x the child's) set when a
+  record is applied (the page's `SCALE` now takes `rec.scale` too, closing the gap noted below); a clip's hips motion
+  scaled by `hips`; the cadence `1 / sqrt(scale x hips)`; the face's points, the eyes' centres (look and gaze) and the
+  mouth by `head`; `fig.stride` for a game moving a figure by a clip's root speed.
+- **Peoples.** `tools/children_peoples.py` writes a `children` block (share 0.25, ages 3 to 12, outfits from the
+  wardrobe: Voth's set for the Chichani and the arcologies, the peasant set for the rest, the people's hair styles the
+  wardrobe has) for 34 peoples. None for the non-human bodies, the giants, and the rosters that are not a settled
+  population (`NONE` in the tool); those draw no children until their bodies have child shapes.
+- **Cosmetic Lab**: an Age row on the Body page (3 to 18 years, far right grown; what no longer fits comes off) and
+  Roll a child; the crowd batch has a Children box.
+- **Godot crowd**: a spawn spec with `age` (years) is a child (`sim_crowd.gd` `build_child_record`); `KCharFar` and
+  `KCharMid` are built from the live figure, so a child's far mesh is a child's. The crowd entry carries the age.
+- **Sim**: `SIM.actor({..., age})`, exported when given; the sim's decisions do not read it.
+- **Loj Twenny** (`claude/ecstatic-kalam-5cf909`, not on this branch): its citizens already carry `age: "child"`; the
+  patch in the coordinator's notes (`loj-twenny-children.patch`) gives the pool six child slots (a boy and a girl at
+  each band) and embodies the nearest children in them. It needs this branch's `sim_crowd.gd`.
+- **Shots**: `python tools/child_shots.py <out>` (the kit's own figure, unpatched; `feet.json` the feet over each clip).
+  `handoff-shots/children-wired/`.
+
+## The plan (the spike's, kept)
 
 - **Pipeline.** Record `child:4`, `child:8` and `child:12` as macro ends in `mpfb_build.py` (the probe's
   `years_to_macro`). `make_mpfb.py` then writes the morph deltas, Godot shapes, joint moves and collider `dr` for them

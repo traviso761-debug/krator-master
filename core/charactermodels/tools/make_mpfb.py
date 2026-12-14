@@ -1392,8 +1392,10 @@ def morph_kit(npz, J):
            'ancestry': {'african': anc.get('african'), 'asian': anc.get('asian'), 'caucasian': anc.get('caucasian'),
                         'base': race0},
            'morph_joints': joints, 'follow': follow}
-    if child:
-        out['child'] = sorted(child)
+    if child and 'p_base' in npz:
+        child.sort()
+        out['child'] = children.knots([a for a, _ in child], [i for _, i in child], npz['p_base'], npz['d_base'][[i for _, i in child]],
+                                      npz['p_joints'], npz['d_joints'][[i for _, i in child]], npz['bones'])
     return out
 
 

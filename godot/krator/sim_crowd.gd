@@ -1226,6 +1226,13 @@ static func create_cached_figure(body_id: String) -> KCharFigure:
 	return fig
 
 
+## a child of a people (KChar.child): age in years (< 0: drawn from the people's children block, 3 to 12)
+static func build_child_record(seed_val: int, kit: Dictionary, people_id: String, age := -1.0) -> Dictionary:
+	_ensure_peoples()
+	var people: Dictionary = _peoples_by_id.get(people_id, {})
+	return KChar.child(seed_val, kit, people if not people.is_empty() else null, age)
+
+
 static func build_cultural_record(seed_val: int, kit: Dictionary, people_id: String, tier_override: String = "", region_override: Variant = null) -> Dictionary:
 	_ensure_peoples()
 	var people: Dictionary = _peoples_by_id.get(people_id, {})
@@ -1458,7 +1465,11 @@ func _instantiate_npc(spec: Dictionary) -> Dictionary:
 		var kfig := create_cached_figure(body_id)
 		holder.add_child(kfig)
 		kfig.set_process(false)
-		rec = build_cultural_record(sd, kfig.kit, people_id, tier_id, spec.get("region", null))
+		# a spec with an age under grown (KChar.ADULT) is a child of its people (KChar.child, CHILDREN.md); its tier is ignored
+		if spec.get("age") != null and float(spec["age"]) < KChar.ADULT:
+			rec = build_child_record(sd, kfig.kit, people_id, float(spec["age"]))
+		else:
+			rec = build_cultural_record(sd, kfig.kit, people_id, tier_id, spec.get("region", null))
 		kfig.apply(rec)
 		kfig.set_process(false)
 		fig = kfig
@@ -1540,6 +1551,7 @@ func _instantiate_npc(spec: Dictionary) -> Dictionary:
 		"tier": tier_id,
 		"body": body_id,
 		"seed": sd,
+		"age": rec.get("age"),
 		"actor": holder,
 		"fig": fig,
 		"priority": bool(spec.get("priority", false)),

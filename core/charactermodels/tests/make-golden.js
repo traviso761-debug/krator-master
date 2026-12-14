@@ -16,9 +16,12 @@ var golden = { bodies:{} };
     KCHAR.blank(kit),
     { morph:{ age:-0.5, height:1 } },
     { morph:{ weight:0.7, muscle:-0.4, 'nose-scale-horiz-decr-incr':1 }, ancestry:{ african:0.6, asian:0.3, caucasian:0.1 } },
-    { morph:all, ancestry:{ african:0, asian:1, caucasian:0 } }
+    { morph:all, ancestry:{ african:0, asian:1, caucasian:0 } },
+    // children (CHILDREN.md): under, at and between the knots, and fading to grown
+    { age:3 }, { age:6, morph:{ muscle:1, cupsize:1, 'nose-scale-horiz-decr-incr':1 }, ancestry:{ african:0.6, asian:0.3, caucasian:0.1 } },
+    { age:12 }, { age:15.5, morph:{ age:0.8, weight:-1 } }
   ];
-  var g = golden.bodies[body] = { morphs:[], strangers:[], parts:[] };
+  var g = golden.bodies[body] = { morphs:[], strangers:[], parts:[], children:[] };
   recs.forEach(function(r){
     var w = KCHAR.morphWeights(r, kit), mj = KCHAR.morphJoints(skel, kit, w);
     g.morphs.push({ record:r, w:Array.prototype.slice.call(w), t:mj.t, d:mj.d, cr:KCHAR.colliders(skel, w).map(function(c){ return c.r; }) });
@@ -27,6 +30,9 @@ var golden = { bodies:{} };
     [1, 7919].forEach(function(seed){ g.strangers.push({ people:P.id, seed:seed + k, record:KCHAR.stranger(seed + k, kit, P) }); });
   });
   g.strangers.push({ people:null, seed:42, record:KCHAR.stranger(42, kit, null) });
+  // children: one a people at a drawn age, and three ages of a people-less child
+  peoples.forEach(function(P, k){ g.children.push({ people:P.id, seed:5 + k, age:-1, record:KCHAR.child(5 + k, kit, P) }); });
+  [4, 8.5, 12].forEach(function(a){ g.children.push({ people:null, seed:77, age:a, record:KCHAR.child(77, kit, null, a) }); });
   g.strangers.slice(0, 6).concat(g.strangers.filter(function(s){ return s.people === 'coyote_men'; }).slice(0, 1)).forEach(function(s){
     var hid = KCHAR.hidden(s.record, kit).base, n = 0;
     for(var i=0;i<hid.length;i++) n += hid[i];
@@ -48,5 +54,5 @@ Object.keys(AT.activities).concat(['NO_SUCH_ACT', '']).forEach(function(id, i){
 });
 fs.writeFileSync(path.join(__dirname, 'golden-mpfb.json'), JSON.stringify(golden));
 console.log('golden-mpfb.json: %s', Object.keys(golden.bodies).map(function(b){
-  var g = golden.bodies[b]; return b + ' ' + g.morphs.length + ' morphs, ' + g.strangers.length + ' strangers, ' + g.parts.length + ' part lists';
+  var g = golden.bodies[b]; return b + ' ' + g.morphs.length + ' morphs, ' + g.strangers.length + ' strangers, ' + g.children.length + ' children, ' + g.parts.length + ' part lists';
 }).join('; ') + '; ' + golden.activities.length + ' activity cases');
