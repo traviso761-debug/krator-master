@@ -2137,12 +2137,12 @@
    "sha256": "ef979e934a75a2cb8a032a1a2185f0e909423b2efa0cf535328d28f75e10693f"
   },
   "openworld/isle-demo/dist/isle-demo.artifact.html": {
-   "bytes": 10531776,
-   "sha256": "5209ad7df034e3d3575b4597a463523e07e93be7b9979564ed49039460b18165"
+   "bytes": 10532167,
+   "sha256": "eddd3bf1579860b2193372ffa2ebb5b51bbdf790457a06ed0792e2907942a684"
   },
   "openworld/isle-demo/dist/isle-demo.html": {
-   "bytes": 10532034,
-   "sha256": "53efe8fff3eeb58b566e8b3430fec682c9d8f9a8ba89bd9167005b4e1d84f4a5"
+   "bytes": 10532425,
+   "sha256": "3429956d51ed2209fb97ca5904acb78bdb31c4fbaf8ca70aa430047e64c33aaa"
   },
   "openworld/iziz-cluster/dist/iziz-cluster.html": {
    "bytes": 7130761,

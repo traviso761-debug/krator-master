@@ -1,7 +1,7 @@
 // ================================================================= ISLE DEMO — Tei Lete, the Red Tails' cove (PF-02) and its skiff posts
-// [G data] kits/islanders/PLAN-SEA-ROVERS.md step K4. The Kautoan sea-rovers' cove at the head of a bay on a north-east isle,
-// 58 km from Kautoa and 46 km from the Raptor camp (the pin found by probe, 2026-12-14), out of sight of both; and a skiff
-// post on the bay's west shore watching the way in. ISLE_ROVERS.make() lays the cove from one KRMOD.cove record
+// [G data] kits/islanders/PLAN-SEA-ROVERS.md step K4. The Kautoan sea-rovers' cove on a mangrove flat on a north-east isle,
+// 56 km from Kautoa and 47 km from the Raptor camp (found by probe, 2026-12-14: the first pin's shore was a bluff), out of sight of both; and a skiff
+// post along the shore watching the way in. ISLE_ROVERS.make() lays the cove from one KRMOD.cove record
 // (kits/islanders/extra/88s, on KCAMP.pirateCove: core/camp/53) on the first shore point near the pin whose whole strand is
 // dry ground with water off its mouth, and pitches each post with KCAMP.outlawCamp on the kautoan_rovers row (the approach
 // channel its road, the mangroves its cover). No three.js, no DOM: every number is a function of the world's fields, the spec
@@ -10,20 +10,22 @@
 //   ISLE_ROVERS.SPEC                    the band
 //   ISLE_ROVERS.make(opt) -> {cove: KRMOD.cove record + site, posts: [outlawCamp records], errors: []}
 var ISLE_ROVERS=(function(){
-const SPEC={id:'pf02-tei-lete',name:'Tei Lete (the Red Tails)',stage:'established',near:[69000,-106000],look:1500,step:50,dirs:16,
+const SPEC={id:'pf02-tei-lete',name:'Tei Lete (the Red Tails)',stage:'established',near:[66600,-104500],look:1500,step:50,dirs:16,
+ low:4,lowLen:100,                  /* the berths' stretch of strand at most 4 m over the water: a mangrove flat, not a bluff (the coast here is cliffed) */
  wind:[-1,0],                       /* the trade wind off the east: the tar works' smoke goes west, along the shore */
- posts:[{id:'pf02-post-west',side:-1,out:600,off:1200}],channel:4000,postBox:2000,   /* out: along the way in from the mouth; off: to its side. One post, on the bay's west shore: the east shore and the islets off the mouth are low and open, and core/camp finds no ground there out of sight of the way in (probed 2026-12-14) */
- grid:50,march:8};   /* the lookout search coarser than core/camp's defaults (20 m, 4 m): a 2 km box at load */
+ posts:[{id:'pf02-post-west',side:-1,out:600,off:1200}],channel:4000,postBox:2000,   /* out: along the way in from the mouth; off: to its side. One post so far (the plan's second is owed) */
+ grid:100,march:12};   /* the lookout search coarser than core/camp's defaults (20 m, 4 m): a 2 km box at load (50 and 8 took 7 s here) */
 const land=(x,z)=>WORLD.inside(x,z)&&WORLD.H(x,z)>WORLD.water(x,z);
 /* the cove's ground: from the shore point s, up the axis for the strand's length plus 10 m, the strand's width plus 20 m
-   each side dry; 20 m and 60 m off the mouth water. Candidates nearest the pin first, then by direction: a fixed order. */
+   each side dry, its first lowLen metres low; 20 m and 60 m off the mouth water. Candidates nearest the pin first, then by direction: a fixed order. */
 function siteFor(len,wid){const n=Math.floor(SPEC.look/SPEC.step),C=[];
  for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){if(i*i+j*j>n*n)continue;C.push([i,j,i*i+j*j]);}
  C.sort((a,b)=>a[2]-b[2]||a[1]-b[1]||a[0]-b[0]);
  for(const c of C){const x=SPEC.near[0]+c[0]*SPEC.step,z=SPEC.near[1]+c[1]*SPEC.step;if(!land(x,z))continue;
   for(let k=0;k<SPEC.dirs;k++){const a=k/SPEC.dirs*Math.PI*2,ax=[Math.cos(a),Math.sin(a)],sd=[-ax[1],ax[0]];
    if(land(x-ax[0]*20,z-ax[1]*20)||land(x-ax[0]*60,z-ax[1]*60))continue;
-   let ok=true;for(let t=0;t<=len+10&&ok;t+=10)for(const l of [-(wid/2+20),0,wid/2+20])if(!land(x+ax[0]*t+sd[0]*l,z+ax[1]*t+sd[1]*l)){ok=false;break;}
+   let ok=true;for(let t=0;t<=len+10&&ok;t+=10)for(const l of [-(wid/2+20),0,wid/2+20]){const X=x+ax[0]*t+sd[0]*l,Z=z+ax[1]*t+sd[1]*l;
+    if(!land(X,Z)||(t<=SPEC.lowLen&&WORLD.H(X,Z)-WORLD.water(X,Z)>SPEC.low)){ok=false;break;}}
    if(ok)return{x,z,axis:[+ax[0].toFixed(6),+ax[1].toFixed(6)]};}}
  return null;}
 let last=null;

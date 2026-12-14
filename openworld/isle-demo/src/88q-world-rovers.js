@@ -27,7 +27,7 @@ if(C){const R=C.cove,ax=R.spine.axis,sd=[-ax[1],ax[0]],wid=R.spine.width,yaw=Mat
  let turn=1;const KT={kr_chart_house:['military'],kr_store:['industry'],kr_cage:['military'],kr_tar_works:['industry'],kr_pass_boom:['military'],kr_offering_raft:['religious'],kr_careen:['industry'],kr_ancestor:['religious']};
  for(const sl of R.slots){if(!sl.at||sl.at.side===2)continue;const f=sl.fill;if(!f||f.fill!=='piece'||!KT[f.key])continue;
   const P0=KRMOD.PIECES[f.key],sm=(sl.at.s0+sl.at.s1)/2;
-  if(sl.kind==='gate'||sl.kind==='tribute'){put('piece',along(sm,-wid/2-3),yaw+Math.PI/2,P0.w,P0.d,P0.h,f.key,KT[f.key]);continue;}
+  if(sl.kind==='gate'||sl.kind==='tribute'){put('afloat',along(sm,-wid/2-3),yaw+Math.PI/2,P0.w,P0.d,P0.h,f.key,KT[f.key]);continue;}
   const sg=f.key==='kr_careen'?-1:(turn=-turn);put('piece',along(sm,sg*(P0.w/2+1.5)),yaw+(sg>0?-Math.PI/2:Math.PI/2),P0.w,P0.d,P0.h,f.key,KT[f.key]);}
  /* the houses: the kapitan's at the boss slot, the rest in two rows along the walkway */
  const hb=H0=>[H0.frame.bx+2,H0.frame.bz+2,H0.frame.fy+H0.frame.wallH+(H0.frame.roof&&H0.frame.roof.h!=null?H0.frame.roof.h:4)];
@@ -60,10 +60,10 @@ function build(){G=new THREE.Group();G.name='rovers massing';const o=C?C.site:{x
  const L=items.filter(i=>i.kind!=='hull'),Hl=items.filter(i=>i.kind==='hull'),Hs=items.filter(i=>i.kind==='house');
  const im=new THREE.InstancedMesh(boxG,wallM,Math.max(1,L.length));L.forEach((r,i)=>{q.setFromEuler(e.set(0,r.ry,0));im.setMatrixAt(i,m4.compose(v3.set(r.x-o.x,r.y,r.z-o.z),q,sc.set(r.w,r.kind==='house'?r.h*.55:r.h,r.d)));});im.count=L.length;
  const sp=new THREE.InstancedMesh(coneG,thatchM,Math.max(1,Hs.length));Hs.forEach((r,i)=>{q.setFromEuler(e.set(0,r.ry,0));sp.setMatrixAt(i,m4.compose(v3.set(r.x-o.x,r.y+r.h*.55,r.z-o.z),q,sc.set(r.w*1.1,r.h*.45,r.d*1.1)));});sp.count=Hs.length;
- const hu=new THREE.InstancedMesh(boxG,hullM,Math.max(1,Hl.length));Hl.forEach((r,i)=>{q.setFromEuler(e.set(0,r.ry,0));hu.setMatrixAt(i,m4.compose(v3.set(r.at[0]-o.x,Wl(r.at[0],r.at[1])-.4,r.at[1]-o.z),q,sc.set(r.w,r.h,r.d)));});hu.count=Hl.length;
+ const hu=new THREE.InstancedMesh(boxG,hullM,Math.max(1,Hl.length));Hl.forEach((r,i)=>{q.setFromEuler(e.set(0,r.ry,0));hu.setMatrixAt(i,m4.compose(v3.set(r.at[0]-o.x,Math.max(Wl(r.at[0],r.at[1]),H(r.at[0],r.at[1]))-.4,r.at[1]-o.z),q,sc.set(r.w,r.h,r.d)));});hu.count=Hl.length;
  G.add(im,sp,hu);
  if(C&&S.creek){const R=C.cove,ax=R.spine.axis,sd=[-ax[1],ax[0]],len=S.creek.s1-S.creek.s0,sm=(S.creek.s0+S.creek.s1)/2;
-  const cx=R.spine.from[0]+ax[0]*sm+sd[0]*S.creek.l,cz=R.spine.from[1]+ax[1]*sm+sd[1]*S.creek.l,wy=Wl(C.site.x-ax[0]*40,C.site.z-ax[1]*40);
+  const cx=R.spine.from[0]+ax[0]*sm+sd[0]*S.creek.l,cz=R.spine.from[1]+ax[1]*sm+sd[1]*S.creek.l,wy=Math.max(Wl(C.site.x-ax[0]*40,C.site.z-ax[1]*40),H(cx,cz));   /* the creek's strip over the flat: the land not cut yet (owed) */
   const cm=new THREE.Mesh(new THREE.PlaneGeometry(S.creek.w,len).rotateX(-Math.PI/2),waterM);cm.position.set(cx-o.x,wy+.05,cz-o.z);cm.rotation.y=Math.atan2(ax[0],ax[1]);G.add(cm);}
  G.position.set(o.x,0,o.z);scene.add(G);}
 function update(){if(!C)return;const P=camera.position,d=Math.hypot(P.x-C.site.x,P.z-C.site.z),on=d<FAR;
@@ -77,13 +77,13 @@ function checks(neg){const bad=[];
  if(!C)bad.push('no cove: '+S.errors.join('; '));
  else{if(C.faults.length)bad.push(C.faults.slice(0,3).join('; '));
   const v=KCAMP.pirateCove.validate(C.cove);if(v.length)bad.push('contract: '+v.slice(0,3).join('; '));
-  const wet=items.filter(i=>i.kind!=='hull'&&!ISLE_ROVERS.land(i.x,i.z)).length;if(wet)bad.push(wet+' houses or pieces off dry ground');
+  const wet=items.filter(i=>i.kind!=='hull'&&i.kind!=='afloat'&&!ISLE_ROVERS.land(i.x,i.z)).length;if(wet)bad.push(wet+' houses or pieces off dry ground');   /* the boom and the raft lie on the water by the contract */
   if(C.cove.berths.length!==C.hulls.length)bad.push(C.cove.berths.length+' berths for '+C.hulls.length+' hulls');
-  const clr=neg==='clear'?prevClear:WORLD.clearHook,kept=items.filter(i=>i.kind!=='hull'&&!(clr&&clr(i.x,i.z))).length;if(kept)bad.push(kept+' of its places not kept clear of flora');}
+  const clr=neg==='clear'?prevClear:WORLD.clearHook,kept=items.filter(i=>i.kind!=='hull'&&i.kind!=='afloat'&&!(clr&&clr(i.x,i.z))).length;if(kept)bad.push(kept+' of its places not kept clear of flora');}
  if(!S.posts)bad.push('no skiff post pitched');
  for(const p of M.posts){if(p.error)continue;const n=p.census.people.length;if(n<8||n>16)bad.push(p.id+': '+n+' people');}
  const A=TAGS.audit();if(A.unknown)bad.push(A.unknown+' unknown tag values');
- return [{name:'the Red Tails cove: laid whole at the bay head, on dry ground, cleared, its skiff post pitched, tagged',ok:!bad.length,
+ return [{name:'the Red Tails cove: laid whole on a low shore, on dry ground, cleared, its skiff post pitched, tagged',ok:!bad.length,
   detail:bad.length?bad.join('; '):'cove at '+Math.round(C.site.x)+','+Math.round(C.site.z)+': '+S.cove.census+' rovers, '+S.cove.houses+' houses, '+S.cove.berths+' hulls, strand '+Math.round(S.cove.length)+' m; '+
    S.posts+' skiff post ('+M.posts.filter(p=>!p.error).map(p=>p.id+' '+p.census.people.length+' people').join(', ')+'); '+S.records+' records'}];}
 window._rovers={S,M,items,update,tags:TAGS,checks};

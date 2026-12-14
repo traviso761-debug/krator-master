@@ -17,14 +17,15 @@ owner liked it (2026-12-14) with one change, Kautoa keeps a decent navy of its o
   `build.py --rovers` writes `dist/islanders-rovers.html`.
 - **K3** `verify.py dist/islanders-rovers.html --assert --interiors` (`rovers-cove`, two negatives) and the as-built gate
   (`islanders-rovers`, all gated counts 0, in `ASBUILT_NIGHTLY`); kits/tents rebuilt (it reads all of core/camp).
-- **K4** `openworld/isle-demo/src/48q-world-rovers.js` (`ISLE_ROVERS`, [G data]) lays the cove at the head of a bay at
-  about (69200, -106450), its strand running north-north-east, and one skiff post on the bay's west shore; `88q` draws them as
-  massing and keeps the flora off; the isle demo's verify checks them with a negative.
+- **K4** `openworld/isle-demo/src/48q-world-rovers.js` (`ISLE_ROVERS`, [G data]) lays the cove on a mangrove flat at
+  (66600, -104500), its strand running east-north-east from the water, its first 100 m at most 4 m over the water (the first
+  pin, 3 km east, was a bluff over the sea), and one skiff post about a kilometre off along the shore; `88q` draws them as massing and
+  keeps the flora off; the isle demo's verify checks them with a negative.
 - **Deviations.** The vault is a back bedroom (`b0`) of the kapitan's clan house: ISMOD has no room under the floor. One skiff
-  post, not two: the east shore and the islets off the mouth are low and open, and `KCAMP.outlawCamp` finds no ground there out
-  of sight of the way in. On the isle the cove is massing, not the kit's pieces: the Islanders bundle (`isk`) does not carry
+  post so far, not two: at the first pin the other shore and the islets were low and open, with no ground out of sight of the
+  way in, and the second post has not been searched for at this site yet. On the isle the cove is massing, not the kit's pieces: the Islanders bundle (`isk`) does not carry
   ISMOD and KRMOD's drawers yet.
-- **Owed.** The kit's pieces drawn on the isle (the bundle); the band on core/simulation and its raids on the coasters by
+- **Owed.** The second skiff post; the kit's pieces drawn on the isle (the bundle); the band on core/simulation and its raids on the coasters by
   flag; the charts sold at `wary`, the fence at `associate`; a creek cut into the land (the berths stand on the strand's edge
   with a strip of water drawn beside it).
 
