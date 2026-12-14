@@ -111,6 +111,15 @@ const CURATED := {
 		"data_dir": "res://data/esper",
 		"blurb": "A Dasri caravan town of the Catch-Bowl built and run in Godot from its baked records: the walls and gates, the market, the townspeople on their day, raids and the town's answer.",
 	},
+	"native:loj-twenny": {
+		"name": "Loj Twenny — The Hold on the Line",
+		"section": "world",
+		"source": "settlements/loj-twenny",
+		"tag": "Godot Native",
+		"scene": "res://loj_twenny.tscn",
+		"data_dir": "res://data/loj_twenny",
+		"blurb": "A Tungang station-hold in the rock under the Line, drawn from its page's plan: the decks and sidings, the dark beds and the vein worked in three turns to the bell, the train from the gap station, the island market, the loj's meetings and its unrest.",
+	},
 	"native:solta": {
 		"name": "Solta — The Train of Jabal's Salt Works",
 		"section": "world",
