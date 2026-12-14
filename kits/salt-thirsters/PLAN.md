@@ -2,22 +2,30 @@
 
 The Salt-Thirsters (`BF-05`, *Dust-Cloaks*, boss "Dry-Tongue") of `core/region/BANDITS-PIRATES-BOUNTIES-SCOPE.md`
 section 2: ruined caravaneers and Solta salt-pan debtors who rob for water, grain and salt before silver. This kit draws
-their HQ, a 60-150 outlaw camp fitted into a collapsed Ancient storm culvert east of Mantis, and their sub-camps of 12-30.
+their HQ, a 60-150 outlaw camp fitted into a collapsed Ancient storm culvert on the salt lake's south shore between
+Mantis and Solta, and their sub-camps of 12-30.
 
 The proposal doc (https://claude.ai/artifact/CtBRzExozHCQYpBy8uNFXG) holds the full design and the open questions. This
-file is the plan of record; nothing is built until the owner says go. Everything marked *(guess)* waits on the owner.
+file is the plan of record; nothing is built until the owner says go.
+
+**The owner's answers (2026-12-14):** move the HQ farther from Mantis but close enough to raid caravans (section 1);
+Dry-Tongue's mark is a cracked waterskin; every other default in the doc agreed. What is still marked *(guess)* is a
+measure the build may tune.
 
 ## 1. Where
 
 | Camp | Where | People | Prey |
 |---|---|---|---|
-| HQ, the culvert | silt 8-20 km E of Mantis (1113,1164), north of Yuni's highway, out of its sight (`openworld/catch-bowl/PLAN-BLUEPRINTS.md`, Mantis, Raids) | 60-150 | the Mantis-Solta leg of Yuni's highway |
+| HQ, the culvert | a wash in the scarp above the salt lake's south shore, about (1149,1142): 84 km ENE of Mantis, 43 km WNW of Solta, 22 km N of Yuni's highway and out of its sight | 60-150 | the Mantis-Solta leg of Yuni's highway |
 | Sub: Solta's debtors | broken ground S and SW of the Solta works (1169,1150) | 12-30 | the Train's salt carriers |
 | Sub: the highway | Talia-Mantis-Verge | 12-30 | Izani and Yuni trains |
 | Buds (up to 4 subs in all) | set by `SIM.outlaws` | 12-30 | |
 
-The HQ pin is in the Bowl's one wet pocket (Mantis: Am, 1,553 mm). The band is thirsty because Mantis's water is owned
-and walled; its people came off Solta's pans (46 °C) and the floor's dry roads. The culvert's dammed cistern is its answer.
+The scope's pin (east of Mantis, 1113,1164) is in the Bowl's one wet pocket (Am, 1,553 mm), so the HQ moved to the dry
+shore in the middle of the leg it robs: hot steppe (BSh), 439 mm, mean 29 °C, warm month 38 °C, record 44 °C, -1,147 m,
+slope 38 m/km (a dissected scarp: washes to hide in). 22 km is a night's ride to the road and back before the heat.
+Measured on the 2 km scale model (`openworld/catch-bowl/tools/site_survey.py`'s loader; Yuni's highway is net51 route
+`yuni.mantis`); the exact cell is `KCAMP.outlawHQ`'s and `KCAMP.lookout`'s to pick once the region is cut.
 
 ## 2. The culvert (the HQ's shell)
 
@@ -26,9 +34,9 @@ and walled; its people came off Solta's pans (46 °C) and the floor's dry roads.
 - The breaks are the light and the smoke vents: the forge under the west one, Dry-Tongue's court under the east one.
   Fallen slabs seated on their lowest points and watched by `core/ruins`.
 - The north barrel is dammed at its downstream end (salvage slabs and silt): a 30 m length 2 m deep holds about 300 m³,
-  filled by the monsoon. About 0.7 m³ a day for 100 people, more with the beasts: most of a dry season. The sluice wheel
+  filled when the scarp's wash runs in the rains. About 0.7 m³ a day for 100 people, more with the beasts: most of a dry season. The sluice wheel
   stands by the boss's seat.
-- `season: wet | dry`: in the monsoon the south barrels flood and the band lives on the embankment; in the dry months
+- `season: wet | dry`: in the rains flash floods run down the south barrels and the band lives on the embankment; in the dry months
   it moves into the barrels. One record, two states.
 - No black voids: each barrel mouth is closed by a slab wall with a real door; the barrels are lit by the breaks, lamps
   and the forge.
@@ -39,8 +47,9 @@ No library gap. The kit reads the Iziz Vernacular's packs in place: the main pac
 `cloth.canvas.striped`, `wood.weathered_brown_planks`) and the desert pack (`kits/iziz-vernacular/desert/`, key
 `iziz-desert`: `dzMud`, `dzBrick`, `dzKershef`, `dzPalm`, `dzPalmwood`, `dzReed`). A small pack of its own (about 8
 sets): `concrete.lining.spalled`, `metal.metal_grate_rusty`, `metal.rust.heavy`, `bark.poplar.euphrates`,
-`cloth.goathair.saha`, `cloth.weave.burlap`, `metal.corrugated.rusty`, `bone.skull` / `bone.horn`. Kershef only at the
-Solta sub, never at the HQ (the monsoon melts it, as `kits/iziz-vernacular/PLAN-DESERT.md` rules for Mantis).
+`cloth.goathair.saha`, `cloth.weave.burlap`, `metal.corrugated.rusty`, `bone.skull` / `bone.horn`. Kershef at the Solta
+sub and the HQ's shore-side walls (at 439 mm it stands; `kits/iziz-vernacular/PLAN-DESERT.md` keeps it off Mantis's
+monsoon lots), never at the highway sub.
 
 ## 4. The shared HQ base
 
@@ -52,7 +61,7 @@ culvert's barrels as `o.shell` bays. Its prefix is `sth_` (`st_` is the Stalkers
 
 | Slot | Piece | Where |
 |---|---|---|
-| `boss` | Dry-Tongue's court: salt-block seat on a slab dais, the sluice wheel, canvas canopy, bone dress | middle barrel, east break |
+| `boss` | Dry-Tongue's court: salt-block seat on a slab dais, the sluice wheel, canvas canopy, his cracked waterskin hung over it | middle barrel, east break |
 | `store` | the cistern and its dam, grain jars in a mud bay, salt sacks on slab pallets (each drawn with `instantiate_cargo`) | north barrel |
 | `vault` | a small loot chest in a grille cage by the boss | middle barrel |
 | `cages` | rebar-and-grating cages, a guard bench | south barrel |
@@ -62,7 +71,7 @@ culvert's barrels as `o.shell` bays. Its prefix is `sth_` (`st_` is the Stalkers
 | `mounts` | brush-and-wreck pen for donkeys and a few camels, trough from the cistern | the embankment's lee |
 | `lookouts` | brush hides from `KCAMP.lookout` | embankment crest, the rise |
 | `gate` | the east mouth walled with slabs, plank door, grille wicket | east mouth |
-| `tribute` | the drop cairn: stone heap, white rag pole, where paid-off barrels are left | by the highway, 1-2 km off |
+| `tribute` | the drop cairn: stone heap, a cracked waterskin on a pole, where paid-off barrels are left | by the highway, 1-2 km off |
 
 ## 6. The dwellings (`STHMOD` on `core/modhouse`)
 
@@ -79,9 +88,9 @@ Modelled on `IZDMOD` (`kits/iziz-vernacular/extra/88s`). Standing replaces wealt
 Slots: wall body (`sack`, `mud`, `slab`, `rubble`, `kershef`, `canvas`), door (`curtain`, `cartboard`, `grille`,
 `slabdoor`, `hide`), window (`vent` with a flap, `shutter`, `grille`, `blank`), roof (`shell`, `frond`, `canvas`,
 `cartbed`, `sheet`), annex (`waterjars`, `grainjar`, `saltsacks`, `oven`, `saddlerack`, `drying`), dress (`cloak`,
-`tongue` *(guess)*, `seal`, `skins`, `skull`, `patch`).
+`tongue` (Dry-Tongue's mark: a cracked waterskin), `seal`, `skins`, `skull`, `patch`).
 
-Rules: every opening has a door, curtain, shutter, grille or flap; kershef and `sackhut` only at Solta; scrap sheet on
+Rules: every opening has a door, curtain, shutter, grille or flap; `sackhut` only at Solta, kershef at Solta and the culvert; scrap sheet on
 no more than one shack in 6 *(guess)*; a `bay` sits in a dry barrel cell and never blocks the passage, the cistern stair
 or a cage door; a store holds only what its containers hold. Axes: `site` (`culvert`, `highway`, `solta`), `season`,
 `wear` (`sound`, `patched`, `failing`).
