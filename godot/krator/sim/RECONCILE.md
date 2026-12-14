@@ -129,6 +129,15 @@ The audit comes first, so every later step is measured. Each step keeps every to
 
 ## 7. Decisions for the owner
 
+**Decided, 2026-12-14 (the owner took each recommendation):**
+1. The base engine is Esper; Longsong's AStar3D pathing and Skywatch's haul planner are folded in.
+2. Skywatch moves to the shared clock: the 72-minute day and 4.29 m a game minute, its timetable re-planned.
+3. Girder, Mav's Refuge and Pinnacle Rock are rebuilt on the shared modules, after Esper, Longsong and Battered Port.
+4. This session writes the one audit (step 1) and the store module (step 3); the later steps then go to separate
+   sessions, one per module or town.
+
+The questions as they were put:
+
 1. **The base engine.** Which sim the shared pieces are mostly taken from: Esper (the most complete on the rules,
    already on the shared modules and containers), Skywatch (the most features, but its engine was written on its own
    and breaks the pace rules), or Longsong (the fastest pathing, but a JS export feeds it).
