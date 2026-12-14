@@ -62,7 +62,7 @@ Each faction has its own ideology, silhouette (`core/charactermodels` gear & tin
 
 ---
 
-## 3. Pirate Flotillas & Procedural Captain Coves (`PF-01` – `PF-06`)
+## 3. Pirate Flotillas & Procedural Captain Coves (`PF-01` – `PF-08`)
 
 Alongside the two permanent pirate ports (**`Noah's Regret` `896, 866`** under *Bloody Ruephus* and **`Boiling Bay` `866, 723`**), `4–8` individual **Pirate Captains** roam maritime lanes and **found temporary Hidden Coves (`KCAMP.pirateCove`)** on uninhabited leeward cays, drowned ruins, and mangrove creeks:
 
@@ -74,6 +74,8 @@ Alongside the two permanent pirate ports (**`Noah's Regret` `896, 866`** under *
 | **`PF-04` *Boiling-Bay Fumarole Wreckers*** | *"Brimstone" Goro* (Soot-Black Skull) | Iron-sheathed salvage `lighter` + `dhoni`s | Steam-shrouded coves between `Boiling Bay` `(866,723)` & `Port Goto` `(920,703)` | Uses false beacon lanterns in sulfur fog to ground `Shell` timber/oil coasters (`WC-04`); brokers the silent `Boiling Bay` Screamer swap (`<= 5 t/yr`). |
 | **`PF-05` *Chain-Breaker Privateers*** | *Captain Sava* (Broken-Shackle Red Pennant) | Fast Republican/Hook-built `brigantine` | Hidden coves near `Zeijani` / `Nereus` | Attacks **only Vothic slave-transports, `Zeijani` slavers & `Shell` peon-ships**, fencing prizes at `Port Mira` or `Ys` under tacit League sympathy. |
 | **`PF-06` *Exterior Tsunami-Coast Reavers*** | *The Salt-Wolf* | Heavy northern `knarr` / `junk-rig` coaster | Foggy coves between `Farport` `(294,588)` & `Double Delta` `(534,220)` | Preys on `Farport` quarantine traders and northern `Double Delta` (`WC-11`) wildcat supply ships. |
+| **`PF-07` *Lake Reavers* (`Sjø-Rajvrar`, "the Lye-Hands")** *(proposed 2026-12-14, `kits/highlands/PLAN-LAKE-REAVERS.md`)* | *Torva Lut-Hand, the Oar-King (`Ror-Kung`)* (white fir over a bronze oar on lye-grey) | A captured Iziz `lighter` (the floating hall) + `1–2` bronze-sheathed rowing `lye-boat`s | Cove at the owner's `Lake Reavers` pin `(875, 417)` on Lake Serai (Soda Lake `lbl=54`) north shore; skiff posts on the Lifeline narrows `(~907, 482)` & off `Serai`'s delta `(~817, 459)`; hunts `Port Koron`–`Silkhead` & `Serai` barges | Landless Free-Clan youths claiming an oared season counts as a ridden one (an open case before the Clanthing); wear their discs face-up; bronze **ward-discs** or the **oar-tenth**; the **water-skin rule** for castaways; spare Free-Clan hulls & Korona fishers. |
+| **`PF-08` *The Drowned Thing* (`Drunkna Tinget`, "the Net-Kin")** *(proposed 2026-12-14, `kits/highlands/PLAN-DROWNED-THING.md`)* | *Marta Ninefinger, the Lake-Speaker (`Sjø-Talr`)* (no flag; at the Thing an oar across a hung net) | `2–3` sinkable clinker rowing `uška`s, sunk in the reeds by day | A fishing hamlet on Jimjam's Lake (`lbl=77`) SW shore `(~641, 596)` between `Irongate` `(628, 622)` & `Broadknuckle` `(652, 588)`; hunts the `Jimjam`–`Palewharf` barge line | Republic & Ardent settlers who fish by day and rob by night; no toll, no flag, the lake takes the blame; `Irongate`'s smugglers fence, `Broadknuckle` supplies the muscle; a Thing on lashed boats where no polity's law runs. |
 
 - **How Captain Coves Work (`KCAMP.pirateCove`):**
   - Each Captain selects a deterministic leeward coastal cell (`KCOAST` shelter score, `0` town within `25 km`) to build `3–6` driftwood/sailcloth shanties (`62-nr-pirates.js`), a careening beach, a cliff mast-lookout, and a buried/cave `prize_cache`.
