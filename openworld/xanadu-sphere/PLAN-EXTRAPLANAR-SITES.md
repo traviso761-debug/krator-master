@@ -2,8 +2,9 @@
 
 Asked 2026-12-14 (the owner): "can we scope another 2 extraplanar sites". This file is the build plan; the proposal, with the
 lore and the open questions, is the doc "Two more extraplanar sites of Greater Xanadu"
-(https://claude.ai/artifact/BHeSLB5gAXBG69iNggxxSs). **Nothing is built.** Every name is a working name; every claim not
-already in LORE.md is *proposed*.
+(https://claude.ai/artifact/BHeSLB5gAXBG69iNggxxSs). The owner, 2026-12-14: "work on extra 2 extraplanar sites" (the doc's
+twelve defaults agreed, among them question 1: extraplanar things come through outside the Valley at the Bowl, the Long Minute and
+the Tethered Storm, each by its own opener, and nowhere else). Every name is a working name.
 
 It follows the guarded ruins (`PLAN-GUARDED-RUINS.md`, PR 47), whose Begging Bowl is the first extraplanar site outside the
 Ancient's Valley (opened while the Station passes). These two take the openers the Bowl does not: **time** and **weather**.
@@ -13,7 +14,16 @@ Ancient's Valley (opened while the Station passes). These two take the openers t
 | Step | What | State |
 |---|---|---|
 | X0 | this plan, the proposal doc | done |
-| X1-X7 | below | waiting on the owner's answers (the doc's twelve questions; defaults stand if he agrees) and on PR 47 merging |
+| X1 | the openers (`core/delve/21-core-delve-xp.js`), `test-delve-xp.js` 21 | done 2026-12-14 |
+| X2 | the presets (`core/hazard/26-core-hazard-xp.js`: `heldTime`, `fastTime`, `strike`, `strikeAt`), `test-hazard-xp.js` 18 | done 2026-12-14 |
+| X3 | the site records (`core/delve/sites/31-delve-xanadu-xp.js`), both audited | done 2026-12-14 |
+| X4, X5 | one page for both, `kits/ancients` target `xpsites` (`targets/xpsites/NOTES.md` has what it simplifies); `verify.py --assert` passes | done 2026-12-14 |
+| X6 | Godot | owed |
+| X7 | lore and map | owed (waits on the owner's read of the page) |
+
+Stacked on PR 47's branch (the guarded ruins): new files beside its modules rather than edits to them, except two lines in its
+builder (`targets/guarded/8gr0-guarded-draw.js`: a guardian on a deck up a mast stands at the deck's height; a cell with `kept`
+keeps its roof). The guarded page's scene is unchanged by both (none of its cells uses them).
 
 ## 1. The lore it stands on
 
@@ -44,7 +54,7 @@ door, shutter, hatch, ladder cage), and the tears are lit at their lips.
 - About 210 years ago a tear opened in the drum's hall; a Crawler and a Haloed came through. Longsong's monks built a wheel
   round it, the **Dawdler**, a small sister of the Procrastinator, turned by a leat from a spring on the bench.
 - Time rings (`core/anomaly`): x0.5 at 40 m, x0.1 at 20 m, x0.001 at 8 m, ~1e-5 at the tear. The clock room under the hall
-  runs fast (`aging`): what the hall loses, the room gains.
+  runs fast (a `time` scale of 60): what the hall loses, the room gains.
 - The wheel's states: **wound** (most of the year), **slack** (~40 dry-season days, rate toward 1e-3; the monks hand-wind),
   **stopped** (leat cut, wheel broken, monks dead: the rake lands in 2.4 s, the Haloed steps out, the portal opens).
 - Cells (6 inside): the bench gate (entrance, yard), the keepers' lodge, the leat house, the drum porch, the clock hall
@@ -70,13 +80,13 @@ door, shutter, hatch, ladder cage), and the tears are lit at their lips.
 | `core/rand` (`KRAND`) | the strike cadence on (world, day, index), which strike brings a Crawler, the slack's dates, the held poses' seeds |
 | `core/tags` | every site, cell, hazard, guardian, portal and find, registered by `KDELVE.register` before drawing |
 | `core/delve` (`KDELVE`) | the site records and their audit (PR 47); two new openers |
-| `core/hazard` (`KHAZ`) | `time`, `aging`, `crush`, `fall`, cold pooling (`22-core-hazard-env.js`), `discharge` (PR 47's preset), and the new `strike` and `timeRings` presets |
-| `core/anomaly` (`KANOM`) | the Long Minute's time rings, `KANOM.owed` on leaving |
+| `core/hazard` (`KHAZ`) | `time` (slow and fast), `crush`, `fall`, `cold`, `discharge` (PR 47's preset), and the new `heldTime`, `fastTime` and `strike` presets |
+| `core/anomaly` (`KANOM`) | `KANOM.owed` on leaving the Long Minute (a host's; the field itself is a `KHAZ` time record, which `KHAZ.timeScale` reads) |
 | `core/atmos` | the shared sky; the Tethered Storm's cell pinned to the summit and tinted by `XP.tintAt` |
 | `core/ruins` (`KRUINS`) | `watch` on both shells |
 | `core/door` | every door, hatch, shutter and cage |
 | `core/cavelight` | the clock hall's glow, the clock room's dark, the vault's arcs |
-| `kits/ancients` | the shells, as targets `longminute` and `tether` |
+| `kits/ancients` | the shells, on one target `xpsites` (the guarded ruins' builder read in place) |
 | `kits/interiors` | the rooms; doors cut and counted in `KDOORCUT`; `tools/asbuilt` on each page |
 | `kits/extraplanar` (`KratorExtraplanar`) | the Crawler, the Haloed, the solid, the tears |
 | `kits/mechs` (`KratorMechs`) | the lamplighter, menders and tripod |
@@ -87,12 +97,13 @@ door, shutter, hatch, ladder cage), and the tears are lit at their lips.
 - **X1 Openers in `core/delve`.** `OPENERS` gains `wheel` (openness from the wheel's rate: `KDELVE.wheelState(rate)` ->
   `wound|slack|stopped`) and `strike` (`KDELVE.strikeOpen(site, t)`: open ~2 s after each strike; the cadence a pure
   function of (world, day, index), host-overridable). Tests with negatives in `test-delve.js`.
-- **X2 Presets in `core/hazard/25-core-hazard-ancient.js`.** `KHAZ.strike(o)` (a `trap` on a cycle, its tell 3 s ahead) and
-  `KHAZ.timeRings(o)` (the `KANOM` time records plus their `time`/`aging` hazards in one call). Tests beside the file.
+- **X2 Presets in `core/hazard/26-core-hazard-xp.js`** (a file of its own beside 25). `KHAZ.strike(o)` (a `trap` whose state is
+  the strike schedule, its tell 3 s ahead), `KHAZ.heldTime(o)` (a `time` field whose k is the wheel's), `KHAZ.fastTime(o)` (the
+  wheel's fast room: a `time` scale above 1; the vocabulary has no `aging` row, so none is added). Tests beside the file.
 - **X3 Site records.** `core/delve/sites/31-delve-xanadu-xp.js`: `KDELVE.SITES.xanaduXP()`; both sites pass the audit.
-- **X4 The Long Minute's page** (target `longminute`), `verify.py --assert`: the rings registered, the held hunters posed
+- **X4 The Long Minute** (on the page `xpsites`), `verify.py --assert`: the rings registered, the held hunters posed
   (a frozen frame of each attack clip), doors cut, nothing floats, budgets.
-- **X5 The Tethered Storm's page** (target `tether`): the mast, hall, vault, saddle; the pinned storm cell; strikes drawn
+- **X5 The Tethered Storm** (on the page `xpsites`): the mast, hall, vault, saddle; the pinned storm cell; strikes drawn
   and timed; `verify.py --assert` (the strike's tell precedes it, the cell does not drift).
 - **X6 Godot.** The sphere 07 dungeon framework takes the records; the hunters from `extraplanar.glb`; the storm as a pinned
   cloud volume.

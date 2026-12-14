@@ -1441,8 +1441,8 @@
    "sha256": "0bd69fe97d5c9d1885e7f8fdc953dfe50131ef90fa5aa1a27d0ae4cbb9055bff"
   },
   "kits/ancients/dist/guarded.html": {
-   "bytes": 1207055,
-   "sha256": "33f9c2ece4591ce69cc438506ffe1e03f5ecc0e5d9b7be4cec0371b2fe33e245"
+   "bytes": 1207213,
+   "sha256": "1a82363f8e397f6ff58044b4735e23c33ab66ce5527498597bb0f3a9f4b50f52"
   },
   "kits/ancients/dist/hexahedron.html": {
    "bytes": 506507,
@@ -1595,6 +1595,10 @@
   "kits/ancients/dist/worn.html": {
    "bytes": 654120,
    "sha256": "23418d81e0197a9e72c6f5030d72402c33ce6a676b2388a8306ca5d1371e886f"
+  },
+  "kits/ancients/dist/xpsites.html": {
+   "bytes": 1217948,
+   "sha256": "7085f33f7f54cd2b4d5ffa07fb0a995ac4d348c22e9fcb6b35c21867aa7ec0fc"
   },
   "kits/ancients/dist/yuni-variants.html": {
    "bytes": 383215,

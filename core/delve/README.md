@@ -13,6 +13,8 @@ the proposal's defaults and asked for the build).
 |---|---|---|
 | `20-core-delve.js` | `[G data]` | `KDELVE`: `site`, `reach`, `audit`, `register`, `portalState`, `export`; the vocabularies (`OPENINGS`, `ROLES`, `KEYS`, `LIGHTS`, `CELL_KINDS`) |
 | `sites/30-delve-xanadu.js` | `[G data]` | `KDELVE.SITES.xanadu()`: the Gun Prow, the Sighing Stack, the Kennels, the Begging Bowl, Nowt |
+| `21-core-delve-xp.js` | `[G data]` | the extraplanar sites' openers: `wheel` and `strike` beside `station-pass`; `wheelState`, `wheelPortal`, `strikePortal`, `slack`, `inSlack` |
+| `sites/31-delve-xanadu-xp.js` | `[G data]` | `KDELVE.SITES.xanaduXP()`: the Tethered Storm and the Long Minute (`openworld/xanadu-sphere/PLAN-EXTRAPLANAR-SITES.md`) |
 | `test-delve.js` | | `node core/delve/test-delve.js`: every rule with a negative (ktest) |
 
 Load order: core/rand, core/tags (50, 52), core/biome `37-core-traps.js`, core/hazard `20`, `22-core-hazard-bore.js`,
@@ -38,3 +40,15 @@ discharge, dust, curing lamp), then this module and its sites.
 `KDELVE.portalState(alt)` gives `shut` below 10 degrees of the Station's altitude over the site, `flicker` to 30, `open` above.
 The altitude is core/atmos's (`sky/89-atmos-e-skymodel.js`, `A.skyStation`). The owner's default (2026-12-14): extraplanar
 things may come through outside the Ancient's Valley at the Begging Bowl only, and only while the Station passes.
+
+## The extraplanar sites' openers (21-core-delve-xp.js)
+
+The owner agreed on 2026-12-14 (`openworld/xanadu-sphere/PLAN-EXTRAPLANAR-SITES.md`, question 1) that extraplanar things may come
+through outside the Ancient's Valley at three sites, each by its own opener, and nowhere else: the Begging Bowl (`station-pass`), the
+Long Minute (`wheel`: a tear held by the History Monks' time-wheel; `KDELVE.wheelPortal(rate)` gives `shut` wound, `flicker` slack,
+`open` stopped) and the Tethered Storm (`strike`: `KDELVE.strikePortal(sched, t)` is `open` for 2 s after each strike of the strike
+hazard's own schedule, `KHAZ.strikeAt` in `core/hazard/26-core-hazard-xp.js`). Load order after this module's: `26-core-hazard-xp.js`,
+`21-core-delve-xp.js`, `sites/31-delve-xanadu-xp.js`; test `node core/delve/test-delve-xp.js`.
+
+A cell may carry `kept: <who>` (the Long Minute's lodge, leat house, porch and hall, kept by the Order of Longsong): a drawer keeps
+its roof on, since someone mends it.

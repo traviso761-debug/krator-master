@@ -31,7 +31,7 @@ function grDecor(g){g.traverse(m=>{m.userData.decor=true;m.userData.probeSkip=tr
 
 // ---------------------------------------------------------------- a room: four walls, a floor, a roof (or the roof fallen in)
 function grRoom(S,c,O,d,cover){const sid=S.id,X=O[0]+c.at[0],Z=O[2]+c.at[2],w=c.size[0],dp=c.size[2],H=cover?cover.y:Math.max(3,c.size[1]);
- const B='boxCR',k=grHashStr(c.id),fell=!cover&&d>0&&grU(sid,k,1)<.34,t=.6;
+ const B='boxCR',k=grHashStr(c.id),fell=!cover&&!c.kept&&d>0&&grU(sid,k,1)<.34,t=.6;
  kput(B,[X,.1,Z],null,[w,.2,dp],null);
  const wall=(x,z,L,alongX,n)=>{   // a wall centred at x,z, L long; broken into n jagged spans when the roof has fallen
   if(!fell){kput(B,[x,H/2,z],null,alongX?[L+t,H,t]:[t,H,L+t],null);return;}
@@ -192,6 +192,7 @@ function grBuild(scene,gx,gz,d,sid){const S=grSites()[sid],O=[gx,0,gz],G=new THR
   const i=per[g.cell]=(per[g.cell]||0)+1;let p=g.at;
   if(!p){const r=Math.min(c.size[0],c.size[2])*.28,a=i*2.4;p=[c.at[0]+(i>1?r*Math.cos(a):0),0,c.at[2]+(i>1?r*Math.sin(a):0)];}
   let y=0;if(c.kind==='roof'&&drawn[c.id])y=drawn[c.id].top;
+  if(!c.inside&&(c.kind==='platform'||c.kind==='gallery'))y=c.at[1];   // a deck up a mast (the Tethered Storm's gallery and crown: targets/xpsites)
   if(c.kind==='focus'||c.kind==='bowl'){if(g.key.indexOf('xp:')===0)y=g.key==='xp:void'?14:c.at[1]-6;else{y=4.05;p=[c.at[0]+(c.kind==='focus'?0:6),0,c.at[2]];}}
   if(c.kind==='mast'){const a=i*TAU/2;p=[c.at[0]+3*Math.cos(a),0,c.at[2]+3*Math.sin(a)];}
   grGuardian(G,S,g,[gx+p[0],y,gz+p[2]],Math.PI/2+(i-1)*.35);}
