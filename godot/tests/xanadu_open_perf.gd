@@ -417,6 +417,8 @@ func _ground_variant(kind: String, active: bool) -> void:
 	if _gs_orig == null:
 		_gs_orig = gm.shader
 	gm.shader = _gs_orig
+	if _gs_cur == "farlite_off":
+		(scene.get("region") as Object).call("set_far_lite", true)
 	for gi: Variant in _gs_cast.keys():
 		if is_instance_valid(gi):
 			(gi as GeometryInstance3D).cast_shadow = _gs_cast[gi]
@@ -427,6 +429,8 @@ func _ground_variant(kind: String, active: bool) -> void:
 			var sh := Shader.new()
 			sh.code = _gs_orig.code.replace("uniform int perf_off = 0;", "const int perf_off = %d;" % int(want.substr(5)))
 			gm.shader = sh
+		"farlite_off":
+			(scene.get("region") as Object).call("set_far_lite", false)
 		_ when want.begins_with("file="):
 			var sh3 := Shader.new()   # another build of the ground's shader read from a file (an A/B: gshader:file=C:/.../x.gdshader)
 			sh3.code = FileAccess.get_file_as_string(want.substr(5))

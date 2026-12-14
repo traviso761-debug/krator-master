@@ -1008,6 +1008,11 @@ func _plan_fallback(cp: Vector2) -> void:
 		_queue_wide.push_front((a_v as Array)[1])   # farthest pushed first, so the nearest builds first
 
 
+## a ring's chunks' material (the ground's; krator/xa_region_ground.gd gives the far rings a lighter build under --far-lite)
+func _chunk_material(_lv: int) -> Material:
+	return mat_ground
+
+
 ## ring lv's square (its chunks, and the finer rings' inside it)
 func _ring_box(lv: int) -> Rect2:
 	var c: Vector2 = _rings[lv][0]
@@ -1148,7 +1153,7 @@ func _drain_results() -> void:
 		var mi := MeshInstance3D.new()
 		mi.name = "L%d_%d_%d" % [lv, int((c as Dictionary)["i"]), int((c as Dictionary)["j"])]
 		mi.mesh = m
-		mi.material_override = mat_ground
+		mi.material_override = _chunk_material(lv)
 		var cm := chunk_m(lv)
 		mi.position = Vector3(float((c as Dictionary)["i"]) * cm, level_drop(lv), float((c as Dictionary)["j"]) * cm)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if lv <= 1 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

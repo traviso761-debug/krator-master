@@ -34,6 +34,15 @@ var origin := Vector2.ZERO            # the local frame's zero in the scene fram
 var anchor: Node3D = null             # the node holding the scene-frame content (the scene's), placed at -origin
 var rebases := 0
 var drawn := false                    # the drawn world's bake (use_drawn)
+## THE FAR RINGS' LIGHTER GROUND (a trial, 2026-12-14; --far-lite=<lv>, off by default): the rings from lv out draw a build of
+## the ground's shader with the sward's body, the canopy's cells and the relief compiled out (es_ground.gdshader far_lite_d:
+## their means kept), the nearer rings fading them out before the ring's nearest edge. The build's parameters follow the
+## ground's own before every frame (only those changed: a set dirties the material)
+var far_lite_lv := 0
+var mat_far: ShaderMaterial = null
+var _far_names: Array = []
+var _far_seen := {}
+var far_lite_on := true               # (the perf gate's A/B: set_far_lite)
 
 
 func _init() -> void:
@@ -45,6 +54,52 @@ func _init() -> void:
 	shore_band = not OS.get_cmdline_user_args().has("--no-shore-band")
 	# --morph-own: the geomorph's old target, each ring's own surface thinned (the before, for shots)
 	morph_parent = not OS.get_cmdline_user_args().has("--morph-own")
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--far-lite="):
+			far_lite_lv = clampi(int(a.substr(11)), 1, LEVEL_CELLS.size() - 1)
+
+
+func _chunk_material(lv: int) -> Material:
+	if far_lite_lv <= 0 or not far_lite_on or lv < far_lite_lv or mat_ground == null:
+		return mat_ground
+	if mat_far == null:
+		var sh := Shader.new()
+		sh.code = mat_ground.shader.code.replace("uniform int perf_off = 0;", "const int perf_off = 7;")
+		mat_far = ShaderMaterial.new()
+		mat_far.shader = sh
+		for u: Dictionary in mat_ground.shader.get_shader_uniform_list():
+			if str(u["name"]) != "far_lite_d":
+				_far_names.append(str(u["name"]))
+		# the nearest the eye comes to ring (lv - 1)'s edge: its square is 2 parent chunks each way of a centre snapped to
+		# the parent's chunk, so 1.5 parent chunks (3 of its own)
+		mat_ground.set_shader_parameter("far_lite_d", 3.0 * chunk_m(far_lite_lv - 1))
+		_far_sync()
+		RenderingServer.frame_pre_draw.connect(_far_sync)
+		stats["far_lite"] = {"lv": far_lite_lv, "d": 3.0 * chunk_m(far_lite_lv - 1)}
+	return mat_far
+
+
+## the far rings' lighter build on or off at once (every chunk drawn now), for an A/B within one run
+func set_far_lite(on: bool) -> void:
+	if far_lite_lv <= 0 or mat_ground == null:
+		return
+	far_lite_on = on
+	for c_v: Variant in chunks.values():
+		var c: Dictionary = c_v
+		if c.get("node") is MeshInstance3D:
+			(c["node"] as MeshInstance3D).material_override = _chunk_material(int(c["lv"]))
+	mat_ground.set_shader_parameter("far_lite_d", 3.0 * chunk_m(far_lite_lv - 1) if on else 0.0)
+
+
+func _far_sync() -> void:
+	if mat_far == null or mat_ground == null:
+		return
+	for n: String in _far_names:
+		var v: Variant = mat_ground.get_shader_parameter(n)
+		if v == null or (_far_seen.has(n) and _far_seen[n] == v):
+			continue
+		_far_seen[n] = v
+		mat_far.set_shader_parameter(n, v)
 
 
 func use_drawn() -> void:

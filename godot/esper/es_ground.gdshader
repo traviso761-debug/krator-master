@@ -95,7 +95,11 @@ uniform vec3 puna_soil = vec3(0.12, 0.075, 0.045);
 // lowland (Xanadu's valley, 1,150 mm and warm) sets a lower range than the puna's default
 uniform vec2 green_rain = vec2(1000.0, 2400.0);
 uniform float green_k = 0.75;
-uniform int perf_off = 0;   // the perf gate's ablation (tests/xanadu_open_perf.gd): bit 1 the sward's body, 2 the canopy's cells, 4 the relief, 8 the gullies, 16 the opal
+uniform int perf_off = 0;
+// THE FAR RINGS' LIGHTER GROUND (a trial, 2026-12-14; krator/xa_region_ground.gd --far-lite=<lv>): past this eye distance the sward's
+// body, the canopy's cells and the relief are left to their means (their own shading gone, their mean darkening kept); the near
+// rings fade them out over its last 30 %, the far rings draw a build of this shader with them compiled out. 0: off
+uniform float far_lite_d = 0.0;   // the perf gate's ablation (tests/xanadu_open_perf.gd): bit 1 the sward's body, 2 the canopy's cells, 4 the relief, 8 the gullies, 16 the opal
 // THE BAKED CELLS (the owner's ruling, 2026-12-11; godot/tools/bake_ground_cells.py, esper/cells/ground_cells.json): the
 // sward's and the canopy's nearest cell read from a tile of 128 cells instead of searched per pixel. Layers: 0 the tussocks,
 // 1 the bushes (and their shadows), 2 the clumps, 3 the canopy. Unset (every scene but the Xanadu sphere's), the far detail
@@ -288,6 +292,7 @@ void fragment() {
 	// repeat is broken at distance by blending each with itself at 6.3x its scale (anti-tiling).
 	float eye_d0 = length(v_w - INV_VIEW_MATRIX[3].xyz);
 	float far_k = smoothstep(40.0, 260.0, eye_d0) * 0.55;
+	float lf = far_lite_d > 0.0 ? 1.0 - smoothstep(0.7 * far_lite_d, far_lite_d, eye_d0) : 1.0;
 	a_base = mix(a_base, texture(tex_base_albedo, p / (tex_base_tile * 6.3)).rgb, far_k);
 	a_sand = mix(a_sand, texture(tex_sand_albedo, p / (tex_sand_tile * 6.3)).rgb, far_k);
 	float m2 = vn(v_w.xz * 0.0011 + vec2(17.0, 5.0)) * 0.6 + vn(v_w.xz * 0.0062 + vec2(3.0, 41.0)) * 0.4;
@@ -461,7 +466,12 @@ vec2 forest_tilt = vec2(0.0);
 			// (about 200 m) the ground itself carries the sward: tussocks (2.2 m cells, each a low dome with a dark seam
 			// round it) and scattered bushes (8 m cells, about one in five holding a dark rounded shrub that leans its normal
 			// to the sun on one side). Each fades to its mean where a cell falls under a pixel
-			float sw = grass * green * smoothstep(120.0, 220.0, eye_d0);
+			float sw0 = grass * green * smoothstep(120.0, 220.0, eye_d0);
+			float lf_s = (perf_off & 1) == 0 ? lf : 0.0;
+			float sw = sw0 * lf_s;
+			if (cells_on > 0.5) {
+				alb *= mix(1.0, 0.87, sw0 * (1.0 - lf_s));   // past far_lite_d: the tussocks', bushes' and clumps' mean darkening
+			}
 			if (sw > 0.001 && cells_on > 0.5 && (perf_off & 1) == 0) {
 				vec2 sq = v_w.xz + noise_off;
 				float s_sh = 1.0;
@@ -574,7 +584,8 @@ vec2 forest_tilt = vec2(0.0);
 				// side of a crown and not the other; each fades to its mean as it falls under a pixel (no shimmer)
 				vec2 can_t = vec2(0.0);
 				float can_sh = 1.0;
-				for (int lay = 0; lay < ((perf_off & 2) == 0 ? 3 : 0); lay++) {
+				float lf_c = (perf_off & 2) == 0 ? lf : 0.0;
+				for (int lay = 0; lay < (lf_c > 0.0 ? 3 : 0); lay++) {
 					float csz = lay == 0 ? 11.0 : (lay == 1 ? 42.0 : 150.0);   // 150 m: the stands, the one that still reads at 10 to 30 km
 					vec2 cg = q / csz + vec2(17.3, 5.1) * float(lay);
 					vec2 ci = floor(cg);
@@ -592,6 +603,8 @@ vec2 forest_tilt = vec2(0.0);
 					can_sh *= mix(mix(shade_lo, 1.0, 0.44), sh, caa);   // faded to the cell's area mean (a gap a third of it)
 					can_t += cv * (lay == 0 ? 0.85 : (lay == 1 ? 0.40 : 0.28)) * caa * step(cd, 1.0);
 				}
+				can_sh = mix(0.401, can_sh, lf_c);   // past far_lite_d: the three layers' mean shade (.63 x .765 x .832)
+				can_t *= lf_c;
 				forest_tilt = can_t * (1.0 - 0.5 * krumm);
 				alb = mix(alb, fc * mix(0.58, 1.18, cr) * can_sh * 2.4, fm);   // 2.4: the canopy's mean (about .42) back to the woods' approved colour
 				forest_k = fm;
@@ -605,7 +618,18 @@ vec2 forest_tilt = vec2(0.0);
 			// spur falls under a pixel
 			float rs = smoothstep(0.97, 0.80, up);   /* to the eye (the owner, 2026-12-08: standing on Abora, its slopes should carry the gullies its far view shows) */
 			relief_dbg = rs;
-			if (rs > 0.001 && (perf_off & 4) == 0) {
+			float lf_r = (perf_off & 4) == 0 ? lf : 0.0;
+			if (rs > 0.001 && lf_r < 1.0) {
+				// past far_lite_d: the gullies' mean darkening where the 160 m spurs still span a pixel
+				float raa0 = 1.0 - smoothstep(0.12, 0.4, length(fwidth(q / 160.0)));
+				alb *= 1.0 - 0.30 * rs * 0.25 * raa0 * (1.0 - lf_r) * (0.5 + 0.5 * forest_k);
+			}
+			if (rs > 0.001 && gully_r > 0.0 && (perf_off & 8) == 0) {
+				vec2 gf = gully(q - forest_thin.xy, gully_r);
+				float gk = gf.y * (1.0 - smoothstep(1800.0, 3200.0, eye_d0));
+				alb = mix(alb, alb * vec3(0.55, 0.62, 0.50), gk * 0.85);
+			}
+			if (rs > 0.001 && lf_r > 0.0) {
 				vec2 fall = normalize(v_n.xz + vec2(1e-5, 0.0));
 				vec2 across = vec2(-fall.y, fall.x);
 				float cav = 0.0;
@@ -623,22 +647,16 @@ vec2 forest_tilt = vec2(0.0);
 					cav += (1.0 - r0) * (oc == 0 ? 0.6 : (oc == 1 ? 0.4 : 0.2)) * raa;
 				}
 				g *= 0.22;
-				relief_t = -(across * dot(g, across) + fall * dot(g, fall) * 0.33) * rs;
+				relief_t = -(across * dot(g, across) + fall * dot(g, fall) * 0.33) * rs * lf_r;
 				// on Abora the ground's own gullies (krator/xa_region_ground.gd gully_cut) light it near the eye: the painted
 				// relief at a third there, full again where the drawn rings are too coarse to hold them
 				if (forest_thin.z > 0.0) {
 					float ab_in = 1.0 - smoothstep(forest_thin.z * 0.8, forest_thin.z * 1.0, length(q - forest_thin.xy));
 					relief_t *= 1.0 - 0.67 * ab_in * (1.0 - smoothstep(1500.0, 3500.0, eye_d0));
 				}
-				// the gullies' floors: the ground's own cuts found again here (gully(), bit for bit), damp and shaded, the scrub
-				// and the grass darker and denser down them, so they read as the far walls' gullies do, by their colour as
-				// much as by their shape. Near only: the drawn rings past 2 km do not hold the cuts
-				if (gully_r > 0.0 && (perf_off & 8) == 0) {
-					vec2 gf = gully(q - forest_thin.xy, gully_r);
-					float gk = gf.y * (1.0 - smoothstep(1800.0, 3200.0, eye_d0));
-					alb = mix(alb, alb * vec3(0.55, 0.62, 0.50), gk * 0.85);
-				}
-				alb *= 1.0 - 0.30 * rs * smoothstep(0.25, 0.75, cav) * (0.5 + 0.5 * forest_k);
+				// (the gullies' floors, Abora's own cuts found again (gully(), bit for bit), are drawn above, outside the relief, so
+				// the far rings' lighter build keeps them)
+				alb *= 1.0 - 0.30 * rs * smoothstep(0.25, 0.75, cav) * lf_r * (0.5 + 0.5 * forest_k);
 			}
 		}
 		// THE SNOW: patches, not a coat: above the line a 160 m field and a 40 m one decide where it lies, thickening with the
