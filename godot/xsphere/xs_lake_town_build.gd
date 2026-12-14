@@ -63,6 +63,7 @@ static func set_shared_city(kdir: String, lots: Array) -> KratorMultikitCity:
 	# past 150 m from the eye a chunk casts its sun shadow by one box a building (THE SHADOW STAND-INS, multikit_city.gd);
 	# --no-shadow-stand-ins: every surface casts (A/B)
 	city.shadow_near_m = 0.0 if OS.get_cmdline_user_args().has("--no-shadow-stand-ins") else 150.0
+	city.shadow_min_h = 1.0    # surfaces under 1 m (paving, beds, rills, steps) cast no sun shadow (multikit_city.gd)
 	city.mesh_lods = true      # meshoptimizer LODs a surface: far chunks draw a third of the triangles or less
 	for L_v: Variant in lots:
 		if L_v is Dictionary and str((L_v as Dictionary).get("key", "")) != "":

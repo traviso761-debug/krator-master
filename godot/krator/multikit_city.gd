@@ -56,6 +56,10 @@ var shadow_near_m := 0.0
 const SHADOW_BOX_XZ := 0.82
 const SHADOW_BOX_Y := 0.72
 const SHADOW_HYST_M := 16.0
+## > 0 (the open world's shared city): a surface standing lower than this over its lot (paving, beds, rills, steps, a
+## floor's slab) casts no sun shadow. Erehwon City's 2,561 garden-tile MultiMeshes were 6.4 ms of the city block's render
+## CPU, nearly all of them flat and casting (2026-12-14)
+var shadow_min_h := 0.0
 ## true (the open world's shared city): each surface's GPU mesh carries meshoptimizer LODs (ImporterMesh.generate_lods, as
 ## Godot's own glTF import makes them; a runtime-parsed pack gets none), so a chunk's MultiMesh draws fewer triangles as it
 ## falls away. --no-mesh-lods turns it off (A/B)
@@ -1097,7 +1101,7 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 							mmi.material_override = g_ov
 						mmi.name = (pid + "_s" + str(si) + sfx + g_sfx + ("_c%d_%d" % [ck_v.x, ck_v.y] if chunk_m > 0.0 else "")).validate_node_name()
 						mmi.multimesh = mm
-						if birdseye_lightweight or bool(surf.get("non_structural", false)):
+						if birdseye_lightweight or bool(surf.get("non_structural", false)) or (shadow_min_h > 0.0 and single.get_aabb().end.y < shadow_min_h):
 							mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 						else:
 							mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED

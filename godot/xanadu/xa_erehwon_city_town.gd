@@ -406,6 +406,9 @@ func _build_lamp_posts(parent: Node3D, h_fn: Callable) -> int:
 	post_mm.transform_format = MultiMesh.TRANSFORM_3D
 	var pm := CylinderMesh.new()
 	pm.top_radius = 0.055; pm.bottom_radius = 0.085; pm.height = 3.4
+	# a 9 cm post needs 10 sides, not Godot's 64 (the city block's 178 lamps drew 4 M primitives a frame across the
+	# shadow cascades, 2026-12-14)
+	pm.radial_segments = 10; pm.rings = 0
 	post_mm.mesh = pm
 	post_mm.instance_count = lamps.size()
 
@@ -413,6 +416,7 @@ func _build_lamp_posts(parent: Node3D, h_fn: Callable) -> int:
 	globe_mm.transform_format = MultiMesh.TRANSFORM_3D
 	var gm := SphereMesh.new()
 	gm.radius = 0.19; gm.height = 0.38
+	gm.radial_segments = 16; gm.rings = 8
 	globe_mm.mesh = gm
 	globe_mm.instance_count = lamps.size()
 
@@ -430,6 +434,7 @@ func _build_lamp_posts(parent: Node3D, h_fn: Callable) -> int:
 
 	var g_mi := MultiMeshInstance3D.new()
 	g_mi.name = "LampGlobes"; g_mi.multimesh = globe_mm; g_mi.material_override = mat_glass
+	g_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # a lit glass globe casts no shadow
 	root.add_child(g_mi)
 	return lamps.size()
 
