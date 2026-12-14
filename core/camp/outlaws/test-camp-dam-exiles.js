@@ -51,9 +51,11 @@ let bad = sweep(F, ['foothold', 'established', 'surge', 'enrolled'], (r, w) => {
   if (slot(r, 'vault').at.bay !== 'sealed') return w + ': the vault is not in the sealed Ancient room';
   if (slot(r, 'boss').at.bay !== 'hall') return w + ': the boss is not in the hall of audience';
   if (slot(r, 'fdy_chancery').at.bay !== 'chancery') return w + ': the chancery is not in its room';
+  const inCourt = r.slots.find(s => !s.at.bay && s.kind !== 'lookouts' && s.at.z + s.at.r > 0);
+  if (inCourt) return w + ': ' + inCourt.kind + ' (outside the shell) is laid inside the court';
   return null;
 });
-T.ok('over 3,000 seeds every Fourth Dynasty HQ is whole in Torque\'s citadel, its rooms holding their slots, its stores in their containers', !bad, bad);
+T.ok('over 3,000 seeds every Fourth Dynasty HQ is whole in Torque\'s citadel, its rooms holding their slots, the rest out on the road, its stores in their containers', !bad, bad);
 
 bad = sweep(H, ['foothold', 'established', 'surge', 'queened'], (r, w) => {
   if (r.census.total % 2) return w + ': an odd census ' + r.census.total;

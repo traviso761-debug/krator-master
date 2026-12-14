@@ -1676,6 +1676,10 @@
    "bytes": 2060360,
    "sha256": "eda3da5dcf7d2f0c1ffbbc797f3e90b22ff57fc728fedc1b70f1443706e43523"
   },
+  "kits/eternian/dist/eternian-bandits.html": {
+   "bytes": 2844648,
+   "sha256": "0bbe1913bb2ef2f23f0a8d0d65d3c8da22041e61916eb1691eba05a29cb63841"
+  },
   "kits/eternian/dist/eternian-chapters.html": {
    "bytes": 2883682,
    "sha256": "2d59f19bd0547d6f69409c4d84b211aa95fb900757f6549f293a9da84eab36c3"

@@ -68,7 +68,7 @@
       gatetower: {at: [0, 4], slots: ['gate'], h: 12},
       hall: {at: [0, 40], slots: ['boss'], h: 9},
       sealed: {at: [0, 50], slots: ['vault'], h: 4.2, ancient: true},
-      chancery: {at: [-14, 38], slots: ['fdy_chancery'], h: 6},
+      chancery: {at: [-14, 40], slots: ['fdy_chancery'], h: 6},
       granary: {at: [16, 8], slots: ['store'], h: 6},
       cells: {at: [-16, 8], slots: ['cages'], h: 3.2},
       westrange: {at: [-20, 24], slots: ['beds'], h: 7, share: 0.5},
@@ -141,13 +141,16 @@
   };
   var containers = function (id) { var C = {}; C[id + ':store'] = CONTAINERS.store; C[id + ':vault'] = CONTAINERS.vault; return C; };
   /* Torque (scale model 5.1 pin 588, 469: "the graveyard of dynasties"; the pin reads -23 m, a sunk basin floor, so the
-     citadel's knoll is still to find). The caravan stop is below the gate, to the south */
-  var SITE = {px: [588, 469], ground: -23, form: 'shell', wind: [0.7071, -0.7071]};
+     citadel's knoll is still to find). The caravan stop is below the gate, to the south. The court runs from the gate (z 0) to the
+     sealed room (z 54), so what the shell does not hold (the toll, the fence, the horse yard, the gift cairn, the farrier's
+     forge) is laid round the road 36 m before the gate; the west wind (to +x, a guess) keeps those on the road's west and the
+     farrier's fire downwind on its east, never inside the court */
+  var SITE = {px: [588, 469], ground: -23, form: 'shell', wind: [1, 0]};
 
   var hq = function (o) {
     o = o || {};
     var id = o.id == null ? 'fdy-hq' : o.id;
-    var site = Object.assign({form: 'shell', x: 0, z: -12, wind: SITE.wind}, o.site || {});
+    var site = Object.assign({form: 'shell', x: 0, z: -36, wind: SITE.wind}, o.site || {});
     var p = Object.assign({faction: 'BF-16', prefix: 'fdy_', stage: 'established', stages: STAGES, fills: FILLS, goods: GOODS,
                            density: DENSITY, mountsPer: 0.6, areas: AREAS, containers: containers(id)}, o, {id: id, site: site});
     p.kit = KIT.concat(o.kit || []);
