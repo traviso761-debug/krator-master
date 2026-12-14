@@ -8,12 +8,15 @@ extends SceneTree
 ##   - downhill: from its source to its mouth no river's water climbs more than 0.5 m over the lowest it has already reached
 ##     (negative: the same rivers walked mouth to source climb tens of metres)
 ##   - eroded: at 95 in 100 of its points a river's bed lies at least 0.5 m under the ground 12 m either side (a channel with two
-##     banks) (negative: the same test 250 m to one side finds no such channel). The banks at 30 m and the valley at 60 m are
+##     banks; a river wider than the bake's 6 m, XaRegion.RIVER_PROFILE, is probed 8 m past its own bed's flat: the Ālph's 30 m
+##     water at 24 m) (negative: the same test 250 m to one side finds no such channel). The banks at 30 m and the valley at 60 m are
 ##     printed, with the deepest cut each river's bed makes (krator/xa_region_ground.gd carve_rivers)
 ## The scene carves the beds at load (xanadu_open.gd); --no-river-carve shows the bake's own (the audit's first run: water
 ## climbing ~1 m over the rubble on most rivers and 48 m out of the gorge below Theodiga's dam, channels at 14-95%)
 ## Where a settlement's own bake or a subclass's water takes the river (the stream draw's cut), it is not walked.
 ## Every river's figures are printed: the audit's table.
+
+const XaRegion := preload("res://krator/xa_region_ground.gd")
 
 var scene: Node3D = null
 var frame := 0
@@ -106,6 +109,7 @@ func _process(_dt: float) -> bool:
 		LK.resize(W.size())
 		LK.fill(NAN)
 		var inc := 0
+		var chan_d := maxf(CHAN, XaRegion.riv_half(S) + 8.0)     # 12 m for a bed of RIV_HALF (4 m); past a wide river's own bed
 		var chan := 0
 		var val := 0
 		var side := 0
@@ -128,8 +132,8 @@ func _process(_dt: float) -> bool:
 			if bool(w[4]):
 				continue
 			n += 1
-			var cl: float = region.call("height_at", x + nx * CHAN, z + nz * CHAN)
-			var cr: float = region.call("height_at", x - nx * CHAN, z - nz * CHAN)
+			var cl: float = region.call("height_at", x + nx * chan_d, z + nz * chan_d)
+			var cr: float = region.call("height_at", x - nx * chan_d, z - nz * chan_d)
 			if minf(cl, cr) - h >= INCISE:
 				chan += 1
 			var bl: float = region.call("height_at", x + nx * BANK, z + nz * BANK)
@@ -145,8 +149,8 @@ func _process(_dt: float) -> bool:
 				var sx := x + nx * 250.0
 				var sz := z + nz * 250.0
 				var sh: float = region.call("height_at", sx, sz)
-				var sl: float = region.call("height_at", sx + nx * CHAN, sz + nz * CHAN)
-				var sr: float = region.call("height_at", sx - nx * CHAN, sz - nz * CHAN)
+				var sl: float = region.call("height_at", sx + nx * chan_d, sz + nz * chan_d)
+				var sr: float = region.call("height_at", sx - nx * chan_d, sz - nz * chan_d)
 				if minf(sl, sr) - sh >= INCISE:
 					side += 1
 				n_side += 1
