@@ -92,19 +92,76 @@ func _ready() -> void:
 		_mms.append(mm)
 
 
-func _process(_dt: float) -> void:
+## THE REBUILD ON A WORKER (2026-12-14): the bushes round the eye were placed here on the main thread as it moved 24 m,
+## 100-300 ms a time (the sampler's keep-outs, slope, water and the plants' footprints for ~3,000 cells): a stall twice a
+## second at the host's 1x fly. They are placed on a worker now and the MultiMeshes filled when it lands
+var _task := -1
+var _res: Array = []
+var _mutex := Mutex.new()
+
+
+func _exit_tree() -> void:
+	if _task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
+
+
+## over this smoothed speed (m/s) no rebuild starts (as the sward's pause_speed: at 160 m/s one ran every 0.15 s, a worker
+## busy all the flight and the main thread's scripts slowed with it); the painted bushes stand in until the eye slows
+var pause_speed := 110.0
+var _spd := 0.0
+var _prev := Vector2.INF
+
+
+func _process(dt: float) -> void:
 	if sampler == null or cam == null or not is_inside_tree():
 		return
+	if _task >= 0:
+		if not WorkerThreadPool.is_task_completed(_task):
+			return
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
+		_mutex.lock()
+		var r := _res
+		_res = []
+		_mutex.unlock()
+		if not r.is_empty():
+			_apply(r)
 	var e := (get_parent() as Node3D).to_local(cam.global_position) if get_parent() is Node3D else cam.global_position
 	var e2 := Vector2(e.x, e.z)
-	if e2.distance_to(_last) < MOVE:
+	if _prev != Vector2.INF and dt > 0.0:
+		var d := e2.distance_to(_prev)
+		_spd = 0.0 if d > 60.0 else lerpf(_spd, d / dt, clampf(dt * 6.0, 0.05, 1.0))
+	_prev = e2
+	if e2.distance_to(_last) < MOVE or _spd > pause_speed:
 		return
 	_last = e2
-	rebuild(e2)
+	_task = WorkerThreadPool.add_task(func() -> void:
+		var r := _place(e2)
+		_mutex.lock()
+		_res = r
+		_mutex.unlock()
+	)
 
 
-## the bushes round a scene-frame point
+## true while a rebuild is in flight (a test waits for it)
+func is_busy() -> bool:
+	return _task >= 0
+
+
+## the bushes round a scene-frame point, placed and drawn now (a test, a jump)
 func rebuild(at: Vector2) -> void:
+	if _task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
+		_res = []
+	_last = at
+	_apply(_place(at))
+
+
+## the bushes round a scene-frame point: [transforms, per shape [transforms, colours]]. Reads the sampler and the plants'
+## footprints only (a worker)
+func _place(at: Vector2) -> Array:
 	var xs: Array[Transform3D] = []
 	var per: Array = []
 	for q in range(SHAPES.size()):
@@ -143,6 +200,12 @@ func rebuild(at: Vector2) -> void:
 			xs.append(tf)
 			(per[shape][0] as Array).append(tf)
 			(per[shape][1] as Array).append(bush_colour(float(b[3]), float(b[4])) * LIFT)
+	return [xs, per]
+
+
+func _apply(r: Array) -> void:
+	var xs: Array[Transform3D] = r[0]
+	var per: Array = r[1]
 	for q in range(SHAPES.size()):
 		var tl: Array = per[q][0]
 		var cl: Array = per[q][1]
