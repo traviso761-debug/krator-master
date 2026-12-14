@@ -1716,6 +1716,10 @@
    "bytes": 2653246,
    "sha256": "44eea5ac2e506049cb4b9b70f692a36e9060d5f915abec4839b26c3723c4e33e"
   },
+  "kits/highlands/dist/highlands-reivers.html": {
+   "bytes": 2583334,
+   "sha256": "40515814eeb1042f938c9c41f5a579f351ad68a24b2dc95dff5f5f2bbd6af7f4"
+  },
   "kits/highlands/dist/highlands.html": {
    "bytes": 2396521,
    "sha256": "b41a3f3850b426ea7656d42f196def43dd4c107d11546256c41a6018ce56b703"

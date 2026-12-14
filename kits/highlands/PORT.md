@@ -53,6 +53,12 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `targets/lake-pirates/89z-rows.js` | 3.5 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the lake pirates page's rows (SHEET): the Reaver frames, the Bargewreckers masked and unmasked, the pieces, the coves by stage |
 | `targets/lake-pirates/91t-lp-tags.js` | 2.9 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the page's REG as core/tags records (as the frontier page's 91t) |
 | `targets/lake-pirates/94f-lp-furnish.js` | 3.6 | [draw] | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | furnishes the lake pirates' houses' rooms (88r-hl-fr HLF_JOBS) through KratorInteriors |
+| `targets/frontier/94f-hlfr-furnish.js` | 3.6 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | furnishes the homesteads' rooms (88r HLF_JOBS) through KratorInteriors and the catalog batch |
+| `targets/reivers/88y-hlrv-matlib.js` | 2.1 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | binds the highlands and northbasin packs onto MAT (as the frontier's 88y; 88r's MAT.rv* keys) |
+| `targets/reivers/89z-rows.js` | 2.5 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the Reivers page's rows (SHEET): houses by stage and role, the code's pieces, lie-ups, the hold at five stages |
+| `targets/reivers/91t-hlrv-tags.js` | 2.9 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the Reivers page's REG as core/tags records (the frontier's 91t) |
+| `targets/reivers/91u-hlrv-ruins.js` | 1.2 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the shattered stage watched by core/ruins (each burnt house's lot, in the hold too) |
+| `targets/reivers/94f-hlrv-furnish.js` | 3.5 | [draw] | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | furnishes the Reivers' rooms (88r RV_JOBS) through KratorInteriors and the catalog batch |
 | `targets/sheet/88y-hlsheet-matlib.js` | 3.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `targets/sheet/89z-rows.js` | 1.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `targets/sheet/91t-hlsheet-tags.js` | 2.9 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  |
@@ -63,3 +69,5 @@ Moved with the files from `settlements/highlands/PORT.md` on 2026-11-03 (MODULAR
 The sheet's files (`targets/sheet/`) were added on 2026-11-09 for the kit's own sheet (README.md, "Its own sheet").
 The halls' files (`extra/87h*`, `targets/halls/`) were added on 2026-12-07 for `dist/highlands-halls.html` (`build.py --halls`; core/hall, H3).
 The frontier's files (`extra/88p-hl-fr-*`, `88q-hl-fr-*`, `88r-hl-fr-*`, `targets/frontier/`) were added on 2026-12-10 for `dist/highlands-frontier.html` (`build.py --frontier`; PLAN-FRONTIER.md HF1): 88p and 88q are [G data] (the record and the planner, plain primitives), 88r is [draw]. HF2 and HF3 (2026-12-10) added `extra/88s-hl-fr-civic.js` ([G data]: the four civic buildings as primitives) and `targets/frontier/94f-hlfr-furnish.js` ([draw]: the furnishing pass).
+
+The Reivers' files (`extra/88p-hl-rv-*` RVMOD and `88q-hl-rv-*` RVPLAN, `88s-hl-rv-code.js` RVCODE and `88u-hl-rv-hold.js` RVHOLD, all [G data]; `88r-hl-rv-draw.js` [draw]; `targets/reivers/`) were added on 2026-12-14 for `dist/highlands-reivers.html` (`build.py --reivers`, PLAN-REIVERS.md). The extras are read by that page only, so they stay out of the table as the frontier's do.

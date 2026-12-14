@@ -191,6 +191,26 @@ and tassels stripped, the fir emblem flown upside down, a red chalk smear on the
 | R5 | `88u` `RVHOLD.hold` on a gorge spine; the five stages; `core/ruins` on the shattered state; `verify.py --assert` on a GPU lane | each stage draws; the owner looks at one shot a stage |
 | R6 | Godot: capture the defs for the draw-list route (`tools/modhouse/kit_capture.js`, `captured.json`) | the hold draws in Godot |
 
+### As built (2026-12-14)
+
+Travis said "commence Red-Chalk Reiver build" (2026-12-14) and the ten questions below took their defaults.
+
+- **R0** taken from the BF-06 thread's PR 38 (`core/camp/52-camp-outlaw-hq.js`, its test), unchanged.
+- **R1** `extra/88p-hl-rv-mod-record.js`, `tests/test-hl-reivers.js` (22 checks, 6 negatives).
+- **R2** `extra/88q` (RVPLAN: a house as NBHULK primitives, hollow walls cut at every opening), `88s` (RVCODE: the sixteen
+  pieces and the camp gear, stores filled to the CARGO rule), `88r` (the drawer: kit instancing, real door leaves,
+  `KDOORCUT['highlands-reivers']`, `RV_JOBS`), the page `dist/highlands-reivers.html` (`build.py --reivers`, `targets/reivers/`).
+  The code's pieces went into one file (`88s`), not `88s` and `88t`.
+- **R4** `RVMOD.interior` furnished by `targets/reivers/94f`; `tests/test-hl-reivers-interiors.js` (900 houses through the
+  stages and roles, every door on its outline, every room reached and furnished to the residence rule; the ransom
+  bastle is not a residence); as-built review `asbuilt/reivers/REVIEW.md` (75 rooms, every gated count 0), in
+  `ASBUILT_NIGHTLY`. A bastle's hall is a `cottage` (the household's), the ransom bastle's a `dormitory` (the guards').
+- **R5** `extra/88u` (RVHOLD: the hold on `KCAMP.outlawHQ`, canyon form, laid along a 46 m gorge with its cliffs, dikes and
+  red bole; the lie-up); the five stages are rows of the page, the shattered houses watched by core/ruins (charred joists
+  either span the shell or lie on its floor). `verify.py dist/highlands-reivers.html --assert` passes on SwiftShader
+  (cloud), not yet on a GPU lane.
+- **R3** and **R6** next: the `brokn` tent dress and the `KCAMP.CULTURES.reivers` row; the Godot route.
+
 ## 11. Open questions (defaults in brackets)
 
 1. Kit home: an `RVMOD` spec in `kits/highlands`, or its own `kits/reivers`? *(kits/highlands: they are Hajlandsk and reuse
@@ -221,4 +241,4 @@ every bale and crate in the vault and on the tolled wagons). No new PRNG, noise,
   (`wall.rubble.limewash` and `wall.slate.coursed` are mortared). Needed by every bastle, the barmkin and the cairns.
 - **Red raddle marks** (chalk tallies and handprints on grey stone) as a decal with alpha.
 
-Both go into `core/materials/PROMPTS-NEEDED.md` when R2 starts, with paste-ready prompts.
+Both are in `core/materials/PROMPTS-NEEDED.md` section 104 with paste-ready prompts (2026-12-14).

@@ -3,7 +3,7 @@
 Every texture or pattern sheet the owner still has to source or generate, each with its finished prompt. Paste a block
 as it is, one image per block. **Everything delivered lives in `PROMPTS-archived.md`** (checked against `core/materials/library/`, `patterns/` and each build's `materials.json` on `origin/main`, 2026-10-19); this file holds only what is still owed.
 
-**Count: 15 prompts** (+3 on 2026-12-14: section 101, `metal.stalker.plate` for `kits/tin-skulls`; 102, `roof.thatch.beargrass` for `kits/dust-devils`; 103, `wall.stone.dry`, dry-stone walling for the lake pirates and the Red-Chalk Reivers (`kits/highlands`); +3 in the merge of the five frontier kits, 2026-12-10: sections 98 and 99, `rock.diatomite` and `wall.sod.blocks` for `kits/north-basin`, and section 100, `wood.cactus.rib`, the Iziz desert tier's cardon ribs (section 98 on its own branch); +1 on 2026-12-08: section 97, `wood.lacquer.black`, the neutral lacquer every non-red lacquer is drawn on; +7 on 2026-12-07: section 96, the modular temples' halls for `kits/xanadu`; +1 then -1 on 2026-12-07: section 95, `card.calligonum` for `biomes/catch`, delivered the same day by Meshy and moved to `PROMPTS-archived.md` section 95; +1 on 2026-12-05: section 94, `card.tree.lacquer` for `kits/crops`; -3 delivered 2026-12-05 by Meshy, gpt-image-2: the Warden cliff-town kit's tile, carved sandstone and stained cedar (numbered section 92 on that branch), moved to `PROMPTS-archived.md` section 93, after +3 that day for them; -8 delivered 2026-12-05 by Meshy, gpt-image-2, the third run of `tools/textures/gen_meshy.py`: sections 88-92 and the Arachnoid Canyons' chasm-web card, moved to `PROMPTS-archived.md` section 88. Before: 8, +1 on 2026-12-05: section 92, the wool bale's toned-down fleece; +1 on 2026-12-04: section 91, the long-tail ferry's garland flowers; +5 in sections 88-90, 2026-12-03: godot-unity's sections 74-76 (Esper, Solta and the Catch-Bowl bands 2, Mantis's green ground 1, the Eastern Firebliss valleys and Barricade 2), renumbered in the merge into main; -67 delivered 2026-12-01 by Meshy, gpt-image-2, the second run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 87; left owed, the Arachnoid Canyons' chasm-web card, whose first take came back off its prompt. Before: 68, -9 delivered 2026-12-01 by Meshy, gpt-image-2, the first run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 86. Before: 77, +50 at the texture-gap audit, 2026-12-01, sections 74-84: the owner found this list far behind the
+**Count: 17 prompts** (+5 on 2026-12-14: section 101, `metal.stalker.plate` for `kits/tin-skulls`; 102, `roof.thatch.beargrass` for `kits/dust-devils`; 104, `wall.drystone.gorge` and `decal.raddle.marks` for the Red-Chalk Reivers; 103, `wall.stone.dry`, dry-stone walling for the lake pirates and the Red-Chalk Reivers (`kits/highlands`); +3 in the merge of the five frontier kits, 2026-12-10: sections 98 and 99, `rock.diatomite` and `wall.sod.blocks` for `kits/north-basin`, and section 100, `wood.cactus.rib`, the Iziz desert tier's cardon ribs (section 98 on its own branch); +1 on 2026-12-08: section 97, `wood.lacquer.black`, the neutral lacquer every non-red lacquer is drawn on; +7 on 2026-12-07: section 96, the modular temples' halls for `kits/xanadu`; +1 then -1 on 2026-12-07: section 95, `card.calligonum` for `biomes/catch`, delivered the same day by Meshy and moved to `PROMPTS-archived.md` section 95; +1 on 2026-12-05: section 94, `card.tree.lacquer` for `kits/crops`; -3 delivered 2026-12-05 by Meshy, gpt-image-2: the Warden cliff-town kit's tile, carved sandstone and stained cedar (numbered section 92 on that branch), moved to `PROMPTS-archived.md` section 93, after +3 that day for them; -8 delivered 2026-12-05 by Meshy, gpt-image-2, the third run of `tools/textures/gen_meshy.py`: sections 88-92 and the Arachnoid Canyons' chasm-web card, moved to `PROMPTS-archived.md` section 88. Before: 8, +1 on 2026-12-05: section 92, the wool bale's toned-down fleece; +1 on 2026-12-04: section 91, the long-tail ferry's garland flowers; +5 in sections 88-90, 2026-12-03: godot-unity's sections 74-76 (Esper, Solta and the Catch-Bowl bands 2, Mantis's green ground 1, the Eastern Firebliss valleys and Barricade 2), renumbered in the merge into main; -67 delivered 2026-12-01 by Meshy, gpt-image-2, the second run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 87; left owed, the Arachnoid Canyons' chasm-web card, whose first take came back off its prompt. Before: 68, -9 delivered 2026-12-01 by Meshy, gpt-image-2, the first run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 86. Before: 77, +50 at the texture-gap audit, 2026-12-01, sections 74-84: the owner found this list far behind the
 builds. Seven biomes merged 2026-11-27/28 (doubledelta, drownlands, crook, spiderlake, arachnoids, compasshills, thedome) had each
 planned in its step 0 to append its prompts here and none had; Voth's eight canton sets were left in `PROMPTS-ready.md`; the
 cybernetic arms' rows were only in `PLAN.md`; Rift station 3's cloud forest and Ancient's Valley's melt glass were owed with no
@@ -898,3 +898,46 @@ looking stained.
 
 When it is delivered: add a `drystone` family to `kits/highlands/lake-pirates/materials.json` (and to the Reivers' pack when
 it is built), point `dry()` in `88s-hl-lp-pieces.js` at it, pack it, rebuild `build.py --lake-pirates`, and delete this section.
+
+---
+
+## 104. Dry-stone walling and red raddle marks: the Red-Chalk Reivers (`kits/highlands`, BF-04, 2026-12-14)
+
+The Reivers' bastles, half-peels, barmkin and cairns (`kits/highlands/PLAN-REIVERS.md`) are laid of unmortared gorge stone;
+the library's walls (`wall.rubble.limewash`, `wall.slate.coursed`) are mortared. Their chalk tallies, handprints and
+lookout marks are red raddle on grey stone, drawn today as flat plaster boxes. Until both are delivered the page draws
+the north-basin `basalt` set for the walls (`MAT.rvBasalt`). **2 prompts.** Section 103 (the lake pirates, the same day)
+asks for a near-identical unmortared wall: one generated set can serve both, if it reads right on the basalt gorges.
+
+`wall.drystone.gorge` (tintable; family `basalt` for the Reivers' walls):
+
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view,
+perfectly flat surface filling the whole frame edge to edge. Flat, even,
+shadowless lighting, as if scanned: no highlights, no vignette, no shading
+gradient across the image. No perspective, no objects, no text, no border,
+no watermark. The left edge must continue into the right edge and the top
+into the bottom. Material: a dry-stone wall laid without mortar, rough
+split blocks of dark grey basalt and a few brown sandstone pieces, roughly
+coursed, each stone 20 to 50 cm across, the gaps between them tight-packed
+with small flat pinning stones and shadowed voids (no mortar anywhere),
+faint lichen on some faces. Keep colours natural but slightly muted and
+even, so the texture can be tinted to different palettes without looking
+stained.
+```
+
+`decal.raddle.marks` (a decal with alpha, not tileable; on the wall sets above):
+
+```
+A single decal on a fully transparent background, PNG with alpha, square,
+1024x1024, front view, flat even lighting, no shadow, no text, no border.
+Content: marks daubed in red raddle (powdered red ochre in grease) as on
+grey stone: a block of tally strokes in groups of five with a stroke across,
+one open-handed handprint, and a rough downward arrow; the paint dry and
+chalky, brick red (#9a3a28), thin and patchy where the brush ran out, edges
+soft. Only the marks are opaque; everything else is transparent.
+```
+
+When they are delivered: add `wall.drystone.gorge` to the `basalt` family the Reivers bind (or a new `drystone` family in
+`kits/north-basin/materials.json`, aliased by `targets/reivers/88y`), pack it, rebuild `build.py --reivers`, and delete this
+section; the raddle decal replaces the plaster boxes of `rv_x_tally` and `rv_x_hand` (88q) and the arrears wall (88s).

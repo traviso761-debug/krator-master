@@ -74,6 +74,8 @@ ASBUILT_NIGHTLY = [
     ('kits/highlands/dist/highlands-frontier.html', 'highlands-frontier', []),
     # the lake pirates' houses (frontier houses re-dressed; kits/highlands PLAN-LAKE-REAVERS.md L3; review kits/highlands/asbuilt/lake-pirates)
     ('kits/highlands/dist/highlands-lake-pirates.html', 'highlands-lake-pirates', []),
+    # BF-04 the Red-Chalk Reivers' bastles and half-peels, on the sheet and in the hold (kits/highlands PLAN-REIVERS.md R4; review kits/highlands/asbuilt/reivers)
+    ('kits/highlands/dist/highlands-reivers.html', 'highlands-reivers', []),
     # N7: the vassal kits' governor's palaces (their kit sheets) and Voth's cantons, indexed a unit at a time (the whole city
     # ran the browser out of memory three times); budgets accepted from the reviews of 2026-12-07 (338f400b1's tool)
     ('settlements/iziz/dist/iziz-vernacular.html', 'vassal-palace', []),

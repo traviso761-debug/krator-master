@@ -62,7 +62,7 @@ const RVMOD=(function(){
   rv_x_disc:   {slot:'dress',wealth:MR,tris:70,name:'a turned bronze clan disc over the door'},
   rv_x_bales:  {slot:'dress',wealth:M,tris:60,name:'tolled bales, chalk-striped'},
   rv_x_pennant:{slot:'dress',wealth:R,tris:40,name:'the company pennant flown upside down'},
-  rv_x_lantern:{slot:'dress',wealth:M,tris:30,name:'a lantern in the undercroft (a yett is never dark behind)'},
+  rv_x_lantern:{slot:'dress',wealth:M,tris:30,name:'a lantern on a bracket over the undercroft door (a yett is never left dark)'},
   rv_x_woodpile:{slot:'dress',wealth:ALL,tris:40,name:'a stack of gorge juniper'}
  };
  const STAGES=['foothold','established','surge','bought-back','shattered'];
@@ -232,7 +232,9 @@ const RVMOD=(function(){
   return out;
  }
  function roomKind(H,c,s){
-  if(c.use==='bastle')return s===0?({officer:'stable',ransom:'cell',loot:'store'}[H.style.role]||'store'):'dormitory';
+  /* a bastle's hall is a household's (the officer's, the loot-keeper's): hearth, beds and the larder; the ransom house's hall
+     is the guards' dormitory over the captives */
+  if(c.use==='bastle')return s===0?({officer:'stable',ransom:'cell',loot:'store'}[H.style.role]||'store'):(H.style.role==='ransom'?'dormitory':'cottage');
   if(c.use==='tower')return c.storeys===3?['armoury','war_room','bedroom'][s]:['armoury','bedroom'][s];
   if(c.use==='guard')return'guard';
   return c.use==='warm'?'cottage':'store';
@@ -246,7 +248,9 @@ const RVMOD=(function(){
    const iN=insetOf(H,c,'N'),iS=insetOf(H,c,'S'),iE=insetOf(H,c,'E'),iW=insetOf(H,c,'W');
    const x0=r3(c.x+iW),x1=r3(c.x+c.w-iE),z0=r3(c.z+iN),z1=r3(c.z+c.d-iS);
    for(let s=0;s<c.storeys;s++){
-    const y=floorAt(c,s),top=r3(floorAt(c,s+1)-(s+1<c.storeys?.2:0));
+    /* a storey's room stops under the floor above (0.2 m), a bastle's undercroft under its joists too (0.45 m), the tower's top
+       storey under its roof deck (0.2 m), the lean-to's under its boarded ceiling */
+    const y=floorAt(c,s),top=r3(floorAt(c,s+1)-(s+1<c.storeys?(c.use==='bastle'&&s===0?.45:.2):c.use==='tower'?.2:c.use==='guard'?.08:0));
     const Rm={id:c.id+(c.storeys>1?'s'+s:''),kind:roomKind(H,c,s),poly:[[x0,z0],[x1,z0],[x1,z1],[x0,z1]],y,h:r2(top-y),doors:[],fixtures:[]};
     if(c.use==='tower')Rm.fixtures.push({id:'ladder',kind:'ladder',x:r3(x0+.45),z:r3(z0+.35),ry:0,w:.6,d:.5,h:Rm.h,reach:false});
     rooms.push(Rm);}
@@ -255,8 +259,9 @@ const RVMOD=(function(){
   for(const o of O){if(o.kind==='window')continue;
    const c=F.cells.find(x=>x.id===o.cell),L=lineOf(c,o.ed),ins=insetOf(H,c,o.ed);
    if(o.kind==='door'){roomOf(o.cell,o.storey).doors.push({id:o.id,at:[r3(o.x-L.n[0]*ins),r3(o.z-L.n[1]*ins)],w:o.w,to:'street'});continue;}
-   const A=roomOf(o.a,0),B=roomOf(o.b,0);
-   A.doors.push({id:o.id,at:[o.x,o.z],w:o.w,to:'.'+B.id});
+   /* the shared wall is the first cell's, on its own side of the line: each room's doorway sits on its own face of it */
+   const A=roomOf(o.a,0),B=roomOf(o.b,0),cA=F.cells.find(x=>x.id===o.a),LA=lineOf(cA,o.ed),iA=insetOf(H,cA,o.ed);
+   A.doors.push({id:o.id,at:[r3(o.x-LA.n[0]*iA),r3(o.z-LA.n[1]*iA)],w:o.w,to:'.'+B.id});
    B.doors.push({id:o.id,at:[o.x,o.z],w:o.w,to:'.'+A.id,leaf:false,swing:'out'});
   }
   return{key:'rv_'+F.kind+'@'+H.seed,set:'reivers',name:'Reivers\' '+F.kind+' ('+H.style.stage+(H.style.role?', '+H.style.role:'')+')',
