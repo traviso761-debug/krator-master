@@ -6,6 +6,9 @@ makes the same call, seed 0, prefix 'local.'), and written as plain records:
     python tools/kit_rooms.py xanadu qiblai --out godot/data/xanadu/rooms/xanadu-rooms.json \
         --pack godot/data/erewhon/kits/xanadu.glb --pack godot/data/qiblai/kits/qiblai.glb --xa-mod 24
 
+--mod-record JSON (repeatable) adds any kit's modular seed menu the same way (core/modhouse/PROPOSALS.md P3): the json names the
+record's files and global, n, and each def's wealth and seed base (kits/qiblai/mod-record.json is the worked example).
+
 --xa-mod N adds the Xanadu modular houses' seed menu (settlements/xanadu/PLAN-MODULAR-CITIES.md MC9): an item a menu entry,
 keyed "xa_mod_<wealth>#<v>" as the pack's prototypes are, which XaRooms.item(key, v) looks up first, and the option entries
 kits/xanadu/mod-menu.json lists ("xa_mod_<wealth>~<tag>#<v>", option_n of each).
@@ -261,6 +264,21 @@ if (mod && mod.n > 0) {
         if (!H.interior) throw new Error(r.key + '#' + v + ': no interior');
         todo.push([r.key + '#' + v, H.interior, null]);
       }
+    }
+  }
+}
+// any kit's modular record (--mod-record, core/modhouse/PROPOSALS.md P3): a def's menu entries <key>#v, the record's house for
+// seed KMODHOUSE.seedFor(base, a, v), as the kit's drawer seeds them and KMODHOUSE.lotPick names them
+for (const R of (mod && mod.records) || []) {
+  for (const f of R.files) vm.runInContext(fs.readFileSync(f, 'utf8'), ctx, { filename: f });
+  vm.runInContext('this.KMODHOUSE = KMODHOUSE; this.' + R.global + ' = ' + R.global + ';', ctx);
+  const E = ctx[R.global];
+  for (const key of Object.keys(R.defs).sort()) {
+    const d = R.defs[key];
+    for (let v = 0; v < (d.n || R.n); v++) {
+      const H = E.house(Object.assign({}, d.opts || {}, { wealth: d.wealth, seed: ctx.KMODHOUSE.seedFor(d.base, d.a == null ? 0 : d.a, v), id: key + '#' + v }));
+      if (!H.interior) throw new Error(key + '#' + v + ': no interior');
+      todo.push([key + '#' + v, H.interior, null]);
     }
   }
 }
@@ -671,6 +689,8 @@ def main():
     ap.add_argument('--pack', action='append', default=[], help='a hollow kit pack (.glb, its .glb.json beside it) to probe the rooms in')
     ap.add_argument('--xa-mod', type=int, default=0, metavar='N',
                     help="the Xanadu modular houses' seed menu: items xa_mod_<wealth>#v for v < N (the pack's menu, tools/kit_pack.py mod_variants)")
+    ap.add_argument('--mod-record', action='append', default=[], metavar='JSON',
+                    help="any kit's modular seed menu (core/modhouse/PROPOSALS.md P3): {global, files, n, defs: {key: {wealth, base, a, n?, opts?}}}")
     a = ap.parse_args()
     mod = None
     if a.xa_mod > 0:
@@ -685,6 +705,14 @@ def main():
                 clean_o = {k: v for k, v in o.items() if k != 'n'}
                 opts.append({'key': base + '~' + tag, 'base': base, 'opts': clean_o, 'n': int(o.get('n') or menu.get('option_n') or a.xa_mod)})
         mod = {'n': a.xa_mod, 'options': opts, 'files': [os.path.join(ROOT, *f.split('/')) for f in XA_MOD_FILES]}
+    if a.mod_record:
+        mod = mod or {'n': 0, 'options': [], 'files': []}
+        mod['records'] = []
+        for rp_ in a.mod_record:
+            with open(rp_, encoding='utf-8') as fh:
+                R = json.load(fh)
+            R['files'] = [os.path.join(ROOT, *f.split('/')) for f in R['files']]
+            mod['records'].append(R)
     with tempfile.TemporaryDirectory() as td:
         bp, rp = os.path.join(td, 'ix.js'), os.path.join(td, 'run.js')
         real_sets = [s for s in a.sets if s not in ('thalaba', 'xanadu-fort')]
