@@ -311,9 +311,11 @@ func _ablate_start() -> void:
 	# --ablate=ground: the ground's GPU cost taken apart (2026-12-14): its five blocks switched off by the uniform and
 	# compiled out, the shader cut to its base texture, the ground casting no shadow
 	if abl_ground:
-		keys = ["msaa", "ground:31", "gshader:const31", "gshader:base", "gshader:noshadow"]
+		keys = ["msaa", "msaa2", "gshader:const1", "gshader:const2", "gshader:const4", "gshader:const8", "gshader:const16", "gshader:const31", "gshader:base", "gshader:noshadow"]
 	for k: String in keys:
 		abl.append([k, k])
+		if abl_ground:
+			abl.append(["(baseline)", null])   # the GPU drifts up to 4 ms over a run: a baseline beside each step
 	abl.append(["(baseline again)", null])
 	abl_i = 0
 	abl_wait = 0
@@ -361,6 +363,8 @@ func _setting(k: String, on: bool) -> void:
 			if env: env.glow_enabled = abl_saved if on else false
 		"msaa":
 			vp.msaa_3d = abl_saved if on else Viewport.MSAA_DISABLED
+		"msaa2":
+			vp.msaa_3d = abl_saved if on else Viewport.MSAA_2X
 		"sun_shadow":
 			if sun: sun.shadow_enabled = abl_saved if on else false
 		"root_process":
@@ -416,9 +420,9 @@ func _ground_variant(kind: String, active: bool) -> void:
 	_gs_cast.clear()
 	_gs_cur = want
 	match want:
-		"const31":
+		_ when want.begins_with("const"):
 			var sh := Shader.new()
-			sh.code = _gs_orig.code.replace("uniform int perf_off = 0;", "const int perf_off = 31;")
+			sh.code = _gs_orig.code.replace("uniform int perf_off = 0;", "const int perf_off = %d;" % int(want.substr(5)))
 			gm.shader = sh
 		"base":
 			var sh2 := Shader.new()
@@ -441,7 +445,7 @@ func _setting_get(k: String) -> Variant:
 		"ssao": return env.ssao_enabled if env else false
 		"ssil": return env.ssil_enabled if env else false
 		"glow": return env.glow_enabled if env else false
-		"msaa": return root.get_viewport().msaa_3d
+		"msaa", "msaa2": return root.get_viewport().msaa_3d
 		"sun_shadow": return _sun().shadow_enabled if _sun() else false
 	return null
 
