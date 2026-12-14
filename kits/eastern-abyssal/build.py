@@ -45,5 +45,6 @@ HEAD = {'__TITLE__': 'Eastern Abyssal Building Kit', '__LOADING__': 'Laying out 
 
 if __name__ == '__main__':
     kits = dict(locuskit.paths()); kits.update(abysskit.paths()); kits.update(abysssalvage.paths())   # + the Swamp Salvage pieces (kits/abyss-salvage), a row of this sheet
+    kits['65t-ifr-camp.js'] = os.path.join(HERE, 'extra', '65t-ifr-camp.js')   # + the Ifrilen's camp (BF-14, PLAN-IFRILEN.md): this sheet only, not Locus, Mungo or Verge
     sheetbuild.build(HERE, 'eastern-abyssal', CONFIG, HEAD, 'locus', sheetbuild.LOCUS_ENGINE, kits, CORE_MODULES,
                      core_files=dict(sheetbuild.locus_record_files(), **{'20-core-roomlight-host.js': os.path.join(ROOT, 'core', 'interiors', '20-core-roomlight-host.js')}), pack_key='locus', bundles=sheetbuild.locus_bundles())
