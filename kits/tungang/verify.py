@@ -170,6 +170,7 @@ ASSERT_JS = r"""()=>{const A=window._api,R=[],S=window._fgSheet||{},C=TG.fg.chec
  const M=A.materials();add('material-records',{ok:!!(M&&M.records&&M.records.length>15&&M.records.filter(r=>r.lib).length>15),detail:M?M.records.length+' records, '+M.records.filter(r=>r.lib).length+' from the library':'none'},{ok:false,detail:'n/a'});
  /* Wildcat (src/91w-wc-sheet.js): the plan, the knoll, core/tags, the dress, the hamlets */
  if(window._wcChecks)R.push(...window._wcChecks());else R.push({name:'wildcat',ok:false,detail:'no window._wcChecks'});
+ if(window._ffChecks)R.push(...window._ffChecks());else R.push({name:'fellfires',ok:false,detail:'no window._ffChecks'});
  return R;}"""
 
 
