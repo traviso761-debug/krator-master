@@ -132,9 +132,13 @@ func _yard_checks() -> void:
 		skills_trained.append(str((KTraining.station(id))["skill"]))
 	var missing: Array = []
 	for k: String in KProgress.SKILLS:
+		if KProgress.NO_STATION.has(k):
+			continue
 		if not skills_trained.has(k) or tid(KTraining.for_skill(k)) == "":
 			missing.append(k)
-	ok("a station in the yard for every skill", missing.is_empty(), ", ".join(missing))
+	ok("a station in the yard for every skill but those use alone teaches", missing.is_empty(), ", ".join(missing))
+	# NEG: medicine is not a gym skill (the owner, 2026-12-13): no station teaches it
+	ok("NEG: no station teaches medicine", not skills_trained.has("medicine") and KTraining.for_skill("medicine") == "", str(skills_trained))
 	var bare: Array = []
 	for id: String in (tr.get("things") as Dictionary):
 		var node: Node3D = (tr.get("things") as Dictionary)[id]["node"]

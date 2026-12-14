@@ -7,6 +7,7 @@ extends SceneTree
 ## apart from the inventory, the save. PASS or FAIL per check; any FAIL exits 1.
 
 const KMods := preload("res://krator/kmods.gd")
+const KMoney := preload("res://krator/items/kmoney.gd")
 const KProgress := preload("res://krator/kprogress.gd")
 const KInventory := preload("res://krator/items/kinventory.gd")
 
@@ -88,6 +89,21 @@ func _initialize() -> void:
 	var rp: Dictionary = KMods.install(nb, "mod_cy_eyes", clinic, poor)
 	ok("NEG: short of the fee, nothing is fitted or paid", not bool(rp["ok"]) and float(poor["units"]) == 50.0 and (np.get("mods") as Array).is_empty(), str(rp.get("why", "")))
 	ok("NEG: the same mod twice is refused", not bool(KMods.install(b, "mod_cy_eyes", clinic, purse)["ok"]))
+	# paid from a money account (krator/items/kmoney.gd): rupees changed for the clinic's Talents
+	var km := KMoney.new({"talent": {"name": "Izani Talent", "talent": 1.0}, "rupee": {"name": "rupee", "talent": 1.0 / 12.0}})
+	km.account({"id": "me", "kind": "player", "currency": "rupee"})
+	km.account({"id": "clinic", "kind": "workplace", "currency": "talent"})
+	km.mint("me", 2000 * 100, "a purse")
+	km.mint("changer:talent", 500 * 100, "the changers' float")
+	km.open_books()
+	var ab := _body()
+	var ra: Dictionary = KMods.install(ab, "mod_cy_eyes", clinic, {"money": km, "account": "me", "to": "clinic"})
+	ok("a mod paid from a rupee account: the clinic gets its 100 Talents, the buyer pays its worth and the spread", bool(ra["ok"]) and km.balance("clinic") >= 100 * 100 and km.balance("me") < 2000 * 100 - 1200 * 100 and km.check().is_empty(), "%d %d" % [km.balance("clinic"), km.balance("me")])
+	km.account({"id": "pauper", "kind": "player", "currency": "rupee"})
+	km.mint("pauper", 1000, "a few coins")
+	var pb := _body()
+	var rb: Dictionary = KMods.install(pb, "mod_cy_eyes", clinic, {"money": km, "account": "pauper", "to": "clinic"})
+	ok("NEG: an account short of the fee pays nothing and is fitted with nothing", not bool(rb["ok"]) and km.balance("pauper") == 1000 and (KProgress.of(pb).get("mods") as Array).is_empty())
 	ok("NEG: no such mod", not bool(KMods.install(b, "mod_wings", clinic, purse)["ok"]))
 
 	# their own store: not in the inventory, not on the worn slots; only a fitter takes one out

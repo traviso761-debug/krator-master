@@ -29,6 +29,9 @@ const SKILLS := ["martial_arts", "melee_atk", "melee_def", "dodge", "toughness",
 	"stealth", "perception", "ranged", "medicine", "mechanics", "leadership"]
 ## KCombatStats' names for the two that differ
 const FROM_FIGHT := {"melee_attack": "melee_atk", "melee_defense": "melee_def"}
+## skills no training station teaches (Travis, 2026-12-13: "medicine should not be a gym skill but might be improveable
+## from books"): they rise only with use (medicine by tending, reviving and splinting: kparty_combat), and books are to come
+const NO_STATION := ["medicine"]
 ## WORK SKILLS (Travis, 2026-12-13): trades a gym cannot teach; they rise only with the work itself (`work_use`), are kept
 ## apart from SKILLS (no training station, no mod), and count toward the level like any gain. cooking is baking too;
 ## construction builds houses (KModBuilder's HOUSE_WORK), crafting builds furniture (KModFurniture's FURN_WORK); fishing,

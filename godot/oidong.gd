@@ -61,6 +61,7 @@ var monastery_ops: Node3D = null      # oidong/ov_monastery_ops.gd: Radio Room, 
 var monastery_cham: Node3D = null     # oidong/ov_monastery_cham.gd: Annual Masked Cham Dance of the Cataclysm (pilgrimage festival)
 var monastery_hud: CanvasLayer = null # oidong/ov_monastery_hud.gd: Order Operations & Chronicle drawer [M] + fast-travel
 var monastery_interact: RefCounted = null # oidong/ov_monastery_interact.gd: World-space [E] proximity interactions
+# (TradeWindow, _trade_layer and _trade_win, the market's trade screen, are esper.gd's: this scene extends it)
 var monastery_audio: RefCounted = null    # oidong/ov_monastery_audio.gd: Procedural monastery bells, Vault hum, anomaly chime & Cham drum
 var monastery_polities: RefCounted = null # krator/sim/ksim_world_polities.gd: Shared Krator faction & interchangeable governance graph
 var monastery_governance: RefCounted = null # krator/sim/ksim_governance.gd: Longsong's MONASTIC_COUNCIL governance instance
@@ -462,7 +463,7 @@ func _setup_sim() -> void:
 	var ms := ValleyMonasterySim.new()
 	ms.name = "MonasterySim"
 	add_child(ms)
-	if ms.call("setup", monastery, people_root, 0, shot_hour):
+	if ms.call("setup", monastery, people_root, int(floor(float(sky.day))) if sky != null else 0, float(sky.hour) if sky != null else shot_hour):
 		monastery_sim = ms
 		metrics["monastery_sim"] = ms.get("metrics")
 	var me := ValleyMonasteryEcon.new()
@@ -471,6 +472,9 @@ func _setup_sim() -> void:
 	if me.call("setup", monastery, shot_hour):
 		monastery_econ = me
 		metrics["monastery_econ"] = me.get("metrics")
+		# one clock: the people's sim steps the economy on its own minute (ov_monastery_sim.gd bind_econ)
+		if monastery_sim != null:
+			monastery_sim.call("bind_econ", me)
 	var ma := ValleyMonasteryAffairs.new()
 	ma.name = "MonasteryAffairs"
 	add_child(ma)
@@ -871,18 +875,21 @@ func _process(dt: float) -> void:
 	var cp_m := cam.global_position if cam != null else Vector3(INF, INF, INF)
 	if monastery != null and sky != null and sky.sun != null:
 		monastery.call("update", clampf((-sky.sun.global_transform.basis.z.y + 0.06) / 0.28, 0.0, 1.0), cp_m, dt)
+	# one clock, the sky's (its day too: the roles' weeks and the festival days): the people step a sim minute at a time
+	# to it and drive the economy on the same minute
+	var sday := int(floor(float(sky.day))) if sky != null else 0
 	if monastery_sim != null and sky != null and cam != null:
-		monastery_sim.call("step", dt, 0, float(sky.hour), cp_m)
-	if monastery_econ != null:
-		monastery_econ.call("step", dt)
+		monastery_sim.call("step", dt, sday, float(sky.hour), cp_m)
+	elif monastery_econ != null and sky != null:
+		monastery_econ.call("advance_to", float(sday) * 1440.0 + float(sky.hour) * 60.0)
 	if village_fauna != null:
 		village_fauna.call("step", clampf(dt, 0.0, 0.1), null)
 	if monastery_affairs != null and sky != null:
-		monastery_affairs.call("step", dt, 0, float(sky.hour))
+		monastery_affairs.call("step", dt, sday, float(sky.hour))
 	if monastery_ops != null and sky != null:
-		monastery_ops.call("step", dt, 0, float(sky.hour))
+		monastery_ops.call("step", dt, sday, float(sky.hour))
 	if monastery_cham != null and sky != null:
-		monastery_cham.call("step", dt, 0, float(sky.hour))
+		monastery_cham.call("step", dt, sday, float(sky.hour))
 	if monastery_hud != null:
 		monastery_hud.call("step", dt)
 	if monastery_interact != null and cp_m.x != INF:
@@ -913,3 +920,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif k == KEY_E and monastery_interact != null and str(get("mode")) != "fly":
 			var actor_pos := (walker as Node3D).global_position if walker is Node3D else (cam.global_position if cam != null else Vector3.ZERO)
 			monastery_interact.call("interact", actor_pos)
+
+
+## the trade screen at Longsong's market and tea houses: their wares at their prices in Talents, what they buy, the
+## player's purse (the economy's accounts and the player's bag, ov_monastery_econ.gd)
+func open_longsong_trade() -> void:
+	if monastery_econ == null:
+		return
+	if _trade_win == null:
+		_trade_layer = CanvasLayer.new()
+		_trade_layer.layer = 20
+		add_child(_trade_layer)
+		_trade_win = TradeWindow.new()
+		_trade_layer.add_child(_trade_win)
+		_trade_win.connect("traded", func(kind: String, good: String, n: int, _r: Dictionary) -> void:
+			monastery_econ.call("book_player_trade", kind, good, n))
+	_trade_win.call("bind", monastery_econ.get("kmoney"), monastery_econ.call("shop_record"), monastery_econ.call("get_player_inv"), "player")
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	_trade_win.position = Vector2(maxf(12.0, (vp.x - 660.0) * 0.5), maxf(12.0, (vp.y - 460.0) * 0.5))

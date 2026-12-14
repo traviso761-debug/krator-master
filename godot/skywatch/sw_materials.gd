@@ -195,6 +195,12 @@ func build_all(repo_root: String) -> void:
 	mats["robe_crimson"] = _make_pbr_metal(Color(0.58, 0.13, 0.14), 0.0, 0.82)
 	mats["robe_saffron"] = _make_pbr_metal(Color(0.84, 0.54, 0.14), 0.0, 0.80)
 	mats["robe_indigo"] = _make_pbr_metal(Color(0.14, 0.22, 0.44), 0.0, 0.82)
+	# the dormitory bunks' bedding (`sw_interiors.build_charpoy_bunk`), from the material library's cloth sets: a quilted
+	# cover in each of the robes' dyes, and a coarse cotton gadda and bolster
+	var lib_dir: String = repo_root + "/core/materials/library"
+	for qd: Array in [["quilt_saffron", Color(0.84, 0.54, 0.14)], ["quilt_indigo", Color(0.20, 0.28, 0.52)], ["quilt_crimson", Color(0.62, 0.15, 0.16)], ["quilt_rose", Color(0.74, 0.30, 0.36)]]:
+		mats[str(qd[0])] = _make_lib_pbr(lib_dir, "cloth.quilted", 0.596, Vector2(0.55, 0.55), (qd[1] as Color).srgb_to_linear())
+	mats["gadda_cotton"] = _make_lib_pbr(lib_dir, "cloth.cotton.coarse", 0.537, Vector2(0.45, 0.45), Color(0.93, 0.89, 0.81).srgb_to_linear())
 	mats["robe_ivory"] = _make_pbr_metal(Color(0.88, 0.84, 0.75), 0.0, 0.78)
 	mats["skin_warm"] = _make_pbr_metal(Color(0.68, 0.48, 0.36), 0.0, 0.68)
 	mats["dome_liner"] = _make_world_pbr(ls_dir, ls_fams, "vault", Vector2(2.20, 2.20), Vector3(0.42, 0.34, 0.28), true, 0.0, 0.90, 0.05)
@@ -396,6 +402,16 @@ void fragment() {
 }
 """
 	return sh
+
+
+## a material from one of the library's sets (`core/materials/library/<set>`: its `meta.json` names the maps), on the
+## world-metre triplanar shader, tinted from the set's grey by its mean brightness; flat `col` if the set is missing
+func _make_lib_pbr(lib_dir: String, set_id: String, mean: float, tile_sz: Vector2, col: Color) -> Material:
+	var sdir: String = lib_dir + "/" + set_id
+	var meta: Variant = KData.read_json(sdir + "/meta.json")
+	var maps: Dictionary = (meta as Dictionary).get("maps", {}) as Dictionary if meta is Dictionary else {}
+	var fams := {set_id: {"files": maps, "tint": {"sourceMean": mean}}}
+	return _make_world_pbr(sdir, fams, set_id, tile_sz, Vector3(col.r, col.g, col.b), true, 0.0, 0.9, 0.03)
 
 
 func _make_world_pbr(

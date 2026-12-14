@@ -48,8 +48,9 @@ func _process(_dt: float) -> bool:
 	var kira: Node3D = ms[0]
 	var kiri: Node3D = ms[1]
 	var kf: Dictionary = combat.call("ready_member", kira)
-	combat.call("ready_member", kiri)
+	var kif: Dictionary = combat.call("ready_member", kiri)
 	var ks := kf["stats"] as KCombatStats
+	var kis := kif["stats"] as KCombatStats
 	(kiri as Node3D).position = (kira.call("feet") as Vector3) + Vector3(1.2, 0.0, 0.0)
 	run(0.1)
 	for z: String in KCombatStats.LIMBS:
@@ -110,7 +111,10 @@ func _process(_dt: float) -> bool:
 	var kinv: RefCounted = kiri.get("inv")
 	kinv.call("add", "bandage", 4)
 	kinv.call("add", "medkit", 3)
+	var med0 := kis.medicine
 	var t1: Dictionary = combat.call("use_tool", kiri, "tend")
+	# medicine is learnt by use, not at the gym (the owner, 2026-12-13)
+	ok("Tending teaches the tender medicine", kis.medicine > med0, "%.3f -> %.3f" % [med0, kis.medicine])
 	run(3.5)
 	var t2: Dictionary = combat.call("use_tool", kiri, "tend")
 	ok("Tend dresses her wounds", bool(t1.get("ok", false)) and int(t1.get("dressed", 0)) >= 1 and KCombatWounds.open_untreated(ks) == 0,

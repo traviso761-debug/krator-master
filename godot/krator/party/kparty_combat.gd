@@ -1039,6 +1039,7 @@ func _do_revive(f: Dictionary, row: Dictionary, q: float) -> Dictionary:
 	_face_to(f, best)
 	if fx != null:
 		fx.spark((best["member"] as Node3D).call("feet") + Vector3(0.0, 0.4, 0.0), Color(0.5, 1.0, 0.6))
+	(f["stats"] as KCombatStats).grant_combat_xp("medicine", 3.0, 50.0)   # (medicine by use: a life held teaches most)
 	return {"ok": true, "why": "%s stabilises %s%s" % [_who(f), _who(best), "" if ts.can_wake() else " (still out: too little blood or too much pain)"]}
 
 
@@ -1076,6 +1077,8 @@ func _do_tend(f: Dictionary, row: Dictionary, q: float) -> Dictionary:
 	_face_to(f, o)
 	if fx != null:
 		fx.spark((o["member"] as Node3D).call("feet") + Vector3(0.0, 1.0, 0.0), Color(0.5, 1.0, 0.6))
+	# medicine is learnt by use, not at the gym (the owner, 2026-12-13): each wound dressed teaches a little more
+	(f["stats"] as KCombatStats).grant_combat_xp("medicine", 1.5 + float(dressed.size()), 40.0)
 	return {"ok": true, "dressed": dressed.size(), "why": "%s tends %s (%s, %d%% well%s)" % [_who(f), "their own wounds" if o == f else _who(o), str(KCombatUses.SUPPLIES[used]["n"]).to_lower(), int(q * 100.0),
 		(", %d wound%s dressed" % [dressed.size(), "" if dressed.size() == 1 else "s"]) if not dressed.is_empty() else ""]}
 
@@ -1103,6 +1106,7 @@ func _do_splint(f: Dictionary, row: Dictionary, q: float) -> Dictionary:
 			l["crippled"] = false
 			l["hp"] = maxf(float(l["hp"]), float(l["max_hp"]) * (0.3 + 0.3 * q))
 			_face_to(f, o)
+			(f["stats"] as KCombatStats).grant_combat_xp("medicine", 2.0, 40.0)   # (medicine by use)
 			return {"ok": true, "why": "%s splints %s %s" % [_who(f), "their own" if o == f else _who(o) + "'s", z.replace("_", " ")]}
 	return {"ok": false, "why": ""}
 

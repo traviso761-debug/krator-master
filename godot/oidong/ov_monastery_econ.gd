@@ -14,6 +14,19 @@ extends Node3D
 ##     (except the hand cart, which waits beside the Printing House).
 
 const VehiclesLoader := preload("res://krator/vehicles_loader.gd")
+const KMoney := preload("res://krator/items/kmoney.gd")
+const KTownBooks := preload("res://krator/sim/town/ktown_books.gd")
+const KTownGovern := preload("res://krator/sim/town/ktown_govern.gd")
+const KTownSpoil := preload("res://krator/sim/town/ktown_spoil.gd")
+const KItems := preload("res://krator/items/kitems.gd")
+const KInventory := preload("res://krator/items/kinventory.gd")
+const KTrade := preload("res://krator/items/ktrade.gd")
+## the market's trade with the player (krator/items/ktrade.gd, the trade screen): a kg is the unit; it sells at its
+## price and a markup, and buys these goods back at a share of it
+const SHOP_MARKUP := 1.2
+const SHOP_BUYS := {"yak_wool": 0.7, "salt": 0.7, "incense": 0.7, "tea_bricks": 0.7, "butter": 0.7, "bark_paper": 0.7}
+const PLAYER_PURSE_T := 20.0
+const PLAYER_STRENGTH := 40.0
 
 const ALL_GOODS := [
 	"barley", "butter", "tea_bricks", "salt", "yak_wool", "bark_paper",
@@ -29,6 +42,90 @@ const BASE_PRICE := {
 	"butter_tea": 1.25, "sutras": 5.50, "chronicles": 12.00, "relic_seals": 18.00,
 	"reagents": 14.00, "clockwork": 28.00, "order_gear": 22.00, "mini_procrastinator": 180.00,
 }
+
+## Goods are kg (godot/krator/CARGO.md, the owner 2026-12-04). The tables below were written in units (a sack, a
+## churn, a bundle): setup turns every one of them into kg by UNIT_KG. KG_M3 is the good's packed density (the cargo
+## catalog's, krator/item_catalog.gd; CARGO_GOOD the catalog good it is drawn as), so a store, a cart and a caravan
+## hold what their kg and m3 allow.
+const UNIT_KG := {
+	"barley": 25.0, "butter": 10.0, "tea_bricks": 5.0, "salt": 25.0, "yak_wool": 10.0, "bark_paper": 5.0,
+	"pine_ink": 2.0, "incense": 2.0, "lamp_oil": 10.0, "timber": 40.0, "charcoal": 20.0,
+	"tsampa": 10.0, "butter_tea": 10.0, "sutras": 4.0, "chronicles": 3.0, "relic_seals": 1.0,
+	"reagents": 2.0, "clockwork": 3.0, "order_gear": 5.0, "mini_procrastinator": 8.0,
+}
+const KG_M3 := {
+	"barley": 750.0, "butter": 920.0, "tea_bricks": 350.0, "salt": 1200.0, "yak_wool": 300.0, "bark_paper": 550.0,
+	"pine_ink": 1080.0, "incense": 500.0, "lamp_oil": 920.0, "timber": 550.0, "charcoal": 250.0,
+	"tsampa": 600.0, "butter_tea": 950.0, "sutras": 550.0, "chronicles": 550.0, "relic_seals": 1500.0,
+	"reagents": 700.0, "clockwork": 800.0, "order_gear": 600.0, "mini_procrastinator": 400.0,
+}
+const CARGO_GOOD := {
+	"barley": "food", "butter": "cookingoil", "tea_bricks": "tea", "salt": "salt", "yak_wool": "wool", "bark_paper": "books",
+	"pine_ink": "lacquer", "incense": "incense", "lamp_oil": "cookingoil", "timber": "timber", "charcoal": "coal",
+	"tsampa": "food", "butter_tea": "cookingoil", "sutras": "books", "chronicles": "books", "relic_seals": "pearls",
+	"reagents": "reagent", "clockwork": "archaeotech", "order_gear": "archaeotech", "mini_procrastinator": "archaeotech",
+}
+## what each store holds: its containers ([kind, count, kg each, m3 each]); its cap is their sum (nothing holds more)
+const STORES := {
+	"caravanserai": [["warehouse bay", 16, 900.0, 1.3]],
+	"granary": [["grain bin", 24, 1100.0, 1.5], ["store rack", 20, 400.0, 0.8]],
+	"gardens": [["farm shed bay", 6, 700.0, 1.0]],
+	"orchard": [["farm shed bay", 6, 700.0, 1.0]],
+	"printing_house": [["paper press", 8, 320.0, 0.5]],
+	"refectory": [["kitchen bin", 10, 800.0, 1.2]],
+	"market": [["stall chest", 14, 360.0, 0.6]],
+	"assembly": [["shrine chest", 6, 340.0, 0.5]],
+	"restoration_halls": [["bench locker", 10, 300.0, 0.5]],
+	"refectory_hall": [["serving vat", 16, 300.0, 0.4]],
+	"assembly_hall": [["lamp-oil jar", 6, 60.0, 0.07], ["incense chest", 4, 30.0, 0.06], ["serving vat", 4, 300.0, 0.4]],
+	# (food served in the halls the monks keep their day in: the owner's ruling, 2026-12-13, "food in the halls")
+	"debate_hall": [["serving vat", 3, 300.0, 0.4]],
+	"library_hall": [["serving vat", 3, 300.0, 0.4]],
+	"wheel_hall": [["meal ark", 1, 120.0, 0.2]],
+	"vault_hall": [["meal ark", 1, 120.0, 0.2]],
+	"drill_hall": [["meal ark", 3, 120.0, 0.2]],
+	"gardens_hall": [["meal ark", 4, 120.0, 0.2]],
+	"orchard_hall": [["meal ark", 4, 120.0, 0.2]],
+	# (the lay's paid food near their work: the owner's go-ahead, 2026-12-13, "lay food stalls")
+	"works_stall": [["stall chest", 3, 360.0, 0.6]],
+	"hostel_stall": [["stall chest", 3, 360.0, 0.6]],
+}
+## the stores whose stock is held in the store furniture drawn in their rooms (the interiors' sacks, casks, jars, crates,
+## bins, larders, vats, kegs, chests and baskets: the exporter's `containers`): their room is what those hold, and the
+## store stands in its first room (use_drawn_stores, from the sim). The rest keep the counted containers above, drawn
+## nowhere yet (the caravanserai's and the market's rooms hold too little for their trade: the owner's to settle)
+const DRAWN_STORES := {
+	"granary": ["ward.granary-w.k0.bins", "ward.granary-w.k1.oil-tea", "ward.granary-w.k2.loft"],
+	"printing_house": ["ward.printing-house.k1.loft", "ward.printing-house.k0.blocks"],
+	"refectory_hall": ["wp.k1.e.kitchen", "wp.k1.oe.stores"],
+	# (with the bins and sacks laid in the converted rooms, 2026-12-11: the caravanserai's store and host's room, the stalls)
+	"caravanserai": ["ward.caravanserai.k0.s.store", "ward.caravanserai.k0.s.merchants", "ward.caravanserai.k1.w.host"],
+	"market": ["ward.market.k0.stalls", "ward.market.k0.tea", "ward.market.k0.scribes"],
+}
+## what share of a store piece's box (its catalog w x h x d) its goods fill, by its kind (a cask is round, a jar narrows,
+## a rack of casks has air between them); its kg the m3 at 1100 kg/m3, the most a stored good weighs packed (salt)
+const FILL := [["_sack", 0.7], ["_barrel", 0.55], ["storage_jar", 0.45], ["_crate", 0.65], ["trade_bin", 0.7], ["_larder", 0.5],
+	["trade_vat", 0.6], ["_keg", 0.5], ["_chest", 0.6], ["poor_store", 0.5], ["meal_ark", 0.6], ["_basket", 0.5]]
+const BEAR_KG_M3 := 1100.0
+## a meal (kg): tsampa and butter tea, drawn by the eater where it is eaten (the refectory hall, a hall's vats, a tea house)
+const MEAL := {"tsampa": 0.25, "butter_tea": 0.35}
+## what a person at prayer in the assembly hall burns an hour (kg): the butter lamps and the incense
+const BURN_PER_PRAYER_H := {"lamp_oil": 0.004, "incense": 0.003}
+## the crew a works runs at its full rate with (fewer at work: that share of it; nobody: nothing made)
+const CREW := {"gardens": 20.0, "orchard": 15.0, "printing_house": 12.0, "restoration_halls": 8.0, "refectory": 10.0, "assembly": 60.0}
+## the share of a perishable's stock that rots each night (krator/sim/town/ktown_spoil.gd)
+const SPOIL := {"butter_tea": 0.25, "tsampa": 0.01, "butter": 0.01, "barley": 0.003}
+## the governor (krator/sim/town/ktown_govern.gd): a few days' cover, and a shelf stock kept of what is rarely used
+const GOVERN := {"cover": 3.0, "least": {"sutras": 120.0, "chronicles": 30.0, "relic_seals": 8.0, "clockwork": 20.0,
+	"order_gear": 20.0, "mini_procrastinator": 8.0}}
+## a cart's bed (kg, m3) by its prototype, and what a pack beast carries (kg; its packs about 0.25 m3 each)
+const CART_BED := {"hl_rep_wagon": [900.0, 2.4], "hl_rep_farm_cart": [500.0, 1.4], "scyvoi_cart_supply": [600.0, 1.6],
+	"hl_rep_hand_cart": [120.0, 0.35], "xanadu_court_palanquin": [150.0, 0.4]}
+const BEAST_KG := {"yak": 75.0, "mule": 90.0, "horse": 100.0}
+const BEAST_M3 := 0.25
+## the Order's money: Izani Talents (the trade money; the old tables' "silver" is read as Talents)
+const CURRENCY := "talent"
+const TREASURY := "treasury:longsong"
 
 const PRICE_MEMORY_H := 72.0
 const PRICE_MIN := 0.7
@@ -129,14 +226,29 @@ const DEPOT_DEFS := {
 		]},
 	"refectory": {"name": "The Refectory Kitchens", "kind": "workshop", "pos": Vector3(36.0, -7.5, -62.0), "bay": Vector3(28.0, -7.5, -72.0), "cap": 600.0,
 		"recipes": [
-			{"in": {"barley": 4.0, "butter": 1.0, "salt": 0.4}, "out": {"tsampa": 4.8}, "per_hour": 6.0},
-			{"in": {"tea_bricks": 1.0, "butter": 1.2, "salt": 0.3, "charcoal": 0.8}, "out": {"butter_tea": 3.5}, "per_hour": 5.0},
+			# roasted barley ground to flour (60 kg of grain to 48 kg of tsampa, a little butter and salt worked in); butter
+			# tea is the spring's water churned with a kilo of brick tea, 3 kg of butter and salt to 35 kg, on the charcoal
+			{"in": {"barley": 2.4, "butter": 0.2, "salt": 0.04}, "out": {"tsampa": 4.8}, "per_hour": 6.0},
+			{"in": {"tea_bricks": 0.2, "butter": 0.3, "salt": 0.02, "charcoal": 0.8}, "out": {"butter_tea": 3.5}, "per_hour": 5.0},
 		]},
 	"market": {"name": "The Ward Market & Tea Houses", "kind": "market", "pos": Vector3(84.0, -7.5, -88.0), "bay": Vector3(72.0, -7.5, -94.0), "cap": 550.0},
 	"assembly": {"name": "The Great Assembly & Shrines", "kind": "temple", "pos": Vector3(0.0, -7.5, -18.0), "bay": Vector3(12.0, -7.5, -24.0), "cap": 300.0,
 		"recipes": [
 			{"in": {"incense": 0.6, "lamp_oil": 0.4}, "out": {"relic_seals": 0.25}, "per_hour": 0.8},
 		]},
+	# the serving stores where the food is eaten and the lamps burn, up on the rock (the refectory and the Great Assembly
+	# Hall, the sim's places): the porters carry their stock up from the kitchens and the shrine store in the ward
+	"refectory_hall": {"name": "The Refectory's serving vats", "kind": "hall", "pos": Vector3(40.0, 40.0, 40.0), "bay": Vector3(40.0, 40.0, 40.0), "cap": 0.0},
+	"assembly_hall": {"name": "The Assembly Hall's lamps, censers and serving vats", "kind": "hall", "pos": Vector3(0.0, 40.0, 82.0), "bay": Vector3(0.0, 40.0, 82.0), "cap": 0.0},
+	"debate_hall": {"name": "The Debate Court's serving vats", "kind": "hall", "pos": Vector3(0.0, 40.0, 52.0), "bay": Vector3(0.0, 40.0, 52.0), "cap": 0.0},
+	"library_hall": {"name": "The archives' serving vats", "kind": "hall", "pos": Vector3(44.7, 53.5, 62.4), "bay": Vector3(44.7, 53.5, 62.4), "cap": 0.0},
+	"wheel_hall": {"name": "The wheel-keepers' meal ark", "kind": "hall", "pos": Vector3(0.0, -62.0, 145.0), "bay": Vector3(0.0, -62.0, 145.0), "cap": 0.0},
+	"vault_hall": {"name": "The Vault-keepers' meal ark", "kind": "hall", "pos": Vector3(-16.0, -14.0, 88.0), "bay": Vector3(-16.0, -14.0, 88.0), "cap": 0.0},
+	"drill_hall": {"name": "The drill ground's meal arks", "kind": "hall", "pos": Vector3(-52.0, -1.5, -30.0), "bay": Vector3(-52.0, -1.5, -30.0), "cap": 0.0},
+	"gardens_hall": {"name": "The gardens' meal arks", "kind": "hall", "pos": Vector3(148.0, -1.5, -22.0), "bay": Vector3(148.0, -1.5, -22.0), "cap": 0.0},
+	"orchard_hall": {"name": "The orchard's meal arks", "kind": "hall", "pos": Vector3(-152.0, -1.5, -22.0), "bay": Vector3(-152.0, -1.5, -22.0), "cap": 0.0},
+	"works_stall": {"name": "The tea stall by the workshops", "kind": "hall", "pos": Vector3(-136.0, -7.5, -126.0), "bay": Vector3(-136.0, -7.5, -126.0), "cap": 0.0},
+	"hostel_stall": {"name": "The pilgrims' hostel's tea stall", "kind": "hall", "pos": Vector3(84.0, -7.5, -178.0), "bay": Vector3(84.0, -7.5, -178.0), "cap": 0.0},
 	# Light, highly skilled artisanal craftsmanship (no heavy industry): clockwork, operative gear, & finicky mini-procrastinators
 	"restoration_halls": {"name": "Restoration Halls & Artisans' Bench", "kind": "artisan", "pos": Vector3(-118.0, -7.5, -112.0), "bay": Vector3(-106.0, -7.5, -116.0), "cap": 280.0,
 		"recipes": [
@@ -163,7 +275,22 @@ var depots := {}        # id -> Dictionary (stock, cap, pos, bay, kind, ...)
 var prices := {}        # good -> float
 var stock_ema := {}     # good -> float
 var ledger := {}        # opening, made, imported, exported, consumed, spoiled
-var money := {"treasury": 2400.0, "opening": 2400.0, "revenue": 0.0, "expense": 0.0}
+var money := {"treasury": 2400.0, "opening": 2400.0, "revenue": 0.0, "expense": 0.0}   # a mirror of the accounts, for the HUD
+var kmoney: RefCounted = null      # the accounts (krator/items/kmoney.gd): the Order's treasury, the tea houses' till, the purses
+var books: RefCounted = null       # the goods books by the day (ktown_books.gd)
+var governor: RefCounted = null    # ktown_govern.gd
+var gov_k: Dictionary = {}         # recipe id (depot#i, depot:harvest) -> the governor's multiplier
+var govern_enabled := true
+var spoil_enabled := true
+var staff_fn: Callable = Callable()     # (depot id) -> people at work there now (the people's sim); unset: full crews
+var carter_fn: Callable = Callable()    # (cart idx) -> its carter is with it and on shift; unset: always
+var open_fn: Callable = Callable()      # (point) -> the nearest open ground to it, if it is inside a building; unset: itself
+var route_fn: Callable = Callable()     # (from, to) -> [points] a cart's way over the ward's open ground; unset: a midpoint
+var carried_fn: Callable = Callable()   # () -> {good: kg} the porters carry now (counted in the holdings)
+var _next_hour_min := -1.0
+var player_inv: RefCounted = null
+var _shop: Dictionary = {}
+var _last_day_seen := -1
 var carts: Array = []
 var caravans: Array = []
 var clock_min := 780.0  # starts at 13:00 day 0
@@ -213,6 +340,20 @@ func setup(p_monastery: RefCounted, start_hour: float = 13.0) -> bool:
 	root.name = "MonasteryEconomy"
 	(monastery.get("node") as Node3D).add_child(root)
 	clock_min = start_hour * 60.0
+	kmoney = KMoney.new({CURRENCY: {"name": "Izani Talent", "talent": 1.0}})
+	kmoney.account({"id": TREASURY, "owner": "order:historians", "kind": "treasury", "currency": CURRENCY, "settlement": "longsong",
+		"name": "the Order of Historians' treasury at Longsong"})
+	kmoney.account({"id": "till:longsong_tea", "owner": "order:historians", "owned_by": TREASURY, "kind": "workplace",
+		"currency": CURRENCY, "settlement": "longsong", "name": "the tea houses' till"})
+	kmoney.mint(TREASURY, int(round(float(money["opening"]) * KMoney.MINOR)), "opening")
+	kmoney.account({"id": "player", "owner": "player", "kind": "player", "currency": CURRENCY, "name": "your purse"})
+	kmoney.mint("player", int(round(PLAYER_PURSE_T * KMoney.MINOR)), "opening")
+	var specs := {}
+	for g0: String in ALL_GOODS:
+		specs["longsong_" + g0] = {"label": g0.capitalize(), "unit_kg": 1.0, "food": g0 in ["barley", "butter", "tsampa", "butter_tea", "tea_bricks", "salt"], "stack": 50}
+	KItems.register_goods(specs)
+	books = KTownBooks.new()
+	governor = KTownGovern.new(GOVERN)
 
 	_init_depots_and_stocks()
 	_init_prices_and_ledger()
@@ -236,6 +377,22 @@ func _init_depots_and_stocks() -> void:
 			stk[g] = 0.0
 		d["id"] = id
 		d["stock"] = stk
+		var ckg := 0.0
+		var cm3 := 0.0
+		for c_v: Variant in (STORES.get(id, []) as Array):
+			ckg += float(c_v[1]) * float(c_v[2])
+			cm3 += float(c_v[1]) * float(c_v[3])
+		d["containers"] = (STORES.get(id, []) as Array).duplicate(true)
+		d["cap_kg"] = ckg
+		d["cap_m3"] = cm3
+		if d.has("harvest"):
+			for hg: Variant in (d["harvest"] as Dictionary).keys():
+				d["harvest"][hg] = float(d["harvest"][hg]) * float(UNIT_KG[hg])
+		for r_v: Variant in (d.get("recipes", []) as Array):
+			for side: String in ["in", "out"]:
+				var m: Dictionary = (r_v as Dictionary)[side]
+				for rg: Variant in m.keys():
+					m[rg] = float(m[rg]) * float(UNIT_KG[rg])
 		depots[id] = d
 
 	# Seed realistic initial monastery holdings
@@ -254,7 +411,17 @@ func _init_depots_and_stocks() -> void:
 		var stk: Dictionary = (depots[pid] as Dictionary)["stock"]
 		var sm: Dictionary = seed_map[pid]
 		for g: String in sm.keys():
-			stk[g] = float(sm[g])
+			stk[g] = float(sm[g]) * float(UNIT_KG[g])
+	# the serving stores start with a sitting's food and a day's lamp oil and incense
+	(depots["refectory_hall"]["stock"] as Dictionary)["tsampa"] = 600.0
+	(depots["refectory_hall"]["stock"] as Dictionary)["butter_tea"] = 800.0
+	(depots["assembly_hall"]["stock"] as Dictionary)["lamp_oil"] = 30.0
+	(depots["assembly_hall"]["stock"] as Dictionary)["incense"] = 24.0
+	for hs: Array in [["assembly_hall", 250.0, 330.0], ["debate_hall", 150.0, 200.0], ["library_hall", 150.0, 200.0],
+			["wheel_hall", 20.0, 28.0], ["vault_hall", 20.0, 28.0], ["drill_hall", 70.0, 98.0], ["gardens_hall", 40.0, 56.0],
+			["orchard_hall", 40.0, 56.0], ["works_stall", 40.0, 56.0], ["hostel_stall", 60.0, 84.0]]:
+		(depots[hs[0]]["stock"] as Dictionary)["tsampa"] = float(hs[1])
+		(depots[hs[0]]["stock"] as Dictionary)["butter_tea"] = float(hs[2])
 
 
 func _init_prices_and_ledger() -> void:
@@ -268,8 +435,14 @@ func _init_prices_and_ledger() -> void:
 		(ledger["exported"] as Dictionary)[g] = 0.0
 		(ledger["consumed"] as Dictionary)[g] = 0.0
 		(ledger["spoiled"] as Dictionary)[g] = 0.0
-		prices[g] = float(BASE_PRICE[g])
+		prices[g] = float(BASE_PRICE[g]) / float(UNIT_KG[g])   # a kg's price
 		stock_ema[g] = maxf(10.0, h)
+	ledger["used"] = {}    # what people used (ate, burned, took away on expeditions): the books' "used", apart from inputs
+	ledger["short"] = {}   # what they wanted and did not get
+	for g2: String in ALL_GOODS:
+		ledger["used"][g2] = 0.0
+		ledger["short"][g2] = 0.0
+	books.rebase(_books_totals())
 
 
 func _load_vehicle_prototypes() -> void:
@@ -329,9 +502,10 @@ func _spawn_carts() -> void:
 		var cargo := {}
 		for g: String in ALL_GOODS:
 			cargo[g] = 0.0
+		var bed: Array = CART_BED.get(str(sp["proto"]), [500.0, 1.4])
 		carts.append({
 			"idx": i, "id": str(sp["id"]), "proto": str(sp["proto"]), "home": str(sp["home"]),
-			"cap": float(sp["cap"]), "hand": bool(sp["hand"]), "node": node,
+			"cap": float(bed[0]), "cap_kg": float(bed[0]), "cap_m3": float(bed[1]), "hand": bool(sp["hand"]), "node": node,
 			"state": "idle_serai" if not bool(sp["hand"]) else "idle_home",
 			"at_place": "serai_cart_yard" if not bool(sp["hand"]) else "printing_house",
 			"src": "", "dst": "", "good": "", "qty": 0.0, "cargo": cargo,
@@ -341,10 +515,10 @@ func _spawn_carts() -> void:
 
 
 func _cart_wait_bay(idx: int, is_hand: bool) -> Vector3:
-	if is_hand:
-		return Vector3(-136.0, -7.5, -138.0)
-	# Dedicated Caravanserai Cart Yard bays spaced 6.5 m apart (>= 4.8 m headway)
-	return Vector3(122.0 + float(idx) * 6.5, -7.5, -188.0)
+	var v := Vector3(-136.0, -7.5, -138.0) if is_hand else Vector3(122.0 + float(idx) * 6.5, -7.5, -188.0)
+	# (Dedicated Caravanserai Cart Yard bays spaced 6.5 m apart (>= 4.8 m headway); the yard's line runs through the
+	# stables, so a bay inside a building stands on the open ground nearest it)
+	return open_fn.call(v) if open_fn.is_valid() else v
 
 
 func _spawn_initial_caravans() -> void:
@@ -408,109 +582,209 @@ func trigger_special_caravan(event_id: String) -> bool:
 func step(dt_sec: float, sim_min_per_sec: float = 0.5) -> void:
 	if not bool(metrics["loaded"]) or dt_sec <= 0.0:
 		return
-	var dmin := dt_sec * sim_min_per_sec
-	clock_min += dmin
-	_slice_acc += dmin
-	while _slice_acc >= SLICE_MIN:
-		_slice_acc -= SLICE_MIN
-		_step_economy_slice(SLICE_MIN)
-	_step_carts()
-	_step_caravans()
-	_refresh_vehicle_visuals()
+	advance_to(clock_min + dt_sec * sim_min_per_sec)
 
 
 ## Advance economic production, consumption, carts & caravans by `hours` (for headless tests & time skips)
 func advance_hours(hours: float) -> void:
-	var rem := hours * 60.0
-	while rem > 0.0:
-		var dt_m := minf(SLICE_MIN, rem)
-		clock_min += dt_m
-		_step_economy_slice(dt_m)
+	advance_to(clock_min + hours * 60.0)
+
+
+## the economy to the minute `to` of the one clock (the people's sim drives it: ov_monastery_sim.gd): the slices of
+## production, the hour's books and governor, the night's spoilage, the carts and caravans, a minute at a time
+func advance_to(to: float) -> void:
+	if not bool(metrics["loaded"]):
+		return
+	if _next_hour_min < 0.0:
+		_next_hour_min = (floorf(clock_min / 60.0) + 1.0) * 60.0
+		_last_day_seen = int(floorf(clock_min / 1440.0))
+	while clock_min < to - 1e-6:
+		var nxt := minf(to, floorf(clock_min + 1.0))
+		if nxt <= clock_min:
+			nxt = minf(to, clock_min + 1.0)
+		var dm := nxt - clock_min
+		clock_min = nxt
+		_slice_acc += dm
+		while _slice_acc >= SLICE_MIN - 1e-9:
+			_slice_acc -= SLICE_MIN
+			_step_economy_slice(SLICE_MIN)
 		_step_carts()
 		_step_caravans()
-		rem -= dt_m
+		var dday := int(floorf(clock_min / 1440.0))
+		if dday != _last_day_seen:
+			_last_day_seen = dday
+			if spoil_enabled:
+				_spoil_night()
+		if clock_min >= _next_hour_min:
+			_next_hour_min += 60.0
+			_hourly()
 	_refresh_vehicle_visuals()
+
+
+func _books_totals() -> Dictionary:
+	return {"made": ledger["made"], "used": ledger["used"], "short": ledger["short"], "exported": ledger["exported"],
+		"imported": ledger["imported"], "spoiled": ledger["spoiled"]}
+
+
+func _hourly() -> void:
+	books.observe(clock_min, _books_totals())
+	if not govern_enabled:
+		return
+	var recipes := {}
+	var ins := {}
+	var n_in := {}
+	for pid: String in depots.keys():
+		var d: Dictionary = depots[pid]
+		if d.has("harvest"):
+			recipes[pid + ":harvest"] = {"out": (d["harvest"] as Dictionary).keys()}
+		var rs: Array = d.get("recipes", [])
+		for i in range(rs.size()):
+			var r: Dictionary = rs[i]
+			var outs: Dictionary = r["out"]
+			recipes["%s#%d" % [pid, i]] = {"out": outs.keys()}
+			var o_sum := 0.0
+			for og: Variant in outs:
+				o_sum += float(outs[og])
+			for og2: Variant in outs:
+				if not ins.has(og2):
+					ins[og2] = {}
+				n_in[og2] = int(n_in.get(og2, 0)) + 1
+				for ig: Variant in (r["in"] as Dictionary):
+					ins[og2][ig] = float((ins[og2] as Dictionary).get(ig, 0.0)) + float(r["in"][ig]) / maxf(o_sum, 1e-6)
+	for og3: Variant in ins:
+		for ig2: Variant in ins[og3]:
+			ins[og3][ig2] = float(ins[og3][ig2]) / float(n_in[og3])
+	var pos := get_total_holdings()
+	gov_k = governor.look(clock_min, books, recipes, ins, func(g: Variant) -> float: return float(pos.get(g, 0.0)))
+
+
+func _spoil_night() -> void:
+	var stores: Array = []
+	for pid: String in depots.keys():
+		stores.append((depots[pid] as Dictionary)["stock"])
+	var rot: Dictionary = KTownSpoil.night(stores, SPOIL, {"whole": false})
+	for g: Variant in rot:
+		ledger["spoiled"][g] = float((ledger["spoiled"] as Dictionary).get(g, 0.0)) + float(rot[g])
+
+
+## what a store holds, in kg and m3, and the room it has for a good (kg)
+func held(pid: String) -> Vector2:
+	var stk: Dictionary = (depots[pid] as Dictionary)["stock"]
+	var kg := 0.0
+	var m3 := 0.0
+	for g: Variant in stk:
+		var q := float(stk[g])
+		if q > 0.0:
+			kg += q
+			m3 += q / float(KG_M3[g])
+	return Vector2(kg, m3)
+
+
+func room_for(pid: String, g: String) -> float:
+	var d: Dictionary = depots[pid]
+	if float(d.get("cap_kg", 0.0)) <= 0.0:
+		return 0.0
+	var h := held(pid)
+	return maxf(0.0, minf(float(d["cap_kg"]) - h.x, (float(d["cap_m3"]) - h.y) * float(KG_M3[g])) - 1e-6)
+
+
+func _crew_share(pid: String) -> float:
+	if not CREW.has(pid) or not staff_fn.is_valid():
+		return 1.0
+	return clampf(float(staff_fn.call(pid)) / float(CREW[pid]), 0.0, 1.0)
+
+
+func _book(kind: String, g: String, n: float) -> void:
+	ledger[kind][g] = float((ledger[kind] as Dictionary).get(g, 0.0)) + n
 
 
 func _step_economy_slice(dt_min: float) -> void:
 	var dt_h := dt_min / 60.0
-	# 1. Harvests & Workshop Recipes (strictly booked in ledger["made"] and ledger["consumed"])
+	# 1. Harvests & recipes, run by the crew at work there (nobody: nothing), at the governor's rate, into the room the
+	#    store's containers have
 	for pid: String in depots.keys():
 		var d: Dictionary = depots[pid]
+		if not d.has("harvest") and not d.has("recipes"):
+			continue
+		var crew := _crew_share(pid)
+		if crew <= 0.0:
+			continue
 		var stk: Dictionary = d["stock"]
 		if d.has("harvest"):
+			var hk := float(gov_k.get(pid + ":harvest", 1.0))
 			var harv: Dictionary = d["harvest"]
 			for g: String in harv.keys():
-				var amt := float(harv[g]) * dt_h
-				stk[g] = float(stk[g]) + amt
-				(ledger["made"] as Dictionary)[g] = float((ledger["made"] as Dictionary)[g]) + amt
-		if d.has("recipes"):
-			for r_v: Variant in (d["recipes"] as Array):
-				var r: Dictionary = r_v
-				var rate := float(r["per_hour"]) * dt_h
-				var inp: Dictionary = r["in"]
-				var out: Dictionary = r["out"]
-				var scale := 1.0
-				for ig: String in inp.keys():
-					var need := float(inp[ig]) * rate
-					if need > 1e-6:
-						scale = minf(scale, float(stk[ig]) / need)
-				if scale <= 0.01:
-					continue
-				for ig: String in inp.keys():
-					var used := float(inp[ig]) * rate * scale
-					stk[ig] = maxf(0.0, float(stk[ig]) - used)
-					(ledger["consumed"] as Dictionary)[ig] = float((ledger["consumed"] as Dictionary)[ig]) + used
-				for og: String in out.keys():
-					var prod := float(out[og]) * rate * scale
-					stk[og] = float(stk[og]) + prod
-					(ledger["made"] as Dictionary)[og] = float((ledger["made"] as Dictionary)[og]) + prod
-					if og == "sutras":
-						metrics["sutras_printed"] = float(metrics["sutras_printed"]) + prod
-					elif og == "chronicles":
-						metrics["chronicles_printed"] = float(metrics["chronicles_printed"]) + prod
-					elif og == "clockwork":
-						metrics["clockwork_crafted"] = float(metrics["clockwork_crafted"]) + prod
-					elif og == "order_gear":
-						metrics["order_gear_crafted"] = float(metrics["order_gear_crafted"]) + prod
-					elif og == "mini_procrastinator":
-						metrics["mini_procrastinators_crafted"] = float(metrics["mini_procrastinators_crafted"]) + prod
+				var amt := minf(float(harv[g]) * dt_h * crew * hk, room_for(pid, g))
+				if amt > 1e-9:
+					stk[g] = float(stk[g]) + amt
+					_book("made", g, amt)
+		var rs: Array = d.get("recipes", [])
+		for i in range(rs.size()):
+			var r: Dictionary = rs[i]
+			var rate := float(r["per_hour"]) * dt_h * crew * float(gov_k.get("%s#%d" % [pid, i], 1.0))
+			var inp: Dictionary = r["in"]
+			var out: Dictionary = r["out"]
+			var scale := 1.0
+			for ig: String in inp.keys():
+				var need := float(inp[ig]) * rate
+				if need > 1e-9:
+					scale = minf(scale, float(stk[ig]) / need)
+			# the room: what it makes less what it uses, in kg and m3
+			var dkg := 0.0
+			var dm3 := 0.0
+			for og: String in out.keys():
+				dkg += float(out[og]) * rate
+				dm3 += float(out[og]) * rate / float(KG_M3[og])
+			for ig2: String in inp.keys():
+				dkg -= float(inp[ig2]) * rate
+				dm3 -= float(inp[ig2]) * rate / float(KG_M3[ig2])
+			var h := held(pid)
+			if dkg > 1e-9:
+				scale = minf(scale, maxf(0.0, float(d["cap_kg"]) - h.x) / dkg)
+			if dm3 > 1e-12:
+				scale = minf(scale, maxf(0.0, float(d["cap_m3"]) - h.y) / dm3)
+			if scale <= 1e-6:
+				continue
+			for ig3: String in inp.keys():
+				var used := minf(float(stk[ig3]), float(inp[ig3]) * rate * scale)
+				stk[ig3] = float(stk[ig3]) - used
+				_book("consumed", ig3, used)
+			for og2: String in out.keys():
+				var prod := float(out[og2]) * rate * scale
+				stk[og2] = float(stk[og2]) + prod
+				_book("made", og2, prod)
+				if og2 == "sutras":
+					metrics["sutras_printed"] = float(metrics["sutras_printed"]) + prod
+				elif og2 == "chronicles":
+					metrics["chronicles_printed"] = float(metrics["chronicles_printed"]) + prod
+				elif og2 == "clockwork":
+					metrics["clockwork_crafted"] = float(metrics["clockwork_crafted"]) + prod
+				elif og2 == "order_gear":
+					metrics["order_gear_crafted"] = float(metrics["order_gear_crafted"]) + prod
+				elif og2 == "mini_procrastinator":
+					metrics["mini_procrastinators_crafted"] = float(metrics["mini_procrastinators_crafted"]) + prod
 
-	# 2. Monastery Daily Consumption (1,494 residents eating tsampa & butter_tea; shrines burning lamp_oil & incense)
-	var ref_stk: Dictionary = (depots["refectory"] as Dictionary)["stock"]
-	var asm_stk: Dictionary = (depots["assembly"] as Dictionary)["stock"]
-	var consume_plan := [
-		[ref_stk, "tsampa", 12.0 * dt_h],
-		[ref_stk, "butter_tea", 9.0 * dt_h],
-		[asm_stk, "lamp_oil", 1.8 * dt_h],
-		[asm_stk, "incense", 1.4 * dt_h],
-	]
-	for cp: Array in consume_plan:
-		var stk: Dictionary = cp[0]
-		var g: String = str(cp[1])
-		var take := minf(float(stk[g]), float(cp[2]))
-		if take > 0.0:
-			stk[g] = float(stk[g]) - take
-			(ledger["consumed"] as Dictionary)[g] = float((ledger["consumed"] as Dictionary)[g]) + take
-			if g == "tsampa":
-				metrics["meals_served"] = float(metrics["meals_served"]) + take * 3.0
+	# 2. Food is eaten by the eaters (serve_meal), the lamps burned by those at prayer (burn_for_prayer): the people's
+	#    sim draws them where they are. Without a people's sim, the old flat draw stands in
+	if not staff_fn.is_valid():
+		for i2 in range(int(round(dt_h * 400.0))):
+			serve_meal("refectory_hall")
 
 	# 3. Dynamic Scarcity Pricing (72 h EMA memory, matching Skywatch)
 	var holdings := get_total_holdings()
 	var alpha := clampf(dt_h / PRICE_MEMORY_H, 0.0, 0.25)
 	for g: String in ALL_GOODS:
-		var h := float(holdings[g])
-		stock_ema[g] = lerpf(float(stock_ema[g]), maxf(5.0, h), alpha)
-		var ratio := clampf(float(stock_ema[g]) / maxf(1.0, h), PRICE_MIN, PRICE_MAX)
-		prices[g] = float(BASE_PRICE[g]) * ratio
+		var hq := float(holdings[g])
+		stock_ema[g] = lerpf(float(stock_ema[g]), maxf(5.0, hq), alpha)
+		var ratio := clampf(float(stock_ema[g]) / maxf(1.0, hq), PRICE_MIN, PRICE_MAX)
+		prices[g] = float(BASE_PRICE[g]) / float(UNIT_KG[g]) * ratio
 
 	# 4. Qiblai 8-Orders Revenue Share (the Order of Historians is one of the 8 Orders of Qiblai; remitted every 12 h)
 	qiblai_remit_accum_h += dt_h
 	if qiblai_remit_accum_h >= 12.0:
 		qiblai_remit_accum_h -= 12.0
 		var share := 185.0
-		money["treasury"] = float(money["treasury"]) + share
-		money["revenue"] = float(money["revenue"]) + share
+		cash_in(share, "qiblai remittance")
 		metrics["qiblai_revenue_shares"] = int(metrics["qiblai_revenue_shares"]) + 1
 		metrics["qiblai_silver_received"] = float(metrics["qiblai_silver_received"]) + share
 		if ops_wing != null and ops_wing.has_method("ingest_qiblai_remittance"):
@@ -523,21 +797,90 @@ func _step_economy_slice(dt_min: float) -> void:
 			_dispatch_idle_cart(ct)
 
 
+## money from outside into the Order's treasury (Talents), and out of it to outside
+func cash_in(talents: float, why: String) -> void:
+	var n := int(round(talents * KMoney.MINOR))
+	if n <= 0:
+		return
+	kmoney.mint(TREASURY, n, why)
+	money["revenue"] = float(money["revenue"]) + float(n) / KMoney.MINOR
+	money["treasury"] = float(kmoney.balance(TREASURY)) / KMoney.MINOR
+
+
+func cash_out(talents: float, why: String) -> float:
+	var n := mini(int(round(talents * KMoney.MINOR)), kmoney.balance(TREASURY))
+	if n <= 0:
+		return 0.0
+	kmoney.burn(TREASURY, n, why)
+	money["expense"] = float(money["expense"]) + float(n) / KMoney.MINOR
+	money["treasury"] = float(kmoney.balance(TREASURY)) / KMoney.MINOR
+	return float(n) / KMoney.MINOR
+
+
+## a meal drawn from a serving store by the one who eats it there: -> true if it was served (the tsampa there), else
+## the shortfall is booked short
+func serve_meal(pid: String) -> bool:
+	var stk: Dictionary = (depots[pid] as Dictionary)["stock"]
+	if float(stk.get("tsampa", 0.0)) < float(MEAL["tsampa"]) - 1e-9:
+		for g: String in MEAL:
+			_book("short", g, float(MEAL[g]))
+		return false
+	for g2: String in MEAL:
+		var want := float(MEAL[g2])
+		var got := minf(want, float(stk[g2]))
+		stk[g2] = float(stk[g2]) - got
+		_book("consumed", g2, got)
+		_book("used", g2, got)
+		if got < want:
+			_book("short", g2, want - got)
+	metrics["meals_served"] = float(metrics["meals_served"]) + 1.0
+	return true
+
+
+## the lamps and incense burned in the assembly hall for `person_hours` at prayer there
+func burn_for_prayer(person_hours: float) -> void:
+	var stk: Dictionary = (depots["assembly_hall"] as Dictionary)["stock"]
+	for g: String in BURN_PER_PRAYER_H:
+		var want := float(BURN_PER_PRAYER_H[g]) * person_hours
+		var got := minf(want, float(stk[g]))
+		stk[g] = float(stk[g]) - got
+		_book("consumed", g, got)
+		_book("used", g, got)
+		if got < want:
+			_book("short", g, want - got)
+
+
+## a porter's or carrier's hand-over: take up to kg of a good from a store (-> what it got), put kg into one (-> what
+## fitted). Neither is booked: the goods only change hands (the carrier holds them between, counted by carried_fn)
+func take(pid: String, g: String, kg: float) -> float:
+	var stk: Dictionary = (depots[pid] as Dictionary)["stock"]
+	var got := clampf(kg, 0.0, float(stk.get(g, 0.0)))
+	stk[g] = float(stk[g]) - got
+	return got
+
+
+func put(pid: String, g: String, kg: float) -> float:
+	var fit := clampf(kg, 0.0, room_for(pid, g))
+	var stk: Dictionary = (depots[pid] as Dictionary)["stock"]
+	stk[g] = float(stk.get(g, 0.0)) + fit
+	return fit
+
+
 ## Trade curated intelligence (SEEN / INFERRED dossiers from ov_monastery_ops.gd) to visiting delegates
 ## (Xanadu Prismatic Orders, Qiblai delegates, Yuni Geomancers, Skywatch, Izani/Hykkousoi) in exchange for
 ## silver and/or rare goods — strictly booked into the closed double-entry ledger (0.000000 residual).
 func trade_information_with_delegate(delegate_id: String, dossier_summary: String, silver_gain: float = 120.0, goods_in: Dictionary = {}) -> Dictionary:
 	var serai_stk: Dictionary = (depots["caravanserai"] as Dictionary)["stock"]
 	if silver_gain > 0.0:
-		money["treasury"] = float(money["treasury"]) + silver_gain
-		money["revenue"] = float(money["revenue"]) + silver_gain
+		cash_in(silver_gain, "intelligence sold")
 	for g: String in goods_in.keys():
 		if not serai_stk.has(g):
 			continue
-		var qty := float(goods_in[g])
+		# the delegate's goods (in units) land at the Caravanserai as far as its containers take them
+		var qty := minf(float(goods_in[g]) * float(UNIT_KG[g]), room_for("caravanserai", g))
 		if qty > 0.0:
 			serai_stk[g] = float(serai_stk[g]) + qty
-			(ledger["imported"] as Dictionary)[g] = float((ledger["imported"] as Dictionary)[g]) + qty
+			_book("imported", g, qty)
 	metrics["info_trades_completed"] = int(metrics["info_trades_completed"]) + 1
 	var rec := {"delegate": delegate_id, "dossier": dossier_summary, "silver": silver_gain, "goods": goods_in.duplicate(), "clock_min": clock_min}
 	info_trade_log.append(rec)
@@ -552,12 +895,14 @@ func outfit_expedition(exp_id: String, provisions: Dictionary = {"tsampa": 4.0, 
 	var prt_stk: Dictionary = (depots["printing_house"] as Dictionary)["stock"]
 	var asm_stk: Dictionary = (depots["assembly"] as Dictionary)["stock"]
 	for g: String in provisions.keys():
-		var need := float(provisions[g])
+		var need := float(provisions[g]) * float(UNIT_KG[g])
 		var src := ref_stk if g in ["tsampa", "butter_tea"] else (prt_stk if g in ["sutras", "chronicles"] else asm_stk)
-		var take := minf(float(src.get(g, 0.0)), need)
-		if take > 0.0:
-			src[g] = float(src[g]) - take
-			(ledger["consumed"] as Dictionary)[g] = float((ledger["consumed"] as Dictionary)[g]) + take
+		var tk := minf(float(src.get(g, 0.0)), need)
+		if tk > 0.0:
+			src[g] = float(src[g]) - tk
+			_book("exported", g, tk)
+		if tk < need:
+			_book("short", g, need - tk)
 	metrics["expeditions_outfitted"] = int(metrics["expeditions_outfitted"]) + 1
 	return true
 
@@ -594,13 +939,16 @@ func _dispatch_idle_cart(ct: Dictionary) -> void:
 		var dst_id: String = str(r[1])
 		var g: String = str(r[2])
 		var thresh: float = float(r[3])
+		var thresh_kg: float = thresh * float(UNIT_KG[g])
 		if bool(ct["hand"]) and src_id != "printing_house" and dst_id != "printing_house":
 			continue
 		var s_stk: Dictionary = (depots[src_id] as Dictionary)["stock"]
 		var d_stk: Dictionary = (depots[dst_id] as Dictionary)["stock"]
-		if float(s_stk[g]) >= thresh and float(d_stk[g]) < thresh * 3.5:
-			var qty := minf(float(ct["cap"]), float(s_stk[g]) * 0.5)
-			if qty >= 2.0:
+		if float(s_stk[g]) >= thresh_kg and float(d_stk[g]) < thresh_kg * 3.5:
+			# a load: half what the source holds, as far as the cart's bed (kg and m3) and the destination's room allow
+			var qty := minf(minf(float(ct["cap_kg"]), float(ct["cap_m3"]) * float(KG_M3[g])), float(s_stk[g]) * 0.5)
+			qty = minf(qty, room_for(dst_id, g))
+			if qty >= 2.0 * float(UNIT_KG[g]) and (not carter_fn.is_valid() or bool(carter_fn.call(int(ct["idx"])))):
 				ct["src"] = src_id
 				ct["dst"] = dst_id
 				ct["good"] = g
@@ -616,9 +964,15 @@ func _dispatch_idle_cart(ct: Dictionary) -> void:
 
 func _route_cart_to(ct: Dictionary, dest: Vector3, next_state: String) -> void:
 	var p0: Vector3 = ct["pos"]
-	var mid := Vector3(0.5 * (p0.x + dest.x), -7.5, minf(p0.z, dest.z) - 8.0)
-	var pts := [p0, mid, dest]
-	var total_len := p0.distance_to(mid) + mid.distance_to(dest)
+	var pts: Array = []
+	if route_fn.is_valid():
+		pts = route_fn.call(p0, dest)
+	if pts.size() < 2:
+		var mid := Vector3(0.5 * (p0.x + dest.x), -7.5, minf(p0.z, dest.z) - 8.0)
+		pts = [p0, mid, dest]
+	var total_len := 0.0
+	for k in range(1, pts.size()):
+		total_len += (pts[k] as Vector3).distance_to(pts[k - 1] as Vector3)
 	ct["route"] = pts
 	ct["route_len"] = maxf(0.1, total_len)
 	ct["depart_min"] = clock_min
@@ -631,7 +985,16 @@ func _step_carts() -> void:
 	for ct_v: Variant in carts:
 		var ct: Dictionary = ct_v
 		var st := str(ct["state"])
-		if st in ["to_pickup", "to_deliver", "to_wait"]:
+		if st == "held":
+			var cg2: Dictionary = ct["cargo"]
+			var left2 := 0.0
+			for g2: String in ALL_GOODS:
+				if float(cg2[g2]) > 0.0:
+					cg2[g2] = float(cg2[g2]) - put(str(ct["at_place"]), g2, float(cg2[g2]))
+					left2 += float(cg2[g2])
+			if left2 <= 1e-6:
+				ct["state"] = "idle_home" if bool(ct["hand"]) else "idle_serai"
+		if st in ["to_pickup", "to_deliver", "to_wait", "to_return"]:
 			var t0 := float(ct["depart_min"])
 			var t1 := float(ct["arrive_min"])
 			var u := clampf((clock_min - t0) / maxf(0.01, t1 - t0), 0.0, 1.0)
@@ -641,24 +1004,29 @@ func _step_carts() -> void:
 			ct["yaw"] = sample["yaw"]
 			if u >= 1.0:
 				if st == "to_pickup":
-					var s_stk: Dictionary = (depots[str(ct["src"])] as Dictionary)["stock"]
 					var g := str(ct["good"])
-					var take := minf(float(ct["qty"]), float(s_stk[g]))
-					s_stk[g] = float(s_stk[g]) - take
-					(ct["cargo"] as Dictionary)[g] = float((ct["cargo"] as Dictionary)[g]) + take
+					var tk := take(str(ct["src"]), g, minf(float(ct["qty"]), room_for(str(ct["dst"]), g)))
+					(ct["cargo"] as Dictionary)[g] = float((ct["cargo"] as Dictionary)[g]) + tk
 					ct["at_place"] = str(ct["src"])
 					_route_cart_to(ct, (depots[str(ct["dst"])] as Dictionary)["bay"] as Vector3, "to_deliver")
-				elif st == "to_deliver":
-					var d_stk: Dictionary = (depots[str(ct["dst"])] as Dictionary)["stock"]
+				elif st == "to_deliver" or st == "to_return":
+					# unload what the store's containers take; anything left rides back to where it came from
+					var at_id := str(ct["dst"]) if st == "to_deliver" else str(ct["src"])
 					var cg: Dictionary = ct["cargo"]
+					var left := 0.0
 					for g: String in ALL_GOODS:
 						var q := float(cg[g])
 						if q > 0.0:
-							d_stk[g] = float(d_stk[g]) + q
-							cg[g] = 0.0
-					ct["at_place"] = str(ct["dst"])
-					ct["state"] = "idle_home" if bool(ct["hand"]) else "idle_serai"
-					_dispatch_idle_cart(ct)
+							cg[g] = q - put(at_id, g, q)
+							left += float(cg[g])
+					ct["at_place"] = at_id
+					if left > 1e-6 and st == "to_deliver":
+						_route_cart_to(ct, (depots[str(ct["src"])] as Dictionary)["bay"] as Vector3, "to_return")
+					elif left > 1e-6:
+						ct["state"] = "held"   # neither end has room: it waits at the bay, loaded, and tries again
+					else:
+						ct["state"] = "idle_home" if bool(ct["hand"]) else "idle_serai"
+						_dispatch_idle_cart(ct)
 				elif st == "to_wait":
 					ct["at_place"] = "printing_house" if bool(ct["hand"]) else "serai_cart_yard"
 					ct["state"] = "idle_home" if bool(ct["hand"]) else "idle_serai"
@@ -705,21 +1073,46 @@ func _step_caravans() -> void:
 	metrics["caravans_active"] = active
 
 
+## what a caravan's beasts and its cart carry (kg, m3)
+func caravan_hold(spec: Dictionary) -> Vector2:
+	var nb := maxi(0, int(spec.get("beasts", 1)) - 1)
+	var bed: Array = CART_BED.get(str(spec.get("cart_proto", "")), [500.0, 1.4])
+	return Vector2(float(nb) * float(BEAST_KG.get(str(spec.get("beast_proto", "mule")), 80.0)) + float(bed[0]),
+		float(nb) * BEAST_M3 + float(bed[1]))
+
+
+## a caravan's goods (units in its spec) as the kg its hold carries: scaled down together to the hold's kg and m3
+func _caravan_load(spec: Dictionary, goods: Dictionary) -> Dictionary:
+	var hold := caravan_hold(spec)
+	var kg := 0.0
+	var m3 := 0.0
+	var out := {}
+	for g: Variant in goods:
+		var q := float(goods[g]) * float(UNIT_KG[g])
+		out[g] = q
+		kg += q
+		m3 += q / float(KG_M3[g])
+	var sc := minf(1.0, minf(hold.x / maxf(kg, 1e-6), hold.y / maxf(m3, 1e-9)))
+	for g2: Variant in out:
+		out[g2] = float(out[g2]) * sc
+	return out
+
+
 func _execute_caravan_trade(cv: Dictionary) -> void:
 	var spec: Dictionary = cv["spec"]
 	var serai_stk: Dictionary = (depots["caravanserai"] as Dictionary)["stock"]
-	var imports: Dictionary = spec["in"]
+	var imports := _caravan_load(spec, spec["in"])
 	var sp_kind := str(cv.get("special", ""))
+	var unlanded := 0.0
 	if sp_kind != "":
-		# Gifts of Fealty / Gifts of Esteem: zero-cost tribute/gift imports + silver endowment (strictly closed ledger!)
+		# Gifts of Fealty / Gifts of Esteem: tribute landed at the Caravanserai as far as its containers take it, and silver
 		for g: String in imports.keys():
-			var qty := float(imports[g])
-			serai_stk[g] = float(serai_stk[g]) + qty
-			(ledger["imported"] as Dictionary)[g] = float((ledger["imported"] as Dictionary)[g]) + qty
+			var qty := put("caravanserai", g, float(imports[g]))
+			unlanded += float(imports[g]) - qty
+			_book("imported", g, qty)
 		var silver := float(spec.get("tribute_silver", 0.0))
 		if silver > 0.0:
-			money["treasury"] = float(money["treasury"]) + silver
-			money["revenue"] = float(money["revenue"]) + silver
+			cash_in(silver, "tribute")
 		var donors: Array = spec.get("donors", ["Allied House"])
 		var di := int(cv.get("donor_idx", 0))
 		var donor := str(donors[di % donors.size()])
@@ -732,31 +1125,36 @@ func _execute_caravan_trade(cv: Dictionary) -> void:
 		if ops_wing != null and ops_wing.has_method("ingest_caravan_news"):
 			ops_wing.call("ingest_caravan_news", str(cv["id"]), "%s from %s: %s" % [str(spec["name"]), donor, str(spec.get("news_summary", ""))], str(spec.get("news_region", "oidong")), "high")
 		metrics["caravan_trades"] = int(metrics["caravan_trades"]) + 1
+		metrics["caravan_unlanded_kg"] = float(metrics.get("caravan_unlanded_kg", 0.0)) + unlanded
 		return
 
-	var exports: Array = spec["out"]
-	# Book imports into Caravanserai & ledger["imported"]
+	# the imports: landed as far as the Caravanserai's containers take them, and paid for from the treasury (what does
+	# not land, or cannot be paid for, rides on with the caravan)
 	for g: String in imports.keys():
-		var qty := float(imports[g])
-		serai_stk[g] = float(serai_stk[g]) + qty
-		(ledger["imported"] as Dictionary)[g] = float((ledger["imported"] as Dictionary)[g]) + qty
-		var cost := qty * float(prices[g])
-		money["treasury"] = float(money["treasury"]) - cost
-		money["expense"] = float(money["expense"]) + cost
-	# Book exports out of Caravanserai & ledger["exported"]
-	for eg_v: Variant in exports:
+		var want := minf(float(imports[g]), room_for("caravanserai", g))
+		var afford := float(kmoney.balance(TREASURY)) / KMoney.MINOR / maxf(float(prices[g]), 1e-6)
+		var qty := put("caravanserai", g, minf(want, afford))
+		unlanded += float(imports[g]) - qty
+		_book("imported", g, qty)
+		cash_out(qty * float(prices[g]), "imports")
+	# the exports: what the hold takes once it is unloaded, at most 18 units (or 60% of the stock) of each
+	var hold := caravan_hold(spec)
+	var room_kg := hold.x
+	var room_m3 := hold.y
+	for eg_v: Variant in (spec["out"] as Array):
 		var g := str(eg_v)
 		var avail := float(serai_stk[g])
-		var take := minf(avail * 0.6, 18.0)
-		if take >= 1.0:
-			serai_stk[g] = avail - take
-			(ledger["exported"] as Dictionary)[g] = float((ledger["exported"] as Dictionary)[g]) + take
-			var rev := take * float(prices[g]) * 1.15
-			money["treasury"] = float(money["treasury"]) + rev
-			money["revenue"] = float(money["revenue"]) + rev
+		var tk := minf(minf(avail * 0.6, 18.0 * float(UNIT_KG[g])), minf(room_kg, room_m3 * float(KG_M3[g])))
+		if tk >= float(UNIT_KG[g]):
+			serai_stk[g] = avail - tk
+			room_kg -= tk
+			room_m3 -= tk / float(KG_M3[g])
+			_book("exported", g, tk)
+			cash_in(tk * float(prices[g]) * 1.15, "exports")
 			if g in ["sutras", "chronicles"]:
 				_crate_seq += 1
 				metrics["chapterhouse_crates_sent"] = int(metrics["chapterhouse_crates_sent"]) + 1
+	metrics["caravan_unlanded_kg"] = float(metrics.get("caravan_unlanded_kg", 0.0)) + unlanded
 	if ops_wing != null and ops_wing.has_method("ingest_caravan_news"):
 		ops_wing.call("ingest_caravan_news", str(cv["id"]), "%s docked at Caravanserai with regional road & market news." % str(cv["name"]), "oidong_trade_corridor", "normal")
 	metrics["caravan_trades"] = int(metrics["caravan_trades"]) + 1
@@ -826,6 +1224,10 @@ func get_total_holdings() -> Dictionary:
 		var cg: Dictionary = (ct_v as Dictionary)["cargo"]
 		for g: String in ALL_GOODS:
 			tot[g] = float(tot[g]) + float(cg[g])
+	if carried_fn.is_valid():
+		var pc: Dictionary = carried_fn.call()
+		for g2: Variant in pc:
+			tot[g2] = float(tot.get(g2, 0.0)) + float(pc[g2])
 	return tot
 
 
@@ -845,8 +1247,9 @@ func get_ledger_report() -> Dictionary:
 		var res := absf(cl - expected)
 		max_res = maxf(max_res, res)
 		by_good[g] = {"opening": op, "made": md, "imported": im, "exported": ex, "consumed": co, "closing": cl, "residual": res}
-	var tr_expected := float(money["opening"]) + float(money["revenue"]) - float(money["expense"])
-	var tr_res := absf(float(money["treasury"]) - tr_expected)
+	# the money: the accounts' books close (kmoney.check), and the treasury's mirror matches its account
+	money["treasury"] = float(kmoney.balance(TREASURY)) / KMoney.MINOR
+	var tr_res := float((kmoney.check() as Array).size())
 	metrics["ledger_res"] = max_res
 	metrics["treasury_res"] = tr_res
 	return {"max_residual": max_res, "treasury_residual": tr_res, "treasury": float(money["treasury"]), "by_good": by_good}
@@ -875,3 +1278,99 @@ static func _sample_polyline(pts: Array, u: float) -> Dictionary:
 			return {"pos": a.lerp(b, t), "yaw": atan2(dir.x, dir.z)}
 		acc += seg
 	return {"pos": pts[pts.size() - 1], "yaw": 0.0}
+
+
+# ---------------------------------------------------------------- the player at the market (the trade screen)
+## the market and tea houses as KTrade's shop: its own stock (kg), prices in hundredths of a Talent a kg, what it buys
+## back, its containers' room, the tea houses' till
+func shop_record() -> Dictionary:
+	var stk: Dictionary = (depots["market"] as Dictionary)["stock"]
+	var prices := {}
+	var buys := {}
+	var room := {}
+	var items := {}
+	for g: String in ALL_GOODS:
+		if float(stk.get(g, 0.0)) >= 1.0 or SHOP_BUYS.has(g):
+			var each := maxi(1, int(round(float(prices_kg(g)) * SHOP_MARKUP * KMoney.MINOR)))
+			prices[g] = each
+			if SHOP_BUYS.has(g):
+				buys[g] = maxi(1, int(float(each) * float(SHOP_BUYS[g])))
+				room[g] = floorf(room_for("market", g))
+			items[g] = "longsong_" + g
+	_shop = {"id": "market", "name": str((depots["market"] as Dictionary)["name"]), "keeper": "the market's traders",
+		"till": "till:longsong_tea", "currency": CURRENCY, "stock": stk, "prices": prices, "buys": buys, "room": room, "items": items}
+	if not _shop.has("ledger"):
+		KTrade.open_shop(kmoney, _shop)
+	return _shop
+
+
+func prices_kg(g: String) -> float:
+	return float(prices.get(g, 0.0))
+
+
+func get_player_inv() -> RefCounted:
+	if player_inv == null:
+		player_inv = KInventory.new(PLAYER_STRENGTH)
+	return player_inv
+
+
+## the player's trade, as the books see it: what was bought left the monastery's holdings, what was sold came in
+func book_player_trade(kind: String, good: String, n: int) -> void:
+	if kind == "buy":
+		_book("exported", good, float(n))
+	elif kind == "sell":
+		_book("imported", good, float(n))
+	metrics["player_trades"] = int(metrics.get("player_trades", 0)) + 1
+
+
+## the stores held in their drawn furniture (DRAWN_STORES): each piece's room from its catalog size and FILL; the store
+## moves to its first room (a hall's hand-over there too). `containers`: the exporter's [room, key, variant, x, y, z, ry];
+## `sizes` key -> [[w, h, d] per variant]; `room_pos` room id -> its node (page frame)
+func use_drawn_stores(containers: Array, sizes: Dictionary, room_pos: Dictionary) -> void:
+	var by_room := {}
+	for c_v: Variant in containers:
+		var c: Array = c_v
+		if not by_room.has(str(c[0])):
+			by_room[str(c[0])] = []
+		(by_room[str(c[0])] as Array).append(c)
+	for id: String in DRAWN_STORES:
+		if not depots.has(id):
+			continue
+		var d: Dictionary = depots[id]
+		var kg := 0.0
+		var m3 := 0.0
+		var pieces: Array = []
+		for rid: String in DRAWN_STORES[id]:
+			for c2: Array in (by_room.get(rid, []) as Array):
+				var key := str(c2[1])
+				var dl: Array = sizes.get(key, [])
+				if dl.is_empty():
+					continue
+				var dm: Variant = dl[clampi(int(c2[2]), 0, dl.size() - 1)]
+				if dm == null:
+					dm = dl[0]
+				var fill := 0.0
+				for f: Array in FILL:
+					if key.ends_with(str(f[0])) or key.contains(str(f[0])):
+						fill = float(f[1])
+						break
+				var v := fill * float(dm[0]) * float(dm[1]) * float(dm[2])
+				m3 += v
+				kg += v * BEAR_KG_M3
+				pieces.append([rid, key, v])
+		if pieces.is_empty():
+			continue
+		var h := held(id)
+		if h.x > kg + 1e-6 or h.y > m3 + 1e-6:
+			push_warning("use_drawn_stores: %s holds %.0f kg / %.2f m3, more than its drawn furniture's %.0f / %.2f: kept as counted" % [id, h.x, h.y, kg, m3])
+			continue
+		d["containers"] = pieces
+		d["drawn"] = pieces.size()
+		d["cap_kg"] = kg
+		d["cap_m3"] = m3
+		var first := str((DRAWN_STORES[id] as Array)[0])
+		if room_pos.has(first):
+			d["pos"] = room_pos[first]
+			if str(d.get("kind", "")) == "hall":
+				d["bay"] = room_pos[first]
+	metrics["drawn_stores"] = DRAWN_STORES.size()

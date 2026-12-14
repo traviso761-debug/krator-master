@@ -33,6 +33,7 @@ Read `.agents/skills/godot-worldbuilding/SKILL.md` (and its `references/pitfalls
    - Reuse existing `kits/fauna/models/*.json` meshes first (`0` paid Meshy calls without owner sign-off) and project 3D glossy eyes (`add_gaze_eye`, `rough = 0.04`) orthographically onto outer skull surfaces; keep `Pivot_PlatenBlock` decoupled from bounded front-arc press levers (`press_bar_y`) in `hero_station_rig.gd`, and set `layers = 3` on indoor settlement fixtures.
 
 7. **Embodied Simulation, Vehicles, Flora/Weather & Avatar Invariants**:
+   - Activate `sim-integration` to audit or extend a town's sim against Skywatch's rules (containers, carriers, money, governor, spoilage, trade).
    - Activate `painting-to-3d-world` (`5ad`) and `godot-worldbuilding` (`§19–§20`) for settlement sims, vehicles, flora/weather, and player avatars: **zero placeholder box `MultiMesh` NPCs/carts**, `0` off-bed sleepers, `0.00000` goods/money ledger residual, `Node.duplicate()` template sharing for runtime `GLTFDocument` rigs (`fauna_rigged.glb`), sequential invariant vehicle headway (`>= 4.8 m`, `0` building clips), empty-handed instrument peering, **3rd-person-walk-only** player avatar visibility, coupled 3D bark+foliage + settlement lawn/verge 3D grass + surface snow accumulation, strictly alphabetical `.godot/global_script_class_cache.cfg`, and quoted `'--'` CLI args in PowerShell.
 
 8. **A Biome in the Open World Runs Its Stations' Own Builders** (the owner, 2026-12-08):

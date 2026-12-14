@@ -495,21 +495,6 @@ static func build(form: String) -> Node3D:
 			rod(n, "timber", Vector3(0.75, 0.0, -0.25), Vector3(0.62, 1.2, -0.3), 0.015)
 			box(n, "timber", Vector3(0.77, 0.06, -0.24), Vector3(0.3, 0.05, 0.04))
 			_body(n, Vector3(0.62, 0.45, 0.42))
-		"practice_cot":
-			box(n, "canvas", Vector3(0, 0.46, 0), Vector3(1.9, 0.04, 0.68))
-			for sz: float in [-1.0, 1.0]:
-				box(n, "timber", Vector3(0, 0.47, sz * 0.35), Vector3(2.0, 0.06, 0.05))
-				for sx: float in [-1.0, 1.0]:
-					box(n, "timber", Vector3(sx * 0.9, 0.23, sz * 0.35), Vector3(0.05, 0.46, 0.05))
-			cyl(n, "bedding", Vector3(0.05, 0.62, 0), 0.15, 0.7, Vector3(0, 0, PI * 0.5))
-			ball(n, "canvas", Vector3(0.55, 0.62, 0), 0.11)
-			for sz: float in [-1.0, 1.0]:
-				cyl(n, "canvas", Vector3(-0.62, 0.56, sz * 0.09), 0.065, 0.7, Vector3(0, 0, PI * 0.5))
-				cyl(n, "canvas", Vector3(0.1, 0.56, sz * 0.21), 0.045, 0.55, Vector3(0, 0, PI * 0.5))
-			cyl(n, "canvas_white", Vector3(0.05, 0.62, 0), 0.155, 0.14, Vector3(0, 0, PI * 0.5))
-			for i: int in 3:
-				cyl(n, "canvas_white", Vector3(-0.85 + 0.12 * float(i), 0.52, 0.22), 0.035, 0.06, Vector3(PI * 0.5, 0, 0))
-			_body(n, Vector3(1.0, 0.36, 0.38))
 		"mechanism_bench":
 			box(n, "beam", Vector3(0, 0.84, 0), Vector3(1.4, 0.08, 0.7))
 			for sx: float in [-1.0, 1.0]:

@@ -42,6 +42,12 @@ func setup(scene: Node, hud_node: Node) -> void:
 			"radius": 9.0,
 		})
 		stations.append({
+			"id": "longsong_market",
+			"label": "[E] Trade at the Market & Tea Houses",
+			"pos": mo.call("to_world", Vector3(84.0, -7.5, -88.0)),
+			"radius": 10.0,
+		})
+		stations.append({
 			"id": "debate_court_mandala",
 			"label": "[E] Witness Debate Court / Cataclysm Cham Dance",
 			"pos": mo.call("to_world", Vector3(0.0, 40.38, 51.0)),
@@ -129,6 +135,13 @@ func interact(player_pos: Vector3) -> Dictionary:
 				else:
 					cham.call("set_festival_active", true)
 					msg = "Debate Court: Annual Masked Cham Dance of the Cataclysm summoned!"
+		"longsong_market":
+			var lsim: Variant = host_scene.get("monastery_sim")
+			if lsim != null and bool(lsim.call("trader_at_market")):
+				host_scene.call("open_longsong_trade")
+				msg = ""
+			else:
+				msg = "The market's traders are not at their stalls: come back in the trading hours."
 		"shingkha_lodge":
 			var ops4: Variant = host_scene.get("monastery_ops")
 			var os4: Dictionary = ops4.get("metrics") if ops4 != null and ops4.get("metrics") is Dictionary else {}

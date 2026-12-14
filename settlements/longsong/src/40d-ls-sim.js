@@ -223,9 +223,9 @@ const LSS=(function(){const P=LS,O={inited:false,problems:[],places:0,CELL:4};
  // ---------------------------------------------------------------- 4. the records
  O.HOME={monk:'cells',novice:'cells',elder:'cells',operative:'cells',master:'cells',keeper:'cells',warden:'barracks',
   servant:'lay-houses',scholar:'lay-houses',artisan:'lay-houses',trader:'lay-houses',caravan:'caravanserai',pilgrim:'hostel',festgoer:'away'};
- O.world=function(){const acts=new Set(),F=P.FESTIVAL,NV=F.cycle;for(const Pn of P.PEOPLE){Pn.schedule.forEach(a=>acts.add(a));for(let v=0;v<NV;v++)festOf(Pn,v).forEach(a=>acts.add(a));}
+ O.world=function(){const acts=new Set(),F=P.FESTIVAL,NV=F.cycle;for(const Pn of P.PEOPLE){Pn.schedule.forEach(a=>acts.add(a));(Pn.week||[]).forEach(d=>d.forEach(a=>acts.add(a)));for(let v=0;v<NV;v++)festOf(Pn,v).forEach(a=>acts.add(a));}
   const ORG={'The Order of Historians':'order','Oidong':'town','Xanadu Sultanate':'pilgrims'};
-  return {activities:[...acts].sort().map(id=>({id,indoor:/^(SLEEP|EAT|STUDY_IN|READ_IN|WORK|REST|REST_W|REST_C|LODGE|TEA|PRAY|AWAY)$/.test(id)})),
+  return {activities:[...acts].sort().map(id=>({id,indoor:/^(SLEEP|EAT|STUDY_IN|STUDY_CELL|READ_IN|WORK|REST|REST_W|REST_C|LODGE|TEA|PRAY|AWAY)$/.test(id)})),
    factions:[{id:'historians',name:'The Order of Historians'},{id:'oidong',name:'The people of the Oidong Valley'},{id:'xanadu',name:'The Xanadu Sultanate'}],
    orgs:[{id:'order',faction:'historians',name:'The Order at Longsong'},{id:'town',faction:'oidong',name:'The town in the ward'},
     {id:'pilgrims',faction:'xanadu',name:'Pilgrims',resident:false},{id:'caravans',faction:'xanadu',name:'A caravan from Xanadu',resident:false}],
@@ -233,9 +233,10 @@ const LSS=(function(){const P=LS,O={inited:false,problems:[],places:0,CELL:4};
    // day's schedule, and on each festival day that week's programme ('fest0' ..), or the day's for one of the valley who
    // stays away that week (its actor's alias)
    roles:[...new Set(P.PEOPLE.map(O.roleOf))].map(id=>{const Pn=P.PEOPLE.find(q=>O.roleOf(q)===id),R=P.ROLES.find(q=>q.role===Pn.role),F=P.FESTIVAL;
-    return {id,org:R.role==='caravan'?'caravans':ORG[R.faction],name:R.sub,scheds:Object.assign({day:Pn.schedule},...Array.from({length:NV},(u,v)=>({['fest'+v]:festOf(Pn,v)}))),
-     week:Array.from({length:F.week*NV},(u,d)=>d%F.week===F.day?'fest'+Math.floor(d/F.week):'day'),speed:R.role==='pilgrim'||R.role==='festgoer'?.95:R.role==='operative'?1.3:1.1,
-     prefers:{SLEEP:{pin:'home'},REST:{pin:'home'},REST_W:{pin:'home'},REST_C:{pin:'home'},LODGE:{pin:'home'},AWAY:{pin:'home'}}};})};};
+    return {id,org:R.role==='caravan'?'caravans':ORG[R.faction],name:R.sub,scheds:Object.assign({day:Pn.schedule},...(Pn.week||[]).map((d,w)=>({['w'+w]:d})),...Array.from({length:NV},(u,v)=>({['fest'+v]:festOf(Pn,v)}))),
+     // (a working day its weekday's schedule, P.WEEK_SCHEDULES: one hall a day, the halls round the week)
+     week:Array.from({length:F.week*NV},(u,d)=>d%F.week===F.day?'fest'+Math.floor(d/F.week):Pn.week?'w'+(d%F.week<F.day?d%F.week:d%F.week-1):'day'),speed:R.role==='pilgrim'||R.role==='festgoer'?.95:R.role==='operative'?1.3:1.1,
+     prefers:{STUDY_CELL:{pin:'home'},SLEEP:{pin:'home'},REST:{pin:'home'},REST_W:{pin:'home'},REST_C:{pin:'home'},LODGE:{pin:'home'},AWAY:{pin:'home'}}};})};};
  O.roleOf=Pn=>Pn.role+'.'+(Pn.variant||0)+(Pn.cham?'.cham':'');
  // a person's festival schedule under programme v (the plan's variants of its role's)
  function festOf(Pn,v){return P.festVariant(Pn.fest||Pn.schedule,v,Pn.cham?'cham':Pn.role);}

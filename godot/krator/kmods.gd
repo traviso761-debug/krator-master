@@ -12,7 +12,9 @@ extends RefCounted
 ## ids on the body) included; a people's own body parts do not. Its bonus: KProgress.effective.
 ##   KMods.fee_next(m)                              the fee of the next mod this body would take
 ##   KMods.install(m, "mod_cy_eyes", fitter, purse) -> {ok, why, fee}   fitter {at: "cyber_clinic", skill: 55}
-##   KMods.remove(m, "mod_cy_eyes", fitter, purse)  -> {ok, why, fee}   purse {units: 1000} (no currency yet)
+##   KMods.remove(m, "mod_cy_eyes", fitter, purse)  -> {ok, why, fee}   purse {units: 1000}, or an account:
+##                                                  {money: <KMoney>, account: "player", to: "till:clinic"} (the fee in
+##                                                  Talents, paid from the account's own currency through the changers)
 ##   KMods.visible_looks(m)                         the looks the figure draws (meshes owed by the character-modelling side)
 
 const KProgress := preload("res://krator/kprogress.gd")
@@ -79,10 +81,29 @@ static func can_fit(md: Dictionary, fitter: Dictionary) -> Dictionary:
 
 
 static func _pay(purse: Dictionary, fee: float) -> bool:
+	if purse.get("money") is RefCounted:
+		return _pay_account(purse, fee)
 	if float(purse.get("units", 0.0)) + 1e-6 < fee:
 		return false
 	purse["units"] = float(purse.get("units", 0.0)) - fee
 	return true
+
+
+## the fee (Talents) from a KMoney account (krator/items/kmoney.gd) to the fitter's, or out of the world when none is
+## named; all of it or nothing
+static func _pay_account(purse: Dictionary, fee: float) -> bool:
+	var km: RefCounted = purse["money"]
+	var from: String = str(purse.get("account", ""))
+	if not km.call("has", from):
+		return false
+	var cur: String = str((km.call("acct", from) as Dictionary)["currency"])
+	var need: int = int(km.call("cost_in", int(roundf(fee * 100.0)), "talent", cur))
+	if int(km.call("balance", from)) < need:
+		return false
+	var to: String = str(purse.get("to", ""))
+	if to != "" and km.call("has", to):
+		return int(km.call("exchange", from, to, need, "a mod's fee")) > 0
+	return int(km.call("burn", from, need, "a mod's fee", true)) == need
 
 
 static func install(m: Object, id: String, fitter: Dictionary, purse: Dictionary) -> Dictionary:

@@ -98,6 +98,10 @@ static func catalog_keys() -> Array:
 		for row: Array in PUBLIC_ROOMS[k]:
 			ks[row[0]] = true
 	ks[BUNK] = true
+	var eg: GDScript = load("res://esper/es_goods.gd")   # (loaded, not preloaded: es_goods.gd preloads this script)
+	for sp: Variant in (eg.get_script_constant_map()["STORE_PIECES"] as Dictionary).values():
+		ks[str((sp as Array)[0])] = true
+	ks[str(eg.get_script_constant_map()["FIELD_PIECE"])] = true
 	var out: Array = ks.keys()
 	out.sort()
 	return out
@@ -366,6 +370,14 @@ func build(parent: Node3D, town: RefCounted, sim: Node) -> void:
 				var L3: Dictionary = p["lot"]
 				records.append({"key": BUNK, "x": (b["pos"] as Vector2).x, "z": (b["pos"] as Vector2).y, "y": float(L3["y"]) + float(b.get("y_local", 0.0)), "ry": float(b["ry"])})
 				stats["bunks"] += 1
+		# the store furniture the sim's capacities are counted on (es_goods.gd): the sacks, jars, bins and hay racks laid along
+		# the stores', shops' and works' walls, and the sacks at each field's middle
+		for pid2: String in places.keys():
+			for c_v: Variant in ((places[pid2] as Dictionary).get("containers", []) as Array):
+				var cr: Dictionary = c_v
+				if bool(cr.get("draw", false)):
+					records.append({"key": str(cr["key"]), "x": float(cr["x"]), "z": float(cr["z"]), "y": float(cr["y"]), "ry": float(cr["ry"])})
+					stats["stores"] = int(stats.get("stores", 0)) + 1
 	# the pieces: only these prepared from the 450-piece pack
 	# Esper's own subset pack (tools/vehicles_pack.py --export-glb catalog-props --only <its 17 keys> --out
 	# godot/data/esper/props: 1.2 MB against 30), the full pack as the fallback

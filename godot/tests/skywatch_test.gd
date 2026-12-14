@@ -28,6 +28,9 @@ var _done: bool = false
 var _sw: Node3D = null
 
 
+const KProgressRef := preload("res://krator/kprogress.gd")
+
+
 func ok(name_s: String, pass_b: bool, detail_s: String = "") -> void:
 	if not pass_b:
 		fails += 1
@@ -866,6 +869,33 @@ func _check_village_sim_layer_and_embodiment() -> void:
 			meals_cnt, cooked_cnt, drinks_cnt, errands_cnt, prod_tot, cart_deliv, caravan_tr, mean_hap
 		])
 
+	# WORK SKILLS on the job (KProgress.WORK_SKILLS): a works practises its trade, its workers' skill there rises with the
+	# hours and sets their pace; a works with no trade (the astronomers' almanacs) teaches none
+	var ws_cits: Array = sim_n.get("citizens") as Array
+	var farm_hand := {}
+	var reckoner := {}
+	for wc_v: Variant in ws_cits:
+		var wc: Dictionary = wc_v
+		var wtr := str(sim_n.call("trade_of", str(wc.get("work_id", ""))))
+		if farm_hand.is_empty() and wtr == "harvesting" and (wc.get("work_sk", {}) as Dictionary).has("harvesting"):
+			farm_hand = wc
+		if reckoner.is_empty() and str(wc.get("work_id", "")) != "" and wtr == "" and float(wc.get("worked_h", 0.0)) > 1.0:
+			reckoner = wc
+	var fh_sk := float((farm_hand.get("work_sk", {}) as Dictionary).get("harvesting", 0.0))
+	# (true to life: a day's work moves the whole town's skill by a few points, not hundreds)
+	var town_gain := float(met.get("work_skill_gain", 0.0))
+	ok("Work skills: a field hand's harvesting rises with his shifts and sets his pace; the trades map to KProgress.WORK_SKILLS",
+		not farm_hand.is_empty() and fh_sk > 20.0 and town_gain > 0.0 and town_gain < 20.0
+			and str(sim_n.call("trade_of", "sw_field_e5")) == "harvesting" and str(sim_n.call("trade_of", "sw_optics_smithy")) == "smithing"
+			and KProgressRef.WORK_SKILLS.has("harvesting") and KProgressRef.WORK_SKILLS.has("cooking") and KProgressRef.WORK_SKILLS.has("smithing"),
+		"field hand harvesting %.2f, town's gain %.3f, plot %s, lens-smiths %s" % [fh_sk, float(met.get("work_skill_gain", 0.0)),
+			str(sim_n.call("trade_of", "sw_field_e5")), str(sim_n.call("trade_of", "sw_optics_smithy"))])
+	# NEG: a reckoner of almanacs learns no work skill at his post, and a field hand no cooking
+	ok("Work skills NEG: no trade at an almanac works, no skill learnt off one's trade",
+		not reckoner.is_empty() and (reckoner.get("work_sk", {}) as Dictionary).is_empty()
+			and not (farm_hand.get("work_sk", {}) as Dictionary).has("cooking"),
+		"reckoner %s work_sk %s" % [str(reckoner.get("role", "?")), str(reckoner.get("work_sk", {}))])
+
 	var act_out: int = int(met.get("active_outdoor", 0))
 	var emb_rig: int = int(met.get("embodied_rigged", 0))
 	var emb_mmi: int = int(met.get("embodied_multimesh", 0))
@@ -1002,9 +1032,9 @@ func _check_village_sim_layer_and_embodiment() -> void:
 	ok("1:1 Physical 3D Props (42/42 goods, coins & tools), Mass/Volume/Density Storage Budgets (0 overflows) & Hidden-Until-Opened Containers",
 		all_rep_cnt == 42 and phys_metrics_ok and st_list.size() >= 75 and closed_hidden_cnt >= 35 and open_shown_cnt >= 12
 		and inspect_revealed and int(s_budget_rep.get("overflow_places", 99)) == 0 and float(s_budget_rep.get("mesa_basement_cap_m3", 0.0)) > 80.0,
-		"props=%d/42 containers=%d closed_hidden=%d open_shown=%d inspect_reveal=%s overflows=%d mesa_cap=%.1fm3" % [
+		"props=%d/42 containers=%d closed_hidden=%d open_shown=%d inspect_reveal=%s overflows=%d %s mesa_cap=%.1fm3" % [
 			all_rep_cnt, st_list.size(), closed_hidden_cnt, open_shown_cnt, str(inspect_revealed),
-			int(s_budget_rep.get("overflow_places", -1)), float(s_budget_rep.get("mesa_basement_cap_m3", 0.0))
+			int(s_budget_rep.get("overflow_places", -1)), str(s_budget_rep.get("overflow_ids", [])), float(s_budget_rep.get("mesa_basement_cap_m3", 0.0))
 		])
 
 	# Verify Royal Subsidy + Precision Guild + Northern Frontier Convoys, Porter Hauls, Zero-Residual Ledger & Non-Self-Sufficiency!

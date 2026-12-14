@@ -8,6 +8,7 @@ extends RefCounted
 ## 6. Smooth Ramp-Collided Spiral Stairways, Clean Carved Waterfall Spillways & 7 Aligned Helical Observation-Minarets.
 
 const SkywatchInteriors := preload("res://skywatch/sw_interiors.gd")
+const SkywatchBeds := preload("res://skywatch/sw_beds.gd")
 const KratorVehiclesLoaderScript := preload("res://krator/vehicles_loader.gd")
 const KratorHeroStationRigScript := preload("res://krator/hero_station_rig.gd")
 
@@ -459,8 +460,10 @@ func _build_hillside_live_work_terraces(root: Node3D, _people_root: Node3D, plac
 	interiors.build_refectory_trestle_table(lodge, Vector3(-3.4, 0.14, 1.6), 0.0, 2.6, 1.10)
 	interiors.build_teak_almirah(lodge, Vector3(-7.5, 0.14, -0.3), PI * 0.5)
 	interiors.build_teak_almirah(lodge, Vector3(7.5, 0.14, -0.3), -PI * 0.5)
-	interiors.build_brass_chandelier(lodge, Vector3(-3.8, h1 - 0.55, 0.2), 2.3, 0.68, interior_lights, 1.70, true)
-	interiors.build_brass_chandelier(lodge, Vector3(3.8, h1 - 0.55, 0.2), 2.3, 0.68, interior_lights, 1.60, false)
+	interiors.build_brass_chandelier(lodge, Vector3(-3.8, h1 - 0.55, 0.6), 2.3, 0.68, interior_lights, 1.70, true)
+	interiors.build_brass_chandelier(lodge, Vector3(3.8, h1 - 0.55, 0.6), 2.3, 0.68, interior_lights, 1.60, false)
+	# the factors' and porters' sleeping loft over the back half (the almirah stands under its stair's top)
+	_build_sleeping_loft(lodge, "lodge", "robe_saffron", "robe_crimson")
 
 	# --- TIER II (`y = +19.12 m`): `sw_hillside_artisan_ateliers` (Giḷāsu-Śilpi Hōḷ — Opticians' & Ephemeris Artisans' Live/Work Terrace) ---
 	var y2: float = 19.12
@@ -528,9 +531,10 @@ func _build_hillside_live_work_terraces(root: Node3D, _people_root: Node3D, plac
 	interiors.build_sunray_table(atel, Vector3(-4.2, 0.14, 1.7))
 	interiors.build_scholar_reading_table(atel, Vector3(4.2, 0.14, 1.7), 0.0, 2.4, 1.15, 1)
 	interiors.build_longsong_bookcase(atel, Vector3(-7.45, 0.14, 1.8), PI * 0.5, 3.1, 3.35, 0.52, false, 0.0, true)
-	interiors.build_teak_almirah(atel, Vector3(7.45, 0.14, 1.8), -PI * 0.5)
-	interiors.build_brass_chandelier(atel, Vector3(-4.0, h2 - 0.52, 0.3), 2.2, 0.65, interior_lights, 1.75, true)
-	interiors.build_brass_chandelier(atel, Vector3(4.0, h2 - 0.52, 0.3), 2.2, 0.65, interior_lights, 1.65, false)
+	interiors.build_teak_almirah(atel, Vector3(7.45, 0.14, -1.6), -PI * 0.5)
+	interiors.build_brass_chandelier(atel, Vector3(-4.0, h2 - 0.52, 0.7), 2.2, 0.65, interior_lights, 1.75, true)
+	interiors.build_brass_chandelier(atel, Vector3(4.0, h2 - 0.52, 0.7), 2.2, 0.65, interior_lights, 1.65, false)
+	_build_sleeping_loft(atel, "atelier", "robe_indigo", "silk_rose")
 
 	# --- CONTINUOUS ZIGZAG HILLSIDE MARBLE STAIRWAYS (`+4.52 m Forecourt -> +11.52 m Terrace I -> +19.12 m Terrace II -> +28.03 m Mesa`) ---
 	var hs_grp := Node3D.new()
@@ -604,7 +608,8 @@ func _build_hillside_live_work_terraces(root: Node3D, _people_root: Node3D, plac
 	interiors.build_scholar_reading_table(elodge, Vector3(3.4, 0.14, 1.6), 0.0, 2.4, 1.15, 1)
 	interiors.build_palm_almanac_shelf(elodge, Vector3(-7.5, 0.14, -0.3), PI * 0.5)
 	interiors.build_palm_almanac_shelf(elodge, Vector3(7.5, 0.14, -0.3), -PI * 0.5)
-	interiors.build_brass_chandelier(elodge, Vector3(0.0, h1 - 0.55, 0.2), 2.4, 0.68, interior_lights, 1.70, true)
+	interiors.build_brass_chandelier(elodge, Vector3(0.0, h1 - 0.55, 0.6), 2.4, 0.68, interior_lights, 1.70, true)
+	_build_sleeping_loft(elodge, "lodge", "robe_indigo", "robe_saffron")
 
 	# Ground-Level Vaulted Royal Almanac Print Shop (`y = +4.52 m`, beneath `sw_east_scribe_terrace` `11.08 m` slab!)
 	_build_terrace_ground_print_shop(root, Vector3(21.2, 4.52, 76.2))
@@ -660,8 +665,9 @@ func _build_hillside_live_work_terraces(root: Node3D, _people_root: Node3D, plac
 	interiors.build_scholar_reading_table(eatel, Vector3(-4.0, 0.14, 1.7), 0.0, 2.4, 1.15, 0)
 	interiors.build_scholar_reading_table(eatel, Vector3(4.0, 0.14, 1.7), 0.0, 2.4, 1.15, 1)
 	interiors.build_teak_almirah(eatel, Vector3(-7.45, 0.14, 1.8), PI * 0.5)
-	interiors.build_palm_almanac_shelf(eatel, Vector3(7.45, 0.14, 1.8), -PI * 0.5)
-	interiors.build_brass_chandelier(eatel, Vector3(0.0, h2 - 0.52, 0.3), 2.3, 0.65, interior_lights, 1.75, true)
+	interiors.build_palm_almanac_shelf(eatel, Vector3(7.45, 0.14, -1.6), -PI * 0.5)
+	interiors.build_brass_chandelier(eatel, Vector3(0.0, h2 - 0.52, 0.7), 2.3, 0.65, interior_lights, 1.75, true)
+	_build_sleeping_loft(eatel, "atelier", "robe_saffron", "robe_crimson")
 
 	var ehs_grp := Node3D.new()
 	ehs_grp.name = "EastHillsideTerraceStairs"
@@ -743,6 +749,96 @@ func _build_tier1_residences_and_piazza(root: Node3D, people_root: Node3D, placa
 	_build_spinning_wind_astrolabe(grp, Vector3(-26.0, 0.05, 44.0), -PI * 0.18, 5.0)
 
 
+## a hall's sleeping loft (`sw_beds.gd`): a timber deck across its back half on a front beam and columns, left open
+## round the hearth's chimney breast, a rail along its edge, a stair along the right-hand wall, and the bunks. `parent`
+## is the hall's own frame (+Z toward its portal)
+func _build_sleeping_loft(parent: Node3D, kind: String, quilt_lo: String, quilt_hi: String) -> void:
+	var L: Dictionary = SkywatchBeds.LOFTS[kind]
+	var ix: float = float(L["in_x"])
+	var bz: float = float(L["back_z"])
+	var fz: float = float(L["front_z"])
+	var top: float = float(L["top"])
+	var fl: float = float(L["floor"])
+	var dt: float = SkywatchBeds.DECK_T
+	var nx: float = SkywatchBeds.NOTCH_X
+	var sx0: float = float(L["stair_x0"])
+	var s_top_z: float = float(L["stair_top_z"])
+	var s_foot_z: float = float(L["stair_foot_z"])
+	var well: bool = str(L["stair"]) == "well"
+	var lf := Node3D.new()
+	lf.name = "SleepingLoft"
+	parent.add_child(lf)
+	var dy: float = top - dt * 0.5
+	# the deck, in pieces: the left wing, the middle in front of the chimney breast, the right wing (round the well)
+	_add_box(lf, Vector3((-ix - nx) * 0.5, dy, (bz + fz) * 0.5), Vector3(ix - nx, dt, fz - bz), "wood_floor", true)
+	_add_box(lf, Vector3(0.0, dy, (bz + 0.62 + fz) * 0.5), Vector3(nx * 2.0, dt, fz - bz - 0.62), "wood_floor", true)
+	if well:
+		_add_box(lf, Vector3((nx + sx0) * 0.5, dy, (bz + fz) * 0.5), Vector3(sx0 - nx, dt, fz - bz), "wood_floor", true)
+		_add_box(lf, Vector3((sx0 + ix) * 0.5, dy, (bz + s_top_z) * 0.5), Vector3(ix - sx0, dt, s_top_z - bz), "wood_floor", true)
+	else:
+		_add_box(lf, Vector3((nx + ix) * 0.5, dy, (bz + fz) * 0.5), Vector3(ix - nx, dt, fz - bz), "wood_floor", true)
+	# the front beam, the ledgers on the walls, and the columns down to the floor
+	var beam_y: float = top - dt - 0.16
+	_add_box(lf, Vector3(0.0, beam_y, fz - 0.12), Vector3(ix * 2.0, 0.32, 0.24), "timber_dark", true)
+	_add_box(lf, Vector3(0.0, beam_y, bz + 0.08), Vector3(ix * 2.0, 0.32, 0.16), "timber_dark", false)
+	for wx: float in [-ix + 0.08, ix - 0.08]:
+		_add_box(lf, Vector3(wx, beam_y, (bz + fz) * 0.5), Vector3(0.16, 0.32, fz - bz), "timber_dark", false)
+	var col_h: float = top - dt - 0.32 - fl
+	var cols: Array = [-7.2, -3.2, 0.0, 3.2, 7.2] if kind == "residence" else [-6.0, -2.0, 2.0, 6.0]
+	for cx: float in cols:
+		_add_box(lf, Vector3(cx, fl + col_h * 0.5, fz - 0.12), Vector3(0.22, col_h, 0.22), "timber_teak", true)
+		_add_box(lf, Vector3(cx, top - dt - 0.40, fz - 0.12), Vector3(0.62, 0.14, 0.30), "timber_warm", false)
+	# the rail along the deck's edge (and round the well), open where the stair lands
+	var rail_end: float = sx0 - 0.05
+	_build_loft_rail(lf, Vector3(-ix, top, fz - 0.04), Vector3(rail_end, top, fz - 0.04))
+	if well:
+		_build_loft_rail(lf, Vector3(sx0 - 0.04, top, fz), Vector3(sx0 - 0.04, top, s_top_z))
+	# the stair along the right-hand wall: open timber treads on two stringers, a smooth ramp to walk on, a handrail
+	var sw: float = ix - sx0
+	var scx: float = (sx0 + ix) * 0.5
+	var rise: float = top - fl
+	var n_st: int = int(roundf(rise / 0.18))
+	for i: int in range(n_st):
+		var t_i: float = (float(i) + 0.5) / float(n_st)
+		var ty: float = fl + rise * float(i + 1) / float(n_st) - 0.03
+		var tz: float = lerpf(s_foot_z, s_top_z, t_i)
+		_add_box(lf, Vector3(scx, ty, tz), Vector3(sw - 0.06, 0.06, absf(s_top_z - s_foot_z) / float(n_st) + 0.04), "timber_warm", false)
+	_add_walk_ramp(lf, Vector3(scx, fl, s_foot_z), Vector3(scx, top, s_top_z), sw - 0.06, "timber_warm", false)
+	for strx: float in [sx0 + 0.03, ix - 0.03]:
+		_add_slant_bar(lf, Vector3(strx, fl + 0.05, s_foot_z), Vector3(strx, top - 0.05, s_top_z), 0.06, 0.26, "timber_dark")
+	_add_slant_bar(lf, Vector3(sx0 - 0.02, fl + 0.95, s_foot_z), Vector3(sx0 - 0.02, top + 0.95, s_top_z), 0.06, 0.07, "timber_dark")
+	for k: int in range(0, n_st + 1, 4):
+		var u: float = float(k) / float(n_st)
+		var py: float = fl + rise * u
+		_add_box(lf, Vector3(sx0 - 0.02, py + 0.47, lerpf(s_foot_z, s_top_z, u)), Vector3(0.05, 0.94, 0.05), "timber_teak", false)
+	# the bunks
+	for b: Array in SkywatchBeds.bunks(kind):
+		interiors.build_charpoy_bunk(lf, Vector3(float(b[0]), top, float(b[1])), float(b[2]), quilt_lo, quilt_hi)
+
+
+## a loft's balustrade between two points on its deck: posts, a mid rail and a hand rail (each a collider)
+func _build_loft_rail(parent: Node3D, a: Vector3, b: Vector3) -> void:
+	var span: float = a.distance_to(b)
+	if span < 0.1:
+		return
+	var along_x: bool = absf(b.x - a.x) > absf(b.z - a.z)
+	var mid: Vector3 = (a + b) * 0.5
+	var sz_h := Vector3(span, 0.08, 0.08) if along_x else Vector3(0.08, 0.08, span)
+	_add_box(parent, mid + Vector3(0.0, 1.0, 0.0), sz_h, "timber_dark", true)
+	_add_box(parent, mid + Vector3(0.0, 0.5, 0.0), sz_h * Vector3(1.0, 0.6, 0.6) if along_x else sz_h * Vector3(0.6, 0.6, 1.0), "timber_warm", true)
+	var n_p: int = maxi(1, int(ceilf(span / 1.2)))
+	for i: int in range(n_p + 1):
+		_add_box(parent, a.lerp(b, float(i) / float(n_p)) + Vector3(0.0, 0.52, 0.0), Vector3(0.07, 1.04, 0.07), "timber_teak", true)
+
+
+## a straight bar between two points (a stringer or a handrail): its width across, its depth below the line
+func _add_slant_bar(parent: Node3D, p0: Vector3, p1: Vector3, w: float, h: float, mat_key: String) -> MeshInstance3D:
+	var d: Vector3 = p1 - p0
+	var mi := _add_box(parent, (p0 + p1) * 0.5, Vector3(w, h, d.length()), mat_key, false)
+	mi.basis = Basis.looking_at(d.normalized(), Vector3.UP)
+	return mi
+
+
 func _build_walkable_residence_wing(
 	root: Node3D,
 	people_root: Node3D,
@@ -814,15 +910,17 @@ func _build_walkable_residence_wing(
 		interiors.build_scholar_reading_table(grp, Vector3(-5.2, 0.18, 1.9), 0.0, 2.8, 1.25, 0)
 		interiors.build_scholar_reading_table(grp, Vector3(5.2, 0.18, 1.9), 0.0, 2.8, 1.25, 1)
 		interiors.build_palm_almanac_shelf(grp, Vector3(-8.0, 0.18, 3.8), PI * 0.5)
-		interiors.build_takht_divan(grp, Vector3(7.4, 0.18, 3.6), -PI * 0.5)
+		interiors.build_takht_divan(grp, Vector3(6.6, 0.18, 3.6), -PI * 0.5)
 	else:
 		interiors.build_refectory_trestle_table(grp, Vector3(-5.1, 0.18, 1.8), 0.0, 3.6, 1.20)
 		interiors.build_refectory_trestle_table(grp, Vector3(5.1, 0.18, 1.8), 0.0, 3.6, 1.20)
 		interiors.build_water_jars_stand(grp, Vector3(-7.8, 0.18, 3.9), PI * 0.5)
-		interiors.build_takht_divan(grp, Vector3(7.4, 0.18, 3.6), -PI * 0.5)
+		interiors.build_takht_divan(grp, Vector3(6.6, 0.18, 3.6), -PI * 0.5)
+	# the upper storey's dormitory: a loft of bunks over the back half, its stair rising through a well by the right wall
+	_build_sleeping_loft(grp, "residence", "robe_indigo" if is_scholar else "robe_saffron", "silk_rose" if is_scholar else "robe_crimson")
 
-	interiors.build_brass_chandelier(grp, Vector3(-4.2, 8.55, 0.2), 2.45, 0.72, interior_lights, 1.75, true)
-	interiors.build_brass_chandelier(grp, Vector3(4.2, 8.55, 0.2), 2.45, 0.72, interior_lights, 1.65, false)
+	interiors.build_brass_chandelier(grp, Vector3(-4.2, 8.55, 3.4), 2.45, 0.72, interior_lights, 1.75, true)
+	interiors.build_brass_chandelier(grp, Vector3(4.2, 8.55, 3.4), 2.45, 0.72, interior_lights, 1.65, false)
 
 	_spawn_priest_figure(people_root, pos + Basis(Vector3.UP, portal_yaw) * Vector3(-2.6, 0.18, -1.2), portal_yaw, "robe_indigo" if is_scholar else "robe_ivory", is_scholar)
 	_spawn_priest_figure(people_root, pos + Basis(Vector3.UP, portal_yaw) * Vector3(2.8, 0.18, 0.8), portal_yaw + PI, "robe_saffron", false)

@@ -22,8 +22,11 @@ const KPARAMS_PATH := "res://krator/sim/kparams.gd"
 static var _reader: Variant = null
 static var _tried := false
 
-## a game day in 60 real minutes (48 until 2026-12-09, the owner's 1:20 ground; was a game minute a real second, a day in 24 h)
-static var DAY_REAL_MIN: float = float(read("clock.day_real_min", 60.0))
+## a game day in 72 real minutes (the owner, 2026-12-13, with the towns' walk; 60 from 2026-12-09, 48 before; was a game
+## minute a real second, a day in 24 h)
+static var DAY_REAL_MIN: float = float(read("clock.day_real_min", 72.0))
+## a town's people walk (citizens, porters, field hands): the drawn speed and the sim's, at 1x (the owner, 2026-12-12/13)
+static var TOWN_WALK_MPS: float = float(read("town.walk_ms", 1.43))
 ## pause / 1x / 2x / 5x
 static var LEVELS: Array = _floats(read("clock.steps", [0.0, 1.0, 2.0, 5.0]))
 ## the overland run: speed = base x (1 + athletics_span x (athletics - 50) / 50) x (1 - load_k x burden), kept within
@@ -67,6 +70,12 @@ static func _floats(a: Array) -> Array:
 	for v: Variant in a:
 		out.append(float(v))
 	return out
+
+
+## metres a town's walker covers in a game minute at the drawn pace (4.29 at a 72-minute day): the unit a town sim counts its
+## walks in, so at 1x nobody zooms
+static func town_m_per_min() -> float:
+	return TOWN_WALK_MPS / game_min_per_s()
 
 
 ## game minutes a world second

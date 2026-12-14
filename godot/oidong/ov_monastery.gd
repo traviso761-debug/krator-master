@@ -22,6 +22,7 @@ extends RefCounted
 const KInteriorsLight := preload("res://krator/kinteriors_light.gd")
 const MonasteryProps := preload("res://oidong/ov_monastery_props.gd")
 const MonasteryVault := preload("res://oidong/ov_monastery_vault.gd")
+const MonasteryRamps := preload("res://oidong/ov_monastery_ramps.gd")
 const KitPiece := preload("res://oidong/ov_kit_piece.gd")
 var _snap_frames := 0
 const LAMP_POOL_SIZE := 16
@@ -90,6 +91,7 @@ func build(parent: Node3D, meta: Dictionary) -> bool:
 	stats["props"] = props.call("build", node)
 	vault = MonasteryVault.new()
 	stats["vault"] = vault.call("build", node)
+	stats["ramps"] = MonasteryRamps.new().build(node)
 	var items := node.get_node_or_null("Items")
 	stats["items"] = items.get_child_count() if items != null else 0
 	stats["rooms"] = (imeta.get("rooms", []) as Array).size()

@@ -390,6 +390,35 @@ P.SCHEDULES={
  caravan:S({0:'REST_C',7:'TRADE',12:'TEA',13:'TRADE',18:'TEA',20:'REST_C'}),
  pilgrim:S({0:'LODGE',6:'KORA',9:'PILGRIM',11:'KORA',13:'PILGRIM',15:'WALK',17:'KORA',19:'LODGE'}),
  festgoer:S({0:'AWAY'})};
+// THE WEEK'S SCHEDULES (the owner, 2026-12-13: "fewer hall changes; they can visit different halls on different days of
+// the week"). At the drawn walking pace a change of hall is half an hour to an hour and a half by the stairs, so each
+// working day (SIM.weekday 0..5; the seventh is the festival's) keeps a person to one hall or work beside its meals, and the
+// halls come round over the week: a variant v on weekday w takes its role's ROTA[(w + v) % ROTA.length], so on any day the
+// variants fill different halls. A monastic eats twice, at dawn and at noon (the house keeps the fast after noon), and
+// learns his texts in his cell in the afternoon (STUDY_CELL); the lay eat at the tea houses morning and evening.
+// P.WEEK_SCHEDULES[role] is [variant][weekday] -> 24 hours; P.SCHEDULES stays the day's shape the page shows.
+// (a library day's afternoon in the open Debate Court, not the cell: from some cells the refectory and the library are
+// reached indoors all the way, and the house is seen out of doors once a day; the roof terrace holds 150, the court 400)
+// The refectory seats 273: the house eats in three sittings, a variant's an hour after the one before (o 0..2).
+const MONASTIC_DAY=(k,o)=>{o=o||0;return k==='STUDY_IN'?S({0:'SLEEP',[5+o]:'EAT',[6+o]:k,[12+o]:'EAT',[13+o]:'DEBATE',[20+o]:'SLEEP'}):
+ S({0:'SLEEP',[5+o]:'EAT',[6+o]:k,[12+o]:'EAT',[13+o]:'STUDY_CELL',21:'SLEEP'});};
+const WEEK=(rota,nv,day)=>Array.from({length:nv},(u,v)=>Array.from({length:6},(u2,w)=>day(rota[(w+v)%rota.length],v,w)));
+P.WEEK_SCHEDULES={
+ monk:WEEK(['PRAY','DEBATE','STUDY_IN'],3,(k,v)=>MONASTIC_DAY(k,v)),
+ // the novices: a day in the fields in four (the gardens and the orchard), its noon meal at the ward's mess
+ novice:WEEK(['PRAY','DEBATE','STUDY_IN','FARM'],3,(k,v)=>k==='FARM'?S({0:'SLEEP',[5+v]:'EAT',[6+v]:'FARM',[12+v]:'EAT',[13+v]:'FARM',[17+v]:'STUDY_CELL',21:'SLEEP'}):MONASTIC_DAY(k,v)),
+ elder:WEEK(['DEBATE','STUDY_IN','PRAY'],3,(k,v)=>MONASTIC_DAY(k,v)),
+ // the operatives: two days at the drill ground in the ward (the noon meal at its mess), one in the library
+ operative:WEEK(['DRILL','DRILL','STUDY_IN'],3,(k,v)=>k==='DRILL'?S({0:'SLEEP',4:'EAT',5:'DRILL',12:'EAT',13:'DRILL',18:'STUDY_CELL',20:'SLEEP'}):MONASTIC_DAY(k,v)),
+ master:WEEK(['DRILL'],1,()=>S({0:'SLEEP',4:'EAT',5:'DRILL',12:'EAT',13:'DRILL',19:'STUDY_CELL',21:'SLEEP'})),
+ // the keepers: a watch at the wheel and one in the Vault, by halves, the halves changing over the week
+ keeper:WEEK(['TURN_WHEEL','KEEP'],2,(k,v,w)=>S({0:k,8:'EAT',9:'SLEEP',16:'EAT',17:k==='KEEP'?'TURN_WHEEL':'KEEP'})),
+ // the wardens: a day watch and a night watch, by halves, changing over the week
+ warden:WEEK(['day','night'],2,k=>k==='day'?S({0:'REST_W',6:'EAT',7:'GUARD',18:'EAT',19:'REST_W'}):S({0:'GUARD',6:'EAT',7:'REST_W',17:'EAT',18:'GUARD'})),
+ servant:WEEK(['WORK','FARM'],2,k=>S({0:'REST',5:k,12:'TEA',13:k,18:'TEA',19:'REST'})),
+ scholar:WEEK(['READ_IN'],1,()=>S({0:'REST',7:'TEA',8:'READ_IN',17:'TEA',19:'REST'})),
+ artisan:WEEK(['WORK','WORK','TRADE'],3,k=>S({0:'REST',6:'TEA',7:k,17:'TEA',19:'REST'})),
+ pilgrim:WEEK(['KORA','PILGRIM','WALK'],3,k=>S({0:'LODGE',6:'TEA',7:k,17:'TEA',19:'LODGE'}))};
 // THE FESTIVAL OF THE REGISTER: every seventh day (the seventh of each week, SIM.weekday 6: core/simulation's week).
 // At dawn the great thangka (the wheel and its eight seals) is unrolled down the White Palace's base and the whole house
 // gathers on the forecourt to see it; the elders hold the great debate; the procession walks the kora; it is rolled up
@@ -470,11 +499,14 @@ P.ROLES=[
 P.PEOPLE=(function(){const out=[];let k=0;
  P.ROLES.forEach(R=>{for(let i=0;i<R.n;i++){const seed=KRAND.hash(7401,k,i);
   out.push({id:'ls-'+R.role+'-'+String(i).padStart(2,'0'),role:R.role,faction:R.faction,sub:R.sub,job:R.job,dress:R.dress,seed,
-   variant:Array.isArray(P.SCHEDULES[R.role][0])?i%P.SCHEDULES[R.role].length:0,cham:R.role==='monk'&&i<P.FESTIVAL.cham.dancers,
+   variant:P.WEEK_SCHEDULES[R.role]?i%P.WEEK_SCHEDULES[R.role].length:Array.isArray(P.SCHEDULES[R.role][0])?i%P.SCHEDULES[R.role].length:0,cham:R.role==='monk'&&i<P.FESTIVAL.cham.dancers,
    fest:R.role==='monk'&&i<P.FESTIVAL.cham.dancers?P.FEST_SCHEDULES.cham:P.FEST_SCHEDULES[R.role],
    // the valley's folk come in for a programme by its turnout: the first share of them (by a hash, not their order)
    comes:R.role!=='festgoer'?null:P.FESTIVAL.turnout.map(t=>KRAND.unit(KRAND.hash(7403,i))<t),
-   schedule:Array.isArray(P.SCHEDULES[R.role][0])?P.SCHEDULES[R.role][i%P.SCHEDULES[R.role].length]:P.SCHEDULES[R.role]});k++;}});
+   // the week's working days (P.WEEK_SCHEDULES), and the day the page shows: its first
+   week:P.WEEK_SCHEDULES[R.role]?P.WEEK_SCHEDULES[R.role][i%P.WEEK_SCHEDULES[R.role].length]:null,
+   schedule:P.WEEK_SCHEDULES[R.role]?P.WEEK_SCHEDULES[R.role][i%P.WEEK_SCHEDULES[R.role].length][0]:
+    Array.isArray(P.SCHEDULES[R.role][0])?P.SCHEDULES[R.role][i%P.SCHEDULES[R.role].length]:P.SCHEDULES[R.role]});k++;}});
  return out;})();
 P.placeOf=function(activity,seed){const L=P.PLACES.filter(p=>p.activity===activity);return L.length?L[seed%L.length]:null;};
 // where a person is at an hour: the place and a spot in it (a stable offset by the person's seed), or null indoors

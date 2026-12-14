@@ -1,0 +1,102 @@
+# Sim Integration Pitfalls (Longsong and Esper, 2026-12-11/12)
+
+## 1. Clocks and the host
+- **Day 0 forever**: `oidong.gd` stepped the people with day 0, so role weeks and feast days never came (H1). Tick
+  with the sky's day.
+- **One clock for two kinds of step**: people followed the sky's hour while the economy ran its own 0.5 sim-min a
+  second (H2). Step people by the minute and call the hourly economy from that same step.
+- **Midnight snap**: changing the day snapped everyone to their spot, 887 teleports (C1). Carry positions across.
+- **Only the embodied moved**: 32 people near the eye walked and the rest kept their spot all day (C6a, 1244). Every
+  citizen walks the graph; the embodied are only the drawn ones.
+- **Straight lines through walls**: the embodied walked straight at the target and the nav map was fetched and not
+  used. Walk the graph.
+
+## 2. People, beds, meals, seats
+- **Beds**: 699 beds for 1494 people, the rest counted "on mats" (C8). Turn bedless or lightly used rooms into bunks
+  and stores (Longsong: 16 bedless cells, the paper-mill loft, three servants' homes) and cap homes at their beds.
+- **Roles with no meal hour**: masters, keepers, servants, scholars and nine more roles never ate (C9, 928).
+- **Eaten whether anyone is at table**: 12 tsampa an hour left the store with nobody eating (I3). Food leaves a store
+  only when an eater takes it there.
+- **Diners in the sit clip on the bare floor**: 640 diners on 120 spots. Seat them on the bake's seats (KSeats) and
+  count C10.
+- **I3 timing**: a citizen's act is completed a step after they reach the place. Record `last_done = [act, place,
+  clock]` and accept the use within 1.5 minutes.
+- **Stacked people (C11)**:
+  - the square's slot cap (400) overflowed: raise it (4000);
+  - the ring of hand-over spots round a door overflowed at 64. Use rings: an arc of 8 at 1.3 m, 0.56 rad apart, then
+    rings 1.1 m apart with 8 x (ring + 1) slots, up to 600;
+  - name the stacked pairs in the audit (`_who_stacked`) so the cause is visible.
+
+## 3. Containers
+- **Unit caps never checked**: Longsong's depots counted units against a cap nobody tested (refectory 712 of 600). A
+  store's room is its drawn pieces' holding in kg and m3, checked at every put.
+- **Guessed holdings**: a fill share of the catalog box at 1100 kg/m3 is a guess (Longsong and Esper both started
+  so). Read `cargo_amounts.json`, then `BASE_CONTAINER_SPECS` by `cat_proto`; add hand rules for new pieces. Esper
+  added generic sack 0.065 m3 / 60 kg, storage jar 0.05 / 60, hay rack 0.66 / 120, barrel rack 0.66 / 720; the bin
+  (0.64 / 480) and larder (0.30 / 220) come from the specs. The audit's `I4 holding assumed` catches the rest.
+- **Kit geometry that is a store**: the Dasri granary's clay bins and the silos' towers. Sacks laid there were hidden
+  inside the bins, or under the silos' deck. Count the bins as bulk room for their goods (`KIT_BULK`, sized off a
+  GPU shot), keep their compartment apart in `room_for`, and lay no sacks there.
+- **Shots of stores**: building colliders are solid boxes, so a ray finds the roof, not an upper floor. Frame the
+  camera from the kit's `lighting.interiorBox` and `habY0`, and shoot at noon.
+- **Circular preloads**: `es_interiors.gd` and `es_goods.gd` preload each other. Use `load()` in one of them and read
+  its constants with `get_script_constant_map()`.
+
+## 4. Carriers
+- **The hand-over from afar (I2)**: farmers took from a field's heap where they stood, 13 m off. Send them to the sacks
+  (FETCH at the field).
+- **Farm loads**: carry the crop in by the basket (10 kg) whenever one is picked and at the shift's end, not once at
+  dusk.
+- **Porters idle while shelves empty**: a porter with no job rechecks every 10 minutes. The plan opens as many 60 kg
+  loads as fill the shelf, below 75% of its keep.
+- **Keeps scaled to use**: a food shop keeps a day's custom (160 kg), a works four hours of its inputs, both capped at
+  a third of the room. A keep of 40 kg emptied by noon.
+- **Carts on steps**: drop stair edges from the carts' graph, and draw ramps where terraces join only by steps.
+- **Carts through buildings**: a route through a midpoint crosses buildings (Longsong, still open). Route on the open
+  ground's graph.
+- **Caravans over their camels**: load to `cap_kg` and `cap_m3` and land only what the serai's containers take.
+
+## 5. Money
+- **A float treasury**: Longsong's treasury was a float outside any books. Put every coin on KMoney accounts and pay
+  at each hand-over; `check()` gives the M1 residual.
+- **Wages that empty the treasury**: pay `min(wage, (treasury - reserve) / workers)` with a reserve (60), and keep
+  only a float (20) in each till, the rest paid as dues. The wage read 0.3 until the stores could hold the town's
+  goods; it is 1.86-2.50 now.
+- **Caravans' money**: open a road account when a caravan arrives and burn it when it leaves, so the town's books
+  close.
+
+## 6. The economy bounded stores expose (trace, do not guess)
+Each of these hid behind unbounded stores and showed as hunger or empty shops on the first audit run:
+- **The fields grew half what the town ate**: Esper's field yields rose (dates 4, grain 5 kg an hour).
+- **People woke hungry before the shops opened**: a household errand stocks up (two days' food) while the shops are
+  open.
+- **An errand that buys nothing must not dole**: it goes home with nothing, and nobody counts it hungry.
+- **The dole**: draw from any place holding food, nearest first with stores favoured; try a second place before
+  counting someone hungry.
+- **Split shifts halve a works**: `_work_window` gives early workers 3-9 and late 9-13, so only `posts / 2` work at a
+  time. The bakery made at most 170 kg against 280 eaten; posts doubled to 8.
+- **The governor's position must leave out field heaps**: counted, they held the gardens at the governor's floor
+  while the stores stood empty.
+- **The opening stock**: a large starting stock makes the governor run a works low for a day or two. Read
+  `gov_k` before calling it a fault.
+- **T1 needs stock**: the player's test purchase must buy whatever food the market has (dates first).
+
+## 7. Tests and their data
+- **Kit packs**: the town tests fail their massing, interiors, bunks, furnished rooms and seats checks in a worktree
+  without `godot/data/kits/<kit>.glb` and its `.glb.json`. Hard-link both from a checkout that has them (Esper: dasri,
+  iziz-vernacular, yuni, tents, desert-nomads).
+- **The town test's numbers move**: porters taken from the adults cut the militia (Esper's share is now one in seven);
+  farmers carrying baskets in moved the raid's take, so it is measured at the gate's shut.
+- **Log noise**: LFS-pointer texture errors fill the headless logs; grep for PASS, FAIL, SCRIPT ERROR and Parse Error.
+- **Probes**: put them in `godot/tests/_probe/` and delete them before committing.
+- **A probe reads the scene before it has loaded**: a scene's sim can be null for hundreds of frames; wait for it
+  (`if ms == null: return false`) or the probe errors every frame and fills the disk with its log.
+- **A packed array in a Dictionary is a value**: `(d[k] as PackedInt32Array).append(x)` appends to a copy and `d[k]`
+  stays empty. Read it, append, store it back. Longsong's walk-graph grid was empty this way: every walk went from
+  node 0 in a straight line, and only the drawn pace showed it. Check a spatial grid with one lookup of a point on a node.
+- **A fast walk hides a broken route**: at 72 m a minute a straight line through a wall finishes in two minutes. Audit
+  walk lengths (how many walks end, their median) when moving a town to the drawn pace, not only the share.
+
+## 8. Open
+- Loads in walkers' hands: `krator/sim_crowd.gd` sets a figure's held prop once, when the figure is made; the sack and
+  basket props exist in `data/characters/pieces/props/` (`basket`, `car_corded_burlap_bale_sack`).

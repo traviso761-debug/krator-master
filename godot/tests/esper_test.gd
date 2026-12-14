@@ -127,6 +127,27 @@ func _check_town() -> void:
 		int(st.get("wall_runs_built", 0)) >= 20 and int(st.get("wall_runs_scaffold", 0)) >= 20 and int(st.get("gate_houses", 0)) == 3 and int(st.get("merlons", 0)) > 200)
 	ok("the gardens: %d plots, %d date palms, %d dead in the burnt plots" % [int(st.get("plots", 0)), int(st.get("palms", 0)), int(st.get("dead_palms", 0))],
 		int(st.get("plots", 0)) >= 60 and int(st.get("palms", 0)) >= 300 and int(st.get("dead_palms", 0)) >= 20)
+	# the gardens' shades (the owner, 2026-12-13): every plot within a short walk of one, none on a plot, a lot or a road
+	var lz: Dictionary = t.get("laid")
+	var shades: Array = []
+	for L_v: Variant in (lz["lots"] as Array):
+		if bool((L_v as Dictionary).get("field_shade", false)):
+			shades.append(L_v)
+	var far_plot := 0.0
+	for f_v: Variant in (lz["fields"] as Array):
+		var fp := Vector2(float(f_v["x"]), float(f_v["z"]))
+		var nd := 1e9
+		for sh_v: Variant in shades:
+			nd = minf(nd, fp.distance_to(Vector2(float(sh_v["x"]), float(sh_v["z"]))))
+		far_plot = maxf(far_plot, nd)
+	var on_plot := 0
+	for sh_v: Variant in shades:
+		var sp := Vector2(float(sh_v["x"]), float(sh_v["z"]))
+		for f_v: Variant in (lz["fields"] as Array):
+			if bool(t.call("_in_rect", sp, f_v, 4.8)):
+				on_plot += 1
+	ok("the gardens' shades: %d (the Dasri way-shade), every plot within %.0f m of one, %d on a plot" % [shades.size(), far_plot, on_plot],
+		shades.size() >= 40 and far_plot <= 70.0 and on_plot == 0 and int(st.get("field_shades", 0)) == shades.size())
 	ok("no English Label3D in the world (godot/CLAUDE.md rule 4)", _count_class(scene, "Label3D") == 0)
 	var fig_left := 0
 	var city: KratorMultikitCity = t.get("city")
@@ -298,7 +319,7 @@ func _food_shops(sim: Node3D) -> String:
 			if (p["shop"] as Array).has(g):
 				food.append("%s %.0f" % [g, float((p["stock"] as Dictionary).get(g, 0.0))])
 		if not food.is_empty():
-			s += " %s[%s] cash %.0f;" % [str(p["key"]), ", ".join(food), float(p["cash"])]
+			s += " %s[%s] till %.0f;" % [str(p["key"]), ", ".join(food), float(sim.call("till_t", id))]
 	return s
 
 
@@ -367,6 +388,12 @@ func _check_raids() -> void:
 	sim.call("step_minutes", float(r["t_shut"]) + 1.0 - float(sim.get("clock_min")))
 	ok("the gates shut once the field hands are in: %d of %d outside before the bell, %d left outside at the shut, the doors %s" % [out_before, cits.size(), int(r["outside_at_shut"]),
 		"shut" if not bool(sim.get("gates_open")) else "OPEN"], out_before >= 20 and int(r["outside_at_shut"]) == 0 and not bool(sim.get("gates_open")))
+	# what is left in the plots once the hands are in (they carry their picked baskets in through the day and as they run
+	# for the gate: es_sim_layer.gd _carry_crop), which is what the riders find
+	var heaps_left := 0.0
+	for fid2: Variant in r["plots"]:
+		for g2: String in ["grain", "dates"]:
+			heaps_left += float((((sim.get("places") as Dictionary)[fid2] as Dictionary)["stock"] as Dictionary).get(g2, 0.0))
 	sim.call("step_minutes", float(r["t_contact"]) + 2.0 - float(sim.get("clock_min")))
 	var raiders: Array = sim.call("raider_actors")
 	var on_foot := 0
@@ -383,8 +410,9 @@ func _check_raids() -> void:
 	print("  the raid: ", (sim.call("raid_report") as Dictionary)["raids"][-1])
 	ok("they come on camels in file and go in on foot (%d mounted on the way, %d on foot at the gardens, camels %.2f m apart at the closest)" % [int(seen["riders_mounted"]), on_foot,
 		float(sm.get("min_raider_camel_sep", 0.0))], int(seen["riders_mounted"]) > 0 and on_foot >= 20 and float(sm.get("min_raider_camel_sep", 0.0)) >= 4.8)
-	ok("mauled: the heaps taken and booked as stolen (%.1f units), %d plots burnt (%d palms charred)" % [stolen, (r["burnt"] as Array).size(), dead1 - dead0],
-		stolen > 0.0 and absf(stolen - heaps) < 0.01 + heaps * 0.05 and (r["burnt"] as Array).size() >= 2 and dead1 > dead0)
+	ok("mauled: the heaps taken and booked as stolen (%.1f units of the %.1f left at the shut, %.1f before the bell), %d plots burnt (%d palms charred)" % [stolen,
+		heaps_left, heaps, (r["burnt"] as Array).size(), dead1 - dead0],
+		stolen > 0.0 and absf(stolen - heaps_left) < 0.01 + heaps_left * 0.05 and (r["burnt"] as Array).size() >= 2 and dead1 > dead0)
 	ok("the ledger still closes with the take as stolen: goods %.5f, money %.5f" % [float(rep["max_abs_residual"]), float(rep["money_residual"])], bool(rep["ok"]))
 	sim.call("step_minutes", float(r["t_clear"]) + 2.0 - float(sim.get("clock_min")))
 	var left := 0
@@ -552,12 +580,12 @@ func _check_heat() -> void:
 		if hstep == 9:
 			for c_v: Variant in cits:
 				var c: Dictionary = c_v
-				if str(c["act"]) == "COOL_OFF" and str(((sim.get("places") as Dictionary).get(str(c["place"]), {}) as Dictionary).get("kind", "")) in ["shade", "well", "bath"]:
+				if str(c["act"]) == "COOL_OFF" and str(((sim.get("places") as Dictionary).get(str(c["place"]), {}) as Dictionary).get("kind", "")) in ["shade", "sablah", "well", "bath"]:
 					at_relief += 1
 	var sm: Dictionary = sim.get("metrics")
 	var cool: int = int(sm.get("cool_trips", 0)) - int(sm0.get("cool_trips", 0))
 	var brk: int = int(sm.get("heat_breaks", 0)) - int(sm0.get("heat_breaks", 0))
-	ok("a dead-heat afternoon (air to %.1f °C): %d trips to cool off, %d broke off work for it, %d at the shade, the tanks or the bath at 15:00, at most %d heat-struck at once" % [
+	ok("a dead-heat afternoon (air to %.1f °C): %d trips to cool off, %d broke off work for it, %d at the shade, the gardens' shades, the tanks or the bath at 15:00, at most %d heat-struck at once" % [
 		peak_air, cool, brk, at_relief, worst_struck], peak_air > 34.0 and cool > 50 and at_relief > 5 and worst_struck < int(cits.size() * 0.03))
 	# a cold night: the region's gale (-14 °C), 22:00 to 05:00; the homes light their braziers, the night watch goes in to warm
 	cl.set("weather", "gale")
