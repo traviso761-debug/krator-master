@@ -41,20 +41,21 @@ const KRMOD=(function(){
   shattered:[['h0','lanong'],['h2','karakoa']]};
  /* the fixed pieces (88t draws them; the camp pitches the posts' boxes until a kit gives dims) */
  const PIECES={
-  kr_chart_house:{w:9,d:7,h:6.5,slot:'fence',what:'the chart house: stick charts on the walls, the fence\'s table'},
-  kr_store:{w:7,d:5,h:5.5,slot:'store',what:'a pile store with rat-guard collars: spice, cloth, tool chests'},
+  kr_chart_house:{w:9,d:7,h:9,slot:'fence',what:'the chart house: stick charts on the walls, the fence\'s table'},
+  kr_store:{w:7,d:5,h:7.5,slot:'store',what:'a pile store with rat-guard collars: spice, cloth, tool chests'},
   kr_cage:{w:4.4,d:3.4,h:3.4,slot:'cages',what:'a cane cage on piles, a lamp behind its lattice'},
   kr_tar_works:{w:8,d:6,h:4,slot:'forge',what:'pitch pots on a hearth and a nail forge under a thatch roof'},
-  kr_root_berth:{w:6,d:28,h:3,slot:'mounts',what:'a berth in the roots: mooring posts, a plank catwalk, the mast laid along the thwarts'},
-  kr_mast_tree:{w:5,d:5,h:16,slot:'lookouts',what:'a lookout platform in the tallest mangrove, a ladder of lashed rungs'},
-  kr_pass_boom:{w:24,d:3,h:1.4,slot:'gate',what:'a floating log boom on the creek with a hidden gap'},
-  kr_offering_raft:{w:4,d:3,h:2.2,slot:'tribute',what:'a moored raft with a moon post where a struck coaster leaves its share'},
+  kr_root_berth:{w:9,d:30,h:8,slot:'mounts',what:'a berth in the roots: mooring posts, a plank catwalk, the mast laid along the thwarts'},
+  kr_mast_tree:{w:8,d:8,h:16,slot:'lookouts',what:'a lookout platform in the tallest mangrove, a ladder of lashed rungs'},
+  kr_pass_boom:{w:24,d:3,h:5,slot:'gate',what:'a floating log boom on the creek with a hidden gap'},
+  kr_offering_raft:{w:4,d:3,h:5.5,slot:'tribute',what:'a moored raft with a moon post where a struck coaster leaves its share'},
   kr_careen:{w:16,d:28,h:5,what:'a shell-sand spit with a hull hove down on its side'},
   kr_ancestor:{w:5,d:5,h:4.5,what:'a Kautoan ancestor shrine: carved posts and a stone table'},
   kr_post_chief:{w:5,d:4,h:3.2,what:'the post captain\'s hut on piles'},kr_post_hut:{w:4,d:3.5,h:2.8,what:'a sleeping hut on piles'},
   kr_post_leanto:{w:3,d:2.4,h:1.8,what:'a thatched lean-to over mats'},kr_post_cache:{w:2.5,d:2.5,h:1.6,what:'the take, under mats'},
   kr_post_rack:{w:12,d:5,h:1.6,what:'a canoe rack at the water'}
  };
+ const GAP=2;   /* the path between two bands along the walkway, m */
  const MAST_H={lanong:14,karakoa:12,korakora:11,drua:16,lakatoi:9,oruwa:7};
 
  function standingOf(o){return STANDING[o.standing]?o.standing:'hand';}
@@ -111,11 +112,14 @@ const KRMOD=(function(){
    beds:{fill:'piece',key:'kr_houses'}};
   for(const k in PIECES)if(PIECES[k].slot&&PIECES[k].slot!=='lookouts')fills[PIECES[k].slot]={fill:'piece',key:k};
   fills.lookouts={fill:'piece',key:'kr_mast_tree'};
-  const rec=KCAMP.pirateCove({id,world,faction:'PF-02',prefix:'kr_',stage,hulls,
+  const spec=areas=>KCAMP.pirateCove({id,world,faction:'PF-02',prefix:'kr_',stage,hulls,areas,
    kit:[{kind:'kr_careen',need:{area:PIECES.kr_careen.w*PIECES.kr_careen.d}},{kind:'kr_ancestor',need:{area:PIECES.kr_ancestor.w*PIECES.kr_ancestor.d}}],
    fills,goods:{spice:o.spice==null?400:o.spice,cloth:o.cloth==null?600:o.cloth,tools:o.tools==null?300:o.tools},
    density:{spice:500,cloth:300,tools:1500},containers:o.containers,
    site:Object.assign({x:0,z:0,axis:[0,1],width:30,wind:[0,-1]},o.site||{}),road:o.road,ground:o.ground,box:o.box,cover:o.cover});
+  /* two passes: the census (keyed by id and world, the same both times) gives the houses; their lots and the pieces' boxes
+     then size the strand */
+  let rec=spec(null);
   const C=rec.census,r=C.roles,seed0=KRAND.hash(KCAMP.seedOf(world,'kr:'+id),1),houses=[];
   const mk=(st,n,frame)=>{const H=house({standing:st,stage,seed:KRAND.hash(seed0,st.length,n),id:id+':'+(st==='kapitan'?'kapitan':st+'-'+n),frame});houses.push(H);return H;};
   const need=Math.max(0,C.total-r.captives);
@@ -125,6 +129,14 @@ const KRMOD=(function(){
    while(hands>0&&slept<need){const H=mk('hand',n++);hands-=H.kr.sleeps;slept+=H.kr.sleeps;}
    n=0;while(slept<need){const H=mk('oar',n++);slept+=H.kr.sleeps;}
    if(stage==='shattered'&&houses.length<3){mk('hand',0);mk('oar',0);}}
+  /* the contract lays a slot as a band across the strand, its length its area over the strand's width: so each area here is
+     the depth the piece or the houses take along the walkway (plus a path), times that width */
+  const Wd=(o.site&&o.site.width!=null?o.site.width:30),band=d=>(d+GAP)*Wd,areas={};
+  if(houses.length){const rest=houses.slice(1);areas.boss=band(houses[0].lot.d);
+   let rows=0;for(let i=0;i<rest.length;i+=2)rows+=Math.max(rest[i].lot.d,rest[i+1]?rest[i+1].lot.d:0)+GAP;areas.beds=Math.max(rows,GAP)*Wd;}   /* two rows along the walkway */
+  for(const k in PIECES){const P0=PIECES[k];if(P0.slot&&P0.slot!=='lookouts'&&P0.slot!=='mounts'&&P0.slot!=='beds')areas[P0.slot]=band(P0.d);}
+  areas.kr_careen=band(PIECES.kr_careen.d);areas.kr_ancestor=band(PIECES.kr_ancestor.d);
+  rec=spec(areas);
   const beds=houses.reduce((a,H)=>a+(H.state==='abandoned'?0:H.kr.sleeps),0);
   const faults=(rec.faults||[]).slice();
   if(C.total>0&&beds<need)faults.push('houses: '+beds+' beds for '+need);

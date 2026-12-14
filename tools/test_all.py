@@ -85,6 +85,7 @@ ASBUILT_NIGHTLY = [
     ('kits/iziz-vernacular/dist/iziz-vernacular-desert.html', 'iziz-desert', []),   # the desert tier's houses (PLAN-DESERT.md D3)
     ('kits/archmen/dist/archmen.html', 'archmen', []),   # the Archmen houses' interiors (kits/archmen/asbuilt/REVIEW.md)
     ('kits/islanders/dist/islanders-modular.html', 'islanders-modular', []),   # the Islanders' modular houses (kits/islanders/asbuilt/REVIEW.md)
+    ('kits/islanders/dist/islanders-rovers.html', 'islanders-rovers', []),   # Tei Lete's rover houses, PF-02 (kits/islanders/asbuilt/REVIEW.md)
     ('settlements/jimjam/dist/jimjam-modular.html', 'jimjam-modular', []),   # Jimjam's modular houses (settlements/jimjam/asbuilt/modular/REVIEW.md)
     # the Throne colony kit's houses drawn hollow with their interiors (settlements/voth/catalog/colony-interiors.html)
     ('settlements/voth/catalog/colony-interiors.html', 'voth-colony', []),

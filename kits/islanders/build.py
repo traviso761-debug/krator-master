@@ -84,8 +84,14 @@ CHAPTERS = '--chapters' in sys.argv
 # with core/modhouse (and its seed bar), core/ruins (the abandoned houses), kits/interiors (?interiors=1), the record, drawer, rows and
 # world hook (extra/88p, 88r, 89m, 91z; 89m in place of src/89-rows.js). Its manifest is build-manifest-modular.json; the sheet is unchanged.
 MODULAR = '--modular' in sys.argv
-OUT = os.path.join(DIST, KIT_ID + ('-chapters.html' if CHAPTERS else '-modular.html' if MODULAR else '.html'))
+# PF-02 TEI LETE, THE RED TAILS' COVE (PLAN-SEA-ROVERS.md, KRMOD; 2026-12-14): python3 build.py --rovers writes dist/islanders-rovers.html: the
+# modular page's sources (ISMOD and its drawer) with core/camp (KCAMP.pirateCove), core/space and core/modhouse's donors, the rovers'
+# record and pieces (extra/88s, 88t) and their rows (extra/89k in place of 89m). Its manifest is build-manifest-rovers.json.
+ROVERS = '--rovers' in sys.argv
+MODULAR = MODULAR or ROVERS
+OUT = os.path.join(DIST, KIT_ID + ('-chapters.html' if CHAPTERS else '-rovers.html' if ROVERS else '-modular.html' if MODULAR else '.html'))
 MODULAR_EXTRA = ('88p-is-mod-record.js', '88r-is-mod-houses.js', '89m-is-mod-rows.js', '91z-is-mod-world.js')
+ROVERS_EXTRA = ('88p-is-mod-record.js', '88r-is-mod-houses.js', '88s-kr-mod-record.js', '88t-kr-pieces.js', '89k-kr-rows.js', '91z-is-mod-world.js')
 HALL_DIR = os.path.join(ROOT, 'core', 'hall')
 HALL_FILES = {n: os.path.join(HALL_DIR, f) for n, f in (('11-core-hall.js', '10-core-hall.js'), ('12-core-hall-plan.js', '20-core-hall-plan.js'),
               ('13-core-hall-layout.js', '30-core-hall-layout.js'), ('14-core-hall-spec.js', '40-core-hall-spec.js'),
@@ -95,7 +101,7 @@ HALL_FILES['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-c
 HALL_FILES['18-hall-engine-chapter.js'] = os.path.join(HALL_DIR, 'host', '90-hall-engine-chapter.js')
 CHAPTER_EXTRA = ('71-is-hall-chapter.js', '89-is-chapter-rows.js')
 TEX_DIR = os.path.join(HERE, 'tex')
-CORE_DIRS = [os.path.join(ROOT, 'core', *d.split('/')) for d in ('shader', 'rand', 'materials/record', 'tags', 'furnish', 'atmos', 'door', 'walk', 'walk/box') + (('ruins',) if MODULAR else ())]
+CORE_DIRS = [os.path.join(ROOT, 'core', *d.split('/')) for d in ('shader', 'rand', 'materials/record', 'tags', 'furnish', 'atmos', 'door', 'walk', 'walk/box') + (('ruins',) if MODULAR else ()) + (('space', 'camp') if ROVERS else ())]
 # kits/resources' ore (owner, 2026-10-15: the nodes are their own kit): read in place, never copied
 RESOURCES = {f: os.path.join(ROOT, 'kits', 'resources', 'src', f) for f in ('42r-res-ore.js', '44r-res-nodes.js')}
 # the host shell from core/host (core/host/README.md): the camera, the frame loop and its clock (core/clock), the panel, the probe,
@@ -185,8 +191,10 @@ def sources():
         for hf in ('11-modhouse-seed.js', '96m-modhouse-host.js'):
             paths[hf] = core[hf] = os.path.join(ROOT, 'core', 'modhouse', 'host', hf)
             if hf not in CORE_HOST: CORE_HOST.append(hf)
-        paths.update({f: os.path.join(HERE, 'extra', f) for f in MODULAR_EXTRA})
+        paths.update({f: os.path.join(HERE, 'extra', f) for f in (ROVERS_EXTRA if ROVERS else MODULAR_EXTRA)})
         paths.pop('89-rows.js', None)
+        if ROVERS:   # core/modhouse's donor registry: KRMOD's grafts are donor ids
+            paths['10b-modhouse-donors.js'] = core['10b-modhouse-donors.js'] = os.path.join(ROOT, 'core', 'modhouse', '20-modhouse-donors.js')
     return paths, core
 
 
@@ -232,7 +240,7 @@ def main():
         import matlib_pack as _mp
         html = _mp.write_sidecar(SIDE, html, os.path.dirname(OUT), 'islanders.tex.js', prune=False)
     open(OUT, 'w', encoding='utf-8', newline='').write(html)
-    json.dump({f: hashlib.sha1(bodies[f].encode()).hexdigest()[:12] for f in files}, open(os.path.join(HERE, 'build-manifest-chapters.json' if CHAPTERS else 'build-manifest-modular.json' if MODULAR else 'build-manifest.json'), 'w', encoding='utf-8', newline='\n'), indent=1, sort_keys=True)
+    json.dump({f: hashlib.sha1(bodies[f].encode()).hexdigest()[:12] for f in files}, open(os.path.join(HERE, 'build-manifest-chapters.json' if CHAPTERS else 'build-manifest-rovers.json' if ROVERS else 'build-manifest-modular.json' if MODULAR else 'build-manifest.json'), 'w', encoding='utf-8', newline='\n'), indent=1, sort_keys=True)
     body = html.rsplit('<script>', 1)[1].rsplit('</script>', 1)[0]
     node = find_node()
     if node:

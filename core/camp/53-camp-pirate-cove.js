@@ -14,6 +14,8 @@
        o.site             {x, z (the waterline at the cove's mouth), axis [x, z] (waterline to the back), width (the strand's
                           width, m; default 30), wind [x, z] (the way it blows TO), screen (m from the waterline a hidden part
                           must be; default 60)}
+       o.areas            {kind: m2}: a slot's footprint where the kit knows it (its houses' lots, a piece's box), in place of the
+                          contract's guess (beds 3.5 m2 a head ...); the strand is laid from these
        o.faces            {kind: {fill, hidden: true?}}: what a passer-by sees in place of a slot (PF-08's fishing hamlet); a
                           slot whose face is hidden must lie past site.screen. KCAMP.pirateCove.unmask(rec) swaps faces off
      The strand, from the water up (s, metres along the axis; s < 0 is water):
@@ -120,6 +122,8 @@
     var m = slotOf(rec, 'mounts');
     m.need = {mounts: hulls.length, hulls: hulls.map(function (h) { return h.id; }),
               area: hulls.reduce(function (a, h) { return a + (h.L + T.berthGap) * num(o.site && o.site.width, T.width) / 2; }, 0)};
+    /* a kit that knows its pieces' footprints gives them (o.areas {kind: m2}); the contract's areas are first guesses */
+    if (o.areas) Object.keys(o.areas).sort().forEach(function (k) { var x = slotOf(rec, k); if (x && o.areas[k] > 0) x.need.area = o.areas[k]; });
     if (o.faces) Object.keys(o.faces).sort().forEach(function (k) { var x = slotOf(rec, k); if (x) x.face = o.faces[k]; });
     var sp = lay(o, rec);
     rec.berths = sp.berths; delete sp.berths;
