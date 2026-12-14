@@ -41,6 +41,7 @@
     "tin-skulls": {"bundle": "tin-skulls", "E": "TSMOD", "match": "^ts-", "spec": {"name": "Tin-Skulls", "culture": "tinskull", "lineage": "core_engine", "dir": "kits/tin-skulls", "pack": "tin-skulls", "defaultDoorH": 2.1, "access": "ground", "extra_src": ["core/space/20-core-space.js", "core/modhouse/10-core-modhouse.js", "core/modhouse/20-modhouse-donors.js"]}},
     "xanadu-bandits": {"bundle": "xanadu", "E": "XBMOD", "after": "XMOD", "defs": ["xa_xb_raider", "xa_xb_sworn", "xa_xb_ninth"], "inject": ["kits/xanadu/extra/88xe-xb-mat.js", "kits/xanadu/extra/88ze-xb-mod-record.js", "kits/xanadu/extra/88zf-xb-mod-parts.js", "kits/xanadu/extra/88zg-xb-mod-houses.js"]},
     "islanders-modular": {"bundle": "islanders", "E": "ISMOD", "match": "^is-mod-"},
-    "jimjam-modular": {"bundle": "iziz-vernacular", "E": "JJMOD", "after": "IZDMOD", "defs": ["jj_mod_poor", "jj_mod_middle", "jj_mod_rich"], "budget": 400, "inject": ["settlements/jimjam/extra/88p-jj-mod-record.js", "settlements/jimjam/extra/88q-jj-mod-plan.js", "settlements/jimjam/extra/88r-jj-mod-draw.js"]}
+    "jimjam-modular": {"bundle": "iziz-vernacular", "E": "JJMOD", "after": "IZDMOD", "defs": ["jj_mod_poor", "jj_mod_middle", "jj_mod_rich"], "budget": 400, "inject": ["settlements/jimjam/extra/88p-jj-mod-record.js", "settlements/jimjam/extra/88q-jj-mod-plan.js", "settlements/jimjam/extra/88r-jj-mod-draw.js"]},
+    "islanders-rovers": {"bundle": "islanders", "E": "ISMOD", "defs": ["kr-mod-oar", "kr-mod-hand", "kr-mod-kapitan"], "per": 2}
   }
 }
