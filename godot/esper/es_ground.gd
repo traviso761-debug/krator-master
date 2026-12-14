@@ -789,6 +789,18 @@ func _lake(parent: Node3D, L: Dictionary) -> void:
 	stats["lakes"] = int(stats.get("lakes", 0)) + 1
 
 
+## whether a lake's water lies at (x, z) or within 30 m of it (8 ways, at 12 and 30 m)
+func _near_lake(x: float, z: float) -> bool:
+	if not lake_at(x, z).is_empty():
+		return true
+	for r: float in [12.0, 30.0]:
+		for k in range(8):
+			var a := TAU * float(k) / 8.0
+			if not lake_at(x + cos(a) * r, z + sin(a) * r).is_empty():
+				return true
+	return false
+
+
 ## whether a lake at `level` (within 0.5 m) holds water at (x, z): past a sheet's rim, the water goes on there
 func _water_on(x: float, z: float, level: float) -> bool:
 	var L := lake_at(x, z)
@@ -943,8 +955,9 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 	for r0 in range(1, n_rows):
 		along[r0] = along[r0 - 1] + Vector2(pts_sub[r0].x - pts_sub[r0 - 1].x, pts_sub[r0].z - pts_sub[r0 - 1].z).length()
 	var total := along[n_rows - 1] if n_rows > 0 else 0.0
-	var fade_a := n_rows > 1 and not lake_at(pts_sub[0].x, pts_sub[0].z).is_empty()
-	var fade_b := n_rows > 1 and not lake_at(pts_sub[n_rows - 1].x, pts_sub[n_rows - 1].z).is_empty()
+	# (within END_NEAR m: a source trimmed out of its lake starts on the bank just over the water)
+	var fade_a := n_rows > 1 and _near_lake(pts_sub[0].x, pts_sub[0].z)
+	var fade_b := n_rows > 1 and _near_lake(pts_sub[n_rows - 1].x, pts_sub[n_rows - 1].z)
 	for r in range(n_rows):
 		var p := pts_sub[r]
 		var keep := 1.0
