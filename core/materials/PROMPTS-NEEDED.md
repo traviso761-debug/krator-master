@@ -3,7 +3,7 @@
 Every texture or pattern sheet the owner still has to source or generate, each with its finished prompt. Paste a block
 as it is, one image per block. **Everything delivered lives in `PROMPTS-archived.md`** (checked against `core/materials/library/`, `patterns/` and each build's `materials.json` on `origin/main`, 2026-10-19); this file holds only what is still owed.
 
-**Count: 12 prompts** (+3 in the merge of the five frontier kits, 2026-12-10: sections 98 and 99, `rock.diatomite` and `wall.sod.blocks` for `kits/north-basin`, and section 100, `wood.cactus.rib`, the Iziz desert tier's cardon ribs (section 98 on its own branch); +1 on 2026-12-08: section 97, `wood.lacquer.black`, the neutral lacquer every non-red lacquer is drawn on; +7 on 2026-12-07: section 96, the modular temples' halls for `kits/xanadu`; +1 then -1 on 2026-12-07: section 95, `card.calligonum` for `biomes/catch`, delivered the same day by Meshy and moved to `PROMPTS-archived.md` section 95; +1 on 2026-12-05: section 94, `card.tree.lacquer` for `kits/crops`; -3 delivered 2026-12-05 by Meshy, gpt-image-2: the Warden cliff-town kit's tile, carved sandstone and stained cedar (numbered section 92 on that branch), moved to `PROMPTS-archived.md` section 93, after +3 that day for them; -8 delivered 2026-12-05 by Meshy, gpt-image-2, the third run of `tools/textures/gen_meshy.py`: sections 88-92 and the Arachnoid Canyons' chasm-web card, moved to `PROMPTS-archived.md` section 88. Before: 8, +1 on 2026-12-05: section 92, the wool bale's toned-down fleece; +1 on 2026-12-04: section 91, the long-tail ferry's garland flowers; +5 in sections 88-90, 2026-12-03: godot-unity's sections 74-76 (Esper, Solta and the Catch-Bowl bands 2, Mantis's green ground 1, the Eastern Firebliss valleys and Barricade 2), renumbered in the merge into main; -67 delivered 2026-12-01 by Meshy, gpt-image-2, the second run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 87; left owed, the Arachnoid Canyons' chasm-web card, whose first take came back off its prompt. Before: 68, -9 delivered 2026-12-01 by Meshy, gpt-image-2, the first run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 86. Before: 77, +50 at the texture-gap audit, 2026-12-01, sections 74-84: the owner found this list far behind the
+**Count: 15 prompts** (+3 on 2026-12-14: section 101, `metal.stalker.plate` for `kits/tin-skulls`; 102, `roof.thatch.beargrass` for `kits/dust-devils`; 103, `wall.stone.dry`, dry-stone walling for the lake pirates and the Red-Chalk Reivers (`kits/highlands`); +3 in the merge of the five frontier kits, 2026-12-10: sections 98 and 99, `rock.diatomite` and `wall.sod.blocks` for `kits/north-basin`, and section 100, `wood.cactus.rib`, the Iziz desert tier's cardon ribs (section 98 on its own branch); +1 on 2026-12-08: section 97, `wood.lacquer.black`, the neutral lacquer every non-red lacquer is drawn on; +7 on 2026-12-07: section 96, the modular temples' halls for `kits/xanadu`; +1 then -1 on 2026-12-07: section 95, `card.calligonum` for `biomes/catch`, delivered the same day by Meshy and moved to `PROMPTS-archived.md` section 95; +1 on 2026-12-05: section 94, `card.tree.lacquer` for `kits/crops`; -3 delivered 2026-12-05 by Meshy, gpt-image-2: the Warden cliff-town kit's tile, carved sandstone and stained cedar (numbered section 92 on that branch), moved to `PROMPTS-archived.md` section 93, after +3 that day for them; -8 delivered 2026-12-05 by Meshy, gpt-image-2, the third run of `tools/textures/gen_meshy.py`: sections 88-92 and the Arachnoid Canyons' chasm-web card, moved to `PROMPTS-archived.md` section 88. Before: 8, +1 on 2026-12-05: section 92, the wool bale's toned-down fleece; +1 on 2026-12-04: section 91, the long-tail ferry's garland flowers; +5 in sections 88-90, 2026-12-03: godot-unity's sections 74-76 (Esper, Solta and the Catch-Bowl bands 2, Mantis's green ground 1, the Eastern Firebliss valleys and Barricade 2), renumbered in the merge into main; -67 delivered 2026-12-01 by Meshy, gpt-image-2, the second run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 87; left owed, the Arachnoid Canyons' chasm-web card, whose first take came back off its prompt. Before: 68, -9 delivered 2026-12-01 by Meshy, gpt-image-2, the first run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 86. Before: 77, +50 at the texture-gap audit, 2026-12-01, sections 74-84: the owner found this list far behind the
 builds. Seven biomes merged 2026-11-27/28 (doubledelta, drownlands, crook, spiderlake, arachnoids, compasshills, thedome) had each
 planned in its step 0 to append its prompts here and none had; Voth's eight canton sets were left in `PROMPTS-ready.md`; the
 cybernetic arms' rows were only in `PLAN.md`; Rift station 3's cloud forest and Ancient's Valley's melt glass were owed with no
@@ -871,3 +871,30 @@ tinted to different palettes without looking stained.
 
 When it is delivered: point `grass` in `kits/dust-devils/materials.json` at it, run `python3 tools/textures/pack.py kits/dust-devils`,
 rebuild, and delete this section.
+## 103. Dry-stone walling, laid without mortar (`kits/highlands`, the lake pirates and the Red-Chalk Reivers, 2026-12-14)
+
+The Lake Reavers' nausts, the oar-tenth shed, the ward booth, the landing and the skiff posts' lookouts
+(`kits/highlands/extra/88s-hl-lp-pieces.js`, `dry()`), and the Red-Chalk Reivers' bastles and arrears wall
+(`kits/highlands/PLAN-REIVERS.md`), are walls of fieldstone stacked dry. No set shows unmortared stone: `basalt`
+(`kits/north-basin`) stands in, tinted `#8c877e`, and reads as rubble set in nothing. **1 prompt.**
+
+`wall.stone.dry` (tintable; `record.tint: true`):
+
+```
+Seamless tileable texture, square, 2048x2048. Orthographic front view of a
+wall face, perfectly flat, filling the whole frame edge to edge. Flat, even,
+shadowless lighting, as if scanned: no highlights, no vignette, no shading
+gradient across the image. No perspective, no objects, no text, no border,
+no watermark. The left edge must continue into the right edge and the top
+into the bottom. Material: a dry-stone wall laid without any mortar: flat
+grey-brown fieldstones and split basalt slabs of mixed sizes (10 to 50 cm
+across) stacked in rough horizontal courses, long stones laid lengthwise
+through the wall, small wedge stones (pinnings) packed into the gaps, the
+joints open and dark between the stones with no mortar at all, a little
+yellow-green lichen on a few faces. Keep colours natural but slightly muted
+and even, so the texture can be tinted to different palettes without
+looking stained.
+```
+
+When it is delivered: add a `drystone` family to `kits/highlands/lake-pirates/materials.json` (and to the Reivers' pack when
+it is built), point `dry()` in `88s-hl-lp-pieces.js` at it, pack it, rebuild `build.py --lake-pirates`, and delete this section.

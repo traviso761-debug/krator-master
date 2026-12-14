@@ -58,6 +58,10 @@ The scope's 1 to 2 strait skiff-ambush posts a cove are sub-camps on `KCAMP.outl
 faction (`lake_reavers`, `bargewreckers`), with a smaller band than a bandit sub-camp: `band: [8, 16]`, a boat's crew and
 its relief, and a `tribute` piece on the water.
 
+Drawn on the lake pirates page (2026-12-14): `LPCOVE.post` (`kits/highlands/extra/88u-hl-lp-cove.js`) runs `KCAMP.outlawCamp`
+with the berth (`post_berth`) taken out of the ring and laid at the water before the camp, since a skiff is not a pen; the
+page loads `core/space` and `30-camp-pitch.js` for it. The row's pending boxes are answered by the pieces' measured sizes.
+
 ## 4. The test
 
 `core/camp/test-camp-pirate-cove.js` on `tools/ktest.js`: over 10,000 seeds every required slot filled, berths equal to

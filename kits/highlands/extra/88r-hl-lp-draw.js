@@ -81,3 +81,23 @@ for(const [key,fac,name] of[['lr_cove','PF-07','The Lake Reavers\' cove'],['bw_c
     KRUINS.watch(scene,{name:name+', shattered',inside:(wx,wz)=>{const dx=wx-V.x,dz=wz-V.z,lx=dx*cs-dz*sn,lz=dx*sn+dz*cs;
      return lx>L.x0&&lx<L.x1&&lz>L.z0+cz&&lz<cz-6;}});}
   }});
+/* the skiff posts (LPCOVE.post on KCAMP.outlawCamp): the band's camp behind its shingle spit, the bluff behind it, the
+   lookouts on the ground they were sited on, the skiff at the water; each piece turned as the ring pitched it */
+const LP_POSTS=[];
+function lpPutTurned(p,it,cz){const [x,z]=NBHULK.P.at(it.x,it.z+cz,p.x,p.z,it.ry||0);
+ hlfPut(Object.assign({},p,{x,z,y:p.y+(it.y||0),ry:(p.ry||0)+(it.ry||0)}));}
+for(const [key,fac,name] of[['lr_post','PF-07','A Lake Reaver skiff post'],['bw_post','PF-08','A Bargewrecker reed post']])
+ HL.def({key,name,branch:'rustic',family:fac==='PF-07'?'Lake Reavers':'Bargewreckers',w:380,d:190,h:12,nv:2,
+  tags:{style:fac==='PF-07'?'lake-reavers':'bargewreckers',wealth:'civic',lit:false,type:['military']},
+  build:(G,o)=>{o=o||{};const i=(o.v|0)%2;reseed(55201+i);
+   const Q=LPCOVE.post(fac,i,{world:o.world==null?0:o.world});
+   const L=Q.lot||{x0:-180,x1:180,z0:-90,z1:20},cz=-(L.z0+L.z1)/2;
+   lpLake(L,cz,fac==='PF-07');
+   if(!Q.error){const S=Q.spit,B=Q.bluff,n=Math.ceil((B.z-L.z0)/B.step),dh=B.step*B.slope;
+    hlfPut({k:'vault',m:'basalt',x:0,y:0,z:S.z+cz,w:S.len,h:S.h,d:S.d,ry:0,c:'#a49e92'});   /* the shingle spit */
+    for(let k=0;k<n;k++){const za=B.z-k*B.step,zb=Math.max(L.z0,za-B.step);   /* the terraces behind: the ground Q.ground gave the camp */
+     hlfPut({k:'box',m:'basalt',x:0,y:0,z:(za+zb)/2+cz,w:L.x1-L.x0-k*.02,h:(k+1)*dh,d:za-zb,ry:0,c:'#a49e92'});}
+    for(const it of Q.items){for(const p of it.piece.prims)lpPutTurned(p,it,cz);LP_PLACED.push({kind:'piece',key:it.key,piece:it.piece,x:it.x,z:it.z+cz,post:key});}}
+   vnReg(name+' ('+Q.where+')',0,0,60,8,{culture:'highland-rustic',style:fac==='PF-07'?'lake-reavers':'bargewreckers',wealth:'civic',type:['military'],note:Q.id});
+   LP_POSTS.push({key,fac,post:Q,faults:LPCOVE.auditPost(Q),shift:cz});
+  }});

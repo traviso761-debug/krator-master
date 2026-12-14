@@ -130,6 +130,63 @@ const LPCOVE=(function(){
   const S=SITES[faction],row=faction==='PF-07'?'lake_reavers':'bargewreckers',C=KCAMP.CULTURES[row];
   return S.posts.map(p=>Object.assign({},p,{row,census:KCAMP.census({id:p.id,world:world==null?0:world,culture:row,program:C.program})}));
  }
- return{cove,audit,posts,SITES,rectOf};
+ /* a skiff post drawn: the row's band (core/camp 50, KCAMP.outlawCamp) camped out of sight of the barge lane behind a
+    shingle spit, two of its idle hands on the spit's crest as lookouts, its skiff at the water before the camp. The post's
+    frame is the cove's (waterline z = 0, the lake toward +z); the lane runs across the lake LANE m out. The ground is
+    flat but for the spit (a shingle bank SPIT.h high, SPIT.d deep, its crest SPIT.z inland) and the old lake terraces
+    stepping up inland from BLUFF.z (BLUFF.step m deep, BLUFF.slope rise a metre): post.ground(x, z) is the height
+    outlawCamp was given, and the drawer raises a lookout onto it. */
+ const LANE=160,SPIT={z:-14,h:4,d:14},BLUFF={z:-90,slope:.15,step:4};
+ const POSTKEY={'PF-07':{chief:'lr_posttent',tent:'lr_felttent',cache:'lr_postcache',berth:'lr_skiffberth',look:'lr_postlook',hull:['lr_lyeboat',16,3.4],good:['tar',100,1000]},
+  'PF-08':{chief:'bw_posthut',tent:'bw_reedhut',cache:'bw_postcache',berth:'bw_reedberth',look:'bw_postlook',hull:['bw_uska',11,2.4],good:['fish',120,600]}};
+ function post(faction,i,o){
+  o=o||{};const S=SITES[faction],P=S.posts[i==null?0:i],K=POSTKEY[faction],row=faction==='PF-07'?'lake_reavers':'bargewreckers';
+  const world=o.world==null?0:o.world,pre=row==='lake_reavers'?'lr_':'bw_',L=o.spit==null?360:o.spit;
+  const ground=(x,z)=>{if(z>0)return 0;if(z<BLUFF.z)return Math.ceil((BLUFF.z-z)/BLUFF.step)*BLUFF.step*BLUFF.slope;const t=(z-SPIT.z)/(SPIT.d/2);return Math.abs(x)<L/2&&Math.abs(t)<1?SPIT.h*Math.sqrt(1-t*t):0;};
+  const map={},sz={};map[pre+'post_chief']=K.chief;map[pre+'post_tent']=K.tent;map[pre+'post_cache']=K.cache;map[pre+'post_berth']=K.berth;
+  for(const k in map){const R=PC.piece(map[k],{hulls:[]});sz[k]={w:R.w,d:R.d,h:3};}
+  const OC=KCAMP.outlawCamp({id:P.id,world,culture:row,road:[[-300,LANE],[300,LANE]],ground:{h:ground,ok:(x,z)=>z<-6&&z>BLUFF.z-60&&Math.abs(x)<L/2-6},
+   box:{x0:-100,z0:SPIT.z-120,x1:100,z1:SPIT.z},dims:k=>sz[k]||null,lookouts:2});
+  const out={faction,post:P,row,id:P.id,where:P.where,camp:OC,items:[],spit:{len:L,z:SPIT.z,h:SPIT.h,d:SPIT.d},bluff:BLUFF,lane:LANE,ground};
+  if(OC.error){out.error=OC.error;return out;}
+  const n=OC.census.people.length,goods=[{good:'water',kg:n*20,density:1000},{good:'grain',kg:n*8,density:750},{good:K.good[0],kg:K.good[1],density:K.good[2]}];
+  const hull={id:P.id+'.skiff',kind:K.hull[0],len:K.hull[1],beam:K.hull[2]};
+  for(const r of OC.camp.records){const key=map[r.key];if(!key)continue;
+   if(key===K.berth)continue;   /* the berth is pitched at the water, not in the ring (below) */
+   const R=PC.piece(key,{goods:key===K.cache?goods:null,seed:KH(world,r.id.length,3)});
+   out.items.push({id:r.id,rec:r.key,kind:'piece',key,piece:R,x:r2(r.x),z:r2(r.z),y:r2(ground(r.x,r.z)),ry:r.ry||0,w:R.w,d:R.d,foot:R.foot});}
+  const B=PC.piece(K.berth,{hulls:[hull],unmasked:false});
+  out.items.push({id:P.id+':berth',rec:pre+'post_berth',kind:'piece',key:K.berth,piece:B,x:r2(OC.site.x),z:r2(B.d/2-1),y:0,ry:0,w:B.w,d:B.d,foot:B.foot});
+  OC.lookouts.forEach((Lk,j)=>{const R=PC.piece(K.look,{});out.items.push({id:Lk.id,rec:'lookout',kind:'piece',key:K.look,piece:R,x:r2(Lk.x),z:r2(Lk.z),y:r2(ground(Lk.x,Lk.z)),ry:0,w:R.w,d:R.d,foot:R.foot,sees:Lk.sees});});
+  if(faction==='PF-07'){const T=PC.piece('lr_wardpost',{});out.items.push({id:P.id+':wardpost',rec:'tribute',kind:'piece',key:'lr_wardpost',piece:T,x:r2(OC.site.x+B.w+8),z:30,y:0,ry:0,w:T.w,d:T.d,foot:T.foot});}
+  out.goods=goods;out.hulls=[hull];out.census=OC.census;
+  let x0=-L/2,x1=L/2,z0=SPIT.z-SPIT.d/2,z1=0;for(const it of out.items){const r=rectTurned(it);x0=Math.min(x0,r.x0);x1=Math.max(x1,r.x1);z0=Math.min(z0,r.z0);z1=Math.max(z1,r.z1);}
+  out.lot={x0:r2(x0-3),x1:r2(x1+3),z0:r2(z0-3),z1:r2(z1+3)};
+  return out;
+ }
+ /* an item's footprint turned by its ry (the ring's tents face the hearth) */
+ function rectTurned(it){const f=it.foot||{x0:-it.w/2,x1:it.w/2,z0:-it.d/2,z1:it.d/2},c=Math.abs(Math.cos(it.ry||0)),s=Math.abs(Math.sin(it.ry||0));
+  const hw=(f.x1-f.x0)/2,hd=(f.z1-f.z0)/2,cx=(f.x0+f.x1)/2,cz=(f.z0+f.z1)/2,ex=c*hw+s*hd,ez=s*hw+c*hd;
+  const X=it.x+cx*Math.cos(it.ry||0)+cz*Math.sin(it.ry||0),Z=it.z-cx*Math.sin(it.ry||0)+cz*Math.cos(it.ry||0);
+  return{x0:X-ex,x1:X+ex,z0:Z-ez,z1:Z+ez};}
+ /* a post's faults: the band out of its row's range, an item over another, the berth not afloat, a hull with no berth,
+    the cache short of its goods, a tent pitched in sight of the lane (its top over the spit's line from the lane) */
+ function auditPost(Q){
+  const f=[];if(Q.error)return['no post: '+Q.error];
+  const n=Q.census.people.length,band=KCAMP.CULTURES[Q.row].band;if(n<band[0]||n>band[1])f.push('band '+n+' outside '+band.join('-'));
+  const R=Q.items.map(rectTurned);
+  for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],b=R[j];
+   if(a.x0<b.x1-.01&&b.x0<a.x1-.01&&a.z0<b.z1-.01&&b.z0<a.z1-.01)f.push('overlap: '+Q.items[i].id+' and '+Q.items[j].id);}
+  const berth=Q.items.find(it=>it.rec.slice(-10)==='post_berth');
+  if(!berth||R[Q.items.indexOf(berth)].z1<=0)f.push('the berth is not afloat');
+  for(const h of Q.hulls)if(!berth||(berth.piece.hulls||[]).indexOf(h.id)<0)f.push('hull '+h.id+' has no berth');
+  const ca=Q.items.find(it=>/post_cache$/.test(it.rec));
+  if(!ca)f.push('no cache');else{const H=KCAMP.outlawHQ.holds(Q.goods,ca.piece.containers||[]);for(const x of H.over)f.push('cache: '+x.kg.toFixed(0)+' kg of '+x.good+' in containers for '+x.cap.toFixed(0));}
+  for(const it of Q.items)if(/post_(chief|tent)$/.test(it.rec)){const top=3,dz=Q.lane-it.z,zs=Q.spit.z,eye=1.6;
+   const line=eye+(top-eye)*(Q.lane-zs)/dz;   /* the sight line's height over the spit's crest */
+   if(Math.abs(it.x)>Q.spit.len/2||rectTurned(it).z1>zs-Q.spit.d/2||line>Q.spit.h)f.push(it.id+' is in sight of the lane');}
+  return f;
+ }
+ return{cove,audit,posts,post,auditPost,SITES,rectOf,rectTurned};
 })();
 if(typeof module!=='undefined')module.exports=LPCOVE;
