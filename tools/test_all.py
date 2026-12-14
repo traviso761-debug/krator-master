@@ -89,6 +89,7 @@ ASBUILT_NIGHTLY = [
     ('kits/islanders/dist/islanders-modular.html', 'islanders-modular', []),   # the Islanders' modular houses (kits/islanders/asbuilt/REVIEW.md)
     ('settlements/jimjam/dist/jimjam-modular.html', 'jimjam-modular', []),   # Jimjam's modular houses (settlements/jimjam/asbuilt/modular/REVIEW.md)
     ('kits/tin-skulls/dist/tin-skulls.html', 'tin-skulls', []),   # the Tin-Skull shanties and the HQ bays in the wreck (kits/tin-skulls/asbuilt/REVIEW.md)
+    ('kits/salt-thirsters/dist/salt-thirsters.html', 'salt-thirsters', []),   # the Salt-Thirsters' shacks and court (kits/salt-thirsters/asbuilt/REVIEW.md)
     # the Throne colony kit's houses drawn hollow with their interiors (settlements/voth/catalog/colony-interiors.html)
     ('settlements/voth/catalog/colony-interiors.html', 'voth-colony', []),
     # the towns (as-built session B, 2026-12-10; budgets accepted from each town's reviewed findings.json). Qiblai's city
