@@ -8,7 +8,7 @@
    practice hall, its lean to the tower and the bastion, a crenel for a parapet; black basalt walls, a violet band. It is registered
    by wrapping XORDER.get on THIS page only (the bandits page, build.py --bandits): XORDER.list keeps its eight, and no other
    page takes this file.
-     xa_xb_tower   o.v (a seed by KMODHOUSE.seedFor), o.seed, o.id, o.world, o.stage ('shattered': drawn sooted; the record
+     xa_xb_tower   o.v (a seed by KMODHOUSE.seedFor), o.levels (default 9), o.seed, o.id, o.world, o.stage ('shattered': drawn sooted; the record
                    is the same), or o.temple (a record). The record rides on the group (G.userData.xtemple, as the temples').
    Seeds 36451-36459. */
 const XB_ORDER=(function(){const V=XORDER.get('violet');
@@ -23,8 +23,11 @@ const XB_ORDER=(function(){const V=XORDER.get('violet');
    this page's only (XT_SKIN, 88xb), set on the record by an edit of its style */
 XT_SKIN.basalt={kind:'dressed',pre:'xbBat',c:[0x9a948e,0x8e8882,0xa29c96],c0:[0x7a746e,0x6e6862]};
 
+/* nine storeys, one for each spoke and the ninth (Travis, 2026-12-14: "can we make the HQ a 9-storey tower actually"): the tower
+   plan's own levels option (XTEMPLE.temple o.levels), its shaft 45-50 m to the crown, every temple rule kept */
+const XB_TOWER_LEVELS=9;
 function xbTower(o){o=o||{};const v=o.v|0;
- let T=o.temple||XTEMPLE.temple({tier:'great',order:'black',site:'town',plan:'tower',seed:o.seed!=null?o.seed:KMODHOUSE.seedFor(36451,0,v),
+ let T=o.temple||XTEMPLE.temple({tier:'great',order:'black',site:'town',plan:'tower',levels:o.levels==null?XB_TOWER_LEVELS:o.levels,seed:o.seed!=null?o.seed:KMODHOUSE.seedFor(36451,0,v),
   id:o.id!=null?o.id:'xa_xb_tower#'+v,world:o.world});
  /* the Violet Storm's dress, kept only where the record still keeps every rule: the crenel, the square bastions */
  if(!o.temple){for(const d of[{slot:'crown.nave',part:'crenel'},{slot:'flank.L',part:'bastion'},{slot:'flank.R',part:'bastion'},{style:'skin',value:'basalt'}]){
@@ -32,4 +35,4 @@ function xbTower(o){o=o||{};const v=o.v|0;
  return T;}
 function buildXbTower(G,o){reseed(36451+(o.v|0));const T=xbTower(o);G.userData.xtemple=T;G.userData.xbtower=true;xtDraw(T);}
 XA.def({key:'xa_xb_tower',name:'the Tower of the Ninth Spoke',family:'Black Ninth - the Tower of the Ninth Spoke',tags:{type:['religious','military'],wealth:'civic',lit:false},
- w:36,d:58,h:38,fw:35,fd:57,nv:4,build:buildXbTower});
+ w:36,d:58,h:52,fw:35,fd:57,nv:4,build:buildXbTower});

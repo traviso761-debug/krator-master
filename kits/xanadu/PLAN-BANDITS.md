@@ -5,7 +5,7 @@ just south of the Twins", scoped as a camp kit; the proposal doc is https://clau
 took every default ("agree with defaults ... commence build"), then asked for "an imposing tower/temple HQ we can maybe build out of
 the temple code": the HQ's centre is **the Tower of the Ninth Spoke** (`extra/88zgt`), a great-tier temple on the modular temples'
 tower plan (XTEMPLE), of a kit-local ninth Order (XB_ORDER: proposed lore, the forbidden ninth spoke of the eight Prismatic Orders),
-in black basalt with the Violet Storm's crenels and bastions, 28-31 m to its crown. It holds the HQ's boss, vault and store; the
+in black basalt with the Violet Storm's crenels and bastions; nine storeys (Travis, 2026-12-14), 44-50 m to its crown. It holds the HQ's boss, vault and store; the
 small hold stays as the lieutenants' keep. Built: `88xe` (kit-local materials), `88ze` (XBMOD), `88zf`/`88zg` (drawers and defs),
 `88zgt` (the tower), `88zh` (the thirteen fixed pieces), `88zi` (XBCAMP: the HQ on `KCAMP.outlawHQ`, shell form, and the
 `KCAMP.CULTURES.xb_outlaw` row), `88zj` (the Hold drawn whole); `build.py --bandits` writes `dist/xanadu-bandits.html`, and

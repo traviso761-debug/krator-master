@@ -1031,7 +1031,7 @@
     "kits/xanadu/extra/88ze-xb-mod-record.js": "e3daa2574002bd5dc6804a229d689efcfd9ee35a1f84c54fd82990bb1dab8677",
     "kits/xanadu/extra/88zf-xb-mod-parts.js": "efef4434a5045e25729f338740ed95b3511d2f2fff8c8235935f3f8bfe0e4a73",
     "kits/xanadu/extra/88zg-xb-mod-houses.js": "3d05e286572292a5ea4fee9740b653e3b8cff8dfbf3126ac0d7f36d55a99e878",
-    "kits/xanadu/extra/88zgt-xb-tower.js": "f483f3770bc49766cfcf717ac2fcb47560531b0ac50d7e7a8d6bb5562232d303",
+    "kits/xanadu/extra/88zgt-xb-tower.js": "e115f5ec81d526d2f5a82026d1d0da8d0be5a0629332f13a2df94bf53421fa69",
     "kits/xanadu/extra/88zh-xb-fixed.js": "ed22ff9a447e1b7acbdb6b284421d2ff8707c1de000f66909a7675bccba7b693",
     "kits/xanadu/extra/88zi-xb-camp.js": "1e7459e25434f324ef608b706c538224a8a12410579408c74982d94cead26c13",
     "kits/xanadu/extra/88zj-xb-hq.js": "d0a8d6498b93db7ecffae9a24a7274fc8a91ba40038d462a8a7ad5404f012ac9",
@@ -1278,17 +1278,17 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/xanadu/build-manifest-bandits.json": "39be9a2b6e9afd3bf2a5ff6f172bfbb505924c2305db90d92b6eca90fbb4bcb3",
+    "kits/xanadu/build-manifest-bandits.json": "581c91f58e607991b36f68a80ec37c8a5414a9e18989b7cead5c05c05387ad16",
     "kits/xanadu/build-manifest.json": "ebd1d7abf7f758f1b6c5a7b012c5936da59eb2b11faab51eb905c41ab8a3bfd3",
-    "kits/xanadu/dist/xanadu-bandits.html": "26586adf5ab346907a96ec4aca3a2303a4ff1457c205f2d7634dac82550fc6eb",
+    "kits/xanadu/dist/xanadu-bandits.html": "24228ef44bc6f1867c36028a1359961e13f67d29c93abbd78c4fb4f5f625478c",
     "kits/xanadu/dist/xanadu-bandits.tex.xanadu-2.js": "b87bfa4b2c8bd9c0931b85c8615973151782384e95df190b250210e741c93863",
     "kits/xanadu/dist/xanadu-bandits.tex.xanadu-3.js": "564ad8432a4d64dd051beed346c8ecd028399cfd8927ddda38f2a21a57532fb3",
     "kits/xanadu/dist/xanadu-bandits.tex.xanadu.js": "444c947f0c9e43182491062c7c4c090823f246a4da91de5e604508a90d6f7783"
    },
    "outputs_raw": {
-    "kits/xanadu/build-manifest-bandits.json": "39be9a2b6e9afd3bf2a5ff6f172bfbb505924c2305db90d92b6eca90fbb4bcb3",
+    "kits/xanadu/build-manifest-bandits.json": "581c91f58e607991b36f68a80ec37c8a5414a9e18989b7cead5c05c05387ad16",
     "kits/xanadu/build-manifest.json": "ebd1d7abf7f758f1b6c5a7b012c5936da59eb2b11faab51eb905c41ab8a3bfd3",
-    "kits/xanadu/dist/xanadu-bandits.html": "26586adf5ab346907a96ec4aca3a2303a4ff1457c205f2d7634dac82550fc6eb",
+    "kits/xanadu/dist/xanadu-bandits.html": "24228ef44bc6f1867c36028a1359961e13f67d29c93abbd78c4fb4f5f625478c",
     "kits/xanadu/dist/xanadu-bandits.tex.xanadu-2.js": "b87bfa4b2c8bd9c0931b85c8615973151782384e95df190b250210e741c93863",
     "kits/xanadu/dist/xanadu-bandits.tex.xanadu-3.js": "564ad8432a4d64dd051beed346c8ecd028399cfd8927ddda38f2a21a57532fb3",
     "kits/xanadu/dist/xanadu-bandits.tex.xanadu.js": "444c947f0c9e43182491062c7c4c090823f246a4da91de5e604508a90d6f7783"
