@@ -1673,8 +1673,8 @@
    "sha256": "d8387e936ca363b7388048e1cacac92621831a44f368f7ee60fc0a3a7d0458e1"
   },
   "kits/eastern-abyssal/dist/eastern-abyssal.html": {
-   "bytes": 2060360,
-   "sha256": "eda3da5dcf7d2f0c1ffbbc797f3e90b22ff57fc728fedc1b70f1443706e43523"
+   "bytes": 2082267,
+   "sha256": "5882b54546bf30cac8bc96c2111f70159c25d0a8ce8dc60d4bf3f0d361fb3c53"
   },
   "kits/eternian/dist/eternian-chapters.html": {
    "bytes": 2883682,
@@ -2045,8 +2045,8 @@
    "sha256": "6b2582d4c0558c63625ce20142b73ffb3b168ff2108b11922e8eb1f4c57e5f50"
   },
   "kits/tents/dist/tents.html": {
-   "bytes": 3398347,
-   "sha256": "0eac6f0adfcbbaf8f809ddeb7225914cc868406de670c2c86e0622937f21ea9b"
+   "bytes": 3424379,
+   "sha256": "c10a4a3a5e89d3c86d3da09dd360259cf2a2f47815910c9fdc5420441cd1b5a4"
   },
   "kits/timpar-kuran/dist/timpar-kuran.html": {
    "bytes": 1603360,
