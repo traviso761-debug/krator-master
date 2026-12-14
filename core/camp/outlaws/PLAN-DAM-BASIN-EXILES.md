@@ -87,3 +87,19 @@ Both bands are records on the shared outlaw HQ base, `KCAMP.outlawHQ` (`core/cam
 
 Textures: none new expected (`efflor` for nitre; the Eternian set has pale brick, lime, bronze). Checked at X1.
 Every opening gets a real door, shutter or pane (the owner's rule: no black void doors or windows).
+
+## 5. As built (2026-12-14)
+
+- **X0** `59a`, `59b` on `KCAMP.outlawHQ` (52, copied unchanged from PR 38's line), `test-camp-dam-exiles.js` (14). The shell's
+  overflow is laid round a point outside the shell (BF-16 the road 36 m before the gate, wind to +x; BF-17 40 m before the rim
+  gate), and the sweeps check nothing of it lands in the court or the gallery.
+- **X1/X2 BF-16** `kits/eternian` `build.py --bandits` (`dist/eternian-bandits.html`): `extra/bandits/74-fdy-kit.js`, 15 `fdy_`
+  pieces and `fdy_torque` drawn from `KCAMP.fourthDynasty.hq()`. Roofs are tile glazed in the Heir's green (`fdyGreen`), not
+  copper: the library verdigris is a metal and mirrors the sky white on a slope. `verify.py --assert` bandits mode passes.
+- **X1/X2 BF-17** `kits/yonni` `build.py --bandits` (`dist/yonni-bandits.html`): `extra/bandits/74-khv-kit.js`, 16 `khv_`
+  pieces and `khv_monomer`. 0 z-fighting, every surface textured. On hold pending the owner's answer on who BF-17's exiles are.
+- **X4, the sim row, held**: `core/simulation/77-sim-6-outlaws.js` reaches 28 builds, so the BF-16 row rides with the next
+  all-builds rebuild (`TODO.md`). The row:
+  `'BF-16': { id: 'BF-16', kind: 'bandit', name: 'The Fourth Dynasty', bossTitle: 'Lord Verdigris, the Struck Heir', zone: 'dam-basins', hqPx: [588, 469], wants: ['grain', 'paper', 'ink', 'tea', 'horses'], fenceSell: ['passes', 'cloth', 'tea'], tollGood: 'coin', tollShare: 0.10, passToken: 'a stamped receipt of the Court of Torque', ethos: '...' }`
+  and `test-outlaws.js`'s template count goes up by one.
+- **Owed**: X3 interiors and as-built review; X4 tent dresses; X5 Godot.
