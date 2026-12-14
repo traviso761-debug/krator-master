@@ -471,20 +471,37 @@ static func run_boxes(R: Dictionary) -> Array:
 	return out
 
 
+static func _cut(p: Dictionary, cut: float) -> Dictionary:
+	if cut == INF:
+		return p
+	var y0 := float(p["p"][1])
+	if y0 >= cut:
+		return {}
+	if String(p.get("k", "")) == "box" and y0 + float(p["s"][1]) > cut:
+		var q := p.duplicate(true)
+		q["s"][1] = cut - y0
+		return q if cut - y0 > 0.02 else {}
+	return p
+
+
 ## draw a pack, edited: a Node3D at the origin (place it on the lot); opts: {mats: {family: Material}, interior: true,
 ## lights: true}. Meta: "stale" (the refused edits), "slots" (the slots as drawn), "house" (the pack's id), "stats" (KBuild's)
 func draw(parent: Node3D, P: Dictionary, edits: Array = [], opts := {}) -> Node3D:
 	lib = opts.get("mats", {})
 	var r := apply(P, edits)
 	var B := KB.new()
-	for p: Dictionary in r["prims"]:
-		_prim(B, p)
+	# opts.cut_y: a storey cutaway (the furniture placer): nothing whose foot is at or above it is drawn, and a box that
+	# rises through it is cut off there
+	var cut := float(opts.get("cut_y", INF))
+	var all: Array = (r["prims"] as Array).duplicate()
 	for R: Dictionary in r["runs"]:
-		for q: Dictionary in run_boxes(R):
-			_prim(B, q)
+		all.append_array(run_boxes(R))
 	if opts.get("interior", true) and r["ix"] is Dictionary:
-		for p: Dictionary in (r["ix"] as Dictionary).get("prims", []):
-			_prim(B, p)
+		all.append_array((r["ix"] as Dictionary).get("prims", []))
+	for p: Dictionary in all:
+		var q := _cut(p, cut)
+		if not q.is_empty():
+			_prim(B, q)
 	var node := B.commit(parent, mats, String(P["id"]).replace("#", "_"))
 	if opts.get("lights", true):
 		for p: Dictionary in r["prims"]:

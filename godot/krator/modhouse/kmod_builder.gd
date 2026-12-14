@@ -10,12 +10,17 @@ extends RefCounted
 ##   B.apply(op)                                            # {ok, why}: a house op, or a settlement's ADD / SET / REMOVE
 ##   B.new_id(outpost, at, day)                             # 'ph-...' as the JS makes it
 ##   B.bill(house_id) / B.owed(house_id)                    # {good: kg}
+##   B.progress(house_id)                                   # {work, need, share}: labour done, needed, allowed by the goods
+##   KModBuilder.work_rate(skill)                           # one worker's hours of work an hour: 0.4 at 0, 1 at 50, 1.6 at 100
 ##   B.draw(parent, house_id) -> Node3D                     # the house as built and edited, placed and turned on its lot
 ##
 ## Settlements: this keeps only what the house rules read (each one's place {x, z, r} and state) from the log's ADD, SET
 ## (state, by KOUTPOST's MOVES table) and REMOVE; KOUTPOST stays the settlements' authority in JS.
 
-const OPS := ["HOUSE_ADD", "HOUSE_EDIT", "HOUSE_REROLL", "HOUSE_DELIVER", "HOUSE_FINISH", "HOUSE_REMOVE"]
+const OPS := ["HOUSE_ADD", "HOUSE_EDIT", "HOUSE_REROLL", "HOUSE_DELIVER", "HOUSE_WORK", "HOUSE_FINISH", "HOUSE_REMOVE"]
+## kg of each good an ordinary hand builds into a house in an hour (KOHOUSE.KG_PER_H)
+const KG_PER_H := {"brick": 120.0, "clay": 150.0, "marble": 40.0, "timber": 25.0, "thatch": 30.0, "cordage": 15.0, "cloth": 10.0,
+	"glass": 5.0, "fine-ceramics": 8.0, "iron": 4.0}
 const LIVE := {"claimed": true, "active": true}
 const MOVES := {"claimed": ["active", "abandoned"], "active": ["abandoned", "lost", "destroyed"], "abandoned": ["active", "ruined", "lost"],
 	"ruined": ["active"], "lost": ["active", "destroyed"], "destroyed": []}
@@ -160,6 +165,73 @@ static func _num(v: float) -> String:
 	return str(int(v)) if v == floorf(v) and absf(v) < 1e15 else str(v)
 
 
+## a number as JS's String(Math.round(v * 100) / 100)
+static func _fmt(v: float) -> String:
+	return _num(roundf(v * 100.0) / 100.0)
+
+
+## ---------------------------------------------------------------- labour (Travis, 2026-12-13: building takes the work of one or
+## more characters, each adding in proportion to their number and construction skill)
+static func work_need(B: Dictionary) -> float:
+	var h := 0.0
+	for g: String in B:
+		h += float(B[g]) / float(KG_PER_H.get(g, 20.0))
+	return roundf(h * 100.0) / 100.0
+
+
+static func work_rate(skill: Variant) -> float:
+	var s := 15.0 if skill == null else clampf(float(skill), 0.0, 100.0)
+	return 0.4 + 1.2 * s / 100.0
+
+
+static func share_of(B: Dictionary, delivered: Dictionary) -> float:
+	var m := 1.0
+	for g: String in B:
+		if float(B[g]) > 0.0:
+			m = minf(m, float(delivered.get(g, 0.0)) / float(B[g]))
+	return clampf(m, 0.0, 1.0)
+
+
+func progress(id: String) -> Dictionary:
+	if not houses.has(id):
+		return {}
+	var H: Dictionary = houses[id]
+	var B := bill(id)
+	return {"work": float(H.get("work", 0.0)), "need": work_need(B), "share": share_of(B, H["delivered"])}
+
+
+## a crew's labour on a record (a house or a piece of furniture): "" when taken, else why not
+static func crew_work(next: Dictionary, op: Dictionary, B: Dictionary, name: String, need_h := -1.0) -> String:
+	var crew: Variant = op.get("crew")
+	if not (crew is Array) or (crew as Array).is_empty():
+		return name + ": a crew of one or more characters does the work"
+	var seen := {}
+	for c: Variant in crew:
+		if not (c is Dictionary) or not (c.get("by") is String) or String(c["by"]) == "":
+			return name + ": every worker is a character (by)"
+		if seen.has(c["by"]):
+			return name + ": " + String(c["by"]) + " is in the crew twice"
+		seen[c["by"]] = true
+		var sk: Variant = c.get("skill")
+		if sk != null and not ((sk is float or sk is int) and float(sk) >= 0.0 and float(sk) <= 100.0):
+			return name + ": " + String(c["by"]) + "'s skill must be 0..100"
+	var hours: Variant = op.get("hours")
+	if not ((hours is float or hours is int) and float(hours) > 0.0):
+		return name + ": hours must be positive"
+	var need := work_need(B) if need_h < 0.0 else need_h
+	var cap := need * share_of(B, next["delivered"])
+	var have := float(next.get("work", 0.0))
+	if have >= cap - 1e-9:
+		return name + ": no goods on site to work (" + _fmt(have) + " of " + _fmt(need) + " h done)"
+	var add := 0.0
+	for c: Dictionary in crew:
+		add += work_rate(c.get("skill"))
+	next["work"] = roundf(minf(cap, have + add * float(hours)) * 1000.0) / 1000.0
+	if String(next.get("stage", "")) == "planned":
+		next["stage"] = "building"
+	return ""
+
+
 func _refuse(why: String) -> Dictionary:
 	return {"ok": false, "why": why}
 
@@ -233,7 +305,7 @@ func apply(op: Dictionary) -> Dictionary:
 		var at: Dictionary = op["at"]
 		var next := {"id": id, "outpost": op["outpost"], "kit": op["kit"], "menu": op["menu"], "wealth": P["wealth"],
 			"at": {"x": float(at["x"]), "z": float(at["z"]), "ry": float(at.get("ry", 0.0))},
-			"lot": {"w": P["lot"]["w"], "d": P["lot"]["d"]}, "edits": [], "stage": "planned", "delivered": {}, "day": op.get("day")}
+			"lot": {"w": P["lot"]["w"], "d": P["lot"]["d"]}, "edits": [], "stage": "planned", "delivered": {}, "work": 0, "day": op.get("day")}
 		var why := _place_ok(next, "")
 		if why != "":
 			return _refuse("HOUSE_ADD: " + why)
@@ -259,6 +331,8 @@ func apply(op: Dictionary) -> Dictionary:
 					if float(B[g]) > float((next["delivered"] as Dictionary).get(g, 0.0)) + 1e-9:
 						next["stage"] = "building"
 						break
+				if work_need(B) > float(next.get("work", 0.0)) + 1e-9:
+					next["stage"] = "building"
 		elif kind == "HOUSE_REROLL":
 			if String(H["stage"]) != "planned":
 				return _refuse("HOUSE_REROLL: " + id + " is " + String(H["stage"]) + ": only a planned house is rerolled")
@@ -284,6 +358,10 @@ func apply(op: Dictionary) -> Dictionary:
 				next["delivered"][g] = float((next["delivered"] as Dictionary).get(g, 0.0)) + float(goods[g])
 			if String(next["stage"]) == "planned":
 				next["stage"] = "building"
+		elif kind == "HOUSE_WORK":
+			var why3 := crew_work(next, op, bill_of(P, next["edits"]), "HOUSE_WORK")
+			if why3 != "":
+				return _refuse(why3)
 		elif kind == "HOUSE_FINISH":
 			if String(H["stage"]) == "built":
 				return _refuse("HOUSE_FINISH: " + id + " is built")
@@ -295,6 +373,9 @@ func apply(op: Dictionary) -> Dictionary:
 				for g: String in miss:
 					parts.append(g + " " + str(int(ceil(float(left[g])))) + " kg")
 				return _refuse("HOUSE_FINISH: still owed " + ", ".join(parts))
+			var need := work_need(bill_of(P, H["edits"]))
+			if float(H.get("work", 0.0)) < need - 1e-6:
+				return _refuse("HOUSE_FINISH: work " + _fmt(float(H.get("work", 0.0))) + " of " + _fmt(need) + " h done")
 			next["stage"] = "built"
 		else:
 			houses.erase(id)
