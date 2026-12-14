@@ -200,6 +200,13 @@ BANDITS_JS = r"""()=>{const R=[],Hs=[],Ts=[];if(typeof XBMOD==='undefined')retur
    const v=XTEMPLE.validate(T);if(v.length)bad.push(T.id+': '+v[0]);}
   if(XORDER.list.length!==8)bad.push('XORDER.list holds '+XORDER.list.length);
   R.push({name:'bandits-tower',ok:Ts.length>0&&!bad.length,detail:bad.length?bad.slice(0,4).join(' | '):Ts.length+' nine-storey towers of the ninth Order (shafts 18 m and more, no stair tower), every temple rule kept, '+Ts.map(T=>XTEMPLE.heights(T).crownTip.toFixed(1)).join(', ')+' m to the crown'});}
+ {/* XB4: the interiors on, every standing house, the dojo and the range furnished, every residence rule kept, nothing dropped */
+  const I=window._interiors||{},R0=window._xbRooms||[],keys=new Set(R0.map(r=>r.item.replace(/_(foothold|established|surge)(@.*)?$/,''))),bad=[];
+  if(!I.on)bad.push('the interiors are off');if((I.residenceFails||[]).length)bad.push(I.residenceFails.length+' residence fails: '+I.residenceFails[0]);
+  if((I.dropped||[]).length)bad.push(I.dropped.length+' pieces dropped: '+I.dropped[0]);
+  for(const k of['xb_dojo','xb_range_8'])if(!keys.has(k))bad.push(k+' not furnished');
+  const empty=R0.filter(r=>!r.pieces);if(empty.length)bad.push(empty.length+' rooms empty: '+empty[0].id);
+  R.push({name:'bandits-interiors',ok:!bad.length,detail:bad.length?bad.slice(0,4).join(' | '):I.houses+' hollow pieces, '+I.rooms+' rooms, '+I.pieces+' pieces, every residence kept'});}
  {const fam=Object.keys(MAT).filter(k=>/^xb[A-Z]/.test(k)),bad=fam.filter(k=>!MATLIB_BOUND[k]);
   R.push({name:'bandits-matlib',ok:fam.length===11&&!bad.length,detail:bad.length?'unbound: '+bad.join(', '):fam.length+' kit-local families bound'});}
 return R;}"""

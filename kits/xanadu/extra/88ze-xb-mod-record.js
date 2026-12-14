@@ -106,7 +106,7 @@ const XBMOD=(function(){
  };
  const CAP={raider:4200,sworn:7500,ninth:14000};
  const FRAME_TRIS={raider:260,sworn:520,ninth:900};
- const WALL_T=.45,SLAB=.25,LADDER={w:.7,riser:.3,tread:.22};
+ const WALL_T=.45,SLAB=.25,LADDER={w:.7,riser:.3,tread:.22},TENT_CLEAR=1.85;
 
  /* ---------------------------------------------------------------- the frame */
  function frameOf(seed,wealth,kind0,o){
@@ -202,29 +202,59 @@ const XBMOD=(function(){
  }
  function extraTris(H){const F=H.frame;return F.kind==='caves'?F.tiers*300:F.kind==='hold'?F.storeys*260:F.kind==='windbreak'?220:120;}
 
- /* ---------------------------------------------------------------- the kits/interiors item */
+ /* ---------------------------------------------------------------- the kits/interiors item
+    The rooms, in the house's own frame, as the drawer (88zg) draws them hollow (the interiors on: targets/bandits/89z-rows.js):
+      windbreak  the tent's floor inside its cover, a cottage, its flap the door
+      caves      a room a cell behind its front (the rock cut round it): the first that is no cage the keeper's cottage, a cage
+                 or another ground cell a store, an upper cell a dormitory;
+                 its door onto the yard (the ground tier) or the gallery
+      built      one body, a storey a level: each level's outline is the storey's footprint at its HEAD (a battered wall leans in, so
+                 furniture against it stands clear of it all the way up), the doors where the front's door slots stand (an upper
+                 storey's as exits), the hold's back door to the yard; the programme by frame. The kinds are kits/interiors' own
+                 (IX.PROGRAMS), furnished from the xanadu culture's chain.
+    A shattered house (the roof fallen in, sooted) is drawn solid and not furnished; its item is still made. The storeys narrow as
+    xbStack draws them: each by xnBatterK's step (kits/xanadu/src/72-xa-helpers.js), repeated here as a pure function. */
+ const batterK=(w,h,d)=>{const want=1-2*h*.088/Math.min(w,d);return want>.94?.96:want>.89?.92:want>.83?.86:.8;};
+ function storeysOf(F){const S=[];let y=F.plinth,w=F.W,d=F.D;
+  for(let i=0;i<F.hs.length;i++){const h=F.hs[i],k=batterK(w,h,d);S.push({y:r3(y),h,w:r3(w),d:r3(d),k,wt:r3(w*k),dt:r3(d*k)});y+=h;w*=k;d*=k;}return S;}
+ /* a level's plan outline: the storey's head, its back edge on the TOP storey's back line and its west edge on the top storey's west
+    line, so that every level shares the back and west walls (kits/interiors' planner runs a stair, else a ladder, only along a wall
+    both storeys share: API.md, "The planner's door and stair rules"; with the back alone a three-storey hold found no room for its
+    second ladder); the strips behind and west of a lower storey's outline are wall-side space no room claims */
+ function levelPoly(ST,i){const st=ST[i],T=ST[ST.length-1],zb=-T.dt/2,zf=st.dt/2,xw=-T.wt/2,xe=st.wt/2;return[[xw,zb],[xe,zb],[xe,zf],[xw,zf]].map(p=>p.map(r3));}
  function interior(H){
-  const F=H.frame,wNum=H.wealth==='raider'?0:H.wealth==='sworn'?1:2,bodies=[],rooms=[];
+  const F=H.frame,wNum=H.wealth==='raider'?.2:H.wealth==='sworn'?.45:.7,bodies=[],rooms=[];
   if(F.kind==='windbreak'){
-   rooms.push({id:'tent',kind:'xb_tent',poly:rect(F.tentW-.4,F.tentD-.4,0,0),y:F.plinth,h:r3(F.ph-.3),doors:[{at:[0,r3(F.tentD/2-.2)],w:1.1,to:'yard'}]});
+   /* the floor where the cloth stands at least TENT_CLEAR over it (the profile 88zg's cover is drawn on: the walls 0.62 of the
+      ridge's height, the roof bending at 0.26 of the depth from the middle to 0.9 of it), that high; the three poles fixtures */
+   const ph=F.ph,yc=Math.min(TENT_CLEAR,ph*.85),a=yc<=ph*.62?.5:yc<=ph*.9?.5-.24*(yc-ph*.62)/(ph*.28):.26-.26*(yc-ph*.9)/(ph*.1),dz=r3(Math.max(1.6,2*a*F.tentD-.2));
+   rooms.push({id:'tent',kind:'cottage',poly:rect(r3(F.tentW-.8),dz,0,0),y:r3(F.plinth+.03),h:r3(yc-.03),doors:[{at:[0,r3(dz/2)],w:1.1,to:'street'}],
+    fixtures:[-1,0,1].map(s=>({id:'pole'+(s+1),kind:'post',x:r3(s*(F.tentW/2-.4)),z:0,w:.2,d:.2,reach:false}))});
   }else if(F.kind==='caves'){
+   const fz=r3(F.D/2-.7);let home=false;
    for(let t=0;t<F.tiers;t++)for(let i=0;i<F.cells[t];i++){
-    const p=PARTS[H.slots['C.'+t+'.'+i]],x=r3(-F.W/2+.6+F.cellW*(i+.5)),z=r3(F.D/2-.5-F.cellD/2);
-    rooms.push({id:'cell_'+t+'_'+i,kind:p&&p.cage?'xb_cell':t===0?'xb_store':'xb_guard',poly:rect(r3(F.cellW-.6),r3(F.cellD-.4),x,z),
-     y:r3(F.plinth+t*F.tierH),h:F.cellH,doors:[{at:[x,r3(F.D/2-.5)],w:.9,to:t===0?'yard':'gallery'}]});
+    const p=PARTS[H.slots['C.'+t+'.'+i]],x=r3(-F.W/2+.6+F.cellW*(i+.5)),cd=r3(F.cellD-.4),cage=!!(p&&p.cage);
+    /* the first cell that is no cage is the keeper's (a cottage: bed, hearth, food, chest), the other ground cells stores, the upper dormitories */
+    const kind=!cage&&!home?(home=true,'cottage'):cage||t===0?'store':'dormitory';
+    rooms.push({id:'cell_'+t+'_'+i,kind,poly:rect(r3(F.cellW-.6),cd,x,r3(fz-cd/2)),
+     y:r3(F.plinth+t*F.tierH),h:F.cellH,level:t,doors:[{at:[r3(x-(F.cellW-.3)/2+.9),fz],w:.9,to:'street'}]});
    }
   }else{
-   const bw=F.W/F.bays,dx=r3(-F.W/2+bw*(H.style.doorBay+.5)),inset=F.batter?r3(F.batter):0;
-   const W=r3(F.W-2*inset),D=r3(F.D-2*inset);
+   const ST=storeysOf(F),t=WALL_T,bw=F.W/F.bays;
+   const doorsOn=s=>{const st=ST[s],D=[];for(let b=0;b<F.bays;b++){const p=PARTS[H.slots['F.'+s+'.'+b]];if(!p||p.slot!=='door')continue;
+     D.push({at:[r3(-st.w/2+st.w/F.bays*(b+.5)),r3(ST[0].dt/2)],w:p.w});}return D;};
+   const doors=doorsOn(0);
+   if(H.slots['D.1']){const p=PARTS[H.slots['D.1']];if(p)doors.push({at:[r3(-ST[0].w*.25),r3(-ST[ST.length-1].dt/2)],w:p.w,to:'street',id:H.id+'.back'});}
+   const exits=[];for(let s=1;s<ST.length;s++)for(const d of doorsOn(s))exits.push({level:s,at:[d.at[0],r3(ST[s].dt/2)],w:d.w,id:H.id+'.door.'+s});
    let prog;
-   if(F.kind==='hut')prog=[H.seed%3===0?'xb_kitchen':'xb_bunk'];
-   else if(F.kind==='house')prog=[['xb_byre','xb_store'],['xb_hall','xb_bunk']];
-   else{prog=[['xb_vault','xb_guard']];for(let s=1;s<F.storeys-1;s++)prog.push(['xb_bunk','xb_store']);prog.push(['xb_hall']);}
-   bodies.push({id:'main',poly:rect(W,D,0,0),y:F.plinth,levels:F.hs.map(h=>({h:r3(h-SLAB)})),wall:WALL_T,roof:'flat',inset:false,
-    stair:LADDER,doors:[{at:[dx,r3(D/2)],w:(PARTS[H.slots['F.0.'+H.style.doorBay]]||{w:1}).w}],program:prog});
+   if(F.kind==='hut')prog=['cottage'];
+   else if(F.kind==='house')prog=[['store','kitchen'],['living','dormitory']];
+   else{prog=[['store','barracks']];for(let s=1;s<F.storeys-1;s++)prog.push(['dormitory','store']);prog.push(['hall']);}
+   bodies.push({id:'main',poly:levelPoly(ST,0),y:F.plinth,levels:ST.map((st,i)=>({h:r3(i===ST.length-1?st.h-.05:st.h-SLAB),poly:levelPoly(ST,i)})),
+    wall:t,slab:SLAB,roof:'flat',stair:LADDER,doors,exits,program:prog});
   }
-  return{key:'xb_mod_'+H.wealth+'_'+F.kind+'@'+H.seed,name:'Black Ninth '+F.kind+' ('+H.wealth+', '+H.style.stage+')',set:'xbandit',
-   culture:'xanadu',wealth:wNum,types:['outlaw camp'],residence:true,house:true,units:1,lot:[H.lot.w,H.lot.d],bodies,rooms};
+  return{key:'xb_mod_'+H.wealth+'_'+F.kind+'_'+H.style.stage+'@'+H.seed,name:'Black Ninth '+F.kind+' ('+H.wealth+', '+H.style.stage+')',set:'xbandit',
+   culture:'xanadu',wealth:wNum,types:['single-family dwelling','outlaw camp'],residence:true,units:1,lot:[H.lot.w,H.lot.d],bodies,rooms,house:H.id};
  }
 
  /* ---------------------------------------------------------------- the rules */
@@ -258,7 +288,7 @@ const XBMOD=(function(){
   signature:H=>{const F=H.frame,S=H.style;
    return[H.wealth,F.kind,F.storeys,F.W+'x'+F.D,F.tiers||0,S.stage,S.wash,S.flaps,Object.keys(H.slots).sort().map(k=>k+':'+H.slots[k]).join(',')].join('|');}
  });
- E.STAGES=STAGES;E.CLOSERS=CLOSERS;E.WALL_T=WALL_T;E.SLAB=SLAB;
+ E.STAGES=STAGES;E.CLOSERS=CLOSERS;E.WALL_T=WALL_T;E.SLAB=SLAB;E.storeysOf=storeysOf;E.batterK=batterK;E.levelPoly=levelPoly;
  /* the HQ's helper: the house that fills a slot kind (core/camp 52's fills), keyed by the slot id so it never moves */
  E.forSlot=function(kind,o){o=o||{};const seed=KRAND.hash(o.seed>>>0,KRAND.child(0,kind));
   const T={boss:['ninth','hold'],beds:['raider','windbreak'],cages:['raider','caves'],store:['sworn','house'],vault:['ninth','hold']}[kind]||['raider','hut'];

@@ -128,9 +128,15 @@ if BANDITS:
                   '62d-camp-outlaw-hq.js': os.path.join(ROOT, 'core', 'camp', '52-camp-outlaw-hq.js')})
     paths.update({f: os.path.join(HERE, 'targets', 'sheet', f) for f in ('88y-xasheet-matlib.js', '91t-xasheet-tags.js')})
     paths['89q0-qb-helpers.js'] = os.path.join(ROOT, 'kits', 'qiblai', 'src', '89q0-qb-helpers.js')
+    # the interiors (XB4, 2026-12-14): the Vernacular's hollow bodies (69e, read in place) draw the houses round the record's planned
+    # rooms (88zg); the catalog's furniture (the xanadu culture through its chain, one closure) furnishes them (targets/bandits/94b)
+    paths['69e-vern-hollow.js'] = os.path.join(ROOT, 'kits', 'iziz-vernacular', 'src', '69e-vern-hollow.js')
+    sys.path.insert(0, os.path.join(ROOT, 'kits', 'catalog'))
+    import furniture_bundle
     S = ksheet.compose(HERE, paths, generative=generative + ['88xb-xt-temples.js', '88xc-xt-temple-hall-draw.js', '88zg-xb-mod-houses.js', '88zgt-xb-tower.js',
                                                     '88zh-xb-fixed.js', '88zj-xb-hq.js', '88zk-xb-monastery.js'],
-                       pack='xanadu', exclude=XAT_ONLY, virtual={'69d-interiors-bundle.js': interiors_bundle()}, target='bandits')
+                       pack='xanadu', exclude=XAT_ONLY, virtual={'69d-interiors-bundle.js': interiors_bundle(),
+                                                                 '69d2-furniture-bundle.js': furniture_bundle.bundle(['xanadu'], tex=True)}, target='bandits')
     BSRC.report()
     mf = os.path.join(HERE, 'build-manifest.json')
     prev_mf = open(mf, 'rb').read() if os.path.isfile(mf) else None

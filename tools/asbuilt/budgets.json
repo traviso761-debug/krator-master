@@ -1,5 +1,17 @@
 {
  "pages": {
+  "kits/xanadu/dist/xanadu-bandits.html xanadu-bandits": {
+   "door:barred by decoration": 0,
+   "door:into a wall": 0,
+   "door:not opened": 0,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 0,
+   "piece:over a void": 0,
+   "reach": 0,
+   "sparse": 0,
+   "unfurnished": 0
+  },
   "kits/ancients/dist/arckibuz.html ancients": {
    "door:into a wall": 25,
    "door:not opened": 72,
