@@ -814,3 +814,45 @@ looking stained.
 
 When it is delivered: point `dzCane` in `kits/iziz-vernacular/desert/materials.json` at it, run
 `python3 tools/textures/pack.py kits/iziz-vernacular/desert`, rebuild `build.py --desert`, and delete this section.
+
+---
+
+## 101. Dry-stone walling and red raddle marks: the Red-Chalk Reivers (`kits/highlands`, BF-04, 2026-12-14)
+
+The Reivers' bastles, half-peels, barmkin and cairns (`kits/highlands/PLAN-REIVERS.md`) are laid of unmortared gorge stone;
+the library's walls (`wall.rubble.limewash`, `wall.slate.coursed`) are mortared. Their chalk tallies, handprints and
+lookout marks are red raddle on grey stone, drawn today as flat plaster boxes. Until both are delivered the page draws
+the north-basin `basalt` set for the walls (`MAT.rvBasalt`). **2 prompts.**
+
+`wall.drystone.gorge` (tintable; family `basalt` for the Reivers' walls):
+
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view,
+perfectly flat surface filling the whole frame edge to edge. Flat, even,
+shadowless lighting, as if scanned: no highlights, no vignette, no shading
+gradient across the image. No perspective, no objects, no text, no border,
+no watermark. The left edge must continue into the right edge and the top
+into the bottom. Material: a dry-stone wall laid without mortar, rough
+split blocks of dark grey basalt and a few brown sandstone pieces, roughly
+coursed, each stone 20 to 50 cm across, the gaps between them tight-packed
+with small flat pinning stones and shadowed voids (no mortar anywhere),
+faint lichen on some faces. Keep colours natural but slightly muted and
+even, so the texture can be tinted to different palettes without looking
+stained.
+```
+
+`decal.raddle.marks` (a decal with alpha, not tileable; on the wall sets above):
+
+```
+A single decal on a fully transparent background, PNG with alpha, square,
+1024x1024, front view, flat even lighting, no shadow, no text, no border.
+Content: marks daubed in red raddle (powdered red ochre in grease) as on
+grey stone: a block of tally strokes in groups of five with a stroke across,
+one open-handed handprint, and a rough downward arrow; the paint dry and
+chalky, brick red (#9a3a28), thin and patchy where the brush ran out, edges
+soft. Only the marks are opaque; everything else is transparent.
+```
+
+When they are delivered: add `wall.drystone.gorge` to the `basalt` family the Reivers bind (or a new `drystone` family in
+`kits/north-basin/materials.json`, aliased by `targets/reivers/88y`), pack it, rebuild `build.py --reivers`, and delete this
+section; the raddle decal replaces the plaster boxes of `rv_x_tally` and `rv_x_hand` (88q) and the arrears wall (88s).
