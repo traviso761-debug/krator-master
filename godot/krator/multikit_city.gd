@@ -1385,4 +1385,5 @@ static func update_lighting(city_root: Node3D, cam_pos: Vector3, sun_alt_rad: fl
 	last_us["rig"] = Time.get_ticks_usec() - t2
 	for k: String in ["us_mats", "us_buildings", "materialized", "visited", "indoor_mats", "active_buildings", "active_artificial_lights"]:
 		last_us[k] = res.get(k, 0)
+	last_us["pf"] = rig.get("_pf", {})
 	return res

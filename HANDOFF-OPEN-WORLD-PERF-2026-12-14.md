@@ -174,9 +174,22 @@ render CPU 15 ms; since then it is GPU 22–28 ms and render CPU 12–13 ms.
   each), including rings 16–260 km away.
 - Hiding the whole ground saves about 13.5 ms of GPU at city_block, about 8 ms at water_ground and about 4 ms at
   forest_edge.
-- Hiding one ring at a time gave about the same saving for every ring, whatever its triangle count, and the savings
-  add up to more than the whole ground's. That reads as an artifact of switching visibility (possibly the GI's
-  update after a change), not as each ring's cost, so the per-ring timings are not reliable yet.
+- A single pass of hiding one ring at a time was swamped by the GPU's drift. Repeating each ring three times
+  (city_block, noon), each against a baseline beside it, gives:
+
+  | ring hidden | GPU saved (3 runs) | mean |
+  |---|---|---|
+  | whole ground | | 9.4 ms |
+  | ring 0 (4 m cells, nearest) | 6.5 / 7.3 / 7.8 | 7.2 ms |
+  | ring 1 | 3.4 / 4.2 / 1.8 | 3.1 ms |
+  | rings 2–8 | within ±3 ms of noise | about 0 |
+
+  The far rings' million triangles cost next to nothing. The ground's cost is shading the near ground's pixels,
+  which fill much of the screen (rings 0–1 also cast the ground's shadows, but turning those off saved nothing
+  earlier).
+- The ground shader's `discard` (the skylight hole, set only in Tiguantin Viejo) was suspected of switching off
+  early depth testing, so the ground would be shaded under the buildings too. Compiled out (`gshader:nodiscard`)
+  and measured four times at each of three stops: no gain beyond the drift.
 
 **The 4 Hz main-thread spikes:** about every ninth frame at city_block spent 14–16 ms in node processing. This was
 the city's 4 Hz tick (`esper.gd` → `KratorMultikitCity.update_lighting`); `--light-prof` prints its parts per tick.
@@ -186,10 +199,26 @@ the city's 4 Hz tick (`esper.gd` → `KratorMultikitCity.update_lighting`); `--l
   (`krator/kit_lighting.gd` `_lazy_near`), lighting exactly the same buildings (`tests/kit_lighting_lazy_test.gd`).
 - The rig still costs about 1.5 ms a tick for its 31 lit buildings and 126 lights. Setting their values only when
   they change made no measurable difference.
-- About 1 tick in 11 still takes 15–30 ms, inside the rig's building loop, with nothing being built. The cause is
-  not known yet; setting light properties possibly waits on the rendering server.
-- City_block's 1% worst frames went from 37.0 to 31.8 ms at noon and from 35.8 to 28.0 ms at 22:00. Its median
-  frame is still bounded by the GPU (about 21–26 ms).
+- About 1 tick in 11 still takes 15–30 ms: a single wait of about one frame, landing at whichever point of the
+  building loop makes calls to the rendering server (the bulb colours; with those switched off, a light's setters).
+  The engine renders on the main thread here (thread model 1, "Safe"), so these calls aren't queued. Capping the
+  worker pool from 16 threads to 12 changed nothing, so it isn't the CPU being shared out. The cause is still not
+  known. These waits do not fall in the gate's measured frames: after the fix, none of city_block's spike frames
+  has node time over 15 ms (19–21 per hour before). Every remaining spike is a render-bound GPU frame.
+- Full gate rerun after the fix: still 8 of 15 (the same stops). City_block's 1% worst frames:
+
+  | city_block | 12:00 | 16:20 | 22:00 |
+  |---|---|---|---|
+  | before the fix | 37.0 ms | 38.4 ms | 35.8 ms |
+  | after the fix | 31.4 ms | 31.7 ms | 27.5 ms |
+
+**Where city_block's median frame goes now:** 26.9 ms at noon against 18.7 ms of GPU. The limit is the main thread,
+not the GPU: the engine renders on the main thread (thread model 1, "Safe"), so about 9 ms of node processing and
+about 12 ms of render CPU run back to back each frame. Candidates:
+- trial thread model 2 ("Separate": rendering on its own thread, overlapping the node processing), checking that
+  scripts calling the rendering server from worker threads stay safe;
+- cut the 9 ms of per-frame node processing (the perf tool's `--groups` and `--ablate` break it down);
+- cut the render CPU (draw calls: 5,712 at noon).
 
 ## Key files
 

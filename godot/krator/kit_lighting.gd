@@ -1159,7 +1159,11 @@ static func update_rig(rig: Dictionary, cam_pos: Vector3, sun_alt_rad: float, ov
 	var b_list: Array = rig.get("buildings", [])
 	if lazy and not bool(rig.get("walk_all", false)):
 		b_list = _lazy_near(rig, b_list, cam_pos, fade_m)
+	# the loop's parts timed (--light-prof prints them, multikit_city.gd)
+	var pf := {"head": 0, "mats": 0, "art": 0, "portal": 0}
+	var pt := Time.get_ticks_usec()
 	for b in b_list:
+		var pb0 := Time.get_ticks_usec()
 		var bset: Dictionary = b
 		var c_world: Vector3 = bset["center_world"]
 		var rad := float(bset["radius"])
@@ -1197,6 +1201,8 @@ static func update_rig(rig: Dictionary, cam_pos: Vector3, sun_alt_rad: float, ov
 			else:
 				iprobe.visible = false
 
+		var pb1 := Time.get_ticks_usec()
+		pf["head"] += pb1 - pb0
 		var prof: Dictionary = bset["profile"]
 		var is_elec := (eff_mode == MODE_ELECTRIFIED)
 		var col: Color = prof["elec_color"] if is_elec else prof["trad_color"]
@@ -1215,8 +1221,7 @@ static func update_rig(rig: Dictionary, cam_pos: Vector3, sun_alt_rad: float, ov
 		var time_gain := lerpf(day_floor, 1.0, night_factor)
 		var total_gain := dist_gain * time_gain * breath
 
-		# (perf, 2026-12-14: a value is set only when it changes. Every set is a call to the rendering server, and 126 lights
-		# set five ways each at every 4 Hz tick took 1.5 ms, and 20+ ms when the server's queue was full)
+		# (a value is set only when it changes: each set is a call to the rendering server)
 		for eh in (bset["elec_housings"] as Array):
 			if (eh as Node3D).visible != is_elec:
 				(eh as Node3D).visible = is_elec
@@ -1234,6 +1239,8 @@ static func update_rig(rig: Dictionary, cam_pos: Vector3, sun_alt_rad: float, ov
 		if halo_mat.albedo_color != halo_c:
 			halo_mat.albedo_color = halo_c
 
+		var pb2 := Time.get_ticks_usec()
+		pf["mats"] += pb2 - pb1
 		var art_lights: Array = bset["artificial_lights"]
 		for l in art_lights:
 			var omni := l as OmniLight3D
@@ -1260,6 +1267,8 @@ static func update_rig(rig: Dictionary, cam_pos: Vector3, sun_alt_rad: float, ov
 			if omni.visible:
 				active_art += 1
 
+		var pb3 := Time.get_ticks_usec()
+		pf["art"] += pb3 - pb2
 		var portal_gain := dist_gain * day_factor * 0.58
 		var p_lights: Array = bset["portal_lights"]
 		for pl_v in p_lights:
@@ -1273,8 +1282,10 @@ static func update_rig(rig: Dictionary, cam_pos: Vector3, sun_alt_rad: float, ov
 				pl.visible = portal_gain > 0.01
 			if pl.visible:
 				active_port += 1
+		pf["portal"] += Time.get_ticks_usec() - pb3
 
 	var t_m2 := Time.get_ticks_usec()
+	rig["_pf"] = pf
 	if lazy:
 		_lazy_note_built(rig, rig.get("buildings", []))
 	var active_probes := 0

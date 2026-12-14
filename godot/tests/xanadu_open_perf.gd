@@ -310,10 +310,12 @@ func _ablate_start() -> void:
 	var keys: Array = ["sdfgi", "vol_fog", "ssr", "ssao", "ssil", "glow", "msaa", "sun_shadow", "sky_process", "root_process", "everything", "skip:super", "skip:rebase", "skip:region", "skip:air", "skip:water", "skip:town", "skip:strongbow", "skip:gate", "ground:1", "ground:2", "ground:4", "ground:8", "ground:16", "ground:31"]
 	# --ablate=ground: the ground's GPU cost taken apart (2026-12-14): its five blocks switched off by the uniform and
 	# compiled out, the shader cut to its base texture, the ground casting no shadow
+	var keys_given := false
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--ablate-keys="):
 			keys = Array(a.substr(14).split(",", false))   # (with --ablate=ground) the steps named, e.g. gshader:const24,msaa
-	if abl_ground and keys.size() > 20:
+			keys_given = true
+	if abl_ground and not keys_given:
 		keys = ["msaa", "msaa2", "gshader:const1", "gshader:const2", "gshader:const4", "gshader:const8", "gshader:const16", "gshader:const31", "gshader:base", "gshader:noshadow"]
 	for k: String in keys:
 		abl.append([k, k])
@@ -498,6 +500,15 @@ func _ground_variant(kind: String, active: bool) -> void:
 			gm.shader = sh
 		"farlite_off":
 			(scene.get("region") as Object).call("set_far_lite", false)
+		"nodiscard":
+			# the skylight hole's discard taken out (a shader with a discard can lose the GPU's early depth test, so the ground
+			# would be shaded under the buildings too). Measured 2026-12-14 at city_block, water_ground and forest_edge, four
+			# times each against a baseline beside it: no gain beyond the GPU's drift
+			var sh4 := Shader.new()
+			var a4 := "\tif (skylight_hole.z > 0.0 && length(v_w.xz - skylight_hole.xy) < skylight_hole.z) {\n\t\tdiscard;\n\t}\n"
+			assert(_gs_orig.code.contains(a4))
+			sh4.code = _gs_orig.code.replace(a4, "")
+			gm.shader = sh4
 		_ when want.begins_with("file="):
 			var sh3 := Shader.new()   # another build of the ground's shader read from a file (an A/B: gshader:file=C:/.../x.gdshader)
 			sh3.code = FileAccess.get_file_as_string(want.substr(5))
