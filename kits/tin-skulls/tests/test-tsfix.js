@@ -25,7 +25,10 @@ T.ok('the segment is storeys 260-410 of the Launch body, its radii from 87-launc
 T.ok('the slabs stand on the 7.4 m storey pitch', S.slabs.every((s, i) => !i || Math.abs(s.z - S.slabs[i - 1].z - 7.4) < 1e-6));
 T.ok('every piece keeps its rules', F.ids.concat(F.wreckIds).every(id => !F.check(id).length), F.ids.concat(F.wreckIds).map(id => F.check(id).join(';')).filter(Boolean).join(' | '));
 T.ok('the trail runs about 6 km, the crater at its start, the shroud at its end', F.TRAIL.length === 6000 && F.TRAIL.pieces[0].id === 'crater' && F.TRAIL.pieces[F.TRAIL.pieces.length - 1].s === 6000);
-T.ok('the segment item: a room in each of 20 lived bays, each with a door on the gangway', F.item('tsw-segment').rooms.length === 20 && F.item('tsw-segment').rooms.every(r => r.doors.length === 1));
+{const I = F.item('tsw-segment').rooms, Ic = F.item('tsw-segment', { bay3L: 'cell' }).rooms;
+T.ok('the segment item: a room in each of 20 lived bays (the cage bay three cells), each door on its gangway passage, the 10 passages joined arch to arch out to the mouth',
+  I.length === 30 && Ic.length === 32 && I.every(r => r.doors.length === 1) && I.filter(r => /^bay/.test(r.id)).every(r => r.doors[0].to === 'g' + r.id.match(/\d+/)[0]) &&
+  I.filter(r => r.kind === 'court').map(r => r.doors[0].to).join(',') === 'street,g1,g2,g3,g4,g5,g6,g7,g8,g9', I.length + ' ' + Ic.length);}
 
 /* the HQ programme over many worlds and stages */
 const bad = [], stats = { inBays: 0, n: 0 };

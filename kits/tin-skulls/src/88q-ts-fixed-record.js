@@ -53,30 +53,35 @@ const TSFIX=(function(){
   /* the slabs: the storeys of the standing tower inside the section, each a disc on edge at z (front +z = the upper end) */
   const slabs=[];const k0=Math.ceil((y0-LAUNCH.bodyY0)/LAUNCH.storey),k1=Math.floor((y1-LAUNCH.bodyY0)/LAUNCH.storey);
   for(let k=k0;k<=k1;k++){const y=LAUNCH.bodyY0+k*LAUNCH.storey;slabs.push({k,z:r3((y-y0)-L/2),r:rAt(y)});}
-  const lip=4,arch={r:2.6,doorW:DOOR_W,doorH:2.1},gang=3.2,room={w:12,inset:.35,wallH:3.2,t:.12};
+  const lip=4,arch={r:2.6,doorW:DOOR_W,doorH:2.1},gang=3.2,room={w:8,inset:.35,wallH:3.2,t:.12};
   /* the lived bays: the ten nearest the mouth; a room each side of the gangway */
   const bays=[];const order=slabs.slice().sort((a,b)=>b.z-a.z);
   for(let i=0;i<10&&i+1<order.length;i++){const zf=order[i].z,zb=order[i+1].z,zc=r3((zf+zb)/2),dep=r3(zf-zb-.4-2*room.inset);
    for(const side of[-1,1]){const xi=side*gang/2,xo=side*(gang/2+room.w);
     bays.push({id:'bay'+(i+1)+(side<0?'L':'R'),n:i+1,side,x0:r3(Math.min(xi,xo)),x1:r3(Math.max(xi,xo)),z0:r3(zc-dep/2),z1:r3(zc+dep/2),zc,
      door:{x:r3(xi),z:zc},area:r2(room.w*dep)});}}
-  return{y0,y1,L,rBack,rFront,slabs,lip,arch,gang,room,bays,
-   lot:{w:r2(2*rBack+8),d:r2(L+2*lip+8)},h:r2(rBack+2)};
+  /* the gangway between the bay rooms, a passage a bay (kind court: open space under the hull, not furnished), each entered by the
+     hatch in the slab arch at its front (the mouth's from the yard) */
+  const gangs=[];for(let i=0;i<10&&i+1<order.length;i++){const zf=order[i].z,zb=order[i+1].z;
+   gangs.push({id:'g'+(i+1),n:i+1,x0:r3(-gang/2+.1),x1:r3(gang/2-.1),z0:r3(zb+.3),z1:r3(zf-.3),door:{x:0,z:r3(zf-.3)},to:i?'g'+i:'street'});}
+  return{y0,y1,L,rBack,rFront,slabs,lip,arch,gang,room,bays,gangs,
+   lot:{w:r2(2*rBack+26),d:r2(L+2*lip+12)},h:r2(rBack+2)};
  })();
 
  /* the wreck's pieces as defs (lot, height); the segment's lot carries the yard before its mouth */
  const WRECK={
-  'tsw-segment':{name:'the HQ segment: a body section of the Launch wreck on its side, half buried',w:SEG.lot.w,d:SEG.lot.d,h:SEG.h,types:['ruin'],role:'hq'},
-  'tsw-crater':{name:'the crater: the skirt, the plug and the bells upended round the spring',w:620,d:620,h:96,types:['ruin'],role:'oasis',
-   craterR:300,craterD:22,poolR:46,skirtTilt:.95},
-  'tsw-crumple':{name:'the crumpled lower body: a ridge of plates and stringers',w:240,d:160,h:62,types:['ruin'],role:'salvage'},
-  'tsw-terrace':{name:'a torn terrace and its glazed gallery',w:46,d:34,h:14,types:['ruin'],role:'wreck'},
-  'tsw-shroud':{name:'the payload shroud, mostly buried, its pilot mast out of the sand',w:150,d:220,h:62,types:['ruin'],role:'landmark'}
+  'tsw-segment':{name:'the HQ segment: a body section of the Launch wreck on its side, half buried',w:SEG.lot.w,d:SEG.lot.d,h:SEG.h,types:['military'],role:'hq'},
+  'tsw-crater':{name:'the crater: the skirt, the plug and the bells upended round the spring',w:620,d:620,h:200,   /* h: the box from the buried skirt's lowest point to the bells */
+  types:['infrastructure'],role:'oasis',
+   craterR:300,craterD:22,poolR:46,skirtTilt:.3},
+  'tsw-crumple':{name:'the crumpled lower body: a ridge of plates and stringers',w:240,d:160,h:62,types:['infrastructure'],role:'salvage'},
+  'tsw-terrace':{name:'a torn terrace and its glazed gallery',w:46,d:34,h:14,types:['infrastructure'],role:'wreck'},
+  'tsw-shroud':{name:'the payload shroud, mostly buried, its pilot mast out of the sand',w:150,d:220,h:62,types:['infrastructure'],role:'landmark'}
  };
 
  /* ---------------------------------------------------------------- the band's pieces */
  const PIECES={
-  gate:{name:'the gate: a ring section of the hull stood at the mouth, two Stalker-scrap totems',w:14,d:6,h:9,R:4.2,t:.5,types:['defense'],role:'gate',
+  gate:{name:'the gate: a ring section of the hull stood at the mouth, two Stalker-scrap totems',w:14,d:6,h:9,R:4.2,t:.5,types:['military'],role:'gate',
    door:{w:2.4,h:3.0}},
   cistern:{name:'the crater cistern: a cracked propellant tank on the crater floor, its hand pump and the channel from the spring',w:16,d:9,h:6.6,
    R:2.9,L:13,types:['infrastructure'],role:'cistern',holdsKg:null},
@@ -84,13 +89,13 @@ const TSFIX=(function(){
    hazard:{kind:'fire',gap:20}},
   chapel:{name:'the Oil Chapel in a bell\'s throat: the wax cauldron, the anointing bench, the plated helmets',w:20,d:22,h:16,R:7.2,types:['religious'],role:'shrine',
    job:'worship',door:{w:1.2,h:2.2},room:'shrine'},
-  mast:{name:'the Listening Mast: the shroud\'s pilot mast hung with plates and wire, a lookout\'s hide in cover below it',w:8,d:8,h:18,types:['defense'],role:'lookout'},
-  cages:{name:'the yard cages: grilles and plate doors on a frame of hull ribs',w:8,d:4.4,h:2.8,cells:3,types:['defense'],role:'cages',
+  mast:{name:'the Listening Mast: the shroud\'s pilot mast hung with plates and wire, a lookout\'s hide in cover below it',w:8,d:8,h:18,types:['military'],role:'lookout'},
+  cages:{name:'the yard cages: grilles and plate doors on a frame of hull ribs',w:8,d:4.4,h:2.8,cells:3,types:['military'],role:'cages',
    door:{w:.9,h:1.9},room:'cell'},
   declare:{name:'the Declaration Post: a booth with a serial board and a weighing beam, where outsiders declare their cargo',w:9,d:7,h:4.4,
-   types:['commercial'],role:'fence',job:'trading',door:{w:1.0,h:2.0},room:'shop'},
+   types:['market'],role:'fence',job:'trading',door:{w:1.0,h:2.0},room:'shop'},
   picket:{name:'the picket line, its wind screen of hull panels',w:16,d:5,h:2.6,beasts:8,types:['farm'],role:'mounts'},
-  sandbed:{name:'a sand bed: a Stalker-style ambush pit with a hide-and-plate lid under a hand of sand',w:3.4,d:1.8,h:.5,types:['defense'],role:'ambush'}
+  sandbed:{name:'a sand bed: a Stalker-style ambush pit with a hide-and-plate lid under a hand of sand',w:3.4,d:1.8,h:.5,types:['military'],role:'ambush'}
  };
  /* the cistern holds what its tank's volume holds (godot/krator/CARGO.md: min(cap_kg, cap_m3 x density)); the tank is cracked
     above two thirds of its radius, so it fills to there */
@@ -100,8 +105,15 @@ const TSFIX=(function(){
  function rect(x0,z0,x1,z1){return[[r3(x0),r3(z0)],[r3(x1),r3(z0)],[r3(x1),r3(z1)],[r3(x0),r3(z1)]];}
  function item(id,kinds){
   if(id==='tsw-segment'){const ks=kinds||{};
-   const rooms=SEG.bays.map(b=>({id:b.id,kind:ks[b.id]||'barracks',poly:rect(b.x0,b.z0,b.x1,b.z1),y:0,h:SEG.room.wallH,level:0,
-    doors:[{at:[b.door.x,b.door.z],w:DOOR_W,swing:'none',to:'street'}]}));
+   const rooms=[];
+   for(const b of SEG.bays){const k=ks[b.id]||'barracks',to='g'+b.n;
+    /* the cages' bay is three cells side by side along the gangway, each its own grille door */
+    if(k==='cell'){const dz=(b.z1-b.z0)/3;for(let j=0;j<3;j++){const z0=b.z0+j*dz,z1=z0+dz;
+      rooms.push({id:b.id+'abc'[j],kind:k,poly:rect(b.x0,r3(z0+(j?.06:0)),b.x1,r3(z1-(j<2?.06:0))),y:0,h:SEG.room.wallH,level:0,
+       doors:[{at:[b.door.x,r3((z0+z1)/2)],w:DOOR_W,swing:'none',to}]});}}
+    else rooms.push({id:b.id,kind:k,poly:rect(b.x0,b.z0,b.x1,b.z1),y:0,h:SEG.room.wallH,level:0,doors:[{at:[b.door.x,b.door.z],w:DOOR_W,swing:'none',to}]});}
+   for(const g of SEG.gangs)rooms.push({id:g.id,kind:'court',poly:rect(g.x0,g.z0,g.x1,g.z1),y:0,h:SEG.room.wallH,level:0,
+    doors:[{at:[g.door.x,g.door.z],w:SEG.arch.doorW,swing:'none',to:g.to}]});
    return{key:'ts-fix-segment',name:'Tin-Skull HQ in the Launch wreck',set:'tinskull',culture:'tinskull',wealth:.55,types:['military'],
     residence:true,house:false,units:1,lot:[SEG.lot.w,SEG.lot.d],bodies:[],rooms};}
   const P=PIECES[id];if(!P||!P.room)return null;let rooms;
@@ -120,7 +132,7 @@ const TSFIX=(function(){
  const FILLS={gate:{fill:'piece',key:'tsf-gate'},fence:{fill:'piece',key:'tsf-declare'},tribute:{fill:'piece',key:'tsf-declare'},
   forge:{fill:'piece',key:'tsf-plateshop'},mounts:{fill:'piece',key:'tsf-picket'},lookouts:{fill:'piece',key:'tsf-mast'},
   beds:{fill:'piece',key:'ts-<frame>-<rank>'},store:{fill:'piece',key:'tsf-cistern'}};
- const ROOM_KIND={boss:'audience',vault:'strongroom',cages:'cell',store:'store',ts_galley:'kitchen',ts_chapel:'shrine',ts_plateshop:'smithy',
+ const ROOM_KIND={boss:'audience',vault:'store',cages:'cell',store:'store',ts_galley:'kitchen',ts_chapel:'shrine',ts_plateshop:'smithy',
   beds:'barracks',forge:'smithy',gate:'guard'};
  function hq(o){o=o||{};const K=typeof KCAMP!=='undefined'?KCAMP:o.KCAMP;if(!K||!K.outlawHQ)return{error:'core/camp/52-camp-outlaw-hq.js is not loaded'};
   /* the bays carry no position, so the programme keeps every hazard (the forge, the plate shop) out of them, in the yard */
@@ -143,7 +155,12 @@ const TSFIX=(function(){
   const g=rec.slots.find(q=>q.kind==='gate'&&q.at&&q.at.bay);
   if(g){const gb=SEG.bays.find(b=>b.id===g.at.bay),m=SEG.bays.find(b=>b.n===1&&b.side===gb.side&&!kinds[b.id])||SEG.bays.find(b=>b.n===1&&!kinds[b.id]);
    if(m&&gb.n!==1){delete kinds[gb.id];byBay[gb.id]=byBay[gb.id].filter(x=>x!=='gate');if(!byBay[gb.id].length)delete byBay[gb.id];
-    g.at.bay=m.id;g.at.x=r2((m.x0+m.x1)/2);g.at.z=m.zc;kinds[m.id]=ROOM_KIND.gate;byBay[m.id]=['gate'];}}
+    g.at.bay=m.id;g.at.x=r2((m.x0+m.x1)/2);g.at.z=m.zc;kinds[m.id]=ROOM_KIND.gate;byBay[m.id]=['gate'];}
+   else if(!m&&gb.n!==1){/* both mouth bays taken: the gate swaps with the occupant of the mouth bay on its side */
+    const mb=SEG.bays.find(b=>b.n===1&&b.side===gb.side),occ=rec.slots.filter(q=>q.at&&q.at.bay===mb.id);
+    for(const q of occ){q.at.bay=gb.id;q.at.x=r2((gb.x0+gb.x1)/2);q.at.z=gb.zc;}
+    byBay[gb.id]=occ.map(q=>q.kind);kinds[gb.id]=kinds[mb.id];
+    g.at.bay=mb.id;g.at.x=r2((mb.x0+mb.x1)/2);g.at.z=mb.zc;kinds[mb.id]=ROOM_KIND.gate;byBay[mb.id]=['gate'];}}
   let k=0;for(const b of SEG.bays)if(!kinds[b.id])kinds[b.id]=(k++)%3===2?'store':'barracks';
   const racks=SEG.bays.filter(b=>kinds[b.id]==='barracks').length;
   /* the fence and the tribute: the Declaration Post stands at the shroud, 6 km from the water, so no trader sees the oasis */

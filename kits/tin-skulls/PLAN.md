@@ -1,9 +1,54 @@
-# kits/tin-skulls: plan (proposed, not built)
+# kits/tin-skulls: plan (built 2026-12-14, steps T1-T5; T6 owed)
 
 The Tin-Skulls (BF-07, `core/region/BANDITS-PIRATES-BOUNTIES-SCOPE.md` section 2), boss "Unit Zero-Nine": scavengers
 who rivet Stalker scrap-plates to their heads and smear themselves in machine-wax, believing Hub 01's mechs take them
 for machines. The proposal doc holds the full design and the open questions:
-https://claude.ai/artifact/2bRZ1JaGtgm2NsJqmLGfkh (2026-12-14). Nothing here is built until the owner says so.
+https://claude.ai/artifact/2bRZ1JaGtgm2NsJqmLGfkh (2026-12-14). The owner said "commence build" on 2026-12-14 (after PR 38
+built the shared outlaw HQ); section 0 says what was built and where it differs from the plan below.
+
+## 0. As built (2026-12-14)
+
+The page: `python3 tools/build.py kits/tin-skulls` writes `dist/tin-skulls.html`; `python3 verify.py dist/tin-skulls.html
+--assert [--interiors]` passes (25 shanties, 9 band pieces, 5 wreck pieces, every planned door cut, every ruin seated);
+`tools/asbuilt` (adapter `tin-skulls`) has every gated count at 0 (`asbuilt/REVIEW.md`). Tests: `node tests/test-tsmod.js`,
+`node tests/test-tsfix.js`.
+
+| Fragment | Tag | What |
+|---|---|---|
+| `26k-kit.js`, `39j-ts-ix.js`, `53z-ts-vocab.js` | data | the kit, its palette (vertex colours), the furniture chain `scrap, post-apoc, nomad, generic`, the tag vocabulary |
+| `40-ts-kit.js` | draw | the toolkit: walls with door gaps, vaults and gables, slabs in any plane, leaves, covers, stencils, plates, drifts |
+| `88p-ts-mod-record.js` | G data | `TSMOD`, the shanties on core/modhouse |
+| `88q-ts-fixed-record.js` | G data | `TSFIX`: the Launch's numbers, the trail, the site, the HQ segment and its bays, the band's pieces, `hq()` |
+| `88r-ts-mod-houses.js` | draw | the shanties' drawer; defs `ts-<site>-<rank>` (seeds 9571-9579; frame and state are build options) |
+| `88s-ts-fixed.js` | draw | the wreck (`tsw-*`, seeds 9580-9584) and the band's pieces (`tsf-*`, 9560-9568) |
+| `88t-ts-camp.js` | G data | `KCAMP.CULTURES.tinskull` and `TSCAMP.subCamp` (the sand beds) |
+| `89-rows.js`, `91z-ts-world.js` | data | the sheet's rows; core/ruins watches the wreck and the shattered shanties |
+
+Where it differs from the plan:
+- **The wreck is drawn in this kit, not in `kits/ancients` (T3a).** `TSFIX.LAUNCH` copies `87-launch.js`'s numbers as data,
+  so no Ancients page changes and no Ancients seed block is claimed. The body's radius is linear between its ends.
+- **The HQ segment's bays** are 8 m rooms either side of a 3.2 m gangway (not 12 m: the larger rooms read as sparse to the
+  furnisher). The gangway is ten passage rooms (kind `court`, not furnished), one a bay, joined through the hatch in each
+  slab's arch out to the mouth. The cages' bay is three cells. The vault is a `store` room (the catalog has no strongroom
+  pieces for this culture's chain).
+- **The programme's post-pass** (`TSFIX.hq`): one slot a bay; the gate moved to a mouth bay (swapping with its occupant when
+  both are taken); the fence and the tribute at the shroud.
+- **The crater's skirt** is tilted 0.3 rad, not 0.95: upended with the plug to the sky and the rim in the sand. Its def's
+  height (200 m) runs from the buried rim to the bells.
+- **The sub-camp row** lives in this kit (88t), registered when core/camp is on the page, so `kits/tents` is untouched; the
+  `tinskull` tent dress was not made (the sub-camps draw TSMOD shanties).
+- **Not done:** T6 (the Godot capture: `tools/modhouse/kit_capture.js` is on PR 34's branch, not on main); the scope docs'
+  "near Stair" (`core/region/BANDITS-PIRATES-BOUNTIES-SCOPE.md`, `openworld/catch-bowl/PLAN-RAIDS.md`) not yet corrected;
+  the oasis is not yet a record on the scale model; textures (vertex colours only, `KNOWN_ISSUES.md`).
+
+## Core adoption
+
+`core/engine` (read in place, the page and its host), `core/modhouse` (TSMOD), `core/rand` (KRAND: every draw seeded by a
+hash, `stream` for the wreck's scatter), `core/tags` (every def's tags; the `tinskull` culture), `core/door` (every leaf
+through `svLeaf`), `core/walk` (floors; yard props under `svNoWalk`), `core/furnish` and `kits/interiors` (the rooms),
+`core/ruins` (KRUINS watches the wreck and the shattered), `core/space` and `core/camp` (KCAMP.outlawHQ lays the HQ;
+KCAMP.outlawCamp the sub-camps), `core/atmos` (the placeholder sky). No PRNG, noise, sky or harness of its own.
+`tools/check_core_use.py`: nothing new.
 
 ## Shape
 
@@ -110,6 +155,7 @@ Placing the camps on the Catch's ground is the region's job (`openworld/catch-bo
 8. New families stay off the shared palettes until the all-builds rebuild. Agreed.
 9. Shattered camps are drawn, on `core/ruins`. Agreed.
 10. The sand-bed pits copy the Stalkers' ambush. Agreed.
-11. New: what brought it down. Default left open (a failed launch, a failed return, or shot down all fit).
+11. New: what brought it down. Decided (2026-12-14): an open mystery.
 12. New: the oasis's name. Default a name in the Catch's four tongues at the build; the band calls it by a serial.
-13. New: who knows of it. Default Stair's divers rumour a "sky-wreck"; no caravan goes.
+13. New: who knows of it. Decided (2026-12-14): a semi-open secret that a wreck is out there; the Tin-Skulls have always
+    driven looters away.

@@ -84,6 +84,7 @@ ASBUILT_NIGHTLY = [
     ('kits/yuni/dist/yuni-frontier.html', 'yuni-frontier', []),   # the frontier homesteads' interiors (kits/yuni/asbuilt/REVIEW.md)
     ('kits/iziz-vernacular/dist/iziz-vernacular-desert.html', 'iziz-desert', []),   # the desert tier's houses (PLAN-DESERT.md D3)
     ('kits/archmen/dist/archmen.html', 'archmen', []),   # the Archmen houses' interiors (kits/archmen/asbuilt/REVIEW.md)
+    ('kits/tin-skulls/dist/tin-skulls.html', 'tin-skulls', []),   # the Tin-Skull shanties and the HQ bays in the wreck (kits/tin-skulls/asbuilt/REVIEW.md)
     # the Throne colony kit's houses drawn hollow with their interiors (settlements/voth/catalog/colony-interiors.html)
     ('settlements/voth/catalog/colony-interiors.html', 'voth-colony', []),
     # the towns (as-built session B, 2026-12-10; budgets accepted from each town's reviewed findings.json). Qiblai's city
