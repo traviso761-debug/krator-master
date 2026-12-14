@@ -138,7 +138,7 @@ const DDVFIX=(function(){
   const fence=rec.slots.find(q=>q.kind==='fence');
   if(fence){const P=PIECES.trade;out.push(Object.assign({id:fence.id+':0',slot:'fence',piece:'trade',key:'ddv-trade',ry:yaw,w:P.w,d:P.d},at(-12-P.d/2,0)));}
   const look=rec.slots.find(q=>q.kind==='lookouts');
-  if(look){const n=Math.max(2,look.need&&look.need.n||2),P=PIECES.breastwork;for(let i=0;i<n;i++){const side=i%2?1:-1,sd=s*(i+1)/(n+1);
+  if(look){const n=Math.max(2,look.need&&look.need.n!=null?look.need.n:2),P=PIECES.breastwork;for(let i=0;i<n;i++){const side=i%2?1:-1,sd=s*(i+1)/(n+1);
    out.push(Object.assign({id:look.id+':'+i,slot:'lookouts',piece:'breastwork',key:'ddv-breastwork',ry:r3(yaw+side*Math.PI/2),w:P.w,d:P.d},at(sd,side*(W/2+TUNE.lookoutOut))));}}
   return{pieces:out,spine,length:r2(s),width:W};}
  /* every lot apart: centres at least 0.8 of the sum of their half extents (the pieces are round or nearly) */

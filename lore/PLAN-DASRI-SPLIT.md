@@ -63,6 +63,18 @@ Free villages as rows with their sites; **V2** the four highway villages as Izan
 shed, mulberry grove, stud); **V3** names on the model (`tools/scale-model`, pins renamed, types kept) and each village's
 raid state from the Dust-Devils' sim.
 
+**Built 2026-12-14 (V0-V2; V3 paused with the sim).** `core/hamlet/ext/29-hamlet-dasri-free.js` (the `dasri_free` row on the
+Dust-Devils kit's defs and the Dasri kit's stores, foci `ranch`, `salt` and its own `saltpeter`; the `ddv-*` boxes pending at
+DDVFIX's footprints until that kit is captured, `KHAMLET.DSF.dims` answers them) and `core/hamlet/ext/29v-hamlet-desert-villages.js`
+(the `izani_dasri` row with the foci `rice`, `silk`, `stud`, `road`, and `KHAMLET.DSV`: W1-W6 and W8 with pins, names, people and
+quarters; `KHAMLET.DSV.lay(id)`). Tests `core/hamlet/ext/test-hamlet-dasri-free.js` (16) and `test-hamlet-desert-villages.js` (13).
+Deviations: one hamlet's lanes hold fewer than 500 people of big houses, so a village is laid as **quarters** side by side
+across its road: Horsewell two spring camps (250 + 200); Riceford the Izani post (300) and two rice quarters (325 each);
+Wagonhold the wagon stage (400), an Izani quarter (300) and a herders' quarter (400); Mulberry silk, rice and stud quarters
+(450 each), the granary town (300) and the emmer and flax fields (150). The paddy, the mulberry grove, the silk shed, the stud
+and the toll gate are named pending boxes (`izd_*`): no kit draws them yet. Windrock is `walled` on its record; no hamlet
+draws a wall yet.
+
 ### 4a. W9 Hullfall: the Station's crater (Travis, 2026-12-14: "a village that's built in an impact crater where a segment of the orbiting Station fell to earth; curved hull plates form overhangs under which a thriving scrap industry village works")
 
 Proposed; the doc's questions 26-31 carry the defaults.
