@@ -1,0 +1,281 @@
+{
+"page": "kits/dust-devils/dist/dust-devils.html",
+"adapter": "dust-devils",
+"index": {
+"meshes": 16,
+"leaves": 8,
+"tris": 7750,
+"cap": 201930,
+"arch": 7748,
+"shell": 0,
+"ground": 2,
+"cells": 2016,
+"items": 17974,
+"ms": 17
+},
+"findings": [
+{
+"kind": "height",
+"sub": "taller",
+"x": -37.5,
+"y": 1.7,
+"z": -3.7,
+"text": "drawn ceiling at 2.35 (mesh #ffffff 83.3x2.9x648.6 under ? in ?), the record's top at 1.7 (+0.65 m, the space over the record no room claims)",
+"room": "ddv-fix-wickiup:ddv-fix-wickiup.main",
+"unit": "ddv-fix-wickiup",
+"plane": 0.05,
+"code": "H1",
+"sheet": "ddv-fix-wickiup/00-y0_05.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -21.8,
+"y": 1.75,
+"z": -3.7,
+"text": "drawn ceiling at 2.3 (mesh #ffffff 34.5x2.7x659.3 under ? in ?), the record's top at 1.75 (+0.55 m, the space over the record no room claims)",
+"room": "ddv-fix-blacktent:ddv-fix-blacktent.main",
+"unit": "ddv-fix-blacktent",
+"plane": 0.05,
+"code": "H1",
+"sheet": "ddv-fix-blacktent/00-y0_05.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -21.8,
+"y": 0.9,
+"z": -3.7,
+"text": "the outer architecture stands inside the room: 1.78 m² of faces at about y 0.9 (mesh #ffffff 77.6x2.7x699.5 under ? in ? 1.78 m²)",
+"room": "ddv-fix-blacktent:ddv-fix-blacktent.main",
+"unit": "ddv-fix-blacktent",
+"plane": 0.05,
+"code": "H2",
+"sheet": "ddv-fix-blacktent/00-y0_05.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 8.5,
+"y": 0.1,
+"z": -7.6,
+"unit": "ddv-fix-shelter",
+"plane": 0.1,
+"text": "about 5 m² enclosed and claimed by no room (x 6.6..10.6, z -8.3..-6.3); under mesh #ffffff 86.5x7.2x709.2 under ? in ? 0.8 m over the probe, over mesh #ae9068 1600.0x1600.0x0.0 under ? in ? 1.6 m under it; beside ddv-fix-shelter:ddv-fix-shelter.main",
+"code": "U1",
+"sheet": "ddv-fix-shelter/00-y0_1.svg",
+"area": 5,
+"bbox": [
+6.6,
+10.6,
+-8.3,
+-6.3
+],
+"beside": [
+"ddv-fix-shelter:ddv-fix-shelter.main"
+],
+"up": 0.77,
+"down": 1.6
+}
+],
+"rooms": {
+"ddv-fix-wickiup:ddv-fix-wickiup.main": {
+"floor": 0,
+"ceiling": 2.35,
+"pieces": 2,
+"floorWhat": "mesh #ae9068 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 83.3x2.9x648.6 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-38.12,
+2.34,
+-2.61,
+-38.4,
+2.34,
+-2.83,
+-37.59,
+2.6,
+-3.61
+],
+"ceilAt": [
+-38.35,
+-2.83
+]
+},
+"ddv-fix-blacktent:ddv-fix-blacktent.main": {
+"floor": 0,
+"ceiling": 2.3,
+"pieces": 8,
+"floorWhat": "mesh #ae9068 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 34.5x2.7x659.3 under ? in ?",
+"floorTri": [
+-800,
+0,
+-800,
+-800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+-26.6,
+2.68,
+-3.71,
+-26.6,
+1.68,
+-0.96,
+-17,
+2.68,
+-3.71
+],
+"ceilAt": [
+-23.76,
+-2.66
+]
+},
+"ddv-fix-shelter:ddv-fix-shelter.main": {
+"floor": 0,
+"ceiling": 2.2,
+"pieces": 4,
+"floorWhat": "mesh #ae9068 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 86.5x7.2x709.2 under ? in ?",
+"floorTri": [
+-800,
+-0.0,
+800,
+800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+6,
+2.2,
+-6,
+11.4,
+2.2,
+-6,
+11.4,
+2.2,
+-1.85
+],
+"ceilAt": [
+9.67,
+-4.44
+]
+},
+"ddv-fix-lodge:ddv-fix-lodge.cell0": {
+"floor": 0,
+"ceiling": 2.1,
+"pieces": 2,
+"floorWhat": "mesh #ae9068 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 50.8x3.0x698.1 under ? in ?",
+"floorTri": [
+-800,
+-0.0,
+800,
+800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+19.9,
+2.1,
+-5.6,
+26.5,
+2.1,
+-5.6,
+26.5,
+2.1,
+-1.8
+],
+"ceilAt": [
+22.34,
+-4.39
+]
+},
+"ddv-fix-lodge:ddv-fix-lodge.cell1": {
+"floor": 0,
+"ceiling": 2.1,
+"pieces": 2,
+"floorWhat": "mesh #ae9068 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 50.8x3.0x698.1 under ? in ?",
+"floorTri": [
+-800,
+-0.0,
+800,
+800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+19.9,
+2.1,
+-5.6,
+26.5,
+2.1,
+-5.6,
+26.5,
+2.1,
+-1.8
+],
+"ceilAt": [
+25.34,
+-4.39
+]
+},
+"ddv-fix-trade:ddv-fix-trade.main": {
+"floor": 0,
+"ceiling": 2.34,
+"pieces": 5,
+"floorWhat": "mesh #ae9068 1600.0x1600.0x0.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 79.8x1.9x648.9 under ? in ?",
+"floorTri": [
+-800,
+-0.0,
+800,
+800,
+-0.0,
+800,
+800,
+0,
+-800
+],
+"ceilTri": [
+34.6,
+2.34,
+-5.9,
+39.8,
+2.34,
+-5.9,
+39.8,
+2.34,
+-1.5
+],
+"ceilAt": [
+38.12,
+-4.44
+]
+}
+}
+}

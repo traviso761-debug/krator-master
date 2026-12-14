@@ -1,11 +1,24 @@
 # kits/dust-devils: the Dust-Devils' camp kit (BF-12): the plan (2026-12-14)
 
-**Status: a plan, nothing built.** Travis, 2026-12-14: "scope a group of dasri bandits in the desert between Verge and
-Eidolon, leaning into the Apache side of their cultural milieu", and "these new bandits would tie into the bandit raid
-mission in esper". The proposal doc, with the lore and 21 open questions, is
-https://claude.ai/artifact/ShsMEY349h7uXFwkhgxNSv . Travis answered "good" on 2026-12-14, so every default in the doc is taken; nothing is built until he says go. The
-faction's row is `BF-12` in `core/region/BANDITS-PIRATES-BOUNTIES-SCOPE.md` section 2, marked proposed. It rests on the
-Bowl / Free Dasri split, planned in `lore/PLAN-DASRI-SPLIT.md`.
+**Status: DD0-DD4 built 2026-12-14; DD5 (the sim) paused.** Travis, 2026-12-14: "scope a group of dasri bandits in the desert
+between Verge and Eidolon, leaning into the Apache side of their cultural milieu", and "these new bandits would tie into the
+bandit raid mission in esper". The proposal doc is https://claude.ai/artifact/ShsMEY349h7uXFwkhgxNSv ; Travis took every default
+("good"), then "commence builds but pause at sim level" (07:57). The faction's row is `BF-12` in
+`core/region/BANDITS-PIRATES-BOUNTIES-SCOPE.md` section 2. It rests on the Bowl / Free Dasri split, `lore/PLAN-DASRI-SPLIT.md`.
+
+## 0. As built (2026-12-14)
+
+- **DD0** `src/30-ddv-record.js` (`DDVFIX`, `[G data]`): 14 pieces with rooms and openings (every opening has a closer), the two
+  sites, `hq()` on `core/camp/52` (`KCAMP.outlawHQ`, canyon form, followers 30%), `plan()`, `overlaps`, `tinajaHolds`.
+  `tests/test-ddv.js` 16 checks (10,000 HQs over both seasons and every stage).
+- **DD1** `src/40`, `src/45`: the pieces `ddv-<id>` standing and shattered (seeds 9620-9633), doors cut into `KDOORCUT.dustdevil`,
+  shattered ones watched by core/ruins; textures from the library (`materials.json`, 20 families).
+- **DD2** `src/88t-ddv-camp.js`: `KCAMP.CULTURES.dust_devils` registered from the kit (as Tin-Skulls does; kits/tents untouched),
+  sub-camps of 12-30 drawn with the kit's pieces. **Deviation:** no `free-dasri` tent dress in kits/tents yet (KNOWN_ISSUES).
+- **DD3** `src/88h-ddv-hq.js`: `ddv-hq-summer` (the Crow's Table) and `ddv-hq-winter` (the Thorn), seeds 9634-9635.
+- **DD4** interiors on `kits/interiors` (chain nomad, dasri, generic); `tools/asbuilt` run, `asbuilt/REVIEW.md`, ASBUILT_NIGHTLY row,
+  budgets all 0 on the gated counts.
+- **Deviations:** the grass is a stand-in thatch (`core/materials/PROMPTS-NEEDED.md` 101); the HQ canyons are tor lines on the sheet.
 
 ## 1. The faction in brief
 
