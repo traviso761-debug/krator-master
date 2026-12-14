@@ -66,7 +66,7 @@
   F.opening=(lx,lz,nx,nz,w,h,ly,oo)=>{oo=oo||{};const rec={at:R3([lx,ly||0,lz]),n:R3([nx,nz]),w:r3(w),h:r3(h),style:oo.style||'open',to:oo.to||'interior',g:tag};
    doors.push(rec);F.doors.push([lx+nx*.9,ly||0,lz+nz*.9]);return rec;};
   F.archband=(fam,lx,ly,lz,face,ow,oh,t,dep,col,oo)=>{oo=oo||{};
-   put({k:'arch',p:R3([lx,ly,lz]),ry:r3(face||0),ow:r3(ow),oh:r3(oh),t:r3(t),dep:r3(dep||0),ex:oo.pointed||2,c:c0(col),m:fam});};
+   put({k:'arch',p:R3([lx,ly,lz]),ry:r3(face==null?0:face),ow:r3(ow),oh:r3(oh),t:r3(t),dep:r3(dep==null?0:dep),ex:oo.pointed==null?2:oo.pointed,c:c0(col),m:fam});};
   F.disc=(lx,ly,lz,nx,nz,r0,thick,col,fam)=>{put({k:'disc',p:R3([lx,ly,lz]),n:R3([nx,nz]),r:r3(r0),t:r3(thick||.3),c:c0(col),m:fam||'plaster'});};
   F.toron=(lx,ly,lz,nx,nz,len,r0)=>{const L=len||1.1,col=typeof TORONC!=='undefined'?TORONC[0]:(typeof PAL!=='undefined'&&PAL.timber?PAL.timber[0]:0x6a4e34);
    F.rod(lx-nx*.3,ly,lz-nz*.3,lx+nx*L,ly-.05,lz+nz*L,r0||.09,col,'timber');};
@@ -158,16 +158,16 @@
    seg(u,s,0,h);seg(s,e,0,o.y0);seg(s,e,o.y1,h);u=Math.max(u,e);}
   seg(u,L,0,h);return out;}
  function ixPrims(B,o){o=o||{};const col=o.col==null?0xd8ccb4:o.col,fam=o.fam||'plaster',floor=o.floorCol==null?0x9a7a56:o.floorCol,out=[];
-  for(const f of B.floors||[])if(f.level>0)out.push(...slabBoxes(f.poly,f.holes,f.y,f.thick||B.slab||.2,floor,o.floorFam||'timber'));
+  for(const f of B.floors||[])if(f.level>0)out.push(...slabBoxes(f.poly,f.holes,f.y,f.thick!=null?f.thick:B.slab!=null?B.slab:.2,floor,o.floorFam||'timber'));
   for(const w of B.walls||[]){if(w.kind==='exterior')continue;
-   const ops=(w.openings||[]).map(q=>({u:q.u,w:q.w,y0:q.y0||0,y1:q.y1||2.1}));
-   out.push(...wallBoxes(w.a,w.b,w.y,w.h,w.thick||B.partition||.12,ops,col,fam,'ix'));}
+   const ops=(w.openings||[]).map(q=>({u:q.u,w:q.w,y0:q.y0==null?0:q.y0,y1:q.y1==null?2.1:q.y1}));
+   out.push(...wallBoxes(w.a,w.b,w.y,w.h,w.thick!=null?w.thick:B.partition!=null?B.partition:.12,ops,col,fam,'ix'));}
   for(const S of B.stairs||[]){const n=Math.max(2,S.risers|0),dx=(S.top[0]-S.foot[0])/n,dz=(S.top[1]-S.foot[1])/n,rise=(S.y1-S.y0)/n,
     run=Math.hypot(dx,dz),ry=r3(Math.atan2(S.dir[0],S.dir[1]));
    for(let i=0;i<n;i++)out.push({k:'box',p:R3([S.foot[0]+dx*(i+.5),S.y0+rise*i,S.foot[1]+dz*(i+.5)]),s:R3([S.w,rise+.04,run+.02]),r:ry,c:floor,m:o.floorFam||'timber',g:'ix'});}
   return out;}
  function ixRooms(B){return(B.rooms||[]).map(R=>({id:R.id.split('.').slice(-1)[0],kind:R.kind,level:R.level==null?null:R.level,y:r3(R.y),h:r3(R.h),
-  poly:R.poly.map(R3),doors:(R.doors||[]).map(d=>({at:R3(d.at||[0,0]),w:r3(d.w||.9),to:String(d.to||'').split('.').slice(-1)[0]}))}));}
+  poly:R.poly.map(R3),doors:(R.doors||[]).map(d=>({at:R3(d.at||[0,0]),w:r3(d.w==null?.9:d.w),to:String(d.to||'').split('.').slice(-1)[0]}))}));}
 
  /* ---------------------------------------------------------------- the pack */
  /* adapter: {kit, draw(F, H), shell?(H) -> {runs, match(prims) -> prims less the shell}, plan?(H) -> planned building | null,

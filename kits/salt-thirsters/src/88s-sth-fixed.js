@@ -18,7 +18,7 @@ function sthSection(L,o){o=o||{};const B=STHMOD.BARREL,hz=B.w/2;
   for(let x=-L/2+.6;x<L/2;x+=2.4)if(!(o.gaps||[]).some(g=>Math.abs(g.x-x)<g.w))box('iron',x,B.h*.55,-hz+.01,.08,.9,.012,P('rust'));
   if(o.bank!==false)ellip('earth',0,0,-hz+.6,L*.48,.22,.5,P('siltDark'),0,8);});}
 /* a partition across a barrel at x (local to the piece): a sack-and-mud wall with a doorway and a hide in it (or a grille) */
-function sthPartition(x,cz,o){o=o||{};const B=STHMOD.BARREL,t=.35,dw=o.w||1.0,dh=o.h||1.9,dz=o.dz||0;
+function sthPartition(x,cz,o){o=o||{};const B=STHMOD.BARREL,t=.35,dw=o.w==null?1.0:o.w,dh=o.h==null?1.9:o.h,dz=o.dz==null?0:o.dz;
  sthWall('sack',P('sack'),x,cz-B.w/2,x,cz+B.w/2,t,0,o.top||B.h,[{at:B.w/2+dz,w:dw,h:dh}]);
  sthWallFace('sack',x,cz-B.w/2,x,cz+B.w/2,t,0,o.top||B.h,1,[{at:B.w/2+dz,w:dw,h:dh}]);
  sthJambs(o.leaf||'hide',x,0,cz+dz,PI/2,dw,dh,t);sthLeaf(o.leaf||'hide',x,0,cz+dz,PI/2,dw,dh,{name:o.name||'partition hide',locked:!!o.locked});

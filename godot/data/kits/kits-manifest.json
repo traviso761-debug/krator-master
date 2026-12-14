@@ -1,8 +1,8 @@
 {
   "format": "krator-kits-manifest",
   "version": 1,
-  "kitCount": 90,
-  "totalPieces": 3537,
+  "kitCount": 93,
+  "totalPieces": 3574,
   "kits": {
     "islanders": {
       "id": "islanders",
@@ -12,7 +12,7 @@
       "pack": "islanders",
       "defaultDoorH": 2.2,
       "access": "pile",
-      "pieceCount": 190,
+      "pieceCount": 211,
       "tradeCount": 40,
       "order": [
         "node-iron-low",
@@ -204,7 +204,28 @@
         "ie-shelter-aframe",
         "ie-shelter-long",
         "ie-camp-kitchen",
-        "ie-camp-store"
+        "ie-camp-store",
+        "is-mod-west-poor",
+        "is-mod-west-middle",
+        "is-mod-west-rich",
+        "is-mod-east-poor",
+        "is-mod-east-middle",
+        "is-mod-east-rich",
+        "is-mod-west-poor-water",
+        "kr-chart-house",
+        "kr-store",
+        "kr-cage",
+        "kr-tar-works",
+        "kr-root-berth",
+        "kr-mast-tree",
+        "kr-pass-boom",
+        "kr-offering-raft",
+        "kr-careen",
+        "kr-ancestor",
+        "kr-mod-oar",
+        "kr-mod-hand",
+        "kr-mod-kapitan",
+        "kr-cove"
       ],
       "pieces": {
         "node-iron-low": {
@@ -2470,6 +2491,260 @@
           "wealth": "poor",
           "types": [
             "industry"
+          ]
+        },
+        "is-mod-west-poor": {
+          "name": "Modular West Islander house (poor)",
+          "w": 22.0,
+          "d": 20.0,
+          "h": 9.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "is-mod-west-middle": {
+          "name": "Modular West Islander house (middle)",
+          "w": 24.0,
+          "d": 24.0,
+          "h": 13.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "is-mod-west-rich": {
+          "name": "Modular West Islander house (rich)",
+          "w": 36.0,
+          "d": 30.0,
+          "h": 17.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "is-mod-east-poor": {
+          "name": "Modular Kautoan house (poor)",
+          "w": 17.0,
+          "d": 17.5,
+          "h": 9.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "is-mod-east-middle": {
+          "name": "Modular Kautoan house (middle)",
+          "w": 24.0,
+          "d": 23.5,
+          "h": 17.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "is-mod-east-rich": {
+          "name": "Modular Kautoan house (rich)",
+          "w": 34.0,
+          "d": 32.0,
+          "h": 24.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "is-mod-west-poor-water": {
+          "name": "Modular West Islander house (poor, water)",
+          "w": 18.0,
+          "d": 24.0,
+          "h": 9.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "kr-chart-house": {
+          "name": "Chart house (Tei Lete)",
+          "w": 9.0,
+          "d": 7.0,
+          "h": 9.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "military"
+          ]
+        },
+        "kr-store": {
+          "name": "Pile store (Tei Lete)",
+          "w": 7.0,
+          "d": 5.0,
+          "h": 7.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "industry"
+          ]
+        },
+        "kr-cage": {
+          "name": "Ransom cage (Tei Lete)",
+          "w": 4.4,
+          "d": 3.4,
+          "h": 3.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "military"
+          ]
+        },
+        "kr-tar-works": {
+          "name": "Tar works (Tei Lete)",
+          "w": 8.0,
+          "d": 6.0,
+          "h": 4.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "industry"
+          ]
+        },
+        "kr-root-berth": {
+          "name": "Root berth (Tei Lete)",
+          "w": 9.0,
+          "d": 30.0,
+          "h": 8.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "kr-mast-tree": {
+          "name": "Mast tree lookout (Tei Lete)",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 16.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "military"
+          ]
+        },
+        "kr-pass-boom": {
+          "name": "Pass boom (Tei Lete)",
+          "w": 24.0,
+          "d": 3.0,
+          "h": 5.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "military",
+            "infrastructure"
+          ]
+        },
+        "kr-offering-raft": {
+          "name": "Offering raft (Tei Lete)",
+          "w": 4.0,
+          "d": 3.0,
+          "h": 5.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "religious"
+          ]
+        },
+        "kr-careen": {
+          "name": "Careening spit (Tei Lete)",
+          "w": 16.0,
+          "d": 28.0,
+          "h": 5.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "industry"
+          ]
+        },
+        "kr-ancestor": {
+          "name": "Ancestor shrine (Tei Lete)",
+          "w": 5.0,
+          "d": 5.0,
+          "h": 4.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "religious"
+          ]
+        },
+        "kr-mod-oar": {
+          "name": "Rover house (oar, Tei Lete)",
+          "w": 20.0,
+          "d": 22.0,
+          "h": 11.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "kr-mod-hand": {
+          "name": "Rover house (hand, Tei Lete)",
+          "w": 26.0,
+          "d": 28.0,
+          "h": 18.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "kr-mod-kapitan": {
+          "name": "Rover house (kapitan, Tei Lete)",
+          "w": 34.0,
+          "d": 34.0,
+          "h": 24.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "kr-cove": {
+          "name": "The Red Tails' cove (established)",
+          "w": 110.0,
+          "d": 284.0,
+          "h": 24.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "military",
+            "dwelling-multi"
           ]
         }
       },
@@ -33761,6 +34036,190 @@
         ]
       }
     },
+    "iziz-halls": {
+      "id": "iziz-halls",
+      "name": "Iziz Vernacular Guild and Mercenary Halls (the Watch and the Reliquary)",
+      "culture": "iziz",
+      "lineage": "vernacular",
+      "pack": "iziz",
+      "defaultDoorH": 2.4,
+      "access": "ground",
+      "pieceCount": 6,
+      "tradeCount": 0,
+      "order": [
+        "vern_hall_lodge",
+        "vern_hall_town",
+        "vern_hall_great",
+        "vern_hall_company",
+        "vern_hall_watch",
+        "vern_hall_reliquary"
+      ],
+      "pieces": {
+        "vern_hall_lodge": {
+          "name": "Guild lodge",
+          "w": 24.0,
+          "d": 36.0,
+          "h": 14.0,
+          "variants": 2,
+          "family": "Guild and mercenary halls",
+          "wealth": "civic",
+          "types": [
+            "civic"
+          ]
+        },
+        "vern_hall_town": {
+          "name": "Guild hall",
+          "w": 26.0,
+          "d": 52.0,
+          "h": 15.0,
+          "variants": 2,
+          "family": "Guild and mercenary halls",
+          "wealth": "civic",
+          "types": [
+            "civic"
+          ]
+        },
+        "vern_hall_great": {
+          "name": "Great guild hall",
+          "w": 45.0,
+          "d": 111.0,
+          "h": 16.0,
+          "variants": 2,
+          "family": "Guild and mercenary halls",
+          "wealth": "civic",
+          "types": [
+            "civic"
+          ]
+        },
+        "vern_hall_company": {
+          "name": "Mercenary company's hall",
+          "w": 55.0,
+          "d": 66.0,
+          "h": 18.0,
+          "variants": 2,
+          "family": "Guild and mercenary halls",
+          "wealth": "civic",
+          "types": [
+            "civic",
+            "military",
+            "multi-family dwelling"
+          ]
+        },
+        "vern_hall_watch": {
+          "name": "The Watch (the hiring bourse in the Ancient police station)",
+          "w": 56.0,
+          "d": 72.0,
+          "h": 26.0,
+          "variants": 2,
+          "family": "Guild and mercenary halls",
+          "wealth": "civic",
+          "types": [
+            "civic",
+            "military",
+            "multi-family dwelling"
+          ]
+        },
+        "vern_hall_reliquary": {
+          "name": "The Reliquary (the Salvagers' hall in the Ancient laboratory)",
+          "w": 44.0,
+          "d": 58.0,
+          "h": 18.0,
+          "variants": 2,
+          "family": "Guild and mercenary halls",
+          "wealth": "civic",
+          "types": [
+            "civic",
+            "industry"
+          ]
+        }
+      },
+      "trades": {}
+    },
+    "republic-halls": {
+      "id": "republic-halls",
+      "name": "Iron Republic Guild and Mercenary Halls",
+      "culture": "republican",
+      "lineage": "vernacular",
+      "pack": "highlands",
+      "defaultDoorH": 2.5,
+      "access": "ground",
+      "pieceCount": 5,
+      "tradeCount": 0,
+      "order": [
+        "hl_rep_hall_lodge",
+        "hl_rep_hall_town",
+        "hl_rep_hall_great",
+        "hl_rep_hall_company",
+        "hl_rep_hall_bourse"
+      ],
+      "pieces": {
+        "hl_rep_hall_lodge": {
+          "name": "Guild lodge",
+          "w": 26.0,
+          "d": 44.0,
+          "h": 13.0,
+          "variants": 2,
+          "family": "Guild and mercenary halls",
+          "wealth": "civic",
+          "types": [
+            "civic"
+          ]
+        },
+        "hl_rep_hall_town": {
+          "name": "Guild hall",
+          "w": 30.0,
+          "d": 68.0,
+          "h": 16.0,
+          "variants": 2,
+          "family": "Guild and mercenary halls",
+          "wealth": "civic",
+          "types": [
+            "civic"
+          ]
+        },
+        "hl_rep_hall_great": {
+          "name": "Great guild hall",
+          "w": 62.0,
+          "d": 192.0,
+          "h": 17.0,
+          "variants": 2,
+          "family": "Guild and mercenary halls",
+          "wealth": "civic",
+          "types": [
+            "civic"
+          ]
+        },
+        "hl_rep_hall_company": {
+          "name": "Frikompani hall",
+          "w": 60.0,
+          "d": 108.0,
+          "h": 24.0,
+          "variants": 2,
+          "family": "Guild and mercenary halls",
+          "wealth": "civic",
+          "types": [
+            "civic",
+            "military",
+            "multi-family dwelling"
+          ]
+        },
+        "hl_rep_hall_bourse": {
+          "name": "Hiring bourse (the Roketstad kontor)",
+          "w": 52.0,
+          "d": 48.0,
+          "h": 16.0,
+          "variants": 2,
+          "family": "Guild and mercenary halls",
+          "wealth": "civic",
+          "types": [
+            "civic",
+            "military",
+            "multi-family dwelling"
+          ]
+        }
+      },
+      "trades": {}
+    },
     "highlands-rustic": {
       "id": "highlands-rustic",
       "name": "Highland Cantons (Rustic Log & Fachwerk)",
@@ -41649,6 +42108,102 @@
           ],
           "fw": 21.0,
           "fd": 43.0
+        }
+      },
+      "trades": {}
+    },
+    "xanadu-halls": {
+      "id": "xanadu-halls",
+      "name": "Xanadu Guild and Mercenary Halls",
+      "culture": "xanadu",
+      "lineage": "xanadu",
+      "pack": "xanadu",
+      "defaultDoorH": 2.6,
+      "access": "ground",
+      "pieceCount": 5,
+      "tradeCount": 0,
+      "order": [
+        "xa_hall_lodge",
+        "xa_hall_town",
+        "xa_hall_great",
+        "xa_hall_company",
+        "xa_hall_bourse"
+      ],
+      "pieces": {
+        "xa_hall_lodge": {
+          "name": "Guild lodge",
+          "w": 26.0,
+          "d": 52.0,
+          "h": 8.0,
+          "variants": 2,
+          "family": "Guild and mercenary halls",
+          "wealth": "civic",
+          "types": [
+            "civic",
+            "industry"
+          ],
+          "fw": 25.0,
+          "fd": 51.0
+        },
+        "xa_hall_town": {
+          "name": "Guild hall",
+          "w": 28.0,
+          "d": 62.0,
+          "h": 11.0,
+          "variants": 2,
+          "family": "Guild and mercenary halls",
+          "wealth": "civic",
+          "types": [
+            "civic",
+            "industry"
+          ],
+          "fw": 27.0,
+          "fd": 61.0
+        },
+        "xa_hall_great": {
+          "name": "Great guild hall",
+          "w": 52.0,
+          "d": 96.0,
+          "h": 12.0,
+          "variants": 2,
+          "family": "Guild and mercenary halls",
+          "wealth": "civic",
+          "types": [
+            "civic",
+            "industry"
+          ],
+          "fw": 51.0,
+          "fd": 95.0
+        },
+        "xa_hall_company": {
+          "name": "Mercenary company's hall",
+          "w": 46.0,
+          "d": 112.0,
+          "h": 12.0,
+          "variants": 2,
+          "family": "Guild and mercenary halls",
+          "wealth": "civic",
+          "types": [
+            "military",
+            "multi-family dwelling"
+          ],
+          "fw": 45.0,
+          "fd": 111.0
+        },
+        "xa_hall_bourse": {
+          "name": "Hiring bourse",
+          "w": 40.0,
+          "d": 60.0,
+          "h": 12.0,
+          "variants": 1,
+          "family": "Guild and mercenary halls",
+          "wealth": "civic",
+          "types": [
+            "military",
+            "multi-family dwelling"
+          ],
+          "fw": 39.0,
+          "fd": 59.0
         }
       },
       "trades": {}

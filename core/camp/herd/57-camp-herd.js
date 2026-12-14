@@ -91,7 +91,7 @@
   KCAMP.herd.check = function (rec, T) {
     var f = [], need = 0;
     (rec.pen.stalls || []).forEach(function (s) {
-      var brk = (T.rows[rec.kind].breed || {}).breakAge || 1, k = /^young/.test(s.cls) ? Number(s.cls.slice(5)) / brk : 1;
+      var brk = (b => b == null ? 1 : b)((T.rows[rec.kind].breed || {}).breakAge), k = /^young/.test(s.cls) ? Number(s.cls.slice(5)) / brk : 1;
       need += s.n * stallOf(T, s.kind, k);
     });
     if (rec.pen.area + 0.5 < need) f.push('pens: ' + rec.pen.area + ' m2 for beasts whose stalls need ' + Math.round(need));
