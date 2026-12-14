@@ -871,6 +871,7 @@ func gate_sites() -> void:
 	for root: Node3D in [gh_sites, oh_sites]:
 		if root != null and is_instance_valid(root):
 			gate_stats[str(root.name)] = SiteGate.update(root, p)
+	gate_stats["Theodiga"] = XaDam.gate(anchor, cam.global_position)   # the levels and the town (the ruin stays)
 
 
 func _process(dt: float) -> void:
