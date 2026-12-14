@@ -51,6 +51,13 @@ const script = [
   { op: 'HOUSE_REROLL', id: h2, menu: mid2, day: 5, expect: true },
   { op: 'HOUSE_REROLL', id: h2, menu: poor, day: 5, expect: 'is poor' },
   { op: 'HOUSE_DELIVER', id: h1, goods: half, day: 6, expect: true },
+  { op: 'HOUSE_WORK', id: h1, crew: [{ by: 'pc-ana', skill: 60 }, { by: 'pc-bo', skill: 20 }], hours: 40, day: 6, expect: true },
+  { op: 'HOUSE_WORK', id: h1, crew: [], hours: 8, day: 6, expect: 'a crew' },
+  { op: 'HOUSE_WORK', id: h1, crew: [{ by: 'pc-ana' }, { by: 'pc-ana' }], hours: 8, day: 6, expect: 'twice' },
+  { op: 'HOUSE_WORK', id: h1, crew: [{ by: 'pc-ana', skill: 140 }], hours: 8, day: 6, expect: '0..100' },
+  { op: 'HOUSE_WORK', id: h1, crew: [{ by: 'pc-ana', skill: 60 }], hours: 0, day: 6, expect: 'hours must' },
+  { op: 'HOUSE_WORK', id: h1, crew: [{ by: 'pc-ana', skill: 60 }, { by: 'pc-bo', skill: 20 }], hours: 99999, day: 6, expect: true },
+  { op: 'HOUSE_WORK', id: h1, crew: [{ by: 'pc-ana', skill: 60 }], hours: 8, day: 6, expect: 'no goods on site' },
   { op: 'HOUSE_FINISH', id: h1, day: 6, expect: 'still owed' },
   { op: 'HOUSE_REROLL', id: h1, menu: 'yu_mod_rich#2', day: 6, expect: 'only a planned house' },
   { op: 'HOUSE_DELIVER', id: h1, goods: rest, day: 7, expect: true },
@@ -78,6 +85,13 @@ const left = KH.owed(reg, h1, ctx);
 T.ok('a house is finished only when its whole bill is delivered (the group edit left ' + JSON.stringify(left) + ')',
   Object.keys(left).length ? !fin1.ok : fin1.ok, fin1.why);
 if (Object.keys(left).length) { KH.apply(reg, { op: 'HOUSE_DELIVER', id: h1, goods: left, day: 9 }, ctx); steps.push({ op: { op: 'HOUSE_DELIVER', id: h1, goods: left, day: 9 }, ok: true, why: '' }); }
+const fin1b = KH.apply(reg, { op: 'HOUSE_FINISH', id: h1, day: 9 }, ctx);
+steps.push({ op: { op: 'HOUSE_FINISH', id: h1, day: 9 }, ok: fin1b.ok, why: fin1b.ok ? '' : fin1b.why });
+T.ok('with every good delivered the house still waits on its work (labour by a crew)', !fin1b.ok && /work .* h done/.test(fin1b.why), fin1b.why);
+const pg = KH.progress(reg, h1, ctx);
+const wop = { op: 'HOUSE_WORK', id: h1, crew: [{ by: 'pc-ana', skill: 60 }, { by: 'pc-bo', skill: 20 }, { by: 'pc-cy' }], hours: Math.ceil(pg.need / 2), day: 9 };
+const wr = KH.apply(reg, wop, ctx); steps.push({ op: wop, ok: wr.ok, why: wr.ok ? '' : wr.why });
+T.ok('a crew of three adds hours x the sum of their rates and the work reaches what is needed', wr.ok && KH.get(reg, h1).work >= pg.need - 1e-6, JSON.stringify(KH.progress(reg, h1, ctx)));
 /* the camp is abandoned: finishing an already-delivered house is bookkeeping, not building, and stays allowed */
 const fin2 = KH.apply(reg, { op: 'HOUSE_FINISH', id: h1, day: 9 }, ctx);
 steps.push({ op: { op: 'HOUSE_FINISH', id: h1, day: 9 }, ok: fin2.ok, why: fin2.ok ? '' : fin2.why });
@@ -94,6 +108,14 @@ T.neg('two lots side by side touch but do not overlap', q => !KH.overlaps(KH.foo
   [{ at: { x: 0, z: 0 }, lot: { w: 10, d: 10 } }, { at: { x: 9, z: 0 }, lot: { w: 10, d: 10 } }], [{ at: { x: 0, z: 0 }, lot: { w: 10, d: 10 } }, { at: { x: 10, z: 0 }, lot: { w: 10, d: 10 } }]);
 T.ok('a turned lot\'s footprint is its rectangle turned (Basis(UP, ry))', (() => { const F = KH.footprint({ at: { x: 0, z: 0, ry: Math.PI / 2 }, lot: { w: 4, d: 2 } });
   return Math.abs(F[1][0] - (-1)) < 1e-9 && Math.abs(F[1][1] - (-2)) < 1e-9; })());
+T.ok('each worker adds in proportion to their skill; two alike do twice one (rate 0.4 at 0, 1 at 50, 1.6 at 100)',
+  KH.workRate(0) === 0.4 && Math.abs(KH.workRate(50) - 1) < 1e-12 && Math.abs(KH.workRate(100) - 1.6) < 1e-12 && KH.workRate(null) === KH.workRate(15) && (() => {
+    const mk = () => ({ work: 0, delivered: { brick: 1200 }, stage: 'building' }), B = { brick: 1200 }, a = mk(), b = mk();
+    KH.crewWork(a, { crew: [{ by: 'x', skill: 40 }], hours: 2 }, B, 'T'); KH.crewWork(b, { crew: [{ by: 'x', skill: 40 }, { by: 'y', skill: 40 }], hours: 2 }, B, 'T');
+    return Math.abs(b.work - 2 * a.work) < 1e-9; })());
+T.neg('work is capped by the least delivered share of the bill', q => { const H = { work: 0, delivered: q, stage: 'building' };
+  KH.crewWork(H, { crew: [{ by: 'x', skill: 50 }], hours: 1e6 }, { brick: 1200, timber: 100 }, 'T'); return H.work <= KH.workNeed({ brick: 1200, timber: 100 }) * 0.5 + 1e-9; },
+  { brick: 1200, timber: 100 }, { brick: 1200, timber: 50 });
 T.ok('the bill grows with an edit that adds goods and the base is the pack\'s', JSON.stringify(B0) === JSON.stringify(Object.fromEntries(Object.entries(P.bill.kg).filter(([, v]) => v > 0))));
 
 /* the fixture for Godot's twin */
