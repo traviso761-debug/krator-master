@@ -11,7 +11,9 @@ const KTrade := preload("res://krator/items/ktrade.gd")
 const TELEPORT_M := 72.0 + 31.0                        # C1: a minute's walk (it was 72 m; at the drawn pace 3.25) and some
 const WALK_SHARE_MAX := 0.15                           # C6b: the house's time on the way, at most
 const ARRIVE_M := 3.0                                  # C6a
-const STUCK_MIN := 60                                  # C6a: an hour on the way and not there
+const STUCK_MIN := 60                                  # C6a: an hour on the way without moving, or set down that far from its spot
+                                                       # (at the drawn pace an honest walk across the house takes over an hour:
+                                                       # C6b and the walk lengths count those)
 const BED_M := 1.5                                     # C8: asleep this near its berth
 const MEALS_DAY := 2                                   # C9
 const PRESENT_MIN := 16 * 60                           # C9: in the monastery this much of the day
@@ -90,6 +92,9 @@ func _run() -> void:
 	var lived := 0
 	var walking := 0
 	var walk_by := {}
+	var walk_role := {}
+	var lived_role := {}
+	var walk_rl := {}
 	var run_len: Array = []
 	var run_doing: Array = []
 	var runs: Array = []   # [minutes, doing] of each walk that ended
@@ -133,6 +138,12 @@ func _run() -> void:
 				if md == "walk":
 					walking += 1
 					walk_by[str(p.get("doing", "?"))] = int(walk_by.get(str(p.get("doing", "?")), 0)) + 1
+					var rk := "%s %s" % [str(p["base_role"]), str(p.get("doing", "?"))]
+					walk_role[rk] = int(walk_role.get(rk, 0)) + 1
+				if md != "away":
+					lived_role[str(p["base_role"])] = int(lived_role.get(str(p["base_role"]), 0)) + 1
+				if md == "walk":
+					walk_rl[str(p["base_role"])] = int(walk_rl.get(str(p["base_role"]), 0)) + 1
 			# C1: a person moves at most a minute's walk (or its cart's drive); the away are in the valley
 			if md != "away" and str(prev_mode[i]) != "away":
 				var d: float = pos.distance_to(prev_pos[i] as Vector3)
@@ -141,14 +152,15 @@ func _run() -> void:
 					tele_people[i] = true
 					if teleports <= 4:
 						_off("C1 teleport", "%s (%s, %s) moved %.0f m in a minute at day %d %02d:%02d" % [p["id"], p["role"], md, d, day, int(hour), t % 60], 0)
+			var moved: float = pos.distance_to(prev_pos[i] as Vector3)
 			prev_pos[i] = pos
 			prev_mode[i] = md
-			# C6a: on its way for an hour and not there
-			if md == "walk" or md == "at" and pos.distance_to(p["target_pos"] as Vector3) > ARRIVE_M:
+			# C6a: on its way an hour without moving, or at its place an hour and not at its spot
+			if md == "walk" and moved < 0.5 or md == "at" and pos.distance_to(p["target_pos"] as Vector3) > ARRIVE_M:
 				if int(far_since[i]) < 0:
 					far_since[i] = t
 				elif t - int(far_since[i]) > STUCK_MIN and not stuck_rec.has(i):
-					stuck_rec[i] = "%s (%s): %.0f m from %s (%s, %s) for an hour, day %d %02d:00" % [p["id"], p["role"], pos.distance_to(p["target_pos"] as Vector3), p["place_id"], p["doing"], md, day, int(hour)]
+					stuck_rec[i] = "%s (%s): %.0f m from %s (%s, %s), still for an hour, day %d %02d:00" % [p["id"], p["role"], pos.distance_to(p["target_pos"] as Vector3), p["place_id"], p["doing"], md, day, int(hour)]
 			else:
 				far_since[i] = -1
 			# C8: asleep only on its berth
@@ -228,6 +240,19 @@ func _run() -> void:
 	for e: Variant in wl.slice(0, 10):
 		wline += " %s %.0f%%" % [(e as Array)[1], 100.0 * float((e as Array)[0]) / maxf(1.0, float(walking))]
 	print(wline)
+	var rl2: Array = []
+	for k: Variant in walk_role:
+		rl2.append([int(walk_role[k]), str(k)])
+	rl2.sort()
+	rl2.reverse()
+	var rline := "  walking by role and purpose (share of all walking):"
+	for e: Variant in rl2.slice(0, 12):
+		rline += " %s %.0f%%" % [(e as Array)[1], 100.0 * float((e as Array)[0]) / maxf(1.0, float(walking))]
+	print(rline)
+	var sline := "  each role's own walking share:"
+	for k: Variant in lived_role:
+		sline += " %s %.0f%%" % [k, 100.0 * float(walk_rl.get(k, 0)) / maxf(1.0, float(lived_role[k]))]
+	print(sline)
 	if ws > WALK_SHARE_MAX:
 		_off("C6b walking share", "%.1f%% of the house's time is spent walking (at most %.0f%%)" % [ws * 100.0, WALK_SHARE_MAX * 100.0])
 	for ob: Variant in off_bed:

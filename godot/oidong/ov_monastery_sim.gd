@@ -45,7 +45,15 @@ static var WALK_M_MIN: float = KGamePace.town_m_per_min()
 const MAX_CATCHUP_MIN := 240        # more than this behind: a skip
 const PATHS_PER_TICK := 300         # walk-graph searches a minute (the rest set off a minute later)
 const HUNGRY_H := 6.5               # hours without a meal before a person goes to eat
+const MEAL_WAIT_H := 3              # hunger waits for a timetabled meal this close
+const MEAL_HOLD_MIN := 180          # a person set off to a meal keeps to it until fed, this long at most (at the drawn
+                                    # pace the refectory is half an hour from a far cell: the hour's end turned diners back
+                                    # unfed, and hunger sent them again)
 const MEAL_STAY_MIN := 25
+const WARD_Y_MAX := 20.0            # below this the ward (the rock's top is y 40): the monastic there eat at the ward's mess
+                                    # in the kitchens, not the refectory up the stairs (600-700 m by the drawn ways)
+const HUNGRY_FED_H := 14.0          # one whose timetable feeds it today (EAT, TEA) goes hungry only this long after a meal:
+                                    # the house eats at dawn and noon and keeps the fast after noon (40-ls-plan WEEK_SCHEDULES)
 const TEA_MEAL_AFTER_H := 3.0       # at a tea house the lay eat if this long since their last meal
 const PORTER_KG := 25.0
 const WAGE_T := 0.35                # a day's wage, Talents (Skywatch's)
@@ -103,7 +111,9 @@ var _acc_embody := 0.0
 var carters: Array = []   # cart idx -> person idx
 var place_seats := {}     # place id -> KSeats: its room's seats and tables (the exporter's seats, the catalog's sizes)
 var seat_free := {}       # place id -> seats nobody has
-var _spot_next := {}      # place id -> the next standing spot dealt there (in turn: comers spread over the place)
+var _spot_next := {}      # place id -> the next standing spot dealt there (a place with no spots: round its centre)
+var _spot_held := {}      # place id -> PackedInt32Array: how many hold each of its spots
+var _spot_share := {}     # place id -> {spot * 64 + share: true}: the shares of its spots held
 var place_load := {}      # place id -> people whose goal it is now (a place takes no more than its cap while another has room)
 
 var metrics := {
@@ -640,14 +650,43 @@ func _goal_for(p: Dictionary, act: String) -> Array:
 		var wa := float(idx % 3) / 3.0 * TAU
 		var wp := WHEEL_C + Vector3(cos(wa) * WHEEL_R, 0.0, sin(wa) * WHEEL_R)
 		return ["wheel", "wheel", wp, nearest_node(wp)]
+	if act == "STUDY_CELL" and bool(p["has_bed"]):
+		return ["place", str(p["home"]), p["bed_pos"], int(p["bed_node"])]   # (his texts learnt in his cell, by his berth)
 	var pid := ""
 	if act == "WORK" and job == "cook":
 		pid = "kitchens"
 	elif act == "EAT":
-		pid = "refectory"
+		pid = _mess_for(p)
 	else:
 		pid = _place_for(p, act)
 	return _place_goal(p, pid, act, "place")
+
+
+## the timetable has a meal within the next MEAL_WAIT_H hours (the night's fast runs past HUNGRY_H by the morning prayer:
+## the monks keep the assembly and eat at the meal after it, not walk out of prayer to the refectory)
+func _meal_soon(p: Dictionary) -> bool:
+	var day := int(floor(now_min / 1440.0))
+	var hi := int(floor(now_min / 60.0)) % 24
+	for k in range(1, MEAL_WAIT_H + 1):
+		var h := hi + k
+		if _sched_act(p, day + h / 24, h % 24) == "EAT":
+			return true
+	return false
+
+
+## today's timetable has a meal in it (EAT, or the lay's TEA)
+func _fed_today(p: Dictionary) -> bool:
+	var day := int(floor(now_min / 1440.0))
+	for h in range(24):
+		var a := _sched_act(p, day, h)
+		if a == "EAT" or a == "TEA":
+			return true
+	return false
+
+
+## where a monastic eats: the refectory on the rock, or the ward's mess in the kitchens for one down in the ward
+func _mess_for(p: Dictionary) -> String:
+	return "kitchens" if (p["page_pos"] as Vector3).y < WARD_Y_MAX else "refectory"
 
 
 ## a goal at a place: a seat of its room when the act is sat for and one is free (or already its own), else a standing
@@ -678,10 +717,64 @@ func _place_goal(p: Dictionary, pid: String, act: String, kind: String) -> Array
 ## kept while it stays
 func _my_spot(p: Dictionary, pid: String) -> int:
 	if str(p.get("spot_pid", "")) != pid:
+		_leave_spot(p)
 		p["spot_pid"] = pid
-		p["spot_i"] = int(_spot_next.get(pid, 0))
-		_spot_next[pid] = int(p["spot_i"]) + 1
+		var spots: Array = (places_by_id.get(pid, {}) as Dictionary).get("spots", [])
+		if spots.is_empty():
+			p["spot_i"] = int(_spot_next.get(pid, 0))
+			_spot_next[pid] = int(p["spot_i"]) + 1
+		else:
+			# the nearest spot held least, from where she is (her own floor first): the place's spots spread over its
+			# floors and wings, and at the drawn pace the far end of the library is half an hour on from the near one
+			if not _spot_held.has(pid):
+				var h := PackedInt32Array()
+				h.resize(spots.size())
+				_spot_held[pid] = h
+			var held: PackedInt32Array = _spot_held[pid]
+			var at: Vector3 = p.get("page_pos", Vector3.ZERO)
+			var low := 1 << 30
+			for k in range(held.size()):
+				low = mini(low, held[k])
+			var best := 0
+			var bd := INF
+			for k in range(spots.size()):
+				if held[k] != low:
+					continue
+				var s_a: Array = spots[k]
+				var dy := float(s_a[2]) - at.y
+				var d := Vector2(float(s_a[0]) - at.x, float(s_a[1]) - at.z).length_squared() + dy * dy * 9.0
+				if d < bd:
+					bd = d
+					best = k
+			held[best] += 1
+			_spot_held[pid] = held
+			# the first free share of that spot (a share past the first is stepped aside by _spot; one left by a
+			# leaver is taken again, never one still held)
+			var taken: Dictionary = _spot_share.get(pid, {})
+			var sh := 0
+			while taken.has(best * 64 + sh):
+				sh += 1
+			taken[best * 64 + sh] = true
+			_spot_share[pid] = taken
+			p["spot_k"] = best
+			p["spot_sh"] = sh
+			p["spot_i"] = best + sh * spots.size()
 	return int(p["spot_i"])
+
+
+## gives up the spot held at its place (gone elsewhere)
+func _leave_spot(p: Dictionary) -> void:
+	var pid := str(p.get("spot_pid", ""))
+	if pid != "" and _spot_held.has(pid) and int(p.get("spot_k", -1)) >= 0:
+		var held: PackedInt32Array = _spot_held[pid]
+		var k := int(p["spot_k"])
+		if k < held.size() and held[k] > 0:
+			held[k] -= 1
+			_spot_held[pid] = held
+		if _spot_share.has(pid):
+			(_spot_share[pid] as Dictionary).erase(k * 64 + int(p.get("spot_sh", 0)))
+	p["spot_k"] = -1
+	p["spot_pid"] = ""
 
 
 func _take_seat(p: Dictionary, pid: String, sid: String) -> void:
@@ -757,6 +850,20 @@ func _place_for(p: Dictionary, act: String) -> String:
 	for c_v: Variant in cands:
 		if str((c_v as Dictionary)["id"]) == cur:
 			return cur
+	# a works short of its crew first (Econ.CREW: the gardens and the orchard both farmed, not only the nearer), nearest
+	var crew_best := ""
+	var crew_d := INF
+	var at0: Vector3 = p.get("page_pos", Vector3.ZERO)
+	for c_v0: Variant in cands:
+		var pl0: Dictionary = c_v0
+		var id0 := str(pl0["id"])
+		if float(place_load.get(id0, 0)) < float(Econ.CREW.get(id0, 0.0)):
+			var d0: float = Vector3(float(pl0.get("x", 0.0)), float(pl0.get("y", 0.0)), float(pl0.get("z", 0.0))).distance_to(at0)
+			if d0 < crew_d:
+				crew_d = d0
+				crew_best = id0
+	if crew_best != "":
+		return crew_best
 	# the nearest place with room, from where she is (at the drawn pace a hall across the house is an hour's walk: it was
 	# dealt in turn by her index, near or far); all full, the least full
 	var at: Vector3 = p.get("page_pos", Vector3.ZERO)
@@ -781,6 +888,8 @@ func _place_for(p: Dictionary, act: String) -> String:
 
 
 func _set_goal(p: Dictionary, g: Array, doing: String) -> void:
+	if doing in ["EAT", "MEAL"] and not (str(p["doing"]) in ["EAT", "MEAL"]):
+		p["meal_set"] = now_min
 	p["doing"] = doing
 	if str(g[1]) != str(p.get("load_pid", "")):
 		if str(p.get("load_pid", "")) != "":
@@ -791,7 +900,7 @@ func _set_goal(p: Dictionary, g: Array, doing: String) -> void:
 	if g.size() < 5:
 		_free_seat(p)
 	if str(g[1]) != str(p.get("spot_pid", "")):
-		p["spot_pid"] = ""      # (gone elsewhere: coming back, it is dealt a spot again)
+		_leave_spot(p)      # (gone elsewhere: coming back, it is dealt a spot again)
 	if key == str(p["goal_key"]):
 		return
 	p["goal_key"] = key
@@ -812,14 +921,16 @@ func _set_goal(p: Dictionary, g: Array, doing: String) -> void:
 func _decide(p: Dictionary) -> void:
 	var act := str(p["activity"])
 	var lay := not (str(p["base_role"]) in MONASTIC)
-	# a meal under way holds
+	# a meal under way holds; so does the way to one, until fed (or MEAL_HOLD_MIN on)
 	if int(p["meal_until"]) > now_min:
+		return
+	if str(p["doing"]) in ["EAT", "MEAL"] and int(p["fed_min"]) < int(p.get("meal_set", now_min)) and now_min - int(p.get("meal_set", now_min)) < MEAL_HOLD_MIN:
 		return
 	# hunger: a person awake who has gone HUNGRY_H hours without goes to eat (a porter or carter mid-load finishes first)
 	var awake := not (act in SLEEP_ACTS) and act != "AWAY"
 	var busy := not (p["port"] as Dictionary).is_empty() or str(p["mode"]) == "ride" and _cart_busy(int(p["cart"]))
-	if awake and not busy and now_min - int(p["fed_min"]) >= int(HUNGRY_H * 60.0) and now_min - int(p["meal_try"]) >= 60:
-		var mp := "tea" if lay else "refectory"
+	if awake and not busy and now_min - int(p["fed_min"]) >= int((HUNGRY_FED_H if _fed_today(p) else HUNGRY_H) * 60.0) and now_min - int(p["meal_try"]) >= 60 and not _meal_soon(p):
+		var mp := "tea" if lay else _mess_for(p)
 		_set_goal(p, _place_goal(p, mp, "MEAL", "meal"), "MEAL")
 		return
 	var job := str(p["job"])
@@ -994,6 +1105,11 @@ func _snap_all() -> void:
 	_last_day = day
 	_last_hour = hi
 	_path_queue.clear()
+	_spot_held.clear()
+	_spot_share.clear()
+	for p_s: Variant in people:
+		(p_s as Dictionary)["spot_pid"] = ""
+		(p_s as Dictionary)["spot_k"] = -1
 	place_load.clear()
 	for p_v: Variant in people:
 		var p: Dictionary = p_v
@@ -1193,6 +1309,8 @@ func _at(p: Dictionary) -> void:
 		# (at the tables: one waiting for a seat stands and waits)
 		if not place_seats.has(pid) or str(p["seat"]) != "":
 			_eat(p, "refectory_hall", false)
+	elif pid == "kitchens" and (doing == "EAT" or doing == "MEAL") and now_min - int(p["fed_min"]) >= FED_MIN:
+		_eat(p, "refectory", false)   # (the ward's mess: the kitchens' own store)
 	elif pid == "tea" and (doing == "MEAL" or doing == "TEA" and now_min - int(p["fed_min"]) >= int(TEA_MEAL_AFTER_H * 60.0)):
 		_eat(p, "market", true)
 

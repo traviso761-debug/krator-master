@@ -82,12 +82,16 @@ Open:
 Esper and Longsong walk at the drawn pace (`KGamePace.town_m_per_min()`, 4.29 m a game minute). Longsong's node grid was
 empty until 2026-12-13 (`(_grid[c] as PackedInt32Array).append(i)` appends to a copy: a packed array is a value), so
 every `nearest_node` gave node 0 and every walk ran straight from the ward's corner through the rock; 72 m a minute hid
-it. With real routes its audit reads 22 of 25: walking 49.1%, the median walk 68 game minutes (MEAL 26%: one refectory
-for the house, and the hungry go there on top of the timetable's meals; STUDY_IN 15%), C6a 1299 (servants and carters
-an hour from their post), C7 the orchard unworked on day 30. `_place_for` now takes the nearest place with room (it
-dealt places in turn by index). Next: food served where the monks are (tea and tsampa in the assembly hall and the
-colleges), the timetable's places by college, the hunger rule after the timetable's meal, not beside it. Still to move: Skywatch
-(`WALK_M_PER_MIN` 80), Battered Port and Erewhon (72, through esper.gd's layer), Girder (3.3 on a 48-minute day).
+it. With real routes its audit read 22 of 25, walking 49.1%. The owner's ruling (2026-12-13): fewer hall changes a day,
+the halls rotating over the week; paths and the 15% limit kept. `P.WEEK_SCHEDULES` (`settlements/longsong/src/40-ls-plan.js`)
+gives each role a rota (`ROTA[(weekday + variant) % n]`): a monastic keeps to one hall a day beside two meals and his cell,
+in three sittings an hour apart (the refectory seats 273); a library day's afternoon is in the open Debate Court, so
+everyone is seen outdoors (the JS test). The Godot sim keeps a meal walk until fed (`MEAL_HOLD_MIN` 180), feeds the ward at
+its kitchens (`_mess_for`), sends cell study to the bed, holds a spot per share (`_spot_share`) and fills a works' crew
+before the nearest. Audit 23 of 25: walking 21.3% (was 39.5%; monk 21, novice 23, operative 30, servant 26, warden 19,
+pilgrim 15), the median walk 53 game minutes; still failing C6b and C9 (about 370 monastics eat once on some day). At
+3-6 times the straight distance on Longsong's paths, four moves a day is 15% already: under the limit needs food where
+the monks are or fewer daily moves, the owner's call. Still to move: Skywatch (`WALK_M_PER_MIN` 80), Battered Port and Erewhon (72, through esper.gd's layer), Girder (3.3 on a 48-minute day).
 
 ### Loj Twenny (JS, `settlements/loj-twenny`): audited, port in progress
 `tests/audit-lt-sim.js` (node, f830e8979): 11 of 19 over 5 days. Walks take a median of 61 game minutes (238 m at the
