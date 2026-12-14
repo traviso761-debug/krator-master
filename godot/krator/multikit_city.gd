@@ -45,22 +45,40 @@ var door_stream_m := 60.0
 ## surfaces fade out past small_vis_m
 var chunk_m := 0.0
 var small_vis_m := 0.0
+## true (the open world's shared city): each surface's GPU mesh carries meshoptimizer LODs (ImporterMesh.generate_lods, as
+## Godot's own glTF import makes them; a runtime-parsed pack gets none), so a chunk's MultiMesh draws fewer triangles as it
+## falls away. --no-mesh-lods turns it off (A/B)
+var mesh_lods := false
 
 
-## a surface's GPU mesh (its pack material), made once from its arrays
-static func _surface_mesh(surf: Dictionary) -> ArrayMesh:
+## a surface's GPU mesh (its pack material), made once from its arrays; `lods`: with meshoptimizer LODs (0.8 ms a surface,
+## LOD1 ~37% of the triangles, LOD2 ~11% on the xanadu kit)
+static func _surface_mesh(surf: Dictionary, lods := false) -> ArrayMesh:
 	var single: ArrayMesh = surf.get("_sm_", null)
 	if single != null:
 		return single
 	var arrs: Variant = surf.get("arrays", null)
 	if not (arrs is Array) or (arrs as Array).is_empty():
 		return null
-	single = ArrayMesh.new()
-	single.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrs as Array)
-	if surf.get("material") != null:
-		single.surface_set_material(0, surf["material"])
+	if lods and (arrs as Array)[Mesh.ARRAY_INDEX] is PackedInt32Array and int(surf.get("tris", 0)) >= LOD_MIN_TRIS:
+		var im := ImporterMesh.new()
+		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrs as Array, [], {}, surf.get("material"))
+		im.generate_lods(25.0, 60.0, [])
+		single = im.get_mesh()
+	if single == null:
+		single = ArrayMesh.new()
+		single.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrs as Array)
+		if surf.get("material") != null:
+			single.surface_set_material(0, surf["material"])
 	surf["_sm_"] = single
 	return single
+
+
+const LOD_MIN_TRIS := 64   # a surface this small gains nothing from LODs
+
+
+static func _lods_wanted() -> bool:
+	return not OS.get_cmdline_user_args().has("--no-mesh-lods")
 
 
 func _init(p_kit_dir := "res://data/kits", p_default_kit := "islanders") -> void:
@@ -205,7 +223,7 @@ func ensure_kit(kit_id: String) -> bool:
 	if not keep_arrays:
 		for np_v: Variant in new_pids:
 			for s_d: Variant in ((protos[np_v] as Dictionary)["surfaces"] as Array):
-				_surface_mesh(s_d as Dictionary)
+				_surface_mesh(s_d as Dictionary, mesh_lods and _lods_wanted())
 				(s_d as Dictionary)["arrays"] = []
 	loaded_kits[kit_id] = {"kitId": kit_id, "prototypes": indexed, "kmat": kmat_report}
 	return true
@@ -917,7 +935,7 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 				var sub_lots: Array = sub_groups[mk_s]
 				# one GPU mesh a surface (its pack material); a mural group draws that same mesh with its mural as the
 				# instance's material override instead of a second copy of the mesh per mural
-				var single := _surface_mesh(surf)
+				var single := _surface_mesh(surf, mesh_lods and _lods_wanted())
 				if single == null:
 					continue
 				var mural_ov: Material = null
