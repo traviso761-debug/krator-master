@@ -97,8 +97,8 @@ if __name__ == '__main__' and '--chapters' in sys.argv:
 # THE FRONTIER HOMESTEADS (PLAN-FRONTIER.md; 2026-12-09): python3 build.py --frontier writes dist/yuni-frontier.html, the YFMOD
 # records (src/59f-59h) drawn through Yuni's engine, with the four new families (src/06-yf-families.js). Only these assets are laid
 # out; the kit's own and the modular town houses are not on this page, so no other page changes.
-FRONTIER_CONFIG = dict(CONFIG, YS_BUILD='yuni-frontier', YS_LIM=120, YS_FAM_ORDER=['frontier'],
-                       YS_FAM_NAME={'frontier': 'Frontier homesteads of the SE basin', 'furn': "The Order's furniture (FURN)"})
+FRONTIER_CONFIG = dict(CONFIG, YS_BUILD='yuni-frontier', YS_LIM=120, YS_FAM_ORDER=['frontier', 'glass-eaters'],
+                       YS_FAM_NAME={'frontier': 'Frontier homesteads of the SE basin', 'glass-eaters': 'The Glass-Eaters (BF-06): houses and HQ pieces', 'furn': "The Order's furniture (FURN)"})
 FRONTIER_HEAD = dict(HEAD, **{'__TITLE__': 'Yuni — Frontier Homesteads', '__LOADING__': 'Laying out the frontier homesteads…'})
 
 FRONTIER_FURN_CULTURES = ['yuni', 'yuni-common', 'nomad', 'generic', 'generic-goods', 'jobs']   # the yuni-poor and yuni-common chains (kits/interiors 30-programs.js)

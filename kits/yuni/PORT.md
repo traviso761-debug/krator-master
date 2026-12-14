@@ -6,7 +6,7 @@ Tags: `[G data]` engine-neutral, port or export · `[G shader]` rewrite once as 
 
 | | [G data] | [G shader] | [G native] | [web] | [draw] |
 |---|---|---|---|---|---|
-| KB | 72 (20%) | 0 (0%) | 0 (0%) | 19 (5%) | 276 (75%) |
+| KB | 80 (20%) | 0 (0%) | 0 (0%) | 24 (6%) | 294 (74%) |
 
 Columns: matching lines per API family. `canvas` is canvas 2D (texture painters), `DOM` and `events` and `loop` are the browser, `shader` is GLSL and shader hooks, `inst` is InstancedMesh, `ray` is Raycaster, `geom` is geometry-kit calls (BOX, F.box, kdef, *Geometry). `store` and `net` should stay 0.
 
@@ -23,7 +23,10 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/59c-civic-furniture.js` | 9.1 | [draw] | 0 | 0 | 0 | 0 | 0 | 64 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/59f-yu-frontier-record.js` | 42.7 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | YFMOD record spec on core/modhouse; no three.js, no DOM |
 | `src/59g-yu-frontier-parts.js` | 11.5 | [draw] | 0 | 0 | 0 | 0 | 0 | 53 | 0 | 0 | 0 | 0 | 0 | YFMOD_DRAW part drawers |
-| `src/59h-yu-frontier-houses.js` | 16.2 | [draw] | 0 | 0 | 0 | 0 | 0 | 48 | 0 | 0 | 0 | 0 | 0 | YFMOD drawer, cell shell, roofs, yu_fr_* defs |
+| `src/59h-yu-frontier-houses.js` | 16.7 | [draw] | 0 | 0 | 0 | 0 | 0 | 48 | 0 | 0 | 0 | 0 | 0 | YFMOD drawer, cell shell, roofs, yu_fr_* defs |
+| `src/59i-yu-glasseater-record.js` | 13.2 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | GEMOD record (Glass-Eaters) on core/modhouse, composed on YFMOD; no three.js, no DOM |
+| `src/59j-yu-glasseater-parts.js` | 7.1 | [draw] | 0 | 0 | 0 | 0 | 0 | 33 | 0 | 0 | 0 | 0 | 0 | GEMOD parts' drawers (YFMOD_DRAW open, top, ann, dress, roof, yard) |
+| `src/59k-yu-glasseater-houses.js` | 10.1 | [draw] | 0 | 0 | 0 | 0 | 0 | 50 | 0 | 0 | 0 | 0 | 0 | yu_ge_* defs: the houses and the HQ's fixed pieces |
 | `src/59m-yu-mod-record.js` | 21.5 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | YMOD record spec on core/modhouse; no three.js, no DOM |
 | `src/59n-yu-mod-parts.js` | 6.3 | [draw] | 0 | 0 | 1 | 0 | 0 | 43 | 0 | 0 | 0 | 0 | 0 | YMOD_DRAW part wrappers |
 | `src/59o-yu-mod-houses.js` | 7.4 | [draw] | 0 | 0 | 3 | 0 | 0 | 24 | 0 | 0 | 0 | 0 | 0 | YMOD drawer, hollow shell, yu_mod_* defs |
