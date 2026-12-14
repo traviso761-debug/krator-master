@@ -65,5 +65,14 @@
    ],
    "note": "the Ring Sea: one still water over the far ring; the ground above 0 m is the shore"
   }
- ]
+ ],
+ "layers": {
+  "dir": "res://data/ground_layers/",
+  "slots": {
+   "grass_lush": "tex_sand",
+   "turf_native": "tex_base",
+   "rock_granite": "tex_rock",
+   "gravel_scree": "tex_scree"
+  }
+ }
 }

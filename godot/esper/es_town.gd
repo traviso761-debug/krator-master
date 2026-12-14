@@ -341,6 +341,11 @@ func _plan_lots() -> Array:
 	return out
 
 
+## kit pieces a town draws besides its lots ("<kit>:<key>#<v>"; the isle towns' plants): loaded with the lots' own
+func _extra_protos() -> Array:
+	return []
+
+
 func build_buildings(town_root: Node3D) -> void:
 	KratorWeather.apply({"weather": 0.55, "wet": 0.0, "aridity": 0.85})
 	KratorDetail.apply({"detail": 0.55, "tangents": true})
@@ -353,6 +358,8 @@ func build_buildings(town_root: Node3D) -> void:
 	for L_v: Variant in lots:
 		var Lq: Dictionary = L_v
 		city.only_protos[str(Lq.get("kit", default_kit)) + ":" + str(Lq["key"]) + "#" + str(int(Lq.get("v", 0)))] = true
+	for pid_x: String in _extra_protos():
+		city.only_protos[pid_x] = true
 	var prog := {}
 	for L_v: Variant in lots:
 		var L: Dictionary = L_v

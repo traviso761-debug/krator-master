@@ -61,6 +61,7 @@ func _physics_process(_dt: float) -> bool:
 		_check_town()
 		_check_harbour()
 		_check_people()
+		_check_flora()
 	if frame == 5:
 		_start_walks()
 	if frame > 5 and _phase != "":
@@ -110,6 +111,42 @@ func _check_ground() -> void:
 				wet += 1
 	ok("the Ring Sea is drawn at 0 m and the landing's berths lie in it (%d water nodes, %d berths in the water)" % [water_nodes, wet],
 		water_nodes >= 1 and lakes.size() >= 1 and float((lakes[0] as Dictionary)["level"]) == 0.0 and wet >= 1)
+
+
+# ------------------------------------------------------------------------------------------------------------ the flora
+## the plants inside the town (isles/is_flora.gd): the parks and yards grassed, the kit's own trees in parks, yards and
+## plazas; no tuft or tree in a footprint, on a way or in the sea
+func _check_flora() -> void:
+	var fl: Node = scene.get("flora")
+	if fl == null:
+		ok("the town's flora is there (isles/is_flora.gd)", false)
+		return
+	fl.call("finish_now")
+	var st: Dictionary = fl.get("stats")
+	var t: RefCounted = scene.get("town")
+	var bad_in := 0
+	var bad_sea := 0
+	var n := 0
+	for o: Vector3 in (fl.get("samples") as PackedVector3Array):
+		n += 1
+		if not (t.call("lot_at", o.x, o.z, 0.3) as Dictionary).is_empty():
+			bad_in += 1
+		if o.y < 0.3:
+			bad_sea += 1
+	ok("the parks and yards are grassed (%d tufts in %d chunks; %d sampled: %d in a footprint, %d in the sea)"
+		% [int(st["grass_tufts"]), int(st["grass_chunks"]), n, bad_in, bad_sea], int(st["grass_tufts"]) > 50000 and n > 500 and bad_in == 0 and bad_sea == 0)
+	var trunks := fl.find_children("TreeTrunks_*", "StaticBody3D", true, false)
+	var t_in := 0
+	var shapes := 0
+	for b_v: Variant in trunks:
+		for cs_v: Variant in (b_v as Node).get_children():
+			var p: Vector3 = (cs_v as CollisionShape3D).position
+			shapes += 1
+			if not (t.call("lot_at", p.x, p.z, 0.0) as Dictionary).is_empty():
+				t_in += 1
+	ok("the kit's trees stand in parks, yards and plazas, each trunk solid (%d trees: %d park, %d yard, %d plaza; %d trunks, %d in a footprint; %d kit meshes)"
+		% [int(st["trees"]), int(st["park_trees"]), int(st["yard_trees"]), int(st["plaza_trees"]), shapes, t_in, int(st.get("tree_meshes", 0))],
+		int(st["trees"]) > (scene.get("town").call("_plan_lots") as Array).size() / 8 and shapes == int(st["trees"]) and t_in == 0 and int(st.get("tree_meshes", 0)) > 0)
 
 
 # ------------------------------------------------------------------------------------------------------------ the town
@@ -205,11 +242,41 @@ func _start_walks() -> void:
 	for L_v: Variant in (t.call("_plan_lots") as Array):
 		var L: Dictionary = L_v
 		if str(L["key"]) == "ie-house-cross" and float(L["w"]) > 10.0:
+			# at its side wall (the front is its door, walked in at by the porch walk below)
 			var ry: float = float(L["ry"])
-			var fwd := Vector2(sin(ry), cos(ry))
-			var start := Vector2(float(L["x"]), float(L["z"])) + fwd * (float(L["d"]) * 0.5 + 6.0)
-			_walk.append({"name": "into a house's wall", "from": start, "dir": -fwd, "secs": 6.0, "kind": "wall", "lot": L})
+			var side := Vector2(cos(ry), -sin(ry))
+			var start := Vector2(float(L["x"]), float(L["z"])) + side * (float(L["w"]) * 0.5 + 6.0)
+			_walk.append({"name": "into a house's wall", "from": start, "dir": -side, "secs": 6.0, "kind": "wall", "lot": L})
 			break
+	# a house's own door, unlocked and opened: from 4 m out the walker climbs its steps, crosses the porch and goes in
+	# (isles/is_walk_in.gd swaps the lot's solid box for the piece's own boxes near the walker)
+	var rig: Dictionary = {}
+	var cr: Node3D = t.get("city_root")
+	if cr != null and cr.has_meta("door_rig"):
+		rig = cr.get_meta("door_rig")
+	for e_v: Variant in (rig.get("doors", []) as Array):
+		var e: Dictionary = e_v
+		if str(e.get("piece_key", "")) != "ie-house-cross":     # (the chief's house has a carved veranda post before its door: walked round, not into)
+			continue
+		var rec: Dictionary = e["rec"]
+		var at := Vector3(float(rec["at"][0]), float(rec["at"][1]), float(rec["at"][2]))
+		var Lh: Dictionary = t.call("lot_at", at.x, at.z, 2.0)
+		if Lh.is_empty():
+			continue
+		var out := Vector2(sin(float(rec["yaw"])), cos(float(rec["yaw"])))
+		var centre := Vector2(float(Lh["x"]), float(Lh["z"]))
+		if out.dot(Vector2(at.x, at.z) - centre) < 0.0:
+			out = -out                 # (the door's outward side: away from the house's middle)
+		KratorKitDoors.set_locked(e, false)
+		KratorKitDoors.set_all_open(rig, 1.0, true)
+		var rise: float = at.y - float(scene.call("height_at", at.x + out.x * 3.0, at.z + out.y * 3.0))
+		var run: float = 2.0 + maxf(0.0, rise) / 0.21 * 0.28 + 1.0      # the veranda, the flight (0.21 m risers, 0.28 m goings), a metre clear
+		var foot := Vector2(at.x, at.z) + out * run
+		if absf(float(scene.call("height_at", foot.x, foot.y)) - float(Lh["y"])) > 0.35 or rise > 2.4:
+			continue                   # (a house on level ground: the stair's foot at its own floor's datum)
+		_walk.append({"name": "up onto the porch and in at the door", "from": Vector2(at.x, at.z) + out * run, "dir": -out, "secs": 6.0,
+			"kind": "door", "lot": Lh, "door_y": at.y})
+		break
 	_phase = "walk"
 	_wi = -1
 	_next_walk()
@@ -227,6 +294,9 @@ func _next_walk() -> void:
 	wk.global_position = Vector3(f.x, float(scene.call("height_at", f.x, f.y)) + 0.4, f.y)
 	wk.velocity = Vector3.ZERO
 	W["start"] = wk.global_position
+	var wi: Node = scene.get("walk_in")
+	if wi != null:
+		wi.call("update_now", wk.global_position)
 
 
 func _step() -> void:
@@ -235,6 +305,12 @@ func _step() -> void:
 	var W: Dictionary = _walk[_wi]
 	var wk: CharacterBody3D = scene.get("walker")
 	var d: Vector2 = W["dir"]
+	# the host's step-up (esper.gd _physics_process): a riser under 0.65 m is climbed
+	var horiz := Vector3(d.x * 3.0, 0.0, d.y * 3.0) / 60.0
+	if wk.is_on_floor():
+		var kc: KinematicCollision3D = wk.move_and_collide(horiz, true)
+		if kc != null and kc.get_normal().y < 0.58 and not wk.test_move(wk.global_transform.translated(Vector3(0.0, 0.65, 0.0)), horiz):
+			wk.global_position.y += 0.42
 	wk.velocity = Vector3(d.x * 3.0, wk.velocity.y - 9.8 / 60.0, d.y * 3.0)
 	wk.move_and_slide()
 	_wt += 1
@@ -248,9 +324,19 @@ func _step() -> void:
 		"street":
 			ok("the walker goes %s (%.1f m in %.0f s, %.2f m over the ground)" % [W["name"], moved, float(W["secs"]), p.y - gy], moved > 12.0 and p.y > gy - 0.6)
 		"wall":
+			# held outside the room (the cross house's is 7 m across: its wall 3.5 m from the middle; the veranda round it
+			# may be stood under or on)
 			var L: Dictionary = W["lot"]
-			var inside: bool = not (scene.get("town") as RefCounted).call("lot_at", p.x, p.z, -0.6).is_empty() and str(((scene.get("town") as RefCounted).call("lot_at", p.x, p.z, -0.6) as Dictionary).get("id", "")) == str(L["id"])
-			ok("the walker is held by a house's wall (%s; moved %.1f m, inside %s)" % [L["key"], moved, inside], not inside)
+			var off_mid: float = absf(Vector2(p.x - float(L["x"]), p.z - float(L["z"])).dot(W["dir"]))
+			ok("the walker is held by a house's wall (%s; moved %.1f m, %.1f m from its middle)" % [L["key"], moved, off_mid], off_mid > 3.6)
+		"door":
+			var L2: Dictionary = W["lot"]
+			var in_lot: Dictionary = (scene.get("town") as RefCounted).call("lot_at", p.x, p.z, -0.8)
+			var inside2: bool = not in_lot.is_empty() and str(in_lot.get("id", "")) == str(L2["id"])
+			var wi2: Node = scene.get("walk_in")
+			ok("the walker climbs onto a house's porch and goes in at its open door (%s; moved %.1f m, %.2f m above the door's sill, inside %s; %s)"
+				% [L2["key"], moved, p.y - float(W["door_y"]), inside2, str(wi2.get("stats")) if wi2 != null else "no walk-in pass"],
+				inside2 and p.y > float(W["door_y"]) - 0.5)
 	_next_walk()
 
 

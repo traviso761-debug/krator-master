@@ -57,6 +57,38 @@ func load_data() -> bool:
 	return true
 
 
+## every building's solid footprint box, kept so the walk-in pass (isles/is_walk_in.gd) can switch it off near the walker
+## and put the piece's own boxes in its place: [{L, cs, pid}]
+var walk_lots: Array = []
+
+
+func _lot_colliders(L: Dictionary, _add_box: Callable, body: StaticBody3D) -> int:
+	if L.has("wall") or str(L["key"]) in ["ie-wall", "ie-watchtower", "ie-gate"]:
+		return 0
+	var fb := str(L.get("kit", default_kit))
+	var parsed := KratorKits.parse_key(str(L["key"]), fb)
+	var pid := str(parsed["qkey"]) + "#" + str(int(L.get("v", 0)))
+	if city != null and not (city.protos as Dictionary).has(pid):
+		pid = str(parsed["qkey"]) + "#0"
+	var dims: Dictionary = _kit_dims(fb, str(L["key"]))
+	var w: float = float(dims.get("w", 8.0))
+	var d: float = float(dims.get("d", 8.0))
+	var h: float = float(dims.get("h", 6.0))
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(w * 0.92, h, d * 0.92)
+	cs.shape = bs
+	cs.transform = Transform3D(Basis(Vector3.UP, float(L.get("ry", 0.0))), Vector3(float(L["x"]), float(L["y"]) + h * 0.5, float(L["z"])))
+	body.add_child(cs)
+	walk_lots.append({"L": L, "cs": cs, "pid": pid})
+	return 1
+
+
+## the kit's plants, drawn by isles/is_flora.gd in the parks, yards and plazas
+func _extra_protos() -> Array:
+	return ["islanders:fl-coconut#0", "islanders:fl-breadfruit#0", "islanders:fl-banana#0"]
+
+
 func _is_shore(L: Dictionary) -> bool:
 	return bool(L.get("shore", false)) or L.has("harbour")
 

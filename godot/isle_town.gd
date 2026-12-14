@@ -13,6 +13,7 @@ extends "res://esper.gd"
 ## Same CLI and --shot-batch as Esper's; --shot-pois=<dir> shoots every place of note (site_pois); --no-sim; --no-flora.
 const IsTown := preload("res://isles/is_town.gd")
 const IsHarbour := preload("res://isles/is_harbour.gd")
+const IsWalkIn := preload("res://isles/is_walk_in.gd")
 const LoadScreen := preload("res://krator/load_screen.gd")
 const SIM_LAYER := "res://isles/is_sim_layer.gd"
 const INTERIORS := "res://isles/is_interiors.gd"
@@ -36,6 +37,7 @@ var town_name := "Kautoa"
 var loading := false
 signal loaded()
 var harbour: RefCounted = null
+var walk_in: Node = null          # isles/is_walk_in.gd: the houses near the walker collide by their own boxes
 var flora: Node3D = null
 var shot_pois_dir := ""
 var _cli_no_flora := false
@@ -233,6 +235,11 @@ func _setup_town() -> void:
 	var t2 := Time.get_ticks_msec()
 	harbour = IsHarbour.new()
 	harbour.build(town_root, town.get("laid"))
+	# the houses one walks into: near the walker a lot's solid box gives way to its piece's own (isles/is_walk_in.gd)
+	walk_in = IsWalkIn.new()
+	walk_in.name = "WalkIn"
+	town_root.add_child(walk_in)
+	walk_in.setup(self, town)
 	metrics["harbour_ms"] = Time.get_ticks_msec() - t2
 	for k2: String in town.stats.keys():
 		stats[k2] = town.stats[k2]
@@ -320,6 +327,7 @@ func _apply_initial_view() -> void:
 			var ry := float(m["ry"])
 			var off := Vector2(sin(ry), cos(ry)) * (float(m["d"]) * 0.5 + 6.0)
 			_cli_walk = Vector2(float(m["x"]) + off.x, float(m["z"]) + off.y)
+	_queue_poi_shots()
 	super._apply_initial_view()
 
 
@@ -331,6 +339,29 @@ func _first_lot(keys: Array) -> Dictionary:
 		if keys.has(str(L["key"])):
 			return L
 	return {}
+
+
+## --shot-pois=<dir>: every place of note (site_pois) as a batch job, shot at half past ten, then the batch runs
+func _queue_poi_shots() -> void:
+	if shot_pois_dir != "" and _batch_jobs.is_empty():
+		var i := 0
+		for p_v: Variant in site_pois():
+			var p: Dictionary = p_v
+			var job := {"out": shot_pois_dir.path_join("poi_%02d_%s.png" % [i, str(p["label"]).to_lower().validate_filename().replace(" ", "_")]),
+				"wait": 6, "hour": 10.5, "hide_ui": true}
+			if bool(p.get("walk", false)):
+				var w: Vector3 = p["walk_pos"]
+				job["walk_pos"] = [w.x, w.z]
+				job["yaw_deg"] = float(p.get("yaw_deg", 0.0))
+				job["pitch_deg"] = float(p.get("pitch_deg", -4.0))
+			else:
+				var e: Vector3 = p["eye"]
+				var t: Vector3 = p["target"]
+				job["eye"] = [e.x, e.y, e.z]
+				job["at"] = [t.x, t.y, t.z]
+			_batch_jobs.append(job)
+			i += 1
+		print("shot-pois: %d places of note" % i)
 
 
 ## places of note: the palace, the markets, the quays and the landing, the temple, the fish dock, the gates

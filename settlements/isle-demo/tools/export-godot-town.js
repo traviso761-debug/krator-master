@@ -155,7 +155,10 @@ function town(p, RM) {
     ground: { kind: "the isle demo's ground: WORLD.H in the town's frame with the owner's edits and the plan's terraces (ISLE.siteGround) to " + G.half + ' m, WORLD.H beyond', grid_cell: G.cell, town_err_m: r3(townErr) },
     mesh: { diagonal: 'adaptive' },
     sea: { level: 0, note: 'the Ring Sea round the isles, one level' },
-    lakes: [{ id: id + '.sea', kind: 'sea', level: 0, x: 0, z: 0, box: [-80000, -80000, 80000, 80000], note: 'the Ring Sea: one still water over the far ring; the ground above 0 m is the shore' }] };
+    lakes: [{ id: id + '.sea', kind: 'sea', level: 0, x: 0, z: 0, box: [-80000, -80000, 80000, 80000], note: 'the Ring Sea: one still water over the far ring; the ground above 0 m is the shore' }],
+    /* the isle's own ground (the owner, 2026-12-13: grass in the town): lush grass on the gentle ground (the slot Esper's dune
+       sand takes), turf on the rest, granite and scree on the steep; without it es_ground.gd falls back to the Sahara's set */
+    layers: { dir: 'res://data/ground_layers/', slots: { grass_lush: 'tex_sand', turf_native: 'tex_base', rock_granite: 'tex_rock', gravel_scree: 'tex_scree' } } };
   fs.writeFileSync(path.join(dir, 'ground.json'), JSON.stringify(ground, null, 1));
   const kb = f => (fs.statSync(path.join(dir, f)).size / 1024 | 0) + ' KB';
   console.log(town + ': ' + lots.length + ' lots, ' + wall.length + ' wall pieces, ' + ways.length + ' ways, ' + vessels.length + ' vessels, ' + places.length + ' places; laid.json ' + kb('laid.json') +

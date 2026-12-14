@@ -293,3 +293,23 @@ Read the relevant section before modifying roof helpers, curved geometry, collid
 ## 37. A Town's Sim on Skywatch's Rules: see the `sim-integration` skill
 Bringing a town's sim to Skywatch's rules (the audit, containers, carriers, KMoney, governor, spoilage, trade screen) and
 every trap met on Longsong and Esper are in `.claude/skills/sim-integration/` (2026-12-12).
+
+## 38. Kit Houses One Walks Into, and a Town's Own Ground and Plants (Kautoa, 2026-12-13)
+- **One solid box per lot blocks every porch and door**: `es_town.gd build_colliders` gives each lot a footprint box,
+  so a kit town's doors (KDoor) can never be reached. Near the walker, swap it for the piece's own mesh made volumetric
+  boxes (`krator/kit_walk_boxes.gd`: voxelized, greedy-merged, cached in `user://`; `isles/is_walk_in.gd` keeps them on
+  the lots within 55 m). Never a trimesh (rule 3).
+- **Cells: 0.25 m across, 0.1 m up.** At 0.25 m up a porch's lip stood 0.56 m over the stair's head, past the step-up.
+  Count triangle samples per axis (a floor needs few). Cut each door portal (the kit's `lighting.portals`) through the
+  cells above its sill, half a cell wider than the opening, or a 0.96 m door narrows past the 0.72 m capsule.
+- **Leave the roof's thatch out** (`fam` thatch*, med*): an eave hung 1.5 m over a stair's top treads; nobody stands on a roof.
+- **A proto's `mesh` holds every surface**: iterate the surface records' `arrays`, not `mesh.get_surface_count()` per
+  record (each mesh was voxelized once per surface: 3,110 boxes for a 456-box house).
+- **`only_protos` loads only what the lots name**: a town that draws other kit pieces (the plants) names them
+  (`es_town.gd _extra_protos`), or `city.protos` lacks them and nothing is drawn.
+- **A headless MultiMesh keeps no buffer**: `get_instance_transform` reads zeros under `--headless`; a test checks the
+  placer's own record of where it put things.
+- **A town on Esper's ground inherits the Sahara**: `es_ground.gd` falls back to the catch-bowl's sand set unless
+  ground.json names `layers` ({dir, slots}); the isle towns take `data/ground_layers/` (grass_lush on the gentle ground's slot).
+- **Check a test walk against the kit's design**: the chief's house has a carved veranda post on the door's line at the
+  stair's head (the posts are spaced with no gap at the door); a straight test walk stops on it, a player steps round.
