@@ -242,8 +242,13 @@ def sweeping_bell_gown(
     # Inner full pleated gown panel (visible through wide front V-split of outer court robe)
     c_sp = spine_at(min(max(z_top, core.CROTCH), core.TOP))
     cx, cy = float(c_sp[0]), float(c_sp[1])
-    rows, cols = 16, 44
-    Q_in = np.zeros((rows, cols, 3), dtype=np.float64)
+    # The inner gown is the panel seen in the outer robe's front gap, not a full ring: a ring 2-3 cm inside the robe
+    # showed through its back wherever the walk swung the robe's chains apart (the owner's review of 2026-12-14,
+    # History Monk #08 "robe seams with walk"). It spans the gap (open_split_coat's, front_gap_rad 0.48) and 0.55 rad
+    # under the robe on each side, doubled back as a thin shell as the coat is
+    rows, half = 16, 22
+    thick_in = 0.004
+    Q_in = np.zeros((rows, 2 * half, 3), dtype=np.float64)
     for ri in range(rows):
         u = ri / float(rows - 1)
         z = z_top + (z_bot - z_top) * u
@@ -251,10 +256,14 @@ def sweeping_bell_gown(
         hip_swell = hip_t * hip_t * (3.0 - 2.0 * hip_t)
         rx = 0.132 + ease + 0.058 * hip_swell + (flare_bot * 0.80) * (u ** 1.20)
         ry = 0.126 + ease + 0.054 * hip_swell + (flare_bot * 0.78) * (u ** 1.20)
-        for ci in range(cols):
-            ang = 2.0 * math.pi * (ci / float(cols))
+        span = 0.48 * (0.38 + 0.88 * (u ** 0.9)) + 0.55
+        for ci in range(half):
+            ang = -0.5 * math.pi - span + 2.0 * span * (ci / float(half - 1))
             pl = 0.010 * (u ** 1.1) * math.sin(10.0 * ang)
-            Q_in[ri, ci] = [cx + (rx + pl) * math.cos(ang), cy + (ry + pl) * math.sin(ang), z]
+            nx, ny = math.cos(ang), math.sin(ang)
+            px, py = cx + (rx + pl) * nx, cy + (ry + pl) * ny
+            Q_in[ri, ci] = [px + nx * (0.5 * thick_in), py + ny * (0.5 * thick_in), z]
+            Q_in[ri, 2 * half - 1 - ci] = [px - nx * (0.5 * thick_in), py - ny * (0.5 * thick_in), z]
     pt_in = Part(f"{prefix}_inner_gown", Q_in, True, ["body"] * rows, p_inner_panel, role="band")
     pt_in.no_conform = True
     if float(z_bot) < core.CROTCH + 0.02:

@@ -1033,6 +1033,17 @@ repeated. Each block goes at the end of the section with the same number.
 - **An inner cap standing through a hat's crown** (Lu-Tze) → `_order_skullcap` keeps its top at f >= 1.10 and its ease
   >= 17 mm whatever it is asked, so a hat over it closes above that (here f 1.13 at 26 mm), and the brim and band move
   out with it.
+- **A Longsong native garment does not change after its builder is edited** (the monastic robes' collar fix of
+  2026-12-14 reached no piece for a round) → `longsong_monastery_native._c` returns the entry cached in
+  `%TEMP%/krator_lsg_entry_cache_v1/<gid>.json` whenever the piece exists, whatever the source says. Pass `--rebuild`
+  (in `sys.argv`) after any edit, and check the `.glb`'s time before taking the after shot.
+- **An under-robe shows through an open-front robe on the walk** (History Monk #08) → `sweeping_bell_gown`'s inner gown
+  was a full ring 2-3 cm inside the outer robe; the walk swings the robe's chains apart at the back and the ring shows
+  between them. An under-layer only needs to fill the opening: build it as the front panel the gap shows (the gap plus
+  0.55 rad each side), doubled back as a thin shell.
+- **Do not fix a collar's shoulder clip by pushing the collar out** (tried on the Longsong printer, 2026-12-14): more
+  clearance at the shoulder ends of `proud_collar_shawl` lifted the scalloped rim into points, and smoothing the push
+  turned the yoke into a shelf showing its inside. Reverted; the sleeve head's rise on the walk is the thing to fix.
 - **Pieces hard-linked from another checkout are written through** → the Godot-native compiler and the Longsong builder
   write GLBs in place (`write_bytes`), so a worktree whose `pieces/` are hard links to krator-stage8 rewrites stage8's
   files. Break the links on every file a build will write (copy to a temp name, `os.replace` over the original) before
