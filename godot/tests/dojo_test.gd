@@ -109,9 +109,11 @@ func _checks() -> void:
 		rects[str(things[id]["station"])] = _rect(things[id]["node"])
 	var missing: Array = []
 	for k: String in KProgress.SKILLS:
-		if not skills.has(k):
+		if not skills.has(k) and not KProgress.NO_STATION.has(k):
 			missing.append(k)
-	ok("the gym has a station for every skill", missing.is_empty(), ", ".join(missing))
+	ok("the gym has a station for every skill but those use alone teaches", missing.is_empty(), ", ".join(missing))
+	# NEG: medicine is not a gym skill (the owner, 2026-12-13)
+	ok("NEG: the gym teaches no medicine", not skills.has("medicine"), ", ".join(skills))
 	var out: Array = []
 	var on_floor: Array = []
 	var clash: Array = []

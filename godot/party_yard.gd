@@ -524,7 +524,7 @@ func _furnish() -> void:
 const TRAIN_GROUND := [["lifting_stones", Vector3(-19.0, 0, -19.4)], ["conditioning_post", Vector3(-16.2, 0, -19.4)],
 	["wooden_man", Vector3(-13.6, 0, -19.4)], ["pell", Vector3(-11.0, 0, -19.4)], ["quintain", Vector3(-8.2, 0, -19.4)],
 	["speed_bag", Vector3(-5.4, 0, -19.4)], ["drill_gong", Vector3(-2.4, 0, -19.4)],
-	["swing_bags", Vector3(-17.6, 0, -15.0)], ["sand_table", Vector3(-13.8, 0, -15.0)], ["practice_cot", Vector3(-10.6, 0, -15.0)],
+	["swing_bags", Vector3(-17.6, 0, -15.0)], ["sand_table", Vector3(-13.8, 0, -15.0)],
 	["mechanism_bench", Vector3(-7.2, 0, -15.0)], ["running_lane", Vector3(-13.0, 0, -11.2)], ["gravel_walk", Vector3(-3.4, 0, -11.2)],
 	["archery_butt", Vector3(6.0, 0, -20.4)]]
 

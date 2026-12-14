@@ -15,6 +15,7 @@ extends RefCounted
 ## fallbacks until the Sim master's registry carries them: a PROPOSAL (HANDOFF-06.md).
 ##   KProgress.of(member)         -> the member's record (made from its preset the first time)
 ##   use(skill, base, opp, cap)   -> the points gained (0 at or over the cap, or with the switch off)
+##   work_skill(k), work_use(k, hours, difficulty) -> a work skill (WORK_SKILLS) and its gain by real work
 ##   add(skill, points)           -> a gain already worked out (a fight's)
 ##   level(), feat_points(), available_feats(), take(feat_id) -> bool
 ##   travel(metres, running, sneaking, load_ratio) -> points: the road's teaching (athletics by moving, more running;
@@ -28,6 +29,16 @@ const SKILLS := ["martial_arts", "melee_atk", "melee_def", "dodge", "toughness",
 	"stealth", "perception", "ranged", "medicine", "mechanics", "leadership"]
 ## KCombatStats' names for the two that differ
 const FROM_FIGHT := {"melee_attack": "melee_atk", "melee_defense": "melee_def"}
+## skills no training station teaches (Travis, 2026-12-13: "medicine should not be a gym skill but might be improveable
+## from books"): they rise only with use (medicine by tending, reviving and splinting: kparty_combat), and books are to come
+const NO_STATION := ["medicine"]
+## WORK SKILLS (Travis, 2026-12-13): trades a gym cannot teach; they rise only with the work itself (`work_use`), are kept
+## apart from SKILLS (no training station, no mod), and count toward the level like any gain. cooking is baking too;
+## construction builds houses (KModBuilder's HOUSE_WORK), crafting builds furniture (KModFurniture's FURN_WORK); fishing,
+## herding (animal handling) and tailoring (sewing, weaving, leather) are a proposal beside Travis's list.
+const WORK_SKILLS := ["construction", "crafting", "harvesting", "mining", "hunting", "cooking", "electronics", "smithing",
+	"fishing", "herding", "tailoring"]
+const WORK_DEFAULT := 15.0
 const DEFAULTS := {"perception": 55.0, "ranged": 55.0, "medicine": 25.0, "mechanics": 25.0, "leadership": 35.0, "athletics": 50.0, "stealth": 50.0}
 
 ## the registry's growth.progress (the Sim master cd64f8077, the owner's ruling 2026-12-04: the road is real use, growth.use's
@@ -40,6 +51,7 @@ signal gained(skill: String, points: float, value: float)
 signal levelled(level: int)
 
 var skills: Dictionary = {}
+var work: Dictionary = {}                   # work skill -> value (WORK_SKILLS; WORK_DEFAULT until used)
 var gains: Dictionary = {}                  # skill -> points gained in all
 var total := 0.0                            # every point gained
 var feats: Array = []                       # feat ids taken
@@ -85,10 +97,31 @@ func from_preset(preset: Dictionary) -> void:
 	var sd: Dictionary = (PlayerAvatar.build_combat_spec_from_preset(preset).get("stats", {}) as Dictionary) if not preset.is_empty() else {}
 	for k: String in SKILLS:
 		skills[k] = clampf(float(sd.get(k, DEFAULTS.get(k, 15.0))), 0.0, 100.0)
+	for k: String in WORK_SKILLS:
+		work[k] = clampf(float(sd.get(k, WORK_DEFAULT)), 0.0, 100.0)
 
+
+## a work skill's value (WORK_DEFAULT for one never set)
+func work_skill(k: String) -> float:
+	return float(work.get(k, WORK_DEFAULT)) if WORK_SKILLS.has(k) else 0.0
+
+
+## hours of real work at work skill `k`: the registry's growth.use pace (KCombatStats.use_per_s a world second), harder
+## work (`difficulty`, a skill value) teaching more by the stronger rule; returns the points gained
+func work_use(k: String, hours: float, difficulty: float = -1.0, cap: float = 100.0) -> float:
+	if not WORK_SKILLS.has(k) or hours <= 0.0:
+		return 0.0
+	if not work.has(k):
+		work[k] = WORK_DEFAULT
+	return use(k, KCombatStats.use_per_s() * hours * 3600.0, difficulty, cap)
 
 func skill(k: String) -> float:
-	return float(skills.get(FROM_FIGHT.get(k, k), 0.0))
+	return work_skill(k) if WORK_SKILLS.has(k) else float(skills.get(FROM_FIGHT.get(k, k), 0.0))
+
+
+## the dictionary that holds skill `key` (the fight's and the gym's, or the work skills)
+func _book(key: String) -> Dictionary:
+	return work if WORK_SKILLS.has(key) else skills
 
 
 ## the skill as the fight reads it: its value and its feats' bonuses, x (1 + items.mods.stat_bonus x the mods on it)
@@ -130,9 +163,10 @@ func feat_points() -> int:
 ## a use of skill `k`: `base` points before the rule, against `opp` (the stronger, the more), none past `cap`
 func use(k: String, base: float, opp: float = -1.0, cap: float = 100.0, scale: float = 1.0) -> float:
 	var key := str(FROM_FIGHT.get(k, k))
-	if not enabled() or not skills.has(key):
+	var book := _book(key)
+	if not enabled() or not book.has(key):
 		return 0.0
-	var cur := float(skills[key])
+	var cur := float(book[key])
 	if cur >= cap:
 		return 0.0
 	var g := KCombatStats.skill_gain(cur, base, cur if opp < 0.0 else opp, scale)
@@ -155,15 +189,16 @@ func train(k: String, base: float, opp: float, cap: float) -> float:
 ## points already worked out (a fight's: KCombatStats.xp_gained's delta)
 func add(k: String, points: float) -> float:
 	var key := str(FROM_FIGHT.get(k, k))
-	if not enabled() or not skills.has(key) or points <= 0.0:
+	var book := _book(key)
+	if not enabled() or not book.has(key) or points <= 0.0:
 		return 0.0
 	var lv0 := level()
-	var before := float(skills[key])
-	skills[key] = clampf(before + points, 0.0, 100.0)
-	var got := float(skills[key]) - before
+	var before := float(book[key])
+	book[key] = clampf(before + points, 0.0, 100.0)
+	var got := float(book[key]) - before
 	gains[key] = float(gains.get(key, 0.0)) + got
 	total += got
-	gained.emit(key, got, float(skills[key]))
+	gained.emit(key, got, float(book[key]))
 	var lv := level()
 	if lv > lv0:
 		ops.append({"op": "level", "level": lv, "skill": key})
@@ -254,13 +289,16 @@ func apply(m: Object) -> void:
 
 
 func to_dict() -> Dictionary:
-	return {"skills": skills.duplicate(), "gains": gains.duplicate(), "total": total, "feats": feats.duplicate(), "mods": mods.duplicate(), "spent": spent, "ops": ops.duplicate(true), "road": road.duplicate()}
+	return {"skills": skills.duplicate(), "work": work.duplicate(), "gains": gains.duplicate(), "total": total, "feats": feats.duplicate(), "mods": mods.duplicate(), "spent": spent, "ops": ops.duplicate(true), "road": road.duplicate()}
 
 
 func from_dict(d: Dictionary) -> void:
 	for k: String in SKILLS:
 		if (d.get("skills", {}) as Dictionary).has(k):
 			skills[k] = float(d["skills"][k])
+	for k: String in WORK_SKILLS:
+		if (d.get("work", {}) as Dictionary).has(k):
+			work[k] = float(d["work"][k])
 	gains = (d.get("gains", {}) as Dictionary).duplicate()
 	total = float(d.get("total", 0.0))
 	feats = (d.get("feats", []) as Array).duplicate()
