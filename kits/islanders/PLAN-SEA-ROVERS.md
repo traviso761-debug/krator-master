@@ -13,7 +13,7 @@ owner answers it.
 - **Name.** *Tei Lete*, Sikau for "red tail" (`tools/names/sikau.py`: tail > *tei*, red > *lete*, the describing word
   after), from the jack: the White Moon with a red tail under it. Foreigners say the Red Tails.
 - **Leader.** Kapitan Manuʻa (the scope's name; *kapitan* a loan from foreign crews): a former pilot of Kautoa's royal
-  drua fleet, put ashore when the court stopped sending great canoes out. Draws the band's charts.
+  drua fleet, who left it after the court gave a captured prize back to an Izani merchant. Draws the band's charts.
 - **Prey.** Izani, Marr and Vothic coasters between I-02, Seto and Kautoa's ports. Never a White Moon hull or a canoe
   under 2 t. Iron tools are the prize.
 - **Shore cover.** The four tributary R1 hamlets (CONTINENTAL-SCOPE ruling 25) hide the boats and lie to the Beast
@@ -21,7 +21,8 @@ owner answers it.
 - **Charts.** Kautoan stick charts: split-cane swells, tied cowries for isles, a black shell for each drowned Tier 2
   wreck; sold for Kautoan shells; each drawn from a record `{isles, swells, wrecks}` that also marks the sites in the
   world.
-- **Kautoa.** The court neither owns nor hunts them; some at court see them as the navy Kautoa no longer keeps.
+- **Kautoa** (decided, Travis 2026-12-14). Kautoa keeps a decent navy of its own. The court neither owns nor hunts the
+  Red Tails, but can rely on them to help defend the homeland in a pinch.
 
 ## 2. Site
 
