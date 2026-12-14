@@ -209,7 +209,12 @@ Travis said "commence Red-Chalk Reiver build" (2026-12-14) and the ten questions
   red bole; the lie-up); the five stages are rows of the page, the shattered houses watched by core/ruins (charred joists
   either span the shell or lie on its floor). `verify.py dist/highlands-reivers.html --assert` passes on SwiftShader
   (cloud), not yet on a GPU lane.
-- **R3** and **R6** next: the `brokn` tent dress and the `KCAMP.CULTURES.reivers` row; the Godot route.
+- **R3** `kits/tents` dress `brokn` (smoked wool, the sett cut away, red raddle bands; aliases `reivers`, `red-chalk`,
+  `broken`); the lie-up's row `KCAMP.CULTURES.reivers` in `core/camp/outlaws/54-camp-reivers.js` (opt-in, as the
+  Glass-Eaters' 53: a corporal, a cook, a horseboy, a tollman, 12 to 30, no families), whose keys are RVCODE pieces at
+  their lots; `core/camp/outlaws/test-camp-reivers.js` pitches it out of sight of a test road. `RVHOLD.lieUp` takes its
+  census from the row when the page loads it. `tests/test-hl-reivers-draw.js` covers the planner, pieces and hold.
+- **R6** next: the Godot route (the capture tools are on PR 34's branch, not main).
 
 ## 11. Open questions (defaults in brackets)
 

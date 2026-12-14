@@ -110,7 +110,7 @@ if '--frontier' in sys.argv:
 if '--reivers' in sys.argv:
     # BF-04 the Red-Chalk Reivers' camp kit (PLAN-REIVERS.md, R2-R5; 2026-12-14): dist/highlands-reivers.html, from targets/reivers/,
     # as the frontier page is made: core/modhouse, NBHULK's primitives and the north-basin pack read in place, the shared outlaw HQ
-    # programme (core/camp 10, 20, 30, 50, 52: KCAMP.outlawHQ), core/ruins (the shattered stage is watched), and the kit's record,
+    # programme (core/camp 10, 20, 30, 50, 52: KCAMP.outlawHQ; outlaws/54: the lie-up's row), core/ruins (the shattered stage is watched), and the kit's record,
     # planner, drawer, code pieces and hold (extra/88p, 88q, 88r, 88s, 88u)
     sys.path.insert(0, os.path.join(ROOT, 'tools', 'textures'))
     import matlib_pack
@@ -121,6 +121,7 @@ if '--reivers' in sys.argv:
     paths['88o9-nb-hulk-record.js'] = os.path.join(NB_DIR, 'src', '40-nb-hulk-record.js')
     paths.update({'88o' + str(i) + '-camp-' + f[3:]: os.path.join(CAMP_DIR, f) for i, f in enumerate(
         ('10-camp-cultures.js', '20-camp-census.js', '30-camp-pitch.js', '50-camp-outlaw.js', '52-camp-outlaw-hq.js'), 1)})
+    paths['88o6-camp-reivers.js'] = os.path.join(CAMP_DIR, 'outlaws', '54-camp-reivers.js')   # the lie-up's row (opt-in, R3)
     paths.update({f: os.path.join(ROOT, 'core', 'ruins', f) for f in ('20-core-ruins.js', '21-core-ruins-host.js')})
     paths.update({f: os.path.join(HERE, 'extra', f) for f in ('88p-hl-rv-mod-record.js', '88q-hl-rv-mod-plan.js', '88r-hl-rv-draw.js', '88s-hl-rv-code.js', '88u-hl-rv-hold.js')})
     side_nb = {}

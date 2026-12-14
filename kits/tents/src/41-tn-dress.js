@@ -76,6 +76,14 @@ const TN_DRESS={
   valance:{cols:[0x8a2a2a,0x3a5a3a],tassels:0xc88c38},pole:{key:'wood',col:0x5a402c},finial:{kind:'spear',key:'brass',col:0xc88c38},
   emblem:'fir',field:'#3a5a3a',ink:'#c88c38',ink2:'#8a2a2a',door:'flap',rope:0x6a5438,stake:{key:'iron',col:0x3a3632},floor:{key:'rug',col:0x8a2a2a},
   wear:{new:1,worn:3,patched:2,ragged:0}},
+ /* the Red-Chalk Reivers (BF-04, kits/highlands/PLAN-REIVERS.md): an unpaid Free-Clan company's own tents, the clan setts cut
+    away and the greased wool gone grey with smoke; red raddle stripes where the company marks its files; the fir on the
+    pennant hung upside down (the company's, not a clan's) */
+ brokn:{name:'Broken companies (smoked wool, the sett cut away)',culture:'rustic',furn:'rustic',
+  cover:{key:'felt',cols:[0xa8a090,0x9c9484,0xb0a898]},alt:[0x9a3a28,0x4a443c],pattern:'border',band:'patFelt',lining:null,
+  valance:{cols:[0x9a3a28,0x4a443c],tassels:0x6a5438},pole:{key:'wood',col:0x4a3828},finial:{kind:'spear',key:'iron',col:0x3a3632},
+  emblem:'fir',field:'#4a443c',ink:'#9a3a28',ink2:'#c8c0a8',door:'flap',rope:0x5a4a34,stake:{key:'iron',col:0x3a3632},floor:{key:'earth',col:0x6a5438},
+  wear:{new:0,worn:3,patched:3,ragged:1}},
  yuni:{name:'Yuni Rangers (ochre oilskin)',culture:'yuni',furn:'nomad',
   cover:{key:'tarp',cols:[0xc89848,0xbc8c3e,0xd2a252]},alt:[0x24201c],pattern:'border',band:'patFret',lining:'patFret',
   valance:{cols:[0x24201c,0xebe4d4],tassels:0xb8522a},pole:{key:'wood',col:0x4a3828},finial:{kind:'spear',key:'iron',col:0x3a3632},
@@ -175,7 +183,7 @@ const TN_DRESS_ALIAS={nomad:'desert','desert-nomad':'desert','desert-nomads':'de
  republic:'republican',highlands:'republican',rustic:'republican','ringsea-islander':'islander',islanders:'islander',hykkousoi:'islander',
  'post-apoc':'postapoc',scrap:'postapoc',screamer:'postapoc','beast-riders':'beast-rider',beastriders:'beast-rider',lizardmen:'beast-rider',
  izani:'iziz',talia:'iziz',pylon:'iziz',eternians:'eternian',sultanate:'xanadu',
- 'jim-jam':'jimjam','free-clans':'freeclans',freeland:'freeclans',ardent:'freeclans',sahelian:'yuni',geomancer:'yuni',order:'yuni',
+ 'jim-jam':'jimjam','free-clans':'freeclans',reivers:'brokn','red-chalk':'brokn',broken:'brokn',freeland:'freeclans',ardent:'freeclans',sahelian:'yuni',geomancer:'yuni',order:'yuni',
  'kimr-clan':'kimr',dalabites:'dalab','dalab-theocracy':'dalab',fellgang:'fellgangs','fell-gangs':'fellgangs',traveller:'fellgangs',slevart:'fellgangs',
  ausari:'hill-talei',hill_talei:'hill-talei',hilltalei:'hill-talei',
  two_horns:'two-horns',twohorns:'two-horns',xanadu_caravan:'xanadu-caravan',
@@ -189,7 +197,7 @@ const TN_DRESS_ALIAS={nomad:'desert','desert-nomad':'desert','desert-nomads':'de
  'port-mira':'hookfleet',port_mira:'hookfleet',mira:'hookfleet',hook:'hookfleet','mira-truce-signal':'hookfleet',
  pirates:'pirate',corsair:'pirate','noahs-regret':'pirate',noahs_regret:'pirate','boiling-bay':'pirate','hooked-sun-jack':'pirate'};
 /* the order the sheet's dress row shows them */
-const TN_DRESS_ORDER=['generic','scyvoi','desert','ash','beast-rider','iziz','voth','drum_vinvolk','torus_rinkvolk','republican','xanadu','xanadu-caravan','two-horns','dasri','dzagh-vardzi','kulanewa','islander','hookfleet','pirate','postapoc','eternian','hayrant','battered_isle','valley_expedition','jimjam','freeclans','yuni','kimr','dalab','fellgangs','hill-talei'];
+const TN_DRESS_ORDER=['generic','scyvoi','desert','ash','beast-rider','iziz','voth','drum_vinvolk','torus_rinkvolk','republican','xanadu','xanadu-caravan','two-horns','dasri','dzagh-vardzi','kulanewa','islander','hookfleet','pirate','postapoc','eternian','hayrant','battered_isle','valley_expedition','jimjam','freeclans','brokn','yuni','kimr','dalab','fellgangs','hill-talei'];
 function tnDress(c){if(c&&typeof c==='object')return c;const k=c==null?'generic':String(c);
  if(TN_DRESS[k])return TN_DRESS[k];if(TN_DRESS_ALIAS[k])return TN_DRESS[TN_DRESS_ALIAS[k]];
  return Object.assign({},TN_DRESS.generic,{fallback:k});}

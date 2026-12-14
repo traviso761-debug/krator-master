@@ -120,7 +120,9 @@ const RVHOLD=(function(){
  function lieUp(o){
   o=o||{};const seed=(o.seed==null?1:o.seed)>>>0,id=o.id||'bf04-sub',u=(name,i)=>NB.u(seed,name,i==null?0:i);
   const stage=o.stage==='bought-back'||o.stage==='shattered'?o.stage:'established';
-  const census=o.census!=null?o.census:12+Math.floor(u('census')*19);
+  /* the band's size from its core/camp row when the page loads it (core/camp/outlaws/54: KCAMP.CULTURES.reivers), else drawn */
+  const row=typeof KCAMP!=='undefined'&&KCAMP.CULTURES&&KCAMP.CULTURES.reivers;
+  const census=o.census!=null?o.census:row?KCAMP.census({id,world:o.world==null?0:o.world,culture:'reivers',program:row.program}).pop:12+Math.floor(u('census')*19);
   const items=[],struck=stage!=='established';let n=0;
   const piece=(kind,po,x,z,ry,extra)=>{const ps=(seed+(++n)*131)>>>0,P0=RC.piece(kind,ps,po||{});
    items.push(Object.assign({id:id+':'+kind+':'+n,slot:kind,type:'piece',kind,seed:ps,o:po||{},lot:P0.lot,x:r2(x),y:0,z:r2(z),ry},extra||{}));};
