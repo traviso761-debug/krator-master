@@ -2,7 +2,7 @@
   "format": "krator-kits-manifest",
   "version": 1,
   "kitCount": 93,
-  "totalPieces": 3541,
+  "totalPieces": 3553,
   "kits": {
     "islanders": {
       "id": "islanders",
@@ -5830,7 +5830,7 @@
       "pack": "lizardmen",
       "defaultDoorH": 2.4,
       "access": "ground",
-      "pieceCount": 91,
+      "pieceCount": 103,
       "tradeCount": 27,
       "order": [
         "lz-warren",
@@ -5855,6 +5855,18 @@
         "lc-shield",
         "lc-seer",
         "lc-sail",
+        "lf-coil",
+        "lf-seat",
+        "lf-weighfloor",
+        "lf-granary",
+        "lf-mend",
+        "lf-perch",
+        "lf-gate",
+        "lf-haulrack",
+        "lf-larder",
+        "lf-cache",
+        "lf-blind",
+        "lf-hq",
         "lz-stela-pair",
         "lz-stela-turned",
         "lz-obelisk",
@@ -6203,6 +6215,157 @@
             "dwelling-multi",
             "military",
             "civic"
+          ]
+        },
+        "lf-coil": {
+          "name": "Lying-up coil",
+          "w": 80.0,
+          "d": 62.0,
+          "h": 11.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-multi",
+            "military"
+          ]
+        },
+        "lf-seat": {
+          "name": "Interdictor's seat",
+          "w": 11.0,
+          "d": 12.0,
+          "h": 12.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single",
+            "military"
+          ]
+        },
+        "lf-weighfloor": {
+          "name": "Laying floor",
+          "w": 12.0,
+          "d": 12.0,
+          "h": 6.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "military",
+            "industry"
+          ]
+        },
+        "lf-granary": {
+          "name": "Basket granary",
+          "w": 8.0,
+          "d": 6.0,
+          "h": 4.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military",
+            "farm"
+          ]
+        },
+        "lf-mend": {
+          "name": "Mending bench",
+          "w": 7.0,
+          "d": 6.0,
+          "h": 4.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "military",
+            "industry"
+          ]
+        },
+        "lf-perch": {
+          "name": "Canopy perch",
+          "w": 6.0,
+          "d": 6.0,
+          "h": 11.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ]
+        },
+        "lf-gate": {
+          "name": "Thorn gate",
+          "w": 26.0,
+          "d": 4.0,
+          "h": 7.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military",
+            "infrastructure"
+          ]
+        },
+        "lf-haulrack": {
+          "name": "Carrying-frame rack",
+          "w": 9.0,
+          "d": 3.0,
+          "h": 3.2,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ]
+        },
+        "lf-larder": {
+          "name": "Field larder",
+          "w": 11.0,
+          "d": 6.0,
+          "h": 4.6,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ]
+        },
+        "lf-cache": {
+          "name": "Coil cache",
+          "w": 4.0,
+          "d": 4.0,
+          "h": 3.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military",
+            "infrastructure"
+          ]
+        },
+        "lf-blind": {
+          "name": "Ambush blind",
+          "w": 6.4,
+          "d": 4.4,
+          "h": 3.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ]
+        },
+        "lf-hq": {
+          "name": "The Goldclaws HQ",
+          "w": 250.0,
+          "d": 250.0,
+          "h": 12.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "military"
           ]
         },
         "lz-stela-pair": {

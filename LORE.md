@@ -1159,6 +1159,16 @@ marked *proposed* is this session's and waits on the owner. Its placeholder entr
 - **Writing.** A spiral script, pictographic and phonetic at once, read inward and outward with different meanings; a
   repeated glyph is a recurring event; five base glyphs (serpent, memory, node, Coil, fracture). No human can read it.
   Some stelae are turned to face the ground or wrapped in matting: texts whose meaning "changed retroactively".
+- **The Goldclaws** (BF-13; Travis, 2026-12-14; `kits/lizardmen/PLAN-GOLDCLAWS.md`). The one Lizardman force the Sultanate
+  has a name for: a detachment of 56 to 88, sent from Komodo, that lies up in a ravine below sea level and strikes the
+  bullion trains on the lower half of the road from Strongwall's assay down to Gihon. The Xanadui call them *Ghol-Kalos*,
+  the Goldclaws, and joke that they are "the Five-Fifths", since the Sultan takes only one. Their leader is **the Recurrent
+  Interdictor**, an Interpreter reborn into the same mind each time it is killed, known by a bronze gorget with one leiwen
+  tooth missing (its Lie). The gold is never ornament: it is denial (bullion that would buy the north's iron and powder),
+  and each season it goes up a spur of the Coil to the east reliquary, drawn into wire and beaten into leaf. Break them and
+  Komodo sends them again within a month, on another site, unless it cannot spare the castes, the trains stop paying, or a
+  punitive expedition stands at its gates; break them twice in a season and they come back larger, hunting the escort
+  that did it. They take no captives, keep no toll and light no fires.
 
 ### 6.21 The Talovolci (the tall folk; the Cloud Giants; once called the Crag Men)
 

@@ -37,6 +37,8 @@
        o.castes           {caste: n}: a non-human census by caste, kept on census.castes beside the roles (which the kit
                           gives in o.census.roles); the rule 'castes' holds them to the total
        o.vault            [[good, kg], ...]: what the vault holds instead of silver (default [['silver', vaultKg x total]])
+       o.areas            {kind: m2}: a slot's floor at least this (the kit's piece's own footprint, when it is bigger than
+                          the need: BF-13's coil of tents)
        o.water, o.grain   kg a head a day the store keeps (defaults TUNE.water, TUNE.grain; 0 for a band on a stream)
        o.herd             a KCAMP.herd ledger (core/camp/herd/57-camp-herd.js; BF-14 the Ifrilen, kits/eastern-abyssal/
                           PLAN-IFRILEN.md): the mounts slot holds the ledger's penned head (not riders x mountsPer) on its
@@ -123,6 +125,7 @@
       var n = need[k], why = absentOf(o, k);
       if (why != null) { n.area = 0; return {id: o.id + ':' + k, kind: k, required: true, need: n, fill: {fill: 'none', why: why}}; }
       n.area = areaOf(k, n);
+      if (o.areas && o.areas[k] != null) n.area = Math.max(n.area, o.areas[k]);   /* the kit's piece is bigger than the need */
       var s = {id: o.id + ':' + k, kind: k, required: true, need: n,
                fill: fills[k] || {fill: 'piece', key: DEFAULT_KEY[k] || pre + k}};
       if (k === 'forge') { if (hz.forge !== false) s.hazard = hz.forge || {kind: 'fire', gap: T.forgeGap}; }   /* false: a cold forge (BF-13's bench) */
@@ -132,6 +135,7 @@
     (o.kit || []).forEach(function (k) {
       var n = {}; Object.keys(k.need || {}).forEach(function (q) { n[q] = k.need[q]; });
       if (n.area == null) n.area = T.area.kit;
+      if (o.areas && o.areas[k.kind] != null) n.area = Math.max(n.area, o.areas[k.kind]);
       var s = {id: o.id + ':' + k.kind, kind: k.kind, required: false, need: n, fill: k.fill || {fill: 'piece', key: k.kind}};
       if (k.hazard || hz[k.kind]) s.hazard = hz[k.kind] || k.hazard;
       out.push(s);
@@ -178,12 +182,20 @@
     var haz = slots.filter(function (s) { return s.hazard && !s.at && !isNone(s); }), rest = slots.filter(function (s) { return !s.hazard && !s.at && s.kind !== 'lookouts' && !isNone(s); });
     var ring = Math.max(12, Math.sqrt(rest.reduce(function (a, s) { return a + s.need.area; }, 0)) * 0.9);
     /* the calm slots round the upwind half of a yard, the hazard slots downwind beyond the gap */
-    rest.forEach(function (sl, i) {
-      var t = rest.length > 1 ? i / (rest.length - 1) : 0.5, ang = Math.PI * (0.5 + t), r = radius(sl.need.area);
-      var ca = Math.cos(ang), sa = Math.sin(ang);              /* angle measured from the wind: 90 to 270 degrees is upwind */
-      var dx = wind[0] * ca - wind[1] * sa, dz = wind[1] * ca + wind[0] * sa;
-      sl.at = {x: c[0] + dx * (ring + r), z: c[1] + dz * (ring + r), r: r};
-    });
+    var lay = function () {
+      rest.forEach(function (sl, i) {
+        var t = rest.length > 1 ? i / (rest.length - 1) : 0.5, ang = Math.PI * (0.5 + t), r = radius(sl.need.area);
+        var ca = Math.cos(ang), sa = Math.sin(ang);              /* angle measured from the wind: 90 to 270 degrees is upwind */
+        var dx = wind[0] * ca - wind[1] * sa, dz = wind[1] * ca + wind[0] * sa;
+        sl.at = {x: c[0] + dx * (ring + r), z: c[1] + dz * (ring + r), r: r};
+      });
+    };
+    var clash = function () { for (var i = 0; i < rest.length; i++) for (var j = i + 1; j < rest.length; j++) {
+      var a = rest[i].at, b = rest[j].at; if (Math.hypot(a.x - b.x, a.z - b.z) < a.r + b.r) return true; } return false; };
+    lay();
+    /* a yard whose slots are unequal (a kit's piece far bigger than the rest) widens its ring until no two slots touch; a yard
+       that never clashed is laid exactly as before */
+    for (var grow = 0; grow < 40 && clash(); grow++) { ring *= 1.1; lay(); }
     var reach = ring;        /* past every calm slot already laid (the yard's ring, or the shell's bays at its mouth) */
     slots.forEach(function (s) { if (s.at && !s.hazard && s.kind !== 'lookouts') reach = Math.max(reach, Math.hypot(s.at.x - c[0], s.at.z - c[1]) + s.at.r); });
     haz.forEach(function (sl, i) {

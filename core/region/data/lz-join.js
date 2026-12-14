@@ -34,8 +34,10 @@ J.goldclaws=function(o){const komodo=LZ_TUNE.places.find(p=>p.key==='komodo');
  return Object.assign({spec:{id:'goldclaws',world:20261117,name:'the Goldclaws',faction:'BF-13',
    sponsor:{polity:LZ_TUNE.faction.id,seat:komodo?komodo.id:null},prey:{roads:['road.sw-gh'],goods:['gold'],past:.5},
    leader:{id:'recurrent-interdictor',caste:'interpreter',flaw:'one leiwen tooth missing from the gorget'},
-   /* the ravine shelf (px 942,1623, -540 m) and two fall-backs on the same descent (guess: to be surveyed on the scale model) */
-   sites:[{id:'shelf',x:942,z:1623},{id:'gully-n',x:947,z:1617},{id:'gully-s',x:937,z:1629}],day:0},
+   /* the three steepest cells 3-9 km off the road's lower half (scale model 5.1, 2 km cells; 3x3 relief): the ravine shelf
+      (942,1623, -541 m, 374 m relief), the west bench across the road (933,1622, -697 m, 302 m) and the lower gorge near
+      Gihon (952,1616, -1,207 m, 282 m) */
+   sites:[{id:'shelf',x:942,z:1623},{id:'west-bench',x:933,z:1622},{id:'lower-gorge',x:952,z:1616}],day:0},
   road:'road.sw-gh',legs:[0],guard:60,escort:'xan.bullion-escort',seat:komodo?komodo.id:null},o||{});};
 if(typeof module!=='undefined'&&module.exports)module.exports=J;
 return J;})();
