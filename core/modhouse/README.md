@@ -84,8 +84,8 @@ before adding an option, so each new option proves it left the default houses al
 | Zeijani | `kits/zeijani/extra/88p-zj-mod-record.js` (`ZJMOD`) & `88s-zj-catacomb-record.js` (`ZJCATA`) | Wooden kipuka, constructed tuff/basalt dome & ziggurat houses, carved Cappadocian / oxidised-basalt rock estates, and 4-topology procedural `KCAVERN` catacombs on `zeijani-modular.html` |
 | Dasri | `kits/dasri/extra/88p-ds-mod-record.js` (`DSMOD`) | Urban `Jabal` (Sana'a brick, Shibam `qadad`, Haraz stone, `4–7 st`) & Village/Oasis (`zabur`, beehive granary, `qasr`, `1–3 st`) standalone + `o.cliff` houses on `dasri-modular.html` |
 | Dalab (`kits/dalab`) | `kits/dalab/extra/88p-dalab-mod-record.js` (`DMOD`) | D-R0 to D-R9 live on `dalab-set.html`, `settlements/dalab`, & `settlements/blakhed` (`settlements/dalab/PLAN-REVAMP.md`) |
-| Talovolci (`kits/talovolci`) | `kits/talovolci/src/88p-tv-mod-record.js` (`TVMOD`) | Gaulish-Izani `murus gallicus` & timber/slate modular houses live on `talovolci.html` & `settlements/tallwalls` |
-| Vrivolci (`kits/vrivolci`) | `kits/vrivolci/src/88p-vv-mod-record.js` (`VVMOD`) | Free Giants Gaulish-over-Dalab/Shumari Giant-cleared (`4.45 m`) modular houses live on `vrivolci.html` & `settlements/tallwalls` |
+| Talovolci (`kits/talovolci`) | `kits/talovolci/src/53m-tv-mod-record.js` (`TVMOD`) | Gaulish-Izani `murus gallicus` & timber/slate modular houses live on `talovolci.html` & `settlements/tallwalls` |
+| Vrivolci (`kits/vrivolci`) | `kits/vrivolci/src/53m-vr-mod-record.js` (`VRMOD`) | Free Giants Gaulish-over-Dalab/Shumari Giant-cleared (`4.45 m`) modular houses live on `vrivolci.html` & `settlements/tallwalls` |
 
 Modular houses **mix** with each kit's fixed houses (the owner, 2026-12-05): they fill ordinary streets, the fixed houses stay
 as landmarks and variety.
@@ -98,9 +98,10 @@ deterministically on reroll, and preserving camera pose via `&modcam=`).
 
 ## The opt-in helpers (PROPOSALS.md P1-P6, P9-P11; 2026-12-14)
 
-Each is its own fragment, `[G data]`, attached to `KMODHOUSE`; no build lists any of them yet, so adding them rebuilt no page.
-A kit or a town opts in by listing the fragment after `10-core-modhouse.js` (`tools/fragment_needs.json` declares that) and
-proving its digest unchanged, or changed on purpose and checked. Each file's header is its API.
+Each is its own fragment, `[G data]`, attached to `KMODHOUSE`. No HTML build lists them (the pages are being retired, and a
+page that took them would only rebuild); `tools/kit_pack.py` loads them after `10-core-modhouse.js` in every Godot kit bundle
+(`MODHOUSE_HELPERS`, and `_with_modhouse_helpers` for the bundles Xanadu's and Tungang's own bundlers seal). No record calls
+one, so every record's digest is the same with them loaded. Each file's header is its API.
 
 | Fragment | Proposal | What |
 |---|---|---|
@@ -113,9 +114,24 @@ proving its digest unchanged, or changed on purpose and checked. Each file's hea
 | `80-modhouse-facade.js` | P10 | `KMODHOUSE.facade`: `rhythm`, `family`, `fill`, `bands`, `clearance` (for new kits; none migrated) |
 | `90-modhouse-stack.js` | P11 | `KMODHOUSE.stack`: `decks(item)`, `place(E, host, deck)`, `join` (one reach graph), `check` (on the deck, the load, the triangle cap, reached) |
 
-P3's packer side is `tools/kit_rooms.py --mod-record <json>` (any kit's seed menu and its rooms; `kits/qiblai/mod-record.json` is
-the worked example, and `tools/kit_pack.py` packs Qiblai's 24 entries a wealth). P7 and P8 (the Godot drawer and the player
-builder) are their own work, on `layout` and on `editLog` / `replay`. Test: `node core/modhouse/test-modhouse-p.js`.
+P3's packer side is `tools/kit_rooms.py --mod-record <json>` (any kit's seed menu and its rooms; `KMODHOUSE.menuEntry` /
+`menuKit` / `menuSeed` in `30-modhouse-lot.js` read the json). P7 and P8 (the Godot drawer and the player builder) are their own
+work, on `layout` and on `editLog` / `replay`. Test: `node core/modhouse/test-modhouse-p.js`.
+
+**Every kit in the table above has adopted them (2026-12-13, the owner: "activate p1-11 for all modular kits").** Each kit has
+`mod-record.json` (its seed menu: the drawer's seeds, held equal entry by entry; `tools/kit_pack.py`'s KITS entry names it as
+`mod_record` and packs `mod_variants` 24) and `mod-p.js` (its declarations: states, layout slot frames, material palettes,
+facade parts, stacking decks, and the reason for every proposal it skips), checked by `tests/test-mod-p.js` through the shared
+runner `kit-p.js` (`node core/modhouse/kit-p.js <mod-p.js>...` runs several). The runner proves the record's digest unchanged
+with the helpers loaded, then checks each proposal on the kit's own houses and prints the kit's P1-P11 table (ACTIVE or SKIP
+and why). Voth's two live in `settlements/voth/catalog/mod/` (tests in `settlements/voth/catalog/tests/`), Scrap Xanadu's
+beside Xanadu's (`kits/xanadu/scrap-mod-p.js`). What the adoption is and is not:
+
+- no record, drawer or town changed: P1's towns keep their own lot glue (Xanadu's already picks as `lotPick`); P5 checks each
+  kit's interiors and keeps its own builder; P10 checks clearance and bands and migrates no facade; P7 and P8 stay Yuni's.
+- a defect a kit's houses show is named in its `mod-p.js` (P5 `known`, a skipped layout's reason), not fixed here: fixing one
+  changes houses the pages and packs draw, so it is that kit's own step.
+- P9's gaps are owed in `core/materials/PROMPTS-NEEDED.md` section 101, or answered by a library set (`mod-p.js` `wire`).
 
 ## Proposals
 

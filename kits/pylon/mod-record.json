@@ -1,0 +1,19 @@
+{
+  "about": "The Pylon modular houses' seed menu for Godot (core/modhouse/PROPOSALS.md P3): tools/kit_rooms.py --mod-record kits/pylon/mod-record.json writes each entry pyl_mod_<wealth>#v with its rooms, the house extra/88r pylmodBuild draws for v (seed KMODHOUSE.seedFor(base, wealth index, v) with base 19021 poor, 19031 middle, 19041 rich; id 'pyl_mod_<wealth>#v'), which KMODHOUSE.lotPick names with KMODHOUSE.menuKit(this json). pylmodBuild passes o.kind (a forced frame) too; the menu, like the pack, passes none. The capsule tank pod and the hex honeycomb (poor) are not hollow: their item is a skip, and kit_rooms writes no rooms for them. fit: pylmodBuild sets PYLMOD's fit hook to the interiors planner (when VERN.interiors, as kit_pack sets it), so kit_rooms plans as the page does. drawer: the drawer's lines that seed an entry (kits/pylon/tests/test-mod-p.js checks they are there). fit \"dropped\": the drawer's hook rejects a plan that drops a room too, so kit_rooms does.",
+  "global": "PYLMOD",
+  "files": ["core/rand/08-core-rand.js", "core/modhouse/10-core-modhouse.js", "core/modhouse/20-modhouse-donors.js", "kits/pylon/extra/88p-pyl-mod-record.js"],
+  "n": 24,
+  "fit": "dropped",
+  "drawer": [
+    {"file": "kits/pylon/extra/88r-pyl-mod-houses.js", "expr": "const wi = ['poor', 'middle', 'rich'].indexOf(wealth), v = o.v | 0;"},
+    {"file": "kits/pylon/extra/88r-pyl-mod-houses.js", "expr": "const baseSeed = wealth === 'poor' ? 19021 : wealth === 'middle' ? 19031 : 19041;"},
+    {"file": "kits/pylon/extra/88r-pyl-mod-houses.js", "expr": "KMODHOUSE.seedFor(baseSeed, wi, v)"},
+    {"file": "kits/pylon/extra/88r-pyl-mod-houses.js", "expr": "'pyl_mod_' + wealth + '#' + v"},
+    {"file": "kits/pylon/extra/88r-pyl-mod-houses.js", "expr": "PYLMOD.setFit("}
+  ],
+  "defs": {
+    "pyl_mod_poor": {"wealth": "poor", "base": 19021, "a": 0},
+    "pyl_mod_middle": {"wealth": "middle", "base": 19031, "a": 1},
+    "pyl_mod_rich": {"wealth": "rich", "base": 19041, "a": 2}
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "about": "The Dilihan modular houses' seed menu for Godot (core/modhouse/PROPOSALS.md P3): tools/kit_rooms.py --mod-record kits/dilihan/mod-record.json writes each entry dil_mod_<wealth>#v with its rooms, the house extra/88r dilModBuild draws for v (seed KMODHOUSE.seedFor(39801, wealth index, v); the drawer's id 'dil_mod_<wealth>#v', no world, no detailMix), which KMODHOUSE.lotPick names with kit {key: w => 'dil_mod_' + w, base: 39801} or KMODHOUSE.menuKit(this json). fit: dilmEnsureFit sets DILMOD's fit hook to the interiors planner when the page has KratorInteriors, so kit_rooms plans each house's programme candidates as the page does. drawer: the drawer's lines that seed an entry (kits/dilihan/tests/test-mod-p.js checks they are there).",
+  "global": "DILMOD",
+  "files": ["core/rand/08-core-rand.js", "core/modhouse/10-core-modhouse.js", "kits/dilihan/extra/88p-dil-mod-record.js"],
+  "n": 24,
+  "fit": true,
+  "drawer": [
+    {"file": "kits/dilihan/extra/88r-dil-mod-houses.js", "expr": "const wi=['poor','middle','rich'].indexOf(wealth),v=o.v|0;"},
+    {"file": "kits/dilihan/extra/88r-dil-mod-houses.js", "expr": "KMODHOUSE.seedFor(39801,wi,v)"},
+    {"file": "kits/dilihan/extra/88r-dil-mod-houses.js", "expr": "DILMOD.setFit("}
+  ],
+  "defs": {
+    "dil_mod_poor": {"wealth": "poor", "base": 39801, "a": 0},
+    "dil_mod_middle": {"wealth": "middle", "base": 39801, "a": 1},
+    "dil_mod_rich": {"wealth": "rich", "base": 39801, "a": 2}
+  }
+}

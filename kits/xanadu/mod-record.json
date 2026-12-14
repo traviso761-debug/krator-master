@@ -1,0 +1,17 @@
+{
+  "about": "The Xanadu modular houses' seed menu as a core/modhouse P3 record (PROPOSALS.md): tools/kit_rooms.py --mod-record kits/xanadu/mod-record.json writes each entry xa_mod_<wealth>#v with its rooms, the house extra/88r xmodBuild draws for v (seed KMODHOUSE.seedFor(35201, wealth index, v)), which KMODHOUSE.lotPick names with kit {key: w => 'xa_mod_' + w, base: 35201} or KMODHOUSE.menuKit(this json). The packed menu itself stays kits/xanadu/mod-menu.json and kit_rooms --xa-mod (its town options too); this record is the plain entries the same, held equal by kits/xanadu/tests/test-mod-p.js. fit: the page sets XMOD's fit hook to the interiors planner (settlements/xanadu/src/89y), so kit_rooms plans as the page does. drawer: the drawer's lines that seed an entry.",
+  "global": "XMOD",
+  "files": ["core/rand/08-core-rand.js", "core/modhouse/10-core-modhouse.js", "kits/xanadu/extra/88p-xa-mod-record.js"],
+  "n": 24,
+  "fit": true,
+  "drawer": [
+    {"file": "kits/xanadu/extra/88r-xa-mod-houses.js", "expr": "const wi=['poor','middle','rich'].indexOf(wealth)"},
+    {"file": "kits/xanadu/extra/88r-xa-mod-houses.js", "expr": "KMODHOUSE.seedFor(35201,wi,v)"},
+    {"file": "settlements/xanadu/src/89y-xa-interiors.js", "expr": "XMOD.setFit("}
+  ],
+  "defs": {
+    "xa_mod_poor": {"wealth": "poor", "base": 35201, "a": 0},
+    "xa_mod_middle": {"wealth": "middle", "base": 35201, "a": 1},
+    "xa_mod_rich": {"wealth": "rich", "base": 35201, "a": 2}
+  }
+}

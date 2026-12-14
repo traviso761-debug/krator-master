@@ -1,0 +1,106 @@
+{
+  "about": "The Shumari modular houses' seed menu for Godot (core/modhouse/PROPOSALS.md P3): tools/kit_rooms.py --mod-record kits/shumari/mod-record.json writes each entry <key>#v with its rooms, the house extra/88r smModMakeDef's build draws for v: SMMOD.house({caste, place, seed: KMODHOUSE.seedFor(seedNum, cIdx, v)}), cIdx 1 cadet, 2 hearth, 3 sword. A def's wealth is the town lot class (SMMOD maps poor/middle/rich to cadet/hearth/sword; the drawer's caste opt wins, as on the page). sm-mod-doriyan (seedNum 8284) cycles its caste with v (['hearth','sword','hearth','cadet','sword','hearth'][v % 6]) and with it the seed's index cIdx (seed [8284, {cycle: [2,3,2,1,3,2]}, 'v']), and its place (v % 2: south_dalab, doriyan); lot: false keeps it out of KMODHOUSE.menuKit's picks (a regional variant: a town names it itself). No setFit in the drawer: no fit. drawer: the drawer's lines that seed an entry (kits/shumari/tests/test-mod-p.js checks they are there).",
+  "global": "SMMOD",
+  "files": [
+    "core/rand/08-core-rand.js",
+    "core/modhouse/10-core-modhouse.js",
+    "core/modhouse/20-modhouse-donors.js",
+    "kits/shumari/extra/88p-sm-mod-record.js"
+  ],
+  "n": 24,
+  "drawer": [
+    {
+      "file": "kits/shumari/extra/88r-sm-mod-houses.js",
+      "expr": "const cIdx=caste==='cadet'?1:(caste==='hearth'?2:3);"
+    },
+    {
+      "file": "kits/shumari/extra/88r-sm-mod-houses.js",
+      "expr": "KMODHOUSE.seedFor(seedNum,cIdx,v)"
+    },
+    {
+      "file": "kits/shumari/extra/88r-sm-mod-houses.js",
+      "expr": "const place=opt.place||(defaultPlace==='doriyan'?(v%2===0?'south_dalab':'doriyan'):defaultPlace);"
+    },
+    {
+      "file": "kits/shumari/extra/88r-sm-mod-houses.js",
+      "expr": "smModMakeDef('sm-mod-cadet','Modular cadet and upland dwelling',8281,'cadet','highland'"
+    },
+    {
+      "file": "kits/shumari/extra/88r-sm-mod-houses.js",
+      "expr": "smModMakeDef('sm-mod-hearth','Modular Hearth-Commons house',8282,'hearth','highland'"
+    },
+    {
+      "file": "kits/shumari/extra/88r-sm-mod-houses.js",
+      "expr": "smModMakeDef('sm-mod-sword','Modular Sword-caste Giant compound',8283,'sword','highland'"
+    },
+    {
+      "file": "kits/shumari/extra/88r-sm-mod-houses.js",
+      "expr": "const caste=opt.caste||(defaultPlace==='doriyan'?(['hearth','sword','hearth','cadet','sword','hearth'][v%6]):defaultCaste);"
+    },
+    {
+      "file": "kits/shumari/extra/88r-sm-mod-houses.js",
+      "expr": "smModMakeDef('sm-mod-doriyan','Modular Doriyan and south-Dalab house',8284,'hearth','doriyan'"
+    }
+  ],
+  "defs": {
+    "sm-mod-cadet": {
+      "wealth": "poor",
+      "base": 8281,
+      "a": 1,
+      "opts": {
+        "caste": "cadet",
+        "place": "highland"
+      }
+    },
+    "sm-mod-hearth": {
+      "wealth": "middle",
+      "base": 8282,
+      "a": 2,
+      "opts": {
+        "caste": "hearth",
+        "place": "highland"
+      }
+    },
+    "sm-mod-sword": {
+      "wealth": "rich",
+      "base": 8283,
+      "a": 3,
+      "opts": {
+        "caste": "sword",
+        "place": "highland"
+      }
+    },
+    "sm-mod-doriyan": {
+      "wealth": "middle",
+      "lot": false,
+      "seed": [
+        8284,
+        {
+          "cycle": [
+            2,
+            3,
+            2,
+            1,
+            3,
+            2
+          ]
+        },
+        "v"
+      ],
+      "cycle": {
+        "caste": [
+          "hearth",
+          "sword",
+          "hearth",
+          "cadet",
+          "sword",
+          "hearth"
+        ],
+        "place": [
+          "south_dalab",
+          "doriyan"
+        ]
+      }
+    }
+  }
+}

@@ -1,1 +1,11 @@
-{}
+{
+ "kits/chichani: STALE build.py": 1,
+ "kits/dilihan: STALE build.py": 1,
+ "kits/dilihan: STALE build.py --frontier": 1,
+ "kits/dilihan: STALE build.py --halls": 1,
+ "kits/iziz-ancient: STALE build.py": 1,
+ "kits/pylon: STALE build.py": 1,
+ "kits/shell: STALE build.py": 1,
+ "kits/talia: STALE build.py": 1,
+ "kits/talia: STALE build.py --target keepwell": 1
+}

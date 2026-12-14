@@ -1,0 +1,26 @@
+{
+  "about": "The Scrap Voth modular houses' seed menu for Godot (core/modhouse/PROPOSALS.md P3), packed by tools/kit_pack.py's catalog lineage (KITS id voth-scrap): _catProto(key, v) builds buildAsset(key, 0, 0, 0, {variant: v, seed: 1}), and registry/voth-scrap-modular.js registerScrapEntry's build takes v = variant % wealths.length (6 for the three wealth defs, 4 for voth_scrap_mod_hook_mix) and, seed 1 being a default, extraSeed 0: the house VSMOD.house({id: key#(v % n), wealth: wealths[v % n], seed: KMODHOUSE.seedFor(base, v % n, 0), detailMix}). So the 24 packed entries repeat the def's 6 (or 4) houses: entry v is house v % n (the seed's {cycle}); its id names v % n where this menu names v (VSMOD's id is a label only: no interior, no key). Bases: poor 1502, middle 1502 (poor and middle share a base: same seeds, other wealth), rich 1522, hook_mix 3000 with the Hook Sun Canton detailMix (Imperial Voth and Iziz vernacular donors, core/modhouse/20-modhouse-donors.js, loaded by the page and the pack). rooms: false: VSMOD's houses have no interior (no interior(H, E) in the spec), kit_rooms writes none. KMODHOUSE.menuKit names the three wealth defs for lotPick (hook_mix cycles its wealth: a district names it itself). drawer: the lines that seed an entry (settlements/voth/catalog/tests/test-voth-scrap-mod-p.js checks they are there).",
+  "global": "VSMOD",
+  "files": ["core/rand/08-core-rand.js", "core/modhouse/10-core-modhouse.js", "core/modhouse/20-modhouse-donors.js", "settlements/voth/catalog/mod/voth-scrap-mod-record.js"],
+  "n": 24,
+  "rooms": false,
+  "drawer": [
+    {"file": "tools/kit_pack.py", "expr": "buildAsset(key, 0, 0, 0, { variant: v | 0, seed: 1, y: 0 })"},
+    {"file": "settlements/voth/catalog/registry/voth-scrap-modular.js", "expr": "const v = (F.variant | 0) % wealths.length;"},
+    {"file": "settlements/voth/catalog/registry/voth-scrap-modular.js", "expr": "const extra = (F.seed != null && F.seed !== defA && F.seed !== defB && F.seed !== 1) ? (F.seed | 0) : 0;"},
+    {"file": "settlements/voth/catalog/registry/voth-scrap-modular.js", "expr": "const seed = KMODHOUSE.seedFor(base, v | 0, extraSeed | 0);"},
+    {"file": "settlements/voth/catalog/registry/voth-scrap-modular.js", "expr": "return VSMOD.house({ id: key + '#' + (v | 0), wealth: wealths[v | 0], seed: seed, detailMix: dm });"}
+  ],
+  "defs": {
+    "voth_scrap_mod_poor": {"wealth": "poor", "seed": [1502, {"cycle": [0, 1, 2, 3, 4, 5]}, 0],
+      "drawer": [{"file": "settlements/voth/catalog/registry/voth-scrap-modular.js", "expr": "key: 'voth_scrap_mod_poor',"}, {"file": "settlements/voth/catalog/registry/voth-scrap-modular.js", "expr": "wealths: ['poor', 'poor', 'poor', 'poor', 'poor', 'poor'],"}]},
+    "voth_scrap_mod_middle": {"wealth": "middle", "seed": [1502, {"cycle": [0, 1, 2, 3, 4, 5]}, 0],
+      "drawer": [{"file": "settlements/voth/catalog/registry/voth-scrap-modular.js", "expr": "key: 'voth_scrap_mod_middle',"}, {"file": "settlements/voth/catalog/registry/voth-scrap-modular.js", "expr": "wealths: ['middle', 'middle', 'middle', 'middle', 'middle', 'middle'],"}]},
+    "voth_scrap_mod_rich": {"wealth": "rich", "seed": [1522, {"cycle": [0, 1, 2, 3, 4, 5]}, 0],
+      "drawer": [{"file": "settlements/voth/catalog/registry/voth-scrap-modular.js", "expr": "key: 'voth_scrap_mod_rich',"}, {"file": "settlements/voth/catalog/registry/voth-scrap-modular.js", "expr": "base: 1522,"}]},
+    "voth_scrap_mod_hook_mix": {"wealth": "poor", "seed": [3000, {"cycle": [0, 1, 2, 3]}, 0], "cycle": {"wealth": ["poor", "middle", "middle", "rich"]},
+      "opts": {"detailMix": {"rate": 0.85, "donors": {"voth": 0.55, "iziz-vernacular": 0.45}}},
+      "drawer": [{"file": "settlements/voth/catalog/registry/voth-scrap-modular.js", "expr": "key: 'voth_scrap_mod_hook_mix',"}, {"file": "settlements/voth/catalog/registry/voth-scrap-modular.js", "expr": "base: 3000,"},
+        {"file": "settlements/voth/catalog/registry/voth-scrap-modular.js", "expr": "detailMix: { rate: 0.85, donors: { voth: 0.55, 'iziz-vernacular': 0.45 } },"}]}
+  }
+}

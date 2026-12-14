@@ -1,8 +1,14 @@
 {
-  "about": "The Qiblai modular houses' seed menu for Godot (core/modhouse/PROPOSALS.md P3): tools/kit_rooms.py --mod-record kits/qiblai/mod-record.json writes each entry qb_mod_<wealth>#v with its rooms, the house src/89q6c qmodBuild draws for v (seed KMODHOUSE.seedFor(33201, wealth index, v)), which KMODHOUSE.lotPick names with kit {key: w => 'qb_mod_' + w, base: 33201}.",
+  "about": "The Qiblai modular houses' seed menu for Godot (core/modhouse/PROPOSALS.md P3): tools/kit_rooms.py --mod-record kits/qiblai/mod-record.json writes each entry qb_mod_<wealth>#v with its rooms, the house src/89q6c qmodBuild draws for v (seed KMODHOUSE.seedFor(33201, wealth index, v)), which KMODHOUSE.lotPick names with kit {key: w => 'qb_mod_' + w, base: 33201} or KMODHOUSE.menuKit(this json). fit: qmodBuild sets QMOD's fit hook to the interiors planner, so kit_rooms plans the roof stair as the page does. drawer: the drawer's lines that seed an entry (kits/qiblai/tests/test-mod-p.js checks they are there).",
   "global": "QMOD",
   "files": ["core/rand/08-core-rand.js", "core/modhouse/10-core-modhouse.js", "kits/qiblai/src/89q6a-qb-mod-record.js"],
   "n": 24,
+  "fit": true,
+  "drawer": [
+    {"file": "kits/qiblai/src/89q6c-qb-mod-houses.js", "expr": "const wi=['poor','middle','rich'].indexOf(wealth)"},
+    {"file": "kits/qiblai/src/89q6c-qb-mod-houses.js", "expr": "KMODHOUSE.seedFor(33201,wi,v)"},
+    {"file": "kits/qiblai/src/89q6c-qb-mod-houses.js", "expr": "QMOD.setFit("}
+  ],
   "defs": {
     "qb_mod_poor": {"wealth": "poor", "base": 33201, "a": 0},
     "qb_mod_middle": {"wealth": "middle", "base": 33201, "a": 1},

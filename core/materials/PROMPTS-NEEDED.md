@@ -3,7 +3,7 @@
 Every texture or pattern sheet the owner still has to source or generate, each with its finished prompt. Paste a block
 as it is, one image per block. **Everything delivered lives in `PROMPTS-archived.md`** (checked against `core/materials/library/`, `patterns/` and each build's `materials.json` on `origin/main`, 2026-10-19); this file holds only what is still owed.
 
-**Count: 12 prompts** (+3 in the merge of the five frontier kits, 2026-12-10: sections 98 and 99, `rock.diatomite` and `wall.sod.blocks` for `kits/north-basin`, and section 100, `wood.cactus.rib`, the Iziz desert tier's cardon ribs (section 98 on its own branch); +1 on 2026-12-08: section 97, `wood.lacquer.black`, the neutral lacquer every non-red lacquer is drawn on; +7 on 2026-12-07: section 96, the modular temples' halls for `kits/xanadu`; +1 then -1 on 2026-12-07: section 95, `card.calligonum` for `biomes/catch`, delivered the same day by Meshy and moved to `PROMPTS-archived.md` section 95; +1 on 2026-12-05: section 94, `card.tree.lacquer` for `kits/crops`; -3 delivered 2026-12-05 by Meshy, gpt-image-2: the Warden cliff-town kit's tile, carved sandstone and stained cedar (numbered section 92 on that branch), moved to `PROMPTS-archived.md` section 93, after +3 that day for them; -8 delivered 2026-12-05 by Meshy, gpt-image-2, the third run of `tools/textures/gen_meshy.py`: sections 88-92 and the Arachnoid Canyons' chasm-web card, moved to `PROMPTS-archived.md` section 88. Before: 8, +1 on 2026-12-05: section 92, the wool bale's toned-down fleece; +1 on 2026-12-04: section 91, the long-tail ferry's garland flowers; +5 in sections 88-90, 2026-12-03: godot-unity's sections 74-76 (Esper, Solta and the Catch-Bowl bands 2, Mantis's green ground 1, the Eastern Firebliss valleys and Barricade 2), renumbered in the merge into main; -67 delivered 2026-12-01 by Meshy, gpt-image-2, the second run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 87; left owed, the Arachnoid Canyons' chasm-web card, whose first take came back off its prompt. Before: 68, -9 delivered 2026-12-01 by Meshy, gpt-image-2, the first run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 86. Before: 77, +50 at the texture-gap audit, 2026-12-01, sections 74-84: the owner found this list far behind the
+**Count: 13 prompts** (+1 on 2026-12-13: section 101, `cloth.hide.cultured`, Dalab's modular houses' hide awnings, found by core/modhouse P9; +3 in the merge of the five frontier kits, 2026-12-10: sections 98 and 99, `rock.diatomite` and `wall.sod.blocks` for `kits/north-basin`, and section 100, `wood.cactus.rib`, the Iziz desert tier's cardon ribs (section 98 on its own branch); +1 on 2026-12-08: section 97, `wood.lacquer.black`, the neutral lacquer every non-red lacquer is drawn on; +7 on 2026-12-07: section 96, the modular temples' halls for `kits/xanadu`; +1 then -1 on 2026-12-07: section 95, `card.calligonum` for `biomes/catch`, delivered the same day by Meshy and moved to `PROMPTS-archived.md` section 95; +1 on 2026-12-05: section 94, `card.tree.lacquer` for `kits/crops`; -3 delivered 2026-12-05 by Meshy, gpt-image-2: the Warden cliff-town kit's tile, carved sandstone and stained cedar (numbered section 92 on that branch), moved to `PROMPTS-archived.md` section 93, after +3 that day for them; -8 delivered 2026-12-05 by Meshy, gpt-image-2, the third run of `tools/textures/gen_meshy.py`: sections 88-92 and the Arachnoid Canyons' chasm-web card, moved to `PROMPTS-archived.md` section 88. Before: 8, +1 on 2026-12-05: section 92, the wool bale's toned-down fleece; +1 on 2026-12-04: section 91, the long-tail ferry's garland flowers; +5 in sections 88-90, 2026-12-03: godot-unity's sections 74-76 (Esper, Solta and the Catch-Bowl bands 2, Mantis's green ground 1, the Eastern Firebliss valleys and Barricade 2), renumbered in the merge into main; -67 delivered 2026-12-01 by Meshy, gpt-image-2, the second run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 87; left owed, the Arachnoid Canyons' chasm-web card, whose first take came back off its prompt. Before: 68, -9 delivered 2026-12-01 by Meshy, gpt-image-2, the first run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 86. Before: 77, +50 at the texture-gap audit, 2026-12-01, sections 74-84: the owner found this list far behind the
 builds. Seven biomes merged 2026-11-27/28 (doubledelta, drownlands, crook, spiderlake, arachnoids, compasshills, thedome) had each
 planned in its step 0 to append its prompts here and none had; Voth's eight canton sets were left in `PROMPTS-ready.md`; the
 cybernetic arms' rows were only in `PLAN.md`; Rift station 3's cloud forest and Ancient's Valley's melt glass were owed with no
@@ -814,3 +814,45 @@ looking stained.
 
 When it is delivered: point `dzCane` in `kits/iziz-vernacular/desert/materials.json` at it, run
 `python3 tools/textures/pack.py kits/iziz-vernacular/desert`, rebuild `build.py --desert`, and delete this section.
+
+---
+
+## 101. The modular kits' material gaps (core/modhouse P9, 2026-12-13)
+
+`node kits/<kit>/tests/test-mod-p.js` (core/modhouse/kit-p.js, P9) maps every modular house part to its material roles and each
+role of each palette to a `materials.json` family with a library set. A gap is owed here, or answered by a set the library
+already holds (the kit's `mod-p.js` `wire`: a family to add and bind, no texture to make). **1 prompt.**
+
+P9 gap `dalab:default.cloth`: Dalab's hide awnings and sun-bench pads (`MAT.dHide`, `kits/dalab/src/69d-dalab-mat.js`, drawn by
+`DMOD_DRAW.hide_awning` and `dHideBox` in `kits/dalab/extra/88q-dalab-mod-parts.js`) are a plain tinted material:
+`settlements/dalab/materials.json` has no `dHide` family. Try the library's `cloth.hide.canopy` first; if it reads as stretched
+cultured hide, wire it and drop this prompt.
+
+`cloth.hide.cultured` (tintable; `record.tint: true`):
+
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view,
+perfectly flat surface filling the whole frame edge to edge. Flat, even,
+shadowless lighting, as if scanned: no highlights, no vignette, no shading
+gradient across the image. No perspective, no objects, no text, no border,
+no watermark. The left edge must continue into the right edge and the top
+into the bottom. Material: a stretched awning of cultured animal hide,
+scraped thin and cured pale cream-tan, the fine wrinkled grain of tanned
+skin with faint darker veining, a few stitched seams where panels were
+joined with thick sinew thread, slightly translucent thinner patches and
+soft weathered staining near the seams, no hair. Keep colours natural but
+slightly muted and even, so the texture can be tinted to different palettes
+without looking stained.
+```
+
+When it is delivered (or `cloth.hide.canopy` is chosen): add a `dHide` family to `settlements/dalab/materials.json` with that
+lib, point `MAT.dHide` at it, pack the kit, and delete this entry.
+
+Reuse, no prompt (each kit's `mod-p.js` `wire` names the set; to close one, add the family to the kit's `materials.json`, bind
+its MAT, map the role in the kit's P9 palette and pack): Shell's slab iron (gaps `shell:oxblood_iron.metal`,
+`shell:redlead_sulfur.metal`, `shell:bronze_slate.metal`) on armor.uruk.slab_iron; Porta Marr's rejas and cast-iron galleries
+(`marr:ochre.metal`, `marr:coral.metal`, `marr:lime.metal`, `marr:saffron.metal`) on metal.iron; Pylon's gunmetal rigging
+(`pylon:default.metal`) on metal.steel.brushed; Yuni's Gaudi rails (`yuni:default.metal`, family `iron` declared in FAMMAT but
+not in `settlements/yuni/materials.json`) on metal.iron; Scrap Xanadu's reclaimed bronze (`xanadu-scrap:default.metal`,
+`MAT.xsBronze`) on metal.bronze.cast; Dilihan's gilt (`MAT.dlGilt`, a second metal the one-family role cannot name) on
+metal.gold. Fixing these changes how the packed houses look in Godot, so each is the kit's own step.

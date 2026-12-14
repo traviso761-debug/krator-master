@@ -1,0 +1,16 @@
+{
+  "about": "The Talovolci modular houses' seed menu for Godot (core/modhouse/PROPOSALS.md P3): tools/kit_rooms.py --mod-record kits/talovolci/mod-record.json writes each entry tv_mod_<wealth>#v with its rooms, the house src/54m-tv-mod-draw.js tvBuildMod draws for v (seed KMODHOUSE.seedFor(seedBase, v, 0), seedBase 9301 / 9302 / 9303 by wealth, id key#v, which is also the interior's key), which KMODHOUSE.lotPick names with KMODHOUSE.menuKit(this json). No fit: the drawer sets no fit hook (TVMOD consults none). drawer: the drawer's lines that seed an entry (kits/talovolci/tests/test-mod-p.js checks they are there).",
+  "global": "TVMOD",
+  "files": ["core/rand/08-core-rand.js", "core/modhouse/10-core-modhouse.js", "kits/talovolci/src/53m-tv-mod-record.js"],
+  "n": 24,
+  "drawer": [
+    {"file": "kits/talovolci/src/54m-tv-mod-draw.js", "expr": "const v=(o&&o.v)|0;"},
+    {"file": "kits/talovolci/src/54m-tv-mod-draw.js", "expr": "KMODHOUSE.seedFor(seedBase,v,0)"},
+    {"file": "kits/talovolci/src/54m-tv-mod-draw.js", "expr": "const H=TVMOD.house({wealth,seed,id:key+'#'+v});"}
+  ],
+  "defs": {
+    "tv_mod_poor": {"wealth": "poor", "seed": [9301, "v", 0], "drawer": {"file": "kits/talovolci/src/54m-tv-mod-draw.js", "expr": "tvBuildMod('poor','tv_mod_poor',9301,o)"}},
+    "tv_mod_middle": {"wealth": "middle", "seed": [9302, "v", 0], "drawer": {"file": "kits/talovolci/src/54m-tv-mod-draw.js", "expr": "tvBuildMod('middle','tv_mod_middle',9302,o)"}},
+    "tv_mod_rich": {"wealth": "rich", "seed": [9303, "v", 0], "drawer": {"file": "kits/talovolci/src/54m-tv-mod-draw.js", "expr": "tvBuildMod('rich','tv_mod_rich',9303,o)"}}
+  }
+}

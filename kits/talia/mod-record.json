@@ -1,0 +1,17 @@
+{
+  "about": "The Talia modular houses' seed menu for Godot (core/modhouse/PROPOSALS.md P3): tools/kit_rooms.py --mod-record kits/talia/mod-record.json writes each entry tal_mod_<wealth>#v with its rooms, the house extra/88r talModBuild draws for v (seed KMODHOUSE.seedFor(39401, wealth index, v); the drawer's id 'tal_mod_<wealth>#v', no world, no detailMix), which KMODHOUSE.lotPick names with kit {key: w => 'tal_mod_' + w, base: 39401} or KMODHOUSE.menuKit(this json). fit: talmEnsureFit sets TALMOD's fit hook to the interiors planner when the page has KratorInteriors, so kit_rooms plans each house's programme candidates as the page does. drawer: the drawer's lines that seed an entry (kits/talia/tests/test-mod-p.js checks they are there).",
+  "global": "TALMOD",
+  "files": ["core/rand/08-core-rand.js", "core/modhouse/10-core-modhouse.js", "kits/talia/extra/88p-tal-mod-record.js"],
+  "n": 24,
+  "fit": true,
+  "drawer": [
+    {"file": "kits/talia/extra/88r-tal-mod-houses.js", "expr": "const wi=['poor','middle','rich'].indexOf(wealth),v=o.v|0;"},
+    {"file": "kits/talia/extra/88r-tal-mod-houses.js", "expr": "KMODHOUSE.seedFor(39401,wi,v)"},
+    {"file": "kits/talia/extra/88r-tal-mod-houses.js", "expr": "TALMOD.setFit("}
+  ],
+  "defs": {
+    "tal_mod_poor": {"wealth": "poor", "base": 39401, "a": 0},
+    "tal_mod_middle": {"wealth": "middle", "base": 39401, "a": 1},
+    "tal_mod_rich": {"wealth": "rich", "base": 39401, "a": 2}
+  }
+}
