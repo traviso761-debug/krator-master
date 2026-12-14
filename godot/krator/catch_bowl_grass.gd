@@ -8,6 +8,8 @@
 #     `2=savannah/Bitta bunchgrass`, `3=Stalker Gate / Twins / Godsgate alpine turf`) across all 7 Catch & Bowl biomes!
 extends Node3D
 
+const ReliefScript := preload("res://krator/catch_bowl_relief.gd")
+
 const GRASS_SHADER := preload("res://shaders/grass_sward.gdshader")
 const UNDER_SHADER := preload("res://shaders/underfoot.gdshader")
 const KRand := preload("res://tests/rand/krand.gd")
@@ -104,6 +106,7 @@ func bind(h: Node3D, c: Camera3D, coast_obj: RefCounted, springs: PackedVector2A
 		"nz": int(h._nz),
 		"step_m": float(h._m),
 		"heights": h._heights,
+		"relief": (coast_obj.relief.call("snap") if (coast_obj != null and coast_obj.relief != null) else {}),
 		"rain_mm": h._rain_mm,
 		"temp_c": h._temp_c,
 		"cnx": int(coast_obj.cnx) if coast_obj != null else 0,
@@ -293,6 +296,8 @@ static func _sample_shaped_h(snap: Dictionary, wx: float, wz: float) -> float:
 	var h01 := heights[(iz + 1) * nx + ix]
 	var h11 := heights[(iz + 1) * nx + ix + 1]
 	var h_raw := (h00 + tx * (h10 - h00) + tz * (h01 - h00)) if (tx + tz <= 1.0) else (h11 + (1.0 - tx) * (h01 - h11) + (1.0 - tz) * (h10 - h11))
+	if snap.has("relief"):
+		h_raw += ReliefScript.at_snap(snap["relief"], wx, wz)
 
 	var cnx: int = int(snap["cnx"])
 	if cnx < 2:

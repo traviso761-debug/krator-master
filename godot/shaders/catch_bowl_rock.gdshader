@@ -16,6 +16,7 @@ render_mode cull_back, depth_draw_opaque, diffuse_burley, specular_schlick_ggx;
 #include "res://shaders/lib/breakup.gdshaderinc"
 #include "res://shaders/lib/hextile.gdshaderinc"
 #include "res://shaders/lib/weather.gdshaderinc"
+#include "res://shaders/lib/cb_relief.gdshaderinc"
 
 uniform sampler2DArray gl_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray gl_nr : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -66,9 +67,9 @@ float sample_terr_height(vec2 wp_xz) {
 	float h10 = texelFetch(cb_height_tex, p10, 0).r;
 	float h01 = texelFetch(cb_height_tex, p01, 0).r;
 	float h11 = texelFetch(cb_height_tex, p11, 0).r;
-	return (f.x + f.y <= 1.0)
+	return ((f.x + f.y <= 1.0)
 		? (h00 + f.x * (h10 - h00) + f.y * (h01 - h00))
-		: (h11 + (1.0 - f.x) * (h01 - h11) + (1.0 - f.y) * (h10 - h11));
+		: (h11 + (1.0 - f.x) * (h01 - h11) + (1.0 - f.y) * (h10 - h11))) + cb_relief_tri(wp_xz);
 }
 
 void vertex() {
