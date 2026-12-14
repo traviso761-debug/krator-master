@@ -97,9 +97,14 @@ Every opening gets a real door, shutter or pane (the owner's rule: no black void
   pieces and `fdy_torque` drawn from `KCAMP.fourthDynasty.hq()`. Roofs are tile glazed in the Heir's green (`fdyGreen`), not
   copper: the library verdigris is a metal and mirrors the sky white on a slope. `verify.py --assert` bandits mode passes.
 - **X1/X2 BF-17** `kits/yonni` `build.py --bandits` (`dist/yonni-bandits.html`): `extra/bandits/74-khv-kit.js`, 16 `khv_`
-  pieces and `khv_monomer`. 0 z-fighting, every surface textured. On hold pending the owner's answer on who BF-17's exiles are.
+  pieces and `khv_monomer`. 0 z-fighting, every surface textured. The owner confirmed the Yonni Spear-Queen exiles (2026-12-14).
+- **X4 tents**: `kits/tents` dresses `fourth_dynasty` and `halved`; 59a and 59b register their `KCAMP.TENTS` rows when the page has
+  `50-camp-tents` (opt-in). Rebuilt and verified: tents, catch-oasis and both bandit pages.
+- **X3 interiors**: every cut-away piece is furnished (4+ pieces, `buildings-furnished`). Neither kit's sheet has a planned-room
+  builder or an as-built adapter (`tools/asbuilt/adapters`), so the bandit pages have none either; an adapter comes with the
+  kit's own, if one is written.
 - **X4, the sim row, held**: `core/simulation/77-sim-6-outlaws.js` reaches 28 builds, so the BF-16 row rides with the next
   all-builds rebuild (`TODO.md`). The row:
   `'BF-16': { id: 'BF-16', kind: 'bandit', name: 'The Fourth Dynasty', bossTitle: 'Lord Verdigris, the Struck Heir', zone: 'dam-basins', hqPx: [588, 469], wants: ['grain', 'paper', 'ink', 'tea', 'horses'], fenceSell: ['passes', 'cloth', 'tea'], tollGood: 'coin', tollShare: 0.10, passToken: 'a stamped receipt of the Court of Torque', ethos: '...' }`
   and `test-outlaws.js`'s template count goes up by one.
-- **Owed**: X3 interiors and as-built review; X4 tent dresses; X5 Godot.
+- **Owed**: the sim rows (ride-along); X5 Godot (captured packs, after PR 34 is on `main`); sub-camps drawn on a page.
