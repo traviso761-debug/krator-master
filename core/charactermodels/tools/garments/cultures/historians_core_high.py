@@ -579,7 +579,9 @@ def _build_hygiene_upgrades(sex, body_id):
         B('top', 0.0, 0.025, 'solid', 'bronze'),
         B('bottom', 0.0, 0.025, 'solid', 'bronze'),
     ], [PN(0.15, 0.85, 'lorica_lames', 'iron', 'slate', 0.08)], fabric='cloth.lead.oiled')
-    pad_lp, anc_lp = _order_dorsal_pad(gid_lp, lead_p, z_off=-0.02, pad_size=(0.24, 0.048, 0.26), clearance=0.046)
+    # (clearance 3.3 cm, was 4.6: the Lancer's cuirass stands 2.2 cm off the back, so the pad hung 1.3 cm or more clear
+    # of it, the owner's review of 2026-12-14 "backpack disconnected")
+    pad_lp, anc_lp = _order_dorsal_pad(gid_lp, lead_p, z_off=-0.02, pad_size=(0.24, 0.048, 0.26), clearance=0.033)
     parts_lp.append(pad_lp)
     chas_c = anc_lp + d_bk * 0.012
     parts_lp.append(blob(gid_lp + '_chassis', chas_c, (0.22, 0.065, 0.26), lead_p,

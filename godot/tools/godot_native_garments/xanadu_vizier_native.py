@@ -968,7 +968,11 @@ def _build_vizier_torso(s: str) -> Dict[str, Any]:
             ry_base = 0.086 if math.cos(th) >= 0 else 0.100
 
             tip_point = u_abs ** 1.55
-            z_rise = (0.128 + 0.032 * tip_point - 0.012 * ((1.0 - u_abs) ** 2)) * (up_t ** 0.90)
+            # full height behind the head, falling to ~5 cm at the open front edges: at 16 cm there the front tips stood
+            # beside the jaw and through the beard (the owner's review of 2026-12-14, "front of collar too tall")
+            s_fr = min(1.0, max(0.0, (u_abs - 0.45) / 0.55))
+            s_fr = s_fr * s_fr * (3.0 - 2.0 * s_fr)
+            z_rise = (0.128 - 0.012 * ((1.0 - u_abs) ** 2)) * (1.0 - 0.62 * s_fr) * (up_t ** 0.90)
             lat_flare = (0.048 + 0.076 * tip_point) * (up_t ** 1.15)
             bk_flare = 0.042 * (up_t ** 1.15) * max(0.0, math.cos(th * 0.65))
 

@@ -1011,6 +1011,28 @@ repeated. Each block goes at the end of the section with the same number.
   the front of the neck to the collar and the neck shows between hood and coat. Add `hood_throat()` (the front arc from
   the rim to just under the chin, 4 mm inside the hood) and take the rim down onto the shoulders (`low` <= -0.48) where
   the robe's collar sits below the neck.
+- **A legacy garment will not rebuild: "rigid part shears across morph targets by N mm"** (the Violet Storm coat, the
+  Whistle Raider's wraps, the Longsong monk gloves, 2026-12-14) → Check #11 in `garments/core.py` asked every vertex of a
+  rigid part to take identical morph deltas, but since 38298894d (2026-12-13) `compute_mhclo_morph_deltas` turns small
+  rigid parts with a triad's rotation and leaves full wrap rings (fauld hoops) and over-wide parts with their own deltas
+  so they swell with the body. The check now fits the best rotation and translation (Kabsch) per target and skips what
+  that function skips. When a check and the code it guards disagree, fix the check to the code's rule, not the garment.
+- **A shoulder capelet or mantle clips on the walk** (Fowler) → a `collar_disc` run out past the acromion stands flat off
+  the shoulder and the deltoid comes through it as the arm swings. Clamp each row inside the acromion
+  (`x_cap = 0.090 + (x_acr - 0.090) * u^0.75`), as `proud_collar_shawl` and the Iziz subjects' capelet do; the older
+  copy in `fellgangs._proud_capelet` lacked it.
+- **Back pieces drawn at a fixed offset from a joint** (the Archon's ribbons 8.5 cm behind Spine2, Monk 08's shawl 15 cm
+  behind the spine) → they run inside a robe whose back stands 24-30 cm out and through its sleeves. Seat them from the
+  torso item's own parts (the robe's points near each ribbon point, + 3.5 cm above the waist, + 7 cm below it for the
+  skirt's swing); a rigid strip cannot hang through a cloth skirt at all, so end it at the belt.
+- **A helm over a neck wrap leaves bare neck** (Whistle Raider) → the wrap's top was flat at TOP + 2.8 cm while the boiler
+  dome ends 5.5 cm above TOP. Raise the wrap's top per angle, inside the dome at the sides and nape and under the chin
+  at the front.
+- **A collar's front tips through the beard** (Vizier) → a stand collar that rises toward its open front edges stands
+  beside the jaw. Keep the height behind the head and taper the front edges (here 16 cm to about 5).
+- **An inner cap standing through a hat's crown** (Lu-Tze) → `_order_skullcap` keeps its top at f >= 1.10 and its ease
+  >= 17 mm whatever it is asked, so a hat over it closes above that (here f 1.13 at 26 mm), and the brim and band move
+  out with it.
 - **Pieces hard-linked from another checkout are written through** → the Godot-native compiler and the Longsong builder
   write GLBs in place (`write_bytes`), so a worktree whose `pieces/` are hard links to krator-stage8 rewrites stage8's
   files. Break the links on every file a build will write (copy to a temp name, `os.replace` over the original) before
