@@ -57,8 +57,7 @@ func _row() -> void:
 			x += lw * 0.5 + 1.0
 			n.position = Vector3(x, 0, 0)
 			x += lw * 0.5 + 1.0
-	cam.position = Vector3(0, 16, 46)
-	cam.look_at(Vector3(0, 4, 0))
+	cam.look_at_from_position(Vector3(0, 16, 46), Vector3(0, 4, 0))
 
 
 func _edit() -> void:
@@ -83,8 +82,7 @@ func _edit() -> void:
 	var b := KModDraw.new().draw(stage_root, P, edits)
 	b.position = Vector3(12, 0, 0)
 	print("kmod_draw_shots: edits ", JSON.stringify(edits), " stale ", JSON.stringify(b.get_meta("stale")))
-	cam.position = Vector3(0, 12, 38)
-	cam.look_at(Vector3(0, 5, 0))
+	cam.look_at_from_position(Vector3(0, 12, 38), Vector3(0, 5, 0))
 
 
 func _process(_dt: float) -> bool:
