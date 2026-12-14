@@ -3,14 +3,20 @@
 Asked 2026-12-14 (the owner): "can we scope 3-5 smaller ancient ruins around Greater Xanadu region that are
 trapped/dangerous, and/or guarded by extraplanar entities or robots". This file is the build plan; the proposal, with
 the lore and the open questions, is the doc "Guarded Ancient ruins of Greater Xanadu"
-(https://claude.ai/artifact/2ypeSZUGSSfKB6FqJkP1D8). **Nothing is built.** Every name is a working name.
+(https://claude.ai/artifact/2ypeSZUGSSfKB6FqJkP1D8). The owner agreed every default on 2026-12-14 ("sounds good, go ahead
+and build"), so extraplanar visitors outside the Valley are allowed at the Begging Bowl only. Every name is a working name.
 
 ## 0. Status
 
 | Step | What | State |
 |---|---|---|
 | R0 | this plan, the proposal doc | done |
-| R1-R9 | below | waiting on the owner's answers (the doc's open questions; defaults stand if he agrees) |
+| R1 | `core/delve` (`KDELVE`): the record, the audit, register into core/tags, the export | done: `node core/delve/test-delve.js` 36 |
+| R2 | `core/hazard/25-core-hazard-ancient.js`: sentry, blast door, fan, beam wire, listening spike, discharge, dust, curing lamp | done: `test-hazard-ancient.js` 20 |
+| R3-R7 | the five sites drawn: ONE `kits/ancients` target `guarded` (`dist/guarded.html`, a row a site) rather than five, from the R1 records | done, first pass: `verify.py dist/guarded.html --assert` passes (core/ruins watches each); what the page simplifies is in `targets/guarded/NOTES.md` |
+| R8 | Godot | owed |
+| R9 | `LORE.md` lines | done (6.13, after the Glaziers) |
+| R9 | five `ruin` pins on the scale model; RELICS-SCOPE rows | owed (a map edit edition) |
 
 ## 1. The sites
 
