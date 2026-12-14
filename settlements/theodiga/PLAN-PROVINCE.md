@@ -1,0 +1,286 @@
+# Theodiga province in Greater Xanadu (Godot, sphere 01): the plan
+
+Written 2026-12-14 by the theodiga-province session for the owner's approval, before any building. Branch
+`claude/theodiga-province-6f9ec8`, cut from the integration tip `claude/merge-1205` (e07ba10b0), with
+`claude/theodiga-port-ee8ddd` (d17d656af) merged onto it (d5d99b96f).
+
+The owner's request (2026-12-14), in order:
+1. move Theodiga's town onto the shelf beside the dam and terrace it up the slope, on the Xanadu modular kits, with a hill
+   adaptation for the Scrap Xanadu kit like the Atitlan kit's;
+2. a shrine at the Dome to every monastic order of Xanadu;
+3. a dock village at the Āis Drāi's mouth, with a trail to the city;
+4. one or two more villages (`core/hamlet`);
+5. Misṭ-Gārḍan and its hinterland;
+6. the flora bugs (flower cards drawn as squares, plank branches).
+
+Every frame below is **the dam's frame at scale 1**, as `godot/data/theodiga/town-ground.json` has it:
+- x runs east across the span from the axis;
+- z runs downstream;
+- y is metres over the dam's foot. The foot is -720.9 m (sphere), the crest +280 (-440.9), Lake Theodiga +191 (-530).
+
+The Ālph's way at the axis is (0.389, 0.921) in drawn x, z, so in the owner's first screenshot (camera at u -237, w +164,
+looking east) the green shelf is the east side's crest terrace.
+
+## 1. The site as it is
+
+| | where (dam frame) | height over the foot | notes |
+|---|---|---|---|
+| **The shelf** (the owner's `1.webp`) | x 228-480, z -248 to +520 | +280 (crest level), 95% under +304 | 0.09 km², level. This is xs01's crest terrace (`xa_region_ground.gd` `TH_TERRACE_*`): it is cut, but nothing stands on it |
+| The slope behind it | x 500-800 | +290 to +600 | slope about 1.0 (45 degrees). A gully crosses it at z about +200 (the bench's stream) |
+| The east bench (today's town) | x 700-1,900, z -500 to +300 | +620 to +690 | 0.83 km² of level ground. The town of 423 lots and 3,941 people stands here now |
+| The east shore of Lake Theodiga, at the Āis Drāi's mouth | x about 290-380, z -950 to -650 | +191 (the water) rising to +350-500 by x 450 | shore wall slope 0.8-1.5; no flat ground except the river's own notch. The drawn river runs on under the reservoir to x -247, z -707 |
+| The gorge floor below the dam | (option D of 2026-12-08) | | 0.05 km²: the salvage yards and silt fields, as before |
+
+The page's own geometry (BLUEPRINT.md):
+- the Dome on the Water stands on its piers in the lake, just upstream of the crest;
+- the pilgrims come along the crest and walk into the Dome.
+
+## 2. Theodiga city on the shelf (request 1)
+
+### 2a. The ground: one numbered model edit
+The shelf is 0.09 km² and the town needs about 0.6 km², so the ground has to change. I propose one records-only scale-model
+edit, keyed next in the queue. It is **5.1e54** if that key is still free; the coordinator assigns it. It works like
+edit 53 (records only, no raster change: the shelf is under one model pixel) and Viridian's `lf_viridian_bench`: two
+`core/world` landform records (`41l-world-landforms.js`, kind `bench`, plus a new kind `terraced`), which xs01's region
+code applies in Godot in place of today's hand-placed `TH_TERRACE_*` box.
+
+- **`lf_theodiga_shelf`** (bench): the shelf widened to about x 220-700, z -420 to +620, level at +280 to +300, falling 1-2%
+  to the gorge for drainage. That gives about 0.45 km² gross. The fill comes from the cut in the slope behind it, so cut and
+  fill roughly balance. Its north end meets the lake's shore wall at about z -420.
+- **`lf_theodiga_terraces`** (terraced): the slope above the shelf, x 700-950 over the same z span, laid back from about
+  1.0 to a mean of about 0.45 (+300 to +420). It is graded as treads for terrace rows, about 12-15 m deep with 4-6 m risers,
+  so a row of houses stands on each tread and its retaining wall is the row below's back wall. That gives about 0.25 km².
+- **Above +420 the slope stays natural** (laid back from 1.0 to about 0.8 where the road needs it) up to the bench at +620.
+  The road climbs it in switchbacks, with the cliff stair and the counterweight hoist (`kits/warden-cliff`) from the old plan.
+- **A quay terrace at the Āis Drāi's mouth** (bench, about 120 x 60 m at +193, by the river's notch) for the dock village
+  (section 4). It goes in the same edit.
+
+Checks after the re-bake:
+- the shelf's level within ±1 m of the record;
+- the terrace treads' rise and run within 10%;
+- no lot of the new town on ground steeper than its form takes;
+- the dam's block, the reservoir and its clip unchanged (`xanadu_dam_test` 41/41);
+- Lake Theodiga's level and outline unchanged.
+
+Each check has a negative case.
+
+### 2b. Water ("where water is much easier to reach")
+The shelf is 89 m over the reservoir, so the reservoir's water has to be lifted. Two sources:
+- **the dam's own works:** the BLUEPRINT already has the old penstock and the rising main under the crest, which turn the
+  Great Wheel. Their tail feeds a cistern chain under Gate Square;
+- **a leat off the Āis Drāi,** taken above the crest's height upstream and run along the contour to the shelf's north end, as
+  a stone channel with sluices. It gives running water by gravity to the fountains, the bath, the dyers and the terraces' rills.
+
+Water in the town is drawn as real water (core/water), not decals.
+
+### 2c. The layout, from low to high
+The census is kept at about 3,900 (the page's 4,019, within 35% a quarter, as `test-th-town-world.js` checks), with the
+page's quarters re-sited:
+
+| zone | where | what |
+|---|---|---|
+| **Gate Square and the crest's head** | the shelf's west edge at the dam's east abutment, crest level | the A+ crest terrace's programme, finally on its ground: Gate Square, the Warden's House, the rich hostels (Qiblai `qb_hostel`, `qb_row_rich`), the Pilgrims' Gate onto the crest and the Dome. The middle kora starts here |
+| **The bazaar and the square quarter** | the shelf's centre | Bazaar Street along the shelf (z), the serai, the guild halls, the bath, the stores and granaries with real capacity (godot/krator/CARGO.md) |
+| **The water quarter** | the shelf's north end, by the lake | the leat's head, the cisterns, the dyers and washers, and the stair and trail down to the dock village |
+| **The terraces** (the farmers' and poor quarters, the salvage workers' rows) | the treads x 700-950 | rows on contours stepping up, Atitlan-style: undercrofts on the downhill side, a battered retaining wall a row, stairs between bays. The outer kora runs round the top tread |
+| **The salvage quarter's yards** | the gorge floor below the dam (option D), reached by the Salvage Road and a hoist | as the old plan |
+| **The bench** (the old site) | x 800-1,500 | the town's fields, and a farming village (section 5) |
+
+### 2d. The kits: modular, and a hill adaptation for Scrap Xanadu
+- **Houses come from the scrap modular records** (`kits/xanadu/extra/88s`-`88u`, XSMOD `xa_scrap_mod_poor/middle/rich` on
+  core/modhouse), plus 25% fixed houses by the owner's 12-07 ruling. This is `PLAN-MODULAR-CITIES.md` MC6, which waited
+  on Theodiga's design. The lot seeds stay in Theodiga's code (XMODCITY `lotPick` with the town's world seed). Civic,
+  sacred and trade buildings stay as the fixed Scrap Xanadu and Qiblai defs.
+- **The Scrap Xanadu hill adaptation,** like the Atitlan kit's (`88ob-xat-record.js` `XATMOD.DROPS`):
+  - XSMOD gets slope forms: `flat`, `cellar`, `one`, `one-tall`, `two`, i.e. undercroft storeys under the street floor on
+    the downhill side, in salvage stone and Ancient panels, never a tall plinth. It also gets a `takes(wealth)` range for
+    each form, and the skirt and plinth material;
+  - a `terrace` frame: a row of houses sharing one retaining wall;
+  - a scrap `row` frame, which MC6 needs.
+
+  These are records on core/modhouse with the P1-P11 checks; e07ba10b0 activated those on all 24 modular kits.
+- **The web layout:** Theodiga's `40-th-town.js` / `world/lay_town.js` gets the Atitlan plan's passes:
+  - lots cut into the ground (`xlCutLots`);
+  - slope houses (`xlSlopeHouses`: base, drop, form);
+  - terrace runs (`xlTerraceLots`).
+
+  It stays on core/city, and lays the town on the new ground bake.
+- **The Godot drawing:** the town drawer reuses xs02's `godot/xsphere/xs_lake_plinths.gd` by preload, not a copy:
+  - flush skirts;
+  - one battered retaining wall per terrace row;
+  - stairs between bays and along the walls;
+  - house stoops.
+
+  It also fixes `es_town`'s known gap. `lay_town.js` writes each lot's `ground {lo, hi}`, but no Godot code draws the
+  downhill plinth, so 9 steep lots now float on their downhill side.
+- **A Godot menu for the scrap modular houses:** `tools/kit_pack.py` gets a `mod_menu` for `xanadu-scrap`, like the
+  `xanadu` pack's (`xa_scrap_mod_<wealth>#0..N`), and `tools/kit_rooms.py` gets their rooms. The pack is rebuilt.
+
+### 2e. The sim
+The town's census, walking and economy move with the records. The Godot town sim (`godot/krator/sim/town/`, on Skywatch's
+model: containers and carriers, a game day of 72 real minutes) is **not on the integration line yet**. It is on
+`claude/skywatch-sim-audit`. When it lands, Theodiga is hooked to it from the laid records (people per lot, stores with
+their containers). Until then the census and stores are written so the sim can read them.
+
+## 3. The Shrine of the Eight Spokes, at the Dome (request 2)
+The Dome is already the shrine (BLUEPRINT.md). The new **Hall of the Eight Spokes** goes in the Dome's drum, round the
+inner kora:
+- an octagon of eight chapels, one to each Prismarch's order, round the Great Wheel;
+- each chapel faces its spoke, so the wheel's spokes point at them.
+
+Theodiga's own clergy (the Keeper of the Dome) are the hosts. The History Monks' delegation keeps the saffron chapel and the
+Record's niche.
+
+| spoke | order | its chapel: altar and venerated object, emblem, furniture (catalog keys where they exist) |
+|---|---|---|
+| 0 crimson | the Flashing Eye (the Red Monastery) | the Eye (rock crystal in a gilt eye; **new piece**), the Ember hearth (`xanadu_ember_hearth`), `xanadu_crimson_banner`, a scout's bearing table, signal mirrors |
+| 1 saffron | the History Monks (Longsong) | the Record's niche (a sealed case; **new**), `order_lectern` and `order_bookcase`, the hourglass-in-wheel sigil, electric lamps |
+| 2 gold | the Order of the Beacon (the Yellow Monastery) | the Lamp (`xanadu_court_relic_lamp`), `xanadu_court_gold_banner`, `xanadu_register_of_lights`, a lens-cleaning rack |
+| 3 green | Viridian Thought (the tea Order, Misṭ-Gārḍan) | the Mother Bush in a gilt tub (**new**), the tea copper, a tea table and cushions, **a new green banner** |
+| 4 turquoise | the Iridescent Order | the Prism (`xanadu_court_prism_stand` with a great opal, **new**), `xanadu_court_bow_banner`, a spectrum window screen of moonglass |
+| 5 blue | the Azure Dream | the Sleeper (**new**), `xanadu_common_azure_lamp`, a dream cot pair, the dream cup, **a new blue banner** |
+| 6 violet | the Violet Storm (House of the Tempest) | the Unstrung Bow over a sword (**new**), `xanadu_court_oath_stone`, `xanadu_court_storm_banner`, the Tempest arms rack |
+| 7 white | the White Lily | the Lily in a basin and the healer's bowl (**new**), a hospital bed for the sick pilgrim, **a new white banner** |
+
+At the centre:
+- the Great Wheel;
+- the Damsel's image (`xanadu_court_damsel_image`);
+- the honey and milk altars (`xanadu_court_honey_altar`, `_milk_altar`);
+- the dulcimer shrine, prayer wheels and a mani wall round the drum;
+- incense burners;
+- the reliquary wall;
+- the eight `qiblai_court_spoke_banner`s;
+- a Prismarch's seat (`qiblai_court_prismarch_seat`) for a visiting abbot.
+
+The Tear stays open, by doctrine.
+
+- **Optional, the owner's call:** a guest niche for Dalab's mission (Dagod's Tokens, the eye in the sun). It is another
+  faith, so I would leave it out unless the owner wants Theodiga to be ecumenical.
+- **New catalog pieces:** seven venerated objects and three banners. They are the gaps `kits/qiblai/PLAN-GRAND-CHAPELS.md`
+  section 6 lists, so they serve Qiblai's grand chapels too. They go in `kits/catalog/krator-master-furniture-xanadu.js`. A
+  catalog change reaches every build that takes the catalog: I will run `tools/reach.py` and rebuild and verify what it
+  names.
+- **How it is built:** the hall is records (rooms, doors, furniture through KFURN's indexed batch) in the clergy's levels'
+  pipeline (`xa_theodiga.gd`), not a procedural pavilion. It is lit by the drum's glazing and lamps, and checked by the
+  as-built tools and `xa_theodiga_test`.
+
+## 4. The dock village at the Āis Drāi's mouth (request 3)
+- **Where:** the east shore of Lake Theodiga at the river's notch, about x 290-380, z -900 to -680, on the quay terrace of
+  section 2a at +193.
+- **Who:** about 120-150 boatmen, fishermen and porters. It is a `core/hamlet` fishing village (`KHAMLET.village`, its census
+  from the hamlet rules) with a trade role: it lands the lake's cargo for the city.
+- **What:**
+  - the quay;
+  - two or three jetties;
+  - boat sheds;
+  - a warehouse whose stock is bounded by the containers drawn for it (CARGO.md);
+  - a net yard;
+  - a small shrine;
+  - houses stepping up the shore wall on the same Scrap Xanadu hill forms, with some on piles over the water where the wall
+    is sheer.
+
+  Boats come from the Ring Sea or the longtail ferry kit, and lake craft are already in the sphere.
+- **The trail:** from the quay south and up 90 m to the city's water quarter (the shelf's north end, about x 320, z -420),
+  about 550 m of switchback trail at about 1:5, with a porters' stair beside it. It is drawn as a way in the town's records,
+  so walking and carriers use it. A cargo hoist beside it is optional.
+
+## 5. One or two more villages (request 4)
+Both are on `core/hamlet`, placed with what they work:
+- **A. The bench village** (farming, about 200-300 people): on the old town site on the east bench (x 800-1,500, +620-690),
+  whose level 0.83 km² is now free. It holds the town's fields (barley, pulses, fodder; `kits/crops` `CROPS.forBiome` for the
+  place), threshing floors and granaries. It is joined to the city by the switchback road, the cliff stair and the hoist.
+- **B. One of these, the owner's choice:**
+  - **B1, the Notch quarry and salvage hamlet** (about 100), on the west plateau by the History Monks' gate (option B's
+    flat, +370 over the crest). It works the Ancient spoil and stone for the terraces' retaining walls;
+  - **B2, a reed and fishing hamlet** on Lake Theodiga's quiet north-west shore (core/hamlet fishing), ferried to the dock
+    village.
+
+  I recommend **B1**: it gives the terraces their stone and the Notch's bridge a life.
+
+## 6. Misṭ-Gārḍan and its hinterland (request 5)
+`claude/viridian-plan-134f8b` is already on the integration line (`settlements/viridian/`):
+- the plan;
+- the survey;
+- V3, the record sheet;
+- V4, the estate's records;
+- V6, a first page, GPU-verified.
+
+Not done:
+- V2, the sim;
+- V5, the interiors;
+- V7, the grange, the hermitages and the village;
+- **V8, the open world and Godot**.
+
+**Its site is not in Theodiga's neighbourhood.** The survey chose px 962,1562 on the scarp's apron. That is a mist belt
+(Cfb, 813 m, 2,322 mm of rain), ranked third of 9,313 cells for mist tea, in province p5 Siqārp under Kirstabal. In the town
+table that is **about 84 km from Theodiga** (`towns.json` `sviridian001` at x 4000, z 44000 against Theodiga's x -65908,
+z -2376). The owner has to choose:
+- **(a) Build it at its surveyed site** as its own mount in the sphere (`towns.json` already has the entry, with no scene).
+  The estate's records (V4) are laid on the 1:20 ground by a `lay_viridian.js` like Theodiga's: the bench, the head house,
+  the tea factory, the terraced gardens, the valley village. Theodiga gets a Viridian tea house and the tea chapel, and the
+  trade road links them. **I recommend this.** The survey's site is the reason the tea is good.
+- (b) Move the estate into Theodiga's province, on the scarp's flank above the Āis Drāi. This throws away the survey (no mist
+  belt there, a different climate) and needs a new site study.
+- (c) Do (a), and give the province a small Viridian grange or herb garden near Theodiga (a hamlet on the Order's records).
+
+This is the largest part. I propose to do it last, after the city, the shrine and the villages, and to scope V8's Godot
+export when we get there.
+
+## 7. The flora bugs (request 6)
+Findings so far (a code read; **still to be confirmed with a GPU shot at the owner's three positions**):
+- **No biome mask covers this ground.** It is 6.7 km outside Oidong's box and outside God's Hearth's and Opal's. The plants
+  come from the generic Xanadu placer (`xa_flora.gd` with its native species in `xa_oriental_flora.gd` and
+  `xa_station_flora.gd`). Gemini's biome pass (Oidong and the High Rift) does not grow here, and since 2026-12-08 no web
+  kit's flora changed that the Godot import missed. So **this is a Godot-side bug**, not a lagging import.
+- **The flower cards drawn as squares (`2.webp`).** `foliage.gdshader` declares `has_tex = true`. `xa_oriental_flora.gd`
+  `make_fol` sets the albedo only when the texture loads, so a card whose texture fails to load draws with the default
+  white, alpha 1. The scissor never cuts, and the card is a full vertex-coloured quad. The same goes for
+  `oh_flora.gd` `mk_foliage`, which turns on the scissor over an opaque fallback grain.
+  - Fix: `has_tex = false` and skip the card, with a warning, when the texture is missing.
+  - Then find which texture fails in the owner's build: a missing set, an LFS pointer, or a wrong slot. That is the real
+    fault. The fix above only stops it hiding.
+- **The plank branches with floating sprays (`3.webp`).** The likely sources:
+  - `xa_station_flora.gd`: the station conifers build bough rods only for hero trees, as 4-sided tubes, so they read as
+    planks, and the pads of non-hero trees float;
+  - the peacockfan in `xa_oriental_flora.gd`: its fans are anchored off the curved bough.
+
+  Fix: always build the rod, round, with 6+ sides; anchor the sprays on the rod's own points.
+- **The files.** These two have no other session's commits since 2026-12-09. `xa_flora.gd`, `foliage.gdshader` and
+  `biome_import.gd` are shared with the Xanadu biome quality pass (local_43eb39d8). If the fix needs them, I ask that session
+  first.
+
+## 8. Phases
+Each phase ends in its targeted tests, a rebuild and verify of what it reaches, RTX shots judged by eye, and a commit.
+
+| phase | what | done when |
+|---|---|---|
+| **P0** | flora fix (section 7): GPU shots at the owner's three positions, then the fix | the cards are cut and the branches round and attached in shots at `2.webp`'s and `3.webp`'s cameras; the xs01 perf test unchanged |
+| **P1** | model edit 5.1e54 (the shelf, the terraces, the quay), sent to the coordinator's queue; xs01's region applies the landforms in place of `TH_TERRACE_*` (asked of xs01 first) | the checks of 2a with negatives; `xanadu_dam_test` 41/41 |
+| **P2** | the Scrap Xanadu hill forms and the terrace and row frames (XSMOD records, P1-P11 checks), the `xanadu-scrap` mod menu in Godot | the modhouse node tests; a kit sheet verify; `xa_furnish_test` on the menu |
+| **P3** | the city re-laid on the new ground (lay_town passes, the census kept), drawn with the plinths and terrace walls, the water | `test-th-town-world.js`, `xa_theodiga_town_test`, as-built; shots of the shelf from `1.webp`'s camera and from the terraces |
+| **P4** | the Hall of the Eight Spokes (new catalog pieces, the hall's records, furnished and lit) | the catalog verify and what it reaches; `xa_theodiga_test`; as-built REVIEW; shots of each chapel |
+| **P5** | the dock village and its trail; the bench village; village B | `core/hamlet` tests; the walking test over the trail; shots |
+| **P6** | Misṭ-Gārḍan by the owner's choice in section 6 | scoped when we reach it |
+
+Throughout, the xs01 performance test is held at Theodiga with no fps loss. The town and villages are gated by distance
+as the stations are (d17d656af).
+
+## 9. Questions for the owner
+1. **The ground:** widen the shelf to about 0.45 km² and lay the slope above back to about 0.45 for the terrace rows, as one
+   records-only model edit. Yes, or a different extent?
+2. **Shrine:** eight chapels, one to each order. Add a guest niche for Dalab's mission, or not?
+3. **Village B:** B1, the Notch quarry and salvage hamlet (recommended), or B2, the reed and fishing hamlet?
+4. **Misṭ-Gārḍan:** (a) at its surveyed site 84 km away (recommended), (b) moved into the province, or (c) (a) plus a
+   small grange here?
+5. **The bench:** the old town site becomes the farming village and the town's fields. Agreed?
+
+## 10. Constraints and risks
+- **The machine (2026-12-14 night).** C: had 4.1 GB free, and 0.6 GB at worst while this branch was being checked out.
+  Memory was 591 MB available. No Godot job starts until 2 GB of memory is free and at most one other Godot job runs; GPU
+  shots run one at a time.
+  - This worktree is skip-smudged. It pulls only the LFS sets each step needs (the flora cards for P0, the kit packs by
+    hard link).
+- **Other sessions' files.** Section 7 lists the shared flora files. `xa_region_ground.gd` and `xa_dam.gd` are xs01's:
+  the landform hook is asked of xs01. `xs_lake_plinths.gd` is xs02's: it is reused, not changed. Changes to core/modhouse
+  and the catalog are rebuilt where they reach.
+- **The town sim** is on another branch (section 2e).
