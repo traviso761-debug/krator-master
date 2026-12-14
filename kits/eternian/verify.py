@@ -51,6 +51,20 @@ CHAPTER_SKIP = {'kit-coverage', 'closed-eyes', 'statue-poses'}
 if CHAPTERS:
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'iziz-vernacular'))
     import hall_verify
+# build.py --bandits (dist/eternian-bandits.html): BF-16 the Fourth Dynasty (extra/bandits/74). The whole-sheet checks give way
+# as on the chapters page; every fdy_ def placed, and the HQ drawn from the record: KCAMP.fourthDynasty.hq() whole (no fault)
+# at every stage, and each of its slots' pieces drawn inside fdy_torque (core/camp/outlaws/PLAN-DAM-BASIN-EXILES.md X2)
+BANDITS = any(os.path.basename(x).startswith('eternian-bandits') for x in sys.argv[1:])
+BANDITS_JS = r"""()=>{const A=window._api,R=[],F=KCAMP.fourthDynasty;
+ const miss=A.kitCoverage().filter(k=>/^fdy_/.test(k));
+ R.push({name:'kit-coverage',ok:!miss.length,detail:miss.length?'not placed: '+miss.join(', '):'every fdy_ def placed (the bandits page lays out only those; the sheet is dist/eternian.html)'});
+ const bad=['established','foothold','surge','enrolled','shattered'].map(st=>[st,F.hq({id:'fdy-hq',world:0,stage:st})]).filter(x=>x[1].faults.length);
+ R.push({name:'hq-record',ok:!bad.length,detail:bad.length?bad.map(x=>x[0]+': '+x[1].faults.join('; ')).join(' | '):'KCAMP.fourthDynasty.hq whole at all five stages'});
+ const hq=A.REG.find(r=>r.key==='fdy_torque'),rec=F.hq({id:'fdy-hq',world:0,stage:'established'});
+ const want=[...new Set(rec.slots.filter(s=>s.fill&&s.fill.fill==='piece').map(s=>s.fill.key))];
+ const inside=new Set(A.REG.filter(r=>hq&&r.parent===hq).map(r=>r.key)),lack=want.filter(k=>!inside.has(k));
+ R.push({name:'hq-drawn-from-record',ok:!!hq&&!lack.length,detail:!hq?'no fdy_torque':lack.length?'slot pieces not drawn in the HQ: '+lack.join(', '):want.length+' slot pieces drawn where the record lays them: '+want.join(', ')});
+ return R;}"""
 async def run(a):
     os.makedirs(a.out, exist_ok=True); bad = False
     q = ['t=4']
@@ -74,6 +88,8 @@ async def run(a):
                 miss = await pg.evaluate("()=>window._api.kitCoverage().filter(k=>/chapter|historians/.test(k))")
                 res.append({'name': 'kit-coverage', 'ok': not miss, 'detail': ('not placed: ' + ', '.join(miss)) if miss else 'the chapter and the Historians\' house placed (the chapters page lays out only those; the sheet is dist/eternian.html)'})
                 res += await pg.evaluate(hall_verify.hall_js('ETHALL', chapters=True))
+            if BANDITS:   # build.py --bandits: the Fourth Dynasty's pieces and its HQ from the record
+                res = [r for r in res if r['name'] not in CHAPTER_SKIP] + await pg.evaluate(BANDITS_JS)
             for r in res:
                 print(('PASS ' if r['ok'] else 'FAIL ') + r['name'] + ' - ' + r['detail'][:700]); bad |= not r['ok']
             sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tools'))

@@ -66,6 +66,19 @@ const TN_DRESS={
   valance:{cols:[0x1c1a18,0x24201c],tassels:0xd8b060},pole:{key:'wood',col:0x2a2420},finial:{kind:'ball',key:'brass',col:0xd8b060},
   emblem:'scroll',field:'#1c1a18',ink:'#d8b060',ink2:'#c8a860',door:'tieback',rope:0x6a5a40,stake:{key:'iron',col:0x3a3632},floor:{key:'rug',col:0x5a3a28},
   wear:{new:3,worn:2,patched:0,ragged:0}},
+ /* BF-16 the Fourth Dynasty (core/camp/outlaws/PLAN-DAM-BASIN-EXILES.md): the Eternian ripstop dyed the Struck Heir's black, a
+    verdigris-green border, his gold on the pennant; kept new, as a court keeps its tents */
+ fourth_dynasty:{name:'Fourth Dynasty (the Struck Heir\'s black and verdigris)',culture:'eternian',guild:'Fourth Dynasty',furn:'eternian',
+  cover:{key:'ripstop',cols:[0x2a2826,0x302c28,0x26241f]},alt:[0x5f9a86],pattern:'border',band:'patEter',lining:'patEter',
+  valance:{cols:[0x5f9a86,0x4e8472],tassels:0xd4ab44},pole:{key:'lacq',col:null},finial:{kind:'ball',key:'brass',col:0xd4ab44},
+  emblem:'scroll',field:'#141416',ink:'#d4ab44',ink2:'#5f9a86',door:'tieback',rope:0x4a4038,stake:{key:'iron',col:0x3a3632},floor:{key:'rug',col:0x3a4a42},
+  wear:{new:2,worn:2,patched:1,ragged:0}},
+ /* BF-17 the Halved: Yonni exiles' undyed wool tarps with a carnelian border, one spear on the pole (their finials keep one) */
+ halved:{name:'The Halved (Yonni exiles: undyed wool, carnelian border, one spear)',culture:'yonni',guild:'The Halved',furn:'generic',
+  cover:{key:'tarp',cols:[0xb8ad98,0xa89e88,0xc2b8a2]},alt:[0x9a3324],pattern:'border',band:'patFret',lining:null,
+  valance:null,pole:{key:'wood',col:0x3e2e22},finial:{kind:'spear',key:'iron',col:0x8a7448},
+  emblem:'horns',field:'#9a3324',ink:'#e8dcc4',ink2:'#2a2420',door:'flap',rope:0x7a6a50,stake:{key:'wood',col:0x4a3828},floor:{key:'mat',col:0x9a8a6a},
+  wear:{new:0,worn:2,patched:3,ragged:1}},
  jimjam:{name:'Jimjam (monsoon cotton)',culture:'jimjam',furn:'jimjam',
   cover:{key:'stripe',cols:[0xe0902a,0xd88824]},alt:[0x2a3a6a],pattern:'stripes',band:'patIziz',lining:null,
   valance:{cols:[0x3aa6a0,0x2f8f8a],tassels:0xd9a520},pole:{key:'carved',col:0x5a3a24},finial:{kind:'ball',key:'brass',col:0xc89a3a},
@@ -189,7 +202,7 @@ const TN_DRESS_ALIAS={nomad:'desert','desert-nomad':'desert','desert-nomads':'de
  'port-mira':'hookfleet',port_mira:'hookfleet',mira:'hookfleet',hook:'hookfleet','mira-truce-signal':'hookfleet',
  pirates:'pirate',corsair:'pirate','noahs-regret':'pirate',noahs_regret:'pirate','boiling-bay':'pirate','hooked-sun-jack':'pirate'};
 /* the order the sheet's dress row shows them */
-const TN_DRESS_ORDER=['generic','scyvoi','desert','ash','beast-rider','iziz','voth','drum_vinvolk','torus_rinkvolk','republican','xanadu','xanadu-caravan','two-horns','dasri','dzagh-vardzi','kulanewa','islander','hookfleet','pirate','postapoc','eternian','hayrant','battered_isle','valley_expedition','jimjam','freeclans','yuni','kimr','dalab','fellgangs','hill-talei'];
+const TN_DRESS_ORDER=['generic','scyvoi','desert','ash','beast-rider','iziz','voth','drum_vinvolk','torus_rinkvolk','republican','xanadu','xanadu-caravan','two-horns','dasri','dzagh-vardzi','kulanewa','islander','hookfleet','pirate','postapoc','eternian','hayrant','battered_isle','valley_expedition','fourth_dynasty','halved','jimjam','freeclans','yuni','kimr','dalab','fellgangs','hill-talei'];
 function tnDress(c){if(c&&typeof c==='object')return c;const k=c==null?'generic':String(c);
  if(TN_DRESS[k])return TN_DRESS[k];if(TN_DRESS_ALIAS[k])return TN_DRESS[TN_DRESS_ALIAS[k]];
  return Object.assign({},TN_DRESS.generic,{fallback:k});}

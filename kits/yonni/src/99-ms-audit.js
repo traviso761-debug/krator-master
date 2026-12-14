@@ -5,6 +5,9 @@
 (function(){
  if(!window._api)return;
 
+ /* the fauna kit's list (fauna/55-sa-beasts.js, SA_LIST) when the page has it: the sheet no longer reads fauna/, and a bare
+    SA_LIST threw a ReferenceError that stopped verify.py --assert (2026-12-14) */
+ const YN_SA_LIST=typeof SA_LIST!=='undefined'?SA_LIST:[];
  /* 1. Full-scene surface texture audit (buildings, doors, hardware, room cards, ground, cliffs, fauna, AND furniture!) */
  window._api.textureAudit=function(){
   const untextured=[],exempt=[];
@@ -16,7 +19,7 @@
    let inFurn=false,inFauna=false;
    for(let p=m;p;p=p.parent){
     if(p.userData&&p.userData.furniture)inFurn=true;
-    if(SA_LIST.some(e=>e.g===p))inFauna=true;
+    if(YN_SA_LIST.some(e=>e.g===p))inFauna=true;
    }
    for(const mt of mats){
     if(!mt)continue;
@@ -82,7 +85,7 @@
    const mt=m.material;if(!mt||Array.isArray(mt)||mt.transparent)return;
    const mk=(m.userData&&m.userData.mk)||(mt.userData&&mt.userData.family)||m.name||'mesh';
    if(mk==='glow'||mk==='glass'||mk==='water')return;
-   let isFauna=false;for(let p=m;p;p=p.parent)if(SA_LIST.some(s=>s.g===p))isFauna=true;
+   let isFauna=false;for(let p=m;p;p=p.parent)if(YN_SA_LIST.some(s=>s.g===p))isFauna=true;
    if(isFauna)return; /* animated organic fauna rigs audited in kits/fauna */
    meshSeq++;
    const pos=m.geometry.attributes.position,colAttr=m.geometry.attributes.color,idx=m.geometry.index;

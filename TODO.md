@@ -311,6 +311,10 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 
 ## Ride along with the next all-builds rebuild
 
+- **BF-16 (and BF-17) outlaw templates** (2026-12-14, PR 51): add the `SIM.OUTLAW_TEMPLATES` rows in
+  `core/simulation/77-sim-6-outlaws.js` given in `core/camp/outlaws/PLAN-DAM-BASIN-EXILES.md` section 5 (the file reaches 28 builds)
+  and raise `test-outlaws.js`'s template count.
+
 - **Multi-wing `core/roof` (`KROOF`) & Godot Phases 1–6 shipped** (2026-12-13; HTML pages being retired so HTML rebuilds skipped):
   - `core/roof/` (`10-core-roof.js`, `32-core-roof-draw.js`), `core/engine/engine.py`, and `godot/krator/kroof.gd` shipped and rolled
     out across all multi-wing colliding-pitched-roof modular kits (`kits/ringsea-pirates`, `kits/dilihan/extra`, `kits/highlands/extra`,

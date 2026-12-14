@@ -81,7 +81,13 @@ MODULAR = '--modular' in sys.argv
 # in place of src/89-rows.js); the catalog's oidong culture in the bundle. In extra/chapter/, not extra/: --modular reads every
 # extra/*.js. Its manifest is build-manifest-chapters.json; the sheet is unchanged.
 CHAPTERS = '--chapters' in sys.argv and not MODULAR
-OUT = os.path.join(DIST, KIT_ID + ('-modular.html' if MODULAR else '-chapters.html' if CHAPTERS else '.html'))
+# THE DAM-BASIN EXILES (core/camp/outlaws/PLAN-DAM-BASIN-EXILES.md, BF-16; 2026-12-14): python3 build.py --bandits writes
+# dist/eternian-bandits.html: the kit with core/space, core/camp (its numbered fragments, the shared outlaw HQ 52 among them)
+# and BF-16's record (core/camp/outlaws/59a), the Fourth Dynasty's pieces (extra/bandits/74) and the page's rows
+# (extra/bandits/89, in place of src/89-rows.js). In extra/bandits/, not extra/: --modular reads every extra/*.js. Its manifest is
+# build-manifest-bandits.json; the sheet is unchanged.
+BANDITS = '--bandits' in sys.argv and not MODULAR and not CHAPTERS
+OUT = os.path.join(DIST, KIT_ID + ('-modular.html' if MODULAR else '-chapters.html' if CHAPTERS else '-bandits.html' if BANDITS else '.html'))
 HALL_DIR = os.path.join(ROOT, 'core', 'hall')
 HALL_FILES = {n: os.path.join(HALL_DIR, f) for n, f in (('11-core-hall.js', '10-core-hall.js'), ('12-core-hall-plan.js', '20-core-hall-plan.js'),
               ('13-core-hall-layout.js', '30-core-hall-layout.js'), ('14-core-hall-spec.js', '40-core-hall-spec.js'),
@@ -171,6 +177,15 @@ def sources():
         paths.update(HALL_FILES); core.update(HALL_FILES)
         paths.update({f: os.path.join(HERE, 'extra', 'chapter', f) for f in CHAPTER_EXTRA})
         paths.pop('89-rows.js', None)
+    if BANDITS:   # build.py --bandits: core/space, core/camp and BF-16's record, the Fourth Dynasty's pieces, the page's rows
+        camp = os.path.join(ROOT, 'core', 'camp')
+        extra = {'20-core-space.js': os.path.join(ROOT, 'core', 'space', '20-core-space.js'),
+                 '59a-camp-fourth-dynasty.js': os.path.join(camp, 'outlaws', '59a-camp-fourth-dynasty.js')}
+        extra.update({f: os.path.join(camp, f) for f in os.listdir(camp) if re.match(r'\d\d-camp-.*\.js$', f)})
+        paths.update(extra); core.update(extra)
+        bd = os.path.join(HERE, 'extra', 'bandits')
+        paths.update({f: os.path.join(bd, f) for f in os.listdir(bd) if f[0].isdigit() and f.endswith('.js')})
+        paths.pop('89-rows.js', None)
     if MODULAR:   # opt-in modular architecture (ETMOD): core/space, core/modhouse + donors, seed host bar, and extra/88*..92m*
         sp_js = os.path.join(ROOT, 'core', 'space', '20-core-space.js')
         if os.path.isfile(sp_js) and '20-core-space.js' not in paths:
@@ -237,7 +252,7 @@ def main():
         html = _mp.write_sidecar(SIDE, html, os.path.dirname(OUT), 'eternian.tex.js', prune=False)
     open(OUT, 'w', encoding='utf-8', newline='\n').write(html)
     if not MODULAR:
-        json.dump({f: hashlib.sha1(bodies[f].encode()).hexdigest()[:12] for f in files}, open(os.path.join(HERE, 'build-manifest-chapters.json' if CHAPTERS else 'build-manifest.json'), 'w', encoding='utf-8', newline='\n'), indent=1, sort_keys=True)
+        json.dump({f: hashlib.sha1(bodies[f].encode()).hexdigest()[:12] for f in files}, open(os.path.join(HERE, 'build-manifest-chapters.json' if CHAPTERS else 'build-manifest-bandits.json' if BANDITS else 'build-manifest.json'), 'w', encoding='utf-8', newline='\n'), indent=1, sort_keys=True)
     body = html.rsplit('<script>', 1)[1].rsplit('</script>', 1)[0]
     node = find_node()
     if node:
