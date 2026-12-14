@@ -223,6 +223,40 @@ func _process(_dt: float) -> bool:
 		bad_cut.is_empty(), ", ".join(bad_cut))
 	var fs := inc_side_all / maxf(float(n_side), 1.0)
 	ok("  negative: 250 m to one side the same test finds a channel at %.0f%% of points" % (fs * 100.0), fs < 0.5)
+	# NO RIBBON ON A LAKE'S SURFACE (the owner, 2026-12-14: the Ālph ran over Lake Theodiga): no point of any river's drawn runs
+	# (eh_region_ground.stream_runs) lies under a lake's or laguna's water
+	var wet_drawn: Array = []
+	var n_runs := 0
+	for S_v: Variant in rivers:
+		for run_v: Variant in (region.call("stream_runs", S_v) as Array):
+			n_runs += 1
+			for p_v: Variant in (run_v as Array):
+				if not (region.call("lake_at", float(p_v[0]), float(p_v[1])) as Dictionary).is_empty():
+					wet_drawn.append("%s (%.0f, %.0f)" % [str((S_v as Dictionary)["id"]), float(p_v[0]), float(p_v[1])])
+					break
+	ok("no river's drawn run lies under a lake's water (%d runs)" % n_runs, wet_drawn.is_empty() and n_runs >= rivers.size(), ", ".join(wet_drawn.slice(0, 6)))
+	# negatives: a stream laid across Lake Theodiga's reservoir (its axis, upstream of the dam) breaks there; the same stream moved
+	# onto the dry ground beside it keeps every point
+	var dam: Dictionary = region.get("dam")
+	if not dam.is_empty():
+		var dc: Vector2 = dam["c"]
+		var dd: Vector2 = dam["d"]
+		var dn: Vector2 = dam["n"]
+		var wet_pts: Array = []
+		for k in 9:
+			var q := dc - dd * (300.0 + 40.0 * k)
+			wet_pts.append([q.x, q.y])
+		var wet_runs: Array = region.call("stream_runs", {"id": "t.wet", "pts": wet_pts})
+		var wet_n := 0
+		for r_v: Variant in wet_runs:
+			wet_n += (r_v as Array).size()
+		ok("  negative: a stream across the reservoir is not drawn there (%d of 9 points drawn)" % wet_n, wet_n == 0)
+		var dry_pts: Array = []
+		for k in 9:
+			var q := dc + dn * 1400.0 + dd * (40.0 * k)     # the east bench, ~620 m over the foot
+			dry_pts.append([q.x, q.y])
+		var dry_runs: Array = region.call("stream_runs", {"id": "t.dry", "pts": dry_pts})
+		ok("  negative: the same stream on dry ground beside it keeps its 9 points in one run", dry_runs.size() == 1 and (dry_runs[0] as Array).size() == 9)
 	print("%d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
 	return true

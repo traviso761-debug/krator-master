@@ -633,6 +633,29 @@ func lake_at(x: float, z: float) -> Dictionary:
 	return {}
 
 
+## a stream's drawn runs: its points [x, z, ground] in runs of 2 or more, broken where a settlement's own bake takes it (its own
+## streams run there; not for an `own` stream) and where it lies under a lake's or a laguna's water (lake_at: {} on dry ground).
+## The owner, 2026-12-14: the Ālph's ribbon ran over Lake Theodiga's surface, its line the bake's, drawn before the reservoir
+## flooded it. The drawer's mouth extension joins a run's end to the shore. Pure of nodes: tests/xanadu_rivers_test.gd calls it
+func stream_runs(S: Dictionary) -> Array:
+	var own := bool(S.get("own", false))
+	var runs: Array = []
+	var line: Array = []
+	for p_v: Variant in (S["pts"] as Array):
+		var p: Array = p_v
+		var x := float(p[0])
+		var z := float(p[1])
+		if (not own and (not _site_at(x, z).is_empty() or _stream_cut(x, z))) or not lake_at(x, z).is_empty():
+			if line.size() >= 2:
+				runs.append(line)
+			line = []
+			continue
+		line.append([x, z, height_at(x, z)])
+	if line.size() >= 2:
+		runs.append(line)
+	return runs
+
+
 # ------------------------------------------------------------------------------------------------------------- the build
 func build(terrain_root: Node3D, water_root: Node3D) -> void:
 	mat_ground = _layers_material()
@@ -1604,20 +1627,8 @@ func _update_water(cam: Vector3) -> void:
 			more = true
 			continue
 		budget_s -= 1
-		# the region's streams stop at a settlement's own bake (its own streams run there)
-		var own := bool(S.get("own", false))
-		var runs: Array = []
-		var line: Array = []
-		for p_v: Variant in (S["pts"] as Array):
-			var p: Array = p_v
-			if not own and (not _site_at(float(p[0]), float(p[1])).is_empty() or _stream_cut(float(p[0]), float(p[1]))):
-				if line.size() >= 2:
-					runs.append(line)
-				line = []
-				continue
-			line.append([float(p[0]), float(p[1]), height_at(float(p[0]), float(p[1]))])
-		if line.size() >= 2:
-			runs.append(line)
+		# its runs: stopped at a settlement's own bake and under a lake's water (stream_runs)
+		var runs := stream_runs(S)
 		var holder := Node3D.new()
 		holder.name = sid
 		water_node.add_child(holder)
