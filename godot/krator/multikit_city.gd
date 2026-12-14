@@ -1352,10 +1352,17 @@ static func update_doors(city_root: Node3D, dt: float) -> int:
 	return KratorKitDoors.tick(drig, dt)
 
 
+## the last update_lighting's parts in microseconds (esper.gd --light-prof prints them): stand_ins, doors, rig
+static var last_us := {}
+
+
 static func update_lighting(city_root: Node3D, cam_pos: Vector3, sun_alt_rad: float, override_mode := "auto", time_sec := 0.0) -> Dictionary:
 	if city_root == null:
 		return {}
+	var t0 := Time.get_ticks_usec()
 	update_shadow_stand_ins(city_root, cam_pos)
+	var t1 := Time.get_ticks_usec()
+	last_us = {"stand_ins": t1 - t0, "doors": 0, "rig": 0}
 	# lazy door rigs stream their leaves and colliders round the eye at the lighting's 4 Hz (KratorKitDoors.stream)
 	if city_root.has_meta("door_rig"):
 		var drig: Dictionary = city_root.get_meta("door_rig")
@@ -1363,6 +1370,8 @@ static func update_lighting(city_root: Node3D, cam_pos: Vector3, sun_alt_rad: fl
 			var droot: Node3D = drig.get("root", null)
 			if droot != null and is_instance_valid(droot) and droot.is_inside_tree():
 				KratorKitDoors.stream(drig, droot.global_transform.affine_inverse() * cam_pos, float(drig.get("stream_m", 60.0)))
+	var t2 := Time.get_ticks_usec()
+	last_us["doors"] = t2 - t1
 	if not city_root.has_meta("lighting_rig"):
 		return {}
 	var rig: Dictionary = city_root.get_meta("lighting_rig")
@@ -1372,4 +1381,8 @@ static func update_lighting(city_root: Node3D, cam_pos: Vector3, sun_alt_rad: fl
 	var rig_root: Node3D = rig.get("root", null)
 	if rig_root != null and is_instance_valid(rig_root) and rig_root.is_inside_tree():
 		cam_local = rig_root.global_transform.affine_inverse() * cam_pos
-	return KitLighting.update_rig(rig, cam_local, sun_alt_rad, override_mode, time_sec)
+	var res: Dictionary = KitLighting.update_rig(rig, cam_local, sun_alt_rad, override_mode, time_sec)
+	last_us["rig"] = Time.get_ticks_usec() - t2
+	for k: String in ["us_mats", "us_buildings", "materialized", "visited", "indoor_mats", "active_buildings", "active_artificial_lights"]:
+		last_us[k] = res.get(k, 0)
+	return res

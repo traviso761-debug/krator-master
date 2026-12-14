@@ -422,8 +422,76 @@ static func _lazy_door_entry(rig: Dictionary, rec: Dictionary, meta_info: Dictio
 	return entry
 
 
-## a lazy rig's doors near `eye_local` (the rig root's frame) made, far ones freed; returns the doors standing
+## a lazy rig's doors near `eye_local` (the rig root's frame) made, far ones freed; returns the doors standing.
+## (perf, 2026-12-14: walking Erehwon's 6,655 doors at every 4 Hz tick was 6 ms of the main thread, the gate's 15 ms spikes
+## with the lighting rig.) The doors are put once in a grid of cells as wide as the freeing radius, so a tick reads the 3 x 3
+## cells round the eye and the doors standing now (rig["_live"]); a door is made and freed exactly as before
 static func stream(rig: Dictionary, eye_local: Vector3, radius := 60.0) -> int:
+	if rig.is_empty() or not bool(rig.get("lazy", false)):
+		return 0
+	var r2_in := radius * radius
+	var r_out := radius * 1.5
+	var r2_out := r_out * r_out
+	var doors: Array = rig.get("doors", [])
+	if int(rig.get("_grid_n", -1)) != doors.size() or float(rig.get("_grid_cell", 0.0)) != r_out:
+		var grid := {}
+		var live0: Array = []
+		for e0_v: Variant in doors:
+			var e0: Dictionary = e0_v
+			var q := KDoor.p0_of(e0["rec"])
+			e0["_p0"] = q
+			(grid.get_or_add(Vector2i(floori(q.x / r_out), floori(q.z / r_out)), []) as Array).append(e0)
+			var dn0: Variant = e0.get("node")
+			if dn0 != null and is_instance_valid(dn0):
+				live0.append(e0)
+		rig["_grid"] = grid
+		rig["_grid_n"] = doors.size()
+		rig["_grid_cell"] = r_out
+		rig["_live"] = live0
+	var G: Dictionary = rig["_grid"]
+	var live_now: Array = []
+	# the standing doors: kept, or freed past the outer radius
+	for e1_v: Variant in (rig["_live"] as Array):
+		var e1: Dictionary = e1_v
+		var dn1: Variant = e1.get("node")
+		if dn1 == null or not is_instance_valid(dn1):
+			continue
+		if (e1["_p0"] as Vector3).distance_squared_to(eye_local) > r2_out:
+			(dn1 as Node).queue_free()
+			e1["node"] = null
+			e1["leaf_nodes"] = []
+			e1["body"] = null
+			e1["col_shapes"] = []
+			continue
+		live_now.append(e1)
+	# the near cells: a door within the inner radius made
+	var cx := floori(eye_local.x / r_out)
+	var cz := floori(eye_local.z / r_out)
+	for gx in range(cx - 1, cx + 2):
+		for gz in range(cz - 1, cz + 2):
+			for e_v: Variant in (G.get(Vector2i(gx, gz), []) as Array):
+				var ent: Dictionary = e_v
+				var dn: Variant = ent.get("node")
+				if dn != null and is_instance_valid(dn):
+					continue
+				if (ent["_p0"] as Vector3).distance_squared_to(eye_local) >= r2_in:
+					continue
+				var built := _spawn_door_node({"root": rig.get("root"), "doors": [], "active": rig.get("active", [])}, ent["rec"], ent.get("lazy_meta", {}), bool(ent.get("lazy_collision", true)))
+				if built.is_empty():
+					continue
+				for k: String in ["node", "leaf_nodes", "body", "col_shapes", "glazed"]:
+					ent[k] = built[k]
+				(built["node"] as Node3D).set_meta("krator_door_entry", ent)
+				if built["body"] != null:
+					(built["body"] as Node3D).set_meta("krator_door_entry", ent)
+				_pose_entry(ent)
+				live_now.append(ent)
+	rig["_live"] = live_now
+	return live_now.size()
+
+
+## the old walk over every door (kept for the A/B and the doors test's comparison)
+static func stream_all(rig: Dictionary, eye_local: Vector3, radius := 60.0) -> int:
 	if rig.is_empty() or not bool(rig.get("lazy", false)):
 		return 0
 	var r2_in := radius * radius

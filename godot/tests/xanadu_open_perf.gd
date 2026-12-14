@@ -377,6 +377,15 @@ func _setting(k: String, on: bool) -> void:
 			gm.set_shader_parameter("perf_off", 0 if on else int(k.substr(7)))
 		_ when k.begins_with("gshader:"):
 			_ground_variant(k.substr(8), not on)
+		_ when k.begins_with("ring:"):
+			var rg: Object = scene.get("region")
+			var lv_h := int(k.substr(5))
+			for c_v: Variant in (rg.get("chunks") as Dictionary).values():
+				var c: Dictionary = c_v
+				if int(c["lv"]) == lv_h and c.get("node") is MeshInstance3D:
+					(c["node"] as MeshInstance3D).visible = on
+			if on:
+				rg.call("_visibility")
 		_ when k.begins_with("skip:"):
 			var ps: Dictionary = scene.get("perf_skip")
 			if on:
@@ -391,6 +400,64 @@ func _setting(k: String, on: bool) -> void:
 		"sky_process":
 			var sky: Node = scene.get("sky") as Node
 			if sky: sky.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+
+
+## THE GROUND'S RINGS (--rings; the ground-geometry audit, 2026-12-14): per level the chunks drawn, those in the camera's
+## view, their triangles (and the skirts' share), and any coarse chunk still drawn inside the finer ring's square (a
+## fallback left under ground that is already built: drawn twice)
+func _ring_audit() -> Dictionary:
+	var rg: Object = scene.get("region")
+	var cam_v: Variant = scene.get("cam")
+	var planes: Array = (cam_v as Camera3D).get_frustum() if cam_v is Camera3D else []
+	var ch: Dictionary = rg.get("chunks")
+	var rows := {}
+	for c_v: Variant in ch.values():
+		var c: Dictionary = c_v
+		var mi: Variant = c.get("node")
+		if not (mi is MeshInstance3D) or not (mi as MeshInstance3D).is_visible_in_tree():
+			continue
+		var lv := int(c["lv"])
+		var row: Dictionary = rows.get_or_add(lv, {"drawn": 0, "in_view": 0, "tris_in_view": 0, "skirt_tris_in_view": 0, "under_finer": 0, "under_finer_in_view": 0})
+		row["drawn"] += 1
+		var m := (mi as MeshInstance3D).mesh
+		var tris := 0
+		if m is ArrayMesh and (m as ArrayMesh).get_surface_count() > 0:
+			tris = (m as ArrayMesh).surface_get_array_index_len(0) / 3
+		var ab: AABB = (mi as MeshInstance3D).global_transform * m.get_aabb()
+		var inside := true
+		for pl: Plane in planes:
+			var out := true
+			for k in 8:
+				if not pl.is_point_over(ab.get_endpoint(k)):
+					out = false
+					break
+			if out:
+				inside = false
+				break
+		# under the finer ring: its centre inside ring (lv - 1)'s square
+		var under := false
+		if lv > 0:
+			var cm: float = rg.call("chunk_m", lv)
+			var bx: Rect2 = rg.call("_ring_box", lv - 1)
+			under = bx.has_point(Vector2(float(c["i"]) * cm + cm * 0.5, float(c["j"]) * cm + cm * 0.5))
+		if under:
+			row["under_finer"] += 1
+		if inside:
+			row["in_view"] += 1
+			row["tris_in_view"] += tris
+			row["skirt_tris_in_view"] += 2 * (4 * 65 - 4)
+			if under:
+				row["under_finer_in_view"] += 1
+	var lvs := rows.keys()
+	lvs.sort()
+	var tot := 0
+	for lv2: Variant in lvs:
+		var r: Dictionary = rows[lv2]
+		tot += int(r["tris_in_view"])
+		print("    ring %d: %3d drawn, %3d in view, %8d tris in view (skirts %6d), %d drawn under the finer ring (%d in view)" % [
+			int(lv2), r["drawn"], r["in_view"], r["tris_in_view"], r["skirt_tris_in_view"], r["under_finer"], r["under_finer_in_view"]])
+	print("    rings: %d tris in view" % tot)
+	return rows
 
 
 ## THE GROUND'S VARIANTS (--ablate=ground): "const31" the same shader with perf_off a constant (its five blocks compiled out,
@@ -697,6 +764,8 @@ func _finish_job() -> void:
 	for sp: Dictionary in spikes:
 		print("    spike frame %d: %.1f ms phases %s (gpu %.1f ms) %s" % [int(sp["frame"]), float(sp["ms"]), JSON.stringify(sp["phases"]), float(sp["render_gpu_ms"]), JSON.stringify(sp["changed"])])
 	spikes = []
+	if OS.get_cmdline_user_args().has("--rings"):
+		results[-1]["rings"] = _ring_audit()
 	var sn := _snap()
 	results[-1]["render_gpu_ms"] = sn["render_gpu_ms"]
 	results[-1]["render_cpu_ms"] = sn["render_cpu_ms"]

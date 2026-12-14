@@ -1064,6 +1064,65 @@ static func _add_building_lights_now(rig: Dictionary, info: Dictionary, register
 	return bset
 
 
+## a lazy rig's buildings a tick must visit (perf, 2026-12-14: walking every building of Erehwon at the 4 Hz tick was 2 ms
+## of the main thread): those in the 3 x 3 grid cells round the eye, the cells as wide as the reach where a built building
+## is freed (fade_m x 1.6) plus the widest building, and those built now; in the rig's order. A building outside both did
+## nothing in the walk over all (not built, its light faded out). rig["walk_all"] = true walks them all (the A/B)
+static func _lazy_near(rig: Dictionary, b_all: Array, cam_pos: Vector3, fade_m: float) -> Array:
+	var rmax := 0.0
+	if int(rig.get("_bgrid_n", -1)) != b_all.size() or float(rig.get("_bgrid_fade", -1.0)) != fade_m:
+		for b0 in b_all:
+			rmax = maxf(rmax, float((b0 as Dictionary)["radius"]))
+		var cell := fade_m * 1.6 + rmax + 1.0
+		var grid := {}
+		for i in b_all.size():
+			var c0: Vector3 = (b_all[i] as Dictionary)["center_world"]
+			(b_all[i] as Dictionary)["_bi"] = i
+			(grid.get_or_add(Vector2i(floori(c0.x / cell), floori(c0.z / cell)), []) as Array).append(i)
+		rig["_bgrid"] = grid
+		rig["_bgrid_n"] = b_all.size()
+		rig["_bgrid_fade"] = fade_m
+		rig["_bgrid_cell"] = cell
+		var built0: Array = []
+		for i2 in b_all.size():
+			var h0: Variant = (b_all[i2] as Dictionary).get("holder", null)
+			if h0 != null and is_instance_valid(h0):
+				built0.append(i2)
+		rig["_bbuilt"] = built0
+	var cellm := float(rig["_bgrid_cell"])
+	var G: Dictionary = rig["_bgrid"]
+	var pick := {}
+	for i3: int in (rig["_bbuilt"] as Array):
+		pick[i3] = true
+	var cx := floori(cam_pos.x / cellm)
+	var cz := floori(cam_pos.z / cellm)
+	for gx in range(cx - 1, cx + 2):
+		for gz in range(cz - 1, cz + 2):
+			for i4: int in (G.get(Vector2i(gx, gz), []) as Array):
+				pick[i4] = true
+	var idx: Array = pick.keys()
+	idx.sort()
+	var out: Array = []
+	for i5: int in idx:
+		out.append(b_all[i5])
+	# the built list for the next tick is taken after this one (materialized and freed below): update_rig calls back
+	rig["_bnext"] = idx
+	return out
+
+
+## after a tick: the lazy rig's buildings built now (of those it visited; none else can be)
+static func _lazy_note_built(rig: Dictionary, b_all: Array) -> void:
+	if not rig.has("_bnext"):
+		return
+	var built: Array = []
+	for i: int in (rig["_bnext"] as Array):
+		var h: Variant = (b_all[i] as Dictionary).get("holder", null)
+		if h != null and is_instance_valid(h):
+			built.append(i)
+	rig["_bbuilt"] = built
+	rig.erase("_bnext")
+
+
 static func update_rig(rig: Dictionary, cam_pos: Vector3, sun_alt_rad: float, override_mode := MODE_AUTO, time_sec := 0.0) -> Dictionary:
 	if rig.is_empty():
 		return {"active_buildings": 0, "active_artificial_lights": 0, "active_portal_lights": 0, "active_probes": 0, "day_factor": 1.0, "night_factor": 0.0}
@@ -1075,6 +1134,7 @@ static func update_rig(rig: Dictionary, cam_pos: Vector3, sun_alt_rad: float, ov
 	rig["mode"] = override_mode
 	rig["sun_alt"] = sun_alt_rad
 
+	var t_m0 := Time.get_ticks_usec()
 	var indoor_mats: Array = rig.get("indoor_mats", [])
 	var amb_scale := 0.35 + 0.85 * night_factor if override_mode != MODE_OFF else 0.0
 	for m in indoor_mats:
@@ -1083,6 +1143,8 @@ static func update_rig(rig: Dictionary, cam_pos: Vector3, sun_alt_rad: float, ov
 			sm.set_shader_parameter("sun_day_factor", day_factor)
 			sm.set_shader_parameter("lamp_amb_scale", amb_scale)
 
+	var t_m1 := Time.get_ticks_usec()
+	var n_mat := 0
 	var active_buildings := 0
 	var active_art := 0
 	var active_port := 0
@@ -1095,6 +1157,8 @@ static func update_rig(rig: Dictionary, cam_pos: Vector3, sun_alt_rad: float, ov
 	var probes_on := bool(rig.get("interior_probes", true)) and override_mode != MODE_OFF
 
 	var b_list: Array = rig.get("buildings", [])
+	if lazy and not bool(rig.get("walk_all", false)):
+		b_list = _lazy_near(rig, b_list, cam_pos, fade_m)
 	for b in b_list:
 		var bset: Dictionary = b
 		var c_world: Vector3 = bset["center_world"]
@@ -1105,6 +1169,7 @@ static func update_rig(rig: Dictionary, cam_pos: Vector3, sun_alt_rad: float, ov
 		if lazy:
 			var built := holder != null and is_instance_valid(holder)
 			if not built and dist_gain > 0.002:
+				n_mat += 1
 				_materialize(rig, bset)
 				holder = bset.get("holder", null)
 			elif built and edge_dist > fade_m * 1.6:
@@ -1123,7 +1188,8 @@ static func update_rig(rig: Dictionary, cam_pos: Vector3, sun_alt_rad: float, ov
 				iprobe.visible = false
 			continue
 
-		holder.visible = true
+		if not holder.visible:
+			holder.visible = true
 		active_buildings += 1
 		if iprobe != null and is_instance_valid(iprobe):
 			if probes_on and edge_dist <= probe_max_d:
@@ -1149,16 +1215,24 @@ static func update_rig(rig: Dictionary, cam_pos: Vector3, sun_alt_rad: float, ov
 		var time_gain := lerpf(day_floor, 1.0, night_factor)
 		var total_gain := dist_gain * time_gain * breath
 
+		# (perf, 2026-12-14: a value is set only when it changes. Every set is a call to the rendering server, and 126 lights
+		# set five ways each at every 4 Hz tick took 1.5 ms, and 20+ ms when the server's queue was full)
 		for eh in (bset["elec_housings"] as Array):
-			(eh as Node3D).visible = is_elec
+			if (eh as Node3D).visible != is_elec:
+				(eh as Node3D).visible = is_elec
 		for th in (bset["trad_housings"] as Array):
-			(th as Node3D).visible = not is_elec
+			if (th as Node3D).visible == is_elec:
+				(th as Node3D).visible = not is_elec
 
 		var bulb_mat: StandardMaterial3D = bset["bulb_mat"]
 		var glow := clampf(0.45 + 0.85 * time_gain * breath, 0.25, 1.6)
-		bulb_mat.albedo_color = Color(minf(1.0, col.r * glow), minf(1.0, col.g * glow), minf(1.0, col.b * glow), 1.0)
+		var bulb_c := Color(minf(1.0, col.r * glow), minf(1.0, col.g * glow), minf(1.0, col.b * glow), 1.0)
+		if bulb_mat.albedo_color != bulb_c:
+			bulb_mat.albedo_color = bulb_c
 		var halo_mat: StandardMaterial3D = bset["halo_mat"]
-		halo_mat.albedo_color = Color(col.r, col.g, col.b, clampf(0.08 + 0.22 * total_gain, 0.0, 0.32))
+		var halo_c := Color(col.r, col.g, col.b, clampf(0.08 + 0.22 * total_gain, 0.0, 0.32))
+		if halo_mat.albedo_color != halo_c:
+			halo_mat.albedo_color = halo_c
 
 		var art_lights: Array = bset["artificial_lights"]
 		for l in art_lights:
@@ -1167,13 +1241,22 @@ static func update_rig(rig: Dictionary, cam_pos: Vector3, sun_alt_rad: float, ov
 			var brng := float(omni.get_meta("base_range", 7.5))
 			var is_int := bool(omni.get_meta("interior", true))
 			if omni.has_meta("elec_y") and omni.has_meta("trad_y"):
-				omni.position.y = float(omni.get_meta("elec_y")) if is_elec else float(omni.get_meta("trad_y"))
+				var py := float(omni.get_meta("elec_y")) if is_elec else float(omni.get_meta("trad_y"))
+				if omni.position.y != py:
+					omni.position.y = py
 			var local_time_gain := time_gain if is_int else (night_factor * dist_gain * breath)
-			omni.light_color = col
-			omni.omni_attenuation = atten
-			omni.omni_range = brng * r_mul
-			omni.light_energy = base_e * amp * (total_gain if is_int else local_time_gain)
-			omni.visible = omni.light_energy > 0.005
+			if omni.light_color != col:
+				omni.light_color = col
+			if omni.omni_attenuation != atten:
+				omni.omni_attenuation = atten
+			if omni.omni_range != brng * r_mul:
+				omni.omni_range = brng * r_mul
+			var en := base_e * amp * (total_gain if is_int else local_time_gain)
+			if omni.light_energy != en:
+				omni.light_energy = en
+			var on := omni.light_energy > 0.005
+			if omni.visible != on:
+				omni.visible = on
 			if omni.visible:
 				active_art += 1
 
@@ -1183,14 +1266,17 @@ static func update_rig(rig: Dictionary, cam_pos: Vector3, sun_alt_rad: float, ov
 			var pl := pl_v as Light3D
 			if pl == null:
 				continue
-			if pl is AreaLight3D:
-				pl.light_energy = portal_gain * 3.8
-			else:
-				pl.light_energy = portal_gain
-			pl.visible = portal_gain > 0.01
+			var pe := portal_gain * 3.8 if pl is AreaLight3D else portal_gain
+			if pl.light_energy != pe:
+				pl.light_energy = pe
+			if pl.visible != (portal_gain > 0.01):
+				pl.visible = portal_gain > 0.01
 			if pl.visible:
 				active_port += 1
 
+	var t_m2 := Time.get_ticks_usec()
+	if lazy:
+		_lazy_note_built(rig, rig.get("buildings", []))
 	var active_probes := 0
 	if not probe_candidates.is_empty():
 		probe_candidates.sort_custom(func(a: Array, b2: Array) -> bool: return float(a[0]) < float(b2[0]))
@@ -1206,6 +1292,7 @@ static func update_rig(rig: Dictionary, cam_pos: Vector3, sun_alt_rad: float, ov
 
 	return {
 		"active_buildings": active_buildings,
+		"us_mats": t_m1 - t_m0, "us_buildings": t_m2 - t_m1, "materialized": n_mat, "visited": b_list.size(), "indoor_mats": indoor_mats.size(),
 		"active_artificial_lights": active_art,
 		"active_portal_lights": active_port,
 		"active_probes": active_probes,

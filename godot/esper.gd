@@ -996,6 +996,9 @@ func toggle_nearest_door(max_dist: float = 4.8) -> Dictionary:
 	return best_entry
 
 
+var _light_prof := OS.get_cmdline_user_args().has("--light-prof")   # each city tick's parts printed (the perf gate's 4 Hz spikes)
+
+
 func _process(dt: float) -> void:
 	var u_top := Time.get_ticks_usec()
 	_apply_cam_rotation()
@@ -1017,6 +1020,8 @@ func _process(dt: float) -> void:
 				var cr_l := cr_v2 as Node3D
 				if cr_l != null and is_instance_valid(cr_l):
 					KratorMultikitCity.update_lighting(cr_l, cam.global_position, s_alt, "auto", now_s)
+					if _light_prof:
+						print("light-prof %s %s" % [cr_l.name, JSON.stringify(KratorMultikitCity.last_us)])
 		var u2 := Time.get_ticks_usec()
 		# the perf gate (E5): no shadow pass after dark. The moonlight's shadows were 1,200 draw calls and 2.2 M primitives
 		# in the night market for shadows nobody sees (Skywatch's shadowless night sun, 618265da3)

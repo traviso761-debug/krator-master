@@ -155,6 +155,42 @@ render CPU 15 ms; since then it is GPU 22–28 ms and render CPU 12–13 ms.
    - A cheaper far cascade, or no far-flora casting, are candidates.
 5. **Resolution scaling (FSR 1 or 2) at the city.** A look decision; `--scale=` and `--fsr1` exist to try it.
 
+## Later the same day: the fresh gate, the ring audit, the 4 Hz spikes
+
+**Fresh full gate with MSAA 2x: 8 of 15 pass** (it was 6 of 15).
+
+| stop | 12:00 | 16:20 | 22:00 |
+|---|---|---|---|
+| city_block | 36.2 fail | 36.0 fail | 42.0 fail |
+| water_ground | 41.8 fail | 41.2 fail | 57.0 pass |
+| forest_edge | 45.2 fail | 43.6 fail | 55.1 pass |
+| door_transition | 75.1 pass | 76.1 pass | 88.7 pass |
+| meadow | 63.6 pass | 63.0 pass | 61.2 pass |
+
+**Ground ring audit** (`--rings`; ablation steps `ring:<n>`):
+- No ring double-draws: no coarse chunk is drawn under a finer ring at any stop.
+- Skirts are about 6 % of the triangles.
+- About 1.3 M ground triangles are in view at every stop, spread fairly evenly over all nine rings (about 80–280 k
+  each), including rings 16–260 km away.
+- Hiding the whole ground saves about 13.5 ms of GPU at city_block, about 8 ms at water_ground and about 4 ms at
+  forest_edge.
+- Hiding one ring at a time gave about the same saving for every ring, whatever its triangle count, and the savings
+  add up to more than the whole ground's. That reads as an artifact of switching visibility (possibly the GI's
+  update after a change), not as each ring's cost, so the per-ring timings are not reliable yet.
+
+**The 4 Hz main-thread spikes:** about every ninth frame at city_block spent 14–16 ms in node processing. This was
+the city's 4 Hz tick (`esper.gd` → `KratorMultikitCity.update_lighting`); `--light-prof` prints its parts per tick.
+- The lazy doors' `stream()` walked every door in the city each tick: 6 ms. It now uses a grid (`krator/kit_doors.gd`)
+  and takes 0.2 ms, building and freeing exactly the same doors (`tests/kit_doors_stream_test.gd`).
+- The lazy lighting rig walked every building each tick. It now visits about 416 near the eye, through a grid
+  (`krator/kit_lighting.gd` `_lazy_near`), lighting exactly the same buildings (`tests/kit_lighting_lazy_test.gd`).
+- The rig still costs about 1.5 ms a tick for its 31 lit buildings and 126 lights. Setting their values only when
+  they change made no measurable difference.
+- About 1 tick in 11 still takes 15–30 ms, inside the rig's building loop, with nothing being built. The cause is
+  not known yet; setting light properties possibly waits on the rendering server.
+- City_block's 1% worst frames went from 37.0 to 31.8 ms at noon and from 35.8 to 28.0 ms at 22:00. Its median
+  frame is still bounded by the GPU (about 21–26 ms).
+
 ## Key files
 
 | area | file |
