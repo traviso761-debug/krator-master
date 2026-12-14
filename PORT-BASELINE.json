@@ -133,8 +133,8 @@
    "sha256": "3478fa5bb742d836110ed54aab0b4ffa49c0fa6b2a4b36d312584f38b88513bf"
   },
   "biomes/catch/dist/catch-oasis.html": {
-   "bytes": 11028028,
-   "sha256": "7e2937d7468a5469927ca6b7c180d31ffd055954bc2f4e394b8b154761045749"
+   "bytes": 11029531,
+   "sha256": "2aa14bc288077109746c45d071524df526aecf53b5273eaa6ab8460e76f7c8eb"
   },
   "biomes/catch/dist/catch.html": {
    "bytes": 3650783,
@@ -1677,8 +1677,8 @@
    "sha256": "eda3da5dcf7d2f0c1ffbbc797f3e90b22ff57fc728fedc1b70f1443706e43523"
   },
   "kits/eternian/dist/eternian-bandits.html": {
-   "bytes": 2844648,
-   "sha256": "0bbe1913bb2ef2f23f0a8d0d65d3c8da22041e61916eb1691eba05a29cb63841"
+   "bytes": 2845321,
+   "sha256": "9b80d2c23042be3ff864fb2362bf6f9e2486023f38491662b9ab50094e352954"
   },
   "kits/eternian/dist/eternian-chapters.html": {
    "bytes": 2883682,
@@ -2049,8 +2049,8 @@
    "sha256": "6b2582d4c0558c63625ce20142b73ffb3b168ff2108b11922e8eb1f4c57e5f50"
   },
   "kits/tents/dist/tents.html": {
-   "bytes": 3425334,
-   "sha256": "eeff46649ec71e21fc45d7303bbd5fa37afee636aee4d5078df92f3faba747d3"
+   "bytes": 3426837,
+   "sha256": "52564724c8dac70af86a21c5720f72b8bad9aabb34c91089361a39f5f6c95972"
   },
   "kits/timpar-kuran/dist/timpar-kuran.html": {
    "bytes": 1603360,
@@ -2097,8 +2097,8 @@
    "sha256": "10699e1880115ac5075abdd3a429baebd6ec10662c587352d560f963e77a8820"
   },
   "kits/yonni/dist/yonni-bandits.html": {
-   "bytes": 1697389,
-   "sha256": "13f617edcc6dd80dd4936dd5573f934512e3920cd5320c29784374af3a252fab"
+   "bytes": 1697970,
+   "sha256": "0ebec13f946006d5a6ec5b89d21e7fdc380f14e5938d851f39e6818f335a275e"
   },
   "kits/yonni/dist/yonni.html": {
    "bytes": 1500713,

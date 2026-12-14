@@ -118,4 +118,11 @@ T.neg('a magazine pressed against the alcoves is caught by the hazard rule',
   at => { slot(M0, 'khv_magazine').at = at; const f = KCAMP.outlawHQ.validate(M0, {}); slot(M0, 'khv_magazine').at = magAt; return f.length === 0; },
   { x: bedsAt.x + 4, z: bedsAt.z, r: magAt.r }, magAt);
 T.ok('the fixed record is the one the sweep checked', !base.error);
+// ---- X4: each band's tents on core/camp 50-camp-tents (kits/tents dresses fourth_dynasty and halved)
+{
+  const a = KCAMP.tentFor('chief', {culture: 'fourth_dynasty'}), b = KCAMP.tentFor('sleeping', {culture: 'halved'});
+  T.ok('the Fourth Dynasty and the Halved pitch tents in their own dresses (a marquee for the court, wedges for the pairs)',
+    a.dress === 'fourth_dynasty' && /marquee/.test(a.key) && b.dress === 'halved' && /wedge/.test(b.key) && !a.fallback && !b.fallback,
+    JSON.stringify([a, b]));
+}
 T.done();

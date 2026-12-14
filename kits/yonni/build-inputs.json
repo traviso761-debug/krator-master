@@ -331,7 +331,7 @@
     "core/camp/60-camp-world.js": "0baec3ec14285dbcde038b9bd63d88d1ae33f16b7fb263287376724a1b360cfc",
     "core/camp/65-camp-trade.js": "5c994b6ed5e033a5252fdfb4546de807c4088dc686ec24a5ed59a3dda9823627",
     "core/camp/66-camp-raid.js": "360a535d90276aeb1f4c4531b9b5738c6f61bd312d4f3cf435ab568f9afa5a24",
-    "core/camp/outlaws/59b-camp-halved.js": "550fc5f68d309e90422e5dc0e97308e22392ef49a477e85ec51dde395337aa38",
+    "core/camp/outlaws/59b-camp-halved.js": "19062ede2b5702de2cc47ae144889452810736abf613bbcbfeb6024c0638980a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
     "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
@@ -389,7 +389,7 @@
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
     "kits/resources/src/42r-res-ore.js": "a07d772f7dc72bfde527cc3f4c8050685b4eab577e504b5c26a4913d61828b14",
     "kits/resources/src/44r-res-nodes.js": "679c39fb23bb450749594d7e4729bb7b03a87c9fe9f8e5471f6077907a9dc4e1",
-    "kits/yonni/KNOWN_ISSUES.md": "560651eaaea3451bc478c1978a058ebb1d6d6010b0d78ba2d64cb27f50170ce6",
+    "kits/yonni/KNOWN_ISSUES.md": "a0d8ad5fa53f1d87e1edc2a40a40877ac7b17644a562cd1c7a8aafb268bab920",
     "kits/yonni/PORT.md": "3f71e17c10680ddbb425690139847e4ac5b60a5101d350f9ec3f40d4fbb19cdc",
     "kits/yonni/build.py": "93490578b28b78548e6404459ced803b069fb82a8f720fec6a5f7940ad36af74",
     "kits/yonni/extra/bandits/74-khv-kit.js": "fdde9b102be276fd32bf353596895b05277107a0c0a9c3cb0988cdd824631fb9",
@@ -605,14 +605,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/yonni/build-manifest-bandits.json": "cd8e80d5492b3480a3053df9adbf58b95463b6dc6e6ebe525048581960fb4a2a",
-    "kits/yonni/dist/yonni-bandits.html": "13f617edcc6dd80dd4936dd5573f934512e3920cd5320c29784374af3a252fab",
+    "kits/yonni/build-manifest-bandits.json": "227baa1f9aea02052200086e824b3cd4e0256e20ffeef0ea25ab9e6630f62007",
+    "kits/yonni/dist/yonni-bandits.html": "0ebec13f946006d5a6ec5b89d21e7fdc380f14e5938d851f39e6818f335a275e",
     "kits/yonni/dist/yonni.tex.yonni-2.js": "9f3bedbf61cd8d0441544202fcf11377e5cf121d44654f3b77d33e1313456eba",
     "kits/yonni/dist/yonni.tex.yonni.js": "ca4ea7713cf269637345b621a20268a80d1b4ee5b5ecdc304980a5cc687f0ad6"
    },
    "outputs_raw": {
-    "kits/yonni/build-manifest-bandits.json": "cd8e80d5492b3480a3053df9adbf58b95463b6dc6e6ebe525048581960fb4a2a",
-    "kits/yonni/dist/yonni-bandits.html": "13f617edcc6dd80dd4936dd5573f934512e3920cd5320c29784374af3a252fab",
+    "kits/yonni/build-manifest-bandits.json": "227baa1f9aea02052200086e824b3cd4e0256e20ffeef0ea25ab9e6630f62007",
+    "kits/yonni/dist/yonni-bandits.html": "0ebec13f946006d5a6ec5b89d21e7fdc380f14e5938d851f39e6818f335a275e",
     "kits/yonni/dist/yonni.tex.yonni-2.js": "9f3bedbf61cd8d0441544202fcf11377e5cf121d44654f3b77d33e1313456eba",
     "kits/yonni/dist/yonni.tex.yonni.js": "ca4ea7713cf269637345b621a20268a80d1b4ee5b5ecdc304980a5cc687f0ad6"
    }

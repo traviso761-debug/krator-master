@@ -205,6 +205,12 @@
     return {id: o.id, culture: culture, census: census, camp: camp};
   };
 
+  /* the band's tents (kits/tents dress 'halved'): registered on KCAMP.TENTS when the page has core/camp 50-camp-tents; pairs
+     sleep two to a wedge, the One-Queen in a round-end, no marquee */
+  if (KCAMP.TENTS && KCAMP.TENTS.CULTURES && !KCAMP.TENTS.CULTURES.halved)
+    KCAMP.TENTS.CULTURES.halved = {dress: 'halved', roles: {family: 'wedge-m', sleeping: 'wedge-m', chief: 'roundend-m',
+      council: 'roundend-m', workshop: 'fly-m', supply: 'ridge-m', trade: 'fly-m', guard: 'wedge-s', mess: 'fly-l',
+      stable: 'fly-m', latrine: 'screen-s'}, trades: {seer: 'bell-s'}};
   KCAMP.halved = {hq: hq, sub: sub, bays: bays, pairs: pairs, works: works, GALLERY: GALLERY, FILLS: FILLS, KIT: KIT, STAGES: STAGES,
                   DENSITY: DENSITY, CONTAINERS: CONTAINERS, containers: containers, SITE: SITE, TUNE: TUNE, AREAS: AREAS};
 })();

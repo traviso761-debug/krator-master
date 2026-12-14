@@ -192,6 +192,12 @@
   };
   var honours = function (p, caravanId, season) { return p === pass(caravanId, season); };
 
+  /* the band's tents (kits/tents dress 'fourth_dynasty'): registered on KCAMP.TENTS when the page has core/camp 50-camp-tents,
+     so KCAMP.tentFor(role, {culture: 'fourth_dynasty'}) and KCAMP.tentProgram pitch its road camps; the Eternian row's forms */
+  if (KCAMP.TENTS && KCAMP.TENTS.CULTURES && !KCAMP.TENTS.CULTURES.fourth_dynasty)
+    KCAMP.TENTS.CULTURES.fourth_dynasty = {dress: 'fourth_dynasty', roles: {family: 'ridge-m', sleeping: 'ridge-s', chief: 'marquee-l',
+      council: 'marquee-m', workshop: 'ridge-m', supply: 'ridge-l', trade: 'awning-m', guard: 'wedge-m', mess: 'roundend-m',
+      stable: 'fly-l', latrine: 'screen-s'}, trades: {seer: 'bell-m'}};
   KCAMP.fourthDynasty = {hq: hq, sub: sub, bays: bays, tithe: tithe, pass: pass, honours: honours, receiptOf: receiptOf,
                          TITHE: TITHE, CITADEL: CITADEL, FILLS: FILLS, KIT: KIT, STAGES: STAGES, GOODS: GOODS, DENSITY: DENSITY,
                          CONTAINERS: CONTAINERS, containers: containers, SITE: SITE, AREAS: AREAS};
