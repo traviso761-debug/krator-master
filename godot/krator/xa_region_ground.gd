@@ -679,15 +679,41 @@ const RIV_GRADE := 0.45
 const RIV_CELL := 128.0
 const RIV_FADE := 60.0                 # the banks fade back to the ground over this, and RIV_FADE_K a metre of the bed's depth more
 const RIV_FADE_K := 1.7                # (a flat 60 stood 3 m/m steps on the dam canyon's walls, over the 58 m slot below it)
+## A RIVER'S OWN WIDTH AND CURRENT (the owner, 2026-12-14: "the alph ought to be wider with a stronger flow, including through the
+## breach at theodiga"). The drawn bake gives every river w 6 m; a river named here takes its own water width `w` (its ribbon, and
+## the bed's flat: half of it, never under RIV_HALF) and `flow`, its current over the ribbon's own (the water's speed, its foam).
+## river_profiles() writes them onto region_streams before the beds are walked
+const RIVER_PROFILE := {
+	"xd.river.0": {"w": 30.0, "flow": 2.4},     # the Ālph: from Lake Erehwon past Theodiga and through the dam's breach
+	"xa.river.r070": {"flow": 2.4},             # the real ground's Ālph: its baked bed (35 m) kept, its current raised
+}
+const RIV_STRIDE := 8                  # riv_seg floats a segment
 var riv_on := false
-var riv_seg := PackedFloat32Array()     # a segment: ax, az, bx, bz, bed a, bed b, reach (7 floats)
+var riv_seg := PackedFloat32Array()     # a segment: ax, az, bx, bz, bed a, bed b, reach, the bed's half-width (RIV_STRIDE floats)
 var riv_grid := {}                      # cell key -> PackedInt32Array of segment indices
 var riv_box := Rect2()
 var riv_stats := {}                     # river id -> {cut: deepest metres the bed lies under the ground, n: knots}
 
 
+## RIVER_PROFILE onto the region's streams: each named river's w and flow (once; the ribbons and the beds read them)
+func river_profiles() -> void:
+	for S_v: Variant in region_streams:
+		var S: Dictionary = S_v
+		var P: Variant = RIVER_PROFILE.get(str(S["id"]))
+		if P is Dictionary and not S.has("profiled"):
+			S["w"] = float((P as Dictionary).get("w", S["w"]))
+			S["flow"] = float((P as Dictionary).get("flow", 1.0))
+			S["profiled"] = true
+
+
+## the bed's half-width under a river: half its water's width and a metre, never under RIV_HALF
+static func riv_half(S: Dictionary) -> float:
+	return maxf(RIV_HALF, float(S.get("w", 0.0)) * 0.5 + 1.0)
+
+
 ## the beds, from the ground as it stands (the dam, the sites, the steps and the lagunas already in). Call once those are placed
 func carve_rivers() -> void:
+	river_profiles()
 	if OS.get_cmdline_user_args().has("--no-river-carve"):
 		return
 	riv_on = false
@@ -706,6 +732,8 @@ func carve_rivers() -> void:
 		if not str(S["id"]).begins_with("xd.river."):
 			continue
 		var pts: Array = S["pts"]
+		var half := riv_half(S)
+		var sect := maxf(RIV_SECT, half + 8.0)      # the banks sampled clear of a wide river's own bed
 		var lo := INF
 		var prev := Vector3(0.0, 0.0, NAN)          # x, z, bed of the last knot (bed NAN: none yet, or not carved there)
 		var deepest := 0.0
@@ -730,15 +758,15 @@ func carve_rivers() -> void:
 					if not lk.is_empty():
 						lo = minf(lo, float(lk["level"]))
 					else:
-						var hl := height_at(p.x + nrm.x * RIV_SECT, p.y + nrm.y * RIV_SECT)
-						var hr := height_at(p.x - nrm.x * RIV_SECT, p.y - nrm.y * RIV_SECT)
+						var hl := height_at(p.x + nrm.x * sect, p.y + nrm.y * sect)
+						var hr := height_at(p.x - nrm.x * sect, p.y - nrm.y * sect)
 						bed = minf(minf(minf(hc, hl), hr) - RIV_SINK, lo)
 						lo = bed
 						deepest = maxf(deepest, hc - bed)
 						nk += 1
 				if not is_nan(bed) and not is_nan(prev.z):
 					var depth := maxf(hc - bed, 1.0)
-					_riv_add(prev.x, prev.y, p.x, p.y, prev.z, bed, depth / RIV_GRADE + RIV_HALF + 40.0 + RIV_FADE + RIV_FADE_K * depth)
+					_riv_add(prev.x, prev.y, p.x, p.y, prev.z, bed, depth / RIV_GRADE + half + 40.0 + RIV_FADE + RIV_FADE_K * depth, half)
 					bx0 = minf(bx0, minf(p.x, prev.x))
 					bz0 = minf(bz0, minf(p.y, prev.y))
 					bx1 = maxf(bx1, maxf(p.x, prev.x))
@@ -756,7 +784,7 @@ func carve_rivers() -> void:
 	# banks, is cut down; twice, as one river's cut can dig a pit in another's
 	# and a last walk keeping only the fall, as the banks' cuts can dig a pit in a river already walked
 	stats["river_relaid"] = [_riv_monotone(true), _riv_monotone(true), _riv_monotone(false)]
-	stats["river_segments"] = riv_seg.size() / 7
+	stats["river_segments"] = riv_seg.size() / RIV_STRIDE
 	_invalidate_box_all(riv_box.position.x, riv_box.position.y, riv_box.end.x, riv_box.end.y)
 
 
@@ -767,6 +795,8 @@ func _riv_monotone(banks: bool) -> int:
 		if not str(S["id"]).begins_with("xd.river."):
 			continue
 		var pts: Array = S["pts"]
+		var half := riv_half(S)
+		var sect := maxf(RIV_SECT, half + 8.0)      # the banks sampled clear of a wide river's own bed
 		var lo := INF
 		var prev := Vector3(0.0, 0.0, NAN)
 		for q in range(pts.size() - 1):
@@ -789,8 +819,8 @@ func _riv_monotone(banks: bool) -> int:
 					# and 1 m under its banks as they now stand (another river's banks beside it lowered the ground between them:
 					# xd.river.7 beside xd.river.5's lower course)
 					var nrm := Vector2(-d.y, d.x)
-					var hl := height_at(p.x + nrm.x * RIV_SECT, p.y + nrm.y * RIV_SECT) if banks else INF
-					var hr := height_at(p.x - nrm.x * RIV_SECT, p.y - nrm.y * RIV_SECT) if banks else INF
+					var hl := height_at(p.x + nrm.x * sect, p.y + nrm.y * sect) if banks else INF
+					var hr := height_at(p.x - nrm.x * sect, p.y - nrm.y * sect) if banks else INF
 					var want := minf(minf(hl, hr) - RIV_SINK, lo) if banks else lo
 					if hc > want + 0.05:
 						bed = want
@@ -801,15 +831,15 @@ func _riv_monotone(banks: bool) -> int:
 					var pb := prev.z if not is_nan(prev.z) else bed
 					var depth := maxf(hc - bed, 1.0)
 					_riv_add(prev.x if not is_nan(prev.z) else p.x, prev.y if not is_nan(prev.z) else p.y, p.x, p.y, pb, bed,
-						depth / RIV_GRADE + RIV_HALF + 40.0 + RIV_FADE + RIV_FADE_K * depth)
+						depth / RIV_GRADE + half + 40.0 + RIV_FADE + RIV_FADE_K * depth, half)
 					added += 1
 				prev = Vector3(p.x, p.y, bed if not is_nan(bed) else (hc if lo == hc else NAN))
 	return added
 
 
-func _riv_add(ax: float, az: float, bx: float, bz: float, ha: float, hb: float, reach: float) -> void:
-	var si := riv_seg.size() / 7
-	riv_seg.append_array([ax, az, bx, bz, ha, hb, reach])
+func _riv_add(ax: float, az: float, bx: float, bz: float, ha: float, hb: float, reach: float, half := RIV_HALF) -> void:
+	var si := riv_seg.size() / RIV_STRIDE
+	riv_seg.append_array([ax, az, bx, bz, ha, hb, reach, half])
 	for cj in range(floori((minf(az, bz) - reach) / RIV_CELL), floori((maxf(az, bz) + reach) / RIV_CELL) + 1):
 		for ci in range(floori((minf(ax, bx) - reach) / RIV_CELL), floori((maxf(ax, bx) + reach) / RIV_CELL) + 1):
 			var key := ci * 65536 + cj
@@ -1112,7 +1142,7 @@ func river_h(x: float, z: float, h: float) -> float:
 	var segs: PackedInt32Array = lst
 	var h0 := h
 	for si in segs:
-		var o := si * 7
+		var o := si * RIV_STRIDE
 		var ax := riv_seg[o]
 		var az := riv_seg[o + 1]
 		var dx := riv_seg[o + 2] - ax
@@ -1133,8 +1163,9 @@ func river_h(x: float, z: float, h: float) -> float:
 		# a reach falling faster than RIV_GRADE (a cascade: xd.river.15's walked mouth falls 0.6 m/m) has its banks rise faster
 		# than it falls, or a knot's bank 12 m out lies on the cones of the knots a few metres on, under its bed
 		var g := maxf(RIV_GRADE, 1.5 * absf(riv_seg[o + 4] - riv_seg[o + 5]) / maxf(sqrt(ll), 1.0))
-		var cone := bed + maxf(d - RIV_HALF, 0.0) * g
-		var fade := RIV_FADE + RIV_FADE_K * (reach - RIV_HALF - 40.0 - RIV_FADE) / (1.0 / RIV_GRADE + RIV_FADE_K)
+		var half := riv_seg[o + 7]
+		var cone := bed + maxf(d - half, 0.0) * g
+		var fade := RIV_FADE + RIV_FADE_K * (reach - half - 40.0 - RIV_FADE) / (1.0 / RIV_GRADE + RIV_FADE_K)
 		h = minf(h, lerpf(minf(h0, cone), h0, smoothstep(reach - fade, reach, d)))
 	return h
 

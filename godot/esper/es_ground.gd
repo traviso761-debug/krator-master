@@ -835,9 +835,15 @@ func _near_collision(near_body: Node3D) -> void:
 ## a flowing ribbon along a polyline of [x, z, level]: `width` across, its surface `lift` over the line's level, CUSTOM0 the
 ## current (vx, vz, slope, bank) water_flow.gdshader reads. Subdivides coarse polylines (e.g. 256 m region streams) into
 ## smooth <= 8 m Catmull-Rom steps and multi-strip feathered cross-sections clamped above ground so rivers never break up!
-func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: float, shallow: Color, deep: Color) -> void:
+## A RIVER'S CURRENT AND WHITE WATER, BAKED (the owner, 2026-12-14, after Waterways, godotengine.org asset 805: its flow and foam
+## maps baked from the river's curve and what stands in the water). `S` (a region stream: its "flow", 1 when absent) sets the
+## current: 1.2 m/s times flow, faster down a slope (x 1 + 3 slope), fastest mid-channel (x 1 - 0.55 u^2 across), turned aside
+## round ground that stands up under the water (the ground's fall line where the water runs shallow). Each vertex carries its
+## foam (CUSTOM1.y, water_flow.gdshader use_bake): shallows and rocks breaking the surface, fast water, a channel narrowing
+func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: float, shallow: Color, deep: Color, S: Dictionary = {}) -> void:
 	if line.size() < 2:
 		return
+	var flow_k := float(S.get("flow", 1.0))
 	var clamp_ground := lift >= 0.0
 	var min_clear := maxf(lift, 0.24) if clamp_ground else lift
 	var pts_sub: Array[Vector3] = []
@@ -879,8 +885,9 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 	var V := PackedVector3Array()
 	var N := PackedVector3Array()
 	var CU := PackedFloat32Array()
+	var CB := PackedFloat32Array()        # CUSTOM1: keep (1), baked foam, speed (m/s), 0
 	var I := PackedInt32Array()
-	var speed: float = 1.2
+	var speed: float = 1.2 * flow_k
 	var n_rows := pts_sub.size()
 	for r in range(n_rows):
 		var p := pts_sub[r]
@@ -899,19 +906,38 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 				var bx := p.x + nrm.x * (width * 0.5 * frac)
 				var bz := p.z + nrm.y * (width * 0.5 * frac)
 				row_y = maxf(row_y, height_at(bx, bz) + min_clear)
+		var row_speed := speed * (1.0 + 3.0 * slope)
 		for k in range(na + 1):
 			var u_s := (float(k) / float(na)) * 2.0 - 1.0
 			var off_m := u_s * hw
 			var vx := p.x + nrm.x * off_m
 			var vz := p.z + nrm.y * off_m
 			var vy := row_y
+			var hg := height_at(vx, vz)
 			if clamp_ground:
 				var edge_clear := min_clear if absf(u_s) <= 0.80 else 0.06
-				vy = maxf(vy, height_at(vx, vz) + edge_clear)
+				vy = maxf(vy, hg + edge_clear)
 			var bank_d := width * 0.5 - absf(off_m)
 			V.append(Vector3(vx, vy, vz))
 			N.append(Vector3.UP)
-			CU.append_array([dir.x * speed, dir.y * speed, slope, bank_d])
+			# the current: fastest mid-channel, turned off ground that stands up under shallow water (down its fall line)
+			var vs := row_speed * (1.0 - 0.55 * u_s * u_s)
+			var depth_w := vy - hg
+			var vdir := dir
+			var foam := 0.0
+			if bank_d > 0.0:
+				var shoal := 1.0 - smoothstep(0.12, 0.7, depth_w)
+				if shoal > 0.0:
+					var gx := height_at(vx + 1.5, vz) - height_at(vx - 1.5, vz)
+					var gz := height_at(vx, vz + 1.5) - height_at(vx, vz - 1.5)
+					var g2 := Vector2(-gx, -gz)
+					if g2.length() > 0.02:
+						vdir = (dir + g2.normalized() * 0.6 * shoal).normalized()
+					vs *= 1.0 - 0.35 * shoal
+				foam = maxf(foam, shoal * 0.9)
+				foam = maxf(foam, smoothstep(2.6, 6.5, vs) * 0.8)
+			CU.append_array([vdir.x * vs, vdir.y * vs, slope, bank_d])
+			CB.append_array([1.0, foam, vs, 0.0])
 	var stride := na + 1
 	for r2 in range(n_rows - 1):
 		for k2 in range(na):
@@ -923,11 +949,14 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 	arr[Mesh.ARRAY_VERTEX] = V
 	arr[Mesh.ARRAY_NORMAL] = N
 	arr[Mesh.ARRAY_CUSTOM0] = CU
+	arr[Mesh.ARRAY_CUSTOM1] = CB
 	arr[Mesh.ARRAY_INDEX] = I
 	var m := ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+		| (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT))
 	var mat := ShaderMaterial.new()
 	mat.shader = FLOW_SHADER
+	mat.set_shader_parameter("use_bake", true)
 	mat.set_shader_parameter("shallow", Vector3(shallow.r, shallow.g, shallow.b))
 	mat.set_shader_parameter("deep", Vector3(deep.r, deep.g, deep.b))
 	mat.set_shader_parameter("margin", mg)

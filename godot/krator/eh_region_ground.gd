@@ -1649,7 +1649,7 @@ func _update_water(cam: Vector3) -> void:
 							var ex_m := float(p_tail[0]) + tdir.x * ed
 							var ez_m := float(p_tail[1]) + tdir.y * ed
 							run_ln.append([ex_m, ez_m, maxf(lk_lv - 0.08, height_at(ex_m, ez_m))])
-			_ribbon(holder, sid, run_ln, float(S["w"]), 0.24, Color(0.10, 0.20, 0.20), Color(0.02, 0.06, 0.07))
+			_ribbon(holder, sid, run_ln, float(S["w"]), 0.24, Color(0.10, 0.20, 0.20), Color(0.02, 0.06, 0.07), S)
 		_stream_nodes[sid] = holder
 	for sid2_v: Variant in _stream_nodes.keys():
 		if not keep_s.has(sid2_v):

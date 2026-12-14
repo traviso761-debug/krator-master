@@ -383,7 +383,7 @@ func _setup_world() -> void:
 	if drawn:
 		var t_rv := Time.get_ticks_msec()
 		region.call("carve_rivers")
-		metrics["river_beds"] = {"ms": Time.get_ticks_msec() - t_rv, "segments": (region.get("riv_seg") as PackedFloat32Array).size() / 7, "cut": region.get("riv_stats"), "ends": region.get("riv_ends")}
+		metrics["river_beds"] = {"ms": Time.get_ticks_msec() - t_rv, "segments": (region.get("riv_seg") as PackedFloat32Array).size() / XaRegion.RIV_STRIDE, "cut": region.get("riv_stats"), "ends": region.get("riv_ends")}
 	_load_towns()
 	# THE LAKE TOWNS (xsphere/xs_lake_towns_mount.gd): each fitted to this world's ground, its page ground cut in before the
 	# first chunks; built on a worker as the eye comes near. --no-lake-towns
@@ -979,6 +979,7 @@ func _wind_water() -> void:
 		if m == null or m.shader == null or not m.shader.resource_path.ends_with("water_still.gdshader"):
 			continue
 		m.set_shader_parameter("bk_on", true)
+		m.set_shader_parameter("shore", not OS.get_cmdline_user_args().has("--no-water-shore"))
 		m.set_shader_parameter("bk_amp", amp)
 		m.set_shader_parameter("bk_env_size", 60.0)
 		m.set_shader_parameter("bk_drift", w * WATER_DRIFT)

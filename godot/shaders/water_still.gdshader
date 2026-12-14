@@ -1,6 +1,11 @@
 // Still water from core/export's water section (a pool, a trough, a fountain basin: krator/water_import.gd builds its
 // flat mesh at the level), drawn as WATER.drawStill draws it (core/water/51-core-water-kinds.js): the sky in it (the
 // WorldEnvironment's), a faint ripple and a fountain's rings (wk_still_n; twin WATER.stillNormal).
+// SHORE (2026-12-14, the owner: better open-world water, after the asset library's SSR-water and Boujie shaders): opt-in `shore`
+// (xanadu_open's wind pass sets it on its lakes) sees into the shallows (the bed refracted through the surface, Beer-Lambert
+// absorption by the water's depth), lays a broken foam line along the shore, and softens the contact so the bank meets the water
+// without a hard edge. Depth is the water's height over the bed under each pixel (vertical, from the depth buffer), not the view
+// ray's length, so it holds at a glance; the effects fade past shore_far (the far depth buffer cannot tell 0.5 m apart).
 shader_type spatial;
 render_mode blend_mix, cull_disabled, depth_draw_opaque;
 
@@ -15,15 +20,23 @@ uniform float opacity = 1.0;
 uniform int thermal_mode = 0;                     // 0=normal still, 1=hot mineral pool, 2=Grand Prismatic spring
 uniform vec4 thermal_center = vec4(0.0, 0.0, 10.0, 0.7); // (cx, cz, radius, temp)
 uniform bool fountain_local = false;              // true when wk_fountain.xy is in local mesh space (kit fountains)
+uniform bool shore = false;
+uniform vec3 sigma = vec3(0.9, 0.36, 0.30);         // absorption a metre of water (red goes first)
+uniform float shore_foam = 1.0;
+uniform float shore_far = 520.0;
+uniform sampler2D depth_tex : hint_depth_texture, repeat_disable, filter_nearest;
+uniform sampler2D screen_tex : hint_screen_texture, repeat_disable, filter_linear_mipmap;
 
 varying vec2 v_w;
 varying vec2 v_p;
 varying vec2 v_local_xz;
+varying float v_wy;
 
 void vertex() {
 	v_local_xz = VERTEX.xz;
 	vec2 w_abs = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
 	v_w = w_abs;
+	v_wy = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
 	vec2 cam_tile = floor(INV_VIEW_MATRIX[3].xz / 512.0) * 512.0;
 	v_p = w_abs - cam_tile;
 	NORMAL = vec3(0.0, 1.0, 0.0);
@@ -65,10 +78,40 @@ void fragment() {
 			c_lin = mix(c_hot, c_rim, smoothstep(0.45, 0.96, rn)) * 1.12;
 		}
 	}
+	float alpha = opacity;
+	float foam = 0.0;
+	if (shore && FRONT_FACING) {
+		float dist = -VERTEX.z;
+		float near_k = 1.0 - smoothstep(shore_far * 0.6, shore_far, dist);
+		float raw_d = texture(depth_tex, SCREEN_UV).r;
+		vec4 up = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, raw_d, 1.0);
+		vec3 bg_v = up.xyz / (abs(up.w) > 1e-6 ? up.w : 1e-6);
+		float bg_wy = (INV_VIEW_MATRIX * vec4(bg_v, 1.0)).y;
+		float depth_v = (raw_d <= 0.0) ? 1e3 : max(0.0, v_wy - bg_wy);
+		// the bed seen through the shallows, bent by the ripple (kept off what stands in front of the water)
+		vec2 ro = vn.xz * 0.028 * clamp(depth_v * 0.35, 0.0, 1.0) / max(1.0, dist * 0.05);
+		vec2 ruv = clamp(SCREEN_UV + ro, vec2(0.002), vec2(0.998));
+		float raw_r = texture(depth_tex, ruv).r;
+		vec4 upr = INV_PROJECTION_MATRIX * vec4(ruv * 2.0 - 1.0, raw_r, 1.0);
+		if (-upr.z / max(1e-5, upr.w) < dist) {
+			ruv = SCREEN_UV;
+		}
+		vec3 bed = textureLod(screen_tex, ruv, clamp(depth_v * 0.2, 0.0, 1.5)).rgb;
+		vec3 trans = exp(-sigma * depth_v);
+		c_lin = mix(c_lin, bed * mix(vec3(1.0), c_lin * 6.0 + vec3(0.4), 0.45), trans * (1.0 - fresnel) * 0.85 * near_k);
+		// the foam line: a band a little over half a metre deep, broken by drifting noise, fading with distance
+		float band = 1.0 - smoothstep(0.0, 0.55, depth_v);
+		float t = atm_wave_t * 0.07;
+		float nz = wk_noise(v_p * 0.42 + vec2(t, -t * 0.7)) * 0.6 + wk_noise(v_p * 1.3 - vec2(t * 1.6, t)) * 0.4;
+		foam = shore_foam * band * smoothstep(0.38 - 0.3 * band, 0.78 - 0.2 * band, nz) * near_k;
+		c_lin = mix(c_lin, vec3(0.82, 0.86, 0.86), foam);
+		// the contact softened (scaled with distance: a far bank's last centimetres are one depth-buffer step)
+		alpha *= mix(1.0, smoothstep(0.0, 0.10 + 0.0018 * dist, depth_v), near_k);
+	}
 	ALBEDO = k_albedo(c_lin);
 	EMISSION = k_albedo(em_lin);
-	ALPHA = opacity;
-	ROUGHNESS = sqrt(roughness * roughness + clamp(n4.w * 1.35, 0.0, 0.14));
+	ALPHA = alpha;
+	ROUGHNESS = mix(sqrt(roughness * roughness + clamp(n4.w * 1.35, 0.0, 0.14)), 0.8, foam);
 	METALLIC = metal;
 	SPECULAR = mix(0.50, 0.92, fresnel);
 }

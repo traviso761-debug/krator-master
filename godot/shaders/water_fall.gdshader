@@ -19,6 +19,8 @@ uniform float side_edge = 0.0;
 uniform float lip_w = 1.0;
 uniform float lip_k = -1.0;
 uniform float foot_k = -1.0;
+// fall_k > 1 (2026-12-14, Theodiga's breach: "a stronger flow"): a heavier fall, whiter and more solid
+uniform float fall_k = 1.0;
 
 float side(float u) {
 	if (side_margin < 0.0) {
@@ -30,8 +32,10 @@ float side(float u) {
 void fragment() {
 	float st = wk_streak(UV.x, UV.y);
 	float fm = wk_fall_foam(UV.y, st);
+	fm = clamp(fm * fall_k + 0.3 * (fall_k - 1.0) * smoothstep(0.05, 0.6, UV.y), 0.0, 1.0);
 	ALBEDO = k_albedo(mix(colour, vec3(0.95, 0.97, 0.97), fm));
 	float base = lip_k < 0.0 ? 0.45 : min(1.0, mix(lip_k, 0.45, smoothstep(0.0, 0.35, UV.y)));
+	base = min(1.0, base * mix(1.0, 1.6, clamp(fall_k - 1.0, 0.0, 1.0)));
 	float a = opacity * (base + 0.55 * smoothstep(0.25, 0.8, st)) * side(UV.x);
 	ALPHA = foot_k < 0.0 ? a * mix(1.0, 0.6, smoothstep(0.55, 1.0, UV.y)) : max(a, opacity * foot_k * smoothstep(0.3, 1.0, UV.y) * side(UV.x));
 	ROUGHNESS = 0.42;

@@ -147,6 +147,8 @@ static func place(region: RefCounted, parent: Node3D) -> Node3D:
 		W.set_meta("dam_rock_removed", strip_rock(W))
 	if not OS.get_cmdline_user_args().has("--dam-page-water"):
 		W.set_meta("dam_water_matched", match_water(region, W))
+	if not OS.get_cmdline_user_args().has("--dam-page-flow"):
+		W.set_meta("dam_flow", strengthen_flow(W))
 	# KRATOR_DAM_PAGE=0: the ground's cut and the reservoir without the page's meshes (to judge the cut on its own)
 	if OS.get_environment("KRATOR_DAM_PAGE") == "0":
 		W.visible = false
@@ -214,6 +216,33 @@ static func strip_rock(W: Node3D) -> Array:
 ## cascade, the river, the plunge) keeps the page's rig.
 ##   --dam-page-water keeps the page's (the before)
 const STILL_SHADER := "water_still.gdshader"
+
+
+## THE BREACH RUNS HARD (the owner, 2026-12-14: "the alph ought to be wider with a stronger flow, including through the breach at
+## theodiga"): the page's flowing water (the overflow at the Notch and the river below: water_flow; the cascade: water_fall) takes
+## the Ālph's current (XaRegion.RIVER_PROFILE xd.river.0's flow): its ribbons run faster and whiter, its curtain falls heavier.
+##   --dam-page-flow keeps the page's. Returns {flow: names, fall: names, k}
+static func strengthen_flow(W: Node3D) -> Dictionary:
+	var k := float((XaRegion.RIVER_PROFILE.get("xd.river.0", {}) as Dictionary).get("flow", 1.0))
+	var out := {"flow": [], "fall": [], "k": k}
+	for mi_v: Variant in W.find_children("*", "MeshInstance3D", true, false):
+		var mi := mi_v as MeshInstance3D
+		var m0 := mi.get_active_material(0) as ShaderMaterial
+		if m0 == null or m0.shader == null:
+			continue
+		var sp := m0.shader.resource_path
+		if sp.ends_with("water_flow.gdshader"):
+			var m := m0.duplicate() as ShaderMaterial
+			m.set_shader_parameter("flow_k", k)
+			m.set_shader_parameter("foam_k", 0.18 * k)
+			mi.material_override = m
+			(out["flow"] as Array).append(str(mi.name))
+		elif sp.ends_with("water_fall.gdshader"):
+			var m2 := m0.duplicate() as ShaderMaterial
+			m2.set_shader_parameter("fall_k", 1.0 + 0.3 * k)
+			mi.material_override = m2
+			(out["fall"] as Array).append(str(mi.name))
+	return out
 
 
 ## the still waters matched (their names)

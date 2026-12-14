@@ -5,6 +5,9 @@
 // 2026-10-27 (the core pass), all off by default: use_keep (CUSTOM1.x: drawFlow's keep, a per-vertex weight the port samples from the
 // host's own function: the ribbon fades out where other water lies); cf_n discs (x, z, r, feather) fading the ribbon out inside each
 // confluence it belongs to (WATER.fadeRibbons; twin KWater.confluence_ribbon_fade); the breakup with the current (lib/water_breakup).
+// 2026-12-14 (the owner: Waterways-style rivers, a stronger Ālph): use_bake reads CUSTOM1 = (keep, foam, speed, 0) baked by
+// es_ground _ribbon (shallows and rocks breaking the surface, fast water); flow_k scales the current (the dam's breach water,
+// xa_dam), foam_k adds white water over the whole surface by its slope and speed.
 shader_type spatial;
 render_mode blend_mix, cull_disabled, depth_draw_opaque;
 
@@ -23,6 +26,9 @@ uniform bool use_flow_origin = false;
 uniform vec2 flow_origin = vec2(0.0);
 uniform int cf_n = 0;
 uniform vec4 cf_disc[4];
+uniform bool use_bake = false;
+uniform float flow_k = 1.0;
+uniform float foam_k = 0.0;
 
 uniform sampler2D depth_tex : hint_depth_texture, repeat_disable, filter_nearest;
 uniform sampler2D screen_tex : hint_screen_texture, repeat_disable, filter_linear_mipmap;
@@ -31,10 +37,12 @@ varying vec4 v_f;
 varying vec2 v_w;
 varying vec2 v_p;   // Camera-anchored high-precision local world XZ (eliminates float32 ULP quantization at >150 km!)
 varying float v_k;
+varying vec2 v_b;   // baked foam, speed (use_bake)
 
 void vertex() {
 	v_f = CUSTOM0;
 	v_k = use_keep ? CUSTOM1.x : 1.0;
+	v_b = use_bake ? CUSTOM1.yz : vec2(0.0, length(CUSTOM0.xy));
 	vec2 w_abs = use_flow_origin ? (VERTEX.xz + flow_origin) : (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
 	v_w = w_abs;
 	vec2 cam_tile = floor(INV_VIEW_MATRIX[3].xz / 512.0) * 512.0;
@@ -43,7 +51,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 v = v_f.xy;
+	vec2 v = v_f.xy * flow_k;
 	float k = v_k;
 	for (int i = 0; i < cf_n; i++) {
 		k *= smoothstep(cf_disc[i].z - cf_disc[i].w, cf_disc[i].z, length(v_w - cf_disc[i].xy));
@@ -79,7 +87,10 @@ void fragment() {
 	float w0 = 1.0 - abs(2.0 * p0 - 1.0);
 	float nz = mix(wk_noise((v_p - v * fract(p0 + 0.5) * wk_flow_t.y) * 0.55 + 7.3), wk_noise((v_p - v * p0 * wk_flow_t.y) * 0.55), w0);
 	float fo = wk_flow_foam(v_f.z, v_f.w);
-	float fk = fo * smoothstep(0.42, 0.82, nz + 0.15 * fo);
+	// baked white water (shallows, rocks, fast reaches) and the breach's boost, broken up by the advected noise
+	float fb = clamp(v_b.x + foam_k * (0.35 + 2.2 * v_f.z + 0.08 * v_b.y * flow_k), 0.0, 1.0);
+	fo = max(fo, fb);
+	float fk = fo * smoothstep(0.42 - 0.22 * fb, 0.82 - 0.2 * fb, nz + 0.15 * fo);
 
 	// Reconstruct linear riverbed depth for Beer-Lambert absorption & depth-gated refraction
 	float frag_z = -VERTEX.z;
