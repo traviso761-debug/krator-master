@@ -12,6 +12,7 @@
 extends Node3D
 
 const SkyScript := preload("res://krator/sky.gd")
+const WeatherControlScript := preload("res://krator/weather_control.gd")
 const KitLighting := preload("res://krator/kit_lighting.gd")
 const BiomeTestbedNav := preload("res://krator/biome_testbed_nav.gd")
 const SamplerScript := preload("res://krator/biome_testbed_sampler.gd")
@@ -85,6 +86,10 @@ var current_station_rec: Dictionary = {}
 # Scene roots & visual passes
 var sky: Node3D = null
 var host_ui: KratorHostUI = null
+## THE WEATHER TOGGLE (krator/weather_control.gd; the owner, 2026-12-14): N or the drop-down in the left panel; off by default
+## so every shot and test draws what it drew before. --weather=off|live|clear|rain|storm|fog|snow|dust|ash starts with one
+var weather_ctl: Node = null
+var _cli_weather := "off"
 var station_holder: Node3D = null
 var world_root: Node3D = null
 var far_terrain_root: Node3D = null
@@ -224,6 +229,7 @@ func _ready() -> void:
 	_setup_markers()
 	_setup_passes()
 	_setup_ui()
+	_setup_weather()
 
 	if not _batch_jobs.is_empty():
 		_batch_idx = 0
@@ -239,6 +245,14 @@ func _ready() -> void:
 				host_ui.visible = false
 		if _init_open_nav:
 			toggle_nav_drawer(true)
+
+
+## the weather toggle: made once, off unless --weather= asks; rebound to each station's climate as it loads
+func _setup_weather() -> void:
+	weather_ctl = WeatherControlScript.make({"sky": sky, "cam": cam, "env": sky.env, "ui_parent": host_ui,
+		"ui_row": host_ui.left_body if host_ui != null else null, "mode": _cli_weather, "biome": current_biome_id,
+		"ground_fn": func(x: float, z: float) -> float: return float(sampler.call("terrain_h", x, z)) if sampler != null else NAN})
+	add_child(weather_ctl)
 
 
 func _parse_startup_context() -> void:
@@ -263,6 +277,8 @@ func _parse_startup_context() -> void:
 			_cli_hour = float(arg.trim_prefix("--hour="))
 		elif arg == "--hide-ui":
 			_init_hide_ui = true
+		elif arg.begins_with("--weather="):
+			_cli_weather = arg.trim_prefix("--weather=").strip_edges()
 		elif arg == "--open-nav":
 			_init_open_nav = true
 		elif arg == "--third-person":
@@ -1703,6 +1719,9 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 
 	# 8. Refresh HostUI POIs, Minimap & Summary
 	_refresh_station_ui(station_center)
+	# 9. The weather toggle takes the station's climate (its Koppen codes and air, else the biome's crops record)
+	if weather_ctl != null:
+		weather_ctl.call("rebind", current_biome_id, s_rec, str(b_rec.get("region_note", "")), (current_biome_id + "/" + current_station_id).hash() & 0x7FFFFFFF)
 	return true
 
 
@@ -4260,6 +4279,9 @@ func _ray_ground(screen_pos: Vector2) -> Variant:
 
 
 func _unhandled_input(ev: InputEvent) -> void:
+	if weather_ctl != null and bool(weather_ctl.call("handle_input", ev)):
+		get_viewport().set_input_as_handled()
+		return
 	if ev is InputEventKey and ev.pressed and not ev.echo:
 		var kc := (ev as InputEventKey).keycode
 		if kc == KEY_F2:
@@ -4682,6 +4704,9 @@ func _apply_batch_job(job: Dictionary) -> void:
 			host_ui.set_active_tool(str(job["tool"]))
 			_refresh_detail_panel()
 	toggle_nav_drawer(bool(job.get("open_nav", false)))
+	if weather_ctl != null:
+		# a job's weather (off unless it names one: the batches written before the toggle shoot what they shot)
+		weather_ctl.call("set_mode", str(job.get("weather", "off")))
 	_shot_path = str(job.get("out", ""))
 	_shot_frames = -int(job.get("extra_wait", 6))
 

@@ -1,9 +1,29 @@
 {
  "biomes": {
+  "abyssal-savannah": {
+   "aridity": 0.6875,
+   "pressure": 1.6,
+   "warmth": 0.8
+  },
+  "ancientsvalley": {
+   "aridity": 0.25,
+   "pressure": 1.6,
+   "warmth": 0.625
+  },
   "catch": {
    "aridity": 0.78125,
    "pressure": 1.0,
    "warmth": 0.35
+  },
+  "crater-drylands": {
+   "aridity": 0.625,
+   "pressure": 1.6,
+   "warmth": 0.9
+  },
+  "crook": {
+   "aridity": 0.25,
+   "pressure": 1.0,
+   "warmth": 0.5
   },
   "cut": {
    "aridity": 0.40625,
@@ -14,6 +34,16 @@
    "aridity": 0.45833333333333337,
    "pressure": 1.6,
    "warmth": 0.6333333333333333
+  },
+  "eastabyss": {
+   "aridity": 0.375,
+   "pressure": 1.6,
+   "warmth": 0.8333333333333334
+  },
+  "ebadlands": {
+   "aridity": 0.7083333333333333,
+   "pressure": 1.0,
+   "warmth": 0.4666666666666667
   },
   "ehighlands": {
    "aridity": 0.4375,
@@ -35,6 +65,11 @@
    "pressure": 1.6,
    "warmth": 0.85
   },
+  "gills": {
+   "aridity": 0.75,
+   "pressure": 1.0,
+   "warmth": 0.15
+  },
   "godshearth": {
    "aridity": 0.5416666666666667,
    "pressure": 1.0,
@@ -55,6 +90,11 @@
    "pressure": 1.6,
    "warmth": 0.8
   },
+  "k-guilin": {
+   "aridity": 0.375,
+   "pressure": 1.6,
+   "warmth": 0.6666666666666667
+  },
   "korona": {
    "aridity": 0.125,
    "pressure": 1.0,
@@ -65,15 +105,50 @@
    "pressure": 1.0,
    "warmth": 0.15
   },
+  "loom-chasms": {
+   "aridity": 0.875,
+   "pressure": 1.0,
+   "warmth": 0.45
+  },
+  "midbasin": {
+   "aridity": 0.71875,
+   "pressure": 1.0,
+   "warmth": 0.45
+  },
+  "necanyons": {
+   "aridity": 0.375,
+   "pressure": 1.6,
+   "warmth": 0.825
+  },
   "neouterwall": {
    "aridity": 0.40625,
    "pressure": 1.0,
    "warmth": 0.15
   },
+  "nhighlands": {
+   "aridity": 0.3125,
+   "pressure": 1.0,
+   "warmth": 0.25
+  },
   "nsemiarid": {
    "aridity": 0.53125,
    "pressure": 1.6,
    "warmth": 0.525
+  },
+  "nwbay": {
+   "aridity": 0.25,
+   "pressure": 1.6,
+   "warmth": 0.7
+  },
+  "nwlowlands": {
+   "aridity": 0.375,
+   "pressure": 1.0,
+   "warmth": 0.6
+  },
+  "nwouterwall": {
+   "aridity": 0.7,
+   "pressure": 1.0,
+   "warmth": 0.08
   },
   "oidong": {
    "aridity": 0.34375,
@@ -90,15 +165,90 @@
    "pressure": 1.0,
    "warmth": 0.275
   },
+  "paintedhighlands": {
+   "aridity": 0.825,
+   "pressure": 1.0,
+   "warmth": 0.4
+  },
+  "riavalley": {
+   "aridity": 0.28125,
+   "pressure": 1.0,
+   "warmth": 0.625
+  },
+  "rift": {
+   "aridity": 0.5625,
+   "pressure": 1.0,
+   "warmth": 0.725
+  },
+  "riftrim": {
+   "aridity": 0.46875,
+   "pressure": 1.0,
+   "warmth": 0.3
+  },
+  "ringisles": {
+   "aridity": 0.4375,
+   "pressure": 1.6,
+   "warmth": 0.825
+  },
+  "sedesert": {
+   "aridity": 0.7083333333333333,
+   "pressure": 1.0,
+   "warmth": 0.9
+  },
+  "shighlands": {
+   "aridity": 0.46875,
+   "pressure": 1.0,
+   "warmth": 0.175
+  },
+  "siphon-pits": {
+   "aridity": 0.45833333333333337,
+   "pressure": 1.0,
+   "warmth": 0.4333333333333333
+  },
   "spiderlake": {
    "aridity": 0.29166666666666663,
    "pressure": 1.0,
    "warmth": 0.36666666666666664
   },
+  "swbay": {
+   "aridity": 0.375,
+   "pressure": 1.6,
+   "warmth": 0.8
+  },
   "swhighlands": {
    "aridity": 0.21875,
    "pressure": 1.0,
    "warmth": 0.3
+  },
+  "swlowlands": {
+   "aridity": 0.375,
+   "pressure": 1.0,
+   "warmth": 0.6333333333333333
+  },
+  "throne": {
+   "aridity": 0.45833333333333337,
+   "pressure": 1.6,
+   "warmth": 0.7
+  },
+  "tiers": {
+   "aridity": 0.6666666666666667,
+   "pressure": 1.0,
+   "warmth": 0.4666666666666667
+  },
+  "westrift": {
+   "aridity": 0.5,
+   "pressure": 1.0,
+   "warmth": 0.48
+  },
+  "wouterwall": {
+   "aridity": 0.625,
+   "pressure": 1.0,
+   "warmth": 0.27999999999999997
+  },
+  "xanadu": {
+   "aridity": 0.41666666666666663,
+   "pressure": 1.0,
+   "warmth": 0.5
   }
  },
  "format": "krator-wxcells",

@@ -18,15 +18,44 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 OUT = os.path.join(ROOT, 'godot', 'data', 'atmos', 'wxcells.json')
 
 
+def _entries(src):
+    """CROPS.BIOMES's records as (name, text): each top-level `name: {...}` matched by its braces, so a record that names an
+    atmNote or runs over several lines is read whole (the first pass's one-line pattern skipped those: xanadu, rift, eastabyss...)"""
+    body = src[src.index('CROPS.BIOMES = {') + len('CROPS.BIOMES = {'):]
+    body = re.sub(r'/\*.*?\*/', lambda m: ' ' * len(m.group(0)), body, flags=re.S)
+    out, i, depth, start, name = [], 0, 0, -1, None
+    while i < len(body):
+        ch = body[i]
+        if depth == 0:
+            if ch == '}':
+                break
+            m = re.match(r"\s*,?\s*'?([a-z][a-z0-9-]*)'?\s*:\s*\{", body[i:])
+            if m:
+                name, start = m.group(1), i + m.end() - 1
+                depth, i = 1, i + m.end()
+                continue
+        elif ch == '{':
+            depth += 1
+        elif ch == '}':
+            depth -= 1
+            if depth == 0:
+                out.append((name, body[start:i + 1]))
+        i += 1
+    return out
+
+
 def crops_axes():
     src = open(os.path.join(ROOT, 'kits', 'crops', 'src', '10-crop-core.js'), encoding='utf-8').read()
     warmth = re.search(r"CROPS\.WARMTH\s*=\s*\[([^\]]*)\]", src).group(1).count("'") // 2
     arid = re.search(r"CROPS\.ARID\s*=\s*\[([^\]]*)\]", src).group(1).count("'") // 2
     out = {}
-    for m in re.finditer(r"^\s*([a-z][a-z0-9-]*):\s*\{atm:\s*(-?[\d.]+),\s*zones:\s*\{(.*)\}\},?\s*$", src, re.M):
-        name, atm, zones = m.group(1), float(m.group(2)), m.group(3)
+    for name, rec in _entries(src):
+        m = re.match(r"\{\s*atm:\s*(-?[\d.]+)", rec)
+        if not m:
+            continue
+        atm = float(m.group(1))
         ws, ars = [], []
-        for z in re.finditer(r"warmth:\s*\[(-?[\d.]+),\s*(-?[\d.]+)\],\s*arid:\s*\[(-?[\d.]+),\s*(-?[\d.]+)\]", zones):
+        for z in re.finditer(r"warmth:\s*\[(-?[\d.]+),\s*(-?[\d.]+)\],\s*arid:\s*\[(-?[\d.]+),\s*(-?[\d.]+)\]", rec):
             ws.append((float(z.group(1)) + float(z.group(2))) / 2)
             ars.append((float(z.group(3)) + float(z.group(4))) / 2)
         if not ws:

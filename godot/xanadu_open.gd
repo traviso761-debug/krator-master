@@ -37,6 +37,8 @@ const XaTownLods := preload("res://xanadu/xa_town_lods.gd")
 const TestbedGrass := preload("res://krator/biome_testbed_grass.gd")
 const WxHost := preload("res://krator/atmos_wx_host.gd")
 const WeatherFx := preload("res://krator/weather_fx.gd")
+const WeatherControl := preload("res://krator/weather_control.gd")
+const XaWeatherClimate := preload("res://xanadu/xa_weather_climate.gd")
 const TOWN_TABLE := "res://data/xanadu-sphere/towns.json"
 const WXCELLS := "res://data/atmos/wxcells.json"
 const ER_PX := Vector2(841.0, 1507.9)
@@ -58,6 +60,16 @@ var xlook: RefCounted = null
 var wx: Node = null
 var weather_fx: Node3D = null
 var air: Node = null
+## THE WEATHER TOGGLE (krator/weather_control.gd; the owner, 2026-12-14): N or the drop-down on the host's canvas steps
+## through the weathers the climate under the eye allows (xanadu/xa_weather_climate.gd: the scale model's rain and the air's
+## temperature at the ground's height); Shift+N through every one. It draws the full weather (krator/weather_volumes.gd: rain
+## and splashes under a roof-and-canopy heightfield, snow, dust and ash, the volumetric veil, the cells' rain shafts, bolts and
+## thunder) in place of weather_fx.gd. The start keeps the basin's WX_AXES and the scene's --weather (default clear), so a
+## run that never touches the toggle draws what it drew; a --weather= or the first use of the toggle lets the climate follow
+## the eye (the Catch's dust, the Nail's snow and thunder, Gihon's rain)
+var weather_ctl: Node = null
+var wx_climate: RefCounted = null
+var _cli_weather_given := false
 var flora: Node3D = null
 var opal_sites: Node3D = null           # Opal Valley's station features (xanadu/xa_opal_sites.gd)
 var oidong_sites: Node3D = null         # the Oidong escarpment's Great Cataract (xanadu/xa_oidong_sites.gd)
@@ -128,7 +140,7 @@ func _ready() -> void:
 	var t := Time.get_ticks_msec()
 	var t_all := t
 	for st: Array in [["args", _parse_cli_args], ["sky", _setup_sky], ["world (ground, water)", _setup_world],
-			["walker and camera", _setup_walker_and_camera], ["life (air, weather)", _setup_life], ["host", _setup_hud], ["polities", _setup_polity_governance],
+			["walker and camera", _setup_walker_and_camera], ["life (air, weather)", _setup_life], ["host", _setup_hud], ["weather toggle", _setup_weather_toggle], ["polities", _setup_polity_governance],
 			["first view", _apply_initial_view]]:
 		(st[1] as Callable).call()
 		var now := Time.get_ticks_msec()
@@ -156,6 +168,7 @@ func _parse_cli_args() -> void:
 			drawn = true
 		elif a.begins_with("--weather="):
 			weather_mode = a.get_slice("=", 1)
+			_cli_weather_given = true
 		elif a.begins_with("--clouds="):
 			cloud_quality = a.get_slice("=", 1)
 		elif a.begins_with("--look-region="):
@@ -733,6 +746,9 @@ func _setup_hud() -> void:
 
 
 func _unhandled_input(ev: InputEvent) -> void:
+	if weather_ctl != null and bool(weather_ctl.call("handle_input", ev)):
+		get_viewport().set_input_as_handled()
+		return
 	if air_gauges != null and bool(air_gauges.call("handle_input", ev)):
 		get_viewport().set_input_as_handled()
 		return
@@ -740,6 +756,33 @@ func _unhandled_input(ev: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	super._unhandled_input(ev)
+
+
+## the weather toggle over the cells' host _setup_life made (none with --no-life)
+func _setup_weather_toggle() -> void:
+	if wx == null:
+		return
+	wx_climate = XaWeatherClimate.new()
+	wx_climate.call("load_data")
+	var p := _site_px()
+	weather_ctl = WeatherControl.make({"sky": sky, "cam": cam, "env": sky.env, "ui_parent": host.get("ui") if host != null else null,
+		"wx": wx, "legacy_fx": weather_fx, "allow_off": false, "write_wet": false, "mode": weather_mode, "seed": int(p.x) * 10000 + int(p.y),
+		"climate": {"axes": WX_AXES, "climate": {"cold": false}, "koppen": [], "source": "Lake Erehwon's basin (WX_AXES)"},
+		"ground_fn": height_at, "frame_offset_fn": func() -> Vector2: return region.get("origin"),
+		"climate_fn": _weather_climate_here, "follow_climate": _cli_weather_given})
+	add_child(weather_ctl)
+	metrics["weather_toggle"] = true
+
+
+## the climate under the eye (xa_weather_climate.gd), {} off the bake
+func _weather_climate_here() -> Dictionary:
+	if wx_climate == null or not bool(wx_climate.get("ok")) or cam == null:
+		return {}
+	var cs: Vector3 = region.call("local_to_scene", cam.global_position)
+	var gh: float = region.call("height_at", cs.x, cs.z)
+	var st := float(air_gauges.get("site_temp")) if air_gauges != null else 26.9
+	var sh := float(air_gauges.get("site_h")) if air_gauges != null else -512.0
+	return wx_climate.call("climate_at", cs.x, cs.z, gh, st, sh)
 
 
 ## the host's coordinates panel: the eye in the scene and sphere frames (the camera's own are the rebased local frame's), the pin
