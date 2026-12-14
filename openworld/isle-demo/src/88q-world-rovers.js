@@ -44,8 +44,8 @@ if(C){const R=C.cove,ax=R.spine.axis,sd=[-ax[1],ax[0]],wid=R.spine.width,yaw=Mat
 for(const p of M.posts){if(p.error||!p.camp)continue;S.posts++;
  const b=TAGS.add({class:'landmark',kind:'camp',key:p.id,name:'Tei Lete skiff post',at:[p.site.x,H(p.site.x,p.site.z),p.site.z],r:40,h:6,
   tags:{culture:'islander',types:['military'],role:'skiff post'},note:'a skiff post of the Red Tails: '+p.census.people.length+' people watching the way into the cove'});
- for(const r of p.camp.records||[]){const y=H(r.x,r.z);items.push({x:r.x,y,z:r.z,ry:r.ry||0,w:r.w||3,d:r.d||3,h:r.h||2,kind:'post'});
-  TAGS.child(b.id,{class:'building',key:r.key,at:[r.x,y,r.z],ry:r.ry||0,size:[r.w||3,r.d||3,r.h||2],tags:{culture:'islander',types:['military']}});S.records++;}
+ for(const r of p.camp.records||[]){const y=H(r.x,r.z);items.push({x:r.x,y,z:r.z,ry:r.ry||0,w:r.w??3,d:r.d??3,h:r.h??2,kind:'post'});
+  TAGS.child(b.id,{class:'building',key:r.key,at:[r.x,y,r.z],ry:r.ry||0,size:[r.w??3,r.d??3,r.h??2],tags:{culture:'islander',types:['military']}});S.records++;}
  clear.push({c:[p.site.x,p.site.z],ax:[0,1],hw:45,hl:45});}
 const prevClear=WORLD.clearHook;
 WORLD.clearHook=(x,z)=>{if(prevClear&&prevClear(x,z))return true;

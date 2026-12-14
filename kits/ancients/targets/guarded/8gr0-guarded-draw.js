@@ -150,7 +150,7 @@ function grBuild(scene,gx,gz,d,sid){const S=grSites()[sid],O=[gx,0,gz],G=new THR
    for(let y=.4;y<3.2;y+=.7)kput('strutR',[X,y,Z],null,[2.7,.06,2.7],null);kput('boxR',[X,3.3,Z],null,[2.8,.2,2.8],null);
    kput('boxR',[X,14.2,Z],null,[5.8,.5,5.8],null);kput('tube',[X,15.2,Z],qEuler(Math.PI/2,0,0),[1.4,.4,1.4],null);continue;}
   const inA=A.inside&&!deep(A),inB=B.inside&&!deep(B);
-  if(inA||inB){const R=inA?A:B,Q=inA?B:A,F=grFace(R,Q),H=drawn[R.id]?drawn[R.id].H||3:3;
+  if(inA||inB){const R=inA?A:B,Q=inA?B:A,F=grFace(R,Q),H=drawn[R.id]?drawn[R.id].H??3:3;
    grOpening(k,st,[gx+F.p[0],gz+F.p[1]],F.n,H,d);
    if(k==='ladder')grLadder([gx+F.p[0],gz+F.p[1]],F.n,Math.max(2,H));continue;}
   // outside to outside: the climb goes up the taller one, on its face toward the other
