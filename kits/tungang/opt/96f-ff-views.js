@@ -14,4 +14,5 @@
    'Fell-fires - the captives pen with its bars and brazier':front(pen,8,2.6,1.4),
    'Fell-fires - the Deeds wall':front(dd,7,2.2,1.5),
    'Fell-fires - the Hornbairns in the Neck':[H.X-H.ax[0]*30+H.ax[1]*40,40,H.Z-H.ax[1]*30-H.ax[0]*40,H.X+H.ax[0]*H.L*.5,2,H.Z+H.ax[1]*H.L*.5],
+   'Fell-fires - the sledge-road sub-camp, its ridge and road':(()=>{const q=FG_FF.subList().find(s=>s.sub==='sledge-road');return [q.X-25,34,q.Z-75,q.X-5,3,q.Z+25];})(),
    'Fell-fires - the Crag Drove in the Notch':[K.X-K.ax[0]*30+K.ax[1]*40,40,K.Z-K.ax[1]*30-K.ax[0]*40,K.X+K.ax[0]*K.L*.5,2,K.Z+K.ax[1]*K.L*.5]});}}

@@ -35,8 +35,41 @@ function fgFfSheet(W){const out=window._ffSheet={fellfires:{}};
   const D=TG.fg.draw({id:R.hq.id,records:recs},{scene:W,ground:G,seed:8520,character:'stony',label:b.name+': '+b.fellfire.name+' (KCAMP.fellBand, '+R.hq.form+')'});
   D.records=recs;D.check=TG.fg.fellFireCheck(recs,R.hq);out.fellfires[id]={R,D,G,X,Z,recs};}
  return out;}
+/* ---------------------------------------------------------------- the sub-camps (FB2-FB3: the bands' road legs)
+   Each leg (KCAMP.fellBand.subCamp: the band's row through KCAMP.outlawCamp) on a stand-in tile of its own: its road east-west at lz +90, a ridge at lz +40 hiding the camp from the road, the lookouts on the ridge's road side,
+   the token's post by the road; two columns east of the sheet (x 1150, 1400), clear of the rows. The band leader's shelter (fg-halt-chief, a pending key) is drawn as a bender. */
+FG_FF.subs={x0:1150,dx:250,z0:-900,dz:250,road:[[-180,90],[180,90]],box:{x0:-150,z0:-120,x1:150,z1:70},ridge:(lx,lz)=>1+16*Math.exp(-(((lz-40)/22)**2)),
+ draw:{'fg-halt-chief':'fg-bender'}};
+FG_FF.padded=function(G,recs){const P=recs.map(r=>{const B=TG.fg.BOX[r.key]||{w:r.w||4,d:r.d||4},ry=r.ry||0,c=Math.cos(ry),s=Math.sin(ry);let y=G(r.x,r.z);
+  for(const a of [-1,1])for(const e of [-1,1])y=Math.max(y,G(r.x+a*B.w/2*c+e*B.d/2*s,r.z-a*B.w/2*s+e*B.d/2*c));return {x:r.x,z:r.z,c,s,hw:B.w/2+.3,hd:B.d/2+.3,y};});
+ return (x,z)=>{const g=G(x,z);let best=null;for(const p of P){const dx=x-p.x,dz=z-p.z,lx=dx*p.c-dz*p.s,lz=dx*p.s+dz*p.c,e=Math.max(Math.abs(lx)-p.hw,Math.abs(lz)-p.hd);
+  if(e<2&&(!best||e<best.e))best={e,y:p.y};}if(!best)return g;if(best.e<=0)return best.y;const t=best.e/2,k=t*t*(3-2*t);return best.y+(g-best.y)*k;};};
+FG_FF.subList=function(){const L=[];for(const id of Object.keys(KCAMP.FELLBANDS).sort())for(const s of KCAMP.FELLBANDS[id].subs)L.push({band:id,sub:s.id});
+ const S=FG_FF.subs;return L.map((q,i)=>Object.assign(q,{X:S.x0+(i%2)*S.dx,Z:S.z0+Math.floor(i/2)*S.dz}));};
+function fgFfSubs(W,out){const S=FG_FF.subs;out.subs={};if(!KCAMP.fellBand.subCamp)return;
+ const tiles=[],h=S.dx/2;
+ for(const q of FG_FF.subList()){const b=KCAMP.FELLBANDS[q.band],G0=(x,z)=>S.ridge(x-q.X,z-q.Z);
+  const C=KCAMP.fellBand.subCamp(q.band,q.sub,{world:FG_FF.world,road:S.road,ground:{h:(x,z)=>S.ridge(x,z)},box:S.box,grid:10,campGap:60,lookReach:220,lookouts:2,reach:400,
+   dims:k=>TG.fg.dims(S.draw[k]||k)||(KCAMP.CULTURES[q.band].pending||{})[k]||null});
+  if(C.error){reportErr('sub-camp '+q.band+':'+q.sub+': '+C.error);out.subs[q.band+':'+q.sub]={C,error:C.error};continue;}
+  const recs=C.camp.records.map(r=>Object.assign({},r,{key:S.draw[r.key]||r.key,x:r.x+q.X,z:r.z+q.Z,raw:r.key}))
+   .concat(C.lookouts.map((L,i)=>({id:C.id+':look'+i,key:'fg-ff-cairnpost',x:L.x+q.X,z:L.z+q.Z,ry:0,slot:'lookouts',v:b.token.v})));
+  /* each pitch dug level: a pad at its box's highest ground, the cut blended out over 2 m (a camp on a slope levels its pitches) */
+  const G=FG_FF.padded(G0,recs);
+  tiles.push({q,G});
+  recs.forEach(r=>fgSheetRegister(r,G(r.x,r.z),b.name+' ('+q.sub+')'));
+  const D=TG.fg.draw({id:C.id,records:recs},{scene:W,ground:G,seed:8521,character:'stony',label:b.name+': the '+q.sub+' sub-camp (KCAMP.fellBand.subCamp)'});
+  out.subs[q.band+':'+q.sub]={C,D,G,recs,q};}
+ /* one ground over the field (each tile's own padded ground, the ridge continuous across their edges), a road along each row */
+ if(!tiles.length)return;const xs=tiles.map(t=>t.q.X),zs=tiles.map(t=>t.q.Z),X0=Math.min(...xs)-h,X1=Math.max(...xs)+h,Z0=Math.min(...zs)-h,Z1=Math.max(...zs)+h;
+ const Gall=(x,z)=>{const cx=S.x0+Math.max(0,Math.min(1,Math.round((x-S.x0)/S.dx)))*S.dx,cz=S.z0+Math.max(0,Math.round((z-S.z0)/S.dz))*S.dz,t=tiles.find(T=>T.q.X===cx&&T.q.Z===cz);
+  return t?t.G(x,z):S.ridge(x-cx,z-cz);};
+ W.add(fgSheetMesh(Gall,X0,X1,Z0,Z1,1.25,0x7a7c60));
+ for(const z of [...new Set(zs)]){const road=new THREE.Mesh(new THREE.BoxGeometry(X1-X0,.3,5),new THREE.MeshLambertMaterial({color:0x8a7a5c}));
+  road.position.set((X0+X1)/2,S.ridge(0,90)+.05,z+90);road.receiveShadow=true;road.name='sub-camp road';W.add(road);}}
 const fgFfBW=buildWorld;
 buildWorld=function(){const W=fgFfBW();try{fgFfSheet(W);}catch(err){reportErr('the fell-fires on the sheet: '+(err.stack||err));}
+ try{fgFfSubs(W,window._ffSheet);}catch(err){reportErr('the sub-camps on the sheet: '+(err.stack||err));}
  if(typeof nightRebuild==='function')nightRebuild();
  const F=(window._ffSheet||{}).fellfires||{};if(window._build)for(const k of Object.keys(F))window._build['fellfire:'+k]={pop:F[k].R.hq.census.total,pieces:F[k].recs.length,tris:F[k].D.tris};return W;};
 /* ---------------------------------------------------------------- the page checks (verify.py --assert): each {name, ok, detail} with its negative */
@@ -55,4 +88,11 @@ window._ffChecks=function(){const R=[],F=(window._ffSheet||{}).fellfires||{},add
  /* no void: the pen's front is bars with the brazier lit behind, every door a leaf (core/engine's open check) */
  const W0=F['fb-wildcat'],pen=W0&&W0.D.recs.find(r=>r&&r.key==='fg-ff-pen'),fire=W0&&W0.D.recs.find(r=>r&&r.key==='fg-ff-fire');
  add('fellfire-lit',{ok:!!pen&&!!fire&&fire.fg&&fire.fg.fire===1,detail:pen?'the pen drawn with its brazier; the fire '+(fire&&fire.fg?'kept':'missing'):'no pen'},{ok:!!fire&&fire.fg&&fire.fg.fire===2,detail:'the fire counted twice'});
+ /* the sub-camps: every leg drawn, no key without a def, every piece on its ground, the token's post by the road */
+ const SB=(window._ffSheet||{}).subs||{},sk=Object.keys(SB).sort(),want=typeof KCAMP!=='undefined'&&KCAMP.FELLBANDS?FG_FF.subList().length:0;
+ const srows=sk.map(k=>{const e=SB[k];if(e.error)return {k,ok:false,d:k+': '+e.error};const miss=Object.keys(e.D.missing||{}),post=e.recs.find(r=>r.key==='fg-ff-featherpost');
+  let bad=0;e.D.recs.forEach((r,i)=>{if(r&&r.bbox&&r.bbox.mn[1]-e.G(e.recs[i].x,e.recs[i].z)>.05)bad++;});
+  return {k,ok:!miss.length&&!bad&&!!post&&Math.abs(post.z-(e.q.Z+84))<.01&&e.D.recs.filter(Boolean).length===e.recs.length,d:k+': '+e.recs.length+' pieces, '+e.C.census.people.length+' people'+(miss.length?', no def '+miss.join(','):'')+(bad?', '+bad+' floating':'')};});
+ const raw=sk.map(k=>SB[k]).filter(e=>e&&e.recs).reduce((n,e)=>n+e.recs.filter(r=>!DEFS[r.raw||r.key]).length,0);
+ add('subcamps-drawn',{ok:sk.length===want&&want===7&&srows.every(r=>r.ok),detail:srows.map(r=>r.d).join('; ')},{ok:raw===0,detail:'the legs drawn with their raw keys: '+raw+' pieces with no def'});
  return R;};

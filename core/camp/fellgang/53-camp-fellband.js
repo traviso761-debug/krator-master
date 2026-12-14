@@ -18,6 +18,10 @@
      KCAMP.fellBand.validate(band)   [fault...]: a signature rule, no house both mara and ffiwd, no mara house in the targets,
                                      a token, a fell-fire site, sub-camp legs each with a road
      KCAMP.fellBand.row(band)        the band's sub-camp KCAMP.CULTURES row (registered at load for every written band)
+     KCAMP.fellBand.subCamp(rec, subId, o) -> KCAMP.outlawCamp's record for one sub-camp leg (culture the band's row, id
+                                     '<band>:<sub>'), o as outlawCamp's (road, ground, box...); the token's post moved off the ring
+                                     to the road, roadGap (6 m) short of its nearest point, facing it; subCamp.peace (the leg sells
+                                     tokens only) and subCamp.season copied from the record
      KCAMP.fellBand.STAGES, CODE_POOL, TEMPERS, FILLS, KIT
    Numbers marked (guess) are first guesses. Names, people and rules are the owner's defaults of 2026-12-14 (proposed lore). */
 (function () {
@@ -215,7 +219,32 @@
     return out;
   };
 
+  /* one sub-camp leg on its road: the band's row through KCAMP.outlawCamp, the token's post set by the road */
+  var subCamp = function (rec, subId, o) {
+    var bd = typeof rec === 'string' ? FELLBANDS[rec] : rec;
+    if (!bd) return {error: 'no band ' + rec};
+    var s = (bd.subs || []).filter(function (q) { return q.id === subId; })[0];
+    if (!s) return {error: bd.id + ': no sub-camp ' + subId};
+    var C = KCAMP.outlawCamp(Object.assign({}, o, {id: bd.id + ':' + s.id, culture: rowId(bd)}));
+    C.sub = {id: s.id, road: s.road, season: s.season, peace: !!s.peace, does: s.does, token: bd.token.id};
+    if (C.error || !C.camp) return C;
+    var gap = o.roadGap == null ? 6 : o.roadGap, post = C.camp.records.filter(function (r) { return r.key === 'fg-ff-featherpost'; })[0];
+    if (post && o.road && o.road.length > 1) {
+      var best = null;
+      for (var i = 0; i + 1 < o.road.length; i++) {
+        var A = o.road[i], B = o.road[i + 1], ux = B[0] - A[0], uz = B[1] - A[1], L2 = Math.max(1e-9, ux * ux + uz * uz);
+        var t = Math.max(0, Math.min(1, ((C.site.x - A[0]) * ux + (C.site.z - A[1]) * uz) / L2)), px = A[0] + ux * t, pz = A[1] + uz * t;
+        var d = Math.hypot(px - C.site.x, pz - C.site.z);
+        if (!best || d < best.d) best = {x: px, z: pz, d: d};
+      }
+      var dd = Math.max(1e-9, best.d), nx = (C.site.x - best.x) / dd, nz = (C.site.z - best.z) / dd;
+      post.x = best.x + nx * gap; post.z = best.z + nz * gap; post.ry = Math.atan2(-nx, -nz); post.byRoad = true;
+    }
+    return C;
+  };
+
   fellBand.draw = draw;
+  fellBand.subCamp = subCamp;
   fellBand.census = census;
   fellBand.validate = validate;
   fellBand.row = row;

@@ -92,4 +92,17 @@ T.ok('stance is per band: the Feather makes a pass holder with the Pack only', s
 const ch = S.challenge(W);
 T.ok('a bigun with more Boasts made good than failed is not challenged', ch === false &&
   S.challenge(Object.assign({}, W, { bigun: Object.assign({}, W.bigun, { deeds: [10, 4] }) })) === true);
+/* the sub-camps: every leg of every band pitched hidden behind a ridge from its road, its token's post by the road */
+const ridge = (x, z) => 1 + 16 * Math.exp(-(((z - 40) / 22) ** 2)), ROAD = [[-180, 90], [180, 90]];
+const SUBO = {world: 8530, road: ROAD, ground: {h: ridge}, box: {x0: -150, z0: -120, x1: 150, z1: 70}, grid: 10, campGap: 60, lookReach: 220, lookouts: 2, reach: 400,
+  dims: k => ({'fg-halt-chief': {w: 5.4, d: 4.2, h: 2.8}, 'fg-bender': {w: 4.4, d: 3.6, h: 2.2}, 'fg-halt': {w: 4.2, d: 3.2, h: 2.3}, 'fg-store': {w: 8, d: 6, h: 4.5},
+               'fg-ff-featherpost': {w: 2.2, d: 1.2, h: 3.2}, 'fg-pens': {w: 14, d: 12, h: 1.4}})[k]};
+const subs = [].concat(...Object.keys(KCAMP.FELLBANDS).sort().map(id => KCAMP.FELLBANDS[id].subs.map(s => KCAMP.fellBand.subCamp(id, s.id, SUBO))));
+const postOf = c => c.camp && c.camp.records.find(r => r.key === 'fg-ff-featherpost');
+T.ok('every sub-camp leg pitched: hidden, 12-30 people, two lookouts, the token post on the road',
+  subs.length === 7 && subs.every(c => !c.error && c.census.people.length >= 12 && c.census.people.length <= 30 && c.lookouts.length === 2 &&
+    postOf(c) && postOf(c).byRoad && Math.abs(postOf(c).z - 84) < 0.01), subs.map(c => c.id + ' ' + (c.error || (c.census.people.length + ' people'))).join('; '));
+T.neg('a leg the band does not have is refused', leg => !KCAMP.fellBand.subCamp('fb-wildcat', leg, SUBO).error, 'hall-road', 'sledge-road');
+T.ok('the Chimes stair leg keeps the peace (Feathers only)', subs.find(c => c.id === 'fb-wildcat:chimes-stair').sub.peace === true &&
+  subs.filter(c => c.sub.peace).length === 1);
 T.done();

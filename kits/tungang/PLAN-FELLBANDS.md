@@ -1,7 +1,7 @@
 # Fellgang raider bands and Wildcat's Pack (BF-08): the plan (proposal, 2026-12-14)
 
 **Status: FB0-FB5 built 2026-12-14** (the owner: "agree with defaults, commence build"; all fourteen defaults taken). See
-section 0. Not done: FB6 (Godot), Skalphorn's pin on the scale model, and drawing the sub-camps (they are records only).
+section 0. Not done: FB6 (Godot) and Skalphorn's pin on the scale model.
 
 ## 0. As built
 
@@ -12,6 +12,10 @@ section 0. Not done: FB6 (Godot), Skalphorn's pin on the scale model, and drawin
 - Deviations: beds are `fg-hut` (six sleepers each, every fourth an `FGMOD` small house), not a new bothy; the fence is `fg-booth`;
   in a canyon the yard sits 22 m in from the mouth, the fence outside it, the lookouts on the rim tops. The Hornbairns' Neck and
   the Crag Drove's Notch are drawn on stand-in gorges on the sheet, not yet probed sites.
+- Sub-camps (2026-12-14, the owner: "continue"): `KCAMP.fellBand.subCamp(band, leg, o)` pitches a leg with the band's row
+  through `KCAMP.outlawCamp` (hidden from its road, two lookouts) and sets the token's post by the road. The sheet draws all
+  seven legs on stand-in tiles east of the rows (x 1150 and 1400, a ridge between camp and road, each pitch dug level);
+  `subcamps-drawn` checks them. The leader's shelter `fg-halt-chief` has no def yet and is drawn as a bender.
 - Docs: BF-08 row and new BF-08b/c rows, Wildcat 1,145 in both scopes, `LORE.md` 6.1.
 
 The owner asked (2026-12-14): "let's scope the wildcat's pack and raider

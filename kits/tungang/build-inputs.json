@@ -25,7 +25,7 @@
     "core/camp/50-camp-outlaw.js": "9c3fa21fb9a442114c344e0f0787dd969a65546b07b070fccd988cbefcf29c7a",
     "core/camp/52-camp-outlaw-hq.js": "45573223ded9dba212d18b83d8b17da8d28ea055da527d6b87b41f9aaaee382c",
     "core/camp/fellgang/52-camp-fellgang.js": "df149ba3dec3d3e41785c8123603fdce32e75d59dfadc536bec480a36a9052d2",
-    "core/camp/fellgang/53-camp-fellband.js": "6a1e8100cf53cfa1c83465a5d88bff078ad69a2d53f0722d3000d0507b6e9721",
+    "core/camp/fellgang/53-camp-fellband.js": "37ba58123800a01f580997c7823c3a0e9be16c48a0f94296b4b05cb4f4ca81f0",
     "core/camp/fellgang/54-camp-fellband-sim.js": "5a44026fbeaa97bf3ac5ffeb1ce8a0d0ab63b1f8d590e2cf5053869ca000c8f9",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
@@ -224,8 +224,8 @@
     "kits/tungang/opt/51r-fg-ff-pieces.js": "3be5c4bd500d916ec295527868447f64557691f72c86619a31f2fd92156df87a",
     "kits/tungang/opt/51s-fg-ff-camp.js": "dde87d40416600f5caed58b7232b6e49e353a021bf5ca0e34333c6e3e89b3fc1",
     "kits/tungang/opt/89f-ff-rows.js": "d5c277730a7ac0be341fe290a0d427884d4ff0214792779bffe547a16e6cdc97",
-    "kits/tungang/opt/91f-ff-sheet.js": "dfd971b61875857feeaba6134ceca480bad620c6b8a44b4fe6f956bfb4a775d9",
-    "kits/tungang/opt/96f-ff-views.js": "14e544ab0b00e4c4d3d47f8440489b4dbaaaea9687e6be1eb94eac27bf3ac016",
+    "kits/tungang/opt/91f-ff-sheet.js": "e93035f35aef2a9603ed347286a16151bd6de48bb2cccfd7930e2e7458463068",
+    "kits/tungang/opt/96f-ff-views.js": "e878775c39c7fea9cb3e2793a3312474f2619ae2ca8ed019b58b88a59401e863",
     "kits/tungang/src/00-head.html": "fba12988e841f1850990769e31c4ee6ca7a12a59ecf113ebd50bc39c76b8bc9b",
     "kits/tungang/src/26k-kit.js": "f0208d65bfe4f66f30467e807ec2913b1c4c3b5bdd174dcded952e25f0f38404",
     "kits/tungang/src/37-wk-rec.js": "8296f36b2cb3df3a03b2da97519bef222e7edc25c6d079a2768616e358355a72",
@@ -406,14 +406,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/tungang/build-manifest.json": "b6b7dec45d44068420e980dfb148020e890dcb35ade7d468a306ee2e04389a7f",
-    "kits/tungang/dist/tungang.html": "49f8d917cf0ee98eb867d5911e416994f26d2c65a0b75b9dc8f5d3e797fd9350",
+    "kits/tungang/build-manifest.json": "ac6329a37cb5a5fff4fdaeb16f92bb07de314d441c70a3cb0ba880f3c388bb9e",
+    "kits/tungang/dist/tungang.html": "c22b08016206cdf37bf10d4db2f4c3a8aea595dfc625f5b8cadbc9ea736cf008",
     "kits/tungang/dist/tungang.tex.tungang-2.js": "ab87c83897a8f8dc02152f299453914b573834df2519af0062c021a2de63f8ab",
     "kits/tungang/dist/tungang.tex.tungang.js": "17137393bdcfddca568f5d517a23da3c67fc382371148681e8cc8f2f8e30aa89"
    },
    "outputs_raw": {
-    "kits/tungang/build-manifest.json": "b6b7dec45d44068420e980dfb148020e890dcb35ade7d468a306ee2e04389a7f",
-    "kits/tungang/dist/tungang.html": "49f8d917cf0ee98eb867d5911e416994f26d2c65a0b75b9dc8f5d3e797fd9350",
+    "kits/tungang/build-manifest.json": "ac6329a37cb5a5fff4fdaeb16f92bb07de314d441c70a3cb0ba880f3c388bb9e",
+    "kits/tungang/dist/tungang.html": "c22b08016206cdf37bf10d4db2f4c3a8aea595dfc625f5b8cadbc9ea736cf008",
     "kits/tungang/dist/tungang.tex.tungang-2.js": "ab87c83897a8f8dc02152f299453914b573834df2519af0062c021a2de63f8ab",
     "kits/tungang/dist/tungang.tex.tungang.js": "17137393bdcfddca568f5d517a23da3c67fc382371148681e8cc8f2f8e30aa89"
    }
