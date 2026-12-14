@@ -1,0 +1,109 @@
+# kits/salt-thirsters: plan (2026-12-14)
+
+The Salt-Thirsters (`BF-05`, *Dust-Cloaks*, boss "Dry-Tongue") of `core/region/BANDITS-PIRATES-BOUNTIES-SCOPE.md`
+section 2: ruined caravaneers and Solta salt-pan debtors who rob for water, grain and salt before silver. This kit draws
+their HQ, a 60-150 outlaw camp fitted into a collapsed Ancient storm culvert east of Mantis, and their sub-camps of 12-30.
+
+The proposal doc (https://claude.ai/artifact/CtBRzExozHCQYpBy8uNFXG) holds the full design and the open questions. This
+file is the plan of record; nothing is built until the owner says go. Everything marked *(guess)* waits on the owner.
+
+## 1. Where
+
+| Camp | Where | People | Prey |
+|---|---|---|---|
+| HQ, the culvert | silt 8-20 km E of Mantis (1113,1164), north of Yuni's highway, out of its sight (`openworld/catch-bowl/PLAN-BLUEPRINTS.md`, Mantis, Raids) | 60-150 | the Mantis-Solta leg of Yuni's highway |
+| Sub: Solta's debtors | broken ground S and SW of the Solta works (1169,1150) | 12-30 | the Train's salt carriers |
+| Sub: the highway | Talia-Mantis-Verge | 12-30 | Izani and Yuni trains |
+| Buds (up to 4 subs in all) | set by `SIM.outlaws` | 12-30 | |
+
+The HQ pin is in the Bowl's one wet pocket (Mantis: Am, 1,553 mm). The band is thirsty because Mantis's water is owned
+and walled; its people came off Solta's pans (46 °C) and the floor's dry roads. The culvert's dammed cistern is its answer.
+
+## 2. The culvert (the HQ's shell)
+
+- Three barrels 5 m wide, 4 m high, 120 m long, 0.6 m Ancient concrete walls *(guess)*; two roof sections fallen in
+  (about 250 m² lost). About 1,500 m² under roof: a full 150 at about 6 m² a sleeper, with stores and cages.
+- The breaks are the light and the smoke vents: the forge under the west one, Dry-Tongue's court under the east one.
+  Fallen slabs seated on their lowest points and watched by `core/ruins`.
+- The north barrel is dammed at its downstream end (salvage slabs and silt): a 30 m length 2 m deep holds about 300 m³,
+  filled by the monsoon. About 0.7 m³ a day for 100 people, more with the beasts: most of a dry season. The sluice wheel
+  stands by the boss's seat.
+- `season: wet | dry`: in the monsoon the south barrels flood and the band lives on the embankment; in the dry months
+  it moves into the barrels. One record, two states.
+- No black voids: each barrel mouth is closed by a slab wall with a real door; the barrels are lit by the breaks, lamps
+  and the forge.
+
+## 3. Materials
+
+No library gap. The kit reads the Iziz Vernacular's packs in place: the main pack (`concrete.ancient`,
+`cloth.canvas.striped`, `wood.weathered_brown_planks`) and the desert pack (`kits/iziz-vernacular/desert/`, key
+`iziz-desert`: `dzMud`, `dzBrick`, `dzKershef`, `dzPalm`, `dzPalmwood`, `dzReed`). A small pack of its own (about 8
+sets): `concrete.lining.spalled`, `metal.metal_grate_rusty`, `metal.rust.heavy`, `bark.poplar.euphrates`,
+`cloth.goathair.saha`, `cloth.weave.burlap`, `metal.corrugated.rusty`, `bone.skull` / `bone.horn`. Kershef only at the
+Solta sub, never at the HQ (the monsoon melts it, as `kits/iziz-vernacular/PLAN-DESERT.md` rules for Mantis).
+
+## 4. The shared HQ base
+
+The five bandit kits share `core/camp/PLAN-OUTLAW-HQ.md` (branch `claude/project-thread-z373z2`). Whichever kit builds
+first writes `core/camp/52-camp-outlaw-hq.js` to it. This kit calls `KCAMP.outlawHQ` with `site.form: 'shell'` and the
+culvert's barrels as `o.shell` bays. Its prefix is `sth_` (`st_` is the Stalkers' in `kits/mechs`).
+
+## 5. The HQ's pieces (`STHFIX`, defs `sthf-<piece>`)
+
+| Slot | Piece | Where |
+|---|---|---|
+| `boss` | Dry-Tongue's court: salt-block seat on a slab dais, the sluice wheel, canvas canopy, bone dress | middle barrel, east break |
+| `store` | the cistern and its dam, grain jars in a mud bay, salt sacks on slab pallets (each drawn with `instantiate_cargo`) | north barrel |
+| `vault` | a small loot chest in a grille cage by the boss | middle barrel |
+| `cages` | rebar-and-grating cages, a guard bench | south barrel |
+| `fence` | the dry market: a canvas stall, scales, goods laid out | outside the west mouth |
+| `forge` | field forge, quench trough, rebar stock (hazard: beds kept the gap east of it) | south barrel, west break |
+| `beds` | `STHMOD` `bay` quarters; embankment shacks in the wet season | barrels, embankment |
+| `mounts` | brush-and-wreck pen for donkeys and a few camels, trough from the cistern | the embankment's lee |
+| `lookouts` | brush hides from `KCAMP.lookout` | embankment crest, the rise |
+| `gate` | the east mouth walled with slabs, plank door, grille wicket | east mouth |
+| `tribute` | the drop cairn: stone heap, white rag pole, where paid-off barrels are left | by the highway, 1-2 km off |
+
+## 6. The dwellings (`STHMOD` on `core/modhouse`)
+
+Modelled on `IZDMOD` (`kits/iziz-vernacular/extra/88s`). Standing replaces wealth: `raider`, `sworn`, `court`.
+
+| Frame | Cells | Where |
+|---|---|---|
+| `bay` | 1-2 cells partitioned inside a barrel (sack, mud or slab walls; the shell's walls and roof) | HQ, dry season |
+| `leanto` | 1 cell against the culvert or embankment | HQ, subs |
+| `cartshack` | 1-2 cells under a wrecked cart bed on mud and sack walls | HQ embankment, highway sub |
+| `tentshack` | a patched caravan tent on a low rubble or sack wall (`kits/tents` desert dress for the cloth) | HQ embankment, highway sub |
+| `sackhut` | 1-2 cells of kershef and salt-sack walls, frond roof | Solta sub only |
+
+Slots: wall body (`sack`, `mud`, `slab`, `rubble`, `kershef`, `canvas`), door (`curtain`, `cartboard`, `grille`,
+`slabdoor`, `hide`), window (`vent` with a flap, `shutter`, `grille`, `blank`), roof (`shell`, `frond`, `canvas`,
+`cartbed`, `sheet`), annex (`waterjars`, `grainjar`, `saltsacks`, `oven`, `saddlerack`, `drying`), dress (`cloak`,
+`tongue` *(guess)*, `seal`, `skins`, `skull`, `patch`).
+
+Rules: every opening has a door, curtain, shutter, grille or flap; kershef and `sackhut` only at Solta; scrap sheet on
+no more than one shack in 6 *(guess)*; a `bay` sits in a dry barrel cell and never blocks the passage, the cistern stair
+or a cage door; a store holds only what its containers hold. Axes: `site` (`culvert`, `highway`, `solta`), `season`,
+`wear` (`sound`, `patched`, `failing`).
+
+## 7. Sub-camps
+
+`KCAMP.CULTURES` rows with `band: [12, 30]`, pitched by `KCAMP.outlawCamp`: `saltthirster_solta` (sackhuts, lean-tos,
+water jars, salt-sack store, drop cairn, donkey line), `saltthirster_road` (cartshacks, tentshacks, a wagon-wreck
+barricade, drop cairn, camel line; the bud default), `saltthirster_struck` (what a cleared sub leaves for 30-60 days).
+
+## 8. Steps
+
+| Step | What | Check |
+|---|---|---|
+| S0 | `core/camp/52-camp-outlaw-hq.js` to `PLAN-OUTLAW-HQ.md`, if no sibling kit has written it | its node test with negatives; the camp tests unchanged |
+| S1 | `STHMOD` record and test: frames, menus, rules, edits, signature | `node kits/salt-thirsters/tests/test-sth.js` |
+| S2 | parts, drawer, sheet; `materials.json` and the small pack | `verify.py --assert`, one shot a frame |
+| S3 | `STHFIX`: the culvert in both seasons and shattered, cistern, court, cages, market, forge, pen, gate, hides, cairn; interiors, as-built review | `verify.py --assert`, `core/ruins`, `tools/asbuilt`, zero black voids |
+| S4 | camp rows: the HQ on `KCAMP.outlawHQ` (`shell`), the three sub rows; laid at their Catch-Bowl pins | node tests; lookouts see the road unseen |
+| S5 | Godot pack (`kit_pack.py` or the captured-bundle route) and a look in Godot | `kmod_kits_test`, Godot shots |
+
+## Core adoption
+
+`core/modhouse`, `core/camp`, `core/rand`, `core/tags`, `core/door`, `core/ruins`, `core/walk`, `core/materials`,
+`kits/interiors`, `kits/tents`; nothing copied in. Not bundled into the biome or Catch-Bowl pages.
