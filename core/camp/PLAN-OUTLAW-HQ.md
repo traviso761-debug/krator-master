@@ -6,7 +6,7 @@ says what its pieces are. Agreed between the five bandit kit plans scoped on 202
 | Faction | Kit plan | Prefix |
 |---|---|---|
 | `BF-04` Red-Chalk Reivers | `kits/highlands/PLAN-REIVERS.md` | `rv_` |
-| `BF-05` Salt-Thirsters | its own plan | `st_` |
+| `BF-05` Salt-Thirsters | its own plan (`STHMOD`) | `sth_` |
 | `BF-06` Glass-Eaters | its own plan | `ge_` |
 | `BF-07` Tin-Skulls | its own plan | `ts_` |
 | `BF-11` Xanadui highland band (new) | `kits/xanadu/extra` (`XBMOD`) | `xb_` |
