@@ -71,6 +71,89 @@ Each one fixed in one town stays broken in the rest. That is the entropy the own
 | Trade window (KTrade) | yes | yes | no | no | yes | no |
 | A rules audit test | yes (C, I only) | **yes (full)** | no | no | yes | no |
 
+The table above was read from the code by hand. The one below is the audit's own output.
+
+### 3.1 The one audit's output (step 1, 2026-12-14)
+
+`tests/sim/town_audit.gd` was run on every town through its adapter (`tests/sim/adapters/<town>.gd`, each read-only),
+two sim days each, headless:
+
+```
+& <godot> --headless --path godot --script res://tests/sim/town_audit.gd '--' --town=esper --days=2 --no-desert
+& <godot> --headless --path godot --script res://tests/sim/town_audit.gd '--' --town=longsong --days=2 --no-flora --no-villages --no-shrines
+& <godot> --headless --path godot --script res://tests/sim/town_audit.gd '--' --town=skywatch --days=2
+& <godot> --headless --path godot --script res://tests/sim/town_audit.gd '--' --town=battered_port --days=2 --no-flora --no-crowd
+& <godot> --headless --path godot --script res://tests/sim/town_audit.gd '--' --town=erewhon --days=2 --no-crowd
+& <godot> --headless --path godot --script res://tests/sim/town_audit.gd '--' --town=girder --days=2
+```
+
+FAIL n is the count of findings the runner reports for the rule. MISS means the town cannot be read on that rule: the
+system is missing, which is a finding too.
+
+| Rule | Esper | Longsong | Skywatch | B. Port | Erewhon | Girder |
+|---|---|---|---|---|---|---|
+| P1 pace | PASS | PASS | **FAIL 1** | **FAIL 1** | **FAIL 1** | **FAIL 1** |
+| H1 day fixed | PASS | PASS | PASS | PASS | PASS | PASS |
+| H2 two clocks | PASS | PASS | PASS | PASS | PASS | PASS |
+| C1 teleport | PASS | PASS | PASS | **FAIL 2** | PASS | **FAIL 12928** |
+| C6a stuck walking | PASS | PASS | PASS | **FAIL 20** | PASS | **FAIL 72** |
+| C6b walking share | **FAIL 1** | PASS | PASS | MISS | MISS | **FAIL 1** |
+| C7 work | PASS | PASS | PASS | PASS | PASS | **FAIL 60** |
+| C8 off bed | PASS | PASS | PASS | PASS | PASS | PASS |
+| C8 housed past beds | PASS | PASS | PASS | PASS | **FAIL 1** | **FAIL 1** |
+| C9 meals | PASS | **FAIL 1** | PASS | **FAIL 50** | **FAIL 12** | **FAIL 2288** |
+| C10 seats | PASS | PASS | MISS | MISS | MISS | PASS |
+| C11 stacked | PASS | PASS | MISS | **FAIL 4246** | MISS | **FAIL 108391** |
+| I1 lost | PASS | PASS | PASS | PASS | PASS | PASS |
+| I2 teleport | PASS | **FAIL 84** | **FAIL 649** | **FAIL 2060** | **FAIL 47** | **FAIL 1765** |
+| I3 used remote | PASS | **FAIL 792** | **FAIL 6** | PASS | **FAIL 38** | **FAIL 240** |
+| I4 over containers | PASS | PASS | PASS | PASS | PASS | PASS |
+| I4 no containers | PASS | PASS | PASS | **FAIL 69748** | **FAIL 7774** | **FAIL 11326** |
+| I4 holding assumed | PASS | PASS | PASS | PASS | PASS | PASS |
+| I5 cart over | PASS | PASS | PASS | PASS | PASS | PASS |
+| I5 no mass limit | PASS | PASS | PASS | **FAIL 3131** | **FAIL 204** | **FAIL 6336** |
+| I7 conjured | PASS | PASS | PASS | PASS | PASS | PASS |
+| G1 ungoverned | PASS | PASS | PASS | **FAIL 11** | PASS | **FAIL 1** |
+| S1 no spoilage | PASS | PASS | PASS | MISS | MISS | PASS |
+| M1 money books | PASS | PASS | PASS | **FAIL 1** | **FAIL 1** | **FAIL 1** |
+| T1 trade | PASS | PASS | PASS | **FAIL 1** | **FAIL 1** | **FAIL 1** |
+| **Total (of 25)** | 24 / 1 / 0 | 22 / 3 / 0 | 20 / 3 / 2 | 11 / 11 / 3 | 12 / 9 / 4 | 10 / 15 / 0 |
+
+(Totals are passed / failed / missing.)
+
+**Esper is unchanged.** Its own audit (`tests/esper_sim_audit_test.gd --no-desert --days=2`), run in the same checkout,
+gives 23 passed and 1 failed (C6b, 16.2% of the town's time on the way). The runner gives the same verdict on every rule
+the two share, with the same counts (755 people, 5013 meals, 8101 drinks, 216 purchases, 4 caravan trades). P1 is the
+runner's own rule, and Esper passes it.
+
+**How to read the rest.** Where a town's own audit reads a rule differently from the runner, a different verdict is
+expected:
+- **Longsong.** I2, I3 and I7 are read holder by holder here. The town's own audit checks porter and cart hand-overs at
+  any of a depot's points (I2), tsampa used against meals (I3), and a crew at the works (I7). The runner puts a depot at
+  one point a minute, so its I2 (carts unloading 20-39 m from the depot's point) and I3 (the halls' lamp oil, ink and
+  incense used up hourly) are partly an artefact of that point. They are also partly real: the halls' upkeep goods are
+  used with nobody at the depot. C9: one pilgrim ate once on day 31. Positions are plan (x, z); the rock's heights are
+  dropped.
+- **Skywatch.** P1 is a real finding: 80 m a game minute, not 4.29 (decision 2). The runner's C1 bound comes from the
+  town's own pace, so C1 passes at 103 m a minute. C6a waits 90 minutes, where the town flags 10 minutes standing still.
+  C7 asks for someone at each work place each day, where the town wants 240 minutes of work each. C9 is per day, where
+  the town counts over the whole run. I2 allows 12 m from a single point, where the town allows 12, 25 or 60 m over cart
+  bays and wagons. Most of its 649 are carts and caravans unloading at the caravanserai. Carts and wagons are counted in
+  units, not kg. C10 and C11 are MISS because the town has no KSeats and no stacking check. The town-only rules (C2-C5,
+  C6c, C6d, C12, C13, I6) have no runner rule yet.
+- **Battered Port.** No walk share, seats or spoilage are kept (MISS). Ships' holds have no load limit, and no place
+  has containers. Goods move between stocks without a carrier (hoist cradles, stores to shops), which shows as I2. A
+  cradle sampled once a minute may sit short of its head, so some I2 lines may come from that.
+- **Erewhon.** No walk share, seats, stacking or spoilage (MISS). C8 off bed passes by construction (sleepers are put on
+  their bed). Its 88 unbedded people share beds dealt by modulo. Inputs are used up at the works with nobody there (I3).
+- **Girder.** C8 off bed passes by construction (sleepers are set on their bed); C1 counts those jumps instead. It
+  keeps no per-person meal count, so C9 is read from the household pantries, and drinks equal meals. Porters and
+  convoys have no load limit, and stalls have no containers. Its route failures cannot be read (no route search).
+
+The runner takes two optional fields from an adapter's `person()`: `m_min`, the pace a person moves at now when it is
+faster than a walk (a run, a ride, a cart, a hoist), so the C1 bound is that pace × 1.25 + 3 m; and `dead` /
+`away_day`, which skip the person for C9.
+
 ## 4. The one sim: the best version of each piece becomes the shared one
 
 The shared sim is `krator/sim/town/`, a set of rule modules on plain data, as `PLAN-TOWN.md` already lays down. A town

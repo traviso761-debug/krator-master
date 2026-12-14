@@ -11,7 +11,8 @@ extends SceneTree
 ##
 ## The adapter (RefCounted) answers:
 ##   scene_path(), bind(scene) -> bool (ready), label(), walk_m_min(), step(min), now() -> float, host_checks(off)
-##   people() -> Array, person(rec) -> {id, role, pos: Vector2, act, skip, walking, work_place, meals, drinks}
+##   people() -> Array, person(rec) -> {id, role, pos: Vector2, act, skip, walking, work_place, meals, drinks; optional m_min:
+##   the pace it moves at now when faster than a walk (a run, a ride), dead, away_day}
 ##   stuck_bound(), route_failures(), off_bed(), homeless(), walk_share()     (-1 where it cannot say)
 ##   holders() -> {key: [pos, {good: kg}]} or null, ledger_cols() -> {good: {made, imported, consumed, ...}} or null,
 ##   ledger_report() -> {max_abs_residual, money_residual} or null, holdings() -> {good: kg} or null, spoiled() -> float or -1
@@ -150,7 +151,7 @@ func _run() -> void:
 				far_since[i] = -1
 				continue
 			var d: float = (pv["pos"] as Vector2).distance_to(prev_pos[i] as Vector2)
-			if d > teleport_m:
+			if d > maxf(teleport_m, float(pv.get("m_min", 0.0)) * 1.25 + 3.0):
 				teleports += 1
 				tele_people[i] = true
 				if teleports <= 4:

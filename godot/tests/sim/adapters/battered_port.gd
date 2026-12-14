@@ -1,0 +1,368 @@
+extends RefCounted
+## Bè-tõ-pò's adapter for the one town audit (tests/sim/town_audit.gd; RECONCILE.md step 1). It reads
+## battered_port/bp_sim_layer.gd (a fork of Esper's layer: tiered routes, hoists, carts, ships; stock with no containers,
+## money as floats) the way tests/battered_port_sim_test.gd loads it, and changes nothing in the sim. The scene builds the
+## sim in _ready under --script (no loading screen), so it is there by the runner's tenth frame.
+##   & <godot> --headless --path godot --script res://tests/sim/town_audit.gd '--' --town=battered_port --days=2 --no-flora --no-crowd
+## (--no-flora skips the isle's plants and --no-crowd the figures; neither touches the sim. Do not pass --no-sim.)
+const BpSim := preload("res://battered_port/bp_sim_layer.gd")
+const EPS := 1e-5
+const USE_ACTS := ["EAT", "DRINK", "WORK", "LOAD", "UNLOAD", "CART"]
+
+var scene: Node = null
+var sim: Node = null
+var cits: Array = []
+var _meals := {}
+var _drinks := {}
+var _prev := {}
+var _pre_users: Array = []
+
+
+func scene_path() -> String:
+	return "res://battered_port.tscn"
+
+
+func bind(sc: Node) -> bool:
+	scene = sc
+	sim = sc.get("sim")
+	if sim == null:
+		return false
+	sc.set_process(false)
+	sc.set_physics_process(false)
+	cits = sim.get("citizens")
+	for c: Dictionary in cits:
+		var n: Dictionary = c["needs"]
+		_prev[c["id"]] = [float(n["eat"]), float(n["drink"])]
+		_meals[c["id"]] = 0
+		_drinks[c["id"]] = 0
+	return true
+
+
+func label() -> String:
+	return "Bè-tõ-pò (Battered Port)"
+
+
+## the pace the layer times its walks at (bp_sim_layer.gd WALK_M_MIN, 72 m a game minute), not KGamePace's
+func walk_m_min() -> float:
+	return BpSim.WALK_M_MIN
+
+
+func now() -> float:
+	return float(sim.get("clock_min"))
+
+
+## a meal or a drink is the need met (_complete sets eat or drink to 1.0), counted each minute as Esper's audit does. The
+## layer's needs are lazy (decayed only when a task is chosen or done), so a stored value only ever rises at a meal or a
+## drink. Those using goods at the start of the minute are kept for users() (an eater whose meal ends this minute is on
+## her way somewhere else by its end)
+func step(m: float) -> void:
+	var t0 := now()
+	_pre_users = []
+	for c: Dictionary in cits:
+		if str(c["act"]) in USE_ACTS and t0 >= float(c["t1"]):
+			_pre_users.append(_pos(c))
+	sim.call("step_minutes", m)
+	for c: Dictionary in cits:
+		var n: Dictionary = c["needs"]
+		var pv: Array = _prev[c["id"]]
+		if float(n["eat"]) > float(pv[0]) + 0.2:
+			_meals[c["id"]] = int(_meals[c["id"]]) + 1
+		if float(n["drink"]) > float(pv[1]) + 0.2:
+			_drinks[c["id"]] = int(_drinks[c["id"]]) + 1
+		_prev[c["id"]] = [float(n["eat"]), float(n["drink"])]
+
+
+## the text of one function in a script's source ("" when it has none)
+func _body(src: String, fname: String) -> String:
+	var i := src.find("func %s(" % fname)
+	if i < 0:
+		return ""
+	var j := src.find("\nfunc ", i + 5)
+	return src.substr(i) if j < 0 else src.substr(i, j - i)
+
+
+## H1: the host ticks the sim with the sky's day (battered_port.gd keeps esper.gd's _process unless it writes its own) and
+## the layer's tick_frame steps the people's minutes up to it; H2: the economy is stepped inside the people's slice
+func host_checks(off: Callable) -> void:
+	var host := FileAccess.get_file_as_string("res://battered_port.gd")
+	var proc := _body(host, "_process")
+	if proc == "":
+		proc = _body(FileAccess.get_file_as_string("res://esper.gd"), "_process")
+	if proc.find("tick_frame(") < 0:
+		off.call("H1 day fixed", "battered_port.gd (or esper.gd's _process) does not tick the sim with the sky's day")
+	var ss := FileAccess.get_file_as_string("res://battered_port/bp_sim_layer.gd")
+	if _body(ss, "tick_frame").find("step_minutes(") < 0:
+		off.call("H1 day fixed", "bp_sim_layer.gd's tick_frame does not step the people's minutes to the sky's clock")
+	if _body(ss, "_slice").find("_produce_hour()") < 0 or _body(ss, "step_minutes").find("_slice(") < 0:
+		off.call("H2 two clocks", "the economy is not stepped by the people's minute")
+
+
+func people() -> Array:
+	return cits
+
+
+func _pos(c: Dictionary) -> Vector2:
+	return (sim.call("citizen_pos", c) as Dictionary)["pos"]
+
+
+## the pace it moves at now: its own (a run under the bell is RUN_M_MIN), or a hoist's cradle ridden in the last minute
+## (a segment of the walk lasting a minute or more at more than the walking pace can only be a ride; a segment of no
+## length in time is not counted, so a real jump still shows)
+func _pace(c: Dictionary) -> float:
+	var sp: float = float(c.get("speed", BpSim.WALK_M_MIN))
+	var t := now()
+	var ts: PackedFloat32Array = c["ts"]
+	var path: Array = c["path"]
+	if ts.size() < 2 or path.size() != ts.size() or t - 1.0 > float(c["t1"]):
+		return sp
+	for k: int in range(1, ts.size()):
+		if float(ts[k]) < t - 1.0 or float(ts[k - 1]) > t:
+			continue
+		var dt: float = float(ts[k]) - float(ts[k - 1])
+		if dt >= 1.0:
+			sp = maxf(sp, (path[k - 1] as Vector2).distance_to(path[k] as Vector2) / dt)
+	return sp
+
+
+func person(c: Dictionary) -> Dictionary:
+	var t := now()
+	var act := str(c["act"])
+	var dead: bool = bool(c.get("dead", false))
+	var wp := ""
+	if str(c["work"]) != "" and t >= float(c["t1"]):
+		# a rigger's loads (LOAD, UNLOAD at the berth or the store) and a carter's trips are work for its post
+		if act == "WORK" and str(c["place"]) == str(c["work"]):
+			wp = str(c["work"])
+		elif act in ["LOAD", "UNLOAD", "CART"]:
+			wp = str(c["work"])
+	return {"id": str(c["id"]), "role": str(c["role"]), "pos": _pos(c), "act": "%s at %s" % [act, c["place"]],
+		"skip": dead or act == "DEAD" or bool(c.get("in_party", false)),
+		"walking": t < float(c["t1"]) and act != "CART", "m_min": _pace(c),
+		"work_place": wp, "meals": int(_meals[c["id"]]), "drinks": int(_drinks[c["id"]]), "dead": dead}
+
+
+## C6a's bound: the longest commute the plan makes (home to post, on the layer's own routes: the stair at STAIR_SLOW, a
+## hoist its ride and a wait of three cradles), and a margin. find_route only fills the layer's route caches; a failure it
+## counts is counted before the runner takes route_failures' baseline
+func stuck_bound() -> float:
+	var b := 90.0
+	var places: Dictionary = sim.get("places")
+	var seen := {}
+	for c: Dictionary in cits:
+		var w := str(c["work"])
+		if w == "" or not places.has(w) or not places.has(str(c["home"])):
+			continue
+		var key := str(c["home"]) + ">" + w
+		if seen.has(key):
+			continue
+		seen[key] = true
+		var hp: Dictionary = places[str(c["home"])]
+		var wpl: Dictionary = places[w]
+		var r: Dictionary = sim.call("find_route", hp["door"], wpl["door"], str(hp["tier"]), str(wpl["tier"]), float(hp.get("y", NAN)), float(wpl.get("y", NAN)))
+		if not bool(r["ok"]):
+			continue
+		var pts: Array = r["pts"]
+		var kinds: Array = r["kinds"]
+		var mins := 0.0
+		for i: int in range(1, pts.size()):
+			var kind: String = str(kinds[i]) if i < kinds.size() else "walk"
+			if kind.begins_with("hoist:"):
+				mins += BpSim.HOIST_RIDE + 3.0 * BpSim.HOIST_CYCLE
+			else:
+				mins += (pts[i - 1] as Vector2).distance_to(pts[i] as Vector2) / (BpSim.WALK_M_MIN * (BpSim.STAIR_SLOW if kind == "stair" else 1.0))
+		b = maxf(b, mins + 15.0)
+	return b
+
+
+func route_failures() -> int:
+	return int((sim.get("metrics") as Dictionary).get("route_failures", 0))
+
+
+## the layer's own count: sleepers arrived home whose spot is more than 0.5 m off their bed
+func off_bed() -> int:
+	return int(sim.call("off_bed_sleepers"))
+
+
+## the layer's own count: residents past a house's beds (their bed is the door)
+func homeless() -> int:
+	return int((sim.get("metrics") as Dictionary).get("homeless", 0))
+
+
+## the layer keeps no count of time on the way (no walk_share): MISS
+func walk_share() -> float:
+	return -1.0
+
+
+## every holder's goods: a place's stock at its door, a pantry at its home's door, a porter's load where it is, a ship's
+## hold at its berth's quay edge (where the porters take and set down), a hoist's cradle where it is in the shaft, a cart
+## where it stands
+func holders() -> Variant:
+	var out := {}
+	var places: Dictionary = sim.get("places")
+	for id: String in places:
+		var p: Dictionary = places[id]
+		var st: Dictionary = p["stock"]
+		if not st.is_empty():
+			out["place:" + id] = [p["door"], st.duplicate()]
+	for hh: Dictionary in (sim.get("households") as Array):
+		var home: Dictionary = places[str(hh["home"])]
+		out["pantry:" + str(hh["id"])] = [home["door"], (hh["pantry"] as Dictionary).duplicate()]
+	for c: Dictionary in cits:
+		var ld: Dictionary = c.get("load", {})
+		if not ld.is_empty():
+			out["cit:" + str(c["id"])] = [_pos(c), ld.duplicate()]
+	for sh: Dictionary in (sim.get("ships") as Array):
+		if str(sh["state"]) == "here":
+			var at: Vector2 = Vector2.ZERO
+			if places.has(str(sh.get("pplace", ""))):
+				at = (places[str(sh["pplace"])] as Dictionary)["door"]
+			out["ship:" + str(sh["id"])] = [at, (sh["cargo"] as Dictionary).duplicate()]
+	var t := now()
+	for h: Dictionary in (sim.get("hoists") as Array):
+		var bot: Vector2 = h["bottom"]
+		var top: Vector2 = h["top"]
+		for f: Dictionary in (h["flight"] as Array):
+			var k: float = clampf((t - float(f["t0"])) / BpSim.HOIST_RIDE, 0.0, 1.0)
+			var tag := "hoist:%d:%.2f" % [int(h["i"]), float(f["t0"])]
+			if not (f["up"] as Dictionary).is_empty():
+				out[tag + ":up"] = [bot.lerp(top, k), (f["up"] as Dictionary).duplicate()]
+			if not (f["down"] as Dictionary).is_empty():
+				out[tag + ":down"] = [top.lerp(bot, k), (f["down"] as Dictionary).duplicate()]
+	for ct: Dictionary in (sim.get("carts") as Array):
+		if not (ct["load"] as Dictionary).is_empty():
+			out["cart:" + str(ct["i"])] = [(sim.call("cart_pose", ct, t) as Dictionary)["pos"], (ct["load"] as Dictionary).duplicate()]
+	return out
+
+
+func ledger_cols() -> Variant:
+	var out := {}
+	var L: Dictionary = sim.get("ledger")
+	for g: String in L:
+		out[g] = (L[g] as Dictionary).duplicate()
+	return out
+
+
+## {max_abs_residual, money_residual} as Esper's (the fork kept its shape)
+func ledger_report() -> Variant:
+	return sim.call("get_ledger_report")
+
+
+func holdings() -> Variant:
+	return sim.call("_holdings")
+
+
+## the ledger has a spoiled column, but nothing in bp_sim_layer.gd books it: no spoilage system, MISS
+func spoiled() -> float:
+	return -1.0
+
+
+## the places holding goods: none has containers (no cap_kg, no cap_m3: stock is unbounded), so each is "no containers"
+func stores() -> Variant:
+	var out: Array = []
+	var places: Dictionary = sim.get("places")
+	for id: String in places:
+		var p: Dictionary = places[id]
+		var kg := 0.0
+		for g: String in (p["stock"] as Dictionary):
+			kg += maxf(0.0, float((p["stock"] as Dictionary)[g]))
+		if kg <= EPS:
+			continue
+		var nm: String = str(p.get("key", "")) if str(p.get("key", "")) != "" else str(p["kind"])
+		if not p.has("cap_kg"):
+			out.append({"id": "%s (%s)" % [id, nm], "kg": kg, "m3": 0.0, "cap_kg": -1.0, "cap_m3": -1.0})
+		else:
+			out.append({"id": id, "kg": kg, "m3": 0.0, "cap_kg": float(p["cap_kg"]), "cap_m3": float(p.get("cap_m3", -1.0))})
+	return out
+
+
+## the carriers: a porter's load (bounded by its KInventory's carry cap, kept by the layer in _invs), a hoist's cradle
+## (HOIST_GOODS each way), a cart (CART_CAP), a ship's hold (no limit anywhere in the layer: cap -1)
+func carriers() -> Variant:
+	var out: Array = []
+	var invs: Dictionary = sim.get("_invs")
+	for c: Dictionary in cits:
+		var ld: Dictionary = c.get("load", {})
+		if ld.is_empty():
+			continue
+		var kg := 0.0
+		for g: String in ld:
+			kg += float(ld[g])
+		var cap := -1.0
+		if invs.has(int(c["idx"])):
+			cap = float((invs[int(c["idx"])] as RefCounted).call("cap_kg"))
+		out.append({"id": "%s (%s)" % [c["id"], c["role"]], "kg": kg, "cap_kg": cap})
+	for h: Dictionary in (sim.get("hoists") as Array):
+		for f: Dictionary in (h["flight"] as Array):
+			for dir: String in ["up", "down"]:
+				var kg2 := 0.0
+				for g2: String in (f[dir] as Dictionary):
+					kg2 += float((f[dir] as Dictionary)[g2])
+				if kg2 > EPS:
+					out.append({"id": "hoist %s cradle %s" % [h["id"], dir], "kg": kg2, "cap_kg": BpSim.HOIST_GOODS})
+	for ct: Dictionary in (sim.get("carts") as Array):
+		var kg3 := 0.0
+		for g3: String in (ct["load"] as Dictionary):
+			kg3 += float((ct["load"] as Dictionary)[g3])
+		out.append({"id": "cart %d" % int(ct["i"]), "kg": kg3, "cap_kg": BpSim.CART_CAP})
+	for sh: Dictionary in (sim.get("ships") as Array):
+		if str(sh["state"]) == "gone":
+			continue
+		var kg4 := 0.0
+		for g4: String in (sh["cargo"] as Dictionary):
+			kg4 += float((sh["cargo"] as Dictionary)[g4])
+		out.append({"id": "ship %s (%s)" % [sh["id"], sh["vessel"]], "kg": kg4, "cap_kg": -1.0})
+	return out
+
+
+## no container specs at all (the stores are reported as having none, I4 no containers), so nothing is held by a share
+func assumed() -> Array:
+	return []
+
+
+## the layer seats nobody (no seat_report): MISS
+func seat_audit() -> Variant:
+	return null
+
+
+func stacked() -> int:
+	return int(sim.call("stacked_pairs"))
+
+
+## those eating, drinking, working, loading or carting now, and those who were at it at the start of the last minute
+func users() -> Array:
+	var out: Array = _pre_users.duplicate()
+	var t := now()
+	for c: Dictionary in cits:
+		if str(c["act"]) in USE_ACTS and t >= float(c["t1"]):
+			out.append(_pos(c))
+	return out
+
+
+func worked_places() -> Array:
+	var out: Array = []
+	var places: Dictionary = sim.get("places")
+	for id: String in places:
+		var p: Dictionary = places[id]
+		if int(p["posts"]) > 0 and not (p["workers"] as Array).is_empty() and not bool(p.get("burnt", false)):
+			out.append(id)
+	return out
+
+
+## the money is floats on the treasury, purses, tills and ships (no krator/items/kmoney.gd): M1 FAIL
+func kmoney() -> Variant:
+	return null
+
+
+## no shop_record and no KTrade window: T1 FAIL
+func trade_once() -> Variant:
+	return null
+
+
+func extra_report() -> void:
+	var mt: Dictionary = sim.get("metrics")
+	print("  people: %d citizens, %d households, %d meals, %d drinks, %d purchases, %d doles, %d hungry, %d homeless" % [cits.size(),
+		(sim.get("households") as Array).size(), int(mt.get("meals", 0)), int(mt.get("drinks", 0)), int(mt.get("purchases", 0)),
+		int(mt.get("doles", 0)), int(mt.get("hungry", 0)), int(mt.get("homeless", 0))])
+	print("  goods: %d ships in, %d out, %d porter trips, %d hoist runs (%.0f up, %.0f down), %d cart trips, %.0f made" % [
+		int(mt.get("caravan_arrivals", 0)), int(mt.get("caravan_departures", 0)), int(mt.get("porter_trips", 0)), int(mt.get("hoist_runs", 0)),
+		float(mt.get("hoist_goods_up", 0.0)), float(mt.get("hoist_goods_down", 0.0)), int(mt.get("cart_trips", 0)), float(mt.get("produced", 0.0))])
