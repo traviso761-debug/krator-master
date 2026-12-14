@@ -131,5 +131,5 @@ in `ASBUILT_NIGHTLY`). Where it differs from sections 3 to 5:
 - **Materials**: a third pack, `kits/highlands/lake-pirates/materials.json` (bronze, tar, rope, oilskin, soda); nets and
   water are colours. Still owed: the dry-stone set (basalt rubble stands in, as BF-04 notes).
 - **Beds** are bothies (4) and soda houses (6), the vault a room under the oar-hall, the cove's houses fenced lots.
-- Skiff posts are records (`LPCOVE.posts`: the `lake_reavers` row's band census at each map site); not drawn yet.
+- Skiff posts: drawn (2026-12-14, `LPCOVE.post`, defs `lr_post` / `bw_post`, the sheet's row "Lake pirates - the skiff posts"): the row's band camped by `KCAMP.outlawCamp` behind a shingle spit, out of sight of a barge lane 160 m out, with old lake terraces stepping up behind; two lookouts on the ground the core sited them on; the skiff berthed at the water before the camp; the cache's goods in their own containers. The spit and terraces are the post's own frame until the open world's ground (`WORLD.H`) sites it at the map pin. `tests/test-hl-lp-posts.js`; `verify.py` asserts `lake-posts`. A Reaver post is a steersman's felt tent, five Free Clan felt tents, the cache, a lye-boat on the shingle and a ward-post on its skerry.
 - The shattered cove is drawn burned (roofs off, charred beams, burned boats) and watched by `core/ruins`.

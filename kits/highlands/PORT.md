@@ -50,7 +50,7 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `targets/frontier/94f-hlfr-furnish.js` | 3.6 | [draw] | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | furnishes the homesteads' rooms (88r HLF_JOBS) through KratorInteriors and the catalog batch |
 | `targets/halls/89z-rows.js` | 3.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the halls page's rows (SHEET): a row a guild, the Frikompanier, the Roketstad kontor's bourse |
 | `targets/lake-pirates/88y-lp-matlib.js` | 2.3 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | binds the highlands, northbasin and lakepirates packs onto MAT (as the frontier page's 88y) |
-| `targets/lake-pirates/89z-rows.js` | 3.1 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the lake pirates page's rows (SHEET): the Reaver frames, the Bargewreckers masked and unmasked, the pieces, the coves by stage |
+| `targets/lake-pirates/89z-rows.js` | 3.5 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the lake pirates page's rows (SHEET): the Reaver frames, the Bargewreckers masked and unmasked, the pieces, the coves by stage |
 | `targets/lake-pirates/91t-lp-tags.js` | 2.9 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the page's REG as core/tags records (as the frontier page's 91t) |
 | `targets/lake-pirates/94f-lp-furnish.js` | 3.6 | [draw] | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | furnishes the lake pirates' houses' rooms (88r-hl-fr HLF_JOBS) through KratorInteriors |
 | `targets/sheet/88y-hlsheet-matlib.js` | 3.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |

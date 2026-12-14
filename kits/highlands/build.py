@@ -120,7 +120,7 @@ if '--lake-pirates' in sys.argv:
     CAMP = os.path.join(ROOT, 'core', 'camp')
     paths['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
     paths['11-modhouse-seed.js'] = os.path.join(ROOT, 'core', 'modhouse', 'host', '11-modhouse-seed.js')
-    paths.update({'12c0-camp-cultures.js': os.path.join(CAMP, '10-camp-cultures.js'), '12c1-camp-census.js': os.path.join(CAMP, '20-camp-census.js'),
+    paths.update({'12b9-core-space.js': os.path.join(ROOT, 'core', 'space', '20-core-space.js'), '12c0-camp-cultures.js': os.path.join(CAMP, '10-camp-cultures.js'), '12c1-camp-census.js': os.path.join(CAMP, '20-camp-census.js'), '12c1p-camp-pitch.js': os.path.join(CAMP, '30-camp-pitch.js'),
                   '12c2-camp-outlaw.js': os.path.join(CAMP, '50-camp-outlaw.js'), '12c3-camp-outlaw-hq.js': os.path.join(CAMP, '52-camp-outlaw-hq.js'),
                   '12c4-camp-pirate-cove.js': os.path.join(CAMP, '53-camp-pirate-cove.js'), '12c5-camp-lake-pirates.js': os.path.join(CAMP, 'pirates', '54-camp-lake-pirates.js')})
     paths['88o7-core-ruins.js'] = os.path.join(ROOT, 'core', 'ruins', '20-core-ruins.js')

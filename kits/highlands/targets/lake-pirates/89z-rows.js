@@ -34,4 +34,7 @@ const SHEET = {
     keys: ['established', 'foothold', 'surge', 'shattered'].map(function (s, v) { return { key: 'lr_cove', o: { stage: s, v: v }, label: s }; }) });
   SHEET.rows.push({ family: 'Bargewreckers - the hamlet on Jimjam Lake, by stage',
     keys: ['established', 'unmasked', 'surge', 'shattered'].map(function (s, v) { return { key: 'bw_cove', o: { stage: s, v: v }, label: s === 'established' ? 'established (masked)' : s }; }) });
+  SHEET.rows.push({ family: 'Lake pirates - the skiff posts',
+    keys: [{ key: 'lr_post', o: { v: 0 }, label: 'Reavers, the Lifeline narrows' }, { key: 'lr_post', o: { v: 1 }, label: 'Reavers, off the delta' },
+           { key: 'bw_post', o: { v: 0 }, label: 'Bargewreckers, below Broadknuckle' }, { key: 'bw_post', o: { v: 1 }, label: 'Bargewreckers, the west reeds' }] });
 })();

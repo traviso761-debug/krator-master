@@ -139,8 +139,52 @@ const LPPIECE=(function(){
     for(const g of(o.goods||[]).map(q=>q.good)){const n=need(o.goods,g);if(!n||!CONTAINERS[g])continue;const C=CONTAINERS[g];lay(out,g,n,-3.5,z0,7,2);
      R.containers.push({good:g,cap_kg:C.cap_kg,cap_m3:C.cap_m3,n});z0+=((C.dia||C.d)+.08)*Math.ceil(n/14)*2.1+.2;}}},
   bw_armsloft:{name:'The arms loft: boarding axes, grapnels and crossbows',w:4,d:3,draw(o,out){LP.HID.bw_armsloft({x:0,z:0,ry:0},null,out);}},
-  bw_netloft:{name:'A net loft',w:4,d:3,draw(o,out){LP.HID.bw_netloft({x:0,z:0,ry:0},null,out);}}
+  bw_netloft:{name:'A net loft',w:4,d:3,draw(o,out){LP.HID.bw_netloft({x:0,z:0,ry:0},null,out);}},
+
+  /* ---- the skiff posts (LPCOVE.post on core/camp's KCAMP.outlawCamp): a band of 8-16 behind a shingle spit */
+  lr_posttent:{name:'The post-steersman\'s tent: a Free Clan felt tent, ward-discs strung over its plank door',w:5.6,d:5.6,
+   draw(o,out){felt(out,o,5.2,1.7,true);}},
+  lr_felttent:{name:'A Free Clan felt tent: felt over a lattice, a plank door, a crown ring for the smoke',w:3.6,d:3.6,
+   draw(o,out){felt(out,o,3.4,1.5,false);}},
+  lr_postcache:{name:'The post\'s cache: water, grain and tar under an oilskin, in their own casks and sacks',w:3,d:3,
+   draw(o,out,R){cache(o,out,R,'#8c8670');}},
+  lr_skiffberth:{name:'The post\'s skiff: a lye-boat drawn up on the shingle by its mooring post',w:6,d:18,afloat:true,
+   draw(o,out,R){water(out,8,20,0,1);const hull=(o.hulls||[])[0];
+    for(const z of[-8,8])out.push(P.cyl('poplar',-3.2,0,z,.3,1.6,0),P.box('rope',-2.2,1.2,z*.9,2,.05,.05,0));
+    if(hull)out.push(...LP.boat(hull.kind,{x:0,y:WL,z:0,ry:PI/2},{burned:o.burned}));R.hulls=hull?[hull.id]:[];}},
+  lr_postlook:{name:'A spit lookout: a dry-stone seat on the shingle, an oilskin screen toward the lake',w:3,d:3,
+   draw(o,out){out.push(dry(0,0,0,2.2,.7,1.6),P.cyl('poplar',-.9,0,.7,.14,2.2,0),P.cyl('poplar',.9,0,.7,.14,2.2,0),
+    P.box('oilskin',0,.7,.72,1.9,1.2,.04,0,{c:'#9a947c'}));}},
+  bw_posthut:{name:'The post-holder\'s reed hut: a fisher\'s hut to the shore, a net rack before its woven door',w:5,d:6,
+   draw(o,out){reedhut(out,o,4.4,5.2,2.8);for(const x of[-1.8,1.8])out.push(P.cyl('poplar',x,0,3.6,.12,1.8,0));
+    out.push(P.box('net',0,.3,3.6,3.4,1.4,.04,0,{c:'#a8a08a'}));}},
+  bw_reedhut:{name:'A reed hut: a reed-cutter\'s A-frame, wattle gables, a woven reed door',w:3.6,d:4,
+   draw(o,out){reedhut(out,o,3.2,3.6,2.3);}},
+  bw_postcache:{name:'The post\'s cache: water, grain and salt fish under bundled reed, in their own casks, sacks and tubs',w:3,d:3,
+   draw(o,out,R){cache(o,out,R,'#b8a070');}},
+  bw_postlook:{name:'A fowler\'s blind on the spit: a reed screen on poles, a stool behind it',w:3,d:3,
+   draw(o,out){for(const x of[-1.1,1.1])out.push(P.cyl('poplar',x,0,.6,.12,1.8,0));
+    out.push(P.box('reed',0,0,.6,2.4,1.5,.12,0,{c:'#b8a070'}),P.box('hl:wood',0,0,-.4,.5,.45,.5,0,{c:'#6a5038'}));}}
  };
+ /* a felt tent: a felt drum on a lattice, a felt dome, a crown ring; a plank door in a frame (painted, shut: no void) */
+ function felt(out,o,dia,wall,chief){const r=dia/2;
+  out.push(P.cyl('felt',0,0,0,dia,wall,0,{c:o.burned?CHAR:'#f0e8d6'}));
+  if(!o.burned)out.push(P.dome('felt',0,wall,0,dia+.1,dia*.3,{c:'#e4dcc8'}),P.cyl('hl:wood',0,wall+dia*.3-.06,0,.7,.12,0,{c:'#6a5038'}));
+  out.push(P.box('hl:wood',0,0,r-.02,.9,1.5,.1,0,{c:'#8a5a3a'}),P.box('hl:wood',0,1.5,r,1.1,.12,.14,0,{c:'#5a4632'}));
+  for(const s of[-1,1])out.push(P.box('hl:wood',s*.5,0,r,.1,1.5,.14,0,{c:'#5a4632'}));
+  out.push(P.cyl('rope',0,wall*.55,0,dia+.04,.08,0,{c:'#8a7a5a'}));   /* the girth band */
+  if(chief)for(let i=0;i<5;i++)out.push(P.cyl('bronze',-.6+i*.3,1.75,r+.1,.18,.025,0,{rx:PI/2}));}
+ /* an A-frame reed hut: two reed slopes, wattle gables, a woven reed door in the front gable (shut: no void) */
+ function reedhut(out,o,w,d,h){const half=w/2,ang=Math.atan2(h,half),len=Math.hypot(h,half);
+  if(!o.burned)for(const s of[-1,1])out.push(P.box('reed',s*half/2,h/2,0,d+.3,.22,len+.2,PI/2,{rx:s*ang,c:'#ecdcae'}));   /* a slope: its length across x, tilted down outward */
+  for(const s of[-1,1])out.push(P.hip('wattle',0,0,s*(d/2-.05),w-.2,h-.1,.1,0,{c:o.burned?CHAR:'#8a7a58'}));
+  out.push(P.box('reed',0,0,d/2+.02,.9,1.5,.1,0,{c:'#9a8458'}),P.box('poplar',0,1.5,d/2+.04,1.1,.1,.1,0));}
+ /* a cache: the goods in their own containers (as many as the kilograms fill), a cover over them */
+ function cache(o,out,R,c){R.containers=[];let x0=-1.1,z0=-1.0;
+  for(const g of(o.goods||[]).map(q=>q.good)){const n=need(o.goods,g);if(!n||!CONTAINERS[g])continue;const C=CONTAINERS[g];
+   lay(out,g,n,x0,z0,3,2);R.containers.push({good:g,cap_kg:C.cap_kg,cap_m3:C.cap_m3,n});z0+=((C.dia||C.d)+.08)*Math.ceil(n/6)*2.1+.1;}
+  if(!o.burned)out.push(P.hip('oilskin',0,1.9,-.1,2.9,.5,2.9,0,{c}));
+  for(const [x,z] of[[-1.4,-1.4],[1.4,-1.4],[-1.4,1.3],[1.4,1.3]])out.push(P.cyl('poplar',x,0,z,.1,1.9,0));}
  function pen(out,bars){for(let i=0;i<12;i++){const a=i*2*PI/12;out.push(P.box('wattle',Math.cos(a)*3,0,Math.sin(a)*3,1.6,1.3,.1,-a+PI/2));}
   for(const [x,z] of[[-1,-1],[1,-1],[-1,1],[1,1]])out.push(P.cyl('poplar',x+2,0,z-2.4,.18,3.2,0));
   out.push(P.box('hl:wood',2,2.0,-2.4,2.6,.1,2.6,0,{c:'#6a5038'}),P.box('hl:wood',2,2.1,-2.4,2.4,1.6,2.4,0,{c:'#6a5038'}),P.hip('reed',2,3.7,-2.4,3,.9,3,0),

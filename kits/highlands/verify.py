@@ -68,12 +68,12 @@ FRONTIER_JS = r"""() => {
   return R;
 }"""
 
-LAKE_VIEWS = 'Overview|Lake Reavers - oar-halls|Bargewreckers - unmasked (the same houses found out)|Lake Reavers - the cove at Lake Serai, by stage|Bargewreckers - the hamlet on Jimjam Lake, by stage'
+LAKE_VIEWS = 'Overview|Lake Reavers - oar-halls|Bargewreckers - unmasked (the same houses found out)|Lake Reavers - the cove at Lake Serai, by stage|Bargewreckers - the hamlet on Jimjam Lake, by stage|Lake pirates - the skiff posts'
 LAKE_JS = r"""() => {
   const R = [];
-  /* 1. the six lake-pirate defs, tagged */
+  /* 1. the eight lake-pirate defs, tagged */
   const keys = Object.keys(VERN.defs).filter(k => /^(lr|bw)_/.test(k)).sort();
-  R.push({ name: 'lake-defs', ok: keys.join(' ') === 'bw_cove bw_house bw_piece lr_cove lr_house lr_piece', detail: keys.join(' ') });
+  R.push({ name: 'lake-defs', ok: keys.join(' ') === 'bw_cove bw_house bw_piece bw_post lr_cove lr_house lr_piece lr_post', detail: keys.join(' ') });
   /* 2. every house drawn is a valid record with its layer seated; every Reaver frame, both masks */
   const bad = [], frames = {}, masks = {};
   let unseated = 0;
@@ -95,6 +95,10 @@ LAKE_JS = r"""() => {
   const cv = LP_COVES.map(C => C.fac + ' ' + C.stage), cbad = LP_COVES.filter(C => C.cove.rec.error || C.faults.length);
   R.push({ name: 'lake-coves', ok: LP_COVES.length === 8 && cbad.length === 0,
     detail: LP_COVES.length + ' coves (' + cv.join(', ') + ')' + (cbad.length ? '; ' + cbad.map(C => C.fac + ' ' + C.stage + ': ' + (C.cove.rec.error || C.faults.slice(0, 2).join('; '))).join(' | ') : '') });
+  /* 4b. the four skiff posts: each a band of its row camped by KCAMP.outlawCamp out of sight of the lane, drawn clean */
+  const pbad = LP_POSTS.filter(Q => Q.faults.length), pbig = LP_POSTS.filter(Q => !Q.post.lot || Q.post.lot.x1 - Q.post.lot.x0 > VERN.defs[Q.key].w + .01 || Q.post.lot.z1 - Q.post.lot.z0 > VERN.defs[Q.key].d + .01);
+  R.push({ name: 'lake-posts', ok: LP_POSTS.length === 4 && pbad.length === 0 && pbig.length === 0,
+    detail: LP_POSTS.map(Q => Q.post.id + ' ' + (Q.post.census ? Q.post.census.people.length : 0) + ' souls, ' + Q.post.items.length + ' pieces').join(', ') + (pbad.length ? '; ' + pbad.map(Q => Q.post.id + ': ' + Q.faults.slice(0, 2).join('; ')).join(' | ') : '') + (pbig.length ? '; larger than the def: ' + pbig.length : '') });
   /* 5. the families bound from the library: the north basin's and the lake pirates' own */
   const fams = ['basalt', 'turf', 'reed', 'poplar', 'wattle', 'felt', 'salvage', 'bronze', 'tar', 'rope', 'oilskin', 'soda'];
   const unbound = KMAT.mode === 'lib' ? fams.filter(f => { const m = MAT[HLF_MAT[f]]; return !m || !m.userData || !m.userData.lib; }) : [];
@@ -106,7 +110,7 @@ LAKE_JS = r"""() => {
     if (Math.abs(a.x - b.x) < (da.w + db.w) * .5 - .05 && Math.abs(a.z - b.z) < (da.d + db.d) * .5 - .05) ov.push(a.key + '<>' + b.key);
   }
   const big = LP_PLACED.filter(P => P.kind === 'house' && !P.cove).filter(P => { const d = VERN.defs[P.fac + '_house'], L = P.plan.lot; return L.x1 - L.x0 > d.w + .01 || L.z1 - L.z0 > d.d + .01; });
-  const bigP = LP_PLACED.filter(P => P.kind === 'piece' && !P.cove).filter(P => P.piece.w > VERN.defs.lr_piece.w + .01 || P.piece.d > VERN.defs.lr_piece.d + .01);
+  const bigP = LP_PLACED.filter(P => P.kind === 'piece' && !P.cove && !P.post).filter(P => P.piece.w > VERN.defs.lr_piece.w + .01 || P.piece.d > VERN.defs.lr_piece.d + .01);
   const bigC = LP_COVES.filter(C => C.cove.lot.x1 - C.cove.lot.x0 > VERN.defs[C.key].w + .01 || C.cove.lot.z1 - C.cove.lot.z0 > VERN.defs[C.key].d + .01);
   R.push({ name: 'lake-zero-overlaps', ok: ov.length === 0 && big.length === 0 && bigP.length === 0 && bigC.length === 0,
     detail: 'overlaps=' + ov.length + ', larger than the def: houses ' + big.length + ', pieces ' + bigP.map(P => P.key + ' ' + P.piece.w + 'x' + P.piece.d).join(' ') + ', coves ' + bigC.length });
