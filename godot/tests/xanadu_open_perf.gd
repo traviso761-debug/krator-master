@@ -310,7 +310,10 @@ func _ablate_start() -> void:
 	var keys: Array = ["sdfgi", "vol_fog", "ssr", "ssao", "ssil", "glow", "msaa", "sun_shadow", "sky_process", "root_process", "everything", "skip:super", "skip:rebase", "skip:region", "skip:air", "skip:water", "skip:town", "skip:strongbow", "skip:gate", "ground:1", "ground:2", "ground:4", "ground:8", "ground:16", "ground:31"]
 	# --ablate=ground: the ground's GPU cost taken apart (2026-12-14): its five blocks switched off by the uniform and
 	# compiled out, the shader cut to its base texture, the ground casting no shadow
-	if abl_ground:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--ablate-keys="):
+			keys = Array(a.substr(14).split(",", false))   # (with --ablate=ground) the steps named, e.g. gshader:const24,msaa
+	if abl_ground and keys.size() > 20:
 		keys = ["msaa", "msaa2", "gshader:const1", "gshader:const2", "gshader:const4", "gshader:const8", "gshader:const16", "gshader:const31", "gshader:base", "gshader:noshadow"]
 	for k: String in keys:
 		abl.append([k, k])
@@ -424,6 +427,10 @@ func _ground_variant(kind: String, active: bool) -> void:
 			var sh := Shader.new()
 			sh.code = _gs_orig.code.replace("uniform int perf_off = 0;", "const int perf_off = %d;" % int(want.substr(5)))
 			gm.shader = sh
+		_ when want.begins_with("file="):
+			var sh3 := Shader.new()   # another build of the ground's shader read from a file (an A/B: gshader:file=C:/.../x.gdshader)
+			sh3.code = FileAccess.get_file_as_string(want.substr(5))
+			gm.shader = sh3
 		"base":
 			var sh2 := Shader.new()
 			sh2.code = GS_BASE
