@@ -93,7 +93,15 @@ assembly hall, the Debate Court and the archives, meal arks at the wheel, the Va
 store the porters keep stocked from the kitchens (`HAULS`); a monastic eats in the hall he is at, else the one his day next
 takes him to (`_day_hall`), a porter at the kitchens where he loads. Audit 23 of 25: walking 15.5% (monk 13, novice 18,
 operative 22, servant 25, warden 15), C9 down to 15 (pilgrims on a kora day, one servant). A wardens' mess at the barracks
-made it worse (20%, meals short) and was dropped. Left: the lay eat only at the tea house. Still to move: Skywatch (`WALK_M_PER_MIN` 80), Battered Port and Erewhon (72, through esper.gd's layer), Girder (3.3 on a 48-minute day).
+made it worse (20%, meals short) and was dropped. The lay then got stalls of their own (e6413c3b0): the works stall, the
+hostel stall and the fields' arks, picked as the nearest **by the walk graph** (`_walk_len`, AStar path length), never the
+crow (from the workshops the orchard was 0.6 m nearer as the crow flies and 100 m farther on foot: 29 artisans walked all
+evening and ate once). The lay's evening TEA holds like a meal walk; a pilgrim ending the kora walks the ring the shorter
+way to the way in nearest its goal (`kora_exit`), not over the rock, and that ring walk counts as walking in sim and audit.
+Raising one store's haul level drains the porters from every other store (the refectory at 900 kg: 743 meals short):
+deepen the store that ran dry, read `short meals by why` in the audit first. Audit 24 of 25: walking 14.2%, 16 short, C9
+one pilgrim. Skywatch's works teach their trades (7e43a3810: `WORK_TRADE`, pace from skill, NPC gain x0.002 of a PC's,
+the owner's "more true to life"). Still to move: Skywatch (`WALK_M_PER_MIN` 80), Battered Port and Erewhon (72, through esper.gd's layer), Girder (3.3 on a 48-minute day).
 
 ### Loj Twenny (JS, `settlements/loj-twenny`): audited, port in progress
 `tests/audit-lt-sim.js` (node, f830e8979): 11 of 19 over 5 days. Walks take a median of 61 game minutes (238 m at the
