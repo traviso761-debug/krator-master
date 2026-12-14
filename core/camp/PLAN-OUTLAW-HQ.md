@@ -10,6 +10,7 @@ says what its pieces are. Agreed between the five bandit kit plans scoped on 202
 | `BF-06` Glass-Eaters | its own plan | `ge_` |
 | `BF-07` Tin-Skulls | its own plan | `ts_` |
 | `BF-11` Xanadui highland band (new) | `kits/xanadu/extra` (`XBMOD`) | `xb_` |
+| `BF-13` Goldclaws | its own plan (PR 42) | see its plan |
 
 This is a plan: nothing is built. **Whichever bandit kit builds first writes `core/camp/52-camp-outlaw-hq.js` and its
 test to this contract**; the others follow it, and a change to the contract is agreed among the kits that use it.
@@ -104,3 +105,12 @@ module's `TUNE` (a kit overrides them through its row or `o`):
 - The `fence` stands outside the mouth; a shell bay may carry `at: {x, z}`.
 - `kits/tents` reads all of `core/camp`, so any new `core/camp` fragment changes the tents page: rebuild it, verify it
   and update its baseline entry in the same change.
+
+## 8. Amendment from the Goldclaws kit (BF-13, PR 42, 2026-12-14)
+
+Opt-in, in `52`'s header; existing calls answer as before:
+
+- `o.absent`: only `cages`, `fence`, `tribute` or `mounts` may be filled `'none'`, with a reason, and are then never laid.
+- `o.castes`, `o.vault` goods, `o.water` and `o.grain` override the census split and the store and vault sizing.
+- A `reforming` stage.
+- `hazards.forge: false` for a cold forge.
