@@ -6,6 +6,13 @@ does not exist yet. This plan makes it a form of the shared bandit HQ contract (
 the five bandit kits of 2026-12-14, on branch `claude/project-thread-z373z2`) instead of a second programme, so a cove and
 a bandit hold are audited the same way.
 
+**One module (Travis, 2026-12-14).** The lake pirates' thread and PF-02 Tei Lete's (`kits/islanders/PLAN-SEA-ROVERS.md`) each
+wrote a `core/camp/53-camp-pirate-cove.js` at once; the merge of every kit PR keeps one, with both kits' options: the berths
+one a hull (`rec.berths`, a hull's length from `len`, `L` or its kind), `o.areas`, `o.cagesAshore` (default afloat),
+`o.fenceAt: 'landing'` (the lake coves), masked faces kept out of the front row and `hidden` faces past `site.screen`, the
+strand as `rec.strand` and `rec.spine`. The rows stay opt-in beside it: `pirates/54` (PF-07, PF-08), `pirates/55` (PF-02).
+One test covers all three: `node core/camp/test-camp-pirate-cove.js`.
+
 The first two kits on it are the lake pirates scoped on 2026-12-14:
 
 | Faction | Kit plan | Prefix |

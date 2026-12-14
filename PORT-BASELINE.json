@@ -1752,6 +1752,10 @@
    "bytes": 1933318,
    "sha256": "c354b73a06d0ed1228b0346913341338fa953b4b6d17b53937f5b7fac2b6bd59"
   },
+  "kits/islanders/dist/islanders-rovers.html": {
+   "bytes": 2158417,
+   "sha256": "6e4545402c87d6d2f85518f80c02131deff63997e94a3c5544f5ac2618359dd9"
+  },
   "kits/islanders/dist/islanders.html": {
    "bytes": 1529143,
    "sha256": "3b65a5421108e7665ffb3583e9d0224853c9b734585d430a0534060cec6f0745"
@@ -2057,8 +2061,8 @@
    "sha256": "6b2582d4c0558c63625ce20142b73ffb3b168ff2108b11922e8eb1f4c57e5f50"
   },
   "kits/tents/dist/tents.html": {
-   "bytes": 3419788,
-   "sha256": "4616db554e783cd1094f8cace6f8fff90efdacd543f2f20a84bd805c4f0d5f74"
+   "bytes": 3431620,
+   "sha256": "37a10509ffc53581ebc50e835814bd41ed0f8f252a239081ca50acede7b1d5db"
   },
   "kits/timpar-kuran/dist/timpar-kuran.html": {
    "bytes": 1603360,

@@ -43,7 +43,7 @@
   var LYE = ['lr_lyeboat', 16, 3.4], LIGHTER = ['lr_lighter', 24, 6.5], USKA = ['bw_uska', 11, 2.4], RAFT = ['bw_breakraft', 9, 4];
   var hulls = function (list) { return list.map(function (h, i) { return {id: h[0] + '.' + i, kind: h[0], len: h[1], beam: h[2]}; }); };
   var LAKE_REAVERS = {
-    faction: 'PF-07', prefix: 'lr_',
+    faction: 'PF-07', prefix: 'lr_', fenceAt: 'landing', lookouts: 2,
     fills: {boss: {fill: 'piece', key: 'lr_oarhall'}, vault: {fill: 'room', house: 'lr_oarhall', room: 'cellar'},
             store: {fill: 'piece', key: 'lr_tenthshed'}, cages: {fill: 'piece', key: 'lr_hostagehulk'},
             fence: {fill: 'piece', key: 'lr_wardbooth'}, forge: {fill: 'piece', key: 'lr_discfoundry'},
@@ -58,7 +58,7 @@
             shattered: hulls([]), unmasked: hulls([LYE, LYE, LIGHTER])}
   };
   var BARGEWRECKERS = {
-    faction: 'PF-08', prefix: 'bw_', cagesAshore: false,
+    faction: 'PF-08', prefix: 'bw_', cagesAshore: false, fenceAt: 'landing', lookouts: 2,
     fills: {boss: {fill: 'room', house: 'bw_speakerhouse', room: 'warm'}, vault: {fill: 'piece', key: 'bw_cellarvault'},
             store: {fill: 'room', house: 'bw_fishhouse', room: 'store'}, cages: {fill: 'piece', key: 'bw_sinkpen'},
             fence: {fill: 'piece', key: 'bw_breakyard'}, forge: {fill: 'piece', key: 'bw_smokeforge'},

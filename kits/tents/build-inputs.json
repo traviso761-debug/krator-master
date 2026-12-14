@@ -28,6 +28,7 @@
     "core/camp/50-camp-outlaw.js": "9c3fa21fb9a442114c344e0f0787dd969a65546b07b070fccd988cbefcf29c7a",
     "core/camp/50-camp-tents.js": "a32406e028e0dc17aa2e028cbcec2c84c0b4560ed2205869a21eaaf48d0354c5",
     "core/camp/52-camp-outlaw-hq.js": "45573223ded9dba212d18b83d8b17da8d28ea055da527d6b87b41f9aaaee382c",
+    "core/camp/53-camp-pirate-cove.js": "1be9b9eeca6a0ed4822cab9fff7a44982615400ebce5795a44d704eec528bb9b",
     "core/camp/55-camp-raid.js": "8885c41e062dc6ea0a1bdba3228563f46b8ffc47a07a3c067678ccd4c1397d44",
     "core/camp/60-camp-world.js": "0baec3ec14285dbcde038b9bd63d88d1ae33f16b7fb263287376724a1b360cfc",
     "core/camp/65-camp-trade.js": "5c994b6ed5e033a5252fdfb4546de807c4088dc686ec24a5ed59a3dda9823627",
@@ -398,7 +399,7 @@
    },
    "listings": {
     "core/atmos": "2670157232c499822affa33cde36bdaacced6abe2f74ebe41e47851350b35fec",
-    "core/camp": "a3031daed70dc9b479d72e8f650401df7bfb4cbf3d72942832665904d3b02e9a",
+    "core/camp": "2164baa233426f8d13f7c3e1e7bc6fd14ddb23fd0356c71934486fd6809d65fb",
     "core/door": "606c86cebee6cecd509a1319eb00f4f3b96202499526068992bd052a85bdca4a",
     "core/furnish": "ce80f99bac79c2ceb339d05ec0e601e97b7ebdf9aba7b964e57178fb20fccdd4",
     "core/materials/record": "c3dcf470f10b505c0a4d79ef700e1dfc35b2cecbc45b7b061f2a5b8a80df2fda",
@@ -416,14 +417,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/tents/build-manifest.json": "fdd268a7f231eac7f3908ed359a4ac2893991b81bf5194c333e0ce8ce33374ba",
-    "kits/tents/dist/tents.html": "4616db554e783cd1094f8cace6f8fff90efdacd543f2f20a84bd805c4f0d5f74",
+    "kits/tents/build-manifest.json": "74b1810b7dd47e058de91d01d75198f7bfaae03ef42aedc690f028704f5ead9e",
+    "kits/tents/dist/tents.html": "37a10509ffc53581ebc50e835814bd41ed0f8f252a239081ca50acede7b1d5db",
     "kits/tents/dist/tents.tex.tents-2.js": "1d58c0ee1fbc76e36efe6d2ebe9205c31abcab5fd924619ed3b5fcb406268626",
     "kits/tents/dist/tents.tex.tents.js": "9d50d5c1293d57d6a3afd3805bc70a4658303e29b9326818d8beb10659ceb9db"
    },
    "outputs_raw": {
-    "kits/tents/build-manifest.json": "fdd268a7f231eac7f3908ed359a4ac2893991b81bf5194c333e0ce8ce33374ba",
-    "kits/tents/dist/tents.html": "4616db554e783cd1094f8cace6f8fff90efdacd543f2f20a84bd805c4f0d5f74",
+    "kits/tents/build-manifest.json": "74b1810b7dd47e058de91d01d75198f7bfaae03ef42aedc690f028704f5ead9e",
+    "kits/tents/dist/tents.html": "37a10509ffc53581ebc50e835814bd41ed0f8f252a239081ca50acede7b1d5db",
     "kits/tents/dist/tents.tex.tents-2.js": "1d58c0ee1fbc76e36efe6d2ebe9205c31abcab5fd924619ed3b5fcb406268626",
     "kits/tents/dist/tents.tex.tents.js": "9d50d5c1293d57d6a3afd3805bc70a4658303e29b9326818d8beb10659ceb9db"
    }
