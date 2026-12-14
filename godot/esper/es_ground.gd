@@ -935,8 +935,23 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 	var I := PackedInt32Array()
 	var speed: float = 1.2 * flow_k
 	var n_rows := pts_sub.size()
+	# ENDS IN A LAKE (2026-12-14): a ribbon whose source or mouth lies in a lake's water fades in (out) over END_FADE m from it
+	# (CUSTOM1.x, water_flow use_keep) instead of a square end lying on the lake: the lake's water takes it over
+	var END_FADE := 40.0
+	var along := PackedFloat32Array()
+	along.resize(n_rows)
+	for r0 in range(1, n_rows):
+		along[r0] = along[r0 - 1] + Vector2(pts_sub[r0].x - pts_sub[r0 - 1].x, pts_sub[r0].z - pts_sub[r0 - 1].z).length()
+	var total := along[n_rows - 1] if n_rows > 0 else 0.0
+	var fade_a := n_rows > 1 and not lake_at(pts_sub[0].x, pts_sub[0].z).is_empty()
+	var fade_b := n_rows > 1 and not lake_at(pts_sub[n_rows - 1].x, pts_sub[n_rows - 1].z).is_empty()
 	for r in range(n_rows):
 		var p := pts_sub[r]
+		var keep := 1.0
+		if fade_a:
+			keep *= smoothstep(0.0, END_FADE, along[r])
+		if fade_b:
+			keep *= smoothstep(0.0, END_FADE, total - along[r])
 		var q := pts_sub[mini(r + 1, n_rows - 1)]
 		var o := pts_sub[maxi(r - 1, 0)]
 		var dir := Vector2(q.x - o.x, q.z - o.z)
@@ -994,7 +1009,7 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 				foam = maxf(foam, shoal * 0.6)
 				foam = maxf(foam, smoothstep(3.2, 7.0, vs) * 0.7)
 			CU.append_array([vdir.x * vs, vdir.y * vs, slope, bank_d])
-			CB.append_array([1.0, foam, vs, 0.0])
+			CB.append_array([keep, foam * keep, vs, 0.0])
 	var stride := na + 1
 	for r2 in range(n_rows - 1):
 		for k2 in range(na):
@@ -1014,6 +1029,7 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 	var mat := ShaderMaterial.new()
 	mat.shader = FLOW_SHADER
 	mat.set_shader_parameter("use_bake", true)
+	mat.set_shader_parameter("use_keep", fade_a or fade_b)
 	mat.set_shader_parameter("shallow", Vector3(shallow.r, shallow.g, shallow.b))
 	mat.set_shader_parameter("deep", Vector3(deep.r, deep.g, deep.b))
 	mat.set_shader_parameter("margin", mg)
