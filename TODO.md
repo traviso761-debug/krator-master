@@ -311,7 +311,7 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 
 ## Ride along with the next all-builds rebuild
 
-- **BF-06's boss is "Cracked Davo"** (Travis, 2026-12-14; was "The Cracked Retort"): change `bossTitle` in `core/simulation/77-sim-6-outlaws.js` (it reaches 208 pages, so it waits for this rebuild) and the boss labels in `godot/tools/godot_native_garments/out/z_bandits_cluster2_manifest.json` (`kits/yuni/PLAN-GLASS-EATERS.md`). The plans, the scope and `core/region/data/stalker-tune.js` already say it.
+- **BF-06's boss is "Cracked Davo"** (Travis, 2026-12-14; was "The Cracked Retort"): change `bossTitle` in `core/simulation/77-sim-6-outlaws.js` (it reaches 208 pages, so it waits for this rebuild) and the boss labels in `godot/tools/godot_native_garments/out/z_bandits_cluster2_manifest.json` (`kits/yuni/PLAN-GLASS-EATERS.md`). The plans, the scope and `core/region/data/stalker-tune.js` already say it. In the same edit give the BF-06 template its camp row and HQ (`campRow: 'glass_eaters'`, `hq: 'KCAMP.glassEaters.hq'`: `core/camp/outlaws/53-camp-glass-eaters.js`, G4).
 - **Multi-wing `core/roof` (`KROOF`) & Godot Phases 1–6 shipped** (2026-12-13; HTML pages being retired so HTML rebuilds skipped):
   - `core/roof/` (`10-core-roof.js`, `32-core-roof-draw.js`), `core/engine/engine.py`, and `godot/krator/kroof.gd` shipped and rolled
     out across all multi-wing colliding-pitched-roof modular kits (`kits/ringsea-pirates`, `kits/dilihan/extra`, `kits/highlands/extra`,

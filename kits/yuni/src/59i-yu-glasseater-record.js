@@ -102,7 +102,9 @@ const GEMOD=(function(){
    if(c.storeys>1&&(wealth==='rich'||(wealth==='middle'&&u(seed,'ge.signal',1)<.6)))slots[c.id+'.top.'+(n++)]='signal';
    const flat=!!PARTS[slots[c.id+'.roof']].flat,hasLadder=tops.some(k=>slots[k]==='ladder');
    if(flat&&hasLadder&&u(seed,'ge.pots.'+c.id,1)<.5)slots[c.id+'.top.'+(n++)]='smokePots';}
-  /* annexes: a pot rack and a jar stack where a spot is free */
+  /* annexes: the frontier's sunk cistern (an open jar mouth, drawn dark) becomes a jar stack of the same size; then a pot rack and
+     a jar stack where a spot is free */
+  for(const k in slots)if(/^ann\.\d+$/.test(k)&&slots[k]==='cistern')slots[k]='jarStack';
   const hx=F.front.x1+.6,hz=F.front.z1+.6,used={},placed=[];
   for(const k in slots){const m=/^ann\.(\d+)$/.exec(k);if(m){used[m[1]]=1;placed.push(Y.annexRect({frame:F,slots},+m[1]));}}
   const want=['potRack'];if(wealth!=='poor'||u(seed,'ge.jars',1)<.5)want.push('jarStack');
@@ -139,7 +141,8 @@ const GEMOD=(function(){
  /* interior: the frontier's, keyed and set for the band */
  const IXW={poor:.1,middle:.3,rich:.55};
  function interior(H){const I=Y.interior(H),F=H.frame;
-  I.key='yu_ge_'+H.wealth+'_'+F.role+'_'+F.kind+'@'+H.seed;I.set='glass-eaters';I.culture='glass-eaters';I.wealth=IXW[H.wealth];
+  I.key='yu_ge_'+H.wealth+'_'+F.role+'_'+F.kind+'@'+H.seed;I.set='glass-eaters';I.band='glass-eaters';I.wealth=IXW[H.wealth];
+  /* the furniture chain stays the frontier's (yuni-poor, yuni-common): runaways from Locus and Yuni keep what they had */
   I.name='Glass-Eater '+F.role+' ('+F.kind+', '+H.wealth+')';I.note='made from record (GEMOD.interior): '+F.kind+', '+F.cells.length+' cells, '+F.role;
   return I;}
 
@@ -151,7 +154,7 @@ const GEMOD=(function(){
    if(H.frame.kind==='cave'&&rid!=='rock')return true;if(H.frame.base==='dugout'&&H.frame.kind!=='cave'&&rid!=='earth')return true;return false;})
    .map(c=>c.id+' '+H.slots[c.id+'.roof']+' on '+H.slots[c.id+'.wall']);
  RULES['under its cap']=H=>H.tris>CAP[H.wealth]?['tris '+H.tris+' over '+CAP[H.wealth]]:[];
- RULES['no void openings']=H=>Object.keys(H.slots).filter(k=>H.slots[k]==='vents');
+ RULES['no void openings']=H=>Object.keys(H.slots).filter(k=>H.slots[k]==='vents'||H.slots[k]==='cistern');   /* both draw a dark card (59g) */
  RULES['one stolen part at most']=H=>{const n=Object.keys(H.slots).filter(k=>PARTS[H.slots[k]]&&(PARTS[H.slots[k]].stolen||PARTS[H.slots[k]].salvage)).length;return n>1?['stolen parts '+n]:[];};
  RULES['smoked glass only middle and rich, never on the front']=H=>Object.keys(H.slots).filter(k=>H.slots[k]==='smoked'&&(H.wealth==='poor'||/\.S\.\d+\.\d+$/.test(k)));
  RULES['the boss keeps a signal']=H=>H.frame.role!=='boss'||Object.keys(H.slots).some(k=>H.slots[k]==='signal')?[]:['no signal post'];
