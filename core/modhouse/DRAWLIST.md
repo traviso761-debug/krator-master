@@ -60,6 +60,60 @@ The recording frame speaks the Yuni engine's vocabulary (`settlements/yuni/src/5
 share. A kit on another engine (core/engine, the Ancients core, Xanadu's helpers) needs its frame's calls added to
 `frame()`; anything the frame cannot keep is counted in `unsupported`, never dropped, and the exporter refuses it.
 
+## Captured kits: every other modular kit (2026-12-14)
+
+Travis: "can we add godot nativity for all modular sets". A recording frame a kit would mean one frame per engine (core/engine,
+the Vernacular, Xanadu's helpers, the catalog engine, Highlands). Instead, `tools/modhouse/kit_capture.js` runs the kit's
+**real def through its sealed bundle** (`tools/kit_pack.py`, the kit read in place) in node on three.js and keeps what it drew:
+
+- core/engine kits: every `emit()` as it is made, before the merge by material (the base geometry, its matrix, colour, key);
+- the Vernacular, Xanadu and catalog lineages: every instance of every InstancedMesh, by its item's geometry and matrix;
+- any other mesh (door leaves, glass) by its geometry and matrix; lights as lamps.
+
+Each shape is a `g` primitive, `{k: 'g', g, M, c, m}`: a geometry of the pack's library (`pack.lib[g] = {v, n, i, vol, tris}`,
+normalised to a unit box so every box of a kit is one entry, id a hash of its content) through a 3x4 matrix. `m` is the
+material family read from the kit's material key (`famOf`), so the bill and Godot's looks work as for Yuni; `c` is the display
+colour (three r128 shades in linear light, `core/shader/06b-core-kcolor.js`; the product is converted back). Godot draws `g` in
+`KModDraw._shape` (normals through the inverse transpose; a solid shape of up to 64 corners collides as its convex hull).
+
+The record drawn is the def's own: the kit's engine (`E`, its KMODHOUSE spec, found by name inside the bundle) has its
+`house()` wrapped, so the base draw catches the record and an edit hands the edited record back while the def runs. A def that
+draws without asking `E.house` is an error (a memoised record: `captured.json`'s `patch`).
+
+| Path | What |
+|---|---|
+| `tools/modhouse/kit_capture.js` | the sandbox, the hooks (`emit`, `flushBuckets`), the drawer, the library, `mods()` (the defs that draw one record), `adapter()` |
+| `tools/modhouse/captured.json` | a row a kit: `bundle`, `E`, `defs` or `match`, `per`, `budget`; for a tier no bundle holds, `inject` its files beside the engine named by `after` (and `ev`, `patch`), or `spec` a kit_pack spec |
+| `tools/modhouse/adapters/yuni-frontier.js` | the Yuni frontier on the recording frame (it speaks the Yuni engine's frame), hollow, rooms planned |
+| `godot/data/modhouse/<kit>.json.gz` | a captured kit's pack, gzipped (`decompress_dynamic`, GZIP); `index.json` lists every kit |
+| `godot/tests/kmod_kits_test.gd` | every kit: the fixtures against the JS, every house draws on its lot, an edit draws, refusals, negatives |
+| `godot/tests/kmod_kits_shots.gd` | a picture a kit: four houses and the first one edited (not headless) |
+
+**Composition.** A captured kit has no shell runs: its walls are shapes. Two edits that take away the same shape are a clash
+(`overlapClash` in 70, only when the adapter has no `shell`, so Yuni's pack is byte-for-byte what it was), and the exporter
+draws the pairs `apply()` would accept for real (`exactPairs`) and makes each that does not compose a clash. A drawer that
+reads two slots together does so whatever their parts, so it goes by target pairs (two slots, or a slot and a style axis):
+first every target pair once, with the two parts that change the most; then every pair of parts of a target pair found
+not to compose; then every pair giving two slots the same part (a balcony on two walls, which a drawer's "only one" rule
+reads); then every target pair of at most 30 pairs of parts, smallest first; then the other pairs whose edits'
+shapes come within 0.5 m, then an even sample of the rest, up to `budget` a house (3000; less for a kit whose draw is slow).
+`P.pairs = {total, targets, targetsDrawn, drawn, refused}` says how much was drawn, so a pack with `drawn < total` may still
+let an undrawn pair through that does not compose; `--check N` draws N more at random after and fails the export on one.
+A drawing is compared with `apply()` at 1 cm and the same look, the shape's library id left out: a kit that transforms a
+cached geometry in place drifts in float32 from draw to draw (Fellgangs: a box 1.0597 m wide, then 1.0598 m after forty
+draws).
+
+**Kits.** `node tools/modhouse/export_drawlists.js --kit all` (or a list). Rows: Kimr, Warden cliff, Lizardmen, Eternian (houses,
+towers, the comb, the granary), Yusar, Zeijani, Dasri, Shumari, Chichani, Ringsea pirates, Talovolci, Vrivolci, Fellgangs,
+Archmen (sealed from a spec: kit_pack does not list it yet), Iziz Vernacular, the Iziz desert tier, Pylon, Talia, Marr, Dilihan,
+the Dilihan frontier and the Highlander frontier (read in beside their kits' bundles, with the north-basin hulks), Shell, Iziz
+Ancient, Highlands Republican and Rustic, Xanadu and its scrap houses, Qiblai, Dalab, Voth, Voth scrap, the Voth colonies.
+Not yet: the guild and mercenary halls (KHALL specs; no bundle holds core/hall), Jimjam and the Islanders (PR 30 builds them).
+
+**What the capture shows about the kits.** An edit the rules allow that draws the same house is kept as an empty alternative:
+the kit's drawer does not show that slot in this drawing (Dilihan's window kinds, Zeijani's lintels and many vents), worth a
+look in each kit. Kits that pick colours from the page's random stream (Xanadu's helpers) redraw more than the slot on an edit.
+
 ## The player's houses (P8)
 
 A house is `{id: 'ph-...', outpost, kit, menu, wealth, at: {x, z, ry}, lot, edits, stage, delivered}` in the same op log as
@@ -70,7 +124,8 @@ as trade goods (`brick`, `timber`, `glass`, `fine-ceramics`...); an edit's bill 
 
 ## Limits, for now
 
-- One kit (Yuni). Variety for "pick a house" is the exported menu (8 a wealth); `--per` grows it.
+- Yuni has the full treatment (shell runs, every pair composing); the captured kits export one house a def by default
+  (`per` in captured.json, `--per` grows it), their walls as shapes. Textures are not captured: flat looks by family and colour.
 - Style `form` is a reroll, not an edit (it re-dresses the parts themselves). Moving the front door to another bay is a
   reroll too: no single edit is sound on the way.
 - Furniture is not in the pack: the rooms are (`ix.rooms`), for the Godot furnishers to fill.

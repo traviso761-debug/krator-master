@@ -27,17 +27,25 @@ static var _cache := {}
 static func load_kit(kit: String) -> Dictionary:
 	if _cache.has(kit):
 		return _cache[kit]
-	var f := FileAccess.open(DIR + kit + ".json", FileAccess.READ)
-	if f == null:
-		push_error("KModDraw: no pack " + DIR + kit + ".json (node tools/modhouse/export_drawlists.js --kit " + kit + ")")
-		return {}
-	var d: Variant = JSON.parse_string(f.get_as_text())
+	var text := ""
+	if FileAccess.file_exists(DIR + kit + ".json.gz"):
+		# a captured kit's pack (tools/modhouse/kit_capture.js): gzipped JSON, its shapes in d["lib"]
+		var raw := FileAccess.get_file_as_bytes(DIR + kit + ".json.gz")
+		text = raw.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP).get_string_from_utf8()
+	else:
+		var f := FileAccess.open(DIR + kit + ".json", FileAccess.READ)
+		if f == null:
+			push_error("KModDraw: no pack " + DIR + kit + ".json (node tools/modhouse/export_drawlists.js --kit " + kit + ")")
+			return {}
+		text = f.get_as_text()
+	var d: Variant = JSON.parse_string(text)
 	if not d is Dictionary:
 		push_error("KModDraw: " + kit + ".json does not parse")
 		return {}
 	var by := {}
 	for P: Dictionary in d["houses"]:
 		by[String(P["id"])] = P
+		P["lib"] = d.get("lib", {})   # the kit's shapes, shared by reference (a 'g' primitive names one)
 	d["by_id"] = by
 	_cache[kit] = d
 	return d
@@ -145,7 +153,7 @@ static func apply(P: Dictionary, edits: Array) -> Dictionary:
 		elif e.has("style"):
 			var k := "style:" + String(e["style"])
 			var val := String(e["value"])
-			if val == String((P["style"] as Dictionary).get(String(e["style"]), "")):
+			if val == str((P["style"] as Dictionary).get(String(e["style"]), "")):
 				drop.call(k)
 				continue
 			var SA: Dictionary = (P.get("styleAlts", {}) as Dictionary).get(String(e["style"]), {})
@@ -250,6 +258,7 @@ static func bill(P: Dictionary, edits: Array) -> Dictionary:
 ## ---------------------------------------------------------------- drawing
 var mats := {}          # look key -> Material, built as needed
 var lib := {}           # family -> Material (opts.mats): tinted by duplicating
+var lib_shapes := {}    # a captured kit's shapes (the pack's lib), for 'g' primitives
 
 
 static func _v3(a: Array) -> Vector3:
@@ -377,10 +386,67 @@ func _prim(B: KB, p: Dictionary) -> void:
 			var rv := v.duplicate()
 			rv.reverse()
 			B.poly(k, rv, -nn)
+		"g":
+			_shape(B, k, p)
 		"light":
 			B.box(k, _v3(p["p"]) + Vector3(0, -0.12, 0), Vector3(0.2, 0.24, 0.2), 0.0, false)
 		_:
 			push_warning("KModDraw: unknown primitive " + kind)
+
+
+## a 3x4 matrix by rows (the pack's M) as a Transform3D
+static func m12(M: Array) -> Transform3D:
+	return Transform3D(Basis(Vector3(float(M[0]), float(M[4]), float(M[8])), Vector3(float(M[1]), float(M[5]), float(M[9])),
+		Vector3(float(M[2]), float(M[6]), float(M[10]))), Vector3(float(M[3]), float(M[7]), float(M[11])))
+
+
+## a captured kit's shape: the library geometry (normalised to a unit box) through its matrix, normals through the inverse
+## transpose; a solid one (it has volume) collides as the convex hull of its corners, a sheet does not
+func _shape(B: KB, k: String, p: Dictionary) -> void:
+	var L: Dictionary = (lib_shapes as Dictionary).get(String(p["g"]), {})
+	if L.is_empty():
+		push_warning("KModDraw: no shape " + String(p["g"]))
+		return
+	var t := m12(p["M"])
+	var nb := t.basis.inverse().transposed()
+	B.push(t)
+	var v: Array = L["v"]
+	var n: Array = L["n"]
+	var I: Array = L["i"]
+	var fix := t.basis.inverse() * nb
+	for q in range(0, I.size() - 2, 3):
+		var ia := int(I[q]) * 3
+		var ib := int(I[q + 1]) * 3
+		var ic := int(I[q + 2]) * 3
+		var a := Vector3(float(v[ia]), float(v[ia + 1]), float(v[ia + 2]))
+		var b := Vector3(float(v[ib]), float(v[ib + 1]), float(v[ib + 2]))
+		var c := Vector3(float(v[ic]), float(v[ic + 1]), float(v[ic + 2]))
+		# KBuild turns normals by the frame's basis; hand it the shape's own normal pre-corrected for a scale that is not even
+		var na := fix * (Vector3(float(n[ia]), float(n[ia + 1]), float(n[ia + 2])))
+		var nbv := fix * (Vector3(float(n[ib]), float(n[ib + 1]), float(n[ib + 2])))
+		var nc := fix * (Vector3(float(n[ic]), float(n[ic + 1]), float(n[ic + 2])))
+		B.tri(k, a, b, c, (na + nbv + nc), Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, na, nbv, nc)
+	B.pop()
+	# collision, the points baked through the shape's matrix (a collision shape must not take a scale that is not even): a small
+	# solid as its convex hull, a bigger one (a merged wall or roof of a kit that draws without instances) as its triangles
+	if float(L.get("vol", 0.0)) <= 0.05 or k.get_slice("_", 0) in ["glass", "lamp", "cloth", "leafy"]:
+		return
+	if v.size() <= 3 * 64:
+		var cs := ConvexPolygonShape3D.new()
+		var pts := PackedVector3Array()
+		for q in range(0, v.size(), 3):
+			pts.append(t * Vector3(float(v[q]), float(v[q + 1]), float(v[q + 2])))
+		cs.points = pts
+		B.add_shape(cs, Transform3D.IDENTITY)
+	elif I.size() <= 3 * 6000:
+		var cc := ConcavePolygonShape3D.new()
+		var faces := PackedVector3Array()
+		for q in range(I.size()):
+			var iv := int(I[q]) * 3
+			faces.append(t * Vector3(float(v[iv]), float(v[iv + 1]), float(v[iv + 2])))
+		cc.set_faces(faces)
+		cc.backface_collision = true
+		B.add_shape(cc, Transform3D.IDENTITY)
 
 
 ## a sphere of radius 1 about the origin (a hemisphere above y 0 for a dome), 12 x 6
@@ -475,6 +541,7 @@ static func run_boxes(R: Dictionary) -> Array:
 ## lights: true}. Meta: "stale" (the refused edits), "slots" (the slots as drawn), "house" (the pack's id), "stats" (KBuild's)
 func draw(parent: Node3D, P: Dictionary, edits: Array = [], opts := {}) -> Node3D:
 	lib = opts.get("mats", {})
+	lib_shapes = P.get("lib", {})
 	var r := apply(P, edits)
 	var B := KB.new()
 	for p: Dictionary in r["prims"]:
@@ -525,6 +592,10 @@ static func slot_boxes(P: Dictionary, edits: Array = []) -> Dictionary:
 	for s: String in (P.get("own", {}) as Dictionary):
 		for i: Variant in P["own"][s]:
 			var p: Dictionary = base[int(i)]
+			if p.has("M"):   # a captured shape: the unit box through its matrix
+				var gb := m12(p["M"]) * AABB(Vector3(-0.5, -0.5, -0.5), Vector3.ONE)
+				out[s] = (out[s] as AABB).merge(gb) if out.has(s) else gb
+				continue
 			var at: Vector3 = _v3(p["p"]) if p.has("p") else _v3(p["a"])
 			var bx := AABB(at - Vector3(0.3, 0.0, 0.3), Vector3(0.6, 0.6, 0.6))
 			if p.has("s"):
