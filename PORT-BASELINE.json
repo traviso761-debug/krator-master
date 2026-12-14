@@ -1664,6 +1664,10 @@
    "bytes": 994551,
    "sha256": "3c776d7eccbffc1e0b4f61b4d6def4fff4d00d9feb556a47bc992426918f807c"
   },
+  "kits/dust-devils/dist/dust-devils.html": {
+   "bytes": 1720232,
+   "sha256": "36d8c30e4ebdad970a4db0dabd578effa8bb8781f96bc23200267abb4209cff4"
+  },
   "kits/dzagh-vardzi/dist/dzagh-vardzi-village.html": {
    "bytes": 1416215,
    "sha256": "1199e93c7cb15e72b469d4f6958fa7c39c906dd95aaa8b2eae1c3d9f252892ea"
@@ -2297,8 +2301,8 @@
    "sha256": "ad6852e45e58a9cdc4e26fba02819bd2d4d8f1cbef0ff0db5e508876720a1660"
   },
   "settlements/isle-demo/dist/isle-city.html": {
-   "bytes": 8441445,
-   "sha256": "7e9aae23cd458b4e3ed29cb9f651373a383a24199ae68857e1ce07a91fdd0a21"
+   "bytes": 8444018,
+   "sha256": "5393ab034707480c8e5875be0b2a4a08946fe4fee6b85ede494567c2f68329c7"
   },
   "settlements/isle-demo/dist/isle-site.html": {
    "bytes": 1426258,

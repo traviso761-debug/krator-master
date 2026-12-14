@@ -842,3 +842,32 @@ looking stained.
 ```
 
 When it is delivered: point `plate` in `kits/tin-skulls/materials.json` at it, repack, and delete this section.
+
+---
+
+## 102. Bear-grass thatch, the Dust-Devils' wickiups (`kits/dust-devils`, 2026-12-14)
+
+The Free Dasri raiders (BF-12) cover their wickiups and brush shelters with bundled bear grass and yucca leaves over a pole frame,
+tied in overlapping courses. The library's thatches are reed or straw; `grass` in `kits/dust-devils/materials.json` stands in with
+`roof.thatch.neutral`. **1 prompt.**
+
+`roof.thatch.beargrass` (tintable; `record.tint: true`):
+
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view,
+perfectly flat surface filling the whole frame edge to edge. Flat, even,
+shadowless lighting, as if scanned: no highlights, no vignette, no shading
+gradient across the image. No perspective, no objects, no text, no border,
+no watermark. The left edge must continue into the right edge and the top
+into the bottom. Material: a desert brush-hut covering of bundled bear grass
+and narrow yucca leaves, laid in overlapping horizontal courses (each course
+about a hand deep), the long thin wiry blades running mostly downward with
+loose frayed ends, pale straw to dry olive-tan (#b8a777) with a few
+grey-green fresher blades and darker sun-bleached grey tips, each course tied
+along its top with a thin bark-fibre cord, small dark gaps between bundles.
+Keep colours natural but slightly muted and even, so the texture can be
+tinted to different palettes without looking stained.
+```
+
+When it is delivered: point `grass` in `kits/dust-devils/materials.json` at it, run `python3 tools/textures/pack.py kits/dust-devils`,
+rebuild, and delete this section.
