@@ -108,6 +108,7 @@
     "kits/dust-devils/src/88t-ddv-camp.js": "f3e3fa1561b0e58fd6ce6f447df3e5c807d86df55e3ef9be2cc609c29eaa29f9",
     "kits/dust-devils/src/89-rows.js": "1ffc92c2c2c253815341fbccb29d3c53797de86c51357b0cda76f6d6df85c5c5",
     "kits/dust-devils/src/91z-ddv-world.js": "b588e451d654f8297d0f0495e214f3f8ba7b683274bad003af3c29b6c2dcc589",
+    "kits/dust-devils/src/92z-ddv-views.js": "71d97a8a92ff28e16725eb376c9477997819b8d777bf7092be537be5eac93bd9",
     "kits/dust-devils/tex/ash.albedo.webp": "3272ca68d098af14c04c4371bbdb23c4b83c6ddf962714e76358d800efb2ede1",
     "kits/dust-devils/tex/ash.normal.webp": "298070a8c06f4b4245eaeebe8d61e6b4535e80f79317df312b3d75f98a9230a3",
     "kits/dust-devils/tex/ash.rough.webp": "850b541774d967c88502678c90d8e65e7a4656b252f0edd77c1cafd102ee5b37",
@@ -198,19 +199,19 @@
     "core/walk/box": "640d3e2f0368a531fc4c1f0be0fdca8de1f41b5e2f176112f6212377ea41494d",
     "kits/catalog": "5141e3752fae96b33b0acd7d7f1bff627357af97761bf3933c1a0f4785f03d70",
     "kits/dust-devils": "6e5f5a488e3d616f5f805124815551fd79419326726fcbdc737c274ce828d704",
-    "kits/dust-devils/src": "b076d831a059a6c2ea3479df989b178bd0ec9024718d38b60c3ed8b91859c2a9",
+    "kits/dust-devils/src": "6fa460a5a03a4e0d37a00d6a5e4e6cf8c34755177ec50091a2a55025d8363fac",
     "kits/interiors/sets": "caefa960e448b13a3a35586261c3639a69cf3f1480100907752a5c3e3e551571",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab"
    },
    "listed_by": "code",
    "outputs": {
-    "kits/dust-devils/build-manifest.json": "a1a8bcece77619c02796df87ae8da67cc1e5e5b686881bf65a716f70cd2104f4",
-    "kits/dust-devils/dist/dust-devils.html": "36d8c30e4ebdad970a4db0dabd578effa8bb8781f96bc23200267abb4209cff4",
+    "kits/dust-devils/build-manifest.json": "fda8a2305750d1fe4a57791fe893c0d5dd51a7596cfee8d22817291265f76073",
+    "kits/dust-devils/dist/dust-devils.html": "a503940defa618068af6cf520080b35ba535650467d033d22d1e8cef1f7735f9",
     "kits/dust-devils/dist/dust-devils.tex.dust-devils.js": "2fde7428746f9ebae28a18e7ca7339e2639835afa022324251a8bb8cd540d25d"
    },
    "outputs_raw": {
-    "kits/dust-devils/build-manifest.json": "a1a8bcece77619c02796df87ae8da67cc1e5e5b686881bf65a716f70cd2104f4",
-    "kits/dust-devils/dist/dust-devils.html": "36d8c30e4ebdad970a4db0dabd578effa8bb8781f96bc23200267abb4209cff4",
+    "kits/dust-devils/build-manifest.json": "fda8a2305750d1fe4a57791fe893c0d5dd51a7596cfee8d22817291265f76073",
+    "kits/dust-devils/dist/dust-devils.html": "a503940defa618068af6cf520080b35ba535650467d033d22d1e8cef1f7735f9",
     "kits/dust-devils/dist/dust-devils.tex.dust-devils.js": "2fde7428746f9ebae28a18e7ca7339e2639835afa022324251a8bb8cd540d25d"
    }
   }
