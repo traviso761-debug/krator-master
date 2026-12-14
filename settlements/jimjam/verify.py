@@ -320,6 +320,11 @@ async def run(a):
 
 
 if __name__ == "__main__":
+    if any(os.path.basename(x).startswith('jimjam-modular') for x in sys.argv[1:]):   # modular.py's page (JJMOD)
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import modular_verify
+        modular_verify.main()
+        sys.exit(0)
     ap = argparse.ArgumentParser()
     ap.add_argument("html")
     ap.add_argument("--views", default="")

@@ -5,6 +5,7 @@ the 1:1 Scale Model 5.1 Voth-sized 50,000-person city page (`dist/jimjam.html` +
     python3 tools/build.py settlements/jimjam           # builds dist/jimjam-kit.html AND dist/jimjam.html
     python3 tools/build.py settlements/jimjam --kit     # builds dist/jimjam-kit.html only
     python3 tools/build.py settlements/jimjam --city    # builds dist/jimjam.html only
+    python3 tools/build.py settlements/jimjam --modular # builds dist/jimjam-modular.html only (modular.py: JJMOD houses)
     python3 settlements/jimjam/build.py --bake-model    # bakes targets/city/28-jj-model.js from Scale Model 5.1
     python3 settlements/jimjam/build.py --vendor-check  # checks vendored Ancients/sky/materials fragments
 """
@@ -283,6 +284,14 @@ _cp = os.path.join(ROOT, 'tools', 'check_port.py')
 if os.path.isfile(_cp) and not BSRC.LISTING and '--no-checks' not in sys.argv:
     if subprocess.call([sys.executable, _cp, '--quiet', HERE]) != 0:
         sys.exit('build.py: the port lint failed (tools/check_port.py); fix the fragment or retag it in PORT.md')
+
+
+# The modular houses (PLAN-MODULAR-HOUSES.md): their own page on the Iziz Vernacular's sheet contract (modular.py)
+if '--modular' in sys.argv:
+    sys.path.insert(0, HERE)
+    import modular as jj_modular
+    jj_modular.build()
+    sys.exit(0)
 
 
 # ==============================================================================
