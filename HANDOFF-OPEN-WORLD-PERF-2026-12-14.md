@@ -215,8 +215,17 @@ the city's 4 Hz tick (`esper.gd` → `KratorMultikitCity.update_lighting`); `--l
 **Where city_block's median frame goes now:** 26.9 ms at noon against 18.7 ms of GPU. The limit is the main thread,
 not the GPU: the engine renders on the main thread (thread model 1, "Safe"), so about 9 ms of node processing and
 about 12 ms of render CPU run back to back each frame. Candidates:
-- trial thread model 2 ("Separate": rendering on its own thread, overlapping the node processing), checking that
-  scripts calling the rendering server from worker threads stay safe;
+- thread model 2 ("Separate": rendering on its own thread, overlapping the node processing). Trialled 2026-12-14
+  with an `override.cfg` (`[rendering] driver/threads/thread_model=2`) over the full gate. **Not usable as it
+  stands:**
+  - About every fifth frame at every stop, node processing waits 45–60 ms for the render thread. Some script
+    makes a renderer call that has to wait for its result.
+  - So the 1% worst frames went to 58–94 ms everywhere (against 15–32 ms).
+  - Medians moved little: about +1 to +7 fps at some stops, within the GPU's drift at others.
+  - At city_block at noon the city hadn't finished loading when measured (untextured stand-ins, 575 draws).
+  - New errors: two empty screenshot images, and a `frame_post_draw` lambda called on a freed instance.
+  - The setting would be worth another trial only once the scripts making those blocking calls are found and moved
+    off the per-frame path;
 - cut the 9 ms of per-frame node processing (the perf tool's `--groups` and `--ablate` break it down);
 - cut the render CPU (draw calls: 5,712 at noon).
 
