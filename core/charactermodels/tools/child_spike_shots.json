@@ -1,0 +1,135 @@
+[
+ {
+  "name": "01-male-idle",
+  "title": "Boys, idle: adult | 12, 8, 4 (A: adult scaled + head, B: MPFB2 age)",
+  "body": "mpfb_male",
+  "clip": "idle",
+  "t": 0.5
+ },
+ {
+  "name": "02-female-idle",
+  "title": "Girls, idle: adult | 12, 8, 4 (A: adult scaled + head, B: MPFB2 age)",
+  "body": "mpfb_female",
+  "clip": "idle",
+  "t": 0.5
+ },
+ {
+  "name": "03-male-side",
+  "title": "Boys, side view",
+  "body": "mpfb_male",
+  "clip": "idle",
+  "t": 0.5,
+  "yaw": 1.5708
+ },
+ {
+  "name": "04-male-walk",
+  "title": "Boys, walk (t 0.3 s): stride and feet",
+  "body": "mpfb_male",
+  "clip": "walk",
+  "t": 0.3,
+  "yaw": 1.5708
+ },
+ {
+  "name": "05-female-walk",
+  "title": "Girls, walk (t 0.3 s)",
+  "body": "mpfb_female",
+  "clip": "walk",
+  "t": 0.3,
+  "yaw": 1.5708
+ },
+ {
+  "name": "06-male-sit",
+  "title": "Boys, sit (hips motion scaled by the legs)",
+  "body": "mpfb_male",
+  "clip": "sit",
+  "t": 1.0,
+  "yaw": 1.5708
+ },
+ {
+  "name": "07-male-sit-floor",
+  "title": "Boys, sit on the floor",
+  "body": "mpfb_male",
+  "clip": "sit_floor",
+  "t": 1.0,
+  "yaw": 0.6
+ },
+ {
+  "name": "08-male-sleep",
+  "title": "Boys, sleep",
+  "body": "mpfb_male",
+  "clip": "sleep",
+  "t": 1.0,
+  "yaw": 0,
+  "pitch": 0.5,
+  "gap": 0.75
+ },
+ {
+  "name": "09-female-sleep",
+  "title": "Girls, sleep",
+  "body": "mpfb_female",
+  "clip": "sleep",
+  "t": 1.0,
+  "yaw": 0,
+  "pitch": 0.5,
+  "gap": 0.75
+ },
+ {
+  "name": "10-close-4",
+  "title": "Age 4 close: A (adult scaled + head) | B (MPFB2 age), boy and girl",
+  "body": "both",
+  "kinds": [
+   "A",
+   "B"
+  ],
+  "ages": [
+   4
+  ],
+  "clip": "idle",
+  "t": 0.5,
+  "height": 1.15,
+  "gap": 0.6,
+  "yaw": 0.35
+ },
+ {
+  "name": "11-close-8",
+  "title": "Age 8 close: A | B, boy and girl",
+  "body": "both",
+  "kinds": [
+   "A",
+   "B"
+  ],
+  "ages": [
+   8
+  ],
+  "clip": "idle",
+  "t": 0.5,
+  "height": 1.4,
+  "gap": 0.7,
+  "yaw": 0.35
+ },
+ {
+  "name": "12-close-12",
+  "title": "Age 12 close: A | B, boy and girl",
+  "body": "both",
+  "kinds": [
+   "A",
+   "B"
+  ],
+  "ages": [
+   12
+  ],
+  "clip": "idle",
+  "t": 0.5,
+  "height": 1.6,
+  "gap": 0.75,
+  "yaw": 0.35
+ },
+ {
+  "name": "13-male-sit-unscaled-hips",
+  "title": "Without scaling the clip's hips motion: the children sink (sit)",
+  "body": "mpfb_male",
+  "clip": "sit",
+  "t": 1.0,
+  "yaw": 1.5708
+ }
+]

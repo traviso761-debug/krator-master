@@ -1,0 +1,414 @@
+{
+ "shots": {
+  "01-male-idle": {
+   "mpfb_male grown": {
+    "feet": -0.04,
+    "top": 1.654,
+    "scale": 1,
+    "hips": 1,
+    "head": 1
+   },
+   "mpfb_male 12 years": {
+    "feet": -0.023,
+    "top": 1.374,
+    "scale": 1.04,
+    "hips": 0.774,
+    "head": 0.885
+   },
+   "mpfb_male 8 years": {
+    "feet": -0.02,
+    "top": 1.189,
+    "scale": 1.08,
+    "hips": 0.629,
+    "head": 0.792
+   },
+   "mpfb_male 4 years": {
+    "feet": -0.017,
+    "top": 0.962,
+    "scale": 1.15,
+    "hips": 0.455,
+    "head": 0.677
+   }
+  },
+  "02-female-idle": {
+   "mpfb_female grown": {
+    "feet": -0.016,
+    "top": 1.476,
+    "scale": 1,
+    "hips": 1,
+    "head": 1
+   },
+   "mpfb_female 12 years": {
+    "feet": -0.014,
+    "top": 1.25,
+    "scale": 1.04,
+    "hips": 0.806,
+    "head": 0.889
+   },
+   "mpfb_female 8 years": {
+    "feet": -0.012,
+    "top": 1.09,
+    "scale": 1.08,
+    "hips": 0.661,
+    "head": 0.812
+   },
+   "mpfb_female 4 years": {
+    "feet": -0.009,
+    "top": 0.898,
+    "scale": 1.15,
+    "hips": 0.488,
+    "head": 0.721
+   }
+  },
+  "03-male-walk": {
+   "mpfb_male grown": {
+    "feet": -0.019,
+    "top": 1.737,
+    "scale": 1,
+    "hips": 1,
+    "head": 1
+   },
+   "mpfb_male 12 years": {
+    "feet": -0.013,
+    "top": 1.455,
+    "scale": 1.04,
+    "hips": 0.774,
+    "head": 0.885
+   },
+   "mpfb_male 8 years": {
+    "feet": -0.014,
+    "top": 1.255,
+    "scale": 1.08,
+    "hips": 0.629,
+    "head": 0.792
+   },
+   "mpfb_male 4 years": {
+    "feet": -0.014,
+    "top": 1.007,
+    "scale": 1.15,
+    "hips": 0.455,
+    "head": 0.677
+   }
+  },
+  "04-female-walk": {
+   "mpfb_female grown": {
+    "feet": -0.012,
+    "top": 1.544,
+    "scale": 1,
+    "hips": 1,
+    "head": 1
+   },
+   "mpfb_female 12 years": {
+    "feet": -0.018,
+    "top": 1.297,
+    "scale": 1.04,
+    "hips": 0.806,
+    "head": 0.889
+   },
+   "mpfb_female 8 years": {
+    "feet": -0.018,
+    "top": 1.131,
+    "scale": 1.08,
+    "hips": 0.661,
+    "head": 0.812
+   },
+   "mpfb_female 4 years": {
+    "feet": -0.016,
+    "top": 0.934,
+    "scale": 1.15,
+    "hips": 0.488,
+    "head": 0.721
+   }
+  },
+  "05-male-sit": {
+   "mpfb_male grown": {
+    "feet": 0.003,
+    "top": 1.102,
+    "scale": 1,
+    "hips": 1,
+    "head": 1
+   },
+   "mpfb_male 12 years": {
+    "feet": 0.009,
+    "top": 0.909,
+    "scale": 1.04,
+    "hips": 0.774,
+    "head": 0.885
+   },
+   "mpfb_male 8 years": {
+    "feet": 0.007,
+    "top": 0.781,
+    "scale": 1.08,
+    "hips": 0.629,
+    "head": 0.792
+   },
+   "mpfb_male 4 years": {
+    "feet": 0.004,
+    "top": 0.624,
+    "scale": 1.15,
+    "hips": 0.455,
+    "head": 0.677
+   }
+  },
+  "06-female-sit": {
+   "mpfb_female grown": {
+    "feet": 0.006,
+    "top": 0.909,
+    "scale": 1,
+    "hips": 1,
+    "head": 1
+   },
+   "mpfb_female 12 years": {
+    "feet": 0,
+    "top": 0.775,
+    "scale": 1.04,
+    "hips": 0.806,
+    "head": 0.889
+   },
+   "mpfb_female 8 years": {
+    "feet": 0.001,
+    "top": 0.676,
+    "scale": 1.08,
+    "hips": 0.661,
+    "head": 0.812
+   },
+   "mpfb_female 4 years": {
+    "feet": 0.001,
+    "top": 0.558,
+    "scale": 1.15,
+    "hips": 0.488,
+    "head": 0.721
+   }
+  },
+  "07-male-sleep": {
+   "mpfb_male grown": {
+    "feet": 0.034,
+    "top": 0.431,
+    "scale": 1,
+    "hips": 1,
+    "head": 1
+   },
+   "mpfb_male 12 years": {
+    "feet": 0.014,
+    "top": 0.354,
+    "scale": 1.04,
+    "hips": 0.774,
+    "head": 0.885
+   },
+   "mpfb_male 8 years": {
+    "feet": 0.006,
+    "top": 0.318,
+    "scale": 1.08,
+    "hips": 0.629,
+    "head": 0.792
+   },
+   "mpfb_male 4 years": {
+    "feet": -0.002,
+    "top": 0.26,
+    "scale": 1.15,
+    "hips": 0.455,
+    "head": 0.677
+   }
+  },
+  "08-female-sleep": {
+   "mpfb_female grown": {
+    "feet": -0.006,
+    "top": 0.367,
+    "scale": 1,
+    "hips": 1,
+    "head": 1
+   },
+   "mpfb_female 12 years": {
+    "feet": -0.021,
+    "top": 0.308,
+    "scale": 1.04,
+    "hips": 0.806,
+    "head": 0.889
+   },
+   "mpfb_female 8 years": {
+    "feet": -0.023,
+    "top": 0.271,
+    "scale": 1.08,
+    "hips": 0.661,
+    "head": 0.812
+   },
+   "mpfb_female 4 years": {
+    "feet": -0.024,
+    "top": 0.24,
+    "scale": 1.15,
+    "hips": 0.488,
+    "head": 0.721
+   }
+  }
+ },
+ "feet": {
+  "idle": {
+   "mpfb_male grown": {
+    "feet_min": -0.057,
+    "feet_max": -0.019,
+    "clip_s": 4
+   },
+   "mpfb_male 12 years": {
+    "feet_min": -0.037,
+    "feet_max": -0.007,
+    "clip_s": 4
+   },
+   "mpfb_male 8 years": {
+    "feet_min": -0.031,
+    "feet_max": -0.005,
+    "clip_s": 4
+   },
+   "mpfb_male 4 years": {
+    "feet_min": -0.024,
+    "feet_max": -0.003,
+    "clip_s": 4
+   },
+   "mpfb_female grown": {
+    "feet_min": -0.018,
+    "feet_max": -0.012,
+    "clip_s": 4
+   },
+   "mpfb_female 12 years": {
+    "feet_min": -0.015,
+    "feet_max": -0.012,
+    "clip_s": 4
+   },
+   "mpfb_female 8 years": {
+    "feet_min": -0.013,
+    "feet_max": -0.01,
+    "clip_s": 4
+   },
+   "mpfb_female 4 years": {
+    "feet_min": -0.01,
+    "feet_max": -0.007,
+    "clip_s": 4
+   }
+  },
+  "walk": {
+   "mpfb_male grown": {
+    "feet_min": -0.021,
+    "feet_max": -0.014,
+    "clip_s": 1.03
+   },
+   "mpfb_male 12 years": {
+    "feet_min": -0.014,
+    "feet_max": -0.004,
+    "clip_s": 1.03
+   },
+   "mpfb_male 8 years": {
+    "feet_min": -0.011,
+    "feet_max": -0.004,
+    "clip_s": 1.03
+   },
+   "mpfb_male 4 years": {
+    "feet_min": -0.01,
+    "feet_max": -0.002,
+    "clip_s": 1.03
+   },
+   "mpfb_female grown": {
+    "feet_min": -0.014,
+    "feet_max": -0.007,
+    "clip_s": 1.03
+   },
+   "mpfb_female 12 years": {
+    "feet_min": -0.016,
+    "feet_max": 0.003,
+    "clip_s": 1.03
+   },
+   "mpfb_female 8 years": {
+    "feet_min": -0.015,
+    "feet_max": 0.002,
+    "clip_s": 1.03
+   },
+   "mpfb_female 4 years": {
+    "feet_min": -0.013,
+    "feet_max": 0.002,
+    "clip_s": 1.03
+   }
+  },
+  "sit": {
+   "mpfb_male grown": {
+    "feet_min": -0.004,
+    "feet_max": 0.01,
+    "clip_s": 10.67
+   },
+   "mpfb_male 12 years": {
+    "feet_min": 0.008,
+    "feet_max": 0.019,
+    "clip_s": 10.67
+   },
+   "mpfb_male 8 years": {
+    "feet_min": 0.006,
+    "feet_max": 0.016,
+    "clip_s": 10.67
+   },
+   "mpfb_male 4 years": {
+    "feet_min": 0.004,
+    "feet_max": 0.01,
+    "clip_s": 10.67
+   },
+   "mpfb_female grown": {
+    "feet_min": -0.007,
+    "feet_max": 0.006,
+    "clip_s": 10.67
+   },
+   "mpfb_female 12 years": {
+    "feet_min": -0.006,
+    "feet_max": 0,
+    "clip_s": 10.67
+   },
+   "mpfb_female 8 years": {
+    "feet_min": -0.004,
+    "feet_max": 0.002,
+    "clip_s": 10.67
+   },
+   "mpfb_female 4 years": {
+    "feet_min": -0.001,
+    "feet_max": 0.003,
+    "clip_s": 10.67
+   }
+  },
+  "sleep": {
+   "mpfb_male grown": {
+    "feet_min": 0.034,
+    "feet_max": 0.037,
+    "clip_s": 1.67
+   },
+   "mpfb_male 12 years": {
+    "feet_min": 0.014,
+    "feet_max": 0.016,
+    "clip_s": 1.67
+   },
+   "mpfb_male 8 years": {
+    "feet_min": 0.006,
+    "feet_max": 0.008,
+    "clip_s": 1.67
+   },
+   "mpfb_male 4 years": {
+    "feet_min": -0.002,
+    "feet_max": -0.001,
+    "clip_s": 1.67
+   },
+   "mpfb_female grown": {
+    "feet_min": -0.006,
+    "feet_max": -0.004,
+    "clip_s": 1.67
+   },
+   "mpfb_female 12 years": {
+    "feet_min": -0.021,
+    "feet_max": -0.019,
+    "clip_s": 1.67
+   },
+   "mpfb_female 8 years": {
+    "feet_min": -0.023,
+    "feet_max": -0.021,
+    "clip_s": 1.67
+   },
+   "mpfb_female 4 years": {
+    "feet_min": -0.024,
+    "feet_max": -0.023,
+    "clip_s": 1.67
+   }
+  }
+ }
+}

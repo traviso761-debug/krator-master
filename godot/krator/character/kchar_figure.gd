@@ -70,8 +70,11 @@ var _hips := -1
 var _head := -1
 var _clip := ""
 var looping := "idle"                    # the clip a play-once clip returns to
-var size := 1.0                          # kit.scale: a giant's whole figure
-var cadence := 1.0                       # how fast clips play: 1 / sqrt(size)
+var size := 1.0                          # kit.scale: a giant's whole figure (times rec.scale and a child's stature)
+var cadence := 1.0                       # how fast clips play: 1 / sqrt(size x hips_k)
+var hips_k := 1.0                        # a child's hip height over the adult's (KChar.youth): its clips' hips motion is scaled by it
+var head_k := 1.0                        # a child's head over the adult's: the face's points and the mouth are sized by it
+var stride := 1.0                        # size x hips_k: a game moving a figure by a clip's root speed scales that by it
 var body_fix_off := false                # tools: the clip without _body_fix
 var four_arms := false                   # a mod gives it a second pair of arms (KChar.arms)
 var debug_mode := 0                      # 0=PBR, 1=RGB Layer Audit, 2=Normals, 3=ORM, 4=Edge Bevel/Crease
@@ -737,8 +740,13 @@ func apply(rec: Dictionary) -> void:
 	record = rec
 	var base_sc := float(kit.get("scale", 1.0))
 	var rec_sc := float(rec["scale"]) if rec.get("scale") != null else 1.0
-	size = base_sc * rec_sc
-	cadence = 1.0 / sqrt(maxf(0.1, size))
+	# a child (CHILDREN.md; KCharFigure apply): its stature, its legs (the clips' hips motion, a quicker cadence), its head
+	var yo := KChar.youth(rec, kit) if String(kit.get("style", "")) == "mpfb" else {}
+	size = base_sc * rec_sc * (float(yo["scale"]) if not yo.is_empty() else 1.0)
+	hips_k = float(yo["hips"]) if not yo.is_empty() else 1.0
+	head_k = float(yo["head"]) if not yo.is_empty() else 1.0
+	stride = size * hips_k
+	cadence = 1.0 / sqrt(maxf(0.1, size * hips_k))
 	skeleton.scale = Vector3.ONE * size
 	_face_off.clear()
 	_jaw_set = false
@@ -1844,7 +1852,7 @@ func _look_from() -> Array:
 	var o := Vector3((float(e[0][0]) + float(e[1][0])) / 2.0, (float(e[0][1]) + float(e[1][1])) / 2.0, (float(e[0][2]) + float(e[1][2])) / 2.0)
 	var h := _gp(_head)
 	var r := h.basis.get_rotation_quaternion() * _rest_q(_head).inverse()
-	return [h.origin + r * o, r]
+	return [h.origin + r * o * head_k, r]
 
 
 func _look(dt: float) -> void:
@@ -1903,8 +1911,8 @@ func _gaze() -> void:
 	var r := h.basis.get_rotation_quaternion() * _rest_q(_head).inverse()
 	var Rb := Basis(r)
 	var Gs := Rb * G * Rb.inverse()
-	var el := h.origin + r * Vector3(float(e[0][0]), float(e[0][1]), float(e[0][2])) if e.size() > 1 else Vector3.ZERO
-	var er := h.origin + r * Vector3(float(e[1][0]), float(e[1][1]), float(e[1][2])) if e.size() > 1 else Vector3.ZERO
+	var el := h.origin + r * Vector3(float(e[0][0]), float(e[0][1]), float(e[0][2])) * head_k if e.size() > 1 else Vector3.ZERO
+	var er := h.origin + r * Vector3(float(e[1][0]), float(e[1][1]), float(e[1][2])) * head_k if e.size() > 1 else Vector3.ZERO
 	for sm in _eye_mats:
 		var sm_eye: ShaderMaterial = sm as ShaderMaterial
 		sm_eye.set_shader_parameter("gaze", Gs)
@@ -2344,6 +2352,16 @@ func _slide() -> void:
 
 # the face's points (data/clips.json faces, metres from the head joint in the skeleton's frame at rest): turned with
 # the head. Returns [point, radius] (the radius 0 when the entry has none), or [] for a point the body lacks
+## the hips where the clip put them, its motion from the rest scaled to a child's legs (hips_k: a 4-year-old's sit drops
+## less than half as far as a man's); a grown figure's as the clip wrote them
+func _hips_clip() -> Vector3:
+	var p := skeleton.get_bone_pose_position(_hips)
+	if hips_k == 1.0:
+		return p
+	var r: Vector3 = KChar._v(skel["joints"][_hips]["t"])
+	return r + (p - r) * hips_k
+
+
 func _face_point(nm: String) -> Array:
 	if _head < 0:
 		return []
@@ -2355,7 +2373,8 @@ func _face_point(nm: String) -> Array:
 	if not _face_off.has(nm):
 		_face_off[nm] = skeleton.get_bone_global_rest(_head).basis.get_rotation_quaternion().inverse() * Vector3(o[0], o[1], o[2])
 	var h := _gp(_head)
-	return [h.origin + h.basis.get_rotation_quaternion() * (_face_off[nm] as Vector3), float(o[3]) if o.size() > 3 else 0.0]
+	# in the head's own size (a child's head_k: the points are the adult's)
+	return [h.origin + h.basis.get_rotation_quaternion() * (_face_off[nm] as Vector3) * head_k, (float(o[3]) if o.size() > 3 else 0.0) * head_k]
 
 
 # twin of bladeClear: a weapon's striking part (props.json blade) swung through the head, the neck or the trunk turns
@@ -3682,7 +3701,7 @@ func _cloth_of(part: Dictionary) -> Dictionary:
 
 # the chains' rest from the morphed garment (base positions plus the blend shapes' offsets)
 func _cloth_rest(want: Dictionary, w: PackedFloat64Array) -> void:
-	_caps = KChar.colliders(skel, w)
+	_caps = KChar.colliders(skel, w, morph.get("d", []))
 	# the joints' binds (morphed), for the seat's capsules: their rest ends ride a joint as a garment's chains do
 	_binds = {}
 	for m in want:
@@ -6420,6 +6439,7 @@ func _talk_jaw(dt: float) -> void:
 		_mouth_bag()
 	if _bag != null:
 		_bag.get_parent().visible = not _no_mouth
+		(_bag.get_parent() as Node3D).scale = Vector3.ONE * head_k      # a child's mouth in its head's size
 	var sample: Dictionary = {}
 	if not _say_plan.is_empty():
 		_say_t += dt
@@ -6519,7 +6539,7 @@ func _talk_jaw(dt: float) -> void:
 		return
 	var h := _gp(_head)
 	var q := h.basis.get_rotation_quaternion() * skeleton.get_bone_global_rest(_head).basis.get_rotation_quaternion().inverse()
-	var hinge := h.origin + q * Vector3(0.0, float(o[1]) + 0.02, float(o[2]) - 0.09)
+	var hinge := h.origin + q * Vector3(0.0, float(o[1]) + 0.02, float(o[2]) - 0.09) * head_k
 	var shape_v := Vector3(float(mix[1]), float(mix[2]) + 0.7 * float(mix[3]), brow_open)
 	for mi_v: Variant in _jaw_mis:
 		if not is_instance_valid(mi_v):
@@ -6759,7 +6779,7 @@ func _process(dt: float) -> void:
 		play(looping)
 		return
 	# the clip writes the hips where the base body's are; the morph moves them
-	skeleton.set_bone_pose_position(_hips, skeleton.get_bone_pose_position(_hips) + morph["d"][_hips])
+	skeleton.set_bone_pose_position(_hips, _hips_clip() + morph["d"][_hips])
 	_after_clip(dt)
 	_capes_step(dt)
 	_skirts_step(dt)
@@ -7117,7 +7137,7 @@ func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 	if not player.is_playing() and _clip != looping:
 		play(looping)
 		return
-	skeleton.set_bone_pose_position(_hips, skeleton.get_bone_pose_position(_hips) + morph["d"][_hips])
+	skeleton.set_bone_pose_position(_hips, _hips_clip() + morph["d"][_hips])
 	if not near_ik:
 		return
 	_grip()

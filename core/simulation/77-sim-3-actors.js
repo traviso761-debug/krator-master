@@ -9,6 +9,9 @@
 //   SIM.role({id, org, name, sched, prefers?:{ACT:{pin?:'home'|'work', kinds?:[..], ids?:[..], via?:'boat'|'buggy'}},
 //             speed?, layer?, mode?, fallback?:{ACT:ACT}})
 //   SIM.actor({id, role, org?, faction?, home, work?, sched?, transient?, group?, boat?:{dock, pier?, layer?}, speed?})
+//             age?: years (CHILDREN.md): the embodiment draws an actor under 19.4 as a child of its people (KCHAR.child, a
+//             KCharFigure of the child's stature) and a grown one as a stranger; the sim's decisions do not read it. A town
+//             gives its children a role of their own (their schedule: home, play, chores) and SIM.export carries the age
 //   SIM.group({id, kind, org, members:[actor ids], beasts?, mount?, vehicle?})
 //   SIM.event({id, kind, org, every:[minH,maxH] (world hours between firings), window?:[h0,h1], from:[ports], to:[ports]|'other',
 //              spread?: metres either side of the leader its members walk in pairs (1.6, a caravan 1.1); 0: single file, 1.4 m apart

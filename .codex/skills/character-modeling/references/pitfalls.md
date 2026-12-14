@@ -46,6 +46,12 @@ area you are about to change.
 - **Height overshoot at the slider ends** → limit the reach (0.5 of MakeHuman's range here).
 - **Delete groups not matching the morphed body** → evaluate mesh positions with shape keys applied.
 - **Morphs are linear** on the page; MakeHuman's macros are piecewise, so the extremes differ slightly. Accepted.
+- **A target appended outside a whole build (expressions, child ages) without collider radii** → `skeleton.json`
+  colliders carry a `dr` per target; one without it keeps the man's capsules, and on a much smaller body (a child,
+  `CHILDREN.md`) `bodyFix` holds the arms out level. Measure `dr` with `make_mpfb.colliders` for every new target.
+- **A body much smaller than the adult (children)** → the clip's hips motion and the face's points (`facePoint`, the
+  mouth's ball and teeth) are in the adult's metres: the child sinks through the floor in a sit and the mouth ball
+  stands out of its face. Scale the first by the hip height and the second by the head height (`CHILDREN.md`).
 
 ## 3. Clothing fit and clipping
 

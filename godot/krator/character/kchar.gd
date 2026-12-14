@@ -21,6 +21,11 @@ static func _v(a: Array) -> Vector3:
 	return Vector3(a[0], a[1], a[2])
 
 
+# a joint's morph move as a Vector3 (morph_joints' d holds Vector3; a record read from JSON, arrays)
+static func _dv(x: Variant) -> Vector3:
+	return x if x is Vector3 else _v(x)
+
+
 static func _q(a: Array) -> Quaternion:
 	return Quaternion(a[0], a[1], a[2], a[3])
 
@@ -127,6 +132,9 @@ static func arms(rec: Dictionary, kit: Dictionary) -> int:
 static func fits(it: Dictionary, rec: Dictionary, kit: Dictionary) -> bool:
 	if it["slot"] != "mods" and replaces_body(rec, kit):
 		return false
+	# a child wears the children's wardrobe alone (kit item child; KCHAR.fits)
+	if not bool(it.get("child", false)) and not youth(rec, kit).is_empty():
+		return false
 	if it["slot"] == "torso":
 		return int(it.get("arms", 2)) == arms(rec, kit)
 	if it["slot"] == "feet":
@@ -207,6 +215,48 @@ static func blank(kit: Dictionary) -> Dictionary:
 		"dye": {}, "facepaint": null, "makeup": null}
 
 
+# ---- children (CHILDREN.md; core/charactermodels/tools/children.py): twin of KCHAR.youth. rec.age in years; under ADULT a
+# MakeHuman body takes the child targets (kit.morph.child: per age [age, target, head, hips, scale]), weighed piecewise
+# between the knots, the last fading out to ADULT as the age slider's young end comes in. {} for a grown record, else
+# {k: per knot its weight, young, head, hips, scale}: the figure scales the body by scale, a clip's hips motion by hips,
+# the face's points and mouth by head
+const ADULT := 19.4
+
+
+static func youth(rec: Dictionary, kit: Dictionary) -> Dictionary:
+	var M: Dictionary = kit.get("morph", {}) if kit.get("morph") is Dictionary else {}
+	var K: Array = M.get("child", []) if M.get("child") is Array else []
+	var av: Variant = rec.get("age") if rec != null else null
+	if K.is_empty() or av == null or not (float(av) < ADULT):
+		return {}
+	var a := float(av)
+	var n := K.size()
+	var k: Array = []
+	k.resize(n)
+	k.fill(0.0)
+	var young := 0.0
+	if a <= float(K[0][0]):
+		k[0] = 1.0
+	elif a >= float(K[n - 1][0]):
+		young = minf(1.0, (a - float(K[n - 1][0])) / (ADULT - float(K[n - 1][0])))
+		k[n - 1] = 1.0 - young
+	else:
+		for i in n - 1:
+			if a < float(K[i + 1][0]):
+				var f: float = (a - float(K[i][0])) / (float(K[i + 1][0]) - float(K[i][0]))
+				k[i] = 1.0 - f
+				k[i + 1] = f
+				break
+	var mix := func(c: int) -> float:
+		var s := 0.0
+		var t := 0.0
+		for j in n:
+			s += float(k[j]) * float(K[j][c])
+			t += float(k[j])
+		return s + (1.0 - t)
+	return {"k": k, "young": young, "head": mix.call(2), "hips": mix.call(3), "scale": mix.call(4)}
+
+
 static func morph_weights(rec: Dictionary, kit: Dictionary) -> PackedFloat64Array:
 	var M: Dictionary = kit["morph"]
 	var w := PackedFloat64Array()
@@ -231,6 +281,31 @@ static func morph_weights(rec: Dictionary, kit: Dictionary) -> PackedFloat64Arra
 				var r: String = RACES[k]
 				if A.get(r) != null:
 					w[int(A[r])] = maxf(0.0, float(a.get(r, 0.0))) / total - float(base[k]) / bsum
+	var y := youth(rec, kit)
+	if not y.is_empty():      # a child: the other sliders' adult deltas damped (KCHAR.morphWeights)
+		var young := float(y["young"])
+		var age_s = null
+		for s in M["morphs"]:
+			var f := 1.0
+			if s["id"] == "age":
+				f = 0.0
+				age_s = s
+			elif s.get("group", "") == "Body":
+				f = young if (s["id"] == "cupsize" or s["id"] == "firmness") else 0.3 + 0.7 * young
+			elif s.get("group", "") == "Face":
+				f = float(y["head"])
+			if s.has("minus"):
+				w[int(s["minus"])] *= f
+			if s.has("plus"):
+				w[int(s["plus"])] *= f
+		for r in RACES:
+			if A.get(r) != null:
+				w[int(A[r])] *= float(y["head"])
+		if age_s != null and age_s.has("minus"):
+			w[int(age_s["minus"])] = young
+		var K: Array = M["child"]
+		for j in K.size():
+			w[int(K[j][1])] = float(y["k"][j])
 	return w
 
 
@@ -455,9 +530,96 @@ static func stranger(sd: int, kit: Dictionary, people = null, spread := 0.45, re
 	return rec
 
 
+# a people's child (twin of KCHAR.child): age in years (< 0: drawn from people.children.ages, 3 to 12); the children's
+# wardrobe only (a children's outfit of the people's, else each slot drawn), face sliders at 0.6 of a stranger's spread
+# and the people's face biases, no body or age slider, no beard, headgear or mods, hair never grey
+static func child(sd: int, kit: Dictionary, people = null, age := -1.0) -> Dictionary:
+	var r = KRand.Stream.new(sd)
+	var rec := blank(kit)
+	var P: Dictionary = people if people != null else {}
+	var C: Dictionary = P.get("children", {}) if P.get("children") is Dictionary else {}
+	var sex := String(kit["body"]).trim_prefix("mpfb_")
+	var ages: Array = C.get("ages", [3, 12])
+	var a: float = age if age >= 0.0 else float(ages[0]) + (float(ages[1]) - float(ages[0])) * r.next()
+	rec["age"] = _round(a * 10) / 10
+	rec["tier"] = "child"
+	var outs = C.get("outfits", {}).get(sex)
+	var o = null
+	if outs is Array and (outs as Array).size() > 0:
+		o = outs[int(floor(r.next() * outs.size()))]
+	for slot in ["torso", "legs", "feet"]:
+		var id = null
+		if o != null:
+			var want = o.get(slot)
+			if want != null:
+				for it in kit["items"]:
+					if it["id"] == want and it["slot"] == slot and bool(it.get("child", false)):
+						id = want
+						break
+		else:
+			var have := []
+			for it in kit["items"]:
+				if bool(it.get("child", false)) and it["slot"] == slot:
+					have.append(it)
+			if have.size() and r.next() < (0.8 if slot == "feet" else 1.0):
+				id = have[int(floor(r.next() * have.size()))]["id"]
+		rec["armour"][slot] = id
+	var hairs := []
+	for it in kit["items"]:
+		if bool(it.get("child", false)) and it["slot"] == "hair":
+			hairs.append(it)
+	var styles = C.get("styles", {}).get(sex)
+	if styles == null:
+		styles = P.get("styles", {}).get(sex)
+	if styles != null:
+		var pref := []
+		for it in hairs:
+			if styles.has(it["id"]):
+				pref.append(it)
+		if pref.size():
+			hairs = pref
+	rec["hair"] = hairs[int(floor(r.next() * hairs.size()))]["id"] if hairs.size() and r.next() < 0.95 else null
+	rec["morph"] = {}
+	var bias: Dictionary = P.get("morph", {})
+	for s in kit["morph"]["morphs"]:
+		if s.get("group", "") != "Face":
+			continue
+		var v: float
+		if bias.has(s["id"]):
+			var lr: Array = bias[s["id"]]
+			v = lr[0] + (lr[1] - lr[0]) * r.next()
+		else:
+			v = (r.next() * 2 - 1) * 0.45 * 0.6
+		v = _round(v * 100) / 100
+		if v != 0:
+			rec["morph"][s["id"]] = v
+	var A: Dictionary = P.get("ancestry", {"african": [0, 1], "asian": [0, 1], "caucasian": [0, 1]})
+	rec["ancestry"] = {}
+	for k in RACES:
+		var lr: Array = A.get(k, [0, 0])
+		rec["ancestry"][k] = _round((lr[0] + (lr[1] - lr[0]) * r.next()) * 100) / 100
+	rec["skin"] = along(P.get("skin", ["#f1d2bd", "#c58c63", "#5a3a26"]), r.next())
+	var hc: Array = P.get("hair", ["#2a1d15", "#5a3a22", "#8a6238", "#c9a35a"])
+	rec["hair_color"] = hc[int(floor(r.next() * hc.size()))]
+	var eyes: Array = P.get("eyes", ["#3b2414", "#5a3a22", "#6e5a2e", "#4a5a3a", "#4e6a80"])
+	rec["eye_color"] = eyes[int(floor(r.next() * eyes.size()))]
+	if P.get("coat") != null:
+		rec["coat"] = P["coat"]
+	rec["people"] = P.get("id")
+	return rec
+
+
 # the capsules a garment's cloth chains stay out of, their radii under morph weights w (as KCHAR.colliders)
-static func colliders(skel: Dictionary, w: PackedFloat64Array) -> Array:
+static func colliders(skel: Dictionary, w: PackedFloat64Array, d: Array = []) -> Array:
 	var out := []
+	# d (morph_joints' d): the seat's rest ends moved into the morphed body, each with its joint, its offset from the
+	# joint scaled as the radius is (KCHAR.colliders: in a child of 8 the base's buttocks are at its shoulders)
+	var P := []
+	if not d.is_empty():
+		var t0 := []
+		for j in skel["joints"]:
+			t0.append(_v(j["t"]))
+		P = fk(skel, t0)["P"]
 	for c in skel.get("colliders", []):
 		var r: float = float(c["r"])
 		for t in c.get("dr", {}):
@@ -467,8 +629,14 @@ static func colliders(skel: Dictionary, w: PackedFloat64Array) -> Array:
 		# the seat's have rest ends (pa, pb: the body's model space) carried by joints a and b
 		# the push's end radii (ra, rb) scale with the capsule's
 		var k: float = maxf(0.01, r) / float(c["r"])
-		out.append({"a": int(c["a"]), "b": int(c["b"]), "r": maxf(0.01, r),
-			"pa": _v(c["pa"]) if c.has("pa") else null, "pb": _v(c["pb"]) if c.has("pb") else null,
+		var pa = _v(c["pa"]) if c.has("pa") else null
+		var pb = _v(c["pb"]) if c.has("pb") else null
+		if not P.is_empty():
+			if pa != null:
+				pa = (P[int(c["a"])] as Vector3) + _dv(d[int(c["a"])]) + (pa - (P[int(c["a"])] as Vector3)) * k
+			if pb != null:
+				pb = (P[int(c["b"])] as Vector3) + _dv(d[int(c["b"])]) + (pb - (P[int(c["b"])] as Vector3)) * k
+		out.append({"a": int(c["a"]), "b": int(c["b"]), "r": maxf(0.01, r), "pa": pa, "pb": pb,
 			"ra": float(c.get("ra", c["r"])) * k, "rb": float(c.get("rb", c["r"])) * k})
 	return out
 
