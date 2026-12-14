@@ -1,5 +1,6 @@
 extends SceneTree
-## The town sim modules (krator/sim/town/): the day books, the production governor, spoilage and keeping.
+## The town sim modules (krator/sim/town/): the day books and the running ledger, the stores, the production governor,
+## spoilage and keeping.
 ##   godot --headless --path godot --script res://tests/sim/ktown_test.gd
 
 const KTownBooks := preload("res://krator/sim/town/ktown_books.gd")
@@ -7,6 +8,7 @@ const KTownGovern := preload("res://krator/sim/town/ktown_govern.gd")
 const KTownSpoil := preload("res://krator/sim/town/ktown_spoil.gd")
 const KTownMoney := preload("res://krator/sim/town/ktown_money.gd")
 const KTownRota := preload("res://krator/sim/town/ktown_rota.gd")
+const KTownStore := preload("res://krator/sim/town/ktown_store.gd")
 
 var passed := 0
 var failed := 0
@@ -29,6 +31,8 @@ func _initialize() -> void:
 	_rota()
 	_abstract()
 	_trade()
+	_store()
+	_ledger()
 	print("ktown: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
 
@@ -191,3 +195,63 @@ func _trade() -> void:
 	ok("trade: the carrier made trips", rt.trips >= 5, str(rt.trips))
 	ok("trade: the city is fed from the farm", float(rt.carried.get("rice", 0.0)) > 300.0, str(rt.carried))
 	ok("trade: the city's shortfall is small", float(r["short"]) < 0.25 * (float(r["used"]) + float(r["short"])), str(r))
+
+
+## the stores: room by kg and m3, put and take, the overflow reported and never written, bulk bins apart, loads, sections
+func _store() -> void:
+	var dens := {"grain": 750.0, "wool": 120.0, "salt": 1200.0}
+	var st := {"stock": {}, "cap_kg": 100.0, "cap_m3": 0.5}
+	ok("store: an empty store's room is its kg for a dense good", absf(KTownStore.room_for(st, "salt", dens) - 100.0) < 1e-5)
+	ok("store: and its m3 for a light one", absf(KTownStore.room_for(st, "wool", dens) - 60.0) < 1e-5,
+		str(KTownStore.room_for(st, "wool", dens)))
+	var over := {}
+	var got := KTownStore.put(st, "wool", 80.0, dens, over)
+	ok("store: put lays in what fits", absf(got - 60.0) < 1e-5, str(got))
+	ok("store: the rest is reported, not written", absf(float(over.get("wool", 0.0)) - 20.0) < 1e-5 and float(st["stock"]["wool"]) <= 60.0, str(over))
+	var h: Vector2 = KTownStore.held(st, dens)
+	ok("store: held is its kg and m3", absf(h.x - 60.0) < 1e-4 and absf(h.y - 0.5) < 1e-4, str(h))
+	ok("store: full, it has no room", KTownStore.room_for(st, "salt", dens) < 1e-4, str(KTownStore.room_for(st, "salt", dens)))
+	ok("store: take gives what is there", absf(KTownStore.take(st, "wool", 100.0) - 60.0) < 1e-5 and float(st["stock"]["wool"]) == 0.0)
+	ok("store: take of a good it lacks gives nothing", KTownStore.take(st, "salt", 5.0) == 0.0)
+	ok("store: put of nothing is nothing", KTownStore.put(st, "salt", -3.0, dens) == 0.0 and not (st["stock"] as Dictionary).has("salt"))
+	var none := {"stock": {}}
+	ok("store: a store with no containers holds nothing", KTownStore.room_for(none, "salt", dens) == 0.0 and KTownStore.put(none, "salt", 1.0, dens) == 0.0)
+	var gr := {"stock": {"grain": 100.0}, "cap_kg": 1100.0 + 50.0, "cap_m3": 1.0 + 0.1, "gen_kg": 50.0, "gen_m3": 0.1,
+		"bulk": {"m3": 1.0, "goods": ["grain"]}}
+	ok("store: the bulk bins hold their goods apart", absf(KTownStore.room_for(gr, "grain", dens) - minf(1100.0 - 100.0, (1.0 - 100.0 / 750.0) * 750.0)) < 1e-3,
+		str(KTownStore.room_for(gr, "grain", dens)))
+	ok("store: and the pieces the rest", absf(KTownStore.room_for(gr, "salt", dens) - 50.0) < 1e-3, str(KTownStore.room_for(gr, "salt", dens)))
+	var bag := {"grain": 20.0}
+	ok("store: a bag is bounded by its kg", absf(KTownStore.load_room(bag, "wool", 30.0, -1.0, dens) - 10.0) < 1e-6)
+	ok("store: a hold by its kg and m3", absf(KTownStore.load_room({}, "wool", 500.0, 1.0, dens) - 120.0) < 1e-6)
+	var fit: Dictionary = KTownStore.fit_load({"grain": 600.0, "wool": 120.0}, 300.0, 10.0, dens)
+	ok("store: a manifest scales down together to its hold", absf(float(fit["grain"]) - 250.0) < 1e-4 and absf(float(fit["wool"]) - 50.0) < 1e-4, str(fit))
+	# sections: three, each taking one good up to 10 units; a works' output keeps the last free one
+	var secs := [{"accepts": ["grain", "flour"]}, {"accepts": ["grain", "flour"]}, {"accepts": ["grain", "flour"]}]
+	var cap := func(_sec: Dictionary, _g: String) -> float: return 10.0
+	var assign: Array = []
+	var f1: Dictionary = KTownStore.sections_fill(secs, assign, {"grain": 25.0}, cap, ["flour"])
+	ok("store: a works keeps a section for its make", (f1["reserved"] as Dictionary).values().has("flour"), str(f1))
+	ok("store: what does not fit its sections is over", absf(float((f1["over"] as Dictionary).get("grain", 0.0)) - 5.0) < 1e-6, str(f1["over"]))
+	ok("store: the make has its section's room", absf(KTownStore.sections_room(secs, f1, "flour", cap) - 10.0) < 1e-6)
+	ok("store: the over good has none", KTownStore.sections_room(secs, f1, "grain", cap) == 0.0)
+	var f2: Dictionary = KTownStore.sections_fill(secs, assign, {"grain": 12.0, "flour": 4.0}, cap, ["flour"])
+	ok("store: a section keeps its good while the good needs it", str(assign[0]) == "grain" and str(assign[1]) == "grain" and str(assign[2]) == "flour", str(assign))
+	ok("store: room in a part-filled section", absf(KTownStore.sections_room(secs, f2, "grain", cap) - 8.0) < 1e-6, str(f2))
+	var rule: Array = KTownStore.piece_rule("no_such_piece_anywhere")
+	ok("store: an unknown piece has no rule (the town counts it as assumed)", rule.is_empty())
+
+
+## the running ledger: kept by good or by column, one residual for both
+func _ledger() -> void:
+	var L := KTownBooks.ledger_open({"grain": 100.0})
+	KTownBooks.ledger_book(L, "made", "grain", 30.0)
+	KTownBooks.ledger_book(L, "consumed", "grain", 20.0)
+	KTownBooks.ledger_book(L, "imported", "salt", 5.0)
+	var r: Dictionary = KTownBooks.ledger_residuals(L.keys(), KTownBooks.by_good(L), {"grain": 110.0, "salt": 5.0})
+	ok("ledger: books that close have no residual", float(r["max_abs_residual"]) < 1e-9, str(r))
+	var r2: Dictionary = KTownBooks.ledger_residuals(L.keys(), KTownBooks.by_good(L), {"grain": 109.0, "salt": 5.0})
+	ok("ledger: a lost kilo is a residual", absf(float(r2["max_abs_residual"]) - 1.0) < 1e-9 and float(r2["rows"]["grain"]["residual"]) < 0.0, str(r2))
+	var C := {"opening": {"grain": 100.0}, "made": {"grain": 30.0}, "consumed": {"grain": 20.0}, "spoiled": {"grain": 0.0}}
+	var r3: Dictionary = KTownBooks.ledger_residuals(["grain"], KTownBooks.by_col(C), {"grain": 110.0})
+	ok("ledger: kept by column, the same check", float(r3["max_abs_residual"]) < 1e-9 and float(r3["rows"]["grain"]["stolen"]) == 0.0, str(r3))

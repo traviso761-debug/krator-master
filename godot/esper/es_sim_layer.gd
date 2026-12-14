@@ -138,6 +138,7 @@ const KItems := preload("res://krator/items/kitems.gd")
 const KInventory := preload("res://krator/items/kinventory.gd")
 const KTrade := preload("res://krator/items/ktrade.gd")
 const KTownBooks := preload("res://krator/sim/town/ktown_books.gd")
+const KTownStore := preload("res://krator/sim/town/ktown_store.gd")
 const KTownGovern := preload("res://krator/sim/town/ktown_govern.gd")
 const KTownSpoil := preload("res://krator/sim/town/ktown_spoil.gd")
 const CURRENCY := "talent"
@@ -1488,9 +1489,7 @@ func _nearest_food_shop(from: Vector2) -> String:
 
 # ================================================================================================================ economy
 func _book(col: String, g: String, q: float) -> void:
-	if not ledger.has(g):
-		ledger[g] = {"opening": 0.0, "made": 0.0, "imported": 0.0, "exported": 0.0, "consumed": 0.0, "spoiled": 0.0, "stolen": 0.0}
-	(ledger[g] as Dictionary)[col] = float((ledger[g] as Dictionary)[col]) + q
+	KTownBooks.ledger_book(ledger, col, g, q)
 
 
 func _holdings() -> Dictionary:
@@ -1567,16 +1566,9 @@ func reset_ledger() -> void:
 ## the town's books: every good's residual (closing - (opening + made + imported - exported - consumed - spoiled - stolen)), and
 ## the money's; `ok` when both are under a hundredth (Skywatch's rule)
 func get_ledger_report() -> Dictionary:
-	var h := _holdings()
-	var worst := 0.0
-	var rows := {}
-	for g: String in ledger.keys():
-		var L: Dictionary = ledger[g]
-		var expect: float = float(L["opening"]) + float(L["made"]) + float(L["imported"]) - float(L["exported"]) - float(L["consumed"]) - float(L["spoiled"]) - float(L["stolen"])
-		var res: float = float(h.get(g, 0.0)) - expect
-		rows[g] = {"closing": h.get(g, 0.0), "made": L["made"], "consumed": L["consumed"], "imported": L["imported"], "exported": L["exported"], "stolen": L["stolen"],
-			"spoiled": L["spoiled"], "residual": res}
-		worst = maxf(worst, absf(res))
+	var gr: Dictionary = KTownBooks.ledger_residuals(ledger.keys(), KTownBooks.by_good(ledger), _holdings())
+	var worst: float = float(gr["max_abs_residual"])
+	var rows: Dictionary = gr["rows"]
 	# the money: the town's accounts against their books (opening + minted - burned + in - out), and every book closing
 	var mres := 0.0
 	var bad: Array = kmoney.call("check") if kmoney != null else []
@@ -1823,62 +1815,27 @@ func _holds(p: Dictionary, g: String) -> bool:
 
 ## what a place holds now, kg and m3
 func held(pid: String) -> Vector2:
-	var st: Dictionary = (places[pid] as Dictionary)["stock"]
-	var kg := 0.0
-	var m3 := 0.0
-	for g: String in st.keys():
-		var q := float(st[g])
-		if q > 0.0:
-			kg += q
-			m3 += q / float(EsGoods.KG_M3.get(g, 500.0))
-	return Vector2(kg, m3)
+	return KTownStore.held(places[pid], EsGoods.KG_M3)
 
 
 ## the room a place's containers have left for a good (kg): a kit's bulk bins for the goods they take, the laid pieces for
 ## the rest (each compartment bounded on its own, so the whole never holds more than both)
 func room_for(pid: String, g: String) -> float:
-	var p: Dictionary = places[pid]
-	if float(p.get("cap_kg", 0.0)) <= 0.0:
-		return 0.0
-	var bulk: Dictionary = p.get("bulk", {})
-	var in_bulk: bool = not bulk.is_empty() and (bulk["goods"] as Array).has(g)
-	var kg := 0.0
-	var m3 := 0.0
-	var st: Dictionary = p["stock"]
-	for g2: String in st.keys():
-		var q := float(st[g2])
-		if q <= 0.0 or (not bulk.is_empty() and (bulk["goods"] as Array).has(g2)) != in_bulk:
-			continue
-		kg += q
-		m3 += q / float(EsGoods.KG_M3.get(g2, 500.0))
-	var cap_m3: float = float(bulk["m3"]) if in_bulk else float(p.get("gen_m3", p["cap_m3"]))
-	var cap_kg: float = cap_m3 * EsGoods.BEAR_KG_M3 if in_bulk else float(p.get("gen_kg", p["cap_kg"]))
-	return maxf(0.0, minf(cap_kg - kg, (cap_m3 - m3) * float(EsGoods.KG_M3.get(g, 500.0))) - 1e-6)
+	return KTownStore.room_for(places[pid], g, EsGoods.KG_M3)
 
 
 ## put kg of a good into a place's containers -> what fitted
 func _put(p: Dictionary, g: String, kg: float) -> float:
-	var q := minf(kg, room_for(str(p["id"]), g))
-	if q <= 0.0:
-		return 0.0
-	(p["stock"] as Dictionary)[g] = float((p["stock"] as Dictionary).get(g, 0.0)) + q
-	return q
+	return KTownStore.put(p, g, kg, EsGoods.KG_M3)
 
 
 ## take up to kg of a good from a place -> what it got
 func _take(p: Dictionary, g: String, kg: float) -> float:
-	var q := minf(kg, float((p["stock"] as Dictionary).get(g, 0.0)))
-	if q <= 0.0:
-		return 0.0
-	(p["stock"] as Dictionary)[g] = float((p["stock"] as Dictionary)[g]) - q
-	return q
+	return KTownStore.take(p, g, kg)
 
 
 func _bag_kg(c: Dictionary) -> float:
-	var kg := 0.0
-	for g: String in (c["bag"] as Dictionary).keys():
-		kg += float((c["bag"] as Dictionary)[g])
-	return kg
+	return KTownStore.load_kg(c["bag"])
 
 
 func _carry_room(c: Dictionary) -> float:
@@ -1891,12 +1848,7 @@ func _bag_add(c: Dictionary, g: String, kg: float) -> void:
 
 
 func _caravan_room(cv: Dictionary, g: String) -> float:
-	var kg := 0.0
-	var m3 := 0.0
-	for g2: String in (cv["cargo"] as Dictionary).keys():
-		kg += float((cv["cargo"] as Dictionary)[g2])
-		m3 += float((cv["cargo"] as Dictionary)[g2]) / float(EsGoods.KG_M3.get(g2, 500.0))
-	return maxf(0.0, minf(float(cv["cap_kg"]) - kg, (float(cv["cap_m3"]) - m3) * float(EsGoods.KG_M3.get(g, 500.0))))
+	return KTownStore.load_room(cv["cargo"], g, float(cv["cap_kg"]), float(cv["cap_m3"]), EsGoods.KG_M3)
 
 
 ## where a hand-over is stood: a ring round the place's door (1.3 m, then 2.4 m), one to a spot

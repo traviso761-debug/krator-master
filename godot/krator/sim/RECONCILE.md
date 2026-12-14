@@ -201,6 +201,18 @@ The audit comes first, so every later step is measured. Each step keeps every to
    owner's decision (section 6, decision 2).
 3. **Stores and books.** Write `ktown_store` and the extended `ktown_books`, taken from Esper and proved on Esper: its
    audit must not move. Then Longsong, then Skywatch.
+   **Done for Esper and Longsong (2026-12-14).** `town/ktown_store.gd`: `held`, `room_for` (bounded by kg and m3, the
+   kit's bulk bins apart), `put` (what does not fit goes to an `over` dict, never written), `take`, a load's room and
+   scale-down (`load_room`, `fit_load`), Skywatch's sections (`sections_fill`, `sections_room`: one good per section,
+   kept while it needs it, a section held for a works' make) and the container rules (`piece_rule`, from
+   `cargo_amounts.json`, else the catalog's specs). `town/ktown_books.gd` gains the running ledger (`ledger_book`,
+   `ledger_open`, `ledger_residuals` over a ledger kept by good or by column). Esper (`es_goods.gd`,
+   `es_sim_layer.gd`) and Longsong (`oidong/ov_monastery_econ.gd`) call them; their copies are gone. Proved: Esper's
+   runner line is unchanged (24 / 1 / 0, C6b 16.2%; 755 people, 5013 meals, 8101 drinks, 216 purchases, 4 caravan
+   trades), its own audit 23 / 1 and `esper_test` 55 / 0; Longsong's runner output is identical line for line
+   (22 / 3 / 0), its own audit 24 / 1 (C9, as the runner). `oidong_monastery_full_test` fails M5 (no extraplanar
+   NPCs spawned headless) and Cham (no dancers): character spawns, not the stores. `tests/sim/ktown_test.gd` covers the
+   store and the ledger. Skywatch moves with its clock (step 2's decision); its sections are already the module's.
 4. **Money.** The day's close, the EMA price and the shop record in `ktown_money`. KMoney for Battered Port, Erewhon and
    Girder.
 5. **The walk graph and places.** `ktown_walk` and `ktown_places`: Longsong first (it is already AStar3D), then Esper,

@@ -10,10 +10,18 @@ extends RefCounted
 ##   books.observe(minute, {"made": ledger.made, "used": ledger.consumed, "short": ledger.short, ...})   # each hour
 ##   books.rate("flour", minute, ["used", "short"])   -> {used: a day, short: a day}
 ##
+## THE RUNNING LEDGER (static, RECONCILE.md step 3): a town's goods since it opened its books, kept by good
+## ({good: {opening, made, ...}}, Esper's shape: `ledger_book`, `ledger_open`) or by column ({col: {good: n}}, Longsong's),
+## and one residual check for both, against what the town holds now (its holdings function: stores, bags, carts,
+## caravans): `ledger_residuals(goods, KTownBooks.by_good(L) or by_col(L), holdings)`.
+##
 ## `observe` takes running totals ({kind: {good: n}}); a total that fell (the town reset its ledger) starts again
 ## from where it is, and nothing of it is booked. `add` books one flow directly, for a town without running totals.
 
-const KINDS: Array[String] = ["made", "used", "short", "exported", "imported", "spoiled"]
+const KINDS: Array[String] = ["made", "used", "short", "exported", "imported", "spoiled", "consumed"]
+## the running ledger's columns (a town's books since it opened them): closing = opening + made + imported - exported -
+## consumed - spoiled - stolen, and what differs is the residual (RECONCILE.md step 3: one ledger report for every town)
+const LEDGER_COLS: Array[String] = ["opening", "made", "imported", "exported", "consumed", "spoiled", "stolen"]
 
 var window: int = 3                  # the whole days a rate is taken over (today so far on the first day)
 var keep_days: int = 14              # the days kept
@@ -94,3 +102,51 @@ func rate(good: String, minute: float, kinds: Array, p_window: int = -1) -> Dict
 	for kind: Variant in kinds:
 		out[kind] = float(tot.get(kind, 0.0)) / days if days > 0.0 else 0.0
 	return out
+
+
+## ------------------------------------------------------------------------------------------------ the running ledger
+## one flow into a ledger kept by good (a new good opens with every column at 0)
+static func ledger_book(ledger: Dictionary, col: String, g: String, q: float) -> void:
+	if not ledger.has(g):
+		var row := {}
+		for c: String in LEDGER_COLS:
+			row[c] = 0.0
+		ledger[g] = row
+	(ledger[g] as Dictionary)[col] = float((ledger[g] as Dictionary)[col]) + q
+
+
+## a ledger kept by good, opened on what the town holds now
+static func ledger_open(holdings: Dictionary) -> Dictionary:
+	var ledger := {}
+	for g: Variant in holdings.keys():
+		ledger_book(ledger, "opening", str(g), float(holdings[g]))
+	return ledger
+
+
+## a column reader for a ledger kept by good ({good: {col: n}}): (good, col) -> n (0 for a column it does not keep)
+static func by_good(ledger: Dictionary) -> Callable:
+	return func(g: String, col: String) -> float: return float(((ledger.get(g, {})) as Dictionary).get(col, 0.0))
+
+
+## a column reader for a ledger kept by column ({col: {good: n}})
+static func by_col(ledger: Dictionary) -> Callable:
+	return func(g: String, col: String) -> float: return float(((ledger.get(col, {})) as Dictionary).get(g, 0.0))
+
+
+## every good's residual against what the town holds: {max_abs_residual, rows: {good: {the columns, closing, residual}}};
+## the residual is closing - (opening + made + imported - exported - consumed - spoiled - stolen), signed
+static func ledger_residuals(goods: Array, col: Callable, holdings: Dictionary) -> Dictionary:
+	var worst := 0.0
+	var rows := {}
+	for g_v: Variant in goods:
+		var g: String = str(g_v)
+		var expect: float = float(col.call(g, "opening")) + float(col.call(g, "made")) + float(col.call(g, "imported")) - float(col.call(g, "exported")) \
+			- float(col.call(g, "consumed")) - float(col.call(g, "spoiled")) - float(col.call(g, "stolen"))
+		var cl: float = float(holdings.get(g, 0.0))
+		var res: float = cl - expect
+		var row := {"closing": cl, "residual": res}
+		for c: String in LEDGER_COLS:
+			row[c] = float(col.call(g, c))
+		rows[g] = row
+		worst = maxf(worst, absf(res))
+	return {"max_abs_residual": worst, "rows": rows}

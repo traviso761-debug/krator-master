@@ -10,6 +10,7 @@ extends RefCounted
 ## crop lies in sacks at its edge until a farmer carries it in.
 
 const EsperInteriors := preload("res://esper/es_interiors.gd")
+const KTownStore := preload("res://krator/sim/town/ktown_store.gd")
 
 ## each good's packed density (kg a cubic metre): a store holds min(its kg, its m3 x this)
 const KG_M3 := {"water": 1000.0, "grain": 750.0, "bread": 300.0, "dates": 700.0, "fodder": 150.0, "salt": 1200.0, "tea": 350.0,
@@ -18,7 +19,7 @@ const KG_M3 := {"water": 1000.0, "grain": 750.0, "bread": 300.0, "dates": 700.0,
 const FILL := [["_sack", 0.7], ["storage_jar", 0.45], ["trade_bin", 0.7], ["_larder", 0.5], ["_barrel", 0.55], ["_crate", 0.65],
 	["_hayrack", 0.6], ["_basket", 0.5], ["_chest", 0.6]]
 const NOT_STORE := ["quench_barrel", "bottle_crate", "bread_basket", "strongbox"]
-const BEAR_KG_M3 := 1100.0
+const BEAR_KG_M3 := KTownStore.BEAR_KG_M3
 ## the store furniture each kind of place lays, and how many at most (what the room has space for is what is drawn)
 const STORE_PIECES := {
 	"store": ["generic_sack", 90],          # the granary and the silos: sacks along the walls, two deep
@@ -38,7 +39,6 @@ const KIT_BULK := {
 	"vern_silos": {"what": "silo tower", "n": 3, "r": 1.75, "h": 7.0, "goods": ["grain", "dates"], "sacks": false},
 }
 const FILL_BULK := 0.85
-const CARGO_AMOUNTS := "res://data/props/trade/cargo_amounts.json"
 const FIELD_SACKS := 6                      # the sacks at a field's edge its crop is picked into
 const FIELD_PIECE := "generic_sack"
 
@@ -48,20 +48,12 @@ const FIELD_PIECE := "generic_sack"
 ## spec drawn as this piece (KratorItemCatalog.BASE_CONTAINER_SPECS, by `cat_proto`), else a share of its box (FILL; such a
 ## piece is counted in `assumed` so the audit can name it)
 static var assumed := {}
-static var _rules := {}
 static func piece_hold(key: String, box: Vector3) -> Array:
 	if not is_store_piece(key):
 		return [0.0, 0.0]
-	if _rules.is_empty():
-		var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(CARGO_AMOUNTS))
-		_rules = ((doc as Dictionary).get("props", {}) if doc is Dictionary else {}) as Dictionary
-		_rules["__loaded"] = true
-	if _rules.has(key):
-		var r: Dictionary = _rules[key]
-		return [float(r.get("holds_kg", 0.0)), float(r.get("holds_m3", 0.0))]
-	for spec: Dictionary in KratorItemCatalog.BASE_CONTAINER_SPECS.values():
-		if str(spec.get("cat_proto", "")) == key:
-			return [float(spec["cap_kg"]), float(spec["cap_m3"])]
+	var rule: Array = KTownStore.piece_rule(key)
+	if not rule.is_empty():
+		return rule
 	assumed[key] = true
 	var fill := 0.0
 	for f: Array in FILL:

@@ -11,7 +11,8 @@ no `class_name`.
 
 | File | What | The JS it follows |
 |---|---|---|
-| `ktown_books.gd` | the goods books by the day (made, used, short, exported, imported, spoiled); reads a host's running totals | `77-sim-6-economy.js` E.day |
+| `ktown_books.gd` | the goods books by the day (made, used, short, exported, imported, spoiled); reads a host's running totals; the running ledger (opening, made, imported, exported, consumed, spoiled, stolen) and its residual per good, kept by good or by column | `77-sim-6-economy.js` E.day; Esper's ledger |
+| `ktown_store.gd` | stores bounded by kg and m3 (the kit's bulk bins apart): held, room, put with the overflow reported and never written, take; a load's room and scale-down; Skywatch's one-good sections; container rules from `cargo_amounts.json` or the catalog | Esper's `es_goods.gd`, Skywatch's `_place_hold` |
 | `ktown_govern.gd` | the production governor: each workshop's rate from demand, cover and the supply line | `77-sim-6-govern.js` |
 | `ktown_spoil.gd` | nightly spoilage, keeping by a preserver (salt), seasoning | `77-sim-6-govern.js` |
 | `ktown_money.gd` | cost prices (labour and inputs), wages by the hour, scarcity prices from the governor's look, the markup level, spending that follows savings | `77-sim-6-money.js` M1, M2 |

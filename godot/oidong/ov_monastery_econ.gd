@@ -16,6 +16,7 @@ extends Node3D
 const VehiclesLoader := preload("res://krator/vehicles_loader.gd")
 const KMoney := preload("res://krator/items/kmoney.gd")
 const KTownBooks := preload("res://krator/sim/town/ktown_books.gd")
+const KTownStore := preload("res://krator/sim/town/ktown_store.gd")
 const KTownGovern := preload("res://krator/sim/town/ktown_govern.gd")
 const KTownSpoil := preload("res://krator/sim/town/ktown_spoil.gd")
 const KItems := preload("res://krator/items/kitems.gd")
@@ -106,7 +107,7 @@ const DRAWN_STORES := {
 ## a rack of casks has air between them); its kg the m3 at 1100 kg/m3, the most a stored good weighs packed (salt)
 const FILL := [["_sack", 0.7], ["_barrel", 0.55], ["storage_jar", 0.45], ["_crate", 0.65], ["trade_bin", 0.7], ["_larder", 0.5],
 	["trade_vat", 0.6], ["_keg", 0.5], ["_chest", 0.6], ["poor_store", 0.5], ["meal_ark", 0.6], ["_basket", 0.5]]
-const BEAR_KG_M3 := 1100.0
+const BEAR_KG_M3 := KTownStore.BEAR_KG_M3
 ## a meal (kg): tsampa and butter tea, drawn by the eater where it is eaten (the refectory hall, a hall's vats, a tea house)
 const MEAL := {"tsampa": 0.25, "butter_tea": 0.35}
 ## what a person at prayer in the assembly hall burns an hour (kg): the butter lamps and the incense
@@ -669,23 +670,11 @@ func _spoil_night() -> void:
 
 ## what a store holds, in kg and m3, and the room it has for a good (kg)
 func held(pid: String) -> Vector2:
-	var stk: Dictionary = (depots[pid] as Dictionary)["stock"]
-	var kg := 0.0
-	var m3 := 0.0
-	for g: Variant in stk:
-		var q := float(stk[g])
-		if q > 0.0:
-			kg += q
-			m3 += q / float(KG_M3[g])
-	return Vector2(kg, m3)
+	return KTownStore.held(depots[pid], KG_M3)
 
 
 func room_for(pid: String, g: String) -> float:
-	var d: Dictionary = depots[pid]
-	if float(d.get("cap_kg", 0.0)) <= 0.0:
-		return 0.0
-	var h := held(pid)
-	return maxf(0.0, minf(float(d["cap_kg"]) - h.x, (float(d["cap_m3"]) - h.y) * float(KG_M3[g])) - 1e-6)
+	return KTownStore.room_for(depots[pid], g, KG_M3)
 
 
 func _crew_share(pid: String) -> float:
@@ -853,17 +842,11 @@ func burn_for_prayer(person_hours: float) -> void:
 ## a porter's or carrier's hand-over: take up to kg of a good from a store (-> what it got), put kg into one (-> what
 ## fitted). Neither is booked: the goods only change hands (the carrier holds them between, counted by carried_fn)
 func take(pid: String, g: String, kg: float) -> float:
-	var stk: Dictionary = (depots[pid] as Dictionary)["stock"]
-	var got := clampf(kg, 0.0, float(stk.get(g, 0.0)))
-	stk[g] = float(stk[g]) - got
-	return got
+	return KTownStore.take(depots[pid], g, kg)
 
 
 func put(pid: String, g: String, kg: float) -> float:
-	var fit := clampf(kg, 0.0, room_for(pid, g))
-	var stk: Dictionary = (depots[pid] as Dictionary)["stock"]
-	stk[g] = float(stk.get(g, 0.0)) + fit
-	return fit
+	return KTownStore.put(depots[pid], g, kg, KG_M3)
 
 
 ## Trade curated intelligence (SEEN / INFERRED dossiers from ov_monastery_ops.gd) to visiting delegates
@@ -1084,18 +1067,10 @@ func caravan_hold(spec: Dictionary) -> Vector2:
 ## a caravan's goods (units in its spec) as the kg its hold carries: scaled down together to the hold's kg and m3
 func _caravan_load(spec: Dictionary, goods: Dictionary) -> Dictionary:
 	var hold := caravan_hold(spec)
-	var kg := 0.0
-	var m3 := 0.0
-	var out := {}
+	var kg := {}
 	for g: Variant in goods:
-		var q := float(goods[g]) * float(UNIT_KG[g])
-		out[g] = q
-		kg += q
-		m3 += q / float(KG_M3[g])
-	var sc := minf(1.0, minf(hold.x / maxf(kg, 1e-6), hold.y / maxf(m3, 1e-9)))
-	for g2: Variant in out:
-		out[g2] = float(out[g2]) * sc
-	return out
+		kg[g] = float(goods[g]) * float(UNIT_KG[g])
+	return KTownStore.fit_load(kg, hold.x, hold.y, KG_M3)
 
 
 func _execute_caravan_trade(cv: Dictionary) -> void:
@@ -1232,21 +1207,11 @@ func get_total_holdings() -> Dictionary:
 
 
 func get_ledger_report() -> Dictionary:
-	var closing := get_total_holdings()
-	var by_good := {}
-	var max_res := 0.0
-	for g: String in ALL_GOODS:
-		var op := float((ledger["opening"] as Dictionary)[g])
-		var md := float((ledger["made"] as Dictionary)[g])
-		var im := float((ledger["imported"] as Dictionary)[g])
-		var ex := float((ledger["exported"] as Dictionary)[g])
-		var co := float((ledger["consumed"] as Dictionary)[g])
-		var sp := float((ledger["spoiled"] as Dictionary)[g])
-		var cl := float(closing[g])
-		var expected := op + md + im - ex - co - sp
-		var res := absf(cl - expected)
-		max_res = maxf(max_res, res)
-		by_good[g] = {"opening": op, "made": md, "imported": im, "exported": ex, "consumed": co, "closing": cl, "residual": res}
+	var gr: Dictionary = KTownBooks.ledger_residuals(ALL_GOODS, KTownBooks.by_col(ledger), get_total_holdings())
+	var max_res: float = float(gr["max_abs_residual"])
+	var by_good: Dictionary = gr["rows"]
+	for g: Variant in by_good:
+		(by_good[g] as Dictionary)["residual"] = absf(float((by_good[g] as Dictionary)["residual"]))
 	# the money: the accounts' books close (kmoney.check), and the treasury's mirror matches its account
 	money["treasury"] = float(kmoney.balance(TREASURY)) / KMoney.MINOR
 	var tr_res := float((kmoney.check() as Array).size())
