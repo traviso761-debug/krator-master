@@ -5,7 +5,7 @@ The camp kit for bandit faction `BF-04`, the **Red-Chalk / Broken-Kin Reivers** 
 `MC-06`, `core/region/FREE-CLANS-SCOPE.md` clan 9 *Čin Rjet-Kling*). A fifth spec on `core/modhouse` in the Highlands kit
 (`RVMOD`) beside `HLREP_MOD`, `HLRUS_MOD` and `HLFR_MOD`, a set of fixed pieces for the hold's code, a tents dress, and a
 sub-camp row on `core/camp`. This is a plan only: no source, page or baseline changes until a step is taken (section 10).
-The owner's working copy is the doc "Red-Chalk Reivers' holds: camp kit proposal" (link in the PR).
+The owner's working copy is the doc "Red-Chalk Reivers' holds: camp kit proposal" (https://claude.ai/artifact/NT1DosytmnvyLcXWEmg3DU).
 
 Words marked *(guess)* are mine and wait for the owner; everything else is quoted from the scopes above.
 
