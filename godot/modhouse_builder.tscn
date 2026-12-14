@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://modhouse_builder.gd" id="1_mhb"]
+
+[node name="ModhouseBuilder" type="Node3D"]
+script = ExtResource("1_mhb")

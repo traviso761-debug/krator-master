@@ -123,6 +123,12 @@ builder) are their own work, on `layout` and on `editLog` / `replay`. Test: `nod
 drawing, batching, a shared interior helper, states (ruin, construction), the player builder, library materials, facade
 helpers, stacking. Xanadu's cities on it: `settlements/xanadu/PLAN-MODULAR-CITIES.md`.
 
+## The draw list and the player's houses (P7, P8)
+
+`70-modhouse-drawlist.js` records a kit's own drawer as data so Godot draws any record, edited, natively
+(`godot/krator/modhouse/kmod_draw.gd`); `openworld/outposts/src/20-outposts-houses.js` puts the player's houses on the
+settlements' op log. Read `DRAWLIST.md`.
+
 ## Test
 
 `node core/modhouse/test-modhouse.js`: a toy kit on the engine (determinism, order-free draws, weights, edit as a delta,
