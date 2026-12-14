@@ -1,0 +1,4449 @@
+{
+"page": "kits/islanders/dist/islanders-modular.html",
+"adapter": "islanders-modular",
+"index": {
+"meshes": 43,
+"leaves": 1,
+"tris": 430570,
+"cap": 430570,
+"arch": 430568,
+"shell": 0,
+"ground": 2,
+"cells": 72877,
+"items": 859824,
+"ms": 117
+},
+"findings": [
+{
+"kind": "height",
+"sub": "taller",
+"x": -81.31,
+"y": 3.91,
+"z": -12,
+"text": "drawn ceiling at 5.86 (mesh #ffffff 182.2x13.7x347.6 under ? in ?), the record's top at 3.91 (+1.95 m, the space over the record no room claims)",
+"room": "is-mod-rumah@middle.west.inland.kept.b4.2515654296:2515654296.b0",
+"unit": "is-mod-rumah@middle.west.inland.kept.b4.2515654296",
+"plane": 1.56,
+"code": "H1",
+"sheet": "is-mod-rumah@middle.west.inland.kept.b4.2515654296/00-y1_56.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -73.69,
+"y": 3.91,
+"z": -12,
+"text": "drawn ceiling at 5.87 (mesh #ffffff 182.2x13.7x347.6 under ? in ?), the record's top at 3.91 (+1.96 m, the space over the record no room claims)",
+"room": "is-mod-rumah@middle.west.inland.kept.b4.2515654296:2515654296.b1",
+"unit": "is-mod-rumah@middle.west.inland.kept.b4.2515654296",
+"plane": 1.56,
+"code": "H2",
+"sheet": "is-mod-rumah@middle.west.inland.kept.b4.2515654296/00-y1_56.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -77.5,
+"y": 3.91,
+"z": -12,
+"text": "drawn ceiling at 4.71 (mesh #ffffff 182.2x13.7x347.6 under ? in ?), the record's top at 3.91 (+0.8 m, the space over the record no room claims)",
+"room": "is-mod-rumah@middle.west.inland.kept.b4.2515654296:2515654296.hall",
+"unit": "is-mod-rumah@middle.west.inland.kept.b4.2515654296",
+"plane": 1.56,
+"code": "H3",
+"sheet": "is-mod-rumah@middle.west.inland.kept.b4.2515654296/00-y1_56.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -49.07,
+"y": 3.91,
+"z": -12,
+"text": "drawn ceiling at 5.81 (mesh #ffffff 161.7x13.9x347.5 under ? in ?), the record's top at 3.91 (+1.9 m, the space over the record no room claims)",
+"room": "is-mod-rumah@middle.west.inland.kept.b3.2194251963:2194251963.b0",
+"unit": "is-mod-rumah@middle.west.inland.kept.b3.2194251963",
+"plane": 1.58,
+"code": "H1",
+"sheet": "is-mod-rumah@middle.west.inland.kept.b3.2194251963/00-y1_58.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -43.93,
+"y": 3.91,
+"z": -12,
+"text": "drawn ceiling at 5.82 (mesh #ffffff 161.7x13.9x347.5 under ? in ?), the record's top at 3.91 (+1.91 m, the space over the record no room claims)",
+"room": "is-mod-rumah@middle.west.inland.kept.b3.2194251963:2194251963.b1",
+"unit": "is-mod-rumah@middle.west.inland.kept.b3.2194251963",
+"plane": 1.58,
+"code": "H2",
+"sheet": "is-mod-rumah@middle.west.inland.kept.b3.2194251963/00-y1_58.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -46.5,
+"y": 3.91,
+"z": -12,
+"text": "drawn ceiling at 4.87 (mesh #ffffff 161.7x13.9x347.5 under ? in ?), the record's top at 3.91 (+0.96 m, the space over the record no room claims)",
+"room": "is-mod-rumah@middle.west.inland.kept.b3.2194251963:2194251963.hall",
+"unit": "is-mod-rumah@middle.west.inland.kept.b3.2194251963",
+"plane": 1.58,
+"code": "H3",
+"sheet": "is-mod-rumah@middle.west.inland.kept.b3.2194251963/00-y1_58.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -16.9,
+"y": 3.71,
+"z": -14.75,
+"text": "drawn ceiling at 5.5 (mesh #ffffff 182.2x13.7x347.6 under ? in ?), the record's top at 3.71 (+1.79 m, the space over the record no room claims)",
+"room": "is-mod-batak@middle.west.inland.kept.b1.3378330669:3378330669.b0",
+"unit": "is-mod-batak@middle.west.inland.kept.b1.3378330669",
+"plane": 1.87,
+"code": "H1",
+"sheet": "is-mod-batak@middle.west.inland.kept.b1.3378330669/00-y1_87.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -14.1,
+"y": 3.71,
+"z": -14.75,
+"text": "drawn ceiling at 5.5 (mesh #ffffff 182.2x13.7x347.6 under ? in ?), the record's top at 3.71 (+1.79 m, the space over the record no room claims)",
+"room": "is-mod-batak@middle.west.inland.kept.b1.3378330669:3378330669.b1",
+"unit": "is-mod-batak@middle.west.inland.kept.b1.3378330669",
+"plane": 1.87,
+"code": "H2",
+"sheet": "is-mod-batak@middle.west.inland.kept.b1.3378330669/00-y1_87.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -15.5,
+"y": 3.71,
+"z": -10,
+"text": "drawn ceiling at 5.94 (mesh #ffffff 182.2x13.7x347.6 under ? in ?), the record's top at 3.71 (+2.23 m, the space over the record no room claims)",
+"room": "is-mod-batak@middle.west.inland.kept.b1.3378330669:3378330669.hall",
+"unit": "is-mod-batak@middle.west.inland.kept.b1.3378330669",
+"plane": 1.87,
+"code": "H3",
+"sheet": "is-mod-batak@middle.west.inland.kept.b1.3378330669/00-y1_87.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 13.46,
+"y": 3.66,
+"z": -14.3,
+"text": "drawn ceiling at 4.87 (mesh #ffffff 182.2x13.7x347.6 under ? in ?), the record's top at 3.66 (+1.21 m, the space over the record no room claims)",
+"room": "is-mod-batak@middle.west.inland.kept.b1.736694422:736694422.b0",
+"unit": "is-mod-batak@middle.west.inland.kept.b1.736694422",
+"plane": 1.95,
+"code": "H1",
+"sheet": "is-mod-batak@middle.west.inland.kept.b1.736694422/00-y1_95.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 15.5,
+"y": 3.66,
+"z": -14.3,
+"text": "drawn ceiling at 7.87 (mesh #ffffff 182.2x13.7x347.6 under ? in ?), the record's top at 3.66 (+4.21 m, the space over the record no room claims)",
+"room": "is-mod-batak@middle.west.inland.kept.b1.736694422:736694422.b1",
+"unit": "is-mod-batak@middle.west.inland.kept.b1.736694422",
+"plane": 1.95,
+"code": "H2",
+"sheet": "is-mod-batak@middle.west.inland.kept.b1.736694422/00-y1_95.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 17.54,
+"y": 3.66,
+"z": -14.3,
+"text": "drawn ceiling at 4.87 (mesh #ffffff 182.2x13.7x347.6 under ? in ?), the record's top at 3.66 (+1.21 m, the space over the record no room claims)",
+"room": "is-mod-batak@middle.west.inland.kept.b1.736694422:736694422.b2",
+"unit": "is-mod-batak@middle.west.inland.kept.b1.736694422",
+"plane": 1.95,
+"code": "H3",
+"sheet": "is-mod-batak@middle.west.inland.kept.b1.736694422/00-y1_95.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 15.5,
+"y": 3.66,
+"z": -10.33,
+"text": "drawn ceiling at 6.04 (mesh #ffffff 182.2x13.7x347.6 under ? in ?), the record's top at 3.66 (+2.38 m, the space over the record no room claims)",
+"room": "is-mod-batak@middle.west.inland.kept.b1.736694422:736694422.hall",
+"unit": "is-mod-batak@middle.west.inland.kept.b1.736694422",
+"plane": 1.95,
+"code": "H4",
+"sheet": "is-mod-batak@middle.west.inland.kept.b1.736694422/00-y1_95.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 46.5,
+"y": 4.01,
+"z": -14.66,
+"text": "drawn ceiling at 6.56 (mesh #ffffff 141.7x12.3x345.1 under ? in ?), the record's top at 4.01 (+2.55 m, the space over the record no room claims)",
+"room": "is-mod-tongkonan@middle.west.inland.new.b1.3016000853:3016000853.b0",
+"unit": "is-mod-tongkonan@middle.west.inland.new.b1.3016000853",
+"plane": 2.06,
+"code": "H1",
+"sheet": "is-mod-tongkonan@middle.west.inland.new.b1.3016000853/00-y2_06.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 46.5,
+"y": 4.01,
+"z": -10.06,
+"text": "drawn ceiling at 6.32 (mesh #ffffff 161.7x13.9x347.5 under ? in ?), the record's top at 4.01 (+2.31 m, the space over the record no room claims)",
+"room": "is-mod-tongkonan@middle.west.inland.new.b1.3016000853:3016000853.hall",
+"unit": "is-mod-tongkonan@middle.west.inland.new.b1.3016000853",
+"plane": 2.06,
+"code": "H2",
+"sheet": "is-mod-tongkonan@middle.west.inland.new.b1.3016000853/00-y2_06.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 46.55,
+"y": 6.56,
+"z": -19.16,
+"unit": "is-mod-tongkonan@middle.west.inland.new.b1.3016000853",
+"plane": 6.56,
+"text": "about 8 m² enclosed and claimed by no room (x 44.9..47.9, z -20.5..-17.5); under mesh #ffffff 140.8x12.3x348.6 under ? in ? 1.9 m over the probe, over mesh #7a8a56 1600.0x1600.0x0.0 under ? in ? 8.1 m under it; beside no room",
+"code": "U1",
+"sheet": "is-mod-tongkonan@middle.west.inland.new.b1.3016000853/01-y6_56.svg",
+"area": 8,
+"bbox": [
+44.93,
+47.93,
+-20.54,
+-17.54
+],
+"beside": [],
+"up": 1.87,
+"down": 8.06
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 77.5,
+"y": 3.99,
+"z": -14.65,
+"text": "drawn ceiling at 6.57 (mesh #ffffff 182.2x13.7x347.6 under ? in ?), the record's top at 3.99 (+2.58 m, the space over the record no room claims)",
+"room": "is-mod-tongkonan@middle.west.inland.new.b1.3475812640:3475812640.b0",
+"unit": "is-mod-tongkonan@middle.west.inland.new.b1.3475812640",
+"plane": 2.04,
+"code": "H1",
+"sheet": "is-mod-tongkonan@middle.west.inland.new.b1.3475812640/00-y2_04.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 77.5,
+"y": 3.99,
+"z": -10.07,
+"text": "drawn ceiling at 6.34 (mesh #ffffff 182.2x13.7x347.6 under ? in ?), the record's top at 3.99 (+2.35 m, the space over the record no room claims)",
+"room": "is-mod-tongkonan@middle.west.inland.new.b1.3475812640:3475812640.hall",
+"unit": "is-mod-tongkonan@middle.west.inland.new.b1.3475812640",
+"plane": 2.04,
+"code": "H2",
+"sheet": "is-mod-tongkonan@middle.west.inland.new.b1.3475812640/00-y2_04.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 77.87,
+"y": 6.54,
+"z": -19.21,
+"unit": "is-mod-tongkonan@middle.west.inland.new.b1.3475812640",
+"plane": 6.54,
+"text": "about 5 m² enclosed and claimed by no room (x 77.0..79.0, z -20.5..-17.5); under mesh #ffffff 182.2x13.7x347.6 under ? in ? 2.4 m over the probe, over mesh #7a8a56 1600.0x1600.0x0.0 under ? in ? 8.0 m under it; beside no room",
+"code": "U1",
+"sheet": "is-mod-tongkonan@middle.west.inland.new.b1.3475812640/01-y6_54.svg",
+"area": 5,
+"bbox": [
+76.97,
+78.97,
+-20.51,
+-17.51
+],
+"beside": [],
+"up": 2.35,
+"down": 8.04
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -91.11,
+"y": 3.77,
+"z": -61,
+"text": "drawn ceiling at 5.39 (mesh #ffffff 161.7x13.9x347.5 under ? in ?), the record's top at 3.77 (+1.62 m, the space over the record no room claims)",
+"room": "is-mod-gadang@rich.west.inland.kept.b5.2194251963:2194251963.b0",
+"unit": "is-mod-gadang@rich.west.inland.kept.b5.2194251963",
+"plane": 1.84,
+"code": "H1",
+"sheet": "is-mod-gadang@rich.west.inland.kept.b5.2194251963/00-y1_84.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -80.89,
+"y": 3.77,
+"z": -61,
+"text": "drawn ceiling at 5.4 (mesh #ffffff 161.7x13.9x347.5 under ? in ?), the record's top at 3.77 (+1.63 m, the space over the record no room claims)",
+"room": "is-mod-gadang@rich.west.inland.kept.b5.2194251963:2194251963.b1",
+"unit": "is-mod-gadang@rich.west.inland.kept.b5.2194251963",
+"plane": 1.84,
+"code": "H2",
+"sheet": "is-mod-gadang@rich.west.inland.kept.b5.2194251963/00-y1_84.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -86,
+"y": 4.37,
+"z": -61,
+"text": "drawn ceiling at 5.56 (mesh #ffffff 161.7x13.9x347.5 under ? in ?), the record's top at 4.37 (+1.19 m, the space over the record no room claims)",
+"room": "is-mod-gadang@rich.west.inland.kept.b5.2194251963:2194251963.hall",
+"unit": "is-mod-gadang@rich.west.inland.kept.b5.2194251963",
+"plane": 1.84,
+"code": "H3",
+"sheet": "is-mod-gadang@rich.west.inland.kept.b5.2194251963/00-y1_84.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -48.08,
+"y": 4.38,
+"z": -61,
+"text": "drawn ceiling at 5.81 (mesh #ffffff 161.7x13.9x347.5 under ? in ?), the record's top at 4.38 (+1.43 m, the space over the record no room claims)",
+"room": "is-mod-gadang@rich.west.inland.kept.b7.2515654296:2515654296.b0",
+"unit": "is-mod-gadang@rich.west.inland.kept.b7.2515654296",
+"plane": 1.83,
+"code": "H1",
+"sheet": "is-mod-gadang@rich.west.inland.kept.b7.2515654296/00-y1_83.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -50.71,
+"y": 3.78,
+"z": -61,
+"text": "drawn ceiling at 5.2 (mesh #ffffff 161.7x13.9x347.5 under ? in ?), the record's top at 3.78 (+1.42 m, the space over the record no room claims)",
+"room": "is-mod-gadang@rich.west.inland.kept.b7.2515654296:2515654296.b1",
+"unit": "is-mod-gadang@rich.west.inland.kept.b7.2515654296",
+"plane": 1.83,
+"code": "H2",
+"sheet": "is-mod-gadang@rich.west.inland.kept.b7.2515654296/00-y1_83.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -37.92,
+"y": 4.38,
+"z": -61,
+"text": "drawn ceiling at 5.81 (mesh #ffffff 161.7x13.9x347.5 under ? in ?), the record's top at 4.38 (+1.43 m, the space over the record no room claims)",
+"room": "is-mod-gadang@rich.west.inland.kept.b7.2515654296:2515654296.b2",
+"unit": "is-mod-gadang@rich.west.inland.kept.b7.2515654296",
+"plane": 1.83,
+"code": "H3",
+"sheet": "is-mod-gadang@rich.west.inland.kept.b7.2515654296/00-y1_83.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -35.29,
+"y": 3.78,
+"z": -61,
+"text": "drawn ceiling at 5.21 (mesh #ffffff 161.7x13.9x347.5 under ? in ?), the record's top at 3.78 (+1.43 m, the space over the record no room claims)",
+"room": "is-mod-gadang@rich.west.inland.kept.b7.2515654296:2515654296.b3",
+"unit": "is-mod-gadang@rich.west.inland.kept.b7.2515654296",
+"plane": 1.83,
+"code": "H4",
+"sheet": "is-mod-gadang@rich.west.inland.kept.b7.2515654296/00-y1_83.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -43,
+"y": 4.38,
+"z": -61,
+"text": "drawn ceiling at 5.39 (mesh #ffffff 161.7x13.9x347.5 under ? in ?), the record's top at 4.38 (+1.01 m, the space over the record no room claims)",
+"room": "is-mod-gadang@rich.west.inland.kept.b7.2515654296:2515654296.hall",
+"unit": "is-mod-gadang@rich.west.inland.kept.b7.2515654296",
+"plane": 1.83,
+"code": "H5",
+"sheet": "is-mod-gadang@rich.west.inland.kept.b7.2515654296/00-y1_83.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -1.43,
+"y": 4.23,
+"z": -64.53,
+"text": "drawn ceiling at 6.42 (mesh #ffffff 182.2x13.7x347.6 under ? in ?), the record's top at 4.23 (+2.19 m, the space over the record no room claims)",
+"room": "is-mod-tongkonan@rich.west.inland.new.b1.3378330669:3378330669.b0",
+"unit": "is-mod-tongkonan@rich.west.inland.new.b1.3378330669",
+"plane": 2.28,
+"code": "H1",
+"sheet": "is-mod-tongkonan@rich.west.inland.new.b1.3378330669/00-y2_28.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 1.44,
+"y": 4.23,
+"z": -64.53,
+"text": "drawn ceiling at 6.42 (mesh #ffffff 182.2x13.7x347.6 under ? in ?), the record's top at 4.23 (+2.19 m, the space over the record no room claims)",
+"room": "is-mod-tongkonan@rich.west.inland.new.b1.3378330669:3378330669.b1",
+"unit": "is-mod-tongkonan@rich.west.inland.new.b1.3378330669",
+"plane": 2.28,
+"code": "H2",
+"sheet": "is-mod-tongkonan@rich.west.inland.new.b1.3378330669/00-y2_28.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 0,
+"y": 4.23,
+"z": -58.44,
+"text": "drawn ceiling at 6.94 (mesh #ffffff 182.2x13.7x347.6 under ? in ?), the record's top at 4.23 (+2.71 m, the space over the record no room claims)",
+"room": "is-mod-tongkonan@rich.west.inland.new.b1.3378330669:3378330669.hall",
+"unit": "is-mod-tongkonan@rich.west.inland.new.b1.3378330669",
+"plane": 2.28,
+"code": "H3",
+"sheet": "is-mod-tongkonan@rich.west.inland.new.b1.3378330669/00-y2_28.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 37.89,
+"y": 3.77,
+"z": -61,
+"text": "drawn ceiling at 5.22 (mesh #ffffff 161.7x13.9x347.5 under ? in ?), the record's top at 3.77 (+1.45 m, the space over the record no room claims)",
+"room": "is-mod-gadang@rich.west.inland.new.b5.3016000853:3016000853.b0",
+"unit": "is-mod-gadang@rich.west.inland.new.b5.3016000853",
+"plane": 1.86,
+"code": "H1",
+"sheet": "is-mod-gadang@rich.west.inland.new.b5.3016000853/00-y1_86.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 48.11,
+"y": 3.77,
+"z": -61,
+"text": "drawn ceiling at 5.23 (mesh #ffffff 161.7x13.9x347.5 under ? in ?), the record's top at 3.77 (+1.46 m, the space over the record no room claims)",
+"room": "is-mod-gadang@rich.west.inland.new.b5.3016000853:3016000853.b1",
+"unit": "is-mod-gadang@rich.west.inland.new.b5.3016000853",
+"plane": 1.86,
+"code": "H2",
+"sheet": "is-mod-gadang@rich.west.inland.new.b5.3016000853/00-y1_86.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 43,
+"y": 4.37,
+"z": -61,
+"text": "drawn ceiling at 5.43 (mesh #ffffff 161.7x13.9x347.5 under ? in ?), the record's top at 4.37 (+1.06 m, the space over the record no room claims)",
+"room": "is-mod-gadang@rich.west.inland.new.b5.3016000853:3016000853.hall",
+"unit": "is-mod-gadang@rich.west.inland.new.b5.3016000853",
+"plane": 1.86,
+"code": "H3",
+"sheet": "is-mod-gadang@rich.west.inland.new.b5.3016000853/00-y1_86.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 46.15,
+"y": 4.13,
+"z": -61,
+"text": "the outer architecture stands inside the room: 0.92 m² of faces at about y 4.13 (mesh #ffffff 161.7x13.9x347.5 under ? in ? 0.92 m²)",
+"room": "is-mod-gadang@rich.west.inland.new.b5.3016000853:3016000853.hall",
+"unit": "is-mod-gadang@rich.west.inland.new.b5.3016000853",
+"plane": 1.86,
+"code": "H4",
+"sheet": "is-mod-gadang@rich.west.inland.new.b5.3016000853/00-y1_86.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 77.26,
+"y": 1.86,
+"z": -61.11,
+"unit": "is-mod-gadang@rich.west.inland.new.b6.3016000853",
+"plane": 1.86,
+"text": "about 9 m² enclosed and claimed by no room (x 75.3..78.3, z -63.6..-58.6); under mesh #ffffff 182.2x13.7x347.6 under ? in ? 6.0 m over the probe, over mesh #7a8a56 1600.0x1600.0x0.0 under ? in ? 3.4 m under it; beside is-mod-gadang@rich.west.inland.new.b6.3016000853:3016000853.b1",
+"code": "U1",
+"sheet": "is-mod-gadang@rich.west.inland.new.b6.3016000853/00-y1_86.svg",
+"area": 9,
+"bbox": [
+75.32,
+78.32,
+-63.61,
+-58.61
+],
+"beside": [
+"is-mod-gadang@rich.west.inland.new.b6.3016000853:3016000853.b1"
+],
+"up": 5.97,
+"down": 3.36
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 82.22,
+"y": 4.37,
+"z": -61,
+"text": "drawn ceiling at 5.62 (mesh #ffffff 182.2x13.7x347.6 under ? in ?), the record's top at 4.37 (+1.25 m, the space over the record no room claims)",
+"room": "is-mod-gadang@rich.west.inland.new.b6.3016000853:3016000853.b0",
+"unit": "is-mod-gadang@rich.west.inland.new.b6.3016000853",
+"plane": 1.86,
+"code": "H1",
+"sheet": "is-mod-gadang@rich.west.inland.new.b6.3016000853/00-y1_86.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 79.59,
+"y": 3.77,
+"z": -61,
+"text": "drawn ceiling at 5.22 (mesh #ffffff 182.2x13.7x347.6 under ? in ?), the record's top at 3.77 (+1.45 m, the space over the record no room claims)",
+"room": "is-mod-gadang@rich.west.inland.new.b6.3016000853:3016000853.b1",
+"unit": "is-mod-gadang@rich.west.inland.new.b6.3016000853",
+"plane": 1.86,
+"code": "H2",
+"sheet": "is-mod-gadang@rich.west.inland.new.b6.3016000853/00-y1_86.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 92.41,
+"y": 3.77,
+"z": -61,
+"text": "drawn ceiling at 5.23 (mesh #ffffff 182.2x13.7x347.6 under ? in ?), the record's top at 3.77 (+1.46 m, the space over the record no room claims)",
+"room": "is-mod-gadang@rich.west.inland.new.b6.3016000853:3016000853.b2",
+"unit": "is-mod-gadang@rich.west.inland.new.b6.3016000853",
+"plane": 1.86,
+"code": "H3",
+"sheet": "is-mod-gadang@rich.west.inland.new.b6.3016000853/00-y1_86.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 87.3,
+"y": 4.37,
+"z": -61,
+"text": "drawn ceiling at 5.58 (mesh #ffffff 182.2x13.7x347.6 under ? in ?), the record's top at 4.37 (+1.21 m, the space over the record no room claims)",
+"room": "is-mod-gadang@rich.west.inland.new.b6.3016000853:3016000853.hall",
+"unit": "is-mod-gadang@rich.west.inland.new.b6.3016000853",
+"plane": 1.86,
+"code": "H4",
+"sheet": "is-mod-gadang@rich.west.inland.new.b6.3016000853/00-y1_86.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 90.45,
+"y": 4.13,
+"z": -61,
+"text": "the outer architecture stands inside the room: 0.92 m² of faces at about y 4.13 (mesh #ffffff 182.2x13.7x347.6 under ? in ? 0.92 m²)",
+"room": "is-mod-gadang@rich.west.inland.new.b6.3016000853:3016000853.hall",
+"unit": "is-mod-gadang@rich.west.inland.new.b6.3016000853",
+"plane": 1.86,
+"code": "H5",
+"sheet": "is-mod-gadang@rich.west.inland.new.b6.3016000853/00-y1_86.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 76.57,
+"y": 6.36,
+"z": -61.11,
+"unit": "is-mod-gadang@rich.west.inland.new.b6.3016000853",
+"plane": 6.36,
+"text": "about 4 m² enclosed and claimed by no room (x 75.3..77.3, z -62.6..-59.6); under mesh #ffffff 182.2x13.7x347.6 under ? in ? 3.9 m over the probe, over mesh #7a8a56 1600.0x1600.0x0.0 under ? in ? 7.9 m under it; beside no room",
+"code": "U1",
+"sheet": "is-mod-gadang@rich.west.inland.new.b6.3016000853/01-y6_36.svg",
+"area": 4,
+"bbox": [
+75.32,
+77.32,
+-62.61,
+-59.61
+],
+"beside": [],
+"up": 3.91,
+"down": 7.86
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -77.5,
+"y": 3.84,
+"z": -111.51,
+"text": "drawn ceiling at 4.75 (mesh #ffffff 193.9x16.3x337.5 under ? in ?), the record's top at 3.84 (+0.91 m, the space over the record no room claims)",
+"room": "is-mod-uma@middle.east.inland.kept.b1.145786844:145786844.b0",
+"unit": "is-mod-uma@middle.east.inland.kept.b1.145786844",
+"plane": 1.74,
+"code": "H1",
+"sheet": "is-mod-uma@middle.east.inland.kept.b1.145786844/00-y1_74.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -77.5,
+"y": 3.84,
+"z": -108.47,
+"text": "drawn ceiling at 5.53 (mesh #ffffff 193.9x16.3x337.5 under ? in ?), the record's top at 3.84 (+1.69 m, the space over the record no room claims)",
+"room": "is-mod-uma@middle.east.inland.kept.b1.145786844:145786844.hall",
+"unit": "is-mod-uma@middle.east.inland.kept.b1.145786844",
+"plane": 1.74,
+"code": "H2",
+"sheet": "is-mod-uma@middle.east.inland.kept.b1.145786844/00-y1_74.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -49.98,
+"y": 1.55,
+"z": -110.63,
+"unit": "is-mod-uma@middle.east.inland.kept.b1.2099554378",
+"plane": 1.55,
+"text": "about 4 m² enclosed and claimed by no room (x -50.5..-49.5, z -112.6..-108.6); under mesh #ffffff 193.9x16.3x337.5 under ? in ? 0.8 m over the probe, over mesh #ffffff 193.2x7.3x347.8 under ? in ? 1.5 m under it; beside is-mod-uma@middle.east.inland.kept.b1.2099554378:2099554378.hall, is-mod-uma@middle.east.inland.kept.b1.2099554378:2099554378.b0",
+"code": "U1",
+"sheet": "is-mod-uma@middle.east.inland.kept.b1.2099554378/00-y1_55.svg",
+"area": 4,
+"bbox": [
+-50.48,
+-49.48,
+-112.63,
+-108.63
+],
+"beside": [
+"is-mod-uma@middle.east.inland.kept.b1.2099554378:2099554378.hall",
+"is-mod-uma@middle.east.inland.kept.b1.2099554378:2099554378.b0"
+],
+"up": 0.79,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -42.43,
+"y": 1.55,
+"z": -109.77,
+"unit": "is-mod-uma@middle.east.inland.kept.b1.2099554378",
+"plane": 1.55,
+"text": "about 11 m² enclosed and claimed by no room (x -43.5..-41.5, z -112.6..-106.6); under mesh #ffffff 193.9x16.3x337.5 under ? in ? 0.4 m over the probe, over mesh #7a8a56 1600.0x1600.0x0.0 under ? in ? 3.0 m under it; beside is-mod-uma@middle.east.inland.kept.b1.2099554378:2099554378.hall, is-mod-uma@middle.east.inland.kept.b1.2099554378:2099554378.b0",
+"code": "U2",
+"sheet": "is-mod-uma@middle.east.inland.kept.b1.2099554378/00-y1_55.svg",
+"area": 11,
+"bbox": [
+-43.48,
+-41.48,
+-112.63,
+-106.63
+],
+"beside": [
+"is-mod-uma@middle.east.inland.kept.b1.2099554378:2099554378.hall",
+"is-mod-uma@middle.east.inland.kept.b1.2099554378:2099554378.b0"
+],
+"up": 0.37,
+"down": 3.05
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -46.5,
+"y": 3.65,
+"z": -111.45,
+"text": "drawn ceiling at 4.56 (mesh #ffffff 193.9x16.3x337.5 under ? in ?), the record's top at 3.65 (+0.91 m, the space over the record no room claims)",
+"room": "is-mod-uma@middle.east.inland.kept.b1.2099554378:2099554378.b0",
+"unit": "is-mod-uma@middle.east.inland.kept.b1.2099554378",
+"plane": 1.55,
+"code": "H1",
+"sheet": "is-mod-uma@middle.east.inland.kept.b1.2099554378/00-y1_55.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -46.5,
+"y": 3.65,
+"z": -108.51,
+"text": "drawn ceiling at 5.35 (mesh #ffffff 193.9x16.3x337.5 under ? in ?), the record's top at 3.65 (+1.7 m, the space over the record no room claims)",
+"room": "is-mod-uma@middle.east.inland.kept.b1.2099554378:2099554378.hall",
+"unit": "is-mod-uma@middle.east.inland.kept.b1.2099554378",
+"plane": 1.55,
+"code": "H2",
+"sheet": "is-mod-uma@middle.east.inland.kept.b1.2099554378/00-y1_55.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -46.48,
+"y": 6.05,
+"z": -109.63,
+"unit": "is-mod-uma@middle.east.inland.kept.b1.2099554378",
+"plane": 6.05,
+"text": "about 4 m² enclosed and claimed by no room (x -47.5..-45.5, z -110.6..-108.6); under mesh #ffffff 193.9x16.3x337.5 under ? in ? 4.5 m over the probe, over mesh #ffffff 193.2x7.3x347.8 under ? in ? 6.0 m under it; beside no room",
+"code": "U1",
+"sheet": "is-mod-uma@middle.east.inland.kept.b1.2099554378/01-y6_05.svg",
+"area": 4,
+"bbox": [
+-47.48,
+-45.48,
+-110.63,
+-108.63
+],
+"beside": [],
+"up": 4.45,
+"down": 6
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -15.5,
+"y": 3.58,
+"z": -111.63,
+"text": "drawn ceiling at 5.19 (mesh #ffffff 193.9x16.3x337.5 under ? in ?), the record's top at 3.58 (+1.61 m, the space over the record no room claims)",
+"room": "is-mod-hipped@middle.east.inland.kept.b1.3475812640:3475812640.b0",
+"unit": "is-mod-hipped@middle.east.inland.kept.b1.3475812640",
+"plane": 1.38,
+"code": "H1",
+"sheet": "is-mod-hipped@middle.east.inland.kept.b1.3475812640/00-y1_38.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -15.5,
+"y": 3.58,
+"z": -108.38,
+"text": "drawn ceiling at 6.29 (mesh #ffffff 193.9x16.3x337.5 under ? in ?), the record's top at 3.58 (+2.71 m, the space over the record no room claims)",
+"room": "is-mod-hipped@middle.east.inland.kept.b1.3475812640:3475812640.hall",
+"unit": "is-mod-hipped@middle.east.inland.kept.b1.3475812640",
+"plane": 1.38,
+"code": "H2",
+"sheet": "is-mod-hipped@middle.east.inland.kept.b1.3475812640/00-y1_38.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 15.5,
+"y": 3.62,
+"z": -111.64,
+"text": "drawn ceiling at 5.22 (mesh #ffffff 140.8x12.3x348.6 under ? in ?), the record's top at 3.62 (+1.6 m, the space over the record no room claims)",
+"room": "is-mod-hipped@middle.east.inland.kept.b1.3016000853:3016000853.b0",
+"unit": "is-mod-hipped@middle.east.inland.kept.b1.3016000853",
+"plane": 1.42,
+"code": "H1",
+"sheet": "is-mod-hipped@middle.east.inland.kept.b1.3016000853/00-y1_42.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 15.5,
+"y": 3.62,
+"z": -108.37,
+"text": "drawn ceiling at 6.35 (mesh #ffffff 141.7x12.3x345.1 under ? in ?), the record's top at 3.62 (+2.73 m, the space over the record no room claims)",
+"room": "is-mod-hipped@middle.east.inland.kept.b1.3016000853:3016000853.hall",
+"unit": "is-mod-hipped@middle.east.inland.kept.b1.3016000853",
+"plane": 1.42,
+"code": "H2",
+"sheet": "is-mod-hipped@middle.east.inland.kept.b1.3016000853/00-y1_42.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 39.04,
+"y": 1.73,
+"z": -109.54,
+"unit": "is-mod-twin@middle.east.inland.kept.b1.736694422",
+"plane": 1.73,
+"text": "about 8 m² enclosed and claimed by no room (x 38.5..39.5, z -113.5..-105.5); under mesh #ffffff 193.9x16.3x337.5 under ? in ? 0.4 m over the probe, over mesh #7a8a56 1600.0x1600.0x0.0 under ? in ? 3.2 m under it; beside is-mod-twin@middle.east.inland.kept.b1.736694422:736694422.hall, is-mod-twin@middle.east.inland.kept.b1.736694422:736694422.b0",
+"code": "U1",
+"sheet": "is-mod-twin@middle.east.inland.kept.b1.736694422/00-y1_73.svg",
+"area": 8,
+"bbox": [
+38.54,
+39.54,
+-113.54,
+-105.54
+],
+"beside": [
+"is-mod-twin@middle.east.inland.kept.b1.736694422:736694422.hall",
+"is-mod-twin@middle.east.inland.kept.b1.736694422:736694422.b0"
+],
+"up": 0.4,
+"down": 3.23
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 42.54,
+"y": 1.73,
+"z": -106.04,
+"unit": "is-mod-twin@middle.east.inland.kept.b1.736694422",
+"plane": 1.73,
+"text": "about 4 m² enclosed and claimed by no room (x 40.5..44.5, z -106.5..-105.5); under mesh #ffffff 193.9x16.3x337.5 under ? in ? 1.1 m over the probe, over mesh #ffffff 193.2x7.3x347.8 under ? in ? 1.5 m under it; beside is-mod-twin@middle.east.inland.kept.b1.736694422:736694422.hall",
+"code": "U2",
+"sheet": "is-mod-twin@middle.east.inland.kept.b1.736694422/00-y1_73.svg",
+"area": 4,
+"bbox": [
+40.54,
+44.54,
+-106.54,
+-105.54
+],
+"beside": [
+"is-mod-twin@middle.east.inland.kept.b1.736694422:736694422.hall"
+],
+"up": 1.08,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 44.04,
+"y": 1.73,
+"z": -113.04,
+"unit": "is-mod-twin@middle.east.inland.kept.b1.736694422",
+"plane": 1.73,
+"text": "about 7 m² enclosed and claimed by no room (x 40.5..47.5, z -113.5..-112.5); under mesh #ffffff 193.9x16.3x337.5 under ? in ? 1.0 m over the probe, over mesh #ffffff 193.2x7.3x347.8 under ? in ? 1.5 m under it; beside is-mod-twin@middle.east.inland.kept.b1.736694422:736694422.b0, is-mod-twin@middle.east.inland.kept.b1.736694422:736694422.b1",
+"code": "U3",
+"sheet": "is-mod-twin@middle.east.inland.kept.b1.736694422/00-y1_73.svg",
+"area": 7,
+"bbox": [
+40.54,
+47.54,
+-113.54,
+-112.54
+],
+"beside": [
+"is-mod-twin@middle.east.inland.kept.b1.736694422:736694422.b0",
+"is-mod-twin@middle.east.inland.kept.b1.736694422:736694422.b1"
+],
+"up": 0.97,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 47.54,
+"y": 1.73,
+"z": -106.04,
+"unit": "is-mod-twin@middle.east.inland.kept.b1.736694422",
+"plane": 1.73,
+"text": "about 4 m² enclosed and claimed by no room (x 45.5..49.5, z -106.5..-105.5); under mesh #ffffff 193.9x16.3x337.5 under ? in ? 1.1 m over the probe, over mesh #ffffff 193.2x7.3x347.8 under ? in ? 1.5 m under it; beside is-mod-twin@middle.east.inland.kept.b1.736694422:736694422.hall",
+"code": "U4",
+"sheet": "is-mod-twin@middle.east.inland.kept.b1.736694422/00-y1_73.svg",
+"area": 4,
+"bbox": [
+45.54,
+49.54,
+-106.54,
+-105.54
+],
+"beside": [
+"is-mod-twin@middle.east.inland.kept.b1.736694422:736694422.hall"
+],
+"up": 1.09,
+"down": 1.5
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 43.49,
+"y": 3.83,
+"z": -111.37,
+"text": "drawn ceiling at 5.12 (mesh #ffffff 193.9x16.3x337.5 under ? in ?), the record's top at 3.83 (+1.29 m, the space over the record no room claims)",
+"room": "is-mod-twin@middle.east.inland.kept.b1.736694422:736694422.b0",
+"unit": "is-mod-twin@middle.east.inland.kept.b1.736694422",
+"plane": 1.73,
+"code": "H1",
+"sheet": "is-mod-twin@middle.east.inland.kept.b1.736694422/00-y1_73.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 49.51,
+"y": 3.83,
+"z": -111.37,
+"text": "drawn ceiling at 5.12 (mesh #ffffff 193.9x16.3x337.5 under ? in ?), the record's top at 3.83 (+1.29 m, the space over the record no room claims)",
+"room": "is-mod-twin@middle.east.inland.kept.b1.736694422:736694422.b1",
+"unit": "is-mod-twin@middle.east.inland.kept.b1.736694422",
+"plane": 1.73,
+"code": "H2",
+"sheet": "is-mod-twin@middle.east.inland.kept.b1.736694422/00-y1_73.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 46.5,
+"y": 3.83,
+"z": -108.52,
+"text": "drawn ceiling at 5.53 (mesh #ffffff 193.9x16.3x337.5 under ? in ?), the record's top at 3.83 (+1.7 m, the space over the record no room claims)",
+"room": "is-mod-twin@middle.east.inland.kept.b1.736694422:736694422.hall",
+"unit": "is-mod-twin@middle.east.inland.kept.b1.736694422",
+"plane": 1.73,
+"code": "H3",
+"sheet": "is-mod-twin@middle.east.inland.kept.b1.736694422/00-y1_73.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 1.73,
+"text": "the way out is-mod-twin@middle.east.inland.kept.b1.736694422:736694422.hall>out (\"outside\") comes out in enclosed space no room claims (under mesh #ffffff 193.9x16.3x337.5 under ? in ?, 1.38 m up)",
+"x": 46.5,
+"z": -106.96,
+"id": "is-mod-twin@middle.east.inland.kept.b1.736694422:736694422.hall>out",
+"to": "outside",
+"room": "is-mod-twin@middle.east.inland.kept.b1.736694422:736694422.hall",
+"unit": "is-mod-twin@middle.east.inland.kept.b1.736694422",
+"plane": 1.73,
+"code": "D1",
+"sheet": "is-mod-twin@middle.east.inland.kept.b1.736694422/00-y1_73.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 75.5,
+"y": 4.11,
+"z": -112.1,
+"text": "drawn ceiling at 5.45 (mesh #ffffff 193.9x16.3x337.5 under ? in ?), the record's top at 4.11 (+1.34 m, the space over the record no room claims)",
+"room": "is-mod-clan@middle.east.inland.new.b1.3378330669:3378330669.b0",
+"unit": "is-mod-clan@middle.east.inland.new.b1.3378330669",
+"plane": 1.81,
+"code": "H1",
+"sheet": "is-mod-clan@middle.east.inland.new.b1.3378330669/00-y1_81.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 79.51,
+"y": 4.11,
+"z": -112.1,
+"text": "drawn ceiling at 5.45 (mesh #ffffff 193.9x16.3x337.5 under ? in ?), the record's top at 4.11 (+1.34 m, the space over the record no room claims)",
+"room": "is-mod-clan@middle.east.inland.new.b1.3378330669:3378330669.b1",
+"unit": "is-mod-clan@middle.east.inland.new.b1.3378330669",
+"plane": 1.81,
+"code": "H2",
+"sheet": "is-mod-clan@middle.east.inland.new.b1.3378330669/00-y1_81.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 77.5,
+"y": 4.11,
+"z": -108.04,
+"text": "drawn ceiling at 7.94 (mesh #ffffff 193.9x16.3x337.5 under ? in ?), the record's top at 4.11 (+3.83 m, the space over the record no room claims)",
+"room": "is-mod-clan@middle.east.inland.new.b1.3378330669:3378330669.hall",
+"unit": "is-mod-clan@middle.east.inland.new.b1.3378330669",
+"plane": 1.81,
+"code": "H3",
+"sheet": "is-mod-clan@middle.east.inland.new.b1.3378330669/00-y1_81.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 77.05,
+"y": 6.31,
+"z": -109.75,
+"unit": "is-mod-clan@middle.east.inland.new.b1.3378330669",
+"plane": 6.31,
+"text": "about 6 m² enclosed and claimed by no room (x 75.5..78.5, z -110.8..-108.8); under mesh #ffffff 193.9x16.3x337.5 under ? in ? 7.1 m over the probe, over mesh #ffffff 193.2x7.3x347.8 under ? in ? 6.0 m under it; beside no room",
+"code": "U1",
+"sheet": "is-mod-clan@middle.east.inland.new.b1.3378330669/01-y6_31.svg",
+"area": 6,
+"bbox": [
+75.55,
+78.55,
+-110.75,
+-108.75
+],
+"beside": [],
+"up": 7.06,
+"down": 6
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -34.56,
+"y": 1.96,
+"z": -157.97,
+"unit": "is-mod-compound@rich.east.inland.new.b1.3016000853",
+"plane": 1.96,
+"text": "about 4 m² enclosed and claimed by no room (x -35.1..-34.1, z -160.0..-156.0); under mesh #ffffff 193.9x16.3x337.5 under ? in ? 0.5 m over the probe, over mesh #ffffff 193.2x7.3x347.8 under ? in ? 1.5 m under it; beside is-mod-compound@rich.east.inland.new.b1.3016000853:3016000853.hall, is-mod-compound@rich.east.inland.new.b1.3016000853:3016000853.b0",
+"code": "U1",
+"sheet": "is-mod-compound@rich.east.inland.new.b1.3016000853/00-y1_96.svg",
+"area": 4,
+"bbox": [
+-35.06,
+-34.06,
+-159.97,
+-155.97
+],
+"beside": [
+"is-mod-compound@rich.east.inland.new.b1.3016000853:3016000853.hall",
+"is-mod-compound@rich.east.inland.new.b1.3016000853:3016000853.b0"
+],
+"up": 0.52,
+"down": 1.5
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -41,
+"y": 4.36,
+"z": -162.13,
+"text": "drawn ceiling at 5.6 (mesh #ffffff 193.9x16.3x337.5 under ? in ?), the record's top at 4.36 (+1.24 m, the space over the record no room claims)",
+"room": "is-mod-compound@rich.east.inland.new.b1.3016000853:3016000853.b0",
+"unit": "is-mod-compound@rich.east.inland.new.b1.3016000853",
+"plane": 1.96,
+"code": "H1",
+"sheet": "is-mod-compound@rich.east.inland.new.b1.3016000853/00-y1_96.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -41,
+"y": 4.36,
+"z": -157.59,
+"text": "drawn ceiling at 6.15 (mesh #ffffff 193.9x16.3x337.5 under ? in ?), the record's top at 4.36 (+1.79 m, the space over the record no room claims)",
+"room": "is-mod-compound@rich.east.inland.new.b1.3016000853:3016000853.hall",
+"unit": "is-mod-compound@rich.east.inland.new.b1.3016000853",
+"plane": 1.96,
+"code": "H2",
+"sheet": "is-mod-compound@rich.east.inland.new.b1.3016000853/00-y1_96.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -41.06,
+"y": 6.46,
+"z": -159.47,
+"unit": "is-mod-compound@rich.east.inland.new.b1.3016000853",
+"plane": 6.46,
+"text": "about 12 m² enclosed and claimed by no room (x -43.1..-39.1, z -161.0..-158.0); under mesh #ffffff 193.9x16.3x337.5 under ? in ? 5.8 m over the probe, over mesh #ffffff 193.2x7.3x347.8 under ? in ? 6.0 m under it; beside no room",
+"code": "U1",
+"sheet": "is-mod-compound@rich.east.inland.new.b1.3016000853/01-y6_46.svg",
+"area": 12,
+"bbox": [
+-43.06,
+-39.06,
+-160.97,
+-157.97
+],
+"beside": [],
+"up": 5.83,
+"down": 6
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -41.06,
+"y": 10.96,
+"z": -158.97,
+"unit": "is-mod-compound@rich.east.inland.new.b1.3016000853",
+"plane": 10.96,
+"text": "about 4 m² enclosed and claimed by no room (x -42.1..-40.1, z -160.0..-158.0); under mesh #ffffff 193.3x19.2x348.0 under ? in ? 6.2 m over the probe, over mesh #ffffff 193.2x7.3x347.8 under ? in ? 10.5 m under it; beside no room",
+"code": "U1",
+"sheet": "is-mod-compound@rich.east.inland.new.b1.3016000853/02-y10_96.svg",
+"area": 4,
+"bbox": [
+-42.06,
+-40.06,
+-159.97,
+-157.97
+],
+"beside": [],
+"up": 6.25,
+"down": 10.5
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -3.25,
+"y": 4.06,
+"z": -162.13,
+"text": "drawn ceiling at 5.1 (mesh #ffffff 193.9x16.3x337.5 under ? in ?), the record's top at 4.06 (+1.04 m, the space over the record no room claims)",
+"room": "is-mod-clan@rich.east.inland.kept.b1.3475812640:3475812640.b0",
+"unit": "is-mod-clan@rich.east.inland.kept.b1.3475812640",
+"plane": 1.76,
+"code": "H1",
+"sheet": "is-mod-clan@rich.east.inland.kept.b1.3475812640/00-y1_76.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 0,
+"y": 4.06,
+"z": -162.13,
+"text": "drawn ceiling at 5.59 (mesh #ffffff 193.9x16.3x337.5 under ? in ?), the record's top at 4.06 (+1.53 m, the space over the record no room claims)",
+"room": "is-mod-clan@rich.east.inland.kept.b1.3475812640:3475812640.b1",
+"unit": "is-mod-clan@rich.east.inland.kept.b1.3475812640",
+"plane": 1.76,
+"code": "H2",
+"sheet": "is-mod-clan@rich.east.inland.kept.b1.3475812640/00-y1_76.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 3.25,
+"y": 4.06,
+"z": -162.13,
+"text": "drawn ceiling at 5.1 (mesh #ffffff 193.9x16.3x337.5 under ? in ?), the record's top at 4.06 (+1.04 m, the space over the record no room claims)",
+"room": "is-mod-clan@rich.east.inland.kept.b1.3475812640:3475812640.b2",
+"unit": "is-mod-clan@rich.east.inland.kept.b1.3475812640",
+"plane": 1.76,
+"code": "H3",
+"sheet": "is-mod-clan@rich.east.inland.kept.b1.3475812640/00-y1_76.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 0,
+"y": 4.06,
+"z": -157.58,
+"text": "drawn ceiling at 5.96 (mesh #ffffff 193.9x16.3x337.5 under ? in ?), the record's top at 4.06 (+1.9 m, the space over the record no room claims)",
+"room": "is-mod-clan@rich.east.inland.kept.b1.3475812640:3475812640.hall",
+"unit": "is-mod-clan@rich.east.inland.kept.b1.3475812640",
+"plane": 1.76,
+"code": "H4",
+"sheet": "is-mod-clan@rich.east.inland.kept.b1.3475812640/00-y1_76.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.16,
+"y": 6.26,
+"z": -159.49,
+"unit": "is-mod-clan@rich.east.inland.kept.b1.3475812640",
+"plane": 6.26,
+"text": "about 12 m² enclosed and claimed by no room (x -1.8..2.2, z -161.0..-158.0); under mesh #ffffff 193.9x16.3x337.5 under ? in ? 5.3 m over the probe, over mesh #ffffff 147.7x5.8x344.4 under ? in ? 6.0 m under it; beside no room",
+"code": "U1",
+"sheet": "is-mod-clan@rich.east.inland.kept.b1.3475812640/01-y6_26.svg",
+"area": 12,
+"bbox": [
+-1.84,
+2.16,
+-160.99,
+-157.99
+],
+"beside": [],
+"up": 5.33,
+"down": 6
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.16,
+"y": 10.76,
+"z": -158.99,
+"unit": "is-mod-clan@rich.east.inland.kept.b1.3475812640",
+"plane": 10.76,
+"text": "about 4 m² enclosed and claimed by no room (x -0.8..1.2, z -160.0..-158.0); under mesh #ffffff 193.3x19.2x348.0 under ? in ? 6.3 m over the probe, over mesh #ffffff 147.7x5.8x344.4 under ? in ? 10.5 m under it; beside no room",
+"code": "U1",
+"sheet": "is-mod-clan@rich.east.inland.kept.b1.3475812640/02-y10_76.svg",
+"area": 4,
+"bbox": [
+-0.84,
+1.16,
+-159.99,
+-157.99
+],
+"beside": [],
+"up": 6.32,
+"down": 10.5
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 37.85,
+"y": 3.65,
+"z": -161.2,
+"text": "drawn ceiling at 5.01 (mesh #ffffff 193.9x16.3x337.5 under ? in ?), the record's top at 3.65 (+1.36 m, the space over the record no room claims)",
+"room": "is-mod-twin@rich.east.inland.kept.b1.2099554378:2099554378.b0",
+"unit": "is-mod-twin@rich.east.inland.kept.b1.2099554378",
+"plane": 1.55,
+"code": "H1",
+"sheet": "is-mod-twin@rich.east.inland.kept.b1.2099554378/00-y1_55.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 44.15,
+"y": 3.65,
+"z": -161.2,
+"text": "drawn ceiling at 5.01 (mesh #ffffff 193.9x16.3x337.5 under ? in ?), the record's top at 3.65 (+1.36 m, the space over the record no room claims)",
+"room": "is-mod-twin@rich.east.inland.kept.b1.2099554378:2099554378.b1",
+"unit": "is-mod-twin@rich.east.inland.kept.b1.2099554378",
+"plane": 1.55,
+"code": "H2",
+"sheet": "is-mod-twin@rich.east.inland.kept.b1.2099554378/00-y1_55.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 41,
+"y": 3.65,
+"z": -158.26,
+"text": "drawn ceiling at 5.37 (mesh #ffffff 193.9x16.3x337.5 under ? in ?), the record's top at 3.65 (+1.72 m, the space over the record no room claims)",
+"room": "is-mod-twin@rich.east.inland.kept.b1.2099554378:2099554378.hall",
+"unit": "is-mod-twin@rich.east.inland.kept.b1.2099554378",
+"plane": 1.55,
+"code": "H3",
+"sheet": "is-mod-twin@rich.east.inland.kept.b1.2099554378/00-y1_55.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -65,
+"y": 3.27,
+"z": -210.7,
+"text": "drawn ceiling at 3.86 (mesh #ffffff 139.8x11.4x342.6 under ? in ?), the record's top at 3.27 (+0.59 m, the space over the record no room claims)",
+"room": "is-mod-hut@poor.west.inland.kept.b1.736694422:736694422.r0",
+"unit": "is-mod-hut@poor.west.inland.kept.b1.736694422",
+"plane": 1.41,
+"code": "H1",
+"sheet": "is-mod-hut@poor.west.inland.kept.b1.736694422/00-y1_41.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -36,
+"y": 3.07,
+"z": -210.7,
+"text": "drawn ceiling at 3.59 (mesh #ffffff 139.8x11.4x342.6 under ? in ?), the record's top at 3.07 (+0.52 m, the space over the record no room claims)",
+"room": "is-mod-hut@poor.west.inland.kept.b1.3378330669:3378330669.r0",
+"unit": "is-mod-hut@poor.west.inland.kept.b1.3378330669",
+"plane": 1.08,
+"code": "H1",
+"sheet": "is-mod-hut@poor.west.inland.kept.b1.3378330669/00-y1_08.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -2.9,
+"y": 1.16,
+"z": -210.77,
+"unit": "is-mod-longhut@poor.west.inland.worn.b3.2194251963",
+"plane": 1.16,
+"text": "about 4 m² enclosed and claimed by no room (x -3.4..-2.4, z -212.8..-208.8); under mesh #ffffff 140.8x12.3x348.6 under ? in ? 2.9 m over the probe, over mesh #7a8a56 1600.0x1600.0x0.0 under ? in ? 2.7 m under it; beside is-mod-longhut@poor.west.inland.worn.b3.2194251963:2194251963.r1",
+"code": "U1",
+"sheet": "is-mod-longhut@poor.west.inland.worn.b3.2194251963/00-y1_16.svg",
+"area": 4,
+"bbox": [
+-3.4,
+-2.4,
+-212.77,
+-208.77
+],
+"beside": [
+"is-mod-longhut@poor.west.inland.worn.b3.2194251963:2194251963.r1"
+],
+"up": 2.94,
+"down": 2.66
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -8.73,
+"y": 3.16,
+"z": -210.7,
+"text": "drawn ceiling at 4.01 (mesh #ffffff 140.8x12.3x348.6 under ? in ?), the record's top at 3.16 (+0.85 m, the space over the record no room claims)",
+"room": "is-mod-longhut@poor.west.inland.worn.b3.2194251963:2194251963.r0",
+"unit": "is-mod-longhut@poor.west.inland.worn.b3.2194251963",
+"plane": 1.16,
+"code": "H1",
+"sheet": "is-mod-longhut@poor.west.inland.worn.b3.2194251963/00-y1_16.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -5.27,
+"y": 3.16,
+"z": -210.7,
+"text": "drawn ceiling at 4.01 (mesh #ffffff 140.8x12.3x348.6 under ? in ?), the record's top at 3.16 (+0.85 m, the space over the record no room claims)",
+"room": "is-mod-longhut@poor.west.inland.worn.b3.2194251963:2194251963.r1",
+"unit": "is-mod-longhut@poor.west.inland.worn.b3.2194251963",
+"plane": 1.16,
+"code": "H2",
+"sheet": "is-mod-longhut@poor.west.inland.worn.b3.2194251963/00-y1_16.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 19.5,
+"y": 2.84,
+"z": -210.7,
+"text": "drawn ceiling at 4.32 (mesh #ffffff 140.8x12.3x348.6 under ? in ?), the record's top at 2.84 (+1.48 m, the space over the record no room claims)",
+"room": "is-mod-hut@poor.east.inland.kept.b1.2099554378:2099554378.r0",
+"unit": "is-mod-hut@poor.east.inland.kept.b1.2099554378",
+"plane": 0.95,
+"code": "H1",
+"sheet": "is-mod-hut@poor.east.inland.kept.b1.2099554378/00-y0_95.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 43.5,
+"y": 3.29,
+"z": -210.7,
+"text": "drawn ceiling at 4.77 (mesh #ffffff 193.9x16.3x337.5 under ? in ?), the record's top at 3.29 (+1.48 m, the space over the record no room claims)",
+"room": "is-mod-hut@poor.east.inland.kept.b1.145786844:145786844.r0",
+"unit": "is-mod-hut@poor.east.inland.kept.b1.145786844",
+"plane": 1.44,
+"code": "H1",
+"sheet": "is-mod-hut@poor.east.inland.kept.b1.145786844/00-y1_44.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 1.44,
+"text": "the way out is-mod-hut@poor.east.inland.kept.b1.145786844:145786844.r0>out (\"outside\") comes out in enclosed space no room claims (under mesh #ffffff 193.9x16.3x337.5 under ? in ?, 0.7 m up)",
+"x": 44.501,
+"z": -209,
+"id": "is-mod-hut@poor.east.inland.kept.b1.145786844:145786844.r0>out",
+"to": "outside",
+"room": "is-mod-hut@poor.east.inland.kept.b1.145786844:145786844.r0",
+"unit": "is-mod-hut@poor.east.inland.kept.b1.145786844",
+"plane": 1.44,
+"code": "D1",
+"sheet": "is-mod-hut@poor.east.inland.kept.b1.145786844/00-y1_44.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 65.67,
+"y": 3.19,
+"z": -210.7,
+"text": "drawn ceiling at 4.42 (mesh #ffffff 140.8x12.3x348.6 under ? in ?), the record's top at 3.19 (+1.23 m, the space over the record no room claims)",
+"room": "is-mod-longhut@poor.east.inland.patched.b3.3016000853:3016000853.r0",
+"unit": "is-mod-longhut@poor.east.inland.patched.b3.3016000853",
+"plane": 1.19,
+"code": "H1",
+"sheet": "is-mod-longhut@poor.east.inland.patched.b3.3016000853/00-y1_19.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 69.33,
+"y": 3.19,
+"z": -210.7,
+"text": "drawn ceiling at 4.42 (mesh #ffffff 140.8x12.3x348.6 under ? in ?), the record's top at 3.19 (+1.23 m, the space over the record no room claims)",
+"room": "is-mod-longhut@poor.east.inland.patched.b3.3016000853:3016000853.r1",
+"unit": "is-mod-longhut@poor.east.inland.patched.b3.3016000853",
+"plane": 1.19,
+"code": "H2",
+"sheet": "is-mod-longhut@poor.east.inland.patched.b3.3016000853/00-y1_19.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -53,
+"y": 4.6,
+"z": -254.7,
+"text": "drawn ceiling at 5.66 (mesh #ffffff 110.4x5.4x54.8 under ? in ?), the record's top at 4.6 (+1.06 m, the space over the record no room claims)",
+"room": "is-mod-hull@poor.west.water.kept.b1.3475812640:3475812640.r0",
+"unit": "is-mod-hull@poor.west.water.kept.b1.3475812640",
+"plane": 2.89,
+"code": "H1",
+"sheet": "is-mod-hull@poor.west.water.kept.b1.3475812640/00-y2_89.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -28,
+"y": 4.59,
+"z": -254.7,
+"text": "drawn ceiling at 5.66 (mesh #ffffff 110.4x5.4x54.8 under ? in ?), the record's top at 4.59 (+1.07 m, the space over the record no room claims)",
+"room": "is-mod-hull@poor.west.water.kept.b1.3016000853:3016000853.r0",
+"unit": "is-mod-hull@poor.west.water.kept.b1.3016000853",
+"plane": 2.97,
+"code": "H1",
+"sheet": "is-mod-hull@poor.west.water.kept.b1.3016000853/00-y2_97.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -3,
+"y": 4.18,
+"z": -254.7,
+"text": "drawn ceiling at 5.28 (mesh #ffffff 110.4x5.4x54.8 under ? in ?), the record's top at 4.18 (+1.1 m, the space over the record no room claims)",
+"room": "is-mod-hull@poor.west.water.kept.b1.145786844:145786844.r0",
+"unit": "is-mod-hull@poor.west.water.kept.b1.145786844",
+"plane": 2.57,
+"code": "H1",
+"sheet": "is-mod-hull@poor.west.water.kept.b1.145786844/00-y2_57.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 22,
+"y": 5.03,
+"z": -254.7,
+"text": "drawn ceiling at 5.68 (mesh #ffffff 140.8x12.3x348.6 under ? in ?), the record's top at 5.03 (+0.65 m, the space over the record no room claims)",
+"room": "is-mod-hut@poor.west.water.worn.b1.2099554378:2099554378.r0",
+"unit": "is-mod-hut@poor.west.water.worn.b1.2099554378",
+"plane": 3.14,
+"code": "H1",
+"sheet": "is-mod-hut@poor.west.water.worn.b1.2099554378/00-y3_14.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 47.49,
+"y": 5.44,
+"z": -254.7,
+"text": "drawn ceiling at 7.21 (mesh #ffffff 182.2x13.7x347.6 under ? in ?), the record's top at 5.44 (+1.77 m, the space over the record no room claims)",
+"room": "is-mod-rumah@middle.west.water.kept.b3.1300853277:1300853277.b0",
+"unit": "is-mod-rumah@middle.west.water.kept.b3.1300853277",
+"plane": 3.02,
+"code": "H1",
+"sheet": "is-mod-rumah@middle.west.water.kept.b3.1300853277/00-y3_02.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 51.33,
+"y": 5.44,
+"z": -254.7,
+"text": "drawn ceiling at 6.81 (mesh #ffffff 182.2x13.7x347.6 under ? in ?), the record's top at 5.44 (+1.37 m, the space over the record no room claims)",
+"room": "is-mod-rumah@middle.west.water.kept.b3.1300853277:1300853277.hall",
+"unit": "is-mod-rumah@middle.west.water.kept.b3.1300853277",
+"plane": 3.02,
+"code": "H2",
+"sheet": "is-mod-rumah@middle.west.water.kept.b3.1300853277/00-y3_02.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -50.31,
+"y": 4.58,
+"z": -300.7,
+"text": "drawn ceiling at 6.55 (mesh #ffffff 182.2x13.7x347.6 under ? in ?), the record's top at 4.58 (+1.97 m, the space over the record no room claims)",
+"room": "is-mod-rumah@middle.west.shore.worn.b4.1198058960:1198058960.b0",
+"unit": "is-mod-rumah@middle.west.shore.worn.b4.1198058960",
+"plane": 2.19,
+"code": "H1",
+"sheet": "is-mod-rumah@middle.west.shore.worn.b4.1198058960/00-y2_19.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -42.69,
+"y": 4.58,
+"z": -300.7,
+"text": "drawn ceiling at 6.56 (mesh #ffffff 182.2x13.7x347.6 under ? in ?), the record's top at 4.58 (+1.98 m, the space over the record no room claims)",
+"room": "is-mod-rumah@middle.west.shore.worn.b4.1198058960:1198058960.b1",
+"unit": "is-mod-rumah@middle.west.shore.worn.b4.1198058960",
+"plane": 2.19,
+"code": "H2",
+"sheet": "is-mod-rumah@middle.west.shore.worn.b4.1198058960/00-y2_19.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -46.5,
+"y": 4.58,
+"z": -300.7,
+"text": "drawn ceiling at 5.38 (mesh #ffffff 182.2x13.7x347.6 under ? in ?), the record's top at 4.58 (+0.8 m, the space over the record no room claims)",
+"room": "is-mod-rumah@middle.west.shore.worn.b4.1198058960:1198058960.hall",
+"unit": "is-mod-rumah@middle.west.shore.worn.b4.1198058960",
+"plane": 2.19,
+"code": "H3",
+"sheet": "is-mod-rumah@middle.west.shore.worn.b4.1198058960/00-y2_19.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -18.01,
+"y": 4.45,
+"z": -300.7,
+"text": "drawn ceiling at 6.21 (mesh #ffffff 161.7x13.9x347.5 under ? in ?), the record's top at 4.45 (+1.76 m, the space over the record no room claims)",
+"room": "is-mod-rumah@middle.west.shore.kept.b3.3572235688:3572235688.b0",
+"unit": "is-mod-rumah@middle.west.shore.kept.b3.3572235688",
+"plane": 2.13,
+"code": "H1",
+"sheet": "is-mod-rumah@middle.west.shore.kept.b3.3572235688/00-y2_13.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -14.17,
+"y": 4.45,
+"z": -300.7,
+"text": "drawn ceiling at 5.84 (mesh #ffffff 161.7x13.9x347.5 under ? in ?), the record's top at 4.45 (+1.39 m, the space over the record no room claims)",
+"room": "is-mod-rumah@middle.west.shore.kept.b3.3572235688:3572235688.hall",
+"unit": "is-mod-rumah@middle.west.shore.kept.b3.3572235688",
+"plane": 2.13,
+"code": "H2",
+"sheet": "is-mod-rumah@middle.west.shore.kept.b3.3572235688/00-y2_13.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 15.5,
+"y": 4.05,
+"z": -302.5,
+"text": "drawn ceiling at 4.97 (mesh #ffffff 193.9x16.3x337.5 under ? in ?), the record's top at 4.05 (+0.92 m, the space over the record no room claims)",
+"room": "is-mod-uma@middle.east.shore.worn.b1.755585921:755585921.b0",
+"unit": "is-mod-uma@middle.east.shore.worn.b1.755585921",
+"plane": 1.95,
+"code": "H1",
+"sheet": "is-mod-uma@middle.east.shore.worn.b1.755585921/00-y1_95.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 15.5,
+"y": 4.05,
+"z": -299.39,
+"text": "drawn ceiling at 5.71 (mesh #ffffff 193.9x16.3x337.5 under ? in ?), the record's top at 4.05 (+1.66 m, the space over the record no room claims)",
+"room": "is-mod-uma@middle.east.shore.worn.b1.755585921:755585921.hall",
+"unit": "is-mod-uma@middle.east.shore.worn.b1.755585921",
+"plane": 1.95,
+"code": "H2",
+"sheet": "is-mod-uma@middle.east.shore.worn.b1.755585921/00-y1_95.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 46.5,
+"y": 4.15,
+"z": -302.44,
+"text": "drawn ceiling at 5.14 (mesh #ffffff 193.9x16.3x337.5 under ? in ?), the record's top at 4.15 (+0.99 m, the space over the record no room claims)",
+"room": "is-mod-uma@middle.east.shore.kept.b1.2184408631:2184408631.b0",
+"unit": "is-mod-uma@middle.east.shore.kept.b1.2184408631",
+"plane": 2.05,
+"code": "H1",
+"sheet": "is-mod-uma@middle.east.shore.kept.b1.2184408631/00-y2_05.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 46.5,
+"y": 4.15,
+"z": -299.43,
+"text": "drawn ceiling at 5.85 (mesh #ffffff 193.9x16.3x337.5 under ? in ?), the record's top at 4.15 (+1.7 m, the space over the record no room claims)",
+"room": "is-mod-uma@middle.east.shore.kept.b1.2184408631:2184408631.hall",
+"unit": "is-mod-uma@middle.east.shore.kept.b1.2184408631",
+"plane": 2.05,
+"code": "H2",
+"sheet": "is-mod-uma@middle.east.shore.kept.b1.2184408631/00-y2_05.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 46.28,
+"y": 6.55,
+"z": -300.64,
+"unit": "is-mod-uma@middle.east.shore.kept.b1.2184408631",
+"plane": 6.55,
+"text": "about 4 m² enclosed and claimed by no room (x 45.3..47.3, z -301.6..-299.6); under mesh #ffffff 193.9x16.3x337.5 under ? in ? 3.5 m over the probe, over mesh #ffffff 193.2x7.3x347.8 under ? in ? 6.0 m under it; beside no room",
+"code": "U1",
+"sheet": "is-mod-uma@middle.east.shore.kept.b1.2184408631/01-y6_55.svg",
+"area": 4,
+"bbox": [
+45.28,
+47.28,
+-301.64,
+-299.64
+],
+"beside": [],
+"up": 3.55,
+"down": 6
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -60.01,
+"y": 4.3,
+"z": -346.7,
+"text": "drawn ceiling at 5.89 (mesh #ffffff 182.2x13.7x347.6 under ? in ?), the record's top at 4.3 (+1.59 m, the space over the record no room claims)",
+"room": "is-mod-rumah@middle.west.inland.worn.b3.3410850183:3410850183.b0",
+"unit": "is-mod-rumah@middle.west.inland.worn.b3.3410850183",
+"plane": 1.88,
+"code": "H1",
+"sheet": "is-mod-rumah@middle.west.inland.worn.b3.3410850183/00-y1_88.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -56.17,
+"y": 4.3,
+"z": -346.7,
+"text": "drawn ceiling at 5.52 (mesh #ffffff 139.8x11.4x342.6 under ? in ?), the record's top at 4.3 (+1.22 m, the space over the record no room claims)",
+"room": "is-mod-rumah@middle.west.inland.worn.b3.3410850183:3410850183.hall",
+"unit": "is-mod-rumah@middle.west.inland.worn.b3.3410850183",
+"plane": 1.88,
+"code": "H2",
+"sheet": "is-mod-rumah@middle.west.inland.worn.b3.3410850183/00-y1_88.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -26.5,
+"y": 3.63,
+"z": -348.41,
+"text": "drawn ceiling at 4.53 (mesh #ffffff 140.8x12.3x348.6 under ? in ?), the record's top at 3.63 (+0.9 m, the space over the record no room claims)",
+"room": "is-mod-uma@middle.east.inland.patched.b1.4079443433:4079443433.b0",
+"unit": "is-mod-uma@middle.east.inland.patched.b1.4079443433",
+"plane": 1.53,
+"code": "H1",
+"sheet": "is-mod-uma@middle.east.inland.patched.b1.4079443433/00-y1_53.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -26.5,
+"y": 3.63,
+"z": -345.45,
+"text": "drawn ceiling at 5.32 (mesh #ffffff 193.9x16.3x337.5 under ? in ?), the record's top at 3.63 (+1.69 m, the space over the record no room claims)",
+"room": "is-mod-uma@middle.east.inland.patched.b1.4079443433:4079443433.hall",
+"unit": "is-mod-uma@middle.east.inland.patched.b1.4079443433",
+"plane": 1.53,
+"code": "H2",
+"sheet": "is-mod-uma@middle.east.inland.patched.b1.4079443433/00-y1_53.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -26.56,
+"y": 6.03,
+"z": -346.6,
+"unit": "is-mod-uma@middle.east.inland.patched.b1.4079443433",
+"plane": 6.03,
+"text": "about 4 m² enclosed and claimed by no room (x -27.6..-25.6, z -347.6..-345.6); under mesh #ffffff 193.3x19.2x348.0 under ? in ? 5.5 m over the probe, over mesh #ffffff 193.2x7.3x347.8 under ? in ? 6.0 m under it; beside no room",
+"code": "U1",
+"sheet": "is-mod-uma@middle.east.inland.patched.b1.4079443433/01-y6_03.svg",
+"area": 4,
+"bbox": [
+-27.56,
+-25.56,
+-347.6,
+-345.6
+],
+"beside": [],
+"up": 5.55,
+"down": 6
+}
+],
+"rooms": {
+"is-mod-rumah@middle.west.inland.kept.b4.2515654296:2515654296.hall": {
+"floor": 1.56,
+"ceiling": 4.71,
+"pieces": 9,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 182.2x13.7x347.6 under ? in ?",
+"floorTri": [
+-82.7,
+1.56,
+-14.94,
+-82.7,
+1.56,
+-9.06,
+-72.3,
+1.56,
+-14.94
+],
+"ceilTri": [
+-76.37,
+4.2,
+-13.92,
+-76.03,
+4.77,
+-13.27,
+-76.4,
+4.73,
+-13.28
+],
+"ceilAt": [
+-76.39,
+-13.3
+]
+},
+"is-mod-rumah@middle.west.inland.kept.b4.2515654296:2515654296.b0": {
+"floor": 1.56,
+"ceiling": 5.86,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 182.2x13.7x347.6 under ? in ?",
+"floorTri": [
+-82.7,
+1.56,
+-14.94,
+-82.7,
+1.56,
+-9.06,
+-72.3,
+1.56,
+-14.94
+],
+"ceilTri": [
+-82.09,
+5.91,
+-10.64,
+-81.47,
+5.89,
+-10.97,
+-81.57,
+5.39,
+-10.46
+],
+"ceilAt": [
+-81.89,
+-10.7
+]
+},
+"is-mod-rumah@middle.west.inland.kept.b4.2515654296:2515654296.b1": {
+"floor": 1.56,
+"ceiling": 5.87,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 182.2x13.7x347.6 under ? in ?",
+"floorTri": [
+-82.7,
+1.56,
+-9.06,
+-72.3,
+1.56,
+-9.06,
+-72.3,
+1.56,
+-14.94
+],
+"ceilTri": [
+-73.43,
+5.39,
+-13.54,
+-72.91,
+5.91,
+-13.36,
+-73.02,
+6.37,
+-12.91
+],
+"ceilAt": [
+-73.11,
+-13.3
+]
+},
+"is-mod-rumah@middle.west.inland.kept.b3.2194251963:2194251963.hall": {
+"floor": 1.58,
+"ceiling": 4.87,
+"pieces": 7,
+"floorWhat": "mesh #ffffff 147.7x5.8x344.4 under ? in ?",
+"ceilWhat": "mesh #ffffff 161.7x13.9x347.5 under ? in ?",
+"floorTri": [
+-50.4,
+1.58,
+-14.94,
+-50.4,
+1.58,
+-9.06,
+-42.6,
+1.58,
+-14.94
+],
+"ceilTri": [
+-45.92,
+4.29,
+-13.92,
+-45.66,
+4.91,
+-13.28,
+-45.94,
+4.89,
+-13.28
+],
+"ceilAt": [
+-45.93,
+-13.3
+]
+},
+"is-mod-rumah@middle.west.inland.kept.b3.2194251963:2194251963.b0": {
+"floor": 1.58,
+"ceiling": 5.81,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 147.7x5.8x344.4 under ? in ?",
+"ceilWhat": "mesh #ffffff 161.7x13.9x347.5 under ? in ?",
+"floorTri": [
+-50.4,
+1.58,
+-14.94,
+-50.4,
+1.58,
+-9.06,
+-42.6,
+1.58,
+-14.94
+],
+"ceilTri": [
+-49.74,
+5.59,
+-13.54,
+-49.24,
+5.76,
+-13.11,
+-49.64,
+6.14,
+-13.03
+],
+"ceilAt": [
+-49.63,
+-13.3
+]
+},
+"is-mod-rumah@middle.west.inland.kept.b3.2194251963:2194251963.b1": {
+"floor": 1.58,
+"ceiling": 5.82,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 147.7x5.8x344.4 under ? in ?",
+"ceilWhat": "mesh #ffffff 161.7x13.9x347.5 under ? in ?",
+"floorTri": [
+-50.4,
+1.58,
+-9.06,
+-42.6,
+1.58,
+-9.06,
+-42.6,
+1.58,
+-14.94
+],
+"ceilTri": [
+-43.67,
+5.19,
+-13.67,
+-43.26,
+5.59,
+-13.54,
+-43.36,
+6.14,
+-13.03
+],
+"ceilAt": [
+-43.37,
+-13.3
+]
+},
+"is-mod-batak@middle.west.inland.kept.b1.3378330669:3378330669.hall": {
+"floor": 1.87,
+"ceiling": 5.94,
+"pieces": 9,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 182.2x13.7x347.6 under ? in ?",
+"floorTri": [
+-12.65,
+1.87,
+-16.81,
+-18.35,
+1.87,
+-16.81,
+-12.65,
+1.87,
+-7.19
+],
+"ceilTri": [
+-16.78,
+5.73,
+-9.09,
+-16.14,
+6.93,
+-8.75,
+-16.78,
+5.95,
+-8.65
+],
+"ceilAt": [
+-16.76,
+-8.76
+]
+},
+"is-mod-batak@middle.west.inland.kept.b1.3378330669:3378330669.b0": {
+"floor": 1.87,
+"ceiling": 5.5,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 182.2x13.7x347.6 under ? in ?",
+"floorTri": [
+-12.65,
+1.87,
+-16.81,
+-18.35,
+1.87,
+-16.81,
+-12.65,
+1.87,
+-7.19
+],
+"ceilTri": [
+-17.43,
+4.87,
+-15,
+-16.78,
+5.73,
+-14.91,
+-16.78,
+5.55,
+-14.5
+],
+"ceilAt": [
+-16.9,
+-14.75
+]
+},
+"is-mod-batak@middle.west.inland.kept.b1.3378330669:3378330669.b1": {
+"floor": 1.87,
+"ceiling": 5.5,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 182.2x13.7x347.6 under ? in ?",
+"floorTri": [
+-12.65,
+1.87,
+-16.81,
+-18.35,
+1.87,
+-16.81,
+-12.65,
+1.87,
+-7.19
+],
+"ceilTri": [
+-13.57,
+4.87,
+-15,
+-14.22,
+5.55,
+-14.5,
+-14.22,
+5.73,
+-14.91
+],
+"ceilAt": [
+-14.1,
+-14.75
+]
+},
+"is-mod-batak@middle.west.inland.kept.b1.736694422:736694422.hall": {
+"floor": 1.95,
+"ceiling": 6.04,
+"pieces": 9,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 182.2x13.7x347.6 under ? in ?",
+"floorTri": [
+18.64,
+1.95,
+-16.03,
+12.36,
+1.95,
+-16.03,
+18.64,
+1.95,
+-7.97
+],
+"ceilTri": [
+13.43,
+4.97,
+-9.43,
+14.12,
+5.9,
+-9.52,
+14.12,
+6.16,
+-9.13
+],
+"ceilAt": [
+14.11,
+-9.3
+]
+},
+"is-mod-batak@middle.west.inland.kept.b1.736694422:736694422.b0": {
+"floor": 1.95,
+"ceiling": 4.87,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 182.2x13.7x347.6 under ? in ?",
+"floorTri": [
+18.64,
+1.95,
+-16.03,
+12.36,
+1.95,
+-16.03,
+18.64,
+1.95,
+-7.97
+],
+"ceilTri": [
+13.43,
+4.97,
+-14.57,
+14.12,
+5.69,
+-14.13,
+13.43,
+4.78,
+-14.21
+],
+"ceilAt": [
+13.46,
+-14.3
+]
+},
+"is-mod-batak@middle.west.inland.kept.b1.736694422:736694422.b1": {
+"floor": 1.95,
+"ceiling": 7.87,
+"pieces": 2,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 182.2x13.7x347.6 under ? in ?",
+"floorTri": [
+18.64,
+1.95,
+-16.03,
+12.36,
+1.95,
+-16.03,
+18.64,
+1.95,
+-7.97
+],
+"ceilTri": [
+14.81,
+7.54,
+-15.18,
+15.5,
+8.66,
+-15.07,
+15.5,
+8.32,
+-14.67
+],
+"ceilAt": [
+15.07,
+-15.04
+]
+},
+"is-mod-batak@middle.west.inland.kept.b1.736694422:736694422.b2": {
+"floor": 1.95,
+"ceiling": 4.87,
+"pieces": 2,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 182.2x13.7x347.6 under ? in ?",
+"floorTri": [
+18.64,
+1.95,
+-16.03,
+12.36,
+1.95,
+-16.03,
+18.64,
+1.95,
+-7.97
+],
+"ceilTri": [
+17.57,
+4.97,
+-14.57,
+17.57,
+4.78,
+-14.21,
+16.88,
+5.69,
+-14.13
+],
+"ceilAt": [
+17.54,
+-14.3
+]
+},
+"is-mod-tongkonan@middle.west.inland.new.b1.3016000853:3016000853.hall": {
+"floor": 2.06,
+"ceiling": 6.32,
+"pieces": 9,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 161.7x13.9x347.5 under ? in ?",
+"floorTri": [
+49.19,
+2.06,
+-16.66,
+43.81,
+2.06,
+-16.66,
+49.19,
+2.06,
+-7.34
+],
+"ceilTri": [
+44.8,
+5.47,
+-9.02,
+45.37,
+6.26,
+-9.09,
+45.37,
+6.58,
+-8.58
+],
+"ceilAt": [
+45.32,
+-8.87
+]
+},
+"is-mod-tongkonan@middle.west.inland.new.b1.3016000853:3016000853.b0": {
+"floor": 2.06,
+"ceiling": 6.56,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 141.7x12.3x345.1 under ? in ?",
+"floorTri": [
+49.19,
+2.06,
+-16.66,
+43.81,
+2.06,
+-16.66,
+49.19,
+2.06,
+-7.34
+],
+"ceilTri": [
+44.83,
+6.14,
+-16.08,
+45.39,
+6.97,
+-15.99,
+45.37,
+6.58,
+-15.42
+],
+"ceilAt": [
+45.32,
+-15.53
+]
+},
+"is-mod-tongkonan@middle.west.inland.new.b1.3475812640:3475812640.hall": {
+"floor": 2.04,
+"ceiling": 6.34,
+"pieces": 9,
+"floorWhat": "mesh #ffffff 147.7x5.8x344.4 under ? in ?",
+"ceilWhat": "mesh #ffffff 182.2x13.7x347.6 under ? in ?",
+"floorTri": [
+80.15,
+2.04,
+-16.64,
+74.85,
+2.04,
+-16.64,
+80.15,
+2.04,
+-7.36
+],
+"ceilTri": [
+75.82,
+5.47,
+-9.03,
+76.38,
+6.27,
+-9.1,
+76.39,
+6.59,
+-8.59
+],
+"ceilAt": [
+76.33,
+-8.88
+]
+},
+"is-mod-tongkonan@middle.west.inland.new.b1.3475812640:3475812640.b0": {
+"floor": 2.04,
+"ceiling": 6.57,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 147.7x5.8x344.4 under ? in ?",
+"ceilWhat": "mesh #ffffff 182.2x13.7x347.6 under ? in ?",
+"floorTri": [
+80.15,
+2.04,
+-16.64,
+74.85,
+2.04,
+-16.64,
+80.15,
+2.04,
+-7.36
+],
+"ceilTri": [
+75.85,
+6.13,
+-16.06,
+76.4,
+6.98,
+-15.98,
+76.39,
+6.59,
+-15.41
+],
+"ceilAt": [
+76.33,
+-15.51
+]
+},
+"is-mod-gadang@rich.west.inland.kept.b5.2194251963:2194251963.hall": {
+"floor": 1.84,
+"ceiling": 5.56,
+"pieces": 16,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 161.7x13.9x347.5 under ? in ?",
+"floorTri": [
+-92.5,
+1.84,
+-64.58,
+-92.5,
+1.84,
+-57.42,
+-79.5,
+1.84,
+-64.58
+],
+"ceilTri": [
+-84.6,
+4.86,
+-58.71,
+-84.28,
+5.63,
+-59.48,
+-84.24,
+4.9,
+-58.72
+],
+"ceilAt": [
+-84.29,
+-59.41
+]
+},
+"is-mod-gadang@rich.west.inland.kept.b5.2194251963:2194251963.b0": {
+"floor": 1.84,
+"ceiling": 5.39,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 161.7x13.9x347.5 under ? in ?",
+"floorTri": [
+-92.5,
+1.84,
+-64.58,
+-92.5,
+1.84,
+-57.42,
+-79.5,
+1.84,
+-64.58
+],
+"ceilTri": [
+-91.8,
+5.29,
+-62.76,
+-91.46,
+5.58,
+-62.25,
+-91.75,
+5.87,
+-62.18
+],
+"ceilAt": [
+-91.69,
+-62.59
+]
+},
+"is-mod-gadang@rich.west.inland.kept.b5.2194251963:2194251963.b1": {
+"floor": 1.84,
+"ceiling": 5.4,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 161.7x13.9x347.5 under ? in ?",
+"floorTri": [
+-92.5,
+1.84,
+-57.42,
+-79.5,
+1.84,
+-57.42,
+-79.5,
+1.84,
+-64.58
+],
+"ceilTri": [
+-80.5,
+4.98,
+-62.87,
+-80.2,
+5.29,
+-62.76,
+-80.25,
+5.87,
+-62.18
+],
+"ceilAt": [
+-80.31,
+-62.59
+]
+},
+"is-mod-gadang@rich.west.inland.kept.b7.2515654296:2515654296.hall": {
+"floor": 1.83,
+"ceiling": 5.39,
+"pieces": 16,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 161.7x13.9x347.5 under ? in ?",
+"floorTri": [
+-52.1,
+1.83,
+-64.59,
+-52.1,
+1.83,
+-57.41,
+-33.9,
+1.83,
+-64.59
+],
+"ceilTri": [
+-41.56,
+4.76,
+-63.29,
+-41.11,
+5.46,
+-62.53,
+-41.58,
+5.44,
+-62.53
+],
+"ceilAt": [
+-41.29,
+-62.6
+]
+},
+"is-mod-gadang@rich.west.inland.kept.b7.2515654296:2515654296.b0": {
+"floor": 1.83,
+"ceiling": 5.81,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 161.7x13.9x347.5 under ? in ?",
+"floorTri": [
+-52.1,
+1.83,
+-64.59,
+-52.1,
+1.83,
+-57.41,
+-33.9,
+1.83,
+-64.59
+],
+"ceilTri": [
+-47.93,
+5.38,
+-63.15,
+-47.33,
+5.88,
+-62.47,
+-47.85,
+6.06,
+-62.43
+],
+"ceilAt": [
+-47.51,
+-62.6
+]
+},
+"is-mod-gadang@rich.west.inland.kept.b7.2515654296:2515654296.b1": {
+"floor": 1.83,
+"ceiling": 5.2,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 161.7x13.9x347.5 under ? in ?",
+"floorTri": [
+-52.1,
+1.83,
+-64.59,
+-52.1,
+1.83,
+-57.41,
+-33.9,
+1.83,
+-64.59
+],
+"ceilTri": [
+-51.45,
+5.15,
+-62.77,
+-51.16,
+4.85,
+-62.88,
+-51.12,
+5.41,
+-62.25
+],
+"ceilAt": [
+-51.29,
+-62.6
+]
+},
+"is-mod-gadang@rich.west.inland.kept.b7.2515654296:2515654296.b2": {
+"floor": 1.83,
+"ceiling": 5.81,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 161.7x13.9x347.5 under ? in ?",
+"floorTri": [
+-52.1,
+1.83,
+-57.41,
+-33.9,
+1.83,
+-57.41,
+-33.9,
+1.83,
+-64.59
+],
+"ceilTri": [
+-38.59,
+5.2,
+-63.2,
+-38.15,
+6.06,
+-62.43,
+-38.67,
+5.88,
+-62.47
+],
+"ceilAt": [
+-38.49,
+-62.6
+]
+},
+"is-mod-gadang@rich.west.inland.kept.b7.2515654296:2515654296.b3": {
+"floor": 1.83,
+"ceiling": 5.21,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 161.7x13.9x347.5 under ? in ?",
+"floorTri": [
+-52.1,
+1.83,
+-57.41,
+-33.9,
+1.83,
+-57.41,
+-33.9,
+1.83,
+-64.59
+],
+"ceilTri": [
+-34.84,
+4.85,
+-62.88,
+-34.55,
+5.15,
+-62.77,
+-34.6,
+5.69,
+-62.18
+],
+"ceilAt": [
+-34.71,
+-62.6
+]
+},
+"is-mod-tongkonan@rich.west.inland.new.b1.3378330669:3378330669.hall": {
+"floor": 2.28,
+"ceiling": 6.94,
+"pieces": 13,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 182.2x13.7x347.6 under ? in ?",
+"floorTri": [
+2.93,
+2.28,
+-67.15,
+-2.93,
+2.28,
+-67.15,
+2.93,
+2.28,
+-54.85
+],
+"ceilTri": [
+-1.82,
+5.97,
+-57.21,
+-1.21,
+6.83,
+-57.28,
+-1.2,
+7.16,
+-56.67
+],
+"ceilAt": [
+-1.29,
+-56.84
+]
+},
+"is-mod-tongkonan@rich.west.inland.new.b1.3378330669:3378330669.b0": {
+"floor": 2.28,
+"ceiling": 6.42,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 182.2x13.7x347.6 under ? in ?",
+"floorTri": [
+2.93,
+2.28,
+-67.15,
+-2.93,
+2.28,
+-67.15,
+2.93,
+2.28,
+-54.85
+],
+"ceilTri": [
+-1.82,
+5.97,
+-64.79,
+-1.21,
+6.83,
+-64.72,
+-1.22,
+6.57,
+-64.17
+],
+"ceilAt": [
+-1.43,
+-64.53
+]
+},
+"is-mod-tongkonan@rich.west.inland.new.b1.3378330669:3378330669.b1": {
+"floor": 2.28,
+"ceiling": 6.42,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 182.2x13.7x347.6 under ? in ?",
+"floorTri": [
+2.93,
+2.28,
+-67.15,
+-2.93,
+2.28,
+-67.15,
+2.93,
+2.28,
+-54.85
+],
+"ceilTri": [
+1.82,
+5.97,
+-64.79,
+1.22,
+6.57,
+-64.17,
+1.21,
+6.83,
+-64.72
+],
+"ceilAt": [
+1.44,
+-64.53
+]
+},
+"is-mod-gadang@rich.west.inland.new.b5.3016000853:3016000853.hall": {
+"floor": 1.86,
+"ceiling": 5.43,
+"pieces": 16,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 161.7x13.9x347.5 under ? in ?",
+"floorTri": [
+36.5,
+1.86,
+-64.73,
+36.5,
+1.86,
+-57.27,
+49.5,
+1.86,
+-64.73
+],
+"ceilTri": [
+44.4,
+4.78,
+-63.36,
+44.76,
+4.82,
+-63.36,
+44.72,
+5.51,
+-62.57
+],
+"ceilAt": [
+44.71,
+-62.66
+]
+},
+"is-mod-gadang@rich.west.inland.new.b5.3016000853:3016000853.b0": {
+"floor": 1.86,
+"ceiling": 5.22,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 161.7x13.9x347.5 under ? in ?",
+"floorTri": [
+36.5,
+1.86,
+-64.73,
+36.5,
+1.86,
+-57.27,
+49.5,
+1.86,
+-64.73
+],
+"ceilTri": [
+37.14,
+5.19,
+-62.82,
+37.43,
+4.88,
+-62.94,
+37.47,
+5.45,
+-62.29
+],
+"ceilAt": [
+37.31,
+-62.66
+]
+},
+"is-mod-gadang@rich.west.inland.new.b5.3016000853:3016000853.b1": {
+"floor": 1.86,
+"ceiling": 5.23,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 161.7x13.9x347.5 under ? in ?",
+"floorTri": [
+36.5,
+1.86,
+-57.27,
+49.5,
+1.86,
+-57.27,
+49.5,
+1.86,
+-64.73
+],
+"ceilTri": [
+48.57,
+4.88,
+-62.94,
+48.86,
+5.19,
+-62.82,
+48.81,
+5.74,
+-62.22
+],
+"ceilAt": [
+48.69,
+-62.66
+]
+},
+"is-mod-gadang@rich.west.inland.new.b6.3016000853:3016000853.hall": {
+"floor": 1.86,
+"ceiling": 5.58,
+"pieces": 15,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 182.2x13.7x347.6 under ? in ?",
+"floorTri": [
+78.2,
+1.86,
+-64.73,
+78.2,
+1.86,
+-57.27,
+93.8,
+1.86,
+-64.73
+],
+"ceilTri": [
+88.94,
+4.96,
+-63.33,
+89.31,
+5.76,
+-62.54,
+88.88,
+5.65,
+-62.55
+],
+"ceilAt": [
+89.01,
+-62.66
+]
+},
+"is-mod-gadang@rich.west.inland.new.b6.3016000853:3016000853.b0": {
+"floor": 1.86,
+"ceiling": 5.62,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 182.2x13.7x347.6 under ? in ?",
+"floorTri": [
+78.2,
+1.86,
+-64.73,
+78.2,
+1.86,
+-57.27,
+93.8,
+1.86,
+-64.73
+],
+"ceilTri": [
+82.62,
+5.06,
+-63.3,
+83.12,
+5.65,
+-62.55,
+82.69,
+5.76,
+-62.54
+],
+"ceilAt": [
+82.79,
+-62.66
+]
+},
+"is-mod-gadang@rich.west.inland.new.b6.3016000853:3016000853.b1": {
+"floor": 1.86,
+"ceiling": 5.22,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 182.2x13.7x347.6 under ? in ?",
+"floorTri": [
+78.2,
+1.86,
+-64.73,
+78.2,
+1.86,
+-57.27,
+93.8,
+1.86,
+-64.73
+],
+"ceilTri": [
+78.84,
+5.19,
+-62.82,
+79.13,
+4.88,
+-62.94,
+79.17,
+5.45,
+-62.29
+],
+"ceilAt": [
+79.01,
+-62.66
+]
+},
+"is-mod-gadang@rich.west.inland.new.b6.3016000853:3016000853.b2": {
+"floor": 1.86,
+"ceiling": 5.23,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 182.2x13.7x347.6 under ? in ?",
+"floorTri": [
+78.2,
+1.86,
+-57.27,
+93.8,
+1.86,
+-57.27,
+93.8,
+1.86,
+-64.73
+],
+"ceilTri": [
+92.87,
+4.88,
+-62.94,
+93.16,
+5.19,
+-62.82,
+93.11,
+5.74,
+-62.22
+],
+"ceilAt": [
+92.99,
+-62.66
+]
+},
+"is-mod-uma@middle.east.inland.kept.b1.145786844:145786844.hall": {
+"floor": 1.74,
+"ceiling": 5.53,
+"pieces": 8,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 193.9x16.3x337.5 under ? in ?",
+"floorTri": [
+-81.67,
+1.74,
+-105.04,
+-73.33,
+1.74,
+-105.04,
+-73.33,
+1.74,
+-113.86
+],
+"ceilTri": [
+-79.12,
+5.37,
+-109.19,
+-78.84,
+5.57,
+-109.45,
+-78.84,
+5.57,
+-109.24
+],
+"ceilAt": [
+-78.9,
+-109.25
+]
+},
+"is-mod-uma@middle.east.inland.kept.b1.145786844:145786844.b0": {
+"floor": 1.74,
+"ceiling": 4.75,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 193.9x16.3x337.5 under ? in ?",
+"floorTri": [
+-81.67,
+1.74,
+-113.86,
+-81.67,
+1.74,
+-105.04,
+-73.33,
+1.74,
+-113.86
+],
+"ceilTri": [
+-77.75,
+4.89,
+-111.64,
+-77.25,
+4.89,
+-111.64,
+-77.29,
+4.57,
+-111.36
+],
+"ceilAt": [
+-77.5,
+-111.51
+]
+},
+"is-mod-uma@middle.east.inland.kept.b1.2099554378:2099554378.hall": {
+"floor": 1.55,
+"ceiling": 5.35,
+"pieces": 8,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 193.9x16.3x337.5 under ? in ?",
+"floorTri": [
+-50.6,
+1.55,
+-105.14,
+-42.4,
+1.55,
+-105.14,
+-42.4,
+1.55,
+-113.75
+],
+"ceilTri": [
+-44.9,
+5.18,
+-109.45,
+-44.9,
+5.18,
+-109.2,
+-45.18,
+5.38,
+-109.24
+],
+"ceilAt": [
+-45.13,
+-109.26
+]
+},
+"is-mod-uma@middle.east.inland.kept.b1.2099554378:2099554378.b0": {
+"floor": 1.55,
+"ceiling": 4.56,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 193.9x16.3x337.5 under ? in ?",
+"floorTri": [
+-50.6,
+1.55,
+-113.75,
+-50.6,
+1.55,
+-105.14,
+-42.4,
+1.55,
+-113.75
+],
+"ceilTri": [
+-44.99,
+4.28,
+-112.41,
+-44.91,
+4.78,
+-111.63,
+-45.37,
+4.78,
+-111.67
+],
+"ceilAt": [
+-45.13,
+-112
+]
+},
+"is-mod-hipped@middle.east.inland.kept.b1.3475812640:3475812640.hall": {
+"floor": 1.38,
+"ceiling": 6.29,
+"pieces": 9,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 193.9x16.3x337.5 under ? in ?",
+"floorTri": [
+-20.01,
+1.38,
+-104.83,
+-10.99,
+1.38,
+-104.83,
+-10.99,
+1.38,
+-113.86
+],
+"ceilTri": [
+-15.22,
+5.62,
+-107.57,
+-15.5,
+5.62,
+-107.57,
+-15.5,
+6.82,
+-109
+],
+"ceilAt": [
+-15.5,
+-108.38
+]
+},
+"is-mod-hipped@middle.east.inland.kept.b1.3475812640:3475812640.b0": {
+"floor": 1.38,
+"ceiling": 5.19,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 193.9x16.3x337.5 under ? in ?",
+"floorTri": [
+-20.01,
+1.38,
+-113.86,
+-20.01,
+1.38,
+-104.83,
+-10.99,
+1.38,
+-113.86
+],
+"ceilTri": [
+-16.01,
+4.41,
+-112.56,
+-15.5,
+4.41,
+-112.56,
+-15.5,
+5.62,
+-111.13
+],
+"ceilAt": [
+-15.5,
+-111.63
+]
+},
+"is-mod-hipped@middle.east.inland.kept.b1.3016000853:3016000853.hall": {
+"floor": 1.42,
+"ceiling": 6.35,
+"pieces": 9,
+"floorWhat": "mesh #ffffff 147.7x5.8x344.4 under ? in ?",
+"ceilWhat": "mesh #ffffff 141.7x12.3x345.1 under ? in ?",
+"floorTri": [
+10.96,
+1.42,
+-104.82,
+20.04,
+1.42,
+-104.82,
+20.04,
+1.42,
+-113.83
+],
+"ceilTri": [
+17.83,
+5.68,
+-109.32,
+17.83,
+5.68,
+-108.96,
+16.66,
+6.9,
+-109.14
+],
+"ceilAt": [
+17.19,
+-109.21
+]
+},
+"is-mod-hipped@middle.east.inland.kept.b1.3016000853:3016000853.b0": {
+"floor": 1.42,
+"ceiling": 5.22,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 147.7x5.8x344.4 under ? in ?",
+"ceilWhat": "mesh #ffffff 140.8x12.3x348.6 under ? in ?",
+"floorTri": [
+10.96,
+1.42,
+-113.83,
+10.96,
+1.42,
+-104.82,
+20.04,
+1.42,
+-113.83
+],
+"ceilTri": [
+15.5,
+4.47,
+-112.52,
+15.78,
+5.68,
+-111.1,
+15.5,
+5.68,
+-111.1
+],
+"ceilAt": [
+15.5,
+-111.64
+]
+},
+"is-mod-twin@middle.east.inland.kept.b1.736694422:736694422.hall": {
+"floor": 1.73,
+"ceiling": 5.53,
+"pieces": 11,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 193.9x16.3x337.5 under ? in ?",
+"floorTri": [
+39.37,
+1.73,
+-105.24,
+53.63,
+1.73,
+-105.24,
+53.63,
+1.73,
+-113.71
+],
+"ceilTri": [
+49.7,
+5.36,
+-109.47,
+49.16,
+5.56,
+-109.05,
+49.16,
+5.56,
+-109.47
+],
+"ceilAt": [
+49.24,
+-109.24
+]
+},
+"is-mod-twin@middle.east.inland.kept.b1.736694422:736694422.b0": {
+"floor": 1.73,
+"ceiling": 5.12,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 193.9x16.3x337.5 under ? in ?",
+"floorTri": [
+39.37,
+1.73,
+-113.71,
+39.37,
+1.73,
+-105.24,
+53.63,
+1.73,
+-113.71
+],
+"ceilTri": [
+44.52,
+4.96,
+-112.2,
+45.3,
+5.16,
+-111.83,
+44.79,
+5.16,
+-111.83
+],
+"ceilAt": [
+44.85,
+-111.91
+]
+},
+"is-mod-twin@middle.east.inland.kept.b1.736694422:736694422.b1": {
+"floor": 1.73,
+"ceiling": 5.12,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 193.9x16.3x337.5 under ? in ?",
+"floorTri": [
+39.37,
+1.73,
+-105.24,
+53.63,
+1.73,
+-105.24,
+53.63,
+1.73,
+-113.71
+],
+"ceilTri": [
+47.89,
+4.96,
+-112.2,
+48.48,
+4.96,
+-112.2,
+48.21,
+5.16,
+-111.83
+],
+"ceilAt": [
+48.15,
+-111.91
+]
+},
+"is-mod-clan@middle.east.inland.new.b1.3378330669:3378330669.hall": {
+"floor": 1.81,
+"ceiling": 7.94,
+"pieces": 11,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 193.9x16.3x337.5 under ? in ?",
+"floorTri": [
+71.63,
+1.81,
+-103.62,
+83.37,
+1.81,
+-103.62,
+83.37,
+1.81,
+-115.68
+],
+"ceilTri": [
+79.33,
+7.87,
+-109.44,
+79.33,
+7.87,
+-109.01,
+79.18,
+8.89,
+-109.06
+],
+"ceilAt": [
+79.32,
+-109.09
+]
+},
+"is-mod-clan@middle.east.inland.new.b1.3378330669:3378330669.b0": {
+"floor": 1.81,
+"ceiling": 5.45,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 193.9x16.3x337.5 under ? in ?",
+"floorTri": [
+71.63,
+1.81,
+-115.68,
+71.63,
+1.81,
+-103.62,
+83.37,
+1.81,
+-115.68
+],
+"ceilTri": [
+75.16,
+5.46,
+-111.99,
+75.87,
+5.46,
+-112.25,
+76.07,
+5.14,
+-111.92
+],
+"ceilAt": [
+75.5,
+-112.1
+]
+},
+"is-mod-clan@middle.east.inland.new.b1.3378330669:3378330669.b1": {
+"floor": 1.81,
+"ceiling": 5.45,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 193.9x16.3x337.5 under ? in ?",
+"floorTri": [
+71.63,
+1.81,
+-115.68,
+71.63,
+1.81,
+-103.62,
+83.37,
+1.81,
+-115.68
+],
+"ceilTri": [
+79.13,
+5.46,
+-112.25,
+79.84,
+5.46,
+-111.99,
+79.54,
+5.14,
+-111.69
+],
+"ceilAt": [
+79.51,
+-112.1
+]
+},
+"is-mod-compound@rich.east.inland.new.b1.3016000853:3016000853.hall": {
+"floor": 1.96,
+"ceiling": 6.15,
+"pieces": 16,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 193.9x16.3x337.5 under ? in ?",
+"floorTri": [
+-47.58,
+1.96,
+-152.9,
+-34.42,
+1.96,
+-152.9,
+-34.42,
+1.96,
+-165.49
+],
+"ceilTri": [
+-38.28,
+5.95,
+-158.77,
+-38.67,
+6.15,
+-158.44,
+-38.67,
+6.15,
+-158.83
+],
+"ceilAt": [
+-38.67,
+-158.77
+]
+},
+"is-mod-compound@rich.east.inland.new.b1.3016000853:3016000853.b0": {
+"floor": 1.96,
+"ceiling": 5.6,
+"pieces": 10,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 193.9x16.3x337.5 under ? in ?",
+"floorTri": [
+-47.58,
+1.96,
+-165.49,
+-47.58,
+1.96,
+-152.9,
+-34.42,
+1.96,
+-165.49
+],
+"ceilTri": [
+-41.35,
+5.71,
+-162.26,
+-40.65,
+5.71,
+-162.26,
+-40.7,
+5.35,
+-161.82
+],
+"ceilAt": [
+-41,
+-162.13
+]
+},
+"is-mod-clan@rich.east.inland.kept.b1.3475812640:3475812640.hall": {
+"floor": 1.76,
+"ceiling": 5.96,
+"pieces": 15,
+"floorWhat": "mesh #ffffff 147.7x5.8x344.4 under ? in ?",
+"ceilWhat": "mesh #ffffff 193.9x16.3x337.5 under ? in ?",
+"floorTri": [
+-6.36,
+1.76,
+-152.89,
+6.36,
+1.76,
+-152.89,
+6.36,
+1.76,
+-165.51
+],
+"ceilTri": [
+2.36,
+5.89,
+-158.83,
+1.96,
+6.09,
+-158.56,
+1.96,
+6.09,
+-158.89
+],
+"ceilAt": [
+2.22,
+-158.77
+]
+},
+"is-mod-clan@rich.east.inland.kept.b1.3475812640:3475812640.b0": {
+"floor": 1.76,
+"ceiling": 5.1,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 147.7x5.8x344.4 under ? in ?",
+"ceilWhat": "mesh #ffffff 193.9x16.3x337.5 under ? in ?",
+"floorTri": [
+-6.36,
+1.76,
+-165.51,
+-6.36,
+1.76,
+-152.89,
+6.36,
+1.76,
+-165.51
+],
+"ceilTri": [
+-3,
+4.89,
+-163.33,
+-1.6,
+5.49,
+-162.34,
+-2.25,
+5.49,
+-162.3
+],
+"ceilAt": [
+-2.53,
+-162.99
+]
+},
+"is-mod-clan@rich.east.inland.kept.b1.3475812640:3475812640.b1": {
+"floor": 1.76,
+"ceiling": 5.59,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 147.7x5.8x344.4 under ? in ?",
+"ceilWhat": "mesh #ffffff 193.9x16.3x337.5 under ? in ?",
+"floorTri": [
+-6.36,
+1.76,
+-165.51,
+-6.36,
+1.76,
+-152.89,
+6.36,
+1.76,
+-165.51
+],
+"ceilTri": [
+-0.0,
+5.49,
+-162.34,
+0.43,
+5.69,
+-161.92,
+-0.0,
+5.69,
+-161.92
+],
+"ceilAt": [
+0,
+-162.13
+]
+},
+"is-mod-clan@rich.east.inland.kept.b1.3475812640:3475812640.b2": {
+"floor": 1.76,
+"ceiling": 5.1,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 147.7x5.8x344.4 under ? in ?",
+"ceilWhat": "mesh #ffffff 193.9x16.3x337.5 under ? in ?",
+"floorTri": [
+-6.36,
+1.76,
+-152.89,
+6.36,
+1.76,
+-152.89,
+6.36,
+1.76,
+-165.51
+],
+"ceilTri": [
+2.13,
+4.89,
+-163.39,
+3,
+4.89,
+-163.33,
+2.25,
+5.49,
+-162.3
+],
+"ceilAt": [
+2.53,
+-162.99
+]
+},
+"is-mod-twin@rich.east.inland.kept.b1.2099554378:2099554378.hall": {
+"floor": 1.55,
+"ceiling": 5.37,
+"pieces": 14,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 193.9x16.3x337.5 under ? in ?",
+"floorTri": [
+33.35,
+1.55,
+-154.9,
+48.65,
+1.55,
+-154.9,
+48.65,
+1.55,
+-163.8
+],
+"ceilTri": [
+37.59,
+5.18,
+-158.81,
+38.17,
+5.38,
+-159.35,
+38.17,
+5.38,
+-158.9
+],
+"ceilAt": [
+38.13,
+-159.01
+]
+},
+"is-mod-twin@rich.east.inland.kept.b1.2099554378:2099554378.b0": {
+"floor": 1.55,
+"ceiling": 5.01,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 193.9x16.3x337.5 under ? in ?",
+"floorTri": [
+33.35,
+1.55,
+-163.8,
+33.35,
+1.55,
+-154.9,
+48.65,
+1.55,
+-163.8
+],
+"ceilTri": [
+39.21,
+4.98,
+-161.81,
+39.94,
+5.18,
+-161.43,
+39.49,
+5.18,
+-161.43
+],
+"ceilAt": [
+39.27,
+-161.75
+]
+},
+"is-mod-twin@rich.east.inland.kept.b1.2099554378:2099554378.b1": {
+"floor": 1.55,
+"ceiling": 5.01,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 193.9x16.3x337.5 under ? in ?",
+"floorTri": [
+33.35,
+1.55,
+-154.9,
+48.65,
+1.55,
+-154.9,
+48.65,
+1.55,
+-163.8
+],
+"ceilTri": [
+42.25,
+4.98,
+-161.81,
+42.79,
+4.98,
+-161.81,
+42.51,
+5.18,
+-161.43
+],
+"ceilAt": [
+42.73,
+-161.75
+]
+},
+"is-mod-hut@poor.west.inland.kept.b1.736694422:736694422.r0": {
+"floor": 1.41,
+"ceiling": 3.86,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 147.7x5.8x344.4 under ? in ?",
+"ceilWhat": "mesh #ffffff 139.8x11.4x342.6 under ? in ?",
+"floorTri": [
+-67.54,
+1.41,
+-209.04,
+-62.47,
+1.41,
+-209.04,
+-62.47,
+1.41,
+-212.35
+],
+"ceilTri": [
+-63.9,
+3.83,
+-211.42,
+-63.71,
+3.9,
+-211.42,
+-63.75,
+4.32,
+-211.06
+],
+"ceilAt": [
+-63.89,
+-211.41
+]
+},
+"is-mod-hut@poor.west.inland.kept.b1.3378330669:3378330669.r0": {
+"floor": 1.08,
+"ceiling": 3.59,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 139.8x11.4x342.6 under ? in ?",
+"floorTri": [
+-38.26,
+1.08,
+-208.85,
+-33.74,
+1.08,
+-208.85,
+-33.74,
+1.08,
+-212.55
+],
+"ceilTri": [
+-35.15,
+3.21,
+-211.89,
+-35.01,
+3.6,
+-211.49,
+-35.18,
+3.56,
+-211.5
+],
+"ceilAt": [
+-35.02,
+-211.5
+]
+},
+"is-mod-longhut@poor.west.inland.worn.b3.2194251963:2194251963.r0": {
+"floor": 1.16,
+"ceiling": 4.01,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 147.7x5.8x344.4 under ? in ?",
+"ceilWhat": "mesh #ffffff 140.8x12.3x348.6 under ? in ?",
+"floorTri": [
+-10.52,
+1.16,
+-212.9,
+-10.52,
+1.16,
+-208.51,
+-3.47,
+1.16,
+-212.9
+],
+"ceilTri": [
+-9.71,
+3.86,
+-209.5,
+-9.64,
+4.23,
+-209.9,
+-9.34,
+4.03,
+-209.85
+],
+"ceilAt": [
+-9.5,
+-209.75
+]
+},
+"is-mod-longhut@poor.west.inland.worn.b3.2194251963:2194251963.r1": {
+"floor": 1.16,
+"ceiling": 4.01,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 147.7x5.8x344.4 under ? in ?",
+"ceilWhat": "mesh #ffffff 140.8x12.3x348.6 under ? in ?",
+"floorTri": [
+-10.52,
+1.16,
+-208.51,
+-3.47,
+1.16,
+-208.51,
+-3.47,
+1.16,
+-212.9
+],
+"ceilTri": [
+-4.6,
+3.65,
+-211.97,
+-4.36,
+4.23,
+-211.5,
+-4.66,
+4.03,
+-211.55
+],
+"ceilAt": [
+-4.5,
+-211.65
+]
+},
+"is-mod-hut@poor.east.inland.kept.b1.2099554378:2099554378.r0": {
+"floor": 0.95,
+"ceiling": 4.32,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 140.8x12.3x348.6 under ? in ?",
+"floorTri": [
+17.33,
+0.95,
+-212.74,
+17.33,
+0.95,
+-208.07,
+21.67,
+0.95,
+-212.74
+],
+"ceilTri": [
+20.34,
+4.27,
+-209.97,
+20.19,
+4.47,
+-209.9,
+20.2,
+4.47,
+-210.04
+],
+"ceilAt": [
+20.31,
+-209.96
+]
+},
+"is-mod-hut@poor.east.inland.kept.b1.145786844:145786844.r0": {
+"floor": 1.44,
+"ceiling": 4.77,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 193.9x16.3x337.5 under ? in ?",
+"floorTri": [
+41.17,
+1.44,
+-212.92,
+41.17,
+1.44,
+-207.88,
+45.83,
+1.44,
+-212.92
+],
+"ceilTri": [
+44.39,
+4.7,
+-209.95,
+44.38,
+4.7,
+-209.76,
+44.23,
+4.9,
+-209.87
+],
+"ceilAt": [
+44.33,
+-209.92
+]
+},
+"is-mod-longhut@poor.east.inland.patched.b3.3016000853:3016000853.r0": {
+"floor": 1.19,
+"ceiling": 4.42,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 140.8x12.3x348.6 under ? in ?",
+"floorTri": [
+63.18,
+1.19,
+-213.57,
+63.18,
+1.19,
+-207.34,
+71.82,
+1.19,
+-213.57
+],
+"ceilTri": [
+65.66,
+4.42,
+-210.45,
+65.66,
+4.42,
+-210.74,
+65.93,
+4.62,
+-210.7
+],
+"ceilAt": [
+65.67,
+-210.7
+]
+},
+"is-mod-longhut@poor.east.inland.patched.b3.3016000853:3016000853.r1": {
+"floor": 1.19,
+"ceiling": 4.42,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 140.8x12.3x348.6 under ? in ?",
+"floorTri": [
+63.18,
+1.19,
+-207.34,
+71.82,
+1.19,
+-207.34,
+71.82,
+1.19,
+-213.57
+],
+"ceilTri": [
+69.34,
+4.42,
+-210.74,
+69.34,
+4.42,
+-210.45,
+69.07,
+4.62,
+-210.45
+],
+"ceilAt": [
+69.33,
+-210.7
+]
+},
+"is-mod-hull@poor.west.water.kept.b1.3475812640:3475812640.r0": {
+"floor": 2.89,
+"ceiling": 5.66,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 110.4x5.4x54.8 under ? in ?",
+"floorTri": [
+-56.24,
+2.89,
+-256.65,
+-56.24,
+2.89,
+-252.05,
+-49.76,
+2.89,
+-256.65
+],
+"ceilTri": [
+-51.38,
+5.69,
+-255.37,
+-51.7,
+5.7,
+-255.41,
+-51.7,
+5.4,
+-256.01
+],
+"ceilAt": [
+-51.63,
+-255.47
+]
+},
+"is-mod-hull@poor.west.water.kept.b1.3016000853:3016000853.r0": {
+"floor": 2.97,
+"ceiling": 5.66,
+"pieces": 7,
+"floorWhat": "mesh #ffffff 147.7x5.8x344.4 under ? in ?",
+"ceilWhat": "mesh #ffffff 110.4x5.4x54.8 under ? in ?",
+"floorTri": [
+-31.34,
+2.97,
+-256.65,
+-31.34,
+2.97,
+-252.04,
+-24.66,
+2.97,
+-256.65
+],
+"ceilTri": [
+-26.34,
+5.69,
+-255.38,
+-26.67,
+5.7,
+-255.41,
+-26.67,
+5.4,
+-256.01
+],
+"ceilAt": [
+-26.59,
+-255.48
+]
+},
+"is-mod-hull@poor.west.water.kept.b1.145786844:145786844.r0": {
+"floor": 2.57,
+"ceiling": 5.28,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 110.4x5.4x54.8 under ? in ?",
+"floorTri": [
+-5.95,
+2.57,
+-256.62,
+-5.95,
+2.57,
+-252.08,
+-0.05,
+2.57,
+-256.62
+],
+"ceilTri": [
+-4.2,
+5.01,
+-253.41,
+-4.5,
+5.3,
+-254.04,
+-4.2,
+5.31,
+-254
+],
+"ceilAt": [
+-4.23,
+-253.94
+]
+},
+"is-mod-hut@poor.west.water.worn.b1.2099554378:2099554378.r0": {
+"floor": 3.14,
+"ceiling": 5.68,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 140.8x12.3x348.6 under ? in ?",
+"floorTri": [
+19.7,
+3.14,
+-252.96,
+24.3,
+3.14,
+-252.96,
+24.3,
+3.14,
+-256.43
+],
+"ceilTri": [
+22.83,
+5.64,
+-255.46,
+23.01,
+5.67,
+-255.45,
+22.97,
+6.1,
+-255.08
+],
+"ceilAt": [
+23,
+-255.44
+]
+},
+"is-mod-rumah@middle.west.water.kept.b3.1300853277:1300853277.hall": {
+"floor": 3.02,
+"ceiling": 6.81,
+"pieces": 9,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 182.2x13.7x347.6 under ? in ?",
+"floorTri": [
+46.1,
+3.02,
+-251.79,
+53.9,
+3.02,
+-251.79,
+53.9,
+3.02,
+-257.61
+],
+"ceilTri": [
+52.45,
+6.33,
+-252.95,
+52.37,
+6.87,
+-253.53,
+52.73,
+7.15,
+-253.59
+],
+"ceilAt": [
+52.46,
+-253.42
+]
+},
+"is-mod-rumah@middle.west.water.kept.b3.1300853277:1300853277.b0": {
+"floor": 3.02,
+"ceiling": 7.21,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 182.2x13.7x347.6 under ? in ?",
+"floorTri": [
+46.1,
+3.02,
+-257.61,
+46.1,
+3.02,
+-251.79,
+53.9,
+3.02,
+-257.61
+],
+"ceilTri": [
+46.78,
+7.01,
+-256.23,
+47.27,
+7.15,
+-255.81,
+46.88,
+7.53,
+-255.72
+],
+"ceilAt": [
+46.91,
+-255.98
+]
+},
+"is-mod-rumah@middle.west.shore.worn.b4.1198058960:1198058960.hall": {
+"floor": 2.19,
+"ceiling": 5.38,
+"pieces": 9,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 182.2x13.7x347.6 under ? in ?",
+"floorTri": [
+-51.7,
+2.19,
+-303.69,
+-51.7,
+2.19,
+-297.71,
+-41.3,
+2.19,
+-303.69
+],
+"ceilTri": [
+-45.37,
+4.86,
+-302.64,
+-45.02,
+5.45,
+-301.99,
+-45.4,
+5.4,
+-301.99
+],
+"ceilAt": [
+-45.39,
+-302.02
+]
+},
+"is-mod-rumah@middle.west.shore.worn.b4.1198058960:1198058960.b0": {
+"floor": 2.19,
+"ceiling": 6.55,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 182.2x13.7x347.6 under ? in ?",
+"floorTri": [
+-51.7,
+2.19,
+-303.69,
+-51.7,
+2.19,
+-297.71,
+-41.3,
+2.19,
+-303.69
+],
+"ceilTri": [
+-51.12,
+6.62,
+-302.08,
+-50.59,
+6.1,
+-302.26,
+-50.49,
+6.61,
+-301.74
+],
+"ceilAt": [
+-50.89,
+-302.02
+]
+},
+"is-mod-rumah@middle.west.shore.worn.b4.1198058960:1198058960.b1": {
+"floor": 2.19,
+"ceiling": 6.56,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 182.2x13.7x347.6 under ? in ?",
+"floorTri": [
+-51.7,
+2.19,
+-297.71,
+-41.3,
+2.19,
+-297.71,
+-41.3,
+2.19,
+-303.69
+],
+"ceilTri": [
+-42.41,
+6.1,
+-299.14,
+-41.99,
+7.1,
+-299.78,
+-41.88,
+6.62,
+-299.32
+],
+"ceilAt": [
+-42.11,
+-299.38
+]
+},
+"is-mod-rumah@middle.west.shore.kept.b3.3572235688:3572235688.hall": {
+"floor": 2.13,
+"ceiling": 5.84,
+"pieces": 9,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 161.7x13.9x347.5 under ? in ?",
+"floorTri": [
+-19.4,
+2.13,
+-297.67,
+-11.6,
+2.13,
+-297.67,
+-11.6,
+2.13,
+-303.73
+],
+"ceilTri": [
+-13.04,
+5.36,
+-302.5,
+-12.76,
+6.2,
+-301.84,
+-13.12,
+5.93,
+-301.9
+],
+"ceilAt": [
+-13.04,
+-302.04
+]
+},
+"is-mod-rumah@middle.west.shore.kept.b3.3572235688:3572235688.b0": {
+"floor": 2.13,
+"ceiling": 6.21,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 161.7x13.9x347.5 under ? in ?",
+"floorTri": [
+-19.4,
+2.13,
+-303.73,
+-19.4,
+2.13,
+-297.67,
+-11.6,
+2.13,
+-303.73
+],
+"ceilTri": [
+-18.73,
+6.02,
+-299.13,
+-18.63,
+6.56,
+-299.65,
+-18.24,
+6.2,
+-299.56
+],
+"ceilAt": [
+-18.59,
+-299.36
+]
+},
+"is-mod-uma@middle.east.shore.worn.b1.755585921:755585921.hall": {
+"floor": 1.95,
+"ceiling": 5.71,
+"pieces": 8,
+"floorWhat": "mesh #ffffff 147.7x5.8x344.4 under ? in ?",
+"ceilWhat": "mesh #ffffff 193.9x16.3x337.5 under ? in ?",
+"floorTri": [
+11.11,
+1.95,
+-295.93,
+19.89,
+1.95,
+-295.93,
+19.89,
+1.95,
+-304.87
+],
+"ceilTri": [
+13.81,
+5.58,
+-300.13,
+14.1,
+5.78,
+-300.4,
+14.1,
+5.78,
+-300.18
+],
+"ceilAt": [
+14,
+-300.19
+]
+},
+"is-mod-uma@middle.east.shore.worn.b1.755585921:755585921.b0": {
+"floor": 1.95,
+"ceiling": 4.97,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 147.7x5.8x344.4 under ? in ?",
+"ceilWhat": "mesh #ffffff 193.9x16.3x337.5 under ? in ?",
+"floorTri": [
+11.11,
+1.95,
+-304.87,
+11.11,
+1.95,
+-295.93,
+19.89,
+1.95,
+-304.87
+],
+"ceilTri": [
+15.25,
+5.1,
+-302.61,
+15.75,
+5.1,
+-302.61,
+15.72,
+4.78,
+-302.33
+],
+"ceilAt": [
+15.5,
+-302.5
+]
+},
+"is-mod-uma@middle.east.shore.kept.b1.2184408631:2184408631.hall": {
+"floor": 2.05,
+"ceiling": 5.85,
+"pieces": 8,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 193.9x16.3x337.5 under ? in ?",
+"floorTri": [
+41.96,
+2.05,
+-296.04,
+51.04,
+2.05,
+-296.04,
+51.04,
+2.05,
+-304.96
+],
+"ceilTri": [
+48.24,
+5.68,
+-300.22,
+47.94,
+5.88,
+-300.03,
+47.94,
+5.88,
+-300.27
+],
+"ceilAt": [
+47.98,
+-300.2
+]
+},
+"is-mod-uma@middle.east.shore.kept.b1.2184408631:2184408631.b0": {
+"floor": 2.05,
+"ceiling": 5.14,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 193.9x16.3x337.5 under ? in ?",
+"floorTri": [
+41.96,
+2.05,
+-304.96,
+41.96,
+2.05,
+-296.04,
+51.04,
+2.05,
+-304.96
+],
+"ceilTri": [
+44.31,
+4.78,
+-303.52,
+45.33,
+5.28,
+-302.79,
+44.85,
+5.28,
+-302.77
+],
+"ceilAt": [
+45.02,
+-302.99
+]
+},
+"is-mod-rumah@middle.west.inland.worn.b3.3410850183:3410850183.hall": {
+"floor": 1.88,
+"ceiling": 5.52,
+"pieces": 9,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 139.8x11.4x342.6 under ? in ?",
+"floorTri": [
+-61.4,
+1.88,
+-343.71,
+-53.6,
+1.88,
+-343.71,
+-53.6,
+1.88,
+-349.69
+],
+"ceilTri": [
+-55.04,
+5.08,
+-348.49,
+-54.76,
+5.86,
+-347.83,
+-55.12,
+5.6,
+-347.89
+],
+"ceilAt": [
+-55.04,
+-348.02
+]
+},
+"is-mod-rumah@middle.west.inland.worn.b3.3410850183:3410850183.b0": {
+"floor": 1.88,
+"ceiling": 5.89,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 182.2x13.7x347.6 under ? in ?",
+"floorTri": [
+-61.4,
+1.88,
+-349.69,
+-61.4,
+1.88,
+-343.71,
+-53.6,
+1.88,
+-349.69
+],
+"ceilTri": [
+-60.73,
+5.72,
+-348.26,
+-60.24,
+5.86,
+-347.83,
+-60.63,
+6.21,
+-347.74
+],
+"ceilAt": [
+-60.59,
+-348.02
+]
+},
+"is-mod-uma@middle.east.inland.patched.b1.4079443433:4079443433.hall": {
+"floor": 1.53,
+"ceiling": 5.32,
+"pieces": 8,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 193.9x16.3x337.5 under ? in ?",
+"floorTri": [
+-30.68,
+1.53,
+-342.08,
+-22.32,
+1.53,
+-342.08,
+-22.32,
+1.53,
+-350.73
+],
+"ceilTri": [
+-28.12,
+5.16,
+-346.14,
+-27.85,
+5.36,
+-346.4,
+-27.85,
+5.36,
+-346.19
+],
+"ceilAt": [
+-27.91,
+-346.21
+]
+},
+"is-mod-uma@middle.east.inland.patched.b1.4079443433:4079443433.b0": {
+"floor": 1.53,
+"ceiling": 4.53,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 193.2x7.3x347.8 under ? in ?",
+"ceilWhat": "mesh #ffffff 140.8x12.3x348.6 under ? in ?",
+"floorTri": [
+-30.68,
+1.53,
+-350.73,
+-30.68,
+1.53,
+-342.08,
+-22.32,
+1.53,
+-350.73
+],
+"ceilTri": [
+-24.98,
+4.26,
+-349.37,
+-24.9,
+4.76,
+-348.6,
+-25.36,
+4.76,
+-348.63
+],
+"ceilAt": [
+-25.09,
+-348.96
+]
+}
+}
+}

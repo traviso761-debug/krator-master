@@ -1744,6 +1744,14 @@
    "bytes": 1769926,
    "sha256": "7af3350cbd2239762593f872f0318770a54fcbdbc686c6d39c42fab92c4d10ef"
   },
+  "kits/islanders/dist/islanders-modular.html": {
+   "bytes": 1933318,
+   "sha256": "c354b73a06d0ed1228b0346913341338fa953b4b6d17b53937f5b7fac2b6bd59"
+  },
+  "kits/islanders/dist/islanders-rovers.html": {
+   "bytes": 2158417,
+   "sha256": "6e4545402c87d6d2f85518f80c02131deff63997e94a3c5544f5ac2618359dd9"
+  },
   "kits/islanders/dist/islanders.html": {
    "bytes": 1529143,
    "sha256": "3b65a5421108e7665ffb3583e9d0224853c9b734585d430a0534060cec6f0745"
@@ -2045,8 +2053,8 @@
    "sha256": "6b2582d4c0558c63625ce20142b73ffb3b168ff2108b11922e8eb1f4c57e5f50"
   },
   "kits/tents/dist/tents.html": {
-   "bytes": 3398347,
-   "sha256": "0eac6f0adfcbbaf8f809ddeb7225914cc868406de670c2c86e0622937f21ea9b"
+   "bytes": 3431620,
+   "sha256": "37a10509ffc53581ebc50e835814bd41ed0f8f252a239081ca50acede7b1d5db"
   },
   "kits/timpar-kuran/dist/timpar-kuran.html": {
    "bytes": 1603360,
@@ -2101,8 +2109,8 @@
    "sha256": "74426364862e5223c8b3339797daa34e71c64e08ef11c75333bd9924774630ad"
   },
   "kits/yuni/dist/yuni-frontier.html": {
-   "bytes": 1449982,
-   "sha256": "a7df3bcffd433b8b5249a85faa00892610be95a439ec5ebb0aa1ee505af1f6a3"
+   "bytes": 1482132,
+   "sha256": "aa580ee274a546cd164fff069df682ee4d05cd55a06982c9b8940f5032e12525"
   },
   "kits/yuni/dist/yuni.html": {
    "bytes": 754016,
@@ -2129,12 +2137,12 @@
    "sha256": "ef979e934a75a2cb8a032a1a2185f0e909423b2efa0cf535328d28f75e10693f"
   },
   "openworld/isle-demo/dist/isle-demo.artifact.html": {
-   "bytes": 10377165,
-   "sha256": "665f97a90a8cece6254f1a78488349ece121ee67a109eee5aa88d7c798b3266d"
+   "bytes": 10532167,
+   "sha256": "eddd3bf1579860b2193372ffa2ebb5b51bbdf790457a06ed0792e2907942a684"
   },
   "openworld/isle-demo/dist/isle-demo.html": {
-   "bytes": 10377423,
-   "sha256": "8880852b891ea9039143b9dd955458a06b2bf427abd54ac56759187700559fdb"
+   "bytes": 10532425,
+   "sha256": "3429956d51ed2209fb97ca5904acb78bdb31c4fbaf8ca70aa430047e64c33aaa"
   },
   "openworld/iziz-cluster/dist/iziz-cluster.html": {
    "bytes": 7130761,
@@ -2319,6 +2327,10 @@
   "settlements/jimjam/dist/jimjam-kit.html": {
    "bytes": 9958123,
    "sha256": "4594867fa3a92c85842b1a9c5a22c9f0ec69e54a0f0e7fcc1fe630347b7563b8"
+  },
+  "settlements/jimjam/dist/jimjam-modular.html": {
+   "bytes": 1532750,
+   "sha256": "462c242046a2096acf31fe5b235630cb633fea1824976a8d5b40cb24ab98970d"
   },
   "settlements/jimjam/dist/jimjam.html": {
    "bytes": 8037732,

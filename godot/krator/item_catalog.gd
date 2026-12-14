@@ -831,6 +831,10 @@ const REGIONAL_BIOLOGICAL_GOOD_MAP: Dictionary = {
 	"cathode-copper": {"prop": "copper_ingot_oxhide_stack", "kg_m3": 5000},
 	"brucite-soap": {"prop": "pearl_nacre_ambergris_strongbox", "kg_m3": 1180},
 	"cryo-antifreeze": {"prop": "frost_coral_brine_carboy", "kg_m3": 1080},
+	# --- Refined fuels, workshop intermediates (the Glass-Eaters' retort works, kits/yuni/PLAN-GLASS-EATERS.md; core/camp 52
+	# TUNE.density): lighter cuts than the table's petroleum (850), drawn in its drum until a jar prop is built (densities guesses) ---
+	"naphtha": {"prop": "petroleum_naphtha_drum", "kg_m3": 700},
+	"kerosene": {"prop": "petroleum_naphtha_drum", "kg_m3": 800},
 }
 
 var vehicles_loader: RefCounted = null

@@ -2,16 +2,16 @@
 "page": "kits/yuni/dist/yuni-frontier.html",
 "adapter": "yuni-frontier",
 "index": {
-"meshes": 37,
+"meshes": 44,
 "leaves": 0,
-"tris": 45124,
-"cap": 45124,
-"arch": 45122,
+"tris": 141838,
+"cap": 142402,
+"arch": 141836,
 "shell": 0,
 "ground": 2,
-"cells": 35011,
-"items": 186918,
-"ms": 67
+"cells": 69353,
+"items": 424809,
+"ms": 96
 },
 "findings": [
 {
@@ -157,7 +157,7 @@
 "z": 50.1,
 "unit": "yu_fr_middle_farmer_basalt@4048213341",
 "plane": 0,
-"text": "about 5 m² enclosed and claimed by no room (x 87.2..92.2, z 49.6..50.6); under mesh #ffffff 192.6x3.5x147.4 under ? in ? 1.1 m over the probe, over ground in ? 1.5 m under it; beside yu_fr_middle_farmer_basalt@4048213341:c1.stable, yu_fr_middle_farmer_basalt@4048213341:c0.cottage",
+"text": "about 5 m² enclosed and claimed by no room (x 87.2..92.2, z 49.6..50.6); under mesh #ffffff 192.6x3.5x201.1 under ? in ? 1.1 m over the probe, over ground in ? 1.5 m under it; beside yu_fr_middle_farmer_basalt@4048213341:c1.stable, yu_fr_middle_farmer_basalt@4048213341:c0.cottage",
 "code": "U1",
 "sheet": "yu_fr_middle_farmer_basalt@4048213341/00-y0.svg",
 "area": 5,
@@ -299,7 +299,7 @@
 "z": 116.7,
 "unit": "yu_fr_civic_waypost_basalt@2744244392",
 "plane": 0,
-"text": "about 4 m² enclosed and claimed by no room (x 48.1..49.1, z 114.7..118.7); under mesh #ffffff 202.2x2.3x147.4 under ? in ? 3.2 m over the probe, over ground in ? 1.5 m under it; beside yu_fr_civic_waypost_basalt@2744244392:c0.hall",
+"text": "about 4 m² enclosed and claimed by no room (x 48.1..49.1, z 114.7..118.7); under mesh #ffffff 205.5x2.3x324.0 under ? in ? 3.2 m over the probe, over ground in ? 1.5 m under it; beside yu_fr_civic_waypost_basalt@2744244392:c0.hall",
 "code": "U1",
 "sheet": "yu_fr_civic_waypost_basalt@2744244392/00-y0.svg",
 "area": 4,
@@ -336,7 +336,7 @@
 "z": 154.95,
 "unit": "yu_fr_civic_waystation_loess@763413272",
 "plane": 0,
-"text": "about 4 m² enclosed and claimed by no room (x -72.2..-68.2, z 154.4..155.4); under mesh #ffffff 1.0x1.0x1.0 under ? in ? 1.4 m over the probe, over mesh #ffffff 1.0x1.0x1.0 under ? in ? 1.5 m under it; beside yu_fr_civic_waystation_loess@763413272:c2.stable, yu_fr_civic_waystation_loess@763413272:c1.dormitory",
+"text": "about 4 m² enclosed and claimed by no room (x -72.2..-68.2, z 154.4..155.4); under mesh #ffffff 1.0x1.0x1.0 under ? in ? 1.4 m over the probe, over ground in ? 1.5 m under it; beside yu_fr_civic_waystation_loess@763413272:c2.stable, yu_fr_civic_waystation_loess@763413272:c1.dormitory",
 "code": "U1",
 "sheet": "yu_fr_civic_waystation_loess@763413272/00-y0.svg",
 "area": 4,
@@ -361,7 +361,7 @@
 "z": 154.95,
 "unit": "yu_fr_civic_waystation_loess@763413272",
 "plane": 0,
-"text": "about 4 m² enclosed and claimed by no room (x -59.1..-55.1, z 154.4..155.4); under mesh #ffffff 1.0x1.0x1.0 under ? in ? 1.4 m over the probe, over mesh #ffffff 1.0x1.0x1.0 under ? in ? 1.5 m under it; beside yu_fr_civic_waystation_loess@763413272:c3.store, yu_fr_civic_waystation_loess@763413272:c0.living",
+"text": "about 4 m² enclosed and claimed by no room (x -59.1..-55.1, z 154.4..155.4); under mesh #ffffff 1.0x1.0x1.0 under ? in ? 1.4 m over the probe, over ground in ? 1.5 m under it; beside yu_fr_civic_waystation_loess@763413272:c3.store, yu_fr_civic_waystation_loess@763413272:c0.living",
 "code": "U2",
 "sheet": "yu_fr_civic_waystation_loess@763413272/00-y0.svg",
 "area": 4,
@@ -386,7 +386,7 @@
 "z": 149.4,
 "unit": "yu_fr_civic_waypost_basalt@1498710061",
 "plane": 0,
-"text": "about 4 m² enclosed and claimed by no room (x -31.3..-27.3, z 148.9..149.9); under mesh #ffffff 1.0x1.0x1.0 under ? in ? 1.8 m over the probe, over mesh #ffffff 1.0x1.0x1.0 under ? in ? 1.5 m under it; beside yu_fr_civic_waypost_basalt@1498710061:c1.dormitory, yu_fr_civic_waypost_basalt@1498710061:c0.hall",
+"text": "about 4 m² enclosed and claimed by no room (x -31.3..-27.3, z 148.9..149.9); under mesh #ffffff 1.0x1.0x1.0 under ? in ? 1.8 m over the probe, over ground in ? 1.5 m under it; beside yu_fr_civic_waypost_basalt@1498710061:c1.dormitory, yu_fr_civic_waypost_basalt@1498710061:c0.hall",
 "code": "U1",
 "sheet": "yu_fr_civic_waypost_basalt@1498710061/00-y0.svg",
 "area": 4,
@@ -439,6 +439,446 @@
 "plane": 0,
 "code": "H1",
 "sheet": "yu_fr_civic_hall_loess@3611977539/00-y0.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -78.25,
+"y": 0,
+"z": 208.65,
+"unit": "yu_ge_poor_raider_cave@957647754",
+"plane": 0,
+"text": "about 12 m² enclosed and claimed by no room (x -79.8..-76.8, z 206.7..210.7); under mesh #ffffff 1.0x1.0x1.0 under ? in ? 0.9 m over the probe, over mesh #ffffff 1.0x1.0x1.0 under ? in ? 1.5 m under it; beside yu_ge_poor_raider_cave@957647754:c0.cottage",
+"code": "U1",
+"sheet": "yu_ge_poor_raider_cave@957647754/00-y0.svg",
+"area": 12,
+"bbox": [
+-79.75,
+-76.75,
+206.65,
+210.65
+],
+"beside": [
+"yu_ge_poor_raider_cave@957647754:c0.cottage"
+],
+"up": 0.9,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -70.75,
+"y": 0,
+"z": 208.65,
+"unit": "yu_ge_poor_raider_cave@957647754",
+"plane": 0,
+"text": "about 16 m² enclosed and claimed by no room (x -72.8..-68.8, z 206.7..210.7); under mesh #ffffff 1.0x1.0x1.0 under ? in ? 0.9 m over the probe, over mesh #ffffff 1.0x1.0x1.0 under ? in ? 1.5 m under it; beside yu_ge_poor_raider_cave@957647754:c0.cottage",
+"code": "U2",
+"sheet": "yu_ge_poor_raider_cave@957647754/00-y0.svg",
+"area": 16,
+"bbox": [
+-72.75,
+-68.75,
+206.65,
+210.65
+],
+"beside": [
+"yu_ge_poor_raider_cave@957647754:c0.cottage"
+],
+"up": 0.9,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 11.05,
+"y": 0,
+"z": 208.75,
+"unit": "yu_ge_poor_raider_cave@1065878738",
+"plane": 0,
+"text": "about 6 m² enclosed and claimed by no room (x 10.1..12.1, z 207.2..210.2); under mesh #ffffff 1.0x1.0x1.0 under ? in ? 0.9 m over the probe, over mesh #ffffff 1.0x1.0x1.0 under ? in ? 1.5 m under it; beside yu_ge_poor_raider_cave@1065878738:c1.store",
+"code": "U1",
+"sheet": "yu_ge_poor_raider_cave@1065878738/00-y0.svg",
+"area": 6,
+"bbox": [
+10.05,
+12.05,
+207.25,
+210.25
+],
+"beside": [
+"yu_ge_poor_raider_cave@1065878738:c1.store"
+],
+"up": 0.9,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 22.05,
+"y": 0,
+"z": 208.75,
+"unit": "yu_ge_poor_raider_cave@1065878738",
+"plane": 0,
+"text": "about 6 m² enclosed and claimed by no room (x 21.1..23.1, z 207.2..210.2); under mesh #ffffff 1.0x1.0x1.0 under ? in ? 0.9 m over the probe, over mesh #ffffff 1.0x1.0x1.0 under ? in ? 1.5 m under it; beside yu_ge_poor_raider_cave@1065878738:c0.cottage",
+"code": "U2",
+"sheet": "yu_ge_poor_raider_cave@1065878738/00-y0.svg",
+"area": 6,
+"bbox": [
+21.05,
+23.05,
+207.25,
+210.25
+],
+"beside": [
+"yu_ge_poor_raider_cave@1065878738:c0.cottage"
+],
+"up": 0.9,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -108.65,
+"y": 0,
+"z": 237.95,
+"unit": "yu_ge_poor_raider_cave@1942777752",
+"plane": 0,
+"text": "about 9 m² enclosed and claimed by no room (x -110.2..-107.2, z 236.4..239.4); under mesh #ffffff 1.0x1.0x1.0 under ? in ? 0.9 m over the probe, over mesh #ffffff 1.0x1.0x1.0 under ? in ? 1.5 m under it; beside yu_ge_poor_raider_cave@1942777752:c0.cottage",
+"code": "U1",
+"sheet": "yu_ge_poor_raider_cave@1942777752/00-y0.svg",
+"area": 9,
+"bbox": [
+-110.15,
+-107.15,
+236.45,
+239.45
+],
+"beside": [
+"yu_ge_poor_raider_cave@1942777752:c0.cottage"
+],
+"up": 0.9,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -100.65,
+"y": 0,
+"z": 237.95,
+"unit": "yu_ge_poor_raider_cave@1942777752",
+"plane": 0,
+"text": "about 9 m² enclosed and claimed by no room (x -102.2..-99.2, z 236.4..239.4); under mesh #ffffff 1.0x1.0x1.0 under ? in ? 0.9 m over the probe, over mesh #ffffff 1.0x1.0x1.0 under ? in ? 1.5 m under it; beside yu_ge_poor_raider_cave@1942777752:c0.cottage",
+"code": "U2",
+"sheet": "yu_ge_poor_raider_cave@1942777752/00-y0.svg",
+"area": 9,
+"bbox": [
+-102.15,
+-99.15,
+236.45,
+239.45
+],
+"beside": [
+"yu_ge_poor_raider_cave@1942777752:c0.cottage"
+],
+"up": 0.9,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -73.3,
+"y": 0,
+"z": 241.3,
+"unit": "yu_ge_middle_apprentice_ledge@3362266670",
+"plane": 0,
+"text": "about 9 m² enclosed and claimed by no room (x -77.8..-68.8, z 240.8..241.8); under mesh #ffffff 205.5x2.3x324.0 under ? in ? 1.1 m over the probe, over ground in ? 1.5 m under it; beside yu_ge_middle_apprentice_ledge@3362266670:c1.bedroom, yu_ge_middle_apprentice_ledge@3362266670:c0.cottage",
+"code": "U1",
+"sheet": "yu_ge_middle_apprentice_ledge@3362266670/00-y0.svg",
+"area": 9,
+"bbox": [
+-77.8,
+-68.8,
+240.8,
+241.8
+],
+"beside": [
+"yu_ge_middle_apprentice_ledge@3362266670:c1.bedroom",
+"yu_ge_middle_apprentice_ledge@3362266670:c0.cottage"
+],
+"up": 1.08,
+"down": 1.5
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -38.47,
+"y": 1.22,
+"z": 239.78,
+"text": "the outer architecture stands inside the room: 1.05 m² of faces at about y 1.22 (mesh #ffffff 1.0x1.0x1.0 under ? in ? 1.05 m²)",
+"room": "yu_ge_middle_lieutenant_towerhouse@3317708917:t0.cottage",
+"unit": "yu_ge_middle_lieutenant_towerhouse@3317708917",
+"plane": 0,
+"code": "H1",
+"sheet": "yu_ge_middle_lieutenant_towerhouse@3317708917/00-y0.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -6.3,
+"y": 0,
+"z": 241.3,
+"unit": "yu_ge_middle_apprentice_ledge@2837385925",
+"plane": 0,
+"text": "about 7 m² enclosed and claimed by no room (x -9.8..-2.8, z 240.8..241.8); under mesh #ffffff 167.0x1.0x97.2 under ? in ? 1.1 m over the probe, over ground in ? 1.5 m under it; beside yu_ge_middle_apprentice_ledge@2837385925:c0.cottage, yu_ge_middle_apprentice_ledge@2837385925:c1.bedroom",
+"code": "U1",
+"sheet": "yu_ge_middle_apprentice_ledge@2837385925/00-y0.svg",
+"area": 7,
+"bbox": [
+-9.8,
+-2.8,
+240.8,
+241.8
+],
+"beside": [
+"yu_ge_middle_apprentice_ledge@2837385925:c0.cottage",
+"yu_ge_middle_apprentice_ledge@2837385925:c1.bedroom"
+],
+"up": 1.08,
+"down": 1.5
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 21.48,
+"y": 1.22,
+"z": 239.78,
+"text": "the outer architecture stands inside the room: 1.05 m² of faces at about y 1.22 (mesh #ffffff 1.0x1.0x1.0 under ? in ? 1.05 m²)",
+"room": "yu_ge_middle_lieutenant_towerhouse@180720562:t0.cottage",
+"unit": "yu_ge_middle_lieutenant_towerhouse@180720562",
+"plane": 0,
+"code": "H1",
+"sheet": "yu_ge_middle_lieutenant_towerhouse@180720562/00-y0.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0,
+"text": "the way out yu_ge_middle_lieutenant_towerhouse@180720562:c0.living>out#1 (\"outside\") comes out in enclosed space no room claims (under mesh #ffffff 1.0x1.0x1.0 under ? in ?, 1.15 m up)",
+"x": 28.2,
+"z": 238.6,
+"id": "yu_ge_middle_lieutenant_towerhouse@180720562:c0.living>out#1",
+"to": "outside",
+"room": "yu_ge_middle_lieutenant_towerhouse@180720562:c0.living",
+"unit": "yu_ge_middle_lieutenant_towerhouse@180720562",
+"plane": 0,
+"code": "D1",
+"sheet": "yu_ge_middle_lieutenant_towerhouse@180720562/00-y0.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0,
+"text": "the way out yu_ge_middle_lieutenant_towerhouse@180720562:c1.bedroom>out (\"outside\") comes out in enclosed space no room claims (under mesh #ffffff 1.0x1.0x1.0 under ? in ?, 1.15 m up)",
+"x": 27,
+"z": 238.6,
+"id": "yu_ge_middle_lieutenant_towerhouse@180720562:c1.bedroom>out",
+"to": "outside",
+"room": "yu_ge_middle_lieutenant_towerhouse@180720562:c1.bedroom",
+"unit": "yu_ge_middle_lieutenant_towerhouse@180720562",
+"plane": 0,
+"code": "D2",
+"sheet": "yu_ge_middle_lieutenant_towerhouse@180720562/00-y0.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 88.87,
+"y": 1.22,
+"z": 239.78,
+"text": "the outer architecture stands inside the room: 1.05 m² of faces at about y 1.22 (mesh #ffffff 1.0x1.0x1.0 under ? in ? 1.05 m²)",
+"room": "yu_ge_middle_lieutenant_towerhouse@1915141977:t0.cottage",
+"unit": "yu_ge_middle_lieutenant_towerhouse@1915141977",
+"plane": 0,
+"code": "H1",
+"sheet": "yu_ge_middle_lieutenant_towerhouse@1915141977/00-y0.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -72.22,
+"y": 1.22,
+"z": 271.38,
+"text": "the outer architecture stands inside the room: 1.05 m² of faces at about y 1.22 (mesh #ffffff 1.0x1.0x1.0 under ? in ? 1.05 m²)",
+"room": "yu_ge_middle_lieutenant_towerhouse@2391552674:t0.cottage",
+"unit": "yu_ge_middle_lieutenant_towerhouse@2391552674",
+"plane": 0,
+"code": "H1",
+"sheet": "yu_ge_middle_lieutenant_towerhouse@2391552674/00-y0.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -39.84,
+"y": 1.59,
+"z": 272.69,
+"text": "the outer architecture stands inside the room: 1.38 m² of faces at about y 1.59 (mesh #ffffff 1.0x1.0x1.0 under ? in ? 1.38 m²)",
+"room": "yu_ge_rich_boss_towerhouse@2606491224:t0.cottage",
+"unit": "yu_ge_rich_boss_towerhouse@2606491224",
+"plane": 0,
+"code": "H1",
+"sheet": "yu_ge_rich_boss_towerhouse@2606491224/00-y0.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 3.76,
+"y": 1.59,
+"z": 272.69,
+"text": "the outer architecture stands inside the room: 1.38 m² of faces at about y 1.59 (mesh #ffffff 1.0x1.0x1.0 under ? in ? 1.38 m²)",
+"room": "yu_ge_rich_boss_towerhouse@3998797524:t0.cottage",
+"unit": "yu_ge_rich_boss_towerhouse@3998797524",
+"plane": 0,
+"code": "H1",
+"sheet": "yu_ge_rich_boss_towerhouse@3998797524/00-y0.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 35.36,
+"y": 1.59,
+"z": 272.69,
+"text": "the outer architecture stands inside the room: 1.38 m² of faces at about y 1.59 (mesh #ffffff 1.0x1.0x1.0 under ? in ? 1.38 m²)",
+"room": "yu_ge_rich_boss_towerhouse@1995951977:t0.cottage",
+"unit": "yu_ge_rich_boss_towerhouse@1995951977",
+"plane": 0,
+"code": "H1",
+"sheet": "yu_ge_rich_boss_towerhouse@1995951977/00-y0.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 65.25,
+"y": 1.59,
+"z": 272.69,
+"text": "the outer architecture stands inside the room: 1.38 m² of faces at about y 1.59 (mesh #ffffff 1.0x1.0x1.0 under ? in ? 1.38 m²)",
+"room": "yu_ge_rich_boss_towerhouse@2303959984:t0.cottage",
+"unit": "yu_ge_rich_boss_towerhouse@2303959984",
+"plane": 0,
+"code": "H1",
+"sheet": "yu_ge_rich_boss_towerhouse@2303959984/00-y0.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -98.24,
+"y": 1.59,
+"z": 306.69,
+"text": "the outer architecture stands inside the room: 1.38 m² of faces at about y 1.59 (mesh #ffffff 1.0x1.0x1.0 under ? in ? 1.38 m²)",
+"room": "yu_ge_rich_boss_towerhouse@333901658:t0.cottage",
+"unit": "yu_ge_rich_boss_towerhouse@333901658",
+"plane": 0,
+"code": "H1",
+"sheet": "yu_ge_rich_boss_towerhouse@333901658/00-y0.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -62.95,
+"y": 1.59,
+"z": 306.69,
+"text": "the outer architecture stands inside the room: 1.38 m² of faces at about y 1.59 (mesh #ffffff 1.0x1.0x1.0 under ? in ? 1.38 m²)",
+"room": "yu_ge_rich_boss_towerhouse@4174081437:t0.cottage",
+"unit": "yu_ge_rich_boss_towerhouse@4174081437",
+"plane": 0,
+"code": "H1",
+"sheet": "yu_ge_rich_boss_towerhouse@4174081437/00-y0.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -32.64,
+"y": 1.59,
+"z": 306.69,
+"text": "the outer architecture stands inside the room: 1.38 m² of faces at about y 1.59 (mesh #ffffff 1.0x1.0x1.0 under ? in ? 1.38 m²)",
+"room": "yu_ge_rich_boss_towerhouse@2707179083:t0.cottage",
+"unit": "yu_ge_rich_boss_towerhouse@2707179083",
+"plane": 0,
+"code": "H1",
+"sheet": "yu_ge_rich_boss_towerhouse@2707179083/00-y0.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0,
+"text": "the way out yu_ge_rich_boss_towerhouse@2707179083:c0.living>out#1 (\"outside\") comes out in enclosed space no room claims (under mesh #ffffff 1.0x1.0x1.0 under ? in ?, 1.45 m up)",
+"x": -23.6,
+"z": 306,
+"id": "yu_ge_rich_boss_towerhouse@2707179083:c0.living>out#1",
+"to": "outside",
+"room": "yu_ge_rich_boss_towerhouse@2707179083:c0.living",
+"unit": "yu_ge_rich_boss_towerhouse@2707179083",
+"plane": 0,
+"code": "D1",
+"sheet": "yu_ge_rich_boss_towerhouse@2707179083/00-y0.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0,
+"text": "the way out yu_ge_rich_boss_towerhouse@2707179083:c1.bedroom>out#1 (\"outside\") comes out in enclosed space no room claims (under mesh #ffffff 1.0x1.0x1.0 under ? in ?, 1.45 m up)",
+"x": -27.2,
+"z": 306,
+"id": "yu_ge_rich_boss_towerhouse@2707179083:c1.bedroom>out#1",
+"to": "outside",
+"room": "yu_ge_rich_boss_towerhouse@2707179083:c1.bedroom",
+"unit": "yu_ge_rich_boss_towerhouse@2707179083",
+"plane": 0,
+"code": "D2",
+"sheet": "yu_ge_rich_boss_towerhouse@2707179083/00-y0.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0,
+"text": "the way out yu_ge_rich_boss_towerhouse@2707179083:c1.bedroom>out (\"outside\") comes out in enclosed space no room claims (under mesh #ffffff 1.0x1.0x1.0 under ? in ?, 1.45 m up)",
+"x": -24.8,
+"z": 306,
+"id": "yu_ge_rich_boss_towerhouse@2707179083:c1.bedroom>out",
+"to": "outside",
+"room": "yu_ge_rich_boss_towerhouse@2707179083:c1.bedroom",
+"unit": "yu_ge_rich_boss_towerhouse@2707179083",
+"plane": 0,
+"code": "D3",
+"sheet": "yu_ge_rich_boss_towerhouse@2707179083/00-y0.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0,
+"text": "the way out yu_ge_rich_boss_towerhouse@2707179083:c2.store>out (\"outside\") comes out in enclosed space no room claims (under mesh #ffffff 1.0x1.0x1.0 under ? in ?, 1.45 m up)",
+"x": -28.4,
+"z": 306,
+"id": "yu_ge_rich_boss_towerhouse@2707179083:c2.store>out",
+"to": "outside",
+"room": "yu_ge_rich_boss_towerhouse@2707179083:c2.store",
+"unit": "yu_ge_rich_boss_towerhouse@2707179083",
+"plane": 0,
+"code": "D4",
+"sheet": "yu_ge_rich_boss_towerhouse@2707179083/00-y0.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 2.65,
+"y": 1.59,
+"z": 306.69,
+"text": "the outer architecture stands inside the room: 1.38 m² of faces at about y 1.59 (mesh #ffffff 1.0x1.0x1.0 under ? in ? 1.38 m²)",
+"room": "yu_ge_rich_boss_towerhouse@4208052440:t0.cottage",
+"unit": "yu_ge_rich_boss_towerhouse@4208052440",
+"plane": 0,
+"code": "H1",
+"sheet": "yu_ge_rich_boss_towerhouse@4208052440/00-y0.svg"
 }
 ],
 "rooms": {
@@ -454,7 +894,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -487,7 +927,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -520,7 +960,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -553,7 +993,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -586,7 +1026,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -619,7 +1059,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -652,7 +1092,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -685,7 +1125,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -718,7 +1158,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -751,7 +1191,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -784,7 +1224,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -817,7 +1257,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -850,7 +1290,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -883,7 +1323,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -916,7 +1356,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -949,7 +1389,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -982,7 +1422,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -1015,7 +1455,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -1048,7 +1488,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -1081,7 +1521,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -1114,7 +1554,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -1143,11 +1583,11 @@
 "ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
 "floorTri": [
 -150,
+0,
+-40,
+-150,
 -0.0,
-221.2,
-150,
--0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -1176,11 +1616,11 @@
 "ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
 "floorTri": [
 -150,
+0,
+-40,
+-150,
 -0.0,
-221.2,
-150,
--0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -1209,11 +1649,11 @@
 "ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
 "floorTri": [
 -150,
+0,
+-40,
+-150,
 -0.0,
-221.2,
-150,
--0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -1243,10 +1683,10 @@
 "floorTri": [
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -1275,11 +1715,11 @@
 "ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
 "floorTri": [
 -150,
+0,
+-40,
+-150,
 -0.0,
-221.2,
-150,
--0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -1312,7 +1752,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -1378,7 +1818,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -1411,7 +1851,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -1444,7 +1884,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -1477,7 +1917,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -1510,7 +1950,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -1576,7 +2016,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -1609,7 +2049,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -1675,7 +2115,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -1708,7 +2148,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -1741,7 +2181,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -1770,11 +2210,11 @@
 "ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
 "floorTri": [
 -150,
+0,
+-40,
+-150,
 -0.0,
-221.2,
-150,
--0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -1836,11 +2276,11 @@
 "ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
 "floorTri": [
 -150,
+0,
+-40,
+-150,
 -0.0,
-221.2,
-150,
--0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -1869,11 +2309,11 @@
 "ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
 "floorTri": [
 -150,
+0,
+-40,
+-150,
 -0.0,
-221.2,
-150,
--0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -1903,10 +2343,10 @@
 "floorTri": [
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -1969,10 +2409,10 @@
 "floorTri": [
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -2002,10 +2442,10 @@
 "floorTri": [
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -2027,7 +2467,7 @@
 ]
 },
 "yu_fr_rich_farmer_basalt@2652055022:t0.cottage": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 2.75,
 "pieces": 7,
 "floorWhat": "ground in ?",
@@ -2038,7 +2478,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -2093,7 +2533,7 @@
 ]
 },
 "yu_fr_rich_farmer_basalt@2652055022:c0.living": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 2.92,
 "pieces": 6,
 "floorWhat": "ground in ?",
@@ -2104,7 +2544,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -2126,7 +2566,7 @@
 ]
 },
 "yu_fr_rich_farmer_basalt@2652055022:c1.bedroom": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 2.92,
 "pieces": 4,
 "floorWhat": "ground in ?",
@@ -2137,7 +2577,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -2159,7 +2599,7 @@
 ]
 },
 "yu_fr_rich_farmer_basalt@2652055022:c2.store": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 2.92,
 "pieces": 4,
 "floorWhat": "ground in ?",
@@ -2170,7 +2610,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -2192,7 +2632,7 @@
 ]
 },
 "yu_fr_rich_herder_basalt@443144168:t0.cottage": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 2.75,
 "pieces": 7,
 "floorWhat": "ground in ?",
@@ -2203,7 +2643,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -2258,7 +2698,7 @@
 ]
 },
 "yu_fr_rich_herder_basalt@443144168:c0.living": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 2.92,
 "pieces": 6,
 "floorWhat": "ground in ?",
@@ -2269,7 +2709,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -2291,7 +2731,7 @@
 ]
 },
 "yu_fr_rich_herder_basalt@443144168:c1.bedroom": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 2.92,
 "pieces": 3,
 "floorWhat": "ground in ?",
@@ -2302,7 +2742,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -2324,7 +2764,7 @@
 ]
 },
 "yu_fr_rich_herder_basalt@443144168:c2.store": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 2.92,
 "pieces": 4,
 "floorWhat": "ground in ?",
@@ -2335,7 +2775,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -2357,7 +2797,7 @@
 ]
 },
 "yu_fr_rich_roper_tuff@1288419579:t0.cottage": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 2.75,
 "pieces": 7,
 "floorWhat": "ground in ?",
@@ -2368,7 +2808,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -2423,18 +2863,18 @@
 ]
 },
 "yu_fr_rich_roper_tuff@1288419579:c0.living": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 2.92,
 "pieces": 6,
 "floorWhat": "ground in ?",
 "ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
 "floorTri": [
 -150,
+0,
+-40,
+-150,
 -0.0,
-221.2,
-150,
--0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -2456,18 +2896,18 @@
 ]
 },
 "yu_fr_rich_roper_tuff@1288419579:c1.bedroom": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 2.92,
 "pieces": 3,
 "floorWhat": "ground in ?",
 "ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
 "floorTri": [
 -150,
+0,
+-40,
+-150,
 -0.0,
-221.2,
-150,
--0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -2489,18 +2929,18 @@
 ]
 },
 "yu_fr_rich_outlaw_basalt@724974894:t0.cottage": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 2.75,
 "pieces": 7,
 "floorWhat": "ground in ?",
 "ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
 "floorTri": [
 -150,
+0,
+-40,
+-150,
 -0.0,
-221.2,
-150,
--0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -2555,18 +2995,18 @@
 ]
 },
 "yu_fr_rich_outlaw_basalt@724974894:c0.living": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 2.95,
 "pieces": 6,
 "floorWhat": "ground in ?",
 "ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
 "floorTri": [
 -150,
+0,
+-40,
+-150,
 -0.0,
-221.2,
-150,
--0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -2588,18 +3028,18 @@
 ]
 },
 "yu_fr_rich_outlaw_basalt@724974894:c1.bedroom": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 2.95,
 "pieces": 4,
 "floorWhat": "ground in ?",
 "ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
 "floorTri": [
 -150,
+0,
+-40,
+-150,
 -0.0,
-221.2,
-150,
--0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -2621,18 +3061,18 @@
 ]
 },
 "yu_fr_rich_outlaw_basalt@724974894:c2.store": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 2.95,
 "pieces": 4,
 "floorWhat": "ground in ?",
 "ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
 "floorTri": [
 -150,
+0,
+-40,
+-150,
 -0.0,
-221.2,
-150,
--0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -2654,7 +3094,7 @@
 ]
 },
 "yu_fr_civic_waypost_basalt@2744244392:c0.hall": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 3.22,
 "pieces": 5,
 "floorWhat": "ground in ?",
@@ -2662,10 +3102,10 @@
 "floorTri": [
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -2687,18 +3127,18 @@
 ]
 },
 "yu_fr_civic_waypost_basalt@2744244392:c1.dormitory": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 3.22,
 "pieces": 6,
 "floorWhat": "ground in ?",
 "ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
 "floorTri": [
 -150,
+0,
+-40,
+-150,
 -0.0,
-221.2,
-150,
--0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -2720,7 +3160,7 @@
 ]
 },
 "yu_fr_civic_granary_loess@1635011523:c0.store": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 3.22,
 "pieces": 7,
 "floorWhat": "ground in ?",
@@ -2728,10 +3168,10 @@
 "floorTri": [
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -2753,7 +3193,7 @@
 ]
 },
 "yu_fr_civic_hall_loess@229229668:t0.cottage": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 2.75,
 "pieces": 7,
 "floorWhat": "ground in ?",
@@ -2764,7 +3204,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -2819,7 +3259,7 @@
 ]
 },
 "yu_fr_civic_hall_loess@229229668:c0.hall": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 2.95,
 "pieces": 4,
 "floorWhat": "ground in ?",
@@ -2830,7 +3270,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -2852,7 +3292,7 @@
 ]
 },
 "yu_fr_civic_hall_loess@229229668:c1.bedroom": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 2.95,
 "pieces": 5,
 "floorWhat": "ground in ?",
@@ -2863,7 +3303,7 @@
 -40,
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -2885,18 +3325,18 @@
 ]
 },
 "yu_fr_civic_waystation_loess@763413272:c0.living": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 2.95,
 "pieces": 6,
 "floorWhat": "ground in ?",
 "ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
 "floorTri": [
 -150,
+0,
+-40,
+-150,
 -0.0,
-221.2,
-150,
--0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -2918,18 +3358,18 @@
 ]
 },
 "yu_fr_civic_waystation_loess@763413272:c1.dormitory": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 2.95,
 "pieces": 6,
 "floorWhat": "ground in ?",
 "ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
 "floorTri": [
 -150,
+0,
+-40,
+-150,
 -0.0,
-221.2,
-150,
--0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -2951,18 +3391,18 @@
 ]
 },
 "yu_fr_civic_waystation_loess@763413272:c2.stable": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 2.95,
 "pieces": 4,
 "floorWhat": "ground in ?",
 "ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
 "floorTri": [
 -150,
+0,
+-40,
+-150,
 -0.0,
-221.2,
-150,
--0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -2984,18 +3424,18 @@
 ]
 },
 "yu_fr_civic_waystation_loess@763413272:c3.store": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 2.95,
 "pieces": 9,
 "floorWhat": "ground in ?",
 "ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
 "floorTri": [
 -150,
+0,
+-40,
+-150,
 -0.0,
-221.2,
-150,
--0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -3017,18 +3457,18 @@
 ]
 },
 "yu_fr_civic_waypost_basalt@1498710061:c0.hall": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 3.22,
 "pieces": 5,
 "floorWhat": "ground in ?",
 "ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
 "floorTri": [
 -150,
+0,
+-40,
+-150,
 -0.0,
-221.2,
-150,
--0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -3050,18 +3490,18 @@
 ]
 },
 "yu_fr_civic_waypost_basalt@1498710061:c1.dormitory": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 3.22,
 "pieces": 6,
 "floorWhat": "ground in ?",
 "ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
 "floorTri": [
 -150,
+0,
+-40,
+-150,
 -0.0,
-221.2,
-150,
--0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -3083,18 +3523,18 @@
 ]
 },
 "yu_fr_civic_granary_loess@607685512:c0.store": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 3.22,
 "pieces": 7,
 "floorWhat": "ground in ?",
 "ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
 "floorTri": [
 -150,
+0,
+-40,
+-150,
 -0.0,
-221.2,
-150,
--0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -3116,7 +3556,7 @@
 ]
 },
 "yu_fr_civic_hall_loess@3611977539:t0.cottage": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 2.75,
 "pieces": 7,
 "floorWhat": "ground in ?",
@@ -3124,10 +3564,10 @@
 "floorTri": [
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -3182,7 +3622,7 @@
 ]
 },
 "yu_fr_civic_hall_loess@3611977539:c0.hall": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 2.95,
 "pieces": 5,
 "floorWhat": "ground in ?",
@@ -3190,10 +3630,10 @@
 "floorTri": [
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -3215,7 +3655,7 @@
 ]
 },
 "yu_fr_civic_hall_loess@3611977539:c1.bedroom": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 2.95,
 "pieces": 5,
 "floorWhat": "ground in ?",
@@ -3223,10 +3663,10 @@
 "floorTri": [
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -3248,7 +3688,7 @@
 ]
 },
 "yu_fr_civic_waystation_basalt@1749412551:c0.living": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 2.92,
 "pieces": 6,
 "floorWhat": "ground in ?",
@@ -3256,10 +3696,10 @@
 "floorTri": [
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -3281,7 +3721,7 @@
 ]
 },
 "yu_fr_civic_waystation_basalt@1749412551:c1.dormitory": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 2.92,
 "pieces": 6,
 "floorWhat": "ground in ?",
@@ -3289,10 +3729,10 @@
 "floorTri": [
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -3314,7 +3754,7 @@
 ]
 },
 "yu_fr_civic_waystation_basalt@1749412551:c2.stable": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 2.92,
 "pieces": 2,
 "floorWhat": "ground in ?",
@@ -3322,10 +3762,10 @@
 "floorTri": [
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -3347,7 +3787,7 @@
 ]
 },
 "yu_fr_civic_waystation_basalt@1749412551:c3.store": {
-"floor": -0.0,
+"floor": 0,
 "ceiling": 2.92,
 "pieces": 9,
 "floorWhat": "ground in ?",
@@ -3355,10 +3795,10 @@
 "floorTri": [
 -150,
 -0.0,
-221.2,
+399.2,
 150,
 -0.0,
-221.2,
+399.2,
 150,
 0,
 -40
@@ -3377,6 +3817,2151 @@
 "ceilAt": [
 81.47,
 148.67
+]
+},
+"yu_ge_poor_raider_ledge@1883404761:c0.cottage": {
+"floor": -0.0,
+"ceiling": 2.62,
+"pieces": 4,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+0,
+-40,
+-150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+-101.19,
+2.62,
+206.39,
+-101.19,
+2.62,
+208.81,
+-104.21,
+2.62,
+206.39
+],
+"ceilAt": [
+-102.01,
+207.05
+]
+},
+"yu_ge_poor_raider_ledge@1883404761:c1.bedroom": {
+"floor": -0.0,
+"ceiling": 2.62,
+"pieces": 1,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+0,
+-40,
+-150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+-105.39,
+2.62,
+206.39,
+-105.39,
+2.62,
+208.81,
+-107.81,
+2.62,
+206.39
+],
+"ceilAt": [
+-106.05,
+207.05
+]
+},
+"yu_ge_poor_raider_cave@957647754:c0.cottage": {
+"floor": -0.0,
+"ceiling": 2.32,
+"pieces": 5,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+0,
+-40,
+-150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+-73.04,
+2.32,
+205.64,
+-73.04,
+2.32,
+210.16,
+-75.76,
+2.32,
+205.64
+],
+"ceilAt": [
+-73.78,
+206.87
+]
+},
+"yu_ge_poor_raider_claim@3844228571:c0.cottage": {
+"floor": -0.0,
+"ceiling": 2.32,
+"pieces": 5,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+0,
+-40,
+-150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+-41.63,
+2.32,
+206.43,
+-41.63,
+2.32,
+209.37,
+-45.77,
+2.32,
+206.43
+],
+"ceilAt": [
+-42.75,
+207.23
+]
+},
+"yu_ge_poor_raider_ledge@1597913942:c0.cottage": {
+"floor": -0.0,
+"ceiling": 2.62,
+"pieces": 4,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+-10.59,
+2.62,
+205.79,
+-10.59,
+2.62,
+208.81,
+-13.01,
+2.62,
+205.79
+],
+"ceilAt": [
+-11.25,
+206.61
+]
+},
+"yu_ge_poor_raider_ledge@1597913942:c1.bedroom": {
+"floor": -0.0,
+"ceiling": 2.62,
+"pieces": 2,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+-14.19,
+2.62,
+205.79,
+-14.19,
+2.62,
+208.81,
+-16.61,
+2.62,
+205.79
+],
+"ceilAt": [
+-14.85,
+206.61
+]
+},
+"yu_ge_poor_raider_cave@1065878738:c0.cottage": {
+"floor": -0.0,
+"ceiling": 2.32,
+"pieces": 5,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+19.96,
+2.32,
+206.24,
+19.96,
+2.32,
+210.16,
+17.24,
+2.32,
+206.24
+],
+"ceilAt": [
+19.22,
+207.3
+]
+},
+"yu_ge_poor_raider_cave@1065878738:c1.store": {
+"floor": -0.0,
+"ceiling": 2.32,
+"pieces": 3,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+15.76,
+2.32,
+206.24,
+15.76,
+2.32,
+210.16,
+13.04,
+2.32,
+206.24
+],
+"ceilAt": [
+15.02,
+207.3
+]
+},
+"yu_ge_poor_raider_claim@1566351656:c0.cottage": {
+"floor": -0.0,
+"ceiling": 2.32,
+"pieces": 5,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+48.37,
+2.32,
+206.43,
+48.37,
+2.32,
+209.37,
+45.43,
+2.32,
+206.43
+],
+"ceilAt": [
+47.57,
+207.23
+]
+},
+"yu_ge_poor_raider_ledge@2941986708:c0.cottage": {
+"floor": -0.0,
+"ceiling": 2.62,
+"pieces": 2,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+80.01,
+2.62,
+205.19,
+80.01,
+2.62,
+208.81,
+78.79,
+2.62,
+205.19
+],
+"ceilAt": [
+79.68,
+206.17
+]
+},
+"yu_ge_poor_raider_ledge@2941986708:c1.bedroom": {
+"floor": -0.0,
+"ceiling": 2.62,
+"pieces": 2,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+77.61,
+2.62,
+205.19,
+77.61,
+2.62,
+208.81,
+75.79,
+2.62,
+205.19
+],
+"ceilAt": [
+77.11,
+206.17
+]
+},
+"yu_ge_poor_raider_cave@1942777752:c0.cottage": {
+"floor": -0.0,
+"ceiling": 2.32,
+"pieces": 5,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+0,
+-40,
+-150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+-102.84,
+2.32,
+235.44,
+-102.84,
+2.32,
+239.36,
+-106.16,
+2.32,
+235.44
+],
+"ceilAt": [
+-103.74,
+236.5
+]
+},
+"yu_ge_middle_apprentice_ledge@3362266670:c0.cottage": {
+"floor": -0.0,
+"ceiling": 2.62,
+"pieces": 5,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+0,
+-40,
+-150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+-69.59,
+2.62,
+236.79,
+-69.59,
+2.62,
+240.41,
+-72.01,
+2.62,
+236.79
+],
+"ceilAt": [
+-70.25,
+237.77
+]
+},
+"yu_ge_middle_apprentice_ledge@3362266670:c1.bedroom": {
+"floor": -0.0,
+"ceiling": 2.62,
+"pieces": 4,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+0,
+-40,
+-150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+-73.19,
+2.62,
+236.79,
+-73.19,
+2.62,
+240.41,
+-76.81,
+2.62,
+236.79
+],
+"ceilAt": [
+-74.17,
+237.77
+]
+},
+"yu_ge_middle_lieutenant_towerhouse@3317708917:t0.cottage": {
+"floor": -0.0,
+"ceiling": 2.45,
+"pieces": 6,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+-36.8,
+2.45,
+236.8,
+-36.8,
+2.45,
+239.67,
+-40.4,
+2.45,
+236.8
+],
+"ceilAt": [
+-37.77,
+237.77
+]
+},
+"yu_ge_middle_lieutenant_towerhouse@3317708917:t0.bedroom": {
+"floor": 2.7,
+"ceiling": 5.35,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-36.8,
+2.7,
+239.67,
+-36.8,
+2.7,
+236.8,
+-40.4,
+2.7,
+239.67
+],
+"ceilTri": [
+-36.15,
+5.35,
+236.15,
+-36.15,
+5.35,
+241.05,
+-41.05,
+5.35,
+236.15
+],
+"ceilAt": [
+-37.77,
+237.77
+]
+},
+"yu_ge_middle_lieutenant_towerhouse@3317708917:c0.living": {
+"floor": -0.0,
+"ceiling": 2.65,
+"pieces": 6,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+0,
+-40,
+-150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+-40.95,
+2.65,
+236.15,
+-40.95,
+2.65,
+241.05,
+-44.65,
+2.65,
+236.15
+],
+"ceilAt": [
+-42.25,
+237.77
+]
+},
+"yu_ge_middle_apprentice_ledge@2837385925:c0.cottage": {
+"floor": -0.0,
+"ceiling": 2.62,
+"pieces": 6,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+-3.99,
+2.62,
+236.79,
+-3.99,
+2.62,
+240.41,
+-7.61,
+2.62,
+236.79
+],
+"ceilAt": [
+-4.97,
+237.77
+]
+},
+"yu_ge_middle_apprentice_ledge@2837385925:c1.bedroom": {
+"floor": -0.0,
+"ceiling": 2.62,
+"pieces": 3,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+-8.79,
+2.62,
+236.79,
+-8.79,
+2.62,
+240.41,
+-11.81,
+2.62,
+236.79
+],
+"ceilAt": [
+-9.61,
+237.77
+]
+},
+"yu_ge_middle_lieutenant_towerhouse@180720562:t0.cottage": {
+"floor": -0.0,
+"ceiling": 2.45,
+"pieces": 6,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+23.4,
+2.45,
+236.8,
+23.4,
+2.45,
+239.67,
+19.8,
+2.45,
+236.8
+],
+"ceilAt": [
+22.43,
+237.77
+]
+},
+"yu_ge_middle_lieutenant_towerhouse@180720562:t0.bedroom": {
+"floor": 2.7,
+"ceiling": 5.35,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+23.4,
+2.7,
+239.67,
+23.4,
+2.7,
+236.8,
+19.8,
+2.7,
+239.67
+],
+"ceilTri": [
+24.05,
+5.35,
+236.15,
+24.05,
+5.35,
+241.05,
+19.15,
+5.35,
+236.15
+],
+"ceilAt": [
+22.43,
+237.77
+]
+},
+"yu_ge_middle_lieutenant_towerhouse@180720562:c0.living": {
+"floor": -0.0,
+"ceiling": 2.65,
+"pieces": 6,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+31.85,
+2.65,
+236.15,
+31.85,
+2.65,
+241.05,
+27.55,
+2.65,
+236.15
+],
+"ceilAt": [
+30.39,
+237.77
+]
+},
+"yu_ge_middle_lieutenant_towerhouse@180720562:c1.bedroom": {
+"floor": -0.0,
+"ceiling": 2.65,
+"pieces": 3,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+27.65,
+2.65,
+236.15,
+27.65,
+2.65,
+241.05,
+23.95,
+2.65,
+236.15
+],
+"ceilAt": [
+26.35,
+237.77
+]
+},
+"yu_ge_middle_apprentice_ledge@3679132169:c0.cottage": {
+"floor": -0.0,
+"ceiling": 2.62,
+"pieces": 5,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+62.81,
+2.62,
+237.39,
+62.81,
+2.62,
+240.41,
+60.39,
+2.62,
+237.39
+],
+"ceilAt": [
+62.15,
+238.21
+]
+},
+"yu_ge_middle_apprentice_ledge@3679132169:c1.bedroom": {
+"floor": -0.0,
+"ceiling": 2.62,
+"pieces": 1,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+59.21,
+2.62,
+237.39,
+59.21,
+2.62,
+240.41,
+57.39,
+2.62,
+237.39
+],
+"ceilAt": [
+58.71,
+238.21
+]
+},
+"yu_ge_middle_apprentice_ledge@3679132169:c2.store": {
+"floor": -0.0,
+"ceiling": 2.62,
+"pieces": 3,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+56.21,
+2.62,
+237.39,
+56.21,
+2.62,
+240.41,
+53.19,
+2.62,
+237.39
+],
+"ceilAt": [
+55.39,
+238.21
+]
+},
+"yu_ge_middle_lieutenant_towerhouse@1915141977:t0.cottage": {
+"floor": -0.0,
+"ceiling": 2.45,
+"pieces": 6,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+90.8,
+2.45,
+236.8,
+90.8,
+2.45,
+239.67,
+87.2,
+2.45,
+236.8
+],
+"ceilAt": [
+89.83,
+237.77
+]
+},
+"yu_ge_middle_lieutenant_towerhouse@1915141977:t0.bedroom": {
+"floor": 2.7,
+"ceiling": 5.35,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+90.8,
+2.7,
+239.67,
+90.8,
+2.7,
+236.8,
+87.2,
+2.7,
+239.67
+],
+"ceilTri": [
+91.45,
+5.35,
+236.15,
+91.45,
+5.35,
+241.05,
+86.55,
+5.35,
+236.15
+],
+"ceilAt": [
+89.83,
+237.77
+]
+},
+"yu_ge_middle_lieutenant_towerhouse@1915141977:c0.living": {
+"floor": -0.0,
+"ceiling": 2.65,
+"pieces": 5,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+94.45,
+2.65,
+236.15,
+94.45,
+2.65,
+240.45,
+91.35,
+2.65,
+236.15
+],
+"ceilAt": [
+93.31,
+237.61
+]
+},
+"yu_ge_middle_apprentice_ledge@4022046733:c0.cottage": {
+"floor": -0.0,
+"ceiling": 2.62,
+"pieces": 5,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+0,
+-40,
+-150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+-99.99,
+2.62,
+268.39,
+-99.99,
+2.62,
+272.01,
+-102.41,
+2.62,
+268.39
+],
+"ceilAt": [
+-100.65,
+269.37
+]
+},
+"yu_ge_middle_apprentice_ledge@4022046733:c1.bedroom": {
+"floor": -0.0,
+"ceiling": 2.62,
+"pieces": 4,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+0,
+-40,
+-150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+-103.59,
+2.62,
+268.39,
+-103.59,
+2.62,
+272.01,
+-107.21,
+2.62,
+268.39
+],
+"ceilAt": [
+-104.57,
+269.37
+]
+},
+"yu_ge_middle_lieutenant_towerhouse@2391552674:t0.cottage": {
+"floor": -0.0,
+"ceiling": 2.45,
+"pieces": 6,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+0,
+-40,
+-150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+-70.8,
+2.45,
+268.4,
+-70.8,
+2.45,
+271.27,
+-74.4,
+2.45,
+268.4
+],
+"ceilAt": [
+-71.77,
+269.37
+]
+},
+"yu_ge_middle_lieutenant_towerhouse@2391552674:t0.bedroom": {
+"floor": 2.7,
+"ceiling": 5.35,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-70.8,
+2.7,
+271.27,
+-70.8,
+2.7,
+268.4,
+-74.4,
+2.7,
+271.27
+],
+"ceilTri": [
+-70.15,
+5.35,
+267.75,
+-70.15,
+5.35,
+272.65,
+-75.05,
+5.35,
+267.75
+],
+"ceilAt": [
+-71.77,
+269.37
+]
+},
+"yu_ge_middle_lieutenant_towerhouse@2391552674:c0.living": {
+"floor": -0.0,
+"ceiling": 2.65,
+"pieces": 5,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+0,
+-40,
+-150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+-67.15,
+2.65,
+267.75,
+-67.15,
+2.65,
+272.65,
+-70.25,
+2.65,
+267.75
+],
+"ceilAt": [
+-68.29,
+269.37
+]
+},
+"yu_ge_rich_boss_towerhouse@2606491224:t0.cottage": {
+"floor": -0.0,
+"ceiling": 2.75,
+"pieces": 7,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+-39.2,
+2.75,
+270.2,
+-39.2,
+2.75,
+272.15,
+-43.4,
+2.75,
+270.2
+],
+"ceilAt": [
+-40.33,
+271.33
+]
+},
+"yu_ge_rich_boss_towerhouse@2606491224:t0.bedroom": {
+"floor": 3,
+"ceiling": 5.95,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-39.2,
+3,
+272.15,
+-39.2,
+3,
+270.2,
+-43.4,
+3,
+272.15
+],
+"ceilTri": [
+-38.55,
+5.95,
+269.55,
+-38.55,
+5.95,
+275.05,
+-44.05,
+5.95,
+269.55
+],
+"ceilAt": [
+-40.33,
+271.33
+]
+},
+"yu_ge_rich_boss_towerhouse@2606491224:c0.living": {
+"floor": -0.0,
+"ceiling": 2.95,
+"pieces": 7,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+-28.95,
+2.95,
+269.55,
+-28.95,
+2.95,
+275.05,
+-33.85,
+2.95,
+269.55
+],
+"ceilAt": [
+-30.57,
+271.33
+]
+},
+"yu_ge_rich_boss_towerhouse@2606491224:c1.bedroom": {
+"floor": -0.0,
+"ceiling": 2.95,
+"pieces": 5,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+-33.75,
+2.95,
+269.55,
+-33.75,
+2.95,
+275.05,
+-38.65,
+2.95,
+269.55
+],
+"ceilAt": [
+-35.37,
+271.33
+]
+},
+"yu_ge_rich_boss_towerhouse@3998797524:t0.cottage": {
+"floor": -0.0,
+"ceiling": 2.75,
+"pieces": 7,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+4.4,
+2.75,
+270.2,
+4.4,
+2.75,
+272.15,
+0.2,
+2.75,
+270.2
+],
+"ceilAt": [
+3.27,
+271.33
+]
+},
+"yu_ge_rich_boss_towerhouse@3998797524:t0.bedroom": {
+"floor": 3,
+"ceiling": 5.95,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+4.4,
+3,
+272.15,
+4.4,
+3,
+270.2,
+0.2,
+3,
+272.15
+],
+"ceilTri": [
+5.05,
+5.95,
+269.55,
+5.05,
+5.95,
+275.05,
+-0.45,
+5.95,
+269.55
+],
+"ceilAt": [
+3.27,
+271.33
+]
+},
+"yu_ge_rich_boss_towerhouse@3998797524:c0.living": {
+"floor": -0.0,
+"ceiling": 2.95,
+"pieces": 7,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+-0.35,
+2.95,
+269.55,
+-0.35,
+2.95,
+274.45,
+-5.25,
+2.95,
+269.55
+],
+"ceilAt": [
+-1.97,
+271.17
+]
+},
+"yu_ge_rich_boss_towerhouse@1995951977:t0.cottage": {
+"floor": -0.0,
+"ceiling": 2.75,
+"pieces": 7,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+36,
+2.75,
+270.2,
+36,
+2.75,
+272.15,
+31.8,
+2.75,
+270.2
+],
+"ceilAt": [
+34.87,
+271.33
+]
+},
+"yu_ge_rich_boss_towerhouse@1995951977:t0.bedroom": {
+"floor": 3,
+"ceiling": 5.95,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+36,
+3,
+272.15,
+36,
+3,
+270.2,
+31.8,
+3,
+272.15
+],
+"ceilTri": [
+36.65,
+5.95,
+269.55,
+36.65,
+5.95,
+275.05,
+31.15,
+5.95,
+269.55
+],
+"ceilAt": [
+34.87,
+271.33
+]
+},
+"yu_ge_rich_boss_towerhouse@1995951977:c0.living": {
+"floor": -0.0,
+"ceiling": 2.95,
+"pieces": 7,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+41.45,
+2.95,
+269.55,
+41.45,
+2.95,
+275.05,
+36.55,
+2.95,
+269.55
+],
+"ceilAt": [
+39.83,
+271.33
+]
+},
+"yu_ge_rich_boss_towerhouse@2303959984:t0.cottage": {
+"floor": -0.0,
+"ceiling": 2.75,
+"pieces": 7,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+68.8,
+2.75,
+270.2,
+68.8,
+2.75,
+272.15,
+64.6,
+2.75,
+270.2
+],
+"ceilAt": [
+67.67,
+271.33
+]
+},
+"yu_ge_rich_boss_towerhouse@2303959984:t0.bedroom": {
+"floor": 3,
+"ceiling": 5.95,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+68.8,
+3,
+272.15,
+68.8,
+3,
+270.2,
+64.6,
+3,
+272.15
+],
+"ceilTri": [
+69.45,
+5.95,
+269.55,
+69.45,
+5.95,
+275.05,
+63.95,
+5.95,
+269.55
+],
+"ceilAt": [
+67.67,
+271.33
+]
+},
+"yu_ge_rich_boss_towerhouse@2303959984:c0.living": {
+"floor": -0.0,
+"ceiling": 2.95,
+"pieces": 6,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+82.65,
+2.95,
+269.55,
+82.65,
+2.95,
+273.85,
+78.95,
+2.95,
+269.55
+],
+"ceilAt": [
+81.35,
+271.01
+]
+},
+"yu_ge_rich_boss_towerhouse@2303959984:c1.bedroom": {
+"floor": -0.0,
+"ceiling": 2.95,
+"pieces": 4,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+79.05,
+2.95,
+269.55,
+79.05,
+2.95,
+273.85,
+74.15,
+2.95,
+269.55
+],
+"ceilAt": [
+77.43,
+271.01
+]
+},
+"yu_ge_rich_boss_towerhouse@2303959984:c2.store": {
+"floor": -0.0,
+"ceiling": 2.95,
+"pieces": 4,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+74.25,
+2.95,
+269.55,
+74.25,
+2.95,
+273.85,
+69.35,
+2.95,
+269.55
+],
+"ceilAt": [
+72.63,
+271.01
+]
+},
+"yu_ge_rich_boss_towerhouse@333901658:t0.cottage": {
+"floor": -0.0,
+"ceiling": 2.75,
+"pieces": 7,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+0,
+-40,
+-150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+-97.6,
+2.75,
+304.2,
+-97.6,
+2.75,
+306.15,
+-101.8,
+2.75,
+304.2
+],
+"ceilAt": [
+-98.73,
+305.33
+]
+},
+"yu_ge_rich_boss_towerhouse@333901658:t0.bedroom": {
+"floor": 3,
+"ceiling": 5.95,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-97.6,
+3,
+306.15,
+-97.6,
+3,
+304.2,
+-101.8,
+3,
+306.15
+],
+"ceilTri": [
+-96.95,
+5.95,
+303.55,
+-96.95,
+5.95,
+309.05,
+-102.45,
+5.95,
+303.55
+],
+"ceilAt": [
+-98.73,
+305.33
+]
+},
+"yu_ge_rich_boss_towerhouse@333901658:c0.living": {
+"floor": -0.0,
+"ceiling": 2.95,
+"pieces": 7,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+0,
+-40,
+-150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+-102.35,
+2.95,
+303.55,
+-102.35,
+2.95,
+308.45,
+-107.25,
+2.95,
+303.55
+],
+"ceilAt": [
+-103.97,
+305.17
+]
+},
+"yu_ge_rich_boss_towerhouse@4174081437:t0.cottage": {
+"floor": -0.0,
+"ceiling": 2.75,
+"pieces": 7,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+-59.4,
+2.75,
+304.2,
+-59.4,
+2.75,
+306.15,
+-63.6,
+2.75,
+304.2
+],
+"ceilAt": [
+-60.53,
+305.33
+]
+},
+"yu_ge_rich_boss_towerhouse@4174081437:t0.bedroom": {
+"floor": 3,
+"ceiling": 5.95,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-59.4,
+3,
+306.15,
+-59.4,
+3,
+304.2,
+-63.6,
+3,
+306.15
+],
+"ceilTri": [
+-58.75,
+5.95,
+303.55,
+-58.75,
+5.95,
+309.05,
+-64.25,
+5.95,
+303.55
+],
+"ceilAt": [
+-60.53,
+305.33
+]
+},
+"yu_ge_rich_boss_towerhouse@4174081437:c0.living": {
+"floor": -0.0,
+"ceiling": 2.95,
+"pieces": 7,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+-64.15,
+2.95,
+303.55,
+-64.15,
+2.95,
+309.05,
+-68.45,
+2.95,
+303.55
+],
+"ceilAt": [
+-65.61,
+305.33
+]
+},
+"yu_ge_rich_boss_towerhouse@4174081437:c1.bedroom": {
+"floor": -0.0,
+"ceiling": 2.95,
+"pieces": 4,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+-68.35,
+2.95,
+303.55,
+-68.35,
+2.95,
+309.05,
+-72.05,
+2.95,
+303.55
+],
+"ceilAt": [
+-69.65,
+305.33
+]
+},
+"yu_ge_rich_boss_towerhouse@2707179083:t0.cottage": {
+"floor": -0.0,
+"ceiling": 2.75,
+"pieces": 7,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+-32,
+2.75,
+304.2,
+-32,
+2.75,
+306.15,
+-36.2,
+2.75,
+304.2
+],
+"ceilAt": [
+-33.13,
+305.33
+]
+},
+"yu_ge_rich_boss_towerhouse@2707179083:t0.bedroom": {
+"floor": 3,
+"ceiling": 5.95,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-32,
+3,
+306.15,
+-32,
+3,
+304.2,
+-36.2,
+3,
+306.15
+],
+"ceilTri": [
+-31.35,
+5.95,
+303.55,
+-31.35,
+5.95,
+309.05,
+-36.85,
+5.95,
+303.55
+],
+"ceilAt": [
+-33.13,
+305.33
+]
+},
+"yu_ge_rich_boss_towerhouse@2707179083:c0.living": {
+"floor": -0.0,
+"ceiling": 2.95,
+"pieces": 6,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+-20.55,
+2.95,
+303.55,
+-20.55,
+2.95,
+308.45,
+-24.25,
+2.95,
+303.55
+],
+"ceilAt": [
+-21.85,
+305.17
+]
+},
+"yu_ge_rich_boss_towerhouse@2707179083:c1.bedroom": {
+"floor": -0.0,
+"ceiling": 2.95,
+"pieces": 2,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+-24.15,
+2.95,
+303.55,
+-24.15,
+2.95,
+308.45,
+-27.85,
+2.95,
+303.55
+],
+"ceilAt": [
+-25.45,
+305.17
+]
+},
+"yu_ge_rich_boss_towerhouse@2707179083:c2.store": {
+"floor": -0.0,
+"ceiling": 2.95,
+"pieces": 4,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+-27.75,
+2.95,
+303.55,
+-27.75,
+2.95,
+308.45,
+-31.45,
+2.95,
+303.55
+],
+"ceilAt": [
+-29.05,
+305.17
+]
+},
+"yu_ge_rich_boss_towerhouse@4208052440:t0.cottage": {
+"floor": -0.0,
+"ceiling": 2.75,
+"pieces": 7,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+6.2,
+2.75,
+304.2,
+6.2,
+2.75,
+306.15,
+2,
+2.75,
+304.2
+],
+"ceilAt": [
+5.07,
+305.33
+]
+},
+"yu_ge_rich_boss_towerhouse@4208052440:t0.bedroom": {
+"floor": 3,
+"ceiling": 5.95,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+6.2,
+3,
+306.15,
+6.2,
+3,
+304.2,
+2,
+3,
+306.15
+],
+"ceilTri": [
+6.85,
+5.95,
+303.55,
+6.85,
+5.95,
+309.05,
+1.35,
+5.95,
+303.55
+],
+"ceilAt": [
+5.07,
+305.33
+]
+},
+"yu_ge_rich_boss_towerhouse@4208052440:c0.living": {
+"floor": -0.0,
+"ceiling": 2.95,
+"pieces": 6,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+14.05,
+2.95,
+303.55,
+14.05,
+2.95,
+307.85,
+10.35,
+2.95,
+303.55
+],
+"ceilAt": [
+12.75,
+305.01
+]
+},
+"yu_ge_rich_boss_towerhouse@4208052440:c1.bedroom": {
+"floor": -0.0,
+"ceiling": 2.95,
+"pieces": 3,
+"floorWhat": "ground in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-150,
+-0.0,
+399.2,
+150,
+-0.0,
+399.2,
+150,
+0,
+-40
+],
+"ceilTri": [
+10.45,
+2.95,
+303.55,
+10.45,
+2.95,
+307.85,
+6.75,
+2.95,
+303.55
+],
+"ceilAt": [
+9.15,
+305.01
 ]
 }
 }
