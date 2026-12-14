@@ -25,7 +25,7 @@ signal thunder(dist: float, power: float)
 ## the page's PRESETS.lightning (fx/89-atmos-fx-lightning.js)
 const LIGHTNING := {"depth": 6, "rough": 0.2, "fork": 0.32, "width": 2.6, "colour": Color8(0xe8, 0xec, 0xff), "ash_colour": Color8(0xff, 0xc8, 0xa0)}
 const RAIN_BOX := 120.0          # presets.rain.box / 2 (weather_fx.gd)
-const SNOW_BOX := 55.0
+const SNOW_BOX := 32.0
 const GRIT_BOX := 70.0
 const VEIL := Vector3(420.0, 220.0, 420.0)
 const SHAFT_EVERY := 0.5         # s between the shafts' redraws (the page's hook)
@@ -65,7 +65,9 @@ var last_shafts: Array = []      # [{x, z, base, top, r, k, kind}] as last drawn
 
 
 func _ready() -> void:
-	rain = _box_emitter("Rain", 6000, 2.2, RAIN_BOX, Vector2(0.03, 2.4), Color(0.75, 0.8, 0.88, 0.35), true)
+	# a little wider and brighter than weather_fx.gd's 3 cm at 0.35: at 1600 px those streaks were under a pixel and read as
+	# nothing in the shots (2026-12-14)
+	rain = _box_emitter("Rain", 6000, 2.2, RAIN_BOX, Vector2(0.05, 2.6), Color(0.8, 0.84, 0.9, 0.5), true)
 	_rain_pm = rain.process_material
 	_rain_pm.initial_velocity_min = 55.0
 	_rain_pm.initial_velocity_max = 65.0
@@ -92,8 +94,11 @@ func _ready() -> void:
 	splash.process_material = spm
 	splash.draw_pass_1 = _quad(Vector2(0.09, 0.09), Color(1, 1, 1, 1), BaseMaterial3D.BILLBOARD_ENABLED, true)
 	add_child(splash)
-	snow = _box_emitter("Snow", 9000, 22.0, SNOW_BOX, Vector2(0.05, 0.05), Color(0.97, 0.98, 1.0, 0.9), false)
+	# flakes born through the whole column round the eye (not only in a sheet above it), so snow is there the moment it is
+	# asked for and near the camera, where flakes read (the first snow shot, 2026-12-14, showed none: all were still overhead)
+	snow = _box_emitter("Snow", 14000, 14.0, SNOW_BOX, Vector2(0.075, 0.075), Color(0.97, 0.98, 1.0, 0.95), false)
 	_snow_pm = snow.process_material
+	_snow_pm.emission_box_extents = Vector3(SNOW_BOX, 12.0, SNOW_BOX)
 	_snow_pm.initial_velocity_min = 1.0
 	_snow_pm.initial_velocity_max = 1.8
 	_snow_pm.turbulence_enabled = true
@@ -263,14 +268,14 @@ static func veil_density(a: Dictionary) -> float:
 
 ## the veil's colour: grey-white fog, the dust's ochre, the ash's grey, weighted by each one's share of the density
 static func veil_albedo(a: Dictionary) -> Color:
-	var parts := [[0.032 * float(a.get("fog", 0.0)) + 0.012 * float(a.get("snow", 0.0)) + 0.006 * float(a.get("rain", 0.0)), Color(0.86, 0.88, 0.9)],
+	var parts := [[0.032 * float(a.get("fog", 0.0)) + 0.012 * float(a.get("snow", 0.0)) + 0.006 * float(a.get("rain", 0.0)), Color(0.8, 0.83, 0.87)],
 		[0.04 * float(a.get("dust", 0.0)), Color(0.66, 0.5, 0.32)], [0.03 * float(a.get("ash", 0.0)), Color(0.36, 0.35, 0.34)]]
 	var s := 0.0
 	var c := Color(0, 0, 0)
 	for p in parts:
 		s += float(p[0])
 		c += (p[1] as Color) * float(p[0])
-	return Color(0.86, 0.88, 0.9) if s <= 1e-9 else Color(c.r / s, c.g / s, c.b / s)
+	return Color(0.8, 0.83, 0.87) if s <= 1e-9 else Color(c.r / s, c.g / s, c.b / s)
 
 
 func _ground(x: float, z: float) -> float:
@@ -293,7 +298,7 @@ func _process(dt: float) -> void:
 	var lo := tier == "low"
 	# rain (and its splashes): the box rides the camera, its slant the wind
 	var r: float = a["rain"]
-	rain.emitting = r > 0.01
+	_start(rain, r > 0.01)
 	rain.visible = rain.emitting
 	if rain.emitting:
 		rain.global_position = cp + Vector3(0, RAIN_BOX * 0.6, 0)
@@ -301,15 +306,15 @@ func _process(dt: float) -> void:
 		_rain_pm.direction = Vector3(w.x * 0.25, -1.0, w.y * 0.25).normalized()
 	# snow: flakes drift with a third of the wind
 	var s: float = a["snow"]
-	snow.emitting = s > 0.01
+	_start(snow, s > 0.01)
 	snow.visible = snow.emitting
 	if snow.emitting:
-		snow.global_position = cp + Vector3(0, SNOW_BOX * 0.45, 0)
+		snow.global_position = cp + Vector3(0, 4.0, 0)
 		snow.amount_ratio = s * (0.35 if lo else 1.0)
 		_snow_pm.direction = Vector3(w.x * 0.35, -1.0, w.y * 0.35).normalized()
 	# grit: dust or ash, down the wind
 	var gd: float = maxf(a["dust"], a["ash"])
-	grit.emitting = gd > 0.02
+	_start(grit, gd > 0.02)
 	grit.visible = grit.emitting
 	if grit.emitting:
 		grit.global_position = cp - Vector3(w.x, 0.0, w.y).normalized() * GRIT_BOX * 0.5
@@ -329,11 +334,7 @@ func _process(dt: float) -> void:
 		veil_mat.albedo = veil_albedo(a)
 	# the shafts, twice a second
 	if A != null and wx != null and bool(a["on"]):
-		var tt := float(A.get("t"))
-		if tt - _shaft_t >= SHAFT_EVERY or tt < _shaft_t:
-			_shaft_t = tt
-			_draw_shafts(tt, cp)
-		_live_strikes(tt, cp)
+		_cells_tick(float(A.get("t")), cp)
 	elif shafts.multimesh.visible_instance_count != 0:
 		shafts.multimesh.visible_instance_count = 0
 		stats["shafts"] = 0
@@ -353,17 +354,29 @@ func _process(dt: float) -> void:
 			thunder.emit(float(th["dist"]), float(th["power"]))
 
 
+## an emitter turned on starts full (its preprocess run again), so a weather asked for is in the air at once
+func _start(p: GPUParticles3D, on: bool) -> void:
+	if on and not p.emitting:
+		p.emitting = true
+		p.restart()
+	elif not on:
+		p.emitting = false
+
+
 ## the shafts (the page's hook): the cells' shafts() round the eye in the world's frame; each from the cloud base to the
-## ground under it, radius r, its custom data (k, virga, snow, height)
+## ground under it, radius r, its custom data (k, virga, snow, height). Now, on this thread (the tests); _cells_tick does it
+## on a worker
 func _draw_shafts(tt: float, cp: Vector3) -> void:
 	var off: Vector2 = wx.get("frame_offset") if wx.get("frame_offset") != null else Vector2.ZERO
 	var C: RefCounted = wx.get("C")
 	var S: Dictionary = wx.get("S")
 	if C == null or S.is_empty() or str(wx.get("mode")) != "live":
-		shafts.multimesh.visible_instance_count = 0
-		stats["shafts"] = 0
+		_apply_shafts([], off)
 		return
-	var L: Array = C.call("shafts", S, cp.x + off.x, cp.z + off.y, tt)
+	_apply_shafts(C.call("shafts", S, cp.x + off.x, cp.z + off.y, tt), off)
+
+
+func _apply_shafts(L: Array, off: Vector2) -> void:
 	var mm := shafts.multimesh
 	if mm.instance_count < L.size():
 		mm.instance_count = L.size()
@@ -383,26 +396,69 @@ func _draw_shafts(tt: float, cp: Vector3) -> void:
 	stats["shafts"] = L.size()
 
 
-## the cells' strikes since the last frame (live only): a bolt at each, the flash by its power and distance, thunder after
-func _live_strikes(tt: float, cp: Vector3) -> void:
-	var W: Dictionary = (_atmos().get("W") as Dictionary)
-	if str(W.get("mode", "")) != "live" or reduce_motion or bool(_atmos().get("reduce_motion")):
-		_last_strike_t = tt
+## THE CELLS' QUERIES OFF THE MAIN THREAD (the perf check, 2026-12-14: strikes() over 16 km cost ~1.5-3 ms and shafts() over
+## 30 km ~2-4 ms on this container's CPU): every STRIKE_EVERY s one worker task asks for the strikes since the last ask (a bolt
+## at most a quarter second late) and, every SHAFT_EVERY s, the shafts; the results are drawn when it is done
+const STRIKE_EVERY := 0.25
+var _task := -1
+var _task_out := {}
+var _task_off := Vector2.ZERO
+var _q_t := -1e9
+
+
+func _cells_tick(tt: float, cp: Vector3) -> void:
+	if _task >= 0:
+		if not WorkerThreadPool.is_task_completed(_task):
+			return
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
+		var o := _task_out
+		if o.has("shafts"):
+			_apply_shafts(o["shafts"], _task_off)
+		for st in o.get("strikes", []):
+			var lx: float = float(st["x"]) - _task_off.x
+			var lz: float = float(st["z"]) - _task_off.y
+			var d := maxf(1.0, Vector2(lx - cp.x, lz - cp.z).length())
+			strike_at(lx, lz, int(st["seed"]), clampf(float(st["power"]) * clampf(2500.0 / d, 0.15, 1.0), 0.0, 1.0), bool(st["ash"]))
+	if tt - _q_t < STRIKE_EVERY and tt >= _q_t:
 		return
-	if _last_strike_t < 0.0 or tt <= _last_strike_t or tt - _last_strike_t >= 5.0:
-		_last_strike_t = tt
-		return
-	var off: Vector2 = wx.get("frame_offset") if wx.get("frame_offset") != null else Vector2.ZERO
+	_q_t = tt
 	var C: RefCounted = wx.get("C")
 	var S: Dictionary = wx.get("S")
+	var live := str(wx.get("mode")) == "live"
+	var off: Vector2 = wx.get("frame_offset") if wx.get("frame_offset") != null else Vector2.ZERO
 	if C == null or S.is_empty():
 		return
-	for st in C.call("strikes", S, _last_strike_t, tt, cp.x + off.x, cp.z + off.y, STRIKE_RANGE):
-		var lx: float = float(st["x"]) - off.x
-		var lz: float = float(st["z"]) - off.y
-		var d := maxf(1.0, Vector2(lx - cp.x, lz - cp.z).length())
-		strike_at(lx, lz, int(st["seed"]), clampf(float(st["power"]) * clampf(2500.0 / d, 0.15, 1.0), 0.0, 1.0), bool(st["ash"]))
+	var do_sh := tt - _shaft_t >= SHAFT_EVERY or tt < _shaft_t
+	if do_sh:
+		_shaft_t = tt
+		if not live:
+			_apply_shafts([], off)
+			do_sh = false
+	var W: Dictionary = _atmos().get("W")
+	var do_st := live and str(W.get("mode", "")) == "live" and not reduce_motion and not bool(_atmos().get("reduce_motion")) \
+		and _last_strike_t >= 0.0 and tt > _last_strike_t and tt - _last_strike_t < 5.0
+	var t_from := _last_strike_t
 	_last_strike_t = tt
+	if not do_sh and not do_st:
+		return
+	var wx_x := cp.x + off.x
+	var wx_z := cp.z + off.y
+	_task_off = off
+	_task_out = {}
+	_task = WorkerThreadPool.add_task(func() -> void:
+		var o := {}
+		if do_sh:
+			o["shafts"] = C.call("shafts", S, wx_x, wx_z, tt)
+		if do_st:
+			o["strikes"] = C.call("strikes", S, t_from, tt, wx_x, wx_z, STRIKE_RANGE)
+		_task_out = o)
+
+
+func _exit_tree() -> void:
+	if _task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
 
 
 ## a named storm's strike (atmos.gd emits a bearing and a distance from the camera)

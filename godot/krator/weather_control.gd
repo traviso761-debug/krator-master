@@ -73,6 +73,7 @@ var wind_base: Array = [0.8, 0.35]
 var _doc: Dictionary = {}
 var _saved := {}                   # what off restores: the env's volumetric fog, the sky's weather and murk, the wet
 var _owns_murk := false
+var _shadow_dimmed := false
 var _ui_box: Control = null
 var _ui_pick: OptionButton = null
 var _ui_toast: Label = null
@@ -444,7 +445,9 @@ func _save() -> void:
 		"vf_density": env.volumetric_fog_density if env != null else 0.0,
 		"vf_length": env.volumetric_fog_length if env != null else 64.0,
 		"sky_weather": (sky.get("weather") as Dictionary).duplicate() if sky != null and sky.get("weather") is Dictionary else {},
-		"wet": KratorWeather._last_k_weather.y, "k": KratorWeather._last_k_weather.x}
+		"wet": KratorWeather._last_k_weather.y, "k": KratorWeather._last_k_weather.x,
+		"shadow": _sun().shadow_opacity if _sun() != null else 1.0,
+		"sun_vf": _sun().light_volumetric_fog_energy if _sun() != null else 1.0}
 	_owns_murk = sky != null and float(sky.get("storm_murk")) <= 0.0001
 
 
@@ -465,6 +468,10 @@ func _restore() -> void:
 			sky.call("_update")
 	if write_wet and float(_saved["k"]) >= 0.0:
 		KratorWeather.set_wet(float(_saved["k"]), float(_saved["wet"]))
+	if _sun() != null and _shadow_dimmed:
+		_sun().shadow_opacity = float(_saved["shadow"])
+		_sun().light_volumetric_fog_energy = float(_saved["sun_vf"])
+	_shadow_dimmed = false
 	_owns_murk = false
 	_saved = {}
 
@@ -488,6 +495,10 @@ func _volumetric_sync() -> void:
 	env.volumetric_fog_length = 160.0
 	env.volumetric_fog_emission = Color.BLACK
 	env.volumetric_fog_emission_energy = 0.0
+
+
+func _sun() -> DirectionalLight3D:
+	return sky.get("sun") as DirectionalLight3D if sky != null else null
 
 
 # ---- each frame -----------------------------------------------------------------------------------------------------------
@@ -518,6 +529,17 @@ func _process(dt: float) -> void:
 				sky.set("storm_colour", Color(0.54, 0.39, 0.22).lerp(Color(0.3, 0.29, 0.28), ash / maxf(1e-4, ash + dust)))
 				sky.set("storm_sun_dim", 1.0 - 0.6 * murk)
 				sky.set("storm_sky_lit", 1.0 - 0.3 * murk)
+	# an overcast sun casts soft, faint shadows: their opacity falls with the sky's grey (put back by off)
+	if _sun() != null and not _saved.is_empty() and sky.get("weather") is Dictionary:
+		var grey := float((sky.get("weather") as Dictionary).get("grey", 0.0))
+		if grey > 0.001 or _shadow_dimmed:   # untouched in clear air (a look that moves the shadows keeps them)
+			_sun().shadow_opacity = float(_saved["shadow"]) * (1.0 - 0.65 * clampf(grey, 0.0, 1.0))
+			# and lights the veil less: a fog bank under an overcast is grey, not sunlit sand (the fog shot, 2026-12-14)
+			if not write_wet:
+				pass   # xanadu_open: krator/kair.gd sets the sun's share of the volumetric fog by the hour; left to it
+			else:
+				_sun().light_volumetric_fog_energy = float(_saved["sun_vf"]) * (1.0 - 0.75 * clampf(grey, 0.0, 1.0))
+			_shadow_dimmed = grey > 0.001
 	if write_wet and not _saved.is_empty() and float(_saved["k"]) >= 0.0:
 		KratorWeather.set_wet(float(_saved["k"]), maxf(float(_saved["wet"]), float(a["wet"])))
 
