@@ -361,8 +361,9 @@ func _carve_box(x0: float, z0: float, x1: float, z1: float) -> bool:
 		var db: Rect2 = dam["box"]
 		if x1 > db.position.x and x0 < db.end.x and z1 > db.position.y and z0 < db.end.y:
 			return true
-	if not terrace.is_empty():
-		var tb: Rect2 = terrace["box"]
+	var TR: Dictionary = terrace
+	if not TR.is_empty():
+		var tb: Rect2 = TR["box"]
 		if x1 > tb.position.x and x0 < tb.end.x and z1 > tb.position.y and z0 < tb.end.y:
 			return true
 	for r_v: Variant in town_cuts:
@@ -415,8 +416,7 @@ func _carve_h_world(x: float, z: float, h: float, lv: int) -> float:
 		h = theo_fill_h(x, z, h)
 	if in_dam:
 		h = dam_h(x, z, h)
-	if not terrace.is_empty():
-		h = terrace_h(x, z, h)
+	h = terrace_h(x, z, h)
 	for Sc: Dictionary in scarps:
 		h = scarp_h(Sc, x, z, h)
 	for S: Dictionary in steps:
@@ -1723,52 +1723,263 @@ func add_laguna(id: String, level: float, box: Array, clip: Array = []) -> void:
 	_last_water = Vector2(INF, INF)
 
 
-## THEODIGA'S CREST TERRACE (the owner, 2026-12-08: A+; settlements/theodiga/world): Gate Square, the Warden's House and the
-## hostels on a level cut into the east abutment at the dam's crest, beside its east end. Cut only (minf): a floor at `y`
-## (the crest: the foot + the page's crest x DAM_S, set by xa_dam.gd from the dam's record) over u TH_TERRACE_U0..U1 (u east
-## of the axis, the page's +x, the town's side) and w TH_TERRACE_W0..W1, eased back into the ground over TH_TERRACE_EASE
-## past its edges (no sheer cut: under 3 m/m where it changed the ground, xanadu_dam_test). Its near edge reaches into the
-## canyon's wall past the dam's end (|u| 224), so the crest's east end opens onto it at grade.
-const TH_TERRACE_U0 := 205.0
-const TH_TERRACE_U1 := 450.0
-const TH_TERRACE_W0 := -60.0
-const TH_TERRACE_W1 := 120.0
-const TH_TERRACE_EASE := 400.0       # one ease all round (an ease that varied with the ground's height cut a point further out
-                                      # and left a nearer one: a 5 m/m step); the 1:20 abutment stands up to 440 m over the crest; 350 left 3.23 m/m on a 2.69 slope
+## THEODIGA'S SHELF, ITS SLOPE AND THE QUAY (scale-model edit 5.1e54; settlements/theodiga/PLAN-PROVINCE.md section 2a; the owner,
+## 2026-12-14: the town on the shelf by the dam, "approve as proposed", the slope "cap at 0.8"). The landform records
+## (settlements/theodiga/world/landforms.json, copied to TH_LF_PATH) in the DAM'S FRAME (u east across the span from the axis,
+## w downstream), their heights over the crest (the foot + the page's crest x DAM_S, set by xa_dam.gd from the dam's record) or
+## over Lake Theodiga, so the shelf follows the dam if it is rebuilt. Replaces the A+ crest terrace's hand-placed box (u 205-450,
+## w -60..120: xs01, 2026-12-14, records over a fourth constant). Kinds:
+##   bench    inside its outline the ground is set to its level (falling `fall` a metre of u from u0, to the gorge); cut_only only
+##            lowers it; face_slope holds the ground outside within that slope of the level (cut only, met by a smooth minimum)
+##   layback  inside its outline no slope is steeper than max_slope: from its lowest points up, the ground is cut (never filled)
+##            to a surface of that slope (a min-plus distance on a TH_LF_CELL grid, sampled once here: the ground the stamp gets,
+##            the benches in), up from its floor (floor_over crest or lake, floor_m: the ground under it, the fall to the lake and the
+##            gorge, neither starts the slope nor is cut), its cut eased out over TH_LF_EASE past the outline (one ease all round: an ease that varied with the
+##            ground cut a point further out than a nearer one, the old terrace's 5 m/m step)
+## The stamp stands where the terrace did in _carve_h_world (after the dam's cut and the basin's fill, before the lakes' bowls and
+## the rivers' beds: carve_rivers' channels are cut after it, and the quay is cut only, so it never fills a bed or the lake).
+## terrace_h is pure: the chunk workers call it (the records turned to the dam's frame once, here)
+const TH_LF_PATH := "res://data/theodiga/landforms.json"
+const TH_LF_CELL := 4.0              # (8 m missed the 4 m crease where the rim strip's flat meets the 1.15 hillside: 0.87 between its nodes)
+const TH_LF_EASE := 160.0
+const TH_LF_SMIN := 6.0              # the quay's face meets the ground by a smooth minimum over this (no crease)
 
 
 func set_theodiga_terrace(y: float) -> Dictionary:
+	# (terrace is only ever assigned whole, never written in place: the chunk workers read it through _carve_h while this runs,
+	# and a Dictionary written while another thread iterates it is not safe: xs01's review, 2026-12-14)
 	if dam.is_empty():
+		terrace = {}
+		return {}
+	if not FileAccess.file_exists(TH_LF_PATH):
+		push_warning("xa_region_ground: no Theodiga landforms at %s" % TH_LF_PATH)
+		terrace = {}
+		return {}
+	var J: Variant = JSON.parse_string(FileAccess.get_file_as_string(TH_LF_PATH))
+	if not (J is Dictionary):
+		push_warning("xa_region_ground: %s does not parse" % TH_LF_PATH)
+		terrace = {}
 		return {}
 	var c: Vector2 = dam["c"]
 	var n: Vector2 = dam["n"]
 	var d: Vector2 = dam["d"]
-	var bx := Rect2(c, Vector2.ZERO)
-	var corners: Array = []
-	for su: float in [TH_TERRACE_U0 - TH_TERRACE_EASE, TH_TERRACE_U1 + TH_TERRACE_EASE]:
-		for sw: float in [TH_TERRACE_W0 - TH_TERRACE_EASE, TH_TERRACE_W1 + TH_TERRACE_EASE]:
-			corners.append(c + n * su + d * sw)
-	bx = Rect2(corners[0], Vector2.ZERO)
+	var benches: Array = []
+	var lays: Array = []
+	var ubox := Rect2()
+	var first := true
+	for R_v: Variant in ((J as Dictionary).get("landforms", []) as Array):
+		var R: Dictionary = R_v
+		var poly := PackedVector2Array()
+		for p_v: Variant in (R["outline_uw"] as Array):
+			poly.append(Vector2(float(p_v[0]), float(p_v[1])))
+		var bb := Rect2(poly[0], Vector2.ZERO)
+		for p: Vector2 in poly:
+			bb = bb.expand(p)
+		var kind := str(R["kind"])
+		if kind == "bench":
+			var base := y if str(R.get("over", "crest")) == "crest" else THEO_LEVEL
+			var face := float(R.get("face_slope", 0.0))
+			var reach := 0.0
+			if face > 0.0:
+				reach = 900.0 / face        # a face up to 900 m (the abutment's height) runs out within this
+			benches.append({"id": str(R["id"]), "poly": poly, "bb": bb, "ebb": bb.grow(reach), "level": base + float(R.get("level_m", 0.0)),
+				"fall": float(R.get("fall", 0.0)), "u0": float(R.get("u0", bb.position.x)), "cut_only": bool(R.get("cut_only", false)),
+				"face": face})
+			bb = bb.grow(reach)
+		elif kind == "layback":
+			var floor_y := -INF
+			if R.has("floor_over"):
+				floor_y = (y if str(R["floor_over"]) == "crest" else THEO_LEVEL) + float(R.get("floor_m", 0.0))
+			lays.append({"id": str(R["id"]), "poly": poly, "bb": bb, "slope": float(R["max_slope"]), "floor": floor_y})
+			bb = bb.grow(TH_LF_EASE)
+		else:
+			push_warning("xa_region_ground: Theodiga landform %s: no kind %s" % [str(R.get("id")), kind])
+			continue
+		ubox = bb if first else ubox.merge(bb)
+		first = false
+	if first:
+		terrace = {}
+		return {}
+	var corners: Array = [ubox.position, Vector2(ubox.end.x, ubox.position.y), ubox.end, Vector2(ubox.position.x, ubox.end.y)]
+	var bx := Rect2(c + n * (corners[0] as Vector2).x + d * (corners[0] as Vector2).y, Vector2.ZERO)
 	for q: Vector2 in corners:
-		bx = bx.expand(q)
-	terrace = {"y": y, "box": bx, "c": c, "n": n, "d": d}   # the dam's frame kept: the terrace stands without `dam`
+		bx = bx.expand(c + n * q.x + d * q.y)
+	# the benches first, alone: the layback's ground is sampled with them in (its lowest points the shelf's level)
+	terrace = {"y": y, "box": bx, "ubox": ubox, "c": c, "n": n, "d": d, "benches": benches, "lays": [], "ms": 0}
+	_invalidate_box_all(bx.position.x, bx.position.y, bx.end.x, bx.end.y)
+	var t0 := Time.get_ticks_msec()
+	var built: Array = []
+	for L: Dictionary in lays:
+		built.append(_th_layback(L))
+	# the whole record, the laybacks in, assigned at once
+	terrace = {"y": y, "box": bx, "ubox": ubox, "c": c, "n": n, "d": d, "benches": benches, "lays": built,
+		"ms": Time.get_ticks_msec() - t0}
 	_invalidate_box_all(bx.position.x, bx.position.y, bx.end.x, bx.end.y)
 	return terrace
 
 
-## the ground at (x, z) given h (pure: the chunk workers call it): the terrace's floor, eased out past its edges; cut only
+## the signed distance from q to a polygon (negative inside)
+static func _poly_sd(poly: PackedVector2Array, q: Vector2) -> float:
+	var best := INF
+	var inside := false
+	var m := poly.size()
+	for i in range(m):
+		var a := poly[i]
+		var b := poly[(i + 1) % m]
+		var ab := b - a
+		var t := clampf((q - a).dot(ab) / maxf(ab.length_squared(), 1e-9), 0.0, 1.0)
+		best = minf(best, q.distance_to(a + ab * t))
+		if (a.y > q.y) != (b.y > q.y) and q.x < a.x + (q.y - a.y) / (b.y - a.y) * ab.x:
+			inside = not inside
+	return -best if inside else best
+
+
+## a layback's cut on its grid (dam frame): the ground sampled (the benches in, the layback not yet), the cap a min-plus distance
+## from the points inside its outline at or over its floor, at its slope (two sweeps each way, sixteen neighbours), the cut the
+## ground over the cap (ground under the floor is never cut: the cap stands over the floor there),
+## eased out past the outline over TH_LF_EASE. {bb, o, nx, nz, D, cut_m3, deepest}
+func _th_layback(L: Dictionary) -> Dictionary:
+	var bb: Rect2 = (L["bb"] as Rect2).grow(TH_LF_EASE)
+	var poly: PackedVector2Array = L["poly"]
+	var floor_y: float = float(L.get("floor", -INF))
+	var cs := TH_LF_CELL
+	var nx := int(ceil(bb.size.x / cs)) + 1
+	var nz := int(ceil(bb.size.y / cs)) + 1
+	var c: Vector2 = terrace["c"]
+	var n: Vector2 = terrace["n"]
+	var d: Vector2 = terrace["d"]
+	var G := PackedFloat32Array()
+	var SD := PackedFloat32Array()
+	var C := PackedFloat32Array()
+	G.resize(nx * nz)
+	SD.resize(nx * nz)
+	C.resize(nx * nz)
+	for j in range(nz):
+		for i in range(nx):
+			var q := bb.position + Vector2(i * cs, j * cs)
+			var k := j * nx + i
+			var sd := _poly_sd(poly, q)
+			SD[k] = sd
+			var p := c + n * q.x + d * q.y
+			var g := height_at(p.x, p.y)
+			G[k] = g
+			# the slope starts only from ground at or over its floor: the fall under it (to the lake, the gorge) is not laid back
+			C[k] = g if sd <= 0.0 and is_finite(g) and g >= floor_y else INF
+	# a little under the slope: the sixteen-neighbour distance (the knight's moves in) runs up to 1.3% long off its directions
+	var s := float(L["slope"]) * 0.97
+	var offs: Array = [Vector2i(-1, 0), Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1), Vector2i(-2, -1), Vector2i(-1, -2),
+		Vector2i(1, -2), Vector2i(2, -1)]
+	var cost: Array = []
+	for o: Vector2i in offs:
+		cost.append(s * cs * Vector2(o).length())
+	for _r in range(2):
+		for back in [false, true]:
+			var sg := -1 if back else 1
+			for jj in range(nz):
+				var j: int = nz - 1 - jj if back else jj
+				for ii in range(nx):
+					var i: int = nx - 1 - ii if back else ii
+					var k := j * nx + i
+					var v := C[k]
+					for t in range(offs.size()):
+						var oi: int = (offs[t] as Vector2i).x * sg
+						var oj: int = (offs[t] as Vector2i).y * sg
+						var i2 := i + oi
+						var j2 := j + oj
+						if i2 >= 0 and i2 < nx and j2 >= 0 and j2 < nz:
+							v = minf(v, C[j2 * nx + i2] + float(cost[t]))
+					C[k] = v
+	# kept as the cap itself and its weight (1 inside, easing to 0 over TH_LF_EASE past the outline), applied as a cap on the ground
+	# the stamp is given: a cut (the ground sampled less the cap) subtracted before Lake Theodiga's bowl, which is cut after the
+	# stamp and shaves its shore at 2.5, left the bowl's 2.5 on the slope over the floor; a cap is the same in any order
+	var CAP := PackedFloat32Array()
+	var W := PackedFloat32Array()
+	CAP.resize(nx * nz)
+	W.resize(nx * nz)
+	var vol := 0.0
+	var deepest := 0.0
+	for k in range(nx * nz):
+		var wk := 1.0 - smoothstep(0.0, TH_LF_EASE, maxf(SD[k], 0.0))
+		CAP[k] = C[k] if is_finite(C[k]) else 1e6
+		W[k] = wk
+		if is_finite(G[k]) and is_finite(C[k]) and G[k] > C[k]:
+			var cut := (G[k] - C[k]) * wk
+			vol += cut * cs * cs
+			deepest = maxf(deepest, cut)
+	return {"id": L["id"], "poly": poly, "slope": L["slope"], "floor": floor_y, "bb": bb, "nx": nx, "nz": nz, "CAP": CAP, "W": W,
+		"cut_m3": vol, "deepest": deepest}
+
+
+## a bench's ground at q (dam frame) given h
+static func _th_bench(B: Dictionary, q: Vector2, h: float) -> float:
+	if not (B["ebb"] as Rect2).has_point(q):
+		return h
+	var lvl: float = float(B["level"]) + float(B["fall"]) * (q.x - float(B["u0"]))
+	var sd := _poly_sd(B["poly"], q)
+	if sd <= 0.0:
+		return minf(h, lvl) if bool(B["cut_only"]) else lvl
+	var face: float = B["face"]
+	if face <= 0.0:
+		return h
+	# the face: the ground held within `face` of the level, cut only, met by a smooth minimum
+	var f := lvl + sd * face
+	var k := TH_LF_SMIN
+	var hh := clampf(0.5 + 0.5 * (h - f) / k, 0.0, 1.0)
+	return minf(h, lerpf(h, f, hh) - k * hh * (1.0 - hh))
+
+
+## a layback on the ground h at q (dam frame): its cap and weight on its grid, bilinear; h cut to the cap, eased by the weight
+static func _th_lay(Lb: Dictionary, q: Vector2, h: float) -> float:
+	var bb: Rect2 = Lb["bb"]
+	if not bb.has_point(q):
+		return h
+	var nx: int = Lb["nx"]
+	var nz: int = Lb["nz"]
+	var CAP: PackedFloat32Array = Lb["CAP"]
+	var W: PackedFloat32Array = Lb["W"]
+	var fx := (q.x - bb.position.x) / TH_LF_CELL
+	var fz := (q.y - bb.position.y) / TH_LF_CELL
+	var i := clampi(floori(fx), 0, nx - 2)
+	var j := clampi(floori(fz), 0, nz - 2)
+	var tx := clampf(fx - i, 0.0, 1.0)
+	var tz := clampf(fz - j, 0.0, 1.0)
+	var k := j * nx + i
+	var cap := lerpf(lerpf(CAP[k], CAP[k + 1], tx), lerpf(CAP[k + nx], CAP[k + nx + 1], tx), tz)
+	if h <= cap:
+		return h
+	var w := lerpf(lerpf(W[k], W[k + 1], tx), lerpf(W[k + nx], W[k + nx + 1], tx), tz)
+	return h - (h - cap) * w
+
+
+## the ground at (x, z) given h (pure: the chunk workers call it): the laybacks' caps, then the benches
 func terrace_h(x: float, z: float, h: float) -> float:
-	if not (terrace["box"] as Rect2).has_point(Vector2(x, z)):
+	# one read of the record (set_theodiga_terrace swaps it whole while the workers run: one call sees one record)
+	var T: Dictionary = terrace
+	if T.is_empty() or not (T["box"] as Rect2).has_point(Vector2(x, z)):
 		return h
-	var p := Vector2(x, z) - (terrace["c"] as Vector2)
-	var q := Vector2(p.dot(terrace["n"]), p.dot(terrace["d"]))
-	var du := maxf(maxf(TH_TERRACE_U0 - q.x, q.x - TH_TERRACE_U1), 0.0)
-	var dw := maxf(maxf(TH_TERRACE_W0 - q.y, q.y - TH_TERRACE_W1), 0.0)
-	var dist := Vector2(du, dw).length()
-	var y: float = terrace["y"]
-	if dist >= TH_TERRACE_EASE:
+	var p := Vector2(x, z) - (T["c"] as Vector2)
+	var q := Vector2(p.dot(T["n"]), p.dot(T["d"]))
+	if not (T["ubox"] as Rect2).has_point(q):
 		return h
-	return minf(h, lerpf(y, maxf(h, y), smoothstep(0.0, TH_TERRACE_EASE, dist)))
+	for Lb: Dictionary in (T["lays"] as Array):
+		h = _th_lay(Lb, q, h)
+	for B: Dictionary in (T["benches"] as Array):
+		h = _th_bench(B, q, h)
+	return h
+
+
+## Theodiga's landforms at a scene point: [id of the record whose outline holds it, its level or NAN], or ["", NAN] (the tests)
+func theodiga_landform_at(x: float, z: float) -> Array:
+	if terrace.is_empty():
+		return ["", NAN]
+	var q := dam_uw(x, z) if not dam.is_empty() else Vector2.ZERO
+	for B: Dictionary in (terrace["benches"] as Array):
+		if _poly_sd(B["poly"], q) <= 0.0:
+			return [B["id"], float(B["level"]) + float(B["fall"]) * (q.x - float(B["u0"]))]
+	for Lb: Dictionary in (terrace["lays"] as Array):
+		if _poly_sd(Lb["poly"], q) <= 0.0:
+			return [Lb["id"], NAN]
+	return ["", NAN]
 
 
 ## (u, w) of a scene point in the dam's frame

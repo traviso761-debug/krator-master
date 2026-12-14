@@ -288,8 +288,26 @@ as the stations are (d17d656af).
 
   The estate's records (V4) and the tune (V2) are re-scaled to match.
 - **The bench village is agreed.**
-- The ground (question 1) and the flora's early start (question 6) were not ruled on. The ground goes ahead as proposed in
-  section 2a, through the edit queue, where the owner sees it before the re-bake.
+- **The ground (question 1): approved as proposed**, relayed by the coordinator. But section 2a's slope figures misread the
+  ground: the hill behind the shelf stands at +500 to +640, not +300 to +420, so laying it back to 0.45 would cut about 77 Mm³,
+  up to 240 m deep. On the corrected figures the owner chose **"cap at 0.8"** (about 39°): only the bands steeper than 0.8
+  (1.0-1.5 between x 560 and 800) are laid back, cut only, about 8.5 Mm³ and 106 m at the deepest; the houses take the rest of
+  the drop in Atitlan-style undercrofts. The shelf is about 0.24 km² (x 292-552, its west edge on the canyon's rim), not 0.45.
+  The records are `settlements/theodiga/world/landforms.json` (edit 5.1e54, `tools/scale-model/edit_554_theodiga_shelf.py`
+  for the queue), stamped in Godot by `xa_region_ground.gd` in place of the old `TH_TERRACE_*` box (xs01's choice (a)).
+- **The ground, measured again (2026-12-14).** The 8.5 Mm³ above was measured on the town-ground bake, which held the old
+  crest terrace's cut. On the drawn ground with no records the hillside rises from the canyon's rim at about 0.75 (+45 m over
+  the crest at x 320, +200 m by x 500), so a level 0.24 km² at the crest's level dug into it: about 61 Mm³ in all and 291 m at
+  the deepest, and the dam test's walls check failed where it filled the rim's dip. Asked through the coordinator, **the owner
+  chose (b): "shrink the shelf"**: the rim strip, the quay kept, the town terraced up the natural slope in Atitlan-style
+  undercrofts with the 0.8 cap as a backstop.
+- **The shelf as built (option b).** Measured on the bare drawn ground, the rim's flat is a strip 26-30 m over the crest, about
+  40-60 m wide, running from x 265-300 at w 40 (just downstream of the dam's east end) to x 355-410 at w 480. The shelf is that
+  strip, set at **+28 over the crest** (the flat's own level, so it costs a few metres of cut and fill, not a bench dug down to
+  the crest: that would cut 28 m across all of it), rising 1.5% away from the gorge. The terraces' layback covers the slope east
+  of it (x 265-700, w 20-560), floored at the shelf's level: it cuts about 2.6 Mm³, 31 m at the deepest, mostly the toe of the
+  hillside where it meets the flat at about 1.15. The town climbs that slope; P3 moves it from the old bench onto the strip and
+  the terraces above. The quay is unchanged. The dam test (53 checks) and the shelf test (10) pass on these records.
 
 ## 9. Questions for the owner (answered: 9a)
 1. **The ground:** widen the shelf to about 0.45 km² and lay the slope above back to about 0.45 for the terrace rows, as one
