@@ -97,7 +97,7 @@ function tsYard(H){const L=H.lot,F=H.frame,c=H.style.chirality,y=H.slots.yard,x=
  if(y==='waxPot')tsWaxPot(x,0,z);else if(y==='waterSkins')tsSkins(x,0,z);else if(y==='beastHitch')tsHitch(x,0,z,1.6);else if(y==='plateRack')tsPlateRack(x,0,z-.3);}
 
 function tsDraw(H){const F=H.frame,sh=H.state==='shattered',svixOn=typeof SVIX!=='undefined'&&SVIX&&SVIX.on;
- tsNoCut(()=>box('sand',0,-.02,0,H.lot.w,.02,H.lot.d,P('sand')));
+ /* no lot pad: the trodden sand is the ground's own (a pad read as a darker square on the textured ground) */
  if(F.kind==='dugout'||F.kind==='ribtent')tsVaulted(H,sh);else tsBoxy(H,sh);
  tsFront(H,sh);
  if(!sh)tsFloor(H);

@@ -1,7 +1,8 @@
 # kits/tin-skulls: known issues
 
-- **Vertex colours only.** No `materials.json` or `tex/` yet: the hull composite, Stalker plate, machine-wax, yardang silt
-  and loess want library sets (`core/materials/PROMPTS-NEEDED.md` has no rows for them yet).
+- **Textures are library stand-ins in two places** (`materials.json`, 2026-12-14): Stalker plate draws as
+  `metal.enamel.scoured` and the yardang rock as `rock.sandstone.varnish` (palette-tinted down). No set is a Stalker's
+  own plate; `core/materials/PROMPTS-NEEDED.md` has the row.
 - **The wreck's skin is faceted**: eight panels round the half and a band a storey, with tears by hash; no flutes or crush
   as `87-launch.js` draws the standing vehicle.
 - **The hall above the bays is empty volume.** `tools/asbuilt` counts it as unclaimed (not gated): the bay rooms are 3.2 m

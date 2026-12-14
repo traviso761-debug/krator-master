@@ -23,7 +23,7 @@ function tsSegment(){const S=TSFIX.SEG,L=S.L,R=v=>S.rBack+(S.rFront-S.rBack)*v,h
  const zs=S.slabs.map(s=>s.z).sort((a,b)=>a-b),edges=[-L/2].concat(zs.filter(z=>z>-L/2+1&&z<L/2-1)).concat([L/2]);
  for(let i=0;i<edges.length-1;i++)for(let k=0;k<8;k++){const za=edges[i],zb=edges[i+1],mid=Math.abs(k-3.5)<2,tear=KRAND.unit(KRAND.hash(seed,i,k));
   if(mid&&tear<(i>edges.length-6?.34:.12))continue;
-  tsHalfSkin('hull',P(k%3?'hull':'hullEtched'),P('liner'),v=>rz(za+(zb-za)*v),za,zb,k*PI/8,(k+1)*PI/8,3,1);}
+  tsHalfSkin('hull',P(k%3?'hull':'hullEtched'),P('liner'),v=>rz(za+(zb-za)*v),za,zb,k*PI/8,(k+1)*PI/8,6,4);}
  /* the stringers, inside the skin */
  for(let k=1;k<8;k++){const a=k*PI/8;beam('alloy',[Math.cos(a)*(S.rBack-.9),Math.sin(a)*(S.rBack-.9),-L/2+.5],[Math.cos(a)*(S.rFront-.9),Math.sin(a)*(S.rFront-.9),L/2-.5],.9,P('alloy'),false);}
  /* the storey slabs on edge; the deepest broken; each cut through at its foot by the arch on the gangway, a plate infill and a hatch */

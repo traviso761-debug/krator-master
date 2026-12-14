@@ -50,10 +50,15 @@ function tsStencil(x,y,z,yaw,serial,red){W(x,y,z,yaw,()=>{box('plain',0,0,.01,.6
  const s=String(serial||'0000-A');for(let i=0;i<5;i++){const c=s.charCodeAt(i===4?5:i)||48;
   box('plain',-.24+i*.12,.04,.017,.07,.03,.004,P(red&&i===4?'red':'black'));if(c%2)box('plain',-.24+i*.12,.085,.017,.02,.06,.004,P('black'));
   box('plain',-.24+i*.12,.14,.017,.07,.03,.004,P('black'));if(c%3)box('plain',-.27+i*.12,.085,.017,.02,.06,.004,P('black'));}});}
-/* Stalker plates riveted over a face w x h (overlapping curved scales, waxed or not), standing at z facing +z */
-function tsPlates(x,y,z,yaw,w,h,waxed){W(x,y,z,yaw,()=>{const nx=Math.max(1,Math.round(w/.7)),ny=Math.max(1,Math.round(h/.6));
- for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const px=-w/2+(i+.5)*w/nx+(j%2?.12:0),py=(j+.5)*h/ny;if(Math.abs(px)>w/2)continue;
-  ellip('plate',px,py,.04+(j%2)*.015,w/nx*.6,h/ny*.62,.05,P(waxed?'plateWax':'plate'),0,7);sph('iron',px,py+h/ny*.36,.09,.02,P('iron'),1,4);}});}
+/* Stalker plates riveted over a face w x h (overlapping scales of plate like shingles, waxed or not), standing at z facing +z */
+function tsPlates(x,y,z,yaw,w,h,waxed){W(x,y,z,yaw,()=>{const nx=Math.max(1,Math.round(w/.42)),ny=Math.max(1,Math.round(h/.34)),cw=w/nx,ch=h/ny;
+ /* a backing sheet, then the scales row on row from the top down, each row lapping the one below, every scale tipped out at
+    its foot and riveted at its head; a scale in five is an odd one (a waxed one on a bare wall, a scuffed one on a waxed) */
+ box('plate',0,0,0,w,h,.02,P('hullEtched'));
+ for(let j=ny-1;j>=0;j--)for(let i=0;i<nx;i++){const px=-w/2+(i+.5)*cw+(j%2?cw*.5:0),py=(j+.42)*ch;if(px>w/2-cw*.3)continue;
+  const odd=KRAND.hash(9569,i,j)%5===0,col=P((waxed!==odd)?'plateWax':'plate');
+  WX(px,py,.03+(j%2)*.014,0,-.12,(KRAND.unit(KRAND.hash(9569,i,j,1))-.5)*.12,()=>box('plate',0,-ch*.55,0,cw*.98,ch*1.18,.018,col));
+  sph('iron',px,py+ch*.48,.06,.018,P('iron'),1,4);}});}
 /* a plated helmet (the Stalker-mimic's tin skull) */
 function tsHelm(x,y,z){sph('plate',x,y,z,.16,P('plate'),1.1,8);box('plain',x,y-.02,z+.14,.18,.04,.02,P('black'));sph('plain',x,y+.02,z+.15,.03,P('cyan'),1,5);}
 function tsHelmRow(x,y,z,yaw,n){W(x,y,z,yaw,()=>{box('pole',0,1.5,0,n*.38+.2,.06,.06,P('pole'));for(let i=0;i<n;i++){const px=-n*.19+.19+i*.38;cyl('pole',px,1.5,.06,.02,.1,P('pole'),4);tsHelm(px,1.72,.1);}});}

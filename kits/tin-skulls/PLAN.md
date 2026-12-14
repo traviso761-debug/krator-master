@@ -15,7 +15,7 @@ The page: `python3 tools/build.py kits/tin-skulls` writes `dist/tin-skulls.html`
 
 | Fragment | Tag | What |
 |---|---|---|
-| `26k-kit.js`, `39j-ts-ix.js`, `53z-ts-vocab.js` | data | the kit, its palette (vertex colours), the furniture chain `scrap, post-apoc, nomad, generic`, the tag vocabulary |
+| `26k-kit.js`, `39j-ts-ix.js`, `53z-ts-vocab.js` | data | the kit, its palette (tinting the library sets, `materials.json` -> `tex/`), the furniture chain `scrap, post-apoc, nomad, generic`, the tag vocabulary |
 | `40-ts-kit.js` | draw | the toolkit: walls with door gaps, vaults and gables, slabs in any plane, leaves, covers, stencils, plates, drifts |
 | `88p-ts-mod-record.js` | G data | `TSMOD`, the shanties on core/modhouse |
 | `88q-ts-fixed-record.js` | G data | `TSFIX`: the Launch's numbers, the trail, the site, the HQ segment and its bays, the band's pieces, `hq()` |
@@ -40,7 +40,7 @@ Where it differs from the plan:
   `tinskull` tent dress was not made (the sub-camps draw TSMOD shanties).
 - **Not done:** T6 (the Godot capture: `tools/modhouse/kit_capture.js` is on PR 34's branch, not on main); the scope docs'
   "near Stair" (`core/region/BANDITS-PIRATES-BOUNTIES-SCOPE.md`, `openworld/catch-bowl/PLAN-RAIDS.md`) not yet corrected;
-  the oasis is not yet a record on the scale model; textures (vertex colours only, `KNOWN_ISSUES.md`).
+  the oasis is not yet a record on the scale model; textures are in (31 library families, 2026-12-14; two stand-ins, `KNOWN_ISSUES.md`).
 
 ## 0a. The crash and the wreckage field (TSCRASH, 88u; the owner, 2026-12-14)
 

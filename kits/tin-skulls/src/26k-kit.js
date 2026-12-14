@@ -6,12 +6,12 @@
 // The engine is core/engine, read in place; the shanties are records on core/modhouse (88p, TSMOD) drawn by 88r; the wreck and
 // the band's fixed pieces are TSFIX (88q), drawn by 88s.
 //   KIT          ids, names, the ground and fog colours
-//   SV_LIB       MAT key -> pack family (none packed yet: the kit draws on vertex colours, KNOWN_ISSUES.md)
+//   SV_LIB       MAT key -> pack family (materials.json -> tex/: the library sets, tinted by the palette; ?mat=proc draws flat)
 //   SVPAL, P(k)  the palette (sRGB hex; P picks one and jitters it)
 //   TSK          the kit's registry (88r and 88s fill it): what each drawn piece reports, for verify.py
 const KIT={id:'tin-skulls',title:'Tin-Skulls Kit',pack:'tin-skulls',culture:'tinskull',faction:'Tin-Skulls',band:'the Catch and the SE basin',
  frag:'kits/tin-skulls',ground:0xb8a07a,groundProc:0xae9670,fog:0xd8cbb0,furnDetail:.6};
-/* the families a pack will fill: the Ancients' white hull composite and its bright alloy, Stalker plate, machine-wax gloss,
+/* the library families (materials.json): the Ancients' white hull composite and its bright alloy, Stalker plate, machine-wax gloss,
    yardang silt block and loess, tamarisk and poplar poles, hide, felt, reed mat, sand */
 const SV_LIB={hull:'hull',alloy:'alloy',plate:'plate',wax:'wax',silt:'silt',loess:'loess',pole:'pole',wood:'wood',hide:'hide',felt:'felt',
  matS:'mat',rope:'rope',sand:'sand',rock:'rock',iron:'iron',glass:'glass',earth:'earth',reed:'reed'};
