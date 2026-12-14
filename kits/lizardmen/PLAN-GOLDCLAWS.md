@@ -3,7 +3,7 @@
 Travis, 2026-12-14: *"a different sort of bandit - a guerilla Lizardman detachment that preys on the gold trains of Xanadu.
 this group is sponsored by the Lizardmen and if destroyed, they will attempt to reform it within a month's time."*
 
-**Status: F0-F4 built (2026-12-14, Travis: "commence build"); F5 (Godot) and F6 (LORE.md) owed.** Travis, 2026-12-14: the
+**Status: F0-F4 and F6 built (2026-12-14, Travis: "commence build", "work on open issues"); F5's Godot packs owed.** Travis, 2026-12-14: the
 Goldclaws, led by the Recurrent Interdictor; "agree with defaults otherwise" (section 9). The steps are section 8 (F0-F6).
 
 ## 0. As built
@@ -22,8 +22,8 @@ so the contract's stage bands do not size it. The sub-camp row is `56-camp-goldc
 (the steepest 2 km cells 3-9 km off the road's lower half): `west-bench` 933,1622 (-697 m) across the road, and
 `lower-gorge` 952,1616 (-1,207 m) near Gihon. The bullion escort's strength (60 a train) is a guess.
 The sim strikes a train only past half way down (below sea level); a break from outside (the player, an army) is
-`H.detachBreak(id, day, cause, by)` or a scheduled `strikes` entry. F6 done (LORE.md 6.20). Owed: F5 Godot (the kit's capture pack),
-and the HQ drawn on its ground in a page (nothing lays `KCAMP.goldclaws.hq` out yet).
+`H.detachBreak(id, day, cause, by)` or a scheduled `strikes` entry. F6 done (LORE.md 6.20). The whole HQ is `lf-hq` on the kit page, laid from `KCAMP.goldclaws.hq` (the kit page alone reads core/camp 10, 20, 52, 54, outlaws/56: `build.py` `CAMP_FILES`); 52 widens an open yard's ring until no two slots touch, so the yard is wide (about 240 m: the coil is 80 m by 62 m). F5's repo side: `kits/kits-manifest.json` and its Godot copy list the 12 new pieces, the sealed bundle smokes clean; the `.glb` packs are gitignored and built on the owner's machine. The six Lizardman town pages that read the kit's src were rebuilt and verified (only the fauna checks fail here: kits/fauna is an LFS pointer in the cloud). Owed:
+the `.glb` packs, and the HQ on 1:1 ground (the Gihon road's region is not cut yet), with a ravine-shaped layout once it is.
 The proposal doc for review: https://claude.ai/artifact/XsTt1q2zg26oyTsSEYpHXV. Every fact below marked *proposed* was this
 plan's invention (all agreed with the defaults); the rest is quoted from the files named.
 
