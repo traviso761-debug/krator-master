@@ -108,3 +108,16 @@ The `na` rows (sea trades on a landlocked build, trades the lore does not hold) 
 - **Entrepôt buffers & midnight `blockedReport`:** In `core/region/data/jj-tune.js` (`27` settlements coupling `JJ1`–`JJ4` with `FC_TUNE` `FC1`–`FC4`, `Dilihan`, `Serai`, `Silkhead`, `Korona/Shell`, `Palewharf`, and `Whitelake`), keep `sr.serai`'s opening buffers below `want * expect` (`8–12` days) so `jj.jimjam -> sr.serai` and `sr.serai -> sh.silkhead` (`lbl=54`) transship continuously; test workshop input stalls with `blk && blk.reason === 'missing'` (since midnight `00:00` reports `'no workers'` while crews sleep).
 - **Cutaway floors, shaders & `[G data]` numeric defaults:** Rotated landmark interiors (`90-jj-interiors.js`) must use `KWALK.poly` / `KWALK.strip` (never axis-aligned `KWALK.floor`), custom stage detail sampling (`45-jj-stage.js`) must wrap `texture2D` in `mapTexelToLinear` (`RAWTEX`), and `[G data]` simulation/interior files must use `x == null ? d : x` rather than `||` (`ORNUM`).
 
+## The modular houses (JJMOD; `dist/jimjam-modular.html`, PLAN-MODULAR-HOUSES.md)
+
+- [ ] **No GPU-lane verify yet**: `verify.py --assert --interiors` and the as-built pass on SwiftShader in the cloud.
+- [ ] **The Vernacular plans a hollow house twice under two ids** (69e `vnIxStructure` under `local.`, 95i under
+  `iziz.<def>.<job>.`); the interiors planner seeds its stream from the id, so where the stream picks the stair the drawn and
+  the furnished plans differ (furniture in a stairwell the drawing lacks). The modular drawer works round it (88r makes the drawn
+  plan under 95i's prefix); the shared files are untouched because they reach every Vernacular page. Fix it there (69e taking
+  95i's prefix) at the next all-builds rebuild.
+- [ ] **No core/city infill yet**: the city page's ward blocks still take the fixed houses; JJMOD as an infill class is J4's
+  second half (`PLAN.md` 4.1).
+- [ ] **Roof terraces are dressed, not furnished**: charpoys, washing lines, pots and pavilions are the drawer's props, not
+  rooms of the interior item.
+- [ ] The furnishing chain is `jimjam`, `talia`, `iziz`, `generic` (the catalog has no `order` file; no `scrap`, by the lore).
