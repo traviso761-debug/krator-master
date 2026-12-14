@@ -501,7 +501,7 @@ func _step_shoves(dt: float) -> void:
 		var s: Dictionary = _shoves[i]
 		var f := s["brain"] as KCombatBrain
 		var v: Vector3 = s["vel"]
-		if not is_instance_valid(f) or f.actor_3d == null or bool(f.actor_3d.get("slaved")) or v.length() < 0.15:
+		if not is_instance_valid(f) or f.actor_3d == null or f.actor_3d.get("slaved") == true or v.length() < 0.15:
 			_shoves.remove_at(i)
 			continue
 		f.actor_3d.position += v * dt
@@ -565,7 +565,7 @@ func _step_exchange(ex: Dictionary, dt: float) -> void:
 
 
 func _glide_spacing(atk: KCombatBrain, def: KCombatBrain, want_dist: float, tau: float, dt: float) -> void:
-	if atk.actor_3d == null or def.actor_3d == null or bool(atk.actor_3d.get("slaved")):
+	if atk.actor_3d == null or def.actor_3d == null or atk.actor_3d.get("slaved") == true:
 		return
 	var use_global := atk.actor_3d.is_inside_tree() and def.actor_3d.is_inside_tree()
 	var pa := atk.actor_3d.global_position if use_global else atk.actor_3d.position
