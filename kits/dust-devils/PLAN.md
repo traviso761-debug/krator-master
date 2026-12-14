@@ -3,7 +3,7 @@
 **Status: a plan, nothing built.** Travis, 2026-12-14: "scope a group of dasri bandits in the desert between Verge and
 Eidolon, leaning into the Apache side of their cultural milieu", and "these new bandits would tie into the bandit raid
 mission in esper". The proposal doc, with the lore and 21 open questions, is
-https://claude.ai/artifact/ShsMEY349h7uXFwkhgxNSv . Everything below is *proposed* until Travis answers it there. The
+https://claude.ai/artifact/ShsMEY349h7uXFwkhgxNSv . Travis answered "good" on 2026-12-14, so every default in the doc is taken; nothing is built until he says go. The
 faction's row is `BF-12` in `core/region/BANDITS-PIRATES-BOUNTIES-SCOPE.md` section 2, marked proposed. It rests on the
 Bowl / Free Dasri split, planned in `lore/PLAN-DASRI-SPLIT.md`.
 

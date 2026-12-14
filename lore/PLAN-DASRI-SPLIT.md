@@ -1,6 +1,6 @@
 # The Dasri split: Bowl Dasri and Free Dasri (plan, 2026-12-14)
 
-**Status: a plan, nothing changed.** Travis, 2026-12-14: "the Bowl Dasri keep their Arab influence while the northern
+**Status: a plan, nothing changed. Travis answered "good" on 2026-12-14: every default in the proposal doc is taken.** Travis, 2026-12-14: "the Bowl Dasri keep their Arab influence while the northern
 desert Dasri take a bit more Apache influence including linguistically. the northern dasri are less urban and consider
 the bowl dasri soft by comparison". The proposal doc (Part 1, and its open questions 1-8 and 20) is
 https://claude.ai/artifact/ShsMEY349h7uXFwkhgxNSv . The first faction on the Free side is BF-12, the Dust-Devils
@@ -40,3 +40,25 @@ no article; a given name and a deed-name (-í on a nickname); placed by the moth
   the Godot wardrobe manifests; the sacred-dancer tier renamed to an invented rite.
 - **Not planned:** respelling the map's Nomad Country names (rivers, SITES.json, the proposals). They stay as the Train
   of Jabal's factors wrote them; docs give the Free form beside.
+
+## 4. The desert villages (Travis, 2026-12-14: "let's also flesh out some of the scoped desert villages")
+
+The unnamed pins of `openworld/TRADE-SCOPE.md` section 13 (Esper, W7, is built). People from
+`core/simulation/PROPOSAL-JABAL-EAST-NOMADS.md` section 4.3; ground from the 2 km model. Names proposed (doc Part 3,
+questions 22-25); the Train's Arabic-shaped names stay on the map beside them.
+
+| Pin | Name | People | Ground | Lives on | Built from |
+|---|---|---|---|---|---|
+| W1 1270,745 | Starfall (Free *Staarfawł*; map *Qaṣr al-Kawkab*) | 450 Free | 204 m, 564 mm, East Abyss rim | saltpeter, horses, the cliff trail to the Tabisti; meteoric iron at the wadi head | new `dasri_free` row, focus `saltpeter` |
+| W2 1190,671 | Horsewell (Free *Hurswał*; map *Bi'r al-Ṣafā*) | 450 Free | 502 m, 596 mm, cuesta spring line | the steppe horses; neutral ground, no raid within a day's ride | `dasri_free`, `ranch` |
+| W3 1243,844 | Saltcross (Free *Sawłtk'raas*; map *Bi'r al-Malāḥa*) | 480 Free | 582 m, 486 mm, near the 48 km² playa | the salt trains' winter base for the Chakipunku fair | `dasri_free`, `salt` |
+| W4 1184,935 | Riceford (Izani *Rraisforda*) | 950 Izani-Dasri | 324 m, 407 mm, Rrivar Blaca | irrigated rice, the Izani wagon post; raided from the Blaca crossing | `dasri` houses round an Izani post (`iziz_desert_oasis`) + paddies |
+| W5 1172,1042 | Windrock (Dasri *Windruq*) | 450 Bowl Dasri | 465 m, 423 mm, Winda Riba | camels, goats, dates; pays the Dust-Devils and fences their plunder | `dasri`, `ranch`, walled |
+| W6 1240,960 | Wagonhold (Izani *Guagonolda*) | 1,100 Izani-Dasri | 180 m, 423 mm, Bruk Loña | the last wagon stage before Upper Verge; escorts form here | `dasri` + Izani road town (toll gate, two serais) |
+| W8 1172,974 | Mulberry (Izani *Malberi*) | 1,800 Izani-Dasri | 1,044 m, 1,019 mm, wet upland | rice, emmer, flax, silk, woad; the garrisons' granary and the horse fair | `dasri` + Izani granary and stud; silk shed and mulberry grove needed |
+
+Steps (after S2 and the Dust-Devils' DD0-DD4): **V0** the `KHAMLET.CULTURES.dasri_free` row in `core/hamlet/ext/29`
+with its test (wickiups, black tents, corrals, `ds_vil` store-houses; foci `ranch`, `salt`, `saltpeter`); **V1** the three
+Free villages as rows with their sites; **V2** the four highway villages as Izani-Dasri rows (new pieces: paddies, silk
+shed, mulberry grove, stud); **V3** names on the model (`tools/scale-model`, pins renamed, types kept) and each village's
+raid state from the Dust-Devils' sim.
