@@ -19,6 +19,15 @@ var town_id := "kautoa"
 var _pack_protos := {}      # pack -> {key#v: true}
 
 
+const IsWards := preload("res://isles/is_wards.gd")
+const IsModHouses := preload("res://isles/is_mod_houses.gd")
+## the plan the town is built on: "wards" (isles/is_wards.gd, the Pacific re-plan, the owner's proposal step K2) or "js"
+## (the JS export as laid); Kautoa takes the wards unless --plan=js
+var plan_kind := ""
+var wards_stats := {}
+var wards_audit := {}
+
+
 func _init() -> void:
 	data_dir = "res://data/kautoa/"
 	laid_file = "laid.json"
@@ -65,6 +74,17 @@ var walk_lots: Array = []
 func _lot_colliders(L: Dictionary, _add_box: Callable, body: StaticBody3D) -> int:
 	if L.has("wall") or str(L["key"]) in ["ie-wall", "ie-watchtower", "ie-gate"]:
 		return 0
+	if str(L.get("kit", "")) == "ismod":
+		# a modular house: a solid box of its drawn size (the capture is the kit's closed shell: no door to walk in at)
+		var pm: Dictionary = ((city.protos as Dictionary).get("ismod:%s#%d" % [str(L["key"]), int(L.get("v", 0))], {}) as Dictionary).get("meta", {})
+		var bm := BoxShape3D.new()
+		var hh := float(pm.get("h", 6.0))
+		bm.size = Vector3(float(pm.get("w", float(L["w"]))) * 0.9, hh, float(pm.get("d", float(L["d"]))) * 0.9)
+		var cm := CollisionShape3D.new()
+		cm.shape = bm
+		cm.transform = Transform3D(Basis(Vector3.UP, float(L.get("ry", 0.0))), Vector3(float(L["x"]), float(L["y"]) + hh * 0.5, float(L["z"])))
+		body.add_child(cm)
+		return 1
 	var fb := str(L.get("kit", default_kit))
 	var parsed := KratorKits.parse_key(str(L["key"]), fb)
 	var pid := str(parsed["qkey"]) + "#" + str(int(L.get("v", 0)))
@@ -82,6 +102,15 @@ func _lot_colliders(L: Dictionary, _add_box: Callable, body: StaticBody3D) -> in
 	body.add_child(cs)
 	walk_lots.append({"L": L, "cs": cs, "pid": pid})
 	return 1
+
+
+## the modular houses' prototypes go into the instancer with the kits' (isles/is_mod_houses.gd)
+func _strip_kit_folk() -> void:
+	super._strip_kit_folk()
+	var r := IsModHouses.inject(self)
+	stats["ismod_protos"] = int(r.get("protos", 0))
+	stats["ismod_tris"] = int(r.get("tris", 0))
+	stats["ismod_missing"] = (r.get("missing", []) as Array).size()
 
 
 ## the kit's plants, drawn by isles/is_flora.gd in the parks, yards and plazas
@@ -108,6 +137,18 @@ func _plan_lots() -> Array:
 
 
 func build_all(town_root: Node3D, wall_root: Node3D, flora_root: Node3D, water_root: Node3D) -> void:
+	if plan_kind == "":
+		plan_kind = "wards" if town_id == "kautoa" and not OS.get_cmdline_user_args().has("--plan=js") else "js"
+	if plan_kind == "wards":
+		var t1 := Time.get_ticks_msec()
+		var W := IsWards.new()
+		laid = W.plan(laid, Callable(ground, "height_at"))
+		_lots_cache = []
+		wards_stats = W.stats
+		wards_audit = W.audit(laid)
+		stats["ms_wards"] = Time.get_ticks_msec() - t1
+		stats["wards_compounds"] = int(W.stats.get("compounds", 0))
+	stats["plan"] = plan_kind
 	super.build_all(town_root, wall_root, flora_root, water_root)
 	var t0 := Time.get_ticks_msec()
 	build_footings(town_root)
@@ -117,7 +158,7 @@ func build_all(town_root: Node3D, wall_root: Node3D, flora_root: Node3D, water_r
 ## the footings on the slope (src/60-isle-draw.js): a block of coral rag under each lot whose drop is over 0.35 m, from
 ## its base (y + 0.05) down drop + 0.6, 0.92 of its footprint; one mesh a 120 m cell, and a box collider each
 func build_footings(town_root: Node3D) -> void:
-	var mat := lib_mat("stone.coral", 1.6, Vector3(0.62, 0.58, 0.52), 0.45)
+	var mat := lib_mat("stone.coral", 1.6, Vector3(0.30, 0.27, 0.23), 0.6)   # weathered coral rag (pale, it read as white plinths)
 	var cells := {}
 	var body := StaticBody3D.new()
 	body.name = "FootingCollision"

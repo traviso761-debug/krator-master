@@ -200,10 +200,12 @@ func _work() -> void:
 	var n_tufts := 0
 	# the parks, whole
 	var parks: Array = []
+	var groves: Array = []             # a park whose green is kept open ("trees": false, Kautoa's royal green) has no grove
 	for g_v: Variant in (_laid.get("greens", []) as Array):
 		var g: Dictionary = g_v
 		if str(g.get("kind", "")) == "park":
 			parks.append(_poly(g["poly"]))
+			groves.append(bool(g.get("trees", true)))
 	for poly: PackedVector2Array in parks:
 		var bb := _bbox(poly)
 		for iz in range(int(floor(bb.position.y / GRASS_STEP)), int(ceil(bb.end.y / GRASS_STEP)) + 1):
@@ -250,6 +252,8 @@ func _work() -> void:
 	var n_yard := 0
 	var n_plaza := 0
 	for pk_i in parks.size():
+		if not groves[pk_i]:
+			continue
 		var poly2: PackedVector2Array = parks[pk_i]
 		var bb2 := _bbox(poly2)
 		for iz in range(int(floor(bb2.position.y / PARK_TREE_M)), int(ceil(bb2.end.y / PARK_TREE_M)) + 1):
@@ -263,7 +267,7 @@ func _work() -> void:
 	for li in _lots.size():
 		var L2: Dictionary = _lots[li]
 		var key3 := str(L2.get("key", ""))
-		if not (key3.begins_with("ie-house") or key3.begins_with("ie-hut") or key3.begins_with("iw-house") or key3.begins_with("iw-hut")):
+		if not (key3.begins_with("ie-house") or key3.begins_with("ie-hut") or key3.begins_with("iw-house") or key3.begins_with("iw-hut") or key3.begins_with("is-mod-")):
 			continue
 		var hx := int(floor(float(L2["x"])))
 		var hz := int(floor(float(L2["z"])))

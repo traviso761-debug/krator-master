@@ -4,6 +4,7 @@
     "kimr": {"bundle": "kimr", "E": "KMMOD", "budget": 300},
     "warden-cliff": {"bundle": "warden-cliff", "E": "WDMOD"},
     "lizardmen": {"bundle": "lizardmen", "E": "LMOD"},
+    "islanders": {"bundle": "islanders", "E": "ISMOD", "per": 6, "budget": 400},
     "eternian": {"bundle": "eternian", "E": "ETMOD"},
     "eternian-tower": {"bundle": "eternian", "E": "ETTOWER", "match": "tower"},
     "eternian-comb": {"bundle": "eternian", "E": "ETCOMB", "defs": ["et_mod_comb"]},
