@@ -41,8 +41,29 @@ const TILL_EXCISE := 0.25                  # of a till's day's takings over its 
 const TILL_KEEPER := 0.15                  # ... the keeper's household's share (the rest pays the merchant houses for the goods)                # what a shop pays for a good, of what it sells it for
 const PLAYER_PURSE_T := 40.0               # the player's purse on arrival, Talents
 const WORK_DAY_H := 9.0                    # the hours of a full day's work, for a wage by the hour (krator/sim/town/ktown_money.gd)
+## WORK SKILLS on the job (KProgress.WORK_SKILLS; the owner, 2026-12-13: trades a gym cannot teach): a works' trade, by the
+## first good its recipe makes. A worker's skill at it sets his pace there (WORK_PACE) and rises with the hours he works
+## it, by the registry's growth.use rule slowed to an NPC's life (NPC_WORK_GAIN) (KCombatStats.skill_gain at use_per_s a world second, the stronger rule against
+## his own level: KProgress.work_use's). Almanacs (the astronomers' reckoning) and poultices (medicine, a gym skill) are
+## no work skill. Cloth is crafting while tailoring awaits the owner's word (KProgress: a proposal)
+const WORK_TRADE := {
+	"rice": "harvesting", "frostoat": "harvesting", "goldroot": "harvesting", "snowpotato": "harvesting", "ivanchai": "harvesting",
+	"tea_leaves": "harvesting", "apricot": "harvesting", "cotton_bale": "harvesting", "charcoal_fuel": "harvesting",
+	"birch_tar": "harvesting", "salt": "mining",
+	"flatbread": "cooking", "spiced_chai": "cooking", "spirits": "cooking", "flour": "cooking",
+	"fine_tools": "smithing", "brass_optics": "smithing", "cloth": "crafting", "palm_paper": "crafting",
+}
+## an NPC learns his trade true to life, far slower than the player (the owner, 2026-12-13: "npcs gain skill much much
+## slower than pcs; theirs should be more true to life"): the player's rule x this. A full shift at 30 is about 0.02 a day,
+## some 6 points a year there and fewer higher up: an apprentice is a journeyman (50) after five or six years, a master
+## (80) after a working life. The registry's growth.npc_work.scale when it carries one (a PROPOSAL, like KProgress's)
+static var NPC_WORK_GAIN: float = float((KGamePace.read("growth.npc_work", {"scale": 0.002}) as Dictionary).get("scale", 0.002))
+## a worker's pace at his trade by his skill there: 0.6 at none, 1.0 at 50 (a journeyman), 1.4 at 100
+const WORK_PACE_0 := 0.6
+const WORK_PACE_K := 0.8
 const WAGE_T := 0.35                       # a day's wage from the Crown, Talents' worth (paid in rupees)
 const KNews := preload("res://krator/news.gd")
+const KProgress := preload("res://krator/kprogress.gd")
 const KUnrest := preload("res://krator/unrest.gd")
 const KCrime := preload("res://krator/crime.gd")
 const LAW_TAKE_M := 2.6                    # how near a store the player takes from it
@@ -6339,6 +6360,51 @@ func _caravan_export_goods(kind: String) -> Array:
 	return ["brass_optics", "almanacs"]
 
 
+## the work skill a place's recipe practises (WORK_TRADE by its first good made), or ""
+func trade_of(pid: String) -> String:
+	var p: Dictionary = places.get(pid, {}) as Dictionary
+	if p.has("trade"):
+		return str(p["trade"])
+	var t := ""
+	var outs: Dictionary = ((p.get("recipe", {}) as Dictionary).get("out", {}) as Dictionary)
+	for g: Variant in outs:
+		t = str(WORK_TRADE.get(g, ""))
+		break
+	if t == "smithing" and outs.has("brass_optics") and not ((p.get("recipe", {}) as Dictionary).get("in", {}) as Dictionary).has("bronze_ingots"):
+		t = "crafting"   # (lenses ground and set without bronze cast: an optician's craft, not a smith's)
+	if not p.is_empty():
+		p["trade"] = t
+	return t
+
+
+## a citizen's work skill (KProgress.WORK_SKILLS): what his years at his trade gave him the first time it is read (20 to
+## 70 from his seed: no one is hired green), WORK_DEFAULT at any other
+func work_skill(c: Dictionary, k: String) -> float:
+	var ws: Dictionary = c.get("work_sk", {}) as Dictionary
+	if not c.has("work_sk"):
+		c["work_sk"] = ws
+	if not ws.has(k):
+		var mine := trade_of(str(c.get("work_id", ""))) == k
+		ws[k] = 20.0 + float(posmod(int(c.get("seed", 0)) * 7919 + k.hash(), 51)) if mine else KProgress.WORK_DEFAULT
+	return float(ws[k])
+
+
+## his pace at work skill k (WORK_PACE_0 + WORK_PACE_K x skill / 100)
+func work_pace(c: Dictionary, k: String) -> float:
+	return WORK_PACE_0 + WORK_PACE_K * work_skill(c, k) / 100.0
+
+
+## hours worked at work skill k: the gain by KProgress.work_use's rule, at an NPC's pace (NPC_WORK_GAIN) (-> points)
+func work_use(c: Dictionary, k: String, hrs: float) -> float:
+	var cur := work_skill(c, k)
+	if cur >= 100.0 or hrs <= 0.0:
+		return 0.0
+	var g := KCombatStats.skill_gain(cur, KCombatStats.use_per_s() * hrs * 3600.0 * NPC_WORK_GAIN, cur)
+	(c["work_sk"] as Dictionary)[k] = minf(100.0, cur + g)
+	metrics["work_skill_gain"] = float(metrics.get("work_skill_gain", 0.0)) + g
+	return g
+
+
 func _tick_hourly_production(hrs: float) -> void:
 	var place_eff_sum: Dictionary = {}
 	for ci: int in range(citizens.size()):
@@ -6347,7 +6413,12 @@ func _tick_hourly_production(hrs: float) -> void:
 			c["worked_h"] = float(c.get("worked_h", 0.0)) + hrs   # the hours on the job, its walks and hauls with them: the wage's
 		if str(c["act"]) == "WORK" and sim_minute >= float(c["travel_end_min"]):
 			var wid: String = str(c["place_id"])
-			place_eff_sum[wid] = float(place_eff_sum.get(wid, 0.0)) + float(c["eff"])
+			var tr := trade_of(wid)
+			var pace := 1.0
+			if tr != "":
+				pace = work_pace(c, tr)
+				work_use(c, tr, hrs)
+			place_eff_sum[wid] = float(place_eff_sum.get(wid, 0.0)) + float(c["eff"]) * pace
 			c["tool_wear"] = clampf(float(c["tool_wear"]) + 0.012 * hrs, 0.0, 1.0)
 
 	for pid: String in place_ids:
@@ -10055,6 +10126,9 @@ func build_citizen_dialogue(c: Dictionary) -> Array:
 		line1 = "Blessings of the Six Moons! I am %s, %s—walking over to %s for %s." % [str(c["name"]), str(c["role"]), pname, act.to_lower()]
 	elif act == "WORK":
 		line1 = "I am %s (%s), on duty here at %s. Working efficiency is %d%% today." % [str(c["name"]), str(c["role"]), pname, int(round(float(c["eff"]) * 100.0))]
+		var tr_i := trade_of(str(c.get("work_id", "")))
+		if tr_i != "":
+			line1 += " %s skill %d." % [tr_i.capitalize(), int(work_skill(c, tr_i))]
 	elif act == "DRINK":
 		line1 = "Drawing cool snowmelt spring water here at %s before returning to my duties." % pname
 	elif act == "EAT":

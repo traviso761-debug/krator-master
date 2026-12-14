@@ -28,6 +28,9 @@ var _done: bool = false
 var _sw: Node3D = null
 
 
+const KProgressRef := preload("res://krator/kprogress.gd")
+
+
 func ok(name_s: String, pass_b: bool, detail_s: String = "") -> void:
 	if not pass_b:
 		fails += 1
@@ -865,6 +868,33 @@ func _check_village_sim_layer_and_embodiment() -> void:
 		"meals=%d(cooked=%d) drinks=%d errands=%d produced=%.0f cart_hauls=%d caravans=%d mean_hap=%.1f" % [
 			meals_cnt, cooked_cnt, drinks_cnt, errands_cnt, prod_tot, cart_deliv, caravan_tr, mean_hap
 		])
+
+	# WORK SKILLS on the job (KProgress.WORK_SKILLS): a works practises its trade, its workers' skill there rises with the
+	# hours and sets their pace; a works with no trade (the astronomers' almanacs) teaches none
+	var ws_cits: Array = sim_n.get("citizens") as Array
+	var farm_hand := {}
+	var reckoner := {}
+	for wc_v: Variant in ws_cits:
+		var wc: Dictionary = wc_v
+		var wtr := str(sim_n.call("trade_of", str(wc.get("work_id", ""))))
+		if farm_hand.is_empty() and wtr == "harvesting" and (wc.get("work_sk", {}) as Dictionary).has("harvesting"):
+			farm_hand = wc
+		if reckoner.is_empty() and str(wc.get("work_id", "")) != "" and wtr == "" and float(wc.get("worked_h", 0.0)) > 1.0:
+			reckoner = wc
+	var fh_sk := float((farm_hand.get("work_sk", {}) as Dictionary).get("harvesting", 0.0))
+	# (true to life: a day's work moves the whole town's skill by a few points, not hundreds)
+	var town_gain := float(met.get("work_skill_gain", 0.0))
+	ok("Work skills: a field hand's harvesting rises with his shifts and sets his pace; the trades map to KProgress.WORK_SKILLS",
+		not farm_hand.is_empty() and fh_sk > 20.0 and town_gain > 0.0 and town_gain < 20.0
+			and str(sim_n.call("trade_of", "sw_field_e5")) == "harvesting" and str(sim_n.call("trade_of", "sw_optics_smithy")) == "smithing"
+			and KProgressRef.WORK_SKILLS.has("harvesting") and KProgressRef.WORK_SKILLS.has("cooking") and KProgressRef.WORK_SKILLS.has("smithing"),
+		"field hand harvesting %.2f, town's gain %.3f, plot %s, lens-smiths %s" % [fh_sk, float(met.get("work_skill_gain", 0.0)),
+			str(sim_n.call("trade_of", "sw_field_e5")), str(sim_n.call("trade_of", "sw_optics_smithy"))])
+	# NEG: a reckoner of almanacs learns no work skill at his post, and a field hand no cooking
+	ok("Work skills NEG: no trade at an almanac works, no skill learnt off one's trade",
+		not reckoner.is_empty() and (reckoner.get("work_sk", {}) as Dictionary).is_empty()
+			and not (farm_hand.get("work_sk", {}) as Dictionary).has("cooking"),
+		"reckoner %s work_sk %s" % [str(reckoner.get("role", "?")), str(reckoner.get("work_sk", {}))])
 
 	var act_out: int = int(met.get("active_outdoor", 0))
 	var emb_rig: int = int(met.get("embodied_rigged", 0))
