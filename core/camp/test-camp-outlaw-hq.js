@@ -100,4 +100,34 @@ const ground = (x, z) => 0.02 * Math.abs(z), road = [[-400, -300], [400, -300]];
 const lk = make('open', 18, { road, ground, box: { x0: -200, z0: -100, x1: 200, z1: 200 } });
 T.ok('with a road, the lookouts are placed by KCAMP.lookout (2 or 3)', !lk.error && lk.lookouts.length === lk.slots.find(s => s.kind === 'lookouts').need.n,
   lk.lookouts.length + ' of ' + lk.slots.find(s => s.kind === 'lookouts').need.n);
+
+// ---- absent slots, a caste census and the reforming stage (BF-13 the Goldclaws, kits/lizardmen/PLAN-GOLDCLAWS.md)
+const ABSENT = { cages: 'they take no captives', fence: 'they never trade', tribute: 'they keep no toll', mounts: 'on foot' };
+const CASTES = { interpreter: 1, bulwark: 5, line: 41, drover: 15, maker: 3, tender: 1 };
+const GOLD_ROLES = { boss: 1, lieutenants: 5, raiders: 33, scouts: 8, smiths: 3, cooks: 0, followers: 16, captives: 0 };
+const gold = (w, extra) => HQ(Object.assign({ id: 'lf-' + w, world: w, faction: 'BF-13', prefix: 'lf_', stage: 'established',
+  site: SITES[['open', 'canyon', 'shell'][w % 3]], shell: w % 3 === 2 ? SHELL : undefined, kit: [{ kind: 'lf_larder', need: { area: 60 } }],
+  census: { total: 66, roles: GOLD_ROLES }, castes: CASTES, absent: ABSENT, mountsPer: 0, water: 0, vault: [['gold', 60]] }, extra || {}));
+{
+  let bad = null;
+  for (let w = 0; w < 10000 && !bad; w++) {
+    const r = gold(w);
+    if (r.error) bad = w + ': ' + r.error;
+    else if (REQ.some(k => !r.slots.find(s => s.kind === k))) bad = w + ': a required slot is missing';
+    else if (Object.keys(ABSENT).some(k => { const s = r.slots.find(x => x.kind === k); return s.fill.fill !== 'none' || s.at; })) bad = w + ': an absent slot is filled or laid';
+  }
+  T.ok('over 10,000 seeds a Goldclaws HQ with cages, fence, tribute and mounts absent holds every rule, the absent slots unlaid', !bad, bad);
+}
+const gr = gold(3);
+T.ok('a caste census is kept beside the roles, and the vault holds gold', gr.census.castes.line === 41 &&
+  gr.slots.find(s => s.kind === 'vault').need.goods[0].good === 'gold' && gr.slots.find(s => s.kind === 'store').need.goods[0].kg === 0);
+T.neg('an absent slot outside the four that may be absent is caught', a => !gold(4, { absent: a }).error,
+  Object.assign({}, ABSENT, { forge: 'no fire' }), ABSENT);
+T.neg('an absent cage while captives are counted is caught', roles => !gold(5, { census: { total: 66, roles } }).error,
+  Object.assign({}, GOLD_ROLES, { captives: 3, followers: 13 }), GOLD_ROLES);
+T.neg('an absent mounts slot while the riders keep mounts is caught', m => !gold(6, { mountsPer: m }).error, 0.5, 0);
+T.neg('castes that do not sum to the census are caught', c => !gold(7, { castes: c }).error,
+  Object.assign({}, CASTES, { line: 40 }), CASTES);
+T.ok('the reforming stage is an empty HQ with every slot kept', (r => !r.error && r.census.total === 0 && r.slots.length === REQ.length)
+  (HQ({ id: 'lf-ref', world: 1, faction: 'BF-13', prefix: 'lf_', stage: 'reforming', site: SITES.open, absent: ABSENT, mountsPer: 0 })));
 T.done();
