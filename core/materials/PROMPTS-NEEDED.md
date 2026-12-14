@@ -814,3 +814,31 @@ looking stained.
 
 When it is delivered: point `dzCane` in `kits/iziz-vernacular/desert/materials.json` at it, run
 `python3 tools/textures/pack.py kits/iziz-vernacular/desert`, rebuild `build.py --desert`, and delete this section.
+
+---
+
+## 101. Stalker plate, the Tin-Skulls' scavenged armour (`kits/tin-skulls`, 2026-12-14)
+
+The Tin-Skulls rivet scrap plates off the Stalkers (Hub 01's hunting machines, `kits/mechs`) over their walls, doors and
+heads (`kits/tin-skulls/src/40-ts-kit.js` `tsPlates`, `tsHelm`). Stalker plate is whiter and smoother than the Ancients'
+hull, curved, with the machine's own seams and sockets, often glossed with machine-wax. No library set shows it; the kit
+draws it as `metal.enamel.scoured` meanwhile (`kits/tin-skulls/KNOWN_ISSUES.md`). **1 prompt.**
+
+`metal.stalker.plate` (tintable; the family `plate` in `kits/tin-skulls/materials.json`):
+
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view,
+perfectly flat surface filling the whole frame edge to edge. Flat, even,
+shadowless lighting, as if scanned: no highlights, no vignette, no shading
+gradient across the image. No perspective, no objects, no text, no border,
+no watermark. The left edge must continue into the right edge and the top
+into the bottom. Material: the armour skin of a sleek machine, a smooth
+off-white ceramic-composite (#ecebe4) in large panels about 40 cm across
+with fine hairline seams, a few small round sockets and flush fastener
+heads, light sand scouring and fine scratches, faint grey grime along the
+seams, a few amber smears of old wax. Keep colours natural but slightly
+muted and even, so the texture can be tinted to different palettes without
+looking stained.
+```
+
+When it is delivered: point `plate` in `kits/tin-skulls/materials.json` at it, repack, and delete this section.
