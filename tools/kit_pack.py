@@ -208,10 +208,12 @@ def _bind_core_vars(bn, txt=''):
         '10-core-mask.js': ('KMASK', 'var KMASK = _KP_WIN.KMASK;'),
         '10-core-sched.js': ('KSCHED', 'var KSCHED = _KP_WIN.KSCHED;'),
         '10-core-modhouse.js': ('KMODHOUSE', 'var KMODHOUSE = _KP_WIN.KMODHOUSE || _HOST_ROOT.KMODHOUSE;'),
+        '10-core-hall.js': ('KHALL', 'var KHALL = _KP_WIN.KHALL;'),   # core/hall (a halls pack)
     }
     if bn in binds:
         sym, stmt = binds[bn]
-        if txt and re.search(r'\b(?:var|let|const)\s+' + re.escape(sym) + r'\b', txt):
+        # core/hall names its namespace inside its own closure (const KHALL), so the file does not bind it at the top
+        if sym != 'KHALL' and txt and re.search(r'\b(?:var|let|const)\s+' + re.escape(sym) + r'\b', txt):
             return ''
         return stmt + NL
     if re.match(r'\d+.*ruin.*\.js$', bn):
@@ -823,6 +825,20 @@ def _seal_vernacular(spec):
                 base_map[f] = p
         base_map['79b-rep-salvage.js'] = khl.path('79b-rep-salvage.js')
 
+    if spec.get('halls'):
+        # the guild halls and mercenary halls (core/modhouse/PLAN-GUILD-AND-MERCENARY-HALLS.md H5): core/hall, the helper layer's
+        # hall and chapter drawers (kits/iziz-vernacular/extra/87ha, 87hc) and the kit's own record and dress (87hr, 87hs), as the
+        # kit's halls page lists them (build.py --halls); the views and the furnishing pass stay on the page (a host places the pieces)
+        for f, cf in (('11-core-hall.js', '10-core-hall.js'), ('12-core-hall-plan.js', '20-core-hall-plan.js'), ('13-core-hall-layout.js', '30-core-hall-layout.js'),
+                      ('14-core-hall-spec.js', '40-core-hall-spec.js'), ('15-core-hall-chapter.js', '60-core-hall-chapter.js'), ('16-core-hall-chapter-plan.js', '70-core-hall-chapter-plan.js')):
+            base_map[f] = os.path.join(ROOT, 'core', 'hall', cf)
+        for f in ('87ha-vnh-hall-draw.js', '87hc-vnc-chapter-draw.js'):
+            base_map[f] = os.path.join(ROOT, 'kits', 'iziz-vernacular', 'extra', f)
+        hk = 'highlands' if mode.startswith('highlands') else 'iziz-vernacular'
+        for f in sorted(os.listdir(os.path.join(ROOT, 'kits', hk, 'extra'))):
+            if f.startswith(('87hr-', '87hs-')) and f.endswith('.js'):
+                base_map[f] = os.path.join(ROOT, 'kits', hk, 'extra', f)
+
     ordered = [base_map[k] for k in sorted(base_map)]
     sources = [rel(p) for p in ordered]
     trades = load_trades_map(spec)
@@ -911,6 +927,8 @@ def _seal_vernacular(spec):
         '  });' + NL +
         '  return out;' + NL +
         '}' + NL +
+        # a halls pack's menu entry (core/hall/tools/godot_halls.py) names the hall: its kind, trade or tradition, rank, cut and seed
+        'function _vOpts(o) { var r = {}; if (o) Object.keys(o).forEach(function (k) { if (o[k] != null && k !== "tag") r[k] = o[k]; }); return r; }' + NL +
         'function _vProto(key, v, o) {' + NL +
         '  if (_KF && !_KF.test(key)) return null;' + NL +
         '  var D = VERN.defs[key]; if (!D) return null;' + NL +
@@ -918,7 +936,7 @@ def _seal_vernacular(spec):
         '  _vClear(); if (typeof KDOOR !== "undefined" && KDOOR && KDOOR.clear) KDOOR.clear();' + NL +
         '  var _vFlora = [];' + NL +
         '  try {' + NL +
-        '    withFlatGround(function () { VERN.place(G, key, 0, 0, 0, { y: 0, v: v | 0, w: (o && o.w != null) ? o.w : 1 }); });' + NL +
+        '    withFlatGround(function () { VERN.place(G, key, 0, 0, 0, Object.assign({ y: 0, v: v | 0, w: (o && o.w != null) ? o.w : 1 }, %s ? _vOpts(o) : {})); });' % json.dumps(bool(spec.get('halls'))) + NL +
         '    if (_HOST_ROOT && _HOST_ROOT._KP_STRICT && _KP_ERRS.length > e0) throw new Error(_KP_ERRS.slice(e0).join(" | "));' + NL +
         '    if (typeof FLORA_SOCKETS !== "undefined") _vFlora = FLORA_SOCKETS.slice();' + NL +
         '    kbake(G);' + NL +
@@ -1245,7 +1263,7 @@ def _seal_xanadu(spec):
     if xdir not in sys.path:
         sys.path.insert(0, xdir)
     xbundle = _load_mod('_xa_kit_bundle', os.path.join(xdir, 'kit_bundle.py'))
-    raw_js, sources = xbundle.bundle(key='_XAK', scrap=bool(spec.get('scrap')), qiblai=bool(spec.get('qiblai')), hollow=bool(spec.get('hollow')), modular=not spec.get('temples') and not spec.get('atitlan') and not spec.get('garden'), temples=bool(spec.get('temples')), atitlan=bool(spec.get('atitlan')), garden=bool(spec.get('garden')))
+    raw_js, sources = xbundle.bundle(key='_XAK', scrap=bool(spec.get('scrap')), qiblai=bool(spec.get('qiblai')), hollow=bool(spec.get('hollow')), modular=not spec.get('temples') and not spec.get('halls') and not spec.get('atitlan') and not spec.get('garden'), temples=bool(spec.get('temples')), halls=bool(spec.get('halls')), atitlan=bool(spec.get('atitlan')), garden=bool(spec.get('garden')))
     trades = load_trades_map(spec)
     kfilter = spec.get('key_filter')
     filt_js = ('var _KF = new RegExp(%s);' % json.dumps(kfilter)) if kfilter else 'var _KF = null;'
@@ -1644,6 +1662,12 @@ KITS = [
      'vern_mode': 'iziz-ancient', 'pack': 'iziz', 'key_filter': r'^anc_mod_', 'defaultDoorH': 2.8, 'access': 'ground'},
     {'id': 'highlands-republican', 'name': 'Iron Republic (Highland Civic & Timber-Stone)', 'culture': 'republican', 'lineage': 'vernacular',
      'vern_mode': 'highlands-republican', 'pack': 'highlands', 'trades_dir': 'kits/highlands', 'key_filter': r'^hl_rep_', 'defaultDoorH': 2.5, 'access': 'ground'},
+    {'id': 'iziz-halls', 'name': 'Iziz Vernacular Guild and Mercenary Halls (the Watch and the Reliquary)', 'culture': 'iziz', 'lineage': 'vernacular',
+     'vern_mode': 'vernacular', 'halls': True, 'pack': 'iziz', 'key_filter': r'^vern_hall_(lodge|town|great|company|watch|reliquary)$', 'defaultDoorH': 2.4, 'access': 'ground',
+     'mod_menu': 'godot/data/halls/menu.json', 'menu_only': True},
+    {'id': 'republic-halls', 'name': 'Iron Republic Guild and Mercenary Halls', 'culture': 'republican', 'lineage': 'vernacular',
+     'vern_mode': 'highlands-republican', 'halls': True, 'pack': 'highlands', 'key_filter': r'^hl_rep_hall_(lodge|town|great|company|bourse)$', 'defaultDoorH': 2.5, 'access': 'ground',
+     'mod_menu': 'godot/data/halls/menu.json', 'menu_only': True},
     {'id': 'highlands-rustic', 'name': 'Highland Cantons (Rustic Log & Fachwerk)', 'culture': 'rustic', 'lineage': 'vernacular',
      'vern_mode': 'highlands-rustic', 'pack': 'highlands', 'trades_dir': 'kits/highlands', 'key_filter': r'^hl_rus_', 'defaultDoorH': 2.2, 'access': 'ground'},
     {'id': 'hykkousoi', 'name': 'Hykkousoi Maritime Free-Standing (Ys / Nephtos)', 'culture': 'hykkousoi', 'lineage': 'vernacular',
@@ -1677,6 +1701,11 @@ KITS = [
     # from XTEMPLE.lights, so its drawn stand-ins for light (the shaft's beam, the Light Wall's floor bands) are left out
     {'id': 'xanadu-temples', 'name': 'Xanadu Temples & the Grand Chapels of Qiblai', 'culture': 'xanadu', 'lineage': 'xanadu',
      'pack': 'xanadu', 'temples': True, 'proto_opts': {'lit': True}, 'key_filter': r'^xa_(temple_(chapel|town|grand|hall|grand_hall)|order_house|order_house_hall)$', 'defaultDoorH': 3.0, 'access': 'ground'},
+    # the guild halls and mercenary halls (core/modhouse/PLAN-GUILD-AND-MERCENARY-HALLS.md H5): every entry a hall of the menu
+    # core/hall/tools/godot_halls.py writes (godot/data/halls/menu.json: <key>~<tag>, a kind, trade or tradition, rank, cut and seed)
+    {'id': 'xanadu-halls', 'name': 'Xanadu Guild and Mercenary Halls', 'culture': 'xanadu', 'lineage': 'xanadu',
+     'pack': 'xanadu', 'halls': True, 'key_filter': r'^xa_hall_(lodge|town|great|company|bourse)$', 'defaultDoorH': 2.6, 'access': 'ground',
+     'mod_menu': 'godot/data/halls/menu.json', 'menu_only': True},
     {'id': 'xanadu-atitlan', 'name': 'Xanadu Atitlan Block Houses (the lake towns)', 'culture': 'xanadu', 'lineage': 'xanadu',
      'pack': 'xanadu', 'hollow': True, 'atitlan': True, 'key_filter': r'^xa_atl_(poor|middle|rich|wall)$', 'defaultDoorH': 2.2, 'access': 'ground',
      'mod_menu': 'kits/xanadu/mod-menu.json'},
@@ -4032,7 +4061,8 @@ async function run() {
     const keys00 = cfg.onlyKeys && cfg.onlyKeys.length ? order.filter(k => cfg.onlyKeys.indexOf(k) >= 0) : order;
     // a modular def's option entries (kits/xanadu/mod-menu.json: <key>~<tag>, built as api.proto(key, v, opts)) follow their def
     const modOpt = item.modOptions || {};
-    const keys0 = [].concat(...keys00.map(k => [k].concat(Object.keys(modOpt).filter(q => modOpt[q].base === k))));
+    // menu_only (the halls' packs: core/hall/tools/godot_halls.py): the menu's entries alone, not their defs' own variants
+    const keys0 = [].concat(...keys00.map(k => (item.menuOnly ? [] : [k]).concat(Object.keys(modOpt).filter(q => modOpt[q].base === k))));
     const keys = cfg.maxPieces > 0 ? keys0.slice(0, cfg.maxPieces) : keys0;
     const variants = Math.max(1, cfg.variants || 1);
     const pieceMeta = {};
@@ -4222,6 +4252,8 @@ def menu_tag(opts):
     """A town option's menu tag (kits/xanadu/extra/88rc XMODCITY.menuTag): frame, trade, 'small', joined by '+'. The Atitlan stone
     houses' options add their slope form (drop, after the frame) and the retaining wall's piece (len, hgt, fin: '8m+3m+rubble');
     XMODCITY's options have neither, so their tags are as they were (kits/xanadu/ATITLAN.md)."""
+    if opts.get('tag'):   # an option that names its own tag (the halls' menu, core/hall/tools/godot_halls.py)
+        return str(opts['tag'])
     wall = ('%gm' % opts['len'], '%gm' % opts['hgt'], opts.get('fin')) if opts.get('len') is not None else ()
     return '+'.join(str(x) for x in (opts.get('frame'), opts.get('drop'), opts.get('trade'), 'small' if opts.get('small') else None) + wall if x)
 
@@ -4231,7 +4263,10 @@ def mod_menu(spec):
     p = spec.get('mod_menu')
     if not p:
         return {'n': 0, 'options': {}}
-    with open(os.path.join(ROOT, *p.split('/')), encoding='utf-8') as fh:
+    fp = os.path.join(ROOT, *p.split('/'))
+    if not os.path.isfile(fp):   # a generated menu not written yet (godot/data/halls/menu.json): no entries
+        return {'n': 0, 'options': {}}
+    with open(fp, encoding='utf-8') as fh:
         m = json.load(fh)
     out = {}
     for base, L in (m.get('options') or {}).items():
@@ -4282,6 +4317,7 @@ def export_kit_glbs(out_dir, kit_ids=None, max_pieces=0, variants=1, only_keys=N
                 # a modular piece's seed menu: entries v = 0..N-1, the same houses a town's lot names by v (PLAN-MODULAR-CITIES.md MC9)
                 'modVariants': int(mod_menu(spec)['n'] or spec.get('mod_variants') or 6),
                 'modOptions': mod_menu(spec)['options'],
+                'menuOnly': bool(spec.get('menu_only')),
             })
         cfg_path = os.path.join(td, 'glb_cfg.json')
         runner_path = os.path.join(td, 'glb_runner.js')
