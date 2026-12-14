@@ -1,6 +1,20 @@
 # Fellgang raider bands and Wildcat's Pack (BF-08): the plan (proposal, 2026-12-14)
 
-**Status: a proposal. Nothing is built.** The owner asked (2026-12-14): "let's scope the wildcat's pack and raider
+**Status: FB0-FB5 built 2026-12-14** (the owner: "agree with defaults, commence build"; all fourteen defaults taken). See
+section 0. FB6 (Godot) and Skalphorn's pin on the scale model are not done.
+
+## 0. As built
+
+- `core/camp/fellgang/53-camp-fellband.js`, `54-camp-fellband-sim.js`, `test-fellband.js` (25 checks); `core/camp/52-camp-outlaw-hq.js`
+  and its test are PR 38's files, copied unchanged.
+- `kits/tungang/opt/51r`, `51s`, `89f`, `91f`, `96f`: pieces, layout, rows, the three fell-fires on the sheet, seven views;
+  `verify.py --assert` runs `fellfires-drawn`, `fellfires-seated`, `fellfire-lit`.
+- Deviations: beds are `fg-hut` (six sleepers each, every fourth an `FGMOD` small house), not a new bothy; the fence is `fg-booth`;
+  in a canyon the yard sits 22 m in from the mouth, the fence outside it, the lookouts on the rim tops. The Hornbairns' Neck and
+  the Crag Drove's Notch are drawn on stand-in gorges on the sheet, not yet probed sites.
+- Docs: BF-08 row and new BF-08b/c rows, Wildcat 1,145 in both scopes, `LORE.md` 6.1.
+
+The owner asked (2026-12-14): "let's scope the wildcat's pack and raider
 fellgangs more generally, because each pueblo is its own band". The proposal doc with the lore, the worked example and
 fourteen open questions with defaults is https://claude.ai/artifact/Xun25tMYwot2hYifx8BrHd . This file keeps the steps
 and the facts a builder needs; the doc is where the owner answers.

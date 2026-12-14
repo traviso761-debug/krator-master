@@ -281,6 +281,13 @@ The Ancients were the original civilization that colonized Krator, with roots, h
     where the south road tops out of the Chimes gorge, the one land crossing between the rims. Kin to both villages and
     raiding no one, it stores the Ice-cutters' ice and the Fowlers' eggs and keeps the gorge stair's ropes; it **pays
     Dalab a toll**, whose realm holds the ground, and keeps its market peace under Dalab's claim
+    (`kits/tungang/PLAN.md` 1.3.3). **Each raiding pueblo is its own band** (the owner, 2026-12-14; `kits/tungang/PLAN-FELLBANDS.md`):
+    the band is the pueblo's war society, the hands raised at a Boast (about one in eight), and keeps its loot, captives and fence
+    at a **fell-fire** up on the fells, named for the old picket brazier: a band is *lit*, *out*, *all out*, *settled* (bought
+    off) or *put out*. The bigun takes the house's name (*t'Wildcat*) by Deeds, and every band keeps one rule of its own.
+    **Wildcat's Pack** (bigun Black Annis Twa-Horn; never cut a gorge-rope; sells **Wildcat's Feather** at Blakhed's Fair; fell-fire
+    the Cat's Bowl), **the Hornbairns** of Skalphorn (Hwyl Bonesinger; never rob the dead's road) and **the Crag Drove** of
+    Kraghoul (the giant Ninefingers Hob; never take the last beast). They share out in autumn into the pueblo's books.
     (`kits/tungang/PLAN.md` 1.3.3). West of Nulab live three more Fellgang peoples (the owner, 2026-11-11): **the
     drovers** of the west highland, **the pass-keepers** at the foot of Copper Glacier's pass, and **the coppersmiths**,
     who work the glacier's copper. The richer skarn west of Nulab is a Dalab mining hamlet (`kits/tungang/PLAN.md`
