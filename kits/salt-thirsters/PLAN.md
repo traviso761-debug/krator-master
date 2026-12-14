@@ -105,7 +105,7 @@ barricade, drop cairn, camel line; the bud default), `saltthirster_struck` (what
 
 | Step | What | Check |
 |---|---|---|
-| S0 | `core/camp/52-camp-outlaw-hq.js` to `PLAN-OUTLAW-HQ.md`, if no sibling kit has written it | its node test with negatives; the camp tests unchanged |
+| S0 | the shared base: **built by BF-06** (`core/camp/52-camp-outlaw-hq.js`, PR 38, branch `claude/project-thread-mycddp`); this kit only overrides its TUNE values: the `store` sized for a dry season (water about 180 days, not the default 14; the cistern's 300 m³), the vault small. No second copy | the base's test; the kit's own test of its overrides |
 | S1 | `STHMOD` record and test: frames, menus, rules, edits, signature | `node kits/salt-thirsters/tests/test-sth.js` |
 | S2 | parts, drawer, sheet; `materials.json` and the small pack | `verify.py --assert`, one shot a frame |
 | S3 | `STHFIX`: the culvert in both seasons and shattered, cistern, court, cages, market, forge, pen, gate, hides, cairn; interiors, as-built review | `verify.py --assert`, `core/ruins`, `tools/asbuilt`, zero black voids |
