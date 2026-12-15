@@ -106,7 +106,7 @@ def final_hold(hold: Dict[str, str], fallback: Dict[str, str]) -> Dict[str, str]
     """The leader's hero props (the props session's contract) when every one is registered for its hand and its GLB is
     on disk, else the fallback of existing props."""
     props = _props()
-    ok = bool(hold) and all(pid in props and props[pid].get("hand") == hk and (GCD / str(props[pid].get("glb", ""))).is_file()
+    ok = bool(hold) and all(pid in props and ob.hand_fits(props[pid], hk) and (GCD / str(props[pid].get("glb", ""))).is_file()
                             for hk, pid in hold.items())
     return dict(hold) if ok else dict(fallback)
 
@@ -384,7 +384,7 @@ def audit(res: Dict[str, Tuple[List[Dict[str, Any]], Dict[str, Any]]]) -> None:
         for sl in ("head", "torso", "gloves", "legs", "feet", "back"):
             assert o[sl] in imap and imap[o[sl]]["slot"] == sl and o[sl].startswith(f"bdt_{s}_hero_"), f"{tid}.{sl}"
         for hk, pid in (o.get("hold") or {}).items():
-            assert pid in props and props[pid].get("hand") == hk, f"hold {tid}.{hk}={pid}"
+            assert pid in props and ob.hand_fits(props[pid], hk), f"hold {tid}.{hk}={pid}"
         for it in items:
             gp = GCD / it["glb"]
             assert gp.exists() and gp.with_suffix(".gshapes.bin").exists(), gp

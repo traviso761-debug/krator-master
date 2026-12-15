@@ -88,7 +88,11 @@ func _initialize() -> void:
 					var hold: Dictionary = o.get("hold", {}) if o.get("hold") is Dictionary else {}
 					for hk in hold:
 						var pid := String(hold[hk])
-						ok(props.has(pid) and String((props[pid] as Dictionary).get("hand", "")) == String(hk), "%s.%s hold %s %s exists for that hand" % [sex, tid, hk, pid])
+						# a prop's `hand` is its default, not a lock: the left hand also takes shields, bows, lanterns,
+						# tools, drink and food (character_lab/studio_helpers.gd, KItems.equip_slots)
+						var pd: Dictionary = props.get(pid, {})
+						var fits := String(pd.get("hand", "R")) == String(hk) or (String(hk) == "L" and String(pd.get("kind", "")) in ["shield", "bow", "lantern", "tool", "drink", "food"])
+						ok(props.has(pid) and fits, "%s.%s hold %s %s exists for that hand" % [sex, tid, hk, pid])
 	ok(built > 0, "at least one band built")
 	# body_from: the home people's styles and skin, against the bandits' own
 	for body in ["mpfb_male", "mpfb_female"]:

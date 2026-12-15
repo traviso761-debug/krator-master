@@ -1402,7 +1402,7 @@ def audit(batch: str, outs_m: Dict[str, Any], outs_f: Dict[str, Any], items_m: L
                 assert gid in imap and imap[gid]["slot"] == sl, f"{sex}.{tid}.{sl}={gid}"
                 assert gid.startswith("bdt_")
             for hk, pid in (o.get("hold") or {}).items():
-                assert pid in props and props[pid].get("hand") == hk, f"hold {sex}.{tid}.{hk}={pid}"
+                assert pid in props and ob.hand_fits(props[pid], hk), f"hold {sex}.{tid}.{hk}={pid}"
         tot = 0
         for it in items:
             gp = GCD / it["glb"]

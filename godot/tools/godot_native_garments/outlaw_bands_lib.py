@@ -104,6 +104,16 @@ OUT_PATTERNS.update({
 })
 
 
+# kinds the game lets the left hand take whatever the prop's default `hand` (character_lab/studio_helpers.gd, the hand
+# dropdowns; KItems.equip_slots offers hand_l to an R item; KCharFigure flips the upright for L)
+L_HAND_KINDS = ("shield", "bow", "lantern", "tool", "drink", "food")
+
+
+def hand_fits(prop: Dict[str, Any], hk: str) -> bool:
+    """A prop may be held in hand `hk`: its default hand, or the left hand for the kinds above."""
+    return str(prop.get("hand", "R")) == hk or (hk == "L" and str(prop.get("kind", "")) in L_HAND_KINDS)
+
+
 def scope():
     """The palette, patterns and W8's PBR hooks for a build (use as `with lib_scope():` inside a worker)."""
     import contextlib
