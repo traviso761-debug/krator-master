@@ -52,7 +52,7 @@ const NEAR_M := 150.0             # lives by its work: home at midday, no basket
 const JOB_M := 320.0              # the farthest a porter goes to pick up a job
 const BEAT_M := 320.0             # a porter's beat round its store
 const HAUL_M := 300.0             # the farthest a job carries a load (a store farther off is the next quarter's)
-const JOB_ROUTE_M := 720.0        # and the longest a job's walk by the streets, to the load and with it (about 170 minutes)
+const JOB_ROUTE_M := 720.0        # and the longest a surplus load's walk by the streets (about 170 minutes)
 const LEISURE_M := 260.0          # the farthest c walks for company, play or a drink: else it keeps them at home
 ## THE FARMS (the island's farmland, 0.6 to 2 km past the last house: no townsman walks there at 1x). The fields and orchards
 ## are worked by the hamlets round them, kept as books (ktown_abstract.gd) as Valapo is; their harvest comes in on the
@@ -2123,8 +2123,7 @@ func _plan_jobs() -> void:
 				var q: float = minf(minf(want, avail), JOB_KG)
 				if q < 2.0:
 					break
-				if not _add_job(str(src["id"]), id, g, q):
-					break                    # (its source is round about by the streets: the shelf waits)
+				_add_job(str(src["id"]), id, g, q)
 				want -= q
 	# the surplus out: a works' make past twice its keep, the quay's landed goods past its keep, to the store with room
 	for id2: String in _holder_ids:
@@ -2140,21 +2139,21 @@ func _plan_jobs() -> void:
 			var dst := _store_near(g2, p2["door"], minf(over, JOB_KG))
 			if dst.is_empty() or str(dst["id"]) == id2 or str(dst["kind"]) == "quay":
 				continue
+			# (a store 270 m off across a bay can be 1.2 km round by the streets: Valapo's south quay to its warehouses, the
+			# porters who took its surplus on the way past the audit's 300 minutes, C6a; the surplus waits, the shelves'
+			# refills above are not held to it)
+			if _route_len(p2["door"], dst["door"]) > JOB_ROUTE_M:
+				continue
 			_add_job(id2, str(dst["id"]), g2, minf(minf(over, room_for(str(dst["id"]), g2) - float(_coming.get(str(dst["id"]) + "|" + g2, 0.0))), JOB_KG))
 
 
-## a load to move, if it is a haul by the streets: a store or quay 270 m off across a bay can be 1.2 km round (Valapo's
-## south quay to its warehouses), and the porter who took it was on the way past the audit's 300 minutes (C6a)
-func _add_job(from: String, to: String, g: String, kg: float) -> bool:
+func _add_job(from: String, to: String, g: String, kg: float) -> void:
 	if kg < 2.0:
-		return false
-	if _route_len((places[from] as Dictionary)["door"], (places[to] as Dictionary)["door"]) > JOB_ROUTE_M:
-		return false
+		return
 	_job_seq += 1
 	jobs.append({"id": _job_seq, "from": from, "to": to, "g": g, "kg": kg, "by": ""})
 	_claimed[from + "|" + g] = float(_claimed.get(from + "|" + g, 0.0)) + kg
 	_coming[to + "|" + g] = float(_coming.get(to + "|" + g, 0.0)) + kg
-	return true
 
 
 ## a porter takes the nearest unclaimed load (its own store's first)
@@ -2182,7 +2181,7 @@ func _claim_job(c: Dictionary) -> Dictionary:
 			bd = d
 			best = j
 	# a porter goes no further than a kilometre for a load: the town's other stores have their own hands
-	if not best.is_empty() and sqrt(bd) < JOB_M and _route_len(here, (places[str(best["from"])] as Dictionary)["door"]) <= JOB_ROUTE_M:
+	if not best.is_empty() and sqrt(bd) < JOB_M:
 		best["by"] = str(c["id"])
 		c["job"] = best
 		return best
@@ -2197,8 +2196,6 @@ func _claim_job_to(c: Dictionary, to: String) -> Dictionary:
 			continue
 		if ((places[str(j["from"])] as Dictionary)["door"] as Vector2).distance_to((places[to] as Dictionary)["door"]) > HAUL_M * 2.0:
 			continue
-		if _route_len(c["spot"], (places[str(j["from"])] as Dictionary)["door"]) > JOB_ROUTE_M:
-			continue                       # (the load is round about by the streets from where c stands)
 		j["by"] = str(c["id"])
 		c["job"] = j
 		return j
