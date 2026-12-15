@@ -15,6 +15,7 @@ tools/check_zfight_baseline.json, written from the rtx lane.
 """
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -39,7 +40,7 @@ def findings(dirs):
             px = max(1, int(v.get('pixels') or 1))
             n = int(v.get('flips', 0) * 100000 / px)
             if n >= FLOOR:
-                k = '%s/%s' % (town, v.get('name', '?'))
+                k = '%s/%s' % (town, re.sub(r'_+', '_', re.sub(r'[^a-z0-9_]', '_', str(v.get('name', '?')).lower())).strip('_'))
                 out[k] = n
                 detail[k] = ['%d of %d pixels flip%s' % (v.get('flips', 0), px, (', mask ' + v['mask']) if v.get('mask') else '')]
     return out, detail

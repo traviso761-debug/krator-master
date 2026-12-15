@@ -1,0 +1,116 @@
+# Build quality from the asset-pack review
+
+The review of eight bought asset packs (`ASSET-PACK-NOTES.md`, "Ideas for Krator build quality", on branch
+`claude/handoff-asset-packs-review-42d97e`) proposed 19 ways to catch defects in our own builds early. The owner asked for
+the first wave on 2026-12-15. **Licence rule:** we take ideas from the packs, never files. Nothing of theirs is in the repo.
+
+## Wave 1: done
+
+Each check is ratcheted (`tools/ratchet.py`): today's findings are recorded and pass, and a new finding fails. Each check
+has tests in `tools/tests/test_build_checks.py` (37 checks), and `tools/test_all.py` runs all of them.
+
+| Idea | Check | Baseline | Runs in |
+|---|---|---|---|
+| 1, GLB read-back lint | `tools/glb_readback.py`: every written GLB is read back with `tools/glb_lint.py` in the game's profile. It checks one scene, a wrapper name that clashes with a top node, reach, mesh, material, a normal slot holding a real normal map, an untextured material having a colour, a dead colour bake, an image embedded twice, every `lib` resolving, and a socket written as a skin joint | `tools/glb_readback_baseline.json` | `kit_pack.py --export-glb`, `vehicles_pack.py --export-glb`, `test_all` |
+| 3, pivots and footprints | `tools/check_pivots.py`: each kit piece's bounds, read from the GLB, against `w`, `d` and `h` in `kits/kits-manifest.json`. It checks that the base sits at 0, the footprint is centred, and how far the piece overhangs or rises past its size (in dm, so a fault cannot grow). A piece meant to reach below its floor declares it in `kits/below-floor.json` | `tools/check_pivots_baseline.json` | `kit_pack.py --export-glb` (the full kit), `test_all` |
+| 15, material lint | `tools/check_materials.py`: the library records (`meta.json` `record`, which KMAT starts from) and every build's `materials.json` families. It flags half-metals, metal on non-metals, bare metals recorded dull, glossy or specular matte minerals, and sets missing from the library | `tools/check_materials_baseline.json` | `test_all` |
+| 12, rendered z-fighting | `godot/tests/qa/zfight_run.gd`: a town's fixed cameras (`site_pois()` or `poi_list`) are rendered as three still frames and two frames with the camera moved 0.3 mm. It counts the pixels that flip, leaving out pixels that move by themselves, and writes `zfight.json` and a red flip mask for each view. `tools/check_zfight.py` is the ratchet: flips per 100k pixels, with GPU slack | `tools/check_zfight_baseline.json` | on demand, on the `rtx` lane |
+
+What the baselines hold when written (2026-12-15):
+
+- **Read-back:** 145 keys over 95 kit GLBs and the vehicles. Most are materials written more than once under one name.
+  There are also 59 sockets written as skin joints in 9 rigged fauna files, 29 `lib` names in `ringsea-pirates` and 27 in `yusar` that name no set, the slavic procedural `lib` in two Highlands kits, six kits whose colour bake is all white (arcoforte, beast-riders, korona, voth, voth-colony, voth-scrap), and spare materials and images, untextured primitives and primitives with no material in `rift_war_carts`.
+- **Pivots:** 4,070 keys: 3,516 bases, 2,182 overhangs, 1,574 off-centre and 868 over height. Most of the bases are
+  deliberate footings or stilts. They belong in `kits/below-floor.json` as each kit is next touched.
+- **Materials:** 597 keys: half-metals, sets owed (the Ring Sea pirates' set list), and glossy or specular minerals.
+
+### The two findings checked in the game
+
+**(a) Sockets as skin joints.** Godot makes every glTF skin joint a `Skeleton3D` bone. Measured in Godot 4.7.2
+(`godot/tests/gltf_names_test.gd`): a joint that has a child node in the file gets a `BoneAttachment3D` named after it,
+so `find_child("Socket_Halter")` still finds the donkey's halter. A joint with no child node in the file gets no node,
+and `find_child` returns null. The read-back found it in 9 rigged fauna files: `Socket_Rider`, `Socket_Halter`, `Socket_LeadRope`,
+`Socket_Handler`, `HitchSocket`, `Slot_Tack_AshNomad` and `Slot_Cage_CauldronWild`. `fauna_rigged.glb` alone has 11 of
+them.
+
+The new `godot/krator/gltf_names.gd` (`KratorGltfNames`) handles this. `socket(root, name)` returns the node when there
+is one, and otherwise a `BoneAttachment3D` on the bone of that name. `caravan_spawner.gd` now finds `HitchSocket` and a
+preset's `beast_hitch` through it. Before, a hitch written as a joint fell back to a guessed position.
+`apply_slot_visibility` now also shows or folds away the tack weighted to a slot bone, by the bone's scale. Before, those
+slots could not be hidden. `kmount.gd` reads no socket, because its saddles are measured numbers. The rigs' exporters
+(`godot/tools/build_*_fauna_rigged.py` and the cluster builders) still write sockets as joints. Moving them to empties
+under their bones is later work (idea 16).
+
+**(b) The wrapper's name.** Godot names the scene root it wraps a glTF in after the glTF scene, or after the file when
+the scene is unnamed. When that name is also a top node's, the wrapper is the one renamed: measured in Godot 4.7.2, a scene `box` over a
+top node `box` reads as `box2[box]`, and an unnamed scene over a top node named as the file gives `<file>2[<file>]`.
+The top node keeps its name. The read-back found one live case:
+`cluster1_wagons.glb`, whose scene and top node were both `locus_naphtha_tank_wagon`. Its scene is renamed
+`..._scene`, both in the file and in its exporter (`build_cluster1_stations_and_trailside.py`).
+
+No code reads the wrapper's own name, and because the top node keeps its name, the top-node lookups held. They now go
+through `KratorGltfNames.find_named` all the same. It also takes a top node renamed with a number of 2 or more, so the
+lookups no longer depend on which of the two the reader renames:
+
+- `caravan_spawner.gd` and `ride_cars.gd` (twice each)
+- `sw_sim_layer.gd`
+- `kcombat_stalker.gd`
+- `ov_kit_piece.gd`
+- `xa_scene_base.gd`
+
+`godot/tests/gltf_names_test.gd` builds the clash cases and reads `fauna_rigged.glb`.
+
+Not changed, for the same reason: several prototype dictionaries are keyed by a top child's name. They are in `korona/kr_region_look.gd`,
+`krator/catch_bowl_network.gd`, `krator/item_catalog.gd`, `krator/ruin_props.gd`, `krator/trailside_setpieces.gd`,
+`catch_twins_bowl/ctb_caravans_and_fauna.gd`, `oidong_highrift/oh_serene_fauna.gd`, `krator/kit_pbr_hydrator.gd` and
+`clivobredos/cb_region_look.gd`. The read-back's scene rule now keeps the clash out of every exported kit and vehicle, so
+these are safe while the rule holds.
+
+## Later: the rest of the ideas, in a sensible order
+
+1. **Idea 2, a per-piece manifest at export.** Extend `kit_pack.py`'s `.glb.json` with each piece's triangles, its
+   bounds as exported, its lowest point, materials, collision and clips, and a `registered` against `written` count with
+   a `missing` list. `check_pivots.py` and the read-back would then read it instead of measuring again. This comes first:
+   ideas 10, 11, 14 and 19 read from it.
+2. **Idea 14, one registry per kit** with each piece's budget and brief, plus a status command listing what is missing.
+   This is the plan in a form the export can be checked against: idea 2's `missing` list.
+3. **Idea 10, budgets by class per piece** (module, prop, furniture, landmark, whole building): triangle and material
+   counts from idea 2's manifest, hard-failing like `check_budgets.py`.
+4. **Idea 4, a coplanar audit across a building's parts and against its ground.** Write the flagged list into the
+   `.glb.json` and ratchet it down. Put the 1.2 cm seating rule into `core/engine` and `core/modhouse`. Idea 12's render
+   check then confirms it in the game.
+5. **Idea 5, scene statistics per town.** A `scene_stats.json` from `core/tags` and the Godot town builders: placements
+   by kind, lights, animated props, refused placements and overlapping pairs, with the last two asserted empty. It sits
+   beside `tools/asbuilt`.
+6. **Idea 16, sockets on the rigs.** Write sockets as empties under their bones in the fauna and mech exporters, list
+   them per animal and per mech, and add `_Root` twins of the walk clips plus a hit and a death clip. The read-back's
+   joint rule then shrinks to nothing.
+7. **Idea 6, collision in the file.** `kit_pack.py` writes a box or hull per piece as nodes that Godot's importer turns
+   into colliders by name, so the game stops building shapes at run time.
+8. **Idea 7, textures the standard way.** Export `extras.uvMetres` as `KHR_texture_transform`, and for a pack resolve
+   `extras.lib` to real maps. `kit_pbr_hydrator.gd` stays for the game.
+9. **Idea 8, shared textures in a pack.** `.gltf` with one `Textures/` folder, or one GLB per kit.
+10. **Idea 9, Godot-driven motion baked into clips** for packs: stations and doors as rigid bones with a fixed clip
+    vocabulary, first and last frames equal.
+11. **Idea 17, palettes and wear as data** for mechs and vehicles: one wear mask and one wear value, liveries as swaps.
+    The four ruin states are the first use.
+12. **Idea 18, grades of one slot.** A pack's listing shows every `core/modhouse` slot at each wealth grade.
+13. **Idea 11, a buyer's guide template** filled from idea 2's manifest, so the guide cannot disagree with the files.
+14. **Idea 19, every number in a document comes from a file.** `make_index.py` and the README counts read one generated
+    number. The catalog count currently appears as four different figures.
+15. **Idea 13, a lead exemplar and per-part reports for fan-out kit work.** This is a workflow note for
+    `.claude/skills/painting-to-3d-world` and `godot-worldbuilding`, and a `tools/new_build/` template.
+
+**First z-fighting run** (2026-12-15, `rtx` lane, Airuna, 8 fixed cameras at 1280x720): 1 to 2,319 flipped pixels a
+view. The two worst views are the Txalaparta and Burdinola hero stations (0.25%) and the baserri lanes (0.18%). On the
+station's gable the flips follow its painted spiral pattern, which is a pattern layer fighting its wall. The baseline
+holds those 7 views. The masks are in the session notes folder (`zfight-airuna-2026-12-15`). That checkout's library
+textures were LFS pointers, so surfaces drew untextured. That does not change where two surfaces fight.
+
+Small items for whoever touches these files next:
+
+- Move the deliberate footings and stilts from the pivot baseline into `kits/below-floor.json`.
+- Run `zfight_run.gd` on the other Esper-composition towns and on Skywatch, Girder and Mav's Refuge, and add each to the
+  baseline from the `rtx` lane. Then fix the Airuna gable's pattern layer (lift it or cut it into the wall).
+- Point the read-back at `godot/data/props` and the stations' GLBs. Those exporters are the `godot/tools/build_*.py`
+  scripts, not `kit_pack.py`.

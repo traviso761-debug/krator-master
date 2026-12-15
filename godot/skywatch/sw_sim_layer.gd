@@ -8444,7 +8444,7 @@ func _load_fauna_draft_beasts() -> void:
 			if ch is AnimationPlayer:
 				anim_src = ch as AnimationPlayer
 			elif ch is Node3D:
-				if ch.name == sp_k or ch.name == valid_k:
+				if ch.name == sp_k or ch.name == valid_k or KratorGltfNames.is_renamed(String(ch.name), valid_k):
 					keep_animal = ch as Node3D
 				else:
 					drop_nodes.append(ch)
