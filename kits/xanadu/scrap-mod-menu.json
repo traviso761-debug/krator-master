@@ -1,0 +1,131 @@
+{
+ "about": "The Scrap Xanadu modular houses' town options for Godot (settlements/theodiga/PLAN-PROVINCE.md 2d, the hill adaptation): n: the plain entries xa_scrap_mod_<wealth>#v packed, v < n (the record's n, kits/xanadu/scrap-mod-record.json). Packed by tools/kit_pack.py as <key>~<tag>#v (tag: frame, drop, joined by '+'; tools/kit_pack.py menu_tag), v < n, each the house extra/88u xsmodBuild draws for seed KMODHOUSE.seedFor(33221, wealth index, v) with XSMOD.house's frame and drop (XMOD_PROTO_OPTS). frame row: wall to wall, party walls both sides (poor, middle). drop: a slope form (XSMOD.DROPS: cellar, one, one-tall, two undercroft storeys under the street floor); the plan takes the form whose XSMOD.takes holds its lot's drop. Their rooms are kits/xanadu/scrap-mod-record.json's defs of the same keys.",
+ "n": 24,
+ "option_n": 4,
+ "options": {
+  "xa_scrap_mod_poor": [
+   {
+    "frame": "row",
+    "n": 4
+   },
+   {
+    "frame": "row",
+    "drop": "cellar",
+    "n": 4
+   },
+   {
+    "frame": "row",
+    "drop": "one",
+    "n": 4
+   },
+   {
+    "frame": "row",
+    "drop": "one-tall",
+    "n": 4
+   },
+   {
+    "frame": "row",
+    "drop": "two",
+    "n": 4
+   },
+   {
+    "frame": "row",
+    "drop": "two-tall",
+    "n": 4
+   },
+   {
+    "drop": "cellar",
+    "n": 4
+   },
+   {
+    "drop": "one",
+    "n": 4
+   },
+   {
+    "drop": "one-tall",
+    "n": 4
+   },
+   {
+    "drop": "two",
+    "n": 4
+   },
+   {
+    "drop": "two-tall",
+    "n": 4
+   }
+  ],
+  "xa_scrap_mod_middle": [
+   {
+    "frame": "row",
+    "n": 4
+   },
+   {
+    "frame": "row",
+    "drop": "cellar",
+    "n": 4
+   },
+   {
+    "frame": "row",
+    "drop": "one",
+    "n": 4
+   },
+   {
+    "frame": "row",
+    "drop": "one-tall",
+    "n": 4
+   },
+   {
+    "frame": "row",
+    "drop": "two",
+    "n": 4
+   },
+   {
+    "frame": "row",
+    "drop": "two-tall",
+    "n": 4
+   },
+   {
+    "drop": "cellar",
+    "n": 4
+   },
+   {
+    "drop": "one",
+    "n": 4
+   },
+   {
+    "drop": "one-tall",
+    "n": 4
+   },
+   {
+    "drop": "two",
+    "n": 4
+   },
+   {
+    "drop": "two-tall",
+    "n": 4
+   }
+  ],
+  "xa_scrap_mod_rich": [
+   {
+    "drop": "cellar",
+    "n": 4
+   },
+   {
+    "drop": "one",
+    "n": 4
+   },
+   {
+    "drop": "one-tall",
+    "n": 4
+   },
+   {
+    "drop": "two",
+    "n": 4
+   },
+   {
+    "drop": "two-tall",
+    "n": 4
+   }
+  ]
+ }
+}

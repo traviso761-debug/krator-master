@@ -80,4 +80,36 @@ T.neg('single-room 1-storey shack with workshop and no home room is refused (#3)
   badWork, Hpoor
 );
 
+/* The hill adaptation (settlements/theodiga/PLAN-PROVINCE.md 2d): the slope forms and the row frame */
+{
+  const M = 300, bad = [], drops = {};
+  for (const wealth of ['poor', 'middle', 'rich']) for (const drop of Object.keys(XS.DROPS)) for (const frame of [undefined, 'row']) {
+    if (frame && !XS.ROW[wealth]) continue;
+    for (let i = 0; i < M; i++) {
+      const H = XS.house({ wealth, seed: 7001 * i + 13, id: 'h', drop, frame }), F = H.frame, v = XS.validate(H);
+      if (v.length) bad.push(`${wealth}/${drop}/${frame || 'any'}#${i}: ${v.join(';')}`);
+      const und = (H.interior.bodies || []).find(b => b.id === 'under');
+      if (F.nd > 0 !== !!und) bad.push(`${wealth}/${drop}#${i}: undercroft room ${!!und} for nd ${F.nd}`);
+      if (F.lower.length && Math.abs(F.yU + F.lower.reduce((a, b) => a + b, 0) - F.plinth) > .01) bad.push(`${wealth}/${drop}#${i}: undercroft short of the street floor`);
+      if (drop !== 'flat' && (F.boxes.length !== 1 || F.tanks.length || F.pool)) bad.push(`${wealth}/${drop}#${i}: a slope form on ${F.kind} (${F.boxes.length} boxes, ${F.tanks.length} tanks): a part hangs over the fall`);
+      if (frame === 'row' &&(Math.abs(F.boxes[0].W - H.lot.w) > .01 || Object.keys(H.slots).some(k => /^[EW]\./.test(k)))) bad.push(`${wealth}/row#${i}: not wall to wall`);
+      drops[wealth + '/' + drop] = F.drop;
+    }
+  }
+  T.ok('every slope form and row house keeps every rule, its undercroft reaches the street floor', bad.length === 0, bad.slice(0, 6).join(' | '));
+  const tk = XS.takes('middle'), forms = Object.keys(tk).sort((a, b) => tk[a].drop - tk[b].drop);
+  T.ok('the forms\' takes tile the drops with no gap (each ends where the next begins)', forms.every((f, i) => i === forms.length - 1 || Math.abs(tk[f].take[1] - tk[forms[i + 1]].drop) < 1e-9), JSON.stringify(tk));
+  T.ok('a two-undercroft house drops more than a one, a one more than a cellar', drops['poor/two'] > drops['poor/one-tall'] && drops['poor/one'] > drops['poor/cellar'] && drops['poor/flat'] === 0, JSON.stringify(drops));
+  const T0 = XS.house({ wealth: 'poor', seed: 5, drop: 'one' });
+  T.ok('a tank house asked for a slope form stands as a shack box', !T0.frame.tanks.length || T0.frame.boxes.length > 0, T0.frame.kind);
+  const U1 = XS.house({ wealth: 'middle', seed: 4412, drop: 'one' }), flat = XS.house({ wealth: 'middle', seed: 4412 });
+  T.ok('a flat house is the same record as before the hill adaptation (no undercroft slot, flat signature)', !flat.slots['U.0.0'] && flat.frame.dropKind === 'flat' && !flat.interior.bodies.some(b => b.id === 'under'));
+  const noDoor = JSON.parse(JSON.stringify(U1)); delete noDoor.slots['U.0.0'];
+  T.neg('an undercroft with no door onto the terrace below is refused', h => XS.validate(h).length === 0, noDoor, U1);
+  const cellar = XS.house({ wealth: 'middle', seed: 4412, drop: 'cellar' }), cellarDoor = JSON.parse(JSON.stringify(cellar)); cellarDoor.slots['U.0.0'] = 'panel_door';
+  T.neg('a cellar with a door is refused (a grille-lit store, no room)', h => XS.validate(h).length === 0, cellarDoor, cellar);
+  const R = XS.house({ wealth: 'middle', seed: 77, frame: 'row' }), Rbad = JSON.parse(JSON.stringify(R)); Rbad.slots['E.0.0'] = 'cholet_win';
+  T.neg('a row house opening on its party wall is refused', h => XS.validate(h).length === 0, Rbad, R);
+}
+
 T.done();

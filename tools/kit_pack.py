@@ -1695,7 +1695,7 @@ KITS = [
     {'id': 'xanadu', 'mod_record': 'kits/xanadu/mod-record.json', 'name': 'Xanadu Sultanate (Erewhon / Southern)', 'culture': 'xanadu', 'lineage': 'xanadu',
      'pack': 'xanadu', 'hollow': True, 'trades_dir': 'kits/xanadu', 'key_filter': r'^xa_(?!scrap_)', 'defaultDoorH': 2.5, 'access': 'ground',
      'mod_menu': 'kits/xanadu/mod-menu.json'},
-    {'id': 'xanadu-scrap', 'mod_record': 'kits/xanadu/scrap-mod-record.json', 'mod_variants': 24, 'name': 'Scrap Xanadu (Frontier Salvage)', 'culture': 'xanadu-scrap', 'lineage': 'xanadu',
+    {'id': 'xanadu-scrap', 'mod_record': 'kits/xanadu/scrap-mod-record.json', 'mod_variants': 24, 'mod_menu': 'kits/xanadu/scrap-mod-menu.json', 'name': 'Scrap Xanadu (Frontier Salvage)', 'culture': 'xanadu-scrap', 'lineage': 'xanadu',
      'pack': 'xanadu', 'scrap': True, 'hollow': True, 'key_filter': r'^xa_scrap_', 'defaultDoorH': 2.3, 'access': 'ground'},
     {'id': 'qiblai', 'name': 'Qiblai (Sacred & Script)', 'culture': 'qiblai', 'lineage': 'xanadu',
      'pack': 'qiblai', 'qiblai': True, 'hollow': True, 'key_filter': r'^qb_', 'defaultDoorH': 2.5, 'access': 'ground',

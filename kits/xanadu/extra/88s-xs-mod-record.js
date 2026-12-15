@@ -105,13 +105,59 @@ const XSMOD=(function(){
  };
 
  const CAP={poor:6500,middle:15000,rich:32000};
+ const H_UNDER_DOOR={poor:'board_door',middle:'panel_door',rich:'panel_door'};
  const FRAME_TRIS={poor:650,middle:1350,rich:2400};
  const SLAB=0.25,WALL_T=0.32;
  const STEEP={w:0.9,riser:0.22,tread:0.24};
 
+ /* ---------------------------------------------------------------- the hill adaptation (settlements/theodiga/PLAN-PROVINCE.md
+    2d; the Atitlan kit's XATMOD.DROPS, 88ob, is the model). A slope house stands on the DOWNHILL side of its street: its front and
+    its street door at the street's level (the def's origin), its back stepping down the slope in one or two undercroft storeys of
+    salvage stone under the house's main body, never a tall plinth. An undercroft is a store or a workshop with its own door in the
+    back wall onto the terrace below; a cellar is a low store lit by grilles (no door, no room). F.drop is how far the back's ground
+    stands under the street: the plan takes the largest form whose drop is not over its lot's (takes). A tank house takes a form as
+    a shack box (a stood-up tank does not stand on a storey). o.drop forces a form, o.frame a frame (row below) */
+ const DROPS={flat:{lower:[]},cellar:{lower:[1.2],cellar:true},one:{lower:[2.8]},'one-tall':{lower:[4.0]},two:{lower:[2.8,2.8]},'two-tall':{lower:[4.0,2.8]}};
+ const SILL=.15;   /* the back door's sill over the terrace below */
+ const plinthMid=wealth=>r2((WEALTH[wealth].plinth[0]+WEALTH[wealth].plinth[1])/2);
+ const dropOf=(wealth,id,plinth)=>{const d=DROPS[id];if(!d.lower.length)return 0;const p=plinth==null?plinthMid(wealth):plinth;return r2(d.lower.reduce((a,b)=>a+b,0)-p+SILL);};
+ function takes(wealth){const L=Object.keys(DROPS).map(id=>[id,dropOf(wealth,id)]).sort((a,b)=>a[1]-b[1]),o={};
+  L.forEach((e,i)=>{o[e[0]]={drop:e[1],take:[e[1],i+1<L.length?L[i+1][1]:r2(e[1]+1.6)],undercrofts:DROPS[e[0]].cellar?0:DROPS[e[0]].lower.length};});return o;}
+ /* the row frame (MC6, a scrap row): wall to wall along a street, a party wall on both lot lines, its lot exactly the house's width,
+    no side windows; poor and middle */
+ const ROW={poor:{bays:[2,3],D:[7.2,8.4]},middle:{bays:[2,3],D:[8.0,9.4]}};
+ const KINDS_FORCED=['row'];
+ const SLOPE_KINDS=['row','shack_box','panel_block','stepback','grand_block','lantern_step'];
+
  /* ---------------------------------------------------------------- procedural massing (frameOf) */
- function frameOf(seed,wealth,kind0){
-  const M=WEALTH[wealth],kind=kind0||pickW(seed,'frame',M.frame);
+ function frameOf(seed,wealth,kind0,o){
+  o=o||{};const M=WEALTH[wealth];let kind=kind0||pickW(seed,'frame',M.frame);
+  if(o.frame){if(!M.frame.some(e=>e[0]===o.frame)&&!(KINDS_FORCED.indexOf(o.frame)>=0&&ROW[wealth]))throw new Error('XSMOD: no frame '+o.frame+' for '+wealth);kind=o.frame;}
+  const dk=o.drop||'flat';if(!DROPS[dk])throw new Error('XSMOD: no drop '+dk);
+  /* a slope form stands on one box: a wing, a tank or a court beside the undercroft would hang over the fall (the undercroft
+     spans the main box only), so a free-standing house takes its wealth's single-box frames (weighted as its menu weights them) */
+  if(dk!=='flat'&&!o.frame&&SLOPE_KINDS.indexOf(kind)<0){const L=M.frame.filter(e=>SLOPE_KINDS.indexOf(e[0])>=0);kind=pickW(seed,'slopeFrame',L);}
+  const R=frameCore(seed,wealth,kind);
+  addDrop(R.frame,wealth,dk);
+  return R;
+ }
+ function addDrop(F,wealth,dk){const lower=DROPS[dk].lower;
+  F.dropKind=dk;F.lower=lower.slice();F.nd=DROPS[dk].cellar?0:lower.length;F.cellar=!!DROPS[dk].cellar;
+  F.drop=dropOf(wealth,dk,F.plinth);
+  /* the undercroft under the main body: its floor F.yU, its top the main body's floor (F.plinth) */
+  F.yU=lower.length?r2(F.plinth-lower.reduce((a,b)=>a+b,0)):F.plinth;}
+ function frameRow(seed,wealth){const M=WEALTH[wealth],Rw=ROW[wealth];
+  const storeys=pickW(seed,'storeys',M.storeys),bays=irng(seed,'bays',Rw.bays[0],Rw.bays[1]),bayW=r2(rng(seed,'bayW',M.bayW[0],M.bayW[1]));
+  const W=r2(bays*bayW),D=r2(rng(seed,'depth',Rw.D[0],Rw.D[1])),lot={w:W,d:r2(D+M.front+M.back)};
+  const plinth=r2(rng(seed,'plinth',M.plinth[0],M.plinth[1]));
+  const h0=r2(rng(seed,'h0',M.h0[0],M.h0[1])),h1=r2(rng(seed,'h1',M.h[0],M.h[1]));
+  const hs=[];for(let s=0;s<storeys;s++)hs.push(s===0?h0:s===1?h1:r2(h1-.15));
+  const cz=r2(lot.d/2-M.front-D/2);
+  const F={kind:'row',plinth,sideSign:1,wallT:WALL_T,storeys,hs,bays,bayW,party:'both',boxes:[{id:'main',cx:0,cz,y:plinth,W,D,hs,storeys,bays,flat:true}],tanks:[],pool:null};
+  return{lot,frame:F};}
+ function frameCore(seed,wealth,kind0){
+  if(kind0==='row')return frameRow(seed,wealth);
+  const M=WEALTH[wealth],kind=kind0;
   const lot={w:M.lot[0],d:M.lot[1]};
   const plinth=r2(rng(seed,'plinth',M.plinth[0],M.plinth[1]));
   const sideSign=u(seed,'sideSign',1)<.5?-1:1;
@@ -247,9 +293,11 @@ const XSMOD=(function(){
     const fb=PARTS[S.door].rises?(S.doorBay===0?n-1:0):S.doorBay;
     if(fb>=0&&fb<n&&!(fb===S.doorBay&&PARTS[S.door].rises))slots['F.1.'+fb]=S.feature;
    }
-   /* side windows on main block */
-   slots['E.0.0']=S.gwin;slots['W.0.0']=S.gwin;
-   if(B0.storeys>1){slots['E.1.0']=S.uwin;slots['W.1.0']=S.uwin;}
+   /* side windows on main block (a row house's sides are party walls: none) */
+   if(F.party!=='both'){slots['E.0.0']=S.gwin;slots['W.0.0']=S.gwin;
+    if(B0.storeys>1){slots['E.1.0']=S.uwin;slots['W.1.0']=S.uwin;}}
+   /* the undercroft's back door onto the terrace below (a cellar has grilles, no door) */
+   if(F.nd>0)slots['U.0.0']=H_UNDER_DOOR[wealth];
    /* secondary wing openings */
    if(F.boxes[1]){
     slots['L.0.0']=wealth==='poor'&&S.door!=='poor_workshop'&&u(seed,'wingWork',11)<.45?'poor_workshop':(wealth==='poor'?'board_door':'panel_door');
@@ -292,6 +340,8 @@ const XSMOD=(function(){
  }
 
  /* ---------------------------------------------------------------- hollow openings & kits/interiors item */
+ /* the undercroft's back door: under the main body's middle bay, mirrored to the side away from a wing */
+ function underDoorX(F){const B=F.boxes[0];return r3(B.cx+(B.bays>1?-F.sideSign*B.W/B.bays*.5:0));}
  function batK(w,h,d){const want=1-2*h*.088/Math.min(w,d);return want>.94?.96:want>.89?.92:want>.83?.86:.8;}
 
  function ringPoly(r,n,cx,cz,a){
@@ -369,6 +419,19 @@ const XSMOD=(function(){
    });
   }
 
+  /* 1b. The undercroft (a slope form's lower storeys under the main body): a store or a workshop with its own door in the back
+     wall onto the terrace below; a cellar is solid (no room) */
+  if(F.nd>0&&F.boxes.length){
+   const B=F.boxes[0],x0=B.cx-B.W/2,x1=B.cx+B.W/2,z0=B.cz-B.D/2,z1=B.cz+B.D/2,bW=r3(x1-x0),bD=r3(z1-z0);
+   bodies.push({
+    id:'under',poly:rect(bW,bD,r3(B.cx),r3(B.cz)),y:F.yU,
+    levels:F.lower.map(hh=>({h:r3(hh-SLAB)})),
+    wall:WALL_T,roof:'flat',inset:false,stair:STEEP,
+    doors:[{at:[underDoorX(F),r3(z0)],w:1.05}],
+    program:F.nd>1?[['workshop','store'],['store']]:[[H.wealth==='poor'?'store':'workshop','store']]
+   });
+  }
+
   /* 2. Hollow tank & turret rooms */
   for(let ti=0;ti<F.tanks.length;ti++){
    const T0=F.tanks[ti];
@@ -435,7 +498,16 @@ const XSMOD=(function(){
    const F=H.frame;
    return(F.storeys<2&&F.boxes.length<2&&F.tanks.length<2)?['shop/workshop house lacks upper storey, wing, or living tank']:[];
   },
-  'triangle-cap':H=>H.tris>CAP[H.wealth]?['tris '+H.tris+' > cap '+CAP[H.wealth]]:[]
+  'triangle-cap':H=>H.tris>CAP[H.wealth]?['tris '+H.tris+' > cap '+CAP[H.wealth]]:[],
+  /* a row house's sides are party walls: nothing opens on them, and it fills its lot's width */
+  'row-party-walls':H=>{const F=H.frame;if(F.kind!=='row')return[];const o=[];
+   for(const k in H.slots)if(/^[EW]\./.test(k))o.push(k+': a row house opens on a party wall');
+   if(Math.abs(F.boxes[0].W-H.lot.w)>.01)o.push('row house '+F.boxes[0].W+' m wide on a '+H.lot.w+' m lot');return o;},
+  /* a slope form: an undercroft has its door onto the terrace below, a cellar none; the street floor stands where it was */
+  'undercroft':H=>{const F=H.frame;if(!F.lower||!F.lower.length)return H.slots['U.0.0']?['a flat house has an undercroft door']:[];const o=[];
+   if(!F.boxes.length)o.push('a slope form with no box to stand on');
+   if(F.nd>0&&!H.slots['U.0.0'])o.push('an undercroft with no door');if(F.cellar&&H.slots['U.0.0'])o.push('a cellar with a door');
+   if(Math.abs(F.yU+F.lower.reduce((a,b)=>a+b,0)-F.plinth)>.01)o.push('the undercroft does not reach the street floor');return o;}
  };
 
  const E=KMH.create({
@@ -446,10 +518,11 @@ const XSMOD=(function(){
    const F=H.frame,S=H.style;
    const sk=Object.keys(H.slots).sort().map(k=>k+':'+H.slots[k]).join(',');
    const mDim=F.boxes[0]?(F.boxes[0].W+'x'+F.boxes[0].D):(F.tanks[0].r+'x'+F.tanks[0].h);
-   return[H.wealth,F.kind,F.storeys,F.boxes.length,F.tanks.length,mDim,S.skin,S.pat,S.scheme,sk].join('|');
+   return[H.wealth,F.kind,F.storeys,F.boxes.length,F.tanks.length,mDim,S.skin,S.pat,S.scheme,sk].concat(F.dropKind&&F.dropKind!=='flat'?[F.dropKind]:[]).join('|');
   }
  });
  E.batK=batK;E.ringPoly=ringPoly;E.ringDoorAt=ringDoorAt;
+ E.DROPS=DROPS;E.takes=takes;E.dropOf=dropOf;E.ROW=ROW;E.SILL=SILL;E.underDoorX=underDoorX;
  return E;
 })();
 if(typeof module!=='undefined')module.exports=XSMOD;
