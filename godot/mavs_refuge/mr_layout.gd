@@ -618,6 +618,10 @@ func _build_outskirts_pads_before_heights() -> void:
 	_add_flat_pad(440.0,  -135.0, 46.0, 34.0, 16.0) # Tannery, Bakehouse, Mill & Granary Clearing
 	_add_flat_pad(-140.0, -430.0, 48.0, 38.0, 16.0) # Sanctuary, Healer, Beast-Healer & Lore-School Clearing
 	_add_flat_pad(65.0,    450.0, 46.0, 36.0, 16.0) # Ground Mount Yard (Raptor Stable, Beetle Pen, Great Byre)
+	# Systemic venues (Queue 3): the Free-Soil moot court's clearing on the forest road between the Sanctuary and the Fungus Hollow, and the 1.92 atm Longcrawler
+	# transshipment staging yard outside the East Gate Baobab's yard, on the caravan road toward (1053, 836)
+	_add_flat_pad(-153.5, -267.7, 16.0, 16.0, 12.0) # Free-Soil Sanctuary Moot Court & Warrant-Nullification Clearing
+	_add_flat_pad(880.0,  -150.0, 16.0, 16.0, 12.0) # Longcrawler Caravan Moot Transshipment Staging
 
 	# 4 Seasonal `KCAMP` Tribal Grounds
 	_add_flat_pad(835.0,  -210.0, 44.0, 40.0, 16.0) # Longcrawler Annual Clan Moot (`Lǫtł'oolar`)
@@ -1728,6 +1732,30 @@ func _build_ground_precincts_and_camps() -> void:
 				{"proto": "br_bldg_great_byre#0",    "offset": Vector3(0.0, 0.0, 16.0),   "yaw": PI},
 			],
 		},
+		# Queue 3 `magistrate_court`: the Free-Soil Sanctuary Moot Court (Rulings #78, #98, #110), nullifying debt-peonage and
+		# foreign slavery warrants for those who reach the Refuge; the Confederacy's own council tent in its clearing
+		{
+			"id": "mr_free_soil_moot",
+			"name": "Free-Soil Sanctuary Moot Court & Warrant-Nullification Clearing",
+			"tlaai": "Bii-Nda Tł'aai Moot",
+			"venue": "magistrate_court",
+			"pos": Vector3(-153.5, terrain_h(-153.5, -267.7), -267.7),
+			"buildings": [
+				{"proto": "br_tent_council#0", "offset": Vector3(0.0, 0.0, 0.0), "yaw": -1.79}, # its front to the forest road
+			],
+		},
+		# Queue 3 `transshipment_yard`: the 1.92 atm Longcrawler caravan staging (Ruling #106), where the valley's millipede
+		# strings hand their freight on, outside the East Gate Baobab's toll yard toward (1053, 836)
+		{
+			"id": "mr_transship_staging",
+			"name": "Longcrawler Caravan Moot Transshipment Staging",
+			"tlaai": "Lǫtł'oolar Khaan-Yarda",
+			"venue": "transshipment_yard",
+			"pos": Vector3(880.0, terrain_h(880.0, -150.0), -150.0),
+			"buildings": [
+				{"proto": "br_bldg_beast_stage#0", "offset": Vector3(0.0, 0.0, 0.0), "yaw": -PI * 0.5},
+			],
+		},
 	]
 
 	# Add Gate Yard buildings at the 3 Gate Baobab Lifts (skipping Nomad Moot Envoy Lift so the Moot Campground stays open!)
@@ -1978,7 +2006,7 @@ func _build_ground_precincts_and_camps() -> void:
 			Vector2(-525.0, west_portage_pos.z - 6.0),
 			Vector2(-720.0, -280.0),
 			nw_p,
-			Vector2(-340.0, -440.0), Vector2(-140.0, -430.0), Vector2(-210.0, -115.0), Vector2(nq.x, nq.y - 18.0), lb_n, Vector2(440.0, -135.0), ea_p, Vector2(835.0, -210.0)
+			Vector2(-340.0, -440.0), Vector2(-140.0, -430.0), Vector2(-175.0, -272.5), Vector2(-210.0, -115.0), Vector2(nq.x, nq.y - 18.0), lb_n, Vector2(440.0, -135.0), ea_p, Vector2(835.0, -210.0)
 		]},
 		{"name": "South Cataract Trail", "pts": [
 			lb_s,
@@ -1992,6 +2020,9 @@ func _build_ground_precincts_and_camps() -> void:
 			Vector2(-160.0, 760.0),
 		]},
 		{"name": "NW Envoy Spur", "pts": [nw_p, Vector2(-740.0, -540.0)]},
+		# the Queue 3 venues' spurs: the Free-Soil moot court off the forest road, the transshipment staging off the East Gate
+		{"name": "Free-Soil Moot Spur", "pts": [Vector2(-175.0, -272.5), Vector2(-153.5, -267.7)]},
+		{"name": "Longcrawler Staging Spur", "pts": [ea_p, Vector2(880.0, -150.0)]},
 	]
 
 
