@@ -161,7 +161,10 @@ MATS = {
     "dasri": {
         "wall": ("stone.sandstone.ashlar", _hex("D4BC96"), 0.75, 2.4), "brick": ("brick.red", _hex("A86044"), 0.75, 1.6),
         "basalt": ("rock.basalt.flowbanded", _hex("504A46"), 0.8, 2.0), "ablaq": ("masonry.ablaq.basalt", (1.0, 1.0, 1.0), 0.85, 1.6),
-        "qadad": ("plaster.white_stucco_02", _hex("FAF8F2"), 0.5, 2.0), "rubble": ("rock.old_stone_wall", _hex("948470"), 0.8, 2.4),
+        "qadad": ("plaster.white_stucco_02", _hex("FAF8F2"), 0.5, 2.0),
+        "trim": ("plaster.ganch.carved", _hex("F4F0E6"), 0.6, 1.0),
+        "timber": ("wood.timber", _hex("8A6A4C"), 0.65, 1.6), "ceil": ("wood.cedar.moorish", (1.0, 1.0, 1.0), 0.85, 2.0),
+        "rubble": ("rock.old_stone_wall", _hex("948470"), 0.8, 2.4),
         "banco": ("earth.banco", _hex("C69A6B"), 0.6, 2.4), "roof": ("earth.rammed", _hex("DCC8A8"), 0.6, 2.4),
         "plank": ("wood.silver", _hex("9C866A"), 0.65, 1.6), "floor": ("earth.floor.packed", _hex("CAB696"), 0.7, 2.0),
         "paving": ("stone.sandstone.ashlar", (0.72, 0.62, 0.50), 0.75, 2.4), "awning": ("cloth.canvas.striped", (1.0, 1.0, 1.0), 0.8, 1.6),
@@ -1471,7 +1474,7 @@ def jb_roof(p: Piece, rect, top, holes=(), kerb_role="brick", shurfat=True, spou
 
 def jb_floor(p: Piece, inner, y1, holes=()):
     ix0, iz0, ix1, iz1 = inner
-    p.floor(ix0, iz0, ix1, iz1, y1, t=0.22, holes=holes, role="floor", under_role="timber")
+    p.floor(ix0, iz0, ix1, iz1, y1, t=0.22, holes=holes, role="floor", under_role="ceil")
 
 
 def jb_alfiz(p: Piece, rect, side, pos, kw, top, role="ablaq"):

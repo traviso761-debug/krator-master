@@ -3648,8 +3648,365 @@
      "venue": "ferry_stage"
     }
    }
+  },
+  "trades-kimr-tungang-dasri": {
+   "id": "trades-kimr-tungang-dasri",
+   "name": "Trades: Kimr hero hall, kiva, korl and smokehouse, craft yard, store terrace, watch gate; Tungang saltpeter works, rare-earth batch room, Bookmen's hall; Dasri Jabal butcher, smithy, tannery, mezcal still, toll gate, barracks, kuttab, funerary court, date garden, dairy, salt-pan works",
+   "culture": "mixed",
+   "lineage": "native",
+   "pack": "trades-kimr-tungang-dasri",
+   "native": true,
+   "defaultDoorH": 2.2,
+   "access": "ground",
+   "pieceCount": 20,
+   "tradeCount": 0,
+   "order": [
+    "km-hero-hall",
+    "km-kiva",
+    "km-corral-smoke",
+    "km-craft-yard",
+    "km-granary-terrace",
+    "km-watch-gate",
+    "tg-nitre-works",
+    "tg-rare-earth-leach",
+    "tg-bookman-hall",
+    "ds_jabal_butcher",
+    "ds_jabal_smithy",
+    "ds_jabal_tannery",
+    "ds_jabal_mezcal_still",
+    "ds_jabal_customs_gate",
+    "ds_jabal_barracks",
+    "ds_jabal_school",
+    "ds_jabal_funerary_court",
+    "ds_jabal_date_orchard",
+    "ds_jabal_dairy",
+    "ds_salt_pan_works"
+   ],
+   "trades": {},
+   "pieces": {
+    "km-hero-hall": {
+     "name": "Hall of the hero society",
+     "w": 13.559,
+     "d": 11.94,
+     "h": 6.22,
+     "variants": 1,
+     "family": "hero_hall",
+     "wealth": 0.7,
+     "types": [
+      "chapterhouse",
+      "hero_hall"
+     ],
+     "doorH": 2.3,
+     "culture": "kimr",
+     "venue": "chapterhouse"
+    },
+    "km-kiva": {
+     "name": "Kiva (glyptodont-shell round shrine)",
+     "w": 13.725,
+     "d": 14.491,
+     "h": 5.955,
+     "variants": 1,
+     "family": "kiva",
+     "wealth": 0.6,
+     "types": [
+      "shrine",
+      "kiva"
+     ],
+     "doorH": 2.35,
+     "culture": "kimr",
+     "venue": "shrine"
+    },
+    "km-corral-smoke": {
+     "name": "Korl and smokehouse",
+     "w": 17.696,
+     "d": 9.95,
+     "h": 4.537,
+     "variants": 1,
+     "family": "corral_smokehouse",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "corral_smokehouse"
+     ],
+     "doorH": 2.3,
+     "culture": "kimr",
+     "venue": "workshop"
+    },
+    "km-craft-yard": {
+     "name": "Painters' and carvers' yard",
+     "w": 14.2,
+     "d": 13.51,
+     "h": 5.37,
+     "variants": 1,
+     "family": "craft_yard",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "craft_yard"
+     ],
+     "doorH": 2.3,
+     "culture": "kimr",
+     "venue": "workshop"
+    },
+    "km-granary-terrace": {
+     "name": "Melon, fat and dung store terrace",
+     "w": 12.2,
+     "d": 10.32,
+     "h": 7.82,
+     "variants": 1,
+     "family": "store_terrace",
+     "wealth": 0.5,
+     "types": [
+      "warehouse",
+      "store_terrace"
+     ],
+     "doorH": 2.35,
+     "culture": "kimr",
+     "venue": "warehouse"
+    },
+    "km-watch-gate": {
+     "name": "East watch gate and trading ground",
+     "w": 17.387,
+     "d": 8.61,
+     "h": 8.77,
+     "variants": 1,
+     "family": "watch_gate",
+     "wealth": 0.6,
+     "types": [
+      "watch_gate",
+      "watch_gate"
+     ],
+     "doorH": 2.3,
+     "culture": "kimr",
+     "venue": "watch_gate"
+    },
+    "tg-nitre-works": {
+     "name": "Saltpeter works",
+     "w": 18.77,
+     "d": 14.47,
+     "h": 7.278,
+     "variants": 1,
+     "family": "nitre_works",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "nitre_works"
+     ],
+     "doorH": 2.3,
+     "culture": "tungang",
+     "venue": "workshop"
+    },
+    "tg-rare-earth-leach": {
+     "name": "Rare-earth batch room",
+     "w": 15.6,
+     "d": 13.47,
+     "h": 6.924,
+     "variants": 1,
+     "family": "rare_earth_leach",
+     "wealth": 0.7,
+     "types": [
+      "workshop",
+      "rare_earth_leach"
+     ],
+     "doorH": 2.3,
+     "culture": "tungang",
+     "venue": "workshop"
+    },
+    "tg-bookman-hall": {
+     "name": "Bookmen's hall",
+     "w": 14.6,
+     "d": 16.47,
+     "h": 7.448,
+     "variants": 1,
+     "family": "bookman_hall",
+     "wealth": 0.7,
+     "types": [
+      "archive",
+      "bookman_hall"
+     ],
+     "doorH": 2.3,
+     "culture": "tungang",
+     "venue": "archive"
+    },
+    "ds_jabal_butcher": {
+     "name": "Jabal butcher",
+     "w": 9.2,
+     "d": 14.437,
+     "h": 8.922,
+     "variants": 1,
+     "family": "butcher",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "butcher"
+     ],
+     "doorH": 2.2,
+     "culture": "dasri",
+     "venue": "workshop"
+    },
+    "ds_jabal_smithy": {
+     "name": "Jabal nahhas and blade-smith",
+     "w": 10.2,
+     "d": 9.907,
+     "h": 9.25,
+     "variants": 1,
+     "family": "smithy",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "smithy"
+     ],
+     "doorH": 2.3,
+     "culture": "dasri",
+     "venue": "workshop"
+    },
+    "ds_jabal_tannery": {
+     "name": "Jabal tannery and dye pits",
+     "w": 13.2,
+     "d": 15.63,
+     "h": 8.722,
+     "variants": 1,
+     "family": "tannery",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "tannery"
+     ],
+     "doorH": 2.3,
+     "culture": "dasri",
+     "venue": "workshop"
+    },
+    "ds_jabal_mezcal_still": {
+     "name": "Jabal mezcal still-house",
+     "w": 14.2,
+     "d": 14.63,
+     "h": 8.922,
+     "variants": 1,
+     "family": "mezcal_still",
+     "wealth": 0.65,
+     "types": [
+      "workshop",
+      "mezcal_still"
+     ],
+     "doorH": 2.3,
+     "culture": "dasri",
+     "venue": "workshop"
+    },
+    "ds_jabal_customs_gate": {
+     "name": "Jabal caravan toll gate",
+     "w": 14.2,
+     "d": 10.1,
+     "h": 11.1,
+     "variants": 1,
+     "family": "customs_gate",
+     "wealth": 0.7,
+     "types": [
+      "customs_gate",
+      "customs_gate"
+     ],
+     "doorH": 2.3,
+     "culture": "dasri",
+     "venue": "customs_gate"
+    },
+    "ds_jabal_barracks": {
+     "name": "Barracks of the Train of Jabal",
+     "w": 19.82,
+     "d": 10.1,
+     "h": 8.722,
+     "variants": 1,
+     "family": "barracks",
+     "wealth": 0.5,
+     "types": [
+      "barracks",
+      "barracks"
+     ],
+     "doorH": 2.3,
+     "culture": "dasri",
+     "venue": "barracks"
+    },
+    "ds_jabal_school": {
+     "name": "Jabal kuttab and star room",
+     "w": 10.2,
+     "d": 10.1,
+     "h": 12.15,
+     "variants": 1,
+     "family": "school",
+     "wealth": 0.5,
+     "types": [
+      "school",
+      "school"
+     ],
+     "doorH": 2.3,
+     "culture": "dasri",
+     "venue": "school"
+    },
+    "ds_jabal_funerary_court": {
+     "name": "Jabal funerary court",
+     "w": 16.2,
+     "d": 14.13,
+     "h": 9.1,
+     "variants": 1,
+     "family": "funerary_court",
+     "wealth": 0.6,
+     "types": [
+      "funerary_court",
+      "funerary_court"
+     ],
+     "doorH": 2.3,
+     "culture": "dasri",
+     "venue": "funerary_court"
+    },
+    "ds_jabal_date_orchard": {
+     "name": "Jabal date garden and madbasa",
+     "w": 16.879,
+     "d": 17.625,
+     "h": 7.935,
+     "variants": 1,
+     "family": "date_orchard",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "date_orchard"
+     ],
+     "doorH": 2.3,
+     "culture": "dasri",
+     "venue": "workshop"
+    },
+    "ds_jabal_dairy": {
+     "name": "Jabal dairy (laban and samn)",
+     "w": 10.2,
+     "d": 15.337,
+     "h": 8.722,
+     "variants": 1,
+     "family": "dairy",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "dairy"
+     ],
+     "doorH": 2.3,
+     "culture": "dasri",
+     "venue": "workshop"
+    },
+    "ds_salt_pan_works": {
+     "name": "Salt-pan works (Solta / Salt al-Ban)",
+     "w": 22.1,
+     "d": 20.3,
+     "h": 4.65,
+     "variants": 1,
+     "family": "salt_works",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "salt_works"
+     ],
+     "doorH": 2.3,
+     "culture": "dasri",
+     "venue": "workshop"
+    }
+   }
   }
  },
- "kitCount": 15,
- "totalPieces": 199
+ "kitCount": 16,
+ "totalPieces": 219
 }
