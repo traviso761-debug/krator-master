@@ -73,7 +73,7 @@ const LAW_SEE_COS := -0.17                 # they see what is within about 100 d
 const LAW_ANGRY_DISP := -20.0              # one whose own regard for the player is this low may take it back themselves
 const LAW_PLAYER_STRENGTH := 40.0          # the player's strength here (for the bag, and for who is strong enough to seize)
 const LAW_ARREST_M := 12.0                 # a guard at the place has the player if the player is this near
-const LAW_COME_MIN := 12.0                 # sim minutes a guard keeps coming before the thief is called gone
+static var LAW_COME_MIN: float = KGamePace.game_min(720.0)   # sim minutes a guard keeps coming before the thief is called gone (12 real minutes)
 const UNREST_PUSHBACK := 1.4               # Skywatch's own: a priory town on the Raja's subsidy is hard to tip
 const UNREST_PLAZA := "sw_forecourt_plaza" # where the town stands to be heard
 const UNREST_CROWD_SHARE: Array = [0, 0, 12, 22, 30]   # of a hundred, by stage: who stands before the Priory at dusk
@@ -128,7 +128,7 @@ const TEAM_CRATE_TARE_KG := 14.0
 const TEAM_LOAD_SHARE := 0.55              # of what the two can lift: they have a stair to climb with it
 const TEAM_STAND_OFF := 0.30               # how far from the crate's end each stands
 const TEAM_GRIP_H := 0.92                  # how high its handholds ride: hip height
-const TEAM_LIFT_MIN := 0.05                # sim minutes the two stand with their hands on it as it comes up
+static var TEAM_LIFT_MIN: float = KGamePace.game_min(3.0)   # sim minutes the two stand with their hands on it as it comes up (3 s)
 ## the porters' dock, where they wait when there is nothing to carry, and how long a cart stands to be unloaded
 const DOCK := "sw_mesa_cliff_vault"
 const DOCK_DOOR := Vector3(-20.0, 4.52, 82.6)
@@ -185,17 +185,20 @@ const CARAVAN_ESCORT_OUTFIT_ROSTER: Array = [
 const TARGET_POPULATION := 720
 const NUM_CARTS := 22
 const MAX_TIES_PER_CITIZEN := 14
-const WALK_M_PER_MIN := 80.0
-const CART_M_PER_MIN := 84.0                # a laden beast's walk, 1.4 m/s (it was 66: slower than the people beside it)
-const CARAVAN_M_PER_MIN := 80.0             # a caravan goes at the pace of those who walk with it
+## the one town pace (RECONCILE step 2, 2026-12-14; KGamePace's 72-minute day): metres a game minute at 1x. Until then the
+## town ran a 24-hour day at 1x and walked 80 m a game minute; what a body does in the world (a lift, a wagon turned, a
+## gap on the road) is set in world seconds or metres below, so it keeps its real length on the one clock
+static var WALK_M_PER_MIN: float = KGamePace.town_m_per_min()                             # 1.43 m/s: 4.29
+static var CART_M_PER_MIN: float = KGamePace.m_per_min(KGamePace.TOWN_CART_MPS)          # a laden beast's walk, 1.4 m/s
+static var CARAVAN_M_PER_MIN: float = KGamePace.m_per_min(KGamePace.TOWN_CARAVAN_MPS)    # at the pace of those who walk with it
 const VEH_LANE_M := 1.35                    # a vehicle keeps this far right of the road's middle
 const VEH_EDGE_M := 7.0                     # over this much of a way's ends it leaves its lane for its bay, or comes out to it
 const VEH_SIDE_M := 2.4                     # two vehicles this far apart side by side are clear of each other (passing, or in bays)
 const WAGON_GAP_M := 8.4                    # a caravan's wagons, one behind another
-const CART_GAP_MIN := 0.15                  # two carts leave a depot no nearer together than this (a dozen metres of road)
-const CARAVAN_TURN_WAIT_MIN := 1.0          # come to a stand, a caravan's wagons are turned about where they stand, the last first:
-const CARAVAN_TURN_EACH_MIN := 0.9          # ... one after another,
-const CARAVAN_TURN_MIN := 0.6               # ... each in this long (it leaves the way it came, its last wagon leading)
+static var CART_GAP_MIN: float = 12.6 / CART_M_PER_MIN   # two carts leave a depot no nearer together than this (a dozen metres of road)
+static var CARAVAN_TURN_WAIT_MIN: float = KGamePace.game_min(60.0)   # come to a stand, a caravan's wagons are turned about where they stand, the last first:
+static var CARAVAN_TURN_EACH_MIN: float = KGamePace.game_min(54.0)   # ... one after another,
+static var CARAVAN_TURN_MIN: float = KGamePace.game_min(36.0)        # ... each in this long (it leaves the way it came, its last wagon leading)
 const CART_CAP_M3 := 0.85
 const CART_CAP_KG := 320.0
 # a caravan is six of the two-wheeled carts drawn for it (the donkey cart's 1.1 x 0.9 m bed, a load 0.86 m deep), each
@@ -9543,9 +9546,9 @@ func _step_vehicle_rig_and_beast(veh_node: Node3D, world_pos: Vector3, world_yaw
 			var dir_sgn: float = 1.0 if Vector2(dp.x, dp.z).dot(Vector2(fwd_w.x, fwd_w.z)) >= -0.05 else -1.0
 			d_dist = step_len * dir_sgn
 		elif is_mv:
-			d_dist = (CART_M_PER_MIN / 60.0) * clampf(dt, 0.0, 0.1)
+			d_dist = KGamePace.TOWN_CART_MPS * clampf(dt, 0.0, 0.1)
 	elif is_mv:
-		d_dist = (CART_M_PER_MIN / 60.0) * clampf(dt, 0.0, 0.1)
+		d_dist = KGamePace.TOWN_CART_MPS * clampf(dt, 0.0, 0.1)
 	veh_node.set_meta("last_world_pos", world_pos)
 	if not bool(whl["reseated"]):
 		d_dist = float(whl["roll"])   # what the fixed axle rolled (less than the road point's travel in a turn)

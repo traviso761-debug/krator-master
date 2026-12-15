@@ -11,8 +11,9 @@ const KratorWatercraftSplineScript := preload("res://krator/watercraft_spline.gd
 const EsperClimate := preload("res://esper/es_climate.gd")
 const XaFurnish := preload("res://xanadu/xa_furnish.gd")
 
-const WALK_M_MIN := 72.0
-const GLYP_M_MIN := 48.0
+## the one town pace (RECONCILE step 2, 2026-12-14; KGamePace), metres a game minute at 1x (it walked 72: 24 m/s at 1x)
+static var WALK_M_MIN: float = KGamePace.town_m_per_min()
+static var GLYP_M_MIN: float = KGamePace.m_per_min(KGamePace.TOWN_CARAVAN_MPS)   # the pack glyptodonts' caravan
 const GLYP_GAP := 6.2               # strict >= 4.8 m sequential headway
 const SLICE_MIN := 2.0
 const EMBODY_EVERY := 0.45
@@ -386,6 +387,7 @@ func _populate() -> void:
 
 	var mwi := 0
 	var iwi := 0
+	var isle_free: Array = isle_works.duplicate()
 	var ci := 0
 	for id: String in place_ids:
 		var p: Dictionary = places[id]
@@ -411,12 +413,16 @@ func _populate() -> void:
 			var tier := _tier_for_place(p, ci)
 			var w := ""
 			if age == "adult":
+				# the nearest free post to home (RECONCILE step 2: at the one pace a walk across the city takes hours, so
+				# the plan keeps trips short; posts were dealt in list order)
 				if is_isle:
-					if not isle_works.is_empty():
-						w = isle_works[iwi % isle_works.size()]
-						iwi += 1
-				elif mwi < mainland_works.size():
-					w = mainland_works[mwi]
+					if not isle_free.is_empty():
+						w = _take_nearest_post(isle_free, p["door"])
+					elif not isle_works.is_empty():
+						w = isle_works[iwi % isle_works.size()]      # (more hands than posts: they share, as before)
+					iwi += 1
+				elif not mainland_works.is_empty():
+					w = _take_nearest_post(mainland_works, p["door"])
 					mwi += 1
 			var c := {
 				"id": "er.cit.%d" % ci,
@@ -450,6 +456,22 @@ func _populate() -> void:
 			(hh["members"] as Array).append(c["id"])
 			ci += 1
 	metrics["households"] = households.size()
+
+
+## the free post nearest `at` from `posts` (one entry a post), taken out of the list
+func _take_nearest_post(posts: Array, at: Vector2) -> String:
+	var bi := -1
+	var bd := INF
+	for i in range(posts.size()):
+		var d: float = ((places[posts[i]] as Dictionary)["door"] as Vector2).distance_squared_to(at)
+		if d < bd:
+			bd = d
+			bi = i
+	if bi < 0:
+		return ""
+	var w: String = posts[bi]
+	posts.remove_at(bi)
+	return w
 
 
 # ---------------------------------------------------------------------------------------------------------- Economy & Ledger

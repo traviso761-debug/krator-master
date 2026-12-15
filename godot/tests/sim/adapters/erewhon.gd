@@ -42,7 +42,7 @@ func label() -> String:
 	return "Erehwon"
 
 
-## the pace the layer times its walks at (er_sim_layer.gd WALK_M_MIN, 72 m a game minute), not KGamePace's
+## the pace the layer times its walks at (er_sim_layer.gd WALK_M_MIN, KGamePace.town_m_per_min since RECONCILE step 2)
 func walk_m_min() -> float:
 	return ErSim.WALK_M_MIN
 

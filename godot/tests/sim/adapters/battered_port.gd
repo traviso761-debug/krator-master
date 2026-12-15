@@ -42,7 +42,7 @@ func label() -> String:
 	return "Bè-tõ-pò (Battered Port)"
 
 
-## the pace the layer times its walks at (bp_sim_layer.gd WALK_M_MIN, 72 m a game minute), not KGamePace's
+## the pace the layer times its walks at (bp_sim_layer.gd WALK_M_MIN, KGamePace.town_m_per_min since RECONCILE step 2)
 func walk_m_min() -> float:
 	return BpSim.WALK_M_MIN
 
@@ -211,6 +211,13 @@ func holders() -> Variant:
 		var ld: Dictionary = c.get("load", {})
 		if not ld.is_empty():
 			out["cit:" + str(c["id"])] = [_pos(c), ld.duplicate()]
+		# a worker's pail (a meal or two from the pantry, eaten at the post): filled in the house, so while its carrier is
+		# still in the house (within 16 m of the door the pantry is put at) it stands with the pantry
+		var pl: Dictionary = c.get("pail", {})
+		if not pl.is_empty():
+			var cp: Vector2 = _pos(c)
+			var hd: Vector2 = (places[str(c["home"])] as Dictionary)["door"]
+			out["pail:" + str(c["id"])] = [hd if cp.distance_to(hd) <= 16.0 else cp, pl.duplicate()]
 	for sh: Dictionary in (sim.get("ships") as Array):
 		if str(sh["state"]) == "here":
 			var at: Vector2 = Vector2.ZERO

@@ -315,14 +315,14 @@ func _run() -> void:
 
 	# 8. 3,916 Permanent Citizens + 18-Band War-Muster (`72` Embodied Nomads), KSimNames, `0.00000` Ledger & Active Work!
 	var m: Dictionary = sim.get("metrics") if sim != null else {}
-	ok("3,916 permanent citizens: 3,000 in Mesa/Terrace Town (750 HH) + 916 in 4 Clearing Hamlets (229 HH) & 1.65 m/s One-Pace",
+	ok("3,916 permanent citizens: 3,000 in Mesa/Terrace Town (750 HH) + 916 in 4 Clearing Hamlets (229 HH) & the one town pace",
 		int(m.get("population", 0)) == 3916
 		and int(m.get("town_pop", 0)) == 3000
 		and int(m.get("rural_pop", 0)) == 916
 		and int(m.get("town_households", 0)) == 750
 		and int(m.get("rural_households", 0)) == 229
 		and int(m.get("box_npcs_vis", 99)) == 0
-		and absf(float(m.get("citizen_walk_mps_1x", 99.0)) - 1.65) < 0.05,
+		and absf(float(m.get("citizen_walk_mps_1x", 99.0)) - KGamePace.TOWN_WALK_MPS) < 0.05,
 		"pop=%d town=%d clearings=%d" % [int(m.get("population", 0)), int(m.get("town_pop", 0)), int(m.get("rural_pop", 0))])
 
 	var riders_n: int = 0

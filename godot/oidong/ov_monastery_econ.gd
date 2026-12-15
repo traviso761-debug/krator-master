@@ -133,8 +133,10 @@ const PRICE_MIN := 0.7
 const PRICE_MAX := 1.6
 const PRICE_SHORT := 1.3
 const CARAVAN_HEADWAY := 5.8  # metres between animals/vehicles in file (>= 4.8 m rule)
-const CART_SPEED_M_MIN := 68.0
-const CARAVAN_SPEED_M_MIN := 52.0
+## the one town pace (RECONCILE step 2, 2026-12-14; KGamePace), metres a game minute at 1x (they went 68 and 52: 23 and
+## 17 m/s on the 72-minute day)
+static var CART_SPEED_M_MIN: float = KGamePace.m_per_min(KGamePace.TOWN_CART_MPS)
+static var CARAVAN_SPEED_M_MIN: float = KGamePace.m_per_min(KGamePace.TOWN_CARAVAN_MPS)
 const SLICE_MIN := 5.0
 
 # 5 canonical trade trains arriving along the valley approach road to the Caravanserai

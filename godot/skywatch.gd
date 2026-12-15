@@ -73,7 +73,7 @@ var buildings_visible: bool = true
 var minarets_visible: bool = true
 var placards_visible: bool = false
 var sdfgi_on: bool = false
-var clock_rate: float = 1.0
+var clock_rate: float = KGamePace.one_x()   # game seconds a real second: the one clock's 1x (a game day in 72 real minutes)
 @export var enable_placeholder_crowd: bool = true
 
 var _atm_clock: float = 0.0
@@ -969,7 +969,7 @@ func _setup_ui() -> void:
 		sky.hour = fposmod(h, 24.0)
 		sky._update()
 	)
-	host_ui.clock_rate_selected.connect(func(rv: float) -> void: clock_rate = rv)
+	host_ui.clock_rate_selected.connect(func(rv: float) -> void: clock_rate = rv * KGamePace.one_x())   # the buttons are multiples of the one clock
 	host_ui.poly_action.connect(_on_poly_action)
 	host_ui.gallery_requested.connect(func() -> void: KratorGalleryNav.return_to_gallery(get_tree()))
 	host_ui.minimap_picked.connect(_on_minimap_picked)
@@ -2940,7 +2940,7 @@ func _law_hold_tick() -> bool:
 	if held:
 		if _held_rate_was < 0.0:
 			_held_rate_was = clock_rate
-			clock_rate = 300.0
+			clock_rate = 15.0 * KGamePace.one_x()   # a game hour in 12 s
 		if walker != null:
 			walker.global_position = sim_layer.get("player_cell") as Vector3
 			walker.velocity = Vector3.ZERO
@@ -3042,7 +3042,8 @@ func _process(dt: float) -> void:
 	# Sync wind, live weather & 3D grass motion cleanly to clock speed!
 	var wind_mult := 0.65
 	if clock_rate > 0.0:
-		wind_mult = clock_rate if clock_rate <= 2.0 else minf(6.5, 1.0 + 0.92 * log(clock_rate))
+		var rate_x: float = clock_rate / KGamePace.one_x()   # the wind moves by the clock's multiple of 1x, not its game seconds
+		wind_mult = rate_x if rate_x <= 2.0 else minf(6.5, 1.0 + 0.92 * log(rate_x))
 	_atm_clock += dt * wind_mult
 	var atm_autoload := get_node_or_null("/root/Atmos")
 	if atm_autoload != null:
@@ -3276,7 +3277,7 @@ func _process(dt: float) -> void:
 	# Host UI Telemetry & Minimap sync
 	if host_ui != null:
 		if run_slow_tick:
-			host_ui.sync_standalone_state("SKYWATCH PRIORY (+3,817 m)", sky.hour, clock_rate, sdfgi_on, has_pin)
+			host_ui.sync_standalone_state("SKYWATCH PRIORY (+3,817 m)", sky.hour, clock_rate / KGamePace.one_x(), sdfgi_on, has_pin)
 			var gy: float = height_at(cam.global_position.x, cam.global_position.z)
 			var cam_asl: float = SkywatchCelestial.SUMMIT_DATUM_ASL + cam.global_position.y
 			var extra_s: String = "ASL:    +%.1f m (gnd %+.1f m) | Active Lamps & Braziers: %d" % [cam_asl, gy, _active_lights_count]

@@ -199,6 +199,31 @@ The audit comes first, so every later step is measured. Each step keeps every to
    town writes. Run it on all six; the table in section 3 becomes its output. Nothing in the sims moves yet.
 2. **Pace into KGamePace.** Add the vehicle speeds. Move Battered Port, Erewhon and Girder onto it. Skywatch is the
    owner's decision (section 6, decision 2).
+   **In progress (2026-12-14; the owner: "Skywatch goes on the same pace as everywhere else").** KGamePace gains the
+   registry's `town.porter_ms` (1.2), `town.cart_ms` (1.4), `town.caravan_ms` (1.3) and `town.ship_ms` (2.5), with
+   `m_per_min`, `game_min` (a timed thing set in world seconds) and `one_x`. Every town now reads them: Battered Port
+   (it walked 72 m a game minute, 24 m/s at 1x; its hoist keeps PLAN's 90 s lift and 4-minute cycle in world seconds),
+   Erewhon (72), Girder, Mav's Refuge and Pinnacle Rock (3.3, set for the 48-minute day), Loj Twenny (1.3 m/s),
+   Longsong's carts and caravans (68 and 52: 23 and 17 m/s), and Skywatch (80 m a game minute on a 24-hour day: its 1x
+   is now the 72-minute day, its buttons multiples of it, its lifts, wagon turns, cart gap and a guard's chase kept at
+   their real length). Every town passes P1. What the one pace showed, and what was fixed on the way:
+   - Battered Port: carters were put at their cart from the yard and back (hidden by a 93 m teleport bound); they walk
+     to it and from it now, and stay with it until the trip ends. A hoist's 30 riders stood on one point, now for 30
+     minutes and more: they queue and ride on seats. Workers carry a pail (two meals from the pantry) and eat it at the
+     post. Runner: 13 passed, 9 failed, 3 missing (was 11 / 11 / 3); C1 2 -> 0, C11 4246 -> 103, G1 11 -> 1. Worse:
+     C9 50 -> 1354 (factors eat once on the half day the run starts on: their noon meal is a walk home), C7 0 -> 15
+     (rim posts nobody reached on day 31), I2 the pail filled 19-22 m from the pantry's door point.
+   - Erewhon: posts were dealt in list order; each adult takes the nearest free post now. 12 / 9 / 4 as before; C6a
+     0 -> 244 (walks over 90 minutes), C9 12 -> 41.
+   - Girder, Mav's Refuge, Pinnacle Rock: 11 / 14 / 0 each (P1 passes; the rest as before, within Girder's noise).
+   - Loj Twenny: 25 / 0 / 0. Longsong: 22 / 3 / 0 (C9 1 -> 7, I2 84 -> 5).
+   - Skywatch: runner 18 / 5 / 2 (was 20 / 3 / 2): C1 teleport 414 (stallholders and elders put on their caravanserai
+     beds), C6b walking share, C9 meals. Its own audit 33 / 11: C6d long walk (its limit is 30 game minutes, 2.4 km at the
+     old pace, 130 m now) and C11 bag slow home (90 minutes) are limits set in game minutes for the old pace; its farm
+     households walk 540-580 m to market, over two hours each way. This is the timetable re-plan decision 2 names, as
+     Esper's and Longsong's were on 12-13.
+   Still to do: the re-plans (Skywatch first, then Battered Port's meals and rim posts, Erewhon's long walks), and
+   Skywatch's own limits rebased (in metres or as a share of the day).
 3. **Stores and books.** Write `ktown_store` and the extended `ktown_books`, taken from Esper and proved on Esper: its
    audit must not move. Then Longsong, then Skywatch.
    **Done for Esper and Longsong (2026-12-14).** `town/ktown_store.gd`: `held`, `room_for` (bounded by kg and m3, the

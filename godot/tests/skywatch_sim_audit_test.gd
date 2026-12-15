@@ -10,10 +10,10 @@ const KItemsS := preload("res://krator/items/kitems.gd")
 const KInventoryS := preload("res://krator/items/kinventory.gd")
 
 # ---- the rules' numbers (AUDIT-PLAN.md; the owner may move them) ----
-const WALK_M_PER_MIN := 80.0
-const CART_M_PER_MIN := 84.0
-const TELEPORT_M := 1.25 * WALK_M_PER_MIN + 3.0        # C1
-const CART_TELEPORT_M := 1.25 * CART_M_PER_MIN + 3.0
+static var WALK_M_PER_MIN: float = KGamePace.town_m_per_min()                     # the one town pace (RECONCILE step 2)
+static var CART_M_PER_MIN: float = KGamePace.m_per_min(KGamePace.TOWN_CART_MPS)
+static var TELEPORT_M: float = 1.25 * WALK_M_PER_MIN + 3.0        # C1
+static var CART_TELEPORT_M: float = 1.25 * CART_M_PER_MIN + 3.0
 const HOP_M := 4.0                                     # C2
 const CART_HOP_M := 6.0
 const PATH_RATIO := 3.0                                # C3

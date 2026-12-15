@@ -40,7 +40,9 @@ const KCrime := preload("res://krator/crime.gd")
 
 const DATA_DIR := "res://data/battered-port/"
 const SITE_PX := Vector2(435, 259)
-const WALK_M_MIN := 72.0
+## the one town pace (RECONCILE step 2, 2026-12-14; KGamePace): every speed below in metres a game minute at 1x. Until
+## then the town walked 72 m a game minute (24 m/s on a 72-minute day): its times were set for a 24-hour day
+static var WALK_M_MIN: float = KGamePace.town_m_per_min()
 const SLICE_MIN := 2.0
 const EMBODY_EVERY := 0.45
 const EMBODY_RADIUS := 75.0
@@ -49,19 +51,20 @@ const DECAY := {"eat": 1.0 / 420.0, "drink": 1.0 / 260.0, "sleep": 1.0 / 1080.0,
 const MEAL := 0.35
 const STAIR_SLOW := 0.6            # a climber's pace on the cliff stair, of the walking pace
 const STAIR_COST := 1.6            # the stair's cost in the route, a metre of it
-# the hoists (PLAN.md 3.3): counterweighted twin cradles, 90 s a lift; one cradle up and one down every cycle
-const HOIST_CYCLE := 4.0           # minutes between departures (the lift, the sluice, loading)
-const HOIST_RIDE := 1.5            # minutes a ride
+# the hoists (PLAN.md 3.3): counterweighted twin cradles, 90 s a lift; one cradle up and one down every cycle (the
+# lift and the cycle are world seconds, in game minutes on the one clock: 30 and 80 at a 72-minute day)
+static var HOIST_CYCLE: float = KGamePace.game_min(240.0)   # minutes between departures (the lift, the sluice, loading)
+static var HOIST_RIDE: float = KGamePace.game_min(90.0)     # minutes a ride
 const HOIST_PEOPLE := 30           # people a cradle
 const HOIST_GOODS := 60.0          # units of goods a cradle (12 crates)
-const HOIST_COST_M := 230.0        # the hoist's weight in a route (a ride and the mean wait, in walking metres)
+static var HOIST_COST_M: float = (HOIST_RIDE + 0.5 * HOIST_CYCLE) * WALK_M_MIN   # the hoist's weight in a route (a ride and the mean wait, in walking metres)
 # the ships
-const SHIP_M_MIN := 150.0          # in the Kettle and the throat, under oars and a reefed sail
+static var SHIP_M_MIN: float = KGamePace.m_per_min(KGamePace.TOWN_SHIP_MPS)   # in the Kettle and the throat, under oars and a reefed sail
 const MAX_DWELL := 360.0
 const PORTER_LOAD := 30.0          # units a porter carries a trip
 const PORTER_STRENGTH := 16.0
 # the carts (krator/wheeled.gd draws them in bp_ships.gd)
-const CART_M_MIN := 54.0
+static var CART_M_MIN: float = KGamePace.m_per_min(KGamePace.TOWN_PORTER_MPS)   # a carter's hand cart, pushed laden
 const CART_CAP := 120.0
 const CART_HEADWAY := 6.0          # the dispatcher's headway (the gate is 4.8 m)
 const CART_LANE := 1.2
@@ -904,6 +907,21 @@ func _setup_hoists() -> void:
 		hi += 1
 
 
+## the seat the last _hoist_board booked, and how many cradles on from the next it is (where the rider waits and stands)
+var _last_seat := 0
+var _last_wait := 0
+
+
+## where seat `k` stands in a cradle or at a hoist's foot, off the cradle's point: a sunflower 0.4 m apart (30 seats in
+## some 2.2 m), so the riders of one cradle, and the queue for the next, do not stand on one point
+static func _seat_off(k: int) -> Vector2:
+	if k <= 0:
+		return Vector2.ZERO
+	var r: float = 0.4 * sqrt(float(k))
+	var ang: float = float(k) * 2.39996
+	return Vector2(cos(ang), sin(ang)) * r
+
+
 ## the next cradle a rider at the foot (or head) at time t can board: its departure (a seat booked)
 func _hoist_board(hi: int, t: float, up: bool) -> float:
 	var h: Dictionary = hoists[hi]
@@ -913,6 +931,8 @@ func _hoist_board(hi: int, t: float, up: bool) -> float:
 		var n: int = int(_hoist_seats.get(key, 0))
 		if n < HOIST_PEOPLE:
 			_hoist_seats[key] = n + 1
+			_last_seat = n
+			_last_wait = k
 			if k > 0:
 				metrics["hoist_waits"] += 1
 			metrics["hoist_riders"] += 1
@@ -1235,6 +1255,11 @@ func _choose_task(c: Dictionary) -> void:
 		dest = _nearest_with("DRINK", c, str(c["home"]))
 		act = "DRINK"
 		dur = 5.0
+	elif (float(n["eat"]) < 0.35 or (_sched_act(c) == "EAT" and float(n["eat"]) < 0.75)) and _pail_kg(c) >= MEAL and str(c["work"]) != "" \
+			and (at_work or (_sched_act(c) == "EAT" and str(c["place"]) == str(c["work"]))):
+		dest = str(c["work"])
+		act = "EAT"               # the pail, eaten at the post (RECONCILE step 2: a walk home is a real walk now)
+		dur = 20.0
 	elif float(n["eat"]) < 0.35 or (_sched_act(c) == "EAT" and float(n["eat"]) < 0.75):
 		dest = str(c["home"])
 		act = "EAT"
@@ -1254,6 +1279,8 @@ func _choose_task(c: Dictionary) -> void:
 		dest = str(c["work"])
 		act = "WORK"
 		dur = 60.0
+		if str(c["place"]) == str(c["home"]):
+			_take_pail(c, hh)
 		var job := _porter_job(c) if role == "bp_rigger" else {}
 		if not job.is_empty():
 			dest = str(job["place"])
@@ -1434,6 +1461,7 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, speed: float 
 		TI.append(str(l[3]))
 	var t := t_here
 	for i in range(pts.size()):
+		var off := Vector2.ZERO
 		if i > 0:
 			var kind: String = str(kinds[i])
 			var a: Vector2 = pts[i - 1]
@@ -1442,14 +1470,22 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, speed: float 
 				var hi: int = int(kind.get_slice(":", 1))
 				var up: bool = str(tiers[i]) == "rim"
 				var dep := _hoist_board(hi, t, up)
-				P.append(a)
+				# the rider waits in the queue at the foot (its place in it by seat and cradle), steps aboard at the
+				# departure to its seat, and rides there: a cradle's 30 do not stand on one point
+				off = _seat_off(_last_seat)
+				var q_off: Vector2 = _seat_off(_last_seat + HOIST_PEOPLE * (_last_wait + 1)) if _last_wait < 3 else _seat_off(_last_seat + HOIST_PEOPLE * 4)
+				var t_q: float = minf(dep, t + q_off.length() / speed)
+				for pt: Vector2 in [a + q_off, a + q_off, a + off]:
+					P.append(pt)
+					Y.append(float(ys[i - 1]))
+					TI.append(str(tiers[i - 1]))
+				T.append(t_q)
+				T.append(maxf(t_q, dep - 0.2))
 				T.append(dep)
-				Y.append(float(ys[i - 1]))
-				TI.append(str(tiers[i - 1]))
 				t = dep + HOIST_RIDE
 			else:
 				t += a.distance_to(b) / (speed * (STAIR_SLOW if kind == "stair" else 1.0))
-		P.append(pts[i])
+		P.append((pts[i] as Vector2) + off)
 		T.append(t)
 		Y.append(float(ys[i]))
 		TI.append(str(tiers[i]))
@@ -1522,12 +1558,32 @@ func stacked_pairs(r: float = 0.6) -> int:
 func _complete(c: Dictionary) -> void:
 	_needs_now(c)
 	var act: String = str(c["act"])
+	# a carter stays with the cart until its trip is done (its stages put back by headway can outrun the task's end):
+	# held over to the cart's next stage, not given another task while the cart is out
+	if act == "CART" and c.has("cart") and not ((carts[int(c["cart"])] as Dictionary)["job"] as Dictionary).is_empty():
+		c["task_end"] = maxf(clock_min + SLICE_MIN, float(((carts[int(c["cart"])] as Dictionary)["job"] as Dictionary).get("t_next", clock_min)))
+		_schedule(c)
+		return
 	var n: Dictionary = c["needs"]
 	var hh := _hh(c)
 	var pantry: Dictionary = hh["pantry"]
 	match act:
 		"EAT":
+			var pail: Dictionary = c.get("pail", {})
+			if str(c["place"]) != str(c["home"]) and _pail_kg(c) >= MEAL:
+				for g0: String in pail.keys():
+					if float(pail[g0]) >= MEAL:
+						pail[g0] = float(pail[g0]) - MEAL
+						if float(pail[g0]) <= 1e-9:
+							pail.erase(g0)
+						_book("consumed", g0, MEAL)
+						n["eat"] = 1.0
+						metrics["meals"] += 1
+						metrics["pail_meals"] = int(metrics.get("pail_meals", 0)) + 1
+						break
 			for g: String in food:
+				if float(n["eat"]) >= 1.0:
+					break
 				if float(pantry.get(g, 0.0)) >= MEAL:
 					pantry[g] = float(pantry[g]) - MEAL
 					_book("consumed", g, MEAL)
@@ -1555,6 +1611,36 @@ func _complete(c: Dictionary) -> void:
 	if act in ["SOCIALIZE", "EAT"] and str((places[str(c["place"])] as Dictionary)["kind"]) == "tavern":
 		n["drink"] = 1.0
 	_choose_task(c)
+
+
+## a worker leaving home for the post takes a pail: up to two meals of one food from the household's pantry (carried, so
+## held by the worker: _holdings and the audit's holders count it); eaten at the post when hungry, kept till the next day
+## if not
+const PAIL_MEALS := 2
+func _take_pail(c: Dictionary, hh: Dictionary) -> void:
+	var want: float = float(PAIL_MEALS) * MEAL - _pail_kg(c)
+	if want < MEAL - 1e-9:
+		return
+	var pantry: Dictionary = hh["pantry"]
+	var pail: Dictionary = c.get("pail", {})
+	for g: String in food:
+		var have: float = float(pantry.get(g, 0.0))
+		# (one meal left at home for each of the household, so the pail never empties the pantry)
+		var spare: float = have - float((hh["members"] as Array).size()) * MEAL
+		var q: float = minf(want, floorf(spare / MEAL) * MEAL)
+		if q >= MEAL:
+			pantry[g] = have - q
+			pail[g] = float(pail.get(g, 0.0)) + q
+			c["pail"] = pail
+			metrics["pails"] = int(metrics.get("pails", 0)) + 1
+			return
+
+
+func _pail_kg(c: Dictionary) -> float:
+	var kg := 0.0
+	for g: String in (c.get("pail", {}) as Dictionary):
+		kg += float((c["pail"] as Dictionary)[g])
+	return kg
 
 
 func _buy(c: Dictionary, hh: Dictionary) -> void:
@@ -1641,6 +1727,8 @@ func _holdings() -> Dictionary:
 	for c_v: Variant in citizens:
 		if not ((c_v as Dictionary)["load"] as Dictionary).is_empty():
 			_add_into(out, (c_v as Dictionary)["load"])
+		if (c_v as Dictionary).has("pail"):
+			_add_into(out, (c_v as Dictionary)["pail"])
 	for h_v: Variant in hoists:
 		for f_v: Variant in ((h_v as Dictionary)["flight"] as Array):
 			_add_into(out, (f_v as Dictionary)["up"])
@@ -2404,7 +2492,14 @@ func _cart_start(ct: Dictionary, c: Dictionary, job: Dictionary) -> void:
 		_down_claimed[job["good"]] = float(_down_claimed.get(job["good"], 0.0)) + CART_CAP
 	job["to"] = to_id
 	var start: Vector2 = (cart_pose(ct, clock_min)["pos"] as Vector2)
-	var leg := _cart_leg(start, from["door"], clock_min)
+	# the carter walks from where he is to the cart's handles first, and the cart leaves when he is there (it used to
+	# leave at once, with the carter put at its handles from the yard: a jump the one pace shows, RECONCILE step 2)
+	var cp0 := cart_pose(ct, clock_min)
+	var at_handles: Vector2 = (cp0["pos"] as Vector2) + (cp0["dir"] as Vector2) * 1.7
+	var here_c: Vector2 = (citizen_pos(c)["pos"] as Vector2) if not c.is_empty() else at_handles
+	var t_board: float = clock_min + here_c.distance_to(at_handles) / WALK_M_MIN
+	ct["board"] = {"from": here_c, "to": at_handles, "t0": clock_min, "t1": t_board}
+	var leg := _cart_leg(start, from["door"], t_board)
 	# (no way clear of the lots to it, or on from it: the job left, the claims given back)
 	var onward: Vector2 = (places[to_id] as Dictionary)["door"] if to_id != "" else (places[_rimwh_id] as Dictionary)["door"]
 	if leg.is_empty() or cart_route(from["door"], onward).is_empty() or cart_route(onward, ct["bay"]).is_empty():
@@ -2484,7 +2579,16 @@ func _cart_progress(ct: Dictionary) -> void:
 		if not c.is_empty():
 			_assign(c, str(ct["yard"]), "CART", float(job["t_next"]) - clock_min)
 	else:
+		# the carter leaves the cart at its bay and walks back into the yard from there (not put back in the yard)
+		if not c.is_empty():
+			var cpe := citizen_pos(c)
+			c["spot"] = cpe["pos"]
+			c["t1"] = clock_min
+			c["ts"] = PackedFloat32Array()
 		ct["job"] = {}
+		ct.erase("board")
+		if not c.is_empty() and str(c["act"]) == "CART":
+			_assign(c, str(ct["yard"]), "WORK", 2.0)
 		ct["t_free"] = clock_min + 2.0
 		ct["trips"] = int(ct["trips"]) + 1
 		metrics["cart_trips"] += 1
@@ -2570,8 +2674,8 @@ func cart_audit(t0: float, t1: float, step: float = 0.04) -> Dictionary:
 ##               mauled (< 0.6x): every store at the target, the ledgers, and the shed fired
 ## What is taken is booked `stolen`. The turncoat officer's venture (from_v given): his men come by land from the vault
 ## through the passage, on foot, with the player.
-const RIDE_M_MIN := 180.0         # the cutter, under oars and sail
-const RUN_M_MIN := 150.0
+static var RIDE_M_MIN: float = KGamePace.m_per_min(KGamePace.TOWN_SHIP_MPS * 1.2)   # the cutter, under oars and sail: a fifth faster than a laden ship
+static var RUN_M_MIN: float = KGamePace.m_per_min(float(KGamePace.RUN["base"]))   # a raid's run (travel.run_ms)
 const SPOT_M := 2000.0
 const DISMOUNT_M := 30.0
 const ALL_CLEAR_MIN := 20.0
@@ -3396,6 +3500,11 @@ func citizen_pos(c: Dictionary) -> Dictionary:
 	if str(c["act"]) == "CART" and c.has("cart"):
 		var ct: Dictionary = carts[int(c["cart"])]
 		if not (ct["job"] as Dictionary).is_empty():
+			var bd: Dictionary = ct.get("board", {})
+			if not bd.is_empty() and t < float(bd["t1"]):
+				var fb: float = clampf((t - float(bd["t0"])) / maxf(float(bd["t1"]) - float(bd["t0"]), 1e-6), 0.0, 1.0)
+				var db: Vector2 = (bd["to"] as Vector2) - (bd["from"] as Vector2)
+				return {"pos": (bd["from"] as Vector2).lerp(bd["to"], fb), "yaw": atan2(db.x, db.y), "moving": db.length() > 0.05, "outdoor": true}
 			var cp := cart_pose(ct, t)
 			var d: Vector2 = cp["dir"]
 			return {"pos": (cp["pos"] as Vector2) + d * 1.7, "yaw": float(cp["yaw"]), "moving": bool(cp["moving"]), "outdoor": true}

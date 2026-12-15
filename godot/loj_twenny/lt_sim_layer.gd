@@ -6,7 +6,7 @@ extends Node3D
 ##   THE TURNS     every worker on one of three turns (A works 6-14, B 14-22, C 22-6); the loj's bell rings at each. A
 ##                 berth sleeps three, one a turn (hot-bunked: N 21-5 turn A, the children, the elders and the keepers; D
 ##                 5-13 turn B; E 13-21 turn C), so the census is what the drawn beds hold.
-##   THE WALKS     at the drawn pace under KGamePace's 1x (1.3 m/s: some 3.25 m a game minute). A worker leaves home an
+##   THE WALKS     at the one town pace under KGamePace's 1x (TOWN_WALK_MPS, 1.43 m/s: 4.29 m a game minute). A worker leaves home an
 ##                 hour before the turn with a pail (a meal from the pantry, eaten at the works), and the bedsmen and
 ##                 miners live on the west siding over the works deck, the Line's crews on the east.
 ##   THE GOODS     kg with densities (lt_goods.gd), held in the containers the page furnished (a home's mash bin, water
@@ -38,7 +38,7 @@ const KSeats := preload("res://krator/kseats.gd")
 const LtGoods := preload("res://loj_twenny/lt_goods.gd")
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
 
-const WALK_MPS := 1.3                       # a figure's walk in world seconds (sim-integration skill, section 3)
+static var WALK_MPS: float = KGamePace.TOWN_WALK_MPS   # a figure's walk in world seconds: the one town pace (RECONCILE step 2)
 const SLICE_MIN := 1.0
 const GOODS := ["fungus", "grain", "water", "wax", "ore", "plate", "ice"]
 const CURRENCY := "chit"
@@ -124,7 +124,7 @@ const EMBODY_EVERY := 0.45
 var hold: RefCounted = null
 var H: Dictionary = {}
 var crowd: Node3D = null
-var walk_m_min := 3.25
+var walk_m_min := 4.29
 var clock_min := 0.0
 var seed := 20261120
 

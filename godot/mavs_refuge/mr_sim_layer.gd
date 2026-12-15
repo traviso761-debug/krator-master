@@ -7,7 +7,7 @@ extends Node3D
 ## 2-Food = `3x` Fill Anti-Monoculture Meal Basket (`maxShare <= 0.50`, full `0.452 kg/d` human appetite; `0.667` Low-G
 ## feed applied strictly to mounts & draught beasts!), Perishable Spoilage, Daily Clothes & Tool Wear,
 ## 72h EMA Dynamic Scarcity Prices + `KNews` Trade Bias, `KSeats` Bench Sitting, `KCorpses` Registry,
-## `KGamePace` One-Pace (`1.65 m/s` at `1x` — zero zooming!), `KratorNpcTalk` & `KratorSelectionStatus` Inspection.
+## `KGamePace` One-Pace (`TOWN_WALK_MPS` at `1x` — zero zooming!), `KratorNpcTalk` & `KratorSelectionStatus` Inspection.
 
 const KSeatsScript := preload("res://krator/kseats.gd")
 const KCorpsesScript := preload("res://krator/kcorpses.gd")
@@ -25,12 +25,11 @@ const IZANI_ASSIMILATED_TARGET: int = 880 # Exact 20.0% of 4,400 residents: assi
 const HUMAN_DAILY_FOOD_KG: float = 0.452
 const BEAST_LOW_G_FEED: float = 0.667
 
-## `KGamePace` One-Pace calibration (`KGamePace.DAY_REAL_MIN = 48.0` -> `0.5` sim-min per real second at `1x`):
-## `3.30 m / sim-min * 0.5 sim-min / real-sec = 1.65 m/s` natural human walking stride at `1x`!
 const SLICE_MIN: float = 0.50
-const WALK_M_SIM_MIN: float = 3.30
-const PORTER_M_SIM_MIN: float = 2.70
-const CONVOY_M_SIM_MIN: float = 2.60
+## the one town pace (RECONCILE step 2, 2026-12-14): KGamePace's walk, laden porter and caravan, in metres a sim minute
+static var WALK_M_SIM_MIN: float = KGamePace.town_m_per_min()                     # 1.43 m/s at 1x: 4.29
+static var PORTER_M_SIM_MIN: float = KGamePace.m_per_min(KGamePace.TOWN_PORTER_MPS)   # 1.2 m/s: 3.6
+static var CONVOY_M_SIM_MIN: float = KGamePace.m_per_min(KGamePace.TOWN_CARAVAN_MPS)  # 1.3 m/s: 3.9
 const CONVOY_HEADWAY_M: float = 6.8 # >= 4.8 m sequential headway (`pitfalls.md §19`)
 const EMBODY_RADIUS: float = 58.0
 const EMBODY_RELEASE_RADIUS: float = 78.0
@@ -194,7 +193,7 @@ var metrics: Dictionary = {
 	"market_sales": 0,
 	"avg_happiness": 82.0,
 	"worker_efficiency": 1.0,
-	"citizen_walk_mps_1x": 1.65,
+	"citizen_walk_mps_1x": KGamePace.TOWN_WALK_MPS,
 	"box_npcs_vis": 0,
 	"off_bed_sleepers": 0,
 	"cargo_overflow": 0,
@@ -1629,7 +1628,7 @@ func _tick_slice(dt_m: float) -> void:
 		if corpses != null:
 			corpses.call("tick", clock_min)
 
-	# 6. Update Citizen & Named NPC Schedules (`0` off-bed sleepers, smooth `1.65 m/s` `1x` walking!)
+	# 6. Update Citizen & Named NPC Schedules (`0` off-bed sleepers, the one town pace at `1x`!)
 	_update_citizen_poses_for_hour(hr, dt_m)
 	off_bed_sleepers()
 
@@ -2592,7 +2591,7 @@ func build_selection_status_at(world_pos: Vector3) -> Dictionary:
 						"kind": "object",
 						"badge": "CANOPY HAULER",
 						"name": str(src.get("name", "Canopy Hauler")),
-						"subtitle": "In-Transit Confederacy Logistics (`1.35 m/s` One-Pace)",
+						"subtitle": "In-Transit Confederacy Logistics",
 						"properties": [
 							["Cargo", "%s (%.1f kg in transit)" % [pg.replace("_", " "), float(src.get("carry_kg", 0.0))]],
 							["Unit Price", "%.2f Talents / kg" % get_unit_price(pg)],

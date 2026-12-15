@@ -9,7 +9,7 @@ extends Node3D
 ##   - Perishable Spoilage, Daily Clothes & Scrap-Tool Wear, 72h EMA Dynamic Scarcity Prices + `KNews` Bias
 ##   - Refuge Muster Bell (`toggle_refuge_bell()` — rural households shelter inside the central fortified palisade!)
 ##   - Bespoke `girder_ruin_rigger` & `npc_girder_scrap_warden` 1K PBR rigged outfits (`0` box NPCs!), `KSeats`, `KCorpses`,
-##     `KGamePace` One-Pace (`1.65 m/s` at `1x`), `KratorNpcTalk`, and `KratorSelectionStatus`.
+##     `KGamePace` One-Pace (`TOWN_WALK_MPS` at `1x`), `KratorNpcTalk`, and `KratorSelectionStatus`.
 
 const KSeatsScript := preload("res://krator/kseats.gd")
 const KCorpsesScript := preload("res://krator/kcorpses.gd")
@@ -30,9 +30,10 @@ const HUMAN_DAILY_FOOD_KG: float = 0.452
 const BEAST_LOW_G_FEED: float = 0.667
 
 const SLICE_MIN: float = 0.50
-const WALK_M_SIM_MIN: float = 3.30   # 3.30 * 0.5 = 1.65 m/s at 1x One-Pace!
-const PORTER_M_SIM_MIN: float = 2.70
-const CONVOY_M_SIM_MIN: float = 2.65
+## the one town pace (RECONCILE step 2, 2026-12-14): KGamePace's walk, laden porter and caravan, in metres a sim minute
+static var WALK_M_SIM_MIN: float = KGamePace.town_m_per_min()                     # 1.43 m/s at 1x: 4.29
+static var PORTER_M_SIM_MIN: float = KGamePace.m_per_min(KGamePace.TOWN_PORTER_MPS)   # 1.2 m/s: 3.6
+static var CONVOY_M_SIM_MIN: float = KGamePace.m_per_min(KGamePace.TOWN_CARAVAN_MPS)  # 1.3 m/s: 3.9
 const CONVOY_HEADWAY_M: float = 6.8
 const EMBODY_RADIUS: float = 62.0
 const EMBODY_RELEASE_RADIUS: float = 84.0
@@ -183,7 +184,7 @@ var metrics: Dictionary = {
 	"market_sales": 0,
 	"avg_happiness": 83.0,
 	"worker_efficiency": 1.0,
-	"citizen_walk_mps_1x": 1.65,
+	"citizen_walk_mps_1x": KGamePace.TOWN_WALK_MPS,
 	"box_npcs_vis": 0,
 	"off_bed_sleepers": 0,
 	"cargo_overflow": 0,
@@ -1423,7 +1424,7 @@ func set_nomad_band_stage_override(
 
 
 # ---------------------------------------------------------------------------
-# 6. Stepping the Simulation (`KGamePace` One-Pace `1.65 m/s` at `1x`)
+# 6. Stepping the Simulation (`KGamePace` One-Pace `TOWN_WALK_MPS` at `1x`)
 # ---------------------------------------------------------------------------
 func step_minutes(total_min: float) -> void:
 	var rem: float = maxf(0.0, total_min)
@@ -2385,7 +2386,7 @@ func build_selection_status_at(world_pos: Vector3) -> Dictionary:
 						"kind": "object",
 						"badge": "GÖRDAR RIGGER-HAULER",
 						"name": str(src.get("name", "Rigger-Hauler")),
-						"subtitle": "In-Transit Tower & Market Logistics (`1.35 m/s` One-Pace)",
+						"subtitle": "In-Transit Tower & Market Logistics",
 						"properties": [
 							["Cargo", "%s (%.1f kg in transit)" % [pg.replace("_", " "), float(src.get("carry_kg", 0.0))]],
 							["Unit Price", "%.2f Talents / kg" % get_unit_price(pg)],

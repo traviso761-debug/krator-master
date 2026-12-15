@@ -122,6 +122,26 @@
       "derived": {"m_per_game_min": "walk_ms x day_real_min x 60 / 1440 = 4.29"},
       "note": "a brisk human walk, under the player's travel.walk_ms (1.9). A town's sim counts its walks at this pace in game minutes (never core/simulation's timeScale shortcut), and its plan keeps trips short (the sim-integration skill: at most 15% of a town's time on the way)"
     },
+    "town.porter_ms": {
+      "value": 1.2, "unit": "m/s a porter under a load walks in a town (the drawn speed and the sim's)", "domain": "movement", "owner": "master", "status": "proposed",
+      "source": "RECONCILE step 2, 2026-12-14 (godot/krator/sim/RECONCILE.md): one pace for every town; Girder's laden porter was 0.82 of its walk", "readers": ["godot/krator/game_pace.gd (KGamePace.TOWN_PORTER_MPS): Girder, Mav's Refuge, Pinnacle Rock"],
+      "note": "under town.walk_ms (1.43): a back load slows the walk. Counted in game minutes by KGamePace.m_per_min (3.6 m a game minute at a 72-minute day)"
+    },
+    "town.cart_ms": {
+      "value": 1.4, "unit": "m/s a beast's cart goes in a town and on its roads, laden, at a walk", "domain": "movement", "owner": "master", "status": "proposed",
+      "source": "RECONCILE step 2, 2026-12-14: Skywatch's laden beast (1.4 m/s); Longsong's carts went 68 m a game minute (23 m/s at 1x)", "readers": ["godot/krator/game_pace.gd (KGamePace.TOWN_CART_MPS): Skywatch, Longsong"],
+      "note": "the drover walks beside it, so it keeps near town.walk_ms (4.2 m a game minute)"
+    },
+    "town.caravan_ms": {
+      "value": 1.3, "unit": "m/s a pack caravan or convoy goes on a town's roads", "domain": "movement", "owner": "master", "status": "proposed",
+      "source": "RECONCILE step 2, 2026-12-14: a caravan goes at the pace of those who walk with it (Skywatch); Longsong's went 52 m a game minute (17 m/s at 1x), Girder's convoys 0.8 of its walk", "readers": ["godot/krator/game_pace.gd (KGamePace.TOWN_CARAVAN_MPS): Skywatch, Longsong, Girder, Mav's Refuge, Pinnacle Rock"],
+      "note": "laden beasts and their drovers (3.9 m a game minute). The road between towns is travel.*; this is the last stretch a town draws"
+    },
+    "town.ship_ms": {
+      "value": 2.5, "unit": "m/s a ship works a harbour at (under oars and a reefed sail) when its spec gives no speed", "domain": "movement", "owner": "master", "status": "proposed",
+      "source": "RECONCILE step 2, 2026-12-14: Battered Port's ships went 150 m a game minute (50 m/s at 1x); 2.5 m/s is what that was on the old 24-hour day", "readers": ["godot/krator/game_pace.gd (KGamePace.TOWN_SHIP_MPS): Battered Port"],
+      "note": "a harbour pace (7.5 m a game minute); at sea a ship goes at its spec's speed_mps (travel.ride)"
+    },
     "clock.steps": {
       "value": [0, 1, 2, 5], "unit": "clock speed steps (pause, 1x, 2x, 5x)", "domain": "clock", "owner": "needs", "status": "proposed",
       "source": "owner 2026-12-03; coordinator", "readers": ["godot/xsphere (06)", "godot/krator/host_ui.gd ([0,1,60,300] today)"],
