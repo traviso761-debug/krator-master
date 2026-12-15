@@ -704,6 +704,81 @@ class ExitWatch:
                         self.loop = s
 
 
+# THE CHILD DIES WITH THE HARNESS (2026-12-15: a session stopped its `lock`, the lock was released, and the Godot it had
+# launched ran on as a third GPU job with no lane). On Windows the child starts suspended, goes into a Job Object with
+# JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE, then resumes: everything it starts joins the job, and when this process ends by any
+# means (killed, stopped, crashed) Windows closes the job's last handle and kills the whole tree. Elsewhere the child
+# leads its own process group and an atexit/signal handler kills it (a SIGKILL of the harness is not covered there).
+_JOBS = []                    # the job handles, held open for this process's life
+
+
+def _job_kill_on_close(proc):
+    """Put a suspended `proc` (Popen, CREATE_SUSPENDED) into a new kill-on-close Job Object and resume it. Returns
+    True when it is in the job; on any failure it resumes the process anyway and returns False."""
+    import ctypes
+    from ctypes import wintypes
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    ntdll = ctypes.WinDLL("ntdll")
+    ok = False
+    try:
+        class IO_COUNTERS(ctypes.Structure):
+            _fields_ = [(n, ctypes.c_ulonglong) for n in ("r_ops", "w_ops", "o_ops", "r_bytes", "w_bytes", "o_bytes")]
+
+        class BASIC(ctypes.Structure):
+            _fields_ = [("PerProcessUserTimeLimit", ctypes.c_int64), ("PerJobUserTimeLimit", ctypes.c_int64),
+                        ("LimitFlags", wintypes.DWORD), ("MinimumWorkingSetSize", ctypes.c_size_t),
+                        ("MaximumWorkingSetSize", ctypes.c_size_t), ("ActiveProcessLimit", wintypes.DWORD),
+                        ("Affinity", ctypes.c_size_t), ("PriorityClass", wintypes.DWORD),
+                        ("SchedulingClass", wintypes.DWORD)]
+
+        class EXTENDED(ctypes.Structure):
+            _fields_ = [("BasicLimitInformation", BASIC), ("IoInfo", IO_COUNTERS),
+                        ("ProcessMemoryLimit", ctypes.c_size_t), ("JobMemoryLimit", ctypes.c_size_t),
+                        ("PeakProcessMemoryUsed", ctypes.c_size_t), ("PeakJobMemoryUsed", ctypes.c_size_t)]
+        k32.CreateJobObjectW.restype = wintypes.HANDLE
+        k32.CreateJobObjectW.argtypes = (ctypes.c_void_p, wintypes.LPCWSTR)
+        k32.SetInformationJobObject.argtypes = (wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD)
+        k32.AssignProcessToJobObject.argtypes = (wintypes.HANDLE, wintypes.HANDLE)
+        job = k32.CreateJobObjectW(None, None)
+        if job:
+            info = EXTENDED()
+            info.BasicLimitInformation.LimitFlags = 0x2000          # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+            if (k32.SetInformationJobObject(job, 9, ctypes.byref(info), ctypes.sizeof(info))   # ExtendedLimitInformation
+                    and k32.AssignProcessToJobObject(job, wintypes.HANDLE(int(proc._handle)))):
+                _JOBS.append(job)
+                ok = True
+            else:
+                k32.CloseHandle(job)
+    finally:
+        ntdll.NtResumeProcess.argtypes = (wintypes.HANDLE,)
+        ntdll.NtResumeProcess(wintypes.HANDLE(int(proc._handle)))
+    return ok
+
+
+def popen_tied(argv, **kw):
+    """subprocess.Popen whose process tree cannot outlive this process (see _JOBS above)."""
+    if sys.platform == "win32":
+        kw["creationflags"] = kw.get("creationflags", 0) | 0x00000004          # CREATE_SUSPENDED
+        p = subprocess.Popen(argv, **kw)
+        if not _job_kill_on_close(p):
+            print("harness: could not tie the job's process to this one (Job Object refused); a killed harness may leave "
+                  "it running", file=sys.stderr, flush=True)
+        return p
+    kw["start_new_session"] = True
+    p = subprocess.Popen(argv, **kw)
+    import atexit
+    import signal
+
+    def _kill(*_a):
+        with contextlib.suppress(Exception):
+            os.killpg(p.pid, signal.SIGKILL)
+    atexit.register(_kill)
+    for sg in (signal.SIGTERM, signal.SIGHUP):
+        with contextlib.suppress(Exception):
+            signal.signal(sg, lambda *a: (_kill(), os._exit(143)))
+    return p
+
+
 def run_watched(argv, stall_min=None, watch=(), env=None, cwd=None, feed=None, exit_grace=None):
     """Run `argv`, relaying its output, under the stall watchdog: when it makes no progress for `stall_min` minutes
     (KRATOR_GPU_STALL_MIN, default 25), kill its whole process tree (kill_tree), release any GPU lock it holds, say
@@ -720,8 +795,8 @@ def run_watched(argv, stall_min=None, watch=(), env=None, cwd=None, feed=None, e
     grace = (EXIT_GRACE_S if is_godot(argv) else 0) if exit_grace is None else exit_grace
     ew = ExitWatch() if grace > 0 else None
     Progress = _cloud().Progress
-    p = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, cwd=cwd,
-                         **({} if feed is None else {"stdin": subprocess.PIPE}))
+    p = popen_tied(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, cwd=cwd,
+                   **({} if feed is None else {"stdin": subprocess.PIPE}))
     if feed is not None:
         with contextlib.suppress(OSError):
             p.stdin.write(feed)
@@ -826,7 +901,7 @@ def lock_main(argv):
         with gpu_lock(timeout, what=" ".join(argv)[:120], lane=lane or os.environ.get("KRATOR_GPU_LANE") or "arc") as got:
             print("harness: lane %s (%s)" % (got, lock_path(got)), flush=True)
             if stall == 0:
-                return subprocess.call(argv)
+                return popen_tied(argv).wait()
             return run_watched(argv, stall, watch + out_dirs(argv), exit_grace=grace)
     except GpuLockTimeout as e:
         print("FAILED: " + str(e))
