@@ -74,9 +74,14 @@ func _process(_dt: float) -> bool:
 	frame += 1
 	match phase:
 		"load":
-			if frame >= wait:
+			# a scene that builds its station over many frames (the testbed on the GPU): look again every 60 frames, up to
+			# four times the wait, until some water is there
+			if frame >= wait and (frame - wait) % 60 == 0:
+				flows.clear()
+				stills.clear()
 				_find_water()
-				phase = "aim"
+				if not flows.is_empty() or not stills.is_empty() or frame >= wait * 4:
+					phase = "aim"
 		"run":
 			_run_step()
 		"done":
@@ -115,18 +120,35 @@ func _mats(n: Node, out: Array) -> void:
 		out.append([mi, m])
 
 
+# water_flow or water_still, by the shader's file or, for a copy of it (the testbed's), by its uniforms
+func _kind(m: ShaderMaterial) -> String:
+	var p: String = m.shader.resource_path
+	var c: String = m.shader.code if p == "" else ""
+	if p.ends_with("water_flow.gdshader") or c.contains("uniform bool use_bake"):
+		return "flow"
+	if p.ends_with("water_still.gdshader") or c.contains("uniform bool shore "):
+		return "still"
+	return ""
+
+
 func _find_water() -> void:
 	var all: Array = []
 	_mats(root, all)
 	for e: Array in all:
-		var p: String = (e[1] as ShaderMaterial).shader.resource_path
-		if p.ends_with("water_flow.gdshader") and (e[1] as ShaderMaterial).get_shader_parameter("use_bake") == true:
+		var p: String = _kind(e[1])
+		if p == "flow" and (e[1] as ShaderMaterial).get_shader_parameter("use_bake") == true:
 			flows.append(e)
-		elif p.ends_with("water_still.gdshader") and (e[1] as ShaderMaterial).get_shader_parameter("shore") == true:
+		elif p == "still" and (e[1] as ShaderMaterial).get_shader_parameter("shore") == true:
 			stills.append(e)
 	report["flows_baked"] = flows.size()
 	report["stills_shore"] = stills.size()
-	print("WATER-AB: %d baked ribbons, %d shore stills" % [flows.size(), stills.size()])
+	var n_f := 0
+	var n_s := 0
+	for e: Array in all:
+		var q: String = _kind(e[1])
+		n_f += 1 if q == "flow" else 0
+		n_s += 1 if q == "still" else 0
+	print("WATER-AB: %d baked ribbons (of %d water_flow), %d shore stills (of %d water_still)" % [flows.size(), n_f, stills.size(), n_s])
 
 
 func _flip(on: bool) -> void:
