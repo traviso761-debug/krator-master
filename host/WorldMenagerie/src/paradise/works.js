@@ -295,7 +295,7 @@ export function more2(P,H,W,TW){
   // 169 low emergency strips along the corridor; 170 the PA horns, 171 gas cylinders in their cages, 172 first-aid and eyewash points,
   // 173 each hall's name stencilled big on its far wall, 174 hazard stripes at the doors, 175 cameras with their red lamps
   glow(0x30ff80,0,-12.8,ZC+5.6,2150,0.06,0.06);glow(0x30ff80,0,-12.8,ZC-11.6,2150,0.06,0.06);
-  const CAM=[],NAMES={reactor:'REACTORS',turbine:'TURBINE HALL',power:'POWER',farm:'FARMS',water:'WATER WORKS',air:'AIR PLANT',reservoir:'RESERVOIR',servers:'SKY SERVERS',stores:'STORES',control:'CONTROL',wells:'WELLS',hangar:'HANGAR'};
+  const CAM=[],NAMES={reactor:'REACTORS',turbine:'TURBINE HALL',power:'POWER',farm:'FARMS',water:'WATER WORKS',air:'AIR PLANT',reservoir:'RESERVOIR',servers:'SKY SERVERS',stores:'STORES',control:'CONTROL',wells:'WELLS',hangar:'HANGAR',quantum:'QUANTUM',cryo:'HELIUM PLANT',cooling:'CHILLED WATER',archive:'ARCHIVE',oxygen:'OXYGEN',nitrogen:'NITROGEN',undercroft:'UNDERCROFT',recycle:'RECYCLING',refuge:'REFUGE',mill:'MILL',works:'WORKS',stope1:'STOPE 1',stope2:'STOPE 2'};
   for(const [k,h] of Object.entries(H)){if(k==='lobby')continue;const y=h.y0,yt=h.y1-6;
     cyl(0x6a6c6e,h.x0+30,y,Z0+1.2,0.08,yt-y);K.add('e',G.cone,0x8a8c8e,h.x0+30,yt+0.4,Z0+1.8,{sx:0.5,sy:0.9,sz:0.5,rx:-Math.PI/2});
     for(let i=0;i<4;i++)cyl(i%2?0x3a7a3a:0x8a8c8e,h.x1-25+i*0.6,y,Z0+1,0.22,1.5);box(0x5a5c5e,h.x1-24,y,Z0+1.2,3,1.8,1.4);
