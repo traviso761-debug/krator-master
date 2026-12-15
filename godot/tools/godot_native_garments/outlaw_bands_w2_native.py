@@ -62,11 +62,13 @@ def _band_of(tid: str) -> Dict[str, Any]:
     raise KeyError(f"tier {tid} is in no band of {REGISTRY.name}")
 
 
-def legs_boots(gid: str, p_legs: Any, p_vamp: Any, p_shaft: Any, p_cuff: Any = None, top: float = 0.42) -> Tuple[List[Any], List[Any]]:
+def legs_boots(gid: str, p_legs: Any, p_vamp: Any, p_shaft: Any, p_cuff: Any = None, top: float = 0.42,
+               ease_top: float = 0.016) -> Tuple[List[Any], List[Any]]:
     """Trousers tucked into boots whose shaft stands clear of them (the W1 layer audit found W8's matched pair let the
-    trousers through the shaft at the knee bend: the boots here sit 16 mm off at the top, the trousers bag less)."""
+    trousers through the shaft at the knee bend: the boots here sit 16 mm off at the top, the trousers bag less).
+    `top` is a fraction of foot-to-knee; a shaft reaching the calf's swell (top past ~0.45) wants more `ease_top`."""
     tr = list(trousers(f"{gid}_legs", p_legs, ease=0.012, ease_end=0.0072, bag=0.006, cuff=core.ANKLE + 0.024))
-    bt = list(boots(f"{gid}_boots", p_vamp, p_shaft, top=top, cuff_paint=p_cuff or p_vamp, ease_top=0.016))
+    bt = list(boots(f"{gid}_boots", p_vamp, p_shaft, top=top, cuff_paint=p_cuff or p_vamp, ease_top=ease_top))
     return tr, bt
 
 

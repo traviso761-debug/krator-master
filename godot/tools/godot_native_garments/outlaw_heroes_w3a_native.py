@@ -336,7 +336,7 @@ def build_brann(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     items.append(HERO(f"{px}_mitts", "Brann's Tarred Net-Hauling Gauntlets", "gloves",
                       full_gloves(f"{px}_glv", p_hemp, p_leather, f0=0.56, ease=0.013)))
     legs, feet = w2.legs_boots(px, P("bw_fisher_dk", 0.06, [B("bottom", 0.0, 0.04, "solid", "bw_tar")], fabric="cloth.wool.fulled"),
-                               p_leather, p_tar, p_hemp, top=0.48)
+                               p_leather, p_tar, p_hemp, top=0.48, ease_top=0.022)
     items.append(HERO(f"{px}_breeks", "Brann's Tar-Hemmed Wool Breeks", "legs", legs, legged=True))
     items.append(HERO(f"{px}_wading_boots", "Brann's Tarred Thigh-High Wading Boots", "feet", feet))
     cloak = ob.cape_over(f"{px}_ck", torso, P("bw_night", 0.06, [B("bottom", 0.0, 0.06, "net_mesh", "bw_hemp", "bw_night", 0.10)],
