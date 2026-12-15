@@ -39,6 +39,8 @@ const RULES := ["P1 pace", "H1 day fixed", "H2 two clocks", "C1 teleport", "C6a 
 const STUCK_MIN := 90
 const WALK_SHARE_MAX := 0.15
 const MEALS_DAY := 2
+## C9 judges the run's first day only if the run began before this hour
+const FIRST_DAY_BY_H := 7.0
 const DRINKS_DAY := 1
 const HAND_M := 12.0
 const RESIDUAL := 1e-3
@@ -141,6 +143,8 @@ func _run() -> void:
 	var routes0 := int(ad.call("route_failures"))
 	var t_start: float = float(ad.call("now"))
 	var day0 := int(floor(t_start / 1440.0))
+	var c9_tally := {}
+	var c9_roles := {}
 	for k: int in range(days * 1440):
 		ad.call("step", 1.0)
 		var t: float = float(ad.call("now"))
@@ -193,19 +197,40 @@ func _run() -> void:
 					meals0[i2] = int(pv2["meals"])
 					drinks0[i2] = int(pv2["drinks"])
 					continue
-				if int(pv2["meals"]) >= 0:
+				# a day is judged for meals only if the run saw it from before breakfast: the first day of a run begun at
+				# 11:00 has half its meals behind it (every town's day 30 failed on it)
+				var whole_day: bool = day - 1 > day0 or fposmod(t_start / 60.0, 24.0) < FIRST_DAY_BY_H
+				if int(pv2["meals"]) >= 0 and whole_day:
 					var e: int = int(pv2["meals"]) - int(meals0[i2])
 					if e < MEALS_DAY:
 						_off("C9 meals", "%s (%s) ate %d times on day %d" % [pv2["id"], pv2["role"], e, day - 1])
-				if int(pv2["drinks"]) >= 0:
+						c9_tally["ate|%d" % (day - 1)] = int(c9_tally.get("ate|%d" % (day - 1), 0)) + 1
+						c9_roles[str(pv2["role"])] = int(c9_roles.get(str(pv2["role"]), 0)) + 1
+				if int(pv2["drinks"]) >= 0 and whole_day:
 					var dr: int = int(pv2["drinks"]) - int(drinks0[i2])
 					if dr < DRINKS_DAY:
 						_off("C9 meals", "%s (%s) drank %d times on day %d" % [pv2["id"], pv2["role"], dr, day - 1])
+						c9_tally["drank|%d" % (day - 1)] = int(c9_tally.get("drank|%d" % (day - 1), 0)) + 1
 				meals0[i2] = int(pv2["meals"])
 				drinks0[i2] = int(pv2["drinks"])
 			for pid: Variant in (ad.call("worked_places") as Array):
 				if not worked_day.has("%d|%s" % [day - 1, str(pid)]):
 					_off("C7 work", "nobody worked at %s on day %d" % [str(pid), day - 1])
+	if not c9_tally.is_empty():
+		var keys_t: Array = c9_tally.keys()
+		keys_t.sort()
+		var parts_t := PackedStringArray()
+		for k_t: Variant in keys_t:
+			var kp: PackedStringArray = str(k_t).split("|")
+			parts_t.append("%d %s too little on day %s" % [int(c9_tally[k_t]), kp[0], kp[1]])
+		var roles_t: Array = c9_roles.keys()
+		roles_t.sort_custom(func(x: Variant, y: Variant) -> bool: return int(c9_roles[x]) > int(c9_roles[y]))
+		var by_role := PackedStringArray()
+		for r_t: Variant in roles_t.slice(0, 6):
+			by_role.append("%s %d" % [str(r_t), int(c9_roles[r_t])])
+		(found["C9 meals"]["lines"] as Array).push_front(", ".join(parts_t) + (" (day %d began at the run's start)" % day0) + ("; by role: " + ", ".join(by_role) if not by_role.is_empty() else ""))
+	if fposmod(t_start / 60.0, 24.0) >= FIRST_DAY_BY_H:
+		print("      (C9: day %d not judged for meals: the run began at %02d:%02d, after breakfast)" % [day0, int(fposmod(t_start / 60.0, 24.0)), int(t_start) % 60])
 	if n > 0 and int(ad.call("person", recs[0])["meals"]) < 0:
 		_miss("C9 meals", "the town keeps no count of meals")
 	if teleports > 0:

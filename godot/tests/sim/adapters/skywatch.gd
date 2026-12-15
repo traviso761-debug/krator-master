@@ -434,3 +434,7 @@ func extra_report() -> void:
 		int(met.get("bags_brought_home", 0)), int(met.get("porter_hauls", 0)), int(met.get("cart_deliveries", 0)), int(met.get("caravan_trades", 0)),
 		int(met.get("route_failures", 0))])
 	print("  housing: %d jobs left open and %d dependants not settled for want of a free bed" % [int(sim.get("_jobs_unfilled_no_bed")), int(sim.get("_dependants_unhoused"))])
+	# the mover (krator/kmover.gd): a catch-up is a rule that set someone somewhere with no way, walked there instead
+	var mv: Dictionary = met.get("mover", {})
+	if not mv.is_empty():
+		print("  mover: %d catch-ups (max %.0f m, mean %.0f m), warps %s; e.g. %s" % [int(mv["catchups"]), float(mv["catchup_m_max"]), float(mv["catchup_m_mean"]), str(mv["warps"]), ", ".join(PackedStringArray(mv["examples"]))])

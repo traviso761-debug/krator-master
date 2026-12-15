@@ -187,6 +187,7 @@ kora, Battered Port's hoists and ships) become opt-in rules on the same data. No
 | Governor, spoilage | `ktown_govern.gd`, `ktown_spoil.gd` | as they are | Per-container spoil rates (a cellar is not an open stall) |
 | Books | `ktown_books.gd` (extend) | KTownBooks | The residual check with a holdings function (Esper's `_holdings`: stores, bags, carts, caravans), so `get_ledger_report` is written once; a `consumed` kind |
 | Money | `ktown_money.gd` (extend) and KMoney | KMoney | Opening a town's accounts, the day's close (tills to treasury, wages: `wage`), one EMA price, `shop_record` for KTrade, written once |
+| Movement | `KMover` (`krator/kmover.gd`, new; towns, the open world and its sites) | Skywatch's path sampling | Every pass that set `pos` (beds, pairs, seats, bays, hoists) says where it wants the agent; the mover takes it there at its speed, counts a catch-up, and names a warp |
 | Embodiment | `KratorSimCrowd.step_external_pool` | as it is | One pool manager in place of six copies of `_update_embodiment` and `_configure_pool` |
 | Town features | `ktown_rules/` (new) | each town's | News, unrest and law (Skywatch, already pasted into Battered Port); raids and heat (Esper); moot, Jimjam, kora, wheel, halls, hoists, ships |
 | The audit | `tests/sim/town_audit.gd` (new) | Esper's audit (H1, H2, C1-C12, I1-I7, G1, S1, M1, T1) | Skywatch's extra C rules (C3-C5, C10-C13) and I6; thresholds from KGamePace, not 72 or 80 m/min; one host adapter per town |
@@ -222,8 +223,41 @@ The audit comes first, so every later step is measured. Each step keeps every to
      old pace, 130 m now) and C11 bag slow home (90 minutes) are limits set in game minutes for the old pace; its farm
      households walk 540-580 m to market, over two hours each way. This is the timetable re-plan decision 2 names, as
      Esper's and Longsong's were on 12-13.
-   Still to do: the re-plans (Skywatch first, then Battered Port's meals and rim posts, Erewhon's long walks), and
-   Skywatch's own limits rebased (in metres or as a share of the day).
+   The re-plans so far (2026-12-15): Skywatch's limits rebased (a long walk is 2.4 km, a bag's way home is its limit
+   plus the walk; free time goes no further than an hour's walk, a social visit to a neighbour's house in its place;
+   eating out only when no food is at home; sleepers walk to the bed they claim; carts park where they were last drawn
+   and set out from there; conversation pairs dropped when their spots are out of reach). Own audit 33 / 11 -> 38 / 6:
+   C1, C2 hop and C2 cart hop pass; left C7 (undercroft porters), C8 sleep 5, C9 1 (a night sight-keeper), C10 62%
+   social (wants 80%), I2 1, I3 2. Its runner 20 / 3 / 2. Erewhon: posts dealt by the shortest walk over the whole
+   town (not person by person), social visits within an hour's walk, shopping at the nearest shop with food: C6a 244
+   -> 9 (askari's walks to one shop). Battered Port: carters held with their cart, pails for the town's first morning;
+   its C9 177 (day 31: terrace growers, guards, mariners) now read from meals the layer counts where they are had,
+   not from a rise in the lazy need (which missed a meal begun with the stored need high). The runner judges a day's
+   meals only when the run saw it from before 07:00, and tallies C9 by day and role.
+   Still to do: Battered Port's meals and rim posts (C7), Erewhon's I2 and I3, Skywatch's C10 and C7.
+2a. **One mover (`krator/kmover.gd`, `KMover`; 2026-12-14).** The one pace showed that no sim moves its people as units
+   with a speed: each computes a spot from a task's path and times, and then pass after pass writes `pos` straight (a
+   bed claimed 36 m off, a conversation pair revived on spots from an earlier visit 12 m off, a cart put in a new bay
+   30 m off, a hoist's riders on one seat, a pail filled in a hand 20 m from the pantry). Each was hidden by the old
+   pace's teleport bound, and each patch in step 2 fixed one pass while the next did the same. The owner: "if the
+   citizens were locked in as units with their walk speed teleportation shouldn't be a thing at all"; and the mover
+   "should be able to govern movement in both the towns and the open world plus its various sites". So:
+   - `KMover` is the only writer of where an agent is drawn: a sim says where each wants to be; `follow(a, want, now,
+     m_min, book)` moves what is drawn toward it at the agent's speed and never faster (a frame's reach is the speed x
+     the minutes x 1.25, plus 1.2 m of slack for a wander, a step, a snap). Speeds by kind from KGamePace (`m_min`:
+     walk, porter, cart, caravan, ship), so no caller writes a number.
+   - A wanted spot out of reach is gone to at that speed: a **catch-up**, counted in the caller's book with examples,
+     because a rule put the agent somewhere with no way; the fix still belongs in that rule. Nothing is drawn jumping
+     while it is found.
+   - A jump the game means is `warp(a, why)`: set-up, a fast-travel ride (the fast-travel rule: no teleport, but a
+     ride's arrival is its own), a streamed region coming in, a body taken away. Time going back (a reload, an earlier
+     hour) is a warp. Warps are counted apart, by why.
+   - Plain data on the agent's dictionary (`mv_at`, `mv_t`) and a book per world, so the open world, a site and a town
+     inside the open world keep their own counts; nothing touches a node. Test: `tests/sim/ktown_test.gd` `_mover`.
+   - Adoption: Skywatch first (its citizens and carts, after its poses and headway; its runner and own audit print the
+     catch-ups), then Battered Port and Erewhon, then each town as step 5 gives it the walk graph; the open world's
+     crowds, caravans and camps when they are embodied. A town is on the mover when it writes no drawn position
+     anywhere else (the drift lint, section 6, gets `pos` writes outside the pose pass).
 3. **Stores and books.** Write `ktown_store` and the extended `ktown_books`, taken from Esper and proved on Esper: its
    audit must not move. Then Longsong, then Skywatch.
    **Done for Esper and Longsong (2026-12-14).** `town/ktown_store.gd`: `held`, `room_for` (bounded by kg and m3, the

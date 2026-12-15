@@ -385,7 +385,6 @@ func _populate() -> void:
 			else:
 				mainland_works.append(id)
 
-	var mwi := 0
 	var iwi := 0
 	var isle_free: Array = isle_works.duplicate()
 	var ci := 0
@@ -411,19 +410,7 @@ func _populate() -> void:
 		for k in range(n):
 			var age := "child" if k >= 2 and _h(ci, 1) < 0.35 else ("elder" if k >= 2 and _h(ci, 2) < 0.15 else "adult")
 			var tier := _tier_for_place(p, ci)
-			var w := ""
-			if age == "adult":
-				# the nearest free post to home (RECONCILE step 2: at the one pace a walk across the city takes hours, so
-				# the plan keeps trips short; posts were dealt in list order)
-				if is_isle:
-					if not isle_free.is_empty():
-						w = _take_nearest_post(isle_free, p["door"])
-					elif not isle_works.is_empty():
-						w = isle_works[iwi % isle_works.size()]      # (more hands than posts: they share, as before)
-					iwi += 1
-				elif not mainland_works.is_empty():
-					w = _take_nearest_post(mainland_works, p["door"])
-					mwi += 1
+			var w := ""             # (dealt below, once everyone is housed)
 			var c := {
 				"id": "er.cit.%d" % ci,
 				"home": id,
@@ -455,23 +442,52 @@ func _populate() -> void:
 			citizens.append(c)
 			(hh["members"] as Array).append(c["id"])
 			ci += 1
+	# the posts, dealt shortest walk first over the whole town (RECONCILE step 2: at the one pace a walk across the city
+	# takes hours; posts were dealt in list order, which sent some a kilometre to work)
+	_deal_posts(false, mainland_works)
+	_deal_posts(true, isle_free)
+	# (on the isle, more hands than posts: the rest share them, as before)
+	for c_r: Dictionary in citizens:
+		if bool(c_r["is_isle"]) and str(c_r["age"]) == "adult" and str(c_r["work"]) == "" and not isle_works.is_empty():
+			c_r["work"] = isle_works[iwi % isle_works.size()]
+			iwi += 1
 	metrics["households"] = households.size()
 
 
-## the free post nearest `at` from `posts` (one entry a post), taken out of the list
-func _take_nearest_post(posts: Array, at: Vector2) -> String:
-	var bi := -1
-	var bd := INF
-	for i in range(posts.size()):
-		var d: float = ((places[posts[i]] as Dictionary)["door"] as Vector2).distance_squared_to(at)
-		if d < bd:
-			bd = d
-			bi = i
-	if bi < 0:
-		return ""
-	var w: String = posts[bi]
-	posts.remove_at(bi)
-	return w
+## deal `posts` (one entry a post) to the adults of the isle or the mainland with none yet: every (adult, post) pair by
+## its distance from home, shortest first, each adult and each post once; the posts left stay in `posts`
+func _deal_posts(isle: bool, posts: Array) -> void:
+	var who: Array = []
+	for c_v: Dictionary in citizens:
+		if bool(c_v["is_isle"]) == isle and str(c_v["age"]) == "adult" and str(c_v["work"]) == "":
+			who.append(c_v)
+	var pairs: Array = []
+	for i in range(who.size()):
+		var hd: Vector2 = (places[str((who[i] as Dictionary)["home"])] as Dictionary)["door"]
+		for j in range(posts.size()):
+			pairs.append([hd.distance_squared_to((places[posts[j]] as Dictionary)["door"] as Vector2), i, j])
+	pairs.sort_custom(func(a: Array, b: Array) -> bool:
+		if float(a[0]) != float(b[0]):
+			return float(a[0]) < float(b[0])
+		if int(a[1]) != int(b[1]):
+			return int(a[1]) < int(b[1])
+		return int(a[2]) < int(b[2]))
+	var used_w := {}
+	var used_p := {}
+	for pr: Array in pairs:
+		var i2: int = int(pr[1])
+		var j2: int = int(pr[2])
+		if used_w.has(i2) or used_p.has(j2):
+			continue
+		used_w[i2] = true
+		used_p[j2] = true
+		(who[i2] as Dictionary)["work"] = posts[j2]
+	var left: Array = []
+	for j3 in range(posts.size()):
+		if not used_p.has(j3):
+			left.append(posts[j3])
+	posts.clear()
+	posts.append_array(left)
 
 
 # ---------------------------------------------------------------------------------------------------------- Economy & Ledger
@@ -593,6 +609,30 @@ func _store_for(g: String) -> Dictionary:
 	return {}
 
 
+## the mainland store or shop nearest where `c` stands with at least a meal of any food in stock
+func _food_near(c: Dictionary) -> Dictionary:
+	var at: Vector2 = c["spot"] as Vector2
+	var best: Dictionary = {}
+	var bd := INF
+	for id: String in place_ids:
+		var p: Dictionary = places[id]
+		if bool(p.get("is_isle", false)) or not (bool(p.get("store", false)) or not (p.get("shop", []) as Array).is_empty()):
+			continue
+		var st: Dictionary = p["stock"]
+		var has := false
+		for g: String in FOOD:
+			if float(st.get(g, 0.0)) >= MEAL:
+				has = true
+				break
+		if not has:
+			continue
+		var d: float = at.distance_to(p["door"] as Vector2)
+		if d < bd:
+			bd = d
+			best = p
+	return best if not best.is_empty() else _store_for("grain")
+
+
 func _choose_task(c: Dictionary) -> void:
 	var n: Dictionary = c["needs"]
 	var h := _hour_of(clock_min)
@@ -615,7 +655,9 @@ func _choose_task(c: Dictionary) -> void:
 			act = "EAT"
 			dur = 18.0
 		elif not bool(c.get("is_isle", false)):
-			var st := _store_for("grain")
+			# the nearest store or shop with a meal's food in stock (RECONCILE step 2: it was the first store in the
+			# list, a 90-minute walk for half the town)
+			var st := _food_near(c)
 			dest = str(st.get("id", c["home"]))
 			act = "BUY"
 			dur = 16.0
@@ -627,8 +669,10 @@ func _choose_task(c: Dictionary) -> void:
 		dest = str(c["work"])
 		act = "WORK"
 		dur = 60.0
-	elif not bool(c.get("is_isle", false)) and float(n["social"]) < 0.55:
-		dest = "er.square"
+	elif not bool(c.get("is_isle", false)) and float(n["social"]) < 0.55 and _social_pick(c, h) != "":
+		# company at the nearest open place that keeps it, within SOCIAL_WALK_MIN's walk by the streets (RECONCILE step 2:
+		# every citizen went to the square, which at the one pace is two hours' walk from the citadel); else at home
+		dest = str(c["social_pick"])
 		act = "SOCIALIZE"
 		dur = 35.0
 	else:
@@ -639,6 +683,43 @@ func _choose_task(c: Dictionary) -> void:
 	if not places.has(dest):
 		dest = str(c["home"])
 	_assign(c, dest, act, dur)
+
+
+## company is sought no farther than this walk, game minutes (at the one pace about 260 m)
+const SOCIAL_WALK_MIN := 60.0
+
+
+## _nearest_social, kept on the citizen for the task that follows
+func _social_pick(c: Dictionary, h: float) -> String:
+	c["social_pick"] = _nearest_social(c, h)
+	return str(c["social_pick"])
+
+
+## the open mainland place nearest where `c` stands that keeps company (SOCIALIZE), within SOCIAL_WALK_MIN; "" if none
+func _nearest_social(c: Dictionary, h: float) -> String:
+	var at: Vector2 = c["spot"] as Vector2
+	var best := ""
+	var bd := SOCIAL_WALK_MIN * WALK_M_MIN / 1.3
+	for id: String in place_ids:
+		var p: Dictionary = places[id]
+		if bool(p.get("is_isle", false)) or not (p["acts"] as Array).has("SOCIALIZE") or str(p["kind"]) == "house":
+			continue
+		var hr: Array = p["hours"]
+		if hr.size() >= 2 and (h < float(hr[0]) or h >= float(hr[1])):
+			continue
+		var d: float = at.distance_to(p["door"] as Vector2)
+		if d < bd:
+			bd = d
+			best = id
+	# the way there by the streets, not the straight line (a wall can make 200 m a 90-minute walk)
+	if best != "":
+		var rt: Array = find_route(at, places[best]["door"])
+		var L := 0.0
+		for i in range(rt.size() - 1):
+			L += (rt[i] as Vector2).distance_to(rt[i + 1])
+		if L > SOCIAL_WALK_MIN * WALK_M_MIN:
+			return ""
+	return best
 
 
 func _assign(c: Dictionary, dest: String, act: String, dur: float) -> void:

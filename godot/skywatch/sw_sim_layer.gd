@@ -29,6 +29,9 @@ const KTownSpoil := preload("res://krator/sim/town/ktown_spoil.gd")
 const KTownMoney := preload("res://krator/sim/town/ktown_money.gd")
 const KTownRota := preload("res://krator/sim/town/ktown_rota.gd")
 const KTownAbstract := preload("res://krator/sim/town/ktown_abstract.gd")
+const KMover := preload("res://krator/kmover.gd")
+## the mover's counts for this town (catch-ups: a rule that put someone somewhere with no way; warps)
+var mover_book: Dictionary = {}
 ## Money (the owner, 2026-12-11; LORE.md, "Coinage is settled"): Jimjam's coin is the rupee, 12 to the Izani Talent.
 ## Households, tills and the Crown's purse for wages keep rupees; the Raja's treasury, the bazaar's merchant houses
 ## (who deal with the caravans) and the player keep Talents, changed at the money changers less their spread.
@@ -4921,6 +4924,7 @@ func jump_to_clock(day_val: float, hour_val: float) -> void:
 		var ct: Dictionary = carts[ki]
 		if ki % 2 == 0:
 			_dispatch_idle_cart(ct, sim_minute, true)
+		KMover.warp(ct, "setup")                # (set out as the town stands: not driven there)
 
 	if not caravans.is_empty():
 		for cvi: int in range(caravans.size()):
@@ -5842,6 +5846,8 @@ func _choose_next_task(c: Dictionary, hr_now: float, wday: int, initial_snap: bo
 		if food_days > 0.35 and not eat_out_roll:
 			return {"act": "EAT", "place_id": hid, "dur": 26.0, "errand_kind": "", "errand_good": ""}
 		var tavern_id: String = _nearest_place_with_activity(cur_pos, "EAT", hr_now, true, c_idx)
+		if tavern_id != "" and food_days > 0.35 and _walk_min_est(cur_pos, tavern_id) > LEISURE_WALK_MIN:
+			tavern_id = ""                       # (eating out is for a tavern near at hand; there is food at home)
 		if tavern_id != "":
 			return {"act": "EAT", "place_id": tavern_id, "dur": 28.0, "errand_kind": "", "errand_good": ""}
 		return {"act": "EAT", "place_id": hid, "dur": 24.0, "errand_kind": "", "errand_good": ""}
@@ -5911,10 +5917,39 @@ func _choose_next_task(c: Dictionary, hr_now: float, wday: int, initial_snap: bo
 		best_act = "BUY"
 
 	var free_pl: String = _nearest_place_with_activity(cur_pos, best_act, hr_now, best_act != "RELAX", c_idx)
+	# free time is spent near where one is: a venue past LEISURE_WALK_MIN's walk is given up for home (RECONCILE step 2:
+	# at the one pace a farmhouse's 580 m into town is two hours each way)
+	if free_pl != "" and free_pl != hid and _walk_min_est(cur_pos, free_pl) > LEISURE_WALK_MIN:
+		free_pl = hid
+		# company far from town is a neighbour's: the nearest other household within the walk
+		if best_act == "SOCIALIZE":
+			var nb_best: float = LEISURE_WALK_MIN
+			for pid_n: Variant in (_places_by_act.get("SOCIALIZE", []) as Array):
+				var pn: Dictionary = places[str(pid_n)] as Dictionary
+				if str(pid_n) == hid or str(pn["kind"]) != "home":
+					continue
+				var wn: float = _walk_min_est(cur_pos, str(pid_n))
+				if wn < nb_best:
+					nb_best = wn
+					free_pl = str(pid_n)
+		if not ((places[free_pl] as Dictionary).get("activities", []) as Array).has(best_act) or best_act == "BUY":
+			best_act = "RELAX"
 	if free_pl == "":
 		free_pl = hid
 		best_act = "RELAX"
 	return {"act": best_act, "place_id": free_pl, "dur": 38.0, "errand_kind": "browse" if best_act == "BUY" else "", "errand_good": ""}
+
+
+## free time and eating out go no farther than this walk (game minutes, at the one pace about 260 m)
+const LEISURE_WALK_MIN := 60.0
+
+
+## the walk to a place's door, game minutes: the straight line and a third for the way's turns, at WALK_M_PER_MIN
+func _walk_min_est(from_pos: Vector3, pid: String) -> float:
+	if not places.has(pid):
+		return 0.0
+	var dp: Vector3 = (places[pid] as Dictionary)["door"] as Vector3
+	return (Vector2(from_pos.x, from_pos.z).distance_to(Vector2(dp.x, dp.z)) * 1.3 + absf(from_pos.y - dp.y) * 2.2) / WALK_M_PER_MIN
 
 
 func _nearest_place_with_activity(from_pos: Vector3, act: String, hr_now: float, prefer_public: bool = false, cit_idx: int = -1) -> String:
@@ -6011,6 +6046,9 @@ func _assign_task(c: Dictionary, dec: Dictionary, now_min: float, snap_in_progre
 	var dst_spot: Vector3 = (dec["custom_spot"] as Vector3) if has_custom else (spots[(int(c["idx"]) + int(now_min)) % spots.size()] as Vector3)
 	var prev_act: String = str(c["act"])
 
+	c.erase("to_bed")
+	if str(dec["place_id"]) != str(c.get("place_id", "")):
+		c.erase("dyad")
 	c["act"] = str(dec["act"])
 	c["errand_kind"] = str(dec.get("errand_kind", ""))
 	c["errand_good"] = str(dec.get("errand_good", ""))
@@ -6096,6 +6134,7 @@ func _assign_task(c: Dictionary, dec: Dictionary, now_min: float, snap_in_progre
 	c["path_total_m"] = total_m
 
 	if snap_in_progress:
+		KMover.warp(c, "setup")                 # (the town laid out as it stands: no one walked here)
 		var roll_walk: bool = (not bool(c.get("is_hero", false))) and (int(c["idx"]) % 4 == 1) and total_m > 8.0 and str(c["act"]) != "SLEEP"
 		if roll_walk:
 			var frac: float = 0.15 + 0.70 * fposmod(float(c["seed"]) * 0.271, 1.0)
@@ -7473,6 +7512,10 @@ func _route_cart(ct: Dictionary, dst_pid: String, now_min: float) -> void:
 		from_pid = dst_pid
 	var from_bay: int = _cart_bay(ct, from_pid)
 	var pts: Array[Vector3] = [_depot_dock_slot(from_pid, from_bay)["pos"] as Vector3]
+	# it sets out from where it stands: a cart parked away from the bay it is now given drives to it first (it was put
+	# there at once, up to 31 m off: RECONCILE step 2, the one pace's teleport bound)
+	if ct.get("pos") is Vector3 and (ct["pos"] as Vector3).distance_to(pts[0]) > 0.5:
+		pts.push_front(ct["pos"] as Vector3)
 	var out_way: Array = _bay_way(from_pid, from_bay)
 	out_way.reverse()
 	for p_o: Variant in out_way:
@@ -7742,8 +7785,9 @@ func _evaluate_all_poses(motion_min: float) -> void:
 			continue
 		if str(ck["act"]) != "SLEEP" or str(ck.get("bed_pid", "")) != str(ck["place_id"]):
 			ck.erase("bed_slot")              # up and about: the bed is no longer his
+			ck.erase("to_bed")
 			continue
-		if motion_min < float(ck["travel_end_min"]):
+		if motion_min < float(ck["travel_end_min"]) and not bool(ck.get("to_bed", false)):
 			continue
 		var bs_k: Array = (places[str(ck["place_id"])] as Dictionary).get("bed_spots", []) as Array
 		if slot_k >= bs_k.size():
@@ -7815,6 +7859,26 @@ func _evaluate_all_poses(motion_min: float) -> void:
 					c["bed_slot"] = claimed_slot
 					c["bed_pid"] = pid
 					var bs: Array = bspots[claimed_slot] as Array
+					# a bed newly claimed some way from where the walk ended: walked to (it was set on it at once, up to
+					# 36 m off and a floor up: hidden by the old pace's teleport bound, RECONCILE step 2). The bed is held
+					# for it on the way (to_bed)
+					var d_bed: float = (c["pos"] as Vector3).distance_to(bs[0] as Vector3)
+					if not kept_bed.has(ci) and d_bed > 1.0 and not bool(c.get("to_bed", false)):
+						var pb: Array[Vector3] = [c["pos"] as Vector3, bs[0] as Vector3]
+						var sb: Array[bool] = [false, false]
+						var cb := PackedFloat32Array([0.0, d_bed])
+						c["path_pts"] = pb
+						c["path_snaps"] = sb
+						c["path_cum"] = cb
+						c["path_total_m"] = d_bed
+						c["travel_start_min"] = motion_min
+						c["travel_end_min"] = motion_min + d_bed / WALK_M_PER_MIN
+						c["to_bed"] = true
+						c["moving"] = true
+						c["hidden"] = false
+						outdoor_cnt += 1
+						continue
+					c.erase("to_bed")
 					c["pos"] = bs[0] as Vector3
 					c["yaw"] = float(bs[1])
 					c["exact_y"] = true
@@ -7870,6 +7934,10 @@ func _evaluate_all_poses(motion_min: float) -> void:
 				continue
 			var dkb: Dictionary = citizens[b_k].get("dyad", {}) as Dictionary
 			if dkb.is_empty() or int(dkb["with"]) != a_k or str(dkb["place"]) != pid_dy:
+				continue
+			# a pair from an earlier visit is not taken up again where it stood then (they were set back on those
+			# spots, 12 m off, at once: RECONCILE step 2, the one pace's teleport bound)
+			if (citizens[a_k]["pos"] as Vector3).distance_to(dk["pos"] as Vector3) > DYAD_REACH_M or (citizens[b_k]["pos"] as Vector3).distance_to(dkb["pos"] as Vector3) > DYAD_REACH_M:
 				continue
 			paired_set[a_k] = true
 			paired_set[b_k] = true
@@ -7950,6 +8018,17 @@ func _evaluate_all_poses(motion_min: float) -> void:
 			# up it comes while they stand with their hands on it; it is carried while they walk; set down where they stop
 			th["carried"] = bool(la["moving"]) or motion_min < float(th["depart"]) + 0.02
 
+	# what is drawn never outruns a walk: every pass above says where each wants to be; the mover takes them there
+	# (RECONCILE step 2a). A catch-up is counted: a rule above put someone somewhere with no way
+	var walk_mm: float = KMover.m_min("walk")
+	for c_mv: Dictionary in citizens:
+		var r_mv: Dictionary = KMover.follow(c_mv, c_mv["pos"] as Vector3, motion_min, walk_mm, mover_book)
+		if bool(r_mv["moving"]):
+			var to_mv: Vector3 = (c_mv["pos"] as Vector3) - (r_mv["pos"] as Vector3)
+			c_mv["pos"] = r_mv["pos"]
+			c_mv["moving"] = true
+			if Vector2(to_mv.x, to_mv.z).length_squared() > 0.01:
+				c_mv["yaw"] = atan2(to_mv.x, to_mv.z)
 	metrics["active_outdoor"] = outdoor_cnt
 
 	# 1. A cart is on its way (in its lane on the road, on the way itself into and out of its bay), or in its bay
@@ -7986,11 +8065,14 @@ func _evaluate_all_poses(motion_min: float) -> void:
 			# and carts that come and go give way to it (the headway pass below takes it first and never moves it)
 			var park_key: String = "%s:%d" % [d_pid, int(_cart_bay(ct, d_pid))]
 			if not ct.has("parked_at") or str(ct.get("parked_key", "")) != park_key:
-				if ct.has("parked_at"):
-					# given a bay elsewhere while it stood: it is put there with no drive (the sim's errand gives it no way;
-					# a finding, counted here)
+				# where it was last drawn: a cart given a bay elsewhere than it stands stays put until its next way,
+				# which starts there (_route_cart), not put at the new bay with no drive (counted)
+				var here: Vector3 = ct["pos"] as Vector3
+				if here.distance_to(slot_d["pos"] as Vector3) > 1.0:
 					metrics["carts_rebayed"] = int(metrics.get("carts_rebayed", 0)) + 1
-				ct["parked_at"] = slot_d["pos"] as Vector3
+					ct["parked_at"] = here
+				else:
+					ct["parked_at"] = slot_d["pos"] as Vector3
 				ct["parked_key"] = park_key
 			ct["pos"] = ct["parked_at"] as Vector3
 			ct["parked_fixed"] = true
@@ -8039,6 +8121,14 @@ func _evaluate_all_poses(motion_min: float) -> void:
 
 	# 3. Enforce strict longitudinal headway & lateral clearance (`>= 6.0 m`) across all carts & caravan wagons
 	_resolve_vehicle_headway()
+	# a cart is drawn no faster than it drives (the mover, as the citizens above)
+	var cart_mm: float = KMover.m_min("cart")
+	for ct_mv: Dictionary in carts:
+		var rc_mv: Dictionary = KMover.follow(ct_mv, ct_mv["pos"] as Vector3, motion_min, cart_mm, mover_book)
+		if bool(rc_mv["moving"]):
+			ct_mv["pos"] = rc_mv["pos"]
+			ct_mv["moving"] = true
+	metrics["mover"] = KMover.report(mover_book)
 	_evaluate_visitor_poses(motion_min)
 
 

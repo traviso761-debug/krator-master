@@ -23,7 +23,9 @@ const ERRAND_M := 600.0                                # C5
 const STUCK_TICKS := 10                                # C6a
 const LATE_TICKS := 2.0                                # C6b
 const LONG_TASK_MIN := 720.0                           # C6c
-const LONG_WALK_MIN := 30.0                            # C6d
+## C6d: a walk longer than 2.4 km (30 minutes at the old pace's 80 m a game minute): kept as that distance on the one pace
+## (RECONCILE step 2), where any walk past 130 m takes 30 game minutes
+static var LONG_WALK_MIN: float = 2400.0 / WALK_M_PER_MIN
 const WORK_MIN_DAY := 240.0                            # C7
 const SLEEP_MIN_DAY := 300.0                           # C8
 const MEALS_DAY := 2                                   # C9
@@ -31,6 +33,8 @@ const DRINKS_DAY := 1
 const NEED_MAX := 95.0
 const SOCIAL_SHARE := 0.80                             # C10
 const SHOP_WITHIN_MIN := 1440.0                        # C11
+## C11, I6: shopping reaches the larder within 90 minutes (180 hoarded) of other business, and the walk home from the shop:
+## at the old pace the walk was minutes; at the one pace a farmhouse's is two hours
 const BAG_HOME_MIN := 90.0
 const BAG_MAX_MIN := 180.0                             # I6
 const CART_STAND_LADEN_MIN := 15                       # C13
@@ -92,6 +96,7 @@ var stuck_run: Array = []
 var run_key: Array = []
 var run_start: Array = []
 var bag_since: Array = []
+var bag_walk: Array = []          # the walk home from where the bag was taken, game minutes
 var day_acc: Array = []             # [ci][day] -> {work, sleep_bed, sleep_off, sleep_away, meals0, drinks0, ...}
 var social_out: Array = []
 var porter_loaded: Array = []       # [ci][day] -> bool
@@ -151,6 +156,9 @@ func _process(_dt: float) -> bool:
 	var t_wall := Time.get_ticks_msec()
 	_run()
 	print("      wall time of the audit: %.0f s" % (float(Time.get_ticks_msec() - t_wall) / 1000.0))
+	var mv: Dictionary = (sim.get("metrics") as Dictionary).get("mover", {})
+	if not mv.is_empty():
+		print("      mover: %d catch-ups (max %.0f m, mean %.0f m), warps %s; e.g. %s" % [int(mv["catchups"]), float(mv["catchup_m_max"]), float(mv["catchup_m_mean"]), str(mv["warps"]), ", ".join(PackedStringArray(mv["examples"]))])
 	print("skywatch_sim_audit_test: %d passed, %d failed, %d warnings" % [passed, failed, warned])
 	quit(0 if (failed == 0 or (warn_only and locked_failed == 0)) else 1)
 	return true
@@ -229,7 +237,7 @@ func _open(name: String, header: String) -> FileAccess:
 
 func _init_state() -> void:
 	var n: int = cits.size()
-	for arr: Array in [prev_pos, prev_moving, prev_task, stuck_run, run_key, run_start, bag_since, day_acc, social_out, porter_loaded, cart_stand]:
+	for arr: Array in [prev_pos, prev_moving, prev_task, stuck_run, run_key, run_start, bag_since, bag_walk, day_acc, social_out, porter_loaded, cart_stand]:
 		arr.clear()
 	for ci: int in range(n):
 		var c: Dictionary = cits[ci]
@@ -243,6 +251,7 @@ func _init_state() -> void:
 		run_key.append(str(c["act"]) + "|" + str(c["place_id"]))
 		run_start.append(t0_min)
 		bag_since.append(-1.0 if (c.get("bag", {}) as Dictionary).is_empty() else t0_min)
+		bag_walk.append(_walk_home_min(c))
 		var per_day: Array = []
 		for _d: int in range(days):
 			per_day.append({"work": 0.0, "sleep_bed": 0.0, "sleep_off": 0.0, "sleep_away": 0.0, "meals": 0, "drinks": 0, "max_eat": 0.0, "max_drink": 0.0,
@@ -464,11 +473,12 @@ func _observe_citizens(t: float, d_i: int) -> void:
 		if bag.is_empty():
 			if float(bag_since[ci]) >= 0.0:
 				var held: float = t - float(bag_since[ci])
-				if held > BAG_HOME_MIN:
+				if held > BAG_HOME_MIN + float(bag_walk[ci]):
 					_off("C11 bag slow home", held, "%s: shopping carried %.0f min before it reached the larder (from %s)" % [_cid(ci), held, _hm(float(bag_since[ci]))])
 				bag_since[ci] = -1.0
 		elif float(bag_since[ci]) < 0.0:
 			bag_since[ci] = t
+			bag_walk[ci] = _walk_home_min(c)
 		var inv: RefCounted = c.get("inv")
 		var carry_kg := 0.0
 		if inv != null:
@@ -494,10 +504,21 @@ func _close_run(ci: int, t: float) -> void:
 		_off("C6c long task", dur, "%s: %s at %s for %.1f h from %s" % [_cid(ci), k[0], k[1], dur / 60.0, _hm(float(run_start[ci]))])
 
 
+## the walk home from where a citizen stands, game minutes (the straight line and a third, at the one pace)
+func _walk_home_min(c: Dictionary) -> float:
+	var places: Dictionary = sim.get("places") if sim != null else {}
+	var hid: String = str(c.get("home_id", ""))
+	if not places.has(hid):
+		return 0.0
+	var dp: Vector3 = (places[hid] as Dictionary)["door"] as Vector3
+	var p: Vector3 = c["pos"] as Vector3
+	return Vector2(p.x, p.z).distance_to(Vector2(dp.x, dp.z)) * 1.3 / WALK_M_PER_MIN
+
+
 func _close_runs(t: float) -> void:
 	for ci: int in range(cits.size()):
 		_close_run(ci, t)
-		if float(bag_since[ci]) >= 0.0 and t - float(bag_since[ci]) > BAG_MAX_MIN:
+		if float(bag_since[ci]) >= 0.0 and t - float(bag_since[ci]) > BAG_MAX_MIN + float(bag_walk[ci]):
 			_off("I6 bag hoarded", t - float(bag_since[ci]), "%s: still carries %s from %s" % [_cid(ci), str((cits[ci] as Dictionary)["bag"]), _hm(float(bag_since[ci]))])
 
 

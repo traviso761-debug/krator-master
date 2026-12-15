@@ -1121,6 +1121,11 @@ func _populate() -> void:
 		((places[cc["work"]] as Dictionary)["workers"] as Array).erase(cc["id"])
 		cc["work"] = qp
 		((places[qp] as Dictionary)["workers"] as Array).append(cc["id"])
+	# the town starts mid-morning with its hands at their posts: each worker has the pail it left home with
+	for c_p: Variant in citizens:
+		var cp: Dictionary = c_p
+		if str(cp["age"]) == "adult" and str(cp["work"]) != "":
+			_take_pail(cp, _hh(cp))
 	metrics["households"] = households.size()
 
 
@@ -1579,6 +1584,7 @@ func _complete(c: Dictionary) -> void:
 						_book("consumed", g0, MEAL)
 						n["eat"] = 1.0
 						metrics["meals"] += 1
+						c["meals_n"] = int(c.get("meals_n", 0)) + 1
 						metrics["pail_meals"] = int(metrics.get("pail_meals", 0)) + 1
 						break
 			for g: String in food:
@@ -1589,10 +1595,12 @@ func _complete(c: Dictionary) -> void:
 					_book("consumed", g, MEAL)
 					n["eat"] = 1.0
 					metrics["meals"] += 1
+					c["meals_n"] = int(c.get("meals_n", 0)) + 1
 					break
 		"DRINK":
 			n["drink"] = 1.0
 			metrics["drinks"] += 1
+			c["drinks_n"] = int(c.get("drinks_n", 0)) + 1
 		"BUY":
 			_buy(c, hh)
 		"DOLE":

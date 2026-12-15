@@ -63,13 +63,10 @@ func step(m: float) -> void:
 			_pre_users.append(_pos(c))
 	sim.call("step_minutes", m)
 	for c: Dictionary in cits:
-		var n: Dictionary = c["needs"]
-		var pv: Array = _prev[c["id"]]
-		if float(n["eat"]) > float(pv[0]) + 0.2:
-			_meals[c["id"]] = int(_meals[c["id"]]) + 1
-		if float(n["drink"]) > float(pv[1]) + 0.2:
-			_drinks[c["id"]] = int(_drinks[c["id"]]) + 1
-		_prev[c["id"]] = [float(n["eat"]), float(n["drink"])]
+		# the layer counts each meal and drink where it is had (_complete): a rise in the lazy need missed a meal begun
+		# with the stored need still high
+		_meals[c["id"]] = int(c.get("meals_n", 0))
+		_drinks[c["id"]] = int(c.get("drinks_n", 0))
 
 
 ## the text of one function in a script's source ("" when it has none)
@@ -212,12 +209,14 @@ func holders() -> Variant:
 		if not ld.is_empty():
 			out["cit:" + str(c["id"])] = [_pos(c), ld.duplicate()]
 		# a worker's pail (a meal or two from the pantry, eaten at the post): filled in the house, so while its carrier is
-		# still in the house (within 16 m of the door the pantry is put at) it stands with the pantry
+		# still in the house (no farther from the door the pantry is put at than the house's farthest bed or spot) it stands
+		# with the pantry
 		var pl: Dictionary = c.get("pail", {})
 		if not pl.is_empty():
 			var cp: Vector2 = _pos(c)
-			var hd: Vector2 = (places[str(c["home"])] as Dictionary)["door"]
-			out["pail:" + str(c["id"])] = [hd if cp.distance_to(hd) <= 16.0 else cp, pl.duplicate()]
+			var hp: Dictionary = places[str(c["home"])]
+			var hd: Vector2 = hp["door"]
+			out["pail:" + str(c["id"])] = [hd if cp.distance_to(hd) <= _house_r(hp) else cp, pl.duplicate()]
 	for sh: Dictionary in (sim.get("ships") as Array):
 		if str(sh["state"]) == "here":
 			var at: Vector2 = Vector2.ZERO
@@ -239,6 +238,21 @@ func holders() -> Variant:
 		if not (ct["load"] as Dictionary).is_empty():
 			out["cart:" + str(ct["i"])] = [(sim.call("cart_pose", ct, t) as Dictionary)["pos"], (ct["load"] as Dictionary).duplicate()]
 	return out
+
+
+var _house_rs := {}
+## how far a house reaches from its door: its farthest bed or spot, and a step
+func _house_r(hp: Dictionary) -> float:
+	var id := str(hp["id"])
+	if not _house_rs.has(id):
+		var r := 0.0
+		var door: Vector2 = hp["door"]
+		for k: String in ["beds", "spots"]:
+			for v: Variant in (hp.get(k, []) as Array):
+				if v is Vector2:
+					r = maxf(r, (v as Vector2).distance_to(door))
+		_house_rs[id] = r + 1.5
+	return float(_house_rs[id])
 
 
 func ledger_cols() -> Variant:
