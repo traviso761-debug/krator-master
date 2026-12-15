@@ -1119,6 +1119,396 @@
      "venue": "workshop"
     }
    }
+  },
+  "trades-abyss-hykkousoi": {
+   "id": "trades-abyss-hykkousoi",
+   "name": "Trades: eastern-abyssal (Mungo) and Hykkousoi (Ys)",
+   "culture": "mixed",
+   "lineage": "native",
+   "pack": "trades-abyss-hykkousoi",
+   "native": true,
+   "defaultDoorH": 2.3,
+   "access": "ground",
+   "pieceCount": 23,
+   "tradeCount": 0,
+   "order": [
+    "abyss_bakery",
+    "abyss_butcher",
+    "abyss_brewhouse",
+    "abyss_tannery",
+    "abyss_boatyard",
+    "abyss_healers",
+    "abyss_funerary_court",
+    "abyss_mill",
+    "abyss_dairy",
+    "abyss_tar_works",
+    "hyk_bakery",
+    "hyk_butcher",
+    "hyk_brewhouse",
+    "hyk_tannery",
+    "hyk_customs_house",
+    "hyk_healers",
+    "hyk_watch_house",
+    "hyk_river_quay",
+    "hyk_orchard",
+    "hyk_dairy",
+    "hyk_sty_coop",
+    "hyk_cenotaph_court",
+    "hyk_quarry_smelter"
+   ],
+   "trades": {},
+   "pieces": {
+    "abyss_bakery": {
+     "name": "Marsh bakehouse (beehive and tannur ovens)",
+     "w": 11.6,
+     "d": 12.558,
+     "h": 5.432,
+     "variants": 1,
+     "family": "bakery",
+     "wealth": 0.5,
+     "types": [
+      "bakery"
+     ],
+     "doorH": 2.3,
+     "culture": "eastern-abyssal",
+     "venue": "workshop"
+    },
+    "abyss_butcher": {
+     "name": "Marsh butcher's shop and slaughter yard",
+     "w": 15.1,
+     "d": 8.735,
+     "h": 5.199,
+     "variants": 1,
+     "family": "butcher",
+     "wealth": 0.5,
+     "types": [
+      "butcher"
+     ],
+     "doorH": 2.3,
+     "culture": "eastern-abyssal",
+     "venue": "workshop"
+    },
+    "abyss_brewhouse": {
+     "name": "Date-wine press and brewhouse",
+     "w": 15.74,
+     "d": 9.735,
+     "h": 5.432,
+     "variants": 1,
+     "family": "brewhouse",
+     "wealth": 0.5,
+     "types": [
+      "brewhouse"
+     ],
+     "doorH": 2.3,
+     "culture": "eastern-abyssal",
+     "venue": "workshop"
+    },
+    "abyss_tannery": {
+     "name": "Marsh tannery (beam house and pit yard)",
+     "w": 15.6,
+     "d": 11.918,
+     "h": 4.512,
+     "variants": 1,
+     "family": "tannery",
+     "wealth": 0.5,
+     "types": [
+      "tannery"
+     ],
+     "doorH": 2.3,
+     "culture": "eastern-abyssal",
+     "venue": "workshop"
+    },
+    "abyss_boatyard": {
+     "name": "Reed-boat yard",
+     "w": 16.668,
+     "d": 20.82,
+     "h": 7.354,
+     "variants": 1,
+     "family": "boatyard",
+     "wealth": 0.5,
+     "types": [
+      "boatyard"
+     ],
+     "doorH": 2.3,
+     "culture": "eastern-abyssal",
+     "venue": "workshop"
+    },
+    "abyss_healers": {
+     "name": "Marsh house of healing",
+     "w": 13.24,
+     "d": 12.674,
+     "h": 7.992,
+     "variants": 1,
+     "family": "healers",
+     "wealth": 0.5,
+     "types": [
+      "healers"
+     ],
+     "doorH": 2.3,
+     "culture": "eastern-abyssal",
+     "venue": "healers"
+    },
+    "abyss_funerary_court": {
+     "name": "Marsh funerary court",
+     "w": 13.94,
+     "d": 13.804,
+     "h": 6.812,
+     "variants": 1,
+     "family": "funerary_court",
+     "wealth": 0.5,
+     "types": [
+      "funerary_court"
+     ],
+     "doorH": 2.3,
+     "culture": "eastern-abyssal",
+     "venue": "funerary_court"
+    },
+    "abyss_mill": {
+     "name": "Marsh tower windmill",
+     "w": 10.779,
+     "d": 8.475,
+     "h": 10.783,
+     "variants": 1,
+     "family": "mill",
+     "wealth": 0.5,
+     "types": [
+      "mill"
+     ],
+     "doorH": 2.3,
+     "culture": "eastern-abyssal",
+     "venue": "workshop"
+    },
+    "abyss_dairy": {
+     "name": "Marsh dairy and byre",
+     "w": 16.103,
+     "d": 9.588,
+     "h": 5.315,
+     "variants": 1,
+     "family": "dairy",
+     "wealth": 0.5,
+     "types": [
+      "dairy"
+     ],
+     "doorH": 2.3,
+     "culture": "eastern-abyssal",
+     "venue": "workshop"
+    },
+    "abyss_tar_works": {
+     "name": "Mungo tar-boiling works",
+     "w": 16.32,
+     "d": 11.788,
+     "h": 6.6,
+     "variants": 1,
+     "family": "tar_works",
+     "wealth": 0.4,
+     "types": [
+      "tar_works",
+      "works"
+     ],
+     "doorH": 2.3,
+     "culture": "eastern-abyssal",
+     "venue": "workshop"
+    },
+    "hyk_bakery": {
+     "name": "Ys bakehouse",
+     "w": 10.916,
+     "d": 10.07,
+     "h": 8.42,
+     "variants": 1,
+     "family": "bakery",
+     "wealth": 0.5,
+     "types": [
+      "bakery"
+     ],
+     "doorH": 2.5,
+     "culture": "hykkousoi",
+     "venue": "workshop"
+    },
+    "hyk_butcher": {
+     "name": "Ys butcher's and slaughter shed",
+     "w": 14.762,
+     "d": 8.9,
+     "h": 8.1,
+     "variants": 1,
+     "family": "butcher",
+     "wealth": 0.5,
+     "types": [
+      "butcher"
+     ],
+     "doorH": 2.5,
+     "culture": "hykkousoi",
+     "venue": "workshop"
+    },
+    "hyk_brewhouse": {
+     "name": "Ys wine-press and still house",
+     "w": 12.916,
+     "d": 14.234,
+     "h": 8.58,
+     "variants": 1,
+     "family": "brewhouse",
+     "wealth": 0.5,
+     "types": [
+      "brewhouse"
+     ],
+     "doorH": 2.5,
+     "culture": "hykkousoi",
+     "venue": "workshop"
+    },
+    "hyk_tannery": {
+     "name": "Ys tannery (sharkskin and ray-leather)",
+     "w": 14.916,
+     "d": 11.52,
+     "h": 7.08,
+     "variants": 1,
+     "family": "tannery",
+     "wealth": 0.5,
+     "types": [
+      "tannery"
+     ],
+     "doorH": 2.5,
+     "culture": "hykkousoi",
+     "venue": "workshop"
+    },
+    "hyk_customs_house": {
+     "name": "Ys customs house",
+     "w": 14.916,
+     "d": 14.17,
+     "h": 9.2,
+     "variants": 1,
+     "family": "customs_house",
+     "wealth": 0.65,
+     "types": [
+      "customs_house",
+      "warehouse"
+     ],
+     "doorH": 2.5,
+     "culture": "hykkousoi",
+     "venue": "customs_house"
+    },
+    "hyk_healers": {
+     "name": "Ys Asclepeion (house of healing)",
+     "w": 13.916,
+     "d": 12.92,
+     "h": 8.58,
+     "variants": 1,
+     "family": "healers",
+     "wealth": 0.5,
+     "types": [
+      "healers"
+     ],
+     "doorH": 2.5,
+     "culture": "hykkousoi",
+     "venue": "healers"
+    },
+    "hyk_watch_house": {
+     "name": "Ys watch house",
+     "w": 12.916,
+     "d": 9.4,
+     "h": 7.7,
+     "variants": 1,
+     "family": "barracks",
+     "wealth": 0.5,
+     "types": [
+      "watch_house",
+      "barracks"
+     ],
+     "doorH": 2.5,
+     "culture": "hykkousoi",
+     "venue": "barracks"
+    },
+    "hyk_river_quay": {
+     "name": "Ys river quay and barge landing",
+     "w": 12.083,
+     "d": 17.5,
+     "h": 6.41,
+     "variants": 1,
+     "family": "ferry_stage",
+     "wealth": 0.5,
+     "types": [
+      "ferry_stage"
+     ],
+     "doorH": 2.5,
+     "culture": "hykkousoi",
+     "venue": "ferry_stage"
+    },
+    "hyk_orchard": {
+     "name": "Ys orchard packing shed",
+     "w": 10.916,
+     "d": 11.822,
+     "h": 6.712,
+     "variants": 1,
+     "family": "orchard_shed",
+     "wealth": 0.5,
+     "types": [
+      "orchard_shed"
+     ],
+     "doorH": 2.5,
+     "culture": "hykkousoi",
+     "venue": "workshop"
+    },
+    "hyk_dairy": {
+     "name": "Ys dairy and byre",
+     "w": 16.761,
+     "d": 9.4,
+     "h": 8.26,
+     "variants": 1,
+     "family": "dairy",
+     "wealth": 0.5,
+     "types": [
+      "dairy"
+     ],
+     "doorH": 2.5,
+     "culture": "hykkousoi",
+     "venue": "workshop"
+    },
+    "hyk_sty_coop": {
+     "name": "Ys sty and duck coop",
+     "w": 11.916,
+     "d": 9.394,
+     "h": 6.03,
+     "variants": 1,
+     "family": "sty_coop",
+     "wealth": 0.5,
+     "types": [
+      "sty_coop"
+     ],
+     "doorH": 2.5,
+     "culture": "hykkousoi",
+     "venue": "workshop"
+    },
+    "hyk_cenotaph_court": {
+     "name": "Ys cenotaph court",
+     "w": 15.0,
+     "d": 13.47,
+     "h": 7.26,
+     "variants": 1,
+     "family": "funerary_court",
+     "wealth": 0.5,
+     "types": [
+      "funerary_court"
+     ],
+     "doorH": 2.5,
+     "culture": "hykkousoi",
+     "venue": "funerary_court"
+    },
+    "hyk_quarry_smelter": {
+     "name": "Sideros ore quarry and bloomery",
+     "w": 18.158,
+     "d": 14.53,
+     "h": 7.492,
+     "variants": 1,
+     "family": "quarry_smelter",
+     "wealth": 0.45,
+     "types": [
+      "quarry",
+      "smelter",
+      "mine_head"
+     ],
+     "doorH": 2.5,
+     "culture": "hykkousoi",
+     "venue": "workshop"
+    }
+   }
   }
  },
  "kitCount": 7,
