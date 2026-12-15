@@ -1,6 +1,6 @@
 """Lays the dinosaur trial's PNG shots out as labelled JPG sheets for TRIAL.md.
 
-  python -I tools/dino_trial/compose.py <png dir> <out dir>
+  python -I tools/dino_trial/compose.py <png dir> <out dir> [name ...]   (default: velociraptor triceratops)
 """
 import os, sys
 from PIL import Image, ImageDraw, ImageFont
@@ -43,7 +43,7 @@ def sheet(fname, rows, w=800):
     print(fname, S.size)
 
 
-for d in ('velociraptor', 'triceratops'):
+for d in sys.argv[3:] or ('velociraptor', 'triceratops'):
     sheet(f'{d}_before_after.jpg', [[(f'{d}_asis', 'as-is (Quaternius)'), (f'{d}_styl', 'care: stylised'),
                                      (f'{d}_real', 'care: realistic')],
                                     [(f'{d}_asis_head', 'as-is'), (f'{d}_real_head', 'care: realistic')]], w=640)
@@ -51,8 +51,8 @@ for d in ('velociraptor', 'triceratops'):
                             [(f'{d}_real_lod{i}', f'LOD{i}') for i in range(3)]], w=520)
     sheet(f'{d}_clips.jpg', [[(f'{d}_asis_{c}', f'as-is {c}') for c in ('walk', 'run', 'attack', 'jump')],
                              [(f'{d}_real_{c}', f'care {c}') for c in ('walk', 'run', 'attack', 'jump')]], w=520)
-for n in ('world_real', 'world_asis'):
-    p = os.path.join(src, n + '.png')
-    if os.path.exists(p):
+for f in sorted(os.listdir(src)):
+    if f.startswith('world') and f.endswith('.png'):
+        n, p = f[:-4], os.path.join(src, f)
         Image.open(p).convert('RGB').save(os.path.join(out, n + '.jpg'), quality=88)
         print(n)

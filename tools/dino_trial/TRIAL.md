@@ -1,8 +1,10 @@
 # Quaternius dinosaurs in Krator: the trial (2026-12-15)
 
 The question (owner): how good can Quaternius's CC0 low-poly dinosaurs look in Krator with some care, and is it worth
-doing for all six? Two were tried: the **Velociraptor** (the Beast Riders' raptors) and the **Triceratops** (the
-`threehorn` mount: `kits/fauna` README, "The Beast Riders' mounts").
+doing for all six? Two were tried first: the **Velociraptor** (the Beast Riders' raptors) and the **Triceratops** (the
+`threehorn` mount: `kits/fauna` README, "The Beast Riders' mounts"). On the owner's go-ahead the other four followed
+through the same pass unchanged: the **Apatosaurus**, **Parasaurolophus**, **Stegosaurus** and **T. rex** ("The other
+four", below).
 
 Source: `Dinosaur Animated Pack - Dec 2018.zip` (Quaternius, CC0, `License.txt`): six rigged dinosaurs, each with
 Attack, Death, Idle, Jump, Run and Walk, as FBX, OBJ and .blend. Only the FBX were read. The .blend files were never
@@ -20,6 +22,8 @@ GLBs loaded at run time. The neutral stage has a procedural sky, an AgX tonemap 
 | [velociraptor_lods.jpg](sheets/velociraptor_lods.jpg), [triceratops_lods.jpg](sheets/triceratops_lods.jpg) | wireframes as-is and LOD0-2, and each LOD shaded |
 | [velociraptor_clips.jpg](sheets/velociraptor_clips.jpg), [triceratops_clips.jpg](sheets/triceratops_clips.jpg) | Walk, Run, Attack, Jump frames, as-is over care: the rig after subdivision |
 | [world_real.jpg](sheets/world_real.jpg), [world_asis.jpg](sheets/world_asis.jpg) | both creatures in the biome testbed (Savannah Rim, station 0, 16:00), care vs as-is |
+| `<name>_before_after.jpg`, `<name>_lods.jpg`, `<name>_clips.jpg` for `apatosaurus`, `parasaurolophus`, `stegosaurus`, `trex` | the same three sheets for the other four, e.g. [trex_before_after.jpg](sheets/trex_before_after.jpg), [stegosaurus_lods.jpg](sheets/stegosaurus_lods.jpg), [apatosaurus_clips.jpg](sheets/apatosaurus_clips.jpg) |
+| [world4_real.jpg](sheets/world4_real.jpg), [world4_asis.jpg](sheets/world4_asis.jpg) | the other four together at the same spot, care vs as-is |
 
 What the shots show:
 
@@ -57,6 +61,32 @@ What the shots show:
   the skin texture barely registers. What carries is the smooth silhouette, the tint and the AO, so LOD1 with a good
   tint is what a herd needs. The station's own procedural raptor-like fauna stand in the background of both shots,
   for scale against what is already there. (The `UI (H)` chip in the corner is the testbed's.)
+
+### The other four
+
+The pass ran on them with nothing changed but a config each (`apatosaurus.json`, `parasaurolophus.json`,
+`stegosaurus.json`, `trex.json`). The only work per creature was the material check: which source slot is body,
+belly, crest or claw, read from `<name>_meta.json` (`materials`: face count, mean position, mean normal z).
+
+- **T. rex**: the strongest after the Triceratops. `skin.reptile.plates` on the body, scutes on the throat and
+  belly, `bone.ivory` on the teeth (the source's `LightYellow`), `organic.flesh.cells` in the mouth. The head keeps
+  its brow ridge, but the same softening as the raptor shows on the snout: it wants the crease map too.
+- **Stegosaurus**: the plates and tail spikes come through the subdivision as plates, not blobs. Their 80 degree
+  crease holds the tips, and its 54 n-gons (the plates' caps) were triangulated like the others. The body
+  texture continues onto the plates, which reads well. The plates could take a set of their own (keratin or bone)
+  if the owner wants them to stand out.
+- **Parasaurolophus** (Krator's `duckbill-browser`, `swlowlands`): the crest is a red `skin.reptile.scutes`, which
+  reads as a display crest in the close-up. As-is, the source's `Red` slot came through white: the FBX gives it a
+  specular colour of 2.0 and no base colour. The care pass does not use the source colour, so it is unaffected.
+- **Apatosaurus**: at 21 m it is the one where the care pass matters least: a sauropod is seen from 30 m or more,
+  where LOD1 and LOD2 read alike. `hide.pachyderm` at 1.6 m gives the elephant-skin wrinkle a sauropod wants. The
+  source's unnamed `Material` slot is its belly and was mapped as such.
+- **Clips**: all four deform as cleanly as the first two in Walk, Run, Attack and Jump (the `_clips` sheets). The
+  Apatosaurus's Attack is a tail swipe with the body turned round, and its Jump a rear-up.
+- **Eyes**: the same gap as the first two. None of the four has an eye that reads.
+- **In the open world** (`world4_*`, the same spot and hour as the first pair): the care set reads as one fauna
+  with the station's own, and the as-is set as pale grey-blue toys, the Parasaurolophus's crest white. The
+  Apatosaurus, 40 m out, is already at the range where LOD2 would do.
 
 ## Method
 
@@ -97,6 +127,19 @@ What the shots show:
 | Triceratops body (Purple) | `skin.reptile.plates` | 1.2 m | olive grey |
 | Triceratops belly and toes (LightBrown) | `skin.reptile.scutes` | 0.7 m | pale buff |
 | Triceratops horns (Brown) | `skin.keratin.beak` | 0.3 m | dark horn brown |
+| T. rex body (Green) | `skin.reptile.plates` | 0.9 m | grey olive |
+| T. rex throat and belly (LightGreen) | `skin.reptile.scutes` | 0.7 m | pale buff |
+| T. rex teeth (LightYellow) | `bone.ivory` | 0.3 m | ivory, roughness 0.4 to 0.55 |
+| T. rex mouth (Red) | `organic.flesh.cells` | 0.4 m | dull red |
+| T. rex claws (Black) | `skin.keratin.beak` | 0.2 m | near-black |
+| Stegosaurus back and plates (DarkBrown, Brown) | `skin.reptile.plates` | 1.0 m | two browns |
+| Stegosaurus belly (LightBrown) | `skin.reptile.scutes` | 0.7 m | pale buff |
+| Parasaurolophus body (Green) | `skin.reptile.plates` | 0.9 m | sage green |
+| Parasaurolophus throat, belly (LightGreen, LightYellow) | `skin.reptile.scutes` | 0.6 to 0.7 m | pale green, cream |
+| Parasaurolophus crest (Red) | `skin.reptile.scutes` | 0.5 m | brick red |
+| Apatosaurus body (Brown) | `hide.pachyderm` | 1.6 m | grey brown |
+| Apatosaurus belly (Material) | `skin.reptile.scutes` | 1.0 m | pale buff |
+| Apatosaurus claws (Black) | `skin.keratin.beak` | 0.2 m | near-black |
 
 No texture was missing, so nothing was added to `core/materials/PROMPTS-NEEDED.md`.
 
@@ -109,6 +152,10 @@ python tools/harness.py lock --priority --lane rtx -- <Godot_v4.7.2-stable_win64
 python tools/harness.py lock --priority --lane rtx -- <Godot ...win64.exe> --path godot --script res://tests/dino_trial/dino_world.gd -- --biome=savannah-rim --station=0 --hide-ui --hour=16 --dino-dir=<glb dir> --dino-out=<png>
 python -I tools/dino_trial/compose.py <png dir> tools/dino_trial/sheets
 ```
+
+`make_jobs.py` and `compose.py` take creature names after their paths (the default is the first two). The head
+close-up aims at the `Head` bone's rest position from a set distance in metres (`dist_m`). `dino_world.gd` takes
+`--dino-place=name,right,ahead,yaw;...` for the open-world line-up.
 
 `dino_world.gd` runs the biome testbed, which needs a current class cache: in a worktree whose `.godot` is older
 than the scripts, run `godot --headless --path godot --import` (on a lane) first, or the testbed fails to parse
@@ -129,6 +176,19 @@ and `<name>_meta.json`.
 | Machine time, care pass (CPU Cycles) | 72 s (AO bake 50 s of it) | 77 s (AO 64 s) |
 | Setup time for a new creature | about 10 minutes: a config, the material check from `<name>_meta.json`'s `materials`, one look at the shots |
 
+| | Apatosaurus | Parasaurolophus | Stegosaurus | T. rex |
+|---|---|---|---|---|
+| Size set | 21 m long, 4.93 m tall | 9.5 m, 4.55 m to the crest | 9 m, 4.15 m to the plates | 12 m, 5.89 m |
+| As-is triangles | 1,442 | 1,414 | 2,290 | 1,820 |
+| LOD0 / LOD1 / LOD2 triangles | 14,000 / 6,052 / 1,434 | 12,000 / 5,868 / 1,414 | 12,000 / 9,524 / 2,282 | 14,000 / 8,136 / 1,820 |
+| Care GLB | 2.2 MB | 2.6 MB | 4.1 MB | 3.9 MB |
+| Machine time, care pass | 35 s | 76 s | 109 s | 109 s |
+
+The sizes are real-animal lengths. Only the Parasaurolophus has a Krator record (`duckbill-browser`, which gives
+no length), so the owner may want to set the others when they become species. The Stegosaurus's and T. rex's LOD1
+come in over 8 thousand triangles because their cages are denser; a decimate to 5 thousand would bring them in
+line with the herd tier.
+
 This session ran about five and a half hours. About one hour went into writing the pipeline and the shot scripts
 once, and nearly all the rest into waiting for the shared GPU lanes. A further creature is the 10 minutes above, 80 seconds of baking, and one turn on
 the lane.
@@ -139,8 +199,7 @@ the lane.
 setup per creature and under two minutes of baking. The result moves the pack from "free low-poly toys" to
 creatures that sit beside the fauna models. The other four share this rig's bone names (37 or 39 bones, with Hips,
 Torso and Head), the same six clips and the same budget, so `care.py` takes them with only a new config. Their
-FBX were checked: Apatosaurus 1,442 triangles, Parasaurolophus 1,414, Stegosaurus 2,290, T. rex 1,820. The
-Stegosaurus's plates and the Apatosaurus's extra `Material` slot will want a look at their creases and mapping.
+FBX were checked: Apatosaurus 1,442 triangles, Parasaurolophus 1,414, Stegosaurus 2,290, T. rex 1,820.
 
 Before rolling it out, three changes to the pass:
 
@@ -168,7 +227,8 @@ How they fit:
 - **The clips** are ready for combat creatures (`KCombatCreature`: Attack and Death exist) and for wild animals. Idle
   doubles as graze only loosely: none of the six has a graze or drink clip.
 
-Bring the shots to the owner before doing the other four.
+The other four have now been done and bear this out: each took a config and a material check, and none needed a
+change to the pass. The three changes above still stand for all six.
 
 ## Meshy
 

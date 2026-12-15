@@ -9,7 +9,8 @@ extends SceneTree
 ##   {"name": "raptor_real", "dino": "velociraptor", "mode": "asis|styl|real|wire", "lod": 0, "clip": "Idle",
 ##    "t": 0.5, "yaw": 35, "pitch": 8, "dist": 1.3, "aim": [0, 0, 0], "fov": 35, "w": 1600, "h": 1000}]}
 ## yaw 0 looks at the creature's left flank; 90 at its face. dist is in creature lengths. "aim" shifts the look-at
-## point in metres (x forward, y up). "dinos": [...] in a shot puts more creatures in it: [{"dino", "mode", "clip",
+## point in metres (x forward, y up); with "aim_bone" ("Head") it is an offset from that bone's rest position.
+## "dinos": [...] in a shot puts more creatures in it: [{"dino", "mode", "clip",
 ## "t", "pos": [x, y, z], "yaw"}].
 
 var jobs: Dictionary = {}
@@ -197,9 +198,13 @@ func _process(_dt: float) -> bool:
 	var L: float = main.get_meta("length")
 	var aim: Array = job.get("aim", [0, 0, 0])
 	var at := Vector3(aim[0], L * 0.18 + float(aim[1]), aim[2])
+	if job.has("aim_bone"):   # a bone's rest position (the head for a close-up), "aim" then an offset from it
+		var sk: Skeleton3D = main.get_meta("sk")
+		at = sk.global_transform * sk.get_bone_global_rest(sk.find_bone(str(job["aim_bone"]))).origin
+		at += Vector3(aim[0], aim[1], aim[2])
 	var yaw := deg_to_rad(float(job.get("yaw", 35)))
 	var pitch := deg_to_rad(float(job.get("pitch", 8)))
-	var dist := float(job.get("dist", 1.3)) * L
+	var dist := float(job["dist_m"]) if job.has("dist_m") else float(job.get("dist", 1.3)) * L   # dist_m: metres
 	var dir := Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch))
 	cam.fov = float(job.get("fov", 35))
 	cam.global_position = at + dir * dist

@@ -4,7 +4,9 @@ extends SceneTree
 ##
 ##   <harness> lock --priority --lane rtx -- <Godot_v4.7.2-stable_win64.exe> --path godot \
 ##       --script res://tests/dino_trial/dino_world.gd -- --biome=savannah-rim --station=0 --hide-ui --hour=16 \
-##       --dino-dir=<folder of the GLBs> --dino-out=<png> [--dino-mode=real|asis] [--dino-wait=900]
+##       --dino-dir=<folder of the GLBs> --dino-out=<png> [--dino-mode=real|asis] [--dino-wait=900] \
+##       [--dino-place=name,right,ahead,yaw;...]   (metres right of and ahead of a point 16 m before the camera;
+##       yaw in degrees, 0 broadside with the head to the right; default the raptor and the triceratops)
 
 var tb: Node = null
 var frame := 0
@@ -13,6 +15,7 @@ var placed := false
 var dir := ""
 var out := ""
 var mode := "real"
+var place := "triceratops,2.5,4,-25;velociraptor,-5,-3,205"
 
 
 func _initialize() -> void:
@@ -23,6 +26,8 @@ func _initialize() -> void:
 			out = a.substr(11)
 		elif a.begins_with("--dino-mode="):
 			mode = a.substr(12)
+		elif a.begins_with("--dino-place="):
+			place = a.substr(13)
 		elif a.begins_with("--dino-wait="):
 			wait = int(a.substr(12))
 	tb = (load("res://biome_testbed.tscn") as PackedScene).instantiate()
@@ -74,7 +79,9 @@ func _process(_dt: float) -> bool:
 		f = f.normalized()
 		var r := f.cross(Vector3.UP).normalized()
 		var base := cam.global_position + f * 16.0
-		for spec: Array in [["triceratops", base + r * 2.5 + f * 4.0, -25.0], ["velociraptor", base - r * 5.0 - f * 3.0, 205.0]]:
+		for item: String in place.split(";"):
+			var q := item.split(",")
+			var spec := [q[0], base + r * float(q[1]) + f * float(q[2]), float(q[3])]
 			var c := _creature(str(spec[0]))
 			root.add_child(c)
 			var sk: Skeleton3D = c.get_meta("sk")
