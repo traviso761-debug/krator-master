@@ -520,6 +520,8 @@ func _build_terrain() -> void:
 			sh.set_shader_parameter("has_biome_tex", true)
 		_bind_thermal_sites(sh)
 		_bind_layers(sh)
+		if coast != null and coast.relief != null:
+			coast.relief.call("bind_shader", sh)
 		terrain_mat = sh
 		terrain.material_override = sh
 	add_child(terrain)
@@ -676,6 +678,10 @@ const VIEWS := {
 		"note": "north up the Catch from the Twins"},
 	"twins": {"eye": Vector3(1002.0, 1498.0, 0.0), "at": Vector3(1056.0, 1462.0, 0.0), "up": 4500.0,
 		"note": "along Route B (the Steaming-Stone Dash) over the Brazier toward Catch-Lookout"},
+	"twins_range": {"eye": Vector3(1030.0, 1520.0, 0.0), "at": Vector3(988.0, 1458.0, 0.0), "up": 700.0,
+		"note": "low over the Twins' range toward the NW Twin: black basalt ridges, the col's valleys, snow on the cone"},
+	"twins_cones": {"eye": Vector3(1070.0, 1474.0, 0.0), "at": Vector3(1016.0, 1478.0, 0.0), "up": 2400.0,
+		"note": "from over the Catch side: both Twins standing as stratocones over the range, Route B's col between"},
 	"twins_oasis": {"eye": Vector3(1016.15, 1479.35, 0.0), "at": Vector3(1014.95, 1478.15, 0.0), "up": 3.2,
 		"note": "Montane Twins geothermal oasis at The Brazier: sinter aprons, agate-pine krummholz & pocket-hearths"},
 	"white_gills": {"eye": Vector3(1015.4, 1430.5, 0.0), "at": Vector3(1013.2, 1429.8, 0.0), "up": 24.0,
@@ -1108,6 +1114,8 @@ func _refresh_pois() -> void:
 		["[Biome] Stalker Gate — Lake Vapora Shore & Krummholz", "stalker_vapora"],
 		["[Biome] Stalker Range — Hypobaric Basalt Horsts", "stalker_range"],
 		["[Biome] Twins — Steaming-Stone Dash & Lava Field", "twins"],
+		["[Landform] Twins — the range toward the NW Twin", "twins_range"],
+		["[Landform] Twins — both cones over the col", "twins_cones"],
 		["[Biome] Twins — The Brazier Geothermal Oasis", "twins_oasis"],
 		["[Biome] White Gills — Breath-Pipe Field & Candles", "white_gills"],
 		["[Landform] Sandstone Mesas & Buttes (North Bowl)", "mesas"],

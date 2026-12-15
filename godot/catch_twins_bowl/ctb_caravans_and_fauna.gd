@@ -37,6 +37,7 @@ static var _setpiece_cache: Dictionary = {}
 static var _setpiece_loaded := false
 static var _trade_cache: Dictionary = {}
 
+var _setpiece_fp := {}
 var _mats: Dictionary = {}
 var _spawner: Node3D = null
 var _convoys: Array = []
@@ -315,8 +316,21 @@ func place_setpiece(
 	var proto := _setpiece_cache[root_name] as Node3D
 	var inst := proto.duplicate() as Node3D
 	inst.name = ("Setpiece_" + root_name).validate_node_name()
-	var gy := exact_y if not is_nan(exact_y) else (_min_corner_y(sampler, wx, wz, half_footprint) - 0.16)
 	var b := Basis(Vector3.UP, yaw_rad).scaled(Vector3.ONE * scale_f)
+	var gy := exact_y
+	if is_nan(exact_y):
+		# Seat on the WHOLE footprint (quality pass 2026-12-14: an 18 x 14 m court seated on a 8.4 m square's lowest
+		# corner floated its slab over the fall of the ground and buried its uphill walls). The piece sits a third of
+		# the way up its footprint's fall; under that, a masonry plinth runs down to the lowest ground, so no slab
+		# edge hangs in the air and no wall is buried more than 1.1 m.
+		var fp := _setpiece_footprint(root_name, proto)
+		var hr := _footprint_range(sampler, fp, b, wx, wz)
+		if is_finite(hr.x):
+			gy = maxf(hr.x + 0.30 * (hr.y - hr.x), hr.y - 1.10) - 0.10
+			if gy - hr.x > 0.06:
+				_add_plinth(inst, fp, gy - hr.x + 0.35, root_name)
+		else:
+			gy = _min_corner_y(sampler, wx, wz, half_footprint) - 0.16
 	inst.transform = Transform3D(b, Vector3(wx, gy, wz))
 	if warm_lamp:
 		var omni := OmniLight3D.new()
@@ -329,6 +343,67 @@ func place_setpiece(
 		inst.add_child(omni)
 	parent.add_child(inst)
 	return inst
+
+
+# The prototype's visible extent in its own frame (cached per root)
+func _setpiece_footprint(root_name: String, proto: Node3D) -> AABB:
+	if _setpiece_fp.has(root_name):
+		return _setpiece_fp[root_name]
+	var box := AABB()
+	var first := true
+	for n: Node in proto.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi == null or mi.mesh == null or not mi.visible:
+			continue
+		var xf := Transform3D.IDENTITY
+		var cur: Node = mi
+		while cur != null and cur != proto:
+			if cur is Node3D:
+				xf = (cur as Node3D).transform * xf
+			cur = cur.get_parent()
+		var a := xf * mi.mesh.get_aabb()
+		box = a if first else box.merge(a)
+		first = false
+	if first:
+		box = AABB(Vector3(-2.0, 0.0, -2.0), Vector3(4.0, 2.0, 4.0))
+	_setpiece_fp[root_name] = box
+	return box
+
+
+# (lowest, highest) ground under a 5 x 5 grid over the footprint as placed
+static func _footprint_range(sampler: RefCounted, fp: AABB, b: Basis, wx: float, wz: float) -> Vector2:
+	if sampler == null:
+		return Vector2(INF, INF)
+	var lo := INF
+	var hi := -INF
+	for iz: int in 5:
+		for ix: int in 5:
+			var lp := Vector3(fp.position.x + fp.size.x * float(ix) / 4.0, 0.0, fp.position.z + fp.size.z * float(iz) / 4.0)
+			var wp := b * lp
+			var h := float(sampler.call("terrain_h", wx + wp.x, wz + wp.z))
+			if is_finite(h):
+				lo = minf(lo, h)
+				hi = maxf(hi, h)
+	return Vector2(lo, hi) if is_finite(lo) else Vector2(INF, INF)
+
+
+# A footing under the piece's slab, down into the lowest ground of its footprint (basalt in the Twins, mudbrick in the Catch)
+func _add_plinth(inst: Node3D, fp: AABB, depth: float, root_name: String) -> void:
+	var mi := MeshInstance3D.new()
+	mi.name = "SeatPlinth"
+	var bm := BoxMesh.new()
+	bm.size = Vector3(maxf(fp.size.x - 0.04, 0.5), depth, maxf(fp.size.z - 0.04, 0.5))
+	mi.mesh = bm
+	mi.position = Vector3(fp.position.x + fp.size.x * 0.5, 0.06 - depth * 0.5, fp.position.z + fp.size.z * 0.5)
+	var key := "tibasalt" if (root_name.begins_with("Twins") or root_name.begins_with("TwinsGodshearth")) else "mud_brick"
+	if _mats.has(key):
+		mi.material_override = _mats[key]
+	else:
+		var sm := StandardMaterial3D.new()
+		sm.albedo_color = Color(0.20, 0.20, 0.22) if key == "tibasalt" else Color(0.55, 0.43, 0.32)
+		sm.roughness = 0.92
+		mi.material_override = sm
+	inst.add_child(mi)
 
 
 func place_hero_station(
@@ -1089,9 +1164,12 @@ func build_vernacular_structure(
 			roof.position = Vector3(0.0, 2.35, 0.0)
 			grp.add_child(roof)
 			_add_box(grp, Vector3(8.4, 1.65, 0.14), Vector3(0.0, 0.95, -2.25), _mats["goat_hair_black"])
-			for px: float in [-3.4, 0.0, 3.4]:
-				for pz: float in [-1.9, 1.9]:
-					_add_box(grp, Vector3(0.13, 2.2, 0.13), Vector3(px, 1.1, pz), _mats["weathered_wood"])
+			# The prism's ridge runs along z at x = 0 and its eaves fall to x = +-4.4: side poles stop under the
+			# slope (its underside is 1.95 m at x = +-3.4), the ridge poles carry it at 3.0 m.
+			for pz: float in [-1.9, 0.0, 1.9]:
+				for px: float in [-3.4, 3.4]:
+					_add_box(grp, Vector3(0.13, 1.88, 0.13), Vector3(px, 0.94, pz), _mats["weathered_wood"])
+				_add_box(grp, Vector3(0.15, 3.0, 0.15), Vector3(0.0, 1.5, pz), _mats["weathered_wood"])
 			_add_box(grp, Vector3(6.4, 0.08, 3.2), Vector3(0.0, 0.24, 0.4), _mats["crimson_cloak"])
 
 		"twins_felt_yurt":
