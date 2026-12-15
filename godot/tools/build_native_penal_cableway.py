@@ -274,8 +274,8 @@ def barracks(p: Piece, x0: float, z0: float, x1: float, z1: float, h: float, *, 
                         "back": back_w,
                         "left": [Opening(0.0, **win)], "right": [Opening(0.0, **win)]})
     ix0, iz0, ix1, iz1 = x0 + t, z0 + t, x1 - t, z1 - t
-    bl = (3.0 if beds == "bed" else 2.0) * (1.0 if beds == "bed" else sc)
-    bwid = (1.3 if beds == "bed" else 0.9) * (1.0 if beds == "bed" else sc)
+    bl = 3.4 if beds == "bed" else 2.0 * sc            # "bed": the Dalab giants' pallets, one high
+    bwid = 1.5 if beds == "bed" else 0.9 * sc
     pitch = bwid + 0.2 * sc
     nb = int((ix1 - ix0 - (0.9 if lockers else 0.5) * 2) / pitch)
     xs = [ix0 + (ix1 - ix0) / 2 + (i - (nb - 1) / 2) * pitch for i in range(nb)]
@@ -418,7 +418,7 @@ def camp(key: str, culture: str, *, name: str, src: str, io: dict, W: float, D: 
 
 
 def rock_portal(p: Piece, role: str, x0: float, x1: float, zb: float, zf: float, H: float, portals, *,
-                head_role: str = "plinth", head_t: float = 0.9, slope: float = 0.45, room_prefix: str = "bore_gallery",
+                head_role: str = "plinth", head_t: float = 0.9, slope: float = 1.0, room_prefix: str = "bore_gallery",
                 shoring: bool = True) -> list:
     """A hillside (rock) from z = zb back to the portal line zf, rising to H, with arched portals: a dressed headwall
     with the arch(es), each opening into a shored gallery cut `depth` metres into the hill (side walls, the working face
@@ -466,6 +466,18 @@ def rock_portal(p: Piece, role: str, x0: float, x1: float, zb: float, zf: float,
         p.room(f"{room_prefix}{'' if len(ps) == 1 else len(gal)}", a, zback, b, hz, 0.0, yc - 0.15, fixtures=1)
         cur = b + wt
     hill_block(cur, x1, 0.0)
+    # break the hill's box silhouette: talus fans against both ends and the headwall's flanks, rock knolls on top
+    zt = hz - slope * (H - hw_h)
+    for k, (xx, rx, hh) in enumerate(((x0 + 2.6, 3.0, H * 0.8), (x1 - 3.0, 3.0, H * 0.8))):
+        heap(p, role, xx, (zb + hz) / 2 + 0.9, rx, (hz - zb) / 2 + 0.4, hh, seed=101 + k)
+    for k, xx in enumerate((hx0 - 0.9, hx1 + 0.9)):
+        if x0 + 1.0 < xx < x1 - 1.0:
+            heap(p, role, xx, hz + 0.3, 1.5, 1.2, hw_h * 0.55, seed=111 + k)
+    n_k = max(2, int((x1 - x0) / 6.0))
+    for k in range(n_k):
+        xx = x0 + (x1 - x0) * (k + 0.5) / n_k
+        heap(p, role, xx, (zb + zt) / 2, (x1 - x0) / n_k * 0.45, max(0.8, (zt - zb) / 2 - 0.1), 1.2 + 0.5 * (k % 2),
+             seed=121 + k, y=H - 0.05, n=10, collide=False)
     return gal
 
 
@@ -519,7 +531,7 @@ def work_bore(p: Piece, wx0: float, wz0: float, wx1: float, wz1: float, c: dict)
     a tub, the drill-steel rack, and a slate-roofed powder magazine."""
     zf = wz0 + 8.0
     gx = (wx0 + wx1) / 2 - 1.0
-    rock_portal(p, "rock_karst", wx0, wx1, wz0, zf, 11.0, [(gx, 4.0, 2.9, 6.5)], head_role="plinth", head_t=1.0)
+    rock_portal(p, "rock_karst", wx0, wx1, wz0, zf, 9.0, [(gx, 4.0, 2.9, 6.5)], head_role="plinth", head_t=1.0)
     heap(p, "spoil", gx, zf - 0.5 - 6.5 + 0.9, 1.5, 0.7, 0.7, seed=21)
     rails(p, gx, zf - 0.5 - 6.5 + 2.0, wz1 - 0.6)
     mine_cart(p, gx, zf + 4.4, load="spoil")
@@ -654,7 +666,7 @@ def work_slag(p: Piece, wx0: float, wz0: float, wx1: float, wz1: float, c: dict)
         bx_, bz_ = wx0 + 12.0 + i * 2.4, wz1 - 1.6
         p.pit(bx_, bz_, 2.2, 1.8, h=0.9, y=0.0, liquid=False, role="plinth")
         heap(p, "scrap" if i == 1 else "slag", bx_, bz_, 0.7, 0.55, 0.6, seed=70 + i, y=0.1, n=8, collide=False)
-    p.derrick(wx1 - 2.0, wz0 + 15.0, h=7.0, ry=2.4, y=0.0, boom=4.5)
+    p.derrick(wx1 - 6.5, wz0 + 15.5, h=7.0, ry=-2.4, y=0.0, boom=4.5)     # 5 m guys clear the walls
 
 
 def work_clay(p: Piece, wx0: float, wz0: float, wx1: float, wz1: float, c: dict) -> None:
@@ -699,7 +711,7 @@ def work_adit(p: Piece, wx0: float, wz0: float, wx1: float, wz1: float, c: dict)
     zf = wz0 + 7.5
     g1 = wx0 + 4.5
     g2 = wx1 - 6.5
-    rock_portal(p, "rock_scarp", wx0, wx1 - 2.0, wz0, zf, 10.0, [(g1, 2.8, 2.4, 5.5), (g2, 2.8, 2.4, 4.5)],
+    rock_portal(p, "rock_scarp", wx0, wx1 - 2.0, wz0, zf, 8.5, [(g1, 2.8, 2.4, 5.5), (g2, 2.8, 2.4, 4.5)],
                 head_role="trim", head_t=0.9, room_prefix="adit")
     for g in (g1, g2):
         rails(p, g, zf - 3.6, wz1 - 1.0)
@@ -838,7 +850,7 @@ def build_camps() -> list:
                         pl="PL-06"),
         io=penal_io("PL-06", ["raw_starch", "water", "limestone"], ["clay", "limestone", "inferior-biogel"], "mash_vat",
                     ward="Tier 4 sacrilege: 14-day Reformation Prep Ward (Genepriest Tribunal)"),
-        W=50.0, D=40.0, sc=1.4, wall_h=4.6, bar=(17.0, 9.0), guard=(7.0, 6.0), gate_w=4.0, beds="bed", work=work_clay,
+        W=50.0, D=40.0, sc=1.4, wall_h=4.6, bar=(17.0, 10.6), guard=(7.0, 6.0), gate_w=4.0, beds="bed", work=work_clay,
         extra=("clay", "lime", "mash")))
     out.append(camp(
         "xa_penal_adit_camp", "xanadu", name="Strongwall penal adits and rampart corvee stockade (PL-07)",
@@ -1133,7 +1145,7 @@ def cableway_pylon() -> Piece:
     p.box("steel", (0.0, ya - 0.03, 0.85), (GAUGE + 1.2, 0.06, 1.3), collide=False)
     for (a, b) in ((-GAUGE / 2 - 0.6, -0.4), (0.4, GAUGE / 2 + 0.6)):
         p.balustrade((a, 1.48), (b, 1.48), ya, h=1.0, role="steel", spacing=0.5)
-    p.ladder(0.0, b0 + 0.1, ytop + 0.3, ya, ry=0.0, w=0.45)
+    p.ladder(0.0, 0.42, ytop + 0.3, ya + 0.05, ry=0.0, w=0.45)        # up the tower's core to the platform hatch
     attach(p, [("track_l", "track", "l", (-GAUGE / 2, PYLON_TRACK_Y, 0.0), (0, 0, -1)),
                ("track_r", "track", "r", (GAUGE / 2, PYLON_TRACK_Y, 0.0), (0, 0, -1)),
                ("haul_l", "haul", "l", (-GAUGE / 2, PYLON_TRACK_Y - HAUL_DY, 0.0), (0, 0, -1)),
