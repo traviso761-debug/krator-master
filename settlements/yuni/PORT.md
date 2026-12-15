@@ -44,7 +44,7 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/61a6-ancients-kit-works.js` | 29.6 | [draw] | 20 | 0 | 0 | 0 | 0 | 20 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/61a7-ancients-kit-factory.js` | 26.0 | [draw] | 20 | 0 | 0 | 0 | 0 | 29 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/61b-ancients-kit-tail.js` | 23.5 | [draw] | 14 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | 0 | 0 | 0 |  |
-| `src/61c-ancients-glue.js` | 12.8 | [G shader] | 21 | 0 | 0 | 0 | 0 | 1 | 2 | 0 | 0 | 0 | 0 |  |
+| `src/61c-ancients-glue.js` | 13.4 | [G shader] | 21 | 0 | 0 | 0 | 0 | 1 | 2 | 0 | 0 | 0 | 0 |  |
 | `src/61d-ancients-assets.js` | 13.0 | [draw] | 0 | 0 | 0 | 0 | 0 | 36 | 0 | 0 | 0 | 0 | 0 | split: data candidate that also draws |
 | `src/61e-ancients-furniture.js` | 20.2 | [draw] | 0 | 0 | 0 | 0 | 0 | 140 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/62-plants.js` | 4.7 | [draw] | 0 | 0 | 0 | 0 | 0 | 24 | 0 | 0 | 0 | 0 | 0 | split: data candidate that also draws |

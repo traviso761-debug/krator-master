@@ -258,7 +258,7 @@ def write_port(build, rows, notes_text):
             r['name'], r['kb'], r['tag'], ' | '.join(str(r['counts'][c]) for c in COLS), r['note']))
     lines.append('')
     lines.append(notes_text if notes_text else '## Notes\n\n(none yet: the split lists and the overrides go here)\n')
-    open(path, 'w', encoding='utf-8').write('\n'.join(lines))
+    open(path, 'w', encoding='utf-8', newline='\n').write('\n'.join(lines))
     return kb
 
 
@@ -317,7 +317,7 @@ def write_index(results):
         v = fams[fam]
         lines.append('| `%s` | %d | %d | %.0f |' % (fam, len(v), len(set(s for _, s, _ in v)), sum(k for _, _, k in v)))
     lines.append('')
-    open(path, 'w', encoding='utf-8').write('\n'.join(lines))
+    open(path, 'w', encoding='utf-8', newline='\n').write('\n'.join(lines))
 
 
 def main(argv):

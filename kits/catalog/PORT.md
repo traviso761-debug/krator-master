@@ -6,7 +6,7 @@ Tags: `[G data]` engine-neutral, port or export · `[G shader]` rewrite once as 
 
 | | [G data] | [G shader] | [G native] | [web] | [draw] |
 |---|---|---|---|---|---|
-| KB | 42 (2%) | 0 (0%) | 10 (0%) | 59 (3%) | 2065 (95%) |
+| KB | 42 (2%) | 0 (0%) | 10 (0%) | 59 (3%) | 2082 (95%) |
 
 Columns: matching lines per API family. `canvas` is canvas 2D (texture painters), `DOM` and `events` and `loop` are the browser, `shader` is GLSL and shader hooks, `inst` is InstancedMesh, `ray` is Raycaster, `geom` is geometry-kit calls (BOX, F.box, kdef, *Geometry). `store` and `net` should stay 0.
 
@@ -24,8 +24,8 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `krator-master-furniture-beast-rider.js` | 71.8 | [draw] | 0 | 0 | 0 | 0 | 0 | 322 | 0 | 0 | 0 | 0 | 0 |  |
 | `krator-master-furniture-eastabyss.js` | 57.3 | [draw] | 0 | 0 | 0 | 0 | 0 | 277 | 0 | 0 | 0 | 0 | 0 |  |
 | `krator-master-furniture-eternian.js` | 27.0 | [draw] | 0 | 0 | 0 | 0 | 0 | 165 | 0 | 0 | 0 | 0 | 0 |  |
-| `krator-master-furniture-generic-fruit.js` | 64.0 | [draw] | 0 | 0 | 0 | 0 | 0 | 302 | 0 | 0 | 0 | 0 | 0 | split: data candidate that also draws |
-| `krator-master-furniture-generic-goods.js` | 91.0 | [draw] | 0 | 0 | 0 | 0 | 0 | 586 | 0 | 0 | 0 | 0 | 0 |  |
+| `krator-master-furniture-generic-fruit.js` | 80.2 | [draw] | 0 | 0 | 0 | 0 | 0 | 373 | 0 | 0 | 0 | 0 | 0 | split: data candidate that also draws |
+| `krator-master-furniture-generic-goods.js` | 91.8 | [draw] | 0 | 0 | 0 | 0 | 0 | 586 | 0 | 0 | 0 | 0 | 0 |  |
 | `krator-master-furniture-generic.js` | 4.7 | [draw] | 0 | 0 | 0 | 0 | 0 | 9 | 0 | 0 | 0 | 0 | 0 |  |
 | `krator-master-furniture-hykkousoi.js` | 30.3 | [G data] | 0 | 0 | 0 | 0 | 0 | 55 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `krator-master-furniture-islander.js` | 6.3 | [draw] | 0 | 0 | 0 | 0 | 0 | 6 | 0 | 0 | 0 | 0 | 0 |  |
