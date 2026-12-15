@@ -86,7 +86,7 @@ ISLANDER_MATS = {
     "plinth": ("rock.island.wet", (0.56, 0.54, 0.50), 0.8, 2.0, 512),
     "trim": ("wood.painted", (0.86, 0.84, 0.78), 0.55, 1.2, 512),
     "band": ("wood.painted", (0.62, 0.12, 0.10), 0.55, 1.2, 512),
-    "roof": ("roof.thatch", (0.26, 0.23, 0.19), 0.75, 2.0, 1024),
+    "roof": ("roof.thatch", (0.17, 0.15, 0.13), 0.3, 2.0, 1024),
     "timber": ("wood.carved.reddish", (0.56, 0.22, 0.16), 0.6, 1.2, 512),
     "plank": ("wood.tarred.b", (0.50, 0.42, 0.34), 0.7, 1.6, 512),
     "floor": ("weave.matting.palm", (0.78, 0.68, 0.48), 0.7, 1.4, 1024),
@@ -239,6 +239,18 @@ def flagpole(p: Piece, x: float, z: float, y: float, h: float, flag_w: float = 1
     yt = y + h - 0.15
     p.quad("flag", [(x + 0.06, yt - flag_h, z), (x + 0.06 + flag_w, yt - flag_h + 0.08, z),
                     (x + 0.06 + flag_w, yt + 0.04, z), (x + 0.06, yt, z)])
+
+
+def room_box(p: Piece, name: str, first: bool = False, **edge) -> None:
+    """Narrow a recorded room's box (x0/y0/z0/x1/y1/z1), e.g. a build_shell hall that partitions divide; first=True puts
+    it first in the room list (the room the inspection shots look into)."""
+    idx = {"x0": 0, "y0": 1, "z0": 2, "x1": 3, "y1": 4, "z1": 5}
+    r = next(r for r in p.rooms if r["name"] == name)
+    for k, v in edge.items():
+        r["box"][idx[k]] = round(v, 4)
+    if first:
+        p.rooms.remove(r)
+        p.rooms.insert(0, r)
 
 
 def outer_walls(p: Piece, ox0, oz0, ox1, oz1, h, sides=None, t=None, **kw):
@@ -452,6 +464,7 @@ def artificer_vault() -> Piece:
     p.shelves(-7.25, -3.2, 2.0, 0.4, 2.2, ry=PI / 2, goods="ledgers")
     p.shelves(7.25, -3.2, 2.0, 0.4, 2.2, ry=-PI / 2, goods="jars")
     p.room("artificer_vault", ix0, zc + 0.06, ix1, iz1, y0, yB - 0.05, fixtures=2)
+    room_box(p, "radio_cage", first=True)
     return p
 
 
@@ -543,6 +556,7 @@ def keepwell() -> Piece:
     tox0, toz0, tox1, toz1 = 4.5, -12.0, 11.5, -5.0
     p.band(tox0, toz0, tox1, toz1, 0.0, y0 + 0.6, proj=0.06, role="granite")
     radio_tower(p, tox0, toz0, tox1, toz1, 3.2, 3.0, 0.5, wall_role="oid_wall", band_role="oid_band", crown="chorten")
+    room_box(p, "whisper_cell", first=True)
     return p
 
 
@@ -590,6 +604,7 @@ def dilihan_library() -> Piece:
     # ---- the Cut relay tower: the whisper cell, the relay watch room, the mast ----
     radio_tower(p, -11.74, -11.24, -4.74, -4.24, 3.2, 3.0, 0.5, crown="mast", merl=True,
                 upper_name="relay_watch_room")
+    room_box(p, "library", first=True)
     return p
 
 
@@ -686,6 +701,7 @@ def locus_master_dome() -> Piece:
     p.room("retort_works", ix0, iz0, ix1, iz1, y0, y0 + hR - 0.05, fixtures=2)
     p.style = stw
     p.stele(6.8, 9.6, 2.8)                    # the gnomon of the Geomancers in the forecourt
+    room_box(p, "master_hall", first=True)
     return p
 
 
@@ -747,6 +763,7 @@ def shell_northern_hq() -> Piece:
         p.box("band", (x, 6.1, 12.4), (3.26, 0.4, 3.26), collide=False)
         p.merlons(x - 1.6, 10.8, x + 1.6, 14.0, 6.5, w=0.5, gap=0.5, t=0.3)
     p.room("yard", -14.8, -3.9, 14.8, 13.8, y0, y0 + 3.0, enclosed=False, fixtures=0)
+    room_box(p, "hq_hall", first=True)
     return p
 
 
@@ -803,6 +820,7 @@ def ys_legation_dilihan() -> Piece:
     flagpole(p, 5.5, 6.5, y0, 8.0)
     pool(p, -5.0, 6.0, 2.4, 1.6)
     p.room("forecourt", -9.7, 2.0, 9.7, 9.7, y0, y0 + 3.0, enclosed=False, fixtures=0)
+    room_box(p, "audience_hall", first=True, x0=xp + tp / 2)
     return p
 
 
@@ -940,6 +958,7 @@ def ys_protecting_power_chancery() -> Piece:
     p.room("loggia", -8.6, 5.0, 8.6, 8.2, y0, y0 + hl, enclosed=False, fixtures=0)
     # the protecting power's pennant on the roof's front corner
     flagpole(p, 7.6, 3.8, S.top + 0.25, 5.0, 1.8, 0.7)
+    room_box(p, "consular_hall", x0=-3.5 + tp / 2, x1=3.5 - tp / 2)
     return p
 
 
