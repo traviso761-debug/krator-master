@@ -1289,8 +1289,16 @@ static func build_cultural_record(seed_val: int, kit: Dictionary, people_id: Str
 		reg_arg = region_override
 	elif region_override is String and String(region_override) != "":
 		reg_arg = String(region_override)
-	var rec := KChar.stranger(seed_val, kit, people if not people.is_empty() else null, 0.48, reg_arg)
 	var sex := String(kit.get("body", "mpfb_male")).trim_prefix("mpfb_")
+	# an outlaw band's tier bodied from its home people (`body_from`, KChar.home_people): drawn as that tier alone, so the
+	# body comes from the home people too and not from whichever tier the draw would have picked
+	var draw_people: Dictionary = people
+	if tier_override != "" and not people.is_empty():
+		var o_bf: Variant = (people.get("outfits", {}) as Dictionary).get(sex, {}).get(tier_override)
+		if o_bf is Dictionary and (o_bf as Dictionary).get("body_from") != null:
+			draw_people = people.duplicate(false)
+			draw_people["tiers"] = [[tier_override, 1.0]]
+	var rec := KChar.stranger(seed_val, kit, draw_people if not draw_people.is_empty() else null, 0.48, reg_arg)
 
 	# Apply explicit cultural tier outfit while keeping randomized facial/body morphs, age/height/build, and skin/hair!
 	if tier_override != "" and not people.is_empty():

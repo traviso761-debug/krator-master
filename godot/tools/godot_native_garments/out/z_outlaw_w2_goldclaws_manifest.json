@@ -1,0 +1,2839 @@
+{
+ "compiler_version": 2,
+ "culture": "bandits",
+ "module": "z_outlaw_w2_goldclaws",
+ "compile_seconds": 118.6,
+ "male_count": 13,
+ "female_count": 13,
+ "prop_count": 0,
+ "avg_garment_kb": 353.4,
+ "total_glb_mb": 8.97,
+ "people": null,
+ "male_items": [
+  {
+   "id": "bdt_m_bf13_split_apron",
+   "name": "Goldclaw Reed & Black-Lacquer Split Apron",
+   "slot": "legs",
+   "glb": "pieces/mpfb_male/bdt_m_bf13_split_apron.glb",
+   "culture": "bandits",
+   "cloth": {
+    "chains": [
+     {
+      "parent": "Hips",
+      "pts": [
+       459,
+       591,
+       811,
+       1119
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.6828
+        ],
+        [
+         "Spine",
+         0.2913
+        ],
+        [
+         "LeftUpLeg",
+         0.0259
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9321
+        ],
+        [
+         "LeftUpLeg",
+         0.0679
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.8566
+        ],
+        [
+         "Hips",
+         0.1434
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.61
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       462,
+       594,
+       814,
+       1122
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.5014
+        ],
+        [
+         "Spine",
+         0.4731
+        ],
+        [
+         "LeftUpLeg",
+         0.0254
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.8925
+        ],
+        [
+         "LeftUpLeg",
+         0.1075
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.8808
+        ],
+        [
+         "Hips",
+         0.1192
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.61
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       466,
+       598,
+       818,
+       1126
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.4999
+        ],
+        [
+         "Spine",
+         0.4698
+        ],
+        [
+         "LeftUpLeg",
+         0.0303
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.8915
+        ],
+        [
+         "LeftUpLeg",
+         0.1085
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.8106
+        ],
+        [
+         "Hips",
+         0.1894
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.61
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       469,
+       601,
+       821,
+       1129
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.6428
+        ],
+        [
+         "Hips",
+         0.3441
+        ],
+        [
+         "LeftUpLeg",
+         0.0131
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.8893
+        ],
+        [
+         "LeftUpLeg",
+         0.1107
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.8062
+        ],
+        [
+         "Hips",
+         0.1938
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.61
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       472,
+       604,
+       824,
+       1132
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.5645
+        ],
+        [
+         "Spine",
+         0.4169
+        ],
+        [
+         "LeftUpLeg",
+         0.0186
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9092
+        ],
+        [
+         "LeftUpLeg",
+         0.0908
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.8277
+        ],
+        [
+         "Hips",
+         0.1723
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.61
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       476,
+       608,
+       828,
+       1136
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.5969
+        ],
+        [
+         "Spine",
+         0.3904
+        ],
+        [
+         "LeftUpLeg",
+         0.0127
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9715
+        ],
+        [
+         "LeftUpLeg",
+         0.0285
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.704
+        ],
+        [
+         "Hips",
+         0.296
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.61
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       479,
+       611,
+       831,
+       1139
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.5377
+        ],
+        [
+         "Hips",
+         0.4623
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9861
+        ],
+        [
+         "LeftUpLeg",
+         0.0139
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.6998
+        ],
+        [
+         "Hips",
+         0.2974
+        ],
+        [
+         "RightUpLeg",
+         0.0028
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.61
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       482,
+       614,
+       834,
+       1142
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.5386
+        ],
+        [
+         "Hips",
+         0.4614
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.989
+        ],
+        [
+         "RightUpLeg",
+         0.011
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.7415
+        ],
+        [
+         "Hips",
+         0.2555
+        ],
+        [
+         "LeftUpLeg",
+         0.003
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.61
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       485,
+       617,
+       837,
+       1145
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.6361
+        ],
+        [
+         "Spine",
+         0.3535
+        ],
+        [
+         "RightUpLeg",
+         0.0105
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9495
+        ],
+        [
+         "RightUpLeg",
+         0.0505
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.746
+        ],
+        [
+         "Hips",
+         0.254
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.61
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       489,
+       621,
+       841,
+       1149
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.6229
+        ],
+        [
+         "Spine",
+         0.3631
+        ],
+        [
+         "RightUpLeg",
+         0.014
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9043
+        ],
+        [
+         "RightUpLeg",
+         0.0957
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.8146
+        ],
+        [
+         "Hips",
+         0.1854
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.61
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       492,
+       624,
+       844,
+       1152
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.6259
+        ],
+        [
+         "Hips",
+         0.3594
+        ],
+        [
+         "RightUpLeg",
+         0.0147
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.884
+        ],
+        [
+         "RightUpLeg",
+         0.116
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.8156
+        ],
+        [
+         "Hips",
+         0.1844
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.61
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       495,
+       627,
+       847,
+       1155
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.5314
+        ],
+        [
+         "Hips",
+         0.4448
+        ],
+        [
+         "RightUpLeg",
+         0.0238
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.8949
+        ],
+        [
+         "RightUpLeg",
+         0.1051
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.9003
+        ],
+        [
+         "Hips",
+         0.0997
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.61
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       499,
+       631,
+       851,
+       1159
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.5115
+        ],
+        [
+         "Hips",
+         0.4677
+        ],
+        [
+         "RightUpLeg",
+         0.0207
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.8961
+        ],
+        [
+         "RightUpLeg",
+         0.1039
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.8523
+        ],
+        [
+         "Hips",
+         0.1477
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.61
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       502,
+       634,
+       854,
+       1162
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.7197
+        ],
+        [
+         "Spine",
+         0.2572
+        ],
+        [
+         "RightUpLeg",
+         0.0231
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9295
+        ],
+        [
+         "RightUpLeg",
+         0.0705
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.8121
+        ],
+        [
+         "Hips",
+         0.1879
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.61
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     }
+    ],
+    "parts": [
+     {
+      "closed": false,
+      "chains": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13
+      ],
+      "stiff": 0.18,
+      "layer": 0
+     }
+    ]
+   },
+   "loose": true,
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAN8/AAAAAAAAAAAAAAAAALAAAADw//8D/AAAAPz//z8DAwAPgAAAAAAAAAAAAAD8jz/88f//PwDTAgABAAAAAAAAAADwDAAAAAAsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA7z8AAAAAAAAAAAAAAAAAHAAAAP//P8APAADA///////8MzAA8AMA8AAQAAAADAMAAAAAAAAAAPA//Q8AIP////8PwMAHAAiA/wAAAAAAAAD8AwAA8//wzAAAAADAPQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+   "hides": 372,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.0065,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.01963,
+    0.03398,
+    0.04254
+   ],
+   "mip_var_hi": [
+    0.04635,
+    0.04747,
+    0.04768,
+    0.04776
+   ],
+   "detail_layer": 2,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.38,
+    0.18
+   ],
+   "anisotropy": [
+    0.24,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "legged": false,
+   "fits_beast": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_bf13_bone_sandals",
+   "name": "Goldclaw Bone-Ringed Marsh Sandals",
+   "slot": "feet",
+   "glb": "pieces/mpfb_male/bdt_m_bf13_bone_sandals.glb",
+   "culture": "bandits",
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+   "hides": 4,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.0068,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00442,
+    0.00718,
+    0.00922
+   ],
+   "mip_var_hi": [
+    0.0108,
+    0.01152,
+    0.0116,
+    0.01163
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.28,
+    0.22
+   ],
+   "anisotropy": [
+    0.24,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_bf13_reed_cuffs",
+   "name": "Goldclaw Plaited Reed Forearm Cuffs",
+   "slot": "gloves",
+   "glb": "pieces/mpfb_male/bdt_m_bf13_reed_cuffs.glb",
+   "culture": "bandits",
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8cz/P//////////////z8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8AADwA/ADMAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8M/yPP///////////////wMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPADAMAPwA/AMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+   "hides": 290,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.0062,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.0229,
+    0.0503,
+    0.07193
+   ],
+   "mip_var_hi": [
+    0.08235,
+    0.08616,
+    0.08697,
+    0.08709
+   ],
+   "detail_layer": 2,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.24,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_bf13_lacquer_casque",
+   "name": "Goldclaw Line Warrior's Black-Lacquer Casque & Bone Crest",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_bf13_lacquer_casque.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.007,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.0022,
+    0.00581,
+    0.00851
+   ],
+   "mip_var_hi": [
+    0.00946,
+    0.00982,
+    0.01025,
+    0.01028
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.88,
+    0.08
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "fits_beast": true,
+   "covers_face": false,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_bf13_lacquer_lamellar",
+   "name": "Goldclaw Line Warrior's Black-Lacquer Lamellar & the Face-Down Oracle Bone",
+   "slot": "torso",
+   "glb": "pieces/mpfb_male/bdt_m_bf13_lacquer_lamellar.glb",
+   "culture": "bandits",
+   "tucks": true,
+   "hem": 0.0,
+   "crease_uv2": true,
+   "edge_bevel": 0.0068,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00565,
+    0.01196,
+    0.01504
+   ],
+   "mip_var_hi": [
+    0.01608,
+    0.01646,
+    0.01661,
+    0.01663
+   ],
+   "detail_layer": -1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.88,
+    0.08
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "open_torso": true,
+   "fits_beast": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_bf13_lacquer_vambraces",
+   "name": "Goldclaw Line Warrior's Lacquered Vambraces",
+   "slot": "gloves",
+   "glb": "pieces/mpfb_male/bdt_m_bf13_lacquer_vambraces.glb",
+   "culture": "bandits",
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwMwAwAAwMw/AzDwDM/P8+P//////////////////////////////PwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAD//wMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz/DwDwC/AD8MwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzAwADAAz8wDMzDMwM89P////////////////////////////////AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAPz/DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8P8/AMAfwA/AMwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+   "hides": 604,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.0068,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00247,
+    0.00507,
+    0.00792
+   ],
+   "mip_var_hi": [
+    0.00963,
+    0.01032,
+    0.01056,
+    0.01057
+   ],
+   "detail_layer": -1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.88,
+    0.08
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_bf13_slung_shield",
+   "name": "Goldclaw Line Warrior's Slung Lacquered Hide Shield",
+   "slot": "back",
+   "glb": "pieces/mpfb_male/bdt_m_bf13_slung_shield.glb",
+   "culture": "bandits",
+   "crease_uv2": true,
+   "edge_bevel": 0.0068,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00306,
+    0.00581,
+    0.00793
+   ],
+   "mip_var_hi": [
+    0.00913,
+    0.00972,
+    0.00995,
+    0.00998
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.88,
+    0.08
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_bf13_reed_band",
+   "name": "Goldclaw Drover's Plaited Reed Brow-Band",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_bf13_reed_band.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0062,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.0028,
+    0.00496,
+    0.00618
+   ],
+   "mip_var_hi": [
+    0.00649,
+    0.00656,
+    0.00657,
+    0.00658
+   ],
+   "detail_layer": 2,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.24,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "fits_beast": true,
+   "covers_face": false,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_bf13_chitin_collar",
+   "name": "Goldclaw Drover's Chitin Collar, Drover's Sash & the Oracle Bone",
+   "slot": "torso",
+   "glb": "pieces/mpfb_male/bdt_m_bf13_chitin_collar.glb",
+   "culture": "bandits",
+   "tucks": true,
+   "hem": 0.0,
+   "crease_uv2": true,
+   "edge_bevel": 0.007,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00551,
+    0.0096,
+    0.01283
+   ],
+   "mip_var_hi": [
+    0.01526,
+    0.0159,
+    0.01606,
+    0.01609
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.88,
+    0.08
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "open_torso": true,
+   "fits_beast": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_bf13_fodder_creel",
+   "name": "Goldclaw Drover's Reed Fodder Creel",
+   "slot": "back",
+   "glb": "pieces/mpfb_male/bdt_m_bf13_fodder_creel.glb",
+   "culture": "bandits",
+   "crease_uv2": true,
+   "edge_bevel": 0.0066,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00251,
+    0.00487,
+    0.00617
+   ],
+   "mip_var_hi": [
+    0.00671,
+    0.007,
+    0.00721,
+    0.00725
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.38,
+    0.18
+   ],
+   "anisotropy": [
+    0.24,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_bf13_verdigris_casque",
+   "name": "Goldclaw Tender's Verdigris Casque & Bone Quills",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_bf13_verdigris_casque.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0071,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00193,
+    0.00481,
+    0.00698
+   ],
+   "mip_var_hi": [
+    0.00808,
+    0.00872,
+    0.00881,
+    0.00885
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.28,
+    0.22
+   ],
+   "anisotropy": [
+    0.18,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "fits_beast": true,
+   "covers_face": false,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_bf13_bone_tallies",
+   "name": "Goldclaw Tender's Reed Mantle, Bone Tallies & the Oracle Bone",
+   "slot": "torso",
+   "glb": "pieces/mpfb_male/bdt_m_bf13_bone_tallies.glb",
+   "culture": "bandits",
+   "tucks": true,
+   "hem": 0.0,
+   "crease_uv2": true,
+   "edge_bevel": 0.0069,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00611,
+    0.00948,
+    0.01132
+   ],
+   "mip_var_hi": [
+    0.01258,
+    0.01329,
+    0.01348,
+    0.01351
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.88,
+    0.08
+   ],
+   "anisotropy": [
+    0.24,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "open_torso": true,
+   "fits_beast": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_bf13_egg_urn",
+   "name": "Goldclaw Tender's Verdigris Egg-Urn Cradle",
+   "slot": "back",
+   "glb": "pieces/mpfb_male/bdt_m_bf13_egg_urn.glb",
+   "culture": "bandits",
+   "crease_uv2": true,
+   "edge_bevel": 0.0068,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00215,
+    0.00435,
+    0.00547
+   ],
+   "mip_var_hi": [
+    0.00598,
+    0.00627,
+    0.00648,
+    0.00651
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.38,
+    0.18
+   ],
+   "anisotropy": [
+    0.18,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  }
+ ],
+ "female_items": [
+  {
+   "id": "bdt_f_bf13_split_apron",
+   "name": "Goldclaw Reed & Black-Lacquer Split Apron",
+   "slot": "legs",
+   "glb": "pieces/mpfb_female/bdt_f_bf13_split_apron.glb",
+   "culture": "bandits",
+   "cloth": {
+    "chains": [
+     {
+      "parent": "Hips",
+      "pts": [
+       459,
+       591,
+       811,
+       1119
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.6245
+        ],
+        [
+         "Hips",
+         0.3653
+        ],
+        [
+         "LeftUpLeg",
+         0.0102
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9142
+        ],
+        [
+         "LeftUpLeg",
+         0.0858
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.8566
+        ],
+        [
+         "Hips",
+         0.1434
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.61
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       462,
+       594,
+       814,
+       1122
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.6169
+        ],
+        [
+         "Hips",
+         0.3699
+        ],
+        [
+         "LeftUpLeg",
+         0.0131
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9308
+        ],
+        [
+         "LeftUpLeg",
+         0.0692
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.8808
+        ],
+        [
+         "Hips",
+         0.1192
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.61
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       466,
+       598,
+       818,
+       1126
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.6148
+        ],
+        [
+         "Hips",
+         0.3729
+        ],
+        [
+         "LeftUpLeg",
+         0.0123
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9317
+        ],
+        [
+         "LeftUpLeg",
+         0.0683
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.8687
+        ],
+        [
+         "Hips",
+         0.1313
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.61
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       469,
+       601,
+       821,
+       1129
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.5104
+        ],
+        [
+         "Spine",
+         0.4557
+        ],
+        [
+         "LeftUpLeg",
+         0.0339
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.8819
+        ],
+        [
+         "LeftUpLeg",
+         0.1181
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.8326
+        ],
+        [
+         "Hips",
+         0.1674
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.61
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       472,
+       604,
+       824,
+       1132
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.5694
+        ],
+        [
+         "Hips",
+         0.4188
+        ],
+        [
+         "LeftUpLeg",
+         0.0117
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9316
+        ],
+        [
+         "LeftUpLeg",
+         0.0684
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.8277
+        ],
+        [
+         "Hips",
+         0.1723
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.61
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       476,
+       608,
+       828,
+       1136
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.6107
+        ],
+        [
+         "Hips",
+         0.3829
+        ],
+        [
+         "LeftUpLeg",
+         0.0063
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.947
+        ],
+        [
+         "LeftUpLeg",
+         0.053
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.8424
+        ],
+        [
+         "Hips",
+         0.1576
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.61
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       479,
+       611,
+       831,
+       1139
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.5377
+        ],
+        [
+         "Hips",
+         0.4623
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9861
+        ],
+        [
+         "LeftUpLeg",
+         0.0139
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.8424
+        ],
+        [
+         "Hips",
+         0.1576
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.61
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       482,
+       614,
+       834,
+       1142
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.5386
+        ],
+        [
+         "Hips",
+         0.4614
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.989
+        ],
+        [
+         "RightUpLeg",
+         0.011
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.8105
+        ],
+        [
+         "Hips",
+         0.1895
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.61
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       485,
+       617,
+       837,
+       1145
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.6045
+        ],
+        [
+         "Hips",
+         0.3891
+        ],
+        [
+         "RightUpLeg",
+         0.0064
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9725
+        ],
+        [
+         "RightUpLeg",
+         0.0275
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.8105
+        ],
+        [
+         "Hips",
+         0.1895
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.61
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       489,
+       621,
+       841,
+       1149
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.6162
+        ],
+        [
+         "Hips",
+         0.3701
+        ],
+        [
+         "RightUpLeg",
+         0.0136
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9317
+        ],
+        [
+         "RightUpLeg",
+         0.0683
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.8146
+        ],
+        [
+         "Hips",
+         0.1854
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.61
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       492,
+       624,
+       844,
+       1152
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.4942
+        ],
+        [
+         "Hips",
+         0.4763
+        ],
+        [
+         "RightUpLeg",
+         0.0295
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.8905
+        ],
+        [
+         "RightUpLeg",
+         0.1095
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.8177
+        ],
+        [
+         "Hips",
+         0.1823
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.61
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       495,
+       627,
+       847,
+       1155
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.6193
+        ],
+        [
+         "Hips",
+         0.3688
+        ],
+        [
+         "RightUpLeg",
+         0.0119
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9351
+        ],
+        [
+         "RightUpLeg",
+         0.0649
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.9288
+        ],
+        [
+         "Hips",
+         0.0712
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.61
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       499,
+       631,
+       851,
+       1159
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.6226
+        ],
+        [
+         "Hips",
+         0.365
+        ],
+        [
+         "RightUpLeg",
+         0.0125
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.926
+        ],
+        [
+         "RightUpLeg",
+         0.074
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.8121
+        ],
+        [
+         "Hips",
+         0.1879
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.61
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       502,
+       634,
+       854,
+       1162
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.6111
+        ],
+        [
+         "Hips",
+         0.3782
+        ],
+        [
+         "RightUpLeg",
+         0.0107
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9145
+        ],
+        [
+         "RightUpLeg",
+         0.0855
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.7713
+        ],
+        [
+         "Hips",
+         0.2287
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.61
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     }
+    ],
+    "parts": [
+     {
+      "closed": false,
+      "chains": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13
+      ],
+      "stiff": 0.18,
+      "layer": 0
+     }
+    ]
+   },
+   "loose": true,
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAwAwEAAAAAAAAAAAAAAAAAAAAA8P/8//8DAAAAAPz///8AAAAPAAAAAAAAAAAAAAD8/////wMAAAD/AAAAAAAAAAAAAAD8DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwDADAgAAAAAAAAAAAAAAAAAAAAD/z///PwAAAADA//8PwP/8DwAA8AEAcAAAAADwDwMAAAAAAAAAAPD//w8A8P//AAAAwMMDAAAA/z8AAAAAAADwAwAA8y/zwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+   "hides": 327,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.0065,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.02,
+    0.03748,
+    0.04588
+   ],
+   "mip_var_hi": [
+    0.04833,
+    0.04914,
+    0.04935,
+    0.0494
+   ],
+   "detail_layer": 2,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.38,
+    0.18
+   ],
+   "anisotropy": [
+    0.24,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "legged": false,
+   "fits_beast": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_bf13_bone_sandals",
+   "name": "Goldclaw Bone-Ringed Marsh Sandals",
+   "slot": "feet",
+   "glb": "pieces/mpfb_female/bdt_f_bf13_bone_sandals.glb",
+   "culture": "bandits",
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+   "hides": 4,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.0068,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00448,
+    0.00713,
+    0.00905
+   ],
+   "mip_var_hi": [
+    0.01063,
+    0.01137,
+    0.01153,
+    0.01155
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.28,
+    0.22
+   ],
+   "anisotropy": [
+    0.24,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_bf13_reed_cuffs",
+   "name": "Goldclaw Plaited Reed Forearm Cuffs",
+   "slot": "gloves",
+   "glb": "pieces/mpfb_female/bdt_f_bf13_reed_cuffs.glb",
+   "culture": "bandits",
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAz8H//////////////z8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8AADwAPAAMAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwADwLPz//////////////wMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPADAMADwAPAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+   "hides": 258,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.0062,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00347,
+    0.01854,
+    0.04449
+   ],
+   "mip_var_hi": [
+    0.06079,
+    0.06686,
+    0.06869,
+    0.06934
+   ],
+   "detail_layer": 2,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.24,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_bf13_lacquer_casque",
+   "name": "Goldclaw Line Warrior's Black-Lacquer Casque & Bone Crest",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_bf13_lacquer_casque.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.007,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00171,
+    0.00544,
+    0.00824
+   ],
+   "mip_var_hi": [
+    0.00946,
+    0.00991,
+    0.01011,
+    0.01014
+   ],
+   "detail_layer": -1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.88,
+    0.08
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "fits_beast": true,
+   "covers_face": false,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_bf13_lacquer_lamellar",
+   "name": "Goldclaw Line Warrior's Black-Lacquer Lamellar & the Face-Down Oracle Bone",
+   "slot": "torso",
+   "glb": "pieces/mpfb_female/bdt_f_bf13_lacquer_lamellar.glb",
+   "culture": "bandits",
+   "tucks": true,
+   "hem": 0.0,
+   "crease_uv2": true,
+   "edge_bevel": 0.0068,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00566,
+    0.01129,
+    0.01435
+   ],
+   "mip_var_hi": [
+    0.0155,
+    0.01582,
+    0.01597,
+    0.016
+   ],
+   "detail_layer": -1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.88,
+    0.08
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "open_torso": true,
+   "fits_beast": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_bf13_lacquer_vambraces",
+   "name": "Goldclaw Line Warrior's Lacquered Vambraces",
+   "slot": "gloves",
+   "glb": "pieces/mpfb_female/bdt_f_bf13_lacquer_vambraces.glb",
+   "culture": "bandits",
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwMwAwAAwM8/AzDwDM+MACD8Mz/P/////////////////////////PwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAP/wMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADz8DwDwAfAD8MwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzAwADAAz8wzMzDMwMw1A8MPwPP//////////////////////////AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAADz8DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8PA/AMALwA/AMwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+   "hides": 542,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.0068,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00238,
+    0.0048,
+    0.00752
+   ],
+   "mip_var_hi": [
+    0.00901,
+    0.00959,
+    0.00979,
+    0.00981
+   ],
+   "detail_layer": -1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.88,
+    0.08
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_bf13_slung_shield",
+   "name": "Goldclaw Line Warrior's Slung Lacquered Hide Shield",
+   "slot": "back",
+   "glb": "pieces/mpfb_female/bdt_f_bf13_slung_shield.glb",
+   "culture": "bandits",
+   "crease_uv2": true,
+   "edge_bevel": 0.0068,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00302,
+    0.00585,
+    0.00798
+   ],
+   "mip_var_hi": [
+    0.00916,
+    0.00974,
+    0.00998,
+    0.01
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.88,
+    0.08
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_bf13_reed_band",
+   "name": "Goldclaw Drover's Plaited Reed Brow-Band",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_bf13_reed_band.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0062,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00109,
+    0.0027,
+    0.00404
+   ],
+   "mip_var_hi": [
+    0.00458,
+    0.00467,
+    0.00469,
+    0.00469
+   ],
+   "detail_layer": 2,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.24,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "fits_beast": true,
+   "covers_face": false,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_bf13_chitin_collar",
+   "name": "Goldclaw Drover's Chitin Collar, Drover's Sash & the Oracle Bone",
+   "slot": "torso",
+   "glb": "pieces/mpfb_female/bdt_f_bf13_chitin_collar.glb",
+   "culture": "bandits",
+   "tucks": true,
+   "hem": 0.0,
+   "crease_uv2": true,
+   "edge_bevel": 0.007,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00531,
+    0.00901,
+    0.01163
+   ],
+   "mip_var_hi": [
+    0.01366,
+    0.01446,
+    0.01464,
+    0.01466
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.88,
+    0.08
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "open_torso": true,
+   "fits_beast": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_bf13_fodder_creel",
+   "name": "Goldclaw Drover's Reed Fodder Creel",
+   "slot": "back",
+   "glb": "pieces/mpfb_female/bdt_f_bf13_fodder_creel.glb",
+   "culture": "bandits",
+   "crease_uv2": true,
+   "edge_bevel": 0.0066,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00248,
+    0.00486,
+    0.00614
+   ],
+   "mip_var_hi": [
+    0.0067,
+    0.00698,
+    0.00719,
+    0.00723
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.38,
+    0.18
+   ],
+   "anisotropy": [
+    0.24,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_bf13_verdigris_casque",
+   "name": "Goldclaw Tender's Verdigris Casque & Bone Quills",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_bf13_verdigris_casque.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0071,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00095,
+    0.00364,
+    0.00598
+   ],
+   "mip_var_hi": [
+    0.00703,
+    0.0075,
+    0.00769,
+    0.0077
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.28,
+    0.22
+   ],
+   "anisotropy": [
+    0.18,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "fits_beast": true,
+   "covers_face": false,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_bf13_bone_tallies",
+   "name": "Goldclaw Tender's Reed Mantle, Bone Tallies & the Oracle Bone",
+   "slot": "torso",
+   "glb": "pieces/mpfb_female/bdt_f_bf13_bone_tallies.glb",
+   "culture": "bandits",
+   "tucks": true,
+   "hem": 0.0,
+   "crease_uv2": true,
+   "edge_bevel": 0.0069,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.0059,
+    0.0092,
+    0.01093
+   ],
+   "mip_var_hi": [
+    0.01207,
+    0.01282,
+    0.013,
+    0.01303
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.88,
+    0.08
+   ],
+   "anisotropy": [
+    0.24,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "open_torso": true,
+   "fits_beast": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_bf13_egg_urn",
+   "name": "Goldclaw Tender's Verdigris Egg-Urn Cradle",
+   "slot": "back",
+   "glb": "pieces/mpfb_female/bdt_f_bf13_egg_urn.glb",
+   "culture": "bandits",
+   "crease_uv2": true,
+   "edge_bevel": 0.0068,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00218,
+    0.00434,
+    0.00548
+   ],
+   "mip_var_hi": [
+    0.00601,
+    0.0063,
+    0.0065,
+    0.00654
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.38,
+    0.18
+   ],
+   "anisotropy": [
+    0.18,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  }
+ ],
+ "props": [],
+ "tier_patches": [
+  {
+   "people_id": "bandits",
+   "tier_id": "bf13_line_warrior",
+   "share": 0.012,
+   "label": "BF-13 Goldclaw Line Warrior (Black-Lacquer Lamellar, the Face-Down Oracle Bone)",
+   "male": {
+    "region": "bf13_goldclaws",
+    "label": "BF-13 Goldclaw Line Warrior (Black-Lacquer Lamellar, the Face-Down Oracle Bone)",
+    "head": "bdt_m_bf13_lacquer_casque",
+    "torso": "bdt_m_bf13_lacquer_lamellar",
+    "gloves": "bdt_m_bf13_lacquer_vambraces",
+    "legs": "bdt_m_bf13_split_apron",
+    "feet": "bdt_m_bf13_bone_sandals",
+    "back": "bdt_m_bf13_slung_shield",
+    "hold": {
+     "R": "msh_lizardman_ge_dagger_axe"
+    },
+    "body_from": "lizardmen"
+   },
+   "female": {
+    "region": "bf13_goldclaws",
+    "label": "BF-13 Goldclaw Line Warrior (Black-Lacquer Lamellar, the Face-Down Oracle Bone)",
+    "head": "bdt_f_bf13_lacquer_casque",
+    "torso": "bdt_f_bf13_lacquer_lamellar",
+    "gloves": "bdt_f_bf13_lacquer_vambraces",
+    "legs": "bdt_f_bf13_split_apron",
+    "feet": "bdt_f_bf13_bone_sandals",
+    "back": "bdt_f_bf13_slung_shield",
+    "hold": {
+     "R": "msh_lizardman_ge_dagger_axe"
+    },
+    "body_from": "lizardmen"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "bf13_drover",
+   "share": 0.006,
+   "label": "BF-13 Goldclaw Drover (Chitin Vest, Reed Cuffs, Sledge Goad)",
+   "male": {
+    "region": "bf13_goldclaws",
+    "label": "BF-13 Goldclaw Drover (Chitin Vest, Reed Cuffs, Sledge Goad)",
+    "head": "bdt_m_bf13_reed_band",
+    "torso": "bdt_m_bf13_chitin_collar",
+    "gloves": "bdt_m_bf13_reed_cuffs",
+    "legs": "bdt_m_bf13_split_apron",
+    "feet": "bdt_m_bf13_bone_sandals",
+    "back": "bdt_m_bf13_fodder_creel",
+    "hold": {
+     "R": "liz_gila_sledge_venom_goad"
+    },
+    "body_from": "lizardmen"
+   },
+   "female": {
+    "region": "bf13_goldclaws",
+    "label": "BF-13 Goldclaw Drover (Chitin Vest, Reed Cuffs, Sledge Goad)",
+    "head": "bdt_f_bf13_reed_band",
+    "torso": "bdt_f_bf13_chitin_collar",
+    "gloves": "bdt_f_bf13_reed_cuffs",
+    "legs": "bdt_f_bf13_split_apron",
+    "feet": "bdt_f_bf13_bone_sandals",
+    "back": "bdt_f_bf13_fodder_creel",
+    "hold": {
+     "R": "liz_gila_sledge_venom_goad"
+    },
+    "body_from": "lizardmen"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "bf13_tender",
+   "share": 0.003,
+   "label": "BF-13 Goldclaw Tender (Bone Tallies, Reed Mantle, Verdigris Casque)",
+   "male": {
+    "region": "bf13_goldclaws",
+    "label": "BF-13 Goldclaw Tender (Bone Tallies, Reed Mantle, Verdigris Casque)",
+    "head": "bdt_m_bf13_verdigris_casque",
+    "torso": "bdt_m_bf13_bone_tallies",
+    "gloves": "bdt_m_bf13_reed_cuffs",
+    "legs": "bdt_m_bf13_split_apron",
+    "feet": "bdt_m_bf13_bone_sandals",
+    "back": "bdt_m_bf13_egg_urn",
+    "hold": {
+     "R": "msh_lizardman_spear"
+    },
+    "body_from": "lizardmen"
+   },
+   "female": {
+    "region": "bf13_goldclaws",
+    "label": "BF-13 Goldclaw Tender (Bone Tallies, Reed Mantle, Verdigris Casque)",
+    "head": "bdt_f_bf13_verdigris_casque",
+    "torso": "bdt_f_bf13_bone_tallies",
+    "gloves": "bdt_f_bf13_reed_cuffs",
+    "legs": "bdt_f_bf13_split_apron",
+    "feet": "bdt_f_bf13_bone_sandals",
+    "back": "bdt_f_bf13_egg_urn",
+    "hold": {
+     "R": "msh_lizardman_spear"
+    },
+    "body_from": "lizardmen"
+   }
+  }
+ ]
+}

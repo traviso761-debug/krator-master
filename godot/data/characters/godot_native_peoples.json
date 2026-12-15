@@ -34069,94 +34069,302 @@
    "tiers": [
     [
      "db_hulk_cutter",
-     0.052
+     0.039399
     ],
     [
      "db_aral_salt_stalker",
-     0.052
+     0.039392
     ],
     [
      "db_matok_wrecker_boss",
-     0.044
+     0.033339
     ],
     [
      "ac_dune_ambusher",
-     0.052
+     0.039404
     ],
     [
      "ac_camel_jezailchi",
-     0.052
+     0.039401
     ],
     [
      "ac_oasis_emir_renegade",
-     0.044
+     0.033339
     ],
     [
      "ih_broken_stair_footpad",
-     0.052
+     0.039401
     ],
     [
      "ih_legion_deserter",
-     0.052
+     0.039401
     ],
     [
      "ih_boiling_bay_wrecker",
-     0.044
+     0.033339
     ],
     [
      "hp_fellgang_reiver",
-     0.052
+     0.039401
     ],
     [
      "hp_godsgate_toll_taker",
-     0.052
+     0.039401
     ],
     [
      "hp_crag_warlord",
-     0.044
+     0.033339
     ],
     [
      "bf_nazar_chainbreaker",
-     0.052
+     0.039401
     ],
     [
      "bf_retort_raider",
-     0.052
+     0.039401
     ],
     [
      "bf_fume_gang",
-     0.052
+     0.039401
     ],
     [
      "bf_unsacrificed",
-     0.052
+     0.039401
     ],
     [
      "bf05_salt_thirster_raider",
-     0.05
+     0.038857
     ],
     [
      "bf05_solta_pan_deserter",
-     0.05
+     0.038857
     ],
     [
      "bf07_tin_skull_mimic",
-     0.05
+     0.038857
     ],
     [
      "bf07_godsgate_scrap_sniper",
-     0.05
+     0.038857
+    ],
+    [
+     "bf05_salt_thirster_lieutenant",
+     0.007771
+    ],
+    [
+     "bf07_tin_skull_lieutenant",
+     0.007771
+    ],
+    [
+     "bf12_raider",
+     0.010389
+    ],
+    [
+     "bf11_shadow",
+     0.006925
+    ],
+    [
+     "bf11_ronin_warden",
+     0.005194
+    ],
+    [
+     "bf12_scout",
+     0.005194
+    ],
+    [
+     "bf11_shadow_pilgrim",
+     0.003464
+    ],
+    [
+     "bf11_sworn",
+     0.002597
+    ],
+    [
+     "bf12_war_party_leader",
+     0.002597
+    ],
+    [
+     "bf06_apprentice",
+     0.005355
+    ],
+    [
+     "bf08_wildcat_hand",
+     0.00357
+    ],
+    [
+     "bf08b_hornbairn_hand",
+     0.00357
+    ],
+    [
+     "bf08c_crag_drove_hand",
+     0.00357
+    ],
+    [
+     "bf06_lieutenant",
+     0.002678
+    ],
+    [
+     "bf08_wildcat_deeds_holder",
+     0.001786
+    ],
+    [
+     "bf08b_hornbairn_deeds_holder",
+     0.001786
+    ],
+    [
+     "bf08c_crag_drove_deeds_holder",
+     0.001786
+    ],
+    [
+     "bf08_wildcat_lieutenant",
+     0.000892
+    ],
+    [
+     "bf08b_hornbairn_lieutenant",
+     0.000892
+    ],
+    [
+     "bf08c_crag_drove_lieutenant",
+     0.000892
+    ],
+    [
+     "bf04_reiver",
+     0.010761
+    ],
+    [
+     "pf07_oarsman",
+     0.010761
+    ],
+    [
+     "bf04_tollman",
+     0.005381
+    ],
+    [
+     "pf07_steersman",
+     0.005381
+    ],
+    [
+     "pf08_fisher",
+     0.005381
+    ],
+    [
+     "pf08_wrecker",
+     0.005381
+    ],
+    [
+     "bf04_sergeant",
+     0.00269
+    ],
+    [
+     "pf07_oar_thane",
+     0.00269
+    ],
+    [
+     "pf08_hookman",
+     0.00269
+    ],
+    [
+     "pf08_hookman_night",
+     0.00269
+    ],
+    [
+     "pf08_speaker",
+     0.001345
+    ],
+    [
+     "pf08_speaker_night",
+     0.001345
+    ],
+    [
+     "bf14_rider",
+     0.011748
+    ],
+    [
+     "bf16_struck_preceptor",
+     0.011748
+    ],
+    [
+     "bf17_halved_spear",
+     0.011748
+    ],
+    [
+     "pf02_rover",
+     0.011748
+    ],
+    [
+     "bf14_breaker",
+     0.005874
+    ],
+    [
+     "bf16_failed_candidate",
+     0.005874
+    ],
+    [
+     "bf17_powder_cook",
+     0.005874
+    ],
+    [
+     "pf02_pilot",
+     0.005874
+    ],
+    [
+     "bf14_lieutenant",
+     0.002937
+    ],
+    [
+     "bf16_court_officer",
+     0.002937
+    ],
+    [
+     "pf02_lieutenant",
+     0.002937
+    ],
+    [
+     "bf17_dyad_sister_moon",
+     0.001469
+    ],
+    [
+     "bf17_dyad_sister_sun",
+     0.001469
+    ],
+    [
+     "bf13_line_warrior",
+     0.012
+    ],
+    [
+     "bf13_drover",
+     0.006
+    ],
+    [
+     "bf13_tender",
+     0.003
     ],
     [
      "boss_dry_tongue_bf05",
      0.0
     ],
     [
-     "boss_cracked_retort_bf06",
+     "boss_cracked_davo_bf06",
      0.0
     ],
     [
      "boss_unit_zero_nine_bf07",
+     0.0
+    ],
+    [
+     "boss_shadow_abbot_bf11",
+     0.0
+    ],
+    [
+     "boss_old_woman_crow_bf12",
+     0.0
+    ],
+    [
+     "boss_laughs_at_walls_bf12",
+     0.0
+    ],
+    [
+     "boss_brann_pf08",
      0.0
     ]
    ],
@@ -34181,9 +34389,61 @@
     "bf05_solta_pan_deserter": "BF-05 Solta Salt-Pan Shackle Deserter (Catch-Bowl)",
     "bf07_tin_skull_mimic": "BF-07 Tin-Skull Stalker-Mimic Scavenger (The Catch)",
     "bf07_godsgate_scrap_sniper": "BF-07 Godsgate Rime-Felt & Ancient-Scrap Sniper",
+    "bf05_salt_thirster_lieutenant": "BF-05 Salt-Thirster Lieutenant (Dry-Tongue's Crimson)",
+    "bf07_tin_skull_lieutenant": "BF-07 Tin-Skull Lieutenant (Dead-Cell Badges)",
     "boss_dry_tongue_bf05": "\"Dry-Tongue\" \u00b7 Chieftain of the BF-05 Salt-Thirsters",
-    "boss_cracked_retort_bf06": "\"The Cracked Retort\" \u00b7 Master Alchemist-Outlaw of BF-06 Glass-Eaters",
-    "boss_unit_zero_nine_bf07": "\"Unit Zero-Nine\" \u00b7 High Mimic-Lord of the BF-07 Tin-Skulls"
+    "boss_cracked_davo_bf06": "Cracked Davo \u00b7 Boss of the BF-06 Glass-Eaters",
+    "boss_unit_zero_nine_bf07": "\"Unit Zero-Nine\" \u00b7 High Mimic-Lord of the BF-07 Tin-Skulls",
+    "bf04_reiver": "BF-04 Red-Chalk Reiver (Smoked Wool, Raddle Bands, the Turned Disc)",
+    "pf07_oarsman": "PF-07 Lake Reaver Oarsman (Lye-Grey, Lye-White Hands, the Disc Face-Up)",
+    "bf04_tollman": "BF-04 Red-Chalk Toll-Man (the Steelyard and the Toll Purse)",
+    "pf07_steersman": "PF-07 Lake Reaver Lye-Boat Steersman (Oilskin Coat, the Fir-and-Oar Badge)",
+    "pf08_fisher": "PF-08 Bargewrecker Fisher (by day: Gansey, Tarred Apron, the Oar-and-Net)",
+    "pf08_wrecker": "PF-08 Bargewrecker Wrecker (by night: Tarred Hood and Mask)",
+    "bf04_sergeant": "BF-04 Red-Chalk Company Sergeant (Raddle-Banded Helm, Brigandine)",
+    "pf07_oar_thane": "PF-07 Lake Reaver Oar-Thane (Verdigris Scale, White-Fir Mantle)",
+    "pf08_hookman": "PF-08 Bargewrecker Net-and-Hook Man (by day)",
+    "pf08_hookman_night": "PF-08 Bargewrecker Net-and-Hook Man (by night, masked)",
+    "pf08_speaker": "PF-08 Bargewrecker Speaker of the Thing (by day)",
+    "pf08_speaker_night": "PF-08 Bargewrecker Speaker of the Thing (by night, masked)",
+    "bf12_raider": "BF-12 Dust-Devil Raider (Buckskin, Goat-Hair Headcloth, the Red Hand)",
+    "bf11_shadow": "BF-11 Black Ninth Shadow (Black Silk, Yak-Hair Veil, Rope)",
+    "bf11_ronin_warden": "BF-11 Black Ninth Ronin Warden (an Unpaid Road Warden's Coat, Seal and Musket)",
+    "bf12_scout": "BF-12 Dust-Devil Scout (Litham, Long Gun Case)",
+    "bf11_shadow_pilgrim": "BF-11 Black Ninth Shadow in a Pilgrim's Disguise",
+    "bf11_sworn": "BF-11 Sworn of the Ninth (Black Yak Fur, Crimson-Laced Black Lamellar)",
+    "bf12_war_party_leader": "BF-12 Dust-Devil War-Party Leader (Ochre Horns, Goat-Hair Cloak)",
+    "bf06_apprentice": "BF-06 Glass-Eater Apprentice (Sooted Apron, Fireclay Jars, the Daubed Retort)",
+    "bf08_wildcat_hand": "BF-08 Wildcat's Pack: a Hand (Daubed Hide, Fur Collar, the Feather Token)",
+    "bf08b_hornbairn_hand": "BF-08 the Hornbairns: a Hand (Daubed Hide, Fur Collar, the Ring Token)",
+    "bf08c_crag_drove_hand": "BF-08 the Crag Drove: a Hand (Daubed Hide, Fur Collar, the Horn Token)",
+    "bf06_lieutenant": "BF-06 Glass-Eater Lieutenant (Smoked-Glass Goggles, Retort-Glass Trencadis)",
+    "bf08_wildcat_deeds_holder": "BF-08 Wildcat's Pack: the Deeds-Holder (Boast-Tally Case, the Feather Token)",
+    "bf08b_hornbairn_deeds_holder": "BF-08 the Hornbairns: the Deeds-Holder (Boast-Tally Case, the Ring Token)",
+    "bf08c_crag_drove_deeds_holder": "BF-08 the Crag Drove: the Deeds-Holder (Boast-Tally Case, the Horn Token)",
+    "bf08_wildcat_lieutenant": "BF-08 Wildcat's Pack: the Bigun's Lieutenant (Whitened Hide Plates, Fur Mantle)",
+    "bf08b_hornbairn_lieutenant": "BF-08 the Hornbairns: the Bigun's Lieutenant (Whitened Hide Plates, Fur Mantle)",
+    "bf08c_crag_drove_lieutenant": "BF-08 the Crag Drove: the Bigun's Lieutenant (Whitened Hide Plates, Fur Mantle)",
+    "bf14_rider": "BF-14 Ifrilen Rider (Crimson Abyss-Lac Frills, Indigo Veil, the Red Scale)",
+    "bf16_struck_preceptor": "BF-16 Fourth Dynasty Struck Preceptor (Dulled Court Robe, Verdigris Plaque)",
+    "bf17_halved_spear": "BF-17 Halved Spear-Woman (Ash-Slate Scale, the Halved Finial)",
+    "pf02_rover": "PF-02 Tei Lete Rover (Tapa Wrap, Ikat Vest, the White Moon)",
+    "bf14_breaker": "BF-14 Ifrilen Breaker (Rawhide Breeches, Lead Ropes, Tin Mirrors)",
+    "bf16_failed_candidate": "BF-16 Fourth Dynasty Failed Examination Candidate (Ink-Stained Hemp, Cap)",
+    "bf17_powder_cook": "BF-17 Halved Nitre & Powder Cook (Nitre-Crusted Apron, Powder Gourds)",
+    "pf02_pilot": "PF-02 Tei Lete Pilot (Red-Lacquered Rattan Guard, Pandanus Hat)",
+    "bf14_lieutenant": "BF-14 Ifrilen Lieutenant (Crimson Lacquer Lamellar, Tin-Mirror Mantle)",
+    "bf16_court_officer": "BF-16 Fourth Dynasty Court Officer (Verdigris Fish-Scale, Seal Cords)",
+    "pf02_lieutenant": "PF-02 Tei Lete Lieutenant (Shell-Plated Rattan Cuirass, Red Mantle)",
+    "bf17_dyad_sister_moon": "BF-17 Halved Chosen-Sister of the Dyad: Moon (Slate and Plum)",
+    "bf17_dyad_sister_sun": "BF-17 Halved Chosen-Sister of the Dyad: Sun (Ivory and Bronze)",
+    "bf13_line_warrior": "BF-13 Goldclaw Line Warrior (Black-Lacquer Lamellar, the Face-Down Oracle Bone)",
+    "bf13_drover": "BF-13 Goldclaw Drover (Chitin Vest, Reed Cuffs, Sledge Goad)",
+    "bf13_tender": "BF-13 Goldclaw Tender (Bone Tallies, Reed Mantle, Verdigris Casque)",
+    "boss_shadow_abbot_bf11": "the Shadow Abbot \u00b7 Master of the BF-11 Black Ninth",
+    "boss_old_woman_crow_bf12": "Old Woman Crow \u00b7 Elder of the BF-12 Dust-Devils",
+    "boss_laughs_at_walls_bf12": "Laughs-at-Walls \u00b7 War Leader of the BF-12 Dust-Devils",
+    "boss_brann_pf08": "Brann Twice-Turned, the Lake-Speaker \u00b7 PF-08 Bargewreckers"
    },
    "outfits": {
     "male": {
@@ -34367,7 +34627,8 @@
       "hold": {
        "R": "bdt_naphtha_fire_pot"
       },
-      "beard": null
+      "beard": null,
+      "body_from": "yuni"
      },
      "bf_fume_gang": {
       "region": "bf09_fumegangs",
@@ -34406,7 +34667,17 @@
        "R": "bdt_dust_cloak_culvert_cleaver",
        "L": "qirba_waterskin"
       },
-      "beard": null
+      "beard": null,
+      "body_from": [
+       [
+        "dasri",
+        0.5
+       ],
+       [
+        "catch_twins_caravaneers",
+        0.5
+       ]
+      ]
      },
      "bf05_solta_pan_deserter": {
       "region": "bf05_salt_thirsters",
@@ -34420,7 +34691,17 @@
       "hold": {
        "R": "dasri_halite_adze",
        "L": "dasri_halite_slab"
-      }
+      },
+      "body_from": [
+       [
+        "dasri",
+        0.5
+       ],
+       [
+        "catch_twins_caravaneers",
+        0.5
+       ]
+      ]
      },
      "bf07_tin_skull_mimic": {
       "region": "bf07_tinskulls",
@@ -34435,7 +34716,8 @@
        "R": "msh_stalker_salvaged_hook_blade",
        "L": "bdt_tin_skull_wax_pot"
       },
-      "beard": null
+      "beard": null,
+      "body_from": "catch_twins_caravaneers"
      },
      "bf07_godsgate_scrap_sniper": {
       "region": "bf07_tinskulls",
@@ -34448,7 +34730,8 @@
       "back": "bdt_m_bf07_longbarrel_sling_pack",
       "hold": {
        "R": "relic_sniper_rifle"
-      }
+      },
+      "body_from": "catch_twins_caravaneers"
      },
      "boss_dry_tongue_bf05": {
       "type": "important_npc",
@@ -34489,44 +34772,6 @@
       },
       "beard": "beard_s4_05_wavy_wedge"
      },
-     "boss_cracked_retort_bf06": {
-      "type": "important_npc",
-      "char_type": "important_npc",
-      "role": "important_npc",
-      "primary_sex": "female",
-      "region": "bf06_glasseaters",
-      "label": "\"The Cracked Retort\" \u00b7 Master Alchemist-Outlaw of BF-06 Glass-Eaters",
-      "head": "bdt_m_boss_retort_gashood",
-      "torso": "bdt_m_boss_retort_coil_apron",
-      "gloves": "bdt_m_boss_retort_asbestos_gauntlets",
-      "legs": "bdt_m_boss_retort_scorched_breeches",
-      "feet": "bdt_m_boss_retort_foundry_boots",
-      "back": "bdt_m_boss_retort_alembic_rig",
-      "hold": {
-       "R": "bdt_naphtha_fire_pot"
-      },
-      "ancestry": {
-       "asian": 0.45,
-       "caucasian": 0.35,
-       "african": 0.2
-      },
-      "skin": [
-       "#c7966c"
-      ],
-      "hair_colors": [
-       "#181412"
-      ],
-      "eye_colors": [
-       "#4a5a3a"
-      ],
-      "morph": {
-       "age": 0.42,
-       "muscle": 0.56,
-       "weight": 0.15,
-       "proportion": 0.52
-      },
-      "beard": null
-     },
      "boss_unit_zero_nine_bf07": {
       "type": "important_npc",
       "char_type": "important_npc",
@@ -34565,6 +34810,921 @@
        "proportion": 0.56
       },
       "beard": null
+     },
+     "boss_cracked_davo_bf06": {
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc",
+      "primary_sex": "male",
+      "region": "bf06_glasseaters",
+      "label": "Cracked Davo \u00b7 Boss of the BF-06 Glass-Eaters",
+      "head": "bdt_m_boss_davo_gashood",
+      "torso": "bdt_m_boss_davo_coil_apron",
+      "gloves": "bdt_m_boss_davo_asbestos_gauntlets",
+      "legs": "bdt_m_boss_davo_scorched_breeches",
+      "feet": "bdt_m_boss_davo_foundry_boots",
+      "back": "bdt_m_boss_davo_alembic_rig",
+      "hold": {
+       "R": "bdt_naphtha_fire_pot"
+      },
+      "ancestry": {
+       "asian": 0.45,
+       "caucasian": 0.35,
+       "african": 0.2
+      },
+      "skin": [
+       "#c7966c"
+      ],
+      "hair_colors": [
+       "#181412"
+      ],
+      "eye_colors": [
+       "#4a5a3a"
+      ],
+      "morph": {
+       "age": 0.42,
+       "muscle": 0.56,
+       "weight": 0.15,
+       "proportion": 0.52
+      },
+      "beard": null
+     },
+     "bf05_salt_thirster_lieutenant": {
+      "region": "bf05_salt_thirsters",
+      "label": "BF-05 Salt-Thirster Lieutenant (Dry-Tongue's Crimson)",
+      "head": "bdt_m_bf05lt_casque_veil",
+      "torso": "bdt_m_bf05lt_crimson_mantle_brig",
+      "gloves": "bdt_m_bf05lt_brass_vambraces",
+      "legs": "bdt_m_bf05lt_salt_tasset_breeches",
+      "feet": "bdt_m_bf05lt_brass_cuff_boots",
+      "back": "bdt_m_bf05lt_toll_cask_pack",
+      "hold": {
+       "R": "bdt_dust_cloak_culvert_cleaver",
+       "L": "qirba_waterskin"
+      },
+      "beard": null,
+      "body_from": [
+       [
+        "dasri",
+        0.5
+       ],
+       [
+        "catch_twins_caravaneers",
+        0.5
+       ]
+      ]
+     },
+     "bf07_tin_skull_lieutenant": {
+      "region": "bf07_tinskulls",
+      "label": "BF-07 Tin-Skull Lieutenant (Dead-Cell Badges)",
+      "head": "bdt_m_bf07lt_cell_helm",
+      "torso": "bdt_m_bf07lt_dead_cell_rig",
+      "gloves": "bdt_m_bf07lt_scrap_splints",
+      "legs": "bdt_m_bf07lt_rag_breeches",
+      "feet": "bdt_m_bf07lt_tread_boots",
+      "back": "bdt_m_bf07lt_fin_pack",
+      "hold": {
+       "R": "msh_stalker_salvaged_hook_blade",
+       "L": "bdt_tin_skull_wax_pot"
+      },
+      "beard": null,
+      "body_from": "catch_twins_caravaneers"
+     },
+     "bf04_reiver": {
+      "region": "bf04_red_chalk_reivers",
+      "label": "BF-04 Red-Chalk Reiver (Smoked Wool, Raddle Bands, the Turned Disc)",
+      "head": "bdt_m_bf04_raddle_bonnet",
+      "torso": "bdt_m_bf04_raddle_tunic",
+      "gloves": "bdt_m_bf04_chalked_gloves",
+      "legs": "bdt_m_bf04_smoked_trews",
+      "feet": "bdt_m_bf04_brogue_boots",
+      "back": "bdt_m_bf04_raid_roll",
+      "hold": {
+       "R": "msh_clan_jarl_broadsword",
+       "L": "msh_clan_bronze_buckler"
+      },
+      "body_from": "rustic_clansmen"
+     },
+     "pf07_oarsman": {
+      "region": "pf07_lake_reavers",
+      "label": "PF-07 Lake Reaver Oarsman (Lye-Grey, Lye-White Hands, the Disc Face-Up)",
+      "head": "bdt_m_pf07_lye_cap",
+      "torso": "bdt_m_pf07_oar_smock",
+      "gloves": "bdt_m_pf07_lye_hands",
+      "legs": "bdt_m_pf07_tarred_trews",
+      "feet": "bdt_m_pf07_oilskin_boots",
+      "back": "bdt_m_pf07_oilskin_roll",
+      "hold": {
+       "R": "oar"
+      },
+      "body_from": "rustic_clansmen"
+     },
+     "bf04_tollman": {
+      "region": "bf04_red_chalk_reivers",
+      "label": "BF-04 Red-Chalk Toll-Man (the Steelyard and the Toll Purse)",
+      "head": "bdt_m_bf04_toll_hat",
+      "torso": "bdt_m_bf04_toll_coat",
+      "gloves": "bdt_m_bf04_chalked_gloves",
+      "legs": "bdt_m_bf04_smoked_trews",
+      "feet": "bdt_m_bf04_brogue_boots",
+      "back": "bdt_m_bf04_toll_box",
+      "hold": {
+       "R": "sk_paktong_steelyard_scale"
+      },
+      "body_from": "rustic_clansmen"
+     },
+     "pf07_steersman": {
+      "region": "pf07_lake_reavers",
+      "label": "PF-07 Lake Reaver Lye-Boat Steersman (Oilskin Coat, the Fir-and-Oar Badge)",
+      "head": "bdt_m_pf07_oilskin_hood",
+      "torso": "bdt_m_pf07_steer_coat",
+      "gloves": "bdt_m_pf07_lye_hands",
+      "legs": "bdt_m_pf07_tarred_trews",
+      "feet": "bdt_m_pf07_oilskin_boots",
+      "back": "bdt_m_pf07_lamp_pack",
+      "hold": {
+       "R": "oar"
+      },
+      "body_from": "rustic_clansmen"
+     },
+     "pf08_fisher": {
+      "region": "pf08_bargewreckers",
+      "label": "PF-08 Bargewrecker Fisher (by day: Gansey, Tarred Apron, the Oar-and-Net)",
+      "head": "bdt_m_pf08_knit_cap",
+      "torso": "bdt_m_pf08_gansey_apron",
+      "gloves": "bdt_m_pf08_net_mitts",
+      "legs": "bdt_m_pf08_wool_breeks",
+      "feet": "bdt_m_pf08_wading_boots",
+      "back": "bdt_m_pf08_oar_net_pack",
+      "hold": {
+       "R": "net"
+      },
+      "body_from": [
+       [
+        "iron_republic",
+        0.5
+       ],
+       [
+        "rustic_clansmen",
+        0.5
+       ]
+      ]
+     },
+     "pf08_wrecker": {
+      "region": "pf08_bargewreckers",
+      "label": "PF-08 Bargewrecker Wrecker (by night: Tarred Hood and Mask)",
+      "head": "bdt_m_pf08_night_mask",
+      "torso": "bdt_m_pf08_gansey_apron",
+      "gloves": "bdt_m_pf08_net_mitts",
+      "legs": "bdt_m_pf08_wool_breeks",
+      "feet": "bdt_m_pf08_wading_boots",
+      "back": "bdt_m_pf08_oar_net_pack",
+      "hold": {
+       "R": "scr_weighted_capture_net"
+      },
+      "body_from": [
+       [
+        "iron_republic",
+        0.5
+       ],
+       [
+        "rustic_clansmen",
+        0.5
+       ]
+      ],
+      "beard": null
+     },
+     "bf04_sergeant": {
+      "region": "bf04_red_chalk_reivers",
+      "label": "BF-04 Red-Chalk Company Sergeant (Raddle-Banded Helm, Brigandine)",
+      "head": "bdt_m_bf04_raddle_helm",
+      "torso": "bdt_m_bf04_sergeant_brig",
+      "gloves": "bdt_m_bf04_sergeant_gauntlets",
+      "legs": "bdt_m_bf04_smoked_trews",
+      "feet": "bdt_m_bf04_brogue_boots",
+      "back": "bdt_m_bf04_sergeant_roll",
+      "hold": {
+       "R": "msh_clan_jarl_broadsword",
+       "L": "msh_clan_bronze_buckler"
+      },
+      "body_from": "rustic_clansmen"
+     },
+     "pf07_oar_thane": {
+      "region": "pf07_lake_reavers",
+      "label": "PF-07 Lake Reaver Oar-Thane (Verdigris Scale, White-Fir Mantle)",
+      "head": "bdt_m_pf07_thane_helm",
+      "torso": "bdt_m_pf07_thane_scale",
+      "gloves": "bdt_m_pf07_thane_gauntlets",
+      "legs": "bdt_m_pf07_tarred_trews",
+      "feet": "bdt_m_pf07_oilskin_boots",
+      "back": "bdt_m_pf07_thane_cape",
+      "hold": {
+       "R": "msh_clan_jarl_broadsword",
+       "L": "msh_clan_bronze_buckler"
+      },
+      "body_from": "rustic_clansmen"
+     },
+     "pf08_hookman": {
+      "region": "pf08_bargewreckers",
+      "label": "PF-08 Bargewrecker Net-and-Hook Man (by day)",
+      "head": "bdt_m_pf08_souwester",
+      "torso": "bdt_m_pf08_hook_coat",
+      "gloves": "bdt_m_pf08_net_mitts",
+      "legs": "bdt_m_pf08_wool_breeks",
+      "feet": "bdt_m_pf08_wading_boots",
+      "back": "bdt_m_pf08_net_hook_pack",
+      "hold": {
+       "R": "rep_nauen_barge_boathook"
+      },
+      "body_from": [
+       [
+        "iron_republic",
+        0.5
+       ],
+       [
+        "rustic_clansmen",
+        0.5
+       ]
+      ]
+     },
+     "pf08_hookman_night": {
+      "region": "pf08_bargewreckers",
+      "label": "PF-08 Bargewrecker Net-and-Hook Man (by night, masked)",
+      "head": "bdt_m_pf08_night_mask",
+      "torso": "bdt_m_pf08_hook_coat",
+      "gloves": "bdt_m_pf08_net_mitts",
+      "legs": "bdt_m_pf08_wool_breeks",
+      "feet": "bdt_m_pf08_wading_boots",
+      "back": "bdt_m_pf08_net_hook_pack",
+      "hold": {
+       "R": "rep_nauen_barge_boathook"
+      },
+      "body_from": [
+       [
+        "iron_republic",
+        0.5
+       ],
+       [
+        "rustic_clansmen",
+        0.5
+       ]
+      ],
+      "beard": null
+     },
+     "pf08_speaker": {
+      "region": "pf08_bargewreckers",
+      "label": "PF-08 Bargewrecker Speaker of the Thing (by day)",
+      "head": "bdt_m_pf08_speaker_cap",
+      "torso": "bdt_m_pf08_speaker_coat",
+      "gloves": "bdt_m_pf08_net_mitts",
+      "legs": "bdt_m_pf08_wool_breeks",
+      "feet": "bdt_m_pf08_wading_boots",
+      "back": "bdt_m_pf08_speaker_cloak",
+      "hold": {
+       "R": "rep_nauen_barge_boathook"
+      },
+      "body_from": [
+       [
+        "iron_republic",
+        0.5
+       ],
+       [
+        "rustic_clansmen",
+        0.5
+       ]
+      ]
+     },
+     "pf08_speaker_night": {
+      "region": "pf08_bargewreckers",
+      "label": "PF-08 Bargewrecker Speaker of the Thing (by night, masked)",
+      "head": "bdt_m_pf08_night_mask",
+      "torso": "bdt_m_pf08_speaker_coat",
+      "gloves": "bdt_m_pf08_net_mitts",
+      "legs": "bdt_m_pf08_wool_breeks",
+      "feet": "bdt_m_pf08_wading_boots",
+      "back": "bdt_m_pf08_speaker_cloak",
+      "hold": {
+       "R": "rep_nauen_barge_boathook"
+      },
+      "body_from": [
+       [
+        "iron_republic",
+        0.5
+       ],
+       [
+        "rustic_clansmen",
+        0.5
+       ]
+      ],
+      "beard": null
+     },
+     "bf12_raider": {
+      "region": "bf12_dust_devils",
+      "label": "BF-12 Dust-Devil Raider (Buckskin, Goat-Hair Headcloth, the Red Hand)",
+      "head": "bdt_m_bf12_goathair_headcloth",
+      "torso": "bdt_m_bf12_buck_shirt",
+      "gloves": "bdt_m_bf12_buck_gloves",
+      "legs": "bdt_m_bf12_buck_leggings",
+      "feet": "bdt_m_bf12_hide_boots",
+      "back": "bdt_m_bf12_raid_pack",
+      "hold": {
+       "R": "msh_dasri_camel_lance"
+      },
+      "body_from": "dasri"
+     },
+     "bf11_shadow": {
+      "region": "bf11_black_ninth",
+      "label": "BF-11 Black Ninth Shadow (Black Silk, Yak-Hair Veil, Rope)",
+      "head": "bdt_m_bf11_yak_veil_turban",
+      "torso": "bdt_m_bf11_shadow_silk",
+      "gloves": "bdt_m_bf11_black_gloves",
+      "legs": "bdt_m_bf11_black_trousers",
+      "feet": "bdt_m_bf11_felt_boots",
+      "back": "bdt_m_bf11_rope_pack",
+      "hold": {
+       "R": "msh_xanadu_straight_sword",
+       "L": "xw_caltrop_bag"
+      },
+      "body_from": "xanadu",
+      "beard": null
+     },
+     "bf11_ronin_warden": {
+      "region": "bf11_black_ninth",
+      "label": "BF-11 Black Ninth Ronin Warden (an Unpaid Road Warden's Coat, Seal and Musket)",
+      "head": "bdt_m_bf11_warden_hat",
+      "torso": "bdt_m_bf11_warden_coat",
+      "gloves": "bdt_m_bf11_black_gloves",
+      "legs": "bdt_m_bf11_black_trousers",
+      "feet": "bdt_m_bf11_felt_boots",
+      "back": "bdt_m_bf11_musket_case",
+      "hold": {
+       "R": "msh_xanadu_concession_toradar"
+      },
+      "body_from": "xanadu"
+     },
+     "bf12_scout": {
+      "region": "bf12_dust_devils",
+      "label": "BF-12 Dust-Devil Scout (Litham, Long Gun Case)",
+      "head": "bdt_m_bf12_litham",
+      "torso": "bdt_m_bf12_scout_shirt",
+      "gloves": "bdt_m_bf12_buck_gloves",
+      "legs": "bdt_m_bf12_buck_leggings",
+      "feet": "bdt_m_bf12_hide_boots",
+      "back": "bdt_m_bf12_gun_case",
+      "hold": {
+       "R": "msh_dasri_jezail_musket"
+      },
+      "body_from": "dasri",
+      "beard": null
+     },
+     "bf11_shadow_pilgrim": {
+      "region": "bf11_black_ninth",
+      "label": "BF-11 Black Ninth Shadow in a Pilgrim's Disguise",
+      "head": "bdt_m_bf11_pilgrim_hat",
+      "torso": "bdt_m_bf11_pilgrim_robe",
+      "gloves": "bdt_m_bf11_black_gloves",
+      "legs": "bdt_m_bf11_black_trousers",
+      "feet": "bdt_m_bf11_felt_boots",
+      "back": "bdt_m_bf11_pilgrim_bundle",
+      "hold": {
+       "R": "xan_hand_mani_wheel"
+      },
+      "body_from": "xanadu"
+     },
+     "bf11_sworn": {
+      "region": "bf11_black_ninth",
+      "label": "BF-11 Sworn of the Ninth (Black Yak Fur, Crimson-Laced Black Lamellar)",
+      "head": "bdt_m_bf11_sworn_turban",
+      "torso": "bdt_m_bf11_sworn_lamellar",
+      "gloves": "bdt_m_bf11_sworn_gauntlets",
+      "legs": "bdt_m_bf11_black_trousers",
+      "feet": "bdt_m_bf11_felt_boots",
+      "back": "bdt_m_bf11_yak_cloak",
+      "hold": {
+       "R": "msh_xanadu_straight_sword",
+       "L": "msh_xanadu_composite_bow"
+      },
+      "body_from": "xanadu",
+      "beard": null
+     },
+     "bf12_war_party_leader": {
+      "region": "bf12_dust_devils",
+      "label": "BF-12 Dust-Devil War-Party Leader (Ochre Horns, Goat-Hair Cloak)",
+      "head": "bdt_m_bf12_horned_cap",
+      "torso": "bdt_m_bf12_war_shirt",
+      "gloves": "bdt_m_bf12_buck_gloves",
+      "legs": "bdt_m_bf12_buck_leggings",
+      "feet": "bdt_m_bf12_hide_boots",
+      "back": "bdt_m_bf12_goathair_cloak",
+      "hold": {
+       "R": "msh_dasri_camel_lance"
+      },
+      "body_from": "dasri"
+     },
+     "bf06_apprentice": {
+      "region": "bf06_glasseaters",
+      "label": "BF-06 Glass-Eater Apprentice (Sooted Apron, Fireclay Jars, the Daubed Retort)",
+      "head": "bdt_m_bf06_rag_cap",
+      "torso": "bdt_m_bf06_apprentice_apron",
+      "gloves": "bdt_m_bf06_retort_gloves",
+      "legs": "bdt_m_bf06_sooted_trousers",
+      "feet": "bdt_m_bf06_kiln_boots",
+      "back": "bdt_m_bf06_jar_frame",
+      "hold": {
+       "R": "bdt_naphtha_fire_pot"
+      },
+      "body_from": "yuni",
+      "beard": null
+     },
+     "bf08_wildcat_hand": {
+      "region": "bf08_fellbands",
+      "label": "BF-08 Wildcat's Pack: a Hand (Daubed Hide, Fur Collar, the Feather Token)",
+      "head": "bdt_m_bf08_fur_cap",
+      "torso": "bdt_m_bf08_wildcat_hand_jerkin",
+      "gloves": "bdt_m_bf08_hide_mitts",
+      "legs": "bdt_m_bf08_wool_trews",
+      "feet": "bdt_m_bf08_fur_brogues",
+      "back": "bdt_m_bf08_raid_roll",
+      "hold": {
+       "R": "msh_fell_lochaber_axe",
+       "L": "msh_fell_slate_targe"
+      },
+      "body_from": "fellgangs"
+     },
+     "bf08b_hornbairn_hand": {
+      "region": "bf08_fellbands",
+      "label": "BF-08 the Hornbairns: a Hand (Daubed Hide, Fur Collar, the Ring Token)",
+      "head": "bdt_m_bf08_fur_cap",
+      "torso": "bdt_m_bf08_hornbairn_hand_jerkin",
+      "gloves": "bdt_m_bf08_hide_mitts",
+      "legs": "bdt_m_bf08_wool_trews",
+      "feet": "bdt_m_bf08_fur_brogues",
+      "back": "bdt_m_bf08_raid_roll",
+      "hold": {
+       "R": "msh_fell_lochaber_axe",
+       "L": "msh_fell_slate_targe"
+      },
+      "body_from": "fellgangs"
+     },
+     "bf08c_crag_drove_hand": {
+      "region": "bf08_fellbands",
+      "label": "BF-08 the Crag Drove: a Hand (Daubed Hide, Fur Collar, the Horn Token)",
+      "head": "bdt_m_bf08_fur_cap",
+      "torso": "bdt_m_bf08_crag_drove_hand_jerkin",
+      "gloves": "bdt_m_bf08_hide_mitts",
+      "legs": "bdt_m_bf08_wool_trews",
+      "feet": "bdt_m_bf08_fur_brogues",
+      "back": "bdt_m_bf08_raid_roll",
+      "hold": {
+       "R": "msh_fell_lochaber_axe",
+       "L": "msh_fell_slate_targe"
+      },
+      "body_from": "fellgangs"
+     },
+     "bf06_lieutenant": {
+      "region": "bf06_glasseaters",
+      "label": "BF-06 Glass-Eater Lieutenant (Smoked-Glass Goggles, Retort-Glass Trencadis)",
+      "head": "bdt_m_bf06_smoked_goggles",
+      "torso": "bdt_m_bf06_trencadis_coat",
+      "gloves": "bdt_m_bf06_retort_gloves",
+      "legs": "bdt_m_bf06_sooted_trousers",
+      "feet": "bdt_m_bf06_kiln_boots",
+      "back": "bdt_m_bf06_field_still",
+      "hold": {
+       "R": "bdt_naphtha_fire_pot"
+      },
+      "body_from": "yuni"
+     },
+     "bf08_wildcat_deeds_holder": {
+      "region": "bf08_fellbands",
+      "label": "BF-08 Wildcat's Pack: the Deeds-Holder (Boast-Tally Case, the Feather Token)",
+      "head": "bdt_m_bf08_daub_hood",
+      "torso": "bdt_m_bf08_wildcat_deeds_coat",
+      "gloves": "bdt_m_bf08_hide_mitts",
+      "legs": "bdt_m_bf08_wool_trews",
+      "feet": "bdt_m_bf08_fur_brogues",
+      "back": "bdt_m_bf08_deeds_case",
+      "hold": {
+       "R": "msh_fell_blakhed_cliff_crossbow"
+      },
+      "body_from": "fellgangs"
+     },
+     "bf08b_hornbairn_deeds_holder": {
+      "region": "bf08_fellbands",
+      "label": "BF-08 the Hornbairns: the Deeds-Holder (Boast-Tally Case, the Ring Token)",
+      "head": "bdt_m_bf08_daub_hood",
+      "torso": "bdt_m_bf08_hornbairn_deeds_coat",
+      "gloves": "bdt_m_bf08_hide_mitts",
+      "legs": "bdt_m_bf08_wool_trews",
+      "feet": "bdt_m_bf08_fur_brogues",
+      "back": "bdt_m_bf08_deeds_case",
+      "hold": {
+       "R": "msh_fell_blakhed_cliff_crossbow"
+      },
+      "body_from": "fellgangs"
+     },
+     "bf08c_crag_drove_deeds_holder": {
+      "region": "bf08_fellbands",
+      "label": "BF-08 the Crag Drove: the Deeds-Holder (Boast-Tally Case, the Horn Token)",
+      "head": "bdt_m_bf08_daub_hood",
+      "torso": "bdt_m_bf08_crag_drove_deeds_coat",
+      "gloves": "bdt_m_bf08_hide_mitts",
+      "legs": "bdt_m_bf08_wool_trews",
+      "feet": "bdt_m_bf08_fur_brogues",
+      "back": "bdt_m_bf08_deeds_case",
+      "hold": {
+       "R": "msh_fell_blakhed_cliff_crossbow"
+      },
+      "body_from": "fellgangs"
+     },
+     "bf08_wildcat_lieutenant": {
+      "region": "bf08_fellbands",
+      "label": "BF-08 Wildcat's Pack: the Bigun's Lieutenant (Whitened Hide Plates, Fur Mantle)",
+      "head": "bdt_m_bf08_bone_helm",
+      "torso": "bdt_m_bf08_wildcat_lt_plates",
+      "gloves": "bdt_m_bf08_hide_mitts",
+      "legs": "bdt_m_bf08_wool_trews",
+      "feet": "bdt_m_bf08_fur_brogues",
+      "back": "bdt_m_bf08_lt_mantle",
+      "hold": {
+       "R": "msh_fell_icecutter_war_pick",
+       "L": "msh_fell_slate_targe"
+      },
+      "body_from": "fellgangs"
+     },
+     "bf08b_hornbairn_lieutenant": {
+      "region": "bf08_fellbands",
+      "label": "BF-08 the Hornbairns: the Bigun's Lieutenant (Whitened Hide Plates, Fur Mantle)",
+      "head": "bdt_m_bf08_bone_helm",
+      "torso": "bdt_m_bf08_hornbairn_lt_plates",
+      "gloves": "bdt_m_bf08_hide_mitts",
+      "legs": "bdt_m_bf08_wool_trews",
+      "feet": "bdt_m_bf08_fur_brogues",
+      "back": "bdt_m_bf08_lt_mantle",
+      "hold": {
+       "R": "msh_fell_icecutter_war_pick",
+       "L": "msh_fell_slate_targe"
+      },
+      "body_from": "fellgangs"
+     },
+     "bf08c_crag_drove_lieutenant": {
+      "region": "bf08_fellbands",
+      "label": "BF-08 the Crag Drove: the Bigun's Lieutenant (Whitened Hide Plates, Fur Mantle)",
+      "head": "bdt_m_bf08_bone_helm",
+      "torso": "bdt_m_bf08_crag_drove_lt_plates",
+      "gloves": "bdt_m_bf08_hide_mitts",
+      "legs": "bdt_m_bf08_wool_trews",
+      "feet": "bdt_m_bf08_fur_brogues",
+      "back": "bdt_m_bf08_lt_mantle",
+      "hold": {
+       "R": "msh_fell_icecutter_war_pick",
+       "L": "msh_fell_slate_targe"
+      },
+      "body_from": "fellgangs"
+     },
+     "bf14_rider": {
+      "region": "bf14_ifrilen",
+      "label": "BF-14 Ifrilen Rider (Crimson Abyss-Lac Frills, Indigo Veil, the Red Scale)",
+      "head": "bdt_m_bf14_indigo_veil",
+      "torso": "bdt_m_bf14_frill_jacket",
+      "gloves": "bdt_m_bf14_lac_gloves",
+      "legs": "bdt_m_bf14_wool_breeches",
+      "feet": "bdt_m_bf14_riding_boots",
+      "back": "bdt_m_bf14_saddle_roll",
+      "hold": {
+       "R": "msh_tabisti_takouba_sword",
+       "L": "msh_tabisti_round_hide_shield"
+      },
+      "body_from": "tabisti",
+      "beard": null
+     },
+     "bf16_struck_preceptor": {
+      "region": "bf16_fourth_dynasty",
+      "label": "BF-16 Fourth Dynasty Struck Preceptor (Dulled Court Robe, Verdigris Plaque)",
+      "head": "bdt_m_bf16_struck_cap",
+      "torso": "bdt_m_bf16_struck_robe",
+      "gloves": "bdt_m_bf16_court_gloves",
+      "legs": "bdt_m_bf16_court_trousers",
+      "feet": "bdt_m_bf16_court_boots",
+      "back": "bdt_m_bf16_memorial_case",
+      "hold": {
+       "R": "etn_farport_seal_pike"
+      },
+      "body_from": "eternian"
+     },
+     "bf17_halved_spear": {
+      "region": "bf17_halved",
+      "label": "BF-17 Halved Spear-Woman (Ash-Slate Scale, the Halved Finial)",
+      "head": "bdt_m_bf17_ash_scarf",
+      "torso": "bdt_m_bf17_scale_vest",
+      "gloves": "bdt_m_bf17_wrap_gloves",
+      "legs": "bdt_m_bf17_slate_trousers",
+      "feet": "bdt_m_bf17_soot_boots",
+      "back": "bdt_m_bf17_kilim_roll",
+      "hold": {
+       "R": "msh_yonni_crescent_spear"
+      },
+      "body_from": "yonni"
+     },
+     "pf02_rover": {
+      "region": "pf02_tei_lete",
+      "label": "PF-02 Tei Lete Rover (Tapa Wrap, Ikat Vest, the White Moon)",
+      "head": "bdt_m_pf02_red_band",
+      "torso": "bdt_m_pf02_ikat_vest",
+      "gloves": "bdt_m_pf02_sail_gloves",
+      "legs": "bdt_m_pf02_tapa_wrap",
+      "feet": "bdt_m_pf02_reef_sandals",
+      "back": "bdt_m_pf02_sail_roll",
+      "hold": {
+       "R": "msh_isl_tebutebu_sword"
+      },
+      "body_from": "islanders"
+     },
+     "bf14_breaker": {
+      "region": "bf14_ifrilen",
+      "label": "BF-14 Ifrilen Breaker (Rawhide Breeches, Lead Ropes, Tin Mirrors)",
+      "head": "bdt_m_bf14_mirror_cap",
+      "torso": "bdt_m_bf14_breaker_jerkin",
+      "gloves": "bdt_m_bf14_lac_gloves",
+      "legs": "bdt_m_bf14_wool_breeches",
+      "feet": "bdt_m_bf14_riding_boots",
+      "back": "bdt_m_bf14_rope_pack",
+      "hold": {
+       "R": "goad"
+      },
+      "body_from": "tabisti"
+     },
+     "bf16_failed_candidate": {
+      "region": "bf16_fourth_dynasty",
+      "label": "BF-16 Fourth Dynasty Failed Examination Candidate (Ink-Stained Hemp, Cap)",
+      "head": "bdt_m_bf16_exam_cap",
+      "torso": "bdt_m_bf16_candidate_robe",
+      "gloves": "bdt_m_bf16_court_gloves",
+      "legs": "bdt_m_bf16_court_trousers",
+      "feet": "bdt_m_bf16_court_boots",
+      "back": "bdt_m_bf16_book_box",
+      "hold": {
+       "R": "xg_toll_seal"
+      },
+      "body_from": "eternian"
+     },
+     "bf17_powder_cook": {
+      "region": "bf17_halved",
+      "label": "BF-17 Halved Nitre & Powder Cook (Nitre-Crusted Apron, Powder Gourds)",
+      "head": "bdt_m_bf17_powder_rag",
+      "torso": "bdt_m_bf17_nitre_apron",
+      "gloves": "bdt_m_bf17_wrap_gloves",
+      "legs": "bdt_m_bf17_slate_trousers",
+      "feet": "bdt_m_bf17_soot_boots",
+      "back": "bdt_m_bf17_powder_gourds",
+      "hold": {
+       "R": "msh_yonni_dagger"
+      },
+      "body_from": "yonni",
+      "beard": null
+     },
+     "pf02_pilot": {
+      "region": "pf02_tei_lete",
+      "label": "PF-02 Tei Lete Pilot (Red-Lacquered Rattan Guard, Pandanus Hat)",
+      "head": "bdt_m_pf02_pandanus_hat",
+      "torso": "bdt_m_pf02_rattan_guard",
+      "gloves": "bdt_m_pf02_sail_gloves",
+      "legs": "bdt_m_pf02_tapa_wrap",
+      "feet": "bdt_m_pf02_reef_sandals",
+      "back": "bdt_m_pf02_stick_chart",
+      "hold": {
+       "R": "msh_isl_tebutebu_sword"
+      },
+      "body_from": "islanders"
+     },
+     "bf14_lieutenant": {
+      "region": "bf14_ifrilen",
+      "label": "BF-14 Ifrilen Lieutenant (Crimson Lacquer Lamellar, Tin-Mirror Mantle)",
+      "head": "bdt_m_bf14_indigo_veil",
+      "torso": "bdt_m_bf14_lac_lamellar",
+      "gloves": "bdt_m_bf14_lac_gloves",
+      "legs": "bdt_m_bf14_wool_breeches",
+      "feet": "bdt_m_bf14_riding_boots",
+      "back": "bdt_m_bf14_indigo_cloak",
+      "hold": {
+       "R": "msh_tabisti_verge_arquebus"
+      },
+      "body_from": "tabisti",
+      "beard": null
+     },
+     "bf16_court_officer": {
+      "region": "bf16_fourth_dynasty",
+      "label": "BF-16 Fourth Dynasty Court Officer (Verdigris Fish-Scale, Seal Cords)",
+      "head": "bdt_m_bf16_officer_helm",
+      "torso": "bdt_m_bf16_officer_scale",
+      "gloves": "bdt_m_bf16_officer_gauntlets",
+      "legs": "bdt_m_bf16_court_trousers",
+      "feet": "bdt_m_bf16_court_boots",
+      "back": "bdt_m_bf16_officer_cape",
+      "hold": {
+       "R": "etn_farport_seal_pike"
+      },
+      "body_from": "eternian"
+     },
+     "pf02_lieutenant": {
+      "region": "pf02_tei_lete",
+      "label": "PF-02 Tei Lete Lieutenant (Shell-Plated Rattan Cuirass, Red Mantle)",
+      "head": "bdt_m_pf02_rattan_helm",
+      "torso": "bdt_m_pf02_shell_cuirass",
+      "gloves": "bdt_m_pf02_sail_gloves",
+      "legs": "bdt_m_pf02_tapa_wrap",
+      "feet": "bdt_m_pf02_reef_sandals",
+      "back": "bdt_m_pf02_tapa_cloak",
+      "hold": {
+       "R": "msh_bandit_hullcutter_boarding_axe"
+      },
+      "body_from": "islanders"
+     },
+     "bf17_dyad_sister_moon": {
+      "region": "bf17_halved",
+      "label": "BF-17 Halved Chosen-Sister of the Dyad: Moon (Slate and Plum)",
+      "head": "bdt_m_bf17_moon_circlet",
+      "torso": "bdt_m_bf17_moon_dyad_scale",
+      "gloves": "bdt_m_bf17_wrap_gloves",
+      "legs": "bdt_m_bf17_slate_trousers",
+      "feet": "bdt_m_bf17_soot_boots",
+      "back": "bdt_m_bf17_moon_cloak",
+      "hold": {
+       "R": "msh_yonni_crescent_spear"
+      },
+      "body_from": "yonni"
+     },
+     "bf17_dyad_sister_sun": {
+      "region": "bf17_halved",
+      "label": "BF-17 Halved Chosen-Sister of the Dyad: Sun (Ivory and Bronze)",
+      "head": "bdt_m_bf17_sun_circlet",
+      "torso": "bdt_m_bf17_sun_dyad_scale",
+      "gloves": "bdt_m_bf17_wrap_gloves",
+      "legs": "bdt_m_bf17_slate_trousers",
+      "feet": "bdt_m_bf17_soot_boots",
+      "back": "bdt_m_bf17_sun_cloak",
+      "hold": {
+       "R": "msh_yonni_crescent_spear"
+      },
+      "body_from": "yonni"
+     },
+     "bf13_line_warrior": {
+      "region": "bf13_goldclaws",
+      "label": "BF-13 Goldclaw Line Warrior (Black-Lacquer Lamellar, the Face-Down Oracle Bone)",
+      "head": "bdt_m_bf13_lacquer_casque",
+      "torso": "bdt_m_bf13_lacquer_lamellar",
+      "gloves": "bdt_m_bf13_lacquer_vambraces",
+      "legs": "bdt_m_bf13_split_apron",
+      "feet": "bdt_m_bf13_bone_sandals",
+      "back": "bdt_m_bf13_slung_shield",
+      "hold": {
+       "R": "msh_lizardman_ge_dagger_axe"
+      },
+      "body_from": "lizardmen"
+     },
+     "bf13_drover": {
+      "region": "bf13_goldclaws",
+      "label": "BF-13 Goldclaw Drover (Chitin Vest, Reed Cuffs, Sledge Goad)",
+      "head": "bdt_m_bf13_reed_band",
+      "torso": "bdt_m_bf13_chitin_collar",
+      "gloves": "bdt_m_bf13_reed_cuffs",
+      "legs": "bdt_m_bf13_split_apron",
+      "feet": "bdt_m_bf13_bone_sandals",
+      "back": "bdt_m_bf13_fodder_creel",
+      "hold": {
+       "R": "liz_gila_sledge_venom_goad"
+      },
+      "body_from": "lizardmen"
+     },
+     "bf13_tender": {
+      "region": "bf13_goldclaws",
+      "label": "BF-13 Goldclaw Tender (Bone Tallies, Reed Mantle, Verdigris Casque)",
+      "head": "bdt_m_bf13_verdigris_casque",
+      "torso": "bdt_m_bf13_bone_tallies",
+      "gloves": "bdt_m_bf13_reed_cuffs",
+      "legs": "bdt_m_bf13_split_apron",
+      "feet": "bdt_m_bf13_bone_sandals",
+      "back": "bdt_m_bf13_egg_urn",
+      "hold": {
+       "R": "msh_lizardman_spear"
+      },
+      "body_from": "lizardmen"
+     },
+     "boss_shadow_abbot_bf11": {
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc",
+      "region": "bf11_black_ninth",
+      "label": "the Shadow Abbot \u00b7 Master of the BF-11 Black Ninth",
+      "hold": {
+       "R": "bdt_xb_violet_storm_sword",
+       "L": "bdt_xb_horse_bow"
+      },
+      "head": "bdt_m_hero_abbot_veil_wheel",
+      "torso": "bdt_m_hero_abbot_lamellar_coat",
+      "gloves": "bdt_m_hero_abbot_gauntlets",
+      "legs": "bdt_m_hero_abbot_trousers",
+      "feet": "bdt_m_hero_abbot_boots",
+      "back": "bdt_m_hero_abbot_quiver",
+      "ancestry": {
+       "asian": 0.58,
+       "caucasian": 0.32,
+       "african": 0.1
+      },
+      "skin": [
+       "#b48a63"
+      ],
+      "hair": "hair_m_gp_undercut_crop",
+      "hair_colors": [
+       "#1b1715"
+      ],
+      "eye_colors": [
+       "#3a2a1e"
+      ],
+      "beard": null,
+      "morph": {
+       "age": 0.62,
+       "muscle": 0.58,
+       "weight": 0.18,
+       "proportion": 0.62
+      }
+     },
+     "boss_laughs_at_walls_bf12": {
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc",
+      "region": "bf12_dust_devils",
+      "label": "Laughs-at-Walls \u00b7 War Leader of the BF-12 Dust-Devils",
+      "hold": {
+       "R": "bdt_ddv_war_lance",
+       "L": "bdt_ddv_painted_hand"
+      },
+      "head": "bdt_m_hero_laughs_war_crest",
+      "torso": "bdt_m_hero_laughs_war_shirt",
+      "gloves": "bdt_m_hero_laughs_gauntlets",
+      "legs": "bdt_m_hero_laughs_leggings",
+      "feet": "bdt_m_hero_laughs_boots",
+      "back": "bdt_m_hero_laughs_mantle",
+      "ancestry": {
+       "caucasian": 0.58,
+       "african": 0.27,
+       "asian": 0.15
+      },
+      "skin": [
+       "#9a6e48"
+      ],
+      "hair": "hair_m_gp_warrior_mane_braids",
+      "hair_colors": [
+       "#1c1612"
+      ],
+      "eye_colors": [
+       "#2a1d14"
+      ],
+      "beard": null,
+      "morph": {
+       "age": 0.4,
+       "muscle": 0.8,
+       "weight": 0.28,
+       "proportion": 0.6
+      }
+     },
+     "boss_brann_pf08": {
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc",
+      "region": "pf08_bargewreckers",
+      "label": "Brann Twice-Turned, the Lake-Speaker \u00b7 PF-08 Bargewreckers",
+      "hold": {
+       "R": "bdt_bw_barge_hook"
+      },
+      "head": "bdt_m_hero_brann_speaker_hat",
+      "torso": "bdt_m_hero_brann_turned_coat",
+      "gloves": "bdt_m_hero_brann_mitts",
+      "legs": "bdt_m_hero_brann_breeks",
+      "feet": "bdt_m_hero_brann_wading_boots",
+      "back": "bdt_m_hero_brann_speaker_cloak",
+      "ancestry": {
+       "caucasian": 0.86,
+       "asian": 0.1,
+       "african": 0.04
+      },
+      "skin": [
+       "#d9b49a"
+      ],
+      "hair": "elvs_grump_hair",
+      "hair_colors": [
+       "#6a5a48"
+      ],
+      "eye_colors": [
+       "#4b6070"
+      ],
+      "beard": "beard_s4_05_wavy_wedge",
+      "morph": {
+       "age": 0.66,
+       "muscle": 0.62,
+       "weight": 0.52,
+       "proportion": 0.5
+      }
      }
     },
     "female": {
@@ -34743,7 +35903,8 @@
       "back": "bdt_f_naphtha_alembic_pack",
       "hold": {
        "R": "bdt_naphtha_fire_pot"
-      }
+      },
+      "body_from": "yuni"
      },
      "bf_fume_gang": {
       "region": "bf09_fumegangs",
@@ -34779,7 +35940,17 @@
       "hold": {
        "R": "bdt_dust_cloak_culvert_cleaver",
        "L": "qirba_waterskin"
-      }
+      },
+      "body_from": [
+       [
+        "dasri",
+        0.5
+       ],
+       [
+        "catch_twins_caravaneers",
+        0.5
+       ]
+      ]
      },
      "bf05_solta_pan_deserter": {
       "region": "bf05_salt_thirsters",
@@ -34793,7 +35964,17 @@
       "hold": {
        "R": "dasri_halite_adze",
        "L": "dasri_halite_slab"
-      }
+      },
+      "body_from": [
+       [
+        "dasri",
+        0.5
+       ],
+       [
+        "catch_twins_caravaneers",
+        0.5
+       ]
+      ]
      },
      "bf07_tin_skull_mimic": {
       "region": "bf07_tinskulls",
@@ -34807,7 +35988,8 @@
       "hold": {
        "R": "msh_stalker_salvaged_hook_blade",
        "L": "bdt_tin_skull_wax_pot"
-      }
+      },
+      "body_from": "catch_twins_caravaneers"
      },
      "bf07_godsgate_scrap_sniper": {
       "region": "bf07_tinskulls",
@@ -34820,7 +36002,8 @@
       "back": "bdt_f_bf07_longbarrel_sling_pack",
       "hold": {
        "R": "relic_sniper_rifle"
-      }
+      },
+      "body_from": "catch_twins_caravaneers"
      },
      "boss_dry_tongue_bf05": {
       "type": "important_npc",
@@ -34860,43 +36043,6 @@
        "proportion": 0.54
       }
      },
-     "boss_cracked_retort_bf06": {
-      "type": "important_npc",
-      "char_type": "important_npc",
-      "role": "important_npc",
-      "primary_sex": "female",
-      "region": "bf06_glasseaters",
-      "label": "\"The Cracked Retort\" \u00b7 Master Alchemist-Outlaw of BF-06 Glass-Eaters",
-      "head": "bdt_f_boss_retort_gashood",
-      "torso": "bdt_f_boss_retort_coil_apron",
-      "gloves": "bdt_f_boss_retort_asbestos_gauntlets",
-      "legs": "bdt_f_boss_retort_scorched_breeches",
-      "feet": "bdt_f_boss_retort_foundry_boots",
-      "back": "bdt_f_boss_retort_alembic_rig",
-      "hold": {
-       "R": "bdt_naphtha_fire_pot"
-      },
-      "ancestry": {
-       "asian": 0.45,
-       "caucasian": 0.35,
-       "african": 0.2
-      },
-      "skin": [
-       "#c7966c"
-      ],
-      "hair_colors": [
-       "#181412"
-      ],
-      "eye_colors": [
-       "#4a5a3a"
-      ],
-      "morph": {
-       "age": 0.42,
-       "muscle": 0.56,
-       "weight": 0.15,
-       "proportion": 0.52
-      }
-     },
      "boss_unit_zero_nine_bf07": {
       "type": "important_npc",
       "char_type": "important_npc",
@@ -34933,6 +36079,829 @@
        "muscle": 0.72,
        "weight": 0.26,
        "proportion": 0.56
+      }
+     },
+     "boss_cracked_davo_bf06": {
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc",
+      "primary_sex": "male",
+      "region": "bf06_glasseaters",
+      "label": "Cracked Davo \u00b7 Boss of the BF-06 Glass-Eaters",
+      "head": "bdt_f_boss_davo_gashood",
+      "torso": "bdt_f_boss_davo_coil_apron",
+      "gloves": "bdt_f_boss_davo_asbestos_gauntlets",
+      "legs": "bdt_f_boss_davo_scorched_breeches",
+      "feet": "bdt_f_boss_davo_foundry_boots",
+      "back": "bdt_f_boss_davo_alembic_rig",
+      "hold": {
+       "R": "bdt_naphtha_fire_pot"
+      },
+      "ancestry": {
+       "asian": 0.45,
+       "caucasian": 0.35,
+       "african": 0.2
+      },
+      "skin": [
+       "#c7966c"
+      ],
+      "hair_colors": [
+       "#181412"
+      ],
+      "eye_colors": [
+       "#4a5a3a"
+      ],
+      "morph": {
+       "age": 0.42,
+       "muscle": 0.56,
+       "weight": 0.15,
+       "proportion": 0.52
+      }
+     },
+     "bf05_salt_thirster_lieutenant": {
+      "region": "bf05_salt_thirsters",
+      "label": "BF-05 Salt-Thirster Lieutenant (Dry-Tongue's Crimson)",
+      "head": "bdt_f_bf05lt_casque_veil",
+      "torso": "bdt_f_bf05lt_crimson_mantle_brig",
+      "gloves": "bdt_f_bf05lt_brass_vambraces",
+      "legs": "bdt_f_bf05lt_salt_tasset_breeches",
+      "feet": "bdt_f_bf05lt_brass_cuff_boots",
+      "back": "bdt_f_bf05lt_toll_cask_pack",
+      "hold": {
+       "R": "bdt_dust_cloak_culvert_cleaver",
+       "L": "qirba_waterskin"
+      },
+      "body_from": [
+       [
+        "dasri",
+        0.5
+       ],
+       [
+        "catch_twins_caravaneers",
+        0.5
+       ]
+      ]
+     },
+     "bf07_tin_skull_lieutenant": {
+      "region": "bf07_tinskulls",
+      "label": "BF-07 Tin-Skull Lieutenant (Dead-Cell Badges)",
+      "head": "bdt_f_bf07lt_cell_helm",
+      "torso": "bdt_f_bf07lt_dead_cell_rig",
+      "gloves": "bdt_f_bf07lt_scrap_splints",
+      "legs": "bdt_f_bf07lt_rag_breeches",
+      "feet": "bdt_f_bf07lt_tread_boots",
+      "back": "bdt_f_bf07lt_fin_pack",
+      "hold": {
+       "R": "msh_stalker_salvaged_hook_blade",
+       "L": "bdt_tin_skull_wax_pot"
+      },
+      "body_from": "catch_twins_caravaneers"
+     },
+     "bf04_reiver": {
+      "region": "bf04_red_chalk_reivers",
+      "label": "BF-04 Red-Chalk Reiver (Smoked Wool, Raddle Bands, the Turned Disc)",
+      "head": "bdt_f_bf04_raddle_bonnet",
+      "torso": "bdt_f_bf04_raddle_tunic",
+      "gloves": "bdt_f_bf04_chalked_gloves",
+      "legs": "bdt_f_bf04_smoked_trews",
+      "feet": "bdt_f_bf04_brogue_boots",
+      "back": "bdt_f_bf04_raid_roll",
+      "hold": {
+       "R": "msh_clan_jarl_broadsword",
+       "L": "msh_clan_bronze_buckler"
+      },
+      "body_from": "rustic_clansmen"
+     },
+     "pf07_oarsman": {
+      "region": "pf07_lake_reavers",
+      "label": "PF-07 Lake Reaver Oarsman (Lye-Grey, Lye-White Hands, the Disc Face-Up)",
+      "head": "bdt_f_pf07_lye_cap",
+      "torso": "bdt_f_pf07_oar_smock",
+      "gloves": "bdt_f_pf07_lye_hands",
+      "legs": "bdt_f_pf07_tarred_trews",
+      "feet": "bdt_f_pf07_oilskin_boots",
+      "back": "bdt_f_pf07_oilskin_roll",
+      "hold": {
+       "R": "oar"
+      },
+      "body_from": "rustic_clansmen"
+     },
+     "bf04_tollman": {
+      "region": "bf04_red_chalk_reivers",
+      "label": "BF-04 Red-Chalk Toll-Man (the Steelyard and the Toll Purse)",
+      "head": "bdt_f_bf04_toll_hat",
+      "torso": "bdt_f_bf04_toll_coat",
+      "gloves": "bdt_f_bf04_chalked_gloves",
+      "legs": "bdt_f_bf04_smoked_trews",
+      "feet": "bdt_f_bf04_brogue_boots",
+      "back": "bdt_f_bf04_toll_box",
+      "hold": {
+       "R": "sk_paktong_steelyard_scale"
+      },
+      "body_from": "rustic_clansmen"
+     },
+     "pf07_steersman": {
+      "region": "pf07_lake_reavers",
+      "label": "PF-07 Lake Reaver Lye-Boat Steersman (Oilskin Coat, the Fir-and-Oar Badge)",
+      "head": "bdt_f_pf07_oilskin_hood",
+      "torso": "bdt_f_pf07_steer_coat",
+      "gloves": "bdt_f_pf07_lye_hands",
+      "legs": "bdt_f_pf07_tarred_trews",
+      "feet": "bdt_f_pf07_oilskin_boots",
+      "back": "bdt_f_pf07_lamp_pack",
+      "hold": {
+       "R": "oar"
+      },
+      "body_from": "rustic_clansmen"
+     },
+     "pf08_fisher": {
+      "region": "pf08_bargewreckers",
+      "label": "PF-08 Bargewrecker Fisher (by day: Gansey, Tarred Apron, the Oar-and-Net)",
+      "head": "bdt_f_pf08_knit_cap",
+      "torso": "bdt_f_pf08_gansey_apron",
+      "gloves": "bdt_f_pf08_net_mitts",
+      "legs": "bdt_f_pf08_wool_breeks",
+      "feet": "bdt_f_pf08_wading_boots",
+      "back": "bdt_f_pf08_oar_net_pack",
+      "hold": {
+       "R": "net"
+      },
+      "body_from": [
+       [
+        "iron_republic",
+        0.5
+       ],
+       [
+        "rustic_clansmen",
+        0.5
+       ]
+      ]
+     },
+     "pf08_wrecker": {
+      "region": "pf08_bargewreckers",
+      "label": "PF-08 Bargewrecker Wrecker (by night: Tarred Hood and Mask)",
+      "head": "bdt_f_pf08_night_mask",
+      "torso": "bdt_f_pf08_gansey_apron",
+      "gloves": "bdt_f_pf08_net_mitts",
+      "legs": "bdt_f_pf08_wool_breeks",
+      "feet": "bdt_f_pf08_wading_boots",
+      "back": "bdt_f_pf08_oar_net_pack",
+      "hold": {
+       "R": "scr_weighted_capture_net"
+      },
+      "body_from": [
+       [
+        "iron_republic",
+        0.5
+       ],
+       [
+        "rustic_clansmen",
+        0.5
+       ]
+      ]
+     },
+     "bf04_sergeant": {
+      "region": "bf04_red_chalk_reivers",
+      "label": "BF-04 Red-Chalk Company Sergeant (Raddle-Banded Helm, Brigandine)",
+      "head": "bdt_f_bf04_raddle_helm",
+      "torso": "bdt_f_bf04_sergeant_brig",
+      "gloves": "bdt_f_bf04_sergeant_gauntlets",
+      "legs": "bdt_f_bf04_smoked_trews",
+      "feet": "bdt_f_bf04_brogue_boots",
+      "back": "bdt_f_bf04_sergeant_roll",
+      "hold": {
+       "R": "msh_clan_jarl_broadsword",
+       "L": "msh_clan_bronze_buckler"
+      },
+      "body_from": "rustic_clansmen"
+     },
+     "pf07_oar_thane": {
+      "region": "pf07_lake_reavers",
+      "label": "PF-07 Lake Reaver Oar-Thane (Verdigris Scale, White-Fir Mantle)",
+      "head": "bdt_f_pf07_thane_helm",
+      "torso": "bdt_f_pf07_thane_scale",
+      "gloves": "bdt_f_pf07_thane_gauntlets",
+      "legs": "bdt_f_pf07_tarred_trews",
+      "feet": "bdt_f_pf07_oilskin_boots",
+      "back": "bdt_f_pf07_thane_cape",
+      "hold": {
+       "R": "msh_clan_jarl_broadsword",
+       "L": "msh_clan_bronze_buckler"
+      },
+      "body_from": "rustic_clansmen"
+     },
+     "pf08_hookman": {
+      "region": "pf08_bargewreckers",
+      "label": "PF-08 Bargewrecker Net-and-Hook Man (by day)",
+      "head": "bdt_f_pf08_souwester",
+      "torso": "bdt_f_pf08_hook_coat",
+      "gloves": "bdt_f_pf08_net_mitts",
+      "legs": "bdt_f_pf08_wool_breeks",
+      "feet": "bdt_f_pf08_wading_boots",
+      "back": "bdt_f_pf08_net_hook_pack",
+      "hold": {
+       "R": "rep_nauen_barge_boathook"
+      },
+      "body_from": [
+       [
+        "iron_republic",
+        0.5
+       ],
+       [
+        "rustic_clansmen",
+        0.5
+       ]
+      ]
+     },
+     "pf08_hookman_night": {
+      "region": "pf08_bargewreckers",
+      "label": "PF-08 Bargewrecker Net-and-Hook Man (by night, masked)",
+      "head": "bdt_f_pf08_night_mask",
+      "torso": "bdt_f_pf08_hook_coat",
+      "gloves": "bdt_f_pf08_net_mitts",
+      "legs": "bdt_f_pf08_wool_breeks",
+      "feet": "bdt_f_pf08_wading_boots",
+      "back": "bdt_f_pf08_net_hook_pack",
+      "hold": {
+       "R": "rep_nauen_barge_boathook"
+      },
+      "body_from": [
+       [
+        "iron_republic",
+        0.5
+       ],
+       [
+        "rustic_clansmen",
+        0.5
+       ]
+      ]
+     },
+     "pf08_speaker": {
+      "region": "pf08_bargewreckers",
+      "label": "PF-08 Bargewrecker Speaker of the Thing (by day)",
+      "head": "bdt_f_pf08_speaker_cap",
+      "torso": "bdt_f_pf08_speaker_coat",
+      "gloves": "bdt_f_pf08_net_mitts",
+      "legs": "bdt_f_pf08_wool_breeks",
+      "feet": "bdt_f_pf08_wading_boots",
+      "back": "bdt_f_pf08_speaker_cloak",
+      "hold": {
+       "R": "rep_nauen_barge_boathook"
+      },
+      "body_from": [
+       [
+        "iron_republic",
+        0.5
+       ],
+       [
+        "rustic_clansmen",
+        0.5
+       ]
+      ]
+     },
+     "pf08_speaker_night": {
+      "region": "pf08_bargewreckers",
+      "label": "PF-08 Bargewrecker Speaker of the Thing (by night, masked)",
+      "head": "bdt_f_pf08_night_mask",
+      "torso": "bdt_f_pf08_speaker_coat",
+      "gloves": "bdt_f_pf08_net_mitts",
+      "legs": "bdt_f_pf08_wool_breeks",
+      "feet": "bdt_f_pf08_wading_boots",
+      "back": "bdt_f_pf08_speaker_cloak",
+      "hold": {
+       "R": "rep_nauen_barge_boathook"
+      },
+      "body_from": [
+       [
+        "iron_republic",
+        0.5
+       ],
+       [
+        "rustic_clansmen",
+        0.5
+       ]
+      ]
+     },
+     "bf12_raider": {
+      "region": "bf12_dust_devils",
+      "label": "BF-12 Dust-Devil Raider (Buckskin, Goat-Hair Headcloth, the Red Hand)",
+      "head": "bdt_f_bf12_goathair_headcloth",
+      "torso": "bdt_f_bf12_buck_shirt",
+      "gloves": "bdt_f_bf12_buck_gloves",
+      "legs": "bdt_f_bf12_buck_leggings",
+      "feet": "bdt_f_bf12_hide_boots",
+      "back": "bdt_f_bf12_raid_pack",
+      "hold": {
+       "R": "msh_dasri_camel_lance"
+      },
+      "body_from": "dasri"
+     },
+     "bf11_shadow": {
+      "region": "bf11_black_ninth",
+      "label": "BF-11 Black Ninth Shadow (Black Silk, Yak-Hair Veil, Rope)",
+      "head": "bdt_f_bf11_yak_veil_turban",
+      "torso": "bdt_f_bf11_shadow_silk",
+      "gloves": "bdt_f_bf11_black_gloves",
+      "legs": "bdt_f_bf11_black_trousers",
+      "feet": "bdt_f_bf11_felt_boots",
+      "back": "bdt_f_bf11_rope_pack",
+      "hold": {
+       "R": "msh_xanadu_straight_sword",
+       "L": "xw_caltrop_bag"
+      },
+      "body_from": "xanadu"
+     },
+     "bf11_ronin_warden": {
+      "region": "bf11_black_ninth",
+      "label": "BF-11 Black Ninth Ronin Warden (an Unpaid Road Warden's Coat, Seal and Musket)",
+      "head": "bdt_f_bf11_warden_hat",
+      "torso": "bdt_f_bf11_warden_coat",
+      "gloves": "bdt_f_bf11_black_gloves",
+      "legs": "bdt_f_bf11_black_trousers",
+      "feet": "bdt_f_bf11_felt_boots",
+      "back": "bdt_f_bf11_musket_case",
+      "hold": {
+       "R": "msh_xanadu_concession_toradar"
+      },
+      "body_from": "xanadu"
+     },
+     "bf12_scout": {
+      "region": "bf12_dust_devils",
+      "label": "BF-12 Dust-Devil Scout (Litham, Long Gun Case)",
+      "head": "bdt_f_bf12_litham",
+      "torso": "bdt_f_bf12_scout_shirt",
+      "gloves": "bdt_f_bf12_buck_gloves",
+      "legs": "bdt_f_bf12_buck_leggings",
+      "feet": "bdt_f_bf12_hide_boots",
+      "back": "bdt_f_bf12_gun_case",
+      "hold": {
+       "R": "msh_dasri_jezail_musket"
+      },
+      "body_from": "dasri"
+     },
+     "bf11_shadow_pilgrim": {
+      "region": "bf11_black_ninth",
+      "label": "BF-11 Black Ninth Shadow in a Pilgrim's Disguise",
+      "head": "bdt_f_bf11_pilgrim_hat",
+      "torso": "bdt_f_bf11_pilgrim_robe",
+      "gloves": "bdt_f_bf11_black_gloves",
+      "legs": "bdt_f_bf11_black_trousers",
+      "feet": "bdt_f_bf11_felt_boots",
+      "back": "bdt_f_bf11_pilgrim_bundle",
+      "hold": {
+       "R": "xan_hand_mani_wheel"
+      },
+      "body_from": "xanadu"
+     },
+     "bf11_sworn": {
+      "region": "bf11_black_ninth",
+      "label": "BF-11 Sworn of the Ninth (Black Yak Fur, Crimson-Laced Black Lamellar)",
+      "head": "bdt_f_bf11_sworn_turban",
+      "torso": "bdt_f_bf11_sworn_lamellar",
+      "gloves": "bdt_f_bf11_sworn_gauntlets",
+      "legs": "bdt_f_bf11_black_trousers",
+      "feet": "bdt_f_bf11_felt_boots",
+      "back": "bdt_f_bf11_yak_cloak",
+      "hold": {
+       "R": "msh_xanadu_straight_sword",
+       "L": "msh_xanadu_composite_bow"
+      },
+      "body_from": "xanadu"
+     },
+     "bf12_war_party_leader": {
+      "region": "bf12_dust_devils",
+      "label": "BF-12 Dust-Devil War-Party Leader (Ochre Horns, Goat-Hair Cloak)",
+      "head": "bdt_f_bf12_horned_cap",
+      "torso": "bdt_f_bf12_war_shirt",
+      "gloves": "bdt_f_bf12_buck_gloves",
+      "legs": "bdt_f_bf12_buck_leggings",
+      "feet": "bdt_f_bf12_hide_boots",
+      "back": "bdt_f_bf12_goathair_cloak",
+      "hold": {
+       "R": "msh_dasri_camel_lance"
+      },
+      "body_from": "dasri"
+     },
+     "bf06_apprentice": {
+      "region": "bf06_glasseaters",
+      "label": "BF-06 Glass-Eater Apprentice (Sooted Apron, Fireclay Jars, the Daubed Retort)",
+      "head": "bdt_f_bf06_rag_cap",
+      "torso": "bdt_f_bf06_apprentice_apron",
+      "gloves": "bdt_f_bf06_retort_gloves",
+      "legs": "bdt_f_bf06_sooted_trousers",
+      "feet": "bdt_f_bf06_kiln_boots",
+      "back": "bdt_f_bf06_jar_frame",
+      "hold": {
+       "R": "bdt_naphtha_fire_pot"
+      },
+      "body_from": "yuni"
+     },
+     "bf08_wildcat_hand": {
+      "region": "bf08_fellbands",
+      "label": "BF-08 Wildcat's Pack: a Hand (Daubed Hide, Fur Collar, the Feather Token)",
+      "head": "bdt_f_bf08_fur_cap",
+      "torso": "bdt_f_bf08_wildcat_hand_jerkin",
+      "gloves": "bdt_f_bf08_hide_mitts",
+      "legs": "bdt_f_bf08_wool_trews",
+      "feet": "bdt_f_bf08_fur_brogues",
+      "back": "bdt_f_bf08_raid_roll",
+      "hold": {
+       "R": "msh_fell_lochaber_axe",
+       "L": "msh_fell_slate_targe"
+      },
+      "body_from": "fellgangs"
+     },
+     "bf08b_hornbairn_hand": {
+      "region": "bf08_fellbands",
+      "label": "BF-08 the Hornbairns: a Hand (Daubed Hide, Fur Collar, the Ring Token)",
+      "head": "bdt_f_bf08_fur_cap",
+      "torso": "bdt_f_bf08_hornbairn_hand_jerkin",
+      "gloves": "bdt_f_bf08_hide_mitts",
+      "legs": "bdt_f_bf08_wool_trews",
+      "feet": "bdt_f_bf08_fur_brogues",
+      "back": "bdt_f_bf08_raid_roll",
+      "hold": {
+       "R": "msh_fell_lochaber_axe",
+       "L": "msh_fell_slate_targe"
+      },
+      "body_from": "fellgangs"
+     },
+     "bf08c_crag_drove_hand": {
+      "region": "bf08_fellbands",
+      "label": "BF-08 the Crag Drove: a Hand (Daubed Hide, Fur Collar, the Horn Token)",
+      "head": "bdt_f_bf08_fur_cap",
+      "torso": "bdt_f_bf08_crag_drove_hand_jerkin",
+      "gloves": "bdt_f_bf08_hide_mitts",
+      "legs": "bdt_f_bf08_wool_trews",
+      "feet": "bdt_f_bf08_fur_brogues",
+      "back": "bdt_f_bf08_raid_roll",
+      "hold": {
+       "R": "msh_fell_lochaber_axe",
+       "L": "msh_fell_slate_targe"
+      },
+      "body_from": "fellgangs"
+     },
+     "bf06_lieutenant": {
+      "region": "bf06_glasseaters",
+      "label": "BF-06 Glass-Eater Lieutenant (Smoked-Glass Goggles, Retort-Glass Trencadis)",
+      "head": "bdt_f_bf06_smoked_goggles",
+      "torso": "bdt_f_bf06_trencadis_coat",
+      "gloves": "bdt_f_bf06_retort_gloves",
+      "legs": "bdt_f_bf06_sooted_trousers",
+      "feet": "bdt_f_bf06_kiln_boots",
+      "back": "bdt_f_bf06_field_still",
+      "hold": {
+       "R": "bdt_naphtha_fire_pot"
+      },
+      "body_from": "yuni"
+     },
+     "bf08_wildcat_deeds_holder": {
+      "region": "bf08_fellbands",
+      "label": "BF-08 Wildcat's Pack: the Deeds-Holder (Boast-Tally Case, the Feather Token)",
+      "head": "bdt_f_bf08_daub_hood",
+      "torso": "bdt_f_bf08_wildcat_deeds_coat",
+      "gloves": "bdt_f_bf08_hide_mitts",
+      "legs": "bdt_f_bf08_wool_trews",
+      "feet": "bdt_f_bf08_fur_brogues",
+      "back": "bdt_f_bf08_deeds_case",
+      "hold": {
+       "R": "msh_fell_blakhed_cliff_crossbow"
+      },
+      "body_from": "fellgangs"
+     },
+     "bf08b_hornbairn_deeds_holder": {
+      "region": "bf08_fellbands",
+      "label": "BF-08 the Hornbairns: the Deeds-Holder (Boast-Tally Case, the Ring Token)",
+      "head": "bdt_f_bf08_daub_hood",
+      "torso": "bdt_f_bf08_hornbairn_deeds_coat",
+      "gloves": "bdt_f_bf08_hide_mitts",
+      "legs": "bdt_f_bf08_wool_trews",
+      "feet": "bdt_f_bf08_fur_brogues",
+      "back": "bdt_f_bf08_deeds_case",
+      "hold": {
+       "R": "msh_fell_blakhed_cliff_crossbow"
+      },
+      "body_from": "fellgangs"
+     },
+     "bf08c_crag_drove_deeds_holder": {
+      "region": "bf08_fellbands",
+      "label": "BF-08 the Crag Drove: the Deeds-Holder (Boast-Tally Case, the Horn Token)",
+      "head": "bdt_f_bf08_daub_hood",
+      "torso": "bdt_f_bf08_crag_drove_deeds_coat",
+      "gloves": "bdt_f_bf08_hide_mitts",
+      "legs": "bdt_f_bf08_wool_trews",
+      "feet": "bdt_f_bf08_fur_brogues",
+      "back": "bdt_f_bf08_deeds_case",
+      "hold": {
+       "R": "msh_fell_blakhed_cliff_crossbow"
+      },
+      "body_from": "fellgangs"
+     },
+     "bf08_wildcat_lieutenant": {
+      "region": "bf08_fellbands",
+      "label": "BF-08 Wildcat's Pack: the Bigun's Lieutenant (Whitened Hide Plates, Fur Mantle)",
+      "head": "bdt_f_bf08_bone_helm",
+      "torso": "bdt_f_bf08_wildcat_lt_plates",
+      "gloves": "bdt_f_bf08_hide_mitts",
+      "legs": "bdt_f_bf08_wool_trews",
+      "feet": "bdt_f_bf08_fur_brogues",
+      "back": "bdt_f_bf08_lt_mantle",
+      "hold": {
+       "R": "msh_fell_icecutter_war_pick",
+       "L": "msh_fell_slate_targe"
+      },
+      "body_from": "fellgangs"
+     },
+     "bf08b_hornbairn_lieutenant": {
+      "region": "bf08_fellbands",
+      "label": "BF-08 the Hornbairns: the Bigun's Lieutenant (Whitened Hide Plates, Fur Mantle)",
+      "head": "bdt_f_bf08_bone_helm",
+      "torso": "bdt_f_bf08_hornbairn_lt_plates",
+      "gloves": "bdt_f_bf08_hide_mitts",
+      "legs": "bdt_f_bf08_wool_trews",
+      "feet": "bdt_f_bf08_fur_brogues",
+      "back": "bdt_f_bf08_lt_mantle",
+      "hold": {
+       "R": "msh_fell_icecutter_war_pick",
+       "L": "msh_fell_slate_targe"
+      },
+      "body_from": "fellgangs"
+     },
+     "bf08c_crag_drove_lieutenant": {
+      "region": "bf08_fellbands",
+      "label": "BF-08 the Crag Drove: the Bigun's Lieutenant (Whitened Hide Plates, Fur Mantle)",
+      "head": "bdt_f_bf08_bone_helm",
+      "torso": "bdt_f_bf08_crag_drove_lt_plates",
+      "gloves": "bdt_f_bf08_hide_mitts",
+      "legs": "bdt_f_bf08_wool_trews",
+      "feet": "bdt_f_bf08_fur_brogues",
+      "back": "bdt_f_bf08_lt_mantle",
+      "hold": {
+       "R": "msh_fell_icecutter_war_pick",
+       "L": "msh_fell_slate_targe"
+      },
+      "body_from": "fellgangs"
+     },
+     "bf14_rider": {
+      "region": "bf14_ifrilen",
+      "label": "BF-14 Ifrilen Rider (Crimson Abyss-Lac Frills, Indigo Veil, the Red Scale)",
+      "head": "bdt_f_bf14_indigo_veil",
+      "torso": "bdt_f_bf14_frill_jacket",
+      "gloves": "bdt_f_bf14_lac_gloves",
+      "legs": "bdt_f_bf14_wool_breeches",
+      "feet": "bdt_f_bf14_riding_boots",
+      "back": "bdt_f_bf14_saddle_roll",
+      "hold": {
+       "R": "msh_tabisti_takouba_sword",
+       "L": "msh_tabisti_round_hide_shield"
+      },
+      "body_from": "tabisti"
+     },
+     "bf16_struck_preceptor": {
+      "region": "bf16_fourth_dynasty",
+      "label": "BF-16 Fourth Dynasty Struck Preceptor (Dulled Court Robe, Verdigris Plaque)",
+      "head": "bdt_f_bf16_struck_cap",
+      "torso": "bdt_f_bf16_struck_robe",
+      "gloves": "bdt_f_bf16_court_gloves",
+      "legs": "bdt_f_bf16_court_trousers",
+      "feet": "bdt_f_bf16_court_boots",
+      "back": "bdt_f_bf16_memorial_case",
+      "hold": {
+       "R": "etn_farport_seal_pike"
+      },
+      "body_from": "eternian"
+     },
+     "bf17_halved_spear": {
+      "region": "bf17_halved",
+      "label": "BF-17 Halved Spear-Woman (Ash-Slate Scale, the Halved Finial)",
+      "head": "bdt_f_bf17_ash_scarf",
+      "torso": "bdt_f_bf17_scale_vest",
+      "gloves": "bdt_f_bf17_wrap_gloves",
+      "legs": "bdt_f_bf17_slate_trousers",
+      "feet": "bdt_f_bf17_soot_boots",
+      "back": "bdt_f_bf17_kilim_roll",
+      "hold": {
+       "R": "msh_yonni_crescent_spear"
+      },
+      "body_from": "yonni"
+     },
+     "pf02_rover": {
+      "region": "pf02_tei_lete",
+      "label": "PF-02 Tei Lete Rover (Tapa Wrap, Ikat Vest, the White Moon)",
+      "head": "bdt_f_pf02_red_band",
+      "torso": "bdt_f_pf02_ikat_vest",
+      "gloves": "bdt_f_pf02_sail_gloves",
+      "legs": "bdt_f_pf02_tapa_wrap",
+      "feet": "bdt_f_pf02_reef_sandals",
+      "back": "bdt_f_pf02_sail_roll",
+      "hold": {
+       "R": "msh_isl_tebutebu_sword"
+      },
+      "body_from": "islanders"
+     },
+     "bf14_breaker": {
+      "region": "bf14_ifrilen",
+      "label": "BF-14 Ifrilen Breaker (Rawhide Breeches, Lead Ropes, Tin Mirrors)",
+      "head": "bdt_f_bf14_mirror_cap",
+      "torso": "bdt_f_bf14_breaker_jerkin",
+      "gloves": "bdt_f_bf14_lac_gloves",
+      "legs": "bdt_f_bf14_wool_breeches",
+      "feet": "bdt_f_bf14_riding_boots",
+      "back": "bdt_f_bf14_rope_pack",
+      "hold": {
+       "R": "goad"
+      },
+      "body_from": "tabisti"
+     },
+     "bf16_failed_candidate": {
+      "region": "bf16_fourth_dynasty",
+      "label": "BF-16 Fourth Dynasty Failed Examination Candidate (Ink-Stained Hemp, Cap)",
+      "head": "bdt_f_bf16_exam_cap",
+      "torso": "bdt_f_bf16_candidate_robe",
+      "gloves": "bdt_f_bf16_court_gloves",
+      "legs": "bdt_f_bf16_court_trousers",
+      "feet": "bdt_f_bf16_court_boots",
+      "back": "bdt_f_bf16_book_box",
+      "hold": {
+       "R": "xg_toll_seal"
+      },
+      "body_from": "eternian"
+     },
+     "bf17_powder_cook": {
+      "region": "bf17_halved",
+      "label": "BF-17 Halved Nitre & Powder Cook (Nitre-Crusted Apron, Powder Gourds)",
+      "head": "bdt_f_bf17_powder_rag",
+      "torso": "bdt_f_bf17_nitre_apron",
+      "gloves": "bdt_f_bf17_wrap_gloves",
+      "legs": "bdt_f_bf17_slate_trousers",
+      "feet": "bdt_f_bf17_soot_boots",
+      "back": "bdt_f_bf17_powder_gourds",
+      "hold": {
+       "R": "msh_yonni_dagger"
+      },
+      "body_from": "yonni"
+     },
+     "pf02_pilot": {
+      "region": "pf02_tei_lete",
+      "label": "PF-02 Tei Lete Pilot (Red-Lacquered Rattan Guard, Pandanus Hat)",
+      "head": "bdt_f_pf02_pandanus_hat",
+      "torso": "bdt_f_pf02_rattan_guard",
+      "gloves": "bdt_f_pf02_sail_gloves",
+      "legs": "bdt_f_pf02_tapa_wrap",
+      "feet": "bdt_f_pf02_reef_sandals",
+      "back": "bdt_f_pf02_stick_chart",
+      "hold": {
+       "R": "msh_isl_tebutebu_sword"
+      },
+      "body_from": "islanders"
+     },
+     "bf14_lieutenant": {
+      "region": "bf14_ifrilen",
+      "label": "BF-14 Ifrilen Lieutenant (Crimson Lacquer Lamellar, Tin-Mirror Mantle)",
+      "head": "bdt_f_bf14_indigo_veil",
+      "torso": "bdt_f_bf14_lac_lamellar",
+      "gloves": "bdt_f_bf14_lac_gloves",
+      "legs": "bdt_f_bf14_wool_breeches",
+      "feet": "bdt_f_bf14_riding_boots",
+      "back": "bdt_f_bf14_indigo_cloak",
+      "hold": {
+       "R": "msh_tabisti_verge_arquebus"
+      },
+      "body_from": "tabisti"
+     },
+     "bf16_court_officer": {
+      "region": "bf16_fourth_dynasty",
+      "label": "BF-16 Fourth Dynasty Court Officer (Verdigris Fish-Scale, Seal Cords)",
+      "head": "bdt_f_bf16_officer_helm",
+      "torso": "bdt_f_bf16_officer_scale",
+      "gloves": "bdt_f_bf16_officer_gauntlets",
+      "legs": "bdt_f_bf16_court_trousers",
+      "feet": "bdt_f_bf16_court_boots",
+      "back": "bdt_f_bf16_officer_cape",
+      "hold": {
+       "R": "etn_farport_seal_pike"
+      },
+      "body_from": "eternian"
+     },
+     "pf02_lieutenant": {
+      "region": "pf02_tei_lete",
+      "label": "PF-02 Tei Lete Lieutenant (Shell-Plated Rattan Cuirass, Red Mantle)",
+      "head": "bdt_f_pf02_rattan_helm",
+      "torso": "bdt_f_pf02_shell_cuirass",
+      "gloves": "bdt_f_pf02_sail_gloves",
+      "legs": "bdt_f_pf02_tapa_wrap",
+      "feet": "bdt_f_pf02_reef_sandals",
+      "back": "bdt_f_pf02_tapa_cloak",
+      "hold": {
+       "R": "msh_bandit_hullcutter_boarding_axe"
+      },
+      "body_from": "islanders"
+     },
+     "bf17_dyad_sister_moon": {
+      "region": "bf17_halved",
+      "label": "BF-17 Halved Chosen-Sister of the Dyad: Moon (Slate and Plum)",
+      "head": "bdt_f_bf17_moon_circlet",
+      "torso": "bdt_f_bf17_moon_dyad_scale",
+      "gloves": "bdt_f_bf17_wrap_gloves",
+      "legs": "bdt_f_bf17_slate_trousers",
+      "feet": "bdt_f_bf17_soot_boots",
+      "back": "bdt_f_bf17_moon_cloak",
+      "hold": {
+       "R": "msh_yonni_crescent_spear"
+      },
+      "body_from": "yonni"
+     },
+     "bf17_dyad_sister_sun": {
+      "region": "bf17_halved",
+      "label": "BF-17 Halved Chosen-Sister of the Dyad: Sun (Ivory and Bronze)",
+      "head": "bdt_f_bf17_sun_circlet",
+      "torso": "bdt_f_bf17_sun_dyad_scale",
+      "gloves": "bdt_f_bf17_wrap_gloves",
+      "legs": "bdt_f_bf17_slate_trousers",
+      "feet": "bdt_f_bf17_soot_boots",
+      "back": "bdt_f_bf17_sun_cloak",
+      "hold": {
+       "R": "msh_yonni_crescent_spear"
+      },
+      "body_from": "yonni"
+     },
+     "bf13_line_warrior": {
+      "region": "bf13_goldclaws",
+      "label": "BF-13 Goldclaw Line Warrior (Black-Lacquer Lamellar, the Face-Down Oracle Bone)",
+      "head": "bdt_f_bf13_lacquer_casque",
+      "torso": "bdt_f_bf13_lacquer_lamellar",
+      "gloves": "bdt_f_bf13_lacquer_vambraces",
+      "legs": "bdt_f_bf13_split_apron",
+      "feet": "bdt_f_bf13_bone_sandals",
+      "back": "bdt_f_bf13_slung_shield",
+      "hold": {
+       "R": "msh_lizardman_ge_dagger_axe"
+      },
+      "body_from": "lizardmen"
+     },
+     "bf13_drover": {
+      "region": "bf13_goldclaws",
+      "label": "BF-13 Goldclaw Drover (Chitin Vest, Reed Cuffs, Sledge Goad)",
+      "head": "bdt_f_bf13_reed_band",
+      "torso": "bdt_f_bf13_chitin_collar",
+      "gloves": "bdt_f_bf13_reed_cuffs",
+      "legs": "bdt_f_bf13_split_apron",
+      "feet": "bdt_f_bf13_bone_sandals",
+      "back": "bdt_f_bf13_fodder_creel",
+      "hold": {
+       "R": "liz_gila_sledge_venom_goad"
+      },
+      "body_from": "lizardmen"
+     },
+     "bf13_tender": {
+      "region": "bf13_goldclaws",
+      "label": "BF-13 Goldclaw Tender (Bone Tallies, Reed Mantle, Verdigris Casque)",
+      "head": "bdt_f_bf13_verdigris_casque",
+      "torso": "bdt_f_bf13_bone_tallies",
+      "gloves": "bdt_f_bf13_reed_cuffs",
+      "legs": "bdt_f_bf13_split_apron",
+      "feet": "bdt_f_bf13_bone_sandals",
+      "back": "bdt_f_bf13_egg_urn",
+      "hold": {
+       "R": "msh_lizardman_spear"
+      },
+      "body_from": "lizardmen"
+     },
+     "boss_old_woman_crow_bf12": {
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc",
+      "region": "bf12_dust_devils",
+      "label": "Old Woman Crow \u00b7 Elder of the BF-12 Dust-Devils",
+      "hold": {
+       "L": "bdt_ddv_painted_hand"
+      },
+      "head": "bdt_f_hero_crow_crow_headcloth",
+      "torso": "bdt_f_hero_crow_tent_gown",
+      "gloves": "bdt_f_hero_crow_gloves",
+      "legs": "bdt_f_hero_crow_leggings",
+      "feet": "bdt_f_hero_crow_slippers",
+      "back": "bdt_f_hero_crow_medicine_bundle",
+      "ancestry": {
+       "caucasian": 0.62,
+       "african": 0.24,
+       "asian": 0.14
+      },
+      "skin": [
+       "#8f6440"
+      ],
+      "hair": "braid01",
+      "hair_colors": [
+       "#9a958c"
+      ],
+      "eye_colors": [
+       "#2a1d14"
+      ],
+      "morph": {
+       "age": 0.94,
+       "muscle": 0.2,
+       "weight": 0.3,
+       "proportion": 0.42
       }
      }
     }
