@@ -25,7 +25,7 @@ the most developed of the three.
 
 **Not done.** (1) No eye-level walk through a scene: the scene prefabs are FBX only. (2) The Egyptian set is Unreal
 assets and one 413 MB `.blend`: it was read as a file listing only, no mesh was opened. (3) No `.blend` was opened.
-(4) The Godot 4.7.2 import of 13 samples is queued on the `arc` lane; its results go in the section at the end.
+(4) Nothing was rendered: the Godot 4.7.2 import of 13 samples ran headless (the section at the end).
 
 ## The four packs side by side
 
@@ -296,4 +296,37 @@ LOD setup". Read as a listing only.
 
 ## Godot 4.7.2 import of the samples
 
-Pending: queued on the `arc` lane behind ten jobs when these notes were written.
+Run 2026-12-15 on the `arc` lane, headless, default import settings: 13 GLBs (six of Aurelia, three of the Cyber set,
+four of the Maya kit) imported, then each loaded and walked by a script. Nothing was rendered, so none of this judges
+looks. All 13 imported with no error or warning.
+
+**Sandial (nine samples).**
+- A static prop is a `Node3D` root and one `MeshInstance3D`. An animated one (chest, door, cart, rotating sign, the
+  hotel's lights) is a root, a `Skeleton3D` of 3 to 6 bones, one skinned mesh and an `AnimationPlayer`: the rigid-bone
+  scheme read from the files is what Godot builds.
+- **Every clip arrives with looping off and no autoplay**, the idle and drive loops included. A Godot buyer sets the
+  loop by hand, clip by clip. The guide does not say so.
+- Each clip is a whole number of seconds and one frame more (1.542, 2.042, 4.042, 8.042 s at 24 frames a second).
+- Materials: a 512 px base colour, roughness and metalness as plain numbers, **no normal map on any surface**.
+- Every surface has vertex colours, and Godot turns "vertex colour as albedo" on for every surface read except the
+  first of each mesh (true of all nine; the first four surfaces of each were read). Aurelia's colours are real greys
+  (39 values on the stucco wall), so one material of each prop is shaded differently from the rest as imported. The
+  Cyber set's are white, so nothing shows. Why the first surface differs was not looked into.
+- The hotel is one mesh of 30 surfaces: 30 draw calls for one building. The pool is a plane with no height, its water
+  at 0.85 alpha, imported with the depth pre-pass transparency mode.
+- No collision of any kind, as the files said.
+
+**The Maya kit (four samples).**
+- One `MeshInstance3D` a piece, no skeleton. Base colour and normal at 1024 px.
+- Godot honours the texture transform (`uv1_scale` 0.208 to 0.417), so the repeat read from the file is the repeat
+  drawn: about 19 m on the curtain wall (8.1 m wide, its UVs spanning 2, the scale 0.208).
+- **The leaf materials (fern, vine, palm) arrive with no texture and a white colour**: white leaves, as read.
+
+**For Krator.** Importing is a check of its own: three of these faults (loops off, the vertex-colour flag, the white
+leaves) are invisible to a reader of the file's JSON until an engine's importer has had its say. Pack 1's first Godot
+check found one of ours the same way: every file loaded with the right triangles, size, materials and sockets, under
+a scene root called `<id>2`. Godot's reader wraps a glTF in a scene root named for the glTF scene (or for the file,
+when the scene has no name or is called `Scene`) and puts the file's root under it; where the two names are the same
+the wrapper gets a `2`. Four scene names were tried on one prop: only a scene named apart (`<id>_scene`) gives a
+clean pair, wrapper `<id>_scene` over prop `<id>`. The exporter names it so, and `tools/glb_lint.py` fails the three
+other cases (`tools/pack/godot_check.py`).

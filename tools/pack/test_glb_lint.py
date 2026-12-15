@@ -56,7 +56,7 @@ def clean(name='test_crate'):
         binc += b
     js = {
         'asset': {'version': '2.0', 'generator': 'test'},
-        'scene': 0, 'scenes': [{'name': name, 'nodes': [0]}],
+        'scene': 0, 'scenes': [{'name': name + '_scene', 'nodes': [0]}],
         'nodes': [{'name': name, 'mesh': 0, 'children': [1]},
                   {'name': 'Socket_Emblem', 'translation': [0, 0.5, 0.01]}],
         'meshes': [{'name': name, 'primitives': [{'attributes': {'POSITION': 0, 'NORMAL': 1, 'TANGENT': 2, 'TEXCOORD_0': 3},
@@ -141,6 +141,12 @@ def main():
     neg(tmp, 'a root named for something else', 'scene', name_node('other_crate'))
     neg(tmp, 'a root that is moved', 'scene', set_at(['nodes', 0, 'translation'], [0, 0.2, 0]))
     neg(tmp, 'a second scene', 'scene', lambda js, b: js['scenes'].append({'nodes': [0]}))
+    neg(tmp, 'a scene named as its root (Godot calls its scene root test_crate2)', 'scene',
+        set_at(['scenes', 0, 'name'], 'test_crate'))
+    neg(tmp, 'a scene with no name (Godot falls back on the file name: the same clash)', 'scene',
+        lambda js, b: js['scenes'][0].pop('name'))
+    neg(tmp, 'a scene called Scene (the same fallback)', 'scene', set_at(['scenes', 0, 'name'], 'Scene'))
+    neg(tmp, 'a Krator word in the scene name', 'names', set_at(['scenes', 0, 'name'], 'voth_scene'))
     neg(tmp, 'a node the scene does not reach', 'reach', lambda js, b: js['nodes'].append({'name': 'Loose'}))
     neg(tmp, 'a material nothing uses', 'reach', lambda js, b: js['materials'].append({'name': 'Spare'}))
     neg(tmp, 'a Krator word in a material', 'names', set_at(['materials', 0, 'name'], 'test_crate_voth_oak'))
@@ -181,6 +187,90 @@ def main():
     ok(not any(e.startswith('pivot') for e in f.errors), 'a stack part is not held to the whole prop\'s pivot rule')
     neg(tmp, 'a socket name outside the table', 'sockets', set_at(['nodes', 1, 'name'], 'Socket_CultureSeal'))
     neg(tmp, 'a buffer view past the buffer', 'container', set_at(['bufferViews', 7, 'byteLength'], 10 ** 6))
+
+    # a pack of rigs (pack.animated, pivot ground, its own socket names): the quad on one bone, with one clip
+    RIG = {'pivot': 'ground', 'animated': True, 'sockets': ('Socket_Emblem', 'Socket_Load'), 'texture_px': 1024}
+
+    def rigged(js, binc):
+        b = bytearray(binc)
+
+        def add(data, acc):
+            b.extend(b'\x00' * (-len(b) % 4))
+            js['bufferViews'].append({'buffer': 0, 'byteOffset': len(b), 'byteLength': len(data)})
+            b.extend(data)
+            acc['bufferView'] = len(js['bufferViews']) - 1
+            js['accessors'].append(acc)
+            return len(js['accessors']) - 1
+        ident = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
+        ibm = add(struct.pack('<16f', *ident), {'componentType': 5126, 'count': 1, 'type': 'MAT4'})
+        jn = add(struct.pack('<16B', *([0, 0, 0, 0] * 4)), {'componentType': 5121, 'count': 4, 'type': 'VEC4'})
+        wt = add(struct.pack('<16f', *([1, 0, 0, 0] * 4)), {'componentType': 5126, 'count': 4, 'type': 'VEC4'})
+        tm = add(struct.pack('<2f', 0, 1), {'componentType': 5126, 'count': 2, 'type': 'SCALAR', 'min': [0], 'max': [1]})
+        tr = add(struct.pack('<6f', 0, 0, 0, 0, 0.1, 0), {'componentType': 5126, 'count': 2, 'type': 'VEC3'})
+        js['nodes'].append({'name': 'Spine'})
+        js['nodes'][0]['children'].append(2)
+        js['nodes'][0]['skin'] = 0
+        js['skins'] = [{'name': 'test_crate_skeleton', 'joints': [2], 'inverseBindMatrices': ibm}]
+        js['meshes'][0]['primitives'][0]['attributes'].update({'JOINTS_0': jn, 'WEIGHTS_0': wt})
+        js['animations'] = [{'name': 'walk', 'samplers': [{'input': tm, 'output': tr, 'interpolation': 'LINEAR'}],
+                             'channels': [{'sampler': 0, 'target': {'node': 2, 'path': 'translation'}}]}]
+        return js, bytes(b)
+
+    def rig_neg(what, check, fault, opts=RIG):
+        def breaker(js, binc):
+            js, binc = rigged(js, binc)
+            out = fault(js, binc)
+            return out if isinstance(out, tuple) else (js, binc)
+        neg(tmp, what, check, breaker, opts=opts)
+
+    f = run(tmp, *rigged(*clean()), opts=RIG)
+    ok(not f.errors, 'a rigged prop with a clip passes in a pack of rigs: %s' % f.errors)
+    ok(f.stats.get('bones') == 1 and f.stats.get('clips') == ['walk'], 'the rig measures 1 bone and the clip walk')
+    rig_neg('a skin and a clip in a pack of static props', 'scene', lambda js, b: None, opts={'pivot': 'base-centre'})
+
+    def half_weights(js, binc):
+        b = bytearray(binc)
+        o = js['bufferViews'][js['accessors'][7]['bufferView']]['byteOffset']
+        struct.pack_into('<f', b, o, 0.5)
+        return js, bytes(b)
+    rig_neg('a vertex whose weights sum to a half', 'rig', half_weights)
+
+    def far_joint(js, binc):
+        b = bytearray(binc)
+        struct.pack_into('<B', b, js['bufferViews'][js['accessors'][6]['bufferView']]['byteOffset'], 3)
+        return js, bytes(b)
+    rig_neg('a vertex weighted to a joint the skin has not', 'rig', far_joint)
+    rig_neg('a skin with no bind matrices', 'rig', lambda js, b: js['skins'][0].pop('inverseBindMatrices'))
+    rig_neg('a clip with no name', 'rig', lambda js, b: js['animations'][0].pop('name'))
+    rig_neg('a clip named in two words', 'rig', set_at(['animations', 0, 'name'], 'Walk Cycle'))
+    rig_neg('a Krator word in a clip name', 'names', set_at(['animations', 0, 'name'], 'voth_walk'))
+    rig_neg('a clip with more values than keys', 'rig', set_at(['animations', 0, 'samplers', 0, 'output'], 0))
+    rig_neg('a socket listed among a skin\'s joints (Godot makes it a bone, not a node)', 'sockets',
+            set_at(['nodes', 2, 'name'], 'Socket_Load'))
+    rig_neg('a rig floating 30 cm over the ground', 'pivot', lifted)
+    rig_neg('a socket name the pack does not list', 'sockets', set_at(['nodes', 1, 'name'], 'Socket_Seal'))
+    f = run(tmp, *rigged(*clean()), opts=dict(RIG, sockets=('Socket_Load',)))
+    ok(any(e.startswith('sockets:') for e in f.errors), 'a pack\'s own socket list replaces the default table')
+
+    # a side load hangs beside the animal: its socket may lie half a metre out sideways, no further; another socket
+    # 10 cm (the prop's half width is 0.5)
+    SIDE = dict(RIG, sockets=('Socket_Load', 'Socket_Load_Left'))
+
+    def socket_at(name, x):
+        def f(js, binc):
+            js, binc = rigged(js, binc)
+            js['nodes'][1]['name'] = name
+            js['nodes'][1]['translation'] = [x, 0.5, 0.0]
+            js['nodes'][1].pop('matrix', None)
+            return js, binc
+        return f
+    warned = lambda f: any(w.startswith('sockets:') for w in f.warnings)
+    ok(not warned(run(tmp, *socket_at('Socket_Load_Left', 0.9)(*clean()), opts=SIDE)),
+       'a side load\'s socket 40 cm out sideways is not called outside the prop')
+    ok(warned(run(tmp, *socket_at('Socket_Load_Left', 1.2)(*clean()), opts=SIDE)),
+       'a side load\'s socket 70 cm out sideways is called outside the prop')
+    ok(warned(run(tmp, *socket_at('Socket_Load', 0.9)(*clean()), opts=SIDE)),
+       'a top load\'s socket 40 cm out sideways is called outside the prop')
 
     print('test_glb_lint: %d checks, %d failed' % (COUNT[0], len(FAILS)))
     return 1 if FAILS else 0

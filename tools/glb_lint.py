@@ -19,8 +19,13 @@ could make:
   material    a base colour texture or factor; each bound slot a real image of the kind its header says; the normal
               slot not bound to the image another slot uses; emissive strength only with an emissive colour
   image       PNG or JPEG, sides a power of two, no side over the budget
-  pivot       (--pack, pivot base-centre) the lowest point at y = 0 and the footprint centred, for whole props
-  sockets     names from the exporter's socket table, each inside the prop's bounds grown by 10 cm
+  pivot       (--pack, pivot base-centre) the lowest point at y = 0 and the footprint centred, for whole props;
+              (pivot ground) on the ground at y = 0, astride x = 0, the origin inside its length
+  sockets     names from the exporter's socket table (or the pack's own `sockets`), each inside the prop's bounds
+              grown by 10 cm
+  rig         (--pack, animated) each skin's joints reached and matched by bind matrices; skinned meshes weighted,
+              weights summing to 1, to joints of the skin; clips named in lower_snake, with a length, driving
+              reached nodes, keys and values agreeing
   budget      (--pack) triangles and materials within the pack's budget
   manifest    every file listed once and every listing a file; sizes and triangles as measured here; cargo parts resolve
 """
@@ -132,6 +137,13 @@ def lint_scene(f, js, opts):
     root = js['nodes'][roots[0]]
     if root.get('name') != f.stem:
         f.err('scene', 'the root is named "%s", the file "%s"' % (root.get('name'), f.stem))
+    if scenes[0].get('name') == root.get('name'):
+        f.err('scene', 'the scene and its root share the name "%s": Godot\'s reader names its scene root "%s2"' % (
+            root.get('name'), root.get('name')))
+    elif not scenes[0].get('name') or scenes[0]['name'].startswith('Scene'):
+        f.err('scene', 'the scene has no name of its own: Godot\'s reader names its scene root "%s2", after the file' % f.stem)
+    if words.bad(scenes[0].get('name', '')):
+        f.err('names', 'the scene "%s" carries %s' % (scenes[0]['name'], ', '.join(sorted(set(words.bad(scenes[0]['name']))))))
     if not glb.is_identity(glb.node_matrix(root), 1e-6):
         f.err('scene', 'the root carries a transform')
     for kind in ('animations', 'skins', 'cameras'):
@@ -313,6 +325,16 @@ def lint_shape(f, js, opts):
         cx, cz = (lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2
         if abs(cx) > 0.02 or abs(cz) > 0.02:
             f.err('pivot', 'the footprint\'s middle is at x = %.3f, z = %.3f' % (cx, cz))
+    if opts.get('pivot') == 'ground':
+        # a thing that stands and travels: on the ground at y = 0, astride x = 0, facing +z (the hitch and the head
+        # ahead); its length is not centred, the origin is where the game put it (between the wheels, under the body)
+        if abs(lo[1]) > 0.02:
+            f.err('pivot', 'the lowest point is at y = %.3f, not on the ground' % lo[1])
+        cx = (lo[0] + hi[0]) / 2
+        if abs(cx) > 0.05:
+            f.warn('pivot', 'the middle is at x = %.3f, not astride the origin' % cx)
+        if not lo[2] < 0 < hi[2]:
+            f.err('pivot', 'the origin is outside its length (z %.2f to %.2f)' % (lo[2], hi[2]))
     wm = glb.world_matrices(js)
     socks = 0
     for i, n in enumerate(js.get('nodes', [])):
@@ -320,12 +342,15 @@ def lint_shape(f, js, opts):
         if not name.startswith('Socket_'):
             continue
         socks += 1
-        if name not in SOCKET_NAMES:
+        if name not in (opts.get('sockets') or SOCKET_NAMES):
             f.err('sockets', '"%s" is not a socket name of the pack' % name)
         if 'mesh' in n or n.get('children'):
             f.err('sockets', '%s is not an empty leaf' % name)
         p = (wm[i][3], wm[i][7], wm[i][11])
-        if any(p[k] < lo[k] - 0.10 or p[k] > hi[k] + 0.10 for k in range(3)):
+        # a side load's socket is the floor of a load hung beside the animal: it may lie half a metre out sideways
+        side = 0.5 if name in ('Socket_Load_Left', 'Socket_Load_Right') else 0.10
+        if any(p[k] < lo[k] - (side if k == 0 else 0.10) or p[k] > hi[k] + (side if k == 0 else 0.10)
+               for k in range(3)):
             f.warn('sockets', '%s is %s, outside the prop' % (name, [round(v, 3) for v in p]))
     f.stats['sockets'] = socks
     budget = opts.get('budget') or {}
@@ -333,6 +358,98 @@ def lint_shape(f, js, opts):
         f.warn('budget', '%d triangles, over %d' % (f.stats['tris'], budget['tris']))
     if budget.get('materials') and f.stats.get('materials', 0) > budget['materials']:
         f.warn('budget', '%d materials, over %d' % (f.stats['materials'], budget['materials']))
+
+
+def lint_rig(f, js, binc):
+    """Skins and clips, for a pack that ships them (`animated`)."""
+    nodes = js.get('nodes', [])
+    reached = set(glb.reached_nodes(js))
+    bones = 0
+    for si, skin in enumerate(js.get('skins', [])):
+        joints = skin.get('joints', [])
+        bones += len(joints)
+        name = skin.get('name', 'skin %d' % si)
+        if any(j not in reached for j in joints):
+            f.err('rig', '%s has a joint the scene does not reach' % name)
+        if len(set(joints)) != len(joints):
+            f.err('rig', '%s lists a joint twice' % name)
+        for j in joints:
+            if nodes[j].get('name', '').startswith('Socket_'):
+                # an engine makes every joint a bone: Godot 4.7.2 then gives no node for the socket
+                f.err('sockets', '%s is a joint of %s: a socket is an empty node under its bone' % (nodes[j]['name'], name))
+        ibm = skin.get('inverseBindMatrices')
+        if ibm is None:
+            f.err('rig', '%s has no inverse bind matrices' % name)
+        elif js['accessors'][ibm]['count'] != len(joints):
+            f.err('rig', '%s has %d joints and %d bind matrices' % (name, len(joints), js['accessors'][ibm]['count']))
+    f.stats['bones'] = bones
+    for i, n in enumerate(nodes):
+        if 'mesh' not in n or i not in reached:
+            continue
+        prims = js['meshes'][n['mesh']]['primitives']
+        skinned = ['JOINTS_0' in p['attributes'] and 'WEIGHTS_0' in p['attributes'] for p in prims]
+        if 'skin' not in n:
+            if any(skinned):
+                f.err('rig', '%s has bone weights and no skin' % n.get('name'))
+            continue
+        if not all(skinned):
+            f.err('rig', '%s is skinned and a primitive of it has no weights' % n.get('name'))
+            continue
+        if not glb.is_identity(glb.world_matrices(js)[i], 1e-5):
+            f.warn('rig', '%s is skinned and its node carries a transform (engines ignore it)' % n.get('name'))
+        nj = len(js['skins'][n['skin']].get('joints', []))
+        for p in prims:
+            jn = glb.read_accessor(js, binc, p['attributes']['JOINTS_0'])
+            wt = glb.read_accessor(js, binc, p['attributes']['WEIGHTS_0'])
+            if js['accessors'][p['attributes']['WEIGHTS_0']]['componentType'] != 5126:
+                continue
+            off = 0
+            for v in range(0, len(wt), 4):
+                s = wt[v] + wt[v + 1] + wt[v + 2] + wt[v + 3]
+                if abs(s - 1.0) > 0.01:
+                    off += 1
+                for k in range(4):
+                    if wt[v + k] > 0 and not 0 <= jn[v + k] < nj:
+                        f.err('rig', '%s is weighted to joint %d of %d' % (n.get('name'), jn[v + k], nj))
+                        off = -1
+                        break
+                if off < 0:
+                    break
+            if off > 0:
+                f.err('rig', '%s has %d vertices whose weights do not sum to 1' % (n.get('name'), off))
+    clips = []
+    seen = set()
+    for ai, an in enumerate(js.get('animations', [])):
+        name = an.get('name', '')
+        if not name:
+            f.err('rig', 'clip %d has no name' % ai)
+        elif not re.fullmatch(r'[a-z][a-z0-9_]*', name):
+            f.err('rig', 'the clip "%s" is not lower_snake' % name)
+        if name in seen:
+            f.err('rig', 'two clips named "%s"' % name)
+        seen.add(name)
+        bad = words.bad(name)
+        if bad:
+            f.err('names', 'the clip "%s" carries %s' % (name, ', '.join(sorted(set(bad)))))
+        end = 0.0
+        for ch in an.get('channels', []):
+            t = ch.get('target', {}).get('node')
+            if t is None or t not in reached:
+                f.err('rig', 'the clip "%s" drives a node the scene does not reach' % name)
+                break
+            sm = an['samplers'][ch['sampler']]
+            ia, oa = js['accessors'][sm['input']], js['accessors'][sm['output']]
+            per = 3 if sm.get('interpolation') == 'CUBICSPLINE' else 1
+            if oa['count'] != ia['count'] * per:
+                f.err('rig', 'the clip "%s" has %d keys and %d values on one channel' % (name, ia['count'], oa['count']))
+                break
+            end = max(end, (ia.get('max') or [0.0])[0])
+        if not an.get('channels'):
+            f.err('rig', 'the clip "%s" drives nothing' % name)
+        if end <= 0:
+            f.err('rig', 'the clip "%s" has no length' % name)
+        clips.append(name)
+    f.stats['clips'] = clips
 
 
 def lint_file(path, opts):
@@ -351,6 +468,8 @@ def lint_file(path, opts):
     lint_meshes(f, js, binc)
     lint_materials(f, js, binc, opts)
     lint_shape(f, js, opts)
+    if opts.get('animated'):
+        lint_rig(f, js, binc)
     return f
 
 
@@ -388,6 +507,25 @@ def lint_manifest(folder, files, problems):
         one(pc, pc['id'])
         for v in pc.get('variants', []):
             one(v, pc['id'])
+        f = by_rel.get(pc['file'])
+        if f is not None and 'clips' in f.stats:
+            if [c['name'] for c in pc.get('clips', [])] != f.stats['clips']:
+                problems.append('manifest: %s lists the clips %s, the file has %s' % (
+                    pc['id'], [c['name'] for c in pc.get('clips', [])], f.stats['clips']))
+            if pc.get('bones', 0) != f.stats.get('bones', 0):
+                problems.append('manifest: %s says %s bones, the file has %s' % (pc['id'], pc.get('bones'), f.stats.get('bones')))
+        if pc.get('of') and pc['of'] not in [q['id'] for q in man['pieces']]:
+            problems.append('manifest: %s is a dress of %s, which is not a piece of the pack' % (pc['id'], pc['of']))
+        load = pc.get('load')
+        if load:
+            have = set(s['name'] for s in pc.get('sockets', []))
+            if not load.get('holds_kg', 0) > 0:
+                problems.append('manifest: %s has load beds and carries no mass' % pc['id'])
+            for bed in load.get('beds', []):
+                if bed['socket'] not in have:
+                    problems.append('manifest: %s has a bed on %s, which is not a socket of the file' % (pc['id'], bed['socket']))
+                if not (min(bed['size']) > 0 and bed['depth'] > 0):
+                    problems.append('manifest: %s has a bed of no size on %s' % (pc['id'], bed['socket']))
     for rel in sorted(set(by_rel) - set(listed)):
         problems.append('manifest: %s is in the pack and not listed' % rel)
     for pc in man.get('pieces', []):
@@ -434,7 +572,8 @@ def main():
         with open(a.pack, encoding='utf-8') as fh:
             pk = json.load(fh)['pack']
         opts = {'pivot': pk.get('pivot'), 'budget': pk.get('budget', {}),
-                'texture_px': pk.get('budget', {}).get('texture_px')}
+                'texture_px': pk.get('budget', {}).get('texture_px'),
+                'animated': bool(pk.get('animated')), 'sockets': tuple(pk.get('sockets') or ())}
     paths = []
     folders = []
     for p in a.paths:
