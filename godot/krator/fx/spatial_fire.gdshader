@@ -39,8 +39,9 @@ uniform float wobble_noise_frequency : hint_range(0.1, 10.0) = 0.125;
 uniform float sharpness_cutoff : hint_range(0.0, 20.0) = 4.5;
 
 group_uniforms visual_composition;
-uniform float emission_strength = 12.5;
-uniform float core_glow_multiplier : hint_range(0.0, 20.0) = 16.0;
+// (the page's 12.5 and 16 blow out to white under Krator's AgX tonemap; tuned down here)
+uniform float emission_strength = 2.6;
+uniform float core_glow_multiplier : hint_range(0.0, 20.0) = 4.0;
 uniform vec3 color_core = vec3(1.0, 0.9, 0.5);
 uniform vec3 color_mid = vec3(1.0, 0.625, 0.0);
 uniform vec3 color_outer = vec3(0.8, 0.01, 0.0);
@@ -126,10 +127,10 @@ float hash(vec3 p) {
 }
 
 // one sample of the volume: rgb the colour, a the density
-vec4 fire_sample(vec3 pos, vec3 box_size) {
-	vec3 ctr = get_box_center(NODE_POSITION_WORLD);
+vec4 fire_sample(vec3 pos, vec3 box_size, vec3 node_p) {
+	vec3 ctr = get_box_center(node_p);
 	mat3 rinv = transpose(rotation_matrix(box_rotation));
-	float sdf_dist = fire_sdf(pos, NODE_POSITION_WORLD);
+	float sdf_dist = fire_sdf(pos, node_p);
 	vec3 wob = get_per_sample_wobble(pos, wobble_strength * 0.7, wobble_noise_frequency * 1.1, wobble_speed * 0.9);
 	float nv = get_noise_value(pos + wob, noise_scale * 0.7, get_animated_time() * 30.0);
 	vec3 local_fire_pos = rinv * (pos - ctr);
@@ -200,7 +201,7 @@ void fragment() {
 			float jitter_scale = clamp(pow(float(raymarch_steps), 0.125), 0.75, 1.5);
 			pos += ray_direction * (jitter / jitter_scale * jitter_multiplier);
 		}
-		vec4 s = fire_sample(pos, box_size);
+		vec4 s = fire_sample(pos, box_size, NODE_POSITION_WORLD);
 		float alpha_step = 1.0 - exp(-s.a * step_size * 25.0);
 		final_color += s.rgb * alpha_step * (1.0 - current_alpha);
 		current_alpha += alpha_step * (1.0 - current_alpha);

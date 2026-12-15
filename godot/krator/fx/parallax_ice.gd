@@ -15,14 +15,15 @@ const SHADER := preload("res://krator/fx/parallax_ice.gdshader")
 const DEFAULT_SETS := {"over_set": "ice.glacier", "under_set": "ice.clear", "normal_set": "ice.clear"}
 
 static var _tex := {}
+const _Hydrator := preload("res://krator/kit_pbr_hydrator.gd")
 static var _lib_cache := {}
 static var _warned := false
 
 
 ## a library set's map ("albedo" or "normal"), or null when it is not there (a pointer file reads as a broken image)
 static func lib_tex(set_id: String, map: String) -> Texture2D:
-	var p := KitPbrHydrator.repo_root() + "/core/materials/library/" + set_id + "/" + map + ".jpg"
-	var t := KitPbrHydrator.load_tex_cached(p, _lib_cache)
+	var p: String = _Hydrator.repo_root() + "/core/materials/library/" + set_id + "/" + map + ".jpg"
+	var t: Texture2D = _Hydrator.load_tex_cached(p, _lib_cache)
 	if t == null and not _warned:
 		push_warning("KParallaxIce: %s not in this checkout (git lfs pull it); procedural ice stands in" % p)
 		_warned = true

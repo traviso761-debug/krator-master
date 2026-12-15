@@ -29,6 +29,8 @@ var _gpu: Array = []
 var _sky_node: Node = null
 var _before_nodes: Array = []
 var _after_nodes: Array = []
+var steps: Array = []     # --seq: [fx, variant] still to do
+var _overlaid: Array = []  # [mesh, its material_override before the crack overlay], put back between steps
 
 
 func _ready() -> void:
@@ -37,6 +39,15 @@ func _ready() -> void:
 			var kv := a.substr(2).split("=", true, 1)
 			args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	wait = int(args.get("wait", "240"))
+	# --seq=fire:both,lightning:both,...  several effects in one run (the lanes' queue is long): each gets its shot,
+	# <--shots dir>/<fx>-<variant>.png, and its --perf in turn
+	if args.has("seq"):
+		for it: String in String(args["seq"]).split(","):
+			var p := it.split(":")
+			steps.append([p[0], p[1] if p.size() > 1 else "after"])
+		args["fx"] = steps[0][0]
+		args["variant"] = steps[0][1]
+		steps.pop_front()
 	perf_s = float(args.get("perf", "0"))
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
@@ -71,7 +82,16 @@ func _test_ground() -> void:
 	cam.far = 4000.0
 	add_child(cam)
 	cam.current = true
-	var fx := String(args.get("fx", "fire"))
+	_test_cam(String(args.get("fx", "fire")))
+
+
+func _test_cam(fx: String) -> void:
+	if _sky_node != null and host == null:
+		_sky_node.set("hour", float(args.get("night_hour", "23.0")) if fx == "aurora" else float(args.get("hour", "17.5")))
+		if _sky_node.has_method("_update"):
+			_sky_node.call("_update")
+	if host != null or args.has("cam"):
+		return
 	var eye := Vector3(0, 2.2, 9.0)
 	var at := Vector3(0, 1.0, 0)
 	if fx == "lightning":
@@ -111,16 +131,42 @@ func _process(_dt: float) -> void:
 	if placed_at < 0:
 		return
 	var since := frame - placed_at
-	if perf_s > 0.0:
-		_perf_step()
-		return
-	if since == 90 and args.has("shot"):
+	if since == 90 and (args.has("shot") or args.has("shots")):
 		var img := get_viewport().get_texture().get_image()
-		var p := String(args["shot"])
+		var p := String(args.get("shot", ""))
+		if args.has("shots"):
+			p = String(args["shots"]).path_join("%s-%s.png" % [args["fx"], args["variant"]])
 		DirAccess.make_dir_recursive_absolute(p.get_base_dir())
 		img.save_png(p)
 		print("shot: ", p)
+		if perf_s <= 0.0:
+			_step_done()
+			return
+	if perf_s > 0.0:
+		_perf_step()
+
+
+## the step's shot (and perf) taken: the next --seq step, or quit
+func _step_done() -> void:
+	if steps.is_empty():
 		get_tree().quit()
+		return
+	for c in fx_root.get_children():
+		c.queue_free()
+	_before_nodes = []
+	_after_nodes = []
+	for mo: Array in _overlaid:
+		(mo[0] as MeshInstance3D).material_override = mo[1]
+	_overlaid = []
+	if _sky_node != null:
+		KAurora.remove(_sky_node.get("mat"))
+	var st: Array = steps.pop_front()
+	args["fx"] = st[0]
+	args["variant"] = st[1]
+	_perf_phase = 0
+	_test_cam(String(st[0]))
+	wait = frame + 30
+	placed_at = -1
 
 
 func _place() -> void:
@@ -144,7 +190,8 @@ func _place() -> void:
 		spot = Vector3(float(p[0]), 0.0, float(p[1]))
 	else:
 		var fwd := -cam.global_basis.z
-		var d := float(args.get("dist", "12"))
+		# a bolt stands well out (a storm far off), the rest on the near ground
+		var d := float(args.get("dist", "130" if fx == "lightning" else "12"))
 		spot = cam.global_position + Vector3(fwd.x, 0.0, fwd.z).normalized() * d
 	spot.y = _ground(spot.x, spot.z)
 	var side := cam.global_basis.x
@@ -272,6 +319,7 @@ func _overlay_ground(at: Vector3) -> void:
 			var base: Material = m.material_override if m.material_override != null else m.mesh.surface_get_material(0)
 			if base == null:
 				continue
+			_overlaid.append([m, m.material_override])
 			base = base.duplicate()
 			var tail := base
 			while tail.next_pass != null:
@@ -327,7 +375,7 @@ func _perf_step() -> void:
 				_perf_phase = 3
 				_perf_t0 = now
 			else:
-				get_tree().quit()
+				_step_done()
 	elif _perf_phase == 3 and now - _perf_t0 > 3000:
 		_perf_phase = 4
 		_perf_t0 = now
@@ -341,5 +389,5 @@ func _report(tag: String) -> void:
 	var n := _perf.size()
 	if n == 0:
 		return
-	print("perf %s: frames=%d  frame ms p50=%.2f p90=%.2f  fps(p50)=%.1f  gpu ms p50=%.2f p90=%.2f" % [tag, n, _perf[n / 2], _perf[int(n * 0.9)],
+	print("perf %s %s %s: frames=%d  frame ms p50=%.2f p90=%.2f  fps(p50)=%.1f  gpu ms p50=%.2f p90=%.2f" % [args.get("fx", ""), args.get("variant", ""), tag, n, _perf[n / 2], _perf[int(n * 0.9)],
 		1000.0 / maxf(_perf[n / 2], 0.001), _gpu[n / 2], _gpu[int(n * 0.9)]])

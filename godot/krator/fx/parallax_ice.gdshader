@@ -16,7 +16,9 @@ uniform sampler2D under_texture : source_color, filter_linear_mipmap, repeat_ena
 uniform sampler2D surface_normalmap : hint_normal, filter_linear_mipmap, repeat_enable;
 
 group_uniforms look;
-uniform vec4 top_color : source_color = vec4(0.6764, 0.980092, 1.0, 1.0);
+uniform vec4 top_color : source_color = vec4(0.80, 0.93, 0.98, 1.0);
+// 1 = the overlay blend's full colour (pool-cyan with the library's ice under AgX), lower = paler, whiter ice
+uniform float saturation : hint_range(0.0, 1.0) = 0.5;
 // The colour the deep layer fades to.
 uniform vec4 deep_color : source_color = vec4(0.10, 0.32, 0.42, 1.0);
 // How far below the surface the under layer seems to sit (UV units per unit of view slant).
@@ -69,7 +71,8 @@ void fragment() {
 	vec3 under1 = texture(under_texture, uv + slide * depth + n.xy * 0.02).rgb;
 	vec3 under2 = texture(under_texture, uv * 0.73 + 0.31 + slide * depth * deep_ratio).rgb;
 	vec3 under = mix(under1, mix(under1, deep_color.rgb + under2 * 0.6, 0.5), deep_layer);
-	ALBEDO = kfx_overlay(color, under);
+	vec3 a = kfx_overlay(color, under);
+	ALBEDO = mix(vec3(dot(a, vec3(0.3, 0.59, 0.11))), a, saturation);
 	ROUGHNESS = roughness;
 	METALLIC = metallic;
 	SPECULAR = specular;
