@@ -2531,8 +2531,326 @@
      "venue": "school"
     }
    }
+  },
+  "trades-yuni-yeti": {
+   "id": "trades-yuni-yeti",
+   "name": "Trades: Yuni prayer hall, shrine, funerary court, substation, barracks and trades; Yeti trading dome, ice-fishing shelter, market stall, roofed mine",
+   "culture": "mixed",
+   "lineage": "native",
+   "pack": "trades-yuni-yeti",
+   "native": true,
+   "defaultDoorH": 2.3,
+   "access": "ground",
+   "pieceCount": 18,
+   "tradeCount": 0,
+   "order": [
+    "yu_prayer_hall",
+    "yu_wayside_shrine",
+    "yu_funerary_court",
+    "yu_power_substation",
+    "yu_barracks",
+    "yu_bakery",
+    "yu_butcher",
+    "yu_tannery",
+    "yu_warehouse",
+    "yu_mill",
+    "yu_dairy",
+    "yu_orchard",
+    "yu_mine_head",
+    "yu_quarry",
+    "yt_trading_dome",
+    "yt_ice_fishing_shelter",
+    "yt_winter_market_stall",
+    "yt_roofed_mine"
+   ],
+   "trades": {},
+   "pieces": {
+    "yu_prayer_hall": {
+     "name": "Hypostyle prayer hall",
+     "w": 25.712,
+     "d": 24.666,
+     "h": 10.382,
+     "variants": 1,
+     "family": "civic_prayer_hall",
+     "wealth": 0.7,
+     "types": [
+      "prayer_hall",
+      "temple",
+      "mosque"
+     ],
+     "doorH": 2.6,
+     "culture": "yuni",
+     "venue": "temple"
+    },
+    "yu_wayside_shrine": {
+     "name": "Wayside shrine",
+     "w": 8.9,
+     "d": 7.5,
+     "h": 5.931,
+     "variants": 1,
+     "family": "civic_wayside_shrine",
+     "wealth": 0.4,
+     "types": [
+      "shrine",
+      "wayside_shrine"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "shrine"
+    },
+    "yu_funerary_court": {
+     "name": "Funerary court and mortuary chapel",
+     "w": 16.036,
+     "d": 14.518,
+     "h": 6.082,
+     "variants": 1,
+     "family": "funerary_court",
+     "wealth": 0.5,
+     "types": [
+      "funerary_court"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "funerary_court"
+    },
+    "yu_power_substation": {
+     "name": "Vault geothermal transformer hall",
+     "w": 21.973,
+     "d": 12.2,
+     "h": 8.132,
+     "variants": 1,
+     "family": "civic_power_substation",
+     "wealth": 0.65,
+     "types": [
+      "power_house",
+      "substation"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "power_house"
+    },
+    "yu_barracks": {
+     "name": "Wall garrison barracks",
+     "w": 16.951,
+     "d": 12.3,
+     "h": 5.732,
+     "variants": 1,
+     "family": "barracks",
+     "wealth": 0.5,
+     "types": [
+      "barracks"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "barracks"
+    },
+    "yu_bakery": {
+     "name": "Bakery with its beehive ovens",
+     "w": 12.951,
+     "d": 11.6,
+     "h": 6.132,
+     "variants": 1,
+     "family": "trade_bakery",
+     "wealth": 0.45,
+     "types": [
+      "bakery",
+      "trade_bakery"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "workshop"
+    },
+    "yu_butcher": {
+     "name": "Butcher's shop and slaughter yard",
+     "w": 10.951,
+     "d": 16.32,
+     "h": 5.931,
+     "variants": 1,
+     "family": "trade_butcher",
+     "wealth": 0.4,
+     "types": [
+      "butcher",
+      "trade_butcher"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "workshop"
+    },
+    "yu_tannery": {
+     "name": "Tannery yard and beam house",
+     "w": 15.951,
+     "d": 12.548,
+     "h": 5.812,
+     "variants": 1,
+     "family": "trade_tannery",
+     "wealth": 0.3,
+     "types": [
+      "tannery",
+      "trade_tannery"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "workshop"
+    },
+    "yu_warehouse": {
+     "name": "Warehouse and weigh house",
+     "w": 16.951,
+     "d": 11.0,
+     "h": 7.132,
+     "variants": 1,
+     "family": "warehouse",
+     "wealth": 0.5,
+     "types": [
+      "warehouse"
+     ],
+     "doorH": 3.0,
+     "culture": "yuni",
+     "venue": "warehouse"
+    },
+    "yu_mill": {
+     "name": "Watermill",
+     "w": 12.076,
+     "d": 9.4,
+     "h": 6.931,
+     "variants": 1,
+     "family": "mill",
+     "wealth": 0.5,
+     "types": [
+      "mill"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "workshop"
+    },
+    "yu_dairy": {
+     "name": "Dairy and byre",
+     "w": 15.726,
+     "d": 9.0,
+     "h": 5.732,
+     "variants": 1,
+     "family": "dairy",
+     "wealth": 0.5,
+     "types": [
+      "dairy"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "workshop"
+    },
+    "yu_orchard": {
+     "name": "Olive and date-palm farmhouse: packing shed and press",
+     "w": 12.951,
+     "d": 10.7,
+     "h": 6.132,
+     "variants": 1,
+     "family": "trade_orchard",
+     "wealth": 0.45,
+     "types": [
+      "orchard_shed",
+      "olive_press",
+      "trade_orchard"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "workshop"
+    },
+    "yu_mine_head": {
+     "name": "Mine head and winding house",
+     "w": 14.0,
+     "d": 12.02,
+     "h": 8.55,
+     "variants": 1,
+     "family": "mine_head",
+     "wealth": 0.5,
+     "types": [
+      "mine_head"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "workshop"
+    },
+    "yu_quarry": {
+     "name": "Quarry yard (stone for the viaducts and the wall)",
+     "w": 17.116,
+     "d": 12.239,
+     "h": 6.094,
+     "variants": 1,
+     "family": "trade_quarry",
+     "wealth": 0.3,
+     "types": [
+      "quarry",
+      "trade_quarry"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "workshop"
+    },
+    "yt_trading_dome": {
+     "name": "Trading dome on the covered street",
+     "w": 13.939,
+     "d": 18.66,
+     "h": 8.15,
+     "variants": 1,
+     "family": "yt_trading_dome",
+     "wealth": 0.7,
+     "types": [
+      "trading_dome",
+      "shop"
+     ],
+     "doorH": 2.6,
+     "culture": "yeti",
+     "venue": "shop"
+    },
+    "yt_ice_fishing_shelter": {
+     "name": "Ice-fishing shelter on the lake",
+     "w": 9.278,
+     "d": 9.919,
+     "h": 4.65,
+     "variants": 1,
+     "family": "yt_ice_fishing_shelter",
+     "wealth": 0.3,
+     "types": [
+      "ice_fishing_shelter",
+      "fishing_shelter"
+     ],
+     "doorH": 2.35,
+     "culture": "yeti",
+     "venue": "workshop"
+    },
+    "yt_winter_market_stall": {
+     "name": "Winter market stall",
+     "w": 6.65,
+     "d": 6.86,
+     "h": 5.372,
+     "variants": 1,
+     "family": "market_stall",
+     "wealth": 0.5,
+     "types": [
+      "market_stall"
+     ],
+     "doorH": 2.8,
+     "culture": "yeti",
+     "venue": "market_stall"
+    },
+    "yt_roofed_mine": {
+     "name": "Roofed mine over the shaft",
+     "w": 11.0,
+     "d": 14.03,
+     "h": 6.58,
+     "variants": 1,
+     "family": "yt_roofed_mine",
+     "wealth": 0.4,
+     "types": [
+      "mine_head",
+      "roofed_mine"
+     ],
+     "doorH": 2.3,
+     "culture": "yeti",
+     "venue": "workshop"
+    }
+   }
   }
  },
- "kitCount": 11,
- "totalPieces": 138
+ "kitCount": 12,
+ "totalPieces": 156
 }
