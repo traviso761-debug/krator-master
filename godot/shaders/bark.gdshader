@@ -17,6 +17,7 @@ render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 #include "res://shaders/lib/klight.gdshaderinc"   // the sun under the sky's clouds (SHADER-PARITY.md row 1)
 // (1: a plant the fire cycle itself drew, the bloom: krator/fire/kburn_cycle.gd; the burn does not touch it)
 instance uniform float fire_skip = 0.0;
+global uniform float k_gao_on;   // 1 by default; 0 with --no-ground-ao (xanadu/xa_look.gd)
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D data_tex : filter_linear_mipmap_anisotropic, repeat_enable;   // the same map, undecoded (gloss)
@@ -61,6 +62,7 @@ varying vec3 v_wn;
 varying float v_lod;
 varying float v_local_y;
 varying float v_dist_alpha;
+varying vec2 v_foot;   // (metres above the instance origin, metres from it across): lib ground AO (SHADER-PARITY.md row 5)
 
 vec3 bark_safe_n(vec3 v, vec3 fb) {
 	float l2 = dot(v, v);
@@ -137,6 +139,7 @@ void vertex() {
 	}
 	v_wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_wn = bark_safe_n(mat3(MODEL_MATRIX) * NORMAL, vec3(0.0, 1.0, 0.0));
+	v_foot = vec2(v_wp.y - origin0.y, length(v_wp.xz - origin0.xz));
 }
 
 void fragment() {
@@ -235,6 +238,11 @@ void fragment() {
 			c = mix(c, vec3(0.075, 0.135, 0.038) * (0.75 + 0.55 * luma), moss_foot * 0.50 * moss_n);
 			bar.y = mix(bar.y, 0.88, moss_foot * 0.50);
 		}
+	}
+	// BIO._groundHook: the lowest 0.35 m of a trunk darkens to 0.72, a contact shade where the shadow map is coarse.
+	// The instance origin is the foot; a merged bucket's origin is not, so only within 3 m of it across
+	if (k_gao_on > 0.5 && !is_impostor && mode != 5 && v_foot.x > -0.25 && v_foot.y < 3.0) {
+		c *= mix(0.72, 1.0, smoothstep(0.0, 0.35, v_foot.x));
 	}
 	vec3 em_out = vec3(0.0);
 	if (mode == 1) {

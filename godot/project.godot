@@ -199,6 +199,10 @@ k_snow_soft={
 "type": "float",
 "value": 140.0
 }
+k_gao_on={
+"type": "float",
+"value": 1.0
+}
 k_surface={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
