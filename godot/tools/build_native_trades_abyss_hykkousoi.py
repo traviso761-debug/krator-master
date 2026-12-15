@@ -413,6 +413,35 @@ def abyss_brewhouse() -> Piece:
     return p
 
 
+def beam_house(p: Piece, x0, z0, x1, z1) -> None:
+    """The tannery beam house in process order from the yard door (x = -w/4, front wall z1): two fleshing beams with a
+    hide over each, the currying table, the stack of finished leather, and the bark bin by the back corner."""
+    y = p.y0
+    zc = (z0 + z1) / 2
+    for x in (-1.7, -0.3):
+        with p.fitting("fleshing beam"):
+            lo, hi = (x, y + 0.12, z1 - 0.55), (x, y + 0.95, z1 - 2.35)
+            p.tube("timber", lo, hi, 0.17, n=10)
+            p.tube("hide", (x, y + 0.45, z1 - 1.27), (x, y + 0.79, z1 - 2.0), 0.19, n=10)
+            for sx in (-0.22, 0.22):
+                p.box("timber", (x + sx, y + 0.42, z1 - 2.15), (0.08, 0.84, 0.08))
+            p._collide_box((x, y + 0.5, z1 - 1.45), (0.5, 1.0, 1.9), None)
+    p.table(1.5, zc, 1.8, 0.9, 0.9)
+    p.box("hide", (1.5, y + 0.912, zc), (1.2, 0.012, 0.6), collide=False)
+    with p.fitting("finished leather"):
+        zz = z1 - 0.75
+        p.box("plank", (4.2, y + 0.06, zz), (1.4, 0.12, 1.0))
+        for k in range(6):
+            sgn = 1 if k % 2 else -1
+            p.box("hide", (4.2 + 0.03 * sgn, y + 0.135 + 0.032 * k, zz), (1.3, 0.03, 0.9), ry=0.05 * sgn, collide=False)
+        p._collide_box((4.2, y + 0.16, zz), (1.4, 0.32, 1.0), None)
+    with p.fitting("bark bin"):
+        bx, bz = x1 - 0.65, zc + 0.3
+        p.box("plank", (bx, y + 0.4, bz), (0.9, 0.8, 1.4))
+        for k in range(5):
+            p.tube("timber", (bx - 0.36, y + 0.83, bz - 0.56 + 0.28 * k), (bx + 0.36, y + 0.86, bz - 0.5 + 0.28 * k), 0.05, n=6)
+
+
 def abyss_tannery() -> Piece:
     p = K.trade_tannery("abyss_tannery", ABY, w=14.0, d=11.0, name="Marsh tannery (beam house and pit yard)",
                         source=SRC[ABY] + ": abyss_tannery; MUNGO_TRADES tanners")
@@ -426,6 +455,7 @@ def abyss_tannery() -> Piece:
         for x in (3.2, 4.6):
             p.box("plank", (x, 0.43, 0.4), (1.2, 0.7, 0.8))
             p.box("earth", (x, 0.785, 0.4), (1.05, 0.01, 0.65), collide=False)
+    beam_house(p, -6.6, -5.1, 6.6, -0.9)
     return p
 
 
@@ -764,6 +794,7 @@ def hyk_tannery() -> Piece:
             p.box("rayskin", (x, 1.2, 4.6), (1.4, 1.4 - 0.2 * i, 0.02), collide=False)
     p.table(2.4, 4.6, 1.6, 0.7, 0.9, y=0.08)
     p.box("rayskin", (2.4, 0.08 + 0.91, 4.6), (1.0, 0.012, 0.5), collide=False)
+    beam_house(p, -6.6, -5.1, 6.6, -0.9)
     return p
 
 
@@ -1030,9 +1061,7 @@ def hyk_quarry_smelter() -> Piece:
     s = K.build_shell(p, 7.0, 5.6, cx=w / 2 - 3.8, cz=d / 2 - 3.2, front=[Opening(-1.2, kind="door")],
                       room_name="bloom_forge", fixtures=1)
     y0 = p.y0
-    p.forge(s.x0 + 1.4, s.z0 + 0.9, flue_to=None)
-    p.anvil(s.x0 + 3.2, (s.z0 + s.z1) / 2 + 0.2)
-    p.trough(s.x1 - 0.6, (s.z0 + s.z1) / 2, 1.2, ry=PI / 2)
+    p.forge(s.x0 + 1.4, s.z0 + 0.9, flue_to=s.top - 0.02)  # hood flue to the ceiling, under the roof chimney
     with p.fitting("bar stock"):
         for k in range(4):
             p.box("metal", (s.x1 - 1.0, y0 + 0.05 + 0.08 * k, s.z1 - 0.7), (1.2, 0.07, 0.5), chamfer=True, collide=False)
