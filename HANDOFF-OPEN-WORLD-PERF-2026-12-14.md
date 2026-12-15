@@ -216,16 +216,37 @@ the city's 4 Hz tick (`esper.gd` → `KratorMultikitCity.update_lighting`); `--l
 not the GPU: the engine renders on the main thread (thread model 1, "Safe"), so about 9 ms of node processing and
 about 12 ms of render CPU run back to back each frame. Candidates:
 - thread model 2 ("Separate": rendering on its own thread, overlapping the node processing). Trialled 2026-12-14
-  with an `override.cfg` (`[rendering] driver/threads/thread_model=2`) over the full gate. **Not usable as it
-  stands:**
-  - About every fifth frame at every stop, node processing waits 45–60 ms for the render thread. Some script
-    makes a renderer call that has to wait for its result.
-  - So the 1% worst frames went to 58–94 ms everywhere (against 15–32 ms).
-  - Medians moved little: about +1 to +7 fps at some stops, within the GPU's drift at others.
-  - At city_block at noon the city hadn't finished loading when measured (untextured stand-ins, 575 draws).
-  - New errors: two empty screenshot images, and a `frame_post_draw` lambda called on a freed instance.
-  - The setting would be worth another trial only once the scripts making those blocking calls are found and moved
-    off the per-frame path;
+  with an `override.cfg` (`[rendering] driver/threads/thread_model=2`). **No reliable gain; the default stays.**
+  - The first trial's stalls (the main thread waiting 45–60 ms about every fifth frame) were the perf tool's own
+    per-frame renderer reads (render times, draw counts, video memory). Each one waits for the render thread in
+    this mode. `--rs-light` turns them off; with it, the meadow's 1% worst frame was 15.6 ms.
+  - The city never loaded on the separate thread because the city builder read every kit surface back from the
+    renderer, twice. That was also about 100 s of the default model's 134 s city build. Fixed (below).
+  - With both fixed, a full gate on each model (both `--rs-light`, run back to back):
+
+    | | passes | city_block fps (12 / 16:20 / 22) | first stop's towns |
+    |---|---|---|---|
+    | default (thread model 1) | 8 of 15 | 36.9 / 38.5 / 46.5 | 46 s |
+    | separate (thread model 2) | 7 of 15 | 35.0 / 35.4 / 46.0 | 123 s |
+
+    The separate thread was slower at almost every stop (1–20 fps; it ran second, on a warmer GPU). A city-only
+    run earlier showed +3 to +5 fps, so the effect is within the noise or negative.
+  - It still logs one texture updated with an empty image at the end of loading (source not found: the weather
+    host and the item thumbnails were checked and are clear), and two shutdown errors. Loading is still slower:
+    other renderer readbacks remain (for example `krator/character/kchar_far.gd` reads mesh arrays and
+    textures back).
+
+**Kit loading fix (68eba6402):** `KratorMultikitCity` read every kit surface back from the renderer
+(`ArrayMesh.surface_get_arrays`, a GPU readback) in `KratorKmat.winds_against` and in the prototype table. It now
+reads them from the glTF import data (`importer_meshes`, `cpu_surface_arrays`).
+- Where the import data has no tangents (about 6% of surfaces) it falls back to the readback, as the renderer's
+  compressed copy always carries them.
+- `tests/kit_cpu_arrays_test.gd` (needs the GPU): the arrays agree within the renderer's compression (positions
+  1 mm, colours clamped to 0–1), and `winds_against` is identical on all 3,215 meshes of three kits.
+- City_block's town build went from 134 s to 36–46 s. Pictures differ from the old path no more than two runs of
+  the same build.
+- `--kit-gpu-arrays` restores the old path for A/B tests.
+
 - cut the 9 ms of per-frame node processing (the perf tool's `--groups` and `--ablate` break it down);
 - cut the render CPU (draw calls: 5,712 at noon).
 
