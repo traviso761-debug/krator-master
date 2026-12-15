@@ -18,7 +18,11 @@ const TWINS_PINS := {                       # the Twins' pages' 5.1 pins (bake_b
 	"route-a-choke-portal": Vector2(980, 1467), "route-b-catch-lookout": Vector2(1056, 1462), "route-b-brazier": Vector2(1016, 1479),
 	"erebus-rime-twin": Vector2(1042, 1498), "shroud-vale": Vector2(968, 1442), "trap-red-cistern": Vector2(992, 1465)}
 const SEAT_TOL := 1.6                       # a seated element's base within this of the drawn ground under it (m)
-const SEAT_EXEMPT := {}                     # station -> why its elements stand off the surface (filled from the run's notes)
+const ON_DECK := {                          # station/element -> the set piece (name contains) whose deck it stands on
+	"trap-red-cistern/TradeCargoStage": "RedCisternAmbushCourt"}
+const SEAT_EXEMPT := {                      # station (or station/element) -> why it stands under the surface, in Tube A1
+	"route-a-first-breath/Setpiece_Twins_SkylightBreakdownLadder": "the ladder down the First Breath's skylight into Tube A1 (its page's tube floor, exact_y)",
+	"route-a-tally-hall": "the Hall of the Tally-Marks is inside Tube A1: its pieces stand at the tube's floor (exact_y), under the ground"}
 
 var scene: Node3D = null
 var frame := 0
@@ -68,19 +72,21 @@ func _audit(ts: Node) -> void:
 	# 1. the inverse map: each station's drawn point back on its pin
 	var worst := 0.0
 	var worst_sid := ""
-	for sid: String in TWINS_PINS:
-		if not st.has(sid):
-			continue
-		var dr: Array = (st[sid] as Dictionary)["drawn"]
+	# each station's own 5.1 point (its page's pin plus its box's centre, bake_biome_mask.py _page_station), not the page's pin
+	for sid: String in st:
+		var sd: Dictionary = st[sid]
+		var dr: Array = sd["drawn"]
+		var pp: Array = sd["px"]
 		var p: Vector2 = region.call("sphere_to_scene", float(dr[0]), float(dr[1]))
-		var e: float = (tw.call("real_px", p.x, p.y) as Vector2).distance_to(TWINS_PINS[sid])
+		var e: float = (tw.call("real_px", p.x, p.y) as Vector2).distance_to(Vector2(float(pp[0]), float(pp[1])))
 		if e > worst:
 			worst = e
 			worst_sid = sid
 	ok("the inverse map lands every Twins station on its page's pin", worst < 0.05, "worst %.3f px at %s" % [worst, worst_sid])
 	var dr0: Array = (st["route-b-brazier"] as Dictionary)["drawn"]
 	var p0: Vector2 = region.call("sphere_to_scene", float(dr0[0]) + 400.0, float(dr0[1]))
-	ok("  negative: 400 m (drawn) off the Brazier lands off its pin", (tw.call("real_px", p0.x, p0.y) as Vector2).distance_to(TWINS_PINS["route-b-brazier"]) > 0.15)
+	var pb: Array = (st["route-b-brazier"] as Dictionary)["px"]
+	ok("  negative: 400 m (drawn) off the Brazier lands off its pin", (tw.call("real_px", p0.x, p0.y) as Vector2).distance_to(Vector2(float(pb[0]), float(pb[1]))) > 0.15)
 
 	# 2. the height: relief on minus relief off is the relief's own offset, computed here from catch_bowl_relief itself
 	var pts: Array = []
@@ -140,16 +146,42 @@ func _audit(ts: Node) -> void:
 	ok("  negative: inside the box the offsets are not all zero", nz_in > 100)
 
 	# 4. the routes and stops keep the model's height
+	# Route A runs underground (tube A1): catch_bowl_relief keeps no line over it, so its three stops (the portal, the first
+	# breath, the Tally Hall) stand on the raised range by design. Their pages' ground is laid round them on the raised ground
+	# instead (xa_twins_sites.gd lay_grounds, dy from the relieved height): checked here, and their seating in section 5
 	var stop_max := 0.0
 	var stop_sid := ""
+	var raised := []
+	var unlaid := []
+	var range_own := []
+	var shapes: Dictionary = ts.get("shapes")
 	for sid: String in st:
 		var dr: Array = (st[sid] as Dictionary)["drawn"]
 		var p: Vector2 = region.call("sphere_to_scene", float(dr[0]), float(dr[1]))
 		var o := absf(float(tw.call("offset_at", p.x, p.y)))
+		if sid.begins_with("route-a-") and sid != "route-a-north-arch":
+			raised.append("%s %.0f m" % [sid, o])
+			if not shapes.has(sid):
+				unlaid.append(sid)
+			continue
+		if not (sid.begins_with("route-b-") or sid == "route-a-north-arch"):
+			# the traps and the Rime Twin are the range's own features (Trap F1 is a vale the relief digs, the Red Cistern a
+			# sump on the NW cone's flank, the Rime Twin on the SE cone): their builders seat on the relieved ground
+			range_own.append("%s %+.0f m" % [sid, float(tw.call("offset_at", p.x, p.y))])
+			continue
 		if o > stop_max:
 			stop_max = o
 			stop_sid = sid
-	ok("the routes and stops keep the model's height (offset ~0 at every Twins station)", stop_max < 0.5, "max %.2f m at %s" % [stop_max, stop_sid])
+	ok("Route B and the north arch keep the model's height (offset ~0 at each of their stops)", stop_max < 0.5,
+		"max %.2f m at %s; raised by design over tube A1: %s; the range's own: %s" % [stop_max, stop_sid, str(raised), str(range_own)])
+	ok("  Route A's stops over the tube have their pages' ground laid on the raised range", raised.size() == 3 and unlaid.is_empty(),
+		"unlaid %s" % str(unlaid))
+	var o_neg := 0.0
+	for sid: String in ["route-a-choke-portal", "route-a-first-breath"]:
+		var dr: Array = (st[sid] as Dictionary)["drawn"]
+		var p: Vector2 = region.call("sphere_to_scene", float(dr[0]), float(dr[1]))
+		o_neg = maxf(o_neg, absf(float(tw.call("offset_at", p.x, p.y))))
+	ok("  negative: the keep check would catch a raised stop (Route A's are)", o_neg > 0.5, "%.1f m" % o_neg)
 
 	# 5. the stations: placed, and their elements on the drawn ground
 	var placed: Dictionary = ts.get("placed")
@@ -159,23 +191,68 @@ func _audit(ts: Node) -> void:
 	var bad := []
 	var n_seat := 0
 	var lifted_caught := 0
+	var uncaught := []
+	var n_hall := 0
+	var hall_under := 0
 	for e: Array in els:
 		var sid: String = e[0]
-		if SEAT_EXEMPT.has(sid):
-			continue
 		var look: Node3D = e[3]
 		var nd := _find(look, str(e[1]))
 		if nd == null:
 			continue
 		var q: Vector3 = (ts as Node3D).to_local(nd.global_position)
+		if SEAT_EXEMPT.has(sid) or SEAT_EXEMPT.has(sid + "/" + str(e[1])):
+			n_hall += 1
+			if q.y < float(region.call("height_at", q.x, q.z)) - 5.0:
+				hall_under += 1
+			continue
 		var g := float(region.call("height_at", q.x, q.z))
+		if str(e[1]).begins_with("TradeCargoStage"):
+			# the builder seats a pallet on its lowest corner 1.4 m out, at most 2.6 m under its centre
+			# (ctb_caravans_and_fauna.gd _min_corner_y): the same rule here
+			var hmin := g
+			for co: Vector2 in [Vector2(-1.4, -1.4), Vector2(1.4, -1.4), Vector2(-1.4, 1.4), Vector2(1.4, 1.4)]:
+				hmin = minf(hmin, float(region.call("height_at", q.x + co.x, q.z + co.y)))
+			g = maxf(hmin, g - 2.6)
+		elif str(e[1]).begins_with("Setpiece_") and absf(q.y - g) > SEAT_TOL and look.get("_living") != null:
+			# a set piece: seated over its whole footprint (place_setpiece, the 2026-12-14 quality pass), a third of the way up
+			# the footprint's fall, at most 1.1 m under its highest ground, less 0.1, a plinth under it: the same rule here,
+			# on the builder's own footprint (its cache, by the piece's name)
+			var rn := str(e[1]).trim_prefix("Setpiece_")
+			var fp: AABB = (look.get("_living") as Object).call("_setpiece_footprint", rn, nd)
+			var bs := nd.transform.basis
+			var lo := INF
+			var hi := -INF
+			for iz: int in 5:
+				for ix: int in 5:
+					var wp := bs * Vector3(fp.position.x + fp.size.x * float(ix) / 4.0, 0.0, fp.position.z + fp.size.z * float(iz) / 4.0)
+					var hh := float(region.call("height_at", q.x + wp.x, q.z + wp.z))
+					lo = minf(lo, hh)
+					hi = maxf(hi, hh)
+			if is_finite(lo):
+				g = maxf(lo + 0.30 * (hi - lo), hi - 1.10) - 0.10
+		elif nd is KratorHeroStationRig and absf(q.y - g) > SEAT_TOL:
+			# a hero rig: its lowest corner 2.2 m out, at most 2.6 m under its centre, less 0.06 (place_hero_station)
+			var hmin2 := g
+			for co: Vector2 in [Vector2(-2.2, -2.2), Vector2(2.2, -2.2), Vector2(-2.2, 2.2), Vector2(2.2, 2.2)]:
+				hmin2 = minf(hmin2, float(region.call("height_at", q.x + co.x, q.z + co.y)))
+			g = maxf(hmin2, g - 2.6) - 0.06
+		if ON_DECK.has(sid + "/" + str(e[1])):
+			# set on a deck the builder raised (its page's exact height): seated on that deck, not on the ground
+			var deck := _find_part(look, str(ON_DECK[sid + "/" + str(e[1])]))
+			if deck != null:
+				g = (ts as Node3D).to_local(deck.global_position).y
 		n_seat += 1
 		if absf(q.y - g) > SEAT_TOL:
 			bad.append("%s/%s %+.1f" % [sid, e[1], q.y - g])
-		if absf(q.y + 3.0 - g) > SEAT_TOL:
+		if absf(q.y + 4.0 - g) > SEAT_TOL:
 			lifted_caught += 1
+		else:
+			uncaught.append("%s/%s" % [sid, e[1]])
 	ok("every station element stands on the drawn ground", n_seat > 20 and bad.is_empty(), "%d elements, off: %s" % [n_seat, str(bad.slice(0, 12))])
-	ok("  negative: each lifted 3 m is caught", lifted_caught == n_seat, "%d of %d" % [lifted_caught, n_seat])
+	ok("  negative: each lifted 4 m (past the tolerance either side) is caught", lifted_caught == n_seat, "%d of %d, missed %s" % [lifted_caught, n_seat, str(uncaught)])
+	ok("the Tally Hall's pieces and the skylight ladder stand inside the range, under the drawn ground (Tube A1)", n_hall > 0 and hall_under == n_hall,
+		"%d of %d under" % [hall_under, n_hall])
 	for nt: Variant in ts.get("notes"):
 		print("  note: ", nt)
 
@@ -185,4 +262,15 @@ func _find(look: Node3D, nm: String) -> Node3D:
 		var r := look.get_node_or_null(root_nm)
 		if r != null and r.get_node_or_null(nm) != null:
 			return r.get_node(nm) as Node3D
+	return null
+
+
+func _find_part(look: Node3D, part: String) -> Node3D:
+	for root_nm: String in ["TwinsTwoHornsGuidePathsPass", "CatchOasesAndCaravansPass"]:
+		var r := look.get_node_or_null(root_nm)
+		if r == null:
+			continue
+		for ch: Node in r.get_children():
+			if ch is Node3D and str(ch.name).contains(part):
+				return ch as Node3D
 	return null
