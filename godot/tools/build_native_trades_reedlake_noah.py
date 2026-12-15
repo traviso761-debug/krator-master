@@ -637,7 +637,7 @@ def rl_tannery_isle() -> Piece:
     for (x, z, ry) in ((-0.2, -3.6, 0.0), (2.4, -3.8, 0.0), (5.6, -2.6, 0.5)):
         p.rack(x, z, 2.0, 2.0, ry=ry, y=0.2, hangs="hide", n=2)
     reed_fence(p, (-1.8, -5.6), (6.8, -5.6), 1.8)
-    p.room("yard", -2.0, -5.4, 8.0, 5.0, 0.2, 2.6, enclosed=False, fixtures=1)
+    p.room("yard", -2.0, -5.4, 8.0, 5.0, 0.2, 2.6, enclosed=False, fixtures=0)
     return p
 
 
@@ -997,7 +997,7 @@ def rl_dye_yard() -> Piece:
     reed_stack(p, 6.4, 1.8, L=2.0, n=3, ry=PI / 2, y=0.2)
     reed_fence(p, (-2.2, -5.4), (7.0, -5.4), 1.9)
     reed_fence(p, (7.6, -4.8), (7.6, 0.4), 1.9)
-    p.room("yard", -2.4, -5.2, 7.4, 5.4, 0.2, 2.6, enclosed=False, fixtures=1)
+    p.room("yard", -2.4, -5.2, 7.4, 5.4, 0.2, 2.6, enclosed=False, fixtures=0)
     return p
 
 
@@ -1194,7 +1194,7 @@ def nr_slipway_yard() -> Piece:
     drum(p, 7.2, 2.4, y=y, lying=True)
     sail_awning(p, 4.9, 7.6, -1.0, 2.9, depth=5.4, drop=0.4, red=True)
     jack(p, sx1, y + 4.8, d / 2 - 0.5)
-    p.room("steam_bay", 4.8, -1.0, 7.6, 4.4, y, y + 2.4, enclosed=False, fixtures=1)
+    p.room("steam_bay", 4.8, -1.0, 7.6, 4.4, y, y + 2.4, enclosed=False, fixtures=0)
     return p
 
 
@@ -1633,6 +1633,42 @@ def nr_reading_room() -> Piece:
 
 
 # ----------------------------------------------------------------------------------------------------------------------
+def lamps(p: Piece) -> None:
+    """Draw the room lights as the culture's own lamps instead of the runtime's default pendant: Reed Lake hangs a clay
+    oil lamp on a cord from a pole tied across the room at wall-top height; Noah's Regret hangs a ship's lantern on a
+    chain from the ceiling. Every fire fixture here has its fire drawn (ovens, pits, platforms, the still's firebox), so
+    hearth fixtures are marked as meshed too (no extra runtime brazier)."""
+    for fx in p.fixtures:
+        if fx["kind"] == "hearth":
+            fx["hasMesh"] = True
+            continue
+        if fx["kind"] != "ceiling" or fx["hasMesh"]:
+            continue
+        x, y, z = fx["pos"]
+        top = fx["ceilY"]
+        if p.culture == RL:
+            room = next((r for r in p.rooms if r["box"][0] - 0.01 <= x <= r["box"][3] + 0.01
+                         and r["box"][2] - 0.01 <= z <= r["box"][5] + 0.01 and abs(r["box"][4] - top) < 0.05), None)
+            if room is not None:
+                p.tube("trim", (room["box"][0] - 0.1, top + 0.05, z), (room["box"][3] + 0.1, top + 0.05, z), 0.06, n=6)
+            p.tube("rope", (x, top + 0.02, z), (x, y + 0.05, z), 0.008, n=4)
+            for k in range(3):
+                a = k / 3 * 2 * PI
+                p.tube("rope", (x, y + 0.05, z), (x + 0.1 * math.cos(a), y - 0.12, z + 0.1 * math.sin(a)), 0.006, n=3)
+            p.lathe("pot", [(0.0, -0.2), (0.1, -0.18), (0.13, -0.12), (0.11, -0.1), (0.0, -0.13)], x, y, z, n=10)
+        else:
+            p.tube("metal", (x, top, z), (x, y + 0.08, z), 0.01, n=4)
+            p.mb.add_torus("metal", 0.04, 0.008, n_maj=8, n_min=3, axis="x", offset=(x, y + 0.08, z))
+            p.cyl("rust", x, y + 0.0, z, 0.1, 0.06, r_top=0.03, n=8, collide=False)
+            p.cyl("rust", x, y - 0.32, z, 0.1, 0.03, n=8, collide=False)
+            p.cyl("liquid", x, y - 0.29, z, 0.07, 0.28, n=8, collide=False)
+            for k in range(4):
+                a = k / 4 * 2 * PI + PI / 4
+                p.tube("metal", (x + 0.09 * math.cos(a), y - 0.3, z + 0.09 * math.sin(a)),
+                       (x + 0.09 * math.cos(a), y, z + 0.09 * math.sin(a)), 0.008, n=3)
+        fx["hasMesh"] = True
+
+
 def build() -> list:
     ps = [rl_bake_hut(), rl_smoke_butcher(), rl_brew_hut(), rl_tannery_isle(), rl_boatyard_isle(), rl_shop_isle(),
           rl_market_raft(), rl_lore_school(), rl_healer_hut(), rl_dairy_shed(), rl_ferry_stage(), rl_dye_yard(), rl_mill(),
@@ -1640,6 +1676,7 @@ def build() -> list:
           nr_watch_house(), nr_beacon_room(), nr_fish_dock(), nr_granary_mill(), nr_ferry_stage(), nr_reading_room()]
     for p in ps:
         add_mats(p)
+        lamps(p)
     return ps
 
 
