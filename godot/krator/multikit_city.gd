@@ -405,12 +405,16 @@ const KIT_TEX_FALLBACKS := {
 	"lake-pirates": ["kits/north-basin/tex", "kits/highlands/tex", "kits/highlands/lake-pirates/tex"],
 	"dilihan-frontier": ["settlements/jimjam/tex", "kits/north-basin/tex"],
 	"yuni-frontier": ["settlements/yuni/tex", "kits/north-basin/tex"],
+	"glass-eaters": ["settlements/yuni/tex", "kits/north-basin/tex"],
 	# each list below starts with the kit's own pack, so a family it already matched keeps that match; the rest fill gaps
 	"iziz-vernacular": ["settlements/iziz/tex", "kits/iziz-vernacular/desert/tex"],
 	"port": ["kits/port/tex", "kits/post-apoc/tex", "kits/hullfall/tex", "kits/metropolis/tex", "kits/catalog/tex"],
 	"post-apoc": ["kits/post-apoc/tex", "kits/catalog/tex"],
 	"islanders": ["kits/islanders/tex", "kits/catalog/tex"],
 	"tungang": ["kits/tungang/tex", "kits/coyote/tex"],
+	# the band packs cut from a parent kit's bundle draw in the parent's families
+	"fellbands": ["kits/tungang/tex", "kits/coyote/tex"],
+	"xanadu-bandits": ["kits/xanadu/tex", "settlements/iziz/tex"],
 	"shore-kin": ["kits/shore-kin/tex", "kits/ria/tex", "kits/eternian/tex", "kits/hueru-kuran/tex"],
 	"timpar-kuran": ["kits/timpar-kuran/tex", "kits/hueru-kuran/tex", "kits/hayrant/tex"],
 	"hush-kin": ["kits/hush-kin/tex", "kits/dzagh-vardzi/tex", "kits/eternian/tex"],

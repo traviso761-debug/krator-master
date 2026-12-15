@@ -1,8 +1,8 @@
 {
   "format": "krator-kits-manifest",
   "version": 1,
-  "kitCount": 100,
-  "totalPieces": 3676,
+  "kitCount": 104,
+  "totalPieces": 3743,
   "kits": {
     "islanders": {
       "id": "islanders",
@@ -57616,6 +57616,968 @@
           "types": [
             "dwelling-multi",
             "industry"
+          ]
+        }
+      },
+      "trades": {}
+    },
+    "glass-eaters": {
+      "id": "glass-eaters",
+      "name": "Glass-Eaters (BF-06) Frontier Outlaw Houses & HQ",
+      "culture": "yuni",
+      "lineage": "yuni",
+      "pack": "yuni",
+      "defaultDoorH": 2.2,
+      "access": "ground",
+      "pieceCount": 19,
+      "tradeCount": 0,
+      "order": [
+        "yu_ge_poor",
+        "yu_ge_middle",
+        "yu_ge_rich",
+        "yu_ge_gatewall",
+        "yu_ge_booth",
+        "yu_ge_vault",
+        "yu_ge_cages",
+        "yu_ge_retort",
+        "yu_ge_kiln",
+        "yu_ge_magazine",
+        "yu_ge_sulfur",
+        "yu_ge_camp_chief",
+        "yu_ge_camp_tent",
+        "yu_ge_camp_leanto",
+        "yu_ge_camp_cache",
+        "yu_ge_camp_still",
+        "yu_ge_camp_cairn",
+        "yu_ge_camp_mounts",
+        "yu_ge_tribute"
+      ],
+      "pieces": {
+        "yu_ge_poor": {
+          "name": "Glass-Eaters: a raider's house",
+          "w": 14.4,
+          "d": 13.2,
+          "h": 5.0,
+          "variants": 8,
+          "family": "glass-eaters",
+          "wealth": 0.15,
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "yu_ge_middle": {
+          "name": "Glass-Eaters: an apprentice's or a lieutenant's house",
+          "w": 16.8,
+          "d": 15.6,
+          "h": 8.0,
+          "variants": 8,
+          "family": "glass-eaters",
+          "wealth": 0.45,
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "yu_ge_rich": {
+          "name": "Glass-Eaters: Cracked Davo's tower",
+          "w": 20.4,
+          "d": 18.0,
+          "h": 9.0,
+          "variants": 8,
+          "family": "glass-eaters",
+          "wealth": 0.8,
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "yu_ge_gatewall": {
+          "name": "Glass-Eaters: the gate wall across the slot",
+          "w": 14.4,
+          "d": 3.6,
+          "h": 5.0,
+          "variants": 1,
+          "family": "glass-eaters",
+          "wealth": 0.5,
+          "types": [
+            "defence"
+          ]
+        },
+        "yu_ge_booth": {
+          "name": "Glass-Eaters: the fence's booth",
+          "w": 4.8,
+          "d": 5.4,
+          "h": 3.6,
+          "variants": 1,
+          "family": "glass-eaters",
+          "wealth": 0.5,
+          "types": [
+            "shop"
+          ]
+        },
+        "yu_ge_vault": {
+          "name": "Glass-Eaters: the vault door in the rock",
+          "w": 6.0,
+          "d": 3.6,
+          "h": 5.0,
+          "variants": 1,
+          "family": "glass-eaters",
+          "wealth": 0.5,
+          "types": [
+            "store"
+          ]
+        },
+        "yu_ge_cages": {
+          "name": "Glass-Eaters: the captives' cages",
+          "w": 9.6,
+          "d": 3.6,
+          "h": 3.2,
+          "variants": 1,
+          "family": "glass-eaters",
+          "wealth": 0.5,
+          "types": [
+            "prison"
+          ]
+        },
+        "yu_ge_retort": {
+          "name": "Glass-Eaters: the retort row",
+          "w": 12.0,
+          "d": 5.4,
+          "h": 5.2,
+          "variants": 1,
+          "family": "glass-eaters",
+          "wealth": 0.5,
+          "types": [
+            "workshop"
+          ]
+        },
+        "yu_ge_kiln": {
+          "name": "Glass-Eaters: the kiln yard",
+          "w": 9.6,
+          "d": 7.2,
+          "h": 4.2,
+          "variants": 1,
+          "family": "glass-eaters",
+          "wealth": 0.5,
+          "types": [
+            "workshop"
+          ]
+        },
+        "yu_ge_magazine": {
+          "name": "Glass-Eaters: the naphtha magazine and its cistern",
+          "w": 14.4,
+          "d": 9.6,
+          "h": 3.4,
+          "variants": 1,
+          "family": "glass-eaters",
+          "wealth": 0.5,
+          "types": [
+            "store"
+          ]
+        },
+        "yu_ge_sulfur": {
+          "name": "Glass-Eaters: the sulfur shed",
+          "w": 7.2,
+          "d": 4.8,
+          "h": 3.4,
+          "variants": 1,
+          "family": "glass-eaters",
+          "wealth": 0.5,
+          "types": [
+            "store"
+          ]
+        },
+        "yu_ge_camp_chief": {
+          "name": "Glass-Eaters: sub-camp: the lieutenant's tent",
+          "w": 5.0,
+          "d": 4.5,
+          "h": 2.8,
+          "variants": 1,
+          "family": "glass-eaters",
+          "wealth": 0.5,
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "yu_ge_camp_tent": {
+          "name": "Glass-Eaters: sub-camp: a sleeping tent",
+          "w": 3.5,
+          "d": 3.0,
+          "h": 2.2,
+          "variants": 1,
+          "family": "glass-eaters",
+          "wealth": 0.5,
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "yu_ge_camp_leanto": {
+          "name": "Glass-Eaters: sub-camp: a lean-to over bedrolls",
+          "w": 3.2,
+          "d": 2.4,
+          "h": 1.8,
+          "variants": 1,
+          "family": "glass-eaters",
+          "wealth": 0.5,
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "yu_ge_camp_cache": {
+          "name": "Glass-Eaters: sub-camp: the loot cache under hides",
+          "w": 3.0,
+          "d": 3.0,
+          "h": 1.6,
+          "variants": 1,
+          "family": "glass-eaters",
+          "wealth": 0.5,
+          "types": [
+            "store"
+          ]
+        },
+        "yu_ge_camp_still": {
+          "name": "Glass-Eaters: sub-camp: the still cart",
+          "w": 2.4,
+          "d": 4.5,
+          "h": 2.6,
+          "variants": 1,
+          "family": "glass-eaters",
+          "wealth": 0.5,
+          "types": [
+            "workshop"
+          ]
+        },
+        "yu_ge_camp_cairn": {
+          "name": "Glass-Eaters: sub-camp: the toll cairn",
+          "w": 2.0,
+          "d": 2.0,
+          "h": 2.4,
+          "variants": 1,
+          "family": "glass-eaters",
+          "wealth": 0.5,
+          "types": [
+            "shrine"
+          ]
+        },
+        "yu_ge_camp_mounts": {
+          "name": "Glass-Eaters: sub-camp: the mount line",
+          "w": 12.0,
+          "d": 6.0,
+          "h": 1.6,
+          "variants": 1,
+          "family": "glass-eaters",
+          "wealth": 0.5,
+          "types": [
+            "stable"
+          ]
+        },
+        "yu_ge_tribute": {
+          "name": "Glass-Eaters: the tribute cairn",
+          "w": 3.0,
+          "d": 3.0,
+          "h": 3.6,
+          "variants": 1,
+          "family": "glass-eaters",
+          "wealth": 0.5,
+          "types": [
+            "shrine"
+          ]
+        }
+      },
+      "trades": {}
+    },
+    "xanadu-bandits": {
+      "id": "xanadu-bandits",
+      "name": "Black Ninth Bandit Camp (Xanadu, BF-11)",
+      "culture": "xanadu",
+      "lineage": "xanadu",
+      "pack": "xanadu",
+      "defaultDoorH": 2.4,
+      "access": "ground",
+      "pieceCount": 21,
+      "tradeCount": 0,
+      "order": [
+        "xa_xb_raider",
+        "xa_xb_sworn",
+        "xa_xb_ninth",
+        "xa_xb_tower",
+        "xb_gate",
+        "xb_wheelhouse",
+        "xb_cages",
+        "xb_forge",
+        "xb_corral",
+        "xb_lhato",
+        "xb_bazaar",
+        "xb_cistern",
+        "xb_tally",
+        "xb_court",
+        "xb_ropes",
+        "xb_hidden",
+        "xb_smoke",
+        "xa_xb_hq",
+        "xa_xb_dojo",
+        "xa_xb_range",
+        "xa_xb_monastery"
+      ],
+      "pieces": {
+        "xa_xb_raider": {
+          "name": "Black Ninth raider house",
+          "w": 17.0,
+          "d": 12.0,
+          "h": 12.0,
+          "variants": 8,
+          "family": "Black Ninth camp houses (modular) - raider",
+          "wealth": "poor",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 16.0,
+          "fd": 11.0
+        },
+        "xa_xb_sworn": {
+          "name": "Black Ninth sworn house",
+          "w": 17.0,
+          "d": 12.0,
+          "h": 12.0,
+          "variants": 8,
+          "family": "Black Ninth camp houses (modular) - sworn",
+          "wealth": "middle",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 16.0,
+          "fd": 11.0
+        },
+        "xa_xb_ninth": {
+          "name": "Black Ninth keep",
+          "w": 18.0,
+          "d": 16.0,
+          "h": 18.0,
+          "variants": 8,
+          "family": "Black Ninth camp houses (modular) - ninth",
+          "wealth": "rich",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 17.0,
+          "fd": 15.0
+        },
+        "xa_xb_tower": {
+          "name": "the Tower of the Ninth Spoke",
+          "w": 42.0,
+          "d": 76.0,
+          "h": 58.0,
+          "variants": 4,
+          "family": "Black Ninth - the Tower of the Ninth Spoke",
+          "wealth": "civic",
+          "types": [
+            "religious",
+            "military"
+          ],
+          "fw": 41.0,
+          "fd": 75.0
+        },
+        "xb_gate": {
+          "name": "the Black Ninth gate",
+          "w": 12.0,
+          "d": 6.0,
+          "h": 8.0,
+          "variants": 2,
+          "family": "Black Ninth - the camp pieces",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ],
+          "fw": 11.0,
+          "fd": 5.0
+        },
+        "xb_wheelhouse": {
+          "name": "the wheel house (the wheel turned widdershins)",
+          "w": 6.0,
+          "d": 6.0,
+          "h": 5.0,
+          "variants": 2,
+          "family": "Black Ninth - the camp pieces",
+          "wealth": "poor",
+          "types": [
+            "religious"
+          ],
+          "fw": 5.0,
+          "fd": 5.0
+        },
+        "xb_cages": {
+          "name": "the cages (the ransomed wait here)",
+          "w": 9.0,
+          "d": 4.0,
+          "h": 3.0,
+          "variants": 2,
+          "family": "Black Ninth - the camp pieces",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ],
+          "fw": 8.0,
+          "fd": 3.0
+        },
+        "xb_forge": {
+          "name": "the forge (dung-fired, in its pit)",
+          "w": 7.0,
+          "d": 6.0,
+          "h": 3.0,
+          "variants": 2,
+          "family": "Black Ninth - the camp pieces",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ],
+          "fw": 6.0,
+          "fd": 5.0
+        },
+        "xb_corral": {
+          "name": "the corral",
+          "w": 14.0,
+          "d": 10.0,
+          "h": 3.0,
+          "variants": 2,
+          "family": "Black Ninth - the camp pieces",
+          "wealth": "poor",
+          "types": [
+            "farm"
+          ],
+          "fw": 13.0,
+          "fd": 9.0
+        },
+        "xb_lhato": {
+          "name": "the lhato (the lookout post)",
+          "w": 4.0,
+          "d": 4.0,
+          "h": 5.0,
+          "variants": 2,
+          "family": "Black Ninth - the camp pieces",
+          "wealth": "poor",
+          "types": [
+            "religious"
+          ],
+          "fw": 3.0,
+          "fd": 3.0
+        },
+        "xb_bazaar": {
+          "name": "the fence's bazaar",
+          "w": 12.0,
+          "d": 6.0,
+          "h": 3.0,
+          "variants": 2,
+          "family": "Black Ninth - the camp pieces",
+          "wealth": "poor",
+          "types": [
+            "civic"
+          ],
+          "fw": 11.0,
+          "fd": 5.0
+        },
+        "xb_cistern": {
+          "name": "the cistern",
+          "w": 6.0,
+          "d": 6.0,
+          "h": 2.0,
+          "variants": 2,
+          "family": "Black Ninth - the camp pieces",
+          "wealth": "poor",
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 5.0,
+          "fd": 5.0
+        },
+        "xb_tally": {
+          "name": "the tally post (the toll of the Sixth)",
+          "w": 3.0,
+          "d": 3.0,
+          "h": 3.5,
+          "variants": 2,
+          "family": "Black Ninth - the camp pieces",
+          "wealth": "poor",
+          "types": [
+            "civic"
+          ],
+          "fw": 2.0,
+          "fd": 2.0
+        },
+        "xb_court": {
+          "name": "the practice court",
+          "w": 16.0,
+          "d": 10.0,
+          "h": 2.5,
+          "variants": 2,
+          "family": "Black Ninth - the camp pieces",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ],
+          "fw": 15.0,
+          "fd": 9.0
+        },
+        "xb_ropes": {
+          "name": "the rope frame",
+          "w": 8.0,
+          "d": 5.0,
+          "h": 7.0,
+          "variants": 2,
+          "family": "Black Ninth - the camp pieces",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ],
+          "fw": 7.0,
+          "fd": 4.0
+        },
+        "xb_hidden": {
+          "name": "the hidden door",
+          "w": 8.0,
+          "d": 6.0,
+          "h": 4.0,
+          "variants": 2,
+          "family": "Black Ninth - the camp pieces",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ],
+          "fw": 7.0,
+          "fd": 5.0
+        },
+        "xb_smoke": {
+          "name": "the smoke-pot store",
+          "w": 6.0,
+          "d": 6.0,
+          "h": 2.5,
+          "variants": 2,
+          "family": "Black Ninth - the camp pieces",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ],
+          "fw": 5.0,
+          "fd": 5.0
+        },
+        "xa_xb_hq": {
+          "name": "the Hold in the Dry Hollow (the Black Ninth HQ)",
+          "w": 200.0,
+          "d": 380.0,
+          "h": 58.0,
+          "variants": 2,
+          "family": "Black Ninth - the HQ",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ],
+          "fw": 199.0,
+          "fd": 379.0
+        },
+        "xa_xb_dojo": {
+          "name": "the dojo, the Hall of the Withheld Storm",
+          "w": 36.0,
+          "d": 18.0,
+          "h": 9.0,
+          "variants": 1,
+          "family": "Black Ninth - the monastery",
+          "wealth": "civic",
+          "types": [
+            "military"
+          ],
+          "fw": 35.0,
+          "fd": 15.0
+        },
+        "xa_xb_range": {
+          "name": "the ronin's range",
+          "w": 37.2,
+          "d": 11.0,
+          "h": 7.0,
+          "variants": 1,
+          "family": "Black Ninth - the monastery",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ],
+          "fw": 36.2,
+          "fd": 9.0
+        },
+        "xa_xb_monastery": {
+          "name": "the monastery of the Ninth Spoke",
+          "w": 115.0,
+          "d": 157.0,
+          "h": 58.0,
+          "variants": 2,
+          "family": "Black Ninth - the monastery",
+          "wealth": "civic",
+          "types": [
+            "religious",
+            "military"
+          ],
+          "fw": 113.0,
+          "fd": 155.0
+        }
+      },
+      "trades": {}
+    },
+    "fellbands": {
+      "id": "fellbands",
+      "name": "Fellgang Raider Bands: the Fell-Fire",
+      "culture": "tungang",
+      "lineage": "core_engine",
+      "pack": "tungang",
+      "defaultDoorH": 2.2,
+      "access": "ground",
+      "pieceCount": 10,
+      "tradeCount": 0,
+      "order": [
+        "fg-ff-fire",
+        "fg-ff-cellar",
+        "fg-ff-sledges",
+        "fg-ff-pen",
+        "fg-ff-cairnpost",
+        "fg-ff-gate",
+        "fg-ff-featherpost",
+        "fg-ff-ring",
+        "fg-ff-deeds",
+        "fg-ff-trophies"
+      ],
+      "pieces": {
+        "fg-ff-fire": {
+          "name": "The fell-fire",
+          "w": 9.0,
+          "d": 9.0,
+          "h": 2.6,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-ff-cellar": {
+          "name": "The cold-cellar (the band's vault)",
+          "w": 5.0,
+          "d": 5.0,
+          "h": 2.4,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-ff-sledges": {
+          "name": "The sledge park (the band's store)",
+          "w": 12.0,
+          "d": 7.5,
+          "h": 2.0,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-ff-pen": {
+          "name": "The captives' pen",
+          "w": 7.0,
+          "d": 5.0,
+          "h": 3.0,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-ff-cairnpost": {
+          "name": "A lookout cairn",
+          "w": 3.4,
+          "d": 3.4,
+          "h": 3.4,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-ff-gate": {
+          "name": "The gate in the notch",
+          "w": 10.0,
+          "d": 3.0,
+          "h": 4.4,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-ff-featherpost": {
+          "name": "The token's post",
+          "w": 2.2,
+          "d": 1.2,
+          "h": 3.2,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-ff-ring": {
+          "name": "The wrestling ring",
+          "w": 9.0,
+          "d": 9.0,
+          "h": 1.6,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-ff-deeds": {
+          "name": "The Deeds wall",
+          "w": 8.0,
+          "d": 1.4,
+          "h": 2.6,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-ff-trophies": {
+          "name": "The trophy poles",
+          "w": 4.0,
+          "d": 4.0,
+          "h": 4.2,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        }
+      },
+      "trades": {}
+    },
+    "ifrilen": {
+      "id": "ifrilen",
+      "name": "Ifrilen Camp (the Red Frills, BF-14)",
+      "culture": "eastabyss",
+      "lineage": "yuni",
+      "pack": "locus",
+      "defaultDoorH": 2.3,
+      "access": "ground",
+      "pieceCount": 17,
+      "tradeCount": 0,
+      "order": [
+        "ifr_ostler_deck",
+        "ifr_salt_vault",
+        "ifr_feed_rack",
+        "ifr_stilt_cage",
+        "ifr_tack_shed",
+        "ifr_hammock_deck",
+        "ifr_shade_line",
+        "ifr_clutch_yard",
+        "ifr_wallow",
+        "ifr_breaking_ring",
+        "ifr_spur_post",
+        "ifr_causeway_gate",
+        "ifr_toll_post",
+        "ifr_lieup_sail",
+        "ifr_hammock",
+        "ifr_take",
+        "ifr_picket"
+      ],
+      "pieces": {
+        "ifr_ostler_deck": {
+          "name": "Ostler deck (held by Sixth)",
+          "w": 12.0,
+          "d": 10.0,
+          "h": 6.8,
+          "variants": 2,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "military",
+            "single-family dwelling"
+          ]
+        },
+        "ifr_salt_vault": {
+          "name": "Salt-block vault",
+          "w": 7.0,
+          "d": 7.0,
+          "h": 2.4,
+          "variants": 1,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "military"
+          ]
+        },
+        "ifr_feed_rack": {
+          "name": "Feed and fish racks",
+          "w": 12.0,
+          "d": 7.0,
+          "h": 3.6,
+          "variants": 2,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "farm"
+          ]
+        },
+        "ifr_stilt_cage": {
+          "name": "Stilt cages over the brine",
+          "w": 9.0,
+          "d": 5.5,
+          "h": 4.4,
+          "variants": 1,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "military"
+          ]
+        },
+        "ifr_tack_shed": {
+          "name": "Tack shed and lacquer bench",
+          "w": 10.0,
+          "d": 6.0,
+          "h": 3.8,
+          "variants": 2,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "industry"
+          ]
+        },
+        "ifr_hammock_deck": {
+          "name": "Hammock deck",
+          "w": 16.0,
+          "d": 7.0,
+          "h": 5.6,
+          "variants": 2,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "multi-family dwelling"
+          ]
+        },
+        "ifr_shade_line": {
+          "name": "Shade line (eight stalls)",
+          "w": 26.0,
+          "d": 8.0,
+          "h": 3.6,
+          "variants": 1,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "farm"
+          ]
+        },
+        "ifr_clutch_yard": {
+          "name": "Clutch yard (hatchery)",
+          "w": 14.0,
+          "d": 12.0,
+          "h": 3.6,
+          "variants": 1,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "farm"
+          ]
+        },
+        "ifr_wallow": {
+          "name": "Mud wallow",
+          "w": 11.0,
+          "d": 8.0,
+          "h": 3.2,
+          "variants": 1,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "farm"
+          ]
+        },
+        "ifr_breaking_ring": {
+          "name": "Breaking ring",
+          "w": 15.0,
+          "d": 15.0,
+          "h": 2.4,
+          "variants": 1,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "farm"
+          ]
+        },
+        "ifr_spur_post": {
+          "name": "Spur lookout",
+          "w": 5.0,
+          "d": 5.0,
+          "h": 7.6,
+          "variants": 1,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "military"
+          ]
+        },
+        "ifr_causeway_gate": {
+          "name": "Causeway gate",
+          "w": 12.0,
+          "d": 8.0,
+          "h": 6.4,
+          "variants": 1,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "military",
+            "infrastructure"
+          ]
+        },
+        "ifr_toll_post": {
+          "name": "The Frill Toll post",
+          "w": 4.0,
+          "d": 3.0,
+          "h": 3.6,
+          "variants": 2,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "military",
+            "infrastructure"
+          ]
+        },
+        "ifr_lieup_sail": {
+          "name": "Lie-up leader sail",
+          "w": 8.0,
+          "d": 6.0,
+          "h": 3.2,
+          "variants": 2,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "military"
+          ]
+        },
+        "ifr_hammock": {
+          "name": "Lie-up hammock sail",
+          "w": 4.2,
+          "d": 3.2,
+          "h": 2.4,
+          "variants": 2,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "military"
+          ]
+        },
+        "ifr_take": {
+          "name": "Lie-up take",
+          "w": 4.0,
+          "d": 4.0,
+          "h": 2.4,
+          "variants": 2,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "military"
+          ]
+        },
+        "ifr_picket": {
+          "name": "Lie-up picket line",
+          "w": 16.0,
+          "d": 6.0,
+          "h": 3.2,
+          "variants": 1,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "farm"
           ]
         }
       },
