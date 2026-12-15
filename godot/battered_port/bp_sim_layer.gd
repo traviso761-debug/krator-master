@@ -161,6 +161,14 @@ func setup_simulation(p_town: RefCounted, p_ground: RefCounted, day: float, hour
 	var t := Time.get_ticks_msec()
 	var tl: Variant = town.get("laid") if town != null else null
 	laid = (tl as Dictionary).duplicate(true) if tl is Dictionary and not (tl as Dictionary).is_empty() else _load_json(DATA_DIR + "battered-port-laid.json")
+	if not (tl is Dictionary) or (tl as Dictionary).is_empty():
+		# standalone (no town): the systemic venues the town lays on load (bp_town.gd VENUE_LOTS) are laid here the same
+		var have := {}
+		for L_v: Variant in (laid.get("lots", []) as Array):
+			have[str((L_v as Dictionary)["id"])] = true
+		for V_v: Variant in ((load("res://battered_port/bp_town.gd") as GDScript).get_script_constant_map()["VENUE_LOTS"] as Array):
+			if not have.has(str((V_v as Dictionary)["id"])):
+				(laid["lots"] as Array).append((V_v as Dictionary).duplicate(true))
 	tune = _load_json(DATA_DIR + "bp-sim.json")
 	gmeta = ground.get("meta") if ground != null and ground.get("meta") is Dictionary else {}
 	# (es_dead.gd lays its burial ground and pit out from the laid town's centre and its "river" gate: the rim's, away from
