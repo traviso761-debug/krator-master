@@ -9,6 +9,8 @@ const XaInteriorBuilder := preload("res://xanadu/xa_interior_builder.gd")
 const BASE_Y := -1900.0
 const RIVER_Y := -1904.5
 
+## every lot the builder laid (the town's venues among them: their "venue" id), for the sim's places and the tests
+var placed_lots: Array = []
 var metrics := {"derricks": 0, "oil_seeps": 0, "prayer_wheels": 0, "interiors": 0, "props": 0}
 
 
@@ -111,7 +113,32 @@ func build(host: Node3D) -> void:
 		add_lot.call("qiblai", "qb_wall_corner", sin(ca) * wall_r * 1.414, cos(ca) * wall_r * 1.414, a, 16.0, 16.0, 12.0)
 
 	add_lot.call("xanadu", "xa_caravanserai", -310.0, -32.0, PI * 0.5, 28.0, 22.0, 9.0)
+
+	# Systemic venues (settlements/ALL-BUILDS-REBUILD-PLAN.md Queue 3; their sim places: qiblai/qb_sim.gd VENUE_PLACES). The
+	# West Gate caravanserai above is the 2.02 atm Catch tank-wagon & camel transshipment yard (the camel train's end); the
+	# saffron spoke's monastery (spoke 7 in the Hall's colour order) is the Order of Historians' HM-03 house
+	# (core/region/MONASTERY-NETWORK-SCOPE.md). Two new buildings from the full Qiblai and Highlands packs (res://data/kits,
+	# drawn in their own batch): the Prismatic Council Magistrate Tribunal on the square beside the +z gate market, its front to
+	# the market, and the Two Horns Muster Court (core/region/MERCENARIES-SCOPE.md 3 no. 6, shared with Strongbow) facing the
+	# caravanserai across the West Gate avenue; both clear of every lot's real footprint and of the avenues by >= 8 m.
+	lots[lots.size() - 1]["venue"] = "transshipment_caravanserai"
+	for L_v: Variant in lots:
+		var Lm: Dictionary = L_v
+		if str(Lm["key"]) == "qb_monastery" and is_equal_approx(float(Lm["ry"]), 7.0 * TAU / 8.0 + PI):
+			Lm["venue"] = "order_chapterhouse"
+	var venue_lots: Array = []
+	var add_venue := func(venue: String, kit: String, key: String, x: float, z: float, ry: float, w: float, d: float, h: float) -> void:
+		add_lot.call(kit, key, x, z, ry, w, d, h)
+		var L: Dictionary = lots.pop_back()
+		L["id"] = "qb.venue.%s" % venue
+		L["venue"] = venue
+		venue_lots.append(L)
+	add_venue.call("magistrate_court", "qiblai", "qb_court_house", 60.0, 290.0, -PI * 0.5, 26.0, 30.0, 17.0)
+	add_venue.call("mercenary_bourse", "highlands-rustic", "hl_rus_mercenary_bourse", -290.0, 50.0, PI, 19.0, 16.0, 23.0)
+
 	host.call("place_multidir_kit_lots", kit_dirs, lots, "QiblaiMandala")
+	host.call("place_multidir_kit_lots", {"qiblai": "res://data/kits", "highlands-rustic": "res://data/kits"}, venue_lots, "QiblaiVenues")
+	placed_lots = lots + venue_lots
 
 	# 3. 4 Cardinal Great Prayer Wheels along the Kora Plaza on textured stone pedestals
 	var kora_nodes: Array[Vector2] = [
