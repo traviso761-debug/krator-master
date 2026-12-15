@@ -166,7 +166,9 @@ function tsMast(){const M=TSFIX.PIECES.mast;
  for(let y=.5;y<8;y+=.45)box('iron',.36,y,0,.5,.04,.04,P('iron'));
  /* the lookout's hide in cover below: hide over a pole frame, a plate shutter over its slit */
  W(2.2,0,2.2,0,()=>{for(const s of[-1,1])for(const t of[-1,1])cyl('pole',s*.9,0,t*.7,.05,1.5,P('pole'),5);box('hide',0,1.5,0,2.0,.05,1.6,P('hide'));
-  box('hide',0,0,-.75,1.9,1.5,.04,P('hide'));tsVent('plate',0,.9,.8,0,.6,.3);});
+  box('hide',0,0,-.75,1.9,1.5,.04,P('hide'));
+  box('hide',0,0,.75,1.9,.9,.04,P('hide'));box('hide',0,1.2,.75,1.9,.3,.04,P('hide'));   /* the front, the slit between */
+  tsVent('plate',0,.9,.72,0,.6,.3);});
  TSK.fixed.push({id:'tsf-mast'});}
 function tsCages(){const C=TSFIX.PIECES.cages,cw=C.w/C.cells,d=C.d,h=2.6;
  /* a frame of hull ribs, iron grilles for walls, a plate roof; each cell's door a plate leaf in the grille */
@@ -190,7 +192,8 @@ function tsDeclare(){const Dp=TSFIX.PIECES.declare,it=TSFIX.item('declare'),r=it
  tsVent('plate',-2.2,y+1.2,z1+T+.01,0,.7,.4);tsVent('plate',2.2,y+1.2,z1+T+.01,0,.7,.4);
  W(-2.6,y+h-.9,z1+T+.02,0,()=>{box('plain',0,0,0,1.6,.7,.02,P('black'));for(let i=0;i<4;i++)box('plain',-.6+i*.4,.2,.012,.26,.3,.004,P('hullEtched'));});
  svNoWalk(()=>W(3.2,0,Dp.d/2-.6,0,()=>{for(const a of[0,2.1,4.2])beam('pole',[Math.cos(a)*.6,0,Math.sin(a)*.6],[0,2.4,0],.05,P('pole'),true,5);
-  beam('iron',[-1.2,2.3,0],[1.0,2.3,0],.05,P('iron'),true,5);cyl('iron',-1.0,1.2,0,.25,.1,P('iron'),8);cyl('iron',.8,1.6,0,.08,.3,P('iron'),6);}));
+  beam('iron',[-1.2,2.3,0],[1.0,2.3,0],.05,P('iron'),true,5);cyl('iron',-1.0,1.2,0,.25,.1,P('iron'),8);cyl('iron',.8,1.6,0,.08,.3,P('iron'),6);
+  beam('rope',[-1.0,2.3,0],[-1.0,1.3,0],.015,P('rope'),true,4);beam('rope',[.8,2.3,0],[.8,1.9,0],.015,P('rope'),true,4);}));   /* the pan and the weight on their cords */
  TSK.fixed.push({id:'tsf-declare',rooms:1});}
 function tsPicket(){const Pk=TSFIX.PIECES.picket,w=Pk.w;
  for(let i=0;i<5;i++)cyl('pole',-w/2+1+i*(w-2)/4,0,0,.08,1.3,P('pole'),6);
