@@ -49,6 +49,7 @@ const NEAR_USE_M := 40.0
 
 var town := "esper"
 var days := 2
+var max_lines := 6                 # --lines=N: example lines kept per rule
 var ad: RefCounted = null
 var scene: Node = null
 var frame := 0
@@ -60,7 +61,7 @@ func _off(rule: String, line: String, n: int = 1) -> void:
 	if not found.has(rule):
 		found[rule] = {"n": 0, "lines": []}
 	found[rule]["n"] = int(found[rule]["n"]) + n
-	if (found[rule]["lines"] as Array).size() < 6 and line != "":
+	if (found[rule]["lines"] as Array).size() < max_lines and line != "":
 		(found[rule]["lines"] as Array).append(line)
 
 
@@ -73,6 +74,8 @@ func _initialize() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--days="):
 			days = int(a.substr(7))
+		elif a.begins_with("--lines="):
+			max_lines = int(a.substr(8))
 		elif a.begins_with("--town="):
 			town = a.substr(7)
 	if not ADAPTERS.has(town):
@@ -350,11 +353,11 @@ func _goods_minute(h0: Dictionary, h1: Dictionary, led0: Dictionary, led1: Dicti
 			if dq > EPS:
 				if not rises.has(g):
 					rises[g] = []
-				(rises[g] as Array).append([k, dq, b[0]])
+				(rises[g] as Array).append([k, dq, _hold_pts(b)])
 			elif dq < -EPS:
 				if not falls.has(g):
 					falls[g] = []
-				(falls[g] as Array).append([k, -dq, a[0]])
+				(falls[g] as Array).append([k, -dq, _hold_pts(a)])
 	for g: String in rises:
 		var made: float = _col_delta(led0, led1, g, "made") + _col_delta(led0, led1, g, "imported")
 		for r: Array in rises[g]:
@@ -366,7 +369,7 @@ func _goods_minute(h0: Dictionary, h1: Dictionary, led0: Dictionary, led1: Dicti
 			var best := INF
 			var from := ""
 			for f: Array in fl:
-				var dd: float = (f[2] as Vector2).distance_to(r[2] as Vector2)
+				var dd: float = _pts_gap(f[2], r[2])
 				if dd < best:
 					best = dd
 					from = str(f[0])
@@ -386,11 +389,29 @@ func _goods_minute(h0: Dictionary, h1: Dictionary, led0: Dictionary, led1: Dicti
 				continue
 			var near := false
 			for u: Vector2 in users:
-				if u.distance_to(f2[2] as Vector2) < NEAR_USE_M:
+				if _pts_gap([u], f2[2]) < NEAR_USE_M:
 					near = true
 					break
 			if not near:
 				_off("I3 used remote", "%.2f kg %s used from %s with nobody eating or working there, %s" % [float(f2[1]), g2, f2[0], stamp])
+
+
+## a holder's points: [pos, goods] is at one point; [pos, goods, [more points]] is a place with several where it hands
+## goods over (a depot's bays: the town's own audit takes any of them)
+func _hold_pts(h: Array) -> Array:
+	var out: Array = [h[0]]
+	if h.size() > 2:
+		out.append_array(h[2] as Array)
+	return out
+
+
+## the least distance between two holders' points
+func _pts_gap(pa: Array, pb: Array) -> float:
+	var best := INF
+	for p: Variant in pa:
+		for q: Variant in pb:
+			best = minf(best, (p as Vector2).distance_to(q as Vector2))
+	return best
 
 
 func _col_delta(l0: Dictionary, l1: Dictionary, g: String, col: String) -> float:

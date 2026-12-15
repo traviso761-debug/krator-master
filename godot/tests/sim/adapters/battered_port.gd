@@ -200,10 +200,16 @@ func holders() -> Variant:
 		var p: Dictionary = places[id]
 		var st: Dictionary = p["stock"]
 		if not st.is_empty():
-			out["place:" + id] = [p["door"], st.duplicate()]
+			# (taken and set down anywhere in it: its door, centre and the spots its hands stand at)
+			var p_pts: Array = (p.get("spots", []) as Array).duplicate()
+			p_pts.append(p["centre"])
+			out["place:" + id] = [p["door"], st.duplicate(), p_pts]
 	for hh: Dictionary in (sim.get("households") as Array):
 		var home: Dictionary = places[str(hh["home"])]
-		out["pantry:" + str(hh["id"])] = [home["door"], (hh["pantry"] as Dictionary).duplicate()]
+		# (the pantry is in the house: taken from anywhere in it, its door, its spots or a bed)
+		var h_pts: Array = (home.get("spots", []) as Array).duplicate()
+		h_pts.append_array(home.get("beds", []) as Array)
+		out["pantry:" + str(hh["id"])] = [home["door"], (hh["pantry"] as Dictionary).duplicate(), h_pts]
 	for c: Dictionary in cits:
 		var ld: Dictionary = c.get("load", {})
 		if not ld.is_empty():

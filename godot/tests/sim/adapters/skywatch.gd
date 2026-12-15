@@ -170,7 +170,8 @@ func walk_share() -> float:
 
 ## the reference audit's holders (a place's stock and pantry, a citizen's load and bag, a laden cart, a caravan trading at
 ## its depot), each at one point: a place at its door, centre, spot or cart bay nearest those at it now (a citizen whose
-## task is there, a cart bound to it); a caravan at the wagon nearest its depot. A caravan coming onto the map with its
+## task is there, a cart bound to it), with all those points as its third entry, since a hand-over at any of them is
+## where the town's own audit allows it; a caravan at the wagon nearest its depot. A caravan coming onto the map with its
 ## manifest or going off it is the road's business (the reference audit skips it): it is entered in the last answer too,
 ## which the runner keeps as the minute before, so the change is not read as a hand-over
 func holders() -> Variant:
@@ -195,13 +196,13 @@ func holders() -> Variant:
 	for pid: String in places:
 		var p: Dictionary = places[pid]
 		var cand: Array = (_pts[pid] as Array).duplicate()
-		if tied.has(pid):
-			if not _bays.has(pid):
-				var bp: Array = []
-				for i: int in range(carts.size()):
-					bp.append((sim.call("_depot_dock_slot", pid, i) as Dictionary)["pos"])
-				_bays[pid] = bp
-			cand.append_array(_bays[pid] as Array)
+		if tied.has(pid) and not _bays.has(pid):
+			var bp: Array = []
+			for i: int in range(carts.size()):
+				bp.append((sim.call("_depot_dock_slot", pid, i) as Dictionary)["pos"])
+			_bays[pid] = bp
+		if _bays.has(pid):
+			cand.append_array(_bays[pid] as Array)       # (kept once a cart has used the place, so a cart just gone still finds its bay)
 		var at: Vector3 = cand[0]
 		var best := INF
 		for a: Vector3 in (near.get(pid, []) as Array):
@@ -216,7 +217,11 @@ func holders() -> Variant:
 				if absf(float(sd[g])) > 1e-6:
 					m[str(g)] = float(sd[g])
 			if not m.is_empty():
-				out["p:%s:%s" % [pid, src]] = [_v2(at), m]
+				# every point the place hands goods over at (the town's own audit takes a hand-over at any of a depot's)
+				var all_pts: Array = []
+				for cp2: Vector3 in cand:
+					all_pts.append(_v2(cp2))
+				out["p:%s:%s" % [pid, src]] = [_v2(at), m, all_pts]
 	for ci2: int in range(cits.size()):
 		var c: Dictionary = cits[ci2]
 		var m2: Dictionary = {}
@@ -243,14 +248,18 @@ func holders() -> Variant:
 				m3[str(sec["good"])] = float(m3.get(str(sec["good"]), 0.0)) + float(sec["qty"])
 		var cpos: Vector3 = cv.get("pos", Vector3.ZERO)
 		var dep := str(cv.get("depot_id", ""))
+		var w_pts: Array = []
+		for wp: Variant in (cv.get("wagon_poses", []) as Array):
+			w_pts.append(_v2((wp as Dictionary)["pos"] as Vector3))
 		if places.has(dep):
 			var bd := INF
-			for wp: Variant in (cv.get("wagon_poses", []) as Array):
-				var wv: Vector3 = (wp as Dictionary)["pos"]
+			for wp2: Variant in (cv.get("wagon_poses", []) as Array):
+				var wv: Vector3 = (wp2 as Dictionary)["pos"]
 				if wv.distance_to((places[dep] as Dictionary)["door"] as Vector3) < bd:
 					bd = wv.distance_to((places[dep] as Dictionary)["door"] as Vector3)
 					cpos = wv
-		out["v:%d" % vi] = [_v2(cpos), m3]
+		# (each wagon is a point the caravan loads at: its sections ride the whole train)
+		out["v:%d" % vi] = [_v2(cpos), m3, w_pts]
 	for k2: String in out:
 		if k2.begins_with("v:") and not _prev_h.has(k2):
 			_prev_h[k2] = [out[k2][0], (out[k2][1] as Dictionary).duplicate()]

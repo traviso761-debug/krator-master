@@ -6777,6 +6777,15 @@ func _cart_load_max(ct: Dictionary, good_id: String) -> float:
 	return _load_max_units(good_id, float(ct.get("cap_m3", CART_CAP_M3)), float(ct.get("cap_kg", CART_CAP_KG)), cargo_bed_opts(bool(ct.get("is_handcart", false)), false))
 
 
+## the cart is drawn where its drive wants it (within KMover's slack), or has not been through the mover yet. (Waiting
+## too for the drawn cart to reach the way's end, its bay, was tried on 2026-12-15: 29 fewer deliveries in two days and
+## no fewer hand-overs out of place by the runner, which puts a place at one point and so cannot tell its bays apart)
+func _cart_at_want(ct: Dictionary) -> bool:
+	if not (ct.get("mv_at") is Vector3) or not (ct.get("mv_want") is Vector3):
+		return true
+	return (ct["mv_at"] as Vector3).distance_to(ct["mv_want"] as Vector3) <= 2.5
+
+
 func _tick_carts_and_caravans(now_min: float) -> void:
 	# 1. Economy Hauling Carts (`fields/workshops/mesa-basement-dock <-> warehouses <-> mills/bakeries/shops`, strictly mass & volume budgeted!)
 	for ki: int in range(carts.size()):
@@ -6784,6 +6793,10 @@ func _tick_carts_and_caravans(now_min: float) -> void:
 		if now_min < float(ct["travel_end_min"]):
 			continue
 		var st_c: String = str(ct["state"])
+		# a load is taken or handed only where the cart is drawn: a cart the headway pass held back, or still being
+		# brought up by the mover, finishes its drive first (RECONCILE step 2a)
+		if st_c in ["to_pickup", "to_dropoff"] and not _cart_at_want(ct):
+			continue
 		if st_c == "to_pickup":
 			var sp: Dictionary = places[str(ct["src_id"])] as Dictionary
 			var sstk: Dictionary = sp["stock"] as Dictionary
@@ -8124,6 +8137,7 @@ func _evaluate_all_poses(motion_min: float) -> void:
 	# a cart is drawn no faster than it drives (the mover, as the citizens above)
 	var cart_mm: float = KMover.m_min("cart")
 	for ct_mv: Dictionary in carts:
+		ct_mv["mv_want"] = ct_mv["pos"]          # (kept: a hand-over waits till the drawn cart is there, _cart_at_want)
 		var rc_mv: Dictionary = KMover.follow(ct_mv, ct_mv["pos"] as Vector3, motion_min, cart_mm, mover_book)
 		if bool(rc_mv["moving"]):
 			ct_mv["pos"] = rc_mv["pos"]

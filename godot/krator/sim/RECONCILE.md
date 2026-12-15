@@ -270,9 +270,18 @@ The audit comes first, so every later step is measured. Each step keeps every to
      First runs (2 days, 2026-12-15): Skywatch's carts catch up at most 23 m (was 203); Battered Port 278 catch-ups,
      mean 8 m, C7 17 -> 1, C9 177 -> 10 (guards 9), but I2 33 -> 246 (pails and loads handed while the drawn body
      still walked the last metres: the start-from-the-body fix above is for this); Erewhon 0 catch-ups, I2 55 -> 54.
-     Still open: Skywatch's I2 260, which came with the mover (store to cart or caravan 13-60 m apart, all in the
-     first hour of day 45: carts drive at the mover's own cart pace, so the lag is a jump in the cart's wanted spot,
-     a dock slot or the headway pass, while the carts settle after set-up). Battered Port's guards keep no tune
+     Skywatch's I2 (649 in the table above, 260 before the mover): every hand-over was made at the cart's timetabled
+     arrival, wherever it was drawn. A cart now takes or hands its load only when KMover has brought it to its wanted
+     spot (`_cart_at_want`): 228, and Skywatch's own audit's I2 passes. (Waiting too for the way's end, the bay, cost
+     29 deliveries in two days and moved nothing: dropped.) The rest was the runner: it put a place at one point,
+     chosen each minute by whoever stood nearest, and read a pickup against the point of the minute before the cart
+     came. A holder may now give all its points (`[pos, goods, [points]]`; the runner takes the nearest pair,
+     `_pts_gap`), as the town's own audit takes a hand-over at any of a depot's points: Skywatch's places give their
+     door, centre, spots and bays, a caravan each wagon, Battered Port's places their door, centre and spots and its
+     pantries the house's spots and beds. Skywatch's I2 228 -> 6, its I3 passes: left, caravan 2 loading at the
+     caravanserai from 13 m (its nearest wagon to any of the depot's points) and one cart 14 m off. Battered Port's
+     I2 221 -> 30: porters putting loads into `cove:1` from 157-173 m, at night (day 31 01:30-03:34), to be traced.
+     `--lines=N` prints N example lines a rule. Battered Port's guards keep no tune
      schedule, so three meal hours round the watch were given them (`_sched_act`): C9 10 -> 7, all still guards
      eating once on day 31 with their pantries never empty (no dole, no purchase in the run): a guard's day needs
      tracing. Battered Port's I2 221 after the start-from-the-body fix: mostly pails filled 14-21 m from the
