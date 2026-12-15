@@ -1,0 +1,14 @@
+{
+ "name": "velociraptor",
+ "fbx": "C:/Users/travi/dino-trial/pack/Dinosaur Animated Pack - Dec 2018/FBX/Velociraptor.fbx",
+ "out_dir": "C:/Users/travi/dino-trial/out",
+ "length_m": 5.8,
+ "lod0_tris": 10000,
+ "res": 2048,
+ "crease_deg": 80,
+ "mats": {
+  "Brown": {"tex": "skin.reptile.scales", "tile": 0.6, "rough": [0.78, 0.92], "tint": [0.48, 0.33, 0.22], "normal_strength": 1.6},
+  "LightBrown": {"tex": "skin.reptile.scutes", "tile": 0.45, "rough": [0.78, 0.9], "tint": [0.78, 0.7, 0.56], "normal_strength": 1.4},
+  "Black": {"tex": "skin.keratin.beak", "tile": 0.15, "rough": [0.3, 0.45], "tint": [0.17, 0.15, 0.13]}
+ }
+}
