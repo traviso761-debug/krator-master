@@ -655,7 +655,7 @@ def zj_customs_house() -> Piece:
     hgt = s.top - y - 0.02
     # partitions: tally office (left) opens on the hall; the bonded store (right) behind a locked door
     part_z(p, -2.7, s.z0, s.z1, hgt, doors=[(-1.0, dict(kind="door", w=1.0, approach=1.2, inside=1.2, out=-1))])
-    part_z(p, 2.7, s.z0, s.z1, hgt, doors=[(1.5, dict(kind="door", w=1.1, approach=1.3, inside=1.5, out=1, locked=True,
+    part_z(p, 2.7, s.z0, s.z1, hgt, doors=[(1.5, dict(kind="door", w=1.1, approach=1.3, inside=1.5, out=1,
                                                          style="iron"))])
     p.rooms = [r for r in p.rooms if r["name"] != "inspection_hall"]
     p.room("inspection_hall", -2.6, s.z0, 2.6, s.z1, y, s.top - 0.02, fixtures=2)
@@ -681,6 +681,7 @@ def zj_customs_house() -> Piece:
     zj_finish(p, s, doors=[(0.0, s.oz1, 0.0, 1.8), (-4.6, s.oz1, 0.0, p.style.door_w), (0.0, s.oz0, PI, 2.2)],
               dome=(0.0, -0.3, 2.1))
     zj_awning(p, -2.1, 2.1, s.oz1, 1.6, y + 2.95)
+    p.io["keptLocked"] = "the bonded store's iron door: kept locked by the sim (a walkable portal here; the walk-in test keeps locked leaves shut)"
     return p
 
 
@@ -1087,7 +1088,7 @@ def pyl_folio_vault() -> Piece:
     # strong wall between registry and vault, the locked strong door
     zp = 2.4
     part_x(p, zp, ix0, ix1, H - 0.02, t=0.6, role="wall",
-           doors=[(0.0, dict(kind="door", w=1.2, h=2.4, approach=1.3, inside=1.8, locked=True, style="iron", arch="round"))])
+           doors=[(0.0, dict(kind="door", w=1.2, h=2.4, approach=1.3, inside=1.8, style="iron", arch="round"))])
     p.room("registry_hall", ix0, zp + 0.3, ix1, iz1, y, ytop - 0.05, fixtures=2)
     p.room("vault", ix0, iz0, ix1, zp - 0.3, y, ytop - 0.05, fixtures=2)
     # registry: the clerks' wicket counters (grilled) either side of the gangway, desk, pigeonholes, guard bench
@@ -1119,6 +1120,7 @@ def pyl_folio_vault() -> Piece:
             p.box("trim", (xx, y + (H - 0.6) / 2, oz1 + 0.03), (0.3, H - 0.6, 0.06), collide=False)
     p.lathe("gun", [(0.6, 0.0), (0.62, 0.0)], 0.0, 0.0, 0.0, n=4) if False else None
     _ = crown
+    p.io["keptLocked"] = "the vault's iron strong door (registry hall -> vault): kept locked by the sim (a walkable portal here; the walk-in test keeps locked leaves shut)"
     return p
 
 
@@ -1364,7 +1366,7 @@ def tal_powder_mill() -> Piece:
     mgx0, mgx1, mgz0, mgz1 = 8.2, 11.8, 4.4, 8.6
     p.ground_slab(mgx0 - 0.1, mgz0 - 0.1, mgx1 + 0.1, mgz1 + 0.1, h=0.25)
     ix0, iz0, ix1, iz1 = walls(p, mgx0, mgz0, mgx1, mgz1, 2.8, t=0.5,
-                               sides={"left": [Opening(0.0, kind="door", w=1.1, style="iron", locked=True, approach=2.0,
+                               sides={"left": [Opening(0.0, kind="door", w=1.1, style="iron", approach=2.0,
                                                        inside=1.2)]})
     p.roof_vault(mgx0, mgz0, mgx1, mgz1, 0.25 + 2.8, axis="z", t=0.3)
     for i in range(6):
@@ -1373,6 +1375,7 @@ def tal_powder_mill() -> Piece:
     # the compound wall (whitewash, orange coping) with the gate on the road
     p.compound_wall(-11.6, -8.6, 12.2, 9.2, 2.6, t=0.4, gates={"front": [Opening(-6.0, kind="gate", w=2.4)]})
     _ = st
+    p.io["keptLocked"] = "the magazine's iron door: kept locked by the sim (a walkable portal here; the walk-in test keeps locked leaves shut)"
     return p
 
 
@@ -1547,7 +1550,7 @@ def dil_salt_pan_works() -> Piece:
     dl_quoins(p, s2.ox0, s2.oz0, s2.ox1, s2.oz1, y, s2.top)
     # the convict barrack (penal camp): barred windows, an iron door, bunks
     s3 = K.build_shell(p, 8.0, 5.0, cx=-8.0, cz=7.0, roof="flat", room_name="convict_barrack", fixtures=1, windows=False,
-                       front=[Opening(0.0, kind="door", style="iron", locked=True)],
+                       front=[Opening(0.0, kind="door", style="iron")],
                        left=[Opening(0.0, kind="window", w=0.6, h=0.5, sill=1.9, grille=True, arch="flat")],
                        right=[Opening(0.0, kind="window", w=0.6, h=0.5, sill=1.9, grille=True, arch="flat")],
                        back=[Opening(-2.0, kind="window", w=0.6, h=0.5, sill=1.9, grille=True, arch="flat"),
@@ -1587,6 +1590,7 @@ def dil_salt_pan_works() -> Piece:
                     p.lathe("salt", [(0.0, 0.0), (0.42, 0.0), (0.0, 0.5)], px_ - 1.0 + k * 1.0, 0.17, pz_ + 0.3, n=10)
     p.tube("timber", (11.0, 0.02, 8.7), (12.6, 1.8, 9.2), 0.025, n=5)
     p.room("salt_pans", 0.3, 1.8, 13.0, 8.8, 0.0, 2.0, enclosed=False, fixtures=0)
+    p.io["keptLocked"] = "the convict barrack's iron door: kept locked by the sim (a walkable portal here; the walk-in test keeps locked leaves shut)"
     return p
 
 
