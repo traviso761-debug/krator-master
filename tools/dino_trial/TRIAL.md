@@ -15,11 +15,11 @@ GLBs loaded at run time. The neutral stage has a procedural sky, an AgX tonemap 
 
 | Sheet | What |
 |---|---|
-| [velociraptor_before_after.jpg](shots/velociraptor_before_after.jpg) | as-is / care stylised / care realistic, same camera; head close-up as-is vs care |
-| [triceratops_before_after.jpg](shots/triceratops_before_after.jpg) | the same for the Triceratops |
-| [velociraptor_lods.jpg](shots/velociraptor_lods.jpg), [triceratops_lods.jpg](shots/triceratops_lods.jpg) | wireframes as-is and LOD0-2, and each LOD shaded |
-| [velociraptor_clips.jpg](shots/velociraptor_clips.jpg), [triceratops_clips.jpg](shots/triceratops_clips.jpg) | Walk, Run, Attack, Jump frames, as-is over care: the rig after subdivision |
-| [world_real.jpg](shots/world_real.jpg), [world_asis.jpg](shots/world_asis.jpg) | both creatures in the biome testbed (Savannah Rim, station 0, 16:00), care vs as-is |
+| [velociraptor_before_after.jpg](sheets/velociraptor_before_after.jpg) | as-is / care stylised / care realistic, same camera; head close-up as-is vs care |
+| [triceratops_before_after.jpg](sheets/triceratops_before_after.jpg) | the same for the Triceratops |
+| [velociraptor_lods.jpg](sheets/velociraptor_lods.jpg), [triceratops_lods.jpg](sheets/triceratops_lods.jpg) | wireframes as-is and LOD0-2, and each LOD shaded |
+| [velociraptor_clips.jpg](sheets/velociraptor_clips.jpg), [triceratops_clips.jpg](sheets/triceratops_clips.jpg) | Walk, Run, Attack, Jump frames, as-is over care: the rig after subdivision |
+| [world_real.jpg](sheets/world_real.jpg), [world_asis.jpg](sheets/world_asis.jpg) | both creatures in the biome testbed (Savannah Rim, station 0, 16:00), care vs as-is |
 
 What the shots show:
 
@@ -107,7 +107,7 @@ blender -b --factory-startup --disable-autoexec --python tools/dino_trial/care.p
 python tools/dino_trial/make_jobs.py <glb dir> <png dir> <jobs.json>
 python tools/harness.py lock --priority --lane rtx -- <Godot_v4.7.2-stable_win64.exe> --path godot --script res://tests/dino_trial/dino_shots.gd -- --dino-jobs=<jobs.json>
 python tools/harness.py lock --priority --lane rtx -- <Godot ...win64.exe> --path godot --script res://tests/dino_trial/dino_world.gd -- --biome=savannah-rim --station=0 --hide-ui --hour=16 --dino-dir=<glb dir> --dino-out=<png>
-python -I tools/dino_trial/compose.py <png dir> tools/dino_trial/shots
+python -I tools/dino_trial/compose.py <png dir> tools/dino_trial/sheets
 ```
 
 `dino_world.gd` runs the biome testbed, which needs a current class cache: in a worktree whose `.godot` is older
