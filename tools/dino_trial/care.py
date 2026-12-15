@@ -428,6 +428,79 @@ _, nrm = bake('NORMAL', 'nrm', True, False, normal_space='TANGENT')
 sc.cycles.samples = cfg.get('ao_samples', 64)
 _, ao = bake('AO', 'ao', True, False)
 
+# ---- a second set under part of a material (the raptor's scaly snout and shanks under its plumage) ----------------
+# "under": {a spec, "where": [{"box01": [[x0, y0, z0], [x1, y1, z1]], "soft01": s}]} on a material: the real maps are
+# baked again with the under spec in its place, and blended in by a mask of rest position (in the source's extent, the
+# frame of the meta's materials) feathered by soft01, so the change follows the surface, not the cage's faces.
+UNDER = {k: v['under'] for k, v in cfg['mats'].items() if v.get('under')}
+
+
+def bake_emit(tag, make):
+    im = bpy.data.images.new(NAME + '_' + tag, RES, RES, alpha=False, float_buffer=True)
+    im.colorspace_settings.name = 'Non-Color'
+    for s in L0.material_slots:
+        nt = s.material.node_tree
+        nt.nodes.clear()
+        out = nt.nodes.new('ShaderNodeOutputMaterial')
+        em = nt.nodes.new('ShaderNodeEmission')
+        nt.links.new(em.outputs[0], out.inputs[0])
+        make(s.material.name, nt, em)
+        bi = nt.nodes.new('ShaderNodeTexImage'); bi.image = im
+        nt.nodes.active = bi
+    sc.cycles.samples = 1
+    bpy.ops.object.bake(type='EMIT')
+    a = np.empty(RES * RES * 4, dtype=np.float32)
+    im.pixels.foreach_get(a)
+    lap('bake_' + tag)
+    return a.reshape(RES, RES, 4)
+
+
+if UNDER:
+    def pos01(name, nt, em):
+        g = nt.nodes.new('ShaderNodeNewGeometry')
+        sb = nt.nodes.new('ShaderNodeVectorMath'); sb.operation = 'SUBTRACT'; sb.inputs[1].default_value = lo
+        dv = nt.nodes.new('ShaderNodeVectorMath'); dv.operation = 'DIVIDE'; dv.inputs[1].default_value = ext
+        nt.links.new(g.outputs['Position'], sb.inputs[0]); nt.links.new(sb.outputs[0], dv.inputs[0])
+        nt.links.new(dv.outputs[0], em.inputs['Color'])
+    P01 = bake_emit('pos01', pos01)
+    mask = np.zeros((RES, RES), dtype=np.float32)
+    def sstep(a, b, x):
+        t = np.clip((x - a) / max(b - a, 1e-6), 0, 1)
+        return t * t * (3 - 2 * t)
+
+    for mname, u in UNDER.items():
+        def flag(name, nt, em, m=mname):
+            em.inputs['Color'].default_value = (1, 1, 1, 1) if name == m else (0, 0, 0, 1)
+        FL = bake_emit('flag', flag)[..., 0]
+        for w in u.get('where', []):
+            a0, b0 = w['box01']
+            s = w.get('soft01', 0.02)
+            mb = np.ones((RES, RES), dtype=np.float32)
+            for i in range(3):
+                x = P01[..., i]
+                if a0[i] > 0:
+                    mb *= sstep(a0[i] - s, a0[i] + s, x)
+                if b0[i] < 1:
+                    mb *= 1 - sstep(b0[i] - s, b0[i] + s, x)
+            mask = np.maximum(mask, mb * FL)
+    keep = cfg['mats']
+    cfg['mats'] = dict(keep)
+    for mname, u in UNDER.items():
+        cfg['mats'][mname] = {k: v for k, v in u.items() if k != 'where'}
+    sc.cycles.samples = 1
+    _, alb2 = bake('DIFFUSE', 'alb_under', True, True, pass_filter={'COLOR'})
+    _, rgh2 = bake('ROUGHNESS', 'rgh_under', True, False)
+    _, nrm2 = bake('NORMAL', 'nrm_under', True, False, normal_space='TANGENT')
+    cfg['mats'] = keep
+    m4 = mask[..., None]
+    alb = alb * (1 - m4) + alb2 * m4
+    rgh = rgh * (1 - m4) + rgh2 * m4
+    v = (nrm[..., :3] * 2 - 1) * (1 - m4) + (nrm2[..., :3] * 2 - 1) * m4
+    v /= np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-6)
+    nrm = nrm.copy(); nrm[..., :3] = v * 0.5 + 0.5
+    meta['under'] = {k: {'tex': u.get('tex'), 'where': u.get('where')} for k, u in UNDER.items()}
+    meta['under_cover'] = round(float(mask.mean()), 4)
+
 aok = cfg.get('ao_strength', 0.55)
 aof = 1.0 - aok + aok * ao[..., :1]
 
@@ -471,6 +544,164 @@ im_orm = save(down(orm, SHIP // 2), 'orm', 'PNG', False)
 meta['maps'] = {'baked': RES, 'albedo_normal': SHIP, 'orm': SHIP // 2}
 lap('maps')
 
+
+# ---- feathers: quill cards from the library's feather cards, rooted on LOD0, each skinned to its bone ----------------
+# "feathers": {"sets": {name: {"card": library card set, "ramp": [dark, mid, light] sRGB, "mode": "barred" | "lum"}},
+#              "rows": [{"set", "chain": [bones], "mirror", "n", "t": [t0, t1], "len": [m at t0, m at t1],
+#                        "dir": [[x, y, z] at t0, at t1], "face": card normal, "out": root ray, "droop", "seed"}]}
+# Directions are in the import's frame (+x the left side, -y the snout, +z up); a mirrored row is drawn again with x
+# negated on the ".R" bones. Each card is one feather cut from the set's card (its alpha's connected parts), retinted
+# by the ramp, three segments long so it droops, rooted a little under the surface along -dir. Built after the bake
+# so their quads cast no square AO onto the skin. One object, "<name>_Feathers", alpha-clipped and double-sided.
+def card_parts(a, cells=128, thr=0.3):
+    h = a.shape[0]
+    k = h // cells
+    m = a[..., 3].reshape(cells, k, cells, k).mean(axis=(1, 3)) > thr
+    lab = -np.ones(m.shape, dtype=np.int32)
+    parts = []
+    for y0 in range(cells):
+        for x0 in range(cells):
+            if not m[y0, x0] or lab[y0, x0] >= 0:
+                continue
+            st = [(y0, x0)]; lab[y0, x0] = len(parts); ys = []; xs = []
+            while st:
+                y, x = st.pop(); ys.append(y); xs.append(x)
+                for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    yy, xx = y + dy, x + dx
+                    if 0 <= yy < cells and 0 <= xx < cells and m[yy, xx] and lab[yy, xx] < 0:
+                        lab[yy, xx] = len(parts); st.append((yy, xx))
+            if len(ys) > 40:
+                parts.append([min(xs) / cells, min(ys) / cells, (max(xs) + 1) / cells, (max(ys) + 1) / cells])
+            else:
+                parts.append(None)
+    return [p for p in parts if p]
+
+
+def make_feathers(fc):
+    import random
+    from mathutils.bvhtree import BVHTree
+    sets = list(fc['sets'].items())
+    half = 512
+    atlas = np.zeros((half, half * len(sets), 4), dtype=np.float32)
+    rects = {}
+    for i, (sname, sp) in enumerate(sets):
+        im = bpy.data.images.load(os.path.join(LIB, sp['card'], 'albedo.png'))
+        im.colorspace_settings.name = 'sRGB'
+        n = im.size[0]
+        a = np.empty(n * n * 4, dtype=np.float32); im.pixels.foreach_get(a); a = a.reshape(n, n, 4)
+        parts = card_parts(a)
+        k = n // half
+        a[..., :3] *= a[..., 3:]                                  # premultiplied for the box filter
+        a = a.reshape(half, k, half, k, 4).mean(axis=(1, 3))
+        rgb, al = a[..., :3], a[..., 3:]
+        rgb = rgb / np.maximum(al, 1e-4)                          # un-premultiply the edge
+        lum = rgb @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
+        if sp.get('mode', 'lum') == 'barred':                     # rust bars light, blue bars dark, tips lightest
+            t = np.clip(0.5 + (rgb[..., 0] - rgb[..., 2]) * 0.9 + (lum - 0.35) * 0.9, 0, 1)
+        else:
+            t = np.clip(lum * 1.15, 0, 1)
+        d, mid, li = (np.array(srgb_to_lin(c), dtype=np.float32) for c in sp['ramp'])
+        t = t[..., None]
+        col = np.where(t < 0.5, d + (mid - d) * (t * 2), mid + (li - mid) * (t * 2 - 1))
+        col = np.where(al > 0.02, col, mid)                       # no dark fringe where the mips blend
+        atlas[:, i * half:(i + 1) * half, :3] = col
+        atlas[:, i * half:(i + 1) * half, 3:] = al
+        rects[sname] = [[(i + r[0]) / len(sets), r[1], (i + r[2]) / len(sets), r[3]] for r in parts]
+    aim = bpy.data.images.new(NAME + '_feathers', half * len(sets), half, alpha=True, float_buffer=False)
+    aim.colorspace_settings.name = 'sRGB'
+    aim.pixels.foreach_set(np.clip(atlas, 0, 1).ravel())
+    aim.filepath_raw = os.path.join(OUT, NAME + '_feathers.png'); aim.file_format = 'PNG'; aim.save()
+    aim.alpha_mode = 'STRAIGHT'
+
+    fm_ = bpy.data.materials.new(NAME + '_feathers'); fm_.use_nodes = True
+    ft = fm_.node_tree; bs = ft.nodes['Principled BSDF']
+    tx = ft.nodes.new('ShaderNodeTexImage'); tx.image = aim
+    ft.links.new(tx.outputs['Color'], bs.inputs['Base Color'])
+    rd = ft.nodes.new('ShaderNodeMath'); rd.operation = 'ROUND'            # glTF MASK, cutoff 0.5
+    ft.links.new(tx.outputs['Alpha'], rd.inputs[0]); ft.links.new(rd.outputs[0], bs.inputs['Alpha'])
+    bs.inputs['Roughness'].default_value = fc.get('rough', 0.72)
+    fm_.use_backface_culling = False
+
+    dg = bpy.context.evaluated_depsgraph_get()
+    bvh = BVHTree.FromObject(L0, dg)
+    mw = L0.matrix_world; mwi = mw.inverted()
+    groups = {g.name for g in me.vertex_groups}
+    bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap'); dl = bm.verts.layers.deform.verify()
+    gidx = {}
+    ncards = 0
+    for row in fc['rows']:
+        rng = random.Random(row.get('seed', 7))
+        sides = (1, -1) if row.get('mirror') else (1,)
+        for sx in sides:
+            def bname(b):
+                for c in ((b + ('.L' if sx > 0 else '.R')), b):
+                    if c in arm.data.bones:
+                        return c
+                raise SystemExit('no bone ' + b)
+            segs = []
+            for b in row['chain']:
+                bb = arm.data.bones[bname(b)]
+                segs.append((bb, arm.matrix_world @ bb.head_local, arm.matrix_world @ bb.tail_local))
+            total = sum((t - h).length for _, h, t in segs)
+            mir = Vector((sx, 1, 1))
+            for j in range(row['n']):
+                f = j / max(row['n'] - 1, 1)
+                t = row['t'][0] + (row['t'][1] - row['t'][0]) * f
+                s_at = t * total
+                for bb, h, tl in segs:
+                    ln = (tl - h).length
+                    if s_at <= ln or bb is segs[-1][0]:
+                        P = h + (tl - h) * min(1.0, s_at / max(ln, 1e-6)); bone = bb
+                        break
+                    s_at -= ln
+                while bone.name not in groups and bone.parent:
+                    bone = bone.parent
+                dv = [row['dir'][0][i] + (row['dir'][1][i] - row['dir'][0][i]) * f for i in range(3)]
+                D = Vector(dv) * mir; D.normalize()
+                Fc = (Vector(row['face']) * mir).normalized()
+                jit = math.radians(row.get('jitter_deg', 6))
+                D = (D + Fc.cross(D) * rng.uniform(-jit, jit) + Fc * rng.uniform(-jit, jit) * 0.5).normalized()
+                O = (Vector(row['out']) * mir).normalized()
+                hit = bvh.ray_cast(mwi @ P, (mwi.to_3x3() @ O).normalized())
+                R = (mw @ hit[0]) if hit[0] is not None else P
+                L = (row['len'][0] + (row['len'][1] - row['len'][0]) * f) * rng.uniform(0.9, 1.1) / S
+                R = R - D * (row.get('sink', 0.04) / S) + Fc * (0.004 * j / S)   # under the skin, and layered
+                rc = rng.choice(rects[row['set']])
+                aspect = (rc[2] - rc[0]) * len(sets) / max(rc[3] - rc[1], 1e-6)   # the atlas is half x n wide
+                Wd = L * aspect * row.get('width', 1.0)
+                Wv = Fc.cross(D).normalized()
+                droop = Vector((0, 0, -row.get('droop', 0.0)))
+                vs = []
+                for u in (0.0, 0.35, 0.7, 1.0):
+                    c = R + D * L * u + droop * L * u * u
+                    for e in (-0.5, 0.5):
+                        v = bm.verts.new(c + Wv * Wd * e)
+                        gi = gidx.setdefault(bone.name, len(gidx))
+                        v[dl][gi] = 1.0
+                        vs.append((v, (rc[0] if e < 0 else rc[2]), rc[1] + (rc[3] - rc[1]) * u))
+                for q in range(3):
+                    a0, a1, b0, b1 = vs[q * 2], vs[q * 2 + 1], vs[q * 2 + 2], vs[q * 2 + 3]
+                    fa = bm.faces.new([a0[0], a1[0], b1[0], b0[0]])
+                    for l, src in zip(fa.loops, (a0, a1, b1, b0)):
+                        l[uvl].uv = (src[1], src[2])
+                ncards += 1
+    fo = bpy.data.objects.new(NAME + '_Feathers', bpy.data.meshes.new(NAME + '_Feathers'))
+    for nm_, gi in sorted(gidx.items(), key=lambda kv: kv[1]):
+        fo.vertex_groups.new(name=nm_)
+    bm.to_mesh(fo.data); bm.free()
+    fo.data.materials.append(fm_)
+    fo.data.shade_smooth()
+    bpy.context.collection.objects.link(fo)
+    fo.parent = arm; fo.matrix_parent_inverse = arm.matrix_world.inverted()
+    fo.modifiers.new('arm', 'ARMATURE').object = arm
+    meta['feathers'] = {'cards': ncards, 'tris': tris(fo), 'parts': {k: len(v) for k, v in rects.items()},
+                        'atlas': [half * len(sets), half]}
+    return fo
+
+
+FEATH = make_feathers(cfg['feathers']) if cfg.get('feathers') else None
+lap('feathers')
+
 # ---- the final material and the care GLB ---------------------------------------------------------------------------
 fm = bpy.data.materials.new(NAME + '_skin')
 fm.use_nodes = True
@@ -493,7 +724,7 @@ for o in (L0, L1, L2):
     for p in o.data.polygons:
         p.material_index = 0
 me.hide_render = False
-export(os.path.join(OUT, NAME + '_care.glb'), [arm, L0, L1, L2] + ([EYES] if EYES else []))
+export(os.path.join(OUT, NAME + '_care.glb'), [arm, L0, L1, L2] + [o for o in (EYES, FEATH) if o])
 lap('care_export')
 meta['times_s'] = times
 json.dump(meta, open(os.path.join(OUT, NAME + '_meta.json'), 'w', encoding='utf-8', newline='\n'), indent=1)

@@ -108,6 +108,31 @@ Two of the three changes the first round asked for, run on all six, plus a LOD1 
 - The `world_real` and `world4_real` shots were rendered again with the eyes. The `_asis` world shots are the first
   round's: the as-is GLBs did not change, and their rerun hung on the lane (the stall watchdog killed it).
 
+### Feathers on the raptor (round 4)
+
+The last of the three changes: the raptor as Krator's `riding-raptor` in its second variant ("rust, black crest"),
+all from the library, through `care.py` and the raptor's config.
+
+- **Plumage.** The body's `Brown` slot is `plumage.feathers.raptor` at 0.3 m, tinted rust. Under it, the snout ahead
+  of the eye and the shanks below the ankle keep `skin.reptile.scales`. The scales are blended in at bake time by a
+  soft mask of rest position (a material's `under`, with its `where` boxes), so the edge follows the surface, not the
+  coarse cage's faces. They cover 11% of the atlas.
+- **Quill cards.** One `<name>_Feathers` mesh of 60 cards (360 triangles), each a single feather cut from a library
+  card (the alpha's connected parts: all 8 of `card.feather.archae`'s, all 6 of `card.feather.crest`'s), three segments
+  long, rooted just under LOD0's surface by a ray from its bone, and skinned wholly to that bone. The cards come from
+  config rows: a bone chain, a count, a length range and a direction range, mirrored to the other side. They are alpha
+  clipped (glTF MASK) and double-sided, in one 1024 x 512 atlas retinted from the cards. The blue and rust quills go
+  to a barred rust, the orange crest to near-black. They are built after the bake, so their quads cast no square AO.
+- **What reads.** The black crest along the neck and the back of the skull, and the fan of barred quills down the
+  tail's last two thirds (seen best in Attack and Jump, where the tail swings), both read well, and both deform with
+  their bones in every clip. In the open world (`world_raptor_feathers`) the crest carries at 20 m. The tail fan is edge-on from the side.
+- **What does not.** The arm quills are a rust fan at each hand, not a folded wing. The rig's arm is short and
+  hooked under the chest (forearm forward, hand straight down), so quills along the forearm curl into a hoop. The
+  first try did that, and only a fan off the hand stays clean. A true folded wing wants the arm posed out in the clips,
+  or the primaries modelled along a longer forearm: a hand job, or a rig change, not a config row.
+- **Cost.** 360 triangles and a 1024 x 512 atlas, no credits. The care pass takes 81 s with the extra bakes, and the
+  GLB is 4.0 MB.
+
 ## Method
 
 `tools/dino_trial/care.py` (Blender 4.5, headless) does it all from one config per creature
@@ -142,7 +167,10 @@ Two of the three changes the first round asked for, run on all six, plus a LOD1 
 
 | Creature | Source set | Tile | Read |
 |---|---|---|---|
-| Velociraptor body (Brown) | `skin.reptile.scales` | 0.6 m | rust brown (sRGB tint 0.48, 0.33, 0.22) |
+| Velociraptor body (Brown) | `plumage.feathers.raptor` | 0.3 m | rust (sRGB tint 0.5, 0.33, 0.21); round 1 was `skin.reptile.scales` at 0.6 m |
+| Velociraptor snout and shanks (Brown, `under`) | `skin.reptile.scales` | 0.4 m | rust brown, blended in by rest position |
+| Velociraptor arm and tail quills (cards) | `card.feather.archae` | per card | retinted barred rust |
+| Velociraptor crest (cards) | `card.feather.crest` | per card | retinted near-black |
 | Velociraptor throat and belly (LightBrown) | `skin.reptile.scutes` | 0.45 m | pale buff |
 | Velociraptor claws and eyes (Black) | `skin.keratin.beak` | 0.15 m | near-black, glossy |
 | Triceratops body (Purple) | `skin.reptile.plates` | 1.2 m | olive grey |
@@ -193,7 +221,7 @@ and `<name>_meta.json`.
 | Bones / clips | 37 / 6 | 39 / 6 |
 | As-is triangles | 1,248 | 1,334 |
 | LOD0 / LOD1 / LOD2 triangles | 10,000 / 5,168 / 1,248 | 12,000 / 5,692 / 1,326 |
-| Care GLB (3 LODs, eyes, maps, clips) | 3.7 MB | 4.0 MB |
+| Care GLB (3 LODs, eyes, maps, clips; the raptor's feathers) | 4.0 MB | 4.0 MB |
 | Machine time, care pass (CPU Cycles) | 72 s (AO bake 50 s of it) | 77 s (AO 64 s) |
 | Setup time for a new creature | about 10 minutes: a config, the material check from `<name>_meta.json`'s `materials`, one look at the shots |
 
@@ -222,12 +250,13 @@ creatures that sit beside the fauna models. The other four share this rig's bone
 Torso and Head), the same six clips and the same budget, so `care.py` takes them with only a new config. Their
 FBX were checked: Apatosaurus 1,442 triangles, Parasaurolophus 1,414, Stegosaurus 2,290, T. rex 1,820.
 
-The first round asked for three changes to the pass. Round 3 made two of them (head creases and eyes, above); one
-is left:
+The first round asked for three changes to the pass. Round 3 made two of them (head creases and eyes), and
+round 4 the third, the raptor's feathers:
 
 1. **Feathers for the raptor**, if it is to be the Beast Riders' mount: `plumage.feathers.raptor` (already in the
    library) on the body and quill cards (`card.feather.crest`, `card.feather.archae`) along the arms and crest.
-   Without them it is a wild scaly raptor.
+   Round 4 did this ("Feathers on the raptor", above). Only the folded wing is left, and it needs a hand pass or the
+   arm posed out in the clips.
 
 How they fit:
 

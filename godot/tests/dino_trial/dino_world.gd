@@ -48,7 +48,7 @@ func _creature(dino: String) -> Node3D:
 	face.add_child(scene)
 	for mi: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
 		if mode != "asis":
-			mi.visible = mi.name.ends_with("LOD0") or mi.name.ends_with("Eyes")
+			mi.visible = mi.name.ends_with("LOD0") or mi.name.ends_with("Eyes") or mi.name.ends_with("Feathers")
 	wrap.set_meta("sk", scene.find_children("*", "Skeleton3D", true, false)[0])
 	wrap.set_meta("face", face)
 	var ap := scene.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
