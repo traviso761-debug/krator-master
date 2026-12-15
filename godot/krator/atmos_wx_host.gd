@@ -217,11 +217,44 @@ func _upload() -> void:
 const NAMED_COVER := {"rain": 0.7, "storm": 0.9, "fog": 0.35, "auto": 0.0}
 
 
+## the kinds the autoload has no named weather for (atmos.gd weather_target knows auto, clear, rain, storm, fog): the host
+## eases the eye's weather toward the cell kind's own row of the preset (P.kinds[kind]: its snow, dust, ash, fog, wind,
+## cover, dark) and hands it on as live, so snow, a dust storm and an ash fall can be asked for by name
+## (krator/weather_control.gd's toggle; 2026-12-14). No scene asked for these before: none changes
+const FORCED := ["snow", "dust", "ash"]
+var forced := {"rain": 0.0, "fog": 0.0, "wet": 0.0, "wind": 1.0, "snow": 0.0, "ash": 0.0, "dust": 0.0, "storm": 0.0, "cover": 0.0, "dark": 0.0}
+
+
+## one step of the forced weather toward its kind's row: the amounts in about two seconds, wet slowly, as weather_step
+func forced_step(kind: String, dt: float) -> Dictionary:
+	var K: Dictionary = (P.get("kinds", {}) as Dictionary).get(kind, {})
+	var f := forced
+	var k_in := minf(1.0, dt * 1.2)
+	for c in ["rain", "fog", "snow", "ash", "dust", "cover", "dark"]:
+		f[c] = float(f[c]) + (float(K.get(c, 0.0)) - float(f[c])) * k_in
+	f["wind"] = float(f["wind"]) + (1.0 + float(K.get("wind", 0.0)) - float(f["wind"])) * minf(1.0, dt * 0.4)
+	var pr := maxf(float(f["rain"]), float(f["snow"]))
+	f["wet"] = clampf(float(f["wet"]) + dt * (0.12 * pr if pr > 0.15 else -0.02), 0.0, 1.0)
+	f["mode"] = "live"
+	return f
+
+
 ## the eye's weather into the Atmos autoload (mode live) and the sky
 func _feed() -> void:
 	var A := get_node_or_null("/root/Atmos")
 	if NAMED_COVER.has(mode):
 		_feed_named(A)
+		return
+	if mode in FORCED:
+		var fw := forced_step(mode, get_process_delta_time())
+		if A != null:
+			A.set("weather_on", true)
+			var WA: Dictionary = A.get("W")
+			WA["mode"] = "live"
+			WA["live"] = fw
+		if sky != null:
+			var grey_f := clampf(0.85 * float(fw["snow"]) + 0.9 * float(fw["ash"]) + 0.45 * float(fw["fog"]) + 0.3 * float(fw["dust"]), 0.0, 1.0)
+			sky.set("weather", {"cover": float(fw["cover"]), "grey": grey_f, "wet": float(fw["wet"])})
 		return
 	var w := live if mode == "live" else {"rain": 0.0, "fog": 0.0, "wet": 0.0, "wind": 1.0, "snow": 0.0, "ash": 0.0, "dust": 0.0, "storm": 0.0, "cover": 0.0, "dark": 0.0}
 	if A != null:
