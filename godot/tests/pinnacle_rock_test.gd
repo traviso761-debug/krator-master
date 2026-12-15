@@ -6,6 +6,7 @@ extends SceneTree
 
 const KGameModeScript := preload("res://krator/game_mode.gd")
 const KParamsScript := preload("res://krator/sim/kparams.gd")
+const PRPlanT := preload("res://pinnacle_rock/pr_plan.gd")
 
 var passes: int = 0
 var fails: int = 0
@@ -103,14 +104,14 @@ func _run() -> void:
 		fins_arr.size() == 10
 		and spires_arr.size() == 16
 		and not (layout.get("deep_root_cavern") as Dictionary).is_empty()
-		and int(arch_stats.get("tower_dwellings", 0)) >= 40,
+		and int(arch_stats.get("tower_dwellings", 0)) >= 300,
 		"fins=%d spires=%d mesa_dwellings=%d" % [fins_arr.size(), spires_arr.size(), int(arch_stats.get("tower_dwellings", 0))])
 
-	ok("7 cantilevered Wing Fin roost rings, 42 flyer stalls, 4 rope bridges & 4 working AnimatableBody3D capstan lifts",
-		int(arch_stats.get("roost_decks", 0)) == 7
-		and int(arch_stats.get("roost_stalls", 0)) == 42
+	ok("the plan's roosts: 31 decks, 173 stalls, 4 rope bridges, 2 working AnimatableBody3D lifts (PRR.plan)",
+		int(arch_stats.get("roost_decks", 0)) == 31
+		and int(arch_stats.get("roost_stalls", 0)) == 173
 		and int(arch_stats.get("bridges_built", 0)) == 4
-		and (arch.get("lifts_runtime") as Array).size() == 4,
+		and (arch.get("lifts_runtime") as Array).size() == 2,
 		"decks=%d stalls=%d bridges=%d lifts=%d" % [
 			int(arch_stats.get("roost_decks", 0)),
 			int(arch_stats.get("roost_stalls", 0)),
@@ -124,24 +125,38 @@ func _run() -> void:
 		var cw_chk: Node3D = lr_chk.get("counterweight") as Node3D
 		if cg_chk == null or cg_chk.get_node_or_null("CageRoofCanopy") == null or cw_chk == null or cw_chk.get_child_count() < 3 or (lr_chk.get("hoist_cables", []) as Array).size() != 2 or lr_chk.get("cw_cable") == null:
 			lift_roofs_ok = false
-	ok("All 4 Pinnacle capstan elevators have shingled CageRoofCanopy roofs, top/bottom iron guide shoes & live hoist/cw cables", lift_roofs_ok)
+	ok("Both Pinnacle lifts have shingled CageRoofCanopy roofs, top/bottom iron guide shoes & live hoist/cw cables", lift_roofs_ok)
 
-	ok("Crown Tajug Hall, 30+ market stalls, 45+ Mesa/Garden civic & great-house lots & 6-terrace floor farms",
+	# every building, tent and pen the station's plan lays is drawn from its kit (the port once drew ~150 stand-ins)
+	var kit_city: Node3D = arch.get("town_br_city") as Node3D
+	ok("the plan's buildings from their kits: Crown Tajug Hall, 32 stalls, 824 kit pieces (town, Garden, farms, palisade, bands), 620+ field cells",
 		not (layout.get("assembly_hall") as Dictionary).is_empty()
-		and (interiors.get("market_stalls") as Array).size() >= 30
-		and int(arch_stats.get("town_civic_lots", 0)) >= 45
+		and (interiors.get("market_stalls") as Array).size() == 32
+		and int(arch_stats.get("kit_buildings", 0)) >= 820
+		and int(arch_stats.get("town_civic_lots", 0)) >= 150
+		and int(arch_stats.get("farm_cells", 0)) >= 620
+		and kit_city != null and kit_city.get_child_count() > 0
 		and (layout.get("floor_terraces") as Array).size() == 6,
-		"stalls=%d civic=%d terraces=%d" % [
+		"stalls=%d kit=%d civic=%d cells=%d" % [
 			(interiors.get("market_stalls") as Array).size(),
+			int(arch_stats.get("kit_buildings", 0)),
 			int(arch_stats.get("town_civic_lots", 0)),
-			(layout.get("floor_terraces") as Array).size(),
+			int(arch_stats.get("farm_cells", 0)),
 		])
+	var mesa_b: Dictionary = PRPlanT.body("mesa")
+	var rim_e: float = PRPlanT.rim_r(mesa_b, 0.0)
+	var rim_s: float = PRPlanT.rim_r(mesa_b, PI * 0.5)
+	ok("the mesa is the plan's (its rim 595 m north-south, as KSTACKS laid it; was 465)",
+		rim_s > 560.0 and rim_e > 300.0 and float(layout.call("mesa_norm_r", 0.0, 0.98 * rim_s)) < 1.0 and float(layout.call("mesa_norm_r", 0.0, 1.03 * rim_s)) > 1.0,
+		"rim e=%.0f s=%.0f" % [rim_e, rim_s])
+	var qh: Node = pr.find_child("PinnacleQuestHooks", true, false)
+	ok("core/quest's Pinnacle hooks placed on the plan's ids", qh != null and qh.get_child_count() >= 10, "markers=%d" % (qh.get_child_count() if qh != null else -1))
 
 	var fauna_stations_arr: Array = fauna.get("stations") if fauna != null else []
 	var flyers_arr: Array = fauna.get("flyers") if fauna != null else []
 	var spiders_arr: Array = fauna.get("climbing_spiders") if fauna != null else []
-	ok("10 interactive KratorHeroStationRig stations (incl. br_pinnacle_cliff_roost_hoist_rig) + 40 Fin flyers + 6 spiders",
-		fauna_stations_arr.size() == 10 and flyers_arr.size() == 40 and spiders_arr.size() == 6,
+	ok("8 interactive KratorHeroStationRig stations (incl. br_pinnacle_cliff_roost_hoist_rig; one capstan yard per lift) + 40 Fin flyers + 6 spiders",
+		fauna_stations_arr.size() == 8 and flyers_arr.size() == 40 and spiders_arr.size() == 6,
 		"stations=%d flyers=%d spiders=%d" % [fauna_stations_arr.size(), flyers_arr.size(), spiders_arr.size()])
 
 	# 3. 4 Clearing Hamlets (`916` pop) + 9 Pasture Kraals + All `18` Nomad/Flyer Band Berths!
@@ -167,7 +182,7 @@ func _run() -> void:
 			pr_inter_slots += 1
 	ok("All 18 Beast-Rider & Sky-Wing Band Berths (9 upper mesa + 9 lower pasture, 4 flyer wings, rooted + inter-hub) & Shortcuts ▾ UI",
 		camp_slots.size() == 18 and pr_flyer_slots == 4 and pr_rooted_slots >= 8 and pr_inter_slots >= 8
-		and hui_pr.pois.size() == 10
+		and hui_pr.pois.size() == 11
 		and hui_pr.btn_shortcuts != null and hui_pr.btn_shortcuts.get_popup().item_count >= 12,
 		"berths=%d flyers=%d rooted=%d inter=%d" % [camp_slots.size(), pr_flyer_slots, pr_rooted_slots, pr_inter_slots])
 
@@ -204,15 +219,45 @@ func _run() -> void:
 		float(res_mesa["min_y"]) > 249.5 and int(res_mesa["floored"]) >= 10,
 		"min_y=%.2f floored=%d" % [float(res_mesa["min_y"]), int(res_mesa["floored"])])
 
-	var res_garden: Dictionary = await _walk_sweep(w, Vector3(0.0, 305.96, 110.0), Vector3(3.8, 0.0, 0.0), 16)
+	# along one of the Garden's own paths (PRG.plan), clear of its houses
+	var gway: Array = ((PRPlanT.plan()["garden"] as Dictionary)["ways"] as Array)[0]["pts"]
+	var g0 := Vector2(float(gway[0][0]), float(gway[0][1]))
+	var g1 := Vector2(float(gway[1][0]), float(gway[1][1]))
+	var gdir: Vector2 = (g1 - g0).normalized() * 3.8
+	var res_garden: Dictionary = await _walk_sweep(w, Vector3(g0.x, 305.96, g0.y), Vector3(gdir.x, 0.0, gdir.y), 16)
 	ok("Walker traverses Garden's Mesa (+305 m) without fall-through",
 		float(res_garden["min_y"]) > 304.4 and int(res_garden["floored"]) >= 10,
 		"min_y=%.2f floored=%d" % [float(res_garden["min_y"]), int(res_garden["floored"])])
 
-	var res_cav: Dictionary = await _walk_sweep(w, Vector3(-132.0, 232.96, -142.0), Vector3(2.8, 0.0, 0.0), 16)
+	var cav_d: Dictionary = layout.get("deep_root_cavern")
+	var cav_c: Vector3 = cav_d["center"]
+	var cav_u := Vector3((cav_d["u"] as Vector2).x, 0.0, (cav_d["u"] as Vector2).y)
+	var res_cav: Dictionary = await _walk_sweep(w, cav_c - cav_u * 8.0 + Vector3(0.0, 0.96, 0.0), cav_u * 2.8, 16)
 	ok("Walker traverses Subterranean Deep Root Sanctuary Hall (+232 m) without fall-through",
 		float(res_cav["min_y"]) > 231.4 and int(res_cav["floored"]) >= 10,
 		"min_y=%.2f floored=%d" % [float(res_cav["min_y"]), int(res_cav["floored"])])
+
+	# the Deep Root's passage as the plan lays it: on every fourth leg, a walker set on the leg's floor and walked down it
+	# stays on that floor (the door cut through the Garden's wall, the cap open where the passage turns down through it)
+	var cpath: Array[Vector3] = cav_d["path"]
+	var legs_ok: int = 0
+	var legs_n: int = 0
+	var worst: String = ""
+	for li: int in range(1, cpath.size(), 4):
+		var la: Vector3 = cpath[li - 1]
+		var lb: Vector3 = cpath[li]
+		var ld := Vector3(lb.x - la.x, 0.0, lb.z - la.z)
+		if ld.length() < 0.5:
+			continue
+		legs_n += 1
+		var st_p: Vector3 = la.lerp(lb, 0.25) + Vector3(0.0, 1.0, 0.0)
+		var rl: Dictionary = await _walk_sweep(w, st_p, ld.normalized() * 2.0, 14)
+		if float(rl["min_y"]) > minf(la.y, lb.y) - 0.6 and int(rl["floored"]) >= 6:
+			legs_ok += 1
+		else:
+			worst = "leg %d min_y=%.2f floored=%d" % [li, float(rl["min_y"]), int(rl["floored"])]
+	ok("Walker keeps to the Deep Root's passage, leg by leg, from the door to the hall",
+		legs_n >= 8 and legs_ok == legs_n, "%d/%d %s" % [legs_ok, legs_n, worst])
 
 	var lr0: Dictionary = (arch.get("lifts_runtime") as Array)[0]
 	var cage0: AnimatableBody3D = lr0["cage"]

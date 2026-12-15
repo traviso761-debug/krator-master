@@ -13,6 +13,8 @@ extends "res://girder.gd"
 ##   - `100%` `KSimNames` ethnic naming, `0.00000` conservation ledger, active work circuits, warm occupancy windows,
 ##     and playable ground & 3D flying mounts in both Host `[E]` and `F9` `KGameMode` Party Mode!
 
+const PRPlanRef := preload("res://pinnacle_rock/pr_plan.gd")
+
 const PRLayoutScript := preload("res://pinnacle_rock/pr_layout.gd")
 const PRMaterialsScript := preload("res://pinnacle_rock/pr_materials.gd")
 const PRInteriorsScript := preload("res://pinnacle_rock/pr_interiors.gd")
@@ -98,6 +100,11 @@ func _load_step(id: String) -> void:
 		"towers_town":
 			arch_builder = PRArchScript.new()
 			arch_builder.build_all(layout, mat_lib, interiors, towers_root, town_root, interiors_root)
+			# the place's quest hooks (core/quest/hooks/pinnacle-rock.json), placed on the plan's ids
+			var qroot := Node3D.new()
+			qroot.name = "PinnacleQuestHooks"
+			town_root.add_child(qroot)
+			KQuestHooks.place_markers(qroot, KQuestHooks.load_site("pinnacle-rock"), Callable(layout, "quest_at"))
 		"rural":
 			fauna_stations = PRFaunaScript.new()
 			fauna_stations.build_all(layout, fauna_root, stations_root)
@@ -202,81 +209,105 @@ func height_at(x: float, z: float) -> float:
 func _setup_walker_and_camera() -> void:
 	super._setup_walker_and_camera()
 	walker.name = "PinnacleWalker"
-	walker.position = Vector3(0.0, 251.05, -225.0)
+	walker.position = Vector3(0.0, 251.05, -320.0)   # the hall's square (PRT.plan: the hall at 0, -358)
 
 
 func _register_pois() -> void:
+	# the viewpoints on the station's plan (pr_plan.gd): the hall's square, the Garden, the precinct, the lifts, the Stair's
+	# fair, the farms and the bands' grounds, seated where this world draws them
+	var cav: Dictionary = layout.get("deep_root_cavern")
+	var cav_c: Vector3 = cav["center"]
+	var cav_u := Vector3((cav["u"] as Vector2).x, 0.0, (cav["u"] as Vector2).y)
+	var cav_door: Vector3 = cav["portal_pos"]
+	var cav_dn := Vector3((cav["door_n"] as Vector2).x, 0.0, (cav["door_n"] as Vector2).y)
+	var fair: Vector3 = (layout.get("fair_ground") as Dictionary)["pos"]
+	var lift_s: Dictionary = (layout.get("lifts") as Array)[(layout.get("lifts") as Array).size() - 1]
+	var lsp := Vector3(float(lift_s["x"]), float(lift_s["y0"]), float(lift_s["z"]))
+	var hall: Dictionary = layout.get("assembly_hall")
+	var hall_p := Vector3(float(hall["x"]), 250.0, float(hall["z"]))
+	var garden_w: Array = ((PRPlanRef.plan()["garden"] as Dictionary)["ways"] as Array)[0]["pts"]
+	var gw := Vector3(float(garden_w[0][0]), 306.05, float(garden_w[0][1]))
+	var farm_p := Vector3(-330.0, height_at(-330.0, 780.0), 780.0)
 	poi_list = [
 		{
 			"id": "Overview",
-			"label": "Tsé-Íí'áh Overview — 3-Tier Red Sandstone Mesa, Spires & 6-Terrace Ring",
+			"label": "Tsé-Íí'áh Overview — 3-Tier Red Sandstone Mesa, Spires, Farms & Bands",
 			"kind": "overlook",
-			"eye": Vector3(-520.0, 355.0, 740.0),
-			"target": Vector3(0.0, 255.0, 40.0),
+			"eye": Vector3(-760.0, 460.0, 1050.0),
+			"target": Vector3(0.0, 230.0, 120.0),
 			"walk": false,
 		},
 		{
 			"id": "CrownTajugMarket",
 			"label": "The Crown (+250 m) — Confederacy Tajug Hall & Market Plaza",
 			"kind": "place",
-			"eye": Vector3(-42.0, 266.0, -214.0),
-			"target": Vector3(0.0, 264.0, -268.0),
+			"eye": hall_p + Vector3(-46.0, 22.0, 52.0),
+			"target": hall_p + Vector3(0.0, 12.0, 0.0),
 			"walk": false,
-			"walk_pos": Vector3(0.0, 251.05, -225.0),
+			"walk_pos": hall_p + Vector3(0.0, 1.05, 30.0),
 		},
 		{
 			"id": "GardenMesaAndHeart",
-			"label": "Garden's Mesa (+305 m), Great-Houses & The Heart Spires (+545 m)",
+			"label": "Garden's Mesa (+305 m), Great-Houses & The Heart Spires",
 			"kind": "place",
-			"eye": Vector3(-165.0, 348.0, 168.0),
+			"eye": Vector3(-230.0, 360.0, 230.0),
 			"target": Vector3(0.0, 335.0, 10.0),
 			"walk": false,
-			"walk_pos": Vector3(-28.0, 306.05, 118.0),
+			"walk_pos": gw,
 		},
 		{
 			"id": "DeepRootCavern",
 			"label": "The Deep Root Sanctuary — 12 Standing Stones & Subterranean Hall (+232 m)",
 			"kind": "place",
-			"eye": Vector3(-102.0, 263.0, -116.0),
-			"target": Vector3(-132.0, 247.0, -142.0),
+			"eye": cav_c - cav_u * 17.0 + Vector3(0.0, 6.5, 0.0),
+			"target": cav_c + cav_u * 18.0 + Vector3(0.0, 3.0, 0.0),
 			"walk": false,
-			"walk_pos": Vector3(-128.0, 233.05, -142.0),
+			"walk_pos": cav_c + Vector3(0.0, 1.05, 0.0),
+		},
+		{
+			"id": "DeepRootDoor",
+			"label": "The Deep Root's Door — the Carved Face in the Garden's Mesa",
+			"kind": "place",
+			"eye": cav_door + cav_dn * 34.0 + Vector3(0.0, 9.0, 0.0),
+			"target": cav_door + Vector3(0.0, 6.0, 0.0),
+			"walk": false,
+			"walk_pos": cav_door + cav_dn * 6.0 + Vector3(0.0, 1.05, 0.0),
 		},
 		{
 			"id": "SouthCapstanLift",
 			"label": "Working Cliff Capstan Lift [E] — Roofed Cage, Counterweight Rails & Cables",
 			"kind": "place",
-			"eye": Vector3(28.0, 146.0, 590.0),
-			"target": Vector3(45.0, 142.0, 574.0),
+			"eye": lsp + Vector3(-34.0, 90.0, 40.0),
+			"target": lsp + Vector3(0.0, 80.0, -10.0),
 			"walk": false,
-			"walk_pos": Vector3(46.0, 30.05, 580.0),
+			"walk_pos": lsp + Vector3(6.0, 1.05, 6.0),
 		},
 		{
 			"id": "GreatSouthStair",
 			"label": "The Great South Stair & Fair Ground Caravan Market",
 			"kind": "place",
-			"eye": Vector3(-72.0, 148.0, 625.0),
-			"target": Vector3(0.0, 142.0, 505.0),
+			"eye": fair + Vector3(-140.0, 120.0, 130.0),
+			"target": Vector3(0.0, 150.0, 600.0),
 			"walk": false,
-			"walk_pos": Vector3(0.0, 29.65, 608.0),
+			"walk_pos": fair + Vector3(0.0, 1.05, 0.0),
 		},
 		{
 			"id": "QuetzalEastFinRoosts",
 			"label": "Quetzal East Rim Fins — Flyer Roost Rings & Catenary Rope Bridges",
 			"kind": "place",
-			"eye": Vector3(358.0, 314.0, 88.0),
-			"target": Vector3(298.0, 288.0, -12.0),
+			"eye": Vector3(420.0, 330.0, 70.0),
+			"target": Vector3(310.0, 300.0, -20.0),
 			"walk": false,
-			"walk_pos": Vector3(286.0, 290.0, 0.0),
+			"walk_pos": Vector3(250.0, 251.05, 0.0),
 		},
 		{
 			"id": "FloorFarmTerraces",
-			"label": "Palisaded 6-Terrace Floor Farm Ring & South Spring Spillway",
+			"label": "The Palisaded Farm Ring — Six Terraces of Fields, Orchards & Paddies",
 			"kind": "place",
-			"eye": Vector3(-245.0, 74.0, 915.0),
-			"target": Vector3(-40.0, 28.0, 735.0),
+			"eye": farm_p + Vector3(-120.0, 70.0, 160.0),
+			"target": farm_p,
 			"walk": false,
-			"walk_pos": Vector3(0.0, 29.2, 745.0),
+			"walk_pos": farm_p + Vector3(0.0, 1.05, 0.0),
 		},
 		{
 			"id": "ThreehornClearingHamlet",
@@ -291,10 +322,10 @@ func _register_pois() -> void:
 			"id": "EighteenBandMoot",
 			"label": "18-Band Beast-Rider & Sky-Wing Moot [N / U War-Muster]",
 			"kind": "camp",
-			"eye": Vector3(-52.0, 46.0, 672.0),
-			"target": Vector3(-10.0, 29.5, 622.0),
+			"eye": Vector3(-1150.0, height_at(-1230.0, 200.0) + 40.0, 290.0),
+			"target": Vector3(-1230.0, height_at(-1230.0, 200.0) + 3.0, 200.0),
 			"walk": false,
-			"walk_pos": Vector3(0.0, 29.45, 622.0),
+			"walk_pos": Vector3(-1200.0, height_at(-1200.0, 230.0) + 1.05, 230.0),
 		},
 	]
 
@@ -315,12 +346,12 @@ func _populate_minimap() -> void:
 	var mid_wl: float = layout.river_level(layout.river_len * 0.5)
 	mm.build_relief_from_callable(func(x: float, z: float) -> float: return height_at(x, z), mid_wl, 96, true)
 	for i: int in range(0, layout.river_pts.size() - 2, 2):
-		mm.add_strip(layout.river_pts[i], layout.river_pts[i + 2], 12.0, {"tag": "water", "name": "South Spring Stream", "y": 0.2})
+		mm.add_strip(layout.river_pts[i], layout.river_pts[i + 2], 12.0, {"tag": "water", "name": "West Pasture Brook", "y": 0.2})
 	for tr_g: Dictionary in layout.ground_trails:
 		var pts_g: Array = tr_g["pts"]
 		for k_t: int in range(pts_g.size() - 1):
 			mm.add_strip(pts_g[k_t] as Vector2, pts_g[k_t + 1] as Vector2, 8.0, {"tag": "road", "name": str(tr_g["id"]), "y": 0.5})
-	mm.add_disc(0.0, 0.0, 380.0, {"tag": "site", "name": "Tsé-Íí'áh 3-Tier Mesa Town (3,000 pop)", "y": 6.0})
+	mm.add_disc(0.0, 0.0, 480.0, {"tag": "site", "name": "Tsé-Íí'áh 3-Tier Mesa Town (3,000 pop)", "y": 6.0})
 	mm.add_label(0.0, -40.0, "Tsé-Íí'áh (3,000)")
 	for hm: Dictionary in layout.hamlets:
 		var hp: Vector3 = hm["pos"]

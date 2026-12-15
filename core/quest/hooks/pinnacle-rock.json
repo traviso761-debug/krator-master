@@ -1,0 +1,209 @@
+[
+  {
+    "id": "q-pinnacle-rock-lift-rope",
+    "site": "pinnacle-rock",
+    "title": "A New Rope for the Beast Lift",
+    "kind": "deliver",
+    "giver": {"role": "stage master", "at": {"lot": "town.43"}},
+    "premise": "The beast lift's haul rope has frayed where it runs over the capstan, and the stage master will not send a carrier-beast down the gorge face on it. The ropewalk has a new coil laid up; it has to be carried across the top to the lift before the next train comes up from the gorge.",
+    "steps": [
+      {"do": "take the coil of cordage from the ropewalk", "at": {"lot": "town.58"}},
+      {"do": "carry it to the beast lift's capstan", "at": {"lift": "lift-north"}},
+      {"do": "tell the stage master the rope is rove", "at": {"lot": "town.43"}}
+    ],
+    "needs": ["carry: 60 kg of cordage (a cart or two trips)"],
+    "rewards": {"money_talent": 6, "standing": {"pinnacle-rock": 3}},
+    "refs": ["settlements/pinnacle-rock/PLAN.md", "godot/krator/CARGO.md"],
+    "tags": ["the-top", "beast-lift", "logistics", "cordage"]
+  },
+  {
+    "id": "q-pinnacle-rock-fallen-fledgling",
+    "site": "pinnacle-rock",
+    "title": "The Fledgling in the Gorge",
+    "kind": "rescue",
+    "giver": {"role": "roost keeper", "at": {"deck": "deck-fin-n0"}},
+    "premise": "A wingclaw fledgling tried its wings too early off the north fin's stall deck and came down in the dry gorge below. It is alive and calling, and the Wing's riders will not fly a grown beast into the gorge's downdraught after it. Someone has to ride the beast lift down, find it among the rocks and bring it back up.",
+    "steps": [
+      {"do": "ride the beast lift down the gorge face", "at": {"lift": "lift-north", "end": "foot"}},
+      {"do": "find the fledgling and calm it", "at": {"lift": "lift-north", "end": "foot"}},
+      {"do": "bring it back to its stall", "at": {"deck": "deck-fin-n0"}}
+    ],
+    "needs": ["skill: animal handling 2", "time: day"],
+    "rewards": {"money_talent": 4, "standing": {"wing:wingclaw": 10}, "item": "wingclaw_moult_feather"},
+    "refs": ["settlements/pinnacle-rock/PLAN.md", "LORE.md"],
+    "tags": ["roost", "wingclaw", "gorge", "beast-lift"]
+  },
+  {
+    "id": "q-pinnacle-rock-deep-root-lamps",
+    "site": "pinnacle-rock",
+    "title": "Lamps for the Deep Root",
+    "kind": "rite",
+    "giver": {"role": "root keeper", "at": {"cavern": "hall"}},
+    "premise": "The five lamp niches in the Deep Root's hall must burn through the night of the new moon, and the cavern's store of glow fungus has run low. The root keeper asks for fresh fungus from the town's fungus house and lamp oil to carry down the passage of the tribes.",
+    "steps": [
+      {"do": "buy glow fungus at the fungus house", "at": {"lot": "town.60"}},
+      {"do": "carry it with lamp oil to the cavern door in the Garden's mesa", "at": {"cavern": "door"}},
+      {"do": "fill and light the five niches before the night watch", "at": {"cavern": "hall"}}
+    ],
+    "needs": ["time: new moon, night", "standing: pinnacle-rock 0 or more"],
+    "rewards": {"standing": {"pinnacle-rock": 6, "shrine:deep-root": 10}},
+    "refs": ["settlements/pinnacle-rock/PLAN.md", "LORE.md"],
+    "tags": ["deep-root", "cavern", "shrine", "garden"]
+  },
+  {
+    "id": "q-pinnacle-rock-winged-ones-dawn",
+    "site": "pinnacle-rock",
+    "title": "Dawn for the Winged Ones",
+    "kind": "rite",
+    "giver": {"role": "shrine keeper", "at": {"lot": "town.34"}},
+    "premise": "At the turn of the dry season the shrine of the Winged Ones greets the first flyer of the dawn from the highest lookout. The keeper is too old for the climb and asks a stranger to carry the shrine's smoke bundle up the north-east fin and burn it as the first wing passes.",
+    "steps": [
+      {"do": "take the smoke bundle from the balanced rock's niche", "at": {"body": "shrine-rock"}},
+      {"do": "climb the north-east lookout before first light", "at": {"deck": "deck-fin-ne-look"}},
+      {"do": "burn it as the first flyer passes, then return", "at": {"lot": "town.34"}}
+    ],
+    "needs": ["time: dawn", "season: the dry season's turn", "skill: climbing 1"],
+    "rewards": {"standing": {"pinnacle-rock": 4, "shrine:winged-ones": 10}},
+    "refs": ["settlements/pinnacle-rock/PLAN.md", "LORE.md"],
+    "tags": ["shrine", "winged-ones", "lookout", "the-top"]
+  },
+  {
+    "id": "q-pinnacle-rock-painted-trails",
+    "site": "pinnacle-rock",
+    "title": "Smoke on the Raiders' Trails",
+    "kind": "investigate",
+    "giver": {"role": "watch captain", "at": {"lot": "town.44"}},
+    "premise": "The watch over the gorge saw smoke where the raiders' trails come down off the Inner Wall, three nights running. The captain wants to know whether the Painted Men are camped there or only passing, before the signal mast calls the Wings out for nothing.",
+    "steps": [
+      {"do": "watch the trails from the north-east lookout through a night", "at": {"deck": "deck-fin-ne-look"}},
+      {"do": "compare what you saw with the signal mast's log", "at": {"lot": "town.45"}},
+      {"do": "report to the watch captain", "at": {"lot": "town.44"}}
+    ],
+    "needs": ["skill: scouting 2", "time: night"],
+    "rewards": {"money_talent": 8, "standing": {"pinnacle-rock": 5}},
+    "refs": ["LORE.md", "core/region/BANDITS-PIRATES-BOUNTIES-SCOPE.md"],
+    "tags": ["watch", "painted-men", "lookout", "raiders"]
+  },
+  {
+    "id": "q-pinnacle-rock-pen-raider",
+    "site": "pinnacle-rock",
+    "title": "Something in the Beetle Pens",
+    "kind": "hunt",
+    "giver": {"role": "herdmaster", "at": {"camp": "staiytii0y:threehorn:lower"}},
+    "premise": "A giant centipede has been coming out of the forest at night and taking young from the farms' beetle pens on the west terraces. The threehorn band's herdmaster fears its calves are next and offers meat and coin to whoever kills it.",
+    "steps": [
+      {"do": "ask the farmer what was taken and when", "at": {"farm": "farmhouse.9"}},
+      {"do": "wait for it by the pens and kill it", "at": {"farm": "farmhouse.10"}},
+      {"do": "bring its head to the herdmaster", "at": {"camp": "staiytii0y:threehorn:lower"}}
+    ],
+    "needs": ["time: night", "skill: spear 2"],
+    "rewards": {"money_talent": 12, "goods": {"roasted_meat": 10}, "standing": {"tribe:threehorn": 8}},
+    "refs": ["settlements/pinnacle-rock/PLAN.md", "LORE.md"],
+    "tags": ["floor", "farms", "threehorn", "beast"]
+  },
+  {
+    "id": "q-pinnacle-rock-longcrawler-train",
+    "site": "pinnacle-rock",
+    "title": "Guarding the Longcrawler Train",
+    "kind": "escort",
+    "giver": {"role": "train master", "at": {"camp": "staiytii0y:longcrawler:lower"}},
+    "premise": "The longcrawler band's freight train is bringing bales of spider silk round the floor to the capstan lift, and the train master has heard of raptor raiders working the forest road. The train needs an escort along the palisade to the foot of the south nose and up to the caravan market.",
+    "steps": [
+      {"do": "join the train at its camp", "at": {"camp": "staiytii0y:longcrawler:lower"}},
+      {"do": "guard it to the capstan lift's foot", "at": {"lift": "lift-south", "end": "foot"}},
+      {"do": "see the bales hoisted and sold at the caravan market", "at": {"lot": "town.22"}}
+    ],
+    "needs": ["standing: tribe:longcrawler 0 or more"],
+    "rewards": {"money_talent": 15, "standing": {"tribe:longcrawler": 8}},
+    "refs": ["LORE.md", "core/region/MERCENARIES-SCOPE.md", "godot/krator/CARGO.md"],
+    "tags": ["floor", "longcrawler", "caravan", "capstan-lift"]
+  },
+  {
+    "id": "q-pinnacle-rock-stolen-tack",
+    "site": "pinnacle-rock",
+    "title": "The Tack Thief",
+    "kind": "bounty",
+    "giver": {"role": "toll keeper", "at": {"lot": "town.41"}},
+    "premise": "A groom stole a wingclaw saddle and its harness from the Wing's tack store and went down the Stair before the alarm. The toll house has posted a town warrant on him; the raptor band on the floor is said to be hiding him for a share of the leather.",
+    "steps": [
+      {"do": "read the warrant at the toll house", "at": {"lot": "town.41"}},
+      {"do": "follow him down the Stair to the foot of the south nose", "at": {"lift": "lift-south", "end": "foot"}},
+      {"do": "find him in the raptor band's camp, by word or by force", "at": {"camp": "staiytii0y:raptor:lower"}},
+      {"do": "bring him and the tack back to the Wing's store", "at": {"lot": "town.36"}}
+    ],
+    "needs": ["skill: persuasion 2 or spear 2"],
+    "rewards": {"money_talent": 40, "standing": {"wing:wingclaw": 6, "tribe:raptor": -3}},
+    "refs": ["core/region/BANDITS-PIRATES-BOUNTIES-SCOPE.md"],
+    "tags": ["warrant", "the-stair", "wingclaw", "raptor", "tier-1"]
+  },
+  {
+    "id": "q-pinnacle-rock-heart-climb",
+    "site": "pinnacle-rock",
+    "title": "The Rain Pools of the Heart",
+    "kind": "explore",
+    "giver": {"role": "clan elder", "at": {"house": "bld_00818"}},
+    "premise": "No way has been cut up the Heart, the weathered third mesa at the Garden's middle, and the elders say its rain pools never dry. An elder of a Garden clan wants someone to climb its rough shoulder of ledges and bring back word, and a gourd of the water, from the top.",
+    "steps": [
+      {"do": "climb the Heart's shoulder to its top", "at": {"body": "heart-mesa"}},
+      {"do": "find the rain pools under the tallest pinnacle", "at": {"body": "garden-12"}},
+      {"do": "bring the water to the elder", "at": {"house": "bld_00818"}}
+    ],
+    "needs": ["skill: climbing 3", "time: day"],
+    "rewards": {"money_talent": 10, "standing": {"pinnacle-rock": 4}, "item": "heart_rainwater_gourd"},
+    "refs": ["settlements/pinnacle-rock/PLAN.md"],
+    "tags": ["garden", "heart", "climb"]
+  },
+  {
+    "id": "q-pinnacle-rock-garden-decks",
+    "site": "pinnacle-rock",
+    "title": "Whose Roost Is the Garden's?",
+    "kind": "diplomacy",
+    "giver": {"role": "speaker of the assembly", "at": {"lot": "town.0"}},
+    "premise": "The quetzal and nightwing Wings both claim the new upper stalls on a Garden pinnacle, the quetzal by rank and the nightwing because they fly when the quetzal sleep. The speaker wants a go-between to hear both barracks and bring a sharing of the stalls the assembly can accept.",
+    "steps": [
+      {"do": "hear the quetzal Wing at their barracks", "at": {"lot": "town.37"}},
+      {"do": "hear the nightwing Wing at theirs", "at": {"lot": "town.39"}},
+      {"do": "walk the disputed stalls with both", "at": {"deck": "deck-garden-4"}},
+      {"do": "put the sharing to the speaker", "at": {"lot": "town.0"}}
+    ],
+    "needs": ["skill: persuasion 2"],
+    "rewards": {"money_talent": 5, "standing": {"wing:quetzal": 5, "wing:nightwing": 5, "pinnacle-rock": 5}},
+    "refs": ["settlements/pinnacle-rock/PLAN.md", "LORE.md"],
+    "tags": ["the-crown", "garden", "roost", "quetzal", "nightwing"]
+  },
+  {
+    "id": "q-pinnacle-rock-quetzal-harness",
+    "site": "pinnacle-rock",
+    "title": "A Harness for a Quetzal",
+    "kind": "craft",
+    "giver": {"role": "tack master", "at": {"lot": "town.38"}},
+    "premise": "A quetzal on the east fins has outgrown its harness, and the Wing's saddler is laid up. The tack master will pay for a new one made from the store's tack leather and cordage, fitted on the beast at its stall.",
+    "steps": [
+      {"do": "draw leather tack and cordage from the store", "at": {"lot": "town.38"}},
+      {"do": "make the harness at the tannery's bench", "at": {"lot": "town.59"}},
+      {"do": "fit it on the quetzal at its stall", "at": {"deck": "deck-fin-e1"}}
+    ],
+    "needs": ["skill: leatherwork 2"],
+    "rewards": {"money_talent": 9, "standing": {"wing:quetzal": 6}},
+    "refs": ["settlements/pinnacle-rock/PLAN.md"],
+    "tags": ["roost", "quetzal", "tack", "leather_tack", "cordage"]
+  },
+  {
+    "id": "q-pinnacle-rock-grain-before-rains",
+    "site": "pinnacle-rock",
+    "title": "Grain Before the Rains",
+    "kind": "fetch",
+    "giver": {"role": "granary keeper", "at": {"lot": "town.54"}},
+    "premise": "The rains are coming early and the fonio from the south terraces is threshed but still in the farmhouses. The granary keeper needs it up the capstan lift and under roof before the paths turn to mud.",
+    "steps": [
+      {"do": "load the threshed grain at the farmhouse", "at": {"farm": "farmhouse.3"}},
+      {"do": "haul it to the capstan lift's foot and send it up", "at": {"lift": "lift-south", "end": "foot"}},
+      {"do": "take it from the capstan to the granary", "at": {"lift": "lift-south"}},
+      {"do": "see it stored", "at": {"lot": "town.54"}}
+    ],
+    "needs": ["carry: 200 kg of grain (a cart)", "season: the end of the dry season"],
+    "rewards": {"money_talent": 7, "goods": {"grain": 20}, "standing": {"pinnacle-rock": 3}},
+    "refs": ["settlements/pinnacle-rock/PLAN.md", "godot/krator/CARGO.md"],
+    "tags": ["farms", "floor", "capstan-lift", "grain", "logistics"]
+  }
+]

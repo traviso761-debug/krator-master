@@ -1,18 +1,17 @@
 extends "res://girder/gi_arch_builder.gd"
-## Builds the 3-Tier Red-Sandstone Mesa Architecture & Cliff Infrastructure of Godot-Native
-## Pinnacle Rock (`Tsé-Íí'áh` — `3,000` town residents):
-##   1. Monumental 3-Tier Cross-Bedded Red Sandstone Mesa (`+250 m` Main Mesa w/ 7 Buttress Spurs &
-##      stepped shoulder, `+305 m` Garden's Mesa w/ 16 Garden Pinnacles, `+415 m` Heart Mesa w/ 3 central
-##      spires to `+545 m`), 10 Rim Fins, Balanced Shrine Rock, and strewn sandstone talus boulders.
-##   2. Subterranean **Deep Root Sanctuary Cavern** (`y = 232 m`) beneath a `r = 5.2 m` skylight &
-##      ring of 12 standing stones, with walkable spiral descent, 12 tribe niches & hanging fig roots.
-##   3. Cantilevered Wing Fin & Garden Spire Roost Rings (`42+` flyer stalls + keeper shelters),
-##      `4` Catenary Fin-to-Fin Rope Bridges, the **Great South Stair**, and **`4` Working `AnimatableBody3D`
-##      Cliff/Garden Capstan Elevators (`[E]`)** with shingled `CageRoofCanopy` roofs, braced 2-rail
-##      counterweight guide tracks, top & bottom iron guide shoes clasping the rails, pulley sheaves & live cables!
-##   4. Crown Round Tajug Assembly Hall, `34` Striped Market Stalls, `49` `beast-riders.glb` Mesa & Garden
-##      Civic/Wing/Great-House buildings, `10` Rock-Cut Storerooms, `50` Double-Fronted Mesa Dwellings w/
-##      warm (`~2600 K`) occupancy windows, and the 6-Terrace Palisaded Floor Farm Ring (`4` Gatehouses + `12` Farmhouses).
+## Builds Pinnacle Rock (`Tsé-Íí'áh`) on the station's own plan (`settlements/pinnacle-rock`, exported by its
+## `tools/export_plan.py` to `res://data/pinnacle_rock/plan.json`, read by `pr_plan.gd`):
+##   1. The rock as KSTACKS laid it: the mesa, the Garden's mesa and the Heart drawn to their plan rims (the caps as rings
+##      out to the rim), the seven spurs, ten fins, sixteen Garden pinnacles and the shrine rock at their plan beds.
+##   2. The Deep Root Sanctuary under the precinct the plan keeps clear (a Godot-native walkable hall, no plan id yet).
+##   3. The roosts (PRR.plan): 31 decks between their own inner and outer edges on struts, 173 stalls, the climbs, the
+##      keepers' shelters, 4 rope bridges, the 2 lifts (working `AnimatableBody3D` cages, booms to the capstans), the
+##      Stair's treads down the south nose and the Garden's three ascents.
+##   4. Every kit building the plan lays, from its own pack (824: the town's 522 lots, the Garden's houses and rock-cut
+##      stores, 12 farmhouses, the palisade's gates and posts, the 18 bands' tents and pens), with the round Tajug hall
+##      at the hall's lot; the 625 field cells on the drawn ground and the palisade's runs.
+
+const PRPlan := preload("res://pinnacle_rock/pr_plan.gd")
 
 
 func build_all(
@@ -113,6 +112,15 @@ func _build_three_tier_mesa_fins_spires_and_cavern(
 	var cav: Dictionary = layout.get("deep_root_cavern")
 	var cav_c: Vector3 = cav["center"]
 	var sky_r: float = float(cav["skylight_r"])
+	# the main top is open where the Deep Root passes up through it: over the light well (a collar of slickrock round
+	# it) and, hidden under the Garden's mesa, where the passage turns down round its newel through the top's level
+	var well_c: Vector2 = cav["well_c"]
+	var cap_holes: Array = [[well_c, 12.0], [cav["spiral_c"] as Vector2, float(cav["spiral_r"]) + 3.6]]
+	var in_hole := func(x: float, z: float) -> bool:
+		for h_v: Variant in cap_holes:
+			if Vector2(x, z).distance_to((h_v as Array)[0] as Vector2) < float((h_v as Array)[1]):
+				return true
+		return false
 
 	# A. Tier 1 — Main Mesa (`y = 20..250 m`, `rx = 330, rz = 465`, `144` segs):
 	#    7 differentially weathered sandstone cliff & 40°-stepped rim-shoulder beds (`KSTACKS` `shoulder: {h: 28, back: 24}`),
@@ -128,69 +136,94 @@ func _build_three_tier_mesa_fins_spires_and_cavern(
 		[224.0, 238.0, 1.010, 1.006, 0.984, 0.012, 0.010, 7.9],
 		[238.0, 250.0, 1.003, 1.000, 0.988, 0.008, 0.000, 9.2],
 	]
+	# the outline is the station's own (KSTACKS' rim, PRPlan): the tier is drawn at unit half-axes with the rim's radius as
+	# its lobe, so the plateau's edge is the plan's to the centimetre and the town's rim band stands where the plan put it
+	var mesa_b: Dictionary = PRPlan.body("mesa")
+	var mesa_c: Vector2 = PRPlan.top_centre(mesa_b)
 	_emit_sculpted_mesa_tier(
 		cliff_st, cap_st, col_sb,
-		0.0, 0.0, 330.0, 465.0, mesa_beds, 144, 26,
-		func(a: float) -> float: return 1.0 + 0.065 * cos(3.0 * a - 0.5) + 0.045 * sin(5.0 * a + 1.1),
+		mesa_c.x, mesa_c.y, 1.0, 1.0, mesa_beds, 240, 26,
+		func(a: float) -> float: return PRPlan.rim_r(mesa_b, a),
 		false
 	)
 
-	# Main Mesa Top Cap Grid (`28 × 36` cells with clean cutout over the Deep Root Cavern Skylight at `cav_c.x, cav_c.z`!)
+	# THE TOP'S CAP, out to the plan's rim exactly: the outline is a radius per angle from the top's centre (KSTACKS' rim), so
+	# the cap is drawn as rings from the centre to the rim (no square cells stopping short of a curved edge), open over the
+	# Deep Root's light-well; its floor is boxes filling the outline row by row
 	cap_st.set_color(Color.WHITE)
-	var gx_n: int = 28
-	var gz_n: int = 36
-	for ix: int in range(gx_n):
-		var x0: float = lerpf(-375.0, 375.0, float(ix) / float(gx_n))
-		var x1: float = lerpf(-375.0, 375.0, float(ix + 1) / float(gx_n))
-		for iz: int in range(gz_n):
-			var z0: float = lerpf(-525.0, 525.0, float(iz) / float(gz_n))
-			var z1: float = lerpf(-525.0, 525.0, float(iz + 1) / float(gz_n))
-			var xm: float = 0.5 * (x0 + x1)
-			var zm: float = 0.5 * (z0 + z1)
-			if float(layout.call("mesa_norm_r", xm, zm)) > 1.005:
+	var n_ang: int = 240
+	var n_ring: int = 40
+	var cap_pts: Array = []
+	for k_r: int in range(n_ring + 1):
+		var f_r: float = float(k_r) / float(n_ring)
+		var row_r: Array = []
+		for i_a: int in range(n_ang):
+			var a_c: float = float(i_a) / float(n_ang) * TAU
+			var r_c: float = PRPlan.rim_r(mesa_b, a_c) * f_r
+			row_r.append(Vector3(mesa_c.x + cos(a_c) * r_c, y_top, mesa_c.y + sin(a_c) * r_c))
+		cap_pts.append(row_r)
+	for k_r2: int in range(n_ring):
+		for i_a2: int in range(n_ang):
+			var j_a: int = (i_a2 + 1) % n_ang
+			var q00: Vector3 = cap_pts[k_r2][i_a2]
+			var q10: Vector3 = cap_pts[k_r2][j_a]
+			var q11: Vector3 = cap_pts[k_r2 + 1][j_a]
+			var q01: Vector3 = cap_pts[k_r2 + 1][i_a2]
+			var qm: Vector3 = (q00 + q10 + q11 + q01) * 0.25
+			if in_hole.call(qm.x, qm.z):
 				continue
-			# Leave open skylight aperture above Deep Root Cavern (`cav_c.x, cav_c.z`) — sealed cleanly by `r_out_s = 34 m` collar!
-			if Vector2(xm - cav_c.x, zm - cav_c.z).length() < 18.0:
-				continue
-			var p00 := Vector3(x0, y_top, z0)
-			var p10 := Vector3(x1, y_top, z0)
-			var p11 := Vector3(x1, y_top, z1)
-			var p01 := Vector3(x0, y_top, z1)
-			_emit_rock_quad_ao(cap_st, p00, Vector3.UP, Vector2(x0 * 0.1, z0 * 0.1), 1.0, p01, Vector3.UP, Vector2(x0 * 0.1, z1 * 0.1), 1.0, p11, Vector3.UP, Vector2(x1 * 0.1, z1 * 0.1), 1.0, p10, Vector3.UP, Vector2(x1 * 0.1, z0 * 0.1), 1.0)
-			MRTerrain._add_oriented_box_collider(col_sb, Vector3(xm, y_top - 0.45, zm), Vector3.RIGHT, Vector3.BACK, (x1 - x0) + 0.15, 0.90, (z1 - z0) + 0.15)
+			# same turning as the cells it replaces (p00, p01, p11, p10: their first edges cross to +y)
+			_emit_rock_quad_ao(cap_st, q00, Vector3.UP, Vector2(q00.x * 0.1, q00.z * 0.1), 1.0, q10, Vector3.UP, Vector2(q10.x * 0.1, q10.z * 0.1), 1.0, q11, Vector3.UP, Vector2(q11.x * 0.1, q11.z * 0.1), 1.0, q01, Vector3.UP, Vector2(q01.x * 0.1, q01.z * 0.1), 1.0)
+	var cell_c: float = 4.0
+	for iz_c: int in range(int(-620.0 / cell_c), int(620.0 / cell_c)):
+		var zc: float = (float(iz_c) + 0.5) * cell_c
+		var run0: float = NAN
+		for ix_c: int in range(int(-440.0 / cell_c), int(440.0 / cell_c) + 1):
+			var xc: float = (float(ix_c) + 0.5) * cell_c
+			var inside: bool = ix_c < int(440.0 / cell_c) and float(layout.call("mesa_norm_r", xc, zc)) < 0.99 and not in_hole.call(xc, zc)
+			if inside and is_nan(run0):
+				run0 = xc - 0.5 * cell_c
+			elif not inside and not is_nan(run0):
+				var x_b: float = xc - 0.5 * cell_c
+				MRTerrain._add_oriented_box_collider(col_sb, Vector3(0.5 * (run0 + x_b), y_top - 0.45, zc), Vector3.RIGHT, Vector3.BACK, x_b - run0, 0.90, cell_c + 0.05)
+				run0 = NAN
 
-	# Collar ring around the Deep Root Skylight (`r = sky_r .. 34.0 m`) so zero grid seams show around the 12 Standing Stones!
+	# the collar round the light well (sky_r .. 22 m: past every cap quad the well's opening skips) and its curb; the ring of twelve standing stones as the station set them
 	var n_sky_seg: int = 24
 	for si_s: int in range(n_sky_seg):
 		var as0: float = float(si_s) / float(n_sky_seg) * TAU
 		var as1: float = float(si_s + 1) / float(n_sky_seg) * TAU
 		var r_in_s: float = sky_r
-		var r_out_s: float = 34.0
-		var s00 := Vector3(cav_c.x + cos(as0) * r_in_s, y_top + 0.02, cav_c.z + sin(as0) * r_in_s)
-		var s10 := Vector3(cav_c.x + cos(as1) * r_in_s, y_top + 0.02, cav_c.z + sin(as1) * r_in_s)
-		var s11 := Vector3(cav_c.x + cos(as1) * r_out_s, y_top + 0.02, cav_c.z + sin(as1) * r_out_s)
-		var s01 := Vector3(cav_c.x + cos(as0) * r_out_s, y_top + 0.02, cav_c.z + sin(as0) * r_out_s)
+		var r_out_s: float = 22.0
+		var s00 := Vector3(well_c.x + cos(as0) * r_in_s, y_top + 0.02, well_c.y + sin(as0) * r_in_s)
+		var s10 := Vector3(well_c.x + cos(as1) * r_in_s, y_top + 0.02, well_c.y + sin(as1) * r_in_s)
+		var s11 := Vector3(well_c.x + cos(as1) * r_out_s, y_top + 0.02, well_c.y + sin(as1) * r_out_s)
+		var s01 := Vector3(well_c.x + cos(as0) * r_out_s, y_top + 0.02, well_c.y + sin(as0) * r_out_s)
 		_emit_rock_quad_ao(cap_st, s00, Vector3.UP, Vector2(0, 0), 0.85, s10, Vector3.UP, Vector2(1, 0), 0.85, s11, Vector3.UP, Vector2(1, 1), 1.0, s01, Vector3.UP, Vector2(0, 1), 1.0)
-		var smid_s: Vector3 = (s00 + s10 + s11 + s01) * 0.25
 		var srad_d := Vector3(cos(0.5 * (as0 + as1)), 0.0, sin(0.5 * (as0 + as1)))
 		var stan_d := Vector3(-srad_d.z, 0.0, srad_d.x)
+		var smid_s: Vector3 = (s00 + s10 + s11 + s01) * 0.25
 		MRTerrain._add_oriented_box_collider(col_sb, smid_s - Vector3(0.0, 0.35, 0.0), srad_d, stan_d, r_out_s - r_in_s, 0.72, s01.distance_to(s11) + 0.4)
-		# Low safety curb & 12 Standing Stones (`si_s % 2 == 0`) around the Deep Root Light-Well!
 		MRTerrain._add_oriented_box_mesh(mono_st, (s00 + s10) * 0.5 + Vector3(0.0, 0.38, 0.0), stan_d, srad_d, s00.distance_to(s10) + 0.1, 0.76, 0.45)
-		if si_s % 2 == 0:
-			var st_p := Vector3(cav_c.x + cos(as0) * 14.5, y_top, cav_c.z + sin(as0) * 14.5)
-			MRTerrain._add_oriented_box_mesh(mono_st, st_p + Vector3(0.0, 2.35, 0.0), Vector3.UP, stan_d, 4.7, 1.15, 0.75)
-			MRTerrain._add_oriented_box_collider(col_sb, st_p + Vector3(0.0, 2.35, 0.0), Vector3.UP, stan_d, 4.7, 1.15, 0.75)
+		MRTerrain._add_oriented_box_collider(col_sb, (s00 + s10) * 0.5 + Vector3(0.0, 0.38, 0.0), stan_d, srad_d, s00.distance_to(s10) + 0.1, 0.76, 0.45)
+	for stn_v: Variant in (cav["stones"] as Array):
+		var stn: Dictionary = stn_v
+		var ry_n: float = float(stn.get("ry", 0.0))
+		var ax_n := Vector3(cos(ry_n), 0.0, -sin(ry_n))
+		var st_p := Vector3(float(stn["x"]), y_top, float(stn["z"]))
+		var h_n: float = float(stn.get("h", 4.0))
+		MRTerrain._add_oriented_box_mesh(mono_st, st_p + Vector3(0.0, h_n * 0.5 - 0.3, 0.0), Vector3.UP, ax_n, h_n + 0.6, float(stn.get("w", 1.2)), float(stn.get("d", 0.7)))
+		MRTerrain._add_oriented_box_collider(col_sb, st_p + Vector3(0.0, h_n * 0.5 - 0.3, 0.0), Vector3.UP, ax_n, h_n + 0.6, float(stn.get("w", 1.2)), float(stn.get("d", 0.7)))
 
 	# 7 Stepped Sandstone Wall Buttress Spurs (`mesa_spurs` — fluted multi-bed cliff buttes, zero cones!)
 	var spur_idx: int = 0
 	for sp_v: Variant in layout.get("mesa_spurs"):
 		var sp_d: Dictionary = sp_v
-		var sr_b: float = float(sp_d["r"])
+		var sp_y0: float = float(layout.call("raw_terrain_h", float(sp_d["x"]), float(sp_d["z"]), false)) - 6.0
 		_emit_sculpted_sandstone_stack(
 			cliff_st, cap_st, col_sb,
-			float(sp_d["x"]), float(sp_d["z"]), 20.0, float(sp_d["h"]),
-			sr_b * 1.15, sr_b * 0.85, float(sp_d["ang"]) + PI * 0.5,
+			float(sp_d["x"]), float(sp_d["z"]), sp_y0, float(sp_d["h"]) - sp_y0,
+			float(sp_d["rx"]), float(sp_d["rz"]), float(sp_d["ry"]),
 			2.1, "butte", 2500 + spur_idx, 36
 		)
 		spur_idx += 1
@@ -204,11 +237,17 @@ func _build_three_tier_mesa_fins_spires_and_cavern(
 		[288.0, 297.5, 1.012, 1.006, 0.962, 0.022, 0.028, 18.4],
 		[297.5, 305.0, 1.003, 1.000, 0.972, 0.016, 0.000, 21.1],
 	]
+	var gm_b: Dictionary = PRPlan.body("garden-mesa")
+	var gm_c: Vector2 = PRPlan.top_centre(gm_b)
+	var door_p: Vector3 = cav["portal_pos"]
+	var door_n: Vector2 = cav["door_n"]
 	_emit_sculpted_mesa_tier(
 		cliff_st, cap_st, col_sb,
-		0.0, 10.0, 156.0, 174.0, garden_beds, 96, 18,
-		func(a: float) -> float: return 1.0 + 0.05 * cos(4.0 * a + 0.4),
-		true
+		gm_c.x, gm_c.y, 1.0, 1.0, garden_beds, 160, 18,
+		func(a: float) -> float: return PRPlan.rim_r(gm_b, a),
+		true,
+		# the Deep Root's door is cut through this wall (the carved face stands round it)
+		{"p": Vector2(door_p.x, door_p.z), "n": door_n, "hw": 6.8, "y1": door_p.y + 8.0}
 	)
 
 	var heart_beds: Array = [
@@ -219,10 +258,12 @@ func _build_three_tier_mesa_fins_spires_and_cavern(
 		[381.0, 398.0, 1.010, 1.006, 0.952, 0.024, 0.042, 41.5],
 		[398.0, 415.0, 1.003, 1.000, 0.965, 0.018, 0.000, 44.2],
 	]
+	var hm_b: Dictionary = PRPlan.body("heart-mesa")
+	var hm_c: Vector2 = PRPlan.top_centre(hm_b)
 	_emit_sculpted_mesa_tier(
 		cliff_st, cap_st, col_sb,
-		-4.0, 10.0, 62.0, 68.0, heart_beds, 72, 14,
-		func(a: float) -> float: return 1.0 + 0.07 * sin(3.0 * a - 0.8),
+		hm_c.x, hm_c.y, 1.0, 1.0, heart_beds, 96, 14,
+		func(a: float) -> float: return PRPlan.rim_r(hm_b, a),
 		true
 	)
 
@@ -237,10 +278,9 @@ func _build_three_tier_mesa_fins_spires_and_cavern(
 		var flen: float = float(fn["L"])
 		var fw: float = float(fn["w"])
 		var fh: float = float(fn["H"])
-		var fout: Vector2 = fn["out"]
-		var fin_yaw: float = atan2(fout.y, fout.x)
-		var rx_f: float = maxf(8.5, flen * 0.54)
-		var rz_f: float = maxf(6.4, fw * 0.58)
+		var fin_yaw: float = float(fn["ry"])
+		var rx_f: float = float(fn["rx"])
+		var rz_f: float = maxf(5.5, float(fn["rz"]))
 		_emit_sculpted_sandstone_stack(
 			cliff_st, cap_st, col_sb,
 			fx, fz, 248.8, fh + 1.2,
@@ -256,7 +296,7 @@ func _build_three_tier_mesa_fins_spires_and_cavern(
 		_emit_sculpted_sandstone_stack(
 			cliff_st, cap_st, col_sb,
 			srx, srz, 248.8, float(srk["H"]) + 1.2,
-			float(srk["r"]) * 1.06, float(srk["r"]) * 0.94, 0.35,
+			float(srk["rx"]), float(srk["rz"]), float(srk["ry"]),
 			2.0, "balanced", 2400, 36
 		)
 		_append_stack_foot_talus(stack_talus_xfs, srx, 250.0, srz, 10.0, 9.5, 0.35, 2400, 6)
@@ -270,18 +310,11 @@ func _build_three_tier_mesa_fins_spires_and_cavern(
 		var gh_s: float = float(gsp["H"])
 		var gr_s: float = float(gsp["r"])
 		var has_ring_s: bool = bool(gsp["has_roost_ring"])
-		var skind: String = "spire"
-		var rx_g: float = gr_s * 1.08
-		var rz_g: float = gr_s * 0.94
-		var sq_g: float = 2.05
-		if not has_ring_s and g_idx in [8, 10]:
-			skind = "balanced"
-		elif not has_ring_s and g_idx == 11:
-			skind = "fin"
-			rx_g = gr_s * 1.48
-			rz_g = gr_s * 0.68
-			sq_g = 2.35
-		var gyaw: float = atan2(gz_s - 10.0, gx_s) + 0.35
+		var skind: String = str(gsp["kind"])
+		var rx_g: float = float(gsp["rx"])
+		var rz_g: float = float(gsp["rz"])
+		var sq_g: float = 2.35 if skind == "fin" else 2.05
+		var gyaw: float = float(gsp["ry"])
 		_emit_sculpted_sandstone_stack(
 			cliff_st, cap_st, col_sb,
 			gx_s, gz_s, gy0 - 1.2, gh_s + 1.2,
@@ -289,65 +322,31 @@ func _build_three_tier_mesa_fins_spires_and_cavern(
 			sq_g, skind, 2300 + g_idx, 38
 		)
 		_append_stack_foot_talus(stack_talus_xfs, gx_s, gy0, gz_s, rx_g, rz_g, gyaw, 2300 + g_idx, 8)
-		if has_ring_s:
-			# Cantilevered upper Garden Spire roost ring fitted cleanly to the sculpted spire girth!
-			_emit_spire_roost_collar(cap_st, col_sb, gx_s, gz_s, float(gsp["ring_y"]), gr_s * 0.64, gr_s * 0.64 + 8.0)
 		g_idx += 1
 
-	# D. Walkable Subterranean Deep Root Sanctuary Cavern (`y = 232 m`, vaulted hall + ramp from `(-156, 250, -168)` + Stack Fig & Hanging Roots!)
-	var chx: float = float(cav["hall_rx"])
-	var chz: float = float(cav["hall_rz"])
-	var chh: float = float(cav["hall_h"])
-	MRTerrain._add_oriented_box_mesh(cavern_st, cav_c - Vector3(0.0, 0.35, 0.0), Vector3.RIGHT, Vector3.BACK, chx * 2.1, 0.70, chz * 2.1)
-	MRTerrain._add_oriented_box_collider(col_sb, cav_c - Vector3(0.0, 0.35, 0.0), Vector3.RIGHT, Vector3.BACK, chx * 2.1, 0.70, chz * 2.1)
-	for side_c: Array in [[0.0, -1.0], [0.0, 1.0], [-1.0, 0.0]]:
-		var scx: float = float(side_c[0]); var scz: float = float(side_c[1])
-		var wp_c := cav_c + Vector3(scx * chx, chh * 0.5, scz * chz)
-		var tang_c := Vector3(1.0, 0.0, 0.0) if absf(scz) > 0.5 else Vector3(0.0, 0.0, 1.0)
-		var span_c: float = (chx * 2.1) if absf(scz) > 0.5 else (chz * 2.1)
-		MRTerrain._add_oriented_box_mesh(cavern_st, wp_c, tang_c, Vector3(scx, 0.0, scz), span_c, chh + 3.8, 1.2)
-		MRTerrain._add_oriented_box_collider(col_sb, wp_c, tang_c, Vector3(scx, 0.0, scz), span_c, chh + 3.8, 1.2)
-	# Walkable rock-cut ramp tunnel from East Portal down into Cavern Hall!
-	var rp_top := Vector3(cav_c.x + 36.0, 250.0, cav_c.z)
-	var rp_bot := Vector3(cav_c.x + chx - 4.0, 232.0, cav_c.z)
-	var rp_v: Vector3 = rp_bot - rp_top
-	MRTerrain._add_oriented_box_mesh(cavern_st, (rp_top + rp_bot) * 0.5 - Vector3(0.0, 0.25, 0.0), rp_v.normalized(), Vector3.BACK, rp_v.length() + 1.2, 0.50, 4.6)
-	MRTerrain._add_oriented_box_collider(col_sb, (rp_top + rp_bot) * 0.5 - Vector3(0.0, 0.25, 0.0), rp_v.normalized(), Vector3.BACK, rp_v.length() + 1.2, 0.54, 4.6)
-	# Portal lintel & Tł'aai Sanctuary Plaque + Hanging Stack-Fig Roots into the Rain Pool + 5 Glow-Cresset Lights!
-	_spawn_plaque(grp, mat_lib, rp_top + Vector3(1.5, 3.65, 0.0), Vector3.BACK, Vector3.RIGHT, str(cav["tlaai"]), "quetzal", Vector3(2.8, 0.58, 0.10))
-	for rt_i: int in range(6):
-		var ra_t: float = float(rt_i) / 6.0 * TAU + 0.4
-		var r_top := Vector3(cav_c.x + cos(ra_t) * (sky_r - 0.6), 250.2, cav_c.z + sin(ra_t) * (sky_r - 0.6))
-		var r_end := Vector3(cav_c.x + cos(ra_t + 0.3) * 2.4, 232.5, cav_c.z + sin(ra_t + 0.3) * 2.4)
-		var rv_t: Vector3 = r_end - r_top
-		MRTerrain._add_oriented_box_mesh(root_st, (r_top + r_end) * 0.5, rv_t.normalized(), Vector3.RIGHT, rv_t.length(), 0.24, 0.24)
-	for sh_i: int in range(5):
-		var sha: float = PI * 0.35 + float(sh_i) * 0.56
-		var shp := cav_c + Vector3(cos(sha) * (chx - 2.4), 0.05, sin(sha) * (chz - 2.2))
-		interiors.call("place_prop", "br_common_glow_fungus_cresset#0", shp, atan2(-cos(sha), -sin(sha)), 1.25, true, "deep_root_cavern")
-		_spawn_indoor_omni(lights_grp, shp + Vector3(0.0, 2.2, 0.0), false, 1.35, 18.0, "deep_root_cavern", "shrine")
+	# D. THE DEEP ROOT as the station cuts it (PRD.plan): the passage leg by leg, then the hall
+	_build_deep_root(cav, cavern_st, root_st, col_sb, grp, mat_lib, lights_grp)
 
-	# E. Paved Mesa Ring Avenue & Garden/Heart Stairs
-	for i_av: int in range(28):
-		var a0_av: float = float(i_av) / 28.0 * TAU
-		var a1_av: float = float(i_av + 1) / 28.0 * TAU
-		var p0_av := Vector3(cos(a0_av) * 212.0, 250.06, sin(a0_av) * 315.0)
-		var p1_av := Vector3(cos(a1_av) * 212.0, 250.06, sin(a1_av) * 315.0)
-		var dv_av: Vector3 = p1_av - p0_av
-		MRTerrain._add_oriented_box_mesh(road_st, (p0_av + p1_av) * 0.5, dv_av.normalized(), Vector3(-dv_av.z, 0.0, dv_av.x).normalized(), dv_av.length() + 0.6, 0.14, 6.2)
+	# E. The town's streets and the Garden's paths as the station laid them (PRT.plan, PRG.plan), and the Garden's ascents
+	var P: Dictionary = PRPlan.plan()
+	for wset: Array in [[((P.get("town", {}) as Dictionary).get("ways", []) as Array), 250.05], [((P.get("garden", {}) as Dictionary).get("ways", []) as Array), 305.05]]:
+		for w_v: Variant in (wset[0] as Array):
+			var W: Dictionary = w_v
+			var ww: float = clampf(float(W.get("w", 3.0)), 1.6, 9.0)
+			var wpts: Array = W.get("pts", [])
+			for i_w: int in range(1, wpts.size()):
+				var q0: Array = wpts[i_w - 1]
+				var q1: Array = wpts[i_w]
+				var p0_w := Vector3(float(q0[0]), float(wset[1]), float(q0[1]))
+				var p1_w := Vector3(float(q1[0]), float(wset[1]), float(q1[1]))
+				var dv_w: Vector3 = p1_w - p0_w
+				if dv_w.length() < 0.2:
+					continue
+				MRTerrain._add_oriented_box_mesh(road_st, (p0_w + p1_w) * 0.5, dv_w.normalized(), Vector3(-dv_w.z, 0.0, dv_w.x).normalized(), dv_w.length() + 0.3, 0.10, ww)
 
 	for gst_v: Variant in layout.get("garden_stairs"):
 		var gst: Dictionary = gst_v
-		var w_gs: float = float(gst["w"])
-		for seg_pair: Array in [[gst["bot"], gst["mid"]], [gst["mid"], gst["top"]]]:
-			var pa_g: Vector3 = seg_pair[0]
-			var pb_g: Vector3 = seg_pair[1]
-			var sv_g: Vector3 = pb_g - pa_g
-			var side_g := Vector3(-sv_g.z, 0.0, sv_g.x).normalized()
-			if side_g.length_squared() < 0.01:
-				side_g = Vector3.RIGHT
-			MRTerrain._add_oriented_box_mesh(mono_st, (pa_g + pb_g) * 0.5 - Vector3(0.0, 0.22, 0.0), sv_g.normalized(), side_g, sv_g.length() + 0.6, 0.48, w_gs)
-			MRTerrain._add_oriented_box_collider(col_sb, (pa_g + pb_g) * 0.5 - Vector3(0.0, 0.22, 0.0), sv_g.normalized(), side_g, sv_g.length() + 0.6, 0.52, w_gs)
+		_emit_tread_way(mono_st, col_sb, gst["pts"] as Array[Vector3], float(gst["w"]))
 
 	# Strewn fallen beveled red-sandstone talus boulders round the mesa foot & stack bases (`mr = 1.05..1.28` + `stack_talus_xfs`)
 	var talus_xfs: Array[Transform3D] = []
@@ -357,8 +356,9 @@ func _build_three_tier_mesa_fins_spires_and_cavern(
 		if absf(sin(ta_b)) > 0.94:
 			continue # keep North Lift & South Stair approaches clear!
 		var mr_b: float = _rr(1.06, 1.27)
-		var bx_t: float = cos(ta_b) * 330.0 * mr_b
-		var bz_t: float = sin(ta_b) * 465.0 * mr_b
+		var rim_b: float = PRPlan.rim_r(PRPlan.body("mesa"), ta_b)
+		var bx_t: float = cos(ta_b) * rim_b * mr_b
+		var bz_t: float = sin(ta_b) * rim_b * mr_b
 		var by_t: float = float(layout.call("terrain_h", bx_t, bz_t)) - 0.35
 		var bsc: float = _rr(1.8, 5.4)
 		talus_xfs.append(Transform3D(Basis(Vector3.UP, _rr(0.0, TAU)).scaled(Vector3(bsc, bsc * 0.68, bsc * 0.86)), Vector3(bx_t, by_t, bz_t)))
@@ -383,7 +383,7 @@ func _build_three_tier_mesa_fins_spires_and_cavern(
 	MRArch._commit_st(grp, "DeepRootCavernStone", cavern_st, mat_lib.get_mat("cavern_sandstone"), 3)
 	MRArch._commit_st(grp, "StandingStonesAndStairs", mono_st, mat_lib.get_mat("mesa_cut_ashlar"), 1)
 	MRArch._commit_st(grp, "MesaAvenuePaving", road_st, mat_lib.get_mat("road_laterite"), 1)
-	MRArch._commit_st(grp, "DeepRootHangingRoots", root_st, mat_lib.get_mat("bark_banyan"), 3)
+	MRArch._commit_st(grp, "DeepRootHangingRoots", root_st, mat_lib.get_mat("bark_deadwood"), 3)
 	stats["towers_built"] = 3
 
 
@@ -433,7 +433,8 @@ static func _emit_ring_strip_smooth(
 	up_tilt_lo: float,
 	up_tilt_hi: float,
 	v_lo: float,
-	v_hi: float
+	v_hi: float,
+	skip: Callable = Callable()
 ) -> void:
 	var n: int = ring_lo.size()
 	var nrms_lo := PackedVector3Array(); nrms_lo.resize(n)
@@ -456,6 +457,8 @@ static func _emit_ring_strip_smooth(
 		var j2: int = (i2 + 1) % n
 		var u0: float = float(i2) / float(n) * 16.0
 		var u1: float = float(i2 + 1) / float(n) * 16.0
+		if skip.is_valid() and bool(skip.call((ring_lo[i2] + ring_lo[j2] + ring_hi[j2] + ring_hi[i2]) * 0.25)):
+			continue
 		_emit_rock_quad_ao(
 			st,
 			ring_lo[i2], nrms_lo[i2], Vector2(u0, v_lo), ao_lo,
@@ -519,8 +522,20 @@ static func _emit_sculpted_mesa_tier(
 	n_seg: int,
 	n_flutes: int,
 	lobe_fn: Callable,
-	emit_cap_disc: bool
+	emit_cap_disc: bool,
+	cut: Dictionary = {}
 ) -> void:
+	# an opening cut through the wall (a door): the wall's quads and its colliders below cut.y1 within cut.hw of the door
+	var cut_fn := Callable()
+	if not cut.is_empty():
+		var cp: Vector2 = cut["p"]
+		var cn: Vector2 = cut["n"]
+		var ct := Vector2(-cn.y, cn.x)
+		var chw: float = float(cut["hw"])
+		var cy1: float = float(cut["y1"])
+		cut_fn = func(q: Vector3) -> bool:
+			var d := Vector2(q.x, q.z) - cp
+			return q.y < cy1 and absf(d.dot(ct)) < chw and absf(d.dot(cn)) < 9.0
 	var prev_top_ring := PackedVector3Array()
 	var y_min_all: float = float((beds[0] as Array)[0])
 	var y_max_all: float = float((beds[beds.size() - 1] as Array)[1])
@@ -570,7 +585,7 @@ static func _emit_sculpted_mesa_tier(
 			_emit_ring_strip_smooth(
 				cliff_st, rings[ri], rings[ri + 1], cx, cz,
 				float(r_a[2]), float(r_b[2]), float(r_a[3]), float(r_b[3]),
-				float(r_a[0]) * 0.16, float(r_b[0]) * 0.16
+				float(r_a[0]) * 0.16, float(r_b[0]) * 0.16, cut_fn
 			)
 		prev_top_ring = rings[rings.size() - 1]
 
@@ -586,13 +601,30 @@ static func _emit_sculpted_mesa_tier(
 			var p_out0: Vector3 = prev_top_ring[si_c2]; var p_out1: Vector3 = prev_top_ring[sj_c2]
 			_emit_rock_tri_ao(cap_st, c_top, Vector3.UP, Vector2(cx * 0.1, cz * 0.1), 1.0, p_in0, Vector3.UP, Vector2(p_in0.x * 0.1, p_in0.z * 0.1), 1.0, p_in1, Vector3.UP, Vector2(p_in1.x * 0.1, p_in1.z * 0.1), 1.0, Vector3.UP)
 			_emit_rock_quad_ao(cap_st, p_in0, Vector3.UP, Vector2(p_in0.x * 0.1, p_in0.z * 0.1), 1.0, p_out0, Vector3.UP, Vector2(p_out0.x * 0.1, p_out0.z * 0.1), 0.96, p_out1, Vector3.UP, Vector2(p_out1.x * 0.1, p_out1.z * 0.1), 0.96, p_in1, Vector3.UP, Vector2(p_in1.x * 0.1, p_in1.z * 0.1), 1.0)
-		var cap_cs := CollisionShape3D.new()
-		var cap_cyl := CylinderShape3D.new()
-		cap_cyl.radius = maxf(rx, rz) * 0.99
-		cap_cyl.height = 1.2
-		cap_cs.shape = cap_cyl
-		cap_cs.position = Vector3(cx, y_max_all - 0.6, cz)
-		col_sb.add_child(cap_cs)
+		# the top's floor: boxes filling the outline row by row (one box per run of 3 m cells inside the rim), so the
+		# walkable top is the drawn top wherever the outline reaches, and never air beyond it
+		var r_max: float = 0.0
+		for q_r: Vector3 in prev_top_ring:
+			r_max = maxf(r_max, Vector2(q_r.x - cx, q_r.z - cz).length())
+		var cell: float = 3.0
+		var n_c: int = int(ceil(r_max / cell))
+		for iz_c: int in range(-n_c, n_c):
+			var zc: float = cz + (float(iz_c) + 0.5) * cell
+			var run0: int = -99999
+			for ix_c: int in range(-n_c, n_c + 1):
+				var inside := false
+				if ix_c < n_c:
+					var xc: float = cx + (float(ix_c) + 0.5) * cell
+					var ang_c: float = atan2(zc - cz, xc - cx)
+					var r_here: float = Vector2(xc - cx, zc - cz).length()
+					inside = r_here < float(lobe_fn.call(ang_c)) * maxf(rx, rz) * 0.985
+				if inside and run0 == -99999:
+					run0 = ix_c
+				elif not inside and run0 != -99999:
+					var x_a: float = cx + float(run0) * cell
+					var x_b: float = cx + float(ix_c) * cell
+					MRTerrain._add_oriented_box_collider(col_sb, Vector3(0.5 * (x_a + x_b), y_max_all - 0.6, zc), Vector3.RIGHT, Vector3.BACK, x_b - x_a, 1.2, cell + 0.05)
+					run0 = -99999
 
 	# Coarse physics cliff wall ring (`48` or `72` collider panels — fast & rock-solid for walkers!)
 	var n_col: int = mini(72, n_seg)
@@ -610,6 +642,12 @@ static func _emit_sculpted_mesa_tier(
 		var tan_m: Vector3 = (q10 - q00).normalized()
 		var out_c := Vector3(cos(0.5 * (a0 + a1)), 0.0, sin(0.5 * (a0 + a1)))
 		var slp_m: Vector3 = ((q01 + q11) * 0.5 - (q00 + q10) * 0.5)
+		if cut_fn.is_valid() and bool(cut_fn.call(Vector3(seg_mid.x, float(cut["y1"]) - 1.0, seg_mid.z))):
+			# over the door only: the panel from the opening's head up
+			var yh: float = float(cut["y1"])
+			var mid_h := Vector3(seg_mid.x, 0.5 * (yh + y_max_all), seg_mid.z)
+			MRTerrain._add_oriented_box_collider(col_sb, mid_h - out_c * 1.4, tan_m, out_c, q00.distance_to(q10) + 0.8, y_max_all - yh + 1.0, 3.0)
+			continue
 		MRTerrain._add_oriented_box_collider(col_sb, seg_mid - out_c * 1.4, tan_m, out_c, q00.distance_to(q10) + 0.8, slp_m.length() + 1.0, 3.0)
 
 
@@ -867,43 +905,64 @@ func _build_roost_rings_bridges_stair_and_lifts(
 	var rope_st := SurfaceTool.new();    rope_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var stone_st := SurfaceTool.new();   stone_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var flag_st := SurfaceTool.new();    flag_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var ashlar_dk_st := SurfaceTool.new(); ashlar_dk_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 
-	# A. Cantilevered Fin Roost Decks, Raking Struts, Climb Stairs & Keeper Shelters
-	for fn_v: Variant in layout.get("rim_fins"):
-		var fn: Dictionary = fn_v
-		if int(fn["plat_id"]) < 0:
-			continue
-		var fx: float = float(fn["x"])
-		var fz: float = float(fn["z"])
-		var dy: float = float(fn["deck_y"])
-		var r_in: float = 7.2
-		var r_out: float = 21.5
-		for si: int in range(16):
-			var a0: float = float(si) / 16.0 * TAU
-			var a1: float = float(si + 1) / 16.0 * TAU
-			var am: float = 0.5 * (a0 + a1)
-			var rad := Vector3(cos(am), 0.0, sin(am))
+	# A. THE ROOST DECKS as the station planned them (PRR.plan): each a ring round its stack between its own inner and outer
+	# edges (the rock's girth at that height), on raking struts down to the stack's face; the climbs up each stack; the
+	# keepers' shelters
+	for pl_v: Variant in layout.get("plats"):
+		var pl: Dictionary = pl_v
+		var inner: Array = pl.get("inner_poly", [])
+		var outer: Array = pl.get("outer_poly", [])
+		var feet: Array = pl.get("feet", [])
+		var dy: float = float(pl["y"])
+		var n_p: int = mini(inner.size(), outer.size())
+		for si: int in range(n_p):
+			var i0: Array = inner[si]
+			var i1: Array = inner[(si + 1) % n_p]
+			var o0: Array = outer[si]
+			var o1: Array = outer[(si + 1) % n_p]
+			var pi0 := Vector3(float(i0[0]), dy, float(i0[1]))
+			var pi1 := Vector3(float(i1[0]), dy, float(i1[1]))
+			var po0 := Vector3(float(o0[0]), dy, float(o0[1]))
+			var po1 := Vector3(float(o1[0]), dy, float(o1[1]))
+			var mid: Vector3 = (pi0 + pi1 + po0 + po1) * 0.25 - Vector3(0.0, 0.25, 0.0)
+			var rad: Vector3 = ((po0 + po1) - (pi0 + pi1)) * 0.5
+			var depth: float = rad.length()
+			if depth < 0.3:
+				continue
+			rad /= depth
 			var tan_v := Vector3(-rad.z, 0.0, rad.x)
-			var seg_w: float = TAU * 0.5 * (r_in + r_out) / 16.0 + 0.35
-			var mid := Vector3(fx, dy - 0.25, fz) + rad * (0.5 * (r_in + r_out))
-			MRTerrain._add_oriented_box_mesh(plank_st, mid, rad, tan_v, r_out - r_in, 0.50, seg_w)
-			MRTerrain._add_oriented_box_collider(col_sb, mid, rad, tan_v, r_out - r_in, 0.54, seg_w)
+			var seg_w: float = 0.5 * (pi0.distance_to(pi1) + po0.distance_to(po1)) + 0.12
+			MRTerrain._add_oriented_box_mesh(plank_st, mid, rad, tan_v, depth + 0.1, 0.50, seg_w)
+			MRTerrain._add_oriented_box_collider(col_sb, mid, rad, tan_v, depth + 0.1, 0.54, seg_w)
+			# an outer rail
 			if si % 2 == 0:
-				var sa := Vector3(fx, dy - 9.5, fz) + rad * (r_in - 0.5)
-				var sb_p := Vector3(fx, dy - 0.45, fz) + rad * (r_out - 1.2)
-				MRTerrain._add_oriented_box_mesh(timber_st, (sa + sb_p) * 0.5, (sb_p - sa).normalized(), tan_v, sa.distance_to(sb_p), 0.55, 0.55)
-		# Bracketed timber stair from Main Mesa (`250 m`) up to Fin Roost Ring (`dy`)!
-		var st_bot := Vector3(fx * 0.88, 250.0, fz * 0.88)
-		var st_top := Vector3(fx, dy, fz) - Vector3(fx, 0.0, fz).normalized() * 14.5
-		var sv_f: Vector3 = st_top - st_bot
-		var side_f := Vector3(-sv_f.z, 0.0, sv_f.x).normalized()
-		MRTerrain._add_oriented_box_mesh(plank_st, (st_bot + st_top) * 0.5 - Vector3(0.0, 0.16, 0.0), sv_f.normalized(), side_f, sv_f.length() + 0.5, 0.32, 2.4)
-		MRTerrain._add_oriented_box_collider(col_sb, (st_bot + st_top) * 0.5 - Vector3(0.0, 0.16, 0.0), sv_f.normalized(), side_f, sv_f.length() + 0.5, 0.36, 2.4)
-		# Keeper's Feed & Tack Shelter on each Fin Roost Ring
-		var kc := Vector3(fx, dy, fz) - Vector3(fx, 0.0, fz).normalized() * 11.5
-		_emit_pyramid_roof(thatch_st, plank_st, kc + Vector3(0.0, 2.2, 0.0), Vector3.RIGHT, Vector3.BACK, 4.6, 1.35)
-		interiors.call("register_hold_anchor", "hold_fin_roost_%s" % str(fn["id"]), "roost", kc + Vector3(2.2, 0.05, 0.0), ["leather_tack", "cordage", "roasted_meat"], interiors_root, "town")
+				MRTerrain._add_oriented_box_mesh(timber_st, (po0 + po1) * 0.5 + Vector3(0.0, 0.55, 0.0) - rad * 0.15, tan_v, rad, seg_w, 0.12, 0.12)
+		# struts: from each sampled foot on the stack's face up to the deck's outer edge
+		for fi: int in range(0, mini(feet.size(), n_p), 8):
+			var ft: Array = feet[fi]
+			var o_e: Array = outer[fi]
+			var sa := Vector3(float(ft[0]), float(ft[1]), float(ft[2]))
+			var sb_p := Vector3(float(o_e[0]), dy - 0.45, float(o_e[1]))
+			if sa.distance_to(sb_p) > 1.0:
+				var tg := Vector3(-(sb_p - sa).z, 0.0, (sb_p - sa).x).normalized()
+				MRTerrain._add_oriented_box_mesh(timber_st, (sa + sb_p) * 0.5, (sb_p - sa).normalized(), tg, sa.distance_to(sb_p), 0.55, 0.55)
 		stats["roost_decks"] = int(stats["roost_decks"]) + 1
+	for cl_v: Variant in layout.get("roost_climbs"):
+		var cl: Dictionary = cl_v
+		_emit_tread_way(plank_st, col_sb, cl["pts"] as Array[Vector3], float(cl["w"]))
+	for sh_v: Variant in layout.get("roost_shelters"):
+		var sh: Dictionary = sh_v
+		var kc: Vector3 = sh["pos"]
+		var syaw: float = float(sh["ry"])
+		var sfw := Vector3(sin(syaw), 0.0, cos(syaw))
+		var srt := Vector3(cos(syaw), 0.0, -sin(syaw))
+		for px: float in [-0.5, 0.5]:
+			for pz: float in [-0.5, 0.5]:
+				MRTerrain._add_oriented_box_mesh(timber_st, kc + srt * (px * float(sh["w"])) + sfw * (pz * float(sh["d"])) + Vector3(0.0, 1.2, 0.0), Vector3.UP, srt, 2.4, 0.22, 0.22)
+		_emit_pyramid_roof(thatch_st, plank_st, kc + Vector3(0.0, 2.4, 0.0), srt, sfw, maxf(float(sh["w"]), float(sh["d"])) + 0.6, 1.35)
+		interiors.call("register_hold_anchor", "hold_" + str(sh["id"]), "roost", kc + Vector3(0.0, 0.05, 0.0), ["leather_tack", "cordage", "roasted_meat"], interiors_root, "town")
 
 	# B. Flyer Roost Stalls (`layout.roosts`)
 	for r_v: Variant in layout.get("roosts"):
@@ -966,32 +1025,31 @@ func _build_roost_rings_bridges_stair_and_lifts(
 				MRTerrain._add_oriented_box_mesh(rope_st, smid_b + lat_v + Vector3(0.0, 1.05, 0.0), sdir_b, side_b, sl_b, 0.06, 0.06)
 		stats["bridges_built"] = int(stats["bridges_built"]) + 1
 
-	# D. The Great South Stair (`south_stair`: alternating rock-cut sandstone flights & cantilevered timber galleries +Head/Foot Shingled Gates!)
+	# D. THE STAIR as the station draws it (89-host-roosts.js): the head's steps cut down through the shoulder; then flight
+	# by flight, the cut ones (k even) in red sandstone with masonry down to the rock 2.7 m under both edges and a parapet,
+	# the returns (k odd) a timber gallery on brackets let into the rock with a rope rail; a stone landing at each turn on its
+	# wedge; the path of steps down the debris slope; the head and foot gates
 	var sst: Dictionary = layout.get("south_stair")
 	if not sst.is_empty():
-		var wps: Array = sst["waypoints"]
-		var sw: float = float(sst["w"])
-		for wi: int in range(wps.size() - 1):
-			var pa_s: Vector3 = wps[wi]
-			var pb_s: Vector3 = wps[wi + 1]
-			var sv_s: Vector3 = pb_s - pa_s
-			var sl_s: float = sv_s.length()
-			var side_s := Vector3(-sv_s.z, 0.0, sv_s.x).normalized()
-			var use_st: SurfaceTool = plank_st if (wi % 2 == 1) else stone_st
-			MRTerrain._add_oriented_box_mesh(use_st, (pa_s + pb_s) * 0.5 - Vector3(0.0, 0.24, 0.0), sv_s / sl_s, side_s, sl_s + 0.8, 0.52, sw)
-			MRTerrain._add_oriented_box_collider(col_sb, (pa_s + pb_s) * 0.5 - Vector3(0.0, 0.24, 0.0), sv_s / sl_s, side_s, sl_s + 0.8, 0.56, sw + 0.2)
-			# Stone turn landing slab + outer parapet/handrail!
-			MRTerrain._add_oriented_box_mesh(stone_st, pb_s - Vector3(0.0, 0.26, 0.0), Vector3.RIGHT, Vector3.BACK, 5.4, 0.54, 5.4)
-			MRTerrain._add_oriented_box_collider(col_sb, pb_s - Vector3(0.0, 0.26, 0.0), Vector3.RIGHT, Vector3.BACK, 5.4, 0.58, 5.4)
-			MRTerrain._add_oriented_box_mesh(rope_st, (pa_s + pb_s) * 0.5 + side_s * (sw * 0.48) + Vector3(0.0, 1.02, 0.0), sv_s / sl_s, side_s, sl_s, 0.07, 0.07)
-			_spawn_lantern_omni(lights_grp, pb_s + Vector3(0.0, 2.6, 0.0), false, 1.25, 22.0)
-		for g_k: String in ["gate_head", "gate_foot"]:
-			var gp_s: Vector3 = sst[g_k]
-			for sg_gt: float in [-2.6, 2.6]:
-				MRTerrain._add_oriented_box_mesh(timber_st, gp_s + Vector3(sg_gt, 2.4, 0.0), Vector3.UP, Vector3.RIGHT, 4.8, 0.44, 0.44)
-			MRTerrain._add_oriented_box_mesh(timber_st, gp_s + Vector3(0.0, 4.5, 0.0), Vector3.RIGHT, Vector3.BACK, 6.4, 0.46, 0.46)
-			MRTerrain._add_oriented_box_mesh(shingle_st, gp_s + Vector3(0.0, 5.1, 0.0), Vector3.RIGHT, Vector3.BACK, 7.2, 0.22, 2.2)
-			_spawn_plaque(grp, mat_lib, gp_s + Vector3(0.0, 4.5, 0.30), Vector3.RIGHT, Vector3.BACK, str(sst["tlaai"]), "wingclaw", Vector3(2.8, 0.55, 0.10))
+		_build_stair(sst, stone_st, ashlar_dk_st, plank_st, timber_st, rope_st, shingle_st, col_sb)
+		var spts: Array[Vector3] = sst["pts"]
+		for li_s: int in range(0, spts.size(), 45):
+			_spawn_lantern_omni(lights_grp, spts[li_s] + Vector3(0.0, 2.6, 0.0), false, 1.25, 22.0)
+		for g_v: Variant in (sst["gates"] as Array):
+			var G: Dictionary = g_v
+			var gp_s := Vector3(float(G["x"]), float(G["y"]), float(G["z"]))
+			if "foot" in str(G.get("id", "")):
+				gp_s.y = maxf(gp_s.y, float(layout.call("terrain_h", gp_s.x, gp_s.z)))
+			var ry_g: float = float(G.get("ry", 0.0))
+			var ax := Vector3(cos(ry_g), 0.0, -sin(ry_g))
+			var bz := Vector3(sin(ry_g), 0.0, cos(ry_g))
+			var hw_g: float = float(G.get("w", 3.6)) * 0.5
+			for sg_gt: float in [-1.0, 1.0]:
+				MRTerrain._add_oriented_box_mesh(timber_st, gp_s + ax * sg_gt * (hw_g + 0.3) + Vector3(0.0, 2.05, 0.0), Vector3.UP, ax, 5.1, 0.5, 0.5)
+			MRTerrain._add_oriented_box_mesh(timber_st, gp_s + Vector3(0.0, 4.4, 0.0), ax, bz, hw_g * 2.0 + 1.8, 0.5, 0.5)
+			MRTerrain._add_oriented_box_mesh(flag_st, gp_s + Vector3(0.0, 4.05, 0.0) + bz * 0.28, ax, bz, hw_g * 2.0 + 1.8, 0.3, 0.08)
+			MRTerrain._add_oriented_box_mesh(shingle_st, gp_s + Vector3(0.0, 5.05, 0.0), ax, bz, hw_g * 2.0 + 2.4, 0.18, 1.8)
+			_spawn_plaque(grp, mat_lib, gp_s + Vector3(0.0, 4.4, 0.0) + bz * 0.30, ax, bz, str(sst["tlaai"]), "wingclaw", Vector3(2.8, 0.55, 0.10))
 
 	# E. 4 Working `AnimatableBody3D` Cliff & Garden Capstan Elevators (`[E]` Summon & Ride —
 	#    with Shingled `CageRoofCanopy` Roofs, Braced 2-Rail Counterweight Guide Tracks, Top & Bottom
@@ -1057,13 +1115,7 @@ func _build_roost_rings_bridges_stair_and_lifts(
 			sheave_nodes.append(sh_mi)
 
 		# Walkable Cantilevered Top Rim Boarding Boom (`y_top_l` — clear outside `±half_cage`!), Mid Cliff Gallery (`y_mid`) & Grounded Base Dock (`y0_l`)!
-		var top_br_len: float = 40.0
-		if lid == 0:
-			top_br_len = 100.0
-		elif lid == 1:
-			top_br_len = 120.0
-		elif lid == 2:
-			top_br_len = 82.0
+		var top_br_len: float = float(lf.get("boom", 40.0))
 		var top_br_c := Vector3(lx, y_top_l - 0.16, lz) - out_d * (half_cage + 0.14 + top_br_len * 0.5)
 		MRTerrain._add_oriented_box_mesh(plank_st, top_br_c, out_d, tan_d, top_br_len, 0.34, 4.6)
 		MRTerrain._add_oriented_box_collider(col_sb, top_br_c, out_d, tan_d, top_br_len, 0.36, 4.6)
@@ -1212,6 +1264,7 @@ func _build_roost_rings_bridges_stair_and_lifts(
 	MRArch._commit_st(grp, "FinRoostPartitions", wall_st, mat_lib.get_mat("wall_dark"), 1)
 	MRArch._commit_st(grp, "FinRoostRopes", rope_st, mat_lib.get_mat("rope"), 1, false)
 	MRArch._commit_st(grp, "SouthStairAshlar", stone_st, mat_lib.get_mat("mesa_cut_ashlar"), 1)
+	MRArch._commit_st(grp, "SouthStairMasonry", ashlar_dk_st, mat_lib.get_mat("mesa_sandstone"), 1)
 	MRArch._commit_st(grp, "FinRoostPennants", flag_st, mat_lib.get_mat("banner_wingclaw"), 1, false)
 
 
@@ -1252,59 +1305,22 @@ func _build_mesa_dwellings_civic_and_floor_terraces(
 	var crop_grn_st := SurfaceTool.new();  crop_grn_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var stake_st := SurfaceTool.new();     stake_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 
-	# A. Procedural Double-Fronted Mesa Dwellings & Workshops (`mesa_slots` -> warm occupancy windows + PBR interiors!)
-	var slots_arr: Array = layout.get("mesa_slots")
-	for idx_s: int in range(slots_arr.size()):
-		var sl: Dictionary = slots_arr[idx_s]
-		var sx: float = float(sl["x"])
-		var sy: float = float(sl["y"])
-		var sz: float = float(sl["z"])
-		var bw: float = float(sl["w"])
-		var bd: float = float(sl["d"])
-		var hh: float = float(sl["h"])
-		var fwd := Vector3(float(sl["ox"]), 0.0, float(sl["oz"])).normalized()
-		var right := Vector3(-fwd.z, 0.0, fwd.x)
-		var skind: String = str(sl["kind"])
-		var cpos := Vector3(sx, sy, sz)
-		var wst: SurfaceTool = wall_cane_st if (idx_s % 2 == 0) else wall_dark_st
-		var door_w: float = 1.60
-		var door_h: float = 2.45
-		var side_w: float = (bw - door_w) * 0.5
-
-		# Back & Side Walls + Front Wall w/ Swinging Door + Occupancy Windows (`~2600 K` warm amber!)
-		MRTerrain._add_oriented_box_mesh(wst, cpos - fwd * (bd * 0.5 - 0.12) + Vector3(0.0, hh * 0.5, 0.0), right, -fwd, bw, hh, 0.24)
-		MRTerrain._add_oriented_box_collider(col_sb, cpos - fwd * (bd * 0.5 - 0.12) + Vector3(0.0, hh * 0.5, 0.0), right, -fwd, bw, hh, 0.24)
-		_emit_framed_window(win_warm_st, crimson_st, cpos - fwd * (bd * 0.5 + 0.02) + Vector3(0.0, 1.72, 0.0), -right, -fwd, 1.15, 0.96, str(sl["id"]), skind)
-		for sg_s: float in [-1.0, 1.0]:
-			MRTerrain._add_oriented_box_mesh(wst, cpos + right * (sg_s * (bw * 0.5 - 0.12)) + Vector3(0.0, hh * 0.5, 0.0), fwd, right * sg_s, bd, hh, 0.24)
-			MRTerrain._add_oriented_box_collider(col_sb, cpos + right * (sg_s * (bw * 0.5 - 0.12)) + Vector3(0.0, hh * 0.5, 0.0), fwd, right * sg_s, bd, hh, 0.24)
-			_emit_framed_window(win_warm_st, timber_st, cpos + right * (sg_s * (bw * 0.5 + 0.02)) + Vector3(0.0, 1.72, 0.0), fwd * sg_s, right * sg_s, 1.10, 0.94, str(sl["id"]), skind)
-			var f_off: Vector3 = cpos + fwd * (bd * 0.5 - 0.12) + right * (sg_s * (door_w * 0.5 + side_w * 0.5))
-			MRTerrain._add_oriented_box_mesh(wst, f_off + Vector3(0.0, hh * 0.5, 0.0), right, fwd, side_w, hh, 0.24)
-			MRTerrain._add_oriented_box_collider(col_sb, f_off + Vector3(0.0, hh * 0.5, 0.0), right, fwd, side_w, hh, 0.24)
-			_emit_framed_window(win_warm_st, crimson_st, f_off + fwd * 0.14 + Vector3(0.0, 1.72, 0.0), right, fwd, 1.05, 0.96, str(sl["id"]), skind)
-		MRTerrain._add_oriented_box_mesh(wst, cpos + fwd * (bd * 0.5 - 0.12) + Vector3(0.0, door_h + (hh - door_h) * 0.5, 0.0), right, fwd, door_w, hh - door_h, 0.24)
-		_emit_pyramid_roof(thatch_st if idx_s % 2 == 0 else shingle_st, plank_st, cpos + Vector3(0.0, hh, 0.0), right, fwd, maxf(bw, bd) + 1.2, 1.55)
-		_emit_pyramid_roof(thatch_st if idx_s % 2 == 0 else shingle_st, plank_st, cpos + Vector3(0.0, hh + 1.25, 0.0), right, fwd, maxf(bw, bd) * 0.62, 2.25)
-		if idx_s % 5 == 0:
-			_spawn_indoor_omni(lights_grp, cpos + Vector3(0.0, 2.35, 0.0), false, 1.18, 15.0, str(sl["id"]), skind)
+	# A. The town's houses are the plan's kit pieces (C): each is furnished inside for the sim (beds, hearth, workstation);
+	# its lamp panes are set on the kit house's own front wall once the kit city is built (D)
+	for sl_v: Variant in layout.get("mesa_slots"):
+		var sl: Dictionary = sl_v
 		interiors.call("furnish_mesa_slot", sl, interiors_root)
+		var cpos := Vector3(float(sl["x"]), float(sl["y"]), float(sl["z"]))
+		if int(stats["tower_dwellings"]) % 5 == 0:
+			_spawn_indoor_omni(lights_grp, cpos + Vector3(0.0, 2.35, 0.0), false, 1.18, 15.0, str(sl["id"]), str(sl["kind"]))
 		stats["tower_dwellings"] = int(stats["tower_dwellings"]) + 1
 
-	# B. Crown & South Caravan Market Stalls (`market_stall_defs`)
+	# B. The markets' stalls are the plan's kit stalls (C): each keeps its hold for the sim's goods
 	for st_d_v: Variant in layout.get("market_stall_defs"):
 		var st_d: Dictionary = st_d_v
 		var spos: Vector3 = st_d["pos"]
 		var syaw: float = float(st_d["yaw"])
 		var sfwd := Vector3(sin(syaw), 0.0, cos(syaw))
-		var sright := Vector3(cos(syaw), 0.0, -sin(syaw))
-		for px_m: float in [-1.5, 1.5]:
-			for pz_m: float in [-1.1, 1.1]:
-				MRTerrain._add_oriented_box_mesh(timber_st, spos + sright * px_m + sfwd * pz_m + Vector3(0.0, 1.35, 0.0), Vector3.UP, sright, 2.7, 0.14, 0.14)
-		var aw_m: SurfaceTool = aw_warm_st if bool(st_d["warm"]) else aw_jade_st
-		var aw_dir: Vector3 = (sfwd * 2.5 - Vector3(0.0, 0.45, 0.0)).normalized()
-		MRTerrain._add_oriented_box_mesh(aw_m, spos + Vector3(0.0, 2.78, 0.0), aw_dir, sright, 2.7, 0.08, 3.4)
-		interiors.call("place_prop", "br_common_counter#0", spos + sfwd * 0.55 + Vector3(0.0, 0.02, 0.0), syaw, 1.0, false, str(st_d["id"]))
 		var stall_node := Node3D.new()
 		stall_node.name = "StallHold_" + str(st_d["id"])
 		stall_node.position = spos - sfwd * 0.45 + Vector3(0.0, 0.05, 0.0)
@@ -1319,110 +1335,112 @@ func _build_mesa_dwellings_civic_and_floor_terraces(
 		})
 		stats["market_stalls"] = int(stats["market_stalls"]) + 1
 
-	# C. `beast-riders.glb` Mesa Civic/Wing/Craft Lots, Garden Great-Houses, Rock-Cut Storerooms & 12 Floor Farmhouses!
-	var br_lots: Array = []
+	# C. EVERY KIT BUILDING THE PLAN LAYS (PRT, PRG, PRF, PRC): the town's 520-odd lots, the Garden's great-houses and its
+	# rock-cut stores, the farmhouses, the palisade's gates and watch posts, the bands' tents and pens: each from its own
+	# kit's pack (beast-riders, and the Girder and Mav's Refuge ports in their towns' packs), the floor's seated on this
+	# world's ground
+	var kit_lots: Array = []
+	for kl_v: Variant in layout.get("town_kit_lots"):
+		var kl: Dictionary = (kl_v as Dictionary).duplicate()
+		if bool(kl.get("seat", false)):
+			kl["y"] = float(layout.call("terrain_h", float(kl["x"]), float(kl["z"])))
+		kit_lots.append(kl)
+	stats["kit_buildings"] = kit_lots.size()
 	for cv_v: Variant in layout.get("town_civic_lots"):
-		var cv: Dictionary = cv_v
-		var cpos2: Vector3 = cv["pos"]
-		br_lots.append({
-			"id": str(cv["id"]),
-			"key": "beast-riders:" + str(cv["proto"]),
-			"v": 0,
-			"x": cpos2.x, "y": cpos2.y, "z": cpos2.z,
-			"ry": float(cv["yaw"]),
-		})
-		interiors.call("register_civic_lot_sim_anchors", cv, interiors_root)
+		interiors.call("register_civic_lot_sim_anchors", cv_v as Dictionary, interiors_root)
 		stats["town_civic_lots"] = int(stats["town_civic_lots"]) + 1
-
 	for rf_v: Variant in layout.get("rock_cut_facades"):
 		var rf: Dictionary = rf_v
 		var rfp: Vector3 = rf["pos"]
-		br_lots.append({
-			"id": str(rf["id"]),
-			"key": "beast-riders:" + str(rf["proto"]),
-			"v": 0,
-			"x": rfp.x, "y": rfp.y, "z": rfp.z,
-			"ry": float(rf["yaw"]),
-		})
-		interiors.call("register_hold_anchor", "hold_" + str(rf["id"]), "storehouse", rfp + Vector3(sin(float(rf["yaw"])) * 3.8, 0.06, cos(float(rf["yaw"])) * 3.8), ["grain", "roasted_meat", "leather_tack", "scrap_iron"], interiors_root, "town")
+		interiors.call("register_hold_anchor", "hold_" + str(rf["id"]), "storehouse", rfp + Vector3(sin(float(rf["yaw"])) * 3.8, 0.06, cos(float(rf["yaw"])) * 3.8), ["grain", "roasted_meat", "leather_tack", "cured_hides"], interiors_root, "town")
+	var fh_i: int = 0
+	for kl2: Dictionary in kit_lots:
+		if not str(kl2["key"]).ends_with("br_bldg_farmhouse"):
+			continue
+		var fhp := Vector3(float(kl2["x"]), float(kl2["y"]), float(kl2["z"]))
+		var fry: float = float(kl2["ry"])
+		var ff := Vector3(sin(fry), 0.0, cos(fry))
+		var fr := Vector3(cos(fry), 0.0, -sin(fry))
+		interiors.call("register_hold_anchor", "hold_" + str(kl2["id"]), "farm", fhp + ff * (0.5 * float(kl2["d"]) + 2.5) + Vector3(0.0, 0.06, 0.0), ["grain", "glow_fungus", "dried_fish"], interiors_root, "town")
+		for kb: int in range(6):
+			interiors.get("bed_slots").append({"pos": fhp + fr * (float(kb - 3) * 1.1 + 0.55) + Vector3(0.0, 0.2, 0.0), "yaw": fry, "zone": "town", "tribe": "threehorn", "indoor": true})
+		fh_i += 1
 
-	# D. 6-Terrace Palisaded Floor Farm Ring (`floor_terraces`, `12` Sedentary Farmhouses, Retaining Walls, Crops & Palisade!)
-	var terraces_arr: Array = layout.get("floor_terraces")
-	for ti: int in range(terraces_arr.size()):
-		var tr_f: Dictionary = terraces_arr[ti]
-		var tz0: float = float(tr_f["z0"])
-		var tz1: float = float(tr_f["z1"])
-		var tx0: float = float(tr_f["x0"])
-		var tx1: float = float(tr_f["x1"])
-		var ty_f: float = float(tr_f["y"])
-		var z_mid: float = 0.5 * (tz0 + tz1)
-		# Dry-stone terrace retaining wall along `tz1` (split around central `x = ±10 m` road!)
-		for sx_seg: Array in [[tx0, -10.0], [10.0, tx1]]:
-			var xa_t: float = float(sx_seg[0]); var xb_t: float = float(sx_seg[1])
-			MRTerrain._add_oriented_box_mesh(stone_st, Vector3(0.5 * (xa_t + xb_t), ty_f - 0.65, tz1), Vector3.RIGHT, Vector3.BACK, xb_t - xa_t, 1.45, 0.85)
-			# Cultivated fonio / millet / pigeon-pea / paddy crop beds + farm workstations!
-			var n_plots: int = 8
-			for pi_p: int in range(n_plots):
-				var px_c: float = lerpf(xa_t + 18.0, xb_t - 18.0, (float(pi_p) + 0.5) / float(n_plots))
-				var crp_st: SurfaceTool = crop_gold_st if ((ti + pi_p) % 2 == 0) else crop_grn_st
-				for r_row: int in range(3):
-					var z_row: float = z_mid - 11.0 + float(r_row) * 10.5
-					if float(layout.call("river_dist", px_c, z_row)) < 26.0:
-						continue
-					MRTerrain._add_oriented_box_mesh(crp_st, Vector3(px_c, ty_f + 0.38, z_row), Vector3.RIGHT, Vector3.BACK, 26.0, 0.72, 3.8)
-				if pi_p % 3 == 1:
-					interiors.get("workstation_slots").append({
-						"id": "ws_terrace_%d_%s_%d" % [ti, "w" if xa_t < 0.0 else "e", pi_p],
-						"trade": "bough_farmer" if ti % 2 == 0 else "orchard_farmer",
-						"pos": Vector3(px_c, ty_f + 0.05, z_mid),
-						"zone": "town",
-					})
-		# 2 Sedentary Farmhouses (`br_bldg_farmhouse`) per terrace = 12 Floor Farmhouses!
-		for sgn_f: float in [-1.0, 1.0]:
-			var fhx: float = sgn_f * (245.0 - float(ti) * 12.0)
-			var fhz: float = z_mid - 6.0
-			var fhy: float = float(layout.call("terrain_h", fhx, fhz))
-			var fhid: String = "pr_floor_farm_%d_%s" % [ti, "w" if sgn_f < 0.0 else "e"]
-			br_lots.append({"id": fhid, "key": "beast-riders:br_bldg_farmhouse", "v": 0, "x": fhx, "y": fhy, "z": fhz, "ry": 0.0})
-			interiors.call("register_hold_anchor", "hold_" + fhid, "farm", Vector3(fhx + 5.5, fhy + 0.06, fhz + 4.5), ["grain", "glow_fungus", "dried_fish"], interiors_root, "town")
-			for kb: int in range(6):
-				interiors.get("bed_slots").append({"pos": Vector3(fhx + float(kb - 3) * 1.1, fhy + 0.2, fhz), "yaw": 0.0, "zone": "town", "tribe": "threehorn", "indoor": true})
+	# D. THE FIELDS (PRF.plan's cells): each cell laid on the drawn ground, its crop's colour; pens fenced
+	for fc_v: Variant in layout.get("farm_cells"):
+		var fc: Dictionary = fc_v
+		var kind: String = str(fc["kind"])
+		var cn: Array[Vector2] = fc["corners"]
+		if cn.size() != 4 or kind == "farmstead":
+			continue
+		var cst: SurfaceTool = crop_gold_st if kind == "crop" else crop_grn_st
+		_emit_ground_quad(cst, layout, cn, 0.18 if kind != "paddy" else 0.08)
+		if kind == "pen":
+			for e_i: int in range(4):
+				var ea: Vector2 = cn[e_i]
+				var eb: Vector2 = cn[(e_i + 1) % 4]
+				var n_po: int = maxi(2, int(ceil(ea.distance_to(eb) / 3.0)))
+				for k_po: int in range(n_po):
+					var qp2: Vector2 = ea.lerp(eb, float(k_po) / float(n_po))
+					MRTerrain._add_oriented_box_mesh(stake_st, Vector3(qp2.x, float(layout.call("terrain_h", qp2.x, qp2.y)) + 0.7, qp2.y), Vector3.UP, Vector3.RIGHT, 1.4, 0.16, 0.16)
+		if int(stats.get("farm_cells", 0)) % 9 == 0:
+			interiors.get("workstation_slots").append({
+				"id": "ws_" + str(fc["id"]),
+				"trade": "orchard_farmer" if kind == "orchard" else "bough_farmer",
+				"pos": Vector3(float(fc["x"]), float(layout.call("terrain_h", float(fc["x"]), float(fc["z"]))) + 0.05, float(fc["z"])),
+				"zone": "town",
+			})
+		stats["farm_cells"] = int(stats.get("farm_cells", 0)) + 1
 
-	# Perimeter Stake Palisade & 4 Gatehouses enclosing the 6 Floor Terraces (`x = ±395, z = 585..925`)
-	var pal_segs: Array = [
-		[Vector2(-395.0, 585.0), Vector2(-395.0, 735.0)],
-		[Vector2(-395.0, 755.0), Vector2(-395.0, 925.0)],
-		[Vector2(-395.0, 925.0), Vector2(-12.0,  925.0)],
-		[Vector2(  12.0, 925.0), Vector2( 395.0, 925.0)],
-		[Vector2( 395.0, 925.0), Vector2( 395.0, 755.0)],
-		[Vector2( 395.0, 735.0), Vector2( 395.0, 585.0)],
-	]
-	for pseg: Array in pal_segs:
-		var pa2: Vector2 = pseg[0]; var pb2: Vector2 = pseg[1]
-		var n_st: int = maxi(4, int(roundf(pa2.distance_to(pb2) / 2.2)))
-		for si_p: int in range(n_st):
-			var qp: Vector2 = pa2.lerp(pb2, (float(si_p) + 0.5) / float(n_st))
-			var pyp: float = float(layout.call("terrain_h", qp.x, qp.y))
-			MRTerrain._add_oriented_box_mesh(stake_st, Vector3(qp.x, pyp + 2.1, qp.y), Vector3.UP, Vector3.RIGHT, 4.8, 0.36, 0.36)
+	# THE PALISADE (PRF.plan's runs): stakes along every run, on the drawn ground; the gates and posts are kit pieces (C)
+	for run_v: Variant in layout.get("palisade_runs"):
+		var run: Array = run_v
+		for ri: int in range(1, run.size()):
+			var pa2: Vector2 = run[ri - 1]
+			var pb2: Vector2 = run[ri]
+			var n_st: int = maxi(1, int(roundf(pa2.distance_to(pb2) / 0.9)))
+			for si_p: int in range(n_st):
+				var qp: Vector2 = pa2.lerp(pb2, (float(si_p) + 0.5) / float(n_st))
+				var pyp: float = float(layout.call("terrain_h", qp.x, qp.y))
+				MRTerrain._add_oriented_box_mesh(stake_st, Vector3(qp.x, pyp + 2.1, qp.y), Vector3.UP, Vector3.RIGHT, 4.8, 0.36, 0.36)
 	for gt_v: Variant in layout.get("floor_palisade_gates"):
 		var gt: Dictionary = gt_v
-		var gxp: float = float(gt["x"]); var gzp: float = float(gt["z"])
-		var gyp: float = float(layout.call("terrain_h", gxp, gzp))
+		var gyp: float = float(layout.call("terrain_h", float(gt["x"]), float(gt["z"])))
 		var ga_r: float = float(gt["a"])
-		var gtan := Vector3(-sin(ga_r), 0.0, cos(ga_r))
-		var gout := Vector3(cos(ga_r), 0.0, sin(ga_r))
-		for sg_tw: float in [-4.8, 4.8]:
-			MRTerrain._add_oriented_box_mesh(stake_st, Vector3(gxp, gyp + 3.2, gzp) + gtan * sg_tw, Vector3.UP, gtan, 6.4, 2.2, 2.2)
-		MRTerrain._add_oriented_box_mesh(timber_st, Vector3(gxp, gyp + 5.8, gzp), gtan, gout, 12.2, 0.55, 2.4)
-		_spawn_plaque(grp, mat_lib, Vector3(gxp, gyp + 5.8, gzp) + gout * 1.32, gtan, gout, str(gt["tlaai"]), "threehorn", Vector3(3.0, 0.58, 0.10))
+		var gtan := Vector3(cos(ga_r), 0.0, -sin(ga_r))
+		var gout := Vector3(sin(ga_r), 0.0, cos(ga_r))
+		_spawn_plaque(grp, mat_lib, Vector3(float(gt["x"]), gyp + 9.0, float(gt["z"])) + gout * 4.3, gtan, gout, str(gt["tlaai"]), "threehorn", Vector3(3.0, 0.58, 0.10))
 
-	if not br_lots.is_empty():
+	if not kit_lots.is_empty():
 		var br_city := KratorMultikitCity.new("res://data/kits", "beast-riders")
-		town_br_city = br_city.build_plan({"lots": br_lots})
-		town_br_city.name = "PinnacleBeastRiderCity"
+		town_br_city = br_city.build_plan({"lots": kit_lots})
+		town_br_city.name = "PinnacleKitCity"
 		grp.add_child(town_br_city)
-		MRArch._build_kit_lot_colliders(br_city, br_lots, town_br_city)
+		MRArch._build_kit_lot_colliders(br_city, kit_lots, town_br_city)
 		KratorMultikitCity.update_lighting(town_br_city, Vector3.ZERO, 0.4, KratorKitLighting.MODE_TRADITIONAL, 0.0)
+		# D. THE HOUSEHOLDS' LAMP PANES (the sim lights them while a household is up after dark,
+		# apply_room_occupancy_lights): two on each kit house's front, each laid on the house's own drawn wall (a ray from
+		# in front of the house at lamp height against the piece's mesh in its own frame), never on a box's nominal face
+		var lot_by_id := {}
+		for kl3: Dictionary in kit_lots:
+			lot_by_id[str(kl3["id"])] = kl3
+		var hit_cache := {}
+		for sl_v2: Variant in layout.get("mesa_slots"):
+			var sl2: Dictionary = sl_v2
+			var L3: Variant = lot_by_id.get(str(sl2["lot"]))
+			if not (L3 is Dictionary):
+				continue
+			var xf := KratorMultikitCity._lot_transform(L3 as Dictionary)
+			for x_l: float in [-1.0, 1.0]:
+				var hit: Variant = _kit_front_at(br_city, L3 as Dictionary, x_l, hit_cache)
+				if hit == null:
+					continue
+				var hp: Array = hit
+				var lp: Vector3 = hp[0]
+				var ln: Vector3 = hp[1]
+				var wn: Vector3 = (xf.basis * ln).normalized()
+				var wp: Vector3 = xf * lp + wn * 0.05
+				_record_occupancy_window(str(sl2["id"]), str(sl2["kind"]), wp, Vector3(-wn.z, 0.0, wn.x), wn, 0.8, 0.8)
 
 	MRArch._commit_st(grp, "MesaDwellingCaneWalls", wall_cane_st, mat_lib.get_mat("wall_cane"), 3)
 	MRArch._commit_st(grp, "MesaDwellingDarkWalls", wall_dark_st, mat_lib.get_mat("wall_dark"), 3)
@@ -1453,7 +1471,7 @@ func _build_pinnacle_decals_and_rain_ripples(layout: RefCounted, mat_lib: RefCou
 		Vector3(0.0, 250.03, -242.0),
 		Vector3(58.0, 250.03, 368.0),
 		Vector3(0.0, 305.03, 10.0),
-		Vector3(0.0, 28.44, 622.0),
+		(layout.get("fair_ground") as Dictionary)["pos"] as Vector3 + Vector3(0.0, 0.04, 0.0),
 	]:
 		var rmi := MeshInstance3D.new()
 		rmi.name = "RainRippleSheet"
@@ -1464,3 +1482,440 @@ func _build_pinnacle_decals_and_rain_ripples(layout: RefCounted, mat_lib: RefCou
 		dec_grp.add_child(rmi)
 		stats["rain_ripple_sheets"] = int(stats["rain_ripple_sheets"]) + 1
 	var _unused_l := layout
+
+
+## where a kit piece's own front wall is at lamp height, in the piece's frame: a ray from in front of the piece (+z, its
+## front) back toward it 1.75 m (or 2.6 m) over the household's floor, at a lateral offset either side of the door (side -1 or 1); [point, outward
+## normal] or null. Tried at 0.3, 0.2, 0.38 and 0.12 of the piece's width; cached by piece and side.
+static func _kit_front_at(city: RefCounted, L: Dictionary, side: float, cache: Dictionary) -> Variant:
+	var parsed: Dictionary = KratorKits.parse_key(str(L.get("key", "")), "beast-riders")
+	var protos: Dictionary = city.get("protos")
+	var pid: String = str(parsed["qkey"]) + "#" + str(int(L.get("v", 0)))
+	if not protos.has(pid):
+		pid = str(parsed["qkey"]) + "#0"
+	if not protos.has(pid):
+		return null
+	var ck: String = pid + "|" + str(side)
+	if cache.has(ck):
+		return cache[ck]
+	var P: Dictionary = protos[pid]
+	var b: Array = ((P.get("meta", {}) as Dictionary).get("lighting", {}) as Dictionary).get("bounds", [])
+	var x0: float = float(b[0]) if b.size() == 6 else -float(L.get("w", 8.0)) * 0.5
+	var x1: float = float(b[3]) if b.size() == 6 else float(L.get("w", 8.0)) * 0.5
+	var z1: float = float(b[5]) if b.size() == 6 else float(L.get("d", 8.0)) * 0.5
+	var z0: float = float(b[2]) if b.size() == 6 else -float(L.get("d", 8.0)) * 0.5
+	var res: Variant = null
+	# the household's floor: a house on stilts lives a storey up (the pack's habY0)
+	var hab: float = float(((P.get("meta", {}) as Dictionary).get("lighting", {}) as Dictionary).get("habY0", 0.0))
+	for try_v: Variant in [[0.3, 1.75], [0.2, 1.75], [0.38, 1.75], [0.12, 1.75], [0.3, 2.6], [0.2, 2.6]]:
+		var frac: float = float((try_v as Array)[0])
+		var y_l: float = hab + float((try_v as Array)[1])
+		var x: float = lerpf(0.5 * (x0 + x1), (x1 if side > 0.0 else x0), frac / 0.5)
+		var a := Vector3(x, y_l, z1 + 2.0)
+		var e := Vector3(x, y_l, z0 - 0.5)
+		var best_z: float = -1e9
+		var best_n := Vector3.ZERO
+		for surf_v: Variant in (P.get("surfaces", []) as Array):
+			var surf: Dictionary = surf_v
+			if bool(surf.get("glass", false)) or bool(surf.get("non_structural", false)):
+				continue
+			var arr: Array = surf["arrays"]
+			var vtx: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+			var n_t: int = idx.size() / 3 if idx.size() > 0 else vtx.size() / 3
+			for t: int in range(n_t):
+				var p0: Vector3 = vtx[idx[3 * t]] if idx.size() > 0 else vtx[3 * t]
+				var p1: Vector3 = vtx[idx[3 * t + 1]] if idx.size() > 0 else vtx[3 * t + 1]
+				var p2: Vector3 = vtx[idx[3 * t + 2]] if idx.size() > 0 else vtx[3 * t + 2]
+				var h: Variant = Geometry3D.segment_intersects_triangle(a, e, p0, p1, p2)
+				if h != null and (h as Vector3).z > best_z:
+					best_z = (h as Vector3).z
+					var n: Vector3 = (p1 - p0).cross(p2 - p0).normalized()
+					best_n = -n if n.z < 0.0 else n
+		# the first thing the ray meets must be the front wall: upright, facing out, in the front 40% of the piece (a ray
+		# through a door or window would meet the back wall's inside)
+		if best_z > z0 + 0.6 * (z1 - z0) and best_n.z > 0.35 and absf(best_n.y) < 0.5:
+			res = [Vector3(x, y_l, best_z), Vector3(best_n.x, 0.0, best_n.z).normalized()]
+			break
+	cache[ck] = res
+	return res
+
+
+
+## the Deep Root as PRD.plan lays it: every leg of the passage a hewn tunnel (floor, walls, roof) 5.4 m high, the hall a
+## room of the plan's size on its axis with a vault's height, its roof open under the light well, the shaft up through
+## the top; the stack fig over the well with its roots down it; the rock behind the door's carved face; a lamp lit in
+## each niche
+func _build_deep_root(cav: Dictionary, st: SurfaceTool, root_st: SurfaceTool, col_sb: StaticBody3D, grp: Node3D,
+		mat_lib: RefCounted, lights_grp: Node3D) -> void:
+	var c: Vector3 = cav["center"]
+	var u2: Vector2 = cav["u"]
+	var v2: Vector2 = cav["v"]
+	var U := Vector3(u2.x, 0.0, u2.y)
+	var V := Vector3(v2.x, 0.0, v2.y)
+	var hl: float = float(cav["hall_l"]) * 0.5
+	var hw: float = float(cav["hall_w"]) * 0.5
+	var H: float = float(cav["hall_h"]) + float(cav["hall_rise"])
+	var ph: float = float(cav["pass_h"])
+	var path: Array[Vector3] = cav["path"]
+	var pw: Array[float] = cav["path_w"]
+	var local := func(p: Vector3) -> Vector2: return Vector2((p - c).dot(U), (p - c).dot(V))
+	var in_hall := func(p: Vector3) -> bool:
+		var l: Vector2 = local.call(p)
+		return absf(l.x) < hl - 0.05 and absf(l.y) < hw - 0.05
+	# THE PASSAGE: a leg from each point to the next
+	var entry := Vector2.ZERO
+	var entry_w: float = 5.0
+	for i: int in range(1, path.size()):
+		var a: Vector3 = path[i - 1]
+		var b: Vector3 = path[i]
+		var w: float = maxf(pw[i - 1], pw[i])
+		if in_hall.call(b) and not in_hall.call(a):
+			# the leg ends in the hall: its tunnel stops at the hall's wall
+			var la: Vector2 = local.call(a)
+			var lb: Vector2 = local.call(b)
+			var t: float = 1.0
+			if absf(lb.x - la.x) > 1e-3:
+				t = clampf((signf(la.x) * hl - la.x) / (lb.x - la.x), 0.0, 1.0)
+			entry = la.lerp(lb, t)
+			entry_w = w
+			_emit_tread_way(st, col_sb, [a, b] as Array[Vector3], w)
+			b = a.lerp(b, t)
+		else:
+			_emit_tread_way(st, col_sb, [a, b] as Array[Vector3], w)
+		var dv: Vector3 = b - a
+		if dv.length() < 0.05:
+			continue
+		var dn: Vector3 = dv.normalized()
+		var sd := Vector3(-dv.z, 0.0, dv.x).normalized()
+		var mid: Vector3 = (a + b) * 0.5
+		for sg: float in [-1.0, 1.0]:
+			var wc: Vector3 = mid + sd * sg * (w * 0.5 + 0.4) + Vector3(0.0, ph * 0.5, 0.0)
+			MRTerrain._add_oriented_box_mesh(st, wc, dn, sd, dv.length() + 0.9, ph + 1.0, 0.8)
+			MRTerrain._add_oriented_box_collider(col_sb, wc, dn, sd, dv.length() + 0.9, ph + 1.0, 0.8)
+		MRTerrain._add_oriented_box_mesh(st, mid + Vector3(0.0, ph + 0.3, 0.0), dn, sd, dv.length() + 0.9, 0.6, w + 1.6)
+	# THE HALL: floor, walls (the passage's end open), the roof at the vault's crown, open under the light well
+	MRTerrain._add_oriented_box_mesh(st, c - Vector3(0.0, 0.35, 0.0), U, V, hl * 2.0 + 1.6, 0.7, hw * 2.0 + 1.6)
+	MRTerrain._add_oriented_box_collider(col_sb, c - Vector3(0.0, 0.35, 0.0), U, V, hl * 2.0 + 1.6, 0.7, hw * 2.0 + 1.6)
+	var wall := func(c0: Vector2, c1: Vector2) -> void:
+		var p0: Vector3 = c + U * c0.x + V * c0.y
+		var p1: Vector3 = c + U * c1.x + V * c1.y
+		var d: Vector3 = p1 - p0
+		if d.length() < 0.1:
+			return
+		var s_n := Vector3(-d.z, 0.0, d.x).normalized()
+		var m: Vector3 = (p0 + p1) * 0.5 + Vector3(0.0, H * 0.5, 0.0)
+		MRTerrain._add_oriented_box_mesh(st, m, d.normalized(), s_n, d.length() + 1.6, H + 0.6, 0.8)
+		MRTerrain._add_oriented_box_collider(col_sb, m, d.normalized(), s_n, d.length() + 1.6, H + 0.6, 0.8)
+	wall.call(Vector2(-hl, -hw - 0.4), Vector2(hl, -hw - 0.4))
+	wall.call(Vector2(-hl, hw + 0.4), Vector2(hl, hw + 0.4))
+	for ex: float in [-1.0, 1.0]:
+		var xe: float = ex * (hl + 0.4)
+		if entry != Vector2.ZERO and signf(entry.x) == ex:
+			var g0: float = entry.y - entry_w * 0.5 - 0.2
+			var g1: float = entry.y + entry_w * 0.5 + 0.2
+			wall.call(Vector2(xe, -hw), Vector2(xe, g0 - 0.8))
+			wall.call(Vector2(xe, g1 + 0.8), Vector2(xe, hw))
+			# over the opening, from the passage's roof to the hall's
+			var mo: Vector3 = c + U * xe + V * entry.y + Vector3(0.0, (ph + H) * 0.5 + 0.3, 0.0)
+			MRTerrain._add_oriented_box_mesh(st, mo, V, U, g1 - g0, H - ph, 0.8)
+		else:
+			wall.call(Vector2(xe, -hw), Vector2(xe, hw))
+	var wl: Vector2 = local.call(Vector3((cav["well_c"] as Vector2).x, c.y, (cav["well_c"] as Vector2).y))
+	var wr: float = float(cav["skylight_r"]) + 0.4
+	var roof := func(a0: float, a1: float, b0: float, b1: float) -> void:
+		if a1 - a0 < 0.1 or b1 - b0 < 0.1:
+			return
+		var m: Vector3 = c + U * (0.5 * (a0 + a1)) + V * (0.5 * (b0 + b1)) + Vector3(0.0, H + 0.4, 0.0)
+		MRTerrain._add_oriented_box_mesh(st, m, U, V, a1 - a0 + 0.8, 0.8, b1 - b0 + 0.8)
+	roof.call(-hl - 0.8, wl.x - wr, -hw - 0.8, hw + 0.8)
+	roof.call(wl.x + wr, hl + 0.8, -hw - 0.8, hw + 0.8)
+	roof.call(wl.x - wr, wl.x + wr, -hw - 0.8, wl.y - wr)
+	roof.call(wl.x - wr, wl.x + wr, wl.y + wr, hw + 0.8)
+	# THE LIGHT WELL: its shaft from the hall's roof up to the top
+	var wc3 := Vector3((cav["well_c"] as Vector2).x, 0.0, (cav["well_c"] as Vector2).y)
+	var y_r: float = c.y + H
+	var y_t: float = 250.0
+	for k: int in range(16):
+		var a_k: float = (float(k) + 0.5) / 16.0 * TAU
+		var o_k := Vector3(cos(a_k), 0.0, sin(a_k))
+		var t_k := Vector3(-o_k.z, 0.0, o_k.x)
+		MRTerrain._add_oriented_box_mesh(st, wc3 + o_k * (wr + 0.4) + Vector3(0.0, 0.5 * (y_r + y_t), 0.0), t_k, o_k, TAU * (wr + 0.4) / 16.0 + 0.3, y_t - y_r + 0.4, 0.8)
+	var fig: Dictionary = cav.get("fig", {})
+	# THE STACK FIG over the light well (89f-host-cavern.js): its trunk, five crowns, and roots from its foot over the lip
+	# and down the well
+	if not fig.is_empty():
+		var fp := Vector3(float(fig["x"]), float(fig["y"]), float(fig["z"]))
+		var fh2: float = float(fig.get("H", 16.0))
+		var tr := MeshInstance3D.new()
+		tr.name = "DeepRootStackFig"
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = 0.55
+		cyl.bottom_radius = 1.1
+		cyl.height = fh2 * 0.55
+		cyl.radial_segments = 10
+		tr.mesh = cyl
+		tr.material_override = mat_lib.get_mat("bark_deadwood")
+		tr.position = fp + Vector3(0.0, fh2 * 0.275, 0.0)
+		grp.add_child(tr)
+		MRTerrain._add_oriented_box_collider(col_sb, tr.position, Vector3.UP, Vector3.RIGHT, fh2 * 0.55, 1.4, 1.4)
+		for k_c: int in range(5):
+			var a_c: float = float(k_c) * 1.26
+			var r_c: float = 2.5 + 1.5 * float(k_c % 2)
+			var cr := MeshInstance3D.new()
+			var sph := SphereMesh.new()
+			sph.radius = 3.4 + 0.6 * float(k_c % 3)
+			sph.height = sph.radius * 2.0
+			sph.radial_segments = 12
+			sph.rings = 6
+			cr.mesh = sph
+			cr.material_override = mat_lib.get_mat("foliage_banyan")
+			cr.scale = Vector3(1.2, 0.75, 1.2)
+			cr.position = fp + Vector3(cos(a_c) * r_c, fh2 * 0.62 + float(k_c % 3) * 1.4, sin(a_c) * r_c)
+			grp.add_child(cr)
+		# the roots from the trunk's foot over the well's lip, then down
+		var to_w := Vector3(wc3.x - fp.x, 0.0, wc3.z - fp.z)
+		var dl: float = maxf(0.01, to_w.length())
+		for k_r: int in range(14):
+			var a_r: float = float(k_r) / 14.0 * TAU
+			var s0 := Vector3(fp.x + cos(a_r) * 0.9, fp.y + 0.6, fp.z + sin(a_r) * 0.9)
+			var lip := Vector3(wc3.x - to_w.x / dl * (wr - 1.0) + cos(a_r) * 0.8, fp.y - 1.5, wc3.z - to_w.z / dl * (wr - 1.0) + sin(a_r) * 0.8)
+			var mid2 := Vector3((s0.x + lip.x) * 0.5, fp.y + 0.2, (s0.z + lip.z) * 0.5)
+			var hsh2: float = fposmod(sin(float(k_r) * 78.233) * 43758.5453, 1.0)
+			# the station's root length (fig.roots m, 0.8 to 1.2 of it), from the fig's foot
+			var bot := Vector3(lip.x + cos(a_r) * 0.3, fp.y - float(fig.get("roots", 17.0)) * (0.8 + 0.4 * hsh2), lip.z + sin(a_r) * 0.3)
+			var th2: float = 0.14 + 0.1 * float(k_r % 3)
+			var prev2: Vector3 = s0
+			# hanging, a root sways a little either way on its way down
+			var side_r := Vector3(-sin(a_r), 0.0, cos(a_r))
+			var dn1: Vector3 = lip.lerp(bot, 0.35) + side_r * (0.5 * (hsh2 - 0.5)) + Vector3(cos(a_r), 0.0, sin(a_r)) * 0.25
+			var dn2: Vector3 = lip.lerp(bot, 0.7) - side_r * (0.6 * (hsh2 - 0.3))
+			for q_r: Vector3 in [mid2, lip, dn1, dn2, bot]:
+				var rv2: Vector3 = q_r - prev2
+				MRTerrain._add_oriented_box_mesh(root_st, (prev2 + q_r) * 0.5, rv2.normalized(), Vector3(-sin(a_r), 0.0, cos(a_r)), rv2.length() + 0.1, th2, th2)
+				prev2 = q_r
+	# the rock behind the carved face: the face stands where the station's wall was; this world's wall is drawn a little
+	# differently, so the cut is lined from the face's back into the wall (cheeks either side of the passage, a lintel over
+	# it), the gap closed and the opening cut through the wall framed
+	for d0_v: Variant in ((PRPlan.plan().get("cavern", {}) as Dictionary).get("dress", []) as Array):
+		var F: Dictionary = d0_v
+		if str(F.get("key", "")) != "br_bldg_rock_cavern_door":
+			continue
+		var ry_f: float = float(F.get("ry", 0.0))
+		var fw := Vector3(sin(ry_f), 0.0, cos(ry_f))
+		var lat := Vector3(cos(ry_f), 0.0, -sin(ry_f))
+		var fc := Vector3(float(F["x"]), float(F["y"]), float(F["z"]))
+		var half_w: float = float(F.get("w", 16.9)) * 0.5 - 0.2
+		var fh: float = float(F.get("h", 14.8)) - 0.4
+		var depth: float = 9.0
+		var back: Vector3 = fc - fw * (float(F.get("d", 3.2)) * 0.5 + depth * 0.5 - 0.1)
+		var pw2: float = float(pw[0]) * 0.5 + 0.8
+		var cw: float = half_w - pw2
+		for sg_f: float in [-1.0, 1.0]:
+			var cc: Vector3 = back + lat * sg_f * (pw2 + cw * 0.5) + Vector3(0.0, fh * 0.5, 0.0)
+			MRTerrain._add_oriented_box_mesh(st, cc, lat, fw, cw, fh, depth)
+			MRTerrain._add_oriented_box_collider(col_sb, cc, lat, fw, cw, fh, depth)
+		var lh: float = fh - (ph + 0.6)
+		MRTerrain._add_oriented_box_mesh(st, back + Vector3(0.0, ph + 0.6 + lh * 0.5, 0.0), lat, fw, pw2 * 2.0 + 0.1, lh, depth)
+	# the plaque over the door, and a lamp in each lamp niche (the station's five shrines)
+	var dp: Vector3 = cav["portal_pos"]
+	var dn2: Vector2 = cav["door_n"]
+	var dN := Vector3(dn2.x, 0.0, dn2.y)
+	_spawn_plaque(grp, mat_lib, dp + Vector3(0.0, 7.2, 0.0) + dN * 1.2, Vector3(dN.z, 0.0, -dN.x), dN, str(cav["tlaai"]), "quetzal", Vector3(2.8, 0.58, 0.10))
+	for d_v: Variant in ((PRPlan.plan().get("cavern", {}) as Dictionary).get("dress", []) as Array):
+		var D: Dictionary = d_v
+		if str(D.get("key", "")) != "br_bldg_rock_lamp_niche" and str(D.get("key", "")) != "br_bldg_rock_tribe_niche":
+			continue
+		var ry_d: float = float(D.get("ry", 0.0))
+		var fwd := Vector3(sin(ry_d), 0.0, cos(ry_d))
+		var lp := Vector3(float(D["x"]), float(D["y"]) + 2.0, float(D["z"])) + fwd * 0.9
+		var shrine: bool = str(D["key"]) == "br_bldg_rock_lamp_niche"
+		_spawn_indoor_omni(lights_grp, lp, false, 1.35 if shrine else 0.8, 16.0 if shrine else 9.0, "deep_root_cavern", "shrine")
+
+
+
+## the Stair as 89-host-roosts.js draws it, from the station's tread records [x, y, z, r, k, rf, w]
+func _build_stair(sst: Dictionary, stone_st: SurfaceTool, dk_st: SurfaceTool, plank_st: SurfaceTool, timber_st: SurfaceTool,
+		rope_st: SurfaceTool, shingle_st: SurfaceTool, col_sb: StaticBody3D) -> void:
+	var raw: Array = sst["raw"]
+	if raw.size() < 2:
+		return
+	var c: Vector2 = sst["c"]
+	var w0: float = float(sst["w"])
+	var P := func(p: Array) -> Vector3: return Vector3(float(p[0]), float(p[1]), float(p[2]))
+	# a point moved dr out from the mesa's centre (and dy up)
+	var ray := func(p: Vector3, dr: float, dy: float) -> Vector3:
+		var a: float = atan2(p.z - c.y, p.x - c.x)
+		return Vector3(p.x + cos(a) * dr, p.y + dy, p.z + sin(a) * dr)
+	var sh: int = clampi(int(sst["shoulder"]), 1, raw.size() - 1)
+	var head: Array[Vector3] = []
+	for i: int in range(sh + 1):
+		head.append(P.call(raw[i]))
+	_emit_tread_way(stone_st, col_sb, head, float((raw[0] as Array)[6]) if (raw[0] as Array).size() > 6 else w0)
+	# the run, flight by flight (k): each flight carries the last tread of the one before
+	var segs: Array = []
+	var seg: Array = []
+	for i2: int in range(sh, raw.size()):
+		var p: Array = raw[i2]
+		if not seg.is_empty() and int((seg[seg.size() - 1] as Array)[4]) != int(p[4]):
+			segs.append(seg)
+			var last: Array = (seg[seg.size() - 1] as Array).duplicate()
+			last[4] = p[4]
+			seg = [last]
+		seg.append(p)
+	segs.append(seg)
+	for sg_v: Variant in segs:
+		var sg: Array = sg_v
+		if sg.size() < 2:
+			continue
+		var odd: bool = int((sg[0] as Array)[4]) % 2 == 1
+		var ww: float = float((sg[sg.size() - 1] as Array)[6]) if (sg[sg.size() - 1] as Array).size() > 6 else w0
+		var pts: Array[Vector3] = []
+		for q_v: Variant in sg:
+			pts.append(P.call(q_v))
+		_emit_tread_way(plank_st if odd else stone_st, col_sb, pts, ww)
+		if odd:
+			# the gallery: a rope rail on posts along its outer edge, brackets and ledgers into the rock 3.6 m under it
+			for i3: int in range(0, sg.size(), 5):
+				var q: Array = sg[i3]
+				var pq: Vector3 = pts[i3]
+				var o: Vector3 = ray.call(pq, ww * 0.5, 0.0)
+				var inn: Vector3 = ray.call(pq, -ww * 0.5, 0.0)
+				MRTerrain._add_oriented_box_mesh(timber_st, o + Vector3(0.0, 0.5, 0.0), Vector3.UP, (o - inn).normalized(), 1.1, 0.14, 0.14)
+				var rf: float = float(q[5]) if q.size() > 5 and q[5] != null else 0.0
+				if rf > 0.0:
+					var ft: Vector3 = ray.call(pq, rf - 0.3 - float(q[3]), -3.6)
+					for e: Vector3 in [o, inn]:
+						var top_e: Vector3 = e - Vector3(0.0, 0.2, 0.0)
+						var dv: Vector3 = top_e - ft
+						MRTerrain._add_oriented_box_mesh(timber_st, (ft + top_e) * 0.5, dv.normalized(), Vector3(-dv.z, 0.0, dv.x).normalized(), dv.length(), 0.3, 0.3)
+			for i4: int in range(1, pts.size()):
+				var a: Vector3 = ray.call(pts[i4 - 1], ww * 0.5, 1.0)
+				var b: Vector3 = ray.call(pts[i4], ww * 0.5, 1.0)
+				if a.distance_to(b) > 0.05:
+					MRTerrain._add_oriented_box_mesh(rope_st, (a + b) * 0.5, (b - a).normalized(), Vector3(-(b - a).z, 0.0, (b - a).x).normalized(), a.distance_to(b), 0.06, 0.06)
+		else:
+			# the masonry under the cut flight: from both edges down to the rock 2.7 m under it
+			for i5: int in range(sg.size() - 1):
+				var p0: Array = sg[i5]
+				var p1: Array = sg[i5 + 1]
+				var r0: float = float(p0[5]) if p0.size() > 5 and p0[5] != null and float(p0[5]) > 0.0 else float(p0[3])
+				var r1: float = float(p1[5]) if p1.size() > 5 and p1[5] != null and float(p1[5]) > 0.0 else float(p1[3])
+				var fp: Vector3 = ray.call(pts[i5], r0 - 0.2 - float(p0[3]), -2.7)
+				var fq: Vector3 = ray.call(pts[i5 + 1], r1 - 0.2 - float(p1[3]), -2.7)
+				for sd: float in [0.5, -0.5]:
+					var e0: Vector3 = ray.call(pts[i5], ww * sd, 0.0)
+					var e1: Vector3 = ray.call(pts[i5 + 1], ww * sd, 0.0)
+					_quad_both(dk_st, e0, e1, fq, fp)
+			# the parapet: a stone coping every second tread along the outer edge
+			for i6: int in range(0, sg.size() - 2, 2):
+				var a2: Vector3 = ray.call(pts[i6], ww * 0.5, 0.45)
+				var b2: Vector3 = ray.call(pts[i6 + 2], ww * 0.5, 0.45)
+				if a2.distance_to(b2) > 0.05:
+					var d2: Vector3 = (b2 - a2).normalized()
+					var s2 := Vector3(-d2.z, 0.0, d2.x).normalized()
+					MRTerrain._add_oriented_box_mesh(stone_st, (a2 + b2) * 0.5, d2, s2, a2.distance_to(b2) + 0.1, 0.9, 0.5)
+					MRTerrain._add_oriented_box_collider(col_sb, (a2 + b2) * 0.5, d2, s2, a2.distance_to(b2) + 0.1, 0.9, 0.5)
+	# THE LANDINGS: a stone platform at each turn, from the cut flight's inner edge out past the gallery, on its wedge
+	for L_v: Variant in (sst["slabs"] as Array):
+		var L: Dictionary = L_v
+		var y: float = float(L["y"])
+		var E: Array = L["ends"]
+		if E.size() < 2:
+			continue
+		var outer: float = float(L["outer"])
+		var rf_l: float = (float(L["rf"]) if L.get("rf") != null and float(L["rf"]) > 0.0 else float((E[1] as Dictionary)["inner"]) + 1.5) - 0.2
+		var A := func(a: float, r: float, h: float) -> Vector3: return Vector3(c.x + cos(a) * r, y + h, c.y + sin(a) * r)
+		for i7: int in range(E.size() - 1):
+			var e: Dictionary = E[i7]
+			var f: Dictionary = E[i7 + 1]
+			var ea: float = float(e["a"])
+			var fa: float = float(f["a"])
+			_quad_both(stone_st, A.call(ea, float(e["inner"]), 0.02), A.call(ea, outer, 0.02), A.call(fa, outer, 0.02), A.call(fa, float(f["inner"]), 0.02))
+			_quad_both(dk_st, A.call(ea, outer, 0.0), A.call(fa, outer, 0.0), A.call(fa, rf_l, -3.0), A.call(ea, rf_l, -3.0))
+			_quad_both(dk_st, A.call(ea, float(e["inner"]), 0.0), A.call(fa, float(f["inner"]), 0.0), A.call(fa, rf_l, -3.0), A.call(ea, rf_l, -3.0))
+			var m: Vector3 = (A.call(ea, (float(e["inner"]) + outer) * 0.5, -0.15) + A.call(fa, (float(f["inner"]) + outer) * 0.5, -0.15)) * 0.5
+			var dl: Vector3 = A.call(fa, outer, 0.0) - A.call(ea, outer, 0.0)
+			var ln: float = maxf(dl.length(), 0.3)
+			var sdl := Vector3(-dl.z, 0.0, dl.x).normalized()
+			MRTerrain._add_oriented_box_collider(col_sb, m, dl.normalized() if dl.length() > 0.01 else Vector3.RIGHT, sdl if dl.length() > 0.01 else Vector3.BACK, ln + 0.2, 0.3, absf(outer - float(e["inner"])) + 0.4)
+			var c0: Vector3 = A.call(ea, outer - 0.25, 0.45)
+			var c1: Vector3 = A.call(fa, outer - 0.25, 0.45)
+			if c0.distance_to(c1) > 0.05:
+				MRTerrain._add_oriented_box_mesh(stone_st, (c0 + c1) * 0.5, (c1 - c0).normalized(), Vector3(-(c1 - c0).z, 0.0, (c1 - c0).x).normalized(), c0.distance_to(c1) + 0.1, 0.9, 0.5)
+				MRTerrain._add_oriented_box_collider(col_sb, (c0 + c1) * 0.5, (c1 - c0).normalized(), Vector3(-(c1 - c0).z, 0.0, (c1 - c0).x).normalized(), c0.distance_to(c1) + 0.1, 0.9, 0.5)
+	# the path of steps down the debris slope, 2.4 m wide, seated on this world's ground
+	var gpts: Array[Vector3] = []
+	for g_v: Variant in (sst["ground"] as Array):
+		gpts.append((g_v as Vector3) + Vector3(0.0, 0.15, 0.0))
+	if gpts.size() > 1:
+		_emit_tread_way(stone_st, col_sb, gpts, 2.4)
+
+
+## a quad drawn from both sides (the Stair's masonry is seen from below and above)
+static func _quad_both(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
+	var n: Vector3 = (b - a).cross(d - a)
+	if n.length_squared() < 1e-8:
+		n = (c - a).cross(d - b)
+	if n.length_squared() < 1e-8:
+		return
+	n = n.normalized()
+	for side: float in [1.0, -1.0]:
+		var nn: Vector3 = n * side
+		MRTerrain._emit_quad_outward(st, a, nn, Vector2(a.x + a.z, a.y) * 0.25, b, nn, Vector2(b.x + b.z, b.y) * 0.25,
+			c, nn, Vector2(c.x + c.z, c.y) * 0.25, d, nn, Vector2(d.x + d.z, d.y) * 0.25)
+
+
+
+## a way of the station's treads (a stair, a ramp, a climb): a slab from each point to the next, walkable, with colliders
+static func _emit_tread_way(st: SurfaceTool, col_sb: StaticBody3D, pts: Array[Vector3], w: float) -> void:
+	for i: int in range(1, pts.size()):
+		var a: Vector3 = pts[i - 1]
+		var b: Vector3 = pts[i]
+		var dv: Vector3 = b - a
+		var hl: float = Vector2(dv.x, dv.z).length()
+		if hl < 0.05:
+			continue
+		var side := Vector3(-dv.z, 0.0, dv.x).normalized()
+		# a sloped flight from each tread to the next (walkable: the station's stairs rise about 32 degrees)
+		var mid: Vector3 = (a + b) * 0.5 - Vector3(0.0, 0.16, 0.0)
+		MRTerrain._add_oriented_box_mesh(st, mid, dv.normalized(), side, dv.length() + 0.08, 0.32, w)
+		MRTerrain._add_oriented_box_collider(col_sb, mid, dv.normalized(), side, dv.length() + 0.08, 0.34, w)
+
+
+## a field cell laid on the drawn ground: its four corners split 4 x 4, each vertex at the ground's height plus lift
+static func _emit_ground_quad(st: SurfaceTool, layout: RefCounted, cn: Array[Vector2], lift: float) -> void:
+	var n: int = 4
+	var g: Array = []
+	for i: int in range(n + 1):
+		var row: Array = []
+		var u: float = float(i) / float(n)
+		for j: int in range(n + 1):
+			var v: float = float(j) / float(n)
+			var p: Vector2 = cn[0].lerp(cn[1], u).lerp(cn[3].lerp(cn[2], u), v)
+			row.append(Vector3(p.x, float(layout.call("terrain_h", p.x, p.y)) + lift, p.y))
+		g.append(row)
+	for i2: int in range(n):
+		for j2: int in range(n):
+			var a: Vector3 = g[i2][j2]
+			var b: Vector3 = g[i2 + 1][j2]
+			var c: Vector3 = g[i2 + 1][j2 + 1]
+			var d: Vector3 = g[i2][j2 + 1]
+			for tri: Array in [[a, b, c], [a, c, d]]:
+				var t0: Vector3 = tri[0]
+				var t1: Vector3 = tri[1]
+				var t2: Vector3 = tri[2]
+				# Godot's front faces wind clockwise seen from the normal's side: face the sky
+				if (t1 - t0).cross(t2 - t0).y > 0.0:
+					var tmp: Vector3 = t1
+					t1 = t2
+					t2 = tmp
+				st.set_normal(Vector3.UP)
+				st.set_uv(Vector2(t0.x, t0.z) * 0.25)
+				st.add_vertex(t0)
+				st.set_normal(Vector3.UP)
+				st.set_uv(Vector2(t1.x, t1.z) * 0.25)
+				st.add_vertex(t1)
+				st.set_normal(Vector3.UP)
+				st.set_uv(Vector2(t2.x, t2.z) * 0.25)
+				st.add_vertex(t2)

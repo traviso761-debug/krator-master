@@ -101,7 +101,7 @@ way to the way in nearest its goal (`kora_exit`), not over the rock, and that ri
 Raising one store's haul level drains the porters from every other store (the refectory at 900 kg: 743 meals short):
 deepen the store that ran dry, read `short meals by why` in the audit first. Audit 24 of 25: walking 14.2%, 16 short, C9
 one pilgrim. Skywatch's works teach their trades (7e43a3810: `WORK_TRADE`, pace from skill, NPC gain x0.002 of a PC's,
-the owner's "more true to life"). Still to move: Skywatch (`WALK_M_PER_MIN` 80), Battered Port and Erewhon (72, through esper.gd's layer), Girder (3.3 on a 48-minute day).
+the owner's "more true to life"). The audit of every Godot sim and the plan to make them one: `godot/krator/sim/RECONCILE.md`. Still to move: Skywatch (`WALK_M_PER_MIN` 80), Battered Port and Erewhon (72; esper.gd's host, each its own layer: Battered Port a fork of Esper's, Erewhon a rewrite), Girder (3.3 on a 48-minute day).
 
 ### Loj Twenny (JS, `settlements/loj-twenny`): audited, port in progress
 `tests/audit-lt-sim.js` (node, f830e8979): 11 of 19 over 5 days. Walks take a median of 61 game minutes (238 m at the
