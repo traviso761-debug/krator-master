@@ -381,6 +381,238 @@
     }
    }
   },
+  "penal-cableway": {
+   "id": "penal-cableway",
+   "name": "Penal labour sites and the Verge oil-barrel cableway",
+   "culture": "mixed",
+   "lineage": "native",
+   "pack": "penal-cableway",
+   "native": true,
+   "defaultDoorH": 2.25,
+   "access": "ground",
+   "pieceCount": 12,
+   "tradeCount": 0,
+   "order": [
+    "tal_penal_skarn_camp",
+    "hl_rep_bore_stockade",
+    "dhelv_penal_salt_quarry",
+    "et_penal_dredge_camp",
+    "pyl_slag_pit_camp",
+    "dalab_penal_clay_vats",
+    "xa_penal_adit_camp",
+    "et_penal_salt_corvee_camp",
+    "ind_cableway_head",
+    "ind_cableway_tail",
+    "ind_cableway_pylon",
+    "ind_cableway_barrel_car"
+   ],
+   "trades": {},
+   "pieces": {
+    "tal_penal_skarn_camp": {
+     "name": "Talian penal skarn and silver shafts (PL-01)",
+     "w": 38.1,
+     "d": 30.1,
+     "h": 10.45,
+     "variants": 1,
+     "family": "penal_labor_site",
+     "wealth": 0.3,
+     "types": [
+      "penal_labor_site",
+      "chain_gang_barracks",
+      "guard_post"
+     ],
+     "doorH": 2.6,
+     "culture": "talia",
+     "venue": "penal_labor_site"
+    },
+    "hl_rep_bore_stockade": {
+     "name": "Republic bore stockade, Cascade-Drum bore face (PL-02/PL-05)",
+     "w": 38.1,
+     "d": 31.1,
+     "h": 10.304,
+     "variants": 1,
+     "family": "penal_labor_site",
+     "wealth": 0.3,
+     "types": [
+      "penal_labor_site",
+      "bore_face",
+      "chain_gang_barracks",
+      "guard_post"
+     ],
+     "doorH": 2.5,
+     "culture": "highlands-republican",
+     "venue": "penal_labor_site"
+    },
+    "dhelv_penal_salt_quarry": {
+     "name": "Dhelv penal salt and lime quarry, tuff-cistern cutters (PL-03)",
+     "w": 38.1,
+     "d": 31.1,
+     "h": 7.14,
+     "variants": 1,
+     "family": "penal_labor_site",
+     "wealth": 0.3,
+     "types": [
+      "penal_labor_site",
+      "chain_gang_barracks",
+      "guard_post"
+     ],
+     "doorH": 2.5,
+     "culture": "zeijani",
+     "venue": "penal_labor_site"
+    },
+    "et_penal_dredge_camp": {
+     "name": "Ling-Ma penal canal-dredging and kaolin-pit corvee camp (PL-04)",
+     "w": 38.1,
+     "d": 30.1,
+     "h": 7.949,
+     "variants": 1,
+     "family": "penal_labor_site",
+     "wealth": 0.3,
+     "types": [
+      "penal_labor_site",
+      "chain_gang_barracks",
+      "guard_post"
+     ],
+     "doorH": 2.5,
+     "culture": "eternian",
+     "venue": "penal_labor_site"
+    },
+    "pyl_slag_pit_camp": {
+     "name": "Pylon Monolith slag-pit penal camp",
+     "w": 38.1,
+     "d": 30.1,
+     "h": 7.14,
+     "variants": 1,
+     "family": "penal_labor_site",
+     "wealth": 0.3,
+     "types": [
+      "penal_labor_site",
+      "chain_gang_barracks",
+      "guard_post"
+     ],
+     "doorH": 2.6,
+     "culture": "pylon",
+     "venue": "penal_labor_site"
+    },
+    "dalab_penal_clay_vats": {
+     "name": "Kleibruk penal clay pits and biogel-mash vats (PL-06)",
+     "w": 50.1,
+     "d": 40.1,
+     "h": 10.986,
+     "variants": 1,
+     "family": "penal_labor_site",
+     "wealth": 0.3,
+     "types": [
+      "penal_labor_site",
+      "chain_gang_barracks",
+      "guard_post"
+     ],
+     "doorH": 3.6,
+     "culture": "dalab",
+     "venue": "penal_labor_site"
+    },
+    "xa_penal_adit_camp": {
+     "name": "Strongwall penal adits and rampart corvee stockade (PL-07)",
+     "w": 38.3,
+     "d": 30.4,
+     "h": 9.55,
+     "variants": 1,
+     "family": "penal_labor_site",
+     "wealth": 0.3,
+     "types": [
+      "penal_labor_site",
+      "chain_gang_barracks",
+      "guard_post"
+     ],
+     "doorH": 2.4,
+     "culture": "xanadu",
+     "venue": "penal_labor_site"
+    },
+    "et_penal_salt_corvee_camp": {
+     "name": "Saltwhite Gate frontier salt-pan and road corvee camp (PL-09)",
+     "w": 36.1,
+     "d": 28.1,
+     "h": 7.949,
+     "variants": 1,
+     "family": "penal_labor_site",
+     "wealth": 0.3,
+     "types": [
+      "penal_labor_site",
+      "chain_gang_barracks",
+      "guard_post"
+     ],
+     "doorH": 2.5,
+     "culture": "eternian",
+     "venue": "penal_labor_site"
+    },
+    "ind_cableway_head": {
+     "name": "Verge cableway head station (naphtha winch)",
+     "w": 15.2,
+     "d": 18.7,
+     "h": 8.45,
+     "variants": 1,
+     "family": "cableway",
+     "wealth": 0.55,
+     "types": [
+      "cableway",
+      "cableway_station",
+      "transshipment_yard"
+     ],
+     "doorH": 2.4,
+     "culture": "locus",
+     "venue": "cableway_station"
+    },
+    "ind_cableway_tail": {
+     "name": "Verge cableway foot station (return and tension)",
+     "w": 13.2,
+     "d": 17.7,
+     "h": 6.48,
+     "variants": 1,
+     "family": "cableway",
+     "wealth": 0.55,
+     "types": [
+      "cableway",
+      "cableway_station",
+      "transshipment_yard"
+     ],
+     "doorH": 2.4,
+     "culture": "locus",
+     "venue": "cableway_station"
+    },
+    "ind_cableway_pylon": {
+     "name": "Verge cableway line pylon",
+     "w": 5.0,
+     "d": 3.9,
+     "h": 15.96,
+     "variants": 1,
+     "family": "cableway",
+     "wealth": 0.55,
+     "types": [
+      "cableway",
+      "cableway_pylon"
+     ],
+     "doorH": 2.4,
+     "culture": "locus",
+     "venue": "cableway_pylon"
+    },
+    "ind_cableway_barrel_car": {
+     "name": "Verge cableway barrel car (six sealed drums)",
+     "w": 3.2,
+     "d": 2.4,
+     "h": 5.166,
+     "variants": 1,
+     "family": "cableway",
+     "wealth": 0.55,
+     "types": [
+      "cableway",
+      "cableway_car"
+     ],
+     "doorH": 2.25,
+     "culture": "locus",
+     "venue": "cableway_car"
+    }
+   }
+  },
   "industry-furnaces": {
    "id": "industry-furnaces",
    "name": "Industry: furnaces, kilns and vats (workshop I/O chains)",
@@ -773,6 +1005,6 @@
    }
   }
  },
- "kitCount": 4,
- "totalPieces": 29
+ "kitCount": 6,
+ "totalPieces": 51
 }
