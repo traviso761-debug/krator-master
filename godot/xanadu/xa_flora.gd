@@ -192,6 +192,14 @@ func _adopt_lib() -> void:
 			var B := {}
 			var st := XaOH.build_protos(P, B, repo_oh, {})
 			_oh_lib = {"protos": P, "by_species": B, "stats": st}, true, "xa_flora: Oidong & High Rift")
+	# KLPLANT TWIGS ON THE KITS' TREES (krator/lplant/README.md), off unless asked: KRATOR_LPLANT_GRAFT=<species>,... grows
+	# L-system twig sprays off those species' rod boughs, one more part a prototype (awaiting the owner's look, 2026-12-15)
+	var lp_sp := OS.get_environment("KRATOR_LPLANT_GRAFT").split(",", false)
+	if lp_sp == PackedStringArray(["*"]):
+		lp_sp = PackedStringArray(by_species.keys())
+	if lib_ok and not lp_sp.is_empty():
+		var lp: Dictionary = preload("res://krator/lplant/lplant_graft.gd").graft_protos(protos, by_species, lp_sp, 1215)
+		print("xa_flora: lplant grafts: %d prototypes, %d sprays, %d triangles in %d ms" % [lp["protos"], lp["sprays"], lp["tris"], lp["ms"]])
 	_centre = Vector2(INF, INF)
 	if lib_ok:
 		_request(_eye())
