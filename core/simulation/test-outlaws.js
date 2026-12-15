@@ -17,7 +17,7 @@ function freshSim() {
 // ---- 1. Inertness when unused & full persistent templates (BF-01..10, PF-01..06)
 freshSim();
 T.ok('77-sim-6-outlaws.js is strictly inert until SIM.outlaws / SIM.bounty is called',
-  SIM.OUTLAWS === null && SIM.BOUNTY === null && Object.keys(SIM.OUTLAW_TEMPLATES).length === 16);
+  SIM.OUTLAWS === null && SIM.BOUNTY === null && Object.keys(SIM.OUTLAW_TEMPLATES).length === 17);   // BF-11, the Black Ninth, since 2026-12-14
 T.ok('BF-05 Salt-Thirsters, BF-06 Glass-Eaters & BF-07 Tin-Skulls carry their distinct ethos, appetites and bluff/bribe mechanics',
   SIM.OUTLAW_TEMPLATES['BF-05'].wants[0] === 'water' &&
   SIM.OUTLAW_TEMPLATES['BF-06'].fenceSell.indexOf('fireclay') >= 0 &&

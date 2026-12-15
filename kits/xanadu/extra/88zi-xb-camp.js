@@ -9,7 +9,7 @@
      XBCAMP.hq(o)     KCAMP.outlawHQ(XBCAMP.opts(o)): the record, every slot with its fill and its place
      XBCAMP.FILLS     the kit's fills: a slot kind to an XA def key (the page's xa_xb_hq draws them), or a bay of the shell
      XBCAMP.SITE      where the HQ's pieces stand round the yard's centre (the tower behind it, the caves to the west)
-     XBCAMP.SIM_TEMPLATE  the faction's SIM.OUTLAW_TEMPLATES row, for core/simulation at the next all-builds rebuild
+     XBCAMP.SIM_TEMPLATE  the faction's SIM.OUTLAW_TEMPLATES row (copied into core/simulation/77-sim-6-outlaws.js as 'BF-11', 2026-12-14)
      XBCAMP.row       the KCAMP.CULTURES row the sub-camps take (registered as xb_outlaw where KCAMP is loaded): the generic
                       outlaw war-camp row, a band of 12-30 (the scope's sub-camps), their mounts the horse archers'
    The Black Ninth's TUNE, where they differ from the contract's (guesses, as its own): mounts 0.7 a rider (horse archers);
