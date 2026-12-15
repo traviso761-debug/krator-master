@@ -468,7 +468,12 @@ def rock_portal(p: Piece, role: str, x0: float, x1: float, zb: float, zf: float,
     hill_block(cur, x1, 0.0)
     # break the hill's box silhouette: talus fans against both ends and the headwall's flanks, rock knolls on top
     zt = hz - slope * (H - hw_h)
-    for k, (xx, rx, hh) in enumerate(((x0 + 2.6, 3.0, H * 0.8), (x1 - 3.0, 3.0, H * 0.8))):
+    # (each fan kept clear of the nearest gallery mouth: the heap's wobble reaches ~1.2 rx)
+    rl = min(3.0, (ps[0][0] - ps[0][1] / 2 - wt - x0) / 2.4)
+    rr = min(3.0, (x1 - ps[-1][0] - ps[-1][1] / 2 - wt) / 2.4)
+    for k, (xx, rx, hh) in enumerate(((x0 + 1.05 * rl, rl, H * 0.8), (x1 - 1.05 * rr, rr, H * 0.8))):
+        if rx < 0.6:
+            continue
         heap(p, role, xx, (zb + hz) / 2 + 0.9, rx, (hz - zb) / 2 + 0.4, hh, seed=101 + k)
     for k, xx in enumerate((hx0 - 0.9, hx1 + 0.9)):
         if x0 + 1.0 < xx < x1 - 1.0:
