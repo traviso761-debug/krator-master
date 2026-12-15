@@ -8,7 +8,7 @@ extends Node3D
 ##   ... '--' --scene=res://biome_testbed.tscn --biome=ancientsvalley --station=overlook --hour=23 --fx=aurora --shot=<png>
 ##   ... '--' --fx=fire --perf=10           frame time (ms p50/p90) and GPU time with the effect, then without it
 ##
-## --fx: crack | crack-ground | ice | fire | lightning | aurora | all     --variant: before | after | both (side by side)
+## --fx: crack | crack-ground | ice | fire | lightning | aurora | aurora8 | wet | rain | snow | sand | ash | frost | all     --variant: before | after | both (side by side)
 ## --cam=x,y,z --look=x,y,z: the camera (world metres; the wrapped scene's camera is overridden)
 ## --at=x,z: where the effect stands (default: the ground the camera looks at); --spread=<m>: the gap between before and after
 ## --wait=<frames> (240): frames for the scene to build before the effect is placed; the shot is 90 frames after it
@@ -87,7 +87,7 @@ func _test_ground() -> void:
 
 func _test_cam(fx: String) -> void:
 	if _sky_node != null and host == null:
-		_sky_node.set("hour", float(args.get("night_hour", "23.0")) if fx == "aurora" else float(args.get("hour", "17.5")))
+		_sky_node.set("hour", float(args.get("night_hour", "23.0")) if fx.begins_with("aurora") else float(args.get("hour", "17.5")))
 		if _sky_node.has_method("_update"):
 			_sky_node.call("_update")
 	if host != null or args.has("cam"):
@@ -97,10 +97,10 @@ func _test_cam(fx: String) -> void:
 	if fx == "lightning":
 		eye = Vector3(0, 6, 140)
 		at = Vector3(0, 60, 0)
-	elif fx == "aurora":
+	elif fx.begins_with("aurora"):
 		eye = Vector3(0, 2, 0)
 		at = Vector3(0, 40, -100)
-	elif fx in ["crack", "crack-ground", "ice"]:
+	elif fx in ["crack", "crack-ground", "ice", "wet", "rain", "snow", "sand", "ash", "frost"]:
 		eye = Vector3(0, 7, 12)
 		at = Vector3(0, 0, 0)
 	cam.look_at_from_position(eye, at)
@@ -260,10 +260,18 @@ func _put(kind: String, variant: String, at: Vector3) -> void:
 			if not before:
 				var s := float(args.get("radius", "8")) * 2.0
 				made.append(KParallaxIce.sheet(fx_root, at + Vector3(0, float(args.get("lift", "0.05")), 0), Vector2(s, s)))
-		"aurora":
+		"aurora", "aurora8":
 			if not before and _sky_node != null:
-				var ok := KAurora.apply(_sky_node.get("mat"), {"aurora_night_only": float(args.get("night_only", "1"))})
+				var ok := KAurora.apply(_sky_node.get("mat"), {"aurora_night_only": float(args.get("night_only", "1")),
+					"aurora_layers": 8 if kind == "aurora8" else int(args.get("layers", "20"))})
 				print("aurora applied: ", ok)
+		"wet", "rain", "snow", "sand", "ash", "frost":
+			# the weather cover: one box over the spot, built up at once
+			if not before:
+				var r := float(args.get("radius", "12"))
+				var c := KWeatherCover.spawn(fx_root, at, Vector2(r * 2.0, r * 2.0), kind)
+				c.build(1.0, 0.0)
+				made.append(c)
 	if before:
 		_before_nodes.append_array(made)
 	else:
@@ -370,7 +378,7 @@ func _perf_step() -> void:
 					if is_instance_valid(nd):
 						(nd as Node3D).visible = false
 						nd.process_mode = Node.PROCESS_MODE_DISABLED
-				if args.get("fx", "") == "aurora" and _sky_node != null:
+				if String(args.get("fx", "")).begins_with("aurora") and _sky_node != null:
 					KAurora.remove(_sky_node.get("mat"))
 				_perf_phase = 3
 				_perf_t0 = now

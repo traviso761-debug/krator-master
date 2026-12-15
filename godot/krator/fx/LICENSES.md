@@ -10,6 +10,14 @@ author picks another).
 | Raymarched fire | `spatial_fire.gdshader` | https://godotshaders.com/shader/spatial-fire-raymarched/ | Dari0us, 2025-08-03 (v2.0) | **CC0 1.0** | Example project: https://github.com/Dari0us/Godot-Spatial-Fire-Raymarched |
 | 3D lightning | `lightning.gdshader` | https://godotshaders.com/shader/3d-lightning-shader/ | Loop_Box, 2026-05-01 | **CC0 1.0** | The page says it is a 3D version of FencerDevLog's 2D lightning shader. |
 | Aurora | `aurora.gdshaderinc` | **written for Krator**, not a port | | Krator's own | See below. |
+| Weather cover (wet, rain puddles and rings, snow, sand, ash, frost) | `weather_cover.gdshader`, `weather_shelter.gdshaderinc` | QZVFX Weather 1.1.0 (`weather_smooth/core/weather_cover.gdshader`, `weather_shelter.gdshaderinc`), the zip in the owner's Downloads | QZVFX | **CC0 1.0** | The pack's README: "CC0: use it in personal, educational and commercial projects without credit." Only the two shaders are taken; the textures and the node (`weather_cover.gd`) are Krator's. |
+
+## The other packs in Downloads (2026-12-15)
+
+Of the QZVFX packs only `water3d`, `weather` and `skies` state a licence (CC0; `skies`' moon image is MIT from Sky3D).
+The other 21 QZVFX packs (fire, explosions, ice, lightning, portal, character, blood, grass, psx and the rest), EffectBlocks v4
+and PolyBlocks carry no licence in the zip: their code is not used here until their store pages are checked. goCloth is
+a paid licence that allows compiled distribution only.
 
 ## The aurora: not taken from the page (owner to decide)
 
