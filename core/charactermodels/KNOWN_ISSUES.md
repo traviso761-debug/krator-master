@@ -360,3 +360,10 @@
     ext_m_revenant_plate, s2h08_m_back, s2h08_m_torso and lsg_m_{monk,novice,elder,printer,abbot}_{robe,gloves}
     (the Longsong ones with `--rebuild`, past the entry cache in `%TEMP%/krator_lsg_entry_cache_v1/`).
   - *`check_twin.py` fails* (44 differences against an allowance of 25) with or without this branch's changes: not looked into.
+  - *Rebuilt on `claude/merge-1205` (2026-12-15)*: all of the pieces above, in krator-stage8. Three of them
+    (order_m_pc_lancer_pack, fg_m_fowler_smock, ext_m_revenant_plate) first came out identical to their old copies,
+    because `compiler.py`'s `compile_godot_garment` keeps a `core/charactermodels/pieces` copy's positions when the
+    topology matches and they differ by 0.4-85 mm. Their core copies were rebuilt first (only those three, then
+    `register_entries`), and the Godot pieces now match them, moved 3.3, 1.9 and 1.2 cm. **Do not commit what
+    `register_entries` does to both `kit.json`s as it stands**: its `conform_outfit_back_straps()` pass also set
+    `stiff` from 0.88 (and 0.18) to 0.002 on many cloth items, so those two files were restored from git.
