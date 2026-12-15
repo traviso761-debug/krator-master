@@ -55,8 +55,10 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 	snow_m = float((m.get("climate", {}) as Dictionary).get("snowline_permanent_m", 99999.0))
 	_keep_outs()
 	# THE LIBRARY ON A WORKER (2.7 s warm from the cook's cache, 12 s cold: krator/cook.gd), so the scene opens at once and the
-	# plants stand when it is read. The read needs the main thread's frames (a join from the main thread deadlocks it), so it
-	# fills a helper of this script, never this node: nothing joins it, and a scene closed mid-read leaves only the helper
+	# plants stand when it is read. The read needs the main thread's frames (a plain join from the main thread deadlocks it),
+	# so it fills a helper of this script, never this node, and is joined only with the render server pumped
+	# (krator/kworkers.gd): in _adopt_lib once it is done, and, tracked, by the KRunGuard autoload as the tree closes when
+	# the scene quits mid-read (left to the engine's own join it waited on it for ever: the 2026-12-15 test hangs)
 	if not FileAccess.file_exists(_lib_dir() + "protos.json") and not FileAccess.file_exists(_lib_dir() + "flora/protos.json"):
 		push_warning("flora: no library at %s" % _lib_dir())
 		return false
@@ -65,31 +67,43 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 	_lib_helper = h
 	_lib_task = WorkerThreadPool.add_task(func() -> void:
 		var t0 := Time.get_ticks_msec()
+		# a quit mid-read stops at the next step (KWorkers.drain sets cancelled() before it joins): what is read is dropped
+		var KW: GDScript = preload("res://krator/kworkers.gd")
 		h.set("lib_ok", h.call("_load_lib"))
-		if bool(h.get("lib_ok")):
+		if bool(h.get("lib_ok")) and not KW.cancelled():
 			h.call("_prune_foreign_protos")
 			var skip_w := OS.get_environment("KRATOR_XA_SKIP").split(",", false)
+			var steps: Array[Callable] = []
 			if OS.get_environment("KRATOR_XA_PASS") != "0":
 				if not skip_w.has("cypress"):
-					h.call("_clean_cypress_cones")
+					steps.append(func() -> void: h.call("_clean_cypress_cones"))
 				if not skip_w.has("soft"):
-					h.call("_soften_lib")
+					steps.append(func() -> void: h.call("_soften_lib"))
 				if not skip_w.has("trumpet"):
-					h.call("_upgrade_trumpets", not skip_w.has("libtex"))
+					steps.append(func() -> void: h.call("_upgrade_trumpets", not skip_w.has("libtex")))
 				if not skip_w.has("palm"):
-					h.call("_upgrade_palms", not skip_w.has("libtex") and not skip_w.has("libleaf"))
-				h.call("_stretch_ribbons", not skip_w.has("libtex"))
-				h.call("_upgrade_crowns", not skip_w.has("libtex") and not skip_w.has("libleaf"))
+					steps.append(func() -> void: h.call("_upgrade_palms", not skip_w.has("libtex") and not skip_w.has("libleaf")))
+				steps.append(func() -> void: h.call("_stretch_ribbons", not skip_w.has("libtex")))
+				steps.append(func() -> void: h.call("_upgrade_crowns", not skip_w.has("libtex") and not skip_w.has("libleaf")))
 				if not skip_w.has("oriental"):
-					h.set("oriental_stats", XaOrientalFlora.build_prototypes(h.get("protos"), h.get("by_species")))
+					steps.append(func() -> void: h.set("oriental_stats", XaOrientalFlora.build_prototypes(h.get("protos"), h.get("by_species"))))
 				if not skip_w.has("stations"):
-					h.set("station_stats", XaStationFlora.build_prototypes(h.get("protos"), h.get("by_species")))
-					h.call("_add_kin")
-				if not skip_w.has("opal") and XaOpal.load_mask():
-					h.set("opal_stats", XaOpal.build_protos(h.get("protos"), h.get("by_species")))
-				if not skip_w.has("gh") and XaGH.load_mask():
-					h.set("gh_stats", XaGH.build_protos(h.get("protos"), h.get("by_species")))
+					steps.append(func() -> void: h.set("station_stats", XaStationFlora.build_prototypes(h.get("protos"), h.get("by_species"))))
+					steps.append(func() -> void: h.call("_add_kin"))
+				if not skip_w.has("opal"):
+					steps.append(func() -> void:
+						if XaOpal.load_mask():
+							h.set("opal_stats", XaOpal.build_protos(h.get("protos"), h.get("by_species"))))
+				if not skip_w.has("gh"):
+					steps.append(func() -> void:
+						if XaGH.load_mask():
+							h.set("gh_stats", XaGH.build_protos(h.get("protos"), h.get("by_species"))))
+			for st: Callable in steps:
+				if KW.cancelled():
+					break
+				st.call()
 		h.set("lib_ms", Time.get_ticks_msec() - t0))
+	preload("res://krator/kworkers.gd").track(_lib_task, "xa_flora library read")
 	return true
 
 
@@ -115,7 +129,7 @@ func _prune_foreign_protos() -> void:
 
 ## the helper's read done: its prototypes are this node's, and the first lattice is asked for
 func _adopt_lib() -> void:
-	WorkerThreadPool.wait_for_task_completion(_lib_task)
+	preload("res://krator/kworkers.gd").join(_lib_task, "xa_flora library read")
 	_lib_task = -1
 	lib_ok = bool(_lib_helper.get("lib_ok"))
 	lib_ms = int(_lib_helper.get("lib_ms"))
@@ -3667,7 +3681,7 @@ func _merge_oh() -> void:
 
 func _exit_tree() -> void:
 	if _oh_task != -1:
-		WorkerThreadPool.wait_for_task_completion(_oh_task)
+		preload("res://krator/kworkers.gd").join(_oh_task)
 		_oh_task = -1
 	if _dream_air != null and is_instance_valid(_dream_air):
 		_dream_air.queue_free()
