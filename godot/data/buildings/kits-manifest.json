@@ -2095,8 +2095,444 @@
      "venue": "barracks"
     }
    }
+  },
+  "trades-reedlake-noah": {
+   "id": "trades-reedlake-noah",
+   "name": "Trades: Reed Lake and Noah's Regret",
+   "culture": "mixed",
+   "lineage": "native",
+   "pack": "trades-reedlake-noah",
+   "native": true,
+   "defaultDoorH": 2.25,
+   "access": "ground",
+   "pieceCount": 25,
+   "tradeCount": 0,
+   "order": [
+    "rl_bake_hut",
+    "rl_smoke_butcher",
+    "rl_brew_hut",
+    "rl_tannery_isle",
+    "rl_boatyard_isle",
+    "rl_shop_isle",
+    "rl_market_raft",
+    "rl_lore_school",
+    "rl_healer_hut",
+    "rl_dairy_shed",
+    "rl_ferry_stage",
+    "rl_dye_yard",
+    "rl_mill",
+    "nr_rum_still",
+    "nr_slipway_yard",
+    "nr_forge",
+    "nr_bakery_galley",
+    "nr_smokehouse",
+    "nr_tannery",
+    "nr_watch_house",
+    "nr_beacon_room",
+    "nr_fish_dock",
+    "nr_granary_mill",
+    "nr_ferry_stage",
+    "nr_reading_room"
+   ],
+   "trades": {},
+   "pieces": {
+    "rl_bake_hut": {
+     "name": "Reed Lake bake hut",
+     "w": 15.451,
+     "d": 10.653,
+     "h": 7.867,
+     "variants": 1,
+     "family": "bakery",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "bakery"
+     ],
+     "doorH": 2.25,
+     "culture": "reedlake",
+     "venue": "workshop"
+    },
+    "rl_smoke_butcher": {
+     "name": "Reed Lake fish and fowl smokehouse",
+     "w": 11.453,
+     "d": 13.452,
+     "h": 8.187,
+     "variants": 1,
+     "family": "butcher",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "butcher"
+     ],
+     "doorH": 2.25,
+     "culture": "reedlake",
+     "venue": "workshop"
+    },
+    "rl_brew_hut": {
+     "name": "Reed Lake brew hut (chicha and reed beer)",
+     "w": 11.852,
+     "d": 12.252,
+     "h": 8.507,
+     "variants": 1,
+     "family": "brewhouse",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "brewhouse"
+     ],
+     "doorH": 2.25,
+     "culture": "reedlake",
+     "venue": "workshop"
+    },
+    "rl_tannery_isle": {
+     "name": "Reed Lake tannery island",
+     "w": 19.252,
+     "d": 14.253,
+     "h": 7.227,
+     "variants": 1,
+     "family": "tannery",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "tannery"
+     ],
+     "doorH": 2.25,
+     "culture": "reedlake",
+     "venue": "workshop"
+    },
+    "rl_boatyard_isle": {
+     "name": "Reed Lake boat-builder's island",
+     "w": 19.452,
+     "d": 15.453,
+     "h": 7.351,
+     "variants": 1,
+     "family": "boatyard",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "boatyard"
+     ],
+     "doorH": 2.25,
+     "culture": "reedlake",
+     "venue": "workshop"
+    },
+    "rl_shop_isle": {
+     "name": "Reed Lake shop hut",
+     "w": 11.852,
+     "d": 12.652,
+     "h": 8.187,
+     "variants": 1,
+     "family": "shop",
+     "wealth": 0.5,
+     "types": [
+      "shop",
+      "shop"
+     ],
+     "doorH": 2.25,
+     "culture": "reedlake",
+     "venue": "shop"
+    },
+    "rl_market_raft": {
+     "name": "Reed Lake floating market raft",
+     "w": 7.481,
+     "d": 7.628,
+     "h": 6.272,
+     "variants": 1,
+     "family": "market_raft",
+     "wealth": 0.5,
+     "types": [
+      "market_stall",
+      "market_raft"
+     ],
+     "doorH": 2.25,
+     "culture": "reedlake",
+     "venue": "market_stall"
+    },
+    "rl_lore_school": {
+     "name": "Reed Lake lore keeper's school (a mudhif)",
+     "w": 13.053,
+     "d": 16.652,
+     "h": 5.82,
+     "variants": 1,
+     "family": "school",
+     "wealth": 0.5,
+     "types": [
+      "school",
+      "school"
+     ],
+     "doorH": 2.3,
+     "culture": "reedlake",
+     "venue": "school"
+    },
+    "rl_healer_hut": {
+     "name": "Reed Lake house of healing",
+     "w": 11.853,
+     "d": 13.852,
+     "h": 8.507,
+     "variants": 1,
+     "family": "healers",
+     "wealth": 0.5,
+     "types": [
+      "healers",
+      "healers"
+     ],
+     "doorH": 2.25,
+     "culture": "reedlake",
+     "venue": "healers"
+    },
+    "rl_dairy_shed": {
+     "name": "Reed Lake dairy shed",
+     "w": 17.452,
+     "d": 13.053,
+     "h": 7.227,
+     "variants": 1,
+     "family": "dairy",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "dairy"
+     ],
+     "doorH": 2.25,
+     "culture": "reedlake",
+     "venue": "workshop"
+    },
+    "rl_ferry_stage": {
+     "name": "Reed Lake ferry landing",
+     "w": 7.397,
+     "d": 13.5,
+     "h": 5.87,
+     "variants": 1,
+     "family": "ferry_stage",
+     "wealth": 0.5,
+     "types": [
+      "ferry_stage"
+     ],
+     "doorH": 2.25,
+     "culture": "reedlake",
+     "venue": "ferry_stage"
+    },
+    "rl_dye_yard": {
+     "name": "Reed Lake dye yard",
+     "w": 18.652,
+     "d": 14.653,
+     "h": 6.971,
+     "variants": 1,
+     "family": "dye_yard",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "dye_yard"
+     ],
+     "doorH": 2.25,
+     "culture": "reedlake",
+     "venue": "workshop"
+    },
+    "rl_mill": {
+     "name": "Reed Lake quern mill",
+     "w": 13.452,
+     "d": 12.253,
+     "h": 7.931,
+     "variants": 1,
+     "family": "mill",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "mill"
+     ],
+     "doorH": 2.25,
+     "culture": "reedlake",
+     "venue": "workshop"
+    },
+    "nr_rum_still": {
+     "name": "Ranjrum still-house",
+     "w": 17.65,
+     "d": 13.376,
+     "h": 6.85,
+     "variants": 1,
+     "family": "brewhouse",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "brewhouse"
+     ],
+     "doorH": 2.4,
+     "culture": "noahs-regret",
+     "venue": "workshop"
+    },
+    "nr_slipway_yard": {
+     "name": "Pirates' slipway yard",
+     "w": 16.25,
+     "d": 20.135,
+     "h": 8.1,
+     "variants": 1,
+     "family": "boatyard",
+     "wealth": 0.5,
+     "types": [
+      "boatyard"
+     ],
+     "doorH": 2.4,
+     "culture": "noahs-regret",
+     "venue": "workshop"
+    },
+    "nr_forge": {
+     "name": "Pirates' forge",
+     "w": 11.15,
+     "d": 10.976,
+     "h": 6.6,
+     "variants": 1,
+     "family": "smithy",
+     "wealth": 0.5,
+     "types": [
+      "smithy"
+     ],
+     "doorH": 2.6,
+     "culture": "noahs-regret",
+     "venue": "workshop"
+    },
+    "nr_bakery_galley": {
+     "name": "Biscuit bakery (the galley ovens)",
+     "w": 12.362,
+     "d": 10.776,
+     "h": 6.1,
+     "variants": 1,
+     "family": "bakery",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "bakery"
+     ],
+     "doorH": 2.4,
+     "culture": "noahs-regret",
+     "venue": "workshop"
+    },
+    "nr_smokehouse": {
+     "name": "Pirates' smokehouse and butchery",
+     "w": 10.85,
+     "d": 10.676,
+     "h": 6.4,
+     "variants": 1,
+     "family": "butcher",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "butcher"
+     ],
+     "doorH": 2.4,
+     "culture": "noahs-regret",
+     "venue": "workshop"
+    },
+    "nr_tannery": {
+     "name": "Pirates' tannery",
+     "w": 15.25,
+     "d": 11.515,
+     "h": 4.378,
+     "variants": 1,
+     "family": "tannery",
+     "wealth": 0.5,
+     "types": [
+      "tannery"
+     ],
+     "doorH": 2.4,
+     "culture": "noahs-regret",
+     "venue": "workshop"
+    },
+    "nr_watch_house": {
+     "name": "Pirates' watch house",
+     "w": 9.9,
+     "d": 8.905,
+     "h": 10.05,
+     "variants": 1,
+     "family": "barracks",
+     "wealth": 0.5,
+     "types": [
+      "watch_house",
+      "barracks"
+     ],
+     "doorH": 2.4,
+     "culture": "noahs-regret",
+     "venue": "watch_house"
+    },
+    "nr_beacon_room": {
+     "name": "Harbour-mouth beacon keeper's tower",
+     "w": 7.562,
+     "d": 6.8,
+     "h": 9.7,
+     "variants": 1,
+     "family": "beacon",
+     "wealth": 0.5,
+     "types": [
+      "beacon_room",
+      "beacon"
+     ],
+     "doorH": 2.4,
+     "culture": "noahs-regret",
+     "venue": "beacon_room"
+    },
+    "nr_fish_dock": {
+     "name": "Pirates' fish dock",
+     "w": 11.25,
+     "d": 15.9,
+     "h": 5.711,
+     "variants": 1,
+     "family": "fish_dock",
+     "wealth": 0.5,
+     "types": [
+      "fish_dock"
+     ],
+     "doorH": 2.4,
+     "culture": "noahs-regret",
+     "venue": "workshop"
+    },
+    "nr_granary_mill": {
+     "name": "Granary and capstan mill",
+     "w": 11.15,
+     "d": 9.645,
+     "h": 10.0,
+     "variants": 1,
+     "family": "mill",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "mill"
+     ],
+     "doorH": 2.6,
+     "culture": "noahs-regret",
+     "venue": "workshop"
+    },
+    "nr_ferry_stage": {
+     "name": "Pirates' ferry stage (on drums)",
+     "w": 8.2,
+     "d": 13.5,
+     "h": 4.723,
+     "variants": 1,
+     "family": "ferry_stage",
+     "wealth": 0.5,
+     "types": [
+      "ferry_stage"
+     ],
+     "doorH": 2.4,
+     "culture": "noahs-regret",
+     "venue": "ferry_stage"
+    },
+    "nr_reading_room": {
+     "name": "Reading room and navigation school",
+     "w": 12.15,
+     "d": 10.776,
+     "h": 6.6,
+     "variants": 1,
+     "family": "school",
+     "wealth": 0.5,
+     "types": [
+      "school",
+      "school"
+     ],
+     "doorH": 2.4,
+     "culture": "noahs-regret",
+     "venue": "school"
+    }
+   }
   }
  },
- "kitCount": 10,
- "totalPieces": 113
+ "kitCount": 11,
+ "totalPieces": 138
 }
