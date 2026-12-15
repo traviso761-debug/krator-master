@@ -22,8 +22,8 @@ felt door roll over the crimson door frame. Interiors laid sunwise from the door
   sy_mess_tent     a great ger (r 5 m, two bagana posts to the crown): stores -> cutting table -> cook's bench -> the
                    great cauldron on its fire ring and the firewood -> serving board -> low tables and benches for the
                    band -> wash trough at the door
-  sy_quarry        the quarry and mason's yard for the Baelu's fitted stone: a stepped red-rock face (wedge holes, a
-                   half-split block) -> shear-legs hoist with a block in the sling -> log track, rollers and sledge ->
+  sy_quarry        the quarry and mason's yard for the Baelu's fitted stone: a stepped red-rock face cut into its bank
+                   (a block split off with wooden wedges, fallen spalls) -> shear-legs hoist with a block in the sling -> log track, rollers and sledge ->
                    pillowed polygonal andesite blocks being dressed on bankers -> dressed blocks laid out; the mason's
                    ger (tool rack, wedge and hammerstone baskets, water jars) is the walk-in
 Ash Nomads: their black-to-grey ash-cloth ridge tent with sagging slopes (the kit's akRidge), drawn here (`ash_tent`)
@@ -1095,24 +1095,38 @@ def sy_quarry():
     setup(p)
     use(p, "andesite", "redrock", "spoil")
     p.io = io_for(SY, "quarry", ["tools (bronze and stone)", "timber", "rope"], ["stone", "fitted stone (Baelu masonry)"],
-                  "banker", ["red-rock face (wedge holes, split block)", "shear-legs hoist", "log track and sledge",
+                  "banker", ["red-rock face (a block split off with wedges)", "shear-legs hoist", "log track and sledge",
                              "pillowed blocks dressed on bankers", "dressed blocks laid out", "mason's ger (tools)"])
     W, D = 18.0, 15.0
     rng = np.random.default_rng(4711)
     p.box("spoil", (0.0, 0.01, 0.0), (W, 0.02, D), collide=False)
     # the stepped rock face at the back: three benches of red rock blocks
     zb = -D / 2
-    for k, (depth, top) in enumerate(((3.6, 3.4), (2.6, 2.3), (1.6, 1.2))):
-        n = 6
-        for i in range(n):
-            x = -W / 2 + (W / n) * (i + 0.5)
-            hh = top + float(rng.uniform(-0.25, 0.25))
-            dd = depth + float(rng.uniform(-0.2, 0.2))
-            rock_block(p, "redrock", (x, hh / 2, zb + dd / 2), (W / n + 0.25, hh, dd), rng, ry=float(rng.uniform(-0.04, 0.04)))
-    # wedge holes along the lowest bench's lip, a half-split block lifted off the face
-    for i in range(7):
-        p.box("liquid", (-5.0 + i * 0.42, 1.2 + 0.01, zb + 1.6 - 0.15), (0.12, 0.03, 0.06), collide=False)
+    # the outcrop's back: a bank of red rock falling away behind the face (it is cut into a hill, not a wall)
+    p.solid("redrock", [(-W / 2, 0.0, zb - 3.2), (W / 2, 0.0, zb - 3.2), (W / 2, 0.0, zb + 0.3), (-W / 2, 0.0, zb + 0.3),
+                        (-W / 2 + 0.6, 3.3, zb + 0.3), (W / 2 - 0.6, 3.3, zb + 0.3), (W / 2 - 0.6, 3.0, zb - 0.6),
+                        (-W / 2 + 0.6, 3.0, zb - 0.6)],
+            [(0, 1, 2, 3), (3, 2, 5, 4), (7, 6, 5, 4), (0, 1, 6, 7), (0, 3, 4, 7), (1, 2, 5, 6)])
+    p._collide_box((0.0, 1.5, zb - 1.4), (W, 3.0, 3.4), None)
+    # three benches of irregular blocks, staggered, of uneven width, height, depth and lean
+    for k, (depth, top) in enumerate(((3.6, 3.5), (2.6, 2.35), (1.6, 1.25))):
+        x = -W / 2 - float(rng.uniform(0.0, 0.8))
+        while x < W / 2 - 0.3:
+            bw = float(rng.uniform(1.4, 3.6))
+            bw = min(bw, W / 2 + 0.2 - x)
+            hh = top + float(rng.uniform(-0.45, 0.4))
+            dd = depth + float(rng.uniform(-0.45, 0.35))
+            rock_block(p, "redrock", (x + bw / 2, hh / 2, zb + 0.3 + dd / 2 - 0.3), (bw + 0.15, hh, dd), rng,
+                       ry=float(rng.uniform(-0.12, 0.12)), jit=0.28)
+            x += bw
+    for i in range(9):                                 # fallen spalls at the foot of the face
+        sx_ = float(rng.uniform(-8.3, -1.6)) if i < 6 else float(rng.uniform(4.4, 8.3))
+        rock_block(p, "redrock", (sx_, 0.18, zb + 3.9 + float(rng.uniform(0, 1.2))),
+                   (float(rng.uniform(0.4, 0.9)), 0.36, float(rng.uniform(0.3, 0.7))), rng, ry=float(rng.uniform(0, PI)), jit=0.08)
+    # a block being split off the foot of the face, wooden wedges driven into its top
     rock_block(p, "redrock", (-2.3, 0.45, zb + 2.3), (1.6, 0.9, 1.0), rng, ry=0.15, jit=0.05)
+    for i in range(4):
+        p.box("timber", (-2.85 + i * 0.36, 0.95, zb + 2.3 + 0.05 * i), (0.07, 0.2, 0.12), ry=0.15, collide=False)
     # the shear-legs hoist over the bench lip, a block slung from it
     hx, hz = 2.5, zb + 2.6
     apex = (hx, 5.4, hz + 0.7)
