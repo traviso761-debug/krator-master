@@ -3303,6 +3303,12 @@ def main(argv=None):
         print('updated %s (%d collections, %d classes, %d prototypes, %d generated sail/banner/deck PNGs)' % (
             rel(mpath), doc['collectionCount'], doc['totalPieces'], doc['totalPrototypes'], n_gen
         ))
+        # read what was written back (ASSET-PACK-NOTES.md, idea 1), ratcheted: a new fault in a written file fails the export
+        if HERE not in sys.path:
+            sys.path.insert(0, HERE)
+        import glb_readback
+        bad |= glb_readback.check([os.path.join(out_dir, cid + '.glb') for cid in ids
+                                   if os.path.isfile(os.path.join(out_dir, cid + '.glb'))])
         return 1 if bad else 0
 
     ap.print_help()
