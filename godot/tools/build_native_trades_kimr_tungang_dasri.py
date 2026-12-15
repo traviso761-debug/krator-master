@@ -412,10 +412,10 @@ def km_tinfill(p: Piece, rect, side, pos, y0, t=None, role="wall", w_bar=1.8, w_
         p.box(role, at(s * (w_slot / 2 + side_w / 2), y0 + h_low / 2, -t / 2), (side_w, h_low, t), ry=ry)
         # pole jamb of the lower slot
         p.box("timber", at(s * (w_slot / 2 + 0.04), y0 + h_low / 2, -t / 2), (0.08, h_low, t + 0.05), ry=ry, collide=False)
-    # pole lintel over the head bar, rolled hide screen
-    p.tube("timber", at(-w_bar / 2 - 0.35, y0 + 2.42, 0.12), at(w_bar / 2 + 0.35, y0 + 2.42, 0.12), 0.07, n=6)
-    p.mb.add_cylinder("hide", 0.09, 0.09, w_slot, n_seg=8, center=at(0, y0 + 2.22, 0.1), rot=rot_y(ry) @ rot_z(PI / 2))
-    p.box("ochre", at(0, y0 + 2.22, 0.2), (0.5, 0.06, 0.02), ry=ry, collide=False)
+    # pole lintel over the head bar, the rolled hide screen on it (both clear of the walker's head over the door)
+    p.tube("timber", at(-w_bar / 2 - 0.35, y0 + 2.55, 0.12), at(w_bar / 2 + 0.35, y0 + 2.55, 0.12), 0.07, n=6)
+    p.mb.add_cylinder("hide", 0.09, 0.09, w_slot, n_seg=8, center=at(0, y0 + 2.71, 0.12), rot=rot_y(ry) @ rot_z(PI / 2))
+    p.box("ochre", at(0, y0 + 2.71, 0.22), (0.5, 0.06, 0.02), ry=ry, collide=False)
 
 
 def km_block(p: Piece, rect, h, specs, y0=None, role="wall", parapet=0.45, ribs=("front", "left", "right"),
@@ -900,7 +900,7 @@ def km_granary_terrace() -> Piece:
     p.balustrade((hx0, hz0), (hx0, hz1), y1, role="timber")
     p.balustrade((hx1, hz0), (hx1, hz1), y1, role="timber")
     p.balustrade((hx0 + 0.05, hz0), (hx1 - 0.05, hz0), y1, role="timber")
-    km_vigas(p, R, y1 - 0.38, "z", skip=[(hx0, hx1)])
+    km_vigas(p, R, y1 - 0.38, "z", skip=[(hx0, hx1), (-5.0, -3.0), (-1.0, 1.0), (3.0, 5.0)])  # clear of the T-door heads
     # ground cells: melons on sand beds | dung cakes + the stair | fat in shell tubs, bladders on pegs
     with p.fitting("sand bed"):
         p.box("sand", (-4.0, y + 0.06, -2.4), (2.8, 0.12, 2.6))
@@ -1085,7 +1085,9 @@ def tg_door(p: Piece, rect, side, pos, w, h, lamp="lamb", plaster=False):
     at, ry = face(rect, side, pos)
     y = p.y0
     if plaster:
-        p.box("wall_in", at(0, y + (h + 0.9) / 2, 0.012), (w + 1.4, h + 0.9, 0.025), ry=ry, collide=False)
+        for s in (-1, 1):
+            p.box("wall_in", at(s * (w / 2 + 0.35), y + (h + 0.9) / 2, 0.012), (0.7, h + 0.9, 0.025), ry=ry, collide=False)
+        p.box("wall_in", at(0, y + h + 0.45, 0.012), (w, 0.9, 0.025), ry=ry, collide=False)
     for s in (-1, 1):
         p.box("plate", at(s * (w / 2 + 0.2), y + (h + 0.2) / 2, 0.035), (0.2, h + 0.2, 0.07), ry=ry, collide=False)
         for k in range(5):
@@ -1639,10 +1641,10 @@ def ds_butcher() -> Piece:
     p.room("drying_room", ix0, iz0, ix1, iz1, y1, top2 - 0.02, fixtures=2)
     # the slaughter yard behind: livestock gate, goat pen, camel hobble posts, trough
     yi = yard(p, (-4.5, -8.6, 4.5, -3.5), "front", h=2.8, gate=("back", -1.0, 2.4, 2.6))
-    p.pen(-4.0, -7.9, -2.0, -5.2, h=1.1, y=0.0, gate_side="right")
-    for xx in (1.6, 2.8):
-        p.cyl("basalt", xx, 0.0, -6.0, 0.12, 0.8, n=8)
-    p.trough(3.2, -7.6, 1.4, y=0.0)
+    p.pen(1.0, -7.9, 3.6, -5.6, h=1.1, y=0.0, gate_side="left")
+    for xx in (-3.6, -2.9):
+        p.cyl("basalt", xx, 0.0, -7.6, 0.12, 0.8, n=8)
+    p.trough(-3.8, -5.6, 1.4, ry=PI / 2, y=0.0)
     p.room("slaughter_yard", yi[0], yi[1], yi[2], yi[3], 0.0, 2.8, enclosed=False, fixtures=0)
     return p
 
