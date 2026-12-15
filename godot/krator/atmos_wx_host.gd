@@ -52,9 +52,27 @@ var _up_box := Vector4(0, 0, 1, 0)
 var frame_offset := Vector2.ZERO
 var _res_off := Vector2.ZERO     # the offset the map in flight was drawn at
 var _up_off := Vector2.ZERO      # and the uploaded one's
+## the cells' memos (atmos_cells.gd _cell_m): the eye's, on this thread, and the map's, on its worker (one map in flight at a time)
+var _eye_memo := {}
+var _map_memo := {}
+var _res_ms := 0.0               # the map in flight's time on its worker
+## THE EYE'S SAMPLE IS TAKEN EVERY EYE_MS, or when the eye has moved EYE_M (the open world's 160 m/s flight, 2026-12-14). A sample
+## is four scans of the cells round the eye (now, and the rain 2, 8 and 20 minutes ago for the wet); beside the open world's
+## script workers (the sward's, the plants') one cost 6-7 ms of the main thread, every frame. A cell's weather falls off over
+## a third of its radius (850 m and more) and it drifts at the wind's 9 m/s, so the eye's rain, fog and wind move by a few
+## hundredths between samples even at the 296 m/s free fly (the Atmos autoload takes each sample as it comes, as before)
+const EYE_MS := 150
+const EYE_M := 40.0
+var _eye_ms := -1000000
+var _eye_p := Vector2.INF
 
 
 func setup(preset: Dictionary, input: Dictionary, wind_base: Array, p_sky: Node) -> void:
+	if _task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
+	_eye_memo = {}   # a memo holds one system's draws
+	_map_memo = {}
 	P = preset
 	C = Cells.new(preset, wind_base)
 	S = C.system(input)
@@ -91,7 +109,16 @@ func _process(dt: float) -> void:
 		return
 	var tt := clock()
 	var p := cam.global_position + Vector3(frame_offset.x, 0.0, frame_offset.y)
-	live = C.call("weather_at", p.x, p.z, tt, S)
+	var now := Time.get_ticks_msec()
+	if now - _eye_ms >= EYE_MS or Vector2(p.x - _eye_p.x, p.z - _eye_p.y).length() >= EYE_M or live.is_empty():
+		_eye_ms = now
+		_eye_p = Vector2(p.x, p.z)
+		var ue := Time.get_ticks_usec()
+		live = C.call("weather_at", p.x, p.z, tt, S, _eye_memo)
+		stats["eye_us"] = Time.get_ticks_usec() - ue
+	else:
+		stats["eye_us"] = 0
+	stats["map_live"] = _task >= 0
 	_feed()
 	_ride(tt)
 	# the map: on a worker, uploaded when it is done
@@ -99,7 +126,10 @@ func _process(dt: float) -> void:
 		if WorkerThreadPool.is_task_completed(_task):
 			WorkerThreadPool.wait_for_task_completion(_task)
 			_task = -1
+			stats["map_ms"] = _res_ms   # (stats is written on this thread only)
+			var u1 := Time.get_ticks_usec()
 			_upload()
+			stats["up_us"] = Time.get_ticks_usec() - u1
 		return
 	var M: Dictionary = P["map"]
 	var n := int(M["n"])
@@ -117,9 +147,9 @@ func _process(dt: float) -> void:
 	_res_off = frame_offset
 	_task = WorkerThreadPool.add_task(func() -> void:
 		var u0 := Time.get_ticks_usec()
-		_res = C.call("cover_map", S, tt, cx, cz, n, span)
+		_res = C.call("cover_map", S, tt, cx, cz, n, span, _map_memo)
 		_res_f = _floats(_res, n)
-		stats["map_ms"] = float(Time.get_ticks_usec() - u0) / 1000.0)
+		_res_ms = float(Time.get_ticks_usec() - u0) / 1000.0)
 
 
 ## the map's values as 32-bit floats, clamped (on the worker: the upload is then one copy)
@@ -159,11 +189,11 @@ func redraw_now(x: float, z: float) -> void:
 	_map_t = clock()
 	_res_box = Vector4(_cx, _cz, span, 1.0)
 	_res_t = _map_t
-	_res = C.call("cover_map", S, _map_t, _cx, _cz, n, span)
+	_res = C.call("cover_map", S, _map_t, _cx, _cz, n, span, _map_memo)
 	_res_f = _floats(_res, n)
 	_upload()
 	# and the eye's weather from the first frame (the sample at that point)
-	live = C.call("weather_at", x, z, _map_t, S)
+	live = C.call("weather_at", x, z, _map_t, S, _eye_memo)
 	_feed()
 
 
@@ -187,44 +217,11 @@ func _upload() -> void:
 const NAMED_COVER := {"rain": 0.7, "storm": 0.9, "fog": 0.35, "auto": 0.0}
 
 
-## the kinds the autoload has no named weather for (atmos.gd weather_target knows auto, clear, rain, storm, fog): the host
-## eases the eye's weather toward the cell kind's own row of the preset (P.kinds[kind]: its snow, dust, ash, fog, wind,
-## cover, dark) and hands it on as live, so snow, a dust storm and an ash fall can be asked for by name
-## (krator/weather_control.gd's toggle; 2026-12-14). No scene asked for these before: none changes
-const FORCED := ["snow", "dust", "ash"]
-var forced := {"rain": 0.0, "fog": 0.0, "wet": 0.0, "wind": 1.0, "snow": 0.0, "ash": 0.0, "dust": 0.0, "storm": 0.0, "cover": 0.0, "dark": 0.0}
-
-
-## one step of the forced weather toward its kind's row: the amounts in about two seconds, wet slowly, as weather_step
-func forced_step(kind: String, dt: float) -> Dictionary:
-	var K: Dictionary = (P.get("kinds", {}) as Dictionary).get(kind, {})
-	var f := forced
-	var k_in := minf(1.0, dt * 1.2)
-	for c in ["rain", "fog", "snow", "ash", "dust", "cover", "dark"]:
-		f[c] = float(f[c]) + (float(K.get(c, 0.0)) - float(f[c])) * k_in
-	f["wind"] = float(f["wind"]) + (1.0 + float(K.get("wind", 0.0)) - float(f["wind"])) * minf(1.0, dt * 0.4)
-	var pr := maxf(float(f["rain"]), float(f["snow"]))
-	f["wet"] = clampf(float(f["wet"]) + dt * (0.12 * pr if pr > 0.15 else -0.02), 0.0, 1.0)
-	f["mode"] = "live"
-	return f
-
-
 ## the eye's weather into the Atmos autoload (mode live) and the sky
 func _feed() -> void:
 	var A := get_node_or_null("/root/Atmos")
 	if NAMED_COVER.has(mode):
 		_feed_named(A)
-		return
-	if mode in FORCED:
-		var fw := forced_step(mode, get_process_delta_time())
-		if A != null:
-			A.set("weather_on", true)
-			var WA: Dictionary = A.get("W")
-			WA["mode"] = "live"
-			WA["live"] = fw
-		if sky != null:
-			var grey_f := clampf(0.85 * float(fw["snow"]) + 0.9 * float(fw["ash"]) + 0.45 * float(fw["fog"]) + 0.3 * float(fw["dust"]), 0.0, 1.0)
-			sky.set("weather", {"cover": float(fw["cover"]), "grey": grey_f, "wet": float(fw["wet"])})
 		return
 	var w := live if mode == "live" else {"rain": 0.0, "fog": 0.0, "wet": 0.0, "wind": 1.0, "snow": 0.0, "ash": 0.0, "dust": 0.0, "storm": 0.0, "cover": 0.0, "dark": 0.0}
 	if A != null:
