@@ -231,6 +231,7 @@ Read the relevant section before modifying roof helpers, curved geometry, collid
 - **Rule**:
   - Run `audit_station_16_phases_connected(sid, root)` (`godot/tools/_station_joint_audit.py`), enforcing **both** `max_joint_gap <= 4.5 cm` at rest between every `Pivot_*` and `Base` **and** `>= 1.8 cm` 16-phase uniform triangle-surface sweep clearance outside the bearing/pintle/cable mask (`_non_joint_mask`).
   - Give every wheeled carriage hubs + radial spokes + cross-axles/sills; frame pitched roofs onto posts via wall-plates, rafters, king-posts, and a ridge-beam; suspend rams, cages, sheaves, and trebuchet counterweights with explicit V-chains, bolted clevises, and iron hanger straps; seal shrine/palanquin wall seams with corner colonnettes and eaves outrigger brackets; and put liftable litters/stretchers on separable `Prop_*` child nodes (`set_detachable_prop_lifted`).
+  - **The audit and the rig disagree about strikers (open, 2026-12-15)**: the audit (and its copies in `build_andaru_dzagh_kulanewa_stations.py`, `build_eternian_stations.py`, `build_fleetborn_stations.py`, `build_voth_arcologies_stations.py`) turns `striker_z` about X and `striker_x` about Z; `hero_station_rig.gd` does the reverse, with other amplitudes. A passing striker was checked on a motion the game never plays. Before you trust the audit for a mode, compare its motion in both files (krator-props-and-furniture, pitfalls §8).
 
 ## 33. Kit Packs, Rooms, Navmesh, Flora Libraries & Long Test Cycles (sweep 2026-12-07)
 - **Kit packs**:
