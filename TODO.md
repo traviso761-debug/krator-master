@@ -57,6 +57,19 @@ along: do them in that change, rebuild once, rewrite the baseline once. Take an 
   Keep the row's `pending` boxes (a host without the kit's boxes still places them) and reword the comment to say so. Two
   builds take core/hamlet (Longsong, `openworld/isle-demo`): a comment change was not worth an isle-demo rebuild alone.
 
+- **core/simulation: carts respect a warehouse's cap** (2026-12-08, from Hub 01's machines' economy). A cart picks the
+  warehouse with the least of its good and unloads all of its load there, however full the warehouse is
+  (`77-sim-6-economy.js` `cartStep`, phases `loading` and `toWarehouse`; `SIM.economyLand` is the same). The fix:
+  - Choose only among warehouses with room for the load. If none has room, wait, and count the wait in `E.blocked`.
+  - Unload only what fits. Keep the rest on the cart and send it on to the next warehouse with room.
+  Hub 01 works round this with a throttle (its mines stop while its bins are over 80% full) and its own `land()`
+  (`kits/ancients/targets/hub01/8aq9-hub01-sim.js`): drop both once core does it.
+  Prove it:
+  - Voth's stocks proof, `core/simulation/test-sim.js` and the isle demo's numbers are unchanged, unless one of them
+    filled a warehouse past its cap. If so, record why.
+  - `node kits/ancients/targets/hub01/test-hub01-sim.js 365` still passes.
+  - Every build that takes core/simulation is rebuilt.
+
 - **kits/catalog: re-vendor the culture symbols** (2026-10-20). `core/sockets/38-symbols.js` gained `lotus` (Xanadu's, in place of the wheel) and `scroll` (the Order of
   Historians' symbol, `SYMBOL_OF.order`); the catalog's copy `kits/catalog/krator-symbols.js` was left as it was, because it
   is in the furniture bundle that about 27 builds take (Iziz among them, whose textures this checkout could not fetch).

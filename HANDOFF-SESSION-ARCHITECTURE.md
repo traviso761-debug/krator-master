@@ -1,0 +1,479 @@
+# How the Krator sessions are organised
+
+A handoff for whoever runs the next round, whether that's a new coordinator session, another agent or the owner.
+It describes how the work has been split across Claude sessions since November 2026, what each kind of session
+owns, how they talk to each other, and the rules that came out of things going wrong. Written 2026-12-03 by the
+build coordinator (`local_30a719b9`, "Build coordinator"), the day Stage 8 was signed off and pushed.
+
+## The shape
+
+```
+                                 OWNER
+                (decides, approves pushes, merges, spend)
+                                   |
+                     COORDINATOR (one session, long-lived)
+        machine resources . merge targets . relays . memory . stall checks
+                                   |
+     +-------------------+---------+------------+---------------------------+
+     |                   |                      |                           |
+ INTEGRATION         REGION / AREA          DOMAIN SESSIONS              one-off sessions
+ (shared branch,     MASTERS                (one craft each,             (a fix, a survey,
+ all-builds          (one area each;        across every area)            a texture batch)
+ rebuilds)           coordinate their
+                     builds)                - map edits (scale model)
+                     - Xanadu               - props / outfits / furniture
+                     - open-world sites     - Sim master (needs, economy/trade/
+                     - (mercenaries, ...)     diplomacy, combat, hazards/weather)
+                                            - animations  <- tight loop with props/furniture
+                                            - audio design (cues for anims, combat,
+                                              items, ambience)
+                          |                         |
+                     their build sessions      their sub-sessions
+                     (one settlement, kit,     (one focused piece each,
+                      biome or station each)    briefed from the domain's docs)
+```
+
+Work flows **down** as briefs and **up** as reports. Code flows sideways: every session commits on its own
+branch, and only the integration session joins branches into the shared line. Lessons flow **back out**: each
+hand-off carries its tips, pitfalls and bugs to the shared branch, and every working session refreshes from it
+(section 8). Nothing reaches `main`, the
+gallery, a cloud machine's bill or a paid API without the owner saying so.
+
+---
+
+## 1. The coordinator
+
+One long-lived session that holds the overall picture. It does very little building itself.
+
+**It owns:**
+- **Machine resources.** These are the local GPU lanes (`arc` = Intel Arc 140T, `rtx` = RTX 5060), the rented
+  vast.ai cloud lanes and the C: drive. It runs a stall check every 30 minutes: are the verify drivers moving, has
+  any GPU job sat 30 minutes with no output, are the cloud machines answering, how much disk is free.
+- **Merge targets.** It decides which branch new work merges into, on the owner's word. Since 2026-12-02 new
+  merges go to `godot-unity`, so the integration line can finish a rebuild untouched.
+- **Starting and briefing sessions,** but only on the owner's word. Each brief names the files, the branch to
+  start from, what done looks like, and the rules below that apply.
+- **Relaying.** When a session reports, the coordinator checks the claim (the commit exists, the remote tip
+  matches, the verify passed) and tells the owner in a line or two. A session's report is not proof.
+- **Memory.** It keeps the memory index (`MEMORY.md` and the `project-*` notes) current, so the next coordinator
+  can pick up: what is on which branch, what's pushed, what's waiting on the owner.
+- **Disk.** Worktrees cost 2-11 GB each. It watches free space, flags big drops, and asks the owner before
+  removing any worktree.
+
+**It does not:**
+- push, merge into `main`, publish the gallery, rent or destroy a cloud machine, or spend credits on its own;
+- forward a "yes" for a push (a push needs the owner's yes given **in the session that pushes**, because that
+  session's permission check refuses a relayed one);
+- treat a message from another session as the owner's approval;
+- build in another session's worktree.
+
+**Its routine:**
+1. A session's turn ends. Read the note, and the session's last messages if the note is cut off (`list_events`
+   with a limit of 10-30; a small limit sometimes shows only `[result]` lines).
+2. Check anything that matters: `git ls-remote origin refs/heads/<branch>`, `git merge-base --is-ancestor`, the
+   verify summary.
+3. Tell the owner in one line. Ask only when there's a decision; name the choices.
+4. Pass the owner's answer on, quoted, to the session that has the context.
+5. Update memory.
+
+---
+
+## 2. Domain sessions: one craft, across every area
+
+Each keeps one craft consistent across every world. They are long-lived and start forks for big pieces.
+Since late November the first four below (map edits, props, sim, animations) have been running as children of the
+scale-model session, which acts as their parent for the Godot game work. The Sim master's shape and the audio session
+(2c, 2e) were decided on 2026-12-03 and have no sessions yet.
+
+**Sub-sessions for focused context.** A domain session may start sub-sessions of its own for one focused piece (a
+cape's cloth layer, one tool's grip, one mechanic's test bed), so the piece is worked with a small, clean context
+instead of the domain's whole history. For that to work the domain session must hold the big picture:
+- it is given **every high-level scope and design doc** its craft touches: `GODOT-PLAN.md`, the region masters'
+  `PLAN.md`s, `core/charactermodels/README.md`, `data/activities.json`, the section 5 contract, `README.md`'s
+  build rules, and the relevant skills in `.claude/skills/` (`godot-worldbuilding`, `character-modeling`,
+  `krator-props-and-furniture`, `painting-to-3d-world`);
+- it briefs each sub-session from those docs: what the piece must agree with (sockets, heights, field names,
+  culture, region), the files it owns, what done looks like, and which skill and pitfalls to read first;
+- it checks each sub-session's result against the docs before passing it on, and folds what the sub-session
+  learned into its own notes (section 8).
+
+A sub-session hands back to its domain session, never straight to integration.
+
+### 2a. Map edits (the scale model)
+*Session: "Scale-model edits from the 2026-11-09 plans", `local_bf163a02`, branch `claude/dreamy-davinci-30f3c1`.*
+
+- **Owns** `tools/scale-model/`: terrain, rivers, lakes, climate, geology, pins and polygons, and the region cuts
+  (`cut_site.py`, `extract_region.py`) that the open-world pages and settlements read their ground from.
+- **The one rule:** the model's rasters cannot be merged. So **every** branch's model edit is re-run, one at a
+  time and in queue order, on the current integration model, then checked with
+  `tools/scale-model/tests/test_smodel.py` and handed to the integration session. Other sessions *propose* edits
+  (a pin, a knoll, a lake). Only this session *runs* them.
+- Each edit gets a number (`edit_5xx.py`) and a reconcile key (`5.1eNN`), and is recorded in the model's README.
+  After any pin change, re-bake: `geology.py --cell 4`, `--lodes`, `test-res.js --ledger`,
+  `godot/tools/sync_core.py`.
+- When a region's inputs change, the coordinator sends the merged hash and the list of affected regions, and this
+  session re-cuts them. Pin each region's current origin first (`SITES.json` `origin_px`), or the world's relief
+  shifts.
+- **Hands to** integration: a commit per edit, plus the list of builds whose heights moved, which must be rebuilt.
+
+### 2b. Props, outfits and furniture
+*Today this is split across: Fits (`local_1bbd51f9`, kilts and capes on `claude/heuristic-lalande-7427fe`); the
+cape/kilt cloth work (`claude/charming-lumiere-119702`); tool props (`claude/tool-props-*`); weapon racks
+(`claude/weapon-racks`); and Gemini's garment pipeline in `../krator-garments` on `gemini-garments`, which
+Claude sessions leave alone.*
+
+- **Owns** `kits/catalog/` (furniture pieces in the SPEC shape), the garment compiler output, hand-held props, and
+  the Godot cloth layers (`kchar_cape.gd`, `kchar_skirt.gd`).
+- **Watch out:** the character pieces (`godot/data/characters/pieces/`) are git-ignored build output, and no single
+  checkout has them all. A worktree needs the union of `krator-integration-2` and `krator-garments`, as hard links
+  (see the note `reference-pieces-merged-view`). Godot kit packs (`godot/data/kits/*.glb`) are git-ignored too: a
+  missing pack gives a placeholder town.
+- Shoot a cloth defect with `cape_shots.gd` before and after, using the same frame picks, or the change looks better
+  or worse than it is.
+- **Hands to** animations: measurements (see the contract in section 5). **Hands to** integration: commits. Placing
+  a new furniture category in the worlds waits for an all-builds rebuild, because it touches most builds.
+
+### 2c. The Sim master and its sub-sessions
+*Until 2026-12-03 this was "Bowl site plans" / "sim + host" (`local_6bdc9861`, `claude/esper-godot`, merged into
+`godot-unity`), with combat beside it on `claude/zealous-wiles-500c7d`. The owner's decision (2026-12-03): one Sim
+master, with sub-sessions.*
+
+**The aim is one sim for every build, 1:1.** No region or settlement may work only because its citizens' needs or its
+economic output are skewed compared with its peers.
+
+**The Sim master owns:**
+- the rules and **one parameter table** for every quantity: needs rates, output per worker, yield per resource grade,
+  prices, spoilage, damage and recovery. They live in `core/simulation` and the Godot game systems as plain data
+  (`[G data]`) that three.js and Godot both read, with the same field names;
+- the game systems already built: items and inventory (weights from volume × density), party, hauling and carts
+  (`KWheeled`), carry-the-fallen and captives, the home screen;
+- **one shared harm model** (damage, wounds, morale) that combat and hazards both use, so a burn and a sword cut sit
+  on one scale;
+- the **tuning ledger**: every place where a build is allowed to differ from the shared table, each with its reason.
+
+**Outcomes follow from inputs, not multipliers.** A settlement's results must come from what it has: population,
+resources and their grades, the crops its climate allows (`CROPS.at`), climate, trade links, polity and its
+technology. A bare "×1.4 for this town" is not allowed. A real difference is a declared exception with a reason
+("Kautoa: tidal fishery, +fish yield"), written in the ledger and reviewed by the master.
+
+**The peer check enforces it.** A headless run of every settlement's sim for a set number of days reports, per head:
+output, consumption, how well needs are met, surplus and shortage. It flags any settlement outside the range for its
+kind (hamlet, town, city, arcology) that no ledger entry explains. It runs in `test_all --nightly`, with a ratchet
+file like checks 22–31. The isle demo, Voth's stocks proof and `test-sim.js` stay the reference benchmarks.
+
+**Build sessions may change the sim while exploring.** They go ahead on their own branch, so nothing waits on the
+master. At hand-off any sim change is marked as a **proposed mechanic**, and the master does one of three things
+before integration lands it:
+- generalises it into the shared sim, so every build that could use it gets it;
+- turns it into data (an input or a ledger entry with a reason);
+- turns it down, with the reason, and the build is brought back onto the shared rules.
+
+Integration merges sim changes only once the master has signed them off.
+
+**Sub-sessions** (section 2's rule: briefed from the master's design docs, handing back to the master):
+1. **Needs and daily life:** needs, schedules, activities, items in use, the time scale (`secPerMinute` × time
+   scale). This is where skewed citizen needs would hide, so it has its own session.
+2. **Economy, trade and diplomacy:** production, hauling and carts, markets, caravans (Skywatch's porters), `KNews`
+   and relations. Diplomacy sits here because trade drives it.
+3. **Combat:** raids, morale, stealth, stamina, mocap fights, creature and mech fighters (the zealous-wiles line).
+4. **Hazards and weather:** fire, `kweather` and weather cells, `KHazardWorld`, exposure.
+
+Combat and hazards share the master's harm model. Party, inventory and carry-the-fallen stay with the master.
+
+- Every mechanic gets a headless test (`tests/*_test.gd`), plus a shots script on a GPU lane if it has a look.
+  Combat and needs share field names and test beds (`party_yard.tscn`).
+- **Hands to** animations: which actions exist and what state they need (carry, haul, sit, captive at a pole).
+  **Hands to** audio: the events a sound hangs on (section 2e). **Hands to** integration: signed-off commits.
+
+### 2d. Animations
+*Sessions: the anims fork ("Bowl site blueprints and…", `local_5a54bc3f`), the activities and posture rounds on
+`claude/review-round-3` (worktree `krator-posture`), and the Animation Lab (published artifact).*
+
+- **Owns** the clips (`clips.json`, `anims.glb`), `data/activities.json` (`KCHAR.activity`), contact events on
+  strikes, the posture fixes, and the mech and seat poses.
+- **Merge hazard:** `clips.json` and `anims.glb` are edited by more than one round. Whichever merges second rebuilds
+  `anims.glb` from the merged `clips.json`.
+- **Must stay in close contact with props and furniture.** Most animation faults so far have been measurement
+  faults: a bucket bail outside the fist, a chop's arm through the jaw, a hand that flips while watering, a sitter
+  floating above the seat. See section 5.
+
+### 2e. Audio design
+*The owner's decision (2026-12-03): a dedicated audio session. It builds on `core/audio` and the Audio Lab (the
+catalogue, soundscapes, the music and beat tabs, `KCUE` cues), which are in the repo; clips go in only once a build
+uses them (the owner's audio rule, 2026-11-09).*
+
+- **Owns** finding and getting clips (intake, licences, credits), the catalogue and its categories, cue definitions
+  (`KCUE`, with variants), soundscapes and music.
+- **Fits sound to:**
+  - **animations:** footsteps, cloth, effort, and the contact events on strikes (section 5's table names them);
+  - **combat:** swings, hits, wounds and morale shouts by weapon, armour and creature, and the mechs' fire and impact
+    events;
+  - **item use:** tools, crafting, eating and drinking, carts and hauling, doors and furniture;
+  - **ambient noise:** per biome, region, settlement kind and time of day, and weather from the hazards sub-session.
+- **Keeps one vocabulary of events with animations and sim.** A sound hangs on an event (a clip's contact event,
+  an action, a hazard state), never on a guess about timing. A new clip or action arrives with its event names; the
+  audio session gives each one a cue.
+- **Hands to** region and area builds: cue sets and soundscapes ready to wire in, with the events they listen for.
+  The build does the wiring. **Hands to** integration: `core/audio` changes and the clips that builds now use.
+
+---
+
+## 3. Region and area masters
+
+A master session holds one region or broad area, such as **Xanadu** or **the open-world sites**. A master for a
+theme that spans regions (mercenaries, for example) works the same way. It coordinates the builds inside its area
+the way the coordinator coordinates the whole repo.
+
+*Examples: "Xanadu plans" (`local_c7a1e702`, `claude/xanadu-plans-ad6ef4`: phase A done, phase B waiting on
+Stage 8). "Open-world sites" (`local_137e3084`), which started Theodiga, Strongwall, Thalaba, Qiblai, the Voth
+map passes, resource and trade scope, and others.*
+
+- **Owns** its area's plan (a `PLAN.md` with phases), the list of builds inside it, the order they're built in, and
+  the decisions that cross them: which town sits where, shared roads and water, which polity, what the area's
+  people wear and build.
+- **Starts build sessions** inside its area, one per settlement, kit, biome or station, briefs them, and gathers
+  their reports. Each build follows `README.md`'s rules and its own `PLAN.md` "Core adoption" section.
+- **Asks the domain sessions** rather than doing their work:
+  - map changes go to the scale-model session's queue, as a proposal with coordinates and a reason;
+  - new furniture and outfits go to props;
+  - new behaviour goes to sim.
+- **Hands to** integration: a list of branches ready to merge, in order, with what each one rebuilds.
+- **Reports to** the coordinator, so the owner sees one line per area, not one per town.
+- A master's plan can wait on the shared line (Xanadu phase B waits on Stage 8). It says so and holds.
+
+---
+
+## 4. The integration session
+
+*Session: "Integration 2: merge everything, one all-builds rebuild", `local_b0cec2bc`, worktree
+`krator-integration-2`. Stage 8 ran in `../krator-stage8` on `claude/stage8`; the line was `claude/integration-4`.*
+
+- **Owns the shared branch.** It merges finished work into the line in **waves**: groups the coordinator and owner
+  agree on, in an order that keeps conflicts small. It resolves conflicts per file, never by taking one side of a
+  whole folder, which silently drops the other side's changes.
+- **Runs the all-builds rebuild** when it's warranted: after a change to `core/`, the catalog or a vendored kit, or
+  when enough has queued up (TODO.md "Ride along with the next all-builds rebuild"). The owner gives the
+  go-ahead.
+- **Stage 8's steps**, the template for the next rebuild:
+  1. Merge the waves into the stage branch.
+  2. Rebuild every build (`test_all.py`; Throne stations and Girder's hero page separately; `kits/interiors`
+     before `kits/ancients-interiors`).
+  3. Run a full GPU verify of every page, across the local lanes plus cloud lanes. The verify cache skips pages
+     whose bytes didn't change.
+  4. Triage the failures into real ones, cloud-only ones (git-ignored pieces, bundles and LFS files that don't
+     reach the cloud machine) and bookkeeping.
+  5. Run fix rounds with subagents, one class of failure each.
+  6. Do a consolidated rebuild, then a full re-verify.
+  7. Phase F:
+     - hash baseline (`port_baseline.py`);
+     - furnish and engine fingerprints;
+     - checks 22–31 switched on, with existing faults locked into ratchet files so only new ones fail;
+     - `test_all --nightly` and the Godot tests;
+     - sign-off docs (TODO, HANDOFF).
+  8. Ask the owner for the push, **in this session**.
+- Stage 8 result: 580 of 601 pages pass. The other 21 trip only on the cloud machine and pass locally. Signed off
+  and pushed as `origin/claude/stage8` at `6f814a7dd` on 2026-12-03. `main` is untouched, and the gallery
+  republish (D32) waits on the owner.
+- **The line's state is frozen while a rebuild runs.** New work goes to the side target (`godot-unity`) until the
+  rebuild finishes.
+
+---
+
+## 5. The props ↔ animation measurement contract
+
+These two sessions exchange numbers, not impressions. Each side publishes its numbers in its own data. The other
+reads them, and never guesses. They tell each other when a number changes. Neither session copies the other's
+values in by hand.
+
+| Props / furniture publishes | Animation reads it for |
+|---|---|
+| seat height, depth and front edge (chairs, benches, saddles, **mech seats**) | sit, drink and eat poses; mount and dismount; pilot seats |
+| grip sockets on every hand-held prop (bail, haft, handle), with the hand it's for | the hand target; `hang_clear` keeps a hanging prop out of the legs |
+| prop length, mass and balance point | swing arcs (Dig, Hammer, Chop), `clear_jaw` and the face span |
+| carry points on crates, litters and bodies | carry, two-porter crate, carry-the-fallen |
+| table and counter heights, bed length | work and rest activities in `activities.json` |
+| garment layers that move (cape, kilt, tassets) and their collision | which clips need the cloth pass; crowd tier |
+
+| Animation publishes | Props / furniture reads it for |
+|---|---|
+| the reach envelope and hand positions per activity | where grips can go; how high a shelf or rack can be |
+| contact events (strike, grip, release) | where a prop takes a hit or leaves the hand |
+| the body's sitting bounds per body type (including giants and four-armed bodies) | seat width; armrest clearance |
+
+**Process.** A new prop or seat comes with its sockets and heights in the same commit. The animation session runs
+its verify (`verify.py` plus `kchar_test.gd`) against the new piece before either side calls it done. A fault found
+in review goes to whichever side owns the wrong number.
+
+---
+
+## 6. Shared resources and the rules for them
+
+**GPU lanes.**
+- `tools/harness.py lanes` shows who holds which lane and the queue.
+- Before calling a verify "GPU", check that it set `KRATOR_GL=gpu` and that the log's `gpu-renderer` line names the
+  real GPU. A lane on its own still renders in SwiftShader.
+- The harness has a stall watchdog (25 minutes, exit 124). A job with no output for 30 minutes is hung: stop it
+  **by PID or script name, never by session id** (`claude.exe` carries the session id), and release its lock.
+  Never stop a job that is slow but still moving.
+
+**Cloud lanes (vast.ai).**
+- Machines go on and off with demand. Keep one on while verifies are queued or due within the hour, and stop it in
+  a real lull: `harness.py cloud off --machine N`, then `vastai stop instance N`. **Never destroy a machine.**
+- Renting needs the owner's yes with the price.
+- Git-ignored pieces and bundles don't reach the cloud machine. A cloud-only failure gets re-run locally before
+  anyone calls it real.
+
+**Disk.**
+- Worktrees cost 2-11 GB each. Ask the owner before removing one.
+- **Never message a session whose worktree was removed.** Waking it re-creates a 5-8 GB worktree: a broadcast to
+  25 sessions once filled the disk mid-verify. Check `get_session` and `Test-Path` on its folder first.
+- For read-only work, a `GIT_LFS_SKIP_SMUDGE=1` worktree takes about a minute. Pull only the LFS files the task
+  needs.
+- Fresh worktrees hold LFS pointer files, so textures build black. Run `git lfs pull` on `tex/` first.
+
+**Branches.**
+- Every session commits on its own branch, in its own worktree.
+- Never `git switch` the main checkout: other sessions are editing it.
+- Stage only your own files.
+
+**Approvals.**
+- A push needs the owner's yes in the pushing session.
+- A merge into `main` or a gallery publish needs the owner's word.
+- Meshy or OpenAI credits: confirm the spend before each run.
+- Archiving a session or deleting anything: confirm first.
+
+---
+
+## 7. Starting, briefing and closing a session
+
+- **Start** only on the owner's word.
+  - Use a fresh session for a self-contained task. Use a fork when the task leans on a short conversation.
+  - Read-only work can share a checkout. Anything that writes gets its own worktree.
+- **Brief:**
+  - the files and area, the branch to start from, and what done looks like;
+  - which verify to run, on which lane, with `KRATOR_GL=gpu`;
+  - "don't push";
+  - who to hand to (integration, the master, the coordinator).
+- **Report:** what's true now, the commit or branch, what's unverified, and any decision for the owner, as one
+  question with its choices.
+- **Follow-ups** go to the session that has the context (`SendMessage` to its `local_…` id), not to a new session.
+- **Close:** when its branch is merged and nothing is pending, archive it, but only once the owner agrees.
+
+---
+
+## 8. Handing off to integration: the knowledge sweep
+
+Bugs found in one region are usually waiting in the others. So a hand-off carries what was learned, not only
+commits, and the sessions still at work pick it up from the shared branch while their own work is in flight.
+
+**When a session hands work to integration, it also collects:**
+- **tips:** what worked (a check, a probe, a tool flag, a faster loop);
+- **pitfalls:** what wasted time or nearly shipped a fault;
+- **bugs:** each one found, with its cause, the fix (commit), and *where else it could live* (other builds, kits
+  or regions with the same pattern), even if it only fixed it in its own area.
+
+It writes them where every session will read them, in the same hand-off commit:
+- the relevant **skill**, every one the work touched. Each is checked by name at every hand-off:
+  - `.claude/skills/godot-worldbuilding/` (`SKILL.md`, `references/pitfalls.md`): anything learned building or
+    porting a world in Godot (terrain, water, streaming, placement, shaders, kit packs, headless tests). It has
+    copies in `.agents/skills/` and `.codex/skills/` for the other agents: update all three together;
+  - `.claude/skills/character-modeling/` (`references/pitfalls.md`): bodies, clothes, clips, posture, props in hand;
+  - `.claude/skills/krator-props-and-furniture/`: catalog pieces, seats, sockets, measurements;
+  - `.claude/skills/painting-to-3d-world/`: the three.js builds;
+  - rebuild a skill's `.skill` zip when that skill changes;
+- the **area's** docs: a module's `README.md` or `KNOWN_ISSUES.md`, a build's `KNOWN_ISSUES.md`, `TODO.md`
+  ("Ride along with the next all-builds rebuild") for a fix that should reach every build;
+- a short **"Learned"** list in the hand-off note, so integration can check each item lands.
+
+**Integration** merges these with the code, resolves duplicates between sessions (one entry per bug, listing every
+place it was seen), and says in its wave report which lessons came in.
+
+**Every session still working refreshes from the integration branch** after each merge wave it is told about, and
+when it starts a new phase:
+- fetch the shared branch and read what changed in the skills, `KNOWN_ISSUES.md`, `TODO.md` and the module READMEs
+  it uses (a `git diff <last-seen>..<branch> -- .claude/skills '**/KNOWN_ISSUES.md' TODO.md` is enough);
+- check its own in-flight work for each new bug pattern, fix what applies, and say so in its next report;
+- record the commit it last refreshed from, so the next refresh reads only what's new.
+
+The coordinator tells every working session when a wave with new lessons lands. Sub-sessions get the lessons
+through their domain session's brief.
+
+---
+
+## 9. Lessons, in short
+
+- A rebuild of one build after a `core/` change left 29 pages stale. Rebuild everything that takes a shared change.
+- Taking one side of a folder in a merge dropped the other side's work. Replay changes file by file.
+- A relayed "yes" doesn't authorise a push. The owner answers in the pushing session.
+- Watchdog timeout lines counted as "progress", so hung jobs looked alive. Progress means a page finished or a file
+  changed.
+- `clips.json` and `anims.glb` collide between animation rounds. The second to merge rebuilds `anims.glb`.
+- Git-ignored outputs (character pieces, kit packs, gen bundles) are the usual cause of "works here, fails there".
+- Scale-model edits never merge. They queue and re-run.
+- A session that has been idle for hours may have been cut off mid-turn by an app restart. Check `isRunning` and
+  `lastActivityAt`, and send a "resume" with the next steps written out.
+
+---
+
+## 10. Rules added 2026-12-03 (owner-approved)
+
+These came from what went wrong while coordinating Stage 8. They apply to every session from now on.
+
+1. **Git-ignored build output lives in one shared store.** Character pieces, Godot kit packs and gen bundles are
+   written to one store outside the worktrees, filed by content hash, and every worktree hard-links from it (or the
+   output goes into LFS, decided per kind). Removing a worktree must never lose work. Until the store exists, a
+   session that makes such output names where it is in its hand-off, and the coordinator checks for outputs held in
+   only one worktree before any cleanup. (2026-12-03's cleanup deleted 1.9 GB of pieces held only in
+   `zealous-wiles`.)
+2. **Integrate in small, frequent waves on one trunk.** `main` is the only trunk. Side lines (`godot-unity`, a
+   stage branch) merge into it at the next wave and don't live on for weeks; Stage 8 ended 1,500 commits ahead,
+   which made its merge a project of its own. Waves run every week or two. An all-builds rebuild is kept for changes
+   to `core/`, the catalog or a vendored kit.
+3. **Closing a session is part of finishing it.** A session is archived at hand-off, once its branch is merged
+   (with the owner's agreement as standing practice). A registry file, `SESSIONS.md` at the repo root, kept by the
+   coordinator, lists what is running: session, branch, worktree, the files it owns, its state. The coordinator
+   prunes against it every week. (2026-12-03 found 314 open sessions and 181 worktrees.)
+4. **Long jobs outlive their session.** Verifies, rebuilds and cloud runs start as their own processes, writing a log
+   and a heartbeat file (`harness.py` lanes already do). A watchdog script, not a session, stops a cloud machine after
+   a set idle time. An app restart can then neither kill nor hide a job. (Integration 2 once sat dead mid-turn for
+   7 h while a cloud machine billed.)
+5. **Contracts are data, and checks enforce them.** The measurement table (section 5), the one event vocabulary
+   shared by animation, sim and audio, and the sim's parameter table and tuning ledger (2c) are each one registry
+   file. `test_all` fails on: an action with no clip; a clip event with no cue; a prop or seat with no socket; a
+   settlement off its peers without a ledger entry. A **parity test** checks that three.js and Godot, reading the
+   same records, give the same results.
+6. **Standing approvals for low-risk steps.** The owner may grant standing approval for named low-risk steps (for
+   example, "merge into godot-unity once its tests pass"), written down in this file with the date. `main`, the
+   gallery, pushes, and anything that costs money stay one yes at a time, given in the session that acts.
+7. **State lives in files; models fit the work.** A long-lived master keeps a short **State** section at the top of
+   its `PLAN.md` (what's done, what's in flight, the next three steps, open decisions), updated at every milestone,
+   because its conversation will be summarised and lose detail. Mechanical work (archiving, rebuild triage, verify
+   sorting, inventories) runs on a smaller model; design and integration stay on the strongest one.
+8. **Sign-off has a deadline.** The Sim master (and any master asked to sign off) answers by its next turn. If it
+   hasn't, the build goes ahead with the mechanic behind a switch, and the master settles it at integration.
+
+---
+
+## 11. Where things stand, 2026-12-03
+
+- **Stage 8:** on `origin/main` at `af55b100f` (merged with main's 26 Menagerie commits). The gallery is republished
+  from it as 22 parts (`gallery/README.md` on `claude/stage8`, `51ae8d856`).
+- **The machine, cut to four jobs on the owner's word:** Antigravity on Oidong/Xanadu, Gemini's garments folding into
+  `godot-unity`, Integration 2, and the Battered Isle open-world port. 305 sessions archived.
+- **Next goal: the Xanadu sphere,** fully playable in Godot. Its master and sub-session handouts are in
+  `openworld/xanadu-sphere/handoffs/`.
+- **Left open for the next all-builds rebuild:**
+  - the hamlet test's ~40 new wood-use words (the fix would reach 609 pages);
+  - the missing biome fragments on 206 pages (MINSET);
+  - `check_cells --strict`;
+  - the 64 dependencies between builds listed in `MODULARITY-PLAN.md`.
+- **godot-unity:** carries the mech seats, the crater fire, carry-the-fallen and captives (wired into Esper), the
+  kilt fixes and the Bus Wizard. The owner asked on 2026-12-03 for it to be merged into `main`; that merge is
+  Integration's (about 106 conflicts, 66 of them generated pages and builds' records, plus the scale model's twelve
+  rasters and `model.json`, which re-run rather than merge).
+- **Unpushed branches to merge next** (on the owner's word):
+  - Fits' kilt hem fix, `c8d214e30`;
+  - combat and mocap, `claude/zealous-wiles-500c7d`;
+  - the cape and kilt crowd tier, `claude/charming-lumiere-119702` past `7aff75091`;
+  - the Oidong valley in Godot, `claude/oidong-godot`;
+  - the rest is listed in the memory index.
