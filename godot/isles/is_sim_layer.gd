@@ -52,6 +52,7 @@ const NEAR_M := 150.0             # lives by its work: home at midday, no basket
 const JOB_M := 320.0              # the farthest a porter goes to pick up a job
 const BEAT_M := 320.0             # a porter's beat round its store
 const HAUL_M := 300.0             # the farthest a job carries a load (a store farther off is the next quarter's)
+const JOB_ROUTE_M := 720.0        # and the longest a job's walk by the streets, to the load and with it (about 170 minutes)
 const LEISURE_M := 260.0          # the farthest c walks for company, play or a drink: else it keeps them at home
 ## THE FARMS (the island's farmland, 0.6 to 2 km past the last house: no townsman walks there at 1x). The fields and orchards
 ## are worked by the hamlets round them, kept as books (ktown_abstract.gd) as Valapo is; their harvest comes in on the
@@ -282,6 +283,7 @@ func setup_simulation(p_town: RefCounted, p_ground: RefCounted, day: float, hour
 	metrics["ms_nav"] = Time.get_ticks_msec() - t
 	t = Time.get_ticks_msec()
 	_register_places()
+	_seal_venue_stores()
 	_index_places()
 	_lay_containers()
 	_open_accounts()
@@ -335,6 +337,19 @@ func _add_venue_places() -> void:
 		venue_place_ids.append(pid)
 	simdata["places"] = places_arr
 	metrics["venue_places"] = venue_place_ids.size()
+
+
+## the venues' stores (Valapo's bonded warehouse, Kautoa's cove cellar) hold their goods under seal, as the old arsenal does
+## (isles/is_hooks.gd): on the books and staffed, but no porter draws from or fills them, no farm cart docks at them and
+## the town's opening food is not laid in them. As open stores they joined the town's goods network: Valapo's bonded
+## warehouse, the largest store, took the farm carts and the surplus, and two porters walked 1.5 km for loads (C6a).
+## They open empty (_seed_stocks)
+func _seal_venue_stores() -> void:
+	for pid: Variant in venue_place_ids:
+		var p: Dictionary = places.get(str(pid), {})
+		if not p.is_empty() and bool(p["store"]):
+			p["sealed"] = true
+			p["bonded"] = true
 
 
 func _h(a: int, b: int, c: int = 0) -> float:
@@ -1686,7 +1701,11 @@ func _seed_stocks() -> void:
 			for g: String in (rc["in"] as Dictionary).keys():
 				if g != "water":
 					_put(p, g, 40.0)
-		if kind == "store":
+		if bool(p.get("bonded", false)):
+			# a venue's sealed store opens empty: the town's opening food and stuff laid in it would count toward the farm
+			# carts' and the governor's stock, and the ships' wants, while no one could draw them
+			pass
+		elif kind == "store":
 			# the granaries and warehouses: a fortnight's food in the town's stores at the start, and the trades' stuff
 			for g: String in ["rice", "taro", "coconut", "salt", "fibre", "clay", "iron", "hides"]:
 				_put(p, g, 220.0 if g in ["rice", "taro"] else 60.0)
@@ -2104,7 +2123,8 @@ func _plan_jobs() -> void:
 				var q: float = minf(minf(want, avail), JOB_KG)
 				if q < 2.0:
 					break
-				_add_job(str(src["id"]), id, g, q)
+				if not _add_job(str(src["id"]), id, g, q):
+					break                    # (its source is round about by the streets: the shelf waits)
 				want -= q
 	# the surplus out: a works' make past twice its keep, the quay's landed goods past its keep, to the store with room
 	for id2: String in _holder_ids:
@@ -2123,13 +2143,18 @@ func _plan_jobs() -> void:
 			_add_job(id2, str(dst["id"]), g2, minf(minf(over, room_for(str(dst["id"]), g2) - float(_coming.get(str(dst["id"]) + "|" + g2, 0.0))), JOB_KG))
 
 
-func _add_job(from: String, to: String, g: String, kg: float) -> void:
+## a load to move, if it is a haul by the streets: a store or quay 270 m off across a bay can be 1.2 km round (Valapo's
+## south quay to its warehouses), and the porter who took it was on the way past the audit's 300 minutes (C6a)
+func _add_job(from: String, to: String, g: String, kg: float) -> bool:
 	if kg < 2.0:
-		return
+		return false
+	if _route_len((places[from] as Dictionary)["door"], (places[to] as Dictionary)["door"]) > JOB_ROUTE_M:
+		return false
 	_job_seq += 1
 	jobs.append({"id": _job_seq, "from": from, "to": to, "g": g, "kg": kg, "by": ""})
 	_claimed[from + "|" + g] = float(_claimed.get(from + "|" + g, 0.0)) + kg
 	_coming[to + "|" + g] = float(_coming.get(to + "|" + g, 0.0)) + kg
+	return true
 
 
 ## a porter takes the nearest unclaimed load (its own store's first)
@@ -2157,7 +2182,7 @@ func _claim_job(c: Dictionary) -> Dictionary:
 			bd = d
 			best = j
 	# a porter goes no further than a kilometre for a load: the town's other stores have their own hands
-	if not best.is_empty() and sqrt(bd) < JOB_M:
+	if not best.is_empty() and sqrt(bd) < JOB_M and _route_len(here, (places[str(best["from"])] as Dictionary)["door"]) <= JOB_ROUTE_M:
 		best["by"] = str(c["id"])
 		c["job"] = best
 		return best
@@ -2172,6 +2197,8 @@ func _claim_job_to(c: Dictionary, to: String) -> Dictionary:
 			continue
 		if ((places[str(j["from"])] as Dictionary)["door"] as Vector2).distance_to((places[to] as Dictionary)["door"]) > HAUL_M * 2.0:
 			continue
+		if _route_len(c["spot"], (places[str(j["from"])] as Dictionary)["door"]) > JOB_ROUTE_M:
+			continue                       # (the load is round about by the streets from where c stands)
 		j["by"] = str(c["id"])
 		c["job"] = j
 		return j
@@ -2534,8 +2561,8 @@ func _setup_farms() -> void:
 	# each cart to its own warehouse, the largest first (the town's quarters each fed from their own)
 	var stores: Array = []
 	for id2: String in _store_ids:
-		if str((places[id2] as Dictionary)["kind"]) == "store":
-			stores.append(id2)
+		if str((places[id2] as Dictionary)["kind"]) == "store" and not bool((places[id2] as Dictionary).get("sealed", false)):
+			stores.append(id2)   # (a sealed store is no cart's dock)
 	stores.sort_custom(func(a: String, b: String) -> bool: return float((places[a] as Dictionary).get("cap_kg", 0.0)) > float((places[b] as Dictionary).get("cap_kg", 0.0)))
 	var want := {}
 	for g4: String in crops.keys():
@@ -2705,6 +2732,10 @@ func _load_far(s: Dictionary) -> void:
 				for s2: Dictionary in ships:
 					if s2 != s:
 						aboard += float((s2["cargo"] as Dictionary).get(g, 0.0))
+				# (and what the porters are carrying to the quay: two loads in hand were not counted, and a cart's 100 kg came
+				# in on top of them, cloves 159 kg in the audit's G1 once the venues' posts had moved the porters' rounds)
+				for c_v: Variant in citizens:
+					aboard += float(((c_v as Dictionary)["bag"] as Dictionary).get(g, 0.0))
 				q = minf(q, maxf(0.0, 100.0 - _town_has(g) - aboard))   # (the spice the ships take out: no more than they will)
 		if q < 5.0:
 			continue
