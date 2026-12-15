@@ -112,16 +112,74 @@ func _run() -> void:
 			(arch.get("lifts_runtime") as Array).size(),
 		])
 
-	ok("Tajug Assembly Hall, 44 market stalls, 18 civic lots & 8 climbable palisade wall-walk stair-ramps",
+	ok("Tajug Assembly Hall, 44 market stalls, 20 civic lots & 8 climbable palisade wall-walk stair-ramps",
 		not (layout.get("assembly_hall") as Dictionary).is_empty()
 		and (interiors.get("market_stalls") as Array).size() >= 40
-		and int(arch_stats.get("town_civic_lots", 0)) == 18
+		and int(arch_stats.get("town_civic_lots", 0)) == 20
 		and int(arch_stats.get("wall_walk_stairs", 0)) == 8,
 		"stalls=%d civic=%d wall_stairs=%d" % [
 			(interiors.get("market_stalls") as Array).size(),
 			int(arch_stats.get("town_civic_lots", 0)),
 			int(arch_stats.get("wall_walk_stairs", 0)),
 		])
+
+	# 2b. Systemic venues (Queue 3): the 1.90 atm transshipment yard inside the East Gate (a store hold) and the external
+	# treaty-road envoy post outside the palisade (envoys lodged; reached by the East Gate). Each lot is a sim place, its
+	# box clears every other civic lot and plot, and the overlap test itself catches a box laid on the yard (negative).
+	var venue_ok: Dictionary = {}
+	var venue_info: Array[String] = []
+	var civ_boxes: Array = []
+	for cv_v: Variant in (layout.get("town_civic_lots") as Array):
+		var cv: Dictionary = cv_v
+		civ_boxes.append([str(cv["id"]), _venue_box(cv["pos"] as Vector3, float(cv["yaw"]), _gi_piece_wd(str(cv["proto"])))])
+	for pl_v: Variant in (layout.get("town_plots") as Array):
+		var pl: Dictionary = pl_v
+		civ_boxes.append(["plot_%d" % int(pl["id"]), _venue_box(Vector3(float(pl["x"]), 0.0, float(pl["z"])), float(pl["ry"]), Vector2(float(pl["w"]), float(pl["d"])))])
+	var hold_ids: Array = (sim.get("holds") as Dictionary).keys()
+	for cv_v2: Variant in (layout.get("town_civic_lots") as Array):
+		var cv2: Dictionary = cv_v2
+		if not cv2.has("venue"):
+			continue
+		var vid: String = str(cv2["id"])
+		var vp: Vector3 = cv2["pos"]
+		var my_box: Array = _venue_box(vp, float(cv2["yaw"]), _gi_piece_wd(str(cv2["proto"])))
+		var clashes: int = 0
+		for ob_v: Variant in civ_boxes:
+			var ob: Array = ob_v
+			if str(ob[0]) != vid and _boxes_overlap(my_box, ob[1] as Array):
+				clashes += 1
+		var place_ok: bool = false
+		if str(cv2["venue"]) == "transshipment_yard":
+			place_ok = hold_ids.has("hold_" + vid) and Vector2(vp.x, vp.z).length() < float(layout.get("PAL_R")) - 14.0
+		elif str(cv2["venue"]) == "foreign_legation":
+			var beds_n: int = 0
+			for bs_v: Variant in (interiors.get("bed_slots") as Array):
+				if ((bs_v as Dictionary)["pos"] as Vector3).distance_to(vp) < 6.0:
+					beds_n += 1
+			var nav_n: int = int(cv2.get("nav_id", -1))
+			var gate_n: int = -1
+			for gt_v: Variant in (layout.get("palisade_gates") as Array):
+				if str((gt_v as Dictionary)["id"]) == str(cv2.get("nav_gate", "")):
+					gate_n = int((gt_v as Dictionary).get("nav_id", -2))
+			var adj: Array = layout.get("nav_adj")
+			var edges: Array = layout.get("nav_edges")
+			var linked: bool = false
+			if nav_n >= 0 and nav_n < adj.size():
+				for eid_v: Variant in adj[nav_n]:
+					var ed: Dictionary = edges[int(eid_v)]
+					if int(ed["a"]) == gate_n or int(ed["b"]) == gate_n:
+						linked = true
+			place_ok = beds_n >= 6 and linked and Vector2(vp.x, vp.z).length() > float(layout.get("PAL_R")) + 20.0
+		venue_ok[str(cv2["venue"])] = place_ok and clashes == 0
+		venue_info.append("%s@(%.0f,%.0f) clash=%d place=%s" % [vid, vp.x, vp.z, clashes, str(place_ok)])
+	var neg_box: Array = _venue_box(Vector3(172.0, 0.0, -20.0), 0.0, Vector2(10.0, 10.0))
+	var neg_caught: bool = false
+	for ob2_v: Variant in civ_boxes:
+		if str((ob2_v as Array)[0]) == "civic_transship_yard" and _boxes_overlap(neg_box, (ob2_v as Array)[1] as Array):
+			neg_caught = true
+	ok("Queue 3 venues: transshipment yard (store hold, inside East Gate) + external treaty envoy post (lodging, outside palisade, by the East Gate), clear of all lots; overlap test catches a box on the yard",
+		bool(venue_ok.get("transshipment_yard", false)) and bool(venue_ok.get("foreign_legation", false)) and neg_caught,
+		"%s neg=%s" % [", ".join(venue_info), str(neg_caught)])
 
 	var fauna_stations_arr: Array = fauna.get("stations") if fauna != null else []
 	var flyers_arr: Array = fauna.get("flyers") if fauna != null else []
@@ -478,3 +536,44 @@ func _run() -> void:
 	gi.queue_free()
 	await process_frame
 	quit(0 if fails == 0 else 1)
+
+
+func _gi_piece_wd(proto: String) -> Vector2:
+	var sizes: Dictionary = {
+		"br_bldg_smithy": Vector2(26.0, 12.0), "br_bldg_granary": Vector2(16.0, 8.5), "br_bldg_mill": Vector2(16.0, 16.0),
+		"br_bldg_bakehouse": Vector2(18.5, 13.0), "br_bldg_butcher": Vector2(21.5, 15.5), "br_bldg_mead_hall": Vector2(21.0, 17.0),
+		"br_bldg_riders_inn": Vector2(20.5, 21.5), "br_bldg_tannery": Vector2(26.5, 12.5), "br_bldg_weaver": Vector2(19.5, 12.5),
+		"br_bldg_ropewalk": Vector2(34.5, 9.0), "br_bldg_healer": Vector2(19.5, 13.5), "br_bldg_temple": Vector2(19.0, 20.0),
+		"br_bldg_barracks": Vector2(26.0, 21.0), "br_bldg_school": Vector2(21.5, 21.5), "br_bldg_fungus_house": Vector2(13.0, 12.5),
+		"br_bldg_storehouse": Vector2(18.5, 13.0), "br_bldg_toll_house": Vector2(19.0, 12.5), "br_bldg_hauling_yard": Vector2(25.5, 22.5),
+		"dalab_embassy_iziz": Vector2(34.0, 32.0),
+	}
+	return sizes.get(proto.split("#")[0], Vector2(20.0, 20.0))
+
+
+## a kit lot's ground box (w along the lot's local x, d along its local z, turned by yaw as KratorMultikitCity lays it)
+func _venue_box(p: Vector3, yaw: float, wd: Vector2) -> Array:
+	var ax := Vector2(cos(yaw), -sin(yaw)) * wd.x * 0.5
+	var az := Vector2(sin(yaw), cos(yaw)) * wd.y * 0.5
+	var c := Vector2(p.x, p.z)
+	return [c - ax - az, c + ax - az, c + ax + az, c - ax + az]
+
+
+func _boxes_overlap(a: Array, b: Array) -> bool:
+	for poly: Array in [a, b]:
+		for i: int in range(4):
+			var e: Vector2 = (poly[(i + 1) % 4] as Vector2) - (poly[i] as Vector2)
+			var n := Vector2(-e.y, e.x).normalized()
+			var amin: float = INF
+			var amax: float = -INF
+			var bmin: float = INF
+			var bmax: float = -INF
+			for q: Vector2 in a:
+				amin = minf(amin, n.dot(q))
+				amax = maxf(amax, n.dot(q))
+			for q2: Vector2 in b:
+				bmin = minf(bmin, n.dot(q2))
+				bmax = maxf(bmax, n.dot(q2))
+			if amax < bmin or bmax < amin:
+				return false
+	return true
