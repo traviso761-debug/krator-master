@@ -18,7 +18,7 @@
    'voth', 'iziz', 'beast-rider', 'generic', 'scrap', 'lizardmen', 'eastabyss', 'xanadu', 'screamer', 'islander', 'republican',
    'rustic', 'painted', 'reedlake', 'post-apoc', 'hykkousoi', 'scyvoi', 'zeijani', 'ashnomad', 'eternian',
    'khaayken', 'tungang', 'fellgang', 'talovolci', 'jimjam', 'dalab', 'pylon', 'talia', 'shumari', 'guari', 'hill-talei', 'geomancer', 'qiblai',
-   'dasri', 'coyote', 'tabisti', 'timpar-kuran', 'korona', 'silkhead', 'dzagh-vardzi', 'kulanewa', 'fleet-born', 'shore-kin', 'vrivolci'];
+   'dasri', 'coyote', 'tabisti', 'timpar-kuran', 'korona', 'silkhead', 'dzagh-vardzi', 'kulanewa', 'fleet-born', 'shore-kin', 'vrivolci', 'oidong'];
  // BUILDING_TYPES
  var CATALOG_TYPES = ['civic', 'market', 'shop', 'tavern', 'inn', 'industry', 'farm', 'dwelling-single', 'dwelling-multi',
    'infrastructure', 'religious', 'funerary'];
@@ -56,12 +56,15 @@
    'vinvolk': 'Drum (Vinvolk)', 'rinkvolk': 'Torus (Rinkvolk)',
    'battered_isle': 'Battered Isle (Unpainted Exiles)', 'hayrant': 'Hayrant', 'yusar': 'Yusar (Carcosa & Wheel)',
    'fleet-born': 'The Fleet-Born (cFlīt-qBōn)', 'shore-kin': 'Shore-Kin',
-   'vrivolci': 'Free Giants (Vrivolci)'
+   'vrivolci': 'Free Giants (Vrivolci)',
+   // 2026-12-14 (the HTML pages retired, so no page waits on this file): the Order's catalog culture, the Archmen (their kit
+   // added them at load) and the Warden Tribe (kits/warden-cliff, tagged kimr with style warden until now)
+   'oidong': 'Oidong (the Order of Historians at Longsong)', 'archmen': 'Archmen (Ba-Aatzi)', 'warden': 'Warden Tribe'
  };
  // cultures of a settlement with no catalog furniture set (yet): not in FURN_CULTURES, so test-tags.js does not look for them there
  // (Jimjam and Dalab have their culture files since 2026-11-03; a kit's own FURN pieces without a kits/catalog culture file count as none)
  var NO_CATALOG = ['glazier', 'kimr', 'ria', 'yonni', 'molu-che', 'hueru-kuran',
-   'spider-lake', 'marr', 'vinvolk', 'rinkvolk', 'battered_isle', 'hayrant', 'yusar'];
+   'spider-lake', 'marr', 'vinvolk', 'rinkvolk', 'battered_isle', 'hayrant', 'yusar', 'archmen', 'warden'];
  var CULTURES = Object.keys(CULTURE_NAMES);
  // old spellings and catalog sets on input: the culture they become, and the tags they bring (never over a given one)
  var CULTURE_ALIAS = {

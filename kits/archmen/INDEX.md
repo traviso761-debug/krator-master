@@ -17,7 +17,6 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | `26k-kit.js` | 4 |  |
 | `39j-am-ix.js` | <1 |  |
 | `40-am-kit.js` | 10 |  |
-| `53z-am-vocab.js` | <1 |  |
 | `88p-am-mod-record.js` | 28 | ARCHMEN: modular houses, the record (PLAN.md, st (1) |
 | `88q-am-fixed-record.js` | 5 | ARCHMEN: the fixed pieces, the record (PLAN.md,  (1) |
 | `88r-am-mod-houses.js` | 16 | ARCHMEN: modular houses, the drawer and the defs (1) |
