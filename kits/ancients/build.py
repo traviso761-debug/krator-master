@@ -111,14 +111,30 @@ INTERIOR_CORE = [(CORE_RAND, '08-core-rand.js'), (CORE_TAGS, '50-core-tags.js'),
                  (CORE_FURNISH, '53-core-furnish-host.js')]
 # A target listed here takes the shared core/rand and core/tags (no interiors): its placement draws from KRAND and it
 # registers what it places with KTAGS before drawing it (CLAUDE.md, "Write code that is the same on every machine").
-TAGS_TARGETS = {'podium', 'sanctum'}
+TAGS_TARGETS = {'podium', 'sanctum', 'hub01'}
 TAGS_CORE = INTERIOR_CORE[:4]
 # fragments a target reads in place from another kit: the Sanctum's statuary is the Eternian kit's head generator
 # (kits/eternian/src/42-et-head.js, [G data]: one generator for every build that carries the Eternians' faces)
 TARGET_READS = {'podium': [(os.path.join(ROOT, 'kits', 'eternian', 'src'), '42-et-head.js')],
                 # the Sanctum (2026-10-22) shares the Podium's skins and materials (MAT.sn*), read in place
                 'sanctum': [(os.path.join(ROOT, 'kits', 'eternian', 'src'), '42-et-head.js'),
-                            (os.path.join(HERE, 'targets', 'podium'), '8aq2-podium-skins.js')]}
+                            (os.path.join(HERE, 'targets', 'podium'), '8aq2-podium-skins.js')],
+                # Hub 01's robot hamlets (2026-12-07) are core/hamlet villages: KHAMLET, read in place, with what it
+                # reads (core/space, and the one core/city fragment it takes, 33: KCITY.prim, standalone)
+                'hub01': [(os.path.join(ROOT, 'core', 'space'), '20-core-space.js'),
+                          (os.path.join(ROOT, 'core', 'city'), '33-city-strategies.js')] +
+                         [(os.path.join(ROOT, 'core', 'hamlet'), f) for f in
+                          ('10-hamlet-wood.js', '20-hamlet-cultures.js', '30-hamlet-village.js')] +
+                         # and the machines' economy (targets/hub01/8aq9, 91y): core/simulation, every 77-sim fragment
+                         [(os.path.join(ROOT, 'core', 'simulation'), f) for f in
+                          sorted(os.listdir(os.path.join(ROOT, 'core', 'simulation'))) if re.match(r'77-sim-.*\.js$', f)] +
+                         # the ore deposits the mines dig: kits/resources's nodes and its rule (resSource), [G data]
+                         [(os.path.join(ROOT, 'kits', 'resources', 'src'), '42r-res-ore.js')]}
+# MECHS (kits/mechs): a target listed here gets the GENERATED 8ap9-mechs-bundle.js, the Mechs kit as one closure
+# (KratorMechs, mech_bundle.bundle(cultures)), built from the kit's files at build time like the Catch's page. Hub 01
+# takes the Stalkers: its hangar apron stands them in rows. Every other target builds exactly as before.
+MECH_TARGETS = {'hub01': ['stalker']}
+MECH_BUNDLE = '8ap9-mechs-bundle.js'
 # the furniture an intact Ancient building takes: the harvested registry (the ancient pieces) and the goods
 INTERIOR_FURN = ['generic-goods']
 
@@ -170,6 +186,7 @@ TARGET_OUT = {
     'arcube': 'arcube.html',                 # the 1 km cube on its diagonal
     'wing': 'wing.html',                     # memorial group: the Wing
     'drum': 'drum.html',                     # memorial group: the Drum
+    'hub01': 'hub01.html',                   # Hub 01: the tower in the industrial pit (Stalker Peaks)
     'blades': 'blades.html',                 # memorial group: the Blades
     'trigon': 'trigon.html',                 # the triangular pyramid, 3:1
     'monolith': 'monolith.html',             # the slab with the arch and the oculi
@@ -218,7 +235,11 @@ DETERMINISTIC = {
     '8ar0-sanctum-plan.js',                                                     # targets/sanctum: KRAND-hashed records, no rng()
     '42-et-head.js',                                   # kits/eternian's head generator, read by the Sanctum: seeded by KRAND
     '8aq5-kept-pass.js',                               # targets/kept: a material pass, no placement
-}
+    '8aq7-hub01-hamlet-plan.js', '8aq8-hub01-hamlet-draw.js',   # targets/hub01: core/hamlet records, KRAND-hashed, no rng()
+    '20-core-space.js', '33-city-strategies.js', '10-hamlet-wood.js', '20-hamlet-cultures.js', '30-hamlet-village.js',   # read by hub01
+    '8aq9-hub01-sim.js', '91y-hub01-sim-page.js',     # targets/hub01: the machines' economy on core/simulation, no rng()
+    '42r-res-ore.js',                                  # kits/resources's ore rule, read by hub01: plain data
+} | {f for f in os.listdir(os.path.join(ROOT, 'core', 'simulation')) if f.startswith('77-sim-') and f.endswith('.js')}
 
 # PARTS: a fragment cut at its section markers so it can be read (ROADMAP 3.4: none over 80 KB) -> the fragment it
 # continues. A part may open in the middle of a builder: the rules read it joined to the fragment it continues, as one
@@ -297,7 +318,7 @@ def check(order, bodies):
         # THE INTERIOR BUNDLE is generated from other kits (the catalog's buildFurn/buildPlant/buildAsset are not kit
         # builders and keep their own seeds), and the core/rand, core/tags and core/furnish fragments are shared
         # modules: none of them draws from the kit's stream
-        if f == INTERIOR_BUNDLE or f in {n for _, n in INTERIOR_CORE}:
+        if f == INTERIOR_BUNDLE or f == MECH_BUNDLE or f in {n for _, n in INTERIOR_CORE}:
             continue
         body = bodies[f]
 
@@ -334,7 +355,7 @@ def check(order, bodies):
     # 2. shared-scope collisions
     decl = {}
     for f in order:
-        if not f.endswith('.js') or '-biome-' in f:    # closures: see above
+        if not f.endswith('.js') or '-biome-' in f or f == MECH_BUNDLE:    # closures: see above
             continue
         for rx in (RE_DECL, RE_DECL_MULTI):
             for m in rx.finditer(bodies[f]):
@@ -386,6 +407,11 @@ def build_one(target, do_checks, assert_origin):
                 bodies[f] = fh.read()
             extra.append(f)
         order = sorted(order + extra)
+    if target in MECH_TARGETS:
+        sys.path.insert(0, os.path.join(ROOT, 'kits', 'mechs'))
+        import mech_bundle
+        bodies[MECH_BUNDLE] = mech_bundle.bundle(MECH_TARGETS[target])
+        order = sorted(order + [MECH_BUNDLE])
     if target in TAGS_TARGETS:
         extra = []
         for d, f in TAGS_CORE + TARGET_READS.get(target, []):
