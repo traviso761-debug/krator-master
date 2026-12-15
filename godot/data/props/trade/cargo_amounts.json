@@ -3809,6 +3809,21 @@
       "mode": "parcels",
       "holds_m3": 0.66,
       "holds_kg": 120.0
+    },
+    "islander_trade_bin": {
+      "mode": "parcels",
+      "holds_m3": 0.64,
+      "holds_kg": 480.0
+    },
+    "islander_trade_larder": {
+      "mode": "parcels",
+      "holds_m3": 0.3,
+      "holds_kg": 220.0
+    },
+    "islander_trade_hayrack": {
+      "mode": "parcels",
+      "holds_m3": 0.66,
+      "holds_kg": 120.0
     }
   }
 }
