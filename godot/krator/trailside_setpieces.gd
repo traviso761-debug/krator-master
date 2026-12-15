@@ -1,5 +1,6 @@
 # KratorTrailsideSetpieces: Open-World Wayside Setpiece, Shrine, Cairn & Hazard Fixture Spawner (`res://krator/trailside_setpieces.gd`).
-# Indexes all 231 multi-root regional setpieces across:
+# Indexes all 287 multi-root regional setpieces (231 regional + 56 outlaw: 14 band kits of 4 in
+# `res://data/props/outlaws/bdt_<prefix>_trailside_kit.glb`) across:
 #   - `res://data/xanadu/xanadu_oidong_trailside_kit.glb` (10 roots)
 #   - `res://data/frontier/frontier_trailside_setpieces.glb` (20 roots)
 #   - `res://data/rift/rift_dalab_trailside_kit.glb` (6 roots)
@@ -36,6 +37,21 @@ const KIT_GLBS := [
 	"res://data/props/world/hykkousoi_scyvoi_trailside_kit.glb",
 	"res://data/props/world/giants_glaziers_trailside_kit.glb",
 	"res://data/props/world/south_rim_extraplanar_trailside_kit.glb",
+	# Outlaw bands (PLAN-BANDIT-OUTFITS-AND-PROPS 3.3 item 2; built by tools/build_outlaw_trailside_kits.py)
+	"res://data/props/outlaws/bdt_rv_trailside_kit.glb",
+	"res://data/props/outlaws/bdt_sth_trailside_kit.glb",
+	"res://data/props/outlaws/bdt_ge_trailside_kit.glb",
+	"res://data/props/outlaws/bdt_ts_trailside_kit.glb",
+	"res://data/props/outlaws/bdt_fg_trailside_kit.glb",
+	"res://data/props/outlaws/bdt_xb_trailside_kit.glb",
+	"res://data/props/outlaws/bdt_ddv_trailside_kit.glb",
+	"res://data/props/outlaws/bdt_lf_trailside_kit.glb",
+	"res://data/props/outlaws/bdt_ifr_trailside_kit.glb",
+	"res://data/props/outlaws/bdt_fdy_trailside_kit.glb",
+	"res://data/props/outlaws/bdt_khv_trailside_kit.glb",
+	"res://data/props/outlaws/bdt_kr_trailside_kit.glb",
+	"res://data/props/outlaws/bdt_lr_trailside_kit.glb",
+	"res://data/props/outlaws/bdt_bw_trailside_kit.glb",
 ]
 
 # Complete 42-root specification table (30 Xanadu/Oidong/Frontier + 12 Rift/Dalab/Fellgangs/Kimr)
@@ -1451,6 +1467,302 @@ const SETPIECE_SPECS: Dictionary = {
 		"align": "plumb", "light": Color(0.45, 0.95, 0.85), "prompt": "Calibrate at Ley Waystone",
 		"title": "Ley Waystone Calibration Cairn",
 		"lore": "A cairn round a hollow waystone; a struck tuning fork held to it hums true only on a ley chord.",
+	},
+	# --- Outlaw bands: one trailside kit a band, 4 roots each (toll, ambush, aftermath, mark) (56) ---
+	# Built by `tools/build_outlaw_trailside_kits.py` (PLAN-BANDIT-OUTFITS-AND-PROPS 3.3 item 2).
+	# BF-04 Red-Chalk Reivers
+	"BdtRv_ArrearsTollBoom": {
+		"glb": "res://data/props/outlaws/bdt_rv_trailside_kit.glb", "band": "BF-04",
+		"align": "plumb", "prompt": "Inspect Toll Boom", "title": "Reivers' Arrears Toll Boom",
+		"lore": "A chain between two dry-stone cairn towers and a bronze steelyard: the arrears toll is a tenth, weighed, not grabbed. Paid bales get a red chalk stripe.",
+	},
+	"BdtRv_FelledHemlockAmbush": {
+		"glb": "res://data/props/outlaws/bdt_rv_trailside_kit.glb", "band": "BF-04",
+		"align": "slope", "prompt": "Inspect Felled Hemlock", "title": "Felled Hemlock under a Chalked Cairn",
+		"lore": "A hemlock dropped across the gorge road below a chalk-marked lookout cairn; the horn on its stake calls the riders down.",
+	},
+	"BdtRv_TolledSilkTrainLeavings": {
+		"glb": "res://data/props/outlaws/bdt_rv_trailside_kit.glb", "band": "BF-04",
+		"align": "slope", "prompt": "Search Silk Bales", "title": "Tolled Silk Train's Leavings",
+		"lore": "A dropped pack saddle and silk bales: the striped ones paid, the slashed one did not.",
+	},
+	"BdtRv_TurnedDiscArrearsStone": {
+		"glb": "res://data/props/outlaws/bdt_rv_trailside_kit.glb", "band": "BF-04",
+		"align": "plumb", "prompt": "Read Chalk Tally", "title": "Arrears Stone and Turned Disc",
+		"lore": "Red raddle tallies in rows of ten, a red hand, and a clan disc laid face down: the Broken-Kin were here and the arrears are counted.",
+	},
+	# BF-05 Salt-Thirsters
+	"BdtSth_WaterRansomDropCairn": {
+		"glb": "res://data/props/outlaws/bdt_sth_trailside_kit.glb", "band": "BF-05",
+		"align": "plumb", "prompt": "Leave Water Ransom", "title": "Drop Cairn of the Salt-Thirsters",
+		"lore": "Off the highway a caravan leaves its water ransom here, jars and barrels by the cairn, and the Dust-Cloaks break off pursuit.",
+	},
+	"BdtSth_WagonWreckBarricade": {
+		"glb": "res://data/props/outlaws/bdt_sth_trailside_kit.glb", "band": "BF-05",
+		"align": "slope", "prompt": "Inspect Wagon-Wreck Barricade", "title": "Wagon-Wreck Barricade in the Wash",
+		"lore": "Wrecked cart beds, sacks and palm fronds thrown across a dry wash; the raiders wait behind it for the salt carriers.",
+	},
+	"BdtSth_SlitSaltSackLeavings": {
+		"glb": "res://data/props/outlaws/bdt_sth_trailside_kit.glb", "band": "BF-05",
+		"align": "slope", "prompt": "Search Slit Sacks", "title": "Salt Carrier's Slit Sacks",
+		"lore": "Water and grain were taken first; the salt was left spilled from slit sacks beside a line of empty skins.",
+	},
+	"BdtSth_CrackedWaterskinPole": {
+		"glb": "res://data/props/outlaws/bdt_sth_trailside_kit.glb", "band": "BF-05",
+		"align": "plumb", "prompt": "Inspect Cracked Waterskin", "title": "Dry-Tongue's Cracked Waterskin",
+		"lore": "A cracked waterskin hung on a pole over a cairn: Dry-Tongue's mark, and his road.",
+	},
+	# BF-06 Glass-Eaters
+	"BdtGe_RetortTributeCairn": {
+		"glb": "res://data/props/outlaws/bdt_ge_trailside_kit.glb", "band": "BF-06",
+		"align": "plumb", "prompt": "Leave Tribute", "title": "Cracked-Retort Tribute Cairn",
+		"lore": "Stacked basalt drums under a pole crowned with a cracked glass retort; cullet glitters where tribute was left.",
+	},
+	"BdtGe_FirePotBreastwork": {
+		"glb": "res://data/props/outlaws/bdt_ge_trailside_kit.glb", "band": "BF-06",
+		"align": "slope", "prompt": "Inspect Fire-Pot Rack", "title": "Naphtha Fire-Pot Breastwork",
+		"lore": "A basalt breastwork coped with glass shards, a shelf of clay naphtha pots behind it and sulfur for the smoke.",
+	},
+	"BdtGe_BurntKeroseneTrain": {
+		"glb": "res://data/props/outlaws/bdt_ge_trailside_kit.glb", "band": "BF-06",
+		"align": "slope", "prompt": "Search Burnt Cart", "title": "Burnt Kerosene Train",
+		"lore": "A Geomancer kerosene cart burnt where it stopped; broken jars and spilled sulfur are what the Naphtha-Breathers did not want.",
+	},
+	"BdtGe_CrackedRetortDaubStele": {
+		"glb": "res://data/props/outlaws/bdt_ge_trailside_kit.glb", "band": "BF-06",
+		"align": "plumb", "prompt": "Inspect Daubed Mark", "title": "Cracked-Retort Daub",
+		"lore": "A black square, a slanted bar and a pale crack: the cracked-retort mark the Glass-Eaters daub by every door.",
+	},
+	# BF-07 Tin-Skulls
+	"BdtTs_DeclarationPost": {
+		"glb": "res://data/props/outlaws/bdt_ts_trailside_kit.glb", "band": "BF-07",
+		"align": "plumb", "prompt": "Declare Cargo", "title": "Tin-Skull Declaration Post",
+		"lore": "A serial board and a weighing beam on the trail: every cargo is declared and weighed before it may pass.",
+	},
+	"BdtTs_SandBedAmbushPit": {
+		"glb": "res://data/props/outlaws/bdt_ts_trailside_kit.glb", "band": "BF-07",
+		"align": "slope", "prompt": "Inspect Sand Bed", "title": "Sand-Bed Ambush Pit",
+		"lore": "A Stalker-style pit under a hide-and-plate lid and a hand of sand; a trip rope runs to a stake.",
+	},
+	"BdtTs_StrippedCartLeavings": {
+		"glb": "res://data/props/outlaws/bdt_ts_trailside_kit.glb", "band": "BF-07",
+		"align": "slope", "prompt": "Search Stripped Cart", "title": "Stripped Caravan Cart",
+		"lore": "A cart stripped to its axle, its wheels and plates taken; a wax pot lies tipped in the sand.",
+	},
+	"BdtTs_TinSkullTotem": {
+		"glb": "res://data/props/outlaws/bdt_ts_trailside_kit.glb", "band": "BF-07",
+		"align": "plumb", "prompt": "Inspect Scrap Totem", "title": "Tin-Skull Scrap Totem",
+		"lore": "Riveted Stalker plates, a plated helm and dead cells on a rail post, with a stencilled serial plate.",
+	},
+	# BF-08 Fellgang bands
+	"BdtFg_FirTokenPost": {
+		"glb": "res://data/props/outlaws/bdt_fg_trailside_kit.glb", "band": "BF-08",
+		"align": "plumb", "prompt": "Buy a Token", "title": "Fellgang Token Post",
+		"lore": "A fir post with a crossbar hung with the bands' tokens, the Feather, the ivory ring and the horn tip; the toll goes in the plate box.",
+	},
+	"BdtFg_RockfallTripCrib": {
+		"glb": "res://data/props/outlaws/bdt_fg_trailside_kit.glb", "band": "BF-08",
+		"align": "slope", "prompt": "Inspect Rockfall Crib", "title": "Rockfall Trip Crib",
+		"lore": "Boulders held behind a fir-pole crib above the ice road, a trip rope pegged at the roadside.",
+	},
+	"BdtFg_OverturnedIceSledge": {
+		"glb": "res://data/props/outlaws/bdt_fg_trailside_kit.glb", "band": "BF-08",
+		"align": "slope", "prompt": "Search Overturned Sledge", "title": "Taken Ice-Sledge",
+		"lore": "An ice-sledge turned over and emptied; by the code the last beast was left, and its yoke with it.",
+	},
+	"BdtFg_FeatherTallyCairn": {
+		"glb": "res://data/props/outlaws/bdt_fg_trailside_kit.glb", "band": "BF-08",
+		"align": "plumb", "prompt": "Inspect Feather Cairn", "title": "Feather and Tally Cairn",
+		"lore": "A red-ochre Feather notched with the year's tally, daubed again on a stone of the cairn: Wildcat's Pack holds this road.",
+	},
+	# BF-11 Black Ninth
+	"BdtXb_SixthTallyPost": {
+		"glb": "res://data/props/outlaws/bdt_xb_trailside_kit.glb", "band": "BF-11",
+		"align": "plumb", "prompt": "Pay the Sixth", "title": "Tally Post of the Sixth",
+		"lore": "A black post on basalt with nine notched juniper sticks and an iron pan: half the Sixth is paid here, and a black yak-hair strip goes on the lead beast.",
+	},
+	"BdtXb_CaltropRopeDrop": {
+		"glb": "res://data/props/outlaws/bdt_xb_trailside_kit.glb", "band": "BF-11",
+		"align": "slope", "prompt": "Inspect Rope Drop", "title": "Caltrops under a Rope Drop",
+		"lore": "A rope down the rock, caltrops of stolen iron on the trail and a dung-smoke pot: a night raid out of the rime fog.",
+	},
+	"BdtXb_YakTrainLeavings": {
+		"glb": "res://data/props/outlaws/bdt_xb_trailside_kit.glb", "band": "BF-11",
+		"align": "slope", "prompt": "Search Pack Frames", "title": "Yak Train's Pack Frames",
+		"lore": "Pack frames cut loose and tea bricks split on the ground; the iron and powder are gone.",
+	},
+	"BdtXb_InvertedBlackWheel": {
+		"glb": "res://data/props/outlaws/bdt_xb_trailside_kit.glb", "band": "BF-11",
+		"align": "plumb", "prompt": "Inspect Black Wheel", "title": "The Wheel Inverted and Blacked",
+		"lore": "An eight-spoked wheel hung upside down from its own foot and blacked, with black flags: the sign of the Ninth.",
+	},
+	# BF-12 Dust-Devils
+	"BdtDdv_HorsePicketRock": {
+		"glb": "res://data/props/outlaws/bdt_ddv_trailside_kit.glb", "band": "BF-12",
+		"align": "plumb", "prompt": "Leave a Horse", "title": "Horse Picket at the Painted Rock",
+		"lore": "Leave a horse tied at the painted rock and the road is yours for a moon.",
+	},
+	"BdtDdv_TorBreastwork": {
+		"glb": "res://data/props/outlaws/bdt_ddv_trailside_kit.glb", "band": "BF-12",
+		"align": "slope", "prompt": "Inspect Breastwork", "title": "Breastwork between Two Tors",
+		"lore": "A dry-stone breastwork between two granite tors with a brush loophole and a pole gate.",
+	},
+	"BdtDdv_CutHorseLine": {
+		"glb": "res://data/props/outlaws/bdt_ddv_trailside_kit.glb", "band": "BF-12",
+		"align": "slope", "prompt": "Search Horse Line", "title": "Cut Horse Line",
+		"lore": "The picket line cut and the horses gone; a saddle and torn grain sacks are left. The taking avoids killing.",
+	},
+	"BdtDdv_HornsAndHandRock": {
+		"glb": "res://data/props/outlaws/bdt_ddv_trailside_kit.glb", "band": "BF-12",
+		"align": "plumb", "prompt": "Inspect Painted Rock", "title": "The Hand Rock",
+		"lore": "Horns in red ochre over an open red hand: the Dust-Devils' sign on the tor.",
+	},
+	# BF-13 Goldclaws (bronze, bone, stone and hide only)
+	"BdtLf_LacquerHideCache": {
+		"glb": "res://data/props/outlaws/bdt_lf_trailside_kit.glb", "band": "BF-13",
+		"align": "plumb", "prompt": "Inspect Hide Cache", "title": "Lacquered Hide Cache",
+		"lore": "A basalt-lined pit under a lacquered hide lid and a bone stake with a bronze spiral. The Goldclaws take no toll: they take the whole load.",
+	},
+	"BdtLf_BoneRibBlind": {
+		"glb": "res://data/props/outlaws/bdt_lf_trailside_kit.glb", "band": "BF-13",
+		"align": "slope", "prompt": "Inspect Bone-Rib Blind", "title": "Bone-Rib Blind",
+		"lore": "A hide blind over seven bone ribs by the ravine road, its flap tied down. Nothing burns.",
+	},
+	"BdtLf_WeighedTrainRemains": {
+		"glb": "res://data/props/outlaws/bdt_lf_trailside_kit.glb", "band": "BF-13",
+		"align": "slope", "prompt": "Search Remains", "title": "Weighed Train's Remains",
+		"lore": "Slit panniers and an empty bar tray; seven stones laid in a row. The donkeys went to the larder.",
+	},
+	"BdtLf_FaceDownOracleBone": {
+		"glb": "res://data/props/outlaws/bdt_lf_trailside_kit.glb", "band": "BF-13",
+		"align": "plumb", "prompt": "Inspect Oracle Bones", "title": "The Face-Down Oracle Bone",
+		"lore": "The train's weight scratched on one bone, a second bone left face down beside it: the only message the Goldclaws send.",
+	},
+	# BF-14 Ifrilen
+	"BdtIfr_FrillTollPost": {
+		"glb": "res://data/props/outlaws/bdt_ifr_trailside_kit.glb", "band": "BF-14",
+		"align": "plumb", "prompt": "Pay the Frill Toll", "title": "Ifrilen Frill Toll Post",
+		"lore": "A gilt-balled post hung with knotted red rags and a board of red scales, one for every caravan that paid.",
+	},
+	"BdtIfr_SunSailLieUp": {
+		"glb": "res://data/props/outlaws/bdt_ifr_trailside_kit.glb", "band": "BF-14",
+		"align": "slope", "prompt": "Inspect Sun-Sail", "title": "Day Lie-Up under a Crimson Sail",
+		"lore": "The Red Frills ride by night and lie up by day under a crimson sun-sail, a signal mirror on its stake.",
+	},
+	"BdtIfr_LacTrainLeavings": {
+		"glb": "res://data/props/outlaws/bdt_ifr_trailside_kit.glb", "band": "BF-14",
+		"align": "slope", "prompt": "Search Pack Frame", "title": "Lac Train's Leavings",
+		"lore": "A pack-lizard frame thrown down, kerosene tins and lac pots, and an egg basket emptied but for shell.",
+	},
+	"BdtIfr_RedScaleStake": {
+		"glb": "res://data/props/outlaws/bdt_ifr_trailside_kit.glb", "band": "BF-14",
+		"align": "plumb", "prompt": "Inspect Red Scale", "title": "Red Scale on a Frill Stake",
+		"lore": "Crimson rags, a raised frill and a lacquered red scale tied to the stake: the Ifrilen's mark.",
+	},
+	# BF-16 Fourth Dynasty
+	"BdtFdy_TitheTollDesk": {
+		"glb": "res://data/props/outlaws/bdt_fdy_trailside_kit.glb", "band": "BF-16",
+		"align": "plumb", "prompt": "Pay the Tithe of Torque", "title": "Tithe Desk of the Court of Torque",
+		"lore": "A tenth in coin, with a stamped receipt; the Register of the Robbed sees that no caravan pays twice a season.",
+	},
+	"BdtFdy_FalseCheckpointBar": {
+		"glb": "res://data/props/outlaws/bdt_fdy_trailside_kit.glb", "band": "BF-16",
+		"align": "slope", "prompt": "Inspect Checkpoint Bar", "title": "Checkpoint Bar on the Bed Road",
+		"lore": "Two pale-brick pillars and a striped bar across the dam-bed road, where the Gilt Bastards ask for papers.",
+	},
+	"BdtFdy_AuditedCaravanRemains": {
+		"glb": "res://data/props/outlaws/bdt_fdy_trailside_kit.glb", "band": "BF-16",
+		"align": "slope", "prompt": "Search Opened Chest", "title": "Audited Caravan's Remains",
+		"lore": "A chest opened, its papers strewn and its seals cut; the coin balance is still on the ground.",
+	},
+	"BdtFdy_VerdigrisReceiptStele": {
+		"glb": "res://data/props/outlaws/bdt_fdy_trailside_kit.glb", "band": "BF-16",
+		"align": "plumb", "prompt": "Read Stamped Receipt", "title": "Verdigris Receipt Stele",
+		"lore": "A green-glazed stele with a stamped receipt pinned to it: Lord Verdigris's paper banditry.",
+	},
+	# BF-17 the Halved
+	"BdtKhv_ShadeCanopySpearPost": {
+		"glb": "res://data/props/outlaws/bdt_khv_trailside_kit.glb", "band": "BF-17",
+		"align": "plumb", "prompt": "Inspect Shade Canopy", "title": "Halved Shade-Canopy Spear Post",
+		"lore": "A rain canopy turned to a shade on a single spear; a myrtle bunch hangs for those the Halved spare.",
+	},
+	"BdtKhv_PowderMinedNarrows": {
+		"glb": "res://data/props/outlaws/bdt_khv_trailside_kit.glb", "band": "BF-17",
+		"align": "slope", "prompt": "Inspect Powder Kegs", "title": "Powder-Mined Narrows",
+		"lore": "Kegs of their own black powder buried in nitre rubble, a tarred fuse running to a stone.",
+	},
+	"BdtKhv_SalvageTrainLeavings": {
+		"glb": "res://data/props/outlaws/bdt_khv_trailside_kit.glb", "band": "BF-17",
+		"align": "slope", "prompt": "Search Salvage Cart", "title": "Salvage Train's Leavings",
+		"lore": "A salvage cart down on one wheel, Ancient scrap and salt slabs spilled across the flat.",
+	},
+	"BdtKhv_HalvedFinialMark": {
+		"glb": "res://data/props/outlaws/bdt_khv_trailside_kit.glb", "band": "BF-17",
+		"align": "plumb", "prompt": "Inspect Halved Finial", "title": "The Halved Finial",
+		"lore": "A twin-spear finial with one spear broken off, the head left at its foot: the mark of the Halved.",
+	},
+	# PF-02 Tei Lete
+	"BdtKr_OfferingRaftMoonPost": {
+		"glb": "res://data/props/outlaws/bdt_kr_trailside_kit.glb", "band": "PF-02",
+		"align": "plumb", "prompt": "Leave the Share", "title": "Offering Raft and Moon Post",
+		"lore": "A bamboo raft with a carved moon post, a basket and a jar waiting: a struck coaster leaves its share here.",
+	},
+	"BdtKr_HiddenLogBoom": {
+		"glb": "res://data/props/outlaws/bdt_kr_trailside_kit.glb", "band": "PF-02",
+		"align": "slope", "prompt": "Inspect Log Boom", "title": "Log Boom with a Hidden Gap",
+		"lore": "Logs lashed across the creek mouth with one gap only the Red Tails know.",
+	},
+	"BdtKr_StruckCoasterWreck": {
+		"glb": "res://data/props/outlaws/bdt_kr_trailside_kit.glb", "band": "PF-02",
+		"align": "slope", "prompt": "Search Holed Hull", "title": "Struck Coaster's Hull",
+		"lore": "A holed coaster hull on the shore, spice and cloth spilled; the iron tools were the prize.",
+	},
+	"BdtKr_WhiteMoonJack": {
+		"glb": "res://data/props/outlaws/bdt_kr_trailside_kit.glb", "band": "PF-02",
+		"align": "plumb", "prompt": "Inspect White Moon Jack", "title": "The White Moon Jack",
+		"lore": "The White Moon with a red tail under it on teal, and a white moon shell on its post.",
+	},
+	# PF-07 Lake Reavers
+	"BdtLr_WardDiscSkerryPost": {
+		"glb": "res://data/props/outlaws/bdt_lr_trailside_kit.glb", "band": "PF-07",
+		"align": "plumb", "prompt": "Inspect Ward Discs", "title": "Ward-Disc Post on a Skerry",
+		"lore": "A barge flying the season's ward-disc passes; any other pays the oar-tenth. A skin of fresh water hangs for any castaway.",
+	},
+	"BdtLr_SunkLyeSkiff": {
+		"glb": "res://data/props/outlaws/bdt_lr_trailside_kit.glb", "band": "PF-07",
+		"align": "slope", "prompt": "Inspect Sunk Skiff", "title": "Sunk Skiff in the Soda Mud",
+		"lore": "A tarred skiff sunk in the shallows with its oars across it, roped to a stake, ready to be raised.",
+	},
+	"BdtLr_RobbedBargeBow": {
+		"glb": "res://data/props/outlaws/bdt_lr_trailside_kit.glb", "band": "PF-07",
+		"align": "slope", "prompt": "Search Broken Bow", "title": "Robbed Barge's Bow",
+		"lore": "A barge's broken bow on the soda flat, crates thrown out and its iron fittings eaten by the lye.",
+	},
+	"BdtLr_FirOverOarBanner": {
+		"glb": "res://data/props/outlaws/bdt_lr_trailside_kit.glb", "band": "PF-07",
+		"align": "plumb", "prompt": "Inspect Banner", "title": "White Fir over a Bronze Oar",
+		"lore": "The Lye-Hands' flag, a white fir over a bronze oar on lye-grey, beside a drowning stone with a bronze ring.",
+	},
+	# PF-08 Bargewreckers
+	"BdtBw_LakesShareCairn": {
+		"glb": "res://data/props/outlaws/bdt_bw_trailside_kit.glb", "band": "PF-08",
+		"align": "plumb", "prompt": "Inspect Share Cairn", "title": "The Lake's Share Cairn",
+		"lore": "No flag, no toll. Buyers leave payment at the jetty cairn, under a basket of salt fish.",
+	},
+	"BdtBw_FalseChannelTells": {
+		"glb": "res://data/props/outlaws/bdt_bw_trailside_kit.glb", "band": "PF-08",
+		"align": "slope", "prompt": "Inspect Rag Poles", "title": "False-Channel Tells",
+		"lore": "Rag-tied poles in the reeds tell a barge's pilot the wrong channel; a sunk boat's bow shows at dusk.",
+	},
+	"BdtBw_BargeBreakyard": {
+		"glb": "res://data/props/outlaws/bdt_bw_trailside_kit.glb", "band": "PF-08",
+		"align": "slope", "prompt": "Inspect Breakyard", "title": "Barge Breakyard",
+		"lore": "A taken barge broken up before dawn by the capstan; its alabaster hidden under salt fish.",
+	},
+	"BdtBw_OarAcrossHungNet": {
+		"glb": "res://data/props/outlaws/bdt_bw_trailside_kit.glb", "band": "PF-08",
+		"align": "plumb", "prompt": "Inspect Oar and Net", "title": "Oar across a Hung Net",
+		"lore": "An oar laid across a hung net: the sign of the Bargewreckers' Thing, and nothing else to say who was here.",
 	},
 }
 

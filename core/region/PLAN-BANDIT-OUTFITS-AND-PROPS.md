@@ -249,3 +249,14 @@ under W7).
   in `outlaw-interiors.js`, and a checker (`node core/camp/outlaws/staged/test-outlaw-furniture.js`; the catalog's own
   tests run on it through `node -r ./core/camp/outlaws/staged/stage-preload.js`). `TODO.md` lists the 8 steps for the
   all-builds rebuild.
+- **W6, boss court stations and trailside kits** (2026-12-14): 14 animated court stations, one a band
+  (`godot/tools/build_outlaw_court_stations.py` -> `godot/data/stations/outlaw_courts/`, rows in `STATION_SPECS` of
+  `godot/krator/hero_station_rig.gd`, each holding the band's W4 prop as `npc_prop`): the Arrears Wall (BF-04), Dry-Tongue's
+  Sluice Wheel (BF-05), the Swearing-In Quern (BF-06), the Dead-Cell Carousel (BF-07), the Boast Bell (BF-08), the Wheel
+  Turned Backwards (BF-11), the Council at the Painted Hand Rock (BF-12), the Tally-Bone's Weigh-Floor (BF-13), the Clutch
+  Hatchery (BF-14), the Court of Torque (BF-16), Ashkara's Shade Drum (BF-17), Manuʻa's Chart House (PF-02), the Oar-Tenth
+  Steelyard (PF-07) and the Thing on the Sandbar (PF-08). Every one passes the 16-phase connected audit (joint gap 1.0-3.4
+  cm, sweep clearance 3.0-12.8 cm). And 14 trailside kits of four roots (toll or token post, ambush laid, raided caravan's
+  aftermath, the band's mark): `godot/tools/build_outlaw_trailside_kits.py` -> `godot/data/props/outlaws/bdt_<prefix>_trailside_kit.glb`,
+  56 roots in `godot/krator/trailside_setpieces.gd`. Tests: `godot/tests/outlaw_court_stations_test.gd`,
+  `godot/tests/outlaw_trailside_kits_test.gd`. Not placed in the world yet: the camps have no Godot placement (W7).
