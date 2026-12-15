@@ -432,6 +432,7 @@ func tarn(parent: Node3D, c: Vector2, r: float, level: float) -> MeshInstance3D:
 	wmat.shader = STILL_SHADER
 	wmat.set_shader_parameter("colour", Vector3(0.02, 0.07, 0.10))
 	wmat.set_shader_parameter("roughness", 0.06)
+	KWaterBake.shore_material(wmat)   # the shore (krator/water_bake.gd; --no-water-shore off)
 	var mi := MeshInstance3D.new()
 	mi.name = "Tarn"
 	mi.mesh = cm

@@ -281,6 +281,9 @@ static func _append_box_tris(st: SurfaceTool, center_xz: Vector3, basis: Basis, 
 		st.set_uv(Vector2(0.0, 1.0)); st.add_vertex(p3)
 
 
+## the Alph's stream: one flowing ribbon down the laid line into the lake (krator/water_bake.gd stream_mesh: its current down
+## its heights, white water where it steps, narrows or runs over stones), 5.2 m of water 0.14 m over its bed, never under the
+## lake's level. Returns its rows (the box segments it was drawn as before had no current; --no-water-bake keeps an even one)
 func _build_alph_stream(parent: Node3D, h_fn: Callable) -> int:
 	var pts: Array = laid.get("alph_stream", [])
 	if pts.size() < 2:
@@ -288,37 +291,25 @@ func _build_alph_stream(parent: Node3D, h_fn: Callable) -> int:
 	var root := Node3D.new()
 	root.name = "AlphStream"
 	parent.add_child(root)
+	var surf := func(x: float, z: float) -> float:
+		return maxf(LAKE_LVL + 0.05, float(h_fn.call(x, z)) + 0.14)
+	var m := KWaterBake.stream_mesh(pts, 5.2, surf, h_fn, 3.0, 5, 0.10)
+	if m == null:
+		return 0
 	var mat := ShaderMaterial.new()
 	mat.shader = FLOW_SHADER
-	mat.set_shader_parameter("colour", Vector3(0.08, 0.36, 0.46))
+	mat.set_shader_parameter("shallow", Vector3(0.08, 0.36, 0.46))
+	mat.set_shader_parameter("deep", Vector3(0.015, 0.08, 0.11))
 	mat.set_shader_parameter("roughness", 0.06)
-	var cnt := 0
-	for k in range(1, pts.size()):
-		var a0 := Vector2(float(pts[k - 1][0]), float(pts[k - 1][1]))
-		var b0 := Vector2(float(pts[k][0]), float(pts[k][1]))
-		var total := a0.distance_to(b0)
-		var steps := maxi(1, int(ceil(total / 4.0)))
-		for s in range(steps):
-			var a := a0.lerp(b0, float(s) / float(steps))
-			var b := a0.lerp(b0, float(s + 1) / float(steps))
-			var seg_len := a.distance_to(b)
-			var mid := (a + b) * 0.5
-			var ya := maxf(LAKE_LVL + 0.05, float(h_fn.call(a.x, a.y)) + 0.14)
-			var yb := maxf(LAKE_LVL + 0.05, float(h_fn.call(b.x, b.y)) + 0.14)
-			var dy := ya - yb
-			var hyp := sqrt(seg_len * seg_len + dy * dy)
-			var dir := (b - a) / maxf(0.1, seg_len)
-			var yaw := atan2(dir.x, dir.y)
-			var pitch := atan2(dy, maxf(0.1, seg_len))
-			var mi := MeshInstance3D.new()
-			var qm := BoxMesh.new()
-			qm.size = Vector3(5.2, 0.14, hyp + 0.45)
-			mi.mesh = qm
-			mi.material_override = mat
-			mi.transform = Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch), Vector3(mid.x, (ya + yb) * 0.5, mid.y))
-			root.add_child(mi)
-			cnt += 1
-	return cnt
+	mat.set_shader_parameter("margin", 0.3)
+	mat.set_shader_parameter("use_bake", KWaterBake.on())
+	var mi := MeshInstance3D.new()
+	mi.name = "StreamWater"
+	mi.mesh = m
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(mi)
+	return m.surface_get_array_len(0) / 5
 
 
 func _build_stations(parent: Node3D, h_fn: Callable) -> int:

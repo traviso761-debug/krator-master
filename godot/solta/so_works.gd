@@ -226,6 +226,7 @@ func _build_lake(water_root: Node3D) -> void:
 	m.shader = STILL_SHADER
 	m.set_shader_parameter("colour", Vector3(0.060, 0.090, 0.088))
 	m.set_shader_parameter("roughness", 0.05)
+	KWaterBake.shore_material(m)   # the shore (krator/water_bake.gd; --no-water-shore off)
 	plane.material = m
 	var mi: MeshInstance3D = town.call("_mi", water_root, "SaltLake", plane, false)
 	mi.position = Vector3(-21000.0, float(lk["level_m"]), -9000.0)

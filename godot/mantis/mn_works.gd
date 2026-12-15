@@ -62,6 +62,7 @@ func _build_lake(water_root: Node3D) -> void:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(float(r[2]) - float(r[0]), float(r[3]) - float(r[1]))
 	plane.material = _still(Vector3(0.030, 0.082, 0.090))
+	KWaterBake.shore_material(plane.material as ShaderMaterial)   # the shore (krator/water_bake.gd; --no-water-shore off)
 	var mi: MeshInstance3D = town.call("_mi", water_root, "FreshLake", plane, false)
 	mi.position = Vector3((float(r[0]) + float(r[2])) * 0.5, float(lk["level_m"]), (float(r[1]) + float(r[3])) * 0.5)
 	stats["lake"] = 1

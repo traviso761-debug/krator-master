@@ -205,19 +205,23 @@ func _add_waterfall_ribbon(water_root: Node3D, nm: String, x: float, _y_top: flo
 		var b0 := si2 * 2
 		I.append_array([b0, b0 + 1, b0 + 2, b0 + 1, b0 + 3, b0 + 2])
 		I.append_array([b0, b0 + 2, b0 + 1, b0 + 1, b0 + 2, b0 + 3])
-	var arr := []
-	arr.resize(Mesh.ARRAY_MAX)
-	arr[Mesh.ARRAY_VERTEX] = V
-	arr[Mesh.ARRAY_NORMAL] = N
-	arr[Mesh.ARRAY_TEX_UV] = UV
-	arr[Mesh.ARRAY_INDEX] = I
-	var am := ArrayMesh.new()
-	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	# the cascade's current down the wall and its white water, baked (krator/water_bake.gd: a steep reach runs fast and white;
+	# --no-water-bake: drawn as before, no current); without the bake the strip as it was
+	var am: ArrayMesh = KWaterBake.ribbon_mesh(V, I, 2, width, Callable(), 2.0) if KWaterBake.on() else null
+	if am == null:
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = V
+		arr[Mesh.ARRAY_NORMAL] = N
+		arr[Mesh.ARRAY_TEX_UV] = UV
+		arr[Mesh.ARRAY_INDEX] = I
+		am = ArrayMesh.new()
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	var fmat := ShaderMaterial.new()
 	fmat.shader = FLOW_SHADER
-	fmat.set_shader_parameter("colour", Vector3(0.46, 0.68, 0.78))
-	fmat.set_shader_parameter("foam", 0.78)
-	fmat.set_shader_parameter("speed", 3.6)
+	fmat.set_shader_parameter("shallow", Vector3(0.46, 0.68, 0.78))
+	fmat.set_shader_parameter("deep", Vector3(0.10, 0.20, 0.26))
+	fmat.set_shader_parameter("use_bake", KWaterBake.on())
 	var mi := MeshInstance3D.new()
 	mi.name = nm
 	mi.mesh = am

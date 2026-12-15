@@ -323,6 +323,7 @@ func _draw_water(look: Node3D, page: RefCounted, bx: Vector4, col: Vector3) -> i
 	mat.shader = STILL
 	mat.set_shader_parameter("colour", col)
 	mat.set_shader_parameter("roughness", 0.05)
+	KWaterBake.shore_material(mat)   # the shore (krator/water_bake.gd; --no-water-shore off)
 	var mi := MeshInstance3D.new()
 	mi.name = "PageWater"
 	mi.mesh = m

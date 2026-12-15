@@ -237,6 +237,9 @@ func _build_setpieces(parent: Node3D, h_fn: Callable) -> int:
 	return cnt
 
 
+## the meltwater rill: one flowing ribbon down the laid line (krator/water_bake.gd stream_mesh: its current down its heights,
+## white water where it steps, narrows or runs over stones), 1.8 m of water 0.10 m over the cave's floor. Returns its rows
+## (the box segments it was drawn as before: one a leg, no current; --no-water-bake keeps an even current, no white water)
 func _build_meltwater_rill(parent: Node3D, h_fn: Callable) -> int:
 	var pts: Array = laid.get("meltwater_rill", [])
 	if pts.size() < 2:
@@ -244,33 +247,25 @@ func _build_meltwater_rill(parent: Node3D, h_fn: Callable) -> int:
 	var root := Node3D.new()
 	root.name = "MeltwaterRill"
 	parent.add_child(root)
+	var surf := func(x: float, z: float) -> float:
+		return float(h_fn.call(x, z)) + 0.10
+	var m := KWaterBake.stream_mesh(pts, 1.8, surf, h_fn, 2.0, 5, 0.08)
+	if m == null:
+		return 0
 	var mat := ShaderMaterial.new()
 	mat.shader = FLOW_SHADER
-	mat.set_shader_parameter("colour", Vector3(0.16, 0.56, 0.72))
+	mat.set_shader_parameter("shallow", Vector3(0.16, 0.56, 0.72))
+	mat.set_shader_parameter("deep", Vector3(0.03, 0.14, 0.20))
 	mat.set_shader_parameter("roughness", 0.05)
-	var cnt := 0
-	for k in range(1, pts.size()):
-		var a := Vector2(float(pts[k - 1][0]), float(pts[k - 1][1]))
-		var b := Vector2(float(pts[k][0]), float(pts[k][1]))
-		var seg_len := a.distance_to(b)
-		if seg_len < 0.2:
-			continue
-		var mid := (a + b) * 0.5
-		var ya := float(h_fn.call(a.x, a.y)) + 0.10
-		var yb := float(h_fn.call(b.x, b.y)) + 0.10
-		var ym := (ya + yb) * 0.5
-		var dir := (b - a) / seg_len
-		var yaw := atan2(dir.x, dir.y)
-		var pitch := atan2(ya - yb, seg_len)
-		var mi := MeshInstance3D.new()
-		var qm := BoxMesh.new()
-		qm.size = Vector3(1.8, 0.08, seg_len + 0.2)
-		mi.mesh = qm
-		mi.material_override = mat
-		mi.transform = Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch), Vector3(mid.x, ym, mid.y))
-		root.add_child(mi)
-		cnt += 1
-	return cnt
+	mat.set_shader_parameter("margin", 0.3)
+	mat.set_shader_parameter("use_bake", KWaterBake.on())
+	var mi := MeshInstance3D.new()
+	mi.name = "RillWater"
+	mi.mesh = m
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(mi)
+	return m.surface_get_array_len(0) / 5
 
 
 static func add_lamp_lights(parent: Node3D, p_laid: Dictionary, h_fn: Callable) -> void:

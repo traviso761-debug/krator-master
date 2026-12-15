@@ -351,6 +351,9 @@ func add_water_plane(nm: String, pos: Vector3, sz: Vector2, col := Vector3(0.022
 	wmat.shader = STILL_SHADER
 	wmat.set_shader_parameter("colour", col)
 	wmat.set_shader_parameter("roughness", roughness)
+	# a lake's or a sea's plane on the ground: the shore (krator/water_bake.gd; --no-water-shore off); not a tank's or a pan's
+	if sz.x * sz.y >= 2500.0:
+		KWaterBake.shore_material(wmat)
 	var mi := MeshInstance3D.new()
 	mi.name = nm
 	mi.mesh = pm

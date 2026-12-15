@@ -447,6 +447,7 @@ func _build_water() -> void:
 	wmat.shader = STILL_SHADER
 	wmat.set_shader_parameter("colour", Vector3(0.022, 0.072, 0.115))
 	wmat.set_shader_parameter("roughness", 0.05)
+	KWaterBake.shore_material(wmat)   # the shore (krator/water_bake.gd; --no-water-shore off)
 	var mi := MeshInstance3D.new()
 	mi.name = "LakeErehwon"
 	mi.mesh = pm
