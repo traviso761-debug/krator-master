@@ -58,6 +58,57 @@ STATIONS = {
 }
 
 
+# THE TWINS' AND THE CATCH'S TESTBED STATIONS (godot/tools/export_biome_testbed.py; xanadu/xa_twins_sites.gd builds each with
+# its own builder on its site). A station is a box on a station page, whose frame is the page's site (metres east and south of
+# it, 2,000 m a px): the station's site is the page's site plus its box's centre (station_meta.json "box"). The Twins' pages'
+# sites are 5.1 px (biomes/twins/stations/*/44a-host-station.js); the Catch's sand-sea, fan, lake and oasis pages are on the
+# 4.21 canvas (their 45b-host-stage.js site; 5.1 = + the model's legacy_shift 272, 330), the gills-candles page on 5.1. The
+# five oases are the testbed's views of them on whichever page; each stands at its own pin (biomes/catch/src/
+# 50-biome-catch-species.js, 5.1 px), the station's box centred there
+TESTBED = os.path.join(ROOT, 'godot', 'data', 'biome-testbed')
+
+
+def _box_centre(kit, sid):
+    b = json.load(open(os.path.join(TESTBED, kit, sid, 'station_meta.json'), encoding='utf-8'))['box']
+    return (0.5 * (b[0] + b[2]), 0.5 * (b[1] + b[3]))
+
+
+def _page_station(kit, sid, site, legacy=False):
+    sx, sy = site
+    if legacy:
+        sx, sy = sx + 272.0, sy + 330.0
+    c = _box_centre(kit, sid)
+    return (round(sx + c[0] / M_PER_PX, 4), round(sy + c[1] / M_PER_PX, 4))
+
+
+_TW_PAGE = {'pyroduct': (980, 1467), 'catchlookout': (1056, 1462), 'brazier': (1016, 1479), 'erebustwin': (1042, 1498),
+            'shroudvale': (968, 1442), 'lavasump': (992, 1465)}
+_TW_ON = {'route-a-choke-portal': 'pyroduct', 'route-a-first-breath': 'pyroduct', 'route-a-tally-hall': 'pyroduct',
+          'route-a-north-arch': 'catchlookout', 'route-b-sinter-gate': 'catchlookout', 'route-b-catch-lookout': 'catchlookout',
+          'route-b-mud-kettle': 'brazier', 'route-b-brazier': 'brazier', 'route-b-brimstone-tarn': 'brazier',
+          'erebus-rime-twin': 'erebustwin', 'trap-shroud-vale': 'shroudvale', 'trap-red-cistern': 'lavasump'}
+CATCH_OASES = {'kolli': (1058, 1367), 'arfwai': (1090, 1387), 'stair': (1106, 1442), 'bitta': (1088, 1455), 'lasso': (1083, 1474)}
+_CT_STOPS = {'salt-al-ban': ((763, 1062), True), 'sand-sea': ((783, 1056), True), 'white-dragon': ((763, 1062), True),
+             'gills-candles': ((1015, 1430), False)}
+
+
+def _testbed_stations():
+    if os.path.isdir(TESTBED):
+        STATIONS['twins'] = {s: _page_station('twins', s, _TW_PAGE[p]) for s, p in _TW_ON.items()}
+        STATIONS['the catch'] = dict(CATCH_OASES)
+        STATIONS['the catch'].update({s: _page_station('catch', s, site, lg) for s, (site, lg) in _CT_STOPS.items()})
+
+
+_testbed_stations()
+# stations a kit sets on its border, on the neighbour's side of the polygon's line: the Catch-Lookout page's three (the Twins'
+# ledge over the Catch's scarp, px 1056,1462) lie on "the catch" polygon; the check holds them within 1 km (drawn) of it
+EDGE_STATIONS = {'twins': {'route-a-north-arch', 'route-b-sinter-gate', 'route-b-catch-lookout'}}
+
+# THE INVERSE MAP over a polygon's drawn box (--inverse; the Twins' relief, xanadu/xa_twins.gd): the real point (scale model 5.1
+# px) under each node of a grid of INV_CELL drawn metres, little-endian float32 pairs (px, py) row by row, <slug>.inv.f32
+INV_CELL = 128.0
+
+
 def arg(name, default):
     for a in sys.argv[1:]:
         if a.startswith('--' + name + '='):
@@ -149,6 +200,8 @@ def main():
            'encoding': 'L8: 128 + signed distance / scale (negative inside), clamped',
            'inside_cells': int(ins.sum()), 'neighbours': dict(sorted(nb.items(), key=lambda kv: -kv[1])),
            'stations': st, 'tool': 'openworld/xanadu-sphere/tools/bake_biome_mask.py'}
+    if '--inverse' in sys.argv:
+        doc['inverse'] = write_inverse(W, doc, slug)
     with open(os.path.join(OUT_DIR, slug + '.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump(doc, f, indent=1, ensure_ascii=False)
         f.write('\n')
@@ -158,6 +211,28 @@ def main():
         print('  station %-10s px %s -> drawn %s' % (sid, s['px'], s['drawn']))
     if '--check' in sys.argv:
         check(doc, enc, W, P)
+
+
+def write_inverse(W, doc, slug):
+    """the real point (5.1 px) under every INV_CELL node of the mask's box; the round trip (forward of it) is checked to 1 m"""
+    x0, z0, x1, z1 = doc['box']
+    nx = int(math.ceil((x1 - x0) / INV_CELL)) + 1
+    nz = int(math.ceil((z1 - z0) / INV_CELL)) + 1
+    S, T = np.meshgrid(x0 + np.arange(nx) * INV_CELL, z0 + np.arange(nz) * INV_CELL)
+    rx, rz = W.inverse(S.ravel(), T.ravel())
+    rx, rz = np.asarray(rx, float), np.asarray(rz, float)
+    back = np.asarray(W.forward(rx, rz))
+    err = float(np.max(np.hypot(back[0] - S.ravel(), back[1] - T.ravel())))
+    px = PX0[0] + rx / M_PER_PX
+    py = PX0[1] + rz / M_PER_PX
+    out = np.stack([px, py], 1).astype('<f4')
+    fn = slug + '.inv.f32'
+    out.tofile(os.path.join(OUT_DIR, fn))
+    print('  inverse: %d x %d nodes of %.0f m, the round trip within %.3f m drawn -> %s' % (nx, nz, INV_CELL, err, fn))
+    if err > 1.0:
+        sys.exit('bake_biome_mask: the inverse map does not round-trip (%.2f m)' % err)
+    return {'file': fn, 'x0': x0, 'z0': z0, 'cell': INV_CELL, 'n': [nx, nz], 'round_trip_m': round(err, 4),
+            'encoding': 'little-endian float32 (px, py) per node, rows along x, scale model 5.1 px'}
 
 
 def sample(doc, enc, x, z):
@@ -177,8 +252,13 @@ def check(doc, enc, W, P):
         if not cond:
             fails += 1
     st = doc['stations']
-    din = [sample(doc, enc, *s['drawn']) for s in st.values()]
+    edge = EDGE_STATIONS.get(doc['biome'], set())
+    din = [sample(doc, enc, *s['drawn']) for k, s in st.items() if k not in edge]
     ok('every station reads inside', all(d < 0 for d in din), ', '.join('%.0f' % d for d in din))
+    if edge:
+        de = [sample(doc, enc, *st[k]['drawn']) for k in sorted(edge)]
+        ok('  the stations past its edge (%s) within 1 km of it' % ', '.join(sorted(edge)), all(0 <= d < 1000.0 for d in de),
+           ', '.join('%.0f' % d for d in de))
     c = P.mean(0)
     far = []
     for s in st.values():

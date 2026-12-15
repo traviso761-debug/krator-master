@@ -340,6 +340,19 @@ var town_cuts: Array = []
 var town_keep_beds := true            # (the rivers test's negative turns it off: the cuts then lie over the beds)
 
 
+## THE TWINS' MOUNTAIN RELIEF (xanadu/xa_twins.gd: the Catch-Bowl region's relief, catch_bowl_relief.gd, carried through the world
+## map): its offset is the first carve, so the basins, rivers, trails and town cuts cut what the range makes. Set once, before the
+## first chunks; read on the chunk workers (its arrays never change after build)
+var twins: RefCounted = null
+
+
+func set_twins(t: RefCounted) -> void:
+	twins = t
+	if t != null:
+		var b: Rect2 = t.get("box")
+		_invalidate_box_all(b.position.x, b.position.y, b.end.x, b.end.y)
+
+
 func set_town_cuts(recs: Array) -> void:
 	town_cuts = recs
 	for r_v: Variant in recs:
@@ -355,6 +368,10 @@ func _town_cut_h(x: float, z: float, h: float) -> float:
 	return h
 
 func _carve_box(x0: float, z0: float, x1: float, z1: float) -> bool:
+	if twins != null:
+		var twb: Rect2 = twins.get("box")
+		if x1 > twb.position.x and x0 < twb.end.x and z1 > twb.position.y and z0 < twb.end.y:
+			return true
 	if riv_on and x1 > riv_box.position.x and x0 < riv_box.end.x and z1 > riv_box.position.y and z0 < riv_box.end.y:
 		if _riv_cells(x0, z0, x1, z1):
 			return true
@@ -419,6 +436,8 @@ func _carve_h(x: float, z: float, h: float, lv: int) -> float:
 
 
 func _carve_h_world(x: float, z: float, h: float, lv: int) -> float:
+	if twins != null:
+		h += float(twins.call("offset_at", x, z))
 	var in_block := not dam.is_empty() and _in_dam_block(x, z)
 	var in_dam := not dam.is_empty() and (dam["box"] as Rect2).has_point(Vector2(x, z))
 	# (the basin's fill and Lake Theodiga's bowl stop at the dam's block: its gate on the height lifted the cut's walls where they

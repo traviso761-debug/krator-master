@@ -34,6 +34,7 @@ const XaErehwonCityMount := preload("res://xanadu/xa_erehwon_city_mount.gd")
 const XaCavesOfIceMount := preload("res://xanadu/xa_caves_of_ice_mount.gd")
 const XaSouthSitesMount := preload("res://xanadu/xa_south_sites_mount.gd")
 const XaTownLods := preload("res://xanadu/xa_town_lods.gd")
+const XaTwins := preload("res://xanadu/xa_twins.gd")
 const TestbedGrass := preload("res://krator/biome_testbed_grass.gd")
 const WxHost := preload("res://krator/atmos_wx_host.gd")
 const WeatherFx := preload("res://krator/weather_fx.gd")
@@ -68,7 +69,9 @@ var perf_skip := {}                     # the perf gate's ablation: parts of _pr
 var _sun_w := Vector3.ZERO
 const SUN_W_EPS := 0.9999995            # cos of the sun's move (0.06 deg, about 15 s of the day) before sun_w is set again
 var gate_stats := {}                    # the last gate: site root's name -> [shown, hidden, changed]
-var oh_sites: Node3D = null             # Oidong's and the High Rift's stations, their own builder (xanadu/xa_oh_sites.gd)
+var twins_sites: Node3D = null          # the Twins' and the Catch's stations, each its own builder (xanadu/xa_twins_sites.gd)
+var twins_relief: RefCounted = null     # the Twins' mountain relief on the ground (xanadu/xa_twins.gd)
+var oh_sites: Node3D = null            # Oidong's and the High Rift's stations, their own builder (xanadu/xa_oh_sites.gd)
 var fauna_world: Node3D = null         # Milestone X7 / 08 floating-origin fauna streamer (xanadu/xa_fauna_world.gd; --fauna)
 var grass: Node3D = null               # the meadow's sward (krator/biome_testbed_grass.gd, parent_frame) under the anchor
 var sampler: RefCounted = null
@@ -293,6 +296,19 @@ func _setup_world() -> void:
 	ground_look(region.get("mat_ground"), region.get("meta"))
 	if _cli_ground_debug > 0:
 		(region.get("mat_ground") as ShaderMaterial).set_shader_parameter("debug_mode", _cli_ground_debug)
+	# THE TWINS' MOUNTAIN RELIEF (xanadu/xa_twins.gd: the Catch-Bowl region's catch_bowl_relief.gd, built as its host builds it and
+	# carried through the world map): the first of the ground's carves, so everything after cuts what the range makes. --no-twins-relief
+	if not OS.get_cmdline_user_args().has("--no-twins-relief"):
+		var t_tw := Time.get_ticks_msec()
+		twins_relief = XaTwins.new()
+		var wk := float(((region.get("idx") as Dictionary).get("world", {}) as Dictionary).get("k", 20.0))
+		if bool(twins_relief.call("build", region.get("off"), drawn, wk)):
+			region.call("set_twins", twins_relief)
+			_bind_twins_shader(region.get("mat_ground"))
+		else:
+			push_warning("xanadu_open: no Twins relief: %s" % str(twins_relief.get("stats")))
+			twins_relief = null
+		metrics["twins_relief"] = {"ms": Time.get_ticks_msec() - t_tw, "on": twins_relief != null}
 	if drawn:
 		# the drawn world's slopes are about 3x the real ones: the corridor's look pass (tests/xanadu_strip_shots.gd CORR_*), so
 		# grassed hills do not cross the scree and rock thresholds and draw pale; a real cliff still draws as rock
@@ -376,6 +392,14 @@ func _setup_world() -> void:
 				oidong_sites.set("before_face", _mount_strongbow)
 			oidong_sites.call("place", region)
 			metrics["oidong_sites"] = {"placed": oidong_sites.get("placed"), "notes": oidong_sites.get("notes"), "ms": Time.get_ticks_msec() - t_oi}
+		# THE TWINS' AND THE CATCH'S STATIONS (xanadu/xa_twins_sites.gd: each station's own builder, tw_station_look.gd and
+		# ct_station_look.gd, run in place on its site): the pages' own ground under the stations that build by its heights is laid
+		# here, before the rivers; the builders run on the finished ground, after the trails. --no-twins-sites
+		if not OS.get_cmdline_user_args().has("--no-twins-sites"):
+			twins_sites = (load("res://xanadu/xa_twins_sites.gd") as GDScript).new()
+			twins_sites.name = "TwinsCatchSites"
+			anchor.add_child(twins_sites)
+			twins_sites.call("lay_grounds", region)
 		metrics["tree_line_m"] = snappedf(tree_line_m(region.get("meta")), 1.0)
 		if OS.get_cmdline_user_args().has("--no-far-forest"):
 			mg.set_shader_parameter("forest_far", 0.0)
@@ -481,6 +505,16 @@ func _setup_world() -> void:
 		oh_sites.call("place", region, only)
 		metrics["oh_sites"] = {"placed": oh_sites.get("placed"), "notes": oh_sites.get("notes"), "ms": Time.get_ticks_msec() - t_oh}
 		print("xanadu_open: Oidong and High Rift stations ", metrics["oh_sites"])
+	if twins_sites != null:
+		var t_tws := Time.get_ticks_msec()
+		var tw_only: Array = []
+		for a: String in OS.get_cmdline_user_args():
+			if a.begins_with("--twins-only="):
+				tw_only = Array(a.trim_prefix("--twins-only=").split(",", false))
+		twins_sites.call("place", region, tw_only)
+		metrics["twins_sites"] = {"placed": twins_sites.get("placed"), "missing": twins_sites.get("missing"),
+			"notes": twins_sites.get("notes"), "ms": Time.get_ticks_msec() - t_tws}
+		print("xanadu_open: Twins and Catch stations ", metrics["twins_sites"])
 	# the first look: the origin at the start, the rings round it built before the scene is shown
 	var start := _start_point()
 	region.call("rebase_to", start.x, start.y)
@@ -503,6 +537,18 @@ const BRIDGE_POST := 6.0               # metres between a bridge's posts
 ## the drawn world's trails (index.json "trails": bake_drawn_ground.py lays the corridor's routes on its benches): a tread
 ## of packed earth on the bench, and where the ground falls away under the profile (a river's channel) a plank deck on
 ## posts down to the ground. Under the anchor, in the scene frame
+## the ground's shader given the Twins' relief (es_ground.gdshader twr_*): the range's faces banded basalt where it stands
+func _bind_twins_shader(mat: ShaderMaterial) -> void:
+	if mat == null or twins_relief == null:
+		return
+	var t: Dictionary = twins_relief.call("offset_texture", 64.0)
+	mat.set_shader_parameter("twr_tex", t["tex"])
+	mat.set_shader_parameter("twr_box", t["box"])
+	mat.set_shader_parameter("twr_n", t["n"])
+	mat.set_shader_parameter("twr_band", 34.0 / sqrt(float(twins_relief.get("k"))))
+	mat.set_shader_parameter("twr_on", 1.0)
+
+
 func _build_trails() -> void:
 	var trails: Array = (region.get("idx") as Dictionary).get("trails", [])
 	if trails.is_empty():
@@ -868,7 +914,7 @@ func gate_sites() -> void:
 	if cam == null or anchor == null:
 		return
 	var p := anchor.to_local(cam.global_position)
-	for root: Node3D in [gh_sites, oh_sites]:
+	for root: Node3D in [gh_sites, oh_sites, twins_sites]:
 		if root != null and is_instance_valid(root):
 			gate_stats[str(root.name)] = SiteGate.update(root, p)
 	gate_stats["Theodiga"] = XaDam.gate(anchor, cam.global_position)   # the levels and the town (the ruin stays)
