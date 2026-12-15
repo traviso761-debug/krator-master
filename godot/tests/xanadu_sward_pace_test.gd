@@ -11,7 +11,7 @@ extends SceneTree
 ## flight starts from a settled world, as tests/xanadu_open_perf.gd's stops do: the ground and the plants standing, the towns
 ## in range built and the jump settle (JUMP_SETTLE_S) played out. GPU, never headless (frame times):
 ##   python tools/harness.py lock --lane rtx -- <godot> --path godot --script res://tests/xanadu_sward_pace_test.gd '--' --drawn --out=<dir>
-## --speeds=<m/s>[,<m/s>], --secs=<s> and --jump-settle=<s> narrow a run (--workers=<n> sets the sward's cell workers; --no-sward flies with it off, for the frames' floor; --heading=<n> flies every run on the full run's nth heading, so one speed's runs compare); pace.json goes into --out. With --gate the run
+## --speeds=<m/s>[,<m/s>], --secs=<s> and --jump-settle=<s> narrow a run (--workers=<n> sets the sward's cell workers; --no-sward flies with it off, for the frames' floor; --heading=<n> flies every run on the full run's nth heading, so one speed's runs compare; --probe times every processing node's _process in the flight and the worker tasks live, into the report and pace.json's probe; --skip=<a,b> puts keys into the scene's perf_skip); pace.json goes into --out. With --gate the run
 ## fails when, at a speed of GATE_SPEED or under, the near ring's deficit passes BARE_M on more than GATE_FRAC of the flying
 ## frames; --gate-negative runs the same flights with the sward's cell workers held at one and its look-ahead off, and must
 ## fail. Each speed flies its own heading from the meadow point, so no run starts on ground an earlier run built.
@@ -60,6 +60,132 @@ var batches: Array = []
 var workers_arg := -1                 # --workers=N: the sward's cell workers (a tuning run)
 var no_sward := false                 # --no-sward: the same flights with the sward off (the frames' floor)
 var heading_arg := -1                 # --heading=N: every flight on the full run's Nth heading (runs of one speed compared)
+var skip_arg: Array = []              # --skip=a,b: keys put into the scene's perf_skip (xanadu_open.gd), a part switched off
+# --probe: each node that processes timed in the flight. Every such node is given its own process_priority (its order kept) and
+# a probe node after it that stamps the clock; a probe's stamp less the one before it is the node's _process
+var probe_on := false
+var probe_t: Array = []              # this frame's stamps, one a probe (0: the first, before every node)
+var probe_names: PackedStringArray = []
+var probe_ms: Array = []              # per probe slot, the flight's per-frame costs (ms)
+var probe_tail: Array = []            # per frame: last probe to frame_pre_draw (deferred calls, deletes, servers)
+var probe_head: Array = []            # per frame: process_frame to the first probe
+var probe_nodes: Array = []
+var probe_live := {}                  # worker task -> the flight's frames it was live in
+var probe_wx: Array = []              # per frame: the weather cells' eye sample (ms), its map worker live, last map ms, draws
+
+
+class Probe extends Node:
+	var slot := 0
+	var buf: Array
+	func _process(_d: float) -> void:
+		buf[slot] = Time.get_ticks_usec()
+
+
+func _probe_setup() -> void:
+	var all: Array = []
+	var stack: Array = [root]
+	var order := 0
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if n is Probe:
+			continue
+		if n.is_processing() or n.is_processing_internal():
+			all.append([n.process_priority, order, n])
+		order += 1
+		var kids := n.get_children(true)
+		for i in range(kids.size() - 1, -1, -1):
+			stack.append(kids[i])
+	all.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0] or (x[0] == y[0] and x[1] < y[1]))
+	probe_t = []
+	probe_t.resize(all.size() + 1)
+	probe_t.fill(0)
+	probe_names = ["(head: nodes new since the probe, at priority 0 or less)"]
+	var p0 := Probe.new()
+	p0.slot = 0
+	p0.buf = probe_t
+	p0.process_priority = 5   # after the nodes that came since (priority 0): the head is their time
+	root.add_child(p0)
+	probe_nodes = [p0]
+	for i in all.size():
+		var n: Node = all[i][2]
+		n.process_priority = 10 + 2 * i
+		var p := Probe.new()
+		p.slot = i + 1
+		p.buf = probe_t
+		p.process_priority = 11 + 2 * i
+		root.add_child(p)
+		probe_nodes.append(p)
+		var sc: Script = n.get_script()
+		probe_names.append("%s [%s%s]" % [str(root.get_path_to(n)), n.get_class(), (" " + sc.resource_path.get_file()) if sc != null else ""])
+	probe_ms = []
+	for i in probe_names.size():
+		probe_ms.append([])
+	probe_tail = []
+	probe_head = []
+	probe_live = {}
+	probe_wx = []
+	print("probe: %d processing nodes" % all.size())
+
+
+## the frame just drawn: each slot's cost
+func _probe_take() -> void:
+	if probe_t.is_empty() or probe_t[0] == 0:
+		return
+	probe_head.append((probe_t[0] - ph_proc) / 1000.0)
+	for i in range(1, probe_t.size()):
+		(probe_ms[i] as Array).append((probe_t[i] - probe_t[i - 1]) / 1000.0)
+	probe_tail.append((ph_pre - probe_t[probe_t.size() - 1]) / 1000.0)
+	# the worker tasks live this frame (a GDScript worker slows the main thread's script: the hand-over's finding)
+	var fl: Object = scene.get("flora")
+	var live := {}
+	if fl != null:
+		for k: String in ["_task", "_lib_task", "_oh_task"]:
+			if int(fl.get(k)) != -1:
+				live["flora" + k] = true
+	for k: String in ["lake_towns", "pher_mount", "thalaba_mount", "erehwon_mount", "caves_of_ice_mount", "south_sites_mount"]:
+		var m: Variant = scene.get(k)
+		if m != null and int((m as Object).get("_task")) >= 0:
+			live[k] = true
+	if _busy(_grass()):
+		live["sward"] = true
+	var wx: Variant = scene.get("wx")
+	if wx != null:
+		var ws: Dictionary = (wx as Object).get("stats")
+		if bool(ws.get("map_live", false)):
+			live["wx_map"] = true
+		probe_wx.append([float(ws.get("eye_us", 0)) / 1000.0, bool(ws.get("map_live", false)), float(ws.get("map_ms", 0.0)), int(ws.get("map_draws", 0))])
+	for k: String in live.keys():
+		probe_live[k] = int(probe_live.get(k, 0)) + 1
+
+
+func _probe_report(v: float) -> Dictionary:
+	var rowsp: Array = []
+	for i in range(1, probe_ms.size()):
+		var a: Array = probe_ms[i]
+		if a.is_empty():
+			continue
+		var s := 0.0
+		for x in a:
+			s += x
+		rowsp.append([s / a.size(), _pct(a, 0.5), _pct(a, 0.99), probe_names[i]])
+	rowsp.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0])
+	var top: Array = []
+	print("  probe at %d m/s: head p50 %.2f, tail (deferred, deletes, servers) p50 %.2f mean %.2f" % [int(v), _pct(probe_head, 0.5), _pct(probe_tail, 0.5),
+		probe_tail.reduce(func(s: float, x: float) -> float: return s + x, 0.0) / maxf(1.0, probe_tail.size())])
+	print("  live workers (frames): %s of %d" % [str(probe_live), probe_head.size()])
+	if not probe_wx.is_empty():
+		var e_on: Array = probe_wx.filter(func(x: Array) -> bool: return x[1]).map(func(x: Array) -> float: return x[0])
+		var e_off: Array = probe_wx.filter(func(x: Array) -> bool: return not x[1]).map(func(x: Array) -> float: return x[0])
+		print("  weather cells: the eye's sample p50 %.2f ms with the map's worker live (%d frames), %.2f ms without (%d); map draws %d -> %d, last map %.1f ms" % [
+			_pct(e_on, 0.5), e_on.size(), _pct(e_off, 0.5), e_off.size(), int(probe_wx[0][3]), int(probe_wx[probe_wx.size() - 1][3]), float(probe_wx[probe_wx.size() - 1][2])])
+	for k in mini(15, rowsp.size()):
+		print("    mean %7.2f  p50 %7.2f  p99 %7.2f  %s" % rowsp[k])
+		top.append({"mean": snappedf(rowsp[k][0], 0.01), "p50": snappedf(rowsp[k][1], 0.01), "p99": snappedf(rowsp[k][2], 0.01), "node": rowsp[k][3]})
+	for p: Node in probe_nodes:
+		p.queue_free()
+	probe_nodes = []
+	probe_t = []
+	return {"head_p50": snappedf(_pct(probe_head, 0.5), 0.01), "tail_p50": snappedf(_pct(probe_tail, 0.5), 0.01), "live": probe_live.duplicate(), "top": top}
 
 
 func _initialize() -> void:
@@ -76,6 +202,10 @@ func _initialize() -> void:
 			no_sward = true
 		elif a.begins_with("--heading="):
 			heading_arg = int(a.get_slice("=", 1))
+		elif a == "--probe":
+			probe_on = true
+		elif a.begins_with("--skip="):
+			skip_arg = Array(a.get_slice("=", 1).split(","))
 		elif a.begins_with("--workers="):
 			workers_arg = int(a.get_slice("=", 1))
 		elif a == "--gate":
@@ -162,6 +292,8 @@ func _process(_dt: float) -> bool:
 			_grass().set("workers_max", workers_arg)
 		if no_sward:
 			_grass().set("enabled", false)
+		for k: String in skip_arg:
+			(scene.get("perf_skip") as Dictionary)[k] = true
 		if gate_negative:
 			_grass().set("workers_max", 1)
 			_grass().set("lookahead_s", 0.0)
@@ -205,7 +337,11 @@ func _process(_dt: float) -> bool:
 				batches = []
 				if g.has_method("pace_reset"):
 					g.call("pace_reset")
+				if probe_on:
+					_probe_setup()
 			return false
+	if probe_on:
+		_probe_take()
 	# fly: the eye moves by the frame's real time (as esper.gd's free fly does)
 	var step := minf(ms / 1000.0, 0.1)
 	var v: float = speeds[run_i]
@@ -345,6 +481,8 @@ func _finish() -> void:
 		r["gate"] = "pass" if good else "FAIL"
 		if not good:
 			fails += 1
+	if probe_on:
+		r["probe"] = _probe_report(v)
 	results.append(r)
 	print("%5.0f m/s  hover p50 %5.2f | fly frames %4d p50 %6.2f p90 %6.2f p99 %7.2f max %7.1f (nodes p50 %5.2f, render %5.2f) | near deficit p50 %5.1f p90 %5.1f max %5.1f bare %4.1f%% (near alone p50 %5.1f, bare %4.1f%%) | mid p50 %5.1f | batches %d p50 %.1f ms max %.1f ms%s" % [
 		v, r["hover_ms_p50"], r["frames"], r["frame_ms_p50"], r["frame_ms_p90"], r["frame_ms_p99"], r["frame_ms_max"],
