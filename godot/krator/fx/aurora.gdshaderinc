@@ -67,13 +67,13 @@ vec3 kfx_aurora(vec3 c, vec3 eyedir) {
 		// the curtain's line: a slow fold plus a fast ripple, both drifting
 		float line = (nk_aur_fbm(q.x * 0.18 + T * 2.0) - 0.5) * 3.2 + sin(q.x * 0.35 + T * 5.0) * 0.4 + aurora_offset;
 		float acr = q.y - line;
-		// a sharp lower hem and a soft back, like a hanging drape
-		float band = exp(-acr * acr * 1.6);
+		// a thin sheet: a sharp lower hem (the side toward the viewer's horizon) and a softer back, like a hanging drape
+		float band = acr < 0.0 ? exp(-acr * acr * 40.0) : exp(-acr * 9.0);
 		// the rays: brightness along the line only, so it stacks up the layers into vertical streaks
-		float rays = pow(nk_aur_n(q.x * 3.1 + line * 1.7 + T * 9.0), 2.0) * 0.8 + pow(nk_aur_n(q.x * 9.3 - T * 14.0), 4.0) * 0.6 + 0.15;
+		float rays = pow(nk_aur_n(q.x * 13.0 + line * 2.3 + T * 9.0), 2.0) * 0.9 + pow(nk_aur_n(q.x * 41.0 - T * 14.0), 4.0) * 0.9 + 0.1;
 		// a second, fainter curtain behind
 		float acr2 = q.y - line * 0.8 - 1.9;
-		float band2 = exp(-acr2 * acr2 * 0.9) * 0.45;
+		float band2 = (acr2 < 0.0 ? exp(-acr2 * acr2 * 30.0) : exp(-acr2 * 7.0)) * 0.4;
 		float hfoot = smoothstep(0.0, 0.08, f);
 		float hfade = exp(-f * 2.6);
 		vec3 col = mix(aurora_low, aurora_high, smoothstep(0.25, 0.95, f));
@@ -81,5 +81,5 @@ vec3 kfx_aurora(vec3 c, vec3 eyedir) {
 	}
 	acc *= 1.0 / float(NK_AUR_LAYERS);
 	acc *= smoothstep(0.01, 0.16, d.y);
-	return c + acc * aurora_strength * night * 0.9;
+	return c + acc * aurora_strength * night * 2.4;
 }
