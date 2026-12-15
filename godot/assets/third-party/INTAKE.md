@@ -1,0 +1,180 @@
+# Third-party packs: what Krator takes, and why
+
+The owner's packs of 2026-12-15, read piece by piece against what Krator already draws, to pick what we can pull out,
+retexture from our material library and bevel, rather than import everything. **First slice imported; the rest waits
+for the owner's word on these picks and the shots** (`shots/`, `README.md`).
+
+How a taken piece is drawn: `krator/kthirdparty.gd` (`piece(set, id)`, `decal(name)`), driven by `pieces.json`. A
+Quaternius piece keeps its mesh and collision; its trim-sheet look is replaced by a library set (box-projected UVs in
+metres, so the set's real tile size holds) and the crease-UV2 edge bevel the kit packs already use (`KratorKmat.beveled`).
+Test: `tests/third_party/third_party_import_test.gd`; shots: `tests/third_party/third_party_shots.gd`.
+
+| Pack | Licence | Size | Taken in slice 1 | Verdict |
+|---|---|---|---|---|
+| Mega City Decal Pack (Rabbit Hole Studio) | use and modify, **no redistribution** | 720 MB, 527 decals | 132 decals, 44 designs (188 MB) | the most useful pack: realistic, real-sized, fits Krator's library look |
+| Medieval Village MegaKit (Quaternius) | CC0 | 676 MB, ~300 pieces | 10 pieces | props and fittings yes; its house shells no |
+| Modular SciFi MegaKit (Quaternius) | CC0 | 899 MB, ~280 pieces, 5 aliens | 10 pieces | props for Ancient interiors yes; the wall kit later, maybe; aliens no |
+| Easy Enemy Pack (Quaternius, Jan 2019) | CC0 (quaternius.com, checked) | 3 MB, 5 animals | all 6 files | rat, snake, frog fill gaps in the fauna kits; spider and wasp duplicate ours |
+
+---
+
+## 1. Mega City Decal Pack
+
+Scan-composited PBR decals at real sizes (most ~570 px/m), each design in up to three wear states (new, worn, heavy), with
+Godot 4 Decal scenes. Krator has only five procedural decal kinds (`krator/kdecals.gd`: rut, puddle, worn patch, soot,
+leak, 128 px maps made at start); this pack is a large step in realism and matches the library's scan look.
+
+**Hard rule that cuts it down: no English in the world** (`godot/CLAUDE.md` 4). Everything with Latin text, numbers or
+modern brands is out.
+
+| Group (pack) | Designs | Take? | Where in Krator | Why |
+|---|---|---|---|---|
+| Wall Decay | 22 (66 decals) | **all taken** | Xanadu town walls (plaster, render, brick under peeling plaster); Voth and the Vothic cities; Theodiga's and the scrap towns' walls; Ancient ruins (rust streaks, structural cracks, efflorescence) | rising damp, soot, sill drips, peeling plaster over brick are exactly what `kdecals.gd` approximates; fits every culture |
+| Asphalt Damage | 9 of 20 | **taken**: cracks (alligator, hairline, long, star), gravel patch, potholes (single, cluster, mud), mud tyre tracks | Ancient guideways and roads (`concrete.guideway`), Theodiga's and the scrap towns' streets, Iziz's paved roads; mud tracks on cart roads | the rest (sealed cracks, rectangular asphalt patches, trench seams, kerb grime, dry and wet tyre treads) read as a modern council road |
+| Sidewalk Grime | 7 of 12 | **taken**: concrete crack, leaf pile, leaf scatter, mud splash, cracked paver, root heave, rust ring | any paved court, lane or yard; leaves under the lake towns' trees; root heave beside street trees | left: coffee, juice, chewing gum, chalk hopscotch, paper litter (modern, and the paper carries print) |
+| Utility Covers | 6 of 13 | **taken**: drain channel, kerb drain, round and square manholes, tree grate, valve cover (checked: no cast lettering) | Ancient and Iziz streets, Theodiga's dam town, scrap towns; Xanadu's rills could use the drain channel | left: the five spray-paint utility marks (letters) and the telecom/utility covers (modern) |
+| Road Markings | 43 | **no** (later, maybe 3) | worn lane lines and the hatched box might suit an Ancient guideway ruin | text, numbers, parking, bus and EV symbols are English or modern |
+| Road Studs | 7 | no | | modern highway furniture |
+| Posters and Flyers | 21 | no | | English print |
+| Graffiti | 9 | no (ask) | Theodiga's scrap streets could take the *buffed-over* and *drips* designs if the owner wants graffiti; the tags are Latin letters | |
+| Shop and Street Signs | 32 | **no** | | English signage; Krator's signs are its own scripts (`lore/tongues-of-krator.html`) |
+
+How to use one: `KThirdParty.decal("Decal_Wall_RisingDamp_02")` (a Decal at its real size; a wall decal projects along its
+-Z onto a wall facing +Z, a ground decal down), or drag `city-decals/<group>/*.tscn` into a scene. Index: `city-decals/INDEX.md`.
+Next step if the owner agrees: let `kdecals.gd` draw these maps for its marks (soot -> ExhaustSoot, leak -> SillDrip /
+WaterStain, rut -> TyreTracksMud, worn -> MudSplash, puddle stays procedural) and give the kit packs' houses a decal pass
+seated on their drawn walls (the shot's method: a ray against the house's own triangles).
+
+**Licence**: kept out of anything public (`city-decals/LICENSES.md`). The repo must stay private while it holds them.
+
+## 2. Medieval Village MegaKit (Quaternius)
+
+A complete modular European village: plaster, brick and timber wall panels on a 2 m grid, roofs (flat and round tiles,
+modular and fixed sizes), overhangs, floors, stairs, doors, windows and shutters, balconies, and a few props. Stylised:
+its textures are trim sheets with painted wear, and its forms are chunky and slightly bent.
+
+| Pieces | Take? | Where | Why |
+|---|---|---|---|
+| Props: wagon, crate, wooden fences, ornamental iron fence, chimney, timber support | **taken** (wagon, crate, 2 fences, iron fence, chimney) | the Highlands' Rustic villages, `core/hamlet` farming and resource villages, Voth's yards; the wagon as a parked farm cart | Krator's own carts are richer (`core/cargo`), but a parked wagon, a fence run and a chimney are cheap dressing every village lacks |
+| Exterior stairs, simple balcony, shutters, doors | **taken** (straight stair, simple balcony, wide open shutters, round door 2) | trial pieces for the Highlands Republican and Rustic houses and the modular houses (`core/modhouse`) | fittings, not shells: they sit on our own walls |
+| Wall panels, corners, floors, overhangs | no | | Krator's houses are built per culture by its own kits (Highlands, Iziz Vernacular, Xanadu...), with interiors, doors cut and records; a second, generic European house system would clash with all of them |
+| Roofs (tiles, modular, towers, dormers, spikes) | no (maybe later) | | the modular round-tile roof could serve `core/modhouse`, but our roofs are drawn from records |
+| Vines (9) | no | | Krator's flora come from the biome kits |
+| Windows with glass, roof windows | later | `core/modhouse` window parts | needs our glass |
+
+Retexture map (`pieces.json`): `MI_WoodTrim` -> `wood.timber`, `MI_WoodTrim_Wear` -> `wood.weathered_brown_planks`,
+`MI_MetalOrnaments` -> `metal.iron`, `MI_RockTrim` -> `stone.cut`, `MI_Brick` -> `brick.red`. Bevel 2 cm.
+
+## 3. Modular SciFi MegaKit (Quaternius)
+
+A modular space-station kit: walls in eight styles on a 4 m module with matching tops, bottoms and corners, platforms,
+ramps, stairs and rails, door frames and doors, 15 columns, ~45 props (terminals, barrels, crates, pipes, vents, fans,
+lights, pods, a teleporter) and 39 decal meshes (letters and stripes). Five rigged aliens. Trim-sheet textured.
+
+| Pieces | Take? | Where | Why |
+|---|---|---|---|
+| Props: computer, access point, large barrel, crate, pod, big vent, thick pipe, floor light | **taken** | Ancient interiors: the Ancient ships' rooms (`kits/ancients-interiors`), the metropolis towers' audited rooms (`kits/metropolis`), the Pile, Hub stations; scrap towns as salvage | clean white-and-dark machinery reads as Ancient once on `metal.ancient.white` / `metal.ancient` |
+| Columns (pipes column taken), door frames (square frame taken) | **taken** (2) | Ancient halls and corridors | fittings |
+| Wall, top and bottom modules (117) | **later, ask** | could clad Ancient interiors where `kits/ancients` has no room kit | a second Ancient wall language; Krator's Ancient look is its own (ribbed white metal, `KTRANSIT`) |
+| Platforms, ramps, stairs, rails | later | Ancient catwalks | |
+| Decal meshes (letters, numbers, logos, warning stripes) | **no** | | Latin letters; and they are meshes, not decals |
+| Aliens (5) | **no** | | not Krator creatures; the fauna kits are the bestiary |
+| The pack's custom shaders (Godot project `addons/quaternius`) | no | | we draw with the library shader |
+
+Retexture map: `MI_Trim_01` -> `metal.ancient.white`, `MI_Trim_02` -> `metal.ancient`, `MI_Trim_02_Rails` ->
+`metal.steel.brushed`, `MI_PaddedWall` -> `plastic.moulded`, `M_Black` -> `metal.titanium` tinted dark. Screens, lights
+and glass keep the pack's flat emissive and glass materials. Bevel 1.2 cm.
+
+## 4. Easy Enemy Pack (Quaternius, January 2019)
+
+Five low-poly animated animals (frog, rat, snake and an angry snake, spider, wasp), FBX with their clips, flat vertex
+colours. Licence CC0, confirmed on quaternius.com (the zip has no licence file).
+
+| Animal | Take? | Krator has | Where |
+|---|---|---|---|
+| Rat | **taken** | no rodent in `kits/fauna/models` | ambient vermin in every town: granaries, kitchens, sewers, the scrap towns |
+| Snake (+ angry) | **taken** | no snake | ambient fauna in the deserts, jungle and the Labyrinth; the angry clip as a threat |
+| Frog | **taken** | no amphibian (only the `skin.amphibian.warty_toad` texture) | ponds, the lake towns' shores, rills |
+| Spider | imported, probably not used | `spider` (and the arachnoid biome) | ours are richer |
+| Wasp | imported, probably not used | `hornet` | ours |
+
+**The shot (2026-12-15) shows they are cartoons**: big round eyes, a grinning pastel snake, flat vertex colours (materials named by colour: Green, Grey, Pink, DarkGreen). A library skin will not hide that: retexturing is dropped. The rat and the frog may pass as small, distant ambient animals; the snakes should not be used. Owner's call; a better source (or the fauna kits' own pipeline) is the real fix for rats, snakes and frogs.
+
+## 5. Rocks and cliffs (the second drop, 2026-12-15)
+
+The open world's rock is drawn from the scale model and the biome stations' own strata; these meshes are set dressing
+on that ground (boulders, outcrops, scree piles, a hero cliff where a station has none), never a stand-in for a
+station's builder (`godot/CLAUDE.md` rule 8). Every one is redressed in the material library through one surface,
+`rocks/rock_triplanar.gdshader` (`KTP.rock(set, id, look)`): a primary library rock and an optional secondary
+(moss, snow, sand, lichen) laid by height and slope on the up-facing parts, in world metres. Looks are in
+`pieces.json` `rock_looks`.
+
+| Pack | Licence | What is in it | Taken | Verdict |
+|---|---|---|---|---|
+| Godot Cliffs & Rocks Asset Pack 1 (Kasper Arnklit Frandsen, v1.03 HD) | royalty free; no resale, redistribution or repackaging; open-source use only with credit | 8 cliffs, 6 boulders, 4 rocks, 2 piles (80-2.8k tris), one baked normal + occlusion/curvature atlas (4K), 7 triplanar detail sets, its shader | all 20 meshes (`rocks.glb`, 2 MB) and the baked atlas (31 MB); not its 7 detail sets (the library replaces them); its shader rewritten for the library (credited in the file) | **Yes, the best fit.** Real cliff silhouettes with baked detail; the library sets ride on top |
+| PSX Rocks (Gravy Assets) | games use; no resale or redistribution | 100 PS1 rocks, 40-320 tris, 128-256 px maps | 15 (a spread over pebble, boulder, slab, cliff and hero shapes); maps dropped | **Yes, retextured and bevelled.** Facets welded smooth (`smooth_and_bevel_rock_mesh`), arrises bevelled by the crease UV2 |
+| Dark Isles Cliff & Rock Formations | commercial royalty free; no redistribution; **#NoAI: no AI/ML training** | 16 stylised modules in metres, 4 skins at 2K | 5 modules (wall, ledge, pillar, crag, bastion); skins dropped | **Trial only.** Stylised; redressed in the library they may pass. The #NoAI clause bars training, not use; the owner should say whether an AI-assisted pipeline is acceptable to them |
+| 3DT Rocks and Cliffs (3D Tudor; 445 MB GLB, 438 MB .blend, 430 MB moss maps) | `START HERE.txt`: one purchasing creator, unlimited finished projects; no redistribution or resale of the source assets | 16 realistic cliffs, each with a moss variant, per-mesh 2-4K PBR | none yet | **Licence now clear; the strongest realistic cliffs.** Next slice: two or three cliffs with their own baked maps under the library detail, once the owner has seen the first rock shots (each file is large: extract per mesh) |
+| `Rocks.zip` | unknown source and licence | one FBX and a colour atlas | none | **Ask the owner** |
+| Free Desert Mountain low-poly (craftpix) | craftpix licence (https://craftpix.net/file-licenses/) | 20 low-poly FBX | none | Later: far-field desert buttes if the scale model's ground lacks them |
+
+Fit: boulders and piles go where the biome kits' `gather`/scree tags put stone; cliffs only where a station has no
+strata of its own. A rock never stands on a cliff face (no trees on cliffs applies to boulders too) and is seated on
+the drawn ground by its lowest points.
+
+## 6. VFX and other Godot addons (the second drop)
+
+**The FX session ([godot-fx-shaders-cracks](#local_3a04d7dd-81b7-4315-953b-abcf332f18d5)) owns shaders**; this
+session took none of these. What each is, so that session can choose:
+
+| Pack | Licence | What | Note |
+|---|---|---|---|
+| QZVFX, 26 zips (fire particles, sprites, volumetric; explosions; ice; lightning; poison; portal; projectile; melee; movement; muzzle flash; loot; blood; weapon status; character fx; psx; grass; water3d; weather; skies) | **no licence file** in any zip (READMEs only); likely an itch.io purchase | Godot 4.6 addons under `addons/QZVFX/<name>`: scenes, scripts, shaders | Weather (rain, snow, fog, dust, ash, embers, wet-ground and snow-cover surfaces, a `struck` signal for thunder) is the strongest candidate beside our KLightning; fire/volumetric beside KRayFire. Skies: 7 Poly Haven HDRIs (CC0) we do not need (the standard skybox rule). Two copies of `fire_sprites` are byte-identical |
+| EffectBlocks v4, PolyBlocks EffectBlocks PixelRenderer v2 | no licence file | stylised/pixel effect scenes | Stylised; probably not Krator's look |
+| goCloth (SpringAutumn Pavilion) | EULA (per-user licence) | GPU XPBD cloth on compute shaders | For the character session (capes, banners) to weigh against its own cloth chains, not this one |
+| EverythingLibrary Animals 002 | no licence file | one FBX + .blend | Not opened; the fauna session's call |
+
+## 7. The third drop (props, furniture, weapons; 2026-12-15)
+
+Krator already draws these classes itself: `kits/catalog` holds the goods (generic goods, food and drink per culture)
+and the arms kit's racks and stands, made per culture, and `core/charactermodels` draws the held arms. A pack piece is
+taken only where it fills a gap the catalog has, and only in the library's materials.
+
+| Pack | Licence | What | Verdict |
+|---|---|---|---|
+| Avramania Food & Market, Premium (84) | buyer and team, royalty free; **not in a public repository**; **no AI training**; no claiming authorship | low-poly market goods (produce, bread, dairy, meat, drink, tableware, coins, potions, scales, price board), 1 m units, flat shaded off one 256 px palette | **Not yet.** Flat palette colours clash with the library surfaces, and the catalog covers most of it. Worth a trial only for goods the catalog lacks, retextured by palette cell (a cell -> a library set, as `pieces.json` maps materials). Any taken good gets its density and `cargo_amounts.json` entry (CARGO.md). Skip `price_board` (it may carry lettering), `map`, `scroll`, `book` |
+| Avramania Weapons & Shields, Premium (73) and Free (19, a subset of Premium) | the same | medieval arms: swords, axes, polearms, bows, crossbows, shields, quivers, racks; and fantasy pieces (demon, dragon, mana, rune, crystal swords; orb, wand) | **Mostly no.** The arms kit and charactermodels' held arms cover these per culture; fantasy pieces don't fit Krator. Possible reference for silhouettes only. The Free zip duplicates the Premium one |
+| `Godot_4.zip` (furniture: beds, benches, cabinets, chairs, desks, shelves, stools, tables, a crib, a pool chair; one glTF, a tiled-wood PBR set) | **no licence file, no author** | 53 pieces as Godot scenes | **Ask the owner for the source.** Modern Western furniture; the catalog's per-culture pieces are the rule for interiors |
+| `Weapon Pack.zip` (16 firearms FBX: pistols, rifles, shotguns, machine guns, sniper) and `DunkelBlau Weapons Pack ExportVersion.blend` | **no licence file** | modern firearms | **Ask the owner for the source**, and whether any culture carries guns like these (post-apoc, Republic) before anything is taken |
+
+## 8. The fourth drop (sci-fi cave, jungle vines, Duskvault; 2026-12-15)
+
+Surveyed from the zips' listings and readmes only: the disk was at 2.2 GB free, so nothing was extracted.
+
+| Pack | Licence | What | Verdict |
+|---|---|---|---|
+| Si-Fi Environment Source A, B, C (2.2 GB together) | **no licence file** in any of the three zips | 19 film-grade pieces, one FBX each at 37-55 MB (sculpt-density meshes) with 4 maps each, 10-41 MB PNGs, specular workflow (albedo, ambient, normal, specular). A: barricade, battery station, cargo crate, energy siphon, floor plate, gas canister. **B, the "sci-fi cave"**: a cave wall segment, a cave ceiling vent, rock pillars with metal bands (horizontal, vertical), an industrial support arch, three junction walls (cables, heavy bracket, pipes). C: industrial desk, work light, metal box, pipe and cable bundle, rock corner | **Strong fit for the Ancients' tunnels and the open world's caverns** (`core/world` WTUBES on KCAVERN, the Pile, Ancient interiors): rock grown through Ancient machinery is the Ancients' look. Needs per-piece work: decimate to game density with a normal bake (Blender), and its spec maps redone as roughness, or dressed in `metal.ancient` / the new greys and library rock by `rock_triplanar`. **Ask the owner for the source and licence first** (a `Commercial Licence.txt` in the downloads is 3D Tudor's, written for Jungle Vines) |
+| Jungle Vines (3D Tudor) | 3D Tudor commercial: one creator, finished projects; no redistribution of the source | a Blender Geometry Nodes vine generator (two .blend versions, Blender 4 and 5.1) and its bark and leaf textures | **Yes, as a generator, not as meshes.** Bake a set of vine strands and curtains in Blender (headless, from our own script), export glTF, dress them in the library's bark and leaf sets, and hang them in the jungle biomes and on Hook's and the isle demo's ruins. The open world's rule holds: a vine hangs from geometry that is there at both ends |
+| Duskvault Depths dungeon pack (Sandial) | royalty free; ship inside a project; **no redistribution** of the raw files; credit appreciated | 347 closed game meshes, 307k tris, 115 animated (198 loop clips), 8 assembled dioramas; walls, corridors, doors, portcullises, traps, cells, crypts, a mine with rails and carts, sewers, caves (walls, columns, stalactites, stalagmites, crystals, hanging roots). Retro pixel-art textures (16 texels a metre, nearest sampling, prelight baked into vertex colours) | **The meshes, yes; the look, no.** Its pixel textures and baked shading clash with Krator; its stone blocks, cave pieces and mine pieces in metres are good shapes for the library surfaces (as the PSX rocks were). Fantasy pieces (arcane portal, lava throne, Ember Warden emblems) are out. First trial: the cave set (20 pieces) and the mine shaft (14) under `rock_triplanar` and the library's stone |
+
+Also new in the downloads and not surveyed here (not asked): `maya-sacred-metropolis-fbx-glb.zip` (305 MB) and
+`AncientRome_FBX_GLB.zip` (321 MB): real-world cultures' buildings; Krator's cultures are its own, so these could serve as parts at most.
+
+## Beside the new shader FX (`godot/krator/fx`, branch `claude/fx-shaders`, 5613c757b, not yet run or merged)
+
+The FX session's five effects overlap this intake in two places; the split:
+
+| FX | Overlaps | Who does what |
+|---|---|---|
+| Ground crack (`KGroundCrack.spawn`: a spreading impact decal; `ground_crack_overlay`: cracked ground and lakebeds as a terrain `next_pass`) | the decal pack's asphalt and concrete cracks, cracked pavers | **events and terrain are the FX's**: an impact, a quake, a drying lakebed, cracked earth over a whole field. **Built surfaces are the decals'**: a cracked paving slab, a pothole, a wall's structural crack, placed once and seated on the drawn mesh. Do not spray scan crack decals over open ground, and do not use the overlay on a street or wall |
+| Raymarched fire (`KRayFire`) | the medieval chimney and wagon, Wall Decay's ExhaustSoot | the fire burns in a hearth, forge or brazier; the soot decal marks the wall above it (the pair `kdecals.gd` already wants: soot over a chimney) |
+| Parallax ice, lightning, aurora | none | |
+
+Nothing here depends on the FX branch; once it is merged and seen working, the decal pass on the kit houses can take a
+fire's place from the same records (a flue in the kit's `lighting.flues`) for its soot.
+
+## Not taken from any pack (and why, in one line)
+
+- The Unity and Unreal projects, Blender sources and duplicate FBX/OBJ exports: we use each pack's Godot glTF only.
+- The Quaternius trim-sheet maps: the pieces are retextured from our library, so the maps would be dead weight.
+- The decal pack's own Godot scenes: they point at `res://CityDecalPack`; ours are written from its manifest.

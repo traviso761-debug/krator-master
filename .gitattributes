@@ -69,3 +69,8 @@ godot/data/xanadu-lake/ground/*.f32 filter=lfs diff=lfs merge=lfs -text
 # Ys Krabi-lagoon region & 3-ring bathymetry/terrain grids (settlements/ys/tools/export_ys_region.py, bake_ys_ground.py)
 godot/data/ys/*.bin filter=lfs diff=lfs merge=lfs -text
 godot/data/ys-region/*.f32 filter=lfs diff=lfs merge=lfs -text
+# third-party asset packs brought into Godot (godot/assets/third-party/INTAKE.md): maps, buffers and FBX in LFS
+godot/assets/third-party/**/*.png filter=lfs diff=lfs merge=lfs -text
+godot/assets/third-party/**/*.bin filter=lfs diff=lfs merge=lfs -text
+godot/assets/third-party/**/*.fbx filter=lfs diff=lfs merge=lfs -text
+godot/assets/third-party/**/*.glb filter=lfs diff=lfs merge=lfs -text

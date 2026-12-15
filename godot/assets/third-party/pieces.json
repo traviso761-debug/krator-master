@@ -1,0 +1,237 @@
+{
+ "about": "The third-party pieces Krator took (INTAKE.md) and how each is retextured: a source material's name -> a material-library set (core/materials/library), its tile in metres (the set's record.scale when left out) and a tint (sRGB hex, multiplied). A material not named keeps the pack's own flat look (glass, screens, lamps, eyes). bevel: the crease-UV2 edge bevel (KratorKmat.beveled), metres; 0 for creatures. krator/kthirdparty.gd reads it.",
+ "sets": {
+  "medieval": {
+   "dir": "quaternius-medieval/pieces",
+   "ext": "gltf",
+   "bevel": 0.02,
+   "materials": {
+    "MI_WoodTrim": {
+     "lib": "wood.timber",
+     "tile": 1.2
+    },
+    "MI_WoodTrim_Wear": {
+     "lib": "wood.weathered_brown_planks",
+     "tile": 1.6
+    },
+    "MI_MetalOrnaments": {
+     "lib": "metal.iron",
+     "tile": 0.8
+    },
+    "MI_RockTrim": {
+     "lib": "stone.cut",
+     "tile": 1.6
+    },
+    "MI_Brick": {
+     "lib": "stone.cut.b",
+     "tile": 1.6,
+     "note": "the pack names it brick but draws grey ashlar blocks (its trim sheet): ashlar, not red brick"
+    }
+   },
+   "pieces": [
+    "Prop_Wagon",
+    "Prop_Crate",
+    "Prop_WoodenFence_Single",
+    "Prop_WoodenFence_Extension1",
+    "Prop_MetalFence_Ornament",
+    "Prop_Chimney",
+    "Stairs_Exterior_Straight",
+    "Balcony_Simple_Straight",
+    "WindowShutters_Wide_Flat_Open",
+    "Door_2_Round"
+   ]
+  },
+  "scifi": {
+   "dir": "quaternius-scifi/pieces",
+   "ext": "gltf",
+   "bevel": 0.012,
+   "materials": {
+    "MI_Trim_01": {
+     "lib": "metal.ancient.white",
+     "tile": 1.0
+    },
+    "MI_Trim_02": {
+     "lib": "metal.ancient",
+     "tile": 1.0
+    },
+    "MI_Trim_02_Rails": {
+     "lib": "metal.steel.brushed",
+     "tile": 0.8
+    },
+    "MI_PaddedWall": {
+     "lib": "plastic.moulded",
+     "tile": 0.8
+    },
+    "M_Black": {
+     "lib": "metal.titanium",
+     "tile": 0.6,
+     "tint": "5a5e64"
+    }
+   },
+   "pieces": [
+    "Prop_Computer",
+    "Prop_AccessPoint",
+    "Prop_Barrel_Large",
+    "Prop_Crate3",
+    "Prop_Pod",
+    "Prop_Vent_Big",
+    "Column_Pipes",
+    "Prop_Pipe_Thick_Straight",
+    "Door_Frame_Square",
+    "Prop_Light_Floor"
+   ],
+   "variants": {
+    "silver": {
+     "MI_Trim_01": {
+      "lib": "metal.steel.brushed",
+      "tile": 0.8,
+      "tint": "d4d8dc"
+     },
+     "MI_Trim_02": {
+      "lib": "metal.titanium",
+      "tile": 1.0,
+      "tint": "b4b9bf"
+     },
+     "MI_Trim_02_Rails": {
+      "lib": "metal.steel.brushed",
+      "tile": 0.8,
+      "tint": "9aa0a6"
+     }
+    },
+    "grey": {
+     "MI_Trim_01": {
+      "lib": "metal.titanium",
+      "tile": 1.0,
+      "tint": "a4a9b0"
+     },
+     "MI_Trim_02": {
+      "lib": "metal.steel.brushed",
+      "tile": 0.8,
+      "tint": "8c9198"
+     },
+     "MI_Trim_02_Rails": {
+      "lib": "metal.steel.brushed",
+      "tile": 0.8,
+      "tint": "7a7f86"
+     },
+     "M_Black": {
+      "lib": "metal.titanium",
+      "tile": 0.6,
+      "tint": "6a6f76"
+     }
+    }
+   },
+   "about_variants": "The Ancient pieces in white (the materials above), or in light (silver) and mid (grey) metallic greys, never darker than about 40 percent; pass the variant name as the fourth argument of KTP.piece."
+  },
+  "vermin": {
+   "dir": "quaternius-enemies/fbx",
+   "ext": "fbx",
+   "bevel": 0.0,
+   "materials": {},
+   "pieces": [
+    "Frog",
+    "Rat",
+    "Snake",
+    "Snake_angry",
+    "Spider",
+    "Wasp"
+   ]
+  }
+ },
+ "rock_sets": {
+  "godot-rock-pack-1": {
+   "file": "rocks/godot-rock-pack-1/rocks.glb",
+   "mesh_maps": {
+    "normal": "rocks/godot-rock-pack-1/tex/rocks_normal.png",
+    "oc": "rocks/godot-rock-pack-1/tex/rocks_oc.png"
+   },
+   "smooth": 0.0,
+   "bevel": 0.0,
+   "rocks": [
+    "cliff_a",
+    "cliff_b",
+    "cliff_c",
+    "cliff_d",
+    "cliff_e",
+    "cliff_f",
+    "cliff_g",
+    "cliff_h",
+    "boulder_a",
+    "boulder_b",
+    "boulder_c",
+    "boulder_d",
+    "boulder_e",
+    "boulder_f",
+    "rock_a",
+    "rock_b",
+    "rock_c",
+    "rock_d",
+    "pile_a",
+    "pile_b"
+   ]
+  },
+  "psx": {
+   "dir": "rocks/psx-rocks",
+   "ext": "glb",
+   "smooth": 0.54,
+   "bevel": 0.05,
+   "rocks": [
+    "ROCK_Clf_Overhang_Granite_B",
+    "ROCK_Clf_Wall_CanyonMesa_A",
+    "ROCK_Her_Arch_Limestone_A",
+    "ROCK_Her_Hoodoo_Desert_A",
+    "ROCK_Her_Pillar_HexBasalt_A",
+    "ROCK_Lrg_Cluster_Canyon_A",
+    "ROCK_Lrg_Granite_Hero_A",
+    "ROCK_Lrg_SplitCleft_A",
+    "ROCK_Med_Basalt_Jagged_A",
+    "ROCK_Med_Granite_Chunky_A",
+    "ROCK_Med_Limestone_Karst_B",
+    "ROCK_Med_Sandstone_Layered_A",
+    "ROCK_Slb_Tilted_Granite_A",
+    "ROCK_Sml_Cluster_Rubble_B",
+    "ROCK_Sml_Mossy_Stone_A"
+   ]
+  },
+  "dark-isles": {
+   "dir": "rocks/dark-isles",
+   "ext": "fbx",
+   "smooth": 0.54,
+   "bevel": 0.04,
+   "rocks": [
+    "Cliff_Bastion_Cluster",
+    "Cliff_Boulder_Crag",
+    "Cliff_Overhang_Ledge_A",
+    "Cliff_Pillar_Tall_A",
+    "Cliff_Wall_Tall_A"
+   ]
+  }
+ },
+ "rock_looks": {
+  "granite_moss": {
+   "primary": "rock.granite.tor",
+   "secondary": "ground.moss001"
+  },
+  "basalt_snow": {
+   "primary": "rock.basalt.frostshatter",
+   "secondary": "ground.snow011",
+   "secondary_height_offset": 0.45
+  },
+  "sandstone_sand": {
+   "primary": "rock.sandstone.navajo",
+   "secondary": "ground.sand.dune",
+   "secondary_height_offset": 0.5
+  },
+  "limestone_lichen": {
+   "primary": "rock.limestone.karst",
+   "secondary": "ground.lichen.crust"
+  },
+  "basalt_bare": {
+   "primary": "rock.basalt.vesicular"
+  },
+  "red_sandstone": {
+   "primary": "rock.sandstone.red"
+  }
+ },
+ "about_rocks": "rock_sets: third-party rock meshes (INTAKE.md, Rocks); smooth is KratorKmat.smooth_and_bevel_rock_mesh cos_crease (0 = keep the pack normals), bevel the shader crease bevel in metres; mesh_maps the pack baked normal and occlusion/curvature atlas. rock_looks: a primary library rock set and an optional secondary laid on up-facing parts (rocks/rock_triplanar.gdshader)."
+}
