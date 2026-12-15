@@ -1,0 +1,208 @@
+{
+ "format": "krator-kits-manifest",
+ "version": 1,
+ "kits": {
+  "civic-law": {
+   "id": "civic-law",
+   "name": "Civic law: magistrate's courts and gaols",
+   "culture": "mixed",
+   "lineage": "native",
+   "pack": "civic-law",
+   "native": true,
+   "defaultDoorH": 2.4,
+   "access": "ground",
+   "pieceCount": 6,
+   "tradeCount": 0,
+   "order": [
+    "vern_magistrate_gaol",
+    "hl_rep_magistrate_gaol",
+    "voth_magistrate_gaol",
+    "tal_magistrate_gaol",
+    "pyl_magistrate_gaol",
+    "dalab_gaol"
+   ],
+   "trades": {},
+   "pieces": {
+    "vern_magistrate_gaol": {
+     "name": "Iziz magistrate's court and gaol",
+     "w": 23.55,
+     "d": 18.806,
+     "h": 7.928,
+     "variants": 1,
+     "family": "gaol",
+     "wealth": 0.6,
+     "types": [
+      "magistrate_court",
+      "gaol"
+     ],
+     "doorH": 2.4,
+     "culture": "iziz-vernacular",
+     "venue": "magistrate_court"
+    },
+    "hl_rep_magistrate_gaol": {
+     "name": "Cantonal Court",
+     "w": 22.0,
+     "d": 19.029,
+     "h": 11.794,
+     "variants": 1,
+     "family": "gaol",
+     "wealth": 0.6,
+     "types": [
+      "magistrate_court",
+      "gaol"
+     ],
+     "doorH": 2.5,
+     "culture": "highlands-republican",
+     "venue": "magistrate_court"
+    },
+    "voth_magistrate_gaol": {
+     "name": "Voth Tribunal and Captive Stockade",
+     "w": 26.181,
+     "d": 18.9,
+     "h": 6.35,
+     "variants": 1,
+     "family": "gaol",
+     "wealth": 0.6,
+     "types": [
+      "magistrate_court",
+      "gaol"
+     ],
+     "doorH": 2.5,
+     "culture": "voth",
+     "venue": "magistrate_court"
+    },
+    "tal_magistrate_gaol": {
+     "name": "Talian magistracy and gaol",
+     "w": 24.25,
+     "d": 21.4,
+     "h": 9.75,
+     "variants": 1,
+     "family": "gaol",
+     "wealth": 0.6,
+     "types": [
+      "magistrate_court",
+      "gaol"
+     ],
+     "doorH": 2.6,
+     "culture": "talia",
+     "venue": "magistrate_court"
+    },
+    "pyl_magistrate_gaol": {
+     "name": "Pylon magistrate's court and gaol",
+     "w": 23.25,
+     "d": 17.4,
+     "h": 5.65,
+     "variants": 1,
+     "family": "gaol",
+     "wealth": 0.6,
+     "types": [
+      "magistrate_court",
+      "gaol"
+     ],
+     "doorH": 2.6,
+     "culture": "pylon",
+     "venue": "magistrate_court"
+    },
+    "dalab_gaol": {
+     "name": "Dalab gaol",
+     "w": 30.735,
+     "d": 23.29,
+     "h": 10.27,
+     "variants": 1,
+     "family": "gaol",
+     "wealth": 0.6,
+     "types": [
+      "magistrate_court",
+      "gaol"
+     ],
+     "doorH": 3.6,
+     "culture": "dalab",
+     "venue": "magistrate_court"
+    }
+   }
+  },
+  "trade-samples": {
+   "id": "trade-samples",
+   "name": "Trade template samples",
+   "culture": "mixed",
+   "lineage": "native",
+   "pack": "trade-samples",
+   "native": true,
+   "defaultDoorH": 1.6,
+   "access": "ground",
+   "pieceCount": 4,
+   "tradeCount": 0,
+   "order": [
+    "vern_bakery",
+    "dalab_bakehouse",
+    "hl_rep_smithy",
+    "sy_felt_dye_tent"
+   ],
+   "trades": {},
+   "pieces": {
+    "vern_bakery": {
+     "name": "Iziz bakery",
+     "w": 10.0,
+     "d": 8.174,
+     "h": 6.104,
+     "variants": 1,
+     "family": "bakery",
+     "wealth": 0.5,
+     "types": [
+      "bakery"
+     ],
+     "doorH": 2.4,
+     "culture": "iziz-vernacular",
+     "venue": "workshop"
+    },
+    "dalab_bakehouse": {
+     "name": "Dalab bakehouse",
+     "w": 12.37,
+     "d": 12.395,
+     "h": 8.021,
+     "variants": 1,
+     "family": "bakery",
+     "wealth": 0.5,
+     "types": [
+      "bakery"
+     ],
+     "doorH": 3.6,
+     "culture": "dalab",
+     "venue": "workshop"
+    },
+    "hl_rep_smithy": {
+     "name": "Republican smithy",
+     "w": 9.9,
+     "d": 8.145,
+     "h": 8.21,
+     "variants": 1,
+     "family": "smithy",
+     "wealth": 0.5,
+     "types": [
+      "smithy"
+     ],
+     "doorH": 2.6,
+     "culture": "highlands-republican",
+     "venue": "workshop"
+    },
+    "sy_felt_dye_tent": {
+     "name": "Felt-maker's and dyer's tent",
+     "w": 7.22,
+     "d": 7.22,
+     "h": 3.594,
+     "variants": 1,
+     "family": "weaver_tent",
+     "wealth": 0.5,
+     "types": [
+      "weaver_tent"
+     ],
+     "doorH": 1.6,
+     "culture": "scyvoi",
+     "venue": "workshop"
+    }
+   }
+  }
+ },
+ "kitCount": 2,
+ "totalPieces": 10
+}
