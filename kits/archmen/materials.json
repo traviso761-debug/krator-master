@@ -1,0 +1,151 @@
+{
+ "build": "archmen",
+ "note": "Archmen Godot material adapter (zero-copy srcTex, no tex/ of its own). Maps the kit's SV_LIB families (thatch, palm, pandan, laterite, lime, basalt, shell...) onto committed packs: lizardmen, islanders, catalog, voth catalog (laterite), coyote (lime), talovolci (daub).",
+ "size": 512,
+ "families": {
+  "thatch": {
+   "srcTex": "kits/lizardmen/tex:thatch",
+   "scale": [
+    1.6,
+    1.6
+   ],
+   "lib": "reed.layers"
+  },
+  "palm": {
+   "srcTex": "kits/islanders/tex:palm",
+   "scale": [
+    1.6,
+    1.6
+   ],
+   "lib": "leaf.palm.thatch"
+  },
+  "pandan": {
+   "srcTex": "kits/lizardmen/tex:mat",
+   "scale": [
+    1.2,
+    1.2
+   ],
+   "lib": "fibre.reedmat"
+  },
+  "mat": {
+   "srcTex": "kits/lizardmen/tex:mat",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "lib": "fibre.reedmat"
+  },
+  "matS": {
+   "srcTex": "kits/lizardmen/tex:mat",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "lib": "fibre.reedmat"
+  },
+  "wood": {
+   "srcTex": "kits/lizardmen/tex:wood",
+   "scale": [
+    1.4,
+    1.4
+   ],
+   "lib": "wood.gnarled"
+  },
+  "post": {
+   "srcTex": "kits/tungang/tex:pole",
+   "scale": [
+    1.2,
+    1.2
+   ],
+   "lib": "bark.spruce"
+  },
+  "bark": {
+   "srcTex": "kits/catalog/tex:bark",
+   "scale": [
+    1.4,
+    1.4
+   ],
+   "lib": "bark.bark_brown_01"
+  },
+  "daub": {
+   "srcTex": "kits/talovolci/tex:daub",
+   "scale": [
+    1.8,
+    1.8
+   ],
+   "lib": "plaster.patterned_clay_plaster"
+  },
+  "laterite": {
+   "srcTex": "settlements/voth/catalog/tex:vcLaterite",
+   "scale": [
+    1.6,
+    1.6
+   ],
+   "lib": "rock.laterite"
+  },
+  "lmud": {
+   "srcTex": "kits/dust-devils/tex:mud",
+   "scale": [
+    2.0,
+    2.0
+   ],
+   "lib": "earth.adobe"
+  },
+  "lime": {
+   "srcTex": "kits/coyote/tex:lime",
+   "scale": [
+    1.8,
+    1.8
+   ],
+   "lib": "plaster"
+  },
+  "rubble": {
+   "srcTex": "kits/metropolis/tex:rubble",
+   "scale": [
+    2.2,
+    2.2
+   ],
+   "lib": "ground.rubble.demolition"
+  },
+  "basalt": {
+   "srcTex": "kits/lizardmen/tex:basalt",
+   "scale": [
+    2.0,
+    2.0
+   ],
+   "lib": "rock.basalt.flowbanded"
+  },
+  "shell": {
+   "srcTex": "kits/catalog/tex:shell",
+   "scale": [
+    0.4,
+    0.4
+   ],
+   "lib": "shell.conch"
+  },
+  "clay": {
+   "srcTex": "kits/catalog/tex:clay",
+   "scale": [
+    0.8,
+    0.8
+   ],
+   "lib": "ceramic.terracotta"
+  },
+  "rope": {
+   "srcTex": "kits/lizardmen/tex:rope",
+   "scale": [
+    0.3,
+    0.3
+   ],
+   "lib": "fibre.rope"
+  },
+  "earth": {
+   "srcTex": "kits/lizardmen/tex:earth",
+   "scale": [
+    2.4,
+    2.4
+   ],
+   "lib": "earth.banco.eroded"
+  }
+ }
+}

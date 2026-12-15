@@ -1,7 +1,8 @@
 # Salt-Thirsters kit: known issues
 
-- [ ] Vertex colours only: no `materials.json` or `tex/` yet (silt mud, sacking, Ancient concrete, kershef, canvas, cart planks are in the
-      Iziz desert and Vernacular packs; PLAN.md section 8). Pull the sets with `git lfs pull --include` and pack.
+- [ ] The web page is vertex colours only: no `tex/` yet (silt mud, sacking, Ancient concrete, kershef, canvas, cart planks are in the
+      Iziz desert and Vernacular packs; PLAN.md section 8). Pull the sets with `git lfs pull --include` and pack. Godot is textured
+      already: `materials.json` maps every family zero-copy (`srcTex`) onto the sibling bands', caravan, coyote and desert packs (2026-12-14).
 - [ ] The HQ is not composed on the sheet: the culvert is drawn as its shell and the chamber pieces apart. A host lays the bays
       (`sth-culvert-*`, frame bay) along the quarters and each chamber piece with `o.inShell` at its chamber (`KCAMP.saltThirsters.hq`'s
       slots and `STHFIX.CULVERT`); no page does it yet, nor the HQ on its scarp ground.

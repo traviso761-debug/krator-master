@@ -79,7 +79,7 @@
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/walk/20-core-walk.js": "66c2a5dfacc6e4ffc2cdc03dfa7d0f82ea991c312d5725d299e4e281fe148e03",
     "core/walk/box/24-core-walk-box.js": "88b4370c232270dd428cf1ddbcd7fd5771a947cfd196e6c8a27e63d39f0c17bc",
-    "kits/archmen/KNOWN_ISSUES.md": "8ec23cc833357005013fbbdad1dac51df48d63b3198548a9e7cdfe0b1aaeea09",
+    "kits/archmen/KNOWN_ISSUES.md": "3eea45c32c878d70227e2b850c3952845e34c5705726724b574c38022083abd6",
     "kits/archmen/PORT.md": "fd8b8e0393afa25872490e6b9c7c37678388275f24f23f48db8a2a778030145e",
     "kits/archmen/build.py": "4eda8eee8691b6717a275748e747a293884dc403350a9ab592f278965ba338db",
     "kits/archmen/src/00-head.html": "669e0ce1b5ad0ec015fafe676d14d65d2aa8074dbc81d4192a0177e73719bc32",
