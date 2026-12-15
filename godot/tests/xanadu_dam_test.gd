@@ -39,6 +39,25 @@ func ok(name: String, good: bool, detail: String = "") -> void:
 	print(("PASS  " if good else "FAIL  "), name, ("  (" + detail + ")") if detail != "" else "")
 
 
+## q (the dam's frame) inside one of Theodiga's landform records' outlines, or within `grow` of one
+func _in_landforms(region: RefCounted, q: Vector2, grow: float) -> bool:
+	var T: Dictionary = region.get("terrace")
+	if T.is_empty():
+		return false
+	for R: Dictionary in (T["benches"] as Array) + (T["lays"] as Array):
+		if float(region.call("_poly_sd", R["poly"], q)) <= grow:
+			return true
+	return false
+
+
+## q (the dam's frame) 5 m or more inside Theodiga's shelf
+func _in_landforms_shelf(region: RefCounted, q: Vector2) -> bool:
+	for B: Dictionary in ((region.get("terrace") as Dictionary).get("benches", []) as Array):
+		if str(B["id"]) == "lf_theodiga_shelf" and float(region.call("_poly_sd", B["poly"], q)) <= -5.0:
+			return true
+	return false
+
+
 func _initialize() -> void:
 	scene = (load("res://xanadu_open.tscn") as PackedScene).instantiate() as Node3D
 	root.add_child(scene)
@@ -114,8 +133,9 @@ func _process(_dt: float) -> bool:
 	for wi3 in range(int(XaRegion.DAM_D0), int(XaRegion.DAM_D1) + 1, 17):
 		for sg: float in [-1.0, 1.0]:
 			for ui3 in range(250, 386, 15):
-				# (the crest terrace is cut there on purpose, on the east: A+; its own checks are below)
-				if sg > 0.0 and float(wi3) > XaRegion.TH_TERRACE_W0 - XaRegion.TH_TERRACE_EASE and float(wi3) < XaRegion.TH_TERRACE_W1 + XaRegion.TH_TERRACE_EASE:
+				# (Theodiga's shelf and its slope are cut there on purpose, on the east, and eased out past their outlines: edit
+				# 5.1e54's records; their own checks are tests/xanadu_theodiga_shelf_test.gd)
+				if sg > 0.0 and _in_landforms(region, Vector2(ui3, float(wi3)), XaRegion.TH_LF_EASE):
 					continue
 				var p3 := c + n * (sg * ui3) + d * float(wi3)
 				var g3 := float(region.call("height_at", p3.x, p3.y))
@@ -448,82 +468,78 @@ func _process(_dt: float) -> bool:
 						lv_under_neg += 1
 		ok("the levels' floors stand over the cut ground (inside the floor's edge)", n_s > 200 and lv_under == 0, "%d of %d under" % [lv_under, n_s])
 		ok("  negative: dropped 290 m (past the foot) they are under it", lv_under_neg > n_s / 4, "%d of %d" % [lv_under_neg, n_s])
-	# ---------------------------------------------------------------- the crest terrace (xa_region_ground.gd set_theodiga_terrace)
-	# A+: a floor at the crest's level beside the dam's east end, cut into the abutment and eased out at no more than 3 m/m
+	# ---------------------------------------------------------------- Theodiga's shelf (xa_region_ground.gd set_theodiga_terrace)
+	# edit 5.1e54's records (settlements/theodiga/world/landforms.json) replace the A+ crest terrace's box: the shelf on the canyon's
+	# rim strip downstream of the dam's east end, at +28 over the crest (the owner, 2026-12-14, option b: 'shrink the shelf'; it was
+	# a 0.24 km2 bench at the crest's level). Here only that it is set from the dam's crest and its floor holds it; its level, slope,
+	# ease and the quay are checked in tests/xanadu_theodiga_shelf_test.gd
 	var TR: Dictionary = region.get("terrace")
 	var crest_y := float(D["b"]) + XaDam.PAGE_CREST * XaRegion.DAM_S
-	ok("the crest terrace is set at the crest's level (the foot + the page's crest x DAM_S)", not TR.is_empty() and absf(float(TR.get("y", 0.0)) - crest_y) < 0.01,
+	ok("the shelf's records are set at the crest's level (the foot + the page's crest x DAM_S)", not TR.is_empty() and absf(float(TR.get("y", 0.0)) - crest_y) < 0.01,
 		"y %.2f, crest %.2f" % [float(TR.get("y", 0.0)), crest_y])
 	var tf_off := 0.0
 	var tf_n := 0
 	var tf_raw_over := 0
-	var t_steep := -INF
-	var t_where := ""
-	for iu in range(0, 9):
-		for iw in range(0, 7):
-			var uu := lerpf(XaRegion.TH_TERRACE_U0 + 20.0, XaRegion.TH_TERRACE_U1, iu / 8.0)
-			var ww := lerpf(XaRegion.TH_TERRACE_W0, XaRegion.TH_TERRACE_W1, iw / 6.0)
-			var pt: Vector2 = (D["c"] as Vector2) + (D["n"] as Vector2) * uu + (D["d"] as Vector2) * ww
-			tf_off = maxf(tf_off, absf(float(region.call("height_at", pt.x, pt.y)) - crest_y))
+	var shelf_at: Array = []
+	var shelf_bb := Rect2()
+	for B: Dictionary in (TR.get("benches", []) as Array):
+		if str(B["id"]) == "lf_theodiga_shelf":
+			shelf_bb = B["bb"]
+	for iu in range(0, 17):
+		for iw in range(0, 25):
+			var q := shelf_bb.position + shelf_bb.size * Vector2(iu / 16.0, iw / 24.0)
+			var pt: Vector2 = (D["c"] as Vector2) + (D["n"] as Vector2) * q.x + (D["d"] as Vector2) * q.y
+			var at: Array = region.call("theodiga_landform_at", pt.x, pt.y)
+			# (5 m inside its outline: its edge eases into the ground round it)
+			if str(at[0]) != "lf_theodiga_shelf" or not _in_landforms_shelf(region, q):
+				continue
+			shelf_at.append([pt, float(at[1])])
+			tf_off = maxf(tf_off, absf(float(region.call("height_at", pt.x, pt.y)) - float(at[1])))
 			tf_n += 1
-	# the eased band round it (its far side and its two ends along the gorge): the steepest 8 m step
-	for k in range(0, 120):
-		var side := k % 3
-		var f := float(k / 3) / 39.0
-		var u2: float
-		var w2: float
-		var du2 := Vector2.ZERO
-		if side == 0:
-			u2 = XaRegion.TH_TERRACE_U1
-			w2 = lerpf(XaRegion.TH_TERRACE_W0, XaRegion.TH_TERRACE_W1, f)
-			du2 = Vector2(1, 0)
-		elif side == 1:
-			u2 = lerpf(XaRegion.TH_TERRACE_U0 + 20.0, XaRegion.TH_TERRACE_U1, f)
-			w2 = XaRegion.TH_TERRACE_W1
-			du2 = Vector2(0, 1)
-		else:
-			u2 = lerpf(XaRegion.TH_TERRACE_U0 + 20.0, XaRegion.TH_TERRACE_U1, f)
-			w2 = XaRegion.TH_TERRACE_W0
-			du2 = Vector2(0, -1)
-		for st in range(0, int(XaRegion.TH_TERRACE_EASE / 8.0) + 2):
-			var a2: Vector2 = (D["c"] as Vector2) + (D["n"] as Vector2) * (u2 + du2.x * st * 8.0) + (D["d"] as Vector2) * (w2 + du2.y * st * 8.0)
-			var b2: Vector2 = (D["c"] as Vector2) + (D["n"] as Vector2) * (u2 + du2.x * (st + 1) * 8.0) + (D["d"] as Vector2) * (w2 + du2.y * (st + 1) * 8.0)
-			var ha := float(region.call("height_at", a2.x, a2.y))
-			var hb := float(region.call("height_at", b2.x, b2.y))
-			# only where the cut changed the ground (the drawn walls past it keep their own slope: the ease is what is checked)
-			var trk: Dictionary = region.get("terrace")
-			region.set("terrace", {})
-			var ra := float(region.call("height_at", a2.x, a2.y))
-			var rb := float(region.call("height_at", b2.x, b2.y))
-			region.set("terrace", trk)
-			# the step the cut made, over 3 m/m and steeper than the drawn ground's own there (+0.5): the 1:20 abutment's
-			# slopes run over 3 m/m where the ease meets them, and the cut is not asked to be gentler than the hill it leaves
-			if (absf(ra - ha) > 0.5 or absf(rb - hb) > 0.5) and ha >= crest_y - 1.0:
-				var t_over := absf(hb - ha) / 8.0 - maxf(3.0, absf(rb - ra) / 8.0 + 0.5)
-				if t_over > t_steep:
-					t_steep = t_over
-					t_where = "side %d, u %.0f w %.0f, %.1f m out, cut %.1f m: %.2f m/m, the drawn %.2f" % [side, u2 + du2.x * st * 8.0, w2 + du2.y * st * 8.0, st * 8.0, ra - ha, absf(hb - ha) / 8.0, absf(rb - ra) / 8.0]
-	# the raw ground there (the dam's cut and the rest, the terrace off): over the floor, or the cut did nothing
 	var keep_tr: Dictionary = TR
 	region.set("terrace", {})
-	# the negative for the ease: cut sheer (no ease), the step from the floor's far edge to the drawn ground 8 m on
-	var sheer := 0.0
-	for iw in range(0, 7):
-		var ww := lerpf(XaRegion.TH_TERRACE_W0, XaRegion.TH_TERRACE_W1, iw / 6.0)
-		var pe: Vector2 = (D["c"] as Vector2) + (D["n"] as Vector2) * (XaRegion.TH_TERRACE_U1 + 8.0) + (D["d"] as Vector2) * ww
-		sheer = maxf(sheer, (float(region.call("height_at", pe.x, pe.y)) - crest_y) / 8.0 - 3.0)
-	for iu in range(0, 9):
-		var uu := lerpf(XaRegion.TH_TERRACE_U0 + 20.0, XaRegion.TH_TERRACE_U1, iu / 8.0)
-		var pt: Vector2 = (D["c"] as Vector2) + (D["n"] as Vector2) * uu + (D["d"] as Vector2) * 30.0
-		if float(region.call("height_at", pt.x, pt.y)) > crest_y + 3.0:
+	for P: Array in shelf_at:
+		var pt: Vector2 = P[0]
+		if absf(float(region.call("height_at", pt.x, pt.y)) - float(P[1])) > 0.5:
 			tf_raw_over += 1
 	region.set("terrace", keep_tr)
-	ok("the terrace's floor is level at the crest (within 0.5 m over u %.0f..%.0f, w %.0f..%.0f)" % [XaRegion.TH_TERRACE_U0 + 20.0, XaRegion.TH_TERRACE_U1, XaRegion.TH_TERRACE_W0, XaRegion.TH_TERRACE_W1],
-		tf_n == 63 and tf_off < 0.5, "worst %.2f m" % tf_off)
-	ok("  negative: without the cut the abutment stands over it", tf_raw_over >= 5, "%d of 9" % tf_raw_over)
-	ok("the terrace's cut eases out at no more than 3 m/m, or the drawn ground's own slope there + 0.5 (where it changed the ground)", t_steep <= 0.0,
-		"worst %.2f m/m over its limit at %s" % [t_steep, t_where])
-	ok("  negative: cut sheer at its far edge it would stand over the limit", sheer > 0.0, "%.1f m/m over 3" % sheer)
+	ok("the shelf's floor holds its level (within 0.5 m at its points 5 m inside its outline)", tf_n >= 40 and tf_off < 0.5,
+		"%d points, worst %.2f m" % [tf_n, tf_off])
+	ok("  negative: without the records the rim misses the level", tf_raw_over >= tf_n / 4, "%d of %d" % [tf_raw_over, tf_n])
+	# ---------------------------------------------------------------- the distance gate (xa_dam.gd gate; the stations' xa_site_gate.gd)
+	# the levels and the town shown within 2.4 km of their boxes, hidden past 2.7 km, the gap holding the last state; the ruin never
+	var XD := load("res://xanadu/xa_dam.gd") as GDScript
+	var SG := load("res://xanadu/xa_site_gate.gd") as GDScript
+	var lv := anchor.get_node_or_null("TheodigaLevels") as Node3D
+	var tf := anchor.get_node_or_null("TheodigaTownFrame") as Node3D
+	if lv != null and tf != null:
+		var tb: Vector4 = tf.get_meta("gate_box", Vector4.ZERO)
+		var lb: Vector4 = lv.get_meta("gate_box", Vector4.ZERO)
+		ok("the levels and the town are registered with their boxes (the town's from its lots)", lv.has_meta("gate_box") and tf.has_meta("gate_box")
+			and tb.z - tb.x > 500.0 and tb.w - tb.y > 500.0 and lb.z - lb.x > 500.0, "town %s, levels %s" % [tb, lb])
+		var at := func(d_m: float) -> Vector3:   # a point d_m beyond the far one of the two boxes, upstream (dam frame -w) in global space
+			return lv.global_transform * Vector3(tb.x, 300.0, minf(lb.y, tb.y) - d_m)   # at the town's west edge (u): both boxes within the radii together
+		var near: Vector3 = lv.global_transform * Vector3(0.0, 300.0, 0.0)
+		var r0: Array = XD.gate(anchor, near)
+		ok("at the dam both are shown", lv.visible and tf.visible and int(r0[0]) == 2, str(r0))
+		var r1: Array = XD.gate(anchor, at.call(SG.HIDE + 300.0))
+		ok("past 2.7 km of both boxes both are hidden, and the ruin is not", not lv.visible and not tf.visible and W.visible and W.is_visible_in_tree() and int(r1[1]) == 2, str(r1))
+		XD.gate(anchor, at.call(0.5 * (SG.SHOW + SG.HIDE)))
+		ok("  in the gap they stay hidden (no flicker on the line)", not lv.visible and not tf.visible)
+		XD.gate(anchor, at.call(SG.SHOW - 100.0))
+		ok("within 2.4 km they are shown again", lv.visible and tf.visible)
+		XD.gate(anchor, at.call(0.5 * (SG.SHOW + SG.HIDE)))
+		ok("  and in the gap they stay shown", lv.visible and tf.visible)
+		# the negative: a gate without the boxes leaves them drawn from everywhere (the 12-11 perf hunt's 4,000 nodes)
+		var keep_lb = lv.get_meta("gate_box")
+		lv.remove_meta("gate_box")
+		XD.gate(anchor, at.call(SG.HIDE + 300.0))
+		ok("  negative: the levels unregistered are drawn from 3 km", lv.visible and not tf.visible)
+		lv.set_meta("gate_box", keep_lb)
+		XD.gate(anchor, near)
+		ok("  and back at the dam both are shown", lv.visible and tf.visible)
+	else:
+		ok("the levels and the town's frame are placed", false)
 	# ---------------------------------------------------------------- the town on the east bench (xanadu/xa_theodiga_mount.gd)
 	# mounted from the town table (s4zvgepuru's mount_r) on a worker: not built while the camera is past mount_r, built whole when
 	# it comes within; its ground (town-ground.bin, the bake every lot was seated on) is the drawn ground under it

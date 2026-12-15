@@ -83,6 +83,13 @@ uniform sampler2D opal_mask : filter_linear, repeat_disable;
 uniform vec4 opal_box = vec4(0.0, 0.0, 1.0, 1.0);
 uniform float opal_band = 150.0;
 uniform vec2 opal_fire = vec2(13800.0, 12800.0);
+// THE TWINS' RANGE (xanadu/xa_twins.gd offset_texture): the relief's height on a grid over twr_box (scene, un-rebased: compared
+// with v_w + noise_off), twr_n its nodes; its faces banded basalt. Off unless twr_on
+uniform float twr_on = 0.0;
+uniform sampler2D twr_tex : filter_linear, repeat_disable;
+uniform vec4 twr_box = vec4(0.0, 0.0, 1.0, 1.0);
+uniform vec2 twr_n = vec2(2.0, 2.0);
+uniform float twr_band = 7.6;   // the flows' banding, 34 m on the station / sqrt(20) on the drawn world
 uniform float opal_scale = 3.0;   // the bedding's scale against the station's (the drawn world's walls are ~3x its)
 // the desert's variety (Esper's pavement, drifts and rust patches: 1); a site whose ground is not a desert turns it down
 uniform float desert_variety = 1.0;
@@ -317,6 +324,7 @@ vec2 forest_tilt = vec2(0.0);
 	float relief_dbg = 0.0;
 	vec2 sward_t = vec2(0.0);    // the far sward's tussocks and bushes tilting the normal (world xz)   // the far canopy's crowns and groves tilting the normal (world xz), scaled by forest_k at the end
 	vec3 forest_dbg = vec3(0.0);   // debug_mode 10: the far forest's share, under the line, the fade
+	float twr_k = 0.0;             // the Twins' relief's share (twr_*)
 	if (climate_on > 0.5) {
 		float rain = site_rain;
 		float temp = site_temp - lapse * (v_w.y - site_h);
@@ -429,6 +437,29 @@ vec2 forest_tilt = vec2(0.0);
 				rockc = mix(rockc, oc, ow * face);
 			}
 		}
+		if (twr_on > 0.5 && (perf_off & 16) == 0) {
+			// THE TWINS' RANGE (xanadu/xa_twins.gd: catch_bowl_relief.gd carried through the world map): where the relief stands,
+			// its faces bare black basalt banded where the flows stack (catch_bowl_ground.gdshader's range faces), its gentler
+			// ground dark scoria and ash
+			vec2 tq = vec2(v_w.x + noise_off.x, v_w.z + noise_off.y);
+			vec2 tuv = (tq - twr_box.xy) / (twr_box.zw - twr_box.xy);
+			if (tuv.x > 0.0 && tuv.x < 1.0 && tuv.y > 0.0 && tuv.y < 1.0) {
+				float tr = texture(twr_tex, tuv * (twr_n - 1.0) / twr_n + 0.5 / twr_n).r;
+				twr_k = smoothstep(1.5, 18.0, tr);
+				if (twr_k > 0.002) {
+					// the flows' bands, their phase broken at 2 km and at 60 m and their weight varied at 25 m, so a face shows
+					// stacked lobes, not contour lines (the first GPU shots, 2026-12-15: a 2 km phase alone drew every 100 m hill
+					// in even stripes)
+					float tm = vn(tq * 0.0021 + vec2(5.0, 29.0)) * 0.8 + vn(tq * 0.017 + vec2(3.0, 11.0)) * 0.9;
+					float flow_band = smoothstep(0.25, 0.75, fract(v_w.y / twr_band + tm));
+					float band_w = smoothstep(0.35, 0.8, vn(tq * 0.04 + vec2(17.0, 6.0)));
+					vec3 c_basalt = vec3(0.052, 0.050, 0.050);
+					vec3 c_scree = vec3(0.12, 0.105, 0.092);
+					vec3 tw_rock = mix(c_scree, c_basalt * mix(1.0, mix(0.84, 1.07, flow_band), band_w), smoothstep(0.15, 0.6, max(rocky, steep)));
+					rockc = mix(rockc, tw_rock * clamp(rgrain, 0.6, 1.4), twr_k);
+				}
+			}
+		}
 		float cover = smoothstep(-4.0, 5.0, temp) * smoothstep(250.0, 700.0, rain);
 		float bare = 1.0 - cover;
 		// THE PUNA: the tussocks' gold and straw in patches (a 125 m and a 20 m field), the dark soil and rubble between the
@@ -444,6 +475,7 @@ vec2 forest_tilt = vec2(0.0);
 		float grass = cover * (1.0 - rocky) * (1.0 - steep * 0.6);
 		alb = mix(alb, puna * grain, grass * 0.88);
 		alb = mix(alb, rockc, clamp(max(rocky, steep * 0.85) + bare * 0.55 * (1.0 - wet), 0.0, 1.0));
+		alb = mix(alb, rockc, twr_k * 0.55 * (1.0 - grass));   // the range's ash and scoria between its tussocks
 		float green = smoothstep(green_rain.x, green_rain.y, rain) * smoothstep(1.0, 9.0, temp) * (1.0 - rocky);
 		vec3 gm = vec3(0.055, 0.12, 0.032);
 		float mlit = 1.0;

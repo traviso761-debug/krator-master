@@ -2151,7 +2151,9 @@ const BARK_PBR := {
 
 const CARD_LIB := {
 	"lotus": ["lotus.albedo.webp", Rect2(0.021, 0.361, 0.314, 0.273), true, 0.0],
-	"bloom": ["bloom.albedo.webp", Rect2(0.037, 0.305, 0.440, 0.340), true, 0.0],
+	# the whole flower with a clear margin (2026-12-14: the old cell, 0.037, 0.305, 0.440, 0.340, cut its right and lower edges
+	# straight and was 77% opaque white, so the owner saw square cards in the meadow, 2.webp)
+	"bloom": ["bloom.albedo.webp", Rect2(0.016, 0.282, 0.505, 0.398), true, 0.0],
 	"orchid": ["orchid.albedo.webp", Rect2(0.352, 0.316, 0.296, 0.332), true, 0.0],
 	"star": ["star.albedo.webp", Rect2(0.342, 0.318, 0.314, 0.365), true, 0.0],
 	"anemone": ["anemone.albedo.webp", Rect2(0.340, 0.025, 0.320, 0.308), true, 0.0],

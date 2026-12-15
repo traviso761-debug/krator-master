@@ -13,6 +13,7 @@ const XaRegion := preload("res://krator/xa_region_ground.gd")
 ## storeys in the 0.7 dam: the owner). The stand-in (godot/data/theodiga-dam, the plain ruin page) is retired.
 const XaTheodiga := preload("res://xanadu/xa_theodiga.gd")
 const XaTheodigaMount := preload("res://xanadu/xa_theodiga_mount.gd")
+const SiteGate := preload("res://xanadu/xa_site_gate.gd")
 const PATH := "res://data/theodiga/dam/world.json"
 ## the axis on the sphere (scale-model edit 52's: px 912.54, 1540.54, drawn), Lake Theodiga's level (the dam's sill at it: the
 ## foot follows), and the page's lake this far
@@ -132,6 +133,7 @@ static func place(region: RefCounted, parent: Node3D) -> Node3D:
 		A.build(holder)
 		W.set_meta("dam_rooms", A.stats)
 		W.set_meta("dam_levels", holder)
+		SiteGate.register(holder, levels_box())
 	# the town on the east bench (settlements/theodiga/world/lay_town.js), mounted from the town table on a worker by
 	# update_town (xanadu_open's _process): in the dam frame, beside the levels. --no-dam-town
 	if not OS.get_cmdline_user_args().has("--no-dam-town"):
@@ -143,6 +145,7 @@ static func place(region: RefCounted, parent: Node3D) -> Node3D:
 		var M := XaTheodigaMount.new()
 		if M.setup(th):
 			W.set_meta("town_mount", M)
+			SiteGate.register(th, M.box)
 	if not OS.get_cmdline_user_args().has("--dam-page-rock"):
 		W.set_meta("dam_rock_removed", strip_rock(W))
 	if not OS.get_cmdline_user_args().has("--dam-page-water"):
@@ -174,6 +177,39 @@ static func rock_map(J: Dictionary) -> String:
 		if t_v is Dictionary and str((t_v as Dictionary).get("png", "")).sha1_text().begins_with(ROCK_PNG_SHA1):
 			return str((t_v as Dictionary)["id"])
 	return ROCK_MAP
+
+
+## THE DISTANCE GATE (the coordinator, 2026-12-11; xs01's perf hunt 67bbf9197): the clergy's levels (about 4,000 nodes) and the
+## town were drawn from everywhere in the open world. Like the stations (xa_site_gate.gd), each is shown within SiteGate.SHOW
+## (2.4 km) of its box's edge and hidden past SiteGate.HIDE (2.7 km), the gap holding the last state. The ruin (TheodigaDam: its
+## silhouette, its concrete and water) is not gated: it reads from across the lake. The town's mount stays on its own radii
+## (it is built at 9 km, under the haze, and shown when the gate opens). xanadu_open's gate_sites calls this.
+const GATED := ["TheodigaLevels", "TheodigaTownFrame"]
+
+
+## the levels' box in the dam frame: the page's canyon (they stand inside the dam and its abutments)
+static func levels_box() -> Vector4:
+	return Vector4(-XaRegion.DAM_UO, XaRegion.DAM_W0, XaRegion.DAM_UO, XaRegion.DAM_W1)
+
+
+## the gate, the camera at cam_global: [shown, hidden, changed]
+static func gate(anchor: Node3D, cam_global: Vector3) -> Array:
+	var out := [0, 0, 0]
+	if anchor == null:
+		return out
+	var p := anchor.to_local(cam_global)
+	for nm: String in GATED:
+		var look := anchor.get_node_or_null(nm) as Node3D
+		if look == null or not look.has_meta("gate_box"):
+			continue
+		var was := bool(look.get_meta("gate_shown", true))
+		var now := SiteGate.shown_at(SiteGate.distance(look, p), was)
+		if now != was:
+			out[2] += 1
+			look.set_meta("gate_shown", now)
+			look.visible = now
+		out[0 if now else 1] += 1
+	return out
 
 
 ## each frame (xanadu_open._process): the town mounted on a worker within the table's mount_r, dropped past drop_r
