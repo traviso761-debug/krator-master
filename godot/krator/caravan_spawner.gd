@@ -1514,11 +1514,10 @@ static func _instantiate_named_entry(glb_path: String, node_name: String, conver
 		var dup_scene := pack.duplicate() as Node3D
 		if dup_scene == null:
 			return null
-		var target := dup_scene.find_child(node_name, false, false) as Node3D
+		# a top node, as written or as the glTF reader renamed it on a clash with its wrapper ("horse2": KratorGltfNames)
+		var target := KratorGltfNames.find_named(dup_scene, node_name, false) as Node3D
 		if target == null:
-			target = dup_scene.find_child(node_name.validate_node_name(), false, false) as Node3D
-		if target == null:
-			target = dup_scene.find_child(node_name, true, false) as Node3D
+			target = KratorGltfNames.find_named(dup_scene, node_name, true) as Node3D
 		if target == null:
 			dup_scene.free()
 			return null
@@ -1612,6 +1611,15 @@ static func apply_slot_visibility(root: Node3D, active_slots: Array) -> void:
 		var n3 := n as Node3D
 		if n3 != null and n3.name.begins_with("Slot_"):
 			n3.visible = wanted.has(n3.name)
+	# a slot written as a skin joint is a bone, not a node (andaru_dzagh_kulanewa's Slot_Tack_AshNomad, beast riders'
+	# Slot_Cage_CauldronWild): the tack weighted to it is shown or folded away by the bone's scale
+	for sk_n: Node in root.find_children("*", "Skeleton3D", true, false):
+		var sk := sk_n as Skeleton3D
+		for bi in sk.get_bone_count():
+			var bn := sk.get_bone_name(bi)
+			if bn.begins_with("Slot_"):
+				var on := wanted.has(bn)
+				sk.set_bone_pose_scale(bi, Vector3.ONE if on else Vector3.ONE * 0.0001)
 
 
 static var _fauna_clip_libs := {}
@@ -1682,7 +1690,9 @@ func spawn_fauna(species_key: String, active_slots: Array = []) -> Dictionary:
 		ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 		_add_fauna_clips(ap, str(fspec["node_name"]))
 
-	var hitch := root.find_child("HitchSocket", true, false) as Node3D
+	# HitchSocket is a skin joint in some rigs (beast_riders_mounts_rigged, voth_bay...): Godot makes it a bone, so a
+	# node lookup finds nothing and the hitch fell back to a guess; socket() gives a node on the bone
+	var hitch := KratorGltfNames.socket(root, "HitchSocket")
 	var idle_clip := str(fspec.get("idle_clip", "idle_graze"))
 	var move_clip := str(fspec.get("move_clip", "walk"))
 	if ap != null:
@@ -1801,7 +1811,7 @@ func spawn_hitched_rig(preset_or_spec: Variant) -> Dictionary:
 	# a harness may carry its own hitch (the war sledge's spreader ring), named by the preset
 	var bh_nm := str(cfg.get("beast_hitch", ""))
 	if bh_nm != "":
-		var bh := (beast["root"] as Node3D).find_child(bh_nm, true, false) as Node3D
+		var bh := KratorGltfNames.socket(beast["root"] as Node3D, bh_nm)   # a node, or the bone it was written as
 		if bh != null:
 			beast["hitch_socket"] = bh
 

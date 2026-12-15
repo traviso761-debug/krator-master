@@ -4473,7 +4473,14 @@ def main(argv=None):
             s = summary[kid]
             print('wrote %s/%s.glb: %d protos, %d tris, %d glTF meshes (%.1f KB)' % (
                 out_dir, kid, s['protos'], s['tris'], s['gltfMeshes'], s['bytes'] / 1024.0))
-        return 0
+        # read what was written back, and hold each piece's pivot and footprint to the manifest (ASSET-PACK-NOTES.md,
+        # ideas 1 and 3): both ratcheted, so a fault already recorded passes and a new one fails the export
+        import glb_readback
+        import check_pivots
+        bad = glb_readback.check([os.path.join(out_dir, kid + '.glb') for kid in ids])
+        if os.path.abspath(out_dir) == os.path.abspath(check_pivots.KITS_DIR) and not args.pieces and not only:
+            bad |= check_pivots.main(list(ids))
+        return 1 if bad else 0
 
     if args.bundle:
         js, srcs = bundle(args.bundle)

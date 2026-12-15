@@ -32,13 +32,21 @@ def write(name, findings):
         fh.write('\n')
 
 
-def main(name, findings, argv, detail=None, what='finding'):
+def main(name, findings, argv, detail=None, what='finding', scope=None):
+    """scope: optional key -> bool, for a lint that ran on part of what its baseline covers (one kit's GLB, say): keys
+    outside it are neither compared nor dropped by --write-baseline."""
     detail = detail or {}
     if '--write-baseline' in argv:
+        if scope is not None:
+            kept = {k: v for k, v in load(name).items() if not scope(k)}
+            kept.update(findings)
+            findings = kept
         write(name, findings)
         print('wrote tools/%s_baseline.json: %d keys, %d %ss' % (name, len(findings), sum(findings.values()), what))
         return 0
     base = load(name)
+    if scope is not None:
+        base = {k: v for k, v in base.items() if scope(k)}
     if '--list' in argv:
         for k in sorted(findings):
             print('%s%s  x%d' % ('' if k in base else 'NEW ', k, findings[k]))
