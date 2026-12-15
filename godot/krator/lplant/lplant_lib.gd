@@ -98,6 +98,10 @@ static func material(pr: Dictionary, centre: Vector3, radius: float, over: Dicti
 	# a leaf's own wind is small: a bush is 1.5 m, the page's tree twenty (0.08 lifts an outer card's tip ~5 cm at most)
 	m.set_shader_parameter("wind_power", float(pr.get("wind_power", 0.08)))
 	m.set_shader_parameter("random_scale_power", 0.16)
+	# a preset's own shader values (a pale blossom wants more front light than a green leaf)
+	var psh: Dictionary = pr.get("shader", {})
+	for k: String in psh.keys():
+		m.set_shader_parameter(k, psh[k])
 	for k: String in over.keys():
 		m.set_shader_parameter(k, over[k])
 	return m

@@ -13,6 +13,9 @@ const KLPlantField := preload("res://krator/lplant/lplant_field.gd")
 const TRI_MAX := [32000, 12000, 4000]
 const BUILD_MS_MAX := 2500.0
 const GRAFT_MS_MAX := 1500.0
+## a tree's: a hero seen near, its crown 15 m across
+const TREE_TRI_MAX := [80000, 30000, 10000]
+const TREE_MS_MAX := 4000.0
 
 var fails := 0
 var passes := 0
@@ -195,6 +198,25 @@ func _process(_dt: float) -> bool:
 	ok("  negative: a single unbranched stem has no taper to show", absf((flat[0] as PackedFloat32Array)[0] - (flat[0] as PackedFloat32Array)[1]) < 1e-6)
 	ok("the bush stands %.2f m, its crown %.2f m round (%.2f, %.2f, %.2f)" % [a["height"], a["radius"], a["centre"].x, a["centre"].y, a["centre"].z],
 		float(a["height"]) > 0.9 and float(a["height"]) < 3.0 and float(a["radius"]) > 0.3)
+
+	# THE HAZE BLOSSOM: a Xanadu tree grown whole by the method (an umbrella crown wider than it stands tall)
+	var hz := KLPlant.new(KLPresets.hazeblossom())
+	ok("the haze blossom's rules compile", hz.errors.is_empty(), str(hz.errors))
+	var hs := KLPlantLib.variant_seed(7, "hazeblossom", 0)
+	var h1 := hz.build(hs)
+	var h2 := KLPlant.new(KLPresets.hazeblossom()).build(hs)
+	ok("the haze blossom is the same built twice (%d modules, %d branches, %d cards, %.0f ms)" % [h1["modules"], h1["branches"], h1["leaves"], h1["ms"]],
+		mesh_hash(h1["meshes"][0]) == mesh_hash(h2["meshes"][0]))
+	var htr: Array = h1["tris"]
+	ok("the haze blossom within its triangle budget %s (budget %s), each LOD under the last" % [str(htr), str(TREE_TRI_MAX)],
+		int(htr[0]) <= int(TREE_TRI_MAX[0]) and int(htr[1]) <= int(TREE_TRI_MAX[1]) and int(htr[2]) <= int(TREE_TRI_MAX[2]) and int(htr[1]) < int(htr[0]) and int(htr[2]) < int(htr[1]))
+	ok("the haze blossom builds within %d ms (%.0f ms)" % [int(TREE_MS_MAX), h1["ms"]], float(h1["ms"]) <= TREE_MS_MAX)
+	var hab: AABB = (h1["meshes"][0] as ArrayMesh).get_aabb()
+	var span := maxf(hab.size.x, hab.size.z)
+	ok("the haze blossom stands %.1f m with a crown %.1f m across (the species: 8 to 14 m, an umbrella wider than tall)" % [hab.end.y, span],
+		hab.end.y >= 6.5 and hab.end.y <= 15.0 and span >= hab.end.y)
+	var h_root := (hz.radii(hz.interpret(hz.derive(hs)))[0] as PackedFloat32Array)
+	ok("  its trunk flares at the root (%.0f mm over %.0f mm a ring up)" % [h_root[0] * 1000.0, h_root[1] * 1000.0], h_root[0] > h_root[1] * 1.2)
 
 	# THE GRAFT: sprays on a host's wood, above its h_min, the same twice
 	var host := CylinderMesh.new()

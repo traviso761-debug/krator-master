@@ -186,6 +186,58 @@ func _prepare() -> void:
 		shots.append(["bush_near", Vector3(e2.x, _h(e2.x, e2.y) + 1.6, e2.y), best + Vector3(0.0, 0.75, 0.0)])
 		var e3 := spot - dir * 4.0
 		shots.append(["bush_field", Vector3(e3.x, _h(e3.x, e3.y) + 1.7, e3.y), Vector3(spot.x + dir.x * 30.0, _h(spot.x + dir.x * 30.0, spot.y + dir.y * 30.0) + 1.0, spot.y + dir.y * 30.0)])
+	if mode == "tree":
+		# the kit's haze blossom (left) beside KLPLANT's (right), in open ground 58 m ahead of the spot
+		var kbs: Dictionary = fl.get("by_species")
+		var kprotos: Dictionary = fl.get("protos")
+		var kpk := ""
+		for tier: String in ["hero", "mid"]:
+			var lst: Array = (kbs.get("hazeblossom", {}) as Dictionary).get(tier, [])
+			if kpk == "" and not lst.is_empty():
+				kpk = str(lst[0])
+		var lp: Dictionary = (preload("res://krator/lplant/lplant_lib.gd").variants("hazeblossom", 7, 2, 3) as Array)[0]
+		var lab: AABB = (lp["meshes"][0] as Mesh).get_aabb()
+		var tc := spot + dir * 62.0
+		var tside := Vector2(dir.y, -dir.x)
+		var tanchor: Node3D = scene.get("anchor")
+		var gap := 11.0
+		var kH := 10.0
+		for k in 2:
+			var q := tc + tside * gap * (-1.0 if k == 0 else 1.0)
+			var holder := Node3D.new()
+			holder.name = "TreePair%d" % k
+			holder.position = Vector3(q.x, _h(q.x, q.y) - 0.08, q.y)
+			tanchor.add_child(holder)
+			if k == 0:
+				if kpk == "" or not kprotos.has(kpk):
+					print("lplant shots: no kit haze blossom prototype")
+					continue
+				kH = float((kprotos[kpk] as Dictionary).get("H", 10.0))
+				for pt_v: Variant in ((kprotos[kpk] as Dictionary).get("parts", []) as Array):
+					var pt: Dictionary = pt_v
+					var mi := MeshInstance3D.new()
+					mi.mesh = pt["mesh"]
+					if pt.get("material") != null:
+						mi.material_override = pt["material"]
+					holder.add_child(mi)
+			else:
+				var mi2 := MeshInstance3D.new()
+				mi2.mesh = lp["meshes"][0]
+				mi2.material_override = lp["material"]
+				holder.add_child(mi2)
+		print("lplant shots: the kit's haze blossom %s (%.1f m) left; KLPLANT's right: %.1f m tall, %.1f m across, %s triangles, %d cards, built in %.0f ms" % [kpk, kH, lab.end.y, maxf(lab.size.x, lab.size.z), str(lp["tris"]), lp["leaves"], lp["ms"]])
+		var tH := maxf(kH, lab.end.y)
+		var te := tc - dir * (tH * 2.6)
+		shots.append(["tree_pair", Vector3(te.x, _h(te.x, te.y) + 1.7, te.y), Vector3(tc.x, _h(tc.x, tc.y) + tH * 0.45, tc.y)])
+		var qr := tc + tside * gap
+		var te2 := qr - dir * (lab.end.y * 1.3) - tside * 2.0
+		shots.append(["tree_lplant", Vector3(te2.x, _h(te2.x, te2.y) + 1.7, te2.y), Vector3(qr.x, _h(qr.x, qr.y) + lab.end.y * 0.5, qr.y)])
+		var ql := tc - tside * gap
+		var te3 := ql - dir * (kH * 1.3) + tside * 2.0
+		shots.append(["tree_kit", Vector3(te3.x, _h(te3.x, te3.y) + 1.7, te3.y), Vector3(ql.x, _h(ql.x, ql.y) + kH * 0.5, ql.y)])
+		var te4 := qr - dir * 2.5
+		shots.append(["tree_under", Vector3(te4.x, _h(te4.x, te4.y) + 1.6, te4.y), Vector3(qr.x + dir.x * 3.0, _h(qr.x, qr.y) + lab.end.y * 0.75, qr.y + dir.y * 3.0)])
+		return
 	if mode == "graft" or mode == "both":
 		var grafted := {}
 		var protos: Dictionary = fl.get("protos")

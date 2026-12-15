@@ -92,8 +92,71 @@ static func twigs() -> Dictionary:
 	}
 
 
+## THE HAZE BLOSSOM (Xanadu, biomes/xanadu/src/50-biome-xanadu-species.js #18, habit 'umbrella'): an ornamental tree of
+## 8 to 14 m whose crown spreads wider than it stands tall (crownR 6 to 9 m), five to eight boughs from a short trunk,
+## plum-brown bark, pale blossom (white, green-white, violet-white). A short flared trunk forks at about 2.6 m into its
+## boughs, each leaning 50 to 64 deg from upright; a bough forks two or three ways for three orders, then breaks into
+## twigs whose ends carry the blossom sprigs (card.blossom's six spreading cells; its last row is racemes, not used).
+static func hazeblossom() -> Dictionary:
+	var boughs := 6
+	var ax := "F(0.45) F(rr(0.9,1.1,1)) /(rr(0,360,2)) &(rr(2,6,3)) F(rr(1.0,1.2,4)) "
+	for i in range(boughs):
+		# each bough's own draws (k from 10 * i + 10): its turn round the trunk, its lean, its first length
+		ax += "[ /(%f + rr(-18,18,%d)) &(rr(50,64,%d)) B(rr(1.6,1.95,%d), 0) ] " % [360.0 * i / boughs, 10 * i + 11, 10 * i + 12, 10 * i + 13]
+	ax += "[ &(rr(14,26,90)) B(1.5, 1) ]"
+	var lf := "rr(0.75,1.05,20)"
+	return {
+		"name": "hazeblossom",
+		"axiom": ax,
+		"angle": 30.0,
+		"tropism": Vector3.UP,
+		"tropism_e": 0.035,
+		"r_tip": 0.006,
+		"pipe_e": 2.0,
+		"r_max": 0.48,
+		"flare": 1.5,
+		"max_gen": 9,
+		"max_modules": 30000,
+		"bark": "bark.cherry",
+		"bark_tile": 1.2,
+		"bark_tint": Color(0.86, 0.74, 0.76),
+		"leaf": "card.blossom",
+		"leaf_cells": 9,
+		"leaf_cell_list": [0, 1, 2, 3, 4, 5],
+		"leaf_aspect": 1.0,
+		"leaf_lift": 0.3,
+		"leaf_out": 0.55,
+		"leaf_fold": 0.1,
+		"leaf_sphere_n": 0.6,
+		"tint": Color(0.98, 0.96, 1.0),
+		"wind_power": 0.12,
+		# the page's leaf light is tuned for a green leaf lit from behind, and card.blossom is beige (its shown pixels ~0.44/0.35/0.24 linear):
+		# the tint lifts it to white (above 1 in sRGB on purpose), the exposure gives a front-lit blossom its light
+		"shader": {"leaf_tint": Color(1.45, 1.5, 1.58), "scattering_exposure": 2.8, "edge_scattering_minimum_power": 0.4, "scatter_tint": Vector3(1.1, 1.08, 1.15), "leaf_roughness": 0.65},
+		"rules": {
+			"B(l,o)": [
+				# three-way and two-way forks while the bough is young; the leader goes on a little shorter
+				{"if": "o < 3", "p": 0.55, "then": "F(l) [ +(rr(24,40,1)) &(rr(6,20,2)) B(l*0.72, o+1) ] /(rr(110,150,3)) F(l*0.8) [ -(rr(24,40,4)) &(rr(6,20,5)) B(l*0.7, o+1) ] ^(rr(2,10,6)) B(l*0.82, o+1)"},
+				{"if": "o < 3", "p": 0.45, "then": "F(l) /(rr(80,140,7)) [ +(rr(28,44,8)) B(l*0.76, o+1) ] [ -(rr(22,38,9)) ^(rr(0,8,10)) B(l*0.8, o+1) ]"},
+				{"if": "o >= 3", "then": "C(l*0.8, o)"},
+			],
+			"C(l,o)": [
+				{"if": "o < 6", "p": 0.6, "then": "F(l) [ &(rr(30,55,12)) L(%s) ] /(137.5) [ +(rr(25,45,13)) C(l*0.72, o+1) ] C(l*0.78, o+1)" % lf},
+				{"if": "o < 6", "p": 0.4, "then": "F(l) [ -(rr(25,45,14)) C(l*0.7, o+1) ] /(137.5) [ ^(rr(20,40,15)) L(%s) ] C(l*0.8, o+1)" % lf},
+				{"if": "o >= 6", "then": "F(l) L(%s)" % lf},
+			],
+		},
+		"end": {
+			"B(l,o)": "F(l*0.6) L(%s)" % lf,
+			"C(l,o)": "F(l*0.6) [ &(rr(35,55,30)) L(%s) ] L(%s)" % [lf, lf],
+		},
+	}
+
+
 static func by_name(n: String) -> Dictionary:
 	match n:
+		"hazeblossom":
+			return hazeblossom()
 		"bush":
 			return bush()
 		"twigs":

@@ -79,6 +79,24 @@ Leaves: `card.orchard.small` (pale, tintable sprigs; `tint` in the preset colour
 has no normal or translucency map for any leaf card, so the leaves light flat and their back light is the pale card
 itself: named as a gap in `core/materials/PROMPTS-NEEDED.md`, section 106 (`card.sprig.boxleaf` and its back-lit pass).
 
+## A whole tree: the haze blossom (a trial against the kit's)
+
+`KLPresets.hazeblossom()` grows Xanadu's haze blossom (`biomes/xanadu/src/50-biome-xanadu-species.js`, habit 'umbrella':
+8 to 14 m, crownR 6 to 9 m, five to eight boughs, plum-brown bark, pale blossom) whole by the method: a trunk flared at
+the root (`flare`, 1.5) forks at about 2.6 m into six boughs and a leader, each bough leaning 50 to 64 deg; boughs fork
+two or three ways for three orders, then break into twigs ending in `card.blossom` sprigs (`leaf_cell_list`: its six
+spreading cells; the last row is racemes). Bark `bark.cherry`, tinted plum. One variant: 10.2 m tall, 16.4 m across,
+10,429 modules, 1,854 branches, 1,830 cards, [23196, 12196, 7064] triangles, about 150 ms.
+
+The blossom needs the preset's own shader values (`"shader"`, applied by `KLPlantLib.material`): the page's leaf light is
+tuned for a green leaf lit from behind, and `card.blossom` is beige (its shown pixels about 0.44/0.35/0.24 linear), so
+at tint 1 the crown read olive-grey. `leaf_tint` (1.45, 1.5, 1.58: above 1 on purpose) and `scattering_exposure` 2.8
+bring it to a pale white-green. A truly white blossom card would need less of this (PROMPTS-NEEDED.md is the place).
+
+`lplant_shots.gd --mode=tree` (with `--drawn`) stands the kit's `tallhazeblossom` hero (left) beside it (right) 62 m
+ahead of the meadow spot and takes `tree_pair`, `tree_lplant`, `tree_kit` and `tree_under`. It is not placed in the
+biome: that waits on the owner's word on the shots.
+
 ## Grafting onto the current trees
 
 `lplant_graft.gd` draws points on a host prototype's wood (the bark shader's parts), weighted by area, by height (upper

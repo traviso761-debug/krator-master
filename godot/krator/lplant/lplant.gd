@@ -359,6 +359,9 @@ func radii(T: Dictionary) -> Array:
 		rr.resize(pts.size())
 		for j in range(pts.size()):
 			rr[j] = minf(r_max, r_tip * pow(at_n[j], 1.0 / e))
+		# the root flare: the trunk's first ring widened (a tree's buttress, 1.0 for a shrub's root crown)
+		if i == 0 and rr.size() > 0:
+			rr[0] = rr[0] * float(preset.get("flare", 1.0))
 		out.append(rr)
 	return out
 
@@ -524,6 +527,8 @@ func leaves(T: Dictionary, seed: int, lod: Dictionary, centre: Vector3, buf: Buf
 	var cells := int(preset.get("leaf_cells", 9))
 	var w_k := float(preset.get("leaf_aspect", 0.8))
 	var sph_k := float(preset.get("leaf_sphere_n", 0.5))
+	# the atlas cells a preset draws from (a sheet whose cells are not all its kind: card.blossom's last row is racemes)
+	var cell_list: Array = preset.get("leaf_cell_list", [])
 	for i in range(lv.size()):
 		if KRand.unit(KRand.hash_ints(seed, [77, i])) >= keep:
 			continue
@@ -549,6 +554,8 @@ func leaves(T: Dictionary, seed: int, lod: Dictionary, centre: Vector3, buf: Buf
 		var w := s * w_k
 		var base := p - D * s * 0.06
 		var cell := int(KRand.unit(KRand.hash_ints(seed, [80, i])) * float(cells)) % cells
+		if not cell_list.is_empty():
+			cell = int(cell_list[int(KRand.unit(KRand.hash_ints(seed, [80, i])) * float(cell_list.size())) % cell_list.size()])
 		var g := clampf(0.55 + 0.12 * float(int(f["o"])) + 0.2 * KRand.unit(KRand.hash_ints(seed, [81, i])), 0.0, 1.0)
 		var col := Color(0.0, g, float(cell) / 8.0, 1.0)
 		var i0 := buf.v.size()
