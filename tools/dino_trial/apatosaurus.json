@@ -1,0 +1,15 @@
+{
+ "name": "apatosaurus",
+ "fbx": "C:/Users/travi/dino-trial/pack/Dinosaur Animated Pack - Dec 2018/FBX/Apatosaurus.fbx",
+ "out_dir": "C:/Users/travi/dino-trial/out",
+ "length_m": 21.0,
+ "lod0_tris": 14000,
+ "res": 2048,
+ "crease_deg": 80,
+ "mats": {
+  "Brown": {"tex": "hide.pachyderm", "tile": 1.6, "rough": [0.8, 0.95], "tint": [0.5, 0.44, 0.36], "normal_strength": 1.4},
+  "LightBrown": {"tex": "skin.reptile.scutes", "tile": 1.0, "rough": [0.78, 0.9], "tint": [0.72, 0.64, 0.52], "normal_strength": 1.4},
+  "Black": {"tex": "skin.keratin.beak", "tile": 0.2, "rough": [0.35, 0.5], "tint": [0.17, 0.15, 0.13]},
+  "Material": {"tex": "skin.reptile.scutes", "tile": 1.0, "rough": [0.78, 0.9], "tint": [0.66, 0.58, 0.47], "normal_strength": 1.4}
+ }
+}

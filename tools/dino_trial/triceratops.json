@@ -1,0 +1,15 @@
+{
+ "name": "triceratops",
+ "fbx": "C:/Users/travi/dino-trial/pack/Dinosaur Animated Pack - Dec 2018/FBX/Triceratops.fbx",
+ "out_dir": "C:/Users/travi/dino-trial/out",
+ "length_m": 9.1,
+ "lod0_tris": 12000,
+ "res": 2048,
+ "crease_deg": 80,
+ "mats": {
+  "Purple": {"tex": "skin.reptile.plates", "tile": 1.2, "rough": [0.8, 0.95], "tint": [0.45, 0.44, 0.36], "normal_strength": 1.4},
+  "LightBrown": {"tex": "skin.reptile.scutes", "tile": 0.7, "rough": [0.78, 0.9], "tint": [0.74, 0.64, 0.5], "normal_strength": 1.6},
+  "Brown": {"tex": "skin.keratin.beak", "tile": 0.3, "rough": [0.4, 0.55], "tint": [0.36, 0.29, 0.21]}
+ }
+}
+
