@@ -24,7 +24,9 @@ func _init(p_ground: RefCounted, p_flora: Node = null, p_overland_trails: Dictio
 	grass_tint = Vector3(0.34, 0.56, 0.18)
 	flora = p_flora
 	_bin_streams()
+	_bin_sites()
 	if flora == null:
+		_bin_keeps()
 		return
 	trail_bins = p_overland_trails if not p_overland_trails.is_empty() else (flora.get("trail_bins") as Dictionary)
 	rebuild_town_cores()
@@ -55,10 +57,12 @@ func rebuild_town_cores() -> void:
 		if is_built:
 			# Keep exact pin monument / central plaza flagstone (r = 8 m) bare while green areas grow grass
 			_stamp_disk_pave(Vector2(tx, tz), 8.0)
+	_bin_keeps()
 
 
 func _stamp_pave(p: Vector2) -> void:
 	pave_bins[Vector2i(floori(p.x / PAVE_BIN), floori(p.y / PAVE_BIN))] = true
+	_keep_bins[Vector2i(floori(p.x / KEEP_BIN), floori(p.y / KEEP_BIN))] = true
 
 
 func _stamp_disk_pave(c: Vector2, rad: float) -> void:
@@ -150,7 +154,7 @@ func terrain_h(x: float, z: float) -> float:
 	var t: Variant = _ht.get(key)
 	_ht_mutex.unlock()
 	if t == null:
-		t = _fill_tile(key)
+		t = _tile_of(key)
 	var T: PackedFloat32Array = t
 	var li := ix - key.x * H_TILE
 	var lj := iz - key.y * H_TILE
@@ -165,15 +169,168 @@ func terrain_h(x: float, z: float) -> float:
 	return h00 + tz * (T[a + n] - h00) + tx * (h11 - T[a + n])
 
 
+## terrain_h where the lattice holds the point's tile, else the height field once (no tile filled): the sward's eye test on
+## the main thread
+func terrain_h_quick(x: float, z: float) -> float:
+	if exact_heights or monastery != null:
+		return super.terrain_h(x, z)
+	var key := Vector2i(floori(floorf(x / H_CELL) / H_TILE), floori(floorf(z / H_CELL) / H_TILE))
+	_ht_mutex.lock()
+	var has := _ht.has(key)
+	_ht_mutex.unlock()
+	if has:
+		return terrain_h(x, z)
+	return float(ground.call(&"height_at", x, z))
+
+
+## a lattice tile, filled if it is not kept: one thread fills a tile, another that asks for it meanwhile waits for it (the
+## sward's workers build neighbouring cells at once, and each filled the same tile: 1,089 height field calls a fill)
+var _filling := {}                   # Vector2i -> true: tiles a thread is filling (under _ht_mutex)
+
+
+func _tile_of(key: Vector2i) -> PackedFloat32Array:
+	while true:
+		_ht_mutex.lock()
+		var t: Variant = _ht.get(key)
+		var mine := t == null and not _filling.has(key)
+		if mine:
+			_filling[key] = true
+		_ht_mutex.unlock()
+		if t != null:
+			return t
+		if mine:
+			return _fill_tile(key)
+		OS.delay_usec(250)
+	return PackedFloat32Array()
+
+
+## THE SWARD'S CELLS READ IN BULK (krator/biome_testbed_grass.gd _build_cell_fast, 2026-12-14). A script function called
+## from a worker slows every script call on the main thread three to seven times over in this Godot (and the workers'
+## calls do not add up: five threads call little faster than one), so a cell asks the sampler once for each field over its
+## whole square instead of ten times a blade: the lattice's heights (height_patch), the wet and the ground's colour on a
+## coarse grid (grass_fields), and whether any water or keep-out can reach the square at all (grass_cell). Empty where the
+## exact heights are asked for (a test's negative, the monastery's ground): the cell is then built a blade at a time
+##
+## the lattice's heights at nodes (i0 + i, j0 + j), i, j < n, row by row
+func height_patch(i0: int, j0: int, n: int) -> PackedFloat32Array:
+	if exact_heights or monastery != null:
+		return PackedFloat32Array()
+	return _patch_of(self, H_TILE, i0, j0, n)
+
+
+func _patch_of(src: Object, TN: int, i0: int, j0: int, n: int) -> PackedFloat32Array:
+	var P := PackedFloat32Array()
+	P.resize(n * n)
+	var tn := TN + 1
+	var key := Vector2i(0x7FFFFFFF, 0)
+	var T := PackedFloat32Array()
+	for j in n:
+		var gj := j0 + j
+		var kj := floori(float(gj) / TN)
+		var lj := (gj - kj * TN) * tn
+		for i in n:
+			var gi := i0 + i
+			var ki := floori(float(gi) / TN)
+			if ki != key.x or kj != key.y:
+				key = Vector2i(ki, kj)
+				T = src.call(&"_tile_of", key)
+			P[j * n + i] = T[lj + gi - ki * TN]
+	return P
+
+
+## the wet (as shore_moisture) and the ground's colour (as ground_color_linear) at nodes (x0 + i g, z0 + j g), i, j < m:
+## [wet, r, g, b] a node, row by row
+func grass_fields(x0: float, z0: float, m: int, g: float) -> PackedFloat32Array:
+	var F := PackedFloat32Array()
+	F.resize(m * m * 4)
+	for j in m:
+		for i in m:
+			var x := x0 + float(i) * g
+			var z := z0 + float(j) * g
+			var wet := wet_smooth(x, z)
+			var c: Vector3 = _clim(x, z)
+			var green := Color(0.13, 0.23, 0.06)
+			if c.x >= 0.0:
+				green = green.lerp(Color(0.26, 0.26, 0.14), (1.0 - smoothstep(-1.0, 6.0, c.y)) * 0.7)
+			green = green.lerp(Color(0.07, 0.16, 0.04), smoothstep(0.3, 0.8, wet))
+			var k := (j * m + i) * 4
+			F[k] = wet
+			F[k + 1] = green.r
+			F[k + 2] = green.g
+			F[k + 3] = green.b
+	return F
+
+
+## true where nothing water_h reads can reach the square [x0, x1] x [z0, z1]: no site's box, no lake's box, no paving,
+## trail, town core or stream (KEEP_BIN bins) and not the dam's box. A square that is not clear asks water_h a blade
+const KEEP_BIN := 64.0
+var _keep_bins := {}                 # Vector2i -> true: the KEEP_BIN bins a keep-out or a stream reaches
+
+
+func grass_cell(x0: float, z0: float, x1: float, z1: float) -> bool:
+	if exact_heights or monastery != null:
+		return false
+	for j in range(floori(z0 / SITE_BIN), floori(z1 / SITE_BIN) + 1):
+		for i in range(floori(x0 / SITE_BIN), floori(x1 / SITE_BIN) + 1):
+			if _site_bins.has(Vector2i(i, j)):
+				return false
+	for j in range(floori(z0 / KEEP_BIN), floori(z1 / KEEP_BIN) + 1):
+		for i in range(floori(x0 / KEEP_BIN), floori(x1 / KEEP_BIN) + 1):
+			if _keep_bins.has(Vector2i(i, j)):
+				return false
+	var r := Rect2(x0, z0, x1 - x0, z1 - z0)
+	var dm: Variant = ground.get("dam")
+	if dm is Dictionary and not (dm as Dictionary).is_empty() and ((dm as Dictionary)["box"] as Rect2).intersects(r, true):
+		return false
+	var lh: Variant = ground.get("_lake_hash")
+	var lakes: Variant = ground.get("region_lakes")
+	if lh is Dictionary and lakes is Array:
+		for hz in range(floori(z0 / 2000.0), floori(z1 / 2000.0) + 1):
+			for hx in range(floori(x0 / 2000.0), floori(x1 / 2000.0) + 1):
+				var lst: Variant = (lh as Dictionary).get(hx * 100003 + hz)
+				if lst == null:
+					continue
+				for li_v: Variant in (lst as Array):
+					var b: Array = ((lakes as Array)[int(li_v)] as Dictionary)["box"]
+					if x1 >= float(b[0]) and x0 <= float(b[2]) and z1 >= float(b[1]) and z0 <= float(b[3]):
+						return false
+	elif ground.has_method("lake_at"):
+		return false
+	return true
+
+
+## the keep-out bins from the trails, the town cores and the streams (the paving marks its own as it is stamped)
+func _bin_keeps() -> void:
+	var kb := {}
+	for k: Vector2i in pave_bins.keys():
+		kb[Vector2i(floori(float(k.x) * PAVE_BIN / KEEP_BIN), floori(float(k.y) * PAVE_BIN / KEEP_BIN))] = true
+	for k: Vector2i in trail_bins.keys():
+		kb[Vector2i(floori(float(k.x) * XaFlora.TRAIL_BIN / KEEP_BIN), floori(float(k.y) * XaFlora.TRAIL_BIN / KEEP_BIN))] = true
+	for k: Vector2i in stream_bins.keys():
+		kb[Vector2i(floori(float(k.x) * STREAM_BIN / KEEP_BIN), floori(float(k.y) * STREAM_BIN / KEEP_BIN))] = true
+	var seen := {}
+	for lst: Array in core_bins.values():
+		for c_v: Variant in lst:
+			var c: Array = c_v
+			if seen.has(str(c)):
+				continue
+			seen[str(c)] = true
+			var cx := float(c[0])
+			var cz := float(c[1])
+			var cr := float(c[2])
+			for j in range(floori((cz - cr) / KEEP_BIN), floori((cz + cr) / KEEP_BIN) + 1):
+				for i in range(floori((cx - cr) / KEEP_BIN), floori((cx + cr) / KEEP_BIN) + 1):
+					kb[Vector2i(i, j)] = true
+	_keep_bins = kb
+
+
 func _fill_tile(key: Vector2i) -> PackedFloat32Array:
 	var n := H_TILE + 1
 	var T := PackedFloat32Array()
 	T.resize(n * n)
 	var x0 := float(key.x * H_TILE) * H_CELL
 	var z0 := float(key.y * H_TILE) * H_CELL
-	for j in n:
-		for i in n:
-			T[j * n + i] = float(ground.call("height_at", x0 + float(i) * H_CELL, z0 + float(j) * H_CELL))
+	_fill_heights(T, n, x0, z0, H_CELL)
 	_ht_mutex.lock()
 	if not _ht.has(key):
 		_ht[key] = T
@@ -181,6 +338,7 @@ func _fill_tile(key: Vector2i) -> PackedFloat32Array:
 		ht_fills += 1
 		if _ht_order.size() > H_TILES_MAX:
 			_ht.erase(_ht_order.pop_front())
+	_filling.erase(key)
 	_ht_mutex.unlock()
 	return T
 
@@ -272,10 +430,12 @@ func wet_smooth(x: float, z: float) -> float:
 	var tz := fz - z0
 	var ax := x0 * c - off.x
 	var az := z0 * c - off.y
-	var w00 := float(ground.call("wet_at", ax, az))
-	var w10 := float(ground.call("wet_at", ax + c, az))
-	var w01 := float(ground.call("wet_at", ax, az + c))
-	var w11 := float(ground.call("wet_at", ax + c, az + c))
+	var gi := int(x0)
+	var gj := int(z0)
+	var w00 := _wet_node(gi, gj, ax, az)
+	var w10 := _wet_node(gi + 1, gj, ax + c, az)
+	var w01 := _wet_node(gi, gj + 1, ax, az + c)
+	var w11 := _wet_node(gi + 1, gj + 1, ax + c, az + c)
 	return lerpf(lerpf(w00, w10, tx), lerpf(w01, w11, tx), tz)
 
 
@@ -296,9 +456,222 @@ func shore_moisture(x: float, z: float) -> float:
 
 ## the meadow's green, painterly: a fresh spring green, olive in the swales, straw-pale up in the cold
 func ground_color_linear(x: float, z: float) -> Color:
-	var c: Vector3 = ground.call("clim_at", x, z)
+	var c: Vector3 = _clim(x, z)
 	var wet := wet_smooth(x, z)
 	var green := Color(0.13, 0.23, 0.06)
 	if c.x >= 0.0:
 		green = green.lerp(Color(0.26, 0.26, 0.14), (1.0 - smoothstep(-1.0, 6.0, c.y)) * 0.7)
 	return green.lerp(Color(0.07, 0.16, 0.04), smoothstep(0.3, 0.8, wet))
+
+
+## a lattice tile's heights: the region's height field at each node. A tile no site's box reaches (loaded or not) reads the
+## region's ground with its site loop skipped (the same heights: a site only moves the ground inside its box) and its bake
+## tiles through one local cache, so a fill takes no lock a node
+func _fill_heights(T: PackedFloat32Array, n: int, x0: float, z0: float, cell: float) -> void:
+	var x1 := x0 + float(n - 1) * cell
+	var z1 := z0 + float(n - 1) * cell
+	var free := _site_free(x0, z0) and _site_free(x1, z1) and _site_free(x1, z0) and _site_free(x0, z1)
+	if not free or not ground.has_method("level_h"):
+		for j in n:
+			for i in n:
+				T[j * n + i] = float(ground.call("height_at", x0 + float(i) * cell, z0 + float(j) * cell))
+		return
+	var lt := {}
+	for j in n:
+		for i in n:
+			T[j * n + i] = float(ground.call("level_h", x0 + float(i) * cell, z0 + float(j) * cell, 0, lt, false))
+
+
+## THE SITES' REACH: a region's site (a station's own bake, Opal Valley's, Godshearth's) changes the ground's height, wet and
+## climate only inside its box (krator/eh_region_ground.gd _site_mix, _site_at: |dx|, |dz| under its half). Every site's box,
+## loaded or not, marks the SITE_BIN bins it meets; a point in no marked bin is site-free and may read the region with its
+## site loop skipped (the loop over every site on every call was a fifth of a blade sample's time)
+const SITE_BIN := 1024.0
+var _site_bins := {}                 # Vector2i -> true
+
+
+func _bin_sites() -> void:
+	_site_bins.clear()
+	if ground == null or ground.get("sites") == null:
+		return
+	for s_v: Variant in (ground.get("sites") as Array):
+		var s: Dictionary = s_v
+		var half := float(s["half"]) + 2.0
+		var sx := float(s["x"])
+		var sz := float(s["z"])
+		for j in range(floori((sz - half) / SITE_BIN), floori((sz + half) / SITE_BIN) + 1):
+			for i in range(floori((sx - half) / SITE_BIN), floori((sx + half) / SITE_BIN) + 1):
+				_site_bins[Vector2i(i, j)] = true
+
+
+func _site_free(x: float, z: float) -> bool:
+	return not _site_bins.has(Vector2i(floori(x / SITE_BIN), floori(z / SITE_BIN)))
+
+
+## THE COARSER LATTICES (krator/biome_testbed_grass.gd's mid and far rings, 2026-12-14): a ring whose blades stand 1.3-2.7 m
+## apart and 30-196 m off asked the 1 m lattice for its heights, so each of its samples filled most of a 1 m tile (1,089 height
+## field calls) for one blade: 0.2-1.1 ms a sample, the most of a move's cost. A view samples on its own lattice (2 m for the
+## mid ring, 4 m for the far), everything else read from this sampler. The ground there is drawn at its coarser levels too
+var _lods := {}                      # cell (m) -> LodView
+
+
+func lod_sampler(cell: float) -> RefCounted:
+	if cell <= H_CELL:
+		return self
+	var v: Variant = _lods.get(cell)
+	if v == null:
+		v = LodView.new(self, cell)
+		_lods[cell] = v
+	return v
+
+
+class LodView extends RefCounted:
+	var base: RefCounted
+	var cell := 2.0
+	var _ht := {}
+	var _ht_order: Array = []
+	var _ht_mutex := Mutex.new()
+	var ht_fills := 0
+
+	func _init(p_base: RefCounted, p_cell: float) -> void:
+		base = p_base
+		cell = p_cell
+
+	## the base sampler's properties (grass_density, biome_id, grass_slope_max ...) read through
+	func _get(p: StringName) -> Variant:
+		return base.get(p)
+
+	func terrain_h(x: float, z: float) -> float:
+		if bool(base.get("exact_heights")) or base.get("monastery") != null:
+			return float(base.call("terrain_h", x, z))
+		var T_N := H_TILE
+		var fx := x / cell
+		var fz := z / cell
+		var ix := floori(fx)
+		var iz := floori(fz)
+		var key := Vector2i(floori(float(ix) / T_N), floori(float(iz) / T_N))
+		_ht_mutex.lock()
+		var t: Variant = _ht.get(key)
+		_ht_mutex.unlock()
+		if t == null:
+			t = _tile_of(key)
+		var T: PackedFloat32Array = t
+		var li := ix - key.x * T_N
+		var lj := iz - key.y * T_N
+		var n := T_N + 1
+		var a := lj * n + li
+		var tx := fx - float(ix)
+		var tz := fz - float(iz)
+		var h00 := T[a]
+		var h11 := T[a + n + 1]
+		if tx >= tz:
+			return h00 + tx * (T[a + 1] - h00) + tz * (h11 - T[a + 1])
+		return h00 + tz * (T[a + n] - h00) + tx * (h11 - T[a + n])
+
+	var _filling := {}
+
+	func _tile_of(key: Vector2i) -> PackedFloat32Array:
+		while true:
+			_ht_mutex.lock()
+			var t: Variant = _ht.get(key)
+			var mine := t == null and not _filling.has(key)
+			if mine:
+				_filling[key] = true
+			_ht_mutex.unlock()
+			if t != null:
+				return t
+			if mine:
+				break
+			OS.delay_usec(250)
+		var n0 := H_TILE + 1
+		var T0 := PackedFloat32Array()
+		T0.resize(n0 * n0)
+		base.call(&"_fill_heights", T0, n0, float(key.x * H_TILE) * cell, float(key.y * H_TILE) * cell, cell)
+		_ht_mutex.lock()
+		if not _ht.has(key):
+			_ht[key] = T0
+			_ht_order.append(key)
+			ht_fills += 1
+			if _ht_order.size() > H_TILES_MAX:
+				_ht.erase(_ht_order.pop_front())
+		_filling.erase(key)
+		_ht_mutex.unlock()
+		return T0
+
+	func height_patch(i0: int, j0: int, n: int) -> PackedFloat32Array:
+		if bool(base.get(&"exact_heights")) or base.get(&"monastery") != null:
+			return PackedFloat32Array()
+		return base.call(&"_patch_of", self, H_TILE, i0, j0, n)
+
+	func terrain_normal(x: float, z: float, eps: float = 1.5) -> Vector3:
+		var hl := terrain_h(x - eps, z)
+		var hr := terrain_h(x + eps, z)
+		var hu := terrain_h(x, z - eps)
+		var hd := terrain_h(x, z + eps)
+		return Vector3(hl - hr, 2.0 * eps, hu - hd).normalized()
+
+	func slope(x: float, z: float) -> float:
+		return 1.0 - terrain_normal(x, z, 1.5).y
+
+	func water_h(x: float, z: float) -> float:
+		return float(base.call("water_h", x, z))
+
+	func shore_moisture(x: float, z: float) -> float:
+		return float(base.call("shore_moisture", x, z))
+
+	func ground_color_linear(x: float, z: float) -> Color:
+		return base.call("ground_color_linear", x, z)
+
+	func canopy_cover(x: float, z: float) -> float:
+		return float(base.call("canopy_cover", x, z))
+
+	func kept_out(x: float, z: float) -> bool:
+		return bool(base.call("kept_out", x, z))
+
+
+## THE WET AND CLIMATE NODES: the wet field is read at its 32 m nodes (wet_smooth blends four) and the climate at the nearest
+## node, twice and once a blade, each read a site loop and a bake tile's lookup. A node no site's box reaches has one value
+## for good (the bake), so it is read once and kept; a node a site's box reaches is read each time (a site loads and unloads)
+const NODES_MAX := 250000
+var _wet_nodes := {}                 # Vector2i -> float
+var _clim_nodes := {}                # Vector2i -> Vector3
+var _node_mutex := Mutex.new()
+
+
+func _wet_node(gi: int, gj: int, ax: float, az: float) -> float:
+	if not _site_free(ax, az):
+		return float(ground.call("wet_at", ax, az))
+	var k := Vector2i(gi, gj)
+	_node_mutex.lock()
+	var v: Variant = _wet_nodes.get(k)
+	_node_mutex.unlock()
+	if v != null:
+		return v
+	var w := float(ground.call("wet_at", ax, az, null, false))
+	_node_mutex.lock()
+	if _wet_nodes.size() > NODES_MAX:
+		_wet_nodes.clear()
+	_wet_nodes[k] = w
+	_node_mutex.unlock()
+	return w
+
+
+## clim_at at (x, z): the region's nearest climate node (eh_region_ground _clim_bytes rounds to it) where no site reaches
+func _clim(x: float, z: float) -> Vector3:
+	var c := float(ground.get("tc_cell"))
+	if c <= 0.0 or not _site_free(x, z):
+		return ground.call("clim_at", x, z)
+	var off: Vector2 = ground.get("off")
+	var k := Vector2i(int(round((x + off.x) / c)), int(round((z + off.y) / c)))
+	_node_mutex.lock()
+	var v: Variant = _clim_nodes.get(k)
+	_node_mutex.unlock()
+	if v != null:
+		return v
+	var cl: Vector3 = ground.call("clim_at", x, z)
+	_node_mutex.lock()
+	if _clim_nodes.size() > NODES_MAX:
+		_clim_nodes.clear()
+	_clim_nodes[k] = cl
+	_node_mutex.unlock()
+	return cl

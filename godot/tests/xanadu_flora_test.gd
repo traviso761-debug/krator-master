@@ -410,14 +410,23 @@ func _grass_checks(grass: Node3D, smp: RefCounted, region: RefCounted, P: Vector
 	grass.call("rebuild_now", Vector3(P.x, gy + 1.7, P.y))
 	var lc: Dictionary = grass.get("last_counts")
 	ok("blades round the country point", int(lc["near"]) + int(lc["mid"]) > 2000, str(lc))
-	ok("the sward's node stands at the asked point (scene frame, 8 m snap)", Vector2(grass.position.x, grass.position.z).distance_to(P) < 12.0,
-		str(grass.position))
+	# the sward in cells (krator/biome_testbed_grass.gd): each ring drawn as one MultiMesh per 1 km block, its instances
+	# relative to the block's corner (scene frame); the near ring's blades stand round the asked point
 	var blades: Array = []
-	for nm: String in ["GrassNear", "GrassMid"]:
-		var mm: MultiMesh = (grass.get_node(nm) as MultiMeshInstance3D).multimesh
-		var b := mm.buffer
-		for k in mm.instance_count:
-			blades.append(grass.position + Vector3(b[k * 16 + 3], b[k * 16 + 7], b[k * 16 + 11]))
+	var near_far := 0.0
+	for nm: String in ["near", "mid"]:
+		for mmi_v: Variant in (grass.call("out_mmis", nm) as Array):
+			var mmi: MultiMeshInstance3D = mmi_v
+			var mm: MultiMesh = mmi.multimesh
+			var b := mm.buffer
+			for k in mm.instance_count:
+				var bp: Vector3 = grass.position + mmi.position + Vector3(b[k * 16 + 3], b[k * 16 + 7], b[k * 16 + 11])
+				blades.append(bp)
+				if nm == "near":
+					near_far = maxf(near_far, Vector2(bp.x, bp.z).distance_to(P))
+	# a near cell (16 m) is drawn whole when it meets the ring's 56 m (and a lattice step): its farthest blade within 56 + 23 + 1
+	ok("the near ring's blades stand round the asked point (scene frame, within its cells' reach)", near_far > 0.0 and near_far < 80.0,
+		"farthest %.1f m" % near_far)
 	var bad_out := 0
 	var bad_foot := 0
 	for p: Vector3 in blades:
