@@ -565,6 +565,11 @@ continue next step of build"; where a question is open, the plan's recommended a
   on the rtx lane. It has 52 places, 15.1M of 16M triangles at the overview, and the eye is clear in six views, the cloud
   hermitages among them.
 
+- **V8, the Godot open world (2026-12-15, on `claude/theodiga-province-6f9ec8`).** The estate stands in the drawn sphere
+  01, laid by `world/lay_estate.js` from this build's own fragments on the region's baked ground, placed 830 m south-west of
+  the pin and turned -10 degrees (the pin is the scarp's face at 1:20), and drawn by `godot/xanadu/xa_viridian_estate.gd`.
+  `settlements/theodiga/PLAN-PROVINCE.md`, "P6, part 1", has the detail and what is left.
+
 ## 12b. The owner's answers, and what is still assumed
 
 **Answered (the owner, 2026-11-16):**

@@ -302,6 +302,26 @@ hill town lays 420 buildings, 3,796 people, none unplaced, on 27 terrace streets
 Throughout, the xs01 performance test is held at Theodiga with no fps loss. The town and villages are gated by distance
 as the stations are (d17d656af).
 
+**P6, part 1 (2026-12-15): the estate in the drawn world.** Misṭ-Gārḍan's estate (`settlements/viridian`, its V4 records)
+stands in the gallery's sphere 01 (`--drawn`), mounted by distance like Thalaba (`godot/xanadu/xa_viridian_mount.gd`, the
+table's `sviridian001`, mount 4 km, drop 7.1 km):
+- `godot/tools/viridian_ground.gd` bakes the region's ground round the pin (8 m, x -3..5 km, z +-3 km;
+  `godot/data/viridian/estate-ground.*`);
+- the pin itself is the scarp's face at 1:20 (the drawn world shrinks distance about 20 times and height far less), where the
+  page's 208 m bench cannot stand, so `settlements/viridian/world/lay_estate.js` sets the estate's core down as a rigid
+  placement, a centre and a turn chosen by `--search` for the least cut and fill under its 15 core pads: 830 m south-west of
+  the pin, turned -10 degrees, a tenth of the earthwork the pin would need (257k against 2.48M m^3);
+- `lay_estate.js` runs the page's own estate fragments (89z rows, 89zva, 89zvb) unchanged on that ground and writes
+  `estate-laid.json` (52 places, 27 pads, 234,784 tea hedges, the ways) and `estate-placed.*` (the bake in the placed frame);
+- `godot/xanadu/xa_viridian_estate.gd` draws it on the laid-town drawer: every place from the Qiblai and Viridian packs, the pads
+  levelled (a pad's level stands inside it; skirts blend only between pads), the tea as MultiMesh cells, colliders, ways,
+  furniture; the mount cuts the region's ground to the pads;
+- `godot/tests/xa_viridian_estate_test.gd`: 12/12, with negatives.
+
+Not yet: the valley village (V7), the grange and the tea-road village; the terraces are not shaped in Godot, so the tea stands
+on the slope; the tea is a box per hedge with `card.crop.tea` (albedo only), not the clipped-bush set (`foliage.tea.clipped`
+is owed); the green-spoke dress (`sp`) has no pack form.
+
 ## 9a. The owner's rulings (2026-12-14)
 - **No Dalab mission niche.** The Hall of the Eight Spokes is the eight orders only.
 - **Theodiga's architecture is about 70% Scrap Xanadu, 20% Qiblai and 10% classic Xanadu.** The lot picker draws the three

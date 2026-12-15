@@ -856,3 +856,27 @@ its MAT, map the role in the kit's P9 palette and pack): Shell's slab iron (gaps
 not in `settlements/yuni/materials.json`) on metal.iron; Scrap Xanadu's reclaimed bronze (`xanadu-scrap:default.metal`,
 `MAT.xsBronze`) on metal.bronze.cast; Dilihan's gilt (`MAT.dlGilt`, a second metal the one-family role cannot name) on
 metal.gold. Fixing these changes how the packed houses look in Godot, so each is the kit's own step.
+
+## 102. Clipped tea hedges, Misṭ-Gārḍan's gardens (`godot/xanadu/xa_viridian_estate.gd`, 2026-12-15)
+The estate's 234,784 tea hedges are drawn as clipped blocks (0.95 x 0.85 x 1.7 m). Until this set lands they wear the tea crop
+card (`card.crop.tea`, an alpha-cut card, albedo only) laid triplanar over the block. A tileable surface of the bush's clipped
+top and sides, with normal and roughness, replaces it. Generate it as an albedo; the normal and roughness come from
+`tools/textures` as usual. Id `foliage.tea.clipped` (any clipped evergreen hedge can reuse it: box, privet, camellia).
+
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view,
+perfectly flat surface filling the whole frame edge to edge. Flat, even,
+shadowless lighting, as if scanned: no highlights, no vignette, no shading
+gradient across the image. No perspective, no objects, no text, no border,
+no watermark. The left edge must continue into the right edge and the top
+into the bottom. Material: the clipped top of a dense tea hedge, a close
+mat of small glossy elliptic leaves 3 to 6 cm long with finely toothed
+edges, overlapping at every angle, mid green with a few lighter yellow-green
+new flushes of two leaves and a bud, small dark gaps between the leaves,
+no flowers, no stems showing, no soil. Keep colours natural but slightly
+muted and even, so the texture can be tinted to different palettes without
+looking stained.
+```
+
+When it is delivered: point `_tea_mat()` in `godot/xanadu/xa_viridian_estate.gd` at `lib_mat("foliage.tea.clipped", ...)`, and
+delete this entry.
