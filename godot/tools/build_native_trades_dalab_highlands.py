@@ -457,14 +457,6 @@ def log_pile(p: Piece, x, z, L, ry=0.0, rows=4, per=5, r=0.09, y=None, name="fir
         p._collide_box((x, y + rows * r * 0.9, z), (per * 2 * r, rows * r * 1.8, L), R)
 
 
-def loaves(p: Piece, x0, x1, y, z, n, ry=0.0, s=0.11):
-    R = K.rot_y(ry)
-    for i in range(n):
-        lx = x0 + (x1 - x0) * (i + 0.5) / n
-        c = R @ np.array([lx, 0, 0])
-        p.sphere("earth", (x + c[0] if False else c[0] + 0.0, y + s * 0.55, c[2]), s, scale=(1.3, 0.62, 0.85), n=7)
-
-
 def bread_rack(p: Piece, x, z, w, ry, y=None, levels=4, h=1.8, d=0.5, name="bread_rack"):
     """An open slatted rack (posts and boards) with loaves on every board."""
     with p.fitting(name):
@@ -563,7 +555,6 @@ def hl_rep_bakery() -> Piece:
     # proving rack, shaping table, cooling rack and the shop counter behind the sill window
     bread_rack(p, ix1 - 0.3, 1.0, 1.6, -PI / 2, y=y0, name="proving_rack")
     p.table(0.9, 0.6, 2.0, 0.9, 0.86)
-    loaves(p, -0.6, 0.6, y0 + 0.86, 0.0, 5)
     with p.fitting("loaves_on_table"):
         for i in range(6):
             p.sphere("earth", (0.2 + 0.28 * i, y0 + 0.92, 0.6 + 0.12 * (i % 2)), 0.1, scale=(1.3, 0.6, 0.85), n=7)
@@ -572,7 +563,7 @@ def hl_rep_bakery() -> Piece:
     with p.fitting("counter_goods"):
         for i in range(5):
             p.sphere("earth", (0.9 + 0.35 * i, y0 + 1.0, iz1 - 0.5), 0.1, scale=(1.3, 0.6, 0.85), n=7)
-        p.mb.add_torus("earth", 0.1, 0.03, n_maj=10, n_min=5, offset=(2.9, y0 + 0.98, iz1 - 0.55))
+        p.mb.add_torus("earth", 0.1, 0.03, n_maj=10, n_min=5, offset=(2.5, y0 + 0.98, iz1 - 0.74))
     p.sacks(ix1 - 1.4, iz1 - 2.3, 2)
     p.room("shop", ix0, 2.4, ix1, iz1, y0, y1 - 0.2, fixtures=1)
     # ---- the flour loft: sacks, bins, the hoist door (front gable) ----
@@ -708,11 +699,13 @@ def hl_rep_tannery() -> Piece:
     p.vat(s.x0 + 0.9, s.z0 + 1.1, r=0.65, h=0.9)
     for i, xx in enumerate((-2.2, -0.4, 1.4)):
         with p.fitting(f"fleshing_beam_{i}"):
-            p.box("timber", (xx, y0 + 0.3, s.z0 + 0.55), (0.12, 0.6, 0.12), collide=False)
+            # the beam's low end rests on the floor by the wall, the high end on splayed legs at the worker's side
             p.mb.add_cylinder("timber", 0.17, 0.17, 1.9, n_seg=10, center=(xx, y0 + 0.62, s.z0 + 1.2),
                               rot=K.rot_x(PI / 2 - 0.45))
-            for sx in (-0.18, 0.18):
-                p.box("timber", (xx + sx, y0 + 0.2, s.z0 + 1.9), (0.06, 0.4, 0.06), collide=False)
+            ztop = s.z0 + 1.85
+            ybeam = y0 + 0.62 + (ztop - (s.z0 + 1.2)) * math.tan(0.45) - 0.15
+            for sx in (-0.2, 0.2):
+                p.tube("timber", (xx + sx * 0.4, ybeam, ztop), (xx + sx, y0, ztop + 0.12), 0.04, n=5)
             p.box("hide", (xx, y0 + 0.85, s.z0 + 1.15), (0.5, 0.03, 1.2), rot=K.rot_x(-0.45), collide=False)
             p._collide_box((xx, y0 + 0.5, s.z0 + 1.2), (0.45, 1.0, 1.7), None)
     p.table(2.6, s.z0 + 1.0, 1.8, 0.8, 0.9)
@@ -729,7 +722,8 @@ def hl_rep_tannery() -> Piece:
             yy = top + 0.6
             p.tube("timber", (-5.0, yy, zz), (5.0, yy, zz), 0.04, n=6)
             for i in range(6):
-                p.box("hide", (-4.2 + i * 1.65, yy - 0.5, zz + 0.03), (1.2, 0.9, 0.02), collide=False)
+                p.box("hide", (-4.2 + i * 1.65, yy - 0.36, zz + 0.03), (0.95, 0.66, 0.02), collide=False)
+                p.box("hide", (-4.2 + i * 1.65, yy - 0.02, zz + 0.03), (0.95, 0.04, 0.1), collide=False)
     # ---- the yard (gate at the front, beam-house doors on the yard at x = +-4.2) ----
     yz0, yz1 = oz_bh1 + 0.1, D / 2 - tc
     p.pit(-W / 2 + 1.5, yz0 + 1.5, 1.8, 1.4, 0.65, y=0.08)                        # soak pit (water)
