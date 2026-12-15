@@ -15,7 +15,7 @@ The page: `python3 tools/build.py kits/tin-skulls` writes `dist/tin-skulls.html`
 
 | Fragment | Tag | What |
 |---|---|---|
-| `26k-kit.js`, `39j-ts-ix.js`, `53z-ts-vocab.js` | data | the kit, its palette (tinting the library sets, `materials.json` -> `tex/`), the furniture chain `scrap, post-apoc, nomad, generic`, the tag vocabulary |
+| `26k-kit.js`, `39j-ts-ix.js` | data | the kit, its palette (tinting the library sets, `materials.json` -> `tex/`), the furniture chain `scrap, post-apoc, nomad, generic` (the tag culture `tinskull` is in `core/tags/52-core-tags-vocab.js` since 2026-12-14) |
 | `40-ts-kit.js` | draw | the toolkit: walls with door gaps, vaults and gables, slabs in any plane, leaves, covers, stencils, plates, drifts |
 | `88p-ts-mod-record.js` | G data | `TSMOD`, the shanties on core/modhouse |
 | `88q-ts-fixed-record.js` | G data | `TSFIX`: the Launch's numbers, the trail, the site, the HQ segment and its bays, the band's pieces, `hq()` |

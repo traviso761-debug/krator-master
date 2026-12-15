@@ -12,7 +12,7 @@ python3 tools/textures/pack.py kits/hullfall               # after a change to m
 
 | Fragment | Tag | What |
 |---|---|---|
-| `26k-kit.js`, `39j-hlf-ix.js`, `53z-hlf-vocab.js` | data | the kit, its palette (with the keys the Tin-Skulls toolkit asks for), the furniture chain, the tag culture `hullfall` |
+| `26k-kit.js`, `39j-hlf-ix.js` | data | the kit, its palette (with the keys the Tin-Skulls toolkit asks for), the furniture chain, the tag culture `hullfall` (in `core/tags/52-core-tags-vocab.js` since 2026-12-14) |
 | `30-hlf-record.js` | G data | `HLFIX`: the Station, the Tooth, the crater, the overhangs, the audit, the trade, the pieces, the village, the yard |
 | `kits/tin-skulls/src/40-ts-kit.js` | draw | read in place (`TS_IN_PLACE` in `build.py`) |
 | `40-hlf-kit.js` | draw | the overhang (cliff and plate), the sheet roof, the torn frame, the domes' shell |

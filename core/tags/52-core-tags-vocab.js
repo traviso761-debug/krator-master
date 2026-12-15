@@ -59,12 +59,15 @@
    'vrivolci': 'Free Giants (Vrivolci)',
    // 2026-12-14 (the HTML pages retired, so no page waits on this file): the Order's catalog culture, the Archmen (their kit
    // added them at load) and the Warden Tribe (kits/warden-cliff, tagged kimr with style warden until now)
-   'oidong': 'Oidong (the Order of Historians at Longsong)', 'archmen': 'Archmen (Ba-Aatzi)', 'warden': 'Warden Tribe'
+   'oidong': 'Oidong (the Order of Historians at Longsong)', 'archmen': 'Archmen (Ba-Aatzi)', 'warden': 'Warden Tribe',
+   // the bandit kits' cultures (their kits added them at load until 2026-12-14)
+   'dustdevil': 'Dust-Devils (Free Dasri raiders, BF-12)', 'hullfall': 'Hullfall (the Dasri scrap village in the Station crater, W9)',
+   'saltthirster': 'Salt-Thirsters (Dust-Cloaks)', 'tinskull': 'Tin-Skulls (Stalker-mimics, BF-07)'
  };
  // cultures of a settlement with no catalog furniture set (yet): not in FURN_CULTURES, so test-tags.js does not look for them there
  // (Jimjam and Dalab have their culture files since 2026-11-03; a kit's own FURN pieces without a kits/catalog culture file count as none)
  var NO_CATALOG = ['glazier', 'kimr', 'ria', 'yonni', 'molu-che', 'hueru-kuran',
-   'spider-lake', 'marr', 'vinvolk', 'rinkvolk', 'battered_isle', 'hayrant', 'yusar', 'archmen', 'warden'];
+   'spider-lake', 'marr', 'vinvolk', 'rinkvolk', 'battered_isle', 'hayrant', 'yusar', 'archmen', 'warden', 'dustdevil', 'hullfall', 'saltthirster', 'tinskull'];
  var CULTURES = Object.keys(CULTURE_NAMES);
  // old spellings and catalog sets on input: the culture they become, and the tags they bring (never over a given one)
  var CULTURE_ALIAS = {

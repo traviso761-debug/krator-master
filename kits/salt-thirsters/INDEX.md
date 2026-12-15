@@ -17,7 +17,6 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | `26k-kit.js` | 4 |  |
 | `39j-sth-ix.js` | <1 |  |
 | `40-sth-kit.js` | 9 |  |
-| `53z-sth-vocab.js` | <1 |  |
 | `88p-sth-mod-record.js` | 18 | SALT-THIRSTERS: the band's shacks, the record (P (1) |
 | `88q-sth-fixed-record.js` | 8 | SALT-THIRSTERS: the HQ's fixed pieces, the recor (1) |
 | `88r-sth-mod-houses.js` | 11 | SALT-THIRSTERS: the band's shacks, the drawer an (1) |

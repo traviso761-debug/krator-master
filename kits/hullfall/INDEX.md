@@ -19,7 +19,6 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | `39j-hlf-ix.js` | <1 |  |
 | `40-hlf-kit.js` | 7 |  |
 | `45-hlf-pieces.js` | 14 |  |
-| `53z-hlf-vocab.js` | <1 |  |
 | `88v-hlf-wall.js` | 3 |  |
 | `89-rows.js` | <1 |  |
 | `91z-hlf-world.js` | <1 |  |

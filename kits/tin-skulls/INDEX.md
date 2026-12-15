@@ -17,7 +17,6 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | `26k-kit.js` | 4 |  |
 | `39j-ts-ix.js` | <1 |  |
 | `40-ts-kit.js` | 8 |  |
-| `53z-ts-vocab.js` | <1 |  |
 | `88p-ts-mod-record.js` | 19 | TIN-SKULLS: the shanties, the record (PLAN.md, s (1) |
 | `88q-ts-fixed-record.js` | 17 | TIN-SKULLS: the wreck and the fixed pieces, the  (1) |
 | `88r-ts-mod-houses.js` | 10 | TIN-SKULLS: the shanties' drawer and the defs (8 (2) |

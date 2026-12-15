@@ -12,7 +12,7 @@ python3 tools/textures/pack.py kits/dust-devils              # after a change to
 
 | Fragment | Tag | What |
 |---|---|---|
-| `26k-kit.js`, `39j-ddv-ix.js`, `53z-ddv-vocab.js` | data | the kit, its palette, the furniture chain `nomad, dasri, generic`, the tag culture `dustdevil` |
+| `26k-kit.js`, `39j-ddv-ix.js` | data | the kit, its palette, the furniture chain `nomad, dasri, generic`, the tag culture `dustdevil` (in `core/tags/52-core-tags-vocab.js` since 2026-12-14) |
 | `30-ddv-record.js` | G data | `DDVFIX`: the pieces, their rooms and openings, the rules, the two sites, `hq()` on core/camp 52, `plan()` |
 | `40-ddv-kit.js` | draw | the toolkit: ring walls and shells with door gaps, slabs, leaves and covers, tors, the band's sign |
 | `45-ddv-pieces.js` | draw | the pieces `ddv-<id>`, standing and shattered (seeds 9620-9633) |

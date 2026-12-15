@@ -19,7 +19,6 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | `39j-ddv-ix.js` | <1 |  |
 | `40-ddv-kit.js` | 7 |  |
 | `45-ddv-pieces.js` | 19 | DUST-DEVILS: the pieces, drawn (45; kits/dust-de (2) |
-| `53z-ddv-vocab.js` | <1 |  |
 | `88h-ddv-hq.js` | 3 | DUST-DEVILS: the HQ laid on its canyon (88h; PLA (1) |
 | `88t-ddv-camp.js` | 4 | DUST-DEVILS: the sub-camps (PLAN.md, step DD2) (1) |
 | `89-rows.js` | 1 |  |
