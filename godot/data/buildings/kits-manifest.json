@@ -1003,6 +1003,122 @@
      "venue": "clearinghouse"
     }
    }
+  },
+  "trades-dalab-highlands": {
+   "id": "trades-dalab-highlands",
+   "name": "Trades: Highlands-Republican bakery, shambles, tannery, clockwork and optics, glassworks, fulling mill (Dalab closures already kit pieces)",
+   "culture": "highlands-republican",
+   "lineage": "native",
+   "pack": "trades-dalab-highlands",
+   "native": true,
+   "defaultDoorH": 2.5,
+   "access": "ground",
+   "pieceCount": 6,
+   "tradeCount": 0,
+   "order": [
+    "hl_rep_bakery",
+    "hl_rep_butcher",
+    "hl_rep_tannery",
+    "hl_rep_clockwork_optics",
+    "hl_rep_glassworks",
+    "hl_rep_fulling_mill"
+   ],
+   "trades": {},
+   "pieces": {
+    "hl_rep_bakery": {
+     "name": "Republican bakery",
+     "w": 11.013,
+     "d": 12.412,
+     "h": 13.322,
+     "variants": 1,
+     "family": "bakery",
+     "wealth": 0.5,
+     "types": [
+      "bakery"
+     ],
+     "doorH": 2.5,
+     "culture": "highlands-republican",
+     "venue": "workshop"
+    },
+    "hl_rep_butcher": {
+     "name": "Republican butcher's shambles",
+     "w": 8.925,
+     "d": 17.1,
+     "h": 9.964,
+     "variants": 1,
+     "family": "butcher",
+     "wealth": 0.5,
+     "types": [
+      "butcher"
+     ],
+     "doorH": 2.5,
+     "culture": "highlands-republican",
+     "venue": "workshop"
+    },
+    "hl_rep_tannery": {
+     "name": "Republican tannery",
+     "w": 15.46,
+     "d": 14.753,
+     "h": 8.016,
+     "variants": 1,
+     "family": "tannery",
+     "wealth": 0.5,
+     "types": [
+      "tannery"
+     ],
+     "doorH": 2.5,
+     "culture": "highlands-republican",
+     "venue": "workshop"
+    },
+    "hl_rep_clockwork_optics": {
+     "name": "Urverkstad clockwork and optics atelier",
+     "w": 13.75,
+     "d": 14.095,
+     "h": 10.5,
+     "variants": 1,
+     "family": "clockwork_optics",
+     "wealth": 0.7,
+     "types": [
+      "workshop",
+      "clockwork_optics"
+     ],
+     "doorH": 2.5,
+     "culture": "highlands-republican",
+     "venue": "workshop"
+    },
+    "hl_rep_glassworks": {
+     "name": "Republican optical and window glassworks",
+     "w": 15.316,
+     "d": 11.21,
+     "h": 10.753,
+     "variants": 1,
+     "family": "glassworks",
+     "wealth": 0.6,
+     "types": [
+      "workshop",
+      "glassworks"
+     ],
+     "doorH": 2.5,
+     "culture": "highlands-republican",
+     "venue": "workshop"
+    },
+    "hl_rep_fulling_mill": {
+     "name": "Republican fulling mill",
+     "w": 14.542,
+     "d": 15.642,
+     "h": 12.346,
+     "variants": 1,
+     "family": "fulling_mill",
+     "wealth": 0.55,
+     "types": [
+      "workshop",
+      "fulling_mill"
+     ],
+     "doorH": 2.5,
+     "culture": "highlands-republican",
+     "venue": "workshop"
+    }
+   }
   }
  },
  "kitCount": 6,
