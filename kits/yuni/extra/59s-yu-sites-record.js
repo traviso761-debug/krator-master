@@ -14,9 +14,11 @@
   /* every key a site places, with the footprint its ASSET declares (the page asserts they agree: 59t, kits/yuni 56-59o) */
   var DIMS = {
     site_wall: [12, 3, 7.5], site_wall_low: [10, 1.6, 3.6], site_watch_tower: [9, 9, 17], site_fort_gate: [16, 10, 12],
-    site_compound_gate: [8, 4, 6.5], site_rangers_hall: [28, 18, 13], site_storehouse: [22, 10, 7], site_cistern: [10, 10, 5.5],
+    site_compound_gate: [8, 4, 6.5], site_rangers_hall: [28, 18, 13.6], site_storehouse: [22, 10, 6.6], site_cistern: [10, 10, 5.5],
     site_bounty_board: [3.5, 1.2, 3.2], site_gate_gun: [2, 2, 3], site_salvage_yard: [18, 14, 5], site_shared_well: [10, 10, 5],
-    site_trough: [6, 2, 1.1], site_drum_store: [10, 6, 4.2], site_ley_stone: [3, 3, 2.6], site_barracks: [30, 10, 9], site_grove: [12, 12, 11],
+    site_trough: [6, 2, 1.1], site_drum_store: [10, 6, 4.2], site_ley_stone: [3, 3, 2.6], site_barracks: [30, 12, 5.4], site_smithy: [12, 12, 7.6], site_infirmary: [12, 12, 5],
+    site_commander_house: [14, 14, 7.2], site_officers_house: [12, 12, 5], site_family_row: [11, 11, 4.4], site_caravanserai: [14, 12, 5.2],
+    site_counting_house: [11, 9, 6.4], site_survey_house: [13, 10, 9.6], site_geo_workshop: [13, 11, 5.4], site_grove: [12, 12, 11],
     civic_bell_tower: [8, 8, 22], rich_tower_house: [14, 14, 29], yu_mod_middle: [14, 14, 13], yu_mod_poor: [11, 11, 9],
     mid_courtyard_house: [12, 12, 11], trade_smithy: [12, 12, 8], prop_hangar: [5, 4, 3], prop_animal_pen: [8, 8, 2.4],
     prop_market_tent: [5, 5, 3], trade_tavern: [14, 12, 13], mid_djenne_house: [11, 9, 11], mid_round_tower_house: [13, 10, 12],
@@ -89,18 +91,18 @@
     /* the north range: the hall faces the parade, the signal tower beside it, the commander and the officers */
     put(S, 'hall', 'site_rangers_hall', 0, -33, FACE.s);
     put(S, 'signal-tower', 'civic_bell_tower', 21, -37, FACE.s);
-    put(S, 'commander', 'rich_tower_house', -24, -36, FACE.s);
-    put(S, 'officers', 'yu_mod_middle', -40, -36, FACE.s);
-    put(S, 'officers', 'yu_mod_middle', 42, -36, FACE.s);
+    put(S, 'commander', 'site_commander_house', -24, -36, FACE.s);
+    put(S, 'officers', 'site_officers_house', -41, -36, FACE.s);
+    put(S, 'officers', 'site_officers_house', 42, -36, FACE.s);
     /* the east range: the quartermaster's store, the smithy, the charcoal, the salvage yard */
     put(S, 'stores', 'site_storehouse', 51, -10, FACE.w);
-    put(S, 'smithy', 'trade_smithy', 50, 13, FACE.w);
+    put(S, 'smithy', 'site_smithy', 50, 13, FACE.w);
     put(S, 'charcoal', 'prop_hangar', 52, 26, FACE.w);
     put(S, 'salvage', 'site_salvage_yard', 29, 17, FACE.w);
     /* the south range: the families, the surgeon, the cistern */
-    [-37].forEach(function (x) { put(S, 'families', 'yu_mod_poor', x, 40, FACE.n); });
-    [26, 39, 51].forEach(function (x) { put(S, 'families', 'yu_mod_poor', x, 40, FACE.n); });
-    put(S, 'surgeon', 'mid_courtyard_house', -21, 40, FACE.n);
+    [-37].forEach(function (x) { put(S, 'families', 'site_family_row', x, 40, FACE.n); });
+    [25, 38.5, 52].forEach(function (x) { put(S, 'families', 'site_family_row', x, 40, FACE.n); });
+    put(S, 'surgeon', 'site_infirmary', -21, 40, FACE.n);
     put(S, 'cistern', 'site_cistern', 8, 38, FACE.n);
     /* the west range, either side of the gate's street: the rangers' barracks */
     put(S, 'barracks', 'site_barracks', -53, -26, FACE.e);
@@ -130,15 +132,15 @@
       keepers: ['guild', 'geomancers'], notes: ['the hired hands are drawn with Yuni poor huts: kits/dasri is not on this engine'] });
     enclosure(S, { group: 'guild', cx: -52, cz: 0, hw: 21, hd: 18, wall: 'site_wall_low', features: [
       { side: 'e', at: 0, key: 'site_compound_gate', role: 'gate' }] });
-    put(S, 'lodging', 'trade_tavern', -62, -8, FACE.e, { group: 'guild' });
-    put(S, 'counting-house', 'mid_djenne_house', -63, 10, FACE.e, { group: 'guild' });
+    put(S, 'lodging', 'site_caravanserai', -62, -8, FACE.e, { group: 'guild' });
+    put(S, 'counting-house', 'site_counting_house', -63, 10, FACE.e, { group: 'guild' });
     put(S, 'water-store', 'site_cistern', -43, -10, FACE.s, { group: 'guild' });
     put(S, 'stable', 'prop_hangar', -42, 13, FACE.n, { group: 'guild' });
     put(S, 'stable-pen', 'prop_animal_pen', -49, 9, FACE.n, { group: 'guild' });
     enclosure(S, { group: 'geomancers', cx: 54, cz: -6, hw: 18, hd: 16, wall: 'site_wall_low', features: [
       { side: 'w', at: -6, key: 'site_compound_gate', role: 'gate' }] });
-    put(S, 'survey-tower', 'mid_round_tower_house', 61, -13, FACE.w, { group: 'geomancers' });
-    put(S, 'workshop', 'trade_craft_shed', 61, 1.5, FACE.n, { group: 'geomancers' });
+    put(S, 'survey-house', 'site_survey_house', 61, -13, FACE.w, { group: 'geomancers' });
+    put(S, 'workshop', 'site_geo_workshop', 61, 2, FACE.n, { group: 'geomancers' });
     put(S, 'drum-store', 'site_drum_store', 44, -16, FACE.s, { group: 'geomancers' });
     put(S, 'eye-stone', 'site_ley_stone', 46, 3, FACE.w, { group: 'geomancers', kind: 'fixture' });
     /* the shared well and the halt round it */

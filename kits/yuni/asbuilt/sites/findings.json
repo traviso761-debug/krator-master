@@ -1,0 +1,3793 @@
+{
+"page": "kits/yuni/dist/yuni-sites.html",
+"adapter": "yuni-sites",
+"index": {
+"meshes": 57,
+"leaves": 0,
+"tris": 80589,
+"cap": 82003,
+"arch": 80583,
+"shell": 0,
+"ground": 6,
+"cells": 138375,
+"items": 769622,
+"ms": 45
+},
+"findings": [
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -106.05,
+"y": 0,
+"z": 150.45,
+"unit": "ys_site_barracks",
+"plane": 0,
+"text": "about 8 m² enclosed and claimed by no room (x -110.0..-102.0, z 149.9..150.9); under mesh #ffffff 1.0x1.0x1.0 under ? in ? 1.6 m over the probe, over ground in ? 1.5 m under it; beside ys_site_barracks:dorm_b.barracks, ys_site_barracks:galley.kitchen",
+"code": "U1",
+"sheet": "ys_site_barracks/00-y0.svg",
+"area": 8,
+"bbox": [
+-110.05,
+-102.05,
+149.95,
+150.95
+],
+"beside": [
+"ys_site_barracks:dorm_b.barracks",
+"ys_site_barracks:galley.kitchen"
+],
+"up": 1.6,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -97.05,
+"y": 0,
+"z": 150.45,
+"unit": "ys_site_barracks",
+"plane": 0,
+"text": "about 8 m² enclosed and claimed by no room (x -101.0..-93.0, z 149.9..150.9); under mesh #ffffff 1.0x1.0x1.0 under ? in ? 1.6 m over the probe, over ground in ? 1.5 m under it; beside ys_site_barracks:mess.hall, ys_site_barracks:galley.kitchen, ys_site_barracks:dorm_a.barracks",
+"code": "U2",
+"sheet": "ys_site_barracks/00-y0.svg",
+"area": 8,
+"bbox": [
+-101.05,
+-93.05,
+149.95,
+150.95
+],
+"beside": [
+"ys_site_barracks:mess.hall",
+"ys_site_barracks:galley.kitchen",
+"ys_site_barracks:dorm_a.barracks"
+],
+"up": 1.6,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -90.05,
+"y": 0,
+"z": 150.45,
+"unit": "ys_site_barracks",
+"plane": 0,
+"text": "about 4 m² enclosed and claimed by no room (x -92.0..-88.0, z 149.9..150.9); under mesh #ffffff 1.0x1.0x1.0 under ? in ? 1.6 m over the probe, over ground in ? 1.5 m under it; beside ys_site_barracks:dorm_a.barracks, ys_site_barracks:mess.hall",
+"code": "U3",
+"sheet": "ys_site_barracks/00-y0.svg",
+"area": 4,
+"bbox": [
+-92.05,
+-88.05,
+149.95,
+150.95
+],
+"beside": [
+"ys_site_barracks:dorm_a.barracks",
+"ys_site_barracks:mess.hall"
+],
+"up": 1.6,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 29.95,
+"y": 0,
+"z": 383.71,
+"unit": "ys_site_rangers_hall.1",
+"plane": 0,
+"text": "about 11 m² enclosed and claimed by no room (x 27.4..32.5, z 381.9..384.9); under mesh #ffffff 1.0x1.0x1.0 under ? in ? 5.9 m over the probe, over site-ground-ranger_hq in ? 1.5 m under it; beside ys_site_rangers_hall.1:hall.hall",
+"code": "U1",
+"sheet": "ys_site_rangers_hall.1/00-y0.svg",
+"area": 11,
+"bbox": [
+27.45,
+32.45,
+381.85,
+384.85
+],
+"beside": [
+"ys_site_rangers_hall.1:hall.hall"
+],
+"up": 5.9,
+"down": 1.47
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0,
+"text": "the way out ys_site_rangers_hall.1:duty.guard>out (\"outside\") comes out in enclosed space no room claims (under mesh #ffffff 1.9x1.0x1.8 under ? in ?, 2.29 m up)",
+"x": 20.5,
+"z": 381.95,
+"id": "ys_site_rangers_hall.1:duty.guard>out",
+"to": "outside",
+"room": "ys_site_rangers_hall.1:duty.guard",
+"unit": "ys_site_rangers_hall.1",
+"plane": 0,
+"code": "D1",
+"sheet": "ys_site_rangers_hall.1/00-y0.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0,
+"text": "the way out ys_site_rangers_hall.1:hall.hall>out (\"outside\") comes out in enclosed space no room claims (under mesh #ffffff 1.0x1.0x1.0 under ? in ?, 5.9 m up)",
+"x": 30,
+"z": 381.95,
+"id": "ys_site_rangers_hall.1:hall.hall>out",
+"to": "outside",
+"room": "ys_site_rangers_hall.1:hall.hall",
+"unit": "ys_site_rangers_hall.1",
+"plane": 0,
+"code": "D2",
+"sheet": "ys_site_rangers_hall.1/00-y0.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 29.35,
+"y": 4.5,
+"z": 383.75,
+"unit": "ys_site_rangers_hall.1",
+"plane": 4.5,
+"text": "about 10 m² enclosed and claimed by no room (x 26.4..32.5, z 382.9..384.9); under mesh #ffffff 1.0x1.0x1.0 under ? in ? 1.4 m over the probe, over site-ground-ranger_hq in ? 6.0 m under it; beside ys_site_rangers_hall.1:hall.hall",
+"code": "U1",
+"sheet": "ys_site_rangers_hall.1/01-y4_5.svg",
+"area": 10,
+"bbox": [
+26.45,
+32.45,
+382.85,
+384.85
+],
+"beside": [
+"ys_site_rangers_hall.1:hall.hall"
+],
+"up": 1.4,
+"down": 5.97
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -6.55,
+"y": 0,
+"z": 446.95,
+"unit": "ys_site_family_row.1",
+"plane": 0,
+"text": "about 7 m² enclosed and claimed by no room (x -7.0..-6.0, z 443.4..450.4); under mesh #ffffff 1.0x1.0x1.0 under ? in ? 1.8 m over the probe, over mesh #ffffff 1.0x1.0x1.0 under ? in ? 1.5 m under it; beside ys_site_family_row.1:home_a.cottage, ys_site_family_row.1:home_b.cottage, ys_site_family_row.1:store_a.store, ys_site_family_row.1:store_b.store",
+"code": "U1",
+"sheet": "ys_site_family_row.1/00-y0.svg",
+"area": 7,
+"bbox": [
+-7.05,
+-6.05,
+443.45,
+450.45
+],
+"beside": [
+"ys_site_family_row.1:home_a.cottage",
+"ys_site_family_row.1:home_b.cottage",
+"ys_site_family_row.1:store_a.store",
+"ys_site_family_row.1:store_b.store"
+],
+"up": 1.8,
+"down": 1.46
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0,
+"text": "the way out ys_site_family_row.1:home_b.cottage>out (\"outside\") comes out in enclosed space no room claims (under mesh #ffffff 1.0x1.0x1.0 under ? in ?, 0.8 m up)",
+"x": -9.75,
+"z": 443.45,
+"id": "ys_site_family_row.1:home_b.cottage>out",
+"to": "outside",
+"room": "ys_site_family_row.1:home_b.cottage",
+"unit": "ys_site_family_row.1",
+"plane": 0,
+"code": "D1",
+"sheet": "ys_site_family_row.1/00-y0.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0,
+"text": "the way out ys_site_family_row.3:home_a.cottage>out (\"outside\") comes out in enclosed space no room claims (under mesh #ffffff 1.0x1.0x1.0 under ? in ?, 0.8 m up)",
+"x": 71.25,
+"z": 443.45,
+"id": "ys_site_family_row.3:home_a.cottage>out",
+"to": "outside",
+"room": "ys_site_family_row.3:home_a.cottage",
+"unit": "ys_site_family_row.3",
+"plane": 0,
+"code": "D1",
+"sheet": "ys_site_family_row.3/00-y0.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0,
+"text": "the way out ys_site_family_row.4:home_a.cottage>out (\"outside\") comes out in enclosed space no room claims (under mesh #ffffff 1.0x1.0x1.0 under ? in ?, 0.8 m up)",
+"x": 84.75,
+"z": 443.45,
+"id": "ys_site_family_row.4:home_a.cottage>out",
+"to": "outside",
+"room": "ys_site_family_row.4:home_a.cottage",
+"unit": "ys_site_family_row.4",
+"plane": 0,
+"code": "D1",
+"sheet": "ys_site_family_row.4/00-y0.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0,
+"text": "the way out ys_site_family_row.4:home_b.cottage>out (\"outside\") comes out in enclosed space no room claims (under mesh #ffffff 1.0x1.0x1.0 under ? in ?, 0.8 m up)",
+"x": 79.25,
+"z": 443.45,
+"id": "ys_site_family_row.4:home_b.cottage>out",
+"to": "outside",
+"room": "ys_site_family_row.4:home_b.cottage",
+"unit": "ys_site_family_row.4",
+"plane": 0,
+"code": "D2",
+"sheet": "ys_site_family_row.4/00-y0.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0,
+"text": "the way out ys_site_barracks.1:mess.hall>out (\"outside\") comes out in enclosed space no room claims (under mesh #ffffff 1.0x1.0x1.0 under ? in ?, 1.8 m up)",
+"x": -18.95,
+"z": 384,
+"id": "ys_site_barracks.1:mess.hall>out",
+"to": "outside",
+"room": "ys_site_barracks.1:mess.hall",
+"unit": "ys_site_barracks.1",
+"plane": 0,
+"code": "D1",
+"sheet": "ys_site_barracks.1/00-y0.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0,
+"text": "the way out ys_site_barracks.2:dorm_b.barracks>out (\"outside\") comes out in enclosed space no room claims (under mesh #ffffff 1.0x1.0x1.0 under ? in ?, 1.8 m up)",
+"x": -18.95,
+"z": 424.45,
+"id": "ys_site_barracks.2:dorm_b.barracks>out",
+"to": "outside",
+"room": "ys_site_barracks.2:dorm_b.barracks",
+"unit": "ys_site_barracks.2",
+"plane": 0,
+"code": "D1",
+"sheet": "ys_site_barracks.2/00-y0.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -55.05,
+"y": 0,
+"z": 669.45,
+"unit": "ys_site_caravanserai.1",
+"plane": 0,
+"text": "about 8 m² enclosed and claimed by no room (x -55.5..-54.5, z 665.5..673.5); under mesh #ffffff 1.0x1.0x1.0 under ? in ? 1.4 m over the probe, over site-ground-lasso in ? 1.5 m under it; beside ys_site_caravanserai.1:taproom.tavern, ys_site_caravanserai.1:dorm.dormitory",
+"code": "U1",
+"sheet": "ys_site_caravanserai.1/00-y0.svg",
+"area": 8,
+"bbox": [
+-55.55,
+-54.55,
+665.45,
+673.45
+],
+"beside": [
+"ys_site_caravanserai.1:taproom.tavern",
+"ys_site_caravanserai.1:dorm.dormitory"
+],
+"up": 1.4,
+"down": 1.47
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0,
+"text": "the way out ys_site_caravanserai.1:dorm.dormitory>out (\"outside\") comes out in enclosed space no room claims (under mesh #ffffff 1.0x1.0x1.0 under ? in ?, 0.92 m up)",
+"x": -56.45,
+"z": 662.5,
+"id": "ys_site_caravanserai.1:dorm.dormitory>out",
+"to": "outside",
+"room": "ys_site_caravanserai.1:dorm.dormitory",
+"unit": "ys_site_caravanserai.1",
+"plane": 0,
+"code": "D1",
+"sheet": "ys_site_caravanserai.1/00-y0.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0,
+"text": "the way out ys_site_caravanserai.1:taproom.tavern>out (\"outside\") comes out in enclosed space no room claims (under mesh #ffffff 1.0x1.0x1.0 under ? in ?, 1.4 m up)",
+"x": -56.45,
+"z": 672,
+"id": "ys_site_caravanserai.1:taproom.tavern>out",
+"to": "outside",
+"room": "ys_site_caravanserai.1:taproom.tavern",
+"unit": "ys_site_caravanserai.1",
+"plane": 0,
+"code": "D2",
+"sheet": "ys_site_caravanserai.1/00-y0.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0,
+"text": "the way out ys_site_geo_workshop.1:shop.workshop>out (\"outside\") comes out in enclosed space no room claims (under mesh #ffffff 1.0x1.0x1.0 under ? in ?, 1.4 m up)",
+"x": 64.25,
+"z": 671.95,
+"id": "ys_site_geo_workshop.1:shop.workshop>out",
+"to": "outside",
+"room": "ys_site_geo_workshop.1:shop.workshop",
+"unit": "ys_site_geo_workshop.1",
+"plane": 0,
+"code": "D1",
+"sheet": "ys_site_geo_workshop.1/00-y0.svg"
+}
+],
+"rooms": {
+"ys_site_rangers_hall:hall.hall": {
+"floor": 0.04,
+"ceiling": 7.9,
+"pieces": 13,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-92.44,
+0.04,
+101.16,
+-92.44,
+0.04,
+92.54,
+-103.56,
+0.04,
+101.16
+],
+"ceilTri": [
+-92.44,
+7.9,
+92.54,
+-92.44,
+7.9,
+101.16,
+-103.56,
+7.9,
+92.54
+],
+"ceilAt": [
+-95.45,
+94.87
+]
+},
+"ys_site_rangers_hall:maps.war_room": {
+"floor": 0.04,
+"ceiling": 7.9,
+"pieces": 11,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-92.44,
+0.04,
+106.66,
+-92.44,
+0.04,
+102.04,
+-103.56,
+0.04,
+106.66
+],
+"ceilTri": [
+-92.44,
+7.9,
+102.04,
+-92.44,
+7.9,
+106.66,
+-103.56,
+7.9,
+102.04
+],
+"ceilAt": [
+-95.45,
+103.29
+]
+},
+"ys_site_rangers_hall:duty.guard": {
+"floor": 0.04,
+"ceiling": 5.1,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-85.44,
+0.04,
+92.54,
+-91.56,
+0.04,
+92.54,
+-91.56,
+0.04,
+99.16
+],
+"ceilTri": [
+-85.44,
+5.1,
+92.54,
+-85.44,
+5.1,
+99.16,
+-91.56,
+5.1,
+92.54
+],
+"ceilAt": [
+-87.1,
+94.33
+]
+},
+"ys_site_rangers_hall:records.study": {
+"floor": 0.04,
+"ceiling": 5.1,
+"pieces": 7,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-85.44,
+0.04,
+100.04,
+-91.56,
+0.04,
+100.04,
+-91.56,
+0.04,
+106.66
+],
+"ceilTri": [
+-85.44,
+5.1,
+100.04,
+-85.44,
+5.1,
+106.66,
+-91.56,
+5.1,
+100.04
+],
+"ceilAt": [
+-87.1,
+101.83
+]
+},
+"ys_site_rangers_hall:arms.armoury": {
+"floor": 0.04,
+"ceiling": 5.1,
+"pieces": 8,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-104.44,
+0.04,
+92.54,
+-110.56,
+0.04,
+92.54,
+-110.56,
+0.04,
+99.16
+],
+"ceilTri": [
+-104.44,
+5.1,
+92.54,
+-104.44,
+5.1,
+99.16,
+-110.56,
+5.1,
+92.54
+],
+"ceilAt": [
+-106.1,
+94.33
+]
+},
+"ys_site_rangers_hall:stores.store": {
+"floor": 0.04,
+"ceiling": 5.1,
+"pieces": 9,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-104.44,
+0.04,
+100.04,
+-110.56,
+0.04,
+100.04,
+-110.56,
+0.04,
+106.66
+],
+"ceilTri": [
+-104.44,
+5.1,
+100.04,
+-104.44,
+5.1,
+106.66,
+-110.56,
+5.1,
+100.04
+],
+"ceilAt": [
+-106.1,
+101.83
+]
+},
+"ys_site_barracks:dorm_a.barracks": {
+"floor": 0.04,
+"ceiling": 4.1,
+"pieces": 9,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-82.94,
+0.04,
+151.94,
+-91.56,
+0.04,
+151.94,
+-91.56,
+0.04,
+160.06
+],
+"ceilTri": [
+-82.94,
+4.1,
+151.94,
+-82.94,
+4.1,
+160.06,
+-91.56,
+4.1,
+151.94
+],
+"ceilAt": [
+-85.27,
+154.14
+]
+},
+"ys_site_barracks:mess.hall": {
+"floor": 0.04,
+"ceiling": 4.1,
+"pieces": 8,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-92.44,
+0.04,
+151.94,
+-98.56,
+0.04,
+151.94,
+-98.56,
+0.04,
+160.06
+],
+"ceilTri": [
+-92.44,
+4.1,
+151.94,
+-92.44,
+4.1,
+160.06,
+-98.56,
+4.1,
+151.94
+],
+"ceilAt": [
+-94.1,
+154.14
+]
+},
+"ys_site_barracks:galley.kitchen": {
+"floor": 0.04,
+"ceiling": 4.1,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-99.44,
+0.04,
+160.06,
+-99.44,
+0.04,
+151.94,
+-102.16,
+0.04,
+160.06
+],
+"ceilTri": [
+-99.44,
+4.1,
+151.94,
+-99.44,
+4.1,
+160.06,
+-102.16,
+4.1,
+151.94
+],
+"ceilAt": [
+-100.18,
+154.14
+]
+},
+"ys_site_barracks:dorm_b.barracks": {
+"floor": 0.04,
+"ceiling": 4.1,
+"pieces": 9,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-103.04,
+0.04,
+151.94,
+-111.06,
+0.04,
+151.94,
+-111.06,
+0.04,
+160.06
+],
+"ceilTri": [
+-103.04,
+4.1,
+151.94,
+-103.04,
+4.1,
+160.06,
+-111.06,
+4.1,
+151.94
+],
+"ceilAt": [
+-105.21,
+154.14
+]
+},
+"ys_site_storehouse:bay_a.store": {
+"floor": 0.04,
+"ceiling": 4.7,
+"pieces": 9,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-44.94,
+0.04,
+159.16,
+-44.94,
+0.04,
+150.84,
+-51.06,
+0.04,
+159.16
+],
+"ceilTri": [
+-44.94,
+4.7,
+150.84,
+-44.94,
+4.7,
+159.16,
+-51.06,
+4.7,
+150.84
+],
+"ceilAt": [
+-46.6,
+153.09
+]
+},
+"ys_site_storehouse:bay_b.armoury": {
+"floor": 0.04,
+"ceiling": 4.7,
+"pieces": 8,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-51.94,
+0.04,
+159.16,
+-51.94,
+0.04,
+150.84,
+-58.06,
+0.04,
+159.16
+],
+"ceilTri": [
+-51.94,
+4.7,
+150.84,
+-51.94,
+4.7,
+159.16,
+-58.06,
+4.7,
+150.84
+],
+"ceilAt": [
+-53.6,
+153.09
+]
+},
+"ys_site_storehouse:bay_c.store": {
+"floor": 0.04,
+"ceiling": 4.7,
+"pieces": 7,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-58.94,
+0.04,
+150.84,
+-65.06,
+0.04,
+150.84,
+-65.06,
+0.04,
+159.16
+],
+"ceilTri": [
+-58.94,
+4.7,
+150.84,
+-58.94,
+4.7,
+159.16,
+-65.06,
+4.7,
+150.84
+],
+"ceilAt": [
+-60.6,
+153.09
+]
+},
+"ys_site_smithy:forge.smithy": {
+"floor": 0.04,
+"ceiling": 4.3,
+"pieces": 8,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-16.44,
+0.04,
+151.94,
+-23.06,
+0.04,
+151.94,
+-23.06,
+0.04,
+160.06
+],
+"ceilTri": [
+-16.44,
+4.3,
+151.94,
+-16.44,
+4.3,
+160.06,
+-23.06,
+4.3,
+151.94
+],
+"ceilAt": [
+-18.23,
+154.14
+]
+},
+"ys_site_smithy:coal.store": {
+"floor": 0.04,
+"ceiling": 3.7,
+"pieces": 7,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-23.94,
+0.04,
+151.94,
+-27.56,
+0.04,
+151.94,
+-27.56,
+0.04,
+160.06
+],
+"ceilTri": [
+-23.94,
+3.7,
+151.94,
+-23.94,
+3.7,
+160.06,
+-27.56,
+3.7,
+151.94
+],
+"ceilAt": [
+-24.92,
+154.14
+]
+},
+"ys_site_infirmary:ward.dormitory": {
+"floor": 0.04,
+"ceiling": 3.9,
+"pieces": 11,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+11.56,
+0.04,
+160.56,
+11.56,
+0.04,
+151.44,
+5.44,
+0.04,
+160.56
+],
+"ceilTri": [
+11.56,
+3.9,
+151.44,
+11.56,
+3.9,
+160.56,
+5.44,
+3.9,
+151.44
+],
+"ceilAt": [
+9.9,
+153.91
+]
+},
+"ys_site_infirmary:surgery.study": {
+"floor": 0.04,
+"ceiling": 3.9,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+4.56,
+0.04,
+156.44,
+0.44,
+0.04,
+156.44,
+0.44,
+0.04,
+160.56
+],
+"ceilTri": [
+4.56,
+3.9,
+156.44,
+4.56,
+3.9,
+160.56,
+0.44,
+3.9,
+156.44
+],
+"ceilAt": [
+3.44,
+157.56
+]
+},
+"ys_site_infirmary:kitchen.kitchen": {
+"floor": 0.04,
+"ceiling": 3.9,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+4.56,
+0.04,
+151.44,
+0.44,
+0.04,
+151.44,
+0.44,
+0.04,
+155.56
+],
+"ceilTri": [
+4.56,
+3.9,
+151.44,
+4.56,
+3.9,
+155.56,
+0.44,
+3.9,
+151.44
+],
+"ceilAt": [
+3.44,
+152.56
+]
+},
+"ys_site_commander_house:hall.hall": {
+"floor": 0.04,
+"ceiling": 4.3,
+"pieces": 11,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+40.56,
+0.04,
+156.56,
+40.56,
+0.04,
+150.44,
+32.44,
+0.04,
+156.56
+],
+"ceilTri": [
+40.56,
+4.3,
+150.44,
+40.56,
+4.3,
+156.56,
+32.44,
+4.3,
+150.44
+],
+"ceilAt": [
+38.36,
+152.1
+]
+},
+"ys_site_commander_house:office.study": {
+"floor": 0.04,
+"ceiling": 4.3,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+31.56,
+0.04,
+156.56,
+31.56,
+0.04,
+150.44,
+28.44,
+0.04,
+156.56
+],
+"ceilTri": [
+31.56,
+4.3,
+150.44,
+31.56,
+4.3,
+156.56,
+28.44,
+4.3,
+150.44
+],
+"ceilAt": [
+30.71,
+152.1
+]
+},
+"ys_site_commander_house:bed.bedroom": {
+"floor": 0.04,
+"ceiling": 4.3,
+"pieces": 9,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+40.56,
+0.04,
+157.44,
+35.44,
+0.04,
+157.44,
+35.44,
+0.04,
+163.56
+],
+"ceilTri": [
+40.56,
+4.3,
+157.44,
+40.56,
+4.3,
+163.56,
+35.44,
+4.3,
+157.44
+],
+"ceilAt": [
+39.17,
+159.1
+]
+},
+"ys_site_commander_house:kitchen.kitchen": {
+"floor": 0.04,
+"ceiling": 4.3,
+"pieces": 8,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+34.56,
+0.04,
+157.44,
+28.44,
+0.04,
+157.44,
+28.44,
+0.04,
+163.56
+],
+"ceilTri": [
+34.56,
+4.3,
+157.44,
+34.56,
+4.3,
+163.56,
+28.44,
+4.3,
+157.44
+],
+"ceilAt": [
+32.9,
+159.1
+]
+},
+"ys_site_officers_house:living.living": {
+"floor": 0.04,
+"ceiling": 3.9,
+"pieces": 10,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+69.06,
+0.04,
+156.56,
+69.06,
+0.04,
+150.94,
+62.94,
+0.04,
+156.56
+],
+"ceilTri": [
+69.06,
+3.9,
+150.94,
+69.06,
+3.9,
+156.56,
+62.94,
+3.9,
+150.94
+],
+"ceilAt": [
+67.4,
+152.46
+]
+},
+"ys_site_officers_house:bed.bedroom": {
+"floor": 0.04,
+"ceiling": 3.9,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+62.06,
+0.04,
+150.94,
+58.94,
+0.04,
+150.94,
+58.94,
+0.04,
+156.56
+],
+"ceilTri": [
+62.06,
+3.9,
+150.94,
+62.06,
+3.9,
+156.56,
+58.94,
+3.9,
+150.94
+],
+"ceilAt": [
+61.21,
+152.46
+]
+},
+"ys_site_officers_house:kitchen.kitchen": {
+"floor": 0.04,
+"ceiling": 3.9,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+69.06,
+0.04,
+161.06,
+69.06,
+0.04,
+157.44,
+63.44,
+0.04,
+161.06
+],
+"ceilTri": [
+69.06,
+3.9,
+157.44,
+69.06,
+3.9,
+161.06,
+63.44,
+3.9,
+157.44
+],
+"ceilAt": [
+67.54,
+160.08
+]
+},
+"ys_site_officers_house:store.store": {
+"floor": 0.04,
+"ceiling": 3.9,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+62.56,
+0.04,
+161.06,
+62.56,
+0.04,
+157.44,
+58.94,
+0.04,
+161.06
+],
+"ceilTri": [
+62.56,
+3.9,
+157.44,
+62.56,
+3.9,
+161.06,
+58.94,
+3.9,
+157.44
+],
+"ceilAt": [
+61.58,
+158.42
+]
+},
+"ys_site_family_row:home_a.cottage": {
+"floor": 0.04,
+"ceiling": 3.3,
+"pieces": 8,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+96.56,
+0.04,
+150.44,
+91.94,
+0.04,
+150.44,
+91.94,
+0.04,
+157.26
+],
+"ceilTri": [
+96.56,
+3.3,
+150.44,
+96.56,
+3.3,
+157.26,
+91.94,
+3.3,
+150.44
+],
+"ceilAt": [
+95.31,
+152.29
+]
+},
+"ys_site_family_row:home_b.cottage": {
+"floor": 0.04,
+"ceiling": 3.3,
+"pieces": 8,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+91.06,
+0.04,
+150.44,
+86.44,
+0.04,
+150.44,
+86.44,
+0.04,
+157.26
+],
+"ceilTri": [
+91.06,
+3.3,
+150.44,
+91.06,
+3.3,
+157.26,
+86.44,
+3.3,
+150.44
+],
+"ceilAt": [
+89.81,
+152.29
+]
+},
+"ys_site_family_row:store_a.store": {
+"floor": 0.04,
+"ceiling": 2.9,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+96.56,
+0.04,
+158.14,
+91.94,
+0.04,
+158.14,
+91.94,
+0.04,
+160.56
+],
+"ceilTri": [
+96.56,
+2.9,
+158.14,
+96.56,
+2.9,
+160.56,
+91.94,
+2.9,
+158.14
+],
+"ceilAt": [
+95.31,
+158.8
+]
+},
+"ys_site_family_row:store_b.store": {
+"floor": 0.04,
+"ceiling": 2.9,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+91.06,
+0.04,
+158.14,
+86.44,
+0.04,
+158.14,
+86.44,
+0.04,
+160.56
+],
+"ceilTri": [
+91.06,
+2.9,
+158.14,
+91.06,
+2.9,
+160.56,
+86.44,
+2.9,
+158.14
+],
+"ceilAt": [
+89.81,
+158.8
+]
+},
+"ys_site_caravanserai:taproom.tavern": {
+"floor": 0.04,
+"ceiling": 4.1,
+"pieces": 11,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-98.44,
+0.04,
+186.56,
+-98.44,
+0.04,
+180.44,
+-106.56,
+0.04,
+186.56
+],
+"ceilTri": [
+-98.44,
+4.1,
+180.44,
+-98.44,
+4.1,
+186.56,
+-106.56,
+4.1,
+180.44
+],
+"ceilAt": [
+-100.64,
+182.1
+]
+},
+"ys_site_caravanserai:kitchen.kitchen": {
+"floor": 0.04,
+"ceiling": 3.7,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-98.44,
+0.04,
+187.44,
+-102.56,
+0.04,
+187.44,
+-102.56,
+0.04,
+191.56
+],
+"ceilTri": [
+-98.44,
+3.7,
+187.44,
+-98.44,
+3.7,
+191.56,
+-102.56,
+3.7,
+187.44
+],
+"ceilAt": [
+-99.56,
+188.56
+]
+},
+"ys_site_caravanserai:store.store": {
+"floor": 0.04,
+"ceiling": 3.7,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-103.44,
+0.04,
+187.44,
+-106.56,
+0.04,
+187.44,
+-106.56,
+0.04,
+191.56
+],
+"ceilTri": [
+-103.44,
+3.7,
+187.44,
+-103.44,
+3.7,
+191.56,
+-106.56,
+3.7,
+187.44
+],
+"ceilAt": [
+-104.29,
+188.56
+]
+},
+"ys_site_caravanserai:dorm.dormitory": {
+"floor": 0.04,
+"ceiling": 4.1,
+"pieces": 11,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-107.44,
+0.04,
+191.56,
+-107.44,
+0.04,
+180.44,
+-111.56,
+0.04,
+191.56
+],
+"ceilTri": [
+-107.44,
+4.1,
+180.44,
+-107.44,
+4.1,
+191.56,
+-111.56,
+4.1,
+180.44
+],
+"ceilAt": [
+-108.56,
+183.45
+]
+},
+"ys_site_counting_house:counting.counting_house": {
+"floor": 0.04,
+"ceiling": 4.1,
+"pieces": 12,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-71.44,
+0.04,
+188.56,
+-71.44,
+0.04,
+180.44,
+-77.06,
+0.04,
+188.56
+],
+"ceilTri": [
+-71.44,
+4.1,
+180.44,
+-71.44,
+4.1,
+188.56,
+-77.06,
+4.1,
+180.44
+],
+"ceilAt": [
+-72.96,
+182.64
+]
+},
+"ys_site_counting_house:factor.cottage": {
+"floor": 0.04,
+"ceiling": 3.7,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-77.94,
+0.04,
+188.56,
+-77.94,
+0.04,
+184.94,
+-81.56,
+0.04,
+188.56
+],
+"ceilTri": [
+-77.94,
+3.7,
+184.94,
+-77.94,
+3.7,
+188.56,
+-81.56,
+3.7,
+184.94
+],
+"ceilAt": [
+-78.92,
+185.92
+]
+},
+"ys_site_counting_house:strong.store": {
+"floor": 0.04,
+"ceiling": 3.7,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-77.94,
+0.04,
+184.06,
+-77.94,
+0.04,
+180.44,
+-81.56,
+0.04,
+184.06
+],
+"ceilTri": [
+-77.94,
+3.7,
+180.44,
+-77.94,
+3.7,
+184.06,
+-81.56,
+3.7,
+180.44
+],
+"ceilAt": [
+-78.92,
+181.42
+]
+},
+"ys_site_survey_house:chapter.geo_chapter": {
+"floor": 0.04,
+"ceiling": 4.1,
+"pieces": 10,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-42.44,
+0.04,
+180.44,
+-48.06,
+0.04,
+180.44,
+-48.06,
+0.04,
+189.56
+],
+"ceilTri": [
+-42.44,
+4.1,
+180.44,
+-42.44,
+4.1,
+189.56,
+-48.06,
+4.1,
+180.44
+],
+"ceilAt": [
+-43.96,
+182.91
+]
+},
+"ys_site_survey_house:assay.geo_assay": {
+"floor": 0.04,
+"ceiling": 3.7,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-48.94,
+0.04,
+189.56,
+-48.94,
+0.04,
+185.44,
+-54.56,
+0.04,
+189.56
+],
+"ceilTri": [
+-48.94,
+3.7,
+185.44,
+-48.94,
+3.7,
+189.56,
+-54.56,
+3.7,
+185.44
+],
+"ceilAt": [
+-50.46,
+188.44
+]
+},
+"ys_site_survey_house:bunks.dormitory": {
+"floor": 0.04,
+"ceiling": 3.7,
+"pieces": 8,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-48.94,
+0.04,
+184.56,
+-48.94,
+0.04,
+180.44,
+-54.56,
+0.04,
+184.56
+],
+"ceilTri": [
+-48.94,
+3.7,
+180.44,
+-48.94,
+3.7,
+184.56,
+-54.56,
+3.7,
+180.44
+],
+"ceilAt": [
+-50.46,
+183.44
+]
+},
+"ys_site_geo_workshop:shop.workshop": {
+"floor": 0.04,
+"ceiling": 4.3,
+"pieces": 7,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-13.44,
+0.04,
+180.44,
+-19.06,
+0.04,
+180.44,
+-19.06,
+0.04,
+190.56
+],
+"ceilTri": [
+-13.44,
+4.3,
+180.44,
+-13.44,
+4.3,
+190.56,
+-19.06,
+4.3,
+180.44
+],
+"ceilAt": [
+-14.96,
+183.18
+]
+},
+"ys_site_geo_workshop:store.store": {
+"floor": 0.04,
+"ceiling": 3.7,
+"pieces": 9,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-19.94,
+0.04,
+180.44,
+-25.56,
+0.04,
+180.44,
+-25.56,
+0.04,
+190.56
+],
+"ceilTri": [
+-19.94,
+3.7,
+180.44,
+-19.94,
+3.7,
+190.56,
+-25.56,
+3.7,
+180.44
+],
+"ceilAt": [
+-21.46,
+183.18
+]
+},
+"ys_site_rangers_hall.1:hall.hall": {
+"floor": 0.04,
+"ceiling": 7.9,
+"pieces": 13,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+24.44,
+0.04,
+381.96,
+35.56,
+0.04,
+381.96,
+35.56,
+0.04,
+373.34
+],
+"ceilTri": [
+24.44,
+7.9,
+381.96,
+24.44,
+7.9,
+373.34,
+35.56,
+7.9,
+381.96
+],
+"ceilAt": [
+27.45,
+379.63
+]
+},
+"ys_site_rangers_hall.1:maps.war_room": {
+"floor": 0.04,
+"ceiling": 7.9,
+"pieces": 11,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+24.44,
+0.04,
+372.46,
+35.56,
+0.04,
+372.46,
+35.56,
+0.04,
+367.84
+],
+"ceilTri": [
+24.44,
+7.9,
+367.84,
+35.56,
+7.9,
+367.84,
+35.56,
+7.9,
+372.46
+],
+"ceilAt": [
+32.55,
+369.09
+]
+},
+"ys_site_rangers_hall.1:duty.guard": {
+"floor": 0.04,
+"ceiling": 5.1,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+17.44,
+0.04,
+375.34,
+17.44,
+0.04,
+381.96,
+23.56,
+0.04,
+375.34
+],
+"ceilTri": [
+17.44,
+5.1,
+375.34,
+23.56,
+5.1,
+375.34,
+23.56,
+5.1,
+381.96
+],
+"ceilAt": [
+21.9,
+377.13
+]
+},
+"ys_site_rangers_hall.1:records.study": {
+"floor": 0.04,
+"ceiling": 5.1,
+"pieces": 7,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+17.44,
+0.04,
+367.84,
+17.44,
+0.04,
+374.46,
+23.56,
+0.04,
+367.84
+],
+"ceilTri": [
+17.44,
+5.1,
+367.84,
+23.56,
+5.1,
+367.84,
+23.56,
+5.1,
+374.46
+],
+"ceilAt": [
+21.9,
+369.63
+]
+},
+"ys_site_rangers_hall.1:arms.armoury": {
+"floor": 0.04,
+"ceiling": 5.1,
+"pieces": 8,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+36.44,
+0.04,
+375.34,
+36.44,
+0.04,
+381.96,
+42.56,
+0.04,
+375.34
+],
+"ceilTri": [
+36.44,
+5.1,
+375.34,
+42.56,
+5.1,
+375.34,
+42.56,
+5.1,
+381.96
+],
+"ceilAt": [
+40.9,
+377.13
+]
+},
+"ys_site_rangers_hall.1:stores.store": {
+"floor": 0.04,
+"ceiling": 5.1,
+"pieces": 9,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+36.44,
+0.04,
+367.84,
+36.44,
+0.04,
+374.46,
+42.56,
+0.04,
+367.84
+],
+"ceilTri": [
+36.44,
+5.1,
+367.84,
+42.56,
+5.1,
+367.84,
+42.56,
+5.1,
+374.46
+],
+"ceilAt": [
+40.9,
+369.63
+]
+},
+"ys_site_commander_house.1:hall.hall": {
+"floor": 0.04,
+"ceiling": 4.3,
+"pieces": 11,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+0.44,
+0.04,
+379.06,
+8.56,
+0.04,
+379.06,
+8.56,
+0.04,
+372.94
+],
+"ceilTri": [
+0.44,
+4.3,
+372.94,
+8.56,
+4.3,
+372.94,
+8.56,
+4.3,
+379.06
+],
+"ceilAt": [
+6.36,
+374.6
+]
+},
+"ys_site_commander_house.1:office.study": {
+"floor": 0.04,
+"ceiling": 4.3,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+9.44,
+0.04,
+372.94,
+9.44,
+0.04,
+379.06,
+12.56,
+0.04,
+372.94
+],
+"ceilTri": [
+9.44,
+4.3,
+372.94,
+12.56,
+4.3,
+372.94,
+12.56,
+4.3,
+379.06
+],
+"ceilAt": [
+11.71,
+374.6
+]
+},
+"ys_site_commander_house.1:bed.bedroom": {
+"floor": 0.04,
+"ceiling": 4.3,
+"pieces": 9,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+0.44,
+0.04,
+365.94,
+0.44,
+0.04,
+372.06,
+5.56,
+0.04,
+365.94
+],
+"ceilTri": [
+0.44,
+4.3,
+365.94,
+5.56,
+4.3,
+365.94,
+5.56,
+4.3,
+372.06
+],
+"ceilAt": [
+4.17,
+367.6
+]
+},
+"ys_site_commander_house.1:kitchen.kitchen": {
+"floor": 0.04,
+"ceiling": 4.3,
+"pieces": 8,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+6.44,
+0.04,
+365.94,
+6.44,
+0.04,
+372.06,
+12.56,
+0.04,
+365.94
+],
+"ceilTri": [
+6.44,
+4.3,
+365.94,
+12.56,
+4.3,
+365.94,
+12.56,
+4.3,
+372.06
+],
+"ceilAt": [
+10.9,
+367.6
+]
+},
+"ys_site_officers_house.1:living.living": {
+"floor": 0.04,
+"ceiling": 3.9,
+"pieces": 10,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-16.06,
+0.04,
+377.56,
+-9.94,
+0.04,
+377.56,
+-9.94,
+0.04,
+371.94
+],
+"ceilTri": [
+-16.06,
+3.9,
+371.94,
+-9.94,
+3.9,
+371.94,
+-9.94,
+3.9,
+377.56
+],
+"ceilAt": [
+-11.6,
+373.46
+]
+},
+"ys_site_officers_house.1:bed.bedroom": {
+"floor": 0.04,
+"ceiling": 3.9,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-9.06,
+0.04,
+371.94,
+-9.06,
+0.04,
+377.56,
+-5.94,
+0.04,
+371.94
+],
+"ceilTri": [
+-9.06,
+3.9,
+371.94,
+-5.94,
+3.9,
+371.94,
+-5.94,
+3.9,
+377.56
+],
+"ceilAt": [
+-6.79,
+373.46
+]
+},
+"ys_site_officers_house.1:kitchen.kitchen": {
+"floor": 0.04,
+"ceiling": 3.9,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-16.06,
+0.04,
+371.06,
+-10.44,
+0.04,
+371.06,
+-10.44,
+0.04,
+367.44
+],
+"ceilTri": [
+-16.06,
+3.9,
+371.06,
+-16.06,
+3.9,
+367.44,
+-10.44,
+3.9,
+371.06
+],
+"ceilAt": [
+-14.54,
+370.08
+]
+},
+"ys_site_officers_house.1:store.store": {
+"floor": 0.04,
+"ceiling": 3.9,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-9.56,
+0.04,
+367.44,
+-9.56,
+0.04,
+371.06,
+-5.94,
+0.04,
+367.44
+],
+"ceilTri": [
+-9.56,
+3.9,
+371.06,
+-9.56,
+3.9,
+367.44,
+-5.94,
+3.9,
+371.06
+],
+"ceilAt": [
+-7.75,
+369.25
+]
+},
+"ys_site_officers_house.2:living.living": {
+"floor": 0.04,
+"ceiling": 3.9,
+"pieces": 10,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+66.94,
+0.04,
+377.56,
+73.06,
+0.04,
+377.56,
+73.06,
+0.04,
+371.94
+],
+"ceilTri": [
+66.94,
+3.9,
+371.94,
+73.06,
+3.9,
+371.94,
+73.06,
+3.9,
+377.56
+],
+"ceilAt": [
+71.4,
+373.46
+]
+},
+"ys_site_officers_house.2:bed.bedroom": {
+"floor": 0.04,
+"ceiling": 3.9,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+73.94,
+0.04,
+377.56,
+77.06,
+0.04,
+377.56,
+77.06,
+0.04,
+371.94
+],
+"ceilTri": [
+73.94,
+3.9,
+377.56,
+73.94,
+3.9,
+371.94,
+77.06,
+3.9,
+377.56
+],
+"ceilAt": [
+76.21,
+376.04
+]
+},
+"ys_site_officers_house.2:kitchen.kitchen": {
+"floor": 0.04,
+"ceiling": 3.9,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+66.94,
+0.04,
+371.06,
+72.56,
+0.04,
+371.06,
+72.56,
+0.04,
+367.44
+],
+"ceilTri": [
+66.94,
+3.9,
+367.44,
+72.56,
+3.9,
+367.44,
+72.56,
+3.9,
+371.06
+],
+"ceilAt": [
+71.04,
+368.42
+]
+},
+"ys_site_officers_house.2:store.store": {
+"floor": 0.04,
+"ceiling": 3.9,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+73.44,
+0.04,
+367.44,
+73.44,
+0.04,
+371.06,
+77.06,
+0.04,
+367.44
+],
+"ceilTri": [
+73.44,
+3.9,
+367.44,
+77.06,
+3.9,
+367.44,
+77.06,
+3.9,
+371.06
+],
+"ceilAt": [
+76.08,
+368.42
+]
+},
+"ys_site_storehouse.1:bay_a.store": {
+"floor": 0.04,
+"ceiling": 4.7,
+"pieces": 9,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+85.16,
+0.04,
+388.44,
+76.84,
+0.04,
+388.44,
+85.16,
+0.04,
+394.56
+],
+"ceilTri": [
+85.16,
+4.7,
+388.44,
+85.16,
+4.7,
+394.56,
+76.84,
+4.7,
+394.56
+],
+"ceilAt": [
+82.91,
+390.1
+]
+},
+"ys_site_storehouse.1:bay_b.armoury": {
+"floor": 0.04,
+"ceiling": 4.7,
+"pieces": 8,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+85.16,
+0.04,
+395.44,
+76.84,
+0.04,
+395.44,
+85.16,
+0.04,
+401.56
+],
+"ceilTri": [
+85.16,
+4.7,
+395.44,
+85.16,
+4.7,
+401.56,
+76.84,
+4.7,
+401.56
+],
+"ceilAt": [
+82.91,
+397.1
+]
+},
+"ys_site_storehouse.1:bay_c.store": {
+"floor": 0.04,
+"ceiling": 4.7,
+"pieces": 7,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+85.16,
+0.04,
+402.44,
+76.84,
+0.04,
+402.44,
+85.16,
+0.04,
+408.56
+],
+"ceilTri": [
+85.16,
+4.7,
+402.44,
+85.16,
+4.7,
+408.56,
+76.84,
+4.7,
+408.56
+],
+"ceilAt": [
+82.91,
+404.1
+]
+},
+"ys_site_smithy.1:forge.smithy": {
+"floor": 0.04,
+"ceiling": 4.3,
+"pieces": 8,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+84.06,
+0.04,
+415.94,
+75.94,
+0.04,
+415.94,
+84.06,
+0.04,
+422.56
+],
+"ceilTri": [
+84.06,
+4.3,
+415.94,
+84.06,
+4.3,
+422.56,
+75.94,
+4.3,
+422.56
+],
+"ceilAt": [
+81.86,
+417.73
+]
+},
+"ys_site_smithy.1:coal.store": {
+"floor": 0.04,
+"ceiling": 3.7,
+"pieces": 7,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+84.06,
+0.04,
+423.44,
+75.94,
+0.04,
+423.44,
+84.06,
+0.04,
+427.06
+],
+"ceilTri": [
+84.06,
+3.7,
+423.44,
+84.06,
+3.7,
+427.06,
+75.94,
+3.7,
+427.06
+],
+"ceilAt": [
+81.86,
+426.08
+]
+},
+"ys_site_family_row.1:home_a.cottage": {
+"floor": 0.04,
+"ceiling": 3.3,
+"pieces": 8,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-1.94,
+0.04,
+443.44,
+-6.56,
+0.04,
+443.44,
+-6.56,
+0.04,
+450.26
+],
+"ceilTri": [
+-1.94,
+3.3,
+443.44,
+-1.94,
+3.3,
+450.26,
+-6.56,
+3.3,
+443.44
+],
+"ceilAt": [
+-3.19,
+445.29
+]
+},
+"ys_site_family_row.1:home_b.cottage": {
+"floor": 0.04,
+"ceiling": 3.3,
+"pieces": 8,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-7.44,
+0.04,
+443.44,
+-12.06,
+0.04,
+443.44,
+-12.06,
+0.04,
+450.26
+],
+"ceilTri": [
+-7.44,
+3.3,
+443.44,
+-7.44,
+3.3,
+450.26,
+-12.06,
+3.3,
+443.44
+],
+"ceilAt": [
+-8.69,
+445.29
+]
+},
+"ys_site_family_row.1:store_a.store": {
+"floor": 0.04,
+"ceiling": 2.9,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-1.94,
+0.04,
+453.56,
+-1.94,
+0.04,
+451.14,
+-6.56,
+0.04,
+453.56
+],
+"ceilTri": [
+-1.94,
+2.9,
+451.14,
+-1.94,
+2.9,
+453.56,
+-6.56,
+2.9,
+451.14
+],
+"ceilAt": [
+-3.19,
+451.8
+]
+},
+"ys_site_family_row.1:store_b.store": {
+"floor": 0.04,
+"ceiling": 2.9,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-7.44,
+0.04,
+451.14,
+-12.06,
+0.04,
+451.14,
+-12.06,
+0.04,
+453.56
+],
+"ceilTri": [
+-7.44,
+2.9,
+451.14,
+-7.44,
+2.9,
+453.56,
+-12.06,
+2.9,
+451.14
+],
+"ceilAt": [
+-8.69,
+451.8
+]
+},
+"ys_site_family_row.2:home_a.cottage": {
+"floor": 0.04,
+"ceiling": 3.3,
+"pieces": 8,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+60.06,
+0.04,
+443.44,
+55.44,
+0.04,
+443.44,
+55.44,
+0.04,
+450.26
+],
+"ceilTri": [
+60.06,
+3.3,
+443.44,
+60.06,
+3.3,
+450.26,
+55.44,
+3.3,
+443.44
+],
+"ceilAt": [
+58.81,
+445.29
+]
+},
+"ys_site_family_row.2:home_b.cottage": {
+"floor": 0.04,
+"ceiling": 3.3,
+"pieces": 8,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+54.56,
+0.04,
+443.44,
+49.94,
+0.04,
+443.44,
+49.94,
+0.04,
+450.26
+],
+"ceilTri": [
+54.56,
+3.3,
+443.44,
+54.56,
+3.3,
+450.26,
+49.94,
+3.3,
+443.44
+],
+"ceilAt": [
+53.31,
+445.29
+]
+},
+"ys_site_family_row.2:store_a.store": {
+"floor": 0.04,
+"ceiling": 2.9,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+60.06,
+0.04,
+451.14,
+55.44,
+0.04,
+451.14,
+55.44,
+0.04,
+453.56
+],
+"ceilTri": [
+60.06,
+2.9,
+451.14,
+60.06,
+2.9,
+453.56,
+55.44,
+2.9,
+451.14
+],
+"ceilAt": [
+58.81,
+451.8
+]
+},
+"ys_site_family_row.2:store_b.store": {
+"floor": 0.04,
+"ceiling": 2.9,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+54.56,
+0.04,
+451.14,
+49.94,
+0.04,
+451.14,
+49.94,
+0.04,
+453.56
+],
+"ceilTri": [
+54.56,
+2.9,
+451.14,
+54.56,
+2.9,
+453.56,
+49.94,
+2.9,
+451.14
+],
+"ceilAt": [
+53.31,
+451.8
+]
+},
+"ys_site_family_row.3:home_a.cottage": {
+"floor": 0.04,
+"ceiling": 3.3,
+"pieces": 8,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+73.56,
+0.04,
+443.44,
+68.94,
+0.04,
+443.44,
+68.94,
+0.04,
+450.26
+],
+"ceilTri": [
+73.56,
+3.3,
+443.44,
+73.56,
+3.3,
+450.26,
+68.94,
+3.3,
+443.44
+],
+"ceilAt": [
+72.31,
+445.29
+]
+},
+"ys_site_family_row.3:home_b.cottage": {
+"floor": 0.04,
+"ceiling": 3.3,
+"pieces": 8,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+68.06,
+0.04,
+443.44,
+63.44,
+0.04,
+443.44,
+63.44,
+0.04,
+450.26
+],
+"ceilTri": [
+68.06,
+3.3,
+443.44,
+68.06,
+3.3,
+450.26,
+63.44,
+3.3,
+443.44
+],
+"ceilAt": [
+66.81,
+445.29
+]
+},
+"ys_site_family_row.3:store_a.store": {
+"floor": 0.04,
+"ceiling": 2.9,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+73.56,
+0.04,
+451.14,
+68.94,
+0.04,
+451.14,
+68.94,
+0.04,
+453.56
+],
+"ceilTri": [
+73.56,
+2.9,
+451.14,
+73.56,
+2.9,
+453.56,
+68.94,
+2.9,
+451.14
+],
+"ceilAt": [
+72.31,
+451.8
+]
+},
+"ys_site_family_row.3:store_b.store": {
+"floor": 0.04,
+"ceiling": 2.9,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+68.06,
+0.04,
+453.56,
+68.06,
+0.04,
+451.14,
+63.44,
+0.04,
+453.56
+],
+"ceilTri": [
+68.06,
+2.9,
+451.14,
+68.06,
+2.9,
+453.56,
+63.44,
+2.9,
+451.14
+],
+"ceilAt": [
+66.81,
+451.8
+]
+},
+"ys_site_family_row.4:home_a.cottage": {
+"floor": 0.04,
+"ceiling": 3.3,
+"pieces": 8,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+87.06,
+0.04,
+443.44,
+82.44,
+0.04,
+443.44,
+82.44,
+0.04,
+450.26
+],
+"ceilTri": [
+87.06,
+3.3,
+443.44,
+87.06,
+3.3,
+450.26,
+82.44,
+3.3,
+443.44
+],
+"ceilAt": [
+85.81,
+445.29
+]
+},
+"ys_site_family_row.4:home_b.cottage": {
+"floor": 0.04,
+"ceiling": 3.3,
+"pieces": 8,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+81.56,
+0.04,
+443.44,
+76.94,
+0.04,
+443.44,
+76.94,
+0.04,
+450.26
+],
+"ceilTri": [
+81.56,
+3.3,
+443.44,
+81.56,
+3.3,
+450.26,
+76.94,
+3.3,
+443.44
+],
+"ceilAt": [
+80.31,
+445.29
+]
+},
+"ys_site_family_row.4:store_a.store": {
+"floor": 0.04,
+"ceiling": 2.9,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+87.06,
+0.04,
+451.14,
+82.44,
+0.04,
+451.14,
+82.44,
+0.04,
+453.56
+],
+"ceilTri": [
+87.06,
+2.9,
+451.14,
+87.06,
+2.9,
+453.56,
+82.44,
+2.9,
+451.14
+],
+"ceilAt": [
+85.81,
+451.8
+]
+},
+"ys_site_family_row.4:store_b.store": {
+"floor": 0.04,
+"ceiling": 2.9,
+"pieces": 3,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+81.56,
+0.04,
+451.14,
+76.94,
+0.04,
+451.14,
+76.94,
+0.04,
+453.56
+],
+"ceilTri": [
+81.56,
+2.9,
+451.14,
+81.56,
+2.9,
+453.56,
+76.94,
+2.9,
+451.14
+],
+"ceilAt": [
+80.31,
+451.8
+]
+},
+"ys_site_infirmary.1:ward.dormitory": {
+"floor": 0.04,
+"ceiling": 3.9,
+"pieces": 11,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+14.56,
+0.04,
+443.94,
+8.44,
+0.04,
+443.94,
+8.44,
+0.04,
+453.06
+],
+"ceilTri": [
+14.56,
+3.9,
+443.94,
+14.56,
+3.9,
+453.06,
+8.44,
+3.9,
+443.94
+],
+"ceilAt": [
+12.9,
+446.41
+]
+},
+"ys_site_infirmary.1:surgery.study": {
+"floor": 0.04,
+"ceiling": 3.9,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+7.56,
+0.04,
+448.94,
+3.44,
+0.04,
+448.94,
+3.44,
+0.04,
+453.06
+],
+"ceilTri": [
+7.56,
+3.9,
+448.94,
+7.56,
+3.9,
+453.06,
+3.44,
+3.9,
+448.94
+],
+"ceilAt": [
+6.44,
+450.06
+]
+},
+"ys_site_infirmary.1:kitchen.kitchen": {
+"floor": 0.04,
+"ceiling": 3.9,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+7.56,
+0.04,
+443.94,
+3.44,
+0.04,
+443.94,
+3.44,
+0.04,
+448.06
+],
+"ceilTri": [
+7.56,
+3.9,
+443.94,
+7.56,
+3.9,
+448.06,
+3.44,
+3.9,
+443.94
+],
+"ceilAt": [
+6.44,
+445.06
+]
+},
+"ys_site_barracks.1:dorm_a.barracks": {
+"floor": 0.04,
+"ceiling": 4.1,
+"pieces": 9,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-18.94,
+0.04,
+396.56,
+-18.94,
+0.04,
+387.94,
+-27.06,
+0.04,
+387.94
+],
+"ceilTri": [
+-27.06,
+4.1,
+396.56,
+-27.06,
+4.1,
+387.94,
+-18.94,
+4.1,
+387.94
+],
+"ceilAt": [
+-21.14,
+390.27
+]
+},
+"ys_site_barracks.1:mess.hall": {
+"floor": 0.04,
+"ceiling": 4.1,
+"pieces": 8,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-18.94,
+0.04,
+387.06,
+-18.94,
+0.04,
+380.94,
+-27.06,
+0.04,
+380.94
+],
+"ceilTri": [
+-18.94,
+4.1,
+387.06,
+-27.06,
+4.1,
+387.06,
+-18.94,
+4.1,
+380.94
+],
+"ceilAt": [
+-21.14,
+382.6
+]
+},
+"ys_site_barracks.1:galley.kitchen": {
+"floor": 0.04,
+"ceiling": 4.1,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-18.94,
+0.04,
+380.06,
+-18.94,
+0.04,
+377.34,
+-27.06,
+0.04,
+377.34
+],
+"ceilTri": [
+-18.94,
+4.1,
+380.06,
+-27.06,
+4.1,
+380.06,
+-18.94,
+4.1,
+377.34
+],
+"ceilAt": [
+-21.14,
+378.08
+]
+},
+"ys_site_barracks.1:dorm_b.barracks": {
+"floor": 0.04,
+"ceiling": 4.1,
+"pieces": 9,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-18.94,
+0.04,
+376.46,
+-18.94,
+0.04,
+368.44,
+-27.06,
+0.04,
+368.44
+],
+"ceilTri": [
+-18.94,
+4.1,
+376.46,
+-27.06,
+4.1,
+376.46,
+-18.94,
+4.1,
+368.44
+],
+"ceilAt": [
+-21.14,
+370.61
+]
+},
+"ys_site_barracks.2:dorm_a.barracks": {
+"floor": 0.04,
+"ceiling": 4.1,
+"pieces": 9,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-18.94,
+0.04,
+448.56,
+-18.94,
+0.04,
+439.94,
+-27.06,
+0.04,
+439.94
+],
+"ceilTri": [
+-27.06,
+4.1,
+448.56,
+-27.06,
+4.1,
+439.94,
+-18.94,
+4.1,
+439.94
+],
+"ceilAt": [
+-21.14,
+442.27
+]
+},
+"ys_site_barracks.2:mess.hall": {
+"floor": 0.04,
+"ceiling": 4.1,
+"pieces": 8,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-18.94,
+0.04,
+439.06,
+-18.94,
+0.04,
+432.94,
+-27.06,
+0.04,
+432.94
+],
+"ceilTri": [
+-18.94,
+4.1,
+439.06,
+-27.06,
+4.1,
+439.06,
+-18.94,
+4.1,
+432.94
+],
+"ceilAt": [
+-21.14,
+434.6
+]
+},
+"ys_site_barracks.2:galley.kitchen": {
+"floor": 0.04,
+"ceiling": 4.1,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-18.94,
+0.04,
+432.06,
+-18.94,
+0.04,
+429.34,
+-27.06,
+0.04,
+429.34
+],
+"ceilTri": [
+-18.94,
+4.1,
+432.06,
+-27.06,
+4.1,
+432.06,
+-18.94,
+4.1,
+429.34
+],
+"ceilAt": [
+-21.14,
+430.08
+]
+},
+"ys_site_barracks.2:dorm_b.barracks": {
+"floor": 0.04,
+"ceiling": 4.1,
+"pieces": 9,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-18.94,
+0.04,
+428.46,
+-18.94,
+0.04,
+420.44,
+-27.06,
+0.04,
+420.44
+],
+"ceilTri": [
+-18.94,
+4.1,
+428.46,
+-27.06,
+4.1,
+428.46,
+-18.94,
+4.1,
+420.44
+],
+"ceilAt": [
+-21.14,
+422.61
+]
+},
+"ys_site_caravanserai.1:taproom.tavern": {
+"floor": 0.04,
+"ceiling": 4.1,
+"pieces": 11,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-56.44,
+0.04,
+673.56,
+-56.44,
+0.04,
+665.44,
+-62.56,
+0.04,
+665.44
+],
+"ceilTri": [
+-62.56,
+4.1,
+673.56,
+-62.56,
+4.1,
+665.44,
+-56.44,
+4.1,
+665.44
+],
+"ceilAt": [
+-58.1,
+667.64
+]
+},
+"ys_site_caravanserai.1:kitchen.kitchen": {
+"floor": 0.04,
+"ceiling": 3.7,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-67.56,
+0.04,
+673.56,
+-63.44,
+0.04,
+673.56,
+-67.56,
+0.04,
+669.44
+],
+"ceilTri": [
+-67.56,
+3.7,
+673.56,
+-67.56,
+3.7,
+669.44,
+-63.44,
+3.7,
+669.44
+],
+"ceilAt": [
+-64.56,
+670.56
+]
+},
+"ys_site_caravanserai.1:store.store": {
+"floor": 0.04,
+"ceiling": 3.7,
+"pieces": 4,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-63.44,
+0.04,
+668.56,
+-63.44,
+0.04,
+665.44,
+-67.56,
+0.04,
+665.44
+],
+"ceilTri": [
+-63.44,
+3.7,
+668.56,
+-67.56,
+3.7,
+668.56,
+-63.44,
+3.7,
+665.44
+],
+"ceilAt": [
+-64.56,
+666.29
+]
+},
+"ys_site_caravanserai.1:dorm.dormitory": {
+"floor": 0.04,
+"ceiling": 4.1,
+"pieces": 11,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-56.44,
+0.04,
+664.56,
+-56.44,
+0.04,
+660.44,
+-67.56,
+0.04,
+660.44
+],
+"ceilTri": [
+-56.44,
+4.1,
+664.56,
+-67.56,
+4.1,
+664.56,
+-56.44,
+4.1,
+660.44
+],
+"ceilAt": [
+-59.45,
+661.56
+]
+},
+"ys_site_counting_house.1:counting.counting_house": {
+"floor": 0.04,
+"ceiling": 4.1,
+"pieces": 12,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-58.94,
+0.04,
+690.06,
+-58.94,
+0.04,
+684.44,
+-67.06,
+0.04,
+684.44
+],
+"ceilTri": [
+-58.94,
+4.1,
+690.06,
+-67.06,
+4.1,
+690.06,
+-58.94,
+4.1,
+684.44
+],
+"ceilAt": [
+-61.14,
+685.96
+]
+},
+"ys_site_counting_house.1:factor.cottage": {
+"floor": 0.04,
+"ceiling": 3.7,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-67.06,
+0.04,
+683.56,
+-63.44,
+0.04,
+683.56,
+-67.06,
+0.04,
+679.94
+],
+"ceilTri": [
+-67.06,
+3.7,
+683.56,
+-67.06,
+3.7,
+679.94,
+-63.44,
+3.7,
+679.94
+],
+"ceilAt": [
+-64.42,
+680.92
+]
+},
+"ys_site_counting_house.1:strong.store": {
+"floor": 0.04,
+"ceiling": 3.7,
+"pieces": 5,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+-58.94,
+0.04,
+683.56,
+-58.94,
+0.04,
+679.94,
+-62.56,
+0.04,
+679.94
+],
+"ceilTri": [
+-62.56,
+3.7,
+683.56,
+-62.56,
+3.7,
+679.94,
+-58.94,
+3.7,
+679.94
+],
+"ceilAt": [
+-59.92,
+680.92
+]
+},
+"ys_site_survey_house.1:chapter.geo_chapter": {
+"floor": 0.04,
+"ceiling": 4.1,
+"pieces": 10,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+65.56,
+0.04,
+655.94,
+56.44,
+0.04,
+655.94,
+65.56,
+0.04,
+661.56
+],
+"ceilTri": [
+65.56,
+4.1,
+655.94,
+65.56,
+4.1,
+661.56,
+56.44,
+4.1,
+661.56
+],
+"ceilAt": [
+63.09,
+657.46
+]
+},
+"ys_site_survey_house.1:assay.geo_assay": {
+"floor": 0.04,
+"ceiling": 3.7,
+"pieces": 6,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+65.56,
+0.04,
+662.44,
+61.44,
+0.04,
+662.44,
+65.56,
+0.04,
+668.06
+],
+"ceilTri": [
+61.44,
+3.7,
+662.44,
+65.56,
+3.7,
+662.44,
+61.44,
+3.7,
+668.06
+],
+"ceilAt": [
+64.44,
+663.96
+]
+},
+"ys_site_survey_house.1:bunks.dormitory": {
+"floor": 0.04,
+"ceiling": 3.7,
+"pieces": 8,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+60.56,
+0.04,
+662.44,
+56.44,
+0.04,
+662.44,
+60.56,
+0.04,
+668.06
+],
+"ceilTri": [
+56.44,
+3.7,
+662.44,
+60.56,
+3.7,
+662.44,
+56.44,
+3.7,
+668.06
+],
+"ceilAt": [
+59.44,
+663.96
+]
+},
+"ys_site_geo_workshop.1:shop.workshop": {
+"floor": 0.04,
+"ceiling": 4.3,
+"pieces": 7,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+67.06,
+0.04,
+671.94,
+61.44,
+0.04,
+671.94,
+61.44,
+0.04,
+682.06
+],
+"ceilTri": [
+67.06,
+4.3,
+671.94,
+67.06,
+4.3,
+682.06,
+61.44,
+4.3,
+671.94
+],
+"ceilAt": [
+65.54,
+674.68
+]
+},
+"ys_site_geo_workshop.1:store.store": {
+"floor": 0.04,
+"ceiling": 3.7,
+"pieces": 9,
+"floorWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"ceilWhat": "mesh #ffffff 1.0x1.0x1.0 under ? in ?",
+"floorTri": [
+60.56,
+0.04,
+671.94,
+54.94,
+0.04,
+671.94,
+54.94,
+0.04,
+682.06
+],
+"ceilTri": [
+60.56,
+3.7,
+671.94,
+60.56,
+3.7,
+682.06,
+54.94,
+3.7,
+671.94
+],
+"ceilAt": [
+59.04,
+674.68
+]
+}
+}
+}

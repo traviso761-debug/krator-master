@@ -131,10 +131,24 @@ if __name__ == '__main__' and '--frontier' in sys.argv:
 # writes dist/yuni-sites.html: the sites' records (extra/59s, YSITES, [G data]) drawn through Yuni's engine with the kit's pieces
 # and the sites' own (extra/59t), the sites' pieces in the rows (extra/69 marks the town's as the town's), each site laid out
 # whole below them (extra/71) with its views (extra/90). No other page loads these files.
-SITES_FILES = {f: os.path.join(HERE, 'extra', f) for f in ('59s-yu-sites-record.js', '59t-yu-sites-parts.js', '69-yu-sites-page.js',
+SITES_FILES = {f: os.path.join(HERE, 'extra', f) for f in ('59s-yu-sites-record.js', '59t-yu-sites-parts.js', '59u-yu-sites-rooms.js',
+                                                         '59v-yu-sites-blocks.js', '66-yu-sites-furnish.js', '69-yu-sites-page.js',
                                                          '71-yu-sites-draw.js', '90-yu-sites-views.js')}
-SITES_CONFIG = dict(CONFIG, YS_BUILD='yuni-sites', YS_LIM=120, YS_FAM_ORDER=['prop', 'civic'],
-                    YS_FAM_NAME={'prop': "The sites' pieces: walls, towers, gates, yards", 'civic': "The Rangers' hall", 'furn': "The Order's furniture (FURN)"})
+# the interiors (Travis, 2026-12-15: "build interiors"): every 59v building's rooms planned and furnished by 66 (YSF) on the
+# catalog and the interiors core, bundled as 65z as the frontier page does; 'arms' for the racks the barracks, the duty room and
+# the armouries need, 'geomancer' for the Geomancers' rooms at Lasso
+SITES_FURN_CULTURES = FRONTIER_FURN_CULTURES + ['arms', 'geomancer']
+
+
+def sites_bundles():
+    def gen():
+        sys.path[:0] = [os.path.join(ROOT, 'kits', 'catalog'), os.path.join(ROOT, 'kits', 'interiors')]
+        import furniture_bundle, kit_bundle
+        return furniture_bundle.bundle(SITES_FURN_CULTURES) + kit_bundle.bundle([])
+    return {'65z-furniture-bundle.js': gen}
+SITES_CONFIG = dict(CONFIG, YS_BUILD='yuni-sites', YS_LIM=120, YS_FAM_ORDER=['prop', 'civic', 'house'],
+                    YS_FAM_NAME={'prop': "The sites' pieces: walls, towers, gates, yards", 'civic': "The Rangers' hall",
+                                 'house': "The sites' buildings, with their rooms", 'furn': "The Order's furniture (FURN)"})
 SITES_HEAD = dict(HEAD, **{'__TITLE__': 'Yuni — Ranger HQ and Lasso (site plans)', '__LOADING__': 'Laying out Ranger HQ and Lasso…'})
 
 if __name__ == '__main__' and '--sites' in sys.argv:
@@ -142,8 +156,8 @@ if __name__ == '__main__' and '--sites' in sys.argv:
     prev_mf = open(mf, 'rb').read() if os.path.isfile(mf) else None
     kit = yunikit.paths(yunikit.FILES + yunikit.MOD)
     kit.update(SITES_FILES)
-    sheetbuild.build(HERE, 'yuni-sites', SITES_CONFIG, SITES_HEAD, TOWN, ENGINE, kit, CORE_MODULES, core_files=WALK_FILES,
-                     pack_key='yuni', shell_extra=['30-ys-world.js'])
+    sheetbuild.build(HERE, 'yuni-sites', SITES_CONFIG, SITES_HEAD, TOWN, ENGINE, kit, CORE_MODULES + ['furnish'], core_files=WALK_FILES,
+                     pack_key='yuni', shell_extra=['30-ys-world.js'], bundles=sites_bundles())
     if os.path.isfile(mf):   # the kit's sheet keeps build-manifest.json; this page's is build-manifest-sites.json
         with open(os.path.join(HERE, 'build-manifest-sites.json'), 'wb') as fh:
             fh.write(open(mf, 'rb').read())

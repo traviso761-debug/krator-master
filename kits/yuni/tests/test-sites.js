@@ -23,7 +23,7 @@ T.ok('the one Gaudi building is civic (the Rangers\' hall)', H.pieces.filter(p =
 
 const clone = S => JSON.parse(JSON.stringify(S));
 T.neg('a building on the parade is caught', S => Y.check(S).length === 0,
-  (() => { const S = clone(H); S.pieces.push(Object.assign({}, S.pieces.find(p => p.key === 'yu_mod_poor'), { id: 'x', x: 0, z: 0 })); return S; })(), clone(H));
+  (() => { const S = clone(H); S.pieces.push(Object.assign({}, S.pieces.find(p => p.key === 'site_family_row'), { id: 'x', x: 0, z: 0 })); return S; })(), clone(H));
 T.neg('two buildings on one footprint are caught', S => Y.check(S).length === 0,
   (() => { const S = clone(H); const a = S.pieces.find(p => p.role === 'smithy'); S.pieces.push(Object.assign({}, a, { id: 'x', x: a.x + 3 })); return S; })(), clone(H));
 T.neg('a tall piece in a tower\'s line east is caught', S => !Y.check(S).some(s => /looks east/.test(s)),

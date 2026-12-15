@@ -37,10 +37,19 @@ the hamlet row is `core/hamlet/ext/23-hamlet-yuni-frontier.js`.
 writes `dist/yuni-sites.html`; `python3 kits/yuni/verify.py kits/yuni/dist/yuni-sites.html --assert` checks it (the sheet's checks, every
 record's piece drawn and registered, each site's rules, the rules' negatives). `extra/59s` (`YSITES`, `[G data]`) holds each site as
 records (pieces by stable id, walls, yards; seeds from core/rand) and the rules as plain functions; `extra/59t` draws the pieces the kit
-lacked (the fort's wall, towers and gate with its Stalker gate guns, the Rangers' hall with its Gaudi portal, barracks, store, cistern,
-bounty board, salvage yard, the compounds' wall and gate, the shared well, trough, drum store, eye-stone, oasis grove); `extra/71` draws
+lacked (the fort's wall, towers and gate with its Stalker gate guns, cistern, bounty board, salvage yard, the compounds' wall and gate,
+the shared well, trough, drum store, eye-stone, oasis grove); `extra/71` draws
 the records and paints each site's ground; `extra/90` names the views; `extra/69` keeps the town's pieces out of the rows. Test:
-`node kits/yuni/tests/test-sites.js`. Drawn on flat ground with doors locked (no interiors yet); not yet on the open world's ground.
+`node kits/yuni/tests/test-sites.js`. Drawn on flat ground; not yet on the open world's ground.
+**Their rooms (2026-12-15, Travis: "build interiors").** Every building people live or work in (the Rangers' hall with its Gaudi
+portal, barracks, quartermaster's store, smithy, infirmary, commander's and officers' houses, family rows; the Guild's caravanserai and
+counting house, the Geomancers' survey house and workshop) is a block of cells in `extra/59u` (`YSROOMS`, `[G data]`: one room a cell,
+its street doors and the doorways between rooms, windows where no other cell touches, the item for kits/interiors); `extra/59v`
+(`ysBlock`) draws the walls hollow round them and cuts every door (`KDOORCUT['yuni-sites']`), a window with plank shutters in it;
+`extra/66` (`YSF`, the frontier page's glue) plans and furnishes the rooms on the catalog and the interiors core (bundled as 65z; the
+`arms` and `geomancer` cultures added). `?interiors=0` draws them solid with their doors locked; `?roofs=0` is a cut-away (no roofs or
+roof dress) for looking into the rooms from above. Verify adds `site-interiors` (every block's rooms planned, none empty); the as-built
+review is `asbuilt/sites/REVIEW.md` (in `ASBUILT_NIGHTLY`). Test: `node kits/yuni/tests/test-site-rooms.js`.
 
 **The Order's chapterhouses (2026-12-07; `core/hall/PLAN-CHAPTERHOUSES.md`, C3).** `python3 tools/build.py kits/yuni --chapters` writes
 `dist/yuni-chapters.html`; `python3 kits/yuni/verify.py kits/yuni/dist/yuni-chapters.html --assert` checks it (the sheet's checks and the

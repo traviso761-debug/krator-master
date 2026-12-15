@@ -116,7 +116,9 @@ floor round it, where the census puts a large rural population (qanat wadis, dat
 
 ### 4.1 Ranger HQ (500): the Stalker-watch
 **Built 2026-12-15** as records on the Yuni kit's sites page (`kits/yuni --sites`, `extra/59s` YSITES): 70 pieces; the
-west range became two barracks. Still owed: its own ground on the map (flat here), the lake, interiors.
+west range became two barracks. Interiors built the same day (Travis: "build interiors"): the hall, barracks, store, smithy,
+infirmary, commander's and officers' houses and family rows have furnished rooms (`extra/59u`-`59v`, `66`). Still owed: its own
+ground on the map (flat here), the lake.
 Follows `openworld/catch-bowl/PLAN-SITES.md` section 10 and `PLAN-SIM.md` 4a, which already fix its parts.
 - **Ground**: 1,982 m on Lake Vapora's shore, 16 m/km, water 2 km off; the one habitable spot in the Stalker Range.
 - **Layout** (`KCITY.grid`, a walled square on the valley's shoulder): one gate toward the Stalker Gate road; four corner
@@ -132,7 +134,8 @@ Follows `openworld/catch-bowl/PLAN-SITES.md` section 10 and `PLAN-SIM.md` 4a, wh
 
 ### 4.2 Lasso (~100): two compounds at the last water
 **Built 2026-12-15** on the same page: 59 pieces, with three oasis groves. Still owed: the fan-toe ground, the `dasri`
-huts (drawn as Yuni poor huts: kits/dasri is on another engine), interiors.
+huts (drawn as Yuni poor huts: kits/dasri is on another engine). Interiors built the same day: the Guild's caravanserai and
+counting house, the Geomancers' survey house and workshop.
 `openworld/catch-bowl/PLAN-SITES.md` section 6: two keepers, two compounds, one well.
 - **Ground**: 1,509 m on a fan's toe, 75 m/km: search for two flat shelves.
 - **Layout**: the Guild's compound (city Yuni: a small serai, a counting house, a water store, a stable) and the
