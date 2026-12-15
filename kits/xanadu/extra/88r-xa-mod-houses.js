@@ -66,22 +66,25 @@ function xmodTops(H,R,col){const spots={FL:[-1,1],FR:[1,1],BL:[-1,-1],BR:[1,-1],
    xnFlagpole(p[0],y,p[1],3.0,col.cloth);const q=at(used.FR?'BR':'FR',.4);xnPennants([p[0],y+2.9,p[1]],[q[0],y+.9,q[1]],8);}
   else if(id==='smokepot'){const k=take(['BC','C','BL']);if(!k)continue;const p=at(k,.8);vnReg('smoke pot ('+slot+')',p[0],p[1],.3,y+.6);vPst('vClayPot',p[0],y,p[1],.16,.5,xC(0x9a5a38));}}}
 
-/* one slot's context: face F (front, +z), B (the back, onto a trade's yard), E/W (the sides), L (the ell's wing front) */
-function xmodSlotCtx(H,ST,WS,slot,col){const F=H.frame,m=slot.split('.'),face=m[0],s=+m[1],b=+m[2];
- const st=face==='L'?WS:ST[s];if(!st)return null;const sill=s?.8:.9,t=sill+.6,f=1-(1-st.k)*t/st.h;
+/* one slot's context: face F (front, +z), B (the back, onto a trade's yard or uphill street), E/W (the sides), L (the ell's wing front) */
+function xmodSlotCtx(H,ST,WS,slot,col){const F=H.frame,nd=F.nd?F.nd:0,m=slot.split('.'),face=m[0],s=+m[1],b=+m[2];
+ const st=face==='L'?WS:ST[s];if(!st)return null;const sill=s>nd?.8:.9,t=sill+.6,f=1-(1-st.k)*t/st.h;
  if(face==='F'||face==='L'){const n=face==='L'?F.wing.bays:F.bays,wt=st.w*f,bw=wt/n,u=-wt/2+bw*(b+.5);
   return{x:st.cx+u,z:st.cz+st.d*f/2,zb:st.cz+st.d/2,ry:0,y:st.y,h:st.h,bw,s,sill,top:s===ST.length-1,col,H,slot,P:F.plinth,face,b,wt,st};}
- if(face==='B'){const wt=st.w*f,bw=Math.min(wt,3),T=XMOD.STEP(F.kind)?ST[0]:ST[ST.length-1];
-  return{x:F.cx+T.w*T.k/2-1.1,z:st.cz-st.d*f/2,zb:st.cz-st.d/2,ry:Math.PI,y:st.y,h:st.h,bw,s,sill,top:false,col,H,slot,P:F.plinth,face,b,wt,st};}
+ if(face==='B'){const wt=st.w*f,bw=Math.min(wt,3),T=XMOD.STEP(F.kind)?ST[nd]:ST[ST.length-1];
+  const bx=s>0?F.cx-T.w*T.k/2+1.1:F.cx+T.w*T.k/2-1.1;
+  return{x:bx,z:st.cz-st.d*f/2,zb:st.cz-st.d/2,ry:Math.PI,y:st.y,h:st.h,bw,s,sill,top:false,col,H,slot,P:F.plinth,face,b,wt,st};}
  const fc=F.faces.find(q=>q.id===face);if(!fc)return null;const sd=fc.side,dt=st.d*f,bw=dt/fc.bays,v=-dt/2+bw*(b+.5);
  return{x:st.cx+sd*st.w*f/2,z:st.cz+v,zb:st.cz+v,ry:sd*Math.PI/2,y:st.y,h:st.h,bw,s,sill,top:false,col,H,slot,P:F.plinth,face,b,st};}
 
 /* built-in walkable interior floors with stairwell openings + solid timber stairs when KratorInteriors is not bundled */
 function xmodDrawFallbackStairs(H,ST,col){
  if(!ST||ST.length<2)return;
- const t=XMOD_T[H.wealth]||.35,sw=1.15;
+ const F=H.frame,nd=F.nd?F.nd:0,t=XMOD_T[H.wealth]||.35,sw=1.15;
  for(let i=0;i<ST.length-1;i++){
   const s0=ST[i],s1=ST[i+1],iw=Math.max(2.4,s1.w*s1.k-2*t),id=Math.max(2.4,s1.d*s1.k-2*t);
+  /* between the downhill undercroft and the uphill residence (i === nd - 1), close a solid floor slab (two separate entries) */
+  if(nd&&i===nd-1){vB('vWood',s1.cx,s1.y-.18,s1.cz,iw,.18,id,0,col.tim);continue;}
   const run=Math.min(3.2,Math.max(2.1,id-1.5)),rise=s1.y-s0.y,n=Math.max(8,Math.round(rise/.22));
   const sx=s1.cx-iw*.5+sw*.5+.28,sz0=s1.cz-id*.5+.40,sz1=sz0+run;
   const wx0=sx-sw*.5-.08,wx1=sx+sw*.5+.08,wz0=sz0-.08,wz1=sz1+.08;
@@ -107,15 +110,23 @@ function xmodDrawFallbackStairs(H,ST,col){
  }
 }
 
-function xmodDraw(H){reseed(35201+(H.seed%9973));const F=H.frame,S=H.style,col=xmodCols(H),P=F.plinth,kind=xmodKind(H);
+function xmodDraw(H){reseed(35201+(H.seed%9973));const F=H.frame,S=H.style,col=xmodCols(H),P=F.plinth,kind=xmodKind(H),nd=F.nd?F.nd:0,drop=F.drop?F.drop:0,g0=-drop;
  const C0=VERN.cur,ownHollow=!!(C0&&!C0.hollow&&H.interior&&typeof vnBody==='function');   /* hollow only where the page carries the Vernacular's hollow bodies (the kit sheet does not) */if(ownHollow)C0.hollow=[];
- const hAll=P+F.hs.reduce((a,b)=>a+b,0)+1.5;
- vnReg('Modular house, '+H.wealth+' ('+F.kind+', '+F.bays+' bays, '+F.storeys+' storeys)',F.cx,F.cz,Math.max(F.W,F.D)/2,hAll);
- xnWall(F.cx,0,F.cz,F.W+.4,P,F.D+.4,0,col.stone,H.wealth==='poor'?'stone':'dressed');
+ const hAll=P+F.hs.reduce((a,b)=>a+b,0)+1.5-drop;
+ vnReg('Modular house, '+H.wealth+' ('+F.kind+(nd?', '+F.dropKind:'')+', '+F.bays+' bays, '+F.storeys+' storeys)',F.cx,F.cz,Math.max(F.W,F.D)/2,hAll);
+ const uKind=H.wealth==='poor'?'stone':'dressed',uFlat=XMOD_FLAT[uKind];
+ if(drop>0&&F.skirt)vB(uFlat,F.cx,g0-F.skirt,F.cz,F.W+.16,F.skirt,F.D+.16,0,col.stone);
+ xnWall(F.cx,g0,F.cz,F.W+.4,P,F.D+.4,0,col.stone,uKind);
  /* the storeys, each starting where the last one's batter ended; the roof court's upper storey on the back half */
- const ST=[];let y=P,w=F.W,d=F.D,cz=F.cz;
+ const ST=[];let y=g0+P,w=F.W,d=F.D,cz=F.cz;
  for(let i=0;i<F.storeys;i++){const h=F.hs[i];
-  if(XMOD.STEP(F.kind)&&i>=1){const s0=ST[i-1],tw=s0.w*s0.k,td=s0.d*s0.k,UD=Math.min(i===1?F.upper.depth:F.upper.depth2,td-1.6),cd=td-UD;
+  if(i<nd){
+   if(!F.cellar&&VERN.cur&&VERN.cur.hollow&&H.interior){vnBody(uFlat,F.cx,y,cz,w,h,d,0,col.stone,{t:XMOD_T[H.wealth],floor:false});
+    if(i===nd-1){const tt=XMOD_T[H.wealth];vB('vWood',F.cx,y+h-.18,cz,w-2*tt+.02,.18,d-2*tt+.02,0,col.tim);}}
+   else vB(uFlat,F.cx,y,cz,w,h,d,0,col.stone);
+   vB('vStone',F.cx,y+h-.14,cz,w+.22,.16,d+.22,0,col.stone);
+   ST.push({cx:F.cx,cz,y,h,w,d,k:1});y+=h;continue;}
+  if(XMOD.STEP(F.kind)&&i>nd){const s0=ST[i-1],tw=s0.w*s0.k,td=s0.d*s0.k,UD=Math.min(i===nd+1?F.upper.depth:F.upper.depth2,td-1.6),cd=td-UD;
    /* the court's roof over the front, in front of the upper storey (its floor under the upper storey is the plan's, with
       the stair's hole: 69e vnIxStructure); the parapet's back run stands against the upper storey's front */
    xnFlatRoof(F.cx,y,s0.cz+td/2-cd/2,tw,cd,0,col.wall,{parapet:.9,band:S.band!=='none'?col.maroon:null,gold:S.band==='gold'});
@@ -127,11 +138,13 @@ function xmodDraw(H){reseed(35201+(H.seed%9973));const F=H.frame,S=H.style,col=x
    if(S.course==='twig')xnBand(F.cx,y+h-.5,cz,tw,td,0,.45,col.maroon);
    else vB('xPaint',F.cx,y+h-.08,cz,tw+.06,.1,td+.06,0,S.course==='paint'?col.trim:xC(XPAL.black));}
   y+=h;w*=k;d*=k;}
- /* the ell's wing: one storey on its own plinth, its low parapet */
- let WS=null;if(F.wing){const g=F.wing;xnWall(g.cx,0,g.cz,g.W+.4,P,g.D+.4,0,col.stone,H.wealth==='poor'?'stone':'dressed');
-  vnReg('Modular house, its wing',g.cx,g.cz,Math.max(g.W,g.D)/2,P+g.h+1);
-  const k=xmodWall(H,g.cx,P,g.cz,g.W,g.h,g.D,col.wall,kind);WS={cx:g.cx,cz:g.cz,y:P,h:g.h,w:g.W,d:g.D,k};
-  xnFlatRoof(g.cx,P+g.h,g.cz,g.W*k,g.D*k,0,col.wall,{parapet:.45});}
+ /* the ell's wing: one storey on its own plinth (and undercroft stone base on a slope), its low parapet */
+ let WS=null;if(F.wing){const g=F.wing,wy=nd?0:P;
+  if(drop>0)vB(uFlat,g.cx,g0-(F.skirt||0),g.cz,g.W+.2,drop+(F.skirt||0),g.D+.2,0,col.stone);
+  else xnWall(g.cx,0,g.cz,g.W+.4,P,g.D+.4,0,col.stone,uKind);
+  vnReg('Modular house, its wing',g.cx,g.cz,Math.max(g.W,g.D)/2,wy+g.h+1);
+  const k=xmodWall(H,g.cx,wy,g.cz,g.W,g.h,g.D,col.wall,kind);WS={cx:g.cx,cz:g.cz,y:wy,h:g.h,w:g.W,d:g.D,k};
+  xnFlatRoof(g.cx,wy+g.h,g.cz,g.W*k,g.D*k,0,col.wall,{parapet:.45});}
  const R=xmodRoof(H,ST[ST.length-1],col);
  /* every slot through its part; a span part (cumba, rabsel) gets its run and centre */
  for(const slot of Object.keys(H.slots)){const id=H.slots[slot];if(slot==='F.roof'||slot.startsWith('top.'))continue;
@@ -181,8 +194,9 @@ function xmodDressIxStairs(H,col){
    VERN.place passes only v: the menu's option entries, kits/xanadu/mod-menu.json); the def's own o wins */
 function xmodBuild(wealth,G,o){const wi=['poor','middle','rich'].indexOf(wealth),v=o.v|0;
  const P=(typeof XMOD_PROTO_OPTS!=='undefined'&&XMOD_PROTO_OPTS)||null;
- if(P){o=Object.assign({},o);for(const k of['frame','trade','small','mix'])if(o[k]==null&&P[k]!=null)o[k]=P[k];}
- const H=o.house||XMOD.house({wealth,seed:o.seed!=null?o.seed:KMODHOUSE.seedFor(35201,wi,v),id:o.id!=null?o.id:'xa_mod_'+wealth+'#'+v,world:o.world,frame:o.frame,mix:o.mix,trade:o.trade,small:o.small});
+ if(P){o=Object.assign({},o);for(const k of['frame','trade','small','mix','drop'])if(o[k]==null&&P[k]!=null)o[k]=P[k];}
+ const dk=typeof o.drop==='string'?o.drop:null;
+ const H=o.house||XMOD.house({wealth,seed:o.seed!=null?o.seed:KMODHOUSE.seedFor(35201,wi,v),id:o.id!=null?o.id:'xa_mod_'+wealth+(dk&&dk!=='flat'?'~'+dk:'')+'#'+v,world:o.world,frame:o.frame,mix:o.mix,trade:o.trade,small:o.small,drop:dk});
  G.userData.xmod=H;xmodDraw(H);}
 function buildXaModPoor(G,o){reseed(35211+(o.v|0));xmodBuild('poor',G,o);}
 function buildXaModMiddle(G,o){reseed(35221+(o.v|0));xmodBuild('middle',G,o);}

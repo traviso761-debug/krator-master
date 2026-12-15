@@ -1,0 +1,43 @@
+{
+ "maps": {
+  "aoMap": "ao.jpg",
+  "map": "albedo.jpg",
+  "metallicMap": "metallic.png",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "script": "tools/textures/mm_export.py",
+  "stats": {
+   "dielectric_texel_fraction": 0.0,
+   "has_cutout_alpha": false,
+   "mean_metallic": 0.939,
+   "mean_roughness": 0.294,
+   "metallic_texel_fraction": 1.0,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "bronze",
+  "id": "metal.bronze.clockwork",
+  "metal": 0.939,
+  "pattern": true,
+  "roughness": 0.294,
+  "scale": [
+   0.35,
+   0.35
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "metal__bronze__clockwork.ptex",
+  "generator": "Material Maker 1.8 CLI (--export-material --target 'Godot/Godot 4 ORM')",
+  "licence": "CC0 / procedural .ptex authored for Krator",
+  "sha1": "ea90fb3efe1fb9bfa71056aa78441364733090e0"
+ }
+}

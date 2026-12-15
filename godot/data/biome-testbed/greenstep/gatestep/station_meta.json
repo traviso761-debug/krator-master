@@ -1,0 +1,60 @@
+{
+  "biome": "greenstep",
+  "station": "gatestep",
+  "source": "biomes/greenstep/PLAN.md (Godot-native 5-terrace Ti-basalt waterfalls, lava-tube rille skylight forge & Vrivolci sanctuary)",
+  "synthetic": "gs_gatestep",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Terrace I Gate Mere, Monumental 600 m Gate Falls & Vrivolci Toll Bastions",
+    "pos": [
+      28.0,
+      929.3,
+      68.0
+    ],
+    "target": [
+      -12.0,
+      922.6,
+      2.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Terrace I Gate Mere, Monumental 600 m Gate Falls & Vrivolci Toll Bastions",
+      "pos": [
+        28.0,
+        929.3,
+        68.0
+      ],
+      "target": [
+        -12.0,
+        922.6,
+        2.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Gorge-Catapult Bastion, Rille Barge Quay & Crozier Tree-Fern Spray Groves",
+      "pos": [
+        52.0,
+        929.3,
+        42.0
+      ],
+      "target": [
+        -28.0,
+        922.6,
+        14.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

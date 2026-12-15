@@ -1,0 +1,60 @@
+{
+  "biome": "matronscoast",
+  "station": "cloudslope",
+  "source": "biomes/matronscoast/PLAN.md (Godot-native 1.59-1.22 atm giant pulmonate tower-snail coast, 98%/2% Queen-Shell chirality, 2.20 m radula browse-line cathedral, sunken opalescent Mucus Silver-Highways, Coquina Conch-Middens, kelp-grazing front & 6-tread shell-tufa cataract)",
+  "synthetic": "mc_cloudslope",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Upper +2,150 m Cloud-Rainforest \u2014 6-Tread Shell-Cemented Tufa Cataract, Plunge Tarn & Shag-Shell Mountain Snails",
+    "pos": [
+      92.0,
+      15.8,
+      -32.0
+    ],
+    "target": [
+      -6.0,
+      16.3,
+      0.0
+    ],
+    "agl": 6.2,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Upper +2,150 m Cloud-Rainforest \u2014 6-Tread Shell-Cemented Tufa Cataract, Plunge Tarn & Shag-Shell Mountain Snails",
+      "pos": [
+        92.0,
+        15.8,
+        -32.0
+      ],
+      "target": [
+        -6.0,
+        16.3,
+        0.0
+      ],
+      "agl": 6.2,
+      "wet": false
+    },
+    {
+      "name": "White-Pass Queen-Shell Way-Shrine, Cloud-Podocarps & Mossy Granite Tors",
+      "pos": [
+        74.0,
+        20.4,
+        -44.0
+      ],
+      "target": [
+        112.0,
+        12.7,
+        -68.0
+      ],
+      "agl": 6.2,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-12"
+}

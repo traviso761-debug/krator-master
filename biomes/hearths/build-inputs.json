@@ -55,7 +55,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -101,10 +101,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/hearths/dist/hearths-crystals.html": "8f7650e624528c47fcba22cf3bb646cccc738912e8b1d95d614fe7435037b633"
+    "biomes/hearths/dist/hearths-crystals.html": "5d709e769ff2f5233d58fadca539fb198417b9671bf0a72298e63f593fb68381"
    },
    "outputs_raw": {
-    "biomes/hearths/dist/hearths-crystals.html": "8f7650e624528c47fcba22cf3bb646cccc738912e8b1d95d614fe7435037b633"
+    "biomes/hearths/dist/hearths-crystals.html": "5d709e769ff2f5233d58fadca539fb198417b9671bf0a72298e63f593fb68381"
    }
   },
   "build.py --station camera": {
@@ -165,7 +165,7 @@
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
     "core/host/91b-host-follow.js": "816e8b667b2b0ae5784c37d680933f1ebfe9f9ef33108bcf5882e2e34b6d1ea6",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -218,10 +218,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/hearths/dist/hearths-camera.html": "521c0a4f6d639a19dae176eb64af1a12760ed4b52654d1535a19dc55313b7039"
+    "biomes/hearths/dist/hearths-camera.html": "c097d89968ed1af94e6a07a0594ff64d66825063a8b96fedfed3fcd70b14fefa"
    },
    "outputs_raw": {
-    "biomes/hearths/dist/hearths-camera.html": "521c0a4f6d639a19dae176eb64af1a12760ed4b52654d1535a19dc55313b7039"
+    "biomes/hearths/dist/hearths-camera.html": "c097d89968ed1af94e6a07a0594ff64d66825063a8b96fedfed3fcd70b14fefa"
    }
   },
   "build.py --station crystals": {
@@ -278,7 +278,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -324,10 +324,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/hearths/dist/hearths-crystals.html": "8f7650e624528c47fcba22cf3bb646cccc738912e8b1d95d614fe7435037b633"
+    "biomes/hearths/dist/hearths-crystals.html": "5d709e769ff2f5233d58fadca539fb198417b9671bf0a72298e63f593fb68381"
    },
    "outputs_raw": {
-    "biomes/hearths/dist/hearths-crystals.html": "8f7650e624528c47fcba22cf3bb646cccc738912e8b1d95d614fe7435037b633"
+    "biomes/hearths/dist/hearths-crystals.html": "5d709e769ff2f5233d58fadca539fb198417b9671bf0a72298e63f593fb68381"
    }
   },
   "build.py --station hold": {
@@ -385,7 +385,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -432,10 +432,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/hearths/dist/hearths-hold.html": "9c30da6cbec63a341d397d00a5882db3f899eb7f28a7fad8011452732f8c3c7a"
+    "biomes/hearths/dist/hearths-hold.html": "882a8f3574089903420ea2ea0603bb16c1c330b85122001dceb27c2d81c2227a"
    },
    "outputs_raw": {
-    "biomes/hearths/dist/hearths-hold.html": "9c30da6cbec63a341d397d00a5882db3f899eb7f28a7fad8011452732f8c3c7a"
+    "biomes/hearths/dist/hearths-hold.html": "882a8f3574089903420ea2ea0603bb16c1c330b85122001dceb27c2d81c2227a"
    }
   }
  }

@@ -1,0 +1,60 @@
+{
+  "biome": "scablands",
+  "station": "highline",
+  "source": "biomes/scablands/PLAN.md (Godot-native 107 m Dry Falls fossil cataract, walkable amethyst geode cavern, +834 m ship wrack & glowwillow strait)",
+  "synthetic": "sc_highline",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "+834 m Megaflood Wrack Line \u2014 Five Stranded 28-66 m Rusted Steel Working Craft & Giant Current Ripples",
+    "pos": [
+      -16.0,
+      836.9,
+      62.0
+    ],
+    "target": [
+      8.0,
+      836.2,
+      -18.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "+834 m Megaflood Wrack Line \u2014 Five Stranded 28-66 m Rusted Steel Working Craft & Giant Current Ripples",
+      "pos": [
+        -16.0,
+        836.9,
+        62.0
+      ],
+      "target": [
+        8.0,
+        836.2,
+        -18.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Steppe Salvager Yurt Camp, Rebar-Studded Concrete Erratics & Touchet Rhythmites",
+      "pos": [
+        -72.0,
+        836.3,
+        64.0
+      ],
+      "target": [
+        -44.0,
+        834.1,
+        42.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

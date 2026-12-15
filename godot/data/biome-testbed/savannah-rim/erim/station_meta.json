@@ -1,0 +1,55 @@
+{
+  "biome": "savannah-rim",
+  "station": "erim",
+  "page": "biomes/abyssal-savannah/dist/abyssal-savannah-erim.html",
+  "box": [
+    -1088,
+    -904,
+    -528,
+    -344
+  ],
+  "hero_view": {
+    "name": "The savannah",
+    "pos": [
+      -900,
+      40,
+      -700
+    ],
+    "target": [
+      -694.1,
+      10,
+      -531.6
+    ],
+    "agl": 4.54,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The savannah",
+      "pos": [
+        -900,
+        40,
+        -700
+      ],
+      "target": [
+        200,
+        10,
+        200
+      ],
+      "agl": 4.54,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 13,
+    "instances": 15211,
+    "buckets": 8,
+    "triangles": 15398,
+    "materials": 57,
+    "textures": 40,
+    "records": 27,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

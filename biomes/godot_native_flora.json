@@ -1,0 +1,1682 @@
+[
+  {
+    "biome": "ancientsvalley",
+    "file": "godot/ancientsvalley/av_flora_and_anomalies.gd",
+    "key": "av_bluegum_shelf",
+    "name": "Perched ruin blue-gum",
+    "harvest": {
+      "wood": "timber, fuel",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Feral blue-gum rooted on ruined skyscraper setbacks; purple-tinted leaves yield antiseptic eucalyptus oil.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "ancientsvalley",
+    "file": "godot/ancientsvalley/av_flora_and_anomalies.gd",
+    "key": "av_buttress_hypertree",
+    "name": "Feral buttress hypertree",
+    "harvest": {
+      "wood": "heavy timber",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Overgrown lowland emergent straddling sunken boulevard slabs up to the 40 m ruin-canopy cap.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "ancientsvalley",
+    "file": "godot/ancientsvalley/av_flora_and_anomalies.gd",
+    "key": "av_dome_vine_blanket",
+    "name": "Geodesic dome vine-blanket",
+    "harvest": {
+      "wood": "cordage, fibre",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Matting liana mesh smothering shattered glass domes; tough vines braided into salvage rigging.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "ancientsvalley",
+    "file": "godot/ancientsvalley/av_flora_and_anomalies.gd",
+    "key": "av_emergent_rainforest",
+    "name": "Tainted valley-floor rainforest tree",
+    "harvest": {
+      "wood": "timber",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Purple-shifted feral broadleaf canopy of the Ancient's Valley avenues.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "ancientsvalley",
+    "file": "godot/ancientsvalley/av_flora_and_anomalies.gd",
+    "key": "av_escaped_crop",
+    "name": "Escaped arcology garden-crop",
+    "harvest": {
+      "wood": "none",
+      "edible": "['feral tubers', 'seed heads']",
+      "medicinal": false,
+      "notes": "Pre-Cataclysm hydroponic and plaza cultivars gone wild in flooded lobbies; foraged by desperate salvage crews.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "ancientsvalley",
+    "file": "godot/ancientsvalley/av_flora_and_anomalies.gd",
+    "key": "av_facade_creeper_3d",
+    "name": "Curtain-wall facade creeper",
+    "harvest": {
+      "wood": "fibre",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Holdfast-climbing liana lacing 200 m tower mullions into vertical wildlife ladders.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "ancientsvalley",
+    "file": "godot/ancientsvalley/av_flora_and_anomalies.gd",
+    "key": "av_foul_slag_fern",
+    "name": "Acid-yard slag fern",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Heavy-metal-accumulator fern colonizing toxic battery-acid pools in the industrial yards; indicator of buried alloy slag.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    }
+  },
+  {
+    "biome": "ancientsvalley",
+    "file": "godot/ancientsvalley/av_flora_and_anomalies.gd",
+    "key": "av_ledge_strangler",
+    "name": "Cornice strangler-fig",
+    "harvest": {
+      "wood": "cordage",
+      "edible": "['small purple figs']",
+      "medicinal": false,
+      "notes": "Drops 30 m aerial roots down board-formed concrete curtain walls.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "ancientsvalley",
+    "file": "godot/ancientsvalley/av_flora_and_anomalies.gd",
+    "key": "av_plaza_ginkgo",
+    "name": "Stilled-plaza avenue ginkgo",
+    "harvest": {
+      "wood": "carving timber",
+      "edible": "['roasted ginkgo nuts']",
+      "medicinal": true,
+      "notes": "Pre-Cataclysm avenue ginkgos surviving over a millennium; those inside the Stilled Hold stand frozen mid-leaf-fall.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "ancientsvalley",
+    "file": "godot/ancientsvalley/av_flora_and_anomalies.gd",
+    "key": "av_rad_glass_snag",
+    "name": "Anomaly-vitrified snag",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Bleached, partially silicified tree skeleton marking a physics-anomaly boundary.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "ancientsvalley",
+    "file": "godot/ancientsvalley/av_flora_and_anomalies.gd",
+    "key": "av_rebar_liana",
+    "name": "Rebar-twining cable liana",
+    "harvest": {
+      "wood": "rope fibre",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Woody liana spiralling exposed steel rebar trusses across collapsed skybridges.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "ancientsvalley",
+    "file": "godot/ancientsvalley/av_flora_and_anomalies.gd",
+    "key": "av_rooftop_banyan",
+    "name": "Penthouse banyan",
+    "harvest": {
+      "wood": "timber",
+      "edible": "['figs']",
+      "medicinal": false,
+      "notes": "Crowns intact penthouse roofs, locking fractured concrete slabs together with buttress roots.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "ancientsvalley",
+    "file": "godot/ancientsvalley/av_flora_and_anomalies.gd",
+    "key": "av_terrace_orchard_fig",
+    "name": "Feral terrace orchard-fig",
+    "harvest": {
+      "wood": "fuel",
+      "edible": "['sweet figs']",
+      "medicinal": false,
+      "notes": "Descended from Ancient hanging-garden cultivars on stepped arcology terraces.",
+      "fruit": "generic_fruit_fig",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "ancientsvalley",
+    "file": "godot/ancientsvalley/av_flora_and_anomalies.gd",
+    "key": "av_viaduct_paperbark",
+    "name": "Flooded-viaduct paperbark",
+    "harvest": {
+      "wood": "fuel, tinder bark",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Colonizes waterlogged guideway channels; papery bark strips serve as dry tinder and antiseptic wrap.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "clivobredos",
+    "file": "godot/clivobredos/cb_lung_flora.gd",
+    "key": "borepleat",
+    "name": "Inner-bore spiral condenser-velum (Innabredos)",
+    "harvest": {
+      "wood": "filtering parchment membrane",
+      "edible": "['distilled bore-water']",
+      "medicinal": false,
+      "notes": "Right-handed spiral condenser velum lining inner Cliff-Lung flues, stripping pure potable water from ascending 1.9 atm vapour.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "clivobredos",
+    "file": "godot/clivobredos/cb_lung_flora.gd",
+    "key": "coldcup",
+    "name": "Winter cold-breath trap-rosette (Nixtokrateros)",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Dense-air scarp-foot rosette opening during winter reverse-stack cold down-drafts; mucilage salve numbs frost-burn.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "clivobredos",
+    "file": "godot/clivobredos/cb_lung_flora.gd",
+    "key": "etchskirt",
+    "name": "Lithophagic rock-dissolution terrace skirt (Clivolicos)",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Acid-secreting basal holdfast skirt etching horizontal rimstone benches into limestone scarp faces; scraped for stone-etching acid paste.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    }
+  },
+  {
+    "biome": "clivobredos",
+    "file": "godot/clivobredos/cb_lung_flora.gd",
+    "key": "sporerim",
+    "name": "Noon-updraft spore-turret rosette (Anatlocoros)",
+    "harvest": {
+      "wood": "tinder",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Exhale-lip ballistic spore rosette firing dry flash-powder spore puffs into peak afternoon thermal updrafts.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    }
+  },
+  {
+    "biome": "dambasins",
+    "file": "godot/dambasins/db_wrecks_and_flora.gd",
+    "key": "alkali_atriplex",
+    "name": "Playa alkali saltbush",
+    "harvest": {
+      "wood": "kindling",
+      "edible": "['salty leaves']",
+      "medicinal": false,
+      "notes": "Halophyte shrub on drained palaeolake marl; browsed by salvage-camp goats and camels.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "dambasins",
+    "file": "godot/dambasins/db_wrecks_and_flora.gd",
+    "key": "bilge_rush",
+    "name": "Bilge-water rush",
+    "harvest": {
+      "wood": "matting, basketry",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Grows inside rainwater-pooling cargo holds of grounded pre-breach ships.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "dambasins",
+    "file": "godot/dambasins/db_wrecks_and_flora.gd",
+    "key": "breach_thistle",
+    "name": "Dam-breach rubble thistle",
+    "harvest": {
+      "wood": "none",
+      "edible": "['peeled stem pith']",
+      "medicinal": false,
+      "notes": "Spiny pioneer colonizing crushed concrete gravel below the breached gravity-dam abutments.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "dambasins",
+    "file": "godot/dambasins/db_wrecks_and_flora.gd",
+    "key": "calcitebush",
+    "name": "Tufa-strand calcite bush",
+    "harvest": {
+      "wood": "fuel",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Woody calciphile tracing the 900 m and 1,050 m pre-breach palaeolake bathtub rings.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "dambasins",
+    "file": "godot/dambasins/db_wrecks_and_flora.gd",
+    "key": "hulkvine",
+    "name": "Hull-rigging creeper",
+    "harvest": {
+      "wood": "cordage",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Drapes rusted deckhouses and gantry cranes across the East Dam basin.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "dambasins",
+    "file": "godot/dambasins/db_wrecks_and_flora.gd",
+    "key": "hypertree_buttress",
+    "name": "Hulk-swallowing buttress tree",
+    "harvest": {
+      "wood": "heavy timber",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "East-lobe lowland emergent whose flared buttresses cage and split rusted steel barge hulls.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "dambasins",
+    "file": "godot/dambasins/db_wrecks_and_flora.gd",
+    "key": "moat_epiphyte",
+    "name": "Gantry-truss epiphyte",
+    "harvest": {
+      "wood": "stuffing",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Air-plant tufts perched on dry harbor crane booms and ship masts.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "dambasins",
+    "file": "godot/dambasins/db_wrecks_and_flora.gd",
+    "key": "mudcrack_goosefoot",
+    "name": "Silt-pan goosefoot",
+    "harvest": {
+      "wood": "none",
+      "edible": "['parched seeds', 'young greens']",
+      "medicinal": false,
+      "notes": "Annual chenopod flushing across desiccated reservoir silt polygons after spring rain.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "dambasins",
+    "file": "godot/dambasins/db_wrecks_and_flora.gd",
+    "key": "poplar",
+    "name": "Silt-channel Euphrates poplar",
+    "harvest": {
+      "wood": "timber, firewood",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Lines incised post-breach underfit channels across the dry reservoir floor; bark boiled for fevers.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "dambasins",
+    "file": "godot/dambasins/db_wrecks_and_flora.gd",
+    "key": "rebar_moss",
+    "name": "Oxide rebar-moss",
+    "harvest": {
+      "wood": "tinder",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Rust-tolerant bryophyte felting sheared dam rebar and iron hull seams.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "dambasins",
+    "file": "godot/dambasins/db_wrecks_and_flora.gd",
+    "key": "rivet_lichen",
+    "name": "Rivet-plate ochre lichen",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Crustose iron-loving lichen yielding a rust-ochre wool dye.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "dambasins",
+    "file": "godot/dambasins/db_wrecks_and_flora.gd",
+    "key": "rustfern",
+    "name": "Bilge rust-fern",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Fronds growing in shaded iron-oxide hull interiors; ash used as styptic wound powder.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "dambasins",
+    "file": "godot/dambasins/db_wrecks_and_flora.gd",
+    "key": "saxaul",
+    "name": "Lakebed saxaul",
+    "harvest": {
+      "wood": "fuel (dense metalworking charcoal)",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Deep-rooted dry-basin shrub prized by Boatmurder rivet-cutters for forge charcoal.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "dambasins",
+    "file": "godot/dambasins/db_wrecks_and_flora.gd",
+    "key": "siltsedge",
+    "name": "Palaeolake silt-sedge",
+    "harvest": {
+      "wood": "thatch",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Tough sedge binding wind-blown lakebed silt around grounded keels.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "dambasins",
+    "file": "godot/dambasins/db_wrecks_and_flora.gd",
+    "key": "slag_mustard",
+    "name": "Harbor-quayside mustard",
+    "harvest": {
+      "wood": "none",
+      "edible": "['pungent seeds', 'leaves']",
+      "medicinal": false,
+      "notes": "Yellow-flowering brassica around dry port quays; seeds ground as camp condiment.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "dambasins",
+    "file": "godot/dambasins/db_wrecks_and_flora.gd",
+    "key": "strand_tamarisk",
+    "name": "High-water strand tamarisk",
+    "harvest": {
+      "wood": "firewood, tool handles",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Salt-excreting shrub marking fossil shorelines above the breached dam floor.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "deeps",
+    "file": "godot/deeps/dp_flora_and_fauna.gd",
+    "key": "blackweed",
+    "name": "H2S abyssal blackweed ribbon",
+    "harvest": {
+      "wood": "cordage, sulfide-proof diving cable",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Matte obsidian-violet sulfur-reducing frond forest rooted across the 845 m Hook-Fleet sunken carrier decks; braided into rot-proof submarine salvage rope.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    }
+  },
+  {
+    "biome": "deeps",
+    "file": "godot/deeps/dp_flora_and_fauna.gd",
+    "key": "brucite_alkali_frill",
+    "name": "Lost-City brucite alkali-frill",
+    "harvest": {
+      "wood": "coral-lime, soda ash",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Cream-ivory methanogenic organ-flange frill colonizing 90 C pH 10.5 serpentinite Lost-City brucite chimneys off the NW Arch; calcined for marine brucite soap and flux.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    }
+  },
+  {
+    "biome": "deeps",
+    "file": "godot/deeps/dp_flora_and_fauna.gd",
+    "key": "copper_cathode_dendrite",
+    "name": "Galvanic native-copper cathode dendrite",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Electrotrophic 5-stage bio-mineral branching dendrite precipitating pure electrolytic copper and magnetite out of pH 2.1 ferric-sulfate maar water (hyperaccumulator bio-ore).",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    }
+  },
+  {
+    "biome": "deeps",
+    "file": "godot/deeps/dp_flora_and_fauna.gd",
+    "key": "deepcup",
+    "name": "Bathyal marine-snow filter-cup",
+    "harvest": {
+      "wood": "sponge",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Flared translucent-ochre benthic goblet sponge catching falling marine snow across dark abyssal floors, Sunless Alph caverns, and flooded phreatic karst.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "deeps",
+    "file": "godot/deeps/dp_flora_and_fauna.gd",
+    "key": "giant_proto_landkelp",
+    "name": "Farside 55 m pelagic giant proto-landkelp",
+    "harvest": {
+      "wood": "kelp potash, rope",
+      "edible": "['roasted kelp blades']",
+      "medicinal": false,
+      "notes": "Subtidal 55 m pneumatic-float canopy kelp of the Farside kelp trench (ancestral stock of terrestrial invading landkelp); burned in Farside seaweed kilns for optical glass potash.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "deeps",
+    "file": "godot/deeps/dp_flora_and_fauna.gd",
+    "key": "glass_chimney_bioherm",
+    "name": "Hexactinellid glass-sponge & golden-byssus bioherm",
+    "harvest": {
+      "wood": "silk, silica spicule cullet",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Siliceous cathedral chimney sponge anchored by golden sea-byssus mussel tufts on Farside drop-offs and 2,448 m Lake Baikal fault mirrors; yields optical silica cullet and sea-silk.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "deeps",
+    "file": "godot/deeps/dp_flora_and_fauna.gd",
+    "key": "halite_trona_coral",
+    "name": "Silkhead trona-halite stromatolite bioherm",
+    "harvest": {
+      "wood": "soda ash, potash",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Candelabra evaporite-rimmed haloarchaeal bioherm ringing the 420 m underwater hypersaline brine lake of Silkhead; harvested for pure trona alkali flux.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    }
+  },
+  {
+    "biome": "deeps",
+    "file": "godot/deeps/dp_flora_and_fauna.gd",
+    "key": "hullgarden",
+    "name": "Sunken-hull chelate-coral garden",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Rust-orange and verdigris organometallic bio-crust digesting pre-Cataclysm ship armour and flooded Dorado arcology steel into hyperaccumulator bio-ore nodules.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    }
+  },
+  {
+    "biome": "deeps",
+    "file": "godot/deeps/dp_flora_and_fauna.gd",
+    "key": "nacre_oyster_bed",
+    "name": "Hykkousoi royal-nacre pearl-oyster & murex reef",
+    "harvest": {
+      "wood": "coral-lime",
+      "edible": "['pearl-oyster meat']",
+      "medicinal": false,
+      "notes": "Tiered photic reef bioherm across the drowned marble causeways of Old Ys; harvested by gill-grafted Hykkousoi divers for royal pearls, nacre inlay, and murex dye.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "deeps",
+    "file": "godot/deeps/dp_flora_and_fauna.gd",
+    "key": "rift_clathrate_plume_fan",
+    "name": "Cthonos CO2-clathrate methanotrophic plume-fan",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Lattice-ribbed 81 atm chemolithotrophic fan waving inside effervescent CO2/CH4 gas-curtain vents at 1,068 m in Lake Cthonos; distilled for hyperbaric membrane lipids.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    }
+  },
+  {
+    "biome": "deeps",
+    "file": "godot/deeps/dp_flora_and_fauna.gd",
+    "key": "smokerreef",
+    "name": "320 C black-smoker sulphide tube-organ bioherm",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Clustered crimson-plumed pyrite/chalcopyrite chimney tubes thriving around 320 C Ring-Sea black smokers beneath The Still; hyperaccumulator sulphide bio-ore.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    }
+  },
+  {
+    "biome": "deeps",
+    "file": "godot/deeps/dp_flora_and_fauna.gd",
+    "key": "spider_travertine_chara",
+    "name": "Spider-Lake travertine stonewort & air-bell anchor",
+    "harvest": {
+      "wood": "coral-lime, cordage",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Calcified emerald charophyte whorls anchoring breathable underwater spider-silk air-bell moorings across warm travertine shelves of Spider Lake.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "deeps",
+    "file": "godot/deeps/dp_flora_and_fauna.gd",
+    "key": "subglacial_cryomat",
+    "name": "Outlands subglacial frost-coral cryomat",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Sapphire-teal psychrophilic colonial fungoid cushion blanketing dropstone moraines under 35 m Outlands glacier ceilings; exudes frost-coral antifreeze mucilage.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    }
+  },
+  {
+    "biome": "deeps",
+    "file": "godot/deeps/dp_flora_and_fauna.gd",
+    "key": "veilmat",
+    "name": "Pink-sulfur chemocline bacterial veil-mat",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Billowing rose-violet H2S-oxidizing Thioploca mat carpeting the 150-240 m intersection where The Still meets the Ring-Sea slope; harvested for sulfur-salve pigment and reagent.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    }
+  },
+  {
+    "biome": "ehighlands",
+    "file": "godot/ehighlands/eh_flora_and_landforms.gd",
+    "key": "eh_highland_fungoid",
+    "name": "High-Puna Ochre Bolster-Fungoid",
+    "harvest": {
+      "wood": "none",
+      "edible": "['dried bolster slices']",
+      "medicinal": true,
+      "notes": "Non-emissive pleated high-altitude native bolster fungoid growing around bofedal margins and warm fumarole aprons; dried for altitude-sickness broth.",
+      "fruit": "",
+      "reagent": "altitude tonic extract"
+    }
+  },
+  {
+    "biome": "ehighlands",
+    "file": "godot/ehighlands/eh_flora_and_landforms.gd",
+    "key": "eh_paramo_frailejon",
+    "name": "Paramo Giant-Rosette Frailejon (Espeletia)",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "NE-leaning wool-skirted high-puna and treeline giant rosette; resinous leaves steep into chest-warming cough physic and stuff frost-proof mattresses.",
+      "fruit": "",
+      "reagent": "frailejon terpene resin"
+    }
+  },
+  {
+    "biome": "ehighlands",
+    "file": "godot/ehighlands/eh_flora_and_landforms.gd",
+    "key": "eh_scarp_wax_palm",
+    "name": "East-Scarp Cloud Wax-Palm (Ceroxylon)",
+    "harvest": {
+      "wood": "dense palm laths",
+      "edible": "['palm heart', 'palm drupes']",
+      "medicinal": false,
+      "notes": "Towering NE-curving windward cloud-forest emergent palm whose pale ringed trunk exudes high-melting waterproofing and temple-candle wax.",
+      "fruit": "clusters of orange cloud-palm drupes",
+      "reagent": "ceroxylon trunk wax"
+    }
+  },
+  {
+    "biome": "godshearth",
+    "file": "godot/godshearth/gh_hearth_flora.gd",
+    "key": "bobbysock_ghost",
+    "name": "Silica-socked dead hearth",
+    "harvest": {
+      "wood": "pipes, fuel",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Standing white geyserite-encrusted dead hearth stalk ('bobby-sock' silica collar) ringing migrated caldera vents.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "godshearth",
+    "file": "godot/godshearth/gh_hearth_flora.gd",
+    "key": "boil_cup",
+    "name": "Caldera boil-cup",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Thermosynthetic rim cup dipping its bowl into 40-80 C spring convection cells with a black radiator lip above.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "godshearth",
+    "file": "godot/godshearth/gh_hearth_flora.gd",
+    "key": "caldera_hearth",
+    "name": "Climax caldera hearth-tree",
+    "harvest": {
+      "wood": "pipes (fallen stalks only)",
+      "edible": "['hearth tallow wax']",
+      "medicinal": true,
+      "notes": "Climax thermosynthetic heat-pipe giant with quicksilver-jade day spindle and black night/eclipse radiator fans.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "godshearth",
+    "file": "godot/godshearth/gh_hearth_flora.gd",
+    "key": "cathedral_siphon",
+    "name": "Cathedral steam-siphon",
+    "harvest": {
+      "wood": "none",
+      "edible": "['siphon wax crust']",
+      "medicinal": true,
+      "notes": "Fluted hydrothermal chimney-fungoid venting warm caldera vapour; waxy outer rind rendered into waterproof salve.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "godshearth",
+    "file": "godot/godshearth/gh_hearth_flora.gd",
+    "key": "gh_shadecap",
+    "name": "Hearth-foot shade cap",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Pale native light-eating cap in the 10-25 C mixed ring that tilts at noon to shade a hearth tree's warm foot.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "hearths",
+    "file": "godot/hearths_gills/hg_thermosynth_and_gills.gd",
+    "key": "kettle",
+    "name": "Boil cup",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Rooted in 40-80 C pool rims so natural hydrothermal convection cycles its thermosynthetic partner cells.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "hearths",
+    "file": "godot/hearths_gills/hg_thermosynth_and_gills.gd",
+    "key": "shade",
+    "name": "Shade cap",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Native light-eater of the disc margin whose cap tilts at midday to shade a hearth tree's foot.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "korona",
+    "file": "godot/korona/kr_carnivore_fauna.gd",
+    "key": "beartrap",
+    "name": "Giant Dionaea bear-trap plant",
+    "harvest": {
+      "wood": "chitin fangs (trap-teeth)",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Tier 3 metre-wide bivalve snap-jaw armed with 22 interlocking chitin fangs; dried jaws used as trophy mantlets.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "korona",
+    "file": "godot/korona/kr_carnivore_fauna.gd",
+    "key": "coiltendril",
+    "name": "Muscular constrictor coil-tendril",
+    "harvest": {
+      "wood": "cordage (cured tendril sinew)",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Tier 4 warty corm extending three 5 m barbed muscular tentacles that whip and constrict around large prey.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "korona",
+    "file": "godot/korona/kr_carnivore_fauna.gd",
+    "key": "gallows_vine",
+    "name": "Canopy drop-noose gallows-vine",
+    "harvest": {
+      "wood": "snare cordage (gallows_silk_cord)",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Tier 4 suspended Plant-Hell bell trailing six adhesive fishing drop-lines; reeled for high-tensile snare cord.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    }
+  },
+  {
+    "biome": "korona",
+    "file": "godot/korona/kr_carnivore_fauna.gd",
+    "key": "greatsundew",
+    "name": "Tree-fern great sundew",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Tier 2 3 m gland-studded flypaper rosette; sticky mucilage pressed into sundew_mucilage_cake cough and spasm cakes.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    }
+  },
+  {
+    "biome": "korona",
+    "file": "godot/korona/kr_carnivore_fauna.gd",
+    "key": "groundstar",
+    "name": "Six-jawed crimson ground-star",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Tier 3 2.2 m radial 6-lobed peat snap-maw pressed flush to wet bog trails.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "korona",
+    "file": "godot/korona/kr_carnivore_fauna.gd",
+    "key": "maneater",
+    "name": "Apex man-eater mega-pitcher",
+    "harvest": {
+      "wood": "cured pitcher-chitin shield plates",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Tier 4 2.8 m hinged-operculum mega-urn with nocturnal cyan peristome lure; yields digestive enzyme reagent and lightweight pitcher-chitin shields.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    }
+  },
+  {
+    "biome": "korona",
+    "file": "godot/korona/kr_carnivore_fauna.gd",
+    "key": "numbthorn",
+    "name": "Venomous lash-flower (numb-thorn)",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Tier 4 barbed whip-tongue stalk milked with chitin tongs for numbthorn_anesthetic_venom blowpipe poison and surgical local anesthetic.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    }
+  },
+  {
+    "biome": "korona",
+    "file": "godot/korona/kr_carnivore_fauna.gd",
+    "key": "punjipit",
+    "name": "False-floor punji-pit pitcher",
+    "harvest": {
+      "wood": "bone-silica punji spikes",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Tier 4 litter-camouflaged pitfall membrane over an 8-spiked acid urn; tapped for punji_acid_enzyme tanning and etching reagent.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    }
+  },
+  {
+    "biome": "korona",
+    "file": "godot/korona/kr_carnivore_fauna.gd",
+    "key": "snareflower",
+    "name": "Carrion noose-snare blossom",
+    "harvest": {
+      "wood": "fibre",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Tier 2 carrion-scented bog flower laying five cinching ribbon-tendril ankle nooses.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "korona",
+    "file": "godot/korona/kr_carnivore_fauna.gd",
+    "key": "sporecannon",
+    "name": "Mycotoxin blister-puff mortar",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Tier 3 pressurized puff-calyx trio firing blinding mycotoxin clouds; milked into blister_spore_powder alchemical reagent.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    }
+  },
+  {
+    "biome": "korona",
+    "file": "godot/korona/kr_carnivore_fauna.gd",
+    "key": "trappad",
+    "name": "Carnivorous Victoria trap-pad",
+    "harvest": {
+      "wood": "none",
+      "edible": "['roasted petiole stalk']",
+      "medicinal": false,
+      "notes": "Tier 3 4 m floating blackwater lily-pad rimmed with 24 bone-white fangs on sucking bladder-pools.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "leucoxene",
+    "file": "godot/leucoxene/lx_flora_and_fauna.gd",
+    "key": "dish",
+    "name": "Anatase sun-dish",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Dead-level zenith-facing fungoid bowl coated in nanocrystalline iron-doped TiO2 anatase; photoreduces N2 to NH3 under morning UVA frost-melt, scraped for titanium-white pigment and ammonium-nitrate saltpeter.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    }
+  },
+  {
+    "biome": "leucoxene",
+    "file": "godot/leucoxene/lx_flora_and_fauna.gd",
+    "key": "glassfern",
+    "name": "Cloud-edge glass fern",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Silica-stiffened translucent kipuka fern below +4,495 m; boiled as a cooling burn wash.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "leucoxene",
+    "file": "godot/leucoxene/lx_flora_and_fauna.gd",
+    "key": "kipuka_ash_pine",
+    "name": "Kipuka ash-pine",
+    "harvest": {
+      "wood": "timber, fuel",
+      "edible": "['pine nuts']",
+      "medicinal": false,
+      "notes": "High-lee volcanic kipuka conifer whose canopy shade excludes UVA-obligate anatase dishes below +4,495 m.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "leucoxene",
+    "file": "godot/leucoxene/lx_flora_and_fauna.gd",
+    "key": "lehua_scrub",
+    "name": "Titanium-flow lehua scrub",
+    "harvest": {
+      "wood": "firewood",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Stunted pioneer shrub on weathered cloud-edge basalt flows.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "leucoxene",
+    "file": "godot/leucoxene/lx_flora_and_fauna.gd",
+    "key": "paper",
+    "name": "Leucoxene paper-crust",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Chalk-white pioneer TiO2 rind etching >30-year ilmenite/palagonite flows; scraped for permanent titanium-white paint pigment.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    }
+  },
+  {
+    "biome": "leucoxene",
+    "file": "godot/leucoxene/lx_flora_and_fauna.gd",
+    "key": "shelf",
+    "name": "Rille-wall anatase shelf",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Cantilevered horizontal anatase bracket projecting from steep basalt rille walls to catch zenith UVA.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    }
+  },
+  {
+    "biome": "leucoxene",
+    "file": "godot/leucoxene/lx_flora_and_fauna.gd",
+    "key": "table",
+    "name": "Veteran anatase sun-table",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "2-4 m centuries-old pedestal anatase table surrounded by a sterile black H2O2 peroxide collar and a 15 m downhill saltpeter-and-green tail.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    }
+  },
+  {
+    "biome": "leucoxene",
+    "file": "godot/leucoxene/lx_flora_and_fauna.gd",
+    "key": "tail_cushion",
+    "name": "Ammonia-tail green cushion",
+    "harvest": {
+      "wood": "fuel (dried)",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Photosynthetic cushion thriving in the fixed-nitrogen runoff plume downhill of an anatase dish and returning sugars via fungal cords.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "leucoxene",
+    "file": "godot/leucoxene/lx_flora_and_fauna.gd",
+    "key": "tail_tussock",
+    "name": "Nitrate-tail tussock grass",
+    "harvest": {
+      "wood": "thatch, fodder",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Lush green fall-line grass streak fed by anatase overflow; primary afternoon forage of salt-licker hexapods.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "opalvalley",
+    "file": "godot/opalvalley/ov_opal_flora.gd",
+    "key": "cryospire",
+    "name": "Subnival hyalite cryospire",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Opal-encrusted glasshouse spire along Copper Glacier meltwater moraines; steeped bracts soothe snow-blindness.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "opalvalley",
+    "file": "godot/opalvalley/ov_opal_flora.gd",
+    "key": "nacrepagoda",
+    "name": "Cataract nacre-fan pagoda",
+    "harvest": {
+      "wood": "inlay timber",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Multi-tier gorge tree condensing colloidal silica spray into iridescent fire-opal bark scales prized by Erewhon cabinetmakers.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "opalvalley",
+    "file": "godot/opalvalley/ov_opal_flora.gd",
+    "key": "opalbark_hero",
+    "name": "Photonic opal-bark tree",
+    "harvest": {
+      "wood": "carving timber, photonic veneer",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Fluted boulder-opal bole supporting dome-cambered jade-to-violet photonic foliage rosettes.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "opalvalley",
+    "file": "godot/opalvalley/ov_opal_flora.gd",
+    "key": "ov_hyalitecushion",
+    "name": "Hyalite sinter-cushion",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Silica-sheathed alpine cushion grazed by opal tahr to maintain their shimmering guard-hair coat.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "opalvalley",
+    "file": "godot/opalvalley/ov_opal_flora.gd",
+    "key": "ov_nacrelily",
+    "name": "Opal-tarn nacre lily",
+    "harvest": {
+      "wood": "none",
+      "edible": "['starchy rhizome']",
+      "medicinal": true,
+      "notes": "Iridescent rimstone-pool lily whose root mucilage clarifies colloidal silica water.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "opalvalley",
+    "file": "godot/opalvalley/ov_opal_flora.gd",
+    "key": "prismkrummholz",
+    "name": "Prism-bark krummholz",
+    "harvest": {
+      "wood": "fuel, aromatic resin",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Wind-twisted subalpine opal-pass scrub.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "opalvalley",
+    "file": "godot/opalvalley/ov_opal_flora.gd",
+    "key": "sintercandelabra",
+    "name": "Sinter-terrace candelabra",
+    "harvest": {
+      "wood": "wind-chime canes",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Silica-armoured dichotomous halophyte on warm opaline spring aprons.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "outland-gate",
+    "file": "godot/outlands_region/ol_flora.gd",
+    "key": "bore_alder",
+    "name": "Outland-Bore river alder",
+    "harvest": {
+      "wood": "timber, charcoal",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Wind-buttressed riparian alder lining the Hau-Gel river south of the Tierhounds' Narrows toll wall.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "outland-gate",
+    "file": "godot/outlands_region/ol_flora.gd",
+    "key": "fieldweed",
+    "name": "Silkhead terrace fieldweed",
+    "harvest": {
+      "wood": "fodder",
+      "edible": "['parched seeds']",
+      "medicinal": false,
+      "notes": "Hardy pioneer herb along Silkhead caravan paddocks and Hau-Gel irrigation ditches.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "outland-gate",
+    "file": "godot/outlands_region/ol_flora.gd",
+    "key": "gate_larch",
+    "name": "Outland-Bore flagged larch",
+    "harvest": {
+      "wood": "rot-proof gate timber, tanbark",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Deciduous wind-sheared larch above the Narrows gap; dense heartwood timbers lock the Tierhounds' water-gate sluices.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "outland-gate",
+    "file": "godot/outlands_region/ol_flora.gd",
+    "key": "gate_pleatcol_straggler",
+    "name": "Narrows straggler pleat-column",
+    "harvest": {
+      "wood": "none",
+      "edible": "['tapped cistern water']",
+      "medicinal": false,
+      "notes": "Solitary Outlands fungoid water-column established down-wind of the gap from spores carried on the Outland Bore.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "outland-gate",
+    "file": "godot/outlands_region/ol_flora.gd",
+    "key": "katabatic_pine",
+    "name": "Katabatic gorge pine",
+    "harvest": {
+      "wood": "structural timber, pitch",
+      "edible": "['pine nuts']",
+      "medicinal": false,
+      "notes": "Flagged north-leaning conifer anchored in granite joints against 100 km/h Outland Bore gales.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "outland-gate",
+    "file": "godot/outlands_region/ol_flora.gd",
+    "key": "narrows_reed",
+    "name": "Water-gate reed",
+    "harvest": {
+      "wood": "thatch, basketry",
+      "edible": "['young shoots']",
+      "medicinal": false,
+      "notes": "Dense river-margin reed beds flanking the Tierhounds' water-gate arches.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "outland-gate",
+    "file": "godot/outlands_region/ol_flora.gd",
+    "key": "threshold_mulberry",
+    "name": "Threshold silk-mulberry",
+    "harvest": {
+      "wood": "bow wood",
+      "edible": "['mulberries']",
+      "medicinal": false,
+      "notes": "Nectar-bearing gorge tree at the Silkhead threshold feeding gate-silk-spider prey insects.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "stalker-gate",
+    "file": "godot/catch_twins_bowl/bc_region_look.gd",
+    "key": "frostlichen",
+    "name": "Horst frost-lichen",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Highest-altitude crustose lichen ascending the Stalker Range horsts up to the <0.6 atm hypoxic lethal line.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "stalker-gate",
+    "file": "godot/catch_twins_bowl/bc_region_look.gd",
+    "key": "krumm",
+    "name": "Gate krummholz",
+    "harvest": {
+      "wood": "fuel (wayhouse hearth firewood)",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Downwind-flagged woody scrub hugging headwall lee pockets to +2,900 m; sole firewood of the Kept Wayhouses.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "stalker-gate",
+    "file": "godot/catch_twins_bowl/bc_region_look.gd",
+    "key": "rimefern",
+    "name": "Vapora rime-fern",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Grows strictly on Lake Vapora's steam-freeze condensate line; steeped fronds relieve altitude cough.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "stalker-gate",
+    "file": "godot/catch_twins_bowl/bc_region_look.gd",
+    "key": "screeweed",
+    "name": "Live-talus scree weed",
+    "harvest": {
+      "wood": "cordage",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Re-rooting runner stabilizing active graben talus cones ridden by scree-runner hexapods.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "stalker-gate",
+    "file": "godot/catch_twins_bowl/bc_region_look.gd",
+    "key": "shearmoss",
+    "name": "Boulder shear-cushion",
+    "harvest": {
+      "wood": "tinder, insulation",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Hard siliceous cushion restricted to aerodynamic wind-shadows behind defile boulders.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "stalker-gate",
+    "file": "godot/catch_twins_bowl/bc_region_look.gd",
+    "key": "sintermat",
+    "name": "Vapora thermal sinter-mat",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Temperature-banded thermophilic biofilm carpeting Lake Vapora's 40 C sinter aprons, foraged by Vapora waders.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "stalker-gate",
+    "file": "godot/catch_twins_bowl/bc_region_look.gd",
+    "key": "slotgrass",
+    "name": "Venturi whistling-grass",
+    "harvest": {
+      "wood": "thatch",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Triangular-bladed tussock in pass pinches whose acoustic hum pitches up ahead of katabatic gale surges.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "steaming-seamounts",
+    "file": "godot/nw_arch_region/na_shared_flora.gd",
+    "key": "brucitecushion",
+    "name": "Brucite vent-cushion",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Alkaline-tolerant pH 11.5 Lost-City seep cushion; crushed paste neutralizes acid burns.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "steaming-seamounts",
+    "file": "godot/nw_arch_region/na_shared_flora.gd",
+    "key": "curtain_frond",
+    "name": "Proton-gradient curtain wall",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Chemolithotrophic living wall spanning pH 2.4 acid solfatara and pH 11.5 serpentinite confluences; black Fe-Ni sulfide crust on one face, white brucite on the other.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    }
+  },
+  {
+    "biome": "steaming-seamounts",
+    "file": "godot/nw_arch_region/na_shared_flora.gd",
+    "key": "lavaleaf",
+    "name": "Surtseyan warm-scoria leaf",
+    "harvest": {
+      "wood": "none",
+      "edible": "['steamed fleshy leaves']",
+      "medicinal": false,
+      "notes": "Succulent pioneer colonizing newly emerged black tephra aprons around ash-brooder nesting sands.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "steaming-seamounts",
+    "file": "godot/nw_arch_region/na_shared_flora.gd",
+    "key": "limeshelf",
+    "name": "Aragonite vent-bracket",
+    "harvest": {
+      "wood": "lime mortar flux",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Carbonate-crusted native fungoid bracket on warm seamount cliffs.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "steaming-seamounts",
+    "file": "godot/nw_arch_region/na_shared_flora.gd",
+    "key": "scoriafern",
+    "name": "Fumarole scoria-fern",
+    "harvest": {
+      "wood": "none",
+      "edible": "['boiled fiddleheads']",
+      "medicinal": false,
+      "notes": "Steam-bathed fern ringing Surtseyan caldera vents.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "steaming-seamounts",
+    "file": "godot/nw_arch_region/na_shared_flora.gd",
+    "key": "shoalkelp",
+    "name": "Laze-shoal subtidal kelp",
+    "harvest": {
+      "wood": "potash kiln-ash",
+      "edible": "['dried kombu blades']",
+      "medicinal": false,
+      "notes": "Macrotidal kelp forest anchoring steaming seamount shoals; burned for potash and iodine.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    }
+  },
+  {
+    "biome": "steaming-seamounts",
+    "file": "godot/nw_arch_region/na_shared_flora.gd",
+    "key": "steamfan",
+    "name": "Seamount radiator steam-fan",
+    "harvest": {
+      "wood": "none",
+      "edible": "['pooled base wax']",
+      "medicinal": false,
+      "notes": "Coastal cousin of the Stills venting geothermal heat into damp marine trade winds.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "steaming-seamounts",
+    "file": "godot/nw_arch_region/na_shared_flora.gd",
+    "key": "tsunamipandan",
+    "name": "Stilt-buttress tsunami pandan",
+    "harvest": {
+      "wood": "stilt poles, woven thatch",
+      "edible": "['boiled pandan keys']",
+      "medicinal": false,
+      "notes": "Deeply guyed coastal screwpine surviving Surtseyan wave wash.",
+      "fruit": "generic_fruit_pandan",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "xanadu",
+    "file": "godot/xanadu/xa_oriental_flora.gd",
+    "key": "chrysanthemum",
+    "name": "Braided-jade flame chrysanthemum-tree",
+    "harvest": {
+      "wood": "cabinetry timber",
+      "edible": "['petal tea']",
+      "medicinal": true,
+      "notes": "Orientalist candelabra tree whose saffron-cinnabar petal whorls are dried for Erewhon court cooling teas.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "xanadu",
+    "file": "godot/xanadu/xa_oriental_flora.gd",
+    "key": "frostlantern",
+    "name": "Subnival glasshouse frost-lantern",
+    "harvest": {
+      "wood": "none",
+      "edible": "['tart stem pith']",
+      "medicinal": true,
+      "notes": "Translucent pagoda-bract alpine giant (Rheum nobile analogue) on Xanadu's ET/EF ranges; root tonic warms frostbite.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "xanadu",
+    "file": "godot/xanadu/xa_oriental_flora.gd",
+    "key": "pagodabell",
+    "name": "Lacquer pagoda-bell tree",
+    "harvest": {
+      "wood": "turnery timber, resin",
+      "edible": "['nectar bells']",
+      "medicinal": false,
+      "notes": "Tiered bell-canopy tree frequented by silken cloud-gibbons and imperial peafowl.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "xanadu",
+    "file": "godot/xanadu/xa_oriental_flora.gd",
+    "key": "peacockfan",
+    "name": "Cobalt-filigree peacock-fan tree",
+    "harvest": {
+      "wood": "instrument tonewood",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Porcelain-barked orientalist fan tree whose cobalt-and-amber fronds yield blue-gold court pigment.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "xanadu",
+    "file": "godot/xanadu/xa_oriental_flora.gd",
+    "key": "royalmusa",
+    "name": "Royal amethyst-and-saffron plantain",
+    "harvest": {
+      "wood": "pseudostem bast fibre",
+      "edible": "['saffron-horn plantains']",
+      "medicinal": false,
+      "notes": "Ornamental and orchard musa of warm low-elevation Xanadu gorges.",
+      "fruit": "generic_fruit_banana",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "xanadu",
+    "file": "godot/xanadu/xa_oriental_flora.gd",
+    "key": "salinechalice",
+    "name": "Shore bottle-caudex saline chalice",
+    "harvest": {
+      "wood": "none",
+      "edible": "['filtered caudex water']",
+      "medicinal": true,
+      "notes": "Dichotomous halophyte candelabra on Xanadu's arid rain-shadow benches.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "xanadu",
+    "file": "godot/xanadu/xa_oriental_flora.gd",
+    "key": "silkparasol",
+    "name": "Painted-silk parasol tree",
+    "harvest": {
+      "wood": "lacquerware core timber",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Broad silk-ribbed canopy parasol shading Pleasure-Dome garden walks.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "xanadu",
+    "file": "godot/xanadu/xa_oriental_flora.gd",
+    "key": "windbonsai",
+    "name": "Petrified-agate cliff wind-bonsai",
+    "harvest": {
+      "wood": "incense heartwood, carving",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Contorted Huangshan-style treeline krummholz on karst crags and White Gills breath-shelves.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "xanadu",
+    "file": "godot/xanadu/xa_oriental_flora.gd",
+    "key": "xa_chalicebloom",
+    "name": "Turquoise-cinnabar organ chalice",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Fluted psychedelic floor chalice whose dew-cup essence is steeped in court incense.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "xanadu",
+    "file": "godot/xanadu/xa_oriental_flora.gd",
+    "key": "xa_frostcushion",
+    "name": "Ice-lotus alpine frost-cushion",
+    "harvest": {
+      "wood": "fuel (dried turf)",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Subnival star-cupped cushion grazed by golden takin and frost-trunkers.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "xanadu",
+    "file": "godot/xanadu/xa_oriental_flora.gd",
+    "key": "xa_jewelbells",
+    "name": "Jewel-bell mushroom drift",
+    "harvest": {
+      "wood": "none",
+      "edible": "['parboiled caps']",
+      "medicinal": false,
+      "notes": "Faintly luminescent forest-floor club and bell fungi lighting mossy cloud-gibbon hollows at dusk.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "xanadu",
+    "file": "godot/xanadu/xa_oriental_flora.gd",
+    "key": "xa_rainbowfern",
+    "name": "Iridescent peacock-fern",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Selaginella-like metallic blue-emerald-violet understory fern used in fever decoctions.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  },
+  {
+    "biome": "xanadu",
+    "file": "godot/xanadu/xa_oriental_flora.gd",
+    "key": "xa_saltcoral",
+    "name": "Ruby-jade glasswort salt-coral",
+    "harvest": {
+      "wood": "soda ash",
+      "edible": "['pickled glasswort shoots']",
+      "medicinal": false,
+      "notes": "Hypersaline shore halophyte burned for glassmaking soda or pickled crisp.",
+      "fruit": "",
+      "reagent": "none"
+    }
+  }
+]

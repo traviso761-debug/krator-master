@@ -1,0 +1,60 @@
+{
+  "biome": "drownlands",
+  "station": "shoal",
+  "source": "biomes/drownlands/PLAN.md (Godot-native 4:1 serpentinite skerry archipelago, -84 m Ark-Ward trench, +48.0 m trimline & coal-measure snaggrove lagoon)",
+  "synthetic": "dw_shoal",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Ark-Ward Trench Shoal (-84 m Trench) \u2014 7 Serpentinite Skerries, Brucite Chimneys & Moored Fleet-Born Arks",
+    "pos": [
+      -14.0,
+      28.0,
+      34.0
+    ],
+    "target": [
+      18.0,
+      5.8,
+      -18.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Ark-Ward Trench Shoal (-84 m Trench) \u2014 7 Serpentinite Skerries, Brucite Chimneys & Moored Fleet-Born Arks",
+      "pos": [
+        -14.0,
+        28.0,
+        34.0
+      ],
+      "target": [
+        18.0,
+        5.8,
+        -18.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Interactive -9.5 m Ghost-Tsunami Drawdown Shelf, Subtidal Shoal-Kelp & 260 Hz Hydrophone Buoy",
+      "pos": [
+        36.0,
+        33.2,
+        -26.0
+      ],
+      "target": [
+        -52.0,
+        26.9,
+        -28.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

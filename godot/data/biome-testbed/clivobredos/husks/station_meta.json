@@ -1,0 +1,60 @@
+{
+  "biome": "clivobredos",
+  "station": "husks",
+  "source": "biomes/clivobredos/PLAN.md (Godot-native Cliff-Lungs scarp, breath-guild & Talovolci station)",
+  "synthetic": "clivobredos_husks",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Sturzstrom Husk-Talus Chute & Regenerating Young Pioneer Lungs",
+    "pos": [
+      -38.0,
+      2353.7,
+      -56.0
+    ],
+    "target": [
+      -8.0,
+      2416.0,
+      12.0
+    ],
+    "agl": 5.4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Sturzstrom Husk-Talus Chute & Regenerating Young Pioneer Lungs",
+      "pos": [
+        -38.0,
+        2353.7,
+        -56.0
+      ],
+      "target": [
+        -8.0,
+        2416.0,
+        12.0
+      ],
+      "agl": 5.4,
+      "wet": false
+    },
+    {
+      "name": "Taboo Left-Handed Levtobredos Mirror Lung & Levtonemetos Omen Shrine",
+      "pos": [
+        38.0,
+        2461.2,
+        108.0
+      ],
+      "target": [
+        64.0,
+        2497.7,
+        82.0
+      ],
+      "agl": 5.4,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

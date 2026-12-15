@@ -1,0 +1,85 @@
+{
+  "biome": "k-guilin",
+  "station": "stone-forest",
+  "page": "biomes/k-guilin/dist/k-guilin.html",
+  "box": [
+    -1004,
+    460,
+    -484,
+    980
+  ],
+  "hero_view": {
+    "name": "The pond in the stone forest",
+    "pos": [
+      -714.64,
+      31.85,
+      736.26
+    ],
+    "target": [
+      -775,
+      23.4,
+      705
+    ],
+    "agl": 4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "In the stone forest",
+      "pos": [
+        -866.46,
+        34.38,
+        802.55
+      ],
+      "target": [
+        -892.6,
+        39.68,
+        772.28
+      ],
+      "agl": 1.7,
+      "wet": false
+    },
+    {
+      "name": "The pond in the stone forest",
+      "pos": [
+        -714.64,
+        31.85,
+        736.26
+      ],
+      "target": [
+        -775,
+        23.4,
+        705
+      ],
+      "agl": 4,
+      "wet": false
+    },
+    {
+      "name": "The lotus pond (close)",
+      "pos": [
+        -749.7,
+        25.6,
+        718.5
+      ],
+      "target": [
+        -775,
+        23.4,
+        705
+      ],
+      "agl": 2.2,
+      "wet": true
+    }
+  ],
+  "stats": {
+    "items": 17,
+    "instances": 87826,
+    "buckets": 6,
+    "triangles": 857151,
+    "materials": 63,
+    "textures": 46,
+    "records": 1310,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

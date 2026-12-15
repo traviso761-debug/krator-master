@@ -1,5 +1,5 @@
-// ---------------------------------------------------------------- vessel: cFlīt-qBōn Great Moon-Pool Ark-Catamaran
-// Flagship living craft of the cFlīt-qBōn ("Fleet-Born"), pelagic 25-minute breath-hold click-speaking boat nomads of
+// ---------------------------------------------------------------- vessel: !Flīt-!Bōn Great Moon-Pool Ark-Catamaran
+// Flagship living craft of the !Flīt-!Bōn ("Fleet-Born"), pelagic 25-minute breath-hold click-speaking boat nomads of
 // the Drownlands and The Arch. Twin deep-V dark bitumen-caulked red-cypress hulls sheathed at stem and keel in
 // gleaming corrosion-proof Paktong white-copper (Cu-Ni-Zn), bridged by nine heavy cypress cross-beams round a central
 // 5 x 4 m railed Free-Dive Moon-Pool with a submerged decompression stage and twin dive ladders where divers drop
@@ -231,7 +231,7 @@ function buildRsArkCatamaran(){reseed(74100);
   rsLink(B,'wood',[-13.4,hulls[1].ys(.08)+.35,s*5.15],[-17.6,-1.28,s*5.55],.11,CYP,6);
   rsBox(B,'paktong',[2.2,.88,.08],[-17.1,-.96,s*5.5],[0,0,.64],PAK,1);
  }
- // Breath-hold cFlīt-qBōn crew & divers on deck and at the moon-pool
+ // Breath-hold !Flīt-!Bōn crew & divers on deck and at the moon-pool
  for(const [fx,fz,yaw,col] of[[2.95,-.8,Math.PI,JADE],[-2.95,.9,0,rsLin(0x7c281c)],[8.6,1.4,0,PAKD],[4.6,-3.1,.6,JADE],[-4.2,3.2,-.4,rsLin(0x7c281c)],[-11.2,0,Math.PI,PAKD]])
   rsFigure(B,[fx,yD,fz],yaw,col,false,0x6e4c36);
  // Coiled dive lines & woven catch-baskets on the foredeck
@@ -241,6 +241,6 @@ function buildRsArkCatamaran(){reseed(74100);
  }
  rsBake(B,V.group,'arkCatamaran');V.deckY=yD;return V;
 }
-RS_VESSEL({key:'arkCatamaran',name:'cFlīt-qBōn Great Moon-Pool Ark-Catamaran',culture:'cflit-qbon',L:36,B:14,H:21,
+RS_VESSEL({key:'arkCatamaran',name:'!Flīt-!Bōn Great Moon-Pool Ark-Catamaran',culture:'cflit-qbon',L:36,B:14,H:21,
  tags:{type:['flagship','ark-catamaran','diving mother-ship','dwelling'],propulsion:['sail','sweeps'],hull:'catamaran',wealth:'state',crew:48,role:'pelagic living ark and 100 m breath-hold trench-diving flagship'},
  blurb:'Twin deep-V bitumen-caulked red-cypress hulls sheathed in Paktong white-copper around a 5x4 m railed Free-Dive Moon-Pool, four catechu-red crab-claw sails, nephrite storm-lights, bow tsunami gong and nephrite coupling hinges.',build:buildRsArkCatamaran});

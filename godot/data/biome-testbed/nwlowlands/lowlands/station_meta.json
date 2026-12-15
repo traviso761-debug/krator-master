@@ -1,0 +1,85 @@
+{
+  "biome": "nwlowlands",
+  "station": "lowlands",
+  "page": "biomes/nwlowlands/dist/nwlowlands.html",
+  "box": [
+    1016,
+    1256,
+    1496,
+    1736
+  ],
+  "hero_view": {
+    "name": "Crag pines",
+    "pos": [
+      1252.14,
+      96.8,
+      1490.66
+    ],
+    "target": [
+      1269.03,
+      111.66,
+      1506.83
+    ],
+    "agl": 8,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Crag pines",
+      "pos": [
+        1252.14,
+        96.8,
+        1490.66
+      ],
+      "target": [
+        1269.03,
+        111.66,
+        1506.83
+      ],
+      "agl": 8,
+      "wet": false
+    },
+    {
+      "name": "The marl gorge",
+      "pos": [
+        1344.32,
+        52.53,
+        1498.25
+      ],
+      "target": [
+        1399.86,
+        73.98,
+        1725.55
+      ],
+      "agl": 4,
+      "wet": false
+    },
+    {
+      "name": "The gorge from its rim",
+      "pos": [
+        1395.25,
+        97.67,
+        1574.6
+      ],
+      "target": [
+        1373.86,
+        58.15,
+        1680.85
+      ],
+      "agl": 3,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 68,
+    "instances": 17187,
+    "buckets": 15,
+    "triangles": 58490,
+    "materials": 76,
+    "textures": 59,
+    "records": 129,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

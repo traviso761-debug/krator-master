@@ -170,7 +170,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -213,13 +213,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/korona/dist/korona.html": "b23a79966cc0b62673672925fad77eea1d559d325b3c6a7db578194c13686dcc",
+    "biomes/korona/dist/korona.html": "c297c7d83026b35d94c379bdb19f3231a31745d3c678b996614a17158264b9d9",
     "biomes/korona/dist/korona.tex.hyperjungle.js": "c34f1b3c9693b7c02dd83ffc7ec6a400c70538d76b5cdfbb9dd2f10c0b5d206e",
     "biomes/korona/dist/korona.tex.korona.js": "c290932cce3da45da3403b6cbd99acf638e7fcc7012ca6c24a545f13fafd4227",
     "biomes/korona/dist/korona.tex.necanyons.js": "1653bfe059ec673d9e8b50a3a04c5aec40fbcdaf3ad89cf2b1ae3a5b1038c1a9"
    },
    "outputs_raw": {
-    "biomes/korona/dist/korona.html": "b23a79966cc0b62673672925fad77eea1d559d325b3c6a7db578194c13686dcc",
+    "biomes/korona/dist/korona.html": "c297c7d83026b35d94c379bdb19f3231a31745d3c678b996614a17158264b9d9",
     "biomes/korona/dist/korona.tex.hyperjungle.js": "c34f1b3c9693b7c02dd83ffc7ec6a400c70538d76b5cdfbb9dd2f10c0b5d206e",
     "biomes/korona/dist/korona.tex.korona.js": "c290932cce3da45da3403b6cbd99acf638e7fcc7012ca6c24a545f13fafd4227",
     "biomes/korona/dist/korona.tex.necanyons.js": "1653bfe059ec673d9e8b50a3a04c5aec40fbcdaf3ad89cf2b1ae3a5b1038c1a9"
@@ -423,7 +423,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -468,14 +468,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/korona/dist/korona-basin.html": "6a2c22697b92cb853bd50bcb12cda799d3e0923c802aa66296632f75d280eb98",
+    "biomes/korona/dist/korona-basin.html": "9a6d3b24deae6b4832e8c1c8356387539c094ca9137c1142c932f00cb087316c",
     "biomes/korona/dist/korona-basin.tex.hyperjungle.js": "687b43291d959070b06166bdd5d837cee2c7fe340e1e0ee8e7a0fc15e23e0ca5",
     "biomes/korona/dist/korona-basin.tex.korona.js": "c320893a16505eaa74cc1d270a9caa033ac1832cb4fcdb564d559f694cd91c2e",
     "biomes/korona/dist/korona-basin.tex.necanyons.js": "347f3c9d4af81374ede97876bc25763d85c99f3df12a4f07f906fab12920d14b",
     "biomes/korona/dist/korona-basin.tex.nwlowlands.js": "5f8460ef56a6f0e4d795e9261eaa40f450af6c84b41cb51ab2f995b5a07400a2"
    },
    "outputs_raw": {
-    "biomes/korona/dist/korona-basin.html": "6a2c22697b92cb853bd50bcb12cda799d3e0923c802aa66296632f75d280eb98",
+    "biomes/korona/dist/korona-basin.html": "9a6d3b24deae6b4832e8c1c8356387539c094ca9137c1142c932f00cb087316c",
     "biomes/korona/dist/korona-basin.tex.hyperjungle.js": "687b43291d959070b06166bdd5d837cee2c7fe340e1e0ee8e7a0fc15e23e0ca5",
     "biomes/korona/dist/korona-basin.tex.korona.js": "c320893a16505eaa74cc1d270a9caa033ac1832cb4fcdb564d559f694cd91c2e",
     "biomes/korona/dist/korona-basin.tex.necanyons.js": "347f3c9d4af81374ede97876bc25763d85c99f3df12a4f07f906fab12920d14b",
@@ -650,7 +650,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -695,14 +695,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/korona/dist/korona-gorge.html": "36abc14980902bca0385da19feb2b5bc4501784a7fbfe32168b35eb9544fd90d",
+    "biomes/korona/dist/korona-gorge.html": "45799a9edec4fe18ffb2b0c07737d267aacc3bdec736788094cba332f04f9a06",
     "biomes/korona/dist/korona-gorge.tex.hyperjungle.js": "f4fbfaa777be420a2c7f93fdb7ed11a91b1286fbeaafd436f6e8b9826f3222e0",
     "biomes/korona/dist/korona-gorge.tex.korona.js": "c41c4e1318df542d8ee7e4a7b7214f4e2bbce932de95813f80aa62d3135a672e",
     "biomes/korona/dist/korona-gorge.tex.necanyons.js": "dca2945bff1b7dfa14279819d61e0c4d2b66e61c62807e15dd5540a5edd62837",
     "biomes/korona/dist/korona-gorge.tex.sedesert.js": "1b8e9d522745c21d158a98242c2dfe135ee7db88b27c142712f00646c3ef99ef"
    },
    "outputs_raw": {
-    "biomes/korona/dist/korona-gorge.html": "36abc14980902bca0385da19feb2b5bc4501784a7fbfe32168b35eb9544fd90d",
+    "biomes/korona/dist/korona-gorge.html": "45799a9edec4fe18ffb2b0c07737d267aacc3bdec736788094cba332f04f9a06",
     "biomes/korona/dist/korona-gorge.tex.hyperjungle.js": "f4fbfaa777be420a2c7f93fdb7ed11a91b1286fbeaafd436f6e8b9826f3222e0",
     "biomes/korona/dist/korona-gorge.tex.korona.js": "c41c4e1318df542d8ee7e4a7b7214f4e2bbce932de95813f80aa62d3135a672e",
     "biomes/korona/dist/korona-gorge.tex.necanyons.js": "dca2945bff1b7dfa14279819d61e0c4d2b66e61c62807e15dd5540a5edd62837",
@@ -828,7 +828,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -873,14 +873,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/korona/dist/korona-hoar.html": "e5abcea04894c07636b1f7bfffeea94ae5cf3bddf60bae7939d52b131083383f",
+    "biomes/korona/dist/korona-hoar.html": "2622c7279ff4bafcbaee35bba31d1d9b75bac6a14f9c6886af68e6b29a17a728",
     "biomes/korona/dist/korona-hoar.tex.ehigh.js": "78ec8b299f8bda98e6fc47ae6ae7d4b4d69766dfebe6c218921db6ae94aea0dc",
     "biomes/korona/dist/korona-hoar.tex.hyperjungle.js": "91ecb5ee522b41e579cb03ef7a3ab8effc3f728887e2f0e127db39b3ee830839",
     "biomes/korona/dist/korona-hoar.tex.korona.js": "1c8c335f620e647f49d8e09828c2a4a9accc0acd64fcf6450d9f27cd46059c51",
     "biomes/korona/dist/korona-hoar.tex.necanyons.js": "65c54b3a31280845b91e56cba5a31bae927bf26fc56ff294466735a8cefdb324"
    },
    "outputs_raw": {
-    "biomes/korona/dist/korona-hoar.html": "e5abcea04894c07636b1f7bfffeea94ae5cf3bddf60bae7939d52b131083383f",
+    "biomes/korona/dist/korona-hoar.html": "2622c7279ff4bafcbaee35bba31d1d9b75bac6a14f9c6886af68e6b29a17a728",
     "biomes/korona/dist/korona-hoar.tex.ehigh.js": "78ec8b299f8bda98e6fc47ae6ae7d4b4d69766dfebe6c218921db6ae94aea0dc",
     "biomes/korona/dist/korona-hoar.tex.hyperjungle.js": "91ecb5ee522b41e579cb03ef7a3ab8effc3f728887e2f0e127db39b3ee830839",
     "biomes/korona/dist/korona-hoar.tex.korona.js": "1c8c335f620e647f49d8e09828c2a4a9accc0acd64fcf6450d9f27cd46059c51",
@@ -1058,7 +1058,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -1103,13 +1103,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/korona/dist/korona-hollow.html": "1407f0370d9b9b42dd2c05bf536082ab989cbe32747d784d1db1fe9714b038a4",
+    "biomes/korona/dist/korona-hollow.html": "d864ffe3d0b3ebff856d481a02fad8a0cd7afa1d84cc4947cac698457c7abf6e",
     "biomes/korona/dist/korona-hollow.tex.hyperjungle.js": "f7d9cf600ed50e5f285cc1250366c4adda2db03f6b0d3e66fe5fe20d1e283c28",
     "biomes/korona/dist/korona-hollow.tex.korona.js": "8fcb851ef89e3a01481c45a54e96674852f6fac4ecb693b2f3553bc125177a89",
     "biomes/korona/dist/korona-hollow.tex.necanyons.js": "6369a515eef694e94bd5bf0c0eeb5e8c2dcaf77995db7992627dd747a556c180"
    },
    "outputs_raw": {
-    "biomes/korona/dist/korona-hollow.html": "1407f0370d9b9b42dd2c05bf536082ab989cbe32747d784d1db1fe9714b038a4",
+    "biomes/korona/dist/korona-hollow.html": "d864ffe3d0b3ebff856d481a02fad8a0cd7afa1d84cc4947cac698457c7abf6e",
     "biomes/korona/dist/korona-hollow.tex.hyperjungle.js": "f7d9cf600ed50e5f285cc1250366c4adda2db03f6b0d3e66fe5fe20d1e283c28",
     "biomes/korona/dist/korona-hollow.tex.korona.js": "8fcb851ef89e3a01481c45a54e96674852f6fac4ecb693b2f3553bc125177a89",
     "biomes/korona/dist/korona-hollow.tex.necanyons.js": "6369a515eef694e94bd5bf0c0eeb5e8c2dcaf77995db7992627dd747a556c180"
@@ -1300,7 +1300,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -1346,14 +1346,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/korona/dist/korona-silkhead.html": "26a9af37eba8fc30e205d5e7d3b5d0c16aeeaef05e07853c6ef4c7fda2000aa2",
+    "biomes/korona/dist/korona-silkhead.html": "344442ad2e3740c49b418b8c6c5e48b97fe5a860a52e9d2f008289659f2e18f9",
     "biomes/korona/dist/korona-silkhead.tex.ehigh.js": "07bb8febcaf1c586910f1c6eb4f7c11bb04a7b7dcb1cf24002b0da3906a9f3b2",
     "biomes/korona/dist/korona-silkhead.tex.hyperjungle.js": "6cd87b2691351e5237623e812215fecbe0db218f275658440a6c92a047368e0b",
     "biomes/korona/dist/korona-silkhead.tex.korona.js": "83926209b6918b236db2e7ac31716b65b75bb57ecbd8b0963bbc22ee6a1aab52",
     "biomes/korona/dist/korona-silkhead.tex.necanyons.js": "78449af7601085ea86044c63d3fa35ae3165b77769b635a939e6b4512cc3f6d5"
    },
    "outputs_raw": {
-    "biomes/korona/dist/korona-silkhead.html": "26a9af37eba8fc30e205d5e7d3b5d0c16aeeaef05e07853c6ef4c7fda2000aa2",
+    "biomes/korona/dist/korona-silkhead.html": "344442ad2e3740c49b418b8c6c5e48b97fe5a860a52e9d2f008289659f2e18f9",
     "biomes/korona/dist/korona-silkhead.tex.ehigh.js": "07bb8febcaf1c586910f1c6eb4f7c11bb04a7b7dcb1cf24002b0da3906a9f3b2",
     "biomes/korona/dist/korona-silkhead.tex.hyperjungle.js": "6cd87b2691351e5237623e812215fecbe0db218f275658440a6c92a047368e0b",
     "biomes/korona/dist/korona-silkhead.tex.korona.js": "83926209b6918b236db2e7ac31716b65b75bb57ecbd8b0963bbc22ee6a1aab52",
@@ -1579,7 +1579,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -1624,7 +1624,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/korona/dist/korona-trench.html": "de8ebb9aaaff6793b3b6b222a9e38435778a6ad919492c6de410b71a33e0b7a0",
+    "biomes/korona/dist/korona-trench.html": "0e48ecad54110b634fa696c2e858796bfc8b994676fbf777f099d6a500266c44",
     "biomes/korona/dist/korona-trench.tex.hyperjungle.js": "3ef49d700baa5064958e8ffb3c372a1b0128cd4b31846a862355a2c331cb18b0",
     "biomes/korona/dist/korona-trench.tex.korona.js": "5b4fb9d066ff3dd2a2299c6ddcfeda72fb4004778aca2c5ec57dd22f62ca5fa5",
     "biomes/korona/dist/korona-trench.tex.necanyons.js": "7100f7d104ef0e388ff2192c47cd8e70e481947da00aad5fda05218d0249b85a",
@@ -1632,7 +1632,7 @@
     "biomes/korona/dist/korona-trench.tex.sedesert.js": "d917aca7b4881a205e638b17f9a7bd84f63ae3975674876e8e5d47c25b8f88ff"
    },
    "outputs_raw": {
-    "biomes/korona/dist/korona-trench.html": "de8ebb9aaaff6793b3b6b222a9e38435778a6ad919492c6de410b71a33e0b7a0",
+    "biomes/korona/dist/korona-trench.html": "0e48ecad54110b634fa696c2e858796bfc8b994676fbf777f099d6a500266c44",
     "biomes/korona/dist/korona-trench.tex.hyperjungle.js": "3ef49d700baa5064958e8ffb3c372a1b0128cd4b31846a862355a2c331cb18b0",
     "biomes/korona/dist/korona-trench.tex.korona.js": "5b4fb9d066ff3dd2a2299c6ddcfeda72fb4004778aca2c5ec57dd22f62ca5fa5",
     "biomes/korona/dist/korona-trench.tex.necanyons.js": "7100f7d104ef0e388ff2192c47cd8e70e481947da00aad5fda05218d0249b85a",

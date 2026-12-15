@@ -7,6 +7,9 @@ extends "res://xanadu/xa_scene_base.gd"
 const SbArcology := preload("res://strongbow/sb_arcology.gd")
 const SbSim := preload("res://strongbow/sb_sim.gd")
 
+## the lip plateau of _compute_scarp_height (the Xanadu sphere's mount scales this ground to its own face: xanadu/xa_strongbow_mount.gd)
+const LIP_Y_REF := 1400.0
+
 var arcology: RefCounted = null
 var sim: Node = null
 

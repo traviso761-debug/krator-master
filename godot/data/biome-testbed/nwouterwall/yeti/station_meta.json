@@ -1,0 +1,60 @@
+{
+  "biome": "nwouterwall",
+  "station": "yeti",
+  "source": "biomes/nwouterwall/PLAN.md (Godot-native Khaay Qantir aspect-split steppe, 38 m split-ice pingo & Qoold Lheek pycrete capital)",
+  "synthetic": "no_yeti",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Qoold Lheek (+5,716 m, 0.78 atm) \u2014 Permanent Wood-Fiber Pycrete Halls & Domes Above the Frozen High Lake",
+    "pos": [
+      -54.0,
+      5721.9,
+      -18.0
+    ],
+    "target": [
+      6.0,
+      5717.8,
+      26.0
+    ],
+    "agl": 6.4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Qoold Lheek (+5,716 m, 0.78 atm) \u2014 Permanent Wood-Fiber Pycrete Halls & Domes Above the Frozen High Lake",
+      "pos": [
+        -54.0,
+        5721.9,
+        -18.0
+      ],
+      "target": [
+        6.0,
+        5717.8,
+        26.0
+      ],
+      "agl": 6.4,
+      "wet": false
+    },
+    {
+      "name": "Frozen High Lake Ice Quarry, Pycrete Works, Musk-Oxen & Woolly Snowball Fellfield",
+      "pos": [
+        54.0,
+        5721.8,
+        -28.0
+      ],
+      "target": [
+        10.0,
+        5717.9,
+        14.0
+      ],
+      "agl": 6.4,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

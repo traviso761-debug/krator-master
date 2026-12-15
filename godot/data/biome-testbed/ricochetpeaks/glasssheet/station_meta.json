@@ -1,0 +1,60 @@
+{
+  "biome": "ricochetpeaks",
+  "station": "glasssheet",
+  "source": "biomes/ricochetpeaks/PLAN.md (Godot-native 12-crater secondary-impact boreal archipelago, inverted treeline & Erebus ice chimneys)",
+  "synthetic": "rp_glasssheet",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Glazed Black Tagamite Impact-Melt Pavement, Taenite Fe-Ni-Au Veins, Cobalt Nickel-Heather & Bonsai Glass Pines",
+    "pos": [
+      -52.0,
+      3588.4,
+      -34.0
+    ],
+    "target": [
+      12.0,
+      3584.2,
+      8.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Glazed Black Tagamite Impact-Melt Pavement, Taenite Fe-Ni-Au Veins, Cobalt Nickel-Heather & Bonsai Glass Pines",
+      "pos": [
+        -52.0,
+        3588.4,
+        -34.0
+      ],
+      "target": [
+        12.0,
+        3584.2,
+        8.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Yuni Geomancer Assay Forge & Tagamite Blade-Knapping Post",
+      "pos": [
+        -12.0,
+        3588.2,
+        46.0
+      ],
+      "target": [
+        -36.0,
+        3584.3,
+        16.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

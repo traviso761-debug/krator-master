@@ -273,7 +273,7 @@
     const SE = range(1, [['armoury', 'armoury', 'plain'], ['guardhall', 'guard', 'plain'], ['chancery', 'xc_chancery', 'mughal', 'star'], ['gifts', 'xc_treasury', 'mughal', 'muq'],
       ['guest_b', 'xc_guest', 'banded', 'banded'], ['guest_a', 'xc_guest', 'mughal', 'star'], ['guest_a2', 'xc_dayroom', 'moorish', 'muq'], ['gifts_u', 'xc_treasury', 'mughal', 'muq']]);
     link(R, 'front_w', 'street', [-39, 41], 1.8);   /* the Harem Postern: the Golden Way's door, black, white and gold */
-    link(R, 'gate', 'street', [0, 44], 4.4, { h: 4.6 }); link(R, 'gate', 'forecourt', [0, 41], 5, { open: true, h: 6 });
+    link(R, 'gate', 'street', [0, 44], 4.4, { h: 4.6 }); link(R, 'gate', 'forecourt', [0, 41], 5, { open: true, swing: 'none', h: 6 });
     link(R, 'guard_w', 'forecourt', [-21, 28], 1.4); link(R, 'guard_e', 'forecourt', [21, 28], 1.4);
     link(R, 'front_e', 'guard_e', [31, 37.5], 1.2);
     /* the palace block: ground */
@@ -313,8 +313,8 @@
     R.push(room('kiosk', 'xc_sultan_day', 0, 20, -20, -12, TY, OH, { style: 'banded', ceil: 'star', wealth: 0.95, water: [{ kind: 'fountain', x: 10, z: -16, w: 2, d: 2 }],
       fixtures: [{ id: 'fountain', kind: 'pool', x: 10, z: -16, w: 2.4, d: 2.4, reach: false }] }));
     R.push(room('ramp_t', 'xc_lobby', -25, -21, -25, -22, TY, 3.4, { style: 'arcade', ceil: 'flat', rail: ['z0'] }));
-    link(R, 'terrace_s', 'terrace_w', [-25.5, -4], 6, { open: true }); link(R, 'terrace_s', 'terrace_e', [25.5, -4], 6, { open: true });
-    link(R, 'terrace_e', 'terrace_n', [20, -29], 6, { open: true }); link(R, 'loggia', 'terrace_s', [0, -4], 8, { open: true, h: 4 });
+    link(R, 'terrace_s', 'terrace_w', [-25.5, -4], 6, { open: true, swing: 'none' }); link(R, 'terrace_s', 'terrace_e', [25.5, -4], 6, { open: true, swing: 'none' });
+    link(R, 'terrace_e', 'terrace_n', [20, -29], 6, { open: true, swing: 'none' }); link(R, 'loggia', 'terrace_s', [0, -4], 8, { open: true, swing: 'none', h: 4 });
     link(R, 'gallery', 'loggia', [-10, -12], 1.6); link(R, 'kiosk', 'loggia', [10, -12], 1.6); link(R, 'ramp_t', 'terrace_w', [-23, -22], 3.2, { h: 3 }); link(R, 'ramp_t', 'street', [-25, -23.5], 2.8, { open: true, head: true });
     link(R, 'gallery', 'terrace_w', [-20, -16], 1.6); link(R, 'kiosk', 'terrace_e', [20, -16], 1.6);
     /* the Ramp of the Sultan: two laps round its square (the path inset 1.5 m), a lap from the Hall of Gifts' door to the
@@ -361,8 +361,8 @@
     R.push(room('archive', 'library', -22, 6, -46, -40, FL, G, { style: 'plain', ceil: 'flat' }));
     R.push(room('chancery', 'xc_chancery', 6, 22, -38, 2, FL, G, { style: 'arcade', ceil: 'tiled' }));
     R.push(room('vstair', 'xc_lobby', 6, 22, -46, -38, FL, G, { style: 'plain', ceil: 'flat', fixtures: [fx('flight', 14.5, -42.5, 13, 1.8)] }));
-    link(R, 'garden', 'street', [0, 46], 2.4); link(R, 'loggia', 'garden', [-15, 10], 5, { open: true, h: 4.4 }); link(R, 'loggia', 'garden', [0, 10], 6, { open: true, h: 4.8 });
-    link(R, 'loggia', 'garden', [15, 10], 5, { open: true, h: 4.4 });
+    link(R, 'garden', 'street', [0, 46], 2.4); link(R, 'loggia', 'garden', [-15, 10], 5, { open: true, swing: 'none', h: 4.4 }); link(R, 'loggia', 'garden', [0, 10], 6, { open: true, swing: 'none', h: 4.8 });
+    link(R, 'loggia', 'garden', [15, 10], 5, { open: true, swing: 'none', h: 4.4 });
     link(R, 'loggia', 'petitions', [-8, 2], 1.8); link(R, 'loggia', 'chancery', [14, 2], 1.6); link(R, 'petitions', 'divan', [-8, -14], 2.6, { h: 3.6 });
     link(R, 'divan', 'archive', [-8, -40], 1.4); link(R, 'chancery', 'divan', [6, -26], 1.6); link(R, 'chancery', 'vstair', [14, -38], 1.4);
     R.push(room('uloggia', 'xc_hall', -22, 22, 2, 10, U, H, { style: 'arcade', ceil: 'tiled', rail: ['z1'] }));

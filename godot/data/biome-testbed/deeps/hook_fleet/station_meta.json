@@ -1,0 +1,60 @@
+{
+  "biome": "deeps",
+  "station": "hook_fleet",
+  "source": "biomes/deeps/PLAN.md + Global Scale-Model-5.1 Underwater Bathymetric Suite (7 Hydro-Provinces, 6 Depth Tiers 0-2,448 m / 184.3 atm at 0.75 g)",
+  "synthetic": "dp_hook_fleet",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Hook Abyss (810 m) \u2014 Intact Ancient Drone Carrier & Teardrop Submarine in Anoxic H2S",
+    "pos": [
+      -58.0,
+      -4.0,
+      -76.0
+    ],
+    "target": [
+      12.0,
+      -9.9,
+      22.0
+    ],
+    "agl": 18.0,
+    "wet": true
+  },
+  "views": [
+    {
+      "name": "Hook Abyss (810 m) \u2014 Intact Ancient Drone Carrier & Teardrop Submarine in Anoxic H2S",
+      "pos": [
+        -58.0,
+        -4.0,
+        -76.0
+      ],
+      "target": [
+        12.0,
+        -9.9,
+        22.0
+      ],
+      "agl": 18.0,
+      "wet": true
+    },
+    {
+      "name": "Flight-Deck Blackweed, Hullgardens & Blind Six-Limbed Mudwalkers",
+      "pos": [
+        44.0,
+        -14.4,
+        -24.0
+      ],
+      "target": [
+        -8.0,
+        -12.9,
+        8.0
+      ],
+      "agl": 7.5,
+      "wet": true
+    }
+  ],
+  "exported": "2026-12-13"
+}

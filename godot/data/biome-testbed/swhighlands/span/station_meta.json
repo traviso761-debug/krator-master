@@ -1,0 +1,55 @@
+{
+  "biome": "swhighlands",
+  "station": "span",
+  "page": "biomes/swhighlands/dist/swhighlands-span.html",
+  "box": [
+    376,
+    -736,
+    856,
+    -256
+  ],
+  "hero_view": {
+    "name": "The twin falls streams on the slickrock",
+    "pos": [
+      623.83,
+      235.72,
+      -526.27
+    ],
+    "target": [
+      593.83,
+      204.56,
+      -456.27
+    ],
+    "agl": 4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The twin falls streams on the slickrock",
+      "pos": [
+        623.83,
+        235.72,
+        -526.27
+      ],
+      "target": [
+        593.83,
+        204.56,
+        -456.27
+      ],
+      "agl": 4,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 10,
+    "instances": 5614,
+    "buckets": 4,
+    "triangles": 71488,
+    "materials": 13,
+    "textures": 6,
+    "records": 41,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

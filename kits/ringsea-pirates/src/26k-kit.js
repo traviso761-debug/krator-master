@@ -119,7 +119,9 @@ const SVPAL={
  bamboo:[0xc6ae7c,0xbca473,0xd0b885],
  islandRed:[0x9a2b1f,0x8e261b],
  islandMoon:[0xf0e8d4,0xe6decb],
- /* Lamps, sulfur & sea glass */
+ /* Lamps, sulfur, Hookfleet paktong & sea glass */
+ paktongSilver:[0xd6dad8,0xcaced0,0xe0e4e2],
+ catechuRed:[0x6d3428,0x622e23,0x793b2e],
  glassAmber:[0xdca244,0xe6ae50],
  glassSea:[0x3d8c8c,0x479898],
  glassBottle:[0x3c6b4b,0x345f42],
@@ -138,8 +140,8 @@ function prClampSalvage(v){
  return n<0?0:(n>1?1:n);
 }
 
-/* Normalize cultural motif focus ('balanced' | 'marr' | 'hykkousoi' | 'islander') */
+/* Normalize cultural motif focus ('balanced' | 'marr' | 'hykkousoi' | 'islander' | 'hookfleet') */
 function prNormMotif(m){
- if(m==='marr'||m==='hykkousoi'||m==='islander'||m==='balanced')return m;
+ if(m==='marr'||m==='hykkousoi'||m==='islander'||m==='hookfleet'||m==='balanced')return m;
  return 'balanced';
 }

@@ -1,5 +1,5 @@
 extends RefCounted
-## Builds All 7 Walkable Pelagic & Megalithic-Shore Zones (`D1–D4` + `S1–S3`) for Deep-Ward (`qDīp-cWād`):
+## Builds All 7 Walkable Pelagic & Megalithic-Shore Zones (`D1–D4` + `S1–S3`) for Deep-Ward (`!Dīp-!Wād`):
 ## - Strict Urbanism Law: `habitable_shore_cottages == 0` (`100%` pelagic habitation aboard coupled hulls!).
 ## - Loads `89c–89h` from `res://data/vehicles/ringsea.glb` via `KratorVehiclesLoader`, and dynamically loads
 ##   `res://data/vehicles/fleetborn_deep_ward_vessels.glb` (`89m–89q`), `res://data/stations/fleet_born/*.glb`,
@@ -401,7 +401,7 @@ func _attach_ward_89g_colliders_and_furnishings(ward_node: Node3D, ward_idx: int
 
 	# Canonical drift-slate & knotted catechu-cord Clan Plaque (`0` English Label3Ds!)
 	var pl_mi: MeshInstance3D = _add_box(ward_node, Vector3(1.35, 0.68, 0.06), Vector3(0.0, WARD_DECK_Y + 1.55, -5.65), "paktong", false)
-	pl_mi.material_override = mat_lib.call("get_token_plaque_mat", "qDip-cWad-%d" % ward_idx, 6 + (ward_idx % 3)) as Material
+	pl_mi.material_override = mat_lib.call("get_token_plaque_mat", "!Dip-!Wad-%d" % ward_idx, 6 + (ward_idx % 3)) as Material
 
 	# Moon-pool nephrite dive-winch hero station on Wards 0, 2, 4
 	if ward_idx % 2 == 0:
@@ -884,7 +884,7 @@ func _build_d1_great_ward_ring() -> void:
 	moot_raft.add_child(capstan)
 
 	citizen_posts.append({"pos": Vector3(-0.2, WARD_DECK_Y, -1.6), "yaw": 3.14, "people": "cflit_qbon", "clip": "ual_talk", "floating": true, "d1_local": true, "role": "Syzygy Lithophone Cantor"})
-	citizen_posts.append({"pos": Vector3(-3.4, WARD_DECK_Y, 2.2), "yaw": 0.85, "people": "cflit_qbon", "clip": "ual_arms_folded", "floating": true, "d1_local": true, "role": "Senior Chain-Mate bKīl-qBrain"})
+	citizen_posts.append({"pos": Vector3(-3.4, WARD_DECK_Y, 2.2), "yaw": 0.85, "people": "cflit_qbon", "clip": "ual_arms_folded", "floating": true, "d1_local": true, "role": "Senior Chain-Mate bKīl-!Brain"})
 	citizen_posts.append({"pos": Vector3(2.2, WARD_DECK_Y, 1.4), "yaw": -1.1, "people": "shore_kin", "clip": "agree", "floating": true, "d1_local": true, "role": "Shore-Kin Byssus Syndic"})
 
 	# Horseshoe Ring of `6×` `arkChainedWard` (`89g`) around `(0, 0)` (open mouth to the East toward the `-85 m` Trench!):
@@ -1033,7 +1033,7 @@ func _build_d2_smelt_reach() -> void:
 	lighter.rotation.y = 0.4
 	d2_smelt_root.add_child(lighter)
 
-	citizen_posts.append({"pos": hub_pos + Vector3(-2.6, WARD_DECK_Y, 1.6), "yaw": -1.57, "people": "cflit_qbon", "clip": "ual_talk", "floating": true, "d1_local": false, "role": "Smelt-Master cTaid-cSwel"})
+	citizen_posts.append({"pos": hub_pos + Vector3(-2.6, WARD_DECK_Y, 1.6), "yaw": -1.57, "people": "cflit_qbon", "clip": "ual_talk", "floating": true, "d1_local": false, "role": "Smelt-Master !Taid-!Swel"})
 	citizen_posts.append({"pos": hub_pos + Vector3(2.6, WARD_DECK_Y, 1.6), "yaw": 1.57, "people": "cflit_qbon", "clip": "idle_5", "floating": true, "d1_local": false, "role": "Paktong Bellows Founder"})
 
 

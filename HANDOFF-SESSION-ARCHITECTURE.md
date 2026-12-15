@@ -420,7 +420,7 @@ through their domain session's brief.
 - Two systems reacting to one combat signal (`fighter_down`) need one owner per phase: the fight while it runs, the
   captives keeper after.
 
-**From the 2026-12-03 sweep** (`SWEEP-2026-12-03.md`):
+**From the 2026-12-03 sweep** (`docs/archive/SWEEP-2026-12-03.md`):
 
 *Merging.*
 - Generated files (dist pages, tex packs, `build-inputs.json`, `page-packs.json`) take either side, then rebuild. Never

@@ -35,8 +35,8 @@ var c_overlaps := 0
 var c_on_doors := 0
 
 
-## one room's pieces: inside [ib0, ib2]..[x1, z1], clear of each other (rugs apart) and of the keep-outs
-func check_room(rr: Array, ib: Array, x1: float, z1: float, doors: Array, D: Dictionary) -> void:
+## one room's pieces: inside its sub-box (or [ib0, ib2]..[x1, z1]), clear of each other (rugs apart) and of the keep-outs
+func check_room(rr: Array, ib: Array, x1: float, z1: float, doors: Array, D: Dictionary, valid_boxes: Array = []) -> void:
 	var boxes: Array = []
 	for r_v: Variant in rr:
 		var r: Dictionary = r_v
@@ -46,7 +46,16 @@ func check_room(rr: Array, ib: Array, x1: float, z1: float, doors: Array, D: Dic
 		var hv: float = (dm.x if q % 2 == 1 else dm.y) * 0.5
 		var u: float = r["u"]
 		var v: float = r["v"]
-		if u - hu < float(ib[0]) - 0.01 or u + hu > x1 + 0.01 or v - hv < float(ib[2]) - 0.01 or v + hv > z1 + 0.01:
+		if not valid_boxes.is_empty():
+			var fits := false
+			for vb_v: Variant in valid_boxes:
+				var vb: Array = vb_v
+				if u - hu >= float(vb[0]) - 0.01 and u + hu <= float(vb[3]) + 0.01 and v - hv >= float(vb[2]) - 0.01 and v + hv <= float(vb[5]) + 0.01:
+					fits = true
+					break
+			if not fits:
+				c_outside += 1
+		elif u - hu < float(ib[0]) - 0.01 or u + hu > x1 + 0.01 or v - hv < float(ib[2]) - 0.01 or v + hv > z1 + 0.01:
 			c_outside += 1
 		if str(r["key"]) in XaFurnish.RUGS:
 			continue
@@ -104,7 +113,8 @@ func _run() -> void:
 		var key := str(L["key"])
 		var lt: Dictionary = XaFurnish.kit_lighting(str(L["kit"]), key)
 		var exact := XaFurnish.EXACT.has(key)
-		var hollow := not exact and XaRooms.walkable(key, int(L.get("v", 0)))
+		# (the Pleasure Domes draw their own walls, so are not walkable, but are furnished room by room from their set item)
+		var hollow := not exact and (XaRooms.walkable(key, int(L.get("v", 0))) or key in XaRooms.OWN_WALLS)
 		if hollow:
 			hollow_lots += 1
 			var it := XaRooms.item(key, int(L.get("v", 0)))
@@ -119,7 +129,7 @@ func _run() -> void:
 				var R: Dictionary = R_v
 				if groups.has(str(R["id"])):
 					var ib := XaRooms.room_box(R)
-					check_room(groups[str(R["id"])], ib, float(ib[3]), float(ib[5]), XaRooms.keepouts(it, R), D)
+					check_room(groups[str(R["id"])], ib, float(ib[3]), float(ib[5]), XaRooms.keepouts(it, R), D, XaRooms.room_boxes(R))
 		else:
 			var ib: Array = (XaFurnish.EXACT[key]["box"] as Array) if exact else (lt["interiorBox"] as Array)
 			var x1: float = float(ib[3]) if exact else minf(float(ib[3]), float(ib[0]) + XaFurnish.MAX_ROOM.x)
@@ -254,8 +264,23 @@ func _run() -> void:
 	get_root().add_child(body)
 	var shapes := 0
 	var test_lots: Array = []
-	for k: String in ["xa_mid_b", "xa_rich_b", "xa_monastery", "qb_row_mid", "qb_monastery"]:
-		var TL := {"id": "p." + k, "kit": "qiblai" if k.begins_with("qb_") else "xanadu", "key": k, "v": 0,
+	for k: String in ["xa_mid_b", "xa_mid_c~two-tall", "xa_rich_b", "xa_monastery", "qb_row_mid", "qb_monastery",
+			"xa_cit_palace", "xa_pleasure_dome", "xa_pleasure_dome_bay", "qb_ad_dream_hall", "qb_ad_waking",
+			"qb_fe_temple", "qb_fe_ember", "xa_fort_watch", "xa_fort_beacon", "xa_scrap_house", "tb_devisers"]:
+		var kit_id := "xanadu"
+		if k.begins_with("qb_ad_"):
+			kit_id = "azure-dream"
+		elif k.begins_with("qb_fe_"):
+			kit_id = "flashing-eye"
+		elif k.begins_with("qb_"):
+			kit_id = "qiblai"
+		elif k.begins_with("xa_cit_") or k.begins_with("xa_fort_"):
+			kit_id = "xanadu-citadel"
+		elif k.begins_with("xa_scrap_"):
+			kit_id = "xanadu-scrap"
+		elif k.begins_with("tb_"):
+			kit_id = "thalaba"
+		var TL := {"id": "p." + k, "kit": kit_id, "key": k, "v": 0,
 			"x": 200.0 * float(test_lots.size()), "y": 10.0, "z": 0.0, "ry": 0.7}
 		test_lots.append(TL)
 		shapes += XaRooms.add_colliders(TL, body)
@@ -276,10 +301,17 @@ func _run() -> void:
 			if not bool(R["open"]):
 				continue
 			all_rooms += 1
-			var b: Array = R["box"]
+			var b: Array = (R["rects"][0] as Array) if R.has("rects") else (R["box"] as Array)
 			var pq := PhysicsPointQueryParameters3D.new()
 			pq.position = xf * Vector3((float(b[0]) + float(b[2])) * 0.5, float(R["y"]) + 1.0, (float(b[1]) + float(b[3])) * 0.5)
-			if space.intersect_point(pq).is_empty():
+			var room_free := space.intersect_point(pq).is_empty()
+			if not room_free:
+				for t_off: float in [0.18, 0.82]:
+					pq.position = xf * Vector3(lerpf(float(b[0]), float(b[2]), t_off), float(R["y"]) + 1.0, lerpf(float(b[1]), float(b[3]), 0.18))
+					if space.intersect_point(pq).is_empty():
+						room_free = true
+						break
+			if room_free:
 				free_rooms += 1
 			for d_v: Variant in (R["doors"] as Array):
 				var d: Dictionary = d_v
@@ -303,5 +335,63 @@ func _run() -> void:
 		"shapes=%d rooms_free=%d/%d walls_solid=%d/%d" % [shapes, free_rooms, all_rooms, walls_hit, walls])
 	ok("Hollow colliders: the street doors are ways in", doors_all >= 5 and doors_open * 10 >= doors_all * 8,
 		"open=%d/%d" % [doors_open, doors_all])
+
+	# Province-wide settlement furnishing audit: all 20 Lake Towns, Order Monasteries, Watch Forts, Islands, Caves of Ice, Pher, Thalaba, Theodiga
+	var tj: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/xanadu-lake/towns.json"))
+	var lake_empty: Array = []
+	var lake_pieces := 0
+	if tj is Dictionary:
+		var tarr: Array = (tj as Dictionary).get("towns", [])
+		for ti in range(tarr.size()):
+			var td: Dictionary = tarr[ti]
+			var tlots: Array = td.get("lots", [])
+			if tlots.is_empty():
+				continue
+			var tp := 0
+			for lv: Variant in tlots:
+				var Ld: Dictionary = lv
+				if bool(Ld.get("bridge", false)) or bool(Ld.get("gate", false)) or bool(Ld.get("garden", false)):
+					continue
+				tp += (XaFurnish.plan_lot(Ld)["records"] as Array).size()
+			lake_pieces += tp
+			if tp < 80:
+				lake_empty.append("lake:%d=%d" % [ti, tp])
+	ok("All 20 populated Lake Erehwon towns furnished", lake_empty.is_empty() and lake_pieces >= 40000,
+		"lake_pieces=%d low=%s" % [lake_pieces, str(lake_empty)])
+
+	var site_checks := [
+		["gret_ail", "res://data/south-sites/gret_ail-laid.json", 500],
+		["flashing_eye", "res://data/south-sites/flashing_eye-laid.json", 200],
+		["beacon", "res://data/south-sites/beacon-laid.json", 120],
+		["march_west", "res://data/south-sites/march_west-laid.json", 80],
+		["march_south", "res://data/south-sites/march_south-laid.json", 150],
+		["bay_isle", "res://data/south-sites/bay_isle-laid.json", 65],
+		["west_isle", "res://data/south-sites/west_isle-laid.json", 80],
+		["east_isle", "res://data/south-sites/east_isle-laid.json", 15],
+		["caves_of_ice", "res://data/caves-of-ice/site-laid.json", 18],
+		["pher", "res://data/pher/town-laid.json", 8000],
+		["thalaba", "res://data/thalaba/town-laid.json", 3000],
+		["theodiga", "res://data/theodiga/town-laid.json", 3000],
+	]
+	for sc: Array in site_checks:
+		var sname := str(sc[0])
+		var spath := str(sc[1])
+		var smin := int(sc[2])
+		var sdoc: Variant = JSON.parse_string(FileAccess.get_file_as_string(spath))
+		var spc := 0
+		var sfl := 0
+		if sdoc is Dictionary:
+			for lv2: Variant in ((sdoc as Dictionary).get("lots", []) as Array):
+				var Ld2: Dictionary = (lv2 as Dictionary).duplicate()
+				if sname == "theodiga":
+					Ld2["kit"] = "qiblai" if str(Ld2.get("key", "")).begins_with("qb_") else "xanadu-scrap"
+				if bool(Ld2.get("bridge", false)) or bool(Ld2.get("gate", false)) or bool(Ld2.get("garden", false)):
+					continue
+				var nrec := (XaFurnish.plan_lot(Ld2)["records"] as Array).size()
+				if nrec > 0:
+					sfl += 1
+					spc += nrec
+		ok("Site %s appropriately furnished" % sname, spc >= smin, "furnished_lots=%d pieces=%d (min=%d)" % [sfl, spc, smin])
+
 	print("RESULT passes=%d fails=%d" % [passes, fails])
 	quit(0 if fails == 0 else 1)

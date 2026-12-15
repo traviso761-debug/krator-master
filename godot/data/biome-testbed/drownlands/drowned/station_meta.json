@@ -1,0 +1,60 @@
+{
+  "biome": "drownlands",
+  "station": "drowned",
+  "source": "biomes/drownlands/PLAN.md (Godot-native 4:1 serpentinite skerry archipelago, -84 m Ark-Ward trench, +48.0 m trimline & coal-measure snaggrove lagoon)",
+  "synthetic": "dw_drowned",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Coal-Measure Snaggrove Lagoon (Ultramafic=0) \u2014 140+ Mineralized White Trunks, Visor-Oysters & Moored Arks",
+    "pos": [
+      -48.0,
+      6.6,
+      -42.0
+    ],
+    "target": [
+      8.0,
+      2.4,
+      6.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Coal-Measure Snaggrove Lagoon (Ultramafic=0) \u2014 140+ Mineralized White Trunks, Visor-Oysters & Moored Arks",
+      "pos": [
+        -48.0,
+        6.6,
+        -42.0
+      ],
+      "target": [
+        8.0,
+        2.4,
+        6.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Stepped Jet-Black Coal-Seam & Sandstone Shore Bench (Zero Ni-Hyperaccumulators, Zero Land Cottages)",
+      "pos": [
+        24.0,
+        6.6,
+        18.0
+      ],
+      "target": [
+        72.0,
+        15.1,
+        -34.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

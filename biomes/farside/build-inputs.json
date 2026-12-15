@@ -96,7 +96,7 @@
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -134,12 +134,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/farside/dist/farside.html": "833b741a0429065dfabad61f73107db301ec2bc09e619f6fea6bcd6f09e0bd07",
+    "biomes/farside/dist/farside.html": "3b86d0830a865afdaeead386864ed1a590f384f4fa497a6fee3f517ce3470d32",
     "biomes/farside/dist/farside.tex.farside.js": "a9c400ceb1e321b8fab6d7fd57c21bf582d3ec3a544ee1646776afcbf331a113",
     "biomes/farside/dist/farside.tex.nwlowlands.js": "c5d9d571573aeed673285f74049863bd7dc8dffd3f79d04de6a1cc12f88bae20"
    },
    "outputs_raw": {
-    "biomes/farside/dist/farside.html": "833b741a0429065dfabad61f73107db301ec2bc09e619f6fea6bcd6f09e0bd07",
+    "biomes/farside/dist/farside.html": "3b86d0830a865afdaeead386864ed1a590f384f4fa497a6fee3f517ce3470d32",
     "biomes/farside/dist/farside.tex.farside.js": "a9c400ceb1e321b8fab6d7fd57c21bf582d3ec3a544ee1646776afcbf331a113",
     "biomes/farside/dist/farside.tex.nwlowlands.js": "c5d9d571573aeed673285f74049863bd7dc8dffd3f79d04de6a1cc12f88bae20"
    }
@@ -262,7 +262,7 @@
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -302,12 +302,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/farside/dist/farside-cloud.html": "66b92c4376bc1fe108f806cc6d557e48253769f4dcc05b5bbe4dd4e7029c627c",
+    "biomes/farside/dist/farside-cloud.html": "d9618f642fd3355ca18b3f340e7f46c25b2738df0339bdd34f90e85daef131d9",
     "biomes/farside/dist/farside-cloud.tex.farside.js": "7f30613743ca296adb22922ee7f7c2493a53bd1e2110fe3e0b586b69f0f4aa5d",
     "biomes/farside/dist/farside-cloud.tex.nwlowlands.js": "82b71f40a0caf68ad4d00458d9a19b05f31b9553cffcf885e21de615395bc9fc"
    },
    "outputs_raw": {
-    "biomes/farside/dist/farside-cloud.html": "66b92c4376bc1fe108f806cc6d557e48253769f4dcc05b5bbe4dd4e7029c627c",
+    "biomes/farside/dist/farside-cloud.html": "d9618f642fd3355ca18b3f340e7f46c25b2738df0339bdd34f90e85daef131d9",
     "biomes/farside/dist/farside-cloud.tex.farside.js": "7f30613743ca296adb22922ee7f7c2493a53bd1e2110fe3e0b586b69f0f4aa5d",
     "biomes/farside/dist/farside-cloud.tex.nwlowlands.js": "82b71f40a0caf68ad4d00458d9a19b05f31b9553cffcf885e21de615395bc9fc"
    }
@@ -438,7 +438,7 @@
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -478,12 +478,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/farside/dist/farside-front.html": "6cdfd340f7594f1eae14d9d6b3443867769f7f9008b9b512870e3a25fa8f538c",
+    "biomes/farside/dist/farside-front.html": "2b70cab46f17289cd7ef85f53f04170d00b9593e6b79efff47bb683a569cf262",
     "biomes/farside/dist/farside-front.tex.farside.js": "669a2074c9bd737b0d780c2a45ff8b9fe3e7401ad5880f4fea2e1f6cf5229460",
     "biomes/farside/dist/farside-front.tex.nwlowlands.js": "52a410ed835de719717b2a7a34f8046e99d84db7759abdd8708891f483176721"
    },
    "outputs_raw": {
-    "biomes/farside/dist/farside-front.html": "6cdfd340f7594f1eae14d9d6b3443867769f7f9008b9b512870e3a25fa8f538c",
+    "biomes/farside/dist/farside-front.html": "2b70cab46f17289cd7ef85f53f04170d00b9593e6b79efff47bb683a569cf262",
     "biomes/farside/dist/farside-front.tex.farside.js": "669a2074c9bd737b0d780c2a45ff8b9fe3e7401ad5880f4fea2e1f6cf5229460",
     "biomes/farside/dist/farside-front.tex.nwlowlands.js": "52a410ed835de719717b2a7a34f8046e99d84db7759abdd8708891f483176721"
    }
@@ -581,7 +581,7 @@
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -621,12 +621,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/farside/dist/farside-strand.html": "462cbd9859438ea9254569152789c9bd22a5c16dd0aad9037b4e7906ff602566",
+    "biomes/farside/dist/farside-strand.html": "18ff087799f58c354e52d1dcb3f309028fd91e334ad021abf7e3d655028c52da",
     "biomes/farside/dist/farside-strand.tex.farside.js": "bd236b98089ca7ae32fe6ccadcb5a063034a19560a75175651b61325d6404151",
     "biomes/farside/dist/farside-strand.tex.nwlowlands.js": "c83ad63c06ac72aa331ac29559b60b79e69f892e42728b0fa04bc7050b60b113"
    },
    "outputs_raw": {
-    "biomes/farside/dist/farside-strand.html": "462cbd9859438ea9254569152789c9bd22a5c16dd0aad9037b4e7906ff602566",
+    "biomes/farside/dist/farside-strand.html": "18ff087799f58c354e52d1dcb3f309028fd91e334ad021abf7e3d655028c52da",
     "biomes/farside/dist/farside-strand.tex.farside.js": "bd236b98089ca7ae32fe6ccadcb5a063034a19560a75175651b61325d6404151",
     "biomes/farside/dist/farside-strand.tex.nwlowlands.js": "c83ad63c06ac72aa331ac29559b60b79e69f892e42728b0fa04bc7050b60b113"
    }

@@ -42,8 +42,9 @@ function buildXaPoorB(G,o){reseed(30111+(o.v|0));const V=xV(o),U=V===3?[[-5,5,6.
   else for(const u of[-1.3,1.3])xnTibWin(x+u,cy+.9,d/2-.1,0,.7,.9,'shut',trim,{noVal:true});
   const top=xnFlatRoof(x,.4+2.5*n,0,S.w,S.d,0,earth,{parapet:.55,corner:i===1?'flag':null});
   if(i!==1)xnFodder(x,top-.5,-S.d/2+.3,S.w-1,0);});
- // a shared stair up the side of the tallest unit to its roof, sheets and a stovepipe
- xnFlight(8.4,0,3.2,Math.PI/2,1.0,2.9,'vStone',xC(xPick(XPAL.rubble)));vnLadder(8.4,2.9,-1,Math.PI/2,4.2,aged);
+ // a shared stair up the side of the east unit to a stone landing, then a timber ladder leaning onto its roof
+ {const eTop=.4+2.5*U[2][3],ly=2.5,lrun=xnFlight(8.4,0,3.0,0,1.0,ly,'vStone',xC(xPick(XPAL.rubble))),lz=3.0-lrun-.55;
+  vB('vStone',8.4,0,lz,1.0,ly,1.1,0,xC(xPick(XPAL.rubble)));vnLadder(8.35,ly,lz,Math.PI/2,eTop-ly+.85,aged);}
  vnChimney(1.2,7.9,-1.5,1.6,.12,true);vnPatch(0,.4,3.4,0,4.4,4.5,2);
  vPst('vPost',-2.3,5.4,2.8,.055,2.7,aged);vPst('vPost',2.3,7.9,2.9,.055,2.5,aged);
  xnPennants([-2.3,7.95,2.8],[2.3,10.25,2.9],8);vnDryingRack(-6,0,5.6,0,3.6);vnWaterButt(3.4,0,4.6,.4,.9);}
@@ -79,7 +80,7 @@ function buildXaMidA(G,o){reseed(30201+(o.v|0));const V=xV(o),W=9.4,D=8.8,P=.6;
  vB('vWood',-1.4,P+2.4,D/2+.12,2.0,.18,.3,0,tim);xnCorbels(-1.4,P+2.4,D/2,0,1.6,4,tim,.6);kput('xValance',[-1.4,P+2.15,D/2+.3],null,[1.9,.5,1],xC(xPick(XPAL.cloth)));
  xnTibWin(2.3,P+1.1,D/2-.06,0,.8,1.1,'shut',trim,{shutters:true});
  for(const u of[-2.6,0,2.6])xnTibWin(u,P+3.2+1.0,D/2-.28,0,.85,1.15,'glass',trim2);
- for(const z of[-2.4,1.2])for(const s of[-1,1])xnTibWin(s*(W/2-.14),P+3.2+1.0,z,s*Math.PI/2,.8,1.1,'glass',trim);
+ {const SW=xnStackAt(W,D,HS,3.2+1.0).w;for(const z of[-2.4,1.2])for(const s of[-1,1])xnTibWin(s*(SW/2-.06),P+3.2+1.0,z,s*Math.PI/2,.8,1.1,'glass',trim);}   // on the battered face at the sill
  // the cumba on the top storey, over the street
  const CY=YT-2.9,CZ=D/2*Math.pow(.96,NS-1);   // the top storey's base and face
  if(V===3)xnJharokha(0,P+3.2+.5,D/2*.96,0,3.2,2.4,xC(xPick(XPAL.stone)),{dome:'T',jaliC:wash});

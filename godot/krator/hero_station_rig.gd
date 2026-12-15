@@ -4067,6 +4067,7 @@ const WORLD_KEY_ALIASES: Dictionary = {
 	"ley_line": "anomaly",
 }
 
+const _GlbTexShare := preload("res://krator/glb_tex_share.gd")
 static var _proto_cache: Dictionary = {}   # glb_path -> Node3D (with colliders already converted & loop modes set)
 static var _wav_cache: Dictionary = {}     # audio_kind -> AudioStreamWAV
 
@@ -4092,6 +4093,7 @@ var _playing_active: bool = false
 var _pivots: Array = []          # [{node, base_pos, base_rot, mode, idx}]
 var _stamp_step: float = PI * 0.5   # phase between stamps on one cam shaft (set when the pivots bind)
 var _lights: Array = []          # [{light, base_energy}]
+var _water_mats: Array = []      # [StandardMaterial3D] duplicated per-instance for downstream UV flow
 var _audio_player: AudioStreamPlayer3D = null
 var _collider_count: int = 0
 
@@ -4146,6 +4148,7 @@ func setup(p_station_id: String) -> bool:
 		ch.free()
 	_pivots.clear()
 	_lights.clear()
+	_water_mats.clear()
 	_anim_player = null
 	_idle_clip = ""
 	_active_clip = ""
@@ -4172,6 +4175,7 @@ func setup(p_station_id: String) -> bool:
 	# Ensure any remaining or freshly cloned collider meshes are converted and tagged with live `self` metadata
 	_convert_colliders_and_tag(inst, piece_rec)
 	_upgrade_emissive_sockets(inst)
+	_bind_flowing_water_materials(inst)
 	_bind_animation_or_pivots(inst)
 	_setup_audio_player(str(spec.get("audio_kind", "winch")))
 	return true
@@ -4184,8 +4188,10 @@ static func _instantiate_cached_glb(glb_path: String) -> Node3D:
 		var doc := GLTFDocument.new()
 		var state := GLTFState.new()
 		var abs_p := ProjectSettings.globalize_path(glb_path)
+		var tex_h := _GlbTexShare.image_hashes(abs_p)
 		if doc.append_from_file(abs_p, state) != OK:
 			return null
+		_GlbTexShare.share(state, tex_h)   # the stations embed the same library textures: one copy each, not one a GLB
 		var proto := doc.generate_scene(state) as Node3D
 		if proto == null:
 			return null
@@ -4403,6 +4409,22 @@ func _upgrade_emissive_sockets(inst: Node3D) -> void:
 			_lights.append({"light": om_e, "base_energy": 1.80})
 
 
+func _bind_flowing_water_materials(inst: Node3D) -> void:
+	for n: Node in inst.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			continue
+		for s_idx: int in range(mi.mesh.get_surface_count()):
+			var base_mat := mi.get_active_material(s_idx) as StandardMaterial3D
+			if base_mat == null:
+				continue
+			var mname := base_mat.resource_name.to_lower()
+			if mname.contains("water"):
+				var dup := base_mat.duplicate() as StandardMaterial3D
+				mi.set_surface_override_material(s_idx, dup)
+				_water_mats.append(dup)
+
+
 func _bind_animation_or_pivots(inst: Node3D) -> void:
 	for n: Node in inst.find_children("*", "AnimationPlayer", true, false):
 		var ap := n as AnimationPlayer
@@ -4608,6 +4630,14 @@ func step_station(dt: float) -> void:
 			if lgt != null and is_instance_valid(lgt):
 				lgt.light_energy = float(le["base_energy"]) * flicker
 
+	# Downstream UV scrolling for flowing flume / cascade / tailrace water ribbons
+	if not _water_mats.is_empty():
+		var flow_rate := 1.45 if is_active else maxf(float(spec.get("ambient_idle", 0.25)) * 2.4, 0.55)
+		for wm_v: Variant in _water_mats:
+			var wm := wm_v as StandardMaterial3D
+			if wm != null:
+				wm.uv1_offset.x = wrapf(wm.uv1_offset.x - dt * flow_rate, -10.0, 10.0)
+
 	# Family A: Baked GLTF AnimationPlayer dual-clip state machine
 	if _anim_player != null:
 		clock_sec += dt
@@ -4654,10 +4684,16 @@ func step_station(dt: float) -> void:
 			"spin_z":
 				n3.rotation = Vector3(brot.x, brot.y, wrapf(brot.z + clock_sec * 1.65, -PI, PI))
 			"spin_x":
-				n3.rotation = Vector3(wrapf(brot.x + clock_sec * 1.85, -PI, PI), brot.y, brot.z)
+				var wx := -1.40 if str(pv["name"]).to_lower().contains("camshaft") else 1.85
+				n3.rotation = Vector3(wrapf(brot.x + clock_sec * wx, -PI, PI), brot.y, brot.z)
 			"cam_stamp":
-				var lift := maxf(0.0, sin(clock_sec * 2.8 + float(idx) * _stamp_step)) * 0.16 * activity_amp
-				n3.position = Vector3(bpos.x, bpos.y + lift, bpos.z)
+				var cyc_st := fposmod(clock_sec * 2.8 + float(idx) * _stamp_step, TAU)
+				var lift_n := 0.0
+				if cyc_st < 3.55:
+					lift_n = sin(0.5 * PI * (cyc_st / 3.55))
+				elif cyc_st < 4.20:
+					lift_n = 0.5 * (1.0 + cos(PI * (cyc_st - 3.55) / 0.65))
+				n3.position = Vector3(bpos.x, bpos.y + lift_n * 0.16 * activity_amp, bpos.z)
 			"platen_drop_y":
 				var p_drop := (0.5 - 0.5 * cos(clock_sec * 2.4)) * 0.08 * activity_amp
 				n3.position = Vector3(bpos.x, bpos.y - p_drop, bpos.z)

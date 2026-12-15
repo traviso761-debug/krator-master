@@ -1,0 +1,85 @@
+{
+  "biome": "crater-drylands",
+  "station": "salt",
+  "page": "biomes/crater-drylands/dist/crater-drylands-salt.html",
+  "box": [
+    -848,
+    -2032,
+    -288,
+    -1472
+  ],
+  "hero_view": {
+    "name": "The bloom",
+    "pos": [
+      -728.5,
+      153.47,
+      -1821.09
+    ],
+    "target": [
+      -314.95,
+      152.23,
+      -1646.24
+    ],
+    "agl": 3.2,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The bloom",
+      "pos": [
+        -728.5,
+        153.47,
+        -1821.09
+      ],
+      "target": [
+        -314.95,
+        152.23,
+        -1646.24
+      ],
+      "agl": 3.2,
+      "wet": false
+    },
+    {
+      "name": "Sword spires in flower",
+      "pos": [
+        -500.23,
+        151.05,
+        -1685.88
+      ],
+      "target": [
+        -504.01,
+        150.09,
+        -1691.77
+      ],
+      "agl": 2,
+      "wet": false
+    },
+    {
+      "name": "Prism mallee resprouting",
+      "pos": [
+        -474.72,
+        151.64,
+        -1712.67
+      ],
+      "target": [
+        -480.49,
+        151.73,
+        -1716.62
+      ],
+      "agl": 2,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 37,
+    "instances": 46351,
+    "buckets": 6,
+    "triangles": 41818,
+    "materials": 50,
+    "textures": 42,
+    "records": 464,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

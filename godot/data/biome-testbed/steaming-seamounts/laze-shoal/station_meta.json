@@ -1,0 +1,60 @@
+{
+  "biome": "steaming-seamounts",
+  "station": "laze-shoal",
+  "source": "biomes/arch/PLAN.md rmvseamounts (Godot-native Surtseyan black-sand tuff-ring shore, breached Krakatoan sulphur caldera & HCl laze lava-delta)",
+  "synthetic": "ss_laze_shoal",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Quenching Basalt Lava-Delta Shoal \u2014 Billowing White HCl Laze Plumes, Spatter Cones & Brucite Chimneys",
+    "pos": [
+      62.0,
+      9.6,
+      26.0
+    ],
+    "target": [
+      -14.0,
+      2.4,
+      -14.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Quenching Basalt Lava-Delta Shoal \u2014 Billowing White HCl Laze Plumes, Spatter Cones & Brucite Chimneys",
+      "pos": [
+        62.0,
+        9.6,
+        26.0
+      ],
+      "target": [
+        -14.0,
+        2.4,
+        -14.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Vesicular Pahoehoe Lobe Front, Chloride Sublimates & Pioneer Lava-Leaf Kipukas",
+      "pos": [
+        -58.0,
+        13.1,
+        -52.0
+      ],
+      "target": [
+        -8.0,
+        2.4,
+        -16.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

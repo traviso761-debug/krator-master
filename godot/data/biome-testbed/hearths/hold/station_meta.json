@@ -1,0 +1,101 @@
+{
+  "biome": "hearths",
+  "station": "hold",
+  "page": "biomes/hearths/dist/hearths-hold.html",
+  "box": [
+    -720,
+    -520,
+    -400,
+    -200
+  ],
+  "hero_view": {
+    "name": "The landing pool",
+    "pos": [
+      -625.36,
+      1.5,
+      -492
+    ],
+    "target": [
+      -626.41,
+      -67.5,
+      -526.91
+    ],
+    "agl": 1.8,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The landing pool",
+      "pos": [
+        -625.36,
+        1.5,
+        -492
+      ],
+      "target": [
+        -626.41,
+        -67.5,
+        -526.91
+      ],
+      "agl": 1.8,
+      "wet": false
+    },
+    {
+      "name": "Scalding water under the Cave of Crystals",
+      "pos": [
+        -468.99,
+        -66.8,
+        -347.95
+      ],
+      "target": [
+        -503.72,
+        -65,
+        -361.84
+      ],
+      "agl": 2.2,
+      "wet": true
+    },
+    {
+      "name": "Gypsum chandeliers",
+      "pos": [
+        -487.29,
+        -66.5,
+        -352.72
+      ],
+      "target": [
+        -513.1,
+        -50.21,
+        -361.84
+      ],
+      "agl": 2.5,
+      "wet": true
+    },
+    {
+      "name": "The fumarole",
+      "pos": [
+        -662.92,
+        -67,
+        -368.82
+      ],
+      "target": [
+        -669.92,
+        -55,
+        -373.82
+      ],
+      "agl": 2,
+      "wet": true
+    }
+  ],
+  "stats": {
+    "items": 0,
+    "instances": 0,
+    "buckets": 38,
+    "triangles": 495532,
+    "materials": 55,
+    "textures": 0,
+    "records": 76,
+    "errors": 0,
+    "hazards": 41
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

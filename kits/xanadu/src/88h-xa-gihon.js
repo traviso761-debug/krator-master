@@ -35,7 +35,9 @@ kput=function(name,p,q,s,c){const C=VERN.cur,o=C&&C.o;if(!o||(!o.goldDress&&!o.v
  if(name==='xDomeT'||name==='xDomeW')return _xhKputGihon('xDomeG',p,q,s,gold);
  if(name==='xBulbT'||name==='xBulbW')return _xhKputGihon('xBulbG',p,q,s,gold);
  if(name==='xHipT'||name==='xHipE')return _xhKputGihon('xHipG',p,q,s,gold);
- if(red&&Array.isArray(s)&&Math.max(s[0],s[2])>2&&(XH_WALLS.has(name)||/^xBat[WESD]\d\d$/.test(name)))return _xhKputGihon('xGoldB',p,q,s,gold);
+ /* a battered wall (xBat*: its base at p) gilt as a box (xGoldB, VBOX: centred) is lifted half its height, so it stands where the
+    wall stood: until 2026-12-12 the red palace sank 2.3 m into the white storeys and left its roof hanging (check_kit_floating) */
+ if(red&&Array.isArray(s)&&Math.max(s[0],s[2])>2&&(XH_WALLS.has(name)||/^xBat[WESD]\d\d$/.test(name)))return _xhKputGihon('xGoldB',/^xBat/.test(name)?[p[0],p[1]+s[1]/2,p[2]]:p,q,s,gold);
  if(XH_INLAY.has(name))return _xhKputGihon('xOpalB',p,q,s,xhOpal(p));
  if(XH_INLAYP.has(name))return _xhKputGihon('xOpalP',p,q,s,xhOpal(p));
  return _xhKputGihon(name,p,q,s,c);};
@@ -50,7 +52,8 @@ function buildXaMintHall(G,o){reseed(41961+(o.v|0));const stone=xC(xPick(XPAL.st
  xnGiltRoof(0,top,1.5,7,5,0,{frame:1.4,over:.8});
  /* the front: an iwan over the door, the roundel, slit windows either side, the stair up the plinth */
  const zf=D/2*.995;xnIwan(0,P,zf,0,8,7.6,1.6,wash,{guldasta:true});vnDoor(0,P,zf+.02,0,2.6,3.4,'xPaint',red,tim,false);xnRoundel(0,P+6.3,zf+.05,0,1.2);
- for(const s of[-1,1])for(let k=1;k<=3;k++){const x=s*(4.6+k*2.8);vB('vDarkB',x,P+2,zf+.03,.6,1.8,.05,0,null);vB('vDarkB',x,P+6.6,zf+.03,.5,1.2,.05,0,null);}
+ {const z2=xnStackAt(W,D,[4.8,4.2],2).d/2,z6=xnStackAt(W,D,[4.8,4.2],6.6).d/2;   // the slits on the battered front where it stands at their sills
+  for(const s of[-1,1])for(let k=1;k<=3;k++){const x=s*(4.6+k*2.8);vB('vDarkB',x,P+2,z2+.01,.6,1.8,.05,0,null);vB('vDarkB',x,P+6.6,z6+.01,.5,1.2,.05,0,null);}}
  {const run=Math.max(2,Math.round(P/.17))*.34;xnFlight(0,0,D/2+1+run+.1,0,6,P,'vStone',stone);}
  xnFlagpole(W/2-1.5,top,D/2-1.5,6,xC(XPAL.saffron[0]));}
 // ---------------------------------------------------------------- the assessors' hall

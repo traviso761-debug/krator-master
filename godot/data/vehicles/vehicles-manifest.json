@@ -1173,7 +1173,7 @@
         },
         "arkCatamaran": {
           "key": "arkCatamaran",
-          "name": "cFlīt-qBōn Great Moon-Pool Ark-Catamaran",
+          "name": "!Flīt-!Bōn Great Moon-Pool Ark-Catamaran",
           "culture": "cflit-qbon",
           "family": "flagship",
           "role": "pelagic living ark and 100 m breath-hold trench-diving flagship",
@@ -1208,7 +1208,7 @@
         },
         "arkSmelter": {
           "key": "arkSmelter",
-          "name": "cFlīt-qBōn Paktong Phytomining Smelt-Barge",
+          "name": "!Flīt-!Bōn Paktong Phytomining Smelt-Barge",
           "culture": "cflit-qbon",
           "family": "foundry barge",
           "role": "pelagic phytomining foundry smelting nickel-shrub ash with copper and zinc into Paktong",
@@ -1243,7 +1243,7 @@
         },
         "arkDiveTender": {
           "key": "arkDiveTender",
-          "name": "cFlīt-qBōn Deep-Trench Vent-Harvester Tender",
+          "name": "!Flīt-!Bōn Deep-Trench Vent-Harvester Tender",
           "culture": "cflit-qbon",
           "family": "workboat",
           "role": "deep-trench hydrothermal sulfur & frost-coral harvesting and hollow-water gas-plume sounding",
@@ -1278,7 +1278,7 @@
         },
         "arkScoutTri": {
           "key": "arkScoutTri",
-          "name": "cFlīt-qBōn Fast Crab-Claw Scout Trimaran",
+          "name": "!Flīt-!Bōn Fast Crab-Claw Scout Trimaran",
           "culture": "cflit-qbon",
           "family": "scout",
           "role": "fast open-swell scouting and snagging megatsunami-uprooted giant red-cypress drift-timber",
@@ -1313,7 +1313,7 @@
         },
         "arkChainedWard": {
           "key": "arkChainedWard",
-          "name": "cFlīt-qBōn Coupled 3-Hull Chained Ark-Ward",
+          "name": "!Flīt-!Bōn Coupled 3-Hull Chained Ark-Ward",
           "culture": "cflit-qbon",
           "family": "floating village",
           "role": "coupled three-catamaran pelagic village ward moored over 80-150 m fault trenches",

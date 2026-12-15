@@ -40,10 +40,11 @@ for (const row of (ctx.XAN_TUNE.islands || [])) {
    The frame: Godot's is the page's turned half a turn about the vertical (x' = -x, z' = -z, ry' = ry + PI): the lake toward -Z,
    the slope toward +Z, as xanadu_lake_town.gd draws it; a turn, not a mirror, so the houses keep their hand. */
 const XLN = require('./xl_node.js');
-const GROUND_CELL = 10, GROUND_HALF = 1200, GROUND_N = GROUND_HALF * 2 / GROUND_CELL + 1;
+const GROUND_CELL = 10, GROUND_HALF = 2000,   /* 2000: the furthest lots stand 1.18 km out (Sēkrid-Rībhar), the open world's town cut eases out past them */
+  GROUND_N = GROUND_HALF * 2 / GROUND_CELL + 1;
 const GROUND_DIR = path.join(OUT_DIR, 'ground');
 fs.mkdirSync(GROUND_DIR, { recursive: true });
-const KIT_OF = k => (k === 'xa_timber_yard' ? 'xanadu-citadel' : /^xa_temple_(town|chapel)$/.test(k) ? 'xanadu-temples' : 'xanadu');
+const KIT_OF = k => (k === 'xa_timber_yard' ? 'xanadu-citadel' : /^xa_atl_/.test(k) ? 'xanadu-atitlan' : /^xa_temple_(town|chapel)$/.test(k) ? 'xanadu-temples' : 'xanadu');
 const r3 = v => Math.round(v * 1000) / 1000;
 function layTown(key) {
   const T = XLN.run(key), lots = [];
@@ -54,12 +55,20 @@ function layTown(key) {
       w: r3(p.w), d: r3(p.d), h: r3(p.h == null ? 8 : p.h), kind: p.kind };
     if (p.wealth) L.wealth = p.wealth;
     if (p.quarter) L.quarter = p.quarter;
+    if (p.mural) L.mural = p.mural;
     if (p.hid) L.hid = p.hid;
     /* a temple: the pack holds xa_temple_<tier>#0..7 with no Order's dress yet (the temple menu by Order is MC9's second half),\n       so the lot takes the entry of its Order's spoke (v = the Order's index) and says so: Godot draws one plan an Order, undressed */
     if (p.order) { L.order = p.order; L.seed = p.o.seed; L.v = XMODCITY.ORDERS.indexOf(p.order); L.order_dress = false; }
     if (p.approx) L.approx = true;
+    /* an Atitlan house: its slope form and where its walls stop (godot/xsphere/xs_lake_plinths.gd stands a plinth only below that) */
+    if (p.base != null) { L.base = r3(p.base); L.form = p.form; L.frame = p.frame; L.drop = p.drop; }
+    /* a regular house or work in a terrace run (89zq xlTerraceLots): its run order, canonical downhill yaw, podium width and offset,
+       so the run's bays share joints in one stepped retaining wall (xsphere/xs_lake_plinths.gd) */
+    if (p.pod) { L.terrace = p.terrace; L.tord = p.tord; L.pw = r3(p.pod.w); L.pdu = r3(p.pod.du); }
+    if (p.pry != null) L.pry = r3(p.pry + Math.PI);
     if (p.water) L.water = true;
     if (p.ruin) L.ruin = true;
+    if (p.key === 'xa_bridge' || p.key === 'xa_river_span') L.bridge = true;
     lots.push(L);
   }
   const buf = new Float32Array(GROUND_N * GROUND_N);
@@ -69,11 +78,28 @@ function layTown(key) {
   }
   fs.writeFileSync(path.join(GROUND_DIR, key + '.f32'), Buffer.from(buf.buffer));
   /* the town's ways (the shore road, the side roads up the slope, the lanes along each bench), in Godot's frame (a half-turn:
-     -x, -z), thinned to a point every 6 m: godot/xanadu_lake_town.gd drapes them on the ground (EsTown.build_streets) */
+     -x, -z), preserving bends and sampling every 2.5 m so curved avenues and T-junctions stay smooth (EsTown.build_streets) */
   const ways = (T.ways || []).map(w => { const out = []; let last = null;
-    w.pts.forEach((p, i) => { const q = [-p[0], -p[1]]; if (i === w.pts.length - 1 || !last || Math.hypot(q[0] - last[0], q[1] - last[1]) >= 6) { out.push([+q[0].toFixed(2), +q[1].toFixed(2)]); last = q; } });
+    w.pts.forEach((p, i) => {
+      const q = [-p[0], -p[1]];
+      let keep = (i === 0 || i === w.pts.length - 1 || !last || Math.hypot(q[0] - last[0], q[1] - last[1]) >= 2.5);
+      if (!keep && i > 0 && i + 1 < w.pts.length) {
+        const pn = [-w.pts[i + 1][0], -w.pts[i + 1][1]];
+        const ax = q[0] - last[0], az = q[1] - last[1], bx = pn[0] - q[0], bz = pn[1] - q[1];
+        const la = Math.hypot(ax, az), lb = Math.hypot(bx, bz);
+        if (la > 0.1 && lb > 0.1 && (ax * bx + az * bz) / (la * lb) < 0.994) keep = true;
+      }
+      if (keep) { out.push([+q[0].toFixed(2), +q[1].toFixed(2)]); last = q; }
+    });
     return { cls: w.cls, w: w.w, tag: w.tag || '', pts: out }; }).filter(w => w.pts.length >= 2);
-  return { lots, ways, temple: T.temple || null, census: { houses: T.census.houses, people: T.census.people, hh: T.census.hh },
+  /* the page's frame in the world (89zp xlWorldFrame): world = the pin + Ry(rot)(page - centre), heights the page's + level;
+     the lots and ways above are the page's turned a half-turn (-x, -z), so the open world's mount (godot/xsphere/xs_lake_mount.gd)
+     turns them back first */
+  const WF = xlWorldFrame(key);
+  /* fit: the ground the page's was fitted to (tools/fit_lake_town.py --ground xs01: the open world's, which then lays the page's
+     ground round the town, krator/xa_region_ground.gd's town cut; 'region': core/world's region, not the open world's) */
+  const frame = { rot: WF.rot, centre: WF.centre, level: WF.y0, fit: (XL.FIT[key] && XL.FIT[key].ground) || 'region' };
+  return { lots, ways, frame, temple: T.temple || null, census: { houses: T.census.houses, people: T.census.people, hh: T.census.hh },
     ground: { file: 'res://data/xanadu-lake/ground/' + key + '.f32', n: GROUND_N, cell: GROUND_CELL, half: GROUND_HALF } };
 }
 
@@ -108,6 +134,7 @@ for (const key of Object.keys(ctx.XL.SPECS)) {
     name: tn.name,
     lots: laid.lots,
     ways: laid.ways,
+    frame: laid.frame,
     ground: laid.ground,
     temple: laid.temple,
     census: laid.census,

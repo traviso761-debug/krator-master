@@ -86,6 +86,7 @@
    }
   },
   "beard": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "cell": [
@@ -100,6 +101,7 @@
    "lib": "card.beard",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -118,20 +120,16 @@
    }
   },
   "birch": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
-   "cell": [
-    0.3333,
-    0.3333,
-    0.6667,
-    0.6667
-   ],
    "files": {
     "map": "birch.albedo.webp"
    },
    "lib": "card.birch.dwarf",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -142,6 +140,68 @@
     "albedo": "dc3725da9f445c1af322c16e6868efceae1dd695"
    },
    "specular": 0.22,
+   "stems": [
+    {
+     "cell": [
+      0.009,
+      0.015,
+      0.325,
+      0.321
+     ],
+     "stem": [
+      0.2979,
+      0.2705
+     ],
+     "tip": [
+      0.0413,
+      0.1243
+     ],
+     "w": [
+      -0.1041,
+      0.1213
+     ]
+    },
+    {
+     "cell": [
+      0.356,
+      0.333,
+      0.671,
+      0.651
+     ],
+     "stem": [
+      0.4385,
+      0.6416
+     ],
+     "tip": [
+      0.5608,
+      0.368
+     ],
+     "w": [
+      -0.1307,
+      0.111
+     ]
+    },
+    {
+     "cell": [
+      0.661,
+      0.686,
+      0.991,
+      0.966
+     ],
+     "stem": [
+      0.6611,
+      0.9365
+     ],
+     "tip": [
+      0.9773,
+      0.7797
+     ],
+     "w": [
+      -0.1165,
+      0.1136
+     ]
+    }
+   ],
    "tint": {
     "contrast": 1.0,
     "keep": 1.0,
@@ -150,6 +210,7 @@
    }
   },
   "cloud": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "cell": [
@@ -164,6 +225,7 @@
    "lib": "card.cloudberry",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -182,6 +244,7 @@
    }
   },
   "cotton": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "cell": [
@@ -196,6 +259,7 @@
    "lib": "card.cottongrass",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -214,6 +278,7 @@
    }
   },
   "crop.gold": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "cell": [
@@ -228,6 +293,7 @@
    "lib": "card.crop.thule",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -246,6 +312,7 @@
    }
   },
   "crop.potato": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "cell": [
@@ -260,6 +327,7 @@
    "lib": "card.crop.thule",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -278,6 +346,7 @@
    }
   },
   "crop.sweet": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "cell": [
@@ -292,6 +361,7 @@
    "lib": "card.crop.thule",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -340,6 +410,7 @@
    }
   },
   "deer": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "cell": [
@@ -354,6 +425,7 @@
    "lib": "card.cladonia",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -372,6 +444,7 @@
    }
   },
   "edel": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "cell": [
@@ -386,6 +459,7 @@
    "lib": "card.edelweiss",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -404,6 +478,7 @@
    }
   },
   "fireweed": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "cell": [
@@ -418,6 +493,7 @@
    "lib": "card.fireweed",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -436,6 +512,7 @@
    }
   },
   "fireweedfluff": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "cell": [
@@ -450,6 +527,7 @@
    "lib": "card.fireweed",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -468,6 +546,7 @@
    }
   },
   "grass": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "cell": [
@@ -482,6 +561,7 @@
    "lib": "card.grass.dry",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -696,6 +776,7 @@
    }
   },
   "heath": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "cell": [
@@ -710,6 +791,7 @@
    "lib": "card.heath",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -788,6 +870,7 @@
    }
   },
   "larchgold": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "cell": [
@@ -802,6 +885,7 @@
    "lib": "card.larch",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -820,6 +904,7 @@
    }
   },
   "larchgreen": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "cell": [
@@ -834,6 +919,7 @@
    "lib": "card.larch",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -852,6 +938,7 @@
    }
   },
   "pasque": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "cell": [
@@ -866,6 +953,7 @@
    "lib": "card.pasque",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -884,6 +972,7 @@
    }
   },
   "pasqueseed": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "cell": [
@@ -898,6 +987,7 @@
    "lib": "card.pasque",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -916,20 +1006,16 @@
    }
   },
   "pineleaf": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
-   "cell": [
-    0.3333,
-    0.3333,
-    0.6667,
-    0.6667
-   ],
    "files": {
     "map": "pineleaf.albedo.webp"
    },
    "lib": "card.pine.b",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -940,6 +1026,68 @@
     "albedo": "0787ea388840b701fe042b08d5ad7b3d626c38a9"
    },
    "specular": 0.22,
+   "stems": [
+    {
+     "cell": [
+      0.016,
+      0.032,
+      0.335,
+      0.339
+     ],
+     "stem": [
+      0.025,
+      0.24
+     ],
+     "tip": [
+      0.276,
+      0.0727
+     ],
+     "w": [
+      -0.0844,
+      0.1681
+     ]
+    },
+    {
+     "cell": [
+      0.329,
+      0.329,
+      0.671,
+      0.671
+     ],
+     "stem": [
+      0.6045,
+      0.6709
+     ],
+     "tip": [
+      0.4365,
+      0.3406
+     ],
+     "w": [
+      -0.1287,
+      0.1265
+     ]
+    },
+    {
+     "cell": [
+      0.661,
+      0.671,
+      0.985,
+      0.978
+     ],
+     "stem": [
+      0.6611,
+      0.9307
+     ],
+     "tip": [
+      0.9611,
+      0.734
+     ],
+     "w": [
+      -0.1169,
+      0.1262
+     ]
+    }
+   ],
    "tint": {
     "contrast": 1.0,
     "keep": 0.0,
@@ -978,6 +1126,7 @@
    }
   },
   "snowball": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "cell": [
@@ -992,6 +1141,7 @@
    "lib": "card.snowball",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -1010,6 +1160,7 @@
    }
   },
   "stipa": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "cell": [
@@ -1024,6 +1175,7 @@
    "lib": "card.stipa",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -1042,20 +1194,16 @@
    }
   },
   "thorn": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
-   "cell": [
-    0.3333,
-    0.3333,
-    0.6667,
-    0.6667
-   ],
    "files": {
     "map": "thorn.albedo.webp"
    },
    "lib": "card.seabuckthorn",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -1066,6 +1214,68 @@
     "albedo": "39b05be31b697209538f191b54078212bb063047"
    },
    "specular": 0.22,
+   "stems": [
+    {
+     "cell": [
+      0.026,
+      0.007,
+      0.28,
+      0.337
+     ],
+     "stem": [
+      0.1748,
+      0.3311
+     ],
+     "tip": [
+      0.1494,
+      0.0124
+     ],
+     "w": [
+      -0.1009,
+      0.0867
+     ]
+    },
+    {
+     "cell": [
+      0.349,
+      0.335,
+      0.657,
+      0.671
+     ],
+     "stem": [
+      0.4893,
+      0.665
+     ],
+     "tip": [
+      0.5176,
+      0.3335
+     ],
+     "w": [
+      -0.118,
+      0.1163
+     ]
+    },
+    {
+     "cell": [
+      0.682,
+      0.673,
+      0.984,
+      0.997
+     ],
+     "stem": [
+      0.8154,
+      0.9912
+     ],
+     "tip": [
+      0.8501,
+      0.6765
+     ],
+     "w": [
+      -0.1212,
+      0.1235
+     ]
+    }
+   ],
    "tint": {
     "contrast": 1.0,
     "keep": 1.0,
@@ -1074,20 +1284,16 @@
    }
   },
   "willow": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
-   "cell": [
-    0.3333,
-    0.3333,
-    0.6667,
-    0.6667
-   ],
    "files": {
     "map": "willow.albedo.webp"
    },
    "lib": "card.willow.woolly",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -1098,6 +1304,68 @@
     "albedo": "1735e54ebe538de57a2149cfb3b758e4c417de23"
    },
    "specular": 0.22,
+   "stems": [
+    {
+     "cell": [
+      0.022,
+      0.013,
+      0.323,
+      0.327
+     ],
+     "stem": [
+      0.21,
+      0.3213
+     ],
+     "tip": [
+      0.1402,
+      0.0229
+     ],
+     "w": [
+      -0.1239,
+      0.1217
+     ]
+    },
+    {
+     "cell": [
+      0.358,
+      0.347,
+      0.657,
+      0.657
+     ],
+     "stem": [
+      0.6045,
+      0.6318
+     ],
+     "tip": [
+      0.4034,
+      0.389
+     ],
+     "w": [
+      -0.1296,
+      0.1194
+     ]
+    },
+    {
+     "cell": [
+      0.663,
+      0.673,
+      0.991,
+      0.985
+     ],
+     "stem": [
+      0.8525,
+      0.9795
+     ],
+     "tip": [
+      0.8117,
+      0.6827
+     ],
+     "w": [
+      -0.1231,
+      0.1394
+     ]
+    }
+   ],
    "tint": {
     "contrast": 1.0,
     "keep": 1.0,

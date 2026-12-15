@@ -1,0 +1,85 @@
+{
+  "biome": "throne",
+  "station": "elfin-cloud",
+  "page": "biomes/throne/dist/throne-cloud.html",
+  "box": [
+    -1828,
+    460,
+    -1308,
+    980
+  ],
+  "hero_view": {
+    "name": "Tree ferns in the north ravine",
+    "pos": [
+      -1336,
+      2885.3,
+      488
+    ],
+    "target": [
+      -600,
+      2924.9,
+      -1486.86
+    ],
+    "agl": 12,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Tree ferns in the north ravine",
+      "pos": [
+        -1336,
+        2885.3,
+        488
+      ],
+      "target": [
+        -600,
+        2924.9,
+        -1486.86
+      ],
+      "agl": 12,
+      "wet": false
+    },
+    {
+      "name": "The elfin woods",
+      "pos": [
+        -1572.76,
+        2856.09,
+        721.7
+      ],
+      "target": [
+        -1388.72,
+        2872.94,
+        874.31
+      ],
+      "agl": 1.7,
+      "wet": false
+    },
+    {
+      "name": "Moss on an elfin tree",
+      "pos": [
+        -1701.6,
+        2844.95,
+        621.3
+      ],
+      "target": [
+        -1701.95,
+        2847.4,
+        614.21
+      ],
+      "agl": 2,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 37,
+    "instances": 215995,
+    "buckets": 5,
+    "triangles": 2104281,
+    "materials": 57,
+    "textures": 52,
+    "records": 1678,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

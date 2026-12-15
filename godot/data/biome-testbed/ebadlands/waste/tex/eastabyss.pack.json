@@ -170,6 +170,7 @@
    }
   },
   "beard": {
+   "anchor": "center",
    "base": "top",
    "breakup": null,
    "card": true,
@@ -185,6 +186,7 @@
    "lib": "card.beard",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -203,6 +205,7 @@
    }
   },
   "bigfrond": {
+   "anchor": "bottom",
    "base": "bottom",
    "breakup": null,
    "card": true,
@@ -218,6 +221,7 @@
    "lib": "card.treefern",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 1,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -236,6 +240,8 @@
    }
   },
   "blade": {
+   "anchor": "center",
+   "base": "centre",
    "breakup": null,
    "card": true,
    "cell": [
@@ -250,6 +256,7 @@
    "lib": "card.sword",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -268,14 +275,22 @@
    }
   },
   "bloom": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
+   "cell": [
+    0.495,
+    0.022,
+    0.97,
+    0.976
+   ],
    "files": {
     "map": "bloom.albedo.webp"
    },
    "lib": "card.flower.bloom",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 2,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -294,6 +309,7 @@
    }
   },
   "broad": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "files": {
@@ -302,6 +318,7 @@
    "lib": "card.broadleaf",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 1,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -320,6 +337,7 @@
    }
   },
   "clubmoss": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "cell": [
@@ -334,6 +352,7 @@
    "lib": "card.moss",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 1,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -352,6 +371,7 @@
    }
   },
   "cycfrond": {
+   "anchor": "bottom",
    "base": "bottom",
    "breakup": null,
    "card": true,
@@ -367,6 +387,7 @@
    "lib": "card.fern",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 1,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -385,6 +406,7 @@
    }
   },
   "fan": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "cell": [
@@ -399,6 +421,7 @@
    "lib": "card.palm",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -417,6 +440,7 @@
    }
   },
   "feather": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "files": {
@@ -425,6 +449,7 @@
    "lib": "card.acacia",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -505,6 +530,7 @@
    }
   },
   "frond": {
+   "anchor": "bottom",
    "base": "bottom",
    "breakup": null,
    "card": true,
@@ -520,6 +546,7 @@
    "lib": "card.fern",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 1,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -567,6 +594,7 @@
    }
   },
   "grass": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "cell": [
@@ -581,6 +609,7 @@
    "lib": "card.grass.dry",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -655,6 +684,7 @@
    }
   },
   "hang": {
+   "anchor": "top",
    "base": "top",
    "breakup": null,
    "card": true,
@@ -670,6 +700,7 @@
    "lib": "card.vine.hanging.0",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 1,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -688,6 +719,7 @@
    }
   },
   "hang1": {
+   "anchor": "top",
    "base": "top",
    "breakup": null,
    "card": true,
@@ -704,6 +736,7 @@
    "metal": 0,
    "normalScale": 1.0,
    "own": true,
+   "plants": 1,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -722,6 +755,7 @@
    }
   },
   "leaflet": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "files": {
@@ -730,6 +764,7 @@
    "lib": "card.acacia",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -810,6 +845,7 @@
    }
   },
   "matreed": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "cell": [
@@ -824,6 +860,7 @@
    "lib": "card.reed",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -842,6 +879,7 @@
    }
   },
   "moss": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "cell": [
@@ -856,6 +894,7 @@
    "lib": "card.moss",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 1,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -874,6 +913,7 @@
    }
   },
   "oak": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "files": {
@@ -882,6 +922,7 @@
    "lib": "card.broadleaf",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 1,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -900,6 +941,7 @@
    }
   },
   "paddle": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "files": {
@@ -908,6 +950,7 @@
    "lib": "card.paddle",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -988,6 +1031,7 @@
    }
   },
   "palmfrond": {
+   "anchor": "center",
    "base": "bottom",
    "breakup": null,
    "card": true,
@@ -1003,6 +1047,7 @@
    "lib": "card.palm",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -1021,6 +1066,7 @@
    }
   },
   "reed": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "cell": [
@@ -1035,6 +1081,7 @@
    "lib": "card.reed",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -1050,34 +1097,6 @@
     "keep": 0.0,
     "mean": 0.682,
     "sourceMean": 0.3545
-   }
-  },
-  "rock": {
-   "breakup": null,
-   "card": false,
-   "files": {
-    "map": "rock.albedo.webp"
-   },
-   "lib": "rock.rock035",
-   "metal": 0,
-   "normalScale": 1.0,
-   "roughLift": 0.3,
-   "scale": [
-    6,
-    6
-   ],
-   "size": 512,
-   "source": {
-    "albedo": "bc32e5195c4f9743c08d8d7f35ea58e246888720",
-    "normal": "f960edcef303b8b5c6161662be406c9edc621216",
-    "roughness": "9c2c55b150472c545d63b222e42fb83441c7b437"
-   },
-   "specular": 0.5,
-   "tint": {
-    "contrast": 1.0,
-    "keep": 0.0,
-    "mean": 0.418,
-    "sourceMean": 0.0944
    }
   },
   "rope": {
@@ -1110,6 +1129,7 @@
    }
   },
   "round": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "files": {
@@ -1118,6 +1138,7 @@
    "lib": "card.broadleaf",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 1,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -1136,6 +1157,7 @@
    }
   },
   "samphire": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "cell": [
@@ -1150,6 +1172,7 @@
    "lib": "card.samphire",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -1168,6 +1191,7 @@
    }
   },
   "seedfrond": {
+   "anchor": "bottom",
    "base": "bottom",
    "breakup": null,
    "card": true,
@@ -1183,6 +1207,7 @@
    "lib": "card.fern",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 1,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -1201,6 +1226,8 @@
    }
   },
   "strap": {
+   "anchor": "center",
+   "base": "centre",
    "breakup": null,
    "card": true,
    "cell": [
@@ -1215,6 +1242,7 @@
    "lib": "card.sword",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -1233,6 +1261,7 @@
    }
   },
   "strapfrond": {
+   "anchor": "bottom",
    "base": "bottom",
    "breakup": null,
    "card": true,
@@ -1248,6 +1277,7 @@
    "lib": "card.fern",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 1,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -1328,6 +1358,7 @@
    }
   },
   "under": {
+   "anchor": "bottom",
    "breakup": null,
    "card": true,
    "files": {
@@ -1336,6 +1367,7 @@
    "lib": "card.jungle.clump.0",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 1,
    "rise": 1.25,
    "roughLift": 0.0,
    "scale": [
@@ -1377,6 +1409,7 @@
    }
   },
   "under1": {
+   "anchor": "bottom",
    "breakup": null,
    "card": true,
    "files": {
@@ -1386,6 +1419,7 @@
    "metal": 0,
    "normalScale": 1.0,
    "own": true,
+   "plants": 1,
    "rise": 1.25,
    "roughLift": 0.0,
    "scale": [
@@ -1427,6 +1461,7 @@
    }
   },
   "under2": {
+   "anchor": "bottom",
    "breakup": null,
    "card": true,
    "files": {
@@ -1436,6 +1471,7 @@
    "metal": 0,
    "normalScale": 1.0,
    "own": true,
+   "plants": 1,
    "rise": 1.25,
    "roughLift": 0.0,
    "scale": [
@@ -1477,6 +1513,7 @@
    }
   },
   "under3": {
+   "anchor": "bottom",
    "breakup": null,
    "card": true,
    "files": {
@@ -1486,6 +1523,7 @@
    "metal": 0,
    "normalScale": 1.0,
    "own": true,
+   "plants": 1,
    "rise": 1.25,
    "roughLift": 0.0,
    "scale": [

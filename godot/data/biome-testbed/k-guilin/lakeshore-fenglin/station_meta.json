@@ -1,0 +1,55 @@
+{
+  "biome": "k-guilin",
+  "station": "lakeshore-fenglin",
+  "page": "biomes/k-guilin/dist/k-guilin.html",
+  "box": [
+    -624,
+    -872,
+    -64,
+    -312
+  ],
+  "hero_view": {
+    "name": "The lakeshore",
+    "pos": [
+      -260,
+      7.77,
+      -504.08
+    ],
+    "target": [
+      -439.1,
+      30,
+      -700.7
+    ],
+    "agl": 7,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The lakeshore",
+      "pos": [
+        -260,
+        7.77,
+        -504.08
+      ],
+      "target": [
+        -760,
+        30,
+        -1052.93
+      ],
+      "agl": 7,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 74,
+    "instances": 19419,
+    "buckets": 9,
+    "triangles": 69272,
+    "materials": 63,
+    "textures": 46,
+    "records": 295,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

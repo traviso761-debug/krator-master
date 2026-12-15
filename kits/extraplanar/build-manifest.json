@@ -33,7 +33,7 @@
 "core/clock/20-core-clock.js": "5967f73401fa74c0521f5aceaf52aca09470e3c4",
 "core/host/90-host-camera.js": "ae9a8b94ac921aafa6def2f8c6f94eabee7cf5d3",
 "core/host/91-host-loop.js": "406a86655cec9f7a08d389fec98a4ca5257ece7c",
-"core/host/92-host-panel.js": "8066aefad37095e81ed7e35ce06afe1dad194f23",
+"core/host/92-host-panel.js": "f08ab4e5b59a54b56a2eaf6aa2adae95cea2d1ee",
 "core/host/93-host-inspect.js": "3585c1bc6c0c9a08a68afd15290ee8e4a91dc8fc",
 "core/host/94-host-polytool.js": "0a9e4cea5b82b71dfefa7f8be2bc33a30809ea5c",
 "core/host/95-host-probe.js": "deec1b822dad7ed13497d47e4cfbd8f195d346b2",

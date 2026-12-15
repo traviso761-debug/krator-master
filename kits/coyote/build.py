@@ -93,7 +93,7 @@ CORE_HOST = khost.SHELL + kengine.HOST   # the polygon tool and the one key map 
 # the engine's core folders (core/engine/engine.py CORE_DIRS: core/walk and its box reader among them, so 37-wk-rec.js registers the
 # boxes the houses draw); core/space, core/hamlet and core/camp join at C2 and C4 (PLAN.md section 9)
 CORE_DIRS = [os.path.join(ROOT, 'core', *d.split('/')) for d in ('shader', 'rand', 'materials/record', 'tags', 'furnish', 'atmos', 'door', 'walk', 'walk/box', 'ruins')]
-assert set(kengine.CORE_DIRS) <= {'shader', 'rand', 'materials/record', 'tags', 'furnish', 'atmos', 'door', 'walk', 'walk/box'}, \
+assert set(kengine.CORE_DIRS) <= {'shader', 'rand', 'roof', 'materials/record', 'tags', 'furnish', 'atmos', 'door', 'walk', 'walk/box'}, \
     'core/engine/engine.py CORE_DIRS grew: list the new folder here'
 # single core files the kit takes (C2, C4, C6): core/space (KSPACE), core/hamlet's villages (10-36), core/camp's census and pitch
 # (10-30), core/water's flow drawing (C6: the test river under the water gate), and core/city's site wall + shared primitives

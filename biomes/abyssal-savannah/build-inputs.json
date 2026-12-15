@@ -107,7 +107,7 @@
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -157,10 +157,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/abyssal-savannah/dist/abyssal-savannah.html": "6b84ffcd31037d319ee6f271b4bd56e146e8d8141e2974e148e65bd11d9ecb55"
+    "biomes/abyssal-savannah/dist/abyssal-savannah.html": "2aff1769660fa161edf1dba04ead87448a025460a65dd29373b140f9234ba628"
    },
    "outputs_raw": {
-    "biomes/abyssal-savannah/dist/abyssal-savannah.html": "6b84ffcd31037d319ee6f271b4bd56e146e8d8141e2974e148e65bd11d9ecb55"
+    "biomes/abyssal-savannah/dist/abyssal-savannah.html": "2aff1769660fa161edf1dba04ead87448a025460a65dd29373b140f9234ba628"
    }
   },
   "build.py --station belt": {
@@ -270,7 +270,7 @@
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -322,10 +322,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/abyssal-savannah/dist/abyssal-savannah-belt.html": "7c33e20bc0d94f747d7aa432c55f1c9eebcd31b4166908cc84a4d0baec5c2448"
+    "biomes/abyssal-savannah/dist/abyssal-savannah-belt.html": "670bd5c62da843bff91a7ab3f6c732f8f6a8759856d074c96f6d68b91167afb5"
    },
    "outputs_raw": {
-    "biomes/abyssal-savannah/dist/abyssal-savannah-belt.html": "7c33e20bc0d94f747d7aa432c55f1c9eebcd31b4166908cc84a4d0baec5c2448"
+    "biomes/abyssal-savannah/dist/abyssal-savannah-belt.html": "670bd5c62da843bff91a7ab3f6c732f8f6a8759856d074c96f6d68b91167afb5"
    }
   },
   "build.py --station bench": {
@@ -440,7 +440,7 @@
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -493,10 +493,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/abyssal-savannah/dist/abyssal-savannah-bench.html": "bcb92d84dc884102111ef7ce88bbe8926c8a19ee2f61a21475c9a2f68dfba773"
+    "biomes/abyssal-savannah/dist/abyssal-savannah-bench.html": "506f00964f324a2fd28615d2d9a7aa7900196781f99198d5779dbd683b6264e6"
    },
    "outputs_raw": {
-    "biomes/abyssal-savannah/dist/abyssal-savannah-bench.html": "bcb92d84dc884102111ef7ce88bbe8926c8a19ee2f61a21475c9a2f68dfba773"
+    "biomes/abyssal-savannah/dist/abyssal-savannah-bench.html": "506f00964f324a2fd28615d2d9a7aa7900196781f99198d5779dbd683b6264e6"
    }
   },
   "build.py --station erim": {
@@ -622,7 +622,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -672,10 +672,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/abyssal-savannah/dist/abyssal-savannah-erim.html": "c749b43f177a3f8a0b52e8458add337e4e7d609a030497049b16f5abab22daa8"
+    "biomes/abyssal-savannah/dist/abyssal-savannah-erim.html": "2979b5bfdfe8225703f2d53dba9f5211b35d6136cad414bc163694f25870a467"
    },
    "outputs_raw": {
-    "biomes/abyssal-savannah/dist/abyssal-savannah-erim.html": "c749b43f177a3f8a0b52e8458add337e4e7d609a030497049b16f5abab22daa8"
+    "biomes/abyssal-savannah/dist/abyssal-savannah-erim.html": "2979b5bfdfe8225703f2d53dba9f5211b35d6136cad414bc163694f25870a467"
    }
   },
   "build.py --station north": {
@@ -791,7 +791,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -841,10 +841,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/abyssal-savannah/dist/abyssal-savannah-north.html": "5681eb83ba86015baeb7709e524c48cc704ef7006dbded913814a7f8de1a470b"
+    "biomes/abyssal-savannah/dist/abyssal-savannah-north.html": "ebea761466784d44e8dfe64324fbe738b4ea27759fb089edb145f3be677fd55c"
    },
    "outputs_raw": {
-    "biomes/abyssal-savannah/dist/abyssal-savannah-north.html": "5681eb83ba86015baeb7709e524c48cc704ef7006dbded913814a7f8de1a470b"
+    "biomes/abyssal-savannah/dist/abyssal-savannah-north.html": "ebea761466784d44e8dfe64324fbe738b4ea27759fb089edb145f3be677fd55c"
    }
   },
   "build.py --station serim": {
@@ -975,7 +975,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -1025,10 +1025,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/abyssal-savannah/dist/abyssal-savannah-serim.html": "8a1120f71f895c8cb390f63576c4f987759c85231d0eb8b6f16d52e0de1161bd"
+    "biomes/abyssal-savannah/dist/abyssal-savannah-serim.html": "f288929cffd18db48cfde1889084e964581de663196ef2ee096987fecd544544"
    },
    "outputs_raw": {
-    "biomes/abyssal-savannah/dist/abyssal-savannah-serim.html": "8a1120f71f895c8cb390f63576c4f987759c85231d0eb8b6f16d52e0de1161bd"
+    "biomes/abyssal-savannah/dist/abyssal-savannah-serim.html": "f288929cffd18db48cfde1889084e964581de663196ef2ee096987fecd544544"
    }
   }
  }

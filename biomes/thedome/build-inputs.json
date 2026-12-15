@@ -118,7 +118,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -175,7 +175,7 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
+    "kits/crops/src/40-crop-query.js": "59d6a2c682080c0d37a61ded16e48aa87dc6f68cc0b65de7ae5f49ceec397002",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
@@ -188,12 +188,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/thedome/dist/thedome.html": "4b8d8af482f2c372108b5382cc9bd898eac106c3ab0a76da6f4e8a80bed07d0a",
+    "biomes/thedome/dist/thedome.html": "b93e0b55c1db186f1ae41648ef328e72c11842f7485896fcb2870008346b521f",
     "biomes/thedome/dist/thedome.tex.swlowlands.js": "5c8502a8e2e70fb556d585b5de87f29c843412acd3d626ec6146084bdb5fe9b4",
     "biomes/thedome/dist/thedome.tex.thedome.js": "b28723ea0c0eb2650f51bdda502e6a8e9804ff23c9060263c1886b825dad3bfc"
    },
    "outputs_raw": {
-    "biomes/thedome/dist/thedome.html": "4b8d8af482f2c372108b5382cc9bd898eac106c3ab0a76da6f4e8a80bed07d0a",
+    "biomes/thedome/dist/thedome.html": "b93e0b55c1db186f1ae41648ef328e72c11842f7485896fcb2870008346b521f",
     "biomes/thedome/dist/thedome.tex.swlowlands.js": "5c8502a8e2e70fb556d585b5de87f29c843412acd3d626ec6146084bdb5fe9b4",
     "biomes/thedome/dist/thedome.tex.thedome.js": "b28723ea0c0eb2650f51bdda502e6a8e9804ff23c9060263c1886b825dad3bfc"
    }
@@ -315,7 +315,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -372,7 +372,7 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
+    "kits/crops/src/40-crop-query.js": "59d6a2c682080c0d37a61ded16e48aa87dc6f68cc0b65de7ae5f49ceec397002",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
@@ -385,12 +385,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/thedome/dist/thedome.html": "4b8d8af482f2c372108b5382cc9bd898eac106c3ab0a76da6f4e8a80bed07d0a",
+    "biomes/thedome/dist/thedome.html": "b93e0b55c1db186f1ae41648ef328e72c11842f7485896fcb2870008346b521f",
     "biomes/thedome/dist/thedome.tex.swlowlands.js": "5c8502a8e2e70fb556d585b5de87f29c843412acd3d626ec6146084bdb5fe9b4",
     "biomes/thedome/dist/thedome.tex.thedome.js": "b28723ea0c0eb2650f51bdda502e6a8e9804ff23c9060263c1886b825dad3bfc"
    },
    "outputs_raw": {
-    "biomes/thedome/dist/thedome.html": "4b8d8af482f2c372108b5382cc9bd898eac106c3ab0a76da6f4e8a80bed07d0a",
+    "biomes/thedome/dist/thedome.html": "b93e0b55c1db186f1ae41648ef328e72c11842f7485896fcb2870008346b521f",
     "biomes/thedome/dist/thedome.tex.swlowlands.js": "5c8502a8e2e70fb556d585b5de87f29c843412acd3d626ec6146084bdb5fe9b4",
     "biomes/thedome/dist/thedome.tex.thedome.js": "b28723ea0c0eb2650f51bdda502e6a8e9804ff23c9060263c1886b825dad3bfc"
    }
@@ -518,7 +518,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -575,7 +575,7 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
+    "kits/crops/src/40-crop-query.js": "59d6a2c682080c0d37a61ded16e48aa87dc6f68cc0b65de7ae5f49ceec397002",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
@@ -588,11 +588,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/thedome/dist/thedome-cleft.html": "6a0e87a01e03380cd70044121c0e3362420b49aa23b63f945f25769cf43d9789",
+    "biomes/thedome/dist/thedome-cleft.html": "72d471974c3bc3b4dbd0ae99da3789c9a03ec6a860ca98df39a39c76e44ff051",
     "biomes/thedome/dist/thedome-cleft.tex.thedome.js": "e2b9c799e9a4aa5d7fcaefd8ce52d6b4252923b16e95eb1d3c73f49ab148ff84"
    },
    "outputs_raw": {
-    "biomes/thedome/dist/thedome-cleft.html": "6a0e87a01e03380cd70044121c0e3362420b49aa23b63f945f25769cf43d9789",
+    "biomes/thedome/dist/thedome-cleft.html": "72d471974c3bc3b4dbd0ae99da3789c9a03ec6a860ca98df39a39c76e44ff051",
     "biomes/thedome/dist/thedome-cleft.tex.thedome.js": "e2b9c799e9a4aa5d7fcaefd8ce52d6b4252923b16e95eb1d3c73f49ab148ff84"
    }
   },
@@ -713,7 +713,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -770,7 +770,7 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
+    "kits/crops/src/40-crop-query.js": "59d6a2c682080c0d37a61ded16e48aa87dc6f68cc0b65de7ae5f49ceec397002",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
@@ -783,11 +783,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/thedome/dist/thedome-crown.html": "3c624c1813876fd2bd040eef0844030c754056aad10fc6d12a4b56ed61f9752b",
+    "biomes/thedome/dist/thedome-crown.html": "e3657cebf5ae7d42b45e2a93dd44ac9f47067cf03bd04a6858087abb209d0eba",
     "biomes/thedome/dist/thedome-crown.tex.thedome.js": "1418a81ac51aed40938e14e530f021a83fc4de369037f7d936b85fc97dd77589"
    },
    "outputs_raw": {
-    "biomes/thedome/dist/thedome-crown.html": "3c624c1813876fd2bd040eef0844030c754056aad10fc6d12a4b56ed61f9752b",
+    "biomes/thedome/dist/thedome-crown.html": "e3657cebf5ae7d42b45e2a93dd44ac9f47067cf03bd04a6858087abb209d0eba",
     "biomes/thedome/dist/thedome-crown.tex.thedome.js": "1418a81ac51aed40938e14e530f021a83fc4de369037f7d936b85fc97dd77589"
    }
   },
@@ -908,7 +908,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -965,7 +965,7 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
+    "kits/crops/src/40-crop-query.js": "59d6a2c682080c0d37a61ded16e48aa87dc6f68cc0b65de7ae5f49ceec397002",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
@@ -978,11 +978,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/thedome/dist/thedome-eastflank.html": "22b262108b6849dabe31dd07dc333a8b4576264b2f983817e0bcafd5c4b80d02",
+    "biomes/thedome/dist/thedome-eastflank.html": "59ac5dd155ba7d6e0d04d24097ff1b4a52045934b259b41441fa7f238bba100d",
     "biomes/thedome/dist/thedome-eastflank.tex.thedome.js": "3eb6c10d99a011e73b1d8cef4a5f0fad15da3675c02ff00406f19e18b5b4c77c"
    },
    "outputs_raw": {
-    "biomes/thedome/dist/thedome-eastflank.html": "22b262108b6849dabe31dd07dc333a8b4576264b2f983817e0bcafd5c4b80d02",
+    "biomes/thedome/dist/thedome-eastflank.html": "59ac5dd155ba7d6e0d04d24097ff1b4a52045934b259b41441fa7f238bba100d",
     "biomes/thedome/dist/thedome-eastflank.tex.thedome.js": "3eb6c10d99a011e73b1d8cef4a5f0fad15da3675c02ff00406f19e18b5b4c77c"
    }
   },
@@ -1108,7 +1108,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -1165,7 +1165,7 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
+    "kits/crops/src/40-crop-query.js": "59d6a2c682080c0d37a61ded16e48aa87dc6f68cc0b65de7ae5f49ceec397002",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
@@ -1178,12 +1178,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/thedome/dist/thedome-moat.html": "243b0c08533f6043db1806f8797bf4041dc2c1c9dafb623cfd53b6a9bc0994f1",
+    "biomes/thedome/dist/thedome-moat.html": "baa34862df8836ada4cb1b44804c83e4881c4ab9d3ed5e1ea2713f680b6bca2a",
     "biomes/thedome/dist/thedome-moat.tex.swlowlands.js": "c71cb61ee8039737f4d0d5343286fb03b6c95d027c17231fdaf9539980735a25",
     "biomes/thedome/dist/thedome-moat.tex.thedome.js": "162672a0405a1b74fc7f5cad4e3ca5e8c8a690347b7c884ba701e1ac132cb667"
    },
    "outputs_raw": {
-    "biomes/thedome/dist/thedome-moat.html": "243b0c08533f6043db1806f8797bf4041dc2c1c9dafb623cfd53b6a9bc0994f1",
+    "biomes/thedome/dist/thedome-moat.html": "baa34862df8836ada4cb1b44804c83e4881c4ab9d3ed5e1ea2713f680b6bca2a",
     "biomes/thedome/dist/thedome-moat.tex.swlowlands.js": "c71cb61ee8039737f4d0d5343286fb03b6c95d027c17231fdaf9539980735a25",
     "biomes/thedome/dist/thedome-moat.tex.thedome.js": "162672a0405a1b74fc7f5cad4e3ca5e8c8a690347b7c884ba701e1ac132cb667"
    }

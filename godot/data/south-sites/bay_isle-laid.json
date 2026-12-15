@@ -1,0 +1,1039 @@
+{
+  "frame": {
+    "key": "bay_isle",
+    "table_id": "xl.bay-isle",
+    "name": "B\u0113-\u0100il \u2014 The Sultan's Fishponds",
+    "origin_sphere": [
+      -236681.0,
+      -64986.0
+    ],
+    "rot_rad": 0.0,
+    "datum_m": -520.0,
+    "centre_local": [
+      0.0,
+      -515.0,
+      0.0
+    ],
+    "mount_r": 5500.0,
+    "drop_r": 9500.0
+  },
+  "lots": [
+    {
+      "id": "bi.quay",
+      "kit": "xanadu",
+      "key": "xa_quay",
+      "v": 0,
+      "x": -145.0,
+      "z": 2.0,
+      "ry": -1.5708,
+      "w": 34.0,
+      "d": 16.0,
+      "h": 8.0,
+      "y": -518.4,
+      "y_mode": "abs",
+      "walk_through": true
+    },
+    {
+      "id": "bi.ghat",
+      "kit": "xanadu",
+      "key": "xa_ghat",
+      "v": 0,
+      "x": 94.0,
+      "z": 52.0,
+      "ry": 0.52,
+      "w": 24.0,
+      "d": 16.0,
+      "h": 4.0,
+      "y": -519.65,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bi.chorten",
+      "kit": "qiblai",
+      "key": "qb_chorten",
+      "v": 0,
+      "x": 118.0,
+      "z": -24.0,
+      "ry": 0.0,
+      "w": 12.0,
+      "d": 12.0,
+      "h": 12.0,
+      "y_mode": "live"
+    },
+    {
+      "id": "bi.garden.0.0",
+      "kit": "xanadu-garden",
+      "key": "xa_kiosk",
+      "v": 0,
+      "x": -16.0,
+      "z": -16.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 4.0,
+      "y_mode": "live",
+      "garden": true
+    },
+    {
+      "id": "bi.garden.0.1",
+      "kit": "xanadu-garden",
+      "key": "xa_star_court",
+      "v": 0,
+      "x": -16.0,
+      "z": -8.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 4.0,
+      "y_mode": "live",
+      "garden": true
+    },
+    {
+      "id": "bi.garden.0.2",
+      "kit": "xanadu-garden",
+      "key": "xa_garden_walk",
+      "v": 0,
+      "x": -16.0,
+      "z": 0.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 3.0,
+      "y_mode": "live",
+      "garden": true
+    },
+    {
+      "id": "bi.garden.0.3",
+      "kit": "xanadu-garden",
+      "key": "xa_star_court",
+      "v": 0,
+      "x": -16.0,
+      "z": 8.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 4.0,
+      "y_mode": "live",
+      "garden": true
+    },
+    {
+      "id": "bi.garden.0.4",
+      "kit": "xanadu-garden",
+      "key": "xa_kiosk",
+      "v": 0,
+      "x": -16.0,
+      "z": 16.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 4.0,
+      "y_mode": "live",
+      "garden": true
+    },
+    {
+      "id": "bi.garden.1.0",
+      "kit": "xanadu-garden",
+      "key": "xa_star_court",
+      "v": 0,
+      "x": -8.0,
+      "z": -16.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 4.0,
+      "y_mode": "live",
+      "garden": true
+    },
+    {
+      "id": "bi.garden.1.1",
+      "kit": "xanadu-garden",
+      "key": "xa_lily_pond",
+      "v": 0,
+      "x": -8.0,
+      "z": -8.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 4.0,
+      "y_mode": "live",
+      "garden": true
+    },
+    {
+      "id": "bi.garden.1.2",
+      "kit": "xanadu-garden",
+      "key": "xa_garden_walk",
+      "v": 0,
+      "x": -8.0,
+      "z": 0.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 3.0,
+      "y_mode": "live",
+      "garden": true
+    },
+    {
+      "id": "bi.garden.1.3",
+      "kit": "xanadu-garden",
+      "key": "xa_lily_pond",
+      "v": 0,
+      "x": -8.0,
+      "z": 8.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 4.0,
+      "y_mode": "live",
+      "garden": true
+    },
+    {
+      "id": "bi.garden.1.4",
+      "kit": "xanadu-garden",
+      "key": "xa_star_court",
+      "v": 0,
+      "x": -8.0,
+      "z": 16.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 4.0,
+      "y_mode": "live",
+      "garden": true
+    },
+    {
+      "id": "bi.garden.2.0",
+      "kit": "xanadu-garden",
+      "key": "xa_rill",
+      "v": 0,
+      "x": 0.0,
+      "z": -16.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 2.0,
+      "y_mode": "live",
+      "garden": true
+    },
+    {
+      "id": "bi.garden.2.1",
+      "kit": "xanadu-garden",
+      "key": "xa_rill",
+      "v": 0,
+      "x": 0.0,
+      "z": -8.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 2.0,
+      "y_mode": "live",
+      "garden": true
+    },
+    {
+      "id": "bi.garden.2.2",
+      "kit": "xanadu-garden",
+      "key": "xa_vault_pavilion",
+      "v": 0,
+      "x": 0.0,
+      "z": 0.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 7.0,
+      "y_mode": "live",
+      "garden": true
+    },
+    {
+      "id": "bi.garden.2.3",
+      "kit": "xanadu-garden",
+      "key": "xa_rill",
+      "v": 0,
+      "x": 0.0,
+      "z": 8.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 2.0,
+      "y_mode": "live",
+      "garden": true
+    },
+    {
+      "id": "bi.garden.2.4",
+      "kit": "xanadu-garden",
+      "key": "xa_rill",
+      "v": 0,
+      "x": 0.0,
+      "z": 16.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 2.0,
+      "y_mode": "live",
+      "garden": true
+    },
+    {
+      "id": "bi.garden.3.0",
+      "kit": "xanadu-garden",
+      "key": "xa_star_court",
+      "v": 0,
+      "x": 8.0,
+      "z": -16.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 4.0,
+      "y_mode": "live",
+      "garden": true
+    },
+    {
+      "id": "bi.garden.3.1",
+      "kit": "xanadu-garden",
+      "key": "xa_lily_pond",
+      "v": 0,
+      "x": 8.0,
+      "z": -8.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 4.0,
+      "y_mode": "live",
+      "garden": true
+    },
+    {
+      "id": "bi.garden.3.2",
+      "kit": "xanadu-garden",
+      "key": "xa_garden_walk",
+      "v": 0,
+      "x": 8.0,
+      "z": 0.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 3.0,
+      "y_mode": "live",
+      "garden": true
+    },
+    {
+      "id": "bi.garden.3.3",
+      "kit": "xanadu-garden",
+      "key": "xa_lily_pond",
+      "v": 0,
+      "x": 8.0,
+      "z": 8.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 4.0,
+      "y_mode": "live",
+      "garden": true
+    },
+    {
+      "id": "bi.garden.3.4",
+      "kit": "xanadu-garden",
+      "key": "xa_star_court",
+      "v": 0,
+      "x": 8.0,
+      "z": 16.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 4.0,
+      "y_mode": "live",
+      "garden": true
+    },
+    {
+      "id": "bi.garden.4.0",
+      "kit": "xanadu-garden",
+      "key": "xa_kiosk",
+      "v": 0,
+      "x": 16.0,
+      "z": -16.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 4.0,
+      "y_mode": "live",
+      "garden": true
+    },
+    {
+      "id": "bi.garden.4.1",
+      "kit": "xanadu-garden",
+      "key": "xa_star_court",
+      "v": 0,
+      "x": 16.0,
+      "z": -8.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 4.0,
+      "y_mode": "live",
+      "garden": true
+    },
+    {
+      "id": "bi.garden.4.2",
+      "kit": "xanadu-garden",
+      "key": "xa_garden_walk",
+      "v": 0,
+      "x": 16.0,
+      "z": 0.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 3.0,
+      "y_mode": "live",
+      "garden": true
+    },
+    {
+      "id": "bi.garden.4.3",
+      "kit": "xanadu-garden",
+      "key": "xa_star_court",
+      "v": 0,
+      "x": 16.0,
+      "z": 8.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 4.0,
+      "y_mode": "live",
+      "garden": true
+    },
+    {
+      "id": "bi.garden.4.4",
+      "kit": "xanadu-garden",
+      "key": "xa_kiosk",
+      "v": 0,
+      "x": 16.0,
+      "z": 16.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 4.0,
+      "y_mode": "live",
+      "garden": true
+    },
+    {
+      "id": "bi.garden_gate.w",
+      "kit": "xanadu-garden",
+      "key": "xa_garden_gate",
+      "v": 0,
+      "x": -22.0,
+      "z": 0.0,
+      "ry": -1.5708,
+      "w": 8.0,
+      "d": 4.0,
+      "h": 9.0,
+      "y_mode": "live",
+      "garden": true
+    },
+    {
+      "id": "bi.garden_gate.e",
+      "kit": "xanadu-garden",
+      "key": "xa_garden_gate",
+      "v": 0,
+      "x": 22.0,
+      "z": 0.0,
+      "ry": 1.5708,
+      "w": 8.0,
+      "d": 4.0,
+      "h": 9.0,
+      "y_mode": "live",
+      "garden": true
+    },
+    {
+      "id": "bi.keeper_head",
+      "kit": "xanadu",
+      "key": "xa_mid_a",
+      "v": 0,
+      "x": -54.0,
+      "z": 22.0,
+      "ry": -0.35,
+      "w": 14.0,
+      "d": 14.0,
+      "h": 14.0,
+      "y_mode": "live"
+    },
+    {
+      "id": "bi.keeper.1",
+      "kit": "xanadu-atitlan",
+      "key": "xa_atl_middle~free",
+      "v": 0,
+      "x": -76.0,
+      "z": 34.0,
+      "ry": -0.25,
+      "w": 7.0,
+      "d": 9.5,
+      "h": 16.0,
+      "y_mode": "live"
+    },
+    {
+      "id": "bi.keeper.2",
+      "kit": "xanadu-atitlan",
+      "key": "xa_atl_poor~free",
+      "v": 0,
+      "x": -64.0,
+      "z": -18.0,
+      "ry": 2.8,
+      "w": 5.0,
+      "d": 8.0,
+      "h": 12.0,
+      "y_mode": "live"
+    },
+    {
+      "id": "bi.keeper.3",
+      "kit": "xanadu",
+      "key": "xa_poor_a",
+      "v": 0,
+      "x": 56.0,
+      "z": 18.0,
+      "ry": 0.35,
+      "w": 18.0,
+      "d": 16.0,
+      "h": 8.0,
+      "y_mode": "live"
+    },
+    {
+      "id": "bi.net_loft",
+      "kit": "xanadu",
+      "key": "xa_net_loft",
+      "v": 0,
+      "x": -96.0,
+      "z": 20.0,
+      "ry": 0.3,
+      "w": 18.0,
+      "d": 16.0,
+      "h": 7.0,
+      "y_mode": "live"
+    },
+    {
+      "id": "bi.teahouse",
+      "kit": "xanadu",
+      "key": "xa_teahouse",
+      "v": 0,
+      "x": 52.0,
+      "z": -24.0,
+      "ry": -0.4,
+      "w": 16.0,
+      "d": 16.0,
+      "h": 8.0,
+      "y_mode": "live"
+    },
+    {
+      "id": "bi.shrine",
+      "kit": "xanadu",
+      "key": "xa_wayside_shrine",
+      "v": 0,
+      "x": -34.0,
+      "z": 14.0,
+      "ry": 0.0,
+      "w": 6.0,
+      "d": 6.0,
+      "h": 4.0,
+      "y_mode": "live"
+    }
+  ],
+  "boats": [
+    {
+      "id": "bi.royal_launch",
+      "kit": "xanadu",
+      "key": "xa_launch",
+      "v": 0,
+      "x": -160.0,
+      "z": 2.0,
+      "ry": -1.5707963267948966,
+      "y": 0.08
+    },
+    {
+      "id": "bi.dugout.0",
+      "kit": "xanadu",
+      "key": "xa_dugout",
+      "v": 0,
+      "x": -58.0,
+      "z": -78.0,
+      "ry": 0.2,
+      "y": 0.06
+    },
+    {
+      "id": "bi.dugout.1",
+      "kit": "xanadu",
+      "key": "xa_dugout",
+      "v": 0,
+      "x": -6.0,
+      "z": -82.0,
+      "ry": -0.3,
+      "y": 0.06
+    },
+    {
+      "id": "bi.dugout.2",
+      "kit": "xanadu",
+      "key": "xa_dugout",
+      "v": 0,
+      "x": 46.0,
+      "z": -76.0,
+      "ry": 0.4,
+      "y": 0.06
+    },
+    {
+      "id": "bi.dugout.3",
+      "kit": "xanadu",
+      "key": "xa_dugout",
+      "v": 0,
+      "x": -52.0,
+      "z": 80.0,
+      "ry": 2.8,
+      "y": 0.06
+    },
+    {
+      "id": "bi.dugout.4",
+      "kit": "xanadu",
+      "key": "xa_dugout",
+      "v": 0,
+      "x": 4.0,
+      "z": 82.0,
+      "ry": -2.6,
+      "y": 0.06
+    },
+    {
+      "id": "bi.dugout.5",
+      "kit": "xanadu",
+      "key": "xa_dugout",
+      "v": 0,
+      "x": 108.0,
+      "z": 62.0,
+      "ry": 0.52,
+      "y": 0.06
+    }
+  ],
+  "masonry": [
+    {
+      "x": -145.0,
+      "z": 2.0,
+      "ry": -1.5707963267948966,
+      "w": 24.0,
+      "d": 13.0,
+      "y0": -522.0,
+      "y1": -518.35,
+      "mat": "flagstone"
+    },
+    {
+      "x": -72.0,
+      "z": -102.0,
+      "ry": 1.5708,
+      "w": 2.4,
+      "d": 24.0,
+      "y0": -523.8,
+      "y1": -518.95,
+      "batter": 0.06,
+      "mat": "flagstone"
+    },
+    {
+      "x": -44.0,
+      "z": -102.0,
+      "ry": 1.5708,
+      "w": 2.4,
+      "d": 24.0,
+      "y0": -523.8,
+      "y1": -518.95,
+      "batter": 0.06,
+      "mat": "flagstone"
+    },
+    {
+      "x": -58.0,
+      "z": -102.0,
+      "ry": 1.5707963267948966,
+      "w": 2.4,
+      "d": 4.8,
+      "y0": -519.45,
+      "y1": -518.92,
+      "mat": "raw_beam"
+    },
+    {
+      "x": -84.0,
+      "z": -78.0,
+      "ry": 3.1416,
+      "w": 2.2,
+      "d": 48.0,
+      "y0": -523.8,
+      "y1": -518.95,
+      "batter": 0.06,
+      "mat": "terrace_stone"
+    },
+    {
+      "x": -20.0,
+      "z": -102.0,
+      "ry": 1.5708,
+      "w": 2.4,
+      "d": 24.0,
+      "y0": -523.8,
+      "y1": -518.95,
+      "batter": 0.06,
+      "mat": "flagstone"
+    },
+    {
+      "x": 8.0,
+      "z": -102.0,
+      "ry": 1.5708,
+      "w": 2.4,
+      "d": 24.0,
+      "y0": -523.8,
+      "y1": -518.95,
+      "batter": 0.06,
+      "mat": "flagstone"
+    },
+    {
+      "x": -6.0,
+      "z": -102.0,
+      "ry": 1.5707963267948966,
+      "w": 2.4,
+      "d": 4.8,
+      "y0": -519.45,
+      "y1": -518.92,
+      "mat": "raw_beam"
+    },
+    {
+      "x": -32.0,
+      "z": -78.0,
+      "ry": 3.1416,
+      "w": 2.2,
+      "d": 48.0,
+      "y0": -523.8,
+      "y1": -518.95,
+      "batter": 0.06,
+      "mat": "terrace_stone"
+    },
+    {
+      "x": 32.0,
+      "z": -102.0,
+      "ry": 1.5708,
+      "w": 2.4,
+      "d": 24.0,
+      "y0": -523.8,
+      "y1": -518.95,
+      "batter": 0.06,
+      "mat": "flagstone"
+    },
+    {
+      "x": 60.0,
+      "z": -102.0,
+      "ry": 1.5708,
+      "w": 2.4,
+      "d": 24.0,
+      "y0": -523.8,
+      "y1": -518.95,
+      "batter": 0.06,
+      "mat": "flagstone"
+    },
+    {
+      "x": 46.0,
+      "z": -102.0,
+      "ry": 1.5707963267948966,
+      "w": 2.4,
+      "d": 4.8,
+      "y0": -519.45,
+      "y1": -518.92,
+      "mat": "raw_beam"
+    },
+    {
+      "x": 20.0,
+      "z": -78.0,
+      "ry": 3.1416,
+      "w": 2.2,
+      "d": 48.0,
+      "y0": -523.8,
+      "y1": -518.95,
+      "batter": 0.06,
+      "mat": "terrace_stone"
+    },
+    {
+      "x": 72.0,
+      "z": -78.0,
+      "ry": 3.1416,
+      "w": 2.2,
+      "d": 48.0,
+      "y0": -523.8,
+      "y1": -518.95,
+      "batter": 0.06,
+      "mat": "terrace_stone"
+    },
+    {
+      "x": -66.0,
+      "z": 102.0,
+      "ry": 1.5708,
+      "w": 2.4,
+      "d": 24.0,
+      "y0": -523.8,
+      "y1": -518.95,
+      "batter": 0.06,
+      "mat": "flagstone"
+    },
+    {
+      "x": -38.0,
+      "z": 102.0,
+      "ry": 1.5708,
+      "w": 2.4,
+      "d": 24.0,
+      "y0": -523.8,
+      "y1": -518.95,
+      "batter": 0.06,
+      "mat": "flagstone"
+    },
+    {
+      "x": -52.0,
+      "z": 102.0,
+      "ry": 1.5707963267948966,
+      "w": 2.4,
+      "d": 4.8,
+      "y0": -519.45,
+      "y1": -518.92,
+      "mat": "raw_beam"
+    },
+    {
+      "x": -78.0,
+      "z": 78.0,
+      "ry": 0.0,
+      "w": 2.2,
+      "d": 48.0,
+      "y0": -523.8,
+      "y1": -518.95,
+      "batter": 0.06,
+      "mat": "terrace_stone"
+    },
+    {
+      "x": -14.0,
+      "z": 102.0,
+      "ry": 1.5708,
+      "w": 2.4,
+      "d": 24.0,
+      "y0": -523.8,
+      "y1": -518.95,
+      "batter": 0.06,
+      "mat": "flagstone"
+    },
+    {
+      "x": 14.0,
+      "z": 102.0,
+      "ry": 1.5708,
+      "w": 2.4,
+      "d": 24.0,
+      "y0": -523.8,
+      "y1": -518.95,
+      "batter": 0.06,
+      "mat": "flagstone"
+    },
+    {
+      "x": 0.0,
+      "z": 102.0,
+      "ry": 1.5707963267948966,
+      "w": 2.4,
+      "d": 4.8,
+      "y0": -519.45,
+      "y1": -518.92,
+      "mat": "raw_beam"
+    },
+    {
+      "x": -26.0,
+      "z": 78.0,
+      "ry": 0.0,
+      "w": 2.2,
+      "d": 48.0,
+      "y0": -523.8,
+      "y1": -518.95,
+      "batter": 0.06,
+      "mat": "terrace_stone"
+    },
+    {
+      "x": 38.0,
+      "z": 102.0,
+      "ry": 1.5708,
+      "w": 2.4,
+      "d": 24.0,
+      "y0": -523.8,
+      "y1": -518.95,
+      "batter": 0.06,
+      "mat": "flagstone"
+    },
+    {
+      "x": 66.0,
+      "z": 102.0,
+      "ry": 1.5708,
+      "w": 2.4,
+      "d": 24.0,
+      "y0": -523.8,
+      "y1": -518.95,
+      "batter": 0.06,
+      "mat": "flagstone"
+    },
+    {
+      "x": 52.0,
+      "z": 102.0,
+      "ry": 1.5707963267948966,
+      "w": 2.4,
+      "d": 4.8,
+      "y0": -519.45,
+      "y1": -518.92,
+      "mat": "raw_beam"
+    },
+    {
+      "x": 26.0,
+      "z": 78.0,
+      "ry": 0.0,
+      "w": 2.2,
+      "d": 48.0,
+      "y0": -523.8,
+      "y1": -518.95,
+      "batter": 0.06,
+      "mat": "terrace_stone"
+    },
+    {
+      "x": 78.0,
+      "z": 78.0,
+      "ry": 0.0,
+      "w": 2.2,
+      "d": 48.0,
+      "y0": -523.8,
+      "y1": -518.95,
+      "batter": 0.06,
+      "mat": "terrace_stone"
+    }
+  ],
+  "stairs": [],
+  "ways": [
+    {
+      "cls": "main",
+      "w": 5.0,
+      "pts": [
+        [
+          -136.0,
+          2.0
+        ],
+        [
+          -82.0,
+          2.0
+        ],
+        [
+          -26.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "cls": "main",
+      "w": 5.0,
+      "pts": [
+        [
+          26.0,
+          0.0
+        ],
+        [
+          72.0,
+          -10.0
+        ],
+        [
+          114.0,
+          -22.0
+        ]
+      ]
+    },
+    {
+      "cls": "side",
+      "w": 4.0,
+      "pts": [
+        [
+          26.0,
+          0.0
+        ],
+        [
+          64.0,
+          28.0
+        ],
+        [
+          88.0,
+          48.0
+        ]
+      ]
+    },
+    {
+      "cls": "side",
+      "w": 3.5,
+      "pts": [
+        [
+          0.0,
+          -22.0
+        ],
+        [
+          0.0,
+          -54.0
+        ]
+      ]
+    },
+    {
+      "cls": "side",
+      "w": 3.5,
+      "pts": [
+        [
+          0.0,
+          22.0
+        ],
+        [
+          0.0,
+          54.0
+        ]
+      ]
+    }
+  ],
+  "stations": [],
+  "setpieces": [
+    {
+      "glb": "res://data/props/world/pilgrimage_diplomacy_trailside_kit.glb",
+      "root": "Pilgrim_FestivalBannerPavilion",
+      "name": "RoyalFishpondPavilion",
+      "x": 34.0,
+      "z": -12.0,
+      "ry": 0.4,
+      "box": [
+        3.4,
+        3.6,
+        3.4
+      ]
+    }
+  ],
+  "lamps": [
+    [
+      -26.0,
+      -4.0
+    ],
+    [
+      -26.0,
+      4.0
+    ],
+    [
+      26.0,
+      -4.0
+    ],
+    [
+      26.0,
+      4.0
+    ],
+    [
+      -136.0,
+      2.0
+    ],
+    [
+      112.0,
+      -20.0
+    ]
+  ],
+  "beacon_lights": [
+    {
+      "name": "ThresholdLightBeacon",
+      "x": 118.0,
+      "y_off": 8.0,
+      "z": -24.0,
+      "color": [
+        1.0,
+        0.84,
+        0.45
+      ],
+      "energy": 2.2,
+      "range": 38.0
+    }
+  ]
+}

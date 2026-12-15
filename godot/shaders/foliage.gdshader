@@ -33,6 +33,8 @@ uniform float back_light = 0.30;
 uniform bool srgb_vcol = false;          // true when GLTFDocument converted glTF COLOR_0 from linear to sRGB
 uniform bool coupled_tree = false;       // true on 5-stage/understory trees: locks carrier sway 1:1 with bark.gdshader!
 uniform float root_anchor = 0.0;         // >0 on exported crowns over static bark: anchors stem center, flexes outer tips
+uniform bool uv2_sway_weight = false;    // true on wood-anchored merged crowns: scales sway by UV2.x (0 at branch, 1 at leaf tip)
+uniform float edge_fade_k = 0.0;         // >0 only on flat intersecting cards to soften < 6 deg razor edges (0 on 3D fronds/palms!)
 uniform vec2 dist_fade = vec2(0.0);      // (fade_start, fade_end) smooth staggered distance taper (0 = off)
 uniform bool thin_turf = false;          // true on fine blade cards (gturf) so far mipmaps never bloat > close-up blades
 uniform vec4 sn_k = vec4(0.0);          // o.season: (drop, k, stagger, 0); 0: no season (lib/season.gdshaderinc)
@@ -122,7 +124,10 @@ void vertex() {
 		wp += sc * (wg_tree * carrier + flutter) * sway_a;
 	} else {
 		float wg = sway_c + dot(sway_w, VERTEX);
-		if (root_anchor > 0.0) {
+		if (uv2_sway_weight) {
+			// Anchor leaf bases directly onto static/bark boughs (UV2.x ~ 0.06) while allowing outer leaf tips to flutter
+			wg *= clamp(UV2.x, 0.0, 1.0);
+		} else if (root_anchor > 0.0) {
 			// Anchor leaf-clump center to branch tip while allowing outer card tips to flutter gently in wind!
 			float rad_tip = smoothstep(0.08, 0.52, length(VERTEX));
 			wg *= mix(1.0, rad_tip * 0.24, clamp(root_anchor, 0.0, 1.0));
@@ -207,10 +212,11 @@ void fragment() {
 			}
 		}
 		float card_alpha = tx.a;
-		if ((crown_b.w > 0.0 || (use_an && dream_k > 0.0)) && has_tex) {
-			// Dissolve near-edge-on planar crown cards so flat intersecting quads never draw razor-straight line slashes
+		float ef_k = max(edge_fade_k, (use_an && dream_k > 0.0) ? 0.5 : 0.0);
+		if (ef_k > 0.0 && has_tex) {
+			// Only soften extreme < 5.5 deg razor-thin edge-on planes within 55 m (never 14..44% which dissolved palm fronds & lower bough pads!)
 			float edge_dot = abs(dot(gn_raw, V_dir));
-			card_alpha *= mix(1.0, smoothstep(0.14, 0.44, edge_dot), 1.0 - smoothstep(38.0, 115.0, v_depth));
+			card_alpha *= mix(1.0, smoothstep(0.015, 0.095, edge_dot), ef_k * (1.0 - smoothstep(26.0, 62.0, v_depth)));
 		}
 		vec3 col_raw = max(COLOR.rgb, vec3(0.0));
 		vec3 vcol = srgb_vcol ? k_s2l(col_raw) : col_raw;
@@ -248,27 +254,27 @@ void fragment() {
 		if (dream_k > 0.0) {
 			float fr_d = pow(clamp(1.0 - abs(dot(N_world, V_dir)), 0.0, 1.0), 2.1);
 			float sun_fw = smoothstep(-0.25, 0.85, dot(-V_dir, sdir_w));
-			float day_d = clamp(sdir_w.y * 2.8 + 0.15, 0.0, 1.0);
+			float day_d = clamp(sdir_w.y * 2.4, 0.0, 1.0);
 			vec3 rim_tint = mix(vec3(0.24, 0.35, 0.50), vec3(0.96, 0.72, 0.44), sun_fw);
-			lin_leaf += rim_tint * (fr_d * 0.085 * day_d * dream_k * (petal_irid.w > 0.0 ? 1.45 : 1.0));
-			float air_t = smoothstep(68.0, 1150.0, v_depth) * dream_k;
+			lin_leaf += rim_tint * (fr_d * 0.052 * day_d * dream_k * (petal_irid.w > 0.0 ? 1.35 : 1.0));
+			float air_t = smoothstep(95.0, 1250.0, v_depth) * dream_k * day_d;
 			if (air_t > 0.001) {
-				vec3 haze_col = mix(vec3(0.20, 0.30, 0.44), vec3(0.45, 0.38, 0.30), sun_fw * 0.68) * mix(0.22, 1.0, day_d);
-				lin_leaf = mix(lin_leaf, haze_col, air_t * 0.35);
+				vec3 haze_col = mix(vec3(0.18, 0.27, 0.40), vec3(0.40, 0.34, 0.27), sun_fw * 0.65) * day_d;
+				lin_leaf = mix(lin_leaf, haze_col, air_t * 0.15);
 			}
 		}
 		ALBEDO = k_albedo(lin_leaf);
 		EMISSION = fire_skip < 0.5 ? fire_leaf_glow(v_wp) : vec3(0.0);
 		vec3 vn_safe = fol_safe_n((VIEW_MATRIX * vec4(N_world, 0.0)).xyz, vec3(0.0, 0.0, 1.0));
 		NORMAL = fol_safe_n(fol_vein_normal(vn_safe, fract(tuv), v_depth), vn_safe);
-		ROUGHNESS = mix(0.52, 0.72, dry_k);
-		SPECULAR = mix(0.22, 0.14, dry_k);
+		ROUGHNESS = mix(0.76, 0.88, dry_k);
+		SPECULAR = mix(0.14, 0.08, dry_k);
 		if (petal_irid.w > 0.0) {
-			ROUGHNESS = 0.40;
-			SPECULAR = 0.30;
+			ROUGHNESS = 0.62;
+			SPECULAR = 0.16;
 		} else if (crown_b.w > 0.0) {
-			ROUGHNESS = mix(mix(0.62, 0.43, smoothstep(0.08, 0.48, tx_lum)), 0.72, dry_k);
-			SPECULAR = mix(0.26, 0.14, dry_k);
+			ROUGHNESS = mix(mix(0.80, 0.68, smoothstep(0.08, 0.48, tx_lum)), 0.88, dry_k);
+			SPECULAR = mix(0.15, 0.09, dry_k);
 		}
 		AO = fol_crown_ao(v_sn_p);
 		AO_LIGHT_AFFECT = 0.48;

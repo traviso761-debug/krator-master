@@ -531,6 +531,10 @@ const BASE_CONTAINER_SPECS: Dictionary = {
 		"label": "Salvage-Hooped Melinbru Cask & Obsidian Pack", "cat_proto": "", "trade_glb": "kraghoul_melinbru_and_obsidian_cask", "culture": "kraghoul",
 		"size": Vector3(0.50, 0.39, 0.40), "cap_m3": 0.036, "cap_kg": 32.0, "tare_kg": 6.0,
 	},
+	"shipyard_hull_rib_keel_bundle": {
+		"label": "Shipyard Bent-Oak & Cedar Hull-Rib & Keel Timber Bundle", "cat_proto": "", "trade_glb": "shipyard_hull_rib_keel_bundle", "culture": "islanders",
+		"size": Vector3(1.18, 0.42, 0.56), "cap_m3": 0.160, "cap_kg": 115.0, "tare_kg": 9.5,
+	},
 }
 
 static var _char_prop_specs_loaded: bool = false
@@ -702,6 +706,131 @@ const CANONICAL_TRADE_GOOD_MAP: Dictionary = {
 	# arrow sheaves (xw_arrow_sheaf, weapons) are twins: drawn by their own id with instantiate_cargo
 	"tools": {"prop": "plunder_iron_tools_bundle", "fallback": "guild_tool_chest", "kg_m3": 2500},
 	"powder": {"prop": "xw_powder_keg", "fallback": "corned_gunpowder_hazard_keg", "kg_m3": 950},
+}
+
+# Regional biological (animal, botanical & fungal) specialty goods & workshop intermediates (`FAUNA-CENSUS.md` / `botany_census.json`).
+# Kept distinct from `CANONICAL_TRADE_GOOD_MAP` (which mirrors the 118+5 `openworld/trade-gemini.json` macro table checked by
+# `trade_goods_map_test.gd`), and consulted as tier-2 fallback by `good_prop_id`, `good_has_own_prop`, `good_density`, `good_unit_kg`,
+# and `good_moves` so every regional animal & plant product spawns real measured physical cargo via `instantiate_good`/`instantiate_cargo`.
+const REGIONAL_BIOLOGICAL_GOOD_MAP: Dictionary = {
+	# --- Animal-derived regional raw & craft goods ---
+	"chitin": {"prop": "chitin_scute_bale", "kg_m3": 620},
+	"plumes": {"prop": "ostrich_plume_case_bale", "kg_m3": 180},
+	"feathers": {"prop": "ostrich_plume_case_bale", "kg_m3": 180},
+	"honey": {"prop": "combtree_honey_wax_firkin", "kg_m3": 1320},
+	"stone-honey": {"prop": "stone_honey_jar_crate", "kg_m3": 1380},
+	"tower-honey": {"prop": "stone_honey_jar_crate", "kg_m3": 1380},
+	"combtree-honey": {"prop": "combtree_honey_wax_firkin", "kg_m3": 1320},
+	"beeswax": {"prop": "combtree_honey_wax_firkin", "kg_m3": 960},
+	"wax": {"prop": "machine_wax_ingot_crate", "kg_m3": 920},
+	"hearth-wax": {"prop": "machine_wax_ingot_crate", "kg_m3": 920},
+	"tallow": {"prop": "combtree_honey_wax_firkin", "kg_m3": 910},
+	"sea-byssus": {"prop": "golden_sea_byssus_skein_bale", "kg_m3": 360},
+	"grub-wine": {"prop": "grub_wine_carboy_crate", "kg_m3": 990},
+	"shell-money": {"prop": "kautoa_shell_money_pearl_chest", "kg_m3": 1400},
+	"nacre": {"prop": "pearl_nacre_ambergris_strongbox", "kg_m3": 1500},
+	"ambergris": {"prop": "pearl_nacre_ambergris_strongbox", "kg_m3": 920},
+	"opal-pearl": {"prop": "pearl_nacre_ambergris_strongbox", "kg_m3": 1550},
+	"opal-wool": {"prop": "tiguantin_cushion_wool_bale", "kg_m3": 260},
+	"hides": {"prop": "container_corded_bale", "kg_m3": 480},
+	"leather": {"prop": "tailored_garment_wardrobe_trunk", "kg_m3": 520},
+	"vellum": {"prop": "palm_paper_ream", "kg_m3": 680},
+	"pelts": {"prop": "highland_wool_fleece_bale", "kg_m3": 320},
+	"furs": {"prop": "qiviut_fleece_bale", "kg_m3": 280},
+	"hair": {"prop": "highland_wool_fleece_bale", "kg_m3": 290},
+	"bone": {"prop": "kimr_mammoth_ivory_horn_cradle", "kg_m3": 880},
+	"horn": {"prop": "kimr_mammoth_ivory_horn_cradle", "kg_m3": 920},
+	"meat": {"prop": "container_larder_chest", "kg_m3": 720},
+	"fish": {"prop": "container_banded_barrel", "kg_m3": 820},
+	"salted-fish": {"prop": "container_banded_barrel", "kg_m3": 880},
+	"roe": {"prop": "container_larder_chest", "kg_m3": 950},
+	"whale-oil": {"prop": "cookingoil_jar_crate", "kg_m3": 920},
+	"guano": {"prop": "mirabilis_hv_insulator_saltpeter_crate", "kg_m3": 980},
+	"cochineal": {"prop": "bay_murex_royal_dye_amphora", "kg_m3": 620},
+	"crimson": {"prop": "bay_murex_royal_dye_amphora", "kg_m3": 620},
+	"murex-purple": {"prop": "blitrit_purple_dye_vat_cask", "kg_m3": 640},
+	# --- Plant- & fungal-derived regional raw, crop & craft goods ---
+	"saltrice": {"prop": "saltrice_reed_sack", "kg_m3": 780},
+	"mulberry-paper": {"prop": "eternian_mulberry_paper_ream_bale", "kg_m3": 720},
+	"bark-paper": {"prop": "palm_paper_ream", "kg_m3": 680},
+	"tapa-cloth": {"prop": "islander_hinggi_tapa_cloth_bale", "kg_m3": 440},
+	"canyon-poison": {"prop": "canyon_poison_and_plum_gourds", "kg_m3": 740},
+	"rock-bottle": {"prop": "canyon_poison_and_plum_gourds", "kg_m3": 740},
+	"ember-plum": {"prop": "canyon_poison_and_plum_gourds", "kg_m3": 680},
+	"alecap": {"prop": "zeijani_alecap_fungal_crock_rack", "kg_m3": 500, "unit_kg": 2.0},
+	"alecap-mushroom": {"prop": "drum_mushroom_vault_crate", "kg_m3": 480},
+	"birch-tar": {"prop": "birch_tar_cask", "kg_m3": 960},
+	"charcoal": {"prop": "charcoal_bundle", "kg_m3": 240},
+	"fuelwood": {"prop": "container_fuel_rick", "kg_m3": 420},
+	"flour": {"prop": "flour_sack", "kg_m3": 590},
+	"grain": {"prop": "rice_sack", "kg_m3": 760},
+	"frostoat": {"prop": "frostoat_sheaf", "kg_m3": 550},
+	"ivanchai": {"prop": "ivanchai_brick_bundle", "kg_m3": 520},
+	"snowpotato": {"prop": "snowpotato_basket", "kg_m3": 680},
+	"sweetroot": {"prop": "snowpotato_basket", "kg_m3": 660},
+	"goldroot": {"prop": "goldroot_bundle", "kg_m3": 640},
+	"arrack": {"prop": "spiced_arrack_keg", "kg_m3": 940},
+	"spirits": {"prop": "spiced_arrack_keg", "kg_m3": 940},
+	"pigment": {"prop": "mineral_pigment_tus_pack", "kg_m3": 880},
+	"titanium-white": {"prop": "mineral_pigment_tus_pack", "kg_m3": 940},
+	"anatase-white": {"prop": "mineral_pigment_tus_pack", "kg_m3": 940},
+	"anatase-disinfectant": {"prop": "mineral_pigment_tus_pack", "kg_m3": 860},
+	"smudge-myrtle": {"prop": "korona_reagent_herb_bale", "kg_m3": 480},
+	"scinropos": {"prop": "spinner_cord_cable_reel", "kg_m3": 520},
+	"lung-rope": {"prop": "spinner_cord_cable_reel", "kg_m3": 520},
+	"lung-salt": {"prop": "goldroot_bundle", "kg_m3": 780},
+	"comb-cake": {"prop": "zeijani_alecap_fungal_crock_rack", "kg_m3": 540},
+	"numbthorn-venom": {"prop": "canyon_poison_and_plum_gourds", "kg_m3": 760},
+	"sundew-mucilage": {"prop": "theodiga_reagent_case", "kg_m3": 820},
+	"pitcher-chitin": {"prop": "chitin_scute_bale", "kg_m3": 580},
+	"gallows-cord": {"prop": "spinner_cord_cable_reel", "kg_m3": 520},
+	"opal-veneer": {"prop": "knockdown_lacquered_joinery_crate", "kg_m3": 580},
+	"kelp-potash": {"prop": "farside_kelp_potash_coral_lime_barrel", "kg_m3": 1000},
+	"coral-lime": {"prop": "farside_kelp_potash_coral_lime_barrel", "kg_m3": 1080},
+	"nickel-bio-ash": {"prop": "pycnandra_nickel_bioash_cask", "kg_m3": 4500},
+	"pycnandra-sap": {"prop": "pycnandra_nickel_bioash_cask", "kg_m3": 4500},
+	"spicule-cullet": {"prop": "washed_silica_cullet_sack", "kg_m3": 1520},
+	"silica-sand": {"prop": "washed_silica_cullet_sack", "kg_m3": 1520},
+	"bitumen-pitch": {"prop": "bitumen_pitch_keg", "kg_m3": 1100},
+	"pitch-tar": {"prop": "bitumen_pitch_keg", "kg_m3": 1100},
+	"frost-coral": {"prop": "frost_coral_brine_carboy", "kg_m3": 1120},
+	"ria-amber": {"prop": "north_rim_amber_strongbox", "kg_m3": 1080},
+	"machine-wax": {"prop": "machine_wax_ingot_crate", "kg_m3": 920},
+	"bloodwood": {"prop": "bay_murex_royal_dye_amphora", "kg_m3": 680},
+	"dragons-blood": {"prop": "date_dragonblood_fardel", "kg_m3": 700},
+	"saffron": {"prop": "saffron_lichen_dye_bale", "kg_m3": 220},
+	"orchil": {"prop": "saffron_lichen_dye_bale", "kg_m3": 320},
+	"madder": {"prop": "saffron_lichen_dye_bale", "kg_m3": 380},
+	"woad": {"prop": "blitrit_purple_dye_vat_cask", "kg_m3": 600},
+	"indigo": {"prop": "blitrit_purple_dye_vat_cask", "kg_m3": 600},
+	"tanbark": {"prop": "korona_reagent_herb_bale", "kg_m3": 460},
+	"frankincense": {"prop": "frankincense_resin_sack", "kg_m3": 500},
+	"myrrh": {"prop": "frankincense_resin_sack", "kg_m3": 520},
+	"camphor": {"prop": "theodiga_reagent_case", "kg_m3": 780},
+	"ranj": {"prop": "throne_wild_ranj_resin_fardel", "kg_m3": 450},
+	"maar-yam": {"prop": "snowpotato_basket", "kg_m3": 700},
+	"fumewort": {"prop": "korona_reagent_herb_bale", "kg_m3": 380},
+	"lotus-silk": {"prop": "spider_silk_hawser_reel", "kg_m3": 340},
+	"sky-poppy": {"prop": "xanadu_skypoppy_opium_chest", "kg_m3": 980},
+	"tamarisk-manna": {"prop": "cane_sugarloaf_manna_crate", "kg_m3": 800},
+	"dates": {"prop": "date_dragonblood_fardel", "kg_m3": 720},
+	"agave": {"prop": "dasri_desert_mezcal_rack", "kg_m3": 920},
+	"fodder": {"prop": "frostoat_sheaf", "kg_m3": 320},
+	"thatch": {"prop": "frostoat_sheaf", "kg_m3": 280},
+	# --- Cultural specialty casks/coffers already built on disk ---
+	"ampala-tablets": {"prop": "ampala_tablet_coffer", "kg_m3": 1400},
+	"bell-bronze": {"prop": "valgevask_bell_ingot_chest", "kg_m3": 4800},
+	"charcoal-iron": {"prop": "valapo_charcoal_iron_bloom_cradle", "kg_m3": 4200},
+	"salvage-alloy": {"prop": "hookfleet_salvage_alloy_bundle", "kg_m3": 3800},
+	"smuggled-biogel": {"prop": "smuggler_false_bottom_amphora_crate", "kg_m3": 1000},
+	# --- Global Deeps underwater biological & chemolithotrophic specialty goods ---
+	"smoker-sulphide-ore": {"prop": "sulfur_block_stack", "kg_m3": 3200},
+	"hullgarden-chelate": {"prop": "hookfleet_salvage_alloy_bundle", "kg_m3": 3800},
+	"airbell-silk": {"prop": "spider_silk_hawser_reel", "kg_m3": 360},
+	"baikal-genestock": {"prop": "dalab_genecraft_coldchain_chest", "kg_m3": 420},
+	"cathode-copper": {"prop": "copper_ingot_oxhide_stack", "kg_m3": 5000},
+	"brucite-soap": {"prop": "pearl_nacre_ambergris_strongbox", "kg_m3": 1180},
+	"cryo-antifreeze": {"prop": "frost_coral_brine_carboy", "kg_m3": 1080},
 }
 
 var vehicles_loader: RefCounted = null
@@ -985,10 +1114,18 @@ func instantiate_item_prop(id: String, scale_f: float = 1.0, culture: String = "
 	return root
 
 
+static func _good_entry(good: String) -> Dictionary:
+	if CANONICAL_TRADE_GOOD_MAP.has(good):
+		return CANONICAL_TRADE_GOOD_MAP[good] as Dictionary
+	if REGIONAL_BIOLOGICAL_GOOD_MAP.has(good):
+		return REGIONAL_BIOLOGICAL_GOOD_MAP[good] as Dictionary
+	return {}
+
+
 ## the cargo prop a trade good is drawn as: its own when it is built, else its fallback container ("" for an id that is
 ## not a trade good). A good's own prop that is not on disk yet falls back, so a caller never draws the grey placeholder
 static func good_prop_id(good: String) -> String:
-	var e: Dictionary = CANONICAL_TRADE_GOOD_MAP.get(good, {}) as Dictionary
+	var e := _good_entry(good)
 	if e.is_empty():
 		return ""
 	var own := str(e["prop"])
@@ -1005,7 +1142,7 @@ static func has_trade_glb(prop: String) -> bool:
 
 ## true when the good's own prop is built (not drawn by its fallback container)
 static func good_has_own_prop(good: String) -> bool:
-	var e: Dictionary = CANONICAL_TRADE_GOOD_MAP.get(good, {}) as Dictionary
+	var e := _good_entry(good)
 	return not e.is_empty() and good_prop_id(good) == str(e["prop"])
 
 
@@ -1095,7 +1232,7 @@ static func prop_good(prop: String) -> String:
 ## the good's packed density (kg/m3): the goods map's, else its item spec's, else (a cargo prop drawn by its own id) its
 ## good's; 0 when nothing says (an error to fix)
 func good_density(id: String) -> float:
-	var e: Dictionary = CANONICAL_TRADE_GOOD_MAP.get(id, {}) as Dictionary
+	var e := _good_entry(id)
 	if e.has("kg_m3"):
 		return float(e["kg_m3"])
 	var s: Dictionary = item_specs.get(id, {}) as Dictionary
@@ -1107,7 +1244,7 @@ func good_density(id: String) -> float:
 
 ## the mass of one of the good's units, for a good counted in units (a book, a bale of spice); 0 for a good sold by weight
 func good_unit_kg(id: String) -> float:
-	var e: Dictionary = CANONICAL_TRADE_GOOD_MAP.get(id, {}) as Dictionary
+	var e := _good_entry(id)
 	if e.has("unit_kg"):
 		return float(e["unit_kg"])
 	if e.is_empty() and not item_specs.has(id):
@@ -1118,7 +1255,7 @@ func good_unit_kg(id: String) -> float:
 
 ## a good that is not cargo: it walks (mounts) or floats (hulls); it is led or launched, never packed
 static func good_moves(id: String) -> String:
-	return str((CANONICAL_TRADE_GOOD_MAP.get(id, {}) as Dictionary).get("moves", ""))
+	return str(_good_entry(id).get("moves", ""))
 
 
 ## what one unit of the good's prop holds, kg: {unit_kg (a whole unit), piece_kg (Array, a stack's slots in fill order)};

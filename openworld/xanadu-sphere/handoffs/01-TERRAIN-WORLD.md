@@ -82,6 +82,19 @@ town table, `tests/xanadu_open_test.gd` and its perf probe.
   walked again on the carved ground (its bed under the lowest ground upstream and 1 m under its banks), an outlet that
   doubles back along its river joins it, a cascade's banks rise at 1.5 times its fall, and the gullies are not cut again
   under a channel. The bake cuts its channels once more after its last pass.
+- **The Great Cataract at the Oidong scarp** (the owner, 2026-12-09: "we may have lost the steep waterfall+cascade", then
+  "let's see how 260m looks"): the drawn bake left the table's edge a smooth slope at Keb Riwā (xd.river.17), so
+  `godot/xanadu/xa_oidong_sites.gd` reshapes it at load, before the rivers' beds: the lip where the river's ground first falls
+  250 m in 600 m (scene 18445, 8075 at -97 m: the table's real edge, 590 m above the model's lip on the drawn slope); the
+  scarp (`xa_region_ground add_scarp`: the ground under the lip's height that the plain reaches drops 260 m, the slope below
+  eased to the plain, fading 1.0-1.7 km out); the cauldron (`add_step` with near-sheer walls, `flank_k` and `rough`); the
+  face laid as flow-banded basalt in front of the heightfield's cliff (a 260 m drop over one cell shades in streaks); the
+  pool a laguna at -357 m; the water `oidong/ov_cataract.gd`'s. Open: the face reads as a dam wall up close (its relief and
+  beds are faint), its ends stop short, the pool reads as a slab, the curtain is mostly mist; **Strongbow** (`sfgtxw10kr`,
+  scene 18389, 7440 on a spur 575 m south of the axis) is not drawn yet: its records disagree on its height (SITES.json a
+  3,100 m lift, `godot/strongbow.gd` a 640 m face) and it belongs in this cliff. An outlet's line from its lake to a river's
+  source no longer crosses ground over the lake (`_outlet_clear`): the scarp set Jeḍ Ḍrāi's source level with the pool 440 m
+  off, and its bed cut a 350 m trench whose banks lowered Strongbow's point 35 m.
 - **The trails arrive at Theodiga's Gate Square** (the owner, 2026-12-09): `bake_corridor.theodiga_arrival` reads the square
   from `godot/data/theodiga/town-laid.json` by landmark id (`th.town.square`, the outer kora's nearest point; the Silt Road's
   head the fallback, never the Salvage Road's) and sets it down through the dam's frame, its constants read from

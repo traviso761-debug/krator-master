@@ -97,7 +97,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -154,10 +154,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/sedesert/dist/sedesert.html": "cfbf978959dc65c6b63483005760a27195a273b080eabc78f694936d342bcf38"
+    "biomes/sedesert/dist/sedesert.html": "db067184f718fb2618dff8a8c95829d29b97a32499f5667056d0dda4a1f09b24"
    },
    "outputs_raw": {
-    "biomes/sedesert/dist/sedesert.html": "cfbf978959dc65c6b63483005760a27195a273b080eabc78f694936d342bcf38"
+    "biomes/sedesert/dist/sedesert.html": "db067184f718fb2618dff8a8c95829d29b97a32499f5667056d0dda4a1f09b24"
    }
   },
   "build.py --station bowl": {
@@ -265,7 +265,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -324,10 +324,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/sedesert/dist/sedesert-bowl.html": "862b5893dbd7c8eb397d0e82bf084dd6dc2a28ec599ca2903f6e29276613231f"
+    "biomes/sedesert/dist/sedesert-bowl.html": "171fa7506bccf7b221558275c04f650dfd7494c32a05e31068c168d7446c3329"
    },
    "outputs_raw": {
-    "biomes/sedesert/dist/sedesert-bowl.html": "862b5893dbd7c8eb397d0e82bf084dd6dc2a28ec599ca2903f6e29276613231f"
+    "biomes/sedesert/dist/sedesert-bowl.html": "171fa7506bccf7b221558275c04f650dfd7494c32a05e31068c168d7446c3329"
    }
   },
   "build.py --station mantis": {
@@ -439,7 +439,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -499,10 +499,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/sedesert/dist/sedesert-mantis.html": "173693aee28da6e920da3870def96ae4c942c933b12de8ab537ad8254eea0a90"
+    "biomes/sedesert/dist/sedesert-mantis.html": "5cc17e9829bedc35ca83fd9ae8756a018af19cef1d1d2430fde4db7c645b6326"
    },
    "outputs_raw": {
-    "biomes/sedesert/dist/sedesert-mantis.html": "173693aee28da6e920da3870def96ae4c942c933b12de8ab537ad8254eea0a90"
+    "biomes/sedesert/dist/sedesert-mantis.html": "5cc17e9829bedc35ca83fd9ae8756a018af19cef1d1d2430fde4db7c645b6326"
    }
   },
   "build.py --station steppe": {
@@ -609,7 +609,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -670,10 +670,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/sedesert/dist/sedesert-steppe.html": "e5cf77b9dca79311a807b937b64c2c00fbe9f758f7aa91900694378237ab2850"
+    "biomes/sedesert/dist/sedesert-steppe.html": "9ac4e2005517483daaa621d97528e99a97108ac2433a4d255c7a5e395f4dd49f"
    },
    "outputs_raw": {
-    "biomes/sedesert/dist/sedesert-steppe.html": "e5cf77b9dca79311a807b937b64c2c00fbe9f758f7aa91900694378237ab2850"
+    "biomes/sedesert/dist/sedesert-steppe.html": "9ac4e2005517483daaa621d97528e99a97108ac2433a4d255c7a5e395f4dd49f"
    }
   }
  }

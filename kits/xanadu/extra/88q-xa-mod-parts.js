@@ -31,7 +31,7 @@ function xmodCut(c,x,w,y0,y1){const F=vnFaceOf(x,c.y+.5,c.zb,c.ry);if(!F)return 
 const xmodAt=(c,u,o,z0)=>loc(c.x,z0==null?c.z:z0,u,o,c.ry);
 /* a flight of steps up the plinth in front of a ground door, from the plinth's edge (0.2 m proud of the wall) */
 function xmodFlight(c,w,out){if(c.s!==0||c.P<.12)return;const n=Math.max(1,Math.round(c.P/.17));const p=xmodAt(c,0,.2+(out||0)+n*.34,c.zb);
- xnFlight(p[0],0,p[1],c.ry,w,c.P,'vStone',c.col.stone);}
+ xnFlight(p[0],c.y-c.P,p[1],c.ry,w,c.P,'vStone',c.col.stone);}
 
 /* ---------------------------------------------------------------- windows (a bay of a storey) */
 XMOD_DRAW.win=c=>{const w=Math.min(1.15,c.bw-1.0),h=c.s?1.25:1.35;xmodReg(c,w/2,c.y+c.sill+h);
@@ -51,6 +51,11 @@ XMOD_DRAW.niche=c=>{const w=.9,h=1.6,y=c.y+c.sill-.2;xmodReg(c,w/2,y+h);const p=
  xnArch('xArchW',p[0],y,p[1],c.ry,w+.3,h,.16,c.col.stone,{open:true});const q=xmodAt(c,0,.03);vB('xPaint',q[0],y,q[1],w-.2,h-.45,.04,c.ry,c.col.trim2);};
 XMOD_DRAW.blank=()=>{};
 XMOD_DRAW.covered=()=>{};
+XMOD_DRAW.cellar=c=>{const w=Math.min(.95,c.bw-1.0),h=.46,y=c.y+Math.max(.38,c.h-.68);xmodReg(c,w/2+.15,y+h+.2);
+ const d=xmodAt(c,0,.01);vB('vDarkB',d[0],y,d[1],w,h,.06,c.ry,c.col.dark);
+ for(const s of[-1,1]){const q=xmodAt(c,s*(w/2+.07),.07);vB('vStone',q[0],y-.06,q[1],.14,h+.12,.14,c.ry,c.col.stone);}
+ const t=xmodAt(c,0,.08);vB('vStone',t[0],y+h,t[1],w+.32,.12,.18,c.ry,c.col.stone);vB('vStone',t[0],y-.1,t[1],w+.32,.1,.18,c.ry,c.col.stone);
+ const nb=Math.max(3,Math.round(w/.18));for(let i=1;i<nb;i++){const b=xmodAt(c,-w/2+w*i/nb,.05);vPst('vIron',b[0],y,b[1],.016,h,c.col.dark);}};
 
 /* ---------------------------------------------------------------- bays: the jharokha, the cumba, the rabsel, the balcony door */
 XMOD_DRAW.jharokha=c=>{const w=Math.min(2.4,c.bw-.6),h=Math.min(2.0,c.h-.75);xmodReg(c,w/2+.5,c.y+c.h+.5);
@@ -110,7 +115,7 @@ XMOD_DRAW.iwan=c=>{const w=Math.min(c.bw-.2,3.4);xmodReg(c,w/2,c.y+4.5);
  xnIwan(c.x,c.y,c.zb,c.ry,w,4.3,.5,c.col.wall,{mosaic:true,guldasta:false});xmodFlight(c,w-.4,.5);};
 /* the portico stands on its own platform out to its columns, the plinth's height, the flight in front of it */
 XMOD_DRAW.portico=c=>{const w=Math.min(c.bw+.6,4.4),d=1.9,h=Math.min(c.h-.1,3.2),wv=xmodWoodV();xmodReg(c,w/2+.4,c.y+h+.5);
- if(c.P>.05){const b=xmodAt(c,0,(d+.2)/2,c.zb);vB('vStone',b[0],0,b[1],w+.6,c.P,d+.2,c.ry,c.col.stone);}
+ if(c.P>.05){const b=xmodAt(c,0,(d+.2)/2,c.zb);vB('vStone',b[0],c.y-c.P,b[1],w+.6,c.P,d+.2,c.ry,c.col.stone);}
  xnPortico(c.x,c.y,c.zb,c.ry,w,d,h,c.col.wall,{band:c.H.style.band!=='none'});
  vnDoor(c.x,c.y,c.zb,c.ry,1.2,2.2,wv,c.col.tim,xmodLeaf(c),false);xmodFlight(c,2.0,d);};
 /* the shop front: flush timber-framed door with vertical-grain posts & mullion, glazed shop counter window (no dark gap), and aligned entry steps */
@@ -127,10 +132,10 @@ XMOD_DRAW.shop=c=>{const w=Math.min(c.bw-.45,2.65),h=2.35,wv=xmodWoodV();xmodReg
  /* glazed shop window above counter (zero empty/dark void next to door) */
  const wp=xmodAt(c,cu,.02,z0);vnWin(wp[0],c.y+.92,wp[1],c.ry,Math.max(.55,cw-.14),h-.98,'glass',wv,c.col.tim,false);
  const sh=xmodAt(c,0,.5,z0);kput('vWood',[sh[0],c.y+h+.2,sh[1]],vQ(c.ry,-1.05,0),[w,.05,1.0],c.col.trim2);
- if(c.s===0&&c.P>=.12){const n=Math.max(1,Math.round(c.P/.17)),fp=xmodAt(c,du,.2+n*.34,z0);xnFlight(fp[0],0,fp[1],c.ry,dw+.45,c.P,'vStone',c.col.stone);}};
+ if(c.s===0&&c.P>=.12){const n=Math.max(1,Math.round(c.P/.17)),fp=xmodAt(c,du,.2+n*.34,z0);xnFlight(fp[0],c.y-c.P,fp[1],c.ry,dw+.45,c.P,'vStone',c.col.stone);}};
 
 /* ---------------------------------------------------------------- awnings (over a ground bay's opening) */
-function xmodAwnPoles(c,w,d,y){for(const s of[-1,1]){const q=xmodAt(c,s*(w/2-.08),d-.06,c.zb);vPst('vPost',q[0],0,q[1],.045,y,c.col.tim);}}
+function xmodAwnPoles(c,w,d,y){const g=c.y-c.P;for(const s of[-1,1]){const q=xmodAt(c,s*(w/2-.08),d-.06,c.zb);vPst('vPost',q[0],g,q[1],.045,y-g,c.col.tim);}}
 XMOD_DRAW.cloth=c=>{const w=Math.min(c.bw-.3,3.0),d=1.3,y=c.y+2.62;xmodReg(c,w/2,y+.3);const m=xmodAt(c,0,d/2,c.zb);
  kput('vClothB',[m[0],y-.14,m[1]],vQ(c.ry,.22,0),[w,.05,d+.05],c.col.cloth);xmodAwnPoles(c,w,d,y-.3);};
 XMOD_DRAW.mat=c=>{const w=Math.min(c.bw-.3,2.8),d=1.2,y=c.y+2.45;xmodReg(c,w/2,y+.3);const m=xmodAt(c,0,d/2,c.zb);
@@ -143,7 +148,7 @@ XMOD_DRAW.hood=c=>{const w=Math.min(c.bw-.4,2.6),d=.85,y=c.y+2.7;xmodReg(c,w/2,y
 /* a ghat house's boat store: a wide plank door under a beam, a mooring post before it */
 XMOD_DRAW.boat=c=>{const wv=xmodWoodV();xmodReg(c,1.2,c.y+2.7);vnDoor(c.x,c.y,c.zb,c.ry,2.0,2.25,wv,c.col.tim,c.col.tim,false);
  const l=xmodAt(c,0,.12,c.zb);vB('vWood',l[0],c.y+2.3,l[1],2.6,.22,.26,c.ry,c.col.tim);
- const m=xmodAt(c,.9,.9,c.zb);vPst('vPost',m[0],0,m[1],.12,1.0,c.col.tim);};
+ const m=xmodAt(c,.9,.9,c.zb);vPst('vPost',m[0],c.y-c.P,m[1],.12,1.0,c.col.tim);};
 /* a byre's door: a low wide plank door, a manger trough beside it */
 XMOD_DRAW.byre=c=>{const wv=xmodWoodV();xmodReg(c,1.0,c.y+2.5);vnDoor(c.x,c.y,c.zb,c.ry,1.5,2.0,wv,c.col.tim,c.col.tim,false);
  const l=xmodAt(c,0,.12,c.zb);vB('vWood',l[0],c.y+2.05,l[1],2.0,.2,.24,c.ry,c.col.tim);
@@ -152,7 +157,7 @@ XMOD_DRAW.byre=c=>{const wv=xmodWoodV();xmodReg(c,1.0,c.y+2.5);vnDoor(c.x,c.y,c.
 XMOD_DRAW.arcade=c=>{const d=c.d||2.2,h=Math.min(c.h-.15,2.95),dep=.45;vnReg('pointed arcade ('+c.slot+')',c.x,c.zb+d/2,c.wt/2,c.y+h+.4);
  xnArcade(c.x,c.y,c.zb+d-dep,0,c.wt,h,c.n,'xArchW',c.col.wall,dep,{open:true});
  vB('xWashB',c.x,c.y+h,c.zb+(d-dep)/2,c.wt,.3,d-dep,0,c.col.wall);
- if(c.P>.05)vB('vStone',c.x,0,c.zb+d/2,c.wt,c.P,d,0,c.col.stone);};
+ if(c.P>.05)vB('vStone',c.x,c.y-c.P,c.zb+d/2,c.wt,c.P,d,0,c.col.stone);};
 
 /* ---------------------------------------------------------------- a trade's yard (yard.<n>: c.x, c.z the patch's centre, c.w x c.d) */
 const xmodYardPosts=(c,x0,x1,z,h)=>{for(const x of[x0,x1])vPst('vPost',x,0,z,.09,h,c.col.tim);vBeam([x0,h-.05,z],[x1,h-.05,z],.06,c.col.tim,'vWood');};

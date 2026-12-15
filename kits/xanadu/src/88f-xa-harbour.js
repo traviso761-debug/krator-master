@@ -39,9 +39,11 @@ function xhCourses(x0,L,zf,s,y0,y1,stone,wet){const ch=.6,n=Math.max(1,Math.roun
   for(let x=-L/2-off;x<L/2;x+=1.2){const a=Math.max(x,-L/2),b=Math.min(x+1.2,L/2);if(b-a<.05)continue;
    vB('vStone',x0+(a+b)/2,y,zf-s*(.5-pr),b-a-.03,h-.03,1+.0,0,c.clone().multiplyScalar(rr(.9,1.06)));}}
  if(wet>y0&&wet<y1)vB('vStone',x0,wet-.25,zf+s*(n*.04*.5+.01),L,.5,.06,0,xC(0x4a5a3c));}   /* the weed line at the water */
-function xhBollard(x,y,z){const ir=xC(0x2a2826);vPst('vIron',x,y,z,.17,.5,ir);vBall('vBall',x,y+.55,z,.22,ir,.14);}
-function xhLamp(x,y,z,lit){const ir=xC(0x2a2826);vPst('vIron',x,y,z,.07,3.6,ir);vB('vIron',x,y+3.6,z,.36,.08,.36,0,ir);
- vB('vIron',x,y+3.7,z,.3,.45,.3,0,ir);vBall('vBulb',x,y+3.92,z,.13);kput('xConeP',[x,y+4.25,z],null,[.26,.3,.26],ir);if(lit)vBall('vBulb',x,y+3.92,z,.16);}
+// vIron is a box centred on its point (69b: VBOX), so the bollard's and the lamp's posts stand on y with vB: through vPst (a
+// post's base at y) they stood half sunk, the cap and the lantern hung over them (check_kit_floating, 2026-12-12)
+function xhBollard(x,y,z){const ir=xC(0x2a2826);vB('vIron',x,y,z,.17,.5,.17,0,ir);vBall('vBall',x,y+.55,z,.22,ir,.14);}
+function xhLamp(x,y,z,lit){const ir=xC(0x2a2826);vB('vIron',x,y,z,.07,3.6,.07,0,ir);vB('vIron',x,y+3.6,z,.36,.08,.36,0,ir);
+ vB('vIron',x,y+3.7,z,.3,.45,.3,0,ir);vBall('vBulb',x,y+3.92,z,.13);kput('xConeP',[x,y+4.15,z],null,[.26,.3,.26],ir);if(lit)vBall('vBulb',x,y+3.92,z,.16);}
 
 // ---------------------------------------------------------------- the quay: 34 m along x, its face at z = +5 over the water
 function buildXaHarbourQuay(G,o){reseed(34301+(o.v|0));const V=xV(o),L=34,F=5,stone=xC(xPick(XPAL.stone)),cope=stone.clone().multiplyScalar(1.14),tim=xC(0x5a4632),lit=xLit();
@@ -219,8 +221,14 @@ XA.def({key:'xa_garden_wall',name:'Garden wall',family:'Garden tiles',tags:{type
 
 // ---------------------------------------------------------------- the wind-catchers: badgir twins of the common houses
 const XH_BADGIR=['xa_poor_b','xa_mid_a','xa_mid_b','xa_rich_a','xa_rich_c','xa_house_turk_a','xa_house_turk_b'];
-function xhBadgir(x,z,top,ry){const wash=xC(xPick(XPAL.wash)),tim=xC(0x5a4632),W=2.2,V=1.9,yv=top-V-.6,y0=Math.max(1.2,top-6.4);
+function xhBadgir(x,z,top,ry){const wash=xC(xPick(XPAL.wash)),tim=xC(0x5a4632),W=2.2,V=1.9,yv=top-V-.6;let y0=Math.max(1.2,top-6.4);
  const P=(u,v)=>loc(x,z,u,v,ry),c=P(0,0);
+ /* the shaft stands on the flat roof it rises from (the house's own, in this frame: 72 xnFlatRoof's record), where that deck is
+    lower than top - 6.4 (the rich house's: its shaft hung 2 m over its roof until 2026-12-12, check_kit_floating) */
+ {const R=VERN._xnRoot;let yR=null;if(R&&R.flatRoofs)for(const f of R.flatRoofs){if(!(f.kxf?(KXF&&f.kxf.m.equals(KXF.m)):!KXF))continue;
+   const dx=c[0]-f.x,dz=c[1]-f.z,cs=Math.cos(f.ry),sn=Math.sin(f.ry),u=dx*cs-dz*sn,v=dx*sn+dz*cs;
+   if(Math.abs(u)<=f.w/2&&Math.abs(v)<=f.d/2&&f.yDeck<top-1&&(yR===null||f.yDeck>yR))yR=f.yDeck;}
+  if(yR!==null&&yR-.05<y0)y0=yR-.05;}
  vB('vPlaster',c[0],y0,c[1],W,top-.4-y0,W,ry,wash);                                     /* the shaft, emerging cleanly through the roof clear of exterior walls */
  for(let k=0;k<4;k++){const a=ry+k*Math.PI/2,f=loc(c[0],c[1],0,W/2+.02,a);             /* the vents: three slots a face, louvred */
   for(const u of[-.6,0,.6]){const q=loc(f[0],f[1],u,0,a);vB('vDarkB',q[0],yv,q[1],.42,V,.06,a);for(let j=0;j<5;j++)vB('vWood',q[0],yv+.2+j*.36,q[1],.46,.06,.1,a,tim);}}

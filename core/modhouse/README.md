@@ -86,6 +86,8 @@ before adding an option, so each new option proves it left the default houses al
 | Dalab (`kits/dalab`) | `kits/dalab/extra/88p-dalab-mod-record.js` (`DMOD`) | D-R0 to D-R9 live on `dalab-set.html`, `settlements/dalab`, & `settlements/blakhed` (`settlements/dalab/PLAN-REVAMP.md`) |
 | Talovolci (`kits/talovolci`) | `kits/talovolci/src/88p-tv-mod-record.js` (`TVMOD`) | Gaulish-Izani `murus gallicus` & timber/slate modular houses live on `talovolci.html` & `settlements/tallwalls` |
 | Vrivolci (`kits/vrivolci`) | `kits/vrivolci/src/88p-vv-mod-record.js` (`VVMOD`) | Free Giants Gaulish-over-Dalab/Shumari Giant-cleared (`4.45 m`) modular houses live on `vrivolci.html` & `settlements/tallwalls` |
+| Islanders (`kits/islanders`) | `kits/islanders/extra/88p-is-mod-record.js` (`ISMOD`) | I0-I2 live on `islanders-modular.html` (`build.py --modular`): West, Kautoan and mixed houses, Hook's hull houses over the water, growth by a bay, hollow furnished rooms, asbuilt clean (`kits/islanders/PLAN-MODULAR-HOUSES.md`) |
+| Jimjam (`settlements/jimjam`) | `settlements/jimjam/extra/88p-jj-mod-record.js` (`JJMOD`) | J0-J3 live on `jimjam-modular.html` (`tools/build.py settlements/jimjam --modular`, on the Iziz Vernacular's sheet contract): chawls, yards, kiln yards, the strand, shophouses, towers, gallery houses, havelis, villas and hanḍu farmsteads, growth by a storey, hollow furnished rooms, asbuilt clean (`settlements/jimjam/PLAN-MODULAR-HOUSES.md`) |
 
 Modular houses **mix** with each kit's fixed houses (the owner, 2026-12-05): they fill ordinary streets, the fixed houses stay
 as landmarks and variety.
@@ -96,11 +98,38 @@ Modular kit sheets include `host/11-modhouse-seed.js` (`?modseed=<uint32>`) and 
 `Copy seed` in `#bar`), paired with `KMODHOUSE.seedFor(base, a, b)` (identical to `KRAND.hash` when `batchSeed === 0`, shifted
 deterministically on reroll, and preserving camera pose via `&modcam=`).
 
+## The opt-in helpers (PROPOSALS.md P1-P6, P9-P11; 2026-12-14)
+
+Each is its own fragment, `[G data]`, attached to `KMODHOUSE`; no build lists any of them yet, so adding them rebuilt no page.
+A kit or a town opts in by listing the fragment after `10-core-modhouse.js` (`tools/fragment_needs.json` declares that) and
+proving its digest unchanged, or changed on purpose and checked. Each file's header is its API.
+
+| Fragment | Proposal | What |
+|---|---|---|
+| `30-modhouse-lot.js` | P1 | `lotSeed`, `houseId`, `lotPick(lot, {world, fixed, kit, menu, mix, policy, kits})`, `mixed`, `mixFrame`, `distinctWeights(E, fixed)`: Xanadu's town glue (88rc `XMODCITY`) made general, held equal to it over 3000 lots |
+| `40-modhouse-ids.js` | P2 | `exportHouse(H, {E, IX, plans, holds, meta})`: ids `<town>/<lot>`, `<house>/<body>.<room>`, `<room>/<need>.<n>` from the programme (never draw order); stores with their holds (CARGO.md); `editLog`, `replay`; `index`, `query`, `queryOne` for quests |
+| `50-modhouse-ix.js` | P5 | `KMODHOUSE.ix`: `body`, `levels`, `doors` (snapped onto the outline), `program` (by wealth, a work room heading the ground), `roofAccess` (the fit hook), `item`, `check` |
+| `60-modhouse-states.js` | P6 | `KMODHOUSE.states(E, decl)`: `apply(H, 'worn' / 'ruined' / 'reclaimed' / 'building')`, `edit`, `validate` (the kit's rules on the design, the state's on the state), `base`; `stateAt(events, lot, t)` |
+| `64-modhouse-layout.js` | P4 | `layout(E, H, {slotFrame, boxes, material})` (the parts in the house's frame: what P7's Godot drawer reads), `layoutCheck`, `instances` (one group a part x material), `impostors` (far cards by class) |
+| `66-modhouse-materials.js` | P9 | `partRoles`, `materialGaps(E, {palettes, families, has})`, `promptStub`; a node CLI over a record, its `materials.json` and its palettes |
+| `80-modhouse-facade.js` | P10 | `KMODHOUSE.facade`: `rhythm`, `family`, `fill`, `bands`, `clearance` (for new kits; none migrated) |
+| `90-modhouse-stack.js` | P11 | `KMODHOUSE.stack`: `decks(item)`, `place(E, host, deck)`, `join` (one reach graph), `check` (on the deck, the load, the triangle cap, reached) |
+
+P3's packer side is `tools/kit_rooms.py --mod-record <json>` (any kit's seed menu and its rooms; `kits/qiblai/mod-record.json` is
+the worked example, and `tools/kit_pack.py` packs Qiblai's 24 entries a wealth). P7 and P8 (the Godot drawer and the player
+builder) are their own work, on `layout` and on `editLog` / `replay`. Test: `node core/modhouse/test-modhouse-p.js`.
+
 ## Proposals
 
 `PROPOSALS.md` (2026-12-07) ranks ways to grow the system: the core/city bridge, stable ids for the sim, Godot export and
 drawing, batching, a shared interior helper, states (ruin, construction), the player builder, library materials, facade
 helpers, stacking. Xanadu's cities on it: `settlements/xanadu/PLAN-MODULAR-CITIES.md`.
+
+## The draw list and the player's houses (P7, P8)
+
+`70-modhouse-drawlist.js` records a kit's own drawer as data so Godot draws any record, edited, natively
+(`godot/krator/modhouse/kmod_draw.gd`); `openworld/outposts/src/20-outposts-houses.js` puts the player's houses on the
+settlements' op log. Read `DRAWLIST.md`.
 
 ## Test
 

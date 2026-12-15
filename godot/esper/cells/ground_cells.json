@@ -1,0 +1,107 @@
+{
+ "tool": "godot/tools/bake_ground_cells.py",
+ "tile_cells": 128,
+ "texels_per_cell": 8,
+ "size": 1024,
+ "encoding": {
+  "R": "dv.x / 4 + 0.5",
+  "G": "dv.y / 4 + 0.5",
+  "B": "ch = hsh(c + (47, 29))",
+  "A": "cd / 2"
+ },
+ "hash": "es_ground.gdshader hsh, the cell taken modulo tile_cells",
+ "layers": [
+  {
+   "name": "tussock",
+   "ox": [
+    5,
+    61
+   ],
+   "oy": [
+    83,
+    2
+   ],
+   "rad": 0.62,
+   "spread": [
+    0.7,
+    0.15
+   ],
+   "ch": [
+    47,
+    29
+   ]
+  },
+  {
+   "name": "bush",
+   "ox": [
+    5,
+    74
+   ],
+   "oy": [
+    83,
+    9
+   ],
+   "rad": "bush",
+   "rad_salt": [
+    19,
+    3
+   ],
+   "spread": [
+    0.7,
+    0.15
+   ],
+   "ch": [
+    47,
+    29
+   ]
+  },
+  {
+   "name": "clump",
+   "ox": [
+    5,
+    87
+   ],
+   "oy": [
+    83,
+    16
+   ],
+   "rad": "bush",
+   "rad_salt": [
+    19,
+    3
+   ],
+   "spread": [
+    0.7,
+    0.15
+   ],
+   "ch": [
+    47,
+    29
+   ]
+  },
+  {
+   "name": "canopy",
+   "ox": [
+    13,
+    7
+   ],
+   "oy": [
+    71,
+    29
+   ],
+   "rad": "canopy",
+   "rad_salt": [
+    3,
+    91
+   ],
+   "spread": [
+    0.8,
+    0.1
+   ],
+   "ch": [
+    47,
+    29
+   ]
+  }
+ ]
+}

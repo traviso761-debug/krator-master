@@ -82,7 +82,7 @@
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -131,10 +131,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/shighlands/dist/shighlands.html": "45976d2b15251146b8e8170ecabeef1d2b93f20344b5568f1c593b6552d73870"
+    "biomes/shighlands/dist/shighlands.html": "0ccee5b689398ee68a644ff39d4523c44e811f6d7ad64f6439e2060bc4dabf59"
    },
    "outputs_raw": {
-    "biomes/shighlands/dist/shighlands.html": "45976d2b15251146b8e8170ecabeef1d2b93f20344b5568f1c593b6552d73870"
+    "biomes/shighlands/dist/shighlands.html": "0ccee5b689398ee68a644ff39d4523c44e811f6d7ad64f6439e2060bc4dabf59"
    }
   },
   "build.py --station conifers": {
@@ -215,7 +215,7 @@
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -265,10 +265,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/shighlands/dist/shighlands-conifers.html": "58fce2755e6bae5d88e8dd5383cbb95595679b00a8e18709b091a39e98a633f9"
+    "biomes/shighlands/dist/shighlands-conifers.html": "d75b7d1e31041b2e01d8406a2e4a4fe349e10ca6acaaed1a082eaf794025daac"
    },
    "outputs_raw": {
-    "biomes/shighlands/dist/shighlands-conifers.html": "58fce2755e6bae5d88e8dd5383cbb95595679b00a8e18709b091a39e98a633f9"
+    "biomes/shighlands/dist/shighlands-conifers.html": "d75b7d1e31041b2e01d8406a2e4a4fe349e10ca6acaaed1a082eaf794025daac"
    }
   },
   "build.py --station fellfield": {
@@ -344,7 +344,7 @@
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -394,10 +394,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/shighlands/dist/shighlands-fellfield.html": "bedd52f4028b34eb96f0e3e6e6e18f2992cf637e8441fa52b019ce3ca7798586"
+    "biomes/shighlands/dist/shighlands-fellfield.html": "37efb50046dbfe390422a8089e8ad43d87ba3edc075ec6f197cc156d103f4074"
    },
    "outputs_raw": {
-    "biomes/shighlands/dist/shighlands-fellfield.html": "bedd52f4028b34eb96f0e3e6e6e18f2992cf637e8441fa52b019ce3ca7798586"
+    "biomes/shighlands/dist/shighlands-fellfield.html": "37efb50046dbfe390422a8089e8ad43d87ba3edc075ec6f197cc156d103f4074"
    }
   },
   "build.py --station ordeal": {
@@ -476,7 +476,7 @@
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -526,10 +526,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/shighlands/dist/shighlands-ordeal.html": "97a2bdc66e20aa61eb9e05b7869f01ceb89e6c44565112fe1639c02c272b26ca"
+    "biomes/shighlands/dist/shighlands-ordeal.html": "4e8c3b6d95440e6601c07c8f86adc45f4fd99c99b3e74b3111a3424396d6e9ef"
    },
    "outputs_raw": {
-    "biomes/shighlands/dist/shighlands-ordeal.html": "97a2bdc66e20aa61eb9e05b7869f01ceb89e6c44565112fe1639c02c272b26ca"
+    "biomes/shighlands/dist/shighlands-ordeal.html": "4e8c3b6d95440e6601c07c8f86adc45f4fd99c99b3e74b3111a3424396d6e9ef"
    }
   },
   "build.py --station shumar": {
@@ -614,7 +614,7 @@
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -664,10 +664,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/shighlands/dist/shighlands-shumar.html": "4a806668635509a9612009da9a38913c8712b05192f46f878f9d9df151c96f6a"
+    "biomes/shighlands/dist/shighlands-shumar.html": "a39d2698b2f362e147f447b2e0e6c71d6601a564afa0052cc0cc7b2a20598412"
    },
    "outputs_raw": {
-    "biomes/shighlands/dist/shighlands-shumar.html": "4a806668635509a9612009da9a38913c8712b05192f46f878f9d9df151c96f6a"
+    "biomes/shighlands/dist/shighlands-shumar.html": "a39d2698b2f362e147f447b2e0e6c71d6601a564afa0052cc0cc7b2a20598412"
    }
   }
  }

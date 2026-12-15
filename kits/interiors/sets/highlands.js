@@ -174,7 +174,7 @@
     skip: 'open forge shed on posts: only a low rubble-and-plate back wall, nothing enclosed' });
   add({ key: 'hl_rep_smithy_large', name: 'Scrap smithy (large)', culture: 'republican', wealth: MID, types: ['industry'], lot: [30, 18],
     bodies: [{ id: 'forge', poly: rect(16, 10, -3, 0), y: 0, levels: [{ h: 4.4 }], wall: 0.45, roof: 'gable', pitch: pt(0.85),
-      doors: [{ at: [-7, 5], w: 3 }, { at: [1, 5], w: 3 }], program: ['smithy', 'smithy', 'store'] }],
+      doors: [{ at: [-7, 5], w: 3, swing: 'none' }, { at: [1, 5], w: 3, swing: 'none' }], program: ['smithy', 'smithy', 'store'] }],
     note: 'the forge hall: walled at the back and ends, its front open to the yard on posts (planned as a wall with two wide openings); the bellows shed (open side) and the scrap yard are left out' });
   add({ key: 'hl_rep_stables', name: 'Caravanserai', culture: 'republican', wealth: MID, types: ['infrastructure', 'tavern/inn'], lot: [31, 32],
     bodies: [{ id: 'stable', poly: rect(28.8, 5.4, 0, -9), y: 0, levels: [{ h: 2.8 }, { h: 2.6 }], wall: 0.4, roof: 'gable', pitch: pt(1.1),
@@ -503,7 +503,7 @@
     note: 'the three mixing sheds between their blast berms; the boiler house is a firebox under a tank' });
   add({ key: 'hl_rep_hull_yard', name: "Hull-breaker's yard", culture: 'republican', wealth: POOR, types: ['industry'], lot: [32, 30],
     bodies: [{ id: 'furnacehall', poly: rect(16, 9, 0, -8.5), y: 0, levels: [{ h: 3.6 }, { h: 3.2 }], wall: 0.4, roof: 'gable', pitch: pt(1.3),
-      doors: [{ at: [0, -4], w: 3.2 }], program: [['smithy', 'workshop', 'store'], ['store', 'study']] },
+      doors: [{ at: [0, -4], w: 3.2, swing: 'none' }], program: [['smithy', 'workshop', 'store'], ['store', 'study']] },
       { id: 'office', poly: rect(4.6, 3.6, -11, -1), y: 0.3, levels: [{ h: 2.8 }], wall: 0.2, roof: 'gable', pitch: pt(1.5),
         doors: [{ at: [-11, 0.8], w: 0.9 }], program: ['study'] }],
     note: 'the furnace hall entered by its furnace mouth, and the breaker\'s office (no door drawn: one assumed on its front); the gantry and heaps are open' });
@@ -550,12 +550,12 @@
   add({ key: 'hl_rep_cont_shops', name: 'Container shops', culture: 'republican', wealth: POOR, types: ['market/shop'], lot: [20, 6],
     bodies: [-6.3, 0, 6.3].map(function (x, i) {
       return { id: 'shop' + (i + 1), poly: rect(6, 2.44, x, 0), y: 0, levels: [{ h: 2.45 }], wall: 0.06, roof: 'flat',
-        doors: [{ at: [x, 1.22], w: 3 }], program: ['shop'] };
+        doors: [{ at: [x, 1.22], w: 3, swing: 'none' }], program: ['shop'] };
     }),
     note: 'three containers opened as shops (the whole +z side open over a counter: planned as a wide opening); the frame storey over the middle one has no stair' });
   add({ key: 'hl_rep_lantern_stall', name: 'Lantern stall', culture: 'republican', wealth: MID, types: ['market/shop'], lot: [11, 6],
     bodies: [{ id: 'stall', poly: rect(7, 3.3), y: 0, levels: [{ h: 2.9 }], wall: 0.12, roof: 'flat',
-      doors: [{ at: [0, 1.65], w: 4 }], program: ['shop'] }],
+      doors: [{ at: [0, 1.65], w: 4, swing: 'none' }], program: ['shop'] }],
     note: 'the deep open shopfront (walled on three sides, open on posts at the front: planned as a wide opening); the whitewashed room above has no stair drawn' });
   add({ key: 'hl_rep_radome_tower', name: 'Radome tower house', culture: 'republican', wealth: POOR, types: MF, units: 2, lot: [17, 9],
     bodies: [{ id: 'home1', poly: rect(12, 2.44, 0, 1.25), y: 0, levels: [{ h: 2.45 }], wall: 0.06, roof: 'flat',
@@ -697,7 +697,7 @@
     note: 'the front container (one byre: 12 m by 2.3 m inside is too narrow to split and keep a stall) and the log storey on the pair, off its balcony; the back container has no door drawn' });
   add({ key: 'hl_rus_hull_naust', name: 'Hull naust', culture: 'rustic', wealth: MID, types: ['industry', 'warehouse'], lot: [14, 26],
     bodies: [{ id: 'naust', poly: rect(8.9, 16), y: 0, levels: [{ h: 2.2 }], wall: 0.9, roof: 'gable', pitch: pt(0.9),
-      doors: [{ at: [0, 8], w: 5 }], program: ['workshop', 'store'] }],
+      doors: [{ at: [0, 8], w: 5, swing: 'none' }], program: ['workshop', 'store'] }],
     note: 'two fieldstone walls under a vault of hull, the front open on the slip (planned as a wide opening, to the eave); the longboat on its rollers is not a catalog piece' });
   add({ key: 'hl_rus_silo_stabbur', name: 'Silo stabbur', culture: 'rustic', wealth: MID, types: ['farm'], lot: [16, 14],
     bodies: [{ id: 'loft', poly: rect(5.8, 5.8), y: 7.42, levels: [{ h: 2.3 }], wall: 0.3, roof: 'gable', pitch: pt(1.15),
@@ -706,7 +706,7 @@
     note: 'the silo\'s floor and the log loft on top (up the ladder)' });
   add({ key: 'hl_rus_scrap_market', name: 'Scrap-iron market', culture: 'rustic', wealth: MID, types: ['market/shop'], lot: [20, 20],
     bodies: [{ id: 'container', poly: rect(9, 2.44, 0, -5.9), y: 0, levels: [{ h: 2.45 }], wall: 0.06, roof: 'flat',
-      doors: [{ at: [0, -4.68], w: 4 }], program: ['shop'] }],
+      doors: [{ at: [0, -4.68], w: 4, swing: 'none' }], program: ['shop'] }],
     note: 'the container shopfront (its open side planned as a wide opening); the market hall is open on log posts' });
 
   /* ================================================================ RUSTIC — Baronial & Caucasus clan burgh (82-rus-baronial.js) */

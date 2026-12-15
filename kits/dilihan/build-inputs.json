@@ -12,7 +12,7 @@
     "core/door/90-core-door-host.js": "e54b3d68b7550ea68ae7ab67828ec5ec6873ad8efc30b85684c4cd0212ff9870",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -69,7 +69,7 @@
     "kits/iziz-vernacular/sheet.py": "9372ffacfa0dedb1caa0f5270fad962f287b57ca14dbdafe454b6977ef9c29cd",
     "kits/iziz-vernacular/src/00-vsheet-head.html": "de0050458c16c8726081840b975fd656a70f2e1afae19ba1fc2098d2405860cf",
     "kits/iziz-vernacular/src/69b-vern-mat.js": "4026d092d3da80fdb0bad37c23f89b9b7a9ef3bd0a40bab9102d1843d94e8469",
-    "kits/iziz-vernacular/src/69c-vern-helpers.js": "fc766fae77146bc7d66d22cd9218e0ffb343c154bc26799e9bda11315e34d9cb",
+    "kits/iziz-vernacular/src/69c-vern-helpers.js": "04207a5dff292eced2eefb9c889e7a42c4252a42ca012d206244f8487e39f326",
     "kits/iziz-vernacular/src/69e-vern-hollow.js": "4fe31af9b4a5019fdc58397e2e1f786c7e4e66919fff51258d90973802b3b160",
     "kits/iziz-vernacular/src/69e5-iziz-openings.js": "951bf3c9679dcddc4275465c1b1f58b8bce43630e667aee5b7dd74a5008ac9c7",
     "kits/iziz-vernacular/src/69f-iziz-fixtures.js": "051a517813ef02267e3075f08614c43867cefc7b60f5d76bda211388c887c643",
@@ -190,13 +190,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/dilihan/build-manifest.json": "58c78becb7c9ea48b5cffbee4c9389a884af4ad2d55bf8c17f900ee5b102b468",
-    "kits/dilihan/dist/dilihan.html": "0885731c3785a2dc60d982f2859322620bde15f57b6c6d1fb87c9f89aab30a8b",
+    "kits/dilihan/build-manifest.json": "dc0cea61c808abfa38e41c73820dbbdc5bfe85513f3d5b2630c6d311b6bfc1ff",
+    "kits/dilihan/dist/dilihan.html": "3c776d7eccbffc1e0b4f61b4d6def4fff4d00d9feb556a47bc992426918f807c",
     "kits/dilihan/dist/dilihan.tex.dilihan.js": "a9f4fb8c129ebb857d2c6bb99a3c8628fe5757c36b31e7c1ea3e6cdf6a7bd5d6"
    },
    "outputs_raw": {
-    "kits/dilihan/build-manifest.json": "58c78becb7c9ea48b5cffbee4c9389a884af4ad2d55bf8c17f900ee5b102b468",
-    "kits/dilihan/dist/dilihan.html": "0885731c3785a2dc60d982f2859322620bde15f57b6c6d1fb87c9f89aab30a8b",
+    "kits/dilihan/build-manifest.json": "dc0cea61c808abfa38e41c73820dbbdc5bfe85513f3d5b2630c6d311b6bfc1ff",
+    "kits/dilihan/dist/dilihan.html": "3c776d7eccbffc1e0b4f61b4d6def4fff4d00d9feb556a47bc992426918f807c",
     "kits/dilihan/dist/dilihan.tex.dilihan.js": "a9f4fb8c129ebb857d2c6bb99a3c8628fe5757c36b31e7c1ea3e6cdf6a7bd5d6"
    }
   },
@@ -208,7 +208,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -220,7 +220,7 @@
     "core/furnish/53-core-furnish-host.js": "81927a949cd6d0e5b9da71bfb6b6f4c1d7e6add5e1606b08b0b8a199d5633aea",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -305,7 +305,7 @@
     "kits/iziz-vernacular/sheet.py": "9372ffacfa0dedb1caa0f5270fad962f287b57ca14dbdafe454b6977ef9c29cd",
     "kits/iziz-vernacular/src/00-vsheet-head.html": "de0050458c16c8726081840b975fd656a70f2e1afae19ba1fc2098d2405860cf",
     "kits/iziz-vernacular/src/69b-vern-mat.js": "4026d092d3da80fdb0bad37c23f89b9b7a9ef3bd0a40bab9102d1843d94e8469",
-    "kits/iziz-vernacular/src/69c-vern-helpers.js": "fc766fae77146bc7d66d22cd9218e0ffb343c154bc26799e9bda11315e34d9cb",
+    "kits/iziz-vernacular/src/69c-vern-helpers.js": "04207a5dff292eced2eefb9c889e7a42c4252a42ca012d206244f8487e39f326",
     "kits/iziz-vernacular/src/69e-vern-hollow.js": "4fe31af9b4a5019fdc58397e2e1f786c7e4e66919fff51258d90973802b3b160",
     "kits/iziz-vernacular/src/69e5-iziz-openings.js": "951bf3c9679dcddc4275465c1b1f58b8bce43630e667aee5b7dd74a5008ac9c7",
     "kits/iziz-vernacular/src/69f-iziz-fixtures.js": "051a517813ef02267e3075f08614c43867cefc7b60f5d76bda211388c887c643",
@@ -473,21 +473,21 @@
     "kits/dilihan/targets/halls": "65a9b0fa7dc6cad5cfe0e02bc549ea306159677e07e87684be23aa404ff13857",
     "kits/dilihan/targets/modular": "c062ddaf6f7271f8a9fa9248ba39bdc1b621711b0771da8a94ab65dab0f2fe2e",
     "kits/dilihan/targets/sheet": "97e85d4fdae4ffb3d56cfae4f0c5f44c00746d3395875cee607179aeb7806d54",
-    "kits/interiors/sets": "36aa9f8dd54e2106b735689c8cb8c14e2aacf7f1faba0551769ed0c978679188",
+    "kits/interiors/sets": "caefa960e448b13a3a35586261c3639a69cf3f1480100907752a5c3e3e551571",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab"
    },
    "listed_by": "code",
    "outputs": {
-    "kits/dilihan/build-manifest-frontier.json": "5a45d5a79cc05bddfabdff7b231f1493b45b912ac59a88e05d4a45b8ac28b313",
-    "kits/dilihan/build-manifest.json": "58c78becb7c9ea48b5cffbee4c9389a884af4ad2d55bf8c17f900ee5b102b468",
-    "kits/dilihan/dist/dilihan-frontier.html": "11c2938abd0674aa5ba0027411bfc9a78fe24c817dfaffc1caa0c18eca37e7e8",
+    "kits/dilihan/build-manifest-frontier.json": "0a5f3d227e915b08e1db5ce4aada2716a68587048b7399ed155cd4aa93a9d7ac",
+    "kits/dilihan/build-manifest.json": "dc0cea61c808abfa38e41c73820dbbdc5bfe85513f3d5b2630c6d311b6bfc1ff",
+    "kits/dilihan/dist/dilihan-frontier.html": "9c50f12dd6fae1636842559f932b1a080a0a9255e8fd2bb7244e43095a629c06",
     "kits/dilihan/dist/dilihan-frontier.tex.dilihan.js": "275951a5324029b748ca3af3a4150180eb9ad27e46902df8c4aeb87d927c9cb2",
     "kits/dilihan/dist/dilihan-frontier.tex.northbasin.js": "f153afc2b53d5121cf17505aed52035b64aaf66e536cd821812de578aa27da09"
    },
    "outputs_raw": {
-    "kits/dilihan/build-manifest-frontier.json": "5a45d5a79cc05bddfabdff7b231f1493b45b912ac59a88e05d4a45b8ac28b313",
-    "kits/dilihan/build-manifest.json": "58c78becb7c9ea48b5cffbee4c9389a884af4ad2d55bf8c17f900ee5b102b468",
-    "kits/dilihan/dist/dilihan-frontier.html": "11c2938abd0674aa5ba0027411bfc9a78fe24c817dfaffc1caa0c18eca37e7e8",
+    "kits/dilihan/build-manifest-frontier.json": "0a5f3d227e915b08e1db5ce4aada2716a68587048b7399ed155cd4aa93a9d7ac",
+    "kits/dilihan/build-manifest.json": "dc0cea61c808abfa38e41c73820dbbdc5bfe85513f3d5b2630c6d311b6bfc1ff",
+    "kits/dilihan/dist/dilihan-frontier.html": "9c50f12dd6fae1636842559f932b1a080a0a9255e8fd2bb7244e43095a629c06",
     "kits/dilihan/dist/dilihan-frontier.tex.dilihan.js": "275951a5324029b748ca3af3a4150180eb9ad27e46902df8c4aeb87d927c9cb2",
     "kits/dilihan/dist/dilihan-frontier.tex.northbasin.js": "f153afc2b53d5121cf17505aed52035b64aaf66e536cd821812de578aa27da09"
    }
@@ -499,7 +499,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -517,7 +517,7 @@
     "core/hall/70-core-hall-chapter-plan.js": "fb986f88057fe7450a082b4a87f5d989b04528265090218ddf8c2a535d87fca1",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -604,7 +604,7 @@
     "kits/iziz-vernacular/sheet.py": "9372ffacfa0dedb1caa0f5270fad962f287b57ca14dbdafe454b6977ef9c29cd",
     "kits/iziz-vernacular/src/00-vsheet-head.html": "de0050458c16c8726081840b975fd656a70f2e1afae19ba1fc2098d2405860cf",
     "kits/iziz-vernacular/src/69b-vern-mat.js": "4026d092d3da80fdb0bad37c23f89b9b7a9ef3bd0a40bab9102d1843d94e8469",
-    "kits/iziz-vernacular/src/69c-vern-helpers.js": "fc766fae77146bc7d66d22cd9218e0ffb343c154bc26799e9bda11315e34d9cb",
+    "kits/iziz-vernacular/src/69c-vern-helpers.js": "04207a5dff292eced2eefb9c889e7a42c4252a42ca012d206244f8487e39f326",
     "kits/iziz-vernacular/src/69e-vern-hollow.js": "4fe31af9b4a5019fdc58397e2e1f786c7e4e66919fff51258d90973802b3b160",
     "kits/iziz-vernacular/src/69e5-iziz-openings.js": "951bf3c9679dcddc4275465c1b1f58b8bce43630e667aee5b7dd74a5008ac9c7",
     "kits/iziz-vernacular/src/69f-iziz-fixtures.js": "051a517813ef02267e3075f08614c43867cefc7b60f5d76bda211388c887c643",
@@ -723,20 +723,20 @@
     "kits/dilihan/targets/halls": "65a9b0fa7dc6cad5cfe0e02bc549ea306159677e07e87684be23aa404ff13857",
     "kits/dilihan/targets/modular": "c062ddaf6f7271f8a9fa9248ba39bdc1b621711b0771da8a94ab65dab0f2fe2e",
     "kits/dilihan/targets/sheet": "97e85d4fdae4ffb3d56cfae4f0c5f44c00746d3395875cee607179aeb7806d54",
-    "kits/interiors/sets": "36aa9f8dd54e2106b735689c8cb8c14e2aacf7f1faba0551769ed0c978679188",
+    "kits/interiors/sets": "caefa960e448b13a3a35586261c3639a69cf3f1480100907752a5c3e3e551571",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab"
    },
    "listed_by": "code",
    "outputs": {
-    "kits/dilihan/build-manifest-halls.json": "17fd3056c5afc6aa4c2dcf82d59eafb0741a13414188b2471b83607cc5ffe223",
-    "kits/dilihan/build-manifest.json": "58c78becb7c9ea48b5cffbee4c9389a884af4ad2d55bf8c17f900ee5b102b468",
-    "kits/dilihan/dist/dilihan-halls.html": "84b2b2269c67b323309c2f30a0128208878fe71b4d8a70c60905bbde0309bd3c",
+    "kits/dilihan/build-manifest-halls.json": "d73ad92e3b0d2586a68b14b8fd3b17fc0a806fb15fe679cc477c6d6de01d956f",
+    "kits/dilihan/build-manifest.json": "dc0cea61c808abfa38e41c73820dbbdc5bfe85513f3d5b2630c6d311b6bfc1ff",
+    "kits/dilihan/dist/dilihan-halls.html": "92db90960b3ee7c24434ea5cfc5aae50d857f16eb4abdbd86901b6724c31954f",
     "kits/dilihan/dist/dilihan-halls.tex.dilihan.js": "c8419d51678f413059439ec12921a6e86f9f8624ae5ca934788996d9142e89a1"
    },
    "outputs_raw": {
-    "kits/dilihan/build-manifest-halls.json": "17fd3056c5afc6aa4c2dcf82d59eafb0741a13414188b2471b83607cc5ffe223",
-    "kits/dilihan/build-manifest.json": "58c78becb7c9ea48b5cffbee4c9389a884af4ad2d55bf8c17f900ee5b102b468",
-    "kits/dilihan/dist/dilihan-halls.html": "84b2b2269c67b323309c2f30a0128208878fe71b4d8a70c60905bbde0309bd3c",
+    "kits/dilihan/build-manifest-halls.json": "d73ad92e3b0d2586a68b14b8fd3b17fc0a806fb15fe679cc477c6d6de01d956f",
+    "kits/dilihan/build-manifest.json": "dc0cea61c808abfa38e41c73820dbbdc5bfe85513f3d5b2630c6d311b6bfc1ff",
+    "kits/dilihan/dist/dilihan-halls.html": "92db90960b3ee7c24434ea5cfc5aae50d857f16eb4abdbd86901b6724c31954f",
     "kits/dilihan/dist/dilihan-halls.tex.dilihan.js": "c8419d51678f413059439ec12921a6e86f9f8624ae5ca934788996d9142e89a1"
    }
   }

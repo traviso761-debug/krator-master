@@ -72,6 +72,7 @@ const MONASTERY_TREE_CLEAR := 30.0
 var cataract: Node3D = null
 var shrines: Array = []       # the shrines drawn (oidong/ov_shrine.gd): Node3D, each with meta "at"
 var hamlets: Array = []       # the hamlets' plans (oidong/ov_village.gd plan()), each with "node" where the kit's pack drew it
+var village_fauna: RefCounted = null # live peaceful Oidong yard & pond fauna (ov_village.gd populate_hamlet_fauna)
 var _pois_held := false
 var _places: Dictionary = {}      # <station>/hamlets.json, {} where the station has none
 var fields: MeshInstance3D = null
@@ -412,6 +413,9 @@ func _setup_hamlets() -> void:
 			metrics["kit_pieces"] = int(kn.get_meta("pieces", 0)) if kn != null else 0
 		fields = ValleyVillage.build_fields(town_root, plots, Callable(self, "height_at"))
 		metrics["terraced_plots"] = int(fields.get_meta("terraced", 0)) if fields != null else 0
+		var vf_res: Dictionary = ValleyVillage.populate_hamlet_fauna(people_root, lots, Callable(self, "height_at"), Callable(ground, "lake_at"))
+		village_fauna = vf_res.get("fauna_lib") as RefCounted
+		metrics["hamlet_fauna"] = int(vf_res.get("total", 0))
 	metrics["hamlets"] = hamlets.size()
 	metrics["hamlets_drawn"] = drawn
 	metrics["hamlet_lots"] = lots.size()
@@ -878,6 +882,8 @@ func _process(dt: float) -> void:
 		monastery_sim.call("step", dt, sday, float(sky.hour), cp_m)
 	elif monastery_econ != null and sky != null:
 		monastery_econ.call("advance_to", float(sday) * 1440.0 + float(sky.hour) * 60.0)
+	if village_fauna != null:
+		village_fauna.call("step", clampf(dt, 0.0, 0.1), null)
 	if monastery_affairs != null and sky != null:
 		monastery_affairs.call("step", dt, sday, float(sky.hour))
 	if monastery_ops != null and sky != null:

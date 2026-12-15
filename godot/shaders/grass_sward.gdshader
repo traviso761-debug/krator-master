@@ -22,6 +22,8 @@ uniform float stagger_m = 14.0;
 uniform bool far_melt = false;
 uniform bool is_plume_card = false;
 uniform sampler2D plume_tex : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D trample_tex : hint_default_black, filter_linear, repeat_disable;
+uniform vec4 trample_box = vec4(0.0, 0.0, 0.0416667, 0.0); // xy = center_reg_xz, z = 1/world_size_m, w = bend_dist_m (0 = off)
 
 varying float v_h;
 varying vec3 v_root_col;
@@ -62,6 +64,21 @@ void vertex() {
 	float bend = v_h * v_h * sway * dist_scale;
 	VERTEX.xz += wdir * bend;
 	VERTEX.y -= abs(bend) * 0.22 * v_h;
+
+	// Phase 4: Viscoelastic player/mount/beast grass trampling (zero cost when trample_box.w <= 0.001)
+	if (trample_box.w > 0.001 && dist_scale > 0.001) {
+		vec2 uv_t = (reg_pos.xz - trample_box.xy) * trample_box.z + vec2(0.5);
+		if (uv_t.x > 0.01 && uv_t.x < 0.99 && uv_t.y > 0.01 && uv_t.y < 0.99) {
+			vec4 tr = textureLod(trample_tex, uv_t, 0.0);
+			float dep = tr.r;
+			if (dep > 0.005) {
+				vec2 push_dir = tr.gb * 2.0 - vec2(1.0);
+				float bend_t = dep * trample_box.w * (0.35 + 0.65 * v_h) * v_h * dist_scale;
+				VERTEX.xz += push_dir * bend_t;
+				VERTEX.y -= dep * (0.34 * v_h) * dist_scale;
+			}
+		}
+	}
 
 	// Blend blade normal strongly toward hemisphere up so grass sward reads cohesive with terrain lighting, with crisp tip sheen
 	NORMAL = normalize(mix(vec3(0.0, 1.0, 0.0), NORMAL, 0.24 + 0.52 * v_h));

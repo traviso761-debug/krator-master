@@ -1,0 +1,60 @@
+{
+  "biome": "clivobredos",
+  "station": "tin-flume",
+  "source": "biomes/clivobredos/PLAN.md (Godot-native Cliff-Lungs scarp, breath-guild & Talovolci station)",
+  "synthetic": "clivobredos_tin_flume",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Gowld Bruk Cassiterite Sluice, Ancient Viaduct Pier & Lower Bells",
+    "pos": [
+      -48.0,
+      744.4,
+      -44.0
+    ],
+    "target": [
+      16.0,
+      742.8,
+      28.0
+    ],
+    "agl": 5.4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Gowld Bruk Cassiterite Sluice, Ancient Viaduct Pier & Lower Bells",
+      "pos": [
+        -48.0,
+        744.4,
+        -44.0
+      ],
+      "target": [
+        16.0,
+        742.8,
+        28.0
+      ],
+      "agl": 5.4,
+      "wet": false
+    },
+    {
+      "name": "Lower 1.46 atm Violet-Teal Intake Bell & Timber-Flume Mill",
+      "pos": [
+        8.0,
+        745.6,
+        6.0
+      ],
+      "target": [
+        34.0,
+        742.8,
+        42.0
+      ],
+      "agl": 5.4,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

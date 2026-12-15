@@ -1,0 +1,90 @@
+{
+  "biome": "ancientsvalley",
+  "station": "stilled",
+  "source": "biomes/ancientsvalley/PLAN.md & PLAN-ANOMALIES.md (Godot-native T0/T1-KSHELL/T2-Impostor/T3-Horizon multi-tier metropolis port, 5-stage feral rooftop/rebar/stilled-ring flora, Ancient Engines, transit, keepers, extraplanars & physics anomalies)",
+  "synthetic": "av_stilled",
+  "box": [
+    -640.0,
+    -640.0,
+    640.0,
+    640.0
+  ],
+  "hero_view": {
+    "name": "The Rim Looking In \u2014 Concentric Rings of Decay Across the Dry Vitrified Basin Into the Intact Held Core",
+    "pos": [
+      0.0,
+      -5.8,
+      -480.0
+    ],
+    "target": [
+      0.0,
+      -23.1,
+      420.0
+    ],
+    "agl": 16.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The Rim Looking In \u2014 Concentric Rings of Decay Across the Dry Vitrified Basin Into the Intact Held Core",
+      "pos": [
+        0.0,
+        -5.8,
+        -480.0
+      ],
+      "target": [
+        0.0,
+        -23.1,
+        420.0
+      ],
+      "agl": 16.5,
+      "wet": false
+    },
+    {
+      "name": "The Edge of the Hold \u2014 Abrupt Stasis Boundary Between Overgrown Ruins and Frozen Intact Towers",
+      "pos": [
+        0.0,
+        -9.0,
+        165.0
+      ],
+      "target": [
+        0.0,
+        -23.1,
+        420.0
+      ],
+      "agl": 16.5,
+      "wet": false
+    },
+    {
+      "name": "Inside the Held Core \u2014 Untouched Ancient Plaza, Frozen Mid-Stride Keeper & Motionless Flyers",
+      "pos": [
+        -24.0,
+        -9.0,
+        385.0
+      ],
+      "target": [
+        18.0,
+        -23.1,
+        465.0
+      ],
+      "agl": 16.5,
+      "wet": false
+    },
+    {
+      "name": "The Core Looking Out \u2014 Pristine Foreground Towers Against Outward Bands of Feral Ruin",
+      "pos": [
+        0.0,
+        -9.0,
+        435.0
+      ],
+      "target": [
+        0.0,
+        -21.8,
+        -360.0
+      ],
+      "agl": 16.5,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

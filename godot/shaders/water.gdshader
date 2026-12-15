@@ -82,5 +82,21 @@ void fragment() {
 	ROUGHNESS = mix(roughness, 0.85, fk);
 	METALLIC = metal * (1.0 - fk);
 	vec3 vn_out = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
-	NORMAL = FRONT_FACING ? vn_out : -vn_out;
+	if (!FRONT_FACING) {
+		// Underside Snell's Window (`48.6 deg` critical angle cone) & Total Internal Reflection ceiling when diving below `wtr_level`!
+		vec3 vn_u = -vn_out;
+		NORMAL = vn_u;
+		float ndv_u = clamp(dot(vn_u, VIEW), 0.0, 1.0);
+		float snell = smoothstep(0.58, 0.74, ndv_u);
+		vec3 tir_col = mix(deep * 1.35, shallow * 1.65 + vec3(0.035, 0.135, 0.175), 0.55);
+		vec3 win_col = mix(sky_colour * vec3(0.74, 0.94, 1.0), foam_colour, fk * 0.65);
+		vec3 cu = mix(tir_col, win_col, snell * 0.88);
+		ALBEDO = k_albedo(cu);
+		EMISSION = vec3(0.0);
+		ALPHA = clamp(mix(0.95, 0.42, snell), 0.0, 1.0);
+		ROUGHNESS = mix(0.07, 0.55, fk);
+		METALLIC = 0.06 * (1.0 - fk);
+	} else {
+		NORMAL = vn_out;
+	}
 }

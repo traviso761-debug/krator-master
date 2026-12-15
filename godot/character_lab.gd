@@ -3558,6 +3558,20 @@ func _unhandled_input(e: InputEvent) -> void:
 			_toggle_mode()
 		elif k == KEY_R:
 			_roll()
+		elif k == KEY_T:
+			var sample_say := "Welcome, traveler! Watch your footing on the stone steps, and mind the evening wind."
+			# through call(): a direct call to a method this script does not define is a parse error, has_method guard or not
+			var figs_now: Array = call("_get_current_tab_figures") if has_method("_get_current_tab_figures") else ([fig] if fig != null else [])
+			if figs_now.is_empty() and fig != null:
+				figs_now = [fig]
+			for fv in figs_now:
+				if fv is KCharFigure and is_instance_valid(fv):
+					var kf := fv as KCharFigure
+					if kf.is_saying() or kf.talking:
+						kf.stop_say()
+						kf.talking = false
+					else:
+						kf.say(sample_say)
 		elif k == KEY_I:
 			_inspect_on = not _inspect_on
 			if _btn_insp != null:

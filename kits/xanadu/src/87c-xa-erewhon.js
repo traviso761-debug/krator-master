@@ -88,7 +88,7 @@ function buildXaTeahouse(G,o){reseed(32901+(o.v|0));const V=xV(o),stone=xC(xPick
  // cushions, low tables, samovars, hanging lanterns
  for(const s of[-1,1])for(const z of[-3.2,0,3.2]){vB('vWood',s*3.6,.5,z,1.4,.35,1.0,0,xC(0x5a3a1a));for(const q of[-1,1])vB('xPaint',s*3.6+q*1.2,.5,z,.7,.25,.7,0,xC(xPick([0xd04a8a,0xf2c12e,0x2a9ad8,0x8a3aa8,0xc9442a])));
   vPst('xDrumS',s*3.6,.85,z,.12,.4,xC(0xd8b070));vPst('xGold',s*3.6,1.25,z,.05,.2,gold);}
- for(const s of[-1,1])for(const z of[-3.5,3.5]){vBeam([s*3.6,3.7,z],[s*3.6,3.1,z],.012,xC(0x2e2a26),'vRope');kput('vBarrel',[s*3.6,2.8,z],qEuler(Math.PI,0,0),[.28,.5,.28],xC(0xd8b070));if(lit)vBall('vBulb',s*3.6,2.55,z,.07);}
+ for(const s of[-1,1])for(const z of[-3.5,3.5]){vBeam([s*3.6,3.7,z],[s*3.6,2.8,z],.012,xC(0x2e2a26),'vRope');/* the cord down to the lantern's top (2.8: the barrel is hung upside down) */kput('vBarrel',[s*3.6,2.8,z],qEuler(Math.PI,0,0),[.28,.5,.28],xC(0xd8b070));if(lit)vBall('vBulb',s*3.6,2.55,z,.07);}
  for(const s of[[-1,-1],[-1,1],[1,-1],[1,1]])xnXPPot(s[0]*7,0,s[1]*7,.34,XGP.turq);for(const s of[-1,1])xnTree(s*6.2,-6.2,3.6);   // the shade trees inside the 16 m tile (their crowns fitted to it)
  {}}
 XA.def({key:'xa_teahouse',name:'Teahouse',family:'Garden tiles',tags:{type:['tavern/inn'],wealth:'middle',lit:true},w:16,d:16,h:8,fw:16,fd:16,snap:8,build:buildXaTeahouse});
@@ -133,7 +133,8 @@ function buildXaIceCave(G,o){reseed(32921+(o.v|0));const V=xV(o),rock=xC(xPick([
  kput('xDiscS',[0,.08,-6],null,[3,.06,2.4],water);vB('xWaterB',0,.1,2.5,2.2,.06,15,0,water);for(let k=0;k<10;k++)vBall('vBallW',rr(-.9,.9),.15,rr(-5,9),rr(.08,.18),xC(0xe8f4f8));
  // icicles from the roof, columns where they meet the floor, crystal clusters round the walls
  for(let k=0;k<46;k++){const a=rng()*TAU,r=Math.sqrt(rng())*.85,x=Math.cos(a)*r*RX,z=Math.sin(a)*r*RZ,yr=RY*Math.sqrt(Math.max(0,1-(x/RX)**2-(z/RZ)**2))-.15;
-  kput('xConeW',[x,yr,z],qEuler(Math.PI,0,0),[rr(.15,.38),rr(.6,2.6),rr(.15,.38)],ice);}
+  const sc=[rr(.15,.38),rr(.6,2.6),rr(.15,.38)];if(Math.abs(Math.atan2(x/RX,z/RZ))<GAP+.06)continue;   // none under the mouth, where the vault is left out (they hung from the open sky until 2026-12-12); the draws kept
+  kput('xConeW',[x,yr,z],qEuler(Math.PI,0,0),sc,ice);}
  for(const [x,z] of[[-4.5,-3],[4.2,-5],[-3.5,4],[5,2.5]]){const yr=RY*Math.sqrt(Math.max(0,1-(x/RX)**2-(z/RZ)**2));kput('xConeW',[x,0,z],null,[.55,yr*.55,.55],ice);kput('xConeW',[x,yr,z],qEuler(Math.PI,0,0),[.5,yr*.5,.5],ice);}
  for(let k=0;k<14;k++){const a=rng()*TAU,x=Math.cos(a)*RX*.82,z=Math.sin(a)*RZ*.82;if(z>zm-3)continue;for(let j=0;j<4;j++)kput('xConeW',[x+rr(-.6,.6),0,z+rr(-.6,.6)],qEuler(rr(-.4,.4),0,rr(-.4,.4)),[rr(.12,.3),rr(.6,1.8),rr(.12,.3)],ice.clone().multiplyScalar(rr(.95,1.05)));}
  // outside: icicles from the lip, boulders, the votive pillars
@@ -181,12 +182,13 @@ XA.def({key:'xa_palace_gate',name:'Palace gate',family:'Military',tags:{type:['m
 // pale glaze of the caves of ice; a terrace, a dock and the barge
 function buildXaPleasureDomeBay(G,o){reseed(32941+(o.v|0));const V=xV(o),R=22,lit=xLit(),stone=xC(xPick([0xefe6d2,0xe8dfc8,0xf2ece0])),gold=xC(xPick(XPAL.gold)),turq=xC(V===1?XPAL.gold[0]:V===2?XPAL.lapis:0x2aa5a0);
  vnReg('Pleasure Dome of the Bay',0,0,R+8,R+20);vnReg('Pleasure Dome of the Bay — dock',0,R+14,10,4);
- for(const [r,y] of[[R+6,-.8],[R+4,0],[R+2,.8]])kput('xDiscS',[0,y,0],null,[r,.8,r],stone);kput('xDiscS',[0,1.6,0],null,[R+1,.4,R+1],stone);const y0=2.0;
+ // xDiscS is centred (71: XDISC): each step ring at y+.4 stands on y, so the podium's top meets the floor at y0 (until
+ // 2026-12-12 the rings sat half a step low and the whole rotunda stood .2 m clear of them: check_kit_floating)
+ for(const [r,y] of[[R+6,-.8],[R+4,0],[R+2,.8]])kput('xDiscS',[0,y+.4,0],null,[r,.8,r],stone);kput('xDiscS',[0,1.8,0],null,[R+1,.4,R+1],stone);const y0=2.0;
  const NC=20,CR=R-1.2,CH=11;for(let i=0;i<NC;i++){const a=i/NC*TAU,x=Math.cos(a)*CR,z=Math.sin(a)*CR;xnCol(x,y0,z,CH,.36,-a,stone,gold);}
  for(let i=0;i<NC;i++){const a=(i+.5)/NC*TAU,x=Math.cos(a)*CR,z=Math.sin(a)*CR;xnArch('xArchP',x,y0+CH-3.6,z,Math.atan2(x,z),TAU*CR/NC-.4,4.2,.6,stone,{open:true});}
  // the gilt architrave: a ring now (it was a disc through the solid drum's dome), open over the rotunda
  for(const dy of[.3,.7])kput('xpAnnG',[0,y0+CH+dy,0],null,[CR+1.4,1,CR+1.4],gold);for(let i=0;i<40;i++){const a=i/40*TAU;vB('xGoldB',Math.cos(a)*(CR+1.4),y0+CH+.3,Math.sin(a)*(CR+1.4),TAU*(CR+1.4)/40+.05,.4,.1,Math.atan2(Math.cos(a),Math.sin(a)),gold);}
- xvFr(0,y0+CH+.1,0,.1,.1,.1,0);
  // the drum is a hollow rotunda in the black-and-white pattern system, white over black (the owner, 2026-11-09; 78d xbayBuild)
  const DR=R*.62,DH=8;xbayBuild(o,{y0,DR,DH,R,turq,wash:xC(xPick(XPAL.wash)),gold,stone,band:xC(xPick(XPAL.maroon))});
  // (the twig band and the cornice are rings round the hollow drum now: xbayBuild draws them)

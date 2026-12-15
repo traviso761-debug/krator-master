@@ -69,6 +69,19 @@ const errs=$('errs')||el('pre',{id:'errs'},doc.body);
 K.err=function(m){errs.style.display='block';errs.textContent+=m+'\n';};
 if(!root.onerror)root.onerror=(m,s,l,c,e)=>K.err((e&&e.stack)||(m+' @'+l+':'+c));
 if(!K._rejections){K._rejections=true;root.addEventListener('unhandledrejection',e=>K.err('promise: '+(e.reason&&e.reason.stack||e.reason)));}
+// ---------------------------------------------------------------- shader errors (HANDOFF-SKILLS-AND-EFFICIENCY-2026-12-12.md E3)
+// three r128 reports a shader that does not compile with console.error only ("THREE.WebGLProgram: shader error ..."), and its
+// mesh silently does not draw (crater-drylands lost its ground to a NaN in GLSL): forwarded to the panel, so it shows, and
+// verify.py --assert fails on it (the error panel; tools/harness.py's universal `error-panel`). Once a page: a console.error
+// that already forwards them (flagged __kShaderFwd, or the biome kits' own host-stage copy, whose test names WebGLProgram) is
+// left alone, so nothing is reported twice. Each ERROR: line (four at most), else the message's start. node core/host/test-loop.js
+{const C=root.console,ce=C&&C.error;
+ if(typeof ce==='function'&&!ce.__kShaderFwd&&!/WebGLProgram/.test(Function.prototype.toString.call(ce))){
+  let busy=false;
+  const fwd=function(...a){
+   if(!busy){busy=true;try{const m=a.map(String).join(' ');if(/shader error|WebGLProgram/.test(m))K.err('shader: '+(m.match(/ERROR:[^\n]*/g)||[m.slice(0,200)]).slice(0,4).join(' | '));}catch(e){}finally{busy=false;}}
+   return ce.apply(C,a);};
+  fwd.__kShaderFwd=true;C.error=fwd;}}
 
 // ---------------------------------------------------------------- the panels
 const FOLD=[];

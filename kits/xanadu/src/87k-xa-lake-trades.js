@@ -40,12 +40,14 @@ function buildXaSerai(G,o){reseed(34101+(o.v|0));const V=xV(o),W=40,D=40,R=7,G_D
  for(const x of[-8,8])vnDoor(x,.35,D/2-R1,Math.PI,1.2,2.3,'vWood',tim,timD,false);
  for(const x of[-8,0,8])vnDoor(x,.35,-D/2+R1,0,1.6,2.4,'vWood',tim,timD,false);
  for(const sx of[-1,1])for(const z of[-5,5])vnDoor(sx*(W/2-R1),.35,z,-sx*Math.PI/2,2.4,2.6,'vWood',tim,timD,false);
- for(const sx of[-1,1])for(let k=1;k<4;k++){xnTibWin(sx*(4+k*4.2),.35+H1+1.0,D/2+.05,0,.8,1.0,'glass',trim,{noVal:true});xnTibWin(sx*(4+k*4.2),.35+H1+H2*.45,-D/2-.05,Math.PI,.8,1.0,'glass',trim,{noVal:true});}
+ /* the upper windows on the ranges' battered outer faces (ranges[0..1]: R1 deep, their base faces at -/+D/2), at the sills */
+ const FZ=h=>D/2-R1/2+xnStackAt(W-3.2,R1,[H1,H2],h).d/2-.02;
+ for(const sx of[-1,1])for(let k=1;k<4;k++){xnTibWin(sx*(4+k*4.2),.35+H1+1.0,FZ(H1+1.0),0,.8,1.0,'glass',trim,{noVal:true});xnTibWin(sx*(4+k*4.2),.35+H1+H2*.45,-FZ(H1+H2*.45),Math.PI,.8,1.0,'glass',trim,{noVal:true});}
  /* the court: the central octagonal fountain, fodder racks under the side arcades, and caravan bales */
  xnFountain(0,.35,0,1.6,stone);
  for(let k=0;k<5;k++){const z=-D/2+R+3+k*5;xnFodder(-W/2+R1+.7,.35,z,2.8,Math.PI/2);xnFodder(W/2-R1-.7,.35,z,2.8,Math.PI/2);}
  for(let k=0;k<(V===2?6:4);k++)rng();
- vnSacks(-6,.35,6,6);vnSacks(5,.35,-5,5);vnCrate(7,.35+.45,6,1.1,.3);vnBarrel(-7,.35,-6,.36,.9,xC(0x8a6a48));}
+ vnSacks(-6,.35,6,6);vnSacks(5,.35,-5,5);vnCrate(7,.35,6,1.1,.3);   /* on the court's paving (it hung .45 m over it until 2026-12-12) */vnBarrel(-7,.35,-6,.36,.9,xC(0x8a6a48));}
 XA.def({key:'xa_serai',name:'Caravanserai',family:'Lake trades',tags:{type:['tavern/inn','market/shop'],wealth:'middle',lit:true},w:46,d:46,h:12,fw:41,fd:41,nv:3,build:buildXaSerai});
 // ---------------------------------------------------------------- the latex house
 function buildXaLatexHouse(G,o){reseed(34111+(o.v|0));const W=38,D=34,WH=3.2;

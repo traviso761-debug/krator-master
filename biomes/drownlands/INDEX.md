@@ -34,7 +34,7 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | `70-biome-drown.js` | <1 | DROWN — BIOME-API build entry & canopy query ([G (1) |
 | `84-host-ground.js` | 11 | HOST — ground, KGROUND (4 layers), KSTRATA, KDRA (1); registered KTAGS places, reserves, resources & K (184) |
 | `85-host-far.js` | 4 | HOST — farfield (KFAR, 14 km) & horizon baking ( (1) |
-| `86-host-works.js` | 8 | HOST — cFlit-qBon & Hueru-Kuran mooring/phytomin (1) |
+| `86-host-works.js` | 8 | HOST — !Flit-!Bon & Hueru-Kuran mooring/phytomin (1) |
 | `88-host-place.js` | <1 | HOST — station placement & alkaline chimney / se (1) |
 | `89-host-sky.js` | <1 | HOST — Krator shared sky over The Drownlands (co (1) |
 | `89a-host-atmos.js` | 1 | HOST — atmosphere binding, wind sway, height fog (1) |

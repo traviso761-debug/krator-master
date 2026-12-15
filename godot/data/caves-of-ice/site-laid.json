@@ -1,0 +1,317 @@
+{
+  "format": "krator-relocatable-site-laid",
+  "version": 1,
+  "id": "er.caves",
+  "name": "The Caves of Ice",
+  "relocatable": true,
+  "frame": {
+    "pin_sphere": [
+      -239375,
+      -63615
+    ],
+    "auto_orient_uphill": true,
+    "rot_rad": 0,
+    "note": "Change pin_sphere to drop the entire Caves of Ice sanctuary + local ground cut + stations at any new mountain coordinate."
+  },
+  "lots": [
+    {
+      "id": "ice:cave:0",
+      "kit": "xanadu-garden",
+      "key": "xa_ice_cave",
+      "v": 0,
+      "x": 0,
+      "z": 24,
+      "ry": 3.142,
+      "y": -0.15,
+      "w": 30,
+      "d": 32,
+      "h": 12,
+      "kind": "landmark"
+    },
+    {
+      "id": "ice:chapel:0",
+      "kit": "xanadu-garden",
+      "key": "xa_lhakhang",
+      "v": 0,
+      "x": -24,
+      "z": 2,
+      "ry": 1.571,
+      "y": 0.135,
+      "w": 16,
+      "d": 14,
+      "h": 10,
+      "kind": "sacred"
+    },
+    {
+      "id": "ice:kiosk:0",
+      "kit": "xanadu-garden",
+      "key": "xa_kiosk",
+      "v": 1,
+      "x": 22,
+      "z": 2,
+      "ry": -1.571,
+      "y": 0.06,
+      "w": 8,
+      "d": 8,
+      "h": 6,
+      "kind": "garden",
+      "garden": true
+    },
+    {
+      "id": "ice:stupa:0",
+      "kit": "xanadu-garden",
+      "key": "xa_stupa",
+      "v": 0,
+      "x": 20,
+      "z": -14,
+      "ry": 0,
+      "y": 0.06,
+      "w": 8,
+      "d": 8,
+      "h": 9,
+      "kind": "sacred"
+    },
+    {
+      "id": "ice:chabutra:0",
+      "kit": "xanadu-garden",
+      "key": "xa_planters",
+      "v": 2,
+      "x": -20,
+      "z": -14,
+      "ry": 0,
+      "y": 0.06,
+      "w": 8,
+      "d": 8,
+      "h": 8,
+      "kind": "garden",
+      "garden": true
+    },
+    {
+      "id": "ice:gate:0",
+      "kit": "xanadu-garden",
+      "key": "xa_garden_gate",
+      "v": 2,
+      "x": 0,
+      "z": -26,
+      "ry": 3.142,
+      "y": -0.74,
+      "w": 8,
+      "d": 4,
+      "h": 9,
+      "kind": "civic",
+      "garden": true
+    },
+    {
+      "id": "ice:screen:w",
+      "kit": "xanadu-garden",
+      "key": "xa_screen_wall",
+      "v": 1,
+      "x": -8.5,
+      "z": -26,
+      "ry": 3.142,
+      "y": -0.94,
+      "w": 9,
+      "d": 2,
+      "h": 3,
+      "kind": "garden",
+      "garden": true
+    },
+    {
+      "id": "ice:screen:e",
+      "kit": "xanadu-garden",
+      "key": "xa_screen_wall",
+      "v": 1,
+      "x": 8.5,
+      "z": -26,
+      "ry": 3.142,
+      "y": -0.94,
+      "w": 9,
+      "d": 2,
+      "h": 3,
+      "kind": "garden",
+      "garden": true
+    },
+    {
+      "id": "ice:shrine:0",
+      "kit": "xanadu",
+      "key": "xa_wayside_shrine",
+      "v": 0,
+      "x": -9.5,
+      "z": -42,
+      "ry": 1.1,
+      "y": -3.986,
+      "w": 6,
+      "d": 6,
+      "h": 4,
+      "kind": "sacred"
+    }
+  ],
+  "ways": [
+    {
+      "cls": "avenue",
+      "w": 5,
+      "tag": "Caves of Ice Sanctuary Approach",
+      "pts": [
+        [
+          0,
+          -115
+        ],
+        [
+          0,
+          -75
+        ],
+        [
+          0,
+          -45
+        ],
+        [
+          0,
+          -28
+        ],
+        [
+          0,
+          -24
+        ],
+        [
+          0,
+          4
+        ]
+      ]
+    },
+    {
+      "cls": "lane",
+      "w": 3.5,
+      "tag": "Sanctuary Forecourt Walk",
+      "pts": [
+        [
+          -13,
+          2
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          14,
+          2
+        ]
+      ]
+    }
+  ],
+  "stations": [
+    {
+      "id": "dlv_ancient_cell_door_socket_rig",
+      "name": "CryoVaultSocket",
+      "x": -3.2,
+      "z": 27.5,
+      "ry": 3.141592653589793,
+      "half": 1.2,
+      "y_off": 0.08
+    },
+    {
+      "id": "dlv_expedition_camp_map_brazier_rig",
+      "name": "IceExpeditionBrazier",
+      "x": 11.5,
+      "z": -6.5,
+      "ry": -1.0995574287564276,
+      "half": 1.3,
+      "y_off": 0
+    }
+  ],
+  "setpieces": [
+    {
+      "glb": "res://data/props/world/ruins_delve_setpieces_kit.glb",
+      "root": "Ruin_AncientDoorPoweredCyan",
+      "name": "CryoVaultBulkhead",
+      "x": 0,
+      "z": 31.2,
+      "ry": 3.141592653589793,
+      "box": [
+        4.2,
+        3.8,
+        1.2
+      ],
+      "y_off": 0.05
+    },
+    {
+      "glb": "res://data/xanadu/xanadu_oidong_trailside_kit.glb",
+      "root": "Longsong_QuietVaultStele",
+      "name": "IceCaveQuietVaultStele",
+      "x": -7.5,
+      "z": 7.5,
+      "ry": 0.47123889803846897,
+      "box": [
+        1.4,
+        2.6,
+        1.4
+      ],
+      "y_off": 0
+    },
+    {
+      "glb": "res://data/props/world/pilgrimage_diplomacy_trailside_kit.glb",
+      "root": "Pilgrim_XanaduCircuitChortenPillar",
+      "name": "SanctuaryThresholdChorten",
+      "x": 8.5,
+      "z": -34,
+      "ry": -0.7853981633974483,
+      "box": [
+        2.2,
+        4.2,
+        2.2
+      ],
+      "y_off": 0
+    }
+  ],
+  "lamps": [
+    [
+      -5.5,
+      -24
+    ],
+    [
+      5.5,
+      -24
+    ],
+    [
+      -6.5,
+      -6
+    ],
+    [
+      6.5,
+      -6
+    ],
+    [
+      -6,
+      8
+    ],
+    [
+      6,
+      8
+    ]
+  ],
+  "meltwater_rill": [
+    [
+      0,
+      20
+    ],
+    [
+      0,
+      7
+    ],
+    [
+      5.8,
+      4.5
+    ],
+    [
+      6.4,
+      -10
+    ],
+    [
+      6.4,
+      -42
+    ],
+    [
+      5.5,
+      -90
+    ]
+  ]
+}

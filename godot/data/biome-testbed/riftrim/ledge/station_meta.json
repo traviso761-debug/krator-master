@@ -1,0 +1,55 @@
+{
+  "biome": "riftrim",
+  "station": "ledge",
+  "page": "biomes/riftrim/dist/riftrim.html",
+  "box": [
+    60,
+    -2900,
+    580,
+    -2380
+  ],
+  "hero_view": {
+    "name": "station_hero",
+    "pos": [
+      422.2,
+      2746.9,
+      -2571
+    ],
+    "target": [
+      384,
+      2738.2,
+      -2600
+    ],
+    "agl": 8.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "station_hero",
+      "pos": [
+        422.2,
+        2746.9,
+        -2571
+      ],
+      "target": [
+        384,
+        2738.2,
+        -2600
+      ],
+      "agl": 8.5,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 20,
+    "instances": 32509,
+    "buckets": 5,
+    "triangles": 135352,
+    "materials": 34,
+    "textures": 28,
+    "records": 493,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-10"
+}

@@ -31,8 +31,9 @@ vec4 bu_tex(sampler2D t, vec2 uv, float m) {
 	return mix(texture(t, uv), texture(t, uv + KM_OFF), m);
 }
 
-// a normal map's tangent-space normal, blended the same way (three blends the unpacked vectors, then normalises)
+// a normal map's tangent-space normal, blended the same way (reconstructs z from .rg so both RGB8 and 2-channel RGTC/BC5 maps work)
 vec3 bu_normal(sampler2D t, vec2 uv, float m) {
-	return normalize(mix(texture(t, uv).xyz * 2.0 - 1.0, texture(t, uv + KM_OFF).xyz * 2.0 - 1.0, m));
+	vec2 xy = mix(texture(t, uv).rg, texture(t, uv + KM_OFF).rg, m) * 2.0 - 1.0;
+	return normalize(vec3(xy, sqrt(max(0.0, 1.0 - min(dot(xy, xy), 1.0)))));
 }
 #endif

@@ -136,7 +136,47 @@ at the drawn 1.3 m/s (3.25 m a game minute). `tests/loj_twenny_sim_audit_test.gd
   - **Vertex colours:** the page's glTF vertex colours are enabled at load (`_vertex_colours`). Godot's runtime loader leaves
     them off, so the station drew in bare textures and the island hut came out white.
 
-### The isle demo (Kautoa, Valapo): next
-Today `case:world-isle-kautoa` in `godot/krator/gallery_nav.gd` opens a page export (`data/world-isle-kautoa`,
-`world.glb`, citizens replayed by `krator/isle_sim.gd`), and `tests/isle/isle_books_test.gd` checks the JS week's
-books. The kit pack is `data/kits/islanders.glb` (and `.glb.json`). Not yet a live Godot sim.
+### Kautoa (and Valapo), Godot-native, 22 of 23
+The isle demo's capital as a native town (`claude/suspicious-mcnulty-c85041`): `settlements/isle-demo/tools/export-godot-town.js`
+bakes a town's ground, laid kit pieces (`data/kits/islanders.glb`) and sim records into `godot/data/kautoa` (and
+`valapo`; the shared island height is `data/isle-region`). `godot/isle_town.gd` extends `esper.gd` (SIM_LAYER
+`isles/is_sim_layer.gd`, INTERIORS `isles/is_interiors.gd`); `kautoa.tscn`, `valapo.tscn`; gallery row "Kautoan
+Kingdom" (`native:kautoa`). Audit `tests/kautoa_sim_audit_test.gd` (`--town=`, `--days=`, `--trace=id,id`), the Esper
+audit's copy; town test `tests/isle_town_test.gd`. 6040 people, 1188 households: over 4 days 22 of 23, walking 10.6% of
+the people's time at 4.29 m a game minute; C9 one household a meal short on day 33.
+- **The farmland is a partner, not a walk**: the fields lie 0.6 to 2 km from every home, past a 1x commute. They are a
+  `KTownAbstract` ("farms", 900 hands, `fields:<crop>` trades) whose buffalo carts (`CART`, 900 kg / 2.2 m3, crew 1)
+  run on the ship machinery (`ships`, `far: "farms"`, port and road minutes) to the store holding least food
+  (`_hungriest_store`), take pots, tools and salt out, and pay 80% of their takings back as the farms' rents (the
+  land is the crown's: without it the money drains out of the town). They stop bringing staples above
+  `FOOD_TARGET` and spice above what the ships will take (G1).
+- **Carriers load before they leave**: `_ship_load` LOAD_MIN before casting off, so the falls are seen at the quay; the
+  audit's I3 counts a holder's falls booked `exported` that minute as exports, not a remote use.
+- **Doors at reach**: a page door farther than reach + 4 m from its lot is pulled in (`doors_pulled_in`); a great house's
+  members use the hall's door.
+- **The nav graph's lanes**: grid nodes linked within `LINK_M` and, where `_seg_clear` (lot rectangles, Liang-Barsky),
+  within `LANE_M`; a walk under `DIRECT_M` with a clear line goes straight; the street is joined by `_entry_nav`.
+
+### The 1x walk: what absorbed it (Kautoa, 2026-12-13)
+Kautoa went from 27% of the people's time walking (and 2060 walks past 150 minutes) to 10.6%, with these:
+- **Posts near home**: a post only within `COMMUTE_M` (450 m) of home; days off staggered by place (both workers of a
+  two-post shop were off on the same day: C7).
+- **Porters' beat**: a porter takes only loads whose both ends are within `BEAT_M` of its store (and the drop within
+  `BEAT_M + 80` of home), hauls of at most `HAUL_M`; it musters at its store or right after a delivery. A porter's
+  load is tracked apart from its basket meal (`c.load`): a delivery once handed over the meal too.
+- **Meals where people are**: a worker who lives past `NEAR_M` packs a basket at the house (only at the door, from a
+  pantry holding three meals) and eats it at work (eat < 0.45); with none, a bowl at a cookshop within `NEAR_M` by the
+  streets (`_meal_shop`, paid; no retry for two hours after one found empty); the larder is eaten only at home, and
+  from odds and ends when no one food makes a meal; home late and hungry, it eats before it sleeps.
+- **Errands in the quarter**: the household's errand goes only to a food shop within `ERRAND_M` (320 m) of home, from
+  home (an errand to nowhere kept a whole household from work all day: the errand comes before work in the chain);
+  the hungry walk up to `FAR_ROUTE_M` (720 m) by the streets for a shop or the dole (`_in_reach`), and otherwise go to
+  work and buy a bowl there; leisure stays within `LEISURE_M` of the spot and of home, by route.
+- **The audit**: `TELEPORT_M` from the sim's walk; `STUCK_MIN` 300 (Kautoa is 2 km across); the entry day owes meals
+  by the hours left; reports the walking share, the longest walk, basket meals and walks over 150 minutes.
+- **Tried and dropped**: shopkeepers fetching their own stock (porters lost their loads: carried kg halved); stores
+  filled to twice a keep (food stuck store to store); the stores selling at the door (shops starved; 659 missed meals);
+  a supper rule for all (meals rose 6% and the larders ran out).
+
+Open: Valapo's audit (`--town=valapo`); the farm carts and lakatoi in-world; direct walks may cut lots; the HUD line
+still says "caravans"; Nephtos (no site drawing) and the islands' hamlets.

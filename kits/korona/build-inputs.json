@@ -3,12 +3,13 @@
  "runs": {
   "build.py": {
    "inputs": {
+    "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/inspector.js": "7f556b17e88d5f2b05c330acfb199ea551c55fb4542631f7e057e595294987c0",
     "core/catalog/krator-asset-engine.js": "857d45d9a71f62c958eb29dbe273d572b9e8262669c29f9f0433675451e2139d",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
     "core/catalog/krator-furniture-detail.js": "486e0ebf0c9910043764063e48046cf1e518a6d8a7d6814a13dca9af16d64507",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
     "core/door/90-core-door-host.js": "e54b3d68b7550ea68ae7ab67828ec5ec6873ad8efc30b85684c4cd0212ff9870",
@@ -19,7 +20,7 @@
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "kits/catalog/krator-master-furniture-generic-goods.js": "1436ca9a4c6d8556cb1c6e1647150f5ec7f80c8ab0ded0ba54638805b6c750de",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
-    "kits/catalog/krator-master-furniture.js": "09773ee896c9a5a9acd256dcf385c62a9e40e49e74f2b0d424749f10ee1905c2",
+    "kits/catalog/krator-master-furniture.js": "1be0415260a602adcc02461fa8b30c955aee0f524ec7eead113d2acdd31213d3",
     "kits/catalog/src/92-hover.js": "caf2efd0b8e1c16d53f072e89f0cbc4382093bfc94178a3e0fcb06b73d4458dd",
     "kits/catalog/src/93-polygon.js": "999d4f1f1dcc7b8fcf5b48631b6365c4b117c670dfbc35156732a0e88f5be2e1",
     "kits/catalog/tex/abalone.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
@@ -186,6 +187,8 @@
     "kits/korona/tex/wax.albedo.webp": "e786241ae2129e31f8a2954e3ae22d4bc67047eab67304addf0bd5275b76dea6",
     "kits/korona/tex/wicker.albedo.webp": "3c1bd19bbd34135e14575deb187f015756e065d15f7f18d6c44f02f68d3a2dcd",
     "kits/korona/tex/wood.albedo.webp": "5d03dd5859458b53c98efe9c157befece637f3210f20f81866da0458353033c6",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
@@ -195,13 +198,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/korona/build-manifest.json": "4b8621931f5d0d4229c26a05d4e3c2116e57481d60217d59901da3eeab4862f7",
-    "kits/korona/dist/korona.html": "46d7e6127920ab002b0e09a27989638cc55763270e1d20a177e941ef89b9e898",
+    "kits/korona/build-manifest.json": "d46b25db8ec0ddcf528f3f49d109b3815b82cb5cbc15e3686110748e4a002f5c",
+    "kits/korona/dist/korona.html": "7da04114c6c0391f6548a0448c4704a145bebf3077f2621318d6122adf15bc9d",
     "kits/korona/dist/korona.tex.kftex.js": "657358cc2f89e160dc7e2598d0b6c508736ad84facb8392a703803a61801581c"
    },
    "outputs_raw": {
-    "kits/korona/build-manifest.json": "4b8621931f5d0d4229c26a05d4e3c2116e57481d60217d59901da3eeab4862f7",
-    "kits/korona/dist/korona.html": "46d7e6127920ab002b0e09a27989638cc55763270e1d20a177e941ef89b9e898",
+    "kits/korona/build-manifest.json": "d46b25db8ec0ddcf528f3f49d109b3815b82cb5cbc15e3686110748e4a002f5c",
+    "kits/korona/dist/korona.html": "7da04114c6c0391f6548a0448c4704a145bebf3077f2621318d6122adf15bc9d",
     "kits/korona/dist/korona.tex.kftex.js": "657358cc2f89e160dc7e2598d0b6c508736ad84facb8392a703803a61801581c"
    }
   },
@@ -213,7 +216,7 @@
     "core/catalog/krator-asset-engine.js": "857d45d9a71f62c958eb29dbe273d572b9e8262669c29f9f0433675451e2139d",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
     "core/catalog/krator-furniture-detail.js": "486e0ebf0c9910043764063e48046cf1e518a6d8a7d6814a13dca9af16d64507",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
     "core/door/90-core-door-host.js": "e54b3d68b7550ea68ae7ab67828ec5ec6873ad8efc30b85684c4cd0212ff9870",
@@ -234,7 +237,7 @@
     "kits/catalog/krator-master-furniture-generic-goods.js": "1436ca9a4c6d8556cb1c6e1647150f5ec7f80c8ab0ded0ba54638805b6c750de",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
     "kits/catalog/krator-master-furniture-oidong.js": "14bcc5e915539bb4c31808ff81faf2d1537509521ce8602fb5bb08078b979182",
-    "kits/catalog/krator-master-furniture.js": "09773ee896c9a5a9acd256dcf385c62a9e40e49e74f2b0d424749f10ee1905c2",
+    "kits/catalog/krator-master-furniture.js": "1be0415260a602adcc02461fa8b30c955aee0f524ec7eead113d2acdd31213d3",
     "kits/catalog/src/92-hover.js": "caf2efd0b8e1c16d53f072e89f0cbc4382093bfc94178a3e0fcb06b73d4458dd",
     "kits/catalog/src/93-polygon.js": "999d4f1f1dcc7b8fcf5b48631b6365c4b117c670dfbc35156732a0e88f5be2e1",
     "kits/catalog/tex/abalone.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
@@ -413,13 +416,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/korona/build-manifest-chapters.json": "f4b32a4b7f37e1b1e017749086b3f0996150baddf7c33109e25dbfe61982c84d",
-    "kits/korona/dist/korona-chapters.html": "2dc940c46281bf29b49cb1fc435b4336e350a9fb257b84cddaa9d1dc57e0490c",
+    "kits/korona/build-manifest-chapters.json": "d5d4b76b71729d8fcc42c0fca16f8ef7eb7fbf45219a32b01cfecc9e47d6b835",
+    "kits/korona/dist/korona-chapters.html": "a0be266a3ccd9d33c75ed18bf6ad9296695cc28ff5fec259484b6fa1e72651f6",
     "kits/korona/dist/korona-chapters.tex.kftex.js": "4f2c0851fc2881e90d64076efe0afad6b783c04fbff7364410b54f58f2133534"
    },
    "outputs_raw": {
-    "kits/korona/build-manifest-chapters.json": "f4b32a4b7f37e1b1e017749086b3f0996150baddf7c33109e25dbfe61982c84d",
-    "kits/korona/dist/korona-chapters.html": "2dc940c46281bf29b49cb1fc435b4336e350a9fb257b84cddaa9d1dc57e0490c",
+    "kits/korona/build-manifest-chapters.json": "d5d4b76b71729d8fcc42c0fca16f8ef7eb7fbf45219a32b01cfecc9e47d6b835",
+    "kits/korona/dist/korona-chapters.html": "a0be266a3ccd9d33c75ed18bf6ad9296695cc28ff5fec259484b6fa1e72651f6",
     "kits/korona/dist/korona-chapters.tex.kftex.js": "4f2c0851fc2881e90d64076efe0afad6b783c04fbff7364410b54f58f2133534"
    }
   }

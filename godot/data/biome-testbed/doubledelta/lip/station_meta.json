@@ -1,0 +1,60 @@
+{
+  "biome": "doubledelta",
+  "station": "lip",
+  "source": "biomes/doubledelta/PLAN.md & CROOK-RIA-DECISIONS.md \u00a72.1 (Godot-native flat <+25 m hydro-elastic sponge-bioherm & sea-pen delta, blue-clay ria-amber scours & bitumen seeps, +38 m Ria Sound trimline/bluff, outer surf-bar & western serpentinite fault-lip contact)",
+  "synthetic": "dd_lip",
+  "box": [
+    -360.0,
+    -360.0,
+    360.0,
+    360.0
+  ],
+  "hero_view": {
+    "name": "Western Serpentinite Fault-Lip Contact \u2014 Green/Red Ultramafic Scarp Facing Flat Sedimentary Sponge Spit",
+    "pos": [
+      62.0,
+      6.8,
+      -96.0
+    ],
+    "target": [
+      -42.0,
+      2.4,
+      -18.0
+    ],
+    "agl": 6.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Western Serpentinite Fault-Lip Contact \u2014 Green/Red Ultramafic Scarp Facing Flat Sedimentary Sponge Spit",
+      "pos": [
+        62.0,
+        6.8,
+        -96.0
+      ],
+      "target": [
+        -42.0,
+        2.4,
+        -18.0
+      ],
+      "agl": 6.5,
+      "wet": false
+    },
+    {
+      "name": "West Ultramafic Scarp (+25 m Araucaria, Teal-Sap Pycnandra & +52.5 m Tsunami-Safe Shore-Kin Byssus-Court)",
+      "pos": [
+        -192.0,
+        49.2,
+        -42.0
+      ],
+      "target": [
+        -258.0,
+        54.9,
+        -74.0
+      ],
+      "agl": 6.5,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-12"
+}

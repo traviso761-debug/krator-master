@@ -88,8 +88,9 @@ const XM = XAK.VERN.place, CASES = [];
 for (const w of ['poor', 'middle', 'rich']) {
   for (const e of { poor: ['hut', 'rowend', 'ghat'], middle: ['terrace', 'rowend', 'arcade', 'ghat'], rich: ['terrace'] }[w]) CASES.push([w, { frame: e }]);
   for (const t of ['fisher', 'dyer', 'weaver', 'potter', 'beekeeper', 'farmer', 'herder', 'gardener', 'silk', 'devout']) CASES.push([w, { trade: t }]);
+  for (const d of ['cellar', 'one', 'one-tall', 'two', 'two-tall']) CASES.push([w, { drop: d }]);
 }
-CASES.push(['poor', { small: true }], ['poor', { small: true, trade: 'fisher' }], ['middle', { mix: { frame: { terrace: 2, arcade: 1 }, part: { badgir: 5 } } }]);
+CASES.push(['poor', { small: true }], ['poor', { small: true, drop: 'two-tall' }], ['poor', { small: true, trade: 'fisher' }], ['middle', { mix: { frame: { terrace: 2, arcade: 1 }, part: { badgir: 5 } } }]);
 const NO = Math.max(6, Math.round(N / 8));
 for (const [wealth, opt] of CASES) {
   const key = 'xa_mod_' + wealth, D = dims[key], lab = key + ' ' + JSON.stringify(opt);

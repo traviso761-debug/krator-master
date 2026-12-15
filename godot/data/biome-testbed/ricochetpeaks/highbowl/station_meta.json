@@ -1,0 +1,60 @@
+{
+  "biome": "ricochetpeaks",
+  "station": "highbowl",
+  "source": "biomes/ricochetpeaks/PLAN.md (Godot-native 12-crater secondary-impact boreal archipelago, inverted treeline & Erebus ice chimneys)",
+  "synthetic": "rp_highbowl",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "High Frozen Bowl (+5,100 m) \u2014 Five Hollow Erebus Fumarolic Rime-Ice Chimneys & Frozen Crater Tarn",
+    "pos": [
+      -48.0,
+      5108.1,
+      -42.0
+    ],
+    "target": [
+      6.0,
+      5103.8,
+      8.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "High Frozen Bowl (+5,100 m) \u2014 Five Hollow Erebus Fumarolic Rime-Ice Chimneys & Frozen Crater Tarn",
+      "pos": [
+        -48.0,
+        5108.1,
+        -42.0
+      ],
+      "target": [
+        6.0,
+        5103.8,
+        8.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Steaming Ice-Chimney Throats, Thermophilic Steam-Moss & Frost-Shattered Suevite Rim",
+      "pos": [
+        46.0,
+        5108.2,
+        -32.0
+      ],
+      "target": [
+        -14.0,
+        5103.8,
+        16.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

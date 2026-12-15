@@ -57,3 +57,16 @@ Distilled from sealing and auditing all 85 Krator settlement building kits (`too
 7. **Tetrastyle Porticos, Ring Verandas, Pitched Spandrels & Open Courtyard Galleries (`dalab`, `talovolci`, `xanadu`)**:
    - Widen central intercolumniation on 4-column (`tetrastyle`) porticos (`innerU >= doorW / 2 + colR + 0.18`), half-step circular ring-veranda posts (`(k + 0.5) / n * TAU`) so `k = 0` never lands at `a = 0` in front of the door, and split forecourt pergolas/benches clear of `±(porticoW / 2 + 0.6 m)` (`dalab_healers`, `dalab_noble_b`).
    - Never extend rectangular wall spandrels or pediment backing boxes into pitched gable/hip volumes where eaves drop below `wallTop` (`talovolci`), and recess courtyard room ranges `>= 1.8 m` behind `{ open: true }` arcades with soffit ceilings and upper balustrades (`xa_serai` `riwaq`) so arches never fill with opaque mud backing.
+
+---
+
+## 5. Ruined Skyscraper Host & `KRAND`-Dependent `hykkousoi` Sealing Traps (`export_ys_ruins_glb.py`)
+
+1. **`hykkousoi` Missing `08-core-rand.js` (`KRAND`) in `_seal_vernacular`**:
+   - `tools/kit_pack.py`'s `hyk: True` path wraps `settlements/isle-demo/bundles.py` (`bundle_hykkousoi`) without `core/rand/08-core-rand.js`, silently skipping 7 `KRAND`-dependent pieces (`hyk_pearlmongers_guild`, `hyk_house_rich_1..3`, `hyk_shop_pearl`, `hyk_shrine_tides`, `hyk_shrine_seagods`). Export those 7 pieces via `python3 settlements/ys/tools/export_ys_ruins_glb.py --extra-hyk` (`ys-hyk-extra.glb`) without touching `tools/kit_pack.py` (which 14 page builds read).
+2. **`KDOOR` / `KGLASS` / `KDOOR_LEAF` Scope for `69e5-iziz-openings.js`**:
+   - Any custom sealer concatenating `69e5-iziz-openings.js` must load `core/door/{10-core-door,20-core-glass,30-core-door-leaf}.js` in `pre_core` via `kp._concat_bound(pre_core)` and bind `KDOOR`, `KGLASS`, `KDOOR_LEAF` into the closure, or `KGLASS.pane` throws `ReferenceError`.
+3. **6-Registry Material Stamping on Adapted `HOSTSPEC_*` Skyscrapers**:
+   - `settlements/ys/src` skyscraper and civic ruin builders draw from `MAT`, `HAC_MAT`, `HBH_MAT`, `HFT_MAT`, `HBS_MAT`, and `HST_MAT`. Stamp `m.userData.fam` across all six tables (remapping clean `white -> whiteWorn` and `concrete -> concreteR` on `d >= 1` ruins) before `_ysrProto()` runs so zero surfaces export with `fam: ""`.
+4. **`buildSkyH` `d = 1` Implicit `H * 0.7` Shear, `spireY` Mast & `hkBarnB` Speck Bloat**:
+   - At `d = 1` with `cutY == null`, `71-sky-h.js` shears the Warden keep at `H * 0.7 = 231 m` and omits the spire (`if (cut == null)`), while `HOSTSPEC` `crownY = 318` and `spire = 371` float `hyk_pharos_crown` `87 m` above the keep and trigger a `60 m` nacre mast (`74e-hyk-pharos.js` `bw.y < top + 5`). Pass explicit `cutY: 228` and `host.rec.spireY = null` on `d >= 1` ruined hosts, and clear 8-cm `KIT.items.hkBarnB` micro-speck spam (`43,040` tris/host) before `kbake()` (`5.24M -> 1.63M` tris, `327 MB -> 146 MB`).

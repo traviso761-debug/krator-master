@@ -485,6 +485,51 @@ func build_far_col_texture() -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 
+func build_far_nc_texture() -> ImageTexture:
+	if f_nx < 2 or f_nz < 2 or f_h.size() < f_nx * f_nz:
+		return null
+	var n := f_nx * f_nz
+	var ncf := PackedFloat32Array()
+	ncf.resize(n * 4)
+	var has_w := f_w.size() >= n
+	var inv_s := 1.0 / maxf(f_step, 1.0)
+	for j: int in f_nz:
+		var jm1 := maxi(j - 1, 0)
+		var jp1 := mini(j + 1, f_nz - 1)
+		var jm3 := maxi(j - 3, 0)
+		var jp3 := mini(j + 3, f_nz - 1)
+		var dy := maxf(float(jp1 - jm1) * f_step, 1.0)
+		for i: int in f_nx:
+			var im1 := maxi(i - 1, 0)
+			var ip1 := mini(i + 1, f_nx - 1)
+			var im3 := maxi(i - 3, 0)
+			var ip3 := mini(i + 3, f_nx - 1)
+			var s := j * f_nx + i
+			var o := s * 4
+			var hs := f_h[s]
+			var m1 := 0.25 * (f_h[j * f_nx + im1] + f_h[j * f_nx + ip1] + f_h[jm1 * f_nx + i] + f_h[jp1 * f_nx + i]) - hs
+			var m3 := 0.25 * (f_h[j * f_nx + im3] + f_h[j * f_nx + ip3] + f_h[jm3 * f_nx + i] + f_h[jp3 * f_nx + i]) - hs
+			var conc := maxf(0.0, m1 * inv_s * 1.45) + maxf(0.0, m3 * inv_s * 0.55)
+			var cav := clampf(1.0 - conc * 0.58, 0.34, 1.0)
+			var dx := maxf(float(ip1 - im1) * f_step, 1.0)
+			var hx := (f_h[j * f_nx + ip1] - f_h[j * f_nx + im1]) / dx
+			var hz := (f_h[jp1 * f_nx + i] - f_h[jm1 * f_nx + i]) / dy
+			var nl := sqrt(hx * hx + 1.0 + hz * hz)
+			var nx_f := -hx / nl
+			var nz_f := -hz / nl
+			var wet := 0.0
+			if has_w:
+				var ws := maxf(f_w[s], maxf(maxf(f_w[j * f_nx + im1], f_w[j * f_nx + ip1]), maxf(f_w[jm1 * f_nx + i], f_w[jp1 * f_nx + i])))
+				if ws > -1e6 and hs < ws + 3.0:
+					wet = clampf(1.0 - maxf(0.0, hs - ws) / 3.0, 0.0, 0.88)
+			ncf[o] = nx_f * 0.5 + 0.5
+			ncf[o + 1] = nz_f * 0.5 + 0.5
+			ncf[o + 2] = cav
+			ncf[o + 3] = wet
+	var img := Image.create_from_data(f_nx, f_nz, false, Image.FORMAT_RGBAF, ncf.to_byte_array())
+	return ImageTexture.create_from_image(img)
+
+
 func _rasterize_water_node(n: Node, parent_xf: Transform3D) -> void:
 	var xf := parent_xf * (n as Node3D).transform if n is Node3D else parent_xf
 	if n is MeshInstance3D:

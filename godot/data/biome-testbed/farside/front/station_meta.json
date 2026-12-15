@@ -1,0 +1,60 @@
+{
+  "biome": "farside",
+  "station": "front",
+  "source": "biomes/farside/PLAN.md (Godot-native 40 m terrestrial land-kelp coast, emergent spray-coral strand, dead-kauri invasion front & Yith fog-sponge ridge)",
+  "synthetic": "fs_front",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Steady-State Kelp Invasion Front (+1,450 m) \u2014 Land Kelp vs Silvered Drowned-Kauri Dead Belt & Living Rainforest",
+    "pos": [
+      -14.0,
+      1449.6,
+      74.0
+    ],
+    "target": [
+      4.0,
+      1435.9,
+      -28.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Steady-State Kelp Invasion Front (+1,450 m) \u2014 Land Kelp vs Silvered Drowned-Kauri Dead Belt & Living Rainforest",
+      "pos": [
+        -14.0,
+        1449.6,
+        74.0
+      ],
+      "target": [
+        4.0,
+        1435.9,
+        -28.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Wineweed-Draped Kauri Snags, Burned Ash Strips & Kelp-Goat Line",
+      "pos": [
+        28.0,
+        1442.1,
+        -56.0
+      ],
+      "target": [
+        -26.0,
+        1448.7,
+        12.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

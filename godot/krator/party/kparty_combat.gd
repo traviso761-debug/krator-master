@@ -1632,6 +1632,8 @@ func add_creature(c: KCombatCreature, side: String, skill: float = 1.0) -> Dicti
 		if not links.has_link(String(row["attack"])):
 			links._register_link(KCombatLinks._normalize_link(row))
 	var st := KCombatBestiary.stats_for(c.spec)
+	if bool(c.spec.get("stationary", false)):
+		st.fearless = true                         # (a rooted predatory plant never breaks and runs)
 	st.melee_attack *= skill
 	st.melee_defense *= skill
 	st.dodge *= skill
@@ -2425,8 +2427,8 @@ func _ease_apart(dt: float) -> void:
 				continue
 			var dirn := (off / d) if d > 0.02 else Vector3(1.0, 0.0, 0.0).rotated(Vector3.UP, float(i * 7 + j * 3))
 			var push := minf((SHOULDER_M - d) * 0.5, EASE_MPS * dt)
-			var a_fixed := (a["ai"] as KCombatAI).manual
-			var b_fixed := (b["ai"] as KCombatAI).manual
+			var a_fixed := (a["ai"] as KCombatAI).manual or bool(ma.get("slaved"))
+			var b_fixed := (b["ai"] as KCombatAI).manual or bool(mb.get("slaved"))
 			if a_fixed and b_fixed:
 				continue
 			if not a_fixed:
@@ -2649,7 +2651,7 @@ func _step_status(dt: float) -> void:
 		# body itself, as a CharacterBody3D adds it to its velocity
 		var dr := hazards.drift(feet + Vector3(0.0, 0.8, 0.0))
 		var pull: Vector3 = dr["pull"]
-		if pull.length() > 0.001 and not ragdolls.has(m):
+		if pull.length() > 0.001 and not ragdolls.has(m) and not bool(m.get("slaved")):
 			m.position += Vector3(pull.x, 0.0, pull.z) * dt
 		f["drift_speed"] = float(dr["speed"])
 		# how fast it walks: its statuses and stance (a cart or a load set their own pace)

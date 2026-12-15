@@ -1,0 +1,67 @@
+{
+ "biome": "Oidong Valley",
+ "frame": "the sphere frame: drawn metres east and south of px 960,1540 (region scene_to_sphere)",
+ "box": [
+  -223456.0,
+  -63584.0,
+  -186272.0,
+  -45536.0
+ ],
+ "cell": 16.0,
+ "n": [
+  2324,
+  1128
+ ],
+ "scale": 16.0,
+ "encoding": "L8: 128 + signed distance / scale (negative inside), clamped",
+ "inside_cells": 721890,
+ "neighbours": {
+  "(none)": 934,
+  "Ricochet Peaks": 391,
+  "High Rift": 85,
+  "xanadu": 28
+ },
+ "stations": {
+  "valley": {
+   "px": [
+    1080,
+    1595
+   ],
+   "drawn": [
+    -211997.6,
+    -57038.3
+   ]
+  },
+  "passes": {
+   "px": [
+    1212,
+    1637
+   ],
+   "drawn": [
+    -198773.2,
+    -52901.0
+   ]
+  },
+  "hearths": {
+   "px": [
+    1186,
+    1591
+   ],
+   "drawn": [
+    -201299.6,
+    -57730.8
+   ]
+  },
+  "lotus-mirror": {
+   "px": [
+    1226,
+    1626
+   ],
+   "drawn": [
+    -197341.6,
+    -54090.6
+   ]
+  }
+ },
+ "tool": "openworld/xanadu-sphere/tools/bake_biome_mask.py"
+}

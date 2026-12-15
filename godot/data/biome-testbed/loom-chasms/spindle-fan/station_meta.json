@@ -1,0 +1,60 @@
+{
+  "biome": "loom-chasms",
+  "station": "spindle-fan",
+  "source": "biomes/loom-chasms/PLAN.md (Godot-native geological & Yuni station)",
+  "synthetic": "loom_spindle_fan",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Spindle Fan Yuni Homesteads to Monocline Slot",
+    "pos": [
+      -112.0,
+      2162.1,
+      24.0
+    ],
+    "target": [
+      68.0,
+      2147.5,
+      -18.0
+    ],
+    "agl": 9.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Spindle Fan Yuni Homesteads to Monocline Slot",
+      "pos": [
+        -112.0,
+        2162.1,
+        24.0
+      ],
+      "target": [
+        68.0,
+        2147.5,
+        -18.0
+      ],
+      "agl": 9.5,
+      "wet": false
+    },
+    {
+      "name": "Spindle Rim Cableway Hoist & Living-Cable Slot",
+      "pos": [
+        84.0,
+        2153.2,
+        22.0
+      ],
+      "target": [
+        168.0,
+        1984.9,
+        -28.0
+      ],
+      "agl": 9.5,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-09"
+}

@@ -68,11 +68,17 @@ function shoreErr(h, F) {
   }
   return { worst, at, miss };
 }
-// a bench's spread: max - min over its inside (20 m in from its ends, 4 m from its edges)
+// a bench's spread: max - min over its inside (20 m in from its ends, 4 m from its edges); on a town on its own ground (layout.own)
+// the bench is a terrace along the contour, level across its depth at each x: the worst spread across it
 function benchSpread(h, key, B) {
-  let lo = Infinity, hi = -Infinity;
-  for (let x = B.x0 + 20; x <= B.x1 - 20; x += 10) for (let d = B.d0 + 4; d <= B.d1 - 4; d += 6) { const v = h(x, xlShoreZ(key, x) - d); lo = Math.min(lo, v); hi = Math.max(hi, v); }
-  return hi - lo;
+  const own = !!XL.SPECS[key].layout.own;
+  let lo = Infinity, hi = -Infinity, worst = 0;
+  for (let x = B.x0 + 20; x <= B.x1 - 20; x += 10) {
+    if (own) { lo = Infinity; hi = -Infinity; }
+    for (let d = B.d0 + 4; d <= B.d1 - 4; d += 6) { const v = h(x, xlRowZ(key, x, d));   /* along the bench's row (layout.hug's contour rows bend it) */ lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    if (own) worst = Math.max(worst, hi - lo);
+  }
+  return own ? worst : hi - lo;
 }
 // the band: the page against the region round the footprint's edge and the band's outer edge
 function bandErr(h, F) {
@@ -102,7 +108,7 @@ for (const key of KEYS) {
     sp.map(s => s.toFixed(3)).join(', ') + ' m; levels ' + G.benches.map(B => B.y).join(', ') + ' m');
   T.neg(N + ': ...its negative: a bench left on the slope is caught', g => benchSpread(g, key, G.benches[0]) <= .5,
     /* the bench's band as a slope: the profile, and a 5 % grade on it (Phish-Markit's first bench lies on a plateau on the re-run's model) */
-    (x, z) => { const d = xlShoreZ(key, x) - z, B = G.benches[0]; return d > B.d0 && d < B.d1 && x > B.x0 && x < B.x1 ? xlProf(F, d) + .05 * (d - B.d0) : h(x, z); }, h);
+    (x, z) => { const d = xlDwInv(key, x, xlShoreZ(key, x) - z), B = G.benches[0]; return d > B.d0 && d < B.d1 && x > B.x0 && x < B.x1 ? xlProf(F, d) + .05 * (d - B.d0) : h(x, z); }, h);
   // 4. the band
   const BE = bandErr(h, F), tol = .015 * S.world.band;
   T.ok(N + ': no step at the band: the ground at the footprint\'s edge (R ' + S.world.R + ' m) and the band\'s (+' + S.world.band + ' m) within ' + tol.toFixed(1) + ' m of the region\'s', BE.worst <= tol && F.check.ring.length >= 48,   /* a third of the 144 points at least: a town whose pin stands far inland of its landing (Pāṭari, Hoṭ-Bāṭh) has much of its ring over the lake, which the fit leaves out */

@@ -1,0 +1,60 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.704,
+    0.297
+   ],
+   "seam_before": [
+    0.692,
+    0.302
+   ],
+   "source_size": [
+    1024,
+    698
+   ]
+  },
+  "options": {
+   "band": 0.004,
+   "dark_gloss": 0.0,
+   "delight": 0.0,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": true,
+   "lift": 0.0,
+   "mute": 0.0,
+   "normal_strength": 0.3,
+   "pattern": false,
+   "rough": 0.85,
+   "rough_var": 0.1,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "paint",
+  "id": "xanadu-atitlan/windmills-grain",
+  "metal": 0,
+  "pattern": true,
+  "roughness": 0.85,
+  "scale": [
+   4.4,
+   3
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "windmills-grain.png",
+  "generator": "kits/xanadu/tools/xat_murals.js (recipe windmillsgrain, palette alphgrain), procedural",
+  "licence": "generated for this project",
+  "sha1": "2daa83d9d1ac5e274bbef1a840d1f9d99551a618"
+ }
+}

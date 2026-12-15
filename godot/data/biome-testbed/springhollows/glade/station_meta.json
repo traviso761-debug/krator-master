@@ -1,0 +1,60 @@
+{
+  "biome": "springhollows",
+  "station": "glade",
+  "source": "biomes/springhollows/PLAN.md (Godot-native cherty-dolomite & purple-red rhyolite-porphyry karst plateau: 26 m3/s mammoth-spring resurgence arch & cypress hollow, Tlila-Wada whitewater shut-in & boat-lift, 18 m sinkhole skylight & 14 m MVT celestine cathedral, saffron terraces, 412-yr Bleach-Scar & +2,570 m Carnelian porphyry sky-island)",
+  "synthetic": "sp_glade",
+  "box": [
+    -360.0,
+    -360.0,
+    360.0,
+    360.0
+  ],
+  "hero_view": {
+    "name": "Onyx Kipuka & 15.5 m Arched Chert-Breccia Natural Bridge Below the Red-Porphyry Pine Glade",
+    "pos": [
+      -16.0,
+      22.4,
+      -54.0
+    ],
+    "target": [
+      -38.0,
+      -12.6,
+      -28.0
+    ],
+    "agl": 7.0,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Onyx Kipuka & 15.5 m Arched Chert-Breccia Natural Bridge Below the Red-Porphyry Pine Glade",
+      "pos": [
+        -16.0,
+        22.4,
+        -54.0
+      ],
+      "target": [
+        -38.0,
+        -12.6,
+        -28.0
+      ],
+      "agl": 7.0,
+      "wet": false
+    },
+    {
+      "name": "412-Year Ancient Defoliant Caliche Bleach-Scar & Active Stranglervine Pioneer Front",
+      "pos": [
+        -88.0,
+        16.4,
+        62.0
+      ],
+      "target": [
+        -148.0,
+        12.7,
+        112.0
+      ],
+      "agl": 7.0,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-12"
+}

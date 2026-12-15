@@ -1,0 +1,60 @@
+{
+  "biome": "deeps",
+  "station": "dorado_sunken",
+  "source": "biomes/deeps/PLAN.md + Global Scale-Model-5.1 Underwater Bathymetric Suite (7 Hydro-Provinces, 6 Depth Tiers 0-2,448 m / 184.3 atm at 0.75 g)",
+  "synthetic": "dp_dorado_sunken",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Dorado Drowned Metropolis \u2014 Flooded Skybridges, Arcology Towers & Breached Crater",
+    "pos": [
+      -42.0,
+      -25.5,
+      -46.0
+    ],
+    "target": [
+      14.0,
+      -144.7,
+      18.0
+    ],
+    "agl": 14.0,
+    "wet": true
+  },
+  "views": [
+    {
+      "name": "Dorado Drowned Metropolis \u2014 Flooded Skybridges, Arcology Towers & Breached Crater",
+      "pos": [
+        -42.0,
+        -25.5,
+        -46.0
+      ],
+      "target": [
+        14.0,
+        -144.7,
+        18.0
+      ],
+      "agl": 14.0,
+      "wet": true
+    },
+    {
+      "name": "The Lake That Falls \u2014 Looking Down Into the Breached Arcology Reactor Throat",
+      "pos": [
+        12.0,
+        -106.7,
+        -22.0
+      ],
+      "target": [
+        18.0,
+        -181.6,
+        24.0
+      ],
+      "agl": 8.0,
+      "wet": true
+    }
+  ],
+  "exported": "2026-12-13"
+}

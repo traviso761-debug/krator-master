@@ -175,7 +175,7 @@ FURN({
   culture: 'islander', tier: 'common', type: 'stove', role: 'hearth',
   setting: 'indoor', rooms: ['kitchen', 'cottage', 'living', 'hall', 'isl_uma_house', 'isl_rumah_longhouse'],
   anchor: 'floor', clearance: { front: 0.65, back: 0.25, left: 0.25, right: 0.25 },
-  materials: ['stone', 'timber', 'rope', 'terracotta', 'emissive'],
+  materials: ['stone', 'timber', 'rope', 'terracotta', 'emissive', 'bamboo', 'reed'],
   w: 1.48, d: 1.18, h: 1.92, variants: 2, variantNames: ['sikau-four-post', 'smoked-grain-loft'],
   build: function (F) {
     /* Basalt kerb & packed ash-bed w/ 3 sacred hearth-stones (mata marapu) */
@@ -317,6 +317,9 @@ FURN({
       islFurn_paintHinggiIkat(bg, F.css(F.col('clothRedEarth')), F.css(F.col('tapaWhite')), F.css(F.col('clothSea')), F.css(F.col('brassMamuli'))), 'cloth');
     /* Polished ironwood beater-sword resting across lower shed */
     F.box(0.06, 0.78, 0.04, 1.08, 0.06, 0.022, 0.05, F.col('ironwood'), 'wood');
+    /* Wall batten flush to z = -d/2, the raked upright heads lashed back to it with coir */
+    F.box(0, 1.70, -0.31, 1.28, 0.08, 0.06, 0, F.col('timberKoaDark'), 'wood');
+    for (const sx of [-0.58, 0.58]) F.rod(sx, 1.78, -0.20, sx, 1.74, -0.29, 0.012, F.col('ropeCoir'), 'rope');
   }
 });
 
@@ -393,8 +396,8 @@ FURN({
   culture: 'islander', tier: 'common', type: 'table', job: 'shipwrighting',
   setting: 'both', rooms: ['study', 'hall', 'workshop', 'signals', 'isl_rumah_longhouse', 'isl_chief_hall'],
   anchor: 'floor', clearance: { front: 0.6, back: 0.6, left: 0.45, right: 0.45 },
-  materials: ['timber', 'bamboo', 'rope', 'nacre', 'bone'],
-  w: 1.62, d: 0.96, h: 0.78, variants: 2, variantNames: ['swell-rebbelib', 'star-compass'],
+  materials: ['timber', 'bamboo', 'rope', 'nacre', 'bone', 'reed'],
+  w: 1.62, d: 0.96, h: 0.84, variants: 2, variantNames: ['swell-rebbelib', 'star-compass'],
   build: function (F) {
     /* Twin dugout-canoe-rib A-frame trestles lashed with sennit */
     for (const sx of [-0.62, 0.62]) {
@@ -480,8 +483,8 @@ FURN({
     /* Acoustic resonant groove carved along underside/flanks */
     F.box(0, 0.22, 0, 1.24, 0.06, 0.36, 0, F.col('ironwood'), 'wood');
     /* Draped sheet of damp paper-mulberry tapa barkcloth over anvil & squared ironwood i'e mallet */
-    F.box(-0.12, 0.40, 0, 0.68, 0.025, 0.36, 0, F.col('tapaWhite'), 'tapa');
-    F.box(-0.12, 0.18, 0.185, 0.66, 0.23, 0.022, 0, F.variant === 0 ? F.col('tapaSand') : F.col('tapaBark'), 'tapa');
+    F.box(-0.12, 0.40, 0, 0.68, 0.025, 0.36, 0, F.col('tapaWhite'), 'cloth');
+    F.box(-0.12, 0.18, 0.185, 0.66, 0.23, 0.022, 0, F.variant === 0 ? F.col('tapaSand') : F.col('tapaBark'), 'cloth');
     F.box(0.42, 0.41, 0.02, 0.065, 0.065, 0.26, 0.35, F.col('ironwood'), 'wood');
     F.rod(0.42, 0.44, 0.14, 0.50, 0.44, 0.28, 0.018, F.col('timberKoaLight'), 'wood');
   }
@@ -493,11 +496,14 @@ FURN({
   culture: 'islander', tier: 'common', type: 'workstation', role: 'forge', job: 'smithing',
   setting: 'both', rooms: ['smithy', 'workshop', 'isl_valapo_smithy'],
   anchor: 'wall', clearance: { front: 0.65 },
-  materials: ['bamboo', 'timber', 'stone', 'metal', 'rope'],
+  materials: ['bamboo', 'timber', 'stone', 'metal', 'rope', 'terracotta'],
   w: 1.26, d: 0.68, h: 1.46, variants: 1,
   build: function (F) {
     /* Basalt hearth-back tuyere block & timber rack frame */
     F.box(0, 0, -0.10, 1.18, 0.24, 0.44, 0, F.col('stoneLava'), 'stone');
+    /* Wall-side koa back frame flush to z = -d/2: two stiles and two rails behind the bellows */
+    for (const sx of [-0.56, 0.56]) F.box(sx, 0.24, -0.315, 0.06, 0.92, 0.05, 0, F.col('timberKoaDark'), 'wood');
+    for (const ry of [0.62, 1.10]) F.box(0, ry, -0.315, 1.06, 0.06, 0.05, 0, F.col('timberKoa'), 'wood');
     /* Twin vertical Austronesian giant-bamboo piston cylinders + feather-ringed plungers */
     for (const sx of [-0.22, 0.22]) {
       F.lathe(sx, 0.24, -0.12, [[0.105, 0], [0.102, 0.86], [0.112, 0.90]], 0, F.col('bambooGold'), 'bamboo', { nu: 14 });
@@ -661,8 +667,8 @@ FURN({
   key: 'islander_salted_reef_drying_rack', name: 'Salted-Reef Drying Rack',
   culture: 'islander', tier: 'common', type: 'rack', role: 'larder', job: 'fishing',
   setting: 'both', rooms: ['kitchen', 'store', 'yard', 'isl_uma_house', 'isl_rumah_longhouse'],
-  anchor: 'wall', clearance: { front: 0.45 },
-  materials: ['bamboo', 'rope', 'food', 'stone'],
+  anchor: 'floor', clearance: { front: 0.45 },
+  materials: ['bamboo', 'rope', 'food', 'stone', 'timber'],
   w: 1.42, d: 0.58, h: 1.68, variants: 2, variantNames: ['reef-fish', 'octopus-and-salt'],
   build: function (F) {
     /* A-frame lashed golden bamboo drying stand + salt-pan trough underneath */
@@ -694,3 +700,71 @@ FK.set({ culture: 'islander', tier: 'common', roles: 'trade', prefix: 'islander_
 /* the works (FK.ROLES.works): baking, butchery, healing, scribing, shipwrighting, quarrying, customs and dairy pieces, keyed islander_works_<role> */
 FK.set({ culture: 'islander', tier: 'common', roles: 'works', prefix: 'islander_works_', S: ISL_COMMON, names: {
   bread_oven: 'Earth oven (umu)', butcher_block: 'Butcher\'s block', meat_rack: 'Smoking rack', herb_bench: 'Healer\'s herb bench', sickbed: 'Healer\'s sleeping-mat frame', scribe_desk: 'Tally-stick desk', hull_stocks: 'Canoe hull on its stocks', quarry_block: 'Coral-cutter\'s bench', weigh_scale: 'Harbour weigh-beam', tally_board: 'Bark tally board', churn: 'Coconut-cream churn', cheese_press: 'Cheese press' } });
+
+/* ======================================================================
+   Ring Sea Islanders Native Bath Suite (Wave C: bathtub, toilet, washbasin, bench)
+   ====================================================================== */
+FURN({
+  key: 'islander_bath_clam_tub', name: 'Giant fluted clam-shell soaking basin on lashed ironwood cradle',
+  culture: 'islander', tier: 'common', type: 'vessel', role: 'bathtub', setting: 'indoor',
+  rooms: ['bath'], anchor: 'floor', clearance: { front: 0.8, left: 0.4, right: 0.4 },
+  materials: ['timber', 'nacre', 'rope', 'bamboo', 'cloth'], w: 1.64, d: 0.94, h: 0.78, variants: 2,
+  build: function (F) {
+    const iw = F.col('ironwood'), sh = F.col('shellWhite'), pr = F.col('shellPearl'), rp = F.col('ropeCoir'), bm = F.col('bambooGold');
+    for (const sx of [-0.56, 0.56]) {
+      F.beam(sx, 0, -0.36, sx, 0.34, 0.36, 0.07, 0.07, iw, 'wood');
+      F.beam(sx, 0, 0.36, sx, 0.34, -0.36, 0.07, 0.07, iw, 'wood');
+      F.cyl(sx, 0.16, 0, 0.06, 0.05, 0, rp, 'rope');
+    }
+    F.rod(-0.62, 0.24, 0, 0.62, 0.24, 0, 0.035, iw, 'wood');
+    F.lathe(0, 0.24, 0, [[0, 0], [0.34, 0], [0.58, 0.18], [0.68, 0.42], [0.62, 0.44], [0.52, 0.22], [0.28, 0.05], [0, 0.05]], 0, sh, 'stone', { nu: 20, lobes: { n: 9, amp: 0.05 } });
+    F.cyl(0, 0.50, 0, 0.48, 0.025, 0, pr, 'stone');
+    F.rod(0, 0.0, -0.40, 0, 0.74, -0.40, 0.032, bm, 'wood');
+    F.rod(0, 0.72, -0.40, 0, 0.66, -0.18, 0.024, bm, 'wood');
+    F.pillow(0.56, 0.68, 0.18, 0.22, 0.05, 0.30, 0.2, F.col(F.variant ? 'clothSea' : 'indigoIkat'), 'cloth', { side: 0.4 });
+  }
+});
+FURN({
+  key: 'islander_bath_bamboo_privy', name: 'Lashed ironwood and woven pandanus privy seat with tapa screen',
+  culture: 'islander', tier: 'common', type: 'vessel', role: 'toilet', setting: 'indoor',
+  rooms: ['bath'], anchor: 'wall', clearance: { front: 0.7 },
+  materials: ['timber', 'bamboo', 'reed', 'rope'], w: 0.66, d: 0.64, h: 1.08, variants: 1,
+  build: function (F) {
+    const iw = F.col('ironwood'), bm = F.col('bambooGold'), pd = F.col('pandanus'), rp = F.col('ropeCoir');
+    F.box(0, 0, -0.28, 0.64, 1.06, 0.06, 0, pd, 'reed');
+    for (const sx of [-0.28, 0.28]) F.rod(sx, 0, -0.28, sx, 1.08, -0.28, 0.028, bm, 'wood');
+    F.box(0, 0, 0.02, 0.58, 0.40, 0.52, 0, pd, 'reed');
+    F.box(0, 0.40, 0.02, 0.62, 0.045, 0.56, 0, iw, 'wood');
+    F.lathe(0, 0.445, 0.03, [[0, 0], [0.17, 0], [0.18, 0.025], [0.13, 0.025], [0.12, 0.006], [0, 0.006]], 0, iw, 'wood', { nu: 14 });
+    for (const sx of [-0.28, 0.28]) F.cyl(sx, 0.38, 0.26, 0.038, 0.04, 0, rp, 'rope');
+  }
+});
+FURN({
+  key: 'islander_bath_tanoa_basin', name: 'Four-legged carved koa tanoa washbasin and bamboo dipper',
+  culture: 'islander', tier: 'common', type: 'vessel', role: 'washbasin', setting: 'indoor',
+  rooms: ['bath', 'bedroom'], anchor: 'wall', clearance: { front: 0.7 },
+  materials: ['timber', 'bamboo', 'rope', 'cloth', 'bronze'], w: 0.78, d: 0.58, h: 1.38, variants: 2,
+  build: function (F) {
+    const koa = F.col('timberKoa'), dk = F.col('timberKoaDark'), bm = F.col('bambooGold'), br = F.col('brassMamuli');
+    F.box(0, 0, -0.25, 0.74, 1.32, 0.06, 0, F.col('pandanusPale'), 'reed');
+    for (const sx of [-0.28, 0.28]) for (const sz of [-0.16, 0.20]) F.rod(sx, 0, sz, sx * 0.88, 0.74, sz * 0.9, 0.028, dk, 'wood');
+    F.box(0, 0.72, 0.02, 0.72, 0.04, 0.46, 0, dk, 'wood');
+    F.lathe(-0.06, 0.76, 0.03, [[0, 0], [0.11, 0], [0.22, 0.08], [0.24, 0.13], [0.21, 0.13], [0.18, 0.07], [0.09, 0.015], [0, 0.015]], 0, koa, 'wood', { nu: 18 });
+    F.rod(0.14, 0.88, 0.06, 0.30, 0.94, 0.14, 0.014, bm, 'wood');
+    F.lathe(0, 1.12, -0.21, [[0, 0], [0.11, 0], [0.12, 0.02], [0, 0.025]], Math.PI * 0.5, br, 'bronze', { nu: 12 });
+    F.box(0.32, 0.50, 0.04, 0.04, 0.22, 0.22, 0, F.col(F.variant ? 'tapaWhite' : 'indigoIkat'), 'cloth');
+  }
+});
+FURN({
+  key: 'islander_bath_ironwood_bench', name: 'Carved koa and woven pandanus bath bench',
+  culture: 'islander', tier: 'common', type: 'bench', setting: 'indoor',
+  rooms: ['bath', 'antechamber'], anchor: 'floor', clearance: { front: 0.6 },
+  materials: ['timber', 'reed', 'rope'], w: 1.32, d: 0.44, h: 0.46, variants: 1,
+  build: function (F) {
+    const dk = F.col('timberKoaDark'), pd = F.col('pandanus'), rp = F.col('ropeCoir');
+    for (const sx of [-0.52, 0.52]) for (const sz of [-0.16, 0.16]) F.rod(sx, 0, sz, sx, 0.40, sz, 0.032, dk, 'wood');
+    F.box(0, 0.38, 0, 1.32, 0.045, 0.44, 0, dk, 'wood');
+    F.box(0, 0.425, 0, 1.22, 0.025, 0.38, 0, pd, 'reed');
+    for (const sx of [-0.52, 0.52]) F.cyl(sx, 0.35, 0, 0.045, 0.03, 0, rp, 'rope');
+  }
+});

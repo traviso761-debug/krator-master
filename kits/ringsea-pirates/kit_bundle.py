@@ -64,6 +64,11 @@ def files():
     import engine as kengine
 
     fs = {f: p for f, p in kengine.paths().items() if f.endswith('.js') and f not in ENGINE_SKIP}
+    roof_dir = os.path.join(ROOT, 'core', 'roof')
+    if os.path.isdir(roof_dir):
+        for rf in sorted(os.listdir(roof_dir)):
+            if rf[0].isdigit() and rf.endswith('.js'):
+                fs[rf] = os.path.join(roof_dir, rf)
     if os.path.isdir(SRC):
         for f in sorted(os.listdir(SRC)):
             if f[0].isdigit() and f.endswith('.js') and f not in KIT_SKIP:

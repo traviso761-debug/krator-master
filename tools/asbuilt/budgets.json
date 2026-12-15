@@ -11,6 +11,18 @@
    "sparse": 577,
    "unfurnished": 0
   },
+  "kits/archmen/dist/archmen.html archmen": {
+   "door:barred by decoration": 0,
+   "door:into a wall": 0,
+   "door:not opened": 0,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 0,
+   "piece:over a void": 0,
+   "reach": 0,
+   "sparse": 0,
+   "unfurnished": 0
+  },
   "kits/cascade/dist/cascade.html cascade": {
    "door:into a wall": 0,
    "door:not opened": 525,
@@ -19,6 +31,30 @@
    "height:floor": 945,
    "piece:over a void": 0,
    "unfurnished": 44
+  },
+  "kits/dilihan/dist/dilihan-frontier.html dilihan-frontier": {
+   "door:barred by decoration": 0,
+   "door:into a wall": 14,
+   "door:not opened": 0,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 0,
+   "piece:over a void": 0,
+   "reach": 14,
+   "sparse": 0,
+   "unfurnished": 0
+  },
+  "kits/highlands/dist/highlands-frontier.html highlands-frontier": {
+   "door:barred by decoration": 0,
+   "door:into a wall": 0,
+   "door:not opened": 0,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 0,
+   "piece:over a void": 0,
+   "reach": 0,
+   "sparse": 0,
+   "unfurnished": 0
   },
   "kits/highlands/dist/highlands.html highlands": {
    "door:barred by decoration": 0,
@@ -30,6 +66,30 @@
    "piece:over a void": 116,
    "reach": 187,
    "sparse": 91,
+   "unfurnished": 0
+  },
+  "kits/islanders/dist/islanders-modular.html islanders-modular": {
+   "door:barred by decoration": 0,
+   "door:into a wall": 0,
+   "door:not opened": 0,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 0,
+   "piece:over a void": 0,
+   "reach": 0,
+   "sparse": 0,
+   "unfurnished": 0
+  },
+  "kits/iziz-vernacular/dist/iziz-vernacular-desert.html iziz-desert": {
+   "door:barred by decoration": 0,
+   "door:into a wall": 0,
+   "door:not opened": 0,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 0,
+   "piece:over a void": 0,
+   "reach": 0,
+   "sparse": 0,
    "unfurnished": 0
   },
   "kits/marr/dist/marr-kit.html vassal-palace": {
@@ -76,6 +136,18 @@
    "reach": 0,
    "sparse": 0,
    "unfurnished": 0
+  },
+  "kits/yuni/dist/yuni-frontier.html yuni-frontier": {
+   "door:barred by decoration": 0,
+   "door:into a wall": 0,
+   "door:not opened": 0,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 0,
+   "piece:over a void": 0,
+   "reach": 0,
+   "sparse": 0,
+   "unfurnished": 2
   },
   "settlements/azure-dream/dist/azure-dream.html azure-dream": {
    "door:into a wall": 80,
@@ -145,6 +217,18 @@
    "sparse": 0,
    "unfurnished": 0
   },
+  "settlements/jimjam/dist/jimjam-modular.html jimjam-modular": {
+   "door:barred by decoration": 0,
+   "door:into a wall": 0,
+   "door:not opened": 0,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 0,
+   "piece:over a void": 0,
+   "reach": 0,
+   "sparse": 0,
+   "unfurnished": 0
+  },
   "settlements/jimjam/dist/jimjam.html jimjam": {
    "door:barred by decoration": 0,
    "door:into a wall": 0,
@@ -211,6 +295,18 @@
    "piece:over a void": 7,
    "unfurnished": 0
   },
+  "settlements/voth/catalog/colony-interiors.html voth-colony": {
+   "door:barred by decoration": 0,
+   "door:into a wall": 0,
+   "door:not opened": 0,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 0,
+   "piece:over a void": 0,
+   "reach": 0,
+   "sparse": 0,
+   "unfurnished": 0
+  },
   "settlements/voth/dist/voth-city.html voth": {
    "door:into a wall": 1,
    "door:not opened": 5135,
@@ -229,66 +325,6 @@
    "door:wrong room": 0,
    "height:floor": 0,
    "piece:over a void": 0,
-   "unfurnished": 0
-  },
-  "kits/dilihan/dist/dilihan-frontier.html dilihan-frontier": {
-   "door:barred by decoration": 0,
-   "door:into a wall": 14,
-   "door:not opened": 0,
-   "door:onto no room": 0,
-   "door:wrong room": 0,
-   "height:floor": 0,
-   "piece:over a void": 0,
-   "reach": 14,
-   "sparse": 0,
-   "unfurnished": 0
-  },
-  "kits/highlands/dist/highlands-frontier.html highlands-frontier": {
-   "door:barred by decoration": 0,
-   "door:into a wall": 0,
-   "door:not opened": 0,
-   "door:onto no room": 0,
-   "door:wrong room": 0,
-   "height:floor": 0,
-   "piece:over a void": 0,
-   "reach": 0,
-   "sparse": 0,
-   "unfurnished": 0
-  },
-  "kits/yuni/dist/yuni-frontier.html yuni-frontier": {
-   "door:barred by decoration": 0,
-   "door:into a wall": 0,
-   "door:not opened": 0,
-   "door:onto no room": 0,
-   "door:wrong room": 0,
-   "height:floor": 0,
-   "piece:over a void": 0,
-   "reach": 0,
-   "sparse": 0,
-   "unfurnished": 2
-  },
-  "settlements/voth/catalog/colony-interiors.html voth-colony": {
-   "door:barred by decoration": 0,
-   "door:into a wall": 0,
-   "door:not opened": 0,
-   "door:onto no room": 0,
-   "door:wrong room": 0,
-   "height:floor": 0,
-   "piece:over a void": 0,
-   "reach": 0,
-   "sparse": 0,
-   "unfurnished": 0
-  },
-  "kits/iziz-vernacular/dist/iziz-vernacular-desert.html iziz-desert": {
-   "door:barred by decoration": 0,
-   "door:into a wall": 0,
-   "door:not opened": 0,
-   "door:onto no room": 0,
-   "door:wrong room": 0,
-   "height:floor": 0,
-   "piece:over a void": 0,
-   "reach": 0,
-   "sparse": 0,
    "unfurnished": 0
   }
  },

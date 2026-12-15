@@ -778,3 +778,70 @@ FK.set({ culture: 'lizardmen', tier: 'common', roles: 'trade', prefix: 'lizardme
 /* the works (FK.ROLES.works): baking, butchery, healing, scribing, shipwrighting, quarrying, customs and dairy pieces, keyed lizardmen_works_<role> */
 FK.set({ culture: 'lizardmen', tier: 'common', roles: 'works', prefix: 'lizardmen_works_', S: LIZ_COMMON, names: {
   bread_oven: 'Baked-brick yam oven', butcher_block: 'Bone-hall cleaving block', meat_rack: 'Curing rack', herb_bench: 'Spore-healer\'s bench', sickbed: 'Heated hospice slab', scribe_desk: 'Oracle-bone carver\'s desk', hull_stocks: 'Eleven-rib reed barge on stocks', quarry_block: 'Polygonal basalt-cutter\'s bench', weigh_scale: 'Allotment bronze balance', tally_board: 'Squared-spiral tally slab', churn: 'Spore-mash churn', cheese_press: 'Lakecake slab press' } });
+
+/* ======================================================================
+   Lizardmen Native Bath Suite (Wave C: zero iron/steel, zero woven cloth,
+   zero Aztec jade; Mohenjo-daro brick, polygonal basalt, Shang bronze & lacquer)
+   ====================================================================== */
+FURN({
+  key: 'lizardmen_bath_basalt_trough', name: 'Polygonal basalt thermal soaking trough with bronze taotie spout',
+  culture: 'lizardmen', tier: 'court', type: 'vessel', role: 'bathtub', setting: 'indoor',
+  rooms: ['bath'], anchor: 'floor', clearance: { front: 0.8, left: 0.4, right: 0.4 },
+  materials: ['stone', 'terracotta', 'bronze', 'lacquer', 'hide'], w: 1.88, d: 0.98, h: 0.84, variants: 2,
+  build: function (F) {
+    const bs = F.col('stoneBasalt'), bl = F.col('basaltLight'), bk = F.col('brickBaked'), br = F.col('bronzePatina'), ox = F.col('lacquerOxblood');
+    F.box(0, 0, 0, 1.88, 0.10, 0.98, 0, bk, 'stone');
+    F.box(0, 0.10, 0, 1.76, 0.08, 0.88, 0, bs, 'stone');
+    for (const sx of [-0.78, 0.78]) F.box(sx, 0.18, 0, 0.18, 0.46, 0.86, 0, bs, 'stone');
+    for (const sz of [-0.36, 0.36]) F.box(0, 0.18, sz, 1.40, 0.46, 0.14, 0, bs, 'stone');
+    for (const sx of [-0.79, 0.79]) F.box(sx, 0.64, 0, 0.20, 0.05, 0.90, 0, bl, 'stone');
+    for (const sz of [-0.37, 0.37]) F.box(0, 0.64, sz, 1.40, 0.05, 0.16, 0, bl, 'stone');
+    /* Seven cast-bronze leiwen studs along front face (odd count 7) */
+    for (let k = 0; k < 7; k++) F.box(-0.54 + k * 0.18, 0.44, 0.44, 0.04, 0.04, 0.02, 0, br, 'bronze');
+    F.box(0, 0.69, -0.37, 0.22, 0.12, 0.14, 0, br, 'bronze');
+    F.tube([[0, 0.74, -0.30], [0, 0.76, -0.20], [0, 0.68, -0.14]], 0.026, F.col('bronzeCast'), 'bronze', { seg: 8 });
+    F.box(0.78, 0.69, 0.14, 0.20, 0.03, 0.34, 0, F.col(F.variant ? 'hideCured' : 'lacquerOxblood'), F.variant ? 'hide' : 'lacquer');
+  }
+});
+FURN({
+  key: 'lizardmen_bath_brick_privy', name: 'Mohenjo-daro baked-brick water-sluice privy with oxblood lacquer seat',
+  culture: 'lizardmen', tier: 'common', type: 'vessel', role: 'toilet', setting: 'indoor',
+  rooms: ['bath'], anchor: 'wall', clearance: { front: 0.7 },
+  materials: ['terracotta', 'stone', 'lacquer', 'bronze'], w: 0.70, d: 0.66, h: 0.98, variants: 1,
+  build: function (F) {
+    const bk = F.col('brickBaked'), bs = F.col('stoneBasalt'), ox = F.col('lacquerOxblood'), br = F.col('bronzePatina');
+    F.box(0, 0, -0.29, 0.68, 0.96, 0.08, 0, bk, 'stone');
+    F.box(0, 0, 0.02, 0.64, 0.40, 0.54, 0, bk, 'stone');
+    F.box(0, 0.40, 0.02, 0.68, 0.05, 0.58, 0, bs, 'stone');
+    F.lathe(0, 0.45, 0.04, [[0, 0], [0.18, 0], [0.19, 0.03], [0.13, 0.03], [0.12, 0.008], [0, 0.008]], 0, ox, 'lacquer', { nu: 14 });
+    F.tube([[0, 0.78, -0.24], [0, 0.74, -0.14], [0, 0.54, -0.12]], 0.022, br, 'bronze', { seg: 8 });
+  }
+});
+FURN({
+  key: 'lizardmen_bath_bronze_basin', name: 'Cast-bronze leiwen tripod washbasin on basalt splash slab',
+  culture: 'lizardmen', tier: 'court', type: 'vessel', role: 'washbasin', setting: 'indoor',
+  rooms: ['bath', 'bedroom'], anchor: 'wall', clearance: { front: 0.7 },
+  materials: ['stone', 'bronze', 'lacquer', 'bone'], w: 0.78, d: 0.58, h: 1.36, variants: 2,
+  build: function (F) {
+    const bs = F.col('stoneBasalt'), br = F.col('bronzeCast'), vp = F.col('bronzeVerdigris'), ox = F.col('lacquerOxblood');
+    F.box(0, 0, -0.25, 0.74, 1.32, 0.08, 0, bs, 'stone');
+    for (let k = 0; k < 3; k++) {
+      const a = k * F.TAU / 3 + 0.52, cx = Math.cos(a) * 0.20, cz = 0.04 + Math.sin(a) * 0.18;
+      F.rod(cx, 0, cz, cx * 0.75, 0.74, 0.04 + Math.sin(a) * 0.13, 0.026, br, 'bronze');
+    }
+    F.lathe(0, 0.72, 0.04, [[0, 0], [0.13, 0], [0.23, 0.08], [0.25, 0.15], [0.22, 0.15], [0.19, 0.08], [0.10, 0.02], [0, 0.02]], 0, F.variant ? vp : br, 'bronze', { nu: 18 });
+    F.box(0, 1.04, -0.205, 0.34, 0.24, 0.02, 0, ox, 'lacquer');
+  }
+});
+FURN({
+  key: 'lizardmen_bath_basking_slab', name: 'Dressed basalt bath basking bench with cured-hide roll',
+  culture: 'lizardmen', tier: 'common', type: 'bench', setting: 'indoor',
+  rooms: ['bath', 'antechamber'], anchor: 'floor', clearance: { front: 0.6 },
+  materials: ['stone', 'terracotta', 'hide'], w: 1.44, d: 0.48, h: 0.48, variants: 1,
+  build: function (F) {
+    const bs = F.col('stoneBasalt'), bk = F.col('brickBaked'), hd = F.col('hideCured');
+    for (const sx of [-0.54, 0.54]) F.box(sx, 0, 0, 0.20, 0.38, 0.42, 0, bk, 'stone');
+    F.box(0, 0.38, 0, 1.44, 0.07, 0.48, 0, bs, 'stone');
+    F.bolster(0.46, 0.48, 0, 0.34, 0.045, Math.PI * 0.5, hd, 'hide');
+  }
+});

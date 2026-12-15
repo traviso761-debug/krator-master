@@ -57,6 +57,7 @@ next all-builds rebuild", with it.
 - A numeric default is `x == null ? d : x`, not `x || d` (0 is a real seed, scale and renderOrder).
 - Everything placed is registered in `core/tags` before it is drawn; a builder draws a record, it does not decide
   where things go.
+- Look a core signature up in `docs/CORE-API-INDEX.md` (`tools/make_core_api_index.py`) before grepping `core/` for it.
 - Do not copy infrastructure into a build (camera, probe, PRNG, noise, terrainH, sky, verify harness): take the
   `core/` module, or ask before writing a new one. `GODOT-PLAN.md` section 6 has the full list.
   **This is checked, and it is the rule that gets dropped mid-session:** `README.md` "CORE MODULES ARE NOT OPTIONAL" has the table of

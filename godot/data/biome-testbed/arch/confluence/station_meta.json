@@ -1,0 +1,60 @@
+{
+  "biome": "arch",
+  "station": "confluence",
+  "source": "biomes/arch/PLAN.md (Godot-native NW ultramafic serpentinite dome, lavaka nickel-laterite barrens, Nernst proton-gradient curtain & 14.3 m macrotidal Arcoforte Cove)",
+  "synthetic": "arch_confluence",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Proton-Gradient Confluence (+185 m) \u2014 pH 11.5 Cerulean vs pH 2.5 Rust Streams, Nernst Curtain & Chimaera Flames",
+    "pos": [
+      64.0,
+      190.4,
+      -26.0
+    ],
+    "target": [
+      -8.0,
+      187.3,
+      2.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Proton-Gradient Confluence (+185 m) \u2014 pH 11.5 Cerulean vs pH 2.5 Rust Streams, Nernst Curtain & Chimaera Flames",
+      "pos": [
+        64.0,
+        190.4,
+        -26.0
+      ],
+      "target": [
+        -8.0,
+        187.3,
+        2.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Boiling Gossan Acid Mud Pots (>=62 C Bare Sulfur Bench), Electric-Teal Pycnandra & Seam-Wader Hexapods",
+      "pos": [
+        -18.0,
+        194.4,
+        14.0
+      ],
+      "target": [
+        -44.0,
+        194.8,
+        46.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

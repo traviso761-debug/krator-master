@@ -1,0 +1,60 @@
+{
+  "biome": "necanyons",
+  "station": "fort-kreia",
+  "source": "biomes/necanyons/PLAN.md (Godot-native red sandstone canyon rim, tepui unconformity, 1.9 atm carnivores & Fort Kreia)",
+  "synthetic": "necanyons_fort_kreia",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Breached Fort Kreia Masonry, Beast-Rider Flyer Camp & 1.7 km Canyon Escarpment",
+    "pos": [
+      -8.0,
+      1069.5,
+      -36.0
+    ],
+    "target": [
+      12.0,
+      1062.1,
+      48.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Breached Fort Kreia Masonry, Beast-Rider Flyer Camp & 1.7 km Canyon Escarpment",
+      "pos": [
+        -8.0,
+        1069.5,
+        -36.0
+      ],
+      "target": [
+        12.0,
+        1062.1,
+        48.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Yuni Geomancer Rim Oil-Seep Pumpjack Concession & Storage Tanks",
+      "pos": [
+        -42.0,
+        1070.1,
+        -56.0
+      ],
+      "target": [
+        -78.0,
+        1064.8,
+        -32.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

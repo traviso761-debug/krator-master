@@ -1,0 +1,60 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.356,
+    0.393
+   ],
+   "seam_before": [
+    0.387,
+    0.445
+   ],
+   "source_size": [
+    1024,
+    755
+   ]
+  },
+  "options": {
+   "band": 0.004,
+   "dark_gloss": 0.0,
+   "delight": 0.0,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": true,
+   "lift": 0.0,
+   "mute": 0.0,
+   "normal_strength": 0.3,
+   "pattern": false,
+   "rough": 0.85,
+   "rough_var": 0.1,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "paint",
+  "id": "xanadu-atitlan/crescent-nets",
+  "metal": 0,
+  "pattern": true,
+  "roughness": 0.85,
+  "scale": [
+   3.8,
+   2.8
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "crescent-nets.png",
+  "generator": "kits/xanadu/tools/xat_murals.js (recipe crescentnets, palette crescentnets), procedural",
+  "licence": "generated for this project",
+  "sha1": "14ea3130a0d73524b40519a96525aae547dce4a2"
+ }
+}

@@ -14,15 +14,15 @@ function xnXDDrums(x,y,z,ry,w,n){const c=xC(xPick(XPAL.dark));for(const yy of[y+
 function xnXDSanctum(x,z,w,d,hs,rw,rd,rh,o){o=o||{};const wash=o.wash||xC(xPick(XPAL.wash)),red=o.red||xC(xPick(XPAL.redwall)),tim=xC(xPick(XPAL.dark)),lit=xLit()?'lit':'glass',trim=xC(xPick(XPAL.trim));
  const S=xnStack(x,o.y||0,z,w,d,0,hs,wash,'wash');
  // small trapezoid windows in rows on every face of the white base
- let yy=o.y||0;for(let k=0;k<hs.length;k++){const f=Math.pow(.96,k);const nx=Math.max(2,Math.round(w*f/3)),nz=Math.max(2,Math.round(d*f/3));
+ let yy=o.y||0;for(let k=0;k<hs.length;k++){const f=Math.pow(.96,k);const nx=Math.max(2,Math.round(w*f/3)),nz=Math.max(2,Math.round(d*f/3)),F=xnStackAt(w,d,hs,yy-(o.y||0)+hs[k]*.38);   // F: the battered faces at the sills
   const skip=u=>Math.abs(u)<(o.doorGap||0)||(o.frontSkip||[]).some(r=>u>r[0]&&u<r[1]);
-  for(let i=0;i<nx;i++)for(const s of[-1,1]){const u=-w*f/2+w*f*(i+.5)/nx;if(s>0&&k===0&&skip(u))continue;xnTibWin(x+u,yy+hs[k]*.38,z+s*(d*f/2-.06),s>0?0:Math.PI,.8,1.1,lit,trim,{noVal:k>0});}
-  for(let j=0;j<nz;j++)for(const s of[-1,1]){const v=-d*f/2+d*f*(j+.5)/nz;xnTibWin(x+s*(w*f/2-.06),yy+hs[k]*.38,z+v,s*Math.PI/2,.8,1.1,lit,trim,{noVal:true});}
+  for(let i=0;i<nx;i++)for(const s of[-1,1]){const u=-w*f/2+w*f*(i+.5)/nx;if(s>0&&k===0&&skip(u))continue;xnTibWin(x+u,yy+hs[k]*.38,z+s*(F.d/2-.06),s>0?0:Math.PI,.8,1.1,lit,trim,{noVal:k>0});}
+  for(let j=0;j<nz;j++)for(const s of[-1,1]){const v=-d*f/2+d*f*(j+.5)/nz;xnTibWin(x+s*(F.w/2-.06),yy+hs[k]*.38,z+v,s*Math.PI/2,.8,1.1,lit,trim,{noVal:true});}
   yy+=hs[k];}
  const top1=xnFlatRoof(x,S.y,z,S.w,S.d,0,wash,{parapet:.6,corner:'gold'});
  // the red sanctum on the roof
  const ry0=S.y+.3;const R=xnStack(x,ry0,z,rw,rd,0,[rh],red,'wash');
- const nx=Math.max(2,Math.round(rw/3));for(let i=0;i<nx;i++)for(const s of[-1,1]){const u=-rw/2+rw*(i+.5)/nx;xnTibWin(x+u,ry0+rh*.4,z+s*(rd/2-.06),s>0?0:Math.PI,.85,1.2,lit,xC(XPAL.saffron),{valC:xC(XPAL.saffron)});}
+ const nx=Math.max(2,Math.round(rw/3));for(let i=0;i<nx;i++)for(const s of[-1,1]){const u=-rw/2+rw*(i+.5)/nx;xnTibWin(x+u,ry0+rh*.4,z+s*(xnStackAt(rw,rd,[rh],rh*.4).d/2-.06),s>0?0:Math.PI,.85,1.2,lit,xC(XPAL.saffron),{valC:xC(XPAL.saffron)});}
  const rt=xnFlatRoof(x,ry0+rh,z,R.w,R.d,0,red,{band:true,gold:true,eave:true,eaveC:tim,parapet:.5,corner:'gold'});
  const gw=o.gw||Math.min(rw*.55,10),gd=o.gd||Math.min(rd*.55,8);
  if(o.crown==='dome')xnDome(x,rt-.5,z,Math.min(rw,rd)*.32,'G',{drum:1.6,drumItem:'xDrumM',fin:1.4});else xnGiltRoof(x,rt-.5,z,gw,gd,0,{frame:o.frame||1.8,over:1.1});

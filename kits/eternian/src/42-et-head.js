@@ -33,11 +33,40 @@ function etHeadParams(seed,o){o=o||{};const u=k=>KRAND.unit(KRAND.hash(seed>>>0,
 function etHeadSeat(p){return p&&p.style==='cast'?ET_CAST_HEADS[p.cast].seat:null;}
 
 /* the cast head: the MPFB mesh, a little narrower for `long` and broader for `broad` (a tenth either way, about its own
-   neck's axis), its headdress seated on its own crown (etHeadSeat) */
+   neck's axis), a sculpted Deco architectural hair shell on cast women's heads, its headdress seated on its crown */
 function etCastGeo(p){const G=etCastHeadGeo(p.cast,p.level),sx=1+.1*(p.broad-.5)-.1*(p.long-.5);
  for(let i=0;i<G.pos.length;i+=3)G.pos[i]*=sx;
  for(let i=0;i<G.uv.length;i+=2)G.uv[i]=G.pos[i/2*3]+.5;
- etHeaddressGeo(G,etHeadSeat(p),sx,p.headdress);
+ const S=etHeadSeat(p);
+ if(ET_CAST_HEADS[p.cast]&&ET_CAST_HEADS[p.cast].sex==='w')etHairShellGeo(G,S,sx,p.seed);
+ etHeaddressGeo(G,S,sx,p.headdress);
+ return G;}
+/* sculpted Deco architectural hair shell for cast female heads (HEADS.md): swept waved side-locks and stepped rear
+   chignon hugging the cranium behind the temples so the closed-eyed face stays unoccluded and veils still clear it */
+function etHairShellGeo(G,S,sx,seed){if(!S)return G;
+ const w=S.w*sx,cz=(S.zf+S.zb)/2,top=S.top,backZ=S.zb-.095,frontZ=cz+.04;
+ const rows=[[.16,w*1.12,backZ-.01,frontZ-.06],[.34,w*1.20,backZ-.025,frontZ-.02],[.54,w*1.22,backZ-.03,frontZ+.02],[.74,w*1.14,backZ-.01,frontZ+.04],[.90,w*.94,S.zb-.02,S.zf-.06],[top+.012,w*.48,cz-.05,cz+.08]];
+ const NA=10,A0=-Math.PI*.66,A1=Math.PI*.66;
+ const ph=((seed==null?0:seed)&7)*.22;
+ const pt=(ri,k)=>{const r=rows[ri],t=k/NA,a=A0+(A1-A0)*t,sa=Math.sin(a),ca=Math.cos(a);
+  const wave=1+.05*Math.sin(ri*2.1+ph)*(1-Math.abs(t-.5)*1.4);
+  const x=sa*r[1]*wave;
+  const z=cz-ca*(cz-r[2])*wave+(1-ca)*(r[3]-cz)*.28;
+  return [x,r[0],z];};
+ for(let ri=0;ri<rows.length-1;ri++)for(let k=0;k<NA;k++)etQuad(G,pt(ri,k),pt(ri,k+1),pt(ri+1,k+1),pt(ri+1,k));
+ // crown cap & low Deco stepped rear chignon bun
+ const cap=[0,top+.016,cz-.02];for(let k=0;k<NA;k++)etTri(G,pt(rows.length-1,k),pt(rows.length-1,k+1),cap);
+ etGBox(G,-w*.56,.20,backZ-.095,w*.56,.46,backZ+.02);
+ etGBox(G,-w*.40,.25,backZ-.145,w*.40,.41,backZ-.09);
+ return G;}
+/* sculpted 3-tier stepped Deco pectoral collar around the cast statue's neck transition (HEADS.md) */
+function etDecoCollarGeo(G,S,sx){if(!S)return G;
+ const w=S.w*(sx==null?1:sx),cz=(S.zf+S.zb)/2,d=Math.max(.26,(S.zf-S.zb)*.55);
+ const tiers=[[-.56,-.40,w*2.15,d*1.42],[-.40,-.25,w*1.68,d*1.18],[-.25,-.11,w*1.26,d*.96]];
+ for(const t of tiers){const y0=t[0],y1=t[1],rx=t[2],rz=t[3],N=12;
+  const P=(y,rxx,rzz,k)=>{const a=k/N*Math.PI*2;return [Math.sin(a)*rxx,y,cz+Math.cos(a)*rzz];};
+  for(let k=0;k<N;k++){etQuad(G,P(y0,rx,rz,k),P(y0,rx,rz,k+1),P(y1,rx*.93,rz*.93,k+1),P(y1,rx*.93,rz*.93,k));
+   etQuad(G,P(y1,rx*.93,rz*.93,k),P(y1,rx*.93,rz*.93,k+1),P(y1,rx*.62,rz*.62,k+1),P(y1,rx*.62,rz*.62,k));}}
  return G;}
 /* a headdress on a seat (where it sits on a head, in head heights: etHeadSeat, or a cast statue's head.seat), its width
    times sx: 'step' (a band round the brow, two steps above the crown), 'fan' (fins behind the skull), 'ring', 'none' */
@@ -155,9 +184,13 @@ function etFigureGeo(p){p=p||{};const pose=p.pose||'stand',G={pos:[],uv:[],eyes:
  for(let i=0;i<H.pos.length;i+=3){G.pos.push(H.pos[i]*w,shY+.05+H.pos[i+1]*hH,H.pos[i+2]*w);}
  for(let i=0;i<H.uv.length;i+=2)G.uv.push(H.uv[i],H.uv[i+1]);
  return G;}
-/* a cast statue as a figure (the kit's frame, 1 to the crown), its headdress set in its own head's frame */
-function etStatueFigure(k,hd){const G=etStatueGeo(k),h=ET_STATUES[k].head;
- if(hd&&hd!=='none'){const HG={pos:[],uv:[]};etHeaddressGeo(HG,h.seat,1,hd);
+/* a cast statue as a figure (the kit's frame, 1 to the crown), its headdress, sculpted Deco female hair shell, and
+   stepped pectoral collar set in its own head's frame (headdress 'none' returns the bare statue untouched) */
+function etStatueFigure(k,hd){const G=etStatueGeo(k),S=ET_STATUES[k],h=S.head;
+ if(hd&&hd!=='none'){const HG={pos:[],uv:[]};
+  if(S.sex==='w')etHairShellGeo(HG,h.seat,1,k);
+  etDecoCollarGeo(HG,h.seat,1);
+  etHeaddressGeo(HG,h.seat,1,hd);
   for(let i=0;i<HG.pos.length;i+=3){const x=HG.pos[i],y=HG.pos[i+1],z=HG.pos[i+2];
    const q=[0,1,2].map(c=>h.O[c]+(h.X[c]*x+h.U[c]*y+h.F[c]*z)*h.H);G.pos.push(q[0],q[1],q[2]);G.uv.push(q[0]+.5,q[1]);}}
  return G;}
@@ -174,4 +207,4 @@ function etVeilGeo(p){p=p||{};const dz=p.dz==null?0:p.dz,G={pos:[],uv:[]},ph0=KR
   const r=R(y)*(1+fold)+face,z=r*Math.cos(a)*.98;return [r*Math.sin(a),y,dz?z+dz:z];};
  for(let i=0;i<NR-1;i++)for(let j=0;j<NC-1;j++)etQuad(G,P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1));
  return G;}
-globalThis.etHeadParams=etHeadParams;globalThis.etHeadGeo=etHeadGeo;globalThis.etFigureGeo=etFigureGeo;globalThis.etVeilGeo=etVeilGeo;globalThis.etHeadSeat=etHeadSeat;globalThis.etHeaddressGeo=etHeaddressGeo;globalThis.etStatueFigure=etStatueFigure;
+globalThis.etHeadParams=etHeadParams;globalThis.etHeadGeo=etHeadGeo;globalThis.etFigureGeo=etFigureGeo;globalThis.etVeilGeo=etVeilGeo;globalThis.etHeadSeat=etHeadSeat;globalThis.etHeaddressGeo=etHeaddressGeo;globalThis.etHairShellGeo=etHairShellGeo;globalThis.etDecoCollarGeo=etDecoCollarGeo;globalThis.etStatueFigure=etStatueFigure;

@@ -1,0 +1,45 @@
+{
+  "biome": "deeps",
+  "station": "tsunami_hadal",
+  "source": "biomes/deeps/PLAN.md + Global Scale-Model-5.1 Underwater Bathymetric Suite (7 Hydro-Provinces, 6 Depth Tiers 0-2,448 m / 184.3 atm at 0.75 g)",
+  "synthetic": "dp_tsunami_hadal",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Tsunami Trench (1,040 m) \u2014 30 m Leviathan Whale-Fall & Bioluminescent Vampire Octopods",
+    "pos": [
+      -26.0,
+      -72.9,
+      -44.0
+    ],
+    "target": [
+      4.0,
+      -78.0,
+      12.0
+    ],
+    "agl": 9.5,
+    "wet": true
+  },
+  "views": [
+    {
+      "name": "Tsunami Trench (1,040 m) \u2014 30 m Leviathan Whale-Fall & Bioluminescent Vampire Octopods",
+      "pos": [
+        -26.0,
+        -72.9,
+        -44.0
+      ],
+      "target": [
+        4.0,
+        -78.0,
+        12.0
+      ],
+      "agl": 9.5,
+      "wet": true
+    }
+  ],
+  "exported": "2026-12-13"
+}

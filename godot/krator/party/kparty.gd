@@ -108,6 +108,18 @@ func adopt(m: Node3D) -> void:
 		selection_changed.emit()
 
 
+## drive a party member's (or the active leader's) mouth & lip visemes for a spoken line
+func say_member(m: Node3D, text: String, opts: Dictionary = {}) -> float:
+	if m != null and is_instance_valid(m) and m.has_method("say"):
+		return float(m.call("say", text, opts))
+	return 0.0
+
+
+func say_leader(text: String, opts: Dictionary = {}) -> float:
+	var m: Node3D = selected[0] if not selected.is_empty() else (members[0] if not members.is_empty() else null)
+	return say_member(m, text, opts)
+
+
 ## a member new to the party (a new character, one recruited) whose preset has no portrait drawn gets one made
 ## (krator/kportrait.gd; nothing headless): its button shows the silhouette card until then
 func _ensure_portrait(m: Node3D) -> void:

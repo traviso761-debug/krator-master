@@ -1,11 +1,11 @@
 extends Node3D
-## GPU-Animated Ambient Jungle & Biome Micro-Fauna (`godot/krator/micro_fauna.gd`).
+## GPU-Animated Ambient Jungle & Dense-Air Biome Micro-Fauna (`godot/krator/micro_fauna.gd`).
 ## Zero per-frame CPU iteration: orbital/figure-8 trajectories and hinged wing-flapping run 100% in vertex shaders.
 ## Supports 4 guilds:
-##   1. `Butterflies`  — iridescent morpho, emerald swallowtail & heliconia butterflies around blooms & sun-gaps
-##   2. `Dragonflies`  — rapid-wing river skimmers & canopy darts hovering over streams, ponds & clearings
-##   3. `Fireflies`    — bioluminescent dusk/night/eclipse lantern-beetles pulsing in damp glades
-##   4. `SkyRays`      — high-altitude hyperjungle manta sky-rays wheeling in banked flocks above emergent crowns.
+##   1. `MicroButterflies`  — iridescent morpho, emerald swallowtail & heliconia butterflies around blooms & sun-gaps
+##   2. `MicroDragonflies`  — rapid-wing river skimmers & dense-air canopy darts hovering over streams, pools & clearings
+##   3. `MicroFireflies`    — bioluminescent dusk/night/eclipse lantern-beetles pulsing in damp glades
+##   4. `CanopySkyRays`     — high-altitude 1.9 atm aero-manta sky-rays wheeling in banked flocks above emergent crowns.
 
 var butterfly_mmi: MultiMeshInstance3D = null
 var dragonfly_mmi: MultiMeshInstance3D = null
@@ -55,7 +55,6 @@ func setup_hyperjungle_valley(layout: RefCounted) -> void:
 		Color(0.88, 0.26, 0.72, 1.0), # Orchid Magenta
 	]
 
-	# 1. Butterflies along riverbanks, cataract sun-openings, Gate Lift Yards, Campground & lower bough gardens
 	for i: int in range(420):
 		var ang: float = rng.randf() * TAU
 		var rad: float = sqrt(rng.randf()) * 680.0
@@ -63,7 +62,6 @@ func setup_hyperjungle_valley(layout: RefCounted) -> void:
 		var wz: float = sin(ang) * rad
 		var gy: float = float(layout.call("terrain_h", wx, wz))
 		var wy: float = gy + rng.randf_range(1.1, 4.2)
-		# Bias 30% up onto lower sunlit canopy platforms/gardens
 		var plats_v: Variant = layout.get("plats")
 		var plats: Array = plats_v as Array if plats_v is Array else []
 		if i % 3 == 0 and not plats.is_empty():
@@ -78,7 +76,6 @@ func setup_hyperjungle_valley(layout: RefCounted) -> void:
 		bf_cols.append(bf_palette[i % bf_palette.size()])
 		bf_cust.append(Color(rng.randf(), rng.randf_range(1.6, 5.2), rng.randf_range(0.45, 1.15), rng.randf()))
 
-	# 2. Dragonflies / River Skimmers along Béesh Baatar river channel & cataracts
 	var r_len: float = float(layout.get("river_len"))
 	for i: int in range(220):
 		var s_riv: float = rng.randf_range(260.0, r_len - 260.0)
@@ -97,7 +94,6 @@ func setup_hyperjungle_valley(layout: RefCounted) -> void:
 		df_cols.append(d_col)
 		df_cust.append(Color(rng.randf(), rng.randf_range(2.2, 6.8), rng.randf_range(0.8, 1.65), rng.randf()))
 
-	# 3. Bioluminescent Dusk/Night Fireflies across damp jungle floor, riverbanks & Campground
 	for i: int in range(360):
 		var ang3: float = rng.randf() * TAU
 		var rad3: float = sqrt(rng.randf()) * 640.0
@@ -111,7 +107,6 @@ func setup_hyperjungle_valley(layout: RefCounted) -> void:
 		ff_cols.append(f_col)
 		ff_cust.append(Color(rng.randf(), rng.randf_range(1.2, 3.6), rng.randf_range(0.35, 0.85), rng.randf()))
 
-	# 4. High-Canopy Manta Sky-Rays (`8` wheeling flocks at `y = 205..305 m` between emergent crowns!)
 	for fl: int in range(8):
 		var fang: float = float(fl) / 8.0 * TAU + 0.35
 		var frad: float = rng.randf_range(280.0, 780.0)
@@ -144,9 +139,15 @@ func setup_hyperjungle_valley(layout: RefCounted) -> void:
 func setup_for_biome_station(biome_id: String, sampler: RefCounted) -> void:
 	_ensure_materials_and_meshes()
 	var bid := biome_id.to_lower()
-	var is_lush := bid in ["hyperjungle", "eastabyss", "batteredisle", "catch", "oidong", "ehighlands", "xanadu", "rift", "bowl-sedesert"]
+	var sid: String = str(sampler.get("station_id")).to_lower() if sampler != null else ""
 	var stand: String = str(sampler.get("stand_mode")) if sampler != null else "open"
-	if not is_lush or stand == "treeless":
+	var is_dense_ringsea := bid in [
+		"savage-hyperjungle", "northern-hyperjungle", "nwbay", "k-guilin", "swbay", "ringisles", "hyperjungle"
+	] or (bid == "throne" and sid not in ["caldera-rim", "ash-plume"]) or (bid == "geyser" and sid in ["steampits", "cove", "stills", "corona"]) or (bid == "korona" and sid in ["planthell", "hollow", "sima"]) or (bid == "clivobredos" and sid in ["bells", "tin-flume"])
+	var is_lush := is_dense_ringsea or bid in [
+		"eastabyss", "batteredisle", "catch", "oidong", "ehighlands", "xanadu", "rift", "bowl-sedesert"
+	] or (bid == "opalvalley" and sid != "glacier") or (bid == "highrift" and sid in ["valley", "mirror"]) or (bid == "geyser" and sid == "basin") or (bid == "korona" and sid in ["basin", "summit", "silkhead"]) or (bid == "clivobredos" and sid in ["mouths", "mariobredos", "stair"])
+	if not is_lush or (stand == "treeless" and bid not in ["korona", "clivobredos"]) or sid == "caldera-rim":
 		_populate_mmi(butterfly_mmi, [], [], [])
 		_populate_mmi(dragonfly_mmi, [], [], [])
 		_populate_mmi(firefly_mmi, [], [], [])
@@ -154,8 +155,16 @@ func setup_for_biome_station(biome_id: String, sampler: RefCounted) -> void:
 		counts = {"butterflies": 0, "dragonflies": 0, "fireflies": 0, "skyrays": 0}
 		return
 
+	var cbox: Vector4 = sampler.get("core_box") if sampler != null else Vector4(-240.0, -240.0, 240.0, 240.0)
+	var cx0: float = minf(cbox.x + 26.0, cbox.z - 26.0)
+	var cx1: float = maxf(cbox.x + 26.0, cbox.z - 26.0)
+	var cz0: float = minf(cbox.y + 26.0, cbox.w - 26.0)
+	var cz1: float = maxf(cbox.y + 26.0, cbox.w - 26.0)
+	var mid_x: float = 0.5 * (cx0 + cx1)
+	var mid_z: float = 0.5 * (cz0 + cz1)
+
 	var rng := RandomNumberGenerator.new()
-	rng.seed = (bid.hash() & 0x7FFFFFFF) + 9103
+	rng.seed = ((bid + ":" + sid).hash() & 0x7FFFFFFF) + 9103
 	var bf_xforms: Array[Transform3D] = []
 	var bf_cols: Array[Color] = []
 	var bf_cust: Array[Color] = []
@@ -169,40 +178,79 @@ func setup_for_biome_station(biome_id: String, sampler: RefCounted) -> void:
 	var sr_cols: Array[Color] = []
 	var sr_cust: Array[Color] = []
 
-	var n_bf: int = 180 if bid in ["hyperjungle", "eastabyss", "batteredisle"] else 85
+	var n_bf: int = 240 if is_dense_ringsea else (160 if bid in ["eastabyss", "batteredisle"] else 85)
 	var bf_pal: Array[Color] = [
-		Color(0.16, 0.58, 0.98), Color(0.22, 0.86, 0.48), Color(0.96, 0.48, 0.16), Color(0.95, 0.84, 0.24)
+		Color(0.14, 0.56, 0.98),
+		Color(0.18, 0.88, 0.52),
+		Color(0.96, 0.44, 0.14),
+		Color(0.95, 0.84, 0.22),
+		Color(0.88, 0.26, 0.72),
 	]
+	if bid == "opalvalley":
+		bf_pal = [
+			Color(0.24, 0.90, 0.88),
+			Color(0.68, 0.48, 0.96),
+			Color(0.92, 0.96, 1.00),
+			Color(0.22, 0.76, 0.96),
+			Color(0.96, 0.62, 0.78),
+		]
+	elif bid == "oidong":
+		bf_pal = [
+			Color(0.98, 0.78, 0.86),
+			Color(0.96, 0.95, 0.92),
+			Color(0.56, 0.88, 0.78),
+			Color(0.84, 0.76, 0.94),
+			Color(0.96, 0.86, 0.62),
+		]
+	elif bid == "korona":
+		bf_pal = [
+			Color(0.18, 0.94, 0.86),
+			Color(0.96, 0.24, 0.30),
+			Color(0.98, 0.76, 0.16),
+			Color(0.24, 0.88, 0.44),
+			Color(0.82, 0.36, 0.94),
+		]
 	for i: int in range(n_bf):
-		var wx: float = rng.randf_range(-190.0, 190.0)
-		var wz: float = rng.randf_range(-190.0, 190.0)
+		var wx: float = rng.randf_range(cx0, cx1)
+		var wz: float = rng.randf_range(cz0, cz1)
 		var gh: float = float(sampler.call("terrain_h", wx, wz))
 		var wh: float = float(sampler.call("water_h", wx, wz))
-		if wh > gh + 0.1:
-			var sc_d: float = rng.randf_range(0.30, 0.50)
-			df_xforms.append(Transform3D(Basis.IDENTITY.scaled(Vector3(sc_d, sc_d, sc_d)), Vector3(wx, wh + rng.randf_range(0.5, 2.0), wz)))
-			df_cols.append(Color(0.16, 0.86, 0.88))
-			df_cust.append(Color(rng.randf(), rng.randf_range(2.0, 5.5), rng.randf_range(0.8, 1.5), rng.randf()))
+		if wh > gh + 0.08:
+			var sc_d: float = rng.randf_range(0.32, 0.58)
+			df_xforms.append(Transform3D(Basis.IDENTITY.scaled(Vector3(sc_d, sc_d, sc_d)), Vector3(wx, wh + rng.randf_range(0.5, 2.2), wz)))
+			df_cols.append(Color(0.14, 0.86, 0.88) if (i % 2 == 0) else Color(0.92, 0.58, 0.18))
+			df_cust.append(Color(rng.randf(), rng.randf_range(2.0, 5.8), rng.randf_range(0.8, 1.55), rng.randf()))
 			continue
-		var sc_b: float = rng.randf_range(0.24, 0.44)
-		bf_xforms.append(Transform3D(Basis.IDENTITY.scaled(Vector3(sc_b, sc_b, sc_b)), Vector3(wx, gh + rng.randf_range(1.0, 3.6), wz)))
+		var sc_b: float = rng.randf_range(0.26, 0.48)
+		bf_xforms.append(Transform3D(Basis.IDENTITY.scaled(Vector3(sc_b, sc_b, sc_b)), Vector3(wx, gh + rng.randf_range(1.0, 4.0), wz)))
 		bf_cols.append(bf_pal[i % bf_pal.size()])
-		bf_cust.append(Color(rng.randf(), rng.randf_range(1.5, 4.8), rng.randf_range(0.45, 1.05), rng.randf()))
-		if i % 2 == 0:
-			var sc_f: float = rng.randf_range(0.09, 0.17)
-			ff_xforms.append(Transform3D(Basis.IDENTITY.scaled(Vector3(sc_f, sc_f, sc_f)), Vector3(wx, gh + rng.randf_range(0.8, 4.0), wz)))
-			ff_cols.append(Color(0.56, 1.0, 0.30))
-			ff_cust.append(Color(rng.randf(), rng.randf_range(1.2, 3.2), rng.randf_range(0.35, 0.80), rng.randf()))
+		bf_cust.append(Color(rng.randf(), rng.randf_range(1.5, 4.8), rng.randf_range(0.45, 1.10), rng.randf()))
+		if is_dense_ringsea and i % 4 == 0:
+			var sc_dc: float = rng.randf_range(0.34, 0.62)
+			df_xforms.append(Transform3D(Basis.IDENTITY.scaled(Vector3(sc_dc, sc_dc, sc_dc)), Vector3(wx, gh + rng.randf_range(1.2, 3.4), wz)))
+			df_cols.append(Color(0.14, 0.88, 0.82) if (i % 8 == 0) else Color(0.94, 0.62, 0.16))
+			df_cust.append(Color(rng.randf(), rng.randf_range(2.2, 6.2), rng.randf_range(0.85, 1.60), rng.randf()))
+		if i % 2 == 0 and bid != "clivobredos":
+			# Clivobredos canon rule (owner, 2026-11-02): NOTHING GLOWS — zero bioluminescent fireflies!
+			var sc_f: float = rng.randf_range(0.09, 0.18)
+			ff_xforms.append(Transform3D(Basis.IDENTITY.scaled(Vector3(sc_f, sc_f, sc_f)), Vector3(wx, gh + rng.randf_range(0.8, 4.4), wz)))
+			ff_cols.append(Color(0.56, 1.0, 0.30) if (i % 3 != 0) else Color(0.20, 0.96, 0.84))
+			ff_cust.append(Color(rng.randf(), rng.randf_range(1.2, 3.4), rng.randf_range(0.35, 0.82), rng.randf()))
 
-	if bid == "hyperjungle":
+	var has_sky_rays := bid in [
+		"savage-hyperjungle", "northern-hyperjungle", "nwbay", "k-guilin", "swbay", "ringisles", "hyperjungle"
+	] or (bid == "throne" and sid in ["kipuka-frontier", "geyser-spice-isle", "elfin-cloud"]) or (bid == "geyser" and sid in ["steampits", "cove", "stills", "corona"])
+	if has_sky_rays:
+		var base_gy: float = maxf(float(sampler.call("terrain_h", mid_x, mid_z)), float(sampler.call("water_h", mid_x, mid_z)))
 		for fl: int in range(4):
-			var fcx: float = cos(float(fl) * PI * 0.5 + 0.4) * 160.0
-			var fcz: float = sin(float(fl) * PI * 0.5 + 0.4) * 160.0
+			var fcx: float = mid_x + cos(float(fl) * PI * 0.5 + 0.4) * 145.0
+			var fcz: float = mid_z + sin(float(fl) * PI * 0.5 + 0.4) * 145.0
 			for k: int in range(6):
-				var sc_r: float = rng.randf_range(5.5, 8.8)
-				sr_xforms.append(Transform3D(Basis.IDENTITY.scaled(Vector3(sc_r, sc_r, sc_r)), Vector3(fcx, rng.randf_range(145.0, 210.0), fcz)))
-				sr_cols.append(Color(0.38, 0.45, 0.52))
-				sr_cust.append(Color(rng.randf(), rng.randf_range(55.0, 110.0), (1.0 if fl % 2 == 0 else -1.0) * 0.11, rng.randf()))
+				var sc_r: float = rng.randf_range(5.6, 9.2)
+				var alt_y: float = base_gy + rng.randf_range(135.0, 215.0)
+				sr_xforms.append(Transform3D(Basis.IDENTITY.scaled(Vector3(sc_r, sc_r, sc_r)), Vector3(fcx, alt_y, fcz)))
+				sr_cols.append(Color(0.36, 0.45, 0.52).lerp(Color(0.46, 0.42, 0.38), rng.randf()))
+				sr_cust.append(Color(rng.randf(), rng.randf_range(55.0, 115.0), (1.0 if fl % 2 == 0 else -1.0) * 0.11, rng.randf()))
 
 	_populate_mmi(butterfly_mmi, bf_xforms, bf_cols, bf_cust)
 	_populate_mmi(dragonfly_mmi, df_xforms, df_cols, df_cust)
@@ -274,7 +322,6 @@ void vertex() {
 	float spd = INSTANCE_CUSTOM.z;
 	float t = TIME * spd + ph;
 
-	// Hinged butterfly wing flap around body spine (x = 0)
 	float span = abs(VERTEX.x);
 	if (span > 0.03) {
 		float flap = sin(TIME * (11.5 + INSTANCE_CUSTOM.w * 4.5) + ph * 3.0) * 0.95;
@@ -286,14 +333,15 @@ void vertex() {
 		VERTEX.y = xy.y;
 	}
 
-	// Figure-8 / cloverleaf sunlit flit path + heading tangent alignment
 	vec3 local_p = VERTEX;
 	vec3 offset = vec3(cos(t) * rad, sin(t * 2.3 + ph) * (0.45 * activity), sin(t * 1.5) * rad * 0.82);
 	vec3 vel = vec3(-sin(t) * rad, 0.0, 1.5 * cos(t * 1.5) * rad * 0.82);
 	float hd = atan(vel.x, vel.z);
 	float ch = cos(hd);
 	float sh = sin(hd);
-	VERTEX = vec3(local_p.x * ch + local_p.z * sh, local_p.y, -local_p.x * sh + local_p.z * ch) + offset;
+	vec3 rot_p = vec3(local_p.x * ch + local_p.z * sh, local_p.y, -local_p.x * sh + local_p.z * ch);
+	float cam_d = length((MODEL_MATRIX * vec4(offset, 1.0)).xyz - CAMERA_POSITION_WORLD);
+	VERTEX = rot_p * smoothstep(3.2, 6.8, cam_d) + offset;
 }
 
 void fragment() {
@@ -336,7 +384,6 @@ void vertex() {
 		VERTEX.x = sign(VERTEX.x) * span * cos(flap);
 	}
 
-	// Dart-and-hover trajectory over river pools
 	float dart_t = t + 0.38 * sin(t * 2.0);
 	vec3 offset = vec3(cos(dart_t) * rad, sin(t * 3.1) * 0.18, sin(dart_t * 1.25) * rad);
 	vec3 vel = vec3(-sin(dart_t), 0.0, 1.25 * cos(dart_t * 1.25));
@@ -344,7 +391,9 @@ void vertex() {
 	float ch = cos(hd);
 	float sh = sin(hd);
 	vec3 lp = VERTEX;
-	VERTEX = vec3(lp.x * ch + lp.z * sh, lp.y, -lp.x * sh + lp.z * ch) + offset;
+	vec3 rot_d = vec3(lp.x * ch + lp.z * sh, lp.y, -lp.x * sh + lp.z * ch);
+	float cam_dd = length((MODEL_MATRIX * vec4(offset, 1.0)).xyz - CAMERA_POSITION_WORLD);
+	VERTEX = rot_d * smoothstep(3.0, 6.2, cam_dd) + offset;
 }
 
 void fragment() {
@@ -410,14 +459,12 @@ void vertex() {
 	float w_spd = INSTANCE_CUSTOM.z;
 	float t = TIME * w_spd + ph;
 
-	// Travelling sinusoidal manta wing undulation
 	float span = abs(VERTEX.x);
 	if (span > 0.08) {
 		float wave = sin(TIME * 2.35 + ph * 3.0 - span * 1.8 + VERTEX.z * 1.2) * 0.16 * span;
 		VERTEX.y += wave;
 	}
 
-	// Banked circular orbit in world-ish scaled space (account for uniform scale in MODEL_MATRIX)
 	float inv_sc = 1.0 / max(length(MODEL_MATRIX[0].xyz), 0.01);
 	vec3 orb_off = vec3(cos(t) * orb_r, sin(t * 2.0 + ph) * 6.5, sin(t) * orb_r * 0.84) * inv_sc;
 	vec3 tan_dir = normalize(vec3(-sin(t) * sign(w_spd), 0.0, cos(t) * 0.84 * sign(w_spd)));
@@ -468,7 +515,6 @@ func _create_mmi(nm: String, mesh: Mesh, mat: Material, vis_end: float) -> Multi
 static func _build_butterfly_mesh() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	# Thorax/body sliver along Z (`x = -0.02..0.02`) + Left & Right Wing Quads (`x = 0..±0.52`, `z = -0.38..0.38`)
 	for side: float in [-1.0, 1.0]:
 		var p0 := Vector3(0.0, 0.0, -0.36)
 		var p1 := Vector3(side * 0.52, 0.02, -0.42)
@@ -487,13 +533,11 @@ static func _build_butterfly_mesh() -> ArrayMesh:
 static func _build_dragonfly_mesh() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	# Slender needle abdomen (`UV.y = 0`)
 	var bw: float = 0.022
 	st.set_normal(Vector3.UP)
 	st.set_uv(Vector2(0.0, 0.0)); st.add_vertex(Vector3(-bw, 0.0, -0.48))
 	st.set_uv(Vector2(0.0, 0.0)); st.add_vertex(Vector3(bw, 0.0, -0.48))
 	st.set_uv(Vector2(0.0, 0.0)); st.add_vertex(Vector3(0.0, 0.015, 0.46))
-	# Forewings & Hindwings (`UV.y = 1`)
 	for wz_off: float in [0.16, 0.02]:
 		var span: float = 0.56 if wz_off > 0.1 else 0.48
 		for side: float in [-1.0, 1.0]:
@@ -516,7 +560,6 @@ static func _build_firefly_mesh() -> QuadMesh:
 static func _build_skyray_mesh() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	# Swept diamond manta disc (`+Z` forward, `±X` wingspan `1.0`, `-Z` whip tail)
 	var nose := Vector3(0.0, 0.02, 0.48)
 	var tail_base := Vector3(0.0, 0.0, -0.44)
 	var tail_tip := Vector3(0.0, 0.01, -1.15)
@@ -525,22 +568,18 @@ static func _build_skyray_mesh() -> ArrayMesh:
 	for side: float in [-1.0, 1.0]:
 		var w_tip := Vector3(side * 1.05, 0.0, -0.06)
 		var horn := Vector3(side * 0.16, 0.01, 0.60)
-		# Dorsal wing + cephalic lobe
 		if side > 0.0:
 			st.add_vertex(nose); st.add_vertex(w_tip); st.add_vertex(spine_top)
 			st.add_vertex(spine_top); st.add_vertex(w_tip); st.add_vertex(tail_base)
 			st.add_vertex(nose); st.add_vertex(horn); st.add_vertex(spine_top)
-			# Ventral
 			st.add_vertex(nose); st.add_vertex(spine_bot); st.add_vertex(w_tip)
 			st.add_vertex(spine_bot); st.add_vertex(tail_base); st.add_vertex(w_tip)
 		else:
 			st.add_vertex(nose); st.add_vertex(spine_top); st.add_vertex(w_tip)
 			st.add_vertex(spine_top); st.add_vertex(tail_base); st.add_vertex(w_tip)
 			st.add_vertex(nose); st.add_vertex(spine_top); st.add_vertex(horn)
-			# Ventral
 			st.add_vertex(nose); st.add_vertex(w_tip); st.add_vertex(spine_bot)
 			st.add_vertex(spine_bot); st.add_vertex(w_tip); st.add_vertex(tail_base)
-	# Whip tail fin
 	st.add_vertex(tail_base + Vector3(-0.03, 0.0, 0.0))
 	st.add_vertex(tail_base + Vector3(0.03, 0.0, 0.0))
 	st.add_vertex(tail_tip)
@@ -555,7 +594,6 @@ static func _build_butterfly_wing_tex() -> ImageTexture:
 		var v: float = float(py) / float(sz - 1)
 		for px: int in range(sz):
 			var u: float = float(px) / float(sz - 1)
-			# Double-lobed forewing + hindwing silhouette (`u = 0` hinge -> `u = 1` outer scalloped margin)
 			var lobe_fore: float = exp(-pow((v - 0.30) / 0.28, 2.0)) * 0.96
 			var lobe_hind: float = exp(-pow((v - 0.74) / 0.24, 2.0)) * 0.82
 			var max_u: float = maxf(lobe_fore, lobe_hind) + 0.03 * sin(v * 28.0)
@@ -573,3 +611,12 @@ static func _build_butterfly_wing_tex() -> ImageTexture:
 			img.set_pixel(px, py, Color(shade, shade, shade, 1.0))
 	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
+
+
+## Spawns a Phase 6 `#version 450` Vulkan `RenderingDevice` GLSL compute-shader 3D boids flock/school (`KratorFaunaLod.GpuBoidsFlock`)
+## under this `MicroFauna` node (with deterministic CPU fallback when headless).
+func spawn_gpu_boids_flock(p_count := 128, p_anchor := Vector3(0.0, 24.0, 0.0), p_radius := 22.0, opts := {}) -> Node3D:
+	var flock := KratorFaunaLod.create_boids_flock(self, p_count, p_anchor, p_radius, opts)
+	counts["gpu_boids"] = int(counts.get("gpu_boids", 0)) + flock.count
+	return flock
+

@@ -205,7 +205,7 @@ every ground layer.
     bind Dalab's, Tungang's and the Ancient Transit's packs beside Xanadu's.
   - On the regions and the big towns, geometry is the larger share: Oidong-Highrift 699 MB, Blakhed 605, Qiblai 375 and
     Viridian 330.
-  - Blakhed's 1.10 GB total is the largest Xanadu reading, above the 888 MB `STAGE-1-ROUTE-REPORT.md` measured on the
+  - Blakhed's 1.10 GB total is the largest Xanadu reading, above the 888 MB `docs/archive/STAGE-1-ROUTE-REPORT.md` measured on the
     Ancient's Valley. On the Arc that memory is shared with the system. It is Blakhed's second reason to
     be first in line.
   - 8-bit normals change no video memory: the upload is the same RGBA8. Godot's `-33 %` BC7 saving applies to the texture

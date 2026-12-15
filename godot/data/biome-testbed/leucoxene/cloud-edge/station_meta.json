@@ -1,0 +1,60 @@
+{
+  "biome": "leucoxene",
+  "station": "cloud-edge",
+  "source": "biomes/leucoxene/PLAN.md (UVA-photocatalytic TiO2 anatase rinds fixing N2 -> NH3 under morning frost film, strictly horizontal dishes/shelves/tables, bare black H2O2 collars, fall-line green partner tails, saltpeter hollows & 6-limbed salt-lickers)",
+  "synthetic": "lx_cloud_edge",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Cloud-Belt Edge (+4,500 m) \u2014 White Anatase Dishes Losing Ground to Kipuka Glassferns, Lehua & Ash-Pines",
+    "pos": [
+      -36.0,
+      4532.9,
+      -64.0
+    ],
+    "target": [
+      18.0,
+      4490.3,
+      68.0
+    ],
+    "agl": 6.2,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Cloud-Belt Edge (+4,500 m) \u2014 White Anatase Dishes Losing Ground to Kipuka Glassferns, Lehua & Ash-Pines",
+      "pos": [
+        -36.0,
+        4532.9,
+        -64.0
+      ],
+      "target": [
+        18.0,
+        4490.3,
+        68.0
+      ],
+      "agl": 6.2,
+      "wet": false
+    },
+    {
+      "name": "Looking Upslope Out of the Kipuka Canopy Into the Sun-Drenched White Leucoxene Band",
+      "pos": [
+        38.0,
+        4491.0,
+        74.0
+      ],
+      "target": [
+        -14.0,
+        4527.4,
+        -52.0
+      ],
+      "agl": 6.2,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

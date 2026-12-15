@@ -585,12 +585,11 @@ func place_multidir_kit_lots(kit_dirs_by_kit: Dictionary, lots: Array, batch_nam
 		var L2: Dictionary = L_v
 		# a hollow kit building (godot/xanadu/xa_rooms.gd: its pack drawn round its interior set item's rooms): its walls,
 		# floors and stairs instead of the one footprint box
-		if str(L2.get("kit", "")) in ["xanadu", "qiblai"]:
-			var nr := XaRooms.add_colliders(L2, static_body)
-			if nr > 0:
-				stats["room_colliders"] = int(stats.get("room_colliders", 0)) + nr
-				stats["hollow_lots"] = int(stats.get("hollow_lots", 0)) + 1
-				continue
+		var nr := XaRooms.add_colliders(L2, static_body)
+		if nr > 0:
+			stats["room_colliders"] = int(stats.get("room_colliders", 0)) + nr
+			stats["hollow_lots"] = int(stats.get("hollow_lots", 0)) + 1
+			continue
 		var lw := maxf(1.2, float(L2.get("w", 10.0)) * 0.88)
 		var lh := maxf(2.0, float(L2.get("h", 6.0)))
 		var ld := maxf(1.2, float(L2.get("d", 10.0)) * 0.88)
@@ -599,14 +598,15 @@ func place_multidir_kit_lots(kit_dirs_by_kit: Dictionary, lots: Array, batch_nam
 	furnish_hollow_lots(lots, batch_name)
 
 
-## the hollow lots' rooms furnished (godot/xanadu/xa_furnish.gd: each open room by its kind, clear of its doors and stairs),
+## the lots' rooms furnished (godot/xanadu/xa_furnish.gd: hollow rooms by kind, non-hollow lots by ROOMS/EXACT),
 ## drawn from the Xanadu subset pack with their colliders; the plan is the same one a town's sim reads (XaFurnish.plan_lot)
 func furnish_hollow_lots(lots: Array, batch_name: String = "Buildings") -> Node3D:
 	var recs: Array = []
 	for L_v: Variant in lots:
 		var L: Dictionary = L_v
-		if str(L.get("kit", "")) in ["xanadu", "qiblai"] and XaRooms.walkable(str(L.get("key", "")), int(L.get("v", 0))):
-			recs.append_array(XaFurnish.plan_lot(L)["records"])
+		if bool(L.get("bridge", false)) or bool(L.get("gate", false)) or bool(L.get("garden", false)):
+			continue
+		recs.append_array(XaFurnish.plan_lot(L)["records"])
 	if recs.is_empty():
 		return null
 	var fz := XaFurnish.new()

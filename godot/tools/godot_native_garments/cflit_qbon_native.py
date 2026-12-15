@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Godot-Native Fleet-Born (`cflit_qbon` / `cFlīt-qBōn`) 1K PBR + `UV2`-Beveled Wardrobe Suite
+"""Godot-Native Fleet-Born (`cflit_qbon` / `!Flīt-!Bōn`) 1K PBR + `UV2`-Beveled Wardrobe Suite
 (`godot/tools/godot_native_garments/cflit_qbon_native.py`).
 
 Implements Lane FB2 (`fleet_born_and_deep_ward_scope.md` §1, §2, §3.1, §3.3, §4.1):
@@ -1700,7 +1700,7 @@ def get_cflit_qbon_tier_specs() -> List[Tuple[str, str, str, Dict[str, Any]]]:
             "back_style": "cape", "p_back": p_byssus,
             "back_label": "Golden Sea-Byssus & Catechu Three-Ring Syndicate Mantle",
         }),
-        ("fb_deep_ward_trench_pilot", "0.045000", "qDīp-cWād Master Trench Sounder & Warp-Pilot", {
+        ("fb_deep_ward_trench_pilot", "0.045000", "!Dīp-!Wād Master Trench Sounder & Warp-Pilot", {
             "slug": "trench_pilot", "region": "deep_ward",
             "hold": {"L": "fb_sounding_lead_and_reel"},
             "head_style": "soft_cap", "with_brim": True, "brim_w": 0.064, "brim_droop": 0.020,
@@ -1741,17 +1741,17 @@ def get_cflit_qbon_tier_specs() -> List[Tuple[str, str, str, Dict[str, Any]]]:
         }),
 
         # --- 5 NAMED SYNDICATE CHAIRS, CARETAKER SPEAKER & PLAYABLE PRESETS (`0.0` STRICTLY LAST!) ---
-        ("npc_qdip_cwad_warden_keel_brine", "0.0", "bKīl-qBrain dTaid-dRīf · Senior Chain-Mate of Deep-Ward (NPC)", {
+        ("npc_qdip_cwad_warden_keel_brine", "0.0", "bKīl-!Brain dTaid-dRīf · Senior Chain-Mate of Deep-Ward (NPC)", {
             "slug": "npc_keel_brine", "region": "deep_ward",
             "type": "important_npc", "char_type": "important_npc", "role": "important_npc",
             "hold": {"R": "fb_trench_trident_gaff", "both": True},
             "head_style": "whalebone_miter", "p_head_main": p_kelp_oil, "p_head_trim": p_paktong_hi, "p_badge": p_nephrite,
-            "head_label": "Keel-Brine's qDīp-cWād Whalebone & Nephrite Senior Chain-Mate Crown",
+            "head_label": "Keel-Brine's !Dīp-!Wād Whalebone & Nephrite Senior Chain-Mate Crown",
             "torso_style": "robe", "slv_end": "wrist",
             "p_torso": p_catechu, "p_sleeve": p_kelp_oil, "p_trim": p_byssus, "p_shawl": p_byssus,
             "p_belt": p_paktong_hi, "with_pauldrons": True, "p_pauldron": p_wave_scale, "with_chain_of_office": True,
             "torso_pbr_fn": fn_catechu_ledger,
-            "torso_label": "Keel-Brine's qDīp-cWād Regalia & Paktong-Nephrite Anchor Chain of Office",
+            "torso_label": "Keel-Brine's !Dīp-!Wād Regalia & Paktong-Nephrite Anchor Chain of Office",
             "plate_gauntlets": True, "couter": True, "p_glove_cuff": p_paktong_hi, "p_glove_hand": p_kelp_oil,
             "gloves_label": "Keel-Brine's Chased-Paktong Trench-Haul Command Vambraces",
             "legs_style": "robeskirt", "p_legs": p_catechu, "p_underlegs": p_kelp_oil,
@@ -1762,7 +1762,7 @@ def get_cflit_qbon_tier_specs() -> List[Tuple[str, str, str, Dict[str, Any]]]:
             "back_style": "cape", "p_back": p_kelp_oil, "back_pbr_fn": fn_catechu_ledger,
             "back_label": "Keel-Brine's Trench-Pilot Oilskin & Catechu Three-Ring Command Cape",
         }),
-        ("npc_cflit_smelt_master_tide_swell", "0.0", "cTaid-cSwel qSmelt-cHōld · Master of the Smelt Fleet (NPC)", {
+        ("npc_cflit_smelt_master_tide_swell", "0.0", "!Taid-!Swel !Smelt-!Hōld · Master of the Smelt Fleet (NPC)", {
             "slug": "npc_tide_swell", "region": "deep_ward",
             "type": "important_npc", "char_type": "important_npc", "role": "important_npc",
             "hold": {"R": "fb_whalebone_sharktooth_club"},
@@ -1782,7 +1782,7 @@ def get_cflit_qbon_tier_specs() -> List[Tuple[str, str, str, Dict[str, Any]]]:
             "back_style": "smelt_crucible", "p_back": p_shark_clay, "p_back_accent": p_paktong_hi,
             "back_label": "Tide-Swell's 96.1%-Monopoly Stamp Ingot & Assay Bellows Rig",
         }),
-        ("npc_arcoforte_caretaker_speaker", "0.0", "xSīl-qMūt cFlīt-qBōn · Speaker of the Arcoforte Caretaker House (NPC)", {
+        ("npc_arcoforte_caretaker_speaker", "0.0", "!Sīl-!Mūt !Flīt-!Bōn · Speaker of the Arcoforte Caretaker House (NPC)", {
             "slug": "npc_caretaker_speaker", "region": "arcoforte",
             "type": "important_npc", "char_type": "important_npc", "role": "important_npc",
             "hold": {"L": "fb_catechu_knot_tally_frame"},
@@ -1802,7 +1802,7 @@ def get_cflit_qbon_tier_specs() -> List[Tuple[str, str, str, Dict[str, Any]]]:
             "back_style": "cape", "p_back": p_byssus, "back_pbr_fn": fn_seve_byssus,
             "back_label": "Speaker Seal-Moot's Shimmering Golden Sea-Byssus & Sève-Bleue Mantle",
         }),
-        ("pc_fleetborn_trench_diver", "0.0", "Playable cFlīt-qBōn 25-Minute Vent Free-Diver (PC)", {
+        ("pc_fleetborn_trench_diver", "0.0", "Playable !Flīt-!Bōn 25-Minute Vent Free-Diver (PC)", {
             "slug": "pc_trench_diver", "region": "deep_ward",
             "type": "pc", "char_type": "pc", "role": "pc",
             "hold": {"R": "fb_abalone_diving_knife", "L": "fb_frost_coral_cage_lantern"},
@@ -1891,9 +1891,9 @@ def build_cflit_qbon_people_entry(
 
     return {
         "id": "cflit_qbon",
-        "name": "cFlīt-qBōn (the Fleet-Born)",
+        "name": "!Flīt-!Bōn (the Fleet-Born)",
         "note": (
-            "The Fleet-Born pelagic boat-nomads of Deep-Ward Anchorage (qDīp-cWād, px [148, 492]), Arcoforte "
+            "The Fleet-Born pelagic boat-nomads of Deep-Ward Anchorage (!Dīp-!Wād, px [148, 492]), Arcoforte "
             "Caretaker House, Copper Tarn & the Ring Sea trenches: hairless click-speaking engineered 25-minute "
             "deep-dive lineage on the 1.00x human frame with cetacean/sirenian skin tones ranging from Beluga "
             "pearl-white and Amazon River Dolphin (boto) shell-rose to Dugong taupe-grey and Humpback blue-slate, "

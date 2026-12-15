@@ -172,7 +172,7 @@ FURN({
   key: 'vrivolci_common_feast_table', name: 'Ablaq-pier Giant and freedman feasting board', culture: 'vrivolci', tier: 'common',
   type: 'table', setting: 'indoor',
   rooms: ['living', 'hall', 'tavern', 'kitchen', 'court'], anchor: 'floor', clearance: { front: 0.95, back: 0.95 },
-  materials: ['stone', 'timber', 'bronze', 'terracotta', 'food'], w: 3.10, d: 1.18, h: 0.92, variants: 1,
+  materials: ['stone', 'timber', 'bronze', 'terracotta', 'food'], w: 3.10, d: 1.18, h: 1.24, variants: 1,
   build: function (F) {
     for (const sx of [-1.12, 1.12]) {
       VRIVOLCI_FX.ablaq(F, sx, 0, 0, 0.42, 0.78, 0.92, 4);
@@ -251,7 +251,7 @@ FURN({
   materials: ['stone', 'bronze', 'gold', 'metal', 'emissive'], w: 2.15, d: 1.85, h: 1.92, variants: 1,
   build: function (F) {
     /* Battered Dalab-massing basalt hearth where iron slave-collars are melted and recast into open bronze/gold torcs */
-    F.frustum(0, 0, 0, 1.05, 0.92, 0.54, Math.PI / 4, F.col('basaltDark'), 'stone', 4);
+    F.frustum(0, 0, 0, 0.92, 0.86, 0.54, 0, F.col('basaltDark'), 'stone', 4);
     VRIVOLCI_FX.ablaq(F, 0, 0.54, 0, 1.72, 0.32, 1.48, 3);
     F.box(0, 0.86, 0, 1.36, 0.06, 1.12, 0, F.col('ember'), 'glow');
     F.cone(-0.18, 0.92, 0, 0.28, 0.48, 0, F.col('flame'), 'glow');
@@ -333,7 +333,7 @@ FURN({
     VRIVOLCI_FX.torc(F, -0.36, 1.62, -0.355, 0.28, 0.026, F.col('gold'), 'gold', 'z');
     VRIVOLCI_FX.spiral(F, -0.36, 1.60, -0.355, 0.16, 2.0, 0.012, F.col('bronze'), 'bronze', 'z');
     /* Stepped human freedman co-speaker dais on right so human & 3.5 m Giant speakers sit eye-to-shoulder */
-    F.box(0.68, 0, 0.18, 0.74, 0.26, 0.92, 0, F.col('basalt'), 'stone');
+    F.box(0.68, 0, 0.12, 0.74, 0.26, 0.92, 0, F.col('basalt'), 'stone');
     F.box(0.68, 0.26, -0.06, 0.74, 0.28, 0.68, 0, F.col('travertine'), 'stone');
     F.box(0.68, 0.54, -0.10, 0.66, 0.44, 0.56, 0, F.col('cedar'), 'wood');
     F.box(0.68, 0.98, -0.10, 0.62, 0.06, 0.52, 0, F.col('weld'), 'cloth');

@@ -1,0 +1,56 @@
+{
+  "biome": "siphon-pits",
+  "station": "terraces",
+  "page": "biomes/siphon-pits/dist/siphon-pits-terraces.html",
+  "box": [
+    -156,
+    -228,
+    524,
+    452
+  ],
+  "hero_view": {
+    "name": "Willow on the bars",
+    "pos": [
+      150,
+      2159.15,
+      -135.3
+    ],
+    "target": [
+      450,
+      2156.67,
+      -80.52
+    ],
+    "agl": 2.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Willow on the bars",
+      "pos": [
+        150,
+        2159.15,
+        -135.3
+      ],
+      "target": [
+        450,
+        2156.67,
+        -80.52
+      ],
+      "agl": 2.5,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 38,
+    "instances": 45024,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 12,
+    "textures": 8,
+    "records": 15,
+    "errors": 0,
+    "hazards": 1
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

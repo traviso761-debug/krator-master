@@ -464,7 +464,7 @@ def build_valved_nostrils_for_body(
 
     return {
         "id": mod_id,
-        "name": "cFlīt-qBōn Muscular Valved Nostrils & Dive-Brow Contour",
+        "name": "!Flīt-!Bōn Muscular Valved Nostrils & Dive-Brow Contour",
         "slot": "mods",
         "role": "mod",
         "glb": f"pieces/{body_id}/{mod_id}.glb",
@@ -713,7 +713,7 @@ def build_myoglobin_salt_skin_for_body(
 
     return {
         "id": skin_id,
-        "name": "cFlīt-qBōn Myoglobin Flush, Sea-Salt Rime & Collapsible Costal-Arch Shading",
+        "name": "!Flīt-!Bōn Myoglobin Flush, Sea-Salt Rime & Collapsible Costal-Arch Shading",
         "slot": "mods",
         "role": "mod",
         "glb": f"pieces/{body_id}/{skin_id}.glb",

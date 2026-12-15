@@ -1,0 +1,78 @@
+---
+name: open-world-deployment
+description: >-
+  Architecture, 7-stage xs01 terrain-streaming pipeline, 8 station-to-sphere authoring
+  contracts, and negative-paired verification runbook for deploying Godot biome punch-ups
+  (godot/<biome>/) onto continuous floating-origin open-world maps (godot/xanadu_open.gd,
+  xa_region_ground.gd, es_ground.gdshader, xa_flora.gd, and sibling sphere regions).
+  Activate whenever authoring biome punch-ups for open-world readiness, baking L8 SDF
+  biome masks, wiring pre-river sited landforms, porting cliff/glacier/volcanic strata
+  into es_ground.gdshader, streaming multi-stage flora/impostors/fauna across floating-origin
+  rings, or writing xanadu_<biome>_test.gd suites.
+---
+
+# Open-World Biome Deployment (`xs01` Floating-Origin Architecture)
+
+A biome deployed into an open-world sphere region (`godot/xanadu_open.gd` and sibling sphere hosts) **runs its stations' own builders in place** on the drawn terrain (`region.height_at`, `region.add_basin`) — never downgraded or re-drawn stand-ins. Thin open-world adapters (`godot/xanadu/xa_<biome>.gd` + `xa_<biome>_sites.gd`) exist solely to bridge `L8` SDF polygon masks, pre-river landform carving, and streamed chunk lattices.
+
+Read [references/regional-biome-blueprints.md](./references/regional-biome-blueprints.md) for per-region open-world integration specs across all completed Krator biomes (physical field equations, SDF mask slugs, sub-biome splits, strata modes, sited landmarks, and fauna ring guilds).
+
+## 1. The 7-Stage `xs01` Deployment Pipeline
+
+1. **Bake Drawn-Frame `L8` SDF Masks & Station Anchors (`bake_biome_mask.py`)**:
+   - Register canonical scale-model `5.1` (`2,000 m/px`) station anchors in `openworld/xanadu-sphere/tools/bake_biome_mask.py` and run:
+     ```powershell
+     python openworld/xanadu-sphere/tools/bake_biome_mask.py --biome="<region name>" --cell=16 --check
+     ```
+   - Emits `godot/data/xanadu-sphere/biomes/<slug>.png` (`round(128 + sd / 16.0)`, `±2,032 m` range, negative inside) + `<slug>.json` (sphere-frame bounds, neighbours, drawn-frame station anchors).
+   - Never collapse distinct sub-provinces into one mask (e.g. keep `rift_rim_n`, `rift_rim_s`, and `w_rift_highland` separate; keep `loom_chasms`, `siphon_pits`, and `slabfields` separate with flexural hinge/relay ecotone bands).
+   - Perturb `d_at(sx, sz)` with deterministic FBM `JITTER` (`120–180 m`) across `BAND` (`260–420 m`) so cliff strata, trees, understory, and 3D grass cross organic multi-hundred-metre ecotones (`max_step <= 0.30` per `60 m` bin).
+
+2. **Carve Sited Landforms *Before* `region.carve_rivers()` (`xa_<biome>_sites.gd`)**:
+   - `Sites.place(region)` **must execute before `region.carve_rivers()`** and before chunk cooking in `xanadu_open.gd :: _setup_world`.
+   - Carve maars, caldera hot lakes, Mammoth rimstone steps, cataract plunge pools, travertine dams, oasis water-table bowls, and glacier snouts via `region.add_basin(...)` / `region.set_carve(...)` first so `carve_rivers()` grades monotonic downhill beds (`np.minimum.accumulate`) into and out of them with zero uphill steps.
+   - Parent 3D hero geological/architectural meshes (scalloped glacier ice-cave portals, walk-in amethyst geodes, Ancient tunnel portals, living `KSPAN` catenary cables, sturzstrom megablock caves, oasis microstations) under `SceneAnchor` so floating-origin rebases (`64 m` snap past `4 km`) move them rigidly with the ground.
+
+3. **Port Rebase-Safe & Geomorph-Safe Strata into `es_ground.gdshader`**:
+   - Terrain vertices morph toward parent LOD rings via `CUSTOM3.xy` over `[0.655 .. 0.725] * 256.0 * cell_m` using `MAIN_CAM_INV_VIEW_MATRIX[3].xyz` (keeping shadow cascades locked to main-view geometry).
+   - **Mandatory Coordinate Law**: Evaluate all 3D cliff strata, boulder-opal seams, Pele's-Amber beds, fault-mirror glazes, copper-skarn veins, maar tuff/bole rings, and dip-projected flood-basalt slabs at world-stable `vec3 ps0 = vec3(v_w.x + noise_off.x, v_w.y, v_w.z + noise_off.y)` — **never** raw rebased `VERTEX`, or strata swim on every floating-origin rebase.
+   - Gate each biome's strata block by `<slug>_box` and `<slug>_mask` (`smoothstep(band, -band, d + jitter)`), and attenuate high-frequency octaves with camera distance across Near (`0–260 m`), Mid (`260–1,400 m`), and Far (`1.4–9+ km`) to prevent horizon Nyquist shimmer.
+
+4. **Off-Thread `WorkerThreadPool` Flora Cooking + Shared `tex_cache` PBR Dress (`xa_flora.gd`)**:
+   - Keep `static func build_prototypes(protos: Dictionary, by_species: Dictionary)` 100% pure `SurfaceTool` / `ArrayMesh` math (`0` `SceneTree`, `FileAccess`, or `RenderingServer` texture calls) covering all 5 growth stages (`seedling`..`veteran`) so `xa_flora.gd` cooks meshes off-thread.
+   - Call `static func dress_materials(protos, repo, shared_tex_cache, dream_k)` once on the main thread in `_adopt_lib()`, sharing a single global `tex_cache: Dictionary` across all biomes.
+   - Register tall architectural species (`H >= 7 m`) with `KratorImpostor` octahedral far-cards and match `xa_bushes.gd` / `forest_far` canopy albedo & normal tints to the biome's crown palette.
+
+5. **Drive Selection by Continuous Physical Fields (Never `match station_id:` Alone)**:
+   - Parameterize flora guilds, stage caps, snow/thermal melt, rock/serac tiers, heat shimmer, sand devils, and fauna habitats by continuous sphere-frame fields:
+     - Barometric pressure (`xa_climate_hud.gd`): $P(y) = 1.60 \cdot \exp(-y / 8000.0)\ \text{atm}$
+     - Live air temperature: $T(sx, sz, y, \text{day}, \text{hour})$ (`-6.5 °C/km` lapse + diurnal/seasonal swing)
+     - Geothermal soil heat (`KTHERM`): `heat_at(sx, sz)` (`°C` above ambient)
+     - Geochemical / ore / pH fields (`KRES` `geology.json`, `GALV_PHYS` pH `1.6..4.5`, evaporite brine proximity, basalt hardness `h >= 0.45` for `KSPAN` cable anchors)
+     - Slope, cavity AO, sun azimuth (South-Rim heliotropic `rr_sun_rosette`), and prevailing wind vector (`rr_sailwort`, krummholz, barchan/star dune slipfaces).
+   - **Mandatory Bare-Strata Cliff Exclusion (`1 - cliff`) & 5-Layer `KSTRATA` Budget**: Multiply tree and floor-plant guild weights by `1.0 - smoothstep(0.80, 0.96, slope) * smoothstep(0.30, 0.60, rock)` so canyon walls, escarpments, and layered badland faces remain bare bedded rock (verified with a steep-strata negative probe), keep splat grounds within the `5`-layer `KSTRATA`/`KGROUND` limit, and cast distant sky/horizon silhouettes strictly from real regional terrain (`0` painted volcano/mountain backdrop landmarks).
+
+6. **3-Tier Near / Mid / Far Geological LOD & Sky-Coupled Zero-Glow Atmosphere**:
+   - Stream 3D rock, yardang, hoodoo, serac, needle, and megablock MultiMeshes across Near (`0–260 m`), Mid (`260–1,100 m`), and Far ridge/skyline silhouettes (`1.1–2.4+ km`) with slope-hugging basal skirts (`catch_bowl_rock.gdshader`) and float32 `far_nc_tex` normals + multi-ring cavity AO.
+   - Interpolate local fog tint/density and daytime thermal mirages/shimmer smoothly by camera altitude, insolation, & SDF weight while keeping `volumetric_fog_emission = Color.BLACK` and `volumetric_fog_emission_energy = 0.0` at all hours (`0` night-sky haze glow).
+
+7. **Floating-Origin Ring-Pooled Fauna, Caravans, Food-Web Ledger & `KHazardWorld` (`280 m` / `620 m` Dual Rings)**:
+   - Never instantiate thousands of `Node3D` animals or caravans across a `100 km` map at boot.
+   - Partition the active disk around the walker into order-free deterministic `64 × 64 m` sphere cells `(ci, cj) = floor(sphere_xz / 64.0)` seeded via `KRand.cell(BIOME_SALT, ci, cj)` (`plan_cell`, `pose_at_minute` in `xa_fauna_world.gd`), using dual rings: `280 m` active / `320 m` recycle for walkers & swimmers and `620 m` active / `680 m` recycle for high-soaring flyers & large lake swimmers.
+   - Acquire/recycle pooled articulated `Node3D` rigs (`ensure_prototypes` separated from `_spawn_animal`), stand feet on drawn mesh triangles (`a,b,c` / `b,d,c`), couple predator populations to `XsDanger` encounter rates and an annual Lotka-Volterra food-web ledger (`step_food_web_days`), respect `KHazardWorld` (`heat`, `acid`, `poison`, `sink`, deep water), and step animation LOD at `60 Hz` (`< 90 m`), `20 Hz` (`90–200 m`), and `6 Hz` (`> 200 m`).
+
+## 2. The 8-Point Open-World Readiness Checklist (For Every Biome Build)
+
+- [ ] `build_prototypes(protos, by_species)` is stateless, off-thread safe, and emits all 5 growth stages (`seedling`..`veteran`).
+- [ ] `dress_materials(protos, repo, tex_cache, dream_k)` uses 100% 1K PBR maps via caller-supplied `tex_cache` (`0` untextured primitives, `0` illegal emissive materials).
+- [ ] Guild selection runs on continuous `(P_atm, T_c, heat_c, slope, moisture, ore_pH)` helpers rather than `station_id` switches.
+- [ ] Ground/cliff strata evaluate at world-stable `ps0` with Near/Mid/Far octave damping.
+- [ ] 3-tier Near / Mid / Far rock, yardang, serac, or megablock MultiMeshes prevent bald `1–2.5 km` skylines.
+- [ ] `xa_<biome>_sites.gd :: place(region)` runs *before* `carve_rivers()` and returns `{want, placed, outside, notes}` with `outside == 0`.
+- [ ] Fauna & caravan spawners separate prototype loading from pooled ring spawning, project glossy 3D eyes (`roughness <= 0.04`), and enforce cultural/biome fauna boundaries.
+- [ ] **5-Part Negative-Paired Audit (`godot/tests/xanadu_<biome>_test.gd`) + 1080p Vulkan Forward+ Visual Audit**:
+  1. SDF mask inside at all canonical station anchors (*negative*: `3–4 km` outside -> `weight == 0.0, d > 0`).
+  2. Full species/guild coverage (*negative*: `1,200` picks `4 km` outside -> `0` biome picks; zero guild leakage across Rift horst scarps or treeless `> 6.5 km` / hyper-saline / `>= 62 °C` zones).
+  3. Streamed lattice instantiation via `flora._compute_staged_lattice(scene_pt)` (*negative*: `4 km` outside -> `0` instances).
+  4. Ecotone border smoothness across `60 m` bins (`max_step <= 0.30`, `>= 3` mixed bins; *negative*: `band = 0, jitter = 0` -> step `> 0.40`).
+  5. Sited landmarks `outside == 0` + non-headless `1920×1080` Vulkan Forward+ RTX screenshots inspected via `read_file` at every station anchor, ecotone border, and `01:30` night sky.

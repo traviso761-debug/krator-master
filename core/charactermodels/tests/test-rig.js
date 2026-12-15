@@ -339,5 +339,30 @@ if(fs.existsSync(path.join(HERE, 'data', 'mpfb_giant', 'kit.json'))) (function()
   }
 });
 
+/* speechPlan & speechSample: text-driven pseudo-visemes, m/b/p closures, punctuation pauses, brow/blink cues, and clean shutoff */
+(function(){
+  var shortPlan = KCHAR.speechPlan('Watch out!');
+  var longPlan = KCHAR.speechPlan('Mama bought warm soup, friend! Keep safe on the harbour road.');
+  ok(shortPlan.duration > 0.45 && shortPlan.duration < 1.6, 'speechPlan: short bark has realistic ~0.5-1.5s duration (' + shortPlan.duration.toFixed(2) + 's)');
+  ok(longPlan.duration > 2.2 && longPlan.duration < 5.5 && longPlan.duration > shortPlan.duration * 2.2,
+     'speechPlan: longer line scales naturally with words & punctuation (' + longPlan.duration.toFixed(2) + 's)');
+  var seen = { 0:false, 1:false, 2:false, 3:false, 4:false }, hadBrow = false, hadBlink = false, pressClosed = true;
+  longPlan.steps.forEach(function(st){
+    seen[st.vowel] = true;
+    if(st.brow >= 0.6) hadBrow = true;
+    if(st.blink) hadBlink = true;
+    if(st.vowel === 4 && st.open !== 0) pressClosed = false;
+  });
+  ok(seen[0] && seen[1] && seen[2] && seen[3] && seen[4] && pressClosed,
+     'speechPlan: emits open (a), round (o/u/w), wide (e/i), dental (f/s/t/r), and shut m/b/p lip-press visemes');
+  ok(hadBrow && hadBlink, 'speechPlan: exclamation/period marks emit brow emphasis and sentence-end blink cues');
+  var midOpen = false;
+  for(var t = 0; t < longPlan.duration; t += 0.03){
+    if(KCHAR.speechSample(longPlan, t).open > 0.5) midOpen = true;
+  }
+  var after = KCHAR.speechSample(longPlan, longPlan.duration + 0.05);
+  ok(midOpen && !after.active && after.open === 0, 'speechSample: opens syllables during line and shuts cleanly once finished');
+})();
+
 console.log(fails ? fails + ' failed' : 'test-rig: all passed');
 process.exit(fails ? 1 : 0);

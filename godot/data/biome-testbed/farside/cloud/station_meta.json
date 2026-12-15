@@ -1,0 +1,60 @@
+{
+  "biome": "farside",
+  "station": "cloud",
+  "source": "biomes/farside/PLAN.md (Godot-native 40 m terrestrial land-kelp coast, emergent spray-coral strand, dead-kauri invasion front & Yith fog-sponge ridge)",
+  "synthetic": "fs_cloud",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Yith Orographic Fog-Belt Ridge (+1,695 m) \u2014 Fog-Sponge Bark Collars, Wineweed Outriders & Walled Terraces",
+    "pos": [
+      -58.0,
+      1700.2,
+      -14.0
+    ],
+    "target": [
+      16.0,
+      1697.8,
+      22.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Yith Orographic Fog-Belt Ridge (+1,695 m) \u2014 Fog-Sponge Bark Collars, Wineweed Outriders & Walled Terraces",
+      "pos": [
+        -58.0,
+        1700.2,
+        -14.0
+      ],
+      "target": [
+        16.0,
+        1697.8,
+        22.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Yith Walled Wrack-Terraces, Goat Fold & Sponge-Encrusted Kauri Cloud Forest",
+      "pos": [
+        46.0,
+        1701.5,
+        38.0
+      ],
+      "target": [
+        -24.0,
+        1697.9,
+        14.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

@@ -1,5 +1,5 @@
-// ---------------------------------------------------------------- vessel: cFlīt-qBōn Paktong Phytomining Smelt-Barge
-// Heavy wide-beam twin-pontoon foundry catamaran of the cFlīt-qBōn: sheathed amidships in refractory volcanic tuff-brick
+// ---------------------------------------------------------------- vessel: !Flīt-!Bōn Paktong Phytomining Smelt-Barge
+// Heavy wide-beam twin-pontoon foundry catamaran of the !Flīt-!Bōn: sheathed amidships in refractory volcanic tuff-brick
 // slabs, carrying a domed Paktong white-copper & brick reverberatory smelt-furnace that burns dried blue-sap nickel-
 // hyperaccumulating shrubs from The Arch (15-20% Ni bio-ore ash) smelted with copper and zinc into corrosion-proof
 // Paktong alloy. Fitted with twin lever-operated oiled-hide & cedar deck bellows, a coopered water-quench trough,
@@ -210,6 +210,6 @@ function buildRsArkSmelter(){reseed(74200);
   rsFigure(B,[px,py,pz],yaw,col,false,0x6e4c36);
  rsBake(B,V.group,'arkSmelter');V.deckY=yD;return V;
 }
-RS_VESSEL({key:'arkSmelter',name:'cFlīt-qBōn Paktong Phytomining Smelt-Barge',culture:'cflit-qbon',L:28,B:12,H:15,
+RS_VESSEL({key:'arkSmelter',name:'!Flīt-!Bōn Paktong Phytomining Smelt-Barge',culture:'cflit-qbon',L:28,B:12,H:15,
  tags:{type:['foundry barge','industrial','smelter'],propulsion:['sail','sweeps'],hull:'catamaran',wealth:'common',crew:18,role:'pelagic phytomining foundry smelting nickel-shrub ash with copper and zinc into Paktong'},
  blurb:'Wide-beam twin-pontoon foundry catamaran sheathed in refractory tuff-brick with a domed Paktong smelt-furnace, twin hide deck bellows, quench trough, blue-grey nickel-shrub fuel and white-copper ingot racks.',build:buildRsArkSmelter});

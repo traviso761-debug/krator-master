@@ -1,0 +1,60 @@
+{
+  "biome": "springhollows",
+  "station": "porphyryrelict",
+  "source": "biomes/springhollows/PLAN.md (Godot-native cherty-dolomite & purple-red rhyolite-porphyry karst plateau: 26 m3/s mammoth-spring resurgence arch & cypress hollow, Tlila-Wada whitewater shut-in & boat-lift, 18 m sinkhole skylight & 14 m MVT celestine cathedral, saffron terraces, 412-yr Bleach-Scar & +2,570 m Carnelian porphyry sky-island)",
+  "synthetic": "sp_porphyryrelict",
+  "box": [
+    -360.0,
+    -360.0,
+    360.0,
+    360.0
+  ],
+  "hero_view": {
+    "name": "High Red-Porphyry Sky-Island (+2,570 m) \u2014 Crimson Carnelian Erythrophyll Crown Above Dolomite Oak Hollows",
+    "pos": [
+      -48.0,
+      30.8,
+      -36.0
+    ],
+    "target": [
+      12.0,
+      36.9,
+      8.0
+    ],
+    "agl": 7.0,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "High Red-Porphyry Sky-Island (+2,570 m) \u2014 Crimson Carnelian Erythrophyll Crown Above Dolomite Oak Hollows",
+      "pos": [
+        -48.0,
+        30.8,
+        -36.0
+      ],
+      "target": [
+        12.0,
+        36.9,
+        8.0
+      ],
+      "agl": 7.0,
+      "wet": false
+    },
+    {
+      "name": "Inert Ancient Defoliant Mist-Pylon & Dolomite-Contact Sapphire Spring Tarn",
+      "pos": [
+        -36.0,
+        38.7,
+        -8.0
+      ],
+      "target": [
+        -68.0,
+        9.2,
+        14.0
+      ],
+      "agl": 7.0,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-12"
+}

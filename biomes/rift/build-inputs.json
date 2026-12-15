@@ -104,7 +104,7 @@
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
@@ -135,10 +135,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/rift/dist/rift.html": "861b5b8384cf3ff430a7437293cde2e13a0ca13a609050671add8740c8406a52"
+    "biomes/rift/dist/rift.html": "aecc6763d37289d9b00c9319c541006aca8eb24bc5a217e9f172de5ac53d361e"
    },
    "outputs_raw": {
-    "biomes/rift/dist/rift.html": "861b5b8384cf3ff430a7437293cde2e13a0ca13a609050671add8740c8406a52"
+    "biomes/rift/dist/rift.html": "aecc6763d37289d9b00c9319c541006aca8eb24bc5a217e9f172de5ac53d361e"
    }
   },
   "build.py --station highland": {
@@ -233,7 +233,7 @@
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
@@ -265,10 +265,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/rift/dist/rift-highland.html": "9fbb13c531de6aea0f3810875a77f342ab3dd24d825fa8d27531a4708de22706"
+    "biomes/rift/dist/rift-highland.html": "d88487ae6dc1b3c647fc220afae13657e5fe2f7abc6069d62583e2f6b171491c"
    },
    "outputs_raw": {
-    "biomes/rift/dist/rift-highland.html": "9fbb13c531de6aea0f3810875a77f342ab3dd24d825fa8d27531a4708de22706"
+    "biomes/rift/dist/rift-highland.html": "d88487ae6dc1b3c647fc220afae13657e5fe2f7abc6069d62583e2f6b171491c"
    }
   },
   "build.py --station jungle": {
@@ -367,7 +367,7 @@
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
@@ -399,10 +399,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/rift/dist/rift-jungle.html": "50cb456296e68877428a7b66011b4d95b332234fc4e68ab3f4141b6c10408d0a"
+    "biomes/rift/dist/rift-jungle.html": "7e9660131ef4c99641c09e661db2193f4c5b69c913e24f2f985a0ce81aba8fc8"
    },
    "outputs_raw": {
-    "biomes/rift/dist/rift-jungle.html": "50cb456296e68877428a7b66011b4d95b332234fc4e68ab3f4141b6c10408d0a"
+    "biomes/rift/dist/rift-jungle.html": "7e9660131ef4c99641c09e661db2193f4c5b69c913e24f2f985a0ce81aba8fc8"
    }
   },
   "build.py --station maze": {
@@ -500,7 +500,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -544,10 +544,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/rift/dist/rift-maze.html": "7ade467eb87704646583cad867b924a3edfe8f110a7e04a21f5c6a8cf2ff704e"
+    "biomes/rift/dist/rift-maze.html": "cc3383d4244528edc79db8938711b3df9e1e84223c34081fb878f1100b18916a"
    },
    "outputs_raw": {
-    "biomes/rift/dist/rift-maze.html": "7ade467eb87704646583cad867b924a3edfe8f110a7e04a21f5c6a8cf2ff704e"
+    "biomes/rift/dist/rift-maze.html": "cc3383d4244528edc79db8938711b3df9e1e84223c34081fb878f1100b18916a"
    }
   },
   "build.py --station plateau": {
@@ -644,7 +644,7 @@
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
@@ -676,10 +676,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/rift/dist/rift-plateau.html": "a7a539f2c2e0b75b252985cac2afdf8285a45bccd77edaaf9b253ca4c6e05049"
+    "biomes/rift/dist/rift-plateau.html": "2927f8fef2202b6de8f62fcbadb4d1d8f56d86c5f04efe5dd7ee3bc063970577"
    },
    "outputs_raw": {
-    "biomes/rift/dist/rift-plateau.html": "a7a539f2c2e0b75b252985cac2afdf8285a45bccd77edaaf9b253ca4c6e05049"
+    "biomes/rift/dist/rift-plateau.html": "2927f8fef2202b6de8f62fcbadb4d1d8f56d86c5f04efe5dd7ee3bc063970577"
    }
   },
   "build.py --station savannah": {
@@ -776,7 +776,7 @@
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
@@ -808,10 +808,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/rift/dist/rift-savannah.html": "c989bce3c1e33b0e2e524053d7a72baf8f67dda31f4542f706c3fda35cd18f2f"
+    "biomes/rift/dist/rift-savannah.html": "b5cddf6c72a276c52ed9b991c2e7b10cf52a7bb9b8f2301b003c41761f87a481"
    },
    "outputs_raw": {
-    "biomes/rift/dist/rift-savannah.html": "c989bce3c1e33b0e2e524053d7a72baf8f67dda31f4542f706c3fda35cd18f2f"
+    "biomes/rift/dist/rift-savannah.html": "b5cddf6c72a276c52ed9b991c2e7b10cf52a7bb9b8f2301b003c41761f87a481"
    }
   }
  }

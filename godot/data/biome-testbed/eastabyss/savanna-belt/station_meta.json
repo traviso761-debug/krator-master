@@ -1,0 +1,85 @@
+{
+  "biome": "eastabyss",
+  "station": "savanna-belt",
+  "page": "biomes/abyssal-savannah/dist/abyssal-savannah-belt.html",
+  "box": [
+    280,
+    -560,
+    840,
+    0
+  ],
+  "hero_view": {
+    "name": "Umbrella trees at their tallest",
+    "pos": [
+      424.85,
+      8.85,
+      -270.93
+    ],
+    "target": [
+      480.61,
+      19.24,
+      -240.47
+    ],
+    "agl": 2.2,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "In the grass",
+      "pos": [
+        700,
+        11.64,
+        -420
+      ],
+      "target": [
+        1000,
+        12.81,
+        -300
+      ],
+      "agl": 1.7,
+      "wet": false
+    },
+    {
+      "name": "Umbrella trees at their tallest",
+      "pos": [
+        424.85,
+        8.85,
+        -270.93
+      ],
+      "target": [
+        480.61,
+        19.24,
+        -240.47
+      ],
+      "agl": 2.2,
+      "wet": false
+    },
+    {
+      "name": "The clay ant spires",
+      "pos": [
+        536.64,
+        9.89,
+        -218.79
+      ],
+      "target": [
+        552.55,
+        13.78,
+        -229.74
+      ],
+      "agl": 2,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 15,
+    "instances": 22853,
+    "buckets": 4,
+    "triangles": 64330,
+    "materials": 39,
+    "textures": 32,
+    "records": 133,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

@@ -1,0 +1,201 @@
+{
+  "biome": "loom-chasms",
+  "station": "whiteloom",
+  "page": "biomes/loom-chasms/dist/loom-chasms-whiteloom.html",
+  "box": [
+    -900,
+    -860,
+    -140,
+    -100
+  ],
+  "hero_view": {
+    "name": "The salt-cutters camp",
+    "pos": [
+      -630,
+      243.75,
+      -595
+    ],
+    "target": [
+      -700,
+      242.67,
+      -650
+    ],
+    "agl": 2,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The salt-cutters camp",
+      "pos": [
+        -630,
+        243.75,
+        -595
+      ],
+      "target": [
+        -700,
+        242.67,
+        -650
+      ],
+      "agl": 2,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 10,
+    "instances": 5946,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 11,
+    "textures": 7,
+    "records": 22,
+    "errors": 0,
+    "hazards": 1
+  },
+  "page_errors": [],
+  "exported": "2026-12-09",
+  "site_records": [
+    {
+      "id": "camp:tent-0",
+      "key": "tent",
+      "role": "dwelling",
+      "culture": "yuni",
+      "x": -678.98,
+      "y": 241.59,
+      "z": -643.5,
+      "ry": -0.3,
+      "w": 5,
+      "d": 4,
+      "h": 2.4
+    },
+    {
+      "id": "camp:tent-1",
+      "key": "tent",
+      "role": "dwelling",
+      "culture": "yuni",
+      "x": -699.69,
+      "y": 241.58,
+      "z": -628,
+      "ry": -1.5566,
+      "w": 5,
+      "d": 4,
+      "h": 2.4
+    },
+    {
+      "id": "camp:tent-2",
+      "key": "tent",
+      "role": "dwelling",
+      "culture": "yuni",
+      "x": -720.82,
+      "y": 241.58,
+      "z": -642.91,
+      "ry": -2.8133,
+      "w": 5,
+      "d": 4,
+      "h": 2.4
+    },
+    {
+      "id": "camp:tent-3",
+      "key": "tent",
+      "role": "dwelling",
+      "culture": "yuni",
+      "x": -713.18,
+      "y": 241.59,
+      "z": -667.61,
+      "ry": -4.0699,
+      "w": 5,
+      "d": 4,
+      "h": 2.4
+    },
+    {
+      "id": "camp:tent-4",
+      "key": "tent",
+      "role": "dwelling",
+      "culture": "yuni",
+      "x": -687.32,
+      "y": 241.6,
+      "z": -667.98,
+      "ry": -5.3265,
+      "w": 5,
+      "d": 4,
+      "h": 2.4
+    },
+    {
+      "id": "camp:hearth",
+      "key": "hearth",
+      "role": "hearth",
+      "culture": "yuni",
+      "x": -700,
+      "y": 241.57,
+      "z": -650,
+      "ry": 0,
+      "w": 2,
+      "d": 2,
+      "h": 0.5
+    },
+    {
+      "id": "camp:stack-0",
+      "key": "salt_stack",
+      "role": "store",
+      "culture": "yuni",
+      "x": -666,
+      "y": 241.62,
+      "z": -660,
+      "ry": 0,
+      "w": 3.2,
+      "d": 1.6,
+      "h": 1.4
+    },
+    {
+      "id": "camp:stack-1",
+      "key": "salt_stack",
+      "role": "store",
+      "culture": "yuni",
+      "x": -661.5,
+      "y": 241.63,
+      "z": -658.5,
+      "ry": 0,
+      "w": 3.2,
+      "d": 1.6,
+      "h": 1.7
+    },
+    {
+      "id": "camp:stack-2",
+      "key": "salt_stack",
+      "role": "store",
+      "culture": "yuni",
+      "x": -657,
+      "y": 241.64,
+      "z": -657,
+      "ry": 0,
+      "w": 3.2,
+      "d": 1.6,
+      "h": 2
+    },
+    {
+      "id": "camp:stack-3",
+      "key": "salt_stack",
+      "role": "store",
+      "culture": "yuni",
+      "x": -652.5,
+      "y": 241.64,
+      "z": -655.5,
+      "ry": 0,
+      "w": 3.2,
+      "d": 1.6,
+      "h": 2.3
+    },
+    {
+      "id": "camp:awning",
+      "key": "awning",
+      "role": "work",
+      "culture": "yuni",
+      "x": -730,
+      "y": 241.58,
+      "z": -644,
+      "ry": 0,
+      "w": 9,
+      "d": 6,
+      "h": 2.6
+    }
+  ]
+}

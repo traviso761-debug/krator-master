@@ -14,7 +14,7 @@ var sampler: RefCounted
 var _proto_ready := false
 var _mmis := {}        # key -> MultiMeshInstance3D
 var _mats := {}        # family key -> Material
-var landform_counts := {"outcrops": 0, "boulders": 0, "total": 0}
+var landform_counts := {"outcrops": 0, "boulders": 0, "far_outcrops": 0, "total": 0}
 
 
 func _ready() -> void:
@@ -34,7 +34,123 @@ func _clear_all() -> void:
 		if mmi != null and mmi.multimesh != null:
 			mmi.multimesh.instance_count = 0
 			mmi.visible = false
-	landform_counts = {"outcrops": 0, "boulders": 0, "total": 0}
+	landform_counts = {"outcrops": 0, "boulders": 0, "far_outcrops": 0, "total": 0}
+
+
+static func _near_mvg_landmark(bid: String, sid: String, wx: float, wz: float) -> bool:
+	if bid == "godthrone":
+		if sid == "blood" and Vector2(wx - 8044.0, wz - 7315.0).length() < 64.0:
+			return true
+		if sid == "summit" and Vector2(wx - (-15595.0), wz - 15368.0).length() < 46.0:
+			return true
+	elif bid == "copperglacier":
+		if sid == "snout" and Vector2(wx - 1662.0, wz - (-68.0)).length() < 68.0:
+			return true
+	elif bid == "firebliss":
+		if sid == "mons" and Vector2(wx - 455.0, wz - 1198.0).length() < 58.0:
+			return true
+		if sid == "glen" and Vector2(wx - (-25.0), wz - 28.0).length() < 52.0:
+			return true
+	return false
+
+
+static func _near_lb_landmark(sid: String, wx: float, wz: float) -> bool:
+	if sid == "gate" and Vector2(wx, wz).length() < 355.0:
+		return true
+	if sid == "mesas" and Vector2(wx + 685.0, wz - 250.0).length() < 78.0:
+		return true
+	return false
+
+
+static func _near_tb_landmark(bid: String, sid: String, wx: float, wz: float) -> bool:
+	if bid == "loom-chasms":
+		if sid == "loom" and Vector2(wx - 982.0, wz - (-22.0)).length() < 36.0:
+			return true
+		if sid == "cradle" and Vector2(wx - (-725.0), wz - 720.0).length() < 110.0:
+			return true
+		if sid == "spindle-fan" and (Vector2(wx - (-56.0), wz - (-18.0)).length() < 86.0 or Vector2(wx - 94.0, wz - (-20.0)).length() < 28.0):
+			return true
+		if sid == "monocline" and (Vector2(wx - (-415.0), wz - (-110.0)).length() < 68.0 or Vector2(wx - (-328.0), wz - (-142.0)).length() < 24.0):
+			return true
+		if sid == "whiteloom" and (Vector2(wx - (-615.0), wz - (-575.0)).length() < 52.0 or Vector2(wx - (-695.0), wz - (-645.0)).length() < 56.0):
+			return true
+	elif bid == "siphon-pits":
+		if sid == "arete" and absf(wz) < 22.0:
+			return true
+		if sid == "pitfloor" and (Vector2(wx - 236.0, wz - (-192.0)).length() < 42.0 or Vector2(wx - 184.0, wz - (-152.0)).length() < 24.0):
+			return true
+		if sid == "terraces" and Vector2(wx - 185.0, wz - 115.0).length() < 115.0:
+			return true
+		if sid == "polynya" and Vector2(wx - 565.0, wz - (-48.0)).length() < 110.0:
+			return true
+		if sid == "scarp" and Vector2(wx - (-585.0), wz - (-185.0)).length() < 46.0:
+			return true
+		if sid == "gjar-siphon-hinge" and (Vector2(wx - (-96.0), wz - (-82.0)).length() < 64.0 or Vector2(wx - (-26.0), wz - 12.0).length() < 22.0):
+			return true
+	elif bid == "slabfields":
+		if sid == "foot" and (Vector2(wx - 138.0, wz - 438.0).length() < 28.0 or Vector2(wx - 196.0, wz - 505.0).length() < 30.0):
+			return true
+		if sid == "leaner" and Vector2(wx - (-952.0), wz - (-422.0)).length() < 46.0:
+			return true
+		if sid == "halves" and Vector2(wx - 335.0, wz - 435.0).length() < 56.0:
+			return true
+		if sid == "siphon-breach" and (Vector2(wx - (-152.0), wz - 32.0).length() < 92.0 or Vector2(wx - 10.0, wz - (-152.0)).length() < 64.0):
+			return true
+		if sid == "warp-head" and Vector2(wx - (-130.0), wz - 15.0).length() < 120.0:
+			return true
+		if sid == "relay-corridor" and (Vector2(wx - (-84.0), wz - 28.0).length() < 95.0 or Vector2(wx - 28.0, wz - (-72.0)).length() < 26.0):
+			return true
+	elif bid == "ebadlands":
+		if sid == "tundra" and wx > 872.0:
+			return true
+		if sid == "canyons" and Vector2(wx - 266.0, wz - 58.0).length() < 44.0:
+			return true
+	return false
+
+
+static func _near_ctb_landmark(bid: String, sid: String, wx: float, wz: float) -> bool:
+	if bid == "seouterwall":
+		if sid == "babalhawa" and wx > -38.0 and wx < 28.0 and wz > -18.0 and wz < 56.0:
+			return true
+		if sid == "jadecrest" and Vector2(wx - 180.0, wz - (-555.0)).length() < 34.0:
+			return true
+		if sid == "ambertarn" and Vector2(wx - 228.0, wz - (-236.0)).length() < 32.0:
+			return true
+		if sid == "gatetarn" and Vector2(wx - (-342.0), wz - (-284.0)).length() < 28.0:
+			return true
+		if sid == "coppertarn" and Vector2(wx - 204.0, wz - (-396.0)).length() < 28.0:
+			return true
+	elif bid == "stalker-gate":
+		if sid == "defiles" and absf(wx - 10.0) < 34.0 and absf(wz - (-21.0)) < 18.0:
+			return true
+		if sid == "gatehouse" and Vector2(wx - 35.0, wz - 27.0).length() < 28.0:
+			return true
+		if sid == "vapora" and Vector2(wx - (-116.0), wz - 74.0).length() < 32.0:
+			return true
+	elif bid == "catch":
+		if sid == "kolli" and Vector2(wx - 310.0, wz - 2020.0).length() < 78.0:
+			return true
+		if sid == "arfwai" and Vector2(wx - (-636.0), wz - (-1398.0)).length() < 42.0:
+			return true
+		if sid == "stair" and (Vector2(wx - 96.0, wz - 12.0).length() < 72.0 or Vector2(wx - 320.0, wz - (-742.0)).length() < 34.0):
+			return true
+		if sid == "bitta" and Vector2(wx - 62.0, wz - 730.0).length() < 38.0:
+			return true
+		if sid == "lasso" and Vector2(wx - (-358.0), wz - (-1950.0)).length() < 46.0:
+			return true
+	elif bid == "bowl-sedesert":
+		if sid == "jabal-solta" and Vector2(wx - (-676.0), wz - 358.0).length() < 44.0:
+			return true
+		if sid == "mantis" and Vector2(wx - (-1128.0), wz - 702.0).length() < 86.0:
+			return true
+		if sid == "oasis" and Vector2(wx - 590.0, wz - 86.0).length() < 34.0:
+			return true
+		if sid == "parabola-apron" and Vector2(wx - (-700.0), wz - (-280.0)).length() < 36.0:
+			return true
+	elif bid == "rheolith":
+		if sid == "throat" and Vector2(wx, wz).length() < 44.0:
+			return true
+	return false
 
 
 func rebuild_for_station(center_pos: Vector3) -> void:
@@ -50,7 +166,24 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 	var is_xa := (bid == "xanadu")
 	var is_ov := (bid == "opalvalley")
 	var is_gh := (bid == "godshearth")
-	var ov_vein_mode := (2.0 if sid in ["lowerbed", "riftmouth"] else 1.0) if is_ov else (3.0 if is_gh else 0.0)
+	var is_mvg := (bid in ["godthrone", "copperglacier", "firebliss"] and OS.get_environment("KRATOR_MVG_PASS") != "0")
+	var is_gv := (bid == "galvanic" and OS.get_environment("KRATOR_GV_PASS") != "0")
+	var is_lb := (bid == "labyrinth" and OS.get_environment("KRATOR_LB_PASS") != "0")
+	var is_ae := (bid in ["ebadlands", "eastabyss", "bowl-sedesert"] and OS.get_environment("KRATOR_AE_PASS") != "0")
+	var is_tb := (bid in ["loom-chasms", "siphon-pits", "slabfields"] and OS.get_environment("KRATOR_TB_PASS") != "0") or is_ae
+	var is_rs := ((bid in ["geyser", "k-guilin", "northern-hyperjungle", "nwbay", "ringisles", "savage-hyperjungle", "swbay", "throne"] and OS.get_environment("KRATOR_RS_PASS") != "0") or (bid in ["nhighlands", "nwlowlands", "shighlands", "swhighlands", "swlowlands"] and OS.get_environment("KRATOR_HL_PASS") != "0") or (bid == "korona" and OS.get_environment("KRATOR_KR_PASS") != "0") or (bid == "clivobredos" and OS.get_environment("KRATOR_CB_PASS") != "0"))
+	var ov_vein_mode := 0.0
+	if is_ov:
+		ov_vein_mode = 2.0 if sid in ["lowerbed", "riftmouth"] else 1.0
+	elif is_gh:
+		ov_vein_mode = 3.0
+	elif is_mvg:
+		if bid == "godthrone":
+			ov_vein_mode = 4.0
+		elif bid == "copperglacier":
+			ov_vein_mode = 5.0
+		elif bid == "firebliss":
+			ov_vein_mode = 6.0
 	for mk: String in ["frac", "strata", "karst"]:
 		if _mats.has(mk) and _mats[mk] is ShaderMaterial:
 			(_mats[mk] as ShaderMaterial).set_shader_parameter("opal_vein_mode", ov_vein_mode)
@@ -60,6 +193,7 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 
 	var n_outcrops := 0
 	var n_boulders := 0
+	var n_far_outcrops := 0
 	# a sampler may tune the outcrops (godot/guari/gu_sampler.gd: the megabreccia's clasts, blocky and sparse): outcrop_density,
 	# outcrop_height, outcrop_width, multipliers; the testbed's sampler takes outcrop_density from the station (default 1), a sampler without one keeps 1
 	var od: Variant = sampler.get("outcrop_density")
@@ -85,10 +219,22 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 			var min_out_d := 34.0 if is_xa else 16.0
 			if dist < min_out_d or dist > out_r:
 				continue
-			# `xanadu/gills` exports 157 authentic branching White Gills funnels inside `core_box`; only extend onto `far_terrain`
-			if is_xa and lkind == "gills":
+			# `xanadu/gills` & `godthrone/gills` export authentic White/Red Gills chimneys inside `core_box`; only extend onto `far_terrain`
+			if (is_xa or (is_mvg and bid == "godthrone")) and lkind == "gills":
 				if wx > cbox.x - 12.0 and wx < cbox.z + 12.0 and wz > cbox.y - 12.0 and wz < cbox.w + 12.0:
 					continue
+			if is_mvg and _near_mvg_landmark(bid, sid, wx, wz):
+				continue
+			if is_lb and _near_lb_landmark(sid, wx, wz):
+				continue
+			if is_tb and _near_tb_landmark(bid, sid, wx, wz):
+				continue
+			if _near_ctb_landmark(bid, sid, wx, wz):
+				continue
+			if (is_rs or is_ae) and wx > cbox.x - 16.0 and wx < cbox.z + 16.0 and wz > cbox.y - 16.0 and wz < cbox.w + 16.0:
+				continue
+			if is_gv and ((sid == "deep" and dist < 95.0) or (sid == "strand" and dist < 68.0)):
+				continue
 			var gh: float = float(sampler.call("terrain_h", wx, wz))
 			var wh: float = float(sampler.call("water_h", wx, wz))
 			if wh > gh + 0.15:
@@ -121,12 +267,22 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 				p_out = (0.05 + 0.30 * sl) * smoothstep(0.50, 0.84, ridge_n)
 				if dist > 250.0 and ridge_n < 0.56:
 					continue
+			elif is_mvg or is_gv or is_lb or is_tb:
+				# Prevent tall tombstone/wedding-cake pillars on flat lava shields, crater floors, outwash plains & meadows!
+				if sl < 0.14 and ridge_n < 0.70:
+					continue
+				p_out = (0.06 + 0.38 * sl) * smoothstep(0.46, 0.82, ridge_n)
+				if dist > 260.0 and ridge_n < 0.52:
+					continue
 			elif dist > 250.0:
 				p_out *= 1.35 # Enrich far_terrain transition zone
 			p_out *= o_dens
 			if SamplerScript.hash01(i, j, 2137) > p_out:
 				continue
 
+			var gcol_lin: Color = sampler.call("ground_color_linear", wx, wz)
+			var gcol_srgb := gcol_lin.linear_to_srgb()
+			var on_snow_ice := gcol_srgb.b > 0.54 and gcol_srgb.r > 0.46
 			var u_sz := SamplerScript.hash01(i, j, 2179)
 			var yaw := SamplerScript.hash01(i, j, 2213) * TAU
 			var key := _pick_outcrop_key(bid, lkind, SamplerScript.hash01(i, j, 2251))
@@ -142,17 +298,34 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 					key = "sinter_bench" if SamplerScript.hash01(i, j, 2267) < 0.52 else "mesa_rib"
 			elif is_gh:
 				key = "sinter_bench" if SamplerScript.hash01(i, j, 2267) < 0.64 else "mesa_rib"
+			elif is_mvg:
+				if bid == "copperglacier":
+					if on_snow_ice and SamplerScript.hash01(i, j, 2267) < 0.58:
+						key = "ice_serac"
+					else:
+						key = "mesa_rib" if sl < 0.28 or SamplerScript.hash01(i, j, 2269) < 0.58 else "breccia_crag"
+				elif bid == "firebliss":
+					key = "mesa_rib" if sl < 0.28 or SamplerScript.hash01(i, j, 2267) < 0.62 else ("basalt_column" if SamplerScript.hash01(i, j, 2269) < 0.45 else "breccia_crag")
+				else: # godthrone
+					key = "mesa_rib" if sl < 0.28 or SamplerScript.hash01(i, j, 2267) < 0.60 else ("breccia_crag" if sid == "rim" or SamplerScript.hash01(i, j, 2269) < 0.55 else "basalt_column")
+			elif is_gv or is_lb or is_tb:
+				key = "mesa_rib" if sl < 0.30 or SamplerScript.hash01(i, j, 2267) < 0.68 else ("basalt_column" if ((is_lb or is_tb) and SamplerScript.hash01(i, j, 2269) < 0.55) else "breccia_crag")
+			elif bid == "riftrim" and sid in ["barrens", "pass"]:
+				key = "mesa_rib"
 			# Keep tall pointed spires on ridge crests, shoulders & valley benches; steep gorge walls take horizontal strata ledges
 			if sl > 0.36 and key in ["karst_spire", "hoodoo"]:
 				key = "mesa_rib"
 			var sxz := lerpf(2.8, 7.6, u_sz) * (1.35 if dist > 260.0 else 1.0) * o_w
 			var sy := lerpf(3.4, 12.5, u_sz) * (1.45 if dist > 260.0 else 1.0) * o_h
 			if key in ["sinter_bench", "mesa_rib"]:
-				sxz *= 1.45
-				sy *= (0.36 if is_gh else (0.42 if (is_xa or is_ov) else 0.52))
-			elif is_ov and key == "ice_serac":
-				sxz *= 0.82
-				sy *= 0.56
+				sxz *= (1.55 if (is_mvg or is_gv) else 1.45)
+				sy *= (0.36 if (is_gh or is_mvg or is_gv) else (0.42 if (is_xa or is_ov) else 0.52))
+			elif key == "ice_serac":
+				sxz *= (1.32 if is_mvg else 0.82)
+				sy *= (0.48 if is_mvg else 0.56)
+			elif is_mvg and key in ["breccia_crag", "basalt_column"]:
+				sxz *= 1.12
+				sy *= 0.66
 			elif key in ["hoodoo", "karst_spire", "gills_pipe", "basalt_column"]:
 				sxz *= 0.72
 				sy *= 1.22
@@ -162,14 +335,13 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 			if gh - min_h > sy * 0.78:
 				continue
 			var snrm: Vector3 = sampler.call("terrain_normal", wx, wz, 2.2)
-			var embed_k := 0.44 if is_xa else 0.28
+			var embed_k := 0.44 if (is_xa or is_mvg) else 0.28
 			var embed_xz := Vector3(-snrm.x, 0.0, -snrm.z) * (sxz * embed_k * smoothstep(0.22, 0.62, sl))
-			var up_tilt := Vector3.UP if (is_xa and key == "mesa_rib") else Vector3(snrm.x * 0.22, 1.0, snrm.z * 0.22).normalized()
-			var gcol_lin: Color = sampler.call("ground_color_linear", wx, wz)
-			var gcol_srgb := gcol_lin.linear_to_srgb()
+			var up_tilt := Vector3.UP if (is_xa and key == "mesa_rib") else (Vector3(snrm.x * 0.38, 1.0, snrm.z * 0.38).normalized() if (is_mvg and key == "ice_serac") else Vector3(snrm.x * 0.22, 1.0, snrm.z * 0.22).normalized())
 			var rcol := _rock_color_srgb(bid, lkind, key, gcol_srgb, SamplerScript.hash01(i, j, 2293))
+			var seat_drop := (sy * 0.24) if key == "ice_serac" else 0.18
 			var custom := Color(gcol_srgb.r, gcol_srgb.g, gcol_srgb.b, min_h)
-			_append_rock_inst(bufs[key], up_tilt, yaw, sxz, sy, Vector3(wx + embed_xz.x, lerpf(min_h, gh, 0.35) - 0.18, wz + embed_xz.z), rcol, custom)
+			_append_rock_inst(bufs[key], up_tilt, yaw, sxz, sy, Vector3(wx + embed_xz.x, lerpf(min_h, gh, 0.35) - seat_drop, wz + embed_xz.z), rcol, custom)
 			n_outcrops += 1
 
 	# 1B. Steep-Slope Cliff Buttresses, Stepped Rock Ribs & Escarpment Crags (6..310 m — gives steep valley walls true 3D relief!)
@@ -182,7 +354,7 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 
 	for j: int in range(cj0, cj1 + 1):
 		for i: int in range(ci0, ci1 + 1):
-			if is_xa and lkind == "gills":
+			if (is_xa or (is_mvg and bid == "godthrone")) and lkind == "gills":
 				continue
 			var wx := (float(i) + (SamplerScript.hash01(i, j, 2711) - 0.5) * 0.86) * c_step
 			var wz := (float(j) + (SamplerScript.hash01(i, j, 2753) - 0.5) * 0.86) * c_step
@@ -192,12 +364,22 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 				continue
 			if is_ov and sid == "glacier" and wx > -358.0 and absf(wz) < 342.0:
 				continue
+			if is_mvg and _near_mvg_landmark(bid, sid, wx, wz):
+				continue
+			if is_lb and _near_lb_landmark(sid, wx, wz):
+				continue
+			if is_tb and _near_tb_landmark(bid, sid, wx, wz):
+				continue
+			if _near_ctb_landmark(bid, sid, wx, wz):
+				continue
+			if (is_rs or is_ae) and wx > cbox.x - 16.0 and wx < cbox.z + 16.0 and wz > cbox.y - 16.0 and wz < cbox.w + 16.0:
+				continue
 			var gh_c: float = float(sampler.call("terrain_h", wx, wz))
 			var wh_c: float = float(sampler.call("water_h", wx, wz))
 			if wh_c > gh_c - 0.25:
 				continue
 			var sl_c: float = float(sampler.call("slope", wx, wz))
-			var min_sl_c := 0.17 if is_ov else 0.26
+			var min_sl_c := 0.17 if is_ov else (0.22 if is_mvg else 0.26)
 			if sl_c < min_sl_c or sl_c > 0.94:
 				continue
 			var band_n := SamplerScript.vnoise2(wx * 0.045 + gh_c * 0.03, wz * 0.045 - gh_c * 0.02, 2797)
@@ -208,27 +390,31 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 				p_cliff = smoothstep(0.34, 0.62, sl_c) * smoothstep(0.54, 0.86, band_n) * 0.36
 			if SamplerScript.hash01(i, j, 2833) > p_cliff:
 				continue
+			var cg_lin: Color = sampler.call("ground_color_linear", wx, wz)
+			var cg_srgb := cg_lin.linear_to_srgb()
+			var c_on_snow := cg_srgb.b > 0.54 and cg_srgb.r > 0.46
 			var cnrm: Vector3 = sampler.call("terrain_normal", wx, wz, 2.0)
 			var strike_yaw := atan2(cnrm.x, cnrm.z) + PI * 0.5 + (SamplerScript.hash01(i, j, 2879) - 0.5) * 0.55
 			var u_csz := SamplerScript.hash01(i, j, 2909)
 			var r_ck := SamplerScript.hash01(i, j, 2953)
-			var ckey := "mesa_rib" if (is_xa or is_gh or (is_ov and r_ck < 0.62) or r_ck < 0.46) else (("sinter_bench" if is_ov else "breccia_crag") if r_ck < 0.86 else _pick_outcrop_key(bid, lkind, r_ck))
-			if bid == "copperglacier" and r_ck > 0.60:
-				ckey = "ice_serac"
+			var ckey := "mesa_rib" if (is_xa or is_gh or is_gv or (is_mvg and r_ck < 0.64) or (is_ov and r_ck < 0.62) or r_ck < 0.46) else (("sinter_bench" if is_ov else "breccia_crag") if r_ck < 0.86 else _pick_outcrop_key(bid, lkind, r_ck))
+			if bid == "copperglacier":
+				ckey = "ice_serac" if (c_on_snow and r_ck > 0.52) else ("mesa_rib" if r_ck < 0.65 else "breccia_crag")
 			var csxz := lerpf(2.6, 6.8, u_csz)
 			var csy := lerpf(2.2, 6.4, SamplerScript.hash01(i, j, 2999))
 			if ckey in ["mesa_rib", "sinter_bench"]:
 				csxz *= 1.35
-				csy *= (0.34 if (is_xa or is_gh) else (0.46 if is_ov else 0.62))
+				csy *= (0.34 if (is_xa or is_gh) else (0.44 if (is_mvg or is_gv) else (0.46 if is_ov else 0.62)))
+			elif ckey == "ice_serac":
+				csxz *= 1.25
+				csy *= 0.48
 			# Seat deep into the cliff face along -cnrm.xz so back half anchors inside rock and front ledge juts out cleanly!
 			var into_wall := Vector3(-cnrm.x, 0.0, -cnrm.z)
 			if into_wall.length_squared() > 1e-4:
 				into_wall = into_wall.normalized()
-			var wall_embed := 0.58 if (is_xa or is_gh) else (0.48 if is_ov else 0.34)
+			var wall_embed := 0.58 if (is_xa or is_gh) else (0.48 if (is_ov or is_mvg) else 0.34)
 			var seat_pos := Vector3(wx, gh_c - csy * (0.12 if is_xa else 0.28), wz) + into_wall * (csxz * wall_embed)
 			var lean_up := Vector3.UP if (is_xa or is_ov) else Vector3(cnrm.x * 0.32, 1.0, cnrm.z * 0.32).normalized()
-			var cg_lin: Color = sampler.call("ground_color_linear", wx, wz)
-			var cg_srgb := cg_lin.linear_to_srgb()
 			var crcol := _rock_color_srgb(bid, lkind, ckey, cg_srgb, SamplerScript.hash01(i, j, 3037))
 			var ccustom := Color(cg_srgb.r, cg_srgb.g, cg_srgb.b, gh_c - csy * 0.35)
 			_append_rock_inst(bufs[ckey], lean_up, strike_yaw, csxz, csy, seat_pos, crcol, ccustom)
@@ -251,6 +437,16 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 				continue
 			if is_ov and sid == "glacier" and wx > -358.0 and absf(wz) < 340.0:
 				continue
+			if is_mvg and _near_mvg_landmark(bid, sid, wx, wz):
+				continue
+			if is_lb and _near_lb_landmark(sid, wx, wz):
+				continue
+			if is_tb and _near_tb_landmark(bid, sid, wx, wz):
+				continue
+			if _near_ctb_landmark(bid, sid, wx, wz):
+				continue
+			if (is_rs or is_ae) and wx > cbox.x - 16.0 and wx < cbox.z + 16.0 and wz > cbox.y - 16.0 and wz < cbox.w + 16.0:
+				continue
 			var gh: float = float(sampler.call("terrain_h", wx, wz))
 			var wh: float = float(sampler.call("water_h", wx, wz))
 			if wh > gh + 0.08:
@@ -264,7 +460,7 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 			var p_b := (0.06 + 0.56 * sl + 0.22 * moist) * smoothstep(0.34, 0.74, cl_n)
 			if is_xa:
 				p_b = (0.03 + 0.42 * sl + 0.22 * moist) * smoothstep(0.48, 0.82, cl_n)
-			elif bid in ["copperglacier", "godthrone", "throne", "rheolith", "eastabyss", "seouterwall", "stalker-gate", "ebadlands"]:
+			elif bid in ["copperglacier", "godthrone", "firebliss", "galvanic", "throne", "rheolith", "eastabyss", "seouterwall", "stalker-gate", "ebadlands"]:
 				p_b *= 1.65
 			elif bid == "ringisles":
 				p_b *= 1.25
@@ -283,12 +479,64 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 			var yaw := SamplerScript.hash01(i, j, 2579) * TAU
 			var gcol_lin: Color = sampler.call("ground_color_linear", wx, wz)
 			var gcol_srgb := gcol_lin.linear_to_srgb()
-			var bkey := "ice_serac" if (bid == "copperglacier" and SamplerScript.hash01(i, j, 2609) < 0.36) else "boulder"
+			var b_on_snow := gcol_srgb.b > 0.54 and gcol_srgb.r > 0.46
+			var bkey := "ice_serac" if (bid == "copperglacier" and b_on_snow and SamplerScript.hash01(i, j, 2609) < 0.32) else "boulder"
+			if bkey == "ice_serac":
+				sy *= 0.62
 			var rcol := _rock_color_srgb(bid, lkind, bkey, gcol_srgb, SamplerScript.hash01(i, j, 2647))
-			var seat_y := lerpf(min_h, gh, smoothstep(0.30, 0.70, sl) * 0.55) - 0.08
+			var seat_y := lerpf(min_h, gh, smoothstep(0.30, 0.70, sl) * 0.55) - (sy * 0.24 if bkey == "ice_serac" else 0.08)
 			var custom := Color(gcol_srgb.r, gcol_srgb.g, gcol_srgb.b, seat_y)
 			_append_rock_inst(bufs[bkey], nrm, yaw, sxz, sy, Vector3(wx + into_b.x, seat_y, wz + into_b.z), rcol, custom)
 			n_boulders += 1
+
+	# 3. Tier-3 Far-Horizon Skyline Landforms (820..2,150 m — craggy ridge ribs, volcanic dykes & nunatak outcrops on FarTerrain!)
+	var f_step := 86.0
+	var f_rad := 2150.0
+	var fi0 := int(floor((center_pos.x - f_rad) / f_step))
+	var fi1 := int(ceil((center_pos.x + f_rad) / f_step))
+	var fj0 := int(floor((center_pos.z - f_rad) / f_step))
+	var fj1 := int(ceil((center_pos.z + f_rad) / f_step))
+
+	for j: int in range(fj0, fj1 + 1):
+		for i: int in range(fi0, fi1 + 1):
+			var wx := (float(i) + (SamplerScript.hash01(i, j, 3119) - 0.5) * 0.84) * f_step
+			var wz := (float(j) + (SamplerScript.hash01(i, j, 3163) - 0.5) * 0.84) * f_step
+			var dist_f := Vector2(wx - center_pos.x, wz - center_pos.z).length()
+			if dist_f < 820.0 or dist_f > f_rad:
+				continue
+			var gh_f: float = float(sampler.call("terrain_h", wx, wz))
+			var wh_f: float = float(sampler.call("water_h", wx, wz))
+			if wh_f > gh_f + 0.35:
+				continue
+			var sl_f: float = float(sampler.call("slope", wx, wz))
+			if sl_f > 0.84:
+				continue
+			var ridge_f := SamplerScript.vnoise2(wx * 0.0095, wz * 0.0095, 3203)
+			if sl_f < 0.13 and ridge_f < 0.62:
+				continue
+			var p_far := (0.14 + 0.48 * sl_f) * smoothstep(0.46, 0.80, ridge_f) * o_dens
+			if is_mvg or is_gv:
+				p_far = maxf(p_far * 1.35, 0.24 * smoothstep(0.56, 0.82, ridge_f))
+			if SamplerScript.hash01(i, j, 3251) > p_far:
+				continue
+			var u_fsz := SamplerScript.hash01(i, j, 3299)
+			var fkey := "far_mesa_rib" if (sl_f < 0.26 or SamplerScript.hash01(i, j, 3323) < 0.62) else "far_breccia_crag"
+			var fsxz := lerpf(12.5, 26.5, u_fsz) * o_w
+			var fsy := lerpf(6.5, 18.0, u_fsz) * o_h * (0.46 if fkey == "far_mesa_rib" else 0.76)
+			var fmin_h := _min_perimeter_h(sampler, wx, wz, fsxz * 0.40, gh_f)
+			if gh_f - fmin_h > fsy * 0.88:
+				continue
+			var fnrm: Vector3 = sampler.call("terrain_normal", wx, wz, 12.0)
+			var fyaw := atan2(fnrm.x, fnrm.z) + PI * 0.5 + (SamplerScript.hash01(i, j, 3361) - 0.5) * 0.85
+			var fup := Vector3(fnrm.x * 0.20, 1.0, fnrm.z * 0.20).normalized()
+			var fg_lin: Color = sampler.call("ground_color_linear", wx, wz)
+			var fg_srgb := fg_lin.linear_to_srgb()
+			var base_shape := "mesa_rib" if fkey == "far_mesa_rib" else "breccia_crag"
+			var frcol := _rock_color_srgb(bid, lkind, base_shape, fg_srgb, SamplerScript.hash01(i, j, 3391))
+			var fseat_y := lerpf(fmin_h, gh_f, 0.30) - fsy * 0.30
+			var fcustom := Color(fg_srgb.r, fg_srgb.g, fg_srgb.b, fmin_h)
+			_append_rock_inst(bufs[fkey], fup, fyaw, fsxz, fsy, Vector3(wx, fseat_y, wz), frcol, fcustom)
+			n_far_outcrops += 1
 
 	for k: String in _mmis:
 		var b: PackedFloat32Array = bufs[k]
@@ -302,7 +550,8 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 	landform_counts = {
 		"outcrops": n_outcrops,
 		"boulders": n_boulders,
-		"total": n_outcrops + n_boulders,
+		"far_outcrops": n_far_outcrops,
+		"total": n_outcrops + n_boulders + n_far_outcrops,
 	}
 
 
@@ -317,7 +566,21 @@ static func _min_perimeter_h(smp: RefCounted, wx: float, wz: float, rad: float, 
 
 static func _pick_outcrop_key(bid: String, lkind: String, r: float) -> String:
 	if lkind in ["copper_glacier", "opal_glacier"] or bid == "copperglacier":
-		return "ice_serac" if r < 0.56 else "breccia_crag"
+		return "mesa_rib" if r < 0.56 else "breccia_crag"
+	if bid == "firebliss":
+		return "mesa_rib" if r < 0.62 else ("basalt_column" if r < 0.84 else "breccia_crag")
+	if bid == "galvanic":
+		return "mesa_rib" if r < 0.68 else "breccia_crag"
+	if bid == "loom-chasms":
+		if lkind == "evaporite":
+			return "sinter_bench" if r < 0.72 else "mesa_rib"
+		return "basalt_column" if r < 0.62 else "mesa_rib"
+	if bid == "siphon-pits":
+		if lkind == "hydrothermal":
+			return "sinter_bench" if r < 0.46 else ("basalt_column" if r < 0.80 else "mesa_rib")
+		return "basalt_column" if r < 0.58 else "breccia_crag"
+	if bid == "slabfields":
+		return "mesa_rib" if r < 0.58 else ("basalt_column" if r < 0.82 else "breccia_crag")
 	if bid == "opalvalley":
 		if lkind == "hydrothermal":
 			return "sinter_bench" if r < 0.54 else ("basalt_column" if r < 0.80 else "mesa_rib")
@@ -345,7 +608,7 @@ static func _pick_outcrop_key(bid: String, lkind: String, r: float) -> String:
 	if lkind == "gills":
 		return "gills_pipe" if r < 0.72 else "karst_spire"
 	if lkind == "hydrothermal":
-		return "sinter_bench" if r < 0.65 else ("basalt_column" if bid in ["godshearth", "highrift", "godstep", "throne"] else "karst_spire")
+		return "sinter_bench" if r < 0.65 else ("basalt_column" if bid in ["godshearth", "highrift", "godstep", "throne", "godthrone", "firebliss"] else "karst_spire")
 	if lkind == "basalt":
 		return "basalt_column" if r < 0.68 else "breccia_crag"
 	if lkind == "hoodoo":
@@ -359,7 +622,7 @@ static func _pick_outcrop_key(bid: String, lkind: String, r: float) -> String:
 
 static func _rock_color_srgb(bid: String, lkind: String, key: String, gcol_srgb: Color, r: float) -> Color:
 	if key == "ice_serac":
-		return Color(0.68 + 0.12 * r, 0.86 + 0.08 * r, 0.96, 1.0)
+		return Color(0.62 + 0.14 * r, 0.82 + 0.10 * r, 0.92 + 0.05 * r, 1.0)
 	if bid == "opalvalley":
 		# Bimodal `outland-tuff` cream-rose ignimbrite & fire-opal tuff over dark `tibasalt` colonnades & opaline sinter
 		if key == "sinter_bench":
@@ -372,14 +635,51 @@ static func _rock_color_srgb(bid: String, lkind: String, key: String, gcol_srgb:
 			return Color(0.78, 0.52, 0.38, 1.0) # cherry-ochre fire-opal tuff
 		return Color(0.32, 0.34, 0.40, 1.0)     # potch-veined basaltic breccia
 	if bid == "copperglacier":
-		# Porphyry-skarn erratics stained with malachite green, azurite blue, and cuprite rust!
-		if r < 0.34:
-			return Color(0.20, 0.56, 0.42, 1.0) # malachite skarn
-		elif r < 0.58:
-			return Color(0.20, 0.34, 0.64, 1.0) # azurite rib
+		# Natural dark banded gneiss, granodiorite & contact-marble skarn host rock (malachite/azurite veins come from `opal_vein_mode = 5.0`!)
+		if r < 0.42:
+			return Color(0.28, 0.31, 0.36, 1.0).lerp(gcol_srgb, 0.22)
 		elif r < 0.76:
-			return Color(0.56, 0.30, 0.24, 1.0) # cuprite / chalcopyrite gossan
-		return Color(0.46, 0.48, 0.52, 1.0)
+			return Color(0.36, 0.38, 0.41, 1.0).lerp(gcol_srgb, 0.22)
+		return Color(0.42, 0.36, 0.32, 1.0).lerp(gcol_srgb, 0.20) # oxidized cuprite-stained skarn
+	if bid == "firebliss":
+		# Vitreous black-mahogany `obsidian-pancake` & dark titanium-basalt flows (`opal_vein_mode = 6.0` adds peacock iridescence & sulfur seams!)
+		if r < 0.52:
+			return Color(0.18 + 0.06 * r, 0.18 + 0.06 * r, 0.21 + 0.06 * r, 1.0)
+		elif r < 0.82:
+			return Color(0.32, 0.28, 0.26, 1.0).lerp(gcol_srgb, 0.25)
+		return Color(0.46, 0.36, 0.26, 1.0).lerp(gcol_srgb, 0.22)
+	if bid == "godthrone":
+		# High-vacuum dark ilmenite-basalt, rust-hematite scoria & polychrome impact/caldera megabreccia (`opal_vein_mode = 4.0`!)
+		if r < 0.56:
+			return Color(0.18 + 0.07 * r, 0.18 + 0.06 * r, 0.22 + 0.07 * r, 1.0)
+		elif r < 0.80:
+			return Color(0.44, 0.24, 0.16, 1.0).lerp(gcol_srgb, 0.22)
+		return Color(0.48, 0.43, 0.36, 1.0).lerp(gcol_srgb, 0.24)
+	if bid == "galvanic":
+		# Red leached "iron hat" gossan (`rock.gossan`) & dark oxidized pyrite/sulfide rock (`rock.sulfide.chimney`)
+		if r < 0.48:
+			return Color(0.48, 0.20, 0.13, 1.0).lerp(gcol_srgb, 0.22)
+		elif r < 0.80:
+			return Color(0.23, 0.21, 0.20, 1.0)
+		return Color(0.56, 0.35, 0.14, 1.0).lerp(gcol_srgb, 0.22)
+	if bid == "loom-chasms":
+		if lkind == "evaporite":
+			return Color(0.90, 0.87, 0.80, 1.0).lerp(gcol_srgb, 0.22) # Lake Nim halite crust
+		if r < 0.72:
+			return Color(0.22 + 0.07 * r, 0.22 + 0.06 * r, 0.25 + 0.06 * r, 1.0) # flood-basalt entablature/colonnade
+		return Color(0.50, 0.24, 0.17, 1.0).lerp(gcol_srgb, 0.20) # brick-red baked bole horizon
+	if bid == "siphon-pits":
+		if r < 0.54:
+			return Color(0.23 + 0.06 * r, 0.23 + 0.06 * r, 0.26 + 0.06 * r, 1.0) # maar flood-basalt
+		elif r < 0.84:
+			return Color(0.68, 0.64, 0.56, 1.0).lerp(gcol_srgb, 0.24) # pale base-surge ash-tuff
+		return Color(0.78, 0.64, 0.36, 1.0).lerp(gcol_srgb, 0.22)     # sulfur-wax geyserite sinter
+	if bid == "slabfields":
+		if r < 0.62:
+			return Color(0.24 + 0.07 * r, 0.24 + 0.06 * r, 0.27 + 0.06 * r, 1.0) # tilted flood-basalt slab clast
+		elif r < 0.84:
+			return Color(0.48, 0.24, 0.18, 1.0).lerp(gcol_srgb, 0.22) # red bole slide-plane clast
+		return Color(0.64, 0.50, 0.34, 1.0).lerp(gcol_srgb, 0.22)     # fresh ochre collapse-scar breccia
 	if key == "gills_pipe":
 		if bid in ["godthrone", "throne"]:
 			return Color(0.84, 0.78, 0.38, 1.0) # sulphur fumarole chimney
@@ -408,6 +708,12 @@ static func _rock_color_srgb(bid: String, lkind: String, key: String, gcol_srgb:
 		return gcol_srgb.lerp(Color(0.72, 0.52, 0.38, 1.0), 0.45 + 0.25 * r)
 	if lkind == "evaporite":
 		return gcol_srgb.lerp(Color(0.82, 0.80, 0.75, 1.0), 0.55)
+	if bid == "riftrim":
+		if r < 0.48:
+			return Color(0.18, 0.17, 0.23, 1.0) # dark pseudotachylite / black quartzite
+		elif r < 0.78:
+			return Color(0.32, 0.30, 0.36, 1.0) # slate-violet rim granite
+		return Color(0.46, 0.42, 0.38, 1.0)
 	if bid == "xanadu":
 		var xa_limestone := Color(0.55, 0.54, 0.48, 1.0) if key != "gills_pipe" else Color(0.90, 0.89, 0.84, 1.0)
 		var xa_base := gcol_srgb.lerp(xa_limestone, 0.38 + 0.16 * r)
@@ -468,14 +774,30 @@ func _ensure_prototypes() -> void:
 	var ice_mat := StandardMaterial3D.new()
 	ice_mat.vertex_color_use_as_albedo = true
 	ice_mat.albedo_color = Color(0.84, 0.94, 1.0, 1.0)
-	ice_mat.roughness = 0.18
-	ice_mat.metallic = 0.04
-	ice_mat.emission_enabled = true
-	ice_mat.emission = Color(0.08, 0.24, 0.36)
-	ice_mat.emission_energy_multiplier = 0.32
+	ice_mat.roughness = 0.20
+	ice_mat.metallic = 0.03
+	ice_mat.emission_enabled = false
 	ice_mat.rim_enabled = true
-	ice_mat.rim = 0.45
-	ice_mat.rim_tint = 0.35
+	ice_mat.rim = 0.38
+	ice_mat.rim_tint = 0.30
+	var repo_root := ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
+	var ice_alb_p := repo_root + "/core/materials/library/ice.glacier.verdigris/albedo.jpg"
+	var ice_nrm_p := repo_root + "/core/materials/library/ice.glacier.verdigris/normal.jpg"
+	if FileAccess.file_exists(ice_alb_p):
+		var img_ia := Image.load_from_file(ice_alb_p)
+		if img_ia != null and not img_ia.is_empty():
+			img_ia.generate_mipmaps()
+			ice_mat.albedo_texture = ImageTexture.create_from_image(img_ia)
+			ice_mat.uv1_triplanar = true
+			ice_mat.uv1_world_triplanar = true
+			ice_mat.uv1_scale = Vector3(0.085, 0.085, 0.085)
+	if FileAccess.file_exists(ice_nrm_p):
+		var img_in := Image.load_from_file(ice_nrm_p)
+		if img_in != null and not img_in.is_empty():
+			img_in.generate_mipmaps()
+			ice_mat.normal_enabled = true
+			ice_mat.normal_texture = ImageTexture.create_from_image(img_in)
+			ice_mat.normal_scale = 0.85
 	_mats["ice"] = ice_mat
 
 	var shape_mat := {
@@ -508,6 +830,27 @@ func _ensure_prototypes() -> void:
 		mmi.visible = false
 		add_child(mmi)
 		_mmis[sh] = mmi
+
+	for fdef: Array in [["far_mesa_rib", "mesa_rib", "strata"], ["far_breccia_crag", "breccia_crag", "frac"]]:
+		var fk := str(fdef[0])
+		var fmesh := _build_outcrop_mesh(str(fdef[1]))
+		var fmm := MultiMesh.new()
+		fmm.transform_format = MultiMesh.TRANSFORM_3D
+		fmm.use_colors = true
+		fmm.use_custom_data = true
+		fmm.mesh = fmesh
+		fmm.instance_count = 0
+		var fmmi := MultiMeshInstance3D.new()
+		fmmi.name = "LandformFar_" + str(fdef[1])
+		fmmi.multimesh = fmm
+		fmmi.material_override = _mats[str(fdef[2])]
+		fmmi.visibility_range_begin = 760.0
+		fmmi.visibility_range_end = 2750.0
+		fmmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+		fmmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		fmmi.visible = false
+		add_child(fmmi)
+		_mmis[fk] = fmmi
 
 
 static func _emit_outward_tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, ctr: Vector3) -> void:
@@ -638,8 +981,9 @@ static func _build_outcrop_mesh(sh: String) -> ArrayMesh:
 		_add_lofted_pillar(st, Vector3(0.28, 0.0, 0.16), 6, [[-0.55, 0.26], [0.69, 0.25], [0.73, 0.21]], 0.0, 11)
 		_add_lofted_pillar(st, Vector3(-0.24, 0.0, 0.20), 6, [[-0.55, 0.24], [0.51, 0.23], [0.55, 0.19]], 0.0, 17)
 	elif sh == "hoodoo":
-		# Stratified spire with narrow neck and wider beveled overhanging caprock!
-		_add_lofted_pillar(st, Vector3.ZERO, 16, [[-0.55, 0.56], [0.0, 0.46], [0.42, 0.28], [0.68, 0.22], [0.78, 0.36], [0.84, 0.39], [0.93, 0.35], [0.97, 0.26]], 0.08, 23)
+		# Angular stratified tabular rock pillar (zero rounded bowling-pin balls on top!)
+		cos_crease = 0.72
+		_add_lofted_pillar(st, Vector3.ZERO, 10, [[-0.55, 0.58], [0.0, 0.48], [0.36, 0.36], [0.64, 0.30], [0.76, 0.34], [0.92, 0.32], [0.98, 0.14]], 0.05, 23)
 	elif sh == "mesa_rib":
 		_add_lofted_pillar(st, Vector3.ZERO, 16, [[-0.55, 0.64], [0.0, 0.56], [0.46, 0.46], [0.54, 0.49], [0.88, 0.43], [0.95, 0.34]], 0.04, 31)
 	elif sh == "karst_spire":

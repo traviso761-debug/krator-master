@@ -60,7 +60,10 @@ signal strike(bearing: float, distance: float)   # a bolt: draw it at that beari
 func load_presets(export: Dictionary) -> void:
 	var p: Dictionary = export.get("presets", {})
 	if p.has("clock"):
-		clock = p["clock"]
+		# over the defaults, key by key: a page's clock without dawn/dusk (Esper's) left night() reading a key
+		# that was gone (xanadu_flora_test, 2026-12-13)
+		for ck: Variant in (p["clock"] as Dictionary).keys():
+			clock[ck] = p["clock"][ck]
 	if p.has("wind"):
 		wind = p["wind"]
 		if wind.has("weather"):

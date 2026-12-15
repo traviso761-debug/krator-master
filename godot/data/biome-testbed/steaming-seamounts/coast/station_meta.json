@@ -1,0 +1,60 @@
+{
+  "biome": "steaming-seamounts",
+  "station": "coast",
+  "source": "biomes/arch/PLAN.md rmvseamounts (Godot-native Surtseyan black-sand tuff-ring shore, breached Krakatoan sulphur caldera & HCl laze lava-delta)",
+  "synthetic": "ss_coast",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Surtseyan Black-Sand Shore \u2014 Perched Pillow-Lava Tide Pools, +70 m Palagonite Tuff-Ring Refuge & Offshore Plume",
+    "pos": [
+      -54.0,
+      13.2,
+      16.0
+    ],
+    "target": [
+      16.0,
+      3.8,
+      -8.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Surtseyan Black-Sand Shore \u2014 Perched Pillow-Lava Tide Pools, +70 m Palagonite Tuff-Ring Refuge & Offshore Plume",
+      "pos": [
+        -54.0,
+        13.2,
+        16.0
+      ],
+      "target": [
+        16.0,
+        3.8,
+        -8.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "55-62 C Geothermal Black-Sand Apron \u2014 Thermotropic Steam-Fans & Nesting 6-Limbed Ash-Brooder Hexapods",
+      "pos": [
+        -18.0,
+        25.5,
+        44.0
+      ],
+      "target": [
+        -48.0,
+        9.7,
+        26.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

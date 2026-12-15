@@ -179,8 +179,8 @@ FURN({
     F.decal(-0.42, 0.96, -0.312, 0.58, 0.26, 0, 'dil-aidol-spec-board', dilFurn_paintBilingualTablet(
       F.css(F.col('slateDark')), F.css(F.col('izizOrange')), F.css(F.col('renderWarm')), F.css(br)
     ), 'stone');
-    F.box(-0.56, 0.86, 0.28, 0.16, 0.14, 0.18, 0, st, 'metal');
-    F.rod(-0.56, 0.93, 0.37, -0.56, 0.93, 0.44, 0.014, st, 'metal');
+    F.box(-0.56, 0.86, 0.26, 0.16, 0.14, 0.18, 0, st, 'metal');
+    F.rod(-0.56, 0.93, 0.35, -0.56, 0.93, 0.41, 0.014, st, 'metal');
     for (const gx of [0.06, 0.26, 0.46]) F.cyl(gx, 0.86, 0.04, 0.07, 0.022, 0, br, 'bronze');
     F.box(-0.18, 0.86, 0.08, 0.22, 0.025, 0.08, 0.18, st, 'metal');
   }
@@ -318,9 +318,9 @@ FURN({
     F.box(0, 0.18, 0, 1.72, 0.06, 0.08, 0, tk, 'wood');
     F.box(0, 0.70, 0, 2.12, 0.08, 0.98, 0, tk, 'wood');
     for (const sx of [-1.02, 1.02]) for (const sz of [-0.45, 0.45]) F.box(sx, 0.72, sz, 0.08, 0.08, 0.08, 0, br, 'bronze');
-    F.decal(0, 0.782, 0, 1.42, 0.34, 0, 'dil-charter-inlay', dilFurn_paintBilingualTablet(
-      F.css(F.col('slateDark')), F.css(F.col('izizOrange')), F.css(F.col('renderWarm')), F.css(br)
-    ), 'stone');
+    /* Flush slate charter inlay with orange rule (F.decal stands upright, so the flat inlay is geometry) */
+    F.box(0, 0.78, 0, 1.42, 0.006, 0.34, 0, F.col('slateDark'), 'stone');
+    for (const sz of [-0.12, 0.12]) F.box(0, 0.786, sz, 1.30, 0.003, 0.016, 0, F.col('izizOrange'), 'stone');
   }
 });
 
@@ -385,9 +385,9 @@ FURN({
     F.box(0, 0.58, 0, 1.28, 0.16, 0.66, 0, dk, 'wood');
     F.box(0, 0.74, 0, 1.44, 0.05, 0.78, 0, tk, 'wood');
     F.box(0, 0.79, -0.26, 1.36, 0.15, 0.22, 0, dk, 'wood');
-    /* Bilingual rescript folio & brass Sun-Orb hand-seal */
+    /* Bilingual rescript folio & brass Sun-Orb hand-seal; the rescript board stands on the riser's front face (F.decal is upright) */
     F.box(-0.08, 0.79, 0.08, 0.76, 0.015, 0.42, 0, F.col('wetLinen'), 'cloth');
-    F.decal(-0.08, 0.807, 0.08, 0.70, 0.36, 0, 'dil-scribe-folio', dilFurn_paintBilingualTablet(
+    F.decal(-0.08, 0.805, -0.148, 0.70, 0.12, 0, 'dil-scribe-folio', dilFurn_paintBilingualTablet(
       F.css(F.col('wetLinen')), F.css(F.col('izizOrange')), F.css(F.col('oxbloodBrick')), F.css(br)
     ), 'cloth');
     F.lathe(0.46, 0.79, 0.10, [[0.035, 0], [0.022, 0.05], [0.030, 0.09]], 0, br, 'bronze', { nu: 10 });

@@ -12,14 +12,55 @@ var kit_dir := "res://data/kits"
 var repo_root := ""
 var default_kit := "islanders"
 var enable_lighting := true
+var enable_fixtures := true
+var birdseye_lightweight := false
 var load_textures := true
+var enable_interior_mapping := true
+var interior_map_all := false
+var use_interior_map_distance := false
+var interior_map_distance := 32.0
+var interior_map_origin := Vector3.ZERO
 var kits_reg: KratorKits = null
 var loaded_kits := {}
 var missing_kits := {}
+var kit_fams := {}       # kit_id -> { fam_name -> [F_dict, tex_dir] }
+var mural_mat_cache := {}
 var protos := {}   # "<kitId>:<pieceKey>#<v>" -> { "surfaces": [{mesh, material, tris, quantiles}], "meta": Dictionary }
 ## optional: "<kitId>:<pieceKey>#<v>" -> true. When set, ensure_kit prepares only these prototypes (the crease bake and the
 ## colour conversion are the costly part of a kit's load); empty, every prototype as before.
 var only_protos := {}
+var prune_stats := {}    # kit_id -> {kept, dropped}: proto subtrees generated vs skipped (_prune_unused_protos)
+## false (the open world's shared city): each surface's GPU mesh is made as its kit loads and its CPU-side arrays dropped
+## (12.7 M vertices for Erehwon City alone, ~1.1 GB); construction slicing (lot_progress < 1) then draws the lot whole
+var keep_arrays := true
+## true (the open world's shared city): the fixture lights are a lazy rig (KitLighting: made as the eye comes within
+## light_fade_m, freed past 1.6 times it) instead of every building's lights and fixture meshes made up front
+var lazy_lighting := false
+var light_full_m := 130.0
+var light_fade_m := 175.0
+## true (the open world's shared city): a lazy door rig (KratorKitDoors.stream: leaves and colliders within door_stream_m)
+var lazy_doors := false
+var door_stream_m := 60.0
+## > 0 (the open world's shared city): building MultiMeshes split into chunk_m cells (see build_plan); trim, glass and decor
+## surfaces fade out past small_vis_m
+var chunk_m := 0.0
+var small_vis_m := 0.0
+
+
+## a surface's GPU mesh (its pack material), made once from its arrays
+static func _surface_mesh(surf: Dictionary) -> ArrayMesh:
+	var single: ArrayMesh = surf.get("_sm_", null)
+	if single != null:
+		return single
+	var arrs: Variant = surf.get("arrays", null)
+	if not (arrs is Array) or (arrs as Array).is_empty():
+		return null
+	single = ArrayMesh.new()
+	single.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrs as Array)
+	if surf.get("material") != null:
+		single.surface_set_material(0, surf["material"])
+	surf["_sm_"] = single
+	return single
 
 
 func _init(p_kit_dir := "res://data/kits", p_default_kit := "islanders") -> void:
@@ -53,10 +94,19 @@ func ensure_kit(kit_id: String) -> bool:
 
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
+	if not only_protos.is_empty():
+		# the preflight (krator/gltf_keep_ext.gd) skips decoding every proto nobody asked for
+		_ensure_keep_ext()
+		state.set_additional_data(&"krator_keep_nodes", _wanted_node_names(kit_id, meta_doc.get("prototypes", {}) as Dictionary))
 	var err := doc.append_from_file(glb_path, state)
 	if err != OK:
 		missing_kits[kit_id] = true
 		return false
+	var ks: Variant = state.get_additional_data(&"krator_keep_stats")
+	if ks is Dictionary:
+		prune_stats[kit_id + "#parse"] = ks
+	if not only_protos.is_empty():
+		_prune_unused_protos(state, kit_id, meta_doc.get("prototypes", {}) as Dictionary)
 	var scene: Node = doc.generate_scene(state)
 
 	# Upgrade library & vertex-colored materials from the kit's pack.json chain
@@ -65,9 +115,12 @@ func ensure_kit(kit_id: String) -> bool:
 	if load_textures:
 		var tex_dirs := _resolve_tex_dirs(kit_id, tex_rel)
 		kmat_report = _upgrade_kit_scene_materials(scene, state, tex_dirs, repo_root, kit_id)
+		kit_fams[kit_id] = kmat_report.get("_fams", {})
+		kmat_report.erase("_fams")
 
 	var proto_table: Dictionary = meta_doc.get("prototypes", {})
 	var indexed := 0
+	var new_pids: Array = []
 	for pkey in proto_table:
 		if not only_protos.is_empty() and not only_protos.has(kit_id + ":" + str(pkey)):
 			continue
@@ -87,6 +140,11 @@ func ensure_kit(kit_id: String) -> bool:
 				var msh := mi.mesh
 				for si in msh.get_surface_count():
 					var s_meta: Dictionary = surf_summaries[s_idx] if s_idx < surf_summaries.size() else {}
+					# Skip showcase-only lighthouse 140 m beam cones and Ortakoy's showcase-only fake water box in world scenes
+					if (str(pkey).begins_with("xa_lighthouse#") and msh.get_aabb().get_longest_axis_size() > 80.0) \
+							or (str(pkey).begins_with("xa_temple_ortakoy#") and str(s_meta.get("fam", "")) == "xWater"):
+						s_idx += 1
+						continue
 					var mat := msh.surface_get_material(si)
 					if mi.material_override != null:
 						mat = mi.material_override
@@ -125,7 +183,6 @@ func ensure_kit(kit_id: String) -> bool:
 					var tri_cnt := int(idx_arr.size() / 3) if idx_arr.size() > 0 else int((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3)
 					surfaces.append({
 						"arrays": arrays,
-						"mesh": msh,
 						"surface_index": si,
 						"material": mat,
 						"tris": tri_cnt,
@@ -139,11 +196,81 @@ func ensure_kit(kit_id: String) -> bool:
 					s_idx += 1
 		if not surfaces.is_empty():
 			protos[kit_id + ":" + str(pkey)] = {"surfaces": surfaces, "meta": pmeta}
+			new_pids.append(kit_id + ":" + str(pkey))
 			indexed += 1
 
 	scene.free()
+	# arrays-dropping cities: each surface onto the GPU now (after the parsed scene's own meshes are gone, so the two
+	# never coexist), then its CPU-side copy released
+	if not keep_arrays:
+		for np_v: Variant in new_pids:
+			for s_d: Variant in ((protos[np_v] as Dictionary)["surfaces"] as Array):
+				_surface_mesh(s_d as Dictionary)
+				(s_d as Dictionary)["arrays"] = []
 	loaded_kits[kit_id] = {"kitId": kit_id, "prototypes": indexed, "kmat": kmat_report}
 	return true
+
+
+## the proto node names of the protos asked for in one kit (only_protos), for the parse preflight and the scene prune
+func _wanted_node_names(kit_id: String, proto_table: Dictionary) -> Dictionary:
+	var want := {}
+	for pkey in proto_table:
+		if only_protos.has(kit_id + ":" + str(pkey)):
+			var nn := str((proto_table[pkey] as Dictionary).get("node", ""))
+			want[nn] = true
+			want[nn.validate_node_name()] = true
+	return want
+
+
+static var _keep_ext: GLTFDocumentExtension = null
+static var _keep_mutex := Mutex.new()
+
+
+## the parse preflight registered once (the first city to load with only_protos; call from the main thread first when
+## possible: xs_lake_town_build.gd set_shared_city does)
+static func _ensure_keep_ext() -> void:
+	_keep_mutex.lock()
+	if _keep_ext == null:
+		_keep_ext = load("res://krator/gltf_keep_ext.gd").new()
+		GLTFDocument.register_gltf_document_extension(_keep_ext)
+	_keep_mutex.unlock()
+
+
+## only_protos set: drop every proto subtree nobody asked for from the parsed glTF before generate_scene(), so the engine
+## builds GPU meshes (and runs the material upgrade and crease bake) only for the protos used. The packs are one root node
+## with a child per proto (tools/kit_pack.py): xanadu.glb holds 9,220 meshes of which a settlement uses a few hundred, and
+## generating the whole scene spiked RAM and VRAM by gigabytes per parse (perf pass 2026-12-11)
+func _prune_unused_protos(state: GLTFState, kit_id: String, proto_table: Dictionary) -> void:
+	var want := {}
+	for pkey in proto_table:
+		if only_protos.has(kit_id + ":" + str(pkey)):
+			var nn := str((proto_table[pkey] as Dictionary).get("node", ""))
+			want[nn] = true
+			want[nn.validate_node_name()] = true
+	if want.is_empty():
+		return
+	var nodes: Array = state.get_nodes()
+	var kept := 0
+	var dropped := 0
+	for r: int in state.root_nodes:
+		if r < 0 or r >= nodes.size():
+			continue
+		var rn := nodes[r] as GLTFNode
+		var all_ch: PackedInt32Array = rn.children
+		var keep := PackedInt32Array()
+		for ci: int in all_ch:
+			var cn := nodes[ci] as GLTFNode
+			var nm := str(cn.resource_name)
+			var on := str(cn.get("original_name")) if cn.get("original_name") != null else nm
+			if want.has(nm) or want.has(on) or want.has(nm.validate_node_name()):
+				keep.append(ci)
+		if keep.is_empty():
+			continue   # names did not match (an older pack layout): generate it whole rather than nothing
+		kept += keep.size()
+		dropped += all_ch.size() - keep.size()
+		rn.children = keep
+	if kept > 0:
+		prune_stats[kit_id] = {"kept": kept, "dropped": dropped}
 
 
 const KIT_TEX_FALLBACKS := {
@@ -183,7 +310,7 @@ const KIT_TEX_FALLBACKS := {
 	"azure-dream": ["kits/qiblai/tex", "settlements/xanadu/tex", "settlements/iziz/tex"],
 	"viridian": ["kits/qiblai/tex", "settlements/xanadu/tex", "settlements/iziz/tex"],
 	"opal-ford": ["kits/qiblai/tex", "settlements/xanadu/tex", "settlements/iziz/tex"],
-	"thalaba": ["settlements/thalaba/tex", "settlements/xanadu/tex", "settlements/dalab/tex", "settlements/iziz/tex"],
+	"thalaba": ["settlements/thalaba/tex", "kits/xanadu/tex", "settlements/xanadu/tex", "settlements/dalab/tex", "settlements/iziz/tex"],
 	"marches": ["settlements/xanadu/tex", "settlements/iziz/tex"],
 	"tempest": ["kits/qiblai/tex", "settlements/xanadu/tex", "settlements/iziz/tex"],
 	"gila": ["settlements/gila/tex", "kits/lizardmen/tex"],
@@ -237,6 +364,14 @@ const FAM_ALIASES := {
 	"ivory": "bone",
 	"plain": "plaster",
 	"paint": "wood",
+	"concreteR": "concrete",
+	"vsMud": "banco",
+	"vsWood": "wood",
+	"vsStone": "stone",
+	"vsBasalt": "schist",
+	"hkShellI": "hkShell",
+	"hkBoneI": "hkBone",
+	"hkBarnI": "stone",
 }
 
 
@@ -295,6 +430,17 @@ static func _bevel_for_class(cls: String) -> float:
 		"glazed", "painted":
 			return 0.028
 	return 0.048
+
+
+static func _pom_for_class(cls: String) -> float:
+	match cls:
+		"stone", "brick", "paving":
+			return 0.024
+		"roof":
+			return 0.018
+		"wood", "thatch":
+			return 0.010
+	return 0.0
 
 
 static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs: Array, p_repo_root := "", p_kit_id := "") -> Dictionary:
@@ -497,18 +643,23 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 					var bev_cls := KratorWeather.class_of(F_entry.get("lib"), matched_name)
 					cm.set_shader_parameter("crease_uv2", true)
 					cm.set_shader_parameter("edge_bevel", _bevel_for_class(bev_cls))
+					if not use_tri:
+						cm.set_shader_parameter("pom_depth", _pom_for_class(bev_cls))
 					cache[mat_ckey] = cm
 				built_sm = cache[mat_ckey]
 			if has_uv_xf and built_sm != null:
 				var bev_cls_xf := KratorWeather.class_of(F_entry.get("lib"), matched_name)
 				built_sm.set_shader_parameter("crease_uv2", true)
 				built_sm.set_shader_parameter("edge_bevel", _bevel_for_class(bev_cls_xf))
+				if not use_tri:
+					built_sm.set_shader_parameter("pom_depth", _pom_for_class(bev_cls_xf))
 			swap[imp] = built_sm
 			out["families"][matched_name] = int(out["families"].get(matched_name, 0)) + 1
 		elif imp is BaseMaterial3D:
 			var bm := imp as BaseMaterial3D
 			var cf_low := clean_fam.to_lower()
-			var skip_plain_lib := is_glow or is_glass or bm.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or bm.albedo_color.a < 0.99 or bm.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED or (cf_low in ["leafy", "leafcard", "hkweed", "moss", "fungus", "water", "mawater", "flumewater", "fig", "dark", "void", "room", "izroom", "pyroom"])
+			var is_fake_room := cf_low in ["room", "izroom", "pyroom"]
+			var skip_plain_lib := is_glow or is_glass or is_fake_room or bm.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or bm.albedo_color.a < 0.99 or bm.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED or (cf_low in ["leafy", "leafcard", "hkweed", "moss", "fungus", "water", "mawater", "flumewater", "fig", "dark", "void"])
 			if not skip_plain_lib:
 				var ds_pl := bool(gmat.get("doubleSided", false)) or bm.cull_mode == BaseMaterial3D.CULL_DISABLED
 				var sm_pl := ShaderMaterial.new()
@@ -536,10 +687,15 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 				KratorDetail.set_on(sm_pl, pl_cls, Vector2(1.0, 1.0) if bool(ex.get("uvMetres", false)) else Vector2(2.0, 2.0))
 				sm_pl.set_shader_parameter("crease_uv2", true)
 				sm_pl.set_shader_parameter("edge_bevel", _bevel_for_class(pl_cls))
+				if bm.roughness_texture != null:
+					sm_pl.set_shader_parameter("pom_depth", _pom_for_class(pl_cls))
 				swap[imp] = sm_pl
 				out["vertex_colored"] = int(out["vertex_colored"]) + 1
 				if clean_fam != "":
 					out["unmatched"][clean_fam] = true
+			elif is_fake_room:
+				swap[imp] = KratorInteriorMap.material_for_kit(p_kit_id, {"use_world_uv": true})
+				out["interior_mapped"] = int(out.get("interior_mapped", 0)) + 1
 			else:
 				# Non-library special material (`leafy`, `fig`, `dark`, `glowmat`, `bulb`, `glass`, `water`, etc.): preserve vertex colors!
 				bm.vertex_color_use_as_albedo = true
@@ -594,11 +750,36 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 						bm_s.vertex_color_is_srgb = false
 		for c in n.get_children():
 			stack.append(c)
+	out["_fams"] = fams
 	return out
 
 
 static func _bake_crease_uv2(arrays: Array) -> bool:
 	return KratorKmat.bake_crease_uv2(arrays)
+
+
+func _mural_override_mat(kit_id: String, mural_fam: String, base_mat: Material) -> Material:
+	var fdict: Dictionary = kit_fams.get(kit_id, {})
+	if not fdict.has(mural_fam):
+		return null
+	var ds := (base_mat is ShaderMaterial) and ((base_mat as ShaderMaterial).shader == KratorKmat.LIB_TWOSIDED)
+	var ckey := "%s|%s|%d" % [kit_id, mural_fam, 1 if ds else 0]
+	if mural_mat_cache.has(ckey):
+		return mural_mat_cache[ckey]
+	var pair: Array = fdict[mural_fam]
+	var F_entry: Dictionary = pair[0]
+	var F_dir := str(pair[1])
+	var cm := KratorKmat._material(F_entry, base_mat, F_dir, {}, ds, false)
+	var sc_a: Array = F_entry.get("scale", [3.0, 3.0])
+	var tx_m := maxf(0.05, float(sc_a[0])) if sc_a.size() >= 1 else 3.0
+	var ty_m := maxf(0.05, float(sc_a[1])) if sc_a.size() >= 2 else tx_m
+	cm.set_shader_parameter("uv_scale", Vector3(1.0 / tx_m, 1.0 / ty_m, 1.0))
+	cm.set_shader_parameter("mesh_tangents", true)
+	var bev_cls := KratorWeather.class_of(F_entry.get("lib"), mural_fam)
+	cm.set_shader_parameter("crease_uv2", true)
+	cm.set_shader_parameter("edge_bevel", _bevel_for_class(bev_cls))
+	mural_mat_cache[ckey] = cm
+	return cm
 
 
 static func _lot_transform(L: Dictionary, scale_vec := Vector3.ONE) -> Transform3D:
@@ -668,7 +849,7 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 		var lot_key := str(L.get("tag", L.get("id", "")))
 		var prog := float(lot_progress[lot_key]) if lot_progress.has(lot_key) else 1.0
 
-		if prog < 1.0 and protos.has(pid):
+		if prog < 1.0 and protos.has(pid) and keep_arrays:
 			var P: Dictionary = protos[pid]
 			var cgroup := Node3D.new()
 			cgroup.name = "Construct_" + lot_key.validate_node_name()
@@ -700,37 +881,124 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 
 	var batch_keys: Array = batches.keys()
 	batch_keys.sort()
+	var n_imap_batches := 0
 	for pid0 in batch_keys:
 		var pid := str(pid0)
+		var kit_id_b := pid.get_slice(":", 0)
 		var P2: Dictionary = protos[pid]
 		var lots_list: Array = batches[pid]
 		var surfs: Array = P2["surfaces"]
+		var parsed_im := KratorKits.parse_key(pid.split("#")[0], default_kit)
+		var kid_im := str(parsed_im.get("kitId", default_kit))
 		for si in surfs.size():
 			var surf: Dictionary = surfs[si]
-			var single := ArrayMesh.new()
-			single.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surf["arrays"])
-			if surf["material"] != null:
-				single.surface_set_material(0, surf["material"])
-			var mm := MultiMesh.new()
-			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.mesh = single
-			mm.instance_count = lots_list.size()
-			for li in lots_list.size():
-				mm.set_instance_transform(li, _lot_transform(lots_list[li]))
-			var mmi := MultiMeshInstance3D.new()
-			mmi.name = (pid + "_s" + str(si)).validate_node_name()
-			mmi.multimesh = mm
-			if not bool(surf.get("non_structural", false)):
-				mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
-			mmi.set_meta("krator_proto", pid)
-			mmi.set_meta("krator_count", lots_list.size())
-			inst_parent.add_child(mmi)
-			mm_nodes += 1
+			if birdseye_lightweight and (bool(surf.get("non_structural", false)) or bool(surf.get("glass", false))):
+				continue
+			var raw_sfam := str(surf.get("fam", "")) if surf.get("fam", null) != null else ""
+			var sfam_tail := raw_sfam.get_slice(".", 1) if raw_sfam.contains(".") else raw_sfam
+			var is_wall_mural := sfam_tail.begins_with("xatM_") and not (sfam_tail in [
+				"xatM_tri_frieze", "xatM_tri_sunset", "xatM_lotus_xanadu", "xatM_greca_sanjuan",
+				"xatM_sprites_band", "xatM_zocalo_guatape", "xatM_zigzag", "xatM_lozenge",
+				"xatM_bird", "xatM_deer"
+			])
+			var sub_groups := {}
+			if is_wall_mural:
+				for L_m in lots_list:
+					var mk := str((L_m as Dictionary).get("mural", ""))
+					if not sub_groups.has(mk):
+						sub_groups[mk] = []
+					(sub_groups[mk] as Array).append(L_m)
+			else:
+				sub_groups[""] = lots_list
+			var sub_keys: Array = sub_groups.keys()
+			sub_keys.sort()
+			for mk_v in sub_keys:
+				var mk_s := str(mk_v)
+				var sub_lots: Array = sub_groups[mk_s]
+				# one GPU mesh a surface (its pack material); a mural group draws that same mesh with its mural as the
+				# instance's material override instead of a second copy of the mesh per mural
+				var single := _surface_mesh(surf)
+				if single == null:
+					continue
+				var mural_ov: Material = null
+				if mk_s != "":
+					mural_ov = _mural_override_mat(kit_id_b, mk_s, surf["material"])
+				# glass beyond the interior-map distance (or flagged, or all of it) draws with the kit's interior-mapping
+				# material as its own batch; the near panes keep the pack glass
+				var is_gl := bool(surf.get("glass", false))
+				var near_lots: Array = []
+				var imap_lots: Array = []
+				if is_gl and enable_interior_mapping:
+					for lot_v in sub_lots:
+						var lot_c: Dictionary = lot_v
+						var force_im := interior_map_all or bool(lot_c.get("interior_map", false))
+						if not force_im and use_interior_map_distance:
+							force_im = _lot_transform(lot_c).origin.distance_to(interior_map_origin) >= interior_map_distance
+						if force_im:
+							imap_lots.append(lot_c)
+						else:
+							near_lots.append(lot_c)
+				else:
+					near_lots = sub_lots
+				var groups := [[near_lots, mural_ov, ""]]
+				if not imap_lots.is_empty():
+					groups.append([imap_lots, KratorInteriorMap.material_for_kit(kid_im, {"use_world_uv": true}), "_imap"])
+					n_imap_batches += 1
+				for grp in groups:
+					var g_lots: Array = grp[0]
+					if g_lots.is_empty():
+						continue
+					var g_ov: Material = grp[1]
+					var g_sfx := str(grp[2])
+					# CHUNKS (chunk_m > 0, the open world): one MultiMesh a proto surface per chunk_m cell instead of one across
+					# the whole town, so frustum, distance and shadow-cascade culling can drop the far ones (Erehwon City's 8,500
+					# town-wide MultiMeshes drew 43 M primitives a frame, every instance in every shadow cascade)
+					var cells := {}
+					if chunk_m > 0.0:
+						for L_c in g_lots:
+							var Lc: Dictionary = L_c
+							var ck := Vector2i(floori(float(Lc.get("x", 0.0)) / chunk_m), floori(float(Lc.get("z", 0.0)) / chunk_m))
+							if not cells.has(ck):
+								cells[ck] = []
+							(cells[ck] as Array).append(Lc)
+					else:
+						cells[Vector2i.ZERO] = g_lots
+					var small := bool(surf.get("non_structural", false)) or bool(surf.get("glass", false))
+					var sfx := ("_" + mk_s) if mk_s != "" else ""
+					for ck_v in cells.keys():
+						var c_lots: Array = cells[ck_v]
+						var mm := MultiMesh.new()
+						mm.transform_format = MultiMesh.TRANSFORM_3D
+						mm.mesh = single
+						mm.instance_count = c_lots.size()
+						for li in c_lots.size():
+							mm.set_instance_transform(li, _lot_transform(c_lots[li]))
+						var mmi := MultiMeshInstance3D.new()
+						if g_ov != null:
+							mmi.material_override = g_ov
+						mmi.name = (pid + "_s" + str(si) + sfx + g_sfx + ("_c%d_%d" % [ck_v.x, ck_v.y] if chunk_m > 0.0 else "")).validate_node_name()
+						mmi.multimesh = mm
+						if birdseye_lightweight or bool(surf.get("non_structural", false)):
+							mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+						else:
+							mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+						if chunk_m > 0.0 and small and small_vis_m > 0.0:
+							# trim, glass and decor fade out past small_vis_m (from the chunk's centre, so a chunk's half-diagonal more)
+							mmi.visibility_range_end = small_vis_m + chunk_m * 0.71
+							mmi.visibility_range_end_margin = 20.0
+						mmi.set_meta("krator_proto", pid)
+						mmi.set_meta("krator_count", c_lots.size())
+						inst_parent.add_child(mmi)
+						mm_nodes += 1
 
 	var light_rig := {}
 	var lit_buildings := 0
 	if enable_lighting:
 		light_rig = KitLighting.create_rig(root, "Lights")
+		if lazy_lighting:
+			light_rig["lazy"] = true
+			light_rig["full_m"] = light_full_m
+			light_rig["fade_m"] = light_fade_m
 		for pid0 in batch_keys:
 			var pid := str(pid0)
 			var P3: Dictionary = protos[pid]
@@ -756,55 +1024,64 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 					"lighting": lmeta,
 				})
 				lit_buildings += 1
-		KitLighting.update_rig(light_rig, Vector3.ZERO, 0.35, KitLighting.MODE_AUTO, 0.0)
+		if not lazy_lighting:
+			KitLighting.update_rig(light_rig, Vector3.ZERO, 0.35, KitLighting.MODE_AUTO, 0.0)
 		root.set_meta("lighting_rig", light_rig)
 
-	var door_rig := KratorKitDoors.create_rig(root, "Doors")
-	for pid0_d in batch_keys:
-		var pid_d := str(pid0_d)
-		var P_d: Dictionary = protos[pid_d]
-		var pmeta_d: Dictionary = P_d.get("meta", {})
-		var lmeta_d: Dictionary = pmeta_d.get("lighting", {})
-		if lmeta_d.is_empty():
-			continue
-		var parsed_d := KratorKits.parse_key(pid_d.split("#")[0], default_kit)
-		var kid_d := str(parsed_d.get("kitId", default_kit))
-		var raw_kd := str(parsed_d.get("key", ""))
-		var lots_d: Array = batches[pid_d]
-		for li_d in lots_d.size():
-			var lot_d: Dictionary = lots_d[li_d]
-			var lid_d := str(lot_d.get("tag", lot_d.get("id", "%s_%d" % [raw_kd, li_d])))
-			KratorKitDoors.add_building_doors(door_rig, {
-				"id": lid_d,
-				"kit_id": kid_d,
-				"piece_key": raw_kd,
-				"building_name": str(pmeta_d.get("name", raw_kd)),
-				"transform": _lot_transform(lot_d),
-				"lighting": lmeta_d,
-			}, true)
-	root.set_meta("door_rig", door_rig)
+	var door_rig := {}
+	if enable_fixtures:
+		door_rig = KratorKitDoors.create_rig(root, "Doors")
+		if lazy_doors:
+			door_rig["lazy"] = true
+			door_rig["stream_m"] = door_stream_m
+		for pid0_d in batch_keys:
+			var pid_d := str(pid0_d)
+			var P_d: Dictionary = protos[pid_d]
+			var pmeta_d: Dictionary = P_d.get("meta", {})
+			var lmeta_d: Dictionary = pmeta_d.get("lighting", {})
+			if lmeta_d.is_empty():
+				continue
+			var parsed_d := KratorKits.parse_key(pid_d.split("#")[0], default_kit)
+			var kid_d := str(parsed_d.get("kitId", default_kit))
+			var raw_kd := str(parsed_d.get("key", ""))
+			var lots_d: Array = batches[pid_d]
+			for li_d in lots_d.size():
+				var lot_d: Dictionary = lots_d[li_d]
+				var lid_d := str(lot_d.get("tag", lot_d.get("id", "%s_%d" % [raw_kd, li_d])))
+				KratorKitDoors.add_building_doors(door_rig, {
+					"id": lid_d,
+					"kit_id": kid_d,
+					"piece_key": raw_kd,
+					"building_name": str(pmeta_d.get("name", raw_kd)),
+					"transform": _lot_transform(lot_d),
+					"lighting": lmeta_d,
+				}, true)
+		root.set_meta("door_rig", door_rig)
 
 	var fountains_parent := Node3D.new()
 	fountains_parent.name = "Fountains"
 	var total_fountains := 0
-	for pid0_f in batch_keys:
-		var pid_f := str(pid0_f)
-		var P_f: Dictionary = protos[pid_f]
-		var pmeta_f: Dictionary = P_f.get("meta", {})
-		var lmeta_f: Dictionary = pmeta_f.get("lighting", {})
-		var fnt_arr: Array = lmeta_f.get("fountains", []) if lmeta_f.get("fountains") is Array else []
-		if fnt_arr.is_empty():
-			continue
-		var lots_f: Array = batches[pid_f]
-		for li_f in lots_f.size():
-			var lot_f: Dictionary = lots_f[li_f]
-			var fnode := KratorKitFountains.build_fountains_for_proto(fnt_arr, 150.0)
-			if fnode != null:
-				fnode.transform = _lot_transform(lot_f)
-				fountains_parent.add_child(fnode)
-				total_fountains += fnt_arr.size()
+	if enable_fixtures:
+		for pid0_f in batch_keys:
+			var pid_f := str(pid0_f)
+			var P_f: Dictionary = protos[pid_f]
+			var pmeta_f: Dictionary = P_f.get("meta", {})
+			var lmeta_f: Dictionary = pmeta_f.get("lighting", {})
+			var fnt_arr: Array = lmeta_f.get("fountains", []) if lmeta_f.get("fountains") is Array else []
+			if fnt_arr.is_empty():
+				continue
+			var lots_f: Array = batches[pid_f]
+			for li_f in lots_f.size():
+				var lot_f: Dictionary = lots_f[li_f]
+				var fnode := KratorKitFountains.build_fountains_for_proto(fnt_arr, 150.0)
+				if fnode != null:
+					fnode.transform = _lot_transform(lot_f)
+					fountains_parent.add_child(fnode)
+					total_fountains += fnt_arr.size()
 	if total_fountains > 0:
 		root.add_child(fountains_parent)
+	else:
+		fountains_parent.free()
 
 	if not massing.is_empty():
 		var box := BoxMesh.new()
@@ -836,6 +1113,7 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 		"loaded_kits": loaded_kits.keys(),
 		"missing_kits": missing_kits.keys(),
 		"multimesh_nodes": mm_nodes,
+		"interior_map_batches": n_imap_batches,
 		"constructing_nodes": n_constructing,
 		"massing_lots": massing.size(),
 		"lit_buildings": lit_buildings,
@@ -853,7 +1131,22 @@ static func update_doors(city_root: Node3D, dt: float) -> int:
 
 
 static func update_lighting(city_root: Node3D, cam_pos: Vector3, sun_alt_rad: float, override_mode := "auto", time_sec := 0.0) -> Dictionary:
-	if city_root == null or not city_root.has_meta("lighting_rig"):
+	if city_root == null:
+		return {}
+	# lazy door rigs stream their leaves and colliders round the eye at the lighting's 4 Hz (KratorKitDoors.stream)
+	if city_root.has_meta("door_rig"):
+		var drig: Dictionary = city_root.get_meta("door_rig")
+		if bool(drig.get("lazy", false)):
+			var droot: Node3D = drig.get("root", null)
+			if droot != null and is_instance_valid(droot) and droot.is_inside_tree():
+				KratorKitDoors.stream(drig, droot.global_transform.affine_inverse() * cam_pos, float(drig.get("stream_m", 60.0)))
+	if not city_root.has_meta("lighting_rig"):
 		return {}
 	var rig: Dictionary = city_root.get_meta("lighting_rig")
-	return KitLighting.update_rig(rig, cam_pos, sun_alt_rad, override_mode, time_sec)
+	# the rig's building centres are in the city root's frame: the eye carried into it (an open-world settlement sits
+	# kilometres from the scene's origin, under a floating-origin anchor)
+	var cam_local := cam_pos
+	var rig_root: Node3D = rig.get("root", null)
+	if rig_root != null and is_instance_valid(rig_root) and rig_root.is_inside_tree():
+		cam_local = rig_root.global_transform.affine_inverse() * cam_pos
+	return KitLighting.update_rig(rig, cam_local, sun_alt_rad, override_mode, time_sec)

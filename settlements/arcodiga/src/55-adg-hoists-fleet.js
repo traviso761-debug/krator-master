@@ -5,7 +5,7 @@
 //   - Santa Cristina 25-minute Ghost-Tsunami Drawdown Keyhole Step-Well masonry & suspended emerald-nephrite float-chime ring.
 //   - Joint Whale-Oil / Bronze Storm-Beacon on Arcodiga's +337 m VTOL Flight Deck SE corner.
 //   - Five surveyed kits/resources mineral outcrops (jade=200, silica=150, coal=209, tin=200, iron=180).
-//   - Dual-polity Ring Sea fleet (hkWhaleCat, baidarka skiffs, cFlit-qBon arkChainedWard over -95 m powerhouse, Farport vothJunk).
+//   - Dual-polity Ring Sea fleet (hkWhaleCat, baidarka skiffs, !Flit-!Bon arkChainedWard over -95 m powerhouse, Farport vothJunk).
 const ADG_FLEET = (function(){
  const HOIST_RECS = [];
  const VESSEL_RECS = [];
@@ -505,8 +505,8 @@ const ADG_FLEET = (function(){
    { id: 'hk_whaler_s',     kind: 'hkWhaleCat',     rsKey: 'hk_whaler',    culture: 'hueru-kuran', name: 'Hueru-Kuran Nephrite Runner Ota-Spray',      x:  512, z: -492, ry:  1.68, L: 21.0, B: 7.4, H: 14.5 },
    { id: 'hk_lagoon_barge', kind: 'vothBarge',      rsKey: 'voth_barge',   culture: 'hueru-kuran', name: 'Caldera Benihi-Log & Blubber Lighter',       x:  538, z: -555, ry:  1.57, L: 18.0, B: 5.2, H:  6.5 },
 
-   /* cFlit-qBon Chained Ark-Ward Salvage Anchorage directly above drowned -95 m Arcodiga Powerhouse! */
-   { id: 'cflit_ark_main',  kind: 'arkChainedWard', rsKey: 'ark_ward',     culture: 'cflit-qbon',  name: 'cFlit-qBon Powerhouse Salvage Ark-Ward',     x:  -24, z:   78, ry:  0.18, L: 32.0, B: 14.0, H: 16.0 },
+   /* !Flit-!Bon Chained Ark-Ward Salvage Anchorage directly above drowned -95 m Arcodiga Powerhouse! */
+   { id: 'cflit_ark_main',  kind: 'arkChainedWard', rsKey: 'ark_ward',     culture: 'cflit-qbon',  name: '!Flit-!Bon Powerhouse Salvage Ark-Ward',     x:  -24, z:   78, ry:  0.18, L: 32.0, B: 14.0, H: 16.0 },
    { id: 'cflit_dive_tug',  kind: 'salvageTug',     rsKey: 'salvage_tug',  culture: 'cflit-qbon',  name: 'Turbine-Vault Paktong Dive-Tender',          x:   28, z:   92, ry: -0.35, L: 16.5, B:  5.4, H:  9.0 },
 
    /* Z6 Sheltered SE Dam-Lee Farport Junk Coaling & Mast Quay */

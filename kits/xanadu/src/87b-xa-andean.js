@@ -28,21 +28,22 @@ function xnXORail(x,y,z,ry,w,c){const P=(u,v)=>loc(x,z,u,v,ry);const a=P(-w/2,0)
 // ---------------------------------------------------------------- POOR: the Palopó shop-house
 // two storeys of cobalt render on a stone-and-block base, a shop with a roll-front on the ground, a balcony on the
 // upper floor with lozenge zigzags in yellow and green along every band, an orange roof slab, a water tank
-function buildXaAndeanPoor(G,o){reseed(32601+(o.v|0));const V=xV(o),W=8,D=7,H1=3.0,H2=2.8,lit=xLit();
+function buildXaAndeanPoor(G,o){reseed(32601+(o.v|0));const V=xV(o),W=8,D=7,H1=3.0,H2=3.2,lit=xLit();
  const base=xC(xPick([XAN.cobalt,XAN.sky,XAN.turq,0x2060c0,XAN.blue])),trim=xC(xPick([XAN.orange,XAN.yellow,XAN.red])),z1=xPick([XAN.yellow,XAN.lime,XAN.cream]),z2=xPick([XAN.green,XAN.sky,XAN.magenta]);
  vnReg('Palopó shop-house (poor)',0,0,5,H1+H2+3);
- vB('vStone',0,0,0,W+.3,.5,D+.3,0,xC(xPick(XPAL.stone)));vB('vPlaster',0,.5,0,W,H1,D,0,base);vB('vPlaster',0,.5+H1,0,W+(V===2?1.4:0),H2,D,0,base);
+ vB('vStone',0,0,0,W+.3,.5,D+.3,0,xC(xPick(XPAL.stone)));vB('vPlaster',0,.5,0,W,H1,D,0,base);const W2=W+(V===2?1.4:0);vB('vPlaster',0,.5+H1,0,W2,H2,D,0,base);
  // the shop: a roll-front and a door, goods stacked, a sign board
- xnPane(-1.4,.5,D/2+.05,3.2,2.4,.1,0,'glass');vB('xPaint',-1.4,.5,D/2+.1,3.2,.3,.06,0,trim);for(let k=0;k<5;k++)vB('xPaint',-1.4,.9+k*.45,D/2+.09,3.2,.06,.04,0,xC(0x1a3a80));
- vnDoor(2.4,.5,D/2,0,1.0,2.2,'xPaint',trim,xC(0x5a3a1a),false);vB('xPaint',0,.5+H1-.5,D/2+.08,W-.6,.6,.06,0,xC(XAN.cream));vB('xPaint',0,.5+H1-.4,D/2+.12,W-1.4,.4,.04,0,trim);
- // the bands of lozenges: under each floor's cornice and along the balcony
- xnXOZigzag(0,.5+H1-1.0,D/2,0,W-1,.5,z1,z2);xnXOZigzag(0,.5+H1+H2-.9,D/2,0,W-1,.5,z1,z2);for(const s of[-1,1])xnXOZigzag(s*W/2,.5+H1+H2-.9,0,s*Math.PI/2,D-1,.5,z1,z2);
+ xnPane(-1.4,.5,D/2+.05,3.2,2.3,.1,0,'glass');vB('xPaint',-1.4,.5,D/2+.1,3.2,.3,.06,0,trim);for(let k=0;k<5;k++)vB('xPaint',-1.4,.9+k*.43,D/2+.09,3.2,.06,.04,0,xC(0x1a3a80));
+ vnDoor(2.4,.5,D/2,0,1.0,2.2,'xPaint',trim,xC(0x5a3a1a),false);vB('xPaint',0,.5+H1-.5,D/2+.08,W-.6,.55,.06,0,xC(XAN.cream));vB('xPaint',0,.5+H1-.42,D/2+.12,W-1.4,.38,.04,0,trim);
  // the balcony across the front: a slab, a painted rail, a door and two windows behind
- const Y=.5+H1;vB('vStone',0,Y-.1,D/2+.7,W-1,.2,1.4,0,base.clone().multiplyScalar(.9));xnXORail(0,Y+.1,D/2+1.35,0,W-1.2,xPick([XAN.yellow,XAN.orange]));for(const s of[-1,1])xnXORail(s*(W/2-.6),Y+.1,D/2+.7,s*Math.PI/2,1.3,XAN.yellow);
- vnDoor(0,Y,D/2,0,1.0,2.2,'xPaint',trim,xC(0x5a3a1a),false);for(const s of[-1,1])xnTibWin(s*2.4,Y+.7,D/2,0,1.1,1.3,lit?'lit':'glass',trim,{noVal:true});
- for(const s of[-1,1])for(const yy of[1.4,Y+.8])xnTibWin(s*W/2,yy,-1,s*Math.PI/2,1.0,1.2,lit?'lit':'glass',trim,{noVal:true});
+ const Y=.5+H1,YT=Y+H2;vB('vStone',0,Y-.1,D/2+.7,W-1,.2,1.4,0,base.clone().multiplyScalar(.9));xnXORail(0,Y+.1,D/2+1.35,0,W-1.2,xPick([XAN.yellow,XAN.orange]));for(const s of[-1,1])xnXORail(s*(W/2-.6),Y+.1,D/2+.7,s*Math.PI/2,1.3,XAN.yellow);
+ vnDoor(0,Y,D/2,0,1.0,2.2,'xPaint',trim,xC(0x5a3a1a),false);for(const s of[-1,1])xnTibWin(s*2.4,Y+.6,D/2,0,1.1,1.15,lit?'lit':'glass',trim,{noVal:true});
+ for(const s of[-1,1]){xnTibWin(s*W/2,1.15,-1,s*Math.PI/2,1.0,1.1,lit?'lit':'glass',trim,{noVal:true});xnTibWin(s*W2/2,Y+.64,-1,s*Math.PI/2,1.0,1.1,lit?'lit':'glass',trim,{noVal:true});}
+ // the bands of lozenges: strictly in the solid floor spandrel and high eave frieze clear above all Tibetan window lintels
+ xnXOZigzag(0,.5+H1-.23,D/2+.08,0,W-1.6,.24,z1,z2);for(const s of[-1,1])xnXOZigzag(s*W/2,Y-.28,0,s*Math.PI/2,D-1,.36,z1,z2);
+ xnXOZigzag(0,YT-.40,D/2,0,W2-1,.38,z1,z2);for(const s of[-1,1])xnXOZigzag(s*W2/2,YT-.40,0,s*Math.PI/2,D-1,.38,z1,z2);
  // the roof: an orange slab with a parapet, a water tank and a drying line; v1 a tiled pitched roof instead
- const YT=Y+H2;if(V===1)vnGableRoof(0,YT,0,W+.6,D+.6,1.6,0,'xGableT',xC(0xb8563a),.5);
+ if(V===1)vnGableRoof(0,YT,0,W2+.6,D+.6,1.6,0,'xGableT',xC(0xb8563a),.5);
  else{vB('xPaint',0,YT,0,W+.5,.35,D+.5,0,trim);xnXORail(0,YT+.35,D/2+.2,0,W-.4,XAN.sky);vPst('xDrumS',W/2-1.2,YT+.35,-D/2+1.2,.7,1.4,xC(xPick([XAN.orange,0x2a2a2a])));
   vnDryingRack(-1,YT+.35,0,0,4);}
  if(V===3){vnAwning(-1.4,.5+H1-.2,D/2+.2,0,3.6,1.6,xC(xPick([XAN.magenta,XAN.sky,XAN.yellow])));}
@@ -57,8 +58,8 @@ function buildXaAndeanMid(G,o){reseed(32621+(o.v|0));const V=xV(o),W=12,D=10,NS=
  vnReg('Cholet (middle)',0,0,7,NS*SH+6);
  vB('vStone',0,0,0,W+.4,.4,D+.4,0,xC(xPick(XPAL.stone)));
  for(let k=0;k<NS;k++){const y=.4+k*SH;vB('vPlaster',0,y,0,W,SH,D,0,wall);
-  // the cornice: a chevron band in the second colour, stepped out
-  vB('xPaint',0,y+SH-.35,0,W+.4,.35,D+.4,0,xC(f[0]));xnXOZigzag(0,y+SH-.85,D/2,0,W-1.5,.45,f[1],f[2]);
+  // the cornice: a chevron band in the second colour, stepped out (lozenges on the cornice band clear of the bay frames)
+  vB('xPaint',0,y+SH-.35,0,W+.4,.35,D+.4,0,xC(f[0]));xnXOZigzag(0,y+SH-.175,D/2+.2,0,W-1.2,.24,f[1],f[2]);
   if(k===0){xnXOFrame(-3.0,y+.3,D/2,0,4.4,SH-.7,[f[0],f[1],f[2]],false);xnPane(-3.0,y+.6,D/2+.06,3,2.2,.08,0,'glass');   // the shop front, glass over the shop
    xnXOFrame(2.8,y+.3,D/2,0,3.6,SH-.7,[f[1],f[2],f[0]],false);vnDoor(2.8,y+.4,D/2+.12,0,1.2,2.4,'xPaint',xC(f[2]),xC(0x2a1a10),false);}
   else{for(const u of[-3.2,3.2])xnXOFrame(u,y+.2,D/2,0,4.6,SH-.5,k%2?[f[0],f[1],f[2]]:[f[2],f[0],f[1]],lit);xnXOLozenge(0,y+SH/2,D/2,0,1.4,f[1],f[2]);
@@ -83,7 +84,7 @@ function buildXaAndeanRich(G,o){reseed(32641+(o.v|0));const V=xV(o),W=16,D=13,NS
  xnXOFrame(0,.8,D/2,0,5.6,SH*1.6,[f[0],f[1],f[2]],false);vnDoor(0,.9,D/2+.12,0,2.0,3.0,'xPaint',xC(f[2]),xC(0x2a1a10),false);kput('xArcP',[0,3.9,D/2+.14],null,[2.6,1.2,.16],gold);
  for(const s of[-1,1]){xnXOFrame(s*5.2,.9,D/2,0,3.8,SH-.6,[f[1],f[2],f[0]],false);xnPane(s*5.2,1.2,D/2+.06,2.2,2.0,.08,0,'glass');}
  // the storeys above: cornices, two great three-storey frames on the front, the ballroom band of roundels, gold lozenges
- for(let k=1;k<NS;k++){const y=.6+k*SH;vB('xPaint',0,y-.3,0,W+.5,.3,D+.5,0,xC(f[0]));if(k%2)xnXOZigzag(0,y-.75,D/2,0,W-2,.45,f[1],f[2]);}
+ for(let k=1;k<NS;k++){const y=.6+k*SH;vB('xPaint',0,y-.3,0,W+.5,.3,D+.5,0,xC(f[0]));if(k%2)xnXOZigzag(0,y-.15,D/2+.25,0,W-1.6,.22,f[1],f[2]);}
  for(const s of[-1,1])xnXOFrame(s*4.6,.6+SH+.3,D/2,0,5.4,SH*2.4,[f[0],f[1],f[2]],lit);
  {const yb=.6+SH*3.5;for(const u of[-4.6,0,4.6]){kput('xDisc',[u,yb+.6,D/2+.08],qEuler(Math.PI/2,0,0),[1.0,.06,1.0],xC(f[2]));xnPane(u,yb,D/2+.04,1.4,1.4,.08,0,lit?'lit':'glass');}   // the ballroom's round windows
   xnXOZigzag(0,yb-.5,D/2,0,W-2,.5,f[1],XAN.cream);}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fleet-born (cFlīt-qBōn) click names & Shore-kin (Arch/Farport) maritime creole names.
+"""Fleet-born (!Flīt-!Bōn) click names & Shore-kin (Arch/Farport) maritime creole names.
 
 Implements the locked linguistic shift rules of core/region/CROOK-RIA-SCOPE.md section 4
 and the four-strand Shore-kin cultural synthesis of kits/shore-kin/PLAN.md section 2:
@@ -9,15 +9,15 @@ and the four-strand Shore-kin cultural synthesis of kits/shore-kin/PLAN.md secti
     python3 tools/names/crook_ria.py --culture shorekin --count 8      # 8 Shore-kin creole names
     python3 tools/names/crook_ria.py --culture shorekin --count 8 --seed 42 [--json]
 
-1. Fleet-born (`cFlīt-qBōn`):
-   Cetacean-coda click prefixes (`c` dental, `q` palatal, `x` lateral, `ɓ` bilabial implosive,
-   `ɗ` alveolar implosive) attached to clipped non-rhotic English maritime and trench stems,
-   paired with hyphenated two-click pelagic Ark-Ward clan bynames (`qDīp-cWād`, `cFlīt-qBōn`).
+1. Fleet-born (`!Flīt-!Bōn`):
+   Cetacean-coda click prefixes (the clicks written `!` since 2026-12-13, as in the Arch Tribes' Ki-Aatzi: dental,
+   palatal or lateral, chosen as `c`, `q`, `x` but not written apart; and the `ɓ` bilabial and `ɗ` alveolar implosives) attached to clipped non-rhotic English maritime and trench stems,
+   paired with hyphenated two-click pelagic Ark-Ward clan bynames (`!Dīp-!Wād`, `!Flīt-!Bōn`).
 
 2. Shore-kin (`shore_kin`, Arch Half-Divers around Arcoforte):
    Four-strand Arch/Farport maritime creole blending Low-Ria (`Rīwa-Tōka`), Eternian (`Farside`),
-   Hueru-Kuran (`wh -> hu`, `l -> r`, `cl -> kur`), and de-clicked Fleet-born stems (`cFlīt -> Flīt`,
-   `qDīp -> Dīpa`), paired with Arch village & harbour-yard trade bynames (*Clamp-Watcher*,
+   Hueru-Kuran (`wh -> hu`, `l -> r`, `cl -> kur`), and de-clicked Fleet-born stems (`!Flīt -> Flīt`,
+   `!Dīp -> Dīpa`), paired with Arch village & harbour-yard trade bynames (*Clamp-Watcher*,
    *Kauri-Saw*, *Byssus-Hand*, *Sill-Salt*, *Paktong-Tally*, etc. — strictly Arch/sea materials).
 """
 import argparse
@@ -27,6 +27,7 @@ import re
 import sys
 
 CLICKS = ('c', 'q', 'x', 'ɓ', 'ɗ')
+WRITTEN = {'c': '!', 'q': '!', 'x': '!'}
 
 LONG_VOWELS = {
     'aa': 'ā',
@@ -57,13 +58,15 @@ def fleetborn_stem(raw, click='c'):
     w = re.sub(r'(?<=[āēīōūaeiou])r(?![aeiouāēīōū])', '', w)
     if not w:
         raise ValueError('empty stem from %r' % (raw,))
-    return click + w[0].upper() + w[1:]
+    # the owner, 2026-12-13: a click is written ! in the Fleet-born's and the Arch Tribes' tongues; the kind (c dental, q palatal,
+    # x lateral) still chooses the stem but is not written. The implosives b and d are not clicks and keep their letters.
+    return WRITTEN.get(click, click) + w[0].upper() + w[1:]
 
 
 def declick_stem(clicked):
     """Strip a Fleet-born click prefix into Farport/Arch creole ashore form, opening heavy final stops."""
     w = clicked
-    if w and w[0] in CLICKS:
+    if w and (w[0] in CLICKS or w[0] == '!'):
         w = w[1:]
     if not w:
         return w
@@ -89,15 +92,15 @@ def hueru_stem(raw):
 
 # Locked phonological examples from CROOK-RIA-SCOPE.md section 4
 TABLE_FLEETBORN = {
-    'cFlīt': ('fleet', 'c'),
-    'qBōn': ('born', 'q'),
-    'qDīp': ('deep', 'q'),
-    'cWād': ('ward', 'c'),
-    'xBrōd': ('brood', 'x'),
+    '!Flīt': ('fleet', 'c'),
+    '!Bōn': ('born', 'q'),
+    '!Dīp': ('deep', 'q'),
+    '!Wād': ('ward', 'c'),
+    '!Brōd': ('brood', 'x'),
     'ɓKīl': ('keel', 'ɓ'),
     'ɗRīf': ('reef', 'ɗ'),
-    'cĀk': ('ark', 'c'),
-    'cWēk': ('weik', 'c'),
+    '!Āk': ('ark', 'c'),
+    '!Wēk': ('weik', 'c'),
 }
 
 TABLE_HUERU = {
@@ -222,13 +225,13 @@ SK_STRANDS = {
         ('Kāen', 'flame'),
     ],
     'fleetborn_creole': [
-        (declick_stem('cFlīt'), 'fleet'),
-        (declick_stem('qBōn'), 'born'),
-        (declick_stem('qDīp'), 'deep'),
-        (declick_stem('cWād'), 'ward'),
+        (declick_stem('!Flīt'), 'fleet'),
+        (declick_stem('!Bōn'), 'born'),
+        (declick_stem('!Dīp'), 'deep'),
+        (declick_stem('!Wād'), 'ward'),
         ('Stāra', 'star'),
-        (declick_stem('cBrūk'), 'brook'),
-        (declick_stem('xBrōd'), 'broad'),
+        (declick_stem('!Brūk'), 'brook'),
+        (declick_stem('!Brōd'), 'broad'),
         ('Rība', 'river'),
         ('Tāida', 'tide'),
         (declick_stem('ɓKīl'), 'keel'),
@@ -285,8 +288,8 @@ def check():
         got = hueru_stem(raw)
         if got != want:
             bad.append(('hueru', raw, want, got))
-    if declick_stem('cFlīt') != 'Flīt' or declick_stem('qDīp') != 'Dīpa':
-        bad.append(('declick', 'cFlīt/qDīp', 'Flīt/Dīpa', (declick_stem('cFlīt'), declick_stem('qDīp'))))
+    if declick_stem('!Flīt') != 'Flīt' or declick_stem('!Dīp') != 'Dīpa':
+        bad.append(('declick', '!Flīt/!Dīp', 'Flīt/Dīpa', (declick_stem('!Flīt'), declick_stem('!Dīp'))))
     return len(TABLE_FLEETBORN) + len(TABLE_HUERU) + 1 - len(bad), bad
 
 
@@ -397,7 +400,7 @@ def main(argv=None):
         pass
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--culture', default=None,
-                    help='fleetborn (cFlīt-qBōn clicks) or shorekin (Arch/Farport 4-strand creole)')
+                    help='fleetborn (!Flīt-!Bōn clicks) or shorekin (Arch/Farport 4-strand creole)')
     ap.add_argument('--count', type=int, default=8, help='number of names to generate (default: 8)')
     ap.add_argument('--seed', default='1', help='deterministic seed (default: 1)')
     ap.add_argument('--json', action='store_true', help='emit JSON list')
@@ -416,7 +419,7 @@ def main(argv=None):
             print(json.dumps({'fleetborn': fb, 'shorekin': sk}, ensure_ascii=False, indent=2))
             return 0
         print('shift table: %d examples verified' % good)
-        print('\n=== Fleet-Born (cFlīt-qBōn) ===')
+        print('\n=== Fleet-Born (!Flīt-!Bōn) ===')
         for r in fb:
             print('  %-26s  [%s]' % (r['name'], r['gloss']))
         print('\n=== Shore-Kin (Arch/Farport Creole) ===')

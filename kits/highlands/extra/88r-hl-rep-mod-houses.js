@@ -241,16 +241,39 @@ function hlrmDraw(H){
    y=hlrmDrawCornice(H,F.cx,y+h,F.cz,F.W,F.D,col,true,wallT);
   }else{
    const topY=hlrmDrawCornice(H,F.cx,y+h,F.cz,F.W,F.D,col,false,wallT);
-   hlrmDrawRoof(H,F.cx,topY,F.cz,F.W,F.D,col,gctx);
+   if(F.wing&&typeof KROOF!=='undefined'&&typeof KROOF_DRAW!=='undefined'&&KROOF&&KROOF_DRAW&&KROOF_DRAW.drawKit){
+    const Wg=F.wing;
+    hlrmDrawCornice(H,Wg.cx,y+h,Wg.cz,Wg.W,Wg.D,col,false,.20);
+    const mx0=F.cx-F.W*.5,mx1=F.cx+F.W*.5,mz0=F.cz-F.D*.5,mz1=F.cz+F.D*.5;
+    const wx1=Wg.cx+Wg.W*.5,wz0=Wg.cz-Wg.D*.5,wz1=Wg.cz+Wg.D*.5;
+    const tPoly=[[mx0,mz0],[mx1,mz0],[mx1,wz0],[wx1,wz0],[wx1,wz1],[mx1,wz1],[mx1,mz1],[mx0,mz1]];
+    const sol=KROOF.straightSkeleton(tPoly,null,{eaveY:topY-.04,pitch:.82,overhang:F.overhang,fasciaH:.16});
+    const rMat=(typeof MAT!=='undefined'&&MAT&&(MAT.shingle||MAT.roof||MAT.wood))?MAT.shingle||MAT.roof||MAT.wood:null;
+    const sMat=(typeof MAT!=='undefined'&&MAT&&MAT.wood)?MAT.wood:rMat;
+    if(sol&&rMat){
+     KROOF_DRAW.drawKit(THREE,sol,{roof:rMat,soffit:sMat,ridge:sMat},{
+      tileM:1.5,ridgeR:.08,roofCol:col.shingle,soffitCol:col.woodDark,ridgeCol:col.trim
+     });
+     hnStoneChimney(F.cx-F.W*.24,topY+1.15,F.cz-F.D*.14,1.95,.62);
+     gctx.roof={x:F.cx,y:topY,z:F.cz,w:F.W,d:F.D,ry:0};
+    }else{
+     hlrmDrawRoof(H,F.cx,topY,F.cz,F.W,F.D,col,gctx);
+    }
+   }else{
+    hlrmDrawRoof(H,F.cx,topY,F.cz,F.W,F.D,col,gctx);
+   }
   }
  }
 
- /* 3. Optional lean-to wing (plank_lean_to) */
+ /* 3. Optional side wing (plank_lean_to): unified wall height under KROOF hip-and-valley roof */
  if(F.wing){
-  const Wg=F.wing;
+  const Wg=F.wing,useSkel=typeof KROOF!=='undefined'&&typeof KROOF_DRAW!=='undefined'&&KROOF&&KROOF_DRAW&&KROOF_DRAW.drawKit;
+  const wh=useSkel?F.hs[0]:Wg.h;
   vB('hRubB',Wg.cx,0,Wg.cz,Wg.W+.24,F.plinth,Wg.D+.24,0,col.rubble);
-  vnBody('vWood',Wg.cx,F.plinth,Wg.cz,Wg.W,Wg.h,Wg.D,0,col.wood.clone().multiplyScalar(.92),{t:.20});
-  vnShedRoof(Wg.cx,F.plinth+Wg.h,Wg.cz,Wg.D+.1,Wg.W,.62,Math.PI/2,'vShingleB',col.shingle,.36,.12);
+  vnBody('vWood',Wg.cx,F.plinth,Wg.cz,Wg.W,wh,Wg.D,0,col.wood.clone().multiplyScalar(.92),{t:.20});
+  if(!useSkel){
+   vnShedRoof(Wg.cx,F.plinth+Wg.h,Wg.cz,Wg.D+.1,Wg.W,.62,Math.PI/2,'vShingleB',col.shingle,.36,.12);
+  }
  }
 
  /* 4. Facade openings, upper bays, awnings, yard dress & towers/emblems */

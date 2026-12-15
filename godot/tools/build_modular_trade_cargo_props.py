@@ -1410,6 +1410,16 @@ class PropMeshBuilder:
             f1 = 1.0 - (1.0 - taper_end) * ((i + 1) / max(1, m))
             self.add_tube(tile, pts[i], pts[i + 1], r0=radius * f0, r1=radius * f1, n_seg=n_seg, caps=(i == 0 or i == m - 1))
 
+    @staticmethod
+    def _geom_modules():
+        import sys
+        geom_dir = str(REPO_ROOT / "tools" / "geometry")
+        if geom_dir not in sys.path:
+            sys.path.insert(0, geom_dir)
+        import manifold_csg as mcsg
+        import cad_station_parts as ccad
+        return mcsg, ccad
+
     def add_gear_wheel(
         self,
         tile: str,
@@ -1420,15 +1430,125 @@ class PropMeshBuilder:
         r_bore: float = 0.0,
         center: Tuple[float, float, float] = (0.0, 0.0, 0.0),
         rot: Optional[np.ndarray] = None,
+        spokes: int = 5,
     ) -> None:
+        nt = max(6, int(n_teeth))
+        mod_m = float(r_tip) / (0.5 * float(nt) + 1.0)
+        rp = 0.5 * float(nt) * mod_m
+        rb = rp * math.cos(math.radians(20.0))
+        ra = float(r_tip)
+        rf = max(0.002, float(r_root))
+
+        def _inv_pt(r_val: float) -> Tuple[float, float]:
+            if r_val <= rb:
+                return (r_val, 0.0)
+            t = math.sqrt(max(0.0, (r_val / rb) ** 2 - 1.0))
+            return (rb * (math.cos(t) + t * math.sin(t)), rb * (math.sin(t) - t * math.cos(t)))
+
+        px_p, py_p = _inv_pt(rp)
+        alpha_p = math.atan2(py_p, px_p)
+        half_ang = (math.pi / (2.0 * float(nt))) + alpha_p
+
+        r_samples = np.linspace(max(rf, rb * 0.98), ra, 3)
+        flank_r = []
+        for rv in r_samples:
+            ix, iy = _inv_pt(float(rv))
+            ang = math.atan2(iy, ix) - half_ang
+            rad = math.hypot(ix, iy)
+            flank_r.append((rad, ang))
+
         pts_xy: List[Tuple[float, float]] = []
-        for k in range(n_teeth):
-            for sub, rr in ((0.0, r_root), (0.22, r_tip), (0.55, r_tip), (0.77, r_root)):
-                a = (k + sub) * TAU / n_teeth
-                pts_xy.append((rr * math.cos(a), rr * math.sin(a)))
+        tooth_step = TAU / float(nt)
+        for k in range(nt):
+            base_a = k * tooth_step
+            r_start_a = base_a + flank_r[0][1]
+            if rf < rb:
+                pts_xy.append((rf * math.cos(r_start_a), rf * math.sin(r_start_a)))
+            for rad, ang in flank_r:
+                a = base_a + ang
+                pts_xy.append((rad * math.cos(a), rad * math.sin(a)))
+            for rad, ang in reversed(flank_r):
+                a = base_a - ang
+                pts_xy.append((rad * math.cos(a), rad * math.sin(a)))
+            if rf < rb:
+                r_end_a = base_a - flank_r[0][1]
+                pts_xy.append((rf * math.cos(r_end_a), rf * math.sin(r_end_a)))
+
         self.add_polygon_extrusion(tile, pts_xy, -0.5 * thickness, +0.5 * thickness, bevel=0.0, rot=rot, offset=center)
+        hub_r = max(r_bore * 1.45, 0.36 * rf)
+        if hub_r < 0.82 * rf:
+            self.add_cylinder(tile, hub_r, hub_r, thickness * 1.28, n_seg=10, axis="z", center=center, rot=rot)
         if r_bore > 1e-4:
-            self.add_cylinder("oiled_iron", r_bore, r_bore, thickness * 1.15, n_seg=10, axis="z", center=center, rot=rot)
+            self.add_cylinder("oiled_iron", r_bore, r_bore, thickness * 1.34, n_seg=10, axis="z", center=center, rot=rot)
+
+    def add_manifold(
+        self,
+        tile: str,
+        solid: Any,
+        sharp_angle: float = 48.0,
+        rot: Optional[np.ndarray] = None,
+        offset: Optional[Tuple[float, float, float] | np.ndarray] = None,
+    ) -> Dict[str, Any]:
+        mcsg, _ = self._geom_modules()
+        m = mcsg.manifold_to_uv_mesh(solid, sharp_angle=sharp_angle, uv_scale=2.2, uv_mode="unit01")
+        self.add_raw(tile, m["P"], m["N"], m["UV"], m["T"].reshape(-1), rot=rot, offset=offset)
+        return m
+
+    def add_hollow_box_csg(
+        self,
+        tile: str,
+        size: Tuple[float, float, float],
+        wall_t: float = 0.022,
+        open_face: str = "+y",
+        bevel: float = 0.006,
+        rabbet_lip: bool = True,
+        keyhole_front: bool = False,
+        center: Tuple[float, float, float] = (0.0, 0.0, 0.0),
+        rot: Optional[np.ndarray] = None,
+    ) -> float:
+        mcsg, _ = self._geom_modules()
+        solid, holds_m3 = mcsg.build_hollow_box_csg(
+            float(size[0]), float(size[1]), float(size[2]),
+            wall_t=wall_t, open_face=open_face, bevel=bevel, rabbet_lip=rabbet_lip, keyhole_front=keyhole_front,
+        )
+        self.add_manifold(tile, solid, sharp_angle=48.0, rot=rot, offset=center)
+        return holds_m3
+
+    def add_pierced_jali_panel(
+        self,
+        tile: str,
+        width: float,
+        height: float,
+        thickness: float = 0.024,
+        frame_border: float = 0.036,
+        hex_pitch: float = 0.072,
+        center: Tuple[float, float, float] = (0.0, 0.0, 0.0),
+        rot: Optional[np.ndarray] = None,
+    ) -> int:
+        mcsg, _ = self._geom_modules()
+        solid, n_cuts = mcsg.build_pierced_jali_screen(
+            width=width, height=height, thickness=thickness, frame_border=frame_border, hex_pitch=hex_pitch,
+        )
+        self.add_manifold(tile, solid, sharp_angle=48.0, rot=rot, offset=center)
+        return n_cuts
+
+    def add_catenary_cable(
+        self,
+        tile: str,
+        p0: Tuple[float, float, float],
+        p1: Tuple[float, float, float],
+        radius: float = 0.009,
+        slack_ratio: float = 1.05,
+        strands: int = 3,
+        n_pts: int = 14,
+        n_sides: int = 6,
+    ) -> float:
+        _, ccad = self._geom_modules()
+        m = ccad.solve_catenary_3d_cable(
+            p0, p1, radius=radius, slack_ratio=slack_ratio, n_pts=n_pts, n_sides=n_sides, strands=strands, uv_mode="unit01",
+        )
+        self.add_raw(tile, m["P"], m["N"], m["UV"], m["T"].reshape(-1))
+        return float(m["arc_length_m"])
 
     def normalize_to_envelope(
         self,

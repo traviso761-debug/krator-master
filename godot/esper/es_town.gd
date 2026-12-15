@@ -341,6 +341,11 @@ func _plan_lots() -> Array:
 	return out
 
 
+## kit pieces a town draws besides its lots ("<kit>:<key>#<v>"; the isle towns' plants): loaded with the lots' own
+func _extra_protos() -> Array:
+	return []
+
+
 func build_buildings(town_root: Node3D) -> void:
 	KratorWeather.apply({"weather": 0.55, "wet": 0.0, "aridity": 0.85})
 	KratorDetail.apply({"detail": 0.55, "tangents": true})
@@ -353,6 +358,8 @@ func build_buildings(town_root: Node3D) -> void:
 	for L_v: Variant in lots:
 		var Lq: Dictionary = L_v
 		city.only_protos[str(Lq.get("kit", default_kit)) + ":" + str(Lq["key"]) + "#" + str(int(Lq.get("v", 0)))] = true
+	for pid_x: String in _extra_protos():
+		city.only_protos[pid_x] = true
 	var prog := {}
 	for L_v: Variant in lots:
 		var L: Dictionary = L_v
@@ -715,7 +722,7 @@ func build_streets(town_root: Node3D) -> void:
 	var track := lib_mat("earth.floor.packed", 2.4, Vector3(1.08, 0.98, 0.88), 0.6)
 	var mb := MeshBuild.new()
 	var tb := MeshBuild.new()
-	var lift := {"avenue": 0.09, "main": 0.075, "side": 0.06, "alley": 0.05}
+	var lift := {"avenue": 0.15, "main": 0.135, "side": 0.12, "alley": 0.105}
 	var wi := 0
 	for w_v: Variant in (laid.get("ways", []) as Array):
 		var w: Dictionary = w_v
@@ -733,24 +740,149 @@ func build_streets(town_root: Node3D) -> void:
 	_mi(town_root, "Tracks", tb.mesh(track), false)
 
 
-## a ground-hugging strip along pts (resampled every 3 m), `w` wide, `lift` over the ground
+## a continuous, corner-smoothed, mitered, 4-column ground-hugging strip along pts, `w` wide, `lift` over the ground
 func _strip(mb: MeshBuild, pts: Array, w: float, lift: float) -> void:
-	var line: Array = []
-	for i in range(pts.size() - 1):
-		var a := Vector2(float((pts[i] as Array)[0]), float((pts[i] as Array)[1]))
-		var b := Vector2(float((pts[i + 1] as Array)[0]), float((pts[i + 1] as Array)[1]))
-		var L: float = a.distance_to(b)
-		var steps: int = maxi(1, int(ceil(L / 3.0)))
+	if pts.size() < 2:
+		return
+	var raw: Array[Vector2] = []
+	for p_v: Variant in pts:
+		var p_arr := p_v as Array
+		var q := Vector2(float(p_arr[0]), float(p_arr[1]))
+		if raw.is_empty() or raw[-1].distance_to(q) > 0.05:
+			raw.append(q)
+	if raw.size() < 2:
+		return
+	var closed := raw.size() >= 3 and raw[0].distance_to(raw[-1]) < 0.65
+	if closed and raw.size() > 3:
+		raw.pop_back()
+	# Two gentle corner-rounding passes on interior bends (> ~8 deg) so sharp polylines curve cleanly without moving endpoints
+	for _pass in range(2):
+		var m := raw.size()
+		if m < 3:
+			break
+		var sm: Array[Vector2] = []
+		for i in range(m):
+			if not closed and (i == 0 or i == m - 1):
+				sm.append(raw[i])
+				continue
+			var p_prev := raw[(i - 1 + m) % m]
+			var p_cur := raw[i]
+			var p_next := raw[(i + 1) % m]
+			var v_in := p_cur - p_prev
+			var v_out := p_next - p_cur
+			var l_in := v_in.length()
+			var l_out := v_out.length()
+			if l_in < 0.25 or l_out < 0.25 or (v_in / l_in).dot(v_out / l_out) > 0.99:
+				sm.append(p_cur)
+				continue
+			var cut_in := minf(2.4, l_in * 0.30)
+			var cut_out := minf(2.4, l_out * 0.30)
+			sm.append(p_cur - (v_in / l_in) * cut_in)
+			sm.append(p_cur + (v_out / l_out) * cut_out)
+		raw = sm
+	# Resample longitudinally every ~2.0 m
+	var line: Array[Vector2] = []
+	var seg_cnt := raw.size() if closed else (raw.size() - 1)
+	for i in range(seg_cnt):
+		var a := raw[i]
+		var b := raw[(i + 1) % raw.size()]
+		var L := a.distance_to(b)
+		if L < 0.04:
+			continue
+		var steps := maxi(1, int(ceil(L / 2.0)))
 		for s in range(steps):
-			line.append(a.lerp(b, float(s) / steps))
-	line.append(Vector2(float((pts[-1] as Array)[0]), float((pts[-1] as Array)[1])))
-	for i in range(line.size() - 1):
-		var a2: Vector2 = line[i]
-		var b2: Vector2 = line[i + 1]
-		var d := (b2 - a2).normalized()
-		var nrm := Vector2(-d.y, d.x) * (w * 0.5)
-		var p := func(q: Vector2) -> Vector3: return Vector3(q.x, _gy(q.x, q.y) + lift, q.y)
-		mb.quad(p.call(a2 - nrm), p.call(b2 - nrm), p.call(b2 + nrm), p.call(a2 + nrm), Vector3.UP)
+			line.append(a.lerp(b, float(s) / float(steps)))
+	if not closed:
+		line.append(raw[-1])
+	var n_pts := line.size()
+	if n_pts < 2:
+		return
+	# Compute continuous mitered half-width vectors at every station so outer curve edges never split open
+	var hw := w * 0.5
+	var seg_n: Array[Vector2] = []
+	var n_segs := n_pts if closed else (n_pts - 1)
+	for i in range(n_segs):
+		var d := line[(i + 1) % n_pts] - line[i]
+		var dl := d.length()
+		var dir := (d / dl) if dl > 1e-5 else Vector2.RIGHT
+		seg_n.append(Vector2(-dir.y, dir.x))
+	var miters: Array[Vector2] = []
+	miters.resize(n_pts)
+	for i in range(n_pts):
+		var n0: Vector2
+		var n1: Vector2
+		if closed:
+			n0 = seg_n[(i - 1 + n_segs) % n_segs]
+			n1 = seg_n[i % n_segs]
+		elif i == 0:
+			n0 = seg_n[0]
+			n1 = seg_n[0]
+		elif i == n_pts - 1:
+			n0 = seg_n[n_segs - 1]
+			n1 = seg_n[n_segs - 1]
+		else:
+			n0 = seg_n[i - 1]
+			n1 = seg_n[i]
+		var bis := n0 + n1
+		bis = bis.normalized() if bis.length_squared() > 1e-6 else n1
+		var m_sc := clampf(1.0 / maxf(0.55, bis.dot(n1)), 1.0, 1.65)
+		miters[i] = bis * (hw * m_sc)
+	# Upper envelope of _gy and its +-1.8 m terrain-grid triangle diagonals so coarse ground-mesh diagonals never poke through curved hillside streets
+	var road_y := func(qx: float, qz: float) -> float:
+		var h0 := _gy(qx, qz)
+		var hd1 := 0.5 * (_gy(qx - 1.8, qz - 1.8) + _gy(qx + 1.8, qz + 1.8))
+		var hd2 := 0.5 * (_gy(qx - 1.8, qz + 1.8) + _gy(qx + 1.8, qz - 1.8))
+		return maxf(h0, maxf(hd1, hd2))
+	# Build 7-vertex transverse cross-sections (tucked -0.18 m outer verge skirts + 5 carriageway columns) so roads never clip OR float
+	var cols := [-1.08, -1.0, -0.5, 0.0, 0.5, 1.0, 1.08]
+	var rings: Array = []
+	rings.resize(n_pts)
+	for i in range(n_pts):
+		var c_pt := line[i]
+		var mv := miters[i]
+		var row: Array[Vector3] = []
+		for t: float in cols:
+			var q := c_pt + mv * t
+			if absf(t) > 1.01:
+				row.append(Vector3(q.x, _gy(q.x, q.y) - 0.18, q.y))
+			else:
+				var crown := 0.038 * (1.0 - t * t)
+				row.append(Vector3(q.x, road_y.call(q.x, q.y) + lift + crown, q.y))
+		rings[i] = row
+	for i in range(n_segs):
+		var r0: Array = rings[i]
+		var r1: Array = rings[(i + 1) % n_pts]
+		for k in range(cols.size() - 1):
+			mb.quad(r0[k], r1[k], r1[k + 1], r0[k + 1], Vector3.UP)
+	# Draped semicircular endcaps at open endpoints so T-junctions onto curved parent avenues never leave corner notches
+	if not closed:
+		var cap_steps := 6
+		for end_idx in [0, n_pts - 1]:
+			var c2 := line[end_idx]
+			var out_dir: Vector2
+			var n_end: Vector2
+			if end_idx == 0:
+				out_dir = (line[0] - line[1]).normalized()
+				n_end = seg_n[0]
+			else:
+				out_dir = (line[n_pts - 1] - line[n_pts - 2]).normalized()
+				n_end = seg_n[n_segs - 1]
+			var pc := Vector3(c2.x, road_y.call(c2.x, c2.y) + lift + 0.038, c2.y)
+			var sign_n := -1.0 if end_idx == 0 else 1.0
+			var prev_v := Vector3.ZERO
+			var prev_sk := Vector3.ZERO
+			for s in range(cap_steps + 1):
+				var ang := -PI * 0.5 + PI * float(s) / float(cap_steps)
+				var dir_a := out_dir * cos(ang) + n_end * (sin(ang) * sign_n)
+				var rim2 := c2 + dir_a * hw
+				var sk2 := c2 + dir_a * (hw * 1.08)
+				var cur_v := Vector3(rim2.x, road_y.call(rim2.x, rim2.y) + lift, rim2.y)
+				var cur_sk := Vector3(sk2.x, _gy(sk2.x, sk2.y) - 0.18, sk2.y)
+				if s > 0:
+					mb.tri(pc, prev_v, cur_v, Vector3.UP)
+					mb.quad(prev_v, cur_v, cur_sk, prev_sk, Vector3.UP)
+				prev_v = cur_v
+				prev_sk = cur_sk
 
 
 # ------------------------------------------------------------------------------------------------------------ gardens

@@ -26,11 +26,16 @@ BODY = {'male': {'macro': {'gender': 1.0, 'muscle': 0.6, 'height': 0.55},
 # each expression: MakeHuman expression units and their weights. The grin: the corners pulled up and back (zygomatic),
 # the upper lip lifted, the lips just parted (the units' mouth interior has no teeth in the kit: no wider open)
 # the talk shapes (KCharFigure / the page's figure mix them while a clip with talk, or the host, says the figure speaks):
-# the jaw dropped and the lips parted, the lips rounded (an o, a u) and the lips drawn wide (an e, an i)
+# the jaw dropped and the lips parted, the lips rounded (an o, a u), the lips drawn wide (an e, an i), the lips pressed
+# shut on m/b/p, the lower lip tucked for f/v/s, plus full eyelid blink and conversational brow lift
 EXPRESSIONS = {'grin': {'mouth-corner-puller': 1.0, 'mouth-upward-retraction': 0.5},
                'talk_open': {'mouth-open': 1.0},
                'talk_round': {'mouth-pursing': 0.7, 'mouth-protusion': 0.4},
-               'talk_wide': {'mouth-retraction': 1.0}}
+               'talk_wide': {'mouth-retraction': 1.0},
+               'talk_press': {'mouth-lips-press': 1.0, 'mouth-lowerlip-up': 0.5},
+               'talk_dent': {'mouth-lowerlip-bite': 0.75, 'mouth-open': 0.22},
+               'blink': {'eye-blink-left': 1.0, 'eye-blink-right': 1.0, 'eye-close-left': 1.0, 'eye-close-right': 1.0},
+               'brow_up': {'brow-mid-up-left': 0.85, 'brow-mid-up-right': 0.85, 'brow-inner-up': 0.5}}
 ATYPE = {'clothes': 'Clothes', 'eyebrows': 'Eyebrows', 'eyelashes': 'Eyelashes', 'eyes': 'Eyes'}
 
 kit = json.load(open(os.path.join(HERE, 'data', 'mpfb_' + body, 'kit.json'), encoding='utf-8'))

@@ -3,54 +3,84 @@
   "station": "gate",
   "page": "biomes/labyrinth/dist/labyrinth.html",
   "box": [
-    -1752,
-    -56,
-    -1272,
-    424
+    -580,
+    -660,
+    580,
+    500
   ],
   "hero_view": {
-    "name": "The Gowd Warra",
+    "name": "station_hero",
     "pos": [
-      -1724,
-      1144.5,
-      253.45
+      -161.8,
+      1140,
+      389
     ],
     "target": [
-      -1056.86,
-      1134.8,
-      77.86
+      -200,
+      1133.3,
+      360
     ],
-    "agl": 8,
+    "agl": 8.5,
     "wet": false
   },
   "views": [
     {
-      "name": "The Gowd Warra",
+      "name": "station_hero",
       "pos": [
-        -1724,
-        1144.5,
-        253.45
+        -161.8,
+        1140,
+        389
       ],
       "target": [
-        -1056.86,
-        1134.8,
-        77.86
+        -200,
+        1133.3,
+        360
       ],
-      "agl": 8,
+      "agl": 8.5,
       "wet": false
+    },
+    {
+      "name": "The funeral road",
+      "pos": [
+        -200,
+        1132.94,
+        362.41
+      ],
+      "target": [
+        -95,
+        1143.5,
+        164.54
+      ],
+      "agl": 1.8,
+      "wet": false
+    },
+    {
+      "name": "The fall of the Garden Stack",
+      "pos": [
+        -110.6,
+        1149.5,
+        -178.3
+      ],
+      "target": [
+        -243.71,
+        1250.49,
+        -393.42
+      ],
+      "agl": 20,
+      "wet": true
     }
   ],
   "stats": {
-    "items": 23,
-    "instances": 11563,
-    "buckets": 6,
-    "triangles": 40143,
-    "materials": 85,
+    "items": 82,
+    "instances": 47088,
+    "buckets": 38,
+    "triangles": 390599,
+    "materials": 92,
     "textures": 18,
-    "records": 80,
+    "records": 309,
     "errors": 0,
-    "hazards": 4
+    "hazards": 46
   },
   "page_errors": [],
-  "exported": "2026-12-02"
+  "exported": "2026-12-09"
 }

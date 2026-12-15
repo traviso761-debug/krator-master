@@ -54,11 +54,18 @@ godot/data/oidong-valley/**/*.bin filter=lfs diff=lfs merge=lfs -text
 godot/data/oidong-valley/**/*.f32 filter=lfs diff=lfs merge=lfs -text
 godot/data/oidong-valley/**/*.npz filter=lfs diff=lfs merge=lfs -text
 godot/data/oidong-valley/**/*.res filter=lfs diff=lfs merge=lfs -text
+godot/esper/cells/*.res filter=lfs diff=lfs merge=lfs -text
 # Battered Isle on the open world (settlements/battered-port/PLAN-GODOT.md): the region and Bè-tõ-pò's ground rings
 godot/data/battered-port/*.bin filter=lfs diff=lfs merge=lfs -text
 godot/data/battered-isle/*.bin filter=lfs diff=lfs merge=lfs -text
 godot/data/loj_twenny/*.bin filter=lfs diff=lfs merge=lfs -text
+godot/data/kautoa/*.bin filter=lfs diff=lfs merge=lfs -text
+godot/data/valapo/*.bin filter=lfs diff=lfs merge=lfs -text
+godot/data/isle-region/*.f32 filter=lfs diff=lfs merge=lfs -text
 godot/data/battered-isle/*.f32 filter=lfs diff=lfs merge=lfs -text
 godot/data/kits/**/*.glb filter=lfs diff=lfs merge=lfs -text
 # the lake towns' page grounds for Godot (settlements/xanadu-lake/tools/export_godot_lake_towns.js)
 godot/data/xanadu-lake/ground/*.f32 filter=lfs diff=lfs merge=lfs -text
+# Ys Krabi-lagoon region & 3-ring bathymetry/terrain grids (settlements/ys/tools/export_ys_region.py, bake_ys_ground.py)
+godot/data/ys/*.bin filter=lfs diff=lfs merge=lfs -text
+godot/data/ys-region/*.f32 filter=lfs diff=lfs merge=lfs -text

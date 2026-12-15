@@ -19,29 +19,51 @@ const ROOM_PAD := 0.12    # a room's furnished box inside its poly (the plaster 
 
 static var _doc: Dictionary = {}
 static var _loaded := false
+static var _shape_cache: Dictionary = {}
+static var _mutex := Mutex.new()
+
+
+static func reload() -> void:
+	_mutex.lock()
+	_loaded = false
+	_doc = {}
+	_shape_cache.clear()
+	_mutex.unlock()
 
 
 static func items() -> Dictionary:
+	_mutex.lock()
 	if not _loaded:
 		_loaded = true
 		if FileAccess.file_exists(PATH):
 			var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH))
 			if j is Dictionary:
 				_doc = j
-	return _doc.get("items", {})
+	var res: Dictionary = _doc.get("items", {})
+	_mutex.unlock()
+	return res
 
 
-## the set item of a def (its variant's own item first: the sets key some variants as key#v)
+## the set item of a def (its variant's own item first: the sets key some variants as key#v). A Xanadu slope house
+## (`xa_mid_a~two-tall`, ~cellar .. ~two-tall: the kit's base house drawn hollow, unchanged and in the same frame, over its
+## undercroft) has no item of its own: it takes its base house's rooms (its undercroft closed by add_colliders' CellarBase)
 static func item(key: String, v: int = 0) -> Dictionary:
 	var it := items()
 	if it.has("%s#%d" % [key, v]):
 		return it["%s#%d" % [key, v]]
-	return it.get(key, {})
+	if it.has(key):
+		return it[key]
+	if "~" in key and not key.begins_with("xa_atl_"):
+		var base := key.get_slice("~", 0)
+		if it.has("%s#%d" % [base, v]):
+			return it["%s#%d" % [base, v]]
+		return it.get(base, {})
+	return {}
 
 
-## defs whose builder draws its own walls, floors and doors (kits/xanadu 78c/78d: the Pleasure Domes), where the set item's
-## rooms are only each room's largest rectangle: their walk records would wall the L-shaped rooms off
-const OWN_WALLS := ["xa_pleasure_dome", "xa_pleasure_dome_bay"]
+## defs whose builder draws its own walls without a walk record (none: 78c/78d's Pleasure Domes now carry full OZ-aligned
+## polygon rooms, fixtures, stairs and unblocked wall runs in xanadu-rooms.json)
+const OWN_WALLS: Array[String] = []
 
 
 static func walkable(key: String, v: int = 0) -> bool:
@@ -66,10 +88,13 @@ static func _xf(L: Dictionary) -> Transform3D:
 
 
 static func _box(body: Node, xf: Transform3D, c: Vector3, size: Vector3, nm: String) -> void:
-	var cs := CollisionShape3D.new()
-	cs.name = nm
 	var bs := BoxShape3D.new()
 	bs.size = Vector3(maxf(size.x, 0.05), maxf(size.y, 0.05), maxf(size.z, 0.05))
+	if body.has_method("queue_shape"):
+		body.call("queue_shape", bs, xf * Transform3D(Basis.IDENTITY, c))
+		return
+	var cs := CollisionShape3D.new()
+	cs.name = nm
 	cs.shape = bs
 	cs.transform = xf * Transform3D(Basis.IDENTITY, c)
 	body.add_child(cs)
@@ -85,21 +110,24 @@ static func _convex(body: Node, xf: Transform3D, pts: PackedVector3Array, nm: St
 	body.add_child(cs)
 
 
-## the lot's hollow colliders into `body` (volumetric: boxes and convex slabs, godot/CLAUDE.md rule 3); how many shapes
-static func add_colliders(L: Dictionary, body: Node) -> int:
-	var key := str(L.get("key", ""))
-	var v := int(L.get("v", 0))
-	if body == null or not walkable(key, v):
-		return 0
+## Shared Shape3D template per `(key, v)` prototype so 2,000+ mounted houses reuse ~3,000 Shape3D RIDs instead of overflowing 65,536
+static func _proto_shapes(key: String, v: int) -> Dictionary:
+	var ck := "%s#%d" % [key, v]
+	_mutex.lock()
+	if _shape_cache.has(ck):
+		var cached: Dictionary = _shape_cache[ck]
+		_mutex.unlock()
+		return cached
+	_mutex.unlock()
 	var it := item(key, v)
-	var xf := _xf(L)
-	var n := 0
+	var entries: Array = []
 	var walk: Dictionary = it.get("walk", {})
 	for b_v: Variant in (walk.get("blocks", []) as Array):
 		var b: Array = b_v   # [x0, x1, z0, z1, y0, y1]
-		_box(body, xf, Vector3((float(b[0]) + float(b[1])) * 0.5, (float(b[4]) + float(b[5])) * 0.5, (float(b[2]) + float(b[3])) * 0.5),
-			Vector3(float(b[1]) - float(b[0]), float(b[5]) - float(b[4]), float(b[3]) - float(b[2])), "RoomWall")
-		n += 1
+		var bs := BoxShape3D.new()
+		bs.size = Vector3(maxf(float(b[1]) - float(b[0]), 0.05), maxf(float(b[5]) - float(b[4]), 0.05), maxf(float(b[3]) - float(b[2]), 0.05))
+		var c := Vector3((float(b[0]) + float(b[1])) * 0.5, (float(b[4]) + float(b[5])) * 0.5, (float(b[2]) + float(b[3])) * 0.5)
+		entries.append([bs, Transform3D(Basis.IDENTITY, c), "RoomWall"])
 	for f_v: Variant in (walk.get("floors", []) as Array):
 		var f: Dictionary = f_v
 		var y: float = float(f["y"])
@@ -113,8 +141,9 @@ static func add_colliders(L: Dictionary, body: Node) -> int:
 				var q: Vector2 = poly[tri[t + k]]
 				pts.append(Vector3(q.x, y, q.y))
 				pts.append(Vector3(q.x, y - FLOOR_T, q.y))
-			_convex(body, xf, pts, "RoomFloor")
-			n += 1
+			var sh := ConvexPolygonShape3D.new()
+			sh.points = pts
+			entries.append([sh, Transform3D.IDENTITY, "RoomFloor"])
 	for s_v: Variant in (walk.get("strips", []) as Array):
 		var s: Dictionary = s_v   # a: [x, z, y], b: [x, z, y]
 		var a: Array = s["a"]
@@ -129,17 +158,76 @@ static func add_colliders(L: Dictionary, body: Node) -> int:
 				var q := Vector2(float(e[0]), float(e[1])) + side * sg
 				pts.append(Vector3(q.x, float(e[2]), q.y))
 				pts.append(Vector3(q.x, float(e[2]) - STAIR_T, q.y))
-		_convex(body, xf, pts, "RoomStair")
-		n += 1
-	# a room the pack still draws inside a solid mass (its builder's block did not match a shell): filled
+		var sh_s := ConvexPolygonShape3D.new()
+		sh_s.points = pts
+		entries.append([sh_s, Transform3D.IDENTITY, "RoomStair"])
 	for R_v: Variant in (it.get("rooms", []) as Array):
 		var R: Dictionary = R_v
 		if bool(R.get("open", true)):
 			continue
 		var bx: Array = R["box"]
-		_box(body, xf, Vector3((float(bx[0]) + float(bx[2])) * 0.5, float(R["y"]) + float(R["h"]) * 0.5, (float(bx[1]) + float(bx[3])) * 0.5),
-			Vector3(float(bx[2]) - float(bx[0]), float(R["h"]), float(bx[3]) - float(bx[1])), "RoomSolid")
+		var bs_r := BoxShape3D.new()
+		bs_r.size = Vector3(maxf(float(bx[2]) - float(bx[0]), 0.05), maxf(float(R["h"]), 0.05), maxf(float(bx[3]) - float(bx[1]), 0.05))
+		var c_r := Vector3((float(bx[0]) + float(bx[2])) * 0.5, float(R["y"]) + float(R["h"]) * 0.5, (float(bx[1]) + float(bx[3])) * 0.5)
+		entries.append([bs_r, Transform3D(Basis.IDENTITY, c_r), "RoomSolid"])
+	var min_ry := INF
+	var rx0 := INF
+	var rx1 := -INF
+	var rz0 := INF
+	var rz1 := -INF
+	for R2_v: Variant in (it.get("rooms", []) as Array):
+		var R2: Dictionary = R2_v
+		min_ry = minf(min_ry, float(R2.get("y", 0.0)))
+		var bx2: Array = R2["box"]
+		rx0 = minf(rx0, float(bx2[0]))
+		rz0 = minf(rz0, float(bx2[1]))
+		rx1 = maxf(rx1, float(bx2[2]))
+		rz1 = maxf(rz1, float(bx2[3]))
+	var built := {"entries": entries, "min_ry": min_ry, "rx0": rx0, "rx1": rx1, "rz0": rz0, "rz1": rz1}
+	_mutex.lock()
+	_shape_cache[ck] = built
+	_mutex.unlock()
+	return built
+
+
+## the lot's hollow colliders into `body` (volumetric: boxes and convex slabs, godot/CLAUDE.md rule 3); how many shapes
+static func add_colliders(L: Dictionary, body: Node) -> int:
+	var key := str(L.get("key", ""))
+	var v := int(L.get("v", 0))
+	if body == null or not walkable(key, v):
+		return 0
+	var tpl := _proto_shapes(key, v)
+	var xf := _xf(L)
+	var entries: Array = tpl["entries"]
+	var n := 0
+	# an XaShapeBody takes its shapes straight onto the physics server (no CollisionShape3D node a wall: perf pass 2026-12-11)
+	var direct := body.has_method("queue_shape")
+	for e_v: Variant in entries:
+		var e: Array = e_v
+		if direct:
+			body.call("queue_shape", e[0] as Shape3D, xf * (e[1] as Transform3D))
+			n += 1
+			continue
+		var cs := CollisionShape3D.new()
+		cs.name = str(e[2])
+		cs.shape = e[0] as Shape3D
+		cs.transform = xf * (e[1] as Transform3D)
+		body.add_child(cs)
 		n += 1
+	# a +cellar slope house's low 1.2 m cellar base below y = 0 has no planned room (solid masonry under the floor):
+	# close only the masonry body footprint below the lowest room floor so nobody walks under the house slab
+	var min_ry := float(tpl["min_ry"])
+	var rx0 := float(tpl["rx0"])
+	var rx1 := float(tpl["rx1"])
+	var rz0 := float(tpl["rz0"])
+	var rz1 := float(tpl["rz1"])
+	var base_rel := float(L.get("base", L.get("y", 0.0))) - float(L.get("y", 0.0))
+	if min_ry < INF and base_rel < min_ry - 0.45 and rx1 > rx0 + 0.5 and rz1 > rz0 + 0.5:
+		var ch := (min_ry - FLOOR_T) - base_rel
+		if ch > 0.25:
+			_box(body, xf, Vector3((rx0 + rx1) * 0.5, base_rel + ch * 0.5, (rz0 + rz1) * 0.5),
+				Vector3((rx1 - rx0) + 0.5, ch, (rz1 - rz0) + 0.5), "CellarBase")
+			n += 1
 	return n
 
 
@@ -150,8 +238,22 @@ static func room_box(R: Dictionary) -> Array:
 	return [float(bx[0]) + ROOM_PAD, y, float(bx[1]) + ROOM_PAD, float(bx[2]) - ROOM_PAD, y + float(R["h"]), float(bx[3]) - ROOM_PAD]
 
 
+## disjoint furnished sub-boxes of a room (an L-, U- or C-shaped room's decomposed rects, so nothing is placed into a
+## neighbor's stairwell or over an open mezzanine void; a rectangular room's single room_box)
+static func room_boxes(R: Dictionary) -> Array:
+	if not R.has("rects"):
+		return [room_box(R)]
+	var y: float = float(R["y"])
+	var y1: float = y + float(R["h"])
+	var out: Array = []
+	for q_v: Variant in (R["rects"] as Array):
+		var q: Array = q_v
+		out.append([float(q[0]) + ROOM_PAD, y, float(q[1]) + ROOM_PAD, float(q[2]) - ROOM_PAD, y1, float(q[3]) - ROOM_PAD])
+	return out if not out.is_empty() else [room_box(R)]
+
+
 ## what a piece in this room must keep clear of, as [u, v, half_u, half_v]: its doors' swing (1.4 m into the room each side
-## of the wall, the opening's width and 0.45 m more along it) and every flight that rises in it or lands in it
+## of the wall, the opening's width and 0.45 m more along it), every flight that rises in it or lands in it, and built-in fixtures
 static func keepouts(it: Dictionary, R: Dictionary) -> Array:
 	var out: Array = []
 	for d_v: Variant in (R.get("doors", []) as Array):
@@ -161,6 +263,10 @@ static func keepouts(it: Dictionary, R: Dictionary) -> Array:
 		var hw: float = float(d.get("w", 1.0)) * 0.5 + 0.45
 		var across := absf(float(nrm[0])) > 0.7   # the wall runs along z: the swing goes along x
 		out.append([float(at[0]), float(at[1]), 1.4 if across else hw, hw if across else 1.4])
+	for fx_v: Variant in (R.get("fixtures", []) as Array):
+		var fx: Array = fx_v
+		if fx.size() >= 4:
+			out.append([float(fx[0]), float(fx[1]), float(fx[2]) + 0.15, float(fx[3]) + 0.15])
 	var y0: float = float(R["y"]) - 0.1
 	var y1: float = float(R["y"]) + float(R["h"])
 	for s_v: Variant in ((it.get("walk", {}) as Dictionary).get("strips", []) as Array):

@@ -1,0 +1,55 @@
+{
+  "biome": "bowl-sedesert",
+  "station": "abyss-cataract",
+  "page": "biomes/sedesert/dist/sedesert.html",
+  "box": [
+    2788,
+    -132,
+    3308,
+    388
+  ],
+  "hero_view": {
+    "name": "station_hero",
+    "pos": [
+      3198.2,
+      -692.4,
+      157
+    ],
+    "target": [
+      3160,
+      -5.2,
+      128
+    ],
+    "agl": 8.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "station_hero",
+      "pos": [
+        3198.2,
+        -692.4,
+        157
+      ],
+      "target": [
+        3160,
+        -5.2,
+        128
+      ],
+      "agl": 8.5,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 100,
+    "instances": 11299,
+    "buckets": 13,
+    "triangles": 55892,
+    "materials": 46,
+    "textures": 31,
+    "records": 167,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

@@ -83,6 +83,9 @@ ASBUILT_NIGHTLY = [
     ('kits/dilihan/dist/dilihan-frontier.html', 'dilihan-frontier', []),
     ('kits/yuni/dist/yuni-frontier.html', 'yuni-frontier', []),   # the frontier homesteads' interiors (kits/yuni/asbuilt/REVIEW.md)
     ('kits/iziz-vernacular/dist/iziz-vernacular-desert.html', 'iziz-desert', []),   # the desert tier's houses (PLAN-DESERT.md D3)
+    ('kits/archmen/dist/archmen.html', 'archmen', []),   # the Archmen houses' interiors (kits/archmen/asbuilt/REVIEW.md)
+    ('kits/islanders/dist/islanders-modular.html', 'islanders-modular', []),   # the Islanders' modular houses (kits/islanders/asbuilt/REVIEW.md)
+    ('settlements/jimjam/dist/jimjam-modular.html', 'jimjam-modular', []),   # Jimjam's modular houses (settlements/jimjam/asbuilt/modular/REVIEW.md)
     # the Throne colony kit's houses drawn hollow with their interiors (settlements/voth/catalog/colony-interiors.html)
     ('settlements/voth/catalog/colony-interiors.html', 'voth-colony', []),
     # the towns (as-built session B, 2026-12-10; budgets accepted from each town's reviewed findings.json). Qiblai's city
@@ -130,7 +133,10 @@ GODOT_TESTS = ['res://tests/rand/krand_test.gd', 'res://tests/names/knames_test.
                # all 51 ported cultural building kits + interior electrified/traditional lighting sanity suite
                'res://tests/kits/kits_lighting_test.gd',
                # core/audio's directors in Godot (KCUE, KSOUNDSCAPE, KMUSIC) against the JS: golden-audio.json (PLAN.md step A7)
-               'res://tests/audio/kaudio_test.gd']
+               'res://tests/audio/kaudio_test.gd',
+               # core/modhouse P7 and P8: modular houses drawn from draw-list packs, and the player's houses (twins of the JS)
+               'res://tests/kmod_draw_test.gd', 'res://tests/kmod_builder_test.gd',
+               'res://tests/kmod_kits_test.gd', 'res://tests/kmod_furniture_test.gd']
 # The must-pass cases compare_shots.py scores in the nightly (M4, M5). COMPARE_ASSERT False: the step prints the table and
 # passes whatever the scores (the owner reads the first numbers); True: a pair under compare_shots.py's threshold fails the nightly.
 COMPARE_CASES = ['world-sedesert', 'world-iziz']
@@ -334,6 +340,8 @@ def steps(nightly, build):
          ('insulation (core never names host/)', [PY, 'tools/check_insulation.py']),
          ('dependencies run one way (MODULARITY-PLAN.md)', [PY, 'tools/dep_graph.py']),
          ('build.py open() names its encoding', [PY, 'tools/check_encoding.py']),
+         # .agents/.claude/.codex skills byte-identical, UTF-8 without a BOM, LF (HANDOFF-SKILLS-AND-EFFICIENCY-2026-12-12, E1)
+         ('agent skills in step (tools/sync_skills.py --check)', [PY, 'tools/sync_skills.py', '--check']),
          ('builds take the core modules (README.md, "Core modules are not optional")', [PY, 'tools/check_core_use.py']),
          ('Voth census tables (every build with a *_TRADES)', [PY, 'tools/check_trades.py', '--all']),
          ('botany census in step (tools/check_botany.py)', [PY, 'tools/check_botany.py', '--check']),

@@ -1,0 +1,100 @@
+{
+  "biome": "nwbay",
+  "station": "tsingy-tiankeng",
+  "page": "biomes/nwbay/dist/nwbay.html",
+  "box": [
+    -1140,
+    -364,
+    -540,
+    236
+  ],
+  "hero_view": {
+    "name": "In the tiankeng",
+    "pos": [
+      -877.59,
+      95.37,
+      -35.63
+    ],
+    "target": [
+      -787.59,
+      126.17,
+      -95.63
+    ],
+    "agl": 8.99,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The tiankeng",
+      "pos": [
+        -697.59,
+        260.17,
+        64.37
+      ],
+      "target": [
+        -847.59,
+        96.17,
+        -55.63
+      ],
+      "agl": 108.02,
+      "wet": false
+    },
+    {
+      "name": "In the tiankeng",
+      "pos": [
+        -877.59,
+        95.37,
+        -35.63
+      ],
+      "target": [
+        -787.59,
+        126.17,
+        -95.63
+      ],
+      "agl": 8.99,
+      "wet": false
+    },
+    {
+      "name": "Traveller's fans",
+      "pos": [
+        -838.59,
+        95.44,
+        -30.07
+      ],
+      "target": [
+        -837.46,
+        94.31,
+        -52.97
+      ],
+      "agl": 9.39,
+      "wet": false
+    },
+    {
+      "name": "Umbrella thorns",
+      "pos": [
+        -692.03,
+        158.84,
+        -55.63
+      ],
+      "target": [
+        -882.95,
+        180.17,
+        -147.56
+      ],
+      "agl": 5,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 59,
+    "instances": 32386,
+    "buckets": 12,
+    "triangles": 247197,
+    "materials": 78,
+    "textures": 40,
+    "records": 285,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

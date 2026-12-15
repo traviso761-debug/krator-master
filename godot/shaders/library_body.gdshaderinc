@@ -22,6 +22,7 @@ uniform bool use_nrc = false;             // Stage 5 M1 packVersion 2: RG=normal
 uniform int normal_enc = 0;               // 0 = xy6/xy8, 1 = Cigolle Hemisphere Octahedral (oct8)
 uniform float cavity_k : hint_range(0.0, 1.0) = 0.85;
 uniform float pom_depth : hint_range(0.0, 0.08) = 0.0;
+uniform float pom_shadow : hint_range(0.0, 1.0) = 0.45;
 uniform vec4 mip_var_lo = vec4(0.0);      // M2 Specular AA normal variance for mips 0..3
 uniform vec4 mip_var_hi = vec4(0.0);      // M2 Specular AA normal variance for mips 4..7
 uniform bool tint = true;                 // the record's tint: vertex colour multiplies the map
@@ -91,6 +92,13 @@ float m1_rough_aa(float base_r, vec2 dx_uv, vec2 dy_uv, float tex_sz) {
 	return sqrt(clamp(base_r * base_r + min(vr * 1.5, 0.45), 0.0004, 1.0));
 }
 
+float m3_pom_recess(vec2 p_uv, vec2 dx_uv, vec2 dy_uv) {
+	if (use_nrc) {
+		return 1.0 - textureGrad(nrc_tex, p_uv, dx_uv, dy_uv).a;
+	}
+	return clamp((textureGrad(rough_tex, p_uv, dx_uv, dy_uv).g - 0.35) * 1.6, 0.0, 1.0);
+}
+
 void vertex() {
 	v_wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_op = VERTEX;
@@ -157,18 +165,23 @@ void fragment() {
 		}
 	}
 
-	// Stage 5 M3 Planar POM (hero planar surfaces only; pre-loop derivatives + textureGrad for GLSL ES 3.00 compliance)
-	if (use_nrc && pom_depth > 0.0001 && !triplanar && alpha_test <= 0.0 && det > 0.0) {
+	// Stage 5 M3 Planar Secant POM + 4-step self-occlusion (faded 14..24 m; gated by KratorLook k_surface.z)
+	float pom_occ = 1.0;
+	float eye_dist = length(VERTEX);
+	float pom_fade = 1.0 - smoothstep(14.0, 24.0, eye_dist);
+	float eff_pom = pom_depth * k_surface.z * pom_fade;
+	if (eff_pom > 0.0001 && (use_nrc || has_rough) && !triplanar && alpha_test <= 0.0 && det > 0.0 && !unlit) {
 		vec3 T_unit = normalize(T_vs * sc);
 		vec3 B_unit = normalize(-B_vs * sc);
 		vec3 V_vs = normalize(VIEW);
-		vec3 v_ts = vec3(dot(V_vs, T_unit), dot(V_vs, B_unit), max(dot(V_vs, N_geom), 0.18));
-		vec2 d_uv = (v_ts.xy / v_ts.z) * pom_depth / 8.0;
+		vec3 v_ts = vec3(dot(V_vs, T_unit), dot(V_vs, B_unit), max(dot(V_vs, N_geom), 0.20));
+		vec2 full_parallax = (v_ts.xy / v_ts.z) * eff_pom;
+		vec2 d_uv = full_parallax / 10.0;
 		vec2 cur_uv = uv, prev_uv = uv;
 		float cur_l = 0.0, prev_l = 0.0;
-		float cur_d = 1.0 - textureGrad(albedo_tex, cur_uv, dx_uv, dy_uv).a;
+		float cur_d = m3_pom_recess(cur_uv, dx_uv, dy_uv);
 		float prev_d = cur_d;
-		for (int s = 0; s < 8; s++) {
+		for (int s = 0; s < 10; s++) {
 			if (cur_l >= cur_d) {
 				break;
 			}
@@ -176,13 +189,45 @@ void fragment() {
 			prev_d = cur_d;
 			prev_l = cur_l;
 			cur_uv -= d_uv;
-			cur_l += 0.125;
-			cur_d = 1.0 - textureGrad(albedo_tex, cur_uv, dx_uv, dy_uv).a;
+			cur_l += 0.1;
+			cur_d = m3_pom_recess(cur_uv, dx_uv, dy_uv);
 		}
-		float af = cur_d - cur_l;
-		float bf = prev_d - prev_l;
-		float w = abs(af - bf) > 1e-5 ? clamp(af / (af - bf), 0.0, 1.0) : 0.0;
-		uv = mix(cur_uv, prev_uv, w);
+		// 2-step Secant root refinement between [prev_l, cur_l]
+		float l0 = prev_l, l1 = cur_l;
+		float f0 = prev_d - l0, f1 = cur_d - l1;
+		float l_best = l1;
+		for (int r = 0; r < 2; r++) {
+			float denom = f1 - f0;
+			if (abs(denom) < 1e-5) {
+				break;
+			}
+			l_best = clamp(l1 - f1 * (l1 - l0) / denom, prev_l, cur_l);
+			vec2 mid_uv = uv - full_parallax * l_best;
+			float fm = m3_pom_recess(mid_uv, dx_uv, dy_uv) - l_best;
+			if (fm > 0.0) {
+				l0 = l_best;
+				f0 = fm;
+			} else {
+				l1 = l_best;
+				f1 = fm;
+			}
+		}
+		uv -= full_parallax * l_best;
+
+		// 4-step zenith/overhead tangent self-shadowing inside mortar & tile channels
+		if (pom_shadow > 0.001 && l_best > 0.03) {
+			vec3 up_vs = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
+			vec3 l_ts = normalize(vec3(dot(up_vs, T_unit), dot(up_vs, B_unit), max(dot(up_vs, N_geom), 0.32)));
+			vec2 sh_step = (l_ts.xy / l_ts.z) * eff_pom * 0.25;
+			float sh_occ = 0.0;
+			for (int k = 1; k <= 4; k++) {
+				float fk = float(k) * 0.25;
+				float ray_l = l_best * (1.0 - fk);
+				float surf_d = m3_pom_recess(uv + sh_step * float(k), dx_uv, dy_uv);
+				sh_occ = max(sh_occ, (ray_l - surf_d) * (1.15 - 0.2 * float(k)));
+			}
+			pom_occ = 1.0 - clamp(sh_occ * 1.6, 0.0, 0.72) * pom_shadow * pom_fade;
+		}
 	}
 
 	float m = bu_mask(v_wp, bu_mix, bu_cell);
@@ -199,14 +244,19 @@ void fragment() {
 		float r_base = roughness_k * nrc.b;
 		float tsz = float(max(textureSize(nrc_tex, 0).x, 1));
 		ROUGHNESS = m1_rough_aa(r_base, dx_uv, dy_uv, tsz);
-		AO = mix(1.0, nrc.a, cavity_k);
-		AO_LIGHT_AFFECT = 0.25;
+		AO = mix(1.0, nrc.a, cavity_k) * pom_occ;
+		AO_LIGHT_AFFECT = 0.28;
 		n_ts = m1_decode_normal(nrc.rg, normal_enc);
 		n_ts.xy *= normal_scale;
 		has_n = true;
 	} else {
 		if (has_rough) {
-			ROUGHNESS = roughness_k * bu_tex(rough_tex, uv, m).g;
+			float r_map = bu_tex(rough_tex, uv, m).g;
+			ROUGHNESS = roughness_k * r_map;
+			if (pom_occ < 0.999) {
+				AO = pom_occ;
+				AO_LIGHT_AFFECT = 0.28;
+			}
 		} else {
 			ROUGHNESS = roughness_k;
 		}

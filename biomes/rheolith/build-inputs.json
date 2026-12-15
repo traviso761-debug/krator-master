@@ -84,7 +84,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -141,10 +141,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/rheolith/dist/rheolith.html": "26930a0c17d30099160670ea843b072c5184832347cd5c0ae0f74696b1d725ea"
+    "biomes/rheolith/dist/rheolith.html": "fcea73d430267af867c696c3619f0521c69a96c6afb23a0e369a177b8d0a0c84"
    },
    "outputs_raw": {
-    "biomes/rheolith/dist/rheolith.html": "26930a0c17d30099160670ea843b072c5184832347cd5c0ae0f74696b1d725ea"
+    "biomes/rheolith/dist/rheolith.html": "fcea73d430267af867c696c3619f0521c69a96c6afb23a0e369a177b8d0a0c84"
    }
   },
   "build.py --station throat": {
@@ -230,7 +230,7 @@
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
@@ -287,10 +287,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/rheolith/dist/rheolith.html": "26930a0c17d30099160670ea843b072c5184832347cd5c0ae0f74696b1d725ea"
+    "biomes/rheolith/dist/rheolith.html": "fcea73d430267af867c696c3619f0521c69a96c6afb23a0e369a177b8d0a0c84"
    },
    "outputs_raw": {
-    "biomes/rheolith/dist/rheolith.html": "26930a0c17d30099160670ea843b072c5184832347cd5c0ae0f74696b1d725ea"
+    "biomes/rheolith/dist/rheolith.html": "fcea73d430267af867c696c3619f0521c69a96c6afb23a0e369a177b8d0a0c84"
    }
   }
  }

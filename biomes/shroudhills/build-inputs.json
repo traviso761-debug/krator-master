@@ -111,7 +111,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -152,11 +152,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/shroudhills/dist/shroudhills.html": "adfd58c4a9ab45124ef181e958ac3b19d13b08c06d555e666b8e5017fdf90f4b",
+    "biomes/shroudhills/dist/shroudhills.html": "78e970b4c7928822e2d54cf8c31ed7e35b6c562c3f24846890262b0eff3bc08f",
     "biomes/shroudhills/dist/shroudhills.tex.shroudhills.js": "0a5f071f2d05437210a4c2745c5573901d17726e1280c4a021afa81da264e521"
    },
    "outputs_raw": {
-    "biomes/shroudhills/dist/shroudhills.html": "adfd58c4a9ab45124ef181e958ac3b19d13b08c06d555e666b8e5017fdf90f4b",
+    "biomes/shroudhills/dist/shroudhills.html": "78e970b4c7928822e2d54cf8c31ed7e35b6c562c3f24846890262b0eff3bc08f",
     "biomes/shroudhills/dist/shroudhills.tex.shroudhills.js": "0a5f071f2d05437210a4c2745c5573901d17726e1280c4a021afa81da264e521"
    }
   },
@@ -274,7 +274,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -317,11 +317,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/shroudhills/dist/shroudhills-canopy.html": "4ee2511db42dcb8d94952eeb45ca9f8d8361d24cd86ec56992aa94b070063495",
+    "biomes/shroudhills/dist/shroudhills-canopy.html": "c2360f07a6a5920b782f50bd4974b203c65fd1e3642df9668fee3beea4768cc5",
     "biomes/shroudhills/dist/shroudhills-canopy.tex.shroudhills.js": "bbbf7ef837e9c75958819fde431577720d740793563f75637d807c13c55ced27"
    },
    "outputs_raw": {
-    "biomes/shroudhills/dist/shroudhills-canopy.html": "4ee2511db42dcb8d94952eeb45ca9f8d8361d24cd86ec56992aa94b070063495",
+    "biomes/shroudhills/dist/shroudhills-canopy.html": "c2360f07a6a5920b782f50bd4974b203c65fd1e3642df9668fee3beea4768cc5",
     "biomes/shroudhills/dist/shroudhills-canopy.tex.shroudhills.js": "bbbf7ef837e9c75958819fde431577720d740793563f75637d807c13c55ced27"
    }
   },
@@ -436,7 +436,7 @@
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
@@ -479,11 +479,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/shroudhills/dist/shroudhills-cloaktor.html": "68ad83ecd3ce2d57177271469c95fd8bed9431f144221d4ee25484a79a8475aa",
+    "biomes/shroudhills/dist/shroudhills-cloaktor.html": "52fa74198481bd28045d0d8968356d050099e7a4c9655a07fed354f596f67b89",
     "biomes/shroudhills/dist/shroudhills-cloaktor.tex.shroudhills.js": "be5e602071dcdb74e6edca72e18858de0b4db0e20f97c55d2c18e32e47244dcd"
    },
    "outputs_raw": {
-    "biomes/shroudhills/dist/shroudhills-cloaktor.html": "68ad83ecd3ce2d57177271469c95fd8bed9431f144221d4ee25484a79a8475aa",
+    "biomes/shroudhills/dist/shroudhills-cloaktor.html": "52fa74198481bd28045d0d8968356d050099e7a4c9655a07fed354f596f67b89",
     "biomes/shroudhills/dist/shroudhills-cloaktor.tex.shroudhills.js": "be5e602071dcdb74e6edca72e18858de0b4db0e20f97c55d2c18e32e47244dcd"
    }
   }

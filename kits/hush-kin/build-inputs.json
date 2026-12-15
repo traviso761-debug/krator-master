@@ -23,7 +23,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
-    "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
+    "core/catalog/krator-furniture-kit.js": "223c7ad0d61700f8ffca28f82936c686867aad8bdb3c38c21ead3ce13a83a7b1",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -46,13 +46,13 @@
     "core/engine/93-anim.js": "a55c92af37244e4be8a691d465ae7bae010d2ff21be66a9bc91fa3dce78d73bb",
     "core/engine/99-host-take.js": "545a2bf1d19dea2343b961e7f60bd60e5a30674507a464edf4180237386bd37e",
     "core/engine/99-tail.html": "b11e55532b18362b049a8b3609e4e2c385ebb3e50282ee6af8ba83ce33b0fa2e",
-    "core/engine/engine.py": "1284053fec5900d39c7f33e4f01c5a56043cca0e9970b00538a19065d4c74aed",
+    "core/engine/engine.py": "025a93e33b93a772cd2ffa23222f42c29492cf032edd633272a8221730cba7e6",
     "core/furnish/50-core-furnish.js": "2c81c2c24d3f2c26a5d67cfcbe2ff1398a0884ab0032dd3596d589c2bd15756b",
     "core/furnish/52-core-furnish-draw.js": "e87c79babef49dedde3f5dc4fa0daae11aaae6a3976955d6c51cabd49ca92146",
     "core/furnish/53-core-furnish-host.js": "81927a949cd6d0e5b9da71bfb6b6f4c1d7e6add5e1606b08b0b8a199d5633aea",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
-    "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
+    "core/host/92-host-panel.js": "12a8dc29609235b057ea2cfc74a5caef8832c67e18a9eb1b682383af8746898e",
     "core/host/92k-host-keys.js": "d3eaefd605d5ac360f205e7628bba245fbcfcd518c8fc8d79d2743556143df06",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
@@ -83,7 +83,7 @@
     "kits/catalog/krator-master-furniture-jobs.js": "598ea1c1eeeeb4c30206d397021a579b281399ba4bea85fdaf0060d6a433674d",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
     "kits/hush-kin/PORT.md": "55810cd442e43a35026a5b82617ce0b5f77050a9db61c724f2f89cc64c1f557a",
-    "kits/hush-kin/build.py": "5abcfe3239cf2d4236afd8d19b5506a9fab02357181b82f2d9038e931b9d5f7b",
+    "kits/hush-kin/build.py": "6ae2dbe3b037b79452782f8a473feae1455cfd5697b3824fe1b803ccb169df76",
     "kits/hush-kin/materials.json": "d56ec4a6160c2c492b6a29b43efeb4e9e5aa72d3dc6f9616234df24052b3ba73",
     "kits/hush-kin/mip-variance.json": "b580adfbd52b3e3c03115688126825ee18541de1d37af716dcf62df7f90bc7e6",
     "kits/hush-kin/src/00-head.html": "facf64796bbd5d4fb93785ba186a322aa34381ad52ff575937fd208f2acc3e45",
@@ -327,13 +327,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/hush-kin/build-manifest.json": "197eadbb848785c05a66e38f61d1c2200278992f1a8e71cb6f151399f62e850e",
-    "kits/hush-kin/dist/hush-kin.html": "530f34d3908b2c9e2213f039b850b2b8f0b240e67e958d54f0e218cb09210574",
+    "kits/hush-kin/build-manifest.json": "43fc5a60f6e76656e22a7ff4ede2b36fae630c2caac8207e8e1d915db3feb5d3",
+    "kits/hush-kin/dist/hush-kin.html": "133658dcefabdd9a241ff4a9b436bc3673fa1abbb31f2715664d3d99e08ac7bb",
     "kits/hush-kin/dist/hush-kin.tex.hush-kin.js": "0219628d3a8b4f0fca7fa2bd0bd196cd50dd3cfcb2249933ee077b07d0e06874"
    },
    "outputs_raw": {
-    "kits/hush-kin/build-manifest.json": "197eadbb848785c05a66e38f61d1c2200278992f1a8e71cb6f151399f62e850e",
-    "kits/hush-kin/dist/hush-kin.html": "530f34d3908b2c9e2213f039b850b2b8f0b240e67e958d54f0e218cb09210574",
+    "kits/hush-kin/build-manifest.json": "43fc5a60f6e76656e22a7ff4ede2b36fae630c2caac8207e8e1d915db3feb5d3",
+    "kits/hush-kin/dist/hush-kin.html": "133658dcefabdd9a241ff4a9b436bc3673fa1abbb31f2715664d3d99e08ac7bb",
     "kits/hush-kin/dist/hush-kin.tex.hush-kin.js": "0219628d3a8b4f0fca7fa2bd0bd196cd50dd3cfcb2249933ee077b07d0e06874"
    }
   }

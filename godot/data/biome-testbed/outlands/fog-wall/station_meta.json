@@ -1,0 +1,60 @@
+{
+  "biome": "outlands",
+  "station": "fog-wall",
+  "source": "biomes/outlands/PLAN.md (Godot-native 9-colony Power-Voronoi mycelial mosaic, 32 colonial forms + 3 solitary decomposers, Fog Wall belt, Gem Hills emerald pits, Nursery Bench yardangs, Trickster's House & Mires)",
+  "synthetic": "ol_fog_wall",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "The Fog Wall (+3,220 to +3,960 m) \u2014 Veil-Cap Cloud Belt, Seam Comb-Masts, Pleat-Columns & Copper Pit",
+    "pos": [
+      28.0,
+      3227.9,
+      118.0
+    ],
+    "target": [
+      -16.0,
+      3521.5,
+      -68.0
+    ],
+    "agl": 7.2,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The Fog Wall (+3,220 to +3,960 m) \u2014 Veil-Cap Cloud Belt, Seam Comb-Masts, Pleat-Columns & Copper Pit",
+      "pos": [
+        28.0,
+        3227.9,
+        118.0
+      ],
+      "target": [
+        -16.0,
+        3521.5,
+        -68.0
+      ],
+      "agl": 7.2,
+      "wet": false
+    },
+    {
+      "name": "Under the Fog Belt \u2014 14 m Veil-Cap Drip Fringes, Dusk-Gold Lantern Stalks & Violet-Teal Fog Pelt",
+      "pos": [
+        -32.0,
+        3558.1,
+        -76.0
+      ],
+      "target": [
+        14.0,
+        3622.3,
+        -124.0
+      ],
+      "agl": 7.2,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

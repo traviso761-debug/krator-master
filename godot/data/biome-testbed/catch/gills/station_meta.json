@@ -1,0 +1,55 @@
+{
+  "biome": "catch",
+  "station": "gills",
+  "page": "biomes/catch/dist/catch-gills-candles.html",
+  "box": [
+    -360,
+    264,
+    360,
+    984
+  ],
+  "hero_view": {
+    "name": "station_hero",
+    "pos": [
+      38.2,
+      3797.7,
+      709
+    ],
+    "target": [
+      0,
+      3786.9,
+      680
+    ],
+    "agl": 8.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "station_hero",
+      "pos": [
+        38.2,
+        3797.7,
+        709
+      ],
+      "target": [
+        0,
+        3786.9,
+        680
+      ],
+      "agl": 8.5,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 1,
+    "instances": 3473,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 132,
+    "textures": 4,
+    "records": 1,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

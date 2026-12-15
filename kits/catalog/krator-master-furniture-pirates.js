@@ -70,8 +70,8 @@ FURN({
   culture: 'pirates', tier: 'common', type: 'table',
   setting: 'both', rooms: ['hall', 'tavern', 'living', 'study', 'war_room', 'pir_captain_cabin', 'pir_corsair_mess'],
   anchor: 'floor', clearance: { front: 0.6, back: 0.6, left: 0.4, right: 0.4 },
-  materials: ['timber', 'metal', 'bronze', 'gold', 'rope'],
-  w: 1.52, d: 0.88, h: 0.76, variants: 2, variantNames: ['hooked-sun-captain', 'iron-bound-prize'],
+  materials: ['timber', 'metal', 'bronze', 'gold', 'rope', 'glass', 'hyperMahogany'],
+  w: 1.52, d: 0.88, h: 0.96, variants: 2, variantNames: ['hooked-sun-captain', 'iron-bound-prize'],
   build: function (F) {
     /* Tumblehome battered sea-chest base resting on tarred deck skids */
     for (const sx of [-0.58, 0.58]) {
@@ -139,7 +139,7 @@ FURN({
   culture: 'pirates', tier: 'common', type: 'weapon', role: 'weapon_rack',
   setting: 'indoor', rooms: ['armoury', 'barracks', 'guard', 'hall', 'pir_captain_cabin', 'pir_corsair_mess'],
   anchor: 'wall', clearance: { front: 0.55 },
-  materials: ['timber', 'bronze', 'metal', 'rope'],
+  materials: ['timber', 'bronze', 'metal', 'rope', 'hyperMahogany'],
   w: 1.44, d: 0.54, h: 1.58, variants: 2, variantNames: ['twin-lantaka', 'boarding-cutlasses'],
   build: function (F) {
     /* Heavy ship-timber gun-rack base w/ shot-garland tray + notched uprights */
@@ -222,7 +222,7 @@ FURN({
   culture: 'pirates', tier: 'court', type: 'seating', role: 'throne',
   setting: 'indoor', rooms: ['audience', 'hall', 'war_room', 'pir_captain_cabin'],
   anchor: 'floor', clearance: { front: 0.75, back: 0.3, left: 0.35, right: 0.35 },
-  materials: ['timber', 'mahogany', 'bronze', 'gold', 'cloth', 'rope'],
+  materials: ['timber', 'hyperMahogany', 'bronze', 'gold', 'cloth', 'rope'],
   w: 1.24, d: 0.96, h: 1.98, variants: 2, variantNames: ['bloody-ruephus-prow', 'corsair-admiral'],
   build: function (F) {
     /* Twin catamaran outrigger-beam dais + salvaged carved mahogany war-prow rising behind seat */
@@ -334,7 +334,7 @@ FURN({
   culture: 'pirates', tier: 'court', type: 'storage', role: 'chest',
   setting: 'indoor', rooms: ['study', 'bedroom', 'hall', 'shop', 'pir_captain_cabin', 'pir_prize_vault'],
   anchor: 'wall', clearance: { front: 0.6 },
-  materials: ['mahogany', 'timber', 'bronze', 'gold', 'glass'],
+  materials: ['hyperMahogany', 'timber', 'bronze', 'gold', 'glass'],
   w: 1.18, d: 0.58, h: 1.66, variants: 2, variantNames: ['ajar-secret-compartment', 'brass-latched'],
   build: function (F) {
     for (const sx of [-0.50, 0.50]) {
@@ -367,7 +367,7 @@ FURN({
   culture: 'pirates', tier: 'court', type: 'table',
   setting: 'indoor', rooms: ['hall', 'tavern', 'war_room', 'living', 'pir_captain_cabin', 'pir_corsair_mess'],
   anchor: 'floor', clearance: { front: 0.55, back: 0.55, left: 0.55, right: 0.55 },
-  materials: ['timber', 'mahogany', 'bronze', 'glass', 'emissive'],
+  materials: ['timber', 'hyperMahogany', 'bronze', 'glass', 'emissive'],
   w: 1.38, d: 1.38, h: 0.96, variants: 2, variantNames: ['lantern-hub', 'glass-topped-helm'],
   build: function (F) {
     /* Capstan-drum central pedestal w/ four splayed anchor-fluke feet */
