@@ -52,7 +52,11 @@ What the shots show:
   direction too, and costs nothing beyond the bake. It sits closer to Quaternius's intent; the realistic read sits
   closer to Krator's fauna models.
 
-OPENWORLD
+- **In the open world** (Savannah Rim, 16:00, the testbed's own grass, flora, sky and fauna), the care pair reads as
+  animals and the as-is pair as faceted lavender-grey toys: under this sky the source colours go cold. At 15 to 25 m
+  the skin texture barely registers. What carries is the smooth silhouette, the tint and the AO, so LOD1 with a good
+  tint is what a herd needs. The station's own procedural raptor-like fauna stand in the background of both shots,
+  for scale against what is already there. (The `UI (H)` chip in the corner is the testbed's.)
 
 ## Method
 
@@ -106,6 +110,10 @@ python tools/harness.py lock --priority --lane rtx -- <Godot ...win64.exe> --pat
 python -I tools/dino_trial/compose.py <png dir> tools/dino_trial/shots
 ```
 
+`dino_world.gd` runs the biome testbed, which needs a current class cache: in a worktree whose `.godot` is older
+than the scripts, run `godot --headless --path godot --import` (on a lane) first, or the testbed fails to parse
+(`KWaterBake` not declared).
+
 The GLBs are in `godot/data/fauna/dino_trial/` (LFS): `<name>_asis.glb`, `<name>_care.glb`, `<name>_styl_albedo.jpg`
 and `<name>_meta.json`.
 
@@ -121,8 +129,8 @@ and `<name>_meta.json`.
 | Machine time, care pass (CPU Cycles) | 72 s (AO bake 50 s of it) | 77 s (AO 64 s) |
 | Setup time for a new creature | about 10 minutes: a config, the material check from `<name>_meta.json`'s `materials`, one look at the shots |
 
-This session's own time ran about four hours. Most of it was writing the pipeline once, plus about two and a half
-hours waiting for the RTX lane. A further creature is the 10 minutes above, 80 seconds of baking, and one turn on
+This session ran about five and a half hours. About one hour went into writing the pipeline and the shot scripts
+once, and nearly all the rest into waiting for the shared GPU lanes. A further creature is the 10 minutes above, 80 seconds of baking, and one turn on
 the lane.
 
 ## Recommendation
