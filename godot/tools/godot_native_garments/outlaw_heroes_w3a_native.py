@@ -181,7 +181,7 @@ def build_shadow_abbot(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     items.append(HERO(f"{px}_quiver", "the Shadow Abbot's Gilt-Mounted Black Lacquer Quiver (Violet Storm Fletching)", "back", ob.lock_back(case)))
     face = {"ancestry": {"asian": 0.58, "caucasian": 0.32, "african": 0.10}, "skin": ["#b48a63"], "hair": "hair_m_gp_undercut_crop",
             "hair_colors": ["#1b1715"], "eye_colors": ["#3a2a1e"], "beard": None,
-            "morph": {"age": 0.62, "muscle": 0.58, "weight": 0.18, "proportion": 0.62}}
+            "morph": {"age": 0.62, "muscle": 0.58, "weight": 0.18, "proportions": 0.62}}
     out = hero_outfit("BF-11", HEROES["boss_shadow_abbot_bf11"][2],
                       {"head": f"{px}_veil_wheel", "torso": f"{px}_lamellar_coat", "gloves": f"{px}_gauntlets", "legs": f"{px}_trousers",
                        "feet": f"{px}_boots", "back": f"{px}_quiver"},
@@ -243,7 +243,7 @@ def build_old_woman_crow(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
                       ob.lock_back(pk + [pouch, ob.bedroll(f"{px}_roll", oc, p_goat, r=0.050)])))
     face = {"ancestry": {"caucasian": 0.62, "african": 0.24, "asian": 0.14}, "skin": ["#8f6440"], "hair": "braid01",
             "hair_colors": ["#9a958c"], "eye_colors": ["#2a1d14"],
-            "morph": {"age": 0.94, "muscle": 0.20, "weight": 0.30, "proportion": 0.42}}
+            "morph": {"age": 0.94, "muscle": 0.20, "weight": 0.30, "proportions": 0.42}}
     out = hero_outfit("BF-12", HEROES["boss_old_woman_crow_bf12"][2],
                       {"head": f"{px}_crow_headcloth", "torso": f"{px}_tent_gown", "gloves": f"{px}_gloves", "legs": f"{px}_leggings",
                        "feet": f"{px}_slippers", "back": f"{px}_medicine_bundle"},
@@ -291,7 +291,7 @@ def build_laughs_at_walls(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]
     items.append(HERO(f"{px}_mantle", "Laughs-at-Walls' Black Goat-Hair Mantle", "back", ob.lock_back(ob.cape_over(f"{px}_mt", torso, p_goat))))
     face = {"ancestry": {"caucasian": 0.58, "african": 0.27, "asian": 0.15}, "skin": ["#9a6e48"], "hair": "hair_m_gp_warrior_mane_braids",
             "hair_colors": ["#1c1612"], "eye_colors": ["#2a1d14"], "beard": None,
-            "morph": {"age": 0.40, "muscle": 0.80, "weight": 0.28, "proportion": 0.60}}
+            "morph": {"age": 0.40, "muscle": 0.80, "weight": 0.28, "proportions": 0.60}}
     out = hero_outfit("BF-12", HEROES["boss_laughs_at_walls_bf12"][2],
                       {"head": f"{px}_war_crest", "torso": f"{px}_war_shirt", "gloves": f"{px}_gauntlets", "legs": f"{px}_leggings",
                        "feet": f"{px}_boots", "back": f"{px}_mantle"},
@@ -344,7 +344,7 @@ def build_brann(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     items.append(HERO(f"{px}_speaker_cloak", "Brann's Tarred Speaker's Cloak", "back", ob.lock_back(cloak)))
     face = {"ancestry": {"caucasian": 0.86, "asian": 0.10, "african": 0.04}, "skin": ["#d9b49a"], "hair": "elvs_grump_hair",
             "hair_colors": ["#6a5a48"], "eye_colors": ["#4b6070"], "beard": "beard_s4_05_wavy_wedge",
-            "morph": {"age": 0.66, "muscle": 0.62, "weight": 0.52, "proportion": 0.50}}
+            "morph": {"age": 0.66, "muscle": 0.62, "weight": 0.52, "proportions": 0.50}}
     out = hero_outfit("PF-08", HEROES["boss_brann_pf08"][2],
                       {"head": f"{px}_speaker_hat", "torso": f"{px}_turned_coat", "gloves": f"{px}_mitts", "legs": f"{px}_breeks",
                        "feet": f"{px}_wading_boots", "back": f"{px}_speaker_cloak"},

@@ -2,7 +2,7 @@
  "compiler_version": 2,
  "culture": "bandits",
  "module": "z_outlaw_w3a_heroes",
- "compile_seconds": 43.27,
+ "compile_seconds": 56.86,
  "male_count": 18,
  "female_count": 6,
  "prop_count": 0,
@@ -11792,7 +11792,7 @@
      "age": 0.62,
      "muscle": 0.58,
      "weight": 0.18,
-     "proportion": 0.62
+     "proportions": 0.62
     }
    }
   },
@@ -11835,7 +11835,7 @@
      "age": 0.94,
      "muscle": 0.2,
      "weight": 0.3,
-     "proportion": 0.42
+     "proportions": 0.42
     }
    }
   },
@@ -11880,7 +11880,7 @@
      "age": 0.4,
      "muscle": 0.8,
      "weight": 0.28,
-     "proportion": 0.6
+     "proportions": 0.6
     }
    }
   },
@@ -11924,7 +11924,7 @@
      "age": 0.66,
      "muscle": 0.62,
      "weight": 0.52,
-     "proportion": 0.5
+     "proportions": 0.5
     }
    }
   }

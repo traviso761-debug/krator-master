@@ -34366,6 +34366,26 @@
     [
      "boss_brann_pf08",
      0.0
+    ],
+    [
+     "boss_skein_cutter_bf04",
+     0.0
+    ],
+    [
+     "boss_black_annis_bf08",
+     0.0
+    ],
+    [
+     "boss_aurel_stele_bf16",
+     0.0
+    ],
+    [
+     "boss_kapitan_manua_pf02",
+     0.0
+    ],
+    [
+     "boss_torva_lut_hand_pf07",
+     0.0
     ]
    ],
    "tier_labels": {
@@ -34443,7 +34463,12 @@
     "boss_shadow_abbot_bf11": "the Shadow Abbot \u00b7 Master of the BF-11 Black Ninth",
     "boss_old_woman_crow_bf12": "Old Woman Crow \u00b7 Elder of the BF-12 Dust-Devils",
     "boss_laughs_at_walls_bf12": "Laughs-at-Walls \u00b7 War Leader of the BF-12 Dust-Devils",
-    "boss_brann_pf08": "Brann Twice-Turned, the Lake-Speaker \u00b7 PF-08 Bargewreckers"
+    "boss_brann_pf08": "Brann Twice-Turned, the Lake-Speaker \u00b7 PF-08 Bargewreckers",
+    "boss_skein_cutter_bf04": "Skein-Cutter \u00b7 Captain of the BF-04 Red-Chalk Reivers",
+    "boss_black_annis_bf08": "Black Annis Twa-Horn \u00b7 Bigun t'Wildcat of the BF-08 Fellbands",
+    "boss_aurel_stele_bf16": "Aurel Stele, Lord Verdigris \u00b7 the Struck Heir of the BF-16 Fourth Dynasty",
+    "boss_kapitan_manua_pf02": "Kapitan Manu\u02bba \u00b7 Pilot of PF-02 Tei Lete",
+    "boss_torva_lut_hand_pf07": "Torva Lut-Hand, the Oar-King \u00b7 PF-07 Lake Reavers"
    },
    "outfits": {
     "male": {
@@ -35646,7 +35671,7 @@
        "age": 0.62,
        "muscle": 0.58,
        "weight": 0.18,
-       "proportion": 0.62
+       "proportions": 0.62
       }
      },
      "boss_laughs_at_walls_bf12": {
@@ -35685,7 +35710,7 @@
        "age": 0.4,
        "muscle": 0.8,
        "weight": 0.28,
-       "proportion": 0.6
+       "proportions": 0.6
       }
      },
      "boss_brann_pf08": {
@@ -35723,7 +35748,125 @@
        "age": 0.66,
        "muscle": 0.62,
        "weight": 0.52,
-       "proportion": 0.5
+       "proportions": 0.5
+      }
+     },
+     "boss_skein_cutter_bf04": {
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc",
+      "region": "bf04_red_chalk_reivers",
+      "label": "Skein-Cutter \u00b7 Captain of the BF-04 Red-Chalk Reivers",
+      "hold": {
+       "R": "bdt_rv_skein_cutter_sickle_hero",
+       "L": "clan_turned_bronze_disc"
+      },
+      "head": "bdt_m_hero_skein_captain_helm",
+      "torso": "bdt_m_hero_skein_captain_harness",
+      "gloves": "bdt_m_hero_skein_chalked_gauntlets",
+      "legs": "bdt_m_hero_skein_trews",
+      "feet": "bdt_m_hero_skein_boots",
+      "back": "bdt_m_hero_skein_pennant_staff",
+      "ancestry": {
+       "caucasian": 0.9,
+       "asian": 0.07,
+       "african": 0.03
+      },
+      "skin": [
+       "#d2a787"
+      ],
+      "hair": "hair_s3_01_short_wavy_crop",
+      "hair_colors": [
+       "#7a4a2a"
+      ],
+      "eye_colors": [
+       "#5a6a52"
+      ],
+      "beard": "rehmanpolanski_beard_viking",
+      "morph": {
+       "age": 0.48,
+       "muscle": 0.7,
+       "weight": 0.32,
+       "proportions": 0.55
+      }
+     },
+     "boss_aurel_stele_bf16": {
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc",
+      "region": "bf16_fourth_dynasty",
+      "label": "Aurel Stele, Lord Verdigris \u00b7 the Struck Heir of the BF-16 Fourth Dynasty",
+      "hold": {
+       "R": "bdt_fdy_struck_seal_sword",
+       "L": "bdt_fdy_forged_pass"
+      },
+      "head": "bdt_m_hero_aurel_struck_crown",
+      "torso": "bdt_m_hero_aurel_verdigris_regalia",
+      "gloves": "bdt_m_hero_aurel_court_gloves",
+      "legs": "bdt_m_hero_aurel_trousers",
+      "feet": "bdt_m_hero_aurel_boots",
+      "back": "bdt_m_hero_aurel_state_cape",
+      "ancestry": {
+       "caucasian": 0.7,
+       "asian": 0.22,
+       "african": 0.08
+      },
+      "skin": [
+       "#c48f5a"
+      ],
+      "skin_metallic": 0.78,
+      "hair": "hair_s4_01_feathered_caesar_crop",
+      "hair_colors": [
+       "#4b6f5f"
+      ],
+      "eye_colors": [
+       "#2f5c4c"
+      ],
+      "beard": null,
+      "morph": {
+       "age": 0.52,
+       "muscle": 0.48,
+       "weight": 0.22,
+       "proportions": 0.66
+      }
+     },
+     "boss_kapitan_manua_pf02": {
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc",
+      "region": "pf02_tei_lete",
+      "label": "Kapitan Manu\u02bba \u00b7 Pilot of PF-02 Tei Lete",
+      "hold": {
+       "R": "bdt_kr_kris",
+       "L": "bdt_kr_white_moon_shell"
+      },
+      "head": "bdt_m_hero_manua_pilot_hat",
+      "torso": "bdt_m_hero_manua_pilot_cuirass",
+      "gloves": "bdt_m_hero_manua_sail_wraps",
+      "legs": "bdt_m_hero_manua_tapa_wrap",
+      "feet": "bdt_m_hero_manua_sandals",
+      "back": "bdt_m_hero_manua_stick_chart",
+      "ancestry": {
+       "asian": 0.46,
+       "african": 0.4,
+       "caucasian": 0.14
+      },
+      "skin": [
+       "#8a5c3c"
+      ],
+      "hair": "hair_s5_02_compact_martial_bun",
+      "hair_colors": [
+       "#16110e"
+      ],
+      "eye_colors": [
+       "#24180f"
+      ],
+      "beard": "Goatee",
+      "morph": {
+       "age": 0.5,
+       "muscle": 0.62,
+       "weight": 0.3,
+       "proportions": 0.55
       }
      }
     },
@@ -36901,7 +37044,82 @@
        "age": 0.94,
        "muscle": 0.2,
        "weight": 0.3,
-       "proportion": 0.42
+       "proportions": 0.42
+      }
+     },
+     "boss_black_annis_bf08": {
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc",
+      "region": "bf08_fellbands",
+      "label": "Black Annis Twa-Horn \u00b7 Bigun t'Wildcat of the BF-08 Fellbands",
+      "hold": {
+       "R": "bdt_fg_lochaber_axe_hero",
+       "L": "fg_wildcat_boast_aurochs_horn"
+      },
+      "head": "bdt_f_hero_annis_twa_horn_helm",
+      "torso": "bdt_f_hero_annis_bigun_plates",
+      "gloves": "bdt_f_hero_annis_gauntlets",
+      "legs": "bdt_f_hero_annis_trews",
+      "feet": "bdt_f_hero_annis_brogues",
+      "back": "bdt_f_hero_annis_muskox_mantle",
+      "ancestry": {
+       "caucasian": 0.84,
+       "asian": 0.1,
+       "african": 0.06
+      },
+      "skin": [
+       "#c99d7c"
+      ],
+      "hair": "hair_f1_02_single_back_braid",
+      "hair_colors": [
+       "#2e221a"
+      ],
+      "eye_colors": [
+       "#3a4a3a"
+      ],
+      "morph": {
+       "age": 0.44,
+       "muscle": 0.78,
+       "weight": 0.34,
+       "proportions": 0.4
+      }
+     },
+     "boss_torva_lut_hand_pf07": {
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc",
+      "region": "pf07_lake_reavers",
+      "label": "Torva Lut-Hand, the Oar-King \u00b7 PF-07 Lake Reavers",
+      "hold": {
+       "R": "bdt_lr_bronze_oar"
+      },
+      "head": "bdt_f_hero_torva_oar_king_helm",
+      "torso": "bdt_f_hero_torva_oar_king_scale",
+      "gloves": "bdt_f_hero_torva_gauntlets",
+      "legs": "bdt_f_hero_torva_trews",
+      "feet": "bdt_f_hero_torva_lake_boots",
+      "back": "bdt_f_hero_torva_lye_cloak",
+      "ancestry": {
+       "caucasian": 0.92,
+       "asian": 0.06,
+       "african": 0.02
+      },
+      "skin": [
+       "#e0bfa4"
+      ],
+      "hair": "hair_f1_03_twin_shoulder_braids",
+      "hair_colors": [
+       "#c8b48a"
+      ],
+      "eye_colors": [
+       "#5a7484"
+      ],
+      "morph": {
+       "age": 0.3,
+       "muscle": 0.7,
+       "weight": 0.26,
+       "proportions": 0.5
       }
      }
     }

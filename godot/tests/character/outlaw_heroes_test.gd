@@ -77,6 +77,9 @@ func _apply(c: Dictionary) -> void:
 		rec["hair_color"] = o["hair_colors"][0]
 	if o.get("ancestry") is Dictionary:
 		rec["ancestry"] = (o["ancestry"] as Dictionary).duplicate()
+	if o.has("skin_metallic"):
+		rec["skin_metallic"] = float(o["skin_metallic"])
+		ok(KCharFigure._is_true_heir(rec), "%s reads as a True Heir (metallic skin)" % c["tid"])
 	var m: Dictionary = {}
 	for k in ["age", "muscle", "weight", "height", "proportions", "cupsize", "firmness"]:
 		m[k] = 0.0
