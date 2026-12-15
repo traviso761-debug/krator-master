@@ -8,6 +8,15 @@
 > wind them down: do not delete or stop building them unasked. Existing `src/` generators stay a source to port
 > from or bake out of. `GODOT-PLAN.md` carries the same ruling.
 
+> **EVERY GODOT RUN TAKES A LANE (owner, 2026-12-15): at most two Godot jobs on the machine at once.**
+> Headless tests, bakes, imports and probes use either lane:
+> `python tools/harness.py lock --lane auto --stall 60 -- godot --headless ...`. Screenshots and perf runs go to the
+> front of the RTX queue: `python tools/harness.py lock --priority --lane rtx -- godot ...` (`--priority` lives in the
+> scratchpad copy below until it is merged; a windowed non-RTX shot can take `--lane arc` with `--gpu-index 1`). Waiters queue first come, first served; `python tools/harness.py lanes`
+> shows who holds what. Never start Godot outside a lane, and don't wait on a free-memory rule instead: the lane is the
+> gate. If your worktree's `tools/harness.py` has no `lock`, write `origin/main`'s `tools/harness.py` and `tools/cloud_lane.py` into
+> one scratchpad folder and run that copy.
+
 Krator is a set of procedural Three.js worlds (settlements, building kits,
 biomes). Each one is built from numbered `src/` fragments by its own `build.py`
 into a single self-contained HTML file.
