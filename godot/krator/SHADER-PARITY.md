@@ -25,7 +25,8 @@ without `vocab`), no alpha-to-coverage. So leaf options that exist on other biom
 
 | # | HTML effect | HTML source | Open world now | Drawn without it | Plan |
 |---|---|---|---|---|---|
-| 7 | **Cloth flutter** on awnings, banners and tents in towns | core/engine `flut` (`core/engine/27-mat.js:50`), `atmos-flag` (`core/atmos/89-atmos-1-street.js:25`), Girder's `applyClothSway` | **None.** `lib/cloth-sway` and `lib/flag` exist, nothing selects them (no export record names them) | Town cloth hangs rigid in any wind | Select by the multikit piece's part name or material family, then the include in a `library_body` variant |
+
+None open (2026-12-15): gaps 1 and 3-6 and 8 are in "Ported" below, each on its own branch (`claude/shader-parity-<n>-<name>`); gap 7, cloth flutter, is knowingly deferred (the last table), and gap 2 was dropped by the audit itself.
 
 ## Ported (a Godot twin is drawn in the open world)
 
@@ -69,6 +70,7 @@ without `vocab`), no alpha-to-coverage. So leaf options that exist on other biom
 | Ancients hooks (soffit, hillUpLit, launch bounce, salvage flicker), KCLIFF | No Ancients kit piece is drawn by `xanadu_open` today |
 | Water extensions: pan, ice rim, blood fall, weed, confluence, mirror, flood, tides | No Xanadu water of those kinds; the dam's falls are `water_fall` |
 | `wetHook` (quays and hulls by the water level) | Opt-in on the page; revisit with the harbours |
+| Cloth flutter on awnings, banners and tents (was gap 7: core/engine `flut`, `atmos-flag`, Girder's `applyClothSway`) | **Deferred (2026-12-15).** `lib/cloth-sway` swings an instanced unit cloth box from its local y = 1 edge; the open world's town cloth comes baked into the kits' merged meshes (`multikit_city.gd`), with no hang edge or per-piece frame, so a sway would pull awnings off their poles. It needs the kit export to mark cloth pieces with their hang edge (a vertex attribute or a part split), then a `library_body` variant that reads it |
 
 ## How each port is checked
 
