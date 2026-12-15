@@ -848,9 +848,9 @@ static func _tri_hash(tv: Array) -> Dictionary:
 			for y in range(lo.y, hi.y + 1):
 				for z in range(lo.z, hi.z + 1):
 					var key := Vector3i(x, y, z)
-					if not h.has(key):
-						h[key] = PackedInt32Array()
-					(h[key] as PackedInt32Array).append(k)
+					var cell: PackedInt32Array = h.get(key, PackedInt32Array())
+					cell.append(k)
+					h[key] = cell
 	return h
 
 

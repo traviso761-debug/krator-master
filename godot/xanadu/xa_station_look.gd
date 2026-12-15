@@ -1383,10 +1383,9 @@ static func _soften_array_mesh(src: ArrayMesh, cos_thr: float) -> ArrayMesh:
 	for i: int in nv:
 		var p := V[i]
 		var k := Vector3i(roundi(p.x * 200.0), roundi(p.y * 200.0), roundi(p.z * 200.0))
-		if not buckets.has(k):
-			buckets[k] = PackedInt32Array([i])
-		else:
-			(buckets[k] as PackedInt32Array).append(i)
+		var grp0: PackedInt32Array = buckets.get(k, PackedInt32Array())
+		grp0.append(i)
+		buckets[k] = grp0
 	var N_out := N.duplicate()
 	for k_v: Variant in buckets.keys():
 		var grp: PackedInt32Array = buckets[k_v]
@@ -1408,6 +1407,16 @@ static func _soften_array_mesh(src: ArrayMesh, cos_thr: float) -> ArrayMesh:
 	var out := ArrayMesh.new()
 	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, new_arr)
 	return out
+
+
+## a packed array is a value: read the cell, append, store it back
+static func _adj_link(adj: Array, a: int, b: int) -> void:
+	var na: PackedInt32Array = adj[a]
+	na.append(b)
+	adj[a] = na
+	var nb: PackedInt32Array = adj[b]
+	nb.append(a)
+	adj[b] = nb
 
 
 static func _smooth_trumpet_bucket_mesh(src: ArrayMesh) -> ArrayMesh:
@@ -1453,11 +1462,11 @@ static func _smooth_trumpet_bucket_mesh(src: ArrayMesh) -> ArrayMesh:
 		var b := pid[IDX[t * 3 + 1]] if not IDX.is_empty() else pid[t * 3 + 1]
 		var c := pid[IDX[t * 3 + 2]] if not IDX.is_empty() else pid[t * 3 + 2]
 		if p_green[a] == 1 and p_green[b] == 1 and a != b:
-			(adj[a] as PackedInt32Array).append(b); (adj[b] as PackedInt32Array).append(a)
+			_adj_link(adj, a, b)
 		if p_green[b] == 1 and p_green[c] == 1 and b != c:
-			(adj[b] as PackedInt32Array).append(c); (adj[c] as PackedInt32Array).append(b)
+			_adj_link(adj, b, c)
 		if p_green[c] == 1 and p_green[a] == 1 and c != a:
-			(adj[c] as PackedInt32Array).append(a); (adj[a] as PackedInt32Array).append(c)
+			_adj_link(adj, c, a)
 	for _pass_i: int in 2:
 		var nxt := p_col.duplicate()
 		for id3: int in np:
