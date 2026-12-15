@@ -16,6 +16,7 @@ import {plant} from './plant.js';
 import {extras} from './extras.js';
 import {extras2} from './extras2.js';
 import {props} from './props.js';
+import {nukes} from './nukes.js';
 import {TOWN} from './ideas-town.js';
 import {WORKS} from './ideas-works.js';
 import {SNOWLINE} from './rock.js';
@@ -35,10 +36,14 @@ export function model(api){
   const clip=[],MATS=[];const reg=m=>{m.clippingPlanes=clip;m.clipIntersection=true;MATS.push(m);return m;};
   const PZ=new THREE.Plane(new THREE.Vector3(0,0,-1),ZC),PXE=new THREE.Plane(new THREE.Vector3(-1,0,0),XC),PXW=new THREE.Plane(new THREE.Vector3(1,0,0),-XC);
   // ---- what the weather and the clock drive, shared by every shader ----
-  const U={time:{value:0},snow:{value:0},snowFall:{value:0},rain:{value:0},wet:{value:0},wind:{value:0.2},fog:{value:0},autumn:{value:0},bare:{value:0},lit:{value:0.05},load:{value:0.4},shop:{value:0}};
-  const weather=(m,{snow=0,wet=0})=>{m.onBeforeCompile=s=>{s.uniforms.uSnowC=U.snow;s.uniforms.uWet=U.wet;
-      s.vertexShader='varying vec3 vWN;\n'+s.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n{vec3 wn=objectNormal;\n#ifdef USE_INSTANCING\nwn=mat3(instanceMatrix)*wn;\n#endif\nvWN=normalize(mat3(modelMatrix)*wn);}');
-      s.fragmentShader='varying vec3 vWN;uniform float uSnowC,uWet;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  const U={time:{value:0},snow:{value:0},snowFall:{value:0},rain:{value:0},wet:{value:0},wind:{value:0.2},fog:{value:0},autumn:{value:0},bare:{value:0},lit:{value:0.05},load:{value:0.4},shop:{value:0},lampT:{value:null},lampOn:{value:0}};
+  // the weather on a material: snow on what faces up, the wet darkening it; and at night the street lamps' light (town.js
+  // draws where it falls into U.lampT, a map over the town), on walls, trees, cars and ground near a lamp
+  const weather=(m,{snow=0,wet=0})=>{m.onBeforeCompile=s=>{s.uniforms.uSnowC=U.snow;s.uniforms.uWet=U.wet;s.uniforms.uLampT=U.lampT;s.uniforms.uLampOn=U.lampOn;
+      s.vertexShader='varying vec3 vWN;varying vec3 vLWP;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 lw=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nlw=instanceMatrix*lw;\n#endif\nvLWP=(modelMatrix*lw).xyz;}').replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n{vec3 wn=objectNormal;\n#ifdef USE_INSTANCING\nwn=mat3(instanceMatrix)*wn;\n#endif\nvWN=normalize(mat3(modelMatrix)*wn);}');
+      s.fragmentShader='varying vec3 vWN;varying vec3 vLWP;uniform float uSnowC,uWet,uLampOn;uniform sampler2D uLampT;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+        if(uLampOn>0.01){vec2 luv=vec2((vLWP.x+1300.0)/2600.0,(vLWP.z+900.0)/1800.0);float lg=step(0.0,luv.x)*step(luv.x,1.0)*step(0.0,luv.y)*step(luv.y,1.0)*smoothstep(-8.0,-3.0,vLWP.y)*(1.0-smoothstep(16.0,30.0,vLWP.y));
+          totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.0,0.74,0.46)*texture2D(uLampT,luv).r*uLampOn*1.7*lg;}
         float upw=smoothstep(0.45,0.8,normalize(vWN).y);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.93,0.95,0.98),uSnowC*${snow.toFixed(2)}*upw);
         diffuseColor.rgb*=1.0-0.28*${wet.toFixed(2)}*uWet*(1.0-uSnowC);`);};
     m.customProgramCacheKey=()=>'paradise-w-'+snow+'-'+wet;return m;};
@@ -47,6 +52,7 @@ export function model(api){
   const RK=rock(P),SK=sky(P),TW=town(P);P.TW=TW;const PL=plant(P),PP=PL.portalPools(TW.poolTex),EX=extras(P,TW),EX2=extras2(P,TW),PR=props(P,TW,[...TOWN,...WORKS]);PL.hangarPools(TW.poolTex);
 
   // ---- light: the screen's sun, the sky's light all round, the moon; the page's own lights kept low ----
+  const NK=nukes(P,{scene,camera,forest:()=>EX.forestMesh&&{mesh:EX.forestMesh,T:EX.forestT}});
   const sun=new THREE.DirectionalLight(0xfff2e0,1.2);scene.add(sun);scene.add(sun.target);
   const hemi=new THREE.HemisphereLight(0x9ab8e0,0x5a5040,0.5);scene.add(hemi);
   const moon=new THREE.DirectionalLight(0x8aa0c8,0.08);scene.add(moon);
@@ -151,7 +157,7 @@ export function model(api){
     // the town's light: the sun the screen draws (the brightest tiles), the sky all round, the moon
     const cov=Math.max(W.cloud*0.7,W.strat);sun.position.copy(sd).multiplyScalar(3000).add(new THREE.Vector3(TC.x,0,TC.z));sun.target.position.set(TC.x,0,TC.z);
     sun.intensity=Math.max(0,dayF*(1-0.8*cov)*1.15)+fl*1.6;sun.color.setRGB(1,0.78+0.2*ss(0.05,0.35,sd.y),0.6+0.35*ss(0.05,0.35,sd.y));
-    col.setRGB(0.012,0.018,0.04).lerp(col2.setRGB(0.42,0.58,0.82),dayF);col.lerp(col2.setRGB(0.55,0.58,0.62),W.strat*0.6);
+    col.setRGB(0.09,0.11,0.19).lerp(col2.setRGB(0.42,0.58,0.82),dayF);col.lerp(col2.setRGB(0.55,0.58,0.62),W.strat*0.6);
     hemi.color.copy(col);hemi.groundColor.setRGB(0.25,0.22,0.18).multiplyScalar(0.2+0.8*dayF);hemi.intensity=0.22+0.6*dayF*(1-0.3*W.dark)+fl*0.8;
     moon.position.copy(md).multiplyScalar(3000);moon.intensity=md.y>0?0.16*mlit*(1-dayF)*(1-0.8*cov):0;
     const night=1-ss(0.05,0.4,dayF);U.lit.value=0.04+night*(0.25+0.35*ss(17,20,hour<5?hour+24:hour)*(1-ss(23.5,26,hour<5?hour+24:hour)));
@@ -161,6 +167,7 @@ export function model(api){
     // the fog: thick inside when the program calls for it, a little haze outside
     const cp=camera.position,inside=rho(cp.x,cp.z)<1&&cp.y<screenY(Math.min(1,rho(cp.x,cp.z)))&&cp.y>-1;
     scene.fog.density=inside?0.00008+0.0032*W.fog+0.0006*W.rain+0.0004*W.snow:0.000025;scene.fog.color.copy(col).lerp(col2.setRGB(0.6,0.62,0.64),0.5*W.fog).multiplyScalar(inside?1:0.7);
+    NK.tick(dt,{sd,day:dayF,night,sun,hemi,fog:scene.fog,inside,screen:PL.screenMat});
     scene.background=scene.fog.color;
     SK.follow(cp);SK.tickG(t);SK.S.uCam.value.copy(cp);
     const st={hour,night,day:dayF,season,rain:W.rain,snow:W.snow,wind:W.wind,cloud:W.cloud,dow:day%7,speed:SPEEDS[speedI],air:0.4+0.4*W.wind+0.2*dayF,reservoir:Math.max(0,Math.min(1,0.78-0.18*U.wet.value-0.1*W.rain))};
@@ -173,7 +180,7 @@ export function model(api){
       SK.S.uBow.value=ss(0.12,0.35,U.wet.value)*(1-ss(0.03,0.15,W.rain))*ss(0.02,0.1,sd.y)*(1-ss(0.45,0.65,sd.y))*(1-W.strat)*(1-0.6*W.cloud);
       SK.S.uTest.value=ss(3,3.03,hour)*(1-ss(3.17,3.2,hour));}
     PL.tick(t,dt,st);
-    if(t-wallT>0.5){wallT=t;drawWall();}});
+    if(t-wallT>0.5){wallT=t;drawWall();syncBar();}});
 
   // ---- the views ----
   const v=(az,el,d,tx,ty,tz,x={})=>Object.assign({az,el,d,tx,ty,tz},x);const H=k=>{const h=HALLS.find(q=>q[0]==='servers'&&k==='servers')||HALLS.find(q=>q[0]===k);return {x:(h[1]+h[2])/2,y:h[3]};};
@@ -211,6 +218,25 @@ export function model(api){
     'The reservoir':v(1.5,0.12,720,H('reservoir').x,H('reservoir').y+30,ZC-30,{mode:'east'}),
     'The wells':v(1.5,0.03,520,2580,-210,ZC,{mode:'east'}),
     'The farms':v(1.2,0.18,110,-620,H('farm').y+5,ZC-30,{mode:'half'}),
+    'The deep levels':v(1.5,0.06,1150,-190,H('quantum').y+30,ZC-30,{mode:'half'}),
+    'The quantum computer':v(1.3,0.06,72,-40,H('quantum').y+9,ZC-30,{mode:'half'}),
+    'Inside the cage: an open refrigerator':v(1.05,0.12,22,-35,H('quantum').y+8,ZC-34,{mode:'half'}),
+    'The helium plant':v(1.15,0.06,80,-540,H('cryo').y+8,ZC-30,{mode:'half'}),
+    'The chilled-water plant':v(1.3,0.06,75,470,H('cooling').y+5,ZC-30,{mode:'half'}),
+    'The archive':v(1.15,0.08,55,-1090,H('archive').y+4,ZC-30,{mode:'half'}),
+    'Everything under the town':v(1.52,0.02,2300,-100,-120,ZC-30,{mode:'half'}),
+    'The oxygen and nitrogen halls':v(1.3,0.1,190,2075,H('oxygen').y+14,ZC-30,{mode:'half'}),
+    'The blending room: the town\'s air':v(1.35,0.12,40,2244,H('nitrogen').y+3,ZC-24,{mode:'half'}),
+    'The undercroft: the columns under the town':v(1.25,0.06,150,700,H('undercroft').y+20,ZC-30,{mode:'half'}),
+    'Recycling and the digesters':v(1.2,0.1,130,-2010,H('recycle').y+8,ZC-30,{mode:'half'}),
+    'The refuge':v(1.25,0.1,110,2260,H('refuge').y+6,ZC-30,{mode:'half'}),
+    'The subway: a station':v(1.35,0.05,45,-290,-174,ZC-6,{mode:'half'}),
+    'The utility gallery':v(1.4,0.05,40,-800,-97,ZC-4,{mode:'half'}),
+    'The mine level':v(1.5,0.04,1400,-200,-235,ZC-30,{mode:'half'}),
+    'The mill':v(1.2,0.08,120,-680,H('mill').y+8,ZC-30,{mode:'half'}),
+    'The works: an industrial floor':v(1.2,0.08,130,-230,H('works').y+10,ZC-30,{mode:'half'}),
+    'A stope':v(1.3,0.08,90,1975,H('stope1').y+14,ZC-30,{mode:'half'}),
+    'A haulage drift':v(1.4,0.06,40,800,-230,ZC-2,{mode:'half'}),
     'The farm racks, up close':v(1.0,0.12,26,-700,H('farm').y+4,ZC-14,{mode:'half'}),
     'Grain under the lamps':v(1.3,0.35,90,-492,H('farm').y+3,ZC-34,{mode:'half'}),
     'The water works':v(1.15,0.42,120,1500,H('water').y+3,ZC-34,{mode:'half'}),
@@ -226,6 +252,18 @@ export function model(api){
     'The hangar at night':v(Math.PI-0.3,0.25,280,XP-60,206,ZC-25,{mode:'closed',hour:22}),
     'The lift shaft':v(1.5,0.0,1250,2346,330,ZC,{mode:'east'}),
     'The falls':v(2.73,0.22,95,TW.fallsAt.x,TW.fallsAt.y-9,TW.fallsAt.z,{mode:'closed',hour:11,weather:'clear'}),
+    'The farms outside the ring road':v(-0.9,0.42,320,-680,0,520,{mode:'closed',hour:10.5,season:'summer',weather:'clear'}),
+    'Aspen Park and its pond':v(1.3,0.6,170,-440,0,-335,{mode:'closed',hour:16,season:'summer',weather:'clear'}),
+    'The suburbs: crescents and cul-de-sacs':v(-1.2,0.5,300,560,0,-420,{mode:'closed',hour:9,weather:'clear'}),
+    'East Park':v(1.57,1.25,170,280,0,-225,{mode:'closed',hour:12.5,weather:'clear'}),
+    'The strike':v(-1.15,0.2,21000,0,900,ZC,{mode:'half',hour:11,weather:'clear',nuke:0}),
+    'The mushroom clouds':v(-1.15,0.16,21000,0,1800,ZC,{mode:'half',hour:11,weather:'clear',nuke:95}),
+    'A burst over the airfield':v(-0.6,0.16,7500,-6900,1100,140,{mode:'half',hour:11,weather:'clear',nuke:9}),
+    'The shock fronts':v(-1.15,0.3,21000,0,600,ZC,{mode:'half',hour:11,weather:'clear',nuke:22}),
+    'The forest laid flat':v(Math.PI+0.5,0.2,2600,-3600,400,-1200,{mode:'half',hour:15,weather:'clear',nuke:240}),
+    'After the strike: the valleys burning':v(-1.15,0.3,22000,0,600,ZC,{mode:'half',hour:22.5,weather:'clear',nuke:900}),
+    'The fire climbs the mountain':v(-0.7,0.22,9000,-2000,900,ZC,{mode:'closed',hour:21.5,weather:'clear',nuke:420}),
+    'An hour after: ash on the mountain':v(-1.0,0.25,12000,0,700,ZC,{mode:'closed',hour:14,weather:'clear',nuke:3600}),
     'Rush hour on Main Street':v(0.5,0.1,150,TC.x-60,4,TC.z,{mode:'closed',hour:8.1,weather:'clear'}),
     'A snow day':v(0.9,0.18,240,-420,4,-180,{mode:'closed',hour:10,season:'winter',weather:'snow'}),
     'Autumn aspens':v(2.4,0.12,300,-700,20,350,{mode:'closed',hour:15.5,season:'autumn',weather:'clear'}),
@@ -245,17 +283,17 @@ export function model(api){
     'Winter nights: lights on the houses':v(2.2,0.2,90,-540,4,-280,{mode:'closed',hour:21,season:'winter',weather:'clear'}),
   };
   C.views=VIEWS;
-  const apply=x=>{if(x.mode)setMode(x.mode);if(x.day!=null){day=x.day;riseSet=null;}if(x.sortie!=null&&PL.sortie)PL.sortie(x.sortie);if(x.wet!=null)U.wet.value=x.wet;if(x.season)setSeason(x.season);if(x.weather)setWeather(x.weather);if(x.hour!=null)hour=x.hour;if(x.hour!=null||x.weather||x.season)snap();};
+  const apply=x=>{setTimeout(()=>syncBar(),0);if(x.mode)setMode(x.mode);if(x.nuke!=null)NK.launch(x.nuke);if(x.day!=null){day=x.day;riseSet=null;}if(x.sortie!=null&&PL.sortie)PL.sortie(x.sortie);if(x.wet!=null)U.wet.value=x.wet;if(x.season)setSeason(x.season);if(x.weather)setWeather(x.weather);if(x.hour!=null)hour=x.hour;if(x.hour!=null||x.weather||x.season)snap();};
   setMode(H0.get('mode')||'half');
   {const vn=(H0.get('view')||'').toLowerCase();for(const [n,x] of Object.entries(VIEWS))if(n.toLowerCase()===vn)apply(x);
-    if(H0.has('hour'))hour=+H0.get('hour');if(H0.has('mode'))setMode(H0.get('mode'));snap();}
+    if(H0.has('hour'))hour=+H0.get('hour');if(H0.has('mode'))setMode(H0.get('mode'));if(H0.has('nuke'))NK.launch(+H0.get('nuke')||0);snap();}
   addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;if(e.key==='t'||e.key==='T')speedI=(speedI+1)%SPEEDS.length;
     const k={'1':()=>setMode('half'),'2':()=>setMode('east'),'3':()=>setMode('west'),'4':()=>setMode('closed'),'5':()=>{hour=6;},'6':()=>{hour=12.9;},'7':()=>{hour=19.5;},'8':()=>{hour=23;},
       'v':()=>{const [,x]=TOUR[tourI%TOUR.length];apply(x);api.view(x);tourI++;},'V':()=>{tourI=(tourI+TOUR.length-2)%TOUR.length;const [,x]=TOUR[tourI%TOUR.length];apply(x);api.view(x);tourI++;},
       'p':()=>{PR.root.visible=!PR.root.visible;},'P':()=>{PR.root.visible=!PR.root.visible;},
       'm':()=>{moon0=(moon0+0.125)%1;},'M':()=>{moon0=(moon0+0.125)%1;}}[e.key];if(k)k();});
   // the tour: every view in turn, fifteen seconds each
-  let tour=false,tourT=0,tourI=0;const TOUR=Object.entries(VIEWS);
+  let tour=false,tourT=0,tourI=0;const TOUR=Object.entries(VIEWS).filter(([,x])=>x.nuke==null);        // the strike is not part of the tour
   animHooks.push(()=>{if(!tour)return;tourT-=1/60;if(tourT<=0){const [,x]=TOUR[tourI%TOUR.length];apply(x);api.view(x);tourI++;tourT=15;}});
 
   api.ctx.details=Object.assign(api.ctx.details||{},TW.counts,{halls:HALLS.length,forest:EX.forest});
@@ -268,17 +306,29 @@ export function model(api){
   const temp=()=>Math.round({summer:24,autumn:12,winter:-3,spring:11}[season]+6*Math.sin((hour-9)/24*6.283)*(1-0.6*W.cloud)-3*W.rain-2*W.snow);
   const tomorrow=()=>dayType(day+1,season).replace('fogmorning','morning fog');
   // the HUD runs to two lines (the time and the sky; the people and the weather): the bar keeps its line break
-  setTimeout(()=>{const hb=document.getElementById('timebar');if(hb){hb.style.whiteSpace='pre';hb.style.textAlign='right';}},0);
+  setTimeout(()=>syncBar(),0);setTimeout(()=>{const hb=document.getElementById('timebar');if(hb){hb.style.whiteSpace='pre';hb.style.textAlign='right';}},0);
   const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],hum=()=>Math.round(38+30*W.cloud+25*W.rain+15*W.fog-8*dayF),co2=()=>Math.round(410+60*(1-dayF)+30*W.strat);
   const wnd=()=>Math.round(W.wind*40)+' km/h '+['N','NE','E','SE','S','SW','W','NW'][Math.floor(((day*0.37+W.wind)%1)*8)];
   const hh=()=>{const h=Math.floor(hour),m=Math.floor((hour-h)*60);return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+(SPEEDS[speedI]!==1?(SPEEDS[speedI]?' ×'+SPEEDS[speedI]:' paused'):'');};
+  const CUTS=['half','east','west','closed'],CUTN={half:'Cut: half',east:'Cut: east',west:'Cut: west',closed:'Closed'};
+  const TIMES=[[6,'dawn'],[12.9,'noon'],[19.5,'dusk'],[23,'night']],nextTime=()=>TIMES.find(([t])=>t>hour+0.05)||TIMES[0];
+  const BAR={};let barReady=false;
+  const syncBar=()=>{if(!barReady){for(const b of document.querySelectorAll('#ui button'))for(const k of ['Cut: half','Clock ×1','To dusk','Weather: auto','Season: summer','Labels','Props','Tour','Launch nukes'])if(b.textContent===k)BAR[k]=b;barReady=Object.keys(BAR).length>0;}
+    const set=(k,t,p)=>{const b=BAR[k];if(!b)return;if(b.textContent!==t)b.textContent=t;if(p!=null)b.setAttribute('aria-pressed',p?'true':'false');};
+    set('Cut: half',CUTN[mode]);set('Clock ×1',SPEEDS[speedI]?'Clock ×'+SPEEDS[speedI]:'Clock paused');set('To dusk','To '+nextTime()[1]);
+    set('Weather: auto','Weather: '+manual);set('Season: summer','Season: '+season);set('Labels','Labels',showLabels);set('Props','Props',PR.root.visible);set('Tour','Tour',tour);
+    set('Launch nukes',NK.active()?'Reset nukes':'Launch nukes',NK.active());};
   const wname=()=>{const k=W.snow>0.3?'snowing':W.rain>0.3?(W.dark>0.4?'thunderstorm':'rain'):W.fog>0.3?'fog':W.strat>0.5?'overcast':W.cloud>0.45?'cloudy':W.cloud>0.25?'fair':'clear';return k;};
   return {radius:2600,minD:2,adaptiveNear:true,pick,group:root,
     onView:(name,x)=>apply(x),
-    hashExtra:()=>'&mode='+mode+'&hour='+hour.toFixed(2)+'&season='+season+(manual!=='auto'?'&weather='+manual:'')+'&moon='+moon0.toFixed(3),
-    buttons:{'Cut: half':()=>setMode('half'),'Cut: quarter east':()=>setMode('east'),'Cut: quarter west':()=>setMode('west'),'Closed':()=>setMode('closed'),
-      'Clock speed (T)':()=>{speedI=(speedI+1)%SPEEDS.length;},'Dawn':()=>{hour=6;},'Noon':()=>{hour=12.9;},'Dusk':()=>{hour=19.5;},'Night':()=>{hour=23;},
-      'Weather':()=>{setWeather(MANUAL[(MANUAL.indexOf(manual)+1)%MANUAL.length]);},'Season':()=>{setSeason(SEASONS[(SEASONS.indexOf(season)+1)%4]);},'Moon':()=>{moon0=(moon0+0.125)%1;},
-      'Labels':()=>{showLabels=!showLabels;setMode(mode);},'Tour':()=>{tour=!tour;tourT=0;tourI=0;},'Props':()=>{PR.root.visible=!PR.root.visible;},'Sortie':()=>{PL.sortie(0.27);api.view(VIEWS['A sortie from the hangar']);}},
-    hud:()=>hh()+' · '+DOW[day%7]+' '+date()+' · '+rs()+' · '+wname()+(manual!=='auto'?' (by hand)':' ('+kindNow()+')')+' · '+PHN[Math.floor(moonPhase()*8+0.5)%8]+'\n'+(EX.out||0)+' out, '+(25000-(EX.out||0)*17)+' in · '+temp()+' °C, '+hum()+'% · wind '+wnd()+' · CO2 '+co2()+' ppm · tomorrow '+tomorrow()};
+    hashExtra:()=>(NK.active()?'&nuke='+NK.time().toFixed(1):'')+'&mode='+mode+'&hour='+hour.toFixed(2)+'&season='+season+(manual!=='auto'?'&weather='+manual:'')+'&moon='+moon0.toFixed(3),
+    // the bar: one button per control, each naming its state or what it will do, so it fits one row (it cycles
+    // where there are several settings; keys 1-8 still go straight to each cut and hour)
+    buttons:{'Cut: half':()=>{setMode(CUTS[(CUTS.indexOf(mode)+1)%4]);syncBar();},'Clock ×1':()=>{speedI=(speedI+1)%SPEEDS.length;syncBar();},
+      'To dusk':()=>{hour=nextTime()[0];syncBar();},
+      'Weather: auto':()=>{setWeather(MANUAL[(MANUAL.indexOf(manual)+1)%MANUAL.length]);syncBar();},'Season: summer':()=>{setSeason(SEASONS[(SEASONS.indexOf(season)+1)%4]);syncBar();},
+      'Labels':()=>{showLabels=!showLabels;setMode(mode);syncBar();},'Props':()=>{PR.root.visible=!PR.root.visible;syncBar();},
+      'Tour':()=>{tour=!tour;tourT=0;tourI=0;syncBar();},
+      'Launch nukes':()=>{if(NK.active())NK.reset();else{NK.launch(0);api.view(VIEWS['The strike']);}syncBar();}},
+    hud:()=>hh()+' · '+DOW[day%7]+' '+date()+' · '+rs()+' · '+wname()+(manual!=='auto'?' (by hand)':' ('+kindNow()+')')+' · '+PHN[Math.floor(moonPhase()*8+0.5)%8]+'\n'+(EX.out||0)+' out, '+(25000-(EX.out||0)*17)+' in · '+temp()+' °C, '+hum()+'% · wind '+wnd()+' · CO2 '+co2()+' ppm · tomorrow '+tomorrow()+NK.hud()};
 }

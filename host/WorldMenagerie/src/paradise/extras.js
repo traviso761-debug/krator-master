@@ -171,7 +171,7 @@ export function extras(P,TW){
       if(h<1020+80*n&&sl<0.75&&n>0.5)T.push([jx,h,jz,1.0+0.7*hash2(jx,jz)]);else if(sl>0.7&&hash2(jx*3,jz)<0.25)Bd.push([jx,h,jz,3+6*hash2(jz,jx)]);}
     const tg=new THREE.ConeGeometry(4,1,6,1,true);tg.translate(0,0.5,0);const tm=new THREE.InstancedMesh(tg,reg(weather(new THREE.MeshLambertMaterial(),{snow:1})),T.length),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),v=new THREE.Vector3(),s=new THREE.Vector3(),c=new THREE.Color();
     T.forEach((p,i)=>{m4.compose(v.set(p[0],p[1]-1,p[2]),q,s.set(p[3],16*p[3],p[3]));tm.setMatrixAt(i,m4);tm.setColorAt(i,c.setRGB(0.12+0.05*p[3],0.2+0.06*p[3],0.13));});tm.userData.info=card('slopes');pick.push(tm);root.add(tm);tickers.push((t,dt,st)=>{tm.material.color.setScalar(0.12+0.88*st.day);});
-    const bg=new THREE.IcosahedronGeometry(1,0),bm=new THREE.InstancedMesh(bg,reg(new THREE.MeshLambertMaterial({color:0x7a756c})),Bd.length);Bd.forEach((p,i)=>{m4.compose(v.set(p[0],p[1],p[2]),q.setFromEuler(new THREE.Euler(p[3],p[3]*2,0)),s.set(p[3],p[3]*0.7,p[3]*1.2));bm.setMatrixAt(i,m4);});root.add(bm);out.forest=T.length;}
+    const bg=new THREE.IcosahedronGeometry(1,0),bm=new THREE.InstancedMesh(bg,reg(new THREE.MeshLambertMaterial({color:0x7a756c})),Bd.length);Bd.forEach((p,i)=>{m4.compose(v.set(p[0],p[1],p[2]),q.setFromEuler(new THREE.Euler(p[3],p[3]*2,0)),s.set(p[3],p[3]*0.7,p[3]*1.2));bm.setMatrixAt(i,m4);});root.add(bm);out.forest=T.length;out.forestMesh=tm;out.forestT=T;}
   // 96: the summit mast's lamps, 92: the tower's beacon
   const BEAC=[];{const x=-180,z=-160;BEAC.push(x,mountH(x,z)+60.5,z);const tx=XP-260,tz=PORTAL.zc+95;BEAC.push(tx,mountH(tx,tz)+25.5,tz);}
   {const m=ptsMat(9,0xff2a1a);points(BEAC,m);tickers.push(t=>{m.opacity=Math.sin(t*2.2)>0.2?1:0.1;});}

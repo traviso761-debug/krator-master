@@ -133,7 +133,8 @@ export function hangar(P,W){
     const o=new THREE.Points(g,reg(new THREE.PointsMaterial({size:0.6,vertexColors:true})));o.userData.noWire=true;root.add(o);}
   // the hall's light: its high-bay lamps light the floor and the aircraft whatever the hour (the only lamp in the page that
   // lights other things; the town's are pools)
-  {const L=new THREE.PointLight(0xfff0dc,2.4,240,0);L.position.set((hx0+hx1)/2,y+34,(z0+z1)/2);root.add(L);out.hangarLight=L;}
+  // the hall's lamp: a decay above 0, or three.js (r128) ignores the distance and it lights the whole world
+  {const L=new THREE.PointLight(0xfff0dc,2.4,240,1.2);L.position.set((hx0+hx1)/2,y+34,(z0+z1)/2);root.add(L);out.hangarLight=L;}
   // ground crew round the President's jet, a baggage train going up and down the hall, the de-icing truck in winter
   {const KC=P.kit();for(let i=0;i<7;i++){const x=F+40+i*6,z=ZC-36+(i%2?14:-14)+((i*7)%5);KC.add('w',G.box,0x2a3a5a,x,y+0.45,z,{sx:0.32,sy:0.9,sz:0.24});KC.add('w',G.box,i%3?0xe8d020:0xe87a18,x,y+1.15,z,{sx:0.44,sy:0.6,sz:0.3});KC.add('w',G.sph4,0xe8c8a8,x,y+1.62,z,{sx:0.13,sy:0.15,sz:0.13});}
     root.add(new THREE.Mesh(KC.build().w,reg(new THREE.MeshLambertMaterial({vertexColors:true}))));

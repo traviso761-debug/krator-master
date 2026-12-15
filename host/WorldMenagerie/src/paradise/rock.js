@@ -1,14 +1,22 @@
 // Paradise: the rock. The mountain's surface, the cavern's floor and the cliff round it, the rock over the void, the
 // shells of the halls, shafts and tunnels cut into it, and the two cut faces: the half cut's along z = ZC, and the
 // quarter cut's along x = XC. Each face is one shape with the cavities through it as holes, so the section is exact.
+import {indoor} from './indoor.js';
 import {A,B,ZC,XC,XP,PORTAL,DEPTH,FRONT,RMAX,floorY,mountH,roofY,HALLS,RUNS,SHAFTS,shaftTop,tunnel,tunnelY,hallOutline,pocketOutline,fbm,ss,lakeQ,creekD} from './shape.js';
 
 // the season's snow line on the mountain: white above U.snowLine (world y) on ground that faces up, ragged by a noise
-function snowline(m){m.onBeforeCompile=s=>{s.uniforms.uSL=SNOWLINE;s.vertexShader='varying vec3 vWp2;varying vec3 vWn2;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWp2=(modelMatrix*vec4(transformed,1.0)).xyz;vWn2=normalize(mat3(modelMatrix)*objectNormal);');
-    s.fragmentShader='varying vec3 vWp2;varying vec3 vWn2;uniform float uSL;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-      float rag=40.0*sin(vWp2.x*0.011+sin(vWp2.z*0.007)*3.0)+25.0*sin(vWp2.z*0.023);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.9,0.92,0.95),smoothstep(uSL-30.0,uSL+30.0,vWp2.y+rag)*smoothstep(0.45,0.75,abs(vWn2.y)));`);};
+// and after a strike the ground burnt (strike.js): brown where the front or the fire has passed, ash where it charred, and
+// the fire line glowing as it climbs the slopes
+function snowline(m){m.onBeforeCompile=s=>{s.uniforms.uSL=SNOWLINE;s.uniforms.uStrS=STRIKE.uS;s.uniforms.uStrB=STRIKE.uB;s.vertexShader='varying vec3 vWp2;varying vec3 vWn2;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWp2=(modelMatrix*vec4(transformed,1.0)).xyz;vWn2=normalize(mat3(modelMatrix)*objectNormal);');
+    s.fragmentShader='varying vec3 vWp2;varying vec3 vWn2;uniform float uSL;\n'+STRIKE_GLSL+s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+      {vec3 k=strike(vWp2);float n=sF(vWp2.xz/60.0),up=smoothstep(0.3,0.6,abs(vWn2.y));
+        totalEmissiveRadiance+=vec3(1.0,0.32,0.06)*up*(k.z*1.3+k.y*0.06*smoothstep(0.72,0.85,n));}`).replace('#include <color_fragment>',`#include <color_fragment>
+      float rag=40.0*sin(vWp2.x*0.011+sin(vWp2.z*0.007)*3.0)+25.0*sin(vWp2.z*0.023);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.9,0.92,0.95),smoothstep(uSL-30.0,uSL+30.0,vWp2.y+rag)*smoothstep(0.45,0.75,abs(vWn2.y)));
+      {vec3 k=strike(vWp2);float n=sF(vWp2.xz/500.0);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.3,0.22,0.14)*(0.75+0.5*n),k.x*0.9);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.13,0.12,0.11)*(0.7+0.6*n),k.y*(0.55+0.45*n));}`);};
   m.customProgramCacheKey=()=>'paradise-snowline';return m;}
 export const SNOWLINE={value:1500};
+import {STRIKE,STRIKE_GLSL} from './strike.js';
 export function canvasTex(THREE,N,fn,rep){const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),im=g.createImageData(N,N);
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const o=(y*N+x)*4,p=fn(x/N,y/N);im.data[o]=p[0];im.data[o+1]=p[1];im.data[o+2]=p[2];im.data[o+3]=p[3]===undefined?255:p[3];}
   g.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(rep)t.repeat.set(rep,rep);return t;}
@@ -25,8 +33,8 @@ export function rock({THREE,root,reg,U,weather,card,pick}){
     const joint=ss(0.94,0.99,1-Math.abs(2*tn(u+0.15*n,v*0.2,6,9)-1))*0.55;let l=118+70*n+28*bed-34*b-60*joint;return [l*1.06,l*0.93,l*0.8];});
   const shot=canvasTex(THREE,256,(u,v)=>{const n=tfbm(u,v,8,11,4);const l=150+60*(n-0.5)*2;return [l,l*0.99,l*0.96];});
   const MAT={
-    cut:new THREE.MeshLambertMaterial({map:strata,side:THREE.DoubleSide}),
-    shell:reg(new THREE.MeshLambertMaterial({map:shot,color:0xb0aca4,side:THREE.DoubleSide})),
+    cut:new THREE.MeshLambertMaterial({map:strata,side:THREE.DoubleSide}),   // the faces take indoor() after their clone: a section drawing, not lit by the sky
+    shell:indoor(reg(new THREE.MeshLambertMaterial({map:shot,color:0xb0aca4,side:THREE.DoubleSide}))),   // the halls' walls: lit by their lamps, not the sky (indoor.js)
     mount:reg(snowline(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}))),
     floor:reg(weather(new THREE.MeshLambertMaterial({vertexColors:true}),{snow:1,wet:1})),
     cliff:reg(weather(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),{snow:0.5,wet:1})),
@@ -115,11 +123,11 @@ export function rock({THREE,root,reg,U,weather,card,pick}){
 
   // ---- the cut faces ----
   const face=(line,s0,s1,holes,n)=>{const P=[];for(let i=0;i<=n;i++){const s=s0+(s1-s0)*i/n,p=line(s);P.push(new THREE.Vector2(s,mountH(p[0],p[1])));}
-    P.push(new THREE.Vector2(s1,-420),new THREE.Vector2(s0,-420));const sh=new THREE.Shape(P.reverse());
+    P.push(new THREE.Vector2(s1,-650),new THREE.Vector2(s0,-650));const sh=new THREE.Shape(P.reverse());
     for(const h of holes)sh.holes.push(new THREE.Path(h.map(p=>new THREE.Vector2(p[0],p[1]))));
     const g=new THREE.ShapeGeometry(sh,4);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/520,uv.getY(i)/260);return g;};
-  {const g=face(s=>[s,ZC],-6000,6000,holesZ,600);g.translate(0,0,ZC-0.05);out.faceZ=mesh(g,MAT.cut.clone(),card('cut'));}
-  {const g=face(s=>[XC,s],-5000,11000,holesX,1000);g.rotateY(-Math.PI/2);g.translate(XC-0.05,0,0);out.faceX=mesh(g,MAT.cut.clone(),card('cut'));}
+  {const g=face(s=>[s,ZC],-6000,6000,holesZ,600);g.translate(0,0,ZC-0.05);out.faceZ=mesh(g,indoor(MAT.cut.clone()),card('cut'));}
+  {const g=face(s=>[XC,s],-5000,11000,holesX,1000);g.rotateY(-Math.PI/2);g.translate(XC-0.05,0,0);out.faceX=mesh(g,indoor(MAT.cut.clone()),card('cut'));}
   for(const f of [out.faceZ,out.faceX]){f.material.clippingPlanes=[];f.userData.noWire=false;}
   out.shells=shells;
   return out;

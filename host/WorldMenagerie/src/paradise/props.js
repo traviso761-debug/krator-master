@@ -13,6 +13,7 @@
 //     'walk:v' (drive and walk follow the streets and the walks; density is then a count).
 // Every placement is drawn from a hash of (row, index), never from the order of draws, so a row added or removed
 // moves nothing else.
+import {indoor} from './indoor.js';
 import {LAKE,XP,PORTAL,ZC,HALLS,rho,mountH,ss,hash2} from './shape.js';
 import {tools} from './extras.js';
 
@@ -58,20 +59,22 @@ export function props(P,TW,ROWS){
     sat:s=>s.dow===6,sun:s=>s.dow===0,wkend:s=>s.dow===6||s.dow===0,wkday:s=>s.dow>0&&s.dow<6,open:s=>s.hour>8&&s.hour<20};
   const test=c=>{if(!c)return ()=>true;const f=c.split(',').map(q=>{const g=COND[q]||(q[0]==='!'&&COND[q.slice(1)]&&(s=>!COND[q.slice(1)](s)));if(!g)throw new Error('props: no condition '+q);return g;});return s=>f.every(g=>g(s));};
   const M={e:reg(P.weather(new THREE.MeshLambertMaterial({vertexColors:true}),{snow:0.6,wet:0.5})),g:reg(new THREE.MeshBasicMaterial({vertexColors:true})),
-    n:reg(new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0})),k:reg(new THREE.MeshBasicMaterial({vertexColors:true,transparent:true}))};
+    n:reg(new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0})),k:reg(new THREE.MeshBasicMaterial({vertexColors:true,transparent:true})),
+    // a row in the halls or the corridor is lit by their lamps, the same at any hour (indoor.js)
+    i:indoor(reg(new THREE.MeshLambertMaterial({vertexColors:true})))};
   const keyOf=s=>s[0]==='*'?'g':s[0]==='!'?'n':s[0]==='~'?'k':'e';
   const q=new THREE.Quaternion(),q2=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),up=new THREE.Vector3(0,1,0);
   // a part into kit KK, the prop standing at (x,y,z) turned ry
-  const part=(KK,pt,x,y,z,ry)=>{const s=pt[0].replace(/^[*!~]/,''),key=keyOf(pt[0]),[,col,lx,ly,lz,sx,sy,sz,rx=0,pry=0,rz=0]=pt,c=Math.cos(ry),sn=Math.sin(ry);
+  const part=(KK,pt,x,y,z,ry,ind)=>{const s=pt[0].replace(/^[*!~]/,''),k0=keyOf(pt[0]),key=ind&&k0==='e'?'i':k0,[,col,lx,ly,lz,sx,sy,sz,rx=0,pry=0,rz=0]=pt,c=Math.cos(ry),sn=Math.sin(ry);
     const cy=s==='s'?ly+sy:ly+sy/2;q.setFromAxisAngle(up,ry);q2.setFromEuler(e.set(rx,pry,rz));q.multiply(q2);
     KK.add(key,G[SH[s]],col,x+lx*c+lz*sn,y+cy,z-lx*sn+lz*c,{sx,sy,sz,q:q.clone()});};
   const groups=new Map(),anims=[],counts=[];
-  ROWS.forEach((row,ri)=>{const [name,w,when,mo,parts]=row,salt=ri*13+7;let pl=where(w,salt);
+  ROWS.forEach((row,ri)=>{const [name,w,when,mo,parts]=row,salt=ri*13+7,ind=/^(hall|halls|corridor):/.test(w);let pl=where(w,salt);
     if(mo&&(mo.startsWith('drive')||mo.startsWith('walk'))){const n=+w.split(':')[1]||4;pl=[];for(let i=0;i<n;i++)pl.push([0,0,0,0]);}
     counts.push([name,pl.length]);if(!pl.length)return;
-    if(!mo){let g=groups.get(when);if(!g){g={K:kit(),f:test(when)};groups.set(when,g);}for(const p of pl)for(const pt of parts)part(g.K,pt,p[0],p[1],p[2],p[3]);return;}
-    const KK=kit();for(const pt of parts)part(KK,pt,0,0,0,0);const geos=KK.build(),meshes=[];
-    for(const [key,gg] of Object.entries(geos)){const m=new THREE.InstancedMesh(gg,M[key],pl.length);m.frustumCulled=false;m.userData.noWire=key!=='e';root.add(m);meshes.push(m);}
+    if(!mo){let g=groups.get(when);if(!g){g={K:kit(),f:test(when)};groups.set(when,g);}for(const p of pl)for(const pt of parts)part(g.K,pt,p[0],p[1],p[2],p[3],ind);return;}
+    const KK=kit();for(const pt of parts)part(KK,pt,0,0,0,0,ind);const geos=KK.build(),meshes=[];
+    for(const [key,gg] of Object.entries(geos)){const m=new THREE.InstancedMesh(gg,M[key],pl.length);m.frustumCulled=false;m.userData.noWire=key!=='e'&&key!=='i';root.add(m);meshes.push(m);}
     const [kind,a1,a2,a3]=mo.split(':'),A1=+a1,A2=+a2,A3=+a3,f=test(when),m4=new THREE.Matrix4(),one=new THREE.Vector3(1,1,1);
     let paths=null,st0=null;if(kind==='drive'||kind==='walk'){const list=kind==='drive'?streets.filter(s=>s.pts.length>3):streets.filter(s=>s.pts.length>3);paths=pl.map((_,i)=>{const s=list[Math.floor(hh(i,salt)*list.length)];return path(s.pts,kind==='drive'?(i%2?2.8:-2.8):(s.w/2+1.5)*(i%2?1:-1));});st0=pl.map((_,i)=>hh(i,salt,1));}
     const o={};anims.push((t,dt,st)=>{const vis=f(st);for(const m of meshes)m.visible=vis;if(!vis)return;
@@ -82,6 +85,6 @@ export function props(P,TW,ROWS){
         else if(kind==='fly'){const a=t*A3+ph;x+=Math.cos(a)*A1;z+=Math.sin(a)*A1;y+=A2+3*Math.sin(t*0.5+ph);ry=-a;}
         else if(paths){const pa=paths[i],s=(st0[i]*pa.L+t*A1*(i%3?1:-1))%pa.L;at(pa,s<0?s+pa.L:s,o);x=o.x;y=o.y;z=o.z;ry=-o.h-Math.PI/2+(A1*(i%3?1:-1)<0?Math.PI:0);}
         q.setFromEuler(e.set(rx,ry,rz,'YXZ'));m4.compose(v.set(x,y,z),q,one);for(const m of meshes)m.setMatrixAt(i,m4);});for(const m of meshes)m.instanceMatrix.needsUpdate=true;});});
-  const gl=[];for(const [w,g] of groups){const b=g.K.build(),ms=[];for(const [key,gg] of Object.entries(b)){const m=new THREE.Mesh(gg,M[key]);root.add(m);if(key==='e'){m.userData.info=card('props');pick.push(m);}ms.push(m);}gl.push([g.f,ms]);}
+  const gl=[];for(const [w,g] of groups){const b=g.K.build(),ms=[];for(const [key,gg] of Object.entries(b)){const m=new THREE.Mesh(gg,M[key]);root.add(m);if(key==='e'||key==='i'){m.userData.info=card('props');pick.push(m);}ms.push(m);}gl.push([g.f,ms]);}
   return {counts,root,tick:(t,dt,st)=>{M.n.opacity=st.night;M.k.opacity=Math.sin(t*5)>0?1:0.15;for(const [f,ms] of gl){const v=f(st);for(const m of ms)m.visible=v;}for(const a of anims)a(t,dt,st);}};
 }

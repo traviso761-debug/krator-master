@@ -80,11 +80,21 @@ export const HALLS=[
   ['farm',-900,-350,-46,-21,3],['servers',-250,230,-78,-46,3],['control',-110,110,-38,-26,0],['stores',350,900,-46,-21,3],
   // east: air high, water low, the lift's lobby between
   ['air',1340,1820,52,112,7],['water',1360,2120,-54,-12,4],['reservoir',1320,2420,-150,-76,9],['wells',2480,2680,-56,-26,3],
-  ['lobby',2300,2392,12,27,2]];
+  ['lobby',2300,2392,12,27,2],
+  // the deep levels, 140 m under the floor (levels.js): the archive, the helium plant, the quantum computer, the chilled water
+  ['archive',-1280,-900,-140,-122,3],['cryo',-660,-330,-140,-112,4],['quantum',-230,230,-140,-110,5],['cooling',330,680,-140,-120,3],
+  // the atmosphere halls beside the air plant; the undercroft under the stores; recycling under the turbines; the refuge
+  // (levels2.js)
+  ['oxygen',1870,2060,40,84,4],['nitrogen',2090,2280,40,100,5],['undercroft',330,1250,-112,-60,3],['recycle',-2240,-1820,-150,-126,4],['refuge',2100,2420,-210,-188,3],
+  // the mine level, under the subway: the mill, the works, two stopes
+  ['mill',-900,-450,-240,-205,4],['works',-400,300,-240,-200,4],['stope1',1900,2050,-270,-215,8],['stope2',-2600,-2450,-300,-250,6]];
 // the corridor of pipes under the town runs across the cut (z ZC-12..ZC+6), and so does the east service tunnel
-export const RUNS=[['corridor',-1080,1080,-13,-6,0,ZC-12,ZC+6],['east',1282,2296,floorY(1276,ZC)-0.5,floorY(1276,ZC)+7.5,1,ZC-5,ZC+5]];
+export const RUNS=[['corridor',-1080,1080,-13,-6,0,ZC-12,ZC+6],['east',1282,2296,floorY(1276,ZC)-0.5,floorY(1276,ZC)+7.5,1,ZC-5,ZC+5],
+  // the subway under everything; the utility gallery under the farms; the pipeway to the reservoir; the mine's haulage drifts
+  ['subway',-2600,2440,-178,-170,1.5,ZC-9,ZC+6],['gallery',-1300,-300,-100,-94,0.5,ZC-5,ZC+5],['pipeway',700,1300,-132,-126,0.5,ZC-5,ZC+5],
+  ['drift1',400,1800,-232,-227,0.25,ZC-4,ZC+4],['drift2',-2400,-950,-262,-257,0.25,ZC-4,ZC+4]];
 // shafts: [key, x, width, y0, y1 or null for 6 m under the surface]
-export const SHAFTS=[['intake',1726,12,115,null],['exhaust',1565,10,115,null],['lift',2346,20,30,null],['well1',2531,2,-380,-59],['well2',2631,2,-380,-59]];
+export const SHAFTS=[['intake',1726,12,115,null],['exhaust',1565,10,115,null],['lift',2346,20,30,null],['well1',2531,2,-380,-59],['well2',2631,2,-380,-59],['deep',-290,10,-140,-14],['skip',330,8,-236,-181],['raise',-940,6,-256,-181]];
 export const shaftTop=s=>s[4]==null?mountH(s[1],ZC)-6:s[4];
 
 // a hall's outline on the cut: a box with a vaulted roof
