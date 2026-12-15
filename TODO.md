@@ -311,6 +311,10 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 
 ## Ride along with the next all-builds rebuild
 
+- **The guarded ruins' furniture into the catalog** (2026-12-15): move `kits/ancients/furniture/krator-master-furniture-ancient-ruins.js`
+  (40 pieces: culture `ancient` `anr_*` and the new `delvers` `dv_*`) to `kits/catalog/`, list it in `core/catalog/files.json`, run
+  `kits/catalog/verify.py --assert` on it (z-fighting, hems, families), give `delvers` an interiors chain, then drop `RUIN_FURN_FILE` and
+  `ruin_furn_bundle()` from `kits/ancients/build.py` (the two ruins pages take the catalog's bundle instead). Its header says the same.
 - **BF-06's boss is "Cracked Davo"** (Travis, 2026-12-14; was "The Cracked Retort"): change `bossTitle` in `core/simulation/77-sim-6-outlaws.js` (it reaches 208 pages, so it waits for this rebuild) and the boss labels in `godot/tools/godot_native_garments/out/z_bandits_cluster2_manifest.json` (`kits/yuni/PLAN-GLASS-EATERS.md`). The plans, the scope and `core/region/data/stalker-tune.js` already say it. Bring the outlaw furniture culture in (W5 of `core/region/PLAN-BANDIT-OUTFITS-AND-PROPS.md`, 2026-12-14). It is staged in `core/camp/outlaws/staged/`, not `kits/catalog/staged/`, because even a new folder changes the `kits/catalog` listing that 166 build runs record. It has 39 pieces: 18 shared HQ pieces (`ol_*`), 6 band rows (BF-04, BF-05, BF-13, BF-14) and the Glass-Eaters' 15 (`ge_*`, now BF-06 rows of `outlaw`; their old file in `kits/yuni/furniture/` is gone). Steps:
   1. Move `krator-master-furniture-outlaw.js` into `kits/catalog/` and delete `stage-preload.js`.
   2. Add `'outlaw'` to `core/catalog/krator-furniture-core.js` (FURN_CULTURES) and to `core/tags/52-core-tags-vocab.js`.

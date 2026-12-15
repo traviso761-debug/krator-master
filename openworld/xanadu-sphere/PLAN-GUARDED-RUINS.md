@@ -15,6 +15,7 @@ and build"), so extraplanar visitors outside the Valley are allowed at the Beggi
 | R2 | `core/hazard/25-core-hazard-ancient.js`: sentry, blast door, fan, beam wire, listening spike, discharge, dust, curing lamp | done: `test-hazard-ancient.js` 20 |
 | R3-R7 | the five sites drawn: ONE `kits/ancients` target `guarded` (`dist/guarded.html`, a row a site) rather than five, from the R1 records | done, first pass: `verify.py dist/guarded.html --assert` passes (core/ruins watches each); what the page simplifies is in `targets/guarded/NOTES.md` |
 | R8 | Godot | owed |
+| R10 | the dressing (the owner, 2026-12-15): props, the traps' and keepers' dress, setpieces, as core/delve records (`22-core-delve-dress.js`) drawn from the catalog's Ancient set and 40 staged pieces (`kits/ancients/furniture/`) | done: `test-delve-dress.js` 28, `verify.py --assert` passes on both pages |
 | R9 | `LORE.md` lines | done (6.13, after the Glaziers) |
 | R9 | five `ruin` pins on the scale model; RELICS-SCOPE rows | owed (a map edit edition) |
 
