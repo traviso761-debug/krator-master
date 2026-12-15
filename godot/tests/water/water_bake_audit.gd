@@ -26,8 +26,9 @@ func _initialize() -> void:
 			cases = Array(a.trim_prefix("--cases=").split(","))
 	var bake_on := KWaterBake.on()
 	var shore_on := KWaterBake.shore_on()
+	var tex_on := KWaterBake.tex_on()
 	print("bake %s, shore %s" % [bake_on, shore_on])
-	var tot := {"ribbons": 0, "baked": 0, "foamy": 0, "verts": 0, "stills": 0, "shores": 0, "ms": 0.0}
+	var tot := {"ribbons": 0, "baked": 0, "foamy": 0, "verts": 0, "stills": 0, "shores": 0, "ms": 0.0, "tex": 0, "tex_ms": 0.0, "tex_white": 0, "tex_obst": 0}
 	for c: String in cases:
 		var t0 := Time.get_ticks_msec()
 		var w: Node3D = KratorWorld.build(c)
@@ -53,6 +54,26 @@ func _initialize() -> void:
 				if ub != bake_on:
 					fails += 1
 					line += "  FAIL use_bake %s with bake %s" % [ub, bake_on]
+				# the flow texture: on wherever the bake is and the ribbon has a ground under it, never with --no-water-flowtex
+				var T: Dictionary = B.get("tex", {})
+				var ut: bool = m.get_shader_parameter("use_flow_tex") == true
+				if T.has("w"):
+					tot["tex"] += 1
+					tot["tex_ms"] += float(T["ms"])
+					tot["tex_white"] += int(T["white_texels"])
+					tot["tex_obst"] += int(T["obstacle_texels"])
+					line += "
+      texture %d x %d (%d rows a texel): %d texels under what breaks the surface, %d white, %.2f ms (%.2f sampling)" % [T["w"], T["h"], T["rows_a_texel"], T["obstacle_texels"], T["white_texels"], T["ms"], T.get("ms_sample", 0.0)]
+					var mesh_uv2 = (mi.mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_TEX_UV2]
+					if not ut or not mesh_uv2 is PackedVector2Array or (mesh_uv2 as PackedVector2Array).size() != (mi.mesh as ArrayMesh).surface_get_array_len(0):
+						fails += 1
+						line += "  FAIL texture not on the material or no UV2 on every vertex"
+				elif T.has("skipped"):
+					line += "
+      texture: none (%s)" % T["skipped"]
+				if ut and not tex_on:
+					fails += 1
+					line += "  FAIL use_flow_tex with --no-water-flowtex or --no-water-bake"
 			elif km.get("kind") == "still":
 				tot["stills"] += 1
 				var sh: bool = km.get("shore", false)

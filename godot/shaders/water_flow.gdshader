@@ -29,6 +29,12 @@ uniform vec4 cf_disc[4];
 uniform bool use_bake = false;
 uniform float flow_k = 1.0;
 uniform float foam_k = 0.0;
+// use_flow_tex (2026-12-14, after Waterways' flow and foam maps): krator/water_bake.gd flow_texture, the ribbon's own texture in
+// UV2 (u across, v down its rows): rg the current (+-flow_tex_vmax m/s, turned round what breaks the surface and quickened
+// through a blocked row), b the white water (pillows round rocks, wakes behind them), a the obstacles' near field (rougher water)
+uniform bool use_flow_tex = false;
+uniform sampler2D flow_tex : filter_linear_mipmap, repeat_disable;
+uniform float flow_tex_vmax = 8.0;
 
 uniform sampler2D depth_tex : hint_depth_texture, repeat_disable, filter_nearest;
 uniform sampler2D screen_tex : hint_screen_texture, repeat_disable, filter_linear_mipmap;
@@ -38,11 +44,13 @@ varying vec2 v_w;
 varying vec2 v_p;   // Camera-anchored high-precision local world XZ (eliminates float32 ULP quantization at >150 km!)
 varying float v_k;
 varying vec2 v_b;   // baked foam, speed (use_bake)
+varying vec2 v_uv2;
 
 void vertex() {
 	v_f = CUSTOM0;
 	v_k = use_keep ? CUSTOM1.x : 1.0;
 	v_b = use_bake ? CUSTOM1.yz : vec2(0.0, length(CUSTOM0.xy));
+	v_uv2 = UV2;
 	vec2 w_abs = use_flow_origin ? (VERTEX.xz + flow_origin) : (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
 	v_w = w_abs;
 	vec2 cam_tile = floor(INV_VIEW_MATRIX[3].xz / 512.0) * 512.0;
@@ -52,6 +60,14 @@ void vertex() {
 
 void fragment() {
 	vec2 v = v_f.xy * flow_k;
+	vec2 vb = v_b;
+	float turb = 0.0;
+	if (use_flow_tex) {
+		vec4 ft = texture(flow_tex, v_uv2);
+		v = (ft.rg * 2.0 - 1.0) * flow_tex_vmax * flow_k;
+		vb = vec2(ft.b, length(v));
+		turb = ft.a;
+	}
 	float k = v_k;
 	for (int i = 0; i < cf_n; i++) {
 		k *= smoothstep(cf_disc[i].z - cf_disc[i].w, cf_disc[i].z, length(v_w - cf_disc[i].xy));
@@ -61,7 +77,7 @@ void fragment() {
 	}
 
 	// Derivative-filtered multi-octave advected current normal + Toksvig roughness variance
-	vec4 n4 = wk_flow_n_aa(v_p, v, v_f.z);
+	vec4 n4 = wk_flow_n_aa(v_p, v, v_f.z + 0.12 * turb);
 	vec3 n = n4.xyz;
 	if (bk_on) {
 		n = wb_breakup_f(n, v_p, v);
@@ -88,7 +104,7 @@ void fragment() {
 	float nz = mix(wk_noise((v_p - v * fract(p0 + 0.5) * wk_flow_t.y) * 0.55 + 7.3), wk_noise((v_p - v * p0 * wk_flow_t.y) * 0.55), w0);
 	float fo = wk_flow_foam(v_f.z, v_f.w);
 	// baked white water (shallows, rocks, fast reaches) and the breach's boost, broken up by the advected noise
-	float fb = clamp(v_b.x + foam_k * (0.35 + 2.2 * v_f.z + 0.08 * v_b.y * flow_k), 0.0, 1.0);
+	float fb = clamp(vb.x + foam_k * (0.35 + 2.2 * v_f.z + 0.08 * vb.y * flow_k), 0.0, 1.0);
 	fo = max(fo, fb);
 	float fk = fo * smoothstep(0.42 - 0.22 * fb, 0.82 - 0.2 * fb, nz + 0.15 * fo);
 

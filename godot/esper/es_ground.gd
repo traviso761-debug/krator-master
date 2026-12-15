@@ -1030,6 +1030,11 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 	arr[Mesh.ARRAY_CUSTOM0] = CU
 	arr[Mesh.ARRAY_CUSTOM1] = CB
 	arr[Mesh.ARRAY_INDEX] = I
+	# the flow texture (krator/water_bake.gd: Waterways' bake, round what breaks the surface and wakes behind it; --no-water-flowtex off)
+	var ftex: Dictionary = KWaterBake.flow_texture(V, CU, CB, stride, ground_fn) if baking and KWaterBake.tex_on() else {}
+	if ftex.has("uv2"):
+		arr[Mesh.ARRAY_TEX_UV2] = ftex["uv2"]
+		stats["water_tex_ms"] = float(stats.get("water_tex_ms", 0.0)) + float(ftex["stats"]["ms"])
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 		| (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT))
@@ -1040,6 +1045,8 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 	mat.set_shader_parameter("shallow", Vector3(shallow.r, shallow.g, shallow.b))
 	mat.set_shader_parameter("deep", Vector3(deep.r, deep.g, deep.b))
 	mat.set_shader_parameter("margin", mg)
+	if ftex.has("tex"):
+		KWaterBake.flow_tex_material(mat, ftex["tex"])
 	var mi := MeshInstance3D.new()
 	mi.name = name
 	mi.mesh = m
