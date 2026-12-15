@@ -222,6 +222,9 @@ func _setup_life() -> void:
 			caves_of_ice_mount.call("keep_plants", flora)
 		if south_sites_mount != null:
 			south_sites_mount.call("keep_plants", flora)
+		var th_m := _theodiga_town_mount()
+		if th_m != null:
+			th_m.call("keep_plants", flora)
 		# THE SWARD (xanadu/xa_sampler.gd: Oidong's meadow on the drawn ground, growing inside town green areas while keeping
 		# paved streets, plazas, building footprints & overland trails bare), in the scene's frame under the anchor. --no-grass
 		if not OS.get_cmdline_user_args().has("--no-grass"):
@@ -1435,7 +1438,21 @@ func _register_town_grass_paving(smp: RefCounted) -> void:
 			var all_ls: Array = (ld_s.get("lots", []) as Array).duplicate()
 			all_ls.append_array(ld_s.get("garden_lots", []) as Array)
 			smp.call("register_settlement_paving", S["xf"], all_ls, ld_s.get("ways", []) as Array, S["pin"])
+	# Theodiga's town (xanadu/xa_theodiga_mount.gd paving: its lots, ways, benches' streets, leat and cistern)
+	var th_m := _theodiga_town_mount()
+	if th_m != null:
+		var P: Dictionary = th_m.call("paving")
+		if not P.is_empty():
+			smp.call("register_settlement_paving", P["xf"], P["lots"] as Array, P["ways"] as Array)
 	smp.call("rebuild_town_cores")
+
+
+## Theodiga's town mount (xanadu/xa_dam.gd sets it on the dam's node), or null
+func _theodiga_town_mount() -> RefCounted:
+	var dw := anchor.get_node_or_null("TheodigaDam") as Node3D if anchor != null else null
+	if dw != null and dw.has_meta("town_mount"):
+		return dw.get_meta("town_mount") as RefCounted
+	return null
 
 
 func _under_ground_ok(p: Vector3) -> bool:

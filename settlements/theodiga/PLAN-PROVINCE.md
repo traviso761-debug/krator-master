@@ -262,6 +262,36 @@ Each phase ends in its targeted tests, a rebuild and verify of what it reaches, 
 | **P5** | the dock village and its trail; the bench village; village B | `core/hamlet` tests; the walking test over the trail; shots |
 | **P6** | Misṭ-Gārḍan by the owner's choice in section 6 | scoped when we reach it |
 
+**State (2026-12-15).** P2 is committed (9a92d19ce). P3's layout is `world/hill_town.js` (from `lay_town.js`; `--bench`
+lays the old bench town): Bazaar Street and Gate Square on the strip, contour streets every 13 m of height with stair lanes
+up the fall line, the fixed buildings where their podium is lowest, the houses row by row on each street's downhill side.
+Each slot takes the first of the next 12 queued houses that fits (a rich house 14 m deep cannot stand on the 0.8 band and
+waits for a gentler row instead of holding the queue), and a house takes the deepest undercroft form its drop allows with
+at most 2.4 m of terrace-stone base below it (`BASE_MAX`, shared with the world test; the drawer's plinth skirt). On the
+present ground and on a node estimate of the stamped one, all 423 buildings place (3,941 people, every quarter within
+35%); because rows 1-6 lie on the 0.78-0.8 band, about 85% of the houses are `two-tall`.
+
+**P3 (2026-12-15).** The ground is re-baked with the shelf and terraces stamped (`theodiga_town_ground.gd`, the distant sites
+skipped; it also moved where other sessions' carves landed since 12-13: the lake basins upstream, the gorge's fillet). On it the
+hill town lays 420 buildings, 3,796 people, none unplaced, on 27 terrace streets.
+- **The benches** (`hill_town.js` `benches`): each terrace street is cut level into the slope at its downhill edge's ground, a
+  battered dry-laid retaining wall (batter 1:8, coping 0.6 m) up its uphill cut, at most 4.6 m; a flight along the wall's face
+  where a stair lane crosses. A building keeps 1.6 m clear of a street's uphill edge (`BENCH_KEEP`, the wall's foot and cut).
+  `lay_town.js` writes the cut ground (`town-cut.bin`: the bake's ground with every bench cut in, float32 at 1 m on the bake's
+  nodes, so it is the bake's own ground exactly wherever no bench is); Godot draws the town on it and the mount cuts the region's
+  ground with it through the lake towns' cut (`set_town_cuts`, key `theodiga_benches`, weighted in within 24 m of a bench); the
+  ground bake leaves it out.
+- **The leat** (`world/leat.js`, 2b): taken off the Āis Drāi at +316 where the river leaves the bake's grid (x 652, z -992) and
+  run 1.2 km along the contour, its channel's uphill edge clear of the ground, falling 4.5 m (0.37%) to the head cistern on the
+  shelf's north end (x 272, z 19, water +311.45); drawn by Guari's stone canal and basin, core/water's still surface.
+- **Checked:** `test-th-town-world.js` 24 of 24 (benches level, no building on a cut, the cut ground the bake's but for the
+  benches, the leat falling joined over the ground and clear of the town, each with a negative).
+- **Not yet:** the cistern chain under Gate Square from the dam's works, the leat's sluices and the town's fountains, rills, bath
+  and dyers (2b); the stair lanes are still ramps on the 0.8 slope between benches; a stair-lane flight's first step is on
+  the deck; the mix is 83/8/9 by lots (338 scrap, 34 Qiblai, 36 Atitlan), short of 70/20/10, because Qiblai's modular houses
+  (`89q6a`) have no slope forms (a P2-sized job: QBMOD's undercroft forms and the pack); classic Xanadu's tenth is drawn from
+  the Atitlan stone houses, which have the slope forms, not XMOD `xa_mod_*`.
+
 Throughout, the xs01 performance test is held at Theodiga with no fps loss. The town and villages are gated by distance
 as the stations are (d17d656af).
 

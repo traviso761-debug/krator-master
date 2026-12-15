@@ -34,6 +34,13 @@ func _process(_dt: float) -> bool:
 		quit(1)
 		return true
 	var groot: Node3D = region.get("root")
+	# the town's own benches' cut (xa_theodiga_mount.gd, from the records this ground lays) left out: the bake is the uncut ground
+	var keep: Array = []
+	for r_v: Variant in (region.get("town_cuts") as Array):
+		if str((r_v as Dictionary).get("key", "")) != "theodiga_benches":
+			keep.append(r_v)
+	if keep.size() != (region.get("town_cuts") as Array).size():
+		region.call("set_town_cuts", keep)
 	# the dam's frame at scale 1 (the levels' holder: the ruin's place and turn)
 	var F := Transform3D(Basis(Vector3.UP, W.rotation.y), W.position)
 	var to_region := groot.global_transform.affine_inverse() * anchor.global_transform * F
