@@ -276,8 +276,20 @@ town table, `tests/xanadu_open_test.gd` and its perf probe.
     station check replaced by every place's (its drawn point on its recorded ground). The X1 run is unchanged.
   - **Not yet:** the grass and flora (step 8), and the towns (02 mounts them at the drawn points).
   - A 16 m cell is coarser than the corridor's 10 m: the river carve is a 48 m channel.
+- **The gorge below the dam** (2026-12-15, `456842ad5`): the canyon walls meet the floor in a fillet (`_dam_foot`,
+  `DAM_FILLET` 16 m or 5.5 x the wall's lean), the brink in a smooth minimum (`DAM_BRINK` 24 m), and below the dam the
+  sheer step past the toe leans back with distance (`DAM_RUN_MIN`, `DAM_RUN_K`). The grid runs oblique to the dam's
+  frame, so a hard corner drew as teeth. `xanadu_dam_test` checks the bend across the foot (at most `BEND_MAX` 4.5 m per
+  4 m; 4.12 measured, smooth in the RTX shot; before the fix 280 m) with a negative at the dam's face. A stepped shadow
+  stays on the wall: it is the dam's own terraced face, not the ground. Shots: `xs01-gorge-shots/` in the notes folder.
+- **The towns' cut keeps the rivers' beds** (2026-12-15, patch by xs01, committed on `claude/theodiga-province-6f9ec8`):
+  `_carve_h` runs the towns' cut after the rivers; within `RIV_BED_KEEP` (10 m) of a river's line the world's ground is
+  kept, and past it the channel is cut through the town's ground (`town_keep_beds`). `xanadu_rivers_test` checks it
+  with a negative. Every later stamp must keep the beds the same way.
 
 ## Open follow-ups
+- **A tighter gorge bend** (2026-12-15): `BEND_MAX` 3 m would need a fillet about 20 m wider each side of the floor.
+  Not needed while the shot reads smooth.
 
 **The open issues, fixed and baked (2026-12-06, second round).** `bake_xanadu_ground --wide-only` and `--index-only` (X1),
 `bake_drawn_ground` and `--check` all pass, `bake_strip --check` all pass, `xanadu_open_test -- --drawn` 25/0 and X1 18/0,
