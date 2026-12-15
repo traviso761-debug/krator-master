@@ -88,7 +88,7 @@ def lint_container(f, data):
             f.err('container', 'a chunk of %d bytes is not 4-byte aligned' % clen)
         if ctype == glb.JSON_CHUNK:
             try:
-                js = json.loads(data[off:off + clen].decode('utf-8'))
+                js = json.loads(bytes(data[off:off + clen]).decode('utf-8'))   # data may be a memoryview (glb.view)
             except ValueError as e:
                 f.err('container', 'the JSON chunk does not parse: %s' % e)
                 return None, None

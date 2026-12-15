@@ -18,9 +18,13 @@ has tests in `tools/tests/test_build_checks.py` (37 checks), and `tools/test_all
 
 What the baselines hold when written (2026-12-15):
 
-- **Read-back:** 145 keys over 95 kit GLBs and the vehicles. Most are materials written more than once under one name.
+- **Read-back:** 116 keys, re-based on the integration line's exports (`krator-stage8`, 98 kit GLBs and the vehicles).
+  Most are a material written more than once *identically*: `kit_pack.py` does not share one material between pieces
+  (beast-riders 328 copies, dalab 219, ancients 179). Two materials under one name that differ (one sided and double
+  sided) are both needed and are not counted. A file the machine has no memory to read is reported "not checked",
+  never a finding: the loader reads through a memory map (`glb.view`), and the pivot check reads the JSON chunk alone.
   There are also 59 sockets written as skin joints in 9 rigged fauna files, 29 `lib` names in `ringsea-pirates` and 27 in `yusar` that name no set, the slavic procedural `lib` in two Highlands kits, six kits whose colour bake is all white (arcoforte, beast-riders, korona, voth, voth-colony, voth-scrap), and spare materials and images, untextured primitives and primitives with no material in `rift_war_carts`.
-- **Pivots:** 4,070 keys: 3,516 bases, 2,182 overhangs, 1,574 off-centre and 868 over height. Most of the bases are
+- **Pivots:** re-based on the integration line's exports (4,041 keys there). The first count, on this worktree, was 4,070 keys: 3,516 bases, 2,182 overhangs, 1,574 off-centre and 868 over height. Most of the bases are
   deliberate footings or stilts. They belong in `kits/below-floor.json` as each kit is next touched.
 - **Materials:** 597 keys: half-metals, sets owed (the Ring Sea pirates' set list), and glossy or specular minerals.
 

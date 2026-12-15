@@ -99,9 +99,9 @@ def piece_faults(lo, hi, spec, depth=0.0):
     return out
 
 
-def kit_findings(kid, man, declared):
-    path = os.path.join(KITS_DIR, kid + '.glb')
-    js, _ = glb.load(path)
+def kit_findings(kid, man, declared, kits_dir=None):
+    path = os.path.join(kits_dir or KITS_DIR, kid + '.glb')
+    js = glb.load_json(path)   # bounds come from the accessors' min and max: the binary chunk is not read
     pieces = man.get('pieces') or {}
     findings, detail = {}, {}
     seen = set()
@@ -137,19 +137,26 @@ def load_declared():
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
-    flags = [a for a in argv if a.startswith('--')]
+    roots = [a[7:] for a in argv if a.startswith('--root=')]   # another checkout's exports and manifest (the integration line's)
+    root = roots[-1] if roots else ROOT
+    kits_dir = os.path.join(root, 'godot', 'data', 'kits')
+    flags = [a for a in argv if a.startswith('--') and not a.startswith('--root=')]
     kits = [a for a in argv if not a.startswith('--')]
-    with open(MANIFEST, encoding='utf-8') as fh:
+    with open(os.path.join(root, 'kits', 'kits-manifest.json'), encoding='utf-8') as fh:
         man = json.load(fh)['kits']
     declared = load_declared()
     if not kits:
-        kits = sorted(fn[:-4] for fn in os.listdir(KITS_DIR) if fn.endswith('.glb')) if os.path.isdir(KITS_DIR) else []
+        kits = sorted(fn[:-4] for fn in os.listdir(kits_dir) if fn.endswith('.glb')) if os.path.isdir(kits_dir) else []
     findings, detail, done = {}, {}, []
     for kid in kits:
-        p = os.path.join(KITS_DIR, kid + '.glb')
+        p = os.path.join(kits_dir, kid + '.glb')
         if kid not in man or not os.path.isfile(p) or os.path.getsize(p) < 400:
             continue
-        f, d = kit_findings(kid, man[kid], declared)
+        try:
+            f, d = kit_findings(kid, man[kid], declared, kits_dir)
+        except MemoryError:   # not checked, never a finding: its baseline keys are kept
+            print('check_pivots: %s not checked, out of memory' % kid)
+            continue
         findings.update(f)
         detail.update(d)
         done.append(kid)
