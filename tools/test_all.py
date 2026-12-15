@@ -130,7 +130,9 @@ GODOT_TESTS = ['res://tests/rand/krand_test.gd', 'res://tests/names/knames_test.
                # all 51 ported cultural building kits + interior electrified/traditional lighting sanity suite
                'res://tests/kits/kits_lighting_test.gd',
                # core/audio's directors in Godot (KCUE, KSOUNDSCAPE, KMUSIC) against the JS: golden-audio.json (PLAN.md step A7)
-               'res://tests/audio/kaudio_test.gd']
+               'res://tests/audio/kaudio_test.gd',
+               # runtime hexapod & centaur rigging, two-bone planted-foot IK gaits, muscle masses & auto-fit (krator/fauna_autorig.gd)
+               'res://tests/fauna_autorig_test.gd']
 # The must-pass cases compare_shots.py scores in the nightly (M4, M5). COMPARE_ASSERT False: the step prints the table and
 # passes whatever the scores (the owner reads the first numbers); True: a pair under compare_shots.py's threshold fails the nightly.
 COMPARE_CASES = ['world-sedesert', 'world-iziz']

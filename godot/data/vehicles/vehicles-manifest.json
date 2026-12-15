@@ -2,9 +2,9 @@
   "format": "krator-vehicles-manifest",
   "version": 1,
   "collectionCount": 10,
-  "totalPieces": 4556,
-  "totalPrototypes": 4556,
-  "totalTris": 8058589,
+  "totalPieces": 4559,
+  "totalPrototypes": 4559,
+  "totalTris": 8263214,
   "order": [
     "ringsea",
     "port-ships",
@@ -30,6 +30,8 @@
         "kits/xanadu/tex"
       ],
       "blurb": "All 41 Ring Sea ships & boats, 3 Dalab Great Lake hulls, 3 Eternian State Canal barges/launches, and 4 Xanadu lake & river craft moored at true y=0 waterline with painted faction sails, bronze rams, and walkable decks.",
+      "repairedPieces": 0,
+      "repairedStrutsTotal": 0,
       "pieceCount": 50,
       "protoCount": 50,
       "totalTris": 1224605,
@@ -1850,6 +1852,8 @@
         "kits/ancients/tex"
       ],
       "blurb": "Monumental 140m–368m Ancient ocean vessels from kits/port: Container Feeder, Panamax & Ultra-Large Container Ships, 320m Angled-Deck Drone Carrier, and 150m Attack Submarine (Intact & Reclaimed Floating-Town states).",
+      "repairedPieces": 0,
+      "repairedStrutsTotal": 0,
       "pieceCount": 5,
       "protoCount": 5,
       "totalTris": 131150,
@@ -2052,6 +2056,8 @@
         "kits/mechs/tex"
       ],
       "blurb": "All 31 articulated Ancient keepers/feigners, Iziz legionary war-walkers, and Stalker hunters across 42 variants, posed in grounded IK stance with chipped livery plate, greasy steel joints, bronze trim, and painted legion banners.",
+      "repairedPieces": 0,
+      "repairedStrutsTotal": 0,
       "pieceCount": 31,
       "protoCount": 31,
       "totalTris": 247214,
@@ -3165,6 +3171,8 @@
         "kits/mechs/tex"
       ],
       "blurb": "Rigged extraplanar entities and long-striding hunters from kits/extraplanar: the Crawler, the Haloed, the 12m Stilter, and the 10m Sun-headed.",
+      "repairedPieces": 0,
+      "repairedStrutsTotal": 0,
       "pieceCount": 4,
       "protoCount": 4,
       "totalTris": 20110,
@@ -3329,6 +3337,8 @@
         "kits/motor-vehicles/tex"
       ],
       "blurb": "All 23 motor vehicles, desert buggies, six-wheelers, caravan trucks, mobile hab-crawlers, aircraft, Tungang ice/mine stock, and Ancient/Tungang Line rolling stock across 8 factions and 45 variants.",
+      "repairedPieces": 0,
+      "repairedStrutsTotal": 0,
       "pieceCount": 23,
       "protoCount": 23,
       "totalTris": 126750,
@@ -4145,6 +4155,8 @@
         "settlements/voth/tex"
       ],
       "blurb": "Ancient standard-gauge locomotives & freight/passenger rail cars alongside cultural non-motorized transport: Scyvoi & Fellgang carved vardos, Voth caravan carts, camel carts & hawdaj litters, Republican wagons, and Molu-Che haulage sleds.",
+      "repairedPieces": 0,
+      "repairedStrutsTotal": 0,
       "pieceCount": 21,
       "protoCount": 21,
       "totalTris": 61054,
@@ -4825,9 +4837,11 @@
         "kits/fauna/tex"
       ],
       "blurb": "Krator wildlife, domesticated stock, and Beast-Rider mounts across 18 ecological & cultural groups: salamanders, staghorn beetles, flyers, hyperjungle & abyssal megafauna, camels, cattle, and pack beasts.",
-      "pieceCount": 210,
-      "protoCount": 210,
-      "totalTris": 913618,
+      "repairedPieces": 0,
+      "repairedStrutsTotal": 0,
+      "pieceCount": 213,
+      "protoCount": 213,
+      "totalTris": 1118243,
       "bytes": 0,
       "cultures": [
         "abyss",
@@ -4842,6 +4856,7 @@
         "loom",
         "mounts",
         "outlands",
+        "pets",
         "riders",
         "ringsea",
         "voth",
@@ -4919,6 +4934,9 @@
         "halite-sifter",
         "salamander",
         "ostrich",
+        "runnerbird",
+        "dog",
+        "cat",
         "riding-tiger",
         "riding-raptor",
         "threehorn",
@@ -5079,7 +5097,7 @@
           ],
           "waterline": false,
           "airH": 1.444,
-          "tris": 4188,
+          "tris": 4284,
           "bounds": [
             -0.154,
             0.003,
@@ -5096,8 +5114,8 @@
           "family": "abyss",
           "role": "carnivore walks,runs,climbs",
           "blurb": "Frilled lizard (abyss group, ground/trunks/rock).",
-          "w": 0.303,
-          "d": 0.985,
+          "w": 0.312,
+          "d": 0.988,
           "h": 0.2,
           "draft": 0,
           "deckY": 0,
@@ -5107,14 +5125,14 @@
           ],
           "waterline": false,
           "airH": 0.152,
-          "tris": 4804,
+          "tris": 6196,
           "bounds": [
-            -0.148,
+            -0.153,
             0.001,
             -0.68,
-            0.155,
+            0.159,
             0.152,
-            0.305
+            0.308
           ]
         },
         "marsh-emu": {
@@ -5126,7 +5144,7 @@
           "blurb": "Marsh emu (abyss group, ground/marsh).",
           "w": 0.888,
           "d": 1.376,
-          "h": 1.97,
+          "h": 1.973,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -5134,14 +5152,14 @@
             "adult"
           ],
           "waterline": false,
-          "airH": 1.97,
-          "tris": 5946,
+          "airH": 1.973,
+          "tris": 7102,
           "bounds": [
             -0.447,
-            0.003,
+            0.002,
             -0.77,
             0.441,
-            1.97,
+            1.973,
             0.605
           ]
         },
@@ -5152,9 +5170,9 @@
           "family": "abyss",
           "role": "herbivore walks,swims",
           "blurb": "Pack lizard (abyss group, ground/pen).",
-          "w": 2.18,
-          "d": 4.593,
-          "h": 1.349,
+          "w": 2.202,
+          "d": 4.63,
+          "h": 1.385,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -5162,15 +5180,15 @@
             "olive"
           ],
           "waterline": false,
-          "airH": 1.343,
-          "tris": 7552,
+          "airH": 1.385,
+          "tris": 6638,
           "bounds": [
-            -1.061,
-            -0.006,
+            -1.069,
+            0,
             -2.8,
-            1.12,
-            1.343,
-            1.793
+            1.132,
+            1.385,
+            1.83
           ]
         },
         "riding-lizard": {
@@ -5180,9 +5198,9 @@
           "family": "abyss",
           "role": "omnivore walks,runs,swims",
           "blurb": "Riding lizard (abyss group, ground/pen/marsh).",
-          "w": 1.624,
-          "d": 3.041,
-          "h": 1.046,
+          "w": 1.637,
+          "d": 3.045,
+          "h": 1.055,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -5191,14 +5209,14 @@
           ],
           "waterline": false,
           "airH": 1.043,
-          "tris": 7832,
+          "tris": 6982,
           "bounds": [
-            -0.794,
-            -0.004,
+            -0.8,
+            -0.012,
             -1.68,
-            0.83,
+            0.837,
             1.043,
-            1.36
+            1.365
           ]
         },
         "dromedary": {
@@ -5208,9 +5226,9 @@
           "family": "abyss",
           "role": "herbivore walks,runs",
           "blurb": "Dromedary (abyss group, ground/pen).",
-          "w": 0.644,
-          "d": 2.884,
-          "h": 2.312,
+          "w": 0.651,
+          "d": 2.897,
+          "h": 2.313,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -5218,15 +5236,15 @@
             "sand"
           ],
           "waterline": false,
-          "airH": 2.312,
-          "tris": 8550,
+          "airH": 2.313,
+          "tris": 8150,
           "bounds": [
-            -0.322,
+            -0.326,
             0,
             -1.063,
-            0.322,
-            2.312,
-            1.821
+            0.326,
+            2.313,
+            1.835
           ]
         },
         "ash-runner": {
@@ -5236,9 +5254,9 @@
           "family": "ash",
           "role": "omnivore walks,runs,leaps",
           "blurb": "Ash runner (ash group, ground/rock/pen).",
-          "w": 0.48,
-          "d": 2.141,
-          "h": 0.817,
+          "w": 0.492,
+          "d": 2.135,
+          "h": 0.829,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -5246,15 +5264,15 @@
             "grey-brown, ochre bands"
           ],
           "waterline": false,
-          "airH": 0.817,
-          "tris": 4901,
+          "airH": 0.829,
+          "tris": 8756,
           "bounds": [
-            -0.24,
-            0,
+            -0.246,
+            -0.001,
             -1.27,
-            0.24,
-            0.817,
-            0.87
+            0.246,
+            0.829,
+            0.865
           ]
         },
         "bay-soarer": {
@@ -5322,7 +5340,7 @@
           "blurb": "Plains grazer (bay group, ground).",
           "w": 0.912,
           "d": 3.328,
-          "h": 2.474,
+          "h": 2.603,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -5330,14 +5348,14 @@
             "tawny"
           ],
           "waterline": false,
-          "airH": 2.474,
-          "tris": 6690,
+          "airH": 2.596,
+          "tris": 8194,
           "bounds": [
             -0.456,
-            0,
+            -0.008,
             -1.376,
             0.456,
-            2.474,
+            2.596,
             1.952
           ]
         },
@@ -5348,8 +5366,8 @@
           "family": "bay",
           "role": "carnivore walks,runs,leaps",
           "blurb": "Savannah stalker (bay group, ground).",
-          "w": 0.703,
-          "d": 3.675,
+          "w": 0.704,
+          "d": 3.678,
           "h": 1.723,
           "draft": 0,
           "deckY": 0,
@@ -5359,14 +5377,14 @@
           ],
           "waterline": false,
           "airH": 1.723,
-          "tris": 8224,
+          "tris": 8324,
           "bounds": [
-            -0.351,
+            -0.352,
             0,
-            -1.982,
-            0.351,
+            -1.986,
+            0.352,
             1.723,
-            1.693
+            1.692
           ]
         },
         "bay-swimmer": {
@@ -5629,7 +5647,7 @@
           "role": "omnivore walks,runs,wades",
           "blurb": "Sand strider (desert group, ground/shallows).",
           "w": 0.791,
-          "d": 2.659,
+          "d": 2.656,
           "h": 2.982,
           "draft": 0,
           "deckY": 0,
@@ -5639,14 +5657,14 @@
           ],
           "waterline": false,
           "airH": 2.98,
-          "tris": 5388,
+          "tris": 6480,
           "bounds": [
             -0.394,
             -0.002,
             -1.228,
             0.397,
             2.98,
-            1.43
+            1.428
           ]
         },
         "rock-lizard": {
@@ -5657,7 +5675,7 @@
           "role": "omnivore walks,runs,climbs",
           "blurb": "Rock lizard (desert group, rock/ground).",
           "w": 0.2,
-          "d": 0.404,
+          "d": 0.4,
           "h": 0.2,
           "draft": 0,
           "deckY": 0,
@@ -5667,14 +5685,14 @@
           ],
           "waterline": false,
           "airH": 0.1,
-          "tris": 4880,
+          "tris": 7096,
           "bounds": [
-            -0.092,
-            0.002,
+            -0.096,
+            0.001,
             -0.221,
-            0.092,
+            0.096,
             0.049,
-            0.183
+            0.179
           ]
         },
         "mule-deer": {
@@ -5686,7 +5704,7 @@
           "blurb": "Canyon mule deer (desert group, ground/shallows).",
           "w": 0.552,
           "d": 1.635,
-          "h": 1.885,
+          "h": 1.893,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -5695,10 +5713,10 @@
           ],
           "waterline": false,
           "airH": 1.884,
-          "tris": 8880,
+          "tris": 9092,
           "bounds": [
             -0.276,
-            -0.001,
+            -0.01,
             -0.636,
             0.276,
             1.884,
@@ -5713,8 +5731,8 @@
           "role": "omnivore walks,runs,leaps,swims",
           "blurb": "Coyote (desert group, ground/rock).",
           "w": 0.239,
-          "d": 1.151,
-          "h": 0.869,
+          "d": 1.152,
+          "h": 0.874,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -5722,15 +5740,15 @@
             "Adult"
           ],
           "waterline": false,
-          "airH": 0.869,
-          "tris": 7736,
+          "airH": 0.874,
+          "tris": 9056,
           "bounds": [
             -0.12,
-            0.001,
+            0,
             -0.527,
             0.12,
-            0.869,
-            0.623
+            0.874,
+            0.625
           ]
         },
         "cattle": {
@@ -5740,9 +5758,9 @@
           "family": "farm",
           "role": "herbivore walks,runs",
           "blurb": "Cattle (farm group, ground/pen).",
-          "w": 0.757,
+          "w": 0.826,
           "d": 2.637,
-          "h": 1.637,
+          "h": 1.641,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -5751,12 +5769,12 @@
           ],
           "waterline": false,
           "airH": 1.637,
-          "tris": 8756,
+          "tris": 7274,
           "bounds": [
-            -0.379,
-            0,
+            -0.413,
+            -0.005,
             -1.085,
-            0.379,
+            0.413,
             1.637,
             1.552
           ]
@@ -5769,8 +5787,8 @@
           "role": "herbivore walks,runs,wades,swims",
           "blurb": "Water buffalo (farm group, ground/marsh/shallows/water/pen).",
           "w": 1.38,
-          "d": 3.079,
-          "h": 1.984,
+          "d": 3.066,
+          "h": 1.99,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -5779,14 +5797,14 @@
           ],
           "waterline": false,
           "airH": 1.984,
-          "tris": 7522,
+          "tris": 6156,
           "bounds": [
             -0.69,
-            0,
+            -0.007,
             -1.273,
             0.69,
             1.984,
-            1.807
+            1.793
           ]
         },
         "yak": {
@@ -5797,8 +5815,8 @@
           "role": "herbivore walks,runs,climbs",
           "blurb": "Yak (farm group, ground/rock/pen).",
           "w": 1.384,
-          "d": 2.677,
-          "h": 1.597,
+          "d": 2.672,
+          "h": 1.601,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -5807,14 +5825,14 @@
           ],
           "waterline": false,
           "airH": 1.597,
-          "tris": 8120,
+          "tris": 7608,
           "bounds": [
             -0.704,
-            0,
+            -0.004,
             -1.13,
             0.681,
             1.597,
-            1.547
+            1.542
           ]
         },
         "bison": {
@@ -5825,8 +5843,8 @@
           "role": "herbivore walks,runs,swims",
           "blurb": "Steppe bison (farm group, ground/pen).",
           "w": 1.209,
-          "d": 2.754,
-          "h": 1.892,
+          "d": 2.766,
+          "h": 1.905,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -5834,15 +5852,15 @@
             "bull"
           ],
           "waterline": false,
-          "airH": 1.892,
-          "tris": 8824,
+          "airH": 1.899,
+          "tris": 7602,
           "bounds": [
             -0.6,
-            0,
-            -1.15,
+            -0.006,
+            -1.159,
             0.608,
-            1.892,
-            1.604
+            1.899,
+            1.607
           ]
         },
         "horse": {
@@ -5852,9 +5870,9 @@
           "family": "farm",
           "role": "herbivore walks,runs,leaps",
           "blurb": "Horse (farm group, ground/pen).",
-          "w": 0.604,
-          "d": 2.543,
-          "h": 2.208,
+          "w": 0.666,
+          "d": 2.546,
+          "h": 2.21,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -5863,14 +5881,14 @@
           ],
           "waterline": false,
           "airH": 2.203,
-          "tris": 7844,
+          "tris": 7056,
           "bounds": [
-            -0.302,
-            -0.005,
+            -0.333,
+            -0.007,
             -1.112,
-            0.302,
+            0.333,
             2.203,
-            1.431
+            1.433
           ]
         },
         "sheep": {
@@ -5880,9 +5898,9 @@
           "family": "farm",
           "role": "herbivore walks,runs,leaps",
           "blurb": "Sheep (farm group, ground/rock/pen).",
-          "w": 0.673,
-          "d": 1.372,
-          "h": 0.96,
+          "w": 0.671,
+          "d": 1.373,
+          "h": 0.966,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -5890,15 +5908,15 @@
             "ewe, white"
           ],
           "waterline": false,
-          "airH": 0.96,
-          "tris": 8832,
+          "airH": 0.966,
+          "tris": 7828,
           "bounds": [
-            -0.333,
+            -0.33,
             0,
             -0.62,
-            0.339,
-            0.96,
-            0.752
+            0.341,
+            0.966,
+            0.753
           ]
         },
         "pig": {
@@ -5908,9 +5926,9 @@
           "family": "farm",
           "role": "omnivore walks,runs",
           "blurb": "Pig (farm group, ground/pen).",
-          "w": 0.585,
+          "w": 0.596,
           "d": 1.555,
-          "h": 0.82,
+          "h": 0.822,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -5919,14 +5937,14 @@
           ],
           "waterline": false,
           "airH": 0.82,
-          "tris": 6724,
+          "tris": 5748,
           "bounds": [
-            -0.292,
-            0,
+            -0.298,
+            -0.002,
             -0.672,
-            0.292,
+            0.298,
             0.82,
-            0.884
+            0.883
           ]
         },
         "hen": {
@@ -5937,7 +5955,7 @@
           "role": "omnivore walks,runs,flies",
           "blurb": "Hen (farm group, ground/pen).",
           "w": 0.256,
-          "d": 0.43,
+          "d": 0.431,
           "h": 0.469,
           "draft": 0,
           "deckY": 0,
@@ -5947,10 +5965,10 @@
           ],
           "waterline": false,
           "airH": 0.469,
-          "tris": 3590,
+          "tris": 4767,
           "bounds": [
             -0.128,
-            0.002,
+            0.001,
             -0.222,
             0.128,
             0.469,
@@ -5965,8 +5983,8 @@
           "role": "omnivore walks,swims,flies",
           "blurb": "Duck (farm group, ground/water/shallows/marsh/pen).",
           "w": 0.246,
-          "d": 0.558,
-          "h": 0.435,
+          "d": 0.557,
+          "h": 0.434,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -5974,15 +5992,15 @@
             "white"
           ],
           "waterline": false,
-          "airH": 0.435,
-          "tris": 2608,
+          "airH": 0.434,
+          "tris": 4098,
           "bounds": [
             -0.123,
             0.001,
             -0.282,
             0.123,
-            0.435,
-            0.276
+            0.434,
+            0.275
           ]
         },
         "dalab-lizard": {
@@ -5993,8 +6011,8 @@
           "role": "herbivore walks,runs,swims",
           "blurb": "Dalab lizard (farm group, ground/pen).",
           "w": 1.573,
-          "d": 2.622,
-          "h": 0.689,
+          "d": 2.595,
+          "h": 0.704,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -6003,14 +6021,14 @@
           ],
           "waterline": false,
           "airH": 0.689,
-          "tris": 4508,
+          "tris": 7010,
           "bounds": [
             -0.787,
-            0,
-            -1.451,
+            -0.015,
+            -1.46,
             0.787,
             0.689,
-            1.171
+            1.135
           ]
         },
         "quetzalcoatlus": {
@@ -6216,9 +6234,9 @@
           "family": "hyperjungle",
           "role": "herbivore walks,runs",
           "blurb": "Hyperjungle strider (hyperjungle group, ground).",
-          "w": 2.279,
-          "d": 8.587,
-          "h": 6.546,
+          "w": 2.266,
+          "d": 8.588,
+          "h": 6.529,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -6227,14 +6245,14 @@
           ],
           "waterline": false,
           "airH": 6.529,
-          "tris": 8748,
+          "tris": 8090,
           "bounds": [
-            -1.139,
-            -0.017,
+            -1.133,
+            0,
             -4.057,
-            1.139,
+            1.133,
             6.529,
-            4.53
+            4.531
           ]
         },
         "bough-sloth": {
@@ -6245,7 +6263,7 @@
           "role": "herbivore climbs",
           "blurb": "Bough sloth (hyperjungle group, canopy/trunks).",
           "w": 1.353,
-          "d": 1.699,
+          "d": 1.767,
           "h": 1.853,
           "draft": 0,
           "deckY": 0,
@@ -6255,14 +6273,14 @@
           ],
           "waterline": false,
           "airH": 1.853,
-          "tris": 6904,
+          "tris": 7792,
           "bounds": [
             -0.682,
             0.029,
-            -0.775,
+            -0.84,
             0.671,
             1.853,
-            0.924
+            0.927
           ]
         },
         "lattice-mantis": {
@@ -6273,8 +6291,8 @@
           "role": "carnivore walks,climbs,leaps",
           "blurb": "Lattice mantis (hyperjungle group, ground/canopy/trunks).",
           "w": 0.711,
-          "d": 1.606,
-          "h": 1.008,
+          "d": 1.607,
+          "h": 1.006,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -6282,15 +6300,15 @@
             "leaf green"
           ],
           "waterline": false,
-          "airH": 0.996,
-          "tris": 4324,
+          "airH": 0.994,
+          "tris": 4852,
           "bounds": [
             -0.355,
             -0.012,
             -0.82,
             0.355,
-            0.996,
-            0.786
+            0.994,
+            0.787
           ]
         },
         "bowl-mantis": {
@@ -6302,7 +6320,7 @@
           "blurb": "Bowl mantis (hyperjungle group, ground/marsh).",
           "w": 0.995,
           "d": 2.249,
-          "h": 1.411,
+          "h": 1.409,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -6310,14 +6328,14 @@
             "salt scrub"
           ],
           "waterline": false,
-          "airH": 1.394,
-          "tris": 4324,
+          "airH": 1.392,
+          "tris": 4852,
           "bounds": [
             -0.498,
             -0.017,
             -1.148,
             0.498,
-            1.394,
+            1.392,
             1.101
           ]
         },
@@ -6804,9 +6822,9 @@
           "family": "hyperjungle",
           "role": "carnivore walks,leaps,climbs",
           "blurb": "Lantern tree frog (hyperjungle group, canopy/trunks/marsh/ground).",
-          "w": 0.492,
-          "d": 0.594,
-          "h": 0.395,
+          "w": 0.442,
+          "d": 0.587,
+          "h": 0.371,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -6814,15 +6832,15 @@
             "emerald, gold-flanked"
           ],
           "waterline": false,
-          "airH": 0.379,
-          "tris": 3260,
+          "airH": 0.36,
+          "tris": 5420,
           "bounds": [
-            -0.246,
-            -0.017,
+            -0.221,
+            -0.011,
             -0.24,
-            0.246,
-            0.379,
-            0.354
+            0.221,
+            0.36,
+            0.347
           ]
         },
         "forest-tapir": {
@@ -6833,8 +6851,8 @@
           "role": "herbivore walks,runs,swims",
           "blurb": "Forest tapir (hyperjungle group, ground/marsh/shallows).",
           "w": 0.644,
-          "d": 2.508,
-          "h": 1.054,
+          "d": 2.52,
+          "h": 1.047,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -6843,14 +6861,14 @@
           ],
           "waterline": false,
           "airH": 1.047,
-          "tris": 2468,
+          "tris": 5012,
           "bounds": [
             -0.322,
-            -0.007,
-            -0.994,
+            0,
+            -0.992,
             0.322,
             1.047,
-            1.514
+            1.528
           ]
         },
         "vine-boa": {
@@ -6889,8 +6907,8 @@
           "role": "herbivore walks,runs,climbs,leaps",
           "blurb": "Drylands goat (livestock group, ground/rock/pen).",
           "w": 0.702,
-          "d": 1.416,
-          "h": 1.336,
+          "d": 1.385,
+          "h": 1.326,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -6898,15 +6916,15 @@
             "billy, black"
           ],
           "waterline": false,
-          "airH": 1.333,
-          "tris": 3780,
+          "airH": 1.322,
+          "tris": 5360,
           "bounds": [
             -0.424,
-            -0.003,
-            -0.647,
+            -0.004,
+            -0.626,
             0.278,
-            1.333,
-            0.769
+            1.322,
+            0.759
           ]
         },
         "cable-stryder": {
@@ -6916,9 +6934,9 @@
           "family": "loom",
           "role": "carnivore walks,climbs",
           "blurb": "Cable-stryder (loom group, canopy/rock).",
-          "w": 1.061,
-          "d": 2.907,
-          "h": 0.463,
+          "w": 1.046,
+          "d": 2.798,
+          "h": 0.478,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -6926,15 +6944,15 @@
             "rust-banded"
           ],
           "waterline": false,
-          "airH": 0.46,
-          "tris": 6644,
+          "airH": 0.478,
+          "tris": 5518,
           "bounds": [
-            -0.53,
-            -0.004,
-            -2.152,
-            0.53,
-            0.46,
-            0.755
+            -0.521,
+            0,
+            -2.092,
+            0.525,
+            0.478,
+            0.706
           ]
         },
         "halite-sifter": {
@@ -6944,9 +6962,9 @@
           "family": "loom",
           "role": "herbivore walks",
           "blurb": "Halite sifter (loom group, ground/shallows).",
-          "w": 2.775,
-          "d": 5.699,
-          "h": 1.673,
+          "w": 2.79,
+          "d": 5.518,
+          "h": 1.63,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -6954,15 +6972,15 @@
             "salt-white"
           ],
           "waterline": false,
-          "airH": 1.665,
-          "tris": 6912,
+          "airH": 1.63,
+          "tris": 6938,
           "bounds": [
-            -1.388,
-            -0.008,
-            -3.387,
-            1.388,
-            1.665,
-            2.312
+            -1.395,
+            0,
+            -3.339,
+            1.395,
+            1.63,
+            2.179
           ]
         },
         "salamander": {
@@ -6972,9 +6990,9 @@
           "family": "mounts",
           "role": "carnivore walks,runs,swims",
           "blurb": "Fire salamander (mounts group, ground/marsh/shallows).",
-          "w": 1.83,
-          "d": 4.884,
-          "h": 1.25,
+          "w": 1.954,
+          "d": 4.834,
+          "h": 1.265,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -6983,14 +7001,14 @@
           ],
           "waterline": false,
           "airH": 1.25,
-          "tris": 4344,
+          "tris": 7260,
           "bounds": [
-            -0.915,
-            0,
+            -0.976,
+            -0.015,
             -2.553,
-            0.915,
+            0.979,
             1.25,
-            2.331
+            2.281
           ]
         },
         "ostrich": {
@@ -7001,8 +7019,8 @@
           "role": "omnivore walks,runs",
           "blurb": "Ostrich (outlands group, ground/pen).",
           "w": 0.705,
-          "d": 2.332,
-          "h": 2.567,
+          "d": 2.331,
+          "h": 2.559,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -7011,14 +7029,98 @@
           ],
           "waterline": false,
           "airH": 2.559,
-          "tris": 5060,
+          "tris": 6568,
           "bounds": [
             -0.351,
-            -0.009,
+            0,
             -1.11,
             0.354,
             2.559,
-            1.222
+            1.221
+          ]
+        },
+        "runnerbird": {
+          "key": "runnerbird",
+          "name": "Runner bird",
+          "culture": "outlands",
+          "family": "outlands",
+          "role": "carnivore walks,runs,leaps",
+          "blurb": "Runner bird (outlands group, ground/rock).",
+          "w": 0.274,
+          "d": 1.041,
+          "h": 1.072,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Tripo model (baked maps)"
+          ],
+          "waterline": false,
+          "airH": 1.072,
+          "tris": 4504,
+          "bounds": [
+            -0.137,
+            0,
+            -0.554,
+            0.137,
+            1.072,
+            0.487
+          ]
+        },
+        "dog": {
+          "key": "dog",
+          "name": "Dog",
+          "culture": "pets",
+          "family": "pets",
+          "role": "omnivore walks,runs,leaps",
+          "blurb": "Dog (pets group, ground/pen).",
+          "w": 0.2,
+          "d": 0.831,
+          "h": 0.68,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "farm dog, tan and black"
+          ],
+          "waterline": false,
+          "airH": 0.68,
+          "tris": 3504,
+          "bounds": [
+            -0.099,
+            0,
+            -0.413,
+            0.099,
+            0.68,
+            0.417
+          ]
+        },
+        "cat": {
+          "key": "cat",
+          "name": "Cat",
+          "culture": "pets",
+          "family": "pets",
+          "role": "carnivore walks,runs,climbs,leaps",
+          "blurb": "Cat (pets group, ground/pen/rock).",
+          "w": 0.2,
+          "d": 0.497,
+          "h": 0.362,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "tabby"
+          ],
+          "waterline": false,
+          "airH": 0.362,
+          "tris": 2638,
+          "bounds": [
+            -0.061,
+            0,
+            -0.254,
+            0.061,
+            0.362,
+            0.243
           ]
         },
         "riding-tiger": {
@@ -7028,9 +7130,9 @@
           "family": "riders",
           "role": "carnivore walks,runs,leaps,swims,climbs",
           "blurb": "Riding tiger (riders group, ground/pen).",
-          "w": 0.942,
-          "d": 5.268,
-          "h": 1.852,
+          "w": 0.882,
+          "d": 5.243,
+          "h": 1.812,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -7038,15 +7140,15 @@
             "jungle orange"
           ],
           "waterline": false,
-          "airH": 1.852,
-          "tris": 5588,
+          "airH": 1.812,
+          "tris": 9698,
           "bounds": [
-            -0.471,
+            -0.441,
             0,
             -3,
-            0.471,
-            1.852,
-            2.268
+            0.441,
+            1.812,
+            2.243
           ]
         },
         "riding-raptor": {
@@ -7056,9 +7158,9 @@
           "family": "riders",
           "role": "carnivore walks,runs,leaps",
           "blurb": "Riding raptor (riders group, ground/pen).",
-          "w": 1.026,
-          "d": 5.778,
-          "h": 3.032,
+          "w": 0.933,
+          "d": 5.787,
+          "h": 3.042,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -7066,15 +7168,15 @@
             "jungle green, barred"
           ],
           "waterline": false,
-          "airH": 3.032,
-          "tris": 4650,
+          "airH": 3.042,
+          "tris": 7718,
           "bounds": [
-            -0.513,
+            -0.466,
             0,
             -3.5,
-            0.513,
-            3.032,
-            2.278
+            0.466,
+            3.042,
+            2.287
           ]
         },
         "threehorn": {
@@ -7086,7 +7188,7 @@
           "blurb": "Threehorn (riders group, ground/marsh/pen).",
           "w": 2.937,
           "d": 9.091,
-          "h": 3.223,
+          "h": 3.241,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -7095,10 +7197,10 @@
           ],
           "waterline": false,
           "airH": 3.223,
-          "tris": 6466,
+          "tris": 8066,
           "bounds": [
             -1.469,
-            0,
+            -0.018,
             -4.4,
             1.469,
             3.223,
@@ -7113,7 +7215,7 @@
           "role": "herbivore walks,wades",
           "blurb": "Hardshell (riders group, ground/marsh/pen).",
           "w": 2.6,
-          "d": 5.243,
+          "d": 5.145,
           "h": 2.12,
           "draft": 0,
           "deckY": 0,
@@ -7123,14 +7225,14 @@
           ],
           "waterline": false,
           "airH": 2.12,
-          "tris": 5844,
+          "tris": 7300,
           "bounds": [
             -1.3,
             0,
             -2.85,
             1.3,
             2.12,
-            2.393
+            2.295
           ]
         },
         "jungle-mammoth": {
@@ -7141,8 +7243,8 @@
           "role": "herbivore walks,runs,wades,swims",
           "blurb": "Jungle mammoth (riders group, ground/marsh/shallows/pen).",
           "w": 2.842,
-          "d": 7.601,
-          "h": 4.268,
+          "d": 7.6,
+          "h": 4.241,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -7150,15 +7252,15 @@
             "russet-haired"
           ],
           "waterline": false,
-          "airH": 4.268,
-          "tris": 7136,
+          "airH": 4.241,
+          "tris": 8174,
           "bounds": [
             -1.449,
             0,
             -2.5,
             1.393,
-            4.268,
-            5.1
+            4.241,
+            5.099
           ]
         },
         "giant-sea-lion": {
@@ -7168,9 +7270,9 @@
           "family": "ringsea",
           "role": "carnivore swims,walks",
           "blurb": "Giant sea lion (ringsea group, water/shallows/rock).",
-          "w": 1.905,
-          "d": 4.168,
-          "h": 1.799,
+          "w": 1.899,
+          "d": 4.214,
+          "h": 1.762,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -7178,14 +7280,14 @@
             "bull, golden-brown, maned"
           ],
           "waterline": false,
-          "airH": 1.799,
-          "tris": 2858,
+          "airH": 1.758,
+          "tris": 4916,
           "bounds": [
-            -0.953,
-            0.011,
-            -2.1,
-            0.953,
-            1.799,
+            -0.949,
+            -0.004,
+            -2.146,
+            0.949,
+            1.758,
             2.068
           ]
         },
@@ -7235,7 +7337,7 @@
           ],
           "waterline": false,
           "airH": 0.348,
-          "tris": 2024,
+          "tris": 2120,
           "bounds": [
             -0.147,
             0.001,
@@ -7263,7 +7365,7 @@
           ],
           "waterline": false,
           "airH": 0.671,
-          "tris": 3052,
+          "tris": 3148,
           "bounds": [
             -0.355,
             0.003,
@@ -7291,7 +7393,7 @@
           ],
           "waterline": false,
           "airH": 16.069,
-          "tris": 7552,
+          "tris": 7672,
           "bounds": [
             -6.867,
             0,
@@ -7308,9 +7410,9 @@
           "family": "voth",
           "role": "carnivore walks,runs,leaps,swims",
           "blurb": "Arena tiger (voth group, ground/pen).",
-          "w": 0.799,
-          "d": 4.945,
-          "h": 1.794,
+          "w": 0.792,
+          "d": 4.949,
+          "h": 1.755,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -7318,15 +7420,15 @@
             "Adult"
           ],
           "waterline": false,
-          "airH": 1.794,
-          "tris": 8708,
+          "airH": 1.755,
+          "tris": 8186,
           "bounds": [
-            -0.4,
+            -0.396,
             0,
             -3.042,
-            0.4,
-            1.794,
-            1.903
+            0.396,
+            1.755,
+            1.907
           ]
         },
         "pit-lizard": {
@@ -7336,9 +7438,9 @@
           "family": "voth",
           "role": "carnivore walks,runs,swims",
           "blurb": "Pit lizard (voth group, ground/rock/pen).",
-          "w": 1.913,
-          "d": 3.93,
-          "h": 1.167,
+          "w": 1.937,
+          "d": 3.919,
+          "h": 1.159,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -7346,15 +7448,15 @@
             "Adult"
           ],
           "waterline": false,
-          "airH": 1.167,
-          "tris": 5018,
+          "airH": 1.159,
+          "tris": 7280,
           "bounds": [
-            -0.956,
+            -0.969,
             0,
             -2.117,
-            0.956,
-            1.167,
-            1.813
+            0.969,
+            1.159,
+            1.802
           ]
         },
         "giant-beetle": {
@@ -7375,7 +7477,7 @@
           ],
           "waterline": false,
           "airH": 1.351,
-          "tris": 6012,
+          "tris": 6108,
           "bounds": [
             -1.646,
             -0.004,
@@ -7403,7 +7505,7 @@
           ],
           "waterline": false,
           "airH": 1.731,
-          "tris": 7004,
+          "tris": 7100,
           "bounds": [
             -1.477,
             -0.003,
@@ -7420,9 +7522,9 @@
           "family": "wild",
           "role": "herbivore walks,runs",
           "blurb": "Lowland aurochs (wild group, ground).",
-          "w": 0.819,
-          "d": 3.914,
-          "h": 2.276,
+          "w": 0.792,
+          "d": 3.855,
+          "h": 2.278,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -7430,15 +7532,15 @@
             "bull, black with a pale saddle stripe"
           ],
           "waterline": false,
-          "airH": 2.271,
-          "tris": 3108,
+          "airH": 2.269,
+          "tris": 6266,
           "bounds": [
-            -0.41,
-            -0.005,
-            -1.923,
-            0.41,
-            2.271,
-            1.99
+            -0.396,
+            -0.009,
+            -1.905,
+            0.396,
+            2.269,
+            1.949
           ]
         },
         "swift-pronghorn": {
@@ -7448,9 +7550,9 @@
           "family": "wild",
           "role": "herbivore walks,runs",
           "blurb": "Swift pronghorn (wild group, ground).",
-          "w": 0.308,
-          "d": 1.871,
-          "h": 1.814,
+          "w": 0.326,
+          "d": 1.774,
+          "h": 1.816,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -7458,15 +7560,15 @@
             "tawny"
           ],
           "waterline": false,
-          "airH": 1.809,
-          "tris": 3052,
+          "airH": 1.814,
+          "tris": 5964,
           "bounds": [
-            -0.154,
-            -0.005,
-            -0.683,
-            0.154,
-            1.809,
-            1.188
+            -0.163,
+            -0.002,
+            -0.652,
+            0.163,
+            1.814,
+            1.122
           ]
         },
         "red-dire-fox": {
@@ -7476,9 +7578,9 @@
           "family": "wild",
           "role": "carnivore walks,runs",
           "blurb": "Red dire-fox (wild group, ground).",
-          "w": 0.311,
-          "d": 2.287,
-          "h": 1.189,
+          "w": 0.331,
+          "d": 2.224,
+          "h": 1.215,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -7486,15 +7588,15 @@
             "rust red"
           ],
           "waterline": false,
-          "airH": 1.184,
-          "tris": 2768,
+          "airH": 1.215,
+          "tris": 7508,
           "bounds": [
-            -0.155,
-            -0.005,
-            -1.23,
-            0.155,
-            1.184,
-            1.057
+            -0.165,
+            0,
+            -1.206,
+            0.165,
+            1.215,
+            1.018
           ]
         },
         "marsh-harrier": {
@@ -7532,9 +7634,9 @@
           "family": "wild",
           "role": "herbivore swims,walks",
           "blurb": "Giant beaver (wild group, water/shallows/marsh).",
-          "w": 0.572,
-          "d": 2.032,
-          "h": 0.875,
+          "w": 0.601,
+          "d": 1.969,
+          "h": 0.805,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -7542,15 +7644,15 @@
             "brown"
           ],
           "waterline": false,
-          "airH": 0.855,
-          "tris": 2800,
+          "airH": 0.795,
+          "tris": 6708,
           "bounds": [
-            -0.286,
-            -0.02,
-            -1.055,
-            0.286,
-            0.855,
-            0.977
+            -0.3,
+            -0.01,
+            -1.026,
+            0.3,
+            0.795,
+            0.943
           ]
         },
         "duckbill-browser": {
@@ -7560,9 +7662,9 @@
           "family": "wild",
           "role": "herbivore walks,runs",
           "blurb": "Duckbill browser (wild group, ground/marsh).",
-          "w": 0.771,
-          "d": 5.48,
-          "h": 2.644,
+          "w": 0.817,
+          "d": 5.281,
+          "h": 2.636,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -7570,15 +7672,15 @@
             "green, banded"
           ],
           "waterline": false,
-          "airH": 2.639,
-          "tris": 3126,
+          "airH": 2.636,
+          "tris": 6285,
           "bounds": [
-            -0.385,
-            -0.005,
-            -2.98,
-            0.385,
-            2.639,
-            2.5
+            -0.408,
+            0,
+            -2.896,
+            0.408,
+            2.636,
+            2.385
           ]
         },
         "tricorn": {
@@ -7588,9 +7690,9 @@
           "family": "wild",
           "role": "herbivore walks,runs",
           "blurb": "Tricorn (wild group, ground).",
-          "w": 1.574,
-          "d": 4.397,
-          "h": 2.315,
+          "w": 1.523,
+          "d": 4.306,
+          "h": 2.303,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -7598,15 +7700,15 @@
             "grey-brown"
           ],
           "waterline": false,
-          "airH": 2.31,
-          "tris": 2992,
+          "airH": 2.303,
+          "tris": 6384,
           "bounds": [
-            -0.787,
-            -0.005,
-            -1.983,
-            0.787,
-            2.31,
-            2.414
+            -0.762,
+            0,
+            -1.896,
+            0.762,
+            2.303,
+            2.41
           ]
         },
         "ridge-raptor": {
@@ -7616,9 +7718,9 @@
           "family": "wild",
           "role": "carnivore walks,runs,leaps",
           "blurb": "Ridge raptor (wild group, ground).",
-          "w": 0.434,
-          "d": 3.967,
-          "h": 1.901,
+          "w": 0.42,
+          "d": 3.841,
+          "h": 1.889,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -7626,15 +7728,15 @@
             "rust, striped"
           ],
           "waterline": false,
-          "airH": 1.9,
-          "tris": 2422,
+          "airH": 1.889,
+          "tris": 4761,
           "bounds": [
-            -0.217,
-            -0.001,
-            -2.28,
-            0.217,
-            1.9,
-            1.686
+            -0.21,
+            0,
+            -2.236,
+            0.21,
+            1.889,
+            1.605
           ]
         },
         "sail-wing": {
@@ -7672,9 +7774,9 @@
           "family": "wild",
           "role": "carnivore swims,walks",
           "blurb": "Long-snout gharial (wild group, water/shallows/marsh).",
-          "w": 0.764,
-          "d": 6.015,
-          "h": 0.472,
+          "w": 0.76,
+          "d": 5.836,
+          "h": 0.458,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -7682,15 +7784,15 @@
             "olive"
           ],
           "waterline": false,
-          "airH": 0.472,
-          "tris": 2488,
+          "airH": 0.458,
+          "tris": 5028,
           "bounds": [
-            -0.382,
+            -0.38,
             0,
-            -3.48,
-            0.382,
-            0.472,
-            2.535
+            -3.396,
+            0.38,
+            0.458,
+            2.44
           ]
         },
         "plateau-kiang": {
@@ -7700,9 +7802,9 @@
           "family": "wild",
           "role": "herbivore walks,runs",
           "blurb": "Plateau kiang (wild group, ground).",
-          "w": 0.427,
-          "d": 3.144,
-          "h": 2.028,
+          "w": 0.466,
+          "d": 3.071,
+          "h": 2.04,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -7710,15 +7812,15 @@
             "chestnut"
           ],
           "waterline": false,
-          "airH": 2.023,
-          "tris": 2908,
+          "airH": 2.03,
+          "tris": 5682,
           "bounds": [
-            -0.214,
-            -0.005,
-            -1.423,
-            0.214,
-            2.023,
-            1.72
+            -0.233,
+            -0.009,
+            -1.425,
+            0.233,
+            2.03,
+            1.646
           ]
         },
         "cloud-leopard": {
@@ -7728,9 +7830,9 @@
           "family": "wild",
           "role": "carnivore walks,runs,climbs,leaps",
           "blurb": "Cloud leopard (wild group, ground/rock).",
-          "w": 0.374,
-          "d": 2.817,
-          "h": 0.94,
+          "w": 0.378,
+          "d": 2.747,
+          "h": 0.928,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -7738,15 +7840,15 @@
             "grey cloud"
           ],
           "waterline": false,
-          "airH": 0.935,
-          "tris": 2848,
+          "airH": 0.928,
+          "tris": 7548,
           "bounds": [
-            -0.187,
-            -0.005,
-            -1.73,
-            0.187,
-            0.935,
-            1.087
+            -0.189,
+            0,
+            -1.698,
+            0.189,
+            0.928,
+            1.049
           ]
         },
         "bone-eater": {
@@ -7812,9 +7914,9 @@
           "family": "wild",
           "role": "herbivore walks,runs",
           "blurb": "Lichen-cropper (wild group, ground/rock).",
-          "w": 1,
-          "d": 2.673,
-          "h": 1.399,
+          "w": 0.992,
+          "d": 2.597,
+          "h": 1.357,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -7822,15 +7924,15 @@
             "grey-green"
           ],
           "waterline": false,
-          "airH": 1.384,
-          "tris": 2932,
+          "airH": 1.357,
+          "tris": 6530,
           "bounds": [
-            -0.5,
-            -0.015,
-            -1.184,
-            0.5,
-            1.384,
-            1.489
+            -0.496,
+            0,
+            -1.128,
+            0.496,
+            1.357,
+            1.469
           ]
         },
         "slime-grazer": {
@@ -7868,9 +7970,9 @@
           "family": "wild",
           "role": "carnivore walks,runs",
           "blurb": "Rift stalker (wild group, ground/rock).",
-          "w": 0.299,
-          "d": 3.464,
-          "h": 1.902,
+          "w": 0.306,
+          "d": 3.419,
+          "h": 1.937,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -7878,15 +7980,15 @@
             "violet, green-lit"
           ],
           "waterline": false,
-          "airH": 1.902,
-          "tris": 2572,
+          "airH": 1.926,
+          "tris": 7194,
           "bounds": [
-            -0.149,
-            0.001,
-            -1.723,
-            0.149,
-            1.902,
-            1.74
+            -0.153,
+            -0.012,
+            -1.737,
+            0.153,
+            1.926,
+            1.681
           ]
         },
         "glow-wing": {
@@ -7952,9 +8054,9 @@
           "family": "wild",
           "role": "herbivore walks,runs,climbs,leaps",
           "blurb": "Badland bighorn (wild group, rock/ground).",
-          "w": 0.769,
-          "d": 1.793,
-          "h": 1.438,
+          "w": 0.753,
+          "d": 1.704,
+          "h": 1.439,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -7962,15 +8064,15 @@
             "tan, white rump"
           ],
           "waterline": false,
-          "airH": 1.433,
-          "tris": 3316,
+          "airH": 1.434,
+          "tris": 6220,
           "bounds": [
-            -0.385,
+            -0.377,
             -0.005,
-            -0.634,
-            0.385,
-            1.433,
-            1.159
+            -0.606,
+            0.377,
+            1.434,
+            1.098
           ]
         },
         "badland-cougar": {
@@ -7980,9 +8082,9 @@
           "family": "wild",
           "role": "carnivore walks,runs,climbs,leaps",
           "blurb": "Badland cougar (wild group, rock/ground).",
-          "w": 0.374,
-          "d": 2.737,
-          "h": 0.98,
+          "w": 0.378,
+          "d": 2.667,
+          "h": 0.969,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -7990,15 +8092,15 @@
             "tawny"
           ],
           "waterline": false,
-          "airH": 0.975,
-          "tris": 2848,
+          "airH": 0.969,
+          "tris": 7548,
           "bounds": [
-            -0.187,
-            -0.005,
-            -1.63,
-            0.187,
-            0.975,
-            1.107
+            -0.189,
+            0,
+            -1.598,
+            0.189,
+            0.969,
+            1.069
           ]
         },
         "carrion-condor": {
@@ -8036,8 +8138,8 @@
           "family": "wild",
           "role": "carnivore walks,leaps,burrows",
           "blurb": "Giant spadefoot toad (wild group, burrow/marsh/shallows/ground).",
-          "w": 0.804,
-          "d": 0.75,
+          "w": 0.752,
+          "d": 0.706,
           "h": 0.528,
           "draft": 0,
           "deckY": 0,
@@ -8046,15 +8148,15 @@
             "clay brown"
           ],
           "waterline": false,
-          "airH": 0.523,
-          "tris": 2392,
+          "airH": 0.527,
+          "tris": 3856,
           "bounds": [
-            -0.402,
-            -0.005,
-            -0.295,
-            0.402,
-            0.523,
-            0.455
+            -0.376,
+            0,
+            -0.284,
+            0.376,
+            0.527,
+            0.422
           ]
         },
         "kipuka-tortoise": {
@@ -8064,9 +8166,9 @@
           "family": "wild",
           "role": "herbivore walks",
           "blurb": "Kipuka tortoise (wild group, ground/rock).",
-          "w": 0.65,
-          "d": 1.539,
-          "h": 0.722,
+          "w": 0.645,
+          "d": 1.48,
+          "h": 0.684,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -8074,15 +8176,15 @@
             "ash grey"
           ],
           "waterline": false,
-          "airH": 0.722,
-          "tris": 2932,
+          "airH": 0.684,
+          "tris": 6530,
           "bounds": [
-            -0.325,
+            -0.322,
             0,
-            -0.605,
-            0.325,
-            0.722,
-            0.935
+            -0.58,
+            0.322,
+            0.684,
+            0.9
           ]
         },
         "ash-goat": {
@@ -8092,8 +8194,8 @@
           "family": "wild",
           "role": "herbivore walks,runs,climbs,leaps",
           "blurb": "Ash goat (wild group, rock/ground).",
-          "w": 0.625,
-          "d": 1.623,
+          "w": 0.612,
+          "d": 1.558,
           "h": 1.511,
           "draft": 0,
           "deckY": 0,
@@ -8102,15 +8204,15 @@
             "ash grey"
           ],
           "waterline": false,
-          "airH": 1.506,
-          "tris": 3156,
+          "airH": 1.507,
+          "tris": 6060,
           "bounds": [
-            -0.312,
-            -0.005,
-            -0.584,
-            0.312,
-            1.506,
-            1.039
+            -0.306,
+            -0.004,
+            -0.56,
+            0.306,
+            1.507,
+            0.998
           ]
         },
         "vent-hunter": {
@@ -8120,9 +8222,9 @@
           "family": "wild",
           "role": "carnivore walks,runs",
           "blurb": "Vent hunter (wild group, rock/ground).",
-          "w": 0.942,
-          "d": 3.715,
-          "h": 0.659,
+          "w": 0.939,
+          "d": 3.607,
+          "h": 0.639,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -8130,15 +8232,15 @@
             "black, orange-cracked"
           ],
           "waterline": false,
-          "airH": 0.658,
-          "tris": 2488,
+          "airH": 0.639,
+          "tris": 5028,
           "bounds": [
-            -0.471,
-            -0.001,
-            -2.23,
-            0.471,
-            0.658,
-            1.485
+            -0.47,
+            0,
+            -2.182,
+            0.47,
+            0.639,
+            1.425
           ]
         },
         "pumice-petrel": {
@@ -8204,8 +8306,8 @@
           "family": "wild",
           "role": "carnivore swims,walks",
           "blurb": "Steam newt (wild group, water/shallows/marsh).",
-          "w": 0.46,
-          "d": 1.005,
+          "w": 0.437,
+          "d": 0.967,
           "h": 0.254,
           "draft": 0,
           "deckY": 0,
@@ -8215,14 +8317,14 @@
           ],
           "waterline": false,
           "airH": 0.254,
-          "tris": 2416,
+          "tris": 4238,
           "bounds": [
-            -0.23,
-            0.004,
-            -0.63,
-            0.23,
+            -0.218,
+            0,
+            -0.634,
+            0.218,
             0.254,
-            0.375
+            0.333
           ]
         },
         "ridge-ibex": {
@@ -8232,8 +8334,8 @@
           "family": "wild",
           "role": "herbivore walks,runs,climbs,leaps",
           "blurb": "Ridge ibex (wild group, rock/ground).",
-          "w": 0.864,
-          "d": 1.821,
+          "w": 0.851,
+          "d": 1.784,
           "h": 1.74,
           "draft": 0,
           "deckY": 0,
@@ -8242,15 +8344,15 @@
             "brown"
           ],
           "waterline": false,
-          "airH": 1.735,
-          "tris": 3156,
+          "airH": 1.736,
+          "tris": 6060,
           "bounds": [
-            -0.432,
-            -0.005,
-            -0.634,
-            0.432,
-            1.735,
-            1.187
+            -0.426,
+            -0.004,
+            -0.606,
+            0.426,
+            1.736,
+            1.178
           ]
         },
         "upland-elk": {
@@ -8260,9 +8362,9 @@
           "family": "wild",
           "role": "herbivore walks,runs",
           "blurb": "Upland elk (wild group, ground/trunks).",
-          "w": 0.824,
-          "d": 2.824,
-          "h": 2.933,
+          "w": 0.808,
+          "d": 2.694,
+          "h": 2.945,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -8270,15 +8372,15 @@
             "tawny, dark mane"
           ],
           "waterline": false,
-          "airH": 2.928,
-          "tris": 3232,
+          "airH": 2.939,
+          "tris": 6562,
           "bounds": [
-            -0.412,
+            -0.404,
             -0.005,
-            -0.984,
-            0.412,
-            2.928,
-            1.84
+            -0.932,
+            0.404,
+            2.939,
+            1.762
           ]
         },
         "grey-highland-wolf": {
@@ -8288,9 +8390,9 @@
           "family": "wild",
           "role": "carnivore walks,runs",
           "blurb": "Grey highland wolf (wild group, ground).",
-          "w": 0.341,
-          "d": 2.307,
-          "h": 1.206,
+          "w": 0.367,
+          "d": 2.242,
+          "h": 1.225,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -8298,15 +8400,15 @@
             "grey"
           ],
           "waterline": false,
-          "airH": 1.201,
-          "tris": 2768,
+          "airH": 1.225,
+          "tris": 7508,
           "bounds": [
-            -0.17,
-            -0.005,
-            -1.205,
-            0.17,
-            1.201,
-            1.102
+            -0.184,
+            0,
+            -1.179,
+            0.184,
+            1.225,
+            1.063
           ]
         },
         "crag-eagle": {
@@ -8344,9 +8446,9 @@
           "family": "wild",
           "role": "carnivore swims,walks",
           "blurb": "Giant river otter (wild group, water/shallows).",
-          "w": 0.283,
-          "d": 2.517,
-          "h": 0.478,
+          "w": 0.3,
+          "d": 2.45,
+          "h": 0.481,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -8354,15 +8456,15 @@
             "dark brown, cream throat"
           ],
           "waterline": false,
-          "airH": 0.472,
-          "tris": 2848,
+          "airH": 0.464,
+          "tris": 6708,
           "bounds": [
-            -0.141,
-            -0.005,
-            -1.43,
-            0.141,
-            0.472,
-            1.086
+            -0.15,
+            -0.017,
+            -1.398,
+            0.15,
+            0.464,
+            1.052
           ]
         },
         "argali": {
@@ -8372,9 +8474,9 @@
           "family": "wild",
           "role": "herbivore walks,runs,climbs",
           "blurb": "Argali (wild group, rock/ground).",
-          "w": 0.861,
-          "d": 2.033,
-          "h": 1.585,
+          "w": 0.845,
+          "d": 1.935,
+          "h": 1.588,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -8382,15 +8484,15 @@
             "fawn"
           ],
           "waterline": false,
-          "airH": 1.58,
-          "tris": 3316,
+          "airH": 1.583,
+          "tris": 6220,
           "bounds": [
-            -0.43,
+            -0.422,
             -0.005,
-            -0.734,
-            0.43,
-            1.58,
-            1.299
+            -0.698,
+            0.422,
+            1.583,
+            1.237
           ]
         },
         "chamois": {
@@ -8400,9 +8502,9 @@
           "family": "wild",
           "role": "herbivore walks,runs,climbs,leaps",
           "blurb": "Chamois (wild group, rock/ground).",
-          "w": 0.266,
-          "d": 1.383,
-          "h": 1.213,
+          "w": 0.29,
+          "d": 1.308,
+          "h": 1.21,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -8410,15 +8512,15 @@
             "summer tawny"
           ],
           "waterline": false,
-          "airH": 1.208,
-          "tris": 2908,
+          "airH": 1.209,
+          "tris": 5824,
           "bounds": [
-            -0.133,
-            -0.005,
-            -0.495,
-            0.133,
-            1.208,
-            0.888
+            -0.145,
+            -0.002,
+            -0.475,
+            0.145,
+            1.209,
+            0.833
           ]
         },
         "mountain-lion": {
@@ -8428,9 +8530,9 @@
           "family": "wild",
           "role": "carnivore walks,runs,climbs,leaps",
           "blurb": "Mountain lion (wild group, rock/ground/trunks).",
-          "w": 0.39,
-          "d": 2.847,
-          "h": 1.025,
+          "w": 0.38,
+          "d": 2.773,
+          "h": 1.014,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -8438,15 +8540,15 @@
             "tawny"
           ],
           "waterline": false,
-          "airH": 1.02,
-          "tris": 2848,
+          "airH": 1.014,
+          "tris": 7548,
           "bounds": [
-            -0.195,
-            -0.005,
-            -1.68,
-            0.195,
-            1.02,
-            1.167
+            -0.19,
+            0,
+            -1.644,
+            0.19,
+            1.014,
+            1.129
           ]
         },
         "mountain-condor": {
@@ -8484,8 +8586,8 @@
           "family": "wild",
           "role": "carnivore swims,walks",
           "blurb": "Giant hellbender (wild group, water/shallows).",
-          "w": 0.715,
-          "d": 1.916,
+          "w": 0.687,
+          "d": 1.849,
           "h": 0.258,
           "draft": 0,
           "deckY": 0,
@@ -8494,15 +8596,15 @@
             "brown"
           ],
           "waterline": false,
-          "airH": 0.258,
-          "tris": 2488,
+          "airH": 0.254,
+          "tris": 4448,
           "bounds": [
-            -0.357,
-            0.001,
-            -1.131,
-            0.357,
-            0.258,
-            0.785
+            -0.343,
+            -0.004,
+            -1.114,
+            0.343,
+            0.254,
+            0.735
           ]
         },
         "cushion-llama": {
@@ -8512,9 +8614,9 @@
           "family": "wild",
           "role": "herbivore walks,runs",
           "blurb": "Cushion llama (wild group, ground/rock).",
-          "w": 0.411,
-          "d": 2.239,
-          "h": 2.007,
+          "w": 0.458,
+          "d": 2.133,
+          "h": 2.016,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -8522,15 +8624,15 @@
             "fawn"
           ],
           "waterline": false,
-          "airH": 2.002,
-          "tris": 2960,
+          "airH": 2.016,
+          "tris": 6220,
           "bounds": [
-            -0.205,
-            -0.005,
-            -0.83,
-            0.205,
-            2.002,
-            1.409
+            -0.229,
+            0,
+            -0.802,
+            0.229,
+            2.016,
+            1.331
           ]
         },
         "plateau-viscacha": {
@@ -8540,9 +8642,9 @@
           "family": "wild",
           "role": "herbivore walks,runs,leaps",
           "blurb": "Plateau viscacha (wild group, rock/ground/burrow).",
-          "w": 0.2,
-          "d": 0.986,
-          "h": 0.615,
+          "w": 0.213,
+          "d": 0.952,
+          "h": 0.607,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -8550,15 +8652,15 @@
             "grey"
           ],
           "waterline": false,
-          "airH": 0.61,
-          "tris": 2768,
+          "airH": 0.607,
+          "tris": 6364,
           "bounds": [
-            -0.096,
-            -0.005,
-            -0.555,
-            0.096,
-            0.61,
-            0.431
+            -0.106,
+            0,
+            -0.557,
+            0.106,
+            0.607,
+            0.395
           ]
         },
         "thin-air-puma": {
@@ -8568,9 +8670,9 @@
           "family": "wild",
           "role": "carnivore walks,runs,climbs,leaps",
           "blurb": "Thin-air puma (wild group, rock/ground).",
-          "w": 0.434,
-          "d": 2.617,
-          "h": 1.029,
+          "w": 0.43,
+          "d": 2.547,
+          "h": 1.015,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -8578,15 +8680,15 @@
             "dun"
           ],
           "waterline": false,
-          "airH": 1.024,
-          "tris": 2848,
+          "airH": 1.015,
+          "tris": 7548,
           "bounds": [
-            -0.217,
-            -0.005,
-            -1.53,
-            0.217,
-            1.024,
-            1.087
+            -0.215,
+            0,
+            -1.498,
+            0.215,
+            1.015,
+            1.049
           ]
         },
         "thin-air-kite": {
@@ -8624,9 +8726,9 @@
           "family": "wild",
           "role": "carnivore swims,leaps",
           "blurb": "Altiplano lake frog (wild group, water/shallows).",
-          "w": 0.6,
-          "d": 0.552,
-          "h": 0.307,
+          "w": 0.56,
+          "d": 0.487,
+          "h": 0.304,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -8634,15 +8736,15 @@
             "olive"
           ],
           "waterline": false,
-          "airH": 0.302,
-          "tris": 2392,
+          "airH": 0.295,
+          "tris": 3672,
           "bounds": [
-            -0.3,
-            -0.005,
-            -0.232,
-            0.3,
-            0.302,
-            0.32
+            -0.28,
+            -0.009,
+            -0.201,
+            0.28,
+            0.295,
+            0.287
           ]
         },
         "cliff-sheep": {
@@ -8652,8 +8754,8 @@
           "family": "wild",
           "role": "herbivore walks,runs,climbs",
           "blurb": "Cliff sheep (wild group, rock/ground).",
-          "w": 0.622,
-          "d": 1.623,
+          "w": 0.607,
+          "d": 1.541,
           "h": 1.249,
           "draft": 0,
           "deckY": 0,
@@ -8662,15 +8764,15 @@
             "cream"
           ],
           "waterline": false,
-          "airH": 1.244,
-          "tris": 3316,
+          "airH": 1.245,
+          "tris": 6220,
           "bounds": [
-            -0.311,
+            -0.304,
             -0.005,
-            -0.584,
-            0.311,
-            1.244,
-            1.038
+            -0.56,
+            0.304,
+            1.245,
+            0.981
           ]
         },
         "marsh-deer": {
@@ -8680,9 +8782,9 @@
           "family": "wild",
           "role": "herbivore walks,runs,swims",
           "blurb": "Marsh deer (wild group, marsh/shallows/ground).",
-          "w": 0.65,
-          "d": 2.223,
-          "h": 2.377,
+          "w": 0.636,
+          "d": 2.117,
+          "h": 2.383,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -8690,15 +8792,15 @@
             "russet"
           ],
           "waterline": false,
-          "airH": 2.372,
-          "tris": 3232,
+          "airH": 2.379,
+          "tris": 6562,
           "bounds": [
-            -0.325,
-            -0.005,
-            -0.784,
-            0.325,
-            2.372,
-            1.439
+            -0.318,
+            -0.004,
+            -0.748,
+            0.318,
+            2.379,
+            1.369
           ]
         },
         "shore-bear": {
@@ -8708,9 +8810,9 @@
           "family": "wild",
           "role": "omnivore walks,runs,swims",
           "blurb": "Shore bear (wild group, ground/shallows/rock).",
-          "w": 0.775,
-          "d": 2.394,
-          "h": 1.535,
+          "w": 0.809,
+          "d": 2.303,
+          "h": 1.52,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -8718,15 +8820,15 @@
             "brown"
           ],
           "waterline": false,
-          "airH": 1.52,
-          "tris": 2692,
+          "airH": 1.517,
+          "tris": 6460,
           "bounds": [
-            -0.388,
-            -0.015,
-            -0.936,
-            0.388,
-            1.52,
-            1.458
+            -0.404,
+            -0.003,
+            -0.882,
+            0.404,
+            1.517,
+            1.421
           ]
         },
         "dune-hartebeest": {
@@ -8736,9 +8838,9 @@
           "family": "wild",
           "role": "herbivore walks,runs",
           "blurb": "Dune hartebeest (wild group, ground).",
-          "w": 0.487,
-          "d": 2.914,
-          "h": 1.672,
+          "w": 0.472,
+          "d": 2.851,
+          "h": 1.694,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -8746,15 +8848,15 @@
             "tan"
           ],
           "waterline": false,
-          "airH": 1.667,
-          "tris": 3388,
+          "airH": 1.689,
+          "tris": 6306,
           "bounds": [
-            -0.243,
+            -0.236,
             -0.005,
-            -1.273,
-            0.243,
-            1.667,
-            1.64
+            -1.283,
+            0.236,
+            1.689,
+            1.568
           ]
         },
         "abyssal-saiga": {
@@ -8764,9 +8866,9 @@
           "family": "wild",
           "role": "herbivore walks,runs",
           "blurb": "Abyssal saiga (wild group, ground).",
-          "w": 0.311,
-          "d": 1.444,
-          "h": 1.255,
+          "w": 0.337,
+          "d": 1.367,
+          "h": 1.251,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -8774,15 +8876,15 @@
             "sandy"
           ],
           "waterline": false,
-          "airH": 1.25,
-          "tris": 2908,
+          "airH": 1.248,
+          "tris": 5824,
           "bounds": [
-            -0.155,
-            -0.005,
-            -0.504,
-            0.155,
-            1.25,
-            0.94
+            -0.168,
+            -0.003,
+            -0.484,
+            0.168,
+            1.248,
+            0.883
           ]
         },
         "brine-flat-onager": {
@@ -8792,9 +8894,9 @@
           "family": "wild",
           "role": "herbivore walks,runs",
           "blurb": "Brine-flat onager (wild group, ground).",
-          "w": 0.403,
-          "d": 2.833,
-          "h": 1.857,
+          "w": 0.439,
+          "d": 2.772,
+          "h": 1.865,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -8802,15 +8904,15 @@
             "isabelline"
           ],
           "waterline": false,
-          "airH": 1.852,
-          "tris": 2908,
+          "airH": 1.857,
+          "tris": 5682,
           "bounds": [
-            -0.202,
-            -0.005,
-            -1.273,
-            0.202,
-            1.852,
-            1.56
+            -0.219,
+            -0.008,
+            -1.283,
+            0.219,
+            1.857,
+            1.488
           ]
         },
         "abyss-hyena": {
@@ -8820,9 +8922,9 @@
           "family": "wild",
           "role": "carnivore walks,runs",
           "blurb": "Abyss hyena (wild group, ground).",
-          "w": 0.385,
-          "d": 2.119,
-          "h": 1.238,
+          "w": 0.415,
+          "d": 2.056,
+          "h": 1.23,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -8830,15 +8932,15 @@
             "spotted tawny"
           ],
           "waterline": false,
-          "airH": 1.233,
-          "tris": 2768,
+          "airH": 1.23,
+          "tris": 7508,
           "bounds": [
-            -0.193,
-            -0.005,
-            -0.93,
-            0.193,
-            1.233,
-            1.189
+            -0.208,
+            0,
+            -0.902,
+            0.208,
+            1.23,
+            1.154
           ]
         },
         "giant-brine-crab": {
@@ -8876,9 +8978,9 @@
           "family": "wild",
           "role": "herbivore walks,runs",
           "blurb": "Desert oryx (wild group, ground).",
-          "w": 0.397,
-          "d": 2.613,
-          "h": 2.011,
+          "w": 0.431,
+          "d": 2.559,
+          "h": 2.012,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -8886,15 +8988,15 @@
             "white"
           ],
           "waterline": false,
-          "airH": 2.006,
-          "tris": 2980,
+          "airH": 2.008,
+          "tris": 5910,
           "bounds": [
-            -0.198,
-            -0.005,
-            -1.173,
-            0.198,
-            2.006,
-            1.439
+            -0.216,
+            -0.004,
+            -1.187,
+            0.216,
+            2.008,
+            1.372
           ]
         },
         "giant-oasis-terrapin": {
@@ -8904,9 +9006,9 @@
           "family": "wild",
           "role": "omnivore swims,walks",
           "blurb": "Giant oasis terrapin (wild group, water/shallows/ground).",
-          "w": 0.91,
-          "d": 1.389,
-          "h": 0.557,
+          "w": 0.904,
+          "d": 1.336,
+          "h": 0.543,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -8914,15 +9016,15 @@
             "olive"
           ],
           "waterline": false,
-          "airH": 0.556,
-          "tris": 2716,
+          "airH": 0.543,
+          "tris": 5026,
           "bounds": [
-            -0.455,
-            -0.001,
-            -0.534,
-            0.455,
-            0.556,
-            0.855
+            -0.452,
+            0,
+            -0.514,
+            0.452,
+            0.543,
+            0.822
           ]
         },
         "burn-hawk": {
@@ -8960,9 +9062,9 @@
           "family": "wild",
           "role": "carnivore swims,walks",
           "blurb": "Hot-spring axolotl (wild group, water/shallows).",
-          "w": 0.46,
-          "d": 1.08,
-          "h": 0.316,
+          "w": 0.437,
+          "d": 1.022,
+          "h": 0.256,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -8970,15 +9072,15 @@
             "pink"
           ],
           "waterline": false,
-          "airH": 0.316,
-          "tris": 2566,
+          "airH": 0.256,
+          "tris": 4388,
           "bounds": [
-            -0.23,
-            0.004,
-            -0.631,
-            0.23,
-            0.316,
-            0.45
+            -0.218,
+            0,
+            -0.63,
+            0.218,
+            0.256,
+            0.392
           ]
         },
         "isle-tortoise": {
@@ -8988,9 +9090,9 @@
           "family": "wild",
           "role": "herbivore walks",
           "blurb": "Isle tortoise (wild group, ground/rock).",
-          "w": 1,
-          "d": 2.29,
-          "h": 1.086,
+          "w": 0.992,
+          "d": 2.2,
+          "h": 1.036,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -8998,15 +9100,15 @@
             "olive-brown"
           ],
           "waterline": false,
-          "airH": 1.086,
-          "tris": 2932,
+          "airH": 1.036,
+          "tris": 6530,
           "bounds": [
-            -0.5,
+            -0.496,
             0,
-            -0.906,
-            0.5,
-            1.086,
-            1.385
+            -0.856,
+            0.496,
+            1.036,
+            1.344
           ]
         },
         "shore-iguana": {
@@ -9016,9 +9118,9 @@
           "family": "wild",
           "role": "herbivore walks,swims",
           "blurb": "Shore iguana (wild group, rock/shallows/ground).",
-          "w": 0.56,
-          "d": 2.015,
-          "h": 0.446,
+          "w": 0.561,
+          "d": 1.954,
+          "h": 0.429,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -9026,15 +9128,15 @@
             "black"
           ],
           "waterline": false,
-          "airH": 0.446,
-          "tris": 2638,
+          "airH": 0.429,
+          "tris": 4913,
           "bounds": [
-            -0.28,
-            0.002,
-            -1.28,
-            0.28,
-            0.446,
-            0.735
+            -0.281,
+            0,
+            -1.264,
+            0.281,
+            0.429,
+            0.69
           ]
         },
         "tide-fox": {
@@ -9044,9 +9146,9 @@
           "family": "wild",
           "role": "omnivore walks,runs,swims",
           "blurb": "Tide fox (wild group, shallows/ground/rock).",
-          "w": 0.208,
-          "d": 1.466,
-          "h": 0.744,
+          "w": 0.224,
+          "d": 1.421,
+          "h": 0.765,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -9054,15 +9156,15 @@
             "sand"
           ],
           "waterline": false,
-          "airH": 0.739,
-          "tris": 2768,
+          "airH": 0.765,
+          "tris": 7500,
           "bounds": [
-            -0.104,
-            -0.005,
-            -0.78,
-            0.104,
-            0.739,
-            0.686
+            -0.112,
+            0,
+            -0.772,
+            0.112,
+            0.765,
+            0.649
           ]
         },
         "ring-shark": {
@@ -9128,9 +9230,9 @@
           "family": "wild",
           "role": "herbivore walks,runs",
           "blurb": "Donkey (wild group, ground).",
-          "w": 0.383,
-          "d": 2.464,
-          "h": 1.752,
+          "w": 0.414,
+          "d": 2.419,
+          "h": 1.76,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -9138,15 +9240,15 @@
             "grey"
           ],
           "waterline": false,
-          "airH": 1.747,
-          "tris": 2908,
+          "airH": 1.752,
+          "tris": 5682,
           "bounds": [
-            -0.191,
-            -0.005,
-            -1.123,
-            0.191,
-            1.747,
-            1.34
+            -0.207,
+            -0.008,
+            -1.145,
+            0.207,
+            1.752,
+            1.274
           ]
         },
         "mule": {
@@ -9156,9 +9258,9 @@
           "family": "wild",
           "role": "herbivore walks,runs",
           "blurb": "Mule (wild group, ground).",
-          "w": 0.437,
-          "d": 2.994,
-          "h": 2.008,
+          "w": 0.475,
+          "d": 2.93,
+          "h": 2.02,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -9166,15 +9268,15 @@
             "bay"
           ],
           "waterline": false,
-          "airH": 2.003,
-          "tris": 2908,
+          "airH": 2.01,
+          "tris": 5682,
           "bounds": [
-            -0.219,
-            -0.005,
-            -1.373,
-            0.219,
-            2.003,
-            1.62
+            -0.238,
+            -0.01,
+            -1.383,
+            0.238,
+            2.01,
+            1.547
           ]
         },
         "goose": {
@@ -9184,9 +9286,9 @@
           "family": "wild",
           "role": "herbivore walks,swims",
           "blurb": "Goose (wild group, pen/ground/shallows).",
-          "w": 0.2,
-          "d": 1.041,
-          "h": 0.905,
+          "w": 0.222,
+          "d": 0.832,
+          "h": 0.903,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -9194,15 +9296,15 @@
             "white"
           ],
           "waterline": false,
-          "airH": 0.9,
-          "tris": 2268,
+          "airH": 0.903,
+          "tris": 4148,
           "bounds": [
-            -0.1,
-            -0.005,
-            -0.355,
-            0.1,
-            0.9,
-            0.686
+            -0.111,
+            0,
+            -0.35,
+            0.111,
+            0.903,
+            0.482
           ]
         },
         "turkey": {
@@ -9212,9 +9314,9 @@
           "family": "wild",
           "role": "omnivore walks,runs",
           "blurb": "Turkey (wild group, pen/ground).",
-          "w": 0.349,
-          "d": 1.076,
-          "h": 0.864,
+          "w": 0.342,
+          "d": 1.019,
+          "h": 0.861,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -9222,15 +9324,15 @@
             "bronze"
           ],
           "waterline": false,
-          "airH": 0.859,
-          "tris": 2264,
+          "airH": 0.861,
+          "tris": 4150,
           "bounds": [
-            -0.169,
-            -0.005,
-            -0.59,
-            0.18,
-            0.859,
-            0.486
+            -0.171,
+            0,
+            -0.578,
+            0.171,
+            0.861,
+            0.441
           ]
         },
         "rabbit": {
@@ -9241,8 +9343,8 @@
           "role": "herbivore walks,runs,leaps",
           "blurb": "Rabbit (wild group, pen/ground/burrow).",
           "w": 0.2,
-          "d": 0.537,
-          "h": 0.548,
+          "d": 0.505,
+          "h": 0.541,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -9250,15 +9352,15 @@
             "brown"
           ],
           "waterline": false,
-          "airH": 0.543,
-          "tris": 2768,
+          "airH": 0.541,
+          "tris": 6364,
           "bounds": [
-            -0.082,
-            -0.005,
-            -0.226,
-            0.082,
-            0.543,
-            0.311
+            -0.088,
+            0,
+            -0.231,
+            0.088,
+            0.541,
+            0.275
           ]
         },
         "alpaca": {
@@ -9268,9 +9370,9 @@
           "family": "wild",
           "role": "herbivore walks,runs",
           "blurb": "Alpaca (wild group, ground).",
-          "w": 0.411,
-          "d": 1.798,
-          "h": 1.599,
+          "w": 0.458,
+          "d": 1.71,
+          "h": 1.621,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -9278,15 +9380,15 @@
             "white"
           ],
           "waterline": false,
-          "airH": 1.594,
-          "tris": 2960,
+          "airH": 1.621,
+          "tris": 6220,
           "bounds": [
-            -0.205,
-            -0.005,
-            -0.655,
-            0.205,
-            1.594,
-            1.143
+            -0.229,
+            0,
+            -0.637,
+            0.229,
+            1.621,
+            1.073
           ]
         },
         "reindeer": {
@@ -9296,9 +9398,9 @@
           "family": "wild",
           "role": "herbivore walks,runs",
           "blurb": "Reindeer (wild group, ground).",
-          "w": 0.73,
-          "d": 2.024,
-          "h": 2.152,
+          "w": 0.716,
+          "d": 1.927,
+          "h": 2.155,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -9306,15 +9408,15 @@
             "grey-brown, pale neck"
           ],
           "waterline": false,
-          "airH": 2.147,
-          "tris": 3232,
+          "airH": 2.15,
+          "tris": 6562,
           "bounds": [
-            -0.365,
+            -0.358,
             -0.005,
-            -0.711,
-            0.365,
-            2.147,
-            1.313
+            -0.675,
+            0.358,
+            2.15,
+            1.252
           ]
         },
         "bactrian-camel": {
@@ -9324,9 +9426,9 @@
           "family": "wild",
           "role": "herbivore walks,runs",
           "blurb": "Bactrian camel (wild group, ground).",
-          "w": 0.621,
-          "d": 3.27,
-          "h": 2.261,
+          "w": 0.676,
+          "d": 3.137,
+          "h": 2.263,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -9334,15 +9436,15 @@
             "sandy"
           ],
           "waterline": false,
-          "airH": 2.256,
-          "tris": 3008,
+          "airH": 2.263,
+          "tris": 6412,
           "bounds": [
-            -0.311,
-            -0.005,
-            -1.38,
-            0.311,
-            2.256,
-            1.89
+            -0.338,
+            0,
+            -1.328,
+            0.338,
+            2.263,
+            1.809
           ]
         },
         "homing-pigeon": {
@@ -9436,9 +9538,9 @@
           "family": "wild",
           "role": "omnivore swims,walks",
           "blurb": "Giant sea turtle (wild group, water/shallows/ground).",
-          "w": 1.599,
-          "d": 2.169,
-          "h": 0.82,
+          "w": 1.469,
+          "d": 2.093,
+          "h": 0.804,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -9446,15 +9548,15 @@
             "olive"
           ],
           "waterline": false,
-          "airH": 0.82,
-          "tris": 2348,
+          "airH": 0.804,
+          "tris": 3562,
           "bounds": [
-            -0.799,
-            0.03,
-            -0.934,
-            0.799,
-            0.82,
-            1.235
+            -0.735,
+            0.016,
+            -0.89,
+            0.735,
+            0.804,
+            1.203
           ]
         },
         "manta-ray": {
@@ -9744,9 +9846,9 @@
           "family": "wild",
           "role": "carnivore swims,walks",
           "blurb": "Lake plesiosaur (wild group, water/deep water/shallows).",
-          "w": 1.596,
-          "d": 5.066,
-          "h": 1.44,
+          "w": 1.465,
+          "d": 4.942,
+          "h": 1.424,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -9754,15 +9856,15 @@
             "dark green"
           ],
           "waterline": false,
-          "airH": 1.44,
-          "tris": 2120,
+          "airH": 1.424,
+          "tris": 3564,
           "bounds": [
-            -0.798,
-            0.03,
-            -2.281,
-            0.798,
-            1.44,
-            2.785
+            -0.733,
+            0.016,
+            -2.212,
+            0.733,
+            1.424,
+            2.73
           ]
         },
         "lake-diver": {
@@ -9773,8 +9875,8 @@
           "role": "carnivore swims,walks",
           "blurb": "Lake diver (wild group, water/shallows/marsh).",
           "w": 0.2,
-          "d": 0.752,
-          "h": 0.61,
+          "d": 0.676,
+          "h": 0.597,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -9782,15 +9884,15 @@
             "grey and chestnut"
           ],
           "waterline": false,
-          "airH": 0.605,
-          "tris": 2290,
+          "airH": 0.597,
+          "tris": 4136,
           "bounds": [
-            -0.09,
-            -0.005,
-            -0.272,
-            0.09,
-            0.605,
-            0.48
+            -0.1,
+            0,
+            -0.269,
+            0.1,
+            0.597,
+            0.408
           ]
         },
         "dune-runner": {
@@ -9800,9 +9902,9 @@
           "family": "wild",
           "role": "omnivore walks,runs",
           "blurb": "Dune runner (wild group, ground).",
-          "w": 1.2,
-          "d": 2.844,
-          "h": 0.932,
+          "w": 1.174,
+          "d": 2.727,
+          "h": 0.976,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -9810,15 +9912,15 @@
             "sand"
           ],
           "waterline": false,
-          "airH": 0.929,
-          "tris": 6252,
+          "airH": 0.963,
+          "tris": 6046,
           "bounds": [
-            -0.6,
-            -0.003,
-            -1.992,
-            0.6,
-            0.929,
-            0.852
+            -0.583,
+            -0.013,
+            -1.938,
+            0.591,
+            0.963,
+            0.789
           ]
         },
         "frost-trunker": {
@@ -9828,9 +9930,9 @@
           "family": "wild",
           "role": "herbivore walks",
           "blurb": "Frost trunker (wild group, ground/rock).",
-          "w": 1.405,
-          "d": 2.18,
-          "h": 0.956,
+          "w": 1.411,
+          "d": 2.075,
+          "h": 0.946,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -9838,15 +9940,15 @@
             "white"
           ],
           "waterline": false,
-          "airH": 0.954,
-          "tris": 6524,
+          "airH": 0.936,
+          "tris": 6892,
           "bounds": [
-            -0.703,
-            -0.003,
+            -0.705,
+            -0.01,
             -0.966,
-            0.703,
-            0.954,
-            1.214
+            0.705,
+            0.936,
+            1.109
           ]
         },
         "marsh-strider": {
@@ -9856,9 +9958,9 @@
           "family": "wild",
           "role": "carnivore walks,climbs",
           "blurb": "Marsh strider (wild group, water/marsh/shallows).",
-          "w": 1.558,
-          "d": 3.249,
-          "h": 0.922,
+          "w": 1.539,
+          "d": 3.212,
+          "h": 0.916,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -9866,15 +9968,15 @@
             "olive"
           ],
           "waterline": false,
-          "airH": 0.92,
-          "tris": 6252,
+          "airH": 0.915,
+          "tris": 4856,
           "bounds": [
-            -0.779,
-            -0.002,
-            -2.14,
-            0.779,
-            0.92,
-            1.109
+            -0.767,
+            -0.001,
+            -2.086,
+            0.772,
+            0.915,
+            1.126
           ]
         },
         "cavern-leaper": {
@@ -9884,9 +9986,9 @@
           "family": "wild",
           "role": "omnivore walks,leaps,climbs",
           "blurb": "Cavern leaper (wild group, rock/ground/burrow).",
-          "w": 1.87,
-          "d": 3.29,
-          "h": 1.307,
+          "w": 1.624,
+          "d": 3.221,
+          "h": 1.226,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -9894,15 +9996,15 @@
             "pale"
           ],
           "waterline": false,
-          "airH": 1.304,
-          "tris": 6348,
+          "airH": 1.216,
+          "tris": 5552,
           "bounds": [
-            -0.935,
-            -0.003,
+            -0.812,
+            -0.01,
             -1.17,
-            0.935,
-            1.304,
-            2.12
+            0.812,
+            1.216,
+            2.051
           ]
         },
         "cinder-crawler": {
@@ -9912,9 +10014,9 @@
           "family": "wild",
           "role": "omnivore walks,runs,climbs",
           "blurb": "Cinder crawler (wild group, rock/ground).",
-          "w": 1.309,
-          "d": 2.667,
-          "h": 0.457,
+          "w": 1.292,
+          "d": 2.576,
+          "h": 0.48,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -9922,15 +10024,15 @@
             "black, orange-cracked"
           ],
           "waterline": false,
-          "airH": 0.455,
-          "tris": 6252,
+          "airH": 0.473,
+          "tris": 6118,
           "bounds": [
-            -0.655,
-            -0.002,
-            -1.84,
-            0.655,
-            0.455,
-            0.827
+            -0.644,
+            -0.007,
+            -1.798,
+            0.648,
+            0.473,
+            0.778
           ]
         },
         "plains-hopper": {
@@ -9940,9 +10042,9 @@
           "family": "wild",
           "role": "herbivore walks,leaps,climbs",
           "blurb": "Plains hopper (wild group, ground).",
-          "w": 1.189,
-          "d": 3.045,
-          "h": 1.258,
+          "w": 1.176,
+          "d": 3.009,
+          "h": 1.202,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -9950,15 +10052,15 @@
             "green"
           ],
           "waterline": false,
-          "airH": 1.256,
-          "tris": 6636,
+          "airH": 1.194,
+          "tris": 5926,
           "bounds": [
-            -0.594,
-            -0.002,
-            -2.112,
-            0.594,
-            1.256,
-            0.932
+            -0.587,
+            -0.008,
+            -2.064,
+            0.589,
+            1.194,
+            0.944
           ]
         },
         "tide-crawler": {
@@ -9968,9 +10070,9 @@
           "family": "wild",
           "role": "omnivore walks,swims,climbs",
           "blurb": "Tide crawler (wild group, shallows/rock/ground).",
-          "w": 1.209,
-          "d": 2.102,
-          "h": 0.619,
+          "w": 1.19,
+          "d": 2.062,
+          "h": 0.611,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -9978,15 +10080,15 @@
             "slate"
           ],
           "waterline": false,
-          "airH": 0.617,
-          "tris": 6684,
+          "airH": 0.605,
+          "tris": 5656,
           "bounds": [
-            -0.604,
-            -0.002,
-            -1.377,
-            0.604,
-            0.617,
-            0.725
+            -0.593,
+            -0.006,
+            -1.353,
+            0.597,
+            0.605,
+            0.709
           ]
         },
         "badland-digger": {
@@ -9996,9 +10098,9 @@
           "family": "wild",
           "role": "omnivore walks,burrows",
           "blurb": "Badland digger (wild group, burrow/ground/rock).",
-          "w": 1.121,
-          "d": 2.237,
-          "h": 0.725,
+          "w": 1.124,
+          "d": 2.163,
+          "h": 0.764,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -10006,15 +10108,15 @@
             "clay brown"
           ],
           "waterline": false,
-          "airH": 0.723,
-          "tris": 6062,
+          "airH": 0.764,
+          "tris": 6590,
           "bounds": [
-            -0.561,
-            -0.002,
+            -0.562,
+            0,
             -1.1,
-            0.561,
-            0.723,
-            1.137
+            0.562,
+            0.764,
+            1.063
           ]
         },
         "scytheback": {
@@ -10024,9 +10126,9 @@
           "family": "wild",
           "role": "omnivore walks",
           "blurb": "Scytheback (wild group, ground/rock).",
-          "w": 4.619,
-          "d": 5.107,
-          "h": 6.27,
+          "w": 4.496,
+          "d": 5.035,
+          "h": 6.22,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -10034,15 +10136,15 @@
             "slate and moss"
           ],
           "waterline": false,
-          "airH": 6.27,
-          "tris": 5260,
+          "airH": 6.22,
+          "tris": 6664,
           "bounds": [
-            -2.309,
+            -2.248,
             0,
             -2.5,
-            2.309,
-            6.27,
-            2.607
+            2.248,
+            6.22,
+            2.535
           ]
         },
         "hookstalker": {
@@ -10052,9 +10154,9 @@
           "family": "wild",
           "role": "carnivore walks,runs,climbs",
           "blurb": "Hookstalker (wild group, ground/rock).",
-          "w": 2.868,
-          "d": 8.253,
-          "h": 3.038,
+          "w": 2.937,
+          "d": 8.143,
+          "h": 3.074,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -10062,15 +10164,15 @@
             "dark brown"
           ],
           "waterline": false,
-          "airH": 3.038,
-          "tris": 7152,
+          "airH": 3.074,
+          "tris": 7216,
           "bounds": [
-            -1.434,
-            0.032,
-            -4.962,
-            1.434,
-            3.038,
-            3.291
+            -1.468,
+            0,
+            -4.758,
+            1.468,
+            3.074,
+            3.385
           ]
         },
         "reedneck": {
@@ -10080,9 +10182,9 @@
           "family": "wild",
           "role": "herbivore walks,climbs",
           "blurb": "Reedneck (wild group, ground/marsh/canopy).",
-          "w": 2.866,
-          "d": 8.385,
-          "h": 5.031,
+          "w": 2.879,
+          "d": 8.164,
+          "h": 5.086,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -10090,15 +10192,15 @@
             "olive"
           ],
           "waterline": false,
-          "airH": 5.024,
-          "tris": 6924,
+          "airH": 5.086,
+          "tris": 7712,
           "bounds": [
-            -1.433,
-            -0.007,
-            -3.815,
-            1.433,
-            5.024,
-            4.57
+            -1.44,
+            0,
+            -3.731,
+            1.44,
+            5.086,
+            4.433
           ]
         },
         "gapemaw": {
@@ -10108,9 +10210,9 @@
           "family": "wild",
           "role": "carnivore walks,runs,climbs",
           "blurb": "Gapemaw (wild group, ground/rock).",
-          "w": 3.307,
-          "d": 5.734,
-          "h": 2.455,
+          "w": 3.278,
+          "d": 5.577,
+          "h": 2.429,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -10118,15 +10220,15 @@
             "white, red-striped"
           ],
           "waterline": false,
-          "airH": 2.455,
-          "tris": 4868,
+          "airH": 2.429,
+          "tris": 6700,
           "bounds": [
-            -1.653,
+            -1.639,
             0,
-            -3.3,
-            1.653,
-            2.455,
-            2.434
+            -3.24,
+            1.639,
+            2.429,
+            2.337
           ]
         },
         "clubback": {
@@ -10136,9 +10238,9 @@
           "family": "wild",
           "role": "herbivore walks",
           "blurb": "Clubback (wild group, ground/rock).",
-          "w": 3.336,
-          "d": 6.916,
-          "h": 4.691,
+          "w": 3.311,
+          "d": 6.615,
+          "h": 4.633,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -10146,15 +10248,15 @@
             "brown"
           ],
           "waterline": false,
-          "airH": 4.691,
-          "tris": 5124,
+          "airH": 4.633,
+          "tris": 6592,
           "bounds": [
-            -1.668,
+            -1.655,
             0,
-            -4.1,
-            1.668,
-            4.691,
-            2.816
+            -3.998,
+            1.655,
+            4.633,
+            2.617
           ]
         },
         "burden-beast": {
@@ -10164,9 +10266,9 @@
           "family": "wild",
           "role": "herbivore walks,runs,climbs",
           "blurb": "Burden beast (wild group, ground/pen).",
-          "w": 1.884,
-          "d": 5.874,
-          "h": 1.93,
+          "w": 1.901,
+          "d": 5.626,
+          "h": 1.977,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -10174,15 +10276,15 @@
             "blue-striped"
           ],
           "waterline": false,
-          "airH": 1.921,
-          "tris": 6756,
+          "airH": 1.977,
+          "tris": 6512,
           "bounds": [
-            -0.942,
-            -0.009,
-            -3.7,
-            0.942,
-            1.921,
-            2.174
+            -0.95,
+            0,
+            -3.622,
+            0.95,
+            1.977,
+            2.004
           ]
         },
         "ember-bull": {
@@ -10192,9 +10294,9 @@
           "family": "wild",
           "role": "herbivore walks,runs,climbs",
           "blurb": "Ember bull (wild group, ground/rock).",
-          "w": 1.974,
-          "d": 5.46,
-          "h": 1.9,
+          "w": 1.991,
+          "d": 5.214,
+          "h": 1.916,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -10202,15 +10304,15 @@
             "cream, orange-spotted"
           ],
           "waterline": false,
-          "airH": 1.891,
-          "tris": 6756,
+          "airH": 1.916,
+          "tris": 6512,
           "bounds": [
-            -0.987,
-            -0.009,
-            -3.3,
-            0.987,
-            1.891,
-            2.16
+            -0.996,
+            0,
+            -3.24,
+            0.996,
+            1.916,
+            1.974
           ]
         },
         "horncrest": {
@@ -10220,9 +10322,9 @@
           "family": "wild",
           "role": "carnivore walks,runs,climbs",
           "blurb": "Horncrest (wild group, ground/marsh).",
-          "w": 1.716,
-          "d": 6.585,
-          "h": 2.285,
+          "w": 1.661,
+          "d": 6.269,
+          "h": 2.272,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -10230,15 +10332,15 @@
             "orange and green"
           ],
           "waterline": false,
-          "airH": 2.279,
-          "tris": 7094,
+          "airH": 2.272,
+          "tris": 5942,
           "bounds": [
-            -0.858,
-            -0.006,
-            -4.185,
-            0.858,
-            2.279,
-            2.4
+            -0.822,
+            0,
+            -4.065,
+            0.838,
+            2.272,
+            2.204
           ]
         },
         "barbed-ravager": {
@@ -10248,9 +10350,9 @@
           "family": "wild",
           "role": "carnivore walks,runs,burrows,climbs",
           "blurb": "Barbed ravager (wild group, ground/rock/burrow).",
-          "w": 2.135,
-          "d": 5.633,
-          "h": 3.477,
+          "w": 2.12,
+          "d": 5.693,
+          "h": 3.449,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -10258,15 +10360,15 @@
             "black and gold"
           ],
           "waterline": false,
-          "airH": 3.469,
-          "tris": 7326,
+          "airH": 3.449,
+          "tris": 6306,
           "bounds": [
-            -1.067,
-            -0.009,
-            -3.304,
-            1.067,
-            3.469,
-            2.329
+            -1.06,
+            0,
+            -3.405,
+            1.06,
+            3.449,
+            2.288
           ]
         },
         "capstilt": {
@@ -10276,9 +10378,9 @@
           "family": "wild",
           "role": "omnivore walks,climbs",
           "blurb": "Capstilt (wild group, marsh/shallows/ground).",
-          "w": 1.5,
-          "d": 3.56,
-          "h": 2.973,
+          "w": 1.512,
+          "d": 3.48,
+          "h": 2.958,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -10286,15 +10388,15 @@
             "blue-grey"
           ],
           "waterline": false,
-          "airH": 2.967,
-          "tris": 6060,
+          "airH": 2.958,
+          "tris": 6842,
           "bounds": [
-            -0.75,
-            -0.006,
+            -0.756,
+            0,
             -1.485,
-            0.75,
-            2.967,
-            2.075
+            0.756,
+            2.958,
+            1.995
           ]
         },
         "slabhorn": {
@@ -10304,9 +10406,9 @@
           "family": "wild",
           "role": "herbivore walks",
           "blurb": "Slabhorn (wild group, ground/rock).",
-          "w": 3.39,
-          "d": 6.349,
-          "h": 4.533,
+          "w": 3.36,
+          "d": 6.089,
+          "h": 4.492,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -10314,15 +10416,15 @@
             "pink-grey"
           ],
           "waterline": false,
-          "airH": 4.522,
-          "tris": 7032,
+          "airH": 4.492,
+          "tris": 7084,
           "bounds": [
-            -1.695,
-            -0.011,
-            -3.62,
-            1.695,
-            4.522,
-            2.729
+            -1.68,
+            0,
+            -3.548,
+            1.68,
+            4.492,
+            2.541
           ]
         },
         "gapebill": {
@@ -10332,9 +10434,9 @@
           "family": "wild",
           "role": "carnivore walks,runs,climbs",
           "blurb": "Gapebill (wild group, ground/rock).",
-          "w": 2.004,
-          "d": 5.23,
-          "h": 1.987,
+          "w": 1.937,
+          "d": 5.049,
+          "h": 1.992,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -10342,15 +10444,15 @@
             "purple and ochre"
           ],
           "waterline": false,
-          "airH": 1.98,
-          "tris": 6236,
+          "airH": 1.992,
+          "tris": 5282,
           "bounds": [
-            -1.002,
-            -0.007,
-            -2.87,
-            1.002,
-            1.98,
-            2.36
+            -0.959,
+            0,
+            -2.81,
+            0.978,
+            1.992,
+            2.239
           ]
         },
         "dunewalker": {
@@ -10360,9 +10462,9 @@
           "family": "wild",
           "role": "herbivore walks,runs",
           "blurb": "Dunewalker (wild group, ground).",
-          "w": 1.974,
-          "d": 7.837,
-          "h": 3.34,
+          "w": 1.725,
+          "d": 7.572,
+          "h": 3.321,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -10370,15 +10472,15 @@
             "rust"
           ],
           "waterline": false,
-          "airH": 3.333,
-          "tris": 6924,
+          "airH": 3.321,
+          "tris": 7712,
           "bounds": [
-            -0.987,
-            -0.008,
-            -3.88,
-            0.987,
-            3.333,
-            3.957
+            -0.863,
+            0,
+            -3.772,
+            0.863,
+            3.321,
+            3.8
           ]
         },
         "canopy-runner": {
@@ -10388,9 +10490,9 @@
           "family": "wild",
           "role": "omnivore climbs,leaps,walks",
           "blurb": "Canopy runner (wild group, canopy/trunks).",
-          "w": 0.551,
-          "d": 1.416,
-          "h": 0.497,
+          "w": 0.563,
+          "d": 1.449,
+          "h": 0.5,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -10398,15 +10500,15 @@
             "ochre"
           ],
           "waterline": false,
-          "airH": 0.497,
-          "tris": 7184,
+          "airH": 0.5,
+          "tris": 7280,
           "bounds": [
-            -0.276,
-            0.005,
-            -0.803,
-            0.276,
-            0.497,
-            0.613
+            -0.281,
+            0,
+            -0.834,
+            0.281,
+            0.5,
+            0.615
           ]
         },
         "moss-sloth": {
@@ -10416,9 +10518,9 @@
           "family": "wild",
           "role": "herbivore climbs,walks",
           "blurb": "Moss sloth (wild group, canopy/trunks).",
-          "w": 1.545,
-          "d": 2.829,
-          "h": 1.108,
+          "w": 1.569,
+          "d": 2.842,
+          "h": 1.123,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -10426,15 +10528,15 @@
             "green-furred"
           ],
           "waterline": false,
-          "airH": 1.108,
-          "tris": 7152,
+          "airH": 1.115,
+          "tris": 7136,
           "bounds": [
-            -0.772,
-            0.012,
-            -1.51,
-            0.772,
-            1.108,
-            1.319
+            -0.785,
+            -0.008,
+            -1.492,
+            0.785,
+            1.115,
+            1.35
           ]
         },
         "bough-panther": {
@@ -10444,9 +10546,9 @@
           "family": "wild",
           "role": "carnivore climbs,leaps,walks",
           "blurb": "Bough panther (wild group, canopy/trunks).",
-          "w": 0.908,
-          "d": 3.781,
-          "h": 0.799,
+          "w": 0.928,
+          "d": 3.608,
+          "h": 0.804,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -10454,15 +10556,15 @@
             "gold, black rosettes"
           ],
           "waterline": false,
-          "airH": 0.799,
-          "tris": 7212,
+          "airH": 0.804,
+          "tris": 6912,
           "bounds": [
-            -0.454,
-            0.009,
-            -2.65,
-            0.454,
-            0.799,
-            1.131
+            -0.464,
+            0,
+            -2.56,
+            0.464,
+            0.804,
+            1.048
           ]
         },
         "bark-skulker": {
@@ -10472,9 +10574,9 @@
           "family": "wild",
           "role": "carnivore climbs,leaps,walks",
           "blurb": "Bark skulker (wild group, canopy/trunks).",
-          "w": 0.763,
-          "d": 2.741,
-          "h": 0.363,
+          "w": 0.777,
+          "d": 2.607,
+          "h": 0.35,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -10482,15 +10584,15 @@
             "bark grey"
           ],
           "waterline": false,
-          "airH": 0.363,
-          "tris": 7152,
+          "airH": 0.347,
+          "tris": 6824,
           "bounds": [
-            -0.382,
-            0,
-            -1.84,
-            0.382,
-            0.363,
-            0.901
+            -0.388,
+            -0.003,
+            -1.78,
+            0.388,
+            0.347,
+            0.827
           ]
         },
         "fruit-gibber": {
@@ -10500,9 +10602,9 @@
           "family": "wild",
           "role": "herbivore climbs,leaps,walks",
           "blurb": "Fruit gibber (wild group, canopy/trunks).",
-          "w": 1.124,
-          "d": 2.297,
-          "h": 0.973,
+          "w": 1.147,
+          "d": 2.371,
+          "h": 0.986,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -10510,15 +10612,15 @@
             "red-brown"
           ],
           "waterline": false,
-          "airH": 0.973,
-          "tris": 7616,
+          "airH": 0.979,
+          "tris": 7640,
           "bounds": [
-            -0.562,
-            0.011,
-            -1.186,
-            0.562,
-            0.973,
-            1.111
+            -0.573,
+            -0.007,
+            -1.231,
+            0.573,
+            0.979,
+            1.14
           ]
         },
         "veil-glider": {
@@ -10528,9 +10630,9 @@
           "family": "wild",
           "role": "carnivore climbs,glides,leaps",
           "blurb": "Veil glider (wild group, canopy/trunks).",
-          "w": 1.591,
-          "d": 2.686,
-          "h": 0.602,
+          "w": 1.601,
+          "d": 2.623,
+          "h": 0.604,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -10538,15 +10640,15 @@
             "green, orange veils"
           ],
           "waterline": false,
-          "airH": 0.602,
-          "tris": 8928,
+          "airH": 0.604,
+          "tris": 7854,
           "bounds": [
-            -0.795,
-            0.004,
-            -1.82,
-            0.795,
-            0.602,
-            0.866
+            -0.801,
+            0,
+            -1.748,
+            0.801,
+            0.604,
+            0.875
           ]
         },
         "fang-glider": {
@@ -10557,7 +10659,7 @@
           "role": "carnivore flies,glides,climbs",
           "blurb": "Fang glider (wild group, canopy/trunks/sky).",
           "w": 0.701,
-          "d": 3.083,
+          "d": 3.044,
           "h": 1.556,
           "draft": 0,
           "deckY": 0,
@@ -10567,14 +10669,14 @@
           ],
           "waterline": false,
           "airH": 1.552,
-          "tris": 7258,
+          "tris": 7942,
           "bounds": [
             -0.35,
             -0.004,
             -2,
             0.35,
             1.552,
-            1.083
+            1.044
           ]
         },
         "meadow-skimmer": {
@@ -10584,9 +10686,9 @@
           "family": "wild",
           "role": "herbivore walks,runs,glides,leaps,climbs",
           "blurb": "Meadow skimmer (wild group, ground/rock).",
-          "w": 1.578,
-          "d": 2.832,
-          "h": 0.789,
+          "w": 1.56,
+          "d": 2.795,
+          "h": 0.795,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -10594,15 +10696,15 @@
             "grey-brown"
           ],
           "waterline": false,
-          "airH": 0.787,
-          "tris": 7932,
+          "airH": 0.792,
+          "tris": 5816,
           "bounds": [
-            -0.789,
-            -0.002,
-            -1.89,
-            0.789,
-            0.787,
-            0.942
+            -0.777,
+            -0.004,
+            -1.836,
+            0.783,
+            0.792,
+            0.959
           ]
         },
         "hedge-glider": {
@@ -10612,9 +10714,9 @@
           "family": "wild",
           "role": "omnivore climbs,glides,leaps,walks",
           "blurb": "Hedge glider (wild group, canopy/ground/trunks).",
-          "w": 0.567,
-          "d": 1.042,
-          "h": 0.266,
+          "w": 0.572,
+          "d": 1.021,
+          "h": 0.267,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -10622,15 +10724,15 @@
             "grey"
           ],
           "waterline": false,
-          "airH": 0.266,
-          "tris": 8832,
+          "airH": 0.267,
+          "tris": 7784,
           "bounds": [
-            -0.283,
-            0.002,
-            -0.7,
-            0.283,
-            0.266,
-            0.342
+            -0.286,
+            0,
+            -0.676,
+            0.286,
+            0.267,
+            0.345
           ]
         },
         "cypress-glider": {
@@ -10640,9 +10742,9 @@
           "family": "wild",
           "role": "herbivore climbs,glides,leaps",
           "blurb": "Cypress glider (wild group, canopy/trunks/marsh).",
-          "w": 1.388,
-          "d": 2.957,
-          "h": 0.656,
+          "w": 1.4,
+          "d": 2.893,
+          "h": 0.66,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -10650,15 +10752,15 @@
             "emerald, amber veils"
           ],
           "waterline": false,
-          "airH": 0.656,
-          "tris": 8928,
+          "airH": 0.66,
+          "tris": 7854,
           "bounds": [
-            -0.694,
-            0.006,
-            -2.07,
-            0.694,
-            0.656,
-            0.887
+            -0.7,
+            0,
+            -1.992,
+            0.7,
+            0.66,
+            0.901
           ]
         },
         "sail-skimmer": {
@@ -10668,9 +10770,9 @@
           "family": "wild",
           "role": "carnivore walks,glides,wades,climbs",
           "blurb": "Sail skimmer (wild group, marsh/shallows/ground).",
-          "w": 2.179,
-          "d": 4.902,
-          "h": 1.224,
+          "w": 2.201,
+          "d": 4.648,
+          "h": 1.222,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -10678,15 +10780,15 @@
             "slate, orange veils"
           ],
           "waterline": false,
-          "airH": 1.224,
-          "tris": 9248,
+          "airH": 1.215,
+          "tris": 8128,
           "bounds": [
-            -1.09,
-            0.01,
-            -3.175,
-            1.09,
-            1.224,
-            1.727
+            -1.1,
+            -0.007,
+            -3.067,
+            1.1,
+            1.215,
+            1.581
           ]
         },
         "rim-glider": {
@@ -10696,9 +10798,9 @@
           "family": "wild",
           "role": "omnivore climbs,glides,walks,leaps",
           "blurb": "Rim glider (wild group, rock/ground/sky).",
-          "w": 1.554,
-          "d": 3.275,
-          "h": 0.713,
+          "w": 1.566,
+          "d": 3.2,
+          "h": 0.717,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -10706,15 +10808,15 @@
             "salt white, rose veils"
           ],
           "waterline": false,
-          "airH": 0.713,
-          "tris": 9056,
+          "airH": 0.716,
+          "tris": 8138,
           "bounds": [
-            -0.777,
-            0.006,
-            -2.314,
-            0.777,
-            0.713,
-            0.961
+            -0.783,
+            0,
+            -2.224,
+            0.783,
+            0.716,
+            0.976
           ]
         },
         "lamp-glider": {
@@ -10724,9 +10826,9 @@
           "family": "wild",
           "role": "omnivore climbs,glides,walks,leaps",
           "blurb": "Lamp glider (wild group, trunks/rock/ground).",
-          "w": 0.941,
-          "d": 1.627,
-          "h": 0.427,
+          "w": 0.949,
+          "d": 1.597,
+          "h": 0.424,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -10734,15 +10836,15 @@
             "charcoal, cyan lamps"
           ],
           "waterline": false,
-          "airH": 0.427,
-          "tris": 9624,
+          "airH": 0.424,
+          "tris": 8516,
           "bounds": [
-            -0.471,
-            0.003,
-            -1.08,
-            0.471,
-            0.427,
-            0.547
+            -0.474,
+            0,
+            -1.044,
+            0.474,
+            0.424,
+            0.553
           ]
         },
         "spore-drifter": {
@@ -10752,9 +10854,9 @@
           "family": "wild",
           "role": "herbivore climbs,glides,walks",
           "blurb": "Spore drifter (wild group, trunks/rock/sky).",
-          "w": 2.52,
-          "d": 2.275,
-          "h": 0.521,
+          "w": 2.528,
+          "d": 2.225,
+          "h": 0.523,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -10762,15 +10864,15 @@
             "glass green"
           ],
           "waterline": false,
-          "airH": 0.521,
-          "tris": 9264,
+          "airH": 0.523,
+          "tris": 8216,
           "bounds": [
-            -1.26,
-            0.002,
-            -1.4,
-            1.26,
-            0.521,
-            0.875
+            -1.264,
+            0,
+            -1.346,
+            1.264,
+            0.523,
+            0.879
           ]
         },
         "gloam-hanger": {
@@ -10780,9 +10882,9 @@
           "family": "wild",
           "role": "carnivore climbs,glides,walks",
           "blurb": "Gloam hanger (wild group, trunks/rock/canopy).",
-          "w": 2.699,
-          "d": 3.437,
-          "h": 0.87,
+          "w": 2.713,
+          "d": 3.369,
+          "h": 0.89,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -10790,15 +10892,15 @@
             "dusk violet, green lure"
           ],
           "waterline": false,
-          "airH": 0.87,
-          "tris": 9500,
+          "airH": 0.89,
+          "tris": 8464,
           "bounds": [
-            -1.349,
-            0.006,
-            -2.24,
-            1.349,
-            0.87,
-            1.197
+            -1.356,
+            0,
+            -2.156,
+            1.356,
+            0.89,
+            1.213
           ]
         },
         "rift-sailwing": {
@@ -10808,9 +10910,9 @@
           "family": "wild",
           "role": "omnivore climbs,glides,walks",
           "blurb": "Rift sailwing (wild group, rock/sky/ground).",
-          "w": 10.107,
-          "d": 8.617,
-          "h": 2.953,
+          "w": 10.144,
+          "d": 8.536,
+          "h": 2.964,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -10818,15 +10920,15 @@
             "bone, teal veils"
           ],
           "waterline": false,
-          "airH": 2.953,
-          "tris": 9824,
+          "airH": 2.952,
+          "tris": 8860,
           "bounds": [
-            -5.053,
-            0.018,
-            -4.4,
-            5.053,
-            2.953,
-            4.217
+            -5.072,
+            -0.012,
+            -4.268,
+            5.072,
+            2.952,
+            4.268
           ]
         },
         "ash-racer": {
@@ -10836,8 +10938,8 @@
           "family": "wild",
           "role": "omnivore walks,runs,leaps",
           "blurb": "Ash racer (wild group, ground/burrow).",
-          "w": 0.381,
-          "d": 1.27,
+          "w": 0.372,
+          "d": 1.205,
           "h": 0.312,
           "draft": 0,
           "deckY": 0,
@@ -10846,15 +10948,15 @@
             "ash grey, rust bands"
           ],
           "waterline": false,
-          "airH": 0.311,
-          "tris": 6162,
+          "airH": 0.312,
+          "tris": 4880,
           "bounds": [
-            -0.191,
-            -0.001,
-            -0.925,
-            0.191,
-            0.311,
-            0.345
+            -0.185,
+            0,
+            -0.895,
+            0.187,
+            0.312,
+            0.31
           ]
         },
         "ghaunt-ox": {
@@ -10864,9 +10966,9 @@
           "family": "xeno",
           "role": "herbivore walks,runs,leaps,climbs",
           "blurb": "Woolly Ghaunt-Ox (xeno group, ground/rock/pen).",
-          "w": 1.842,
-          "d": 5.24,
-          "h": 2.025,
+          "w": 1.85,
+          "d": 5.043,
+          "h": 2.016,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -10875,14 +10977,14 @@
           ],
           "waterline": false,
           "airH": 2.016,
-          "tris": 7324,
+          "tris": 7532,
           "bounds": [
-            -0.915,
-            -0.009,
-            -3.075,
+            -0.924,
+            0,
+            -3.039,
             0.927,
             2.016,
-            2.165
+            2.004
           ]
         },
         "flenser-hound": {
@@ -10892,9 +10994,9 @@
           "family": "xeno",
           "role": "carnivore walks,runs,climbs,leaps",
           "blurb": "Flenser-Hound (xeno group, rock/ground).",
-          "w": 2.152,
-          "d": 5.224,
-          "h": 2.871,
+          "w": 2.087,
+          "d": 4.959,
+          "h": 2.884,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -10903,14 +11005,14 @@
           ],
           "waterline": false,
           "airH": 2.866,
-          "tris": 6974,
+          "tris": 7252,
           "bounds": [
-            -1.076,
-            -0.005,
-            -3.125,
-            1.076,
+            -1.043,
+            -0.019,
+            -3.041,
+            1.043,
             2.866,
-            2.099
+            1.918
           ]
         },
         "pipe-borer": {
@@ -10920,9 +11022,9 @@
           "family": "xeno",
           "role": "omnivore walks,burrows",
           "blurb": "Basalt Pipe-Borer (xeno group, burrow/ground/rock).",
-          "w": 0.941,
-          "d": 1.863,
-          "h": 0.582,
+          "w": 0.877,
+          "d": 1.783,
+          "h": 0.59,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -10930,15 +11032,15 @@
             "ash-grey"
           ],
           "waterline": false,
-          "airH": 0.572,
-          "tris": 6644,
+          "airH": 0.574,
+          "tris": 7160,
           "bounds": [
-            -0.47,
-            -0.011,
+            -0.439,
+            -0.016,
             -0.888,
-            0.47,
-            0.572,
-            0.975
+            0.439,
+            0.574,
+            0.895
           ]
         }
       }
@@ -10953,6 +11055,8 @@
         "kits/resources/tex"
       ],
       "blurb": "All placeable geological resource outcrops, evaporite pans, crystal veins, coal seams, and tar/oil seeps in High (x2.0), Medium (x1.0), and Low (x0.5) grades.",
+      "repairedPieces": 0,
+      "repairedStrutsTotal": 0,
       "pieceCount": 29,
       "protoCount": 29,
       "totalTris": 130108,
@@ -11921,6 +12025,8 @@
         "kits/catalog/tex"
       ],
       "blurb": "All 48 harvested garden trees, palms, cycads, giant Voth mushrooms, fungal clusters, succulents, and terrace plantings tagged by climate and aridity.",
+      "repairedPieces": 0,
+      "repairedStrutsTotal": 0,
       "pieceCount": 48,
       "protoCount": 48,
       "totalTris": 135066,
@@ -13349,19 +13455,12 @@
         "kits/catalog/tex"
       ],
       "blurb": "Curated cross-cultural showcase of Krator placeable props: trade workstations, weapon racks & armor stands, market barrels/crates/provisions, biome fruits, and court furniture, samovars, lanterns & tapestries.",
-      "shards": [
-        "catalog-props.glb",
-        "catalog-props-1.glb",
-        "catalog-props-2.glb",
-        "catalog-props-3.glb",
-        "catalog-props-4.glb"
-      ],
       "repairedPieces": 877,
       "repairedStrutsTotal": 2364,
       "pieceCount": 4135,
       "protoCount": 4135,
       "totalTris": 5068914,
-      "bytes": 258571456,
+      "bytes": 0,
       "cultures": [
         "ancient",
         "ancients-salvage",

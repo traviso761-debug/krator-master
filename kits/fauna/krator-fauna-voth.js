@@ -85,7 +85,11 @@ ANIMAL({
       A.ellip('feather', 0, 0.305, 0.248, 0.04, 0.039, 0.05, C.body, { seg: 12 });
       A.tube('horn', t => [0, 0.299 - 0.012 * t * t, 0.288 + 0.062 * t], t => [0.011 * (1 - 0.65 * t), 0.013 * (1 - 0.45 * t)], 4, 8, C.beak, { caps: true });
       A.ellip('plain', 0, 0.284, 0.336, 0.005, 0.005, 0.007, 0xc83a28, { seg: 6 });   /* the red spot on the bill */
-      for (const s of [-1, 1]) { A.ellip('eye', s * 0.031, 0.315, 0.264, 0.008, 0.008, 0.008, 0xe8e0a0, { seg: 8 }); A.ellip('eye', s * 0.036, 0.316, 0.266, 0.004, 0.004, 0.004, 0x080605, { seg: 6 }); }
+      for (const s of [-1, 1]) {
+        A.ellip('eye', s * 0.037, 0.315, 0.265, 0.008, 0.008, 0.008, 0xe8e0a0, { seg: 8 });
+        A.ellip('eye', s * 0.042, 0.316, 0.268, 0.004, 0.004, 0.004, 0x080605, { seg: 6 });
+        A.ellip('eye', s * 0.044, 0.318, 0.270, 0.0018, 0.0018, 0.0018, 0xfaf8f2, { seg: 4 });
+      }
     });
     /* the tail: a short white fan */
     A.part('tail', [0, 0.226, -0.25], () => {
@@ -142,8 +146,9 @@ ANIMAL({
       A.ellip('scale', 0, Y + 0.12, 0.6, 0.065, 0.06, 0.08, C.body, { seg: 12 });
       A.tube('scale', t => [0, Y + 0.115 - 0.03 * t, 0.62 + 0.26 * t], t => [0.042 * (1 - 0.8 * t) + 0.004, 0.035 * (1 - 0.75 * t) + 0.004], 6, 8, null, { caps: true, colf: (t, a) => Math.cos(a) < -0.3 ? C.belly : C.body });
       for (const s of [-1, 1]) {
-        A.ellip('eye', s * 0.05, Y + 0.145, 0.625, 0.016, 0.014, 0.018, 0xd8a028, { seg: 8 });
-        A.ellip('eye', s * 0.058, Y + 0.146, 0.628, 0.008, 0.01, 0.008, 0x0a0806, { seg: 6 });
+        A.ellip('eye', s * 0.058, Y + 0.146, 0.628, 0.016, 0.014, 0.018, 0xd8a028, { seg: 8 });
+        A.ellip('eye', s * 0.066, Y + 0.147, 0.631, 0.005, 0.011, 0.007, 0x0a0806, { seg: 6 });
+        A.ellip('eye', s * 0.069, Y + 0.151, 0.634, 0.0028, 0.0028, 0.0028, 0xfaf8f2, { seg: 4 });
         for (let k = 0; k < 4; k++) A.cone('horn', [s * 0.028 * (1 - 0.15 * k), Y + 0.095 - 0.006 * k, 0.68 + 0.05 * k], [s * 0.03 * (1 - 0.15 * k), Y + 0.07 - 0.006 * k, 0.685 + 0.05 * k], 0.006, 0.001, C.tooth, 4);
       }
     });
@@ -238,7 +243,8 @@ ANIMAL({
     A.part('head', P([0, 14.6, 5.2]), () => {
       A.ellip('chitin', 0, 14.6 * U, 7.8 * U, 3.4 * U, 3.2 * U, 3.6 * U, null, { seg: 16, colf: (x, y, z) => y < -1.2 ? C.dark : grain(C.chit, x, y, z, 0.12) });
       for (const s of [1, -1]) {
-        A.ellip('eye', s * 2.2 * U, 16.3 * U, 9.4 * U, 0.95 * U, 0.95 * U, 0.95 * U, C.eye, { seg: 10 });
+        A.ellip('eye', s * 2.45 * U, 16.4 * U, 9.55 * U, 0.95 * U, 0.95 * U, 0.95 * U, C.eye, { seg: 10 });
+        A.ellip('eye', s * 3.05 * U, 16.85 * U, 10.1 * U, 0.18 * U, 0.18 * U, 0.18 * U, 0xf2eee4, { seg: 5 });
         /* the antenna, sweeping up and forward (the source's rotated cylinder: base and tip worked out) */
         A.tube('chitin', faVoSpline([P([s * 1.31, 15.74, 8.74]), P([s * 1.95, 17.6, 11.5]), P([s * 2.49, 19.06, 14.06])]), t => { const r = (0.3 - 0.19 * t) * U; return [r, r]; }, 8, 6, C.dark, { caps: true });
       }
@@ -307,7 +313,7 @@ ANIMAL({
   yields: { hide: { amount: 1, hideM2: 5, note: 'the striped pelt: a victor\'s cloak, sold at the arena gate' } },
   life: { maturity: 3.5, lifespan: 18, litter: 3, gestation: 105 },
   w: 0.95, d: 5.0, h: 1.85,
-  data: { mass: 650, legs: 4, speed: { walk: 1.5, run: 15 }, gait: { type: 'quadruped', freq: 0.9, stride: 1.2 }, grazePitch: 0.6,
+  data: { mass: 650, legs: 4, speed: { walk: 1.5, run: 15 }, gait: { type: 'quadruped', stance: 'digitigrade', pattern: 'stalk', runPattern: 'gallop', freq: 0.9, stride: 1.2 }, grazePitch: 0.6,
     idle: { headYaw: 0.3, headPitch: 0.04, tailYaw: 0.18 },
     herd: 'solitary; the arena keeps a few in its pits', fleeDistance: 0, aggression: 0.85,
     schedule: ['REST', 'REST', 'REST', 'PATROL', 'HUNT', 'HUNT', 'HUNT', 'REST', 'REST', 'REST', 'REST', 'REST', 'REST', 'REST', 'IDLE', 'IDLE', 'PATROL', 'HUNT', 'HUNT', 'HUNT', 'PATROL', 'REST', 'REST', 'REST'] },
@@ -321,89 +327,115 @@ ANIMAL({
     const Z0 = -1.42, Z1 = 1.22, key = faVoProf([[0, 1.30, 1.12, 0.07], [0.04, 1.40, 0.94, 0.23], [0.12, 1.47, 0.87, 0.30], [0.245, 1.50, 1.02, 0.29],
       [0.39, 1.49, 1.08, 0.27], [0.555, 1.51, 0.95, 0.30], [0.70, 1.56, 0.81, 0.33], [0.83, 1.64, 0.75, 0.35], [0.92, 1.61, 0.8, 0.33], [1, 1.50, 0.98, 0.22]]);
     const bc = t => { const k = key(t); return [0, (k[0] + k[1]) / 2, Z0 + (Z1 - Z0) * t]; }, br = t => { const k = key(t); return [k[2], (k[0] - k[1]) / 2]; };
-    A.tube(F, bc, br, 48, 20, null, { caps: true, colf: (t, a) => { const p = bc(t), r = br(t); return coat(Math.sin(a) * r[0], p[1] + Math.cos(a) * r[1], p[2], Math.cos(a)); } });
-    /* ---- the head (with the neck): a rounded skull, broad cheeks, a short muzzle with whisker pads; ears and jaw ride on it */
+    A.tube(F, bc, br, 24, 16, null, { caps: true, colf: (t, a) => { const p = bc(t), r = br(t); return coat(Math.sin(a) * r[0], p[1] + Math.cos(a) * r[1], p[2], Math.cos(a)); } });
+    /* ---- the head (with the neck): sculpted pantherine skull, carved orbital sockets, zygomatic cheek ruffs, whisker pads; ears and jaw ride on it */
     A.part('head', [0, 1.38, 1.08], () => {
-      A.tube(F, faVoSpline([[0, 1.3, 0.98], [0, 1.37, 1.22], [0, 1.43, 1.42]]), t => [0.25 - 0.05 * t, 0.3 - 0.07 * t], 6, 16, null,
-        { colf: (t, a) => coat(Math.sin(a) * 0.22, 1.36 + Math.cos(a) * 0.26, 1.0 + 0.4 * t, Math.cos(a) * (Math.cos(a) < 0 ? 1.4 : 1)) });
-      const head = (cx, cy, cz) => (x, y, z) => {
-        const X = cx + x, Y = cy + y, Z = cz + z, ax = Math.abs(X);
-        if (Y < 1.39 - 0.25 * Math.max(0, Z - 1.6) || (ax > 0.19 && Y < 1.42)) return Y < 1.36 || ax > 0.2 ? C.pale : faVoMix(C.base, C.pale, 0.55);   /* the cream cheeks, muzzle and chin */
-        if (Y > 1.52 && ax < 0.14 && Z < 1.7 && Math.sin(ax * 60 + Z * 9) > 0.55) return C.stripe;   /* the forehead's marks */
-        if (ax > 0.15 && Math.sin(Z * 26 - Y * 16) > 0.72) return C.stripe;   /* the cheek stripes */
-        return Y > 1.62 ? faVoShade(C.base, -0.08) : C.base;
-      };
-      A.ellip(F, 0, 1.47, 1.5, 0.235, 0.215, 0.25, null, { seg: 16, colf: head(0, 1.47, 1.5) });   /* the cranium */
-      for (const s of [-1, 1]) A.ellip(F, s * 0.15, 1.4, 1.54, 0.13, 0.15, 0.17, null, { seg: 10, rz: s * 0.25, colf: head(s * 0.15, 1.4, 1.54) });   /* cheeks and ruff */
-      A.ellip(F, 0, 1.5, 1.7, 0.095, 0.075, 0.16, null, { seg: 10, rx: 0.12, colf: head(0, 1.5, 1.7) });   /* the bridge of the nose */
-      A.ellip(F, 0, 1.4, 1.73, 0.15, 0.115, 0.14, null, { seg: 10, colf: head(0, 1.4, 1.73) });   /* the muzzle */
+      A.tube(F, faVoSpline([[0, 1.3, 0.98], [0, 1.37, 1.22], [0, 1.43, 1.40]]), t => [0.25 - 0.05 * t, 0.3 - 0.07 * t], 5, 12, null,
+        { caps: true, colf: (t, a) => coat(Math.sin(a) * 0.22, 1.36 + Math.cos(a) * 0.26, 1.0 + 0.4 * t, Math.cos(a) * (Math.cos(a) < 0 ? 1.4 : 1)) });
+      const eSpec = [0.118, 1.545, 1.685, 0.030];
+      A.sculptSkull(F, {
+        nt: 15, ns: 18, nTop: 2.34, lipFrac: 0.26, rictusT: 0.36, round: [0.10, 0.12],
+        stations: [
+          [1.26, 0.215, 1.655, 1.265],
+          [1.44, 0.242, 1.688, 1.268],
+          [1.58, 0.218, 1.662, 1.285],
+          [1.71, 0.156, 1.582, 1.312],
+          [1.82, 0.132, 1.522, 1.318],
+          [1.90, 0.082, 1.458, 1.335]
+        ],
+        cheek: [0.18, 1.39, 1.53, 0.095, 0.105, 0.12, 0.28],
+        eye: eSpec, gaze: [0.58, 0.06, 0.81], eyeTilt: 0.16,
+        brow: 0.44, jugal: 0.22, liner: 0.56,
+        nostril: [0.025, 1.432, 1.885, 0.015],
+        colf: (t, ang, q, meta) => {
+          const X = q[0], Y = q[1], Z = q[2], ax = Math.abs(X);
+          if (meta && meta.brow > 0.36) return C.pale;
+          if (Y < 1.39 - 0.25 * Math.max(0, Z - 1.6) || (ax > 0.19 && Y < 1.43)) {
+            if (ax > 0.18 && Math.sin(Z * 26 - Y * 16) > 0.76) return C.stripe;
+            return Y < 1.36 || ax > 0.2 ? C.pale : faVoMix(C.base, C.pale, 0.55);
+          }
+          if (Y > 1.52 && ax < 0.14 && Z < 1.7 && Math.sin(ax * 60 + Z * 9) > 0.55) return C.stripe;
+          if (ax > 0.15 && Math.sin(Z * 26 - Y * 16) > 0.72) return C.stripe;
+          return Y > 1.62 ? faVoShade(C.base, -0.08) : C.base;
+        }
+      });
+      A.sculptEyes(F, {
+        eye: eSpec, gaze: [0.58, 0.06, 0.81], eyeTilt: 0.16,
+        iris: C.eye, sclera: 0x16100a, pupil: 'slit',
+        lidTop: C.stripe, lidBot: C.stripe
+      });
       for (const s of [-1, 1]) {
-        A.ellip(F, s * 0.07, 1.365, 1.815, 0.08, 0.062, 0.066, null, { seg: 10, colf: (x, y, z) => (y > 0 && x * s > 0.02 && Math.sin(z * 120) > 0.6 && Math.sin(y * 140) > 0.3 ? C.stripe : C.pale) });   /* the whisker pads */
-        A.ellip('eye', s * 0.112, 1.535, 1.7, 0.029, 0.026, 0.026, C.eye, { seg: 8 });
-        A.ellip('eye', s * 0.118, 1.537, 1.726, 0.015, 0.015, 0.008, 0x080605, { seg: 6 });
-        A.ellip(F, s * 0.112, 1.592, 1.685, 0.04, 0.016, 0.03, C.pale, { seg: 8 });   /* the white brow spot */
-        A.ellip(F, s * 0.155, 1.535, 1.695, 0.02, 0.04, 0.02, C.stripe, { seg: 6, rz: s * 0.4 });   /* the dark line from the eye's outer corner */
+        A.ellip(F, s * 0.068, 1.365, 1.815, 0.076, 0.058, 0.064, null, { seg: 8, colf: (x, y, z) => (y > 0 && x * s > 0.02 && Math.sin(z * 120) > 0.6 && Math.sin(y * 140) > 0.3 ? C.stripe : C.pale) });   /* the whisker pads */
+        A.ellip('mouth', s * 0.024, 1.432, 1.902, 0.011, 0.013, 0.009, 0x120a08, { seg: 4 });        /* nostrils */
+        A.cone('horn', [s * 0.054, 1.345, 1.81], [s * 0.052, 1.275, 1.82], 0.015, 0.003, 0xf0e8d2, 4); /* upper fang */
       }
-      A.ellip('skin', 0, 1.432, 1.875, 0.055, 0.032, 0.032, C.nose, { seg: 8, rx: -0.3 });
-      A.cone('mouth', [0, 1.41, 1.885], [0, 1.355, 1.865], 0.007, 0.007, 0x2a1a16, 4);   /* the philtrum */
+      A.ellip('skin', 0, 1.432, 1.878, 0.052, 0.030, 0.030, C.nose, { seg: 7, rx: -0.3 });
+      A.cone('mouth', [0, 1.41, 1.888], [0, 1.355, 1.868], 0.007, 0.007, 0x2a1a16, 4);   /* the philtrum */
       /* whiskers: white, fanning out of the pads */
       const wh = [];
       for (const s of [-1, 1]) for (let k = 0; k < 6; k++) wh.push({ at: [s * 0.12, 1.33 + 0.012 * k, 1.8 + 0.008 * (k % 3)], dir: [s, 0.08 * (k - 2.5) - 0.1, -0.25 - 0.06 * (k % 2)], len: 0.2 + 0.03 * (k % 3), w: 0.007, col: 0xf2eee4, curl: 0.15 });
       A.locks('hair', wh);
     });
-    /* the lower jaw: a pale chin behind the muzzle, the dark lip line along it */
-    A.part('jaw', [0, 1.33, 1.52], () => {
-      A.ellip(F, 0, 1.285, 1.72, 0.1, 0.055, 0.13, C.pale, { seg: 10 });
-      A.ellip('mouth', 0, 1.322, 1.76, 0.115, 0.012, 0.1, 0x2a1a16, { seg: 10 });
+    /* the lower jaw: narrower pale mandible tucked beneath overhanging flews, oral mucosa and lower fangs along it */
+    A.part('jaw', [0, 1.32, 1.52], () => {
+      A.ellip(F, 0, 1.288, 1.71, 0.088, 0.050, 0.128, C.pale, { seg: 8 });
+      A.ellip('mouth', 0, 1.320, 1.75, 0.098, 0.011, 0.098, 0x2a1a16, { seg: 7 });
+      A.ellip('mouth', 0, 1.326, 1.748, 0.068, 0.013, 0.082, 0x9c3c42, { seg: 6 });
+      for (const s of [-1, 1]) A.cone('horn', [s * 0.044, 1.316, 1.815], [s * 0.046, 1.362, 1.82], 0.011, 0.003, 0xf0e8d2, 4);
     });
-    /* small rounded ears, set wide: pale inside, black behind with the white spot */
-    for (const s of [1, -1]) A.part(s > 0 ? 'earL' : 'earR', [s * 0.15, 1.64, 1.43], () => {
-      A.ellip(F, s * 0.17, 1.705, 1.41, 0.07, 0.075, 0.026, null, { seg: 10, ry: -s * 0.3, rz: -s * 0.35,
+    /* small rounded ears, socketed cleanly into the temporal skull: pale inside, black behind with the white ocelli spot */
+    for (const s of [1, -1]) A.part(s > 0 ? 'earL' : 'earR', [s * 0.145, 1.62, 1.45], () => {
+      A.ellip(F, s * 0.158, 1.662, 1.44, 0.072, 0.078, 0.028, null, { seg: 8, ry: -s * 0.3, rz: -s * 0.35,
         colf: (x, y, z) => z > 0.004 ? (Math.hypot(x, y) > 0.042 ? C.base : faVoMix(C.base, C.pale, 0.7)) : (Math.hypot(x, y + 0.008) < 0.03 ? C.pale : C.stripe) });
+      A.ellip('skin', s * 0.16, 1.658, 1.452, 0.042, 0.048, 0.012, 0xc89a90, { seg: 5, ry: -s * 0.3, rz: -s * 0.35 });
     });
     /* ---- the tail: from the rump it falls and hangs in a long curve, lifting at the tip; ringed, the tip black */
     A.part('tail', [0, 1.37, -1.32], () => {
       const tc = faVoSpline([[0, 1.37, -1.32], [0, 1.2, -1.7], [0, 0.9, -2.1], [0, 0.66, -2.5], [0.04, 0.55, -2.8], [0.08, 0.6, -3.02]]);
-      A.tube(F, tc, t => { const r = 0.095 - 0.035 * t; return [r, r]; }, 18, 10, null, { caps: true,
+      A.tube(F, tc, t => { const r = 0.095 - 0.035 * t; return [r, r]; }, 14, 9, null, { caps: true,
         colf: (t, a) => t > 0.9 || (t > 0.42 && Math.sin(t * 46) > 0.45) ? C.stripe : (Math.cos(a) < -0.4 ? faVoMix(C.base, C.pale, 0.6) : (t < 0.42 && Math.sin(t * 40) > 0.6 ? C.stripe : C.base)) });
     });
-    /* ---- the legs: each swings about its shoulder or hip. The upper masses (scapula, arm, thigh) take the flank's stripes
-       and sit mostly inside the torso, proud only where a cat's are (the hump at the withers, the haunch); the lower leg is
-       orange outside with a few thin bars, cream inside */
+    /* ---- the legs (digitigrade): elevated carpus & calcaneal hock, angled metapodial, grounded 'skin' paw pads + curved 'horn' claws */
     const legCol = (s, side, x, y, z) => {
       if (side < -0.35) return faVoMix(C.base, C.pale, 0.6);
       const st = faVoSm(0.35, 0.7, y), q = y * 6 + 0.9 * (faNoise(x * 2 + 4, y * 2.2, z * 2.2) - 0.5), d = Math.abs(q - Math.round(q));
       return st > 0 && d < 0.08 * st && faNoise(x * 3, y * 4, z * 3 + 2) < 0.7 ? C.stripe : (y < 0.3 ? faVoMix(C.base, C.pale, 0.2) : C.base);
     };
     const seg = (s, a, b, ra, rb, nt) => { const sg = bx(a, b), c = L3(a, b);
-      A.tube(F, c, t => [ra[0] + (rb[0] - ra[0]) * t, ra[1] + (rb[1] - ra[1]) * t], nt || 4, 12, null, { colf: (t, ang) => { const p = c(t); return legCol(s, Math.sin(ang) * sg * s, p[0], p[1], p[2]); } }); };
-    const mass = (s, c, r, rx, seg2) => A.ellip(F, c[0], c[1], c[2], r[0], r[1], r[2], null, { seg: seg2 || 10, rx: rx, colf: (x, y, z) => legCol(s, x * s / r[0], c[0] + x, c[1] + y, c[2] + z) });
-    const flank = (s, c, r, rx, seg2) => A.ellip(F, c[0], c[1], c[2], r[0], r[1], r[2], null, { seg: seg2 || 10, rx: rx,
+      A.tube(F, c, t => [ra[0] + (rb[0] - ra[0]) * t, ra[1] + (rb[1] - ra[1]) * t], nt || 4, 10, null, { caps: true, colf: (t, ang) => { const p = c(t); return legCol(s, Math.sin(ang) * sg * s, p[0], p[1], p[2]); } }); };
+    const mass = (s, c, r, rx, seg2) => A.ellip(F, c[0], c[1], c[2], r[0], r[1], r[2], null, { seg: seg2 || 8, rx: rx, colf: (x, y, z) => legCol(s, x * s / r[0], c[0] + x, c[1] + y, c[2] + z) });
+    const flank = (s, c, r, rx, seg2) => A.ellip(F, c[0], c[1], c[2], r[0], r[1], r[2], null, { seg: seg2 || 8, rx: rx,
       colf: (x, y, z) => x * s / r[0] < -0.5 ? faVoMix(C.base, C.pale, 0.6) : coat(c[0] + x, c[1] + y, c[2] + z, Math.max(-1, Math.min(1, 1.2 * y / r[1] + 0.2))) });
     const paw = (s, c, r) => {
-      A.ellip(F, c[0], c[1], c[2], r[0], r[1], r[2], faVoMix(C.base, C.pale, 0.3), { seg: 10 });
-      for (const k of [-1.5, -0.5, 0.5, 1.5]) A.ellip(F, c[0] + k * r[0] * 0.44, 0.045, c[2] + r[2] * (0.72 - 0.1 * Math.abs(k)), r[0] * 0.34, 0.045, r[2] * 0.36, faVoMix(C.base, C.pale, 0.4), { seg: 5 });
+      A.ellip(F, c[0], c[1], c[2], r[0], r[1], r[2], faVoMix(C.base, C.pale, 0.3), { seg: 6 });
+      A.ellip('skin', c[0], 0.018, c[2] - 0.01, r[0] * 0.78, 0.018, r[2] * 0.78, 0x221816, { seg: 5 });
+      for (const k of [-1.5, -0.5, 0.5, 1.5]) {
+        const tx = c[0] + k * r[0] * 0.44, tz = c[2] + r[2] * (0.72 - 0.1 * Math.abs(k));
+        A.ellip(F, tx, 0.042, tz, r[0] * 0.32, 0.042, r[2] * 0.34, faVoMix(C.base, C.pale, 0.4), { seg: 4 });
+        A.ellip('skin', tx, 0.012, tz, r[0] * 0.24, 0.012, r[2] * 0.26, 0x1e1412, { seg: 4 });
+        A.cone('horn', [tx, 0.036, tz + r[2] * 0.24], [tx + k * 0.005, 0.005, tz + r[2] * 0.44], 0.012, 0.003, 0xe4dcc8, 4);
+      }
     };
     for (const [front, s, i] of [[1, 1, 0], [1, -1, 1], [0, 1, 2], [0, -1, 3]]) {
       const X = v => [s * v[0], v[1], v[2]];
       if (front) A.part('leg' + i, X([0.24, 1.42, 0.82]), () => {
-        const EL = X([0.25, 0.82, 0.69]), WR = X([0.24, 0.21, 0.77]), PS = X([0.24, 0.1, 0.83]);
+        const EL = X([0.25, 0.82, 0.69]), WR = X([0.24, 0.21, 0.77]), PS = X([0.24, 0.09, 0.84]);
         flank(s, X([0.22, 1.33, 0.86]), [0.12, 0.3, 0.19], -0.45);   /* the scapula, under the hump at the withers */
         flank(s, X([0.235, 1.0, 0.84]), [0.1, 0.25, 0.16], 0.78);   /* the upper arm, down and back to the elbow */
-        mass(s, X([0.24, 0.82, 0.67]), [0.085, 0.085, 0.08], 0, 8);   /* the point of the elbow, behind the chest */
+        mass(s, X([0.24, 0.82, 0.67]), [0.085, 0.085, 0.08], 0, 7);   /* the point of the elbow, behind the chest */
         seg(s, EL, WR, [0.12, 0.13], [0.085, 0.08], 4);
         mass(s, X([0.25, 0.6, 0.735]), [0.12, 0.22, 0.13], -0.12);   /* the forearm's muscle */
         seg(s, WR, PS, [0.085, 0.08], [0.085, 0.08], 2);
-        paw(s, X([0.24, 0.075, 0.86]), [0.125, 0.075, 0.14]);
+        paw(s, X([0.24, 0.07, 0.86]), [0.125, 0.07, 0.14]);
       });
       else A.part('leg' + i, X([0.25, 1.25, -0.95]), () => {
-        const ST = X([0.28, 0.8, -0.68]), HK = X([0.25, 0.5, -1.1]), MT = X([0.24, 0.1, -0.98]);
-        flank(s, X([0.24, 1.06, -0.9]), [0.15, 0.36, 0.3], -0.54, 12);   /* the thigh and haunch */
+        const ST = X([0.28, 0.8, -0.68]), HK = X([0.25, 0.5, -1.1]), MT = X([0.24, 0.09, -0.96]);
+        flank(s, X([0.24, 1.06, -0.9]), [0.15, 0.36, 0.3], -0.54, 9);   /* the thigh and haunch */
         seg(s, ST, HK, [0.12, 0.15], [0.07, 0.075], 4);
         mass(s, X([0.25, 0.72, -0.89]), [0.1, 0.19, 0.12], 0.95);   /* the calf */
-        mass(s, X([0.25, 0.52, -1.135]), [0.065, 0.075, 0.085], 0, 8);   /* the hock, high off the ground */
+        mass(s, X([0.25, 0.52, -1.135]), [0.065, 0.075, 0.085], 0, 7);   /* the hock, high off the ground */
         seg(s, HK, MT, [0.07, 0.075], [0.075, 0.075], 3);
-        paw(s, X([0.24, 0.07, -0.91]), [0.115, 0.07, 0.13]);
+        paw(s, X([0.24, 0.068, -0.91]), [0.115, 0.068, 0.13]);
       });
     }
   }
@@ -429,7 +461,7 @@ ANIMAL({
     hide: { amount: 1, hideM2: 3, note: 'scaled hide: boots, shield facings' } },
   life: { maturity: 3, lifespan: 30, litter: 18, gestation: 70, note: 'eggs; gestation: incubation in the sand' },
   w: 2.0, d: 4.2, h: 1.15,
-  data: { mass: 300, legs: 4, speed: { walk: 1.0, run: 6 }, gait: { type: 'sprawl', freq: 1.0, stride: 0.7 }, grazePitch: 0.35,
+  data: { mass: 300, legs: 4, speed: { walk: 1.0, run: 6 }, gait: { type: 'sprawl', stance: 'sprawl', pattern: 'sprawl', runPattern: 'sprawl', freq: 1.0, stride: 0.7 }, grazePitch: 0.35,
     herd: 'solitary wild; caravans keep one to a cart', fleeDistance: 2, aggression: 0.5,
     schedule: ['REST', 'REST', 'REST', 'REST', 'REST', 'REST', 'REST', 'IDLE', 'IDLE', 'HUNT', 'HUNT', 'HUNT', 'REST', 'REST', 'REST', 'HUNT', 'HUNT', 'HUNT', 'IDLE', 'REST', 'REST', 'REST', 'REST', 'REST'] },
   build: function (A) {
@@ -440,35 +472,69 @@ ANIMAL({
     const bc = faVoSpline([P([0, 1.22, -1.75]), P([0, 1.3, -1.1]), P([0, 1.32, 0.2]), P([0, 1.34, 1.3]), P([0, 1.38, 1.95])]);
     const br = faVoProf([[0, 0.55, 0.45], [0.15, 0.82, 0.62], [0.5, 0.9, 0.66], [0.82, 0.78, 0.6], [1, 0.52, 0.44]]);
     A.tube('scale', bc, t => br(t).map(v => v * K), 16, 14, null, { caps: true, colf: (t, a) => skin(bc(t)[2] / K, a) });
-    /* scutes down the spine */
-    for (let k = 0; k < 9; k++) { const t = 0.08 + k * 0.105, p = bc(t), h = br(t)[1] * K; A.cone('horn', [0, p[1] + h - 0.02, p[2]], [0, p[1] + h + 0.07 * K + 0.04, p[2] - 0.06], 0.07 * K, 0.008, C.scute, 5); }
-    /* the head: a wedge from the neck to the snout, eyes on its sides; the paler jaw beneath it */
+    /* scutes down the spine, embedded directly into bc(t) + br(t) */
+    for (let k = 0; k < 9; k++) { const t = 0.08 + k * 0.105, p = bc(t), h = br(t)[1] * K; A.cone('horn', [0, p[1] + h - 0.045 * K, p[2]], [0, p[1] + h + 0.13 * K, p[2] - 0.1 * K], 0.08 * K, 0.012 * K, C.scute, 5); }
+    /* the head: flat-topped Lizardman cranium & canthus rostralis, carved scaly orbital sockets, proud slit eyes, recessed tympanum; tucked toothed jaw & forked tongue */
     A.part('head', P([0, 1.38, 1.8]), () => {
-      const hc = t => P([0, 1.42 - 0.12 * t, 1.75 + 1.55 * t]), hr = faVoProf([[0, 0.5, 0.42], [0.35, 0.52, 0.4], [0.8, 0.34, 0.24], [1, 0.2, 0.14]]);
-      A.tube('scale', hc, t => hr(t).map(v => v * K), 10, 12, null, { caps: true, colf: (t, a) => Math.cos(a) < -0.4 ? C.belly : (t > 0.2 && Math.cos(a) > 0.6 && faNoise(t * 9, a * 3, 1) > 0.6 ? C.band : C.base) });
-      for (const s of [-1, 1]) { A.ellip('eye', s * 0.4 * K, 1.58 * K, 2.42 * K, 0.1 * K, 0.08 * K, 0.1 * K, C.eye, { seg: 8 }); A.ellip('eye', s * 0.44 * K, 1.58 * K, 2.44 * K, 0.03 * K, 0.07 * K, 0.04 * K, 0x080605, { seg: 6 });
-        A.ellip('mouth', s * 0.1 * K, 1.4 * K, 3.24 * K, 0.035 * K, 0.025 * K, 0.03 * K, 0x1a1410, { seg: 6 }); }
+      const eSpec = [0.385, 1.595, 2.42, 0.092];
+      A.sculptSkull('scale', {
+        S: K, nt: 14, ns: 16, nTop: 2.68, lipFrac: 0.22, rictusT: 0.28, round: [0.06, 0.12],
+        stations: [
+          [1.74, 0.49, 1.83, 1.00],
+          [2.05, 0.52, 1.85, 1.03],
+          [2.36, 0.46, 1.78, 1.15],
+          [2.75, 0.36, 1.64, 1.17],
+          [3.08, 0.26, 1.51, 1.18],
+          [3.29, 0.16, 1.42, 1.19]
+        ],
+        cheek: [0.42, 1.36, 2.12, 0.16, 0.16, 0.24, 0.24],
+        eye: eSpec, gaze: [0.76, 0.10, 0.64], eyeTilt: 0.16,
+        brow: 0.48, jugal: 0.22, liner: 0.54,
+        nostril: [0.088, 1.365, 3.19, 0.044],
+        colf: (t, a) => Math.cos(a) < -0.4 ? C.belly : (t > 0.2 && Math.cos(a) > 0.55 && faNoise(t * 9, a * 3, 1) > 0.6 ? C.band : C.base)
+      });
+      A.sculptEyes('scale', {
+        S: K, eye: eSpec, gaze: [0.76, 0.10, 0.64], eyeTilt: 0.16,
+        iris: C.eye, sclera: 0x161208, pupil: 'slit',
+        lidTop: C.band, lidBot: C.base
+      });
+      for (const s of [-1, 1]) {
+        A.ellip('skin', s * 0.50 * K, 1.40 * K, 2.02 * K, 0.018 * K, 0.055 * K, 0.040 * K, C.band, { seg: 6 });   /* recessed ear tympanum */
+        A.ellip('mouth', s * 0.085 * K, 1.365 * K, 3.21 * K, 0.028 * K, 0.020 * K, 0.026 * K, 0x1a1410, { seg: 6 }); /* flush nostrils */
+        for (let q = 0; q < 4; q++) A.cone('horn', P([s * (0.27 - 0.04 * q), 1.24 - 0.015 * q, 2.25 + 0.22 * q]), P([s * (0.27 - 0.04 * q), 1.17 - 0.015 * q, 2.26 + 0.22 * q]), 0.024 * K, 0.005 * K, 0xeae2ca, 4);
+      }
     });
     A.part('jaw', P([0, 1.15, 1.95]), () => {
-      A.tube('scale', t => P([0, 1.12 - 0.03 * t, 1.85 + 1.35 * t]), t => [(0.42 - 0.24 * t) * K, (0.13 - 0.06 * t) * K], 6, 10, C.belly, { caps: true });
+      A.tube('scale', t => P([0, 1.13 - 0.025 * t, 1.85 + 1.34 * t]), t => [(0.36 - 0.21 * t) * K, (0.12 - 0.055 * t) * K], 6, 10, C.belly, { caps: true });
+      A.ellip('mouth', 0, 1.18 * K, 2.50 * K, 0.19 * K, 0.028 * K, 0.48 * K, 0x762c30, { seg: 8 });
+      A.cone('mouth', P([0, 1.19, 2.40]), P([0, 1.19, 2.88]), 0.042 * K, 0.020 * K, 0xa23a40, 5);
+      for (const s of [-1, 1]) {
+        A.cone('mouth', P([0, 1.19, 2.86]), P([s * 0.038, 1.185, 3.04]), 0.014 * K, 0.004 * K, 0xa23a40, 4);
+        for (let q = 0; q < 4; q++) A.cone('horn', P([s * (0.23 - 0.035 * q), 1.18 - 0.01 * q, 2.28 + 0.21 * q]), P([s * (0.23 - 0.035 * q), 1.24 - 0.01 * q, 2.29 + 0.21 * q]), 0.02 * K, 0.004 * K, 0xeae2ca, 4);
+      }
     });
     /* the tail: thick at the root, tapering to a whip that rests near the ground */
     A.part('tail', P([0, 1.2, -1.65]), () => {
       const tc = faVoSpline([P([0, 1.2, -1.65]), P([0, 0.95, -2.5]), P([0.12, 0.6, -3.2]), P([0.32, 0.36, -3.85])]);
       A.tube('scale', tc, t => { const r = (0.55 * Math.pow(1 - t, 0.9) + 0.04) * K; return [r, r * 0.85]; }, 14, 10, null, { caps: true, colf: (t, a) => skin(-1.65 - t * 2.2, a) });
     });
-    /* the legs: shoulder and haunch masses at the source's places, the limb splaying out to an elbow (knee) and down onto a
-       clawed foot */
+    /* the legs (sprawling plantigrade reptile): shoulder and haunch masses, limb splaying out to elbow/knee and down onto 5 fleshy toes + curved 'horn' claws */
     for (const [z, front, s, i] of [[1.2, 1, 1, 0], [1.2, 1, -1, 1], [-1.2, 0, 1, 2], [-1.2, 0, -1, 3]]) A.part('leg' + i, P([s * 0.6, 1.2, z]), () => {
       const m = front ? [0.48, 0.44, 0.6] : [0.55, 0.5, 0.68];
-      A.ellip('scale', s * 0.6 * K, 1.2 * K, z * K, m[0] * K, m[1] * K, m[2] * K, null, { seg: 12, colf: (x, y) => y < -0.25 * K ? C.belly : C.base });
-      const el = [s * 1.4, 0.84, z + (front ? -0.12 : 0.18)], ft = [s * 1.34, 0.12, z + (front ? 0.25 : -0.08)];   /* the elbow out and back, the knee out and forward: a sprawl */
-      A.tube('scale', faVoSpline([P([s * 0.75, 1.15, z]), P([(s * 0.75 + el[0]) / 2, 1.06, (z + el[2]) / 2]), P(el)]), t => { const r = (0.3 - 0.06 * t) * K; return [r, r]; }, 5, 10, null, { colf: (t, a) => Math.cos(a) < -0.3 ? C.belly : C.base });
-      A.ellip('scale', el[0] * K, el[1] * K, el[2] * K, 0.24 * K, 0.24 * K, 0.24 * K, C.base, { seg: 10 });
-      A.tube('scale', faVoSpline([P(el), P([(el[0] + ft[0]) / 2 + s * 0.05, 0.48, (el[2] + ft[2]) / 2]), P(ft)]), t => { const r = (0.22 - 0.06 * t) * K; return [r, r]; }, 6, 10, null, { colf: (t, a) => skin(z + t, a) });
-      A.ellip('scale', ft[0] * K, 0.1 * K, (ft[2] + 0.1) * K, 0.24 * K, 0.1 * K, 0.3 * K, C.base, { seg: 10 });
-      for (let k = 0; k < 5; k++) { const a = (k - 2) * 0.38 + s * (front ? 0.35 : 0.5);
-        A.cone('horn', [ft[0] * K, 0.06 * K, (ft[2] + 0.2) * K], [(ft[0] + Math.sin(a) * 0.42) * K, 0.02, (ft[2] + 0.2 + Math.cos(a) * 0.42) * K], 0.05 * K, 0.012, C.claw, 4); }
+      A.ellip('scale', s * 0.6 * K, 1.2 * K, z * K, m[0] * K, m[1] * K, m[2] * K, null, { seg: 11, colf: (x, y) => y < -0.25 * K ? C.belly : C.base });
+      const el = [s * 1.4, 0.84, z + (front ? -0.12 : 0.18)], ft = [s * 1.34, 0.11, z + (front ? 0.25 : -0.08)];
+      A.tube('scale', faVoSpline([P([s * 0.72, 1.15, z]), P([(s * 0.72 + el[0]) / 2, 1.06, (z + el[2]) / 2]), P(el)]), t => { const r = (0.3 - 0.06 * t) * K; return [r, r]; }, 5, 10, null, { caps: true, colf: (t, a) => Math.cos(a) < -0.3 ? C.belly : C.base });
+      A.ellip('scale', el[0] * K, el[1] * K, el[2] * K, 0.24 * K, 0.24 * K, 0.24 * K, C.base, { seg: 9 });
+      A.tube('scale', faVoSpline([P(el), P([(el[0] + ft[0]) / 2 + s * 0.05, 0.48, (el[2] + ft[2]) / 2]), P(ft)]), t => { const r = (0.22 - 0.06 * t) * K; return [r, r]; }, 6, 10, null, { caps: true, colf: (t, a) => skin(z + t, a) });
+      A.ellip('scale', ft[0] * K, 0.085 * K, (ft[2] + 0.08) * K, 0.24 * K, 0.085 * K, 0.28 * K, C.base, { seg: 9 });
+      A.ellip('skin', ft[0] * K, 0.025 * K, (ft[2] + 0.08) * K, 0.2 * K, 0.025 * K, 0.24 * K, C.band, { seg: 7 });
+      for (let k = 0; k < 5; k++) {
+        const a = (k - 2) * 0.36 + s * (front ? 0.32 : 0.46);
+        const mid = [(ft[0] + Math.sin(a) * 0.32) * K, 0.04 * K, (ft[2] + 0.14 + Math.cos(a) * 0.32) * K];
+        const tip = [(ft[0] + Math.sin(a) * 0.46) * K, 0.008, (ft[2] + 0.14 + Math.cos(a) * 0.46) * K];
+        A.cone('scale', [ft[0] * K, 0.065 * K, (ft[2] + 0.12) * K], mid, 0.065 * K, 0.042 * K, C.base, 5);
+        A.cone('horn', mid, tip, 0.04 * K, 0.009 * K, C.claw, 4);
+      }
     });
   }
 });
@@ -523,7 +589,8 @@ ANIMAL({
       faVoDome(A, 'chitin', P(hd), P([0.55, 0.473, 0.55]), null, 6, 16, { colf: (u, v) => sheen(hc, u, v, 3) });
       A.ellip('chitin', hd[0] * K, hd[1] * K, hd[2] * K, 0.5 * K, 0.2 * K, 0.5 * K, under, { seg: 10 });
       for (const s of [-1, 1]) {
-        A.ellip('eye', s * 0.4 * K, (hd[1] + 0.18) * K, (hd[2] + 0.22) * K, 0.12 * K, 0.1 * K, 0.12 * K, 0x0e0c0a, { seg: 8 });
+        A.ellip('eye', s * 0.45 * K, (hd[1] + 0.19) * K, (hd[2] + 0.26) * K, 0.12 * K, 0.10 * K, 0.12 * K, 0x120e0b, { seg: 8 });
+        A.ellip('eye', s * 0.52 * K, (hd[1] + 0.23) * K, (hd[2] + 0.32) * K, 0.025 * K, 0.025 * K, 0.025 * K, 0xf4efe4, { seg: 4 });
         /* the antenna: from the head's front, forward, out and up (the source's 1.1-unit bar at 0.4 rad out) */
         A.tube('chitin', faVoSpline([P([s * 0.2, hd[1] + 0.3, hd[2] + 0.42]), P([s * 0.42, hd[1] + 0.62, hd[2] + 0.9]), P([s * 0.62, hd[1] + 0.72, hd[2] + 1.38])]),
           () => [0.05 * K, 0.05 * K], 6, 5, leg, { caps: true });
@@ -607,7 +674,8 @@ ANIMAL({
     A.part('head', P([0, 1.06, 0.72]), () => {
       A.ellip('chitin', 0, 1.02 * S, 0.92 * S, 0.56 * S, 0.21 * S, 0.27 * S, null, { seg: 18, colf: (x, y, z) => gloss(x, y, z, 0.56 * S, 0.21 * S, 3) });
       for (const s of [-1, 1]) {
-        A.ellip('eye', s * 0.53 * S, 1.05 * S, 0.88 * S, 0.07 * S, 0.07 * S, 0.08 * S, 0x0a0806, { seg: 8 });
+        A.ellip('eye', s * 0.545 * S, 1.055 * S, 0.885 * S, 0.072 * S, 0.072 * S, 0.082 * S, 0x100c08, { seg: 8 });
+        A.ellip('eye', s * 0.598 * S, 1.082 * S, 0.915 * S, 0.015 * S, 0.015 * S, 0.015 * S, 0xf4efe4, { seg: 4 });
         /* the mandible: out from the head's front corner, forward and outward, then curving in and up to a forked tip; an inner
            tine halfway along, an upturned prong at the fork (an antler's) */
         const m = [[0.32, 1.0, 1.06], [0.64, 1.12, 1.06 + 0.3 * ML], [0.8, 1.3, 1.06 + 0.64 * ML], [0.68, 1.44, 1.06 + 0.92 * ML], [0.38, 1.5, 1.06 + 1.04 * ML]].map(q => P([s * q[0], q[1], q[2]]));
