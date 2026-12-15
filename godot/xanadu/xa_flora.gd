@@ -3507,9 +3507,42 @@ func _compute_staged_lattice(centre: Vector2) -> Dictionary:
 	return {"centre": centre, "pools": out, "n": n, "stages": stg_n, "opal": opal_tally, "gh": gh_tally, "oh": oh_tally, "excl_bins": excl_bins}
 
 
+## OUT OF THE RIVERS (2026-12-15): the lattices keep out of lakes and the baked wet field's wettest cells, but the drawn rivers
+## are carved where that 32 m grid does not see them, and widened by their flow (xa_region_ground.river_widths): trees, flowers
+## and stones stood in the water. Every placed instance whose foot lies in a carved river's water or within RIV_PAD m of its edge
+## is dropped here, whichever pass placed it; the lotus pads float on the lakes and keep their places. Returns the count
+const RIV_PAD := 0.6
+
+
+func _drop_in_river(P: Dictionary) -> int:
+	if region == null or not region.has_method("in_river") or OS.get_cmdline_user_args().has("--flora-in-rivers"):
+		return 0
+	var dropped := 0
+	for pkey: String in P.keys():
+		if pkey.contains("lotus") or pkey.contains("oppad"):
+			continue
+		var buf: PackedFloat32Array = P[pkey]
+		var keep := PackedFloat32Array()
+		var nk := 0
+		for k in int(buf.size() / 12):
+			if bool(region.call("in_river", buf[k * 12 + 3], buf[k * 12 + 11], RIV_PAD)):
+				dropped += 1
+				continue
+			if keep.is_empty():
+				keep.resize(buf.size())
+			for q in 12:
+				keep[nk * 12 + q] = buf[k * 12 + q]
+			nk += 1
+		if nk * 12 != buf.size():
+			keep.resize(nk * 12)
+			P[pkey] = keep
+	return dropped
+
+
 ## the Vale's lattice, then (still on the worker) each prototype's buffer split by tile: R["tiles"], tkey -> [pkey, buffer, box]
 func _compute(centre: Vector2) -> Dictionary:
 	var R: Dictionary = super._compute(centre) if OS.get_environment("KRATOR_XA_PASS") == "0" else _compute_staged_lattice(centre)
+	R["in_river"] = _drop_in_river(R["pools"])
 	if UNTILED:
 		return R
 	var P: Dictionary = R["pools"]

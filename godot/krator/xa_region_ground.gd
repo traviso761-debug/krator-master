@@ -1402,6 +1402,32 @@ func river_h(x: float, z: float, h: float) -> float:
 	return h
 
 
+## in a carved river's water, or within `pad` m of its edge (the water's half-width is the bed's less the metre riv_half adds).
+## The flora's keep-out: the baked wet field is a 32 m grid that knows nothing of the meanders or the widths (2026-12-15: the
+## widened Solṭ Siṭrīm had trees and flowers standing in it). Read-only after carve_rivers: safe on the flora's workers
+func in_river(x: float, z: float, pad: float) -> bool:
+	if not riv_on:
+		return false
+	var lst: Variant = riv_grid.get(floori(x / RIV_CELL) * 65536 + floori(z / RIV_CELL))
+	if lst == null:
+		return false
+	if not dam.is_empty() and _in_dam_block(x, z):
+		return false
+	for si in (lst as PackedInt32Array):
+		var o := si * RIV_STRIDE
+		var ax := riv_seg[o]
+		var az := riv_seg[o + 1]
+		var dx := riv_seg[o + 2] - ax
+		var dz := riv_seg[o + 3] - az
+		var t := clampf(((x - ax) * dx + (z - az) * dz) / maxf(dx * dx + dz * dz, 1e-6), 0.0, 1.0)
+		var px := ax + dx * t - x
+		var pz := az + dz * t - z
+		var r := riv_seg[o + 7] - 1.0 + pad
+		if px * px + pz * pz < r * r:
+			return true
+	return false
+
+
 ## ABORA'S TRAIL (the owner, 2026-12-08: "a single winding, scenic trail to the top"). One footpath from the shore on
 ## Erehwon's side to the rim's highest point, laid on the uncut ground at a walker's grade: across the slope where it is
 ## steeper than that, switching back at the ends of a leg (a sector of the mountain that turns from the start's side to the

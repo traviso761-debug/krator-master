@@ -7,7 +7,8 @@ extends SceneTree
 ##   4. a tributary's channel is counted in the river it joins;
 ##   5. the carved bed is as wide as the water (flat across 0.85 of the half-width where the bed is carved);
 ##   6. the sward keeps out of the wider water (the sampler's channel binned after the widening);
-##   7. the ribbons drawn round the eye carry the knots' widths (their rows not all one width);
+##   7. ribbons built along widening rivers carry the knots' widths (their rows not all one width);
+##   8. the flora's lattice round a wide reach stands nothing in the water (negative: it does without the keep-out);
 ##   negative: the same checks on every width set to the drawn 6 m fail (2 and 3).
 ##   godot --headless --path godot --script res://tests/water/river_widths_test.gd -- --drawn
 const XaRegion := preload("res://krator/xa_region_ground.gd")
@@ -52,6 +53,10 @@ func _process(_dt: float) -> bool:
 		return false
 	frames_after += 1
 	if frames_after < 240:
+		return false
+	# the flora's library is read on a worker: its lattice is empty until it is in (check 8)
+	var fl: Object = scene.get("flora")
+	if fl != null and (not bool(fl.get("lib_ok")) or bool(fl.call("stale"))):
 		return false
 	_checks()
 	_finish()
@@ -195,13 +200,25 @@ func _checks() -> void:
 			"%d of %d" % [kept, tried])
 	else:
 		ok("the sward's sampler is there to check", false)
-	# 7: the ribbons round the eye
+	# 7: ribbons built along three widening rivers (the eye's own streams may all be out of its reach) carry their knots' widths
 	var ribbons := 0
 	var varied := 0
-	for mi in (scene.find_children("*", "MeshInstance3D", true, false) as Array):
-		var par: Node = (mi as Node).get_parent()
-		if par == null or not str(par.name).begins_with("xd.river."):
+	var holder := Node3D.new()
+	scene.add_child(holder)
+	var built := 0
+	for S: Dictionary in R:
+		var W: PackedFloat32Array = S["wq"]
+		var P: Array = S["pts"]
+		if built >= 3 or P.size() < 24 or W[P.size() - 1] - W[0] < 4.0:
 			continue
+		built += 1
+		var line := []
+		for k in P.size():
+			var x := float(P[k][0])
+			var z := float(P[k][1])
+			line.append([x, z, float(region.call("height_at", x, z)), W[k]])
+		region.call("_ribbon", holder, "t." + str(S["id"]), line, float(S["w"]), 0.24, Color(0.10, 0.20, 0.20), Color(0.02, 0.06, 0.07), S)
+	for mi in (holder.find_children("*", "MeshInstance3D", true, false) as Array):
 		var m: Mesh = (mi as MeshInstance3D).mesh
 		if m == null or m.get_surface_count() == 0:
 			continue
@@ -226,8 +243,35 @@ func _checks() -> void:
 			prev = bd
 		if bmin != INF and bmax * 2.0 - bmin * 2.0 > 1.0:
 			varied += 1
-	ok("the ribbons round the eye carry their knots' widths (some rows narrower than others)", ribbons == 0 or varied >= 1,
-		"%d xd ribbons drawn, %d with rows of different widths" % [ribbons, varied])
+	holder.queue_free()
+	ok("the ribbons built along widening rivers carry their knots' widths (some rows narrower than others)", ribbons >= 3 and varied == ribbons,
+		"%d of %d ribbons with rows of different widths" % [varied, ribbons])
+	# 8: the flora keeps out of the widened water (its lattice reads the wet field's 32 m grid, which knows no widths)
+	var fl: Object = scene.get("flora")
+	if fl != null and fl.has_method("_drop_in_river"):
+		var at := 0
+		var raw_in := 0
+		var kept_in := 0
+		var kept_n := 0
+		var dropped := 0
+		for S: Dictionary in R:
+			var W: PackedFloat32Array = S["wq"]
+			var P: Array = S["pts"]
+			var k := int(P.size() * 0.6)
+			if at >= 3 or P.size() < 24 or W[k] < 12.0:
+				continue
+			at += 1
+			var Rl: Dictionary = fl.call("_compute_staged_lattice", Vector2(float(P[k][0]), float(P[k][1])))
+			var pools: Dictionary = Rl["pools"]
+			raw_in += _count_flora(pools, true)
+			dropped += int(fl.call("_drop_in_river", pools))
+			kept_in += _count_flora(pools, true)
+			kept_n += _count_flora(pools, false)
+		ok("the flora keeps out of the widened water (none of the lattice round three wide reaches stands in it)",
+			at >= 3 and kept_in == 0 and kept_n > 1000, "%d reaches: %d dropped, %d in the water after, %d plants kept" % [at, dropped, kept_in, kept_n])
+		ok("  negative: without the keep-out the lattice stands plants in the water", raw_in > 0, "%d" % raw_in)
+	else:
+		ok("the flora is there to check", false)
 	var tops: Array = []
 	for id_v: Variant in flow.keys():
 		tops.append([float((flow[id_v] as Dictionary)["up_km"]), str(id_v), (flow[id_v] as Dictionary)["w"], str((flow[id_v] as Dictionary)["into"])])
@@ -235,3 +279,16 @@ func _checks() -> void:
 	tops.reverse()
 	for t: Array in tops.slice(0, 8):
 		print("   %s: %.1f km of channel at its mouth, %s m source to mouth, into %s" % [t[1], t[0], str(t[2]), t[3]])
+
+
+## the lattice's instances (lotus pads aside: they float on the lakes), only those standing in a river's water when `wet`
+func _count_flora(pools: Dictionary, wet: bool) -> int:
+	var n := 0
+	for pkey: String in pools.keys():
+		if pkey.contains("lotus") or pkey.contains("oppad"):
+			continue
+		var buf: PackedFloat32Array = pools[pkey]
+		for k in int(buf.size() / 12):
+			if not wet or bool(region.call("in_river", buf[k * 12 + 3], buf[k * 12 + 11], 0.0)):
+				n += 1
+	return n
