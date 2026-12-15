@@ -380,8 +380,205 @@
      "venue": "foreign_legation"
     }
    }
+  },
+  "industry-furnaces": {
+   "id": "industry-furnaces",
+   "name": "Industry: furnaces, kilns and vats (workshop I/O chains)",
+   "culture": "mixed",
+   "lineage": "native",
+   "pack": "industry-furnaces",
+   "native": true,
+   "defaultDoorH": 2.4,
+   "access": "ground",
+   "pieceCount": 10,
+   "tradeCount": 0,
+   "order": [
+    "dalab_crucible_works",
+    "xa_moonglass_furnace",
+    "ind_rare_earth_separator",
+    "ind_crucible_retort_works",
+    "vern_brick_tile_kiln",
+    "vern_crucible_works",
+    "voth_crucible_kiln",
+    "et_rare_earth_works",
+    "ra_superconductor_delve",
+    "lz-calamine-foundry"
+   ],
+   "trades": {},
+   "pieces": {
+    "dalab_crucible_works": {
+     "name": "Twin bottle-kiln crucible works",
+     "w": 15.324,
+     "d": 11.324,
+     "h": 7.3,
+     "variants": 1,
+     "family": "crucible_works",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "crucible_works",
+      "industry"
+     ],
+     "doorH": 3.6,
+     "culture": "dalab",
+     "venue": "workshop"
+    },
+    "xa_moonglass_furnace": {
+     "name": "Moonglass furnace (Laitwal)",
+     "w": 14.35,
+     "d": 11.3,
+     "h": 8.02,
+     "variants": 1,
+     "family": "glassworks",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "glassworks",
+      "industry"
+     ],
+     "doorH": 2.5,
+     "culture": "xanadu",
+     "venue": "workshop"
+    },
+    "ind_rare_earth_separator": {
+     "name": "Geomancers' rare-earth separator (carboy shed)",
+     "w": 18.3,
+     "d": 10.3,
+     "h": 7.75,
+     "variants": 1,
+     "family": "rare_earth_separator",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "rare_earth_separator",
+      "industry"
+     ],
+     "doorH": 2.4,
+     "culture": "locus",
+     "venue": "workshop"
+    },
+    "ind_crucible_retort_works": {
+     "name": "Geomancers' crucible and retort works",
+     "w": 16.3,
+     "d": 11.3,
+     "h": 6.67,
+     "variants": 1,
+     "family": "crucible_works",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "crucible_works",
+      "industry"
+     ],
+     "doorH": 2.4,
+     "culture": "locus",
+     "venue": "workshop"
+    },
+    "vern_brick_tile_kiln": {
+     "name": "Brick and roof-tile kiln works",
+     "w": 20.55,
+     "d": 11.174,
+     "h": 8.72,
+     "variants": 1,
+     "family": "brickworks",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "brickworks",
+      "industry"
+     ],
+     "doorH": 2.4,
+     "culture": "iziz-vernacular",
+     "venue": "workshop"
+    },
+    "vern_crucible_works": {
+     "name": "Crucible works (bottle kiln and drying loft)",
+     "w": 15.015,
+     "d": 11.174,
+     "h": 10.078,
+     "variants": 1,
+     "family": "crucible_works",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "crucible_works",
+      "industry"
+     ],
+     "doorH": 2.4,
+     "culture": "iziz-vernacular",
+     "venue": "workshop"
+    },
+    "voth_crucible_kiln": {
+     "name": "Crucible kiln (Voth)",
+     "w": 16.3,
+     "d": 12.2,
+     "h": 7.72,
+     "variants": 1,
+     "family": "crucible_works",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "crucible_works",
+      "industry"
+     ],
+     "doorH": 2.5,
+     "culture": "voth",
+     "venue": "workshop"
+    },
+    "et_rare_earth_works": {
+     "name": "Rare-earth works (Eternal State)",
+     "w": 21.95,
+     "d": 16.299,
+     "h": 8.141,
+     "variants": 1,
+     "family": "rare_earth_separator",
+     "wealth": 0.6,
+     "types": [
+      "workshop",
+      "rare_earth_separator",
+      "industry"
+     ],
+     "doorH": 2.5,
+     "culture": "eternian",
+     "venue": "workshop"
+    },
+    "ra_superconductor_delve": {
+     "name": "Lodestone superconductor delve-head",
+     "w": 19.579,
+     "d": 14.507,
+     "h": 9.21,
+     "variants": 1,
+     "family": "superconductor_delve",
+     "wealth": 0.7,
+     "types": [
+      "workshop",
+      "superconductor_delve",
+      "industry"
+     ],
+     "doorH": 2.4,
+     "culture": "ria",
+     "venue": "workshop"
+    },
+    "lz-calamine-foundry": {
+     "name": "Calamine brass foundry (caste-metal)",
+     "w": 19.4,
+     "d": 13.4,
+     "h": 8.93,
+     "variants": 1,
+     "family": "nonferrous_foundry",
+     "wealth": 0.6,
+     "types": [
+      "workshop",
+      "nonferrous_foundry",
+      "industry"
+     ],
+     "doorH": 2.4,
+     "culture": "lizardmen",
+     "venue": "workshop"
+    }
+   }
   }
  },
- "kitCount": 3,
- "totalPieces": 19
+ "kitCount": 4,
+ "totalPieces": 29
 }
