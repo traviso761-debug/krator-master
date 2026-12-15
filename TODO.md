@@ -169,7 +169,7 @@ people with no hinterland** — should Jabal have one, or does it eat Xanadu's b
 - **Reed, Nazar and Mungo:** the biome plans' coordinates for them add the canvas shift twice (Reed really stands at 1277,676). Correct the plans when the next edit lands.
 - ~~**Merge `Crook / Farside / Shroudhills` & apply `Ria Valley` hydrology, `22`-Canal Continental Network, and `4` `[D]` settlement-fit edits.**~~ **Done in scale model `5.1e22` + `5.1e23`** (`tools/scale-model/edit_522_ria_hydrology.py --in-place` & `tools/scale-model/edit_523_canals_and_settlements.py --in-place`, 2026-11-23):
   - `5.1e22` (`Sphere 27` exterior): `39` sinuous dendritic Ria & Shroudhills rivers (`sin = 1.29–1.51`) with stream-power valley erosion, `x ≈ 702` `"Iron Gates"` hogback sill & `4,210 m³/s` water-gap (`Heartland` `BSk`/`Csa` rain-shadow), `Farside` `55–96 km` seaward foreland (`Farport` at `(248, 585)` `+212 m` above `(243, 586)` harbour), `Crook` `4` drowned calderas + `18` gorge rivers (`9111–9128`), and `Sphere 27` polygons/pins.
-  - `5.1e23` (`DATA.canals` / `canals.json` + interactive `Canals` layer + settlement fit): `22` engineered lock, boat-lift, summit-pound & polder canals (`3,171.1 km`, `203` locks) across Eternal State (`8`), Ria Civilization (`7`), Empire of Iziz (`2`), Hykkousoi League (`2`), and Kingdom of Voth (`3`); `4` disjoint `[D]` micro-surgeries (`Almua` spit + `r863 Dip Rivrh`, `The Beacon` `+868 m` knoll, `Dalab` `Wind Bruk` delta grading, `Locus` `r_locus_delta` scarp stream); `7` `[B]`/`[D]` pin relocations; and `13` newly registered settlement pins in `60-settlements.js`. (`359` checks pass in `test_smodel.py`; downstream `biomes/firebliss`, `settlements/strongwall` & `settlements/thalaba` ride along with the all-builds rebuild.)
+  - `5.1e23` (`DATA.canals` / `canals.json` + interactive `Canals` layer + settlement fit): `22` engineered lock, boat-lift, summit-pound & polder canals (`3,171.1 km`, `203` locks) across Eternal State (`8`), Ria Civilization (`7`), Empire of Iziz (`2`), Hykkousoi League (`2`), and Kingdom of Voth (`3`); `4` disjoint `[D]` micro-surgeries (`Almua` spit + `r863 Dip Rivrh`, `The Beacon` `+868 m` knoll, `Dalab` `Wind Bruk` delta grading, `Locus` `r_locus_delta` scarp stream); `7` `[B]`/`[D]` pin relocations; and `13` newly registered settlement pins in `60-settlements.js`. (`359` checks pass in `test_smodel.py`; the downstream pages of `biomes/firebliss`, `settlements/strongwall` & `settlements/thalaba` were left for the all-builds rebuild, dropped with the HTML retirement on 2026-12-14.)
 
 ## With the native-crop rule *(the owner, 2026-11-12; `openworld/TRADE-SCOPE.md` section 2.5)*
 
@@ -194,8 +194,8 @@ people with no hinterland** — should Jabal have one, or does it eat Xanadu's b
 
 ## Post-rebuild master direction: Godot `.exe` host, Great Biome Port & Continental Open-World Expansion *(the owner, 2026-11-29)*
 
-1. **Final HTML refresh -> packaged Godot `.exe` viewing host:** The upcoming all-builds rebuild refreshes all `.html` pages one final time as the authoritative fidelity reference, after which standalone `.html` viewers are phased out in favor of a **single packaged Godot `.exe` viewing host** containing a unified browser/viewer for all builds.
-2. **The Great Godot Biome Port (`>= Oidong / High Rift` quality):** Once the all-builds rebuild completes, port **all biomes** to native Godot 4.7.2 using Godot Forward+ features and graphical headroom to the fullest:
+1. **Packaged Godot `.exe` viewing host:** (2026-12-14: no final HTML refresh; the `.html` pages are retired as they stand, and the Godot refresh build in "Ride along with the next Godot refresh build" below replaces the all-builds rebuild) standalone `.html` viewers give way to a **single packaged Godot `.exe` viewing host** containing a unified browser/viewer for all builds.
+2. **The Great Godot Biome Port (`>= Oidong / High Rift` quality):** With no all-builds rebuild to wait for (2026-12-14), port **all biomes** to native Godot 4.7.2 using Godot Forward+ features and graphical headroom to the fullest:
    - **Higher density, thicker 3D foliage (zero "stick plants"), and all plant growth stages** (seedling, sapling, juvenile, mature, ancient/emergent, snag & nurse-log deadfall), plus chunk-streaming scaffolding for cut open-world segments.
    - **Mandatory "100% Biome Features on Open-World Map" check:** **Every biome feature** (travertines, prismatic springs, geysers, fumaroles, mudpots, karst windows, lava tubes/skylights, stacks, seracs, salt polygons, thermal/bioluminescent flora, etc.) **must appear at `>= 1` appropriate locations on the open-world map** — verified by an automated feature-parity & Oidong/High-Rift quality check across all biome showcases and open-world deployments.
    - **Refresh previously ported building & object/vehicle kits** (`godot/data/kits/*.glb`, `godot/data/vehicles/*.glb`) at the same time *(character models & props are owned by the dedicated character/props session)*.
@@ -205,7 +205,7 @@ people with no hinterland** — should Jabal have one, or does it eat Xanadu's b
 
 ## Post-merge graphics expansion: build out Xanadu on the Stages 3–7 stack *(the owner, 2026-11-22; `GRAPHICS-TERRAIN-PROPOSAL.md` §12c)*
 
-Once the other collected sessions are merged into `main` and Stage 8's all-builds rebuild (below) is green, the next graphics & terrain expansion builds out **Xanadu** (`settlements/xanadu` / Erewhon, `kits/xanadu` & `XAK`, `biomes/xanadu`, `openworld/xanadu-lake-shore`, `openworld/xanadu-north-shore`, `openworld/xanadu-oidong-highrift`, `settlements/pher`, `settlements/kirstabal`) on the vertical-stack upgrades:
+Once the other collected sessions are merged into `main` (Stage 8's all-builds rebuild was dropped with the HTML retirement, 2026-12-14), the next graphics & terrain expansion builds out **Xanadu** (`settlements/xanadu` / Erewhon, `kits/xanadu` & `XAK`, `biomes/xanadu`, `openworld/xanadu-lake-shore`, `openworld/xanadu-north-shore`, `openworld/xanadu-oidong-highrift`, `settlements/pher`, `settlements/kirstabal`) on the vertical-stack upgrades:
 - **Terrain, Alpine Crags, `40 km` Horizon Light & 3D Grass (`S1`–`S5` + `alpine: 2`):** Land `core/world`'s lush `xanadu` biome style on `"relief": {"micro": 2, "alpine": 2}` (`WRELIEF` v2 Pythagorean-rotated arête peaks without negative collar moats, `WRELIEF.crags` strike/dip cliff buttresses & couloirs, and `WLAND.KINDS_V2` crest-gated `alpine`/`volcanic` `KSTACKS` gendarmes), export rugged cordillera chunks (`>= 2,400 m` relief) with `--alpine=2 --alpine-step=16`, bake `40 km` `S1` horizon & Dozier–Frew sky-visibility maps (`core/world/bake_horizon.py`), enable `S3` `32 m` sub-grid chunk normals, pack Xanadu's alpine/lake-shore/courtyard `S4` hex-tiled PBR ground `Texture2DArray`s (with `terrain.gdshader`'s unstretched `ZY`/`XY` wall-plane cliff granite, `px_3d` cliff AA, conjugate rock fractures, and `> 4,150 m` smoothed-couloir alpine snow), and tune `KratorWorldGrass` 3D grass swards across Xanadu's valleys, orchards, and lake margins.
 - **Glazed Tile, Masonry & Lacquer Surfaces (`M1`–`M4`):** Apply `hemi-oct8` + `mipVariance` specular AA (`v4_arrays_two_maps` / `v2_two_maps_oct8` in Godot; `8-bit` `xy8` smooth-surface promotion + `v3` arrays on Web) to Xanadu's glazed domes, Persian/Turkish tilework, carved timber, and lacquerware so curved specular highlights show zero 6-bit banding; enable `M3` planar POM on hero ashlar/brick walls and `M4` concave cavity + base grounding.
 - **Sultanate & Erewhon Interiors (`I1`–`I4`, Gate 5):** Export `interiors.json` v2 (`KROOMLIGHT.buildTable` + doorway `portals` + `vertexCornerAO`) for Erewhon and `kits/xanadu` interiors (`89y-xa-interiors.js`, `kits/interiors/sets/xanadu.js`), wire native Godot `KInteriorsLight` (`INDOOR_LAYER = 2` sun/sky mask, discrete room-table daylight/lamp bounce, room-gated `OmniLight3D` pool with 2 shadowed hero lamps, baked corner AO), and add a `xanadu` deterministic route + Gate 5 Sun-Leak Probe.
@@ -309,12 +309,34 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 - `openworld/east-abyss` reads stale after merges touching core/world: its `build-inputs.json` carries a local edit no branch
   commits. Leave it out of rebuild lists.
 
-## Ride along with the next all-builds rebuild
+## Ride along with the next Godot refresh build
+
+**The Godot refresh build** (the owner, 2026-12-14: the HTML pages are retired, and the final all-builds rebuild of every
+page with them). Run it when a new core feature lands, not on a schedule. Pages are rebuilt only where an exporter loads one.
+1. **Kit and prop packs:** `python tools/kit_pack.py --manifest`, then `python godot/tools/sync_core.py` (it copies
+   `kits/kits-manifest.json` to `godot/data/kits/` with the other core twins), `python tools/kit_pack.py --export-glb <changed kits>`
+   (into `godot/data/kits/`) and `python tools/kit_pack.py --check-manifest`; the catalog and vehicles with
+   `python tools/vehicles_pack.py --export-glb catalog-props <other changed collections>` and `--manifest` (into `godot/data/vehicles/`).
+2. **World and biome data:** the scale-model exports need no page: `python openworld/xanadu-sphere/tools/export_godot.py` and
+   its `bake_town_table.py`, `bake_xanadu_ground.py` and `bake_biome_mask.py`; `python openworld/catch-bowl/tools/export_godot.py`,
+   `openworld/ehighlands/tools/export_godot.py`, `openworld/battered-isle/tools/export_godot.py`. Three load built pages, so
+   rebuild those first (`python tools/build.py <build>`): `python tools/harness.py lock -- python openworld/oidong-highrift/tools/godot_case.py`
+   (`openworld/oidong-highrift`), `python godot/tools/export_biome_testbed.py --only <biomes>` (the biome builds it lists) and
+   `python godot/tools/export_spike.py <cases>`.
+3. **Tests and the perf gate:** `godot --headless --path godot --import` once when a new `class_name` lands;
+   `python godot/tools/sync_core.py --check`, `python tools/check_godot_exports.py`, `python tools/test_all.py --nightly --no-build`
+   (its Godot headless tests and export report; its page verifies may stay red on stale pages); then the open-world perf gate on
+   the RTX lane, never headless: `python tools/harness.py lock --lane rtx -- <godot> --path godot --script res://tests/xanadu_open_perf.gd -- --out=<dir>`
+   (and again with `--drawn`): 50 fps (frame time p50) at every stop and hour.
+
+Each item below says where Godot reads what it changes. Items marked *Asked the owner* wait on an answer. The entries were written for
+the all-builds rebuild: where one says "the next all-builds rebuild", read this refresh build, and skip its page steps.
 
 - **The guarded ruins' furniture into the catalog** (2026-12-15): move `kits/ancients/furniture/krator-master-furniture-ancient-ruins.js`
   (40 pieces: culture `ancient` `anr_*` and the new `delvers` `dv_*`) to `kits/catalog/`, list it in `core/catalog/files.json`, run
   `kits/catalog/verify.py --assert` on it (z-fighting, hems, families), give `delvers` an interiors chain, then drop `RUIN_FURN_FILE` and
   `ruin_furn_bundle()` from `kits/ancients/build.py` (the two ruins pages take the catalog's bundle instead). Its header says the same.
+  *Godot reads it:* the catalog's pieces through `tools/vehicles_pack.py` (`catalog-props.glb`); the ruins' Godot props (`godot/data/props/ruins/`, `godot/tools/build_ancient_ruins_props.py`) are their own export.
 - **BF-06's boss is "Cracked Davo"** (Travis, 2026-12-14; was "The Cracked Retort"): change `bossTitle` in `core/simulation/77-sim-6-outlaws.js` (it reaches 208 pages, so it waits for this rebuild) and the boss labels in `godot/tools/godot_native_garments/out/z_bandits_cluster2_manifest.json` (`kits/yuni/PLAN-GLASS-EATERS.md`). The plans, the scope and `core/region/data/stalker-tune.js` already say it. Bring the outlaw furniture culture in (W5 of `core/region/PLAN-BANDIT-OUTFITS-AND-PROPS.md`, 2026-12-14). It is staged in `core/camp/outlaws/staged/`, not `kits/catalog/staged/`, because even a new folder changes the `kits/catalog` listing that 166 build runs record. It has 39 pieces: 18 shared HQ pieces (`ol_*`), 6 band rows (BF-04, BF-05, BF-13, BF-14) and the Glass-Eaters' 15 (`ge_*`, now BF-06 rows of `outlaw`; their old file in `kits/yuni/furniture/` is gone). Steps:
   1. Move `krator-master-furniture-outlaw.js` into `kits/catalog/` and delete `stage-preload.js`.
   2. Add `'outlaw'` to `core/catalog/krator-furniture-core.js` (FURN_CULTURES) and to `core/tags/52-core-tags-vocab.js`.
@@ -324,21 +346,7 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
   6. Set GEMOD.interior's culture to `'outlaw-bf06'` (`kits/yuni/src/59i-yu-glasseater-record.js`, `interior()`).
   7. Move `test-outlaw-furniture.js` to `kits/catalog/tests/`, pointed at the moved file.
   8. Rebuild, then run `kits/catalog/verify.py --assert`. In the same edit give the BF-06 template its camp row and HQ (`campRow: 'glass_eaters'`, `hq: 'KCAMP.glassEaters.hq'`: `core/camp/outlaws/53-camp-glass-eaters.js`, G4).
-- **BF-11 the Black Ninth's sim template** (Travis took the plan's defaults, 2026-12-14; `kits/xanadu/PLAN-BANDITS.md` XB5): add `XBCAMP.SIM_TEMPLATE` (`kits/xanadu/extra/88zi-xb-camp.js`) as `'BF-11'` in `SIM.OUTLAW_TEMPLATES` (`core/simulation/77-sim-6-outlaws.js`; it reaches 208 pages, so it waits for this rebuild) and move `test-outlaws.js`'s template count from 16 to 17 (more if PF-07/PF-08 land first).
-- **Multi-wing `core/roof` (`KROOF`) & Godot Phases 1–6 shipped** (2026-12-13; HTML pages being retired so HTML rebuilds skipped):
-  - `core/roof/` (`10-core-roof.js`, `32-core-roof-draw.js`), `core/engine/engine.py`, and `godot/krator/kroof.gd` shipped and rolled
-    out across all multi-wing colliding-pitched-roof modular kits (`kits/ringsea-pirates`, `kits/dilihan/extra`, `kits/highlands/extra`,
-    `kits/marr/extra`, `kits/iziz-vernacular/extra`) with `.glb` packs exported.
-  - **Phases 2–6 (Godot 4.7.2)** shipped in `godot/shaders/library_body.gdshaderinc` (Secant POM + self-shadowing),
-    `godot/krator/kinterior_map.gd` + `window_interior_map.gdshader`, `godot/krator/kit_lighting.gd` + `look.gd` (`AreaLight3D` portals,
-    nearest-12 box-projected room `ReflectionProbe`s, `attach_landmark_voxel_gi`), `godot/krator/kflora.gd` + `world_grass.gd` +
-    `grass_sward.gdshader` + `world_stream.gd` (auto-bound canopy dome normals + Rim-SSS & sliding `64×64` `TrampleField`),
-    `godot/krator/kimpostor.gd` + `octahedral_impostor.gdshader` (`8×8` Hemi-Octahedral Impostor baker + `KratorCook` cache + `@m` tier),
-    and `godot/krator/fauna_autorig.gd` + `kfauna_lod.gd` + `vat_fauna.gdshader` + `gpu_boids.gdshader` + `micro_fauna.gd` (`TwoBoneIK3D`
-    slope foot-planting `< 35 m`, single-draw-call VAT herds `35..250 m`, and `#version 450` compute boids).
-- **The Archmen culture in the tags vocabulary** (2026-12-13). `kits/archmen/src/53z-am-vocab.js` pushes `archmen` into
-  `KTAGS.VOCAB.cultures` (and `noCatalog`, `cultureNames`) at load, as the tents kit does. Add it to
-  `core/tags/52-core-tags-vocab.js` and drop the fragment from the kit.
+  *Godot reads it:* the boss labels in `godot/tools/godot_native_garments/out/z_bandits_cluster2_manifest.json`, the band table in `openworld/catch-bowl/tools/export_godot.py` (`boss='The Cracked Retort'`, written into `godot/data/catch-bowl/`), and the outlaw catalog culture through `tools/vehicles_pack.py` (`catalog-props.glb`). Done 2026-12-14: `bossTitle` in core/simulation (b56a1c4a2).
 - **The Fleet-born's clicks written `!` in the shared files** (2026-12-13, Travis: "use the ! to denote clicks in both tongues"; the
   Arch Tribes' Ki-Aatzi writes its clicks `!` too). The Fleet-born's own builds, the names generator (`tools/names/crook_ria.py`), the
   lore page and the Godot Deep-Ward scenes are respelled (`cFlīt-qBōn` is now `!Flīt-!Bōn`, `cDīp-cWād` is `!Dīp-!Wād`; `c`, `q` and `x`
@@ -349,138 +357,49 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
   `openworld/settlements/` source `regions.json` and `settlements.json`, the rest of `godot/data/**`, and every Fleet-born river name repo-wide
   (`cBruk`, `qRiba`, `xBrod` and the rest). Sweep them with the same rule (a boundary-checked `[cqx]` before a capitalised Fleet-born stem;
   `cDeep`, `cHold` and `cSolt` only when joined to another Fleet-born token), keep ids such as `cflit_qbon` unchanged, then rebuild.
+  *Godot reads it:* `godot/data/characters/peoples.json` (the twin of `core/charactermodels/data/peoples.json`), `godot/tests/resources/geology.json` (`godot/tools/sync_core.py`) and the rest of `godot/data/**`.
 - **The Yuni frontier's four families into both forks' palettes** (2026-12-09; `kits/yuni/PLAN-FRONTIER.md` section 0): move basalt,
   rammed, turf and felt from `kits/yuni/src/06-yf-families.js` into `settlements/yuni/src/05-palette.js` and Locus's fork (`PAL`, `FAMMAT`),
   add their library sets to both `materials.json` and run `tools/textures/pack.py`, then drop `06-yf-families.js` from `yunikit.FRONTIER`.
   Changes the Yuni, Locus, Mungo and Verge pages.
-- **A neutral interiors flag for the kit sheets** (2026-12-10): `kits/yuni/targets/sheet/98-ys-take.js` asks `LOCF.interiors` whether
-  rooms are planned on a sheet; the Yuni frontier page answers under that name (`kits/yuni/src/66-yf-frontier-furnish.js` sets
-  `window.LOCF = YFF`). Make it `YS_INTERIORS_ON` (or similar) that both set, and drop the alias. Changes every page on the sheet
-  shell (Yuni, its chapters and frontier pages, Locus, Locus's chapters, the Eastern Abyssal kit).
-- **The Vernacular's merchant tower and shrines' rooms into `kits/interiors/sets/iziz.js`** (2026-12-10): they are in
-  `sets/iziz-desert.js`, which only the desert page takes, because `iziz.js` reaches about 600 pages. Move the three items
-  (`vern_merchant_tower`, `vern_shrine`, `vern_shrine#1`/`vern_shrine_small`) across so every page with the Vernacular plans them.
+  *Godot reads it:* `tools/kit_pack.py` seals Locus's `05-palette.js` into the Yuni-family packs; the library sets reach Godot in their texture packs.
 - **69e6 measures a planned door against the body's poly, not its storey's** (as-built session B, 2026-12-08):
   `kits/iziz-vernacular/src/69e6-vern-autobody.js` `vaPlanDoors` takes `P=b.poly`; a body whose ground storey has its own
   `levels[0].poly` (the Highlands' arcaded tenement, set back behind its arcade) reads its doors "off the footprint" and
   leaves them uncut (8 on `kits/highlands/dist/highlands.html`). Take `(b.levels&&b.levels[0]&&b.levels[0].poly)||b.poly`.
   It reaches 46 builds (`tools/reach.py`); lower `tools/asbuilt/doors_expected.json` (`highlands.html` and any other
   page whose count falls) once it is rebuilt.
-
-- **A baked box townsfolk left in Nulab** (`tools/check_kit_proxies.py` FOLK_HELPER; the as-built checks' verify,
-  2026-12-07): `settlements/nulab/targets/town/90o-nl-build.js:32` still calls `dnFolk`. Replace it with the `rng()` draws
-  the helper made (as `kits/xanadu/src/72-xa-helpers.js` `xnSkipRng` does) so the builder's stream stays as it was. The
-  Xanadu caravan stable's `vnFolk` (88m) came out on 2026-12-08 (merge-1205): the helper was gone, so the call only threw.
-- **The haze sky's black band under the horizon** (2026-12-07; seen on `settlements/xanadu/dist/xanadu-modular.html`, where the
-  3.2 km ground ends short of the horizon): the sky dome's fragment shader clamps `h` down to -0.05 and then takes `pow(h, .5)`
-  or `pow(h, .6)`, and a negative base is NaN, drawn black. Make it `pow(max(h,0.),...)`, as `kits/ancients/src/90-scene.js` and
-  `kits/port/src/90-scene.js` already have, in `settlements/xanadu/src/90-scene.js` (reaches 23 builds, 110 pages),
-  `settlements/dalab/src/90-scene.js`, `settlements/highlands/src/90-scene.js`, `settlements/iziz/src/90-scene.js` and
-  `settlements/reedlake/src/90-rl-scene.js`.
+  *Godot reads it:* `tools/kit_pack.py`'s Vernacular sealer: the Highlands' and the other Vernacular packs get the doors cut; `doors_expected.json` is the page side, dropped.
 - **Xanadu ranges and Qiblai blocks still solid in the Godot packs** (2026-12-07; `kits/xanadu/KNOWN_ISSUES.md`, "Modular houses
   in Godot"): the caravanserai's ground storeys are 6.4 m longer a side than their inset plan (69e6 `VAUTO.match` allows 5 m)
   and its front ranges stand 1.75 m off the plan's centre, so the nine ground rooms stay in solid blocks; its drawer cuts no
   ground-floor doorway either, so making them hollow needs `xnDoorway`s under the arcade in `kits/xanadu/src/88c` (reaches
   217 pages) or the match widened in `kits/iziz-vernacular/src/69e6` (253 pages). Qiblai's `qb_gate_market`, `qb_hall_decree`
   and `qb_monastery` have rooms in solid blocks the same way. Re-export the packs and `tools/kit_rooms.py` after.
-- **The vassal palaces' interior sets** (2026-12-08, the as-built fixes on `claude/iziz-palaces-asbuilt-83a1b1`, the commit
-  "Iziz vassal palaces: the as-built review's faults fixed"): `kits/interiors/sets/talia.js`, `marr.js` and `pylon.js` changed
-  (the pavilion doors moved, the stairwells stair rooms, the stair top a `stair_landing`, Talia's loggia a room, Pylon's stair
-  doors and bath), and the kits/interiors bundle carries them into 107 builds (579 pages). Rebuilt and verified in that commit:
-  kits/interiors, kits/talia (with keepwell), kits/marr (with its halls page and settlements/marr's pages it writes),
-  kits/pylon, settlements/iziz, and the halls pages 74b reaches (kits/iziz-vernacular `--halls`, kits/dilihan `--halls`).
-  Every other page that bundles the sets is behind its sources until this rebuild (check_stale already lists those builds as
-  STALE). What proves the palace pages: `verify.py --assert` on each, the kits' node tests (`kits/{talia,marr,pylon,
-  iziz-vernacular}/tests/test-modular*.js`, `kits/interiors/tests/*`), `tools/asbuilt/asbuilt.py <page> --adapter
-  vassal-palace` (each `palace/asbuilt/REVIEW.md`), and Marr's hook `KBUILDCHECK['storey-y'].marr` (0 bad).
-  A second commit on the branch (the owner's answers, "Iziz bath pieces and double-height halls") adds four court bath pieces to
-  `kits/catalog/krator-master-furniture-iziz.js` (`iziz_vassal_bath_tub`, `_closet`, `_basin`, `_bench`) and makes Talia's and
-  Marr's audience halls double height in the sets: every page that bundles the catalog is behind its sources too until this
-  rebuild. Rebuilt and verified there: kits/catalog (`verify.py --assert`; its other failures are other cultures' pieces, as
-  before), kits/interiors and the same palace and halls pages as above. Godot: re-export `godot/data/vehicles/catalog-props.glb`
-  with this rebuild (`tools/vehicles_pack.py`). `tools/check_stale_baseline.json` records the five catalog-reach keys the
-  catalog change newly makes STALE (kits/ancients-interiors, kits/highlands `--halls`, kits/talovolci, kits/tents,
-  settlements/dalab): take them out once those builds are rebuilt. The same commit fixes kits/marr's `build.py`: every target
-  ran its post-pass on `dist/marr.html`, so `--target=halls` put the sim and Ring Sea bundle in a second time (7.76 MB, now
-  6.95 MB) and the two targets' records of the page disagreed.
-
-- **core/simulation: carts respect a warehouse's cap** (2026-12-08, from Hub 01's machines' economy). A cart picks the
-  warehouse with the least of its good and unloads all of its load there, however full the warehouse is
-  (`77-sim-6-economy.js` `cartStep`, phases `loading` and `toWarehouse`; `SIM.economyLand` is the same). The fix:
-  - Choose only among warehouses with room for the load. If none has room, wait, and count the wait in `E.blocked`.
-  - Unload only what fits. Keep the rest on the cart and send it on to the next warehouse with room.
-  Hub 01 works round this with a throttle (its mines stop while its bins are over 80% full) and its own `land()`
-  (`kits/ancients/targets/hub01/8aq9-hub01-sim.js`): drop both once core does it.
+  *Godot reads it:* the kit packs in `godot/data/kits/` and `tools/kit_rooms.py`.
 - **core/engine takes an interior the record carries** (owner, 2026-12-05; the Lizardmen's and the Fellgangs' modular-house
   scopes, `kits/lizardmen/PLAN-MODULAR-HOUSES.md`, `kits/tungang/PLAN-MODULAR-HOUSES.md`): one line in
   `core/engine/91i-interiors.js` so a placed record's own set item (`rec.ix`, as Xanadu's 89y takes `G.userData.xmod.interior`)
   is used before the def's fixed item. It reaches every core/engine kit, so it goes in with this rebuild, not on its own: rebuild
   those kits and run `python3 core/engine/fingerprint.py` (every page `same`).
-- **A `warden` culture in core/tags** (`kits/warden-cliff`, 2026-12-05): the Warden Tribe's pieces are tagged culture `kimr`,
-  style `warden`, because a new culture in `core/tags/52-core-tags-vocab.js` reaches every page that carries core/tags. Add
-  `'warden': 'Warden Tribe'` to `CULTURE_NAMES` and to `NO_CATALOG`, then set `KIT.culture` and the tags in
-  `kits/warden-cliff/src` (`26k-kit.js`, `46-wd-common.js`, `49-wd-alcove.js`) to `warden`.
-- **An `oidong` culture in core/tags** (2026-12-07; the Order's furniture, `kits/catalog/krator-master-furniture-oidong.js`): the
-  catalog culture is `oidong`, but core/tags does not know it, so the halls' furnishing pass
-  (`kits/iziz-vernacular/extra/94h-vnh-hall-furnish.js`) tags those pieces culture `order`, style `oidong`. Add `'oidong'` to
-  `FURN_CULTURES` in `core/catalog/krator-furniture-core.js` and to its copy in `core/tags/52-core-tags-vocab.js`, with the name
-  `'Oidong (the Order of Historians at Longsong)'` in `CULTURE_NAMES`. In `core/tags/test-tags.js`, change 58 to 59 cultures and set
-  `DIGEST` to `f1b53c53`. Then drop the mapping in 94h. The new catalog culture and the interiors core's Oidong room kinds also
-  leave the builds that bundle the whole catalog or the interiors core stale (about 130: `python3 tools/reach.py
-  kits/catalog/krator-master-furniture-oidong.js`) until this rebuild.
-- **The survey checks' ratchet: 111 pages** (2026-12-03, Stage 8 Phase F step 33). `samplers`, `drawn-ground`, `water-mouths`
-  and `leaf-stems` went to `"*"`; `harness.py ratchet --write` over the 567 pages not yet opted in (both lanes) recorded 111 in
-  `tools/verify_ratchet.json`: samplers over 16 on 58 pages (the Ring Isles at 17, the KSHADOW pages), water-mouths 39, leaf-stems
-  15, eye 1, Guilin's crown card (`card.bamboo.giant`, no stems) as its error panel. Only those four checks' entries were kept (a
-  load that failed `page-ready` or `gl-context` in the bare ratchet run is not this check's to excuse); the character labs never
-  reach ready in a bare ratchet load, so their survey checks are unread there. Fix each page at its own turn and rerun
-  `python3 tools/harness.py ratchet --write <page>` (a passing page leaves the file).
-- **`biomes/loom-chasms` monocline: 3 of 229 cards float** (1.31 % against the test's 1 %; `node
-  biomes/loom-chasms/tests/test-loom-chasms.js`, "5ac guards pass"), red in Stage 8's test_all. Seat them, rebuild, verify.
-- **Timed node tests red under load** (Stage 8's test_all ran beside two GPU ratchets): `core/region/tests/test-east-rift.js`
-  (715 s against 4 min), `test-xan-economy.js` (628 s against 4 min) and `test-catch.js` (past the 4000 s step limit). Rerun on
-  a quiet machine before calling them slow.
-
-- **`check_cells.py --strict` cannot replace its ratchet yet** (2026-12-02, Stage 8 Phase F step 33): 152 faults in 19
-  `materials.json` (125 WHOLE SHEET, 18 NO STEM, 5 CELL CUTS, 2 CROWN WITHOUT STEMS, 2 CELL OFF GRID; `python3
-  tools/textures/check_cells.py --strict` prints the cell each wants). Stage 8 fixed 39 and locked that in
-  (`tools/check_cells_baseline.json`, 152 keys); test_all keeps `--ratchet`. Fix the cards (each fix repacks `tex/` and
-  rebuilds its pages), then switch test_all's step to `--strict`.
-
-- **MINSET on every page: 55 builds miss `core/biome/31b-core-leafset.js` or `34-core-impostor.js`** (2026-12-02, Stage 8
-  Phase F). `minset` went to `"*"` in `tools/checks_optin.json`; `tools/check_assembly.py` then found 206 pages (129 without
-  the leafset, 77 without the impostor) that hold `core/biome/10-core-head.js` but not all of `buildlib.CORE_BIOME_MIN`. They
-  were rebuilt and GPU-verified in Stage 8, so they went into `tools/check_assembly_baseline.json`. Fix: each build lists
-  `CORE_BIOME = buildlib.CORE_BIOME_MIN + [...]`, rebuild, verify, then `check_assembly.py --write-baseline` (the 206 keys go).
-
+  *Godot reads it:* `tools/kit_pack.py` seals the core/engine kits with `core/engine/91i-interiors.js`; run `core/engine/fingerprint.py` only if pages are wanted.
 - **`core/names`: what the typed spellings left** (the names session's records and replacements are merged and rebuilt,
   2026-12-04). Not yet typed: the scale model's names (`tools/scale-model`, held for the map-edit session) and the letters no
   record maps (a proposal is with the owner). Held out of the apply on purpose: xs01's data and audio. `node core/names/audit.js
   --out <dir>` lists what is left.
-
-- **`kits/crops`: rebuild the 32 builds the frankincense record reaches that were left** (2026-11-30, `settlements/mantis`). The
-  record is in the kit (`20-crop-records.js`, beside myrrh), the kit's own page is rebuilt and verified, and the four reached
-  builds whose pages matched their sources are rebuilt (`biomes/arcflow`, `compasshills`, `spiderlake`, `springhollows`: 21 pages,
-  each differing from its old page by that one record). The other 32 reached builds were **already behind their sources on
-  `claude/esper-godot`** for other reasons, so a rebuild there carried unrelated changes (and `settlements/azure-dream` then fails its
-  16 MB page cap at 20.4 MB); their pages were left as committed: `biomes/ancientsvalley` (terraces), `arachnoids`, `batteredisle`,
-  `doubledelta`, `drownlands`, `loom-chasms` (cradle), `matronscoast`, `nwouterwall`, `ricochetpeaks`, `siphon-pits` (terraces),
-  `swouterwall`, `thedome`, `veiledmountains`, `wouterwall`; `kits/cascade`; `settlements/arcodiga`, `azure-dream`, `basilisk`,
-  `battered-port`, `dilihan`, `eternian-canal`, `floating-city`, `gila`, `iguana`, `jimjam`, `komodo`, `longsong`, `mirabilis`,
-  `skink`, `torus`, `tuatara`, `xanadu-lake`. `python tools/reach.py kits/crops/src/20-crop-records.js --commands` lists the commands.
-
+  *Godot reads it:* `core/names/names.json` (twin in `godot/tests/names/`), xs01's data and audio.
 - **Settlement interior grass, proper snow accumulation & out-of-polygon biome station relocations** (2026-11-29, owner-approved on `claude/integration-4`):
   - **Grass inside settlements where appropriate:** Ensure 3D grass (`BIO` grass / `KratorWorldGrass` / `biome_testbed_grass.gd`) populates lawns, parks, orchards, unpaved courtyards, and roadside verges inside settlements, strictly masked off paved streets, building footprints, indoor floors, and water channels.
   - **Proper surface snow accumulation:** Add dynamic/climate-driven snow accumulation on upward-facing terrain, roofs, walls, and props alongside falling snow weather particles.
   - **Migrate `tiguantin` (`1138, 858`) -> `biomes/ehighlands/stations/tiguantin/` & relocate out-of-polygon stations:** Move `biomes/nhighlands/stations/tiguantin/` (`710.2 km` SE outside `nhighlands`, `43.8 km` inside `ehighlands` on *Lesser Throne*, `18 km` ESE of `ehighlands/stations/lesser`) into `biomes/ehighlands/stations/tiguantin/` on `EHIGH` wet cloud-forest species + `throne` kin (coordinating `tube_lesser_06` skylight with `lesser` and setting `SITE.sky` to `(866, 528)`); relocate/reconcile `veiledmountains --station southvale` (`228, 948` in `SW outer wall`) and `nsemiarid --station high` (`848, 564` in `n highlands`); clean up the 5 wrong-biome `PLAN.md` specs (Tharn Tarn `1375, 1525`, Dam-Relic Strandlines `942, 452 -> 775, 424`, Crookshore/Horst-Gate in `arch`/`riavalley`, Talon Coquina-Bluff `1026, 760`); and subtract `[272, 330]` in `biomes/nhighlands/stations/{alpine,bogs,foothills,montane}` `SITE.sky`.
-
+  *Godot reads it:* the grass is Godot's (`KratorWorldGrass`, `biome_testbed_grass.gd`); the stations reach the testbed through `godot/tools/export_biome_testbed.py`.
 - **Build approved Wave 1–3 missing cultural & economic kit buildings (`KIT-RIDE-ALONG-BUILDINGS.md`)** (2026-11-28, owner-approved):
   - Build the **~118 targeted ride-along buildings** specified in `KIT-RIDE-ALONG-BUILDINGS.md` across Waves 1–3 before running the final topological rebuild:
     - **Wave 1 (Critical Continental Scope):** `dalab` (`dalab_biogel_vat`, `dalab_crucible_works`, `dalab_cryo_sanctum`, `dalab_funerary_court` + 12 `DALAB_TRADES` closures), `xanadu` (fold `extra/` first + `xa_lacquer_works`, `xa_moonglass_furnace`, `xa_paper_mill` + `XA_TRADES` closures), `yuni`/`locus`/`eastern-abyssal` (`ind_rare_earth_separator`, `ind_crucible_retort_works`, `ind_cableway_head`, `YU_TRADES`/`MUNGO_TRADES` closures, and fix `settlements/locus` `check_trades.py` failure), `highlands-republican` (`hl_rep_clockwork_optics`, `hl_rep_glassworks`, `hl_rep_nauen_boatyard`/`hl_rep_lake_quay`, 4 urban trades, `hl_rep_magistrate_gaol`), plus surgical additions to `eternian` (`et_lacquer_works`, `et_rare_earth_works`, `et_quarantine_fondaco`), `ria` (`ra_superconductor_delve`, `ra_pioneer_dynamo_lodge`, `ra_black_tally_cellar`), `iziz-vernacular` (`vern_brick_tile_kiln`, `vern_crucible_works`, `vern_cable_oil_rig`, `vern_magistrate_gaol`, `vern_clearinghouse`, `vern_funerary_columbarium`), and `voth` (`voth_crucible_kiln`, `voth_paper_mill`, `voth_artificer_vault`, `voth_magistrate_gaol`).
     - **Wave 2 (Regional Completeness):** `hykkousoi` (`YS_TRADES` + *Sideros* smelter), `zeijani` (`ZT_TRADES` + `zj_beetle_pen`), `pylon`/`talia`/`dilihan` systemic venues, `kimr` (`1 -> 7` pieces + `materials.json`), `tungang` (3 pieces), `yeti` (`YT_TRADES` + `yt_prohibition_gate` for `Whitelake`), `beast-riders` (3 Ruling pieces), `lizardmen` (`lz-calamine-foundry`).
     - **Wave 3 (Frontier/Nomad/Swamp/Pirate):** texture-split `ash-nomads`/`desert-nomads` first, then shared nomad tents (`scyvoi`/`ash-nomads`/`desert-nomads`), `dasri`/`shade` (+ `ds_jabal_mezcal_still`, `ds_salt_pan_works`), `screamers` (`scr_hypertree_rite_altar`, `scr_talk_good_lodge`, `scr_raider_barge_slip`, etc.), `reedlake`, `noahs-regret` (`nr_rum_still`), and `port` (`pk_quarantine_lock`).
   - After building, verify `python3 tools/check_trades.py --all` (`0` failures), run `python3 tools/kit_pack.py --manifest` (sync to `godot/data/kits/kits-manifest.json`), and run `python3 tools/kit_pack.py --export-glb <changed-kits> --out godot/data/kits`.
-
+  *Godot reads it:* its own last step: `tools/kit_pack.py --manifest` and `--export-glb` into `godot/data/kits/`.
 - **Promote macrotidal, floating-ward & multikit skirt-stripping extensions** (2026-11-27, Floating City V3 & Arcoforte P0–P7):
   - Fold `{stripBelowGrade: 0.045}` (`stripBelowGradeFaces` from `settlements/floating-city/src/85-fc-world-scene.js`: strips
     horizontal `max(y0,y1,y2) <= 0.045 m` foundation skirt/bottom caps that z-fight flat pontoon decks, stone dykes and plinths)
@@ -502,92 +421,40 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
     `settlements/*` incl. `girder/build_hero.py` & `openworld/*`); (4) run `python3 tools/check_botany.py --update` after biome flora
     changes, `python3 tools/audit_port.py` after `core/` additions, `make-golden.js` + `godot/tools/sync_core.py`, and
     `godot --headless --path godot --import` once before `--script` tests when a new `class_name` (`KratorTide`) lands.
+  *Godot reads it:* the tide twin (`godot/tests/water/ktide.gd`, `core/PORT.md`, `godot/tools/sync_core.py`) and `peoples.json`; the multikit skirt stripping, the `window.onerror` guards and the all-builds order are page-only, dropped.
 - **Fold `core/hamlet/shorekin/26-hamlet-shorekin.js` into `core/hamlet/20-hamlet-cultures.js`** (2026-11-26, Arcoforte P4;
   `20-hamlet-cultures.js` reaches ~56 builds): register `KHAMLET.shorekinRow()` on `KHAMLET.CULTURES['shore-kin']` alongside
   `shumariRow()` (`core/hamlet/shumari/25-hamlet-shumari.js`), and fold `core/camp/fleet/58-camp-fleet.js` into `core/camp/` once
   all `core/camp` consumers rebuild together.
+  *Godot reads it:* core/hamlet's villages reach Godot through the open-world exports (`openworld/oidong-highrift/tools/godot_case.py` loads the built region page).
 - **Move `core/engine/27-mat.js` fallback resets before `SV_LIB` & fold 4 new biome crop zones** (2026-11-28, Utari-Kuran / Painted Men /
   Hush-Kin wave): `core/engine/27-mat.js` currently resets `MAT.plain`, `MAT.brass`, `MAT.bone`, and `MAT.flag` after its `SV_LIB` loop
   (requiring `svLibMat(...)` re-binds in `kits/{timpar-kuran,hueru-kuran,painted-men,hush-kin,hayrant}/src/27z-*-matfix.js` so
   `kits/resources` ore veins stay textured); swap the order in `27-mat.js` during the `core/engine` `fingerprint.py` pass, fold
   `CROPS.BIOMES` entries for `veiledmountains`, `matronscoast`, `swouterwall`, and `ricochetpeaks` into `kits/crops/src/`, and add
   `"timpar_kuran"` alongside `"hush_kin"` in `core/charactermodels/data/peoples.json`.
-- **Refresh downstream `.html` pages & `PORT-BASELINE.json` for upstream kit/core/world fixes from `catch-bowl-gpu` & `pinnacle-corridors`**
-  (2026-11-28, Godot 4.7.2 All-78 Kits / Skywatch / Biome Testbed & Pinnacle Corridors merge `0ffff25b5`):
-  - Upstream JS architectural & geometry fixes landed in `core/engine/30-geo.js` (`prism`/`cyl` UV/normal hygiene), `core/terrain/37-core-stacks.js`,
-    `core/world/{84-world-nursery,85-world-flora,88s-world-sites}.js` (cross-tile-edge keep-clear), and `20+` building kits (`kits/xanadu`,
-    `kits/highlands`, `kits/iziz-vernacular`, `kits/pylon`, `kits/talia`, `kits/islanders`, `kits/molu-che`, `kits/spider-lake`, `kits/tabisti`,
-    `kits/tents` outward `tnOutFlip` apse normals, `kits/yonni`, `settlements/dalab`, `settlements/locus`, `settlements/longsong`,
-    `settlements/skywatch`, `settlements/tempest`, `settlements/thalaba`, `settlements/xanadu`, including `22` `vnShedRoof`/`vnGableRoof`
-    `90°` double-rotation fixes). Rebuilding in topological order refreshes every consuming `.html` page and `PORT-BASELINE.json`.
-  - After rebuilding `kits/*` or `settlements/*` architectural `src/`, run `python3 tools/kit_pack.py --manifest` (copying `kits/kits-manifest.json`
-    to `godot/data/kits/kits-manifest.json`) and `python3 tools/kit_pack.py --export-glb <changed-kits> --out godot/data/kits` so Godot's
-    prototype libraries stay in lockstep with Web.
+  *Godot reads it:* `27-mat.js` through `tools/kit_pack.py`'s core/engine sealer; `kits/crops` (read by `godot/xanadu_open.gd`, `godot/oidong.gd`, `godot/krator/weather_control.gd`); `peoples.json`.
 - **Sync `77-sim-6d-decrees.js`, `77-sim-6p-pilgrims.js` & NE-Rim coupled `JJ_TUNE` + `FC_TUNE` in the all-builds pass** (2026-11-28,
   Jimjam `P0`–`P5` & 27-Settlement Economy): register `core/simulation/77-sim-6d-decrees.js` (`SIM.observance`) and
   `core/simulation/77-sim-6p-pilgrims.js` (`SIM.pilgrimage`, `SIM.pilgrimMarket`) in `core/PORT.md` + `godot/tools/sync_core.py` (noting
   that both must load *after* `77-sim-7-lod.js` so `SIM.level` is wrapped, and callers must never wipe module-load `SIM.stepHooks = []`);
   re-cut `openworld/north-basin` to `Jimjam`'s Scale Model 5.1 pin `(745, 546, +486.2 m)` when `north-basin` rebuilds.
-- **Fold `KGROUND` pack-sampling registration, headless `30-core-foliage.js` texture fallbacks & `KFRONTIER.SPECIES_META` in the all-builds pass**
-  (2026-11-28, Priority 1 8-biome flora revamp across `thedome`, `springhollows`, `arcflow`, `spiderlake`, `compasshills`, `arachnoids`, `swbay`,
-  `tiers`): have `KGROUND.hook` (`core/terrain/43-core-ground.js`) record its layer maps in `KMAT.imaged` so `MeshStandardMaterial` grounds need
-  no manual `MAT_GROUND.uniforms` mirror for `BIO.packUnsampled`; add `typeof document === 'undefined'` `1x1` texture fallbacks in
-  `core/biome/30-core-foliage.js` (`BIO.canvasTex` / `BIO.alphaTex`) for Node biome tests; expose canonical `KFRONTIER.SPECIES_META` in
-  `core/frontier/18-core-frontier.js`; and when all `swbay` vendors rebuild together (`settlements/voth`, `openworld/isle-demo`, `biomes/ringisles`),
-  optionally merge `biomes/swbay/own/materials.json` (`swbay-own`) and `44p-host-matlib-plants.js` into `biomes/swbay/materials.json`.
+  *Godot reads it:* the sim port (`core/PORT.md`, `godot/tools/sync_core.py`) and north-basin's Godot cut.
 - **Move `CROPS.BIOMES.arch` into `kits/crops/src/`** (2026-11-26, Arcoforte P3b; `kits/crops` reaches 61 builds / 150 pages): copy
   `ARCH.CROPS` (`atm: 2`, zones `coast`, `headland`, `gully`, `barrens`, `warmground`) from `biomes/arch/src/40-biome-arch-chem.js`
   into `kits/crops/src/10-crop-core.js` (`BIOMES.arch`), add `'arch'` to `home` on `taro`, `breadfruit`, `banana`, `coconut`,
   `ramie`, `rope-banana`, `pandan`, `kelp`, `kelp-ash` and `eelgrass` in `kits/crops/src/20-crop-records.js` / `22-crop-material.js`,
   and drop the runtime `ARCH.registerCrops()` shim in `biomes/arch/src/40-biome-arch-chem.js`.
-- **The skylight recaptures at once on a clock jump** (2026-11-25; `core/atmos/89-atmos-b-skylight.js`, 949 pages): its hook waits
-  `every` (30) frames after the hour moves, and `capture()` does not record the hour, so after a jump to night the water and metal
-  reflected the old hour's sky (in the Arch cove, the noon sky and the giant's unlit noon face as a dark disc). Fix in the hook:
-  when the hour moved 1 h or more (or `clock.day` changed), update sky uniforms first (`SKY.update(0)`, since `ticks` run before `SUBS.view` in `91-host-loop.js`!) and capture now regardless of `every`; and set `S.hour` in `capture()`. Then drop the Arch's
-  stopgap tick in `biomes/arch/src/89w-host-water.js`.
+  *Godot reads it:* `kits/crops` (read by `godot/xanadu_open.gd`, `godot/oidong.gd`, `godot/krator/weather_control.gd`).
 - **The Iziz Vernacular's hamlet pieces into its src/** (2026-11-24, settlements/hook S5): `kits/iziz-vernacular/extra/75-vern-hamlet-extra.js`
   (`vern_shrine`, the village shrine core/hamlet's iziz row has as pending; `vern_sawpit`, the settlers' timber works) joins
   `src/72-vern-civic.js` and `src/73b-vern-works.js` and `vernacular.py`'s FILES, and `core/hamlet/21-hamlet-iziz.js` drops the shrine
   from `pending` and takes the lumber works (`vern_sawpit`) settlements/hook's `77m` row adds (`SETTLERS`). Only Hook reads the file now
   (`build.py` IZV_EXTRA). Every page that takes the Vernacular gains the two pieces.
+  *Godot reads it:* `tools/kit_pack.py`'s Vernacular sealer; core/hamlet's villages reach Godot through the open-world exports (`openworld/oidong-highrift/tools/godot_case.py` loads the built region page).
 - **core/hamlet: a resource on the village point** (2026-11-24, settlements/hook KNOWN_ISSUES.md): `KHAMLET.village` faces its works from the
   point to the resource, and with the two equal the works' box is zero (later houses overlap it). Guard it in `30-hamlet-village.js`.
-- **The Throne's row's terrain, what is left** (2026-11-24, `biomes/throne/PLAN.md` "Dropped or owed", "The row's terrain"; branch
-  `claude/throne-owed-1122`, b040e655a). Taken so far: KSTRATA walls (caldera `tibasalt`, blast `obsidian-pancake`), KLAVA flows (vents at load,
-  kipuka at build time, the caldera's overflow), the kipuka's rille. Left for the rebuild:
-  - **Lava steps: a core addition.** KRELIEF has no step form (a flow's front frozen in a terrace down a slope). Add one to
-    `core/terrain/38b-core-relief-lava.js` (with `test-relief-lava.js`, a negative), then take it on the kipuka's and the vents' flow fronts
-    (the KLAVA deposits' margins: `shared/46k-host-klava-flows.js`). Changes every page that inlines `38b` (Godstep, the Godthrone flank, the kipuka).
-  - **The tube station's surface flows.** Not taken: station 11 is underground and its surface shows only through the skylights, so a flow
-    over it would move the skylights' rims and every check on them for nothing seen. Take it only if the tube gets a surface view.
-  - **KSTRATA's core shader on the Throne's walls.** The caldera's and the blast's beds are drawn in one texture unit
-    (`shared/84s-host-strata-band.js`: colour by bed height, no per-pixel warp, cross-bedding, varnish or colonnade joints), as both grounds read
-    15 of 16 units and the core path (`KSTRATA.shade`) takes five. If the ground's layers are packed (two layers to a map, KNOWN_ISSUES
-    "Sixteen texture units"), switch the walls to `KSTRATA.shade`.
-  - **The kipuka's "nothing rooted under the water" check** now skips a moss skirt on a hyperjungle giant's buttress (one skirt 1.1 m under a
-    stream, 85 m from a 205 m tree, after the KLAVA flows moved the streams' lines). The cause is the hyperjungle kit's: it hangs its skirts
-    from the ground at the trunk (`biomes/hyperjungle/src/60-biome-hyperjungle-floor.js`, the hero boles' moss). Seat each skirt on the ground
-    under it instead, then drop the exemption (`stations/kipuka/99-host-take.js`, `HCHK.onButtress`). Changes every page that reads the
-    hyperjungle kit.
-  - **core/water: the pan's `levelAt`, and the glacier's hand-set line.** `WATER.fields` (ext/60) reads every surface's `levelAt`.
-    Ice has had one in core since Stage 8 B5 (91f152c34, `ext/54`: `S.levelAt=()=>S.level`), so the Throne's glacier no longer needs to
-    set it by hand (`stations/glacier/89w-host-water.js`): drop that line. The pan still has none (its water is only its film): give it one,
-    or let `fields` skip it, with a test.
-- **The lake towns' room sets into kits/interiors** (2026-11-23, BUILD-PLAN A6): `kits/xanadu/extra/69dy-ix-lake-works.js` (the set
-  `xanadu-lake-works`: the governor's house, the dye store, the loom hall, the saffron floor, the honey house, the net loft) and
-  `kits/xanadu/src/87k1-xa-lake-rooms.js` join `kits/interiors/sets/xanadu.js` when their pieces join the kit's src/; every page
-  that takes the Xanadu interiors gains them (only `settlements/xanadu-lake` and `settlements/kirstabal` read them in place now).
-- **The countryside sample to the other Xanadu regions** (2026-11-23, BUILD-PLAN A9, HAMLETS-PLAN H2): `core/world/48v` and `88r`
-  are opt-in (`WORLD_SAMPLE` in a region's `src/48-world-site.js`); only `xanadu-lake-shore` and `xanadu-north-shore` set it. The
-  other province regions (HAMLETS-PLAN section 3's table) set theirs at the rebuild, and their pages then lay their samples.
-
-- **The balanced basket into Voth, Mungo and Dhelv** (2026-11-12, `core/simulation/77-sim-6-items.js`, branch
-  `claude/sim-s4-s7-fdaeba`). The change reaches `settlements/voth` (city and site), `settlements/mungo` and
-  `settlements/dhelv`. Their committed pages were built on 2026-11-08, before core/biome's e983ec13d and e6543a3a9. Rebuilt
-  now, they fail their GPU verifies on the biome side: Mungo's error panel has `ReferenceError: bk is not defined` at
-  `BIO.geo.stemClump`; Voth's city fails on page errors, flora (swbay), embassies, the Arena canton not walkable, and the
-  flora editor; Dhelv gave no result. Their pages were left as committed. Rebuild them with the biome rebuild. The basket
-  itself is tested in node: `test-sim.js` (Dhelv's trace), the isle demo's 15 tests, Godot's isle books.
+  *Godot reads it:* core/hamlet's villages reach Godot through the open-world exports (`openworld/oidong-highrift/tools/godot_case.py` loads the built region page).
 - **Wire the Codex sets of 2026-11-12** (the collection for main, 2026-11-22): `claude/textures-2026-11-12` put 63 sets in the library,
   none wired. Their prompts are in `core/materials/PROMPTS-archived.md` ("Delivered 2026-11-12" and "Delivered 2026-11-12 for prompts that
   lived on other branches"): High Rift's `rock.hematite.mirror`; Opal Valley's three; the Siphon Pits' three; the Rift line's five; five of
@@ -599,45 +466,11 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
   Cliff Lungs' four and the rest), and the 2026-11-23 batch's 13 (`core/materials/PLAN.md` "Delivered 2026-11-23": `kits/coyote` five,
   `kits/marr` three, `settlements/kirstabal` `wall.slate.coursed`, `kits/xanadu` 88g's two, `biomes/copperglacier` `rock.azurite`,
   `biomes/ehighlands` `card.beech.southern`).
-
-**Taken by the second integration pass** (`claude/integration-2`, 2026-11-10 and 11; HANDOFF-REBUILD.md): the `dalab` sockets pack,
-water breakup on by default, the catalog's `tile` detail family, the Highlands great-building room kinds in `30-programs.js`, the fauna
-runtime and bison table, and the `tools/` listing staleness (every build rebuilt): all rebuilt and GPU-verified, items deleted.
-- **Execute the All-51-Settlements (`60`-Target) Rebuild & Continental-Scope Quality Pass** (`2026-11-22`, `settlements/ALL-BUILDS-REBUILD-PLAN.md`): port remaining bespoke layouts onto `WORLD.H` + `KCITY`, re-anchor stale cuts (`Erewhon` `841,1517`, `Pinnacle Rock` `1007,686`, `Longsong` `1228.88,1621.23`), apply frame turns (`Verge` `-10°`, `Ys` `-55°`, `Dalab` `+45°`, `Hook` `-9.2°`, `Dhelv` `+90°`, `Noah's Regret` `+90°`, `Ledge` `180°`), and place the locked systemic buildings (`10` Mercenary Bourses, `19` Order Chapterhouses + hidden Whisper-Cell radios + *Tzintzun*'s lab at `Voth`, Geomancer Dual HQs & `Verge` `856 m` oil cableway, Colonization Crier/`styleBooks` halls, Prohibition/Thieves' smuggling cellars, and `Rulings #1–101` workshop I/O chains).
-- **Wire multi-kit fragments & sidecars into settlement & regional builds** (2026-11-22, `core/region/MULTI-KIT-SCOPE.md` Phases 1–4, Rulings #99–101; held for the all-builds rebuild by owner's choice): include `core/kits/10-core-kits.js`, `core/city/42-city-multikit.js`, `core/city/53-city-host-multikit.js` (with `tools/kit_pack.py --sidecars` for cosmopolitan multi-kit pages) and `core/region/47s-region-styles.js` in settlement `CITY_JS` / `CITY_DATA_JS` / `REGION_JS` lists when rebuilding all settlements.
+  *Godot reads it:* the library sets reach Godot in the kit and biome packs (`tools/kit_pack.py`, `godot/tools/export_biome_testbed.py`).
 - **Add `Sphere 27` (`Crook` / `Shroudhills`) biological lineages to `peoples.json`** (`2026-11-22`, `core/region/CROOK-RIA-SCOPE.md` §3.1; held here because `core/charactermodels/data/peoples.json` reaches `settlements/longsong`'s 5 pages): add `"cflit_qbon"` (*!Flīt-!Bōn* pelagic `25-min` free-dive lineage), `"yonni"` (*Sfīra-Kandētæ* reverse-dimorphic `90%`-twin Spear-Queens), and `"hush_kin"` (*Silent Vales* *Handspeak* sanctuary tribes) to `core/charactermodels/data/peoples.json`, run `node core/charactermodels/test-rig.js` and `python3 godot/tools/sync_core.py`, and rebuild `settlements/longsong` inside the all-builds pass.
-- **The Orders' catalog pieces and kits/qiblai's interiors options** (2026-11-23, settlements/flashing-eye's interiors):
-  `kits/catalog/krator-master-furniture-xanadu.js` takes the Flashing Eye's seven pieces (the heliograph, the fire basket, the Ember's
-  hearth, the Book's lectern, the mirror bench, the crimson banner, the veil rack) beside the Beacon's eleven (its B8, 94ffe4aae,
-  taken here verbatim so the two merge clean); `kits/qiblai/src/89q5s-qb-shells.js` `qnIxType` takes `prog.doors`, `prog.bulbs`
-  and `prog.stair` (unused by every page but the Flashing Eye's, which behave as before). The catalog file reaches 57 build
-  commands (`python3 tools/reach.py kits/catalog/krator-master-furniture-xanadu.js`), the shells six (Azure Dream, Lightwall,
-  Qiblai's city, Viridian, kits/qiblai, the Flashing Eye); only kits/catalog and settlements/flashing-eye were rebuilt and
-  GPU-verified with the change. The rest ride with the rebuild.
-- **core/terrain's ground shader under an environment map** (2026-11-17, found on the Glaziers' sheet): `43-core-ground.js` names
-  `kgTri`'s and the hex sampler's locals `v1 v2 v3` and `r1 r2 r3`, which three r128's `cube_uv_reflection_fragment` `#define`s as
-  numbers whenever the scene or the material has an environment map (a skylight): the fragment fails ("'0.276' : syntax error").
-  Rename them (`kgV1`..., `kgR1`...) and drop the `#undef` guard in `core/terrain/host/39i-core-cavern-rock.js`; 199 builds read it.
-- **The catalog's hem rule and decal pictures** (2026-11-17, branch `claude/dreamy-turing-3902d7`, which also carries the unmerged
-  `claude/citadel-furnishing-cb5e01`; the owner: "make sure wall hangings dont wind up near ground, this has been a recurring issue",
-  and "fold into the all-build rebuild"). `core/catalog/krator-furniture-core.js`: `furnAnchorY` hangs a top-hung cloth with its hem
-  `FURN_HEM` (1.1 m) up when the ceiling allows (wall art's lower edge too), a piece may say `hung: 'top' | 'eye' | false`, and
-  `mkDecal` shows a delivered picture (`FURN_DECAL_IMG` / `KF_DECALS`, a key that is a texture id) over its painted stand-in; eight
-  culture cloths take `hung: 'top'`, `br_h_hung_hide`'s hide is 1.6-2.0 m, and the kit's painted hanging (a hide in a frame of two poles)
-  hangs instead of standing on the floor (the owner, 2026-11-17: "Raise it too"; every culture's `*_court_painted_hanging` moves).
-  Hangings a kit places by hand take the same rule through the engine's new `FURNISH_WALL(key, x, floorY, z, ry, ceilY, o)`
-  (`core/engine/91f-furnish.js`; a stub in `settlements/isle-demo/bundles.py`): the Islanders palace, gallery and shrine banners and
-  painted hangings, `isFurnRoom`'s art and extras (the residence's banners), the Scyvoi chief's tapestries, the Lizardmen Interpreters'
-  scroll. Those three kits' pages move: `python3 core/engine/fingerprint.py` will say so for them, on purpose. Not built yet. `python3 tools/reach.py core/catalog/krator-furniture-core.js`
-  reaches 66 build commands: none is rebuilt on the branch, so every catalog-taking page moves in the rebuild. Then
-  `python3 core/furnish/fingerprint.py` and `python3 core/engine/fingerprint.py` (hung cloths in furnished rooms move on purpose: read
-  which, do not re-baseline blind), `kits/catalog` and `kits/interiors` `verify.py --assert` on a lane with `KRATOR_GL=gpu`, the
-  hash baseline. Checked headless already: `node core/catalog/test-hangings.js` (every wall hanging of the catalog, 458 variants, hem
-  at least 1 m in a room tall enough), `node core/tags/test-tags.js`, `node core/furnish/test-furnish.js`, the citadel census.
-  The pictures: `kits/catalog/materials.json` "decals" lists the ten owed in `core/materials/PROMPTS-archived.md` section 57 (delivered); once one
-  is delivered, `python3 tools/textures/pack.py kits/catalog` packs it and Erewhon (`furniture_bundle.bundle(..., decals=True)`) and
-  the catalog's sheet show it (about 150 KB each inline).
+  *Godot reads it:* `godot/data/characters/peoples.json` (the twin; the garment pipeline reads it).
 - **Agreed 2026-11-24, source and tests first (`GODOT-LOOK-HANDOFF.md` says what this rebuild must do for it; `GODOT-LOOK-PLAN.md` section 13's table where each addition stands): the pages that take `core/engine`, `core/export`, `core/catalog` and `core/biome` are behind their sources and want this rebuild.** Built: a material's `side`, mirrored triangles, `closed`; in `core/engine` the chamfered box, out of true, a height field and the smoke and sill marks; in `core/catalog` the chamfered box and a grain axis; in `core/biome` wind stiffness and phase; each off until its `setForm()`. Still to write: baked occlusion and edge, the opening's mark, the Godot packs, an exporter that turns the forms on, and Godot's readers. The first note: eleven small export additions for the Godot look: a chamfered box on the box's own 24 vertices, three per-vertex fields (height above the plot, occlusion, edge), an opening's mark on its wall, out-of-true jitter, a furniture grain axis, wind stiffness and phase on plants, and Godot packs that keep colour and roughness; and three in the scene export that the back-face culling of 2026-11-23 turned up: a material's `side` (front, back or double), a mirrored mesh's triangles turned over when its matrix is baked, and `closed: true` on a closed solid; and one the air and the decals of 2026-11-24 need: where smoke rises and where a wall stains (a chimney's outlet, an opening's sill) as registry records. They touch `core/engine`, `core/catalog`, `core/biome`, `core/export` and `tools/textures/pack.py`, so they are cheap only inside this rebuild. The plan's steps 1 to 3 are built (its section 14.3), and 4, 6, 7 and 9, which are Godot-only (14.4); of step 5, the colour cards (P1) and the trunk's flare (P3) change the library and `core/biome` and so ride along too.
+  *Godot reads it:* core/export's records and the look's readers (`godot/krator/world_import.gd`; `GODOT-LOOK-HANDOFF.md`).
 - **Graphics & Terrain Stage 8 (the stack's own list; `STAGE-8/PLAN.md` supersedes it: its corrections A C4-C12, and the owner's D1 puts B1-B5/K1-K5 in their own sessions before Stage 8) (`GRAPHICS-TERRAIN-PROPOSAL.md` §11 & §12c–12d; `INTEGRATION-AND-REMAINING-SURVEY.md`, `BIOME-REBUILD-SURVEY.md`, `KIT-REBUILD-SURVEY.md`, `STAGE-5-REPORT.md`, `docs/archive/STAGE-6-7-REPORT.md`, from `claude/vertical-stack`)** — run in this exact order once the other collected sessions merge:
   1. **Turn `relief.micro: 2` and `relief.alpine: 2` on across every open-world region:** Set `"relief": {"micro": 2, "alpine": 2}` in every `openworld/*/data/region.json` (merging into existing `relief` dicts on `oidong-highrift` & `pinnacle`), re-run the world-tile stream bake, re-bake each region's `plan/sites.json` and resources, export cordillera Godot cases with `--micro=2 --alpine=2 --alpine-step=16`, and bake `40 km` `S1` horizon + sky-visibility maps (`python3 core/world/bake_horizon.py <export_dir>`) for every Godot open-world export. Verify `wrelief_test.gd` v2 goldens (`peaks2`, `crags2`, `records_alpine2`, `land_alpine2`) and `python3 tools/check_godot_exports.py`.
   2. **Roll out the Stage 5 (`M1`) engine-split material packing (`STAGE-5-REPORT.md` §4):**
@@ -647,25 +480,19 @@ runtime and bison table, and the `tools/` listing staleness (every build rebuilt
      - **All-biome (`core/biome`, `godot/shaders/foliage.gdshader` — individualized 64-biome checklist in `BIOME-REBUILD-SURVEY.md`):** `B1` normal-gated leaf backlight (`M5`); `B2` baked crown self-occlusion in `_COLOR` + `0.35 m` trunk/rock base AO (`M4`/`M5`); `B3` uniform-keyed foliage/irid-bark shader deduplication (`50–90 -> 3–6` programs); `B4` default-on `BIO.INDEX_ITEMS`, `BIO.setA2C`, station `LOD.merge`/`cull`, and `BIO.libSwap` `willReadFrequently` alpha-fringe dilation; `B5` `KDRAWN.h` audits + `S6` chromatic crease/lift/aspect tinting; plus split `.tex` sidecars on `biomes/xanadu` (`12.07 MB` inline `xanadu-floor.html`) and `10+ MB` inline biomes before `8-bit` normal promotion per `BIOME-REBUILD-SURVEY.md`.
      - **All-kit (`core/materials`, `core/engine`, `core/catalog`, `kits/interiors`, `godot/shaders/library.gdshader` — individualized per-kit checklist in `KIT-REBUILD-SURVEY.md`):** `K1` uniform-keyed `KMAT` specular/breakup/world-UV dedup + sine-free breakup hash + `pack.json` `mipVariance` specular AA (`M2`); `K2` `core/engine` plot-base AO, hero `boxBevel()`, and universal `KROOMLIGHT` (`I1`–`I4`) wired into `91i-interiors.js` & `kits/interiors`; `K3` `8-bit`/`hemi-oct8` promotion on smooth catalog families (`lacquer`, `ceramic`, `gold`, `metal`, `nacre`, `obsidian`, `tile`) + batched `0.18 m` foot-contact AO in `KF.batch`; `K4` shared `20-core-roomlight-host.js` replacing pasted `nlvTex` copies; `K5` split Godot `library.gdshader` (strictly opaque — Early-Z & vertex-only shadows) from `library_cutout.gdshader`; plus **split sidecars first** on `ash-nomads` (`95%` cap), `desert-nomads` (`98%` cap), `voth-city` (`94%` cap), `screamers` (`87%` cap), `beast-riders`, and `krator-fauna.js` (`94%` cap) per `KIT-REBUILD-SURVEY.md` & `INTEGRATION-AND-REMAINING-SURVEY.md`.
   4. **Merge, rebuild all reached pages (including non-`build_dirs()` targets) & verify nightly gates (`INTEGRATION-AND-REMAINING-SURVEY.md` Part II):** Fix `landshade.py` insulation (`--osm-json`), resolve `origin/main` scale-model conflict by renumbering branch `edit_517*.py` -> `edit_519*.py` on top of `main`'s edit-8 rasters, sweep parked items below, build producer kits (`kits/interiors` before `kits/ancients-interiors`), run `python3 tools/build.py --all` **plus** the explicit non-`build_dirs()` targets (`biomes/swhighlands --station pillars --preview span`, `core/charactermodels`, the 7 `core/*` demos, `openworld/network-proposal/testbed`, `tools/scale-model/model/build.py`, `godot/tools/sync_core.py`, and `godot/tools/export_spike.py`); verify `core/engine/fingerprint.py`, `core/furnish/fingerprint.py`, `tools/route_harness.py`, and Godot `stage7_interiors_test.gd` on `arc`/`rtx`; update `PORT-BASELINE.json` (`--write --prune`) only for verified pages; finish with `python3 tools/test_all.py --nightly` green on Web and Godot 4.7.2.
-- **Eleven Xanadu furniture pieces for the Order of the Beacon** (2026-11-23, `claude/beacon-monastery-d509f5`; settlements/beacon B8):
-  `kits/catalog/krator-master-furniture-xanadu.js` gains the switchboard, cable drum, signal lectern, signal mirror, Register of
-  Lights, gold banner, relic lamp, engine set, lens bench, hour drum and reader's seat, and two palette colours. The catalog's page
-  and the Beacon are rebuilt and verified; every other page that bundles the catalog (`python3 tools/reach.py
-  kits/catalog/krator-master-furniture-xanadu.js`: 49 builds) is behind until the rebuild. The pieces are appended to the file;
-  a Xanadu room whose kind and piece type they match may now take one, so furnished pages' hashes will move.
-- **Stage 8: switch the per-page packs on** (2026-11-23, `settlements/xanadu/XS1-CLASSES.md` "Fixes after XS0"): after the re-pack, re-record each Xanadu page's lists (`python3 tools/textures/page_pack.py record <page> --queries ?interiors=1` on a GPU lane, into `settlements/xanadu/page-packs.json`), then make `--page-packs` the default in `settlements/xanadu/build.py` (its `'--page-packs' in sys.argv` test) and rebuild every page built on Xanadu's page; publish each page's renamed sidecars (`<page>.tex.<key>.js`) with it.
+  *Godot reads it:* step 1 and step 2's Godot exports, step 3's `foliage.gdshader` and `library.gdshader` parts; the web packing, the page sidecars and step 4's page rebuild are dropped.
 - **Stage 8: glaze the five pattern sheets** (the owner, 2026-11-23: "Glaze at Stage 8"; `settlements/xanadu/XS1-CLASSES.md` "Fixes after XS0"): `xMosC`, `xMosD`, `xBandC`, `xGiltC` and `xBandR` (in `kits/xanadu` and `settlements/xanadu`) stay classed flat until then. At Stage 8 lower their roughness below 0.35 (their materials or their packed roughness maps; packed means now 0.381, 0.354, 0.423, 0.558, 0.809), re-pack, rerun `python3 tools/textures/mclass.py --measure`, class them glazed in both `materials.json` (they then derive glazed and take 8-bit normals, +119 to +198 KB each), and drop their entries from `core/materials/classes/m1-classes.json` "pending" (`test-class.js` fails until both are done).
+  *Godot reads it:* the classes and packed maps reach Godot in the Xanadu kit packs (M1).
 - **The Xanadu kit's opt-in pieces into `src/`** (2026-11-16, `kits/xanadu/README.md` "Opt-in pieces"): `extra/88c-xa-caravanserai.js`,
   `extra/88d-xa-lakecraft.js`, `extra/88e-xa-stall.js` and `extra/88f-xa-harbour.js` (2026-11-17, Kirstabal's harbour), `extra/88l-xa-mine-works.js`
   (2026-11-23, the stamp mill and the sorting shed: `settlements/xanadu-works` takes it) into `kits/xanadu/src/`, `extra/69dz-ix-xanadu-extra.js`'s item into `kits/interiors/sets/xanadu.js`;
   the kit's sheet takes rows for them; `settlements/pher/kit.json` drops them from `"external"`. Every page of the kit (and `XAK`) changes.
+  *Godot reads it:* `tools/kit_pack.py`'s Xanadu-lineage sealer (`_seal_xanadu`, Xanadu and Qiblai packs in `godot/data/kits/`).
 - **The Xanadu kit's 2026-12-05 pieces into `src/`** (`kits/xanadu/README.md`, "More houses, the village's sacred pieces, the garden's
   pieces"): `extra/88m-xa-homes-shrines.js` and `extra/88n-xa-garden-pieces.js` into `kits/xanadu/src/` and `xanadu.py` FILES (out of
   `kits/xanadu/build.py` `OPTIN`); every page of the kit and `XAK` changes. Add their interior set items (`kits/interiors/sets/xanadu.js`)
   for the houses and the village temple then.
-- **Register the `coyote` culture** (the owner, 2026-11-16, `kits/coyote/PLAN.md` sections 7 and 12): `'coyote': 'Coyote Men'` in
-  `core/tags/52-core-tags-vocab.js` `CULTURE_NAMES` (and `test-tags.js`'s digest), with the catalog's `coyote` culture file in
-  `FURN_CULTURES` once the kit's C8 has written it. Until then `kits/coyote`'s `tags-vocabulary` assert fails (its `KNOWN_ISSUES.md`).
+  *Godot reads it:* `tools/kit_pack.py`'s Xanadu-lineage sealer (`_seal_xanadu`, Xanadu and Qiblai packs in `godot/data/kits/`).
 - **core/tags' `vessel` and `vehicle` classes** (2026-11-17, the owner: "make sure boats are properly tagged as ships, see ring sea
   vessels", "we should add a vehicle tag as well", "barges and boats need to take the vessels tag which will be fully implemented in
   next all build rebuild"; ride along by the owner's choice): `core/tags/52-core-tags-vocab.js` has them (ids
@@ -677,24 +504,29 @@ runtime and bison table, and the `tools/` listing staleness (every build rebuilt
   `core/engine`'s walkable deck/stair hooks (`36s-stair.js` / `37-wk-rec.js` for `cls === 'vessel'`), the Motor Vehicles kit and the
   Mechs register through core/tags as `vessel` and `vehicle` (the vehicles' own `class:'motor vehicle'` tag is a core/tags problem key:
   drop it for the class).
+  *Godot reads it:* `tools/vehicles_pack.py` (the ringsea, motor-vehicles and mechs collections) and the kit packs.
 - **The Qiblai kit's cell range and college range** (2026-11-23, `settlements/opal-ford/src/89q8-of-order-pieces.js`): `of_cell_range`
   and `of_college_range` (`_m`, `_s`) are written on the kit's contract for Ōpal-Phōrḍ's Iridescent house only; move them into
   `kits/qiblai/src/89q3-qb-sacred.js` (as `qb_cell_range`, `qb_college_range`, the keys renamed in opal-ford's `89zp` and its test)
   and rebuild every page that takes the kit (Qiblai's, Lightwall's, Ōpal-Phōrḍ's).
+  *Godot reads it:* `tools/kit_pack.py`'s Xanadu-lineage sealer (`_seal_xanadu`, Xanadu and Qiblai packs in `godot/data/kits/`).
 - **The Iridescent Order's five furniture pieces into the catalog** (2026-11-23, `settlements/opal-ford/iridescent/FURNITURE.md`, NEW):
   the prism stand, the moonglass screen, the colour-chart rack, the lens-grinding wheel and the Order's banner are Ōpal-Phōrḍ's own
   props (`targets/town/90s-of-interiors.js` `ofPropMesh`) until they are catalog pieces in `kits/catalog/krator-master-furniture-xanadu.js`
   (it reaches 61 builds); then the hall's programme can furnish with them and the page's props go.
+  *Godot reads it:* `catalog-props.glb` (`tools/vehicles_pack.py`).
 - **core/hamlet: a village whose link is on its own green** (2026-11-23, `openworld/xanadu-lake-shore`, HAMLETS-PLAN.md 3d):
   `KHAMLET.village` takes its frame from `spec.link - spec.site`; KSITES passes the site as the link, so a village laid at its site's
   own point (`near: [0, 0]`) gets a zero frame (`ux = uz = 0`), every lane collapses onto the green and its houses fail as "could not
   place: N houses", which reads like bad ground. The Lake Shore's two west villages pass `link` in their spec meanwhile. Fall back to
   `[1, 0]` when the link is nearer than the green in `core/hamlet/30-hamlet-village.js` (or in KSITES), or report it as its own error.
+  *Godot reads it:* core/hamlet's villages reach Godot through the open-world exports (`openworld/oidong-highrift/tools/godot_case.py` loads the built region page).
 - **core/hamlet's Xanadu row: its fishing works** (2026-11-16, `settlements/kirstabal`): `KS_RING.fishingRow` (`src/42-ks-ring.js`) passes
   `KHAMLET.CULTURES.xanadu` with `works.fishing` (`xa_boatshed`, `xa_fish_racks`), `focusJobs.fishing` 90, `reach.fishing` 260, `landing`
   (`xa_quay`) and the racks' pending box; move them into the row itself (`core/hamlet/20-hamlet-cultures.js` reaches ten builds) and
   `kits/xanadu/src/87k-xa-lake-trades.js` into `xanadu.py` FILES (if every Xanadu page should have the lake's trades), then let
   Kirstabal pass the row by name.
+  *Godot reads it:* core/hamlet's villages reach Godot through the open-world exports (`openworld/oidong-highrift/tools/godot_case.py` loads the built region page).
 - **core/hamlet's Xanadu row passed by name folds into the row** (2026-11-17, `settlements/xanadu/BUILD-OUT.md` wave 0.2):
   `core/hamlet/xanadu/23-hamlet-xanadu-row.js` (`KHAMLET.xanaduRow(opts)`: fishing as Kirstabal's `fishingRow` has it, the foci
   orchard, tea, saffron, estate, placer, pottery and quarry, the wayside shrine, the mine head, the reeling house, `shallows`, the
@@ -703,84 +535,13 @@ runtime and bison table, and the `tools/` listing staleness (every build rebuilt
   none, `node core/hamlet/test-hamlet-xanadu-row.js`); give `KHAMLET.census` the camp option from the row's `camp` and drop
   `openworld/oidong-highrift`'s `xanadu-camp` row (the work-camp item below). Its new keys are pending until
   `kits/xanadu/extra/88g-xa-works.js` is in the kit's `src/`.
-- **The lake's trades' interior set** (2026-11-16, `settlements/kirstabal` K5): `kits/xanadu/src/87k1-xa-lake-rooms.js` adds the set
-  `xanadu-lake` at run time; move it to `kits/interiors/sets/xanadu-lake.js` (the interiors sheet inlines every set, so it stales
-  `kits/interiors`'s sets page: rebuild and `verify.py --sets --assert` it) and let Kirstabal take it through kit.json "interiorSets".
-- **Any new file in `tools/` stales eight builds** (kits/catalog, crops, interiors, mechs, motor-vehicles, port; settlements/isle-demo,
-  longsong record `tools/` as a listing input, likely Python's importer reading it): a rebuild clears it; worth a fix in `build_sources`.
-- **Switch on checks 22-31 everywhere** (the survey of 2026-11-11, CORE-IMPROVEMENTS.md items 22-31; landed opt-in on
-  `claude/survey-checks` with no page moved). Items 22 (lane without `KRATOR_GL=gpu`), 24 (DOCS-ONLY) and 31 (STALE PASS) are on
-  already. The rest is `tools/checks_optin.json`; set each check's `"builds"` to `"*"` in this order, inside the rebuild:
-  1. Pull and rebuild everything through `tools/build.py --all` (`python3 tools/lfs_needs.py <build> --pull` per build in a fresh
-     worktree), so every `build-inputs.json` is current; then `python3 tools/check_stale.py --write-baseline` (it should be `{}`).
-  2. `names`: rename the 99 view names holding an apostrophe and the 40 holding a colon (`python3 tools/check_views.py --list`),
-     rebuild those builds, `check_views.py --write-baseline` (it shrinks), then `"*"`: `tools/build.py` fails any new one.
-     **Stage 8 (2026-12-03) set `"*"` before the renames:** `tools/build.py` (`name_findings`) now fails only a name missing from
-     `tools/check_views_baseline.json` and warns on the 139 baselined ones (30 builds, 114 build commands with the stations). The
-     renames are still owed; a verify.py or a doc naming a view by its old name moves with it (grep the name first).
-  3. `recorded`: add `buildlib.through_tools_build(__file__)` at the top of every `build.py` (the template is `tools/new_build/`),
-     then `"*"`: a plain run of a build that lacks it is refused by `tools/check_port.py` (dep_graph and check_vendor pass
-     `KRATOR_ALLOW_PLAIN_BUILD=1`).
-  4. `minset`: `"*"`, then `python3 tools/check_assembly.py`; extend each MINSET page's list from `buildlib.CORE_BIOME_MIN`
-     (`CORE_BIOME = buildlib.CORE_BIOME_MIN + [...]`) rather than baselining it; `--write-baseline` only for a page that cannot take
-     one, with the why in its KNOWN_ISSUES.md.
-  5. `samplers` and `drawn-ground`: `"*"`, then on the GPU lane (`KRATOR_GL=gpu`), per rebuilt page, `python3 tools/harness.py
-     ratchet --write <page>` records the pages over 16 samplers or with an eye under the drawn ground in `tools/verify_ratchet.json`;
-     fix them at each page's own turn. The sampler count replaces the Throne's `samplersOf` (the KSHADOW row above).
-  6. Node tests: move each test's own `ok` onto `tools/ktest.js` as it is next touched (`core/terrain/test-scarp.js` passes a
-     negative as a third argument to its own `ok`); then add a `test_all.py` step that runs `ktest.shadows` over every `test-*.js`,
-     ratcheted, so no new test declares an `ok`.
-  7. `check_source` now reads kits' top-level files: 19 keys were added to its baseline (catalog, fauna, mechs, motor-vehicles);
-     fix them with those kits' rebuild and rerun `--write-baseline` (it shrinks).
-  Write each baseline only from pages rebuilt and checked in that pass, never over a page you did not build.
-
-- **The owed fixes the survey found** (2026-11-11, CORE-IMPROVEMENTS.md item 32; each moves the pages that take the file):
-  - KHOOK clones re-run layers (`core/shader/06-core-khook.js:72,81`): about 40 sites do `c=m.clone(); c.onBeforeCompile=m.onBeforeCompile`,
-    which stores m's composed hook as the clone's page hook, so each layer runs twice ("Vertex shader is not compiled"). Tag the
-    composed hook with its state (`st.hook.__khst=st`); in the setter and in `state()`, when the value is another material's
-    composed hook take that state's page as the page and copy its layers by name (`K.copy`), never the composite as a page.
-  - `core/terrain/43-core-ground.js:199,223` inlines the eye as `-(viewMatrix[3].xyz*mat3(viewMatrix))` twice: put `K.EYE`
-    (`#ifndef KHOOK_EYE`) in front of the kground layer's fragment declarations (about line 333) and call `kEye()` in both.
-  - `BIO.alphaTex` (`core/biome/30-core-foliage.js:110`): `c.getContext('2d',{willReadFrequently:true})` (about 1 s a card now);
-    the same at line 473 where that canvas's context is first made.
-  - Library-card mipmap fringes (`core/biome/20-core-kit.js:242-245`, `BIO.libSwap`; the image lands raw in
-    `core/materials/record/25-matlib-host.js:27`): when a `flipY:false` card decodes, draw it to a `willReadFrequently` canvas and
-    fill the texels under alpha 48 with the mean opaque colour, as `alphaTex` does (`30-core-foliage.js:112-114`), once per cached sheet.
-  - KKARST duplicate sink ids across branch levels (`core/terrain/39c-core-karst.js:184`): `id:'sink:'+lv+':'+si+','+sj` (the node
-    ids already carry the level); the shaft and doline ids follow; add `s.level` to the radius hash at line 207.
-  - The ISK error loop (`settlements/isle-demo/bundles.py:101` and `:173`): `reportErr` logs `console.error('ISK: '+m)`, which
-    `core/engine/10-core.js:11`'s wrapper matches again (`/shader|WebGLProgram|GL_INVALID/`) until the stack overflows. Log with the
-    saved `console.error` or `console.warn` there, and give the wrapper a re-entry guard.
-  - The in-page audits on the drawn ground (item 28): the water audit (`core/water/ext/57-core-water-audit.js`), the cliff gate
-    (`core/biome/40-core-place.js`, `cliffOld`) and the attach audit's ground (`core/biome/20-core-kit.js:609`, `BIO.attachAudit`)
-    read `KDRAWN.h` when the page lists `core/drawn/10-core-drawn.js` and registers its ground; cameras stand on it.
-  - Already done before the survey closed (no row needed): `kits/fauna/src/90-sheet.js`'s `_texPending` is a getter (15ca3363);
-    hyperjungle's harvest-wood phrases parse (`node core/hamlet/test-hamlet.js` passes).
-- **core/host's walker and pick underground** (2026-11-15, BUGS-2026-11-15.md C5-C8; branch `claude/host-walker-underground-main`):
-  `core/host/90-host-camera.js` and `93-host-inspect.js` are edited; rebuilt so far only the underground test page
-  (`core/host/underground`), the Hearths' camera station and Dhelv. `tools/reach.py core/host/90-host-camera.js` gives the rest (545
-  pages on 2026-11-15); each grows by about 7 KB. What it changes, so a verify that moves can be read:
-  - **F** stands on the floor under the eye (`KHOST.feet.under`: a KWALK floor at or below the camera, or the ground where it is not
-    over the head), no longer the highest floor at x, z. On a surface page the same answer unless the camera was under a raised floor.
-  - **The stand** no longer lifts a walker to a ground more than the walker's height over its feet (a roof: the surface over a tunnel,
-    a cellar under the terrain); with no floor under it, the ground as before.
-  - **The swept step**: a key step over 0.3 m is walked in 0.1 m samples against the walk blocks (`walker.sweep`; 0 turns it off).
-    Normal walking at 60 fps (0.15 m a frame) is not swept; a sprint or a slow frame stops at a wall instead of being pushed through.
-    `core/walk/frame/95-walk-frame-host.js`'s own sweep (riding, on `claude/clever-rhodes-cb3fec`) is then redundant and can go.
-  - **The pin**: the ground's hit stays the pin where the scene draws something near it (every surface page with a terrain mesh: no
-    change); where nothing is drawn there (a constant fallback ground, Loj Twenny's -60) or the camera is under the ground, the first
-    mesh under the pointer, on the floor under it, or no pin. `o.pickScene: false` keeps the old pick. A double-click now raycasts the
-    scene once (meshes only; instanced crowds over 2000 skipped).
-  - **The inspector** skips hits on hidden parents and on points a cut's clipping planes cut away (`C.drawn`; 99-host-section's
-    `KHOST.section.clipped` for its planes), and hits on rock KCAVERN's rock cut has opened (`KCAVERN.cut.discards` on the hit's
-    own floor).
-  - Leaving a walk (F off) puts the orbit's target 6 m over the floor under the walker, not over `ground()`.
-  Checks: `node core/host/test-feet.js`, `python3 core/host/underground/check.py` (the C5-C8 checks with their negatives).
+  *Godot reads it:* core/hamlet's villages reach Godot through the open-world exports (`openworld/oidong-highrift/tools/godot_case.py` loads the built region page).
 - **core/world: fold 41t into 41** (2026-11-11, PLAN-VOTH V2): `core/world/41t-world-town-water.js` wraps WORLD's water calls
   (`lakeWater`, `riverWater`, `water`, `waterBodies`, `waterBodyAt`, `riverLines`) and `init` from outside, because 41 reaches eight
   builds. At the next all-builds rebuild, take a town's water into 41 itself: `buildTowns` reads `drawn`, `water`, `river`;
   `W.water` calls the wrapped `riverWater` (today it calls 41's local one, so 41t replaces `W.water` too); the joined river's cut
   happens in `buildChannels`. `node core/world/test-town-water.js` must pass unchanged.
+  *Godot reads it:* core/world reaches Godot through the open-world exports (`openworld/oidong-highrift/tools/godot_case.py` reads `dist/oidong-highrift.html`; the Xanadu-Oidong region's case).
 - **core/water: the flow's foam without blocks** (2026-11-16, the owner: "work on blocky ripple pattern; core update will be
   applied more broadly at next all-builds rebuild"). COMMITTED on `claude/exciting-curie-1c0022` (relief P3): `drawFlow`'s
   breakup is gradient noise (`wtrBreak`, twin `WATER.breakNoise`), and the ribbon shades by the slope over 24 m (`slopeV`,
@@ -788,6 +549,7 @@ runtime and bison table, and the `tools/` listing staleness (every build rebuilt
   regions, Longsong, the isle demo's two city pages); every other page that draws core/water (`tools/reach.py
   core/water/51-core-water-kinds.js`: 149 build commands) is stale until the next all-builds rebuild takes it. Port both to the
   Godot twin (`KWater.ribbon`'s slope, the breakup in its flow shader).
+  *Godot reads it:* only the port to Godot's `KWater` (its ribbon's slope, the flow shader's breakup) is left; the page side is dropped.
 - **core/hamlet: a work camp** (2026-11-11, the oidong-highrift region's Vein Camp; the owner: "mostly miners"). A camp's people
   are nearly all at work (no families), so `openworld/oidong-highrift/src/48-world-site.js` defines a row of its own,
   `KHAMLET.CULTURES['xanadu-camp']` (the `xanadu` row with workShare .9, household 4, a cookhouse, store and tally house for
@@ -799,146 +561,23 @@ runtime and bison table, and the `tools/` listing staleness (every build rebuilt
   `KHAMLET.village` (`spec.camp`: the row's overrides; `spec.share`: one record over several camps; a spec with neither goes to the
   old functions bit for bit), tested by `core/hamlet/test-hamlet-camp.js` (run by `test-hamlet.js`); `settlements/xanadu-works`
   takes it. At the next all-builds rebuild fold it into `30-hamlet-village.js`, pass `camp` through 48s, drop `xanadu-camp`.
-
+  *Godot reads it:* core/hamlet's villages reach Godot through the open-world exports (`openworld/oidong-highrift/tools/godot_case.py` loads the built region page).
 - **core/world: a kit on several biome overlays** (2026-11-11, the Iziz cluster's open-world region): `core/world/41-world-fields.js`
   matches a `WORLD_KITS` entry's `overlay` to one biome name (`k.overlay===name`). Let it take a list (`Array.isArray(k.overlay)?
   k.overlay.indexOf(name)>=0:...`), then drop the shim in `openworld/iziz-cluster/src/47-world-kits.js` (`WORLD_KITS.findIndex`, which
   tries each name of a list). It moves every page that reads core/world (the isle demo's two city pages, Longsong, Pinnacle Rock and the
   open-world regions) without changing what they draw.
-
-- **The foliage guards' gaps closed** (2026-11-15, `core/biome/20-core-kit.js`, `tools/textures/check_cells.py`; the owner asked why
-  ehighlands' cut-up beech, unattached fir needles and black fumarole passed the guards). Committed on `claude/objective-gagarin-623fb5`;
-  only ehighlands' six pages are rebuilt on it. Every biome page takes them at its rebuild, and some will start failing their verify:
-  - *The card guard refuses ONE plant cut into cells* (`plants 1` with `BIO.geo.cells` or `"sheet": "geometry"`). Measured on rift
-    jungle and nhighlands montane: none. `check_cells.py` reports the same as `ONE CUT`: none outside ehighlands (fixed).
-  - *"Library cards described by the page's pack" fails a page whose pack has no `plants`* (`BIO.cardMute`): the card guard has been
-    judging none of those slots. Fifteen biome packs predate `plants` and will fail until `python3 tools/textures/pack.py <build>`
-    reruns (it needs the library sets: `git lfs pull --include="core/materials/library/..."`): catch, crater-drylands, eastabyss,
-    ebadlands, guilin, korona, necanyons, nsemiarid, nwouterwall, rift, sedesert (and its stations bowl, mantis, steppe), swbay,
-    swhighlands. nsemiarid and the Throne write their pages' packs with their own code, as ehighlands did: check they copy `cell`,
-    `base`, `stems`, `rise`, `plants`, `anchor`, `sheet` (or call `tools/textures/matlib_pack.py`). Once the packs say what each card
-    is, the card guard may refuse some of their slots for the first time.
-  - *The attach audit measures rods point to segment* (it sampled every 2 m): rift jungle 4 of 14,576 floating before and after;
-    nhighlands montane unchanged for centred cards. *Stem-held crowns must sit within 0.15 m of a structure*: nhighlands montane's
-    `lance` (card.prismgum, hanging, stems) has 151 of 207 stems more than 0.15 m off a twig, 35 more than 0.5 m (some with no
-    structure near at all), which takes that page from 0.32% to 1.45% floating, over the 1% limit: hang each lance clump from its
-    twig end as the ehighlands fir does (the clump's origin on the rod's axis).
-  - *`BIO.insideOut` fails a mesh wound toward the ground*: none on rift jungle or nhighlands montane; the ehighlands vent cones were it.
-  - *`check_cells.py` reads every geometry an expression names*: `BIO.geo.cells(BIO.geo.clump())` is a crown cut into cells, which it
-    read as `cells` alone, so it never asked such a crown for its stems (the fir's needles). Fourteen crowns of sprigs centred on their
-    twigs, written into `tools/check_cells_baseline.json` as known: ehighlands `laurel`, `epi`; nhighlands `birch`, `larch`, `maple`,
-    `needle`, `pinnate`, `small`; rift `broadcloud`, `croton`, `leaflet`, `lobeleaf`, `needle`, `spray`. Each wants its sprigs' stems
-    measured (by hand in `card-bases.json` where the automatic pick is wrong, as card.spruce's was) and `check_cells.py --fix`.
-  - *Two more gaps, proposed, not written* (2026-11-15, the geyser/Godthrone looks session, `claude/geyser-godthrone-looks-793e2e`, which
-    fixed both in its kits with station checks): (1) **albedo under soot**: the geyser Stills' sails (`biomes/hearths` 57, `ssail*`) were
-    tinted sRGB 0x161618 (0.8% linear albedo) on an unmapped Lambert and drew as solid black cut-outs; fail a lit baked item with no map
-    and no emissive whose instance colour x vertex colour is under ~0.02-0.03 linear luminance (negative: 0x161618). (2) **a packed
-    texture nothing samples**: Godthrone station 9 packs `rockColumns` (station.json "tex") but the vault's lamp ShaderMaterial had only
-    a flat uniform; fail a family the page's pack adds that no live material's map or uniform takes. Both belong beside
-    `BIO.insideOut` in `BIO.guardChecks`, each with its negative.
+  *Godot reads it:* core/world reaches Godot through the open-world exports (`openworld/oidong-highrift/tools/godot_case.py` reads `dist/oidong-highrift.html`; the Xanadu-Oidong region's case).
 - **core/world: a `xanadu` style** (2026-11-11, the owner: "Xanadu should be lush where moisture allows"). `41-world-fields.js`
   `BIOME_STYLE` has no entry for the 'xanadu' overlay, so it takes `desert`: the red sandstone palette and desert shaping (terraces .75
   at 55 m steps). Add a `xanadu` style and palette (green by wetness, as `openworld/xanadu-oidong-highrift/src/43-world-xoh.js`'s
   `WORLD.ground` wrapper does now; shaping nearer `highland`), then drop that wrapper. The shaping changes `WORLD.H`, so the region's
   `plan/sites.json` re-bakes. Same reach as the item above.
-- **Fewer shader programs: key a hook's program on what its text holds, and pass its numbers as uniforms** (2026-11-11, the
-  Xanadu load-time pass; measured on Erewhon, RTX 5060: 97 programs, about 58 ms each to compile under ANGLE/D3D11, the
-  largest single load cost). Three places compile one program per value of a number written into the shader's text:
-  - `core/biome/30-core-foliage.js` `leafMat` keys its program on the species (`'biofol|'+BIO.kitKey(key)`), though
-    `foliageHook`'s text varies only with `aN`, `irid`, `axis`, `swayW` and `swayA`. Erewhon's vendored copy keys on those
-    options already (`settlements/xanadu/src/86-bio-30-core-foliage.js`, its KNOWN_ISSUES): 97 to 91 programs there, the
-    same text.
-  - `core/materials/record/25-matlib-host.js` `KMAT.libKey`: one program per specular and breakup value (`|lib0.3|bu0.45_0.1_5`);
-    about 30 of Erewhon's 49 Standard programs differ only in these.
-  - `core/materials/opt/69a-world-uv.js`: one program per world-UV scale (`vUv=uv*_sw*0.5000`), about 15 more.
-  Writing the numbers as uniforms (set per material in `onBeforeCompile`) and keying on the text alone would compile each kind
-  once. The first is behaviour-identical; the uniforms change no value either, but every page that reads these files changes
-  bytes (`tools/reach.py`: 558 and 151 pages), so it rides with the next all-builds rebuild.
-
-- **core/tags: the culture `qiblai`** (2026-11-11, `kits/qiblai`): the Qiblai kit tags its buildings `culture:'qiblai'` (the owner's
-  brief), which `core/tags/52-core-tags-vocab.js` does not list yet, so the kit's page counts it as an unknown value in `T.audit()`
-  (counted, never thrown). Add `'qiblai': 'Qiblai'` to `CULTURE_NAMES` and `'qiblai'` to `NO_CATALOG` (it has no catalog culture file:
-  its interiors take the Xanadu pieces), as Pylon and Talia were added on 2026-11-03. It moves every page that takes core/tags.
-- **`BIO.attachAudit` measures a thin instanced item at points, not to its segment** (2026-11-11, found on the Labyrinth's station 1):
-  `core/biome/20-core-kit.js:646-650` samples an instanced structure (a rod, a beam) at points CELL/4 (2 m) apart along its axis, less its
-  radius, not point-to-segment as `core/biome/README.md` ("What held means") says. A card beside the middle of a long thin rod reads as
-  floating. The case: the NW lowlands grass trees' flower-spike blooms (`biomes/nwlowlands/src/55-biome-nwlowlands-trees.js`,
-  `B.grasstree`), 0.1 m off a 2.5-4.5 m rod, read 0.85-0.89 m off against a 0.57 m tolerance. It put `biomes/labyrinth` at 1.30%
-  (90 of 930 blooms) while that read the NW lowlands in place (no longer: its own flora, 2026-11-12, draws no grass trees). The fix: for each near sample, the distance to
-  the segment A-B less r (query KSPACE round the segment's box), and a case in `core/biome/test-attach.js` (a card beside a rod's
-  middle holds; lifted off it, floats). It moves every biome page (the owner's call). Do not split the rods in a kit to pass the audit.
-- **core/tags: the culture `kimr`** (2026-11-11, `kits/kimr`): add `'kimr'` to `CULTURES` and `'kimr': 'Kimr'` to `CULTURE_NAMES` in
-  `core/tags/52-core-tags-vocab.js` (every page carries the vocabulary). Until then `kits/kimr/src/89-rows.js` adds it to its own page at
-  load; drop those two lines when the vocabulary has it.
-
+  *Godot reads it:* core/world reaches Godot through the open-world exports (`openworld/oidong-highrift/tools/godot_case.py` reads `dist/oidong-highrift.html`; the Xanadu-Oidong region's case).
 - **Opal Valley's strata recipes into `KSTRATA`'s own table** (2026-11-11, `biomes/opalvalley`): `opal-rhyolite` and `opal-firetuff` are
   data in `biomes/opalvalley/src/40-biome-opal-sites.js` (`OPAL_STRATA`), handed to `KSTRATA.add` by its ground; written into
   `core/terrain/35-core-strata.js`'s `RECIPES` they change every page that loads it, so they ride along. Then drop the kit's `KSTRATA.add`.
-- **The culture id `glazier` into the core vocabulary** (2026-11-16, the Glaziers' set in `kits/tungang`): it is added opt-in by
-  `core/tags/glazier/52g-tags-glazier.js`, which only the Tungang kit loads. Move `'glazier': 'Glaziers'` into `CULTURE_NAMES` in
-  `core/tags/52-core-tags-vocab.js` (and `NO_CATALOG` until a Glazier catalog culture file exists), delete `core/tags/glazier/`,
-  and drop it from `kits/tungang/build.py`. It moves every page that takes core/tags.
-
-- **Owed from the merge of `ccr-a96f22b6-0hy616` into main (2026-11-18)**, each checked against this line before the merge (a
-  worktree at a4ac64ebc builds the same findings), so none is the merge's own; the ratcheted lints' new keys baselined with this entry:
-  - `check_assembly`: `settlements/thalaba` (both pages) and `settlements/pher` miss `buildlib.CORE_BIOME_MIN`'s `31b-core-leafset.js`
-    and `34-core-impostor.js` (both opted into `minset`) and clash on `window._registered` with core/host; `settlements/qiblai` clashes
-    on `window._materials` (two material libraries); `kits/ancients --target theodiga-today` clashes on `_projectFire` and `onerror`.
-    `settlements/lightwall`'s committed page (its build fails: below) clashes on `KMAT`, `KratorFurniture`, `ROOM`, `_registered`,
-    `_texPending`, `furnishRoom` and `onerror`.
-  - `check_stale`: `settlements/azure-dream` ("external fragment 20-core-walk.js clashes with a fragment already in the order"),
-    `settlements/lightwall` (BUILD RULES FAILED: `kits/qiblai/src/89q5s-qb-shells.js` is generative with no builder and no reseed(N);
-    list it in DETERMINISTIC or give it a builder), `settlements/longsong` (KCHAR pieces: build where core/charactermodels is built).
-  - `check_vendor`: `kits/tungang` drift in `37-wk-rec.js`. `check_views`: `kits/ancients` "The Pilgrims' Stair" (no apostrophe).
-  - `check_source`: 41 keys (`|| number` defaults in kits/fauna, kits/mechs, kits/catalog's hykkousoi and scyvoi files, core/audio,
-    core/coast, core/region; RAWTEX in swhighlands', abyssal-savannah's, greatchasm's and scablands' station stages, core/atmos fx).
-  - Not ratcheted, failing on this line before the merge: the dependency graph (`--list-sources` fails for azure-dream, kirstabal,
-    lightwall, pher, qiblai, thalaba), `tools/tests/test_bridges.py`, `openworld/outposts/tests/test-outposts.js` (eight places moved
-    since the cut: Flooded Tower, Mav's Refuge, Mungo, Pinnacle Rock, Reed, Shade, Verge, Jimjam).
-- **`kits/fauna/krator-fauna-xeno.js` line 26: `o.stock || 1`** (2026-11-16, the merge of `claude/siphon-pits-biome`; `check_source` ORNUM,
-  baselined at the merge): write `o.stock == null ? 1 : o.stock`. The file reaches 30 build commands and 109 pages (`python3 tools/reach.py
-  kits/fauna/krator-fauna-xeno.js`), so it rides along; then drop its key from `tools/check_source_baseline.json`.
-- **Rebuild `settlements/longsong`** (2026-11-16): its page is behind `kits/crops` since the merge of the Siphon Pits and the painted
-  highlands, and it can only be rebuilt where `core/charactermodels/dist/pieces/` is built (KCHAR PIECES MISSING in a cloud checkout).
-- **core/atmos: a mist colour of its own** (2026-11-11, biomes/siphon-pits; the owner: it rides the next all-biomes rebuild). The height fog's
-  mist takes the fog colour (`core/atmos/sky/89-atmos-j-fog.js`: `cM = fc`, in the shader text and its CPU twin). Add a uniform `atmFogMistC`,
-  compiled only on a page that asks for it (as the belt is) and set from a `mist.colour` in `heightFog` (`core/atmos/host/89-atmos-j-heightfog.js`), so the Siphon Pits' deck reads amber from below without
-  the page tinting the fog colour each frame. Then drop siphon-pits' per-frame tint (`src/89b-host-steam.js`, `deckView`) and give its lid
-  the mist colour, which also cures the pale-cream lid seen from the rim (its `KNOWN_ISSUES.md`). The chunk's text is in every biome
-  page, so it moves every biome page.
-
-- **kits/fauna: the Köppen vocabulary lacks Cwb and Dsc** (2026-11-11, biomes/siphon-pits): `FAUNA_VOCAB.koppen` in `kits/fauna/fauna-core.js`.
-  Region 98's hexapods (`krator-fauna-xeno.js`) carry their nearest classes (Cfb, Dfb) meanwhile. Add the two, then give the Ghaunt-Ox Cwb and
-  the Flenser-Hound Dsc. It moves every page that bundles kits/fauna.
-- **core/water: the ice record has no `levelAt`** (2026-11-16, biomes/siphon-pits station 14): `WATER.fields` (`ext/60`, `levelAt`) reads
-  `S.levelAt(0)` from every surface but a flow or a still, and `WATER.ice` (`ext/54`) makes none, so a page with ice and water fields throws
-  unless it adds one (siphon-pits' `stations/polynya/89wp-host-polynya.js` does). Give ext/54's ice `S.levelAt=()=>S.level` (or let ext/60 read `S.level`), then
-  drop the page's line. It moves every page that lists ext/54 or ext/60.
-
-- **`KSHADOW.units` counts what the GPU links** (2026-11-09, found by the Throne's fix): `core/shadow/host/12-core-shadow-host.js` counts
-  declared samplers (some are never read and the GPU drops them), misses `scene.environment` on standard materials, and judges against the
-  renderer's own limit (32 in SwiftShader, so shadows turn on where the GPU cannot link them). The Throne's `samplersOf`
-  (`biomes/throne/src/89zz-host-core.js`) does all three right since 2026-11-09: move that into core, cap at min(16, GL), and drop the copies.
-  It moves every KSHADOW page.
-
-Fixes to shared code that reach every build (or most of them), parked until a change that rebuilds them all anyway comes
-along: do them in that change, rebuild once, rewrite the baseline once. Take an item out when it is done.
-
-- ~~**Backport the succulent columns' quality pass**~~ **DONE 2026-11-09** (nsemiarid: `columnGeo` in `50-biome-nsemiarid-species.js`,
-  the sail candelabra's arms seated in `60-biome-nsemiarid-floor.js`, 48 to 80 triangles a column, `column` 774,096 to 1,290,160
-  triangles over 16,127 instances, `verify.py --assert` OK, page rebuilt and committed 2026-11-10; its page and the pages that read it,
-  scablands' coulee and dambasins' graveyard, east and port, rebuilt: `biomes/nsemiarid/KNOWN_ISSUES.md`. The Throne has no succulent
-  column: its `column` is the vent coral, a 12-sided ribbed lathe planted in the ground and closed at the top, and its brimstone
-  candelabra's arms are one tube with the cup on the tip, so nothing to port. Shade reads sedesert in place since 2026-11-03, so its
-  page had the pass before this work: 80 and 36 triangles a column, 3,508,729 scene triangles, before and after; rebuilt 2026-11-10, OK.) The entry as it was (the owner, 2026-10-26; done in `biomes/sedesert` on `claude/bowl-station-e15b2d`):
-  `columnGeo`'s profiles start at a narrow, rounded foot with a closed cap and per-row normals (`50-biome-sedesert-species.js`:
-  `G.column` 80 triangles, `G.columnLo` 36), `columnTree` seats every column on its arm (spots three to a segment along each arm,
-  the column within the arm's radius, its foot sunk a third of a radius: they stood up to 1.6 radii plus 1.5 m off, feet in the
-  air) and the arms are 7- and 9-sided tubes (`55-biome-sedesert-trees.js`). The same column geometry is in `biomes/ebadlands`,
-  `biomes/nsemiarid` and `biomes/throne` (their `50-*-species.js`, and their trees fragment where it has a column tree) and
-  vendored in `settlements/shade` (`src/50-biome-sedesert-species.js`: re-vendor). Port them in the final rebuild; it moves those
-  pages' hashes and their per-type triangle counts (the hero column doubles). **2026-11-02:** ebadlands' moonflower column is ported (its turn); nsemiarid, the Throne and Shade are left.
-
+  *Godot reads it:* `core/terrain/kstrata.gd` and `golden-strata.json` (twins in `godot/tests/terrain/`), so the recipes go into both.
 - **Doors and glass: what is left** (the pass of 2026-11-03/04 put every building kit on `core/door`: KDOOR records with stable ids,
   the door kinds and leaf styles, KGLASS panes over the room card, E and the tip; each kit's KNOWN_ISSUES.md has its counts).
   - ~~Verge and the isle demo take the Vernacular's openings (69e5) but host no doors: their leaves are drawn shut and never
@@ -979,6 +618,75 @@ along: do them in that change, rebuild once, rewrite the baseline once. Take an 
   - ~~Godot: the exports meet new materials (`kglass:*`, `kglass:room-lit`, the leaf meshes) and KDOOR's `export()` (kinds,
     pairs, styles); the importer should take the records and build the leaves (`godot/README.md`).~~ Done (2026-11-09):
     `godot/krator/kdoor.gd`; `godot/tests/door/door_test.gd` passes on 4.7.2. The isle demo's export does not carry its doors yet.
+  *Godot reads it:* the open world's hamlets' door leaves (`godot/krator/kdoor.gd`, through the world exports), the isle demo's export (no doors yet) and the Beast Riders' port; Locus, Mav's Refuge and the painted windows are page-only.
+- **kits/warden-cliff's culture to `warden`** (2026-12-14; the vocabulary has had `warden` since 6b295ffa8): set `KIT.culture`
+  and the tags in `kits/warden-cliff/src` (`26k-kit.js`, `46-wd-common.js`, `49-wd-alcove.js`) and the kit's `culture` in
+  `tools/kit_pack.py`'s KITS from `kimr` to `warden`, then re-seal its pack and the manifest.
+  *Godot reads it:* the `warden-cliff` pack's tags and `godot/data/kits/kits-manifest.json`.
+- **`biomes/loom-chasms` monocline: 3 of 229 cards float** (1.31 % against the test's 1 %; `node
+  biomes/loom-chasms/tests/test-loom-chasms.js`, "5ac guards pass"), red in Stage 8's test_all. Seat them, rebuild, verify.
+  **Asked the owner 2026-12-14:** keep the biome and core/region node tests that test_all runs red or slow (this one and the timed tests below) and fix them, or retire them with the pages? (a biome kit's node test, red in test_all.)
+- **Timed node tests red under load** (Stage 8's test_all ran beside two GPU ratchets): `core/region/tests/test-east-rift.js`
+  (715 s against 4 min), `test-xan-economy.js` (628 s against 4 min) and `test-catch.js` (past the 4000 s step limit). Rerun on
+  a quiet machine before calling them slow.
+  **Asked the owner 2026-12-14:** keep these node tests in test_all and rerun them on a quiet machine, or retire them with the pages? (core/region's node tests (east-rift, xan-economy, catch), whose data the catch-bowl and east-rift Godot exports read.)
+- **Execute the All-51-Settlements (`60`-Target) Rebuild & Continental-Scope Quality Pass** (`2026-11-22`, `settlements/ALL-BUILDS-REBUILD-PLAN.md`): port remaining bespoke layouts onto `WORLD.H` + `KCITY`, re-anchor stale cuts (`Erewhon` `841,1517`, `Pinnacle Rock` `1007,686`, `Longsong` `1228.88,1621.23`), apply frame turns (`Verge` `-10°`, `Ys` `-55°`, `Dalab` `+45°`, `Hook` `-9.2°`, `Dhelv` `+90°`, `Noah's Regret` `+90°`, `Ledge` `180°`), and place the locked systemic buildings (`10` Mercenary Bourses, `19` Order Chapterhouses + hidden Whisper-Cell radios + *Tzintzun*'s lab at `Voth`, Geomancer Dual HQs & `Verge` `856 m` oil cableway, Colonization Crier/`styleBooks` halls, Prohibition/Thieves' smuggling cellars, and `Rulings #1–101` workshop I/O chains).
+  **Asked the owner 2026-12-14:** the page rebuild is dropped; do the locked systemic buildings it would have placed (the Bourses, the Chapterhouses, the Geomancer HQs, the smuggling cellars, the Rulings' workshop chains) move to the open-world settlement ports, or go with it? (the planned HTML rebuild of all settlements.)
+
+### Dropped with the HTML retirement (2026-12-14)
+
+Held only for the page rebuild, page checks or page shaders, or done already; one line each so the history stays findable
+(the full entries are in git, before this commit).
+
+- BF-11 the Black Ninth's sim template (2026-12-14): done 2026-12-14 (b56a1c4a2; `test-outlaws.js` counts 17).
+- Multi-wing `core/roof` (`KROOF`) & Godot Phases 1–6 shipped (2026-12-13): shipped 2026-12-13 with its Godot packs; only the HTML rebuild was left.
+- The Archmen culture in the tags vocabulary (2026-12-13): done 2026-12-14 (6b295ffa8; `53z-am-vocab.js` gone).
+- A neutral interiors flag for the kit sheets (2026-12-10): kit-sheet pages only.
+- The Vernacular's merchant tower and shrines' rooms into `kits/interiors/sets/iziz.js` (2026-12-10): interiors sets reach Godot packs only for Zeijani (`tools/kit_pack.py` `interiors`); page-only.
+- A baked box townsfolk left in Nulab: a settlement page's builder.
+- The haze sky's black band under the horizon: page sky shaders.
+- The vassal palaces' interior sets: page staleness; the four bath pieces are in the catalog and reach Godot with the refresh build's `catalog-props` export (`tools/vehicles_pack.py`).
+- core/simulation: carts respect a warehouse's cap (2026-12-08): the JS sim's runtime; Godot's town sim (`godot/krator/sim/town/`) keeps its own bounded stores.
+- A `warden` culture in core/tags (2026-12-05): the vocabulary part done 2026-12-14 (6b295ffa8); the kit's own culture is an item above.
+- An `oidong` culture in core/tags (2026-12-07): done 2026-12-14 (6b295ffa8; 61 cultures, digest 673c5067, 94h's mapping gone).
+- The survey checks' ratchet: 111 pages (2026-12-03): page checks.
+- `check_cells.py --strict` cannot replace its ratchet yet (2026-12-02): page texture lint.
+- MINSET on every page: 55 builds miss `core/biome/31b-core-leafset.js` or `34-core-impostor.js`: page assembly lint.
+- `kits/crops`: rebuild the 32 builds the frankincense record reaches that were left (2026-11-30): page rebuilds.
+- Refresh downstream `.html` pages & `PORT-BASELINE.json` for upstream kit/core/world fixes from `catch-bowl-gpu` & `pinnacle-corridors`: page refresh; its kit re-export is the refresh build's first step.
+- Fold `KGROUND` pack-sampling registration, headless `30-core-foliage.js` texture fallbacks & `KFRONTIER.SPECIES_META` in the all-builds pass: page runtime and node-test plumbing.
+- The skylight recaptures at once on a clock jump (2026-11-25): page runtime.
+- The Throne's row's terrain, what is left: biome page work (the Throne's Godot biome is native); the glacier's `levelAt` line is guarded, a no-op since core's ext/54 has one.
+- The lake towns' room sets into kits/interiors (2026-11-23): interiors sets, page-only (Godot's lake towns furnish themselves).
+- The countryside sample to the other Xanadu regions (2026-11-23): page regions; the Xanadu sphere's towns are baked for Godot by `openworld/xanadu-sphere/tools/bake_town_table.py`.
+- The balanced basket into Voth, Mungo and Dhelv: page rebuilds.
+- Wire multi-kit fragments & sidecars into settlement & regional builds (2026-11-22): page build lists.
+- The Orders' catalog pieces and kits/qiblai's interiors options (2026-11-23): page staleness; the catalog pieces reach Godot with the refresh build's `catalog-props` export (`tools/vehicles_pack.py`).
+- core/terrain's ground shader under an environment map (2026-11-17): page shader.
+- The catalog's hem rule and decal pictures: the rule is in core/catalog (`FURN_HEM`), so the refresh build's catalog export takes it; the page rebuild, fingerprints and decal packing were page-only.
+- Eleven Xanadu furniture pieces for the Order of the Beacon (2026-11-23): page staleness; the catalog pieces reach Godot with the refresh build's `catalog-props` export (`tools/vehicles_pack.py`).
+- Stage 8: switch the per-page packs on (2026-11-23): page packs.
+- Register the `coyote` culture (2026-11-16): done in Stage 8 (`CULTURE_NAMES` and `FURN_CULTURES` both have it).
+- The lake's trades' interior set (2026-11-16): interiors sets, page-only.
+- Any new file in `tools/` stales eight builds: page staleness.
+- Switch on checks 22-31 everywhere: page checks.
+- The owed fixes the survey found (2026-11-11): page shaders and in-page audits.
+- core/host's walker and pick underground (2026-11-15): page host.
+- The foliage guards' gaps closed: page checks.
+- Fewer shader programs: key a hook's program on what its text holds, and pass its numbers as uniforms: page WebGL programs.
+- core/tags: the culture `qiblai` (2026-11-11): done in Stage 8 D14.
+- `BIO.attachAudit` measures a thin instanced item at points, not to its segment (2026-11-11): page check.
+- core/tags: the culture `kimr` (2026-11-11): done in Stage 8 D14 (the kit's own lines are gone).
+- The culture id `glazier` into the core vocabulary (2026-11-16): done in Stage 8 D14 (`core/tags/glazier/` is gone).
+- Owed from the merge of `ccr-a96f22b6-0hy616` into main (2026-11-18): page lints.
+- `kits/fauna/krator-fauna-xeno.js` line 26: `o.stock || 1`: done (`o.stock == null ? 1 : o.stock`).
+- Rebuild `settlements/longsong` (2026-11-16): page rebuild.
+- core/atmos: a mist colour of its own (2026-11-11): page fog shader.
+- kits/fauna: the Köppen vocabulary lacks Cwb and Dsc (2026-11-11): done in Stage 8 B9.
+- core/water: the ice record has no `levelAt` (2026-11-16): done in Stage 8 B5 (`core/water/ext/54`).
+- `KSHADOW.units` counts what the GPU links (2026-11-09): page shadows.
+- Backport the succulent columns' quality pass: done 2026-11-09.
+- Taken by the second integration pass (2026-11-10 and 11; HANDOFF-REBUILD.md): history, rebuilt then.
 
 ## With the final biome rebuild *(the owner, 2026-10-26)*
 - **Place the garrison's arms** (the owner, 2026-10-22: not before a round that rebuilds the builds anyway, such as
@@ -1167,9 +875,10 @@ loads each build's `tex/` pack, which is WebP. What is left:
         Dhelv (its C and N; the Zeijani session); Highlands, Xanadu (the interiors session), Noah's Regret (C and T: record the
         clash), Voth's city target, the isle demo; the sheets with their own camera (kits/ancients, kits/port and
         biomes/dambasins's copy, kits/ringsea, the catalog engine's pages) move onto core/host first. Then `KEYS` joins
-        `khost.SHELL` at an all-builds rebuild.
-  - [ ] the merges of claude/dreamy-tesla-wzp8hw and ccr-55bd6ee1-p1si44 (2026-11-10) change `core/host/95-host-probe.js` and
-        `core/biome`: every core/host and biome page not rebuilt since is behind its sources until the all-builds rebuild
+        `khost.SHELL` at an all-builds rebuild (that rebuild dropped 2026-12-14 with the HTML pages).
+  - [x] the merges of claude/dreamy-tesla-wzp8hw and ccr-55bd6ee1-p1si44 (2026-11-10) change `core/host/95-host-probe.js` and
+        `core/biome`: every core/host and biome page not rebuilt since is behind its sources until the all-builds rebuild (dropped
+        2026-12-14 with the HTML pages: page staleness only)
   - [ ] tents and round bodies drawn from cylinders and cones register nothing in `core/walk` (the nomads' tents, Tents):
         the walker walks through their cloth (`core/engine/README.md`, "Controls and walk")
 - **Interiors in every building kit that has them, with a cut-away.** Integrate `kits/interiors` (its sets, the
