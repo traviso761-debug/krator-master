@@ -150,8 +150,8 @@ func _adopt_lib() -> void:
 	if not ribbon_stats.is_empty():
 		print("xa_flora: stretched %d hanging ribbon parts (%d chains) in %d ms" % [ribbon_stats["meshes"], ribbon_stats["chains"], ribbon_stats["ms"]])
 	if not crown_stats.is_empty():
-		print("xa_flora: seated %d crown clumps, grafted %d woody sub-twigs and de-gridded %d crown meshes in %d ms" % [
-			crown_stats["seated"], crown_stats.get("twigs", 0), crown_stats["meshes"], crown_stats["ms"]])
+		print("xa_flora: rounded %d tapered rods, seated %d crown clumps, grafted %d woody sub-twigs and de-gridded %d crown meshes in %d ms" % [
+			crown_stats.get("rods", 0), crown_stats["seated"], crown_stats.get("twigs", 0), crown_stats["meshes"], crown_stats["ms"]])
 	if not oriental_stats.is_empty():
 		print("xa_flora: built %d orientalist flora prototypes (%d species) in %d ms" % [oriental_stats["protos"], oriental_stats["species"], oriental_stats["ms"]])
 	_lib_helper.free()
@@ -1717,11 +1717,216 @@ static func _stretch_ribbon_mesh(mesh: ArrayMesh, cells: Array, seed_base: int) 
 ##    wollemi 0|22, hazeblossom 0|18, oaks 0|11/0|37, etc.), and graft tapered 5-sided forked woody sub-twigs onto hero boughs.
 ## 2. De-grid all 3x3 9-cell sprite sheets (needle, ginkgo, feather, blossom, leaflet, broad_oak, broad_beech) + olive into
 ##    crisp single-sprig cells with 3D spherical-dome splay on hero crowns and UV2.x wood-pinned wind sway weights.
+## THE RODS ROUND (the owner, 2026-12-14, 3.webp: the dawn redwood's boughs read as planks). BIO.beam puts a six-sided unit
+## cylinder at the scale [2*r0, L, 2*r1] and the HTML's shader tapers it from r0 to r1; the library is baked, so it carries the
+## ellipse (the redwood's boughs 0.56 m by 0.10 m, the same at both ends). Each such 12-triangle block is drawn again as a round
+## tube, r0 at its base and r1 at its tip. Its first corner is on the tip ring at theta 0, the local z axis (three's
+## CylinderGeometry order, kept by the bake and the import); the two rings are the same ellipse, one moved the rod's length.
+const ROD_SIDES := 8
+const ROD_TOL2 := 9e-6   # (3 mm)^2: the import stores positions compressed (16 bits across a 40 m tree, about 0.6 mm), so a ring
+	# moved by the rod is matched to millimetres, not to float precision (2026-12-14: 79 of the redwood's 127 rods missed at 0.3 mm)
+
+func _round_rods() -> int:
+	var done := {}
+	var n_rods := 0
+	for pkey: String in protos.keys():
+		if not pkey.begins_with("0|"):
+			continue
+		for pt_v: Variant in (protos[pkey]["parts"] as Array):
+			var pt: Dictionary = pt_v
+			var mesh := pt.get("mesh") as ArrayMesh
+			var sm := pt.get("material") as ShaderMaterial
+			if mesh == null or (sm != null and sm.shader == KratorBiome.FOLIAGE) or mesh.get_surface_count() != 1:
+				continue
+			if done.has(mesh):
+				pt["mesh"] = done[mesh]
+				continue
+			var res := _round_rod_mesh(mesh)
+			done[mesh] = res[0]
+			pt["mesh"] = res[0]
+			n_rods += int(res[1])
+	return n_rods
+
+
+static func _round_rod_mesh(mesh: ArrayMesh) -> Array:
+	if mesh.surface_get_primitive_type(0) != Mesh.PRIMITIVE_TRIANGLES:
+		return [mesh, 0]
+	var arr := mesh.surface_get_arrays(0)
+	if not (arr[Mesh.ARRAY_VERTEX] is PackedVector3Array) or not (arr[Mesh.ARRAY_NORMAL] is PackedVector3Array):
+		return [mesh, 0]
+	for skip_i in [Mesh.ARRAY_CUSTOM0, Mesh.ARRAY_CUSTOM1, Mesh.ARRAY_CUSTOM2, Mesh.ARRAY_CUSTOM3, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
+		if arr[skip_i] != null:
+			return [mesh, 0]
+	var V_in: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var N_in: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array()
+	var n_corner := idx.size() if not idx.is_empty() else V_in.size()
+	if n_corner == 0 or n_corner % 36 != 0:
+		return [mesh, 0]
+	var C_in: PackedColorArray = arr[Mesh.ARRAY_COLOR] if arr[Mesh.ARRAY_COLOR] is PackedColorArray else PackedColorArray()
+	var UV_in: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV] if arr[Mesh.ARRAY_TEX_UV] is PackedVector2Array else PackedVector2Array()
+	var UV2_in: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV2] if arr[Mesh.ARRAY_TEX_UV2] is PackedVector2Array else PackedVector2Array()
+	var T_in: PackedFloat32Array = arr[Mesh.ARRAY_TANGENT] if arr[Mesh.ARRAY_TANGENT] is PackedFloat32Array else PackedFloat32Array()
+	var has_c := C_in.size() == V_in.size()
+	var has_uv := UV_in.size() == V_in.size()
+	var has_uv2 := UV2_in.size() == V_in.size()
+	var has_t := T_in.size() == V_in.size() * 4
+	var V := PackedVector3Array()
+	var N := PackedVector3Array()
+	var C := PackedColorArray()
+	var UV := PackedVector2Array()
+	var UV2 := PackedVector2Array()
+	var T := PackedFloat32Array()
+	var n_round := 0
+	var sin60 := sin(PI / 3.0)
+	for b in range(0, n_corner, 36):
+		# the block's twelve points, each with a corner that carries its colour and UVs
+		var pts: Array[Vector3] = []
+		var src: Array[int] = []
+		for k in 36:
+			var vi := idx[b + k] if not idx.is_empty() else (b + k)
+			var p := V_in[vi]
+			var seen := false
+			for q: Vector3 in pts:
+				if q.distance_squared_to(p) < 1e-6:
+					seen = true
+					break
+			if not seen:
+				pts.append(p)
+				src.append(vi)
+		var ok := pts.size() == 12
+		var d := Vector3.ZERO
+		if ok:
+			# the move that carries the tip ring onto the base ring: from the first corner to the point that pairs every point
+			ok = false
+			for j in range(1, 12):
+				var dj := pts[j] - pts[0]
+				var pairs := 0
+				for p: Vector3 in pts:
+					for q: Vector3 in pts:
+						if (q - p - dj).length_squared() < ROD_TOL2 or (p - q - dj).length_squared() < ROD_TOL2:
+							pairs += 1
+							break
+				if pairs == 12:
+					d = dj
+					ok = true
+					break
+		var L := d.length()
+		var r0 := 0.0
+		var r1 := 0.0
+		var cb := Vector3.ZERO
+		var axis := Vector3.UP
+		var ez := Vector3.FORWARD
+		var ex := Vector3.RIGHT
+		var tip_src := src[0] if not src.is_empty() else 0
+		var base_src := tip_src
+		if ok and L > 1e-4:
+			axis = -d / L
+			var tip: Array[Vector3] = []
+			for j in 12:
+				for q_i in 12:
+					if (pts[q_i] - pts[j] - d).length_squared() < ROD_TOL2:
+						tip.append(pts[j])
+						if j == 0:
+							base_src = src[q_i]
+						break
+			ok = tip.size() == 6
+			if ok:
+				for q: Vector3 in tip:
+					cb += q
+				cb /= 6.0
+				var z0 := pts[0] - cb
+				r1 = z0.length()
+				ok = r1 > 1e-3 and absf(z0.dot(axis)) < 4e-3 * maxf(1.0, L)
+				if ok:
+					ez = z0 / r1
+					ex = ez.cross(axis).normalized()
+					for q: Vector3 in tip:
+						r0 = maxf(r0, absf((q - cb).dot(ex)) / sin60)
+					ok = r0 > 1e-5
+		else:
+			ok = false
+		if not ok:
+			for k in 36:
+				var vi := idx[b + k] if not idx.is_empty() else (b + k)
+				V.append(V_in[vi])
+				N.append(N_in[vi])
+				if has_c:
+					C.append(C_in[vi])
+				if has_uv:
+					UV.append(UV_in[vi])
+				if has_uv2:
+					UV2.append(UV2_in[vi])
+				if has_t:
+					for t_k in 4:
+						T.append(T_in[vi * 4 + t_k])
+			continue
+		n_round += 1
+		var ca := cb + d
+		var slope := (r0 - r1) / L
+		for i in ROD_SIDES:
+			var a0 := TAU * float(i) / float(ROD_SIDES)
+			var a1 := TAU * float(i + 1) / float(ROD_SIDES)
+			var u0 := ex * sin(a0) + ez * cos(a0)
+			var u1 := ex * sin(a1) + ez * cos(a1)
+			var n0 := (u0 + axis * slope).normalized()
+			var n1 := (u1 + axis * slope).normalized()
+			var qa0 := ca + u0 * r0
+			var qa1 := ca + u1 * r0
+			var qb0 := cb + u0 * r1
+			var qb1 := cb + u1 * r1
+			var out_n := (u0 + u1).normalized()
+			# outward faces wind clockwise in Godot 4
+			var tris := [[qa0, n0, base_src], [qb0, n0, tip_src], [qa1, n1, base_src], [qa1, n1, base_src], [qb0, n0, tip_src], [qb1, n1, tip_src]]
+			for t3 in 2:
+				var c0: Array = tris[t3 * 3]
+				var c1: Array = tris[t3 * 3 + 1]
+				var c2: Array = tris[t3 * 3 + 2]
+				if ((c1[0] as Vector3) - (c0[0] as Vector3)).cross((c2[0] as Vector3) - (c0[0] as Vector3)).dot(out_n) > 0.0:
+					var sw := c1
+					c1 = c2
+					c2 = sw
+				for c_v: Array in [c0, c1, c2]:
+					var sv := int(c_v[2])
+					V.append(c_v[0])
+					N.append(c_v[1])
+					if has_c:
+						C.append(C_in[sv])
+					if has_uv:
+						UV.append(UV_in[sv])
+					if has_uv2:
+						UV2.append(UV2_in[sv])
+					if has_t:
+						T.append(axis.x)
+						T.append(axis.y)
+						T.append(axis.z)
+						T.append(1.0)
+	if n_round == 0:
+		return [mesh, 0]
+	var out_arr := []
+	out_arr.resize(Mesh.ARRAY_MAX)
+	out_arr[Mesh.ARRAY_VERTEX] = V
+	out_arr[Mesh.ARRAY_NORMAL] = N
+	if has_c:
+		out_arr[Mesh.ARRAY_COLOR] = C
+	if has_uv:
+		out_arr[Mesh.ARRAY_TEX_UV] = UV
+	if has_uv2:
+		out_arr[Mesh.ARRAY_TEX_UV2] = UV2
+	if has_t:
+		out_arr[Mesh.ARRAY_TANGENT] = T
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out_arr)
+	out.surface_set_material(0, mesh.surface_get_material(0))
+	return [out, n_round]
+
+
 const TWIG_SPECIES := [0, 1, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 18, 22, 24, 29, 32, 37]
 const FORK_PAD_SPECIES := [1, 3, 5, 18, 29, 32]
 
 func _upgrade_crowns(use_libleaf: bool) -> void:
 	var t0 := Time.get_ticks_msec()
+	var rods_rounded := _round_rods()
 	var use_libtex := not OS.get_environment("KRATOR_XA_SKIP").split(",", false).has("libtex")
 	var slots := _discover_slots(protos)
 	var card_of: Dictionary = slots["card"]
@@ -2127,7 +2332,7 @@ func _upgrade_crowns(use_libleaf: bool) -> void:
 			pt_wood["mesh"] = _append_twigs_to_wood_mesh(wm_orig, tlist_p, 5)
 			twigs_total += tlist_p.size()
 
-	crown_stats = {"seated": seated_total, "twigs": twigs_total, "meshes": meshes_built, "ms": Time.get_ticks_msec() - t0}
+	crown_stats = {"seated": seated_total, "twigs": twigs_total, "meshes": meshes_built, "rods": rods_rounded, "ms": Time.get_ticks_msec() - t0}
 
 
 static func _ortho_fallback(n: Vector3) -> Vector3:
