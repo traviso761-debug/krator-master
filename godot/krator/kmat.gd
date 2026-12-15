@@ -515,13 +515,18 @@ static func mirrored(mm: MultiMesh) -> bool:
 # The share of a mesh's triangles that wind against their own normals, on at most `cap` of them, evenly spaced (Godot's
 # front face is clockwise). The scene export bakes each mesh's world matrix into a bucket's vertices and leaves the
 # index order alone, so a mirrored mesh, which three drew with its winding flipped, arrives inside out.
-static func winds_against(mesh: Mesh, cap := 2000) -> float:
+## src: the mesh's import data (the glTF's ImporterMesh, its arrays on the CPU), read instead of the rendering server's copy
+## of the mesh (a readback from the GPU, and with the rendering on its own thread a wait for it). Ignored when its
+## surfaces don't line up with the mesh's (2026-12-14; tests/kit_cpu_arrays_test.gd)
+static func winds_against(mesh: Mesh, cap := 2000, src: ImporterMesh = null) -> float:
 	if mesh == null:
 		return 0.0
+	if src != null and src.get_surface_count() != mesh.get_surface_count():
+		src = null
 	var rev := 0
 	var tested := 0
 	for s in mesh.get_surface_count():
-		var arr := mesh.surface_get_arrays(s)
+		var arr := src.get_surface_arrays(s) if src != null else mesh.surface_get_arrays(s)
 		if arr.size() <= Mesh.ARRAY_INDEX or not (arr[Mesh.ARRAY_VERTEX] is PackedVector3Array) or not (arr[Mesh.ARRAY_NORMAL] is PackedVector3Array):
 			continue
 		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]

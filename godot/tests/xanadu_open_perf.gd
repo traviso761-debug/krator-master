@@ -51,7 +51,15 @@ var ph_post := 0
 var ph_last := {}
 
 
+## --rs-light: none of the rendering server's figures read each frame (render times, draw counts, pipelines, video memory).
+## With the rendering on its own thread (thread model 2, "Separate") each such read waits for the render thread to catch
+## up, so the tool itself would hold the main thread back (2026-12-14)
+var rs_light := OS.get_cmdline_user_args().has("--rs-light")
+
+
 func _snap() -> Dictionary:
+	if rs_light:
+		return _snap_light()
 	var s := {"process_ms": snappedf(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, 0.1),
 		"physics_ms": snappedf(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, 0.1),
 		"pipe_mesh": Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_MESH),
@@ -73,10 +81,27 @@ func _snap() -> Dictionary:
 		s["flora_cx"] = snappedf((fl.get("_centre") as Vector2).x, 1.0)
 		s["flora_eye"] = snappedf((fl.call("_eye") as Vector2).x, 1.0)
 		s["flora_us"] = int((fl.get("process_us") as Dictionary).get("all", 0))
+	_snap_region(s)
+	return s
+
+
+## --rs-light's frame snapshot: the main thread's own figures only
+func _snap_light() -> Dictionary:
+	var s := {"process_ms": snappedf(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, 0.1),
+		"physics_ms": snappedf(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, 0.1),
+		"objects": Performance.get_monitor(Performance.OBJECT_COUNT), "nodes": Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+		"phys_active": 0, "phys_pairs": 0, "phys_islands": 0, "render_cpu_ms": 0.0, "render_gpu_ms": 0.0}
+	var fl: Object = scene.get("flora")
+	if fl != null:
+		s["flora_us"] = int((fl.get("process_us") as Dictionary).get("all", 0))
+	_snap_region(s)
+	return s
+
+
+func _snap_region(s: Dictionary) -> void:
 	var rs: Dictionary = region.get("stats")
 	for k: String in ["ground_chunks", "tiles_loaded", "lakes_drawn", "streams_drawn", "sites_loaded", "collision_moves"]:
 		s[k] = int(rs.get(k, 0))
-	return s
 
 
 func _initialize() -> void:
@@ -229,7 +254,7 @@ func _process(_dt: float) -> bool:
 		for k: String in snap.keys():
 			if not k.ends_with("_ms") and snap[k] != spike_prev.get(k, snap[k]):
 				d[k] = snap[k] - spike_prev.get(k, 0)
-		spikes.append({"frame": times.size(), "ms": snappedf(ms, 0.1), "process_ms": snap["process_ms"], "physics_ms": snap["physics_ms"], "render_cpu_ms": snap["render_cpu_ms"], "render_gpu_ms": snap["render_gpu_ms"], "prev_gpu_ms": spike_prev.get("render_gpu_ms", 0.0), "parts_us": ((scene.get("metrics") as Dictionary).get("last_us", {}) as Dictionary).duplicate(), "phases": ph_last.duplicate(), "changed": d, "phys": [snap["phys_active"], snap["phys_pairs"], snap["phys_islands"], snap["nodes"], snappedf(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, 1.0), snappedf(Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576.0, 1.0), snap.get("flora_us", 0)]})
+		spikes.append({"frame": times.size(), "ms": snappedf(ms, 0.1), "process_ms": snap["process_ms"], "physics_ms": snap["physics_ms"], "render_cpu_ms": snap["render_cpu_ms"], "render_gpu_ms": snap["render_gpu_ms"], "prev_gpu_ms": spike_prev.get("render_gpu_ms", 0.0), "parts_us": ((scene.get("metrics") as Dictionary).get("last_us", {}) as Dictionary).duplicate(), "phases": ph_last.duplicate(), "changed": d, "phys": [snap["phys_active"], snap["phys_pairs"], snap["phys_islands"], snap["nodes"], 0.0 if rs_light else snappedf(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, 1.0), 0.0 if rs_light else snappedf(Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576.0, 1.0), snap.get("flora_us", 0)]})
 	spike_prev = snap
 	if times.size() < MEASURE:
 		return false
@@ -551,13 +576,18 @@ func _ablate_step() -> bool:
 	abl_wait += 1
 	var now := Time.get_ticks_usec()
 	if abl_wait > ABL_WARM:
-		abl_cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(root.get_viewport_rid()) + RenderingServer.get_frame_setup_time_cpu())
+		var rsr := not rs_light
+		abl_cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(root.get_viewport_rid()) + RenderingServer.get_frame_setup_time_cpu() if rsr else 0.0)
 		abl_ms.append(float(now - abl_t) / 1000.0)
-		abl_gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(root.get_viewport_rid()))
-		abl_prims.append(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
+		abl_gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(root.get_viewport_rid()) if rsr else 0.0)
+		abl_prims.append(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) if rsr else 0.0)
 	abl_t = now
 	if abl_cpu.size() < ABL_FRAMES:
 		return false
+	var slow := 0   # the step's frames over SPIKE_MS (the stalls of a blocking call to the rendering server show here)
+	for f_ms: float in abl_ms:
+		if f_ms > SPIKE_MS:
+			slow += 1
 	abl_cpu.sort()
 	abl_ms.sort()
 	abl_gpu.sort()
@@ -566,8 +596,8 @@ func _ablate_step() -> bool:
 	var gpu: float = abl_gpu[abl_gpu.size() / 2]
 	abl_prims.sort()
 	var prims: float = abl_prims[abl_prims.size() / 2]
-	abl_res.append({"group": e[0], "render_cpu_ms": snappedf(cpu, 0.01), "gpu_ms": snappedf(gpu, 0.01), "prims": int(prims), "frame_ms": snappedf(ms, 0.01)})
-	print("    %-60s render cpu %6.2f ms  gpu %6.2f ms  frame %6.2f ms  prims %8d" % [str(e[0]).left(60), cpu, gpu, ms, int(prims)])
+	abl_res.append({"group": e[0], "render_cpu_ms": snappedf(cpu, 0.01), "gpu_ms": snappedf(gpu, 0.01), "prims": int(prims), "frame_ms": snappedf(ms, 0.01), "slow": slow})
+	print("    %-60s render cpu %6.2f ms  gpu %6.2f ms  frame %6.2f ms  prims %8d  slow %3d" % [str(e[0]).left(60), cpu, gpu, ms, int(prims), slow])
 	if e[1] is String:
 		_setting(e[1], true)
 	elif e[1] != null:

@@ -93,6 +93,34 @@ static func _surface_mesh(surf: Dictionary, lods := false) -> ArrayMesh:
 const LOD_MIN_TRIS := 64   # a surface this small gains nothing from LODs
 
 
+## a parsed kit's meshes, each scene mesh (ArrayMesh) to its import data (the glTF's ImporterMesh, the arrays on the CPU):
+## the surfaces read from there, not back from the rendering server (a GPU readback, and with the rendering on its own
+## thread a wait for it: about 100 s of the open world's city build, 2026-12-14; tests/kit_cpu_arrays_test.gd)
+static func importer_meshes(state: GLTFState) -> Dictionary:
+	var out := {}
+	for gm: GLTFMesh in state.get_meshes():
+		var im: ImporterMesh = gm.mesh
+		if im == null:
+			continue
+		var am: ArrayMesh = im.get_mesh()   # the scene's own mesh (made once and kept by the ImporterMesh)
+		if am != null:
+			out[am] = im
+	return out
+
+
+## a kit surface's arrays from its import data (a copy), or read back from the renderer where the import data can't stand in
+## for the renderer's copy: no import data, the surfaces not lining up, or the renderer's copy carrying tangents the import
+## data lacks (its compressed format always stores them; about 6% of a kit's surfaces). Elsewhere the two differ only by
+## the renderer's compression (positions within 1 mm, colours clamped to 0-1), tests/kit_cpu_arrays_test.gd
+static func cpu_surface_arrays(msh: Mesh, si: int, im: ImporterMesh) -> Array:
+	if im != null and im.get_surface_count() == msh.get_surface_count():
+		var a: Array = im.get_surface_arrays(si)
+		var has_t: bool = a.size() > Mesh.ARRAY_TANGENT and a[Mesh.ARRAY_TANGENT] is PackedFloat32Array and (a[Mesh.ARRAY_TANGENT] as PackedFloat32Array).size() > 0
+		if has_t or (int(msh.surface_get_format(si)) & Mesh.ARRAY_FORMAT_TANGENT) == 0:
+			return a.duplicate()
+	return msh.surface_get_arrays(si)
+
+
 static func _lods_wanted() -> bool:
 	return not OS.get_cmdline_user_args().has("--no-mesh-lods")
 
@@ -161,6 +189,9 @@ func ensure_kit(kit_id: String) -> bool:
 	_lap(km, "materials")
 
 	var proto_table: Dictionary = meta_doc.get("prototypes", {})
+	# the surfaces' arrays from the import data (a copy each: the import data's own arrays are shared), not read back from
+	# the renderer; --kit-gpu-arrays reads them back as before (the A/B)
+	var imp := {} if OS.get_cmdline_user_args().has("--kit-gpu-arrays") else importer_meshes(state)
 	var us_arr := 0
 	var us_crease := 0
 	var us_uv := 0
@@ -197,7 +228,7 @@ func ensure_kit(kit_id: String) -> bool:
 					if mi.material_override != null:
 						mat = mi.material_override
 					var ta := Time.get_ticks_usec()
-					var arrays := msh.surface_get_arrays(si)
+					var arrays := cpu_surface_arrays(msh, si, imp.get(msh, null))
 					us_arr += Time.get_ticks_usec() - ta
 					# Synthesize 1:1 world-metre planar UVs for UV-less merged kit surfaces (e.g. `beast-riders` hipRoof shingle/thatch slopes)
 					if arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array and (not (arrays[Mesh.ARRAY_TEX_UV] is PackedVector2Array) or (arrays[Mesh.ARRAY_TEX_UV] as PackedVector2Array).is_empty()):
@@ -271,6 +302,8 @@ func ensure_kit(kit_id: String) -> bool:
 	km.erase("_t")
 	km["protos"] = indexed
 	kit_ms[kit_id] = km
+	if OS.get_cmdline_user_args().has("--kit-prof"):   # where each kit's load went (the thread-model hunt, 2026-12-14)
+		print("kit-prof %s %s" % [kit_id, JSON.stringify(km)])
 	loaded_kits[kit_id] = {"kitId": kit_id, "prototypes": indexed, "kmat": kmat_report}
 	return true
 
@@ -830,6 +863,7 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 	out["ms_make"] = (Time.get_ticks_usec() - t_up) / 1000
 	t_up = Time.get_ticks_usec()
 	var us_wind := 0
+	var imp := importer_meshes(state)   # the winding read from the import data, not back from the renderer
 	var stack: Array[Node] = [scene]
 	while stack.size() > 0:
 		var n: Node = stack.pop_back()
@@ -840,7 +874,7 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 			mesh = (n as MultiMeshInstance3D).multimesh.mesh
 		if mesh != null:
 			var tw := Time.get_ticks_usec()
-			var mixed_wind := KratorKmat.winds_against(mesh, 1500) > 0.005
+			var mixed_wind := KratorKmat.winds_against(mesh, 1500, imp.get(mesh, null)) > 0.005
 			us_wind += Time.get_ticks_usec() - tw
 			for s in mesh.get_surface_count():
 				var m := mesh.surface_get_material(s)
