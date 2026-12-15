@@ -51,15 +51,17 @@ global.requestAnimationFrame = () => {};
 const dims = XAK.dims(), m = new THREE.Matrix4(), b = new THREE.Box3();
 const CAPS = { poor: 5000, middle: 12000, rich: 30000 };
 
-function measure(key, v, D) {
+function measure(key, v, D, po) {
   const e0 = XAK.errors.length, ce = console.error;
   console.error = () => {};
   let G;
-  try { G = XAK.proto(key, v); } finally { console.error = ce; }
+  try { G = po ? XAK.proto(key, v, po) : XAK.proto(key, v); } finally { console.error = ce; }
   if (XAK.errors.length > e0) return { err: XAK.errors.slice(e0).join(' | ').slice(0, 400) };
   if (!G) return { err: 'XAK.proto returned null' };
   G.updateMatrixWorld(true);
-  let over = 0, tris = 0, worst = '';
+  let H = G.userData.xmod; G.traverse(o => { if (!H && o.userData && o.userData.xmod) H = o.userData.xmod; });
+  if (typeof D === 'function') D = D(H);
+  let over = 0, tris = 0, worst = '', minY = Infinity, lowItem = '';
   G.traverse(o => {
     if (!o.geometry) return;
     if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
@@ -70,11 +72,12 @@ function measure(key, v, D) {
       if (o.isInstancedMesh) { o.getMatrixAt(i, m); m.premultiply(o.matrixWorld); } else m.copy(o.matrixWorld);
       b.copy(g.boundingBox).applyMatrix4(m);
       if (!isFinite(b.min.x)) continue;
+      if (b.min.y < minY) { minY = b.min.y; lowItem = (o.userData && o.userData.kdef) || o.name || 'mesh'; }
       const ov = Math.max(b.max.x - D.w / 2, -D.w / 2 - b.min.x, b.max.z - D.d / 2, -D.d / 2 - b.min.z);
-      if (ov > over) { over = ov; worst = (o.userData && o.userData.kdef) || o.name || 'mesh'; }
+      if (ov > over) { over = ov; worst = ((o.userData && o.userData.kdef) || o.name || 'mesh') + (process.env.QDBG ? ' ' + [b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z].map(q => q.toFixed(2)).join(',') + ' lot ' + D.w + 'x' + D.d : ''); }
     }
   });
-  return { over, tris: Math.round(tris), worst, H: G.userData.xmod };
+  return { over, tris: Math.round(tris), worst, H, minY, lowItem };
 }
 
 for (const wealth of ['poor', 'middle', 'rich']) {
@@ -94,5 +97,24 @@ for (const wealth of ['poor', 'middle', 'rich']) {
   T.ok(key + ': every house stays on its ' + D.w + ' x ' + D.d + ' m lot (within ' + TOL + ' m)', off.length === 0, off.slice(0, 4).join('; ') + (off.length > 4 ? ' ... ' + off.length : ''));
   T.ok(key + ': every house under its triangle cap (' + CAPS[wealth] + ')', heavy.length === 0, heavy.slice(0, 5).join('; ') + (heavy.length > 5 ? ' ... ' + heavy.length : ''));
   console.log('  ' + key + ': ' + n + ' drawn, tris mean ' + Math.round(tsum / Math.max(1, n)) + ', max ' + tmax);
+}
+/* the slope forms (89q6a DROPS; settlements/theodiga/PLAN-PROVINCE.md 2d), as the packer asks for them (a menu entry's drop through
+   XAK.proto's o, kits/qiblai/mod-menu.json): drawn without an error, on the lot, the undercroft's footing on the terrace below */
+{
+  const errs = [], off = [], low = [], tris = [];
+  for (const wealth of ['poor', 'middle', 'rich']) for (const drop of ['cellar', 'one', 'one-tall', 'two', 'two-tall']) for (let v = 0; v < 6; v++) {
+    /* a slope form's lot is its own (89q6a UNDER_BACK: the undercroft door's stoop on it), deeper than the def's */
+    const key = 'qb_mod_' + wealth, D = H => H ? { w: H.lot.w, d: H.lot.d } : dims[key], r = measure(key, v, D, { drop });
+    if (r.err) { errs.push(key + '+' + drop + '#' + v + ': ' + r.err); continue; }
+    const F = r.H && r.H.frame;
+    if (!F || F.dropKind !== drop) { errs.push(key + '+' + drop + '#' + v + ': drawn as ' + (F && F.dropKind)); continue; }
+    if (r.over > TOL) off.push(key + '+' + drop + '#' + v + ' ' + r.over.toFixed(2) + ' (' + r.worst + ')');
+    if (Math.abs(r.minY - (F.yU - .3)) > .05) low.push(key + '+' + drop + '#' + v + ' foot at ' + r.minY.toFixed(2) + ' (' + r.lowItem + '), terrace ' + F.yU);
+    tris.push(r.tris);
+  }
+  T.ok('every slope form draws without an error, the form the menu asked for', errs.length === 0, errs.slice(0, 3).join(' | '));
+  T.ok('every slope form stays on its own lot (within ' + TOL + ' m)', off.length === 0, off.slice(0, process.env.QALL ? 99 : 4).join('; '));
+  T.ok('every slope form\'s undercroft stands on the terrace below (its footing 0.3 m under the undercroft floor)', low.length === 0, low.slice(0, process.env.QALL ? 99 : 4).join('; '));
+  console.log('  slope forms: ' + tris.length + ' drawn, tris max ' + Math.max(...tris));
 }
 T.done();

@@ -27,10 +27,10 @@ const box = L0 => { const L = L0.box || L0, c = Math.cos(L.ry), s = Math.sin(L.r
 /* the hill town's forms (PLAN-PROVINCE.md 2d): a slope house takes the drop from its street floor to its back's lowest ground up to
    its form's take (XSMOD.takes, XATMOD.takes; +0.3 m for the bake's 4 m cells), a fixed building its podium up to PODIUM */
 const LOADF = f => require('vm').runInThisContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), {filename: f});
-['core/rand/08-core-rand.js', 'core/modhouse/10-core-modhouse.js', 'kits/xanadu/extra/88s-xs-mod-record.js', 'kits/xanadu/extra/88p-xa-mod-record.js', 'kits/xanadu/extra/88ob-xat-record.js'].forEach(LOADF);
+['core/rand/08-core-rand.js', 'core/modhouse/10-core-modhouse.js', 'kits/xanadu/extra/88s-xs-mod-record.js', 'kits/xanadu/extra/88p-xa-mod-record.js', 'kits/xanadu/extra/88ob-xat-record.js', 'kits/qiblai/src/89q6a-qb-mod-record.js'].forEach(LOADF);
 const PODIUM = {civic: 9.5, work: 7.0};
 const BASE_MAX = require('./hill_town.js').BASE_MAX, BENCH_KEEP = require('./hill_town.js').BENCH_KEEP;   /* the terrace-stone base under a house's deepest undercroft */
-const takeMax = L => { const w = (L.key.match(/_(poor|middle|rich)/) || [])[1], T = L.kit === 'xanadu-atitlan' ? XATMOD.takes(w) : XSMOD.takes(w); return T[L.form] ? T[L.form].take[1] + BASE_MAX : NaN; };
+const takeMax = L => { const w = (L.key.match(/_(poor|middle|rich)/) || [])[1], T = L.kit === 'xanadu-atitlan' ? XATMOD.takes(w) : L.kit === 'qiblai' ? QMOD.takes(w) : XSMOD.takes(w); return T[L.form] ? T[L.form].take[1] + BASE_MAX : NaN; };
 const corners = o => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [o.c[0] + a * o.hw * o.u[0] + b * o.hd * o.v[0], o.c[1] + a * o.hw * o.u[1] + b * o.hd * o.v[1]]);
 const pen = (A, B) => { let m = 1e9; for (const ax of [A.u, A.v, B.u, B.v]) { const pr = F => Math.abs(F.u[0] * ax[0] + F.u[1] * ax[1]) * F.hw + Math.abs(F.v[0] * ax[0] + F.v[1] * ax[1]) * F.hd;
   const d = Math.abs((A.c[0] - B.c[0]) * ax[0] + (A.c[1] - B.c[1]) * ax[1]); m = Math.min(m, pr(A) + pr(B) - d); } return m; };
@@ -113,7 +113,14 @@ const CHECKS = {
         if (Math.min(...Q.concat([p.c]).map(q => segD(q, a, b))) < w.w / 2) hit = true; } if (hit) { st++; break; } } }
     return [lots === 0 && st === 0, P.length + ' pieces, ' + lots + ' on a building, ' + st + ' on a street']; }};
 const clone = () => JSON.parse(JSON.stringify(D));
+/* the owner's mix (2026-12-14, PLAN-PROVINCE.md 9a): the houses about 70% Scrap Xanadu, 20% Qiblai, 10% classic Xanadu (the Atitlan
+   stone houses) by lot count, each within 4 points; every Qiblai house on its own slope form's take (the takes check above) */
+CHECKS['the houses are about 70% scrap, 20% Qiblai, 10% classic Xanadu by lot count'] = X => { const H = X.lots.filter(L => L.kind === 'house'), n = H.length || 1,
+  c = k => H.filter(L => L.kit === k).length / n, sh = [c('xanadu-scrap'), c('qiblai'), c('xanadu-atitlan')];
+  return [Math.abs(sh[0] - .7) <= .04 && Math.abs(sh[1] - .2) <= .04 && Math.abs(sh[2] - .1) <= .04, sh.map(v => (100 * v).toFixed(1) + '%').join(' / ') + ' of ' + H.length + ' houses'];
+};
 const NEG = {
+  'the houses are about 70% scrap, 20% Qiblai, 10% classic Xanadu by lot count': X => { for (const L of X.lots) if (L.kit === 'qiblai' && L.kind === 'house') L.kit = 'xanadu-scrap'; },
   'no two buildings overlap': X => { const A = X.lots[5], B = X.lots[6]; A.x = B.x; A.z = B.z; if (A.box) Object.assign(A.box, {x: B.box ? B.box.x : B.x, z: B.box ? B.box.z : B.z}); },   /* move the footprint box too */
   'no building on a street': X => { const w = X.ways.find(w => w.cls === 'avenue'), L = X.lots[10]; L.x = w.pts[1][0]; L.z = w.pts[1][2]; if (L.box) Object.assign(L.box, {x: L.x, z: L.z}); },
   'every building stands on buildable ground (over the water; on the bench slope at most 0.30, on the hill its form takes the drop)': X => { const L = X.lots.find(q => q.form && q.form !== 'flat' && q.form !== 'cellar') || X.lots[0]; L.form = 'cellar'; },

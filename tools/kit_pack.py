@@ -1701,7 +1701,7 @@ KITS = [
      'pack': 'qiblai', 'qiblai': True, 'hollow': True, 'key_filter': r'^qb_', 'defaultDoorH': 2.5, 'access': 'ground',
      # the modular houses' seed menu (core/modhouse/PROPOSALS.md P3): qb_mod_<wealth>#v for v < 24, their rooms from
      # tools/kit_rooms.py --mod-record kits/qiblai/mod-record.json (the same n); every modular kit names its menu the same way
-     'mod_record': 'kits/qiblai/mod-record.json', 'mod_variants': 24},
+     'mod_record': 'kits/qiblai/mod-record.json', 'mod_variants': 24, 'mod_menu': 'kits/qiblai/mod-menu.json'},
     # the modular temples and Qiblai's eight grand chapels (kits/xanadu/PLAN-MODULAR-TEMPLES.md, kits/qiblai/PLAN-GRAND-CHAPELS.md):
     # a variant of xa_temple_grand and of xa_temple_grand_hall is a spoke (--variants 8); proto_opts.lit: the host lights a hall
     # from XTEMPLE.lights, so its drawn stand-ins for light (the shaft's beam, the Light Wall's floor bands) are left out

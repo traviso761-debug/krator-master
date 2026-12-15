@@ -104,12 +104,12 @@ const landmarks = TOWN.landmarks.map(M => M.x0 != null
    but the farms onto the rim strip and the terraces up the slope east of it (--bench keeps the old bench town) */
 let OUT_LOTS = lots, OUT_WAYS = ways, OUT_MARKS = landmarks, HILL = null, WATER = null, BENCH_CUT = null;
 if (!args.includes('--bench')) {
-  ['core/modhouse/10-core-modhouse.js', 'kits/xanadu/extra/88s-xs-mod-record.js', 'kits/xanadu/extra/88p-xa-mod-record.js', 'kits/xanadu/extra/88ob-xat-record.js'].forEach(load);
+  ['core/modhouse/10-core-modhouse.js', 'kits/xanadu/extra/88s-xs-mod-record.js', 'kits/xanadu/extra/88p-xa-mod-record.js', 'kits/xanadu/extra/88ob-xat-record.js', 'kits/qiblai/src/89q6a-qb-mod-record.js'].forEach(load);
   const LF = JSON.parse(fs.readFileSync(path.join(ROOT, 'settlements', 'theodiga', 'world', 'landforms.json'), 'utf8'));
   /* the farms' ways: a way within 40 m of a farm or a field all along */
   const farmPts = lots.filter(L => L.quarter === 'farms').map(L => [L.x, L.z]).concat(fields.flatMap(f => f.corners));
   const farmWays = ways.filter(w => w.pts.every(p => farmPts.some(q => Math.hypot(q[0] - p[0], q[1] - p[2]) < 60)));
-  HILL = require('./hill_town.js')({H, G, LF, prog: lots, farmWays, XSMOD, XATMOD, KMH: KMODHOUSE});
+  HILL = require('./hill_town.js')({H, G, LF, prog: lots, farmWays, XSMOD, XATMOD, QMOD, KMH: KMODHOUSE});
   OUT_LOTS = HILL.lots.map(L => { const b = L.box || {x: L.x, z: L.z, w: L.w, d: L.d, ry: L.ry}, c = Math.cos(b.ry), s = Math.sin(b.ry), hs = [];
     for (const [a, e] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) hs.push(H(b.x + a * b.w / 2 * c + e * b.d / 2 * s, b.z - a * b.w / 2 * s + e * b.d / 2 * c));
     return Object.assign(L, {ground: {lo: r3(Math.min(...hs)), hi: r3(Math.max(...hs))}}); });

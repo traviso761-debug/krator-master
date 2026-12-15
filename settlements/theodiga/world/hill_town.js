@@ -34,7 +34,7 @@ const QUARTER_ROWS = {square: 0, gate: 0, bazaar: 1, salvage: 2, farmers: 4, poo
 const r3 = v => Math.round(v * 1000) / 1000;
 
 module.exports = function hillTown(P) {
-  const {H, G, LF, prog, farmWays, XSMOD, XATMOD, KMH} = P;
+  const {H, G, LF, prog, farmWays, XSMOD, XATMOD, QMOD, KMH} = P;
   const crest = G.crest - G.foot, lake = G.lake;
   const shelf = LF.landforms.find(l => l.id === 'lf_theodiga_shelf'), terr = LF.landforms.find(l => l.id === 'lf_theodiga_terraces');
   const stripY = u => crest + shelf.level_m + shelf.fall * (u - shelf.u0);
@@ -132,6 +132,13 @@ module.exports = function hillTown(P) {
   const ATL_FORMS = ['cellar', 'one', 'one-tall', 'two', 'two-tall'];
   const atHouse = (wealth, drop, v) => XATMOD.forDef(wealth, v, {frame: 'free', drop: drop === 'flat' ? undefined : drop});
   const atPick = (wealth, drop) => { const T = XATMOD.takes(wealth); let f = null; for (const k of ['flat'].concat(ATL_FORMS)) { const t = T[k]; if (t && drop >= t.drop - .05 && drop < t.take[1] + BASE_MAX) f = k; } return f; };
+  /* a Qiblai row house (QMOD, kits/qiblai 89q6a: the owner's fifth of Qiblai, by lot count): a Tibetan cube on its street like the
+     scrap houses, front to the street, its back stepping down in QMOD's undercrofts; the pack's option entries qb_mod_<w>~<drop>#v
+     (v < 4), a flat house qb_mod_<w>#v (v < 24) */
+  const QB_FORMS = ['flat', 'cellar', 'one', 'one-tall', 'two', 'two-tall'];
+  const qbHouse = (wealth, drop, v) => QMOD.house({wealth, seed: KMH.seedFor(33201, WI.indexOf(wealth), v), drop: drop === 'flat' ? undefined : drop});
+  const qbFoot = Hh => { const F = Hh.frame; return {x0: -Hh.lot.w / 2, x1: Hh.lot.w / 2, z0: F.cz - F.D / 2 - (F.nd > 0 ? QMOD.UNDER_BACK : 0), z1: F.cz + F.D / 2 + Math.max(.45, Hh.need.front)}; };
+  const qbPick = (wealth, drop) => { const T = QMOD.takes(wealth); let f = null; for (const k of QB_FORMS) if (drop >= T[k].drop - .05 && drop < T[k].take[1] + BASE_MAX) f = k; return f; };
   /* the programme's buildings to re-site: the farms stay */
   const placed = [], fixed = [], dwell = [];
   for (const L of prog) { if (L.quarter === 'farms') continue; if (!L.civic && DWELLING.test(L.key)) dwell.push(L); else fixed.push(L); }
@@ -170,13 +177,14 @@ module.exports = function hillTown(P) {
   /* ---------------------------------------------------------------- 2. the houses, row by row from the quarter's first row */
   const order = ['square', 'gate', 'bazaar', 'salvage', 'farmers', 'poor'];
   dwell.sort((a, b) => order.indexOf(a.quarter) - order.indexOf(b.quarter) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  /* the Atitlan tenth: every tenth house of a quarter's wealth (the owner's mix by lot count), the rest the scrap modular house */
+  /* the owner's mix by lot count within each quarter's wealth: of every ten houses the fifth an Atitlan stone house (classic Xanadu),
+     the second and seventh Qiblai row houses, the rest the scrap modular house */
   const nthOf = {}; for (const L of dwell) { const k = L.quarter + '|' + wealthOf(L); nthOf[L.id] = nthOf[k] = (nthOf[k] || 0) + 1; }
   const queue = dwell.slice();
   const rowsByK = rows.slice().sort((a, b) => a.k - b.k || (a.id < b.id ? -1 : 1));
   const tryHouse = (L, S, s) => {
     const wealth = wealthOf(L), v = (parseInt(L.id.split('.').pop(), 10) || 0);
-    const atl = nthOf[L.id] % 10 === 5;
+    const atl = nthOf[L.id] % 10 === 5, qb = nthOf[L.id] % 10 === 2 || nthOf[L.id] % 10 === 7;
     if (atl) {
       const H0 = atHouse(wealth, 'one', v % 2), lot = H0.lot, f = {x0: -lot.w / 2, x1: lot.w / 2, z0: -lot.d / 2, z1: lot.d / 2};
       /* front downhill: the street behind its back (-z) */
@@ -186,6 +194,17 @@ module.exports = function hillTown(P) {
       const Hf = atHouse(wealth, form, v % 2);
       const key = 'xa_atl_' + wealth + '~free' + (form === 'flat' ? '' : '+' + form);
       return {b, w: lot.w, rec: Object.assign({}, L, {key, v: v % 2, kit: 'xanadu-atitlan', x: r3(o[0]), z: r3(o[1]), y: r3(yS), ry: r3(ry), w: lot.w, d: lot.d, h: 14, form, base: r3(yS - Hf.frame.drop), kind: 'house'})};
+    }
+    if (qb) {
+      const H0 = qbHouse(wealth, 'one', v % 4), f0 = qbFoot(H0);
+      const sl = slotAt(S.pts, s + (f0.x1 - f0.x0) / 2, 0, f0.z1, 0, S.w); if (!sl) return null;
+      const b0 = boxOf(sl, f0), g0 = under(b0); if (g0.bad) return null;
+      const form = qbPick(wealth, g0.frontMax - g0.backMin); if (!form) return null;
+      const Hf = qbHouse(wealth, form, v % 4), f = qbFoot(Hf), sl2 = slotAt(S.pts, s + (f.x1 - f.x0) / 2, 0, f.z1, 0, S.w), b = boxOf(sl2, f);
+      const g = under(b); if (g.bad) return null; const y2 = g.frontMax, form2 = qbPick(wealth, y2 - g.backMin); if (form2 !== form && !(form === 'flat' && form2 === 'cellar')) return null;
+      const key = 'qb_mod_' + wealth + (form === 'flat' ? '' : '~' + form);
+      return {b, w: f.x1 - f.x0, rec: Object.assign({}, L, {key, v: form === 'flat' ? v % 24 : v % 4, kit: 'qiblai', x: r3(sl2.x), z: r3(sl2.z), y: r3(y2), ry: r3(sl2.ry),
+        w: r3(f.x1 - f.x0), d: r3(f.z1 - f.z0), h: 14, form, base: r3(y2 + Hf.frame.yU), kind: 'house', terrace: S.id, _s: s})};
     }
     const row = wealth !== 'rich', frame = row ? 'row' : undefined, vv = v % 4;
     const H0 = xsHouse(wealth, frame, 'one', vv), f0 = xsFoot(H0);
@@ -203,7 +222,8 @@ module.exports = function hillTown(P) {
   /* the rows are filled in order, each slot taking the first of the next LOOK queued houses that fits there (a deep house, too
      deep for the steep band, waits for a gentler row instead of holding up the queue), none below its quarter's first row;
      a second pass sets what is left into the gaps */
-  const LOOK = 12;
+  const LOOK = 40;   /* wide enough that the houses no slot on the steep band can take (the rich, a deep Qiblai house) do not hide the
+                       quarter's rows behind them (at 12 they did, and the salvage and farmers' quarters climbed 250 m) */
   let left = queue.slice();
   for (let pass = 0; pass < 2 && left.length; pass++) {
     for (const S of rowsByK.map(R => ({pts: R.pts, w: ROW_W, id: R.id, k: R.k}))) {
@@ -218,7 +238,8 @@ module.exports = function hillTown(P) {
         if (!hit) { s += 2; continue; }
         const L = left.splice(hj, 1)[0]; hit.rec.tord = 0; commit(L, hit.rec, hit.b);
         rep.forms[hit.rec.form] = (rep.forms[hit.rec.form] || 0) + 1; rep.kits[hit.rec.kit] = (rep.kits[hit.rec.kit] || 0) + 1;
-        s += hit.w + (hit.rec.key.includes('~row') ? .05 : 1.6);
+        /* a scrap row house wall to wall; a Qiblai house beside its neighbour (its own 0.36 m end pads keep the gap); the rest 1.6 m apart */
+        s += hit.w + (hit.rec.key.includes('~row') || hit.rec.kit === 'qiblai' ? .05 : 1.6);
       }
     }
   }

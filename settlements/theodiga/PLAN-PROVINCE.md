@@ -288,9 +288,16 @@ hill town lays 420 buildings, 3,796 people, none unplaced, on 27 terrace streets
   benches, the leat falling joined over the ground and clear of the town, each with a negative).
 - **Not yet:** the cistern chain under Gate Square from the dam's works, the leat's sluices and the town's fountains, rills, bath
   and dyers (2b); the stair lanes are still ramps on the 0.8 slope between benches; a stair-lane flight's first step is on
-  the deck; the mix is 83/8/9 by lots (338 scrap, 34 Qiblai, 36 Atitlan), short of 70/20/10, because Qiblai's modular houses
-  (`89q6a`) have no slope forms (a P2-sized job: QBMOD's undercroft forms and the pack); classic Xanadu's tenth is drawn from
-  the Atitlan stone houses, which have the slope forms, not XMOD `xa_mod_*`.
+  the deck; classic Xanadu's tenth is drawn from the Atitlan stone houses, which have the slope forms, not XMOD `xa_mod_*`.
+- **The mix (P3b, 2026-12-15):** QMOD (`kits/qiblai/src/89q6a`) has the slope forms (cellar, one, one-tall, two, two-tall:
+  undercroft storeys under the street floor with a back door onto the terrace below, a shallower hill depth `Dhill`, the
+  cap allowance `UNDER_CAP` per undercroft storey; drawn in `89q6c`, menu `kits/qiblai/mod-menu.json`, rooms in
+  `mod-record.json`), and the hill town takes the second and seventh of every ten houses as Qiblai row houses: 69/20/11 by
+  lots (238 scrap, 70 Qiblai, 36 Atitlan of 344 houses; test-th-town-world checks it within 4 points, with a negative). The
+  look-ahead is 40 (at 12 the deep houses held the salvage and farmers' quarters' rows and they climbed 250 m). The scrap
+  slope forms no longer get the Xanadu wrapper's generic undercroft as well (`72-xa-helpers.js` ownSlope). **Owed:** the
+  qiblai and xanadu-scrap packs and xanadu-rooms.json rebuilt with the menus (C: was under 20 GB free), then the Godot
+  town test and RTX shots.
 
 Throughout, the xs01 performance test is held at Theodiga with no fps loss. The town and villages are gated by distance
 as the stations are (d17d656af).
