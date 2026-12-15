@@ -276,6 +276,7 @@ func setup_simulation(p_town: RefCounted, p_ground: RefCounted, day: float, hour
 		var ws: Dictionary = IsSimWards.adapt(simdata, laid, town.get("js_lot_ids"))
 		for k: String in ws.keys():
 			metrics["wards_" + k] = ws[k]
+	_add_venue_places()
 	var t := Time.get_ticks_msec()
 	_build_nav()
 	metrics["ms_nav"] = Time.get_ticks_msec() - t
@@ -309,6 +310,31 @@ func setup_simulation(p_town: RefCounted, p_ground: RefCounted, day: float, hour
 	if str(town.get("plan_kind")) == "wards":
 		hooks = IsHooks.new()
 		hooks.call("setup", self)
+
+
+## the systemic venues' lots (isles/is_town.gd VENUES) as places in the page's record shape, of the page's own kinds
+## (KIND_ROLE: residence, hall, temple, warehouse), each staffed and none slept in; its door on the footprint's front edge
+var venue_place_ids: Array = []
+
+func _add_venue_places() -> void:
+	venue_place_ids.clear()
+	var places_arr: Array = simdata.get("places", [])
+	for L_v: Variant in (laid.get("lots", []) as Array):
+		var L: Dictionary = L_v
+		if str(L.get("venue", "")) == "" or not KIND_ROLE.has(str(L.get("kind", ""))):
+			continue
+		var ry: float = float(L.get("ry", 0.0))
+		var r: float = float(L["d"]) * 0.5 + 0.6
+		var y: float = float(L.get("y", 0.0)) if L.get("y") != null else 0.0
+		var pid := "%s.%s" % [town_id, str(L["id"]).get_slice(".", 2)]
+		places_arr.append({"id": pid, "name": str(L.get("name", "")), "kind": str(L["kind"]),
+			"x": float(L["x"]), "z": float(L["z"]), "y": y, "ry": ry,
+			"door": {"x": snappedf(float(L["x"]) + sin(ry) * r, 0.01), "z": snappedf(float(L["z"]) + cos(ry) * r, 0.01), "y": y},
+			"activities": {"WORK": 8}, "indoor": true, "people": 0, "cls": "civic", "rentBeds": 0, "layer": "pedestrian", "wander": 0,
+			"tags": {"key": str(L["key"]), "lot": str(L["id"]), "cls": "civic", "district": "venue", "role": str(L.get("role", "")), "venue": str(L["venue"])}})
+		venue_place_ids.append(pid)
+	simdata["places"] = places_arr
+	metrics["venue_places"] = venue_place_ids.size()
 
 
 func _h(a: int, b: int, c: int = 0) -> float:
