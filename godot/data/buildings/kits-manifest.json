@@ -2849,8 +2849,211 @@
      "venue": "workshop"
     }
    }
+  },
+  "industry-transport": {
+   "id": "industry-transport",
+   "name": "Industry: transport and trade (workshop I/O chains)",
+   "culture": "mixed",
+   "lineage": "native",
+   "pack": "industry-transport",
+   "native": true,
+   "defaultDoorH": 2.2,
+   "access": "ground",
+   "pieceCount": 10,
+   "tradeCount": 0,
+   "order": [
+    "vern_cable_oil_rig",
+    "trade_date_press",
+    "yt_prohibition_gate",
+    "tal_transfer_serai",
+    "br_foothill_transfer_pen",
+    "br_landcrab_jetty",
+    "br_flyer_elevator_tree",
+    "hl_rep_nauen_boatyard",
+    "hl_rep_lake_quay",
+    "yu_customs_gate"
+   ],
+   "trades": {},
+   "pieces": {
+    "vern_cable_oil_rig": {
+     "name": "Forgemasters' cable-tool oil rig",
+     "w": 21.395,
+     "d": 10.0,
+     "h": 18.0,
+     "variants": 1,
+     "family": "oil_rig",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "oil_rig",
+      "industry",
+      "transport"
+     ],
+     "doorH": 2.4,
+     "culture": "iziz-vernacular",
+     "venue": "workshop"
+    },
+    "trade_date_press": {
+     "name": "Date-honey press (madbasa)",
+     "w": 16.3,
+     "d": 13.6,
+     "h": 6.24,
+     "variants": 1,
+     "family": "date_press",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "date_press",
+      "food"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "workshop"
+    },
+    "yt_prohibition_gate": {
+     "name": "White Pass toll and dry-law inspection post",
+     "w": 27.52,
+     "d": 14.88,
+     "h": 8.38,
+     "variants": 1,
+     "family": "prohibition_gate",
+     "wealth": 0.5,
+     "types": [
+      "customs_gate",
+      "toll_gate",
+      "prohibition_post"
+     ],
+     "doorH": 3.0,
+     "culture": "yeti",
+     "venue": "customs_gate"
+    },
+    "tal_transfer_serai": {
+     "name": "Foothill transfer serai and lung-salt depot",
+     "w": 26.634,
+     "d": 23.3,
+     "h": 9.55,
+     "variants": 1,
+     "family": "transfer_serai",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "caravanserai",
+      "transfer",
+      "transport"
+     ],
+     "doorH": 2.6,
+     "culture": "talia",
+     "venue": "workshop"
+    },
+    "br_foothill_transfer_pen": {
+     "name": "Foothill transfer pen (Longcrawler to mule)",
+     "w": 25.419,
+     "d": 18.259,
+     "h": 8.531,
+     "variants": 1,
+     "family": "transfer_pen",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "transfer",
+      "pen",
+      "transport"
+     ],
+     "doorH": 2.7,
+     "culture": "beast-riders",
+     "venue": "workshop"
+    },
+    "br_landcrab_jetty": {
+     "name": "Land-Crab jetty (crab stalls and salvage store)",
+     "w": 22.887,
+     "d": 29.755,
+     "h": 7.4,
+     "variants": 1,
+     "family": "landcrab_jetty",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "jetty",
+      "stable",
+      "salvage",
+      "transport"
+     ],
+     "doorH": 2.2,
+     "culture": "beast-riders",
+     "venue": "workshop"
+    },
+    "br_flyer_elevator_tree": {
+     "name": "Flyer elevator tree (root-gate winch, cage and crown deck)",
+     "w": 16.0,
+     "d": 22.119,
+     "h": 30.192,
+     "variants": 1,
+     "family": "elevator_tree",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "elevator",
+      "gate",
+      "transport"
+     ],
+     "doorH": 2.7,
+     "culture": "beast-riders",
+     "venue": "workshop"
+    },
+    "hl_rep_nauen_boatyard": {
+     "name": "Nauen barge yard",
+     "w": 18.075,
+     "d": 26.83,
+     "h": 12.899,
+     "variants": 1,
+     "family": "boatyard",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "boatyard",
+      "transport"
+     ],
+     "doorH": 2.5,
+     "culture": "highlands-republican",
+     "venue": "workshop"
+    },
+    "hl_rep_lake_quay": {
+     "name": "Lake quay (harbour office and transit shed)",
+     "w": 30.0,
+     "d": 19.89,
+     "h": 10.873,
+     "variants": 1,
+     "family": "quay",
+     "wealth": 0.5,
+     "types": [
+      "quay",
+      "workshop",
+      "transport"
+     ],
+     "doorH": 2.5,
+     "culture": "highlands-republican",
+     "venue": "quay"
+    },
+    "yu_customs_gate": {
+     "name": "Caravan Gate and hawala clearinghouse",
+     "w": 28.3,
+     "d": 12.336,
+     "h": 10.74,
+     "variants": 1,
+     "family": "customs_gate",
+     "wealth": 0.5,
+     "types": [
+      "customs_gate",
+      "clearinghouse",
+      "caravan_gate"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "customs_gate"
+    }
+   }
   }
  },
- "kitCount": 12,
- "totalPieces": 156
+ "kitCount": 13,
+ "totalPieces": 166
 }
