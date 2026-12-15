@@ -69,7 +69,8 @@ const ALIASES := {
 
 # Ported kits that belong to a faction rather than a people (outlaws, pirates, mercenaries, guilds, geomancers): their
 # cards go to the "faction" register instead of "kit". The guild and mercenary halls have their own scene (faction:guild-halls).
-const FACTION_KITS := ["ringsea-pirates", "noahs-regret", "tents", "locus"]
+const FACTION_KITS := ["ringsea-pirates", "noahs-regret", "tents", "locus",
+	"salt-thirsters", "tin-skulls", "dust-devils", "highland-reivers", "lake-pirates"]
 
 
 ## The kits manifest's "kits" map plus every exported pack in res://data/kits that the manifest misses: a pack's sidecar

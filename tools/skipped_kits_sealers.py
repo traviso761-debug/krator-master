@@ -2159,6 +2159,53 @@ def _seal_pylon_ancients(spec):
 
 
 # ==============================================================================
+# ENGINE BAND KITS (kits/salt-thirsters, tin-skulls, dust-devils, archmen, hullfall: core/engine + core/modhouse records)
+# ==============================================================================
+def _seal_engine_band(spec):
+    """A standalone kit on core/engine whose houses are core/modhouse records (88p/88q) drawn by its own 88r/88s, with the
+    band's camp rows from core/camp (its build.py CORE_DIRS and CAMP_OPTIN). kit_pack's core-engine sealer reads its src/ in
+    place; this adds what that sealer does not load by default: core/modhouse and its helpers, core/space, core/tags, core/ruins,
+    core/camp and the band's opt-in camp file (spec['camp_optin'])."""
+    mh = ['core/modhouse/10-core-modhouse.js', 'core/modhouse/20-modhouse-donors.js'] + \
+        ['core/modhouse/' + m for m in _kp.MODHOUSE_HELPERS]
+    extra = mh + ['core/space/20-core-space.js'] + list(spec.get('camp_optin', ())) + list(spec.get('extra_src', ()))
+    s = dict(spec, extra_src=extra, needs_door_tags=True, needs_ruins=True, needs_camp=spec.get('camp', True))
+    return _kp._seal_core_engine(s)
+
+
+def _seal_vern_extra(spec):
+    """A vernacular kit's own seal (spec['base_mode']: kit_pack's _seal_vernacular branch) with the extra files a band's page
+    adds (spec['extra_files']: {page fragment name: repo path}), concatenated in the page's filename order. For the highland
+    bands drawn on the highlands sheet (kits/highlands/build.py --reivers, --lake-pirates): their records, planners, drawers and
+    the shared outlaw HQ and pirate cove rows from core/camp; spec['key_filter'] keeps the band's own defs."""
+    extra = {k: os.path.join(ROOT, *v.split('/')) for k, v in spec['extra_files'].items()}
+    orig = _kp._concat_bound
+
+    def _with_extra(files):
+        m = {os.path.basename(p): p for p in files}
+        m.update(extra)
+        # core/camp and core/ruins write their namespace through globalThis (the window proxy): declare them in the closure first,
+        # as kit_pack's core-engine head does, so the files' bare KCAMP / KRUINS reads find them
+        shim = 'var KCAMP = _KP_WIN.KCAMP || {}; _KP_WIN.KCAMP = KCAMP; var KRUINS = _KP_WIN.KRUINS || {}; _KP_WIN.KRUINS = KRUINS;' + NL
+        return shim + orig([m[k] for k in sorted(m)])
+
+    _kp._concat_bound = _with_extra
+    try:
+        js, sources = _kp._seal_vernacular(dict(spec, vern_mode=spec['base_mode']))
+    finally:
+        _kp._concat_bound = orig
+    return js, list(sources) + [rel(p) for p in extra.values()]
+
+
+_HL_BAND_BASE = {
+    '10-core-modhouse.js': 'core/modhouse/10-core-modhouse.js',
+    '88o9-nb-hulk-record.js': 'kits/north-basin/src/40-nb-hulk-record.js',
+    '88o7-core-ruins.js': 'core/ruins/20-core-ruins.js',
+    '88o8-core-ruins-host.js': 'core/ruins/21-core-ruins-host.js',
+}
+
+
+# ==============================================================================
 # MASTER REGISTRY OF NEW KITS (MATCHING tools/kit_pack.py KITS SCHEMA)
 # ==============================================================================
 NEW_KITS = [
@@ -2547,6 +2594,123 @@ NEW_KITS = [
         'defaultDoorH': 2.8,
         'access': 'ground',
     },
+    # Outlaw bands on core/engine (core/region/BANDITS-PIRATES-BOUNTIES-SCOPE.md): the band's shacks and its HQ's fixed pieces
+    {
+        'id': 'salt-thirsters',
+        'name': 'Salt-Thirsters (BF-05) Culvert HQ & Sub-Camp Shacks',
+        'culture': 'saltthirster',
+        'lineage': 'core_engine',
+        'sealer': 'engine_band',
+        'dir': 'kits/salt-thirsters',
+        'pack': 'salt-thirsters',
+        'camp_optin': ['core/camp/outlaws/54-camp-salt-thirsters.js'],
+        'defaultDoorH': 2.2,
+        'access': 'ground',
+    },
+    {
+        'id': 'tin-skulls',
+        'name': 'Tin-Skulls (BF-07) Crashed Launch Segment HQ & Wreck Shacks',
+        'culture': 'tinskull',
+        'lineage': 'core_engine',
+        'sealer': 'engine_band',
+        'dir': 'kits/tin-skulls',
+        'pack': 'tin-skulls',
+        'defaultDoorH': 2.2,
+        'access': 'ground',
+    },
+    {
+        'id': 'dust-devils',
+        'name': 'Dust-Devils (BF-12) Free Dasri Raider Camp',
+        'culture': 'dustdevil',
+        'lineage': 'core_engine',
+        'sealer': 'engine_band',
+        'dir': 'kits/dust-devils',
+        'pack': 'dust-devils',
+        'defaultDoorH': 2.2,
+        'access': 'ground',
+    },
+    # Highland bands on the highlands sheet (kits/highlands/build.py --reivers, --lake-pirates)
+    {
+        'id': 'highland-reivers',
+        'name': 'Red-Chalk Reivers (BF-04) Bastles, Peels, Code Pieces & Hold',
+        'culture': 'rustic',
+        'lineage': 'vernacular',
+        'sealer': 'vern_extra',
+        'base_mode': 'highlands-rustic',
+        'pack': 'highlands',
+        'key_filter': r'^rv_(house_|code$|lieup$|hold$)',
+        'extra_files': dict(_HL_BAND_BASE, **{
+            '88o1-camp-camp-cultures.js': 'core/camp/10-camp-cultures.js',
+            '88o2-camp-camp-census.js': 'core/camp/20-camp-census.js',
+            '88o3-camp-camp-pitch.js': 'core/camp/30-camp-pitch.js',
+            '88o4-camp-camp-outlaw.js': 'core/camp/50-camp-outlaw.js',
+            '88o5-camp-camp-outlaw-hq.js': 'core/camp/52-camp-outlaw-hq.js',
+            '88o6-camp-reivers.js': 'core/camp/outlaws/54-camp-reivers.js',
+            '88p-hl-rv-mod-record.js': 'kits/highlands/extra/88p-hl-rv-mod-record.js',
+            '88q-hl-rv-mod-plan.js': 'kits/highlands/extra/88q-hl-rv-mod-plan.js',
+            '88r-hl-rv-draw.js': 'kits/highlands/extra/88r-hl-rv-draw.js',
+            '88s-hl-rv-code.js': 'kits/highlands/extra/88s-hl-rv-code.js',
+            '88u-hl-rv-hold.js': 'kits/highlands/extra/88u-hl-rv-hold.js',
+        }),
+        'defaultDoorH': 2.2,
+        'access': 'ground',
+    },
+    {
+        'id': 'lake-pirates',
+        'name': 'Lake Reavers (PF-07) & Bargewreckers (PF-08) Houses, Pieces & Coves',
+        'culture': 'rustic',
+        'lineage': 'vernacular',
+        'sealer': 'vern_extra',
+        'base_mode': 'highlands-rustic',
+        'pack': 'highlands',
+        'key_filter': r'^(lr|bw)_',
+        'extra_files': dict(_HL_BAND_BASE, **{
+            '12b9-core-space.js': 'core/space/20-core-space.js',
+            '12c0-camp-cultures.js': 'core/camp/10-camp-cultures.js',
+            '12c1-camp-census.js': 'core/camp/20-camp-census.js',
+            '12c1p-camp-pitch.js': 'core/camp/30-camp-pitch.js',
+            '12c2-camp-outlaw.js': 'core/camp/50-camp-outlaw.js',
+            '12c3-camp-outlaw-hq.js': 'core/camp/52-camp-outlaw-hq.js',
+            '12c4-camp-pirate-cove.js': 'core/camp/53-camp-pirate-cove.js',
+            '12c5-camp-lake-pirates.js': 'core/camp/pirates/54-camp-lake-pirates.js',
+            '88p-hl-fr-mod-record.js': 'kits/highlands/extra/88p-hl-fr-mod-record.js',
+            '88p5-hl-lr-mod-record.js': 'kits/highlands/extra/88p-hl-lr-mod-record.js',
+            '88p6-hl-bw-mod-record.js': 'kits/highlands/extra/88p-hl-bw-mod-record.js',
+            '88q-hl-fr-mod-plan.js': 'kits/highlands/extra/88q-hl-fr-mod-plan.js',
+            '88q-hl-lp-plan.js': 'kits/highlands/extra/88q-hl-lp-plan.js',
+            '88r-hl-fr-mod-houses.js': 'kits/highlands/extra/88r-hl-fr-mod-houses.js',
+            '88r-hl-lp-draw.js': 'kits/highlands/extra/88r-hl-lp-draw.js',
+            '88s-hl-lp-pieces.js': 'kits/highlands/extra/88s-hl-lp-pieces.js',
+            '88u-hl-lp-cove.js': 'kits/highlands/extra/88u-hl-lp-cove.js',
+        }),
+        'defaultDoorH': 2.2,
+        'access': 'ground',
+    },
+    # Web-only culture kits on the same engine template
+    {
+        'id': 'archmen',
+        'name': 'Archmen (Ba-Aatzi) Rainforest, River & Lake Houses',
+        'culture': 'archmen',
+        'lineage': 'core_engine',
+        'sealer': 'engine_band',
+        'dir': 'kits/archmen',
+        'pack': 'archmen',
+        'camp': False,
+        'defaultDoorH': 2.3,
+        'access': 'ground',
+    },
+    {
+        'id': 'hullfall',
+        'name': 'Hullfall Station-Crater Scrap Village (Dasri)',
+        'culture': 'hullfall',
+        'lineage': 'core_engine',
+        'sealer': 'engine_band',
+        'dir': 'kits/hullfall',
+        'pack': 'hullfall',
+        'extra_src': ['kits/tin-skulls/src/40-ts-kit.js'],   # the Tin-Skulls toolkit, read in place (its build.py TS_IN_PLACE)
+        'defaultDoorH': 2.3,
+        'access': 'ground',
+    },
 ]
 
 NEW_KIT_BY_ID = {k['id']: k for k in NEW_KITS}
@@ -2607,6 +2771,8 @@ _SEALERS = {
     'ys_landmarks': _seal_ys_landmarks,
     'tabisti_desert': _seal_tabisti_desert,
     'pylon_ancients': _seal_pylon_ancients,
+    'engine_band': _seal_engine_band,
+    'vern_extra': _seal_vern_extra,
 }
 
 

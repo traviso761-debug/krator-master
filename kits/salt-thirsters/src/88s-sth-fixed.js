@@ -133,7 +133,7 @@ function sthfForge(o){const P0=STHFIX.PIECES.forge,B=STHMOD.BARREL,L=P0.L,hz=B.w
  W(mx+1.8,0,-.2,0,()=>{box('slab',0,0,0,.7,.55,.6,P('slab'));box('iron',0,.55,0,.9,.18,.14,P('iron'));box('iron',.42,.6,0,.2,.08,.08,P('iron'));});
  W(mx-2.2,0,.2,0,()=>{cyl('clay',0,0,0,.32,.7,P('clay'),10,.26);box('water',0,.66,0,.42,.01,.42,P('water'));});
  /* the tool rack, the charcoal sacks, the scrap pile waiting to be worked */
- W(mx+3.5,0,-hz+.25,0,()=>{box('wood',0,1.0,0,1.4,.06,.08,P('plank'));for(let i=0;i<5;i++)box('iron',-.55+i*.27,.5,.06,.04,.6,.02,P('iron'));});
+ W(mx+3.5,0,-hz+.05,0,()=>{box('wood',0,1.0,0,1.4,.06,.08,P('plank'));for(let i=0;i<5;i++)box('iron',-.55+i*.27,.5,.06,.04,.6,.02,P('iron'));});
  for(let i=0;i<3;i++)ellip('sack',mx-4.2+i*.65,.3,-hz+.5,.3,.3,.26,P('goathair'),0,6);
  for(let i=0;i<6;i++)box(i%2?'sheet':'iron',mx+3.2+(i%3)*.4,.05+Math.floor(i/3)*.1,1.3,.8,.05,.3,P(i%2?'sheet':'rust'),i*.6,0,.1);
  if(!o.inShell)for(const s of[-1,1])sthPartition(s*(L/2-.2),0,{name:'forge hide'});}

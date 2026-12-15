@@ -1,8 +1,8 @@
 {
   "format": "krator-kits-manifest",
   "version": 1,
-  "kitCount": 93,
-  "totalPieces": 3574,
+  "kitCount": 100,
+  "totalPieces": 3676,
   "kits": {
     "islanders": {
       "id": "islanders",
@@ -56173,6 +56173,1449 @@
           "types": [
             "multi-family dwelling",
             "civic"
+          ]
+        }
+      },
+      "trades": {}
+    },
+    "salt-thirsters": {
+      "id": "salt-thirsters",
+      "name": "Salt-Thirsters (BF-05) Culvert HQ & Sub-Camp Shacks",
+      "culture": "saltthirster",
+      "lineage": "core_engine",
+      "pack": "salt-thirsters",
+      "defaultDoorH": 2.2,
+      "access": "ground",
+      "pieceCount": 20,
+      "tradeCount": 0,
+      "order": [
+        "sth-culvert-raider",
+        "sth-culvert-sworn",
+        "sth-culvert-court",
+        "sth-highway-raider",
+        "sth-highway-sworn",
+        "sth-solta-raider",
+        "sth-solta-sworn",
+        "sthf-culvert",
+        "sthf-court",
+        "sthf-vault",
+        "sthf-stores",
+        "sthf-cistern",
+        "sthf-cages",
+        "sthf-forge",
+        "sthf-market",
+        "sthf-pen",
+        "sthf-gate",
+        "sthf-hide",
+        "sthf-cairn",
+        "sthf-barricade"
+      ],
+      "pieces": {
+        "sth-culvert-raider": {
+          "name": "Salt-Thirster shack (raider, culvert)",
+          "w": 12.0,
+          "d": 9.0,
+          "h": 5.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "sth-culvert-sworn": {
+          "name": "Salt-Thirster shack (sworn, culvert)",
+          "w": 12.0,
+          "d": 9.0,
+          "h": 5.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "sth-culvert-court": {
+          "name": "Salt-Thirster shack (court, culvert)",
+          "w": 12.0,
+          "d": 9.0,
+          "h": 5.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "sth-highway-raider": {
+          "name": "Salt-Thirster shack (raider, highway)",
+          "w": 9.0,
+          "d": 9.0,
+          "h": 4.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "sth-highway-sworn": {
+          "name": "Salt-Thirster shack (sworn, highway)",
+          "w": 12.0,
+          "d": 9.5,
+          "h": 4.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "sth-solta-raider": {
+          "name": "Salt-Thirster shack (raider, solta)",
+          "w": 9.0,
+          "d": 9.0,
+          "h": 4.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "sth-solta-sworn": {
+          "name": "Salt-Thirster shack (sworn, solta)",
+          "w": 12.0,
+          "d": 9.0,
+          "h": 4.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "sthf-culvert": {
+          "name": "Salt-Thirsters the culvert, the HQ shell",
+          "w": 132.0,
+          "d": 32.0,
+          "h": 7.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "sthf-court": {
+          "name": "Salt-Thirsters the court of Dry-Tongue under the light shaft",
+          "w": 19.4,
+          "d": 8.0,
+          "h": 5.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "civic"
+          ]
+        },
+        "sthf-vault": {
+          "name": "Salt-Thirsters the strongbox under the dais",
+          "w": 2.6,
+          "d": 1.8,
+          "h": 1.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "industry"
+          ]
+        },
+        "sthf-stores": {
+          "name": "Salt-Thirsters the dry store",
+          "w": 25.4,
+          "d": 8.0,
+          "h": 5.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "industry"
+          ]
+        },
+        "sthf-cistern": {
+          "name": "Salt-Thirsters the cistern behind the dam",
+          "w": 31.4,
+          "d": 8.0,
+          "h": 5.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "sthf-cages": {
+          "name": "Salt-Thirsters the cells of the captives",
+          "w": 17.4,
+          "d": 8.0,
+          "h": 5.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "sthf-forge": {
+          "name": "Salt-Thirsters the forge under the smoke hole",
+          "w": 13.4,
+          "d": 8.0,
+          "h": 5.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "industry"
+          ]
+        },
+        "sthf-market": {
+          "name": "Salt-Thirsters the dry market (the fence)",
+          "w": 14.0,
+          "d": 10.0,
+          "h": 3.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "market"
+          ]
+        },
+        "sthf-pen": {
+          "name": "Salt-Thirsters the donkey and camel pen",
+          "w": 18.0,
+          "d": 13.0,
+          "h": 2.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "farm"
+          ]
+        },
+        "sthf-gate": {
+          "name": "Salt-Thirsters the gate in the east mouth",
+          "w": 6.4,
+          "d": 3.0,
+          "h": 5.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "sthf-hide": {
+          "name": "Salt-Thirsters a lookout hide on the scarp",
+          "w": 4.4,
+          "d": 4.4,
+          "h": 2.2,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "sthf-cairn": {
+          "name": "Salt-Thirsters the drop cairn",
+          "w": 3.0,
+          "d": 3.0,
+          "h": 2.9,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "sthf-barricade": {
+          "name": "Salt-Thirsters a barricade of wrecked wagons",
+          "w": 10.0,
+          "d": 4.0,
+          "h": 2.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure"
+          ]
+        }
+      },
+      "trades": {}
+    },
+    "tin-skulls": {
+      "id": "tin-skulls",
+      "name": "Tin-Skulls (BF-07) Crashed Launch Segment HQ & Wreck Shacks",
+      "culture": "tinskull",
+      "lineage": "core_engine",
+      "pack": "tin-skulls",
+      "defaultDoorH": 2.2,
+      "access": "ground",
+      "pieceCount": 24,
+      "tradeCount": 0,
+      "order": [
+        "ts-wreck-unit",
+        "ts-wreck-senior",
+        "ts-wreck-prime",
+        "ts-rim-unit",
+        "ts-rim-senior",
+        "ts-rim-prime",
+        "ts-basin-unit",
+        "ts-basin-senior",
+        "ts-basin-prime",
+        "tsw-segment",
+        "tsw-crater",
+        "tsw-engines",
+        "tsw-crumple",
+        "tsw-terrace",
+        "tsw-overhang",
+        "tsf-gate",
+        "tsf-cistern",
+        "tsf-plateshop",
+        "tsf-chapel",
+        "tsf-mast",
+        "tsf-cages",
+        "tsf-declare",
+        "tsf-picket",
+        "tsf-sandbed"
+      ],
+      "pieces": {
+        "ts-wreck-unit": {
+          "name": "Tin-Skull shanty (unit, at the wreck)",
+          "w": 9.0,
+          "d": 10.0,
+          "h": 6.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "ts-wreck-senior": {
+          "name": "Tin-Skull shanty (senior, at the wreck)",
+          "w": 12.5,
+          "d": 10.0,
+          "h": 6.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "ts-wreck-prime": {
+          "name": "Tin-Skull shanty (prime, at the wreck)",
+          "w": 16.0,
+          "d": 10.0,
+          "h": 6.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "ts-rim-unit": {
+          "name": "Tin-Skull shanty (unit, Catch rim sub-camp)",
+          "w": 9.0,
+          "d": 10.0,
+          "h": 6.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "ts-rim-senior": {
+          "name": "Tin-Skull shanty (senior, Catch rim sub-camp)",
+          "w": 12.5,
+          "d": 10.0,
+          "h": 6.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "ts-rim-prime": {
+          "name": "Tin-Skull shanty (prime, Catch rim sub-camp)",
+          "w": 16.0,
+          "d": 10.0,
+          "h": 6.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "ts-basin-unit": {
+          "name": "Tin-Skull shanty (unit, SE basin sub-camp)",
+          "w": 9.0,
+          "d": 10.0,
+          "h": 6.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "ts-basin-senior": {
+          "name": "Tin-Skull shanty (senior, SE basin sub-camp)",
+          "w": 12.5,
+          "d": 10.0,
+          "h": 6.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "ts-basin-prime": {
+          "name": "Tin-Skull shanty (prime, SE basin sub-camp)",
+          "w": 16.0,
+          "d": 10.0,
+          "h": 6.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "tsw-segment": {
+          "name": "Launch wreck, the HQ segment",
+          "w": 220.09,
+          "d": 170.0,
+          "h": 99.05,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ]
+        },
+        "tsw-crater": {
+          "name": "Launch wreck, the gouge, the spring and the nose",
+          "w": 300.0,
+          "d": 560.0,
+          "h": 70.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "tsw-engines": {
+          "name": "Launch wreck, the engine block",
+          "w": 560.0,
+          "d": 560.0,
+          "h": 200.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "tsw-crumple": {
+          "name": "Launch wreck, the crumpled top of the body",
+          "w": 240.0,
+          "d": 160.0,
+          "h": 62.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "tsw-terrace": {
+          "name": "Launch wreck, a torn terrace",
+          "w": 46.0,
+          "d": 34.0,
+          "h": 14.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "tsw-overhang": {
+          "name": "Launch wreck, a hull vault over households",
+          "w": 100.0,
+          "d": 36.0,
+          "h": 9.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "tsf-gate": {
+          "name": "Tin-Skull the gate",
+          "w": 14.0,
+          "d": 6.0,
+          "h": 9.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ]
+        },
+        "tsf-cistern": {
+          "name": "Tin-Skull the crater cistern",
+          "w": 16.0,
+          "d": 9.0,
+          "h": 6.6,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "tsf-plateshop": {
+          "name": "Tin-Skull the Plate Shop",
+          "w": 12.0,
+          "d": 9.0,
+          "h": 5.2,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ]
+        },
+        "tsf-chapel": {
+          "name": "Tin-Skull the Oil Chapel",
+          "w": 20.0,
+          "d": 22.0,
+          "h": 16.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "religious"
+          ]
+        },
+        "tsf-mast": {
+          "name": "Tin-Skull the Listening Mast",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 18.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ]
+        },
+        "tsf-cages": {
+          "name": "Tin-Skull the yard cages",
+          "w": 8.0,
+          "d": 4.4,
+          "h": 2.8,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ]
+        },
+        "tsf-declare": {
+          "name": "Tin-Skull the Declaration Post",
+          "w": 9.0,
+          "d": 7.0,
+          "h": 4.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "market"
+          ]
+        },
+        "tsf-picket": {
+          "name": "Tin-Skull the picket line",
+          "w": 16.0,
+          "d": 5.0,
+          "h": 2.6,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "farm"
+          ]
+        },
+        "tsf-sandbed": {
+          "name": "Tin-Skull a sand bed",
+          "w": 3.4,
+          "d": 1.8,
+          "h": 0.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ]
+        }
+      },
+      "trades": {}
+    },
+    "dust-devils": {
+      "id": "dust-devils",
+      "name": "Dust-Devils (BF-12) Free Dasri Raider Camp",
+      "culture": "dustdevil",
+      "lineage": "core_engine",
+      "pack": "dust-devils",
+      "defaultDoorH": 2.2,
+      "access": "ground",
+      "pieceCount": 16,
+      "tradeCount": 0,
+      "order": [
+        "ddv-wickiup",
+        "ddv-blacktent",
+        "ddv-ramada",
+        "ddv-shelter",
+        "ddv-lodge",
+        "ddv-breastwork",
+        "ddv-tinaja",
+        "ddv-roastpit",
+        "ddv-remuda",
+        "ddv-forge",
+        "ddv-trade",
+        "ddv-handrock",
+        "ddv-sweat",
+        "ddv-dance",
+        "ddv-hq-summer",
+        "ddv-hq-winter"
+      ],
+      "pieces": {
+        "ddv-wickiup": {
+          "name": "Dust-Devil a wickiup",
+          "w": 6.4,
+          "d": 6.4,
+          "h": 3.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "ddv-blacktent": {
+          "name": "Dust-Devil the black tent of Old Woman Crow",
+          "w": 11.0,
+          "d": 7.4,
+          "h": 3.2,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "ddv-ramada": {
+          "name": "Dust-Devil a ramada",
+          "w": 7.0,
+          "d": 5.0,
+          "h": 3.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "ddv-shelter": {
+          "name": "Dust-Devil the shelter, the vault",
+          "w": 8.0,
+          "d": 7.0,
+          "h": 4.8,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ]
+        },
+        "ddv-lodge": {
+          "name": "Dust-Devil the captives lodge",
+          "w": 7.0,
+          "d": 4.4,
+          "h": 2.8,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ]
+        },
+        "ddv-breastwork": {
+          "name": "Dust-Devil a breastwork",
+          "w": 14.0,
+          "d": 5.0,
+          "h": 3.6,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ]
+        },
+        "ddv-tinaja": {
+          "name": "Dust-Devil the tinaja, a rock pool",
+          "w": 9.0,
+          "d": 9.0,
+          "h": 2.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "ddv-roastpit": {
+          "name": "Dust-Devil the roasting pit",
+          "w": 7.0,
+          "d": 7.0,
+          "h": 1.2,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ]
+        },
+        "ddv-remuda": {
+          "name": "Dust-Devil the remuda",
+          "w": 26.0,
+          "d": 26.0,
+          "h": 2.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "farm"
+          ]
+        },
+        "ddv-forge": {
+          "name": "Dust-Devil the forge",
+          "w": 7.0,
+          "d": 6.0,
+          "h": 3.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ]
+        },
+        "ddv-trade": {
+          "name": "Dust-Devil the trade jacal",
+          "w": 7.0,
+          "d": 6.0,
+          "h": 3.2,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "market"
+          ]
+        },
+        "ddv-handrock": {
+          "name": "Dust-Devil the hand rock",
+          "w": 6.0,
+          "d": 5.0,
+          "h": 3.2,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "religious"
+          ]
+        },
+        "ddv-sweat": {
+          "name": "Dust-Devil a sweat lodge",
+          "w": 4.4,
+          "d": 4.4,
+          "h": 1.6,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "religious"
+          ]
+        },
+        "ddv-dance": {
+          "name": "Dust-Devil the dance ground",
+          "w": 16.0,
+          "d": 16.0,
+          "h": 2.2,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "religious"
+          ]
+        },
+        "ddv-hq-summer": {
+          "name": "Dust-Devil HQ at the Crows Table, summer",
+          "w": 86.0,
+          "d": 303.0,
+          "h": 9.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ]
+        },
+        "ddv-hq-winter": {
+          "name": "Dust-Devil HQ at the Thorn, winter",
+          "w": 80.0,
+          "d": 282.0,
+          "h": 9.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "military"
+          ]
+        }
+      },
+      "trades": {}
+    },
+    "highland-reivers": {
+      "id": "highland-reivers",
+      "name": "Red-Chalk Reivers (BF-04) Bastles, Peels, Code Pieces & Hold",
+      "culture": "rustic",
+      "lineage": "vernacular",
+      "pack": "highlands",
+      "defaultDoorH": 2.2,
+      "access": "ground",
+      "pieceCount": 6,
+      "tradeCount": 0,
+      "order": [
+        "rv_house_poor",
+        "rv_house_middle",
+        "rv_house_rich",
+        "rv_code",
+        "rv_lieup",
+        "rv_hold"
+      ],
+      "pieces": {
+        "rv_house_poor": {
+          "name": "Reivers' Shieling",
+          "w": 18.0,
+          "d": 12.0,
+          "h": 6.0,
+          "variants": 6,
+          "family": "Red-Chalk Reivers",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "rv_house_middle": {
+          "name": "Reivers' Bastle",
+          "w": 18.0,
+          "d": 15.0,
+          "h": 10.0,
+          "variants": 6,
+          "family": "Red-Chalk Reivers",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "rv_house_rich": {
+          "name": "Reivers' Half-Peel",
+          "w": 22.0,
+          "d": 15.0,
+          "h": 14.0,
+          "variants": 6,
+          "family": "Red-Chalk Reivers",
+          "wealth": "rich",
+          "types": [
+            "military"
+          ]
+        },
+        "rv_code": {
+          "name": "Reivers' Code and Camp Pieces",
+          "w": 24.0,
+          "d": 15.0,
+          "h": 8.0,
+          "variants": 16,
+          "family": "Red-Chalk Reivers",
+          "wealth": "civic",
+          "types": [
+            "landmark"
+          ]
+        },
+        "rv_lieup": {
+          "name": "Reivers' Lie-Up (Sub-Camp)",
+          "w": 46.0,
+          "d": 48.0,
+          "h": 8.0,
+          "variants": 3,
+          "family": "Red-Chalk Reivers",
+          "wealth": "civic",
+          "types": [
+            "military"
+          ]
+        },
+        "rv_hold": {
+          "name": "Red-Chalk Reivers' Hold",
+          "w": 380.0,
+          "d": 80.0,
+          "h": 24.0,
+          "variants": 5,
+          "family": "Red-Chalk Reivers",
+          "wealth": "civic",
+          "types": [
+            "military"
+          ]
+        }
+      },
+      "trades": {}
+    },
+    "lake-pirates": {
+      "id": "lake-pirates",
+      "name": "Lake Reavers (PF-07) & Bargewreckers (PF-08) Houses, Pieces & Coves",
+      "culture": "rustic",
+      "lineage": "vernacular",
+      "pack": "highlands",
+      "defaultDoorH": 2.2,
+      "access": "ground",
+      "pieceCount": 8,
+      "tradeCount": 0,
+      "order": [
+        "lr_house",
+        "bw_house",
+        "lr_piece",
+        "bw_piece",
+        "lr_cove",
+        "bw_cove",
+        "lr_post",
+        "bw_post"
+      ],
+      "pieces": {
+        "lr_house": {
+          "name": "Lake Reaver House",
+          "w": 24.0,
+          "d": 22.0,
+          "h": 10.0,
+          "variants": 4,
+          "family": "Lake Reavers",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "bw_house": {
+          "name": "Bargewrecker House",
+          "w": 30.0,
+          "d": 28.0,
+          "h": 10.0,
+          "variants": 4,
+          "family": "Bargewreckers",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "lr_piece": {
+          "name": "Lake Reavers Piece",
+          "w": 24.0,
+          "d": 34.0,
+          "h": 14.0,
+          "variants": 1,
+          "family": "Lake Reavers",
+          "wealth": "civic",
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "bw_piece": {
+          "name": "Bargewreckers Piece",
+          "w": 24.0,
+          "d": 34.0,
+          "h": 14.0,
+          "variants": 1,
+          "family": "Bargewreckers",
+          "wealth": "civic",
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "lr_cove": {
+          "name": "The Lake Reavers' cove",
+          "w": 140.0,
+          "d": 290.0,
+          "h": 20.0,
+          "variants": 4,
+          "family": "Lake Reavers",
+          "wealth": "civic",
+          "types": [
+            "military"
+          ]
+        },
+        "bw_cove": {
+          "name": "The Bargewreckers' hamlet",
+          "w": 140.0,
+          "d": 290.0,
+          "h": 20.0,
+          "variants": 4,
+          "family": "Bargewreckers",
+          "wealth": "civic",
+          "types": [
+            "military"
+          ]
+        },
+        "lr_post": {
+          "name": "A Lake Reaver skiff post",
+          "w": 380.0,
+          "d": 190.0,
+          "h": 12.0,
+          "variants": 2,
+          "family": "Lake Reavers",
+          "wealth": "civic",
+          "types": [
+            "military"
+          ]
+        },
+        "bw_post": {
+          "name": "A Bargewrecker reed post",
+          "w": 380.0,
+          "d": 190.0,
+          "h": 12.0,
+          "variants": 2,
+          "family": "Bargewreckers",
+          "wealth": "civic",
+          "types": [
+            "military"
+          ]
+        }
+      },
+      "trades": {}
+    },
+    "archmen": {
+      "id": "archmen",
+      "name": "Archmen (Ba-Aatzi) Rainforest, River & Lake Houses",
+      "culture": "archmen",
+      "lineage": "core_engine",
+      "pack": "archmen",
+      "defaultDoorH": 2.3,
+      "access": "ground",
+      "pieceCount": 17,
+      "tradeCount": 0,
+      "order": [
+        "am-strand-commoner",
+        "am-strand-lineage",
+        "am-strand-chief",
+        "am-laterite-commoner",
+        "am-laterite-lineage",
+        "am-laterite-chief",
+        "am-lake-commoner",
+        "am-lake-lineage",
+        "am-lake-chief",
+        "amf-great-house",
+        "amf-council-shade",
+        "amf-granaries",
+        "amf-platform-shrine",
+        "amf-flame-shrine",
+        "amf-canoe-shed",
+        "amf-greenstone",
+        "amf-refuge-mound"
+      ],
+      "pieces": {
+        "am-strand-commoner": {
+          "name": "Archmen cone house (commoner, strand)",
+          "w": 15.5,
+          "d": 16.5,
+          "h": 11.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "am-strand-lineage": {
+          "name": "Archmen cone house (lineage, strand)",
+          "w": 16.5,
+          "d": 17.5,
+          "h": 12.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "am-strand-chief": {
+          "name": "Archmen cone house (chief, strand)",
+          "w": 18.5,
+          "d": 19.5,
+          "h": 14.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "am-laterite-commoner": {
+          "name": "Archmen compound (commoner, laterite)",
+          "w": 23.5,
+          "d": 24.5,
+          "h": 9.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "am-laterite-lineage": {
+          "name": "Archmen compound (lineage, laterite)",
+          "w": 24.5,
+          "d": 25.5,
+          "h": 11.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "am-laterite-chief": {
+          "name": "Archmen compound (chief, laterite)",
+          "w": 25.5,
+          "d": 26.5,
+          "h": 11.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "am-lake-commoner": {
+          "name": "Archmen platform house (commoner, lake)",
+          "w": 17.0,
+          "d": 20.5,
+          "h": 10.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "am-lake-lineage": {
+          "name": "Archmen platform house (lineage, lake)",
+          "w": 21.0,
+          "d": 23.5,
+          "h": 11.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "am-lake-chief": {
+          "name": "Archmen platform house (chief, lake)",
+          "w": 26.0,
+          "d": 25.5,
+          "h": 11.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "amf-great-house": {
+          "name": "Archmen chief's great house and its avenue",
+          "w": 17.0,
+          "d": 40.0,
+          "h": 19.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "civic"
+          ]
+        },
+        "amf-council-shade": {
+          "name": "Archmen council shade",
+          "w": 12.0,
+          "d": 9.5,
+          "h": 6.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "civic"
+          ]
+        },
+        "amf-granaries": {
+          "name": "Archmen granary group",
+          "w": 12.5,
+          "d": 12.5,
+          "h": 4.6,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "farm"
+          ]
+        },
+        "amf-platform-shrine": {
+          "name": "Archmen stepped platform shrine",
+          "w": 12.0,
+          "d": 15.0,
+          "h": 9.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "religious"
+          ]
+        },
+        "amf-flame-shrine": {
+          "name": "Archmen flame shrine at a hydrogen seep",
+          "w": 9.0,
+          "d": 9.0,
+          "h": 4.6,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "religious"
+          ]
+        },
+        "amf-canoe-shed": {
+          "name": "Archmen canoe shed",
+          "w": 14.0,
+          "d": 8.0,
+          "h": 6.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "industry"
+          ]
+        },
+        "amf-greenstone": {
+          "name": "Archmen greenstone workshop",
+          "w": 11.0,
+          "d": 10.5,
+          "h": 8.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "industry"
+          ]
+        },
+        "amf-refuge-mound": {
+          "name": "Archmen refuge mound",
+          "w": 22.0,
+          "d": 25.0,
+          "h": 10.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure"
+          ]
+        }
+      },
+      "trades": {}
+    },
+    "hullfall": {
+      "id": "hullfall",
+      "name": "Hullfall Station-Crater Scrap Village (Dasri)",
+      "culture": "hullfall",
+      "lineage": "core_engine",
+      "pack": "hullfall",
+      "defaultDoorH": 2.3,
+      "access": "ground",
+      "pieceCount": 11,
+      "tradeCount": 0,
+      "order": [
+        "hlf-smith",
+        "hlf-hauler",
+        "hlf-buyers",
+        "hlf-forge",
+        "hlf-cutting",
+        "hlf-yard",
+        "hlf-well",
+        "hlf-rib",
+        "hlf-sealed",
+        "hlf-overhang",
+        "hlf-wall"
+      ],
+      "pieces": {
+        "hlf-smith": {
+          "name": "Hullfall a smith family house",
+          "w": 14.0,
+          "d": 12.0,
+          "h": 5.2,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single",
+            "industry"
+          ]
+        },
+        "hlf-hauler": {
+          "name": "Hullfall a hauler house",
+          "w": 7.0,
+          "d": 7.0,
+          "h": 3.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "hlf-buyers": {
+          "name": "Hullfall the Izani buyers house",
+          "w": 13.0,
+          "d": 10.0,
+          "h": 5.6,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "market",
+            "shop"
+          ]
+        },
+        "hlf-forge": {
+          "name": "Hullfall the cutting forge",
+          "w": 12.0,
+          "d": 9.0,
+          "h": 6.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ]
+        },
+        "hlf-cutting": {
+          "name": "Hullfall the cutting ground",
+          "w": 18.0,
+          "d": 12.0,
+          "h": 3.2,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ]
+        },
+        "hlf-yard": {
+          "name": "Hullfall the loading yard",
+          "w": 20.0,
+          "d": 14.0,
+          "h": 3.6,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "industry",
+            "infrastructure"
+          ]
+        },
+        "hlf-well": {
+          "name": "Hullfall the deep well",
+          "w": 10.0,
+          "d": 10.0,
+          "h": 5.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "hlf-rib": {
+          "name": "Hullfall the rib gate",
+          "w": 34.0,
+          "d": 10.0,
+          "h": 24.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "hlf-sealed": {
+          "name": "Hullfall the sealed compartment",
+          "w": 30.0,
+          "d": 16.0,
+          "h": 26.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "religious"
+          ]
+        },
+        "hlf-overhang": {
+          "name": "Hullfall a hull plate overhang",
+          "w": 66.0,
+          "d": 52.0,
+          "h": 40.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-multi",
+            "industry"
+          ]
+        },
+        "hlf-wall": {
+          "name": "Hullfall, a stretch of the crater wall",
+          "w": 292.0,
+          "d": 143.0,
+          "h": 46.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-multi",
+            "industry"
           ]
         }
       },
