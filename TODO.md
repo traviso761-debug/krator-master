@@ -311,6 +311,10 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 
 ## Ride along with the next all-builds rebuild
 
+- **The guarded ruins' furniture into the catalog** (2026-12-15): move `kits/ancients/furniture/krator-master-furniture-ancient-ruins.js`
+  (40 pieces: culture `ancient` `anr_*` and the new `delvers` `dv_*`) to `kits/catalog/`, list it in `core/catalog/files.json`, run
+  `kits/catalog/verify.py --assert` on it (z-fighting, hems, families), give `delvers` an interiors chain, then drop `RUIN_FURN_FILE` and
+  `ruin_furn_bundle()` from `kits/ancients/build.py` (the two ruins pages take the catalog's bundle instead). Its header says the same.
 - **BF-06's boss is "Cracked Davo"** (Travis, 2026-12-14; was "The Cracked Retort"): change `bossTitle` in `core/simulation/77-sim-6-outlaws.js` (it reaches 208 pages, so it waits for this rebuild) and the boss labels in `godot/tools/godot_native_garments/out/z_bandits_cluster2_manifest.json` (`kits/yuni/PLAN-GLASS-EATERS.md`). The plans, the scope and `core/region/data/stalker-tune.js` already say it. Bring the Glass-Eaters' furniture culture in (staged in `kits/yuni/furniture/krator-master-furniture-glass-eaters.js`, 15 pieces; its header says how: a new catalog culture reaches about 700 pages). In the same edit give the BF-06 template its camp row and HQ (`campRow: 'glass_eaters'`, `hq: 'KCAMP.glassEaters.hq'`: `core/camp/outlaws/53-camp-glass-eaters.js`, G4).
 - **BF-11 the Black Ninth's sim template** (Travis took the plan's defaults, 2026-12-14; `kits/xanadu/PLAN-BANDITS.md` XB5): add `XBCAMP.SIM_TEMPLATE` (`kits/xanadu/extra/88zi-xb-camp.js`) as `'BF-11'` in `SIM.OUTLAW_TEMPLATES` (`core/simulation/77-sim-6-outlaws.js`; it reaches 208 pages, so it waits for this rebuild) and move `test-outlaws.js`'s template count from 16 to 17 (more if PF-07/PF-08 land first).
 - **Multi-wing `core/roof` (`KROOF`) & Godot Phases 1–6 shipped** (2026-12-13; HTML pages being retired so HTML rebuilds skipped):
