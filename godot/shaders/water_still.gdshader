@@ -102,12 +102,31 @@ void fragment() {
 		vec3 bed = textureLod(screen_tex, ruv, clamp(depth_v * 0.2, 0.0, 1.5)).rgb;
 		vec3 trans = exp(-sigma * depth_v);
 		c_lin = mix(c_lin, bed * mix(vec3(1.0), c_lin * 6.0 + vec3(0.4), 0.45), trans * (1.0 - fresnel) * 0.85 * near_k);
-		// the foam line: a band a little over half a metre deep, broken by drifting noise, fading with distance
-		float band = 1.0 - smoothstep(0.0, 0.55, depth_v);
+		// the foam line (tuned 2026-12-14: it was a band down to 0.55 m deep, which on a gentle beach is many metres wide and
+		// read as a thick blotchy collar): its width is set across the ground, not in depth. The bed's slope under the
+		// water (the depth's change a metre along the surface, from the pixel derivatives) turns a width in metres into the
+		// depth it reaches; a waterline laps up and back (swash), with a thin lace left behind it on the shallows.
+		float px_m = max(length(fwidth(v_w)), 1e-4);
+		float slope_b = clamp(fwidth(depth_v) / px_m, 0.03, 1.5);
 		float t = atm_wave_t * 0.07;
-		float nz = wk_noise(v_p * 0.42 + vec2(t, -t * 0.7)) * 0.6 + wk_noise(v_p * 1.3 - vec2(t * 1.6, t)) * 0.4;
-		foam = shore_foam * band * smoothstep(0.38 - 0.3 * band, 0.78 - 0.2 * band, nz) * near_k;
-		c_lin = mix(c_lin, vec3(0.82, 0.86, 0.86), foam);
+		float n_a = wk_noise(v_p * 0.42 + vec2(t, -t * 0.7));
+		float n_b = wk_noise(v_p * 1.3 - vec2(t * 1.6, t));
+		float n_c = wk_noise(v_p * 3.1 + vec2(-t * 2.3, t * 1.9));
+		float n_d = wk_noise(v_p * 6.7 + vec2(t * 3.1, -t * 2.2));
+		// (the fine grains fade to their mean where a pixel spans them: no shimmer on a far shore)
+		n_c = mix(n_c, 0.5, smoothstep(0.08, 0.30, px_m));
+		n_d = mix(n_d, 0.5, smoothstep(0.04, 0.14, px_m));
+		float swash = 0.5 + 0.5 * sin(atm_wave_t * 0.55 + n_a * 5.0);
+		float line_d = slope_b * mix(0.5, 1.6, swash);               // the line: 0.5 to 1.6 m of shallows across the ground
+		float lace_d = slope_b * 4.0;                                  // the lace: out to about 4 m
+		float line = 1.0 - smoothstep(line_d * 0.35, line_d, depth_v);
+		float lace = (1.0 - smoothstep(lace_d * 0.4, lace_d, depth_v)) * (1.0 - line);
+		// a solid thin line at the contact, bubbly (fine-grained) foam behind it, a sparse lace further out
+		float core = 1.0 - smoothstep(0.0, line_d * 0.3, depth_v);
+		float f_line = max(core * (0.55 + 0.45 * n_b), line * smoothstep(0.48, 0.76, n_c * 0.55 + n_d * 0.45) * (0.6 + 0.4 * n_a));
+		float f_lace = lace * smoothstep(0.62, 0.74, n_c * 0.5 + n_d * 0.5) * 0.45;
+		foam = shore_foam * clamp(f_line + f_lace, 0.0, 1.0) * near_k * 0.85;
+		c_lin = mix(c_lin, vec3(0.74, 0.79, 0.80), foam);
 		// the contact softened (scaled with distance: a far bank's last centimetres are one depth-buffer step)
 		alpha *= mix(1.0, smoothstep(0.0, 0.10 + 0.0018 * dist, depth_v), near_k);
 	}
