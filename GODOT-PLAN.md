@@ -1,5 +1,10 @@
 # Krator to Godot: the audit and the port plan
 
+> **2026-12-15, owner: HTML pages are retired; Godot is the only target.** Godot-only methods (shaders, addons,
+> GDScript generators) are allowed and preferred. The "three.js generates and previews" split below is superseded:
+> new generators may be written in Godot directly, with no HTML twin. Existing pages and builds stay until the owner
+> rules on winding them down. Same note at the top of `CLAUDE.md`.
+
 The direction is set (`biomes/WORLD.md`, Travis, Oct 2026): three.js generates and previews, Godot runs the open
 world. This file is the repo-wide plan for getting there. It says how to audit every module, which parts are
 browser-native and get quarantined or retired, which parts cross over as data, and in what order. The per-module

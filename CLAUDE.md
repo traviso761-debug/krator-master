@@ -1,5 +1,13 @@
 # Krator — notes for Claude
 
+> **HTML PAGES ARE RETIRED (owner, 2026-12-15). GODOT IS THE ONLY TARGET.**
+> Godot-only methods (shaders, addons, GDScript generators, engine features) are allowed and preferred from now on.
+> New work goes in `godot/`; nothing new has to run in three.js or the browser, and nothing needs an HTML twin.
+> Where a rule below asks for HTML/Godot parity, a three.js page, an HTML verify or a page rebuild for *new* work,
+> this ruling overrides it. The existing pages, `build.py`s and `test_all.py` steps stay until the owner says how to
+> wind them down: do not delete or stop building them unasked. Existing `src/` generators stay a source to port
+> from or bake out of. `GODOT-PLAN.md` carries the same ruling.
+
 Krator is a set of procedural Three.js worlds (settlements, building kits,
 biomes). Each one is built from numbered `src/` fragments by its own `build.py`
 into a single self-contained HTML file.
