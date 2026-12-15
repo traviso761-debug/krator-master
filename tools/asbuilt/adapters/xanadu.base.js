@@ -72,7 +72,7 @@ function build(){if(ROOMS)return;if(O.trigger&&!O._t){O._t=1;O.trigger();}ROOMS=
  UNITS=Object.keys(byBuilding).filter(u=>byBuilding[u].length).map(u=>{const L=byBuilding[u];let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;const ys=[];
   L.forEach(r=>{r.poly.forEach(([x,z])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);});ys.push(r.y);});
   ys.sort((a,b)=>a-b);const lv=[];ys.forEach(y=>{if(!lv.length||y-lv[lv.length-1]>1)lv.push(y);});
-  return {id:u,name:(O.unitName&&O.unitName(u,L))||u,rect:{x0:x0-4,x1:x1+4,z0:z0-4,z1:z1+4},levels:lv.map((y,j)=>({y,name:j?'storey '+(j+1):'ground'}))};});
+  return {id:u,name:(O.unitName&&O.unitName(u,L))||u,rect:{x0:x0-4,x1:x1+4,z0:z0-4,z1:z1+4},levels:lv.map((y,j)=>({y,name:j?'storey '+(j+1):'ground'})),...(O.onlyLevels?{onlyLevels:true}:{})};});
  // O.extraRooms(): room records a page keeps outside the interiors sets (Torus's arcology decks), {rooms, pieces by room id};
  // their units come from O.extraUnits
  if(O.extraRooms){const X=O.extraRooms();X.rooms.forEach(r=>ROOMS.push(r));Object.assign(PIECES,X.pieces||{});}
