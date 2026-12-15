@@ -140,7 +140,7 @@
    ]
   },
   "egypt-harbour": {
-   "dir": "tudor-egypt-harbour/pieces",
+   "dir": "licensed/tudor-egypt-harbour/pieces",
    "ext": "gltf",
    "bevel": 0.0,
    "own_maps": true,
@@ -343,10 +343,10 @@
  },
  "rock_sets": {
   "godot-rock-pack-1": {
-   "file": "rocks/godot-rock-pack-1/rocks.glb",
+   "file": "licensed/rocks/godot-rock-pack-1/rocks.glb",
    "mesh_maps": {
-    "normal": "rocks/godot-rock-pack-1/tex/rocks_normal.png",
-    "oc": "rocks/godot-rock-pack-1/tex/rocks_oc.png"
+    "normal": "licensed/rocks/godot-rock-pack-1/tex/rocks_normal.png",
+    "oc": "licensed/rocks/godot-rock-pack-1/tex/rocks_oc.png"
    },
    "smooth": 0.0,
    "bevel": 0.0,
@@ -374,7 +374,7 @@
    ]
   },
   "psx": {
-   "dir": "rocks/psx-rocks",
+   "dir": "licensed/rocks/psx-rocks",
    "ext": "glb",
    "smooth": 0.54,
    "bevel": 0.05,
@@ -397,7 +397,7 @@
    ]
   },
   "dark-isles": {
-   "dir": "rocks/dark-isles",
+   "dir": "licensed/rocks/dark-isles",
    "ext": "fbx",
    "smooth": 0.54,
    "bevel": 0.04,
@@ -436,5 +436,5 @@
    "primary": "rock.sandstone.red"
   }
  },
- "about_rocks": "rock_sets: third-party rock meshes (INTAKE.md, Rocks); smooth is KratorKmat.smooth_and_bevel_rock_mesh cos_crease (0 = keep the pack normals), bevel the shader crease bevel in metres; mesh_maps the pack baked normal and occlusion/curvature atlas. rock_looks: a primary library rock set and an optional secondary laid on up-facing parts (rocks/rock_triplanar.gdshader)."
+ "about_rocks": "rock_sets: third-party rock meshes (INTAKE.md, Rocks); smooth is KratorKmat.smooth_and_bevel_rock_mesh cos_crease (0 = keep the pack normals), bevel the shader crease bevel in metres; mesh_maps the pack baked normal and occlusion/curvature atlas. rock_looks: a primary library rock set and an optional secondary laid on up-facing parts (licensed/rocks/rock_triplanar.gdshader)."
 }

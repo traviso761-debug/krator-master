@@ -40,12 +40,12 @@ modern brands is out.
 | Shop and Street Signs | 32 | **no** | | English signage; Krator's signs are its own scripts (`lore/tongues-of-krator.html`) |
 
 How to use one: `KThirdParty.decal("Decal_Wall_RisingDamp_02")` (a Decal at its real size; a wall decal projects along its
--Z onto a wall facing +Z, a ground decal down), or drag `city-decals/<group>/*.tscn` into a scene. Index: `city-decals/INDEX.md`.
+-Z onto a wall facing +Z, a ground decal down), or drag `licensed/city-decals/<group>/*.tscn` into a scene. Index: `licensed/city-decals/INDEX.md`.
 Next step if the owner agrees: let `kdecals.gd` draw these maps for its marks (soot -> ExhaustSoot, leak -> SillDrip /
 WaterStain, rut -> TyreTracksMud, worn -> MudSplash, puddle stays procedural) and give the kit packs' houses a decal pass
 seated on their drawn walls (the shot's method: a ray against the house's own triangles).
 
-**Licence**: kept out of anything public (`city-decals/LICENSES.md`). The repo must stay private while it holds them.
+**Licence**: kept out of anything public (`licensed/city-decals/LICENSES.md`): it lives in the private submodule `licensed/` (README.md, "Licensed packs").
 
 ## 2. Medieval Village MegaKit (Quaternius)
 
@@ -105,7 +105,7 @@ colours. Licence CC0, confirmed on quaternius.com (the zip has no licence file).
 The open world's rock is drawn from the scale model and the biome stations' own strata; these meshes are set dressing
 on that ground (boulders, outcrops, scree piles, a hero cliff where a station has none), never a stand-in for a
 station's builder (`godot/CLAUDE.md` rule 8). Every one is redressed in the material library through one surface,
-`rocks/rock_triplanar.gdshader` (`KTP.rock(set, id, look)`): a primary library rock and an optional secondary
+`licensed/rocks/rock_triplanar.gdshader` (`KTP.rock(set, id, look)`): a primary library rock and an optional secondary
 (moss, snow, sand, lichen) laid by height and slope on the up-facing parts, in world metres. Looks are in
 `pieces.json` `rock_looks`.
 
@@ -121,6 +121,14 @@ station's builder (`godot/CLAUDE.md` rule 8). Every one is redressed in the mate
 Fit: boulders and piles go where the biome kits' `gather`/scree tags put stone; cliffs only where a station has no
 strata of its own. A rock never stands on a cliff face (no trees on cliffs applies to boulders too) and is seated on
 the drawn ground by its lowest points.
+
+**Placed in the open world** (phases A-E of the rock placement research; `godot/krator/rocks/README.md`): a station's
+own landform pass can draw its boulders on these meshes (`KRATOR_KTP_ROCKS=1`, off by default); between the stations,
+`krock_stream.gd` scatters them by the ground's roles (talus under faces, riverbed bars, erratics, tors and outcrops
+baked from several meshes), mirrored, scaled, tilted and buried per instance, tinted by the bake's own rock colour.
+`rocks/rocks.json` holds the classes, palettes, looks and recipes. The meshes and the shader are in the private
+submodule `licensed/rocks/` (README.md, "Licensed packs"): without it nothing is scattered. Dark Isles stays out of the palettes until the
+#NoAI question is answered; the formations are baked in memory only (the Godot pack forbids repackaging).
 
 ## 6. VFX and other Godot addons (the second drop)
 
@@ -174,7 +182,7 @@ docks 24, roofs 21, wall supports 18, stairs 13, columns 12, balconies, wall pos
 windows, tunnels, props) on 20 atlas materials, 2K maps packed in the file. Licence: 3D Tudor's (`START HERE (1).txt`),
 one creator, finished projects, no redistribution.
 
-**Taken: 191 pieces** (`tudor-egypt-harbour/`, set `egypt-harbour` in `pieces.json`), exported one glTF each by a headless
+**Taken: 191 pieces** (`licensed/tudor-egypt-harbour/`, in the private submodule; set `egypt-harbour` in `pieces.json`), exported one glTF each by a headless
 Blender script (autoexec off), its maps tidied (`tools/tidy_gltf_set.py`): opaque or cut-out by the real alpha (the
 pack marks every atlas BLEND), emission dropped, 172 MB in all. **Kept in their own maps, not the library's**: the pieces
 are atlas-mapped (every face its own patch of a 2K sheet), so a library surface cannot follow their carved trim the way
@@ -183,7 +191,7 @@ Hook already. Collision per mesh (trimesh, both faces), as the openings would cl
 
 Left out: the flags and the dock sign (emblems and lettering), the large naval ship (90k triangles), and the round
 platforms and artillery, whose atlas carries **real Egyptian hieroglyphs**: Krator writes its own scripts (the `Additional`
-sheet is used by nothing taken). Each piece's size, triangles and catalog: `tudor-egypt-harbour/pieces_index.json`.
+sheet is used by nothing taken). Each piece's size, triangles and catalog: `licensed/tudor-egypt-harbour/pieces_index.json`.
 
 Its pieces are on the Blender grid (walls 2, 3, 4 m; docks 3x2, 4x2; columns 3, 4 m), so they snap as a kit.
 
@@ -191,7 +199,7 @@ Its pieces are on the Blender grid (walls 2, 3, 4 m; docks 3x2, 4x2; columns 3, 
 
 `building-placement-kit-godot-full.zip`: **MIT** code (`addons/building_kit/LICENSE.txt`, `LICENSE-KIT.txt`), a
 Godot 4.5 editor plugin: grid and socket snapping, rules (bounds, overlap, slope, support, stability, surface, zone,
-limit, nearby), costs and refunds, blueprints, undo and save, a 2D and a 3D build system, a HUD; 81 headless tests.
+limit, nearby), costs and refunds, blueprints, undo and save, a 2D and a 3D build system, a HUD; 81 headless tests, of which the 72 vendored here pass on 4.7.2 (the 9 cost tests need its inventory addon).
 Its demo's art is AI-made (`demo/LICENSE_ART.txt`) and its sister `addons/inventory_kit` (12.7 MB, mostly art) is not
 taken: Krator has its own inventory (`krator/items`), and a `PKCost` of our own will pay from it.
 

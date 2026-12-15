@@ -19,8 +19,10 @@ func check(ok: bool, what: String) -> void:
 func _initialize() -> void:
 	var rep := {}
 	# ---- decals
+	var lic := KTP.licensed_present()
+	rep["licensed"] = lic
 	var idx := KTP.decal_index()
-	check(idx.size() >= 100, "decal index has %d entries" % idx.size())
+	check(not lic or idx.size() >= 100, "decal index has %d entries" % idx.size())
 	var n_ok := 0
 	for name: String in idx:
 		var e: Dictionary = idx[name]
@@ -40,6 +42,8 @@ func _initialize() -> void:
 	var C := KTP.cfg()
 	for set_id: String in C["sets"]:
 		var S: Dictionary = C["sets"][set_id]
+		if not KTP.set_present(set_id):
+			continue
 		var r_set := {}
 		for pid: String in S["pieces"]:
 			var raw := KTP.piece(set_id, pid, false)
@@ -66,6 +70,8 @@ func _initialize() -> void:
 	# ---- variants: every variant of a set draws each piece on the variant's own library sets
 	for set_id: String in C["sets"]:
 		var SV: Dictionary = C["sets"][set_id]
+		if not KTP.set_present(set_id):
+			continue
 		for v: String in SV.get("variants", {}):
 			for pid: String in SV["pieces"]:
 				var vn := KTP.piece(set_id, pid, true, v)
@@ -81,6 +87,8 @@ func _initialize() -> void:
 	var r_rocks := {}
 	for rs: String in C.get("rock_sets", {}):
 		var R: Dictionary = C["rock_sets"][rs]
+		if not KTP.set_present(rs):
+			continue
 		var looks: Array = C["rock_looks"].keys()
 		var li := 0
 		for rid: String in R["rocks"]:
@@ -104,12 +112,13 @@ func _initialize() -> void:
 			r_rocks[rs + "/" + rid] = [snappedf(bb.size.x, 0.1), snappedf(bb.size.y, 0.1), snappedf(bb.size.z, 0.1)]
 			node.free()
 	rep["rocks"] = r_rocks
-	check(r_rocks.size() >= 35, "only %d rocks loaded" % r_rocks.size())
+	check(not lic or r_rocks.size() >= 35, "only %d rocks loaded" % r_rocks.size())
 	# ---- negative: an unknown set must not draw (the material has no maps)
 	var bad := KTP.lib_material({"lib": "no.such.set", "tile": 1.0})
 	check(bad.get_shader_parameter("albedo_tex") == null, "an unknown library set came back with a map")
 	var good_m := KTP.lib_material({"lib": "wood.timber", "tile": 1.2})
 	check(good_m.get_shader_parameter("albedo_tex") != null, "wood.timber has no albedo map (LFS pointer?)")
+	_without_licensed(C)
 	print("third-party report ", JSON.stringify(rep))
 	if fails.is_empty():
 		print("THIRD-PARTY IMPORT PASS")
@@ -118,6 +127,35 @@ func _initialize() -> void:
 			print("FAIL ", f)
 		print("THIRD-PARTY IMPORT FAIL %d" % fails.size())
 	quit(0 if fails.is_empty() else 1)
+
+
+## the licensed submodule taken away (as in a public checkout): its sets, rocks and decals give null without an error, the
+## public sets still load; the negative: with it back, the same harbour piece loads
+func _without_licensed(C: Dictionary) -> void:
+	var had := KTP._licensed
+	KTP._licensed = 0
+	KTP._decals = {}
+	KTP._rock_shader = null
+	KTP._rock_mats = {}
+	KTP._rock_meshes = {}
+	check(KTP.decal_index().is_empty(), "without the licensed packs the decal index is not empty")
+	check(KTP.decal("Decal_Wall_Moss_02") == null, "without the licensed packs a decal loaded")
+	check(not KTP.set_present("egypt-harbour") and not KTP.set_present("psx"), "licensed sets still count as present")
+	var hp: String = (C["sets"]["egypt-harbour"]["pieces"] as Array)[0]
+	check(KTP.piece("egypt-harbour", hp) == null, "without the licensed packs a harbour piece loaded")
+	check(KTP.rock("psx", (C["rock_sets"]["psx"]["rocks"] as Array)[0], "granite_moss") == null, "without the licensed packs a rock loaded")
+	check(KTP.rock_material("psx", "granite_moss") == null, "without the licensed packs a rock material was made")
+	var mp: String = (C["sets"]["medieval"]["pieces"] as Array)[0]
+	var m := KTP.piece("medieval", mp)
+	check(m != null, "a public piece did not load without the licensed packs")
+	if m != null:
+		m.free()
+	KTP._licensed = had
+	if had == 1:
+		var h := KTP.piece("egypt-harbour", hp)
+		check(h != null, "with the licensed packs back the harbour piece did not load")
+		if h != null:
+			h.free()
 
 
 ## every surface of a set that keeps its own maps draws an albedo map (no flat grey from a lost texture path)

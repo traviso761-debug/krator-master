@@ -8,9 +8,15 @@ extends RefCounted
 ## trim sheet's UVs mean nothing to a library tile), the crease UV2 the library shader bevels by (KratorKmat.bake_crease_uv2),
 ## and the library surface (KratorKmat._material on the set's own maps in core/materials/library). Skinned meshes keep
 ## their bones and weights (the UVs are made on the bind pose); bevel 0 leaves creatures smooth.
-## Decals: decal(name) gives the city-decal scene by its index name (city-decals/index.json).
+## Decals: decal(name) gives the city-decal scene by its index name (licensed/city-decals/index.json).
+## The packs whose licences forbid redistribution (the decals, the Egypt harbour, the rock sets and their shader) live in
+## the private submodule assets/third-party/licensed (README.md there; godot/assets/third-party/README.md). Without it
+## checked out, set_present() is false for their sets, piece(), rock() and decal() give null without an error, and the
+## rest of the game runs as before.
 
 const ROOT := "res://assets/third-party"
+const LICENSED := ROOT + "/licensed"
+static var _licensed := -1
 static var _cfg: Dictionary = {}
 static var _decals: Dictionary = {}
 static var _mats := {}
@@ -32,10 +38,30 @@ static func path_of(set_id: String, piece_id: String) -> String:
 	return "%s/%s/%s.%s" % [ROOT, S.get("dir", ""), piece_id, S.get("ext", "gltf")]
 
 
+## the private submodule of licensed packs is checked out (its README is the marker)
+static func licensed_present() -> bool:
+	if _licensed < 0:
+		_licensed = 1 if FileAccess.file_exists(LICENSED + "/README.md") else 0
+		if _licensed == 0:
+			print("KThirdParty: the licensed packs (", LICENSED, ") are not checked out: their sets are skipped")
+	return _licensed == 1
+
+
+## a set (pieces.json "sets" or "rock_sets") can be drawn: it is public, or it is licensed and the submodule is here
+static func set_present(set_id: String) -> bool:
+	var S := set_of(set_id)
+	if S.is_empty():
+		S = (cfg().get("rock_sets", {}) as Dictionary).get(set_id, {})
+	var where := str(S.get("dir", S.get("file", "")))
+	return not where.begins_with("licensed/") or licensed_present()
+
+
 ## a piece as a scene; retex false keeps the pack's own (map-less) materials
 ## variant: a key of the set's "variants" (pieces.json): its materials replace the set's own for this piece (the Ancient
 ## pieces in white, or in light and mid metallic greys)
 static func piece(set_id: String, piece_id: String, retex := true, variant := "") -> Node3D:
+	if not set_present(set_id):
+		return null
 	var ps := load(path_of(set_id, piece_id)) as PackedScene
 	if ps == null:
 		push_error("KThirdParty: no piece " + path_of(set_id, piece_id))
@@ -201,11 +227,13 @@ static func retexture(n: Node, S: Dictionary) -> Dictionary:
 ## ---------------------------------------------------------------- rocks
 ## A rock from a third-party rock set (pieces.json "rock_sets"), dressed in a look (pieces.json "rock_looks": a primary
 ## library rock set and optionally a secondary one, moss, snow or sand, laid on its up-facing parts) on
-## rocks/rock_triplanar.gdshader. A set with baked mesh maps (the Godot Cliffs & Rocks pack) keeps them under the library
-## detail; a set without (PSX, Dark Isles) has its facets welded smooth and its arrises bevelled
+## licensed/rocks/rock_triplanar.gdshader. A set with baked mesh maps (the Godot Cliffs & Rocks pack) keeps them under the
+## library detail; a set without (PSX, Dark Isles) has its facets welded smooth and its arrises bevelled
 ## (KratorKmat.smooth_and_bevel_rock_mesh, then the shader's crease bevel). With a StaticBody3D (two-sided trimesh).
+## Every rock set and the shader are in the licensed submodule: without it rock() and the materials give null.
 ##   var r: Node3D = KTP.rock("godot-rock-pack-1", "cliff_a", "granite_moss")
-const ROCK_SHADER := preload("res://assets/third-party/rocks/rock_triplanar.gdshader")
+const ROCK_SHADER_PATH := LICENSED + "/rocks/rock_triplanar.gdshader"
+static var _rock_shader: Shader = null
 static var _rock_mats := {}
 static var _rock_meshes := {}
 static var _rock_tex := {}
@@ -239,13 +267,22 @@ static func _lib_maps(lib: String) -> Dictionary:
 
 
 static func rock_material(set_id: String, look: String) -> ShaderMaterial:
-	var key := set_id + "|" + look
+	return rock_material_def(set_id, look, (cfg().get("rock_looks", {}) as Dictionary).get(look, {}))
+
+
+## a rock material from a look record given whole ({primary, secondary, ...}), cached by key; the scatter's looks
+## (rocks.json "looks", krator/rocks/krock_catalog.gd) come this way. extra: shader parameters set on top (not part of the key)
+static func rock_material_def(set_id: String, key_look: String, L: Dictionary, extra := {}) -> ShaderMaterial:
+	var key := set_id + "|" + key_look
 	if _rock_mats.has(key):
 		return _rock_mats[key]
+	if _rock_shader == null:
+		if not licensed_present() or not ResourceLoader.exists(ROCK_SHADER_PATH):
+			return null
+		_rock_shader = load(ROCK_SHADER_PATH) as Shader
 	var R: Dictionary = (cfg().get("rock_sets", {}) as Dictionary).get(set_id, {})
-	var L: Dictionary = (cfg().get("rock_looks", {}) as Dictionary).get(look, {})
 	var sm := ShaderMaterial.new()
-	sm.shader = ROCK_SHADER
+	sm.shader = _rock_shader
 	var p := _lib_maps(str(L.get("primary", "rock.granite.tor")))
 	sm.set_shader_parameter("primary_albedo", p.get("albedo"))
 	sm.set_shader_parameter("primary_normal", p.get("normal"))
@@ -271,6 +308,8 @@ static func rock_material(set_id: String, look: String) -> ShaderMaterial:
 	if bevel > 0.0:
 		sm.set_shader_parameter("crease_uv2", true)
 		sm.set_shader_parameter("edge_bevel", bevel)
+	for k: String in extra:
+		sm.set_shader_parameter(k, extra[k])
 	_rock_mats[key] = sm
 	return sm
 
@@ -281,6 +320,8 @@ static func rock_mesh(set_id: String, rock_id: String) -> ArrayMesh:
 	if _rock_meshes.has(key):
 		return _rock_meshes[key]
 	var R: Dictionary = (cfg().get("rock_sets", {}) as Dictionary).get(set_id, {})
+	if not set_present(set_id):
+		return null
 	var path := ROOT + "/" + (str(R["file"]) if R.has("file") else "%s/%s.%s" % [R.get("dir", ""), rock_id, R.get("ext", "glb")])
 	var ps := load(path) as PackedScene
 	if ps == null:
@@ -367,8 +408,8 @@ static func rock(set_id: String, rock_id: String, look: String, collide := true)
 
 ## ---------------------------------------------------------------- decals
 static func decal_index() -> Dictionary:
-	if _decals.is_empty():
-		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(ROOT + "/city-decals/index.json"))
+	if _decals.is_empty() and licensed_present():
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(LICENSED + "/city-decals/index.json"))
 		if d is Dictionary:
 			for e: Dictionary in d.get("decals", []):
 				_decals[str(e["name"])] = e
@@ -395,7 +436,8 @@ static func wall_decal_y(decal_name: String, want: float) -> float:
 static func decal(decal_name: String) -> Decal:
 	var e: Dictionary = decal_index().get(decal_name, {})
 	if e.is_empty():
-		push_error("KThirdParty: no decal " + decal_name)
+		if licensed_present():
+			push_error("KThirdParty: no decal " + decal_name)
 		return null
-	var ps := load(ROOT + "/city-decals/" + str(e["scene"])) as PackedScene
+	var ps := load(LICENSED + "/city-decals/" + str(e["scene"])) as PackedScene
 	return ps.instantiate() as Decal if ps != null else null
