@@ -776,6 +776,7 @@ func _lake(parent: Node3D, L: Dictionary) -> void:
 	pm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	var mat := ShaderMaterial.new()
 	mat.shader = STILL_SHADER
+	KWaterBake.shore_material(mat)   # the shore (krator/water_bake.gd; --no-water-shore off)
 	mat.set_shader_parameter("edge_fade", open_n > 0)
 	mat.set_shader_parameter("colour", L.get("colour", lake_colour))
 	mat.set_shader_parameter("roughness", 0.05)
@@ -945,7 +946,9 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 	var CU := PackedFloat32Array()
 	var CB := PackedFloat32Array()        # CUSTOM1: keep (1), baked foam, speed (m/s), 0
 	var I := PackedInt32Array()
-	var speed: float = 1.2 * flow_k
+	var speed: float = KWaterBake.BASE_SPEED * flow_k
+	var baking := KWaterBake.on()           # --no-water-bake: the even current of before, no white water
+	var ground_fn := Callable(self, "height_at")
 	var n_rows := pts_sub.size()
 	# ENDS IN A LAKE (2026-12-14): a ribbon whose source or mouth lies in a lake's water fades in (out) over END_FADE m from it
 	# (CUSTOM1.x, water_flow use_keep) instead of a square end lying on the lake: the lake's water takes it over
@@ -980,7 +983,7 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 				var bx := p.x + nrm.x * (width * 0.5 * frac)
 				var bz := p.z + nrm.y * (width * 0.5 * frac)
 				row_y = maxf(row_y, height_at(bx, bz) + min_clear)
-		var row_speed := speed * (1.0 + 3.0 * slope)
+		var row_speed := KWaterBake.row_speed(speed, slope)
 		# the row's channel floor: the lowest ground under its water. What stands over it (a bar, a rock, a step) breaks the
 		# surface; a flat bed (a carved one) runs clear. (Not the water's depth: a ribbon rides a hand's breadth over its bed
 		# everywhere, so depth alone would whiten every river.)
@@ -1005,24 +1008,15 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 			var bank_d := width * 0.5 - absf(off_m)
 			V.append(Vector3(vx, vy, vz))
 			N.append(Vector3.UP)
-			# the current: fastest mid-channel, turned off ground that stands up over the channel's floor (down its fall line)
-			var vs := row_speed * (1.0 - 0.55 * u_s * u_s)
-			var vdir := dir
-			var foam := 0.0
-			if bank_d > 0.0:
-				# (and near the surface: a lip far under the water, a lake's outlet over its own deep floor, runs smooth)
-				var shoal := smoothstep(0.12, 0.6, hg - floor_y) * smoothstep(0.0, 3.0, bank_d) * (1.0 - smoothstep(0.35, 1.2, vy - hg))
-				if shoal > 0.0:
-					var gx := height_at(vx + 1.5, vz) - height_at(vx - 1.5, vz)
-					var gz := height_at(vx, vz + 1.5) - height_at(vx, vz - 1.5)
-					var g2 := Vector2(-gx, -gz)
-					if g2.length() > 0.02:
-						vdir = (dir + g2.normalized() * 0.6 * shoal).normalized()
-					vs *= 1.0 - 0.35 * shoal
-				foam = maxf(foam, shoal * 0.6)
-				foam = maxf(foam, smoothstep(3.2, 7.0, vs) * 0.7)
-			CU.append_array([vdir.x * vs, vdir.y * vs, slope, bank_d])
-			CB.append_array([keep, foam * keep, vs, 0.0])
+			# the current: fastest mid-channel, turned off ground that stands up over the channel's floor (down its fall line);
+			# the white water where that ground breaks the surface and where the water runs fast (krator/water_bake.gd, shared)
+			if baking:
+				var b := KWaterBake.vertex(dir, row_speed, u_s, bank_d, vy, hg, floor_y, ground_fn, vx, vz)
+				CU.append_array([b.x, b.y, slope, bank_d])
+				CB.append_array([keep, b.z * keep, b.w, 0.0])
+			else:
+				CU.append_array([dir.x * speed, dir.y * speed, slope, bank_d])
+				CB.append_array([keep, 0.0, speed, 0.0])
 	var stride := na + 1
 	for r2 in range(n_rows - 1):
 		for k2 in range(na):
@@ -1041,7 +1035,7 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 		| (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT))
 	var mat := ShaderMaterial.new()
 	mat.shader = FLOW_SHADER
-	mat.set_shader_parameter("use_bake", true)
+	mat.set_shader_parameter("use_bake", baking)
 	mat.set_shader_parameter("use_keep", fade_a or fade_b)
 	mat.set_shader_parameter("shallow", Vector3(shallow.r, shallow.g, shallow.b))
 	mat.set_shader_parameter("deep", Vector3(deep.r, deep.g, deep.b))

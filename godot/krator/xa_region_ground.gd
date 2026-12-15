@@ -1700,6 +1700,7 @@ func _lake_clipped(parent: Node3D, L: Dictionary) -> void:
 	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	var mat := ShaderMaterial.new()
 	mat.shader = STILL_SHADER
+	KWaterBake.shore_material(mat)   # the shore (krator/water_bake.gd; --no-water-shore off)
 	mat.set_shader_parameter("colour", lake_colour)
 	mat.set_shader_parameter("roughness", 0.05)
 	var mi := MeshInstance3D.new()
@@ -1841,6 +1842,7 @@ func _lake_sheet(parent: Node3D, key: String, rows: Array) -> void:
 	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	var mat := ShaderMaterial.new()
 	mat.shader = STILL_SHADER
+	KWaterBake.shore_material(mat)   # the shore (krator/water_bake.gd; --no-water-shore off)
 	mat.set_shader_parameter("colour", lake_colour)
 	mat.set_shader_parameter("roughness", 0.05)
 	mat.set_shader_parameter("edge_fade", open_n > 0)
