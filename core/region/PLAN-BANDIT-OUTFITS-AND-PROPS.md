@@ -56,8 +56,8 @@ above is merged on the integration branch `claude/project-thread-nxirtm`; this p
   `bdt_tally_firebrand_torch` (BF-02), `fg_wildcat_boast_aurochs_horn` and the Fellgang axe, targe, pick and crossbow (BF-08),
   `bdt_warrant_signet` (bounties), two loot snacks.
 - **Furniture:** the catalog has `pirates`, `scrap`, `warcamp` and `post-apoc` cultures, and `kits/interiors` a `pirates`
-  chain. There is no outlaw culture. The Glass-Eaters staged 15 pieces in `kits/yuni/furniture/` until the all-builds
-  rebuild, because a new catalog culture reaches about 700 pages.
+  chain. There is no live outlaw culture yet: W5 staged it, with the Glass-Eaters' 15 pieces folded in as BF-06 rows, in
+  `core/camp/outlaws/staged/` (2026-12-14) until the all-builds rebuild, because a new catalog culture reaches about 700 pages.
 - **Setpieces:** every built camp kit already draws its HQ and its signature pieces (the arrears wall, the Burning Post, the
   Drowned Thing's ring, the sluice wheel court, the Tower of the Ninth Spoke, and so on). Godot has 44 animated hero stations
   (`godot/krator/hero_station_rig.gd`, audited clean 2026-12-01) and trailside kits
@@ -240,3 +240,12 @@ under W7).
   `bdt_ge_naphtha_fire_pot_hero`, `bdt_ts_stalker_hook_blade_hero`, `bdt_fg_lochaber_axe_hero`). The Goldclaws' builder
   asserts bronze-only metal and no plant cloth; only the Fourth Dynasty's forged pass carries script (State brush signs).
   Not yet bound in `activities.json`: the bands have no people or tiers of their own until W0-W2.
+- **W5, the `outlaw` furniture culture** (2026-12-14), **staged** in `core/camp/outlaws/staged/` (not `kits/catalog/`:
+  even a new folder there changes the listing 166 build runs record, and a live culture file reaches about 700 pages):
+  39 pieces in `krator-master-furniture-outlaw.js` (18 shared HQ pieces `ol_*`: cages, vault chests with their inside
+  measure, fence, toll steelyard and tribute table, raid table, arms rack, bunks, lookout, the boss seat in three grades;
+  6 band rows for BF-04, BF-05, BF-13, BF-14; the Glass-Eaters' 15 `ge_*` folded in as BF-06 rows), the interiors chains
+  `outlaw-<band>` = `['outlaw', host, 'scrap', 'generic']` with room kinds `ol_boss`, `ol_vault`, `ol_cages`, `ol_fence`
+  in `outlaw-interiors.js`, and a checker (`node core/camp/outlaws/staged/test-outlaw-furniture.js`; the catalog's own
+  tests run on it through `node -r ./core/camp/outlaws/staged/stage-preload.js`). `TODO.md` lists the 8 steps for the
+  all-builds rebuild.

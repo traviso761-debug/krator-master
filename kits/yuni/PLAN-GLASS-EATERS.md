@@ -66,8 +66,12 @@ sections below:
     (`GEMOD.MAGAZINE`: 40 naphtha and 8 kerosene jars on a two-tier shelf, 32 sulfur sacks, 30 grain sacks; the 25 m3
     cistern cut beside it under a shut plank lid). `KCAMP.glassEaters.CONTAINERS` must equal its list (the kit test checks).
   - The sub-camp's seven keys are drawn (`yu_ge_camp_*`, `KCAMP.glassEaters.PIECES`), each def the size of its key's box.
-  - Their furniture (15 pieces) is written but **staged** in `kits/yuni/furniture/`: a new catalog culture reaches about
-    700 pages, so it enters the catalog with the next all-builds rebuild (`TODO.md`; the file's header says the steps).
+  - Their furniture (15 pieces, keys `ge_*`) is now the BF-06 rows of the shared `outlaw` culture (2026-12-14, W5 of
+    `core/region/PLAN-BANDIT-OUTFITS-AND-PROPS.md`), **staged** in
+    `core/camp/outlaws/staged/krator-master-furniture-outlaw.js`, with its interiors chain `outlaw-bf06` (outlaw,
+    yuni-poor, yuni-common, scrap, generic) in `outlaw-interiors.js` beside it. A new catalog culture reaches about 700
+    pages, so it enters with the next all-builds rebuild, when GEMOD.interior's culture becomes `outlaw-bf06` (`TODO.md`;
+    the staged files' headers say the steps).
   - **Blocked:** laying the HQ on the Stalker Gate's ground. `biomes/stalker-gate` has only its plan and no open-world region
     covers it; the scale model's height grid is about 4 km a cell, too coarse for a 150 m slot.
   - **The shared programme moved on another branch:** the BF-13 Goldclaws thread (PR 42) added opt-in options to
