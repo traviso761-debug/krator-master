@@ -299,3 +299,7 @@ func extra_report() -> void:
 	print("  goods: %.0f made, %d caravans in, %d trades, %d out; treasury %.0f qud" % [float(mt.get("produced", 0.0)),
 		int(mt.get("caravan_arrivals", 0)), int(mt.get("caravan_trades", 0)), int(mt.get("caravan_departures", 0)),
 		float((sim.get("money") as Dictionary).get("treasury", 0.0))])
+	var mv: Dictionary = mt.get("mover", {})
+	if not mv.is_empty():
+		print("  mover: %d catch-ups (max %.0f m, mean %.0f m), warps %s; e.g. %s" % [int(mv["catchups"]), float(mv["catchup_m_max"]),
+			float(mv["catchup_m_mean"]), JSON.stringify(mv["warps"]), ", ".join(PackedStringArray(mv["examples"] as Array))])

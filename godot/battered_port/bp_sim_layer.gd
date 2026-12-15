@@ -37,6 +37,7 @@ const KInventory := preload("res://krator/items/kinventory.gd")
 const KNews := preload("res://krator/news.gd")
 const KUnrest := preload("res://krator/unrest.gd")
 const KCrime := preload("res://krator/crime.gd")
+const KMover := preload("res://krator/kmover.gd")
 
 const DATA_DIR := "res://data/battered-port/"
 const SITE_PX := Vector2(435, 259)
@@ -1069,23 +1070,16 @@ func _populate() -> void:
 		var hh: Dictionary = hh_v
 		var m: float = float((hh["members"] as Array).size()) / 5.0
 		hh["pantry"] = {"sweet_potato": 24.0 * m, "fish": 18.0 * m, "wheat": 14.0 * m, "rice": 12.0 * m}
-	# the adults to their posts, the nearest open one (a climb down the cliff counts 300 m against it)
-	var post_ids: Array = open_posts.keys()
+	# the adults to their posts by the shortest walks over the whole town (a climb down the cliff counts 300 m against
+	# it): every (adult, post) pair taken shortest first, so no one is left the far posts the earlier adults passed over
+	# (dealt person by person, the last were sent to rim posts they could not reach in a day: C7, RECONCILE step 2)
+	var dealt: Dictionary = _deal_posts(open_posts)
 	for c_v: Variant in citizens:
 		var c: Dictionary = c_v
 		if str(c["age"]) != "adult" or str(c["role"]) == "guard":
 			continue
 		var hp: Dictionary = places[c["home"]]
-		var best := ""
-		var bd := 1e18
-		for pid: String in post_ids:
-			if int(open_posts[pid]) <= 0:
-				continue
-			var q: Dictionary = places[pid]
-			var d: float = (q["door"] as Vector2).distance_to(hp["door"]) + (300.0 if str(q["tier"]) != str(hp["tier"]) else 0.0)
-			if d < bd:
-				bd = d
-				best = pid
+		var best: String = str(dealt.get(c["id"], ""))
 		if best == "":
 			# no post left: one in nine keeps the Ring's watch, the rest keep house
 			if _h(int(c["seed"]), 4) < 0.11:
@@ -1096,7 +1090,6 @@ func _populate() -> void:
 				if str(c["work"]) != "":
 					((places[c["work"]] as Dictionary)["workers"] as Array).append(c["id"])
 			continue
-		open_posts[best] = int(open_posts[best]) - 1
 		c["work"] = best
 		c["role"] = str((places[best] as Dictionary)["role"])
 		if c["role"] == "guard":
@@ -1127,6 +1120,43 @@ func _populate() -> void:
 		if str(cp["age"]) == "adult" and str(cp["work"]) != "":
 			_take_pail(cp, _hh(cp))
 	metrics["households"] = households.size()
+
+
+## posts dealt to the town's adults (not guards) by the shortest walk from home: every (adult, place) pair sorted by its
+## walk (ties by index), each taken while the adult has no post and the place has one open. {citizen id: place id}
+func _deal_posts(open_posts: Dictionary) -> Dictionary:
+	var adults: Array = []
+	for c_v: Variant in citizens:
+		var c: Dictionary = c_v
+		if str(c["age"]) == "adult" and str(c["role"]) != "guard":
+			adults.append(c)
+	var pids: Array = open_posts.keys()
+	pids.sort()
+	var pairs: Array = []
+	for ai: int in range(adults.size()):
+		var hp: Dictionary = places[(adults[ai] as Dictionary)["home"]]
+		for pi: int in range(pids.size()):
+			var q: Dictionary = places[pids[pi]]
+			var d: float = (q["door"] as Vector2).distance_to(hp["door"]) + (300.0 if str(q["tier"]) != str(hp["tier"]) else 0.0)
+			pairs.append([d, ai, pi])
+	pairs.sort_custom(func(x: Array, y: Array) -> bool:
+		if float(x[0]) != float(y[0]):
+			return float(x[0]) < float(y[0])
+		if int(x[1]) != int(y[1]):
+			return int(x[1]) < int(y[1])
+		return int(x[2]) < int(y[2]))
+	var left: Dictionary = open_posts.duplicate()
+	var out: Dictionary = {}
+	for pr: Array in pairs:
+		var c2: Dictionary = adults[int(pr[1])]
+		var pid: String = str(pids[int(pr[2])])
+		if out.has(c2["id"]) or int(left[pid]) <= 0:
+			continue
+		out[c2["id"]] = pid
+		left[pid] = int(left[pid]) - 1
+	for pid2: Variant in left:
+		open_posts[pid2] = left[pid2]
+	return out
 
 
 func _new_citizen(ci: int, home: String, hh: Dictionary, age: String, cohort: String) -> Dictionary:
@@ -1214,6 +1244,11 @@ func _sched_act(c: Dictionary) -> String:
 	var R: Dictionary = roles.get(str(c["role"]), {})
 	var sched: Array = R.get("sched", [])
 	var hi: int = int(_hour_of(clock_min))
+	if sched.is_empty() and str(c["role"]) == "guard":
+		# the Ring's guards keep no tune schedule: three meal hours round the watch (day 6-18; the night watch 18-06,
+		# asleep 7-15), so a guard eats as a townsman does, not only when hunger bites
+		var meals: Array = [16, 23, 5] if str(c.get("shift", "day")) == "night" else [6, 12, 18]
+		return "EAT" if hi in meals else ""
 	return str(sched[hi]) if hi < sched.size() else ""
 
 
@@ -1392,6 +1427,12 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, speed: float 
 		dest = str(c["home"])
 	var p: Dictionary = places[dest]
 	var here: Vector2 = c["spot"]
+	# a walk starts where the body is drawn (KMover may not have brought it to its spot yet), so the wanted way never
+	# hops ahead of the body; only when the body is near (same tier: the cove and the rim are a hoist apart)
+	if c.get("mv_at") is Vector3:
+		var at0: Vector3 = c["mv_at"]
+		if Vector2(at0.x, at0.z).distance_to(here) < 25.0:
+			here = Vector2(at0.x, at0.z)
 	var t_here: float = clock_min
 	var tier_here: String = str((places.get(str(c["place"]), places[c["home"]]) as Dictionary)["tier"])
 	var y_here: float = float((places.get(str(c["place"]), {}) as Dictionary).get("y", NAN))
@@ -1675,11 +1716,12 @@ func _buy(c: Dictionary, hh: Dictionary) -> void:
 
 ## the Council's dole from the granary: a move between two stocks, so a hungry house is never left walking shop to shop
 func _dole(hh: Dictionary) -> void:
+	var q_d := 2.0
 	for g2: String in food:
 		var store := _store_for(g2)
-		if not store.is_empty() and float((store["stock"] as Dictionary).get(g2, 0.0)) >= 2.0:
-			(store["stock"] as Dictionary)[g2] = float((store["stock"] as Dictionary)[g2]) - 2.0
-			(hh["pantry"] as Dictionary)[g2] = float((hh["pantry"] as Dictionary).get(g2, 0.0)) + 2.0
+		if not store.is_empty() and float((store["stock"] as Dictionary).get(g2, 0.0)) >= q_d:
+			(store["stock"] as Dictionary)[g2] = float((store["stock"] as Dictionary)[g2]) - q_d
+			(hh["pantry"] as Dictionary)[g2] = float((hh["pantry"] as Dictionary).get(g2, 0.0)) + q_d
 			metrics["doles"] = int(metrics.get("doles", 0)) + 1
 			return
 	metrics["hungry"] = int(metrics.get("hungry", 0)) + 1
@@ -3414,6 +3456,7 @@ func step_minutes(m: float) -> void:
 		var dtm: float = minf(SLICE_MIN, left)
 		_slice(dtm)
 		left -= dtm
+	_pose_pass()
 
 
 func _slice(dtm: float) -> void:
@@ -3503,7 +3546,61 @@ func tick_frame(dt: float, day: float, hour: float, viewer_pos: Vector3) -> void
 
 
 # ================================================================================================================ poses
+## the mover's book (KMover, RECONCILE step 2a): catch-ups and warps, reported in metrics["mover"]
+var mover_book: Dictionary = {}
+
+
+## where a citizen is drawn: where the task wants it (_want_pos), as far as KMover has brought it at its pace (the pose
+## pass at the end of each step); a citizen not yet through the pass is where it wants to be
 func citizen_pos(c: Dictionary) -> Dictionary:
+	var w: Dictionary = _want_pos(c)
+	if not (c.get("mv_at") is Vector3):
+		return w
+	var at: Vector3 = c["mv_at"]
+	var wp: Vector2 = w["pos"]
+	var dp := Vector2(at.x, at.z)
+	if dp.distance_squared_to(wp) > 1e-6:
+		var dd: Vector2 = wp - dp
+		w["pos"] = dp
+		w["yaw"] = atan2(dd.x, dd.y)
+		w["moving"] = true
+		w["outdoor"] = true
+	if w.has("y"):
+		w["y"] = at.y
+	return w
+
+
+## every citizen drawn through KMover at its pace: its own (a run under the bell), a cart's, or a ride's (a stage of its
+## way lasting a minute or more faster than its own pace can only be a hoist's cradle or a cart)
+func _pose_pass() -> void:
+	for c_v: Variant in citizens:
+		var c: Dictionary = c_v
+		var w: Dictionary = _want_pos(c)
+		var wp: Vector2 = w["pos"]
+		var wy: float = float(w["y"]) if w.has("y") and not is_nan(float(w["y"])) else ((c["mv_at"] as Vector3).y if c.get("mv_at") is Vector3 else 0.0)
+		KMover.follow(c, Vector3(wp.x, wy, wp.y), clock_min, _mover_m_min(c), mover_book)
+	metrics["mover"] = KMover.report(mover_book)
+
+
+func _mover_m_min(c: Dictionary) -> float:
+	var sp: float = float(c.get("speed", WALK_M_MIN))
+	if str(c["act"]) == "CART":
+		sp = maxf(sp, KMover.m_min("cart"))
+	var ts: PackedFloat32Array = c["ts"]
+	var path: Array = c["path"]
+	if clock_min < float(c["t1"]) and ts.size() >= 2 and path.size() == ts.size():
+		var k: int = clampi(ts.bsearch(clock_min, false), 1, ts.size() - 1)
+		var dur: float = ts[k] - ts[k - 1]
+		if dur >= 1.0:
+			var seg: float = (path[k - 1] as Vector2).distance_to(path[k] as Vector2)
+			var ys: Array = c["ys"]
+			if k < ys.size() and not is_nan(float(ys[k - 1])) and not is_nan(float(ys[k])):
+				seg = Vector3(seg, float(ys[k]) - float(ys[k - 1]), 0.0).length()
+			sp = maxf(sp, seg / dur)
+	return sp
+
+
+func _want_pos(c: Dictionary) -> Dictionary:
 	var t := clock_min
 	if str(c["act"]) == "CART" and c.has("cart"):
 		var ct: Dictionary = carts[int(c["cart"])]

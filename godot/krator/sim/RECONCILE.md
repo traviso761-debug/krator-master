@@ -258,6 +258,32 @@ The audit comes first, so every later step is measured. Each step keeps every to
      catch-ups), then Battered Port and Erewhon, then each town as step 5 gives it the walk graph; the open world's
      crowds, caravans and camps when they are embodied. A town is on the mover when it writes no drawn position
      anywhere else (the drift lint, section 6, gets `pos` writes outside the pose pass).
+   - **On it (2026-12-15):** Skywatch (citizens and carts; set-up warps for both), Battered Port and Erewhon. In these
+     two the task's spot became `_want_pos` and `citizen_pos` returns what is drawn: a pose pass at the end of each
+     `step_minutes` runs every citizen through `follow`, so every rule that asks where someone is (the law's reach, a
+     cart's boarding, the audit) gets the drawn spot. Battered Port's pace is the citizen's own (a run under the bell),
+     a cart's for a carter, or a ride's (a stage of a minute or more faster than walking: the hoist's cradle); Erewhon's
+     clock set over 12 hours is a warp ("jump"). Their runners print the mover's line. A Battered Port walk starts
+     where the body is drawn (within 25 m of its spot), so the wanted way never hops ahead of it. Battered Port also
+     deals its posts by distance over the whole town (`_deal_posts`: every adult-post pair, nearest first; a tier
+     change costs 300 m) instead of person by person, which left rim posts empty.
+     First runs (2 days, 2026-12-15): Skywatch's carts catch up at most 23 m (was 203); Battered Port 278 catch-ups,
+     mean 8 m, C7 17 -> 1, C9 177 -> 10 (guards 9), but I2 33 -> 246 (pails and loads handed while the drawn body
+     still walked the last metres: the start-from-the-body fix above is for this); Erewhon 0 catch-ups, I2 55 -> 54.
+     Still open: Skywatch's I2 260, which came with the mover (store to cart or caravan 13-60 m apart, all in the
+     first hour of day 45: carts drive at the mover's own cart pace, so the lag is a jump in the cart's wanted spot,
+     a dock slot or the headway pass, while the carts settle after set-up). Battered Port's guards keep no tune
+     schedule, so three meal hours round the watch were given them (`_sched_act`): C9 10 -> 7, all still guards
+     eating once on day 31 with their pantries never empty (no dole, no purchase in the run): a guard's day needs
+     tracing. Battered Port's I2 221 after the start-from-the-body fix: mostly pails filled 14-21 m from the
+     pantry's door point (the audit's one point for a house against the spot inside), which was there before the
+     mover. Erewhon: a trip to the shop that bought food no longer counts as a third of a meal (the food is
+     eaten at home, the next task); the isle's folk shop on the isle (they could not shop at all, so the pleasure
+     dome's big households ran dry): C9 passes, I2 57 -> 63, because a purchase is still written into the pantry
+     at home while the buyer stands at the shop (grain from lot 5 to hh.0, 126 m): it wants a bag carried home,
+     as Skywatch's. Erewhon's I2 (caravans loaded from lots
+     400 m off, grain from lot 5 to a pantry 126 m off), C9 for Battered Port's guards and Erewhon's pleasure
+     workers.
 3. **Stores and books.** Write `ktown_store` and the extended `ktown_books`, taken from Esper and proved on Esper: its
    audit must not move. Then Longsong, then Skywatch.
    **Done for Esper and Longsong (2026-12-14).** `town/ktown_store.gd`: `held`, `room_for` (bounded by kg and m3, the

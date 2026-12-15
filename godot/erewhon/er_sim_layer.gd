@@ -8,6 +8,7 @@ signal hero_recruited(ci: int)
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
 const KratorCaravanSpawnerScript := preload("res://krator/caravan_spawner.gd")
 const KratorWatercraftSplineScript := preload("res://krator/watercraft_spline.gd")
+const KMover := preload("res://krator/kmover.gd")
 const EsperClimate := preload("res://esper/es_climate.gd")
 const XaFurnish := preload("res://xanadu/xa_furnish.gd")
 
@@ -616,7 +617,8 @@ func _food_near(c: Dictionary) -> Dictionary:
 	var bd := INF
 	for id: String in place_ids:
 		var p: Dictionary = places[id]
-		if bool(p.get("is_isle", false)) or not (bool(p.get("store", false)) or not (p.get("shop", []) as Array).is_empty()):
+		# (on its own side of the water: the isle's folk buy on the isle, the mainland's on the mainland)
+		if bool(p.get("is_isle", false)) != bool(c.get("is_isle", false)) or not (bool(p.get("store", false)) or not (p.get("shop", []) as Array).is_empty()):
 			continue
 		var st: Dictionary = p["stock"]
 		var has := false
@@ -654,7 +656,7 @@ func _choose_task(c: Dictionary) -> void:
 			dest = str(c["home"])
 			act = "EAT"
 			dur = 18.0
-		elif not bool(c.get("is_isle", false)):
+		elif not bool(c.get("is_isle", false)) or bool(_food_near(c).get("is_isle", false)):
 			# the nearest store or shop with a meal's food in stock (RECONCILE step 2: it was the first store in the
 			# list, a 90-minute walk for half the town)
 			var st := _food_near(c)
@@ -725,6 +727,11 @@ func _nearest_social(c: Dictionary, h: float) -> String:
 func _assign(c: Dictionary, dest: String, act: String, dur: float) -> void:
 	var p: Dictionary = places[dest]
 	var here: Vector2 = (citizen_pos(c)["pos"] as Vector2) if clock_min < float(c.get("t1", 0.0)) else (c["spot"] as Vector2)
+	# a walk starts where the body is drawn (KMover may not have brought it to its spot yet), when that is near
+	if c.get("mv_at") is Vector3:
+		var at0: Vector3 = c["mv_at"]
+		if Vector2(at0.x, at0.z).distance_to(here) < 25.0:
+			here = Vector2(at0.x, at0.z)
 	var spots: Array = p["spots"]
 	var target: Vector2 = c["bed"] if (act == "SLEEP" or act == "REST") else (spots[int(c["seed"]) % maxi(1, spots.size())] as Vector2 if not spots.is_empty() else (p["door"] as Vector2))
 	var route := find_route(here, p["door"] if not bool(p["outdoor"]) else target)
@@ -767,6 +774,7 @@ func _complete(c: Dictionary) -> void:
 		"BUY":
 			var p: Dictionary = places[c["place"]]
 			var st: Dictionary = p["stock"]
+			var bought := false
 			for g: String in FOOD:
 				var q := minf(4.0, float(st.get(g, 0.0)))
 				var cost := q * float(PRICE[g])
@@ -776,8 +784,12 @@ func _complete(c: Dictionary) -> void:
 					hh["purse"] = float(hh["purse"]) - cost
 					p["cash"] = float(p["cash"]) + cost
 					metrics["purchases"] += 1
+					bought = true
 					break
-			n["eat"] = minf(1.0, float(n["eat"]) + 0.35)
+			# the food bought is carried home and eaten there (the next task: still hungry, the pantry full); a trip that
+			# bought nothing only puts the hunger off a while, so nobody walks to the shop and back for ever
+			if not bought:
+				n["eat"] = minf(1.0, float(n["eat"]) + 0.35)
 		"WORK":
 			metrics["work_hours"] = float(metrics["work_hours"]) + 0.8
 		"SLEEP", "REST", "RELAX":
@@ -859,6 +871,7 @@ func step_minutes(m: float) -> void:
 			_end_of_day()
 		_tick_caravans()
 		left -= dtm
+	_pose_pass()
 
 
 # ---------------------------------------------------------------------------------------------------------- Pack-Glyptodont Caravans
@@ -1105,7 +1118,37 @@ func _configure_pool() -> void:
 		_pool_groups[i] = "town"
 
 
+## the mover's book (KMover, RECONCILE step 2a): catch-ups and warps, reported in metrics["mover"]
+var mover_book: Dictionary = {}
+
+
+## where a citizen is drawn: where its task wants it (_want_pos), as far as KMover has brought it at its pace (the pose
+## pass at the end of each step); a citizen not yet through the pass is where it wants to be
 func citizen_pos(c: Dictionary) -> Dictionary:
+	var w: Dictionary = _want_pos(c)
+	if not (c.get("mv_at") is Vector3):
+		return w
+	var at: Vector3 = c["mv_at"]
+	var wp: Vector2 = w["pos"]
+	var dp := Vector2(at.x, at.z)
+	if dp.distance_squared_to(wp) > 1e-6:
+		var dd: Vector2 = wp - dp
+		w["pos"] = dp
+		w["yaw"] = atan2(dd.x, dd.y)
+		w["moving"] = true
+		w["outdoor"] = true
+	return w
+
+
+func _pose_pass() -> void:
+	for c_v: Variant in citizens:
+		var c: Dictionary = c_v
+		var wp: Vector2 = _want_pos(c)["pos"]
+		KMover.follow(c, Vector3(wp.x, 0.0, wp.y), clock_min, float(c.get("speed", WALK_M_MIN)), mover_book)
+	metrics["mover"] = KMover.report(mover_book)
+
+
+func _want_pos(c: Dictionary) -> Dictionary:
 	var t := clock_min
 	var p: Dictionary = places.get(str(c["place"]), {})
 	if t < float(c["t1"]) and (c["path"] as Array).size() >= 2:
@@ -1132,6 +1175,7 @@ func tick_frame(dt: float, day: float, hour: float, viewer_pos: Vector3) -> void
 		clock_min = target
 		for c_v: Variant in citizens:
 			_choose_task(c_v as Dictionary)
+			KMover.warp(c_v as Dictionary, "jump")       # (the clock set, not walked through)
 	elif target > clock_min:
 		step_minutes(target - clock_min)
 	time_moves = absf(clock_min - clock_was) > 1e-7
