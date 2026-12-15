@@ -103,14 +103,16 @@ void vertex() {
 
 	vec3 wp = (MODEL_MATRIX * vec4(local_v, 1.0)).xyz;
 	float sc = length(MODEL_MATRIX[sway_axis].xyz);
+	// the wind with its gusts at this plant (atmos atm_wind_at: fronts cross the land at 12 m/s; SHADER-PARITY.md row 6)
+	vec2 k_w = atm_wind_at(origin.xz);
 	if (coupled_tree) {
 		// Exact deterministic carrier match to bark.gdshader's UV2.y < -0.5 mode -> 0.000 m branch/foliage drift!
 		float root_ph = dot(origin, vec3(0.131, 0.073, 0.117));
-		float on = step(1e-4, length(atm_wind));
-		float wk = mix(1.0, max(0.3, length(atm_wind)), on);
+		float on = step(1e-4, length(k_w));
+		float wk = mix(1.0, max(0.3, length(k_w)), on);
 		float h_u = clamp(VERTEX.y, 0.0, 1.0);
 		float wg_tree = smoothstep(0.14, 0.72, h_u) * (0.35 + 0.65 * h_u);
-		vec3 lean = on * vec3(atm_wind.x, 0.0, atm_wind.y) * (0.9 + 0.6 * sin(atm_time * 0.45 + root_ph * 2.1));
+		vec3 lean = on * vec3(k_w.x, 0.0, k_w.y) * (0.9 + 0.6 * sin(atm_time * 0.45 + root_ph * 2.1));
 		vec3 carrier = vec3(
 			sin(atm_time * 0.9 + root_ph),
 			0.14 * sin(atm_time * 1.6 + root_ph * 0.6),
@@ -133,7 +135,7 @@ void vertex() {
 			float rad_tip = smoothstep(0.08, 0.52, length(VERTEX));
 			wg *= mix(1.0, rad_tip * 0.24, clamp(root_anchor, 0.0, 1.0));
 		}
-		wp += fol_sway(VERTEX, origin, sc, wg, atm_time, atm_wind, sway_a);
+		wp += fol_sway(VERTEX, origin, sc, wg, atm_time, k_w, sway_a);
 	}
 	v_wp = wp;
 	vec3 n;

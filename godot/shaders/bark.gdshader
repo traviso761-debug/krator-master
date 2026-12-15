@@ -106,17 +106,18 @@ void vertex() {
 		VERTEX = bark_hang(VERTEX, origin0, atm_time, hang_a);
 	}
 	if (wind_uv2) {
+		vec2 k_w = atm_wind_at(origin0.xz);   // the gusts, the same as foliage.gdshader's (coupled crowns)
 		// Coupled 1:1 with foliage.gdshader (`coupled_tree = true`) so tree limbs and foliage crowns sway as one connected unit!
 		vec3 origin = origin0;
 		float root_ph = dot(origin, vec3(0.131, 0.073, 0.117));
-		float on = step(1e-4, length(atm_wind));
-		float wk = mix(1.0, max(0.3, length(atm_wind)), on);
+		float on = step(1e-4, length(k_w));
+		float wk = mix(1.0, max(0.3, length(k_w)), on);
 		vec3 push = vec3(0.0);
 		if (UV2.y < -0.5) {
 			float h_u = clamp(v_local_y, 0.0, 1.0);
 			float wg = smoothstep(0.14, 0.72, h_u) * (0.35 + 0.65 * h_u);
 			float sc = length(MODEL_MATRIX[0].xyz);
-			vec3 lean = on * vec3(atm_wind.x, 0.0, atm_wind.y) * (0.9 + 0.6 * sin(atm_time * 0.45 + root_ph * 2.1));
+			vec3 lean = on * vec3(k_w.x, 0.0, k_w.y) * (0.9 + 0.6 * sin(atm_time * 0.45 + root_ph * 2.1));
 			vec3 carrier = vec3(
 				sin(atm_time * 0.9 + root_ph),
 				0.14 * sin(atm_time * 1.6 + root_ph * 0.6),
@@ -127,7 +128,7 @@ void vertex() {
 			float give = (1.0 - clamp(UV2.x, 0.0, 1.0));
 			give *= give;
 			float ph = root_ph + UV2.y * 1.25;
-			vec2 dir = length(atm_wind) > 1e-3 ? normalize(atm_wind) : vec2(0.85, 0.35);
+			vec2 dir = length(k_w) > 1e-3 ? normalize(k_w) : vec2(0.85, 0.35);
 			float s = sin(atm_time * 0.9 + ph) + 0.22 * sin(atm_time * 2.1 + ph * 1.7);
 			push = vec3(dir.x, 0.0, dir.y) * (wind_a * give * wk * (0.30 * (wk - 1.0) + s * 0.65));
 		}
