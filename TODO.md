@@ -347,6 +347,13 @@ the all-builds rebuild: where one says "the next all-builds rebuild", read this 
   7. Move `test-outlaw-furniture.js` to `kits/catalog/tests/`, pointed at the moved file.
   8. Rebuild, then run `kits/catalog/verify.py --assert`. In the same edit give the BF-06 template its camp row and HQ (`campRow: 'glass_eaters'`, `hq: 'KCAMP.glassEaters.hq'`: `core/camp/outlaws/53-camp-glass-eaters.js`, G4).
   *Godot reads it:* the boss labels in `godot/tools/godot_native_garments/out/z_bandits_cluster2_manifest.json`, the band table in `openworld/catch-bowl/tools/export_godot.py` (`boss='The Cracked Retort'`, written into `godot/data/catch-bowl/`), and the outlaw catalog culture through `tools/vehicles_pack.py` (`catalog-props.glb`). Done 2026-12-14: `bossTitle` in core/simulation (b56a1c4a2).
+- **Station strikers audited on the wrong axis** (2026-12-15, found by the bandit props session): `godot/tools/_station_joint_audit.py:251-254`
+  turns `striker_z` about X and `striker_x` about Z, while `godot/krator/hero_station_rig.gd` (motion near line 4909) turns `striker_x`
+  about X and `striker_z` about Z, with other amplitudes and clock. A striker that passes the audit was checked on a motion the game never
+  plays. Make the audit follow the rig, then fix the same copy in `build_andaru_dzagh_kulanewa_stations.py`,
+  `build_eternian_stations.py`, `build_fleetborn_stations.py` and `build_voth_arcologies_stations.py`. Then compare the other modes
+  in both files, and re-audit the stations with `*Striker*`/`*Clapper*` pivots.
+  *Godot reads it:* only the audit changes; stations that fail it get rebuilt GLBs under `godot/data/stations/`.
 - **The Fleet-born's clicks written `!` in the shared files** (2026-12-13, Travis: "use the ! to denote clicks in both tongues"; the
   Arch Tribes' Ki-Aatzi writes its clicks `!` too). The Fleet-born's own builds, the names generator (`tools/names/crook_ria.py`), the
   lore page and the Godot Deep-Ward scenes are respelled (`cFlīt-qBōn` is now `!Flīt-!Bōn`, `cDīp-cWād` is `!Dīp-!Wād`; `c`, `q` and `x`

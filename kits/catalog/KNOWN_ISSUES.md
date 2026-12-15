@@ -8,6 +8,7 @@
 `F.shade`/`F.TAU`, no literal colours) are assertions now, not warnings.
 
 ## Open
+- [ ] **The `outlaw` culture is staged outside this folder** (2026-12-15, d382f7778): `core/camp/outlaws/staged/` holds its 39 pieces and their interiors chains. The Glass-Eaters' 15 pieces are among them, and their old staged file is gone. It stays there because any new file or subfolder here, even an empty one, changes a listing hash that 166 build runs record; the live interiors files reach about 125. `TODO.md` (the BF-06 entry) lists the 8 steps that move it in at the all-builds rebuild. `verify.py --assert` has not run on it yet.
 - [ ] **42 build commands are stale until the joint all-builds rebuild** (2026-11-11, branch `claude/tungang-furniture-4a00dd`).
   The Tungang holds' pieces (`krator-master-furniture-tungang.js`), the culture-scoped `FAMILY_SPLITS` in
   `core/catalog/krator-furniture-core.js`, the `tg*` texture rows in `materials.json` and the new set `kits/interiors/sets/tungang.js`
