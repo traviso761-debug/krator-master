@@ -47,11 +47,14 @@ func _initialize() -> void:
 				fails.append(set_id + "/" + pid + " did not load")
 				continue
 			var info := _scan(raw)
-			var st := KTP.retexture(raw, S)
+			var st: Dictionary = {"retextured": 0, "kept": 0} if bool(S.get("own_maps", false)) else KTP.retexture(raw, S)
 			var after := _scan(raw)
 			r_set[pid] = {"tris": info["tris"], "mats": info["mats"], "retextured": st["retextured"], "kept": st["kept"],
 				"bodies": info["bodies"], "uv2": after["uv2"], "anims": info["anims"], "skins": info["skins"]}
-			if set_id == "vermin":
+			if bool(S.get("own_maps", false)):
+				check(_own_mapped(raw), set_id + "/" + pid + " has a surface without its own albedo map")
+				check(int(info["bodies"]) > 0, set_id + "/" + pid + " has no collision")
+			elif set_id == "vermin":
 				check(int(info["skins"]) > 0, pid + " has no skeleton")
 				check((info["anims"] as Array).size() > 0, pid + " has no clips")
 			else:
@@ -115,6 +118,18 @@ func _initialize() -> void:
 			print("FAIL ", f)
 		print("THIRD-PARTY IMPORT FAIL %d" % fails.size())
 	quit(0 if fails.is_empty() else 1)
+
+
+## every surface of a set that keeps its own maps draws an albedo map (no flat grey from a lost texture path)
+func _own_mapped(n: Node) -> bool:
+	var any := false
+	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		for s in mi.mesh.get_surface_count():
+			var m := mi.mesh.surface_get_material(s) as BaseMaterial3D
+			if m == null or m.albedo_texture == null:
+				return false
+			any = true
+	return any
 
 
 func _scan(n: Node) -> Dictionary:

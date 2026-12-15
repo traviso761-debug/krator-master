@@ -10,6 +10,8 @@ forbids.
 | `quaternius-medieval/` | Medieval Village MegaKit (Quaternius) | CC0 |
 | `quaternius-scifi/` | Modular SciFi MegaKit (Quaternius) | CC0 |
 | `quaternius-enemies/` | Easy Enemy Pack (Quaternius, 2019) | CC0 |
+| `rocks/` | Godot Cliffs & Rocks, PSX rocks, Dark Isles | each its own: `rocks/*/LICENSES.md` |
+| `tudor-egypt-harbour/` | Egypt City harbour (3D Tudor) | one creator, finished projects, **no redistribution** |
 
 ## Using them
 
@@ -17,6 +19,7 @@ forbids.
 const KTP := preload("res://krator/kthirdparty.gd")
 var wagon: Node3D = KTP.piece("medieval", "Prop_Wagon")      # retextured from core/materials/library, bevelled
 var rat: Node3D = KTP.piece("vermin", "Rat")                  # animated (AnimationPlayer)
+var pier: Node3D = KTP.piece("egypt-harbour", "Dock_Stone_Pier_End")  # its own atlas maps, trimesh collision
 var damp: Decal = KTP.decal("Decal_Wall_RisingDamp_02")       # real size; a wall decal projects along -Z (onto a wall facing +Z)
 ```
 

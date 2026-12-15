@@ -50,11 +50,30 @@ static func piece(set_id: String, piece_id: String, retex := true, variant := ""
 			S = S.duplicate(true)
 			(S["materials"] as Dictionary).merge(V, true)
 	# a hard-surface piece the pack shipped without a collision mesh (-convcolonly) gets a convex hull of what it draws
-	if float(S.get("bevel", 0.0)) > 0.0 and n.find_children("*", "CollisionShape3D", true, false).is_empty():
+	# a set that names its collision ("trimesh": architecture with openings a hull would close) gets it per mesh
+	if str(S.get("collision", "")) == "trimesh":
+		_add_trimesh(n)
+	elif float(S.get("bevel", 0.0)) > 0.0 and n.find_children("*", "CollisionShape3D", true, false).is_empty():
 		_add_hull(n)
-	if retex:
+	if retex and not bool(S.get("own_maps", false)):
 		retexture(n, S)
 	return n
+
+
+static func _add_trimesh(n: Node3D) -> void:
+	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null:
+			continue
+		var sh := mi.mesh.create_trimesh_shape()
+		if sh == null:
+			continue
+		sh.backface_collision = true
+		var body := StaticBody3D.new()
+		body.name = "TrimeshBody"
+		var cs := CollisionShape3D.new()
+		cs.shape = sh
+		body.add_child(cs)
+		mi.add_child(body)
 
 
 static func _add_hull(n: Node3D) -> void:
@@ -366,7 +385,8 @@ static func wall_decal_y(decal_name: String, want: float) -> float:
 	var e: Dictionary = decal_index().get(decal_name, {})
 	for k: String in FOOT_DECALS:
 		if decal_name.contains("_" + k + "_") and e.has("size_m"):
-			return float((e["size_m"] as Array)[1]) * 0.5 - 0.04
+			# its lower edge 1.5 cm above the ground: lower, and the box reaches the ground and paints a strip on it
+			return float((e["size_m"] as Array)[1]) * 0.5 + 0.015
 	return want
 
 

@@ -73,6 +73,10 @@ func _initialize() -> void:
 	for v in ["silver", "grey"]:
 		_steps.append(_row_variant.bind("scifi", v))
 		_steps.append(_shot.bind("scifi-" + v))
+	_steps.append(_row_list.bind("egypt-harbour", HARBOUR_A))
+	_steps.append(_shot.bind("egypt-harbour-a"))
+	_steps.append(_row_list.bind("egypt-harbour", HARBOUR_B))
+	_steps.append(_shot.bind("egypt-harbour-b"))
 	_steps.append(_vermin)
 	_steps.append(_shot.bind("vermin"))
 	_steps.append(_house.bind(false))
@@ -244,6 +248,31 @@ func _rocks_close(after: bool) -> void:
 	var r := b.size.length()
 	cam.position = Vector3(r * 0.55, b.size.y * 0.9, r * 0.75)
 	cam.look_at(Vector3(0, b.size.y * 0.45, 0))
+
+
+const HARBOUR_A := ["Dock_Stone_Pier_End", "Dock_Wood_Pier_Large_Posts", "Stairs_Stone_3M", "Wall_4X4_Warehouse_Door",
+	"Wall_3x3_Arched_Window_1", "Wall_Ornate_3X4", "Column_3M_Round"]
+const HARBOUR_B := ["Roof_Dome", "Balcony_Wood_Corner", "Canopy", "Clock_Sun_Dial", "Crane", "Boat", "Ship_Small_Merchant"]
+
+
+## a row of named pieces of a set, in their own maps
+func _row_list(set_id: String, ids: Array) -> void:
+	_clear()
+	var x := 0.0
+	var tall := 0.0
+	for pid: String in ids:
+		var n := KTP.piece(set_id, pid, true)
+		if n == null:
+			continue
+		stage.add_child(n)
+		var b := _aabb(n)
+		n.position = Vector3(x - b.position.x, -b.position.y, -b.get_center().z)
+		x += b.size.x + 0.8
+		tall = maxf(tall, b.size.y)
+	var mid := x * 0.5
+	var dist := maxf(x * 0.82, tall * 2.2)
+	cam.position = Vector3(mid, tall * 0.75 + dist * 0.18, dist)
+	cam.look_at(Vector3(mid, tall * 0.4, 0.0))
 
 
 ## a row of a set in one of its variants (pieces.json "variants")

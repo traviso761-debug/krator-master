@@ -74,3 +74,4 @@ godot/assets/third-party/**/*.png filter=lfs diff=lfs merge=lfs -text
 godot/assets/third-party/**/*.bin filter=lfs diff=lfs merge=lfs -text
 godot/assets/third-party/**/*.fbx filter=lfs diff=lfs merge=lfs -text
 godot/assets/third-party/**/*.glb filter=lfs diff=lfs merge=lfs -text
+godot/assets/third-party/**/*.jpg filter=lfs diff=lfs merge=lfs -text

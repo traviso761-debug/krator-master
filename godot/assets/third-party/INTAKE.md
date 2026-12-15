@@ -160,6 +160,52 @@ Surveyed from the zips' listings and readmes only: the disk was at 2.2 GB free, 
 Also new in the downloads and not surveyed here (not asked): `maya-sacred-metropolis-fbx-glb.zip` (305 MB) and
 `AncientRome_FBX_GLB.zip` (321 MB): real-world cultures' buildings; Krator's cultures are its own, so these could serve as parts at most.
 
+**The sci-fi cave's source** (owner, 2026-12-15): `alvens.itch.io/sci-fi-cave-environment`, by Alvens, sold on itch.io
+from $9.99. The page states **no licence** (only the tag "no generative AI was used"); its listing describes volcanic cave
+walls, grid industrial pieces, arches and props as FBX with PBR PNGs (base colour, normal, metallic, roughness, emissive).
+Bought on itch, it falls under the seller's terms, which say nothing more: **ask Alvens or the owner to confirm game use**
+before it is imported. Its maps in the download are spec workflow, not the page's PBR; the page's may be a newer version.
+
+## 9. Egypt City harbour (3D Tudor; the fifth drop, 2026-12-15): taken
+
+`HarbourStructurePack.zip` is the Unreal project (`.uasset` only): unusable. `Blender AssetRef.zip` holds the Blender
+asset library (`Harbor Asset Library.blend`, 413 MB, Blender 5.1, opened by 4.5): 216 objects in 22 catalogs (walls 29,
+docks 24, roofs 21, wall supports 18, stairs 13, columns 12, balconies, wall posts, arches, boats, canopies, doors,
+windows, tunnels, props) on 20 atlas materials, 2K maps packed in the file. Licence: 3D Tudor's (`START HERE (1).txt`),
+one creator, finished projects, no redistribution.
+
+**Taken: 191 pieces** (`tudor-egypt-harbour/`, set `egypt-harbour` in `pieces.json`), exported one glTF each by a headless
+Blender script (autoexec off), its maps tidied (`tools/tidy_gltf_set.py`): opaque or cut-out by the real alpha (the
+pack marks every atlas BLEND), emission dropped, 172 MB in all. **Kept in their own maps, not the library's**: the pieces
+are atlas-mapped (every face its own patch of a 2K sheet), so a library surface cannot follow their carved trim the way
+it can a Quaternius box; their sandstone, plaster, cedar and sailcloth fit Xanadu's south, the Ring Sea's harbours and
+Hook already. Collision per mesh (trimesh, both faces), as the openings would close a hull.
+
+Left out: the flags and the dock sign (emblems and lettering), the large naval ship (90k triangles), and the round
+platforms and artillery, whose atlas carries **real Egyptian hieroglyphs**: Krator writes its own scripts (the `Additional`
+sheet is used by nothing taken). Each piece's size, triangles and catalog: `tudor-egypt-harbour/pieces_index.json`.
+
+Its pieces are on the Blender grid (walls 2, 3, 4 m; docks 3x2, 4x2; columns 3, 4 m), so they snap as a kit.
+
+## 10. Building & Placement Kit (BennyTheHeal; the fifth drop): vendored
+
+`building-placement-kit-godot-full.zip`: **MIT** code (`addons/building_kit/LICENSE.txt`, `LICENSE-KIT.txt`), a
+Godot 4.5 editor plugin: grid and socket snapping, rules (bounds, overlap, slope, support, stability, surface, zone,
+limit, nearby), costs and refunds, blueprints, undo and save, a 2D and a 3D build system, a HUD; 81 headless tests.
+Its demo's art is AI-made (`demo/LICENSE_ART.txt`) and its sister `addons/inventory_kit` (12.7 MB, mostly art) is not
+taken: Krator has its own inventory (`krator/items`), and a `PKCost` of our own will pay from it.
+
+Vendored: `godot/addons/building_kit/` (code, sounds, translations) and `godot/tests/building_kit/` without
+`test_cost.gd` (it needs the inventory kit). All class names are `PK*`: no clash with Krator's. The plugin is **not
+enabled** in `project.godot` (its classes register on import; the editor dock is not needed to build).
+
+**How it fits Krator:** the player's settlements are `openworld/outposts` (`KOUTPOST`): records with `ps-` ids edited by
+an op log that is the player's save. The kit becomes the **hand** of that, not a second store: its preview, snapping and
+rules place a piece, and on commit the result is written as a `KOUTPOST` op (its own save format is not used). Its rules
+map onto ours: `PKSlopeRule` and `PKSurfaceRule` onto the ground's `height_at`, `PKOverlapRule` onto core/tags'
+footprints, `PKSupportRule` and `PKStabilityRule` onto the CLAUDE.md rule that what stands up has supports. Catalog
+pieces: the harbour above, the medieval kit, Krator's own kit packs. That wiring is a task of its own.
+
 ## Beside the new shader FX (`godot/krator/fx`, branch `claude/fx-shaders`, 5613c757b, not yet run or merged)
 
 The FX session's five effects overlap this intake in two places; the split:
