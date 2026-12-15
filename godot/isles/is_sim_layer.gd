@@ -52,7 +52,7 @@ const NEAR_M := 150.0             # lives by its work: home at midday, no basket
 const JOB_M := 320.0              # the farthest a porter goes to pick up a job
 const BEAT_M := 320.0             # a porter's beat round its store
 const HAUL_M := 300.0             # the farthest a job carries a load (a store farther off is the next quarter's)
-const JOB_ROUTE_M := 720.0        # and the longest a surplus load's walk by the streets (about 170 minutes)
+const JOB_ROUTE_M := 720.0        # and the longest a porter's walk by the streets to a load or with it (about 170 minutes)
 const LEISURE_M := 260.0          # the farthest c walks for company, play or a drink: else it keeps them at home
 ## THE FARMS (the island's farmland, 0.6 to 2 km past the last house: no townsman walks there at 1x). The fields and orchards
 ## are worked by the hamlets round them, kept as books (ktown_abstract.gd) as Valapo is; their harvest comes in on the
@@ -2181,11 +2181,19 @@ func _claim_job(c: Dictionary) -> Dictionary:
 			bd = d
 			best = j
 	# a porter goes no further than a kilometre for a load: the town's other stores have their own hands
-	if not best.is_empty() and sqrt(bd) < JOB_M:
+	if not best.is_empty() and sqrt(bd) < JOB_M and _porter_reach(c, best):
 		best["by"] = str(c["id"])
 		c["job"] = best
 		return best
 	return {}
+
+
+## a porter's load is a walk by the streets, to it and with it, each within JOB_ROUTE_M: Valapo's south quay is 270-470 m
+## by the crow from the potters and warehouses over its bay and 1.2-1.5 km round by the streets, and its porters were on
+## the way past the audit's 300 minutes (C6a). (A shop's own keepers still fetch its stock however far round: its shelves.)
+func _porter_reach(c: Dictionary, j: Dictionary) -> bool:
+	var a: Vector2 = (places[str(j["from"])] as Dictionary)["door"]
+	return _route_len(c["spot"], a) <= JOB_ROUTE_M and _route_len(a, (places[str(j["to"])] as Dictionary)["door"]) <= JOB_ROUTE_M
 
 
 ## an unclaimed job bringing stock to c's own place, from within a haul
@@ -2195,6 +2203,8 @@ func _claim_job_to(c: Dictionary, to: String) -> Dictionary:
 		if str(j["by"]) != "" or str(j["to"]) != to:
 			continue
 		if ((places[str(j["from"])] as Dictionary)["door"] as Vector2).distance_to((places[to] as Dictionary)["door"]) > HAUL_M * 2.0:
+			continue
+		if str(c["role"]) == "porter" and not _porter_reach(c, j):
 			continue
 		j["by"] = str(c["id"])
 		c["job"] = j
