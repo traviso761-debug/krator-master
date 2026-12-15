@@ -478,11 +478,19 @@ def rock_portal(p: Piece, role: str, x0: float, x1: float, zb: float, zf: float,
     for k, xx in enumerate((hx0 - 0.9, hx1 + 0.9)):
         if x0 + 1.0 < xx < x1 - 1.0:
             heap(p, role, xx, hz + 0.3, 1.5, 1.2, hw_h * 0.55, seed=111 + k)
-    n_k = max(2, int((x1 - x0) / 6.0))
+    # knolls: two staggered rows of low lumps sunk 0.9 m into the hilltop (no base edge shows, none floats over the slope)
+    n_k = max(3, int((x1 - x0) / 3.2))
+    rng = np.random.default_rng(int(abs(x0 * 7 + zb * 3)) + 5)
     for k in range(n_k):
-        xx = x0 + (x1 - x0) * (k + 0.5) / n_k
-        heap(p, role, xx, (zb + zt) / 2, (x1 - x0) / n_k * 0.45, max(0.8, (zt - zb) / 2 - 0.1), 1.2 + 0.5 * (k % 2),
-             seed=121 + k, y=H - 0.05, n=10, collide=False)
+        xx = x0 + (x1 - x0) * (k + 0.5) / n_k + rng.uniform(-0.6, 0.6)
+        back = k % 2 == 0
+        zz = zb + (zt - zb) * (0.3 if back else 0.75) + rng.uniform(-0.4, 0.4)
+        rxk = (x1 - x0) / n_k * rng.uniform(0.75, 1.05)
+        rzk = max(0.9, (zt - zb) * rng.uniform(0.25, 0.4))
+        xx = min(max(xx, x0 + 1.25 * rxk), x1 - 1.25 * rxk)
+        zz = min(max(zz, zb + 1.25 * rzk), zt + 0.8 - 1.25 * rzk)
+        heap(p, role, xx, zz, rxk, rzk, rng.uniform(1.4, 2.4) if back else rng.uniform(1.1, 1.7),
+             seed=121 + k, y=H - 0.9, n=10, collide=False)
     return gal
 
 
@@ -1109,6 +1117,12 @@ def cableway_pylon() -> Piece:
     p.roof_flat(-S / 2, -S / 2, S / 2, S / 2, ytop, t=0.3, parapet=0.0)
     p.ladder(0.0, -S / 2 + t + 0.12, y0, ytop - 0.05, ry=0.0, w=0.5)
     p.box("plank", (0.0, ytop - 0.03, -S / 2 + t + 0.5), (0.8, 0.04, 0.8), collide=False)
+    with p.fitting("roof hatch"):                                        # the hatch the inside ladder climbs to
+        hz_ = -S / 2 + t + 0.5
+        for (cx_, cz_, sx_, sz_) in ((0.0, hz_ - 0.43, 0.94, 0.06), (0.0, hz_ + 0.43, 0.94, 0.06),
+                                     (-0.44, hz_, 0.06, 0.8), (0.44, hz_, 0.06, 0.8)):
+            p.box("steel", (cx_, ytop - 0.1, cz_), (sx_, 0.12, sz_), collide=False)
+        p.box("steel", (0.3, ytop - 0.09, hz_), (0.14, 0.04, 0.04), collide=False)          # the hatch's hasp
     p.shelves(S / 2 - t - 0.22, -0.2, 1.2, 0.36, 1.6, ry=-PI / 2, y=y0, n=3, goods="jars")
     p.room("pier_chamber", -S / 2 + t, -S / 2 + t, S / 2 - t, S / 2 - t, y0, ytop - 0.05, fixtures=1)
     p.band(-S / 2, -S / 2, S / 2, S / 2, ytop - 0.55, 0.25)
