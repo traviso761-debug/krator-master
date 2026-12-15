@@ -68,7 +68,12 @@ var far_build_ms: float = 4.0               # the far meshes built in a frame st
 var far_share_dist: float = 0.0            # external pool: past this a far mesh takes its pose from a skeleton shared by every far figure of its body playing the same looping clip (FAR_PHASES of them a clip, so a crowd is not in step): it has no animation of its own to run; 0 = never
 const FAR_PHASES := 6
 var _far_poses := {}                        # "body|clip|phase" -> {holder, sk, player, hips, rest, d, used} or {} (a clip that plays once: not shared)
-var near_ik_max: int = -1                   # external pool: the most figures a frame given the near pose (hands on their props, the garments' caps: 0.15 ms each); -1 = every figure within 18 m, as before
+## external pool, opt-in per town (off: Skywatch's, Oidong's and every other crowd unchanged): a host that sets this puts
+## a held prop's id in an entry's "carry" ("" for empty hands) each frame, and the crowd puts that prop in the hand its
+## props.json record names (the left by default) while it is set, and gives the figure back its own hold when it is cleared
+## (the goods a carrier walks with: Esper's bag, es_sim_layer.gd)
+var carry_props: bool = false
+var near_ik_max: int = -1                  # external pool: the most figures a frame given the near pose (hands on their props, the garments' caps: 0.15 ms each); -1 = every figure within 18 m, as before
 var _far_spent_us: int = 0
 var _far_frame: int = 0
 var spawn_batch_per_frame: int = 1          # Amortizes initial mesh bind setup smoothly (1 NPC/frame); call flush_spawns() for immediate build
@@ -222,6 +227,10 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 				_far_swap(e, fig, 0.0, true)
 				e["far_d"] = 0.0
 			continue
+
+		if carry_props and String(e.get("carry", "")) != String(e.get("carry_shown", "")):
+			_far_unshare(e)                     # (a figure with a prop in its hand keeps its own pose: _far_pose)
+			_sync_carry(e, fig)
 
 		# a far mesh past 60 m is looked at every third frame, each on its own (its place and pose a twentieth of a second
 		# stale at most at sixty frames a second: under a hand's width at a walk)
@@ -912,6 +921,43 @@ func _pick_idle_clip(e: Dictionary, wp: Dictionary) -> String:
 			pool = MONK_CONTEMPLATE_CLIPS
 	var idx := int(abs(int(e["seed"]) * 13 + int(_sim_clock_sec * 0.25))) % pool.size()
 	return String(pool[idx])
+
+
+## carry_props: the figure holds e["carry"] (a prop id; "" or absent: empty-handed) in the hand its record names, its own
+## hold kept in the other hand; on clearing it gets back the hold it had before it took the load. Only a change is acted on
+static func _sync_carry(e: Dictionary, fig: Variant) -> void:
+	var want_id := String(e.get("carry", ""))
+	if want_id == String(e.get("carry_shown", "")) or fig == null or not fig.has_method("hold"):
+		return
+	if want_id != "" and not FileAccess.file_exists("%s/pieces/props/%s.glb" % [CHAR_DIR, want_id]):
+		want_id = ""                            # (a prop that is not in this checkout: the hands stay as they are)
+		if String(e.get("carry_shown", "")) == "":
+			e["carry_shown"] = String(e.get("carry", ""))
+			return
+	var cur_held = fig.get("held")
+	if String(e.get("carry_shown", "")) == "" and not e.has("carry_base"):
+		var base := {}
+		if cur_held is Dictionary:
+			for side in ["R", "L"]:
+				if (cur_held as Dictionary).get(side) != null:
+					base[side] = (cur_held as Dictionary)[side]
+			if bool((cur_held as Dictionary).get("both", false)):
+				base["both"] = true
+		e["carry_base"] = base
+	var hold_d: Dictionary = (e.get("carry_base", {}) as Dictionary).duplicate()
+	if want_id != "":
+		var rec_v = (fig.get("props") as Dictionary).get(want_id, {}) if fig.get("props") is Dictionary else {}
+		var hand := String((rec_v as Dictionary).get("hand", "L")) if rec_v is Dictionary else "L"
+		if hand != "R":
+			hand = "L"
+		hold_d[hand] = want_id
+		hold_d.erase("both")                    # (a two-handed spear is shifted to one hand while the other carries)
+	fig.call("hold", hold_d)
+	e["carry_shown"] = String(e.get("carry", ""))
+	e["lock_hold"] = want_id != ""              # (an activity's prop does not take the load out of the hand)
+	e["last_hold_sig"] = ""
+	if want_id == "":
+		e.erase("carry_base")
 
 
 static func _equip_valid_hold(fig: Variant, hold_spec: Dictionary, entry: Dictionary = {}) -> void:
