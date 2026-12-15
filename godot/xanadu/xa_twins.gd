@@ -37,6 +37,20 @@ var inv_nx := 0
 var inv_nz := 0
 var box := Rect2()                      # the scene-frame box the offset can be non-zero in (the mask's box)
 var stats := {}
+var md_cache := {}                      # the Catch-Bowl export's meta.json (its routes, stops and sites: the relief's keep)
+# THE DRAWN OFFSET (1:20): the drawn world's heights shrink by sqrt(K) where its ground shrinks by K, so the relief read whole
+# at R / sqrt(K) stood its 500 m grid's 2.3 km ridges up as needles 4.5 times steeper than they are (the first GPU shots,
+# 2026-12-15). So the relief is split on its own grid: its broad part (a low-pass, LOW_R cells of box blur three times, about
+# 2.7 km sigma: the cones, the spine, the vales) takes the drawn world's heights (/ sqrt(K)), its detail (the rest: the
+# ridges, spurs and crags) the ground's own scale (/ K, its real slopes). The low-pass is weighted by the relief's keep, so a
+# kept route or stop still takes no offset at all.
+const LOW_R := 5
+var off_grid := PackedFloat32Array()    # drawn metres, on the relief's grid (relief.rnx x rnz, its x0_m, z0_m, RES_M)
+var og_nx := 0
+var og_nz := 0
+var og_x0 := 0.0
+var og_z0 := 0.0
+var og_res := 500.0
 
 
 ## build from the Catch-Bowl data and the Twins' mask. p_off: the region's off (scene -> sphere); p_drawn and p_k from the region's
@@ -77,6 +91,8 @@ func build(p_off: Vector2, p_drawn: bool, p_k: float) -> bool:
 	var t_c := Time.get_ticks_msec()
 	if not _build_relief():
 		return false
+	if drawn:
+		_compose(md_cache)
 	stats = {"ms": Time.get_ticks_msec() - t0, "coast_ms": Time.get_ticks_msec() - t_c, "relief": relief.get("stats"),
 		"drawn": drawn, "k": k, "box": [box.position.x, box.position.y, box.end.x, box.end.y]}
 	return true
@@ -93,6 +109,7 @@ func _build_relief() -> bool:
 		stats = {"error": "catch-bowl meta.json"}
 		return false
 	var md: Dictionary = meta
+	md_cache = md
 	var img := Image.new()
 	if img.load(CB_DATA + "height.png") != OK:
 		stats = {"error": "catch-bowl height.png"}
@@ -172,7 +189,93 @@ func real_offset_at(x: float, z: float) -> float:
 ## the offset the open world's ground takes at a scene point (drawn metres: the real offset by the height version). Pure: the
 ## chunk workers call it
 func offset_at(x: float, z: float) -> float:
-	return real_offset_at(x, z) / v_div
+	if not drawn or off_grid.is_empty():
+		return real_offset_at(x, z) / v_div
+	if relief == null or not box.has_point(Vector2(x, z)):
+		return 0.0
+	var q := cb_point(x, z)
+	var fx := (q.x - og_x0) / og_res
+	var fz := (q.y - og_z0) / og_res
+	if fx < 0.0 or fz < 0.0 or fx > float(og_nx - 1) or fz > float(og_nz - 1):
+		return 0.0
+	var ix := mini(int(fx), og_nx - 2)
+	var iz := mini(int(fz), og_nz - 2)
+	var tx := fx - float(ix)
+	var tz := fz - float(iz)
+	var b := iz * og_nx + ix
+	var h00 := off_grid[b]
+	var h10 := off_grid[b + 1]
+	var h01 := off_grid[b + og_nx]
+	var h11 := off_grid[b + og_nx + 1]
+	# the relief's own triangles (catch_bowl_relief.gd at)
+	if tx + tz <= 1.0:
+		return h00 + tx * (h10 - h00) + tz * (h01 - h00)
+	return h11 + (1.0 - tx) * (h01 - h11) + (1.0 - tz) * (h10 - h11)
+
+
+## the drawn offset grid (see THE DRAWN OFFSET above)
+func _compose(md: Dictionary) -> void:
+	var rnx: int = relief.get("rnx")
+	var rnz: int = relief.get("rnz")
+	var dh: PackedFloat32Array = relief.get("dh")
+	var consts: Dictionary = (relief.get_script() as GDScript).get_script_constant_map()
+	og_nx = rnx
+	og_nz = rnz
+	og_x0 = float(relief.get("x0_m"))
+	og_z0 = float(relief.get("z0_m"))
+	og_res = float(consts["RES_M"])
+	# the relief's keep, rebuilt as catch_bowl_relief.gd build() step 2 builds it (its lines and points, its _keep_field)
+	var bx := cb_box.x
+	var by := cb_box.y
+	var segs: Array[PackedVector2Array] = []
+	for r_any in md.get("routes", []):
+		var rd: Dictionary = r_any
+		if bool(rd.get("underground", false)):
+			continue
+		segs.append(relief.call("_px_line", rd.get("px", []), bx, by, cb_m))
+	for c_any in md.get("caravans", []):
+		segs.append(relief.call("_px_line", (c_any as Dictionary).get("px", []), bx, by, cb_m))
+	var pts := PackedVector2Array()
+	for key: String in ["stops", "sites", "bothies"]:
+		for s_any in md.get(key, []):
+			var sd: Dictionary = s_any
+			if sd.has("px") and sd.has("py"):
+				pts.append(Vector2((float(sd["px"]) - bx) * cb_m, (float(sd["py"]) - by) * cb_m))
+	for kp: Vector2 in consts["PLANNED_KEEP_PX"]:
+		pts.append(Vector2((kp.x - bx) * cb_m, (kp.y - by) * cb_m))
+	var keep: PackedFloat32Array = relief.call("_keep_field", segs, pts)
+	var low := dh.duplicate()
+	for _p: int in 3:
+		low = _box_blur(low, rnx, rnz, LOW_R)
+	off_grid.resize(rnx * rnz)
+	for i: int in rnx * rnz:
+		var kl := keep[i] * low[i]
+		off_grid[i] = kl / v_div + (dh[i] - kl) / k
+
+
+## one pass of a (2r+1) box blur, x then z, edges clamped (running sums)
+static func _box_blur(src: PackedFloat32Array, nx: int, nz: int, r: int) -> PackedFloat32Array:
+	var tmp := PackedFloat32Array()
+	tmp.resize(nx * nz)
+	var inv := 1.0 / float(2 * r + 1)
+	for j: int in nz:
+		var row := j * nx
+		var acc := 0.0
+		for d: int in range(-r, r + 1):
+			acc += src[row + clampi(d, 0, nx - 1)]
+		for i: int in nx:
+			tmp[row + i] = acc * inv
+			acc += src[row + clampi(i + r + 1, 0, nx - 1)] - src[row + clampi(i - r, 0, nx - 1)]
+	var out := PackedFloat32Array()
+	out.resize(nx * nz)
+	for i: int in nx:
+		var acc2 := 0.0
+		for d: int in range(-r, r + 1):
+			acc2 += tmp[clampi(d, 0, nz - 1) * nx + i]
+		for j: int in nz:
+			out[j * nx + i] = acc2 * inv
+			acc2 += tmp[clampi(j + r + 1, 0, nz - 1) * nx + i] - tmp[clampi(j - r, 0, nz - 1) * nx + i]
+	return out
 
 
 ## the offset on a grid over the box, for the ground's shader (twr_*: es_ground.gdshader): R32F, `cell` scene metres

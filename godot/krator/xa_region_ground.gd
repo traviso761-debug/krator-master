@@ -34,6 +34,8 @@ var origin := Vector2.ZERO            # the local frame's zero in the scene fram
 var anchor: Node3D = null             # the node holding the scene-frame content (the scene's), placed at -origin
 var rebases := 0
 var drawn := false                    # the drawn world's bake (use_drawn)
+var site_keeps: Array[Vector3] = []   # (x, z, r), scene frame: a station's own water or lava the plants keep off (dam_keep;
+                                      # xa_twins_sites.gd sets the Red Cistern's lava pond before the flora is built)
 
 
 func _init() -> void:
@@ -2122,6 +2124,9 @@ func dam_h(x: float, z: float, h: float) -> float:
 
 ## what the plants, the sward's bushes and the grass keep off: the block's floor and the faces' feet
 func dam_keep(x: float, z: float) -> bool:
+	for s: Vector3 in site_keeps:
+		if (x - s.x) * (x - s.x) + (z - s.y) * (z - s.y) < s.z * s.z:
+			return true
 	if dam.is_empty() or not (dam["box"] as Rect2).has_point(Vector2(x, z)):
 		return false
 	var q := dam_uw(x, z)

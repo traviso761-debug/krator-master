@@ -442,11 +442,15 @@ vec2 forest_tilt = vec2(0.0);
 				float tr = texture(twr_tex, tuv * (twr_n - 1.0) / twr_n + 0.5 / twr_n).r;
 				twr_k = smoothstep(1.5, 18.0, tr);
 				if (twr_k > 0.002) {
-					float tm = vn(tq * 0.0021 + vec2(5.0, 29.0));
-					float flow_band = smoothstep(0.30, 0.70, fract(v_w.y / twr_band + tm * 0.8));
+					// the flows' bands, their phase broken at 2 km and at 60 m and their weight varied at 25 m, so a face shows
+					// stacked lobes, not contour lines (the first GPU shots, 2026-12-15: a 2 km phase alone drew every 100 m hill
+					// in even stripes)
+					float tm = vn(tq * 0.0021 + vec2(5.0, 29.0)) * 0.8 + vn(tq * 0.017 + vec2(3.0, 11.0)) * 0.9;
+					float flow_band = smoothstep(0.25, 0.75, fract(v_w.y / twr_band + tm));
+					float band_w = smoothstep(0.35, 0.8, vn(tq * 0.04 + vec2(17.0, 6.0)));
 					vec3 c_basalt = vec3(0.052, 0.050, 0.050);
 					vec3 c_scree = vec3(0.12, 0.105, 0.092);
-					vec3 tw_rock = mix(c_scree, c_basalt * mix(0.70, 1.12, flow_band), smoothstep(0.15, 0.6, max(rocky, steep)));
+					vec3 tw_rock = mix(c_scree, c_basalt * mix(1.0, mix(0.84, 1.07, flow_band), band_w), smoothstep(0.15, 0.6, max(rocky, steep)));
 					rockc = mix(rockc, tw_rock * clamp(rgrain, 0.6, 1.4), twr_k);
 				}
 			}

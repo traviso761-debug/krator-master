@@ -39,6 +39,7 @@ const PAGE_GROUND := {
 	"route-a-tally-hall": {"at": Vector2(-1860.0, 1060.0), "r_in": 60.0, "r_out": 80.0},
 	"trap-red-cistern": {"at": Vector2(-10.0, -10.0), "r_in": 75.0, "r_out": 140.0},
 }
+const POND_KEEP := {"trap-red-cistern": Vector3(0.0, 0.0, 40.0)}   # station -> (x, z page frame, r): no open-world plants
 const WANT := ["stations", "setpieces", "cargo", "caravan_rigs", "trees", "fauna"]
 
 
@@ -111,6 +112,13 @@ func frames_for(p_region: RefCounted) -> Dictionary:
 func lay_grounds(p_region: RefCounted) -> void:
 	region = p_region
 	frames = frames_for(region)
+	# the stations' own ponds the open world's plants keep off (the builder lays them; the region's flora cannot see them):
+	# the Red Cistern's lava pond, 62 x 56 m round its page's (0, 0) (tw_station_look.gd "trap-red-cistern"), and its rim
+	for sid: String in POND_KEEP.keys():
+		if frames.has(sid):
+			var pk: Vector3 = POND_KEEP[sid]
+			var o2: Vector2 = frames[sid]["origin"]
+			(region.get("site_keeps") as Array).append(Vector3(o2.x + pk.x, o2.y + pk.y, pk.z))
 	for sid: String in PAGE_GROUND.keys():
 		if not frames.has(sid):
 			continue

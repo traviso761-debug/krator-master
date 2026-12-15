@@ -88,7 +88,9 @@ func _audit(ts: Node) -> void:
 	var pb: Array = (st["route-b-brazier"] as Dictionary)["px"]
 	ok("  negative: 400 m (drawn) off the Brazier lands off its pin", (tw.call("real_px", p0.x, p0.y) as Vector2).distance_to(Vector2(float(pb[0]), float(pb[1]))) > 0.15)
 
-	# 2. the height: relief on minus relief off is the relief's own offset, computed here from catch_bowl_relief itself
+	# 2. the height: relief on minus relief off is the Twins' offset (xa_twins.gd offset_at: the relief's broad part at the
+	# drawn world's height scale, its detail at the ground's own); the broad part checked here against catch_bowl_relief
+	# itself, and the detail's slopes kept real (the needles the whole relief / sqrt(K) stood up, the first GPU shots)
 	var pts: Array = []
 	var peak := 0.0
 	var nz_in := 0
@@ -96,13 +98,12 @@ func _audit(ts: Node) -> void:
 		for i: int in 60:
 			var x := box.position.x + (float(i) + 0.5) / 60.0 * box.size.x
 			var z := box.position.y + (float(j) + 0.5) / 60.0 * box.size.y
-			var q: Vector2 = tw.call("real_px", x, z)
-			var r := float(relief.call("at", (q.x - CB_BOX.x) * cb_m, (q.y - CB_BOX.y) * cb_m)) / vdiv
+			var r := float(tw.call("offset_at", x, z))
 			peak = maxf(peak, r)
-			if r > 0.01:
+			if absf(r) > 0.01:
 				nz_in += 1
-			if r > 8.0 and pts.size() < 160 and (i + j) % 3 == 0:
-				pts.append([x, z, r, q])
+			if absf(r) > 8.0 and pts.size() < 160 and (i + j) % 3 == 0:
+				pts.append([x, z, r])
 	ok("the range stands: the relief's highest offset is tens of drawn metres", peak > 40.0, "peak %.1f m, %d of 3600 samples raised" % [peak, nz_in])
 	var h_on: Array = []
 	for pt: Array in pts:
@@ -121,16 +122,54 @@ func _audit(ts: Node) -> void:
 		worst_d = maxf(worst_d, d)
 		if d < 0.05:
 			good += 1
-		var q: Vector2 = pt[3]
-		var r2 := float(relief.call("at", (q.x - CB_BOX.x) * cb_m + 1000.0, (q.y - CB_BOX.y) * cb_m)) / vdiv
+		var r2 := float(tw.call("offset_at", float(pt[0]) + 1000.0, float(pt[1])))
 		if absf((float(h_on[n]) - float(h_off[n])) - r2) < 0.05:
 			shifted_good += 1
 	var frac := float(good) / maxf(1.0, float(pts.size()))
-	ok("the open world's height is its own plus catch_bowl_relief's over the Twins", pts.size() > 40 and frac > 0.95,
+	ok("the open world's height is its own plus the Twins' offset", pts.size() > 40 and frac > 0.95,
 		"%d of %d points within 5 cm (worst %.2f m: a river's or a place's ground may take a few)" % [good, pts.size(), worst_d])
-	ok("  negative: the relief read 1 km off disagrees", float(shifted_good) / maxf(1.0, float(pts.size())) < 0.5,
+	ok("  negative: the offset read 1 km off disagrees", float(shifted_good) / maxf(1.0, float(pts.size())) < 0.5,
 		"%d of %d agree" % [shifted_good, pts.size()])
-
+	# the broad part is catch_bowl_relief's own: at the highest offsets (the cones), the offset is the relief's 3 km box mean
+	# over sqrt(K), within 25% (the detail adds its 1/K share, the blur is three passes, not one box)
+	var tops: Array = pts.duplicate()
+	tops.sort_custom(func(a: Array, b: Array) -> bool: return float(a[2]) > float(b[2]))
+	var agree := 0
+	var n_top := mini(tops.size(), 12)
+	var worst_rel := 0.0
+	for n: int in n_top:
+		var q: Vector2 = tw.call("real_px", tops[n][0], tops[n][1])
+		var cx := (q.x - CB_BOX.x) * cb_m
+		var cz := (q.y - CB_BOX.y) * cb_m
+		var acc := 0.0
+		var cnt := 0
+		for dz: int in range(-6, 7):
+			for dx: int in range(-6, 7):
+				acc += float(relief.call("at", cx + float(dx) * 500.0, cz + float(dz) * 500.0))
+				cnt += 1
+		var want := acc / float(cnt) / vdiv
+		var rel := absf(float(tops[n][2]) - want) / maxf(absf(want), 1.0)
+		worst_rel = maxf(worst_rel, rel)
+		if rel < 0.25:
+			agree += 1
+	ok("the cones' offset is catch_bowl_relief's broad height over sqrt(K)", n_top >= 8 and agree == n_top,
+		"%d of %d within 25%% (worst %.0f%%)" % [agree, n_top, worst_rel * 100.0])
+	# the slopes: the steepest the offset adds on a 10 m (drawn) grid round the cones, against the whole relief / sqrt(K)
+	var steep_off := 0.0
+	var steep_whole := 0.0
+	for n: int in mini(tops.size(), 4):
+		var c := Vector2(float(tops[n][0]), float(tops[n][1]))
+		for dz: int in range(-20, 20):
+			for dx: int in range(-20, 20):
+				var a := c + Vector2(float(dx), float(dz)) * 10.0
+				var o0 := float(tw.call("offset_at", a.x, a.y))
+				var o1 := float(tw.call("offset_at", a.x + 10.0, a.y))
+				steep_off = maxf(steep_off, rad_to_deg(atan(absf(o1 - o0) / 10.0)))
+				var w0 := float(tw.call("real_offset_at", a.x, a.y)) / vdiv
+				var w1 := float(tw.call("real_offset_at", a.x + 10.0, a.y)) / vdiv
+				steep_whole = maxf(steep_whole, rad_to_deg(atan(absf(w1 - w0) / 10.0)))
+	ok("the range's added slopes stay under 70 degrees (no needles)", steep_off < 70.0, "steepest %.0f deg" % steep_off)
+	ok("  negative: the whole relief over sqrt(K) is needles past 70 degrees", steep_whole > 70.0, "steepest %.0f deg" % steep_whole)
 	# 3. none outside the Twins
 	var outside := []
 	var catch_doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/xanadu-sphere/biomes/the_catch.json"))
