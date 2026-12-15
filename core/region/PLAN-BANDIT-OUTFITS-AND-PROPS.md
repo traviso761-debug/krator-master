@@ -224,3 +224,19 @@ prop in the `Bite_`/`Sip_` pattern. Existing ones are reused and raised to the h
 14. **Boss court stations.** Default: one a band, 17.
 15. **Wanted posters.** Default: yes, a portrait from the hero model, in the polity's script.
 16. **The Black Ninth.** Default: the same band as `BF-11` (the coordinator listed both).
+
+## 6. Built (Part 2)
+
+Scope for W4-W6, set by the owner (2026-12-14): BF-02 (the Broken-Count) is left out entirely ("Ignore the Broken Count, i
+think their concept is half baked"): no token, ration, lamp niches, ledger brazier or Burning Post court. BF-01 and BF-15
+wait for W8. Questions 13-15 take their defaults (one shared `outlaw` culture, staged; one court station a band; posters
+under W7).
+
+- **W4, hand props** (2026-12-14): 49 Godot-native 1K PBR props for the 14 bands in scope,
+  `godot/tools/godot_native_garments/outlaw_bands_props_native.py` (parts `_a`, `_b`; manifest
+  `out/outlaw_bands_props_manifest.json`, registered in `godot/data/characters/godot_native_props.json`; test
+  `godot/tests/outlaw_bands_props_test.gd`). Each band's weapon, token and loot or ration; the leaders' pieces carry
+  `hero`, and five existing props got `_hero` variants (`bdt_rv_skein_cutter_sickle_hero`, `bdt_sth_culvert_cleaver_hero`,
+  `bdt_ge_naphtha_fire_pot_hero`, `bdt_ts_stalker_hook_blade_hero`, `bdt_fg_lochaber_axe_hero`). The Goldclaws' builder
+  asserts bronze-only metal and no plant cloth; only the Fourth Dynasty's forged pass carries script (State brush signs).
+  Not yet bound in `activities.json`: the bands have no people or tiers of their own until W0-W2.

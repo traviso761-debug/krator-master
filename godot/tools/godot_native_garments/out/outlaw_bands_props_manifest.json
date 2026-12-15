@@ -1,0 +1,1048 @@
+{
+ "compiler_version": 2,
+ "culture": "outlaw_bands",
+ "module": "outlaw_bands_props",
+ "compile_seconds": 45.98,
+ "male_count": 0,
+ "female_count": 0,
+ "prop_count": 49,
+ "avg_garment_kb": 0.0,
+ "total_glb_mb": 28.34,
+ "people": null,
+ "male_items": [],
+ "female_items": [],
+ "props": [
+  {
+   "label": "BF-04 Skein-Cutter's Fullered Skein-Cutter Sickle with Raddle Bindings",
+   "hand": "R",
+   "kind": "axe",
+   "grip": "fist",
+   "blade": [
+    0.13,
+    0.47
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Arms",
+   "band": "BF-04",
+   "hero": "Skein-Cutter",
+   "id": "bdt_rv_skein_cutter_sickle_hero",
+   "name": "BF-04 Skein-Cutter's Fullered Skein-Cutter Sickle with Raddle Bindings",
+   "glb": "pieces/props/bdt_rv_skein_cutter_sickle_hero.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-04 Red-Chalk Reivers Free-Clan Basket-Hilted Broadsword",
+   "hand": "R",
+   "kind": "sword",
+   "grip": "fist",
+   "blade": [
+    0.084,
+    0.905
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Arms",
+   "band": "BF-04",
+   "id": "bdt_rv_free_clan_broadsword",
+   "name": "BF-04 Red-Chalk Reivers Free-Clan Basket-Hilted Broadsword",
+   "glb": "pieces/props/bdt_rv_free_clan_broadsword.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-04 Red-Chalk Reivers Raddle-Banded Silk Skein",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Tokens",
+   "band": "BF-04",
+   "id": "bdt_rv_red_chalk_skein",
+   "name": "BF-04 Red-Chalk Reivers Raddle-Banded Silk Skein",
+   "glb": "pieces/props/bdt_rv_red_chalk_skein.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-04 Red-Chalk Reivers Tolled Silk Bale with the Paid Stripe",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "hang": [
+    0,
+    0,
+    1
+   ],
+   "hang_clear": [
+    0.17,
+    0.07,
+    0.29
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Loot",
+   "band": "BF-04",
+   "id": "bdt_rv_tolled_bale",
+   "name": "BF-04 Red-Chalk Reivers Tolled Silk Bale with the Paid Stripe",
+   "glb": "pieces/props/bdt_rv_tolled_bale.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-05 Dry-Tongue's Riveted Culvert-Steel Cleaver with the Split-Skin Charm",
+   "hand": "R",
+   "kind": "sword",
+   "grip": "fist",
+   "blade": [
+    0.08,
+    0.66
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Arms",
+   "band": "BF-05",
+   "hero": "Dry-Tongue",
+   "id": "bdt_sth_culvert_cleaver_hero",
+   "name": "BF-05 Dry-Tongue's Riveted Culvert-Steel Cleaver with the Split-Skin Charm",
+   "glb": "pieces/props/bdt_sth_culvert_cleaver_hero.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-05 Dry-Tongue's Split and Sinew-Stitched Dry Goatskin Qirba",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "hang": [
+    0,
+    0,
+    1
+   ],
+   "hang_clear": [
+    0.13,
+    0.1,
+    0.42
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Tokens",
+   "band": "BF-05",
+   "hero": "Dry-Tongue",
+   "id": "bdt_sth_cracked_waterskin",
+   "name": "BF-05 Dry-Tongue's Split and Sinew-Stitched Dry Goatskin Qirba",
+   "glb": "pieces/props/bdt_sth_cracked_waterskin.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-06 Cracked Davo's Caged Fire-Pot with Retort-Glass Shards",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Arms",
+   "band": "BF-06",
+   "hero": "Cracked Davo",
+   "id": "bdt_ge_naphtha_fire_pot_hero",
+   "name": "BF-06 Cracked Davo's Caged Fire-Pot with Retort-Glass Shards",
+   "glb": "pieces/props/bdt_ge_naphtha_fire_pot_hero.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-06 Glass-Eaters Cracked Smoked-Glass Retort Lens in a Bar-Iron Rim",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Tokens",
+   "band": "BF-06",
+   "id": "bdt_ge_cracked_lens",
+   "name": "BF-06 Glass-Eaters Cracked Smoked-Glass Retort Lens in a Bar-Iron Rim",
+   "glb": "pieces/props/bdt_ge_cracked_lens.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-06 Glass-Eaters Griddle Cake Baked on a Fireclay Retort Shard",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "point": [
+    0.0,
+    0.008,
+    0.05
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Provisions",
+   "band": "BF-06",
+   "id": "Bite_BdtGlassEaterFireclayCake",
+   "name": "BF-06 Glass-Eaters Griddle Cake Baked on a Fireclay Retort Shard",
+   "glb": "pieces/props/Bite_BdtGlassEaterFireclayCake.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-07 Unit Zero-Nine's Serrated White-Alloy Hook-Sabre with a Dead-Cell Pommel",
+   "hand": "R",
+   "kind": "scimitar",
+   "grip": "fist",
+   "blade": [
+    0.098,
+    0.79
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Arms",
+   "band": "BF-07",
+   "hero": "Unit Zero-Nine",
+   "id": "bdt_ts_stalker_hook_blade_hero",
+   "name": "BF-07 Unit Zero-Nine's Serrated White-Alloy Hook-Sabre with a Dead-Cell Pommel",
+   "glb": "pieces/props/bdt_ts_stalker_hook_blade_hero.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-07 Tin-Skulls Dead Power Cell Rank Badge",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Tokens",
+   "band": "BF-07",
+   "id": "bdt_ts_dead_cell_badge",
+   "name": "BF-07 Tin-Skulls Dead Power Cell Rank Badge",
+   "glb": "pieces/props/bdt_ts_dead_cell_badge.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-08 Black Annis's Lochaber Axe with Wildcat's Feather",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.64,
+    0.0
+   ],
+   "blade": [
+    0.68,
+    1.37
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Arms",
+   "band": "BF-08",
+   "hero": "Black Annis Twa-Horn",
+   "id": "bdt_fg_lochaber_axe_hero",
+   "name": "BF-08 Black Annis's Lochaber Axe with Wildcat's Feather",
+   "glb": "pieces/props/bdt_fg_lochaber_axe_hero.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-08 Wildcat's Feather, Red-Ochre Tail Feather Notched with the Year's Tally",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Tokens",
+   "band": "BF-08",
+   "id": "bdt_fg_wildcat_feather",
+   "name": "BF-08 Wildcat's Feather, Red-Ochre Tail Feather Notched with the Year's Tally",
+   "glb": "pieces/props/bdt_fg_wildcat_feather.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-08b the Hornbairns' Carved Ivory Ring with Ram's Horns",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Tokens",
+   "band": "BF-08b",
+   "id": "bdt_fg_hornbairn_ivory_ring",
+   "name": "BF-08b the Hornbairns' Carved Ivory Ring with Ram's Horns",
+   "glb": "pieces/props/bdt_fg_hornbairn_ivory_ring.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-08c the Crag Drove's Bronze-Capped Horn Tip",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Tokens",
+   "band": "BF-08c",
+   "id": "bdt_fg_crag_drove_horn_tip",
+   "name": "BF-08c the Crag Drove's Bronze-Capped Horn Tip",
+   "glb": "pieces/props/bdt_fg_crag_drove_horn_tip.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-11 the Shadow Abbot's Straight Violet Storm Sword with Shrine Gilt",
+   "hand": "R",
+   "kind": "sword",
+   "grip": "fist",
+   "blade": [
+    0.11,
+    0.862
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Arms",
+   "band": "BF-11",
+   "hero": "the Shadow Abbot",
+   "id": "bdt_xb_violet_storm_sword",
+   "name": "BF-11 the Shadow Abbot's Straight Violet Storm Sword with Shrine Gilt",
+   "glb": "pieces/props/bdt_xb_violet_storm_sword.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-11 the Shadow Abbot's Violet Storm Composite Horse Bow",
+   "hand": "L",
+   "kind": "bow",
+   "grip": "fist",
+   "string": [
+    0.0,
+    0.47,
+    -0.121,
+    0.0,
+    -0.47,
+    -0.121
+   ],
+   "arrow": "arrow",
+   "arrow_arm": 1.65,
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Arms",
+   "band": "BF-11",
+   "hero": "the Shadow Abbot",
+   "id": "bdt_xb_horse_bow",
+   "name": "BF-11 the Shadow Abbot's Violet Storm Composite Horse Bow",
+   "glb": "pieces/props/bdt_xb_horse_bow.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-11 Black Ninth Felt Pouch of Stolen-Iron Caltrops",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "hang": [
+    0,
+    0,
+    1
+   ],
+   "hang_clear": [
+    0.085,
+    0.05,
+    0.23
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Arms",
+   "band": "BF-11",
+   "id": "bdt_xb_caltrop_pouch",
+   "name": "BF-11 Black Ninth Felt Pouch of Stolen-Iron Caltrops",
+   "glb": "pieces/props/bdt_xb_caltrop_pouch.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-11 Black Ninth Netted Clay Dung-Smoke Pot",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Arms",
+   "band": "BF-11",
+   "id": "bdt_xb_dung_smoke_pot",
+   "name": "BF-11 Black Ninth Netted Clay Dung-Smoke Pot",
+   "glb": "pieces/props/bdt_xb_dung_smoke_pot.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-11 the Black Ninth's Inverted and Blacked Eight-Spoked Wheel",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Tokens",
+   "band": "BF-11",
+   "id": "bdt_xb_blacked_wheel",
+   "name": "BF-11 the Black Ninth's Inverted and Blacked Eight-Spoked Wheel",
+   "glb": "pieces/props/bdt_xb_blacked_wheel.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-11 Black Ninth Loot: a Pressed Tea Brick in its Paper Sleeve",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "flat",
+   "upright": [
+    1,
+    0,
+    0
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Loot",
+   "band": "BF-11",
+   "id": "bdt_xb_tea_brick",
+   "name": "BF-11 Black Ninth Loot: a Pressed Tea Brick in its Paper Sleeve",
+   "glb": "pieces/props/bdt_xb_tea_brick.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-12 Laughs-at-Walls's Feathered War Lance",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.3,
+    0.0,
+    0.0,
+    0.7,
+    0.0
+   ],
+   "blade": [
+    1.52,
+    1.8
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Arms",
+   "band": "BF-12",
+   "hero": "Laughs-at-Walls",
+   "id": "bdt_ddv_war_lance",
+   "name": "BF-12 Laughs-at-Walls's Feathered War Lance",
+   "glb": "pieces/props/bdt_ddv_war_lance.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-12 Dust-Devils Brass-Tack Trade Musket with the Red Hand",
+   "hand": "R",
+   "kind": "rifle",
+   "grip": "trigger",
+   "support": [
+    0.0,
+    0.05,
+    0.16,
+    0.0,
+    0.05,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.37,
+    0.045,
+    0.02,
+    0.06
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Arms",
+   "band": "BF-12",
+   "id": "bdt_ddv_trade_musket",
+   "name": "BF-12 Dust-Devils Brass-Tack Trade Musket with the Red Hand",
+   "glb": "pieces/props/bdt_ddv_trade_musket.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-12 Dust-Devils Painted Hand: Ochre Horns over an Open Red Hand",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Tokens",
+   "band": "BF-12",
+   "id": "bdt_ddv_painted_hand",
+   "name": "BF-12 Dust-Devils Painted Hand: Ochre Horns over an Open Red Hand",
+   "glb": "pieces/props/bdt_ddv_painted_hand.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-12 Dust-Devils Sun-Dried Jerky on a Painted Rawhide Wrap",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "point": [
+    0.0,
+    0.004,
+    0.04
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Provisions",
+   "band": "BF-12",
+   "id": "Bite_BdtDustDevilJerky",
+   "name": "BF-12 Dust-Devils Sun-Dried Jerky on a Painted Rawhide Wrap",
+   "glb": "pieces/props/Bite_BdtDustDevilJerky.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-13 Goldclaws Cast-Bronze Dagger-Axe, the Leiwen Band Lacking One Tooth",
+   "hand": "R",
+   "kind": "axe",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.3,
+    0.0,
+    0.0,
+    0.56,
+    0.0
+   ],
+   "blade": [
+    0.7,
+    0.97
+   ],
+   "subset": "Outlaw Arms",
+   "band": "BF-13",
+   "hero": "the Recurrent Interdictor",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "id": "bdt_lf_bronze_dagger_axe",
+   "name": "BF-13 Goldclaws Cast-Bronze Dagger-Axe, the Leiwen Band Lacking One Tooth",
+   "glb": "pieces/props/bdt_lf_bronze_dagger_axe.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-13 Goldclaws Cane Spear with a Ground Bone Point",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.36,
+    0.0,
+    0.0,
+    0.62,
+    0.0
+   ],
+   "blade": [
+    0.97,
+    1.4
+   ],
+   "subset": "Outlaw Arms",
+   "band": "BF-13",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "id": "bdt_lf_bone_spear",
+   "name": "BF-13 Goldclaws Cane Spear with a Ground Bone Point",
+   "glb": "pieces/props/bdt_lf_bone_spear.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-13 Goldclaws Scorched Oracle Bone, Left Face Down",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "subset": "Outlaw Tokens",
+   "band": "BF-13",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "id": "bdt_lf_oracle_bone",
+   "name": "BF-13 Goldclaws Scorched Oracle Bone, Left Face Down",
+   "glb": "pieces/props/bdt_lf_oracle_bone.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-14 Ifrilen Crimson-Frilled Lizard Lance",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "blade": [
+    1.99,
+    2.3
+   ],
+   "subset": "Outlaw Arms",
+   "band": "BF-14",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "id": "bdt_ifr_lizard_lance",
+   "name": "BF-14 Ifrilen Crimson-Frilled Lizard Lance",
+   "glb": "pieces/props/bdt_ifr_lizard_lance.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-14 The Ostler's Abyss-Lac Riding Goad with Brass Hook and Tin Mirror",
+   "hand": "R",
+   "kind": "mace",
+   "grip": "fist",
+   "blade": [
+    0.5,
+    0.69
+   ],
+   "subset": "Outlaw Arms",
+   "band": "BF-14",
+   "hero": "the Ostler",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "id": "bdt_ifr_riding_goad",
+   "name": "BF-14 The Ostler's Abyss-Lac Riding Goad with Brass Hook and Tin Mirror",
+   "glb": "pieces/props/bdt_ifr_riding_goad.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-14 Ifrilen Red-Lacquered Frill-Toll Scale on a Knotted Red Rag",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "subset": "Outlaw Tokens",
+   "band": "BF-14",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "id": "bdt_ifr_red_lacquer_scale",
+   "name": "BF-14 Ifrilen Red-Lacquered Frill-Toll Scale on a Knotted Red Rag",
+   "glb": "pieces/props/bdt_ifr_red_lacquer_scale.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-14 Ifrilen Ember-Roasted Stolen Riding-Lizard Egg",
+   "hand": "R",
+   "kind": "food",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.0,
+    0.07400000000000001,
+    0.0
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "subset": "Outlaw Provisions",
+   "band": "BF-14",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "id": "Bite_BdtIfrilenLizardEgg",
+   "name": "BF-14 Ifrilen Ember-Roasted Stolen Riding-Lizard Egg",
+   "glb": "pieces/props/Bite_BdtIfrilenLizardEgg.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-16 Lord Verdigris's Struck Preceptor's Seal-Sword",
+   "hand": "R",
+   "kind": "sword",
+   "grip": "fist",
+   "blade": [
+    0.104,
+    0.86
+   ],
+   "subset": "Outlaw Arms",
+   "band": "BF-16",
+   "hero": "Aurel Stele",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "id": "bdt_fdy_struck_seal_sword",
+   "name": "BF-16 Lord Verdigris's Struck Preceptor's Seal-Sword",
+   "glb": "pieces/props/bdt_fdy_struck_seal_sword.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-16 Fourth Dynasty Forged Pass of the Court under a Cut Seal",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "flat",
+   "upright": [
+    1,
+    0,
+    0
+   ],
+   "subset": "Outlaw Tokens",
+   "band": "BF-16",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "id": "bdt_fdy_forged_pass",
+   "name": "BF-16 Fourth Dynasty Forged Pass of the Court under a Cut Seal",
+   "glb": "pieces/props/bdt_fdy_forged_pass.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-16 Fourth Dynasty Cobalt-Banded Porcelain Cup of Tea on its Saucer",
+   "hand": "R",
+   "kind": "cup",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.0,
+    0.063,
+    0.042
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "subset": "Outlaw Provisions",
+   "band": "BF-16",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "id": "Sip_BdtFourthDynastyPorcelainTea",
+   "name": "BF-16 Fourth Dynasty Cobalt-Banded Porcelain Cup of Tea on its Saucer",
+   "glb": "pieces/props/Sip_BdtFourthDynastyPorcelainTea.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-17 Ashkara's Halved Crescent Spear, One Horn Cut Away",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.647,
+    0.0
+   ],
+   "blade": [
+    0.8,
+    1.293
+   ],
+   "subset": "Outlaw Arms",
+   "band": "BF-17",
+   "hero": "Ashkara",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "id": "bdt_khv_halved_crescent_spear",
+   "name": "BF-17 Ashkara's Halved Crescent Spear, One Horn Cut Away",
+   "glb": "pieces/props/bdt_khv_halved_crescent_spear.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-17 Halved Twin-Spear Finial Charm, One Spear Broken",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "subset": "Outlaw Tokens",
+   "band": "BF-17",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "id": "bdt_khv_halved_finial_charm",
+   "name": "BF-17 Halved Twin-Spear Finial Charm, One Spear Broken",
+   "glb": "pieces/props/bdt_khv_halved_finial_charm.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-17 Halved Twist of Boiled Strandline Nitre",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "subset": "Outlaw Loot",
+   "band": "BF-17",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "id": "bdt_khv_nitre_twist",
+   "name": "BF-17 Halved Twist of Boiled Strandline Nitre",
+   "glb": "pieces/props/bdt_khv_nitre_twist.glb",
+   "godot_native": true
+  },
+  {
+   "label": "PF-02 Kapitan Manuʻa's Seven-Wave Pamor Kris",
+   "hand": "R",
+   "kind": "dagger",
+   "grip": "fist",
+   "blade": [
+    0.072,
+    0.405
+   ],
+   "subset": "Outlaw Arms",
+   "band": "PF-02",
+   "hero": "Kapitan Manuʻa",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "id": "bdt_kr_kris",
+   "name": "PF-02 Kapitan Manuʻa's Seven-Wave Pamor Kris",
+   "glb": "pieces/props/bdt_kr_kris.glb",
+   "godot_native": true
+  },
+  {
+   "label": "PF-02 Tei Lete Bearded Iron Boarding Axe on a Sennit-Bound Haft",
+   "hand": "R",
+   "kind": "axe",
+   "grip": "fist",
+   "blade": [
+    0.43,
+    0.57
+   ],
+   "subset": "Outlaw Arms",
+   "band": "PF-02",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "id": "bdt_kr_boarding_axe",
+   "name": "PF-02 Tei Lete Bearded Iron Boarding Axe on a Sennit-Bound Haft",
+   "glb": "pieces/props/bdt_kr_boarding_axe.glb",
+   "godot_native": true
+  },
+  {
+   "label": "PF-02 Tei Lete White Moon and Red Tail on a Black-Lip Pearl Shell",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "subset": "Outlaw Tokens",
+   "band": "PF-02",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "id": "bdt_kr_white_moon_shell",
+   "name": "PF-02 Tei Lete White Moon and Red Tail on a Black-Lip Pearl Shell",
+   "glb": "pieces/props/bdt_kr_white_moon_shell.glb",
+   "godot_native": true
+  },
+  {
+   "label": "PF-02 Tei Lete Split Salt-Dried Reef Fish on a Sennit Loop",
+   "hand": "R",
+   "kind": "food",
+   "grip": "fist",
+   "point": [
+    0.0,
+    0.252,
+    0.0
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "subset": "Outlaw Provisions",
+   "band": "PF-02",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "id": "Bite_BdtTeiLeteDriedFish",
+   "name": "PF-02 Tei Lete Split Salt-Dried Reef Fish on a Sennit Loop",
+   "glb": "pieces/props/Bite_BdtTeiLeteDriedFish.glb",
+   "godot_native": true
+  },
+  {
+   "label": "PF-07 Torva Lut-Hand's Bronze-Bladed War Oar of Eleven Seasons",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.3,
+    0.0,
+    0.0,
+    0.6,
+    0.0
+   ],
+   "blade": [
+    0.99,
+    1.7
+   ],
+   "subset": "Outlaw Arms",
+   "band": "PF-07",
+   "hero": "Torva Lut-Hand",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "id": "bdt_lr_bronze_oar",
+   "name": "PF-07 Torva Lut-Hand's Bronze-Bladed War Oar of Eleven Seasons",
+   "glb": "pieces/props/bdt_lr_bronze_oar.glb",
+   "godot_native": true
+  },
+  {
+   "label": "PF-07 Lake Reaver Bronze Lye-Hook",
+   "hand": "R",
+   "kind": "axe",
+   "grip": "fist",
+   "blade": [
+    0.735,
+    0.97
+   ],
+   "subset": "Outlaw Arms",
+   "band": "PF-07",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "id": "bdt_lr_lye_hook",
+   "name": "PF-07 Lake Reaver Bronze Lye-Hook",
+   "glb": "pieces/props/bdt_lr_lye_hook.glb",
+   "godot_native": true
+  },
+  {
+   "label": "PF-07 Lake Reaver Badge: a White Fir over a Bronze Oar on Lye-Grey",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "subset": "Outlaw Tokens",
+   "band": "PF-07",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "id": "bdt_lr_oar_badge",
+   "name": "PF-07 Lake Reaver Badge: a White Fir over a Bronze Oar on Lye-Grey",
+   "glb": "pieces/props/bdt_lr_oar_badge.glb",
+   "godot_native": true
+  },
+  {
+   "label": "PF-07 Lake Reaver Stick-Smoked Lake Fish",
+   "hand": "R",
+   "kind": "food",
+   "grip": "fist",
+   "point": [
+    0.0,
+    0.298,
+    0.0
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "subset": "Outlaw Provisions",
+   "band": "PF-07",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "id": "Bite_BdtLakeReaverSmokedFish",
+   "name": "PF-07 Lake Reaver Stick-Smoked Lake Fish",
+   "glb": "pieces/props/Bite_BdtLakeReaverSmokedFish.glb",
+   "godot_native": true
+  },
+  {
+   "label": "PF-08 Brann Twice-Turned's Iron Barge Hook with his Disc Face-Up",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.45,
+    0.0,
+    0.0,
+    0.78,
+    0.0
+   ],
+   "blade": [
+    1.15,
+    1.52
+   ],
+   "subset": "Outlaw Arms",
+   "band": "PF-08",
+   "hero": "Brann Twice-Turned",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "id": "bdt_bw_barge_hook",
+   "name": "PF-08 Brann Twice-Turned's Iron Barge Hook with his Disc Face-Up",
+   "glb": "pieces/props/bdt_bw_barge_hook.glb",
+   "godot_native": true
+  },
+  {
+   "label": "PF-08 Bargewrecker Basalt-Weighted Throwing Net, Folded in Hand",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "subset": "Outlaw Arms",
+   "band": "PF-08",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "id": "bdt_bw_weighted_net",
+   "name": "PF-08 Bargewrecker Basalt-Weighted Throwing Net, Folded in Hand",
+   "glb": "pieces/props/bdt_bw_weighted_net.glb",
+   "godot_native": true
+  },
+  {
+   "label": "PF-08 Bargewrecker Smoked Lake Eel in Oiled Paper",
+   "hand": "R",
+   "kind": "food",
+   "grip": "fist",
+   "point": [
+    -0.005758767195738744,
+    0.355,
+    0.0
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "subset": "Outlaw Provisions",
+   "band": "PF-08",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "id": "Bite_BdtBargewreckerEel",
+   "name": "PF-08 Bargewrecker Smoked Lake Eel in Oiled Paper",
+   "glb": "pieces/props/Bite_BdtBargewreckerEel.glb",
+   "godot_native": true
+  }
+ ]
+}
