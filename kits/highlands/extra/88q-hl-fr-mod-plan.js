@@ -217,7 +217,8 @@ const HLFRPLAN=(function(){
     out.push(P.box('poplar',q[0],0,q[2],.12,dz<0?2.3:1.9,.12,0));}
    out.push(P.box('reed',b.x,2.0,b.z,b.w+.3,.12,b.d+.3,b.ry,{rx:-.12}));}},
   an_boatShed:{w:3.0,d:6.0,draw(H,b,out){for(const s of[-1,1])for(const f of[-1,0,1]){const q=pt(b,s*(b.w/2-.1),f*(b.d/2-.1));out.push(P.box('poplar',q[0],0,q[2],.14,2.2,.14,0));}
-   roofOn(H,b,2.2,'reed',40,out);out.push(P.box('hl:wood',b.x,.2,b.z,1.1,.5,b.d-1.4,b.ry,{c:'#5a4632'}));}},
+   roofOn(H,b,2.2,'reed',40,out);out.push(P.box('hl:wood',b.x,.2,b.z,1.1,.5,b.d-1.4,b.ry,{c:'#5a4632'}));
+   for(const f of[-1,1]){const q=pt(b,0,f*(b.d/2-1.4));out.push(P.box('hl:wood',q[0],0,q[2],1.3,.2,.25,b.ry,{c:'#4a3a2a'}));}}},   /* the chocks the boat rests on */
   an_plateShed:{w:3.6,d:4.2,draw(H,b,out){for(const s of[-1,1]){const q=pt(b,s*(b.w/2-.03),0);out.push(P.box('salvage',q[0],0,q[2],.05,2.0,b.d,b.ry));}
    out.push(P.box('salvage',...pt(b,0,-b.d/2+.03),b.w,2.3,.05,b.ry));
    out.push(...NB.part('plateLean',{at:{x:pt(b,0,b.d/2)[0],y:2.0,z:pt(b,0,b.d/2)[2],ry:b.ry},w:b.w,d:b.d,h:.4}));

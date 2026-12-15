@@ -109,7 +109,10 @@ function rvHold(G,o){
  const cx=rec.gorge.len/2-10;
  G.userData.rvKey=rec.id;G.userData.rvShattered=stage==='shattered';G.userData.rvHold=rec;G.userData.rvCx=cx;
  vnReg('Red-Chalk Reivers\' hold ('+stage+')',0,0,rec.gorge.len*.5,20,{culture:'highland-rustic',style:'highlands-reivers',wealth:'civic',type:['military'],note:rec.id});
- rvPrims(rec.id+'.gorge',RVHOLD.gorge(rec,o.seed!=null?o.seed:7),-cx,0,0,0);
+ const gs=o.seed!=null?o.seed:7;
+ rvPrims(rec.id+'.gorge',RVHOLD.gorge(rec,gs),-cx,0,0,0);
+ /* the lookouts on the rims: on the cliff top the gorge draws under each (its stretches vary 0.8-1.2 x the record's cliff) */
+ for(const it of rec.items)if(it.kind==='lookout'&&it.y)it.y=Math.round(RVHOLD.rimAt(rec,gs,it.side,it.x,.9)*100)/100;
  rvItems(rec,cx);RV_HOLDS.push({key:rec.id,rec,cx});
 }
 function rvLieUp(G,o){

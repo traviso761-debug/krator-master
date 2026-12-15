@@ -66,7 +66,8 @@ const LPPIECE=(function(){
   lr_wardbooth:{name:'The ward booth: where barges show their ward-disc or pay the oar-tenth',w:5,d:4,
    draw(o,out){out.push(dry(0,0,-1.6,4.4,1.1,.6));for(const [x,z] of[[-2,-1.6],[2,-1.6],[-2,1.5],[2,1.5]])out.push(P.box('poplar',x,0,z,.16,2.5,.16,0));
     out.push(P.box('reed',0,2.5,0,4.8,.18,3.8,0,{rx:.08}),P.box('hl:wood',0,0,1.1,3.6,1.0,.6,0,{c:'#6a5038'}),P.box('bronze',0,1.0,1.1,3.6,.04,.62,0));
-    for(let i=0;i<4;i++)out.push(P.cyl('bronze',-1.2+i*.8,1.9,1.55,.22,.03,0,{rx:PI/2}));}},
+    for(let i=0;i<4;i++)out.push(P.cyl('bronze',-1.2+i*.8,1.9,1.55,.22,.03,0,{rx:PI/2}));
+    out.push(P.box('poplar',0,2.0,1.55,4.1,.05,.05,0));}},   /* the bar the discs hang from, post to front post */
   lr_discfoundry:{name:'The disc foundry: casting the season\'s ward-discs in bronze (hazard: bronze fume)',w:8,d:7,hazard:{kind:'fume',gap:25},
    draw(o,out){for(const [x,z] of[[-3.6,-3],[3.6,-3],[-3.6,3],[3.6,3]])out.push(P.box('poplar',x,0,z,.2,3.0,.2,0,{c:o.burned?CHAR:null}));
     if(!o.burned)out.push(P.box('turf',0,3.0,0,8,.3,7,0,{rx:.06}));
@@ -150,7 +151,7 @@ const LPPIECE=(function(){
    draw(o,out,R){cache(o,out,R,'#8c8670');}},
   lr_skiffberth:{name:'The post\'s skiff: a lye-boat drawn up on the shingle by its mooring post',w:6,d:18,afloat:true,
    draw(o,out,R){water(out,8,20,0,1);const hull=(o.hulls||[])[0];
-    for(const z of[-8,8])out.push(P.cyl('poplar',-3.2,0,z,.3,1.6,0),P.box('rope',-2.2,1.2,z*.9,2,.05,.05,0));
+    for(const z of[-8,8])out.push(P.cyl('poplar',-3.2,0,z,.3,1.6,0),P.box('rope',-2.2,1.2,z,2,.05,.05,0));   /* the mooring line made fast to its post */
     if(hull)out.push(...LP.boat(hull.kind,{x:0,y:WL,z:0,ry:PI/2},{burned:o.burned}));R.hulls=hull?[hull.id]:[];}},
   lr_postlook:{name:'A spit lookout: a dry-stone seat on the shingle, an oilskin screen toward the lake',w:3,d:3,
    draw(o,out){out.push(dry(0,0,0,2.2,.7,1.6),P.cyl('poplar',-.9,0,.7,.14,2.2,0),P.cyl('poplar',.9,0,.7,.14,2.2,0),
