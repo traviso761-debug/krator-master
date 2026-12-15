@@ -73,6 +73,9 @@ func _initialize() -> void:
 	root.add_child(fill)
 	root.add_child(fig)
 	fig.apply(rec)
+	# apply() leaves props alone: a HERO_SET hold ({"R": id, "L": id, "both": bool}) goes through hold(), as the crowd does
+	if rec.get("hold") is Dictionary and not (rec["hold"] as Dictionary).is_empty():
+		fig.hold(rec["hold"])
 	var clip := _env("HERO_CLIP", "")
 	if clip != "":
 		fig.play(clip)
