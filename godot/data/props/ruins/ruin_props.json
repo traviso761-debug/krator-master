@@ -1,5 +1,51 @@
 {
  "pieces": {
+  "anr_air_shower__v0": {
+   "anchor": "floor",
+   "articulated": [],
+   "bbox": [
+    -0.91,
+    0.0,
+    -0.51,
+    0.91,
+    2.5,
+    0.523
+   ],
+   "dims": [
+    1.8,
+    1.0,
+    2.5
+   ],
+   "glb": "res://data/props/ruins/nowt.glb",
+   "key": "anr_air_shower",
+   "lights": [],
+   "root": "anr_air_shower__v0",
+   "tris": 4482,
+   "variant": 0
+  },
+  "anr_air_shower__v1": {
+   "anchor": "floor",
+   "articulated": [],
+   "bbox": [
+    -0.91,
+    0.0,
+    -0.51,
+    0.91,
+    2.5,
+    0.523
+   ],
+   "dims": [
+    1.8,
+    1.0,
+    2.5
+   ],
+   "glb": "res://data/props/ruins/nowt.glb",
+   "key": "anr_air_shower",
+   "lights": [],
+   "root": "anr_air_shower__v1",
+   "tris": 4482,
+   "variant": 1
+  },
   "anr_ammo_hoist__v0": {
    "anchor": "wall",
    "articulated": [],
@@ -39,7 +85,7 @@
     0.9,
     1.45
    ],
-   "glb": "res://data/props/ruins/gun_prow.glb",
+   "glb": "res://data/props/ruins/ruins_common.glb",
    "key": "anr_cable_drum",
    "lights": [],
    "root": "anr_cable_drum__v0",
@@ -62,12 +108,142 @@
     0.4,
     2.4
    ],
-   "glb": "res://data/props/ruins/gun_prow.glb",
+   "glb": "res://data/props/ruins/ruins_common.glb",
    "key": "anr_cable_tray",
    "lights": [],
    "root": "anr_cable_tray__v0",
    "tris": 18994,
    "variant": 0
+  },
+  "anr_capacitor_bank__v0": {
+   "anchor": "wall",
+   "articulated": [],
+   "bbox": [
+    -0.785,
+    0.0,
+    -0.45,
+    0.785,
+    2.4,
+    0.395
+   ],
+   "dims": [
+    1.6,
+    0.9,
+    2.4
+   ],
+   "glb": "res://data/props/ruins/tether.glb",
+   "key": "anr_capacitor_bank",
+   "lights": [
+    {
+     "color": [
+      0.5,
+      0.9,
+      1.0
+     ],
+     "energy": 0.25,
+     "pos": [
+      -0.4,
+      2.2,
+      -0.04999999999999999
+     ],
+     "range": 1.6
+    }
+   ],
+   "root": "anr_capacitor_bank__v0",
+   "tris": 6120,
+   "variant": 0
+  },
+  "anr_capacitor_bank__v1": {
+   "anchor": "wall",
+   "articulated": [],
+   "bbox": [
+    -0.785,
+    0.0,
+    -0.45,
+    0.785,
+    2.4,
+    0.395
+   ],
+   "dims": [
+    1.6,
+    0.9,
+    2.4
+   ],
+   "glb": "res://data/props/ruins/tether.glb",
+   "key": "anr_capacitor_bank",
+   "lights": [],
+   "root": "anr_capacitor_bank__v1",
+   "tris": 5556,
+   "variant": 1
+  },
+  "anr_ceiling_fall__v0": {
+   "anchor": "floor",
+   "articulated": [],
+   "bbox": [
+    -1.076,
+    0.0,
+    -0.719,
+    1.099,
+    0.678,
+    0.848
+   ],
+   "dims": [
+    2.4,
+    1.8,
+    0.7
+   ],
+   "glb": "res://data/props/ruins/bowl.glb",
+   "key": "anr_ceiling_fall",
+   "lights": [],
+   "root": "anr_ceiling_fall__v0",
+   "tris": 4560,
+   "variant": 0
+  },
+  "anr_clock_rack__v0": {
+   "anchor": "wall",
+   "articulated": [],
+   "bbox": [
+    -0.58,
+    0.0,
+    -0.4,
+    0.58,
+    1.96,
+    0.343
+   ],
+   "dims": [
+    1.2,
+    0.8,
+    2.0
+   ],
+   "glb": "res://data/props/ruins/longminute.glb",
+   "key": "anr_clock_rack",
+   "lights": [],
+   "root": "anr_clock_rack__v0",
+   "tris": 2584,
+   "variant": 0
+  },
+  "anr_clock_rack__v1": {
+   "anchor": "wall",
+   "articulated": [],
+   "bbox": [
+    -0.58,
+    0.0,
+    -0.4,
+    0.58,
+    1.96,
+    0.343
+   ],
+   "dims": [
+    1.2,
+    0.8,
+    2.0
+   ],
+   "glb": "res://data/props/ruins/longminute.glb",
+   "key": "anr_clock_rack",
+   "lights": [],
+   "root": "anr_clock_rack__v1",
+   "tris": 268,
+   "variant": 1
   },
   "anr_console_bank__v0": {
    "anchor": "wall",
@@ -85,7 +261,7 @@
     0.9,
     1.7
    ],
-   "glb": "res://data/props/ruins/gun_prow.glb",
+   "glb": "res://data/props/ruins/ruins_common.glb",
    "key": "anr_console_bank",
    "lights": [],
    "root": "anr_console_bank__v0",
@@ -108,7 +284,7 @@
     0.9,
     1.7
    ],
-   "glb": "res://data/props/ruins/gun_prow.glb",
+   "glb": "res://data/props/ruins/ruins_common.glb",
    "key": "anr_console_bank",
    "lights": [
     {
@@ -146,12 +322,211 @@
     0.9,
     1.7
    ],
-   "glb": "res://data/props/ruins/gun_prow.glb",
+   "glb": "res://data/props/ruins/ruins_common.glb",
    "key": "anr_console_bank",
    "lights": [],
    "root": "anr_console_bank__v2",
    "tris": 15978,
    "variant": 2
+  },
+  "anr_cutting_bench__v0": {
+   "anchor": "wall",
+   "articulated": [],
+   "bbox": [
+    -0.85,
+    0.0,
+    -0.45,
+    0.87,
+    1.643,
+    0.435
+   ],
+   "dims": [
+    1.8,
+    0.9,
+    1.6
+   ],
+   "glb": "res://data/props/ruins/nowt.glb",
+   "key": "anr_cutting_bench",
+   "lights": [],
+   "root": "anr_cutting_bench__v0",
+   "tris": 2912,
+   "variant": 0
+  },
+  "anr_cutting_bench__v1": {
+   "anchor": "wall",
+   "articulated": [],
+   "bbox": [
+    -0.85,
+    0.0,
+    -0.45,
+    0.87,
+    1.643,
+    0.435
+   ],
+   "dims": [
+    1.8,
+    0.9,
+    1.6
+   ],
+   "glb": "res://data/props/ruins/nowt.glb",
+   "key": "anr_cutting_bench",
+   "lights": [],
+   "root": "anr_cutting_bench__v1",
+   "tris": 2720,
+   "variant": 1
+  },
+  "anr_fan_panel__v0": {
+   "anchor": "wall",
+   "articulated": [],
+   "bbox": [
+    -0.72,
+    0.0,
+    -0.312,
+    0.72,
+    2.18,
+    0.176
+   ],
+   "dims": [
+    1.5,
+    0.6,
+    2.2
+   ],
+   "glb": "res://data/props/ruins/stack.glb",
+   "key": "anr_fan_panel",
+   "lights": [],
+   "root": "anr_fan_panel__v0",
+   "tris": 4486,
+   "variant": 0
+  },
+  "anr_gowning_bench__v0": {
+   "anchor": "wall",
+   "articulated": [],
+   "bbox": [
+    -1.05,
+    0.0,
+    -0.35,
+    1.13,
+    2.06,
+    0.3
+   ],
+   "dims": [
+    2.2,
+    0.7,
+    2.1
+   ],
+   "glb": "res://data/props/ruins/nowt.glb",
+   "key": "anr_gowning_bench",
+   "lights": [],
+   "root": "anr_gowning_bench__v0",
+   "tris": 7412,
+   "variant": 0
+  },
+  "anr_gowning_bench__v1": {
+   "anchor": "wall",
+   "articulated": [],
+   "bbox": [
+    -1.05,
+    0.0,
+    -0.35,
+    1.13,
+    2.06,
+    0.3
+   ],
+   "dims": [
+    2.2,
+    0.7,
+    2.1
+   ],
+   "glb": "res://data/props/ruins/nowt.glb",
+   "key": "anr_gowning_bench",
+   "lights": [],
+   "root": "anr_gowning_bench__v1",
+   "tris": 6016,
+   "variant": 1
+  },
+  "anr_grow_tank__v0": {
+   "anchor": "floor",
+   "articulated": [],
+   "bbox": [
+    -0.58,
+    0.0,
+    -0.58,
+    0.58,
+    2.376,
+    0.58
+   ],
+   "dims": [
+    1.2,
+    1.2,
+    2.4
+   ],
+   "glb": "res://data/props/ruins/nowt.glb",
+   "key": "anr_grow_tank",
+   "lights": [
+    {
+     "color": [
+      0.7,
+      0.8,
+      1.0
+     ],
+     "energy": 0.25,
+     "pos": [
+      0.0,
+      1.3,
+      0.0
+     ],
+     "range": 1.8
+    }
+   ],
+   "root": "anr_grow_tank__v0",
+   "tris": 6096,
+   "variant": 0
+  },
+  "anr_grow_tank__v1": {
+   "anchor": "floor",
+   "articulated": [],
+   "bbox": [
+    -0.58,
+    0.0,
+    -0.58,
+    0.58,
+    2.376,
+    0.604
+   ],
+   "dims": [
+    1.2,
+    1.2,
+    2.4
+   ],
+   "glb": "res://data/props/ruins/nowt.glb",
+   "key": "anr_grow_tank",
+   "lights": [],
+   "root": "anr_grow_tank__v1",
+   "tris": 6028,
+   "variant": 1
+  },
+  "anr_hand_winch__v0": {
+   "anchor": "floor",
+   "articulated": [],
+   "bbox": [
+    -1.05,
+    0.0,
+    -0.99,
+    1.071,
+    1.31,
+    0.99
+   ],
+   "dims": [
+    2.2,
+    2.2,
+    1.3
+   ],
+   "glb": "res://data/props/ruins/longminute.glb",
+   "key": "anr_hand_winch",
+   "lights": [],
+   "root": "anr_hand_winch__v0",
+   "tris": 18908,
+   "variant": 0
   },
   "anr_hazard_placard__v0": {
    "anchor": "wall",
@@ -169,7 +544,7 @@
     0.04,
     0.6
    ],
-   "glb": "res://data/props/ruins/gun_prow.glb",
+   "glb": "res://data/props/ruins/ruins_common.glb",
    "key": "anr_hazard_placard",
    "lights": [],
    "root": "anr_hazard_placard__v0",
@@ -192,7 +567,7 @@
     0.04,
     0.6
    ],
-   "glb": "res://data/props/ruins/gun_prow.glb",
+   "glb": "res://data/props/ruins/ruins_common.glb",
    "key": "anr_hazard_placard",
    "lights": [],
    "root": "anr_hazard_placard__v1",
@@ -215,7 +590,7 @@
     0.04,
     0.6
    ],
-   "glb": "res://data/props/ruins/gun_prow.glb",
+   "glb": "res://data/props/ruins/ruins_common.glb",
    "key": "anr_hazard_placard",
    "lights": [],
    "root": "anr_hazard_placard__v2",
@@ -238,7 +613,7 @@
     0.04,
     0.6
    ],
-   "glb": "res://data/props/ruins/gun_prow.glb",
+   "glb": "res://data/props/ruins/ruins_common.glb",
    "key": "anr_hazard_placard",
    "lights": [],
    "root": "anr_hazard_placard__v3",
@@ -261,7 +636,7 @@
     0.04,
     0.6
    ],
-   "glb": "res://data/props/ruins/gun_prow.glb",
+   "glb": "res://data/props/ruins/ruins_common.glb",
    "key": "anr_hazard_placard",
    "lights": [],
    "root": "anr_hazard_placard__v4",
@@ -284,7 +659,7 @@
     0.04,
     0.6
    ],
-   "glb": "res://data/props/ruins/gun_prow.glb",
+   "glb": "res://data/props/ruins/ruins_common.glb",
    "key": "anr_hazard_placard",
    "lights": [],
    "root": "anr_hazard_placard__v5",
@@ -307,7 +682,7 @@
     1.1,
     2.4
    ],
-   "glb": "res://data/props/ruins/gun_prow.glb",
+   "glb": "res://data/props/ruins/ruins_common.glb",
    "key": "anr_mender_dock",
    "lights": [
     {
@@ -345,7 +720,7 @@
     1.1,
     2.4
    ],
-   "glb": "res://data/props/ruins/gun_prow.glb",
+   "glb": "res://data/props/ruins/ruins_common.glb",
    "key": "anr_mender_dock",
    "lights": [],
    "root": "anr_mender_dock__v1",
@@ -368,7 +743,7 @@
     0.62,
     1.0
    ],
-   "glb": "res://data/props/ruins/gun_prow.glb",
+   "glb": "res://data/props/ruins/ruins_common.glb",
    "key": "anr_operator_seat",
    "lights": [],
    "root": "anr_operator_seat__v0",
@@ -391,7 +766,7 @@
     0.62,
     0.62
    ],
-   "glb": "res://data/props/ruins/gun_prow.glb",
+   "glb": "res://data/props/ruins/ruins_common.glb",
    "key": "anr_operator_seat",
    "lights": [],
    "root": "anr_operator_seat__v1",
@@ -414,7 +789,7 @@
     0.7,
     0.9
    ],
-   "glb": "res://data/props/ruins/gun_prow.glb",
+   "glb": "res://data/props/ruins/ruins_common.glb",
    "key": "anr_parts_bin",
    "lights": [],
    "root": "anr_parts_bin__v0",
@@ -437,7 +812,7 @@
     0.7,
     0.9
    ],
-   "glb": "res://data/props/ruins/gun_prow.glb",
+   "glb": "res://data/props/ruins/ruins_common.glb",
    "key": "anr_parts_bin",
    "lights": [],
    "root": "anr_parts_bin__v1",
@@ -503,6 +878,98 @@
    "lights": [],
    "root": "anr_plot_table__v1",
    "tris": 2494,
+   "variant": 1
+  },
+  "anr_prism_stand__v0": {
+   "anchor": "floor",
+   "articulated": [],
+   "bbox": [
+    -0.26,
+    0.0,
+    -0.26,
+    0.26,
+    1.304,
+    0.26
+   ],
+   "dims": [
+    0.6,
+    0.6,
+    1.3
+   ],
+   "glb": "res://data/props/ruins/nowt.glb",
+   "key": "anr_prism_stand",
+   "lights": [],
+   "root": "anr_prism_stand__v0",
+   "tris": 1526,
+   "variant": 0
+  },
+  "anr_pump_set__v0": {
+   "anchor": "floor",
+   "articulated": [],
+   "bbox": [
+    -1.25,
+    0.0,
+    -0.61,
+    1.14,
+    1.67,
+    0.48
+   ],
+   "dims": [
+    2.4,
+    1.2,
+    1.6
+   ],
+   "glb": "res://data/props/ruins/stack.glb",
+   "key": "anr_pump_set",
+   "lights": [],
+   "root": "anr_pump_set__v0",
+   "tris": 17608,
+   "variant": 0
+  },
+  "anr_rocket_rack__v0": {
+   "anchor": "wall",
+   "articulated": [],
+   "bbox": [
+    -0.975,
+    0.0,
+    -0.3,
+    0.975,
+    2.07,
+    0.322
+   ],
+   "dims": [
+    2.0,
+    0.6,
+    2.1
+   ],
+   "glb": "res://data/props/ruins/tether.glb",
+   "key": "anr_rocket_rack",
+   "lights": [],
+   "root": "anr_rocket_rack__v0",
+   "tris": 3998,
+   "variant": 0
+  },
+  "anr_rocket_rack__v1": {
+   "anchor": "wall",
+   "articulated": [],
+   "bbox": [
+    -0.975,
+    0.0,
+    -0.3,
+    0.975,
+    2.07,
+    0.322
+   ],
+   "dims": [
+    2.0,
+    0.6,
+    2.1
+   ],
+   "glb": "res://data/props/ruins/tether.glb",
+   "key": "anr_rocket_rack",
+   "lights": [],
+   "root": "anr_rocket_rack__v1",
+   "tris": 3062,
    "variant": 1
   },
   "anr_sentry_hopper__v0": {
@@ -615,11 +1082,95 @@
     0.85,
     2.1
    ],
-   "glb": "res://data/props/ruins/gun_prow.glb",
+   "glb": "res://data/props/ruins/ruins_common.glb",
    "key": "anr_tool_bench",
    "lights": [],
    "root": "anr_tool_bench__v0",
    "tris": 13884,
+   "variant": 0
+  },
+  "anr_tracking_desk__v0": {
+   "anchor": "floor",
+   "articulated": [],
+   "bbox": [
+    -1.038,
+    0.0,
+    -0.76,
+    1.038,
+    1.443,
+    0.528
+   ],
+   "dims": [
+    2.6,
+    1.6,
+    1.4
+   ],
+   "glb": "res://data/props/ruins/bowl.glb",
+   "key": "anr_tracking_desk",
+   "lights": [
+    {
+     "color": [
+      0.55,
+      0.75,
+      1.0
+     ],
+     "energy": 0.35,
+     "pos": [
+      0.0,
+      1.05,
+      -0.3
+     ],
+     "range": 2.4
+    }
+   ],
+   "root": "anr_tracking_desk__v0",
+   "tris": 6310,
+   "variant": 0
+  },
+  "anr_tracking_desk__v1": {
+   "anchor": "floor",
+   "articulated": [],
+   "bbox": [
+    -1.038,
+    0.0,
+    -0.76,
+    1.038,
+    1.443,
+    0.528
+   ],
+   "dims": [
+    2.6,
+    1.6,
+    1.4
+   ],
+   "glb": "res://data/props/ruins/bowl.glb",
+   "key": "anr_tracking_desk",
+   "lights": [],
+   "root": "anr_tracking_desk__v1",
+   "tris": 6286,
+   "variant": 1
+  },
+  "anr_valve_manifold__v0": {
+   "anchor": "wall",
+   "articulated": [],
+   "bbox": [
+    -0.953,
+    0.0,
+    -0.242,
+    0.953,
+    1.788,
+    0.225
+   ],
+   "dims": [
+    2.0,
+    0.45,
+    2.0
+   ],
+   "glb": "res://data/props/ruins/stack.glb",
+   "key": "anr_valve_manifold",
+   "lights": [],
+   "root": "anr_valve_manifold__v0",
+   "tris": 11224,
    "variant": 0
   },
   "anr_warning_post__v0": {
@@ -638,7 +1189,7 @@
     0.4,
     2.4
    ],
-   "glb": "res://data/props/ruins/gun_prow.glb",
+   "glb": "res://data/props/ruins/ruins_common.glb",
    "key": "anr_warning_post",
    "lights": [],
    "root": "anr_warning_post__v0",
@@ -661,7 +1212,7 @@
     0.4,
     2.4
    ],
-   "glb": "res://data/props/ruins/gun_prow.glb",
+   "glb": "res://data/props/ruins/ruins_common.glb",
    "key": "anr_warning_post",
    "lights": [],
    "root": "anr_warning_post__v1",
@@ -684,7 +1235,7 @@
     0.4,
     2.4
    ],
-   "glb": "res://data/props/ruins/gun_prow.glb",
+   "glb": "res://data/props/ruins/ruins_common.glb",
    "key": "anr_warning_post",
    "lights": [],
    "root": "anr_warning_post__v2",
@@ -707,7 +1258,7 @@
     0.4,
     2.4
    ],
-   "glb": "res://data/props/ruins/gun_prow.glb",
+   "glb": "res://data/props/ruins/ruins_common.glb",
    "key": "anr_warning_post",
    "lights": [],
    "root": "anr_warning_post__v3",
@@ -775,6 +1326,182 @@
    "tris": 4498,
    "variant": 1
   },
+  "dv_beast_bones__v0": {
+   "anchor": "floor",
+   "articulated": [],
+   "bbox": [
+    -1.2,
+    0.0,
+    -0.74,
+    1.2,
+    0.387,
+    0.74
+   ],
+   "dims": [
+    2.6,
+    1.4,
+    0.7
+   ],
+   "glb": "res://data/props/ruins/kennels.glb",
+   "key": "dv_beast_bones",
+   "lights": [],
+   "root": "dv_beast_bones__v0",
+   "tris": 19340,
+   "variant": 0
+  },
+  "dv_bedroll__v0": {
+   "anchor": "floor",
+   "articulated": [],
+   "bbox": [
+    -0.402,
+    0.0,
+    -0.155,
+    0.402,
+    0.31,
+    0.241
+   ],
+   "dims": [
+    0.9,
+    0.4,
+    0.32
+   ],
+   "glb": "res://data/props/ruins/ruins_common.glb",
+   "key": "dv_bedroll",
+   "lights": [],
+   "root": "dv_bedroll__v0",
+   "tris": 2592,
+   "variant": 0
+  },
+  "dv_brazier__v0": {
+   "anchor": "floor",
+   "articulated": [],
+   "bbox": [
+    -0.36,
+    0.0,
+    -0.406,
+    0.416,
+    1.088,
+    0.36
+   ],
+   "dims": [
+    0.8,
+    0.8,
+    1.1
+   ],
+   "glb": "res://data/props/ruins/ruins_common.glb",
+   "key": "dv_brazier",
+   "lights": [
+    {
+     "color": [
+      1.0,
+      0.55,
+      0.22
+     ],
+     "energy": 1.4,
+     "pos": [
+      0.0,
+      1.15,
+      0.0
+     ],
+     "range": 4.5
+    }
+   ],
+   "root": "dv_brazier__v0",
+   "tris": 4064,
+   "variant": 0
+  },
+  "dv_brazier__v1": {
+   "anchor": "floor",
+   "articulated": [],
+   "bbox": [
+    -0.36,
+    0.0,
+    -0.406,
+    0.416,
+    1.088,
+    0.36
+   ],
+   "dims": [
+    0.8,
+    0.8,
+    1.1
+   ],
+   "glb": "res://data/props/ruins/ruins_common.glb",
+   "key": "dv_brazier",
+   "lights": [],
+   "root": "dv_brazier__v1",
+   "tris": 4064,
+   "variant": 1
+  },
+  "dv_cordon_rope__v0": {
+   "anchor": "floor",
+   "articulated": [],
+   "bbox": [
+    -1.953,
+    0.0,
+    -0.012,
+    1.953,
+    0.535,
+    0.025
+   ],
+   "dims": [
+    4.0,
+    0.2,
+    1.0
+   ],
+   "glb": "res://data/props/ruins/bowl.glb",
+   "key": "dv_cordon_rope",
+   "lights": [],
+   "root": "dv_cordon_rope__v0",
+   "tris": 2732,
+   "variant": 0
+  },
+  "dv_cordon_seal__v0": {
+   "anchor": "floor",
+   "articulated": [],
+   "bbox": [
+    -0.197,
+    0.0,
+    -0.241,
+    0.23,
+    1.43,
+    0.244
+   ],
+   "dims": [
+    0.6,
+    0.6,
+    1.5
+   ],
+   "glb": "res://data/props/ruins/bowl.glb",
+   "key": "dv_cordon_seal",
+   "lights": [],
+   "root": "dv_cordon_seal__v0",
+   "tris": 694,
+   "variant": 0
+  },
+  "dv_lectern__v0": {
+   "anchor": "floor",
+   "articulated": [],
+   "bbox": [
+    -0.31,
+    0.0,
+    -0.26,
+    0.31,
+    1.242,
+    0.295
+   ],
+   "dims": [
+    0.7,
+    0.6,
+    1.25
+   ],
+   "glb": "res://data/props/ruins/bowl.glb",
+   "key": "dv_lectern",
+   "lights": [],
+   "root": "dv_lectern__v0",
+   "tris": 752,
+   "variant": 0
+  },
   "dv_mine_marker__v0": {
    "anchor": "floor",
    "articulated": [],
@@ -791,7 +1518,7 @@
     0.3,
     1.0
    ],
-   "glb": "res://data/props/ruins/gun_prow.glb",
+   "glb": "res://data/props/ruins/ruins_common.glb",
    "key": "dv_mine_marker",
    "lights": [],
    "root": "dv_mine_marker__v0",
@@ -814,7 +1541,7 @@
     0.3,
     1.0
    ],
-   "glb": "res://data/props/ruins/gun_prow.glb",
+   "glb": "res://data/props/ruins/ruins_common.glb",
    "key": "dv_mine_marker",
    "lights": [],
    "root": "dv_mine_marker__v1",
@@ -837,7 +1564,7 @@
     0.9,
     0.5
    ],
-   "glb": "res://data/props/ruins/gun_prow.glb",
+   "glb": "res://data/props/ruins/ruins_common.glb",
    "key": "dv_pack",
    "lights": [],
    "root": "dv_pack__v0",
@@ -860,7 +1587,7 @@
     0.9,
     0.5
    ],
-   "glb": "res://data/props/ruins/gun_prow.glb",
+   "glb": "res://data/props/ruins/ruins_common.glb",
    "key": "dv_pack",
    "lights": [],
    "root": "dv_pack__v1",
@@ -883,17 +1610,160 @@
     0.9,
     0.3
    ],
-   "glb": "res://data/props/ruins/gun_prow.glb",
+   "glb": "res://data/props/ruins/ruins_common.glb",
    "key": "dv_remains",
    "lights": [],
    "root": "dv_remains__v0",
    "tris": 14492,
    "variant": 0
+  },
+  "dv_remains__v1": {
+   "anchor": "floor",
+   "articulated": [],
+   "bbox": [
+    -0.922,
+    0.0,
+    -0.412,
+    0.922,
+    0.214,
+    0.412
+   ],
+   "dims": [
+    1.9,
+    0.9,
+    0.3
+   ],
+   "glb": "res://data/props/ruins/ruins_common.glb",
+   "key": "dv_remains",
+   "lights": [],
+   "root": "dv_remains__v1",
+   "tris": 14692,
+   "variant": 1
+  },
+  "dv_remains__v2": {
+   "anchor": "floor",
+   "articulated": [],
+   "bbox": [
+    -0.922,
+    0.0,
+    -0.311,
+    0.922,
+    0.128,
+    0.311
+   ],
+   "dims": [
+    1.9,
+    0.9,
+    0.3
+   ],
+   "glb": "res://data/props/ruins/ruins_common.glb",
+   "key": "dv_remains",
+   "lights": [],
+   "root": "dv_remains__v2",
+   "tris": 14618,
+   "variant": 2
+  },
+  "dv_watch_shelter__v0": {
+   "anchor": "floor",
+   "articulated": [],
+   "bbox": [
+    -1.3,
+    0.0,
+    -0.901,
+    1.3,
+    2.254,
+    0.995
+   ],
+   "dims": [
+    2.6,
+    2.0,
+    2.4
+   ],
+   "glb": "res://data/props/ruins/bowl.glb",
+   "key": "dv_watch_shelter",
+   "lights": [],
+   "root": "dv_watch_shelter__v0",
+   "tris": 1072,
+   "variant": 0
+  },
+  "dv_wreck_cart__v0": {
+   "anchor": "floor",
+   "articulated": [],
+   "bbox": [
+    -1.638,
+    0.0,
+    -1.188,
+    1.638,
+    1.505,
+    1.188
+   ],
+   "dims": [
+    3.4,
+    2.4,
+    1.5
+   ],
+   "glb": "res://data/props/ruins/kennels.glb",
+   "key": "dv_wreck_cart",
+   "lights": [],
+   "root": "dv_wreck_cart__v0",
+   "tris": 4096,
+   "variant": 0
   }
  },
  "sets": {
+  "bowl": {
+   "glbs": [
+    "res://data/props/ruins/bowl.glb",
+    "res://data/props/ruins/ruins_common.glb"
+   ],
+   "roots": [
+    "anr_tracking_desk__v0",
+    "anr_tracking_desk__v1",
+    "anr_ceiling_fall__v0",
+    "anr_console_bank__v0",
+    "anr_console_bank__v1",
+    "anr_console_bank__v2",
+    "anr_operator_seat__v0",
+    "anr_operator_seat__v1",
+    "anr_hazard_placard__v0",
+    "anr_hazard_placard__v1",
+    "anr_hazard_placard__v2",
+    "anr_hazard_placard__v3",
+    "anr_hazard_placard__v4",
+    "anr_hazard_placard__v5",
+    "dv_cordon_seal__v0",
+    "dv_cordon_rope__v0",
+    "dv_lectern__v0",
+    "dv_watch_shelter__v0",
+    "dv_brazier__v0",
+    "dv_brazier__v1",
+    "dv_bedroll__v0",
+    "dv_pack__v0",
+    "dv_pack__v1"
+   ],
+   "setpieces": {
+    "bw-cordon": [
+     "dv_cordon_seal__v0",
+     "dv_cordon_rope__v0",
+     "dv_lectern__v0",
+     "dv_watch_shelter__v0",
+     "dv_brazier__v0",
+     "dv_bedroll__v0"
+    ],
+    "bw-track": [
+     "anr_tracking_desk__v0",
+     "anr_operator_seat__v0",
+     "anr_ceiling_fall__v0"
+    ]
+   },
+   "site": "gr-bowl",
+   "title": "The Begging Bowl"
+  },
   "gun_prow": {
-   "glb": "res://data/props/ruins/gun_prow.glb",
+   "glbs": [
+    "res://data/props/ruins/gun_prow.glb",
+    "res://data/props/ruins/ruins_common.glb"
+   ],
    "roots": [
     "anr_console_bank__v0",
     "anr_console_bank__v1",
@@ -928,6 +1798,8 @@
     "dv_mine_marker__v0",
     "dv_mine_marker__v1",
     "dv_remains__v0",
+    "dv_remains__v1",
+    "dv_remains__v2",
     "dv_pack__v0",
     "dv_pack__v1",
     "anr_shell_casings__v0"
@@ -943,6 +1815,213 @@
    },
    "site": "gr-gunprow",
    "title": "The Gun Prow"
+  },
+  "kennels": {
+   "glbs": [
+    "res://data/props/ruins/kennels.glb",
+    "res://data/props/ruins/ruins_common.glb"
+   ],
+   "roots": [
+    "dv_wreck_cart__v0",
+    "dv_beast_bones__v0",
+    "anr_mender_dock__v0",
+    "anr_mender_dock__v1",
+    "anr_parts_bin__v0",
+    "anr_parts_bin__v1",
+    "anr_cable_drum__v0",
+    "anr_cable_tray__v0",
+    "anr_hazard_placard__v0",
+    "anr_hazard_placard__v1",
+    "anr_hazard_placard__v2",
+    "anr_hazard_placard__v3",
+    "anr_hazard_placard__v4",
+    "anr_hazard_placard__v5",
+    "anr_warning_post__v0",
+    "anr_warning_post__v1",
+    "anr_warning_post__v2",
+    "anr_warning_post__v3",
+    "dv_remains__v0",
+    "dv_remains__v1",
+    "dv_remains__v2",
+    "dv_pack__v0",
+    "dv_pack__v1"
+   ],
+   "setpieces": {
+    "kn-raid": [
+     "dv_wreck_cart__v0",
+     "dv_beast_bones__v0",
+     "dv_remains__v0",
+     "dv_remains__v1",
+     "dv_pack__v1"
+    ]
+   },
+   "site": "gr-kennels",
+   "title": "The Kennels"
+  },
+  "longminute": {
+   "glbs": [
+    "res://data/props/ruins/bowl.glb",
+    "res://data/props/ruins/longminute.glb",
+    "res://data/props/ruins/ruins_common.glb"
+   ],
+   "roots": [
+    "anr_clock_rack__v0",
+    "anr_clock_rack__v1",
+    "anr_hand_winch__v0",
+    "anr_console_bank__v0",
+    "anr_console_bank__v1",
+    "anr_console_bank__v2",
+    "anr_operator_seat__v0",
+    "anr_operator_seat__v1",
+    "dv_cordon_seal__v0",
+    "dv_cordon_rope__v0",
+    "dv_lectern__v0",
+    "dv_brazier__v0",
+    "dv_brazier__v1",
+    "dv_bedroll__v0",
+    "dv_remains__v0",
+    "dv_remains__v1",
+    "dv_remains__v2"
+   ],
+   "setpieces": {
+    "lm-wheel": [
+     "anr_hand_winch__v0",
+     "dv_cordon_seal__v0",
+     "dv_lectern__v0"
+    ]
+   },
+   "site": "xp-longminute",
+   "title": "The Long Minute"
+  },
+  "nowt": {
+   "glbs": [
+    "res://data/props/ruins/nowt.glb",
+    "res://data/props/ruins/ruins_common.glb"
+   ],
+   "roots": [
+    "anr_air_shower__v0",
+    "anr_air_shower__v1",
+    "anr_gowning_bench__v0",
+    "anr_gowning_bench__v1",
+    "anr_grow_tank__v0",
+    "anr_grow_tank__v1",
+    "anr_cutting_bench__v0",
+    "anr_cutting_bench__v1",
+    "anr_prism_stand__v0",
+    "anr_hazard_placard__v0",
+    "anr_hazard_placard__v1",
+    "anr_hazard_placard__v2",
+    "anr_hazard_placard__v3",
+    "anr_hazard_placard__v4",
+    "anr_hazard_placard__v5",
+    "anr_parts_bin__v0",
+    "anr_parts_bin__v1",
+    "anr_tool_bench__v0",
+    "dv_remains__v0",
+    "dv_remains__v1",
+    "dv_remains__v2",
+    "dv_pack__v0",
+    "dv_pack__v1"
+   ],
+   "setpieces": {
+    "nw-beam": [
+     "anr_prism_stand__v0",
+     "anr_hazard_placard__v3",
+     "dv_remains__v2"
+    ],
+    "nw-clean": [
+     "anr_air_shower__v0",
+     "anr_gowning_bench__v0"
+    ]
+   },
+   "site": "gr-nowt",
+   "title": "Nowt"
+  },
+  "stack": {
+   "glbs": [
+    "res://data/props/ruins/ruins_common.glb",
+    "res://data/props/ruins/stack.glb"
+   ],
+   "roots": [
+    "anr_fan_panel__v0",
+    "anr_pump_set__v0",
+    "anr_valve_manifold__v0",
+    "anr_console_bank__v0",
+    "anr_console_bank__v1",
+    "anr_console_bank__v2",
+    "anr_cable_tray__v0",
+    "anr_hazard_placard__v0",
+    "anr_hazard_placard__v1",
+    "anr_hazard_placard__v2",
+    "anr_hazard_placard__v3",
+    "anr_hazard_placard__v4",
+    "anr_hazard_placard__v5",
+    "anr_tool_bench__v0",
+    "anr_parts_bin__v0",
+    "anr_parts_bin__v1",
+    "dv_remains__v0",
+    "dv_remains__v1",
+    "dv_remains__v2",
+    "dv_pack__v0",
+    "dv_pack__v1",
+    "dv_brazier__v0",
+    "dv_brazier__v1",
+    "dv_bedroll__v0"
+   ],
+   "setpieces": {
+    "st-camp": [
+     "dv_brazier__v1",
+     "dv_bedroll__v0",
+     "dv_pack__v0",
+     "dv_remains__v0"
+    ],
+    "st-sump": [
+     "anr_pump_set__v0",
+     "anr_valve_manifold__v0",
+     "anr_hazard_placard__v4"
+    ]
+   },
+   "site": "gr-stack",
+   "title": "The Sighing Stack"
+  },
+  "tether": {
+   "glbs": [
+    "res://data/props/ruins/ruins_common.glb",
+    "res://data/props/ruins/tether.glb"
+   ],
+   "roots": [
+    "anr_rocket_rack__v0",
+    "anr_rocket_rack__v1",
+    "anr_capacitor_bank__v0",
+    "anr_capacitor_bank__v1",
+    "anr_console_bank__v0",
+    "anr_console_bank__v1",
+    "anr_console_bank__v2",
+    "anr_cable_tray__v0",
+    "anr_cable_drum__v0",
+    "anr_hazard_placard__v0",
+    "anr_hazard_placard__v1",
+    "anr_hazard_placard__v2",
+    "anr_hazard_placard__v3",
+    "anr_hazard_placard__v4",
+    "anr_hazard_placard__v5",
+    "dv_remains__v0",
+    "dv_remains__v1",
+    "dv_remains__v2",
+    "dv_pack__v0",
+    "dv_pack__v1",
+    "dv_brazier__v0",
+    "dv_brazier__v1"
+   ],
+   "setpieces": {
+    "ts-vault": [
+     "anr_capacitor_bank__v1",
+     "anr_hazard_placard__v1",
+     "dv_remains__v2"
+    ]
+   },
+   "site": "xp-tether",
+   "title": "The Tethered Storm"
   }
  }
 }

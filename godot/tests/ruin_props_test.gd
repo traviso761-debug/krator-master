@@ -50,11 +50,19 @@ func _initialize() -> void:
 	ok("manifest has sets", sets.size() > 0, str(sets.size()))
 	var stage := Node3D.new()
 	root.add_child(stage)
+	var seen := {}
 	for sname in sets.keys():
-		var n := RuinProps.load_set(String(sname))
+		RuinProps.load_set(String(sname))
 		var roots := RuinProps.set_roots(String(sname))
-		ok("%s: kit loads every root" % sname, n == roots.size(), "%d of %d" % [n, roots.size()])
+		var missing := 0
 		for rn in roots:
+			if not RuinProps.has_root(rn):
+				missing += 1
+		ok("%s: its files hold every root it names" % sname, missing == 0 and roots.size() > 0, "%d missing of %d" % [missing, roots.size()])
+		for rn in roots:
+			if seen.has(rn):
+				continue
+			seen[rn] = true
 			var rec := RuinProps.record(rn)
 			var inst := RuinProps.instantiate(rn)
 			if inst == null:

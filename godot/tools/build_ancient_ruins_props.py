@@ -45,6 +45,7 @@ from _trailside_pbr import (  # noqa: E402
     rot_y,
     rot_z,
 )
+from _ruin_props_more import MORE_PIECES, more_materials, remains_variant  # noqa: E402
 from _ruin_props_kit import (  # noqa: E402
     FACE_MODULES,
     bolt_heads,
@@ -1030,6 +1031,7 @@ def b_remains(mats, v: int) -> Built:
     # the prod
     mb.add_tube_between("steel", (-0.72, 0.012, -0.36), (-0.25, 0.012, -0.40), 0.005, 0.005, n_seg=8)
     lathe_along(mb, "wood", [(0.0, 0.0), (0.018, 0.0), (0.02, 0.05), (0.018, 0.13), (0.0, 0.14)], (-0.25, 0.02, -0.40), (1, 0, -0.07), n=10)
+    remains_variant(mb, v)   # v1 crushed under a slab, v2 scorched by a strike
     xform_since(mb, {}, np.eye(3, dtype=np.float32) * 0.86)   # a slight man, and bones settle
     ground(mb)
     lo, hi = bounds(mb)
@@ -1135,11 +1137,28 @@ PIECES: Dict[str, Tuple[Callable, int, object, str]] = {   # dims: (w, d, h), or
     "anr_sentry_hopper": (b_sentry_hopper, 1, (1.4, 1.0, 1.3), "floor"),
     "anr_warning_post": (b_warning_post, 4, (0.7, 0.4, 2.4), "floor"),
     "dv_mine_marker": (b_mine_marker, 2, (0.3, 0.3, 1.0), "floor"),
-    "dv_remains": (b_remains, 1, (1.9, 0.9, 0.3), "floor"),
+    "dv_remains": (b_remains, 3, (1.9, 0.9, 0.3), "floor"),
     "dv_pack": (b_pack, 2, (1.6, 0.9, 0.5), "floor"),
     "anr_shell_casings": (b_shell_casings, 1, (1.8, 1.4, 0.25), "floor"),
 }
 
+PIECES.update(MORE_PIECES)
+
+# Which file each piece is packed in: pieces more than one ruin dresses go in the common file, a site's own in its file.
+GLBS: Dict[str, List[str]] = {
+    "ruins_common": ["anr_console_bank", "anr_operator_seat", "anr_hazard_placard", "anr_cable_tray", "anr_tool_bench",
+                     "anr_mender_dock", "anr_parts_bin", "anr_cable_drum", "anr_warning_post", "dv_mine_marker", "dv_remains",
+                     "dv_pack", "dv_brazier", "dv_bedroll"],
+    "gun_prow": ["anr_plot_table", "anr_shell_rack", "anr_ammo_hoist", "anr_wasp_cradle", "anr_sentry_hopper", "anr_shell_casings"],
+    "stack": ["anr_fan_panel", "anr_pump_set", "anr_valve_manifold"],
+    "kennels": ["dv_wreck_cart", "dv_beast_bones"],
+    "bowl": ["anr_tracking_desk", "anr_ceiling_fall", "dv_cordon_seal", "dv_cordon_rope", "dv_lectern", "dv_watch_shelter"],
+    "nowt": ["anr_air_shower", "anr_gowning_bench", "anr_grow_tank", "anr_cutting_bench", "anr_prism_stand"],
+    "tether": ["anr_rocket_rack", "anr_capacitor_bank"],
+    "longminute": ["anr_clock_rack", "anr_hand_winch"],
+}
+
+# The site views: which pieces dress each ruin (a stage room set, a test's set); the pieces may sit in several files.
 SETS: Dict[str, Dict] = {
     "gun_prow": {"site": "gr-gunprow", "title": "The Gun Prow",
                  "keys": ["anr_console_bank", "anr_operator_seat", "anr_plot_table", "anr_shell_rack", "anr_ammo_hoist",
@@ -1147,7 +1166,40 @@ SETS: Dict[str, Dict] = {
                           "anr_parts_bin", "anr_cable_drum", "anr_sentry_hopper", "anr_warning_post", "dv_mine_marker",
                           "dv_remains", "dv_pack", "anr_shell_casings"],
                  "setpieces": {"gp-lane": ["anr_warning_post__v0", "dv_mine_marker__v0", "dv_mine_marker__v1", "dv_remains__v0", "dv_pack__v1"]}},
+    "stack": {"site": "gr-stack", "title": "The Sighing Stack",
+              "keys": ["anr_fan_panel", "anr_pump_set", "anr_valve_manifold", "anr_console_bank", "anr_cable_tray",
+                       "anr_hazard_placard", "anr_tool_bench", "anr_parts_bin", "dv_remains", "dv_pack", "dv_brazier", "dv_bedroll"],
+              "setpieces": {"st-sump": ["anr_pump_set__v0", "anr_valve_manifold__v0", "anr_hazard_placard__v4"],
+                            "st-camp": ["dv_brazier__v1", "dv_bedroll__v0", "dv_pack__v0", "dv_remains__v0"]}},
+    "kennels": {"site": "gr-kennels", "title": "The Kennels",
+                "keys": ["dv_wreck_cart", "dv_beast_bones", "anr_mender_dock", "anr_parts_bin", "anr_cable_drum",
+                         "anr_cable_tray", "anr_hazard_placard", "anr_warning_post", "dv_remains", "dv_pack"],
+                "setpieces": {"kn-raid": ["dv_wreck_cart__v0", "dv_beast_bones__v0", "dv_remains__v0", "dv_remains__v1", "dv_pack__v1"]}},
+    "bowl": {"site": "gr-bowl", "title": "The Begging Bowl",
+             "keys": ["anr_tracking_desk", "anr_ceiling_fall", "anr_console_bank", "anr_operator_seat", "anr_hazard_placard",
+                      "dv_cordon_seal", "dv_cordon_rope", "dv_lectern", "dv_watch_shelter", "dv_brazier", "dv_bedroll", "dv_pack"],
+             "setpieces": {"bw-cordon": ["dv_cordon_seal__v0", "dv_cordon_rope__v0", "dv_lectern__v0", "dv_watch_shelter__v0", "dv_brazier__v0", "dv_bedroll__v0"],
+                           "bw-track": ["anr_tracking_desk__v0", "anr_operator_seat__v0", "anr_ceiling_fall__v0"]}},
+    "nowt": {"site": "gr-nowt", "title": "Nowt",
+             "keys": ["anr_air_shower", "anr_gowning_bench", "anr_grow_tank", "anr_cutting_bench", "anr_prism_stand",
+                      "anr_hazard_placard", "anr_parts_bin", "anr_tool_bench", "dv_remains", "dv_pack"],
+             "setpieces": {"nw-clean": ["anr_air_shower__v0", "anr_gowning_bench__v0"],
+                           "nw-beam": ["anr_prism_stand__v0", "anr_hazard_placard__v3", "dv_remains__v2"]}},
+    "tether": {"site": "xp-tether", "title": "The Tethered Storm",
+               "keys": ["anr_rocket_rack", "anr_capacitor_bank", "anr_console_bank", "anr_cable_tray", "anr_cable_drum",
+                        "anr_hazard_placard", "dv_remains", "dv_pack", "dv_brazier"],
+               "setpieces": {"ts-vault": ["anr_capacitor_bank__v1", "anr_hazard_placard__v1", "dv_remains__v2"]}},
+    "longminute": {"site": "xp-longminute", "title": "The Long Minute",
+                   "keys": ["anr_clock_rack", "anr_hand_winch", "anr_console_bank", "anr_operator_seat", "dv_cordon_seal",
+                            "dv_cordon_rope", "dv_lectern", "dv_brazier", "dv_bedroll", "dv_remains"],
+                   "setpieces": {"lm-wheel": ["anr_hand_winch__v0", "dv_cordon_seal__v0", "dv_lectern__v0"]}},
 }
+assert sorted(k for ks in GLBS.values() for k in ks) == sorted(PIECES), "every piece is packed in exactly one file"
+
+
+def glb_of(key: str) -> str:
+    return next(g for g, ks in GLBS.items() if key in ks)
+
 
 SLACK = 1.06
 
@@ -1185,33 +1237,39 @@ def build_root(mats, key: str, v: int) -> Tuple[SceneNodeSpec, Dict]:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--set", default="all")
+    ap.add_argument("--glb", default="all", help="a file of GLBS, or all")
     args = ap.parse_args()
     mats = build_materials()
+    mats.update(more_materials())
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     manifest = {"pieces": {}, "sets": {}}
     if MANIFEST.is_file():
         manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
-    names = list(SETS) if args.set == "all" else [args.set]
-    for sname in names:
-        sdef = SETS[sname]
+    names = list(GLBS) if args.glb == "all" else [args.glb]
+    for gname in names:
         roots, recs = [], []
-        for key in sdef["keys"]:
+        for key in GLBS[gname]:
             for v in range(PIECES[key][1]):
                 r, rec = build_root(mats, key, v)
                 roots.append(r)
                 recs.append(rec)
-        out = OUT_DIR / f"{sname}.glb"
-        tris, nbytes, stats = export_pbr_setpieces_glb(out, sname, roots, mats, "build_ancient_ruins_props.py")
+        out = OUT_DIR / f"{gname}.glb"
+        tris, nbytes, stats = export_pbr_setpieces_glb(out, gname, roots, mats, "build_ancient_ruins_props.py")
         assert_glb_100pct_pbr(out)
         for rec, (rname, rt, lo, hi) in zip(recs, stats):
             rec["tris"] = int(rt)
-            rec["glb"] = f"res://data/props/ruins/{sname}.glb"
+            rec["glb"] = f"res://data/props/ruins/{gname}.glb"
             manifest["pieces"][rec["root"]] = rec
             print(f"  {rname:<30} {rt:6d} tris  {hi[0]-lo[0]:.2f} x {hi[2]-lo[2]:.2f} x {hi[1]-lo[1]:.2f} m")
-        manifest["sets"][sname] = {"site": sdef["site"], "title": sdef["title"], "glb": f"res://data/props/ruins/{sname}.glb",
-                                   "roots": [r["root"] for r in recs], "setpieces": sdef.get("setpieces", {})}
         print(f"[OK] {out.relative_to(REPO_ROOT)}: {len(roots)} roots, {tris} tris, {nbytes / 1048576.0:.2f} MB")
+    manifest["sets"] = {}
+    for sname, sdef in SETS.items():
+        roots = [f"{k}__v{v}" for k in sdef["keys"] for v in range(PIECES[k][1])]
+        glbs = sorted({f"res://data/props/ruins/{glb_of(k)}.glb" for k in sdef["keys"]})
+        for sp in sdef.get("setpieces", {}).values():
+            assert all(r in roots for r in sp), f"{sname}: a setpiece names a root outside the set"
+        manifest["sets"][sname] = {"site": sdef["site"], "title": sdef["title"], "glbs": glbs, "roots": roots,
+                                   "setpieces": sdef.get("setpieces", {})}
     with open(MANIFEST, "w", encoding="utf-8", newline="\n") as f:
         json.dump(manifest, f, indent=1, sort_keys=True)
         f.write("\n")

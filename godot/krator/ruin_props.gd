@@ -1,6 +1,6 @@
 # KratorRuinProps: the Ancient ruins' props, furniture, trap and guardian dressing (`res://krator/ruin_props.gd`).
 # Reads `res://data/props/ruins/ruin_props.json` (written by `godot/tools/build_ancient_ruins_props.py`) and the kit
-# GLBs it names (one per site set: `gun_prow.glb`, ...), loads them at run time with GLTFDocument, and hands out a
+# GLBs it names (`ruins_common.glb` for pieces several ruins share, one per site: `gun_prow.glb`, ...), loads them at run time with GLTFDocument, and hands out a
 # piece by its dress-record name `<key>__v<n>` (core/delve/22-core-delve-dress.js, KDELVE.DRESS): each instance carries
 # its convex `StaticBody3D` (from the `-convcolonly` box), its lamps as OmniLight3D from the manifest, and its
 # articulated parts (`Lid_*`) as named child nodes. A GLB still an LFS pointer is skipped (`has_root` is then false).
@@ -68,8 +68,12 @@ static func load_glb(glb_path: String) -> int:
 
 
 static func load_set(set_name: String) -> int:
+	# A set is a site's view: its pieces may sit in the common file and the site's own, so load every file it names.
 	var s: Dictionary = (manifest().get("sets", {}) as Dictionary).get(set_name, {}) as Dictionary
-	return load_glb(String(s.get("glb", "")))
+	var n := 0
+	for g in s.get("glbs", []):
+		n += load_glb(String(g))
+	return n
 
 
 static func has_root(root_name: String) -> bool:

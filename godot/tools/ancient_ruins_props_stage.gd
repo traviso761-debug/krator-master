@@ -3,13 +3,14 @@ extends SceneTree
 ## Lays a set's pieces out as the rooms they dress (a command room, a magazine and hangar bay, the last lane on the
 ## minefield's neck) under Vulkan Forward+, then frames every root alone, and writes a PNG for each shot.
 ##   xvfb-run -a godot --path godot -s res://tools/ancient_ruins_props_stage.gd -- --set=gun_prow --out-dir=/tmp/shots
-## Flags: --only=rooms|pieces, --piece=<root> (one piece's shot).
+## Flags: --only=rooms|pieces, --piece=<root> (one piece's shot), --roots=<root>,<root> (those pieces' shots).
 
 const RuinProps := preload("res://krator/ruin_props.gd")
 
 var out_dir := ""
 var set_name := "gun_prow"
 var only := ""
+var some_roots := PackedStringArray()   # --roots=a,b: only these pieces' shots
 var one_piece := ""
 var stage: Node3D
 var cam: Camera3D
@@ -34,6 +35,8 @@ func _initialize() -> void:
 			only = a.trim_prefix("--only=")
 		elif a.begins_with("--piece="):
 			one_piece = a.trim_prefix("--piece=")
+		elif a.begins_with("--roots="):
+			some_roots = PackedStringArray(a.trim_prefix("--roots=").split(","))
 	if out_dir == "":
 		out_dir = ProjectSettings.globalize_path("user://ruin_props_shots")
 	DirAccess.make_dir_recursive_absolute(out_dir)
@@ -80,6 +83,8 @@ func _initialize() -> void:
 			shots.append(r)
 	if only != "rooms":
 		var roots: PackedStringArray = RuinProps.set_roots(set_name) if one_piece == "" else PackedStringArray([one_piece])
+		if some_roots.size() > 0:
+			roots = some_roots
 		for rn in roots:
 			shots.append({"kind": "piece", "root": rn, "label": "piece_" + rn})
 
@@ -151,6 +156,39 @@ func _rooms() -> Array:
 			 "eye": Vector3(-2.6, 1.6, 3.6), "at": Vector3(0.6, 0.3, -0.4), "fov": 50.0},
 			{"kind": "room", "room": "lane", "label": "room_06_remains_close",
 			 "eye": Vector3(1.6, 1.1, 1.4), "at": Vector3(0.6, 0.1, -0.2), "fov": 50.0},
+		]
+	if set_name == "stack":
+		return [
+			{"kind": "room", "room": "sump", "label": "room_01_sump", "eye": Vector3(3.8, 2.6, 4.4), "at": Vector3(-0.4, 1.0, -1.4), "fov": 55.0},
+			{"kind": "room", "room": "sump", "label": "room_02_delvers_camp", "eye": Vector3(1.0, 1.5, 2.8), "at": Vector3(3.2, 0.3, 0.6), "fov": 52.0},
+		]
+	if set_name == "kennels":
+		return [
+			{"kind": "room", "room": "raid", "label": "room_01_raided_caravan", "eye": Vector3(-3.6, 2.2, 4.6), "at": Vector3(0.4, 0.5, 0.0), "fov": 50.0},
+			{"kind": "room", "room": "raid", "label": "room_02_beast", "eye": Vector3(2.8, 1.4, 2.6), "at": Vector3(1.4, 0.2, -0.4), "fov": 48.0},
+			{"kind": "room", "room": "depot", "label": "room_03_charging_depot", "eye": Vector3(3.2, 2.5, 4.4), "at": Vector3(-0.6, 1.0, -1.6), "fov": 56.0},
+		]
+	if set_name == "bowl":
+		return [
+			{"kind": "room", "room": "track", "label": "room_01_tracking_room", "eye": Vector3(2.8, 2.3, 3.6), "at": Vector3(-0.2, 1.0, -1.4), "fov": 54.0},
+			{"kind": "room", "room": "cordon", "label": "room_02_cordon", "eye": Vector3(-1.2, 1.8, 5.6), "at": Vector3(0.6, 0.8, 0.0), "fov": 52.0},
+			{"kind": "room", "room": "cordon", "label": "room_03_cordon_watch", "eye": Vector3(4.6, 1.6, 2.6), "at": Vector3(2.8, 0.8, -1.6), "fov": 50.0},
+		]
+	if set_name == "nowt":
+		return [
+			{"kind": "room", "room": "clean", "label": "room_01_clean_room", "eye": Vector3(3.6, 2.4, 4.2), "at": Vector3(-0.6, 1.1, -1.4), "fov": 56.0},
+			{"kind": "room", "room": "clean", "label": "room_02_grow_tanks", "eye": Vector3(-1.0, 1.6, 1.8), "at": Vector3(1.6, 1.1, -1.6), "fov": 52.0},
+			{"kind": "room", "room": "beam", "label": "room_03_beam_hall", "eye": Vector3(1.6, 1.7, 5.2), "at": Vector3(-0.2, 0.8, -1.0), "fov": 50.0},
+		]
+	if set_name == "tether":
+		return [
+			{"kind": "room", "room": "vault", "label": "room_01_capacitor_vault", "eye": Vector3(3.4, 2.6, 4.8), "at": Vector3(-0.6, 1.2, -1.6), "fov": 56.0},
+			{"kind": "room", "room": "vault", "label": "room_02_rocket_racks", "eye": Vector3(-1.0, 1.7, 1.4), "at": Vector3(-3.4, 1.0, -2.6), "fov": 54.0},
+		]
+	if set_name == "longminute":
+		return [
+			{"kind": "room", "room": "clock", "label": "room_01_clock_room", "eye": Vector3(2.6, 2.2, 3.6), "at": Vector3(-0.4, 1.0, -1.6), "fov": 54.0},
+			{"kind": "room", "room": "leat", "label": "room_02_wheel_winch", "eye": Vector3(-3.0, 2.0, 4.0), "at": Vector3(0.4, 0.6, -0.2), "fov": 50.0},
 		]
 	return []
 
@@ -225,6 +263,136 @@ func _build_room(room: String) -> void:
 		_put("anr_shell_casings__v0", Vector3(-1.6, 0, 3.2), 0.0)
 		_put("anr_sentry_hopper__v0", Vector3(4.2, 0, -1.4), -50.0)
 		_put("dv_pack__v0", Vector3(5.0, 0, 1.0), 40.0)
+
+	elif room == "sump":
+		_shut(9.0, 9.0, 3.6, floor_mat, _lib_mat("concrete.ancient", 2.4, Color(0.62, 0.62, 0.6)))
+		_put("anr_fan_panel__v0", Vector3(-3.0, 0, _wall_z("anr_fan_panel__v0", -3.0)))
+		_put("anr_valve_manifold__v0", Vector3(-0.6, 0, _wall_z("anr_valve_manifold__v0", -3.0)))
+		_put("anr_hazard_placard__v4", Vector3(1.0, 1.5, _wall_z("anr_hazard_placard__v4", -3.0)))
+		_put("anr_console_bank__v2", Vector3(2.8, 0, _wall_z("anr_console_bank__v2", -3.0)))
+		_put("anr_pump_set__v0", Vector3(-0.8, 0, -1.6))
+		_put("anr_cable_tray__v0", Vector3(-4.3 + 0.2, 0, 0.4), 90.0)
+		_put("anr_parts_bin__v1", Vector3(-2.6, 0, 1.2), 20.0)
+		_put("dv_brazier__v1", Vector3(3.2, 0, 0.8))
+		_put("dv_bedroll__v0", Vector3(3.6, 0, 1.9), 80.0)
+		_put("dv_pack__v0", Vector3(2.2, 0, 1.6), -30.0)
+		_put("dv_remains__v0", Vector3(3.0, 0, -0.9), 200.0)
+		_lamps([Vector3(-2.5, 3.3, -1.2), Vector3(1.5, 3.3, -1.0), Vector3(2.8, 3.3, 1.8)], Color(1.0, 0.88, 0.72), 1.2, 6.0)
+	elif room == "raid" or room == "lane_open" or room == "cordon" or room == "leat":
+		sun.light_energy = 1.7
+		env.ambient_light_energy = 0.65
+		_slab(Vector3(30.0, 0.1, 30.0), Vector3(0, -0.05, 0), _lib_mat("ground.dirt", 2.0, Color(0.85, 0.80, 0.74)))
+		if room == "raid":
+			_put("dv_wreck_cart__v0", Vector3(0.0, 0, -0.2), 20.0)
+			_put("dv_beast_bones__v0", Vector3(1.6, 0, -0.6), -70.0)
+			_put("dv_remains__v0", Vector3(-1.6, 0, 1.4), 40.0)
+			_put("dv_remains__v1", Vector3(-2.8, 0, -1.2), -10.0)
+			_put("dv_pack__v1", Vector3(1.2, 0, 1.6), 30.0)
+			_put("anr_warning_post__v1", Vector3(-4.6, 0, -2.4), 20.0)
+		elif room == "cordon":
+			for i in 3:
+				var x := -2.04 + 4.08 * i - 2.04
+				_put("dv_cordon_seal__v0", Vector3(x, 0, 0.0))
+				if i < 2:
+					_put("dv_cordon_rope__v0", Vector3(x + 2.04, 0, 0.0))
+			_put("dv_lectern__v0", Vector3(1.6, 0, 1.0), 200.0)
+			_put("dv_watch_shelter__v0", Vector3(3.0, 0, -2.2), 0.0)
+			_put("dv_brazier__v0", Vector3(0.9, 0, -1.4))
+			_put("dv_bedroll__v0", Vector3(3.4, 0, -2.4), 0.0)
+			_put("dv_pack__v0", Vector3(4.1, 0, -1.4), -50.0)
+		elif room == "leat":
+			_put("anr_hand_winch__v0", Vector3(0.2, 0, -0.4), 15.0)
+			_put("dv_cordon_seal__v0", Vector3(-1.6, 0, 0.8))
+			_put("dv_lectern__v0", Vector3(-2.4, 0, 0.4), 110.0)
+			_put("dv_brazier__v0", Vector3(2.0, 0, 1.0))
+			_put("dv_bedroll__v0", Vector3(2.4, 0, 2.0), 10.0)
+			_put("dv_remains__v0", Vector3(-2.6, 0, -1.2), 60.0)
+	elif room == "depot":
+		_shut(10.0, 9.0, 3.8, floor_mat, wall_mat)
+		for i in 3:
+			_put("anr_mender_dock__v%d" % (i % 2), Vector3(-3.0 + i * 1.9, 0, _wall_z("anr_mender_dock__v0", -3.0)))
+		_put("anr_hazard_placard__v1", Vector3(2.8, 1.6, _wall_z("anr_hazard_placard__v1", -3.0)))
+		_put("anr_cable_tray__v0", Vector3(-4.8 + 0.2, 0, 0.0), 90.0)
+		_put("anr_cable_drum__v0", Vector3(1.4, 0, 0.8), 30.0)
+		_put("anr_parts_bin__v0", Vector3(-1.8, 0, 1.0), -15.0)
+		_put("anr_parts_bin__v1", Vector3(3.2, 0, 1.6), 20.0)
+		_put("dv_remains__v1", Vector3(0.0, 0, 2.2), 120.0)
+		_lamps([Vector3(-2.5, 3.5, -1.0), Vector3(1.5, 3.5, -1.0), Vector3(0.0, 3.5, 2.0)], Color(0.86, 0.92, 1.0), 1.3, 6.0)
+	elif room == "track":
+		_shut(9.0, 8.0, 3.6, floor_mat, wall_mat)
+		_put("anr_tracking_desk__v0", Vector3(-0.4, 0, -1.0))
+		_put("anr_operator_seat__v0", Vector3(-0.4, 0, -0.1), 180.0)
+		_put("anr_console_bank__v0", Vector3(2.6, 0, _wall_z("anr_console_bank__v0", -3.0)))
+		_put("anr_console_bank__v2", Vector3(-4.5 + 0.45, 0, -0.4), 90.0)
+		_put("anr_ceiling_fall__v0", Vector3(2.4, 0, 0.8), 30.0)
+		_put("anr_hazard_placard__v2", Vector3(0.6, 1.6, _wall_z("anr_hazard_placard__v2", -3.0)))
+		_put("anr_operator_seat__v1", Vector3(1.2, 0, 1.6), 60.0)
+		_lamps([Vector3(-2.0, 3.3, -0.6), Vector3(1.6, 3.3, 1.4)], Color(0.86, 0.92, 1.0), 1.0, 6.0)
+	elif room == "clean":
+		_shut(10.0, 8.0, 3.4, floor_mat, wall_mat)
+		_put("anr_air_shower__v0", Vector3(-3.6, 0, 1.0), 90.0)
+		_put("anr_gowning_bench__v0", Vector3(-2.2, 0, _wall_z("anr_gowning_bench__v0", -3.0)))
+		_put("anr_cutting_bench__v0", Vector3(0.4, 0, _wall_z("anr_cutting_bench__v0", -3.0)))
+		_put("anr_cutting_bench__v1", Vector3(2.4, 0, _wall_z("anr_cutting_bench__v1", -3.0)))
+		_put("anr_grow_tank__v0", Vector3(1.0, 0, -0.6))
+		_put("anr_grow_tank__v0", Vector3(2.4, 0, -0.4))
+		_put("anr_grow_tank__v1", Vector3(3.6, 0, 0.4), -40.0)
+		_put("anr_parts_bin__v0", Vector3(-0.8, 0, 1.4), 15.0)
+		_lamps([Vector3(-2.0, 3.1, -0.8), Vector3(1.8, 3.1, -0.8), Vector3(0.0, 3.1, 2.0)], Color(0.92, 0.96, 1.0), 1.2, 6.0)
+	elif room == "beam":
+		_shut(8.0, 10.0, 3.4, floor_mat, wall_mat)
+		sun.light_energy = 0.0
+		for z in [-2.4, -0.2, 2.0]:
+			_put("anr_prism_stand__v0", Vector3(-1.4 if z < 0 else 1.2, 0, z), 0.0 if z < 0 else 180.0)
+		_put("anr_hazard_placard__v3", Vector3(-1.2, 1.5, _wall_z("anr_hazard_placard__v3", -3.0)))
+		_put("dv_remains__v2", Vector3(0.2, 0, 0.8), 70.0)
+		_put("dv_pack__v1", Vector3(1.4, 0, -0.6), 120.0)
+		_put("anr_tool_bench__v0", Vector3(2.6, 0, _wall_z("anr_tool_bench__v0", -3.0)))
+		_lamps([Vector3(-1.5, 3.1, -1.0), Vector3(1.5, 3.1, 1.6)], Color(0.92, 0.96, 1.0), 0.9, 6.0)
+	elif room == "vault":
+		_shut(11.0, 9.0, 3.8, floor_mat, _lib_mat("concrete.ancient", 2.4, Color(0.62, 0.62, 0.6)))
+		_put("anr_rocket_rack__v0", Vector3(-4.0, 0, _wall_z("anr_rocket_rack__v0", -3.0)))
+		_put("anr_rocket_rack__v1", Vector3(-1.9, 0, _wall_z("anr_rocket_rack__v1", -3.0)))
+		_put("anr_capacitor_bank__v0", Vector3(0.2, 0, _wall_z("anr_capacitor_bank__v0", -3.0)))
+		_put("anr_capacitor_bank__v0", Vector3(2.0, 0, _wall_z("anr_capacitor_bank__v0", -3.0)))
+		_put("anr_capacitor_bank__v1", Vector3(3.8, 0, _wall_z("anr_capacitor_bank__v1", -3.0)))
+		_put("anr_hazard_placard__v1", Vector3(1.1, 2.9, _wall_z("anr_hazard_placard__v1", -3.0)))
+		_put("anr_console_bank__v1", Vector3(5.4 - 0.45, 0, 0.6), -90.0)
+		_put("anr_cable_drum__v0", Vector3(-2.6, 0, 1.2), 20.0)
+		_put("dv_remains__v2", Vector3(1.6, 0, 0.6), 30.0)
+		_put("dv_pack__v1", Vector3(0.0, 0, 1.6), 0.0)
+		_lamps([Vector3(-3.0, 3.5, -1.0), Vector3(1.5, 3.5, -1.0), Vector3(0.5, 3.5, 2.2)], Color(0.86, 0.92, 1.0), 1.2, 6.0)
+	elif room == "clock":
+		_shut(9.0, 8.0, 3.4, floor_mat, wall_mat)
+		_put("anr_clock_rack__v0", Vector3(-2.6, 0, _wall_z("anr_clock_rack__v0", -3.0)))
+		_put("anr_clock_rack__v0", Vector3(-1.2, 0, _wall_z("anr_clock_rack__v0", -3.0)))
+		_put("anr_clock_rack__v1", Vector3(0.2, 0, _wall_z("anr_clock_rack__v1", -3.0)))
+		_put("anr_console_bank__v1", Vector3(2.4, 0, _wall_z("anr_console_bank__v1", -3.0)))
+		_put("anr_operator_seat__v0", Vector3(2.2, 0, -1.6), 190.0)
+		_put("dv_cordon_seal__v0", Vector3(-0.6, 0, 1.2))
+		_put("dv_lectern__v0", Vector3(0.4, 0, 1.6), 200.0)
+		_lamps([Vector3(-1.8, 3.1, -0.8), Vector3(1.8, 3.1, 0.6)], Color(1.0, 0.9, 0.78), 1.1, 6.0)
+
+func _shut(w: float, d: float, h: float, floor_mat: Material, wall_mat: Material) -> void:
+	# a shut room: floor, back wall at z = -3.0, left wall, ceiling; lit by its lamps only
+	sun.light_energy = 0.0
+	env.ambient_light_energy = 0.22
+	_slab(Vector3(w, 0.1, d), Vector3(0, -0.05, 0), floor_mat)
+	_slab(Vector3(w, h, 0.2), Vector3(0, h * 0.5, -3.1), wall_mat)
+	_slab(Vector3(0.2, h, d), Vector3(-w * 0.5, h * 0.5, 0), wall_mat)
+	_slab(Vector3(0.2, h, d), Vector3(w * 0.5, h * 0.5, 0), wall_mat)
+	_slab(Vector3(w, 0.2, d), Vector3(0, h + 0.1, 0), wall_mat)
+
+
+func _lamps(points: Array, col: Color, energy: float, rng: float) -> void:
+	for p in points:
+		var o := OmniLight3D.new()
+		o.position = p
+		o.light_color = col
+		o.light_energy = energy
+		o.omni_range = rng
+		o.shadow_enabled = true
+		cur.add_child(o)
 
 
 func _frame(n: Node3D, yaw_deg: float = 34.0, pitch_deg: float = 20.0) -> void:
