@@ -523,7 +523,11 @@ def gpu_lock(timeout=None, what="", lane=None, cloud=False):
     timeout = float(os.environ.get("KRATOR_GPU_LOCK_TIMEOUT") or 28800) if timeout is None else timeout
     lane, lanes = _lanes_for(pick_lane(lane), cloud)
     me = {"pid": os.getpid(), "start": _proc_start(os.getpid()), "what": what[:200], "lanes": lanes}
-    name = "%020d-%d.ticket" % (time.time_ns(), os.getpid())
+    # Priority (owner, 2026-12-15): screenshot and perf runs jump to the front of the queue. Every harness copy orders
+    # tickets by sorted name, so a key 10**18 smaller sorts before every ordinary ticket (and FCFS among priority ones),
+    # and older copies defer to it too.
+    tn = time.time_ns() - (10 ** 18 if os.environ.get("KRATOR_GPU_PRIORITY") else 0)
+    name = "%020d-%d.ticket" % (tn, os.getpid())
     tickets = [os.path.join(lock_path(ln) + ".queue", name) for ln in lanes]
 
     def write_tickets():
@@ -719,6 +723,9 @@ def lock_main(argv):
     first come first served, under the stall watchdog (run_watched; --stall 0 turns it off). The command sees the lane in
     KRATOR_GPU_LANE_HELD, and a harness launch in it picks that GPU."""
     timeout, lane, stall, watch = None, None, None, []
+    if argv[:1] == ["--priority"]:   # screenshot / perf runs: front of the queue (owner, 2026-12-15)
+        os.environ["KRATOR_GPU_PRIORITY"] = "1"
+        argv = argv[1:]
     while argv and argv[0] in ("--timeout", "--lane", "--stall", "--watch"):
         k, v, argv = argv[0], argv[1], argv[2:]
         if k == "--timeout":
