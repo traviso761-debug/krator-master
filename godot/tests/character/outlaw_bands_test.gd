@@ -65,10 +65,16 @@ func _initialize() -> void:
 				for body in ["mpfb_male", "mpfb_female"]:
 					var sex: String = body.trim_prefix("mpfb_")
 					# a leader at the hero bar is built in the one sex the lore gives (plan 2.2); W8's bosses in both
-					var lsex = (band.get("leader", {}) as Dictionary).get("sex")
+					# (a second boss, BF-12's Laughs-at-Walls, has no registry sex: built in one sex, it is skipped in the
+					# other; the registry leader must still be in the sex the registry gives)
+					var leader: Dictionary = band.get("leader", {})
+					var lsex = leader.get("sex")
 					var o: Dictionary = (B.get("outfits", {}) as Dictionary).get(sex, {}).get(tid, {})
-					if rank == "boss" and lsex is String and String(lsex) != sex and o.is_empty():
-						continue
+					var other_sex := "female" if sex == "male" else "male"
+					var o_other: Dictionary = (B.get("outfits", {}) as Dictionary).get(other_sex, {}).get(tid, {})
+					if rank == "boss" and o.is_empty() and not o_other.is_empty():
+						if not (tid == String(leader.get("tier", "")) and lsex is String and String(lsex) == sex):
+							continue
 					ok(not o.is_empty(), "%s %s.%s outfit" % [band["code"], sex, tid])
 					if o.is_empty():
 						continue
