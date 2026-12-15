@@ -906,6 +906,10 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 	var clamp_ground := lift >= 0.0
 	var min_clear := maxf(lift, 0.24) if clamp_ground else lift
 	var pts_sub: Array[Vector3] = []
+	# a line point's 4th figure is the river's width there (krator/xa_region_ground.gd river_widths): the rows take it,
+	# lerped, and `width` is then the widest (the columns across are set by it)
+	var w_rows := PackedFloat32Array()
+	var has_w := (line[0] as Array).size() > 3
 	var n_in := line.size()
 	for i in range(n_in - 1):
 		var a: Array = line[i]
@@ -935,8 +939,14 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 			if clamp_ground:
 				y_line = maxf(y_line, height_at(xz.x, xz.y))
 			pts_sub.append(Vector3(xz.x, y_line, xz.y))
+			if has_w:
+				w_rows.append(lerpf(float(a[3]) if a.size() > 3 else width, float(b[3]) if b.size() > 3 else width, t))
 	if pts_sub.size() < 2:
 		return
+	if has_w:
+		width = 0.0
+		for wr in w_rows:
+			width = maxf(width, wr)
 
 	var mg := clampf(width * 0.14, 0.30, 1.50)
 	var hw := width * 0.5 + mg
@@ -963,6 +973,9 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 	var fade_b := n_rows > 1 and _near_lake(pts_sub[n_rows - 1].x, pts_sub[n_rows - 1].z)
 	for r in range(n_rows):
 		var p := pts_sub[r]
+		# the row's own width (a river widening downstream), its columns spread over it
+		var rw := w_rows[r] if has_w else width
+		var rhw := rw * 0.5 + mg               # (one margin for all rows: the shader's edge fade reads it)
 		var keep := 1.0
 		if fade_a:
 			keep *= smoothstep(0.0, END_FADE, along[r])
@@ -980,8 +993,8 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 		var row_y := p.y + (min_clear if clamp_ground else lift)
 		if clamp_ground:
 			for frac: float in [-0.55, 0.0, 0.55]:
-				var bx := p.x + nrm.x * (width * 0.5 * frac)
-				var bz := p.z + nrm.y * (width * 0.5 * frac)
+				var bx := p.x + nrm.x * (rw * 0.5 * frac)
+				var bz := p.z + nrm.y * (rw * 0.5 * frac)
 				row_y = maxf(row_y, height_at(bx, bz) + min_clear)
 		var row_speed := KWaterBake.row_speed(speed, slope)
 		# the row's channel floor: the lowest ground under its water. What stands over it (a bar, a rock, a step) breaks the
@@ -991,13 +1004,13 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 		var floor_y := INF
 		for k0 in range(na + 1):
 			var u0 := (float(k0) / float(na)) * 2.0 - 1.0
-			var h0 := height_at(p.x + nrm.x * u0 * hw, p.z + nrm.y * u0 * hw)
+			var h0 := height_at(p.x + nrm.x * u0 * rhw, p.z + nrm.y * u0 * rhw)
 			hgs.append(h0)
-			if width * 0.5 - absf(u0 * hw) > 0.0:
+			if rw * 0.5 - absf(u0 * rhw) > 0.0:
 				floor_y = minf(floor_y, h0)
 		for k in range(na + 1):
 			var u_s := (float(k) / float(na)) * 2.0 - 1.0
-			var off_m := u_s * hw
+			var off_m := u_s * rhw
 			var vx := p.x + nrm.x * off_m
 			var vz := p.z + nrm.y * off_m
 			var vy := row_y
@@ -1005,7 +1018,7 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 			if clamp_ground:
 				var edge_clear := min_clear if absf(u_s) <= 0.80 else 0.06
 				vy = maxf(vy, hg + edge_clear)
-			var bank_d := width * 0.5 - absf(off_m)
+			var bank_d := rw * 0.5 - absf(off_m)
 			V.append(Vector3(vx, vy, vz))
 			N.append(Vector3.UP)
 			# the current: fastest mid-channel, turned off ground that stands up over the channel's floor (down its fall line);

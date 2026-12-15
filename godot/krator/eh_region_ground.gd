@@ -1890,14 +1890,21 @@ func _update_water(cam: Vector3) -> void:
 		var own := bool(S.get("own", false))
 		var runs: Array = []
 		var line: Array = []
-		for p_v: Variant in (S["pts"] as Array):
-			var p: Array = p_v
+		# a width a knot where the river has its own (krator/xa_region_ground.gd river_widths), the line's 4th figure
+		var wq: Variant = S.get("wq")
+		var has_wq := wq is PackedFloat32Array and (wq as PackedFloat32Array).size() == (S["pts"] as Array).size()
+		var pts_s: Array = S["pts"]
+		for pi_s in pts_s.size():
+			var p: Array = pts_s[pi_s]
 			if not own and (not _site_at(float(p[0]), float(p[1])).is_empty() or _stream_cut(float(p[0]), float(p[1]))):
 				if line.size() >= 2:
 					runs.append(line)
 				line = []
 				continue
-			line.append([float(p[0]), float(p[1]), height_at(float(p[0]), float(p[1]))])
+			if has_wq:
+				line.append([float(p[0]), float(p[1]), height_at(float(p[0]), float(p[1])), (wq as PackedFloat32Array)[pi_s]])
+			else:
+				line.append([float(p[0]), float(p[1]), height_at(float(p[0]), float(p[1]))])
 		if line.size() >= 2:
 			runs.append(line)
 		var holder := Node3D.new()
@@ -1930,7 +1937,10 @@ func _update_water(cam: Vector3) -> void:
 							var ed := reach_d * (float(ei) / float(n_ext))
 							var ex_m := float(p_tail[0]) + tdir.x * ed
 							var ez_m := float(p_tail[1]) + tdir.y * ed
-							run_ln.append([ex_m, ez_m, maxf(lk_lv - 0.08, height_at(ex_m, ez_m))])
+							var ext := [ex_m, ez_m, maxf(lk_lv - 0.08, height_at(ex_m, ez_m))]
+							if p_tail.size() > 3:
+								ext.append(float(p_tail[3]))
+							run_ln.append(ext)
 			_ribbon(holder, sid, run_ln, float(S["w"]), 0.24, Color(0.10, 0.20, 0.20), Color(0.02, 0.06, 0.07), S)
 		_stream_nodes[sid] = holder
 	for sid2_v: Variant in _stream_nodes.keys():

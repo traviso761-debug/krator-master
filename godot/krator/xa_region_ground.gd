@@ -770,6 +770,174 @@ static func riv_half(S: Dictionary) -> float:
 	return maxf(RIV_HALF, float(S.get("w", 0.0)) * 0.5 + 1.0)
 
 
+## the bed's half-width at knot q (t of the way on to q + 1): from the river's own width there (river_widths), else riv_half
+static func riv_half_at(S: Dictionary, q: int, t: float) -> float:
+	var wq: Variant = S.get("wq")
+	if wq is PackedFloat32Array and (wq as PackedFloat32Array).size() == (S["pts"] as Array).size():
+		var W: PackedFloat32Array = wq
+		return maxf(RIV_HALF, lerpf(W[q], W[mini(q + 1, W.size() - 1)], t) * 0.5 + 1.0)
+	return riv_half(S)
+
+
+## A RIVER AS WIDE AS ITS WATER (the owner, 2026-12-15: "widening rivers as appropriate for their calculated flow"). The drawn
+## bake gives every river 6 m. Here each knot's width follows the water that reaches it:
+##   - the discharge, in km of channel draining to the knot (each km of channel draining an even strip of ground): the river's
+##     own length from its source, every tributary that has joined it (its mouth on this river), and for a lake's outlet the
+##     channel draining into that lake and the lake's own shore;
+##   - the width, W_K x the square root of that (a channel's width goes as the square root of its discharge: Leopold and Maddock's
+##     hydraulic geometry), between W_MIN and W_MAX; the Ālph's owner-set 30 m (RIVER_PROFILE) a floor;
+##   - the fall: at one discharge a steep reach runs narrower and faster, a flat one wider and slower (W_SLOPE_K, the power of
+##     the fall a metre over 200 m, held within W_SLOPE_LO..HI), eased along the river over W_EASE m.
+## Written to S["wq"] (a width a knot; the bed's half-widths, the ribbons and the sward's keep-out read it), S["up_km"] (the
+## channel above each knot) and riv_flow (each river's discharge at its mouth, where it went). --no-river-widths keeps the 6 m
+const W_K := 4.6
+const W_MIN := 4.0
+const W_MAX := 44.0
+const W_SLOPE_K := 0.15
+const W_SLOPE_REF := 0.01
+const W_SLOPE_LO := 0.8
+const W_SLOPE_HI := 1.2
+const W_EASE := 160.0
+const W_JOIN := 48.0                    # a mouth within this of another river's knot (not its last few) joins it there
+const LAKE_SHORE_K := 0.5               # a lake's own shore drains as much as this many km of channel a km of its box's diagonal
+var riv_flow := {}
+
+
+func river_widths() -> void:
+	riv_flow.clear()
+	if OS.get_cmdline_user_args().has("--no-river-widths"):
+		return
+	var R: Array = []                           # [S, PackedVector2Array pts, PackedFloat32Array along km]
+	for S_v: Variant in region_streams:
+		var S: Dictionary = S_v
+		if not str(S["id"]).begins_with("xd.river.") or (S["pts"] as Array).size() < 2:
+			continue
+		var P := PackedVector2Array()
+		var A := PackedFloat32Array()
+		for p_v: Variant in (S["pts"] as Array):
+			var v := Vector2(float(p_v[0]), float(p_v[1]))
+			A.append(0.0 if P.is_empty() else A[A.size() - 1] + v.distance_to(P[P.size() - 1]) / 1000.0)
+			P.append(v)
+		R.append([S, P, A])
+	# where each mouth goes and each source comes from
+	var into := {}                              # river index -> [river index, knot] or lake id
+	var src_lake := {}                          # river index -> lake id
+	var lake_diag := {}
+	for i in R.size():
+		var P: PackedVector2Array = R[i][1]
+		var e := P[P.size() - 1]
+		var L := lake_at(e.x, e.y)
+		if not L.is_empty() and height_at(e.x, e.y) < float(L["level"]) + 0.5:
+			into[i] = str(L.get("id", ""))
+			lake_diag[into[i]] = L
+		else:
+			var best := W_JOIN
+			for j in R.size():
+				if j == i:
+					continue
+				var Q: PackedVector2Array = R[j][1]
+				var b: Array = (R[j][0] as Dictionary)["box"]
+				if e.x < float(b[0]) - W_JOIN or e.x > float(b[2]) + W_JOIN or e.y < float(b[1]) - W_JOIN or e.y > float(b[3]) + W_JOIN:
+					continue
+				for k in Q.size():
+					var dk := e.distance_to(Q[k])
+					if dk < best:
+						best = dk
+						into[i] = [j, k]
+			# a mouth on another river's own mouth is a shared end, not a junction
+			if into.has(i) and into[i] is Array and int(into[i][1]) >= (R[int(into[i][0])][1] as PackedVector2Array).size() - 3:
+				into.erase(i)
+		var s0 := P[0]
+		var Ls := lake_at(s0.x, s0.y)
+		if not Ls.is_empty() and height_at(s0.x, s0.y) < float(Ls["level"]) + OUTLET_SILL:
+			var lid := str(Ls.get("id", ""))
+			if not (into.get(i) is String and str(into[i]) == lid):
+				src_lake[i] = lid
+				lake_diag[lid] = Ls
+	# the channel above each mouth, relaxed down the network (a tributary's mouth figure from the last pass)
+	var up_end := PackedFloat32Array()
+	up_end.resize(R.size())
+	var ups: Array = []
+	ups.resize(R.size())
+	for _pass in 10:
+		var lake_in := {}
+		for lid_v: Variant in lake_diag.keys():
+			var Lb: Array = (lake_diag[lid_v] as Dictionary).get("box", [0.0, 0.0, 0.0, 0.0])
+			lake_in[lid_v] = LAKE_SHORE_K * Vector2(float(Lb[2]) - float(Lb[0]), float(Lb[3]) - float(Lb[1])).length() / 1000.0
+		for i in R.size():
+			if into.get(i) is String:
+				lake_in[into[i]] = float(lake_in.get(into[i], 0.0)) + up_end[i]
+		var changed := false
+		for i in R.size():
+			var A: PackedFloat32Array = R[i][2]
+			var joins := PackedFloat32Array()
+			joins.resize(A.size())
+			for j in R.size():
+				if into.get(j) is Array and int(into[j][0]) == i:
+					joins[int(into[j][1])] += up_end[j]
+			var U := PackedFloat32Array()
+			U.resize(A.size())
+			var acc := float(lake_in.get(src_lake[i], 0.0)) if src_lake.has(i) else 0.0
+			for k in A.size():
+				acc += joins[k]
+				U[k] = acc + A[k]
+			ups[i] = U
+			if absf(U[U.size() - 1] - up_end[i]) > 0.01:
+				changed = true
+			up_end[i] = U[U.size() - 1]
+		if not changed:
+			break
+	for i in R.size():
+		var S: Dictionary = R[i][0]
+		var P: PackedVector2Array = R[i][1]
+		var A: PackedFloat32Array = R[i][2]
+		var U: PackedFloat32Array = ups[i]
+		var n := P.size()
+		var H := PackedFloat32Array()
+		H.resize(n)
+		for k in n:
+			H[k] = height_at(P[k].x, P[k].y)
+		var floor_w := float((RIVER_PROFILE.get(str(S["id"]), {}) as Dictionary).get("w", 0.0))
+		var W0 := PackedFloat32Array()
+		W0.resize(n)
+		var a0 := 0
+		var b0 := 0
+		for k in n:
+			# the fall a metre over the 200 m about the knot
+			while A[k] - A[a0] > 0.1:
+				a0 += 1
+			b0 = maxi(b0, k)
+			while b0 < n - 1 and A[b0] - A[k] < 0.1:
+				b0 += 1
+			var run := maxf((A[b0] - A[a0]) * 1000.0, 1.0)
+			var fall := maxf((H[a0] - H[b0]) / run, 0.002)
+			var sk := clampf(pow(fall / W_SLOPE_REF, -W_SLOPE_K), W_SLOPE_LO, W_SLOPE_HI)
+			W0[k] = clampf(W_K * sqrt(U[k] + 0.3) * sk, W_MIN, W_MAX)
+		# eased along the river (a running mean over W_EASE m), then the floor
+		var W := PackedFloat32Array()
+		W.resize(n)
+		var lo := 0
+		var hi := 0
+		var sum := 0.0
+		for k in n:
+			while hi < n and A[hi] - A[k] <= W_EASE * 0.0005:
+				sum += W0[hi]
+				hi += 1
+			while A[k] - A[lo] > W_EASE * 0.0005:
+				sum -= W0[lo]
+				lo += 1
+			W[k] = maxf(sum / float(hi - lo), floor_w)
+		S["wq"] = W
+		S["up_km"] = U
+		var wmax := 0.0
+		for k in n:
+			wmax = maxf(wmax, W[k])
+		S["w"] = wmax
+		riv_flow[str(S["id"])] = {"up_km": snappedf(up_end[i], 0.1), "w": [snappedf(W[0], 0.1), snappedf(W[n - 1], 0.1)],
+			"into": (str(into[i]) if into.get(i) is String else (str((R[int(into[i][0])][0] as Dictionary)["id"]) if into.has(i) else "")),
+			"from_lake": str(src_lake.get(i, ""))}
+
+
 ## the beds, from the ground as it stands (the dam, the sites, the steps and the lagunas already in). Call once those are placed
 func carve_rivers() -> void:
 	river_profiles()
@@ -782,6 +950,7 @@ func carve_rivers() -> void:
 	riv_ends = _connect_rivers()
 	if fill_on:
 		_meander_rivers()
+	river_widths()
 	var bx0 := INF
 	var bz0 := INF
 	var bx1 := -INF
@@ -808,6 +977,8 @@ func carve_rivers() -> void:
 			var n := maxi(int(ceil(L / RIV_STEP)), 1)
 			for k in range(n + (1 if q == pts.size() - 2 else 0)):
 				var p := a + d * (L * float(k) / float(n))
+				half = riv_half_at(S, q, float(k) / float(n))
+				sect = maxf(RIV_SECT, half + 8.0)
 				var bed := NAN
 				var hc := height_at(p.x, p.y)
 				if not _site_at(p.x, p.y).is_empty() or _stream_cut(p.x, p.y) or (not dam.is_empty() and _in_dam_block(p.x, p.y)):
@@ -868,6 +1039,8 @@ func _riv_monotone(banks: bool) -> int:
 			var n := maxi(int(ceil(L / RIV_STEP)), 1)
 			for k in range(n + (1 if q == pts.size() - 2 else 0)):
 				var p := a + d * (L * float(k) / float(n))
+				half = riv_half_at(S, q, float(k) / float(n))
+				sect = maxf(RIV_SECT, half + 8.0)
 				var hc := height_at(p.x, p.y)
 				var bed := NAN
 				if not _site_at(p.x, p.y).is_empty() or _stream_cut(p.x, p.y) or (not dam.is_empty() and _in_dam_block(p.x, p.y)):

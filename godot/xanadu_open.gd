@@ -396,7 +396,12 @@ func _setup_world() -> void:
 	if drawn:
 		var t_rv := Time.get_ticks_msec()
 		region.call("carve_rivers")
-		metrics["river_beds"] = {"ms": Time.get_ticks_msec() - t_rv, "segments": (region.get("riv_seg") as PackedFloat32Array).size() / XaRegion.RIV_STRIDE, "cut": region.get("riv_stats"), "ends": region.get("riv_ends")}
+		metrics["river_beds"] = {"ms": Time.get_ticks_msec() - t_rv, "segments": (region.get("riv_seg") as PackedFloat32Array).size() / XaRegion.RIV_STRIDE, "cut": region.get("riv_stats"), "ends": region.get("riv_ends"), "flow": region.get("riv_flow")}
+		# the sward's keep-out re-read: the rivers are meandered and widened now (it binned the drawn lines at its start)
+		if OS.get_cmdline_user_args().has("--river-report"):
+			print("[river widths] ", JSON.stringify(region.get("riv_flow")))
+		if sampler != null and sampler.has_method("_bin_streams"):
+			sampler.call("_bin_streams")
 	_load_towns()
 	# THE LAKE TOWNS (xsphere/xs_lake_towns_mount.gd): each fitted to this world's ground, its page ground cut in before the
 	# first chunks; built on a worker as the eye comes near. --no-lake-towns
@@ -1201,6 +1206,23 @@ func _next_batch_job() -> void:
 					var gy: float = region.call("height_at", sx, sz)
 					j["eye"] = [sx + dx, gy + float(j.get("rise", 160.0)), sz + dz]
 					j["at"] = [sx, gy, sz]
+		# "river": [id, fraction along, metres to its side, metres back up it, metres up]: a view down a drawn river from its bank
+		# (its line as meandered, in the scene frame), the eye and the point looked at both over the ground there
+		if j.has("river"):
+			var rv: Array = j["river"]
+			for S_v: Variant in (region.get("region_streams") as Array):
+				var S: Dictionary = S_v
+				var rp: Array = S["pts"]
+				if str(S["id"]) != str(rv[0]) or rp.size() < 5:
+					continue
+				var k := clampi(int(float(rv[1]) * float(rp.size() - 1)), 2, rp.size() - 3)
+				var P := Vector2(float(rp[k][0]), float(rp[k][1]))
+				var dv := (Vector2(float(rp[k + 2][0]), float(rp[k + 2][1])) - Vector2(float(rp[k - 2][0]), float(rp[k - 2][1]))).normalized()
+				var e2 := P + Vector2(-dv.y, dv.x) * float(rv[2]) - dv * float(rv[3])
+				var a2 := P + dv * float(rv[3]) * 0.5
+				j["eye_agl"] = [e2.x, float(rv[4]), e2.y]
+				j["at_agl"] = [a2.x, 0.0, a2.y]
+				break
 		# "eye_agl" / "at_agl": [x, metres over the ground, z] (scene frame)
 		for key0: String in ["eye", "at"]:
 			if j.has(key0 + "_agl"):
