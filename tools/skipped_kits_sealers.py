@@ -2071,6 +2071,10 @@ def _seal_tabisti_desert(spec):
     wrap = (
         '/* KRATOR_KITS bundle: %s (skipped_kits_sealers.py) */%s' % (kit_id, NL) +
         IIFE_OPEN + WINDOW_PROXY_HEAD + _concat_ordered(pre_files) + tb_closure +
+        # the kit's MAT lives in the closure, out of STAMP_MATS_JS's reach: stamp each material's family here, so the pack's
+        # surfaces carry it (Godot hydrates them from the tabisti texture pack by family)
+        '(function () { var M = (_TBK && _TBK.MAT) || {}; Object.keys(M).forEach(function (fk) { var m = M[fk];' +
+        ' if (m && m.isMaterial && m.userData && !m.userData.fam) m.userData.fam = fk; }); })();' + NL +
         'function _tbdDims() {' + NL +
         '  var raw = _TBK.dims() || {}, out = {};' + NL +
         '  Object.keys(raw).forEach(function (k) {' + NL +
