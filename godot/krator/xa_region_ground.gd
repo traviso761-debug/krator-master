@@ -56,6 +56,18 @@ func _init() -> void:
 	shore_band = not OS.get_cmdline_user_args().has("--no-shore-band")
 	# --morph-own: the geomorph's old target, each ring's own surface thinned (the before, for shots)
 	morph_parent = not OS.get_cmdline_user_args().has("--morph-own")
+	# RAPIDS, NOT A WHITE RIVER (2026-12-15, the owner: the lower Sitar's white blotches): a steep reach's water is white where
+	# it breaks (its rocks and steps, baked: river_rapids, water_bake.gd, up to 0.6-0.7), not all over. The drawn rivers run
+	# steep (the three steepest over 11% on most of their length, even over 40 m), so the slope alone only streaks them:
+	# its foam 0.22 at most (under the 0.3 that reads as white), from 4% over 40 m to full at 20%, and the banks' 0.25 (the
+	# shader's own: 0.75 from 1.2% to 7% from row to row, 0.45). --no-river-foam: the shader's own
+	if not OS.get_cmdline_user_args().has("--no-river-foam"):
+		water_slope_run = 40.0
+		water_foam = {"wk_flow_r": Vector4(0.04, 0.2, 2.4, 1.6), "wk_flow_f": Vector2(0.22, 0.25)}
+	# the rocks' pillows and wakes white (1.0, the bake's own 0.7: through a hand's breadth of water over a pale bed the
+	# shader's foam shows only at its strongest); --no-river-pillow: the bake's own
+	if not OS.get_cmdline_user_args().has("--no-river-pillow"):
+		water_pillow = 1.0
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--far-lite="):
 			far_lite_lv = clampi(int(a.substr(11)), 1, LEVEL_CELLS.size() - 1)
@@ -1501,6 +1513,7 @@ func river_in_bed(x: float, z: float) -> bool:
 ## stream's holder draws them (_stream_extras). Sizes go with the river's width and the reach's strength. --no-rapids: bare beds
 const KRand := preload("res://tests/rand/krand.gd")
 const OrganicLoft := preload("res://krator/organic_loft.gd")
+const Landforms := preload("res://krator/biome_testbed_landforms.gd")   # its icoboulder, the rapids' rocks
 const RAP_S0 := 0.02
 const RAP_S1 := 0.07
 const RAP_STEP := 0.11
@@ -1612,10 +1625,13 @@ func river_rapids() -> void:
 				var skew := (KRand.unit(KRand.mix32(h + 1)) - 0.5) * 0.5
 				for j in cnt:
 					var hj := KRand.mix32(h + 11 + j * 5)
-					var u := ((float(j) + 0.5) / float(cnt) * 2.0 - 1.0) + (KRand.unit(hj) - 0.5) * 0.25 / float(cnt)
-					var r := r_st * (0.75 + 0.5 * KRand.unit(KRand.mix32(hj + 1)))
-					var ia := _rock_add(p + nrm * u * maxf(hw - r * 0.5, 0.2) + dir * (u * skew * w * 0.5), r,
-						r * (0.25 + 0.55 * KRand.unit(KRand.mix32(hj + 2))), hj, kq)
+					# (a gap in about one in four, where the step's water pours through; never the line's middle two)
+					if KRand.unit(KRand.mix32(hj + 6)) < 0.25 and absi(2 * j + 1 - cnt) > 2:
+						continue
+					var u := ((float(j) + 0.5) / float(cnt) * 2.0 - 1.0) + (KRand.unit(hj) - 0.5) * 0.6 / float(cnt)
+					var r := r_st * (0.6 + 0.8 * KRand.unit(KRand.mix32(hj + 1)))
+					var ia := _rock_add(p + nrm * u * maxf(hw - r * 0.5, 0.2) + dir * (u * skew * w * 0.5 + (KRand.unit(KRand.mix32(hj + 7)) - 0.5) * r),
+						r, r * (0.12 + 0.4 * KRand.unit(KRand.mix32(hj + 2))), hj, kq, dir)
 					if ia >= 0:
 						mine.append(ia)
 			else:
@@ -1626,8 +1642,8 @@ func river_rapids() -> void:
 					var r := clampf(w * (0.035 + 0.07 * KRand.unit(hj)) * (0.8 + 0.5 * kq), 0.3, 2.2)
 					var u := (KRand.unit(KRand.mix32(hj + 1)) * 2.0 - 1.0) * 0.85
 					var along := (KRand.unit(KRand.mix32(hj + 2)) - 0.5) * sp
-					var em := r * (0.08 + 0.6 * pow(KRand.unit(KRand.mix32(hj + 3)), 1.5) * kq)
-					var ib := _rock_add(p + nrm * u * maxf(hw - r * 0.6, 0.2) + dir * along, r, em, hj, kq)
+					var em := r * (0.06 + 0.45 * pow(KRand.unit(KRand.mix32(hj + 3)), 1.5) * kq)
+					var ib := _rock_add(p + nrm * u * maxf(hw - r * 0.6, 0.2) + dir * along, r, em, hj, kq, dir)
 					if ib >= 0:
 						mine.append(ib)
 			s += sp
@@ -1636,15 +1652,23 @@ func river_rapids() -> void:
 	stats["rapid_ms"] = float(Time.get_ticks_usec() - t0) / 1000.0
 
 
-## a rock at p on the bed there: `r` its radius, `em` how far its top stands over the water. Its index, or -1 off the carve
-func _rock_add(p: Vector2, r: float, em: float, hj: int, kq: float) -> int:
+## a rock at p on the bed there: `r` its radius, `em` how far its top stands over the water, `down` the river's way there.
+## Its index, or -1 off the carve
+func _rock_add(p: Vector2, r: float, em: float, hj: int, kq: float, down: Vector2) -> int:
 	var bed := river_h(p.x, p.y, 1.0e6)
 	if bed > 1.0e5 or not lake_at(p.x, p.y).is_empty() or not _site_at(p.x, p.y).is_empty():
 		return -1
 	if not dam.is_empty() and _in_dam_block(p.x, p.y):
 		return -1
+	# the water over it: a ribbon's water runs straight from row to row, so below a step's lip it lies up to the lip's level,
+	# over the bed there (the bed 6 m upstream, where that is higher; half the rock's radius at most, or a boulder under a
+	# tall step stands up as a post: it lies under the fall's water instead)
+	var wet := bed
+	var up := river_h(p.x - down.x * 6.0, p.y - down.y * 6.0, 1.0e6)
+	if up < 1.0e5:
+		wet = clampf(up, bed, bed + 0.5 * r)
 	var i := rocks.size() / ROCK_STRIDE
-	rocks.append_array([p.x, p.y, r, 0.65 + 0.35 * KRand.unit(KRand.mix32(hj + 4)), bed - 0.35 * r, bed + ROCK_CLEAR + em,
+	rocks.append_array([p.x, p.y, r, 0.65 + 0.35 * KRand.unit(KRand.mix32(hj + 4)), bed - 0.35 * r, wet + ROCK_CLEAR + maxf(em, 0.05),
 		TAU * KRand.unit(KRand.mix32(hj + 5)), kq])
 	for cj in range(floori((p.y - r) / ROCK_CELL), floori((p.y + r) / ROCK_CELL) + 1):
 		for ci in range(floori((p.x - r) / ROCK_CELL), floori((p.x + r) / ROCK_CELL) + 1):
@@ -1691,7 +1715,7 @@ func _water_salt(S: Dictionary) -> String:
 	return ":rocks%d:%.3f" % [(mine as PackedInt32Array).size(), sig]
 
 
-## the rocks' shapes: bevelled boulders (krator/organic_loft.gd), unit-sized (x and z -0.5..0.5, y 0..1), on Xanadu's rock
+## the rocks' shapes: rounded boulders (krator/biome_testbed_landforms.gd), unit-sized (x and z -0.5..0.5, y 0..1), on Xanadu's rock
 ## (its 1K albedo, the library's karst normal and roughness, world-triplanar so a stretched boulder keeps its grain), as the
 ## flora's own boulders wear it (xa_flora BARK_PBR "rock")
 static func rock_meshes() -> Array:
@@ -1715,9 +1739,43 @@ static func rock_meshes() -> Array:
 	m.uv1_world_triplanar = true
 	m.uv1_scale = Vector3(0.45, 0.45, 0.45)
 	m.uv1_triplanar_sharpness = 2.0
+	# rounded, plane-cut river boulders (the testbed's icoboulder: a bevelled block stretched to a stream's rock read as a
+	# post); the bevelled block where that is missing
 	for k in ROCK_KINDS:
-		_rock_meshes.append(OrganicLoft.build_bevelled_rock_mesh(Vector3.ONE, 0.16 + 0.05 * float(k), m, 211 + 37 * k, 14, 9))
+		var raw: ArrayMesh = Landforms._build_icoboulder_mesh(5 + 7 * k)
+		var unit := _unit_mesh(raw, m) if raw != null and raw.get_surface_count() > 0 else null
+		_rock_meshes.append(unit if unit != null else _unit_mesh(OrganicLoft.build_bevelled_rock_mesh(Vector3.ONE, 0.16 + 0.05 * float(k), m, 211 + 37 * k, 14, 9), m))
 	return _rock_meshes
+
+
+## a mesh's first surface fitted to the unit footprint (x and z -0.5..0.5, y 0..1; its normals carried through the stretch),
+## wearing `mat`
+static func _unit_mesh(src: ArrayMesh, mat: Material) -> ArrayMesh:
+	var arr := src.surface_get_arrays(0)
+	var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	if V.is_empty():
+		return null
+	var lo := V[0]
+	var hi := V[0]
+	for v in V:
+		lo = lo.min(v)
+		hi = hi.max(v)
+	var sz := (hi - lo).max(Vector3(1e-4, 1e-4, 1e-4))
+	var sc := Vector3(1.0 / sz.x, 1.0 / sz.y, 1.0 / sz.z)
+	var c := Vector3((lo.x + hi.x) * 0.5, lo.y, (lo.z + hi.z) * 0.5)
+	for i in V.size():
+		V[i] = (V[i] - c) * sc
+	arr[Mesh.ARRAY_VERTEX] = V
+	if arr[Mesh.ARRAY_NORMAL] != null:
+		var N: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+		for i in N.size():
+			N[i] = (N[i] / sc).normalized()
+		arr[Mesh.ARRAY_NORMAL] = N
+	arr[Mesh.ARRAY_TANGENT] = null
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	out.surface_set_material(0, mat)
+	return out
 
 
 ## a texture through the cook (krator/cook.gd), or null where the file is missing or an LFS pointer (xa_flora._cook_tex's guard)

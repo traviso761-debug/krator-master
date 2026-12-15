@@ -289,9 +289,11 @@ static func _bake_arrays(V: PackedVector3Array, C0: PackedFloat32Array, C1_in: P
 
 
 ## the flow texture of a baked ribbon (V, its baked C0 and C1, `cols` across; `ground` (x, z) -> height in its frame; `salt`
-## what that ground holds that its samples may miss, for the cache: a region's rocks in the channel):
+## what that ground holds that its samples may miss, for the cache: a region's rocks in the channel; `pillow` the white water
+## round what breaks the surface, at its strongest (its wakes 0.55 / 0.7 of it)):
 ## {tex: ImageTexture, uv2: PackedVector2Array (one a vertex), stats} or {skipped: why}. See THE FLOW TEXTURE above.
-static func flow_texture(V: PackedVector3Array, C0: PackedFloat32Array, C1: PackedFloat32Array, cols: int, ground: Callable, salt := "") -> Dictionary:
+static func flow_texture(V: PackedVector3Array, C0: PackedFloat32Array, C1: PackedFloat32Array, cols: int, ground: Callable, salt := "",
+		pillow := 0.7) -> Dictionary:
 	var t0 := Time.get_ticks_usec()
 	var n := V.size()
 	if not ground.is_valid():
@@ -299,7 +301,7 @@ static func flow_texture(V: PackedVector3Array, C0: PackedFloat32Array, C1: Pack
 	if cols < 3 or n % cols != 0 or n < cols * 2 or C0.size() != n * 4 or C1.size() != n * 4:
 		return {"skipped": "not a ribbon of rows with a bake (%d vertices, %d across)" % [n, cols]}
 	var rows := n / cols
-	var ck := _cache_key("tex" + salt, V, [C0, C1, cols], ground) if cache_on() and n >= 1000 else ""
+	var ck := _cache_key("tex" + salt + (":p%.2f" % pillow if pillow != 0.7 else ""), V, [C0, C1, cols], ground) if cache_on() and n >= 1000 else ""
 	if ck != "":
 		var hit: Variant = _cache_read(ck)
 		if hit != null:
@@ -310,7 +312,7 @@ static func flow_texture(V: PackedVector3Array, C0: PackedFloat32Array, C1: Pack
 				st0["cached"] = true
 				st0["ms"] = float(Time.get_ticks_usec() - t0) / 1000.0
 				return {"tex": ImageTexture.create_from_image(img0), "uv2": _uv2(n, cols, int(st0["w"]), int(st0["h"]), int(st0["rows_a_texel"])), "stats": st0}
-	var R := _flow_texture(V, C0, C1, cols, ground, t0)
+	var R := _flow_texture(V, C0, C1, cols, ground, t0, pillow)
 	if ck != "" and R.has("img"):
 		var im: Image = R["img"]
 		_cache_write(ck, {"w": im.get_width(), "h": im.get_height(), "data": im.get_data(), "stats": R["stats"]})
@@ -325,7 +327,8 @@ static func _uv2(n: int, cols: int, W: int, H: int, f: int) -> PackedVector2Arra
 	return uv2
 
 
-static func _flow_texture(V: PackedVector3Array, C0: PackedFloat32Array, C1: PackedFloat32Array, cols: int, ground: Callable, t0: int) -> Dictionary:
+static func _flow_texture(V: PackedVector3Array, C0: PackedFloat32Array, C1: PackedFloat32Array, cols: int, ground: Callable, t0: int,
+		pillow := 0.7) -> Dictionary:
 	var n := V.size()
 	var rows := n / cols
 	var f := maxi(1, int(ceil(float(rows) / float(TEX_MAX_H))))
@@ -457,7 +460,7 @@ static func _flow_texture(V: PackedVector3Array, C0: PackedFloat32Array, C1: Pac
 	var n_white := 0
 	for t in cnt:
 		var near2 := smoothstep(0.16, 0.55, NB[t]) * (1.0 - O[t])
-		var fo := maxf(maxf(FO[t], near2 * 0.7), maxf(WK[t] * 0.55, smoothstep(3.2, 7.0, SP[t]) * 0.7))
+		var fo := maxf(maxf(FO[t], near2 * pillow), maxf(WK[t] * pillow * (0.55 / 0.7), smoothstep(3.2, 7.0, SP[t]) * 0.7))
 		if BK[t] > 0.0 and O[t] > 0.5:
 			n_obst += 1
 		if fo > 0.25:

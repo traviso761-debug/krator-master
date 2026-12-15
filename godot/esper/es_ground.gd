@@ -78,6 +78,14 @@ var mat_ground: ShaderMaterial = null
 var skirts := true
 var stats := {"ground_chunks": 0, "ground_tris": 0, "water_ribbons": 0}
 var water_steps := not OS.get_cmdline_user_args().has("--no-water-steps")   # _ribbon's rows over its bed's steps
+## a ribbon row's slope (its speed and its slope foam) over this many metres of its river, centred on it; 0: from its two
+## neighbouring rows (a stepped bed then reads as steep rows between flat ones: bands of white water)
+var water_slope_run := 0.0
+## the ribbons' flow-foam uniforms (lib/water_kinds.gdshaderinc wk_flow_r, wk_flow_f) where a region sets them; empty: the
+## shader's own
+var water_foam := {}
+## the flow bake's white water round what breaks the surface, at its strongest (KWaterBake.flow_texture pillow)
+var water_pillow := 0.7
 
 
 func load_data() -> bool:
@@ -1001,6 +1009,15 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 			keep *= smoothstep(0.0, END_FADE, total - along[r])
 		var q := pts_sub[mini(r + 1, n_rows - 1)]
 		var o := pts_sub[maxi(r - 1, 0)]
+		if water_slope_run > 0.0:
+			var rq := r
+			while rq < n_rows - 1 and along[rq] - along[r] < water_slope_run * 0.5:
+				rq += 1
+			var ro := r
+			while ro > 0 and along[r] - along[ro] < water_slope_run * 0.5:
+				ro -= 1
+			q = pts_sub[maxi(rq, mini(r + 1, n_rows - 1))]
+			o = pts_sub[mini(ro, maxi(r - 1, 0))]
 		var dir := Vector2(q.x - o.x, q.z - o.z)
 		if dir.length() < 1e-6:
 			dir = Vector2(1.0, 0.0)
@@ -1062,7 +1079,7 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 	arr[Mesh.ARRAY_CUSTOM1] = CB
 	arr[Mesh.ARRAY_INDEX] = I
 	# the flow texture (krator/water_bake.gd: Waterways' bake, round what breaks the surface and wakes behind it; --no-water-flowtex off)
-	var ftex: Dictionary = KWaterBake.flow_texture(V, CU, CB, stride, ground_fn, _water_salt(S)) if baking and KWaterBake.tex_on() else {}
+	var ftex: Dictionary = KWaterBake.flow_texture(V, CU, CB, stride, ground_fn, _water_salt(S), water_pillow) if baking and KWaterBake.tex_on() else {}
 	if ftex.has("uv2"):
 		arr[Mesh.ARRAY_TEX_UV2] = ftex["uv2"]
 		stats["water_tex_ms"] = float(stats.get("water_tex_ms", 0.0)) + float(ftex["stats"]["ms"])
@@ -1078,6 +1095,8 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 	mat.set_shader_parameter("margin", mg)
 	if ftex.has("tex"):
 		KWaterBake.flow_tex_material(mat, ftex["tex"])
+	for key: String in water_foam:
+		mat.set_shader_parameter(key, water_foam[key])
 	var mi := MeshInstance3D.new()
 	mi.name = name
 	mi.mesh = m
