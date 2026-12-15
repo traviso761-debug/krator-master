@@ -20,6 +20,7 @@
 
 #include "res://shaders/atmos.gdshaderinc"
 #include "res://shaders/atmos_cloudshade.gdshaderinc"
+#include "res://shaders/lib/ksnow.gdshaderinc"
 
 global uniform float k_cloud_shade_on;   // 0 off (the default: a scene that never sets it draws as before), 1 on
 

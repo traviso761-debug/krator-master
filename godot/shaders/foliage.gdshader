@@ -304,6 +304,10 @@ void fragment() {
 		// B1: gated by the leaf's normal: the clump's own (use_an), else the card's turned to the face drawn (as the page does)
 		vec3 bn = use_an ? fol_safe_n(v_bn, vec3(0.0, 1.0, 0.0)) : N_world;
 		BACKLIGHT = fol_transmittance(lin_leaf, back_light) * fol_back_gate(dot(bn, sdir_w));
+		// snow above the ground's snow line, on the crown's upper side (lib/ksnow): a crown holds less than a roof
+		float k_sn = ksnow(v_wp, bn.y * 0.5 + 0.5, 0.6);
+		ALBEDO = mix(ALBEDO, KSNOW_COLOR, k_sn);
+		BACKLIGHT *= 1.0 - k_sn;
 		k_specular = SPECULAR;
 		k_sun_shade = klight_sun(v_wp);
 	}

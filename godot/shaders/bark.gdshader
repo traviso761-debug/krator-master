@@ -281,6 +281,8 @@ void fragment() {
 	SPECULAR = is_impostor ? 0.10 : mix(0.16, 0.14, leaf_t);
 	AO = clamp(bar.x, 0.1, 1.0);
 	AO_LIGHT_AFFECT = is_impostor ? 0.0 : 0.54;
+	// snow above the ground's snow line on the limbs' upper faces and the far crowns (lib/ksnow)
+	ALBEDO = mix(ALBEDO, KSNOW_COLOR, ksnow(v_wp, N.y, leaf_t > 0.001 ? 0.6 : 0.85));
 	k_specular = SPECULAR;
 	k_sun_shade = klight_sun(v_wp);
 	if (leaf_t > 0.001) {
