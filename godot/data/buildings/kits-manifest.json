@@ -3295,8 +3295,361 @@
      "venue": "workshop"
     }
    }
+  },
+  "trades-screamers-port": {
+   "id": "trades-screamers-port",
+   "name": "Trades: Screamers and the Ancient Port",
+   "culture": "mixed",
+   "lineage": "native",
+   "pack": "trades-screamers-port",
+   "native": true,
+   "defaultDoorH": 2.3,
+   "access": "ground",
+   "pieceCount": 20,
+   "tradeCount": 0,
+   "order": [
+    "scr_hypertree_rite_altar",
+    "scr_skull_shrine",
+    "scr_talk_good_lodge",
+    "scr_warriors_lodge",
+    "scr_bone_ground",
+    "scr_raider_barge_slip",
+    "scr_cookhouse_oven",
+    "scr_slaughter_smoke",
+    "scr_dye_rag_shed",
+    "scr_brew_shed",
+    "scr_tannery",
+    "scr_healer_hut",
+    "scr_fish_platform",
+    "scr_barter_mill",
+    "pk_hostel",
+    "pk_quay_watch",
+    "pk_chandlery",
+    "pk_seamens_mess",
+    "pk_substation",
+    "pk_ferry_landing"
+   ],
+   "trades": {},
+   "pieces": {
+    "scr_hypertree_rite_altar": {
+     "name": "Hypertree rite altar",
+     "w": 16.364,
+     "d": 16.517,
+     "h": 10.863,
+     "variants": 1,
+     "family": "rite_altar",
+     "wealth": 0.3,
+     "types": [
+      "temple",
+      "rite_altar"
+     ],
+     "doorH": 2.6,
+     "culture": "screamers",
+     "venue": "temple"
+    },
+    "scr_skull_shrine": {
+     "name": "Skull shrine",
+     "w": 7.621,
+     "d": 8.4,
+     "h": 7.235,
+     "variants": 1,
+     "family": "skull_shrine",
+     "wealth": 0.3,
+     "types": [
+      "shrine"
+     ],
+     "doorH": 2.6,
+     "culture": "screamers",
+     "venue": "shrine"
+    },
+    "scr_talk_good_lodge": {
+     "name": "Talk Good lodge (the elders' lodge)",
+     "w": 16.2,
+     "d": 9.463,
+     "h": 7.015,
+     "variants": 1,
+     "family": "elders_lodge",
+     "wealth": 0.3,
+     "types": [
+      "school",
+      "elders_lodge"
+     ],
+     "doorH": 2.6,
+     "culture": "screamers",
+     "venue": "school"
+    },
+    "scr_warriors_lodge": {
+     "name": "Warriors' lodge",
+     "w": 16.493,
+     "d": 12.81,
+     "h": 8.709,
+     "variants": 1,
+     "family": "warriors_lodge",
+     "wealth": 0.35,
+     "types": [
+      "barracks",
+      "armoury"
+     ],
+     "doorH": 2.6,
+     "culture": "screamers",
+     "venue": "barracks"
+    },
+    "scr_bone_ground": {
+     "name": "Bone ground",
+     "w": 16.225,
+     "d": 16.23,
+     "h": 6.16,
+     "variants": 1,
+     "family": "bone_ground",
+     "wealth": 0.3,
+     "types": [
+      "funerary_court",
+      "bone_ground"
+     ],
+     "doorH": 2.6,
+     "culture": "screamers",
+     "venue": "funerary_court"
+    },
+    "scr_raider_barge_slip": {
+     "name": "Raider-barge slip",
+     "w": 16.503,
+     "d": 20.42,
+     "h": 9.095,
+     "variants": 1,
+     "family": "boatyard",
+     "wealth": 0.5,
+     "types": [
+      "boatyard",
+      "raider_barge_slip"
+     ],
+     "doorH": 2.6,
+     "culture": "screamers",
+     "venue": "workshop"
+    },
+    "scr_cookhouse_oven": {
+     "name": "Cookhouse with bake ovens",
+     "w": 14.603,
+     "d": 8.406,
+     "h": 6.596,
+     "variants": 1,
+     "family": "bakery",
+     "wealth": 0.5,
+     "types": [
+      "bakery",
+      "cookhouse"
+     ],
+     "doorH": 2.6,
+     "culture": "screamers",
+     "venue": "workshop"
+    },
+    "scr_slaughter_smoke": {
+     "name": "Slaughter and smoke house",
+     "w": 18.404,
+     "d": 7.906,
+     "h": 6.386,
+     "variants": 1,
+     "family": "butcher",
+     "wealth": 0.5,
+     "types": [
+      "butcher",
+      "smokehouse"
+     ],
+     "doorH": 2.6,
+     "culture": "screamers",
+     "venue": "workshop"
+    },
+    "scr_dye_rag_shed": {
+     "name": "Rag and dye shed",
+     "w": 14.1,
+     "d": 11.403,
+     "h": 5.427,
+     "variants": 1,
+     "family": "dye_yard",
+     "wealth": 0.5,
+     "types": [
+      "dye_yard",
+      "weaver"
+     ],
+     "doorH": 2.6,
+     "culture": "screamers",
+     "venue": "workshop"
+    },
+    "scr_brew_shed": {
+     "name": "Brew shed",
+     "w": 12.2,
+     "d": 9.603,
+     "h": 6.596,
+     "variants": 1,
+     "family": "brewhouse",
+     "wealth": 0.5,
+     "types": [
+      "brewhouse"
+     ],
+     "doorH": 2.6,
+     "culture": "screamers",
+     "venue": "workshop"
+    },
+    "scr_tannery": {
+     "name": "Tannery",
+     "w": 16.2,
+     "d": 12.703,
+     "h": 5.637,
+     "variants": 1,
+     "family": "tannery",
+     "wealth": 0.5,
+     "types": [
+      "tannery"
+     ],
+     "doorH": 2.6,
+     "culture": "screamers",
+     "venue": "workshop"
+    },
+    "scr_healer_hut": {
+     "name": "Healer's hut",
+     "w": 8.083,
+     "d": 7.352,
+     "h": 7.07,
+     "variants": 1,
+     "family": "healer_hut",
+     "wealth": 0.3,
+     "types": [
+      "healers"
+     ],
+     "doorH": 2.6,
+     "culture": "screamers",
+     "venue": "healers"
+    },
+    "scr_fish_platform": {
+     "name": "Fishing platform",
+     "w": 11.32,
+     "d": 13.9,
+     "h": 7.176,
+     "variants": 1,
+     "family": "fish_dock",
+     "wealth": 0.5,
+     "types": [
+      "fish_dock"
+     ],
+     "doorH": 2.6,
+     "culture": "screamers",
+     "venue": "workshop"
+    },
+    "scr_barter_mill": {
+     "name": "Barter ground and mill",
+     "w": 16.877,
+     "d": 13.22,
+     "h": 5.814,
+     "variants": 1,
+     "family": "barter_mill",
+     "wealth": 0.3,
+     "types": [
+      "market",
+      "mill",
+      "granary"
+     ],
+     "doorH": 2.6,
+     "culture": "screamers",
+     "venue": "market"
+    },
+    "pk_hostel": {
+     "name": "Travellers' hostel",
+     "w": 12.48,
+     "d": 10.89,
+     "h": 9.35,
+     "variants": 1,
+     "family": "hostel",
+     "wealth": 0.4,
+     "types": [
+      "hostel",
+      "inn"
+     ],
+     "doorH": 2.6,
+     "culture": "port",
+     "venue": "hostel"
+    },
+    "pk_quay_watch": {
+     "name": "Quay watch house",
+     "w": 10.48,
+     "d": 9.75,
+     "h": 12.25,
+     "variants": 1,
+     "family": "watch_house",
+     "wealth": 0.4,
+     "types": [
+      "watch_house",
+      "guard_post"
+     ],
+     "doorH": 2.6,
+     "culture": "port",
+     "venue": "watch_house"
+    },
+    "pk_chandlery": {
+     "name": "Chandlery",
+     "w": 12.274,
+     "d": 10.497,
+     "h": 7.96,
+     "variants": 1,
+     "family": "chandlery",
+     "wealth": 0.5,
+     "types": [
+      "shop",
+      "chandlery"
+     ],
+     "doorH": 2.3,
+     "culture": "port",
+     "venue": "shop"
+    },
+    "pk_seamens_mess": {
+     "name": "Seamen's mess",
+     "w": 16.32,
+     "d": 10.273,
+     "h": 8.78,
+     "variants": 1,
+     "family": "seamens_mess",
+     "wealth": 0.4,
+     "types": [
+      "tavern",
+      "mess"
+     ],
+     "doorH": 2.6,
+     "culture": "port",
+     "venue": "tavern"
+    },
+    "pk_substation": {
+     "name": "Port substation",
+     "w": 17.4,
+     "d": 13.6,
+     "h": 7.025,
+     "variants": 1,
+     "family": "substation",
+     "wealth": 0.5,
+     "types": [
+      "power_house",
+      "substation"
+     ],
+     "doorH": 2.6,
+     "culture": "port",
+     "venue": "power_house"
+    },
+    "pk_ferry_landing": {
+     "name": "Ferry landing",
+     "w": 8.473,
+     "d": 19.967,
+     "h": 4.425,
+     "variants": 1,
+     "family": "ferry_stage",
+     "wealth": 0.5,
+     "types": [
+      "ferry_stage",
+      "ferry_landing"
+     ],
+     "doorH": 2.6,
+     "culture": "port",
+     "venue": "ferry_stage"
+    }
+   }
   }
  },
- "kitCount": 14,
- "totalPieces": 179
+ "kitCount": 15,
+ "totalPieces": 199
 }
