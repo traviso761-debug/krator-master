@@ -1016,6 +1016,8 @@ func carve_rivers() -> void:
 	stats["river_relaid"] = [_riv_monotone(true), _riv_monotone(true), _riv_monotone(false)]
 	stats["river_segments"] = riv_seg.size() / RIV_STRIDE
 	_invalidate_box_all(riv_box.position.x, riv_box.position.y, riv_box.end.x, riv_box.end.y)
+	# the rapids' rocks, on the beds as they now lie (RAPIDS AND ROCKS)
+	river_rapids()
 
 
 func _riv_monotone(banks: bool) -> int:
@@ -1426,6 +1428,276 @@ func in_river(x: float, z: float, pad: float) -> bool:
 		if px * px + pz * pz < r * r:
 			return true
 	return false
+
+
+## RAPIDS AND ROCKS (the owner, 2026-12-15: "adding rocks + rapids in certain regions"). A reach's water follows its bed's fall,
+## as Montgomery and Buffington sort mountain channels: under RAP_S0 a plane bed or pools, running clear; from RAP_S0 riffles,
+## a few stones breaking the surface; toward RAP_S1 rapids, boulders strewn across a cascade; over RAP_STEP step-pools, lines of
+## boulders across the channel with a pool under each. The fall is the carved bed's over RAP_RUN m, times a slow wander along
+## each river (0.55..1.25 over RAP_WANDER m), so the rapids come in stretches: a steep reach here runs smoother, a gentler one
+## there stonier. The rocks are not ground (height_at, the walker, the sward and the flora keep the bed): the ribbons' flow bake
+## reads them as what stands in the water (water_ground_at), so its pillows, wakes and turned current follow them, and each
+## stream's holder draws them (_stream_extras). Sizes go with the river's width and the reach's strength. --no-rapids: bare beds
+const KRand := preload("res://tests/rand/krand.gd")
+const OrganicLoft := preload("res://krator/organic_loft.gd")
+const RAP_S0 := 0.02
+const RAP_S1 := 0.07
+const RAP_STEP := 0.11
+const RAP_RUN := 80.0
+const RAP_WANDER := 500.0
+const RAP_SEED := 20261215
+const ROCK_STRIDE := 8                  # x, z, radius (along its x), its z/x ratio, base y, top y, yaw, the reach's strength
+const ROCK_CELL := 64.0
+const ROCK_CLEAR := 0.24                # the ribbon's water over its bed (eh_region_ground's stream lift)
+const ROCK_MAX := 1600                  # a river's most
+const ROCK_KINDS := 4
+var rocks := PackedFloat32Array()
+var rock_grid := {}                     # cell key -> PackedInt32Array of rock indices
+var rock_of := {}                       # river id -> PackedInt32Array of its rocks
+var rapid_k := {}                       # river id -> PackedFloat32Array: each knot's strength 0..1, and its fall (rapid_fall)
+var rapid_fall := {}
+static var _rock_meshes: Array = []
+
+
+func _wander(ri: int, t: float) -> float:
+	var i := floori(t)
+	var a := KRand.unit(KRand.cell(RAP_SEED, ri, i))
+	var b := KRand.unit(KRand.cell(RAP_SEED, ri, i + 1))
+	return lerpf(a, b, smoothstep(0.0, 1.0, t - float(i)))
+
+
+func river_rapids() -> void:
+	rocks = PackedFloat32Array()
+	rock_grid = {}
+	rock_of = {}
+	rapid_k = {}
+	rapid_fall = {}
+	if not riv_on or OS.get_cmdline_user_args().has("--no-rapids"):
+		return
+	var t0 := Time.get_ticks_usec()
+	var ri := 0
+	for S_v: Variant in region_streams:
+		var S: Dictionary = S_v
+		var id := str(S["id"])
+		if not id.begins_with("xd.river."):
+			continue
+		ri += 1
+		var pts: Array = S["pts"]
+		var n := pts.size()
+		if n < 3:
+			continue
+		var wq: Variant = S.get("wq")
+		var has_wq := wq is PackedFloat32Array and (wq as PackedFloat32Array).size() == n
+		# the arc length, and the carved bed at each knot (NAN off the carve: a lake, a site, the dam's block)
+		var s_at := PackedFloat32Array()
+		s_at.resize(n)
+		var bed := PackedFloat32Array()
+		bed.resize(n)
+		for k in n:
+			var x := float(pts[k][0])
+			var z := float(pts[k][1])
+			if k > 0:
+				s_at[k] = s_at[k - 1] + Vector2(x - float(pts[k - 1][0]), z - float(pts[k - 1][1])).length()
+			var hb := river_h(x, z, 1.0e6)
+			bed[k] = hb if hb < 1.0e5 and lake_at(x, z).is_empty() and _site_at(x, z).is_empty() else NAN
+		var K := PackedFloat32Array()
+		K.resize(n)
+		var F := PackedFloat32Array()
+		F.resize(n)
+		var j0 := 0
+		var j1 := 0
+		for k in n:
+			while s_at[k] - s_at[j0] > RAP_RUN * 0.5:
+				j0 += 1
+			while j1 < n - 1 and s_at[j1] - s_at[k] < RAP_RUN * 0.5:
+				j1 += 1
+			var fall := 0.0
+			if not is_nan(bed[j0]) and not is_nan(bed[j1]) and not is_nan(bed[k]) and s_at[j1] - s_at[j0] > 10.0:
+				fall = maxf((bed[j0] - bed[j1]) / (s_at[j1] - s_at[j0]), 0.0)
+			F[k] = fall * (0.55 + 0.7 * _wander(ri, s_at[k] / RAP_WANDER))
+			K[k] = smoothstep(RAP_S0, RAP_S1, F[k])
+		rapid_k[id] = K
+		rapid_fall[id] = F
+		# the rocks, station by station down the river
+		var mine := PackedInt32Array()
+		var s := 0.0
+		var q := 0
+		var st := 0
+		var total := s_at[n - 1]
+		while s < total and mine.size() < ROCK_MAX:
+			while q < n - 2 and s_at[q + 1] <= s:
+				q += 1
+			var seg := maxf(s_at[q + 1] - s_at[q], 0.01)
+			var t := clampf((s - s_at[q]) / seg, 0.0, 1.0)
+			var kq := lerpf(K[q], K[q + 1], t)
+			var fq := lerpf(F[q], F[q + 1], t)
+			var w := lerpf((wq as PackedFloat32Array)[q], (wq as PackedFloat32Array)[q + 1], t) if has_wq else float(S.get("w", 6.0))
+			st += 1
+			if kq < 0.05 or is_nan(bed[q]) or is_nan(bed[q + 1]):
+				s += 10.0
+				continue
+			var a2 := Vector2(float(pts[q][0]), float(pts[q][1]))
+			var b2 := Vector2(float(pts[q + 1][0]), float(pts[q + 1][1]))
+			var dir := (b2 - a2).normalized()
+			var nrm := Vector2(-dir.y, dir.x)
+			var p := a2.lerp(b2, t)
+			var sp := clampf(w * lerpf(2.4, 0.9, kq), 3.0, 40.0)
+			var h := KRand.cell(RAP_SEED + ri * 7919, st, 1)
+			var hw := w * 0.5
+			if fq > RAP_STEP:
+				# a step: a line of boulders across, a little askew
+				var cnt := clampi(int(w / 2.4) + 1, 2, 9)
+				var r_st := clampf(w / float(cnt) * 0.45, 0.35, 2.0)
+				var skew := (KRand.unit(KRand.mix32(h + 1)) - 0.5) * 0.5
+				for j in cnt:
+					var hj := KRand.mix32(h + 11 + j * 5)
+					var u := ((float(j) + 0.5) / float(cnt) * 2.0 - 1.0) + (KRand.unit(hj) - 0.5) * 0.25 / float(cnt)
+					var r := r_st * (0.75 + 0.5 * KRand.unit(KRand.mix32(hj + 1)))
+					var ia := _rock_add(p + nrm * u * maxf(hw - r * 0.5, 0.2) + dir * (u * skew * w * 0.5), r,
+						r * (0.25 + 0.55 * KRand.unit(KRand.mix32(hj + 2))), hj, kq)
+					if ia >= 0:
+						mine.append(ia)
+			else:
+				# riffles and rapids: a few strewn about, more and bigger as the reach steepens and the river widens
+				var cnt2 := int(floor(kq * (0.7 + w / 7.0) * (0.6 + 0.9 * KRand.unit(KRand.mix32(h + 2))) + KRand.unit(KRand.mix32(h + 3))))
+				for j in cnt2:
+					var hj := KRand.mix32(h + 31 + j * 7)
+					var r := clampf(w * (0.035 + 0.07 * KRand.unit(hj)) * (0.8 + 0.5 * kq), 0.3, 2.2)
+					var u := (KRand.unit(KRand.mix32(hj + 1)) * 2.0 - 1.0) * 0.85
+					var along := (KRand.unit(KRand.mix32(hj + 2)) - 0.5) * sp
+					var em := r * (0.08 + 0.6 * pow(KRand.unit(KRand.mix32(hj + 3)), 1.5) * kq)
+					var ib := _rock_add(p + nrm * u * maxf(hw - r * 0.6, 0.2) + dir * along, r, em, hj, kq)
+					if ib >= 0:
+						mine.append(ib)
+			s += sp
+		rock_of[id] = mine
+	stats["rapid_rocks"] = rocks.size() / ROCK_STRIDE
+	stats["rapid_ms"] = float(Time.get_ticks_usec() - t0) / 1000.0
+
+
+## a rock at p on the bed there: `r` its radius, `em` how far its top stands over the water. Its index, or -1 off the carve
+func _rock_add(p: Vector2, r: float, em: float, hj: int, kq: float) -> int:
+	var bed := river_h(p.x, p.y, 1.0e6)
+	if bed > 1.0e5 or not lake_at(p.x, p.y).is_empty() or not _site_at(p.x, p.y).is_empty():
+		return -1
+	if not dam.is_empty() and _in_dam_block(p.x, p.y):
+		return -1
+	var i := rocks.size() / ROCK_STRIDE
+	rocks.append_array([p.x, p.y, r, 0.65 + 0.35 * KRand.unit(KRand.mix32(hj + 4)), bed - 0.35 * r, bed + ROCK_CLEAR + em,
+		TAU * KRand.unit(KRand.mix32(hj + 5)), kq])
+	for cj in range(floori((p.y - r) / ROCK_CELL), floori((p.y + r) / ROCK_CELL) + 1):
+		for ci in range(floori((p.x - r) / ROCK_CELL), floori((p.x + r) / ROCK_CELL) + 1):
+			var key := ci * 65536 + cj
+			var l: PackedInt32Array = rock_grid.get(key, PackedInt32Array())
+			l.append(i)
+			rock_grid[key] = l
+	return i
+
+
+## the ground with the rapids' rocks standing on it (each a dome over its footprint, an ellipse turned by its yaw): what the
+## ribbons' flow bake reads as standing in the water. Read-only after river_rapids
+func water_ground_at(x: float, z: float) -> float:
+	var h := height_at(x, z)
+	var lst: Variant = rock_grid.get(floori(x / ROCK_CELL) * 65536 + floori(z / ROCK_CELL))
+	if lst == null:
+		return h
+	for i in (lst as PackedInt32Array):
+		var o := i * ROCK_STRIDE
+		var dx := x - rocks[o]
+		var dz := z - rocks[o + 1]
+		var c := cos(rocks[o + 6])
+		var sn := sin(rocks[o + 6])
+		# into the rock's own axes (Basis(UP, yaw) turns its x to (cos, 0, -sin) and its z to (sin, 0, cos))
+		var lx := (dx * c - dz * sn) / rocks[o + 2]
+		var lz := (dx * sn + dz * c) / (rocks[o + 2] * rocks[o + 3])
+		var qq := lx * lx + lz * lz
+		if qq < 1.0:
+			h = maxf(h, rocks[o + 4] + (rocks[o + 5] - rocks[o + 4]) * sqrt(1.0 - qq))
+	return h
+
+
+func _water_ground() -> Callable:
+	return Callable(self, "water_ground_at") if not rocks.is_empty() else Callable(self, "height_at")
+
+
+func _water_salt(S: Dictionary) -> String:
+	var mine: Variant = rock_of.get(str(S.get("id", "")))
+	if rocks.is_empty() or mine == null or (mine as PackedInt32Array).is_empty():
+		return ""
+	var sig := 0.0
+	for i in (mine as PackedInt32Array):
+		sig += rocks[i * ROCK_STRIDE] * 0.001 + rocks[i * ROCK_STRIDE + 2] + rocks[i * ROCK_STRIDE + 5] * 0.01
+	return ":rocks%d:%.3f" % [(mine as PackedInt32Array).size(), sig]
+
+
+## the rocks' shapes: bevelled boulders (krator/organic_loft.gd), unit-sized (x and z -0.5..0.5, y 0..1), on Xanadu's rock
+## (its 1K albedo, the library's karst normal and roughness, world-triplanar so a stretched boulder keeps its grain), as the
+## flora's own boulders wear it (xa_flora BARK_PBR "rock")
+static func rock_meshes() -> Array:
+	if not _rock_meshes.is_empty():
+		return _rock_meshes
+	var repo := ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = _rock_tex(repo + "/biomes/xanadu/tex/rock.albedo.webp", "albedo")
+	m.albedo_color = Color(0.78, 0.76, 0.72)
+	var nt: Texture2D = _rock_tex(repo + "/core/materials/library/rock.limestone.karst/normal.png", "normal")
+	if nt != null:
+		m.normal_enabled = true
+		m.normal_texture = nt
+		m.normal_scale = 1.1
+	var rt: Texture2D = _rock_tex(repo + "/core/materials/library/rock.limestone.karst/roughness.png", "data")
+	if rt != null:
+		m.roughness_texture = rt
+		m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+	m.roughness = 0.9
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3(0.45, 0.45, 0.45)
+	m.uv1_triplanar_sharpness = 2.0
+	for k in ROCK_KINDS:
+		_rock_meshes.append(OrganicLoft.build_bevelled_rock_mesh(Vector3.ONE, 0.16 + 0.05 * float(k), m, 211 + 37 * k, 14, 9))
+	return _rock_meshes
+
+
+## a texture through the cook (krator/cook.gd), or null where the file is missing or an LFS pointer (xa_flora._cook_tex's guard)
+static func _rock_tex(path: String, role: String) -> Texture2D:
+	if not FileAccess.file_exists(path):
+		return null
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null or f.get_length() < 256:
+		return null
+	f.close()
+	return KratorCook.texture_file(path, role)
+
+
+## a stream's rocks, in its holder (the ribbons' frame), one MultiMesh a shape
+func _stream_extras(holder: Node3D, S: Dictionary) -> void:
+	var mine: Variant = rock_of.get(str(S.get("id", "")))
+	if rocks.is_empty() or mine == null or (mine as PackedInt32Array).is_empty():
+		return
+	var meshes := rock_meshes()
+	var by_kind: Array = []             # (Arrays: a packed one comes out of an Array as a copy)
+	for k in ROCK_KINDS:
+		by_kind.append([])
+	for i in (mine as PackedInt32Array):
+		(by_kind[i % ROCK_KINDS] as Array).append(i)
+	for k in ROCK_KINDS:
+		var L: Array = by_kind[k]
+		if L.is_empty():
+			continue
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = meshes[k]
+		mm.instance_count = L.size()
+		for j in L.size():
+			var o := int(L[j]) * ROCK_STRIDE
+			var r := rocks[o + 2]
+			var b := Basis(Vector3.UP, rocks[o + 6]) * Basis.from_scale(Vector3(2.0 * r, rocks[o + 5] - rocks[o + 4], 2.0 * r * rocks[o + 3]))
+			mm.set_instance_transform(j, Transform3D(b, Vector3(rocks[o], rocks[o + 4], rocks[o + 1])))
+		var mi := MultiMeshInstance3D.new()
+		mi.name = "Rocks%d" % k
+		mi.multimesh = mm
+		holder.add_child(mi)
 
 
 ## ABORA'S TRAIL (the owner, 2026-12-08: "a single winding, scenic trail to the top"). One footpath from the shore on

@@ -1830,6 +1830,11 @@ func collide_now(at: Vector3) -> void:
 
 
 # -------------------------------------------------------------------------------------------------------------- water
+## what a region draws in a stream's holder beside its ribbons (xa_region_ground: its rapids' rocks)
+func _stream_extras(_holder: Node3D, _S: Dictionary) -> void:
+	pass
+
+
 func _update_water(cam: Vector3) -> void:
 	var cp := Vector2(cam.x, cam.z)
 	if water_node == null or cp.distance_to(_last_water) < 400.0:
@@ -1942,6 +1947,7 @@ func _update_water(cam: Vector3) -> void:
 								ext.append(float(p_tail[3]))
 							run_ln.append(ext)
 			_ribbon(holder, sid, run_ln, float(S["w"]), 0.24, Color(0.10, 0.20, 0.20), Color(0.02, 0.06, 0.07), S)
+		_stream_extras(holder, S)
 		_stream_nodes[sid] = holder
 	for sid2_v: Variant in _stream_nodes.keys():
 		if not keep_s.has(sid2_v):

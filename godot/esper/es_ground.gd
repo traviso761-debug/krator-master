@@ -77,6 +77,7 @@ var lake_colour := Vector3(0.035, 0.085, 0.11)
 var mat_ground: ShaderMaterial = null
 var skirts := true
 var stats := {"ground_chunks": 0, "ground_tris": 0, "water_ribbons": 0}
+var water_steps := not OS.get_cmdline_user_args().has("--no-water-steps")   # _ribbon's rows over its bed's steps
 
 
 func load_data() -> bool:
@@ -943,6 +944,22 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 				w_rows.append(lerpf(float(a[3]) if a.size() > 3 else width, float(b[3]) if b.size() > 3 else width, t))
 	if pts_sub.size() < 2:
 		return
+	# THE WATER OVER ITS BED'S STEPS (2026-12-15). A carved bed falls in steps (a flat run at the lowest ground yet, then a drop
+	# where the ground dips), and the rows, 8 m apart, ran straight from above a step's lip to below its foot: over the run's end
+	# the water lay under the bed and the ground stood through it (the Girin's headwater in patches, the Sitār's lower reach white
+	# round the "rocks" the bake read there). A row is added where the ground between two rows stands over the straight water
+	# between them (at the worst of five points, again on each half, to four deep), so the water holds over a run to its lip
+	# and falls from there: the step's own cascade
+	if clamp_ground and water_steps:
+		var R2: Array[Vector3] = [pts_sub[0]]
+		var W2: Array = []                 # (an Array: a packed one is passed by value, and _ribbon_fill appends to it)
+		if has_w:
+			W2.append(w_rows[0])
+		for i2 in range(1, pts_sub.size()):
+			_ribbon_fill(R2, W2, pts_sub[i2 - 1], pts_sub[i2], w_rows[i2 - 1] if has_w else 0.0, w_rows[i2] if has_w else 0.0, min_clear, has_w, 0)
+		stats["water_rows_added"] = int(stats.get("water_rows_added", 0)) + R2.size() - pts_sub.size()
+		pts_sub = R2
+		w_rows = PackedFloat32Array(W2)
 	if has_w:
 		width = 0.0
 		for wr in w_rows:
@@ -958,7 +975,8 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 	var I := PackedInt32Array()
 	var speed: float = KWaterBake.BASE_SPEED * flow_k
 	var baking := KWaterBake.on()           # --no-water-bake: the even current of before, no white water
-	var ground_fn := Callable(self, "height_at")
+	# what stands in the water, for the bake: the ground, and what a region sets in its channels (its rapids' rocks)
+	var ground_fn := _water_ground()
 	var n_rows := pts_sub.size()
 	# ENDS IN A LAKE (2026-12-14): a ribbon whose source or mouth lies in a lake's water fades in (out) over END_FADE m from it
 	# (CUSTOM1.x, water_flow use_keep) instead of a square end lying on the lake: the lake's water takes it over
@@ -1044,7 +1062,7 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 	arr[Mesh.ARRAY_CUSTOM1] = CB
 	arr[Mesh.ARRAY_INDEX] = I
 	# the flow texture (krator/water_bake.gd: Waterways' bake, round what breaks the surface and wakes behind it; --no-water-flowtex off)
-	var ftex: Dictionary = KWaterBake.flow_texture(V, CU, CB, stride, ground_fn) if baking and KWaterBake.tex_on() else {}
+	var ftex: Dictionary = KWaterBake.flow_texture(V, CU, CB, stride, ground_fn, _water_salt(S)) if baking and KWaterBake.tex_on() else {}
 	if ftex.has("uv2"):
 		arr[Mesh.ARRAY_TEX_UV2] = ftex["uv2"]
 		stats["water_tex_ms"] = float(stats.get("water_tex_ms", 0.0)) + float(ftex["stats"]["ms"])
@@ -1067,6 +1085,43 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mi)
 	stats["water_ribbons"] += 1
+
+
+## a row from a to b (THE WATER OVER ITS BED'S STEPS, _ribbon): b alone where the ground between them lies under the straight
+## water, else a row at the worst point first (the ground's height there and `clear`), each half filled the same way
+func _ribbon_fill(out: Array[Vector3], wout: Array, a: Vector3, b: Vector3, wa: float, wb: float, clear: float,
+		has_w: bool, depth: int) -> void:
+	var worst := 0.05
+	var tw := -1.0
+	var gy := 0.0
+	if depth < 4 and Vector2(b.x - a.x, b.z - a.z).length() > 1.0:
+		for j in range(1, 6):
+			var t := float(j) / 6.0
+			var g := height_at(lerpf(a.x, b.x, t), lerpf(a.z, b.z, t)) + clear
+			var over := g - lerpf(a.y, b.y, t)
+			if over > worst:
+				worst = over
+				tw = t
+				gy = g
+	if tw < 0.0:
+		out.append(b)
+		if has_w:
+			wout.append(wb)
+		return
+	var m := Vector3(lerpf(a.x, b.x, tw), gy, lerpf(a.z, b.z, tw))
+	var wm := lerpf(wa, wb, tw)
+	_ribbon_fill(out, wout, a, m, wa, wm, clear, has_w, depth + 1)
+	_ribbon_fill(out, wout, m, b, wm, wb, clear, has_w, depth + 1)
+
+
+## the ground a ribbon's flow bake reads as what stands in its water (a region adds its channels' rocks: xa_region_ground)
+func _water_ground() -> Callable:
+	return Callable(self, "height_at")
+
+
+## a ribbon's flow-texture cache salt (what its bake reads that its arrays and ground samples do not: a region's rocks)
+func _water_salt(_S: Dictionary) -> String:
+	return ""
 
 
 func build(terrain_root: Node3D, water_root: Node3D) -> void:

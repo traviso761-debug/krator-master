@@ -288,9 +288,10 @@ static func _bake_arrays(V: PackedVector3Array, C0: PackedFloat32Array, C1_in: P
 		"ms": float(Time.get_ticks_usec() - t0) / 1000.0}}
 
 
-## the flow texture of a baked ribbon (V, its baked C0 and C1, `cols` across; `ground` (x, z) -> height in its frame):
+## the flow texture of a baked ribbon (V, its baked C0 and C1, `cols` across; `ground` (x, z) -> height in its frame; `salt`
+## what that ground holds that its samples may miss, for the cache: a region's rocks in the channel):
 ## {tex: ImageTexture, uv2: PackedVector2Array (one a vertex), stats} or {skipped: why}. See THE FLOW TEXTURE above.
-static func flow_texture(V: PackedVector3Array, C0: PackedFloat32Array, C1: PackedFloat32Array, cols: int, ground: Callable) -> Dictionary:
+static func flow_texture(V: PackedVector3Array, C0: PackedFloat32Array, C1: PackedFloat32Array, cols: int, ground: Callable, salt := "") -> Dictionary:
 	var t0 := Time.get_ticks_usec()
 	var n := V.size()
 	if not ground.is_valid():
@@ -298,7 +299,7 @@ static func flow_texture(V: PackedVector3Array, C0: PackedFloat32Array, C1: Pack
 	if cols < 3 or n % cols != 0 or n < cols * 2 or C0.size() != n * 4 or C1.size() != n * 4:
 		return {"skipped": "not a ribbon of rows with a bake (%d vertices, %d across)" % [n, cols]}
 	var rows := n / cols
-	var ck := _cache_key("tex", V, [C0, C1, cols], ground) if cache_on() and n >= 1000 else ""
+	var ck := _cache_key("tex" + salt, V, [C0, C1, cols], ground) if cache_on() and n >= 1000 else ""
 	if ck != "":
 		var hit: Variant = _cache_read(ck)
 		if hit != null:
