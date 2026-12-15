@@ -1,0 +1,131 @@
+# KLPLANT: L-system plants on the Realistic Tree shader (Godot-only, 2026-12-15)
+
+A rule-driven grower for plants, written in GDScript for Godot 4.7.2: no three.js twin (the HTML pages are retired). It
+makes round, tapered branch tubes and leaf cards, either as a plant of its own (a bush first) or grafted onto a tree the
+biome kits already draw (twig sprays off the kits' rod boughs).
+
+| File | What |
+|---|---|
+| `lplant.gd` | the grower: a stochastic, parametric L-system (rules as text, arguments as Godot `Expression`s), the turtle, the pipe-model radii, the mesh (tubes and cards) and its LODs |
+| `lplant_presets.gd` | the species as rule tables: `bush`, `twigs` |
+| `lplant_lib.gd` | a preset baked once into K variants (cached), and the Realistic Tree material for one |
+| `lplant_field.gd` | the placer: a preset's variants scattered by cell hashes on a ground, MultiMeshes in tiles with LOD ranges |
+| `lplant_graft.gd` | twig sprays on a host tree's wood; `graft_protos` adds them to xa_flora's prototypes as one more part |
+| `lplant_demo.tscn` | the test scene: the four variants at each LOD and a field, on a plain ground |
+| `../../shaders/realistic_tree.gdshader` | the CC0 Realistic Tree shader (DeepCanionStudio, godotshaders.com), ported; its header lists every change |
+| `../../tests/lplant/lplant_test.gd` | the headless test: determinism, budgets, bounded time, what the shader reads, the graft, the placer |
+| `../../tests/lplant/lplant_shots.gd` | the RTX shots in the open world (`--mode=bush|graft|both|info`; `--drawn` loads the world's own plants) |
+
+## The notation
+
+A preset is an axiom and rules, in the bracketed L-system notation with parameters:
+
+```
+"A(l,o)": [
+    {"if": "o < 3", "p": 0.5,  "then": "F(l) [ &(rr(32,58,1)) A(l*0.8, o+1) ] /(rr(125,150,3)) A(l*0.9, o)"},
+    {"if": "o < 3", "p": 0.25, "then": "F(l) [ +(rr(16,30,6)) A(l*0.86, o+1) ] [ -(rr(16,30,8)) A(l*0.86, o+1) ]"},
+    ...]
+```
+
+- A successor's arguments are expressions on the module's parameters, `g` (the generation), and `rnd(k)` / `rr(a, b, k)`:
+  a unit value, and one in [a, b), from core/rand's integer hash (`tests/rand/krand.gd`) of (the variant's seed, the
+  generation, the module's index in the string, k). Among a symbol's rules, those whose `if` holds are chosen by weight `p`
+  on the same hash. No draw depends on how many came before it, so a variant is the same on every machine, in any build order.
+- The turtle: `F(l)` a branch segment of l metres, `f(l)` a move, `+ -` yaw, `& ^` pitch, `/ \` roll (degrees), `[ ]` a
+  child branch, `L(s)` a leaf card of s metres, `$` rolls the turtle level. Other letters are apices that draw nothing;
+  the preset's `end` rules turn them into leaves once growth stops. `tropism` and `tropism_e` bend every F.
+- A variant's seed is `hash(child(world seed, preset name), v)`; a field's plant is hashed from (world seed, preset, cell,
+  salt), never from a draw order.
+
+## The mesh
+
+- **Round, continuous wood.** Each branch is one tube swept along its points: rings on parallel-transported frames,
+  shared between segments, so a bough is round and unbroken, not a stack of planks. Ring sides by radius (7, 5, 3 at
+  LOD 0). A child branch starts sunk into its parent along its own heading; a tip closes to a fine point.
+- **Taper by the pipe model.** At every point r = r_tip x n^(1/e), n the tips at or beyond it (e = 2.3): a stem thickens
+  toward the root crown as it gathers its twigs.
+- **Leaves.** Each `L` is a V-folded card (4 triangles) whose axis is the twig's heading lifted toward the light and out
+  of the crown, rolled at random round it, its normal half the card's and half the crown's sphere (so the crown shades
+  as a mass).
+- **LODs** (`KLPlant.LODS`): LOD 1 drops wood under 6.5 mm and keeps 45 % of the cards (each grown by 1/sqrt(share), so
+  the cover holds); LOD 2 keeps wood over 14 mm and 16 % of the cards. The placer draws LOD 0 to 14 m, LOD 1 to 40 m,
+  LOD 2 to 120 m; only LOD 0 casts shadows.
+- **Bounds.** At most `max_gen` rewrites and `max_modules` modules (rewriting stops at the cap and keeps the last whole
+  generation). The test holds the triangles and the build time to a budget.
+
+## What the shader reads, and the generator writes
+
+`realistic_tree.gdshader` is one material for wood and leaves:
+
+- COLOR exactly (1, 0, 0) is wood. On a leaf R = 0, G its wind and back-scattering weight (0.55 to 1 by its order), B its
+  atlas cell / 8 (the library's cards are 3 x 3 sheets of sprigs).
+- UV.y rises up the mesh: along a branch in metres over the bark's tile (continuing its parent's at the fork), from 0 at a
+  card's base to 1 at its tip (the small wind is weighted by it, so a card's base stays on its twig).
+- Alpha scissor 0.4, cull disabled. `distance_from_center_factor` (no default on the page) and `leaf_center_position` are set
+  per variant to its crown's reach and centre.
+
+## Textures
+
+Leaves: `card.orchard.small` (pale, tintable sprigs; `tint` in the preset colours them). Wood: `bark.smooth`. The library
+has no normal or translucency map for any leaf card, so the leaves light flat and their back light is the pale card
+itself: named as a gap in `core/materials/PROMPTS-NEEDED.md`, section 106 (`card.sprig.boxleaf` and its back-lit pass).
+
+## Grafting onto the current trees
+
+`lplant_graft.gd` draws points on a host prototype's wood (the bark shader's parts), weighted by area, by height (upper
+wood first) and by reach from the trunk (outer boughs first), and sets a spray from six baked `twigs` templates at each,
+its base sunk 3 cm into the wood. All sprays are one mesh in the host's model space, appended to the prototype as one more
+part, so the existing tile pools draw it with the tree's own transforms (no new placement, one more draw a tile). The
+large wind is off on grafts (the host's wood stands still). In the open world it is off unless asked:
+
+```
+$env:KRATOR_LPLANT_GRAFT = "<species>,<species>"   # xa_flora.gd grafts those species' hero and mid prototypes at load ("*": every species)
+```
+
+## Use
+
+```gdscript
+var lib := preload("res://krator/lplant/lplant_lib.gd").variants("bush", world_seed, 4)    # baked once, cached
+var f: Node3D = preload("res://krator/lplant/lplant_field.gd").new()
+f.setup("bush", world_seed, centre_xz, 40.0, func(x, z): return ground_y(x, z), func(x, z): return kept_out(x, z))
+add_child(f)
+f.rebuild()
+```
+
+## Tests and proof
+
+```
+& <godot> --headless --path godot --script res://tests/lplant/lplant_test.gd
+python tools/harness.py lock --lane rtx -- <godot> --path godot --resolution 1600x900 --script res://tests/lplant/lplant_shots.gd -- --drawn --mode=both --out=<dir>
+python tools/harness.py lock --lane rtx -- <godot> --path godot --script res://tests/xanadu_open_perf.gd -- --drawn --lplant --only=door_transition --out=<dir>
+```
+
+## Measured (2026-12-15)
+
+Headless (`lplant_test.gd`, 24 checks, all pass): the bush is about 11,600 modules, 2,130 branches and 2,070 cards, 2.4 m
+tall with a crown 1.1 m round, its stems 36 mm at the root crown to 3.5 mm at the tips. Four variants, triangles at LOD
+0 / 1 / 2: 15.3k to 21.2k / 6.3k to 8.1k / 1.7k to 2.5k (budget 32k / 12k / 4k); a variant builds in at most 225 ms (budget
+2.5 s). A graft of 40 sprays on an 8 m host is 6.7k triangles in under 90 ms. In the open world (RTX), four variants bake in about
+0.5 s and a 40 m field is about 190 plants in 15 tiles (150 MultiMesh nodes). Grafting every species of the open world at
+once (`*`, for the shots only) took 3 to 5 s; it grafted some prototypes more than once (a prototype listed twice, or
+adopted twice), which `graft_protos` now skips. A real deployment grafts the few species it suits: a 9.5 m tallhazeblossom
+takes 96 sprays, about 8,100 triangles.
+
+The perf gate (RTX 5060, `xanadu_open_perf.gd -- --drawn --lplant --only=door_transition,meadow`) passes 6 of 6 at
+50 fps. At the meadow (open country, the world's own trees and sward round it) a 40 m field of 185 bushes holds 54.4 /
+53.7 / 52.7 fps at 12:00 / 16:20 / 22:00 (p50; gpu 14.2 to 14.7 ms); the gate's notes record the meadow alone at 65 to 69
+fps, so the field costs about 3 to 4 ms of GPU: thin margin. A wider deployment wants a lower density, LOD 0 nearer than
+14 m, or LOD 0 without shadows. The door_transition stop placed no bushes: in this worktree the town table has no drawn
+point for Erehwon, so the stop falls back to the scene origin, on the lake bed (below the lake's level, where the field
+keeps out); it held 75 to 100 fps.
+
+Vertex colours are stored at 8 bits a channel, so a card's cell comes back as cell / 8 within 1/255; the shader rounds it.
+
+### What the shots show
+
+- `bush_near`, `bush_field`: the bush at the meadow (the perf gate's open-country stop), among the world's own trees and sward.
+- `graft_tree`, `graft_close`: a tallhazeblossom set twice in the open, without its sprays (left) and with them (right).
+  The sprays read only up close: the library's `card.orchard.small` sprig fills little of its cell, so its leaves are small
+  and pale against the kit's blossom cards. A denser sprig card (PROMPTS-NEEDED section 106) is what the graft waits on.
+
+Not wired into biome placement yet: the owner looks at the shots first (2026-12-15).
