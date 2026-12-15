@@ -201,8 +201,187 @@
      "venue": "workshop"
     }
    }
+  },
+  "civic-orders": {
+   "id": "civic-orders",
+   "name": "Civic orders: the Order's radio rooms, the Voth artificer vault, the Geomancer seats and the Ys legations",
+   "culture": "mixed",
+   "lineage": "native",
+   "pack": "civic-orders",
+   "native": true,
+   "defaultDoorH": 2.25,
+   "access": "ground",
+   "pieceCount": 9,
+   "tradeCount": 0,
+   "order": [
+    "voth_artificer_vault",
+    "ord_whisper_cell",
+    "tal_keepwell_chapterhouse",
+    "dil_library_chapterhouse",
+    "geo_locus_master_dome",
+    "geo_shell_northern_hq",
+    "ys_legation_dilihan",
+    "ys_legation_hetanini",
+    "ys_protecting_power_chancery"
+   ],
+   "trades": {},
+   "pieces": {
+    "voth_artificer_vault": {
+     "name": "Tzintzun's artificer vault (reverse-engineering lab)",
+     "w": 23.2,
+     "d": 20.7,
+     "h": 15.93,
+     "variants": 1,
+     "family": "artificer_vault",
+     "wealth": 0.85,
+     "types": [
+      "workshop",
+      "artificer_vault",
+      "reverse_engineering_lab"
+     ],
+     "doorH": 2.5,
+     "culture": "voth",
+     "venue": "workshop"
+    },
+    "ord_whisper_cell": {
+     "name": "Whisper cell (the Order's sealed cipher cell)",
+     "w": 5.64,
+     "d": 4.65,
+     "h": 4.0,
+     "variants": 1,
+     "family": "whisper_cell",
+     "wealth": 0.7,
+     "types": [
+      "whisper_cell",
+      "chapterhouse",
+      "order_chapterhouse"
+     ],
+     "doorH": 2.25,
+     "culture": "order",
+     "venue": "whisper_cell"
+    },
+    "tal_keepwell_chapterhouse": {
+     "name": "Keepwell chapterhouse (HM-10, operative command and radio switchboard)",
+     "w": 24.6,
+     "d": 27.9,
+     "h": 11.993,
+     "variants": 1,
+     "family": "chapterhouse",
+     "wealth": 0.85,
+     "types": [
+      "chapterhouse",
+      "order_chapterhouse",
+      "radio_switchboard"
+     ],
+     "doorH": 2.3,
+     "culture": "talia",
+     "venue": "chapterhouse"
+    },
+    "dil_library_chapterhouse": {
+     "name": "Dilihan library chapterhouse (HM-13, the Cut relay)",
+     "w": 24.8,
+     "d": 23.3,
+     "h": 11.91,
+     "variants": 1,
+     "family": "chapterhouse",
+     "wealth": 0.75,
+     "types": [
+      "chapterhouse",
+      "order_chapterhouse",
+      "library"
+     ],
+     "doorH": 2.3,
+     "culture": "dilihan",
+     "venue": "chapterhouse"
+    },
+    "geo_locus_master_dome": {
+     "name": "Locus Master Dome (Geomancer Technate primary HQ, GH-01)",
+     "w": 30.4,
+     "d": 23.6,
+     "h": 19.77,
+     "variants": 1,
+     "family": "geomancer_hq",
+     "wealth": 0.9,
+     "types": [
+      "workshop",
+      "geomancer_hq",
+      "refinery"
+     ],
+     "doorH": 3.2,
+     "culture": "locus",
+     "venue": "workshop"
+    },
+    "geo_shell_northern_hq": {
+     "name": "Shell Northern HQ (Geomancer Technate secondary seat, GH-10)",
+     "w": 30.4,
+     "d": 28.4,
+     "h": 7.95,
+     "variants": 1,
+     "family": "geomancer_hq",
+     "wealth": 0.8,
+     "types": [
+      "workshop",
+      "geomancer_hq",
+      "refinery",
+      "fortified_compound"
+     ],
+     "doorH": 2.5,
+     "culture": "locus",
+     "venue": "workshop"
+    },
+    "ys_legation_dilihan": {
+     "name": "Dilihan legation at Ys",
+     "w": 20.8,
+     "d": 19.6,
+     "h": 8.9,
+     "variants": 1,
+     "family": "legation",
+     "wealth": 0.75,
+     "types": [
+      "foreign_legation",
+      "legation"
+     ],
+     "doorH": 2.5,
+     "culture": "dilihan",
+     "venue": "foreign_legation"
+    },
+    "ys_legation_hetanini": {
+     "name": "Legation of the exiled King of Hetanini at Ys",
+     "w": 24.568,
+     "d": 15.243,
+     "h": 12.685,
+     "variants": 1,
+     "family": "legation",
+     "wealth": 0.65,
+     "types": [
+      "foreign_legation",
+      "legation",
+      "court_in_exile"
+     ],
+     "doorH": 2.3,
+     "culture": "islanders",
+     "venue": "foreign_legation"
+    },
+    "ys_protecting_power_chancery": {
+     "name": "League of Ys neutral Protecting-Power chancery",
+     "w": 18.76,
+     "d": 15.8,
+     "h": 9.59,
+     "variants": 1,
+     "family": "legation",
+     "wealth": 0.8,
+     "types": [
+      "foreign_legation",
+      "caretaker_embassy",
+      "protecting_power_chancery"
+     ],
+     "doorH": 2.5,
+     "culture": "hykkousoi",
+     "venue": "foreign_legation"
+    }
+   }
   }
  },
- "kitCount": 2,
- "totalPieces": 10
+ "kitCount": 3,
+ "totalPieces": 19
 }
