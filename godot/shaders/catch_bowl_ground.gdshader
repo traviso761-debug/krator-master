@@ -15,6 +15,7 @@ shader_type spatial;
 #include "res://shaders/lib/breakup.gdshaderinc"
 #include "res://shaders/lib/hextile.gdshaderinc"
 #include "res://shaders/lib/kground_kinds.gdshaderinc"
+#include "res://shaders/lib/cb_relief.gdshaderinc"
 
 uniform sampler2DArray gl_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray gl_nr : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -370,6 +371,13 @@ void fragment() {
 		vec4 hn = sample_height_bspline_hnorm(wp_exact, h_bs);
 		n = hn.xyz;
 		macro_conv = hn.w;
+		if (has_relief_tex) {
+			// the Twins' 500 m relief (catch_bowl_relief.gd): its slope joins the raster's, its height the hypsometry's
+			vec2 rg = cb_relief_grad(wp_exact);
+			vec2 bg = vec2(-n.x, -n.z) / max(n.y, 0.05);
+			n = cb_safe_n(vec3(-(bg.x + rg.x), 1.0, -(bg.y + rg.y)), n);
+			h_bs += cb_relief_bilin(wp_exact);
+		}
 		wp_y = mix(wp_y, h_bs, 0.65);   // eliminates 2 km linear vertex height bands in hypsometry!
 	} else if (has_cb_maps) {
 		vec4 nc = sample_cb_norm_bspline(wp_exact);
@@ -547,11 +555,21 @@ void fragment() {
 			float lich_w = smoothstep(0.58, 0.80, v_fin) * (1.0 - smoothstep(4600.0, 5400.0, wp_y)) * 0.38;
 			tw_col = mix(tw_col, c_lichen, lich_w * (1.0 - obs_w));
 
-			// Periglacial snow in lee hollows & rime feathers on cold ridges above 4,150 m
-			float cold_h = smoothstep(3950.0, 5150.0, wp_y + (v_mac - 0.5) * 320.0);
-			float lee_hollow = (1.0 - macro_conv) * (1.0 - smoothstep(0.14, 0.32, slope));
-			float snow_w = cold_h * smoothstep(0.32, 0.66, lee_hollow + (v_med - 0.5) * 0.45);
-			float rime_w = smoothstep(4450.0, 5800.0, wp_y) * (1.0 - snow_w) * 0.65;
+			// The range's faces (catch_bowl_relief.gd): bare black basalt on the steep, banded where the flows stack, and
+			// the slope's own shade (the arid base colour's darkening does not reach `tw_col`)
+			float cliff_w = smoothstep(0.30, 0.58, slope);
+			float flow_band = smoothstep(0.30, 0.70, fract(wp_y / 34.0 + v_mac * 0.8));
+			tw_col = mix(tw_col, c_basalt * mix(0.70, 1.12, flow_band), cliff_w * 0.85);
+			tw_col *= 1.0 - clamp(slope * 0.85, 0.0, 0.34);
+
+			// Periglacial snow: in lee hollows above ~5,000 m, as snowfields on the Twins' upper cones above ~5,600 m
+			// (broken by rock where it is steep), and rime feathers on the highest crests. The range under 5,000 m is the
+			// dry, wind-scoured ET col of PLAN.md 1.4: black and brown, not white.
+			float cold_h = smoothstep(5000.0, 5900.0, wp_y + (v_mac - 0.5) * 380.0);
+			float lee_hollow = (1.0 - macro_conv) * (1.0 - smoothstep(0.10, 0.26, slope));
+			float snow_w = cold_h * smoothstep(0.38, 0.70, lee_hollow + (v_med - 0.5) * 0.45);
+			snow_w = max(snow_w, smoothstep(5550.0, 6150.0, wp_y + (v_mac - 0.5) * 300.0) * (1.0 - smoothstep(0.32, 0.58, slope)));
+			float rime_w = smoothstep(5200.0, 6200.0, wp_y) * (1.0 - snow_w) * 0.45;
 			tw_col = mix(tw_col, c_rime, rime_w);
 			tw_col = mix(tw_col, c_snow, snow_w);
 

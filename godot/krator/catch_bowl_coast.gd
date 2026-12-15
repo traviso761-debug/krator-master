@@ -13,6 +13,7 @@
 extends RefCounted
 
 const KRand := preload("res://tests/rand/krand.gd")
+const ReliefScript := preload("res://krator/catch_bowl_relief.gd")
 const COAST_SEED := 918273
 const SUB := 4                          # 2000 m / 4 = 500 m coastal terrain & water mesh (pixel shaders evaluate sub-meter contour)
 const SUB_BAND_M := 6200.0              # 2 km cells within 6.2 km of raw water subdivide to 500 m
@@ -42,6 +43,9 @@ var bio_twins := PackedFloat32Array()
 var bio_gills := PackedFloat32Array()
 var bio_sgate := PackedFloat32Array()
 var bio_srange := PackedFloat32Array()
+
+# The Twins' 500 m mountain relief (`catch_bowl_relief.gd`), an offset on `raw_heights`; null with `--relief=0`
+var relief: RefCounted = null
 
 var cb_height_tex: ImageTexture
 var cb_climate_tex: ImageTexture
@@ -462,6 +466,12 @@ func build(
 
 	_build_biome_maps(heights, meta)
 
+	# The Twins' mountain relief (the owner, 2026-12-14: "rugged, mountainous ... currently reads as too flat")
+	if not OS.get_cmdline_user_args().has("--relief=0"):
+		relief = ReliefScript.new()
+		relief.call("build", raw_heights, f_raw_m, bio_twins, nx, nz, step_m, meta)
+		print("  relief: the Twins at 500 m, %s" % str(relief.get("stats")))
+
 
 func _build_biome_maps(heights: PackedFloat32Array, meta: Dictionary) -> void:
 	var n_tot := nx * nz
@@ -563,6 +573,8 @@ func water_level_at(wx: float, wz: float) -> float:
 # (`c > 0 => h > wlevel`, `c < 0 => h < wlevel`) while blending 100% smoothly back to raw terrain inland (`|f_raw| > 5.2 km`).
 func shaped_height_at(wx: float, wz: float) -> float:
 	var h_raw := _tri_height_raw(wx, wz)
+	if relief != null:
+		h_raw += float(relief.call("at", wx, wz))
 	if cnx < 2:
 		return h_raw
 	var gx0 := clampf(wx / step_m, 0.0, float(nx - 1))
@@ -634,7 +646,7 @@ func build_coastal_terrain_mesh(step: int, tint_fn: Callable, slope_fn: Callable
 					minf(absf(f_raw_m[i00]), absf(f_raw_m[i00 + 1])),
 					minf(absf(f_raw_m[i00 + nx]), absf(f_raw_m[i00 + nx + 1]))
 				)
-				if fmin < SUB_BAND_M:
+				if fmin < SUB_BAND_M or (relief != null and bool(relief.call("cell_has_relief", cx, cz))):
 					is_sub[cz * cw + cx] = 1
 
 	var verts := PackedVector3Array()
@@ -664,7 +676,7 @@ func build_coastal_terrain_mesh(step: int, tint_fn: Callable, slope_fn: Callable
 			var rx := mini(gx * step, nx - 1)
 			var r_idx := rz * nx + rx
 			var vid := verts.size()
-			if step == 1 and absf(f_raw_m[r_idx]) > 5800.0:
+			if step == 1 and absf(f_raw_m[r_idx]) > 5800.0 and not (relief != null and bool(relief.call("vertex_has_relief", gx, gz))):
 				var h_in := raw_heights[r_idx]
 				var xm := maxi(rx - 1, 0)
 				var xp := mini(rx + 1, nx - 1)
@@ -709,9 +721,10 @@ func build_coastal_terrain_mesh(step: int, tint_fn: Callable, slope_fn: Callable
 							var h := shaped_height_at(wx, wz)
 							vid = verts.size()
 							verts.append(Vector3(wx, h, wz))
-							norms.append(_normal_at_shaped(wx, wz, sub_step_m))
+							var nrm2 := _normal_at_shaped(wx, wz, sub_step_m)
+							norms.append(nrm2)
 							uvs.append(Vector2(float(fx) * inv_u, float(fz) * inv_v))
-							var sl2 := _slope_shaped(wx, wz, sub_step_m)
+							var sl2 := clampf(sqrt(maxf(1.0 / maxf(nrm2.y * nrm2.y, 1e-4) - 1.0, 0.0)), 0.0, 1.0)
 							var tc2: Color = tint_fn.call(h)
 							cols.append(tc2.darkened(clampf(sl2 * 1.4, 0.0, 0.48)))
 							v_map[fkey] = vid
