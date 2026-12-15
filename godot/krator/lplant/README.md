@@ -64,6 +64,15 @@ A preset is an axiom and rules, in the bracketed L-system notation with paramete
 - Alpha scissor 0.4, cull disabled. `distance_from_center_factor` (no default on the page) and `leaf_center_position` are set
   per variant to its crown's reach and centre.
 
+## Cloud shadows (shader-parity's klight, on claude/shader-parity-1-clouds 2ee8ef59d; not merged here yet)
+
+`realistic_tree.gdshader` does not include `shaders/lib/klight.gdshaderinc` yet: neither the include nor the global
+`k_cloud_shade_on` exists on this branch. Once both branches meet: `#include "res://shaders/lib/klight.gdshaderinc"`; in
+fragment() `k_specular = SPECULAR; k_sun_shade = klight_cloud((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz);` and in light() use
+`klight_att(ATTENUATION, LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX, k_sun_shade)` in place of ATTENUATION (both the diffuse's
+shadow clamp and the specular). Keep the page's leaf light (edge and back scattering, light gradient) rather than
+`klight_std`, which would replace it.
+
 ## Textures
 
 Leaves: `card.orchard.small` (pale, tintable sprigs; `tint` in the preset colours them). Wood: `bark.smooth`. The library
