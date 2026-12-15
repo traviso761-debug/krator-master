@@ -53,8 +53,10 @@ const YARD_SIDE := 2.0
 const YARD_FRONT := 4.0
 const YARD_BACK := 2.0
 const OUTBUILD := [{"key": "ie-granary", "w": 4.6, "d": 4.6, "cls": "store"}, {"key": "ie-shelter-hut", "w": 6.6, "d": 6.6, "cls": "kitchen"}]
-const WARD_SPACING := 190.0
-const WARD_RMAX := 112.0
+const WARD_SPACING := 145.0       # K4, the owner: "the town does seem not very dense" (190 m spread 427 compounds over 2 x 1.5 km)
+const WARD_RMAX := 92.0
+const TOWN_COMPOUNDS := 430        # the compounds the town's households need (K4: 427 held all 4845 rehoused)
+const WARD_YIELD := 10.0           # compounds a ward brings, its rings and the fill facing out from its lanes (measured, K4: 473 from 48)
 const WEDGE_PERIOD := 520.0
 const WEDGE_WIDTH := 60.0
 const WEDGE_PLOT := 80.0          # a garden wedge is cut into plots this long across the slope
@@ -1037,6 +1039,16 @@ func _wards() -> void:
 			col += 1
 		z += dz
 		row += 1
+	# the wards from the town's heart outward, only as many as the town's compounds fill: the ground beyond stays gardens and
+	# bush, not a thin scatter (K4: at 190 m apart over the whole build area a ward held 13 compounds, 31 m apart)
+	var heart: Vector2 = precinct_c
+	if precinct.is_empty():
+		var cc: Array = laid_in.get("centre", [0.0, 0.0])
+		heart = Vector2(float(cc[0]), float(cc[1]))
+	seeds.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_to(heart) < b.distance_to(heart))
+	var n_keep := mini(seeds.size(), int(ceil(float(TOWN_COMPOUNDS - compounds.size()) / WARD_YIELD)))
+	stats["ward_seeds_all"] = seeds.size()
+	seeds = seeds.slice(0, n_keep)
 	for j in nz:
 		for i in nx:
 			var k := _idx(i, j)
@@ -1054,7 +1066,7 @@ func _wards() -> void:
 	for si in seeds.size():
 		var c: Vector2 = seeds[si]
 		var rank := 1 + int(_h(si, 0, 0, 21) * 3.0)
-		var rn := 13.0 + rank * 2.5
+		var rn := 10.0 + rank * 2.0
 		wards.append({"id": "ward.%d" % si, "i": si, "c": c, "rank": rank, "rn": rn, "lane0": rn + LANE_W * 0.5})
 		for k: int in _rect_cells(c, rn + LANE_W, rn + LANE_W, 0.0):
 			if _cell_c(k % nx, k / nx).distance_to(c) <= rn + LANE_W and zone[k] == Z_FREE:
@@ -1239,15 +1251,34 @@ func _ward_rings(W: Dictionary) -> void:
 		var def: String = defs[k]
 		var mx := _max_size(def)
 		var R: float = rs[k]
-		var n := int(floor(TAU * R / (mx.x + 1.5)))
+		# (spaced at the inner edge: straight-sided compounds on a circle touch at their inner corners first; counted at the
+		# centre line every other one overlapped its neighbour and was refused, K4)
 		var a0r := _h(si, k, 0, 31) * TAU
-		for q in n:
-			var a := a0r + TAU * float(q) / float(n)
+		# packed in turn round the ring: a refused place (a link or spoke across it, a kept lot, the slope) steps on a
+		# fifth of a place and tries again, so a way crossing the ring costs one compound, not the slot's neighbours too
+		# each compound takes its own variant's width round the ring (the class's widest left most places half empty)
+		var ri := maxf(1.0, R - mx.y * 0.5)
+		var edge := a0r
+		var q := 0
+		while true:
+			var v := int(_h(si, k, q, 42) * _variants(def)) % maxi(1, _variants(def))
+			var th := 2.0 * atan((_comp_size(def, v).x * 0.5 + 0.75) / ri)
+			if edge + th > a0r + TAU + 1e-4:
+				break
+			var a := edge + th * 0.5
 			var p := c + Vector2(cos(a), sin(a)) * R
 			var ry := atan2(c.x - p.x, c.y - p.y)
-			var v := int(_h(si, k, q, 42) * _variants(def)) % maxi(1, _variants(def))
+			var before: Dictionary = stats.duplicate()
+			stats["ring_try"] = int(stats.get("ring_try", 0)) + 1
 			if _compound(W, p, ry, def, v, [Z_FREE], k, q):
 				n_comp += 1
+				edge += th
+			else:
+				for sk: String in stats.keys():
+					if sk.begins_with("refused") and int(stats[sk]) > int(before.get(sk, 0)):
+						stats["ring_" + sk] = int(stats.get("ring_" + sk, 0)) + 1
+				edge += th * 0.2
+			q += 1
 	W["rings"] = rs.size()
 	W["compounds"] = n_comp
 	for k in range(1, lanes.size()):
@@ -1303,7 +1334,9 @@ func _fill() -> void:
 	for w: Dictionary in kept_ways:
 		src.append(w)
 	for w: Dictionary in out_ways:
-		if str(w["tag"]) in ["ward path", "strand", "processional lane"] or str(w["id"]).begins_with("spoke."):
+		# (and a ward's lanes: compounds facing out from its outer lane take the ground between the wards' discs, K4)
+		if str(w["tag"]) in ["ward path", "strand", "processional lane"] or str(w["id"]).begins_with("spoke.") \
+				or (str(w["id"]).begins_with("lane.") and str(w["id"]).get_slice(".", 2) != "0"):
 			src.append(w)
 	for w: Dictionary in src:
 		var pts := _pts(w["pts"])

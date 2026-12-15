@@ -1508,6 +1508,21 @@ func _buy(c: Dictionary, hh: Dictionary) -> bool:
 					metrics["doles"] = int(metrics.get("doles", 0)) + 1
 					metrics["dole_units"] = float(metrics.get("dole_units", 0.0)) + got2
 					break
+		if _bag_kg(c) <= 1e-6 and str(c["act"]) == "BUY" and not bool(c.get("shop_tried", false)):
+			# (sold out before it came: the next shop with food in reach, before the dole; K4, a ward's stall emptied by
+			# its neighbours left a household of five unfed all day)
+			var here_id := str(p["id"])
+			var nxt := _nearest_with("BUY", (places[c["home"]] as Dictionary)["door"], func(q: Dictionary) -> bool:
+				if str(q["id"]) == here_id:
+					return false
+				for g3: Variant in (q["shop"] as Array):
+					if str(g3) in FOOD and float((q["stock"] as Dictionary).get(g3, 0.0)) >= MEAL * 3.0:
+						return true
+				return false)
+			if nxt != "" and _in_reach(c, nxt):
+				c["shop_tried"] = true
+				_assign(c, nxt, "BUY", 10.0)
+				return true
 		if _bag_kg(c) <= 1e-6 and not bool(c.get("dole_tried", false)):
 			var src := _dole_source((places[c["home"]] as Dictionary)["door"], str(p["id"]))
 			if src != "" and _in_reach(c, src):
@@ -1515,6 +1530,7 @@ func _buy(c: Dictionary, hh: Dictionary) -> bool:
 				_assign(c, src, "DOLE", 4.0)
 				return true
 	c.erase("dole_tried")
+	c.erase("shop_tried")
 	if str(hh.get("shopper", "")) == str(c["id"]) and _bag_kg(c) <= 1e-6:
 		hh["shopper"] = ""
 	if _bag_kg(c) > 1e-6:
@@ -1604,9 +1620,9 @@ func _meal_shop(c: Dictionary) -> String:
 func _nearest_food_shop(from: Vector2) -> String:
 	return _nearest_with("BUY", from, func(p: Dictionary) -> bool:
 		for g: Variant in (p["shop"] as Array):
-			if str(g) in FOOD and float((p["stock"] as Dictionary).get(g, 0.0)) >= 1.0:
-				return true
-		return false)
+			if str(g) in FOOD and float((p["stock"] as Dictionary).get(g, 0.0)) >= MEAL * 3.0:
+				return true             # (a meal's worth or more: _buy sells nothing under a meal, and a stall with a scrap
+		return false)                   # left drew the hungry to it and sent them home empty)
 
 
 # ================================================================================================================ economy
@@ -2070,6 +2086,10 @@ func _plan_jobs() -> void:
 				var src := _source_for(g, id, p["door"])
 				if src.is_empty():
 					src = _source_for(g, id, p["door"], HAUL_M * 2.0)   # (nothing to spare in its quarter: the next one's)
+				if src.is_empty() and not bool(p["store"]):
+					src = _source_for(g, id, p["door"], HAUL_M * 3.0)   # (a ward's stall far out: its own hands go further)
+					if not src.is_empty() and _route_len(src["door"], p["door"]) > COMMUTE_ROUTE_M:
+						src = {}                                         # (judged by the streets: 750 m straight was 1.4 km in Valapo)
 				if src.is_empty():
 					break
 				var avail: float = float((src["stock"] as Dictionary).get(g, 0.0)) - float(_claimed.get(str(src["id"]) + "|" + g, 0.0))
@@ -2144,7 +2164,7 @@ func _claim_job_to(c: Dictionary, to: String) -> Dictionary:
 		var j: Dictionary = j_v
 		if str(j["by"]) != "" or str(j["to"]) != to:
 			continue
-		if ((places[str(j["from"])] as Dictionary)["door"] as Vector2).distance_to((places[to] as Dictionary)["door"]) > HAUL_M * 2.0:
+		if ((places[str(j["from"])] as Dictionary)["door"] as Vector2).distance_to((places[to] as Dictionary)["door"]) > HAUL_M * (2.0 if bool((places[to] as Dictionary)["store"]) else 3.0):
 			continue
 		j["by"] = str(c["id"])
 		c["job"] = j
@@ -2290,8 +2310,8 @@ func _govern_hour() -> void:
 			ins[og3][ig2] = float(ins[og3][ig2]) / float(n_in[og3])
 	var pos := {}
 	for id2: String in _holder_ids:
-		if str((places[id2] as Dictionary)["kind"]) == "field":
-			continue
+		# (a field's own baskets count: a crop waiting in the field for a store in reach is the town's, and the governor
+		# that left it out kept the clove gardens picking, K4)
 		var st: Dictionary = (places[id2] as Dictionary)["stock"]
 		for g2: String in st.keys():
 			pos[g2] = float(pos.get(g2, 0.0)) + float(st[g2])
