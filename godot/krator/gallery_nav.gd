@@ -1,6 +1,6 @@
 # Catalog, LFS-readiness check, and scene router for the Godot-native Krator Worlds Gallery (`res://gallery.tscn`).
 # Discovers every build in the repository that has been ported/exported into `godot/data/` or built as a native Godot
-# scene, grouped into the Gallery's five registers (`openworld`, `world`, `biome`, `kit`, `lab`).
+# scene, grouped into the Gallery's registers (SECTIONS: `openworld`, `world`, `biome`, `modular`, `kit`, `faction`, `vehicle`, `lab`).
 class_name KratorGalleryNav
 extends RefCounted
 const SceneLoader := preload("res://krator/scene_loader.gd")
@@ -39,6 +39,11 @@ const SECTIONS := [
 		"note": "Architectural kit sheets laying out a culture's buildings, materials, and form studies side by side."
 	},
 	{
+		"key": "faction",
+		"title": "Factions",
+		"note": "Outlaws, pirates, mercenary companies, guilds and geomancers: their havens, camps, tents and halls."
+	},
+	{
 		"key": "vehicle",
 		"title": "Krator Objects",
 		"note": "Placeable Krator world objects: watercraft moored at true waterline, articulated war-walkers & mechs, motor vehicles & rail, cultural carts, fauna, resource nodes, plants, and master catalog props."
@@ -61,6 +66,34 @@ const ALIASES := {
 	"native:xanadu-sphere": "native:greater-xanadu",
 	"native:xanadu-rift": "native:greater-xanadu",   # retired pre-alpha East Rift overworld (xanadu_rift.tscn)
 }
+
+# Ported kits that belong to a faction rather than a people (outlaws, pirates, mercenaries, guilds, geomancers): their
+# cards go to the "faction" register instead of "kit". The guild and mercenary halls have their own scene (faction:guild-halls).
+const FACTION_KITS := ["ringsea-pirates", "noahs-regret", "tents", "locus"]
+
+
+## The kits manifest's "kits" map plus every exported pack in res://data/kits that the manifest misses: a pack's sidecar
+## (<kit>.glb.json) carries its own kit record under "kit" (the frontier packs, the Voth colonies), so no built kit stays
+## hidden because kit_pack's manifest was written before it. The manifest dictionary is changed in place and returned.
+static func with_unlisted_kits(manifest: Dictionary) -> Dictionary:
+	if not (manifest.get("kits") is Dictionary):
+		manifest["kits"] = {}
+	var kmap: Dictionary = manifest["kits"]
+	var d := DirAccess.open("res://data/kits")
+	if d == null:
+		return manifest
+	for f: String in d.get_files():
+		if not f.ends_with(".glb"):
+			continue
+		var kid := f.trim_suffix(".glb")
+		if kmap.has(kid) or not FileAccess.file_exists("res://data/kits/%s.glb.json" % kid):
+			continue
+		var side = KData.read_json("res://data/kits/%s.glb.json" % kid)
+		if side is Dictionary and (side as Dictionary).get("kit") is Dictionary:
+			var rec: Dictionary = ((side as Dictionary)["kit"] as Dictionary).duplicate(true)
+			rec["unlisted"] = true
+			kmap[kid] = rec
+	return manifest
 
 # Rich metadata for known ported cases; any new directory in `res://data/` is also discovered automatically below!
 const CURATED := {
@@ -488,6 +521,15 @@ const CURATED := {
 		"data_dir": "",
 		"blurb": "Walkable 3D street plaza & interior lighting host for all 51 ported cultural & architectural building kits: live kit browser, 1st/3rd-person collision walk, Day/Dusk/Night sky clock, Electrified vs Flame/Lantern lighting modes, Pin, Inspector, Polygon measure & Minimap."
 	},
+	"faction:guild-halls": {
+		"name": "Guild & Mercenary Halls — Xanadu, Iziz & the Iron Republic",
+		"section": "faction",
+		"source": "core/hall/tools/godot_halls.py",
+		"tag": "3 Kits · Cut Storeys · Lit",
+		"scene": "res://guild_halls.tscn",
+		"data_dir": "",
+		"blurb": "A street a kit of guild halls and mercenary company halls (Xanadu; the Iziz Watch and Reliquary in their Ancient shells; the Iron Republic): each hall whole, then cut open at its ground and upper storeys, gates on the street, lamps lit by the clock."
+	},
 	"vehicle:inspector": {
 		"name": "Krator Objects Inspector — All 624 Placeable Vessels, Mechs, Vehicles, Fauna, Resources & Props",
 		"section": "vehicle",
@@ -774,6 +816,9 @@ static func _is_entry_ready(e: Dictionary) -> bool:
 		var kid := str(e.get("kit_id", id.trim_prefix("kit:").trim_prefix("modular:")))
 		var kglb := "res://data/kits/%s.glb" % kid
 		return res_exists(kglb) and not is_lfs_pointer(kglb)
+	if id == "faction:guild-halls":
+		var hglb := "res://data/halls/kits/xanadu-halls.glb"
+		return res_exists(scene_p) and res_exists(hglb) and not is_lfs_pointer(hglb)
 	if id == "vehicle:inspector" or id == "lab:objects":
 		return res_exists("res://data/vehicles/vehicles-manifest.json") and res_exists("res://data/vehicles/ringsea.glb") and res_exists("res://data/vehicles/mechs.glb") and res_exists("res://data/vehicles/motor-vehicles.glb") and not is_lfs_pointer("res://data/vehicles/ringsea.glb")
 	if id.begins_with("vehicle:"):
@@ -1019,6 +1064,8 @@ static func discover_entries() -> Array:
 	# 4. Auto-discover all ported cultural & architectural building kits in `res://data/kits/kits-manifest.json`
 	if res_exists("res://kits_inspector.tscn") and FileAccess.file_exists("res://data/kits/kits-manifest.json"):
 		var km_raw = KData.read_json("res://data/kits/kits-manifest.json")
+		if km_raw is Dictionary:
+			km_raw = with_unlisted_kits(km_raw as Dictionary)
 		if km_raw is Dictionary and (km_raw as Dictionary).get("kits") is Dictionary:
 			var kits_map: Dictionary = (km_raw as Dictionary)["kits"]
 			var kit_lighting_script = load("res://krator/kit_lighting.gd")
@@ -1060,7 +1107,7 @@ static func discover_entries() -> Array:
 					"id": "kit:" + kid,
 					"kit_id": kid,
 					"name": "%s" % str(kinfo.get("name", kid)),
-					"section": "kit",
+					"section": "faction" if FACTION_KITS.has(kid) else "kit",
 					"source": "kits/" + kid,
 					"tag": kit_tag,
 					"scene": "res://kits_inspector.tscn",

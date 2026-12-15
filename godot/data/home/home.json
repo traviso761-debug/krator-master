@@ -278,6 +278,12 @@
             "kit:inspector"
           ],
           "fold": true
+        },
+        {
+          "title": "Factions: outlaws, pirates, mercenaries, guilds & geomancers",
+          "kind": "link",
+          "section": "faction",
+          "fold": true
         }
       ]
     },

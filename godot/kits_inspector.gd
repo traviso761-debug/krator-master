@@ -130,7 +130,7 @@ func _ready() -> void:
 func _load_manifest_index() -> void:
 	var m = KData.read_json("res://data/kits/kits-manifest.json")
 	if m is Dictionary:
-		manifest = m
+		manifest = KratorGalleryNav.with_unlisted_kits(m)   # also the exported packs the manifest misses
 		var kmap: Dictionary = manifest.get("kits", {})
 		kit_ids = kmap.keys()
 		kit_ids.sort()
