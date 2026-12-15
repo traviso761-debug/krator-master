@@ -5,6 +5,7 @@
 // No pow() on possibly-zero bases (pitfalls 14): every weight is products and clamps.
 shader_type spatial;
 render_mode blend_mix, cull_back, depth_draw_opaque;
+#include "res://shaders/lib/klight.gdshaderinc"   // the sun under the sky's clouds (SHADER-PARITY.md row 1; three: core/world 81-world-terrain.js, ATMOS.cloudShade)
 
 uniform sampler2D tex_base_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D tex_base_nr : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -290,7 +291,9 @@ vec4 nr_tap(sampler2D s, vec2 uv, vec2 dx, vec2 dy, float far) {
 	return far < 1.0 ? mix(textureGrad(s, uv, dx, dy), m, far) : m;
 }
 
-void fragment() {	if (skylight_hole.z > 0.0 && length(v_w.xz - skylight_hole.xy) < skylight_hole.z) {
+void fragment() {
+	k_sun_shade = klight_cloud(v_w);
+	if (skylight_hole.z > 0.0 && length(v_w.xz - skylight_hole.xy) < skylight_hole.z) {
 		discard;
 	}
 	// camera-tiled coordinates keep the texture lookups precise far from the origin (pitfalls 14)
@@ -869,6 +872,7 @@ vec2 forest_tilt = vec2(0.0);
 	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
 	ROUGHNESS = mix(clamp(mix(0.92, nr.b, 0.6) - wet * wet_gloss, 0.3, 1.0), 1.0, forest_k);
 	SPECULAR = mix(0.35, 0.15, forest_k);
+	k_specular = SPECULAR;
 	if (temp_overlay > 0.5) {
 		float t_air = site_temp - lapse * (v_w.y - site_h) + temp_shift;
 		float d5 = abs(fract(t_air / 5.0 + 0.5) - 0.5) * 5.0;          // degC from the nearest 5
@@ -887,4 +891,10 @@ vec2 forest_tilt = vec2(0.0);
 	if (debug_mode == 11) { ALBEDO = vec3(clamp(v_c.r, 0.0, 1.0), clamp((0.93 - slope_shift - up) / (0.12 * soft), 0.0, 1.0), relief_dbg); NORMAL = normalize((VIEW_MATRIX * vec4(v_n, 0.0)).xyz); }
 	if (debug_mode == 10) { ALBEDO = forest_dbg; NORMAL = normalize((VIEW_MATRIX * vec4(v_n, 0.0)).xyz); }
 	if (debug_mode == 7) { ALBEDO = vec3(fract(v_w.xz * macro_scale * 3.7), 0.0); NORMAL = normalize((VIEW_MATRIX * vec4(v_n, 0.0)).xyz); }
+}
+
+// the engine's light written out (lib/klight), so the sun alone takes the clouds' shade
+void light() {
+	klight_std(NORMAL, LIGHT, VIEW, LIGHT_COLOR, klight_att(ATTENUATION, LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX, k_sun_shade),
+		ROUGHNESS, METALLIC, SPECULAR_AMOUNT, k_specular, ALBEDO, BACKLIGHT, DIFFUSE_LIGHT, SPECULAR_LIGHT);
 }

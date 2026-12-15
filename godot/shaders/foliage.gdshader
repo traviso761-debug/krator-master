@@ -13,6 +13,7 @@ render_mode cull_disabled, diffuse_burley, specular_schlick_ggx, skip_vertex_tra
 #include "res://shaders/lib/lod.gdshaderinc"
 #include "res://shaders/lib/season.gdshaderinc"
 #include "res://shaders/lib/fire.gdshaderinc"
+#include "res://shaders/lib/klight.gdshaderinc"   // the sun under the sky's clouds (SHADER-PARITY.md row 1)
 // (1: a plant the fire cycle itself drew, the bloom: krator/fire/kburn_cycle.gd; the burn does not touch it)
 instance uniform float fire_skip = 0.0;
 
@@ -303,5 +304,13 @@ void fragment() {
 		// B1: gated by the leaf's normal: the clump's own (use_an), else the card's turned to the face drawn (as the page does)
 		vec3 bn = use_an ? fol_safe_n(v_bn, vec3(0.0, 1.0, 0.0)) : N_world;
 		BACKLIGHT = fol_transmittance(lin_leaf, back_light) * fol_back_gate(dot(bn, sdir_w));
+		k_specular = SPECULAR;
+		k_sun_shade = klight_cloud(v_wp);
 	}
+}
+
+// the engine's light written out (lib/klight), so the sun alone takes the clouds' shade (three: BIO.cloudShade)
+void light() {
+	klight_std(NORMAL, LIGHT, VIEW, LIGHT_COLOR, klight_att(ATTENUATION, LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX, k_sun_shade),
+		ROUGHNESS, METALLIC, SPECULAR_AMOUNT, k_specular, ALBEDO, BACKLIGHT, DIFFUSE_LIGHT, SPECULAR_LIGHT);
 }

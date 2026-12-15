@@ -106,6 +106,9 @@ func setup(sky: Node, look: Dictionary, vp: Viewport, p_region_id := "", floor_y
 		VC["storm"] = float(spec["vol_storm"])
 	sky.call("_constants")
 	sky.call("_update")
+	# the clouds' shadows on the ground, the plants and the towns (lib/klight; SHADER-PARITY.md row 1; the HTML pages'
+	# ATMOS.cloudShade): on in the open world, --no-cloud-shade off (the before of a shot)
+	RenderingServer.global_shader_parameter_set("k_cloud_shade_on", 0.0 if OS.get_cmdline_user_args().has("--no-cloud-shade") else 1.0)
 	var mist_set := false
 	for a: String in OS.get_cmdline_user_args():
 		mist_set = mist_set or a.begins_with("--mist=") or a == "--no-mist"

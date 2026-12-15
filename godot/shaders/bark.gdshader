@@ -14,6 +14,7 @@ render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 #include "res://shaders/lib/bark.gdshaderinc"
 #include "res://shaders/lib/lod.gdshaderinc"
 #include "res://shaders/lib/fire.gdshaderinc"
+#include "res://shaders/lib/klight.gdshaderinc"   // the sun under the sky's clouds (SHADER-PARITY.md row 1)
 // (1: a plant the fire cycle itself drew, the bloom: krator/fire/kburn_cycle.gd; the burn does not touch it)
 instance uniform float fire_skip = 0.0;
 
@@ -280,6 +281,8 @@ void fragment() {
 	SPECULAR = is_impostor ? 0.10 : mix(0.16, 0.14, leaf_t);
 	AO = clamp(bar.x, 0.1, 1.0);
 	AO_LIGHT_AFFECT = is_impostor ? 0.0 : 0.54;
+	k_specular = SPECULAR;
+	k_sun_shade = klight_cloud(v_wp);
 	if (leaf_t > 0.001) {
 		vec3 nf_cup = FRONT_FACING ? N : -N;
 		float cup_gate = clamp(-dot(nf_cup, sdir_safe) * 0.65 + 0.35 * (1.0 - abs(dot(nf_cup, sdir_safe))), 0.0, 1.0);
@@ -294,4 +297,10 @@ void fragment() {
 		ALPHA_SCISSOR_THRESHOLD = alpha_test;
 	}
 	}
+}
+
+// the engine's light written out (lib/klight), so the sun alone takes the clouds' shade (three: BIO.cloudShade)
+void light() {
+	klight_std(NORMAL, LIGHT, VIEW, LIGHT_COLOR, klight_att(ATTENUATION, LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX, k_sun_shade),
+		ROUGHNESS, METALLIC, SPECULAR_AMOUNT, k_specular, ALBEDO, BACKLIGHT, DIFFUSE_LIGHT, SPECULAR_LIGHT);
 }

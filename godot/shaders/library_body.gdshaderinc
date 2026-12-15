@@ -11,6 +11,7 @@
 #include "res://shaders/lib/triplanar.gdshaderinc"
 #include "res://shaders/lib/weather.gdshaderinc"
 #include "res://shaders/lib/detail.gdshaderinc"
+#include "res://shaders/lib/klight.gdshaderinc"   // the sun under the sky's clouds (SHADER-PARITY.md row 1)
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -298,6 +299,8 @@ void fragment() {
 	}
 	METALLIC = metal;
 	SPECULAR = specular_k;
+	k_specular = SPECULAR;
+	k_sun_shade = klight_cloud(v_wp);
 #ifdef K_LIB_CUTOUT
 	// the cut-out variant alone (library_cutout.gdshader): a shader that writes ALPHA at all leaves the opaque pass, and
 	// with it the depth prepass and early depth rejection
@@ -313,3 +316,8 @@ void fragment() {
 #endif
 }
 
+// the engine's light written out (lib/klight), so the sun alone takes the clouds' shade (three: KHOOK atmos-cloudshade)
+void light() {
+	klight_std(NORMAL, LIGHT, VIEW, LIGHT_COLOR, klight_att(ATTENUATION, LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX, k_sun_shade),
+		ROUGHNESS, METALLIC, SPECULAR_AMOUNT, k_specular, ALBEDO, BACKLIGHT, DIFFUSE_LIGHT, SPECULAR_LIGHT);
+}
