@@ -77,7 +77,7 @@ K.CULTURE_MATS.setdefault("locus", {**K.CULTURE_MATS["yuni"], "wall": _LOCUS_WAL
 EXTRA = {
     "mudroof": ("earth.floor.packed", (0.80, 0.72, 0.62), 0.6, 2.4, 0.0, 0.0, 1024),
     "gilt": ("metal.gilt.leaf", (1.0, 0.88, 0.62), 0.8, 1.0, -0.1, 0.8, 512),
-    "soot": ("plaster", (0.15, 0.13, 0.12), 0.4, 2.0, 0.05, 0.0, 512),
+    "soot": ("plaster", (0.07, 0.06, 0.06), 0.3, 2.0, 0.1, 0.0, 512),
     "indigo": ("cloth.felt", (0.16, 0.30, 0.62), 0.45, 1.2, 0.0, 0.0, 512),
     "jade": ("cloth.felt", (0.18, 0.48, 0.29), 0.45, 1.2, 0.0, 0.0, 512),
     "saffron": ("cloth.felt", (0.90, 0.70, 0.18), 0.45, 1.2, 0.0, 0.0, 512),
@@ -384,7 +384,8 @@ def rahle(p: Piece, x, z, ry=0.0, y=None, book="hide"):
 # piece constructors
 # ----------------------------------------------------------------------------------------------------------------------
 def xa_piece(key, venue, name, src, batter=None, types=None, family=None, wealth=0.5) -> Piece:
-    over = {} if batter is None else {"batter": batter}
+    # battered work has the square Himalayan window (its black trapezoid surround); the upright Persian types arch theirs
+    over = {"window": (0.8, 1.3, 1.1, False)} if batter is None else {"batter": batter}
     st = style("xanadu", **over)
     p = Piece(key, st, venue, src, name=name, family=family or venue, types=types or [venue], wealth=wealth)
     xm(p, "mudroof", as_role="roof")                    # flat roofs are packed earth; the turquoise tiles are the domes'
@@ -870,7 +871,7 @@ def xa_bakery() -> Piece:
         p._collide_box((4.3, y0 + 0.15, -1.05), (0.4, 0.3, 1.1), None)
     flue(p, 2.7, -3.25, y0 + 1.9, top + 1.1)
     with p.fitting("smoke hood"):
-        p.box("wall_in", (2.7, y0 + 2.3, -3.0), (3.2, 0.5, 0.9), collide=False)
+        p.box("wall_in", (2.7, (y0 + 2.05 + top) / 2, -3.0), (3.2, top - y0 - 2.05, 0.9), collide=False)
     # cooling shelves and the sales counter at the hatch
     p.shelves(4.35, 1.4, 1.8, 0.4, 1.8, ry=-PI / 2, goods="none", n=4)
     p.counter(1.9, 2.95, 2.6, 0.6, 1.0)
@@ -1260,7 +1261,7 @@ def voth_paper_mill() -> Piece:
             p.fixture((x, y0 + 0.4, 2.2), kind="hearth", floor_y=y0, ceil_y=top, rng=5.0, amp=0.8)
     flue(p, -2.8, 0.95, y0 + 2.2, top + 1.6, role="wall")
     with p.fitting("smoke hood"):
-        p.box("wall_in", (-2.8, y0 + 2.45, 1.3), (2.6, 0.4, 0.9), collide=False)
+        p.box("wall_in", (-2.8, (y0 + 2.25 + top) / 2, 1.3), (2.6, top - y0 - 2.25, 0.9), collide=False)
     with p.fitting("lime and ash bins"):
         for k, role in enumerate(("lime", "earth")):
             p.box("plank", (-3.6 + k * 0.95, y0 + 0.35, 5.0), (0.9, 0.7, 0.8))
@@ -1334,6 +1335,9 @@ def vern_funerary_columbarium() -> Piece:
     p.roof_gable(*rect, top, axis="z")
     p.band(*rect, top - 0.5, 0.3)
     part_x(p, -3.6, ix0, ix1, h, doors=[(-3.0, dict(kind="door", w=1.2, approach=1.4, inside=1.4))])
+    tp = math.tan(math.radians(st.pitch_deg))                            # the cross wall closes the roof space too
+    p.prism("wall_in", [(ix0 + 0.02, top), (ix1 - 0.02, top), (0.0, top + 5.0 * tp - 0.04)], (0.0, 0.0, -3.7),
+            (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), 0.2)
     # the porch on the front: two posts, a small gable on the main gable's face
     for x in (-1.9, 1.9):
         p.post(x, 7.6, 3.0, 0.24, y0=0.0)
@@ -1358,7 +1362,7 @@ def vern_funerary_columbarium() -> Piece:
                                 x - sgn * 0.02, y0 + 0.13 + j * (2.35 / 5), zz, n=8)
     for zz in (1.6, 3.0):
         for sx in (-1.3, 1.3):
-            p.bench(sx, zz, 1.8, 0.4, back=True, ry=0.0)
+            p.bench(sx, zz, 1.8, 0.4, back=True, ry=PI)
     with p.fitting("offering table"):
         p.box("trim", (0.0, y0 + 0.45, -2.9), (1.8, 0.9, 0.7))
         p.box("linen", (0.0, y0 + 0.91, -2.9), (1.9, 0.02, 0.8), collide=False)

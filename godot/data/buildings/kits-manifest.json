@@ -3052,8 +3052,251 @@
      "venue": "customs_gate"
     }
    }
+  },
+  "trades-xanadu-misc": {
+   "id": "trades-xanadu-misc",
+   "name": "Trades: Xanadu closures, s3.5 additions and Locus",
+   "culture": "mixed",
+   "lineage": "native",
+   "pack": "trades-xanadu-misc",
+   "native": true,
+   "defaultDoorH": 2.3,
+   "access": "ground",
+   "pieceCount": 13,
+   "tradeCount": 0,
+   "order": [
+    "xa_paper_mill",
+    "xa_madrasa",
+    "xa_hospital",
+    "xa_bakery",
+    "xa_butcher",
+    "xa_brewhouse",
+    "xa_tannery",
+    "xa_funerary_court",
+    "xa_coop",
+    "voth_paper_mill",
+    "vern_funerary_columbarium",
+    "locus_enclave_gate",
+    "ind_mine_head"
+   ],
+   "trades": {},
+   "pieces": {
+    "xa_paper_mill": {
+     "name": "Paper mill (mulberry and linen, overshot wheel, louvred drying loft)",
+     "w": 13.8,
+     "d": 12.15,
+     "h": 8.5,
+     "variants": 1,
+     "family": "paper_mill",
+     "wealth": 0.55,
+     "types": [
+      "workshop",
+      "paper_mill",
+      "industry"
+     ],
+     "doorH": 2.5,
+     "culture": "xanadu",
+     "venue": "workshop"
+    },
+    "xa_madrasa": {
+     "name": "Four-iwan madrasa",
+     "w": 20.3,
+     "d": 20.65,
+     "h": 10.944,
+     "variants": 1,
+     "family": "school",
+     "wealth": 0.7,
+     "types": [
+      "school",
+      "madrasa"
+     ],
+     "doorH": 2.5,
+     "culture": "xanadu",
+     "venue": "school"
+    },
+    "xa_hospital": {
+     "name": "Bimaristan (hospital with a cooling rill)",
+     "w": 22.3,
+     "d": 16.668,
+     "h": 10.844,
+     "variants": 1,
+     "family": "healers",
+     "wealth": 0.65,
+     "types": [
+      "healers",
+      "hospital",
+      "bimaristan"
+     ],
+     "doorH": 2.5,
+     "culture": "xanadu",
+     "venue": "healers"
+    },
+    "xa_bakery": {
+     "name": "Bakery (nan tandoors, a street hatch)",
+     "w": 10.3,
+     "d": 9.25,
+     "h": 5.29,
+     "variants": 1,
+     "family": "bakery",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "bakery"
+     ],
+     "doorH": 2.5,
+     "culture": "xanadu",
+     "venue": "workshop"
+    },
+    "xa_butcher": {
+     "name": "Butcher's shop (slaughter bay at the back)",
+     "w": 9.3,
+     "d": 8.25,
+     "h": 5.29,
+     "variants": 1,
+     "family": "butcher",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "butcher"
+     ],
+     "doorH": 2.5,
+     "culture": "xanadu",
+     "venue": "workshop"
+    },
+    "xa_brewhouse": {
+     "name": "Brewhouse (barley beer and arak still)",
+     "w": 12.3,
+     "d": 9.3,
+     "h": 5.69,
+     "variants": 1,
+     "family": "brewhouse",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "brewhouse"
+     ],
+     "doorH": 2.5,
+     "culture": "xanadu",
+     "venue": "workshop"
+    },
+    "xa_tannery": {
+     "name": "Tannery (lime and bark pits, beam house)",
+     "w": 16.3,
+     "d": 12.2,
+     "h": 5.39,
+     "variants": 1,
+     "family": "tannery",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "tannery"
+     ],
+     "doorH": 2.5,
+     "culture": "xanadu",
+     "venue": "workshop"
+    },
+    "xa_funerary_court": {
+     "name": "Burial court with an octagonal turbe",
+     "w": 14.1,
+     "d": 14.25,
+     "h": 9.472,
+     "variants": 1,
+     "family": "funerary_court",
+     "wealth": 0.6,
+     "types": [
+      "funerary_court",
+      "turbe",
+      "burial_court"
+     ],
+     "doorH": 2.5,
+     "culture": "xanadu",
+     "venue": "funerary_court"
+    },
+    "xa_coop": {
+     "name": "Poultry yard (hen house, pigeon tower, duck pond)",
+     "w": 12.2,
+     "d": 10.2,
+     "h": 7.312,
+     "variants": 1,
+     "family": "sty_coop",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "coop",
+      "sty_coop"
+     ],
+     "doorH": 2.3,
+     "culture": "xanadu",
+     "venue": "workshop"
+    },
+    "voth_paper_mill": {
+     "name": "Amate paper works (bark beating and drying court)",
+     "w": 14.3,
+     "d": 12.35,
+     "h": 5.8,
+     "variants": 1,
+     "family": "paper_mill",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "paper_mill",
+      "industry"
+     ],
+     "doorH": 2.5,
+     "culture": "voth",
+     "venue": "workshop"
+    },
+    "vern_funerary_columbarium": {
+     "name": "Columbarium (cremation house and urn hall)",
+     "w": 11.174,
+     "d": 16.2,
+     "h": 8.128,
+     "variants": 1,
+     "family": "funerary_court",
+     "wealth": 0.55,
+     "types": [
+      "funerary_court",
+      "columbarium"
+     ],
+     "doorH": 2.4,
+     "culture": "iziz-vernacular",
+     "venue": "funerary_court"
+    },
+    "locus_enclave_gate": {
+     "name": "Enclave gatehouse (licensed compound gate)",
+     "w": 19.0,
+     "d": 10.498,
+     "h": 8.55,
+     "variants": 1,
+     "family": "gatehouse",
+     "wealth": 0.6,
+     "types": [
+      "enclave_gate",
+      "gatehouse",
+      "customs"
+     ],
+     "doorH": 2.4,
+     "culture": "locus",
+     "venue": "enclave_gate"
+    },
+    "ind_mine_head": {
+     "name": "Ore mine head (headframe, winding house)",
+     "w": 14.01,
+     "d": 12.0,
+     "h": 8.55,
+     "variants": 1,
+     "family": "mine_head",
+     "wealth": 0.5,
+     "types": [
+      "mine_head"
+     ],
+     "doorH": 2.4,
+     "culture": "locus",
+     "venue": "workshop"
+    }
+   }
   }
  },
- "kitCount": 13,
- "totalPieces": 166
+ "kitCount": 14,
+ "totalPieces": 179
 }
