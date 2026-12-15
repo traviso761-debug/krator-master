@@ -55,7 +55,44 @@ func load_data() -> bool:
 	if not (doc is Dictionary):
 		return false
 	laid = doc as Dictionary
+	_add_venue_lots()
 	return true
+
+
+## the systemic venues (settlements/ALL-BUILDS-REBUILD-PLAN.md Queue 3 rows for Ys; MONASTERY-NETWORK-SCOPE.md HM-17), laid
+## here rather than in the bake so a re-bake keeps them: the Dioryx customs and the bonded warehouse on the west quay by the
+## Civilian Harbour, the BT-10b smuggler hold on the low bench at the river mouth, the Heliaia Prize Court between the Main
+## Market and the Arena, the 4-polity Diplomatic Row along the NE coast avenue (the foreign polities' own pieces: Voth, Iziz,
+## the Iron Republic, Kautoa), and the HM-17 Order chapterhouse behind it. Each on free dry bench ground (2026-12-15 probe:
+## no other lot, landmark, host, stack, way or span within 3 m), y the highest ground under it + 0.05 (its plinth seats it).
+## The pieces stand in: no Hykkousoi customs, court, legation or chapter piece exists (Iziz port customs house, Yonni
+## peripteral court rotunda, Iziz-capital Order chapterhouse; the Iziz legation is the Dalab-built Izizian embassy).
+const VENUE_LOTS := [
+	{"id": "lot_venue_customs", "kit": "iziz-vernacular", "key": "vern_customs_house", "kind": "civic", "venue": "customs_lock_house", "name": "Dioryx of Ys-Visas Customs Lock-House", "x": -203.0, "y": 3.65, "z": -163.0, "ry": 0.0, "w": 20.0, "d": 16.0, "culture": "hykkousoi", "wealth": "rich"},
+	{"id": "lot_venue_bonded", "kit": "hykkousoi", "key": "hyk_warehouse_large", "kind": "storage", "venue": "bonded_warehouse", "name": "Bonded Free-Port Warehouse", "x": -265.0, "y": 3.64, "z": -205.0, "ry": 0.0, "w": 40.0, "d": 21.0, "culture": "hykkousoi", "wealth": "middle"},
+	{"id": "lot_venue_smuggler", "kit": "ringsea-pirates", "key": "pir-smuggler-vault", "kind": "storage", "venue": "smuggler_cellar", "name": "BT-10b Black-Tally Contraband Hold", "x": -338.0, "y": 2.51, "z": -172.0, "ry": 0.0, "w": 16.8, "d": 14.8, "culture": "hykkousoi", "wealth": "poor"},
+	{"id": "lot_venue_court", "kit": "yonni", "key": "yn-court-rotunda", "kind": "civic", "venue": "magistrate_court", "name": "Heliaia Prize Court", "x": 70.0, "y": 3.80, "z": -215.0, "ry": 0.06, "w": 22.4, "d": 22.4, "culture": "hykkousoi", "wealth": "rich"},
+	{"id": "lot_venue_legation_voth", "kit": "iziz-capital", "key": "port_voth_embassy", "kind": "civic", "venue": "foreign_legation", "polity": "Voth", "name": "Vothic Legation", "x": 294.2, "y": 4.36, "z": -241.3, "ry": 0.133, "w": 36.0, "d": 34.0, "culture": "voth", "wealth": "rich"},
+	{"id": "lot_venue_legation_iziz", "kit": "dalab", "key": "dalab_embassy_iziz", "kind": "civic", "venue": "foreign_legation", "polity": "Iziz", "name": "Izizian Legation", "x": 336.9, "y": 4.50, "z": -246.0, "ry": 0.133, "w": 34.0, "d": 32.0, "culture": "iziz", "wealth": "rich"},
+	{"id": "lot_venue_legation_republic", "kit": "highlands-rustic", "key": "hl_rus_envoy_lodge", "kind": "civic", "venue": "foreign_legation", "polity": "Iron Republic", "name": "Iron Republic Envoy Lodge", "x": 373.5, "y": 4.46, "z": -244.3, "ry": 0.133, "w": 22.0, "d": 19.0, "culture": "republic", "wealth": "rich"},
+	{"id": "lot_venue_legation_kautoa", "kit": "islanders", "key": "ie-envoy", "kind": "civic", "venue": "foreign_legation", "polity": "Kautoa", "name": "Kautoan Envoys' Compound", "x": 407.6, "y": 4.76, "z": -253.4, "ry": 0.133, "w": 32.0, "d": 28.0, "culture": "kautoa", "wealth": "rich"},
+	{"id": "lot_venue_chapter", "kit": "iziz-capital", "key": "port_order_chapterhouse", "kind": "religious", "venue": "order_chapterhouse", "name": "HM-17 Order Reef-Scriptorium & Signal Watch", "x": 260.0, "y": 4.89, "z": -275.0, "ry": 0.2, "w": 38.0, "d": 34.0, "culture": "historians", "wealth": "rich"},
+]
+
+
+func _add_venue_lots() -> void:
+	var lots: Array = laid.get("lots", [])
+	var have := {}
+	for l_v: Variant in lots:
+		have[str((l_v as Dictionary).get("id", ""))] = true
+	for v_v: Variant in VENUE_LOTS:
+		var V: Dictionary = (v_v as Dictionary).duplicate()
+		if have.has(str(V["id"])):
+			continue
+		V["drowned_mole"] = false
+		V["lit"] = true
+		lots.append(V)
+	laid["lots"] = lots
 
 
 func _clone_glb_hyk_mat(src_key: String, splash_m := 4.5) -> ShaderMaterial:
