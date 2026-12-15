@@ -913,6 +913,7 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 	# 4. Build seamless +-2.24 km `FarTerrain` & `FarWater` horizon mesh around core box, then conform `flow` rivers & cliff falls!
 	_build_far_terrain(fpath)
 	_conform_water_flows_to_terrain(world_root)
+	_bake_water_on_ground(world_root)
 
 	# 5. Apply biome sky & atmosphere preset
 	_apply_biome_sky(b_rec)
@@ -3158,6 +3159,40 @@ func _build_far_terrain(far_json_path: String) -> void:
 			fw_mi.mesh = wst.commit()
 			fw_mi.material_override = _make_water_mat(current_biome_id)
 			far_terrain_root.add_child(fw_mi)
+
+
+## THE WATER ON ITS GROUND (krator/water_bake.gd, the owner 2026-12-14: the open world's rivers and lake shores in every scene):
+## once the rivers lie on the sculpted ground, each ribbon's current and white water baked again against it (its shoals, bars
+## and rocks; the import baked it without them), and each still lake's shore on where it lies on that ground.
+## --no-water-bake / --no-water-shore for A/B. Stats in water_bake_stats.
+var water_bake_stats := {}
+func _bake_water_on_ground(wroot: Node3D) -> void:
+	water_bake_stats = {"ribbons": 0, "foamy": 0, "ms": 0.0, "shores": 0, "stills": 0}
+	if wroot == null or sampler == null:
+		return
+	for w_path_str: String in ["Water", "PageFrame/Water"]:
+		var w_holder := wroot.get_node_or_null(w_path_str)
+		if w_holder == null:
+			continue
+		for ch: Node in w_holder.get_children():
+			var mi := ch as MeshInstance3D
+			if mi == null or not mi.has_meta("krator"):
+				continue
+			var km: Dictionary = mi.get_meta("krator")
+			var org := mi.global_transform.origin
+			var gr := func(x: float, z: float) -> float:
+				return _drawn_terrain_y_at(x + org.x, z + org.z, 0.0) - org.y
+			match str(km.get("kind", "")):
+				"flow":
+					var st := KWaterBake.bake_flow_mesh(mi, gr)
+					if not st.has("skipped"):
+						water_bake_stats["ribbons"] += 1
+						water_bake_stats["foamy"] += int(st["foamy"])
+						water_bake_stats["ms"] += float(st["ms"])
+				"still":
+					water_bake_stats["stills"] += 1
+					if KWaterBake.shore_still(mi, gr):
+						water_bake_stats["shores"] += 1
 
 
 func _drawn_terrain_y_at(wx: float, wz: float, quad_upper_k: float = 0.0) -> float:

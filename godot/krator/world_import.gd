@@ -274,6 +274,19 @@ static func build(path: String) -> Node3D:
 		if has_org and d.get("box") is Array and (d["box"] as Array).size() == 4:
 			w_opts = {"clip_box": d["box"], "local_origin": org}
 			w_parent = root
+		# the ground under the water, in the water's frame (krator/water_bake.gd: the rivers' shoals, the lakes' shores): the
+		# page's heights, about the origin when the water is built about it (a grid's own x0/z0 are less the origin already)
+		var g_node: Node3D = root.get_meta("ground") if root.has_meta("ground") else null
+		if g_node != null:
+			var loc := w_opts.has("local_origin")
+			var g_shift: bool = has_org and not g_node.has_meta("field")
+			var o0: float = org[0]
+			var o1: float = org[1]
+			var o2: float = org[2]
+			w_opts["ground"] = func(x: float, z: float) -> float:
+				var px := x + (o0 if loc else 0.0)
+				var pz := z + (o2 if loc else 0.0)
+				return KData.height_at(g_node, px - (o0 if g_shift else 0.0), pz - (o2 if g_shift else 0.0)) - (o1 if loc else 0.0)
 		var wn := KratorWater.build(d["water"], d.get("box"), atm, 2.0, w_opts)
 		w_parent.add_child(wn)
 		var wr: Dictionary = wn.get_meta("report")
