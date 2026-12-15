@@ -23,7 +23,11 @@
   IV('Inside the officers house', 'ranger_hq', 'officers', 0, [0.6, 1.9, 4.6], [-4.0, 0.7, -0.2]);
   IV('Inside the Lasso taproom', 'lasso', 'lodging', 0, [1.2, 1.9, 5.2], [-6.0, 0.8, -0.5]);
   IV('Inside the Geomancers chapter room', 'lasso', 'survey-house', 0, [-0.9, 1.9, 4.2], [-5.8, 0.8, -4.2]);
+  IV('Inside a watch tower guard room', 'ranger_hq', 'corner-tower', 3, [-2.6, 1.8, -2.6], [2.4, 0.8, 2.6]);
+  IV('Lasso, the hired hands huts', 'lasso', 'hands', 1, [6, 5, 16], [0, 1.5, 0]);
   /* the cut-away (open the page with ?roofs=0): the rooms seen from above */
+  IV('Rooms of the fort gate from above', 'ranger_hq', 'gate', 0, [0, 18, -14], [0, 0, 0]);
+  IV('Rooms of the hired hands huts from above', 'lasso', 'hands', 1, [4, 16, 13], [0, 0, -1]);
   IV('Rooms of the Rangers hall from above', 'ranger_hq', 'hall', 0, [0, 19, 15], [0, 0, -1.5]);
   IV('Rooms of the barracks from above', 'ranger_hq', 'barracks', 0, [0, 15, 12], [0, 0, -0.5]);
   IV('Rooms of the north range from above', 'ranger_hq', 'commander', 0, [4, 18, 15], [-2, 0, -1]);

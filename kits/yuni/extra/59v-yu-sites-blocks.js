@@ -51,7 +51,7 @@
         if(!OPEN) F.box(cx, c.h-0.3, cz, w-2*t+0.02, 0.3, d-2*t+0.02, 0, roof, 'adobe');           /* the roof slab, seen from below */
       }
       else F.box(cx, 0, cz, w, c.h, d, 0, wall, fam);
-      if(OPEN && hollow) return;
+      if(OPEN && hollow || o.top === false) return;                                              /* o.top false: a solid mass stands on it */
       F.box(cx, c.h, cz, w+0.08, 0.12, d+0.08, 0, roof, 'adobe');                                 /* the mud cap */
       ['S','N','E','W'].forEach(function(e){ openStretches(C, c, e).forEach(function(f){ var L0 = f[1]-f[0]; if(L0 < 0.3) return; var m = (f[0]+f[1])/2;
         if(e === 'S') F.box(m, c.h+0.12, c.z1-0.15, L0, 0.6, 0.3, 0, wall, fam);
@@ -83,7 +83,7 @@
   function blockAsset(key, a, look, dress){
     var b = YSROOMS.BLOCKS[key];
     ASSET({ key:key, name:b.name, family:a.family || 'house', types:a.types || (b.residence ? ['dwelling-single'] : ['civic']), districts:[],
-      wealth:a.wealth || [0.2, 0.6], w:b.w, d:b.d, h:a.h, variants:1,
+      wealth:a.wealth || [0.2, 0.6], w:b.w, d:b.d, h:a.h, variants:a.variants || 1, variantNames:a.variantNames,
       build:function(F){ var ix = ixOn(); if(ix) F.hollow = true;
         var o = look(F), r = ysBlock(F, key, o); if(dress && !(OPEN && ix)) dress(F, o, r); if(ix) YSF.house(F, key); } });
   }
@@ -108,6 +108,48 @@
         F.fr5(x, 0, z, 1.1, hh, 1.1, 0, c, 'plaster'); F.cone(x, hh-0.05, z, 0.34, 1.3, 0, c, 'plaster'); F.ball(x, hh+1.35, z, 0.26, GILDC[1], 'metal'); }); });
       torons(F, -12.2, -6.8, 3.9, 6.95, 1, 1.35); torons(F, 6.8, 12.2, 3.9, 6.95, 1, 1.35);
       F.lantern(-2.6, 3.9, 9.4, 1.0, 16, 0); F.lantern(2.6, 3.9, 9.4, 1.0, 16, 0); });
+
+  /* ---- a watch tower: the guard room on the ground (its door at the back, into the fort), the solid battered tower over it,
+     its slit windows, the merlons, a ladder up the back; variant 1 carries a gate gun, variant 0 a thatched shade */
+  blockAsset('site_watch_tower', { family:'prop', wealth:[0,1], h:17, variants:2, variantNames:['plain', 'with a gate gun'] },
+    function(F){ return { wall:ga(F,2), top:false }; },
+    function(F, o){ var c = o.wall, H = 14.2, y0 = 4.2;
+      F.fr8(0, y0, 0, 8.6, H-y0, 8.6, 0, c, 'adobe');
+      F.box(0, H, 0, 7.6, 0.25, 7.6, 0, shade(c, -0.1), 'adobe');
+      if(!OPEN) ysMerlons(F, 7.6, 7.6, H+0.2, 0.55, c);
+      [[0,1],[1,0],[0,-1],[-1,0]].forEach(function(n){ [7.2, 10.6].forEach(function(y){ var of = 4.3*(1-0.16*(y-y0+0.65)/(H-y0))+0.03; F.window(n[0]*of, y, n[1]*of, n[0], n[1], 0.45, 1.3); }); });
+      for(var t = 0; t < 4; t++) F.toron(-2.4+t*1.6, 11.2, 3.95, 0, 1, 0.7);
+      [1.6, 2.2].forEach(function(x){ F.box(x, 0, -4.42, 0.1, H+0.9, 0.1, 0, TIMBERC[0], 'timber'); });       /* the ladder up the back */
+      for(var r = 1; r < 24; r++) F.box(1.9, r*0.6, -4.42, 0.6, 0.05, 0.06, 0, TIMBERC[1], 'timber');
+      F.lantern(-2.5, 2.6, -4.7, 0.8, 12, 0);
+      if(OPEN) return;
+      if(F.variant === 1) ysGateGun(F, 0, H+0.25, 0.6, 0);
+      else { F.box(-2.2, H+0.2, -2.2, 0.22, 2.2, 0.22, 0, TIMBERC[0], 'timber'); F.box(2.2, H+0.2, -2.2, 0.22, 2.2, 0.22, 0, TIMBERC[0], 'timber');
+        F.box(0, H+2.35, -1.4, 5.2, 0.18, 3.2, 0, THATCHC[1], 'thatch'); } });
+
+  /* ---- the fort gate: a guard room and the wardens' armoury in the piers' feet, the solid piers over them with their gate
+     guns, the lintel block over the passage, the double gate in the arch */
+  blockAsset('site_fort_gate', { family:'prop', wealth:[0,1], h:12 },
+    function(F){ return { wall:ga(F,3), top:false }; },
+    function(F, o){ var c = o.wall;
+      [-5.4, 5.4].forEach(function(x){ F.fr8(x, 4.2, 0, 5.0, 6.0, 9.4, 0, c, 'adobe');
+        if(!OPEN){ ysMerlons(F, 4.2, 8.2, 10.15, 0.5, c); ysGateGun(F, x, 10.15, 1.4, 0); }
+        F.window(x, 6.6, 4.55, 0, 1, 0.45, 1.2); });
+      F.box(0, 5.0, 0, 5.8, 4.4, 9.0, 0, c, 'adobe');                                            /* the lintel block over the passage */
+      F.box(0, 0, -0.4, 5.8, 0.12, 8.6, 0, PAL.adobeDark[1], 'adobe');                           /* the passage floor */
+      F.archband('adobe', 0, 0, 4.55, 0, 4.4, 5.0, 0.5, 0.35, shade(c, -0.14));
+      F.door(0, 4.52, 0, 1, 3.6, 4.6, PLANKC[2], 0, { style:'double', to:'street' });
+      F.box(0, 9.4, 4.6, 3.6, 0.9, 0.12, 0, PAL.paintYellow[1], 'plaster');                     /* the Emirate's yellow band over the arch */
+      for(var t = 0; t < 6; t++) F.toron(-2.5+t, 8.6, 4.55, 0, 1, 0.7);
+      F.lantern(-2.6, 3.4, 5.0, 0.9, 14, 0); F.lantern(2.6, 3.4, 5.0, 0.9, 14, 0); });
+
+  /* ---- Lasso's hired hands: a dark mud home and its store, a brush ramada in front with the hearth stones and a water jar */
+  blockAsset('site_hands_hut', { family:'house', wealth:[0,0.3], h:4.0 },
+    function(F){ return { wall:shade(ADOBEC[(F.variant+4)%ADOBEC.length], -0.12), roof:PAL.adobeDark[1] }; },
+    function(F){ [[-3.6,1.8],[0.2,1.8],[-3.6,4.3],[0.2,4.3]].forEach(function(p){ F.box(p[0], 0, p[1], 0.14, 2.3, 0.14, 0, TIMBERC[2], 'timber'); });
+      F.box(-1.7, 2.3, 3.05, 4.4, 0.16, 2.9, 0, THATCHC[2], 'thatch');                             /* the brush ramada */
+      [0, 1, 2, 3, 4].forEach(function(i){ var a = i*1.257; F.box(2.0+Math.cos(a)*0.45, 0, 3.4+Math.sin(a)*0.45, 0.22, 0.18, 0.22, a, STONEC[1], 'adobe'); });
+      F.cone(3.2, 0, 2.2, 0.32, 0.7, 0, ADOBEC[1], 'adobe'); });
 
   /* ---- the barracks: two dormitories either side of the mess and its galley, a shaded gallery along the front */
   blockAsset('site_barracks', { family:'house', types:['dwelling-multi'], wealth:[0.2,0.5], h:5.4 },

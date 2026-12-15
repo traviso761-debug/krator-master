@@ -18,7 +18,7 @@
     site_bounty_board: [3.5, 1.2, 3.2], site_gate_gun: [2, 2, 3], site_salvage_yard: [18, 14, 5], site_shared_well: [10, 10, 5],
     site_trough: [6, 2, 1.1], site_drum_store: [10, 6, 4.2], site_ley_stone: [3, 3, 2.6], site_barracks: [30, 12, 5.4], site_smithy: [12, 12, 7.6], site_infirmary: [12, 12, 5],
     site_commander_house: [14, 14, 7.2], site_officers_house: [12, 12, 5], site_family_row: [11, 11, 4.4], site_caravanserai: [14, 12, 5.2],
-    site_counting_house: [11, 9, 6.4], site_survey_house: [13, 10, 9.6], site_geo_workshop: [13, 11, 5.4], site_grove: [12, 12, 11],
+    site_counting_house: [11, 9, 6.4], site_survey_house: [13, 10, 9.6], site_geo_workshop: [13, 11, 5.4], site_hands_hut: [8, 9, 4], site_grove: [12, 12, 11],
     civic_bell_tower: [8, 8, 22], rich_tower_house: [14, 14, 29], yu_mod_middle: [14, 14, 13], yu_mod_poor: [11, 11, 9],
     mid_courtyard_house: [12, 12, 11], trade_smithy: [12, 12, 8], prop_hangar: [5, 4, 3], prop_animal_pen: [8, 8, 2.4],
     prop_market_tent: [5, 5, 3], trade_tavern: [14, 12, 13], mid_djenne_house: [11, 9, 11], mid_round_tower_house: [13, 10, 12],
@@ -129,7 +129,7 @@
   function lasso() {
     var S = site('lasso', { name: 'Lasso', pin: { id: null, px: [1083, 1474], note: 'a Catch oasis, keepers Yuni' }, polity: 'Catch Oasis Stations', people: 100,
       ground: { elev: 1509, slope_m_per_km: 75, note: 'drawn on flat ground; on the map two shelves on a fan toe must be searched' },
-      keepers: ['guild', 'geomancers'], notes: ['the hired hands are drawn with Yuni poor huts: kits/dasri is not on this engine'] });
+      keepers: ['guild', 'geomancers'], notes: ['the hired hands\' huts are drawn in the Dasri manner on the Yuni engine (59v site_hands_hut): kits/dasri is not on this engine'] });
     enclosure(S, { group: 'guild', cx: -52, cz: 0, hw: 21, hd: 18, wall: 'site_wall_low', features: [
       { side: 'e', at: 0, key: 'site_compound_gate', role: 'gate' }] });
     put(S, 'lodging', 'site_caravanserai', -62, -8, FACE.e, { group: 'guild' });
@@ -157,9 +157,10 @@
     put(S, 'grove', 'site_grove', 18, 8, FACE.s, { v: 1 });
     put(S, 'grove', 'site_grove', -20, 6, FACE.s, { v: 0 });
     /* the hired hands, below the halt */
-    put(S, 'hands', 'poor_cone_cluster', -10, 46, FACE.n);
-    put(S, 'hands', 'poor_egg_hut', 10, 46, FACE.n);
-    put(S, 'hands', 'poor_egg_hut', 24, 42, FACE.n);
+    put(S, 'hands', 'site_hands_hut', -12, 45, FACE.n);
+    put(S, 'hands', 'site_hands_hut', 0, 47, FACE.n);
+    put(S, 'hands', 'site_hands_hut', 12, 45, FACE.n);
+    put(S, 'hands', 'site_hands_hut', 24, 42, FACE.n);
     S.well = { id: 'lasso.well', keepers: ['guild', 'geomancers'], piece: S.pieces.filter(function (p) { return p.role === 'well'; })[0].id };
     return S;
   }

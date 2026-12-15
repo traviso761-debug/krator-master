@@ -9,9 +9,13 @@
 // names a bucket's shape in userData.shape; the leaves are unlocked doors, as core/door's are).
 (function(){
 const furnUp=o=>{let p=o;while(p){const u=p.userData||{};if(/furnit/i.test(p.name||'')||u.furniture||u.kind==='furniture'||u['class']==='furniture')return true;p=p.parent;}return false;};
-window.ASBUILT_XA={name:'Ranger HQ and Lasso (the Yuni sites)',
+/* onlyLevels: the towers' and the gate piers' upper masses are solid banco over their guard rooms (59v), drawn as a skin, so a plane
+   over the ground room would read their inside as enclosed space (xanadu.base.js passes it to the units) */
+window.ASBUILT_XA={name:'Ranger HQ and Lasso (the Yuni sites)',onlyLevels:true,
  classify(o,f){if(f.furniture||f.probeSkip||f.biome||f.people||f.lodCopy||furnUp(o))return null;if(f.isGround)return 'ground';
   const sh=o.userData&&o.userData.shape;if(sh==='leaf'||sh==='rvl')return null;
+  /* the shades (the barracks' gallery, the ramadas, the awnings: thatch, brush, sheet iron and canvas) roof no room: open air */
+  const fam=o.userData&&o.userData.fam;if(fam==='thatch'||fam==='rust'||fam==='cloth')return null;
   const m=Array.isArray(o.material)?o.material[0]:o.material;if(m&&(m.type==='MeshBasicMaterial'||m.type==='SpriteMaterial'||m.type==='PointsMaterial'))return null;return 'arch';},
  snapKeep(o,f){return !(f.probeSkip||f.biome||f.people||f.lodCopy);}};
 })();

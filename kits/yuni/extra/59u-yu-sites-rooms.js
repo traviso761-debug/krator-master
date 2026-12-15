@@ -20,8 +20,8 @@
   /* cells: [id, x0, x1, z0, z1, h (wall height), room kind]; doors: [cell, edge S|N|E|W, offset from the edge's middle, w, h];
      links: [a, b] (the doorway at the middle of the stretch they share) */
   var BLOCKS = {
-    site_rangers_hall: { name: "The Rangers' hall", culture: 'yuni-common', wealth: 0.5, w: 28, d: 18, cells: [
-        ['hall', -6, 6, -2.6, 6.9, 8.2, 'hall'], ['maps', -6, 6, -8.1, -2.6, 8.2, 'war_room'],
+    site_rangers_hall: { name: "The Rangers' hall", culture: 'yuni-common', wealth: 0.6, w: 28, d: 18, cells: [
+        ['hall', -6, 6, -2.6, 6.9, 8.2, 'tavern'], ['maps', -6, 6, -8.1, -2.6, 8.2, 'war_room'],
         ['duty', -13, -6, -0.6, 6.9, 5.4, 'guard'], ['records', -13, -6, -8.1, -0.6, 5.4, 'study'],
         ['arms', 6, 13, -0.6, 6.9, 5.4, 'armoury'], ['stores', 6, 13, -8.1, -0.6, 5.4, 'store']],
       doors: [['hall', 'S', 0, 2.4, 4.2], ['duty', 'S', 0, 1.1, 2.2]],
@@ -31,6 +31,21 @@
         ['galley', 2, 5.6, -4.5, 4.5, 4.4, 'kitchen'], ['dorm_b', 5.6, 14.5, -4.5, 4.5, 4.4, 'barracks']],
       doors: [['dorm_a', 'S', 0, 1.1, 2.2], ['mess', 'S', 0, 1.3, 2.3], ['dorm_b', 'S', 0, 1.1, 2.2]],
       links: [['dorm_a', 'mess'], ['mess', 'galley'], ['galley', 'dorm_b']] },
+    /* the watch tower's ground room (its upper mass solid, 59v): the door at the back, 2.5 m off the middle on the side that
+       turns into the fort at every corner the enclosure gives (59s FACE), so it clears the wall runs */
+    site_watch_tower: { name: 'Watch tower of the Rangers', culture: 'yuni-common', wealth: 0.3, w: 9, d: 9, cells: [
+        ['guard', -4.3, 4.3, -4.3, 4.3, 4.2, 'guard']],
+      doors: [['guard', 'N', -2.5, 1.1, 2.2]], links: [] },
+    /* the gate's two piers: a guard room west of the passage, the gate wardens' armoury east, each opening off the passage on
+       the fort's side of the gate leaves */
+    site_fort_gate: { name: 'Fort gate with its gate guns', culture: 'yuni-common', wealth: 0.3, w: 16, d: 10, cells: [
+        ['west', -7.9, -2.9, -4.7, 4.7, 4.2, 'guard'], ['east', 2.9, 7.9, -4.7, 4.7, 4.2, 'armoury']],
+      doors: [['west', 'E', -1.8, 1.0, 2.1], ['east', 'W', -1.8, 1.0, 2.1]], links: [] },
+    /* Lasso's hired hands (Free Dasri drovers): a one-room mud home and its store, a brush ramada in front; in the Dasri manner,
+       drawn on this engine (kits/dasri is on another) */
+    site_hands_hut: { name: "A hired hand's hut", culture: 'dasri', wealth: 0.15, residence: true, w: 8, d: 9, cells: [
+        ['home', -3.9, 0.6, -4.5, 1.5, 3.2, 'cottage'], ['store', 0.6, 3.9, -4.5, 1.5, 2.9, 'store']],
+      doors: [['home', 'S', 0, 1.0, 2.0]], links: [['home', 'store']] },
     site_storehouse: { name: "The quartermaster's store", culture: 'yuni-common', wealth: 0.3, w: 22, d: 10, cells: [
         ['bay_a', -10.5, -3.5, -4.6, 4.6, 5.0, 'store'], ['bay_b', -3.5, 3.5, -4.6, 4.6, 5.0, 'armoury'], ['bay_c', 3.5, 10.5, -4.6, 4.6, 5.0, 'store']],
       doors: [['bay_a', 'S', 0, 1.8, 2.6], ['bay_b', 'S', 0, 1.8, 2.6], ['bay_c', 'S', 0, 1.8, 2.6]],
@@ -67,7 +82,7 @@
         ['shop', -6.5, 0, -5.5, 5.5, 4.6, 'workshop'], ['store', 0, 6.5, -5.5, 5.5, 4.0, 'store']],
       doors: [['shop', 'S', 0, 2.2, 2.6]], links: [['shop', 'store']] }
   };
-  var KINDS = ['hall', 'war_room', 'guard', 'study', 'armoury', 'store', 'barracks', 'kitchen', 'smithy', 'clinic', 'bedroom', 'living',
+  var KINDS = ['audience', 'hall', 'war_room', 'guard', 'study', 'armoury', 'store', 'barracks', 'kitchen', 'smithy', 'clinic', 'bedroom', 'living',
     'cottage', 'tavern', 'dormitory', 'counting_house', 'geo_chapter', 'geo_assay', 'workshop'];
   var N = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] };
   function r3(v) { return Math.round(v * 1000) / 1000; }

@@ -41,9 +41,9 @@ lacked (the fort's wall, towers and gate with its Stalker gate guns, cistern, bo
 the shared well, trough, drum store, eye-stone, oasis grove); `extra/71` draws
 the records and paints each site's ground; `extra/90` names the views; `extra/69` keeps the town's pieces out of the rows. Test:
 `node kits/yuni/tests/test-sites.js`. Drawn on flat ground; not yet on the open world's ground.
-**Their rooms (2026-12-15, Travis: "build interiors").** Every building people live or work in (the Rangers' hall with its Gaudi
-portal, barracks, quartermaster's store, smithy, infirmary, commander's and officers' houses, family rows; the Guild's caravanserai and
-counting house, the Geomancers' survey house and workshop) is a block of cells in `extra/59u` (`YSROOMS`, `[G data]`: one room a cell,
+**Their rooms (2026-12-15, Travis: "build interiors", then "work on known issues").** Every building people live or work in (the
+Rangers' hall with its Gaudi portal and its mess and muster hall, the six watch towers' and the gate's guard rooms, barracks, quartermaster's store, smithy, infirmary, commander's and officers' houses, family rows; the Guild's caravanserai and
+counting house, the Geomancers' survey house and workshop, the hired hands' mud huts in the Dasri manner) is a block of cells in `extra/59u` (`YSROOMS`, `[G data]`: one room a cell,
 its street doors and the doorways between rooms, windows where no other cell touches, the item for kits/interiors); `extra/59v`
 (`ysBlock`) draws the walls hollow round them and cuts every door (`KDOORCUT['yuni-sites']`), a window with plank shutters in it;
 `extra/66` (`YSF`, the frontier page's glue) plans and furnishes the rooms on the catalog and the interiors core (bundled as 65z; the
