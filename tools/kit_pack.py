@@ -1374,7 +1374,9 @@ def _seal_yuni_family(spec):
         target_name = 'abyss'
         match_js = 'function _ykMatch(A) { return /^swamp_/.test(A.key); }'
     else:
-        bfiles = [abysskit.path(f) for f in abysskit.FILES]
+        # the abyss builders draw with the LOCUS.* helpers (piles, decks, stairs, guyed poles) and the Locus plants (the salt rice and
+        # reed the farm sets out): kits/locus 64, as the kit's sheet reads them
+        bfiles = [locuskit.path(f) for f in ('64-locus-core.js', '64-locus-plants.js')] + [abysskit.path(f) for f in abysskit.FILES]
         target_name = 'abyss'
         match_js = 'function _ykMatch(A) { return Array.isArray(A.kit) ? A.kit.indexOf("abyss") >= 0 : A.kit === "abyss"; }'
     bfiles.append(os.path.join(locus_src, '72-lights.js'))

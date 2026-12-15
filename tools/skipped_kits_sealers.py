@@ -2910,7 +2910,7 @@ NEW_KITS = [
         'pack': 'locus',
         'trades_dir': 'settlements/locus',
         'key_filter': r'^ifr_',
-        'extra_src': ['kits/locus/src/64-locus-core.js', 'kits/eastern-abyssal/extra/65t-ifr-camp.js'],   # 64: the LOCUS.* helpers 65t builds with
+        'extra_src': ['kits/eastern-abyssal/extra/65t-ifr-camp.js'],   # the abyss mode reads kits/locus 64 (the LOCUS.* helpers) itself
         'defaultDoorH': 2.3,
         'access': 'ground',
     },
