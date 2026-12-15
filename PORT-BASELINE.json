@@ -2140,6 +2140,10 @@
    "bytes": 1489497,
    "sha256": "b0b02c2bb5d2d7850dfc15022f98c2a8d0fb8720aa20e7adabfcb8a106e62304"
   },
+  "kits/yuni/dist/yuni-sites.html": {
+   "bytes": 797571,
+   "sha256": "b791fa71f7d7688f66bf84273bd862c0dd68ced2ed56ad8e63a5852a0619e11b"
+  },
   "kits/yuni/dist/yuni.html": {
    "bytes": 754016,
    "sha256": "5c88332f14b72c81b94adeddb36964252023a791d4dbe423980d45c2310cd085"

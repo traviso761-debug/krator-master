@@ -14,11 +14,28 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import sheetverify, sheetbuild, yunikit
 
+# the sites page's own checks (extra/59s YSITES.check on the records the page drew; every record's piece built and registered with the
+# footprint its ASSET declares; the sites' rules, each with its negative run on a faulted copy of the record)
+SITES_JS = r"""()=>{const R=[],Y=window.YSITES,L=(window.YS_SITES||{}).list||[],A=window._api;
+ if(!Y||!L.length)return [{name:'sites-drawn',ok:false,detail:'no YSITES on the page'}];
+ L.forEach(S=>{const items=A.SHEET_ITEMS.filter(it=>it.site===S.id),miss=[],dims=[];
+  S.pieces.forEach(p=>{const it=items.find(i=>i.piece===p.id);if(!it||!it.bid||!A.FIX.byId[it.bid])miss.push(p.id);
+   const a=window.YS_SITES.dims[p.key];if(!a||Math.abs(a[0]-p.w)>1e-6||Math.abs(a[1]-p.d)>1e-6)dims.push(p.key);});
+  R.push({name:'site-drawn '+S.id,ok:!miss.length&&!dims.length&&items.length===S.pieces.length,detail:S.pieces.length+' pieces, '+items.length+' drawn and registered'+(miss.length?'; missing '+miss.slice(0,5).join(', '):'')+(dims.length?'; dims differ '+[...new Set(dims)].join(', '):'')});
+  const P=Y.check(S);R.push({name:'site-rules '+S.id,ok:!P.length,detail:P.length?P.slice(0,6).join(' | '):'every rule holds ('+S.pieces.length+' pieces)'});});
+ const H=Y.rangerHQ(),t=H.pieces.find(p=>p.key==='site_watch_tower'&&p.x>60);H.pieces.push(Object.assign({},t,{id:'neg.block',key:'rich_tower_house',kind:'building',role:'neg',x:t.x+20,z:t.z,w:14,d:14,h:29,y:0}));
+ const Q=Y.lasso();Q.pieces.filter(p=>p.group==='geomancers').forEach(p=>{p.x-=70;});
+ const nb=Y.check(H).some(s=>/looks east/.test(s)),nl=Y.check(Q).some(s=>/apart/.test(s));
+ R.push({name:'site-negatives',ok:nb&&nl,detail:'a 29 m tower east of the east wall tower '+(nb?'is caught':'is NOT caught')+'; the compounds pushed together '+(nl?'are caught':'are NOT caught')});
+ return R;}"""
+
 if __name__ == '__main__':
     if any(os.path.basename(x).startswith('yuni-chapters') for x in sys.argv[1:]):   # build.py --chapters: the halls' checks (chapters mode)
         sys.path.insert(0, os.path.join(HERE, '..', 'iziz-vernacular'))
         import hall_verify
         sys.exit(sheetverify.main(HERE, 'yuni-chapters.html', yunikit.FILES + yunikit.MOD + yunikit.FRONTIER, sheetbuild.YUNI_ENGINE, extra=hall_verify.hall_js('YUHALL', chapters=True)))
+    if any(os.path.basename(x).startswith('yuni-sites') for x in sys.argv[1:]):   # build.py --sites: Ranger HQ and Lasso from their records
+        sys.exit(sheetverify.main(HERE, 'yuni-sites.html', yunikit.FILES + yunikit.MOD + yunikit.FRONTIER, sheetbuild.YUNI_ENGINE, extra=SITES_JS))
     if any(os.path.basename(x).startswith('yuni-frontier') for x in sys.argv[1:]):   # build.py --frontier: the homesteads' sheet
         sys.exit(sheetverify.main(HERE, 'yuni-frontier.html', yunikit.FILES + yunikit.MOD + yunikit.FRONTIER, sheetbuild.YUNI_ENGINE))
     sys.exit(sheetverify.main(HERE, 'yuni.html', yunikit.FILES + yunikit.MOD + yunikit.FRONTIER, sheetbuild.YUNI_ENGINE))   # FRONTIER: in src/, on its own page

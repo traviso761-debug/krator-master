@@ -33,6 +33,15 @@ until they move into the Yuni and Locus palettes (TODO.md, ride along with the n
 these files (`yunikit.FRONTIER`). Tests: `node kits/yuni/tests/test-frontier.js`, `test-frontier-interiors.js`, `test-frontier-draw.js`;
 the hamlet row is `core/hamlet/ext/23-hamlet-yuni-frontier.js`.
 
+**The sites: Ranger HQ and Lasso (2026-12-15; `openworld/PLAN-YUNI-SITES.md` 4.1, 4.2).** `python3 tools/build.py kits/yuni --sites`
+writes `dist/yuni-sites.html`; `python3 kits/yuni/verify.py kits/yuni/dist/yuni-sites.html --assert` checks it (the sheet's checks, every
+record's piece drawn and registered, each site's rules, the rules' negatives). `extra/59s` (`YSITES`, `[G data]`) holds each site as
+records (pieces by stable id, walls, yards; seeds from core/rand) and the rules as plain functions; `extra/59t` draws the pieces the kit
+lacked (the fort's wall, towers and gate with its Stalker gate guns, the Rangers' hall with its Gaudi portal, barracks, store, cistern,
+bounty board, salvage yard, the compounds' wall and gate, the shared well, trough, drum store, eye-stone, oasis grove); `extra/71` draws
+the records and paints each site's ground; `extra/90` names the views; `extra/69` keeps the town's pieces out of the rows. Test:
+`node kits/yuni/tests/test-sites.js`. Drawn on flat ground with doors locked (no interiors yet); not yet on the open world's ground.
+
 **The Order's chapterhouses (2026-12-07; `core/hall/PLAN-CHAPTERHOUSES.md`, C3).** `python3 tools/build.py kits/yuni --chapters` writes
 `dist/yuni-chapters.html`; `python3 kits/yuni/verify.py kits/yuni/dist/yuni-chapters.html --assert` checks it (the sheet's checks and the
 halls' in their chapters mode, `kits/iziz-vernacular/hall_verify.py`). The chapter at Yuni (HM-08, the original) and the priory at

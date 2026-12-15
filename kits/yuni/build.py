@@ -127,6 +127,31 @@ if __name__ == '__main__' and '--frontier' in sys.argv:
                 fh.write(prev_mf)
     sys.exit(0)
 
+# THE SITES (openworld/PLAN-YUNI-SITES.md 4.1 and 4.2; Travis, 2026-12-15: "build Ranger HQ and Lasso"): python3 build.py --sites
+# writes dist/yuni-sites.html: the sites' records (extra/59s, YSITES, [G data]) drawn through Yuni's engine with the kit's pieces
+# and the sites' own (extra/59t), the sites' pieces in the rows (extra/69 marks the town's as the town's), each site laid out
+# whole below them (extra/71) with its views (extra/90). No other page loads these files.
+SITES_FILES = {f: os.path.join(HERE, 'extra', f) for f in ('59s-yu-sites-record.js', '59t-yu-sites-parts.js', '69-yu-sites-page.js',
+                                                         '71-yu-sites-draw.js', '90-yu-sites-views.js')}
+SITES_CONFIG = dict(CONFIG, YS_BUILD='yuni-sites', YS_LIM=120, YS_FAM_ORDER=['prop', 'civic'],
+                    YS_FAM_NAME={'prop': "The sites' pieces: walls, towers, gates, yards", 'civic': "The Rangers' hall", 'furn': "The Order's furniture (FURN)"})
+SITES_HEAD = dict(HEAD, **{'__TITLE__': 'Yuni — Ranger HQ and Lasso (site plans)', '__LOADING__': 'Laying out Ranger HQ and Lasso…'})
+
+if __name__ == '__main__' and '--sites' in sys.argv:
+    mf = os.path.join(HERE, 'build-manifest.json')
+    prev_mf = open(mf, 'rb').read() if os.path.isfile(mf) else None
+    kit = yunikit.paths(yunikit.FILES + yunikit.MOD)
+    kit.update(SITES_FILES)
+    sheetbuild.build(HERE, 'yuni-sites', SITES_CONFIG, SITES_HEAD, TOWN, ENGINE, kit, CORE_MODULES, core_files=WALK_FILES,
+                     pack_key='yuni', shell_extra=['30-ys-world.js'])
+    if os.path.isfile(mf):   # the kit's sheet keeps build-manifest.json; this page's is build-manifest-sites.json
+        with open(os.path.join(HERE, 'build-manifest-sites.json'), 'wb') as fh:
+            fh.write(open(mf, 'rb').read())
+        if prev_mf is not None:
+            with open(mf, 'wb') as fh:
+                fh.write(prev_mf)
+    sys.exit(0)
+
 if __name__ == '__main__':
     sheetbuild.build(HERE, 'yuni', CONFIG, HEAD, TOWN, ENGINE, yunikit.paths(yunikit.FILES + yunikit.MOD), CORE_MODULES, core_files=WALK_FILES,
                      pack_key='yuni', shell_extra=['30-ys-world.js'])
