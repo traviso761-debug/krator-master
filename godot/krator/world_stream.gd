@@ -263,16 +263,16 @@ func update(at: Vector2, load_r: float, keep_r: float) -> Dictionary:
 
 func _exit_tree() -> void:
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		preload("res://krator/kworkers.gd").join(_task)
 		_task = -1
 		if _built != null:
 			_built.free()
 			_built = null
 	if _grass_task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_grass_task)
+		preload("res://krator/kworkers.gd").join(_grass_task)
 		_grass_task = -1
 	if _flora_task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_flora_task)
+		preload("res://krator/kworkers.gd").join(_flora_task)
 		_flora_task = -1
 
 

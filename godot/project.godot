@@ -22,6 +22,7 @@ config/features=PackedStringArray("4.7", "Forward Plus")
 [autoload]
 
 Atmos="*res://krator/atmos.gd"
+KRunGuard="*res://krator/run_guard.gd"
 
 [display]
 

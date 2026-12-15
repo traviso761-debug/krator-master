@@ -94,7 +94,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	if _under_task_id >= 0:
-		WorkerThreadPool.wait_for_task_completion(_under_task_id)
+		preload("res://krator/kworkers.gd").join(_under_task_id)
 		_under_task_id = -1
 
 
