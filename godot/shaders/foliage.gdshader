@@ -305,7 +305,7 @@ void fragment() {
 		vec3 bn = use_an ? fol_safe_n(v_bn, vec3(0.0, 1.0, 0.0)) : N_world;
 		BACKLIGHT = fol_transmittance(lin_leaf, back_light) * fol_back_gate(dot(bn, sdir_w));
 		k_specular = SPECULAR;
-		k_sun_shade = klight_cloud(v_wp);
+		k_sun_shade = klight_sun(v_wp);
 	}
 }
 

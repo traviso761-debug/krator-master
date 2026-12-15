@@ -267,7 +267,7 @@ float vn(vec2 p) {
 }
 
 void fragment() {
-	k_sun_shade = klight_cloud(v_w);
+	k_sun_shade = klight_sun(v_w);
 	if (skylight_hole.z > 0.0 && length(v_w.xz - skylight_hole.xy) < skylight_hole.z) {
 		discard;
 	}

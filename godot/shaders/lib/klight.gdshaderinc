@@ -31,6 +31,42 @@ float klight_cloud(vec3 wp) {
 	return atmCloudShade(wp, normalize(atm_sun_dir));
 }
 
+// the ranges' shadow past the sun's shadow map (SHADER-PARITY.md, horizon shade): krator/khorizon_march.gd puts the region's
+// 128 m height layer up as k_hz_h, its first texel's centre in the local frame and 1 / cell in k_hz_box; from the point,
+// 22 samples toward the sun's azimuth (256 m to 46 km, each 1.28 times the last) find the steepest rise, and the sun is
+// cut as it sinks under it (soft by a slope's width that grows as the sun climbs). 1 with the sun high or set, off the
+// layer, or with k_hz_on 0 (every scene but the open world; --no-horizon)
+global uniform sampler2D k_hz_h : filter_linear, repeat_disable;
+global uniform vec4 k_hz_box;
+global uniform float k_hz_on;
+
+float klight_horizon(vec3 wp) {
+	if (k_hz_on < 0.5) return 1.0;
+	vec3 s = normalize(atm_sun_dir);
+	float hl = length(s.xz);
+	if (s.y <= 0.0 || hl < 1e-4) return 1.0;
+	float sun_tan = s.y / hl;
+	if (sun_tan > 1.2) return 1.0;
+	vec2 dir = s.xz / hl;
+	vec2 size = vec2(textureSize(k_hz_h, 0));
+	float best = -1.0;
+	float d = 256.0;
+	for (int i = 0; i < 22; i++) {
+		vec2 uv = ((wp.xz + dir * d - k_hz_box.xy) * k_hz_box.z + 0.5) / size;
+		if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) break;
+		float h = textureLod(k_hz_h, uv, 0.0).r;
+		best = max(best, (h - wp.y) / d);
+		d *= 1.28;
+	}
+	float soft = 0.027 * (1.0 + min(sun_tan * sun_tan, 4.0));
+	return smoothstep(best - soft, best + soft, sun_tan);
+}
+
+// the sun's shade at a point: the clouds' times the ranges'
+float klight_sun(vec3 wp) {
+	return klight_cloud(wp) * klight_horizon(wp);
+}
+
 // a directional light's attenuation times the shade (the sun's by day; at night the shade is 1, being worked out along
 // the sun below the horizon, so the moons and the giant's shine are left as they are); lamps untouched
 float klight_att(float att, bool is_dir, vec3 L, mat4 view_matrix, float shade) {

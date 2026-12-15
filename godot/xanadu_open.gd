@@ -303,6 +303,11 @@ func _setup_world() -> void:
 		push_error("xanadu_open: no ground (python openworld/xanadu-sphere/tools/%s.py)" % ("bake_drawn_ground" if drawn else "bake_xanadu_ground"))
 		return
 	region.call("build", terrain_root, water_root)
+	# the ranges' shadow past the sun's shadow map (krator/khorizon_march.gd, lib/klight klight_horizon; --no-horizon)
+	var hz: Node = preload("res://krator/khorizon_march.gd").new()
+	hz.name = "HorizonMarch"
+	add_child(hz)
+	hz.call("setup", region)
 	ground_look(region.get("mat_ground"), region.get("meta"))
 	if _cli_ground_debug > 0:
 		(region.get("mat_ground") as ShaderMaterial).set_shader_parameter("debug_mode", _cli_ground_debug)

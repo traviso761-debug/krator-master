@@ -282,7 +282,7 @@ void fragment() {
 	AO = clamp(bar.x, 0.1, 1.0);
 	AO_LIGHT_AFFECT = is_impostor ? 0.0 : 0.54;
 	k_specular = SPECULAR;
-	k_sun_shade = klight_cloud(v_wp);
+	k_sun_shade = klight_sun(v_wp);
 	if (leaf_t > 0.001) {
 		vec3 nf_cup = FRONT_FACING ? N : -N;
 		float cup_gate = clamp(-dot(nf_cup, sdir_safe) * 0.65 + 0.35 * (1.0 - abs(dot(nf_cup, sdir_safe))), 0.0, 1.0);
