@@ -2,7 +2,10 @@
 // every frame by the Atmos autoload (krator/atmos.gd). Use atm_time, never TIME, so pause and time-lapse work.
 #ifndef K_ATMOS_INC
 #define K_ATMOS_INC
+#ifndef K_ATM_TIME   // atmos_cloudshade.gdshaderinc declares it too: one declaration, whichever comes first
+#define K_ATM_TIME
 global uniform float atm_time;
+#endif
 global uniform float atm_hour;
 global uniform float atm_night;
 global uniform float atm_light;
