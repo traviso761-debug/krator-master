@@ -1840,8 +1840,263 @@
      "venue": "signal_relay"
     }
    }
+  },
+  "trades-nomad-tents": {
+   "id": "trades-nomad-tents",
+   "name": "Trades: nomad tents (Scyvoi gers and quarry, Ash Nomads ridge tents)",
+   "culture": "mixed",
+   "lineage": "native",
+   "pack": "trades-nomad-tents",
+   "native": true,
+   "defaultDoorH": 2.25,
+   "access": "ground",
+   "pieceCount": 14,
+   "tradeCount": 0,
+   "order": [
+    "sy_butcher_tent",
+    "sy_brew_tent",
+    "sy_guest_tent",
+    "sy_healer_tent",
+    "sy_dairy_tent",
+    "sy_mess_tent",
+    "sy_quarry",
+    "an_butcher_tent",
+    "an_weaver_tent",
+    "an_brew_tent",
+    "an_guest_tent",
+    "an_healer_tent",
+    "an_dairy_tent",
+    "an_warband_tent"
+   ],
+   "trades": {},
+   "pieces": {
+    "sy_butcher_tent": {
+     "name": "Butcher's ger",
+     "w": 9.709,
+     "d": 8.296,
+     "h": 4.533,
+     "variants": 1,
+     "family": "butcher_tent",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "butcher_tent"
+     ],
+     "doorH": 2.33,
+     "culture": "scyvoi",
+     "venue": "workshop"
+    },
+    "sy_brew_tent": {
+     "name": "Brewer's ger (airag and arkhi)",
+     "w": 7.62,
+     "d": 7.67,
+     "h": 4.533,
+     "variants": 1,
+     "family": "brew_tent",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "brew_tent"
+     ],
+     "doorH": 2.33,
+     "culture": "scyvoi",
+     "venue": "workshop"
+    },
+    "sy_guest_tent": {
+     "name": "Guest ger and salamander tether line",
+     "w": 10.21,
+     "d": 7.67,
+     "h": 4.533,
+     "variants": 1,
+     "family": "guest_tent",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "guest_tent"
+     ],
+     "doorH": 2.33,
+     "culture": "scyvoi",
+     "venue": "workshop"
+    },
+    "sy_healer_tent": {
+     "name": "Healer's ger (bonesetter and herbalist)",
+     "w": 7.62,
+     "d": 7.67,
+     "h": 4.533,
+     "variants": 1,
+     "family": "healer_tent",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "healer_tent"
+     ],
+     "doorH": 2.33,
+     "culture": "scyvoi",
+     "venue": "workshop"
+    },
+    "sy_dairy_tent": {
+     "name": "Milking pen and cheese ger",
+     "w": 12.06,
+     "d": 7.67,
+     "h": 4.533,
+     "variants": 1,
+     "family": "dairy_tent",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "dairy_tent"
+     ],
+     "doorH": 2.33,
+     "culture": "scyvoi",
+     "venue": "workshop"
+    },
+    "sy_mess_tent": {
+     "name": "Mess ger",
+     "w": 10.42,
+     "d": 10.47,
+     "h": 5.156,
+     "variants": 1,
+     "family": "mess_tent",
+     "wealth": 0.5,
+     "types": [
+      "tavern",
+      "mess_tent"
+     ],
+     "doorH": 2.33,
+     "culture": "scyvoi",
+     "venue": "tavern"
+    },
+    "sy_quarry": {
+     "name": "Quarry and mason's yard (the Baelu's stone)",
+     "w": 18.448,
+     "d": 15.138,
+     "h": 5.43,
+     "variants": 1,
+     "family": "quarry",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "quarry"
+     ],
+     "doorH": 2.33,
+     "culture": "scyvoi",
+     "venue": "workshop"
+    },
+    "an_butcher_tent": {
+     "name": "Butcher's tent",
+     "w": 10.11,
+     "d": 12.39,
+     "h": 6.15,
+     "variants": 1,
+     "family": "butcher_tent",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "butcher_tent"
+     ],
+     "doorH": 2.25,
+     "culture": "ash-nomads",
+     "venue": "workshop"
+    },
+    "an_weaver_tent": {
+     "name": "Weaver's tent (Nazca-pattern cloth)",
+     "w": 10.31,
+     "d": 12.99,
+     "h": 6.15,
+     "variants": 1,
+     "family": "weaver_tent",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "weaver_tent"
+     ],
+     "doorH": 2.25,
+     "culture": "ash-nomads",
+     "venue": "workshop"
+    },
+    "an_brew_tent": {
+     "name": "Brewer's tent",
+     "w": 10.11,
+     "d": 12.39,
+     "h": 6.15,
+     "variants": 1,
+     "family": "brew_tent",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "brew_tent"
+     ],
+     "doorH": 2.25,
+     "culture": "ash-nomads",
+     "venue": "workshop"
+    },
+    "an_guest_tent": {
+     "name": "Guest tent and beetle line",
+     "w": 13.06,
+     "d": 12.99,
+     "h": 6.15,
+     "variants": 1,
+     "family": "guest_tent",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "guest_tent"
+     ],
+     "doorH": 2.25,
+     "culture": "ash-nomads",
+     "venue": "workshop"
+    },
+    "an_healer_tent": {
+     "name": "Healer's tent (bonesetter and herbalist)",
+     "w": 10.11,
+     "d": 12.39,
+     "h": 6.15,
+     "variants": 1,
+     "family": "healer_tent",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "healer_tent"
+     ],
+     "doorH": 2.25,
+     "culture": "ash-nomads",
+     "venue": "workshop"
+    },
+    "an_dairy_tent": {
+     "name": "Milking pen and cheese tent",
+     "w": 13.825,
+     "d": 12.39,
+     "h": 6.15,
+     "variants": 1,
+     "family": "dairy_tent",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "dairy_tent"
+     ],
+     "doorH": 2.25,
+     "culture": "ash-nomads",
+     "venue": "workshop"
+    },
+    "an_warband_tent": {
+     "name": "War band's tent (arms and the war-beetle riders' quarters)",
+     "w": 11.11,
+     "d": 15.39,
+     "h": 6.35,
+     "variants": 1,
+     "family": "warband_tent",
+     "wealth": 0.5,
+     "types": [
+      "barracks",
+      "warband_tent"
+     ],
+     "doorH": 2.25,
+     "culture": "ash-nomads",
+     "venue": "barracks"
+    }
+   }
   }
  },
- "kitCount": 9,
- "totalPieces": 99
+ "kitCount": 10,
+ "totalPieces": 113
 }
