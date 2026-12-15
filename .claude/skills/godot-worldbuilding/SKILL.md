@@ -51,6 +51,8 @@ Read [references/pitfalls.md](./references/pitfalls.md) before writing or debugg
    ```
    - **Mandatory**: Quote `'--'` in PowerShell 5.1 (unquoted `--` is eaten by PowerShell stop-parsing!). On Linux VMs under `tools/harness.py lock --lane rtx`, pass `DISPLAY=:99 KRATOR_VRAM=none KRATOR_COOK=0` directly rather than `xvfb-run -a` (whose child `Xvfb` can inherit open `flock` fds if timed out), split large `llvmpipe` batches into `<= 6`-shot runs, and inspect every output `.png` with `view_file`/`read_file` to verify UV scale, roof alignment, upward sightlines, corner Z-fighting, lighting warmth, rigged NPCs/beasts, and script plaques.
 
+5. **In a cloud container (no Windows, no GPU)**: download `Godot_v4.7.2-stable_linux.x86_64.zip` from the `godotengine/godot-builds` GitHub releases to `/tmp`, run `godot --headless --path godot --import` once (several minutes), then the same `--headless -s res://tests/...` gates. Shots: `VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json xvfb-run -a /tmp/godot --rendering-driver vulkan --path godot ...` (Forward+ on lavapipe, 5-10 min a region station) or `--rendering-driver opengl3`. `git lfs pull --include` the library sets first or materials fall back; the region host's flag is `--shot_batch` (underscore). Say the shots are software-rendered; GPU checks stay on the owner's machine (`HANDOFF-PROJECT-LESSONS-2026-12-15.md` section 1).
+
 ## 3. Reference Checklist Before Calling Work Done
 
 - [ ] **Roofs**: `vnShedRoof`/`vnGableRoof` pass `(eave_len, slope_span)` *before* `ry` (never pre-swapped `(D, L)` with `±PI/2`), and slope high-back/low-front matches wall/post heights ([pitfalls.md §1](./references/pitfalls.md)).

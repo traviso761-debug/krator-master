@@ -722,3 +722,34 @@ Scaled Godot-native Skywatch (`godot/skywatch/`, `39/39` `skywatch_test.gd` PASS
 **353-station polygon audit (`tiguantin`) & Post-Rebuild Godot `.exe` / Great Biome Port master direction.**
 - Point-in-polygon auditing all `353` built stations across `80` `biomes/*` folders against `51-region-store.js` caught `biomes/nhighlands/stations/tiguantin` (`5.1 px = 1138, 858`) sitting **`710.2 km` SE outside `n highlands`** inside `e highlands` on *Lesser Throne* (`18 km` ESE of `ehighlands/stations/lesser`, both cutting skylights into `tube_lesser_06`), plus `2` minor border slips (`veiledmountains/southvale`, `nsemiarid/high`), `5` wrong-biome `PLAN.md` specs, and unshifted `[272, 330]` `SITE.sky` pixels in `nhighlands` — all queued for relocation during the all-builds rebuild alongside settlement interior grass and surface snow accumulation.
 - Owner ruling (`HANDOFF-REBUILD.md`, `TODO.md`, `GODOT-PLAN.md`): Stage 8 is the **final full `.html` refresh**, after which `.html` viewers retire in favor of a **single packaged Godot `.exe` viewing host**, followed immediately by the **Great Godot Biome Port** (denser canopies, thicker 3D foliage with zero stick plants, all plant growth stages, open-world chunk scaffolding, and an **automated check ensuring 100% of biome features appear on the open-world map** at `>= Oidong / High Rift` quality) + kit refreshes, and continental open-world + live-sim expansion (`Oidong/HR → Xanadu → Catch/Bowl → West Rift` + border-annealed testbeds like `Jimjam` → **One Grand Planetary Sim**).
+
+## 5ah. Five frontier tiers on `core/modhouse` in parallel threads, merged (2026-12-09..10)
+
+The owner's "Yuni homestead modular building set" project built five frontier kits at once, one thread and one branch
+each (Yuni `YFMOD`, Dilihan `DLFMOD` with the shared `kits/north-basin`, Iziz desert `IZDMOD`, Highlander `HLFR_MOD`, Voth
+colony `VCMOD`), then merged them on one branch. The full record is `HANDOFF-FRONTIER-KITS.md` at the repo root.
+- **Shared lists conflict, not code**: `ASBUILT_NIGHTLY`, `tools/asbuilt/budgets.json` (merge it as JSON), PROMPTS-NEEDED
+  section numbers (two kits took 98), `core/hamlet/ext` prefixes (two took 25).
+- **A cross-branch stale page**: Dilihan's frontier page reads Iziz `src/71`-`73`, which the desert branch changed; only
+  `check_stale` after the merge saw it.
+- **Look**: a row of cells draws one roof (shared ends, buried ends, lean-to sheds, ridge strips overlapping 0.2 m); no
+  black void openings (real leaves, shutters, panes, grates on the same `rng()` draws); a dark fallback colour multiplies a
+  bound library map to black; `fibre.wicker` is a magenta-keyed cut-out, not a wall.
+- **Reach**: a stair needs a wall both storeys share, so a stepped tower steps on two sides only; cells join by one doorway
+  mid shared wall; every planned door counted in `KDOORCUT`.
+
+## 5ai. Sixteen outlaw camps, the modular kits in Godot, ruins and relief: forty threads in a week (2026-12-11..15)
+
+The same project's second round: the Jimjam and Islanders modular kits, the modular draw list and player builder in Godot,
+captured packs for every modular kit, guild halls in Godot, sixteen bandit and pirate camp kits on one outlaw HQ core
+(`KCAMP.outlawHQ`), seven guarded and extraplanar Ancient ruins and their props, the Godot weather toggle, the Twins relief
+and the Yuni site plans, merged by an integration thread (PR 52). The full record is `HANDOFF-PROJECT-LESSONS-2026-12-15.md`.
+- **The cloud container does more than it seems**: Godot 4.7.2 from the `godot-builds` releases, `--import` once, lavapipe
+  Vulkan under xvfb for shots; Python Playwright via `pip install` pointed at `/opt/pw-browsers/chromium-1243`.
+- **One shared core, five amendments**: whichever kit built `core/camp/52` first wrote it; four later branches added opt-in
+  options; the merge took the union. Wrap the host kit from the new page (LRMOD on HLFR_MOD, GEMOD on YFMOD) to keep reach
+  at one page.
+- **Plans keyed two ways**: a hollow page that plans under one id prefix and furnishes under another gets different stairs
+  (the planner seeds from the id); a plan cached at the origin and furnished in place flips its cuts with float noise.
+- **The owner rejected blockout props** ("low effort") and took textured Godot models; the Twins read flat because ground
+  normals came from a 2 km raster, and the fix was one height source every reader shares.
