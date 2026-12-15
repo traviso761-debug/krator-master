@@ -34340,18 +34340,6 @@
      0.003
     ],
     [
-     "boss_dry_tongue_bf05",
-     0.0
-    ],
-    [
-     "boss_cracked_davo_bf06",
-     0.0
-    ],
-    [
-     "boss_unit_zero_nine_bf07",
-     0.0
-    ],
-    [
      "boss_shadow_abbot_bf11",
      0.0
     ],
@@ -34386,6 +34374,34 @@
     [
      "boss_torva_lut_hand_pf07",
      0.0
+    ],
+    [
+     "boss_recurrent_interdictor_bf13",
+     0.0
+    ],
+    [
+     "boss_ostler_bf14",
+     0.0
+    ],
+    [
+     "boss_ostler_night_bf14",
+     0.0
+    ],
+    [
+     "boss_ashkara_bf17",
+     0.0
+    ],
+    [
+     "boss_dry_tongue_bf05",
+     0.0
+    ],
+    [
+     "boss_cracked_davo_bf06",
+     0.0
+    ],
+    [
+     "boss_unit_zero_nine_bf07",
+     0.0
     ]
    ],
    "tier_labels": {
@@ -34411,9 +34427,9 @@
     "bf07_godsgate_scrap_sniper": "BF-07 Godsgate Rime-Felt & Ancient-Scrap Sniper",
     "bf05_salt_thirster_lieutenant": "BF-05 Salt-Thirster Lieutenant (Dry-Tongue's Crimson)",
     "bf07_tin_skull_lieutenant": "BF-07 Tin-Skull Lieutenant (Dead-Cell Badges)",
-    "boss_dry_tongue_bf05": "\"Dry-Tongue\" \u00b7 Chieftain of the BF-05 Salt-Thirsters",
+    "boss_dry_tongue_bf05": "Dry-Tongue \u00b7 Chieftain of the BF-05 Salt-Thirsters",
     "boss_cracked_davo_bf06": "Cracked Davo \u00b7 Boss of the BF-06 Glass-Eaters",
-    "boss_unit_zero_nine_bf07": "\"Unit Zero-Nine\" \u00b7 High Mimic-Lord of the BF-07 Tin-Skulls",
+    "boss_unit_zero_nine_bf07": "Unit Zero-Nine \u00b7 High Mimic-Lord of the BF-07 Tin-Skulls",
     "bf04_reiver": "BF-04 Red-Chalk Reiver (Smoked Wool, Raddle Bands, the Turned Disc)",
     "pf07_oarsman": "PF-07 Lake Reaver Oarsman (Lye-Grey, Lye-White Hands, the Disc Face-Up)",
     "bf04_tollman": "BF-04 Red-Chalk Toll-Man (the Steelyard and the Toll Purse)",
@@ -34468,7 +34484,11 @@
     "boss_black_annis_bf08": "Black Annis Twa-Horn \u00b7 Bigun t'Wildcat of the BF-08 Fellbands",
     "boss_aurel_stele_bf16": "Aurel Stele, Lord Verdigris \u00b7 the Struck Heir of the BF-16 Fourth Dynasty",
     "boss_kapitan_manua_pf02": "Kapitan Manu\u02bba \u00b7 Pilot of PF-02 Tei Lete",
-    "boss_torva_lut_hand_pf07": "Torva Lut-Hand, the Oar-King \u00b7 PF-07 Lake Reavers"
+    "boss_torva_lut_hand_pf07": "Torva Lut-Hand, the Oar-King \u00b7 PF-07 Lake Reavers",
+    "boss_recurrent_interdictor_bf13": "the Recurrent Interdictor \u00b7 Interpreter of the BF-13 Goldclaws",
+    "boss_ostler_bf14": "the Ostler \u00b7 Stablemaster of Mungo's Caravanserai (BF-14 Ifrilen)",
+    "boss_ostler_night_bf14": "the Ostler Unmasked \u00b7 Night Rider of the BF-14 Ifrilen",
+    "boss_ashkara_bf17": "Ashkara, the One-Queen \u00b7 BF-17 the Halved"
    },
    "outfits": {
     "male": {
@@ -34762,19 +34782,18 @@
       "type": "important_npc",
       "char_type": "important_npc",
       "role": "important_npc",
-      "primary_sex": "male",
       "region": "bf05_salt_thirsters",
-      "label": "\"Dry-Tongue\" \u00b7 Chieftain of the BF-05 Salt-Thirsters",
-      "head": "bdt_m_boss_drytongue_helm",
-      "torso": "bdt_m_boss_drytongue_pelisse",
-      "gloves": "bdt_m_boss_drytongue_vambraces",
-      "legs": "bdt_m_boss_drytongue_shalwar",
-      "feet": "bdt_m_boss_drytongue_boots",
-      "back": "bdt_m_boss_drytongue_trophy_pack",
+      "label": "Dry-Tongue \u00b7 Chieftain of the BF-05 Salt-Thirsters",
       "hold": {
-       "R": "bdt_dust_cloak_culvert_cleaver",
-       "L": "qirba_waterskin"
+       "R": "bdt_sth_culvert_cleaver_hero",
+       "L": "bdt_sth_cracked_waterskin"
       },
+      "head": "bdt_m_hero_drytongue_helm",
+      "torso": "bdt_m_hero_drytongue_pelisse",
+      "gloves": "bdt_m_hero_drytongue_vambraces",
+      "legs": "bdt_m_hero_drytongue_shalwar",
+      "feet": "bdt_m_hero_drytongue_boots",
+      "back": "bdt_m_hero_drytongue_trophy_pack",
       "ancestry": {
        "african": 0.35,
        "asian": 0.3,
@@ -34789,31 +34808,30 @@
       "eye_colors": [
        "#6e5a2e"
       ],
+      "beard": "beard_s4_05_wavy_wedge",
       "morph": {
        "age": 0.54,
        "muscle": 0.68,
        "weight": 0.22,
-       "proportion": 0.54
-      },
-      "beard": "beard_s4_05_wavy_wedge"
+       "proportions": 0.54
+      }
      },
      "boss_unit_zero_nine_bf07": {
       "type": "important_npc",
       "char_type": "important_npc",
       "role": "important_npc",
-      "primary_sex": "male",
       "region": "bf07_tinskulls",
-      "label": "\"Unit Zero-Nine\" \u00b7 High Mimic-Lord of the BF-07 Tin-Skulls",
-      "head": "bdt_m_boss_unit09_mask",
-      "torso": "bdt_m_boss_unit09_cuirass",
-      "gloves": "bdt_m_boss_unit09_gauntlets",
-      "legs": "bdt_m_boss_unit09_greave_breeches",
-      "feet": "bdt_m_boss_unit09_sabatons",
-      "back": "bdt_m_boss_unit09_pylon_pack",
+      "label": "Unit Zero-Nine \u00b7 High Mimic-Lord of the BF-07 Tin-Skulls",
       "hold": {
-       "R": "msh_stalker_salvaged_hook_blade",
-       "L": "bdt_tin_skull_wax_pot"
+       "R": "bdt_ts_stalker_hook_blade_hero",
+       "L": "bdt_ts_dead_cell_badge"
       },
+      "head": "bdt_m_hero_unit09_mask",
+      "torso": "bdt_m_hero_unit09_cuirass",
+      "gloves": "bdt_m_hero_unit09_gauntlets",
+      "legs": "bdt_m_hero_unit09_greave_breeches",
+      "feet": "bdt_m_hero_unit09_sabatons",
+      "back": "bdt_m_hero_unit09_pylon_pack",
       "ancestry": {
        "caucasian": 0.4,
        "asian": 0.4,
@@ -34828,30 +34846,30 @@
       "eye_colors": [
        "#4e6a80"
       ],
+      "beard": null,
       "morph": {
        "age": 0.48,
        "muscle": 0.72,
        "weight": 0.26,
-       "proportion": 0.56
-      },
-      "beard": null
+       "proportions": 0.56
+      }
      },
      "boss_cracked_davo_bf06": {
       "type": "important_npc",
       "char_type": "important_npc",
       "role": "important_npc",
-      "primary_sex": "male",
       "region": "bf06_glasseaters",
       "label": "Cracked Davo \u00b7 Boss of the BF-06 Glass-Eaters",
-      "head": "bdt_m_boss_davo_gashood",
-      "torso": "bdt_m_boss_davo_coil_apron",
-      "gloves": "bdt_m_boss_davo_asbestos_gauntlets",
-      "legs": "bdt_m_boss_davo_scorched_breeches",
-      "feet": "bdt_m_boss_davo_foundry_boots",
-      "back": "bdt_m_boss_davo_alembic_rig",
       "hold": {
-       "R": "bdt_naphtha_fire_pot"
+       "R": "bdt_ge_naphtha_fire_pot_hero",
+       "L": "bdt_ge_cracked_lens"
       },
+      "head": "bdt_m_hero_davo_gashood",
+      "torso": "bdt_m_hero_davo_coil_apron",
+      "gloves": "bdt_m_hero_davo_asbestos_gauntlets",
+      "legs": "bdt_m_hero_davo_scorched_breeches",
+      "feet": "bdt_m_hero_davo_foundry_boots",
+      "back": "bdt_m_hero_davo_alembic_rig",
       "ancestry": {
        "asian": 0.45,
        "caucasian": 0.35,
@@ -34866,13 +34884,13 @@
       "eye_colors": [
        "#4a5a3a"
       ],
+      "beard": null,
       "morph": {
        "age": 0.42,
        "muscle": 0.56,
        "weight": 0.15,
-       "proportion": 0.52
-      },
-      "beard": null
+       "proportions": 0.52
+      }
      },
      "bf05_salt_thirster_lieutenant": {
       "region": "bf05_salt_thirsters",
@@ -35867,6 +35885,107 @@
        "muscle": 0.62,
        "weight": 0.3,
        "proportions": 0.55
+      }
+     },
+     "boss_recurrent_interdictor_bf13": {
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc",
+      "region": "bf13_goldclaws",
+      "label": "the Recurrent Interdictor \u00b7 Interpreter of the BF-13 Goldclaws",
+      "hold": {
+       "R": "bdt_lf_bronze_dagger_axe",
+       "L": "bdt_lf_oracle_bone"
+      },
+      "head": "bdt_m_hero_interdictor_casque",
+      "torso": "bdt_m_hero_interdictor_gorget",
+      "gloves": "bdt_m_hero_interdictor_cuffs",
+      "legs": "bdt_m_hero_interdictor_apron",
+      "feet": "bdt_m_hero_interdictor_sandals",
+      "back": "bdt_m_hero_interdictor_steelyard",
+      "body_from": "lizardmen",
+      "incarnation_seeds": [
+       1303,
+       2609,
+       3917
+      ],
+      "beard": null
+     },
+     "boss_ostler_bf14": {
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc",
+      "region": "bf14_ifrilen",
+      "label": "the Ostler \u00b7 Stablemaster of Mungo's Caravanserai (BF-14 Ifrilen)",
+      "hold": {
+       "R": "bdt_ifr_riding_goad"
+      },
+      "head": "bdt_m_hero_ostler_day_turban",
+      "torso": "bdt_m_hero_ostler_day_robe",
+      "gloves": "bdt_m_hero_ostler_day_work_gloves",
+      "legs": "bdt_m_hero_ostler_day_trousers",
+      "feet": "bdt_m_hero_ostler_day_yard_boots",
+      "back": "bdt_m_hero_ostler_day_halters",
+      "ancestry": {
+       "asian": 0.7,
+       "caucasian": 0.2,
+       "african": 0.1
+      },
+      "skin": [
+       "#aa7b54"
+      ],
+      "hair": "hair_m_gp_shaggy_shoulder_part",
+      "hair_colors": [
+       "#2a2119"
+      ],
+      "eye_colors": [
+       "#2a1e14"
+      ],
+      "beard": "Goatee",
+      "morph": {
+       "age": 0.58,
+       "muscle": 0.5,
+       "weight": 0.3,
+       "proportions": 0.5
+      }
+     },
+     "boss_ostler_night_bf14": {
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc",
+      "region": "bf14_ifrilen",
+      "label": "the Ostler Unmasked \u00b7 Night Rider of the BF-14 Ifrilen",
+      "hold": {
+       "R": "bdt_ifr_riding_goad",
+       "L": "bdt_ifr_red_lacquer_scale"
+      },
+      "head": "bdt_m_hero_ostler_night_turban",
+      "torso": "bdt_m_hero_ostler_night_frill_coat",
+      "gloves": "bdt_m_hero_ostler_night_lac_gloves",
+      "legs": "bdt_m_hero_ostler_night_breeches",
+      "feet": "bdt_m_hero_ostler_night_riding_boots",
+      "back": "bdt_m_hero_ostler_night_cloak",
+      "ancestry": {
+       "asian": 0.7,
+       "caucasian": 0.2,
+       "african": 0.1
+      },
+      "skin": [
+       "#aa7b54"
+      ],
+      "hair": "hair_m_gp_shaggy_shoulder_part",
+      "hair_colors": [
+       "#2a2119"
+      ],
+      "eye_colors": [
+       "#2a1e14"
+      ],
+      "beard": "Goatee",
+      "morph": {
+       "age": 0.58,
+       "muscle": 0.5,
+       "weight": 0.3,
+       "proportions": 0.5
       }
      }
     },
@@ -37120,6 +37239,68 @@
        "muscle": 0.7,
        "weight": 0.26,
        "proportions": 0.5
+      }
+     },
+     "boss_recurrent_interdictor_bf13": {
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc",
+      "region": "bf13_goldclaws",
+      "label": "the Recurrent Interdictor \u00b7 Interpreter of the BF-13 Goldclaws",
+      "hold": {
+       "R": "bdt_lf_bronze_dagger_axe",
+       "L": "bdt_lf_oracle_bone"
+      },
+      "head": "bdt_f_hero_interdictor_casque",
+      "torso": "bdt_f_hero_interdictor_gorget",
+      "gloves": "bdt_f_hero_interdictor_cuffs",
+      "legs": "bdt_f_hero_interdictor_apron",
+      "feet": "bdt_f_hero_interdictor_sandals",
+      "back": "bdt_f_hero_interdictor_steelyard",
+      "body_from": "lizardmen",
+      "incarnation_seeds": [
+       1303,
+       2609,
+       3917
+      ],
+      "beard": null
+     },
+     "boss_ashkara_bf17": {
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc",
+      "region": "bf17_halved",
+      "label": "Ashkara, the One-Queen \u00b7 BF-17 the Halved",
+      "hold": {
+       "R": "bdt_khv_halved_crescent_spear",
+       "L": "bdt_khv_halved_finial_charm"
+      },
+      "head": "bdt_f_hero_ashkara_circlet",
+      "torso": "bdt_f_hero_ashkara_halved_regalia",
+      "gloves": "bdt_f_hero_ashkara_gloves",
+      "legs": "bdt_f_hero_ashkara_trousers",
+      "feet": "bdt_f_hero_ashkara_boots",
+      "back": "bdt_f_hero_ashkara_twin_spear",
+      "ancestry": {
+       "asian": 0.62,
+       "caucasian": 0.32,
+       "african": 0.06
+      },
+      "skin": [
+       "#cda07b"
+      ],
+      "hair": "hair_f1_02_single_back_braid",
+      "hair_colors": [
+       "#151110"
+      ],
+      "eye_colors": [
+       "#3a2a1e"
+      ],
+      "morph": {
+       "age": 0.42,
+       "muscle": 0.74,
+       "weight": 0.24,
+       "proportions": 0.55
       }
      }
     }

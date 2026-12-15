@@ -70,6 +70,22 @@ func _apply(c: Dictionary) -> void:
 	ok(String(rec.get("tier", "")) == String(c["tid"]), "%s draws its own tier" % c["tid"])
 	for sl in ["head", "torso", "gloves", "legs", "feet", "back"]:
 		ok((rec.get("armour", {}) as Dictionary).get(sl) == o.get(sl), "%s.%s %s is worn (got %s)" % [c["tid"], sl, o.get(sl), (rec.get("armour", {}) as Dictionary).get(sl)])
+	# a leader bodied from a people (the Recurrent Interdictor): that people's mods; each incarnation seed draws the
+	# same tier in the same pieces, a different body
+	if o.get("body_from") is String:
+		var hp := KChar.home_people(o["body_from"], null)
+		for md_v: Variant in hp.get("mods", []):
+			ok((rec.get("mods", []) as Array).has(md_v), "%s wears %s's %s" % [c["tid"], o["body_from"], md_v])
+	if o.get("incarnation_seeds") is Array and float(c["h"]) == 0.0:
+		ok((o["incarnation_seeds"] as Array).size() == 3, "%s has three incarnations" % c["tid"])
+		var morphs := {}
+		for sd_v: Variant in o["incarnation_seeds"]:
+			var r2 := KratorSimCrowd.build_cultural_record(int(sd_v), fg.get("kit"), "bandits", c["tid"])
+			ok(String(r2.get("tier", "")) == String(c["tid"]), "%s seed %s draws its tier" % [c["tid"], sd_v])
+			for sl2 in ["head", "torso", "gloves", "legs", "feet", "back"]:
+				ok((r2.get("armour", {}) as Dictionary).get(sl2) == o.get(sl2), "%s seed %s wears %s" % [c["tid"], sd_v, o.get(sl2)])
+			morphs[JSON.stringify(r2.get("morph", {}))] = true
+		ok(morphs.size() == 3, "%s: three incarnations, three bodies (%d)" % [c["tid"], morphs.size()])
 	# the leader's own face, as the spawn applies it
 	if o.get("skin") is Array and not (o["skin"] as Array).is_empty():
 		rec["skin"] = o["skin"][0]
