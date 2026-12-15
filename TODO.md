@@ -632,13 +632,9 @@ the all-builds rebuild: where one says "the next all-builds rebuild", read this 
   *Godot reads it:* the `warden-cliff` pack's tags and `godot/data/kits/kits-manifest.json`.
 - **`biomes/loom-chasms` monocline: 3 of 229 cards float** (1.31 % against the test's 1 %; `node
   biomes/loom-chasms/tests/test-loom-chasms.js`, "5ac guards pass"), red in Stage 8's test_all. Seat them, rebuild, verify.
-  **Asked the owner 2026-12-14:** keep the biome and core/region node tests that test_all runs red or slow (this one and the timed tests below) and fix them, or retire them with the pages? (a biome kit's node test, red in test_all.)
-- **Timed node tests red under load** (Stage 8's test_all ran beside two GPU ratchets): `core/region/tests/test-east-rift.js`
-  (715 s against 4 min), `test-xan-economy.js` (628 s against 4 min) and `test-catch.js` (past the 4000 s step limit). Rerun on
-  a quiet machine before calling them slow.
-  **Asked the owner 2026-12-14:** keep these node tests in test_all and rerun them on a quiet machine, or retire them with the pages? (core/region's node tests (east-rift, xan-economy, catch), whose data the catch-bowl and east-rift Godot exports read.)
+  **Done 2026-12-15** (the owner: fix it, Godot's biome testbed loads this page): the land's noRoot checked only 4 neighbours of a riser or gully rim; the diagonals too now. 32/32 pass, page rebuilt, testbed station re-exported.
 - **Execute the All-51-Settlements (`60`-Target) Rebuild & Continental-Scope Quality Pass** (`2026-11-22`, `settlements/ALL-BUILDS-REBUILD-PLAN.md`): port remaining bespoke layouts onto `WORLD.H` + `KCITY`, re-anchor stale cuts (`Erewhon` `841,1517`, `Pinnacle Rock` `1007,686`, `Longsong` `1228.88,1621.23`), apply frame turns (`Verge` `-10°`, `Ys` `-55°`, `Dalab` `+45°`, `Hook` `-9.2°`, `Dhelv` `+90°`, `Noah's Regret` `+90°`, `Ledge` `180°`), and place the locked systemic buildings (`10` Mercenary Bourses, `19` Order Chapterhouses + hidden Whisper-Cell radios + *Tzintzun*'s lab at `Voth`, Geomancer Dual HQs & `Verge` `856 m` oil cableway, Colonization Crier/`styleBooks` halls, Prohibition/Thieves' smuggling cellars, and `Rulings #1–101` workshop I/O chains).
-  **Asked the owner 2026-12-14:** the page rebuild is dropped; do the locked systemic buildings it would have placed (the Bourses, the Chapterhouses, the Geomancer HQs, the smuggling cellars, the Rulings' workshop chains) move to the open-world settlement ports, or go with it? (the planned HTML rebuild of all settlements.)
+  **The owner, 2026-12-14:** the page rebuild is dropped, the systemic buildings move to the Godot settlements. The first pass (2026-12-15) laid Queue 3's venues, two Bourses and three Chapterhouses as kit lots, each a sim place where the town has a sim: Ys 9346ee776 (customs, bonded, BT-10b cellar, Heliaia court, 4 of the 6 legations, HM-17), Kautoa/Valapo 6e53b58de (legation, kava court, HM-12, PF-01; Valapo bonded), Bè-tõ-pò d9cd1b1fd (BT-07, bonded), Qiblai 280df75c2 (court, HM-03, Two Horns bourse, caravanserai as transshipment), Strongbow f4dc6f256 (Two Horns bourse, Lip customs as a place), Gihon 46b2f559f (bonded vaults, Mint Tribunal), Lāitwāl 16d17020a (Potch customs), Erewhon 46b2f559f (bonded, Divan, envoys' legation), Phēr 1fad4c8a6 (bonded, smuggler boathouse; lots only), Mantis 83e6a8aa5 (transshipment; lot only), Girder 6a1ad727e (transshipment, treaty post), Pinnacle Rock 73d39573f and Mav's Refuge 9fe2da226 (transshipment; Free-Soil moot), Skywatch ba6e84ca4 (yak switch corral). Many are stand-in pieces (named in each commit). Still owed: the pieces with no kit yet (gaols, fondacos, lock-houses, penal sites, black-tally dens, crier halls, a Xanadu bourse, `voth_artificer_vault`), Ys's last 2 legations, The Landing's yard (no Godot host lays it), the Geomancer HQs and the Verge cableway, the workshop I/O chains, and the towns with no Godot host.
 
 ### Dropped with the HTML retirement (2026-12-14)
 
@@ -693,6 +689,7 @@ Held only for the page rebuild, page checks or page shaders, or done already; on
 - core/water: the ice record has no `levelAt` (2026-11-16): done in Stage 8 B5 (`core/water/ext/54`).
 - `KSHADOW.units` counts what the GPU links (2026-11-09): page shadows.
 - Backport the succulent columns' quality pass: done 2026-11-09.
+- Timed node tests red under load (Stage 8's test_all): JS tests only; the owner, 2026-12-14: fix only what makes Godot run better or faster, so skipped.
 - Taken by the second integration pass (2026-11-10 and 11; HANDOFF-REBUILD.md): history, rebuilt then.
 
 ## With the final biome rebuild *(the owner, 2026-10-26)*
