@@ -7,7 +7,7 @@
 // but is a conversion of nimitz's Shadertoy "Auroras" (XtGGRt), whose own licence is CC BY-NC-SA 3.0, so none of its
 // code is used here (godot/krator/fx/LICENSES.md).
 //
-// Model: the ray is cut by NK_AUR_LAYERS thin layers between the curtain's foot and top (as if 100-300 km up); in
+// Model: the ray is cut by aurora_layers thin layers between the curtain's foot and top (as if 100-300 km up); in
 // each layer the curtain is a band round a wandering line on that layer's plane, its brightness along the line
 // streaked by the rays (a function of the along-line coordinate only, so the streaks stack into vertical rays).
 
@@ -23,7 +23,9 @@ uniform float aurora_fold = 1.0;
 // 0 = shown by day too (a test), 1 = night only.
 uniform float aurora_night_only : hint_range(0.0, 1.0) = 1.0;
 
-const int NK_AUR_LAYERS = 20;
+// how many layers each sky pixel adds up: 20 is the look in the shots (+0.3 to 0.9 ms on an RTX 5060 at 1600 x 900);
+// 8 costs about 40 % of that and reads as softer, coarser rays
+uniform int aurora_layers : hint_range(4, 32) = 20;
 
 float nk_aur_h(float x) {
 	return fract(sin(x * 127.1 + 311.7) * 43758.5453);
@@ -57,8 +59,8 @@ vec3 kfx_aurora(vec3 c, vec3 eyedir) {
 	float sb = sin(aurora_bearing);
 	vec3 acc = vec3(0.0);
 	float jit = fract(sin(dot(d.xz, vec2(12.9898, 78.233))) * 43758.5453);
-	for (int i = 0; i < NK_AUR_LAYERS; i++) {
-		float f = (float(i) + jit) / float(NK_AUR_LAYERS);
+	for (int i = 0; i < aurora_layers; i++) {
+		float f = (float(i) + jit) / float(aurora_layers);
 		float h = mix(1.0, 3.0, f);
 		vec2 p = d.xz * (h / (d.y + 0.08));
 		// into the curtain's frame: x along the curtain, y across it (+y toward the bearing)
@@ -79,7 +81,7 @@ vec3 kfx_aurora(vec3 c, vec3 eyedir) {
 		vec3 col = mix(aurora_low, aurora_high, smoothstep(0.25, 0.95, f));
 		acc += col * (band + band2) * rays * hfoot * hfade;
 	}
-	acc *= 1.0 / float(NK_AUR_LAYERS);
+	acc *= 1.0 / float(aurora_layers);
 	acc *= smoothstep(0.01, 0.16, d.y);
 	return c + acc * aurora_strength * night * 2.4;
 }

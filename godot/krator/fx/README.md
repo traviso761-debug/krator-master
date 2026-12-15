@@ -13,6 +13,7 @@ the page's aurora is derived from a non-commercial Shadertoy shader).
 | Raymarched fire | `spatial_fire.gdshader` | `KRayFire.make`, `.preset` | camp fires, braziers, torches, bonfires, a burning cart |
 | Lightning | `lightning.gdshader` | `KLightning.strike`, `.beam` | a storm's strike, an ability's bolt, a held beam |
 | Aurora | `aurora.gdshaderinc` | `KAurora.apply` | an option on the shared sky (`krator/sky.gd`), night only |
+| Weather cover | `weather_cover.gdshader` (+ `weather_shelter.gdshaderinc`) | `KWeatherCover.spawn`, `.build`, `.follow` | what weather leaves on the ground: wet, rain puddles with drop rings, snow, sand, ash, frost |
 
 ## Parameters
 
@@ -56,6 +57,20 @@ and Krator's `core`, `flicker`, `seed`, `strike`, `branches`, `axis_billboard`.
 `aurora_offset` (how far off overhead the curtain hangs), `aurora_fold` (folds' size), `aurora_night_only` (1).
 It splices `aurora.gdshaderinc` into a copy of the sky material's current shader at run time (`sky.gdshader` or
 `sky_half.gdshader`), so the sky stays one source; apply again if `half_res_clouds` changes. Not in the radiance cubemap.
+`aurora_layers` (20; 4..32): how many layers each sky pixel adds up. 8 costs a little over half as much (+0.37 against
++0.64 ms on the test ground) and reads softer; QZVFX Skies' aurora (CC0) is a one-sample band, cheaper still and flat.
+
+### Weather cover (`KWeatherCover.spawn(parent, at, size, preset, opts)`)
+A box (x, z metres; `reach` (below, above) the node, default (6, 14)) drawn from inside: it reads the depth buffer back
+to whatever opaque surface is behind each pixel and lays the cover on it, so terrain, kit buildings and rocks need no
+change to their materials (water and glass are skipped: they write no depth). Presets: `wet` (soaked, no standing water),
+`rain` (puddles on the flats, drop rings), `snow` (patches, glints, blown drifts), `sand`, `ash`, `frost` (crystals, on
+walls too). `build(from, seconds)` and `unbuild(seconds)` grow it and take it away; `follow` carries it with a camera;
+`wind` moves blown powder; `set_shelters([AABB...])` keeps it out of up to 8 boxes (rooms, cave mouths, a cart's bed).
+Uniforms: `mode`, `coverage`, `min_up` (how level a surface must be), `puddles`, `ripples`, `streaks`, `sparkle`,
+`patch_scale`, `col_core`, `col_lit`, `col_deep`. The shader is QZVFX Weather's (CC0); its three textures (noise, rain
+cells, frost) are made in `weather_cover.gd`, 256 px each, once. Krator's weathering stack (`shaders/lib/weather.gdshaderinc`,
+`k_weather.y`) darkens a wet wall; this adds what lies on the ground.
 
 ## Test scene and shots: `fx_lab.tscn`
 
@@ -81,11 +96,16 @@ are `fx_lab --perf=6`: GPU time p50 with the effect minus without, the same view
 | Lightning (strike, 260 m) | test ground; crater | +0.11 ms (test, both bolts), +0.25 ms (crater, both) | a thin branching filament with glow, against the old 15-point ribbon's fat zigzag: the clearest win of the five |
 | Aurora | Ancient's Valley overlook, 23:00 | +0.34 ms (valley), +0.9 ms (test ground: a full-screen sky) | rayed green curtains over the skyline; 20 layers per sky pixel, so cost scales with how much sky is on screen |
 
+| Weather cover, 24-32 m box | test ground (all six); crater camp (rain, sand, ash); Ancient's Valley (snow, frost) | +0.39 to +0.55 ms with the box over most of the screen (test); +0.44 (rain), +0.30 (sand) at the crater; within noise in the valley | rain: dark puddles with drop rings on the flats; snow in patches with bare ground between; sand blown in streaks down the wind, on the tent roofs too; frost a milky crystal film; shots 13-20 |
+| Aurora, 8 layers | test ground | +0.37 ms (20 layers: +0.64 in the same run) | softer rays; shot 21 |
+
 Tuning done in the lab (each is a default the owner can still move):
+- weather cover: the powders' `coverage` (snow 0.6, sand 0.42, ash 0.5; at 0.7 and up the box fills solid), and the fine
+  noise read at two scales (one scale printed a repeating pattern every 1.4 m);
 - fire: `emission_strength` 12.5 -> 2.6 and `core_glow_multiplier` 16 -> 4 (the page's values blow out to a white blob under AgX);
 - ice: `top_color` paler and a new `saturation` (0.5): the overlay blend on the library's ice read as pool-cyan;
 - aurora: thin sheets with a hard lower hem and fine rays (the first cut was soft green blobs).
 
-Known on the way, not this folder's: `crater_fire.gd:179` (`_build_camp`) raises "Invalid access to property 'mesh' on a
-Dictionary" while building its camp; the door_transition gate needs `godot/data/xanadu-drawn/` (git-ignored; its bake
+Fixed on the way: `crater_fire.gd` `_build_camp` read a `mesh` that kit protos no longer keep (they keep the arrays); it
+takes `KratorMultikitCity._surface_mesh` now and the camp builds (shots 15, 18, 19). Known: the door_transition gate needs `godot/data/xanadu-drawn/` (git-ignored; its bake
 must have run, or be linked from a checkout where it has).
