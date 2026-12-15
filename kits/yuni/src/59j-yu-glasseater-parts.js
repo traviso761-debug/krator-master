@@ -41,9 +41,10 @@
  T.flue=(F,c)=>{F.cyl(c.x,c.top-.4,c.z,.16,1.5,0,IRON,'iron');
   for(const y of[.1,.6])F.cyl(c.x,c.top-.4+y,c.z,.19,.08,0,col('rust',c.seed),'rust');
   F.cone(c.x,c.top+1.1,c.z,.3,.35,0,CULLET[c.seed&3],'glass');};   /* the cowl: a cracked retort's bulb, neck down */
- T.signal=(F,c)=>{const x=c.x0+.5,z=c.z0+.5,y=c.top;F.box(x,y,z,.12,3.2,.12,0,col('timber',c.seed),'timber');
+ /* a flat roof's top is its parapet's (59h flatRoof: H+.65); the deck the mast stands on is 0.4 m under it */
+ T.signal=(F,c)=>{const x=c.x0+.5,z=c.z0+.5,y=c.top,y0=c.flat?y-.4:y;F.box(x,y0,z,.12,y+3.2-y0,.12,0,col('timber',c.seed),'timber');
   F.cyl(x+.35,y+2.9,z,.38,.05,0,col('metal',0),'metal');   /* the polished pan they flash by day */
-  F.cyl(x,y,z+.45,.2,.35,0,col('clay',c.seed),'clay');};      /* and the smoke pot by night */
+  F.cyl(x,y0,z+.26,.2,.35,0,col('clay',c.seed),'clay');};      /* and the smoke pot by night, on the deck by the post's foot */
  T.smokePots=(F,c)=>{for(let i=0;i<3;i++)F.cyl(c.x-.5+i*.5,c.eave+.3,c.z-.6,.17,.3,0,SOOT,'clay');};
 
  /* ---------------------------------------------------------------- annexes */
