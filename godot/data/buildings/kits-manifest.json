@@ -577,6 +577,200 @@
      "venue": "workshop"
     }
    }
+  },
+  "civic-trade": {
+   "id": "civic-trade",
+   "name": "Civic trade: fondacos, customs locks, black-tally cellar, bourse, crier halls, clearinghouse",
+   "culture": "mixed",
+   "lineage": "native",
+   "pack": "civic-trade",
+   "native": true,
+   "defaultDoorH": 2.4,
+   "access": "ground",
+   "pieceCount": 10,
+   "tradeCount": 0,
+   "order": [
+    "et_quarantine_fondaco",
+    "pk_quarantine_lock",
+    "et_canal_lock_house",
+    "vern_customs_lock_house",
+    "ra_black_tally_cellar",
+    "xa_hall_bourse",
+    "hyk_apoikia_crier_hall",
+    "yuni_boomtown_crier_hall",
+    "pk_lokator_crier_hall",
+    "vern_clearinghouse"
+   ],
+   "trades": {},
+   "pieces": {
+    "et_quarantine_fondaco": {
+     "name": "Censorate quarantine fondaco",
+     "w": 31.95,
+     "d": 27.95,
+     "h": 9.412,
+     "variants": 1,
+     "family": "fondaco",
+     "wealth": 0.7,
+     "types": [
+      "fondaco",
+      "quarantine_gate",
+      "customs_house",
+      "bonded_warehouse"
+     ],
+     "doorH": 2.5,
+     "culture": "eternian",
+     "venue": "fondaco"
+    },
+    "pk_quarantine_lock": {
+     "name": "Harbour quarantine lock",
+     "w": 20.4,
+     "d": 16.4,
+     "h": 7.8,
+     "variants": 1,
+     "family": "quarantine_lock",
+     "wealth": 0.45,
+     "types": [
+      "quarantine_lock",
+      "customs_lock_house"
+     ],
+     "doorH": 2.6,
+     "culture": "port",
+     "venue": "quarantine_lock"
+    },
+    "et_canal_lock_house": {
+     "name": "Shuang-Zha customs lock-house",
+     "w": 15.95,
+     "d": 13.73,
+     "h": 7.178,
+     "variants": 1,
+     "family": "customs_lock_house",
+     "wealth": 0.55,
+     "types": [
+      "customs_lock_house",
+      "canal_lock",
+      "toll_house"
+     ],
+     "doorH": 2.5,
+     "culture": "eternian",
+     "venue": "customs_lock_house"
+    },
+    "vern_customs_lock_house": {
+     "name": "Iziz customs lock-house",
+     "w": 15.0,
+     "d": 13.342,
+     "h": 7.378,
+     "variants": 1,
+     "family": "customs_lock_house",
+     "wealth": 0.55,
+     "types": [
+      "customs_lock_house",
+      "canal_lock",
+      "toll_house"
+     ],
+     "doorH": 2.4,
+     "culture": "iziz-vernacular",
+     "venue": "customs_lock_house"
+    },
+    "ra_black_tally_cellar": {
+     "name": "Black-Tally cellar and tally press",
+     "w": 17.579,
+     "d": 14.579,
+     "h": 12.304,
+     "variants": 1,
+     "family": "black_tally_den",
+     "wealth": 0.55,
+     "types": [
+      "black_tally_den",
+      "smuggler_cellar",
+      "safe_house"
+     ],
+     "doorH": 2.4,
+     "culture": "ria",
+     "venue": "black_tally_den"
+    },
+    "xa_hall_bourse": {
+     "name": "Two Horns muster court (hiring bourse)",
+     "w": 22.3,
+     "d": 24.3,
+     "h": 8.8,
+     "variants": 1,
+     "family": "bourse",
+     "wealth": 0.7,
+     "types": [
+      "bourse",
+      "mercenary_hall",
+      "caravanserai"
+     ],
+     "doorH": 2.5,
+     "culture": "xanadu",
+     "venue": "bourse"
+    },
+    "hyk_apoikia_crier_hall": {
+     "name": "Apoikia crier hall (League of Ys)",
+     "w": 16.4,
+     "d": 15.1,
+     "h": 9.6,
+     "variants": 1,
+     "family": "crier_hall",
+     "wealth": 0.6,
+     "types": [
+      "crier_hall",
+      "colonia_bureau"
+     ],
+     "doorH": 2.5,
+     "culture": "hykkousoi",
+     "venue": "crier_hall"
+    },
+    "yuni_boomtown_crier_hall": {
+     "name": "Technate boomtown registry and crier hall",
+     "w": 16.608,
+     "d": 14.824,
+     "h": 5.9,
+     "variants": 1,
+     "family": "crier_hall",
+     "wealth": 0.55,
+     "types": [
+      "crier_hall",
+      "concession_registry"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "crier_hall"
+    },
+    "pk_lokator_crier_hall": {
+     "name": "Lokator crier hall (free-port passage office)",
+     "w": 16.4,
+     "d": 13.2,
+     "h": 5.35,
+     "variants": 1,
+     "family": "crier_hall",
+     "wealth": 0.5,
+     "types": [
+      "crier_hall",
+      "passage_office"
+     ],
+     "doorH": 2.6,
+     "culture": "port",
+     "venue": "crier_hall"
+    },
+    "vern_clearinghouse": {
+     "name": "Merchant clearinghouse and Colonia bureau",
+     "w": 17.0,
+     "d": 13.887,
+     "h": 11.177,
+     "variants": 1,
+     "family": "clearinghouse",
+     "wealth": 0.75,
+     "types": [
+      "clearinghouse",
+      "colonia_bureau",
+      "bank"
+     ],
+     "doorH": 2.4,
+     "culture": "iziz-vernacular",
+     "venue": "clearinghouse"
+    }
+   }
   }
  },
  "kitCount": 4,
