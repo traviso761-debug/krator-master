@@ -1,5 +1,5 @@
 {
- "about": "The outlaw bands' outfits (core/region/PLAN-BANDIT-OUTFITS-AND-PROPS.md, Part 1). Each band's tiers live in the `bandits` people, grouped by band: an outfit's `region` is the band's id below (KChar.stranger draws only that band's tiers for the region) and its `body_from` the home people the body is drawn from (KChar.home_people). `ranks` maps the KCAMP census roles to tiers (W7 wires them): rank_file serves raiders, cooks and followers; specialist serves scouts, smiths, powder cooks, breakers and steersmen; lieutenant the lieutenants; boss the band's leader at the hero bar (a 0.0-share tier). `hold` names each hero's final hand props (the props session's, kits/outlaw props contract) and the fallback worn until they land. `status`: built (merged in godot_native_peoples.json, the leader too), ranks (the rank tiers merged, the leader still to come in W3), planned (this plan, not yet built), held (left for W8), excluded (left out by the owner).",
+ "about": "The outlaw bands' outfits (core/region/PLAN-BANDIT-OUTFITS-AND-PROPS.md, Part 1). Each band's tiers live in the `bandits` people, grouped by band: an outfit's `region` is the band's id below (KChar.stranger draws only that band's tiers for the region) and its `body_from` the home people the body is drawn from (KChar.home_people). `ranks` maps the KCAMP census roles to tiers (W7 wires them): rank_file serves raiders, cooks and followers; specialist serves scouts, smiths, powder cooks, breakers and steersmen; lieutenant the lieutenants; boss the band's leader at the hero bar (a 0.0-share tier). `hold` names each hero's final hand props (the props session's, kits/outlaw props contract) and the fallback worn until they land. `hero_lite_tiers` lists the named lieutenants at hero-lite: their tier (the band's lieutenant-rank outfit, a fixed face and one signature piece), sex (null: built in both), base rank tier and the slot of the signature piece. `status`: built (merged in godot_native_peoples.json, the leader too), ranks (the rank tiers merged, the leader still to come in W3), planned (this plan, not yet built), held (left for W8), excluded (left out by the owner).",
  "people": "bandits",
  "census_roles": {
   "boss": "boss",
@@ -39,7 +39,8 @@
    "sub_bands": {"bf08_wildcats": "Wildcat's Pack", "bf08b_hornbairns": "the Hornbairns", "bf08c_crag_drove": "the Crag Drove"},
    "ranks": {"rank_file": ["bf08_wildcat_hand", "bf08b_hornbairn_hand", "bf08c_crag_drove_hand"], "specialist": ["bf08_wildcat_deeds_holder", "bf08b_hornbairn_deeds_holder", "bf08c_crag_drove_deeds_holder"], "lieutenant": ["bf08_wildcat_lieutenant", "bf08b_hornbairn_lieutenant", "bf08c_crag_drove_lieutenant"], "boss": ["boss_black_annis_bf08"]},
    "leader": {"name": "Black Annis Twa-Horn", "tier": "boss_black_annis_bf08", "sex": "female", "hold": {"R": "bdt_fg_lochaber_axe_hero", "L": "fg_wildcat_boast_aurochs_horn"}, "hold_fallback": {"R": "msh_fell_lochaber_axe"}},
-   "hero_lite": ["Hwyl Bonesinger", "Ninefingers Hob (giant body)", "Old Jud Inkfinger"]},
+   "hero_lite": ["Hwyl Bonesinger", "Ninefingers Hob (giant body)", "Old Jud Inkfinger"],
+   "hero_lite_tiers": [{"name": "Old Jud Inkfinger", "tier": "hl_old_jud_inkfinger_bf08", "sex": "male", "base": "bf08_wildcat_lieutenant", "signature": "back"}, {"name": "Hwyl Bonesinger", "tier": "hl_hwyl_bonesinger_bf08", "sex": null, "base": "bf08b_hornbairn_lieutenant", "signature": "head"}, {"name": "Ninefingers Hob", "tier": null, "sex": "male", "base": "bf08c_crag_drove_lieutenant", "signature": null, "blocked": "a Dalab giant: mpfb_giant has no Godot-native kit"}]},
   {"id": "bf11_black_ninth", "code": "BF-11", "name": "the Black Ninth", "status": "built", "body_from": "xanadu",
    "mark": "the eight-spoked wheel inverted and blacked",
    "ranks": {"rank_file": ["bf11_shadow", "bf11_shadow_pilgrim"], "specialist": ["bf11_ronin_warden"], "lieutenant": ["bf11_sworn"], "boss": ["boss_shadow_abbot_bf11"]},
@@ -55,12 +56,14 @@
    "mark": "the oracle bone left face down; bone white, reed ochre and black lacquer; no iron, no woven cloth",
    "ranks": {"rank_file": ["bf13_line_warrior"], "specialist": ["bf13_drover"], "lieutenant": ["bf13_tender"], "boss": ["boss_recurrent_interdictor_bf13"]},
    "leader": {"name": "the Recurrent Interdictor", "tier": "boss_recurrent_interdictor_bf13", "sex": null, "hold": {"R": "bdt_lf_bronze_dagger_axe", "L": "bdt_lf_oracle_bone"}, "hold_fallback": {"R": "msh_lizardman_ge_dagger_axe"}},
-   "hero_lite": ["Millstone (Bulwark)", "the Tally-Bone (Tender)"]},
+   "hero_lite": ["Millstone (Bulwark)", "the Tally-Bone (Tender)"],
+   "hero_lite_tiers": [{"name": "Millstone (Bulwark)", "tier": "hl_millstone_bf13", "sex": null, "base": "bf13_line_warrior", "signature": "back"}, {"name": "the Tally-Bone (Tender)", "tier": "hl_tally_bone_bf13", "sex": null, "base": "bf13_tender", "signature": "back"}]},
   {"id": "bf14_ifrilen", "code": "BF-14", "name": "the Ifrilen (Red Frills)", "status": "built", "body_from": "tabisti",
    "mark": "a red lacquered scale",
    "ranks": {"rank_file": ["bf14_rider"], "specialist": ["bf14_breaker"], "lieutenant": ["bf14_lieutenant"], "boss": ["boss_ostler_bf14", "boss_ostler_night_bf14"]},
    "leader": {"name": "the Ostler", "tier": "boss_ostler_bf14", "sex": "male", "hold": {"R": "bdt_ifr_riding_goad", "L": "bdt_ifr_red_lacquer_scale"}, "hold_fallback": {"R": "goad"}},
-   "hero_lite": ["Sixth", "Lacquer-Nails"]},
+   "hero_lite": ["Sixth", "Lacquer-Nails"],
+   "hero_lite_tiers": [{"name": "Sixth", "tier": "hl_sixth_bf14", "sex": "male", "base": "bf14_lieutenant", "signature": "head"}, {"name": "Lacquer-Nails", "tier": "hl_lacquer_nails_bf14", "sex": "female", "base": "bf14_lieutenant", "signature": "head"}]},
   {"id": "bf15_left_behind", "code": "BF-15", "name": "the Left-Behind", "status": "held", "note": "held for W8"},
   {"id": "bf16_fourth_dynasty", "code": "BF-16", "name": "the Fourth Dynasty (Court of Torque)", "status": "built", "body_from": "eternian",
    "mark": "green-glazed verdigris on struck court regalia",
@@ -86,6 +89,7 @@
    "mark": "an oar across a hung net; masked by night, a fisher by day",
    "ranks": {"rank_file": ["pf08_fisher", "pf08_wrecker"], "specialist": ["pf08_hookman", "pf08_hookman_night"], "lieutenant": ["pf08_speaker", "pf08_speaker_night"], "boss": ["boss_brann_pf08"]},
    "leader": {"name": "Brann Twice-Turned, the Lake-Speaker", "tier": "boss_brann_pf08", "sex": "male", "hold": {"R": "bdt_bw_barge_hook"}, "hold_fallback": {"R": "rep_nauen_barge_boathook"}},
-   "hero_lite": ["Marta Ninefinger"]}
+   "hero_lite": ["Marta Ninefinger"],
+   "hero_lite_tiers": [{"name": "Marta Ninefinger", "tier": "hl_marta_ninefinger_pf08", "sex": "female", "base": "pf08_speaker", "signature": "back"}]}
  ]
 }

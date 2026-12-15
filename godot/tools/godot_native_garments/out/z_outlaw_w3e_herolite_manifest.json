@@ -1,0 +1,777 @@
+{
+ "compiler_version": 2,
+ "culture": "bandits",
+ "module": "z_outlaw_w3e_herolite",
+ "compile_seconds": 12.49,
+ "male_count": 5,
+ "female_count": 5,
+ "prop_count": 0,
+ "avg_garment_kb": 275.5,
+ "total_glb_mb": 2.69,
+ "people": null,
+ "male_items": [
+  {
+   "id": "bdt_m_hl_old_jud_inkfinger_deeds_book",
+   "name": "Old Jud's Book of the Deeds, Bone Ink-Horn & Quill",
+   "slot": "back",
+   "glb": "pieces/mpfb_male/bdt_m_hl_old_jud_inkfinger_deeds_book.glb",
+   "culture": "bandits",
+   "crease_uv2": true,
+   "edge_bevel": 0.0063,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00124,
+    0.00208,
+    0.00264
+   ],
+   "mip_var_hi": [
+    0.00299,
+    0.00313,
+    0.0032,
+    0.00322
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.35,
+    0.18
+   ],
+   "backlight": [
+    0.12,
+    0.09,
+    0.05
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "important_npc",
+   "signature_lite": true
+  },
+  {
+   "id": "bdt_m_hl_hwyl_bonesinger_bone_pipes",
+   "name": "Hwyl Bonesinger's Helm of Bone Pipes & the Hornbairns' Ivory Ring",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hl_hwyl_bonesinger_bone_pipes.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0065,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00333,
+    0.00598,
+    0.00867
+   ],
+   "mip_var_hi": [
+    0.01013,
+    0.01072,
+    0.0109,
+    0.01093
+   ],
+   "detail_layer": 2,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.35,
+    0.18
+   ],
+   "anisotropy": [
+    0.3,
+    1.0,
+    0.0
+   ],
+   "backlight": [
+    0.12,
+    0.09,
+    0.05
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "important_npc",
+   "signature_lite": true
+  },
+  {
+   "id": "bdt_m_hl_millstone_millstone",
+   "name": "Millstone's Great Round Lacquered Shield, Bone-Rimmed (the Millstone)",
+   "slot": "back",
+   "glb": "pieces/mpfb_male/bdt_m_hl_millstone_millstone.glb",
+   "culture": "bandits",
+   "crease_uv2": true,
+   "edge_bevel": 0.0068,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00341,
+    0.00691,
+    0.00892
+   ],
+   "mip_var_hi": [
+    0.00991,
+    0.0105,
+    0.01071,
+    0.01074
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.88,
+    0.08
+   ],
+   "anisotropy": [
+    0.3,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "important_npc",
+   "signature_lite": true
+  },
+  {
+   "id": "bdt_m_hl_tally_bone_tally_rack",
+   "name": "the Tally-Bone's Reed Rack of Face-Down Oracle Bones",
+   "slot": "back",
+   "glb": "pieces/mpfb_male/bdt_m_hl_tally_bone_tally_rack.glb",
+   "culture": "bandits",
+   "crease_uv2": true,
+   "edge_bevel": 0.0068,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00417,
+    0.00721,
+    0.009
+   ],
+   "mip_var_hi": [
+    0.01022,
+    0.01077,
+    0.01095,
+    0.01098
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.38,
+    0.18
+   ],
+   "anisotropy": [
+    0.24,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "important_npc",
+   "signature_lite": true
+  },
+  {
+   "id": "bdt_m_hl_sixth_six_helm",
+   "name": "Sixth's Heat-Blacked Geomancer Helm (Six Studs, Five Black)",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hl_sixth_six_helm.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0067,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00436,
+    0.00612,
+    0.00726
+   ],
+   "mip_var_hi": [
+    0.00755,
+    0.00763,
+    0.00766,
+    0.00767
+   ],
+   "detail_layer": 3,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.3,
+    1.0,
+    0.0
+   ],
+   "backlight": [
+    0.14,
+    0.12,
+    0.1
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "important_npc",
+   "signature_lite": true
+  }
+ ],
+ "female_items": [
+  {
+   "id": "bdt_f_hl_hwyl_bonesinger_bone_pipes",
+   "name": "Hwyl Bonesinger's Helm of Bone Pipes & the Hornbairns' Ivory Ring",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hl_hwyl_bonesinger_bone_pipes.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0065,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00318,
+    0.00617,
+    0.00856
+   ],
+   "mip_var_hi": [
+    0.00996,
+    0.01062,
+    0.01082,
+    0.01086
+   ],
+   "detail_layer": 2,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.35,
+    0.18
+   ],
+   "anisotropy": [
+    0.3,
+    1.0,
+    0.0
+   ],
+   "backlight": [
+    0.12,
+    0.09,
+    0.05
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "important_npc",
+   "signature_lite": true
+  },
+  {
+   "id": "bdt_f_hl_millstone_millstone",
+   "name": "Millstone's Great Round Lacquered Shield, Bone-Rimmed (the Millstone)",
+   "slot": "back",
+   "glb": "pieces/mpfb_female/bdt_f_hl_millstone_millstone.glb",
+   "culture": "bandits",
+   "crease_uv2": true,
+   "edge_bevel": 0.0068,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00345,
+    0.00679,
+    0.0088
+   ],
+   "mip_var_hi": [
+    0.00984,
+    0.01045,
+    0.01067,
+    0.01069
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.88,
+    0.08
+   ],
+   "anisotropy": [
+    0.3,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "important_npc",
+   "signature_lite": true
+  },
+  {
+   "id": "bdt_f_hl_tally_bone_tally_rack",
+   "name": "the Tally-Bone's Reed Rack of Face-Down Oracle Bones",
+   "slot": "back",
+   "glb": "pieces/mpfb_female/bdt_f_hl_tally_bone_tally_rack.glb",
+   "culture": "bandits",
+   "crease_uv2": true,
+   "edge_bevel": 0.0068,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00413,
+    0.00717,
+    0.00899
+   ],
+   "mip_var_hi": [
+    0.0102,
+    0.01075,
+    0.01095,
+    0.01098
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.38,
+    0.18
+   ],
+   "anisotropy": [
+    0.24,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "important_npc",
+   "signature_lite": true
+  },
+  {
+   "id": "bdt_f_hl_lacquer_nails_lac_headdress",
+   "name": "Lacquer-Nails's Crimson Lac Merchant's Headdress, Tin-Mirror Wrap",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hl_lacquer_nails_lac_headdress.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0049,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.08379,
+    0.08875,
+    0.09318
+   ],
+   "mip_var_hi": [
+    0.09405,
+    0.09423,
+    0.09432,
+    0.09434
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.46,
+    1.0,
+    0.0
+   ],
+   "backlight": [
+    0.14,
+    0.12,
+    0.1
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "important_npc",
+   "signature_lite": true
+  },
+  {
+   "id": "bdt_f_hl_marta_ninefinger_speaking_oar",
+   "name": "Marta Ninefinger's Speaking-Oar across the Hung Net",
+   "slot": "back",
+   "glb": "pieces/mpfb_female/bdt_f_hl_marta_ninefinger_speaking_oar.glb",
+   "culture": "bandits",
+   "crease_uv2": true,
+   "edge_bevel": 0.006,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00406,
+    0.00852,
+    0.01325
+   ],
+   "mip_var_hi": [
+    0.01628,
+    0.01796,
+    0.0181,
+    0.01814
+   ],
+   "detail_layer": 2,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.32,
+    0.18
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "important_npc",
+   "signature_lite": true
+  }
+ ],
+ "props": [],
+ "tier_patches": [
+  {
+   "people_id": "bandits",
+   "tier_id": "hl_old_jud_inkfinger_bf08",
+   "share": 0.0,
+   "label": "Old Jud Inkfinger \u00b7 Bookman of Wildcat's Deeds (BF-08)",
+   "male": {
+    "region": "bf08_fellbands",
+    "head": "bdt_m_bf08_bone_helm",
+    "torso": "bdt_m_bf08_wildcat_lt_plates",
+    "gloves": "bdt_m_bf08_hide_mitts",
+    "legs": "bdt_m_bf08_wool_trews",
+    "feet": "bdt_m_bf08_fur_brogues",
+    "back": "bdt_m_hl_old_jud_inkfinger_deeds_book",
+    "hold": {
+     "R": "msh_fell_icecutter_war_pick",
+     "L": "msh_fell_slate_targe"
+    },
+    "body_from": "fellgangs",
+    "type": "important_npc",
+    "char_type": "important_npc",
+    "role": "important_npc",
+    "label": "Old Jud Inkfinger \u00b7 Bookman of Wildcat's Deeds (BF-08)",
+    "ancestry": {
+     "caucasian": 0.86,
+     "asian": 0.1,
+     "african": 0.04
+    },
+    "skin": [
+     "#d6ad8e"
+    ],
+    "hair_colors": [
+     "#c9c4bb"
+    ],
+    "eye_colors": [
+     "#5a6470"
+    ],
+    "beard": "rehmanpolanski_beard_viking",
+    "morph": {
+     "age": 0.86,
+     "muscle": 0.3,
+     "weight": 0.28,
+     "proportions": 0.45
+    }
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "hl_hwyl_bonesinger_bf08",
+   "share": 0.0,
+   "label": "Hwyl Bonesinger \u00b7 Bigun of the Hornbairns (BF-08b)",
+   "male": {
+    "region": "bf08_fellbands",
+    "head": "bdt_m_hl_hwyl_bonesinger_bone_pipes",
+    "torso": "bdt_m_bf08_hornbairn_lt_plates",
+    "gloves": "bdt_m_bf08_hide_mitts",
+    "legs": "bdt_m_bf08_wool_trews",
+    "feet": "bdt_m_bf08_fur_brogues",
+    "back": "bdt_m_bf08_lt_mantle",
+    "hold": {
+     "R": "msh_fell_icecutter_war_pick",
+     "L": "msh_fell_slate_targe"
+    },
+    "body_from": "fellgangs",
+    "type": "important_npc",
+    "char_type": "important_npc",
+    "role": "important_npc",
+    "label": "Hwyl Bonesinger \u00b7 Bigun of the Hornbairns (BF-08b)",
+    "ancestry": {
+     "caucasian": 0.82,
+     "asian": 0.12,
+     "african": 0.06
+    },
+    "skin": [
+     "#cfa283"
+    ],
+    "hair_colors": [
+     "#3a2a1c"
+    ],
+    "eye_colors": [
+     "#3a4a3a"
+    ],
+    "beard": "Goatee",
+    "morph": {
+     "age": 0.5,
+     "muscle": 0.62,
+     "weight": 0.24,
+     "proportions": 0.55
+    }
+   },
+   "female": {
+    "region": "bf08_fellbands",
+    "head": "bdt_f_hl_hwyl_bonesinger_bone_pipes",
+    "torso": "bdt_f_bf08_hornbairn_lt_plates",
+    "gloves": "bdt_f_bf08_hide_mitts",
+    "legs": "bdt_f_bf08_wool_trews",
+    "feet": "bdt_f_bf08_fur_brogues",
+    "back": "bdt_f_bf08_lt_mantle",
+    "hold": {
+     "R": "msh_fell_icecutter_war_pick",
+     "L": "msh_fell_slate_targe"
+    },
+    "body_from": "fellgangs",
+    "type": "important_npc",
+    "char_type": "important_npc",
+    "role": "important_npc",
+    "label": "Hwyl Bonesinger \u00b7 Bigun of the Hornbairns (BF-08b)",
+    "ancestry": {
+     "caucasian": 0.82,
+     "asian": 0.12,
+     "african": 0.06
+    },
+    "skin": [
+     "#cfa283"
+    ],
+    "hair_colors": [
+     "#3a2a1c"
+    ],
+    "eye_colors": [
+     "#3a4a3a"
+    ],
+    "morph": {
+     "age": 0.5,
+     "muscle": 0.62,
+     "weight": 0.24,
+     "proportions": 0.55
+    }
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "hl_millstone_bf13",
+   "share": 0.0,
+   "label": "Millstone \u00b7 the Goldclaws' Bulwark (BF-13)",
+   "male": {
+    "region": "bf13_goldclaws",
+    "head": "bdt_m_bf13_lacquer_casque",
+    "torso": "bdt_m_bf13_lacquer_lamellar",
+    "gloves": "bdt_m_bf13_lacquer_vambraces",
+    "legs": "bdt_m_bf13_split_apron",
+    "feet": "bdt_m_bf13_bone_sandals",
+    "back": "bdt_m_hl_millstone_millstone",
+    "hold": {
+     "R": "msh_lizardman_ge_dagger_axe"
+    },
+    "body_from": "lizardmen",
+    "type": "important_npc",
+    "char_type": "important_npc",
+    "role": "important_npc",
+    "label": "Millstone \u00b7 the Goldclaws' Bulwark (BF-13)"
+   },
+   "female": {
+    "region": "bf13_goldclaws",
+    "head": "bdt_f_bf13_lacquer_casque",
+    "torso": "bdt_f_bf13_lacquer_lamellar",
+    "gloves": "bdt_f_bf13_lacquer_vambraces",
+    "legs": "bdt_f_bf13_split_apron",
+    "feet": "bdt_f_bf13_bone_sandals",
+    "back": "bdt_f_hl_millstone_millstone",
+    "hold": {
+     "R": "msh_lizardman_ge_dagger_axe"
+    },
+    "body_from": "lizardmen",
+    "type": "important_npc",
+    "char_type": "important_npc",
+    "role": "important_npc",
+    "label": "Millstone \u00b7 the Goldclaws' Bulwark (BF-13)"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "hl_tally_bone_bf13",
+   "share": 0.0,
+   "label": "the Tally-Bone \u00b7 Tender of the Goldclaws (BF-13)",
+   "male": {
+    "region": "bf13_goldclaws",
+    "head": "bdt_m_bf13_verdigris_casque",
+    "torso": "bdt_m_bf13_bone_tallies",
+    "gloves": "bdt_m_bf13_reed_cuffs",
+    "legs": "bdt_m_bf13_split_apron",
+    "feet": "bdt_m_bf13_bone_sandals",
+    "back": "bdt_m_hl_tally_bone_tally_rack",
+    "hold": {
+     "R": "msh_lizardman_spear"
+    },
+    "body_from": "lizardmen",
+    "type": "important_npc",
+    "char_type": "important_npc",
+    "role": "important_npc",
+    "label": "the Tally-Bone \u00b7 Tender of the Goldclaws (BF-13)"
+   },
+   "female": {
+    "region": "bf13_goldclaws",
+    "head": "bdt_f_bf13_verdigris_casque",
+    "torso": "bdt_f_bf13_bone_tallies",
+    "gloves": "bdt_f_bf13_reed_cuffs",
+    "legs": "bdt_f_bf13_split_apron",
+    "feet": "bdt_f_bf13_bone_sandals",
+    "back": "bdt_f_hl_tally_bone_tally_rack",
+    "hold": {
+     "R": "msh_lizardman_spear"
+    },
+    "body_from": "lizardmen",
+    "type": "important_npc",
+    "char_type": "important_npc",
+    "role": "important_npc",
+    "label": "the Tally-Bone \u00b7 Tender of the Goldclaws (BF-13)"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "hl_sixth_bf14",
+   "share": 0.0,
+   "label": "Sixth \u00b7 Holder of the Clutch (BF-14 Ifrilen)",
+   "male": {
+    "region": "bf14_ifrilen",
+    "head": "bdt_m_hl_sixth_six_helm",
+    "torso": "bdt_m_bf14_lac_lamellar",
+    "gloves": "bdt_m_bf14_lac_gloves",
+    "legs": "bdt_m_bf14_wool_breeches",
+    "feet": "bdt_m_bf14_riding_boots",
+    "back": "bdt_m_bf14_indigo_cloak",
+    "hold": {
+     "R": "msh_tabisti_verge_arquebus"
+    },
+    "body_from": "tabisti",
+    "beard": null,
+    "type": "important_npc",
+    "char_type": "important_npc",
+    "role": "important_npc",
+    "label": "Sixth \u00b7 Holder of the Clutch (BF-14 Ifrilen)",
+    "ancestry": {
+     "asian": 0.72,
+     "caucasian": 0.16,
+     "african": 0.12
+    },
+    "skin": [
+     "#8a603e"
+    ],
+    "hair_colors": [
+     "#110e0c"
+    ],
+    "eye_colors": [
+     "#24180f"
+    ],
+    "morph": {
+     "age": 0.36,
+     "muscle": 0.66,
+     "weight": 0.12,
+     "proportions": 0.58
+    }
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "hl_lacquer_nails_bf14",
+   "share": 0.0,
+   "label": "Lacquer-Nails \u00b7 the Ifrilen's Fence in Mungo (BF-14)",
+   "female": {
+    "region": "bf14_ifrilen",
+    "head": "bdt_f_hl_lacquer_nails_lac_headdress",
+    "torso": "bdt_f_bf14_lac_lamellar",
+    "gloves": "bdt_f_bf14_lac_gloves",
+    "legs": "bdt_f_bf14_wool_breeches",
+    "feet": "bdt_f_bf14_riding_boots",
+    "back": "bdt_f_bf14_indigo_cloak",
+    "hold": {
+     "R": "msh_tabisti_verge_arquebus"
+    },
+    "body_from": "tabisti",
+    "type": "important_npc",
+    "char_type": "important_npc",
+    "role": "important_npc",
+    "label": "Lacquer-Nails \u00b7 the Ifrilen's Fence in Mungo (BF-14)",
+    "ancestry": {
+     "asian": 0.66,
+     "caucasian": 0.24,
+     "african": 0.1
+    },
+    "skin": [
+     "#c69870"
+    ],
+    "hair_colors": [
+     "#1b1612"
+    ],
+    "eye_colors": [
+     "#2a1e14"
+    ],
+    "morph": {
+     "age": 0.3,
+     "muscle": 0.3,
+     "weight": 0.22,
+     "proportions": 0.55
+    }
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "hl_marta_ninefinger_pf08",
+   "share": 0.0,
+   "label": "Marta Ninefinger \u00b7 PF-08 Bargewreckers",
+   "female": {
+    "region": "pf08_bargewreckers",
+    "head": "bdt_f_pf08_speaker_cap",
+    "torso": "bdt_f_pf08_speaker_coat",
+    "gloves": "bdt_f_pf08_net_mitts",
+    "legs": "bdt_f_pf08_wool_breeks",
+    "feet": "bdt_f_pf08_wading_boots",
+    "back": "bdt_f_hl_marta_ninefinger_speaking_oar",
+    "hold": {
+     "R": "rep_nauen_barge_boathook"
+    },
+    "body_from": [
+     [
+      "iron_republic",
+      0.5
+     ],
+     [
+      "rustic_clansmen",
+      0.5
+     ]
+    ],
+    "type": "important_npc",
+    "char_type": "important_npc",
+    "role": "important_npc",
+    "label": "Marta Ninefinger \u00b7 PF-08 Bargewreckers",
+    "ancestry": {
+     "caucasian": 0.9,
+     "asian": 0.06,
+     "african": 0.04
+    },
+    "skin": [
+     "#dcb595"
+    ],
+    "hair_colors": [
+     "#8a6a48"
+    ],
+    "eye_colors": [
+     "#5a7484"
+    ],
+    "morph": {
+     "age": 0.56,
+     "muscle": 0.56,
+     "weight": 0.34,
+     "proportions": 0.5
+    }
+   }
+  }
+ ]
+}

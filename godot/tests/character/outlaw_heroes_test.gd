@@ -1,6 +1,7 @@
 extends SceneTree
 ## The outlaw band leaders at the hero bar (core/region/PLAN-BANDIT-OUTFITS-AND-PROPS.md 2.2, W3): every leader tier the
-## registry (data/characters/outlaw_bands.json) names that has an outfit in `bandits` is loaded on its body with its own
+## registry (data/characters/outlaw_bands.json) names, and every named lieutenant's hero-lite tier, that has an outfit in
+## `bandits` is loaded on its body with its own
 ## face (the outfit's ancestry, skin, hair, morph, as a spawn must apply them), at the short, neutral and tall ends of
 ## the height slider. Checks: a 0.0-share tier with the band's region; every slot's piece in the figure with its blend
 ## shapes (a piece without them ignores every body slider); the hold as the outfit gives it; the idle and walk clips
@@ -35,7 +36,12 @@ func _initialize() -> void:
 	var only := OS.get_environment("OH_TIERS").split(",", false)
 	for band_v: Variant in reg.get("bands", []):
 		var band: Dictionary = band_v
-		for tid_v: Variant in (band.get("ranks", {}) as Dictionary).get("boss", []):
+		# the leaders, and the named lieutenants at hero-lite (`hero_lite_tiers`; one with no tier is not built)
+		var tids: Array = ((band.get("ranks", {}) as Dictionary).get("boss", []) as Array).duplicate()
+		for hl_v: Variant in band.get("hero_lite_tiers", []):
+			if (hl_v as Dictionary).get("tier") != null:
+				tids.append((hl_v as Dictionary)["tier"])
+		for tid_v: Variant in tids:
 			var tid := String(tid_v)
 			if not only.is_empty() and not only.has(tid):
 				continue

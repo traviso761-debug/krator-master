@@ -34402,6 +34402,34 @@
     [
      "boss_unit_zero_nine_bf07",
      0.0
+    ],
+    [
+     "hl_old_jud_inkfinger_bf08",
+     0.0
+    ],
+    [
+     "hl_hwyl_bonesinger_bf08",
+     0.0
+    ],
+    [
+     "hl_millstone_bf13",
+     0.0
+    ],
+    [
+     "hl_tally_bone_bf13",
+     0.0
+    ],
+    [
+     "hl_sixth_bf14",
+     0.0
+    ],
+    [
+     "hl_lacquer_nails_bf14",
+     0.0
+    ],
+    [
+     "hl_marta_ninefinger_pf08",
+     0.0
     ]
    ],
    "tier_labels": {
@@ -34488,7 +34516,14 @@
     "boss_recurrent_interdictor_bf13": "the Recurrent Interdictor \u00b7 Interpreter of the BF-13 Goldclaws",
     "boss_ostler_bf14": "the Ostler \u00b7 Stablemaster of Mungo's Caravanserai (BF-14 Ifrilen)",
     "boss_ostler_night_bf14": "the Ostler Unmasked \u00b7 Night Rider of the BF-14 Ifrilen",
-    "boss_ashkara_bf17": "Ashkara, the One-Queen \u00b7 BF-17 the Halved"
+    "boss_ashkara_bf17": "Ashkara, the One-Queen \u00b7 BF-17 the Halved",
+    "hl_old_jud_inkfinger_bf08": "Old Jud Inkfinger \u00b7 Bookman of Wildcat's Deeds (BF-08)",
+    "hl_hwyl_bonesinger_bf08": "Hwyl Bonesinger \u00b7 Bigun of the Hornbairns (BF-08b)",
+    "hl_millstone_bf13": "Millstone \u00b7 the Goldclaws' Bulwark (BF-13)",
+    "hl_tally_bone_bf13": "the Tally-Bone \u00b7 Tender of the Goldclaws (BF-13)",
+    "hl_sixth_bf14": "Sixth \u00b7 Holder of the Clutch (BF-14 Ifrilen)",
+    "hl_lacquer_nails_bf14": "Lacquer-Nails \u00b7 the Ifrilen's Fence in Mungo (BF-14)",
+    "hl_marta_ninefinger_pf08": "Marta Ninefinger \u00b7 PF-08 Bargewreckers"
    },
    "outfits": {
     "male": {
@@ -35987,6 +36022,156 @@
        "weight": 0.3,
        "proportions": 0.5
       }
+     },
+     "hl_old_jud_inkfinger_bf08": {
+      "region": "bf08_fellbands",
+      "head": "bdt_m_bf08_bone_helm",
+      "torso": "bdt_m_bf08_wildcat_lt_plates",
+      "gloves": "bdt_m_bf08_hide_mitts",
+      "legs": "bdt_m_bf08_wool_trews",
+      "feet": "bdt_m_bf08_fur_brogues",
+      "back": "bdt_m_hl_old_jud_inkfinger_deeds_book",
+      "hold": {
+       "R": "msh_fell_icecutter_war_pick",
+       "L": "msh_fell_slate_targe"
+      },
+      "body_from": "fellgangs",
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc",
+      "label": "Old Jud Inkfinger \u00b7 Bookman of Wildcat's Deeds (BF-08)",
+      "ancestry": {
+       "caucasian": 0.86,
+       "asian": 0.1,
+       "african": 0.04
+      },
+      "skin": [
+       "#d6ad8e"
+      ],
+      "hair_colors": [
+       "#c9c4bb"
+      ],
+      "eye_colors": [
+       "#5a6470"
+      ],
+      "beard": "rehmanpolanski_beard_viking",
+      "morph": {
+       "age": 0.86,
+       "muscle": 0.3,
+       "weight": 0.28,
+       "proportions": 0.45
+      }
+     },
+     "hl_hwyl_bonesinger_bf08": {
+      "region": "bf08_fellbands",
+      "head": "bdt_m_hl_hwyl_bonesinger_bone_pipes",
+      "torso": "bdt_m_bf08_hornbairn_lt_plates",
+      "gloves": "bdt_m_bf08_hide_mitts",
+      "legs": "bdt_m_bf08_wool_trews",
+      "feet": "bdt_m_bf08_fur_brogues",
+      "back": "bdt_m_bf08_lt_mantle",
+      "hold": {
+       "R": "msh_fell_icecutter_war_pick",
+       "L": "msh_fell_slate_targe"
+      },
+      "body_from": "fellgangs",
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc",
+      "label": "Hwyl Bonesinger \u00b7 Bigun of the Hornbairns (BF-08b)",
+      "ancestry": {
+       "caucasian": 0.82,
+       "asian": 0.12,
+       "african": 0.06
+      },
+      "skin": [
+       "#cfa283"
+      ],
+      "hair_colors": [
+       "#3a2a1c"
+      ],
+      "eye_colors": [
+       "#3a4a3a"
+      ],
+      "beard": "Goatee",
+      "morph": {
+       "age": 0.5,
+       "muscle": 0.62,
+       "weight": 0.24,
+       "proportions": 0.55
+      }
+     },
+     "hl_millstone_bf13": {
+      "region": "bf13_goldclaws",
+      "head": "bdt_m_bf13_lacquer_casque",
+      "torso": "bdt_m_bf13_lacquer_lamellar",
+      "gloves": "bdt_m_bf13_lacquer_vambraces",
+      "legs": "bdt_m_bf13_split_apron",
+      "feet": "bdt_m_bf13_bone_sandals",
+      "back": "bdt_m_hl_millstone_millstone",
+      "hold": {
+       "R": "msh_lizardman_ge_dagger_axe"
+      },
+      "body_from": "lizardmen",
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc",
+      "label": "Millstone \u00b7 the Goldclaws' Bulwark (BF-13)"
+     },
+     "hl_tally_bone_bf13": {
+      "region": "bf13_goldclaws",
+      "head": "bdt_m_bf13_verdigris_casque",
+      "torso": "bdt_m_bf13_bone_tallies",
+      "gloves": "bdt_m_bf13_reed_cuffs",
+      "legs": "bdt_m_bf13_split_apron",
+      "feet": "bdt_m_bf13_bone_sandals",
+      "back": "bdt_m_hl_tally_bone_tally_rack",
+      "hold": {
+       "R": "msh_lizardman_spear"
+      },
+      "body_from": "lizardmen",
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc",
+      "label": "the Tally-Bone \u00b7 Tender of the Goldclaws (BF-13)"
+     },
+     "hl_sixth_bf14": {
+      "region": "bf14_ifrilen",
+      "head": "bdt_m_hl_sixth_six_helm",
+      "torso": "bdt_m_bf14_lac_lamellar",
+      "gloves": "bdt_m_bf14_lac_gloves",
+      "legs": "bdt_m_bf14_wool_breeches",
+      "feet": "bdt_m_bf14_riding_boots",
+      "back": "bdt_m_bf14_indigo_cloak",
+      "hold": {
+       "R": "msh_tabisti_verge_arquebus"
+      },
+      "body_from": "tabisti",
+      "beard": null,
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc",
+      "label": "Sixth \u00b7 Holder of the Clutch (BF-14 Ifrilen)",
+      "ancestry": {
+       "asian": 0.72,
+       "caucasian": 0.16,
+       "african": 0.12
+      },
+      "skin": [
+       "#8a603e"
+      ],
+      "hair_colors": [
+       "#110e0c"
+      ],
+      "eye_colors": [
+       "#24180f"
+      ],
+      "morph": {
+       "age": 0.36,
+       "muscle": 0.66,
+       "weight": 0.12,
+       "proportions": 0.58
+      }
      }
     },
     "female": {
@@ -37301,6 +37486,161 @@
        "muscle": 0.74,
        "weight": 0.24,
        "proportions": 0.55
+      }
+     },
+     "hl_hwyl_bonesinger_bf08": {
+      "region": "bf08_fellbands",
+      "head": "bdt_f_hl_hwyl_bonesinger_bone_pipes",
+      "torso": "bdt_f_bf08_hornbairn_lt_plates",
+      "gloves": "bdt_f_bf08_hide_mitts",
+      "legs": "bdt_f_bf08_wool_trews",
+      "feet": "bdt_f_bf08_fur_brogues",
+      "back": "bdt_f_bf08_lt_mantle",
+      "hold": {
+       "R": "msh_fell_icecutter_war_pick",
+       "L": "msh_fell_slate_targe"
+      },
+      "body_from": "fellgangs",
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc",
+      "label": "Hwyl Bonesinger \u00b7 Bigun of the Hornbairns (BF-08b)",
+      "ancestry": {
+       "caucasian": 0.82,
+       "asian": 0.12,
+       "african": 0.06
+      },
+      "skin": [
+       "#cfa283"
+      ],
+      "hair_colors": [
+       "#3a2a1c"
+      ],
+      "eye_colors": [
+       "#3a4a3a"
+      ],
+      "morph": {
+       "age": 0.5,
+       "muscle": 0.62,
+       "weight": 0.24,
+       "proportions": 0.55
+      }
+     },
+     "hl_millstone_bf13": {
+      "region": "bf13_goldclaws",
+      "head": "bdt_f_bf13_lacquer_casque",
+      "torso": "bdt_f_bf13_lacquer_lamellar",
+      "gloves": "bdt_f_bf13_lacquer_vambraces",
+      "legs": "bdt_f_bf13_split_apron",
+      "feet": "bdt_f_bf13_bone_sandals",
+      "back": "bdt_f_hl_millstone_millstone",
+      "hold": {
+       "R": "msh_lizardman_ge_dagger_axe"
+      },
+      "body_from": "lizardmen",
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc",
+      "label": "Millstone \u00b7 the Goldclaws' Bulwark (BF-13)"
+     },
+     "hl_tally_bone_bf13": {
+      "region": "bf13_goldclaws",
+      "head": "bdt_f_bf13_verdigris_casque",
+      "torso": "bdt_f_bf13_bone_tallies",
+      "gloves": "bdt_f_bf13_reed_cuffs",
+      "legs": "bdt_f_bf13_split_apron",
+      "feet": "bdt_f_bf13_bone_sandals",
+      "back": "bdt_f_hl_tally_bone_tally_rack",
+      "hold": {
+       "R": "msh_lizardman_spear"
+      },
+      "body_from": "lizardmen",
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc",
+      "label": "the Tally-Bone \u00b7 Tender of the Goldclaws (BF-13)"
+     },
+     "hl_lacquer_nails_bf14": {
+      "region": "bf14_ifrilen",
+      "head": "bdt_f_hl_lacquer_nails_lac_headdress",
+      "torso": "bdt_f_bf14_lac_lamellar",
+      "gloves": "bdt_f_bf14_lac_gloves",
+      "legs": "bdt_f_bf14_wool_breeches",
+      "feet": "bdt_f_bf14_riding_boots",
+      "back": "bdt_f_bf14_indigo_cloak",
+      "hold": {
+       "R": "msh_tabisti_verge_arquebus"
+      },
+      "body_from": "tabisti",
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc",
+      "label": "Lacquer-Nails \u00b7 the Ifrilen's Fence in Mungo (BF-14)",
+      "ancestry": {
+       "asian": 0.66,
+       "caucasian": 0.24,
+       "african": 0.1
+      },
+      "skin": [
+       "#c69870"
+      ],
+      "hair_colors": [
+       "#1b1612"
+      ],
+      "eye_colors": [
+       "#2a1e14"
+      ],
+      "morph": {
+       "age": 0.3,
+       "muscle": 0.3,
+       "weight": 0.22,
+       "proportions": 0.55
+      }
+     },
+     "hl_marta_ninefinger_pf08": {
+      "region": "pf08_bargewreckers",
+      "head": "bdt_f_pf08_speaker_cap",
+      "torso": "bdt_f_pf08_speaker_coat",
+      "gloves": "bdt_f_pf08_net_mitts",
+      "legs": "bdt_f_pf08_wool_breeks",
+      "feet": "bdt_f_pf08_wading_boots",
+      "back": "bdt_f_hl_marta_ninefinger_speaking_oar",
+      "hold": {
+       "R": "rep_nauen_barge_boathook"
+      },
+      "body_from": [
+       [
+        "iron_republic",
+        0.5
+       ],
+       [
+        "rustic_clansmen",
+        0.5
+       ]
+      ],
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc",
+      "label": "Marta Ninefinger \u00b7 PF-08 Bargewreckers",
+      "ancestry": {
+       "caucasian": 0.9,
+       "asian": 0.06,
+       "african": 0.04
+      },
+      "skin": [
+       "#dcb595"
+      ],
+      "hair_colors": [
+       "#8a6a48"
+      ],
+      "eye_colors": [
+       "#5a7484"
+      ],
+      "morph": {
+       "age": 0.56,
+       "muscle": 0.56,
+       "weight": 0.34,
+       "proportions": 0.5
       }
      }
     }
