@@ -1509,8 +1509,339 @@
      "venue": "workshop"
     }
    }
+  },
+  "trades-zeijani-west": {
+   "id": "trades-zeijani-west",
+   "name": "Trades: Zeijani, Pylon, Talia, Dilihan (Wave 2 nos. 2-3)",
+   "culture": "mixed",
+   "lineage": "native",
+   "pack": "trades-zeijani-west",
+   "native": true,
+   "defaultDoorH": 2.4,
+   "access": "ground",
+   "pieceCount": 19,
+   "tradeCount": 0,
+   "order": [
+    "zj_bakery",
+    "zj_butcher",
+    "zj_tannery",
+    "zj_school",
+    "zj_customs_house",
+    "zj_healers",
+    "zj_mine",
+    "zj_mill",
+    "zj_beetle_pen",
+    "zj_dairy_coop",
+    "zj_orchard",
+    "pyl_folio_vault",
+    "pyl_clockwork_bench",
+    "pyl_nonferrous_foundry",
+    "tal_powder_mill",
+    "tal_hydro_sawmill",
+    "dil_salt_pan_works",
+    "dil_skarn_foundry",
+    "dil_optical_relay"
+   ],
+   "trades": {},
+   "pieces": {
+    "zj_bakery": {
+     "name": "Zeijani bakehouse and oven yard",
+     "w": 15.2,
+     "d": 9.56,
+     "h": 6.455,
+     "variants": 1,
+     "family": "workshop",
+     "wealth": 0.5,
+     "types": [
+      "workshop"
+     ],
+     "doorH": 2.5,
+     "culture": "zeijani",
+     "venue": "workshop"
+    },
+    "zj_butcher": {
+     "name": "Zeijani butcher's and slaughter yard",
+     "w": 14.2,
+     "d": 9.06,
+     "h": 5.45,
+     "variants": 1,
+     "family": "workshop",
+     "wealth": 0.5,
+     "types": [
+      "workshop"
+     ],
+     "doorH": 2.5,
+     "culture": "zeijani",
+     "venue": "workshop"
+    },
+    "zj_tannery": {
+     "name": "Zeijani tannery",
+     "w": 15.24,
+     "d": 12.17,
+     "h": 5.23,
+     "variants": 1,
+     "family": "workshop",
+     "wealth": 0.5,
+     "types": [
+      "workshop"
+     ],
+     "doorH": 2.5,
+     "culture": "zeijani",
+     "venue": "workshop"
+    },
+    "zj_school": {
+     "name": "Zeijani clay-tablet scribe school",
+     "w": 16.2,
+     "d": 9.37,
+     "h": 7.22,
+     "variants": 1,
+     "family": "school",
+     "wealth": 0.5,
+     "types": [
+      "school",
+      "scriptorium"
+     ],
+     "doorH": 2.5,
+     "culture": "zeijani",
+     "venue": "school"
+    },
+    "zj_customs_house": {
+     "name": "Zeijani customs house",
+     "w": 14.3,
+     "d": 11.83,
+     "h": 7.135,
+     "variants": 1,
+     "family": "customs_house",
+     "wealth": 0.6,
+     "types": [
+      "customs_house",
+      "bonded_store"
+     ],
+     "doorH": 2.5,
+     "culture": "zeijani",
+     "venue": "customs_house"
+    },
+    "zj_healers": {
+     "name": "Zeijani house of healing",
+     "w": 13.3,
+     "d": 10.37,
+     "h": 7.305,
+     "variants": 1,
+     "family": "healers",
+     "wealth": 0.5,
+     "types": [
+      "healers",
+      "apothecary"
+     ],
+     "doorH": 2.5,
+     "culture": "zeijani",
+     "venue": "healers"
+    },
+    "zj_mine": {
+     "name": "Zeijani mine",
+     "w": 15.65,
+     "d": 13.3,
+     "h": 8.75,
+     "variants": 1,
+     "family": "workshop",
+     "wealth": 0.5,
+     "types": [
+      "workshop"
+     ],
+     "doorH": 2.5,
+     "culture": "zeijani",
+     "venue": "workshop"
+    },
+    "zj_mill": {
+     "name": "Zeijani beetle mill",
+     "w": 18.025,
+     "d": 12.75,
+     "h": 8.55,
+     "variants": 1,
+     "family": "workshop",
+     "wealth": 0.5,
+     "types": [
+      "workshop"
+     ],
+     "doorH": 2.5,
+     "culture": "zeijani",
+     "venue": "workshop"
+    },
+    "zj_beetle_pen": {
+     "name": "Zeijani staghorn-beetle pen",
+     "w": 17.3,
+     "d": 13.8,
+     "h": 5.45,
+     "variants": 1,
+     "family": "stable",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "stable",
+      "beetle_pen"
+     ],
+     "doorH": 2.5,
+     "culture": "zeijani",
+     "venue": "workshop"
+    },
+    "zj_dairy_coop": {
+     "name": "Zeijani dairy, byre and duck yard",
+     "w": 19.555,
+     "d": 8.6,
+     "h": 5.45,
+     "variants": 1,
+     "family": "workshop",
+     "wealth": 0.5,
+     "types": [
+      "workshop"
+     ],
+     "doorH": 2.5,
+     "culture": "zeijani",
+     "venue": "workshop"
+    },
+    "zj_orchard": {
+     "name": "Zeijani orchard terrace and packing shed",
+     "w": 14.06,
+     "d": 15.18,
+     "h": 5.45,
+     "variants": 1,
+     "family": "workshop",
+     "wealth": 0.5,
+     "types": [
+      "workshop"
+     ],
+     "doorH": 2.5,
+     "culture": "zeijani",
+     "venue": "workshop"
+    },
+    "pyl_folio_vault": {
+     "name": "Pylon Blueprint Folio Vault",
+     "w": 13.4,
+     "d": 17.0,
+     "h": 7.65,
+     "variants": 1,
+     "family": "folio_vault",
+     "wealth": 0.75,
+     "types": [
+      "folio_vault",
+      "archive",
+      "heist_target"
+     ],
+     "doorH": 2.4,
+     "culture": "pylon",
+     "venue": "folio_vault"
+    },
+    "pyl_clockwork_bench": {
+     "name": "Pylon clockwork and optics bench",
+     "w": 12.3,
+     "d": 11.35,
+     "h": 10.03,
+     "variants": 1,
+     "family": "workshop",
+     "wealth": 0.5,
+     "types": [
+      "workshop"
+     ],
+     "doorH": 2.6,
+     "culture": "pylon",
+     "venue": "workshop"
+    },
+    "pyl_nonferrous_foundry": {
+     "name": "Pylon nonferrous foundry",
+     "w": 16.3,
+     "d": 16.179,
+     "h": 13.0,
+     "variants": 1,
+     "family": "workshop",
+     "wealth": 0.5,
+     "types": [
+      "workshop"
+     ],
+     "doorH": 2.6,
+     "culture": "pylon",
+     "venue": "workshop"
+    },
+    "tal_powder_mill": {
+     "name": "Talian nitre works and gunpowder mill",
+     "w": 24.3,
+     "d": 18.3,
+     "h": 7.35,
+     "variants": 1,
+     "family": "workshop",
+     "wealth": 0.5,
+     "types": [
+      "workshop"
+     ],
+     "doorH": 2.6,
+     "culture": "talia",
+     "venue": "workshop"
+    },
+    "tal_hydro_sawmill": {
+     "name": "Talian hydro-sawmill",
+     "w": 24.5,
+     "d": 10.86,
+     "h": 7.429,
+     "variants": 1,
+     "family": "workshop",
+     "wealth": 0.5,
+     "types": [
+      "workshop"
+     ],
+     "doorH": 2.6,
+     "culture": "talia",
+     "venue": "workshop"
+    },
+    "dil_salt_pan_works": {
+     "name": "Dilihan Cut Salt Lake pan works and penal camp",
+     "w": 26.25,
+     "d": 20.93,
+     "h": 8.346,
+     "variants": 1,
+     "family": "salt_works",
+     "wealth": 0.5,
+     "types": [
+      "workshop",
+      "salt_works",
+      "penal_labor_site"
+     ],
+     "doorH": 2.5,
+     "culture": "dilihan",
+     "venue": "workshop"
+    },
+    "dil_skarn_foundry": {
+     "name": "Dilihan skarn bronze foundry",
+     "w": 19.3,
+     "d": 11.16,
+     "h": 10.012,
+     "variants": 1,
+     "family": "workshop",
+     "wealth": 0.5,
+     "types": [
+      "workshop"
+     ],
+     "doorH": 2.5,
+     "culture": "dilihan",
+     "venue": "workshop"
+    },
+    "dil_optical_relay": {
+     "name": "Dilihan Cut optical relay tower",
+     "w": 14.83,
+     "d": 8.08,
+     "h": 15.446,
+     "variants": 1,
+     "family": "signal_relay",
+     "wealth": 0.5,
+     "types": [
+      "signal_relay",
+      "workshop"
+     ],
+     "doorH": 2.5,
+     "culture": "dilihan",
+     "venue": "signal_relay"
+    }
+   }
   }
  },
- "kitCount": 7,
- "totalPieces": 57
+ "kitCount": 9,
+ "totalPieces": 99
 }
