@@ -93,7 +93,22 @@ def test_readback(tmp):
     j = copy.deepcopy(js)
     j['materials'].append(copy.deepcopy(j['materials'][0]))
     j['meshes'][0]['primitives'].append(dict(j['meshes'][0]['primitives'][0], material=1))
-    ok(has(readback(tmp, j, binc), 'material:', 'written 2 times'), 'read-back: two materials of one name')
+    ok(has(readback(tmp, j, binc), 'material:', 'written 2 times identically'), 'read-back: one material written twice')
+    j['materials'][1]['doubleSided'] = not j['materials'][0].get('doubleSided', False)
+    ok(not has(readback(tmp, j, binc), 'material:', 'written'),
+       'read-back: two materials of one name that differ (one sided, two sided) are both needed')
+
+    m = glb_readback.findings_for
+    unchecked = []
+    real_lint = glb_readback.lint
+    def starved(p):
+        raise MemoryError()
+    glb_readback.lint = starved
+    try:
+        f, _ = m([tmp], unchecked)
+    finally:
+        glb_readback.lint = real_lint
+    ok(f == {} and unchecked == [tmp], 'read-back: a file with no memory to read is not checked, never a finding')
 
     ok(glb_readback.fold('mesh: wall_12 primitive 3 has no NORMAL') == 'mesh: <mesh> primitive # has no NORMAL',
        'read-back: a key folds the mesh name and numbers')

@@ -14,6 +14,8 @@ longer reached pruned, the buffer repacked. Nothing here decodes an image or tou
 import array
 import json
 import math
+import mmap
+import os
 import struct
 import sys
 
@@ -41,6 +43,28 @@ def load(path):
     if js is None:
         raise ValueError('%s has no JSON chunk' % path)
     return js, binc
+
+
+def view(path):
+    """The whole file as a read-only memoryview over a memory map: nothing is copied into the
+    process, so a 400 MB kit GLB is read through the page cache. Slices are views too; take
+    bytes() of a slice that must outlive it or be decoded."""
+    with open(path, 'rb') as f:
+        if os.fstat(f.fileno()).st_size == 0:
+            return memoryview(b'')
+        return memoryview(mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ))
+
+
+def load_json(path):
+    """The JSON chunk alone, without reading the binary chunk (bounds and names need no more)."""
+    with open(path, 'rb') as f:
+        head = f.read(20)
+        if len(head) < 20:
+            raise ValueError('%s is too short for a glTF binary' % path)
+        magic, version, _length, clen, ctype = struct.unpack('<4sIIII', head)
+        if magic != b'glTF' or version != 2 or ctype != JSON_CHUNK:
+            raise ValueError('%s is not a glTF 2 binary with a JSON chunk first' % path)
+        return json.loads(f.read(clen).decode('utf-8'))
 
 
 def save(path, js, binc):

@@ -136,14 +136,18 @@ def extra_checks(f, js, binc):
         if wrapper in tops:
             out.append('scene: the wrapper Godot makes is named "%s", as a top node: one is renamed "%s2"' % (wrapper, wrapper))
     mats = js.get('materials', [])
+    # Only a byte-identical copy is a fault (the exporter did not share one material). Two materials
+    # under one name that differ (one sided and double sided, another factor) are both needed: Godot
+    # keeps them apart whatever their names.
     seen = {}
     for m in mats:
         nm = m.get('name', '')
-        seen[nm] = seen.get(nm, 0) + 1
-    for nm, c in seen.items():
+        sig = json.dumps(m, sort_keys=True)
+        seen[(nm, sig)] = seen.get((nm, sig), 0) + 1
+    for (nm, _sig), c in seen.items():
         if nm and c > 1:
             for _ in range(c - 1):
-                out.append('material: "%s" is written %d times' % (nm, c))
+                out.append('material: "%s" is written %d times identically' % (nm, c))
     images = js.get('images', [])
     hashes = {}
     for i, im in enumerate(images):
@@ -209,8 +213,7 @@ def lint(path):
     """[(message)] for one written GLB, in the game's profile."""
     opts = {'animated': True}
     f = glb_lint.File(path)
-    with open(path, 'rb') as fh:
-        data = fh.read()
+    data = glb.view(path)   # a memory map: the big kits (400 MB) are not copied into the process
     js, binc = glb_lint.lint_container(f, data)
     if js is None or f.errors:
         return list(f.errors)
@@ -240,12 +243,18 @@ def key_prefix(path):
     return '%s/%s' % (os.path.basename(os.path.dirname(p)), os.path.basename(p)[:-4])
 
 
-def findings_for(paths):
+def findings_for(paths, unchecked=None):
+    """Findings by key. A file the machine has no memory to read is put in unchecked (when given):
+    it is not checked, never a finding, so it never enters a baseline or counts as shrunk."""
     findings, detail = {}, {}
     for p in paths:
         pre = key_prefix(p)
         try:
             msgs = lint(p)
+        except MemoryError:
+            if unchecked is not None:
+                unchecked.append(p)
+            continue
         except Exception as e:  # a file the reader cannot parse is a finding, not a crash
             msgs = ['container: unreadable (%s)' % type(e).__name__]
         for m in msgs:
@@ -282,8 +291,12 @@ def check(paths, argv=()):
     if skipped:
         print('glb_readback: %d LFS pointer(s) not read (git lfs pull them): %s' % (
             len(skipped), ', '.join(key_prefix(p) for p in skipped[:6])))
-    findings, detail = findings_for(paths)
-    pres = set(key_prefix(p) + ': ' for p in paths)
+    unchecked = []
+    findings, detail = findings_for(paths, unchecked)
+    if unchecked:
+        print('glb_readback: %d file(s) not checked, out of memory (their baseline keys are kept): %s' % (
+            len(unchecked), ', '.join(key_prefix(p) for p in unchecked)))
+    pres = set(key_prefix(p) + ': ' for p in paths if p not in unchecked)
     return ratchet.main(NAME, findings, list(argv), detail, scope=lambda k: k[:k.find(': ') + 2] in pres)
 
 
