@@ -100,9 +100,17 @@ PIECE (one prototype; every method draws into the piece and records its collider
     hearth(x,z,w=1.2,d=0.8,ry=0)  oven_beehive(x,z,r=1.0,ry=0)  kiln(x,z,r=1.3)  furnace(x,z,w,d,h,ry)  forge(x,z,ry)
     anvil(x,z,ry)  vat(x,z,r,h, liquid=True)  tun(x,z,r,h,ry)  still(x,z,ry)  pit(x,z,w,d,h=0.6, liquid=True)
     hooks_rail(a,b,y)  block(x,z)  rack(x,z,w,h,ry)  loom(x,z,ry)  millstones(x,z,r)  waterwheel(x,z,r,w,axis)
-    churn(x,z)  cheese_rack(x,z,w,ry)  crates(x,z,n,ry)  sacks(x,z,n)  barrel(x,z)  trough(x,z,w,ry)  pen(x0,z0,x1,z1,h)
+    churn(x,z)  cheese_rack(x,z,w,ry)  crates(x,z,n,ry)  sacks(x,z,n)  barrel(x,z)  trough(x,z,w,ry)  pen(x0,z0,x1,z1,h,
+    gate_side='front', skip=())
     coop(x,z,ry)  headframe(x,z,h)  derrick(x,z,h,ry)  slipway(x0,z0,x1,z1, drop)  hull_frame(x,z,l,b,ry)  deck(x0,z0,x1,
     z1,y, piles=True)  awning(x0,z0,x1,z1,y_lo,y_hi)  bier(x,z,ry)  stele(x,z,h)  lamp(x,y,z)  rug(x,z,w,d,ry)
+  Walk lanes: every fitted-interior method above is a FITTING; `with p.fitting(name): ...` groups any other drawing
+    (p.box hide piles, fire-pit plinths) into one. At compile() a fitting standing in a door's walk lane (walkFrom ->
+    walkTo, LANE_R 0.42 m either side, from LANE_STEP 0.42 m to LANE_HEAD 1.95 m over the floor) slides sideways or
+    deeper in to the nearest clear spot that does not push it into walls (meta 'laneMoved'), or is left out with a
+    warning (meta 'laneDropped'). Lay fittings sensibly anyway; this is the safety net, not the layout.
+  Door bar: style() raises any door_h under DOOR_H_MIN (2.25 m) and the storey to match; build_shell grows storeys to
+    clear their openings (upper storeys >= 2.65 m); shelters size their walls from the door (Dalab 3.6 m doors fit).
   Lighting (KratorKitLighting): room(name, x0,z0,x1,z1, y0, y1, enclosed=True, fixtures=1) records a room and its ceiling
     fixture(s); interiorBox = the enclosed rooms' box; fixture(pos, kind, floorY, ceilY, range, amp) adds one by hand.
   Meta: p.io = {...} (workshops: ruling, inputs, outputs, station);  p.meta[...] = anything extra.
@@ -144,6 +152,7 @@ TRADE TEMPLATES (the trade layer; one function per trade form, each takes (key, 
 
 from __future__ import annotations
 
+import contextlib
 import dataclasses
 import json
 import math
@@ -493,7 +502,13 @@ STYLES: Dict[str, CultureStyle] = {
 def style(culture: str, **overrides) -> CultureStyle:
     """The culture's style (a copy), with any field overridden."""
     st = STYLES.get(culture) or CultureStyle(culture)
-    return dataclasses.replace(st, **overrides)
+    st = dataclasses.replace(st, **overrides)
+    if st.door_h < DOOR_H_MIN:          # the walk-in bar: every doorway clears the esper walker with headroom
+        st = dataclasses.replace(st, door_h=DOOR_H_MIN, storey_h=max(st.storey_h, DOOR_H_MIN + 0.45))
+    return st
+
+
+DOOR_H_MIN = 2.25
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -516,6 +531,19 @@ class Opening:
     approach: float = 2.4              # walk-in start distance before the threshold (on the `out` side)
     frame: bool = True
     pair: Optional[bool] = None
+
+
+# a door's walk lane (Piece.fitting): the esper walker's capsule radius 0.36 + margin; what it steps over; its height + margin
+LANE_R = 0.42
+LANE_STEP = 0.42
+LANE_HEAD = 1.95
+
+
+def _quat_to_mat(q) -> np.ndarray:
+    x, y, z, w = (float(v) for v in q)
+    return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+                     [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                     [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
 
 
 def _quat_from_mat(R: np.ndarray) -> Tuple[float, float, float, float]:
@@ -593,6 +621,8 @@ class Piece:
         self.y0 = 0.0
         self.non_structural: set = {"fabric"}
         self._door_id = 0
+        self._fittings: List[Dict[str, Any]] = []
+        self._fit_depth = 0
 
     # -- materials --------------------------------------------------------------------------------------------------
     def add_mat(self, role: str, spec_or_culture, lib: Optional[str] = None, **kw) -> str:
@@ -2272,12 +2302,14 @@ class Piece:
         self.pit(x, z, w, 0.5, 0.5, y, liquid, role="trim", ry=ry)
 
     def pen(self, x0: float, z0: float, x1: float, z1: float, h: float = 1.1, y: Optional[float] = None,
-            gate_side: str = "front", gate_w: float = 1.2, role: str = "timber") -> None:
-        """A post-and-rail pen with a gap (gate) on one side."""
+            gate_side: str = "front", gate_w: float = 1.2, role: str = "timber", skip: Sequence[str] = ()) -> None:
+        """A post-and-rail pen with a gap (gate) on one side; `skip` sides another wall closes (e.g. the shed's)."""
         y = self._y(y)
         sides = {"front": ((x0, z1), (x1, z1)), "back": ((x1, z0), (x0, z0)), "left": ((x0, z0), (x0, z1)),
                  "right": ((x1, z1), (x1, z0))}
         for name, (a, b) in sides.items():
+            if name in skip:
+                continue
             L = math.hypot(b[0] - a[0], b[1] - a[1])
             d = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
             segs = [(0.0, L)] if name != gate_side else [(0.0, L / 2 - gate_w / 2), (L / 2 + gate_w / 2, L)]
@@ -2440,6 +2472,177 @@ class Piece:
         y = self._y(y)
         self.box("fabric", (x, y + 0.006, z), (w, 0.012, d), ry=ry, collide=False)
 
+    # -- walk lanes ---------------------------------------------------------------------------------------------------
+    @contextlib.contextmanager
+    def fitting(self, name: str = "fitting"):
+        """Group what is drawn inside as ONE movable fitting: `with p.fitting('hide pile'): p.box(...)`. Every fitted-
+        interior method (counter, bench, table, shelves, hearth, ovens, vats, racks, sacks...) is already one. At
+        compile() a fitting that stands in a door's walk lane (walkFrom -> walkTo, the esper walker's 0.36 m capsule
+        plus a margin, from a 0.42 m step up to 1.95 m) is slid sideways (or deeper in) to the nearest clear spot that
+        does not push it further into walls; failing that it is left out, with a warning, and listed in
+        meta['laneDropped']."""
+        if self._fit_depth > 0:
+            self._fit_depth += 1
+            try:
+                yield
+            finally:
+                self._fit_depth -= 1
+            return
+        mb = self.mb
+        snap = {m: len(v) for m, v in mb._pos.items()}
+        c0, f0 = len(self.colliders), len(self.fixtures)
+        self._fit_depth = 1
+        try:
+            yield
+        finally:
+            self._fit_depth = 0
+        chunks = {m: (snap.get(m, 0), len(v)) for m, v in mb._pos.items() if len(v) > snap.get(m, 0)}
+        if chunks:
+            self._fittings.append({"name": name, "chunks": chunks, "cols": (c0, len(self.colliders)),
+                                   "fix": (f0, len(self.fixtures))})
+
+    def _lanes(self) -> List[Tuple]:
+        out = []
+        for d in self.portals:
+            if d.get("kind") != "door" or "walkFrom" not in d:
+                continue
+            f, t = d["walkFrom"], d["walkTo"]
+            out.append((float(f[0]), float(f[2]), float(t[0]), float(t[2]), min(float(f[1]), float(t[1])),
+                        max(float(f[1]), float(t[1])), d.get("id")))
+        return out
+
+    @staticmethod
+    def _lane_hits(bb, lanes) -> List[Tuple]:
+        x0, y0, z0, x1, y1, z1 = bb
+        hits = []
+        for L in lanes:
+            fx, fz, tx, tz, ylo, yhi, _ = L
+            if y1 <= ylo + LANE_STEP or y0 >= yhi + LANE_HEAD:
+                continue
+            n = max(2, int(math.hypot(tx - fx, tz - fz) / 0.05))
+            for i in range(n + 1):
+                px, pz = fx + (tx - fx) * i / n, fz + (tz - fz) * i / n
+                if math.hypot(max(x0 - px, 0.0, px - x1), max(z0 - pz, 0.0, pz - z1)) < LANE_R:
+                    hits.append(L)
+                    break
+        return hits
+
+    def _fit_bb(self, F) -> Tuple[float, ...]:
+        pts = np.vstack([self.mb._pos[m][i] for m, (a, b) in F["chunks"].items() for i in range(a, b)])
+        lo, hi = pts.min(axis=0), pts.max(axis=0)
+        return (float(lo[0]), float(lo[1]), float(lo[2]), float(hi[0]), float(hi[1]), float(hi[2]))
+
+    def _resolve_lanes(self) -> None:
+        if not self._fittings:
+            return
+        lanes = self._lanes()
+        if not lanes:
+            return
+        owned = set()
+        for F in self._fittings:
+            owned.update(range(*F["cols"]))
+
+        def col_bb(c):
+            R = _quat_to_mat(c[6:10])
+            he = np.abs(R) @ (np.array(c[3:6]) / 2.0)
+            return (c[0] - he[0], c[1] - he[1], c[2] - he[2], c[0] + he[0], c[1] + he[1], c[2] + he[2])
+
+        solid = [col_bb(c) for i, c in enumerate(self.colliders) if i not in owned and c is not None]
+
+        def overlaps(bb):
+            x0, y0, z0, x1, y1, z1 = bb
+            k = 0
+            for (a0, b0, c0, a1, b1, c1) in solid:
+                if b1 <= y0 + 0.05 or b0 >= y1 - 0.02:
+                    continue
+                if a0 < x1 - 0.03 and a1 > x0 + 0.03 and c0 < z1 - 0.03 and c1 > z0 + 0.03:
+                    k += 1
+            return k
+
+        def room_of(bb):
+            cx, cz = (bb[0] + bb[3]) / 2, (bb[2] + bb[5]) / 2
+            for r in self.rooms:
+                b = r["box"]
+                if b[0] <= cx <= b[3] and b[2] <= cz <= b[5] and b[1] - 0.3 <= bb[1] <= b[4]:
+                    return b
+            return None
+
+        dropped = []
+        for F in self._fittings:
+            bb = self._fit_bb(F)
+            hits = self._lane_hits(bb, lanes)
+            if not hits:
+                solid.append(bb)
+                continue
+            base_ov = overlaps(bb)
+            rm = room_of(bb)
+            fx, fz, tx, tz = hits[0][:4]
+            L = math.hypot(tx - fx, tz - fz) or 1.0
+            ax, az = (tx - fx) / L, (tz - fz) / L
+            dirs = [(-az, ax), (az, -ax), (ax, az)]
+            best = None
+            for k in range(1, 41):
+                dist = 0.1 * k
+                for (dx, dz) in dirs:
+                    ox, oz = dx * dist, dz * dist
+                    nb = (bb[0] + ox, bb[1], bb[2] + oz, bb[3] + ox, bb[4], bb[5] + oz)
+                    if self._lane_hits(nb, lanes) or overlaps(nb) > base_ov:
+                        continue
+                    if rm is not None:
+                        cx, cz = (nb[0] + nb[3]) / 2, (nb[2] + nb[5]) / 2
+                        if not (rm[0] <= cx <= rm[3] and rm[2] <= cz <= rm[5]):
+                            continue
+                    best = (ox, oz, nb)
+                    break
+                if best:
+                    break
+            if best is None:
+                dropped.append(F)
+                print(f"  WARNING {self.key}: fitting '{F['name']}' stands in door lane {hits[0][6]} with no clear spot -- left out")
+                continue
+            ox, oz, nb = best
+            off = np.array([ox, 0.0, oz], np.float32)
+            for m, (a, b) in F["chunks"].items():
+                for i in range(a, b):
+                    self.mb._pos[m][i] = self.mb._pos[m][i] + off
+            for i in range(*F["cols"]):
+                c = self.colliders[i]
+                c[0] = round(c[0] + ox, 4)
+                c[2] = round(c[2] + oz, 4)
+            for i in range(*F["fix"]):
+                fp = self.fixtures[i]["pos"]
+                fp[0] = round(fp[0] + ox, 4)
+                fp[2] = round(fp[2] + oz, 4)
+            self.meta.setdefault("laneMoved", []).append(F["name"])
+            solid.append(nb)
+        if dropped:
+            self.meta["laneDropped"] = [F["name"] for F in dropped]
+            drop_cols = set()
+            drop_chunks: Dict[str, set] = {}
+            for F in dropped:
+                drop_cols.update(range(*F["cols"]))
+                for m, (a, b) in F["chunks"].items():
+                    drop_chunks.setdefault(m, set()).update(range(a, b))
+            self.colliders = [c for i, c in enumerate(self.colliders) if i not in drop_cols]
+            mb = self.mb
+            for m, gone in drop_chunks.items():
+                P, N, U, I = mb._pos[m], mb._nrm[m], mb._uv[m], mb._idx[m]
+                nP, nN, nU, nI = [], [], [], []
+                old_base = new_base = 0
+                for i in range(len(P)):
+                    nv = len(P[i])
+                    if i not in gone:
+                        nP.append(P[i]); nN.append(N[i]); nU.append(U[i])
+                        nI.append((I[i].astype(np.int64) - old_base + new_base).astype(np.uint32))
+                        new_base += nv
+                    old_base += nv
+                if nP:
+                    mb._pos[m], mb._nrm[m], mb._uv[m], mb._idx[m], mb._vcount[m] = nP, nN, nU, nI, new_base
+                else:
+                    for dct in (mb._pos, mb._nrm, mb._uv, mb._idx, mb._vcount):
+                        dct.pop(m, None)
+        self._fittings = []
+
     # -- lighting & meta --------------------------------------------------------------------------------------------
     def room(self, name: str, x0: float, z0: float, x1: float, z1: float, y0: float, y1: float, enclosed: bool = True,
              fixtures: int = 1, lamps: bool = False) -> Dict[str, Any]:
@@ -2469,6 +2672,7 @@ class Piece:
     # -- finishing --------------------------------------------------------------------------------------------------
     def compile(self) -> Dict[str, Any]:
         """Compile the meshes (one primitive per material, triangles sorted by height) and the prototype meta."""
+        self._resolve_lanes()
         prims = self.mb.compile_primitives()
         assert prims, f"{self.key}: no geometry"
         allp = np.vstack([p["pos"] for p in prims])
@@ -2521,6 +2725,26 @@ class Piece:
             meta["io"] = self.io
         meta.update(self.meta)
         return {"prims": out_prims, "meta": meta}
+
+
+# the fitted-interior methods are fittings (movable out of door walk lanes at compile; see Piece.fitting)
+_FITTING_METHODS = ("counter", "bench", "table", "desk", "shelves", "pigeonholes", "strongbox", "chest", "bed", "bunk",
+                    "hearth", "oven_beehive", "kiln", "furnace", "anvil", "forge", "vat", "tun", "still", "pit",
+                    "hooks_rail", "block", "rack", "loom", "millstones", "churn", "cheese_rack", "crates", "sacks",
+                    "barrel", "trough", "coop", "bier", "stele")
+
+
+def _as_fitting(fn):
+    def run(self, *a, **kw):
+        with self.fitting(fn.__name__):
+            return fn(self, *a, **kw)
+    run.__name__, run.__doc__, run.__wrapped__ = fn.__name__, fn.__doc__, fn
+    return run
+
+
+for _nm in _FITTING_METHODS:
+    if hasattr(Piece, _nm):
+        setattr(Piece, _nm, _as_fitting(getattr(Piece, _nm)))
 
 
 def _rect_minus(rects, holes):
@@ -2708,7 +2932,7 @@ def write_pack(pack: str, pieces: Sequence[Piece], title: Optional[str] = None, 
     check_pack_meta(doc)
     meta_path = out_dir / f"{pack}.glb.json"
     tmpj = meta_path.with_suffix(".json.tmp")
-    tmpj.write_text(json.dumps(doc, indent=1, allow_nan=False), encoding="utf-8")
+    tmpj.write_bytes((json.dumps(doc, indent=1, allow_nan=False) + "\n").encode("utf-8"))   # LF on every OS
     os.replace(tmpj, meta_path)
     if manifest:
         merge_manifest(pack, pieces, doc, title=title, culture=culture or (cultures[0] if len(cultures) == 1 else "mixed"),
@@ -2786,7 +3010,7 @@ def merge_manifest(pack: str, pieces: Sequence[Piece], doc: Dict[str, Any], titl
         man["kitCount"] = len(man["kits"])
         man["totalPieces"] = sum(len(k.get("order", [])) for k in man["kits"].values())
         tmp = path.with_suffix(".json.tmp")
-        tmp.write_text(json.dumps(man, indent=1, sort_keys=False, allow_nan=False), encoding="utf-8")
+        tmp.write_bytes((json.dumps(man, indent=1, sort_keys=False, allow_nan=False) + "\n").encode("utf-8"))
         os.replace(tmp, path)
     finally:
         if fd is not None:
@@ -2962,8 +3186,8 @@ def build_shell(p: Piece, w: float, d: float, storeys: int = 1, roof: Optional[s
     roof = roof or st.roof
     sh = storey_h or st.storey_h
     fr = list(front) if front is not None else [Opening(0.0, kind="door")]
-    if storeys == 1:
-        # the storey must clear every opening's head (+0.35 m lintel/arch); doors default to the style's door_h
+    if True:
+        # the ground storey must clear every opening's head (+0.4 m lintel/arch); doors default to the style's door_h
         def _top(o: Opening) -> float:
             if o.kind == "window":
                 return (o.sill or st.window[2]) + (o.h or st.window[1])
@@ -2976,10 +3200,12 @@ def build_shell(p: Piece, w: float, d: float, storeys: int = 1, roof: Optional[s
     if plinth:
         p.ground_slab(ox0 - 0.15, oz0 - 0.15, ox1 + 0.15, oz1 + 0.15)
     y0 = p.y0
+    # upper storeys: 2.2 m headroom over the floor slab and room for a window row
+    uh = max(st.upper_h, 2.65, (st.window[2] + st.window[1] + 0.4) if windows and st.window[0] > 0 else 0.0)
     floors = [y0]
     for i in range(1, storeys):
-        floors.append(floors[-1] + (sh if i == 1 else st.upper_h))
-    top = floors[-1] + (sh if storeys == 1 else st.upper_h)
+        floors.append(floors[-1] + (sh if i == 1 else uh))
+    top = floors[-1] + (sh if storeys == 1 else uh)
     # stairs: stair = {'x','z','dir','w'} -- the foot of the first flight (inside the shell); each further flight is
     # offset sideways by w + 0.15 so flights never overlap. The wells are cut from the upper floors.
     holes_by_floor: Dict[int, List[Tuple[float, float, float, float]]] = {}
@@ -3135,7 +3361,7 @@ def trade_dairy(key: str, culture: str, w: float = 9.0, d: float = 7.0, **kw) ->
     p = _new(key, culture, "dairy", **kw)
     s = build_shell(p, w, d, roof=kw.get("roof"), room_name="churn_room")
     mz = (s.z0 + s.z1) / 2 - 0.4
-    p.wall((s.x0, mz), (s.x1, mz), s.top - p.y0 - 0.02, t=0.15, openings=[Opening(0.0, kind="door", w=1.0, out=-1)], role="wall_in", probe=False)
+    p.wall((s.x0, mz), (s.x1, mz), s.top - p.y0 - 0.02, t=0.15, openings=[Opening(0.0, kind="door", w=1.0, out=-1, approach=1.2, inside=1.2)], role="wall_in", probe=False)
     for i in range(3):
         p.churn(s.x0 + 0.8 + i * 0.7, s.z1 - 0.6)
     p.table(1.2, (mz + s.z1) / 2 + 0.2, 1.8, 0.8)
@@ -3366,11 +3592,11 @@ def trade_sty_coop(key: str, culture: str, w: float = 10.0, d: float = 8.0, **kw
     """Sty and coop: a low shed (feed store, troughs) opening onto a railed pen, hen coops."""
     p = _new(key, culture, "sty_coop", **kw)
     s = build_shell(p, w, 4.0, cx=0.0, cz=-d / 2 + 2.0, roof=kw.get("roof") or ("shed" if p.style.roof == "flat" else p.style.roof),
-                    storey_h=2.4, front=[Opening(-w / 4, kind="door"), Opening(w / 4, kind="arch", w=1.4, h=1.5, arch="flat")],
-                    room_name="sty_shed", windows=False)
+                    storey_h=max(2.6, p.style.door_h + 0.4), windows=False, room_name="sty_shed",
+                    front=[Opening(-w / 4, kind="door"), Opening(w / 4, kind="hole", w=1.2, h=1.1, arch="flat")])
     p.trough(-w / 4 + 1.2, s.z0 + 0.6, 1.6)
     p.sacks(s.x0 + 0.5, s.z0 + 0.3, 4)
-    p.pen(-w / 2 + 0.2, -d / 2 + 4.1, w / 2 - 0.2, d / 2 - 0.2, gate_side="front")
+    p.pen(-w / 2 + 0.2, -d / 2 + 4.1, w / 2 - 0.2, d / 2 - 0.2, gate_side="front", skip=("back",))
     p.trough(w / 4, d / 2 - 1.5, 1.6)
     p.coop(-w / 4, d / 2 - 1.4)
     p.coop(-w / 4 - 1.8, d / 2 - 1.6, ry=0.3)
@@ -3396,9 +3622,10 @@ def trade_dye_yard(key: str, culture: str, w: float = 13.0, d: float = 10.0, **k
                 front=[Opening(0.0, kind="door")])
     p.compound_wall(-w / 2 + 0.2, -d / 2 + hd, w / 2 - 0.2, d / 2 - 0.2, 2.3, gates={"front": [Opening(0.0, kind="gate")]}, skip=("back",))
     for i in range(3):
-        x = -w / 2 + 2.0 + i * 1.8
-        p.box("trim", (x, p.y0 + 0.25, -d / 2 + hd + 1.6), (1.4, 0.5, 1.4))
-        p.vat(x, -d / 2 + hd + 1.6, 0.55, 0.7, y=p.y0 + 0.5, role="bronze" if i == 1 else "plank")
+        x = -0.2 + i * 1.8
+        with p.fitting("dye vat"):
+            p.box("trim", (x, p.y0 + 0.25, -d / 2 + hd + 1.6), (1.4, 0.5, 1.4))
+            p.vat(x, -d / 2 + hd + 1.6, 0.55, 0.7, y=p.y0 + 0.5, role="bronze" if i == 1 else "plank")
     for i in range(3):
         p.rack(w / 2 - 1.6 - i * 1.9, d / 2 - 2.2, 1.6, 2.2, hangs="fabric", n=3)
     p.room("yard", -w / 2, -d / 2 + hd, w / 2, d / 2, p.y0, p.y0 + 3.0, enclosed=False, fixtures=0)
@@ -3413,22 +3640,24 @@ def trade_ferry_stage(key: str, culture: str, w: float = 6.0, d: float = 12.0, d
     p.y0 = deck_y
     p.stairs(0.0, -d / 2 - 1.5, "+z", 1.6, 0.0, deck_y)
     s = build_shell(p, 3.4, 3.0, cx=-w / 2 + 1.8, cz=-d / 2 + 1.7, plinth=False, roof=kw.get("roof") or "shed",
-                    front=[Opening(0.0, kind="door")], storey_h=2.6, room_name="booth", windows=False)
-    p.counter((s.x0 + s.x1) / 2, s.z1 - 0.5, 1.6, 0.5, 1.0)
+                    front=[Opening(-0.6, kind="door", inside=1.2)], storey_h=max(2.6, p.style.door_h + 0.4), room_name="booth",
+                    windows=False)
+    p.counter(s.x1 - 0.35, (s.z0 + s.z1) / 2, min(1.4, s.z1 - s.z0 - 0.4), 0.5, 1.0, ry=math.pi / 2)
     for zz in (d / 2 - 0.5, 0.0):
         for xx in (-w / 2 + 0.3, w / 2 - 0.3):
             p.cyl("timber", xx, deck_y, zz, 0.16, 0.6, n=8)
     return p
 
 
-def trade_market_stall(key: str, culture: str, w: float = 3.6, d: float = 2.6, **kw) -> Piece:
+def trade_market_stall(key: str, culture: str, w: float = 3.6, d: float = 3.2, **kw) -> Piece:
     """Market stall: a closed stall booth (lockable back door) with a counter front under an awning, goods shelves."""
     p = _new(key, culture, "market_stall", venue="market_stall", **kw)
-    s = build_shell(p, w, d, roof=kw.get("roof") or "shed", storey_h=2.5, windows=False, room_name="stall",
-                    front=[Opening(0.0, kind="window", w=w - 1.2, h=1.0, sill=1.0, arch="flat", shutters=False)],
-                    back=[Opening(0.0, kind="door", w=0.9)])
-    p.counter(0.0, s.z1 - 0.45, w - 1.0, 0.5, 1.0)
-    p.shelves(0.0, s.z0 + 0.25, w - 1.2, 0.35, 1.8, goods="jars", n=4)
+    s = build_shell(p, w, d, roof=kw.get("roof") or "shed", storey_h=max(2.6, p.style.door_h + 0.4), windows=False,
+                    room_name="stall", front=[Opening(0.0, kind="window", w=w - 1.2, h=1.0, sill=1.0, arch="flat", shutters=False)],
+                    back=[Opening(0.0, kind="door", w=0.9, inside=0.8)])
+    p.counter(0.0, s.z1 - 0.3, s.x1 - s.x0 - 0.3, 0.45, 1.0)
+    for sx, xx in ((1, s.x0 + 0.2), (-1, s.x1 - 0.2)):
+        p.shelves(xx, s.z0 + 0.1 + (s.z1 - s.z0 - 1.0) / 2, s.z1 - s.z0 - 1.0, 0.35, 1.8, ry=sx * math.pi / 2, goods="jars", n=4)
     p.awning(-w / 2 - 0.2, d / 2, w / 2 + 0.2, d / 2 + 1.4, p.y0 + 2.1, p.y0 + 2.4)
     return p
 
@@ -3442,9 +3671,10 @@ def trade_market_raft(key: str, culture: str, w: float = 6.0, d: float = 5.0, **
     p._collide_box((0.0, 0.16, 0.0), (w, 0.32, d), None)
     p.box("plank", (0.0, 0.36, 0.0), (w - 0.2, 0.08, d - 0.2))
     p.y0 = 0.4
-    s = build_shell(p, w - 1.6, d - 1.6, plinth=False, roof=kw.get("roof") or "gable", storey_h=2.3, windows=False,
-                    front=[Opening(0.0, kind="arch", w=w - 3.0, h=1.9, arch="flat")], room_name="raft_stall")
-    p.counter(0.0, s.z1 - 0.4, w - 3.2, 0.45, 0.9)
+    s = build_shell(p, w - 1.6, d - 1.6, plinth=False, roof=kw.get("roof") or "gable", storey_h=max(2.6, p.style.door_h + 0.4),
+                    windows=False, front=[Opening(0.0, kind="arch", w=w - 3.0, h=max(2.25, p.style.door_h), arch="flat", inside=1.2)],
+                    room_name="raft_stall")
+    p.counter(s.x0 + 0.35, (s.z0 + s.z1) / 2 + 0.2, max(0.8, s.z1 - s.z0 - 1.2), 0.45, 0.9, ry=math.pi / 2)
     p.sacks(s.x0 + 0.2, s.z0 + 0.2, 2)
     p.tube("timber", (w / 2 - 0.3, 0.4, d / 2 - 0.3), (w / 2 - 0.1, 4.2, d / 2 - 0.1), 0.04, n=6)
     return p
@@ -3469,7 +3699,7 @@ def trade_shop(key: str, culture: str, w: float = 7.0, d: float = 8.0, storeys: 
 
 
 # -- shelters: tents, yurts, huts ---------------------------------------------------------------------------------------
-def shelter_yurt(key: str, culture: str, r: float = 3.2, wall_h: float = 1.6, venue: str = "dwelling", **kw) -> Piece:
+def shelter_yurt(key: str, culture: str, r: float = 3.2, wall_h: Optional[float] = None, venue: str = "dwelling", **kw) -> Piece:
     """A ger/yurt: lattice wall (felt ring over a timber lattice), lacquered door frame, roof poles to a crown ring,
     felt roof cone, rugs, a central stove; round floor platform."""
     st = kw.pop("style", None) or style(culture)
@@ -3479,7 +3709,9 @@ def shelter_yurt(key: str, culture: str, r: float = 3.2, wall_h: float = 1.6, ve
     p._collide_box((0.0, 0.04, 0.0), (2 * r, 0.08, 2 * r), None)
     p.y0 = 0.08
     dw = 1.0
-    p.ring_wall(0.0, 0.0, r, wall_h + 0.08, t=0.12, gaps=[(0.0, dw, Opening(0.0, kind="door", w=dw, h=min(st.door_h, wall_h + 0.08 - 0.06) - 0.02,
+    dh = max(2.25, st.door_h) + 0.08               # the door frame: the walker's 2.2 m clear over the floor platform
+    wall_h = wall_h if wall_h is not None else dh + 0.12
+    p.ring_wall(0.0, 0.0, r, wall_h + 0.08, t=0.12, gaps=[(0.0, dw, Opening(0.0, kind="door", w=dw, h=min(dh, wall_h - 0.02),
                                                                            style="banded"))], n=24, role="felt", y0=0.0)
     ytop = wall_h + 0.08
     p.roof_cone(0.0, 0.0, r + 0.06, ytop, r * math.tan(math.radians(st.pitch_deg if st.pitch_deg else 24)), overhang=0.15,
@@ -3492,42 +3724,48 @@ def shelter_yurt(key: str, culture: str, r: float = 3.2, wall_h: float = 1.6, ve
     return p
 
 
-def shelter_black_tent(key: str, culture: str, w: float = 9.0, d: float = 5.0, h: float = 2.3, venue: str = "dwelling",
+def shelter_black_tent(key: str, culture: str, w: float = 9.0, d: float = 5.0, h: Optional[float] = None, venue: str = "dwelling",
                        **kw) -> Piece:
-    """A black goat-hair tent (bayt/khaima): a ridge of poles, a low pitched roof sheet guyed out, side curtains on
-    three sides, a woven divider, rugs and a hearth; open front between the poles (a walk-in doorway portal)."""
+    """A black goat-hair tent (bayt/khaima): a ridge of poles, the roof sheet guyed out low at the back and propped up
+    on front poles over the open front (the walk-in doorway portal), side curtains on three sides, a woven divider,
+    rugs and a hearth."""
     st = kw.pop("style", None) or style(culture)
     p = Piece(key, st, venue, kw.pop("source", None) or f"KIT-RIDE-ALONG-BUILDINGS.md s5.1 (nomad tents, {culture})",
               v=kw.pop("v", 0), name=kw.pop("name", None), family="tent", types=[venue])
     p.box("floor", (0.0, 0.015, 0.0), (w - 0.4, 0.03, d - 0.4))
     p.y0 = 0.03
-    ye = 1.5
+    ye = 1.5                                         # back eave (the low, guyed-out side)
+    yf = max(2.5, st.door_h + 0.3)                   # front edge, propped on poles over the open front (2.3 m clear)
+    h = h if h is not None else yf + 0.45
     for x in np.linspace(-w / 2 + 0.5, w / 2 - 0.5, 4):
         p.tube("timber", (x, 0.0, 0.0), (x, h, 0.0), 0.05, n=6)
-    for s in (-1, 1):
-        p.quad("roof", [(-w / 2, h, 0.0), (w / 2, h, 0.0), (w / 2, ye, s * d / 2), (-w / 2, ye, s * d / 2)])
-    # side curtains: back, left, right; front open with a valance
+        p.tube("timber", (x * 1.02, 0.0, d / 2), (x * 1.02, yf, d / 2), 0.04, n=6)
+    p.quad("roof", [(-w / 2, h, 0.0), (w / 2, h, 0.0), (w / 2, ye, -d / 2), (-w / 2, ye, -d / 2)])
+    p.quad("roof", [(-w / 2, h, 0.0), (w / 2, h, 0.0), (w / 2, yf, d / 2), (-w / 2, yf, d / 2)])
+    # side curtains: back, left, right; the front open under a valance
     p.quad("wall", [(-w / 2, 0.0, -d / 2), (w / 2, 0.0, -d / 2), (w / 2, ye, -d / 2), (-w / 2, ye, -d / 2)])
     for xx in (-w / 2, w / 2):
-        p.quad("wall", [(xx, 0.0, -d / 2), (xx, 0.0, d / 2), (xx, ye, d / 2), (xx, h, 0.0), (xx, ye, -d / 2)][:4])
-        p.quad("wall", [(xx, ye, -d / 2), (xx, ye, d / 2), (xx, h, 0.0)])
+        p.quad("wall", [(xx, 0.0, -d / 2), (xx, 0.0, d / 2), (xx, yf, d / 2), (xx, ye, -d / 2)])
+        p.quad("wall", [(xx, ye, -d / 2), (xx, yf, d / 2), (xx, h, 0.0)])
         p._collide_box((xx, ye / 2, 0.0), (0.06, ye, d), None)
     p._collide_box((0.0, ye / 2, -d / 2), (w, ye, 0.06), None)
-    p.box("trim", (0.0, ye - 0.15, d / 2 - 0.01), (w, 0.3, 0.01), collide=False)
-    p.quad("trim", [(0.0, 0.03, -d / 2), (0.0, 0.03, d / 2 - 1.0), (0.0, h - 0.1, d / 2 - 1.0), (0.0, h - 0.1, -d / 2)])
-    for s in (-1, 1):
+    p.box("trim", (0.0, yf - 0.1, d / 2 - 0.01), (w, 0.2, 0.01), collide=False)
+    # the woven divider runs from the back curtain toward the middle, under the roof
+    p.quad("trim", [(0.0, 0.03, -d / 2 + 0.05), (0.0, 0.03, -0.4), (0.0, ye + (h - ye) * (1 - 0.4 / (d / 2)) - 0.08, -0.4),
+                    (0.0, ye - 0.08, -d / 2 + 0.05)])
+    for s, ys in ((-1, ye), (1, yf)):
         for x in (-w / 2 + 0.5, w / 2 - 0.5):
-            p.tube("trim", (x, ye, s * d / 2), (x * 1.15, 0.0, s * (d / 2 + 1.4)), 0.01, n=3)
+            p.tube("trim", (x, ys, s * d / 2), (x * 1.15, 0.0, s * (d / 2 + 1.4)), 0.01, n=3)
     p.rug(-w / 4, 0.0, w / 2 - 0.8, d - 1.2)
     p.hearth(w / 4, d / 4, 0.8, 0.6, hood=False)
-    p.portals.append({"id": f"{key}.d0", "pos": [-w / 4, p.y0, d / 2], "yaw": 0.0, "sign": 1, "w": 2.0, "h": ye - 0.1,
+    p.portals.append({"id": f"{key}.d0", "pos": [-w / 4, p.y0, d / 2], "yaw": 0.0, "sign": 1, "w": 2.0, "h": round(yf - 0.2, 3),
                       "t": 0.07, "doorKind": "swing", "pair": False, "style": None, "archway": True, "explicit": True,
                       "kind": "door", "walkFrom": [-w / 4, p.y0, d / 2 + 2.4], "walkTo": [-w / 4, p.y0, d / 2 - 1.6]})
     p.room("tent", -w / 2 + 0.2, -d / 2 + 0.2, w / 2 - 0.2, d / 2 - 0.2, p.y0, h, fixtures=1)
     return p
 
 
-def shelter_ridge_tent(key: str, culture: str, w: float = 6.0, d: float = 4.4, h: float = 2.9, venue: str = "dwelling",
+def shelter_ridge_tent(key: str, culture: str, w: float = 6.0, d: float = 4.4, h: Optional[float] = None, venue: str = "dwelling",
                        **kw) -> Piece:
     """A ridge (wall) tent: canvas walls 1.4 m, pitched canvas roof on a ridge pole and two uprights, a door flap
     portal in the front gable, cots/rugs inside."""
@@ -3537,6 +3775,8 @@ def shelter_ridge_tent(key: str, culture: str, w: float = 6.0, d: float = 4.4, h
     p.box("floor", (0.0, 0.015, 0.0), (w, 0.03, d))
     p.y0 = 0.03
     ye = 1.4
+    dh = max(2.25, st.door_h)                        # the door flap: 2.2 m clear (Dalab 3.6)
+    h = h if h is not None else max(2.9, dh + 0.75)
     for z in (-d / 2 + 0.05, d / 2 - 0.05):
         p.tube("timber", (0.0, 0.0, z), (0.0, h, z), 0.05, n=6)
     p.tube("timber", (0.0, h, -d / 2), (0.0, h, d / 2), 0.05, n=6)
@@ -3552,8 +3792,10 @@ def shelter_ridge_tent(key: str, culture: str, w: float = 6.0, d: float = 4.4, h
         ya, yb = ye + (h - ye) * (1 - abs(xa) / (w / 2)), ye + (h - ye) * (1 - abs(xb) / (w / 2))
         p.quad("wall", [(xa, 0.0, d / 2), (xb, 0.0, d / 2), (xb, yb, d / 2), (xa, ya, d / 2)])
         p._collide_box(((xa + xb) / 2, ye / 2, d / 2), (xb - xa, ye, 0.06), None)
-    p.quad("wall", [(-dw / 2, 2.05, d / 2), (dw / 2, 2.05, d / 2), (0.0, h, d / 2)])
-    p.portals.append({"id": f"{key}.d0", "pos": [0.0, p.y0, d / 2], "yaw": 0.0, "sign": 1, "w": dw, "h": 2.0, "t": 0.07,
+    yd = dh + 0.05
+    p.quad("wall", [(-dw / 2, ye + (h - ye) * (1 - dw / w), d / 2), (dw / 2, ye + (h - ye) * (1 - dw / w), d / 2), (0.0, h, d / 2)])
+    assert ye + (h - ye) * (1 - dw / w) > yd, f"{key}: ridge tent door flap above the gable"
+    p.portals.append({"id": f"{key}.d0", "pos": [0.0, p.y0, d / 2], "yaw": 0.0, "sign": 1, "w": dw, "h": round(dh, 3), "t": 0.07,
                       "doorKind": "swing", "pair": False, "style": None, "archway": True, "explicit": True, "kind": "door",
                       "walkFrom": [0.0, p.y0, d / 2 + 2.4], "walkTo": [0.0, p.y0, d / 2 - 1.6]})
     p.rug(0.0, 0.0, w - 1.2, d - 1.4)
@@ -3561,7 +3803,7 @@ def shelter_ridge_tent(key: str, culture: str, w: float = 6.0, d: float = 4.4, h
     return p
 
 
-def shelter_round_hut(key: str, culture: str, r: float = 3.0, wall_h: float = 2.2, venue: str = "dwelling", **kw) -> Piece:
+def shelter_round_hut(key: str, culture: str, r: float = 3.0, wall_h: Optional[float] = None, venue: str = "dwelling", **kw) -> Piece:
     """A round hut: earth/reed/stone ring wall, conical thatch on rafters, a door, a central hearth."""
     st = kw.pop("style", None) or style(culture)
     p = Piece(key, st, venue, kw.pop("source", None) or f"round hut ({culture})", v=kw.pop("v", 0), name=kw.pop("name", None),
@@ -3569,7 +3811,9 @@ def shelter_round_hut(key: str, culture: str, r: float = 3.0, wall_h: float = 2.
     p.lathe("plinth", [(0.0, 0.15), (r + 0.25, 0.15), (r + 0.25, 0.0), (0.0, 0.0)], 0.0, 0.0, 0.0, n=24, smooth=False)
     p._collide_box((0.0, 0.075, 0.0), (2 * r, 0.15, 2 * r), None)
     p.y0 = 0.15
-    p.ring_wall(0.0, 0.0, r, wall_h + 0.15, gaps=[(0.0, st.door_w, Opening(0.0, kind="door", w=st.door_w, h=min(st.door_h, wall_h - 0.1)))],
+    dh = max(2.25, st.door_h) + 0.15
+    wall_h = wall_h if wall_h is not None else dh + 0.3
+    p.ring_wall(0.0, 0.0, r, wall_h + 0.15, gaps=[(0.0, st.door_w, Opening(0.0, kind="door", w=st.door_w, h=min(dh, wall_h + 0.05)))],
                 n=24, y0=0.0)
     p.roof_cone(0.0, 0.0, r + st.wall_t / 2, wall_h + 0.15, r * 1.1, overhang=0.7, role="thatch", t=0.25)
     p.hearth(0.0, -r * 0.3, 0.9, 0.9, hood=False)
@@ -3589,11 +3833,12 @@ def shelter_stilt_hut(key: str, culture: str, w: float = 6.0, d: float = 5.0, de
     n = int(math.ceil(deck_y / 0.19))
     p.stairs(0.0, d / 2 + 1.4 + n * 0.28, "-z", 1.0, 0.0, deck_y)
     t = st.wall_t
-    p.rect_walls(-w / 2 + t / 2, -d / 2 + t / 2, w / 2 - t / 2, d / 2 - t / 2, st.storey_h, y0=deck_y,
+    sh = max(st.storey_h, st.door_h + 0.45, st.window[2] + st.window[1] + 0.4)
+    p.rect_walls(-w / 2 + t / 2, -d / 2 + t / 2, w / 2 - t / 2, d / 2 - t / 2, sh, y0=deck_y,
                  sides={"front": [Opening(0.0, kind="door")], "left": [Opening(0.0, kind="window")], "right": [Opening(0.0, kind="window")]})
     # rect_walls with y0 given measures openings from y0
-    p.roof_gable(-w / 2, -d / 2, w / 2, d / 2, deck_y + st.storey_h, axis="z", role="thatch" if "thatch" in p.mats else "roof")
-    p.room("hut", -w / 2 + t, -d / 2 + t, w / 2 - t, d / 2 - t, deck_y, deck_y + st.storey_h, fixtures=1)
+    p.roof_gable(-w / 2, -d / 2, w / 2, d / 2, deck_y + sh, axis="z", role="thatch" if "thatch" in p.mats else "roof")
+    p.room("hut", -w / 2 + t, -d / 2 + t, w / 2 - t, d / 2 - t, deck_y, deck_y + sh, fixtures=1)
     p.hearth(-w / 4, -d / 4, 0.8, 0.8, hood=False)
     return p
 

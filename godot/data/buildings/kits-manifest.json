@@ -128,7 +128,7 @@
    "lineage": "native",
    "pack": "trade-samples",
    "native": true,
-   "defaultDoorH": 1.6,
+   "defaultDoorH": 2.33,
    "access": "ground",
    "pieceCount": 4,
    "tradeCount": 0,
@@ -189,14 +189,14 @@
      "name": "Felt-maker's and dyer's tent",
      "w": 7.22,
      "d": 7.22,
-     "h": 3.594,
+     "h": 4.444,
      "variants": 1,
      "family": "weaver_tent",
      "wealth": 0.5,
      "types": [
       "weaver_tent"
      ],
-     "doorH": 1.6,
+     "doorH": 2.33,
      "culture": "scyvoi",
      "venue": "workshop"
     }
