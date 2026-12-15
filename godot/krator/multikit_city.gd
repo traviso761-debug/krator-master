@@ -377,7 +377,13 @@ func _prune_unused_protos(state: GLTFState, kit_id: String, proto_table: Diction
 		prune_stats[kit_id] = {"kept": kept, "dropped": dropped}
 
 
+# kits whose exported UVs are not in metres (their texture would stretch along a member): their textured surfaces are
+# mapped triplanar in world metres at the family's tile size instead of by their UVs
+const KIT_TRIPLANAR := ["voth-colony"]
+
 const KIT_TEX_FALLBACKS := {
+	# the Voth colonies draw in the Voth catalog's families (vcTimber, vcTile, vcPalm ...); triplanar (KIT_TRIPLANAR)
+	"voth-colony": ["settlements/voth/catalog/tex", "settlements/voth/tex"],
 	"marr": ["kits/marr/dist/tex", "kits/marr/tex", "settlements/iziz/tex"],
 	"pylon": ["kits/pylon/tex", "settlements/iziz/tex"],
 	"talia": ["kits/talia/tex", "settlements/iziz/tex"],
@@ -814,7 +820,7 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 			var F_dir := str(matched_pair[1])
 			var ds := bool(gmat.get("doubleSided", false))
 			var uv_in_m := bool(ex.get("uvMetres", false))
-			var use_tri := bool(ex.get("triplanar", false))
+			var use_tri := bool(ex.get("triplanar", false)) or KIT_TRIPLANAR.has(p_kit_id)
 			var col_hex := (imp as BaseMaterial3D).albedo_color.to_html(false) if imp is BaseMaterial3D else "ffffff"
 			var has_uv_xf := (imp is BaseMaterial3D) and ((imp as BaseMaterial3D).uv1_scale != Vector3.ONE or (imp as BaseMaterial3D).uv1_offset != Vector3.ZERO)
 			var mat_ckey := "%s|%s|%d|%d|%d|%s" % [F_dir, matched_name, 1 if ds else 0, 1 if uv_in_m else 0, 1 if use_tri else 0, col_hex]
