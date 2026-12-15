@@ -119,9 +119,25 @@ for e in bm.edges:
         e[cr] = 1.0; nhard += 1
     elif f0.material_index != f1.material_index:
         e[cr] = cfg.get('mat_crease', 0.35); nmat += 1
+# the head's planes (brow, jaw line, crest and frill rims): the source was drawn in planes and subdivision turns the
+# skull rubbery, so edges of the head region (vertices weighted to a head or jaw bone) that fold more than
+# head_crease_deg keep part of their crease
+hc = cfg.get('head_crease', 0.6)
+hdeg = cfg.get('head_crease_deg', 30)
+hgroups = {g.index for g in me.vertex_groups if 'head' in g.name.lower() or 'jaw' in g.name.lower()}
+dl = bm.verts.layers.deform.active
+nhead = 0
+if hc and dl is not None:
+    def headw(v):
+        return sum(w for gi, w in v[dl].items() if gi in hgroups)
+    for e in bm.edges:
+        if len(e.link_faces) != 2 or e[cr] >= hc:
+            continue
+        if min(headw(e.verts[0]), headw(e.verts[1])) > 0.5 and math.degrees(e.calc_face_angle(0.0)) > hdeg:
+            e[cr] = hc; nhead += 1
 bm.to_mesh(me.data)
 bm.free()
-meta['creases'] = {'hard': nhard, 'material_seams': nmat}
+meta['creases'] = {'hard': nhard, 'material_seams': nmat, 'head': nhead}
 
 bpy.ops.object.mode_set(mode='EDIT')
 bpy.ops.mesh.select_all(action='SELECT')
@@ -173,6 +189,68 @@ me.hide_render = True
 L1.hide_render = True
 L2.hide_render = True
 lap('lods')
+
+
+# ---- eyes: two glossy domes on eye.reptile.slit, seated in the skull's socket on LOD0, skinned to the head bone ----
+# "eye": {"pos01": [y, z] in the source's extent (as the meta's materials), "r": radius in metres}. A ray from each
+# side finds the skull's surface there; the sphere's centre sits 0.4 r inside it, so a cap of 0.6 r shows. Built
+# before the bake so the AO darkens the socket round it. One object, "<name>_Eyes", shown with every LOD.
+def make_eyes(ec):
+    from mathutils.bvhtree import BVHTree
+    dg = bpy.context.evaluated_depsgraph_get()
+    bvh = BVHTree.FromObject(L0, dg)          # object space of LOD0
+    mw = L0.matrix_world; mwi = mw.inverted()
+    y = lo.y + ec['pos01'][0] * ext.y; z = lo.z + ec['pos01'][1] * ext.z
+    r = ec['r'] / S                          # source units
+    fwd = Vector((0, -1, 0)) if ec['pos01'][0] < 0.5 else Vector((0, 1, 0))   # the head end of the length axis
+    up = Vector((0, 0, 1))
+    alb = bpy.data.images.load(os.path.join(LIB, 'eye.reptile.slit', 'albedo.png'))
+    alb.scale(512, 512)
+    alb.filepath_raw = os.path.join(OUT, NAME + '_eye.jpg'); alb.file_format = 'JPEG'; alb.save()
+    em = bpy.data.materials.new(NAME + '_eye'); em.use_nodes = True
+    ent = em.node_tree; bs = ent.nodes['Principled BSDF']
+    tx = ent.nodes.new('ShaderNodeTexImage'); tx.image = bpy.data.images.load(alb.filepath_raw)
+    ent.links.new(tx.outputs['Color'], bs.inputs['Base Color'])
+    bs.inputs['Roughness'].default_value = 0.04          # glossy, as add_gaze_eye (godot/CLAUDE.md rule 6)
+    bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap')
+    seated = []
+    for sx in (1, -1):
+        o = Vector((sx * (abs(lo.x) + abs(hi.x) + 1.0), y, z))          # world
+        d = Vector((-sx, 0, 0))
+        hit = bvh.ray_cast(mwi @ o, (mwi.to_3x3() @ d).normalized())
+        if hit[0] is None:
+            raise SystemExit('eye ray missed the skull at %s' % ec['pos01'])
+        p = mw @ hit[0]; n = (mw.to_3x3() @ hit[1]).normalized()
+        if n.x * sx < 0:
+            n = -n
+        c = p - n * (0.4 * r)
+        t1 = (fwd - n * fwd.dot(n)).normalized(); t2 = n.cross(t1).normalized()
+        if t2.dot(up) < 0:
+            t2 = -t2
+        res = bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=10, radius=r)
+        vs = res['verts']
+        for v in vs:
+            v.co = c + v.co
+        for f in {f for v in vs for f in v.link_faces}:
+            for l in f.loops:
+                q = l.vert.co - c
+                l[uvl].uv = (0.5 + 0.5 * q.dot(t1) * sx / r, 0.5 + 0.5 * q.dot(t2) / r)
+        seated.append([round(v, 4) for v in (p * S)])
+    eo = bpy.data.objects.new(NAME + '_Eyes', bpy.data.meshes.new(NAME + '_Eyes'))
+    bm.to_mesh(eo.data); bm.free()
+    eo.data.materials.append(em)
+    eo.data.shade_smooth()
+    bpy.context.collection.objects.link(eo)
+    eo.parent = arm; eo.matrix_parent_inverse = arm.matrix_world.inverted()
+    vg = eo.vertex_groups.new(name=ec.get('bone', 'Head'))
+    vg.add(range(len(eo.data.vertices)), 1.0, 'REPLACE')
+    eo.modifiers.new('arm', 'ARMATURE').object = arm
+    meta['eyes'] = {'pos01': ec['pos01'], 'r_m': ec['r'], 'seated_m': seated, 'tris': tris(eo)}
+    return eo
+
+
+EYES = make_eyes(cfg['eye']) if cfg.get('eye') else None
+lap('eyes')
 
 # ---- bake materials: the library sets projected triplanar in rest-pose metres --------------------------------------
 img_cache = {}
@@ -415,7 +493,7 @@ for o in (L0, L1, L2):
     for p in o.data.polygons:
         p.material_index = 0
 me.hide_render = False
-export(os.path.join(OUT, NAME + '_care.glb'), [arm, L0, L1, L2])
+export(os.path.join(OUT, NAME + '_care.glb'), [arm, L0, L1, L2] + ([EYES] if EYES else []))
 lap('care_export')
 meta['times_s'] = times
 json.dump(meta, open(os.path.join(OUT, NAME + '_meta.json'), 'w', encoding='utf-8', newline='\n'), indent=1)

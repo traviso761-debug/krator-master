@@ -44,27 +44,49 @@
  "ngons": 44,
  "creases": {
   "hard": 120,
-  "material_seams": 136
+  "material_seams": 136,
+  "head": 88
  },
  "uv_fill_before": [
   0.997,
   0.997
  ],
+ "eyes": {
+  "pos01": [
+   0.03,
+   0.955
+  ],
+  "r_m": 0.045,
+  "seated_m": [
+   [
+    0.2305,
+    -9.1483,
+    4.6779
+   ],
+   [
+    -0.2305,
+    -9.1483,
+    4.6779
+   ]
+  ],
+  "tris": 576
+ },
  "maps": {
   "baked": 2048,
   "albedo_normal": 1024,
   "orm": 512
  },
  "times_s": {
-  "asis_export": 2.1,
-  "cage": 2.2,
-  "lods": 2.6,
-  "bake_alb": 4.2,
-  "bake_sty": 6.3,
-  "bake_rgh": 8.4,
-  "bake_nrm": 11.0,
-  "bake_ao": 31.2,
-  "maps": 32.9,
-  "care_export": 35.1
+  "asis_export": 1.8,
+  "cage": 1.9,
+  "lods": 2.3,
+  "eyes": 2.3,
+  "bake_alb": 3.5,
+  "bake_sty": 4.4,
+  "bake_rgh": 5.8,
+  "bake_nrm": 7.2,
+  "bake_ao": 23.0,
+  "maps": 24.1,
+  "care_export": 25.8
  }
 }
