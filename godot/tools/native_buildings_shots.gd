@@ -4,7 +4,7 @@ extends SceneTree
 ## Lays every prototype of every pack (or one pack / one key) through KratorMultikitCity, as a town would, opens the doors,
 ## and per piece saves three PNGs: <key>_a.png (front three-quarter, from the street side), <key>_b.png (back
 ## three-quarter, the far corner) and <key>_in.png (inside the first enclosed room, from its front looking in, interior
-## lights on). Prints NATIVE_SHOT_OK <png> per shot. Not headless (needs the GPU).
+## lights on; the eye a step in and to the right of the room's middle, looking at its back left). Prints NATIVE_SHOT_OK <png> per shot. Not headless (needs the GPU).
 
 const DIR := "res://data/buildings"
 const SPACING := 90.0
@@ -107,8 +107,11 @@ func _plan_shots(key: String, pm: Dictionary, o: Vector3) -> void:
 		return
 	var rb: Array = room["box"]
 	var y := float(rb[1]) + 1.6
-	var eye := o + Vector3((float(rb[0]) + float(rb[3])) * 0.5 + (float(rb[3]) - float(rb[0])) * 0.18, y, float(rb[5]) - 0.45)
-	var tgt := o + Vector3((float(rb[0]) + float(rb[3])) * 0.5 - (float(rb[3]) - float(rb[0])) * 0.1, y - 0.25, float(rb[2]))
+	# a step in from the front wall and off the middle, so the open door leaves stay out of the frame
+	var rw := float(rb[3]) - float(rb[0])
+	var rd := float(rb[5]) - float(rb[2])
+	var eye := o + Vector3((float(rb[0]) + float(rb[3])) * 0.5 + rw * 0.24, y, float(rb[5]) - minf(1.5, rd * 0.3))
+	var tgt := o + Vector3((float(rb[0]) + float(rb[3])) * 0.5 - rw * 0.2, y - 0.4, float(rb[2]) + 0.3)
 	shots.append({"name": key + "_in", "eye": eye, "at": tgt, "fov": 78.0, "interior": true})
 
 

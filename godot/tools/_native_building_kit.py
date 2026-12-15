@@ -2548,11 +2548,12 @@ class Piece:
             return (c[0] - he[0], c[1] - he[1], c[2] - he[2], c[0] + he[0], c[1] + he[1], c[2] + he[2])
 
         solid = [col_bb(c) for i, c in enumerate(self.colliders) if i not in owned and c is not None]
+        fbbs = [self._fit_bb(F) for F in self._fittings]       # every fitting where it stands now (moves update it)
 
-        def overlaps(bb):
+        def overlaps(bb, me=-1):
             x0, y0, z0, x1, y1, z1 = bb
             k = 0
-            for (a0, b0, c0, a1, b1, c1) in solid:
+            for (a0, b0, c0, a1, b1, c1) in solid + [fb for j, fb in enumerate(fbbs) if j != me]:
                 if b1 <= y0 + 0.05 or b0 >= y1 - 0.02:
                     continue
                 if a0 < x1 - 0.03 and a1 > x0 + 0.03 and c0 < z1 - 0.03 and c1 > z0 + 0.03:
@@ -2568,13 +2569,12 @@ class Piece:
             return None
 
         dropped = []
-        for F in self._fittings:
-            bb = self._fit_bb(F)
+        for fi, F in enumerate(self._fittings):
+            bb = fbbs[fi]
             hits = self._lane_hits(bb, lanes)
             if not hits:
-                solid.append(bb)
                 continue
-            base_ov = overlaps(bb)
+            base_ov = overlaps(bb, fi)
             rm = room_of(bb)
             fx, fz, tx, tz = hits[0][:4]
             L = math.hypot(tx - fx, tz - fz) or 1.0
@@ -2586,7 +2586,7 @@ class Piece:
                 for (dx, dz) in dirs:
                     ox, oz = dx * dist, dz * dist
                     nb = (bb[0] + ox, bb[1], bb[2] + oz, bb[3] + ox, bb[4], bb[5] + oz)
-                    if self._lane_hits(nb, lanes) or overlaps(nb) > base_ov:
+                    if self._lane_hits(nb, lanes) or overlaps(nb, fi) > base_ov:
                         continue
                     if rm is not None:
                         cx, cz = (nb[0] + nb[3]) / 2, (nb[2] + nb[5]) / 2
@@ -2598,6 +2598,7 @@ class Piece:
                     break
             if best is None:
                 dropped.append(F)
+                fbbs[fi] = (0.0, -9.0, 0.0, 0.0, -9.0, 0.0)     # gone: no longer in anyone's way
                 print(f"  WARNING {self.key}: fitting '{F['name']}' stands in door lane {hits[0][6]} with no clear spot -- left out")
                 continue
             ox, oz, nb = best
@@ -2614,7 +2615,7 @@ class Piece:
                 fp[0] = round(fp[0] + ox, 4)
                 fp[2] = round(fp[2] + oz, 4)
             self.meta.setdefault("laneMoved", []).append(F["name"])
-            solid.append(nb)
+            fbbs[fi] = nb
         if dropped:
             self.meta["laneDropped"] = [F["name"] for F in dropped]
             drop_cols = set()
@@ -3720,7 +3721,8 @@ def shelter_yurt(key: str, culture: str, r: float = 3.2, wall_h: Optional[float]
     p.cyl("metal", 0.0, p.y0, 0.0, 0.25, 0.6, n=10)
     p.tube("metal", (0.0, p.y0 + 0.6, 0.0), (0.0, ytop + r * math.tan(math.radians(st.pitch_deg or 24)) + 0.4, 0.0), 0.05, n=6)
     p.rug(0.0, -r * 0.45, 2.4, 1.6)
-    p.room("ger", -r * 0.7, -r * 0.7, r * 0.7, r * 0.7, p.y0, ytop + 0.4, fixtures=1)
+    p.room("ger", -r * 0.7, -r * 0.7, r * 0.7, r * 0.7, p.y0, ytop + 0.4, fixtures=0)
+    p.fixture((r * 0.35, ytop - 0.1, -r * 0.3), "ceiling", p.y0, ytop + 0.4, 6.0, 1.0)    # clear of the stove pipe
     return p
 
 

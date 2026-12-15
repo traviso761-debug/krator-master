@@ -13,9 +13,9 @@
  ],
  "texDir": "",
  "glbFile": "trade-samples.glb",
- "bytes": 19590880,
+ "bytes": 19592296,
  "protoCount": 4,
- "totalTris": 11652,
+ "totalTris": 11696,
  "generator": "godot/tools/_native_building_kit.py",
  "prototypes": {
   "vern_bakery#0": {
@@ -2316,7 +2316,7 @@
    "laneMoved": [
     "counter"
    ],
-   "tris": 3500,
+   "tris": 3544,
    "surfaces": [
     {
      "surface": 0,
@@ -2505,9 +2505,9 @@
     },
     {
      "surface": 5,
-     "tris": 992,
+     "tris": 1036,
      "phases": [
-      992,
+      1036,
       0,
       0
      ],
@@ -2521,23 +2521,23 @@
       50,
       424,
       724,
-      864,
-      974,
-      992,
-      992,
-      992,
-      992,
-      992,
-      992,
-      992,
-      992,
-      992,
-      992,
-      992,
-      992,
-      992,
-      992,
-      992
+      886,
+      1018,
+      1036,
+      1036,
+      1036,
+      1036,
+      1036,
+      1036,
+      1036,
+      1036,
+      1036,
+      1036,
+      1036,
+      1036,
+      1036,
+      1036,
+      1036
      ]
     },
     {
@@ -4194,16 +4194,16 @@
     "fixtures": [
      {
       "pos": [
-       0.0,
-       2.58,
-       0.0
+       1.19,
+       2.43,
+       -1.02
       ],
       "floorY": 0.08,
       "ceilY": 2.93,
       "hasMesh": false,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 7.049,
+      "range": 6.0,
       "interior": true
      }
     ],
