@@ -769,6 +769,9 @@ def zj_mine() -> Piece:
         zf = fz1 - inset
         p.box("plinth", ((fx0 + fx1) / 2, yb + hh / 2, (fz0 + zf) / 2), (fx1 - fx0 - inset, hh, zf - fz0), chamfer=False)
     ax_ = -4.6
+    for (hx, hz, r) in ((-7.0, fz1 + 0.9, 1.1), (-1.9, fz1 + 0.7, 0.8)):
+        p.lathe("plinth", [(0.0, 0.0), (r, 0.0), (r * 0.55, r * 0.5), (0.0, r * 0.7)], hx, 0.0, hz, n=9)
+        p._collide_box((hx, r * 0.3, hz), (r * 1.3, r * 0.6, r * 1.3), None)
     p.box("liquid", (ax_, 1.15, fz1 + 0.005), (1.7, 2.3, 0.02), collide=False)
     for sx in (-1, 1):
         p.box("timber", (ax_ + sx * 0.95, 1.2, fz1 + 0.12), (0.2, 2.4, 0.2))
@@ -1208,31 +1211,31 @@ def pyl_nonferrous_foundry() -> Piece:
     win = dict(kind="window", w=0.9, h=1.4, sill=3.2, grille=True)
     ix0, iz0, ix1, iz1 = walls(p, ox0, oz0, ox1, oz1, H,
                                sides={"front": [Opening(-2.0, kind="gate", w=3.6, h=3.6, arch="round", style="iron"),
-                                                Opening(5.4, kind="door", style="iron", approach=2.4, inside=1.4),
-                                                Opening(-6.2, **win), Opening(2.2, **win)],
+                                                Opening(-6.1, kind="door", style="iron", approach=2.4, inside=1.4),
+                                                Opening(2.2, **win), Opening(5.6, **win)],
                                       "back": [Opening(-4.0, **win), Opening(0.0, **win), Opening(4.0, **win)],
                                       "left": [Opening(0.0, **win)], "right": [Opening(0.0, **win)]})
     ytop = y + H
     seg_vault(p, ox0, oz0, ox1, oz1, ytop, 2.4, axis="x", t=0.3)
     p.band(ox0, oz0, ox1, oz1, ytop - 0.5, 0.32)
     p.room("casting_floor", ix0, iz0, ix1, iz1, y, ytop - 0.05, fixtures=3)
-    # the tally office (front right): partitions and its own ceiling slab
-    ofx, ofz = 3.4, cz + 1.6
+    # the tally office (front left, its own street door): partitions and its own ceiling slab
+    ofx, ofz = -4.2, cz + 1.6
     oh = 3.0
-    part_x(p, ofz, ofx, ix1, oh, doors=[(4.6, dict(kind="door", w=1.0, approach=1.3, inside=1.2, out=-1))])
+    part_x(p, ofz, ix0, ofx, oh, doors=[(-5.0, dict(kind="door", w=1.0, approach=1.3, inside=1.2, out=-1))])
     part_z(p, ofx, ofz, iz1, oh)
-    p.box("roof", ((ofx + ix1) / 2, y + oh + 0.1, (ofz + iz1) / 2), (ix1 - ofx + 0.2, 0.2, iz1 - ofz + 0.2))
-    p.room("tally_office", ofx + 0.1, ofz + 0.1, ix1, iz1, y, y + oh - 0.02, fixtures=1)
-    p.desk(6.6, ofz + 0.8, 1.2, 0.6, ry=PI / 2)
+    p.box("roof", ((ofx + ix0) / 2, y + oh + 0.1, (ofz + iz1) / 2), (ofx - ix0 + 0.2, 0.2, iz1 - ofz + 0.2))
+    p.room("tally_office", ix0, ofz + 0.1, ofx - 0.1, iz1, y, y + oh - 0.02, fixtures=1)
+    p.desk(ix0 + 0.6, ofz + 0.8, 1.2, 0.6, ry=PI / 2)
     with p.fitting("assay scales"):
-        p.table(6.95, 1.6, 1.2, 0.6, ry=PI / 2)
-        p.box("brass", (6.95, y + 0.82, 1.6), (0.2, 0.12, 0.6), collide=False)
-    p.shelves(ix1 - 0.25, 2.8, 0.8, 0.4, 1.8, ry=-PI / 2, goods="ledgers", n=4)
+        p.table(ix0 + 0.4, 2.4, 1.2, 0.6, ry=PI / 2)
+        p.box("brass", (ix0 + 0.4, y + 0.82, 2.4), (0.2, 0.12, 0.6), collide=False)
+    p.shelves(ofx - 0.35, 2.6, 0.8, 0.4, 1.8, ry=-PI / 2, goods="ledgers", n=4)
     # process order: ingots and scrap by the gate -> crucible furnace (its flue to the stacks) -> crucible pit ->
     # moulding-sand beds under the crane -> fettling bench and grinding wheel -> castings rack
     for i in range(4):
-        p.box("copper", (-6.4, y + 0.1 + i * 0.14, iz1 - 1.0), (1.2, 0.12, 0.5), ry=0.06 * (i % 2), collide=(i == 0))
-    p.crates(-6.2, iz1 - 2.2, 2, s=0.55)
+        p.box("copper", (6.6, y + 0.1 + i * 0.14, iz1 - 1.0), (1.2, 0.12, 0.5), ry=0.06 * (i % 2), collide=(i == 0))
+    p.crates(6.4, iz1 - 2.2, 2, s=0.55)
     p.furnace(-5.4, iz0 + 1.0, w=2.0, d=1.5, h=1.6, role="trim")
     p.box("rust", (-5.4, y + 2.8, iz0 + 0.3), (0.6, 0.6, 0.6), collide=False)
     p.box("rust", (-5.4, y + 2.8, oz0 - 0.2), (0.5, 0.5, t + 0.8), collide=False)
@@ -1284,7 +1287,7 @@ def pyl_nonferrous_foundry() -> Piece:
     for i in range(3):
         p.box("brass", (5.6, 0.07 + i * 0.12, oz1 + 1.8), (1.0, 0.1, 0.45), ry=0.1 * i, collide=(i == 0))
     p.room("ingot_yard", ox0, oz1, ox1, oz1 + 4.0, 0.0, 3.0, enclosed=False, fixtures=0)
-    py_canopy(p, 3.8, 7.0, oz1, 1.4, y + 2.95)
+    py_canopy(p, -7.6, -4.6, oz1, 1.4, y + 2.95)
     return p
 
 
