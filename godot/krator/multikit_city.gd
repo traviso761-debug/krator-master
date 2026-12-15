@@ -856,6 +856,7 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 					bm.roughness = minf(bm.roughness, 0.14)
 					bm.metallic = maxf(bm.metallic, 0.16)
 					bm.cull_mode = BaseMaterial3D.CULL_DISABLED
+					bm.next_pass = KDoor.glass_rim()   # the Fresnel rim (shaders/glass_rim.gdshader; SHADER-PARITY.md row 8)
 				out["vertex_colored"] = int(out["vertex_colored"]) + 1
 				if clean_fam != "":
 					out["unmatched"][clean_fam] = true
