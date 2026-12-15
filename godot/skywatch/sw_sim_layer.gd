@@ -1916,6 +1916,15 @@ func _register_all_places() -> void:
 		"posts": [{"role": "Kraal Wheelwright & Farrier", "count": 5, "shift": "day", "tier": "calamine_smith", "people": "jimjam"}],
 		"recipe": {"in": {"bronze_ingots": 0.10, "birch_tar": 0.06, "charcoal_fuel": 0.10}, "out": {"fine_tools": 0.22}, "per_hr": 1.0},
 	})
+	# Queue 3 `transshipment_yard`: the yak draft-switch corral behind the booth & wheelwright (`sw_town_builder.gd`), a yard
+	# like the serai cart yard; its stalls face the highway through the gap between them
+	_add_place({
+		"id": "sw_yak_switch_corral", "name": "Yākku-Māttu Kōral — Yak Draft-Switch Transshipment Corral", "kind": "yard",
+		"pos": Vector3(hx_kraal + 34.5, 2.20, 358.5), "door": Vector3(hx_kraal + 27.5, 2.20, 358.5), "nav_id": "hwy_z358",
+		"indoor": false, "beds": 0, "rent_beds": 0,
+		"spots": [Vector3(hx_kraal + 27.0, 2.20, 356.8), Vector3(hx_kraal + 27.0, 2.20, 360.2), Vector3(hx_kraal + 26.0, 2.20, 358.5)],
+		"activities": ["WORK", "RELAX", "SOCIALIZE"],
+	})
 	_add_place({
 		"id": "sw_well_kraal", "name": "South Kraal Teamster Well", "kind": "well",
 		"pos": Vector3(hx_kraal - 12.2, 2.20, 349.5), "door": Vector3(hx_kraal - 9.8, 2.20, 349.5), "nav_id": "hwy_z348",
