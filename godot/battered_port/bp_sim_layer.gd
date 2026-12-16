@@ -1388,7 +1388,7 @@ func _choose_task(c: Dictionary) -> void:
 		dur = 60.0
 		if str(c["place"]) == str(c["home"]):
 			_take_pail(c, hh)
-		var job := _porter_job(c) if role == "bp_rigger" else {}
+		var job := _porter_job(c) if role == "bp_rigger" else _hand_job(c)
 		if not job.is_empty():
 			dest = str(job["place"])
 			act = str(job["act"])
@@ -1994,6 +1994,10 @@ func _produce_hour() -> void:
 			var dst: Dictionary = places[_quay_id] if str(p["tier"]) == "cove" and _quay_id != "" else _store_for(g, "rim")
 			if dst.is_empty():
 				continue
+			# carried by a porter (the cove) or a cart (the rim) unless the store is at the door (_order)
+			if not _near_doors(p, dst):
+				_order(str(p["id"]), str(dst["id"]), g, q3, 0.0)
+				continue
 			(p["stock"] as Dictionary)[g] = 0.0
 			(dst["stock"] as Dictionary)[g] = float((dst["stock"] as Dictionary).get(g, 0.0)) + q3
 	# restock: the shops and works draw what they sell and burn from the stores (paid to the treasury)
@@ -2012,6 +2016,16 @@ func _produce_hour() -> void:
 			if src.is_empty() or src == p:
 				continue
 			var pr: float = float(PRICE.get(g, 1.0)) * 0.8
+			# a store across the town sends it by a carrier, paid for as it comes in; a store of the other tier sends
+			# nothing (the hoists carry between the tiers). Before, it was written from the store into the shop: the
+			# quay's paktong and jade into cove:14, 305 m off (I2, RECONCILE step 2)
+			if not _near_doors(p, src):
+				if str(src["tier"]) != str(p["tier"]):
+					continue
+				var key0 := "%s>%s>%s" % [str(src["id"]), str(p["id"]), g]
+				var carrying: float = float((deliveries.get(key0, {}) as Dictionary).get("carrying", 0.0))
+				_order(str(src["id"]), str(p["id"]), g, 60.0 - float((p["stock"] as Dictionary).get(g, 0.0)) - carrying, pr)
+				continue
 			var q: float = minf(60.0 - float((p["stock"] as Dictionary).get(g, 0.0)), float((src["stock"] as Dictionary).get(g, 0.0)) - float(_reserved_at(str(src["id"])).get(g, 0.0)))
 			if q <= 0.0:
 				continue
@@ -2023,6 +2037,100 @@ func _produce_hour() -> void:
 			(p["stock"] as Dictionary)[g] = float((p["stock"] as Dictionary).get(g, 0.0)) + q
 			p["cash"] = float(p["cash"]) - q * pr
 			money["treasury"] = float(money["treasury"]) + q * pr
+
+
+## a move between two stocks with no carrier only between doors this close (the audit's hand-over reach)
+const NEAR_DOORS_M := 10.0
+func _near_doors(a: Dictionary, b: Dictionary) -> bool:
+	return (a["door"] as Vector2).distance_to(b["door"] as Vector2) <= NEAR_DOORS_M
+
+
+## goods to be carried between two places of a tier: made goods to their store, a shop's or works' restock from its
+## store. One order a (from, to, good), its amount the hour's want; the cove's porters (_porter_job) and the rim's carts
+## (_cart_job) take loads of it, a restock paid for at `pay` a unit as it is set down
+var deliveries := {}
+func _order(from_id: String, to_id: String, g: String, q: float, pay: float) -> void:
+	var key := "%s>%s>%s" % [from_id, to_id, g]
+	var d: Dictionary = deliveries.get(key, {})
+	if d.is_empty():
+		if q <= 0.5:
+			return
+		d = {"key": key, "from": from_id, "to": to_id, "good": g, "q": 0.0, "claimed": 0.0, "carrying": 0.0, "pay": 0.0,
+			"tier": str((places[from_id] as Dictionary)["tier"])}
+		deliveries[key] = d
+		metrics["delivery_orders"] = int(metrics.get("delivery_orders", 0)) + 1
+	d["q"] = maxf(0.0, q)
+	d["pay"] = pay
+	if float(d["q"]) <= 0.5 and float(d["carrying"]) <= 0.0:
+		deliveries.erase(key)
+
+
+## what of a delivery can be taken up now: its want, the stock at its source less the ships' outbound, and for a paid
+## restock what the buyer's purse holds
+func _delivery_avail(d: Dictionary) -> float:
+	var src: Dictionary = places[d["from"]]
+	var g: String = d["good"]
+	var q: float = minf(float(d["q"]), float((src["stock"] as Dictionary).get(g, 0.0)) - float(_reserved_at(str(d["from"])).get(g, 0.0)))
+	if float(d["pay"]) > 0.0:
+		q = minf(q, float((places[d["to"]] as Dictionary)["cash"]) / float(d["pay"]))
+	return q
+
+
+## a hand at a works or shop carries its place's deliveries within an hour's walk: its made goods to the store, its
+## restock from it (one hand a delivery at a time); the porters and the carts take the rest
+const HAND_WALK_MIN := 60.0
+func _hand_job(c: Dictionary) -> Dictionary:
+	var load: Dictionary = c.get("load", {})
+	if not load.is_empty():
+		var to: String = str(c.get("job_to", c["work"]))
+		return {"place": to if places.has(to) else str(c["work"]), "act": "UNLOAD", "dur": 1.5}
+	var w: String = str(c["work"])
+	var wp: Dictionary = places.get(w, {})
+	if wp.is_empty() or bool(wp["store"]) or ((wp["recipe"] as Dictionary).is_empty() and (wp["shop"] as Array).is_empty()):
+		return {}
+	for key: String in deliveries:
+		var d: Dictionary = deliveries[key]
+		if (str(d["from"]) != w and str(d["to"]) != w) or float(d["claimed"]) > 0.0 or _delivery_avail(d) <= 0.5:
+			continue
+		if _walk_between(str(d["from"]), str(d["to"])) > HAND_WALK_MIN:
+			continue
+		d["claimed"] = PORTER_LOAD
+		c["job_dir"] = "deliver"
+		c["job_key"] = key
+		c.erase("job_ship")
+		metrics["delivery_hand_jobs"] = int(metrics.get("delivery_hand_jobs", 0)) + 1
+		return {"place": d["from"], "act": "LOAD", "dur": 1.5}
+	return {}
+
+
+## a load of a delivery taken up at its source (into the carrier's hands or cart)
+func _delivery_take(d: Dictionary, room: float, into: Dictionary) -> float:
+	var q: float = minf(_delivery_avail(d), room)
+	if q <= 0.05:
+		return 0.0
+	var st: Dictionary = (places[d["from"]] as Dictionary)["stock"]
+	var g: String = d["good"]
+	st[g] = float(st[g]) - q
+	into[g] = float(into.get(g, 0.0)) + q
+	d["q"] = maxf(0.0, float(d["q"]) - q)
+	d["carrying"] = float(d["carrying"]) + q
+	return q
+
+
+## a delivery's load set down at its end: paid for (a restock), and the order closed once nothing is left of it
+func _delivery_done(key: String, q: float) -> void:
+	var d: Dictionary = deliveries.get(key, {})
+	if d.is_empty():
+		return
+	d["carrying"] = maxf(0.0, float(d["carrying"]) - q)
+	var to: Dictionary = places[d["to"]]
+	var pr: float = minf(float(d["pay"]) * q, maxf(0.0, float(to["cash"])))
+	if pr > 0.0:
+		to["cash"] = float(to["cash"]) - pr
+		money["treasury"] = float(money["treasury"]) + pr
+	metrics["delivery_loads"] = int(metrics.get("delivery_loads", 0)) + 1
+	if float(d["q"]) <= 0.5 and float(d["carrying"]) <= 0.0 and float(d["claimed"]) <= 0.0:
+		deliveries.erase(key)
 
 
 ## the store holding most of a good (on a tier first)
@@ -2338,8 +2446,11 @@ func _trade(sh: Dictionary) -> void:
 		var here_q: float = float(((places[store_id] as Dictionary)["stock"] as Dictionary).get(g, 0.0)) - float(_reserved_at(store_id).get(g, 0.0))
 		if here_q < q2:
 			if store_id == _vault_id:
-				# (the vault's luggers take what the vault holds and what the quay can send through the passage)
-				_move_between(_quay_id, _vault_id, g, q2 - maxf(0.0, here_q))
+				# (the vault's luggers take what the vault holds and what the quay sends through the passage, carried by
+				# the porters: it was written from the quay into the vault, 305 m, I2)
+				var keyv := "%s>%s>%s" % [_quay_id, _vault_id, g]
+				var dv: Dictionary = deliveries.get(keyv, {})
+				_order(_quay_id, _vault_id, g, float(dv.get("q", 0.0)) + q2 - maxf(0.0, here_q), 0.0)
 			else:
 				down_orders[g] = float(down_orders.get(g, 0.0)) + (q2 - maxf(0.0, here_q))
 	sh["to_load"] = outbound
@@ -2448,6 +2559,16 @@ func _porter_job(c: Dictionary) -> Dictionary:
 				c["job_hoist"] = int(h["i"])
 				c.erase("job_ship")
 				return {"place": _quay_id, "act": "LOAD", "dur": 1.5}
+	# the cove's deliveries: made goods to the quay, a shop's restock from it
+	for key: String in deliveries:
+		var d: Dictionary = deliveries[key]
+		if str(d["tier"]) != "cove" or _delivery_avail(d) - float(d["claimed"]) <= 0.5:
+			continue
+		d["claimed"] = float(d["claimed"]) + PORTER_LOAD
+		c["job_dir"] = "deliver"
+		c["job_key"] = key
+		c.erase("job_ship")
+		return {"place": d["from"], "act": "LOAD", "dur": 1.5}
 	return {}
 
 
@@ -2463,6 +2584,20 @@ func _porter_pick(c: Dictionary) -> void:
 	var dir: String = str(c.get("job_dir", "in"))
 	if dir == "feed" or dir == "unfeed":
 		_porter_pick_hoist(c, dir)
+		return
+	if dir == "deliver":
+		var d: Dictionary = deliveries.get(str(c.get("job_key", "")), {})
+		if d.is_empty():
+			return
+		d["claimed"] = maxf(0.0, float(d["claimed"]) - PORTER_LOAD)
+		if str(c["place"]) != str(d["from"]):
+			return
+		var got := {}
+		var q := _delivery_take(d, PORTER_LOAD, got)
+		if q > 0.0:
+			_add_into(c["load"], got)
+			get_citizen_inventory(int(c["idx"])).call("add_bulk", item_of(str(d["good"])), q)
+			c["job_to"] = str(d["to"])
 		return
 	var sh := _ship_by_id(str(c.get("job_ship", "")))
 	if sh.is_empty() or str(sh["state"]) != "here":
@@ -2568,8 +2703,11 @@ func _porter_drop(c: Dictionary) -> void:
 		else:
 			var dst: String = to if places.has(to) and to != "ship" else (str(sh.get("store", _quay_id)) if not sh.is_empty() else _quay_id)
 			((places[dst] as Dictionary)["stock"] as Dictionary)[g] = float(((places[dst] as Dictionary)["stock"] as Dictionary).get(g, 0.0)) + q
+			if str(c.get("job_dir", "")) == "deliver":
+				_delivery_done(str(c.get("job_key", "")), q)
 	c["load"] = {}
 	c.erase("job_to")
+	c.erase("job_key")
 	metrics["porter_trips"] += 1
 
 
@@ -2719,6 +2857,15 @@ func _cart_job() -> Dictionary:
 		if want > bq:
 			bq = want
 			best = {"kind": "down", "from": src["id"], "good": g}
+	# the rim's deliveries: made goods to their store, a shop's restock from it
+	for key: String in deliveries:
+		var d: Dictionary = deliveries[key]
+		if str(d["tier"]) != "rim":
+			continue
+		var want2: float = _delivery_avail(d) - float(d["claimed"])
+		if want2 > bq:
+			bq = want2
+			best = {"kind": "deliver", "from": d["from"], "to": d["to"], "good": d["good"], "key": key}
 	return best
 
 
@@ -2729,6 +2876,10 @@ func _cart_start(ct: Dictionary, c: Dictionary, job: Dictionary) -> void:
 	if str(job["kind"]) == "up":
 		from["cart_claim"] = float(from.get("cart_claim", 0.0)) + CART_CAP
 		to_id = ""                  # (decided at loading, by what it takes)
+	elif str(job["kind"]) == "deliver":
+		to_id = str(job["to"])
+		var dd: Dictionary = deliveries[job["key"]]
+		dd["claimed"] = float(dd["claimed"]) + CART_CAP
 	else:
 		var best := ""
 		var bd := 1e18
@@ -2755,6 +2906,10 @@ func _cart_start(ct: Dictionary, c: Dictionary, job: Dictionary) -> void:
 	if leg.is_empty() or cart_route(from["door"], onward).is_empty() or cart_route(onward, ct["bay"]).is_empty():
 		if str(job["kind"]) == "up":
 			from["cart_claim"] = maxf(0.0, float(from.get("cart_claim", 0.0)) - CART_CAP)
+		elif str(job["kind"]) == "deliver":
+			var dn: Dictionary = deliveries.get(job["key"], {})
+			if not dn.is_empty():
+				dn["claimed"] = maxf(0.0, float(dn["claimed"]) - CART_CAP)
 		else:
 			_down_claimed[job["good"]] = maxf(0.0, float(_down_claimed.get(job["good"], 0.0)) - CART_CAP)
 		ct["t_free"] = clock_min + 30.0
@@ -2798,6 +2953,11 @@ func _cart_progress(ct: Dictionary) -> void:
 				(ct["load"] as Dictionary)[g] = float((ct["load"] as Dictionary).get(g, 0.0)) + q
 				room -= q
 			job["to"] = _granary_id if first_g != "" and food.has(first_g) and _granary_id != "" else _rimwh_id
+		elif str(job["kind"]) == "deliver":
+			var dl: Dictionary = deliveries.get(job["key"], {})
+			if not dl.is_empty():
+				dl["claimed"] = maxf(0.0, float(dl["claimed"]) - CART_CAP)
+				_delivery_take(dl, room, ct["load"])
 		else:
 			var g2: String = str(job["good"])
 			_down_claimed[g2] = maxf(0.0, float(_down_claimed.get(g2, 0.0)) - CART_CAP)
@@ -2821,6 +2981,11 @@ func _cart_progress(ct: Dictionary) -> void:
 	elif str(job["stage"]) == "to_drop":
 		var to2: Dictionary = places[job["to"]]
 		_add_into(to2["stock"], ct["load"])
+		if str(job["kind"]) == "deliver":
+			var kg := 0.0
+			for g5: String in (ct["load"] as Dictionary):
+				kg += float((ct["load"] as Dictionary)[g5])
+			_delivery_done(str(job["key"]), kg)
 		ct["load"] = {}
 		var leg2 := _keep_headway(ct, _cart_leg(last["end"], ct["bay"], clock_min, true))
 		legs.append(leg2)

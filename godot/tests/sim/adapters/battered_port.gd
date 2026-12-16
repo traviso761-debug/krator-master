@@ -431,6 +431,14 @@ func extra_report() -> void:
 			for ln: Variant in (_trace[id] as Array):
 				print("    " + str(ln))
 	print("  posts left open for the walk: %d" % int(mt.get("posts_too_far", 0)))
+	var open_n := {"cove": 0, "rim": 0}
+	var open_avail := {"cove": 0.0, "rim": 0.0}
+	for d: Dictionary in (sim.get("deliveries") as Dictionary).values():
+		open_n[d["tier"]] = int(open_n[d["tier"]]) + 1
+		open_avail[d["tier"]] = float(open_avail[d["tier"]]) + maxf(0.0, float(sim.call("_delivery_avail", d)))
+	print("  deliveries: %d hand jobs" % int(mt.get("delivery_hand_jobs", 0)))
+	print("  deliveries: %d orders, %d loads; open cove %d (%.0f kg ready), rim %d (%.0f kg ready)" % [int(mt.get("delivery_orders", 0)),
+		int(mt.get("delivery_loads", 0)), int(open_n["cove"]), float(open_avail["cove"]), int(open_n["rim"]), float(open_avail["rim"])])
 	var hs: Array = sim.get("hoists")
 	var foot_kg := []
 	for h: Dictionary in hs:

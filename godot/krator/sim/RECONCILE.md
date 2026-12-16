@@ -320,6 +320,18 @@ The audit comes first, so every later step is measured. Each step keeps every to
      a move between two stocks with no carrier, so `cove:14` takes paktong and jade from the quay 305 m off; it
      wants carriers like the hoist feed. The adapter's `--trace=<role>` and `--trace-id=<id>` print a citizen's
      assignments with each walk's length and minutes.
+     Carried (2026-12-16): those three were not the restock but `_trade`: a vault lugger short of its outbound had
+     the shortfall written from the quay into the vault (`cove:14`, 305 m). Every move between two stocks of the
+     hour (`_produce_hour`: made goods to their store, a shop's or works' restock from its store) and the vault's
+     shortfall is now a delivery order (`deliveries`, one a source, end and good, its amount the hour's want) unless
+     the two doors are within 10 m. A place's own hands carry its orders within an hour's walk (`_hand_job`, one
+     hand an order at a time), the cove's porters take the rest of the cove's after the ships and the hoists, the
+     rim's carts the rest of the rim's beside the hoist runs; a restock is paid for as each load is set down. A
+     restock is drawn only from its own tier (the hoists carry between them). Two days: I2 3 -> 1 (two citizens 12
+     m apart, there before), I1 and I7 pass, C7 and C9 pass, 253 loads carried (239 by hands), 499 porter trips (was
+     273), made 8653 kg (was 9011: the hands leave the bench to carry), 22 hoist runs. Left: the rim's made goods
+     outrun its carriers (238 orders open, 5 t ready at the works at the end); C11 66 (it has read 31 to 66 across
+     this round's runs: it prints counts, not places); C6a 8.
      Erewhon's purchases: food bought went straight into the pantry at home while the buyer stood at the shop. It
      now goes into the buyer's bag (`BAG_KG` 8 kg, counted in `_sum_goods`), emptied into the pantry when the buyer
      is home; a hungry citizen with food in the bag goes home to eat. With the food a walk away, every hungry askari
