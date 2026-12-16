@@ -132,8 +132,16 @@ circle of r0 = d sin t / 2 sin t), `$(1)` levels the heading, and `L(s, m)` give
 down a segment at a time under a negative `Q` (`strands` from the twig tips: the frost willow's curtains, wisteria's
 racemes on its raceme cells; `beards` from the boughs: the beard tree), pads of flat cards in two rings and a crown at
 each bough's end (`pads`: the cloud pine), extra cards at a tip (`puff`). The lineup (`--only=<keys>` shoots a few)
-shows each reading as its kind; the willow's curtains are a mass, not the kit's separate ribbons. The frost willow is
-the dearest tree (72k triangles at LOD0, 6,600 cards), still under the budget.
+shows each reading as its kind.
+
+The frost willow's ribbons (third pass): card mode 4 is a ribbon, ONE card stretched down the whole curtain (its length a
+share of the species' height in metres, clamped off the ground; `ribbon_w` its width), hanging flat, facing out of the
+crown, unrolled, from a short arch of strand. Its art is the kit's own hanging-frond sheet
+(`biomes/xanadu/tex/willow.albedo.webp`, an LFS file: `git lfs pull --include=` it in a fresh worktree): a preset may
+name a kit's sheet by its path from the repo's root (`lplant_lib._leaf_tex`), since `card.willow.woolly` is upright
+sprigs. That sheet draws its frond stem-up, so the species sets `hang` (the material's `leaf_flip_v` off: the wind still
+lifts a card by its tip), and `lum` lifts its tint toward the kit's white. Twig orders cut to one, so about a hundred
+ribbons hang under 380 crown fronds: 14k triangles at LOD0, where the curtains of small cards cost 72k.
 
 ## Grafting onto the current trees
 

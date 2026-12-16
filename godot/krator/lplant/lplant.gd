@@ -12,7 +12,8 @@ extends RefCounted
 ## (degrees, default the preset's angle), [ ] push and pop (a child branch), L(s) a leaf card of s metres, $ rolls the
 ## turtle so its left axis is level ($(1) also levels its heading), ~(a) turns it a degrees round the world's up (a helix:
 ## a braid), !(k) widens the branch k times from here on (a bottle bole; a child branch starts at 1), L(s, m) a card of
-## mode m (0 out of the crown, 1 hanging, 2 lying flat, 3 any way out of a puff). Other letters are apices: they draw nothing (the preset's `end` rules map them to
+## mode m (0 out of the crown, 1 hanging, 2 lying flat, 3 any way out of a puff, 4 a ribbon's: hanging flat, facing out,
+## unrolled). Other letters are apices: they draw nothing (the preset's `end` rules map them to
 ## leaves once growth stops). Tropism bends each F toward the preset's `tropism` vector; Q(e) sets its strength for the rest of the branch.
 ##
 ## THE MESH: every branch is one swept tube (rings on parallel-transported frames, shared between segments, so a bough
@@ -601,7 +602,12 @@ func leaves(T: Dictionary, seed: int, lod: Dictionary, centre: Vector3, buf: Buf
 		if side.length() < 1e-3:
 			side = D.cross(Vector3.RIGHT)
 		side = side.normalized()
-		var roll := (KRand.unit(KRand.hash_ints(seed, [78, i])) - 0.5) * PI * (0.25 if mode == 2 else 1.1)
+		if mode == 4:
+			# a ribbon: hanging straight, flat, facing out of the crown with no roll, so a strand's cards join into one sheet
+			D = (Vector3.DOWN + h * 0.08).normalized()
+			var o2 := out if out != Vector3.ZERO else Vector3.FORWARD
+			side = Vector3.UP.cross(o2).normalized()
+		var roll := 0.0 if mode == 4 else (KRand.unit(KRand.hash_ints(seed, [78, i])) - 0.5) * PI * (0.25 if mode == 2 else 1.1)
 		side = Basis(D, roll) * side
 		var cn := side.cross(D).normalized()
 		var face := Vector3.UP if mode == 2 else out + Vector3.UP * 0.5
@@ -612,6 +618,11 @@ func leaves(T: Dictionary, seed: int, lod: Dictionary, centre: Vector3, buf: Buf
 		var s := float(f["s"]) * grow * (0.8 + 0.4 * KRand.unit(KRand.hash_ints(seed, [79, i])))
 		# a hanging card is a strand's: narrow
 		var w := s * w_k * (0.55 if mode == 1 else 1.0)
+		if mode == 4:
+			# a ribbon: one card stretched down the whole curtain (its cell's art drawn long, as the kit's are), its width
+			# the preset's ribbon_w of its length, never reaching the ground
+			s = minf(float(f["s"]), maxf(0.5, p.y * 0.92))
+			w = s * float(preset.get("ribbon_w", 0.22)) * sqrt(grow)
 		var base := p - D * s * 0.06
 		var cell := int(KRand.unit(KRand.hash_ints(seed, [80, i])) * float(cells)) % cells
 		if not cell_list.is_empty():
@@ -626,7 +637,7 @@ func leaves(T: Dictionary, seed: int, lod: Dictionary, centre: Vector3, buf: Buf
 				var y := float(row)
 				var q := base + side * (x - 0.5) * w + D * (y * s)
 				if col_i == 1:
-					q += cn * fold * s
+					q += cn * fold * (w if mode == 4 else s)
 				if row == 1 and mode != 1:
 					q += Vector3.DOWN * s * (0.05 if mode == 2 else 0.12)
 				var sph := (q - centre).normalized()

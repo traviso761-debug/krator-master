@@ -77,7 +77,7 @@ static func material(pr: Dictionary, centre: Vector3, radius: float, over: Dicti
 	var sh := _shared_tex()
 	var m := ShaderMaterial.new()
 	m.shader = SHADER
-	var leaf := KProcMesh.tex(str(pr.get("leaf", "card.orchard.small")), "albedo")
+	var leaf := _leaf_tex(str(pr.get("leaf", "card.orchard.small")))
 	if leaf != null:
 		m.set_shader_parameter("leaf_texture", leaf)
 		m.set_shader_parameter("leaf_scattering_texture", leaf)
@@ -111,6 +111,29 @@ static func material(pr: Dictionary, centre: Vector3, radius: float, over: Dicti
 	for k: String in over.keys():
 		m.set_shader_parameter(k, over[k])
 	return m
+
+
+static var _sheet_cache := {}
+
+
+## a leaf sheet: a library set's albedo by its id, or a kit's own sheet by its path from the repo's root (a 3 x 3 atlas,
+## e.g. biomes/xanadu/tex/willow.albedo.webp: the frost willow's hanging fronds, which no library card draws)
+static func _leaf_tex(id: String) -> Texture2D:
+	if not id.contains("/"):
+		return KProcMesh.tex(id, "albedo")
+	if _sheet_cache.has(id):
+		return _sheet_cache[id]
+	var p := ProjectSettings.globalize_path("res://").path_join("../" + id)
+	var t: Texture2D = null
+	if FileAccess.file_exists(p) and FileAccess.get_file_as_bytes(p).size() > 2048:
+		var img := Image.load_from_file(p)
+		if img != null and not img.is_empty():
+			img.generate_mipmaps()
+			t = ImageTexture.create_from_image(img)
+	if t == null:
+		push_warning("KLPLANT: leaf sheet %s missing (an LFS pointer? git lfs pull --include=%s)" % [id, id])
+	_sheet_cache[id] = t
+	return t
 
 
 static func clear_cache() -> void:

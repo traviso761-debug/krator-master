@@ -37,12 +37,14 @@ const MEAN := {
 	"bark.smooth": Vector3(0.390, 0.373, 0.343), "bark.larch": Vector3(0.212, 0.163, 0.136),
 	"bark.cedar.red": Vector3(0.288, 0.150, 0.088), "bark.juniper": Vector3(0.261, 0.193, 0.146),
 	"bark.cherry": Vector3(0.308, 0.138, 0.086),
+	# the kit's own hanging-frond sheet (grey, tinted by the kit; LFS: git lfs pull --include=<this path>)
+	"biomes/xanadu/tex/willow.albedo.webp": Vector3(0.515, 0.515, 0.515),
 }
 
 ## the species: the kit's record (H, crownR, rb, boughs, leaf, bark colours) and the port's choices (habit, card, bark set,
 ## the habit's shape numbers: lean of the boughs, bole as a share of a bough, forks, twig orders, droop, leaf size factor;
 ## the signatures: lmode (a card's mode), puff (extra cards a tip), strands and beards [n lo, n hi, weight of none, card
-## size, segment] hanging from the tips or the boughs, pads (flat pads at the boughs' ends), bottle (the bole's radius
+## size, segment, card mode (strands: 1, or 4 for ribbons)] hanging from the tips or the boughs, pads (flat pads at the boughs' ends), bottle (the bole's radius
 ## factors), braid (three stems on a helix))
 const SPECIES := {
 	"dawnredwood": {"name": "Dawn redwood", "habit": "cone", "H": [30, 48], "R": [5, 8], "rb": [0.9, 1.6],
@@ -91,8 +93,8 @@ const SPECIES := {
 		"card": "card.blossom", "bset": "bark.cherry", "pale": true},
 	"frostwillow": {"name": "Frost willow", "habit": "weep", "H": [10, 16], "R": [6, 9], "rb": [0.6, 1.0], "boughs": 6,
 		"leaf": [0xd8e0f0, 0xe0e8f8, 0xc8d0e8], "bark": [0xc8c0c8, 0xb8b0c0, 0xd8d0d8],
-		"card": "card.willow.woolly", "bset": "bark.birch", "lean": [34, 48], "bole": 1.1, "forks": 3, "twigs": 3, "droop": -0.2, "lk": 1.0, "pale": true,
-		"strands": [7, 12, 3.0, 0.85, 0.6]},
+		"card": "biomes/xanadu/tex/willow.albedo.webp", "bset": "bark.birch", "lean": [34, 48], "bole": 1.1, "forks": 3, "twigs": 1, "droop": -0.2, "lk": 1.1, "pale": true, "lmode": 1,
+		"strands": [2, 3, 3.0, 0.5, 0.5, 4], "ribbon_w": 0.4, "hang": true, "lum": 1.3},
 	"wollemi": {"name": "Wollemi pine", "habit": "cone", "H": [18, 30], "R": [3, 5], "rb": [0.35, 0.55], "stems": 3,
 		"leaf": [0x3a6a3a, 0x2e5a30, 0x4a7a44], "bark": [0x7a5040, 0x6a4838, 0x8a5a48],
 		"card": "card.spruce", "bset": "bark.larch", "lean": [60, 78], "lmax": 0.11, "cp": 0.6, "n": 16, "droop": -0.06, "lk": 0.9},
@@ -173,10 +175,20 @@ static func preset(key: String) -> Dictionary:
 	pr["bark"] = S["bset"]
 	if S.has("cells"):
 		pr["leaf_cell_list"] = S["cells"]
+	if S.has("ribbon_w"):
+		pr["ribbon_w"] = S["ribbon_w"]
 	pr["neutral_rand"] = true
 	var pale := bool(S.get("pale", false))
 	var sh: Dictionary = pr.get("shader", {}).duplicate()
 	sh["leaf_tint"] = _tint(str(S["card"]), S["leaf"], 0.25, 3.5)
+	# hang: every card of the species hangs and its sheet draws the frond stem-up (the kit's willow sheet), where a library
+	# sprig grows tip-up: leaf_flip_v off reads the cell from its top at the card's base (the wind still lifts a card by its
+	# tip); lum: a brightness the shader's shade takes
+	if bool(S.get("hang", false)):
+		sh["leaf_flip_v"] = false
+	if S.has("lum"):
+		var k := float(S["lum"])
+		sh["leaf_tint"] = Color((sh["leaf_tint"] as Color).r * k, (sh["leaf_tint"] as Color).g * k, (sh["leaf_tint"] as Color).b * k)
 	sh["trunk_tint"] = _tint(str(S["bset"]), S["bark"], 0.3, 3.0)
 	var lt: Color = sh["leaf_tint"]
 	sh["scatter_tint"] = Color(lt.r * 1.08, lt.g * 1.08, lt.b * 1.0)
@@ -275,10 +287,22 @@ static func _spread(S: Dictionary, habit: String) -> Dictionary:
 			s += "F(l*%s) %s " % [_f(seg), card]
 		return s + "]"
 	if not st.is_empty():
-		var lw := "L(rr(%s,%s,21), 1)" % [_f(lf_a * float(st[3]) * 0.8), _f(lf_a * float(st[3]) * 1.15)]
+		# a strand's card mode (st[5], 1 by default). 4: a ribbon, one card the curtain's length (st[3] of the species'
+		# height, in metres: a card is not scaled with the wood) hung from a short arch of st[0] to st[1] segments
+		var smode := int(st[5]) if st.size() > 5 else 1
 		var alts: Array = [{"p": float(st[2]), "then": ""}]
-		for ns in range(int(st[0]), int(st[1]) + 1):
-			alts.append({"p": 1.0, "then": strand.call(ns, float(st[4]), lw)})
+		if smode == 4:
+			var rl := Hm * float(st[3])
+			var lr := "L(rr(%s,%s,21), 4)" % [_f(rl * 0.7), _f(rl * 1.15)]
+			for ns in range(int(st[0]), int(st[1]) + 1):
+				var arch := "[ Q(-0.9) "
+				for j in range(ns):
+					arch += "F(l*%s) " % _f(float(st[4]))
+				alts.append({"p": 1.0, "then": arch + lr + " ]"})
+		else:
+			var lw := "L(rr(%s,%s,21), 1)" % [_f(lf_a * float(st[3]) * 0.82), _f(lf_a * float(st[3]) * 1.18)]
+			for ns in range(int(st[0]), int(st[1]) + 1):
+				alts.append({"p": 1.0, "then": strand.call(ns, float(st[4]), lw)})
 		end["W(l)"] = alts
 	if not bd.is_empty():
 		var lv := "L(rr(%s,%s,22), 1)" % [_f(lf_a * float(bd[3]) * 0.8), _f(lf_a * float(bd[3]) * 1.15)]
