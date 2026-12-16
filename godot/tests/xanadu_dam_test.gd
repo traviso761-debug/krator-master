@@ -423,6 +423,26 @@ func _process(_dt: float) -> bool:
 		matched.size() >= 1 and bad_w == 0, "%s; %d off" % [str(matched), bad_w])
 	var page_col := Vector3(0.018, 0.058, 0.05)
 	ok("  negative: the page's own colour is off the lakes'", page_col.distance_to(lcv) > 0.03, "%.3f" % page_col.distance_to(lcv))
+
+	# each water drawn once: the page's water baked into its buckets (library shader) freed, the page's own water meshes kept;
+	# the negative: the buckets' labels the strip reads do name the lake at the sill among them (it would leave it otherwise)
+	var wb: Array = W.get_meta("dam_water_buckets_removed", [])
+	var bk_left := 0
+	var bk_node := W.get_node_or_null("Buckets")
+	if bk_node != null:
+		for nm_b: Variant in wb:
+			if bk_node.get_node_or_null(NodePath(str(nm_b))) != null and not (bk_node.get_node(NodePath(str(nm_b))) as Node).is_queued_for_deletion():
+				bk_left += 1
+	var wnode := W.get_node_or_null("Water")
+	var kept := wnode.find_children("*", "MeshInstance3D", true, false).size() if wnode != null else 0
+	ok("each water drawn once: the page's water baked into its buckets freed, its water meshes kept",
+		wb.size() >= 1 and bk_left == 0 and kept >= 2, "%s freed, %d left, %d water meshes kept" % [str(wb), bk_left, kept])
+	var J9: Variant = JSON.parse_string(FileAccess.get_file_as_string(XaDam.PATH))
+	var sill_named := false
+	for b9: Variant in ((J9 as Dictionary).get("buckets", []) as Array):
+		if wb.has(str(((b9 as Dictionary).get("glb", {}) as Dictionary).get("node", ""))) and str((b9 as Dictionary).get("label", "")).contains("Notch's sill"):
+			sill_named = true
+	ok("  negative: the lake at the sill is among them (a split on the comma in its name would have kept it)", sill_named)
 	# ---------------------------------------------------------------- the clergy's levels (xanadu/xa_theodiga.gd, 2026-12-08)
 	# mounted with the ruin at the world's scale: the dam's frame at scale 1 (full-size storeys in the 0.7 shell), every unit and
 	# piece drawn; their tops under the Dome's deck (foot + 420 x 0.7); their floors over the ground where the canyon is cut

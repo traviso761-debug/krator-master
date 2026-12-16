@@ -149,6 +149,7 @@ static func place(region: RefCounted, parent: Node3D) -> Node3D:
 	if not OS.get_cmdline_user_args().has("--dam-page-rock"):
 		W.set_meta("dam_rock_removed", strip_rock(W))
 	if not OS.get_cmdline_user_args().has("--dam-page-water"):
+		W.set_meta("dam_water_buckets_removed", strip_water_buckets(W))
 		W.set_meta("dam_water_matched", match_water(region, W))
 	if not OS.get_cmdline_user_args().has("--dam-page-flow"):
 		W.set_meta("dam_flow", strengthen_flow(W))
@@ -243,6 +244,38 @@ static func strip_rock(W: Node3D) -> Array:
 			mi.queue_free()
 	return done
 
+## THE PAGE'S WATER BAKED INTO ITS BUCKETS, REMOVED (the owner, 2026-12-16: "a clear line where the lake water meets the theodiga
+## model's water"; its glints "repetitive"): the export draws each water twice, once as the page's water (Water: water_still,
+## water_flow, water_fall, water_plunge, matched to the region's below) and once baked into a material bucket on the library
+## shader (bucket_9 "water:The lake, at the Notch's sill, water:The plunge pool", 0.2 m over the reservoir; the overflow and the
+## river, the cascade, its plunge). The baked copies' glossy tiled map stood in an even lattice of glints and met the reservoir at
+## a line: every bucket whose parts are all water ("water:" labels) is freed. Returns their glb node names
+static var _part_kinds := RegEx.create_from_string("(?:^|, )([A-Za-z_]+):")
+static func strip_water_buckets(W: Node3D) -> Array:
+	var J: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	if not (J is Dictionary):
+		return []
+	var names: Array = []
+	for b_v: Variant in ((J as Dictionary).get("buckets", []) as Array):
+		var bk: Dictionary = b_v
+		# its parts' kinds (each part "kind:name", the name free to hold a comma: "water:The lake, at the Notch's sill")
+		var found := _part_kinds.search_all(str(bk.get("label", "")))
+		var all_water := not found.is_empty()
+		for m: RegExMatch in found:
+			if m.get_string(1) != "water":
+				all_water = false
+		if all_water:
+			names.append(str((bk.get("glb", {}) as Dictionary).get("node", "")))
+	var done: Array = []
+	for mi_v: Variant in W.find_children("*", "MeshInstance3D", true, false):
+		var mi := mi_v as MeshInstance3D
+		if names.has(str(mi.name)) and mi.get_parent() != null and mi.get_parent().name == "Buckets":
+			done.append(str(mi.name))
+			mi.get_parent().remove_child(mi)
+			mi.queue_free()
+	return done
+
+
 ## THE PAGE'S STILL WATER AS THE REGION'S LAKES (the owner, 2026-12-08: "can we get parity/continuity between the model's water and
 ## the lake water?"): the page's lake at the Notch's sill (and its pool under the cascade) ran water_still on the page's own colour,
 ## a green 0.018 0.058 0.05, and its own ripples, beside the reservoir's laguna in the region's lake colour with the wind's chop:
@@ -271,6 +304,7 @@ static func strengthen_flow(W: Node3D) -> Dictionary:
 			var m := m0.duplicate() as ShaderMaterial
 			m.set_shader_parameter("flow_k", k)
 			m.set_shader_parameter("foam_k", 0.18 * k)
+			KWaterBake.vary_material(m)   # its glints in no lattice (krator/water_bake.gd)
 			mi.material_override = m
 			(out["flow"] as Array).append(str(mi.name))
 		elif sp.ends_with("water_fall.gdshader"):

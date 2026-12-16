@@ -37,6 +37,15 @@ uniform float glow = 0.35;
 uniform sampler2D caustic_tex : filter_linear_mipmap, repeat_enable;
 uniform float caustic_k = 0.6;
 uniform float caustic_scale = 0.35;
+// THE VARIED RIPPLE (2026-12-16, the owner: the dam's water "repetitive at a certain distance"): the ripple is a few cosines, so
+// on a straight sheet its glints stood in an even lattice. vary_k (KWaterBake.vary_material) bends the field through a still
+// warp (48 m and 15 m) and lets its strength come and go in patches (80 m); 0: as it was
+uniform float vary_k = 0.0;
+vec2 wv_warp(vec2 p) {
+	return (vec2(wk_noise(p * 0.021 + vec2(1.7, 0.0)), wk_noise(p * 0.021 + vec2(8.3, 4.4))) - 0.5) * 10.0
+		+ (vec2(wk_noise(p * 0.067 + vec2(5.1, 0.0)), wk_noise(p * 0.067 + vec2(2.2, 9.9))) - 0.5) * 3.0;
+}
+float wv_env(vec2 p) { return 0.35 + 1.3 * wk_noise(p * 0.012 + vec2(3.3, 7.7)); }
 uniform sampler2D depth_tex : hint_depth_texture, repeat_disable, filter_nearest;
 uniform sampler2D screen_tex : hint_screen_texture, repeat_disable, filter_linear_mipmap;
 
@@ -56,8 +65,11 @@ void vertex() {
 }
 
 void fragment() {
-	vec4 n4 = wk_still_n_aa(fountain_local ? v_local_xz : v_p);
+	vec4 n4 = wk_still_n_aa(fountain_local ? v_local_xz : (vary_k > 0.0 ? v_p + wv_warp(v_p) * vary_k : v_p));
 	vec3 n = n4.xyz;
+	if (vary_k > 0.0 && !fountain_local) {
+		n = normalize(vec3(n.x * mix(1.0, wv_env(v_p), vary_k), n.y, n.z * mix(1.0, wv_env(v_p), vary_k)));
+	}
 	if (bk_on) n = wb_breakup(n, v_p);
 	vec3 vn = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	if (!FRONT_FACING) vn = -vn;

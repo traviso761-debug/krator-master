@@ -777,7 +777,17 @@ static func caustic_texture() -> Texture2D:
 	return _caustic_tex
 
 
+## THE VARIED RIPPLE (2026-12-16, the owner: the dam's water "repetitive at a certain distance"): a water_flow or water_still
+## surface's ripple bent through a still warp and its strength varied in patches (the shaders' vary_k), so a straight sheet's
+## glints stand in no lattice. On wherever the clear look goes, and on the dam's flowing water. --no-water-vary off
+static func vary_material(sm: ShaderMaterial, k := 1.0) -> void:
+	if sm == null or OS.get_cmdline_user_args().has("--no-water-vary"):
+		return
+	sm.set_shader_parameter("vary_k", k)
+
+
 static func clear_material(sm: ShaderMaterial, clarity := 3.0) -> void:
+	vary_material(sm)   # the varied ripple goes with it (its own flag)
 	if sm == null or not clear_on():
 		return
 	var ct := caustic_texture()

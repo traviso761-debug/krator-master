@@ -28,6 +28,15 @@ uniform int cf_n = 0;
 uniform vec4 cf_disc[4];
 uniform bool use_bake = false;
 uniform float flow_k = 1.0;
+// THE VARIED RIPPLE (2026-12-16, the owner: the dam's water "repetitive at a certain distance"): the ripple is a few cosines, so
+// on a straight sheet its glints stood in an even lattice. vary_k (KWaterBake.vary_material) bends the field through a still
+// warp (48 m and 15 m) and lets its strength come and go in patches (80 m); 0: as it was
+uniform float vary_k = 0.0;
+vec2 wv_warp(vec2 p) {
+	return (vec2(wk_noise(p * 0.021 + vec2(1.7, 0.0)), wk_noise(p * 0.021 + vec2(8.3, 4.4))) - 0.5) * 10.0
+		+ (vec2(wk_noise(p * 0.067 + vec2(5.1, 0.0)), wk_noise(p * 0.067 + vec2(2.2, 9.9))) - 0.5) * 3.0;
+}
+float wv_env(vec2 p) { return 0.35 + 1.3 * wk_noise(p * 0.012 + vec2(3.3, 7.7)); }
 uniform float foam_k = 0.0;
 // use_flow_tex (2026-12-14, after Waterways' flow and foam maps): krator/water_bake.gd flow_texture, the ribbon's own texture in
 // UV2 (u across, v down its rows): rg the current (+-flow_tex_vmax m/s, turned round what breaks the surface and quickened
@@ -89,8 +98,11 @@ void fragment() {
 	}
 
 	// Derivative-filtered multi-octave advected current normal + Toksvig roughness variance
-	vec4 n4 = wk_flow_n_aa(v_p, v, v_f.z + 0.12 * turb);
+	vec4 n4 = wk_flow_n_aa(vary_k > 0.0 ? v_p + wv_warp(v_p) * vary_k : v_p, v, v_f.z + 0.12 * turb);
 	vec3 n = n4.xyz;
+	if (vary_k > 0.0) {
+		n = normalize(vec3(n.x * mix(1.0, wv_env(v_p), vary_k), n.y, n.z * mix(1.0, wv_env(v_p), vary_k)));
+	}
 	if (bk_on) {
 		n = wb_breakup_f(n, v_p, v);
 	}
