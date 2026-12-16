@@ -834,7 +834,8 @@ def vern_crucible_works() -> Piece:
     walls(p, xa, oz0, xb, oz1, h2, y0=f1, front=[(-5.4, win()), (-3.0, win()), (-0.8, win())],
           back=[(-5.4, win()), (-3.0, win()), (-0.8, win())], left=[(0.0, win())], probe=False)
     mi = (xa + t, oz0 + t, xb - t, oz1 - t)
-    s = p.stairs(mi[0] + 0.5, mi[1] + 0.55, "+x", 1.0, y0, f1)
+    # the foot 1.0 m off the left wall (room for the walker coming at it), 0.25 m treads so the head stays 0.9 m clear
+    s = p.stairs(mi[0] + 1.0, mi[1] + 0.55, "+x", 1.0, y0, f1, tread=0.25, max_rise=0.2)
     hx0, hz0, hx1, hz1 = s["hole"]
     p.floor(mi[0], mi[1], mi[2], mi[3], f1, holes=[s["hole"]])
     p.balustrade((hx0, hz1), (hx1, hz1), f1)
@@ -1004,7 +1005,7 @@ def et_rare_earth_works() -> Piece:
     # calcining room: the calciner against the back wall, its flue a brick stack engaged in the back wall and rising
     # through the eave to above the ridge, open at the top
     fx = 4.0
-    p.furnace(fx, -4.5, 1.6, 1.4, 1.8)
+    p.furnace(fx, -4.5, 1.6, 1.4, 1.8, flue=False)      # its back abuts the stack: one flue, not a second up the roof
     calciner_stack(p, fx, oz0, -5.0, ridge + 0.7)
     p.rack(4.75, -1.0, 1.8, 1.7, hangs=None)
     p.room("calcining_room", parts[1] + tp / 2, iz0, parts[2] - tp / 2, iz1, y0, top - 0.05, fixtures=1)

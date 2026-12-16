@@ -313,7 +313,9 @@ def radio_tower(p: Piece, ox0, oz0, ox1, oz1, h0, h1, t, wall_role="wall", door_
             member(sill_role, 0.0, ys - 0.05, wv + 0.2, 0.1, extra=0.07)
     sw = 0.9
     sx = ix1 - ins - sw / 2 - 0.03                      # clear of the upper storey's (inset) right wall
-    res = p.stairs(sx, iz1 - 0.35, "-z", sw, y0, y1)
+    # the foot 1.0 m in from the front wall (the walker, r 0.36, comes at it from 0.6 m out); 0.2 m risers on 0.25 m
+    # treads so the steeper tower flight still lands inside the tower
+    res = p.stairs(sx, iz1 - 1.0, "-z", sw, y0, y1, tread=0.25, max_rise=0.2)
     hx0, hz0, hx1, hz1 = res["hole"]
     assert hz0 >= iz0 + ins - 0.02, f"{p.key}: the tower stair ({res['run']:.2f} m) leaves the tower"
     p.floor(ix0, iz0, ix1, iz1, y1, holes=[res["hole"]])
@@ -328,7 +330,7 @@ def radio_tower(p: Piece, ox0, oz0, ox1, oz1, h0, h1, t, wall_role="wall", door_
     p.cyl("metal", lx, y0 + 2.08, lz, 0.03, top - y0 - 2.08 + 0.3, n=6, collide=False)
     p.room(cell_name, ix0, iz0, ix1, iz1, y0, y1 - 0.2, fixtures=1)
     # the watch room
-    p.bunk(uix0 + 0.5, uiz0 + 1.2, ry=PI / 2, y=y1)
+    p.bunk(uix0 + 1.05, uiz0 + 1.2, ry=PI / 2, y=y1)       # 2 m along x: its foot clear of the left wall
     p.table(uix0 + 2.4, (uiz0 + uiz1) / 2 + 0.6, 1.4, 0.8, y=y1)
     p.bench(uix0 + 2.4, (uiz0 + uiz1) / 2 + 1.35, 1.3, y=y1, ry=PI)
     p.shelves(uix0 + 2.4, uiz1 - 0.25, 1.8, 0.35, 1.9, ry=PI, y=y1, goods="ledgers", n=4)
@@ -772,7 +774,7 @@ def shell_northern_hq() -> Piece:
     # the HQ first, so its door is the piece's main door
     S = K.build_shell(p, 18.0, 8.5, storeys=2, cx=0.0, cz=-8.25, plinth=False, room_name="hq_hall", fixtures=2,
                       front=[Opening(0.0, kind="door", w=1.6, pair=True, style="banded", approach=2.4, inside=2.0)],
-                      stair={"x": -7.9, "z": -5.0, "dir": "-z", "w": 1.0})
+                      stair={"x": -7.9, "z": -5.35, "dir": "-z", "w": 1.0})     # foot 1.05 m off the front wall
     p.merlons(S.ox0, S.oz0, S.ox1, S.oz1, S.top + 0.25 + st.parapet_h + 0.1, t=0.32)
     p.table(0.0, -9.0, 3.0, 1.6)                       # the concession map
     p.desk(-4.0, S.z0 + 0.6, ry=0.0)

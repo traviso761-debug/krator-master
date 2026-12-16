@@ -1136,6 +1136,7 @@
    "native": true,
    "packs": [
     "civic-law",
+    "industry-furnaces",
     "penal-cableway",
     "trade-samples"
    ]
@@ -2800,6 +2801,7 @@
    },
    "native": true,
    "packs": [
+    "civic-orders",
     "trades-zeijani-west"
    ]
   },
@@ -3046,6 +3048,7 @@
    },
    "native": true,
    "packs": [
+    "civic-orders",
     "trades-zeijani-west"
    ]
   },
@@ -3755,7 +3758,8 @@
    },
    "native": true,
    "packs": [
-    "civic-trade"
+    "civic-trade",
+    "industry-furnaces"
    ]
   },
   "eternian.brine.1ce5ce36": {
@@ -4030,6 +4034,7 @@
    "native": true,
    "packs": [
     "civic-trade",
+    "industry-furnaces",
     "penal-cableway"
    ]
   },
@@ -4240,6 +4245,7 @@
    "native": true,
    "packs": [
     "civic-trade",
+    "industry-furnaces",
     "penal-cableway"
    ]
   },
@@ -5913,6 +5919,7 @@
    },
    "native": true,
    "packs": [
+    "civic-orders",
     "civic-trade",
     "trades-abyss-hykkousoi"
    ]
@@ -6298,6 +6305,28 @@
     1.0
    ],
    "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "civic-orders"
+   ]
+  },
+  "islanders.lamp.4f9e1fa8": {
+   "files": {
+    "map": "m4f9e1fa8.albedo.jpg",
+    "roughnessMap": "m4f9e1fa8.orm.jpg",
+    "normalMap": "m4f9e1fa8.normal.jpg"
+   },
+   "lib": "metal.bronze",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.85,
    "normalScale": 1.0,
    "size": 512,
    "tint": {
@@ -6798,6 +6827,7 @@
    "packs": [
     "civic-law",
     "civic-trade",
+    "industry-furnaces",
     "industry-transport",
     "penal-cableway",
     "trade-samples",
@@ -8027,6 +8057,28 @@
     "industry-furnaces"
    ]
   },
+  "lizardmen.lamp.4f9e1fa8": {
+   "files": {
+    "map": "m4f9e1fa8.albedo.jpg",
+    "roughnessMap": "m4f9e1fa8.orm.jpg",
+    "normalMap": "m4f9e1fa8.normal.jpg"
+   },
+   "lib": "metal.bronze",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.85,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "industry-furnaces"
+   ]
+  },
   "lizardmen.liquid.e12f0226": {
    "files": {
     "map": "me12f0226.albedo.jpg",
@@ -8129,6 +8181,28 @@
    "metal": 0.0,
    "normalScale": 1.0,
    "size": 1024,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "industry-furnaces"
+   ]
+  },
+  "lizardmen.stone.1567d72f": {
+   "files": {
+    "map": "m1567d72f.albedo.jpg",
+    "roughnessMap": "m1567d72f.orm.jpg",
+    "normalMap": "m1567d72f.normal.jpg"
+   },
+   "lib": "rock.basalt.polygonal",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
    "tint": {
     "mean": 0.5
    },
@@ -8267,6 +8341,28 @@
    "native": true,
    "packs": [
     "trades-xanadu-misc"
+   ]
+  },
+  "locus.brick.157c7fb1": {
+   "files": {
+    "map": "m157c7fb1.albedo.jpg",
+    "roughnessMap": "m157c7fb1.orm.jpg",
+    "normalMap": "m157c7fb1.normal.jpg"
+   },
+   "lib": "brick.red",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "civic-orders"
    ]
   },
   "locus.bronze.4f9e1fa8": {
@@ -8492,6 +8588,7 @@
    },
    "native": true,
    "packs": [
+    "civic-orders",
     "trades-xanadu-misc"
    ]
   },
@@ -8518,28 +8615,6 @@
     "trades-xanadu-misc"
    ]
   },
-  "locus.metal.25d7bc87": {
-   "files": {
-    "map": "m25d7bc87.albedo.jpg",
-    "roughnessMap": "m25d7bc87.orm.jpg",
-    "normalMap": "m25d7bc87.normal.jpg"
-   },
-   "lib": "metal.iron",
-   "scale": [
-    1.0,
-    1.0
-   ],
-   "metal": 0.75,
-   "normalScale": 1.0,
-   "size": 512,
-   "tint": {
-    "mean": 0.5
-   },
-   "native": true,
-   "packs": [
-    "civic-orders"
-   ]
-  },
   "locus.metal.c90e5651": {
    "files": {
     "map": "mc90e5651.albedo.jpg",
@@ -8559,6 +8634,7 @@
    },
    "native": true,
    "packs": [
+    "civic-orders",
     "trades-xanadu-misc"
    ]
   },
@@ -8826,6 +8902,7 @@
    },
    "native": true,
    "packs": [
+    "civic-orders",
     "trades-xanadu-misc"
    ]
   },
@@ -10061,6 +10138,28 @@
     "civic-orders"
    ]
   },
+  "order.lamp.4f9e1fa8": {
+   "files": {
+    "map": "m4f9e1fa8.albedo.jpg",
+    "roughnessMap": "m4f9e1fa8.orm.jpg",
+    "normalMap": "m4f9e1fa8.normal.jpg"
+   },
+   "lib": "metal.bronze",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.85,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "civic-orders"
+   ]
+  },
   "order.metal.25d7bc87": {
    "files": {
     "map": "m25d7bc87.albedo.jpg",
@@ -10127,13 +10226,13 @@
     "civic-orders"
    ]
   },
-  "order.roof.4018e39f": {
+  "order.roof.0f457a9f": {
    "files": {
-    "map": "m4018e39f.albedo.jpg",
-    "roughnessMap": "m4018e39f.orm.jpg",
-    "normalMap": "m4018e39f.normal.jpg"
+    "map": "m0f457a9f.albedo.jpg",
+    "roughnessMap": "m0f457a9f.orm.jpg",
+    "normalMap": "m0f457a9f.normal.jpg"
    },
-   "lib": "roof.tile",
+   "lib": "earth.banco",
    "scale": [
     1.0,
     1.0
@@ -12317,6 +12416,7 @@
    "native": true,
    "packs": [
     "civic-trade",
+    "industry-furnaces",
     "penal-cableway"
    ]
   },
@@ -14080,6 +14180,7 @@
    "native": true,
    "packs": [
     "civic-law",
+    "civic-orders",
     "industry-transport",
     "penal-cableway",
     "trades-zeijani-west"
@@ -15755,6 +15856,28 @@
     "trades-xanadu-misc"
    ]
   },
+  "voth.brick.157c7fb1": {
+   "files": {
+    "map": "m157c7fb1.albedo.jpg",
+    "roughnessMap": "m157c7fb1.orm.jpg",
+    "normalMap": "m157c7fb1.normal.jpg"
+   },
+   "lib": "brick.red",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "civic-orders"
+   ]
+  },
   "voth.bronze.4f9e1fa8": {
    "files": {
     "map": "m4f9e1fa8.albedo.jpg",
@@ -16028,6 +16151,8 @@
    "native": true,
    "packs": [
     "civic-law",
+    "civic-orders",
+    "industry-furnaces",
     "trades-xanadu-misc"
    ]
   },
@@ -16738,6 +16863,7 @@
    "native": true,
    "packs": [
     "civic-trade",
+    "industry-furnaces",
     "penal-cableway",
     "trades-xanadu-misc"
    ]
@@ -17174,6 +17300,7 @@
    "native": true,
    "packs": [
     "civic-trade",
+    "industry-furnaces",
     "penal-cableway",
     "trades-xanadu-misc"
    ]
@@ -18167,6 +18294,28 @@
     "trades-yuni-yeti"
    ]
   },
+  "yuni.brick.157c7fb1": {
+   "files": {
+    "map": "m157c7fb1.albedo.jpg",
+    "roughnessMap": "m157c7fb1.orm.jpg",
+    "normalMap": "m157c7fb1.normal.jpg"
+   },
+   "lib": "brick.red",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "industry-furnaces"
+   ]
+  },
   "yuni.bronze.4f9e1fa8": {
    "files": {
     "map": "m4f9e1fa8.albedo.jpg",
@@ -18389,6 +18538,7 @@
    "native": true,
    "packs": [
     "civic-trade",
+    "industry-furnaces",
     "industry-transport",
     "penal-cableway",
     "trades-yuni-yeti"
@@ -18675,6 +18825,7 @@
    },
    "native": true,
    "packs": [
+    "industry-furnaces",
     "trades-yuni-yeti"
    ]
   },
