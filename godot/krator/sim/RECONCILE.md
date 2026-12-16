@@ -293,6 +293,17 @@ The audit comes first, so every later step is measured. Each step keeps every to
      longer goes off carrying for the ships: the cradles had stood for want of a crew (3 runs in two days). Two
      days: 18 runs (120 kg up, 721 down), the feet left with 10 kg, I2 4 -> 1 (two porters 16 m apart), C7 passes,
      14 pass. The 305 m store-to-store move did not come up in this run. The runner prints the feet's line.
+     Skywatch's own audit 39 / 5 -> 44 / 0 (2026-12-16); the runner 21 / 2 as before (C9 one sentinel's drink on
+     the first day, I2 the caravanserai's loads to caravan 2 at 13 m). Free time and eating out were limited by
+     the straight line and a third, which made the Fire-Court an hour from the west farms when the way round is 106
+     minutes: the farms walked there each evening and slept 4.5 h (C8 5). `_walk_min_est` now takes the longer of
+     the route's length on the ways (cached a pair of places) and the line with its climb weighed (the route alone
+     sent folk up the mesa: walking share 16.3%). A farm's evening company is the next farm's: the neighbour
+     fallback took only `home`s (no farmhouse ever qualified), and an evening's call on a neighbour within 25
+     minutes is made once a day by one whose venue is out of reach (C10 62% -> 80%+). Ambro sleeps the morning out
+     after a vigil (C8). The pilgrims are served only where someone is at work (I3: the inn's flatbread and the
+     serai's almanacs went with nobody there). The own audit counts a porter on the carry, and the rear of a crate,
+     as at work and loaded (C7, C13: the walk is the work; the lead held the whole crate on its books).
      Erewhon's purchases: food bought went straight into the pantry at home while the buyer stood at the shop. It
      now goes into the buyer's bag (`BAG_KG` 8 kg, counted in `_sum_goods`), emptied into the pantry when the buyer
      is home; a hungry citizen with food in the bag goes home to eat. With the food a walk away, every hungry askari

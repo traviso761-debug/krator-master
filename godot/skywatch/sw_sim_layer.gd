@@ -5583,7 +5583,9 @@ func _choose_hero_task(c: Dictionary, hr_now: float, _wday: int, initial_snap: b
 	if hk == "ambro":
 		var occ: Dictionary = detect_special_astrological_occasion(_current_sky_day, hr_now, _current_sky_state)
 		var on_special_vigil: bool = not occ.is_empty()
-		var ambro_sleep_hr: bool = (hr_now >= 3.6 and hr_now < 8.0) if on_special_vigil else (hr_now >= 22.2 or hr_now < 5.7)
+		# (a vigil kept, he sleeps the morning out and leaves the sanctuary's dawn rite to the priests: up at 08:00 he
+		# slept 4.5 h a night, C8)
+		var ambro_sleep_hr: bool = (hr_now >= 3.6 and hr_now < 9.8) if on_special_vigil else (hr_now >= 22.2 or hr_now < 5.7)
 		if (ambro_sleep_hr and not (on_special_vigil and initial_snap)) or float(needs["sleep"]) >= 84.0:
 			return {
 				"act": "SLEEP", "place_id": "sw_chief_astronomer_office", "dur": 90.0,
@@ -5846,7 +5848,7 @@ func _choose_next_task(c: Dictionary, hr_now: float, wday: int, initial_snap: bo
 		if food_days > 0.35 and not eat_out_roll:
 			return {"act": "EAT", "place_id": hid, "dur": 26.0, "errand_kind": "", "errand_good": ""}
 		var tavern_id: String = _nearest_place_with_activity(cur_pos, "EAT", hr_now, true, c_idx)
-		if tavern_id != "" and food_days > 0.35 and _walk_min_est(cur_pos, tavern_id) > LEISURE_WALK_MIN:
+		if tavern_id != "" and food_days > 0.35 and _walk_min_est(cur_pos, tavern_id, str(c["place_id"])) > LEISURE_WALK_MIN:
 			tavern_id = ""                       # (eating out is for a tavern near at hand; there is food at home)
 		if tavern_id != "":
 			return {"act": "EAT", "place_id": tavern_id, "dur": 28.0, "errand_kind": "", "errand_good": ""}
@@ -5919,16 +5921,24 @@ func _choose_next_task(c: Dictionary, hr_now: float, wday: int, initial_snap: bo
 	var free_pl: String = _nearest_place_with_activity(cur_pos, best_act, hr_now, best_act != "RELAX", c_idx)
 	# free time is spent near where one is: a venue past LEISURE_WALK_MIN's walk is given up for home (RECONCILE step 2:
 	# at the one pace a farmhouse's 580 m into town is two hours each way)
-	if free_pl != "" and free_pl != hid and _walk_min_est(cur_pos, free_pl) > LEISURE_WALK_MIN:
+	if free_pl != "" and free_pl != hid and _walk_min_est(cur_pos, free_pl, str(c["place_id"])) > LEISURE_WALK_MIN:
 		free_pl = hid
-		# company far from town is a neighbour's: the nearest other household within the walk
-		if best_act == "SOCIALIZE":
-			var nb_best: float = LEISURE_WALK_MIN
+		# company far from town is a neighbour's: the nearest other household within the walk, sought too once an
+		# evening by one whose first want was out of reach (a farm with family at home spent every evening indoors, C10)
+		var day_v: int = int(floorf(sim_minute / 1440.0))
+		var evening_call: bool = best_act != "BUY" and hr_now >= 18.5 and hr_now < 21.5 and int(c.get("visit_day", -1)) != day_v
+		if best_act == "SOCIALIZE" or evening_call:
+			# (a call of custom is on the next farm, under half an hour off by the lanes; an hour each way put the town over its walking share)
+			var nb_best: float = LEISURE_WALK_MIN if best_act == "SOCIALIZE" else NEIGHBOUR_CALL_MIN
+			best_act = "SOCIALIZE"
+			c["visit_day"] = day_v
 			for pid_n: Variant in (_places_by_act.get("SOCIALIZE", []) as Array):
 				var pn: Dictionary = places[str(pid_n)] as Dictionary
-				if str(pid_n) == hid or str(pn["kind"]) != "home":
+				if str(pid_n) == hid or not (str(pn["kind"]) in ["home", "farmhouse"]):   # (a farm's neighbours are farms)
 					continue
-				var wn: float = _walk_min_est(cur_pos, str(pid_n))
+				var wn: float = _walk_min_est(cur_pos, str(pid_n), str(c["place_id"]))
+				if str(pn["kind"]) == "farmhouse" and wn > NEIGHBOUR_CALL_MIN:
+					continue          # (a farm calls on the next farm only)
 				if wn < nb_best:
 					nb_best = wn
 					free_pl = str(pid_n)
@@ -5942,14 +5952,43 @@ func _choose_next_task(c: Dictionary, hr_now: float, wday: int, initial_snap: bo
 
 ## free time and eating out go no farther than this walk (game minutes, at the one pace about 260 m)
 const LEISURE_WALK_MIN := 60.0
+## the evening's call on a neighbour goes no farther than this walk
+const NEIGHBOUR_CALL_MIN := 25.0
 
 
 ## the walk to a place's door, game minutes: the straight line and a third for the way's turns, at WALK_M_PER_MIN
-func _walk_min_est(from_pos: Vector3, pid: String) -> float:
+## from a place (from_pid), the walk its route takes on the town's ways (cached a pair of places): the straight line
+## and a third came in under the hour for a farmhouse's 455 m round to the Fire-Court (106 min), and the farm went
+## to the forecourt each evening and slept 4 h (C8, RECONCILE step 2)
+func _walk_min_est(from_pos: Vector3, pid: String, from_pid: String = "") -> float:
 	if not places.has(pid):
 		return 0.0
 	var dp: Vector3 = (places[pid] as Dictionary)["door"] as Vector3
-	return (Vector2(from_pos.x, from_pos.z).distance_to(Vector2(dp.x, dp.z)) * 1.3 + absf(from_pos.y - dp.y) * 2.2) / WALK_M_PER_MIN
+	if from_pid != "" and from_pid != pid and places.has(from_pid):
+		var rk: String = from_pid + "|" + pid
+		if not _walk_route_m.has(rk):
+			var sp: Dictionary = places[from_pid] as Dictionary
+			var nr: Array[String] = find_nav_route(str(sp["nav_id"]), str((places[pid] as Dictionary)["nav_id"]), false)
+			var m := 0.0
+			var prev: Vector3 = sp["door"] as Vector3
+			for nid: String in nr:
+				var np: Vector3 = (nav_nodes[nid] as Dictionary)["pos"] as Vector3
+				m += prev.distance_to(np)
+				prev = np
+			m += prev.distance_to(dp)
+			_walk_route_m[rk] = m if not nr.is_empty() else -1.0
+	var line_min: float = (Vector2(from_pos.x, from_pos.z).distance_to(Vector2(dp.x, dp.z)) * 1.3 + absf(from_pos.y - dp.y) * 2.2) / WALK_M_PER_MIN
+	if from_pid != "" and _walk_route_m.has(from_pid + "|" + pid):
+		var rm: float = float(_walk_route_m[from_pid + "|" + pid])
+		if rm >= 0.0:
+			# (the longer of the two: the route's length, and the line with its climb weighed; a climb up the mesa is
+			# no shorter for the way being straight)
+			var sd: Vector3 = (places[from_pid] as Dictionary)["door"] as Vector3
+			return maxf(line_min, (rm + Vector2(from_pos.x, from_pos.z).distance_to(Vector2(sd.x, sd.z))) / WALK_M_PER_MIN)
+	return line_min
+
+
+var _walk_route_m: Dictionary = {}
 
 
 func _nearest_place_with_activity(from_pos: Vector3, act: String, hr_now: float, prefer_public: bool = false, cit_idx: int = -1) -> String:
@@ -6601,12 +6640,26 @@ func _tick_hourly_pilgrims(hrs: float) -> void:
 			_book_money_in("market_talents", rent_rev, "pilgrim_revenue")
 		return
 	var pilg_scale: float = (float(pilg_cnt) / 36.0) * hrs
-	var ate_f: float = _draw_good_from_place_or_warehouses("sw_pilgrim_inn", "flatbread", 0.35 * pilg_scale, true)
-	var ate_c: float = _draw_good_from_place_or_warehouses("sw_chai_tavern", "spiced_chai", 0.40 * pilg_scale, true)
-	var souv_a: float = _book_export_from_stores(["sw_caravanserai", "sw_mesa_almanac_depository"], "almanacs", 0.18 * pilg_scale, 6.0)
+	# the pilgrims are served by those keeping the house: with no one at work in it nothing is eaten or sold there (the
+	# audit's I3: the inn's flatbread and the serai's almanacs went with nobody there)
+	var ate_f: float = _draw_good_from_place_or_warehouses("sw_pilgrim_inn", "flatbread", 0.35 * pilg_scale, true) if _staffed("sw_pilgrim_inn") else 0.0
+	var ate_c: float = _draw_good_from_place_or_warehouses("sw_chai_tavern", "spiced_chai", 0.40 * pilg_scale, true) if _staffed("sw_chai_tavern") else 0.0
+	var souv_from: Array = []
+	for sp_a: String in ["sw_caravanserai", "sw_mesa_almanac_depository"]:
+		if _staffed(sp_a):
+			souv_from.append(sp_a)
+	var souv_a: float = _book_export_from_stores(souv_from, "almanacs", 0.18 * pilg_scale, 6.0)
 	var spend_t: float = ate_f * 2.2 + ate_c * 2.6 + souv_a * 14.0 + rent_rev
 	if spend_t > 0.01:
 		_book_money_in("market_talents", spend_t, "pilgrim_revenue")
+
+
+## someone at work in a place now (arrived, not on the way)
+func _staffed(pid: String) -> bool:
+	for c: Dictionary in citizens:
+		if str(c["act"]) == "WORK" and str(c["place_id"]) == pid and sim_minute >= float(c.get("travel_end_min", 0.0)):
+			return true
+	return false
 
 
 ## the ledger's running totals as the day books read them

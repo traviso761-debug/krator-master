@@ -422,6 +422,10 @@ func _observe_citizens(t: float, d_i: int) -> void:
 		# (a hero's work is wherever the hero works; the High Priest's is his contemplation)
 		if (act == "WORK" or (act == "CONTEMPLATE" and str(c.get("hero_kind", "")) == "ambro")) and arrived and (pid == str(c["work_id"]) or bool(c.get("is_hero", false)) or (is_porter and pid in ["sw_mesa_cliff_vault", "sw_mesa_optics_cellar", "sw_mesa_almanac_depository", "sw_mesa_provisions_cellar", "sw_ephemeris_library", "sw_summit_observatory"])):
 			acc["work"] = float(acc["work"]) + 1.0
+		# (the rear of a crate carries half of it: the load is on the lead's books, the mate's hands are on it too)
+		var p_loaded: bool = is_porter and (float(c.get("porter_cargo_qty", 0.0)) > 0.0 or str(c.get("team_role", "")) == "mate")
+		if act == "WORK" and not arrived and p_loaded:
+			acc["work"] = float(acc["work"]) + 1.0     # (a porter on the carry is at work: the walk is the work)
 		if act == "SLEEP" and arrived:
 			var hp: Dictionary = places[pid]
 			var drawn_beds: bool = not (hp.get("bed_spots", []) as Array).is_empty() or bool(hp["walkable_interior"])
@@ -437,7 +441,7 @@ func _observe_citizens(t: float, d_i: int) -> void:
 				acc["sleep_bed"] = float(acc["sleep_bed"]) + 1.0
 		if act in ["SOCIALIZE", "RELAX"] and arrived and pid != str(c["home_id"]):
 			social_out[ci] = true
-		if is_porter and float(c.get("porter_cargo_qty", 0.0)) > 0.0:
+		if p_loaded:
 			(porter_loaded[ci] as Array)[d_i] = true
 
 		# C12: the hands
@@ -1077,6 +1081,18 @@ func _judge(t_end: float) -> void:
 	summary["C10 social_share"] = soc_share
 	if soc_share < SOCIAL_SHARE:
 		_off("C10 social", soc_share, "%.0f%% of citizens kept company outside home in %d days (wants %.0f%%)" % [soc_share * 100.0, days, SOCIAL_SHARE * 100.0])
+		var by_role := {}
+		for ci_s: int in range(cits.size()):
+			if not bool(social_out[ci_s]):
+				var cs: Dictionary = cits[ci_s]
+				var rk_s: String = "%s/%s" % [str(cs["role"]), str(cs.get("age_bracket", ""))]
+				by_role[rk_s] = int(by_role.get(rk_s, 0)) + 1
+		var rks: Array = by_role.keys()
+		rks.sort_custom(func(x: Variant, y: Variant) -> bool: return int(by_role[x]) > int(by_role[y]))
+		var parts: PackedStringArray = []
+		for rk2: Variant in rks.slice(0, 12):
+			parts.append("%s %d" % [str(rk2), int(by_role[rk2])])
+		print("        kept no company out, by role: " + ", ".join(parts))
 
 	# C12: every trade with a kit has it in hand at work, holds the tool it owns, and holds only drawn items
 	for role_k: Variant in hand_by_role:
