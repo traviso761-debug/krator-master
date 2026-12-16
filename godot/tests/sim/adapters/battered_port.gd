@@ -437,6 +437,33 @@ func extra_report() -> void:
 		open_n[d["tier"]] = int(open_n[d["tier"]]) + 1
 		open_avail[d["tier"]] = float(open_avail[d["tier"]]) + maxf(0.0, float(sim.call("_delivery_avail", d)))
 	print("  deliveries: %d hand jobs" % int(mt.get("delivery_hand_jobs", 0)))
+	var rim_far := 0
+	var rim_far_kg := 0.0
+	var rim_made_kg := 0.0
+	var by_from := {}
+	for d2: Dictionary in (sim.get("deliveries") as Dictionary).values():
+		if str(d2["tier"]) != "rim":
+			continue
+		var av: float = maxf(0.0, float(sim.call("_delivery_avail", d2)))
+		if float(d2["pay"]) <= 0.0:
+			rim_made_kg += av
+		if float(sim.call("_walk_between", str(d2["from"]), str(d2["to"]))) > 60.0:
+			rim_far += 1
+			rim_far_kg += av
+		by_from[d2["from"]] = float(by_from.get(d2["from"], 0.0)) + av
+	var tops: Array = by_from.keys()
+	tops.sort_custom(func(a2: Variant, b2: Variant) -> bool: return float(by_from[a2]) > float(by_from[b2]))
+	var top_s := ""
+	for k: Variant in tops.slice(0, 5):
+		var pl: Dictionary = (sim.get("places") as Dictionary)[k]
+		top_s += " %s(%s, %d hands) %.0f kg;" % [k, str(pl.get("kind", "")), (pl["workers"] as Array).size(), float(by_from[k])]
+	var rim_stores := 0
+	for pid: String in (sim.get("places") as Dictionary):
+		var pp: Dictionary = (sim.get("places") as Dictionary)[pid]
+		if bool(pp["store"]) and str(pp["tier"]) == "rim":
+			rim_stores += 1
+	print("  rim stores: %d" % rim_stores)
+	print("  rim deliveries open: %d over an hour's walk (%.0f kg), %.0f kg made goods; most from:%s" % [rim_far, rim_far_kg, rim_made_kg, top_s])
 	print("  deliveries: %d orders, %d loads; open cove %d (%.0f kg ready), rim %d (%.0f kg ready)" % [int(mt.get("delivery_orders", 0)),
 		int(mt.get("delivery_loads", 0)), int(open_n["cove"]), float(open_avail["cove"]), int(open_n["rim"]), float(open_avail["rim"])])
 	var hs: Array = sim.get("hoists")

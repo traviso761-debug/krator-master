@@ -332,6 +332,18 @@ The audit comes first, so every later step is measured. Each step keeps every to
      273), made 8653 kg (was 9011: the hands leave the bench to carry), 22 hoist runs. Left: the rim's made goods
      outrun its carriers (238 orders open, 5 t ready at the works at the end); C11 66 (it has read 31 to 66 across
      this round's runs: it prints counts, not places); C6a 8.
+     The rim's backlog was the terraces' crops, about 80 kg a farm, bound for the rim store holding most of the
+     good: over an hour's walk for most of the rim (217 of 238 open orders), so no hand took them. Made goods now go
+     to the store of the tier nearest by the walk (`_nearest_store`, 23 on the rim). Two days: 666 loads carried
+     (676 hand jobs), the rim's open orders 238 -> 84 (5 t -> 566 kg ready), made 8445 kg. I2 4: carriers 12-18 m
+     apart, a load set down at a store and another taken up there in the same minute (the store's diff nets to
+     nothing, so the runner pairs the two hands): the runner's inference, not a move with no carrier.
+     Erewhon (2026-12-16): C6a passes, the adapter's flat 90-minute bound (written for the 72 m minute: at the one
+     pace it is 386 m, the mint's haul to the halt) is now the town's longest given walk by its routes, a commute or
+     a store's haul to the caravan's halt, plus 15 (148 min). I3 passes: a works made round the clock with nobody in
+     it (the salt and the water used at lots 31, 32, 40 at night); it now makes as much as the hands arrived at work
+     fill its posts, as Esper's and Battered Port's do. Made 5873 -> 2602 kg in two days, C9 passes. 16 pass, 5 fail
+     (C8 housed past beds: 85 without a bed of their own; I4, I5, M1, T1 as before).
      Erewhon's purchases: food bought went straight into the pantry at home while the buyer stood at the shop. It
      now goes into the buyer's bag (`BAG_KG` 8 kg, counted in `_sum_goods`), emptied into the pantry when the buyer
      is home; a hungry citizen with food in the bag goes home to eat. With the food a walk away, every hungry askari

@@ -1991,7 +1991,7 @@ func _produce_hour() -> void:
 			var q3: float = float((p["stock"] as Dictionary).get(g, 0.0))
 			if q3 < 8.0:
 				continue
-			var dst: Dictionary = places[_quay_id] if str(p["tier"]) == "cove" and _quay_id != "" else _store_for(g, "rim")
+			var dst: Dictionary = places[_quay_id] if str(p["tier"]) == "cove" and _quay_id != "" else _nearest_store(p)
 			if dst.is_empty():
 				continue
 			# carried by a porter (the cove) or a cart (the rim) unless the store is at the door (_order)
@@ -2037,6 +2037,28 @@ func _produce_hour() -> void:
 			(p["stock"] as Dictionary)[g] = float((p["stock"] as Dictionary).get(g, 0.0)) + q
 			p["cash"] = float(p["cash"]) - q * pr
 			money["treasury"] = float(money["treasury"]) + q * pr
+
+
+## the store of a place's tier its hands reach soonest (by the walk, _walk_between): a terrace's crop to the store
+## holding most of it was over an hour's walk for most of the rim, and stood uncarried (RECONCILE step 2)
+func _nearest_store(p: Dictionary) -> Dictionary:
+	var key := "store>" + str(p["id"])
+	if not _walk_cache.has(key):
+		var best := ""
+		var bm := INF
+		for id: String in place_ids:
+			var q: Dictionary = places[id]
+			if not bool(q["store"]) or str(q["tier"]) != str(p["tier"]):
+				continue
+			if (q["door"] as Vector2).distance_to(p["door"] as Vector2) / WALK_M_MIN >= bm:
+				continue
+			var m := _walk_between(str(p["id"]), id)
+			if m < bm:
+				bm = m
+				best = id
+		_walk_cache[key] = best
+	var b_id: String = str(_walk_cache[key])
+	return places[b_id] if b_id != "" else _store_for("", str(p["tier"]))
 
 
 ## a move between two stocks with no carrier only between doors this close (the audit's hand-over reach)
