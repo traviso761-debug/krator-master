@@ -56,9 +56,7 @@ XMATS = {
     "rust": ("metal.rust.plate", (0.66, 0.44, 0.32), 0.7, 1.6, 0.0, 0.45),
     "rope": ("fibre.rope", (0.78, 0.68, 0.50), 0.7, 0.6, 0.0, 0.0),
     "brass": ("metal.brass.burnished", (1.0, 1.0, 1.0), 0.8, 0.8, -0.05, 0.85),
-    # fibre.wicker's albedo is a cane lattice keyed on magenta (#FF00FF, no cut-out mask yet): keep 0 bakes the tint
-    # alone so no pink shows; reed.mat.woven would be the next choice
-    "wicker": ("fibre.wicker", (0.80, 0.68, 0.48), 0.0, 0.8, 0.0, 0.0),
+    "wicker": ("fibre.wicker", (0.80, 0.68, 0.48), 0.6, 0.8, 0.0, 0.0),
     "coal": ("rock.coal", (1.0, 1.0, 1.0), 0.85, 1.0, 0.0, 0.0),
     "straw": ("straw.bedding", (1.0, 1.0, 1.0), 0.85, 1.4, 0.0, 0.0),
     "dates": ("food.crust", (0.46, 0.24, 0.12), 0.6, 0.6, -0.1, 0.0),

@@ -536,8 +536,11 @@ def hl_rep_bakery() -> Piece:
     p.oven_beehive(2.0, iz0 + 1.25, r=1.0, ry=0.0)
     p.box("trim", (0.55, y0 + 2.75, iz0 + 0.62), (5.3, 0.55, 1.24))
     p.box("trim", (0.55, y0 + 2.43, iz0 + 1.22), (5.4, 0.1, 0.12), collide=False)
-    sx = 1.2
-    chimney(p, sx, iz0 + 0.42, y0 + 3.0, roof_top(st, W / 2, top, sx - 0.31) + 0.9, s=0.8)
+    # the hood's flue: up through the flour loft (between its two sack stacks) and out at the ridge, 0.9 m clear of it,
+    # capped (the kernel's flue, built at compile through the topmost roof over it, as hearth() / furnace() take
+    # theirs); clear of the crow gable, inside which the old stack stood and did not show over the roof (the gable's
+    # blocks, within 1.2 m, would read as a stack of the builder's own: stack_check=False)
+    p._flue_req(0.3, iz0 + 0.62, y0 + 3.02, 0.62, 0.62, 0.0, "trim", "oven", stack_check=False)
     for ox in (-0.9, 2.0):
         p.tube("earth", (ox, y0 + 2.1, iz0 + 1.05), (ox, y0 + 2.5, iz0 + 0.9), 0.1, n=8)
     # firewood stack beside the ovens, by the side door

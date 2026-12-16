@@ -118,6 +118,9 @@ PIECE (one prototype; every method draws into the piece and records its collider
     clear their openings (upper storeys >= 2.65 m); shelters size their walls from the door (Dalab 3.6 m doors fit).
   Lighting (KratorKitLighting): room(name, x0,z0,x1,z1, y0, y1, enclosed=True, fixtures=1) records a room and its ceiling
     fixture(s); interiorBox = the enclosed rooms' box; fixture(pos, kind, floorY, ceilY, range, amp) adds one by hand.
+    hasMesh (the runtime draws no housing of its own): a ceiling fixture's drawn lamp, the kernel's fires, and a
+    builder's own hearth / brazier / lamp fixture wherever something is drawn at it (checked at compile; a light with
+    nothing drawn under it stays hasMesh False and is listed in meta 'fixturesUndrawn').
   Meta: p.io = {...} (workshops: ruling, inputs, outputs, station);  p.meta[...] = anything extra.
   Colliders: every structural box records an oriented box collider in the piece's `colliders` meta ([cx,cy,cz, sx,sy,sz,
     qx,qy,qz,qw]); towns may use those or (as kit pieces do) KratorKitWalkBoxes over the mesh. Door leaves bring their own.
@@ -468,6 +471,10 @@ LAMP_KIND = {"kimr": "bowl", "yeti": "bowl", "screamers": "bowl", "reedlake": "b
 ELECTRIC_CULTURES = {"port", "pylon", "noahs-regret"}
 # cultures whose builder draws its own lamps over the fixtures afterwards (it adds the culture here at import)
 OWN_LAMP_CULTURES: set = set()
+# a builder's own hearth / brazier / lamp fixture is hasMesh when a triangle lies wholly within FIRE_NEAR_R m of it
+# (horizontally), above the floor and starting under FIRE_NEAR_UP m over it (Piece._drawn_near)
+FIRE_NEAR_R = 1.4
+FIRE_NEAR_UP = 0.8
 
 
 def _thatch_lib(lib: str) -> bool:
@@ -3232,6 +3239,15 @@ class Piece:
         if keep and len(keep) < len(self.fixtures):
             self.meta["fixturesDropped"] = len(self.fixtures) - len(keep)
             self.fixtures = keep
+        # a builder's own hearth / brazier / lamp fixture: hasMesh only where something is drawn at it (before the
+        # ceiling lamps below are drawn, so a hanging lamp never stands in for a fire)
+        own = [f for f in self.fixtures if f.pop("_drawn", False)]
+        if own:
+            tris = self._all_tris()
+            for f in own:
+                if not self._drawn_near(tris, f["pos"], f["floorY"]):
+                    f["hasMesh"] = False
+                    self.meta.setdefault("fixturesUndrawn", []).append(f["pos"])
         for f in self.fixtures:
             f.pop("_room", None)
             lp = f.pop("_lamp", None)
@@ -3240,11 +3256,13 @@ class Piece:
                 self.lamp(x, lp[0], z, hang=max(0.12, lp[0] - y), kind=lp[1])
 
     def _flue_req(self, x: float, z: float, y0: float, w: float, d: float, ry: float, role: str, kind: str,
-                  pipe: bool = False) -> None:
+                  pipe: bool = False, stack_check: bool = True) -> None:
         """Ask for a flue from (x, y0, z) up through whatever roof is over it (worked out at compile(), after the
-        fittings have left the door lanes: the flue follows its fitting)."""
+        fittings have left the door lanes: the flue follows its fitting). A builder may ask for one itself (a hood it
+        drew); stack_check=False builds it even where upright faces near it (a crow-stepped gable) would read as a
+        stack of the builder's own."""
         self._flues.append({"x": float(x), "z": float(z), "y0": float(y0), "w": float(w), "d": float(d), "ry": float(ry),
-                            "role": role, "kind": kind, "pipe": pipe})
+                            "role": role, "kind": kind, "pipe": pipe, "stack_check": stack_check})
 
     def _role_of_mat(self) -> Dict[str, str]:
         return {f"mat_{s.name}": r for r, s in self.mats.items()}
@@ -3270,6 +3288,30 @@ class Piece:
                 if i not in own:
                     out.append(allp[I.reshape(-1, 3).astype(np.int64)])
         return np.concatenate(out) if out else np.zeros((0, 3, 3), np.float32)
+
+    def _all_tris(self) -> np.ndarray:
+        """Every triangle drawn so far, whatever its role, (N, 3, 3)."""
+        out = []
+        for m, P in self.mb._pos.items():
+            if not P:
+                continue
+            allp = np.vstack(P)
+            for I in self.mb._idx[m]:
+                out.append(allp[I.reshape(-1, 3).astype(np.int64)])
+        return np.concatenate(out) if out else np.zeros((0, 3, 3), np.float32)
+
+    @staticmethod
+    def _drawn_near(tris: np.ndarray, pos: Sequence[float], floor_y: float) -> bool:
+        """Is something drawn at a fire / lamp fixture: a triangle lying wholly within FIRE_NEAR_R (horizontally) of pos,
+        reaching above the floor (by 3 cm) and starting under pos + FIRE_NEAR_UP? Walls, floors and roofs are larger
+        than that, so they do not count."""
+        if len(tris) == 0:
+            return False
+        x, y, z = (float(v) for v in pos)
+        dh = np.hypot(tris[:, :, 0] - x, tris[:, :, 2] - z)
+        ys = tris[:, :, 1]
+        sel = (dh < FIRE_NEAR_R).all(axis=1) & (ys.max(axis=1) > floor_y + 0.03) & (ys.min(axis=1) < y + FIRE_NEAR_UP)
+        return bool(sel.any())
 
     @staticmethod
     def _hits_y(tris: np.ndarray, x: float, z: float) -> np.ndarray:
@@ -3368,9 +3410,11 @@ class Piece:
             yc = self._hits_y(tris, x, z)
             yc = yc[yc > y0 + 0.3]
             # the builder's own stack: upright faces within 1.2 m rising 0.35 m over the roof straight above (a stack
-            # beside the flue can itself be the highest of the five roof hits), or 1.4 m over the fire in the open
+            # beside the flue can itself be the highest of the five roof hits), or 1.4 m over the fire in the open.
+            # stack_check=False (a builder that knows it drew none, e.g. under a crow-stepped gable, whose blocks
+            # within 1.2 m read as a stack) skips the test
             ref = float(yc.min()) if len(yc) else (roof if roof is not None else y0 + 1.05)
-            if vert is not None and len(vert):
+            if vert is not None and len(vert) and F.get("stack_check", True):
                 dx = vert[:, :, 0] - x
                 dz = vert[:, :, 2] - z
                 near = (np.hypot(dx, dz) < 1.2).all(axis=1) & (vert[:, :, 1].max(axis=1) > ref + 0.35)
@@ -3611,19 +3655,28 @@ class Piece:
         """A light for KratorKitLighting. A ceiling fixture draws the culture's own lamp hanging from ceil_y to pos (see
         lamp()) and is marked hasMesh (the runtime then puts its light at pos and draws no generic housing), except in
         the electrified cultures (ELECTRIC_CULTURES: the runtime's switchable electric / flame housings) or when
-        has_mesh is given. Other kinds (a builder's hearth, lamp, brazier) keep has_mesh as given (default False)."""
+        has_mesh is given. Any other kind (a hearth, brazier, fire pit or lamp the builder draws itself) is hasMesh
+        when the builder drew something at it: compile() looks for drawn geometry within FIRE_NEAR_R of pos, between
+        the floor and FIRE_NEAR_UP over pos, and records hasMesh False (meta 'fixturesUndrawn') only where it finds
+        none, so the runtime adds its own housing just to a light with nothing drawn under it. An explicit has_mesh
+        is kept as given."""
         lamp_ = None
+        drawn = False
         if has_mesh is None:
             has_mesh = False
             if kind == "ceiling" and self.culture not in ELECTRIC_CULTURES and self.culture not in OWN_LAMP_CULTURES:
                 cy = min(float(ceil_y if ceil_y is not None else pos[1] + 0.35), float(pos[1]) + 0.6)
                 lamp_ = (cy, lamp_kind)           # drawn at compile (a fixture of a room the builder forgets goes)
                 has_mesh = True
+            elif kind != "ceiling":
+                has_mesh = drawn = True           # checked against the drawn geometry at compile (_settle_fixtures)
         self.fixtures.append({"pos": [round(float(v), 4) for v in pos], "floorY": round(float(floor_y if floor_y is not None else self.y0), 4),
                               "ceilY": round(float(ceil_y if ceil_y is not None else pos[1] + 0.35), 4), "hasMesh": has_mesh,
                               "kind": kind, "amp": amp, "range": round(rng, 3), "interior": interior})
         if lamp_ is not None:
             self.fixtures[-1]["_lamp"] = lamp_
+        if drawn:
+            self.fixtures[-1]["_drawn"] = True
 
     # -- finishing --------------------------------------------------------------------------------------------------
     def compile(self) -> Dict[str, Any]:
