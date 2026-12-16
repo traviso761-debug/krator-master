@@ -7,7 +7,8 @@ extends SceneTree
 ## first whose room runs on 3 m ahead of it, else the deepest -- ends inside an enclosed room (a door's walk lane is kept clear of fittings), looking on along the walk; a piece with
 ## no such door looks into its first enclosed room from its front). Prints NATIVE_SHOTS_PACKS <packs> and NATIVE_SHOT_OK
 ## <png> per shot. --pack= / --key= are read from the user args (after --) or, failing that, the engine args. Not
-## headless (needs the GPU).
+## headless (needs the GPU). --night: the same shots at night (a faint moon, the lamps at full: the leak check for
+## interior light on outside faces, kit_lighting.gd INDOOR LAYERS).
 
 const DIR := "res://data/buildings"
 const SPACING := 90.0
@@ -23,6 +24,7 @@ var shots: Array = []          # {name, eye, at, fov, interior}
 var _i := -1
 var _wait := 0
 var _warm := 0
+var night := false
 
 
 func _initialize() -> void:
@@ -37,6 +39,8 @@ func _initialize() -> void:
 			pack_filter = Array(a.trim_prefix("--pack=").split(",", false))
 		elif a.begins_with("--key="):
 			key_filter = Array(a.trim_prefix("--key=").split(",", false))
+		elif a == "--night":
+			night = true
 	if out_dir == "":
 		push_error("native_buildings_shots: --out=<dir> needed")
 		quit(2)
@@ -172,6 +176,13 @@ func _lights() -> void:
 	env.ambient_light_energy = 0.7
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.ssao_enabled = true
+	if night:
+		psm.sky_top_color = Color(0.010, 0.014, 0.030)
+		psm.sky_horizon_color = Color(0.030, 0.036, 0.055)
+		psm.ground_horizon_color = Color(0.020, 0.020, 0.024)
+		psm.ground_bottom_color = Color(0.008, 0.008, 0.010)
+		psm.sky_energy_multiplier = 0.6
+		env.ambient_light_energy = 0.25
 	we.environment = env
 	root.add_child(we)
 	sun = DirectionalLight3D.new()
@@ -179,6 +190,9 @@ func _lights() -> void:
 	sun.light_energy = 1.6
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 160.0
+	if night:   # a faint cool moon, so the walls read and a lamp's warm light on them stands out
+		sun.light_color = Color(0.62, 0.70, 0.95)
+		sun.light_energy = 0.05
 	root.add_child(sun)
 
 
@@ -186,7 +200,7 @@ func _process(dt: float) -> bool:
 	if city_root == null:
 		return false
 	if _i >= 0:
-		KratorMultikitCity.update_lighting(city_root, cam.global_position, deg_to_rad(42.0), "auto", 0.0)
+		KratorMultikitCity.update_lighting(city_root, cam.global_position, deg_to_rad(-20.0 if night else 42.0), "auto", 0.0)
 		KratorMultikitCity.update_doors(city_root, dt)
 	if _warm < 10:
 		_warm += 1
