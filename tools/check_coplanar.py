@@ -274,8 +274,8 @@ def kit_findings(kid, path, sidecar=False):
         for p in (meta.get('prototypes') or {}).values():
             if p.get('node') in by_node:
                 p.setdefault('export', {})['coplanar'] = by_node[p['node']]
-        with open(path + '.json', 'w', encoding='utf-8', newline='\n') as fh:
-            json.dump(meta, fh, separators=(',', ':'), ensure_ascii=False, allow_nan=False)
+        import glb_manifest
+        glb_manifest.write_sidecar(path + '.json', meta)
     return findings, detail
 
 
