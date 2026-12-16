@@ -19,9 +19,9 @@
  ],
  "texDir": "godot/data/buildings/tex",
  "glbFile": "penal-cableway.glb",
- "bytes": 12037304,
+ "bytes": 12039992,
  "protoCount": 14,
- "totalTris": 157850,
+ "totalTris": 157866,
  "generator": "godot/tools/_native_building_kit.py",
  "prototypes": {
   "tal_penal_skarn_camp#0": {
@@ -5797,7 +5797,7 @@
     ],
     "regime": "fixed judicial term-sentences, credited hazard pay, guild supervision (Ruling #78)"
    },
-   "tris": 13350,
+   "tris": 13306,
    "surfaces": [
     {
      "surface": 0,
@@ -6097,9 +6097,9 @@
     },
     {
      "surface": 8,
-     "tris": 2372,
+     "tris": 2328,
      "phases": [
-      2360,
+      2316,
       12,
       0
      ],
@@ -6113,23 +6113,23 @@
       360,
       1146,
       1566,
-      2298,
-      2360,
-      2360,
-      2360,
-      2360,
-      2372,
-      2372,
-      2372,
-      2372,
-      2372,
-      2372,
-      2372,
-      2372,
-      2372,
-      2372,
-      2372,
-      2372
+      2254,
+      2316,
+      2316,
+      2316,
+      2316,
+      2328,
+      2328,
+      2328,
+      2328,
+      2328,
+      2328,
+      2328,
+      2328,
+      2328,
+      2328,
+      2328,
+      2328
      ]
     },
     {
@@ -28371,7 +28371,7 @@
     "regime": "debt-peonage: Ruling #78 transferable indentures, signed and sold on at the Indenture Court",
     "hotspot": "#1 breakout hotspot: BF-03 Chain-Snappers maroons and Vrivolci/Ardent abolitionist raids (MC-05/MC-06) free peons toward Mav's Refuge and Korona; Free-Soil asylum voids the warrant (Ruling #98)"
    },
-   "tris": 29484,
+   "tris": 29496,
    "surfaces": [
     {
      "surface": 0,
@@ -28560,9 +28560,9 @@
     },
     {
      "surface": 5,
-     "tris": 240,
+     "tris": 252,
      "phases": [
-      240,
+      252,
       0,
       0
      ],
@@ -28573,26 +28573,26 @@
      "nonStructural": true,
      "quantiles": [
       0,
-      26,
-      84,
-      194,
-      210,
-      240,
-      240,
-      240,
-      240,
-      240,
-      240,
-      240,
-      240,
-      240,
-      240,
-      240,
-      240,
-      240,
-      240,
-      240,
-      240
+      12,
+      72,
+      196,
+      212,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252
      ]
     },
     {
@@ -28684,10 +28684,10 @@
      "nonStructural": false,
      "quantiles": [
       0,
-      20,
-      96,
-      260,
-      292,
+      44,
+      120,
+      284,
+      312,
       412,
       412,
       412,
@@ -36422,7 +36422,7 @@
     ],
     "end": "line pylon (ropes pass over in both directions along z)"
    },
-   "tris": 4676,
+   "tris": 4724,
    "surfaces": [
     {
      "surface": 0,
@@ -36537,9 +36537,9 @@
     },
     {
      "surface": 3,
-     "tris": 288,
+     "tris": 384,
      "phases": [
-      288,
+      384,
       0,
       0
      ],
@@ -36551,25 +36551,25 @@
      "quantiles": [
       0,
       144,
-      288,
-      288,
-      288,
-      288,
-      288,
-      288,
-      288,
-      288,
-      288,
-      288,
-      288,
-      288,
-      288,
-      288,
-      288,
-      288,
-      288,
-      288,
-      288
+      384,
+      384,
+      384,
+      384,
+      384,
+      384,
+      384,
+      384,
+      384,
+      384,
+      384,
+      384,
+      384,
+      384,
+      384,
+      384,
+      384,
+      384,
+      384
      ]
     },
     {
@@ -36611,9 +36611,9 @@
     },
     {
      "surface": 5,
-     "tris": 192,
+     "tris": 144,
      "phases": [
-      192,
+      144,
       0,
       0
      ],
@@ -36625,25 +36625,25 @@
      "quantiles": [
       0,
       96,
-      192,
-      192,
-      192,
-      192,
-      192,
-      192,
-      192,
-      192,
-      192,
-      192,
-      192,
-      192,
-      192,
-      192,
-      192,
-      192,
-      192,
-      192,
-      192
+      144,
+      144,
+      144,
+      144,
+      144,
+      144,
+      144,
+      144,
+      144,
+      144,
+      144,
+      144,
+      144,
+      144,
+      144,
+      144,
+      144,
+      144,
+      144
      ]
     },
     {
