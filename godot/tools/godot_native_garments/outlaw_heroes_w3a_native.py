@@ -3,7 +3,7 @@
 the one sex the lore gives, a fixed face (ancestry, skin, hair, beard, build), a signature silhouette, and 2K albedo and
 normal (1K ORM) on the one signature piece; everything else 1K PBR as the compiler gives.
 
-  boss_shadow_abbot_bf11     the Shadow Abbot (m), BF-11 Black Ninth      signature: the black veil and the blacked wheel
+  boss_shadow_abbot_bf11     the Shadow Abbot (m), BF-11 Black Ninth      signature: the winged kataginu, the wheel kamon
   boss_old_woman_crow_bf12   Old Woman Crow (f), BF-12 Dust-Devils        signature: the black-tent regalia gown
   boss_laughs_at_walls_bf12  Laughs-at-Walls (m), her son, the war leader signature: the horned crow-feather war crest
   boss_brann_pf08            Brann Twice-Turned, the Lake-Speaker (m)     signature: the speaker's coat, two discs
@@ -49,6 +49,7 @@ from garments.paint import P, B, PN  # noqa: E402
 from garments.types import plate_forge as pf  # noqa: E402
 from garments.types.headgear import brim, horn, turban  # noqa: E402
 from garments.types.limbs import full_gloves  # noqa: E402
+from garments.types.accoutrements import rosette  # noqa: E402
 
 GCD = b8.GODOT_CHAR_DIR
 REGISTRY = GCD / "outlaw_bands.json"
@@ -63,6 +64,7 @@ ob.OUT_HEX.update({
     "hb_silver": "#b9b6ab",      # Old Woman Crow's coin silver
     "hb_bone": "#d9cdb0",
     "hb_rep_blue": "#2f4660",    # Brann's turned-coat Republic blue
+    "hg_turq": "#2aa198",        # the Abbot's Xanadu turquoise (the kasa's finial, the wheel's boss)
 })
 
 
@@ -134,57 +136,148 @@ HEROES: Dict[str, Tuple[str, str, str]] = {
 
 
 # =================================================================================================================
-# the Shadow Abbot (BF-11): an expelled Violet Storm sword master. Black silk over black lacquer, the violet of his old
-# school left only in the coat's lining; shrine gilt on the fittings; the long black veil and the blacked wheel on the brow
+# the Shadow Abbot (BF-11): an expelled Violet Storm sword master, dressed as the ceremonial ronin he made himself
+# (the owner's review of 2026-12-15: "a ceremonial ninja/ronin-type costume", "still xanadu flair"). A winged kataginu
+# of violet-and-gilt Xanadu wheel brocade over a black silk kosode, the blacked wheel as his kamon on breast and back,
+# a crimson lacquer obi with the cholet stripes of the Xanadu monasteries, black pleated hakama hemmed in cholet bands,
+# kyahan and tabi; a black lacquer jingasa with the wheel at its front and a turquoise finial over the shinobi's zukin
 # =================================================================================================================
+def kataginu_wings(name: str, paint: Any, reach: float = 0.075, lift: float = 0.034, depth: float = 0.150,
+                   rows: int = 7, cols: int = 9) -> List[Any]:
+    """The kataginu's stiff shoulder wings: a flat starched panel on each shoulder from the side of the neck out past the
+    point of the shoulder (`reach`), standing `lift` over the trapezius and the acromion (rays down onto the body), rigid on
+    Spine2."""
+    from garments.core import J
+    out = []
+    for side, sg in (("L", 1.0), ("R", -1.0)):
+        x0 = sg * 0.085
+        x1 = J(side[0] == "L" and "LeftArm" or "RightArm")[0] + sg * reach
+        y_c = float(J("LeftArm" if sg > 0 else "RightArm")[1]) + 0.004
+        xs = np.linspace(x0, x1, cols)
+        ys = np.linspace(y_c - 0.5 * depth, y_c + 0.5 * depth, rows)
+        Z = np.zeros((rows, cols))
+        for a_, yy in enumerate(ys):
+            for b_, xx in enumerate(xs):
+                # rays from under the jaw (a ray from higher hits the cheek and the ear at the neck's side)
+                z0 = core.SHOULDER + 0.12
+                t = core.first_hit(np.array([xx, yy, z0]), np.array([0.0, 0.0, -1.0]), maxd=0.30)
+                Z[a_, b_] = (z0 - t) if t is not None else -1.0
+        top = Z.max(axis=0)
+        last = top[top > 0].min() if (top > 0).any() else core.SHOULDER
+        top = np.where(top > 0, top, last)
+        # a straight starched line from the neck to the tip, never under the body's own line plus the lift
+        z_line = np.linspace(top[0], top[-1], cols)
+        z_line = np.maximum(z_line, top) + lift
+        for _ in range(2):
+            z_line[1:-1] = np.maximum(0.25 * z_line[:-2] + 0.5 * z_line[1:-1] + 0.25 * z_line[2:], top[1:-1] + lift)
+        Q = np.zeros((rows, cols, 3))
+        for a_, yy in enumerate(ys):
+            v = abs(a_ / (rows - 1) - 0.5) * 2.0
+            for b_, xx in enumerate(xs):
+                u = b_ / (cols - 1)
+                Q[a_, b_] = [xx, yy, z_line[b_] - 0.010 * v * v * (0.3 + u)]
+        pt = pf.solidify_plate_grid(f"{name}_{side}", Q, paint, ref_origin=np.array([x0, y_c, core.SHOULDER - 0.10]), thick=0.0040,
+                                    rim_lip=0.0012, rigid_joint="Spine2")
+        pt.paint = paint
+        out.append(pt)
+    return out
+
+
 def build_shadow_abbot(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     px = "bdt_m_hero_abbot"
-    p_silk = P("xb_black_silk", 0.04, [B("bottom", 0.0, 0.03, "solid", "xb_gilt")], fabric="cloth.silk.slub")
-    p_lac = P("xb_black", 0.03, [B("bottom", 0.0, 0.02, "solid", "xb_gilt")], [PN(0.0, 1.0, "lamellar_scale", "xb_lac", "xb_black", 0.08)],
-              fabric="armor.lamellar.urushi")
+    import outlaw_headgear_lib as hg
+    from garments.types.footwear import boots
+    from garments.types.limbs import trousers
+    p_silk = P("xb_black_silk", 0.04, [B("bottom", 0.0, 0.03, "solid", "hb_violet_dk")], fabric="cloth.silk.slub")
+    p_kosode = P("xb_black_silk", 0.04, [B("bottom", 0.0, 0.03, "solid", "hb_violet")], fabric="cloth.silk.slub")
+    p_brocade = P("hb_violet_dk", 0.04, [B("bottom", 0.0, 0.05, "solid", "xb_gilt"), B("top", 0.0, 0.03, "solid", "xb_gilt")],
+                  [PN(0.0, 1.0, "ob_xan_wheel", "xb_gilt", "hb_violet_dk", 0.22)], fabric="cloth.silk.shot")
+    p_wing = P("hb_violet_dk", 0.03, [B("bottom", 0.0, 0.06, "solid", "xb_gilt"), B("top", 0.0, 0.06, "solid", "xb_gilt")],
+               [PN(0.0, 1.0, "ob_xan_wheel", "xb_gilt", "hb_violet_dk", 0.30)], fabric="cloth.silk.shot")
+    p_obi = P("xb_lac", 0.04, [B("bottom", 0.0, 0.12, "ob_xan_cholet", "xb_gilt", "xb_lac", 0.20), B("top", 0.0, 0.12, "ob_xan_cholet", "xb_gilt", "xb_lac", 0.20)],
+              fabric="cloth.silk.shot")
+    p_hakama = P("xb_black", 0.05, [B("bottom", 0.0, 0.06, "ob_xan_cholet", "xb_gilt", "xb_lac", 0.16), B("bottom", 0.06, 0.07, "solid", "xb_gilt")],
+                 [PN(0.0, 1.0, "vstripes", "xb_black_silk", "xb_black", 0.05)], fabric="cloth.silk.slub")
+    p_lac = P("xb_black", 0.03, [B("bottom", 0.0, 0.02, "solid", "xb_gilt")], fabric="armor.lamellar.urushi")
     p_leather = P("xb_black", 0.04, fabric="leather.polished")
     p_gilt = P("xb_gilt", 0.02, fabric="metal.gold")
-    p_coat = P("xb_black_silk", 0.04, [B("bottom", 0.0, 0.05, "solid", "hb_violet_dk"), B("bottom", 0.05, 0.058, "solid", "xb_gilt")],
-               fabric="cloth.silk.slub")
-    p_veil = P("hb_crow", 0.06, [B("bottom", 0.0, 0.02, "solid", "xb_gilt")], fabric="cloth.tent.black")
+    p_turq = P("hg_turq", 0.02, fabric="rock.turquoise.vein")
     items: List[Dict[str, Any]] = []
 
-    # signature (2K): a tall black hood-turban, the long veil to the collar, the blacked wheel at the brow in gilt
-    a, b, up, bk, left, *_ = ob.head_landmarks_exact()
-    hood = ob.hood_up(f"{px}_hood", p_silk, open_front=0.86, low=-0.20, ease=0.024, ease_low=0.040)
-    trb = turban(f"{px}_turban", p_silk, wrap_paint=P("xb_black", 0.04, fabric="cloth.silk.slub"), jewel_paint=p_gilt,
-                 f0=0.62, f1=1.10, bulge=0.026, ease=0.030)
-    veil, _q = ob.veil(f"{px}_veil", p_veil)
-    brow = list(trb) if isinstance(trb, list) else [trb]
-    wheel_t = a + (b - a) * 0.80 - bk * 0.11
-    wheel = w2.blacked_wheel(f"{px}_brow_wheel", brow, wheel_t, r=0.026)
-    for o in wheel:
-        o.rigid_joint = "Head"
-    items.append(HERO(f"{px}_veil_wheel", "the Shadow Abbot's Black Veil, Hood-Turban & the Blacked Wheel", "head",
-                      [hood] + brow + [veil] + wheel, sig=True, covers_hair=True, covers_face=True))
+    # the head: the jingasa over the zukin, the face cloth, the wheel at the kasa's front, a turquoise finial
+    S = hg.Skull()
+    kasa = hg.kasa(f"{px}_jingasa", P("xb_black", 0.03, [B("bottom", 0.0, 0.05, "solid", "xb_lac")], fabric="armor.lamellar.urushi"),
+                   p_gilt, S, r_out=0.185, rise=0.070, f_seat=0.10, dome_k=0.70, thick=0.006)
+    zk = hg.zukin(f"{px}_zukin", p_silk, P("xb_yak", 0.06, [B("top", 0.0, 0.05, "ob_xan_cholet", "xb_gilt", "xb_lac", 0.25)], fabric="cloth.tent.black"), S)
+    hat = kasa[0]
+    apex = hat.P[0].mean(0)
+    fin = [horn(f"{px}_finial_seat", [apex - S.up * 0.004, apex + S.up * 0.012], 0.011, 0.009, p_gilt, n=12, rows=3, rigid_joint="Head"),
+           hg.bead(f"{px}_finial_turq", p_turq, apex + S.up * 0.020, S.up, 0.011)]
+    # the wheel on the kasa's front face: the hat's top sheet a third of the way down, facing out along its slope
+    rows_top = (hat.P.shape[0] - 1) // 2
+    k = max(2, rows_top // 2)
+    jf = int(np.argmin([float(np.dot(hat.P[k, j] - apex, -S.bk)) * -1.0 for j in range(hat.P.shape[1])]))
+    w_at = hat.P[k, jf]
+    w_n = np.cross(hat.P[k + 1, jf] - hat.P[k - 1, jf], hat.P[k, (jf + 1) % hat.P.shape[1]] - hat.P[k, jf - 1])
+    w_n = w_n / np.linalg.norm(w_n)
+    if float(np.dot(w_n, S.up)) < 0.0:
+        w_n = -w_n
+    wheel = [rosette(f"{px}_kasa_wheel", w_at + w_n * 0.004, w_n, S.left, 0.030, P("xb_black", 0.03, [B("bottom", 0.0, 0.006, "solid", "xb_gilt")],
+                                                                                    fabric="armor.lamellar.urushi"), n=18, thick=0.006, rigid_joint="Head"),
+             rosette(f"{px}_kasa_wheel_rim", w_at + w_n * 0.002, w_n, S.left, 0.035, p_gilt, n=18, thick=0.004, rigid_joint="Head"),
+             rosette(f"{px}_kasa_wheel_boss", w_at + w_n * 0.009, w_n, S.left, 0.009, p_turq, n=12, thick=0.005, rigid_joint="Head")]
+    # a short fringe of black yak hair under the kasa's back rim
+    rim = hat.P[rows_top]
+    fr = []
+    for j in range(rim.shape[0]):
+        d = rim[j] - apex
+        d = d - S.up * float(d @ S.up)
+        az_back = float(np.dot(d / max(np.linalg.norm(d), 1e-6), S.bk))
+        fr.append(az_back)
+    back_idx = [j for j in range(rim.shape[0]) if fr[j] > 0.25]
+    back_idx.sort(key=lambda j: math.atan2(float(np.dot(rim[j] - apex, S.left)), float(np.dot(rim[j] - apex, S.bk))))
+    if len(back_idx) >= 4:
+        top = np.array([rim[j] - S.up * 0.008 + (rim[j] - apex - S.up * float((rim[j] - apex) @ S.up)) * (-0.06) for j in back_idx])
+        Q = np.array([top - S.up * (0.120 * q) for q in np.linspace(1.0, 0.0, 6)])
+        fringe = hg.Part(f"{px}_yak_fringe", Q, False, ["body"] * 6, P("xb_yak", 0.07, fabric="fur.yak"), rigid_joint="Head")
+        fringe.no_conform = True
+        kasa.append(fringe)
+    items.append(HERO(f"{px}_jingasa_zukin", "the Shadow Abbot's Black Lacquer Jingasa, the Blacked Wheel & Turquoise, over the Silk Zukin", "head",
+                      kasa + zk + fin + wheel, covers_hair=True, covers_face=True))
 
-    tr, slv = ob.tunic(f"{px}", p_silk, hem="thigh")
-    lam = ob.chest_plate(f"{px}_lam", tr, p_lac, core.TOP - 0.028, core.WAIST + 0.016, ang_span=(0.20 * math.pi, 1.80 * math.pi), clearance=0.0105)
-    coat = shk.open_split_coat(f"{px}_coat", core.WAIST + 0.02, core.KNEE - 0.04, 0.050, p_coat, front_gap_rad=0.60, flare_bot=0.080)
-    sash = lib.proud_sash_baldric(f"{px}_sash", P("xb_lac", 0.04, fabric="cloth.silk.slub"), [tr, lam], width=0.046)
-    bl = ob.belt(f"{px}_belt", p_lac, [tr, lam, coat, sash])
-    torso = HERO(f"{px}_lamellar_coat", "the Shadow Abbot's Black Lamellar, Violet-Lined Split Coat & the Great Blacked Wheel", "torso",
-                 [tr, slv, lam, coat, sash, bl] + w2.blacked_wheel(f"{px}_mark", [lam], chest_front(core.CHEST - 0.01, 0.03, x=0.0), r=0.058))
+    # signature (2K): the winged kataginu in Xanadu wheel brocade over the kosode, the obi, the kamon
+    tr, slv = ob.tunic(f"{px}", p_kosode, hem="thigh")
+    fl = ob.chest_plate(f"{px}_kg_fl", tr, p_brocade, core.TOP - 0.020, core.WAIST - 0.030, ang_span=(0.60 * math.pi, 0.93 * math.pi), clearance=0.0100)
+    fr_ = ob.chest_plate(f"{px}_kg_fr", tr, p_brocade, core.TOP - 0.020, core.WAIST - 0.030, ang_span=(1.07 * math.pi, 1.40 * math.pi), clearance=0.0100)
+    bk_ = ob.chest_plate(f"{px}_kg_bk", tr, p_brocade, core.TOP - 0.020, core.WAIST - 0.030, ang_span=(-0.42 * math.pi, 0.42 * math.pi), clearance=0.0100)
+    wings = kataginu_wings(f"{px}_kg_wing", p_wing)
+    obi = ob.belt(f"{px}_obi", p_obi, [tr, fl, fr_, bk_], hi=0.050, lo=0.046)
+    marks = []
+    for nm, x in (("L", 0.085), ("R", -0.085)):
+        marks += w2.blacked_wheel(f"{px}_kamon_{nm}", [fl if x > 0 else fr_], chest_front(core.CHEST + 0.035, 0.03, x=x), r=0.024)
+    back_t = np.array([0.0, 0.30, core.CHEST + 0.01])
+    marks += w2.blacked_wheel(f"{px}_kamon_back", [bk_], back_t, r=0.062)
+    for o in marks:
+        o.rigid_joint = "Spine2"
+    torso = HERO(f"{px}_kataginu", "the Shadow Abbot's Winged Kataginu of Violet Wheel Brocade, Black Kosode, Cholet Obi & the Blacked Wheel Kamon", "torso",
+                 [tr, slv, fl, fr_, bk_, obi] + wings + marks, sig=True)
     items.append(torso)
-    items.append(HERO(f"{px}_gauntlets", "the Shadow Abbot's Gilt-Cuffed Lacquer Gauntlets", "gloves",
+    items.append(HERO(f"{px}_tekko", "the Shadow Abbot's Gilt-Cuffed Lacquer Tekko", "gloves",
                       pf.forged_plate_gauntlets(f"{px}_glv", p_lac, p_gilt, couter=True, f0=0.46)))
-    legs, feet = w2.legs_boots(px, P("xb_black", 0.05, fabric="cloth.silk.slub"), p_leather, p_leather, p_gilt, top=0.42)
-    items.append(HERO(f"{px}_trousers", "the Shadow Abbot's Black Silk Hakama-Trousers", "legs", legs, legged=True))
-    items.append(HERO(f"{px}_boots", "the Shadow Abbot's Gilt-Toed Black Boots", "feet", feet))
+    legs = list(trousers(f"{px}_hakama", p_hakama, ease=0.018, ease_end=0.0072, bag=0.024, cuff=core.ANKLE + 0.024))
+    feet = list(boots(f"{px}_kyahan", p_leather, P("xb_black_silk", 0.05, [B("top", 0.0, 0.08, "solid", "xb_gilt")], fabric="cloth.silk.slub"),
+                      top=0.44, wraps=3, wrap_paint=P("xb_lac", 0.04, fabric="cloth.silk.slub"), cuff_paint=p_leather, ease_top=0.030))
+    items.append(HERO(f"{px}_hakama", "the Shadow Abbot's Pleated Black Hakama, Cholet-Hemmed", "legs", legs, legged=True))
+    items.append(HERO(f"{px}_kyahan", "the Shadow Abbot's Black Tabi & Crimson-Bound Kyahan", "feet", feet))
     case = lib.build_quiver_or_case_back(f"{px}_bow", torso, p_lac, p_silk, p_gilt, fletch_paint=P("hb_violet", 0.04, fabric="cloth.silk.slub"),
                                          n_projectiles=7, tilt_x=0.12)
-    items.append(HERO(f"{px}_quiver", "the Shadow Abbot's Gilt-Mounted Black Lacquer Quiver (Violet Storm Fletching)", "back", ob.lock_back(case)))
+    items.append(HERO(f"{px}_quiver", "the Shadow Abbot's Gilt-Mounted Black Lacquer Ebira (Violet Storm Fletching)", "back", ob.lock_back(case)))
     face = {"ancestry": {"asian": 0.58, "caucasian": 0.32, "african": 0.10}, "skin": ["#b48a63"], "hair": "hair_m_gp_undercut_crop",
             "hair_colors": ["#1b1715"], "eye_colors": ["#3a2a1e"], "beard": None,
             "morph": {"age": 0.62, "muscle": 0.58, "weight": 0.18, "proportions": 0.62}}
     out = hero_outfit("BF-11", HEROES["boss_shadow_abbot_bf11"][2],
-                      {"head": f"{px}_veil_wheel", "torso": f"{px}_lamellar_coat", "gloves": f"{px}_gauntlets", "legs": f"{px}_trousers",
-                       "feet": f"{px}_boots", "back": f"{px}_quiver"},
+                      {"head": f"{px}_jingasa_zukin", "torso": f"{px}_kataginu", "gloves": f"{px}_tekko", "legs": f"{px}_hakama",
+                       "feet": f"{px}_kyahan", "back": f"{px}_quiver"},
                       leader_hold("BF-11"), face)
     return items, {"boss_shadow_abbot_bf11": out}
 
