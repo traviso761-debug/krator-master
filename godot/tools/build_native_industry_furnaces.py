@@ -935,6 +935,25 @@ def voth_crucible_kiln() -> Piece:
     return p
 
 
+def calciner_stack(p: Piece, x, oz_back, z_in, top, w=1.0, out=0.35, wt=0.22, role="kbrick"):
+    """A brick flue stack engaged in a back wall (outer face at z = oz_back): from the ground, standing `out` proud of
+    the wall outside and reaching z_in inside (into the furnace's flue collar), up through the eave to `top`. Solid to
+    1.2 m under the top, then a hollow crown (four cheeks round the open flue, its sooted throat 0.5 m down) under a
+    corbelled brick course."""
+    z0, z1 = oz_back - out, z_in
+    yh = top - 1.2
+    zc, d = (z0 + z1) / 2, z1 - z0
+    p.box(role, (x, yh / 2, zc), (w, yh, d))
+    for s in (-1, 1):
+        p.box(role, (x + s * (w - wt) / 2, (yh + top) / 2, zc), (wt, top - yh, d))
+        p.box(role, (x, (yh + top) / 2, zc + s * (d - wt) / 2), (w - 2 * wt, top - yh, wt))
+    p.box("coal", (x, top - 0.55, zc), (w - 2 * wt + 0.02, 0.1, d - 2 * wt + 0.02), collide=False)
+    yc, pr = top - 0.32, 0.08                       # the corbel course: a ring (the flue stays open through it)
+    for s in (-1, 1):
+        p.box(role, (x + s * (w / 2 - wt / 2 + pr / 2), yc, zc), (wt + pr, 0.16, d + 2 * pr), collide=False)
+        p.box(role, (x, yc, zc + s * (d / 2 - wt / 2 + pr / 2)), (w - 2 * wt - 0.02, 0.16, wt + pr), collide=False)
+
+
 # ----------------------------------------------------------------------------------------------------------------------
 # 8. et_rare_earth_works (eternian)
 # ----------------------------------------------------------------------------------------------------------------------
@@ -955,14 +974,14 @@ def et_rare_earth_works() -> Piece:
     ix0, iz0, ix1, iz1 = walls(p, ox0, oz0, ox1, oz1, H,
                                front=[(-7.5, door(style="banded")), (-3.6, win()), (-0.8, win()), (2.0, win()),
                                       (4.8, win()), (8.3, door())],
-                               back=[(-7.5, win()), (-3.0, win(sill=1.9)), (1.0, win(sill=1.9)), (4.8, win()),
+                               back=[(-7.5, win()), (-3.0, win(sill=1.9)), (1.0, win(sill=1.9)), (5.75, win(w=0.9)),
                                      (8.2, win())],
                                left=[(-1.0, win())], right=[(-2.0, win())])
     tp = 0.26
     parts = (-5.0, 3.0, 6.5)
     for px in parts:
         xpart(p, px, iz0, iz1, H, [(2.4, door())], t=tp)
-    p.roof_hip(ox0, oz0, ox1, oz1, top)
+    ridge = p.roof_hip(ox0, oz0, ox1, oz1, top)
     p.roof_shed(ox0, oz1, ox1, oz1 + ver, y0 + 2.8, pitch=20.0, high="back", high_fill=False, oh_high=0.0)
     for vx in (-9.7, -5.6, -2.2, 1.2, 4.6, 6.6, 9.7):
         p.post(vx, oz1 + ver - 0.2, 2.8, s=0.2)
@@ -982,8 +1001,11 @@ def et_rare_earth_works() -> Piece:
     p.pit(0.6, 0.4, 1.7, 1.2, 0.65)
     p.pit(2.3, -0.6, 1.0, 1.0, 0.65)
     p.room("leaching_hall", parts[0] + tp / 2, iz0, parts[1] - tp / 2, iz1, y0, top - 0.05, fixtures=2)
-    # calcining room
-    p.furnace(4.75, -4.1, 1.6, 1.4, 1.8)
+    # calcining room: the calciner against the back wall, its flue a brick stack engaged in the back wall and rising
+    # through the eave to above the ridge, open at the top
+    fx = 4.0
+    p.furnace(fx, -4.5, 1.6, 1.4, 1.8)
+    calciner_stack(p, fx, oz0, -5.0, ridge + 0.7)
     p.rack(4.75, -1.0, 1.8, 1.7, hangs=None)
     p.room("calcining_room", parts[1] + tp / 2, iz0, parts[2] - tp / 2, iz1, y0, top - 0.05, fixtures=1)
     # oxide store and the dispatch counter
@@ -1080,7 +1102,7 @@ LZ_MATS = {
 
 def lz_calamine_foundry() -> Piece:
     st = style("lizardmen", wall_t=0.45, storey_h=3.8, upper_h=3.2, door_h=2.4, door_w=1.4, roof="flat", pitch_deg=0.0,
-               overhang=0.0, parapet_h=0.45, plinth_h=0.35, cornice=False, batter=0.05,
+               overhang=0.0, parapet_h=0.45, plinth_h=0.35, cornice=False, batter=0.0,   # plumb: a batter turns coursed brick
                window=(0.45, 0.45, 2.0, False), arch_doors=False, palette=("#8A4A3A", "#3A3C40", "#6E1E18", "#4E8A6E"),
                ornament="oxblood leiwen band, verdigris collars, horns")
     p = new("lz-calamine-foundry", st, "Calamine brass foundry (caste-metal)",

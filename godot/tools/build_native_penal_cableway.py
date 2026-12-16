@@ -32,8 +32,18 @@ Sites (key, culture, scope):
   et_penal_salt_corvee_camp eternian             PL-09 Saltwhite Gate frontier salt-pan and mountain-road corvee
                                                  (appendix hub; salt pans, salt heaps, a road bed being metalled and
                                                  paved, stone roller, sett stacks)
-  Skipped appendix hubs: PL-08 Shell (three kits named, no one culture for the plantation) and PL-10 Ria (barges are
-  vessels, not a building).
+  vern_penal_swamp_plantation iziz-vernacular   PL-08 Shell (Exclave Iziz) debt-peonage swamp plantation and Indenture
+                                                 Court (appendix hub; a feeder canal, raised bunds with sluice boards,
+                                                 flooded rice paddies, cane basins, a lime drying floor, a thatched cane
+                                                 store; the Indenture Court in the yard: benches, the court bar, the
+                                                 clerk's desk where debt papers are signed, the ledger chest)
+  ria_penal_dredge_barge   ria                   PL-10 Heartland / Upper Ria loess canal-dredging penal barge (appendix
+                                                 hub), built as a placeable moored dredge-barge station rather than a
+                                                 vessel: a tarred scow hull (flat bottom on y = 0, deck at 1.2 m), the
+                                                 deckhouse barracks, the guard cabin the gangway stair climbs to, a
+                                                 treadwheel bucket-ladder dredge over the off side with its hoist gantry,
+                                                 the spoil chute and hoppers, mooring piles and lines. Its yard room is
+                                                 `dredge_deck`.
 
 THE VERGE OIL-BARREL CABLEWAY (CONTINENTAL-SCOPE Ruling #45; KIT-RIDE-ALONG-BUILDINGS s3.3 `ind_cableway_head`; ALL-BUILDS
 plan Verge GH-03), culture `locus` (the Geomancers' kit, Yuni frame lineage, so the Yuni material set in Locus's blush
@@ -89,6 +99,14 @@ EXTRA = {
     "mash": ("ground.brine.mud", (0.58, 0.62, 0.38), 0.5, 1.6, -0.5, 0.0),
     "gravel": ("ground.gravel042", (0.80, 0.78, 0.74), 0.75, 1.6, 0.0, 0.0),
     "rail": ("metal.rail.rusted", (0.70, 0.62, 0.56), 0.7, 1.0, -0.05, 0.6),
+    "paddy": ("ground.paddy.wet", (0.86, 0.90, 0.84), 0.75, 2.4, -0.35, 0.0),
+    "bund": ("ground.sparse_grass", (0.82, 0.84, 0.72), 0.7, 2.0, 0.0, 0.0),
+    "rice": ("reed.bundle", (0.50, 0.68, 0.28), 0.6, 1.0, 0.0, 0.0),
+    "cane": ("bark.bamboo.jade", (0.82, 0.88, 0.62), 0.7, 1.0, 0.0, 0.0),
+    "straw": ("reed.bundle", (0.94, 0.82, 0.52), 0.7, 1.2, 0.0, 0.0),
+    "loess": ("rock.loess", (0.96, 0.88, 0.66), 0.7, 2.0, 0.0, 0.0),
+    "hull": ("wood.tarred", (0.62, 0.56, 0.50), 0.7, 2.0, 0.0, 0.0),
+    "rope": ("fibre.rope", (0.80, 0.72, 0.58), 0.7, 0.6, 0.0, 0.0),
 }
 
 
@@ -254,14 +272,19 @@ def crow_steps(p: Piece, x0: float, z0: float, x1: float, z1: float, y: float, y
 
 
 def barracks(p: Piece, x0: float, z0: float, x1: float, z1: float, h: float, *, sc: float = 1.0, chains: bool = True,
-             lockers: bool = False, crow: bool = False, merl: bool = False, beds: str = "bunk", roof=None) -> None:
+             lockers: bool = False, crow: bool = False, merl: bool = False, beds: str = "bunk", roof=None,
+             deck=None) -> None:
     """The chain-gang barracks: door in the middle of the front (+z) long wall, high barred windows, two rows of bunks
     with their heads to the long walls and a centre aisle, shackle bars along the bunk ends (not for the Republic's
-    term-convicts: lockers instead), water and slop barrels at the ends."""
+    term-convicts: lockers instead), water and slop barrels at the ends. deck = y: a deckhouse standing on a deck at
+    that height (no ground slab; walls and fittings from the deck)."""
     st = p.style
     t = st.wall_t
-    p.ground_slab(x0 - 0.1, z0 - 0.1, x1 + 0.1, z1 + 0.1)
-    y0 = p.y0
+    if deck is None:
+        p.ground_slab(x0 - 0.1, z0 - 0.1, x1 + 0.1, z1 + 0.1)
+        y0 = p.y0
+    else:
+        y0 = deck
     L = x1 - x0
     dw = max(st.door_w, 1.2 * sc)
     xc = (x0 + x1) / 2
@@ -269,7 +292,7 @@ def barracks(p: Piece, x0: float, z0: float, x1: float, z1: float, h: float, *, 
     nw = max(2, int(L / 3.2))
     back_w = [Opening(-L / 2 + (i + 0.5) * L / nw, **win) for i in range(nw)]
     front_w = [Opening(s * (L / 2 - 1.6 * sc), **win) for s in (-1, 1)]
-    p.rect_walls(x0 + t / 2, z0 + t / 2, x1 - t / 2, z1 - t / 2, h,
+    p.rect_walls(x0 + t / 2, z0 + t / 2, x1 - t / 2, z1 - t / 2, h, y0=deck,
                  sides={"front": [Opening(0.0, kind="door", w=dw, style="iron", inside=1.8, approach=2.4)] + front_w,
                         "back": back_w,
                         "left": [Opening(0.0, **win)], "right": [Opening(0.0, **win)]})
@@ -805,6 +828,205 @@ def work_salt_road(p: Piece, wx0: float, wz0: float, wx1: float, wz1: float, c: 
     p.stele(sx, sz, h=2.0, y=0.0, role="plinth")
 
 
+def bund_x(p: Piece, z: float, x0: float, x1: float, h: float = 0.45, base: float = 0.9, top: float = 0.4,
+           gaps=(), gw: float = 0.7, role: str = "bund") -> None:
+    """A raised earth bund (paddy dyke) along x at z, its trapezoid section base/top wide, h high; gaps (x centres) are
+    left for sluices."""
+    poly = [(z - base / 2, 0.0), (z + base / 2, 0.0), (z + top / 2, h), (z - top / 2, h)]
+    cur = x0
+    for g in sorted(gaps):
+        if g - gw / 2 - cur > 0.05:
+            prism_x(p, role, poly, cur, g - gw / 2)
+        cur = g + gw / 2
+    if x1 - cur > 0.05:
+        prism_x(p, role, poly, cur, x1)
+
+
+def bund_z(p: Piece, x: float, z0: float, z1: float, h: float = 0.43, base: float = 0.9, top: float = 0.4,
+           role: str = "bund") -> None:
+    """A bund along z at x (2 cm lower than the x-run bunds it butts into, so their tops never coincide)."""
+    poly = [(x - base / 2, 0.0), (x + base / 2, 0.0), (x + top / 2, h), (x - top / 2, h)]
+    p.prism(role, poly, (0.0, 0.0, z0), (1, 0, 0), (0, 1, 0), z1 - z0, collide=True)
+
+
+def sluice(p: Piece, x: float, z: float, h: float = 0.45, gw: float = 0.7) -> None:
+    """A sluice in a bund gap: two grooved posts, three stacked sluice boards (the top one drawn up a hand), the
+    cross-beam and the lifting handles."""
+    with p.fitting("sluice"):
+        for s in (-1, 1):
+            p.box("timber", (x + s * (gw / 2 + 0.06), 0.45, z), (0.14, 0.9, 0.18))
+        for k, (y0_, lift) in enumerate(((0.0, 0.0), (0.13, 0.0), (0.26, 0.12))):
+            p.box("plank", (x, y0_ + lift + 0.065, z), (gw + 0.06, 0.12, 0.05), collide=False)
+        p.box("timber", (x, 0.93, z), (gw + 0.4, 0.12, 0.2), collide=False)
+        for s in (-1, 1):
+            p.tube("timber", (x + s * 0.18, 0.39, z), (x + s * 0.18, 1.05, z), 0.02, n=4)
+        p.tube("timber", (x - 0.24, 1.05, z), (x + 0.24, 1.05, z), 0.025, n=4)
+
+
+def rice_rows(p: Piece, x0: float, z0: float, x1: float, z1: float, dx: float = 0.75, dz: float = 0.6) -> None:
+    """Transplanted rice standing in the paddy water: tufts in rows."""
+    nx, nz = int((x1 - x0) / dx), int((z1 - z0) / dz)
+    for i in range(nx):
+        for j in range(nz):
+            xx = x0 + (i + 0.5) * (x1 - x0) / nx + 0.06 * math.sin(i * 7.1 + j)
+            zz = z0 + (j + 0.5) * (z1 - z0) / nz
+            p.cyl("rice", xx, 0.2, zz, 0.025, 0.42 + 0.06 * math.sin(i * 3.3 + j * 1.7), r_top=0.13, n=5, collide=False)
+
+
+def cane_block(p: Piece, x0: float, z0: float, x1: float, z1: float, d: float = 1.05, seed: int = 7) -> None:
+    """Standing cane on a wet bed: clumps of five stems leaning out, each with a leafy crown."""
+    rng = np.random.default_rng(seed)
+    p.box("silt", ((x0 + x1) / 2, 0.08, (z0 + z1) / 2), (x1 - x0, 0.16, z1 - z0), collide=False)
+    nx, nz = int((x1 - x0) / d), int((z1 - z0) / d)
+    for i in range(nx):
+        for j in range(nz):
+            cx = x0 + (i + 0.5) * (x1 - x0) / nx
+            cz = z0 + (j + 0.5) * (z1 - z0) / nz
+            for k in range(5):
+                a = TAU * k / 5 + rng.uniform(-0.3, 0.3)
+                lean = rng.uniform(0.15, 0.4)
+                hh = rng.uniform(2.3, 3.0)
+                b = (cx + 0.08 * math.cos(a), 0.14, cz + 0.08 * math.sin(a))
+                tp_ = (cx + lean * math.cos(a), hh, cz + lean * math.sin(a))
+                p.tube("cane", b, tp_, 0.024, n=4)
+                p.cyl("rice", tp_[0], hh - 0.55, tp_[2], 0.02, 0.75, r_top=0.22, n=4, collide=False)
+            p._collide_box((cx, 1.3, cz), (0.6, 2.6, 0.6), None)
+
+
+def stook(p: Piece, x: float, z: float, y: float, n: int = 6, h: float = 1.0) -> None:
+    """Sheaves stood up in a stook to dry, heads together."""
+    with p.fitting("stook"):
+        for k in range(n):
+            a = TAU * k / n
+            p.tube("straw", (x + 0.32 * math.cos(a), y + 0.05, z + 0.32 * math.sin(a)),
+                   (x + 0.08 * math.cos(a), y + h, z + 0.08 * math.sin(a)), 0.11, n=6)
+        p._collide_box((x, y + h / 2, z), (0.9, h, 0.9), None)
+
+
+def bundle_stack(p: Piece, x: float, z: float, y: float, L: float = 2.4, r: float = 0.16, rows=(4, 3, 2),
+                 role: str = "cane") -> None:
+    """Cut cane in tied bundles stacked along x."""
+    with p.fitting("cane bundles"):
+        yy = y + r + 0.035                         # the bottom row's rope rings clear the ground
+        for k, n in enumerate(rows):
+            for i in range(n):
+                zz = z + (i - (n - 1) / 2) * 2 * r
+                p.mb.add_cylinder(role, r, r, L, n_seg=8, center=(x, yy, zz), rot=rot_z(PI / 2))
+                for s in (-1, 1):
+                    p.mb.add_torus("rope", r + 0.01, 0.02, n_maj=8, n_min=4, axis="x", offset=(x + s * L * 0.3, yy, zz))
+            yy += 2 * r * 0.87
+        p._collide_box((x, y + yy / 2 - y / 2, z), (L, yy - y, 2 * r * rows[0]), None)
+
+
+def indenture_court(p: Piece, x0: float, z0: float, x1: float, z1: float) -> None:
+    """The planters' Indenture Court (ALL-BUILDS Queue 3 row 5: Shell): one room entered from the yard by a door in its
+    left (-x) wall. The public side by the door has the peons' benches; the court bar with its wicket; the clerk's desk
+    where the debt papers are signed and transferred (Ruling #78), the ledger chest and the ledger shelves behind."""
+    st = p.style
+    t = st.wall_t
+    p.ground_slab(x0 - 0.1, z0 - 0.1, x1 + 0.1, z1 + 0.1)
+    y0 = p.y0
+    h = max(st.storey_h, st.door_h + 0.9)
+    win = dict(kind="window", w=0.9, h=1.1, sill=1.1, grille=True)
+    p.rect_walls(x0 + t / 2, z0 + t / 2, x1 - t / 2, z1 - t / 2, h,
+                 sides={"left": [Opening(0.0, kind="door", w=1.2, style="banded", inside=1.8, approach=2.4)],
+                        "front": [Opening(-1.2, **win), Opening(1.6, **win)], "back": [Opening(0.0, **win)],
+                        "right": [Opening(1.4, **win)]})
+    ix0, iz0, ix1, iz1 = x0 + t, z0 + t, x1 - t, z1 - t
+    zc = (z0 + z1) / 2
+    xb = ix0 + (ix1 - ix0) * 0.5                      # the bar across the room, its wicket on the door's line
+    p.court_bar((xb, iz0), (xb, iz1), gap_u=zc - (iz0 + iz1) / 2, gap_w=0.9, y=y0)
+    p.bench(ix0 + 1.05, iz1 - 0.3, 1.6, 0.42, ry=PI, y=y0)
+    p.bench(ix0 + 1.05, iz0 + 0.3, 1.6, 0.42, y=y0)
+    p.desk(ix1 - 1.0, zc, 1.4, 0.7, ry=-PI / 2, y=y0)
+    p.bench(ix1 - 0.35, zc, 1.1, 0.38, ry=-PI / 2, y=y0)          # the clerk's stool-bench behind the desk
+    p.chest(ix1 - 0.55, iz1 - 0.5, ry=PI, y=y0)                    # the ledger chest
+    p.shelves(ix1 - 0.9, iz0 + 0.22, 1.2, 0.36, 2.0, y=y0, n=4, goods="ledgers")
+    p.room("indenture_court", ix0, iz0, ix1, iz1, y0, y0 + h - 0.05, fixtures=1)
+    roof_for(p, st.roof, x0, z0, x1, z1, y0 + h)
+
+
+def work_swamp(p: Piece, wx0: float, wz0: float, wx1: float, wz1: float, c: dict) -> None:
+    """PL-08 (Shell): the debt-peonage swamp plantation's work face. A feeder canal along the back wall, a grid of
+    raised bunds: the back row three flooded rice paddies, the front row two cane basins and a fallow paddy being
+    puddled, timber sluice boards in the bund gaps between canal and paddies; in front, the lime-plastered drying floor
+    (grain spread and raked, stooks, cut cane in bundles) and a thatched lean-to store. The Indenture Court stands in
+    the yard between the barracks and the gate."""
+    X0, tc = c["X0"], c["tc"]
+    xs = [wx0 + 0.75, wx0 + 0.75 + 6.2, wx0 + 0.75 + 12.4, wx1 - 0.55]     # z-run bunds
+    zb, zm, zf = wz0 + 1.55, wz0 + 8.25, wz0 + 14.95                       # x-run bunds: canal bank, mid, front
+    cols = [(xs[i] + xs[i + 1]) / 2 for i in range(3)]
+    # the feeder canal: its water held between the back wall and the canal bank, closed at its left end
+    cz0 = c["Z0"] + tc - 0.01                     # tucked 1 cm into the back wall, and into the right wall
+    cx_end = c["X1"] - tc + 0.01
+    p.box("paddy", ((xs[0] - 0.4 + cx_end) / 2, 0.18, (cz0 + zb) / 2), (cx_end - xs[0] + 0.4, 0.36, zb - cz0),
+          collide=False)
+    bund_z(p, xs[0] - 0.4, cz0, zb, h=0.5)
+    bund_x(p, zb, xs[0] - 0.85, cx_end, h=0.5, gaps=cols)
+    bund_x(p, zm, xs[0] - 0.45, xs[3] + 0.45, gaps=[cols[0], cols[2]])
+    bund_x(p, zf, xs[0] - 0.45, xs[3] + 0.45)
+    for x in xs:
+        bund_z(p, x, zb, zm)
+        bund_z(p, x, zm, zf)
+    for x in cols:
+        sluice(p, x, zb, h=0.5)
+    for x in (cols[0], cols[2]):
+        sluice(p, x, zm)
+    # back row: flooded paddies, rice standing in them
+    for i in range(3):
+        a, b = xs[i], xs[i + 1]
+        p.box("paddy", ((a + b) / 2, 0.125, (zb + zm) / 2), (b - a, 0.25, zm - zb), collide=False)
+        rice_rows(p, a + 0.55, zb + 0.55, b - 0.55, zm - 0.55)
+    p.room("rice_paddies", xs[0], zb, xs[3], zm, 0.25, 2.0, enclosed=False, fixtures=0)
+    # front row: two cane basins, a fallow paddy being puddled (water, a harrow, the peons' hoes)
+    for i in (0, 1):
+        cane_block(p, xs[i] + 0.5, zm + 0.5, xs[i + 1] - 0.5, zf - 0.5, seed=7 + i)
+    a, b = xs[2], xs[3]
+    p.box("paddy", ((a + b) / 2, 0.125, (zm + zf) / 2), (b - a, 0.25, zf - zm), collide=False)
+    with p.fitting("harrow"):
+        hx, hz = (a + b) / 2, (zm + zf) / 2 + 0.6
+        p.box("timber", (hx, 0.3, hz), (2.2, 0.12, 0.16), collide=False)
+        for k in range(8):
+            p.box("timber", (hx - 0.95 + k * 0.27, 0.22, hz), (0.04, 0.2, 0.04), collide=False)
+        for s in (-1, 1):
+            p.tube("rope", (hx + s * 0.9, 0.33, hz + 0.05), (hx + s * 0.3, 0.6, hz + 1.7), 0.015, n=4)
+    with p.fitting("hoes"):
+        for k in range(4):
+            xx = a + 1.0 + k * 0.35
+            p.tube("timber", (xx, 0.24, zf - 1.4), (xx + 0.1, 1.5, zf - 1.1), 0.02, n=4)
+            p.box("metal", (xx, 0.27, zf - 1.5), (0.18, 0.04, 0.14), collide=False)
+    p.room("cane_basins", xs[0], zm, xs[3], zf, 0.16, 3.0, enclosed=False, fixtures=0)
+    # the drying floor: a lime-plastered threshing/drying floor raised a hand above the mud
+    fx0, fz0, fx1, fz1 = wx0 + 1.0, zf + 1.4, wx0 + 12.6, wz1 - 0.2
+    fy = 0.15
+    p.box("lime", ((fx0 + fx1) / 2, fy / 2, (fz0 + fz1) / 2), (fx1 - fx0, fy, fz1 - fz0))
+    for k in range(4):
+        zz = fz0 + 0.9 + k * (fz1 - fz0 - 1.8) / 3
+        p.box("straw", ((fx0 + fx1) / 2 - 1.4, fy + 0.015, zz), (fx1 - fx0 - 4.4, 0.03, 0.75), collide=False)
+    heap(p, "straw", fx1 - 1.5, fz0 + 1.2, 0.9, 0.8, 0.6, seed=131, y=fy, n=10)
+    for (sx_, sz_) in ((fx1 - 1.4, fz1 - 1.1), (fx1 - 2.7, fz1 - 1.0)):
+        stook(p, sx_, sz_, fy)
+    with p.fitting("rakes"):
+        for k in range(2):
+            xx = fx0 + 2.0 + k * 3.0
+            p.tube("timber", (xx, fy + 0.03, fz0 + 0.5), (xx + 1.6, fy + 0.03, fz0 + 0.7), 0.02, n=4)
+            p.box("timber", (xx, fy + 0.04, fz0 + 0.5), (0.06, 0.05, 0.6), collide=False)
+    p.room("drying_floor", fx0, fz0, fx1, fz1, fy, 3.0, enclosed=False, fixtures=0)
+    # the thatched lean-to store beside the floor: cut cane in bundles, sacks of paddy, a pounding mortar
+    sx0, sz0, sx1, sz1 = fx1 + 0.8, fz0, wx1 - 0.3, fz1
+    shed_canopy(p, sx0, sz0, sx1, sz1, 2.5, 3.3, role="thatch", posts_x=3)
+    bundle_stack(p, (sx0 + sx1) / 2, sz0 + 0.9, 0.0, L=min(2.6, sx1 - sx0 - 1.2))
+    p.sacks(sx0 + 1.0, sz1 - 0.9, 4, y=0.005)                       # (the kernel sinks sacks 5 mm)
+    with p.fitting("rice mortar"):
+        mx, mz = sx1 - 1.0, sz1 - 1.0
+        p.cyl("timber", mx, 0.0, mz, 0.3, 0.6, r_top=0.34, n=10)
+        p.tube("timber", (mx + 0.05, 0.5, mz), (mx + 0.15, 1.9, mz + 0.1), 0.05, n=6)
+    p.room("cane_store", sx0, sz0, sx1, sz1, 0.0, 2.5, enclosed=False, fixtures=1)
+    # the Indenture Court in the yard, between the barracks and the guard post, door toward the gate lane
+    cx1 = wx0 - 0.85
+    indenture_court(p, cx1 - 6.2, wz0 + 14.6, cx1, wz0 + 20.2)
+
+
 # ----------------------------------------------------------------------------------------------------------------------
 # the camps
 # ----------------------------------------------------------------------------------------------------------------------
@@ -878,7 +1100,201 @@ def build_camps() -> list:
         src=PSRC.format(row="Eternal State", pl="appendix hub Saltwhite Gate PL-09 Frontier Salt-Pan & Mountain-Road Penal Corvee Camp"),
         io=penal_io("PL-09", ["brine", "paving_setts", "gravel"], ["salt", "mountain_road_metres"], "salt_pan"),
         W=36.0, D=28.0, bar=(12.0, 6.8), work=work_salt_road, extra=("salt", "brine", "gravel")))
+    out.append(camp(
+        "vern_penal_swamp_plantation", "iziz-vernacular",
+        name="Shell penal debt-peonage swamp plantation and Indenture Court (PL-08)",
+        src=PSRC.format(row="row 4 Shell Province (Iziz Exclave): debt-peonage timber swamps, salt-pans & Steampits "
+                            "sulfur cuts", pl="appendix hub Shell PL-08 hyperjungle debt-peonage plantations") +
+        "; ALL-BUILDS Shell (Exclave Iziz, iziz-vernacular): PL-08 Penal Debt-Peonage Swamp Plantations & Indenture Court; "
+        "Queue 3 row 5 Shell (Indenture Court); CONTINENTAL-SCOPE Ruling #78 (transferable indentures)",
+        io=penal_io("PL-08", ["seed_rice", "cane_setts", "indenture_papers"],
+                    ["paddy_rice", "sugar_cane", "ship-timber", "transferred_indentures"], "paddy_field",
+                    regime="debt-peonage: Ruling #78 transferable indentures, signed and sold on at the Indenture Court",
+                    hotspot="#1 breakout hotspot: BF-03 Chain-Snappers maroons and Vrivolci/Ardent abolitionist raids "
+                            "(MC-05/MC-06) free peons toward Mav's Refuge and Korona; Free-Soil asylum voids the warrant "
+                            "(Ruling #98)"),
+        W=38.0, D=30.0, work=work_swamp,
+        extra=("paddy", "bund", "rice", "cane", "straw", "silt", "lime", "rope"),
+        types=["penal_labor_site", "plantation", "indenture_court", "chain_gang_barracks", "guard_post"]))
     return out
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# PL-10: the Ria loess canal-dredging penal barge (a moored dredge-barge station)
+# ----------------------------------------------------------------------------------------------------------------------
+def beam(p: Piece, role: str, a, b, w: float, h: float, collide: bool = False) -> None:
+    """A rectangular timber from a to b (3D), w wide across (its x stays horizontal), h deep."""
+    a, b = np.asarray(a, np.float64), np.asarray(b, np.float64)
+    ez = b - a
+    L = float(np.linalg.norm(ez))
+    ez /= L
+    ex = np.array([1.0, 0.0, 0.0]) - ez * ez[0]
+    if np.linalg.norm(ex) < 1e-6:
+        ex = np.array([0.0, 0.0, 1.0]) - ez * ez[2]
+    ex /= np.linalg.norm(ex)
+    ey = np.cross(ez, ex)
+    R = np.column_stack([ex, ey, ez]).astype(np.float32)
+    p.box(role, tuple((a + b) / 2), (w, h, L), rot=R, collide=collide)
+
+
+def deck_rail(p: Piece, a, b, y: float, h: float = 1.0, step: float = 1.4) -> None:
+    """A barge's deck rail: stanchions, a capping rail and a mid rope."""
+    L = math.hypot(b[0] - a[0], b[1] - a[1])
+    if L < 0.2:
+        return
+    n = max(1, int(round(L / step)))
+    yaw = math.atan2(b[0] - a[0], b[1] - a[1])
+    for i in range(n + 1):
+        f = i / n
+        p.box("timber", (a[0] + (b[0] - a[0]) * f, y + h / 2, a[1] + (b[1] - a[1]) * f), (0.1, h, 0.1), collide=False)
+    p.box("timber", ((a[0] + b[0]) / 2, y + h - 0.04, (a[1] + b[1]) / 2), (0.12, 0.08, L + 0.1), ry=yaw)
+    p.tube("rope", (a[0], y + h * 0.5, a[1]), (b[0], y + h * 0.5, b[1]), 0.018, n=4)
+
+
+def ria_dredge_barge() -> Piece:
+    """PL-10 (Heartland / Upper Ria, Kuluna / Harta loess canals): a moored dredge-barge station. A broad tarred scow
+    hull (raked ends, its flat bottom on y = 0, the deck at 1.2 m) carrying: the convicts' deckhouse barracks aft (two
+    rows of bunks, the shackle bar, barred windows); the guard cabin forward on the shore side, which the gangway stair
+    climbs to (its door the only way aboard; a second door gives on the deck); amidships the bucket-ladder dredge, its
+    ladder slung over the off side from a convict treadwheel's shaft and raised by a hoist gantry, the bucket chain
+    tipping loess silt down a chute into the spoil hoppers. Mooring piles and lines on both sides."""
+    st = style("ria", wall_t=0.2, plinth_h=0.2, overhang=0.35, cornice=False, ornament="",
+               window=(0.6, 0.5, 1.6, False), door_w=1.1)
+    p = Piece("ria_penal_dredge_barge", st, "penal_labor_site",
+              PSRC.format(row="row 9 Ria Dynasties: Kuluna / Harta loess canal silt-gangs & Weeping Valley outer sap-dikes",
+                          pl="appendix hub Heartland / Upper Ria PL-10 loess canal-dredging barges") +
+              "; ALL-BUILDS Heartland & Upper Ria (ria): PL-10 Loess Canal-Dredging Penal Barges; "
+              "CONTRABAND-LAW-PENAL-SCOPE s4.2 (chained penal_scow canal barges)",
+              name="Ria loess canal-dredging penal barge (PL-10)", family="penal_labor_site",
+              types=["penal_labor_site", "penal_barge", "dredge", "chain_gang_barracks", "guard_post"], wealth=0.3)
+    p.io = penal_io("PL-10", ["shovels", "baskets", "rope", "tallow"],
+                    ["dredged_canal_depth", "loess_silt", "dike_earth"], "bucket_ladder_dredge",
+                    hook="Black-Tally (BT-01) river-skiffs bribe the guards to spirit syndicate prisoners away",
+                    transport="chained penal_scow canal barges")
+    # a timber deckhouse on a tarred hull: weatherboard walls; the Ria slate roof and crimson trim stay
+    p.add_mat("wall", None, lib="wood.plank.smoked", tint=(0.70, 0.60, 0.50), keep=0.65, tile_m=1.6, out_res=1024)
+    p.add_mat("wall_in", None, lib="wood.weathered_brown_planks", tint=(0.66, 0.54, 0.42), keep=0.65, tile_m=1.6,
+              out_res=512)
+    xm(p, "hull", "loess", "rope", "silt")
+    DY = 1.2                                    # deck top
+    XT, XB, ZB = 13.0, 11.5, 5.0                # deck half-length, bottom half-length (raked ends), half-beam
+    # ---- the hull: a scow, flat bottom on the ground, raked bow and stern; deck planking; strakes; covering board ----
+    p.prism("hull", [(-XB, 0.0), (XB, 0.0), (XT, DY - 0.05), (-XT, DY - 0.05)], (0.0, 0.0, -ZB), (1, 0, 0), (0, 1, 0),
+            2 * ZB, collide=True)
+    p.box("floor", (0.0, DY - 0.025, 0.0), (2 * XT - 0.2, 0.05, 2 * ZB - 0.2), collide=False)
+    for yy in (0.45, 0.85):
+        xe = XB + (XT - XB) * yy / (DY - 0.05) - 0.25
+        for s in (-1, 1):
+            p.box("timber", (0.0, yy, s * (ZB + 0.04)), (2 * xe, 0.12, 0.08), collide=False)
+    p.y0 = DY
+    # ---- the deckhouse barracks, aft ----
+    barracks(p, -12.0, -4.0, -2.0, 2.0, 3.0, deck=DY)
+    # ---- the guard cabin, forward on the shore side: the gangway's door, a door onto the deck ----
+    gx0, gz0, gx1, gz1 = 7.6, 1.0, 12.0, 4.8
+    t = st.wall_t
+    gh = 2.9
+    gcx = (gx0 + gx1) / 2
+    p.rect_walls(gx0 + t / 2, gz0 + t / 2, gx1 - t / 2, gz1 - t / 2, gh, y0=DY, sides={
+        "front": [Opening(0.0, kind="door", w=1.1, style="iron", inside=1.6, approach=3.1)],
+        "left": [Opening(2.0 - (gz0 + gz1) / 2, kind="door", w=1.1, style="banded", inside=1.6, approach=2.4)],
+        "back": [Opening(0.0, kind="window", grille=True)], "right": [Opening(0.6, kind="window", grille=True)]})
+    gi = (gx0 + t, gz0 + t, gx1 - t, gz1 - t)
+    p.desk(gi[2] - 0.9, gi[1] + 0.4, 1.2, 0.6, y=DY)
+    p.strongbox(gi[2] - 0.4, gi[3] - 0.4, y=DY, s=0.5)
+    p.rack(gi[0] + 0.75, gi[3] - 0.16, 1.0, 1.7, ry=PI, y=DY, role="timber", n=2)
+    p.bench(gi[2] - 0.25, 3.3, 1.3, 0.38, 0.45, ry=PI / 2, y=DY)
+    p.room("guard_post", gi[0], gi[1], gi[2], gi[3], DY, DY + gh - 0.05, fixtures=1)
+    p.roof_hip(gx0, gz0, gx1, gz1, DY + gh)
+    # the gangway stair: solid treads from the bank up to the cabin's front door, handrail stanchions and ropes
+    res = p.stairs(gcx, ZB - 0.03 + 7 * 0.28, "-z", 1.1, 0.0, DY)        # its top tread 3 cm into the hull side
+    zf = ZB - 0.03 + res["run"]
+    for s in (-1, 1):
+        xr = gcx + s * 0.62
+        for f in (0.0, 0.5, 1.0):
+            zz = zf - 0.15 - (res["run"] - 0.3) * f
+            yb = DY * (1.0 - (zz - ZB) / res["run"])
+            p.box("timber", (xr, yb + 0.5, zz), (0.08, 1.0, 0.08), collide=False)
+        p.tube("rope", (xr, 0.95, zf - 0.15), (xr, DY + 0.95, ZB + 0.15), 0.02, n=4)
+    p.box("timber", (gcx, 0.06, zf + 0.35), (1.6, 0.12, 0.7))                      # the landing sill on the bank
+    # ---- the deck rails (gaps: the cabin, the ladder, the treadwheel) ----
+    E = ZB - 0.15
+    deck_rail(p, (-XT + 0.15, E), (gx0 - 0.2, E), DY)
+    deck_rail(p, (gx1 + 0.2, E), (XT - 0.15, E), DY)
+    for (a, b) in ((-XT + 0.15, 2.2), (4.6, 5.5), (7.4, XT - 0.15)):
+        deck_rail(p, (a, -E), (b, -E), DY)
+    for xx in (-XT + 0.15, XT - 0.15):
+        deck_rail(p, (xx, -E), (xx, E), DY)
+    # ---- the bucket-ladder dredge amidships, over the off (-z) side ----
+    lx, tz, ty = 3.4, -3.6, DY + 2.0            # the ladder's x, the top tumbler (on the treadwheel's shaft)
+    bz, by = -9.0, 0.5                           # the lower tumbler, just over the canal bed
+    p.waterwheel(6.4, tz, r=1.9, w=1.3, axis="x", y=DY, n_spokes=8, n_paddles=24)
+    p.mb.add_cylinder("metal", 0.09, 0.09, 6.0, n_seg=8, center=(5.1, ty, tz), rot=rot_z(PI / 2))
+    for fx in (2.5, 4.3, 7.9):                  # A-frame bearings
+        for s in (-1, 1):
+            p.tube("timber", (fx, DY, tz + s * 1.3), (fx, ty + 0.1, tz), 0.09, n=6)
+        p.box("timber", (fx, DY + 0.08, tz), (0.22, 0.16, 2.8), collide=False)
+        p.box("metal", (fx, ty, tz), (0.26, 0.3, 0.3), collide=False)
+    p.mb.add_cylinder("metal", 0.45, 0.45, 1.0, n_seg=6, center=(lx, ty, tz), rot=rot_z(PI / 2))
+    p.mb.add_cylinder("metal", 0.3, 0.3, 1.0, n_seg=6, center=(lx, by, bz), rot=rot_z(PI / 2))
+    A, B = np.array([lx, ty, tz]), np.array([lx, by, bz])
+    ez = (B - A) / np.linalg.norm(B - A)
+    up = np.array([0.0, ez[2], -ez[1]])
+    up = up if up[1] > 0 else -up               # the ladder's "up" normal
+    for s in (-1, 1):
+        o = np.array([s * 0.45, 0.0, 0.0])
+        beam(p, "timber", A + o + ez * 0.3, B + o - ez * 0.2, 0.16, 0.34, collide=True)
+    Lg = float(np.linalg.norm(B - A))
+    for k in range(1, int(Lg / 1.2)):
+        c_ = A + ez * (k * 1.2)
+        p.box("timber", tuple(c_), (0.9, 0.12, 0.12), collide=False)
+    # the bucket chain: two runs of links, buckets on both runs
+    for run in (1, -1):
+        off = up * 0.38 * run
+        for s in (-1, 1):
+            p.tube("metal", tuple(A + off + np.array([s * 0.22, 0, 0])), tuple(B + off + np.array([s * 0.22, 0, 0])),
+                   0.025, n=4)
+        nbk = int(Lg / 0.7)
+        for k in range(1, nbk):
+            c_ = A + ez * (k * Lg / nbk) + up * (0.55 * run)
+            if c_[1] - 0.3 < 0.04:
+                continue
+            beam(p, "metal", c_ - ez * 0.2, c_ + ez * 0.2, 0.5, 0.32)
+    # the hoist gantry at the deck edge and its tackle to the ladder's lower end
+    gy = DY + 5.6
+    for s in (-1, 1):
+        p.tube("timber", (lx + s * 1.1, DY, -ZB + 0.35), (lx + s * 0.35, gy, -ZB - 0.9), 0.11, n=6)
+        p.tube("timber", (lx + s * 0.35, gy, -ZB - 0.9), (lx + s * 0.8, DY, -1.3), 0.07, n=6)        # backstays
+    p.box("timber", (lx, gy + 0.1, -ZB - 0.9), (1.2, 0.22, 0.26), collide=False)
+    p.mb.add_torus("metal", 0.25, 0.04, n_maj=12, n_min=4, axis="x", offset=(lx, gy - 0.3, -ZB - 0.9))
+    lo = B - ez * 0.6 + up * 0.1
+    p.tube("rope", (lx, gy - 0.5, -ZB - 0.9), tuple(lo), 0.025, n=4)
+    p.tube("rope", (lx, gy - 0.05, -ZB - 0.65), (lx + 0.8, DY + 0.6, -1.4), 0.02, n=4)
+    # the spoil chute from the top tumbler and the two spoil hoppers
+    ca, cb = (lx, ty - 0.2, tz + 0.7), (lx, DY + 1.45, -0.9)
+    beam(p, "plank", ca, cb, 0.7, 0.05)
+    for s in (-1, 1):
+        beam(p, "plank", (ca[0] + s * 0.35, ca[1] + 0.15, ca[2]), (cb[0] + s * 0.35, cb[1] + 0.15, cb[2]), 0.04, 0.3)
+    for (hx, fill) in ((lx, 0.9), (0.6, 1.05)):
+        p.pit(hx, -0.9, 2.2, 1.9, h=1.3, y=DY, liquid=False, role="plank")
+        heap(p, "loess", hx, -0.9, 0.85, 0.7, 0.45, seed=int(hx * 10) + 141, y=DY + fill, n=10, collide=False)
+        p.box("loess", (hx, DY + fill / 2, -0.9), (1.8, fill, 1.5), collide=False)
+    with p.fitting("baskets and shovels"):
+        for k in range(3):
+            p.cyl("reed", -0.9 + k * 0.6, DY, 0.9, 0.24, 0.42, r_top=0.3, n=10)
+        for k in range(3):
+            p.tube("timber", (1.9 + k * 0.3, DY + 0.05, 0.55), (2.1 + k * 0.3, DY + 1.3, 0.75), 0.02, n=4)
+            p.box("metal", (1.9 + k * 0.3, DY + 0.1, 0.5), (0.22, 0.05, 0.28), collide=False)
+    p.room("dredge_deck", -2.0, -ZB + 0.2, gx0, ZB - 0.2, DY, DY + 3.0, enclosed=False, fixtures=1)
+    # ---- mooring: bitts on the deck, piles on the bank and in the canal, lines ----
+    for (bx_, bz_, px_, pz_) in ((-11.8, 4.2, -10.6, 7.0), (12.3, 4.2, 12.6, 7.0), (-11.8, -4.2, -12.2, -7.2),
+                                 (12.3, -4.2, 11.4, -7.2)):
+        with p.fitting("bitts"):
+            for dxx in (-0.22, 0.22):
+                p.cyl("timber", bx_ + dxx, DY, bz_, 0.1, 0.55, n=8)
+            p.box("timber", (bx_, DY + 0.4, bz_), (0.7, 0.08, 0.08), collide=False)
+        p.cyl("timber", px_, 0.0, pz_, 0.18, 2.4, r_top=0.15, n=8)
+        p.tube("rope", (bx_, DY + 0.42, bz_), (px_, 1.7, pz_), 0.025, n=4)
+    return p
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -1217,7 +1633,7 @@ def cableway_car() -> Piece:
 
 
 def build() -> list:
-    return build_camps() + [cableway_head(), cableway_tail(), cableway_pylon(), cableway_car()]
+    return build_camps() + [ria_dredge_barge(), cableway_head(), cableway_tail(), cableway_pylon(), cableway_car()]
 
 
 def check(pieces, meta_path: Path) -> None:
@@ -1236,8 +1652,11 @@ def check(pieces, meta_path: Path) -> None:
         assert abs(pm["lighting"]["bounds"][1]) < 0.005
         names = {r["name"] for r in pm["rooms"]}
         if pm["venue"] == "penal_labor_site":
-            for need in ("chain_gang_barracks", "guard_post", "compound_yard"):
+            yard = "dredge_deck" if "penal_barge" in pm["types"] else "compound_yard"
+            for need in ("chain_gang_barracks", "guard_post", yard):
                 assert need in names, f"{p.key}: no {need} room"
+            if "indenture_court" in pm["types"]:
+                assert "indenture_court" in names, f"{p.key}: no indenture_court room"
         else:
             assert pm.get("cableAttach"), f"{p.key}: no cable attach points"
         assert "io" in pm and pm["io"].get("inputs") is not None, f"{p.key}: no io"

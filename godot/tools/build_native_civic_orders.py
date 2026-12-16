@@ -68,6 +68,7 @@ TALIA_EXTRA = {
     "order_wall": ("earth.banco", (0.72, 0.42, 0.26), 0.6, 2.4, 1024),
     "order_band": ("paving.marble_mosaic_tiles", (0.62, 0.74, 1.0), 0.7, 1.2, 512),
     "granite": ("rock.granite.tor", (0.70, 0.70, 0.70), 0.8, 2.4, 512),
+    "oid_frame": ("wood.lacquer", (0.16, 0.12, 0.10), 0.6, 1.2, 512),
 }
 LOCUS_MATS = {
     "wall": ("earth.banco", (0.56, 0.41, 0.29), 0.6, 2.4, 1024),
@@ -261,30 +262,60 @@ def outer_walls(p: Piece, ox0, oz0, ox1, oz1, h, sides=None, t=None, **kw):
 
 
 def radio_tower(p: Piece, ox0, oz0, ox1, oz1, h0, h1, t, wall_role="wall", door_off=1.6, parapet=0.7,
-                band_role="band", crown="mast", merl=False, cell_name="whisper_cell", upper_name="cipher_watch_room"):
+                band_role="band", crown="mast", merl=False, cell_name="whisper_cell", upper_name="cipher_watch_room",
+                batter=0.0, cope_role="trim", frame_role=None, sill_role=None):
     """The switchboard / relay tower: ground storey the sealed whisper cell (one door on its +z front, windowless) with
     the console, the cipher desk, the energy cells and the one stair rising along the right wall toward -z; upper storey
-    the cipher watch room (windows, bunks, the brothers' table); flat roof with the aerial crown. Returns the roof y."""
+    the cipher watch room (windows, bunks, the brothers' table); flat roof with the aerial crown. Returns the roof y.
+    batter > 0 leans the outer faces in all the way up (the upper storey's walls start where the lower ones' faces end);
+    cope_role dresses the parapet copings; frame_role / sill_role (both given) draw the watch-room windows' frames and
+    sills on the battered face instead of the kernel's (which would stand proud of a leaning face)."""
     y0 = p.y0
     cx = (ox0 + ox1) / 2
     ix0, iz0, ix1, iz1 = ox0 + t, oz0 + t, ox1 - t, oz1 - t
     door_x = ix0 + door_off
     y1 = y0 + h0
     top = y1 + h1
+    b = batter
+    ins = b * y1                                        # the outer face's inset where the upper storey starts
+    ins_top = b * top                                   # ... and at the roof
+    ux0, uz0, ux1, uz1 = ox0 + ins, oz0 + ins, ox1 - ins, oz1 - ins      # the upper storey's outer rectangle at its foot
+    uix0, uiz0, uix1, uiz1 = ux0 + t, uz0 + t, ux1 - t, uz1 - t
     # the whisper cell storey (no windows); its door the only way in
-    outer_walls(p, ox0, oz0, ox1, oz1, h0, t=t, role=wall_role,
+    outer_walls(p, ox0, oz0, ox1, oz1, h0, t=t, role=wall_role, batter=b,
                 sides={"front": [Opening(door_x - cx, kind="door", w=1.1, h=2.3, arch="flat", style="iron",
                                          approach=2.4, inside=1.6)]})
     # the cipher watch room storey
-    win = Opening(0.0, kind="window", w=0.8, h=1.1, sill=1.0, arch="flat", shutters=True)
-    outer_walls(p, ox0, oz0, ox1, oz1, h1, t=t, role=wall_role, y0=y1, probe=False,
+    own = bool(frame_role and sill_role)
+    win = Opening(0.0, kind="window", w=0.8, h=1.1, sill=1.0, arch="flat", shutters=not own, frame=not own)
+    outer_walls(p, ux0, uz0, ux1, uz1, h1, t=t, role=wall_role, y0=y1, probe=False, batter=b,
                 sides={"front": [dataclasses.replace(win)], "left": [dataclasses.replace(win)],
                        "back": [dataclasses.replace(win)]})
+    if own:
+        # frame (jambs, lintel) and sill on each window, each member from 3 cm inside the inner face to 3 cm proud of
+        # the leaning outer face at its own height
+        wv, ys, yt = 0.8, y1 + 1.0, y1 + 2.1
+        ucx, ucz = (ux0 + ux1) / 2, (uz0 + uz1) / 2
+        for (nx, nz, along) in ((0, 1, (1, 0)), (-1, 0, (0, 1)), (0, -1, (1, 0))):
+            # the wall's centre line on this side, the window at its middle
+            cxw = ucx + nx * ((ux1 - ux0) / 2 - t / 2)
+            czw = ucz + nz * ((uz1 - uz0) / 2 - t / 2)
+            ry = 0.0 if along == (1, 0) else PI / 2
+
+            def member(role, u, y, w_, h_, extra=0.03):
+                face = t / 2 - b * (y - y1)                 # the outer face's offset from the centre line at y
+                d0, d1 = -t / 2 - 0.03, face + extra
+                c = (cxw + along[0] * u + nx * (d0 + d1) / 2, y, czw + along[1] * u + nz * (d0 + d1) / 2)
+                p.box(role, c, (w_, h_, d1 - d0), ry=ry, collide=False)
+            for su in (-1, 1):
+                member(frame_role, su * (wv / 2 + 0.06), (ys + yt) / 2, 0.12, yt - ys)
+            member(frame_role, 0.0, yt + 0.07, wv + 0.24, 0.14)
+            member(sill_role, 0.0, ys - 0.05, wv + 0.2, 0.1, extra=0.07)
     sw = 0.9
-    sx = ix1 - sw / 2 - 0.03
+    sx = ix1 - ins - sw / 2 - 0.03                      # clear of the upper storey's (inset) right wall
     res = p.stairs(sx, iz1 - 0.35, "-z", sw, y0, y1)
     hx0, hz0, hx1, hz1 = res["hole"]
-    assert hz0 >= iz0 - 0.02, f"{p.key}: the tower stair ({res['run']:.2f} m) leaves the tower"
+    assert hz0 >= iz0 + ins - 0.02, f"{p.key}: the tower stair ({res['run']:.2f} m) leaves the tower"
     p.floor(ix0, iz0, ix1, iz1, y1, holes=[res["hole"]])
     p.balustrade((hx0, hz0), (hx0, hz1), y1)
     p.balustrade((hx0, hz1), (hx1, hz1), y1)
@@ -292,22 +323,34 @@ def radio_tower(p: Piece, ox0, oz0, ox1, oz1, h0, h1, t, wall_role="wall", door_
     radio_console(p, ix0 + 2.0, iz0 + 0.6, 0.0, y0)
     energy_cells(p, ix0 + 4.0, iz0 + 0.28, 0.0, y0, w=1.2)
     cipher_desk(p, ix0 + 0.4, (iz0 + iz1) / 2 + 0.2, PI / 2, y0)
-    # the aerial lead: from the console up through both floors to the roof
-    lx, lz = ix0 + 0.9, iz0 + 0.1
+    # the aerial lead: from the console up through both floors to the roof (inside the upper storey's back wall too)
+    lx, lz = ix0 + ins + 0.9, iz0 + ins + 0.1
     p.cyl("metal", lx, y0 + 2.08, lz, 0.03, top - y0 - 2.08 + 0.3, n=6, collide=False)
     p.room(cell_name, ix0, iz0, ix1, iz1, y0, y1 - 0.2, fixtures=1)
     # the watch room
-    p.bunk(ix0 + 0.5, iz0 + 1.2, ry=PI / 2, y=y1)
-    p.table(ix0 + 2.4, (iz0 + iz1) / 2 + 0.6, 1.4, 0.8, y=y1)
-    p.bench(ix0 + 2.4, (iz0 + iz1) / 2 + 1.35, 1.3, y=y1, ry=PI)
-    p.shelves(ix0 + 2.4, iz1 - 0.25, 1.8, 0.35, 1.9, ry=PI, y=y1, goods="ledgers", n=4)
-    p.room(upper_name, ix0, iz0, ix1, iz1, y1, top - 0.05, fixtures=1)
-    p.roof_flat(ox0, oz0, ox1, oz1, top, parapet=parapet)
+    p.bunk(uix0 + 0.5, uiz0 + 1.2, ry=PI / 2, y=y1)
+    p.table(uix0 + 2.4, (uiz0 + uiz1) / 2 + 0.6, 1.4, 0.8, y=y1)
+    p.bench(uix0 + 2.4, (uiz0 + uiz1) / 2 + 1.35, 1.3, y=y1, ry=PI)
+    p.shelves(uix0 + 2.4, uiz1 - 0.25, 1.8, 0.35, 1.9, ry=PI, y=y1, goods="ledgers", n=4)
+    p.room(upper_name, uix0, uiz0, uix1, uiz1, y1, top - 0.05, fixtures=1)
+    rx0, rz0, rx1, rz1 = ox0 + ins_top, oz0 + ins_top, ox1 - ins_top, oz1 - ins_top     # the walls' outer tops
+    p.roof_flat(rx0, rz0, rx1, rz1, top, parapet=parapet, coping=cope_role == "trim")
+    if parapet > 0.05 and cope_role != "trim":
+        # the kernel's coping course (trim) in the tower's own stone
+        pt = min(0.3, p.style.wall_t * 0.8)
+        yc = top + 0.25 + parapet + 0.05
+        mx, mz = (rx0 + rx1) / 2, (rz0 + rz1) / 2
+        for zz in (rz1 - pt / 2, rz0 + pt / 2):
+            p.box(cope_role, (mx, yc, zz), (rx1 - rx0 + 0.08, 0.1, pt + 0.08), collide=False)
+        for xx in (rx0 + pt / 2, rx1 - pt / 2):
+            p.box(cope_role, (xx, yc, mz), (pt + 0.08, 0.1, rz1 - rz0 - 2 * pt - 0.08), collide=False)
     if band_role:
-        p.band(ox0, oz0, ox1, oz1, top - 0.6, 0.45, role=band_role)
+        bh, by = 0.45, top - 0.6
+        bi = b * (by + bh)                              # set back to the face at the band's top, proud of it there
+        p.band(ox0 + bi, oz0 + bi, ox1 - bi, oz1 - bi, by, bh, proj=0.025 + b * bh, role=band_role)
     yr = top + 0.25
     if merl:
-        p.merlons(ox0, oz0, ox1, oz1, yr + parapet + 0.1, t=min(0.3, t * 0.8))
+        p.merlons(rx0, rz0, rx1, rz1, yr + parapet + 0.1, t=min(0.3, t * 0.8))
     if crown == "chorten":
         chorten(p, (ox0 + ox1) / 2, (oz0 + oz1) / 2, yr, s=0.9)
     else:
@@ -554,8 +597,12 @@ def keepwell() -> Piece:
     p.room("drum_scriptorium", dcx - 3.4, dcz - 3.4, dcx + 3.4, dcz + 3.4, y0, yc - 0.05, fixtures=2)
     # ---- the Command's switchboard tower (Oidong): granite plinth course, white walls, maroon twig band, chorten ----
     tox0, toz0, tox1, toz1 = 4.5, -12.0, 11.5, -5.0
-    p.band(tox0, toz0, tox1, toz1, 0.0, y0 + 0.6, proj=0.06, role="granite")
-    radio_tower(p, tox0, toz0, tox1, toz1, 3.2, 3.0, 0.5, wall_role="oid_wall", band_role="oid_band", crown="chorten")
+    # Oidong walls lean in (batter 0.05, the earlier report's owed fix); the copings, sills and plinth course are the
+    # tower's own granite, not Talia's orange render trim; the window frames dark lacquer
+    ob = 0.05
+    p.band(tox0, toz0, tox1, toz1, 0.0, y0 + 0.6, proj=0.06 + ob * (y0 + 0.6), role="granite")
+    radio_tower(p, tox0, toz0, tox1, toz1, 3.2, 3.0, 0.5, wall_role="oid_wall", band_role="oid_band", crown="chorten",
+                batter=ob, cope_role="granite", frame_role="oid_frame", sill_role="granite")
     room_box(p, "whisper_cell", first=True)
     return p
 
