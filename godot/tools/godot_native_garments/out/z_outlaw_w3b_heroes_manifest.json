@@ -12553,7 +12553,8 @@
      "muscle": 0.7,
      "weight": 0.32,
      "proportions": 0.55
-    }
+    },
+    "signature_clip": "sig_skein_cutter"
    }
   },
   {
@@ -12597,7 +12598,8 @@
      "muscle": 0.78,
      "weight": 0.34,
      "proportions": 0.4
-    }
+    },
+    "signature_clip": "sig_black_annis"
    }
   },
   {
@@ -12643,7 +12645,8 @@
      "muscle": 0.48,
      "weight": 0.22,
      "proportions": 0.66
-    }
+    },
+    "signature_clip": "sig_aurel_stele"
    }
   },
   {
@@ -12688,7 +12691,8 @@
      "muscle": 0.62,
      "weight": 0.3,
      "proportions": 0.55
-    }
+    },
+    "signature_clip": "sig_manua"
    }
   },
   {
@@ -12731,7 +12735,8 @@
      "muscle": 0.7,
      "weight": 0.26,
      "proportions": 0.5
-    }
+    },
+    "signature_clip": "sig_torva"
    }
   }
  ]

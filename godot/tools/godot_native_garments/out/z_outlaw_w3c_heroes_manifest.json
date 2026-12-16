@@ -8537,7 +8537,8 @@
      2609,
      3917
     ],
-    "beard": null
+    "beard": null,
+    "signature_clip": "sig_interdictor"
    },
    "female": {
     "type": "important_npc",
@@ -8561,7 +8562,8 @@
      2609,
      3917
     ],
-    "beard": null
+    "beard": null,
+    "signature_clip": "sig_interdictor"
    }
   },
   {
@@ -8605,7 +8607,8 @@
      "muscle": 0.5,
      "weight": 0.3,
      "proportions": 0.5
-    }
+    },
+    "signature_clip": "sig_ostler"
    }
   },
   {
@@ -8650,7 +8653,8 @@
      "muscle": 0.5,
      "weight": 0.3,
      "proportions": 0.5
-    }
+    },
+    "signature_clip": "sig_ostler"
    }
   },
   {
@@ -8694,7 +8698,8 @@
      "muscle": 0.74,
      "weight": 0.24,
      "proportions": 0.55
-    }
+    },
+    "signature_clip": "sig_ashkara"
    }
   }
  ]

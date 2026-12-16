@@ -11793,7 +11793,8 @@
      "muscle": 0.58,
      "weight": 0.18,
      "proportions": 0.62
-    }
+    },
+    "signature_clip": "sig_shadow_abbot"
    }
   },
   {
@@ -11836,7 +11837,8 @@
      "muscle": 0.2,
      "weight": 0.3,
      "proportions": 0.42
-    }
+    },
+    "signature_clip": "sig_old_woman_crow"
    }
   },
   {
@@ -11881,7 +11883,8 @@
      "muscle": 0.8,
      "weight": 0.28,
      "proportions": 0.6
-    }
+    },
+    "signature_clip": "sig_laughs_at_walls"
    }
   },
   {
@@ -11925,7 +11928,8 @@
      "muscle": 0.62,
      "weight": 0.52,
      "proportions": 0.5
-    }
+    },
+    "signature_clip": "sig_brann"
    }
   }
  ]

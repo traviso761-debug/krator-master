@@ -34849,7 +34849,8 @@
        "muscle": 0.68,
        "weight": 0.22,
        "proportions": 0.54
-      }
+      },
+      "signature_clip": "sig_dry_tongue"
      },
      "boss_unit_zero_nine_bf07": {
       "type": "important_npc",
@@ -34887,7 +34888,8 @@
        "muscle": 0.72,
        "weight": 0.26,
        "proportions": 0.56
-      }
+      },
+      "signature_clip": "sig_zero_nine"
      },
      "boss_cracked_davo_bf06": {
       "type": "important_npc",
@@ -34925,7 +34927,8 @@
        "muscle": 0.56,
        "weight": 0.15,
        "proportions": 0.52
-      }
+      },
+      "signature_clip": "sig_davo"
      },
      "bf05_salt_thirster_lieutenant": {
       "region": "bf05_salt_thirsters",
@@ -35725,7 +35728,8 @@
        "muscle": 0.58,
        "weight": 0.18,
        "proportions": 0.62
-      }
+      },
+      "signature_clip": "sig_shadow_abbot"
      },
      "boss_laughs_at_walls_bf12": {
       "type": "important_npc",
@@ -35764,7 +35768,8 @@
        "muscle": 0.8,
        "weight": 0.28,
        "proportions": 0.6
-      }
+      },
+      "signature_clip": "sig_laughs_at_walls"
      },
      "boss_brann_pf08": {
       "type": "important_npc",
@@ -35802,7 +35807,8 @@
        "muscle": 0.62,
        "weight": 0.52,
        "proportions": 0.5
-      }
+      },
+      "signature_clip": "sig_brann"
      },
      "boss_skein_cutter_bf04": {
       "type": "important_npc",
@@ -35841,7 +35847,8 @@
        "muscle": 0.7,
        "weight": 0.32,
        "proportions": 0.55
-      }
+      },
+      "signature_clip": "sig_skein_cutter"
      },
      "boss_aurel_stele_bf16": {
       "type": "important_npc",
@@ -35881,7 +35888,8 @@
        "muscle": 0.48,
        "weight": 0.22,
        "proportions": 0.66
-      }
+      },
+      "signature_clip": "sig_aurel_stele"
      },
      "boss_kapitan_manua_pf02": {
       "type": "important_npc",
@@ -35920,7 +35928,8 @@
        "muscle": 0.62,
        "weight": 0.3,
        "proportions": 0.55
-      }
+      },
+      "signature_clip": "sig_manua"
      },
      "boss_recurrent_interdictor_bf13": {
       "type": "important_npc",
@@ -35944,7 +35953,8 @@
        2609,
        3917
       ],
-      "beard": null
+      "beard": null,
+      "signature_clip": "sig_interdictor"
      },
      "boss_ostler_bf14": {
       "type": "important_npc",
@@ -35982,7 +35992,8 @@
        "muscle": 0.5,
        "weight": 0.3,
        "proportions": 0.5
-      }
+      },
+      "signature_clip": "sig_ostler"
      },
      "boss_ostler_night_bf14": {
       "type": "important_npc",
@@ -36021,7 +36032,8 @@
        "muscle": 0.5,
        "weight": 0.3,
        "proportions": 0.5
-      }
+      },
+      "signature_clip": "sig_ostler"
      },
      "hl_old_jud_inkfinger_bf08": {
       "region": "bf08_fellbands",
@@ -36488,7 +36500,8 @@
        "muscle": 0.68,
        "weight": 0.22,
        "proportion": 0.54
-      }
+      },
+      "signature_clip": "sig_dry_tongue"
      },
      "boss_unit_zero_nine_bf07": {
       "type": "important_npc",
@@ -36526,7 +36539,8 @@
        "muscle": 0.72,
        "weight": 0.26,
        "proportion": 0.56
-      }
+      },
+      "signature_clip": "sig_zero_nine"
      },
      "boss_cracked_davo_bf06": {
       "type": "important_npc",
@@ -36563,7 +36577,8 @@
        "muscle": 0.56,
        "weight": 0.15,
        "proportion": 0.52
-      }
+      },
+      "signature_clip": "sig_davo"
      },
      "bf05_salt_thirster_lieutenant": {
       "region": "bf05_salt_thirsters",
@@ -37349,7 +37364,8 @@
        "muscle": 0.2,
        "weight": 0.3,
        "proportions": 0.42
-      }
+      },
+      "signature_clip": "sig_old_woman_crow"
      },
      "boss_black_annis_bf08": {
       "type": "important_npc",
@@ -37387,7 +37403,8 @@
        "muscle": 0.78,
        "weight": 0.34,
        "proportions": 0.4
-      }
+      },
+      "signature_clip": "sig_black_annis"
      },
      "boss_torva_lut_hand_pf07": {
       "type": "important_npc",
@@ -37424,7 +37441,8 @@
        "muscle": 0.7,
        "weight": 0.26,
        "proportions": 0.5
-      }
+      },
+      "signature_clip": "sig_torva"
      },
      "boss_recurrent_interdictor_bf13": {
       "type": "important_npc",
@@ -37448,7 +37466,8 @@
        2609,
        3917
       ],
-      "beard": null
+      "beard": null,
+      "signature_clip": "sig_interdictor"
      },
      "boss_ashkara_bf17": {
       "type": "important_npc",
@@ -37486,7 +37505,8 @@
        "muscle": 0.74,
        "weight": 0.24,
        "proportions": 0.55
-      }
+      },
+      "signature_clip": "sig_ashkara"
      },
      "hl_hwyl_bonesinger_bf08": {
       "region": "bf08_fellbands",

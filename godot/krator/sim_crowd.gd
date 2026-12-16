@@ -890,10 +890,26 @@ func _resolve_elevation(pos_hint: Vector3, snap_to_ground: bool, prev_y := NAN) 
 	return base_y
 
 
+## an outlaw leader's own idle (core/region/PLAN-BANDIT-OUTFITS-AND-PROPS.md 2.2): the tier's outfit names it as
+## `signature_clip` (godot_native_garments/outlaw_signature_clips.py); "" for every other figure
+static func signature_clip(e: Dictionary) -> String:
+	_ensure_peoples()
+	var outs: Variant = (_peoples_by_id.get(String(e.get("people", "")), {}) as Dictionary).get("outfits")
+	if not outs is Dictionary:
+		return ""
+	var o: Variant = ((outs as Dictionary).get(String(e.get("body", "mpfb_male")).trim_prefix("mpfb_"), {}) as Dictionary).get(String(e.get("tier", "")))
+	return String((o as Dictionary).get("signature_clip", "")) if o is Dictionary else ""
+
+
 func _pick_idle_clip(e: Dictionary, wp: Dictionary) -> String:
 	if wp.has("clip") and String(wp["clip"]) != "":
 		return String(wp["clip"])
 	var act := String(wp.get("act", e.get("role_act", "idle")))
+	# a leader standing idle plays their own idle, not the crowd's gestures
+	if act == "idle":
+		var sig := signature_clip(e)
+		if sig != "":
+			return sig
 	var act_upper := act.to_upper()
 	if not _activities_table.is_empty() and _activities_table.has(act_upper):
 		var act_ctx := {
@@ -1638,6 +1654,8 @@ func _instantiate_npc(spec: Dictionary) -> Dictionary:
 		"pose_acc": fmod(float(sd) * 0.07, MID_POSE_INTERVAL),
 	}
 	_snap_npc_to_route(entry, schedules[init_sched])
+	if String(entry["role_act"]) == "idle" and signature_clip(entry) != "":
+		entry["idle_clip"] = signature_clip(entry)
 
 	# Settle initial pose immediately so character NEVER renders a single frame in T-pose!
 	var c0 := "walk" if bool(entry["moving"]) else String(entry["idle_clip"])

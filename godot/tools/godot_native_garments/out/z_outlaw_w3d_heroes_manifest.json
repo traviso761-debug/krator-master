@@ -3129,7 +3129,8 @@
      "muscle": 0.68,
      "weight": 0.22,
      "proportions": 0.54
-    }
+    },
+    "signature_clip": "sig_dry_tongue"
    }
   },
   {
@@ -3173,7 +3174,8 @@
      "muscle": 0.56,
      "weight": 0.15,
      "proportions": 0.52
-    }
+    },
+    "signature_clip": "sig_davo"
    }
   },
   {
@@ -3217,7 +3219,8 @@
      "muscle": 0.72,
      "weight": 0.26,
      "proportions": 0.56
-    }
+    },
+    "signature_clip": "sig_zero_nine"
    }
   }
  ]
