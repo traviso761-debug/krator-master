@@ -141,7 +141,7 @@ crown, unrolled, from a short arch of strand. Its art is the kit's own hanging-f
 name a kit's sheet by its path from the repo's root (`lplant_lib._leaf_tex`), since `card.willow.woolly` is upright
 sprigs. That sheet draws its frond stem-up, so the species sets `hang` (the material's `leaf_flip_v` off: the wind still
 lifts a card by its tip), and `lum` lifts its tint toward the kit's white. Twig orders cut to one, so about a hundred
-ribbons hang under 380 crown fronds: 14k triangles at LOD0, where the curtains of small cards cost 72k.
+ribbons hang under a few hundred crown fronds: 6.5k to 14k triangles at LOD0 (by variant), where the curtains of small cards cost 72k.
 
 ## Grafting onto the current trees
 
