@@ -39,7 +39,27 @@ const MEAN := {
 	"bark.cherry": Vector3(0.308, 0.138, 0.086),
 	# the kit's own hanging-frond sheet (grey, tinted by the kit; LFS: git lfs pull --include=<this path>)
 	"biomes/xanadu/tex/willow.albedo.webp": Vector3(0.515, 0.515, 0.515),
+	# the kit's own barks (xa_flora.gd BARK_PBR; grey but the agate, LFS like the sheet)
+	"biomes/xanadu/tex/bark0.albedo.webp": Vector3(0.343, 0.343, 0.343),
+	"biomes/xanadu/tex/bark1.albedo.webp": Vector3(0.435, 0.189, 0.099),
+	"biomes/xanadu/tex/bark2.albedo.webp": Vector3(0.286, 0.286, 0.286),
+	"biomes/xanadu/tex/bark3.albedo.webp": Vector3(0.132, 0.132, 0.132),
+	"biomes/xanadu/tex/bark5.albedo.webp": Vector3(0.262, 0.262, 0.262),
 }
+
+## the kit's bark per species, as xa_flora.gd's look pass gives it (its sp lists by kit index): [map, library set for the
+## relief, contrast]. The whorl (bark0) is the striped bole the kit's notes name (the twisted olive, the cloud pine, the
+## ginkgo...): its stripes spread x1.5 to read through the tint; the agate (bark1) keeps its own colours (tint white)
+const KBARK := {
+	"ginkgo": [0, 1.5], "cloudpine": [0, 1.5], "topiary": [0, 1.5], "whorlolive": [0, 1.7], "wisteria": [0, 1.5],
+	"hazeblossom": [0, 1.5], "frostwillow": [0, 1.6], "beardtree": [0, 1.5], "flamecypress": [0, 1.5],
+	"braidcloud": [0, 1.6], "lanterntree": [0, 1.5],
+	"agatetree": [1, 1.15], "arbutus": [1, 1.15],
+	"parrotia": [2, 1.3],
+	"dawnredwood": [3, 1.2], "hyrcanoak": [3, 1.2], "wingnut": [3, 1.2], "veiloak": [3, 1.2], "wollemi": [3, 1.2],
+	"ringbeech": [5, 1.6],
+}
+const KBARK_N := {0: "bark.whorled", 1: "wood.petrified", 2: "bark.bark015", 3: "bark.juniper", 5: "bark.smooth"}
 
 ## the species: the kit's record (H, crownR, rb, boughs, leaf, bark colours) and the port's choices (habit, card, bark set,
 ## the habit's shape numbers: lean of the boughs, bole as a share of a bough, forks, twig orders, droop, leaf size factor;
@@ -61,7 +81,7 @@ const SPECIES := {
 		"card": "card.croptree.glossy", "bset": "bark.smooth", "lean": [16, 30], "bole": 0.8, "forks": 3, "twigs": 3, "droop": 0.0, "lk": 0.8},
 	"whorlolive": {"name": "Whorl olive", "habit": "spread", "H": [5, 9], "R": [3, 5], "rb": [0.5, 0.9], "boughs": 5,
 		"leaf": [0x8a9a70, 0x9aa878, 0x7a8a64], "bark": [0xc8a880, 0xb89870, 0xd8b890],
-		"card": "card.orchard.small", "bset": "bark.smooth", "lean": [40, 56], "bole": 5.5, "forks": 3, "twigs": 3, "droop": 0.0, "lk": 1.3,
+		"card": "card.orchard.small", "bset": "bark.smooth", "lean": [40, 56], "bole": 5.5, "forks": 3, "twigs": 3, "droop": 0.0, "lk": 2.0, "puff": 2, "lmode": 3,
 		"bottle": [1.35, 1.6, 1.7, 1.65, 1.5, 1.3, 1.1, 0.95]},
 	"agatetree": {"name": "Agate tree", "habit": "spread", "H": [26, 42], "R": [8, 12], "rb": [0.9, 1.5], "boughs": 6,
 		"leaf": [0x4a8a3a, 0x5a9a40, 0x3e7a36, 0x6aa848], "bark": [0xffffff, 0xf0e8e0, 0xfff0e8],
@@ -113,7 +133,7 @@ const SPECIES := {
 		"card": "card.croptree.glossy", "bset": "bark.madrone", "lean": [38, 54], "bole": 0.9, "forks": 3, "twigs": 3, "droop": 0.0, "lk": 1.0},
 	"braidcloud": {"name": "Braided cloud tree", "habit": "stems", "H": [10, 16], "R": [3.6, 5.2], "rb": [0.45, 0.7], "boughs": 4,
 		"leaf": [0xf4b0c8, 0xf8c8a0, 0xf6e6a0, 0xd4bcf2, 0xf0d0e8], "bark": [0x7a2a5a, 0x8a2e44, 0x6a2a6a],
-		"card": "card.blossom", "cells": [0, 1, 2, 3, 4, 5], "bset": "bark.twisted.red", "lean": [10, 22], "bole": 1.6, "forks": 3, "twigs": 3, "droop": 0.0, "lk": 1.1, "pale": true,
+		"card": "card.blossom", "cells": [0, 1, 2, 3, 4, 5], "bset": "bark.twisted.red", "lean": [10, 22], "bole": 1.6, "forks": 3, "twigs": 3, "droop": 0.0, "lk": 2.1, "pale": true,
 		"braid": true, "lmode": 3, "puff": 5},
 	"veiloak": {"name": "Veil oak", "habit": "spread", "H": [24, 32], "R": [12, 16], "rb": [0.9, 1.5], "boughs": 7,
 		"leaf": [0x5a2290, 0x6a2aa0, 0x7a38b8, 0x4a1a7a], "bark": [0x4a3a48, 0x3e3040, 0x5a4858],
@@ -173,6 +193,13 @@ static func preset(key: String) -> Dictionary:
 	pr["flare"] = 1.45
 	pr["leaf"] = S["card"]
 	pr["bark"] = S["bset"]
+	var bset := str(S["bset"])
+	if KBARK.has(key):
+		var kb: Array = KBARK[key]
+		bset = "biomes/xanadu/tex/bark%d.albedo.webp" % int(kb[0])
+		pr["bark"] = bset
+		pr["bark_n"] = KBARK_N[int(kb[0])]
+		pr["bark_con"] = float(kb[1])
 	if S.has("cells"):
 		pr["leaf_cell_list"] = S["cells"]
 	if S.has("ribbon_w"):
@@ -189,7 +216,13 @@ static func preset(key: String) -> Dictionary:
 	if S.has("lum"):
 		var k := float(S["lum"])
 		sh["leaf_tint"] = Color((sh["leaf_tint"] as Color).r * k, (sh["leaf_tint"] as Color).g * k, (sh["leaf_tint"] as Color).b * k)
-	sh["trunk_tint"] = _tint(str(S["bset"]), S["bark"], 0.3, 3.0)
+	# the agate is painted in its own colours: untinted
+	sh["trunk_tint"] = Color.WHITE if bset.ends_with("bark1.albedo.webp") else _tint(bset, S["bark"], 0.3, 3.0)
+	# the kit's bark draws brighter than the Realistic Tree trunk shades it (its bark shader, no crown AO on the bole):
+	# a kit-barked trunk is lifted to read as the kit's, its stripes with it
+	if KBARK.has(key):
+		var tt: Color = sh["trunk_tint"]
+		sh["trunk_tint"] = Color(tt.r * 1.55, tt.g * 1.55, tt.b * 1.55)
 	var lt: Color = sh["leaf_tint"]
 	sh["scatter_tint"] = Color(lt.r * 1.08, lt.g * 1.08, lt.b * 1.0)
 	sh["scattering_exposure"] = 2.8 if pale else 1.7

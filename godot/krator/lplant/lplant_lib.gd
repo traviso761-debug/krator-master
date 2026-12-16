@@ -81,9 +81,11 @@ static func material(pr: Dictionary, centre: Vector3, radius: float, over: Dicti
 	if leaf != null:
 		m.set_shader_parameter("leaf_texture", leaf)
 		m.set_shader_parameter("leaf_scattering_texture", leaf)
+	# the bark: a library set, or a kit's own map by its path (its relief then from the library set bark_n names),
+	# its pattern's contrast raised about its mean by bark_con
 	var bark := str(pr.get("bark", "bark.smooth"))
-	var ba := KProcMesh.tex(bark, "albedo")
-	var bn := KProcMesh.tex(bark, "normal")
+	var ba := _leaf_tex(bark, float(pr.get("bark_con", 1.0)))
+	var bn := KProcMesh.tex(str(pr.get("bark_n", bark)) if bark.contains("/") else bark, "normal")
 	if ba != null:
 		m.set_shader_parameter("trunk_albedo", ba)
 	if bn != null:
@@ -117,23 +119,45 @@ static var _sheet_cache := {}
 
 
 ## a leaf sheet: a library set's albedo by its id, or a kit's own sheet by its path from the repo's root (a 3 x 3 atlas,
-## e.g. biomes/xanadu/tex/willow.albedo.webp: the frost willow's hanging fronds, which no library card draws)
-static func _leaf_tex(id: String) -> Texture2D:
+## e.g. biomes/xanadu/tex/willow.albedo.webp: the frost willow's hanging fronds, which no library card draws; or a kit's
+## bark, biomes/xanadu/tex/bark0.albedo.webp, the whorl stripes). con > 1 spreads each channel about its mean (a pattern's
+## contrast, its mean kept, so the species' tint still lands)
+static func _leaf_tex(id: String, con: float = 1.0) -> Texture2D:
 	if not id.contains("/"):
 		return KProcMesh.tex(id, "albedo")
-	if _sheet_cache.has(id):
-		return _sheet_cache[id]
+	var ck := "%s|%.2f" % [id, con]
+	if _sheet_cache.has(ck):
+		return _sheet_cache[ck]
 	var p := ProjectSettings.globalize_path("res://").path_join("../" + id)
 	var t: Texture2D = null
 	if FileAccess.file_exists(p) and FileAccess.get_file_as_bytes(p).size() > 2048:
 		var img := Image.load_from_file(p)
 		if img != null and not img.is_empty():
+			if absf(con - 1.0) > 0.01:
+				_spread_contrast(img, con)
 			img.generate_mipmaps()
 			t = ImageTexture.create_from_image(img)
 	if t == null:
-		push_warning("KLPLANT: leaf sheet %s missing (an LFS pointer? git lfs pull --include=%s)" % [id, id])
-	_sheet_cache[id] = t
+		push_warning("KLPLANT: sheet %s missing (an LFS pointer? git lfs pull --include=%s)" % [id, id])
+	_sheet_cache[ck] = t
 	return t
+
+
+static func _spread_contrast(img: Image, con: float) -> void:
+	img.convert(Image.FORMAT_RGBA8)
+	var d := img.get_data()
+	var mean := [0.0, 0.0, 0.0]
+	var npx := d.size() / 4
+	for i in range(npx):
+		for c in 3:
+			mean[c] += d[i * 4 + c]
+	for c in 3:
+		mean[c] /= float(maxi(1, npx))
+	for i in range(npx):
+		for c in 3:
+			var m: float = mean[c]
+			d[i * 4 + c] = clampi(int(m + (float(d[i * 4 + c]) - m) * con), 0, 255)
+	img.set_data(img.get_width(), img.get_height(), false, Image.FORMAT_RGBA8, d)
 
 
 static func clear_cache() -> void:

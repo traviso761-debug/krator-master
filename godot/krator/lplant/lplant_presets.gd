@@ -104,7 +104,8 @@ static func hazeblossom() -> Dictionary:
 		# each bough's own draws (k from 10 * i + 10): its turn round the trunk, its lean, its first length
 		ax += "[ /(%f + rr(-18,18,%d)) &(rr(50,64,%d)) B(rr(1.6,1.95,%d), 0) ] " % [360.0 * i / boughs, 10 * i + 11, 10 * i + 12, 10 * i + 13]
 	ax += "[ &(rr(14,26,90)) B(1.5, 1) ]"
-	var lf := "rr(0.75,1.05,20)"
+	# the blossom sprigs, in clouds: big cards (a sprig is a fist of flowers, a card a whole spray) so the umbrella closes
+	var lf := "rr(1.5,2.1,20)"
 	return {
 		"name": "hazeblossom",
 		"axiom": ax,
@@ -148,7 +149,7 @@ static func hazeblossom() -> Dictionary:
 		},
 		"end": {
 			"B(l,o)": "F(l*0.6) L(%s)" % lf,
-			"C(l,o)": "F(l*0.6) [ &(rr(35,55,30)) L(%s) ] L(%s)" % [lf, lf],
+			"C(l,o)": "F(l*0.6) [ &(rr(35,55,30)) L(%s) ] [ ^(rr(20,40,31)) L(%s) ] L(%s, 3)" % [lf, lf, lf],
 		},
 	}
 

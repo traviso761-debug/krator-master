@@ -143,6 +143,15 @@ sprigs. That sheet draws its frond stem-up, so the species sets `hang` (the mate
 lifts a card by its tip), and `lum` lifts its tint toward the kit's white. Twig orders cut to one, so about a hundred
 ribbons hang under a few hundred crown fronds: 6.5k to 14k triangles at LOD0 (by variant), where the curtains of small cards cost 72k.
 
+The kit's barks and fuller crowns (fourth pass): every species the kit dresses with one of its own barks takes the same map
+(`KBARK` in `lplant_xanadu.gd`, after `xa_flora.gd`'s look pass: bark0 the whorl stripes, bark1 the agate, bark2 mottled,
+bark3 rufous fibre, bark5 smooth; `biomes/xanadu/tex/bark*.albedo.webp`, LFS), with the library set the kit takes for its
+relief. `lplant_lib._leaf_tex` loads a map by path with a contrast (`bark_con`, spread about the mean, so the tint still
+lands): the whorl's stripes x1.5 to 1.7. The agate is untinted (it is painted in its own colours), and a kit-barked trunk is
+lifted x1.55, as the kit's bark shader draws it brighter than the Realistic Tree trunk. Cacao, the arch hornbeam and the
+silver scrub keep library barks (the kit gives them none). The thin crowns were cards too small for their trees: the
+braided cloud tree's cards x1.9 (lk 2.1), the whorl olive's x1.5 with two puffs a tip, the haze blossom's sprays 1.5 to
+2.1 m with a third card and a puff at each tip.
 ## Grafting onto the current trees
 
 `lplant_graft.gd` draws points on a host prototype's wood (the bark shader's parts), weighted by area, by height (upper
