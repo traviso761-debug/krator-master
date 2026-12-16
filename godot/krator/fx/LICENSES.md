@@ -14,10 +14,29 @@ author picks another).
 
 ## The other packs in Downloads (2026-12-15)
 
-Of the QZVFX packs only `water3d`, `weather` and `skies` state a licence (CC0; `skies`' moon image is MIT from Sky3D).
-The other 21 QZVFX packs (fire, explosions, ice, lightning, portal, character, blood, grass, psx and the rest), EffectBlocks v4
-and PolyBlocks carry no licence in the zip: their code is not used here until their store pages are checked. goCloth is
-a paid licence that allows compiled distribution only.
+Inside the zips, only the QZVFX packs `water3d`, `weather`, `skies` and `grass` state a licence: CC0. The moon image in
+`skies` is MIT, from Sky3D. goCloth is a paid licence that allows compiled distribution only.
+
+The store pages were checked on 2026-12-15:
+
+- **All 24 QZVFX packs are CC0.** They are QZForge's packs on itch.io, all sold together in the
+  [Godot VFX Vault](https://qzforge.itch.io/the-all-in-one-godot-vfx-vault). The Vault page sets the asset licence to
+  "Creative Commons Zero v1.0 Universal" for every pack in it: "Use it in personal, educational and commercial projects
+  without crediting anyone (CC0)". The Vault page and the two single-pack pages read
+  ([explosions](https://qzforge.itch.io/godot-3d-explosions-vfx-pack), [portals](https://qzforge.itch.io/godot-3d-portals-vfx-pack))
+  also say "No generative AI was used". No pack is listed under a different licence.
+  - Their code and textures may be ported into Krator and its sellable asset packs, like the weather cover.
+  - The sources a pack credits keep their own licences. The PSX pack's texel snap comes from tentabrobpy (CC0), and the
+    character in the volumetric fire pack is Quaternius's (CC0).
+- **EffectBlocks v4 and PolyBlocks EffectBlocks PixelRenderer v2 are Bukkbeek's, not CC0.** Their
+  [store page](https://bukkbeek.itch.io/effectblocks) says "For use in commercial and non-commercial projects" and "Do not
+  resell or redistribute as-is or modified".
+  - They may be used in the game itself.
+  - They must not go into Krator's asset packs, and they must not be published as source: a public repository or a
+    shared `.tscn` would count as redistribution.
+  - The author removed a plasma shader from the pack "due to copyright", because it was copied from godotshaders.com.
+    Before any EffectBlocks shader is taken, check it against godotshaders.com.
+  - Keep any EffectBlocks code in its own folder, named as theirs, so it can be removed before any public release.
 
 ## The aurora: not taken from the page (owner to decide)
 
