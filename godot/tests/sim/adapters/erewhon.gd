@@ -158,9 +158,9 @@ func walk_share() -> float:
 	return -1.0
 
 
-## every holder's goods: a place's stock at its door, a pantry at its home's door, a caravan's packs at the end of its
-## route (the Great Caravan Halt, where it trades). Nobody carries goods: a BUY moves food from the shop to the pantry
-## at once
+## every holder's goods: a place's stock at its door or its spots, a pantry anywhere in its house (door, spots, beds), a
+## shopper's bag where the shopper is drawn, a caravan's packs at the end of its route (the Great Caravan Halt, where it
+## trades)
 func holders() -> Variant:
 	var out := {}
 	var places: Dictionary = sim.get("places")
@@ -168,10 +168,16 @@ func holders() -> Variant:
 		var p: Dictionary = places[id]
 		var st: Dictionary = p["stock"]
 		if not st.is_empty():
-			out["place:" + id] = [p["door"], st.duplicate()]
+			out["place:" + id] = [p["door"], st.duplicate(), (p.get("spots", []) as Array).duplicate()]
 	for hh: Dictionary in (sim.get("households") as Array):
 		var home: Dictionary = places[str(hh["home"])]
-		out["pantry:" + str(hh["id"])] = [home["door"], (hh["pantry"] as Dictionary).duplicate()]
+		var h_pts: Array = (home.get("spots", []) as Array).duplicate()
+		h_pts.append_array(home.get("beds", []) as Array)
+		out["pantry:" + str(hh["id"])] = [home["door"], (hh["pantry"] as Dictionary).duplicate(), h_pts]
+	for c: Dictionary in cits:
+		var bag: Dictionary = c.get("bag", {})
+		if not bag.is_empty():
+			out["bag:" + str(c["id"])] = [sim.call("citizen_pos", c)["pos"], bag.duplicate()]
 	for cv: Dictionary in (sim.get("caravans") as Array):
 		if str(cv["state"]) == "here":
 			var route: Array = cv["route"]
@@ -227,10 +233,13 @@ func stores() -> Variant:
 	return out
 
 
-## the carriers: only the Great Caravan's pack-glyptodont trains, whose packs have no limit anywhere in the layer (cap -1).
-## The citizens carry nothing (no porters, no bags)
+## the carriers: the Great Caravan's pack-glyptodont trains, whose packs have no limit anywhere in the layer (cap -1), and
+## the shoppers carrying their bags home (BAG_KG)
 func carriers() -> Variant:
 	var out: Array = []
+	for c: Dictionary in cits:
+		if not (c.get("bag", {}) as Dictionary).is_empty():
+			out.append({"id": str(c["id"]) + " (bag)", "kg": float(sim.call("_bag_kg", c)), "cap_kg": float((sim.get_script() as GDScript).get_script_constant_map()["BAG_KG"])})
 	for cv: Dictionary in (sim.get("caravans") as Array):
 		if str(cv["state"]) == "gone":
 			continue

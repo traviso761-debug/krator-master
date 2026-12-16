@@ -527,6 +527,11 @@ func _sum_goods() -> Dictionary:
 		for g: String in pt.keys():
 			if tot.has(g):
 				tot[g] = float(tot[g]) + float(pt[g])
+	for c_b: Dictionary in citizens:
+		var bag: Dictionary = c_b.get("bag", {})
+		for g: String in bag:
+			if tot.has(g):
+				tot[g] = float(tot[g]) + float(bag[g])
 	for cv_v: Variant in caravans:
 		var cv: Dictionary = cv_v
 		if str(cv["state"]) == "here":
@@ -647,15 +652,21 @@ func _choose_task(c: Dictionary) -> void:
 		dur = 75.0
 	elif float(n["eat"]) < 0.45:
 		var pt: Dictionary = _hh(c)["pantry"]
+		var bag0: Dictionary = c.get("bag", {})
 		var has_food := false
 		for g: String in FOOD:
-			if float(pt.get(g, 0.0)) >= MEAL:
+			if float(pt.get(g, 0.0)) >= MEAL or float(bag0.get(g, 0.0)) >= MEAL:
 				has_food = true
 				break
 		if has_food:
 			dest = str(c["home"])
 			act = "EAT"
 			dur = 18.0
+		elif _food_coming(c):
+			# one of the house is at the market or bringing it home: the rest wait for it at home, not all walk there
+			dest = str(c["home"])
+			act = "RELAX"
+			dur = 30.0
 		elif not bool(c.get("is_isle", false)) or bool(_food_near(c).get("is_isle", false)):
 			# the nearest store or shop with a meal's food in stock (RECONCILE step 2: it was the first store in the
 			# list, a 90-minute walk for half the town)
@@ -752,11 +763,49 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float) -> void:
 	c["pos"] = target
 
 
+## a shopper's bag: what one carries home from the market
+const BAG_KG := 8.0
+
+
+## enough of `c`'s household are on a BUY or carrying a bag with a meal in it: one shopper for every eight in the house (a
+## bag feeds about that many a day; a barracks sends several)
+func _food_coming(c: Dictionary) -> bool:
+	var hid := str(c["hh"])
+	var want: int = maxi(1, ceili(float((_hh(c)["members"] as Array).size()) / 8.0))
+	var going := 0
+	for o: Dictionary in citizens:
+		if str(o["id"]) == str(c["id"]) or str(o["hh"]) != hid:
+			continue
+		var bag: Dictionary = o.get("bag", {})
+		var fed := str(o["act"]) == "BUY"
+		for g: String in FOOD:
+			if float(bag.get(g, 0.0)) >= MEAL:
+				fed = true
+		if fed:
+			going += 1
+	return going >= want
+
+
+func _bag_kg(c: Dictionary) -> float:
+	var kg := 0.0
+	var bag: Dictionary = c.get("bag", {})
+	for g: String in bag:
+		kg += float(bag[g])
+	return kg
+
+
 func _complete(c: Dictionary) -> void:
 	var act := str(c["act"])
 	var n: Dictionary = c["needs"]
 	var hh := _hh(c)
 	var pt: Dictionary = hh["pantry"]
+	# home with a bag: what was bought goes into the pantry (carried from the shop, RECONCILE step 2a)
+	var bag: Dictionary = c.get("bag", {})
+	if not bag.is_empty() and str(c["place"]) == str(c["home"]):
+		for gb: String in bag:
+			pt[gb] = float(pt.get(gb, 0.0)) + float(bag[gb])
+		c["bag"] = {}
+		metrics["bags_home"] = int(metrics.get("bags_home", 0)) + 1
 	match act:
 		"EAT":
 			for g: String in FOOD:
@@ -776,11 +825,13 @@ func _complete(c: Dictionary) -> void:
 			var st: Dictionary = p["stock"]
 			var bought := false
 			for g: String in FOOD:
-				var q := minf(4.0, float(st.get(g, 0.0)))
+				var q := minf(minf(4.0, BAG_KG - _bag_kg(c)), float(st.get(g, 0.0)))
 				var cost := q * float(PRICE[g])
 				if q >= MEAL and float(hh["purse"]) >= cost:
 					st[g] = float(st[g]) - q
-					pt[g] = float(pt.get(g, 0.0)) + q
+					var bag2: Dictionary = c.get("bag", {})
+					bag2[g] = float(bag2.get(g, 0.0)) + q          # (in the buyer's bag, at most BAG_KG: into the pantry at home)
+					c["bag"] = bag2
 					hh["purse"] = float(hh["purse"]) - cost
 					p["cash"] = float(p["cash"]) + cost
 					metrics["purchases"] += 1

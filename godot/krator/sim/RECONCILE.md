@@ -286,6 +286,13 @@ The audit comes first, so every later step is measured. Each step keeps every to
      (`porter_carried_back`): I2 30 -> 4. Left: the hoist's cradle loaded straight from `cove:1`'s stock 62-170 m
      off (no one carries it to the foot), and a store-to-store move of 7 kg over 305 m (`cove:1` to `cove:14`).
      C11 stacked 23 -> 40 in the same run.
+     Erewhon's purchases: food bought went straight into the pantry at home while the buyer stood at the shop. It
+     now goes into the buyer's bag (`BAG_KG` 8 kg, counted in `_sum_goods`), emptied into the pantry when the buyer
+     is home; a hungry citizen with food in the bag goes home to eat. With the food a walk away, every hungry askari
+     of the barracks set off for lot 60 (C6a 10 -> 16), so a household sends one shopper for every eight in it and
+     the rest wait at home (`_food_coming`). The adapter gives bags as holders and carriers, a pantry the house's
+     spots and beds, a place its spots. Two days: I2 63 -> 5 (the caravans loaded from lots 400-500 m off), C6a 6,
+     C9 passes, I1 and I7 pass (the ledger closes with the bags).
      `--lines=N` prints N example lines a rule. Battered Port's guards keep no tune
      schedule, so three meal hours round the watch were given them (`_sched_act`): C9 10 -> 7, all still guards
      eating once on day 31 with their pantries never empty (no dole, no purchase in the run): a guard's day needs
