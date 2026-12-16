@@ -2025,7 +2025,7 @@ def ds_school() -> Piece:
     p.room("kuttab", ix0, iz0, ix1, iz1, y, y1 - 0.24, fixtures=2)
     # star room: armillary, chart table, instrument shelves; the second flight on to the roof
     top2 = y1 + H2
-    st2 = stair(p, 2.95, -1.5, "+z", 0.9, y1, top2 + 0.25, (ix0, iz0, ix1, iz1))
+    st2 = stair(p, 2.8, -1.5, "+z", 0.9, y1, top2 + 0.25, (ix0, iz0, ix1, iz1))     # its solid treads clear of the head on the flight below
     p.balustrade((hx0, st2["hole"][3] + 0.05), (hx1, st2["hole"][3] + 0.05), y1)
     up = [("front", -2.6, dict(kind="window", sill=1.0)), ("front", 0.4, dict(kind="window", sill=1.0)),
           ("left", 0.5, dict(kind="window", sill=1.0)), ("back", -1.5, dict(kind="window", sill=1.0))]
