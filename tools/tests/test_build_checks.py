@@ -22,6 +22,9 @@ import glb_readback  # noqa: E402
 import check_pivots  # noqa: E402
 import check_materials  # noqa: E402
 import check_zfight  # noqa: E402
+import glb_manifest  # noqa: E402
+import check_piece_budgets  # noqa: E402
+import kit_status  # noqa: E402
 import ratchet  # noqa: E402
 
 FAILS = []
@@ -184,6 +187,67 @@ def test_zfight(tmp):
        'zfight: flips per 100k pixels, under the floor dropped: %s' % f)
 
 
+def test_wave2(tmp):
+    """The per-piece manifest (glb_manifest), the class budgets (check_piece_budgets) and the status (kit_status)."""
+    root = os.path.join(tmp, 'root')
+    kd = os.path.join(root, 'godot', 'data', 'kits')
+    os.makedirs(kd)
+    os.makedirs(os.path.join(root, 'kits'))
+    js, binc = tgl.clean()
+    js['nodes'][0]['name'] = 'crate__v0'
+    js['nodes'].append({'name': 'crate-colonly', 'translation': [0, 0.25, 0]})
+    js['nodes'][0]['children'].append(2)
+    js['animations'] = [{'name': 'lid_open', 'channels': [{'sampler': 0, 'target': {'node': 1, 'path': 'translation'}}],
+                         'samplers': []}]
+    path = os.path.join(kd, 'testkit.glb')
+    glb.save(path, js, binc)
+    meta = {'kitId': 'testkit', 'prototypes': {
+        'crate#0': {'node': 'crate__v0', 'key': 'crate', 'v': 0},
+        'barrel#0': {'node': 'barrel__v0', 'key': 'barrel', 'v': 0}}}
+    with open(path + '.json', 'w', encoding='utf-8') as fh:
+        json.dump(meta, fh)
+    man = {'kits': {'testkit': {'pieces': {'crate': {'name': 'Crate', 'w': 1, 'd': 1, 'h': 1, 'types': [], 'cls': 'prop'},
+                                           'well': {'name': 'Well', 'w': 2, 'd': 2, 'h': 2, 'types': []}}}}}
+    with open(os.path.join(root, 'kits', 'kits-manifest.json'), 'w', encoding='utf-8') as fh:
+        json.dump(man, fh)
+
+    st = glb_manifest.stats(path)['crate__v0']
+    ok(st['tris'] == 2, 'manifest: the crate has 2 triangles as exported: %s' % st['tris'])
+    ok(st['materials'] == ['test_crate_wood'], 'manifest: its material by name: %s' % st['materials'])
+    ok(st['colliders'] == 1 and st['clips'] == ['lid_open'], 'manifest: a -colonly node and a clip on a child are the piece\'s: %s' % st)
+    ok(st['lowY'] is not None and st['bounds'][0][1] == st['lowY'], 'manifest: the lowest point is the bounds\' floor')
+    out = glb_manifest.annotate(path, man['kits']['testkit'])
+    pc = out['pieces']
+    ok(pc['missing'] == ['well'] and pc['unregistered'] == ['barrel'] and pc['written'] == 1 and pc['registered'] == 2,
+       'manifest: registered against written, the missing and the unregistered: %s' % pc)
+    with open(path + '.json', encoding='utf-8') as fh:
+        ok('export' in json.load(fh)['prototypes']['crate#0'], 'manifest: the export block is written to the sidecar')
+
+    B = check_piece_budgets
+    ok(B.klass('xa_atl_rich~end+two', {}) == 'module', 'budgets: a menu entry is a module')
+    ok(B.klass('k', {'cls': 'flora'}) == 'prop' and B.klass('k', {'types': ['statue']}) == 'landmark'
+       and B.klass('k', {'types': ['infrastructure']}) == 'works' and B.klass('k', None) == 'building',
+       'budgets: the classes from the registry')
+    pieces = {'crate': {'tris': 9000, 'materials': 3, 'class': 'prop'}}
+    budgets = {'classes': {'prop': {'tris': 8000, 'materials': 8}}, 'pieces': {}}
+    ok([t for _, t in B.piece_faults('testkit', pieces, budgets)] and 'class ceiling' in B.piece_faults('testkit', pieces, budgets)[0][1],
+       'budgets: a prop over its class fails')
+    budgets['pieces']['testkit/crate'] = {'tris': 9000, 'why': 'a carved crate', 'raised': '2026-12-16'}
+    ok(B.piece_faults('testkit', pieces, budgets) == [], 'budgets: an entry allows it')
+    pieces['crate']['tris'] = 9001
+    ok(B.piece_faults('testkit', pieces, budgets), 'budgets: one triangle past its entry fails')
+    ok(B.entry_faults(budgets) == [], 'budgets: an entry with a why and a date is sound')
+    ok(B.entry_faults({'pieces': {'k/x': {'tris': 1}}}), 'budgets: an entry without a why fails')
+    head = {'pieces': {'testkit/crate': {'tris': 8500, 'why': 'a carved crate', 'raised': '2026-12-01'}}}
+    ok(B.entry_faults(budgets, head), 'budgets: a raise that kept its old why fails')
+    budgets['pieces']['testkit/crate']['why'] = 'a carved crate, now with its rope handles'
+    ok(B.entry_faults(budgets, head) == [], 'budgets: a raise with a new why passes')
+    ok(B.kit_pieces(path, man['kits']['testkit'])['crate']['class'] == 'prop', 'budgets: a kit reads from its sidecar')
+    ok(B.main(['--root=' + root]) == 0, 'budgets: the small kit passes the repo\'s ceilings')
+    ok(kit_status.main(['--root=' + root]) == 0 and kit_status.main(['testkit', '--root=' + root]) == 0,
+       'status: the table and the piece list run')
+
+
 def main():
     tmp = tempfile.mkdtemp(prefix='build_checks_')
     try:
@@ -191,6 +255,7 @@ def main():
         test_pivots()
         test_materials()
         test_zfight(tmp)
+        test_wave2(tmp)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print('test_build_checks: %d checks, %d failed' % (COUNT[0], len(FAILS)))

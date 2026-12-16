@@ -70,39 +70,50 @@ Not changed, for the same reason: several prototype dictionaries are keyed by a 
 `clivobredos/cb_region_look.gd`. The read-back's scene rule now keeps the clash out of every exported kit and vehicle, so
 these are safe while the rule holds.
 
-## Later: the rest of the ideas, in a sensible order
+## Wave 2: done (2026-12-16)
 
-1. **Idea 2, a per-piece manifest at export.** Extend `kit_pack.py`'s `.glb.json` with each piece's triangles, its
-   bounds as exported, its lowest point, materials, collision and clips, and a `registered` against `written` count with
-   a `missing` list. `check_pivots.py` and the read-back would then read it instead of measuring again. This comes first:
-   ideas 10, 11, 14 and 19 read from it.
-2. **Idea 14, one registry per kit** with each piece's budget and brief, plus a status command listing what is missing.
-   This is the plan in a form the export can be checked against: idea 2's `missing` list.
-3. **Idea 10, budgets by class per piece** (module, prop, furniture, landmark, whole building): triangle and material
-   counts from idea 2's manifest, hard-failing like `check_budgets.py`.
-4. **Idea 4, a coplanar audit across a building's parts and against its ground.** Write the flagged list into the
+| Idea | What it is |
+|---|---|
+| 2, a per-piece manifest at export | `tools/glb_manifest.py`. After every `kit_pack.py --export-glb`, each prototype in `<kit>.glb.json` gains an `export` block measured from the written GLB: triangles, bounds, lowest point, materials by name, colliders (nodes Godot's importer turns into shapes by name) and clips. The kit gains `pieces`: registered, written, `missing`, `unregistered`, and `partial` for a cut export. `python tools/glb_manifest.py [kit]` annotates sidecars exported before it. |
+| 14, one registry per kit | The registry is the kit's entry in `kits/kits-manifest.json` (each piece's brief is its `name`, size and types) with its ceilings in `kits/piece-budgets.json`. `python tools/kit_status.py` prints one line a kit (registered, written, missing, unregistered, over class, pivot dm, read-back findings); `python tools/kit_status.py <kit>` lists every piece with its brief, class, triangles and materials against its ceiling. It fails nothing. |
+| 10, budgets by class | `tools/check_piece_budgets.py`, hard like `check_budgets.py`, in `test_all` and after `--export-glb`. Classes come from the registry: prop 8,000 triangles and 8 materials, furniture 6,000 / 8, module (a modular menu entry) 25,000 / 24, works and building 60,000 / 32, landmark 250,000 / 64. A piece past its class needs an entry with a `why` and a `raised` date, and a raise needs a new `why`. |
+
+What they found (2026-12-16):
+
+- **154 pieces past their class**, written as entries at their measured size with a `why` saying they came before the
+  budgets (133 buildings, 11 works, 7 props, 3 landmarks). The largest: Noah's Regret's arcology (841k triangles, a
+  works by its type), the Ancient hexahedron arcology in the Screamers' kit (685k), Viridian's physic garden (587k)
+  and the Palace of Kautoa in the Islanders' kit (460k). Each is to be cut, or given its real reason.
+- **On the integration line, 46 registered pieces are not exported** (zeijani, among others) and 3 exported pieces are
+  not registered (yuni). The status table names them.
+- `check_pivots.py` still measures the GLB itself; it could read the `export` block now, but measuring is cheap (the
+  JSON chunk only) and keeps it right for a sidecar exported before the block existed.
+
+## Later: the rest of the ideas
+
+1. **Idea 4, a coplanar audit across a building's parts and against its ground.** Write the flagged list into the
    `.glb.json` and ratchet it down. Put the 1.2 cm seating rule into `core/engine` and `core/modhouse`. Idea 12's render
    check then confirms it in the game.
-5. **Idea 5, scene statistics per town.** A `scene_stats.json` from `core/tags` and the Godot town builders: placements
+2. **Idea 5, scene statistics per town.** A `scene_stats.json` from `core/tags` and the Godot town builders: placements
    by kind, lights, animated props, refused placements and overlapping pairs, with the last two asserted empty. It sits
    beside `tools/asbuilt`.
-6. **Idea 16, sockets on the rigs.** Write sockets as empties under their bones in the fauna and mech exporters, list
+3. **Idea 16, sockets on the rigs.** Write sockets as empties under their bones in the fauna and mech exporters, list
    them per animal and per mech, and add `_Root` twins of the walk clips plus a hit and a death clip. The read-back's
    joint rule then shrinks to nothing.
-7. **Idea 6, collision in the file.** `kit_pack.py` writes a box or hull per piece as nodes that Godot's importer turns
+4. **Idea 6, collision in the file.** `kit_pack.py` writes a box or hull per piece as nodes that Godot's importer turns
    into colliders by name, so the game stops building shapes at run time.
-8. **Idea 7, textures the standard way.** Export `extras.uvMetres` as `KHR_texture_transform`, and for a pack resolve
+5. **Idea 7, textures the standard way.** Export `extras.uvMetres` as `KHR_texture_transform`, and for a pack resolve
    `extras.lib` to real maps. `kit_pbr_hydrator.gd` stays for the game.
-9. **Idea 8, shared textures in a pack.** `.gltf` with one `Textures/` folder, or one GLB per kit.
-10. **Idea 9, Godot-driven motion baked into clips** for packs: stations and doors as rigid bones with a fixed clip
+6. **Idea 8, shared textures in a pack.** `.gltf` with one `Textures/` folder, or one GLB per kit.
+7. **Idea 9, Godot-driven motion baked into clips** for packs: stations and doors as rigid bones with a fixed clip
     vocabulary, first and last frames equal.
-11. **Idea 17, palettes and wear as data** for mechs and vehicles: one wear mask and one wear value, liveries as swaps.
+8. **Idea 17, palettes and wear as data** for mechs and vehicles: one wear mask and one wear value, liveries as swaps.
     The four ruin states are the first use.
-12. **Idea 18, grades of one slot.** A pack's listing shows every `core/modhouse` slot at each wealth grade.
-13. **Idea 11, a buyer's guide template** filled from idea 2's manifest, so the guide cannot disagree with the files.
-14. **Idea 19, every number in a document comes from a file.** `make_index.py` and the README counts read one generated
+9. **Idea 18, grades of one slot.** A pack's listing shows every `core/modhouse` slot at each wealth grade.
+10. **Idea 11, a buyer's guide template** filled from idea 2's manifest, so the guide cannot disagree with the files.
+11. **Idea 19, every number in a document comes from a file.** `make_index.py` and the README counts read one generated
     number. The catalog count currently appears as four different figures.
-15. **Idea 13, a lead exemplar and per-part reports for fan-out kit work.** This is a workflow note for
+12. **Idea 13, a lead exemplar and per-part reports for fan-out kit work.** This is a workflow note for
     `.claude/skills/painting-to-3d-world` and `godot-worldbuilding`, and a `tools/new_build/` template.
 
 **First z-fighting run** (2026-12-15, `rtx` lane, Airuna, 8 fixed cameras at 1280x720): 1 to 2,319 flipped pixels a
