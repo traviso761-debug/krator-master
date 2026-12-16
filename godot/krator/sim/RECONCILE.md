@@ -280,7 +280,12 @@ The audit comes first, so every later step is measured. Each step keeps every to
      door, centre, spots and bays, a caravan each wagon, Battered Port's places their door, centre and spots and its
      pantries the house's spots and beds. Skywatch's I2 228 -> 6, its I3 passes: left, caravan 2 loading at the
      caravanserai from 13 m (its nearest wagon to any of the depot's points) and one cart 14 m off. Battered Port's
-     I2 221 -> 30: porters putting loads into `cove:1` from 157-173 m, at night (day 31 01:30-03:34), to be traced.
+     I2 221 -> 30: porters putting loads into `cove:1` from 157-173 m, at night. A porter whose ship sailed before
+     its outbound came aboard had the load written into the ship's store from the berth; `_porter_drop` now sets a
+     load down only where the porter stands, else sends it on to the store as its next task
+     (`porter_carried_back`): I2 30 -> 4. Left: the hoist's cradle loaded straight from `cove:1`'s stock 62-170 m
+     off (no one carries it to the foot), and a store-to-store move of 7 kg over 305 m (`cove:1` to `cove:14`).
+     C11 stacked 23 -> 40 in the same run.
      `--lines=N` prints N example lines a rule. Battered Port's guards keep no tune
      schedule, so three meal hours round the watch were given them (`_sched_act`): C9 10 -> 7, all still guards
      eating once on day 31 with their pantries never empty (no dole, no purchase in the run): a guard's day needs

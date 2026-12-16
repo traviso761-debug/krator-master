@@ -2356,6 +2356,16 @@ func _porter_drop(c: Dictionary) -> void:
 	var inv := get_citizen_inventory(int(c["idx"]))
 	var to: String = str(c.get("job_to", _quay_id))
 	var sh := _ship_by_id(str(c.get("job_ship", "")))
+	# a load is set down only where the porter stands: a ship sailed before its outbound came aboard, or a store that is
+	# not this place, sends the porter on with it to the store (the next task, _porter_job: UNLOAD at job_to). Before,
+	# it was written into a store 160 m off (RECONCILE step 2a)
+	var aboard: bool = to == "ship" and not sh.is_empty() and str(sh["state"]) == "here"
+	if not aboard:
+		var dst0: String = to if places.has(to) and to != "ship" else (str(sh.get("store", _quay_id)) if not sh.is_empty() else _quay_id)
+		if str(c["place"]) != dst0:
+			c["job_to"] = dst0
+			metrics["porter_carried_back"] = int(metrics.get("porter_carried_back", 0)) + 1
+			return
 	for g: String in load:
 		var q: float = float(load[g])
 		inv.call("remove_bulk", item_of(g), q)
