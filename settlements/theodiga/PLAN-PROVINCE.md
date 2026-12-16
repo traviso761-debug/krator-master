@@ -318,6 +318,26 @@ table's `sviridian001`, mount 4 km, drop 7.1 km):
   furniture; the mount cuts the region's ground to the pads;
 - `godot/tests/xa_viridian_estate_test.gd`: 12/12, with negatives.
 
+**P6, part 2 (2026-12-16): the estate's villages and grange.** The owner: the estate and its environs upscaled to about 1,200
+people, at the estate's own site and in its own mount. `settlements/viridian/world/lay_villages.js` lays, on the estate's bake
+in the pin's frame:
+- the valley village (V7, PLAN.md section 11): a `core/hamlet` farming village of 449 on the valley floor south of the hollow
+  (about 520 m under the pin), its road up to the foot of the estate's road;
+- the tea-road village: a hamlet of 280 (its teahouse the caravans' halt) at the foot of the estate's road, its roads to the
+  estate, to the valley village and down to the drawn world's trail (the road to Qiblai);
+- the dry garden's grange (`qb_vt_grange`, 10 brothers) on its pad and terrace on the south-west spur, 2 km out, its path to the
+  estate's road.
+With the estate's 440 that is 1,179. The houses keep the 70/20/10 mix (Theodiga's row: the shared parts moved into
+`settlements/theodiga/world/village_kit.js`; Theodiga's villages rebuild to the same bytes). `godot/tools/viridian_ground.gd
+--features` adds the region's lakes, streams and trails round the pin (`estate-ground-features.json`, `-lakes.bin`): no
+building or road stands in a lake or a stream's bed, nor on ground under a lake's level within 300 m of its water (a small lake
+is drawn as a sheet flooded over every joined hollow under its level: the first shots had the valley village's lanes awash
+between the two upper ponds, at -507 and -510 over a floor at -530, so it moved east onto the dry floor). The mount draws the villages with Theodiga's village drawer (pin frame)
+and the grange with the estate's (placed frame); `--no-viridian-villages` leaves them out. Tests:
+`settlements/viridian/world/test-vt-villages.js` 28/28, `godot/tests/xa_viridian_villages_test.gd` 14/14 (with negatives).
+Open: the valley's rice paddies are not drawn (core/hamlet's fields have no drawer yet, as Theodiga's); the grange stands lower
+than the plan's 700 m, there being no flat ground on the drawn spur at that height.
+
 Not yet: the valley village (V7), the grange and the tea-road village; the terraces are not shaped in Godot, so the tea stands
 on the slope; the tea is a box per hedge with `card.crop.tea` (albedo only), not the clipped-bush set (`foliage.tea.clipped`
 is owed); the green-spoke dress (`sp`) has no pack form.

@@ -455,6 +455,8 @@ the climb may want 20 km a day for the up-leg. That is the sim session's call.
   short road to the estate, 10 km and a day, which takes the estate's grain want down by as much. The Qiblai road keeps the
   rest of the grain, the salt and the tools.
 - The village's pin is requested; its page is V7.
+- **Built in Godot (2026-12-16)**: the valley village (449, the owner upscaling the environs to about 1,200), a tea-road
+  village (280) and the grange, by `world/lay_villages.js` (settlements/theodiga/PLAN-PROVINCE.md, P6 part 2).
 
 ## 12. Steps
 

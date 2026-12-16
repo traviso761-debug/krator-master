@@ -114,6 +114,10 @@ class TownGround:
 		return raw_height_at(x, z)
 
 
+## the bake this drawer stands its lots on (another province's villages name their own: xa_viridian_mount.gd, the estate's)
+var ground_base := GROUND
+
+
 func _init() -> void:
 	data_dir = "res://data/theodiga/"
 	laid_file = "town-laid.json"
@@ -127,8 +131,8 @@ func load_data() -> bool:
 	if not super.load_data():
 		return false
 	var g := TownGround.new()
-	if not g.load_from(GROUND):
-		push_error("xa_theodiga_town: no %s.bin (godot/tools/theodiga_town_ground.gd)" % GROUND)
+	if not g.load_from(ground_base):
+		push_error("xa_theodiga_town: no %s.bin (godot/tools/theodiga_town_ground.gd)" % ground_base)
 		return false
 	if not (laid.get("benches", []) as Array).is_empty() and not g.load_cut(data_dir, laid.get("bench_cut", null)):
 		push_warning("xa_theodiga_town: the benches' cut ground (town-cut.bin, lay_town.js) did not load: the terrace streets follow the slope")

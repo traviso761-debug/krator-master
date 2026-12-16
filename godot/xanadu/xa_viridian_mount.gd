@@ -11,6 +11,12 @@ const XaEstate := preload("res://xanadu/xa_viridian_estate.gd")
 const XsLakeMount := preload("res://xsphere/xs_lake_mount.gd")
 
 const LAID_PATH := "res://data/viridian/estate-laid.json"
+## the estate's villages (settlements/viridian/world/lay_villages.js): the valley village and the tea-road village in the pin's
+## frame, drawn by Theodiga's village drawer on the estate's bake; the dry garden's grange (the estate's own pack) in the placed
+## frame, drawn by the estate's drawer
+const XaTown := preload("res://xanadu/xa_theodiga_town.gd")
+const VILLAGES := "res://data/viridian/villages-laid.json"
+const GRANGE := "res://data/viridian/grange-laid.json"
 const TABLE_ID := "sviridian001"
 const CUT_KEY := "viridian_pads"
 const CUT_NEAR := 16.0     # past a pad's skirt, the cut's weight eases out over one 20 m cell
@@ -21,6 +27,9 @@ var region: RefCounted = null
 var holder: Node3D = null
 var laid: Dictionary = {}
 var xf := Transform3D.IDENTITY
+var xf_pin := Transform3D.IDENTITY   # the pin's frame (the villages'): xf before the placement
+var villages: RefCounted = null
+var grange: RefCounted = null
 var centre := Vector3.ZERO
 var mount_r := 4000.0
 var drop_r := 7111.0
@@ -56,6 +65,7 @@ func setup(p_region: RefCounted, p_holder: Node3D, table: Array) -> bool:
 				sc = Vector2(float(r["sx"]), float(r["sz"]))
 			break
 	xf = Transform3D(Basis(Vector3.UP, float(fr.get("rot_rad", 0.0))), Vector3(sc.x, float(fr["datum_m"]), sc.y))
+	xf_pin = xf
 	# the placement (lay_estate.js PLACE): the estate's core set down off the scarp's face, a centre and a turn in the pin's frame
 	var pl: Dictionary = fr.get("place", {})
 	if not pl.is_empty():
@@ -160,10 +170,20 @@ func _make_cuts() -> void:
 func keep_plants(flora: Object) -> void:
 	if flora == null or laid.is_empty():
 		return
+	_keep_plants_of(flora, laid, xf)
+	# the villages (the pin's frame) and the grange (the placed frame): their lots, greens and ways
+	for pair: Array in [[VILLAGES, xf_pin], [GRANGE, xf]]:
+		if FileAccess.file_exists(pair[0]) and not OS.get_cmdline_user_args().has("--no-viridian-villages"):
+			var D: Variant = JSON.parse_string(FileAccess.get_file_as_string(pair[0]))
+			if D is Dictionary:
+				_keep_plants_of(flora, D as Dictionary, pair[1])
+
+
+func _keep_plants_of(flora: Object, doc: Dictionary, X: Transform3D) -> void:
 	var tb: Dictionary = flora.get("trail_bins")
 	var cell := 4.0
 	var stamp := func(x: float, z: float) -> void:
-		var q := xf * Vector3(x, 0.0, z)
+		var q := X * Vector3(x, 0.0, z)
 		tb[Vector2i(floori(q.x / cell), floori(q.z / cell))] = true
 	var rect := func(x0: float, z0: float, x1: float, z1: float) -> void:
 		var x := x0
@@ -173,7 +193,7 @@ func keep_plants(flora: Object) -> void:
 				stamp.call(x, z)
 				z += 2.0
 			x += 2.0
-	for L_v: Variant in (laid.get("lots", []) as Array):
+	for L_v: Variant in (doc.get("lots", []) as Array):
 		var L: Dictionary = L_v
 		var ry := float(L.get("ry", 0.0))
 		var w := float(L.get("w", 8.0)) + 4.0
@@ -186,17 +206,31 @@ func keep_plants(flora: Object) -> void:
 				v += 2.0
 			u += 2.0
 	# the tea's rows: each hedge's cell, so the wild plants stay out of the gardens
-	for row_v: Variant in (laid.get("hedges", []) as Array):
+	for row_v: Variant in (doc.get("hedges", []) as Array):
 		for h_v: Variant in (row_v as Array):
 			var hq: Array = h_v
 			stamp.call(float(hq[0]), float(hq[1]))
-	for p_v: Variant in (laid.get("pads", []) as Array):
+	for p_v: Variant in (doc.get("pads", []) as Array):
 		var p: Dictionary = p_v
 		rect.call(float(p["x0"]), float(p["z0"]), float(p["x1"]), float(p["z1"]))
-	for b_v: Variant in (laid.get("paved", []) as Array):
+	for b_v: Variant in (doc.get("paved", []) as Array):
 		var b: Array = b_v
 		rect.call(float(b[0]), float(b[1]), float(b[2]), float(b[3]))
-	for w_v: Variant in (laid.get("ways", []) as Array):
+	# a village's green (lay_villages.js `villages[].green`: centre, w, d, ry)
+	for v_v: Variant in (doc.get("villages", []) as Array):
+		var gr: Variant = (v_v as Dictionary).get("green", null)
+		if not (gr is Dictionary):
+			continue
+		var G: Dictionary = gr
+		var gry := float(G.get("ry", 0.0))
+		var gu := -float(G["w"]) * 0.5
+		while gu <= float(G["w"]) * 0.5 + 0.01:
+			var gv := -float(G["d"]) * 0.5
+			while gv <= float(G["d"]) * 0.5 + 0.01:
+				stamp.call(float(G["x"]) + gu * cos(gry) + gv * sin(gry), float(G["z"]) - gu * sin(gry) + gv * cos(gry))
+				gv += 2.0
+			gu += 2.0
+	for w_v: Variant in (doc.get("ways", []) as Array):
 		var wd: Dictionary = w_v
 		var half := float(wd.get("w", 4.0)) * 0.5 + 1.2
 		var pts: Array = wd["pts"]
@@ -238,6 +272,8 @@ func update(cam_global: Vector3) -> void:
 		node.queue_free()
 		node = null
 		town = null
+		villages = null
+		grange = null
 		stats["dropped"] += 1
 
 
@@ -263,6 +299,31 @@ func _build(J: Dictionary) -> void:
 		return
 	T.build(J["node"])
 	J["town"] = T
+	# --no-viridian-villages: the estate alone
+	if OS.get_cmdline_user_args().has("--no-viridian-villages"):
+		return
+	if FileAccess.file_exists(GRANGE):
+		var Gr := XaEstate.new()
+		Gr.laid_file = GRANGE.get_file()
+		if Gr.load_data():
+			var gn := Node3D.new()
+			gn.name = "ViridianGrange"
+			(J["node"] as Node3D).add_child(gn)
+			Gr.build(gn)
+			J["grange"] = Gr
+	if FileAccess.file_exists(VILLAGES):
+		var Vt := XaTown.new()
+		Vt.data_dir = "res://data/viridian/"
+		Vt.laid_file = VILLAGES.get_file()
+		Vt.ground_base = "res://data/viridian/estate-ground"
+		if Vt.load_data():
+			var vn := Node3D.new()
+			vn.name = "ViridianVillages"
+			# in the pin's frame: under the estate's node, the placement undone
+			vn.transform = xf.affine_inverse() * xf_pin
+			(J["node"] as Node3D).add_child(vn)
+			Vt.build(vn)
+			J["villages"] = Vt
 
 
 func _finish() -> void:
@@ -279,4 +340,10 @@ func _finish() -> void:
 	stats["mounted"] += 1
 	stats["build_ms"] = Time.get_ticks_msec() - int(_job["t0"])
 	stats["estate"] = (town.get("stats") as Dictionary).duplicate()
+	villages = _job.get("villages", null)
+	grange = _job.get("grange", null)
+	if villages != null:
+		stats["villages"] = (villages.get("stats") as Dictionary).duplicate()
+	if grange != null:
+		stats["grange"] = (grange.get("stats") as Dictionary).duplicate()
 	_job = {}

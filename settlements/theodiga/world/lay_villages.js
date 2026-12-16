@@ -13,17 +13,10 @@
    Writes godot/data/theodiga/villages-laid.json, the town drawer's lot and way format (xa_theodiga_town.gd merges it).
      node settlements/theodiga/world/lay_villages.js */
 'use strict';
-const fs = require('fs'), path = require('path'), vm = require('vm');
+const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..', '..');
-const load = f => vm.runInThisContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), {filename: f});
-global.window = global;
-load('core/rand/08-core-rand.js');
-load('core/space/20-core-space.js');
-load('core/city/33-city-strategies.js');
-/* the kits' modular records (the slope forms the dock village's wall houses take, as lay_town.js loads them) */
-['core/modhouse/10-core-modhouse.js', 'kits/xanadu/extra/88s-xs-mod-record.js', 'kits/xanadu/extra/88p-xa-mod-record.js', 'kits/xanadu/extra/88ob-xat-record.js',
- 'kits/qiblai/src/89q6a-qb-mod-record.js'].forEach(load);
-fs.readdirSync(path.join(ROOT, 'core', 'hamlet')).filter(f => /^\d\d-hamlet-.*\.js$/.test(f)).sort().forEach(f => load('core/hamlet/' + f));
+const VK = require('./village_kit.js');
+VK.load(ROOT);
 
 const DATA = path.join(ROOT, 'godot', 'data', 'theodiga');
 const LAKE = 190.9;           /* Lake Theodiga: THEO_LEVEL -530 over the foot -720.9 (xa_region_ground.gd) */
@@ -34,12 +27,7 @@ const WORLD = 4021;
    the province's at 8 m (x -3000..3000, z -5000..1000) with its lakes (a grid of lake ids and levels), rivers and trails (the
    drawn world's roads). A point inside the town's bake reads it; outside, the province's (xa_theodiga_town.gd TownGround reads
    them the same way) */
-const bake = base => { const M = JSON.parse(fs.readFileSync(path.join(DATA, base + '.json'), 'utf8')), B = fs.readFileSync(path.join(DATA, base + '.bin'));
-  const at = (ix, iz) => { ix = Math.max(0, Math.min(M.nx - 1, ix)); iz = Math.max(0, Math.min(M.nz - 1, iz)); return B.readInt16LE((iz * M.nx + ix) * 2) / 10; };
-  M.inside = (x, z) => x >= M.x0 && z >= M.z0 && x <= M.x0 + (M.nx - 2) * M.step && z <= M.z0 + (M.nz - 2) * M.step;
-  M.h = (x, z) => { const fx = (x - M.x0) / M.step, fz = (z - M.z0) / M.step, ix = Math.floor(fx), iz = Math.floor(fz), tx = fx - ix, tz = fz - iz;
-    return (at(ix, iz) * (1 - tx) + at(ix + 1, iz) * tx) * (1 - tz) + (at(ix, iz + 1) * (1 - tx) + at(ix + 1, iz + 1) * tx) * tz; };
-  return M; };
+const bake = base => VK.bake(DATA, base);
 const G = bake('town-ground'), PG = bake('province-ground');
 const PL = fs.readFileSync(path.join(DATA, 'province-ground-lakes.bin')), PLV = PG.lakes.map(k => +k.split('@')[1]);
 const inBake = (x, z) => G.inside(x, z) || PG.inside(x, z);
@@ -68,35 +56,9 @@ const clear = (x, z) => !busy.some(x, z, 80, it => Math.hypot(x - it.x, z - it.z
 const clearWild = (x, z) => !wild.some(x, z, 40, it => Math.hypot(x - it.x, z - it.z) < it.r);
 
 /* ---------------------------------------------------------------- the packs' boxes, and the Theodiga row */
-const KITS = ['xanadu-scrap', 'qiblai', 'xanadu-atitlan', 'xanadu'];
-const BOX = {};
-for (const k of KITS) {
-  const P = JSON.parse(fs.readFileSync(path.join(ROOT, 'godot', 'data', 'xanadu-lake', 'kits', k + '.glb.json'), 'utf8')).prototypes;
-  for (const p of Object.values(P)) if (!BOX[p.key]) BOX[p.key] = {kit: k, w: p.w, d: p.d, h: p.h};
-}
-const dims = key => BOX[key] ? {w: BOX[key].w, d: BOX[key].d, h: BOX[key].h} : null;
-/* the owner's mix by weight (9a): Scrap Xanadu's modular houses 7, Qiblai's 2, the Atitlan stone houses 1 */
-const mix = (w, hh) => [['xa_scrap_mod_' + w, hh, 7], ['qb_mod_' + w, hh, 2], ['xa_atl_' + w + '~free', hh, 1]];
-const ROW = (() => {
-  const r = JSON.parse(JSON.stringify(KHAMLET.xanaduRow()));
-  r.houses = {poor: mix('poor', 1), middling: mix('middle', 2), head: [['xa_scrap_mod_rich', 1, 1]], middlingShare: r.houses.middlingShare};
-  /* the farmhouse the row names is not in the packs: Scrap Xanadu's farm stands for it */
-  for (const f of Object.keys(r.works)) for (const w of r.works[f]) if (w.key === 'xa_farmhouse') w.key = 'xa_scrap_farm';
-  return r;
-})();
-
-/* the dock village's own row: a fishing village of some 140 keeps a wayside shrine for its temple and the harbour's quay hall
-   for its civic house (the row's temple and farm guild hall, 34 m across, are a large village's) */
-const DOCK_ROW = Object.assign(JSON.parse(JSON.stringify(ROW)), {religious: 'xa_wayside_shrine', civic: 'xa_harbour_quay'});
-/* a hamlet of about 100 (B1, B2) keeps a wayside shrine and a teahouse for its temple and its hall */
-const HAMLET_ROW = Object.assign(JSON.parse(JSON.stringify(ROW)), {religious: 'xa_wayside_shrine', civic: 'xa_teahouse'});
-/* B2's shallows: the mat shed and its reed racks beside the boat sheds (the row's fishponds have no pack piece: left out) */
-const REED_ROW = (() => { const r = JSON.parse(JSON.stringify(HAMLET_ROW)), sh = KHAMLET.xanaduRow({shallows: true}).works.fishing.filter(w => BOX[w.key]);
-  const t = sh.reduce((a, w) => a + w.share, 0); r.works.fishing = sh.map(w => Object.assign({}, w, {share: w.share / t})); return r; })();
-/* D's mills on the Alph's fall: the farming works' windmill a watermill */
-const MILL_ROW = (() => { const r = JSON.parse(JSON.stringify(ROW)); for (const w of r.works.farming) if (w.key === 'xa_windmill') { w.key = 'xa_watermill'; w.share = 0.15; }
-  return r; })();
-const ROWS = {dock: DOCK_ROW, hamlet: HAMLET_ROW, reed: REED_ROW, mill: MILL_ROW};
+const {BOX, dims} = VK.packs(ROOT, ['xanadu-scrap', 'qiblai', 'xanadu-atitlan', 'xanadu']);
+/* the Xanadu row at the owner's mix (9a), and its dock, hamlet (B1, B2), reed (B2's shallows) and mill (D's fall) variants */
+const R = VK.rows(BOX), ROW = R.ROW, ROWS = {dock: R.dock, hamlet: R.hamlet, reed: R.reed, mill: R.mill};
 
 /* ---------------------------------------------------------------- the wall quarter: houses up a slope on contour lanes */
 /* What a village's flat ground cannot hold (the dock village's quay bench is 90 m across under the shore wall) steps up the
@@ -216,92 +178,27 @@ const ENDS = {};
 const out = {format: 'krator-theodiga-villages', version: 1, from: 'settlements/theodiga/world/lay_villages.js',
   frame: TOWN.frame, lake: LAKE, ground_outer: 'province-ground', villages: [], lots: [], ways: [], counts: {}};
 for (const V of VILLAGES) {
-  /* the quay bench is 90 m across: the dock village takes a smaller site, green and lanes (KHAMLET.TUNE, restored after) */
-  const T0 = Object.assign({}, KHAMLET.TUNE); Object.assign(KHAMLET.TUNE, V.tune || {});
   const ok = (x, z) => inBake(x, z) && H(x, z) > Math.max(LAKE, lakeNear(x, z)) + 1.2 && slope(x, z) <= V.slopeMax && clear(x, z) && (V.tame || clearWild(x, z));
-  const v = KHAMLET.village({id: V.id, world: WORLD, culture: ROWS[V.row] || ROW, focus: V.focus, popMax: V.popMax, site: V.site, link: V.link,
-    siteReach: V.siteReach, resource: V.resource, landing: V.landing, dims, ground: {ok}});
-  Object.assign(KHAMLET.TUNE, T0);
   /* what the flat ground could not hold: the houses go up the wall (V.wall); anything else is an error */
-  let wall = null;
-  if (v.error && V.wall && /^could not place: /.test(v.error)) {
+  const extra = v => {
+    if (!(v.error && V.wall && /^could not place: /.test(v.error))) return null;
     const miss = v.error.replace(/^could not place: /, '').split(', ').filter(x => !/^\d+ houses$/.test(x));
     if (miss.length) { console.error(V.id + ': could not place ' + miss.join(', ')); process.exit(1); }
     const roofed = v.records.filter(r => r && r.role === 'house').reduce((a, r) => a + (r.households || 1), 0);
     let left = v.census.households - roofed; const need = [], st = KRAND.stream(KRAND.hash(WORLD, KHAMLET.idHash(V.id), 77));
     while (left > 0) { const mid = st.next() < ROW.houses.middlingShare; need.push({wealth: mid ? 'middle' : 'poor', households: mid ? 2 : 1}); left -= mid ? 2 : 1; }
     const taken = v.records.filter(Boolean).map(r => { const b = BOX[r.key]; return KHAMLET.rect(r.x, r.z, Math.cos(r.ry || 0), -Math.sin(r.ry || 0), b.w, b.d); });
-    wall = wallQuarter(V, need, taken);
+    const wall = wallQuarter(V, need, taken);
     if (wall.left) { console.error(V.id + ': ' + wall.left + ' houses found no place on the wall (' + wall.lanes + ' lanes)'); process.exit(1); }
     v.error = null;
-  }
-  if (v.error) { console.error(V.id + ': ' + v.error); process.exit(1); }
-  let n = 0;
-  for (const r of v.records) {
-    const b = BOX[r.key];
-    if (!b) { console.error(V.id + ': no pack holds ' + r.key); process.exit(1); }
-    /* the footprint's corners: the lot stands on its lowest (es_town seats it there and draws the plinth up to it) */
-    const c = Math.cos(r.ry || 0), s = Math.sin(r.ry || 0), hs = [];
-    for (const [u, w] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]]) { const x = r.x + u * b.w / 2 * c + w * b.d / 2 * s, z = r.z - u * b.w / 2 * s + w * b.d / 2 * c; hs.push(H(x, z)); }
-    const lo = Math.min(...hs), hi = Math.max(...hs);
-    const wealth = /_rich/.test(r.key) ? 'rich' : /_middle/.test(r.key) ? 'middle' : 'poor';
-    out.lots.push({id: V.id + '.' + (n++), village: V.id, key: r.key, kit: b.kit, v: KRAND.hash(WORLD, KHAMLET.idHash(V.id), n) % 4,
-      cls: r.role === 'house' ? wealth : 'civic', civic: r.role !== 'house', kind: r.role === 'house' ? 'house' : 'civic', role: r.role,
-      x: +r.x.toFixed(3), z: +r.z.toFixed(3), y: +lo.toFixed(3), ry: +(r.ry || 0).toFixed(4), w: b.w, d: b.d, h: b.h,
-      people: r.role === 'house' ? Math.round((r.households || 1) * ROW.household) : 0, ground: {lo: +lo.toFixed(2), hi: +hi.toFixed(2)},
-      box: {x: +r.x.toFixed(3), z: +r.z.toFixed(3), w: b.w, d: b.d, ry: +(r.ry || 0).toFixed(4)}});
-    /* the landing stands out over the water: its deck at the lake's level, not on the lake bed (the drawer keeps fixed_y) */
-    if (r.role === 'landing') { const L = out.lots[out.lots.length - 1]; L.y = +(LAKE + 0.3).toFixed(3); L.fixed_y = true;
-      /* its inner edge against the shore wall: walked landward from its centre to the waterline, then back out by its half
-         depth less a metre (core/hamlet sets it by the landing point, 17 m off the steep wall here) */
-      /* slid along the shore (its tangent) to the nearest stretch where it clears the village's other buildings */
-      const sw = v.landing && v.landing.seaward || [-1, 0], tg = [-sw[1], sw[0]];
-      const others = v.records.filter(o => o && o !== r).map(o => { const ob = BOX[o.key]; return KHAMLET.rect(o.x, o.z, Math.cos(o.ry || 0), -Math.sin(o.ry || 0), ob.w, ob.d); });
-      let best = null;
-      for (let k = 0; k <= 30 && !best; k++) for (const sg of k ? [1, -1] : [1]) {
-        const x0 = r.x + tg[0] * sg * k * 3, z0 = r.z + tg[1] * sg * k * 3; let t = 0;
-        while (t < 80 && H(x0 - sw[0] * t, z0 - sw[1] * t) < LAKE) t += 0.5;
-        const back = Math.max(0, t - (b.d / 2 - 1)), x = x0 - sw[0] * back, z = z0 - sw[1] * back;
-        const R = KHAMLET.rect(x, z, Math.cos(L.ry), -Math.sin(L.ry), b.w, b.d);
-        if (!others.some(o => KHAMLET.overlap(R, o, 0.3))) { best = [x, z]; break; } }
-      if (!best) { console.error(V.id + ': the landing found no clear stretch of shore'); process.exit(1); }
-      L.x = +best[0].toFixed(3); L.z = +best[1].toFixed(3);
-      L.box.x = L.x; L.box.z = L.z;
-      const g2 = under(L.x, L.z, b.w, b.d, L.ry); L.ground = {lo: +g2.lo.toFixed(2), hi: +g2.hi.toFixed(2)}; }
-  }
-  for (const r of (wall ? wall.recs : [])) {
-    const b = BOX[r.key]; if (!b) { console.error(V.id + ': no pack holds ' + r.key); process.exit(1); }
-    const g = under(r.box.x, r.box.z, r.box.w, r.box.d, r.box.ry);
-    out.lots.push({id: V.id + '.' + (n++), village: V.id, key: r.key, kit: r.kit, v: r.form === 'flat' ? 0 : KRAND.hash(WORLD, KHAMLET.idHash(V.id), n) % 4,
-      cls: r.wealth, civic: false, kind: 'house', role: 'house', x: +r.x.toFixed(3), z: +r.z.toFixed(3), y: +r.y.toFixed(3), ry: +r.ry.toFixed(4),
-      w: +r.w.toFixed(3), d: +r.d.toFixed(3), h: 12, form: r.form, base: +r.base.toFixed(3), terrace: r.lane, people: Math.round(r.households * ROW.household),
-      ground: {lo: +g.lo.toFixed(2), hi: +g.hi.toFixed(2)}, box: {x: +r.box.x.toFixed(3), z: +r.box.z.toFixed(3), w: +r.box.w.toFixed(3), d: +r.box.d.toFixed(3), ry: +r.box.ry.toFixed(4)}});
-  }
-  if (wall) out.ways.push(...wall.ways);
-  for (const ln of v.lanes || []) {
-    const pts = (ln.pts || [[ln.x0, ln.z0], [ln.x1, ln.z1]]).map(p => Array.isArray(p) ? p : [p.x, p.z]);
-    /* core/hamlet starts each lane at the green's edge and leaves the green open: run every lane that leaves the green on to its
-       centre, so the lanes meet in the village's crossroads (the owner, 2026-12-15: "bench village is missing its crossroads") */
-    const gr = v.green;
-    if (gr && Math.hypot(pts[0][0] - gr.x, pts[0][1] - gr.z) < Math.hypot(gr.w, gr.d) / 2 + 2) pts.unshift([gr.x, gr.z]);
-    const dense = [];
-    for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b2 = pts[i], m = Math.max(1, Math.ceil(Math.hypot(b2[0] - a[0], b2[1] - a[1]) / 8));
-      for (let k = i === 1 ? 0 : 1; k <= m; k++) { const x = a[0] + (b2[0] - a[0]) * k / m, z = a[1] + (b2[1] - a[1]) * k / m; dense.push([+x.toFixed(2), +H(x, z).toFixed(3), +z.toFixed(2)]); } }
-    if (dense.length > 1) out.ways.push({cls: 'side', w: ln.w || KHAMLET.TUNE.laneW, name: V.name + ' lane', village: V.id, pts: dense});
-  }
-  /* this village's buildings kept clear by the next villages; its green and its main lane's far end for its roads */
+    return wall;
+  };
+  let laid;
+  try { laid = VK.layVillage({V, world: WORLD, row: ROWS[V.row] || ROW, ROW, BOX, dims, H, ok, out, lake: LAKE, under, extra}); }
+  catch (e) { console.error(e.message); process.exit(1); }
+  /* this village's buildings kept clear by the next villages; its green and its lanes' far ends for its roads */
   for (const L of out.lots.filter(l => l.village === V.id)) { const B = L.box, r = Math.hypot(B.w, B.d) / 2 + 6; busy.insert({x: B.x, z: B.z, r}, B.x, B.z, r); }
-  const main = out.ways.filter(w => w.village === V.id && / lane$/.test(w.name))[0];
-  ENDS[V.id] = {green: v.green, end: main ? main.pts[main.pts.length - 1] : null,
-    ends: [[v.green.x, v.green.z]].concat(out.ways.filter(w => w.village === V.id && / lane$/.test(w.name)).map(w => [w.pts[w.pts.length - 1][0], w.pts[w.pts.length - 1][2]]))};
-  const C = v.census, houses = out.lots.filter(l => l.village === V.id && l.role === 'house');
-  const by = k => houses.filter(l => l.kit === k).length;
-  out.villages.push({id: V.id, name: V.name, focus: V.focus, site: v.site, pop: C.pop, households: C.households, workers: C.workers,
-    green: v.green ? {x: +v.green.x.toFixed(2), z: +v.green.z.toFixed(2), w: v.green.w, d: v.green.d, ry: +v.green.ry.toFixed(4)} : null,
-    buildings: v.records.length, houses: houses.length, mix: {scrap: by('xanadu-scrap'), qiblai: by('qiblai'), atitlan: by('xanadu-atitlan')},
-    landing: v.landing || null, vacant: v.vacant || 0});
-  console.log(V.id + ': ' + C.pop + ' people, ' + v.records.length + ' buildings (' + houses.length + ' houses: scrap ' + by('xanadu-scrap') +
-    ', qiblai ' + by('qiblai') + ', atitlan ' + by('xanadu-atitlan') + '), ' + (v.lanes || []).length + ' lanes' + (v.landing ? ', landing ' + JSON.stringify(v.landing).slice(0, 80) : ''));
+  ENDS[V.id] = {green: laid.v.green, ends: laid.ends};
 }
 
 /* ---------------------------------------------------------------- the roads */
@@ -312,73 +209,29 @@ for (const V of VILLAGES) {
    16 directions: its cost the length times (1 + 30 s^2) on the step's slope s, never a step over MAX_S, never through a lake's
    water or a building (the town's lots, every village's, 3 m round); a river is forded. Then thinned (3 m) and laid every 8 m */
 const ROAD = {W: 3.6, MAX_S: 0.45, K: 30, CLEAR: 3, BRIM: 0.8};
-const RS = PG.step, RNX = PG.nx, RNZ = PG.nz;
-const blocked = new Uint8Array(RNX * RNZ);
 /* a lake's water and its brim (ROAD.BRIM over the level: a road on the waterline would be drawn awash) */
-for (let j = 0; j < RNZ; j++) for (let i = 0; i < RNX; i++) { const x = PG.x0 + i * RS, z = PG.z0 + j * RS, lv = lakeNear(x, z);
-  if (lv && H(x, z) < lv + ROAD.BRIM) blocked[j * RNX + i] = 1; }
-const stampBox = B => { const c = Math.cos(B.ry || 0), s = Math.sin(B.ry || 0), hw = B.w / 2 + ROAD.CLEAR, hd = B.d / 2 + ROAD.CLEAR, R = Math.hypot(hw, hd);
-  for (let j = Math.floor((B.z - R - PG.z0) / RS); j <= Math.ceil((B.z + R - PG.z0) / RS); j++) for (let i = Math.floor((B.x - R - PG.x0) / RS); i <= Math.ceil((B.x + R - PG.x0) / RS); i++) {
-    if (i < 0 || j < 0 || i >= RNX || j >= RNZ) continue; const dx = PG.x0 + i * RS - B.x, dz = PG.z0 + j * RS - B.z, u = dx * c - dz * s, w = dx * s + dz * c;
-    if (Math.abs(u) <= hw && Math.abs(w) <= hd) blocked[j * RNX + i] = 1; } };
-for (const L of TOWN.lots) stampBox(L.box || L);
-for (const L of out.lots) if (L.role !== 'landing') stampBox(L.box);
-const MOVES = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1], [2, 1], [1, 2], [-1, 2], [-2, 1], [-2, -1], [-1, -2], [1, -2], [2, -1]];
-const cellOf = (x, z) => [Math.round((x - PG.x0) / RS), Math.round((z - PG.z0) / RS)];
-function route(a, b, maxS) {
-  /* A*: a and b [x, z]; the cells round each end opened (an end may stand on a lane by a building) */
-  const [ai, aj] = cellOf(a[0], a[1]), [bi, bj] = cellOf(b[0], b[1]), N = RNX * RNZ;
-  const g = new Float64Array(N).fill(Infinity), from = new Int32Array(N).fill(-1), shut = new Uint8Array(N);
-  const open = (i, j) => Math.hypot(i - ai, j - aj) <= 2 || Math.hypot(i - bi, j - bj) <= 2;
-  const hc = (i, j) => Math.hypot(i - bi, j - bj) * RS;
-  const heap = []; const push = (k, f) => { heap.push([f, k]); let c = heap.length - 1; while (c > 0) { const p = (c - 1) >> 1; if (heap[p][0] <= heap[c][0]) break; [heap[p], heap[c]] = [heap[c], heap[p]]; c = p; } };
-  const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let c = 0; for (;;) { const l = 2 * c + 1, r = l + 1; let m = c;
-    if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === c) break; [heap[m], heap[c]] = [heap[c], heap[m]]; c = m; } } return top; };
-  const s0 = aj * RNX + ai, t = bj * RNX + bi; g[s0] = 0; push(s0, hc(ai, aj));
-  while (heap.length) { const [, k] = pop(); if (shut[k]) continue; shut[k] = 1; if (k === t) break;
-    const i = k % RNX, j = (k - i) / RNX, h0 = PG.h(PG.x0 + i * RS, PG.z0 + j * RS);
-    for (const [di, dj] of MOVES) { const ni = i + di, nj = j + dj; if (ni < 0 || nj < 0 || ni >= RNX || nj >= RNZ) continue; const nk = nj * RNX + ni;
-      if (shut[nk] || (blocked[nk] && !open(ni, nj))) continue;
-      const L = Math.hypot(di, dj) * RS, sl = Math.abs(PG.h(PG.x0 + ni * RS, PG.z0 + nj * RS) - h0) / L; if (sl > maxS) continue;
-      const c = g[k] + L * (1 + ROAD.K * sl * sl); if (c < g[nk]) { g[nk] = c; from[nk] = k; push(nk, c + hc(ni, nj)); } } }
-  if (from[t] < 0) return null;
-  const pts = []; for (let k = t; k >= 0; k = from[k]) { const i = k % RNX, j = (k - i) / RNX; pts.push([PG.x0 + i * RS, PG.z0 + j * RS]); if (k === s0) break; }
-  pts.reverse(); pts[0] = [a[0], a[1]]; pts[pts.length - 1] = [b[0], b[1]];
-  /* thinned (Douglas-Peucker, 3 m), then laid every 8 m on the ground */
-  const dp = (P, e) => { if (P.length < 3) return P; let m = 0, im = 0; const [x0, z0] = P[0], [x1, z1] = P[P.length - 1], l = Math.hypot(x1 - x0, z1 - z0) || 1;
-    for (let q = 1; q < P.length - 1; q++) { const d = Math.abs((P[q][0] - x0) * (z1 - z0) - (P[q][1] - z0) * (x1 - x0)) / l; if (d > m) { m = d; im = q; } }
-    return m > e ? dp(P.slice(0, im + 1), e).slice(0, -1).concat(dp(P.slice(im), e)) : [P[0], P[P.length - 1]]; };
-  const T = dp(pts, 3), dense = [];
-  for (let q = 1; q < T.length; q++) { const p0 = T[q - 1], p1 = T[q], m = Math.max(1, Math.ceil(Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) / 8));
-    for (let k = q === 1 ? 0 : 1; k <= m; k++) { const x = p0[0] + (p1[0] - p0[0]) * k / m, z = p0[1] + (p1[1] - p0[1]) * k / m; dense.push([+x.toFixed(2), +H(x, z).toFixed(3), +z.toFixed(2)]); } }
-  return {pts: dense, cost: g[t]};
-}
-const nearestOf = (p, list) => { let best = null, bd = Infinity; for (const q of list) { const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < bd) { bd = d; best = q; } } return best; };
+const RT = VK.Router({grid: PG, H, K: ROAD.K, clear: ROAD.CLEAR, W: ROAD.W, blocked: (x, z) => { const lv = lakeNear(x, z); return lv && H(x, z) < lv + ROAD.BRIM; }});
+for (const L of TOWN.lots) RT.stampBox(L.box || L);
+for (const L of out.lots) if (L.role !== 'landing') RT.stampBox(L.box);
 /* the trails' points on dry, unbuilt ground (a trail crosses a channel on a deck: its points there stand over water) */
-const dryCell = (x, z) => { const [i, j] = cellOf(x, z); return !blocked[j * RNX + i]; };
-const trailPts = (PG.idx_trails || []).flatMap(t => t.pts.filter(q => PG.inside(q[0], q[1]) && dryCell(q[0], q[1])).map(q => [q[0], q[1]]));
+const trailPts = (PG.idx_trails || []).flatMap(t => t.pts.filter(q => PG.inside(q[0], q[1]) && RT.dryCell(q[0], q[1])).map(q => [q[0], q[1]]));
 const townPts = TOWN.ways.flatMap(w => w.pts.map(q => [q[0], q[2]]));
 out.roads = [];
 for (const V of VILLAGES) {
   const E = ENDS[V.id]; if (!E) continue;
-  for (const R of V.roads || []) {
+  for (const Rd of V.roads || []) {
     /* the target, then the village's end nearest it (its green or a lane's far end) */
     const c0 = [E.green.x, E.green.z];
     let to = null, what = '';
-    if (R.to === 'trail') { to = nearestOf(c0, trailPts); what = 'the province\'s road'; }
-    else if (R.to === 'town') { to = nearestOf(c0, townPts); what = 'the town'; }
-    else if (R.to === 'village') { const O = ENDS[R.id]; to = nearestOf(c0, O.ends); what = R.id; }
-    else { to = [R.x, R.z]; what = R.name; }
-    const from = nearestOf(to, E.ends);
-    /* a road at most MAX_S; where the ground allows none (the quay bench under its shore wall), a stepped path up to 0.8 */
-    let r = route(from, to, ROAD.MAX_S), stair = false;
-    if (!r) { r = route(from, to, 0.8); stair = !!r; }
+    if (Rd.to === 'trail') { to = RT.nearestOf(c0, trailPts); what = 'the province\'s road'; }
+    else if (Rd.to === 'town') { to = RT.nearestOf(c0, townPts); what = 'the town'; }
+    else if (Rd.to === 'village') { to = RT.nearestOf(c0, ENDS[Rd.id].ends); what = Rd.id; }
+    else { to = [Rd.x, Rd.z]; what = Rd.name; }
+    const from = RT.nearestOf(to, E.ends);
+    const r = RT.lay(V.id, Rd.name || V.name + ' road to ' + what.replace(/^th\.village\./, 'the '), from, to, ROAD.MAX_S, {to: Rd.to, what});
     if (!r) { console.error(V.id + ': no road to ' + what); process.exit(1); }
-    const name = R.name || V.name + ' road to ' + what.replace(/^th\.village\./, 'the ') ;
-    out.ways.push({cls: stair ? 'stair' : 'road', w: stair ? 2.6 : ROAD.W, name, village: V.id, road: true, pts: r.pts});
-    let L = 0; for (let q = 1; q < r.pts.length; q++) L += Math.hypot(r.pts[q][0] - r.pts[q - 1][0], r.pts[q][2] - r.pts[q - 1][2]);
-    out.roads.push({village: V.id, to: R.to, what, stair, len: Math.round(L), from: from.map(v => +v.toFixed(1)), at: to.map(v => +v.toFixed(1))});
-    console.log('  road ' + V.id + ' -> ' + what + ': ' + Math.round(L) + ' m' + (stair ? ' (stepped)' : ''));
+    out.ways.push(r.way); out.roads.push(r.rec);
+    console.log('  road ' + V.id + ' -> ' + what + ': ' + r.rec.len + ' m' + (r.rec.stair ? ' (stepped)' : ''));
   }
 }
 out.counts = {villages: out.villages.length, lots: out.lots.length, ways: out.ways.length, people: out.villages.reduce((a, v) => a + v.pop, 0)};
