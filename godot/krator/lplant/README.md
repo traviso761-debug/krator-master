@@ -116,10 +116,24 @@ the shots begin did not draw in the open world (a plain box did; not chased furt
 
 What the lineup showed (2026-12-15): the method wins on form for the broadleaves (agate tree, ginkgo, chestnut-leaved
 and veil oaks, wingnut, ring beech, lantern tree, ironwood, cushion tree: real forks and taper where the kit has a
-stick and blobs). The kit keeps the species' signatures the grammars do not draw yet: the cloud pine's pads, the frost
+stick and blobs). In that first pass the kit kept the species' signatures the grammars did not draw (the second pass,
+below, adds them): the cloud pine's pads, the frost
 willow's hanging curtains, wisteria's racemes, the beard tree's beards, the whorl olive's bottle bole, the braided
 cloud tree's cloud. Sparse cards (`card.orchard.small`, `card.blossom`) leave the whorl olive, haze blossom and braided
 cloud tree thin at distance. Nothing is placed in the biome.
+
+### The signatures (2026-12-15, second pass)
+
+The species the kit drew better got their signature from a few turtle words and a card mode, not a new grower:
+`!(k)` widens a branch from that point on (the whorl olive's bottle bole, the beard tree's squat one), `~(a)` turns
+the turtle round the world's up (the braided cloud tree's three stems on a helix: tilt t and turn 2t put each on a
+circle of r0 = d sin t / 2 sin t), `$(1)` levels the heading, and `L(s, m)` gives a card's mode (1 hangs, 2 lies flat,
+3 points any way out of a puff). In the grammar (`lplant_xanadu.gd`, `_spread`): strands of hanging cards that bend
+down a segment at a time under a negative `Q` (`strands` from the twig tips: the frost willow's curtains, wisteria's
+racemes on its raceme cells; `beards` from the boughs: the beard tree), pads of flat cards in two rings and a crown at
+each bough's end (`pads`: the cloud pine), extra cards at a tip (`puff`). The lineup (`--only=<keys>` shoots a few)
+shows each reading as its kind; the willow's curtains are a mass, not the kit's separate ribbons. The frost willow is
+the dearest tree (72k triangles at LOD0, 6,600 cards), still under the budget.
 
 ## Grafting onto the current trees
 

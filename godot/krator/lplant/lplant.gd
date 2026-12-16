@@ -10,7 +10,9 @@ extends RefCounted
 ##
 ## THE TURTLE: F(l) draws a branch segment of l metres, f(l) moves without drawing, + - yaw, & ^ pitch, / \ roll
 ## (degrees, default the preset's angle), [ ] push and pop (a child branch), L(s) a leaf card of s metres, $ rolls the
-## turtle so its left axis is level. Other letters are apices: they draw nothing (the preset's `end` rules map them to
+## turtle so its left axis is level ($(1) also levels its heading), ~(a) turns it a degrees round the world's up (a helix:
+## a braid), !(k) widens the branch k times from here on (a bottle bole; a child branch starts at 1), L(s, m) a card of
+## mode m (0 out of the crown, 1 hanging, 2 lying flat, 3 any way out of a puff). Other letters are apices: they draw nothing (the preset's `end` rules map them to
 ## leaves once growth stops). Tropism bends each F toward the preset's `tropism` vector; Q(e) sets its strength for the rest of the branch.
 ##
 ## THE MESH: every branch is one swept tube (rings on parallel-transported frames, shared between segments, so a bough
@@ -26,7 +28,7 @@ extends RefCounted
 
 const KRand := preload("res://tests/rand/krand.gd")
 
-const TURTLE := "Ff+-&^/\\[]L$!Q"
+const TURTLE := "Ff+-&^/\\[]L$!Q~"
 
 
 ## the hashed draws an expression may call (Expression's base instance)
@@ -254,7 +256,9 @@ func interpret(str_: Array) -> Dictionary:
 	var L := Vector3.LEFT
 	var U := Vector3.BACK
 	var order := 0
-	var branches: Array = [{"pts": PackedVector3Array([Vector3.ZERO]), "up0": U, "parent": -1, "at": 0, "o": 0}]
+	# !(k): the radius factor of the points drawn from here (1 again in every child branch)
+	var rk := 1.0
+	var branches: Array = [{"pts": PackedVector3Array([Vector3.ZERO]), "rk": PackedFloat32Array([1.0]), "up0": U, "parent": -1, "at": 0, "o": 0}]
 	var cur := 0
 	var stack: Array = []
 	var leaves: Array = []
@@ -282,9 +286,12 @@ func interpret(str_: Array) -> Dictionary:
 					var bp: PackedVector3Array = b["pts"]
 					bp.append(pos)
 					b["pts"] = bp
+					var bk: PackedFloat32Array = b["rk"]
+					bk.append(rk)
+					b["rk"] = bk
 				else:
 					# a move ends the chain: the branch goes on from a new start
-					branches.append({"pts": PackedVector3Array([pos]), "up0": U, "parent": cur, "at": (branches[cur]["pts"] as PackedVector3Array).size() - 1, "o": order})
+					branches.append({"pts": PackedVector3Array([pos]), "rk": PackedFloat32Array([rk]), "up0": U, "parent": cur, "at": (branches[cur]["pts"] as PackedVector3Array).size() - 1, "o": order})
 					cur = branches.size() - 1
 			"+", "-":
 				var q := Basis(U, deg_to_rad(v if c == "+" else -v))
@@ -299,17 +306,32 @@ func interpret(str_: Array) -> Dictionary:
 				L = (q * L).normalized()
 				U = (q * U).normalized()
 			"$":
+				if a.size() > 0 and float(a[0]) >= 1.0:
+					var hh := Vector3(H.x, 0.0, H.z)
+					if hh.length() > 1e-4:
+						H = hh.normalized()
 				var nl := Vector3.UP.cross(H)
 				if nl.length() > 1e-4:
 					L = nl.normalized()
 					U = H.cross(L).normalized()
+			"~":
+				var qw := Basis(Vector3.UP, deg_to_rad(v))
+				H = (qw * H).normalized()
+				L = (qw * L).normalized()
+				U = (qw * U).normalized()
+			"!":
+				rk = float(a[0]) if a.size() > 0 else 1.0
+				var b1: Dictionary = branches[cur]
+				if (b1["pts"] as PackedVector3Array).size() == 1:
+					b1["rk"] = PackedFloat32Array([rk])
 			"Q":
 				# the tropism's strength from here to the branch's end (a weeper's twigs: negative bends them down)
 				trop_e = float(a[0]) if a.size() > 0 else 0.0
 			"[":
-				stack.append([pos, H, L, U, cur, order, trop_e])
+				stack.append([pos, H, L, U, cur, order, trop_e, rk])
 				order += 1
-				branches.append({"pts": PackedVector3Array([pos]), "up0": U, "parent": cur, "at": (branches[cur]["pts"] as PackedVector3Array).size() - 1, "o": order})
+				rk = 1.0
+				branches.append({"pts": PackedVector3Array([pos]), "rk": PackedFloat32Array([1.0]), "up0": U, "parent": cur, "at": (branches[cur]["pts"] as PackedVector3Array).size() - 1, "o": order})
 				cur = branches.size() - 1
 			"]":
 				if stack.is_empty():
@@ -322,8 +344,9 @@ func interpret(str_: Array) -> Dictionary:
 				cur = s[4]
 				order = s[5]
 				trop_e = s[6]
+				rk = s[7]
 			"L":
-				leaves.append({"p": pos, "h": H, "u": U, "s": float(a[0]) if a.size() > 0 else 0.2, "o": order,
+				leaves.append({"p": pos, "h": H, "u": U, "s": float(a[0]) if a.size() > 0 else 0.2, "o": order, "m": int(a[1]) if a.size() > 1 else 0,
 					"b": cur, "at": (branches[cur]["pts"] as PackedVector3Array).size() - 1})
 	return {"branches": branches, "leaves": leaves}
 
@@ -374,6 +397,10 @@ func radii(T: Dictionary) -> Array:
 		rr.resize(pts.size())
 		for j in range(pts.size()):
 			rr[j] = minf(r_max, r_tip * pow(at_n[j], 1.0 / e))
+		var bk: PackedFloat32Array = br[i].get("rk", PackedFloat32Array())
+		if bk.size() == pts.size():
+			for j in range(pts.size()):
+				rr[j] *= bk[j]
 		# the root flare: the trunk's first ring widened (a tree's buttress, 1.0 for a shrub's root crown)
 		if i == 0 and rr.size() > 0:
 			rr[0] = rr[0] * float(preset.get("flare", 1.0))
@@ -553,20 +580,38 @@ func leaves(T: Dictionary, seed: int, lod: Dictionary, centre: Vector3, buf: Buf
 		var out := p - centre
 		out.y = 0.0
 		out = out.normalized() if out.length() > 1e-4 else Vector3.ZERO
+		var mode := int(f.get("m", 0))
 		var D := (h + Vector3.UP * lift + out * spread).normalized()
+		if mode == 1:
+			# hanging: down the strand, whatever the crown
+			D = (h * 0.35 + Vector3.DOWN).normalized()
+		elif mode == 2:
+			# lying flat: along the level heading, tipped a little
+			var hl := Vector3(h.x, 0.0, h.z)
+			if hl.length() < 1e-3:
+				hl = out if out != Vector3.ZERO else Vector3.RIGHT
+			D = (hl.normalized() + Vector3.UP * (KRand.unit(KRand.hash_ints(seed, [82, i])) - 0.4) * 0.35).normalized()
+		elif mode == 3:
+			# a puff: any way out of the point, leaning out of the crown and up
+			var u1 := KRand.unit(KRand.hash_ints(seed, [83, i])) * 2.0 - 1.0
+			var a1 := KRand.unit(KRand.hash_ints(seed, [84, i])) * TAU
+			var sr := sqrt(maxf(0.0, 1.0 - u1 * u1))
+			D = (Vector3(sr * cos(a1), u1, sr * sin(a1)) + out * 0.4 + Vector3.UP * 0.25).normalized()
 		var side := D.cross(Vector3.UP)
 		if side.length() < 1e-3:
 			side = D.cross(Vector3.RIGHT)
 		side = side.normalized()
-		var roll := (KRand.unit(KRand.hash_ints(seed, [78, i])) - 0.5) * PI * 1.1
+		var roll := (KRand.unit(KRand.hash_ints(seed, [78, i])) - 0.5) * PI * (0.25 if mode == 2 else 1.1)
 		side = Basis(D, roll) * side
 		var cn := side.cross(D).normalized()
-		if cn.dot(out + Vector3.UP * 0.5) < 0.0:
+		var face := Vector3.UP if mode == 2 else out + Vector3.UP * 0.5
+		if cn.dot(face) < 0.0:
 			# mirrored, so the wound front face is still the one the normal leaves
 			side = -side
 			cn = -cn
 		var s := float(f["s"]) * grow * (0.8 + 0.4 * KRand.unit(KRand.hash_ints(seed, [79, i])))
-		var w := s * w_k
+		# a hanging card is a strand's: narrow
+		var w := s * w_k * (0.55 if mode == 1 else 1.0)
 		var base := p - D * s * 0.06
 		var cell := int(KRand.unit(KRand.hash_ints(seed, [80, i])) * float(cells)) % cells
 		if not cell_list.is_empty():
@@ -582,8 +627,8 @@ func leaves(T: Dictionary, seed: int, lod: Dictionary, centre: Vector3, buf: Buf
 				var q := base + side * (x - 0.5) * w + D * (y * s)
 				if col_i == 1:
 					q += cn * fold * s
-				if row == 1:
-					q += Vector3.DOWN * s * 0.12
+				if row == 1 and mode != 1:
+					q += Vector3.DOWN * s * (0.05 if mode == 2 else 0.12)
 				var sph := (q - centre).normalized()
 				buf.v.append(q)
 				buf.n.append((cn * (1.0 - sph_k) + sph * sph_k).normalized())

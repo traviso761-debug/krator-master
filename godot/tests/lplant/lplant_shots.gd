@@ -6,7 +6,10 @@ extends SceneTree
 ##   --mode=info    the trees within 60 m of the spot, by prototype (which species to graft)
 ##   --mode=bush    a field of bushes round the spot (40 m), shot from a walker's eye at the nearest bush, and wider
 ##   --mode=graft   (with KRATOR_LPLANT_GRAFT=<species> in the environment) the nearest tree of a grafted prototype
+##   --mode=lineup  (with --drawn) every Xanadu species' pair, the kit's left and KLPLANT's right; --only=<key,key> a few
 ## --hour=<h> sets the sky's hour (15.0).
+
+var only_keys := PackedStringArray()
 
 const KLPlantField := preload("res://krator/lplant/lplant_field.gd")
 const KLPlantGraft := preload("res://krator/lplant/lplant_graft.gd")
@@ -32,6 +35,8 @@ func _initialize() -> void:
 			out_dir = a.get_slice("=", 1)
 		elif a.begins_with("--mode="):
 			mode = a.get_slice("=", 1)
+		elif a.begins_with("--only="):
+			only_keys = a.get_slice("=", 1).split(",", false)
 		elif a.begins_with("--hour="):
 			hour = float(a.get_slice("=", 1))
 	if out_dir == "":
@@ -332,6 +337,8 @@ func _lineup() -> void:
 	var total := 0.0
 	for k_v: Variant in KLX.call("keys"):
 		var key := str(k_v)
+		if not only_keys.is_empty() and not only_keys.has(key):
+			continue
 		var lp: Dictionary = (Lib.call("variants", "xa." + key, 7, 1, 1) as Array)[0]
 		var ab: AABB = (lp["meshes"][0] as Mesh).get_aabb()
 		var kpk := ""

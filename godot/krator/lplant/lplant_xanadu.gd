@@ -40,7 +40,10 @@ const MEAN := {
 }
 
 ## the species: the kit's record (H, crownR, rb, boughs, leaf, bark colours) and the port's choices (habit, card, bark set,
-## the habit's shape numbers: lean of the boughs, bole as a share of a bough, forks, twig orders, droop, leaf size factor)
+## the habit's shape numbers: lean of the boughs, bole as a share of a bough, forks, twig orders, droop, leaf size factor;
+## the signatures: lmode (a card's mode), puff (extra cards a tip), strands and beards [n lo, n hi, weight of none, card
+## size, segment] hanging from the tips or the boughs, pads (flat pads at the boughs' ends), bottle (the bole's radius
+## factors), braid (three stems on a helix))
 const SPECIES := {
 	"dawnredwood": {"name": "Dawn redwood", "habit": "cone", "H": [30, 48], "R": [5, 8], "rb": [0.9, 1.6],
 		"leaf": [0xd87a30, 0xe08a38, 0xc86a28, 0xe89a48], "bark": [0xa05030, 0xb86038, 0x8a4428],
@@ -50,13 +53,14 @@ const SPECIES := {
 		"card": "card.ginkgo", "bset": "bark.larch", "lean": [26, 42], "bole": 1.6, "forks": 3, "twigs": 3, "droop": 0.0, "lk": 0.9, "leader": true},
 	"cloudpine": {"name": "Cloud pine", "habit": "spread", "H": [7, 16], "R": [4, 7], "rb": [0.35, 0.7], "boughs": 6,
 		"leaf": [0x3a6a2e, 0x4a7a34, 0x2e5a28, 0x5a8a3a], "bark": [0xa0522d, 0x8a4a3a, 0xb86a40],
-		"card": "card.pine", "bset": "bark.cedar.red", "lean": [48, 62], "bole": 1.1, "forks": 3, "twigs": 2, "droop": 0.02, "lk": 1.0, "flat": true},
+		"card": "card.pine", "bset": "bark.cedar.red", "lean": [48, 62], "bole": 1.1, "forks": 1, "twigs": 2, "droop": 0.02, "lk": 1.0, "flat": true, "pads": true},
 	"topiary": {"name": "Cushion tree", "habit": "stems", "H": [7, 13], "R": [5, 8], "rb": [0.25, 0.45], "boughs": 6,
 		"leaf": [0x6a9a38, 0x7aa840, 0x5a8a34, 0x88b048], "bark": [0x7a6a60, 0x8a7a6a, 0x6a5a58],
 		"card": "card.croptree.glossy", "bset": "bark.smooth", "lean": [16, 30], "bole": 0.8, "forks": 3, "twigs": 3, "droop": 0.0, "lk": 0.8},
 	"whorlolive": {"name": "Whorl olive", "habit": "spread", "H": [5, 9], "R": [3, 5], "rb": [0.5, 0.9], "boughs": 5,
 		"leaf": [0x8a9a70, 0x9aa878, 0x7a8a64], "bark": [0xc8a880, 0xb89870, 0xd8b890],
-		"card": "card.orchard.small", "bset": "bark.smooth", "lean": [40, 56], "bole": 0.9, "forks": 3, "twigs": 3, "droop": 0.0, "lk": 1.3},
+		"card": "card.orchard.small", "bset": "bark.smooth", "lean": [40, 56], "bole": 5.5, "forks": 3, "twigs": 3, "droop": 0.0, "lk": 1.3,
+		"bottle": [1.35, 1.6, 1.7, 1.65, 1.5, 1.3, 1.1, 0.95]},
 	"agatetree": {"name": "Agate tree", "habit": "spread", "H": [26, 42], "R": [8, 12], "rb": [0.9, 1.5], "boughs": 6,
 		"leaf": [0x4a8a3a, 0x5a9a40, 0x3e7a36, 0x6aa848], "bark": [0xffffff, 0xf0e8e0, 0xfff0e8],
 		"card": "card.broadleaf.cloud", "bset": "bark.marble", "lean": [26, 40], "bole": 2.0, "forks": 4, "twigs": 3, "droop": 0.0, "lk": 1.0, "leader": true},
@@ -68,7 +72,8 @@ const SPECIES := {
 		"card": "card.shelfoak", "bset": "bark.plane", "lean": [32, 46], "bole": 1.3, "forks": 3, "twigs": 3, "droop": -0.03, "lk": 1.0},
 	"wisteria": {"name": "Wisteria tree", "habit": "weep", "H": [7, 12], "R": [6, 9], "rb": [0.5, 0.9], "boughs": 6,
 		"leaf": [0x9a78e0, 0xa888f0, 0x8a68d0, 0xb898f8, 0xe8e0f8], "bark": [0x7a5a8a, 0x6a4a7a, 0x8a6a90],
-		"card": "card.blossom", "cells": [6, 7, 8], "bset": "bark.wrung", "lean": [56, 70], "bole": 1.0, "forks": 3, "twigs": 3, "droop": -0.16, "lk": 1.1, "pale": true},
+		"card": "card.blossom", "cells": [6, 7, 8], "bset": "bark.wrung", "lean": [56, 70], "bole": 1.0, "forks": 3, "twigs": 3, "droop": -0.16, "lk": 1.1, "pale": true,
+		"lmode": 1, "strands": [1, 3, 1.0, 1.3, 0.5]},
 	"parrotia": {"name": "Persian ironwood", "habit": "stems", "H": [9, 16], "R": [5, 8], "rb": [0.3, 0.5], "boughs": 4,
 		"leaf": [0xd8a030, 0xc86a28, 0x6a9a3a, 0xb83a3a, 0xe0b840], "bark": [0x9a8a70, 0x8a7a78, 0xa89880],
 		"card": "card.lobed", "bset": "bark.plane", "lean": [30, 46], "bole": 0.9, "forks": 3, "twigs": 3, "droop": 0.0, "lk": 1.0},
@@ -86,7 +91,8 @@ const SPECIES := {
 		"card": "card.blossom", "bset": "bark.cherry", "pale": true},
 	"frostwillow": {"name": "Frost willow", "habit": "weep", "H": [10, 16], "R": [6, 9], "rb": [0.6, 1.0], "boughs": 6,
 		"leaf": [0xd8e0f0, 0xe0e8f8, 0xc8d0e8], "bark": [0xc8c0c8, 0xb8b0c0, 0xd8d0d8],
-		"card": "card.willow.woolly", "bset": "bark.birch", "lean": [34, 48], "bole": 1.1, "forks": 3, "twigs": 4, "droop": -0.2, "lk": 1.0, "pale": true},
+		"card": "card.willow.woolly", "bset": "bark.birch", "lean": [34, 48], "bole": 1.1, "forks": 3, "twigs": 3, "droop": -0.2, "lk": 1.0, "pale": true,
+		"strands": [7, 12, 3.0, 0.85, 0.6]},
 	"wollemi": {"name": "Wollemi pine", "habit": "cone", "H": [18, 30], "R": [3, 5], "rb": [0.35, 0.55], "stems": 3,
 		"leaf": [0x3a6a3a, 0x2e5a30, 0x4a7a44], "bark": [0x7a5040, 0x6a4838, 0x8a5a48],
 		"card": "card.spruce", "bset": "bark.larch", "lean": [60, 78], "lmax": 0.11, "cp": 0.6, "n": 16, "droop": -0.06, "lk": 0.9},
@@ -95,7 +101,8 @@ const SPECIES := {
 		"card": "card.orchard.broad", "bset": "bark.smooth", "lean": [40, 56], "bole": 1.0, "forks": 3, "twigs": 3, "droop": -0.02, "lk": 1.1},
 	"beardtree": {"name": "Beard tree", "habit": "spread", "H": [7, 13], "R": [4, 7], "rb": [0.5, 0.9], "boughs": 4,
 		"leaf": [0x5a9a48, 0x6aaa50, 0x4a8a40, 0x7aba58], "bark": [0x7a6a58, 0x6a5a4a, 0x8a7a64],
-		"card": "card.broadleaf.cloud", "bset": "bark.bark_brown_01", "lean": [52, 66], "bole": 1.0, "forks": 3, "twigs": 3, "droop": -0.06, "lk": 1.0},
+		"card": "card.broadleaf.cloud", "bset": "bark.bark_brown_01", "lean": [52, 66], "bole": 1.4, "forks": 3, "twigs": 3, "droop": -0.06, "lk": 1.0,
+		"beards": [10, 16, 1.0, 0.6, 0.13], "bottle": [1.5, 1.35, 1.2, 1.0]},
 	"flamecypress": {"name": "Flame cypress", "habit": "column", "H": [12, 22], "R": [1.6, 2.6], "rb": [0.3, 0.5],
 		"leaf": [0x3e6a38, 0x4a7a3e, 0x365e34, 0x547e40], "bark": [0x8a5a3a, 0x7a4a34, 0x9a6a44],
 		"card": "card.juniper", "bset": "bark.juniper", "lean": [22, 34], "lmax": 0.16, "cp": 0.5, "n": 16, "droop": 0.04, "lk": 0.8},
@@ -104,7 +111,8 @@ const SPECIES := {
 		"card": "card.croptree.glossy", "bset": "bark.madrone", "lean": [38, 54], "bole": 0.9, "forks": 3, "twigs": 3, "droop": 0.0, "lk": 1.0},
 	"braidcloud": {"name": "Braided cloud tree", "habit": "stems", "H": [10, 16], "R": [3.6, 5.2], "rb": [0.45, 0.7], "boughs": 4,
 		"leaf": [0xf4b0c8, 0xf8c8a0, 0xf6e6a0, 0xd4bcf2, 0xf0d0e8], "bark": [0x7a2a5a, 0x8a2e44, 0x6a2a6a],
-		"card": "card.blossom", "cells": [0, 1, 2, 3, 4, 5], "bset": "bark.twisted.red", "lean": [10, 22], "bole": 1.6, "forks": 3, "twigs": 3, "droop": 0.0, "lk": 1.1, "pale": true},
+		"card": "card.blossom", "cells": [0, 1, 2, 3, 4, 5], "bset": "bark.twisted.red", "lean": [10, 22], "bole": 1.6, "forks": 3, "twigs": 3, "droop": 0.0, "lk": 1.1, "pale": true,
+		"braid": true, "lmode": 3, "puff": 5},
 	"veiloak": {"name": "Veil oak", "habit": "spread", "H": [24, 32], "R": [12, 16], "rb": [0.9, 1.5], "boughs": 7,
 		"leaf": [0x5a2290, 0x6a2aa0, 0x7a38b8, 0x4a1a7a], "bark": [0x4a3a48, 0x3e3040, 0x5a4858],
 		"card": "card.shelfoak", "bset": "bark.bark_brown_01", "lean": [50, 64], "bole": 1.2, "forks": 4, "twigs": 3, "droop": -0.02, "lk": 1.1},
@@ -199,12 +207,42 @@ static func _spread(S: Dictionary, habit: String) -> Dictionary:
 	var lf := "rr(%s,%s,20)" % [_f(lf_a * 0.8), _f(lf_a * 1.15)]
 	var weep := habit == "weep"
 	var bole := float(S.get("bole", 1.0))
+	# THE SIGNATURES (2026-12-15): a card's mode (wisteria's racemes hang, the braided cloud tree's puff), extra cards at
+	# a twig's tip (a puff), strands hanging from the tips (W: the frost willow's curtains, wisteria's racemes) or from
+	# the boughs (V: the beard tree's beards), pads of flat cards at the boughs' ends (P: the cloud pine), a braid of
+	# stems round the axis (~), a bottle bole (!)
+	var lmode := int(S.get("lmode", 0))
+	var LF := ("L(%s, %d)" % [lf, lmode]) if lmode != 0 else ("L(%s)" % lf)
+	var tipx := ""
+	for i in range(int(S.get("puff", 0))):
+		tipx += " " + LF
+	var st: Array = S.get("strands", [])
+	var bd: Array = S.get("beards", [])
+	var pads := bool(S.get("pads", false))
+	if not st.is_empty():
+		tipx += " W(l)"
 	var ax := ""
-	if habit == "stems":
+	if habit == "stems" and bool(S.get("braid", false)):
+		# three stems on a helix round the axis, each tilted t = 30 deg and turned 30 deg a step: on a circle of r0 = d sin t / 2 sin(15) = 0.966 d
+		var k := 10
+		var d := bole * 0.26
+		for i in range(3):
+			ax += "[ ~(%s) &(90) f(%s) ^(90) +(30) " % [_f(120.0 * i), _f(d * 0.966)]
+			for j in range(k):
+				ax += "F(%s) ~(30) " % _f(d)
+			ax += "$ &(rr(%s,%s,%d)) B(rr(1.4,1.7,%d), 0) ] " % [_f(float(lean[0])), _f(float(lean[1])), 50 + i, 60 + i]
+	elif habit == "stems":
 		for i in range(n):
 			ax += "[ /(%s + rr(-20,20,%d)) &(rr(%s,%s,%d)) F(%s) B(rr(1.5,1.9,%d), 0) ] " % [_f(360.0 * i / n), 10 * i + 11, _f(float(lean[0])), _f(float(lean[1])), 10 * i + 12, _f(bole * 0.6), 10 * i + 13]
 	else:
-		ax = "F(%s) F(%s) /(rr(0,360,2)) &(rr(1,5,3)) F(%s) " % [_f(bole * 0.4), _f(bole * 0.3), _f(bole * 0.3)]
+		var bt: Array = S.get("bottle", [])
+		if bt.is_empty():
+			ax = "F(%s) F(%s) /(rr(0,360,2)) &(rr(1,5,3)) F(%s) " % [_f(bole * 0.4), _f(bole * 0.3), _f(bole * 0.3)]
+		else:
+			# a bottle bole: the radius factor at each of its points, the bole in as many steps
+			for j in range(bt.size()):
+				ax += "!(%s) F(%s) " % [_f(float(bt[j])), _f(bole / float(bt.size()))]
+			ax += "/(rr(0,360,2)) "
 		for i in range(n):
 			ax += "[ /(%s + rr(-18,18,%d)) &(rr(%s,%s,%d)) B(rr(1.6,1.95,%d), 0) ] " % [_f(360.0 * i / n), 10 * i + 11, _f(float(lean[0])), _f(float(lean[1])), 10 * i + 12, 10 * i + 13]
 		if bool(S.get("leader", false)):
@@ -216,6 +254,49 @@ static func _spread(S: Dictionary, habit: String) -> Dictionary:
 	var ck := 0.9 if weep else 0.78
 	var tpitch := "^(rr(10,25,16)) " if flat else ""
 	var tdroop := "Q(%s) " % _f(droop) if droop != 0.0 else ""
+	var b1 := "F(l) [ +(rr(24,40,1)) &(rr(4,16,2)) B(l*0.72, o+1) ] /(rr(110,150,3)) F(l*0.8) [ -(rr(24,40,4)) &(rr(4,16,5)) B(l*0.7, o+1) ] ^(rr(2,10,6)) B(l*0.82, o+1)"
+	var b2 := "F(l) /(rr(80,140,7)) [ +(rr(28,44,8)) B(l*0.76, o+1) ] [ -(rr(22,38,9)) ^(rr(0,8,10)) B(l*0.8, o+1) ]"
+	if not bd.is_empty():
+		b1 = b1.replace("F(l*0.8) [", "F(l*0.8) [ V(l) ] [")
+		b2 = b2.replace("F(l) /(", "F(l) [ V(l) ] /(")
+	var bterm := tdroop + tpitch + "C(l*%s, o)" % _f(0.9 if weep else 0.8)
+	var bend := "F(l*0.6) " + LF
+	if pads:
+		bterm = "F(l*0.5) P(l)"
+		bend = "F(l*0.5) P(l)"
+	var end := {
+		"B(l,o)": bend,
+		"C(l,o)": "F(l*0.6) [ &(rr(35,55,30)) %s ] %s%s" % [LF, LF, tipx],
+	}
+	# a strand: Q bends it down a segment at a time, a hanging card at each joint; some tips hang none
+	var strand := func(cnt: int, seg: float, card: String) -> String:
+		var s := "[ Q(-0.9) "
+		for j in range(cnt):
+			s += "F(l*%s) %s " % [_f(seg), card]
+		return s + "]"
+	if not st.is_empty():
+		var lw := "L(rr(%s,%s,21), 1)" % [_f(lf_a * float(st[3]) * 0.8), _f(lf_a * float(st[3]) * 1.15)]
+		var alts: Array = [{"p": float(st[2]), "then": ""}]
+		for ns in range(int(st[0]), int(st[1]) + 1):
+			alts.append({"p": 1.0, "then": strand.call(ns, float(st[4]), lw)})
+		end["W(l)"] = alts
+	if not bd.is_empty():
+		var lv := "L(rr(%s,%s,22), 1)" % [_f(lf_a * float(bd[3]) * 0.8), _f(lf_a * float(bd[3]) * 1.15)]
+		var alts: Array = [{"p": float(bd[2]), "then": ""}]
+		for nb in range(int(bd[0]), int(bd[1]) + 1):
+			alts.append({"p": 1.0, "then": strand.call(nb, float(bd[4]), lv)})
+		end["V(l)"] = alts
+	if pads:
+		# a pad: a level ring of flat cards on short spokes, a smaller ring above it, a crown of two: a cloud of needles
+		var LP := "L(%s, 2)" % ("rr(%s,%s,23)" % [_f(lf_a * 1.2), _f(lf_a * 1.6)])
+		var pad := "$(1) %s " % LP
+		for i in range(10):
+			pad += "[ +(%s) F(l*0.2) %s F(l*0.16) %s ] " % [_f(36.0 * i + 7.0), LP, LP]
+		pad += "[ ^(90) F(l*0.1) &(90) $(1) %s " % LP
+		for i in range(7):
+			pad += "[ +(%s) F(l*0.15) %s ] " % [_f(51.4 * i + 25.0), LP]
+		pad += "] [ ^(90) F(l*0.18) %s %s ]" % [LP, LP]
+		end["P(l)"] = pad
 	return {
 		"axiom": ax,
 		"angle": 30.0,
@@ -236,20 +317,17 @@ static func _spread(S: Dictionary, habit: String) -> Dictionary:
 		"wind_power": 0.12,
 		"rules": {
 			"B(l,o)": [
-				{"if": "o < %d" % forks, "p": 0.55, "then": "F(l) [ +(rr(24,40,1)) &(rr(4,16,2)) B(l*0.72, o+1) ] /(rr(110,150,3)) F(l*0.8) [ -(rr(24,40,4)) &(rr(4,16,5)) B(l*0.7, o+1) ] ^(rr(2,10,6)) B(l*0.82, o+1)"},
-				{"if": "o < %d" % forks, "p": 0.45, "then": "F(l) /(rr(80,140,7)) [ +(rr(28,44,8)) B(l*0.76, o+1) ] [ -(rr(22,38,9)) ^(rr(0,8,10)) B(l*0.8, o+1) ]"},
-				{"if": "o >= %d" % forks, "then": tdroop + tpitch + "C(l*%s, o)" % _f(0.9 if weep else 0.8)},
+				{"if": "o < %d" % forks, "p": 0.55, "then": b1},
+				{"if": "o < %d" % forks, "p": 0.45, "then": b2},
+				{"if": "o >= %d" % forks, "then": bterm},
 			],
 			"C(l,o)": [
-				{"if": "o < %d" % (forks + tw), "p": 0.6, "then": "F(l) [ &(rr(30,55,12)) L(%s) ] /(137.5) [ +(rr(25,45,13)) C(l*0.72, o+1) ] C(l*%s, o+1)" % [lf, _f(ck)]},
-				{"if": "o < %d" % (forks + tw), "p": 0.4, "then": "F(l) [ -(rr(25,45,14)) C(l*0.7, o+1) ] /(137.5) [ ^(rr(20,40,15)) L(%s) ] C(l*%s, o+1)" % [lf, _f(ck + 0.02)]},
-				{"if": "o >= %d" % (forks + tw), "then": "F(l) L(%s)" % lf},
+				{"if": "o < %d" % (forks + tw), "p": 0.6, "then": "F(l) [ &(rr(30,55,12)) %s ] /(137.5) [ +(rr(25,45,13)) C(l*0.72, o+1) ] C(l*%s, o+1)" % [LF, _f(ck)]},
+				{"if": "o < %d" % (forks + tw), "p": 0.4, "then": "F(l) [ -(rr(25,45,14)) C(l*0.7, o+1) ] /(137.5) [ ^(rr(20,40,15)) %s ] C(l*%s, o+1)" % [LF, _f(ck + 0.02)]},
+				{"if": "o >= %d" % (forks + tw), "then": "F(l) %s%s" % [LF, tipx]},
 			],
 		},
-		"end": {
-			"B(l,o)": "F(l*0.6) L(%s)" % lf,
-			"C(l,o)": "F(l*0.6) [ &(rr(35,55,30)) L(%s) ] L(%s)" % [lf, lf],
-		},
+		"end": end,
 	}
 
 
