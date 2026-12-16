@@ -154,6 +154,9 @@ static func hazeblossom() -> Dictionary:
 
 
 static func by_name(n: String) -> Dictionary:
+	# a Xanadu species (lplant_xanadu.gd): "xa.<key>"
+	if n.begins_with("xa."):
+		return (load("res://krator/lplant/lplant_xanadu.gd") as Script).call("preset", n.substr(3))
 	match n:
 		"hazeblossom":
 			return hazeblossom()

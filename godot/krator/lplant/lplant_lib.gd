@@ -62,7 +62,12 @@ static func _shared_tex() -> Dictionary:
 	wt.height = 256
 	wt.seamless = true
 	wt.noise = nz
-	_shared = {"light": lt, "rand": rt, "wind": wt}
+	var rn := Gradient.new()
+	rn.set_color(0, Color(0.88, 0.88, 0.88))
+	rn.set_color(1, Color(1.06, 1.04, 1.02))
+	var rnt := GradientTexture1D.new()
+	rnt.gradient = rn
+	_shared = {"light": lt, "rand": rt, "rand_n": rnt, "wind": wt}
 	return _shared
 
 
@@ -86,7 +91,8 @@ static func material(pr: Dictionary, centre: Vector3, radius: float, over: Dicti
 	var bt: Color = pr.get("bark_tint", Color.WHITE)
 	m.set_shader_parameter("trunk_tint", Vector3(bt.r, bt.g, bt.b))
 	m.set_shader_parameter("light_gradient", sh["light"])
-	m.set_shader_parameter("random_gradient", sh["rand"])
+	# the per-plant gradient is greenish (a leaf's): a preset of another colour asks for a neutral one
+	m.set_shader_parameter("random_gradient", sh["rand_n"] if bool(pr.get("neutral_rand", false)) else sh["rand"])
 	m.set_shader_parameter("wind_texture", sh["wind"])
 	m.set_shader_parameter("leaf_atlas_cells", 3.0 if int(pr.get("leaf_cells", 9)) == 9 else 1.0)
 	var tint: Color = pr.get("tint", Color.WHITE)

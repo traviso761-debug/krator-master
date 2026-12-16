@@ -97,6 +97,30 @@ bring it to a pale white-green. A truly white blossom card would need less of th
 ahead of the meadow spot and takes `tree_pair`, `tree_lplant`, `tree_kit` and `tree_under`. It is not placed in the
 biome: that waits on the owner's word on the shots.
 
+## Every Xanadu tree (`lplant_xanadu.gd`; `KLPresets.by_name("xa.<key>")`)
+
+The 23 branching species of `biomes/xanadu` grown from their own records by five habit grammars (spread, stems, weep,
+cone, column; the file's header). Each variant's height is drawn in the species' band and its crown trimmed to the
+species' radius (`fit_h`, `fit_r`: a length scale, then a plan scale within 0.55 to 1.25), its bole solved to the
+species' rb (`r_root`), and its far LODs drop wood by the tree's size (`lod_r_k`). Colour: the tint is the species'
+mean leaf colour over the card's measured mean (both linear), with a neutral per-plant gradient, so the card keeps its
+detail and takes the species' colour. Not ported, staying the kit's: palms, the tree fern, frills, cacti, the lotus
+trumpet, desert rose, violet plantain, serpent stalk, breaker crown, hive lily (no fork draws them).
+
+Measured (variant 0, LOD0/1/2 triangles): from 5.5k (cacao) to 75k (the 27 m chestnut-leaved oak), 400 to 5,300 cards,
+40 to 900 ms; `lplant_test.gd` holds every species in its band, near its radius, under [120000, 45000, 15000].
+
+`lplant_shots.gd --mode=lineup` (with `--drawn`) sets each species' pair (KLPLANT left, the kit's right) on a row of flat
+studio discs 400 m over the meadow, every node placed before the first shot: a tree mesh added, hidden or moved after
+the shots begin did not draw in the open world (a plain box did; not chased further).
+
+What the lineup showed (2026-12-15): the method wins on form for the broadleaves (agate tree, ginkgo, chestnut-leaved
+and veil oaks, wingnut, ring beech, lantern tree, ironwood, cushion tree: real forks and taper where the kit has a
+stick and blobs). The kit keeps the species' signatures the grammars do not draw yet: the cloud pine's pads, the frost
+willow's hanging curtains, wisteria's racemes, the beard tree's beards, the whorl olive's bottle bole, the braided
+cloud tree's cloud. Sparse cards (`card.orchard.small`, `card.blossom`) leave the whorl olive, haze blossom and braided
+cloud tree thin at distance. Nothing is placed in the biome.
+
 ## Grafting onto the current trees
 
 `lplant_graft.gd` draws points on a host prototype's wood (the bark shader's parts), weighted by area, by height (upper

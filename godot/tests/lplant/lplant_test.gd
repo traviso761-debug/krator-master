@@ -16,6 +16,8 @@ const GRAFT_MS_MAX := 1500.0
 ## a tree's: a hero seen near, its crown 15 m across
 const TREE_TRI_MAX := [80000, 30000, 10000]
 const TREE_MS_MAX := 4000.0
+## a Xanadu tree's, giants (40 m redwoods, 14 m-radius oaks) included
+const XTREE_TRI_MAX := [120000, 45000, 15000]
 
 var fails := 0
 var passes := 0
@@ -217,6 +219,43 @@ func _process(_dt: float) -> bool:
 		hab.end.y >= 6.5 and hab.end.y <= 15.0 and span >= hab.end.y)
 	var h_root := (hz.radii(hz.interpret(hz.derive(hs)))[0] as PackedFloat32Array)
 	ok("  its trunk flares at the root (%.0f mm over %.0f mm a ring up)" % [h_root[0] * 1000.0, h_root[1] * 1000.0], h_root[0] > h_root[1] * 1.2)
+
+	# THE XANADU TREES: every branching species grown from its record, in its height band, its crown near its radius
+	var KLX: Script = load("res://krator/lplant/lplant_xanadu.gd")
+	var xs: Array = KLX.call("keys")
+	var xbad: Array = []
+	print("  species            H band      H     crownR band   crownR  tris                    cards  ms")
+	for k_v: Variant in xs:
+		var key := str(k_v)
+		var xp: Dictionary = KLX.call("preset", key)
+		var S: Dictionary = (KLX.get("SPECIES") as Dictionary)[key]
+		var xg := KLPlant.new(xp)
+		if not xg.errors.is_empty():
+			xbad.append("%s: %s" % [key, str(xg.errors)])
+			continue
+		var xb := xg.build(KLPlantLib.variant_seed(7, "xa." + key, 0))
+		var ab: AABB = (xb["meshes"][0] as ArrayMesh).get_aabb()
+		var cr := maxf(ab.size.x, ab.size.z) * 0.5
+		var hb: Array = S["H"]
+		var rb: Array = S["R"]
+		var tr: Array = xb["tris"]
+		var why := ""
+		if ab.end.y < float(hb[0]) * 0.9 or ab.end.y > float(hb[1]) * 1.12:
+			why += " height"
+		if cr < float(rb[0]) * 0.7 or cr > float(rb[1]) * 1.4:
+			why += " crown"
+		if int(tr[0]) > int(XTREE_TRI_MAX[0]) or int(tr[1]) > int(XTREE_TRI_MAX[1]) or int(tr[2]) > int(XTREE_TRI_MAX[2]):
+			why += " triangles"
+		if float(xb["ms"]) > TREE_MS_MAX:
+			why += " time"
+		print("  %-18s %5.1f-%-5.1f %5.1f  %4.1f-%-5.1f    %5.1f   %-23s %5d  %4.0f %s" % [key, hb[0], hb[1], ab.end.y, rb[0], rb[1], cr, str(tr), xb["leaves"], xb["ms"], ("<-" + why) if why != "" else ""])
+		if why != "":
+			xbad.append(key + why)
+	ok("every Xanadu species ported (%d) grows in its height band, its crown near its radius, within budget %s and %d ms" % [xs.size(), str(XTREE_TRI_MAX), int(TREE_MS_MAX)],
+		xbad.is_empty(), str(xbad))
+	var xd1 := KLPlant.new(KLX.call("preset", "dawnredwood")).build(77)
+	var xd2 := KLPlant.new(KLX.call("preset", "dawnredwood")).build(77)
+	ok("  a cone (the dawn redwood) is the same built twice", mesh_hash(xd1["meshes"][0]) == mesh_hash(xd2["meshes"][0]))
 
 	# THE GRAFT: sprays on a host's wood, above its h_min, the same twice
 	var host := CylinderMesh.new()

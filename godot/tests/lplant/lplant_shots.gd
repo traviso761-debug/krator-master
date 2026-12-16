@@ -82,8 +82,9 @@ func _process(_dt: float) -> bool:
 		return false
 	frames += 1
 	# a hard cap: a script error repeating every frame must not hold the GPU lane
-	if Time.get_ticks_msec() - t0 > 480000:
-		print("lplant shots: FAIL, still running after 480 s (phase %d)" % phase)
+	var cap_ms := 1200000 if mode == "lineup" else 480000
+	if Time.get_ticks_msec() - t0 > cap_ms:
+		print("lplant shots: FAIL, still running after %d s (phase %d)" % [cap_ms / 1000, phase])
 		quit(1)
 		return true
 	match phase:
@@ -186,6 +187,9 @@ func _prepare() -> void:
 		shots.append(["bush_near", Vector3(e2.x, _h(e2.x, e2.y) + 1.6, e2.y), best + Vector3(0.0, 0.75, 0.0)])
 		var e3 := spot - dir * 4.0
 		shots.append(["bush_field", Vector3(e3.x, _h(e3.x, e3.y) + 1.7, e3.y), Vector3(spot.x + dir.x * 30.0, _h(spot.x + dir.x * 30.0, spot.y + dir.y * 30.0) + 1.0, spot.y + dir.y * 30.0)])
+	if mode == "lineup":
+		_lineup()
+		return
 	if mode == "tree":
 		# the kit's haze blossom (left) beside KLPLANT's (right), in open ground 58 m ahead of the spot
 		var kbs: Dictionary = fl.get("by_species")
@@ -311,3 +315,86 @@ func _prepare() -> void:
 		var q2 := c + side * (H * 0.55)
 		var e4 := q2 - dir * (H * 0.55) - side * (H * 0.2)
 		shots.append(["graft_close", Vector3(e4.x, _h(e4.x, e4.y) + 1.7, e4.y), Vector3(q2.x, _h(q2.x, q2.y) + H * 0.7, q2.y)])
+
+
+## every Xanadu species the method grows beside the kit's (the kit's left, KLPLANT's right), all placed at once before
+## the first shot on a studio row of flat discs 400 m over the meadow (the ground round the spot is all slopes), each shot square on to its pair. Placed
+## once and left: a tree mesh added, hidden or moved once the shots had begun did not draw in the open world (a plain box
+## beside it did; 2026-12-15), so nothing here changes after _prepare.
+func _lineup() -> void:
+	var KLX: Script = load("res://krator/lplant/lplant_xanadu.gd")
+	var Lib: Script = load("res://krator/lplant/lplant_lib.gd")
+	var fl: Object = scene.get("flora")
+	var kbs: Dictionary = fl.get("by_species")
+	var kprotos: Dictionary = fl.get("protos")
+	var tanchor: Node3D = scene.get("anchor")
+	var rows: Array = []
+	var total := 0.0
+	for k_v: Variant in KLX.call("keys"):
+		var key := str(k_v)
+		var lp: Dictionary = (Lib.call("variants", "xa." + key, 7, 1, 1) as Array)[0]
+		var ab: AABB = (lp["meshes"][0] as Mesh).get_aabb()
+		var kpk := ""
+		for tier: String in ["hero", "mid"]:
+			var lst: Array = (kbs.get(key, {}) as Dictionary).get(tier, [])
+			if kpk == "" and not lst.is_empty() and kprotos.has(str(lst[0])):
+				kpk = str(lst[0])
+		var r := {"key": key, "lp": lp, "lH": ab.end.y, "lR": maxf(ab.size.x, ab.size.z) * 0.5, "kpk": kpk, "kH": 0.0, "kR": 3.0}
+		if kpk != "":
+			r["kH"] = float((kprotos[kpk] as Dictionary).get("H", 8.0))
+			r["kR"] = float((kprotos[kpk] as Dictionary).get("crown_r", 3.0))
+		r["w"] = 2.0 * (float(r["kR"]) + float(r["lR"])) + 40.0
+		total += float(r["w"])
+		rows.append(r)
+	# a studio: a row of flat discs 400 m over the meadow (no slope, no other plant in frame, the world's own sun and sky)
+	var Y := _h(spot.x, spot.y) + 400.0
+	var rad := dir
+	# the camera's right when it looks along dir (Godot: looking down -z, +x is right)
+	var tan := Vector2(-dir.y, dir.x)
+	var at := -total * 0.5
+	var gm := StandardMaterial3D.new()
+	gm.albedo_color = Color(0.36, 0.40, 0.24)
+	gm.roughness = 1.0
+	for r: Dictionary in rows:
+		var mid := spot + tan * (at + float(r["w"]) * 0.5)
+		at += float(r["w"])
+		var gap := float(r["kR"]) + float(r["lR"]) + 2.0
+		# looking along +rad, the kit's on the left (-tan)
+		var ql := mid - tan * (gap * 0.5)
+		var qr := mid + tan * (gap * 0.5)
+		var disc := MeshInstance3D.new()
+		var pm := CylinderMesh.new()
+		pm.top_radius = float(r["w"]) * 0.5 - 1.0
+		pm.bottom_radius = pm.top_radius
+		pm.height = 0.4
+		pm.radial_segments = 48
+		pm.material = gm
+		disc.mesh = pm
+		disc.position = Vector3(mid.x, Y - 0.2, mid.y)
+		tanchor.add_child(disc)
+		if r["kpk"] != "":
+			var hk := Node3D.new()
+			hk.position = Vector3(ql.x, Y - 0.05, ql.y)
+			tanchor.add_child(hk)
+			for pt_v: Variant in ((kprotos[r["kpk"]] as Dictionary).get("parts", []) as Array):
+				var pt: Dictionary = pt_v
+				var mi := MeshInstance3D.new()
+				mi.mesh = pt["mesh"]
+				if pt.get("material") != null:
+					mi.material_override = pt["material"]
+				hk.add_child(mi)
+		var lp: Dictionary = r["lp"]
+		var hl := Node3D.new()
+		hl.position = Vector3(qr.x, Y - 0.05, qr.y)
+		tanchor.add_child(hl)
+		var mi2 := MeshInstance3D.new()
+		mi2.mesh = lp["meshes"][0]
+		mi2.material_override = lp["material"]
+		hl.add_child(mi2)
+		var tH := maxf(float(r["kH"]), float(r["lH"]))
+		var span := gap + float(r["kR"]) + float(r["lR"])
+		var dist := maxf(tH * 1.7, span * 1.15) + 4.0
+		var e := mid - rad * dist
+		shots.append(["lineup_" + str(r["key"]), Vector3(e.x, Y + 1.7 + tH * 0.12, e.y), Vector3(mid.x, Y + tH * 0.45, mid.y)])
+		print("lplant lineup: %-14s kit %s %.1f m r %.1f | KLPLANT %.1f m r %.1f, %s tris, %d cards" % [r["key"], r["kpk"] if r["kpk"] != "" else "(none)", r["kH"], r["kR"], r["lH"], r["lR"], str(lp["tris"]), lp["leaves"]])
+	print("lplant lineup: a studio row of %.0f m at %.0f m" % [total, Y])

@@ -3,7 +3,7 @@
 Every texture or pattern sheet the owner still has to source or generate, each with its finished prompt. Paste a block
 as it is, one image per block. **Everything delivered lives in `PROMPTS-archived.md`** (checked against `core/materials/library/`, `patterns/` and each build's `materials.json` on `origin/main`, 2026-10-19); this file holds only what is still owed.
 
-**Count: 20 prompts** (+2 on 2026-12-15: section 106, `card.sprig.boxleaf` and its back-lit pass, the leaves of `godot/krator/lplant` (the L-system plants on the Realistic Tree shader); +5 on 2026-12-14: section 102, `metal.stalker.plate` for `kits/tin-skulls`; 103, `roof.thatch.beargrass` for `kits/dust-devils`; 105, `wall.drystone.gorge` and `decal.raddle.marks` for the Red-Chalk Reivers; 104, `wall.stone.dry`, dry-stone walling for the lake pirates and the Red-Chalk Reivers (`kits/highlands`); +1 on 2026-12-13: section 101, `cloth.hide.cultured`, Dalab's modular houses' hide awnings, found by core/modhouse P9; +3 in the merge of the five frontier kits, 2026-12-10: sections 98 and 99, `rock.diatomite` and `wall.sod.blocks` for `kits/north-basin`, and section 100, `wood.cactus.rib`, the Iziz desert tier's cardon ribs (section 98 on its own branch); +1 on 2026-12-08: section 97, `wood.lacquer.black`, the neutral lacquer every non-red lacquer is drawn on; +7 on 2026-12-07: section 96, the modular temples' halls for `kits/xanadu`; +1 then -1 on 2026-12-07: section 95, `card.calligonum` for `biomes/catch`, delivered the same day by Meshy and moved to `PROMPTS-archived.md` section 95; +1 on 2026-12-05: section 94, `card.tree.lacquer` for `kits/crops`; -3 delivered 2026-12-05 by Meshy, gpt-image-2: the Warden cliff-town kit's tile, carved sandstone and stained cedar (numbered section 92 on that branch), moved to `PROMPTS-archived.md` section 93, after +3 that day for them; -8 delivered 2026-12-05 by Meshy, gpt-image-2, the third run of `tools/textures/gen_meshy.py`: sections 88-92 and the Arachnoid Canyons' chasm-web card, moved to `PROMPTS-archived.md` section 88. Before: 8, +1 on 2026-12-05: section 92, the wool bale's toned-down fleece; +1 on 2026-12-04: section 91, the long-tail ferry's garland flowers; +5 in sections 88-90, 2026-12-03: godot-unity's sections 74-76 (Esper, Solta and the Catch-Bowl bands 2, Mantis's green ground 1, the Eastern Firebliss valleys and Barricade 2), renumbered in the merge into main; -67 delivered 2026-12-01 by Meshy, gpt-image-2, the second run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 87; left owed, the Arachnoid Canyons' chasm-web card, whose first take came back off its prompt. Before: 68, -9 delivered 2026-12-01 by Meshy, gpt-image-2, the first run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 86. Before: 77, +50 at the texture-gap audit, 2026-12-01, sections 74-84: the owner found this list far behind the
+**Count: 21 prompts** (+1 on 2026-12-15: section 107, `card.blossom.white`, a white blossom card for KLPLANT's Xanadu trees (haze blossom, braided cloud tree); +2 on 2026-12-15: section 106, `card.sprig.boxleaf` and its back-lit pass, the leaves of `godot/krator/lplant` (the L-system plants on the Realistic Tree shader); +5 on 2026-12-14: section 102, `metal.stalker.plate` for `kits/tin-skulls`; 103, `roof.thatch.beargrass` for `kits/dust-devils`; 105, `wall.drystone.gorge` and `decal.raddle.marks` for the Red-Chalk Reivers; 104, `wall.stone.dry`, dry-stone walling for the lake pirates and the Red-Chalk Reivers (`kits/highlands`); +1 on 2026-12-13: section 101, `cloth.hide.cultured`, Dalab's modular houses' hide awnings, found by core/modhouse P9; +3 in the merge of the five frontier kits, 2026-12-10: sections 98 and 99, `rock.diatomite` and `wall.sod.blocks` for `kits/north-basin`, and section 100, `wood.cactus.rib`, the Iziz desert tier's cardon ribs (section 98 on its own branch); +1 on 2026-12-08: section 97, `wood.lacquer.black`, the neutral lacquer every non-red lacquer is drawn on; +7 on 2026-12-07: section 96, the modular temples' halls for `kits/xanadu`; +1 then -1 on 2026-12-07: section 95, `card.calligonum` for `biomes/catch`, delivered the same day by Meshy and moved to `PROMPTS-archived.md` section 95; +1 on 2026-12-05: section 94, `card.tree.lacquer` for `kits/crops`; -3 delivered 2026-12-05 by Meshy, gpt-image-2: the Warden cliff-town kit's tile, carved sandstone and stained cedar (numbered section 92 on that branch), moved to `PROMPTS-archived.md` section 93, after +3 that day for them; -8 delivered 2026-12-05 by Meshy, gpt-image-2, the third run of `tools/textures/gen_meshy.py`: sections 88-92 and the Arachnoid Canyons' chasm-web card, moved to `PROMPTS-archived.md` section 88. Before: 8, +1 on 2026-12-05: section 92, the wool bale's toned-down fleece; +1 on 2026-12-04: section 91, the long-tail ferry's garland flowers; +5 in sections 88-90, 2026-12-03: godot-unity's sections 74-76 (Esper, Solta and the Catch-Bowl bands 2, Mantis's green ground 1, the Eastern Firebliss valleys and Barricade 2), renumbered in the merge into main; -67 delivered 2026-12-01 by Meshy, gpt-image-2, the second run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 87; left owed, the Arachnoid Canyons' chasm-web card, whose first take came back off its prompt. Before: 68, -9 delivered 2026-12-01 by Meshy, gpt-image-2, the first run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 86. Before: 77, +50 at the texture-gap audit, 2026-12-01, sections 74-84: the owner found this list far behind the
 builds. Seven biomes merged 2026-11-27/28 (doubledelta, drownlands, crook, spiderlake, arachnoids, compasshills, thedome) had each
 planned in its step 0 to append its prompts here and none had; Voth's eight canton sets were left in `PROMPTS-ready.md`; the
 cybernetic arms' rows were only in `PLAN.md`; Rift station 3's cloud forest and Ancient's Valley's melt glass were owed with no
@@ -1022,3 +1022,33 @@ When they are delivered: run `tools/textures/cards.py` on the sheet (and the bac
 map from a 3D sprig or derive one with the library's normal tool and say which, set `leaf` in
 `godot/krator/lplant/lplant_presets.gd` to `card.sprig.boxleaf`, point `leaf_scattering_texture` and `leaf_normal` at the new
 maps in `lplant_lib.gd`, and delete this section.
+
+## 107. A white blossom card: KLPLANT's haze blossom and braided cloud tree (`godot/krator/lplant`, 2026-12-15)
+
+The L-system Xanadu trees (`godot/krator/lplant/lplant_xanadu.gd`) draw the haze blossom's white blossom and the braided
+cloud tree's pastel blossom on `card.blossom`, the only blossom sheet with nine cells. Two faults in it: the sprigs are cream
+on brown twigs (their solid pixels average 0.50 / 0.41 / 0.29 linear), so reaching the species' near-white
+(`#f4f6f0`, `#eee2f8`) takes a tint of nearly x3 on blue that shows as grey; and the keying left stepped grey halos round
+every sprig (a tenth of the pixels shown at alpha 0.4 to 0.85), cut off now only by raising the alpha test to 0.82, which
+also thins the petals' soft edges. Its bottom row is racemes (wisteria's cells, kept). **1 prompt**, a 3 x 3 sheet.
+
+`card.blossom.white` (tintable; family `leaf`; a 3 x 3 sheet, each sprig's stem at the bottom centre of its cell):
+
+```
+Blossom card sheet on a fully transparent background, PNG with alpha, square,
+2048x2048, nine cells in a 3 x 3 grid, one spreading sprig of blossom centred
+in each cell with a little margin. Viewed straight from above, flat even
+shadowless lighting, as if scanned. Each sprig: a thin dark twig rising from
+the bottom centre of its cell and forking two or three times, crowded along
+its length with five-petalled blossoms 2 to 3 cm across, open flowers and a
+few buds, so dense the twig shows only in gaps, a few tiny pale green leaves
+at the bases. Petals a clean neutral white (#f4f4f2), the faintest violet
+blush at a few petal bases (#ece4f4), stamens pale yellow; twigs a dark
+plum-grey (#4a3a3e). Clean hard alpha edges with no halo, no grey or coloured
+fringe, no stepped or blocky edge. No shadow, no text, no border. Only the
+sprigs are opaque; everything else is transparent.
+```
+
+When it is delivered: run `tools/textures/cards.py` on the sheet, measure its mean (the cardmean step named in
+`lplant_xanadu.gd`'s header) into `MEAN`, set the haze blossom's and the braided cloud tree's `card` to
+`card.blossom.white`, drop their alpha test back to the default, and delete this section.

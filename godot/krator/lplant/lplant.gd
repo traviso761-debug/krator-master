@@ -11,7 +11,7 @@ extends RefCounted
 ## THE TURTLE: F(l) draws a branch segment of l metres, f(l) moves without drawing, + - yaw, & ^ pitch, / \ roll
 ## (degrees, default the preset's angle), [ ] push and pop (a child branch), L(s) a leaf card of s metres, $ rolls the
 ## turtle so its left axis is level. Other letters are apices: they draw nothing (the preset's `end` rules map them to
-## leaves once growth stops). Tropism bends each F toward the preset's `tropism` vector.
+## leaves once growth stops). Tropism bends each F toward the preset's `tropism` vector; Q(e) sets its strength for the rest of the branch.
 ##
 ## THE MESH: every branch is one swept tube (rings on parallel-transported frames, shared between segments, so a bough
 ## is round and continuous, not a stack of planks); radii follow the pipe model from the tips down (r^e = sum of the
@@ -26,7 +26,7 @@ extends RefCounted
 
 const KRand := preload("res://tests/rand/krand.gd")
 
-const TURTLE := "Ff+-&^/\\[]L$!"
+const TURTLE := "Ff+-&^/\\[]L$!Q"
 
 
 ## the hashed draws an expression may call (Expression's base instance)
@@ -63,6 +63,8 @@ var preset: Dictionary = {}
 var rules := {}                     # symbol -> Array of Rule
 var end_rules := {}                 # symbol -> Array of Rule (applied once, after the last generation)
 var errors: PackedStringArray = []
+# every F's length times this: 1, or set by build() to fit a preset's fit_h [lo, hi] (a height drawn per variant)
+var _len_scale := 1.0
 
 
 func _init(p_preset: Dictionary) -> void:
@@ -246,6 +248,8 @@ func interpret(str_: Array) -> Dictionary:
 	var trop: Vector3 = preset.get("tropism", Vector3.ZERO)
 	var trop_e := float(preset.get("tropism_e", 0.0))
 	var pos := Vector3.ZERO
+	# len_scale: every F's length times this (build() sets it to fit a preset's fit_h)
+	var ls := _len_scale
 	var H := Vector3.UP
 	var L := Vector3.LEFT
 	var U := Vector3.BACK
@@ -261,7 +265,7 @@ func interpret(str_: Array) -> Dictionary:
 		var v := float(a[0]) if a.size() > 0 else ang
 		match c:
 			"F", "f":
-				var l := float(a[0]) if a.size() > 0 else 1.0
+				var l := (float(a[0]) if a.size() > 0 else 1.0) * ls
 				if trop_e != 0.0 and trop != Vector3.ZERO:
 					var ax := H.cross(trop)
 					var amt := trop_e * ax.length()
@@ -299,8 +303,11 @@ func interpret(str_: Array) -> Dictionary:
 				if nl.length() > 1e-4:
 					L = nl.normalized()
 					U = H.cross(L).normalized()
+			"Q":
+				# the tropism's strength from here to the branch's end (a weeper's twigs: negative bends them down)
+				trop_e = float(a[0]) if a.size() > 0 else 0.0
 			"[":
-				stack.append([pos, H, L, U, cur, order])
+				stack.append([pos, H, L, U, cur, order, trop_e])
 				order += 1
 				branches.append({"pts": PackedVector3Array([pos]), "up0": U, "parent": cur, "at": (branches[cur]["pts"] as PackedVector3Array).size() - 1, "o": order})
 				cur = branches.size() - 1
@@ -314,6 +321,7 @@ func interpret(str_: Array) -> Dictionary:
 				U = s[3]
 				cur = s[4]
 				order = s[5]
+				trop_e = s[6]
 			"L":
 				leaves.append({"p": pos, "h": H, "u": U, "s": float(a[0]) if a.size() > 0 else 0.2, "o": order,
 					"b": cur, "at": (branches[cur]["pts"] as PackedVector3Array).size() - 1})
@@ -342,6 +350,13 @@ func radii(T: Dictionary) -> Array:
 		for k_v: Variant in (kids[i] as Array):
 			n += tips[int(k_v)]
 		tips[i] = n
+	# r_root: the bole's radius asked for (a species' rb): the exponent solved so the root's tips give it
+	var r_root := float(preset.get("r_root", 0.0))
+	if r_root > r_tip and br.size() > 0:
+		var n0 := 1.0
+		for k_v: Variant in (kids[0] as Array):
+			n0 += tips[int(k_v)]
+		e = clampf(log(maxf(n0, 2.0)) / log(r_root / r_tip), 1.4, 3.4)
 	var out: Array = []
 	for i in range(br.size()):
 		var pts: PackedVector3Array = br[i]["pts"]
@@ -455,7 +470,7 @@ func wood(T: Dictionary, R: Array, lod: Dictionary, buf: Buf) -> void:
 				acc += pts[j].distance_to(pts[j - 1]) / tile
 			vs[j] = acc
 		v_at[i] = vs
-		if pts.size() < 2 or rr[0] < float(lod["r_min"]):
+		if pts.size() < 2 or rr[0] < float(lod["r_min"]) * float(preset.get("lod_r_k", 1.0)):
 			continue
 		var start := pts.duplicate()
 		var rad := rr.duplicate()
@@ -596,11 +611,50 @@ static func crown_of(T: Dictionary) -> Dictionary:
 	return {"centre": c, "radius": maxf(0.05, ds[int(ds.size() * 0.9) - 1 if ds.size() > 1 else 0])}
 
 
+## the string read at a length scale fitting the preset's fit_h (its height drawn per variant: the species' band), else as written
+func _fitted(s: Array, seed: int) -> Dictionary:
+	_len_scale = 1.0
+	var T := interpret(s)
+	var fh: Array = preset.get("fit_h", [])
+	if fh.size() == 2:
+		var top := 0.0
+		for b_v: Variant in (T["branches"] as Array):
+			for p in ((b_v as Dictionary)["pts"] as PackedVector3Array):
+				top = maxf(top, p.y)
+		var want := lerpf(float(fh[0]), float(fh[1]), KRand.unit(KRand.hash_ints(seed, [91])))
+		if top > 0.01:
+			_len_scale = want / top
+			T = interpret(s)
+		_len_scale = 1.0
+	# fit_r [lo, hi]: the crown's reach drawn per variant, met by scaling the plan (x, z) within [0.55, 1.25]: a habit's
+	# grammar sets the shape, this trims a variant to its species' radius without bending its height
+	var fr: Array = preset.get("fit_r", [])
+	if fr.size() == 2:
+		var reach := 0.0
+		for b_v: Variant in (T["branches"] as Array):
+			for p in ((b_v as Dictionary)["pts"] as PackedVector3Array):
+				reach = maxf(reach, Vector2(p.x, p.z).length())
+		var want_r := lerpf(float(fr[0]), float(fr[1]), KRand.unit(KRand.hash_ints(seed, [92])))
+		if reach > 0.01:
+			var k := clampf(want_r / reach, 0.55, 1.25)
+			var sc := Vector3(k, 1.0, k)
+			for b_v: Variant in (T["branches"] as Array):
+				var b: Dictionary = b_v
+				var bp: PackedVector3Array = b["pts"]
+				for j in range(bp.size()):
+					bp[j] = bp[j] * sc
+				b["pts"] = bp
+			for l_v: Variant in (T["leaves"] as Array):
+				var lv: Dictionary = l_v
+				lv["p"] = (lv["p"] as Vector3) * sc
+	return T
+
+
 ## one variant, every LOD: {meshes: [ArrayMesh], tris: [int], centre, radius, height, ms, modules, leaves}
 func build(seed: int, lods: int = 3) -> Dictionary:
 	var t0 := Time.get_ticks_usec()
 	var s := derive(seed)
-	var T := interpret(s)
+	var T := _fitted(s, seed)
 	var R := radii(T)
 	var cr := crown_of(T)
 	var meshes: Array = []
@@ -623,7 +677,7 @@ func build(seed: int, lods: int = 3) -> Dictionary:
 ## the raw parts of one variant (for grafting onto a host: lplant_graft.gd), LOD 0 only, as a Buf
 func build_buf(seed: int, lod: int = 0) -> Dictionary:
 	var s := derive(seed)
-	var T := interpret(s)
+	var T := _fitted(s, seed)
 	var R := radii(T)
 	var cr := crown_of(T)
 	var buf := Buf.new()
