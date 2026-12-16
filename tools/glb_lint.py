@@ -292,6 +292,12 @@ def lint_materials(f, js, binc, opts):
             slots[slot] = src
             if ti.get('texCoord', 0) != 0:
                 f.warn('material', '%s: %s reads TEXCOORD_%d' % (name, slot, ti['texCoord']))
+        if 'baseColorTexture' in slots:
+            # a textured surface carries the set: the packs' Godot check fails one with a colour image alone
+            for need in ('normalTexture', 'metallicRoughnessTexture'):
+                if need not in slots:
+                    f.err('material', '%s has a base colour image and no %s' % (
+                        name, 'normal map' if need == 'normalTexture' else 'roughness (ORM) image'))
         if 'normalTexture' in slots:
             for other, src in slots.items():
                 if other != 'normalTexture' and src == slots['normalTexture']:
@@ -353,7 +359,10 @@ def lint_shape(f, js, opts):
                for k in range(3)):
             f.warn('sockets', '%s is %s, outside the prop' % (name, [round(v, 3) for v in p]))
     f.stats['sockets'] = socks
-    budget = opts.get('budget') or {}
+    budget = dict(opts.get('budget') or {})
+    # a category's own budget (`budget_by_category`, by the folder the file is in: Models/<category>/), over the pack's:
+    # a tent with its furnished interior is a building, not a prop
+    budget.update((opts.get('budget_by_category') or {}).get(os.path.basename(os.path.dirname(f.path)), {}))
     if budget.get('tris') and f.stats.get('tris', 0) > budget['tris']:
         f.warn('budget', '%d triangles, over %d' % (f.stats['tris'], budget['tris']))
     if budget.get('materials') and f.stats.get('materials', 0) > budget['materials']:
@@ -572,6 +581,7 @@ def main():
         with open(a.pack, encoding='utf-8') as fh:
             pk = json.load(fh)['pack']
         opts = {'pivot': pk.get('pivot'), 'budget': pk.get('budget', {}),
+                'budget_by_category': pk.get('budget_by_category', {}),
                 'texture_px': pk.get('budget', {}).get('texture_px'),
                 'animated': bool(pk.get('animated')), 'sockets': tuple(pk.get('sockets') or ())}
     paths = []

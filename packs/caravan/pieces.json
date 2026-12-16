@@ -1,0 +1,2000 @@
+{
+ "about": "Pack 2's binding list, carriers first (ASSET-PACK-PLANS.md section 3): the pack animals and the wagons, each with the beds the cargo pack's goods are laid on. Read by tools/pack/export_rigs.py. Then the camp half: the tents (from the tents kit) and the camp gear (from the catalog props), and the camps laid out from them (tools/pack/camp.py).",
+ "pack": {
+  "id": "caravan",
+  "folder": "Caravan",
+  "title": "Caravans and Camps",
+  "version": "0.1.0",
+  "pivot": "ground",
+  "animated": true,
+  "budget": {
+   "tris": 16000,
+   "materials": 4,
+   "texture_px": 1024
+  },
+  "cargo": {
+   "folder": "Cargo"
+  },
+  "sockets": [
+   "Socket_Hitch",
+   "Socket_Lead",
+   "Socket_Halter",
+   "Socket_Rider",
+   "Socket_Load",
+   "Socket_Load_Left",
+   "Socket_Load_Right",
+   "Socket_Load_Top",
+   "Socket_Load_Front",
+   "Socket_Load_Rear",
+   "Socket_Door",
+   "Socket_Door_2",
+   "Socket_Door_3",
+   "Socket_Door_4",
+   "Socket_Hearth",
+   "Socket_Hearth_2",
+   "Socket_Lamp",
+   "Socket_Lamp_2",
+   "Socket_Lamp_3",
+   "Socket_Lamp_4"
+  ],
+  "budget_by_category": {
+   "tents": {
+    "tris": 30000,
+    "materials": 32
+   },
+   "camp": {
+    "tris": 12000,
+    "materials": 8
+   }
+  }
+ },
+ "categories": {
+  "animals": "Pack and draught animals",
+  "wagons": "Wagons, carts and sledges",
+  "tents": "Tents, shelters and struck tents",
+  "camp": "Camp gear: bedding, fire and cooking, water, tack, light, stores"
+ },
+ "sources": {
+  "fauna": "godot/data/vehicles/fauna_rigged.glb",
+  "frontier": "godot/data/vehicles/frontier_barges_wagons_artillery.glb",
+  "sledges": "godot/data/vehicles/fellgang_sledges_and_vardos.glb",
+  "carts": {
+   "path": "godot/data/vehicles/carts-sleds.glb",
+   "roots": "children"
+  },
+  "tents": {
+   "path": "godot/data/kits/tents.glb",
+   "roots": "children"
+  },
+  "cat0": {
+   "path": "godot/data/vehicles/catalog-props.glb",
+   "roots": "children",
+   "only": [
+    "coyote_work_goatskin_tripod_churn__v0",
+    "dasri_floor_bed_roll__v0",
+    "dasri_khurj_saddlebags__v0",
+    "dasri_packed_pots_net__v0",
+    "dasri_packed_rug_roll__v0",
+    "dasri_packed_travel_chest__v0",
+    "dasri_qirba_waterskin_empty__v0",
+    "dasri_qirba_waterskin_full__v0",
+    "dasri_work_camp_well_head__v0",
+    "dil_veteran_campaign_bench__v0",
+    "fellgang_common_brazier__v0",
+    "generic_trade_hayrack__v0",
+    "iziz_vassal_roasting_spit__v0",
+    "kimr_poor_sooty_cookpot__v0",
+    "painted_raided_iron_kettle__v0",
+    "war_camp_armour_stand__v0",
+    "war_contubernium_bedroll_row__v0",
+    "war_janissary_kazan_cauldron__v0",
+    "war_principia_command_map_table__v0",
+    "xanadu_caravan_folding_tea_table__v0"
+   ]
+  },
+  "cat1": {
+   "path": "godot/data/vehicles/catalog-props-1.glb",
+   "roots": "children",
+   "only": [
+    "ashnomad_fire_pit__v0",
+    "ashnomad_lantern_pole__v0",
+    "ashnomad_saddle_bags__v0",
+    "br_h_fire_pit__v0",
+    "br_h_hitching_rail__v0",
+    "br_h_saddle_trestle__v0",
+    "br_woodpile__v0",
+    "generic_stew_pot__v0",
+    "hayrant_yak_pelt_mat__v0"
+   ]
+  },
+  "cat2": {
+   "path": "godot/data/vehicles/catalog-props-2.glb",
+   "roots": "children",
+   "only": [
+    "khaayken_poor_hide_bucket__v0",
+    "nomad_brazier__v0",
+    "nomad_camel_saddle_rack__v0",
+    "nomad_coffee_hearth__v0",
+    "nomad_common_saddle_rack__v0",
+    "nomad_floor_lantern__v0",
+    "nomad_hanging_lantern__v0",
+    "nomad_horse_saddle_rack__v0",
+    "nomad_tray_table__v0",
+    "nomad_water_skins__v0",
+    "pa_camp_fire__v0",
+    "yuni_nomad_bedroll__v0"
+   ]
+  }
+ },
+ "socket_use": {
+  "Socket_Hitch": "where a trace, a pole or a drawbar is made fast: an animal's to a wagon's",
+  "Socket_Lead": "the end of a lead rope, at the head",
+  "Socket_Halter": "a halter or a bell, at the head",
+  "Socket_Rider": "where a rider sits",
+  "Socket_Load": "the middle of a wagon bed's floor",
+  "Socket_Load_Left": "the middle of the left pannier's floor",
+  "Socket_Load_Right": "the middle of the right pannier's floor",
+  "Socket_Load_Top": "the middle of the top load's floor, over the saddle",
+  "Socket_Load_Front": "the middle of the front bed's floor",
+  "Socket_Load_Rear": "the middle of the rear bed's floor",
+  "Socket_Door": "the middle of a doorway's sill, its +Z facing out of the tent",
+  "Socket_Hearth": "a hearth's flame: a warm light and smoke",
+  "Socket_Lamp": "a hung lamp: a light"
+ },
+ "drop": [
+  "-convcolonly$",
+  "_Anchor$",
+  "^LeadRopeHook_"
+ ],
+ "nodes": {
+  "HitchSocket": "Socket_Hitch",
+  "DraftHitch": "Socket_Hitch",
+  "DraftYokeHitch": "Socket_Hitch",
+  "Socket_LeadRope": "Socket_Lead",
+  "Pivot_Wheel_FL": "Wheel_FL",
+  "Pivot_Wheel_FR": "Wheel_FR",
+  "Pivot_Wheel_RL": "Wheel_RL",
+  "Pivot_Wheel_RR": "Wheel_RR",
+  "Pivot_Axle_F": "Axle_F",
+  "Pivot_Wheels": "Axle",
+  "Pivot_BrakeClaw": "Brake"
+ },
+ "materials": {
+  "FaunaDraftPBR": "hide",
+  "Cluster2CaravanRemeshPBR": "coat",
+  "EsperSoltaFaunaPBR": "hide_dry",
+  "EHighlandsFaunaPBR": "hide_hill",
+  "Cluster1YuniQiblaiTackPBR": "harness",
+  "CompassZeroIronTackPBR": "harness_bronze",
+  "FrontierVehiclesPBR": "timber",
+  "FellgangVehiclesPBR": "timber"
+ },
+ "rigs": {
+  "donkey": {
+   "from": "fauna#donkey",
+   "category": "animals",
+   "kind": "animal",
+   "parts": {
+    "donkey_Mesh": "Body"
+   }
+  },
+  "mule": {
+   "from": "fauna#mule",
+   "category": "animals",
+   "kind": "animal",
+   "parts": {
+    "mule_Mesh": "Body"
+   }
+  },
+  "horse": {
+   "from": "fauna#horse",
+   "category": "animals",
+   "kind": "animal",
+   "parts": {
+    "horse_Mesh": "Body"
+   }
+  },
+  "camel": {
+   "from": "fauna#bactrian-camel",
+   "category": "animals",
+   "kind": "animal",
+   "parts": {
+    "bactrian-camel_Mesh": "Body"
+   }
+  },
+  "dromedary": {
+   "from": "fauna#dromedary",
+   "category": "animals",
+   "kind": "animal",
+   "parts": {
+    "dromedary_Mesh": "Body"
+   }
+  },
+  "yak": {
+   "from": "fauna#yak",
+   "category": "animals",
+   "kind": "animal",
+   "parts": {
+    "yak_Mesh": "Body"
+   }
+  },
+  "buffalo": {
+   "from": "fauna#water-buffalo",
+   "category": "animals",
+   "kind": "animal",
+   "parts": {
+    "water-buffalo_Mesh": "Body"
+   }
+  },
+  "llama": {
+   "from": "fauna#llama",
+   "category": "animals",
+   "kind": "animal",
+   "parts": {
+    "llama_Mesh": "Body"
+   }
+  },
+  "pony": {
+   "from": "fauna#hill_pony",
+   "category": "animals",
+   "kind": "animal",
+   "parts": {
+    "hill_pony_Mesh": "Body"
+   }
+  },
+  "hill_mule": {
+   "from": "fauna#mule_rigged",
+   "category": "animals",
+   "kind": "animal",
+   "parts": {
+    "mule_rigged_Mesh": "Body"
+   }
+  },
+  "goat": {
+   "from": "fauna#goat",
+   "category": "animals",
+   "kind": "animal",
+   "parts": {
+    "goat_Mesh": "Body"
+   }
+  },
+  "sheep": {
+   "from": "fauna#sheep",
+   "category": "animals",
+   "kind": "animal",
+   "parts": {
+    "sheep_Mesh": "Body"
+   }
+  },
+  "herding_dog": {
+   "from": "fauna#herding-dog",
+   "category": "animals",
+   "kind": "animal",
+   "parts": {
+    "herding-dog_Mesh": "Body"
+   }
+  },
+  "donkey_ore_panniers": {
+   "from": "fauna#donkey",
+   "category": "animals",
+   "kind": "animal",
+   "of": "donkey",
+   "parts": {
+    "donkey_Mesh": "Body",
+    "Slot_Tack_OreTrain": "Harness"
+   }
+  },
+  "donkey_water_jars": {
+   "from": "fauna#donkey",
+   "category": "animals",
+   "kind": "animal",
+   "of": "donkey",
+   "parts": {
+    "donkey_Mesh": "Body",
+    "Slot_Tack_WaterPanniers": "Harness"
+   }
+  },
+  "donkey_salt_baskets": {
+   "from": "fauna#donkey",
+   "category": "animals",
+   "kind": "animal",
+   "of": "donkey",
+   "parts": {
+    "donkey_Mesh": "Body",
+    "Slot_Tack_SaltPanniers": "Harness"
+   }
+  },
+  "donkey_waterskins": {
+   "from": "fauna#donkey",
+   "category": "animals",
+   "kind": "animal",
+   "of": "donkey",
+   "parts": {
+    "donkey_Mesh": "Body",
+    "Slot_Tack_QirbaFull": "Harness"
+   }
+  },
+  "donkey_waterskins_empty": {
+   "from": "fauna#donkey",
+   "category": "animals",
+   "kind": "animal",
+   "of": "donkey",
+   "parts": {
+    "donkey_Mesh": "Body",
+    "Slot_Tack_QirbaEmpty": "Harness"
+   }
+  },
+  "mule_draught_harness": {
+   "from": "fauna#mule",
+   "category": "animals",
+   "kind": "animal",
+   "of": "mule",
+   "parts": {
+    "mule_Mesh": "Body",
+    "Slot_Tack_TravellerVardo": "Harness"
+   }
+  },
+  "mule_pack_load": {
+   "from": "fauna#mule",
+   "category": "animals",
+   "kind": "animal",
+   "of": "mule",
+   "parts": {
+    "mule_Mesh": "Body",
+    "Slot_Tack_FellDrover": "Harness"
+   }
+  },
+  "horse_riding_saddle": {
+   "from": "fauna#horse",
+   "category": "animals",
+   "kind": "animal",
+   "of": "horse",
+   "parts": {
+    "horse_Mesh": "Body",
+    "Slot_Tack_Tempest": "Harness"
+   }
+  },
+  "horse_draught_harness": {
+   "from": "fauna#horse",
+   "category": "animals",
+   "kind": "animal",
+   "of": "horse",
+   "parts": {
+    "horse_Mesh": "Body",
+    "Slot_Tack_TravellerVardo": "Harness"
+   }
+  },
+  "horse_pack_load": {
+   "from": "fauna#horse",
+   "category": "animals",
+   "kind": "animal",
+   "of": "horse",
+   "parts": {
+    "horse_Mesh": "Body",
+    "Slot_Tack_FellDrover": "Harness"
+   }
+  },
+  "camel_chest_load": {
+   "from": "fauna#bactrian-camel",
+   "category": "animals",
+   "kind": "animal",
+   "of": "camel",
+   "parts": {
+    "bactrian-camel_Mesh": "Body",
+    "Slot_Tack_YuniGuild": "Harness"
+   }
+  },
+  "camel_bale_load": {
+   "from": "fauna#bactrian-camel",
+   "category": "animals",
+   "kind": "animal",
+   "of": "camel",
+   "parts": {
+    "bactrian-camel_Mesh": "Body",
+    "Slot_Tack_XanaduCaravan": "Harness"
+   }
+  },
+  "dromedary_riding_saddle": {
+   "from": "fauna#dromedary",
+   "category": "animals",
+   "kind": "animal",
+   "of": "dromedary",
+   "parts": {
+    "dromedary_Mesh": "Body",
+    "Slot_Tack_ShadadRiding": "Harness"
+   }
+  },
+  "dromedary_pack_frame": {
+   "from": "fauna#dromedary",
+   "category": "animals",
+   "kind": "animal",
+   "of": "dromedary",
+   "parts": {
+    "dromedary_Mesh": "Body",
+    "Slot_Tack_HawiyaEmpty": "Harness"
+   },
+   "load": {
+    "holds_kg": 130,
+    "source": "the game's pack_kg (godot/data/sim/marches_raid_demo.json)",
+    "beds": [
+     {
+      "socket": "Socket_Load_Left",
+      "on": "Spine",
+      "beside": "Harness",
+      "side": "left",
+      "size": [
+       0.36,
+       0.7
+      ],
+      "depth": 0.5,
+      "drop": 0.4
+     },
+     {
+      "socket": "Socket_Load_Right",
+      "on": "Spine",
+      "beside": "Harness",
+      "side": "right",
+      "size": [
+       0.36,
+       0.7
+      ],
+      "depth": 0.5,
+      "drop": 0.4
+     },
+     {
+      "socket": "Socket_Load_Top",
+      "on": "Spine",
+      "over": "Harness",
+      "size": [
+       0.95,
+       0.85
+      ],
+      "depth": 0.55
+     }
+    ]
+   }
+  },
+  "dromedary_half_load": {
+   "from": "fauna#dromedary",
+   "category": "animals",
+   "kind": "animal",
+   "of": "dromedary",
+   "parts": {
+    "dromedary_Mesh": "Body",
+    "Slot_Tack_HalfLoad": "Harness"
+   }
+  },
+  "dromedary_full_load": {
+   "from": "fauna#dromedary",
+   "category": "animals",
+   "kind": "animal",
+   "of": "dromedary",
+   "parts": {
+    "dromedary_Mesh": "Body",
+    "Slot_Tack_FullLoad": "Harness"
+   }
+  },
+  "yak_pack_load": {
+   "from": "fauna#yak",
+   "category": "animals",
+   "kind": "animal",
+   "of": "yak",
+   "parts": {
+    "yak_Mesh": "Body",
+    "Slot_Tack_Oidong": "Harness"
+   }
+  },
+  "yak_caravan_load": {
+   "from": "fauna#yak",
+   "category": "animals",
+   "kind": "animal",
+   "of": "yak",
+   "parts": {
+    "yak_Mesh": "Body",
+    "Slot_Tack_XanaduSilkTea": "Harness"
+   }
+  },
+  "yak_bedroll_load": {
+   "from": "fauna#yak",
+   "category": "animals",
+   "kind": "animal",
+   "of": "yak",
+   "parts": {
+    "yak_Mesh": "Body",
+    "Slot_Tack_TwoHorns": "Harness"
+   }
+  },
+  "buffalo_milk_churns": {
+   "from": "fauna#water-buffalo",
+   "category": "animals",
+   "kind": "animal",
+   "of": "buffalo",
+   "parts": {
+    "water-buffalo_Mesh": "Body",
+    "Slot_Tack_Dairy": "Harness"
+   }
+  },
+  "buffalo_plough_yoke": {
+   "from": "fauna#water-buffalo",
+   "category": "animals",
+   "kind": "animal",
+   "of": "buffalo",
+   "parts": {
+    "water-buffalo_Mesh": "Body",
+    "Slot_Tack_Plough": "Harness"
+   }
+  },
+  "buffalo_reed_pack": {
+   "from": "fauna#water-buffalo",
+   "category": "animals",
+   "kind": "animal",
+   "of": "buffalo",
+   "parts": {
+    "water-buffalo_Mesh": "Body",
+    "Slot_Tack_ReedLakeChakanaPack": "Harness"
+   }
+  },
+  "llama_pack_load": {
+   "from": "fauna#llama",
+   "category": "animals",
+   "kind": "animal",
+   "of": "llama",
+   "parts": {
+    "llama_Mesh": "Body",
+    "Slot_Tack_GuariPack": "Harness"
+   }
+  },
+  "pony_tent_load": {
+   "from": "fauna#hill_pony",
+   "category": "animals",
+   "kind": "animal",
+   "of": "pony",
+   "parts": {
+    "hill_pony_Mesh": "Body",
+    "Slot_Tack_HerderTent": "Harness"
+   }
+  },
+  "pony_iron_load": {
+   "from": "fauna#hill_pony",
+   "category": "animals",
+   "kind": "animal",
+   "of": "pony",
+   "parts": {
+    "hill_pony_Mesh": "Body",
+    "Slot_Tack_PonyIronTally": "Harness"
+   }
+  },
+  "hill_mule_iron_load": {
+   "from": "fauna#mule_rigged",
+   "category": "animals",
+   "kind": "animal",
+   "of": "hill_mule",
+   "parts": {
+    "mule_rigged_Mesh": "Body",
+    "Slot_Tack_IronTally": "Harness"
+   }
+  },
+  "hill_mule_tent_load": {
+   "from": "fauna#mule_rigged",
+   "category": "animals",
+   "kind": "animal",
+   "of": "hill_mule",
+   "parts": {
+    "mule_rigged_Mesh": "Body",
+    "Slot_Tack_MuleHerderTent": "Harness"
+   }
+  },
+  "hill_mule_pannier_saddle": {
+   "from": "fauna#mule_rigged",
+   "category": "animals",
+   "kind": "animal",
+   "of": "hill_mule",
+   "parts": {
+    "mule_rigged_Mesh": "Body",
+    "Slot_Tack_CompassBronze": "Harness"
+   },
+   "load": {
+    "holds_kg": 75,
+    "source": "the game's pack_kg for a mule",
+    "beds": [
+     {
+      "socket": "Socket_Load_Left",
+      "on": "Spine",
+      "beside": "Harness",
+      "side": "left",
+      "size": [
+       0.32,
+       0.55
+      ],
+      "depth": 0.42,
+      "drop": 0.17
+     },
+     {
+      "socket": "Socket_Load_Right",
+      "on": "Spine",
+      "beside": "Harness",
+      "side": "right",
+      "size": [
+       0.32,
+       0.55
+      ],
+      "depth": 0.42,
+      "drop": 0.17
+     },
+     {
+      "socket": "Socket_Load_Top",
+      "on": "Spine",
+      "over": "Harness",
+      "size": [
+       0.95,
+       0.85
+      ],
+      "depth": 0.55
+     }
+    ]
+   },
+   "strip_panniers": "Harness"
+  },
+  "donkey_pannier_saddle": {
+   "from": "fauna#donkey",
+   "category": "animals",
+   "kind": "animal",
+   "of": "donkey",
+   "parts": {
+    "donkey_Mesh": "Body"
+   },
+   "borrow": {
+    "from": "fauna#mule_rigged",
+    "part": "Slot_Tack_CompassBronze",
+    "body": "mule_rigged_Mesh",
+    "as": "Harness"
+   },
+   "load": {
+    "holds_kg": 50,
+    "source": "the game's pack_kg (godot/data/sim/marches_raid_demo.json)",
+    "beds": [
+     {
+      "socket": "Socket_Load_Left",
+      "on": "Spine",
+      "beside": "Harness",
+      "side": "left",
+      "size": [
+       0.28,
+       0.5
+      ],
+      "depth": 0.38,
+      "drop": 0.17
+     },
+     {
+      "socket": "Socket_Load_Right",
+      "on": "Spine",
+      "beside": "Harness",
+      "side": "right",
+      "size": [
+       0.28,
+       0.5
+      ],
+      "depth": 0.38,
+      "drop": 0.17
+     },
+     {
+      "socket": "Socket_Load_Top",
+      "on": "Spine",
+      "over": "Harness",
+      "size": [
+       0.95,
+       0.85
+      ],
+      "depth": 0.55
+     }
+    ]
+   },
+   "strip_panniers": "Harness"
+  },
+  "mule_pannier_saddle": {
+   "from": "fauna#mule",
+   "category": "animals",
+   "kind": "animal",
+   "of": "mule",
+   "parts": {
+    "mule_Mesh": "Body"
+   },
+   "borrow": {
+    "from": "fauna#mule_rigged",
+    "part": "Slot_Tack_CompassBronze",
+    "body": "mule_rigged_Mesh",
+    "as": "Harness"
+   },
+   "load": {
+    "holds_kg": 75,
+    "source": "the game's pack_kg (godot/data/sim/marches_raid_demo.json)",
+    "beds": [
+     {
+      "socket": "Socket_Load_Left",
+      "on": "Spine",
+      "beside": "Harness",
+      "side": "left",
+      "size": [
+       0.32,
+       0.55
+      ],
+      "depth": 0.42,
+      "drop": 0.17
+     },
+     {
+      "socket": "Socket_Load_Right",
+      "on": "Spine",
+      "beside": "Harness",
+      "side": "right",
+      "size": [
+       0.32,
+       0.55
+      ],
+      "depth": 0.42,
+      "drop": 0.17
+     },
+     {
+      "socket": "Socket_Load_Top",
+      "on": "Spine",
+      "over": "Harness",
+      "size": [
+       0.95,
+       0.85
+      ],
+      "depth": 0.55
+     }
+    ]
+   },
+   "strip_panniers": "Harness"
+  },
+  "horse_pannier_saddle": {
+   "from": "fauna#horse",
+   "category": "animals",
+   "kind": "animal",
+   "of": "horse",
+   "parts": {
+    "horse_Mesh": "Body"
+   },
+   "borrow": {
+    "from": "fauna#mule_rigged",
+    "part": "Slot_Tack_CompassBronze",
+    "body": "mule_rigged_Mesh",
+    "as": "Harness"
+   },
+   "load": {
+    "holds_kg": 80,
+    "source": "the game's pack_kg (godot/data/sim/marches_raid_demo.json)",
+    "beds": [
+     {
+      "socket": "Socket_Load_Left",
+      "on": "Spine",
+      "beside": "Harness",
+      "side": "left",
+      "size": [
+       0.32,
+       0.55
+      ],
+      "depth": 0.42,
+      "drop": 0.17
+     },
+     {
+      "socket": "Socket_Load_Right",
+      "on": "Spine",
+      "beside": "Harness",
+      "side": "right",
+      "size": [
+       0.32,
+       0.55
+      ],
+      "depth": 0.42,
+      "drop": 0.17
+     },
+     {
+      "socket": "Socket_Load_Top",
+      "on": "Spine",
+      "over": "Harness",
+      "size": [
+       0.95,
+       0.85
+      ],
+      "depth": 0.55
+     }
+    ]
+   },
+   "strip_panniers": "Harness"
+  },
+  "pony_pannier_saddle": {
+   "from": "fauna#hill_pony",
+   "category": "animals",
+   "kind": "animal",
+   "of": "pony",
+   "parts": {
+    "hill_pony_Mesh": "Body"
+   },
+   "borrow": {
+    "from": "fauna#mule_rigged",
+    "part": "Slot_Tack_CompassBronze",
+    "body": "mule_rigged_Mesh",
+    "as": "Harness"
+   },
+   "load": {
+    "holds_kg": 60,
+    "source": "set for this pack, not from the game: review",
+    "beds": [
+     {
+      "socket": "Socket_Load_Left",
+      "on": "Spine",
+      "beside": "Harness",
+      "side": "left",
+      "size": [
+       0.28,
+       0.48
+      ],
+      "depth": 0.36,
+      "drop": 0.17
+     },
+     {
+      "socket": "Socket_Load_Right",
+      "on": "Spine",
+      "beside": "Harness",
+      "side": "right",
+      "size": [
+       0.28,
+       0.48
+      ],
+      "depth": 0.36,
+      "drop": 0.17
+     },
+     {
+      "socket": "Socket_Load_Top",
+      "on": "Spine",
+      "over": "Harness",
+      "size": [
+       0.95,
+       0.85
+      ],
+      "depth": 0.55
+     }
+    ]
+   },
+   "strip_panniers": "Harness"
+  },
+  "yak_pannier_saddle": {
+   "from": "fauna#yak",
+   "category": "animals",
+   "kind": "animal",
+   "of": "yak",
+   "parts": {
+    "yak_Mesh": "Body"
+   },
+   "borrow": {
+    "from": "fauna#mule_rigged",
+    "part": "Slot_Tack_CompassBronze",
+    "body": "mule_rigged_Mesh",
+    "as": "Harness"
+   },
+   "load": {
+    "holds_kg": 70,
+    "source": "the game's pack_kg (godot/data/sim/marches_raid_demo.json)",
+    "beds": [
+     {
+      "socket": "Socket_Load_Left",
+      "on": "Spine",
+      "beside": "Harness",
+      "side": "left",
+      "size": [
+       0.32,
+       0.55
+      ],
+      "depth": 0.42,
+      "drop": 0.17
+     },
+     {
+      "socket": "Socket_Load_Right",
+      "on": "Spine",
+      "beside": "Harness",
+      "side": "right",
+      "size": [
+       0.32,
+       0.55
+      ],
+      "depth": 0.42,
+      "drop": 0.17
+     },
+     {
+      "socket": "Socket_Load_Top",
+      "on": "Spine",
+      "over": "Harness",
+      "size": [
+       0.95,
+       0.85
+      ],
+      "depth": 0.55
+     }
+    ]
+   },
+   "strip_panniers": "Harness"
+  },
+  "buffalo_pannier_saddle": {
+   "from": "fauna#water-buffalo",
+   "category": "animals",
+   "kind": "animal",
+   "of": "buffalo",
+   "parts": {
+    "water-buffalo_Mesh": "Body"
+   },
+   "borrow": {
+    "from": "fauna#mule_rigged",
+    "part": "Slot_Tack_CompassBronze",
+    "body": "mule_rigged_Mesh",
+    "as": "Harness"
+   },
+   "load": {
+    "holds_kg": 90,
+    "source": "the game's pack_kg (godot/data/sim/marches_raid_demo.json)",
+    "beds": [
+     {
+      "socket": "Socket_Load_Left",
+      "on": "Spine",
+      "beside": "Harness",
+      "side": "left",
+      "size": [
+       0.34,
+       0.6
+      ],
+      "depth": 0.45,
+      "drop": 0.17
+     },
+     {
+      "socket": "Socket_Load_Right",
+      "on": "Spine",
+      "beside": "Harness",
+      "side": "right",
+      "size": [
+       0.34,
+       0.6
+      ],
+      "depth": 0.45,
+      "drop": 0.17
+     },
+     {
+      "socket": "Socket_Load_Top",
+      "on": "Spine",
+      "over": "Harness",
+      "size": [
+       0.95,
+       0.85
+      ],
+      "depth": 0.55
+     }
+    ]
+   },
+   "strip_panniers": "Harness"
+  },
+  "llama_pannier_saddle": {
+   "from": "fauna#llama",
+   "category": "animals",
+   "kind": "animal",
+   "of": "llama",
+   "parts": {
+    "llama_Mesh": "Body"
+   },
+   "borrow": {
+    "from": "fauna#mule_rigged",
+    "part": "Slot_Tack_CompassBronze",
+    "body": "mule_rigged_Mesh",
+    "as": "Harness"
+   },
+   "load": {
+    "holds_kg": 30,
+    "source": "set for this pack, not from the game: review",
+    "beds": [
+     {
+      "socket": "Socket_Load_Left",
+      "on": "Spine",
+      "beside": "Harness",
+      "side": "left",
+      "size": [
+       0.24,
+       0.42
+      ],
+      "depth": 0.32,
+      "drop": 0.17
+     },
+     {
+      "socket": "Socket_Load_Right",
+      "on": "Spine",
+      "beside": "Harness",
+      "side": "right",
+      "size": [
+       0.24,
+       0.42
+      ],
+      "depth": 0.32,
+      "drop": 0.17
+     },
+     {
+      "socket": "Socket_Load_Top",
+      "on": "Spine",
+      "over": "Harness",
+      "size": [
+       0.75,
+       0.65
+      ],
+      "depth": 0.45
+     }
+    ]
+   },
+   "strip_panniers": "Harness"
+  },
+  "covered_wagon": {
+   "from": "frontier#yuni_high_wheel_caravan_wagon",
+   "category": "wagons",
+   "kind": "wagon",
+   "parts": {
+    "WagonBody": "Body",
+    "Pivot_Wheel_FL": "Wheel_FL",
+    "Pivot_Wheel_FR": "Wheel_FR",
+    "Pivot_Wheel_RL": "Wheel_RL",
+    "Pivot_Wheel_RR": "Wheel_RR"
+   },
+   "load": {
+    "holds_kg": 2000,
+    "source": "set for this pack, not from the game: review",
+    "beds": [
+     {
+      "socket": "Socket_Load",
+      "at": [
+       0.0,
+       1.08,
+       -0.2
+      ],
+      "size": [
+       1.7,
+       4.4
+      ],
+      "depth": 1.2
+     }
+    ]
+   }
+  },
+  "cask_dray": {
+   "from": "frontier#fc_narrow_wynd_cask_dray",
+   "category": "wagons",
+   "kind": "wagon",
+   "parts": {
+    "DrayBody": "Body",
+    "Pivot_Wheel_L": "Wheel_L",
+    "Pivot_Wheel_R": "Wheel_R"
+   }
+  },
+  "flat_dray": {
+   "from": "frontier#cut_marble_coal_sledge_dray",
+   "category": "wagons",
+   "kind": "wagon",
+   "parts": {
+    "DrayBody": "Body",
+    "Pivot_BrakeLever": "Brake_Lever",
+    "Pivot_Wheel_FL": "Wheel_FL",
+    "Pivot_Wheel_FR": "Wheel_FR",
+    "Pivot_Wheel_RL": "Wheel_RL",
+    "Pivot_Wheel_RR": "Wheel_RR"
+   },
+   "load": {
+    "holds_kg": 2500,
+    "source": "set for this pack, not from the game: review",
+    "beds": [
+     {
+      "socket": "Socket_Load",
+      "at": [
+       0.0,
+       0.42,
+       -0.15
+      ],
+      "size": [
+       1.4,
+       3.7
+      ],
+      "depth": 1.0
+     }
+    ]
+   }
+  },
+  "canopy_carriage": {
+   "from": "frontier#jj_royal_state_howdah_cart",
+   "category": "wagons",
+   "kind": "wagon",
+   "parts": {
+    "CarriageBody": "Body",
+    "Pivot_Wheel_L": "Wheel_L",
+    "Pivot_Wheel_R": "Wheel_R"
+   }
+  },
+  "bowtop_wagon": {
+   "from": "sledges#fg_traveller_bowtop_vardo",
+   "category": "wagons",
+   "kind": "wagon",
+   "parts": {
+    "VardoBody": "Body",
+    "Axle_F_Mesh": "Axle_F_Beam",
+    "Wheel_FL_Mesh": "Rim_FL",
+    "Wheel_FR_Mesh": "Rim_FR",
+    "Wheel_RL_Mesh": "Rim_RL",
+    "Wheel_RR_Mesh": "Rim_RR"
+   }
+  },
+  "sledge": {
+   "from": "sledges#fg_tyre_runner_ice_sledge",
+   "category": "wagons",
+   "kind": "wagon",
+   "parts": {
+    "SledgeBody": "Body",
+    "BrakeClaw_Mesh": "Brake_Claw"
+   },
+   "load": {
+    "holds_kg": 600,
+    "source": "set for this pack, not from the game: review",
+    "beds": [
+     {
+      "socket": "Socket_Load",
+      "at": [
+       0.0,
+       0.52,
+       -0.1
+      ],
+      "size": [
+       1.24,
+       2.4
+      ],
+      "depth": 0.8
+     }
+    ]
+   }
+  },
+  "open_wagon": {
+   "from": "carts#hl_rep_wagon__v0",
+   "drop_fams": [
+    "thatch"
+   ],
+   "why_dropped": "the hood, which hooded_wagon keeps",
+   "category": "wagons",
+   "kind": "wagon",
+   "bake": "library",
+   "load": {
+    "holds_kg": 1500,
+    "source": "set for this pack, not from the game: review",
+    "beds": [
+     {
+      "socket": "Socket_Load",
+      "at": [
+       0.0,
+       0.82,
+       -1.08
+      ],
+      "size": [
+       1.4,
+       2.96
+      ],
+      "depth": 0.42
+     }
+    ]
+   }
+  },
+  "hooded_wagon": {
+   "from": "carts#hl_rep_wagon__v0",
+   "category": "wagons",
+   "kind": "wagon",
+   "bake": "library",
+   "load": {
+    "holds_kg": 1500,
+    "source": "set for this pack, not from the game: review",
+    "beds": [
+     {
+      "socket": "Socket_Load",
+      "at": [
+       0.0,
+       0.82,
+       -1.08
+      ],
+      "size": [
+       1.4,
+       2.96
+      ],
+      "depth": 1.0
+     }
+    ]
+   }
+  },
+  "farm_cart": {
+   "from": "carts#hl_rep_farm_cart__v0",
+   "drop_fams": [
+    "cloth"
+   ],
+   "why_dropped": "sacks drawn on the bed: the cargo pack's goods go there instead",
+   "category": "wagons",
+   "kind": "wagon",
+   "bake": "library",
+   "load": {
+    "holds_kg": 800,
+    "source": "set for this pack, not from the game: review",
+    "beds": [
+     {
+      "socket": "Socket_Load",
+      "at": [
+       0.0,
+       0.99,
+       -1.11
+      ],
+      "size": [
+       1.48,
+       2.76
+      ],
+      "depth": 0.4
+     }
+    ]
+   }
+  },
+  "hooded_cart": {
+   "from": "carts#hl_rep_farm_cart__v1",
+   "category": "wagons",
+   "kind": "wagon",
+   "bake": "library",
+   "load": {
+    "holds_kg": 800,
+    "source": "set for this pack, not from the game: review",
+    "beds": [
+     {
+      "socket": "Socket_Load",
+      "at": [
+       0.0,
+       0.99,
+       -1.11
+      ],
+      "size": [
+       1.48,
+       2.56
+      ],
+      "depth": 1.0
+     }
+    ]
+   }
+  },
+  "hand_cart": {
+   "from": "carts#hl_rep_hand_cart__v0",
+   "turn": 180,
+   "category": "wagons",
+   "kind": "wagon",
+   "bake": "library",
+   "load": {
+    "holds_kg": 150,
+    "source": "set for this pack, not from the game: review",
+    "beds": [
+     {
+      "socket": "Socket_Load",
+      "at": [
+       0.0,
+       0.63,
+       -0.55
+      ],
+      "size": [
+       0.96,
+       1.56
+      ],
+      "depth": 0.5
+     }
+    ]
+   }
+  },
+  "plank_cart": {
+   "from": "carts#hl_rus_cart__v0",
+   "category": "wagons",
+   "kind": "wagon",
+   "bake": "library",
+   "load": {
+    "holds_kg": 500,
+    "source": "set for this pack, not from the game: review",
+    "beds": [
+     {
+      "socket": "Socket_Load",
+      "at": [
+       0.0,
+       1.05,
+       -0.76
+      ],
+      "size": [
+       1.26,
+       2.16
+      ],
+      "depth": 0.6
+     }
+    ]
+   }
+  },
+  "camel_cart": {
+   "from": "carts#nomad_camel_cart__v0",
+   "max_colours": 3,
+   "drop_nodes": [
+    "nomad_camel_cart__v0_s3",
+    "nomad_camel_cart__v0_s4",
+    "nomad_camel_cart__v0_s5",
+    "nomad_camel_cart__v0_s6",
+    "nomad_camel_cart__v0_s7",
+    "nomad_camel_cart__v0_s8",
+    "nomad_camel_cart__v0_s9",
+    "nomad_camel_cart__v0_s10"
+   ],
+   "why_dropped": "the camel drawn in the shafts, static: the pack's rigged camels draw it",
+   "category": "wagons",
+   "kind": "wagon",
+   "bake": "library",
+   "load": {
+    "holds_kg": 900,
+    "source": "set for this pack, not from the game: review",
+    "beds": [
+     {
+      "socket": "Socket_Load",
+      "at": [
+       0.0,
+       0.88,
+       -1.3
+      ],
+      "size": [
+       1.66,
+       2.36
+      ],
+      "depth": 0.9
+     }
+    ]
+   }
+  },
+  "felt_cart": {
+   "from": "carts#scyvoi_cart_supply__v0",
+   "max_colours": 3,
+   "category": "wagons",
+   "kind": "wagon",
+   "bake": "library",
+   "load": {
+    "holds_kg": 800,
+    "source": "set for this pack, not from the game: review",
+    "beds": [
+     {
+      "socket": "Socket_Load",
+      "at": [
+       0.0,
+       1.27,
+       -0.39
+      ],
+      "size": [
+       2.08,
+       2.98
+      ],
+      "depth": 1.2
+     }
+    ]
+   }
+  },
+  "hand_sledge": {
+   "from": "carts#fellgang_common_ice_sledge__v0",
+   "wheels": false,
+   "category": "wagons",
+   "kind": "wagon",
+   "bake": "library",
+   "load": {
+    "holds_kg": 120,
+    "source": "set for this pack, not from the game: review",
+    "beds": [
+     {
+      "socket": "Socket_Load",
+      "at": [
+       0.0,
+       0.46,
+       -0.155
+      ],
+      "size": [
+       0.84,
+       2.17
+      ],
+      "depth": 0.4
+     }
+    ]
+   }
+  },
+  "hand_sledge_green": {
+   "from": "carts#fellgang_common_ice_sledge__v1",
+   "wheels": false,
+   "category": "wagons",
+   "kind": "wagon",
+   "bake": "library",
+   "load": {
+    "holds_kg": 120,
+    "source": "set for this pack, not from the game: review",
+    "beds": [
+     {
+      "socket": "Socket_Load",
+      "at": [
+       0.0,
+       0.46,
+       -0.155
+      ],
+      "size": [
+       0.84,
+       2.17
+      ],
+      "depth": 0.4
+     }
+    ]
+   }
+  },
+  "ridge_tent_small": {
+   "from": "tents#tn-ridge-s__v0",
+   "category": "tents",
+   "kind": "tent",
+   "bake": "kit"
+  },
+  "ridge_tent_medium": {
+   "from": "tents#tn-ridge-m__v0",
+   "category": "tents",
+   "kind": "tent",
+   "bake": "kit"
+  },
+  "ridge_tent_large": {
+   "from": "tents#tn-ridge-l__v0",
+   "category": "tents",
+   "kind": "tent",
+   "bake": "kit"
+  },
+  "bell_tent_small": {
+   "from": "tents#tn-bell-s__v0",
+   "category": "tents",
+   "kind": "tent",
+   "bake": "kit"
+  },
+  "bell_tent_medium": {
+   "from": "tents#tn-bell-m__v0",
+   "category": "tents",
+   "kind": "tent",
+   "bake": "kit"
+  },
+  "bell_tent_large": {
+   "from": "tents#tn-bell-l__v0",
+   "category": "tents",
+   "kind": "tent",
+   "bake": "kit"
+  },
+  "yurt_small": {
+   "from": "tents#tn-yurt-s__v0",
+   "category": "tents",
+   "kind": "tent",
+   "bake": "kit"
+  },
+  "yurt_medium": {
+   "from": "tents#tn-yurt-m__v0",
+   "category": "tents",
+   "kind": "tent",
+   "bake": "kit"
+  },
+  "yurt_large": {
+   "from": "tents#tn-yurt-l__v0",
+   "category": "tents",
+   "kind": "tent",
+   "bake": "kit"
+  },
+  "cone_tent_small": {
+   "from": "tents#tn-cone-s__v0",
+   "category": "tents",
+   "kind": "tent",
+   "bake": "kit"
+  },
+  "cone_tent_medium": {
+   "from": "tents#tn-cone-m__v0",
+   "category": "tents",
+   "kind": "tent",
+   "bake": "kit"
+  },
+  "cone_tent_large": {
+   "from": "tents#tn-cone-l__v0",
+   "category": "tents",
+   "kind": "tent",
+   "bake": "kit"
+  },
+  "black_tent_medium": {
+   "from": "tents#tn-black-m__v0",
+   "category": "tents",
+   "kind": "tent",
+   "bake": "kit"
+  },
+  "black_tent_large": {
+   "from": "tents#tn-black-l__v0",
+   "category": "tents",
+   "kind": "tent",
+   "bake": "kit"
+  },
+  "marquee_medium": {
+   "from": "tents#tn-marquee-m__v0",
+   "category": "tents",
+   "kind": "tent",
+   "bake": "kit"
+  },
+  "marquee_large": {
+   "from": "tents#tn-marquee-l__v0",
+   "category": "tents",
+   "kind": "tent",
+   "bake": "kit"
+  },
+  "wedge_tent_small": {
+   "from": "tents#tn-wedge-s__v0",
+   "category": "tents",
+   "kind": "tent",
+   "bake": "kit"
+  },
+  "wedge_tent_medium": {
+   "from": "tents#tn-wedge-m__v0",
+   "category": "tents",
+   "kind": "tent",
+   "bake": "kit"
+  },
+  "fly_shelter_medium": {
+   "from": "tents#tn-fly-m__v0",
+   "category": "tents",
+   "kind": "shelter",
+   "bake": "kit"
+  },
+  "fly_shelter_large": {
+   "from": "tents#tn-fly-l__v0",
+   "category": "tents",
+   "kind": "shelter",
+   "bake": "kit"
+  },
+  "awning_shelter": {
+   "from": "tents#tn-awning-m__v0",
+   "category": "tents",
+   "kind": "shelter",
+   "bake": "kit"
+  },
+  "round_end_tent_medium": {
+   "from": "tents#tn-roundend-m__v0",
+   "category": "tents",
+   "kind": "tent",
+   "bake": "kit"
+  },
+  "round_end_tent_large": {
+   "from": "tents#tn-roundend-l__v0",
+   "category": "tents",
+   "kind": "tent",
+   "bake": "kit"
+  },
+  "wagon_tent": {
+   "from": "tents#tn-wagon-m__v0",
+   "category": "tents",
+   "kind": "tent",
+   "bake": "kit"
+  },
+  "privacy_screen": {
+   "from": "tents#tn-screen-s__v0",
+   "category": "tents",
+   "kind": "shelter",
+   "bake": "kit"
+  },
+  "struck_tent_pony_load": {
+   "from": "tents#tn-struck-pony-load__v0",
+   "category": "tents",
+   "kind": "struck_tent",
+   "bake": "kit"
+  },
+  "struck_tent_camel_bale": {
+   "from": "tents#tn-struck-camel-bale__v0",
+   "category": "tents",
+   "kind": "struck_tent",
+   "bake": "kit"
+  },
+  "struck_tent_yak_load": {
+   "from": "tents#tn-struck-yak-load__v0",
+   "category": "tents",
+   "kind": "struck_tent",
+   "bake": "kit"
+  },
+  "goat_hair_tent_three_pole": {
+   "from": "tents#tn-dasri-bayt-3pole__v0",
+   "category": "tents",
+   "kind": "tent",
+   "bake": "kit"
+  },
+  "goat_hair_tent_long": {
+   "from": "tents#tn-dasri-bayt-long__v0",
+   "category": "tents",
+   "kind": "tent",
+   "bake": "kit"
+  },
+  "bone_frame_hide_tent": {
+   "from": "tents#tn-dress-kimr__v0",
+   "category": "tents",
+   "kind": "tent",
+   "bake": "kit"
+  },
+  "gilded_marquee": {
+   "from": "tents#tn-dress-dalab__v0",
+   "category": "tents",
+   "kind": "tent",
+   "bake": "kit"
+  },
+  "scrap_tarp_tent": {
+   "from": "tents#tn-dress-fellgangs__v0",
+   "category": "tents",
+   "kind": "tent",
+   "bake": "kit"
+  },
+  "striped_pavilion": {
+   "from": "tents#tn-dress-jimjam__v0",
+   "category": "tents",
+   "kind": "tent",
+   "bake": "kit"
+  },
+  "painted_bell_tent": {
+   "from": "tents#tn-dress-freeclans__v0",
+   "category": "tents",
+   "kind": "tent",
+   "bake": "kit"
+  },
+  "rug_hung_tent": {
+   "from": "tents#tn-dress-freeland__v0",
+   "category": "tents",
+   "kind": "tent",
+   "bake": "kit"
+  },
+  "patched_ridge_tent": {
+   "from": "tents#tn-dress-yuni__v0",
+   "category": "tents",
+   "kind": "tent",
+   "bake": "kit"
+  },
+  "bedroll": {
+   "from": "cat2#yuni_nomad_bedroll__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "bedroll_quilted": {
+   "from": "cat0#dasri_floor_bed_roll__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "bedroll_row": {
+   "from": "cat0#war_contubernium_bedroll_row__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "pelt_mat": {
+   "from": "cat1#hayrant_yak_pelt_mat__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "campfire": {
+   "from": "cat2#pa_camp_fire__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "fire_pit": {
+   "from": "cat1#br_h_fire_pit__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "stone_fire_pit": {
+   "from": "cat1#ashnomad_fire_pit__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "coffee_hearth": {
+   "from": "cat2#nomad_coffee_hearth__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "roasting_spit": {
+   "from": "cat0#iziz_vassal_roasting_spit__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "camp_cauldron": {
+   "from": "cat0#war_janissary_kazan_cauldron__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "kettle_tripod": {
+   "from": "cat0#painted_raided_iron_kettle__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "cookpot": {
+   "from": "cat0#kimr_poor_sooty_cookpot__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "stew_pot": {
+   "from": "cat1#generic_stew_pot__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "pots_in_net": {
+   "from": "cat0#dasri_packed_pots_net__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "waterskin_full": {
+   "from": "cat0#dasri_qirba_waterskin_full__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "waterskin_empty": {
+   "from": "cat0#dasri_qirba_waterskin_empty__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "waterskin_stand": {
+   "from": "cat2#nomad_water_skins__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "hide_bucket": {
+   "from": "cat2#khaayken_poor_hide_bucket__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "well_head": {
+   "from": "cat0#dasri_work_camp_well_head__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "saddle_rack": {
+   "from": "cat2#nomad_common_saddle_rack__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "saddle_rack_horse": {
+   "from": "cat2#nomad_horse_saddle_rack__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "saddle_rack_camel": {
+   "from": "cat2#nomad_camel_saddle_rack__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "saddle_trestle": {
+   "from": "cat1#br_h_saddle_trestle__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "saddlebags": {
+   "from": "cat1#ashnomad_saddle_bags__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "saddlebags_striped": {
+   "from": "cat0#dasri_khurj_saddlebags__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "hitching_rail": {
+   "from": "cat1#br_h_hitching_rail__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "hay_rack": {
+   "from": "cat0#generic_trade_hayrack__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "brazier": {
+   "from": "cat2#nomad_brazier__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "brazier_tall": {
+   "from": "cat0#fellgang_common_brazier__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "floor_lantern": {
+   "from": "cat2#nomad_floor_lantern__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "hanging_lantern": {
+   "from": "cat2#nomad_hanging_lantern__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "lantern_pole": {
+   "from": "cat1#ashnomad_lantern_pole__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "woodpile": {
+   "from": "cat1#br_woodpile__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "rug_roll": {
+   "from": "cat0#dasri_packed_rug_roll__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "travel_chest": {
+   "from": "cat0#dasri_packed_travel_chest__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "camp_bench": {
+   "from": "cat0#dil_veteran_campaign_bench__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "folding_table": {
+   "from": "cat0#xanadu_caravan_folding_tea_table__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "tray_table": {
+   "from": "cat2#nomad_tray_table__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "map_table": {
+   "from": "cat0#war_principia_command_map_table__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "armour_stand": {
+   "from": "cat0#war_camp_armour_stand__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  },
+  "skin_churn_tripod": {
+   "from": "cat0#coyote_work_goatskin_tripod_churn__v0",
+   "category": "camp",
+   "kind": "prop",
+   "bake": "library"
+  }
+ },
+ "hold": {
+  "fauna#pack-glyptodont": "an animal of the game's own world",
+  "fauna#vicuna": "a wild animal: not a caravan's",
+  "fauna#viscacha": "a wild animal: not a caravan's",
+  "fauna#condor": "a wild animal: not a caravan's",
+  "fauna#herding_dog": "a second herding dog: the first is in",
+  "fauna#horse/Slot_Tack_XanaduRiding": "a court saddle in one house's dress, six materials",
+  "fauna#horse/Slot_Tack_XanaduCataphract": "war armour in one house's dress, seven materials, 19,164 triangles",
+  "fauna#llama/Slot_Tack_DoubleDarkOffering": "a ritual dress of one people of the game",
+  "frontier#jj_trough_lateen_barge_25t": "a boat: not this pack",
+  "frontier#jj_kulam_lotus_punt": "a boat: not this pack",
+  "frontier#fc_koppardal_timber_raft": "a raft: not this pack",
+  "frontier#ard_wheeled_bronze_mountain_gun": "artillery: not this pack",
+  "frontier#cut_marble_coal_sledge_dray/Slot_Load_Marble": "a load drawn onto the vehicle: the cargo pack's goods go on its bed instead",
+  "frontier#cut_marble_coal_sledge_dray/Slot_Load_Coal": "a load drawn onto the vehicle: the cargo pack's goods go on its bed instead",
+  "sledges#fg_traveller_bowtop_vardo/Slot_WinterTyreRunners": "a winter dress of the living wagon: not exported yet",
+  "sledges#fg_traveller_bowtop_vardo/Slot_Variant_Kradz": "another dress of the living wagon: not exported yet",
+  "sledges#fg_tyre_runner_ice_sledge/Slot_Cargo_IceBlocks": "a load drawn onto the vehicle: the cargo pack's goods go on its bed instead",
+  "sledges#fg_tyre_runner_ice_sledge/Slot_Cargo_SaltSacks": "a load drawn onto the vehicle: the cargo pack's goods go on its bed instead",
+  "carts#at_rail_loco__v0": "rail stock of the Ancients: not a caravan's",
+  "carts#at_rail_coach__v0": "rail stock of the Ancients: not a caravan's",
+  "carts#at_rail_boxcar__v0": "rail stock of the Ancients: not a caravan's",
+  "carts#at_rail_tankcar__v0": "rail stock of the Ancients: not a caravan's",
+  "carts#at_rail_flatcar__v0": "rail stock of the Ancients: not a caravan's",
+  "carts#at_rail_flatcar__v1": "rail stock of the Ancients: not a caravan's",
+  "carts#voth_city_caravan_cart__v0": "one city's great caravan float (5.4 m wide), its colours in many shades a surface: later",
+  "carts#hl_rep_wagon__v1": "barrels drawn on the bed: open_wagon is the same wagon empty",
+  "carts#hl_rus_cart__v1": "sacks drawn on the bed: plank_cart is the same cart empty",
+  "carts#pa_hand_cart__v0": "a scrap-age barrow built across its length: not this pack's age",
+  "carts#pa_hand_cart__v1": "a scrap-age barrow built across its length: not this pack's age",
+  "carts#iziz_depot_tool_cart__v0": "a workshop tool trolley: not a carrier",
+  "carts#xanadu_court_palanquin__v0": "a court palanquin carried by bearers: no bed, a court's dress",
+  "carts#scyvoi_wagon_chief__v0": "a chief's house-wagon: for the camp half, with the tents",
+  "carts#scyvoi_wagon_chief__v1": "a chief's house-wagon: for the camp half, with the tents",
+  "carts#scyvoi_cart_ger__v0": "a felt house on a cart (12 m long): for the camp half, with the tents",
+  "carts#scyvoi_cart_ger__v1": "a felt house on a cart (12 m long): for the camp half, with the tents",
+  "carts#scyvoi_cart_supply__v1": "a second felt colour of felt_cart",
+  "carts#fellgang_vardo_wagon__v0": "a living wagon: for the camp half (bowtop_wagon is the carrier's kin)",
+  "carts#fellgang_vardo_wagon__v1": "a living wagon: for the camp half (bowtop_wagon is the carrier's kin)",
+  "carts#nomad_camel_cart__v1": "a second felt colour of camel_cart",
+  "carts#nomad_camel_hawdaj__v0": "a litter on a static camel: a rider's seat for the camels, later",
+  "carts#nomad_camel_hawdaj__v1": "a litter on a static camel: a rider's seat for the camels, later",
+  "carts#eternian_wrack_cart__v0": "a cart built across its length round one heavy load: not a carrier of goods",
+  "carts#eternian_wrack_cart__v1": "a cart built across its length round one heavy load: not a carrier of goods",
+  "tents#tn-camp-band__v0": "a whole band camp drawn as one mesh (100,000 triangles): the pack's camp layouts place the tents instead",
+  "tents#tn-camp-halt__v0": "a whole caravan halt drawn as one mesh: the pack's camp layouts place the tents instead"
+ },
+ "redact": {
+  "about": "Cells of a source atlas that carry the game's writing, painted out on export (tools/pack/export_rigs.py redact). Rectangles are u0, v0, u1, v1 with the image's top left as the origin.",
+  "FellgangVehiclesPBR": [
+   {
+    "rect": [
+     0.25,
+     0.3333,
+     0.5,
+     0.6667
+    ],
+    "fill": [
+     222,
+     164,
+     30
+    ],
+    "why": "a sign plate with two English slogans"
+   },
+   {
+    "rect": [
+     0.25,
+     0.6667,
+     0.5,
+     1.0
+    ],
+    "fill": [
+     232,
+     236,
+     234
+    ],
+    "why": "a tally and a route chart"
+   }
+  ]
+ },
+ "marks": {
+  "about": "Exported pieces whose atlas carries a drawn mark that is not writing: the owner's call whether each stays (ASSET-PACK-PLANS.md section 2 has pack 1's).",
+  "buffalo_milk_churns": "a hazard-striped plate with five white squares (120 triangles)",
+  "horse_pack_load": "the same hazard-striped plate (32 triangles)",
+  "mule_pack_load": "the same hazard-striped plate (32 triangles)",
+  "camel_chest_load": "its own atlas has a tile of four round emblems (a peak over crossed tools), and painted tiles",
+  "horse_riding_saddle": "a purple and gold chequered blanket: one house's colours in the game, no device on it"
+ },
+ "fam_names": {
+  "patIziz": "pattern_band",
+  "patXan": "pattern_lattice",
+  "patFret": "pattern_fret",
+  "patSadu": "pattern_sadu",
+  "patKilim": "pattern_kilim",
+  "patApp": "pattern_applique",
+  "patFelt": "pattern_felt",
+  "lacq": "lacquer",
+  "scrapm": "scrap_metal",
+  "armyc": "army_canvas",
+  "ashc": "ash_canvas",
+  "brownc": "brown_canvas",
+  "goat": "goat_hair"
+ }
+}

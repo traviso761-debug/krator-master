@@ -154,6 +154,9 @@ def main():
     neg(tmp, 'a Krator word in the generator', 'names', set_at(['asset', 'generator'], 'Krator build tool'))
     neg(tmp, 'a default name', 'names', set_at(['materials', 0, 'name'], 'Material.001'))
     neg(tmp, 'a name with a space', 'names', set_at(['images', 0, 'name'], 'wood albedo'))
+    neg(tmp, 'a base colour image with no normal map', 'material', lambda js, b: js['materials'][0].pop('normalTexture'))
+    neg(tmp, 'a base colour image with no ORM image', 'material', lambda js, b: (
+        js['materials'][0]['pbrMetallicRoughness'].pop('metallicRoughnessTexture'), js['materials'][0].pop('occlusionTexture')) and None)
     neg(tmp, 'a missing normal attribute', 'mesh', lambda js, b: js['meshes'][0]['primitives'][0]['attributes'].pop('NORMAL'))
     neg(tmp, 'accessor bounds that are not the vertices\'', 'mesh', set_at(['accessors', 0, 'max'], [0.5, 2, 0.1]))
 

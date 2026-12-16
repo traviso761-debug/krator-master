@@ -126,6 +126,8 @@ files, 178 MB, every file read back by `tools/glb_lint.py` with no error. What i
   folder would save about a seventh, not the four fifths the bought packs waste.
 - 66 images are not powers of two (768 x 512 and the like): a warning, to settle before Unity.
 - Five props have more than four materials (up to eight): the budget's warning.
+- **Godot 4.7.2 loads all 242 files** and each agrees with its manifest (root, triangles, size, the three texture
+  slots, sockets): 0 failed, headless, so nothing was looked at (`tools/pack/README.md`, "What Godot does").
 - Not yet: FBX, collision meshes, LODs, the three scenes, renders.
 - **Every export writes a private fingerprint registry** (`packs/cargo/fingerprints-0.1.0.json`,
   `tools/pack/fingerprint.py`): the marks that prove a file found elsewhere is one of the pack's, after renaming and
@@ -157,6 +159,107 @@ are. Bake the Godot-driven stations to clips (note idea 9): flaps, flags, the fi
 
 **Done when.** A camp for 12, 40 and 120 people generates, loads and passes the overlap audit in Godot and Unity;
 every tent has an interior or a closed flap; every animated piece plays from its file with no script.
+
+**Started 2026-12-15: the carriers** (owner: "include wagons and pack animals the trade goods can easily load on
+to"; `packs/caravan/pieces.json`, `tools/pack/export_rigs.py`, `tools/pack/README.md`). Working title of the half
+that exists: "Caravans and Pack Trains". The camp half was started the same day (owner: "Build the camp side now"),
+below the carriers' list. The first export is 54 files, 92 MB, read back by the lint with no error:
+
+- **13 animals**, rigged, with their clips (walk, trot, idle, graze; the camels couch and rise): donkey, mule, hill
+  mule, horse, pony, bactrian camel, dromedary, yak, water buffalo, llama, goat, sheep, herding dog. They come from
+  `godot/data/vehicles/fauna_rigged.glb`, one file an animal.
+- **35 harnessed animals**, each a file of the animal with one harness: 26 as the game drew them (pannier boxes,
+  water jars, salt baskets, waterskins full and empty, pack loads, tent loads, draught harness, riding saddles, a
+  plough yoke, milk churns) and **9 empty pack saddles that take the cargo pack's goods**. Only two empty saddles
+  existed (the hill mule's pannier saddle, the dromedary's pack frame), so the hill mule's is refitted to seven more
+  animals by the exporter. That is the one place the pack's vertices are not the game's.
+- **16 vehicles**: a covered wagon, a flat dray and a sledge with open beds; a cask dray (its casks are part of its
+  body), a canopy carriage and a bowtop living wagon without. And **ten carts and sledges baked from the game's plain
+  carts** (`carts-sleds.glb`, which the game shades at run time from the material library): an open and a hooded
+  four-wheel wagon, a farm cart and a hooded cart, a hand cart, a plank cart, a camel cart, a felt-hooded supply
+  cart and two hand sledges. Their textures are baked from the library sets the game uses (512 px, albedo, normal,
+  ORM), their wheels cut out by shape, their drawn loads taken off. Wheels are nodes that turn about their own origin.
+- **22 carriers have 40 load beds**: a socket at the bed's floor and, in the manifest, its size and the mass it
+  takes. A pack saddle has three, its two sides (`Socket_Load_Left`, `Socket_Load_Right`, where its drawn pannier
+  boxes were) and its top; the rule fills the sides in turn first, so a load cut by mass stays even. The rule is the
+  game's (`CARGO.md`), written into the pack's README. `LOADS.md` counts every one of pack 1's 173 props on every
+  carrier: 3,106 of 3,806 pairs fit, every prop fits at least one carrier. The masses are the game's `pack_kg`; the
+  llama's, the pony's, the three wagons' and the ten baked carts' are set for the pack and marked for review.
+- **Every image is a power of two and every normal-mapped mesh has tangents** (`tools/pack/finish.py`, both packs):
+  the lint's 115 warnings on pack 2 are 4, each a baked cart with 5 or 6 materials over the budget of 4.
+- **18 sources are held**: the game's own beast, three wild animals, a second herding dog, two boats, a raft and a
+  gun, the court and war dress of one house, a ritual dress, two more dresses of the living wagon, and four loads
+  drawn onto vehicles (the cargo pack's goods go on those beds instead).
+- **Writing in an atlas again**: the sledge's shared atlas had a sign plate with two English slogans and a tally
+  chart. They are painted flat on export (`redact`). Five more pieces carry a drawn mark with no writing (`marks`).
+- **Godot 4.7.2 loads all 54 files** and each agrees with its manifest (bones, clips by name and length, parts,
+  wheel pivots, sockets, load beds): 0 failed, headless, so no clip was watched and no load seen in the engine. The
+  first run failed 23 files: the game's rigs list some sockets as skin joints, which Godot makes bones; the exporter
+  now takes them out of the skin (`tools/pack/README.md`, "What Godot does").
+
+What is weak, and the owner's to weigh:
+
+- **The animals are the game's low-poly rigs** (3,000 to 15,000 triangles with a harness, thin legs, plain heads):
+  below pack 1's baked props and below what the listing photographs of bought packs show. They read at caravan
+  distance, not in a close shot.
+  Making them better means new models (Meshy, the owner's paid tier, under `godot/CLAUDE.md`'s sign-off), rigged to
+  the same bone names so the harnesses and beds carry over.
+- The harnesses the game drew full (26) are whole-file states, not goods from pack 1: a buyer cannot unload them. The
+  9 empty saddles are the ones to sell as loadable; the 26 could be cut to the few that show something the goods
+  cannot (water jars, waterskins, milk churns, the plough yoke).
+- **The baked carts are flat-shaded and plain**: the game's carts are low-poly boxes and the bake keeps their shape;
+  the library's grain gives the wood and felt their surface, not their form. Their hitches are placed by rule (the
+  front of the body) and their bed masses set for the pack: both to review. The camel cart, felt cart and sledges
+  carry 5 or 6 materials, over the budget of 4.
+- **The llama's side beds are 24 cm wide**, narrower than most goods, so most of a llama's load goes on top.
+- Fixed in the weak-areas pass (2026-12-15): beds on ten more vehicles (were three), side loads that fill (were
+  fixed baskets), images in powers of two and tangents on every normal-mapped mesh (were 115 warnings).
+
+**The camp half (2026-12-15).** 101 files, 228 MB, 0 lint errors with it:
+
+- **37 tents, shelters and struck tents** from the tents kit (`kits/tents`, through its Godot export): ridge, bell,
+  cone and black tents, yurts and marquees in three sizes, wedge tents, flies, an awning, round-end tents, a wagon
+  tent, a privacy screen, two goat-hair tents, seven dressed tents (a bone-frame hide tent, a gilded marquee, a scrap
+  tarp tent, a striped pavilion, a painted bell tent, a rug-hung tent, a patched ridge tent) and three struck tents
+  packed for a pony, a camel and a yak. Each is textured from the kit's own maps with its vertex colours kept (glTF
+  multiplies them in, as the game's shader does), furnished inside, with its camp gear beside it. 28 list their
+  interior's box, 31 doors are sockets, hearths and hung lamps too. Their names are by look: no people's name ships.
+- **A camp from a number**: `Tools/camp_layout.py` (the pack's own, standard library only; its rule is core/camp's
+  ring and horseshoe pitch restated, with army rows and a road halt added). Four styles (army, steppe, desert,
+  expedition), four formations; 48 camps for 12, 40 and 120 heads ship in `Camps/`, each with 0 overlaps, and
+  Godot places every one from its own reading of the files (`check_pack.gd`).
+- Held: the kit's two whole camps (one mesh each, 100,000 and 38,000 triangles): the layouts place tents instead.
+
+**The camp half's open issues, worked the same day** ("Caravans and Camps" now; 142 files, 309 MB, 709,552
+triangles, 0 lint errors, 7 warnings):
+
+- **Camp gear, 41 pieces of its own** from the catalog props: bedrolls (single, quilted, a row of camp beds, a pelt
+  mat), fires and cooking (a campfire, two fire pits, a coffee hearth, a roasting spit, a cauldron, a kettle on a
+  tripod, a cook pot, a stew pot, pots in a net), water (skins full and empty, a skin stand, a hide bucket, a well
+  head), tack (saddle racks for horse and camel, a trestle, saddlebags, a hitching rail, a hay rack), light (two
+  braziers, a floor lantern, a hanging lantern, a lantern pole) and stores (a woodpile, a rug roll, a travel chest, a
+  bench, two tables, a map table, an armour stand, a churn on a tripod). Rope coils, hay bales and a manger were left
+  out: single blocks, or not reading as what they are. The tents still carry their own gear merged in.
+- **Door flaps**: every enclosed tent has a canvas flap at each doorway, propped open as an awning at rest, with the
+  clips `flap_close` and `flap_open` in the file (an animated piece that plays with no script).
+- **The camp rule in GDScript and C#** (`Tools/camp_layout.gd`, `Tools/CampLayout.cs`, C# 5 and System only) beside
+  the Python, reading the styles from `Camps/styles.json`, which a buyer can edit. The C# was built with the compiler
+  Windows ships and lays all 48 camps out to the millimetre.
+- **The four scenes** (`Scenes/`): a caravan halt at a well (desert, 126 pieces), a mercenary camp (army rows, 119),
+  a nomad ring camp (steppe, 134), an expedition base (12 heads, 67): tents, gear by role at every door, seats close
+  about each fire with the working gear outside them, side fires with their own seats, beasts tethered at rails (one
+  for three beasts) with hay and water at the line's ends and the tack beside the shelter, a herd, wagons, point
+  lights at every hearth, lamp and fire, and three cameras (eye level, wide, overview), each kept 1.5 m or more from
+  every piece; 0 overlaps. The first shots in Godot showed half of each eye-level frame bare ground, sparse gear and
+  the mercenary camp's picket line 50 m off: the camp rule centred a rows camp's outer arcs on the hearth at its
+  head (fixed in all three ports; `test_camp.py` now holds latrines and pickets within 25 m of a tent).
+- The lint now fails a material with a colour image and no normal or ORM image (Godot's check caught three tents
+  whose kit families are colour-only; the baker now takes the library's maps for them, as the game does).
+
+Still to do: the camps and scenes checked in Unity (no Unity on this machine), a loaded and an empty state of each
+cart baked with pack 1's goods (the rule and `LOADS.md` ship; the meshes do not), a fresh export of the tents kit
+(the one used is of 12-08; one dress was added on 12-14), the scenes' gear set inside the tents rather than only
+about them. The tents and the gear are the game's low-poly shapes, like the carts.
 
 ## 4. Pack 3: the Rift as a fungal, glowing forest ("Mycelia", a flora and biome pack)
 

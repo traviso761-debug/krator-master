@@ -42,6 +42,10 @@ def main():
         with open(os.path.join(proj, 'project.godot'), 'w', encoding='utf-8', newline='\n') as f:
             f.write('config_version=5\n\n[application]\n\nconfig/name="pack-check"\n')
         shutil.copy(os.path.join(HERE, 'engines', 'godot', 'check_pack.gd'), os.path.join(proj, 'check_pack.gd'))
+        # the pack's own GDScript camp rule, as shipped: the check lays every camp out again with it
+        shipped = os.path.join(pack, 'Tools', 'camp_layout.gd')
+        if os.path.isfile(shipped):
+            shutil.copy(shipped, os.path.join(proj, 'camp_layout.gd'))
         cmd = [godot, '--headless', '--path', proj, '--script', 'res://check_pack.gd', '--', pack]
         if a.out:
             cmd.append(os.path.abspath(a.out).replace(os.sep, '/'))

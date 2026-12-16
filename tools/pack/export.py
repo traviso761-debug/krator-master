@@ -27,8 +27,10 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
+import finish  # noqa: E402
 import fingerprint  # noqa: E402
 import glb  # noqa: E402
+import lfs  # noqa: E402
 import words  # noqa: E402
 
 GENERATOR = 'tools/pack/export.py'
@@ -139,7 +141,11 @@ def rebuild(js, file_id, notes):
     if kids:
         new_nodes[0]['children'] = list(range(1, 1 + len(kids)))
     js['nodes'] = new_nodes + kids
-    js['scenes'] = [{'name': file_id, 'nodes': [0]}]
+    # The scene is not named as its root. Godot's glTF reader wraps the file in a scene root named for the glTF scene
+    # (or for the file, when the scene has no name or is called Scene), with the file's root under it; a wrapper that
+    # would share the prop's name is called file_id2 instead. Named apart, the wrapper is file_id_scene and the prop
+    # file_id (measured on Godot 4.7.2 with four scene names, 2026-12-15).
+    js['scenes'] = [{'name': file_id + '_scene', 'nodes': [0]}]
     js['scene'] = 0
     for k in ('animations', 'skins', 'cameras', 'extras'):
         js.pop(k, None)
@@ -369,6 +375,8 @@ def main():
             raise Stop('%s exists and was not written by this tool: not overwritten' % dest)
         shutil.rmtree(dest)
     os.makedirs(dest, exist_ok=True)
+    # the folder is this tool's from the first file on: an export that stops half way can be run again
+    write_json(os.path.join(dest, 'manifest.json'), {'generator': GENERATOR, 'unfinished': True})
 
     amounts = read_json(os.path.join(ROOT, pk['amounts']))['props'] if pk.get('amounts') else {}
     src_dir = os.path.join(ROOT, pk['source'])
@@ -381,12 +389,17 @@ def main():
         file_id = pid if var is None else '%s_%s' % (pid, cfg['variants'][var])
         check_name(file_id, stem)
         path = os.path.join(src_dir, stem + '.glb')
-        with open(path, 'rb') as f:
-            if f.read(7) == b'version':
-                raise Stop('%s is a Git LFS pointer: git lfs pull --include="%s/*"' % (path, pk['source']))
-        js, binc = glb.load(path)
+        # a pointer file is read from the repository's LFS store (tools/pack/lfs.py): no second copy in the worktree
+        try:
+            js, binc = glb.load(lfs.real(path))
+        except lfs.Missing as e:
+            raise Stop(str(e))
         notes = []
         js = rebuild(js, file_id, notes)
+        js, binc = glb.prune(js, binc)
+        # powers of two and tangents for other engines (tools/pack/finish.py); prune again for the views left behind
+        binc = finish.pot_images(js, binc, cfg['pack']['budget']['texture_px'], notes)
+        binc = finish.add_tangents(js, binc, notes)
         js, binc = glb.prune(js, binc)
         for kind in ('nodes', 'meshes', 'materials', 'textures', 'images'):
             for item in js.get(kind, []):

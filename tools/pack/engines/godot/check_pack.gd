@@ -42,11 +42,41 @@ func _process(_dt: float) -> bool:
 			failed[rec["id"]] = problems
 			for p: Variant in problems:
 				print("FAIL ", rec["id"], ": ", p)
+	var camps: Array = man.get("camps", [])
+	var camp_fail: int = 0
+	if not camps.is_empty():
+		var foot: Dictionary = {}
+		# the pack's GDScript rule (Tools/camp_layout.gd, copied in by godot_check.py) lays each camp out again
+		var rule: Script = load("res://camp_layout.gd") if FileAccess.file_exists("res://camp_layout.gd") else null
+		var styles: Variant = JSON.parse_string(FileAccess.get_file_as_string(pack.path_join("Camps/styles.json")))
+		if rule == null or typeof(styles) != TYPE_DICTIONARY:
+			failed["camp rule"] = ["no Tools/camp_layout.gd or Camps/styles.json to lay the camps out again"]
+			print("FAIL camp rule: no Tools/camp_layout.gd or Camps/styles.json")
+		for c: Variant in camps:
+			var problems: Array = _camp(pack, c, foot)
+			if rule != null and typeof(styles) == TYPE_DICTIONARY:
+				problems.append_array(_again(pack, c, rule, man, styles))
+			if not problems.is_empty():
+				camp_fail += 1
+				failed["camp " + String(c["name"])] = problems
+				for p: Variant in problems:
+					print("FAIL camp ", c["name"], ": ", p)
+		print("check_pack: %d camps placed from their files, %d failed" % [camps.size(), camp_fail])
+		# the scenes: every piece placed from Godot's reading of its file, none within the scene's gap of another
+		var scene_fail: int = 0
+		for s: Variant in man.get("scenes", []):
+			var problems: Array = _camp(pack, s, foot)
+			if not problems.is_empty():
+				scene_fail += 1
+				failed["scene " + String(s["name"])] = problems
+				for p: Variant in problems:
+					print("FAIL scene ", s["name"], ": ", p)
+		print("check_pack: %d scenes placed from their files, %d failed" % [(man.get("scenes", []) as Array).size(), scene_fail])
 	var version: String = Engine.get_version_info()["string"]
 	print("check_pack: Godot %s, %d files, %d triangles, %d failed" % [version, recs.size(), tris, failed.size()])
 	if out_path != "":
 		var f: FileAccess = FileAccess.open(out_path, FileAccess.WRITE)
-		f.store_string(JSON.stringify({"godot": version, "files": recs.size(), "failed": failed}, " "))
+		f.store_string(JSON.stringify({"godot": version, "files": recs.size(), "camps": camps.size(), "failed": failed}, " "))
 		f.close()
 	quit(1 if not failed.is_empty() else 0)
 	return true
@@ -135,6 +165,116 @@ func _one(path: String, rec: Dictionary) -> Array:
 		problems.append("%d sockets, the manifest lists %d" % [found["sockets"].size(), rec.get("sockets", []).size()])
 	root.free()
 	return problems
+
+# A camp (manifest `camps`, Camps/<name>.json) placed as a buyer would: each record's file at (x, 0, z) turned ry about
+# +Y. Its footprint is Godot's own reading of the file (the bounds of its meshes, seen from above); no two footprints may
+# come within the camp's gap (an exact test of turned boxes). In a ring or a horseshoe every door must face the hearth
+# (the door nearer it than the piece's origin), in a halt the road (nearer the road's line, x = 0).
+func _camp(pack: String, c: Dictionary, foot: Dictionary) -> Array:
+	var problems: Array = []
+	var cj: Variant = JSON.parse_string(FileAccess.get_file_as_string(pack.path_join(String(c["file"]))))
+	if typeof(cj) != TYPE_DICTIONARY:
+		return ["no camp file %s" % c["file"]]
+	var gap: float = float(cj.get("gap", 2.0))
+	var form: String = String(cj.get("formation", ""))
+	var quads: Array = []
+	for r: Variant in cj["records"]:
+		var fpath: String = String(r["file"])
+		if not foot.has(fpath):
+			foot[fpath] = _measure(pack.path_join(fpath))
+		var fm: Dictionary = foot[fpath]
+		if fm.has("error"):
+			problems.append("%s: %s" % [fpath, fm["error"]])
+			continue
+		var xf: Transform3D = Transform3D(Basis(Vector3.UP, float(r["ry"])), Vector3(float(r["x"]), 0.0, float(r["z"])))
+		var lo: Vector3 = fm["lo"]
+		var hi: Vector3 = fm["hi"]
+		var p: float = (gap - 0.01) / 2.0
+		var q: Array = []
+		for k: Vector2 in [Vector2(lo.x - p, lo.z - p), Vector2(hi.x + p, lo.z - p), Vector2(hi.x + p, hi.z + p), Vector2(lo.x - p, hi.z + p)]:
+			var w: Vector3 = xf * Vector3(k.x, 0.0, k.y)
+			q.append(Vector2(w.x, w.z))
+		quads.append([String(r["id"]), q])
+		var role: String = String(r.get("role", ""))
+		if role == "latrine" or role == "pickets":
+			continue
+		for d: Variant in fm["doors"]:
+			var dw: Vector3 = xf * (d as Vector3)
+			if form == "ring" or form == "horseshoe":
+				if Vector2(dw.x, dw.z).length() >= Vector2(xf.origin.x, xf.origin.z).length():
+					problems.append("%s's door faces away from the hearth" % r["id"])
+			elif form == "halt":
+				if absf(dw.x) >= absf(xf.origin.x):
+					problems.append("%s's door faces away from the road" % r["id"])
+	for i: int in quads.size():
+		for j: int in range(i + 1, quads.size()):
+			if not _apart(quads[i][1], quads[j][1]):
+				problems.append("%s and %s come within %.1f m" % [quads[i][0], quads[j][0], gap])
+	return problems
+
+# The camp laid out again by the shipped GDScript rule: the same pieces in the same order, within 2 mm and 0.0001 rad.
+func _again(pack: String, c: Dictionary, rule: Script, man: Dictionary, styles: Dictionary) -> Array:
+	var cj: Variant = JSON.parse_string(FileAccess.get_file_as_string(pack.path_join(String(c["file"]))))
+	if typeof(cj) != TYPE_DICTIONARY:
+		return []
+	var got: Dictionary = rule.call("layout", man, styles, int(cj["heads"]), String(cj["style"]),
+		String(cj["formation"]), float(cj["gap"]))
+	if got.is_empty():
+		return ["the GDScript rule gave nothing"]
+	var problems: Array = []
+	var want: Array = cj["records"]
+	var have: Array = got["records"]
+	if have.size() != want.size():
+		problems.append("the GDScript rule placed %d pieces, the file %d" % [have.size(), want.size()])
+	for i: int in mini(have.size(), want.size()):
+		var g: Dictionary = have[i]
+		var w: Dictionary = want[i]
+		if String(g["id"]) != String(w["id"]) or String(g["piece"]) != String(w["piece"]):
+			problems.append("the GDScript rule's piece %d is %s %s, the file's %s %s" % [i, g["id"], g["piece"], w["id"], w["piece"]])
+			break
+		var turn: float = absf(wrapf(float(g["ry"]) - float(w["ry"]), -PI, PI))
+		if absf(float(g["x"]) - float(w["x"])) > 0.002 or absf(float(g["z"]) - float(w["z"])) > 0.002 or turn > 1e-4:
+			problems.append("the GDScript rule puts %s at %.4f, %.4f, %.5f; the file at %s, %s, %s" % [
+				g["id"], g["x"], g["z"], g["ry"], w["x"], w["z"], w["ry"]])
+	if (got["short"] as Array).size() != (cj["short"] as Array).size() or int(got["overlaps"]) != 0:
+		problems.append("the GDScript rule left out %s, %d overlaps" % [got["short"], got["overlaps"]])
+	return problems
+
+func _measure(path: String) -> Dictionary:
+	var doc: GLTFDocument = GLTFDocument.new()
+	var state: GLTFState = GLTFState.new()
+	if doc.append_from_file(path, state) != OK:
+		return {"error": "does not load"}
+	var root: Node = doc.generate_scene(state)
+	var found: Dictionary = {"tris": 0, "meshes": 0, "lo": Vector3(INF, INF, INF), "hi": Vector3(-INF, -INF, -INF),
+		"sockets": {}, "bad_mats": [], "bones": 0, "skeletons": 0, "clips": {}, "names": {}, "unskinned": []}
+	_walk(root, Transform3D.IDENTITY, true, found)
+	root.free()
+	var doors: Array = []
+	for s: Variant in found["sockets"]:
+		if String(s).begins_with("Socket_Door"):
+			doors.append(found["sockets"][s])
+	return {"lo": found["lo"], "hi": found["hi"], "doors": doors}
+
+func _apart(a: Array, b: Array) -> bool:
+	for poly: Array in [a, b]:
+		for j: int in 4:
+			var e: Vector2 = (poly[(j + 1) % 4] as Vector2) - (poly[j] as Vector2)
+			var nrm: Vector2 = Vector2(-e.y, e.x)
+			var amin: float = INF
+			var amax: float = -INF
+			var bmin: float = INF
+			var bmax: float = -INF
+			for k: int in 4:
+				var pa: float = nrm.dot(a[k])
+				var pb: float = nrm.dot(b[k])
+				amin = minf(amin, pa)
+				amax = maxf(amax, pa)
+				bmin = minf(bmin, pb)
+				bmax = maxf(bmax, pb)
+			if amax <= bmin + 1e-6 or bmax <= amin + 1e-6:
+				return true
+	return false
 
 func _walk(n: Node, parent: Transform3D, is_root: bool, found: Dictionary) -> void:
 	var xf: Transform3D = parent
