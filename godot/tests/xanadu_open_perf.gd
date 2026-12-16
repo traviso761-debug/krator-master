@@ -150,6 +150,16 @@ func _make_stops() -> void:
 		if P != Vector2.INF:
 			var T := P + dir * 80.0
 			stops.append(["meadow", Vector3(P.x, _h(P.x, P.y) + 1.7, P.y), Vector3(T.x, _h(T.x, T.y) + 1.2, T.y)])
+	# theodiga (opt-in, --theodiga; PLAN-PROVINCE.md: "the xs01 performance test is held at Theodiga"): over the bench village's
+	# crossroads looking down the province toward the town, its fields and the dock village, at 60 m; in the dam frame
+	if OS.get_cmdline_user_args().has("--theodiga"):
+		var anc: Variant = scene.get("anchor")
+		var dw: Node3D = (anc as Node3D).get_node_or_null("TheodigaDam") if anc is Node3D else null
+		if dw != null:
+			var dx := Transform3D(Basis(Vector3.UP, dw.rotation.y), dw.position)
+			var e3: Vector3 = dx * Vector3(1150.0, 720.0, -380.0)
+			var t3: Vector3 = dx * Vector3(1050.0, 560.0, 200.0)
+			stops.append(["theodiga", e3, t3])
 
 
 func _process(_dt: float) -> bool:
@@ -541,6 +551,15 @@ func _towns_pending() -> int:
 		if m != null and (m as Object).get("node") == null and not bool((m as Object).get("_failed")) \
 				and float((m as Object).call("distance_to", cg)) < float((m as Object).get("mount_r")):
 			n += 1
+	var tm: Variant = scene.get("theodiga_mount")
+	if tm == null:
+		var anc: Variant = scene.get("anchor")
+		var dw: Node3D = (anc as Node3D).get_node_or_null("TheodigaDam") if anc is Node3D else null
+		if dw != null and dw.has_meta("town_mount"):
+			tm = dw.get_meta("town_mount")
+	if tm != null and (tm as Object).get("node") == null and not bool((tm as Object).get("_failed")) \
+			and float((tm as Object).call("distance_to", cg)) < float((tm as Object).get("mount_r")):
+		n += 1
 	var sm: Variant = scene.get("south_sites_mount")
 	if sm != null:
 		for S_v: Variant in ((sm as Object).get("sites") as Array):

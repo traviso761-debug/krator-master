@@ -251,7 +251,8 @@ func _build(J: Dictionary) -> void:
 		return
 	T.build(J["node"])
 	J["town"] = T
-	if FileAccess.file_exists(VILLAGES):
+	# --no-theodiga-villages: the town alone (the perf gate's theodiga stop measures the villages' cost against it)
+	if FileAccess.file_exists(VILLAGES) and not OS.get_cmdline_user_args().has("--no-theodiga-villages"):
 		var Vt := XaTown.new()
 		Vt.laid_file = VILLAGES.get_file()
 		if Vt.load_data():
