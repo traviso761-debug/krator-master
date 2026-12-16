@@ -286,6 +286,13 @@ The audit comes first, so every later step is measured. Each step keeps every to
      (`porter_carried_back`): I2 30 -> 4. Left: the hoist's cradle loaded straight from `cove:1`'s stock 62-170 m
      off (no one carries it to the foot), and a store-to-store move of 7 kg over 305 m (`cove:1` to `cove:14`).
      C11 stacked 23 -> 40 in the same run.
+     The hoists now work from their feet: a cradle lifts what is at its foot and sets down there what it lowers (the
+     kinds lowered kept apart, `landed`); the quay's porters carry the rim's goods from the quay to a foot with less
+     than a cradle waiting ("feed") and, before any ship's work, what was lowered from the foot to the quay
+     ("unfeed"); a foot holds two cradles' loads set down, and a cradle lowers nothing past that. A hoist's crew no
+     longer goes off carrying for the ships: the cradles had stood for want of a crew (3 runs in two days). Two
+     days: 18 runs (120 kg up, 721 down), the feet left with 10 kg, I2 4 -> 1 (two porters 16 m apart), C7 passes,
+     14 pass. The 305 m store-to-store move did not come up in this run. The runner prints the feet's line.
      Erewhon's purchases: food bought went straight into the pantry at home while the buyer stood at the shop. It
      now goes into the buyer's bag (`BAG_KG` 8 kg, counted in `_sum_goods`), emptied into the pantry when the buyer
      is home; a hungry citizen with food in the bag goes home to eat. With the food a walk away, every hungry askari

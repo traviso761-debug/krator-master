@@ -904,7 +904,7 @@ func _setup_hoists() -> void:
 			(top["spots"] as Array).append(t + Vector2(-3.0 + 2.0 * s, -7.0))
 		hoists.append({"i": hi, "id": str(h.get("id", "hoist_%d" % hi)), "name": str(h.get("name", "")), "bottom": b, "top": t, "y0": 3.8,
 			"y1": float((h["top"] as Dictionary).get("y", 110.0)), "foot": foot["id"], "head": top["id"], "phase": float(hi) * 0.9, "next": 0.0,
-			"flight": [], "runs": 0})
+			"flight": [], "runs": 0, "landed": {}, "claimed_feed": 0.0, "claimed_unfeed": 0.0})
 		hi += 1
 
 
@@ -958,8 +958,11 @@ func _tick_hoists() -> void:
 			var head: Dictionary = places[h["head"]]
 			for g: String in (f["up"] as Dictionary):
 				(head["stock"] as Dictionary)[g] = float((head["stock"] as Dictionary).get(g, 0.0)) + float((f["up"] as Dictionary)[g])
+			# what is lowered is set down at the foot; the porters carry it to the quay (_porter_job, "unfeed")
+			var foot0: Dictionary = places[h["foot"]]
 			for g2: String in (f["down"] as Dictionary):
-				(quay["stock"] as Dictionary)[g2] = float((quay["stock"] as Dictionary).get(g2, 0.0)) + float((f["down"] as Dictionary)[g2])
+				(foot0["stock"] as Dictionary)[g2] = float((foot0["stock"] as Dictionary).get(g2, 0.0)) + float((f["down"] as Dictionary)[g2])
+				(h["landed"] as Dictionary)[g2] = true
 		h["flight"] = keep
 		if float(h["next"]) <= 0.0:
 			h["next"] = float(h["phase"]) + ceil((clock_min - float(h["phase"])) / HOIST_CYCLE) * HOIST_CYCLE
@@ -968,20 +971,34 @@ func _tick_hoists() -> void:
 			h["next"] = t0 + HOIST_CYCLE
 			if not _crew_at(str(h["foot"])):
 				continue
+			# the cradle is loaded from what the porters have brought to the foot (RECONCILE step 2a: it was loaded from the
+			# quay's stock, 60-170 m off)
 			var up := {}
 			var room := HOIST_GOODS
-			var reserved := _reserved_at(_quay_id)
+			var foot: Dictionary = places[h["foot"]]
 			for g: String in goods:
-				var avail: float = float((quay["stock"] as Dictionary).get(g, 0.0)) - float(reserved.get(g, 0.0))
+				if (h["landed"] as Dictionary).has(g):
+					continue
+				var avail: float = float((foot["stock"] as Dictionary).get(g, 0.0))
 				if avail < 1.0 or room <= 0.0:
 					continue
 				var q: float = minf(avail, room)
-				(quay["stock"] as Dictionary)[g] = float((quay["stock"] as Dictionary)[g]) - q
+				(foot["stock"] as Dictionary)[g] = float((foot["stock"] as Dictionary)[g]) - q
 				up[g] = q
 				room -= q
 			var down := {}
 			var head2: Dictionary = places[h["head"]]
 			var room2 := HOIST_GOODS
+			# (the foot holds two cradles' loads set down: past that the cradle lowers nothing till the porters clear it)
+			var waiting := 0.0
+			for g3: String in (foot["stock"] as Dictionary):
+				if (h["landed"] as Dictionary).has(g3):
+					waiting += float((foot["stock"] as Dictionary)[g3])
+			for f2: Variant in (h["flight"] as Array):
+				for g4: String in ((f2 as Dictionary)["down"] as Dictionary):
+					waiting += float(((f2 as Dictionary)["down"] as Dictionary)[g4])
+			if waiting >= 2.0 * HOIST_GOODS:
+				room2 = 0.0
 			for g: String in down_orders.keys():
 				var q2: float = minf(minf(float(down_orders[g]), float((head2["stock"] as Dictionary).get(g, 0.0))), room2)
 				if q2 < 0.5:
@@ -2279,6 +2296,24 @@ func _porter_job(c: Dictionary) -> Dictionary:
 	var tier: String = str((places[str(c["work"])] as Dictionary)["tier"])
 	if tier != "cove":
 		return {}
+	# a hoist's crew works its hoist: a crew off carrying for the ships leaves the cradles standing (_crew_at)
+	if str((places[str(c["work"])] as Dictionary)["kind"]) == "hoist":
+		return {}
+	# what a cradle lowered is cleared from its foot first: the foot holds only two cradles' loads, and the ships load
+	# from the quay what comes down
+	for h_u: Variant in hoists:
+		var hu: Dictionary = h_u
+		var foot_u: Dictionary = places[hu["foot"]]
+		var down_kg := 0.0
+		for g_u: String in (foot_u["stock"] as Dictionary):
+			if (hu["landed"] as Dictionary).has(g_u):
+				down_kg += float((foot_u["stock"] as Dictionary)[g_u])
+		if down_kg - float(hu["claimed_unfeed"]) > 0.5:
+			hu["claimed_unfeed"] = float(hu["claimed_unfeed"]) + PORTER_LOAD
+			c["job_dir"] = "unfeed"
+			c["job_hoist"] = int(hu["i"])
+			c.erase("job_ship")
+			return {"place": foot_u["id"], "act": "LOAD", "dur": 1.5}
 	for sh_v: Variant in ships:
 		var sh: Dictionary = sh_v
 		if str(sh["state"]) != "here":
@@ -2299,6 +2334,37 @@ func _porter_job(c: Dictionary) -> Dictionary:
 			c["job_ship"] = sh["id"]
 			c["job_dir"] = "out"
 			return {"place": sh["store"], "act": "LOAD", "dur": 1.5}
+	# the hoists: the quay's goods for the rim carried to a foot that has less than a cradle waiting, and what a cradle
+	# lowered carried from the foot to the quay
+	if _quay_id != "":
+		var quay: Dictionary = places[_quay_id]
+		var reserved := _reserved_at(_quay_id)
+		for h_v: Variant in hoists:
+			var h: Dictionary = h_v
+			var foot: Dictionary = places[h["foot"]]
+			var landed: Dictionary = h["landed"]
+			var at_foot := 0.0
+			var to_quay := 0.0
+			for g: String in (foot["stock"] as Dictionary):
+				if landed.has(g):
+					to_quay += float((foot["stock"] as Dictionary)[g])
+				else:
+					at_foot += float((foot["stock"] as Dictionary)[g])
+			if to_quay - float(h["claimed_unfeed"]) > 0.5:
+				continue                # (taken first, above the ships)
+			if not _crew_at(str(h["foot"])) or at_foot + float(h["claimed_feed"]) >= HOIST_GOODS:
+				continue
+			var avail := 0.0
+			for g2: String in goods:
+				if not landed.has(g2):
+					avail += maxf(0.0, float((quay["stock"] as Dictionary).get(g2, 0.0)) - float(reserved.get(g2, 0.0)))
+			if avail - float(h["claimed_feed"]) > 1.0:
+				h["claimed_feed"] = float(h["claimed_feed"]) + PORTER_LOAD
+				metrics["hoist_feed_jobs"] = int(metrics.get("hoist_feed_jobs", 0)) + 1
+				c["job_dir"] = "feed"
+				c["job_hoist"] = int(h["i"])
+				c.erase("job_ship")
+				return {"place": _quay_id, "act": "LOAD", "dur": 1.5}
 	return {}
 
 
@@ -2311,6 +2377,10 @@ func _ship_by_id(id: String) -> Dictionary:
 
 ## a porter takes up a load (into its KInventory): from the ship's hold, or the outbound from the store
 func _porter_pick(c: Dictionary) -> void:
+	var dir: String = str(c.get("job_dir", "in"))
+	if dir == "feed" or dir == "unfeed":
+		_porter_pick_hoist(c, dir)
+		return
 	var sh := _ship_by_id(str(c.get("job_ship", "")))
 	if sh.is_empty() or str(sh["state"]) != "here":
 		return
@@ -2346,6 +2416,43 @@ func _porter_pick(c: Dictionary) -> void:
 			if room <= 0.0:
 				break
 		c["job_to"] = "ship"
+
+
+## a hoist job's load taken up: at the quay, goods for the rim (none a cradle lowered); at the foot, what was lowered
+func _porter_pick_hoist(c: Dictionary, dir: String) -> void:
+	var hi: int = int(c.get("job_hoist", -1))
+	if hi < 0 or hi >= hoists.size():
+		return
+	var h: Dictionary = hoists[hi]
+	var landed: Dictionary = h["landed"]
+	var feed: bool = dir == "feed"
+	var key: String = "claimed_feed" if feed else "claimed_unfeed"
+	h[key] = maxf(0.0, float(h[key]) - PORTER_LOAD)
+	var from_id: String = _quay_id if feed else str(h["foot"])
+	if str(c["place"]) != from_id:
+		return
+	var st: Dictionary = (places[from_id] as Dictionary)["stock"]
+	var reserved: Dictionary = _reserved_at(_quay_id) if feed else {}
+	var inv := get_citizen_inventory(int(c["idx"]))
+	var room := PORTER_LOAD
+	for g: String in st.keys():
+		if feed == landed.has(g):
+			continue
+		var q: float = minf(float(st[g]) - float(reserved.get(g, 0.0)), room)
+		if q <= 0.05:
+			continue
+		st[g] = float(st[g]) - q
+		if not feed and float(st[g]) <= 1e-6:
+			st.erase(g)
+			landed.erase(g)
+		(c["load"] as Dictionary)[g] = float((c["load"] as Dictionary).get(g, 0.0)) + q
+		inv.call("add_bulk", item_of(g), q)
+		room -= q
+		if room <= 0.0:
+			break
+	if not (c["load"] as Dictionary).is_empty():
+		c["job_to"] = str(h["foot"]) if feed else _quay_id
+		metrics["hoist_feed_picks" if feed else "hoist_unfeed_picks"] = int(metrics.get("hoist_feed_picks" if feed else "hoist_unfeed_picks", 0)) + 1
 
 
 ## the load set down: in the store, or aboard (the ship pays for its outbound as it comes aboard)
