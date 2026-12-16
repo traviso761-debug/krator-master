@@ -3,8 +3,8 @@ extends SceneTree
 ##   godot --path godot --script res://tools/native_buildings_shots.gd -- --out=<dir> [--pack=<pack>[,<pack>..]] [--key=<key>[,<key>..]]
 ## Lays every prototype of every pack (or the named packs / keys) through KratorMultikitCity, as a town would, opens the
 ## doors, and per piece saves three PNGs: <key>_a.png (front three-quarter, from the street side), <key>_b.png (back
-## three-quarter, the far corner) and <key>_in.png (inside, interior lights on: the eye where the first door's walk-in
-## ends inside an enclosed room (a door's walk lane is kept clear of fittings), looking on along the walk; a piece with
+## three-quarter, the far corner) and <key>_in.png (inside, interior lights on: the eye where a door's walk-in -- the
+## first whose room runs on 3 m ahead of it, else the deepest -- ends inside an enclosed room (a door's walk lane is kept clear of fittings), looking on along the walk; a piece with
 ## no such door looks into its first enclosed room from its front). Prints NATIVE_SHOTS_PACKS <packs> and NATIVE_SHOT_OK
 ## <png> per shot. --pack= / --key= are read from the user args (after --) or, failing that, the engine args. Not
 ## headless (needs the GPU).
@@ -108,6 +108,8 @@ func _plan_shots(key: String, pm: Dictionary, o: Vector3) -> void:
 	# inside: where the first door's walk-in ends inside an enclosed room (its lane is clear of fittings), 1.6 m up,
 	# looking on along the walk
 	var rooms: Array = pm.get("rooms", [])
+	var best_room_ahead := -1.0
+	var best_shot: Dictionary = {}
 	for pd_v in (pm["lighting"].get("portals", []) as Array):
 		var pd: Dictionary = pd_v
 		if str(pd.get("kind", "")) != "door" or not pd.has("walkTo"):
@@ -115,19 +117,27 @@ func _plan_shots(key: String, pm: Dictionary, o: Vector3) -> void:
 		var wt: Array = pd["walkTo"]
 		var wf: Array = pd["walkFrom"]
 		var p_to := Vector3(float(wt[0]), float(wt[1]), float(wt[2]))
-		var inroom := false
+		var dir := Vector3(p_to.x - float(wf[0]), 0.0, p_to.z - float(wf[2])).normalized()
+		var ahead := -1.0
 		for r_v in rooms:
 			var rr: Dictionary = r_v
 			var bb: Array = rr["box"]
 			if bool(rr.get("enclosed", true)) and p_to.x > float(bb[0]) and p_to.x < float(bb[3]) and p_to.z > float(bb[2]) \
 					and p_to.z < float(bb[5]) and p_to.y > float(bb[1]) - 0.3 and p_to.y < float(bb[4]):
-				inroom = true
+				# how far the room runs on ahead of the walk-in (a shop's partition 0.4 m on faces the lens)
+				var ax := INF if absf(dir.x) < 1e-4 else ((float(bb[3]) - p_to.x) / dir.x if dir.x > 0.0 else (float(bb[0]) - p_to.x) / dir.x)
+				var az := INF if absf(dir.z) < 1e-4 else ((float(bb[5]) - p_to.z) / dir.z if dir.z > 0.0 else (float(bb[2]) - p_to.z) / dir.z)
+				ahead = minf(ax, az)
 				break
-		if not inroom:
+		if ahead <= best_room_ahead:
 			continue
-		var dir := Vector3(p_to.x - float(wf[0]), 0.0, p_to.z - float(wf[2])).normalized()
+		best_room_ahead = ahead
 		var e2 := o + p_to + Vector3(0, 1.6, 0) - dir * 0.2
-		shots.append({"name": key + "_in", "eye": e2, "at": e2 + dir * 4.0 + Vector3(0, -0.45, 0), "fov": 78.0, "interior": true})
+		best_shot = {"name": key + "_in", "eye": e2, "at": e2 + dir * 4.0 + Vector3(0, -0.45, 0), "fov": 78.0, "interior": true}
+		if ahead >= 3.0:
+			break
+	if not best_shot.is_empty():
+		shots.append(best_shot)
 		return
 	var room: Dictionary = {}
 	for r_v in rooms:
