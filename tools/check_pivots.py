@@ -93,8 +93,9 @@ def piece_faults(lo, hi, spec, depth=0.0):
             out.append(('overhang', math.ceil(over * 10 - 1e-9),
                         'reaches %.2f m past its %.1f x %.1f m footprint (x %.2f..%.2f, z %.2f..%.2f)' % (
                             over, w, d, lo[0], hi[0], lo[2], hi[2])))
-    if h > 0 and hi[1] - max(lo[1], -depth) > h + TOL:
-        rise = hi[1] - max(lo[1], -depth) - h
+    # h is the height over the floor: a declared footing under it does not count
+    if h > 0 and hi[1] - max(lo[1], 0.0) > h + TOL:
+        rise = hi[1] - max(lo[1], 0.0) - h
         out.append(('height', math.ceil(rise * 10 - 1e-9), 'rises %.2f m over its h %.1f m (top y = %.2f)' % (rise, h, hi[1])))
     return out
 

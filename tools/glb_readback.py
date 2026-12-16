@@ -4,6 +4,7 @@
   python tools/glb_readback.py                        every GLB in godot/data/kits and godot/data/vehicles
   python tools/glb_readback.py godot/data/kits/marches.glb [...]   these files (or folders)
   python tools/glb_readback.py --kits marches yuni    named kits;  --vehicles fauna_rigged   named collections
+  python tools/glb_readback.py --props --stations      the world props and stations (godot/data/props, godot/data/stations)
   ... --list                                           every finding, baselined or not
   ... --write-baseline                                 accept today's findings for the files read (only those keys move)
 
@@ -46,6 +47,10 @@ import ratchet  # noqa: E402
 NAME = 'glb_readback'
 KITS_DIR = os.path.join(ROOT, 'godot', 'data', 'kits')
 VEHICLES_DIR = os.path.join(ROOT, 'godot', 'data', 'vehicles')
+# committed exports from godot/tools/build_*.py (not kit_pack.py): read in the default run, so a builder re-run that
+# writes a new fault fails test_all
+PROPS_DIR = os.path.join(ROOT, 'godot', 'data', 'props')
+STATIONS_DIR = os.path.join(ROOT, 'godot', 'data', 'stations')
 LIB_DIR = os.path.join(ROOT, 'core', 'materials', 'library')
 PAT_DIR = os.path.join(ROOT, 'core', 'materials', 'patterns')
 SOCKETISH = re.compile(r'^(Socket_|HitchSocket|Slot_|PassengerSocket|HelmSocket)')
@@ -306,19 +311,24 @@ def main(argv=None):
     rest = [a for a in argv if a not in flags]
     paths = []
     mode = None
+    whole = []
+    modes = {'--kits': KITS_DIR, '--vehicles': VEHICLES_DIR, '--props': PROPS_DIR, '--stations': STATIONS_DIR}
     for a in rest:
-        if a == '--kits':
-            mode = KITS_DIR
-        elif a == '--vehicles':
-            mode = VEHICLES_DIR
+        if a in modes:
+            if mode and not named:
+                whole.append(mode)
+            mode, named = modes[a], False
         elif mode:
-            paths.append(os.path.join(mode, a + '.glb'))
+            hit = os.path.join(mode, a + '.glb')
+            paths.append(hit if os.path.isfile(hit) else os.path.join(mode, a))
+            named = True
         else:
             paths.append(a)
-    if mode and not paths:
-        paths = [mode]
+    if mode and not named:
+        whole.append(mode)
+    paths += whole
     if not paths:
-        paths = [KITS_DIR, VEHICLES_DIR]
+        paths = [KITS_DIR, VEHICLES_DIR, PROPS_DIR, STATIONS_DIR]
     return check(gather(paths), flags)
 
 
