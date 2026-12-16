@@ -14,6 +14,8 @@ extends SceneTree
 ##      shader's own foam, white on over a fifth of them).
 ##   8. the walker stands on the rocks: rays down onto those round it stop in their upper half (negative: without their
 ##      shapes, through to the bed).
+##   8b. no frame spends over 8 ms remaking the walker's ground and its rocks (the shapes made on a worker, added a
+##      few a frame; negative: all in one frame).
 ##   9. the clear look (the bed seen through the water, caustics: KWaterBake.clear_material, after QZVFX water3d) on the
 ##      rivers and the lakes (negative: a ribbon built with it off).
 ##   Prints the rockiest stretches (for the GPU shots).
@@ -27,6 +29,8 @@ var fails := 0
 var passes := 0
 var done := false
 var frames_after := 0
+var col_frames := 0
+var col_fmax := 0.0
 var col_phase := 0          # 8: the walker's ground remade round a rock, waited on for the physics (frames)
 var col_c := Vector3.ZERO
 
@@ -67,12 +71,54 @@ func _process(_dt: float) -> bool:
 		_checks()
 		col_phase = 1
 		return false
+	# the walker's ground: (a) made at once round the rock (collide_now, as at a jump; its rocks then come a few a frame,
+	# rock_collision_step, stepped here as the scene's own update is held still); (b) made as a walk makes it, from a window
+	# 400 m off (the heights on a worker, a quarter of the ground a frame, the rocks a few a frame, the old ground freed whole:
+	# eh_region_ground _poll_collision), each frame timed; (c) the same with every rock's shape in one frame (the negative);
+	# (d) without the rocks (the negative of the standing)
+	if col_phase in [1, 5, 15]:
+		col_frames += 1
+		if bool(region.call("rock_collision_step")) and col_frames < 3000:
+			return false
+		col_phase += 1
+		if col_phase != 2:
+			col_frames = 0
+			col_fmax = 0.0
+			region.call("_update_collision", col_c)
+		return false
+	if col_phase in [7, 17]:
+		col_frames += 1
+		var tf := Time.get_ticks_usec()
+		region.call("_poll_collision")
+		region.call("_collision_extras_step")
+		col_fmax = maxf(col_fmax, float(Time.get_ticks_usec() - tf) / 1000.0)
+		if bool(region.call("collision_busy")) and col_frames < 3000:
+			return false
+		col_phase += 1
+		return false
 	col_phase += 1
 	if col_phase == 4:
-		_col_checks(true)
+		_col_checks(true, "made at once (a jump)")
+		region.call("collide_now", col_c + Vector3(400.0, 0.0, 0.0))
+		col_frames = 0
+	elif col_phase == 10:
+		_col_checks(true, "made as a walk makes it")
+		var st: Dictionary = region.get("stats")
+		ok("no frame spends more than 8 ms remaking the walker's ground and its rocks", col_fmax <= 8.0 and col_frames > 4,
+			"worst frame %.2f ms (the ground's own %.2f, the rocks' %.2f), %d frames, %d shapes" % [col_fmax,
+			float(st.get("collision_frame_max_ms", 0.0)), float(st.get("rock_collide_frame_max_ms", 0.0)), col_frames,
+			int(st.get("rock_colliders", 0))])
+		region.set("rock_col_budget_ms", 1.0e6)
+		region.call("collide_now", col_c + Vector3(400.0, 0.0, 0.0))
+		col_frames = 0
+		col_phase = 14
+	elif col_phase == 20:
+		ok("  negative: every rock's shape in one frame, over 8 ms", col_fmax > 8.0, "worst frame %.2f ms" % col_fmax)
+		region.set("rock_col_budget_ms", 3.0)
 		region.set("rock_collide", false)
 		region.call("collide_now", col_c)
-	elif col_phase == 8:
+		col_phase = 30
+	elif col_phase == 34:
 		_col_checks(false)
 		region.set("rock_collide", true)
 		_finish()
@@ -82,7 +128,7 @@ func _process(_dt: float) -> bool:
 
 ## 8: rays down onto the rocks within 100 m of col_c stop in each rock's upper half (on: a walker stands on them; off, the
 ## negative: they fall through to the bed)
-func _col_checks(on: bool) -> void:
+func _col_checks(on: bool, what := "") -> void:
 	var rk: PackedFloat32Array = region.get("rocks")
 	var st := XaRegion.ROCK_STRIDE
 	var body: Node3D = null
@@ -113,8 +159,9 @@ func _col_checks(on: bool) -> void:
 	var share := float(held) / maxf(float(tried), 1.0)
 	var cols := int((region.get("stats") as Dictionary).get("rock_colliders", 0))
 	if on:
-		ok("the walker stands on the rocks: rays down stop in their upper half (%d near the walker)" % tried, tried >= 20 and share > 0.9,
-			"%d of %d, %d shapes, %.1f ms" % [held, tried, cols, float((region.get("stats") as Dictionary).get("rock_collide_ms", 0.0))])
+		ok("the walker stands on the rocks, %s: rays down stop in their upper half (%d near the walker)" % [what, tried],
+			tried >= 20 and share > 0.9, "%d of %d, %d shapes, all in %.0f ms" % [held, tried, cols,
+			float((region.get("stats") as Dictionary).get("rock_collide_ms", 0.0))])
 	else:
 		ok("  negative: without their shapes the rays fall through to the bed", share < 0.1, "%d of %d" % [held, tried])
 

@@ -1066,6 +1066,9 @@ func carve_rivers() -> void:
 	_invalidate_box_all(riv_box.position.x, riv_box.position.y, riv_box.end.x, riv_box.end.y)
 	# the rapids' rocks, on the beds as they now lie (RAPIDS AND ROCKS)
 	river_rapids()
+	# their collision hulls made now, at the load (the walker's first window must not pay for them)
+	if rock_collide and not rocks.is_empty() and OS.get_thread_caller_id() == OS.get_main_thread_id():
+		rock_hulls()
 
 
 func _riv_monotone(banks: bool) -> int:
@@ -1784,6 +1787,19 @@ static func _unit_mesh(src: ArrayMesh, mat: Material) -> ArrayMesh:
 ## stretched and turned as it is drawn (_stream_extras), out to ROCK_COL_R m round the ground's window (the walker stays
 ## within COL_MOVE of its centre). --no-rock-collision: none
 const ROCK_COL_R := 260.0
+var rock_col_budget_ms := 3.0       # a frame's time adding the rocks' shapes (the test raises it for its negative)
+const KWorkers := preload("res://krator/kworkers.gd")
+var _rock_col_gen := 0
+var _rock_col_body: StaticBody3D = null
+var _rock_col_tasks: Array = []
+var _rock_col_mx := Mutex.new()
+var _rock_col_ready: Array = []
+var _rock_col_ready_gen := -1
+var _rock_col_queue: Array = []
+var _rock_col_next := 0
+var _rock_col_frame_max := 0.0
+var _rock_col_add_frames := 0
+var _rock_col_t0 := 0
 var rock_collide := not OS.get_cmdline_user_args().has("--no-rock-collision")
 static var _rock_hulls: Array = []
 
@@ -1800,13 +1816,34 @@ static func rock_hulls() -> Array:
 func _collision_extras(body: StaticBody3D, c: Vector2) -> void:
 	if rocks.is_empty() or not rock_collide:
 		return
-	var t0 := Time.get_ticks_usec()
-	var hulls := rock_hulls()
+	# OFF THE MAIN THREAD (2026-12-15, the owner: no hitch): the rocks' point sets are made by a worker (_rock_col_job, its
+	# hulls read here first: a mesh's arrays come through the render server), then added a few a frame (rock_collision_step,
+	# rock_col_budget_ms a frame) to this body. A move before they are all in drops the rest: the next window's start over
+	rock_hulls()
+	_rock_col_gen += 1
+	_rock_col_body = body
+	_rock_col_queue = []
+	_rock_col_next = 0
+	_rock_col_frame_max = 0.0
+	_rock_col_add_frames = 0
+	_rock_col_t0 = Time.get_ticks_usec()
+	stats["rock_colliders"] = 0
+	var g := _rock_col_gen
+	var id := WorkerThreadPool.add_task(_rock_col_job.bind(c, g), false, "xa rock collision")
+	KWorkers.track(id, "xa rock collision")
+	_rock_col_tasks.append(id)
+
+
+## the worker: each rock within ROCK_COL_R of c, its hull stretched and turned ([points, position]); read-only on the rocks
+func _rock_col_job(c: Vector2, g: int) -> void:
+	var hulls := _rock_hulls
 	var seen := {}
-	var n := 0
+	var out: Array = []
 	var R := ROCK_COL_R
 	for cj in range(floori((c.y - R) / ROCK_CELL), floori((c.y + R) / ROCK_CELL) + 1):
 		for ci in range(floori((c.x - R) / ROCK_CELL), floori((c.x + R) / ROCK_CELL) + 1):
+			if KWorkers.cancelled() or g != _rock_col_gen:
+				return
 			var lst: Variant = rock_grid.get(ci * 65536 + cj)
 			if lst == null:
 				continue
@@ -1826,15 +1863,66 @@ func _collision_extras(body: StaticBody3D, c: Vector2) -> void:
 				pts.resize(hull.size())
 				for k in hull.size():
 					pts[k] = bas * hull[k]
-				var sh := ConvexPolygonShape3D.new()
-				sh.points = pts
-				var cs := CollisionShape3D.new()
-				cs.shape = sh
-				cs.position = Vector3(rocks[o], rocks[o + 4], rocks[o + 1])
-				body.add_child(cs)
-				n += 1
-	stats["rock_colliders"] = n
-	stats["rock_collide_ms"] = float(Time.get_ticks_usec() - t0) / 1000.0
+				out.append([pts, Vector3(rocks[o], rocks[o + 4], rocks[o + 1])])
+	_rock_col_mx.lock()
+	if g == _rock_col_gen:
+		_rock_col_ready = out
+		_rock_col_ready_gen = g
+	_rock_col_mx.unlock()
+
+
+func _collision_extras_step() -> void:
+	rock_collision_step()
+
+
+## a frame's rocks onto the walker's ground: the worker's sets taken when done, then shapes added until the frame's budget
+## is spent. Returns true while some are still to come (the tests drive it themselves with the scene's frame held still)
+func rock_collision_step() -> bool:
+	# joined tasks (done) let go; the newest one's sets taken
+	var keep: Array = []
+	for id: int in _rock_col_tasks:
+		if WorkerThreadPool.is_task_completed(id):
+			KWorkers.join(id, "xa rock collision")
+		else:
+			keep.append(id)
+	_rock_col_tasks = keep
+	_rock_col_mx.lock()
+	if _rock_col_ready_gen == _rock_col_gen and not _rock_col_ready.is_empty():
+		_rock_col_queue = _rock_col_ready
+		_rock_col_next = 0
+		_rock_col_ready = []
+	_rock_col_mx.unlock()
+	if _rock_col_next >= _rock_col_queue.size():
+		return not _rock_col_tasks.is_empty()
+	if _rock_col_body == null or not is_instance_valid(_rock_col_body):
+		_rock_col_queue = []
+		return false
+	var t0 := Time.get_ticks_usec()
+	while _rock_col_next < _rock_col_queue.size():
+		var e: Array = _rock_col_queue[_rock_col_next]
+		_rock_col_next += 1
+		var sh := ConvexPolygonShape3D.new()
+		sh.points = e[0]
+		var cs := CollisionShape3D.new()
+		cs.shape = sh
+		cs.position = e[1]
+		_rock_col_body.add_child(cs)
+		if float(Time.get_ticks_usec() - t0) / 1000.0 >= rock_col_budget_ms:
+			break
+	var ms := float(Time.get_ticks_usec() - t0) / 1000.0
+	_rock_col_frame_max = maxf(_rock_col_frame_max, ms)
+	_rock_col_add_frames += 1
+	stats["rock_collide_add_frames"] = _rock_col_add_frames
+	stats["rock_colliders"] = _rock_col_next
+	stats["rock_collide_frame_max_ms"] = _rock_col_frame_max
+	if _rock_col_next >= _rock_col_queue.size():
+		stats["rock_collide_ms"] = float(Time.get_ticks_usec() - _rock_col_t0) / 1000.0
+		return not _rock_col_tasks.is_empty()
+	return true
+
+
+func _collision_extras_pending() -> bool:
+	return not _rock_col_tasks.is_empty() or _rock_col_next < _rock_col_queue.size()
 
 
 ## a texture through the cook (krator/cook.gd), or null where the file is missing or an LFS pointer (xa_flora._cook_tex's guard)

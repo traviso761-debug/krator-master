@@ -922,6 +922,7 @@ func _invalidate_box(x0: float, z0: float, x1: float, z1: float) -> void:
 func update(cam: Vector3, walk_at: Vector3 = Vector3(INF, 0.0, 0.0)) -> void:
 	_drain_results()
 	_poll_collision()
+	_collision_extras_step()
 	if root == null:
 		return
 	_update_sites(cam.x, cam.z)
@@ -1790,7 +1791,7 @@ const COL_MOVE := 160.0
 
 func _update_collision(cam: Vector3) -> void:
 	var c := Vector2(round(cam.x / 64.0) * 64.0, round(cam.z / 64.0) * 64.0)
-	if _col_task >= 0 or c.distance_to(_col_centre) < COL_MOVE:
+	if _col_task >= 0 or _col_next != null or c.distance_to(_col_centre) < COL_MOVE:
 		return
 	_col_centre = c
 	_col_task = WorkerThreadPool.add_task(_col_heights.bind(c), false, "eh ground collision")
@@ -1806,12 +1807,39 @@ func _col_heights(c: Vector2) -> void:
 		for i in range(COL_N):
 			a[j * COL_N + i] = level_h(c.x - half + i * COL_CELL, z, 0, lt) / COL_CELL
 	_col_mutex.lock()
-	_col_result = {"c": c, "a": a}
+	_col_result = {"c": c, "a": a, "q": _col_quarters(a)}
 	_col_mutex.unlock()
 
 
-## the walker's ground, swapped in whole once its heights are made (the old one stands meanwhile)
+## the window's heights as four quarter maps (COL_Q square, sharing their middle row and column), [heights, offset from
+## the centre]: one is added to the physics a frame (a whole 257-square map is ~10 ms on the main thread at once)
+const COL_Q := (COL_N + 1) / 2
+static func _col_quarters(a: PackedFloat32Array) -> Array:
+	var out: Array = []
+	for qj in 2:
+		for qi in 2:
+			var d := PackedFloat32Array()
+			for j in COL_Q:
+				var o := (qj * (COL_Q - 1) + j) * COL_N + qi * (COL_Q - 1)
+				d.append_array(a.slice(o, o + COL_Q))
+			out.append([d, Vector2(qi * 2 - 1, qj * 2 - 1) * (COL_Q - 1) * 0.5 * COL_CELL])
+	return out
+
+
+## THE WALKER'S GROUND, REMADE OVER SEVERAL FRAMES (2026-12-15, the owner: no hitch as the walker goes). Once a window's
+## heights are made (a worker, _col_heights), a new body takes its four quarters, one a frame, and what the region adds
+## (_collision_extras: the drawn world's rocks, a few a frame); then the old body is freed whole and the new one takes its
+## place. The old one stands meanwhile, so the walker is never without ground. collide_now does it all at once
+var _col_next: StaticBody3D = null
+var _col_parts: Array = []
+var _col_next_c := Vector2.ZERO
+var _col_frame_max := 0.0
+
+
 func _poll_collision() -> void:
+	if _col_next != null:
+		_col_stage_step()
+		return
 	if _col_task < 0:
 		return
 	_col_mutex.lock()
@@ -1822,23 +1850,68 @@ func _poll_collision() -> void:
 		return
 	WorkerThreadPool.wait_for_task_completion(_col_task)
 	_col_task = -1
-	_apply_collision(r)
+	var t0 := Time.get_ticks_usec()
+	_col_frame_max = 0.0
+	_col_begin(r)
+	_col_add_part()
+	_col_frame_end(t0)
 
 
-func _apply_collision(r: Dictionary) -> void:
-	for ch in _col_body.get_children():
-		ch.queue_free()
+## true while a window is still being made or put in (the tests step it)
+func collision_busy() -> bool:
+	return _col_task >= 0 or _col_next != null
+
+
+func _col_begin(r: Dictionary) -> void:
+	_col_next = StaticBody3D.new()
+	_col_next.name = "GroundCollisionNext"
+	_col_next.collision_layer = _col_body.collision_layer
+	_col_next.collision_mask = _col_body.collision_mask
+	_col_body.get_parent().add_child(_col_next)
+	_col_next_c = r["c"]
+	_col_parts = (r["q"] as Array).duplicate() if r.has("q") else _col_quarters(r["a"])
+	_collision_extras(_col_next, _col_next_c)
+
+
+func _col_add_part() -> void:
+	if _col_parts.is_empty():
+		return
+	var e: Array = _col_parts.pop_front()
 	var cs := CollisionShape3D.new()
 	var hm := HeightMapShape3D.new()
-	hm.map_width = COL_N
-	hm.map_depth = COL_N
-	hm.map_data = r["a"]
+	hm.map_width = COL_Q
+	hm.map_depth = COL_Q
+	hm.map_data = e[0]
 	cs.shape = hm
 	cs.scale = Vector3(COL_CELL, COL_CELL, COL_CELL)
-	var c: Vector2 = r["c"]
-	cs.position = Vector3(c.x, 0.0, c.y)
-	_col_body.add_child(cs)
-	_collision_extras(_col_body, c)
+	var off: Vector2 = e[1]
+	cs.position = Vector3(_col_next_c.x + off.x, 0.0, _col_next_c.y + off.y)
+	_col_next.add_child(cs)
+
+
+func _col_stage_step() -> void:
+	var t0 := Time.get_ticks_usec()
+	if not _col_parts.is_empty():
+		_col_add_part()
+	elif not _collision_extras_pending():
+		_col_swap()
+	_col_frame_end(t0)
+
+
+func _col_frame_end(t0: int) -> void:
+	_col_frame_max = maxf(_col_frame_max, float(Time.get_ticks_usec() - t0) / 1000.0)
+	stats["collision_frame_max_ms"] = _col_frame_max
+
+
+## the new body in, the old one freed whole (one removal from the space, not one per shape)
+func _col_swap() -> void:
+	var old := _col_body
+	old.get_parent().remove_child(old)
+	old.free()
+	_col_next.name = "GroundCollision"
+	_col_body = _col_next
+	_col_next = null
+	_col_centre = _col_next_c
 	stats["collision_moves"] = int(stats.get("collision_moves", 0)) + 1
 
 
@@ -1848,7 +1921,18 @@ func _collision_extras(_body: StaticBody3D, _c: Vector2) -> void:
 	pass
 
 
-## the walker's ground at once (the scene's first frame, a jump): made on the main thread
+## a frame's share of what _collision_extras started (update calls it once a frame, after the ground's own poll)
+func _collision_extras_step() -> void:
+	pass
+
+
+## true while what _collision_extras started is still coming (the old body stands until it is in)
+func _collision_extras_pending() -> bool:
+	return false
+
+
+## the walker's ground at once (the scene's first frame, a jump): made on the main thread, swapped in this frame (what
+## the region adds comes over the next frames)
 func collide_now(at: Vector3) -> void:
 	if _col_task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_col_task)
@@ -1856,6 +1940,11 @@ func collide_now(at: Vector3) -> void:
 		_col_mutex.lock()
 		_col_result = {}
 		_col_mutex.unlock()
+	if _col_next != null:
+		_col_next.get_parent().remove_child(_col_next)
+		_col_next.free()
+		_col_next = null
+		_col_parts = []
 	var c := Vector2(round(at.x / 64.0) * 64.0, round(at.z / 64.0) * 64.0)
 	_col_centre = c
 	_col_heights(c)
@@ -1863,7 +1952,10 @@ func collide_now(at: Vector3) -> void:
 	var r := _col_result
 	_col_result = {}
 	_col_mutex.unlock()
-	_apply_collision(r)
+	_col_begin(r)
+	while not _col_parts.is_empty():
+		_col_add_part()
+	_col_swap()
 
 
 # -------------------------------------------------------------------------------------------------------------- water
