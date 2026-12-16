@@ -12,6 +12,9 @@ const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
 const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
 const XaInteriorBuilder := preload("res://xanadu/xa_interior_builder.gd")
 const XaSceneBase := preload("res://xanadu/xa_scene_base.gd")
+const XaLakeHarbour := preload("res://xanadu/xa_lake_harbour.gd")
+const XaLakeDecals := preload("res://xanadu/xa_lake_decals.gd")
+const KRand := preload("res://tests/rand/krand.gd")
 const GROUND_SHADER := preload("res://esper/es_ground.gdshader")
 const STILL_SHADER := preload("res://shaders/water_still.gdshader")
 const FLOW_SHADER := preload("res://shaders/water_flow.gdshader")
@@ -66,6 +69,9 @@ var _drag_moved := 0.0
 var _lmb_down := Vector2(-1, -1)
 var clock_rate := 0.0
 var enable_crowd := true
+var decals_on := false             # --decals: the city decals' trial on the houses (xanadu/xa_lake_decals.gd)
+var _decal_root: Node3D = null
+var _harbour_recs: Array = []
 
 var _cli_town := ""
 var _cli_hour := -1.0
@@ -127,6 +133,8 @@ func _parse_cli() -> void:
 			_cli_fly = true
 		elif a == "--hide-ui":
 			_cli_hide_ui = true
+		elif a == "--decals":
+			decals_on = true
 		elif a == "--no-crowd":
 			enable_crowd = false
 		elif a.begins_with("--shot="):
@@ -232,11 +240,14 @@ func load_town(key: String) -> bool:
 	_build_water()
 	_build_town_architecture()
 	_build_page_ways()
+	_build_harbour()
 	_build_flora()
 	if bool(current_town.get("is_monastery", false)):
 		_build_azure_dream_monastery()
 	_build_watercraft()
 	_build_crowd()
+	if decals_on:
+		_decorate.call_deferred(key)
 	if walker != null:
 		_place_walker(0.0, 14.0)
 	if flora != null and cam != null:
@@ -792,6 +803,67 @@ func flora_ready() -> bool:
 	var c: Vector2 = flora.get("_centre")
 	return c.distance_to(Vector2(cam.global_position.x, cam.global_position.z)) <= float(XsLakeFlora.MOVE)
 
+## the decals' trial: two physics frames after a town is built (its colliders in the space), rays find its walls
+func _decorate(key: String) -> void:
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	if key != current_key or town_root == null:
+		return
+	_decal_root = Node3D.new()
+	_decal_root.name = "Decals"
+	town_root.add_child(_decal_root)
+	stats["decals"] = XaLakeDecals.decorate(_decal_root, town_lots, get_world_3d().direct_space_state, Callable(self, "height_at"),
+		KRand.child(20261215, "decals." + key))
+	print("xanadu_lake_town: decals ", stats["decals"])
+
+
+## the lake vessels' loop (the piers keep clear of it: xanadu/xa_lake_harbour.gd)
+func _boat_route() -> Array:
+	return [Vector3(-90.0, LAKE_LVL, -38.0), Vector3(0.0, LAKE_LVL, -28.0), Vector3(110.0, LAKE_LVL, -42.0),
+		Vector3(160.0, LAKE_LVL, -145.0), Vector3(-140.0, LAKE_LVL, -145.0)]
+
+
+## the piers (xanadu/xa_lake_harbour.gd, the Egypt City harbour kit in the licensed packs): one out from each waterfront
+## quay's lot, onto the lakebed, clear of the vessels' loop; none without the licensed packs
+func _build_harbour() -> void:
+	var anchors: Array = []
+	for L: Dictionary in town_lots:
+		if String(L.get("key", "")) in ["xa_harbour_quay", "xa_quay"]:
+			anchors.append(L)
+	# the quay as drawn: its model's own box (the kit's origin need not be its middle), so the jetty starts at its real face
+	var hlots: Array = town_lots.duplicate()
+	for qi in anchors.size():
+		var Q: Dictionary = anchors[qi]
+		var box := _proto_box(Q)
+		if box.size == Vector3.ZERO:
+			print("xanadu_lake_town: harbour no prototype box for ", Q.get("key"))
+			continue
+		var Q2 := Q.duplicate()
+		var off := Basis(Vector3.UP, float(Q.get("ry", 0.0))) * Vector3(box.get_center().x, 0.0, box.get_center().z)
+		Q2["x"] = float(Q["x"]) + off.x
+		Q2["z"] = float(Q["z"]) + off.z
+		Q2["w"] = box.size.x
+		Q2["d"] = box.size.z
+		hlots[hlots.find(Q)] = Q2
+		anchors[qi] = Q2
+		print("xanadu_lake_town: harbour quay drawn at (%.1f, %.1f) %.1f x %.1f (lot (%.1f, %.1f) %.0f x %.0f)" % [Q2["x"], Q2["z"], Q2["w"], Q2["d"],
+			Q["x"], Q["z"], Q["w"], Q["d"]])
+	var recs := XaLakeHarbour.plan(anchors, hlots, Callable(self, "height_at"), LAKE_LVL, _boat_route())
+	var hroot := Node3D.new()
+	hroot.name = "Harbour"
+	town_root.add_child(hroot)
+	_harbour_recs = recs
+	for line: String in XaLakeHarbour.why:
+		print("xanadu_lake_town: harbour ", line)
+	stats["harbour_pieces"] = XaLakeHarbour.build(hroot, recs)
+	stats["harbour_anchors"] = anchors.size()
+	stats["harbour_audit"] = XaLakeHarbour.audit(recs, Callable(self, "height_at"), LAKE_LVL, _boat_route())
+	var xs := {}
+	for R: Dictionary in recs:
+		xs[snappedf(float(R["x"]), 0.1)] = true
+	print("xanadu_lake_town: harbour ", current_key, " pieces ", stats["harbour_pieces"], " piers at x ", xs.keys(), " ", stats["harbour_audit"])
+
+
 func _build_watercraft() -> void:
 	var sp := KratorWatercraftSplineScript.new()
 	sp.name = "LakeTownVessels"
@@ -799,13 +871,7 @@ func _build_watercraft() -> void:
 	sp.setup({
 		"closed": true,
 		"water_y": LAKE_LVL,
-		"waypoints": [
-			Vector3(-90.0, LAKE_LVL, -38.0),
-			Vector3(0.0, LAKE_LVL, -28.0),
-			Vector3(110.0, LAKE_LVL, -42.0),
-			Vector3(160.0, LAKE_LVL, -145.0),
-			Vector3(-140.0, LAKE_LVL, -145.0),
-		],
+		"waypoints": _boat_route(),
 		"vessels": [
 			{"id": "lt_barge", "hull_id": "jj_trough_lateen_barge_25t", "speed_mps": 3.5, "start_t": 0.1},
 			{"id": "lt_launch", "hull_id": "dalab_ledge_sail_barge", "speed_mps": 3.9, "start_t": 0.45},
@@ -1120,7 +1186,85 @@ func _next_batch_job() -> void:
 		yaw = deg_to_rad(float(j.get("yaw_deg", 0.0)))
 		pitch = deg_to_rad(float(j.get("pitch_deg", -4.0)))
 		cam.global_position = walker.global_position + Vector3(0.0, 1.62, 0.0)
+	# "frame_pier": n, the camera on the town's n-th pier ("off": [across, up, along] the pier from its middle, at the deck);
+	# "frame_house": n, on the n-th house from the town's middle, from its door side ("dist" m off)
+	if j.has("frame_pier"):
+		var c := _pier_centre(int(j["frame_pier"]))
+		if c != Vector3.INF:
+			var off: Array = j.get("off", [12.0, 5.0, -16.0])
+			walk_mode = false
+			var pd := _pier_dir(int(j["frame_pier"]))
+			var pt := Vector3(-pd.z, 0.0, pd.x)
+			_look_from(c + pt * float(off[0]) + Vector3.UP * float(off[1]) + pd * float(off[2]), c + Vector3(0.0, 1.0, 0.0))
+	# "frame_decal": n, on the n-th wall decal the decals trial placed ("dist" m out from the wall)
+	if j.has("frame_decal") and int(j["frame_decal"]) < XaLakeDecals.placed.size():
+		var D: Dictionary = XaLakeDecals.placed[int(j["frame_decal"])]
+		var dn: Vector3 = D["n"]
+		var da: Vector3 = D["at"]
+		var de := da + dn * float(j.get("dist", 4.5)) + dn.cross(Vector3.UP) * 1.2
+		de.y = maxf(da.y + 0.4, height_at(de.x, de.z) + 1.6)
+		walk_mode = false
+		_look_from(de, da)
+		print("frame_decal ", int(j["frame_decal"]), " ", D["name"], " at ", da)
+	if j.has("frame_house"):
+		var hs: Array = town_lots.filter(func(L: Dictionary) -> bool: return String(L.get("key", "")).begins_with("xa_atl"))
+		hs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			return Vector2(float(a["x"]), float(a["z"])).length() < Vector2(float(b["x"]), float(b["z"])).length())
+		var k := int(j["frame_house"])
+		if k < hs.size():
+			var L: Dictionary = hs[k]
+			var ry := float(L.get("ry", 0.0)) + PI
+			var out := Vector3(sin(ry), 0.0, cos(ry))
+			var lc := Vector3(float(L["x"]), 0.0, float(L["z"]))
+			var e := lc + out * (maxf(float(L["w"]), float(L["d"])) * 0.5 + float(j.get("dist", 9.0)))
+			e.y = height_at(e.x, e.z) + 1.8
+			walk_mode = false
+			_look_from(e, Vector3(lc.x, height_at(lc.x, lc.z) + 2.4, lc.z))
 	_batch_wait = int(j.get("wait", 18))
+
+
+## a lot's kit model's own box, in the lot's frame (ZERO when the town's city has no such prototype)
+func _proto_box(L: Dictionary) -> AABB:
+	if town_city == null:
+		return AABB()
+	var parsed := KratorKits.parse_key(String(L.get("key", "")), String(L.get("kit", "xanadu")))
+	var P: Dictionary = town_city.protos.get(str(parsed["qkey"]) + "#" + str(int(L.get("v", 0))), town_city.protos.get(str(parsed["qkey"]) + "#0", {}))
+	var box := AABB()
+	var first := true
+	for s: Dictionary in P.get("surfaces", []):
+		var sb := AABB()
+		var m: Mesh = s.get("mesh")
+		if m != null:
+			sb = m.get_aabb()
+		elif s.get("arrays") is Array and (s["arrays"] as Array)[Mesh.ARRAY_VERTEX] is PackedVector3Array:
+			var vs: PackedVector3Array = (s["arrays"] as Array)[Mesh.ARRAY_VERTEX]
+			if vs.is_empty():
+				continue
+			sb = AABB(vs[0], Vector3.ZERO)
+			for v: Vector3 in vs:
+				sb = sb.expand(v)
+		else:
+			continue
+		box = sb if first else box.merge(sb)
+		first = false
+	return box
+
+
+func _pier_dir(n: int) -> Vector3:
+	for R: Dictionary in _harbour_recs:
+		if int(R["pier"]) == n:
+			return Vector3(float(R["dx"]), 0.0, float(R["dz"]))
+	return Vector3(0, 0, -1)
+
+
+func _pier_centre(n: int) -> Vector3:
+	var s := Vector3.ZERO
+	var c := 0
+	for R: Dictionary in _harbour_recs:
+		if int(R["pier"]) == n and String(R["role"]) == "course":
+			s += Vector3(float(R["x"]), LAKE_LVL + XaLakeHarbour.DECK, float(R["z"]))
+			c += 1
+	return s / float(c) if c > 0 else Vector3.INF
 
 
 func _capture(out: String) -> void:

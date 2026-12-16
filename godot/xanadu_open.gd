@@ -35,6 +35,7 @@ const XaCavesOfIceMount := preload("res://xanadu/xa_caves_of_ice_mount.gd")
 const XaSouthSitesMount := preload("res://xanadu/xa_south_sites_mount.gd")
 const XaTownLods := preload("res://xanadu/xa_town_lods.gd")
 const TestbedGrass := preload("res://krator/biome_testbed_grass.gd")
+const KRockStream := preload("res://krator/rocks/krock_stream.gd")
 const WxHost := preload("res://krator/atmos_wx_host.gd")
 const WeatherFx := preload("res://krator/weather_fx.gd")
 const WeatherControl := preload("res://krator/weather_control.gd")
@@ -71,6 +72,7 @@ var weather_ctl: Node = null
 var wx_climate: RefCounted = null
 var _cli_weather_given := false
 var flora: Node3D = null
+var rocks: Node3D = null               # the rock packs scattered between the stations (krator/rocks/krock_stream.gd); --no-rocks
 var opal_sites: Node3D = null           # Opal Valley's station features (xanadu/xa_opal_sites.gd)
 var oidong_sites: Node3D = null         # the Oidong escarpment's Great Cataract (xanadu/xa_oidong_sites.gd)
 var strongbow: Node3D = null            # Strongbow on the Oidong scarp's spur (xanadu/xa_strongbow_mount.gd)
@@ -494,6 +496,28 @@ func _setup_world() -> void:
 		oh_sites.call("place", region, only)
 		metrics["oh_sites"] = {"placed": oh_sites.get("placed"), "notes": oh_sites.get("notes"), "ms": Time.get_ticks_msec() - t_oh}
 		print("xanadu_open: Oidong and High Rift stations ", metrics["oh_sites"])
+	# THE ROCKS (krator/rocks/krock_stream.gd; the rock placement research, phase D): the owner's rock packs placed by the ground's
+	# own roles (talus under what the ground draws as rock, riverbed bars, cold-flat erratics, tors and outcrops on crests), on
+	# the drawn world's slope shift, planned on a worker round the eye. Kept out of every station's box (its own builder places
+	# its rock: rule 8), the town cuts and the towns' footprints, and off the trails. --no-rocks
+	if drawn and not OS.get_cmdline_user_args().has("--no-rocks"):
+		var keep_rects: Array = []
+		for s_v: Variant in (region.get("sites") as Array):
+			var sd: Dictionary = s_v
+			var hf := float(sd["half"])
+			keep_rects.append(Rect2(float(sd["x"]) - hf, float(sd["z"]) - hf, hf * 2.0, hf * 2.0))
+		for c_v: Variant in (region.get("town_cuts") as Array):
+			keep_rects.append((c_v as Dictionary)["box"])
+		var keep_discs: Array = []
+		if flora != null:
+			for t_v: Variant in (flora.get("towns_r") as Array):
+				var t: Array = t_v
+				keep_discs.append([float(t[0]), float(t[1]), float(t[3])])
+		rocks = KRockStream.new()
+		rocks.name = "Rocks"
+		anchor.add_child(rocks)
+		rocks.call("setup", region, {"seed": 0x524F434B, "slope_shift": 0.15, "keep_rects": keep_rects, "keep_discs": keep_discs})
+		metrics["rocks"] = {"keep_rects": keep_rects.size(), "keep_discs": keep_discs.size()}
 	# the first look: the origin at the start, the rings round it built before the scene is shown
 	var start := _start_point()
 	region.call("rebase_to", start.x, start.y)
@@ -987,6 +1011,9 @@ func _process(dt: float) -> void:
 			thalaba_mount.call("update", cam.global_position)
 	if town_lods != null:
 		town_lods.call("update", cam.global_position, dt)
+	if rocks != null and not perf_skip.has("rocks"):
+		rocks.call("update", region.call("local_to_scene", cam.global_position),
+			region.call("local_to_scene", walker.global_position) if walk_mode and walker != null else Vector3(INF, 0.0, 0.0))
 	# a shot waits for the plants round its eye (the library reads on a worker that needs these frames: xa_flora.gd)
 	if flora != null and _batch_wait > 0 and _batch_wait < 40 and bool(flora.call("stale")):
 		_batch_wait = 40
@@ -1232,6 +1259,25 @@ func _next_batch_job() -> void:
 		((hui as Object).get("show_pill") as Control).visible = false
 	var cp: Vector3 = region.call("local_to_scene", cam.global_position)
 	_settle_ground(cp)
+	# "rocks_frame": "<class>": the camera framed on the nearest planned rock of that class (krator/rocks; its audit shots),
+	# "rocks_dist" m off on "rocks_yaw" (radians), "rocks_pitch" the rise per metre off; "rocks_min_r" the least radius
+	var rj: Dictionary = _batch_jobs[_batch_i]
+	if rocks != null and rj.has("rocks_frame"):
+		rocks.call("plan_now", cp)
+		var hit: Dictionary = rocks.call("nearest", str(rj["rocks_frame"]), cp, float(rj.get("rocks_min_r", 0.0)))
+		if hit.is_empty():
+			print("xanadu_open: rocks_frame finds no %s round %s" % [rj["rocks_frame"], cp])
+		else:
+			var o: Vector3 = (hit["xf"] as Transform3D).origin
+			var d := float(rj.get("rocks_dist", maxf(float(hit["r"]) * 5.0, 10.0)))
+			var yaw := float(rj.get("rocks_yaw", 0.7))
+			var e := o + Vector3(cos(yaw), 0.0, sin(yaw)) * d
+			e.y = maxf(float(region.call("height_at", e.x, e.z)) + 1.7, o.y + float(hit["h"]) * 0.5) + d * float(rj.get("rocks_pitch", 0.25))
+			cam.global_position = region.call("scene_to_local", e)
+			cam.look_at(region.call("scene_to_local", o + Vector3(0.0, float(hit["h"]) * 0.35, 0.0)))
+			print("xanadu_open: rocks_frame %s at %s (r %.2f, %s), eye %s" % [rj["rocks_frame"], o, float(hit["r"]), hit["key"], e])
+			cp = e
+			_settle_ground(cp)
 	# a shot's jump: the lake towns within their mount_r of the eye built at once (the worker is for the camera's approach)
 	if bool((_batch_jobs[_batch_i] as Dictionary).get("mount_all_towns", false)) or _hold_all_towns:
 		_hold_all_towns = true
@@ -1256,6 +1302,9 @@ func _next_batch_job() -> void:
 		flora.call("settle")
 		flora.call("_request", flora.call("_eye"))
 		flora.call("settle")
+	if rocks != null:
+		rocks.call("plan_now", region.call("local_to_scene", cam.global_position),
+			region.call("local_to_scene", walker.global_position) if walk_mode else Vector3(INF, 0.0, 0.0))
 	region.call("collide_now", region.call("local_to_scene", walker.global_position if walk_mode else cam.global_position))
 	if walk_mode:
 		_place_walker(walker.global_position.x, walker.global_position.z)

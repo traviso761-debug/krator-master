@@ -41,6 +41,9 @@ modern brands is out.
 
 How to use one: `KThirdParty.decal("Decal_Wall_RisingDamp_02")` (a Decal at its real size; a wall decal projects along its
 -Z onto a wall facing +Z, a ground decal down), or drag `licensed/city-decals/<group>/*.tscn` into a scene. Index: `licensed/city-decals/INDEX.md`.
+**A trial (2026-12-15):** `xanadu_lake_town.tscn -- --decals` ages a lake town's houses (`xanadu/xa_lake_decals.gd`): rising
+damp and moss at a wall's foot, stains and cracks higher, mud and leaves at the door side, each wall decal seated by a ray on
+the town's colliders; seeded per lot; off by default.
 Next step if the owner agrees: let `kdecals.gd` draw these maps for its marks (soot -> ExhaustSoot, leak -> SillDrip /
 WaterStain, rut -> TyreTracksMud, worn -> MudSplash, puddle stays procedural) and give the kit packs' houses a decal pass
 seated on their drawn walls (the shot's method: a ray against the house's own triangles).
@@ -189,6 +192,15 @@ are atlas-mapped (every face its own patch of a 2K sheet), so a library surface 
 it can a Quaternius box; their sandstone, plaster, cedar and sailcloth fit Xanadu's south, the Ring Sea's harbours and
 Hook already. Collision per mesh (trimesh, both faces), as the openings would close a hull.
 
+**Placed (2026-12-15):** the Xanadu lake towns' piers (`xanadu/xa_lake_harbour.gd`, called by `xanadu_lake_town.gd`), laid
+out as the kit's shop picture lays them: a stone landing block on the beach, a timber pier on its legs running out from it
+square to the shore (entrance, walkways), a T at its head (a cross course, an arm each side reaching over the water only) and
+the pier's end, small boats moored off the arms and along the walk. The deck stands 1 m over the lake; a course stands only
+where its legs (2.84 m) reach the lakebed, so deeper water ends the pier and nothing floats; a short pier is a plain stage
+with no T. Each is beside a waterfront quay, 7 m clear of the vessels' loop and 1.5 m of every lot, so a town whose loop runs
+past its quay (the mouth, Alph's head) or whose shore is taken has none. `tests/xanadu_lake/lake_harbour_test.gd` audits it
+(landing on land, legs on the bed, deck height, head in water, route, boats afloat; each with a negative). The kit's crane is
+not used: it hangs from a beam.
 Left out: the flags and the dock sign (emblems and lettering), the large naval ship (90k triangles), and the round
 platforms and artillery, whose atlas carries **real Egyptian hieroglyphs**: Krator writes its own scripts (the `Additional`
 sheet is used by nothing taken). Each piece's size, triangles and catalog: `licensed/tudor-egypt-harbour/pieces_index.json`.
@@ -212,7 +224,13 @@ an op log that is the player's save. The kit becomes the **hand** of that, not a
 rules place a piece, and on commit the result is written as a `KOUTPOST` op (its own save format is not used). Its rules
 map onto ours: `PKSlopeRule` and `PKSurfaceRule` onto the ground's `height_at`, `PKOverlapRule` onto core/tags'
 footprints, `PKSupportRule` and `PKStabilityRule` onto the CLAUDE.md rule that what stands up has supports. Catalog
-pieces: the harbour above, the medieval kit, Krator's own kit packs. That wiring is a task of its own.
+pieces: the harbour above, the medieval kit, Krator's own kit packs.
+
+**Wired (2026-12-15):** `krator/outposts/kpk_outpost.gd` (`KPkOutpost`, its `README.md`) is that hand: `PIECE_ADD` /
+`PIECE_MOVE` / `PIECE_REMOVE` ops in the settlement's log (the houses' `oplog`), a save rebuilt by replaying them,
+a bill in kg of one good from the store, the rules above (claim, house lots, docks on water). `modhouse_builder.tscn`'s
+pieces mode (B) runs it with the kit's HUD and ghosts; `tests/outposts/kpk_outpost_test.gd` checks it, each check with its
+negative. Not yet in the open world's player settlements.
 
 ## Beside the new shader FX (`godot/krator/fx`, branch `claude/fx-shaders`, 5613c757b, not yet run or merged)
 
