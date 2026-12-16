@@ -312,9 +312,13 @@ func _step(w: CharacterBody3D, S: Dictionary, target: Vector3, dt: float) -> voi
 	if w.is_on_floor() and horiz.length_squared() > 1e-6:
 		var kc: KinematicCollision3D = w.move_and_collide(horiz, true)
 		if kc != null and kc.get_normal().y < 0.58:
-			var up_xf: Transform3D = w.global_transform.translated(Vector3(0.0, 0.65, 0.0))
-			if not w.test_move(up_xf, horiz):
-				w.global_position.y += 0.42
+			# a step up (0.42): tried with 0.65 m clear over the walker, then 0.45 (the first treads of a flight under
+			# the edge of the floor it climbs to: 2.3 m over the tread, but not the walker's 1.74 m + 0.65)
+			for up_h: float in [0.65, 0.45]:
+				var up_xf: Transform3D = w.global_transform.translated(Vector3(0.0, up_h, 0.0))
+				if not w.test_move(up_xf, horiz):
+					w.global_position.y += 0.42
+					break
 	w.velocity = Vector3(wish.x * WALK_SPD, vel_y, wish.z * WALK_SPD)
 	w.move_and_slide()
 	S["vy"] = vel_y
