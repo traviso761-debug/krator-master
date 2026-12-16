@@ -378,7 +378,27 @@ func seat_audit() -> Variant:
 
 
 func stacked() -> int:
-	return int(sim.call("stacked_pairs"))
+	var n := int(sim.call("stacked_pairs"))
+	if n > 0:
+		_stack_tally()
+	return n
+
+
+## which (act at place) pairs stand within 0.6 m, tallied over the run for extra_report (the runner prints counts only)
+var _stack_by := {}
+func _stack_tally() -> void:
+	var seen: Array = []
+	for c: Dictionary in cits:
+		var cp: Dictionary = sim.call("citizen_pos", c)
+		if not bool(cp["outdoor"]) or bool(cp["moving"]):
+			continue
+		var q: Vector2 = cp["pos"]
+		var me := "%s@%s s%s off %.1f" % [c["act"], c["place"], str(c.get("slot", "-")), q.distance_to(c["spot"] as Vector2)]
+		for o: Array in seen:
+			if (o[0] as Vector2).distance_to(q) < 0.6:
+				var k := "%s + %s" % [o[1], me]
+				_stack_by[k] = int(_stack_by.get(k, 0)) + 1
+		seen.append([q, me])
 
 
 ## those eating, drinking, working, loading or carting now, and those who were at it at the start of the last minute
@@ -430,6 +450,20 @@ func extra_report() -> void:
 			print("  trace %s (%s, shift %s, home %s, work %s, %d meals):" % [id, str(cc.get("role", "")), str(cc.get("shift", "")), str(cc.get("home", "")), str(cc.get("work", "")), int(_meals[id])])
 			for ln: Variant in (_trace[id] as Array):
 				print("    " + str(ln))
+	var sk: Array = _stack_by.keys()
+	sk.sort_custom(func(x: Variant, y: Variant) -> bool: return int(_stack_by[x]) > int(_stack_by[y]))
+	for k2: Variant in sk.slice(0, 8):
+		print("  stacked: %d x %s" % [int(_stack_by[k2]), k2])
+	var plc: Dictionary = sim.get("places")
+	var qid: String = str(sim.get("_quay_id"))
+	for h3: Dictionary in (sim.get("hoists") as Array):
+		var ft: String = str(h3["foot"])
+		var r3: Dictionary = sim.call("find_route", (plc[qid] as Dictionary)["door"], (plc[ft] as Dictionary)["door"], "cove", "cove", float((plc[qid] as Dictionary)["y"]), float((plc[ft] as Dictionary)["y"]))
+		print("  quay to %s: walk %.0f min, line %.0f m, route kinds %s" % [ft, float(sim.call("_walk_between", qid, ft)),
+			((plc[qid] as Dictionary)["door"] as Vector2).distance_to((plc[ft] as Dictionary)["door"] as Vector2), str(r3["kinds"])])
+	print("  tunnel far ends from the cove:%s" % str(mt.get("tunnel_ends", " none")))
+	print("  venues passed over full: %d" % int(mt.get("venue_full", 0)))
+	print("  cove pieces joined across:%s" % str(mt.get("cove_gaps", " none")))
 	print("  posts left open for the walk: %d" % int(mt.get("posts_too_far", 0)))
 	var open_n := {"cove": 0, "rim": 0}
 	var open_avail := {"cove": 0.0, "rim": 0.0}

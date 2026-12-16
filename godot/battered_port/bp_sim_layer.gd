@@ -357,6 +357,13 @@ func _build_nav() -> void:
 		elif cls == "tunnel":
 			var ids2 := _nav_way(w["pts"], "tunnel", wi, float(w.get("w", 3.5)), 10.0, w.get("ys", []))
 			_nav_link(int(ids2[0]), _nearest_tier(nav_pts[int(ids2[0])], ["cove"], int(ids2[0])), "walk")
+			# and at its far end: joined at its mouth only, the passage led nowhere, and the vault's shore (hoists 1 and 2)
+			# was reached from the quay up a hoist, across the rim and down another, five hours (C6a)
+			var far_n := _nearest_tier(nav_pts[int(ids2[-1])], ["cove"], int(ids2[-1]))
+			var far_d: float = nav_pts[far_n].distance_to(nav_pts[int(ids2[-1])]) if far_n >= 0 else INF
+			metrics["tunnel_ends"] = str(metrics.get("tunnel_ends", "")) + " %.0f m" % far_d
+			if far_d < 30.0:
+				_nav_link(int(ids2[-1]), far_n, "walk")
 		else:
 			_nav_way(w["pts"], "rim" if tier == "rim" else "cove", wi, float(w.get("w", 6.0)), 12.0)
 		wi += 1
@@ -387,7 +394,70 @@ func _build_nav() -> void:
 		_nav_link(bn, tn, "hoist:%d" % hi, HOIST_COST_M)
 		hi += 1
 	_bridge_components()
+	_bridge_cove_pieces()
 	metrics["nav_nodes"] = nav_pts.size()
+
+
+## the cove's ways in pieces joined only through the hoists: the vault's shore with hoists 1 and 2 lay 67-77 m from the
+## quay as the crow flies and five hours round by the rim (a rigger feeding hoist 1 walked four hours; C6a). Each piece
+## the cove's walks (stairs and hoists left out) do not join to its largest is joined at its nearest pair of nodes, if
+## that gap is COVE_GAP_MAX or less (a missed meeting of two ways, not a way across the water); the gaps are reported
+const COVE_GAP_MAX := 40.0
+func _bridge_cove_pieces() -> void:
+	var cove_ok: Array = TIER_OK["cove"]
+	var comp := PackedInt32Array()
+	comp.resize(nav_pts.size())
+	comp.fill(-1)
+	var n_c := 0
+	for s0 in range(nav_pts.size()):
+		if comp[s0] >= 0 or not cove_ok.has(str(nav_tier[s0])):
+			continue
+		var q: Array = [s0]
+		comp[s0] = n_c
+		while not q.is_empty():
+			var u: int = q.pop_back()
+			for e: Array in nav_adj[u]:
+				var v := int(e[0])
+				if comp[v] < 0 and cove_ok.has(str(nav_tier[v])) and str(e[2]) == "walk":
+					comp[v] = n_c
+					q.append(v)
+		n_c += 1
+	if n_c <= 1:
+		return
+	var sizes := PackedInt32Array()
+	sizes.resize(n_c)
+	for k0 in range(comp.size()):
+		if comp[k0] >= 0:
+			sizes[comp[k0]] += 1
+	var main := 0
+	for c0 in range(n_c):
+		if sizes[c0] > sizes[main]:
+			main = c0
+	var gaps := ""
+	var joined := true
+	while joined:
+		joined = false
+		var best := [-1, -1, INF]
+		for i in range(nav_pts.size()):
+			if comp[i] < 0 or comp[i] == main:
+				continue
+			for j in range(nav_pts.size()):
+				if comp[j] != main:
+					continue
+				var d: float = nav_pts[i].distance_to(nav_pts[j])
+				if d < float(best[2]):
+					best = [i, j, d]
+		if int(best[0]) >= 0 and float(best[2]) <= COVE_GAP_MAX:
+			_nav_link(int(best[0]), int(best[1]))
+			var old: int = comp[int(best[0])]
+			for k in range(comp.size()):
+				if comp[k] == old:
+					comp[k] = main
+			gaps += " %.0f m" % float(best[2])
+			joined = true
+		elif int(best[0]) >= 0:
+			gaps += " (left: %.0f m)" % float(best[2])
+	metrics["cove_gaps"] = gaps
 
 
 ## a way left apart from the rest of its tier (a lane end short of the street) is joined to the nearest of the main part
@@ -1435,6 +1505,11 @@ func _nearest_with(act: String, c: Dictionary, fallback: String) -> String:
 		var p: Dictionary = places[id]
 		if not _in_window(h, p["hours"]):
 			continue
+		# a full venue is passed over: its spots ring outward with each comer, and past CROWD_MAX no stand is clear of
+		# another (_assign gives up looking at slot 400): the market hall's crowd stood two to a place (C11)
+		if bool(p["outdoor"]) and (p["taken"] as Dictionary).size() >= CROWD_MAX and id != str(c["place"]):
+			metrics["venue_full"] = int(metrics.get("venue_full", 0)) + 1
+			continue
 		var d: float = (p["door"] as Vector2).distance_to(from)
 		if d >= bd:
 			continue              # (the walk is never shorter than the line: no route needed)
@@ -1446,6 +1521,7 @@ func _nearest_with(act: String, c: Dictionary, fallback: String) -> String:
 
 
 var _walk_cache := {}
+const CROWD_MAX := 300
 
 
 ## the walk between two places on the routes, game minutes (cached a pair)

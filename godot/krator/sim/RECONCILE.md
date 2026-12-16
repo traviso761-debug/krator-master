@@ -350,6 +350,18 @@ The audit comes first, so every later step is measured. Each step keeps every to
      over are lodged in houses of the same shore with beds to spare (55; none left without a bed). Two days: C8
      passes, 17 pass and 4 fail (I4 containers, I5 mass limits, M1 KMoney, T1 the trade screen: the town-wide
      modules). C6a read 4 in one run between (lodgers buying across the town at night) and 0 in the next.
+     Battered Port's C6a and C11 (2026-12-16). The riggers' four-hour walks were to hoist 1's foot: 77 m from the
+     quay as the crow flies and 311 minutes by the routes, up hoist 0, across the rim and down hoist 1. The cove's
+     ways lay in 23 pieces where two ways met just past the 8.5 m join (3-10 m, one 23 m), held together only by the
+     hoists, so `_bridge_components` (which joins pieces of the whole graph) never saw them. `_bridge_cove_pieces`
+     joins each piece the cove's walks do not reach to the largest at its nearest pair of nodes, up to 40 m
+     (`COVE_GAP_MAX`; the gaps are reported), and the vault's passage is now joined at its far end as well as its
+     mouth. Quay to hoist 1's foot 311 -> 26 min, hoist 2's 308 -> 63. C11: the market hall's crowd (rim:13, slots
+     400-1060) stood two to a place, `_assign` giving up the search for a clear stand at slot 400; an outdoor venue
+     with `CROWD_MAX` (300) is now passed over for the next. Two days: C6a 7 -> 0, C11 52 -> 7 (carts standing on
+     one point at a hoist head), I2 passes, 26 hoist runs (754 kg up, was 443), 16 pass and 6 fail (C11, I4, I5, G1
+     with superconductors now piling up beside tea and the rest, M1, T1). The runner prints the quay's walk to each
+     hoist foot, the cove's joins and which pairs stand stacked.
      Erewhon's purchases: food bought went straight into the pantry at home while the buyer stood at the shop. It
      now goes into the buyer's bag (`BAG_KG` 8 kg, counted in `_sum_goods`), emptied into the pantry when the buyer
      is home; a hungry citizen with food in the bag goes home to eat. With the food a walk away, every hungry askari
