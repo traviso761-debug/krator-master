@@ -322,6 +322,24 @@ Not yet: the valley village (V7), the grange and the tea-road village; the terra
 on the slope; the tea is a box per hedge with `card.crop.tea` (albedo only), not the clipped-bush set (`foliage.tea.clipped`
 is owed); the green-spoke dress (`sp`) has no pack form.
 
+**P4 and P5, part 1 (2026-12-15): the dock village and the bench village.** `settlements/theodiga/world/lay_villages.js` lays
+both on core/hamlet (`KHAMLET.village`, the Xanadu row with its houses at the owner's 70/20/10: scrap modular, Qiblai modular,
+Atitlan stone) on the town's ground, clear of the town's lots, ways and fields, and writes `godot/data/theodiga/villages-laid.json`
+in the town's lot format:
+- the dock village (120 people, fishing): its quay hall, shrine, shops, teahouse, granary, boatsheds and fish racks on the quay
+  bench (+193), its landing out over Lake Theodiga at the water's level (`fixed_y`), slid along the shore to the wall's foot; the
+  bench holds no houses, so they stand up the wall on contour lanes (every 12 m of height; only the lanes that take houses are
+  kept, a stair down the fall line from the highest), each house in the deepest of its kit's slope forms its drop takes (a
+  lighter copy of `hill_town.js`'s placer: that one is bound to the town's programme and terraces). The wall is near 1:1, so
+  all 13 take the first lane above the bench, a terrace row in two-tall undercrofts over the quay. At 140 two fish racks found
+  no ground, so the village is 120, the plan's low end;
+- the bench village (240 people, farming) on the high bench upstream of the town (toward the lake, about +650), its fields' farmhouses the scrap farm;
+- Godot: the mount builds the villages with the town (`xa_theodiga_mount.gd`: a second `xa_theodiga_town.gd` on the villages'
+  records, its plants kept off them); `godot/tests/xa_theodiga_villages_test.gd` 14/14, `test-th-villages.js` 18/18.
+
+Not yet: B1 (the Notch), B2 (the reed hamlet), C, D; the wall lanes are not benched (the town's terrace streets are); the classic
+Xanadu pack adds some 30 s to the worker's build (it loads whole for the village's civic pieces).
+
 ## 9a. The owner's rulings (2026-12-14)
 - **No Dalab mission niche.** The Hall of the Eight Spokes is the eight orders only.
 - **Theodiga's architecture is about 70% Scrap Xanadu, 20% Qiblai and 10% classic Xanadu.** The lot picker draws the three

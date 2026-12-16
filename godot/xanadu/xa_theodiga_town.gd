@@ -110,7 +110,7 @@ func _init() -> void:
 	laid_file = "town-laid.json"
 	default_kit = "xanadu-scrap"
 	preload_camel_protos = false
-	kit_order = ["xanadu-scrap", "qiblai", "xanadu-atitlan"]
+	kit_order = ["xanadu-scrap", "qiblai", "xanadu-atitlan", "xanadu"]
 	repo_root = ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
 
 
@@ -418,6 +418,23 @@ func build(parent: Node3D) -> void:
 		var t0 := Time.get_ticks_msec()
 		((s_v as Array)[1] as Callable).call()
 		stats["ms_" + str((s_v as Array)[0])] = Time.get_ticks_msec() - t0
+
+
+## the lots as es_town plans them (each seated on its footprint's lowest ground), but a lot laid with `fixed_y` keeps its y: a
+## village's landing (lay_villages.js) stands out over the lake at the water's level, not on the lake bed
+func _plan_lots() -> Array:
+	var fresh := _lots_cache.is_empty()
+	var out := super._plan_lots()
+	if fresh:
+		var by_id := {}
+		for L_v: Variant in (laid.get("lots", []) as Array):
+			if (L_v as Dictionary).get("fixed_y", false):
+				by_id[str((L_v as Dictionary)["id"])] = float((L_v as Dictionary)["y"])
+		for L_v: Variant in out:
+			var L: Dictionary = L_v
+			if by_id.has(str(L.get("id", ""))):
+				L["y"] = by_id[str(L["id"])]
+	return out
 
 
 ## the census the bake wrote (the page's: people by quarter), for the sim and the tests

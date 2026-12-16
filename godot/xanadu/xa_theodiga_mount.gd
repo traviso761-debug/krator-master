@@ -7,6 +7,9 @@ extends RefCounted
 ## settlements/theodiga/world/lay_town.js laid it; its seat is the bake's ground (town-ground.bin), not a table height.
 const XaTown := preload("res://xanadu/xa_theodiga_town.gd")
 const TABLE := "res://data/xanadu-sphere/towns.json"
+## the province's villages (settlements/theodiga/world/lay_villages.js, PLAN-PROVINCE.md 9a): drawn by the town's drawer from their
+## own records, in the same dam frame, built with the town (they are within its mount radius)
+const VILLAGES := "res://data/theodiga/villages-laid.json"
 const XsLakeMount := preload("res://xsphere/xs_lake_mount.gd")
 const TABLE_ID := "s4zvgepuru"
 
@@ -16,6 +19,7 @@ var box := Vector4.ZERO            # the town's lots' extent in the dam frame (x
 var mount_r := 9000.0
 var drop_r := 16000.0
 var town: RefCounted = null
+var villages: RefCounted = null    # the villages' drawer (XaTown on villages-laid.json), built with the town
 var node: Node3D = null
 var _task := -1
 ## driven by the camera each frame (xanadu_open); a test drives it itself. Off in a headless run (the tools, the tests): a scene
@@ -128,7 +132,13 @@ func paving() -> Dictionary:
 	var D: Dictionary = L
 	var lots: Array = (D.get("lots", []) as Array).duplicate()
 	var ways: Array = []
-	for w_v: Variant in (D.get("ways", []) as Array):
+	# the villages' lots and lanes too (lay_villages.js)
+	var all_ways: Array = (D.get("ways", []) as Array).duplicate()
+	var V: Variant = JSON.parse_string(FileAccess.get_file_as_string(VILLAGES)) if FileAccess.file_exists(VILLAGES) else null
+	if V is Dictionary:
+		lots.append_array((V as Dictionary).get("lots", []) as Array)
+		all_ways.append_array((V as Dictionary).get("ways", []) as Array)
+	for w_v: Variant in all_ways:
 		var w: Dictionary = (w_v as Dictionary).duplicate()
 		var p2: Array = []
 		for p_v: Variant in (w["pts"] as Array):
@@ -216,6 +226,7 @@ func update(cam_global: Vector3) -> void:
 		node.queue_free()
 		node = null
 		town = null
+		villages = null
 		stats["dropped"] += 1
 
 
@@ -235,6 +246,15 @@ func _build(J: Dictionary) -> void:
 		return
 	T.build(J["node"])
 	J["town"] = T
+	if FileAccess.file_exists(VILLAGES):
+		var Vt := XaTown.new()
+		Vt.laid_file = VILLAGES.get_file()
+		if Vt.load_data():
+			var vn := Node3D.new()
+			vn.name = "TheodigaVillages"
+			(J["node"] as Node3D).add_child(vn)
+			Vt.build(vn)
+			J["villages"] = Vt
 
 
 func _finish() -> void:
@@ -247,8 +267,11 @@ func _finish() -> void:
 		return
 	node = _job["node"]
 	town = _job["town"]
+	villages = _job.get("villages", null)
 	holder.add_child(node)
 	stats["mounted"] += 1
 	stats["build_ms"] = Time.get_ticks_msec() - int(_job["t0"])
 	stats["town"] = (town.get("stats") as Dictionary).duplicate()
+	if villages != null:
+		stats["villages"] = (villages.get("stats") as Dictionary).duplicate()
 	_job = {}
