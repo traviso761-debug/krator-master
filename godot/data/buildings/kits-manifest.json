@@ -390,7 +390,7 @@
    "native": true,
    "defaultDoorH": 2.25,
    "access": "ground",
-   "pieceCount": 12,
+   "pieceCount": 14,
    "tradeCount": 0,
    "order": [
     "tal_penal_skarn_camp",
@@ -401,6 +401,8 @@
     "dalab_penal_clay_vats",
     "xa_penal_adit_camp",
     "et_penal_salt_corvee_camp",
+    "vern_penal_swamp_plantation",
+    "ria_penal_dredge_barge",
     "ind_cableway_head",
     "ind_cableway_tail",
     "ind_cableway_pylon",
@@ -543,6 +545,44 @@
      ],
      "doorH": 2.5,
      "culture": "eternian",
+     "venue": "penal_labor_site"
+    },
+    "vern_penal_swamp_plantation": {
+     "name": "Shell penal debt-peonage swamp plantation and Indenture Court (PL-08)",
+     "w": 38.1,
+     "d": 30.1,
+     "h": 7.949,
+     "variants": 1,
+     "family": "penal_labor_site",
+     "wealth": 0.3,
+     "types": [
+      "penal_labor_site",
+      "plantation",
+      "indenture_court",
+      "chain_gang_barracks",
+      "guard_post"
+     ],
+     "doorH": 2.4,
+     "culture": "iziz-vernacular",
+     "venue": "penal_labor_site"
+    },
+    "ria_penal_dredge_barge": {
+     "name": "Ria loess canal-dredging penal barge (PL-10)",
+     "w": 26.0,
+     "d": 16.93,
+     "h": 7.01,
+     "variants": 1,
+     "family": "penal_labor_site",
+     "wealth": 0.3,
+     "types": [
+      "penal_labor_site",
+      "penal_barge",
+      "dredge",
+      "chain_gang_barracks",
+      "guard_post"
+     ],
+     "doorH": 2.4,
+     "culture": "ria",
      "venue": "penal_labor_site"
     },
     "ind_cableway_head": {
@@ -761,7 +801,7 @@
      "name": "Rare-earth works (Eternal State)",
      "w": 21.95,
      "d": 16.299,
-     "h": 8.141,
+     "h": 8.54,
      "variants": 1,
      "family": "rare_earth_separator",
      "wealth": 0.6,
@@ -4008,5 +4048,5 @@
   }
  },
  "kitCount": 16,
- "totalPieces": 219
+ "totalPieces": 221
 }

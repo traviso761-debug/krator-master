@@ -324,28 +324,6 @@
     "penal-cableway"
    ]
   },
-  "dalab.paving.1cf70eb4": {
-   "files": {
-    "map": "m1cf70eb4.albedo.jpg",
-    "roughnessMap": "m1cf70eb4.orm.jpg",
-    "normalMap": "m1cf70eb4.normal.jpg"
-   },
-   "lib": "paving.cobblestone_01",
-   "scale": [
-    1.0,
-    1.0
-   ],
-   "metal": 0.0,
-   "normalScale": 1.0,
-   "size": 1024,
-   "tint": {
-    "mean": 0.5
-   },
-   "native": true,
-   "packs": [
-    "civic-law"
-   ]
-  },
   "dalab.plank.4f267383": {
    "files": {
     "map": "m4f267383.albedo.jpg",
@@ -1940,28 +1918,6 @@
    "packs": [
     "civic-law",
     "penal-cableway"
-   ]
-  },
-  "highlands-republican.paving.5d972ace": {
-   "files": {
-    "map": "m5d972ace.albedo.jpg",
-    "roughnessMap": "m5d972ace.orm.jpg",
-    "normalMap": "m5d972ace.normal.jpg"
-   },
-   "lib": "rock.rock_wall_12",
-   "scale": [
-    1.0,
-    1.0
-   ],
-   "metal": 0.0,
-   "normalScale": 1.0,
-   "size": 1024,
-   "tint": {
-    "mean": 0.5
-   },
-   "native": true,
-   "packs": [
-    "civic-law"
    ]
   },
   "highlands-republican.plank.4f267383": {
@@ -4626,28 +4582,6 @@
     "penal-cableway"
    ]
   },
-  "pylon.paving.1cf70eb4": {
-   "files": {
-    "map": "m1cf70eb4.albedo.jpg",
-    "roughnessMap": "m1cf70eb4.orm.jpg",
-    "normalMap": "m1cf70eb4.normal.jpg"
-   },
-   "lib": "paving.cobblestone_01",
-   "scale": [
-    1.0,
-    1.0
-   ],
-   "metal": 0.0,
-   "normalScale": 1.0,
-   "size": 1024,
-   "tint": {
-    "mean": 0.5
-   },
-   "native": true,
-   "packs": [
-    "civic-law"
-   ]
-  },
   "pylon.plank.4f267383": {
    "files": {
     "map": "m4f267383.albedo.jpg",
@@ -5755,28 +5689,6 @@
    "native": true,
    "packs": [
     "penal-cableway"
-   ]
-  },
-  "talia.paving.1cf70eb4": {
-   "files": {
-    "map": "m1cf70eb4.albedo.jpg",
-    "roughnessMap": "m1cf70eb4.orm.jpg",
-    "normalMap": "m1cf70eb4.normal.jpg"
-   },
-   "lib": "paving.cobblestone_01",
-   "scale": [
-    1.0,
-    1.0
-   ],
-   "metal": 0.0,
-   "normalScale": 1.0,
-   "size": 1024,
-   "tint": {
-    "mean": 0.5
-   },
-   "native": true,
-   "packs": [
-    "civic-law"
    ]
   },
   "talia.plank.4f267383": {
@@ -7781,6 +7693,94 @@
    "native": true,
    "packs": [
     "penal-cableway"
+   ]
+  },
+  "dalab.paving.1cf70eb4": {
+   "files": {
+    "map": "m1cf70eb4.albedo.jpg",
+    "roughnessMap": "m1cf70eb4.orm.jpg",
+    "normalMap": "m1cf70eb4.normal.jpg"
+   },
+   "lib": "paving.cobblestone_01",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 1024,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "civic-law"
+   ]
+  },
+  "highlands-republican.paving.5d972ace": {
+   "files": {
+    "map": "m5d972ace.albedo.jpg",
+    "roughnessMap": "m5d972ace.orm.jpg",
+    "normalMap": "m5d972ace.normal.jpg"
+   },
+   "lib": "rock.rock_wall_12",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 1024,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "civic-law"
+   ]
+  },
+  "pylon.paving.1cf70eb4": {
+   "files": {
+    "map": "m1cf70eb4.albedo.jpg",
+    "roughnessMap": "m1cf70eb4.orm.jpg",
+    "normalMap": "m1cf70eb4.normal.jpg"
+   },
+   "lib": "paving.cobblestone_01",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 1024,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "civic-law"
+   ]
+  },
+  "talia.paving.1cf70eb4": {
+   "files": {
+    "map": "m1cf70eb4.albedo.jpg",
+    "roughnessMap": "m1cf70eb4.orm.jpg",
+    "normalMap": "m1cf70eb4.normal.jpg"
+   },
+   "lib": "paving.cobblestone_01",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 1024,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "civic-law"
    ]
   }
  }
