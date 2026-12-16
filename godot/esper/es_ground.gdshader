@@ -418,24 +418,57 @@ vec2 forest_tilt = vec2(0.0);
 			wdy *= it;
 			vec3 tx = textureGrad(tex_rock_albedo, v_w.zy * it, wdx.zy, wdy.zy).rgb;
 			vec3 tz = textureGrad(tex_rock_albedo, v_w.xy * it, wdx.xy, wdy.xy).rgb;
+			// past ~120 m the tile (tex_rock_tile, a few metres) spans a few pixels and its grain repeated as even stripes up a
+			// tall face (the owner, 2026-12-15: the dam gorge's wall "repetitive at a certain distance"): there it moves to a
+			// grain seven times larger, offset, so nothing repeats at the pixel's scale
+			float gfar = smoothstep(120.0, 420.0, length(v_w - INV_VIEW_MATRIX[3].xyz));
+			if (gfar > 0.0) {
+				float i7 = 1.0 / 7.0;
+				vec2 o7 = vec2(0.37, 0.61);
+				tx = mix(tx, textureGrad(tex_rock_albedo, v_w.zy * it * i7 + o7, wdx.zy * i7, wdy.zy * i7).rgb, gfar);
+				tz = mix(tz, textureGrad(tex_rock_albedo, v_w.xy * it * i7 + o7, wdx.xy * i7, wdy.xy * i7).rgb, gfar);
+			}
 			vec3 ty = need_rock ? a_rock : textureGrad(tex_rock_albedo, p * it, pdx * it, pdy * it).rgb;
 			float tl = dot(tx * bw.x + ty * bw.y + tz * bw.z, vec3(0.3, 0.5, 0.2));
 			rgrain = mix(grain, clamp(tl / 0.30, 0.45, 1.7), face_w);
 		}
 		vec3 rockc = (v_lith.a > 0.5 ? v_lith.rgb : (far_rock_a.x >= 0.0 ? mix(far_rock_a, far_rock_b, smoothstep(0.25, 0.75, lit)) : litho_colour(lit))) * rgrain;
+		if (rock_triplanar > 0.5 && face_w > 0.3) {
+			// A FACE'S OWN MOTTLE (2026-12-15, the owner: a gorge's 300 m wall read as rippled water): every field above is laid
+			// from above (xz), constant down a sheer face, so its colour ran in vertical streaks; a two-scale mottle laid on the
+			// face itself (across it, and up it) breaks them
+			vec2 hn = v_n.xz;
+			float hl = length(hn);
+			vec2 ht = hl > 1.0e-3 ? vec2(-hn.y, hn.x) / hl : vec2(1.0, 0.0);
+			vec2 fq = vec2(dot(v_w.xz, ht), v_w.y);
+			float fm = 0.6 * vn(fq * vec2(0.017, 0.026) + vec2(3.1, 8.3)) + 0.4 * vn(fq * vec2(0.07, 0.11) + vec2(9.7, 1.9));
+			rockc *= mix(1.0, 0.76 + 0.48 * fm, smoothstep(0.3, 0.8, face_w));
+		}
 		if (strata_k > 0.001 && strata_k * smoothstep(0.15, 0.6, face_w) > 0.0) {
 			// THE STRATA: the bed's place along its block's bedding (y + g . xz), wavering a little; each bed its own shade, a
 			// packet of beds its own, a dark parting between beds
 			vec2 g = v_bed.a > 0.5 ? v_bed.xy : vec2(0.0);
 			// on the faces only (a bed's rings on a gentle dome read as a contour map), and its partings fading with the distance
-			float ph = (v_w.y + dot(g, v_w.xz)) / strata_m + 0.25 * vn(v_w.xz * 0.012 + vec2(3.0, 7.0));
-			float bi = floor(ph);
-			float bf = ph - bi;
+			// beds of uneven thickness (0.6 to 1.7 strata_m; the warp of the height stays rising, so no bed doubles back) whose
+			// lines waver along the face, so a tall face is not ruled in even lines (the owner, 2026-12-15)
+			float yv = v_w.y + strata_m * (1.2 * vn(vec2(v_w.y / (strata_m * 3.1), 11.0)) + 3.0 * vn(vec2(v_w.y / (strata_m * 13.0), 23.0)));
+			float ph = (yv + dot(g, v_w.xz)) / strata_m + 0.25 * vn(v_w.xz * 0.012 + vec2(3.0, 7.0))
+				+ 0.45 * vn(v_w.xz * 0.043 + vec2(17.0, 5.0));
+			// units of strata_m, a unit merged with the one under it at random, so a bed is one, two or three units thick and
+			// the partings fall only between beds (2026-12-15, the owner: even beds up the dam gorge's wall read as ripples)
+			float ui = floor(ph);
+			float bf = ph - ui;
+			bool m0 = hsh(vec2(ui, 29.0)) < 0.45;          // this unit joins the one under it
+			bool m1 = hsh(vec2(ui + 1.0, 29.0)) < 0.45;    // the one over joins this
+			bool mm = hsh(vec2(ui - 1.0, 29.0)) < 0.45;    // the one under joined its own lower one
+			float bi = ui - (m0 ? (mm ? 2.0 : 1.0) : 0.0);
 			float ed = length(v_w - INV_VIEW_MATRIX[3].xyz);
 			float shade = 0.82 + 0.32 * hsh(vec2(bi, 17.0));
-			shade *= 0.84 + 0.30 * hsh(vec2(floor(ph / 4.2), 5.0));
-			float part = smoothstep(0.0, 0.06, bf) * smoothstep(1.0, 0.94, bf);
-			shade *= mix(0.80 + 0.20 * part, 1.0, smoothstep(250.0, 900.0, ed));
+			// a bed's own shade softer far off (past 300 m a bed is a few pixels: its packets carry the face)
+			shade = mix(shade, 0.98, 0.55 * smoothstep(300.0, 1200.0, ed));
+			shade *= 0.84 + 0.30 * hsh(vec2(floor(bi / 4.2), 5.0));
+			float part = (m0 ? 1.0 : smoothstep(0.0, 0.06, bf)) * (m1 ? 1.0 : smoothstep(1.0, 0.94, bf));
+			shade *= mix(0.80 + 0.20 * part, 1.0, smoothstep(150.0, 500.0, ed));
 			rockc *= mix(1.0, shade, strata_k * smoothstep(0.15, 0.6, max(rocky, steep)));
 		}
 		if (opal_on > 0.5 && (perf_off & 16) == 0) {
@@ -733,6 +766,9 @@ vec2 forest_tilt = vec2(0.0);
 			// the gully floors darken. It grows with the slope, reaches the eye, and fades to its mean where a
 			// spur falls under a pixel
 			float rs = smoothstep(0.97, 0.80, up);   /* to the eye (the owner, 2026-12-08: standing on Abora, its slopes should carry the gullies its far view shows) */
+			// and off a sheer face (steeper than ~60 degrees): its gullies are laid from above, so down a cut wall (the dam's
+			// gorge, 300 m) they ran as straight streaks that read as falling water (the owner, 2026-12-15)
+			rs *= smoothstep(0.30, 0.55, up);
 			relief_dbg = rs;
 			float lf_r = (perf_off & 4) == 0 ? lf : 0.0;
 			if (rs > 0.001 && lf_r < 1.0) {
@@ -866,9 +902,28 @@ vec2 forest_tilt = vec2(0.0);
 	// the detail normal only near the eye: at distance its mip-averaged bias would light the ground in blocks by layer mix
 	float eye_d = length(v_w - INV_VIEW_MATRIX[3].xyz);
 	float detail = (1.0 - clamp(v_c.b * 1.4, 0.0, 1.0)) * (1.0 - smoothstep(25.0, 140.0, eye_d));
-	vec2 tn = clamp(nr.rg * 2.0 - 1.0, vec2(-1.0), vec2(1.0)) * detail;
+	// (top-projected: off a sheer face, where it would run in streaks down the wall)
+	vec2 tn = clamp(nr.rg * 2.0 - 1.0, vec2(-1.0), vec2(1.0)) * detail * smoothstep(0.25, 0.5, up);
 	// top-projected detail: tilt the world normal by the texture's xy (the mesh has no tangents), then into view space
 	vec3 nw = normalize(v_n + vec3(tn.x, 0.0, tn.y) * 0.55 + vec3(forest_tilt.x, 0.0, forest_tilt.y) * forest_k + vec3(relief_t.x, 0.0, relief_t.y) + vec3(sward_t.x, 0.0, sward_t.y));
+	// A SHEER FACE'S OWN RELIEF (2026-12-15, the owner: the dam gorge's 300 m wall read as falling water): a heightfield's
+	// wall is long thin triangles whose normals step from one 4 m column to the next, so its light ran in vertical stripes.
+	// A bump laid on the face itself (across it and up it, longer along the beds than up them) tilts it in blocks and
+	// ledges, the way a bedded cliff takes the light
+	float sheer = rock_triplanar > 0.5 ? smoothstep(0.55, 0.25, up) * (1.0 - smoothstep(1500.0, 4000.0, eye_d)) : 0.0;
+	if (sheer > 0.0) {
+		vec2 hn2 = v_n.xz;
+		float hl2 = length(hn2);
+		vec2 ht2 = hl2 > 1.0e-3 ? vec2(-hn2.y, hn2.x) / hl2 : vec2(1.0, 0.0);
+		vec2 fq2 = vec2(dot(v_w.xz, ht2), v_w.y);
+		vec2 s1 = vec2(1.0 / 46.0, 1.0 / 17.0);
+		vec2 s2 = vec2(1.0 / 13.0, 1.0 / 5.5);
+		float h0 = 9.0 * vn(fq2 * s1 + vec2(4.1, 2.7)) + 2.6 * vn(fq2 * s2 + vec2(8.3, 6.1));
+		float ht_ = 9.0 * vn((fq2 + vec2(1.0, 0.0)) * s1 + vec2(4.1, 2.7)) + 2.6 * vn((fq2 + vec2(1.0, 0.0)) * s2 + vec2(8.3, 6.1));
+		float hy_ = 9.0 * vn((fq2 + vec2(0.0, 1.0)) * s1 + vec2(4.1, 2.7)) + 2.6 * vn((fq2 + vec2(0.0, 1.0)) * s2 + vec2(8.3, 6.1));
+		vec3 tw3 = vec3(ht2.x, 0.0, ht2.y);
+		nw = normalize(nw - (tw3 * (ht_ - h0) + vec3(0.0, 1.0, 0.0) * (hy_ - h0)) * 0.9 * sheer);
+	}
 	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
 	ROUGHNESS = mix(clamp(mix(0.92, nr.b, 0.6) - wet * wet_gloss, 0.3, 1.0), 1.0, forest_k);
 	SPECULAR = mix(0.35, 0.15, forest_k);
