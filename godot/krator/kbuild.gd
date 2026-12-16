@@ -44,13 +44,13 @@ func xf() -> Transform3D:
 
 func _part(key: String) -> Dictionary:
 	if not parts.has(key):
-		parts[key] = {"v": [], "n": [], "uv": []}   # Arrays (by reference): a cast packed array appends to a copy
+		parts[key] = {"v": [], "n": [], "uv": [], "uv2": []}   # Arrays (by reference): a cast packed array appends to a copy
 	return parts[key]
 
 
 ## one triangle in the current frame, wound to face n (local); per-vertex normals optional (smooth shells)
 func tri(key: String, a: Vector3, b: Vector3, c: Vector3, n: Vector3, uva := Vector2.ZERO, uvb := Vector2.ZERO, uvc := Vector2.ZERO,
-		na := Vector3.ZERO, nb := Vector3.ZERO, nc := Vector3.ZERO) -> void:
+		na := Vector3.ZERO, nb := Vector3.ZERO, nc := Vector3.ZERO, u2a := Vector2.ZERO, u2b := Vector2.ZERO, u2c := Vector2.ZERO) -> void:
 	var t := xf()
 	var A := t * a
 	var Bv := t * b
@@ -67,10 +67,14 @@ func tri(key: String, a: Vector3, b: Vector3, c: Vector3, n: Vector3, uva := Vec
 		(P["v"] as Array).append_array([A, C, Bv])
 		(P["n"] as Array).append_array([NA, NC, NB])
 		(P["uv"] as Array).append_array([uva, uvc, uvb])
+		(P["uv2"] as Array).append_array([u2a, u2c, u2b])
 	else:
 		(P["v"] as Array).append_array([A, Bv, C])
 		(P["n"] as Array).append_array([NA, NB, NC])
 		(P["uv"] as Array).append_array([uva, uvb, uvc])
+		(P["uv2"] as Array).append_array([u2a, u2b, u2c])
+	if u2a != Vector2.ZERO or u2b != Vector2.ZERO or u2c != Vector2.ZERO:
+		P["has_uv2"] = true
 	stats["tris"] = int(stats["tris"]) + 1
 
 
@@ -93,14 +97,24 @@ func poly(key: String, pts: Array, n: Vector3) -> void:
 		for p: Vector3 in pts:
 			ctr += p
 		ctr /= float(pts.size())
-		var u0: Vector2 = _uv_fn.call(key, pts[0], ctr, n)
+		# the function gives a Vector2 (UV) or a Vector4 (UV, then UV2: a code kept out of UV, whose float precision it
+		# would eat: HtArch's mural once packed its codes into UV.x up to ~32,000 and its pattern crawled as the camera moved)
+		var w0: Vector4 = _as_uv4(_uv_fn.call(key, pts[0], ctr, n))
 		for i in range(1, pts.size() - 1):
-			var u1: Vector2 = _uv_fn.call(key, pts[i], ctr, n)
-			var u2: Vector2 = _uv_fn.call(key, pts[i + 1], ctr, n)
-			tri(key, pts[0], pts[i], pts[i + 1], n, u0, u1, u2)
+			var w1: Vector4 = _as_uv4(_uv_fn.call(key, pts[i], ctr, n))
+			var w2: Vector4 = _as_uv4(_uv_fn.call(key, pts[i + 1], ctr, n))
+			tri(key, pts[0], pts[i], pts[i + 1], n, Vector2(w0.x, w0.y), Vector2(w1.x, w1.y), Vector2(w2.x, w2.y),
+				Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector2(w0.z, w0.w), Vector2(w1.z, w1.w), Vector2(w2.z, w2.w))
 		return
 	for i in range(1, pts.size() - 1):
 		tri(key, pts[0], pts[i], pts[i + 1], n)
+
+
+static func _as_uv4(r: Variant) -> Vector4:
+	if r is Vector4:
+		return r
+	var v: Vector2 = r
+	return Vector4(v.x, v.y, 0.0, 0.0)
 
 
 ## a quad with UVs (a panel: a frieze band, a plaque): corners a b c d round the face, uv 0..1 across a -> b, top c d
@@ -519,6 +533,8 @@ func commit(parent: Node3D, mats: Dictionary, name: String, cast := true) -> Nod
 		arr[Mesh.ARRAY_VERTEX] = PackedVector3Array(P["v"])
 		arr[Mesh.ARRAY_NORMAL] = PackedVector3Array(P["n"])
 		arr[Mesh.ARRAY_TEX_UV] = PackedVector2Array(P["uv"])
+		if P.get("has_uv2", false):
+			arr[Mesh.ARRAY_TEX_UV2] = PackedVector2Array(P["uv2"])
 		var m := ArrayMesh.new()
 		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 		var mi := MeshInstance3D.new()

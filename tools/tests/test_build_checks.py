@@ -152,6 +152,7 @@ def test_pivots():
     f = pf([-2, -0.6, -3], [2, 5, 3], spec)
     ok([r for r, _, _ in f] == ['base'] and f[0][1] == 6, 'pivots: a piece 0.6 m under its floor is a base fault of 6 dm: %s' % f)
     ok(pf([-2, -0.6, -3], [2, 4.4, 3], spec, depth=1.0) == [], 'pivots: a declared depth lets it reach below')
+    ok(pf([-2, -1.0, -3], [2, 5.0, 3], spec, depth=1.0) == [], 'pivots: h is measured over the floor, a declared footing not counted')
     ok([r for r, _, _ in pf([-2, 0.3, -3], [2, 5.3, 3], spec)] == ['base'], 'pivots: a floating piece is a base fault')
     ok('centre' in [r for r, _, _ in pf([-1, 0, -3], [3, 5, 3], spec)], 'pivots: an off-centre footprint')
     f = pf([-2.75, 0, -3], [2.75, 5, 3], spec)

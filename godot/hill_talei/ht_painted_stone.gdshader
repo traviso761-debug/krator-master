@@ -27,6 +27,7 @@ varying vec3 v_wp;
 varying vec3 v_wn;
 varying vec2 v_ioff;
 varying vec2 v_hero_uv;
+varying vec2 v_code;
 
 float hash21(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -79,6 +80,7 @@ void vertex() {
 	v_wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	v_ioff = vec2(dot(MODEL_MATRIX[3].xz, vec2(0.618, 0.382)), dot(MODEL_MATRIX[3].xz, vec2(0.382, 0.854)));
 	v_hero_uv = UV;
+	v_code = UV2;
 }
 
 void fragment() {
@@ -109,20 +111,20 @@ void fragment() {
 	plaster = mix(stone * 1.15, plaster, mix(0.55, 0.98, crevice));
 
 	// Two mural coordinates, both computed outside any branch (their screen derivatives must be uniform across a pixel quad):
-	//  * the perimeter mural (HtArch._make_mural_uv_fn): UV.x = u + 64 (n + 64 seed), UV.y = (v + 8) + 32 hcode, with u the
-	//    tile column measured round the building (continuous over every corner), n the columns round it, v the height in
-	//    tiles above the floor and hcode the hero roundels' centre height (1/32 tile);
+	//  * the perimeter mural (HtArch._make_mural_uv_fn): UV = (u, v), UV2 = (n + 64 seed, hcode), with u the tile column
+	//    measured round the building (continuous over every corner), n the columns round it, v the height in tiles above
+	//    the floor and hcode the hero roundels' centre height (1/32 tile); UV2 is flat over a building, UV stays small;
 	//  * the fallback wall-tangent planar projection for painted faces drawn without one (UV = 0)
 	vec2 n2 = length(v_wn.xz) > 0.01 ? normalize(v_wn.xz) : vec2(1.0, 0.0);
 	vec2 t2 = vec2(-n2.y, n2.x);
 	vec2 wall_seed = vec2(floor(dot(v_wp.xz, n2) * 0.5 + 0.5), floor(atan(n2.y, n2.x) * 3.0));
 	vec2 puv_w = vec2(dot(v_wp.xz, t2), -v_wp.y) / max(pattern_tile_m, vec2(0.1));
-	float hi = floor(v_hero_uv.x / 64.0);
-	float u = v_hero_uv.x - hi * 64.0;
+	float hi = floor(v_code.x + 0.5);
+	float u = v_hero_uv.x;
 	float n_cols = max(mod(hi, 64.0), 1.0);
 	float bseed = floor(hi / 64.0);
-	float hc = floor(v_hero_uv.y / 32.0);
-	float v = v_hero_uv.y - hc * 32.0 - 8.0;
+	float hc = floor(v_code.y + 0.5);
+	float v = v_hero_uv.y;
 	vec2 puv_p = vec2(u, -v);
 	float hy = hc / 32.0;
 	float hr = clamp(hy * 0.8, 0.10, 0.75);
@@ -134,7 +136,7 @@ void fragment() {
 	vec2 dgh_x = dFdx(g_h);
 	vec2 dgh_y = dFdy(g_h);
 	vec3 pat;
-	if (v_hero_uv.x > 63.5) {
+	if (v_code.x > 0.5) {
 		vec2 bs = vec2(bseed * 13.7 + 3.1, bseed * 5.3 + 7.7);
 		pat = sample_mural_wrap(puv_p, n_cols, bs, dpp_x, dpp_y);
 		if (hc > 0.5) {

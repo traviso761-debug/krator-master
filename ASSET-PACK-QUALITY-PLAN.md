@@ -111,6 +111,15 @@ What they found (2026-12-16):
   pieces. The files are in the session notes folder (`scene-stats-2026-12-16`). No builder keeps a refusal count yet.
 - Airuna's second run crashed on quitting (exit 139) after writing its file; its first quit cleanly. Not looked into.
 
+## Wave 4: done (2026-12-16): waves 1 to 3 finished
+
+| Item | What changed |
+|---|---|
+| Read-back of props and stations | `tools/glb_readback.py --props --stations`, and in its default run (`test_all`): the 503 committed GLBs in `godot/data/props` and `godot/data/stations`, written by the `godot/tools/build_*.py` scripts. 517 findings in 489 keys, baselined: 405 a top node named as its file (Godot renames one `<name>2`), 66 samplers the scene never reaches, 12 images embedded twice in one file (the trade cargo's `cultural_packaging_kit`: the Eternian e1 sets), and normal maps whose blue channel is near 0 (`mat_coopered`, `mat_verdigris_glaze`: a two-channel map in the normal slot) in 11 files: Xanadu's gold and guild stations and three bandits' trailside kits. |
+| Deliberate footings declared | 1,528 pieces moved from the pivot baseline into `kits/below-floor.json` (4,220 keys to 2,692): 1,370 that go 1.5 m or less into their ground and less than half their height, and every sunk piece of three kits whose sources draw a root-skirt (Dzagh-Vardzi `dvRootSkirt`, Yonni `ynRootSkirt`, Molu-Che's 7 m loess skirt). The 302 base keys left (the Ancient Port's 24 m quays, Xanadu-Atitlan, Islanders, Zeijani and others) wait for someone to read their sources. `check_pivots` now measures `h` over the floor, so a declared footing does not count as height. |
+| Z-fighting on 21 towns | `zfight_run.gd` on the `rtx` lane for Skywatch, Girder, Mav's Refuge and the 18 other Esper-composition towns: 159 views baselined (`tools/check_zfight_baseline.json`). Worst views, in flips per 100k pixels: Erewhon's waterfront 860 (speckle over the near ground) and caravan halt 361, Mav's Refuge's silk loft 315 (the dye vats' liquid lies flush on the vat tops), Deep Ward's ward ring 204, Skywatch's grand library 165, Oidong's valley view 125. The best: Airuna, Kallpamarca, Qoripata, Nurzkeita, all 10 or under. Masks in the session notes folder (`zfight-towns-2026-12-16`). |
+| Airuna's gable | Not two surfaces: the Hill Talei mural packed its codes into UV.x (up to ~32,000), and at that size the interpolated coordinate moved ~1 cm on the wall under a 0.3 mm camera move, so the pattern crawled. The codes now ride in UV2 (`KBuild` writes UV2 when a UV function returns a Vector4; `ht_painted_stone.gdshader` reads it). The hero stations view fell from 251 to 5, the baserri lanes from 182 to 5. `airuna_test` checks the UV stays small. |
+
 ## Later: the rest of the ideas
 
 1. **Idea 16, sockets on the rigs.** Write sockets as empties under their bones in the fauna and mech exporters, list
@@ -140,8 +149,7 @@ textures were LFS pointers, so surfaces drew untextured. That does not change wh
 
 Small items for whoever touches these files next:
 
-- Move the deliberate footings and stilts from the pivot baseline into `kits/below-floor.json`.
-- Run `zfight_run.gd` on the other Esper-composition towns and on Skywatch, Girder and Mav's Refuge, and add each to the
-  baseline from the `rtx` lane. Then fix the Airuna gable's pattern layer (lift it or cut it into the wall).
-- Point the read-back at `godot/data/props` and the stations' GLBs. Those exporters are the `godot/tools/build_*.py`
-  scripts, not `kit_pack.py`.
+- Read the sources of the 302 sunk pieces still in the pivot baseline, and declare or fix each.
+- The worst z-fighting views: Erewhon's near ground, Mav's Refuge's dye vats (lift the liquid under the rim), Deep Ward's
+  ward ring and Skywatch's library. A texture coordinate as large as Airuna's mural had can look the same as two surfaces
+  fighting: check a builder's UVs before moving geometry.
