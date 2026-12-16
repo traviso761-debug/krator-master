@@ -69,13 +69,26 @@ def build_all() -> Tuple[Dict[str, List[Dict[str, Any]]], Dict[str, Dict[str, An
             return ent
         return orig(gid, label, slot, parts, **kw)
 
+    orig_tb = lib.tucked_trousers_and_boots
+
+    def clear_boots(gid_legs: str, gid_feet: str, paint_legs: Any, paint_vamp: Any, paint_shaft: Any,
+                    paint_cuff: Any = None, bag: float = 0.010, boot_top: float = 0.40) -> Tuple[List[Any], List[Any]]:
+        """W8's matched pair (boots `ease_top` 9.5 mm) let Davo's and Dry-Tongue's trousers through their boot tops in
+        the W3c-W3e layer audit (26.8k and 20.1k px; their shafts reach top 0.44-0.45, onto the calf). The pair as W2's
+        legs_boots cuts it (trousers bag less) with Brann's 22 mm at the top."""
+        tr = list(lib.trousers(gid_legs, paint_legs, ease=0.012, ease_end=0.0072, bag=min(bag, 0.006), cuff=lib.core.ANKLE + 0.024))
+        bt = list(lib.boots(gid_feet, paint_vamp, paint_shaft, top=boot_top, cuff_paint=paint_cuff or paint_vamp, ease_top=0.022))
+        return tr, bt
+
     b8.compile_bdt_piece = hero_piece
+    lib.tucked_trousers_and_boots = clear_boots
     try:
         with b8._protect_core_writes(), lib.cultural_motif_scope(b8.BDT_HEX, b8.BDT_PATTERNS), b8.bdt_pbr_hook():
             set_body("mpfb_male")
             items, recs = b8.build_3_bandit_bosses_for_sex("m")
     finally:
         b8.compile_bdt_piece = orig
+        lib.tucked_trousers_and_boots = orig_tb
     per: Dict[str, List[Dict[str, Any]]] = {t: [] for t in HEROES}
     for it in items:
         per[_owner(it["id"])].append(it)
