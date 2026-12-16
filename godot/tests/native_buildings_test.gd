@@ -1,12 +1,14 @@
 extends SceneTree
 ## Native building packs (godot/data/buildings/*.glb + .glb.json, written by godot/tools/_native_building_kit.py):
 ##   & <godot> --headless --path godot -s res://tests/native_buildings_test.gd [-- --pack=civic-law]
-## Discovers every pack in res://data/buildings, loads each through KratorMultikitCity (the kit loader towns use), lays
-## every prototype as a lot, and checks each piece:
+## Discovers every pack in res://data/buildings and checks them ONE AT A TIME: loads the pack alone through a fresh
+## KratorMultikitCity (the kit loader towns use), lays every prototype as a lot, checks each piece, then frees the pack's
+## nodes, its city and the shared maps before the next pack (memory, 2026-12-15: all 16 packs laid at once reached
+## 24.7 GB). Each pack's peak is printed ("pack X done ... static MB"). Checks per piece:
 ##   1. format: native / culture / venue / source fields; io on workshops; lighting meta (interiorBox, fixtures, portals)
 ##   2. grounding: the lowest vertex of the laid piece sits at y = 0 (+-1 cm)
-##   3. PBR: every surface's material is the library shader with albedo, normal and roughness textures (the embedded
-##      textures survive _upgrade_kit_scene_materials with an empty texDir)
+##   3. PBR: every surface's material is the library shader with albedo, normal and roughness textures (the pack's
+##      families in its texDir, godot/data/buildings/tex, shared by every native pack)
 ##   4. walk-in: a CharacterBody3D (the esper walker: capsule r 0.36 h 1.74, 0.42 m step-up) walks through EVERY door
 ##      portal (doors open) from its walkFrom to its walkTo, against KratorKitWalkBoxes boxes of the mesh plus the door
 ##      leaves' own colliders; the main door's walk must end inside the lighting interiorBox
@@ -31,6 +33,9 @@ var tick := 0
 var running := false
 var done := false
 var pack_filter := ""
+var packs: Array = []
+var pack_nodes: Array = []   # every node one pack's checks added under root, freed before the next pack
+var peak_static := 0
 
 
 func ok(name: String, good: bool, detail: String = "") -> void:
@@ -46,7 +51,6 @@ func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--pack="):
 			pack_filter = a.substr(7)
-	var packs: Array = []
 	for f in DirAccess.get_files_at(DIR):
 		if f.ends_with(".glb.json"):
 			var pk := f.trim_suffix(".glb.json")
@@ -54,30 +58,41 @@ func _initialize() -> void:
 				packs.append(pk)
 	packs.sort()
 	ok("packs discovered in " + DIR, packs.size() > 0, "%d" % packs.size())
+
+
+func _add(n: Node) -> void:
+	root.add_child(n)
+	pack_nodes.append(n)
+
+
+## one pack alone: its city, its lots laid, the ground, the walk boxes, the doors opened
+func _build_pack(pk: String) -> void:
+	lots = []
 	city = KratorMultikitCity.new(DIR)
+	var loaded := city.ensure_kit(pk)
+	ok("pack %s loads through KratorMultikitCity" % pk, loaded)
+	var doc: Variant = KData.read_json(DIR + "/" + pk + ".glb.json")
+	if not (doc is Dictionary):
+		ok("pack %s meta parses" % pk, false)
+		return
+	ok("pack %s textures in the shared texDir" % pk, str((doc as Dictionary).get("texDir", "")) == "godot/data/buildings/tex",
+		str((doc as Dictionary).get("texDir", "")))
 	var i := 0
-	for pk in packs:
-		var loaded := city.ensure_kit(pk)
-		ok("pack %s loads through KratorMultikitCity" % pk, loaded)
-		var doc: Variant = KData.read_json(DIR + "/" + pk + ".glb.json")
-		if not (doc is Dictionary):
-			ok("pack %s meta parses" % pk, false)
-			continue
-		var protos: Dictionary = (doc as Dictionary).get("prototypes", {})
-		var keys := protos.keys()
-		keys.sort()
-		for pkey in keys:
-			var pm: Dictionary = protos[pkey]
-			var x := float(i % COLS) * SPACING
-			var z := float(i / COLS) * SPACING
-			var L := {"kit": pk, "key": str(pm["key"]), "v": int(pm["v"]), "x": x, "z": z, "ry": 0.0, "tag": "%s_%d" % [pk, i]}
-			lots.append({"pid": pk + ":" + str(pkey), "lot": L, "xf": Transform3D(Basis(), Vector3(x, 0, z)), "meta": pm, "pack": pk})
-			i += 1
+	var protos: Dictionary = (doc as Dictionary).get("prototypes", {})
+	var keys := protos.keys()
+	keys.sort()
+	for pkey in keys:
+		var pm: Dictionary = protos[pkey]
+		var x := float(i % COLS) * SPACING
+		var z := float(i / COLS) * SPACING
+		var L := {"kit": pk, "key": str(pm["key"]), "v": int(pm["v"]), "x": x, "z": z, "ry": 0.0, "tag": "%s_%d" % [pk, i]}
+		lots.append({"pid": pk + ":" + str(pkey), "lot": L, "xf": Transform3D(Basis(), Vector3(x, 0, z)), "meta": pm, "pack": pk})
+		i += 1
 	var plan_lots: Array = []
 	for R in lots:
 		plan_lots.append(R["lot"])
 	city_root = city.build_plan({"lots": plan_lots})
-	root.add_child(city_root)
+	_add(city_root)
 	# the ground
 	var gb := StaticBody3D.new()
 	var gcs := CollisionShape3D.new()
@@ -86,7 +101,7 @@ func _initialize() -> void:
 	gcs.shape = gbox
 	gb.add_child(gcs)
 	gb.position = Vector3(SPACING * COLS * 0.5, -0.5, SPACING * ceil(float(lots.size()) / COLS) * 0.5)
-	root.add_child(gb)
+	_add(gb)
 	# walk boxes from each piece's mesh (as towns build them), placed on the lot
 	for R in lots:
 		var P: Dictionary = city.protos.get(R["pid"], {})
@@ -115,11 +130,42 @@ func _initialize() -> void:
 			cs.position = b.position + b.size * 0.5
 			sb.add_child(cs)
 		sb.transform = R["xf"]
-		root.add_child(sb)
+		_add(sb)
 		R["boxes"] = boxes.size()
 	var rig: Dictionary = city_root.get_meta("door_rig", {})
 	var n_open := KratorKitDoors.set_all_open(rig, 1.0, true)
-	ok("door leaves spawned and opened", n_open > 0, "%d doors" % n_open)
+	ok("pack %s door leaves spawned and opened" % pk, n_open > 0, "%d doors" % n_open)
+
+
+## everything one pack left: its nodes, its city (protos, arrays, materials) and the shared maps
+func _free_pack() -> void:
+	for n in pack_nodes:
+		if is_instance_valid(n):
+			(n as Node).queue_free()
+	pack_nodes.clear()
+	lots = []
+	city_root = null
+	city = null
+	KratorKmat.clear_shared_maps()
+
+
+func _run_all() -> void:
+	var n_pieces := 0
+	for pk in packs:
+		_build_pack(pk)
+		for _w in 4:
+			await physics_frame
+		if not lots.is_empty() and city_root != null:
+			await _run()
+		n_pieces += lots.size()
+		var st := int(Performance.get_monitor(Performance.MEMORY_STATIC))
+		peak_static = maxi(peak_static, st)
+		print("pack %s done: %d pieces, static %d MB" % [pk, lots.size(), st / 1048576])
+		_free_pack()
+		for _w in 4:
+			await physics_frame
+	print("native_buildings_test: %d passed, %d failed (%d pieces, %d packs, peak static %d MB)" % [passes, fails, n_pieces, packs.size(), peak_static / 1048576])
+	done = true
 
 
 func _physics_process(_dt: float) -> bool:
@@ -130,7 +176,7 @@ func _physics_process(_dt: float) -> bool:
 	if tick < 8 or running:
 		return false
 	running = true
-	_run()
+	_run_all()
 	return false
 
 
@@ -303,7 +349,7 @@ func _run() -> void:
 		ok("%s roofs closed over every enclosed room" % pid, open_pts.is_empty(), "%d/%d open %s" % [open_pts.size(), n_pts, str(open_pts.slice(0, 6))])
 	# no Label3D anywhere
 	var labels := city_root.find_children("*", "Label3D", true, false)
-	ok("no Label3D text under the laid buildings", labels.is_empty(), "%d" % labels.size())
+	ok("no Label3D text under the laid buildings (%s)" % str(lots[0]["pack"]) if not lots.is_empty() else "no Label3D text", labels.is_empty(), "%d" % labels.size())
 
 	# ---- negatives (static) ----
 	if not lots.is_empty():
@@ -360,7 +406,7 @@ func _run() -> void:
 				cs.position = b.position + b.size * 0.5
 				sb.add_child(cs)
 			sb.transform = xf0
-			root.add_child(sb)
+			_add(sb)
 			blocker = StaticBody3D.new()
 			var bcs := CollisionShape3D.new()
 			var bb := BoxShape3D.new()
@@ -369,7 +415,7 @@ func _run() -> void:
 			blocker.add_child(bcs)
 			var dp := _v3(pd["pos"])
 			blocker.transform = xf0 * Transform3D(Basis(Vector3.UP, float(pd["yaw"])), dp + Vector3(0, float(pd["h"]) * 0.5, 0))
-			root.add_child(blocker)
+			_add(blocker)
 			# the ground under the copy
 			var g2 := StaticBody3D.new()
 			var g2s := CollisionShape3D.new()
@@ -378,7 +424,7 @@ func _run() -> void:
 			g2s.shape = g2b
 			g2.add_child(g2s)
 			g2.position = xf0.origin + Vector3(0, -0.5, 0)
-			root.add_child(g2)
+			_add(g2)
 			jobs.append({"from": xf0 * _v3(pd["walkFrom"]), "to": xf0 * _v3(pd["walkTo"])})
 			info.append({"kind": "neg_door", "pd": pd})
 			# negative 2: a wall probe with no building there must go through
@@ -394,7 +440,7 @@ func _run() -> void:
 				g3s.shape = g3b
 				g3.add_child(g3s)
 				g3.position = empty.origin + Vector3(0, -0.5, 0)
-				root.add_child(g3)
+				_add(g3)
 			break
 	for _w in 4:
 		await physics_frame
@@ -427,5 +473,3 @@ func _run() -> void:
 				ok("NEGATIVE: a blocked door fails the walk-in", not (dxz < 0.55), "end %.2f m from target" % dxz)
 			"neg_probe":
 				ok("NEGATIVE: a wall probe with no building goes through", dxz < 0.55, "end %.2f m from target" % dxz)
-	print("native_buildings_test: %d passed, %d failed (%d pieces)" % [passes, fails, lots.size()])
-	done = true

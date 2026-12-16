@@ -37,9 +37,13 @@ MATERIALS (all from core/materials/library, baked to 1K/512 JPEG albedo + normal
   culture_mats(culture) -> {role: PBRMatSpec}   per-culture presets (CULTURE_MATS) over DEFAULT_MATS.
   mat(culture, role) -> PBRMatSpec               one preset.   Materials are named "<culture>.<role>" (prefix-free of glow
   / glass / water words, so KratorMultikitCity keeps their embedded textures). Piece.add_mat(role, spec) adds a custom one.
-  The pack's `texDir` is "" on purpose: `_upgrade_kit_scene_materials` then finds no family and builds the library shader
-  straight from the GLB's own textures (albedo, normal, roughness in the ORM's G). metallicFactor carries the metal
-  value (the shader's `metal` reads the factor, not the texture), so stone stays dielectric.
+  The maps live ONCE in the shared texDir godot/data/buildings/tex (TEX_DIR): each baked material is a family
+  "<name>.<hash8 of its maps>" in tex/pack.json (files map / normalMap / roughnessMap = the ORM, whose G the library
+  shader reads; scale [1, 1] because the UVs are already in tiles; metal), and the GLB's materials carry no images, only
+  extras.fam naming the family. `_upgrade_kit_scene_materials` matches the family and KratorKmat loads each map once a
+  session for every pack (memory, 2026-12-15: embedded, each pack decoded its own copy of its cultures' maps, ~7.3 GB
+  across 16 packs). Identical materials in two packs share one family; pack.json records which packs use each family
+  and a rebuild drops the families no pack uses any more.
 
 STYLES
   CultureStyle: culture, mats, wall_t, storey_h, upper_h, door_h, door_w, roof ('gable'|'hip'|'flat'|'shed'|'vault'|
@@ -121,10 +125,10 @@ PACK
   write_pack(pack, pieces, title=None, culture=None, out_dir=None, manifest=True) -> (glb_path, meta_path)
     one godot/data/buildings/<pack>.glb (one node "<key>__v<v>" per piece, one mesh child, one primitive per material,
     triangles sorted by height for the construction quantiles) and <pack>.glb.json in the kit format (format, version,
-    kitId, pack, texDir "", glbFile, bytes, protoCount, totalTris, prototypes{"<key>#<v>": node, key, v, name, w, d, h,
+    kitId, pack, texDir "godot/data/buildings/tex", glbFile, bytes, protoCount, totalTris, prototypes{"<key>#<v>": node, key, v, name, w, d, h,
     tris, native, culture, venue, source, io?, lighting{enclosed, sheltered, storeys, habY0, bounds, interiorBox,
     fixtures, portals, fountains, flues}, surfaces[], colliders, wallProbes, cellGates, rooms, doorH}), asserted by
-    assert_glb_100pct_pbr and check_pack_meta; and merges the pack's entry into godot/data/buildings/kits-manifest.json
+    _check_tex_families and check_pack_meta; and merges the pack's entry into godot/data/buildings/kits-manifest.json
     under a lock file (other packs' entries are never touched; safe with several builders at once).
   check_pack_meta(meta) asserts the format (every proto grounded, portals with doors, interiorBox, fixtures, surfaces).
   lib_ok(lib) / validate_presets(): a library folder the baker can use (albedo + normal + roughness, no LFS stubs);
@@ -154,6 +158,7 @@ from __future__ import annotations
 
 import contextlib
 import dataclasses
+import hashlib
 import json
 import math
 import os
@@ -173,6 +178,7 @@ from _trailside_pbr import PBRMatSpec, MultiMatMeshBuilder, rot_x, rot_y, rot_z,
 REPO_ROOT = Path(__file__).resolve().parents[2]
 GODOT_ROOT = REPO_ROOT / "godot"
 DATA_BUILDINGS = GODOT_ROOT / "data" / "buildings"
+TEX_REL = "godot/data/buildings/tex"     # the packs' shared texDir, relative to the repo root (as the kits' texDirs are)
 LIB_ROOT = REPO_ROOT / "core" / "materials" / "library"
 Vec2 = Tuple[float, float]
 Vec3 = Tuple[float, float, float]
@@ -2782,6 +2788,84 @@ def _bake_material(spec: PBRMatSpec) -> Tuple[bytes, bytes, bytes]:
     return out
 
 
+@contextlib.contextmanager
+def _file_lock(lock: Path, what: str):
+    """An exclusive lock file (several builders at once); a lock older than 300 s was left by a killed builder."""
+    t_end = time.time() + 120
+    while True:
+        try:
+            fd = os.open(str(lock), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, str(os.getpid()).encode())
+            os.close(fd)
+            break
+        except FileExistsError:
+            try:
+                if time.time() - lock.stat().st_mtime > 300:
+                    lock.unlink()
+                    continue
+            except FileNotFoundError:
+                continue
+            assert time.time() < t_end, f"{what} lock {lock} held too long"
+            time.sleep(0.25)
+    try:
+        yield
+    finally:
+        with contextlib.suppress(FileNotFoundError):
+            lock.unlink()
+
+
+def _write_tex_families(pack: str, fams: Dict[str, Dict[str, Any]], maps: Dict[str, Tuple[bytes, bytes, bytes]],
+                        tex_dir: Path) -> None:
+    """Merge one pack's families into <tex_dir>/pack.json under a lock: write the maps not there yet, record the pack
+    on each of its families, take it off the others, and delete the families (and files) no pack uses any more."""
+    tex_dir.mkdir(parents=True, exist_ok=True)
+    path = tex_dir / "pack.json"
+    with _file_lock(tex_dir / "pack.json.lock", "texDir pack.json"):
+        doc = {"what": "native building packs' shared maps (godot/tools/_native_building_kit.py)", "size": 512,
+               "build": "native", "families": {}}
+        if path.exists():
+            doc = json.loads(path.read_text(encoding="utf-8"))
+        allf: Dict[str, Any] = doc.setdefault("families", {})
+        for fk, F in allf.items():
+            if fk not in fams and pack in F.get("packs", []):
+                F["packs"] = [q for q in F["packs"] if q != pack]
+        for fk, F in fams.items():
+            for role, raw in zip(("map", "roughnessMap", "normalMap"), maps[fk]):
+                fp = tex_dir / F["files"][role]
+                if not fp.exists() or fp.stat().st_size != len(raw):
+                    tmp = fp.with_name(fp.name + ".tmp")
+                    tmp.write_bytes(raw)
+                    os.replace(tmp, fp)
+            old = allf.get(fk, {})
+            entry = dict(F)
+            entry["packs"] = sorted(set(old.get("packs", [])) | {pack})
+            allf[fk] = entry
+        for fk in [k for k, F in allf.items() if not F.get("packs")]:
+            for fn in allf[fk].get("files", {}).values():
+                with contextlib.suppress(FileNotFoundError):
+                    (tex_dir / fn).unlink()
+            del allf[fk]
+        doc["families"] = {k: allf[k] for k in sorted(allf)}
+        tmpj = path.with_name("pack.json.tmp")
+        tmpj.write_bytes((json.dumps(doc, indent=1, allow_nan=False) + "\n").encode("utf-8"))
+        os.replace(tmpj, path)
+
+
+def _check_tex_families(glb_path: Path, tex_dir: Path) -> None:
+    """Every material of the GLB names a family of the shared texDir with its three maps on disk; no embedded images."""
+    raw = glb_path.read_bytes()
+    jl = struct.unpack("<I", raw[12:16])[0]
+    g = json.loads(raw[20:20 + jl])
+    assert not g.get("images"), f"{glb_path.name}: embedded images (the maps belong in {tex_dir})"
+    fams = json.loads((tex_dir / "pack.json").read_text(encoding="utf-8"))["families"]
+    for m in g.get("materials", []):
+        fk = (m.get("extras") or {}).get("fam", "")
+        assert fk in fams, f"{glb_path.name}: material {m.get('name')} names no texDir family ({fk})"
+        for role in ("map", "normalMap", "roughnessMap"):
+            fn = fams[fk]["files"].get(role, "")
+            assert fn and (tex_dir / fn).exists(), f"{glb_path.name}: family {fk} lacks its {role}"
+
+
 def write_pack(pack: str, pieces: Sequence[Piece], title: Optional[str] = None, culture: Optional[str] = None,
                out_dir: Optional[Path] = None, manifest: bool = True, lineage: str = "native",
                verbose: bool = True) -> Tuple[Path, Path]:
@@ -2840,31 +2924,35 @@ def write_pack(pack: str, pieces: Sequence[Piece], title: Optional[str] = None, 
         accs.append(a)
         return len(accs) - 1
 
-    samplers = [{"magFilter": 9729, "minFilter": 9987, "wrapS": 10497, "wrapT": 10497}]
-    images, textures, materials = [], [], []
+    materials = []
     mat_index: Dict[str, int] = {}
+    tex_fams: Dict[str, Dict[str, Any]] = {}
+    tex_maps: Dict[str, Tuple[bytes, bytes, bytes]] = {}
+    tex_dir = REPO_ROOT / TEX_REL if out_dir == DATA_BUILDINGS else out_dir / "tex"
     for name in sorted(used):
         spec = used[name]
         alb, orm, nrm = _bake_material(spec)
-        tix = []
-        for suffix, img in (("albedo", alb), ("orm", orm), ("normal", nrm)):
-            bi = add_bv(img)
-            images.append({"name": f"{name}_{suffix}", "bufferView": bi, "mimeType": "image/jpeg" if img[:2] == b"\xff\xd8" else "image/png"})
-            textures.append({"sampler": 0, "source": len(images) - 1})
-            tix.append(len(textures) - 1)
+        h8 = hashlib.sha1(alb + orm + nrm).hexdigest()[:8]
+        fk = f"{name}.{h8}"
+
+        def ext(b: bytes) -> str:
+            return "jpg" if b[:2] == b"\xff\xd8" else "png"
+        tex_fams[fk] = {"files": {"map": f"{fk}.albedo.{ext(alb)}", "roughnessMap": f"{fk}.orm.{ext(orm)}",
+                                  "normalMap": f"{fk}.normal.{ext(nrm)}"},
+                        "lib": spec.lib_id, "scale": [1.0, 1.0], "metal": float(spec.metallic), "normalScale": 1.0,
+                        "size": int(spec.out_res), "tint": {"mean": 0.5}, "native": True}
+        tex_maps[fk] = (alb, orm, nrm)
         mat_index[f"mat_{name}"] = len(materials)
         materials.append({
             "name": name,
-            "pbrMetallicRoughness": {"baseColorFactor": [1.0, 1.0, 1.0, 1.0], "baseColorTexture": {"index": tix[0]},
-                                     "metallicFactor": float(spec.metallic), "roughnessFactor": 1.0,
-                                     "metallicRoughnessTexture": {"index": tix[1]}},
-            "normalTexture": {"index": tix[2], "scale": 1.0},
-            "occlusionTexture": {"index": tix[1], "strength": 0.85},
+            "pbrMetallicRoughness": {"baseColorFactor": [1.0, 1.0, 1.0, 1.0],
+                                     "metallicFactor": float(spec.metallic), "roughnessFactor": 1.0},
             "doubleSided": True,
-            "extras": {"lib": spec.lib_id, "fam": name, "uvMetres": True, "native": True},
+            "extras": {"lib": spec.lib_id, "fam": fk, "uvMetres": True, "native": True},
         })
         if verbose:
-            print(f"  material {name}: {spec.lib_id} ({len(alb) // 1024} KB albedo)")
+            print(f"  material {name}: {spec.lib_id} -> family {fk} ({len(alb) // 1024} KB albedo)")
+    _write_tex_families(pack, tex_fams, tex_maps, tex_dir)
 
     nodes: List[Dict[str, Any]] = [{"name": pack, "children": []}]
     meshes: List[Dict[str, Any]] = []
@@ -2908,7 +2996,7 @@ def write_pack(pack: str, pieces: Sequence[Piece], title: Optional[str] = None, 
 
     gltf = {"asset": {"version": "2.0", "generator": "godot/tools/_native_building_kit.py"}, "scene": 0,
             "scenes": [{"name": pack, "nodes": [0]}], "nodes": nodes, "meshes": meshes, "materials": materials,
-            "textures": textures, "images": images, "samplers": samplers, "accessors": accs, "bufferViews": bvs,
+            "accessors": accs, "bufferViews": bvs,
             "buffers": [{"byteLength": off}]}
     jb = json.dumps(gltf, separators=(",", ":"), allow_nan=False).encode("utf-8")
     jb += b" " * ((4 - len(jb) % 4) % 4)
@@ -2921,12 +3009,12 @@ def write_pack(pack: str, pieces: Sequence[Piece], title: Optional[str] = None, 
         f.write(jb)
         f.write(struct.pack("<II", len(blob), 0x004E4942))
         f.write(blob)
-    tp.assert_glb_100pct_pbr(tmp)
     os.replace(tmp, glb_path)
+    _check_tex_families(glb_path, tex_dir)
     cultures = sorted({p.culture for p in pieces})
     doc = {
         "format": "krator-kit-glb-meta", "version": 1, "kitId": pack, "pack": pack, "native": True,
-        "title": title or pack, "cultures": cultures, "texDir": "", "glbFile": f"{pack}.glb",
+        "title": title or pack, "cultures": cultures, "texDir": TEX_REL, "glbFile": f"{pack}.glb",
         "bytes": glb_path.stat().st_size, "protoCount": len(protos), "totalTris": total_tris,
         "generator": "godot/tools/_native_building_kit.py", "prototypes": protos,
     }
@@ -2948,7 +3036,7 @@ def check_pack_meta(doc: Dict[str, Any]) -> None:
     """The format the loaders and the test rely on (raises AssertionError)."""
     for k in ("format", "version", "kitId", "pack", "texDir", "glbFile", "bytes", "protoCount", "totalTris", "prototypes"):
         assert k in doc, f"pack meta lacks {k}"
-    assert doc["format"] == "krator-kit-glb-meta" and doc["texDir"] == ""
+    assert doc["format"] == "krator-kit-glb-meta" and doc["texDir"] == TEX_REL
     for pk, pm in doc["prototypes"].items():
         for k in ("node", "key", "v", "w", "d", "h", "tris", "lighting", "surfaces", "native", "culture", "venue", "source"):
             assert k in pm, f"{pk} lacks {k}"
@@ -2970,24 +3058,7 @@ def merge_manifest(pack: str, pieces: Sequence[Piece], doc: Dict[str, Any], titl
     """Merge one pack's entry into <out_dir>/kits-manifest.json under a lock file; other entries are untouched."""
     out_dir = Path(out_dir) if out_dir else DATA_BUILDINGS
     path = out_dir / "kits-manifest.json"
-    lock = out_dir / "kits-manifest.json.lock"
-    t_end = time.time() + 120
-    fd = None
-    while True:
-        try:
-            fd = os.open(str(lock), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-            os.write(fd, str(os.getpid()).encode())
-            break
-        except FileExistsError:
-            try:
-                if time.time() - lock.stat().st_mtime > 300:      # a stale lock left by a killed builder
-                    lock.unlink()
-                    continue
-            except FileNotFoundError:
-                continue
-            assert time.time() < t_end, f"manifest lock {lock} held too long"
-            time.sleep(0.25)
-    try:
+    with _file_lock(out_dir / "kits-manifest.json.lock", "manifest"):
         man = {"format": "krator-kits-manifest", "version": 1, "kits": {}}
         if path.exists():
             man = json.loads(path.read_text(encoding="utf-8"))
@@ -3013,13 +3084,6 @@ def merge_manifest(pack: str, pieces: Sequence[Piece], doc: Dict[str, Any], titl
         tmp = path.with_suffix(".json.tmp")
         tmp.write_bytes((json.dumps(man, indent=1, sort_keys=False, allow_nan=False) + "\n").encode("utf-8"))
         os.replace(tmp, path)
-    finally:
-        if fd is not None:
-            os.close(fd)
-        try:
-            lock.unlink()
-        except FileNotFoundError:
-            pass
 
 
 # ----------------------------------------------------------------------------------------------------------------------
