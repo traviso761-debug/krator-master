@@ -3397,9 +3397,9 @@ class Piece:
         return bool((ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t >= 0) & (t <= 1)).any())
 
     def _stairs_meta(self) -> List[Dict[str, Any]]:
-        """Each flight's walk for the test's upstairs walks: from 0.6 m out in front of its first step (nearer, or beside the
-        foot, when a wall stands behind it), via the head
-        of the flight, to a clear spot on the upper floor (0.55 or 0.3 m straight on, 0.6 m to either side of the top
+        """Each flight's walk for the test's upstairs walks, on a line kept 0.64 m off a wall beside the flight (the walker's
+        0.36 m, 0.03, and 0.25 for a town's voxelized walk boxes): from up to 0.6 m out in front of its first step (nearer,
+        onto the first tread, when a wall stands behind it, else from beside the foot), via the head of the flight, to a clear spot on the upper floor (0.55 or 0.3 m straight on, 0.6 m to either side of the top
         step, or 1.45 m on, through a door ahead): a floor under it, nothing at the walker's height (1.74 m) over it, no
         wall between it and the flight's head."""
         tris = self._struct_tris()
@@ -3428,33 +3428,58 @@ class Piece:
                     if ln > 1e-6 and self._seg_hits(tris, a, b + dd / ln * 0.36):
                         return False
                 return True
-            # the start: 0.6 m out in front of the first step, nearer (0.5, 0.42) when a wall stands behind the foot (the
-            # walker's capsule, r 0.36, must not start in it), else beside the foot, walking round onto the first step
+            # the walk line: the flight's centre, moved off a wall beside the flight (a town's walk boxes are the mesh
+            # voxelized in 0.25 m cells: a wall can stand up to 0.25 m nearer than drawn, and the walker is r 0.36)
             foot0 = np.array([x, y0, z])
+            need = 0.36 + 0.03 + 0.25
 
-            def free(a0, pt):
-                for hh in (0.4, 1.0, 1.6):
-                    a = a0 + np.array([0.0, hh, 0.0])
-                    b = pt + np.array([0.0, hh, 0.0])
-                    dd = b - a
-                    ln = float(np.linalg.norm(dd))
-                    if ln > 1e-6 and self._seg_hits(tris, a, b + dd / ln * 0.41):
-                        return False
-                return True
+            def ray(base, d, hs=(0.6, 1.0, 1.6), mx=2.0):
+                best = mx
+                for hh in hs:
+                    a0 = base + np.array([0.0, hh, 0.0])
+                    if not self._seg_hits(tris, a0, a0 + d * mx):
+                        continue
+                    lo_, hi_ = 0.0, mx
+                    for _ in range(12):
+                        mid = (lo_ + hi_) / 2
+                        if self._seg_hits(tris, a0, a0 + d * mid):
+                            hi_ = mid
+                        else:
+                            lo_ = mid
+                    best = min(best, hi_)
+                return best
+            dl = dr = 2.0
+            for sf in (0.14, S["run"] / 2, S["run"] - 0.14):
+                b0 = foot0 + dv * sf + np.array([0.0, (math.floor(sf / S["tread"]) + 1) * S["rise"], 0.0])
+                dl = min(dl, ray(b0, sv, hs=(0.1, 0.3, 0.6, 1.0)))       # (not head high: the well's edge in the
+                dr = min(dr, ray(b0, -sv, hs=(0.1, 0.3, 0.6, 1.0)))      # floor above passes over the walker's side)
+            o = 0.0
+            if dl < need:
+                o -= need - dl
+            if dr < need:
+                o += need - dr
+            o = float(np.clip(o, -(S["w"] / 2 - 0.15), S["w"] / 2 - 0.15))
+            L = sv * o
+            head = head + L
+            # the start: up to 0.6 m out in front of the first step, nearer (onto the first tread) when a wall stands
+            # behind the foot, else beside the foot, walking round onto the first treads
+            db = ray(foot0 + L, -dv, hs=(0.4, 1.0, 1.6))
+            sb = db - need                     # how far back of the first step the walker can stand
             pre = []
-            for bk in (0.6, 0.5, 0.42):
-                if free(foot0, foot0 - dv * bk):
-                    foot = foot0 - dv * bk
-                    break
+            if sb >= -0.2:
+                sf = -min(0.6, sb)
+                foot = foot0 + L + dv * sf
+                if sf > 0:
+                    foot = foot + np.array([0.0, S["rise"], 0.0])
             else:
-                ent = foot0 - dv * 0.25
+                ent = foot0 + L + dv * 0.14 + np.array([0.0, S["rise"], 0.0])
+                foot = foot0 + L + dv * 0.14
                 for sg in (1.0, -1.0):
-                    pt = ent + sv * sg * (S["w"] / 2 + 0.5)
-                    if free(ent, pt):
-                        foot, pre = pt, [ent]
+                    side = ray(foot0 + L + dv * 0.14, sv * sg, hs=(0.6, 1.0, 1.6))
+                    if side >= S["w"] / 2 + 0.5 + need - 0.25 - 0.0:
+                        foot = foot0 + L + dv * 0.14 + sv * sg * (S["w"] / 2 + 0.5)
+                        pre = [ent]
                         break
-                else:
-                    foot = foot0 - dv * 0.42
             land = None
             for cand in (head + dv * 0.7, head + dv * 0.45, head + sv * (S["w"] / 2 + 0.6), head - sv * (S["w"] / 2 + 0.6),
                          head + dv * 1.6):
