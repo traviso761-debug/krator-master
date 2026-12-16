@@ -1261,7 +1261,7 @@
     "abyss_boatyard": {
      "name": "Reed-boat yard",
      "w": 16.668,
-     "d": 20.82,
+     "d": 20.4,
      "h": 7.354,
      "variants": 1,
      "family": "boatyard",
@@ -2402,7 +2402,7 @@
     "nr_slipway_yard": {
      "name": "Pirates' slipway yard",
      "w": 16.25,
-     "d": 20.135,
+     "d": 20.065,
      "h": 8.1,
      "variants": 1,
      "family": "boatyard",
@@ -3453,7 +3453,7 @@
     "scr_raider_barge_slip": {
      "name": "Raider-barge slip",
      "w": 16.503,
-     "d": 20.42,
+     "d": 20.2,
      "h": 9.095,
      "variants": 1,
      "family": "boatyard",

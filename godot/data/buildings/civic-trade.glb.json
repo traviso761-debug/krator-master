@@ -14,11 +14,11 @@
   "xanadu",
   "yuni"
  ],
- "texDir": "",
+ "texDir": "godot/data/buildings/tex",
  "glbFile": "civic-trade.glb",
- "bytes": 50333584,
+ "bytes": 10172636,
  "protoCount": 10,
- "totalTris": 113746,
+ "totalTris": 128650,
  "generator": "godot/tools/_native_building_kit.py",
  "prototypes": {
   "et_quarantine_fondaco#0": {
@@ -55,11 +55,11 @@
      13.9751
     ],
     "interiorBox": [
-     -14.7,
+     -4.7,
      0.45,
-     -12.7,
-     14.7,
-     7.2,
+     7.3,
+     4.7,
+     5.0,
      12.7
     ],
     "fixtures": [
@@ -71,10 +71,10 @@
       ],
       "floorY": 0.45,
       "ceilY": 5.0,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 7.369,
+      "range": 6.369,
       "interior": true
      },
      {
@@ -85,10 +85,10 @@
       ],
       "floorY": 0.45,
       "ceilY": 5.0,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 7.369,
+      "range": 6.369,
       "interior": true
      },
      {
@@ -99,10 +99,10 @@
       ],
       "floorY": 0.45,
       "ceilY": 3.85,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 8.345,
+      "range": 7.345,
       "interior": true
      },
      {
@@ -113,10 +113,10 @@
       ],
       "floorY": 0.45,
       "ceilY": 3.85,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 8.345,
+      "range": 7.345,
       "interior": true
      },
      {
@@ -127,10 +127,10 @@
       ],
       "floorY": 0.45,
       "ceilY": 3.85,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 8.345,
+      "range": 7.345,
       "interior": true
      },
      {
@@ -141,10 +141,10 @@
       ],
       "floorY": 0.45,
       "ceilY": 3.85,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 10.04,
+      "range": 9.04,
       "interior": true
      },
      {
@@ -155,10 +155,10 @@
       ],
       "floorY": 4.05,
       "ceilY": 7.2,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 9.96,
+      "range": 8.96,
       "interior": true
      },
      {
@@ -169,10 +169,10 @@
       ],
       "floorY": 4.05,
       "ceilY": 7.2,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 9.96,
+      "range": 8.96,
       "interior": true
      },
      {
@@ -183,10 +183,10 @@
       ],
       "floorY": 4.05,
       "ceilY": 7.2,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 9.96,
+      "range": 8.96,
       "interior": true
      },
      {
@@ -197,10 +197,10 @@
       ],
       "floorY": 0.45,
       "ceilY": 4.6,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 10.653,
+      "range": 9.653,
       "interior": true
      },
      {
@@ -211,10 +211,10 @@
       ],
       "floorY": 0.45,
       "ceilY": 4.6,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 9.567,
+      "range": 8.567,
       "interior": true
      },
      {
@@ -225,10 +225,10 @@
       ],
       "floorY": 0.45,
       "ceilY": 4.6,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 9.567,
+      "range": 8.567,
       "interior": true
      },
      {
@@ -239,10 +239,10 @@
       ],
       "floorY": 0.45,
       "ceilY": 3.8,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 6.679,
+      "range": 5.679,
       "interior": true
      },
      {
@@ -253,10 +253,10 @@
       ],
       "floorY": 0.45,
       "ceilY": 3.8,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 6.679,
+      "range": 5.679,
       "interior": true
      },
      {
@@ -267,7 +267,7 @@
       ],
       "floorY": 0.45,
       "ceilY": 3.45,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "hearth",
       "amp": 0.9,
       "range": 5.0,
@@ -281,10 +281,10 @@
       ],
       "floorY": 0.45,
       "ceilY": 3.8,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 7.018,
+      "range": 6.018,
       "interior": true
      }
     ],
@@ -1052,7 +1052,18 @@
      }
     ],
     "fountains": [],
-    "flues": []
+    "flues": [
+     {
+      "kind": "furnace",
+      "pos": [
+       4.57,
+       5.5852,
+       -9.4
+      ],
+      "from": 2.05,
+      "roof": 4.6852
+     }
+    ]
    },
    "floraSockets": [],
    "faunaSockets": [],
@@ -4586,18 +4597,6 @@
      0.707107
     ],
     [
-     4.57,
-     2.95,
-     -9.4,
-     0.6,
-     1.8,
-     0.6,
-     0.0,
-     -0.707107,
-     0.0,
-     0.707107
-    ],
-    [
      1.85,
      0.73,
      -10.6,
@@ -4755,7 +4754,7 @@
     ],
     [
      -6.36,
-     0.7,
+     0.25,
      11.6,
      1.4,
      0.5,
@@ -4767,7 +4766,7 @@
     ],
     [
      -6.2,
-     0.7,
+     0.25,
      12.21,
      0.18,
      0.5,
@@ -4779,7 +4778,7 @@
     ],
     [
      -6.04,
-     0.7,
+     0.25,
      11.6,
      1.4,
      0.5,
@@ -4791,7 +4790,7 @@
     ],
     [
      -6.2,
-     0.7,
+     0.25,
      10.99,
      0.18,
      0.5,
@@ -5156,6 +5155,34 @@
     }
    ],
    "doorH": 2.5,
+   "stairs": [
+    {
+     "id": "et_quarantine_fondaco.s0",
+     "from": [
+      -13.0,
+      0.45,
+      12.45
+     ],
+     "via": [
+      [
+       -14.0,
+       0.45,
+       12.45
+      ],
+      [
+       -14.0,
+       4.05,
+       7.03
+      ]
+     ],
+     "w": 1.0,
+     "to": [
+      -14.0,
+      4.05,
+      6.33
+     ]
+    }
+   ],
    "io": {
     "ruling": "Rulings #76, #109, #111 (CONTINENTAL-SCOPE)",
     "inputs": [
@@ -5183,10 +5210,48 @@
     "Palewharf (565,604)",
     "Bastion (536,627)"
    ],
-   "tris": 22390,
+   "interiorBoxRooms": 1,
+   "tris": 26166,
    "surfaces": [
     {
      "surface": 0,
+     "tris": 48,
+     "phases": [
+      18,
+      30,
+      0
+     ],
+     "fam": "brick.eternian",
+     "lib": "brick.red",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      2,
+      2,
+      6,
+      10,
+      14,
+      14,
+      18,
+      18,
+      22,
+      26,
+      30,
+      42,
+      48,
+      48,
+      48,
+      48,
+      48,
+      48,
+      48,
+      48
+     ]
+    },
+    {
+     "surface": 1,
      "tris": 1234,
      "phases": [
       1128,
@@ -5223,7 +5288,7 @@
      ]
     },
     {
-     "surface": 1,
+     "surface": 2,
      "tris": 640,
      "phases": [
       640,
@@ -5260,7 +5325,7 @@
      ]
     },
     {
-     "surface": 2,
+     "surface": 3,
      "tris": 528,
      "phases": [
       528,
@@ -5275,9 +5340,9 @@
      "quantiles": [
       0,
       0,
-      192,
-      384,
-      504,
+      48,
+      224,
+      456,
       528,
       528,
       528,
@@ -5297,10 +5362,10 @@
      ]
     },
     {
-     "surface": 3,
-     "tris": 1188,
+     "surface": 4,
+     "tris": 948,
      "phases": [
-      1188,
+      948,
       0,
       0
      ],
@@ -5312,29 +5377,29 @@
      "quantiles": [
       0,
       12,
-      384,
-      660,
-      924,
-      1188,
-      1188,
-      1188,
-      1188,
-      1188,
-      1188,
-      1188,
-      1188,
-      1188,
-      1188,
-      1188,
-      1188,
-      1188,
-      1188,
-      1188,
-      1188
+      240,
+      540,
+      744,
+      948,
+      948,
+      948,
+      948,
+      948,
+      948,
+      948,
+      948,
+      948,
+      948,
+      948,
+      948,
+      948,
+      948,
+      948,
+      948
      ]
     },
     {
-     "surface": 4,
+     "surface": 5,
      "tris": 440,
      "phases": [
       176,
@@ -5371,7 +5436,7 @@
      ]
     },
     {
-     "surface": 5,
+     "surface": 6,
      "tris": 96,
      "phases": [
       48,
@@ -5408,10 +5473,10 @@
      ]
     },
     {
-     "surface": 6,
-     "tris": 1356,
+     "surface": 7,
+     "tris": 1260,
      "phases": [
-      816,
+      720,
       540,
       0
      ],
@@ -5423,32 +5488,32 @@
      "quantiles": [
       0,
       0,
-      144,
-      400,
-      656,
-      816,
-      816,
-      816,
-      1116,
-      1356,
-      1356,
-      1356,
-      1356,
-      1356,
-      1356,
-      1356,
-      1356,
-      1356,
-      1356,
-      1356,
-      1356
+      240,
+      464,
+      624,
+      720,
+      720,
+      720,
+      1020,
+      1260,
+      1260,
+      1260,
+      1260,
+      1260,
+      1260,
+      1260,
+      1260,
+      1260,
+      1260,
+      1260,
+      1260
      ]
     },
     {
-     "surface": 7,
-     "tris": 1584,
+     "surface": 8,
+     "tris": 1920,
      "phases": [
-      1584,
+      1920,
       0,
       0
      ],
@@ -5460,29 +5525,66 @@
      "quantiles": [
       0,
       0,
-      300,
-      828,
-      1212,
-      1584,
-      1584,
-      1584,
-      1584,
-      1584,
-      1584,
-      1584,
-      1584,
-      1584,
-      1584,
-      1584,
-      1584,
-      1584,
-      1584,
-      1584,
-      1584
+      456,
+      960,
+      1416,
+      1920,
+      1920,
+      1920,
+      1920,
+      1920,
+      1920,
+      1920,
+      1920,
+      1920,
+      1920,
+      1920,
+      1920,
+      1920,
+      1920,
+      1920,
+      1920
      ]
     },
     {
-     "surface": 8,
+     "surface": 9,
+     "tris": 3752,
+     "phases": [
+      36,
+      2396,
+      1320
+     ],
+     "fam": "lamp.eternian",
+     "lib": "metal.bronze",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": true,
+     "quantiles": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      36,
+      824,
+      944,
+      2336,
+      2432,
+      2432,
+      2432,
+      2432,
+      3572,
+      3752,
+      3752,
+      3752,
+      3752,
+      3752
+     ]
+    },
+    {
+     "surface": 10,
      "tris": 132,
      "phases": [
       132,
@@ -5496,7 +5598,7 @@
      "nonStructural": false,
      "quantiles": [
       32,
-      64,
+      76,
       114,
       132,
       132,
@@ -5519,7 +5621,7 @@
      ]
     },
     {
-     "surface": 9,
+     "surface": 11,
      "tris": 3132,
      "phases": [
       2906,
@@ -5556,7 +5658,7 @@
      ]
     },
     {
-     "surface": 10,
+     "surface": 12,
      "tris": 60,
      "phases": [
       60,
@@ -5593,7 +5695,7 @@
      ]
     },
     {
-     "surface": 11,
+     "surface": 13,
      "tris": 3764,
      "phases": [
       3076,
@@ -5630,7 +5732,7 @@
      ]
     },
     {
-     "surface": 12,
+     "surface": 14,
      "tris": 156,
      "phases": [
       156,
@@ -5667,7 +5769,7 @@
      ]
     },
     {
-     "surface": 13,
+     "surface": 15,
      "tris": 160,
      "phases": [
       0,
@@ -5704,7 +5806,44 @@
      ]
     },
     {
-     "surface": 14,
+     "surface": 16,
+     "tris": 120,
+     "phases": [
+      120,
+      0,
+      0
+     ],
+     "fam": "stone.eternian",
+     "lib": "stone.cut.b",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      10,
+      62,
+      110,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120
+     ]
+    },
+    {
+     "surface": 17,
      "tris": 4192,
      "phases": [
       1776,
@@ -5741,11 +5880,11 @@
      ]
     },
     {
-     "surface": 15,
-     "tris": 1460,
+     "surface": 18,
+     "tris": 1316,
      "phases": [
-      622,
-      490,
+      480,
+      488,
       348
      ],
      "fam": "trim.eternian",
@@ -5755,30 +5894,30 @@
      "nonStructural": false,
      "quantiles": [
       32,
-      92,
-      268,
-      530,
-      534,
-      574,
-      578,
-      622,
-      678,
-      688,
-      752,
-      948,
-      1016,
-      1096,
-      1112,
-      1328,
-      1328,
-      1352,
-      1352,
-      1376,
-      1460
+      70,
+      164,
+      404,
+      404,
+      440,
+      440,
+      480,
+      536,
+      544,
+      608,
+      804,
+      872,
+      952,
+      968,
+      1184,
+      1184,
+      1208,
+      1208,
+      1232,
+      1316
      ]
     },
     {
-     "surface": 16,
+     "surface": 19,
      "tris": 1916,
      "phases": [
       976,
@@ -5815,7 +5954,7 @@
      ]
     },
     {
-     "surface": 17,
+     "surface": 20,
      "tris": 352,
      "phases": [
       106,
@@ -5901,7 +6040,7 @@
       ],
       "floorY": 0.3,
       "ceilY": 3.3,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "hearth",
       "amp": 0.9,
       "range": 5.0,
@@ -5918,7 +6057,7 @@
       "hasMesh": false,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 8.126,
+      "range": 7.126,
       "interior": true
      },
      {
@@ -5932,7 +6071,7 @@
       "hasMesh": false,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 8.126,
+      "range": 7.126,
       "interior": true
      },
      {
@@ -5946,7 +6085,7 @@
       "hasMesh": false,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 8.126,
+      "range": 7.126,
       "interior": true
      },
      {
@@ -5960,7 +6099,7 @@
       "hasMesh": false,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 8.126,
+      "range": 7.126,
       "interior": true
      },
      {
@@ -5974,7 +6113,7 @@
       "hasMesh": false,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 8.156,
+      "range": 7.156,
       "interior": true
      },
      {
@@ -5988,7 +6127,7 @@
       "hasMesh": false,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 8.156,
+      "range": 7.156,
       "interior": true
      },
      {
@@ -6002,7 +6141,7 @@
       "hasMesh": false,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 8.345,
+      "range": 7.345,
       "interior": true
      },
      {
@@ -6016,7 +6155,7 @@
       "hasMesh": false,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 9.006,
+      "range": 8.006,
       "interior": true
      },
      {
@@ -6030,7 +6169,7 @@
       "hasMesh": false,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 9.006,
+      "range": 8.006,
       "interior": true
      }
     ],
@@ -6410,7 +6549,18 @@
      }
     ],
     "fountains": [],
-    "flues": []
+    "flues": [
+     {
+      "kind": "furnace",
+      "pos": [
+       -9.28,
+       6.65,
+       2.6
+      ],
+      "from": 2.2,
+      "roof": 5.75
+     }
+    ]
    },
    "floraSockets": [],
    "faunaSockets": [],
@@ -6818,18 +6968,6 @@
      1.6,
      1.9,
      1.4,
-     0.0,
-     0.707107,
-     0.0,
-     0.707107
-    ],
-    [
-     -9.28,
-     3.1,
-     2.6,
-     0.6,
-     1.8,
-     0.6,
      0.0,
      0.707107,
      0.0,
@@ -8534,6 +8672,29 @@
     }
    ],
    "doorH": 2.6,
+   "stairs": [
+    {
+     "id": "pk_quarantine_lock.s0",
+     "from": [
+      2.78,
+      0.3,
+      2.1
+     ],
+     "via": [
+      [
+       8.09,
+       3.7,
+       2.1
+      ]
+     ],
+     "w": 1.0,
+     "to": [
+      8.79,
+      3.7,
+      2.1
+     ]
+    }
+   ],
    "io": {
     "ruling": "Ruling #76 (CONTINENTAL-SCOPE)",
     "inputs": [
@@ -8554,10 +8715,47 @@
     ],
     "station": "fumigation_shed"
    },
-   "tris": 11474,
+   "tris": 11450,
    "surfaces": [
     {
      "surface": 0,
+     "tris": 48,
+     "phases": [
+      14,
+      8,
+      26
+     ],
+     "fam": "brick.port",
+     "lib": "brick.red",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      2,
+      2,
+      6,
+      6,
+      10,
+      14,
+      14,
+      14,
+      18,
+      18,
+      18,
+      22,
+      22,
+      22,
+      26,
+      30,
+      34,
+      48,
+      48,
+      48
+     ]
+    },
+    {
+     "surface": 1,
      "tris": 184,
      "phases": [
       64,
@@ -8594,7 +8792,7 @@
      ]
     },
     {
-     "surface": 1,
+     "surface": 2,
      "tris": 296,
      "phases": [
       292,
@@ -8631,10 +8829,10 @@
      ]
     },
     {
-     "surface": 2,
-     "tris": 1344,
+     "surface": 3,
+     "tris": 1872,
      "phases": [
-      1344,
+      1872,
       0,
       0
      ],
@@ -8646,29 +8844,29 @@
      "quantiles": [
       0,
       0,
-      288,
-      528,
-      880,
-      1240,
-      1344,
-      1344,
-      1344,
-      1344,
-      1344,
-      1344,
-      1344,
-      1344,
-      1344,
-      1344,
-      1344,
-      1344,
-      1344,
-      1344,
-      1344
+      384,
+      1056,
+      1488,
+      1800,
+      1872,
+      1872,
+      1872,
+      1872,
+      1872,
+      1872,
+      1872,
+      1872,
+      1872,
+      1872,
+      1872,
+      1872,
+      1872,
+      1872,
+      1872
      ]
     },
     {
-     "surface": 3,
+     "surface": 4,
      "tris": 12,
      "phases": [
       0,
@@ -8705,7 +8903,7 @@
      ]
     },
     {
-     "surface": 4,
+     "surface": 5,
      "tris": 352,
      "phases": [
       264,
@@ -8742,7 +8940,7 @@
      ]
     },
     {
-     "surface": 5,
+     "surface": 6,
      "tris": 60,
      "phases": [
       12,
@@ -8779,10 +8977,10 @@
      ]
     },
     {
-     "surface": 6,
-     "tris": 1824,
+     "surface": 7,
+     "tris": 1248,
      "phases": [
-      1824,
+      1248,
       0,
       0
      ],
@@ -8794,29 +8992,29 @@
      "quantiles": [
       0,
       0,
+      336,
       480,
-      1056,
-      1424,
-      1744,
-      1824,
-      1824,
-      1824,
-      1824,
-      1824,
-      1824,
-      1824,
-      1824,
-      1824,
-      1824,
-      1824,
-      1824,
-      1824,
-      1824,
-      1824
+      816,
+      1144,
+      1248,
+      1248,
+      1248,
+      1248,
+      1248,
+      1248,
+      1248,
+      1248,
+      1248,
+      1248,
+      1248,
+      1248,
+      1248,
+      1248,
+      1248
      ]
     },
     {
-     "surface": 7,
+     "surface": 8,
      "tris": 44,
      "phases": [
       0,
@@ -8853,7 +9051,7 @@
      ]
     },
     {
-     "surface": 8,
+     "surface": 9,
      "tris": 36,
      "phases": [
       36,
@@ -8890,7 +9088,7 @@
      ]
     },
     {
-     "surface": 9,
+     "surface": 10,
      "tris": 2140,
      "phases": [
       1948,
@@ -8927,7 +9125,7 @@
      ]
     },
     {
-     "surface": 10,
+     "surface": 11,
      "tris": 1100,
      "phases": [
       964,
@@ -8964,7 +9162,7 @@
      ]
     },
     {
-     "surface": 11,
+     "surface": 12,
      "tris": 12,
      "phases": [
       12,
@@ -9001,7 +9199,7 @@
      ]
     },
     {
-     "surface": 12,
+     "surface": 13,
      "tris": 24,
      "phases": [
       0,
@@ -9038,7 +9236,44 @@
      ]
     },
     {
-     "surface": 13,
+     "surface": 14,
+     "tris": 120,
+     "phases": [
+      120,
+      0,
+      0
+     ],
+     "fam": "stone.port",
+     "lib": "stone.cut.b",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      20,
+      100,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120
+     ]
+    },
+    {
+     "surface": 15,
      "tris": 2402,
      "phases": [
       1192,
@@ -9075,11 +9310,11 @@
      ]
     },
     {
-     "surface": 14,
-     "tris": 480,
+     "surface": 16,
+     "tris": 336,
      "phases": [
-      276,
-      120,
+      142,
+      110,
       84
      ],
      "fam": "trim.port",
@@ -9089,30 +9324,30 @@
      "nonStructural": false,
      "quantiles": [
       0,
-      24,
-      104,
-      132,
-      240,
-      244,
-      276,
-      276,
-      282,
-      286,
-      286,
-      292,
-      300,
-      396,
-      396,
-      396,
-      396,
-      432,
-      432,
-      432,
-      480
+      2,
+      2,
+      6,
+      114,
+      114,
+      142,
+      142,
+      144,
+      144,
+      144,
+      148,
+      156,
+      252,
+      252,
+      252,
+      252,
+      288,
+      288,
+      288,
+      336
      ]
     },
     {
-     "surface": 15,
+     "surface": 17,
      "tris": 1044,
      "phases": [
       378,
@@ -9149,7 +9384,7 @@
      ]
     },
     {
-     "surface": 16,
+     "surface": 18,
      "tris": 120,
      "phases": [
       32,
@@ -9236,10 +9471,10 @@
       ],
       "floorY": 0.45,
       "ceilY": 4.7,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 8.575,
+      "range": 7.575,
       "interior": true
      },
      {
@@ -9250,10 +9485,10 @@
       ],
       "floorY": 0.45,
       "ceilY": 4.7,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 8.172,
+      "range": 7.172,
       "interior": true
      },
      {
@@ -9264,10 +9499,10 @@
       ],
       "floorY": 0.45,
       "ceilY": 4.7,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 8.575,
+      "range": 7.575,
       "interior": true
      }
     ],
@@ -10504,7 +10739,7 @@
    "seats": [
     "Shuang-Zha (450.5, 782)"
    ],
-   "tris": 10024,
+   "tris": 10264,
    "surfaces": [
     {
      "surface": 0,
@@ -10545,9 +10780,9 @@
     },
     {
      "surface": 1,
-     "tris": 516,
+     "tris": 336,
      "phases": [
-      516,
+      336,
       0,
       0
      ],
@@ -10559,25 +10794,25 @@
      "quantiles": [
       0,
       0,
-      54,
-      136,
-      288,
-      356,
-      478,
-      516,
-      516,
-      516,
-      516,
-      516,
-      516,
-      516,
-      516,
-      516,
-      516,
-      516,
-      516,
-      516,
-      516
+      30,
+      72,
+      144,
+      238,
+      312,
+      336,
+      336,
+      336,
+      336,
+      336,
+      336,
+      336,
+      336,
+      336,
+      336,
+      336,
+      336,
+      336,
+      336
      ]
     },
     {
@@ -10656,9 +10891,9 @@
     },
     {
      "surface": 4,
-     "tris": 692,
+     "tris": 860,
      "phases": [
-      692,
+      860,
       0,
       0
      ],
@@ -10670,29 +10905,66 @@
      "quantiles": [
       0,
       0,
-      94,
-      200,
-      344,
-      552,
-      670,
-      692,
-      692,
-      692,
-      692,
-      692,
-      692,
-      692,
-      692,
-      692,
-      692,
-      692,
-      692,
-      692,
-      692
+      118,
+      260,
+      464,
+      664,
+      816,
+      860,
+      860,
+      860,
+      860,
+      860,
+      860,
+      860,
+      860,
+      860,
+      860,
+      860,
+      860,
+      860,
+      860
      ]
     },
     {
      "surface": 5,
+     "tris": 252,
+     "phases": [
+      0,
+      252,
+      0
+     ],
+     "fam": "lamp.eternian",
+     "lib": "metal.bronze",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": true,
+     "quantiles": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      72,
+      228,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252
+     ]
+    },
+    {
+     "surface": 6,
      "tris": 4578,
      "phases": [
       3202,
@@ -10729,7 +11001,7 @@
      ]
     },
     {
-     "surface": 6,
+     "surface": 7,
      "tris": 672,
      "phases": [
       672,
@@ -10766,7 +11038,7 @@
      ]
     },
     {
-     "surface": 7,
+     "surface": 8,
      "tris": 60,
      "phases": [
       60,
@@ -10803,7 +11075,7 @@
      ]
     },
     {
-     "surface": 8,
+     "surface": 9,
      "tris": 40,
      "phases": [
       0,
@@ -10840,7 +11112,7 @@
      ]
     },
     {
-     "surface": 9,
+     "surface": 10,
      "tris": 668,
      "phases": [
       540,
@@ -10877,7 +11149,7 @@
      ]
     },
     {
-     "surface": 10,
+     "surface": 11,
      "tris": 360,
      "phases": [
       120,
@@ -10914,7 +11186,7 @@
      ]
     },
     {
-     "surface": 11,
+     "surface": 12,
      "tris": 368,
      "phases": [
       168,
@@ -10951,7 +11223,7 @@
      ]
     },
     {
-     "surface": 12,
+     "surface": 13,
      "tris": 136,
      "phases": [
       48,
@@ -11038,10 +11310,10 @@
       ],
       "floorY": 0.2,
       "ceilY": 4.45,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 8.575,
+      "range": 7.575,
       "interior": true
      },
      {
@@ -11052,10 +11324,10 @@
       ],
       "floorY": 0.2,
       "ceilY": 4.45,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 8.172,
+      "range": 7.172,
       "interior": true
      },
      {
@@ -11066,10 +11338,10 @@
       ],
       "floorY": 0.2,
       "ceilY": 4.45,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 8.575,
+      "range": 7.575,
       "interior": true
      }
     ],
@@ -12260,7 +12532,7 @@
     "Almua (Almua-Kowld, 2-lock)",
     "Shim (Shim-Sethas, 4-lock)"
    ],
-   "tris": 8258,
+   "tris": 8486,
    "surfaces": [
     {
      "surface": 0,
@@ -12274,7 +12546,7 @@
      "lib": "plaster.ochre",
      "glass": false,
      "emissive": false,
-     "nonStructural": false,
+     "nonStructural": true,
      "quantiles": [
       0,
       0,
@@ -12353,9 +12625,9 @@
       0,
       18,
       108,
-      204,
-      314,
-      390,
+      276,
+      378,
+      420,
       444,
       444,
       444,
@@ -12412,9 +12684,9 @@
     },
     {
      "surface": 4,
-     "tris": 716,
+     "tris": 692,
      "phases": [
-      716,
+      692,
       0,
       0
      ],
@@ -12425,30 +12697,67 @@
      "nonStructural": false,
      "quantiles": [
       0,
-      28,
-      168,
-      404,
-      528,
-      632,
-      716,
-      716,
-      716,
-      716,
-      716,
-      716,
-      716,
-      716,
-      716,
-      716,
-      716,
-      716,
-      716,
-      716,
-      716
+      26,
+      156,
+      320,
+      454,
+      584,
+      692,
+      692,
+      692,
+      692,
+      692,
+      692,
+      692,
+      692,
+      692,
+      692,
+      692,
+      692,
+      692,
+      692,
+      692
      ]
     },
     {
      "surface": 5,
+     "tris": 252,
+     "phases": [
+      0,
+      252,
+      0
+     ],
+     "fam": "lamp.iziz-vernacular",
+     "lib": "metal.bronze",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": true,
+     "quantiles": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      72,
+      228,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252
+     ]
+    },
+    {
+     "surface": 6,
      "tris": 4362,
      "phases": [
       3376,
@@ -12485,7 +12794,7 @@
      ]
     },
     {
-     "surface": 6,
+     "surface": 7,
      "tris": 672,
      "phases": [
       672,
@@ -12522,7 +12831,7 @@
      ]
     },
     {
-     "surface": 7,
+     "surface": 8,
      "tris": 12,
      "phases": [
       12,
@@ -12559,7 +12868,7 @@
      ]
     },
     {
-     "surface": 8,
+     "surface": 9,
      "tris": 24,
      "phases": [
       0,
@@ -12596,7 +12905,7 @@
      ]
     },
     {
-     "surface": 9,
+     "surface": 10,
      "tris": 728,
      "phases": [
       616,
@@ -12633,7 +12942,7 @@
      ]
     },
     {
-     "surface": 10,
+     "surface": 11,
      "tris": 192,
      "phases": [
       120,
@@ -12670,7 +12979,7 @@
      ]
     },
     {
-     "surface": 11,
+     "surface": 12,
      "tris": 368,
      "phases": [
       176,
@@ -12707,7 +13016,7 @@
      ]
     },
     {
-     "surface": 12,
+     "surface": 13,
      "tris": 120,
      "phases": [
       48,
@@ -12794,10 +13103,10 @@
       ],
       "floorY": 0.45,
       "ceilY": 3.65,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 10.061,
+      "range": 9.061,
       "interior": true
      },
      {
@@ -12808,10 +13117,10 @@
       ],
       "floorY": 0.45,
       "ceilY": 3.65,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 10.061,
+      "range": 9.061,
       "interior": true
      },
      {
@@ -12822,10 +13131,10 @@
       ],
       "floorY": 0.45,
       "ceilY": 3.65,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 7.678,
+      "range": 6.678,
       "interior": true
      },
      {
@@ -12836,10 +13145,10 @@
       ],
       "floorY": 0.45,
       "ceilY": 3.65,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 9.597,
+      "range": 8.597,
       "interior": true
      },
      {
@@ -12850,10 +13159,10 @@
       ],
       "floorY": 3.85,
       "ceilY": 7.0,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 10.061,
+      "range": 9.061,
       "interior": true
      },
      {
@@ -12864,10 +13173,10 @@
       ],
       "floorY": 3.85,
       "ceilY": 7.0,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 10.061,
+      "range": 9.061,
       "interior": true
      },
      {
@@ -12878,10 +13187,10 @@
       ],
       "floorY": 3.85,
       "ceilY": 7.0,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 8.676,
+      "range": 7.676,
       "interior": true
      },
      {
@@ -12892,10 +13201,10 @@
       ],
       "floorY": 3.85,
       "ceilY": 7.0,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 8.676,
+      "range": 7.676,
       "interior": true
      }
     ],
@@ -15051,6 +15360,34 @@
     }
    ],
    "doorH": 2.4,
+   "stairs": [
+    {
+     "id": "ra_black_tally_cellar.s0",
+     "from": [
+      -6.0,
+      0.45,
+      -5.85
+     ],
+     "via": [
+      [
+       -7.0,
+       0.45,
+       -5.85
+      ],
+      [
+       -7.0,
+       3.85,
+       -0.71
+      ]
+     ],
+     "w": 1.0,
+     "to": [
+      -7.0,
+      3.85,
+      -0.01
+     ]
+    }
+   ],
    "io": {
     "ruling": "Ruling #108 (CONTINENTAL-SCOPE); CONTRABAND-LAW-PENAL-SCOPE s1.1-1.2 (BT-01..12)",
     "inputs": [
@@ -15070,7 +15407,7 @@
     ],
     "station": "tally_press"
    },
-   "tris": 12076,
+   "tris": 14612,
    "surfaces": [
     {
      "surface": 0,
@@ -15084,7 +15421,7 @@
      "lib": "roof.scale.gilt",
      "glass": false,
      "emissive": false,
-     "nonStructural": false,
+     "nonStructural": true,
      "quantiles": [
       0,
       0,
@@ -15185,9 +15522,9 @@
     },
     {
      "surface": 3,
-     "tris": 1728,
+     "tris": 1824,
      "phases": [
-      1728,
+      1824,
       0,
       0
      ],
@@ -15198,26 +15535,26 @@
      "nonStructural": false,
      "quantiles": [
       0,
-      144,
-      816,
-      1520,
-      1728,
-      1728,
-      1728,
-      1728,
-      1728,
-      1728,
-      1728,
-      1728,
-      1728,
-      1728,
-      1728,
-      1728,
-      1728,
-      1728,
-      1728,
-      1728,
-      1728
+      192,
+      928,
+      1424,
+      1824,
+      1824,
+      1824,
+      1824,
+      1824,
+      1824,
+      1824,
+      1824,
+      1824,
+      1824,
+      1824,
+      1824,
+      1824,
+      1824,
+      1824,
+      1824,
+      1824
      ]
     },
     {
@@ -15259,9 +15596,9 @@
     },
     {
      "surface": 5,
-     "tris": 932,
+     "tris": 968,
      "phases": [
-      844,
+      880,
       88,
       0
      ],
@@ -15275,23 +15612,23 @@
       0,
       0,
       360,
-      756,
-      756,
-      756,
-      844,
-      932,
-      932,
-      932,
-      932,
-      932,
-      932,
-      932,
-      932,
-      932,
-      932,
-      932,
-      932,
-      932
+      792,
+      792,
+      792,
+      880,
+      968,
+      968,
+      968,
+      968,
+      968,
+      968,
+      968,
+      968,
+      968,
+      968,
+      968,
+      968,
+      968
      ]
     },
     {
@@ -15333,9 +15670,9 @@
     },
     {
      "surface": 7,
-     "tris": 2112,
+     "tris": 2064,
      "phases": [
-      2112,
+      2064,
       0,
       0
      ],
@@ -15346,30 +15683,67 @@
      "nonStructural": false,
      "quantiles": [
       0,
-      192,
-      944,
-      1520,
-      2112,
-      2112,
-      2112,
-      2112,
-      2112,
-      2112,
-      2112,
-      2112,
-      2112,
-      2112,
-      2112,
-      2112,
-      2112,
-      2112,
-      2112,
-      2112,
-      2112
+      144,
+      880,
+      1632,
+      2064,
+      2064,
+      2064,
+      2064,
+      2064,
+      2064,
+      2064,
+      2064,
+      2064,
+      2064,
+      2064,
+      2064,
+      2064,
+      2064,
+      2064,
+      2064,
+      2064
      ]
     },
     {
      "surface": 8,
+     "tris": 2452,
+     "phases": [
+      1404,
+      1048,
+      0
+     ],
+     "fam": "lamp.ria",
+     "lib": "metal.bronze",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": true,
+     "quantiles": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1296,
+      1404,
+      1404,
+      1404,
+      1404,
+      2240,
+      2452,
+      2452,
+      2452,
+      2452,
+      2452,
+      2452,
+      2452,
+      2452,
+      2452
+     ]
+    },
+    {
+     "surface": 9,
      "tris": 780,
      "phases": [
       774,
@@ -15406,7 +15780,7 @@
      ]
     },
     {
-     "surface": 9,
+     "surface": 10,
      "tris": 2104,
      "phases": [
       1814,
@@ -15443,7 +15817,7 @@
      ]
     },
     {
-     "surface": 10,
+     "surface": 11,
      "tris": 36,
      "phases": [
       36,
@@ -15480,7 +15854,7 @@
      ]
     },
     {
-     "surface": 11,
+     "surface": 12,
      "tris": 40,
      "phases": [
       0,
@@ -15517,7 +15891,7 @@
      ]
     },
     {
-     "surface": 12,
+     "surface": 13,
      "tris": 1748,
      "phases": [
       1026,
@@ -15554,7 +15928,7 @@
      ]
     },
     {
-     "surface": 13,
+     "surface": 14,
      "tris": 656,
      "phases": [
       272,
@@ -15591,7 +15965,7 @@
      ]
     },
     {
-     "surface": 14,
+     "surface": 15,
      "tris": 740,
      "phases": [
       416,
@@ -15628,7 +16002,7 @@
      ]
     },
     {
-     "surface": 15,
+     "surface": 16,
      "tris": 220,
      "phases": [
       148,
@@ -15701,9 +16075,9 @@
     "interiorBox": [
      -10.6,
      0.3,
-     -11.6,
+     4.9,
      10.6,
-     7.15,
+     4.65,
      11.6
     ],
     "fixtures": [
@@ -15715,10 +16089,10 @@
       ],
       "floorY": 0.3,
       "ceilY": 4.65,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 6.959,
+      "range": 5.959,
       "interior": true
      },
      {
@@ -15729,10 +16103,10 @@
       ],
       "floorY": 0.3,
       "ceilY": 4.65,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 6.959,
+      "range": 5.959,
       "interior": true
      },
      {
@@ -15743,10 +16117,10 @@
       ],
       "floorY": 0.3,
       "ceilY": 4.65,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 6.959,
+      "range": 5.959,
       "interior": true
      },
      {
@@ -15757,10 +16131,10 @@
       ],
       "floorY": 0.3,
       "ceilY": 4.65,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 6.959,
+      "range": 5.959,
       "interior": true
      },
      {
@@ -15771,10 +16145,10 @@
       ],
       "floorY": 0.3,
       "ceilY": 4.65,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 7.852,
+      "range": 6.852,
       "interior": true
      },
      {
@@ -15785,10 +16159,10 @@
       ],
       "floorY": 0.3,
       "ceilY": 4.65,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 6.67,
+      "range": 5.67,
       "interior": true
      },
      {
@@ -15799,10 +16173,10 @@
       ],
       "floorY": 0.3,
       "ceilY": 4.65,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 6.786,
+      "range": 5.786,
       "interior": true
      },
      {
@@ -15813,7 +16187,7 @@
       ],
       "floorY": 0.3,
       "ceilY": 3.1,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "hearth",
       "amp": 0.9,
       "range": 6.0,
@@ -15827,10 +16201,10 @@
       ],
       "floorY": 0.3,
       "ceilY": 3.7,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 7.862,
+      "range": 6.862,
       "interior": true
      },
      {
@@ -15841,10 +16215,10 @@
       ],
       "floorY": 0.3,
       "ceilY": 3.7,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 7.862,
+      "range": 6.862,
       "interior": true
      },
      {
@@ -15855,10 +16229,10 @@
       ],
       "floorY": 0.3,
       "ceilY": 3.7,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 8.988,
+      "range": 7.988,
       "interior": true
      },
      {
@@ -15869,10 +16243,10 @@
       ],
       "floorY": 0.3,
       "ceilY": 3.7,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 8.988,
+      "range": 7.988,
       "interior": true
      },
      {
@@ -15883,10 +16257,10 @@
       ],
       "floorY": 3.9,
       "ceilY": 7.15,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 7.862,
+      "range": 6.862,
       "interior": true
      },
      {
@@ -15897,10 +16271,10 @@
       ],
       "floorY": 3.9,
       "ceilY": 7.15,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 7.862,
+      "range": 6.862,
       "interior": true
      },
      {
@@ -15911,10 +16285,10 @@
       ],
       "floorY": 3.9,
       "ceilY": 7.15,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 8.988,
+      "range": 7.988,
       "interior": true
      },
      {
@@ -15925,10 +16299,10 @@
       ],
       "floorY": 3.9,
       "ceilY": 7.15,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 8.988,
+      "range": 7.988,
       "interior": true
      }
     ],
@@ -16563,11 +16937,11 @@
     ],
     [
      -9.0,
-     3.9,
-     11.761,
+     3.84,
+     11.8,
      0.8,
-     1.6,
-     0.322,
+     1.72,
+     0.4,
      0.0,
      -0.0,
      0.0,
@@ -16599,11 +16973,11 @@
     ],
     [
      -5.0,
-     4.2,
-     11.758,
+     4.065,
+     11.8,
      1.8,
-     1.0,
-     0.316,
+     1.27,
+     0.4,
      0.0,
      -0.0,
      0.0,
@@ -16635,11 +17009,11 @@
     ],
     [
      -1.5,
-     3.9,
-     11.761,
+     3.84,
+     11.8,
      0.8,
-     1.6,
-     0.322,
+     1.72,
+     0.4,
      0.0,
      -0.0,
      0.0,
@@ -16671,11 +17045,11 @@
     ],
     [
      3.0,
-     4.625,
-     11.7538,
+     4.4375,
+     11.8,
      3.6,
-     0.15,
-     0.3075,
+     0.525,
+     0.4,
      0.0,
      -0.0,
      0.0,
@@ -16707,11 +17081,11 @@
     ],
     [
      8.2,
-     3.9,
-     11.761,
+     3.84,
+     11.8,
      0.8,
-     1.6,
-     0.322,
+     1.72,
+     0.4,
      0.0,
      -0.0,
      0.0,
@@ -16755,11 +17129,11 @@
     ],
     [
      3.0,
-     4.625,
-     4.7462,
+     4.4375,
+     4.7,
      3.6,
-     0.15,
-     0.3075,
+     0.525,
+     0.4,
      0.0,
      1.0,
      0.0,
@@ -16791,11 +17165,11 @@
     ],
     [
      -1.5,
-     3.9,
-     4.739,
+     3.84,
+     4.7,
      0.8,
-     1.6,
-     0.322,
+     1.72,
+     0.4,
      0.0,
      1.0,
      0.0,
@@ -16827,11 +17201,11 @@
     ],
     [
      -5.0,
-     4.2,
-     4.742,
+     4.065,
+     4.7,
      1.8,
-     1.0,
-     0.316,
+     1.27,
+     0.4,
      0.0,
      1.0,
      0.0,
@@ -16863,11 +17237,11 @@
     ],
     [
      -9.0,
-     3.9,
-     4.739,
+     3.84,
+     4.7,
      0.8,
-     1.6,
-     0.322,
+     1.72,
+     0.4,
      0.0,
      1.0,
      0.0,
@@ -16910,12 +17284,12 @@
      0.707107
     ],
     [
-     10.761,
-     3.9,
+     10.8,
+     3.84,
      10.0,
      0.8,
-     1.6,
-     0.322,
+     1.72,
+     0.4,
      0.0,
      0.707107,
      0.0,
@@ -16982,12 +17356,12 @@
      0.707107
     ],
     [
-     5.1405,
-     4.05,
+     5.1,
+     3.96,
      10.0,
      1.2,
-     1.3,
-     0.119,
+     1.48,
+     0.2,
      0.0,
      -0.707107,
      0.0,
@@ -17031,11 +17405,11 @@
     ],
     [
      8.0,
-     4.05,
-     8.3595,
+     3.96,
+     8.4,
      1.2,
-     1.3,
-     0.119,
+     1.48,
+     0.2,
      0.0,
      -0.0,
      0.0,
@@ -17381,9 +17755,9 @@
      0.0,
      4.835,
      8.25,
-     22.0,
+     21.812,
      0.23,
-     7.5,
+     7.312,
      0.0,
      0.0,
      0.0,
@@ -17392,8 +17766,8 @@
     [
      0.0,
      5.4,
-     11.85,
-     22.0,
+     11.756,
+     21.812,
      0.9,
      0.3,
      0.0,
@@ -17404,8 +17778,8 @@
     [
      0.0,
      5.4,
-     4.65,
-     22.0,
+     4.744,
+     21.812,
      0.9,
      0.3,
      0.0,
@@ -17414,52 +17788,412 @@
      1.0
     ],
     [
-     -10.85,
-     5.4,
-     8.25,
-     0.3,
-     0.9,
-     6.9,
-     0.0,
-     0.0,
-     0.0,
-     1.0
-    ],
-    [
-     10.85,
+     -10.756,
      5.4,
      8.25,
      0.3,
      0.9,
-     6.9,
+     6.712,
      0.0,
      0.0,
      0.0,
      1.0
     ],
     [
-     -5.0,
+     10.756,
+     5.4,
+     8.25,
+     0.3,
+     0.9,
+     6.712,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     -4.0471,
      5.25,
-     8.25,
-     3.64,
+     10.5505,
+     2.01,
      0.6,
-     3.64,
+     0.22,
      0.0,
+     0.19509,
      0.0,
-     0.0,
-     1.0
+     0.980785
     ],
     [
-     -5.0,
-     6.85,
-     8.25,
-     3.12,
-     2.6,
-     3.12,
+     -2.6995,
+     5.25,
+     9.2029,
+     2.01,
+     0.6,
+     0.22,
      0.0,
+     0.55557,
      0.0,
+     0.83147
+    ],
+    [
+     -2.6995,
+     5.25,
+     7.2971,
+     2.01,
+     0.6,
+     0.22,
      0.0,
-     1.0
+     0.83147,
+     0.0,
+     0.55557
+    ],
+    [
+     -4.0471,
+     5.25,
+     5.9495,
+     2.01,
+     0.6,
+     0.22,
+     0.0,
+     0.980785,
+     0.0,
+     0.19509
+    ],
+    [
+     -5.9529,
+     5.25,
+     5.9495,
+     2.01,
+     0.6,
+     0.22,
+     0.0,
+     0.980785,
+     0.0,
+     -0.19509
+    ],
+    [
+     -7.3005,
+     5.25,
+     7.2971,
+     2.01,
+     0.6,
+     0.22,
+     0.0,
+     -0.83147,
+     0.0,
+     0.55557
+    ],
+    [
+     -7.3005,
+     5.25,
+     9.2029,
+     2.01,
+     0.6,
+     0.22,
+     0.0,
+     -0.55557,
+     0.0,
+     0.83147
+    ],
+    [
+     -5.9529,
+     5.25,
+     10.5505,
+     2.01,
+     0.6,
+     0.22,
+     0.0,
+     -0.19509,
+     0.0,
+     0.980785
+    ],
+    [
+     -4.0796,
+     6.1945,
+     10.4721,
+     1.8608,
+     0.22,
+     1.3038,
+     0.597064,
+     0.154776,
+     -0.118763,
+     0.778109
+    ],
+    [
+     -2.7779,
+     6.1945,
+     9.1704,
+     1.8608,
+     0.22,
+     1.3038,
+     0.506167,
+     0.440763,
+     -0.33821,
+     0.659649
+    ],
+    [
+     -2.7779,
+     6.1945,
+     7.3296,
+     1.8608,
+     0.22,
+     1.3038,
+     0.33821,
+     0.659649,
+     -0.506167,
+     0.440763
+    ],
+    [
+     -4.0796,
+     6.1945,
+     6.0279,
+     1.8608,
+     0.22,
+     1.3038,
+     0.118763,
+     0.778109,
+     -0.597064,
+     0.154776
+    ],
+    [
+     -5.9204,
+     6.1945,
+     6.0279,
+     1.8608,
+     0.22,
+     1.3038,
+     -0.118763,
+     0.778109,
+     -0.597064,
+     -0.154776
+    ],
+    [
+     -7.2221,
+     6.1945,
+     7.3296,
+     1.8608,
+     0.22,
+     1.3038,
+     -0.33821,
+     0.659649,
+     -0.506167,
+     -0.440763
+    ],
+    [
+     -7.2221,
+     6.1945,
+     9.1704,
+     1.8608,
+     0.22,
+     1.3038,
+     0.506167,
+     -0.440763,
+     0.33821,
+     0.659649
+    ],
+    [
+     -5.9204,
+     6.1945,
+     10.4721,
+     1.8608,
+     0.22,
+     1.3038,
+     0.597064,
+     -0.154776,
+     0.118763,
+     0.778109
+    ],
+    [
+     -4.3262,
+     7.3107,
+     9.8767,
+     1.3676,
+     0.22,
+     1.3038,
+     0.37533,
+     0.18024,
+     -0.074658,
+     0.906127
+    ],
+    [
+     -3.3733,
+     7.3107,
+     8.9238,
+     1.3676,
+     0.22,
+     1.3038,
+     0.31819,
+     0.51328,
+     -0.212608,
+     0.768178
+    ],
+    [
+     -3.3733,
+     7.3107,
+     7.5762,
+     1.3676,
+     0.22,
+     1.3038,
+     0.212608,
+     0.768178,
+     -0.31819,
+     0.51328
+    ],
+    [
+     -4.3262,
+     7.3107,
+     6.6233,
+     1.3676,
+     0.22,
+     1.3038,
+     0.074658,
+     0.906127,
+     -0.37533,
+     0.18024
+    ],
+    [
+     -5.6738,
+     7.3107,
+     6.6233,
+     1.3676,
+     0.22,
+     1.3038,
+     -0.074658,
+     0.906127,
+     -0.37533,
+     -0.18024
+    ],
+    [
+     -6.6267,
+     7.3107,
+     7.5762,
+     1.3676,
+     0.22,
+     1.3038,
+     0.212608,
+     -0.768178,
+     0.31819,
+     0.51328
+    ],
+    [
+     -6.6267,
+     7.3107,
+     8.9238,
+     1.3676,
+     0.22,
+     1.3038,
+     0.31819,
+     -0.51328,
+     0.212608,
+     0.768178
+    ],
+    [
+     -5.6738,
+     7.3107,
+     9.8767,
+     1.3676,
+     0.22,
+     1.3038,
+     0.37533,
+     -0.18024,
+     0.074658,
+     0.906127
+    ],
+    [
+     -4.7534,
+     7.9552,
+     8.8454,
+     0.5132,
+     0.22,
+     1.3038,
+     0.128018,
+     0.193421,
+     -0.025464,
+     0.972395
+    ],
+    [
+     -4.4046,
+     7.9552,
+     8.4966,
+     0.5132,
+     0.22,
+     1.3038,
+     0.108529,
+     0.550817,
+     -0.072516,
+     0.824356
+    ],
+    [
+     -4.4046,
+     7.9552,
+     8.0034,
+     0.5132,
+     0.22,
+     1.3038,
+     0.072516,
+     0.824356,
+     -0.108529,
+     0.550817
+    ],
+    [
+     -4.7534,
+     7.9552,
+     7.6546,
+     0.5132,
+     0.22,
+     1.3038,
+     0.025464,
+     0.972395,
+     -0.128018,
+     0.193421
+    ],
+    [
+     -5.2466,
+     7.9552,
+     7.6546,
+     0.5132,
+     0.22,
+     1.3038,
+     -0.025464,
+     0.972395,
+     -0.128018,
+     -0.193421
+    ],
+    [
+     -5.5954,
+     7.9552,
+     8.0034,
+     0.5132,
+     0.22,
+     1.3038,
+     0.072516,
+     -0.824356,
+     0.108529,
+     0.550817
+    ],
+    [
+     -5.5954,
+     7.9552,
+     8.4966,
+     0.5132,
+     0.22,
+     1.3038,
+     0.108529,
+     -0.550817,
+     0.072516,
+     0.824356
+    ],
+    [
+     -5.2466,
+     7.9552,
+     8.8454,
+     0.5132,
+     0.22,
+     1.3038,
+     0.128018,
+     -0.193421,
+     0.025464,
+     0.972395
     ],
     [
      3.0,
@@ -17583,7 +18317,7 @@
     ],
     [
      9.5,
-     0.55,
+     0.25,
      -3.16,
      1.4,
      0.5,
@@ -17595,7 +18329,7 @@
     ],
     [
      8.89,
-     0.55,
+     0.25,
      -3.0,
      0.18,
      0.5,
@@ -17607,7 +18341,7 @@
     ],
     [
      9.5,
-     0.55,
+     0.25,
      -2.84,
      1.4,
      0.5,
@@ -17619,7 +18353,7 @@
     ],
     [
      10.11,
-     0.55,
+     0.25,
      -3.0,
      0.18,
      0.5,
@@ -19154,12 +19888,12 @@
      0.707107
     ],
     [
-     -2.418,
-     7.1,
+     -2.45,
+     7.01,
      -8.25,
      1.2,
+     0.38,
      0.2,
-     0.136,
      0.0,
      -0.707107,
      0.0,
@@ -19592,6 +20326,34 @@
     }
    ],
    "doorH": 2.5,
+   "stairs": [
+    {
+     "id": "xa_hall_bourse.s0",
+     "from": [
+      -10.25,
+      0.3,
+      -10.0
+     ],
+     "via": [
+      [
+       -10.25,
+       0.3,
+       -11.0
+      ],
+      [
+       -4.83,
+       3.9,
+       -11.0
+      ]
+     ],
+     "w": 1.0,
+     "to": [
+      -4.13,
+      3.9,
+      -11.0
+     ]
+    }
+   ],
    "io": {
     "ruling": "MERCENARIES-SCOPE s3 no. 6 and s4 (contract economics); core/hall KHALL bourse two-horns-courts",
     "inputs": [
@@ -19620,21 +20382,22 @@
     "common_room": "46 m2, 24 seats",
     "muster_court": "160 m2, gate 3.6 m"
    },
-   "tris": 17548,
+   "interiorBoxRooms": 4,
+   "tris": 22908,
    "surfaces": [
     {
      "surface": 0,
-     "tris": 108,
+     "tris": 264,
      "phases": [
       0,
-      50,
-      58
+      74,
+      190
      ],
      "fam": "band.xanadu",
      "lib": "band.xanadu.twig",
      "glass": false,
      "emissive": false,
-     "nonStructural": false,
+     "nonStructural": true,
      "quantiles": [
       0,
       0,
@@ -19645,18 +20408,18 @@
       0,
       0,
       0,
-      8,
-      48,
-      48,
-      48,
-      48,
-      50,
-      84,
-      108,
-      108,
-      108,
-      108,
-      108
+      12,
+      72,
+      72,
+      72,
+      72,
+      74,
+      174,
+      264,
+      264,
+      264,
+      264,
+      264
      ]
     },
     {
@@ -19772,9 +20535,9 @@
     },
     {
      "surface": 4,
-     "tris": 396,
+     "tris": 408,
      "phases": [
-      392,
+      404,
       4,
       0
      ],
@@ -19786,32 +20549,32 @@
      "quantiles": [
       0,
       16,
-      104,
-      188,
-      336,
-      388,
-      392,
-      392,
-      392,
-      392,
-      392,
-      394,
-      396,
-      396,
-      396,
-      396,
-      396,
-      396,
-      396,
-      396,
-      396
+      112,
+      242,
+      360,
+      400,
+      404,
+      404,
+      404,
+      404,
+      404,
+      406,
+      408,
+      408,
+      408,
+      408,
+      408,
+      408,
+      408,
+      408,
+      408
      ]
     },
     {
      "surface": 5,
-     "tris": 680,
+     "tris": 752,
      "phases": [
-      504,
+      576,
       176,
       0
      ],
@@ -19825,23 +20588,23 @@
       0,
       0,
       108,
-      252,
-      504,
-      504,
-      504,
-      504,
-      504,
-      680,
-      680,
-      680,
-      680,
-      680,
-      680,
-      680,
-      680,
-      680,
-      680,
-      680
+      288,
+      576,
+      576,
+      576,
+      576,
+      576,
+      752,
+      752,
+      752,
+      752,
+      752,
+      752,
+      752,
+      752,
+      752,
+      752,
+      752
      ]
     },
     {
@@ -19883,9 +20646,9 @@
     },
     {
      "surface": 7,
-     "tris": 736,
+     "tris": 676,
      "phases": [
-      736,
+      676,
       0,
       0
      ],
@@ -19896,30 +20659,67 @@
      "nonStructural": false,
      "quantiles": [
       0,
-      28,
-      200,
-      478,
-      658,
-      736,
-      736,
-      736,
-      736,
-      736,
-      736,
-      736,
-      736,
-      736,
-      736,
-      736,
-      736,
-      736,
-      736,
-      736,
-      736
+      24,
+      166,
+      396,
+      592,
+      676,
+      676,
+      676,
+      676,
+      676,
+      676,
+      676,
+      676,
+      676,
+      676,
+      676,
+      676,
+      676,
+      676,
+      676,
+      676
      ]
     },
     {
      "surface": 8,
+     "tris": 2684,
+     "phases": [
+      0,
+      1636,
+      1048
+     ],
+     "fam": "lamp.xanadu",
+     "lib": "metal.bronze",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": true,
+     "quantiles": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      896,
+      1048,
+      1398,
+      1636,
+      1636,
+      1636,
+      1636,
+      1636,
+      2540,
+      2684,
+      2684,
+      2684,
+      2684
+     ]
+    },
+    {
+     "surface": 9,
      "tris": 12,
      "phases": [
       12,
@@ -19933,7 +20733,7 @@
      "nonStructural": false,
      "quantiles": [
       0,
-      0,
+      12,
       12,
       12,
       12,
@@ -19956,7 +20756,7 @@
      ]
     },
     {
-     "surface": 9,
+     "surface": 10,
      "tris": 1380,
      "phases": [
       912,
@@ -19993,7 +20793,7 @@
      ]
     },
     {
-     "surface": 10,
+     "surface": 11,
      "tris": 12,
      "phases": [
       12,
@@ -20030,7 +20830,7 @@
      ]
     },
     {
-     "surface": 11,
+     "surface": 12,
      "tris": 2456,
      "phases": [
       2026,
@@ -20067,7 +20867,7 @@
      ]
     },
     {
-     "surface": 12,
+     "surface": 13,
      "tris": 24,
      "phases": [
       24,
@@ -20104,7 +20904,7 @@
      ]
     },
     {
-     "surface": 13,
+     "surface": 14,
      "tris": 408,
      "phases": [
       0,
@@ -20141,7 +20941,44 @@
      ]
     },
     {
-     "surface": 14,
+     "surface": 15,
+     "tris": 72,
+     "phases": [
+      72,
+      0,
+      0
+     ],
+     "fam": "stone.xanadu",
+     "lib": "rock.old_stone_wall",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      10,
+      58,
+      72,
+      72,
+      72,
+      72,
+      72,
+      72,
+      72,
+      72,
+      72,
+      72,
+      72,
+      72,
+      72,
+      72,
+      72,
+      72,
+      72,
+      72,
+      72
+     ]
+    },
+    {
+     "surface": 16,
      "tris": 2336,
      "phases": [
       1432,
@@ -20178,12 +21015,12 @@
      ]
     },
     {
-     "surface": 15,
-     "tris": 4092,
+     "surface": 17,
+     "tris": 5424,
      "phases": [
-      1244,
-      1456,
-      1392
+      1492,
+      2432,
+      1500
      ],
      "fam": "trim.xanadu",
      "lib": "stone.cut",
@@ -20192,34 +21029,34 @@
      "nonStructural": false,
      "quantiles": [
       0,
-      72,
-      128,
-      192,
-      432,
-      600,
-      736,
-      1244,
-      1938,
-      2044,
-      2044,
-      2148,
-      2324,
-      2564,
-      2700,
-      3056,
-      3988,
-      4044,
-      4044,
-      4052,
-      4092
+      52,
+      56,
+      120,
+      360,
+      528,
+      664,
+      1492,
+      2798,
+      3092,
+      3152,
+      3372,
+      3548,
+      3788,
+      3924,
+      4292,
+      5290,
+      5376,
+      5376,
+      5384,
+      5424
      ]
     },
     {
-     "surface": 16,
-     "tris": 3468,
+     "surface": 18,
+     "tris": 4308,
      "phases": [
-      620,
-      1712,
+      696,
+      2476,
       1136
      ],
      "fam": "wall.xanadu",
@@ -20235,29 +21072,29 @@
       438,
       438,
       506,
-      620,
-      1090,
-      1744,
-      1828,
-      1942,
-      2144,
-      2260,
-      2332,
-      2420,
-      3214,
-      3428,
-      3444,
-      3468,
-      3468
+      696,
+      1230,
+      2072,
+      2432,
+      2782,
+      2984,
+      3100,
+      3172,
+      3260,
+      4054,
+      4268,
+      4284,
+      4308,
+      4308
      ]
     },
     {
-     "surface": 17,
-     "tris": 612,
+     "surface": 19,
+     "tris": 864,
      "phases": [
-      64,
-      184,
-      364
+      72,
+      344,
+      448
      ],
      "fam": "wall_in.xanadu",
      "lib": "plaster.white_stucco_02",
@@ -20272,20 +21109,20 @@
       60,
       60,
       64,
-      64,
-      88,
-      150,
-      158,
-      184,
-      192,
-      216,
-      248,
-      320,
-      370,
-      468,
-      612,
-      612,
-      612
+      72,
+      120,
+      234,
+      298,
+      352,
+      360,
+      384,
+      416,
+      490,
+      578,
+      720,
+      864,
+      864,
+      864
      ]
     }
    ]
@@ -20338,10 +21175,10 @@
       ],
       "floorY": 0.3,
       "ceilY": 4.85,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 7.564,
+      "range": 6.564,
       "interior": true
      },
      {
@@ -20352,10 +21189,10 @@
       ],
       "floorY": 0.3,
       "ceilY": 4.85,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 7.564,
+      "range": 6.564,
       "interior": true
      },
      {
@@ -20366,10 +21203,10 @@
       ],
       "floorY": 0.3,
       "ceilY": 4.85,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 7.564,
+      "range": 6.564,
       "interior": true
      },
      {
@@ -20380,10 +21217,10 @@
       ],
       "floorY": 0.3,
       "ceilY": 4.85,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 7.564,
+      "range": 6.564,
       "interior": true
      },
      {
@@ -20394,10 +21231,10 @@
       ],
       "floorY": 0.3,
       "ceilY": 4.85,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 6.838,
+      "range": 5.838,
       "interior": true
      },
      {
@@ -20408,10 +21245,10 @@
       ],
       "floorY": 0.3,
       "ceilY": 4.85,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 7.288,
+      "range": 6.288,
       "interior": true
      },
      {
@@ -20422,10 +21259,10 @@
       ],
       "floorY": 0.3,
       "ceilY": 4.25,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 8.443,
+      "range": 7.443,
       "interior": false
      },
      {
@@ -20436,10 +21273,10 @@
       ],
       "floorY": 0.3,
       "ceilY": 4.25,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 8.443,
+      "range": 7.443,
       "interior": false
      }
     ],
@@ -21336,28 +22173,388 @@
      1.0
     ],
     [
-     -2.3,
+     -1.1175,
      5.45,
-     -0.5,
-     4.48,
+     2.3548,
+     2.4692,
      0.6,
-     4.48,
+     0.22,
      0.0,
+     0.19509,
      0.0,
-     0.0,
-     1.0
+     0.980785
     ],
     [
-     -2.3,
-     7.35,
-     -0.5,
-     3.84,
-     3.2,
-     3.84,
+     0.5548,
+     5.45,
+     0.6825,
+     2.4692,
+     0.6,
+     0.22,
      0.0,
+     0.55557,
      0.0,
+     0.83147
+    ],
+    [
+     0.5548,
+     5.45,
+     -1.6825,
+     2.4692,
+     0.6,
+     0.22,
      0.0,
-     1.0
+     0.83147,
+     0.0,
+     0.55557
+    ],
+    [
+     -1.1175,
+     5.45,
+     -3.3548,
+     2.4692,
+     0.6,
+     0.22,
+     0.0,
+     0.980785,
+     0.0,
+     0.19509
+    ],
+    [
+     -3.4825,
+     5.45,
+     -3.3548,
+     2.4692,
+     0.6,
+     0.22,
+     0.0,
+     0.980785,
+     0.0,
+     -0.19509
+    ],
+    [
+     -5.1548,
+     5.45,
+     -1.6825,
+     2.4692,
+     0.6,
+     0.22,
+     0.0,
+     -0.83147,
+     0.0,
+     0.55557
+    ],
+    [
+     -5.1548,
+     5.45,
+     0.6825,
+     2.4692,
+     0.6,
+     0.22,
+     0.0,
+     -0.55557,
+     0.0,
+     0.83147
+    ],
+    [
+     -3.4825,
+     5.45,
+     2.3548,
+     2.4692,
+     0.6,
+     0.22,
+     0.0,
+     -0.19509,
+     0.0,
+     0.980785
+    ],
+    [
+     -1.1578,
+     6.5498,
+     2.2575,
+     2.3044,
+     0.22,
+     1.6179,
+     0.597064,
+     0.154776,
+     -0.118763,
+     0.778109
+    ],
+    [
+     0.4575,
+     6.5498,
+     0.6422,
+     2.3044,
+     0.22,
+     1.6179,
+     0.506167,
+     0.440763,
+     -0.33821,
+     0.659649
+    ],
+    [
+     0.4575,
+     6.5498,
+     -1.6422,
+     2.3044,
+     0.22,
+     1.6179,
+     0.33821,
+     0.659649,
+     -0.506167,
+     0.440763
+    ],
+    [
+     -1.1578,
+     6.5498,
+     -3.2575,
+     2.3044,
+     0.22,
+     1.6179,
+     0.118763,
+     0.778109,
+     -0.597064,
+     0.154776
+    ],
+    [
+     -3.4422,
+     6.5498,
+     -3.2575,
+     2.3044,
+     0.22,
+     1.6179,
+     -0.118763,
+     0.778109,
+     -0.597064,
+     -0.154776
+    ],
+    [
+     -5.0575,
+     6.5498,
+     -1.6422,
+     2.3044,
+     0.22,
+     1.6179,
+     -0.33821,
+     0.659649,
+     -0.506167,
+     -0.440763
+    ],
+    [
+     -5.0575,
+     6.5498,
+     0.6422,
+     2.3044,
+     0.22,
+     1.6179,
+     0.506167,
+     -0.440763,
+     0.33821,
+     0.659649
+    ],
+    [
+     -3.4422,
+     6.5498,
+     2.2575,
+     2.3044,
+     0.22,
+     1.6179,
+     0.597064,
+     -0.154776,
+     0.118763,
+     0.778109
+    ],
+    [
+     -1.4639,
+     7.935,
+     1.5186,
+     1.6923,
+     0.22,
+     1.6179,
+     0.37533,
+     0.18024,
+     -0.074658,
+     0.906127
+    ],
+    [
+     -0.2814,
+     7.935,
+     0.3361,
+     1.6923,
+     0.22,
+     1.6179,
+     0.31819,
+     0.51328,
+     -0.212608,
+     0.768178
+    ],
+    [
+     -0.2814,
+     7.935,
+     -1.3361,
+     1.6923,
+     0.22,
+     1.6179,
+     0.212608,
+     0.768178,
+     -0.31819,
+     0.51328
+    ],
+    [
+     -1.4639,
+     7.935,
+     -2.5186,
+     1.6923,
+     0.22,
+     1.6179,
+     0.074658,
+     0.906127,
+     -0.37533,
+     0.18024
+    ],
+    [
+     -3.1361,
+     7.935,
+     -2.5186,
+     1.6923,
+     0.22,
+     1.6179,
+     -0.074658,
+     0.906127,
+     -0.37533,
+     -0.18024
+    ],
+    [
+     -4.3186,
+     7.935,
+     -1.3361,
+     1.6923,
+     0.22,
+     1.6179,
+     0.212608,
+     -0.768178,
+     0.31819,
+     0.51328
+    ],
+    [
+     -4.3186,
+     7.935,
+     0.3361,
+     1.6923,
+     0.22,
+     1.6179,
+     0.31819,
+     -0.51328,
+     0.212608,
+     0.768178
+    ],
+    [
+     -3.1361,
+     7.935,
+     1.5186,
+     1.6923,
+     0.22,
+     1.6179,
+     0.37533,
+     -0.18024,
+     0.074658,
+     0.906127
+    ],
+    [
+     -1.9939,
+     8.7347,
+     0.2389,
+     0.6321,
+     0.22,
+     1.6179,
+     0.128018,
+     0.193421,
+     -0.025464,
+     0.972395
+    ],
+    [
+     -1.5611,
+     8.7347,
+     -0.1939,
+     0.6321,
+     0.22,
+     1.6179,
+     0.108529,
+     0.550817,
+     -0.072516,
+     0.824356
+    ],
+    [
+     -1.5611,
+     8.7347,
+     -0.8061,
+     0.6321,
+     0.22,
+     1.6179,
+     0.072516,
+     0.824356,
+     -0.108529,
+     0.550817
+    ],
+    [
+     -1.9939,
+     8.7347,
+     -1.2389,
+     0.6321,
+     0.22,
+     1.6179,
+     0.025464,
+     0.972395,
+     -0.128018,
+     0.193421
+    ],
+    [
+     -2.6061,
+     8.7347,
+     -1.2389,
+     0.6321,
+     0.22,
+     1.6179,
+     -0.025464,
+     0.972395,
+     -0.128018,
+     -0.193421
+    ],
+    [
+     -3.0389,
+     8.7347,
+     -0.8061,
+     0.6321,
+     0.22,
+     1.6179,
+     0.072516,
+     -0.824356,
+     0.108529,
+     0.550817
+    ],
+    [
+     -3.0389,
+     8.7347,
+     -0.1939,
+     0.6321,
+     0.22,
+     1.6179,
+     0.108529,
+     -0.550817,
+     0.072516,
+     0.824356
+    ],
+    [
+     -2.6061,
+     8.7347,
+     0.2389,
+     0.6321,
+     0.22,
+     1.6179,
+     0.128018,
+     -0.193421,
+     0.025464,
+     0.972395
     ],
     [
      -7.4,
@@ -21770,7 +22967,7 @@
     "station": "crier_bema",
     "wave": "100-600 settlers"
    },
-   "tris": 9116,
+   "tris": 9680,
    "surfaces": [
     {
      "surface": 0,
@@ -21784,7 +22981,7 @@
      "lib": "shell.nacre.ys",
      "glass": false,
      "emissive": false,
-     "nonStructural": false,
+     "nonStructural": true,
      "quantiles": [
       0,
       0,
@@ -21922,9 +23119,9 @@
     },
     {
      "surface": 4,
-     "tris": 408,
+     "tris": 312,
      "phases": [
-      408,
+      312,
       0,
       0
      ],
@@ -21935,33 +23132,33 @@
      "nonStructural": true,
      "quantiles": [
       0,
-      16,
-      150,
-      306,
-      404,
-      408,
-      408,
-      408,
-      408,
-      408,
-      408,
-      408,
-      408,
-      408,
-      408,
-      408,
-      408,
-      408,
-      408,
-      408,
-      408
+      14,
+      132,
+      252,
+      308,
+      312,
+      312,
+      312,
+      312,
+      312,
+      312,
+      312,
+      312,
+      312,
+      312,
+      312,
+      312,
+      312,
+      312,
+      312,
+      312
      ]
     },
     {
      "surface": 5,
-     "tris": 1044,
+     "tris": 972,
      "phases": [
-      1044,
+      972,
       0,
       0
      ],
@@ -21974,24 +23171,24 @@
       0,
       0,
       0,
-      216,
-      660,
-      1044,
-      1044,
-      1044,
-      1044,
-      1044,
-      1044,
-      1044,
-      1044,
-      1044,
-      1044,
-      1044,
-      1044,
-      1044,
-      1044,
-      1044,
-      1044
+      180,
+      608,
+      972,
+      972,
+      972,
+      972,
+      972,
+      972,
+      972,
+      972,
+      972,
+      972,
+      972,
+      972,
+      972,
+      972,
+      972,
+      972
      ]
     },
     {
@@ -22033,9 +23230,9 @@
     },
     {
      "surface": 7,
-     "tris": 564,
+     "tris": 624,
      "phases": [
-      564,
+      624,
       0,
       0
      ],
@@ -22046,30 +23243,67 @@
      "nonStructural": false,
      "quantiles": [
       0,
-      22,
-      204,
-      368,
-      546,
-      564,
-      564,
-      564,
-      564,
-      564,
-      564,
-      564,
-      564,
-      564,
-      564,
-      564,
-      564,
-      564,
-      564,
-      564,
-      564
+      24,
+      210,
+      374,
+      604,
+      624,
+      624,
+      624,
+      624,
+      624,
+      624,
+      624,
+      624,
+      624,
+      624,
+      624,
+      624,
+      624,
+      624,
+      624,
+      624
      ]
     },
     {
      "surface": 8,
+     "tris": 672,
+     "phases": [
+      0,
+      672,
+      0
+     ],
+     "fam": "lamp.hykkousoi",
+     "lib": "metal.bronze",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": true,
+     "quantiles": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      36,
+      168,
+      624,
+      672,
+      672,
+      672,
+      672,
+      672,
+      672,
+      672,
+      672,
+      672,
+      672
+     ]
+    },
+    {
+     "surface": 9,
      "tris": 384,
      "phases": [
       384,
@@ -22106,7 +23340,7 @@
      ]
     },
     {
-     "surface": 9,
+     "surface": 10,
      "tris": 852,
      "phases": [
       852,
@@ -22143,7 +23377,7 @@
      ]
     },
     {
-     "surface": 10,
+     "surface": 11,
      "tris": 12,
      "phases": [
       12,
@@ -22180,7 +23414,7 @@
      ]
     },
     {
-     "surface": 11,
+     "surface": 12,
      "tris": 408,
      "phases": [
       0,
@@ -22217,7 +23451,44 @@
      ]
     },
     {
-     "surface": 12,
+     "surface": 13,
+     "tris": 56,
+     "phases": [
+      56,
+      0,
+      0
+     ],
+     "fam": "stone.hykkousoi",
+     "lib": "stone.sandstone.ashlar",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      6,
+      26,
+      34,
+      42,
+      56,
+      56,
+      56,
+      56,
+      56,
+      56,
+      56,
+      56,
+      56,
+      56,
+      56,
+      56,
+      56,
+      56,
+      56,
+      56
+     ]
+    },
+    {
+     "surface": 14,
      "tris": 188,
      "phases": [
       188,
@@ -22254,10 +23525,10 @@
      ]
     },
     {
-     "surface": 13,
-     "tris": 2888,
+     "surface": 15,
+     "tris": 2832,
      "phases": [
-      1702,
+      1646,
       1186,
       0
      ],
@@ -22268,30 +23539,30 @@
      "nonStructural": false,
      "quantiles": [
       0,
-      344,
-      562,
-      730,
-      858,
-      952,
-      1104,
-      1702,
-      2118,
-      2554,
-      2636,
-      2666,
-      2752,
-      2888,
-      2888,
-      2888,
-      2888,
-      2888,
-      2888,
-      2888,
-      2888
+      338,
+      536,
+      696,
+      816,
+      896,
+      1048,
+      1646,
+      2062,
+      2498,
+      2580,
+      2610,
+      2696,
+      2832,
+      2832,
+      2832,
+      2832,
+      2832,
+      2832,
+      2832,
+      2832
      ]
     },
     {
-     "surface": 14,
+     "surface": 16,
      "tris": 1284,
      "phases": [
       324,
@@ -22328,7 +23599,7 @@
      ]
     },
     {
-     "surface": 15,
+     "surface": 17,
      "tris": 672,
      "phases": [
       80,
@@ -22414,10 +23685,10 @@
       ],
       "floorY": 0.2,
       "ceilY": 4.15,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 7.237,
+      "range": 6.237,
       "interior": true
      },
      {
@@ -22428,10 +23699,10 @@
       ],
       "floorY": 0.2,
       "ceilY": 4.15,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 7.237,
+      "range": 6.237,
       "interior": true
      },
      {
@@ -22442,10 +23713,10 @@
       ],
       "floorY": 0.2,
       "ceilY": 4.15,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 7.237,
+      "range": 6.237,
       "interior": true
      },
      {
@@ -22456,10 +23727,10 @@
       ],
       "floorY": 0.2,
       "ceilY": 4.15,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 7.237,
+      "range": 6.237,
       "interior": true
      },
      {
@@ -22470,10 +23741,10 @@
       ],
       "floorY": 0.2,
       "ceilY": 4.15,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 7.448,
+      "range": 6.448,
       "interior": true
      },
      {
@@ -22484,10 +23755,10 @@
       ],
       "floorY": 0.2,
       "ceilY": 4.15,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 7.55,
+      "range": 6.55,
       "interior": true
      }
     ],
@@ -23411,9 +24682,9 @@
      0.0,
      4.335,
      0.0,
-     16.0,
+     15.664,
      0.23,
-     11.0,
+     10.664,
      0.0,
      0.0,
      0.0,
@@ -23422,8 +24693,8 @@
     [
      0.0,
      4.8,
-     5.35,
-     16.0,
+     5.182,
+     15.664,
      0.7,
      0.3,
      0.0,
@@ -23434,8 +24705,8 @@
     [
      0.0,
      4.8,
-     -5.35,
-     16.0,
+     -5.182,
+     15.664,
      0.7,
      0.3,
      0.0,
@@ -23444,24 +24715,24 @@
      1.0
     ],
     [
-     -7.85,
+     -7.682,
      4.8,
      0.0,
      0.3,
      0.7,
-     10.4,
+     10.064,
      0.0,
      0.0,
      0.0,
      1.0
     ],
     [
-     7.85,
+     7.682,
      4.8,
      0.0,
      0.3,
      0.7,
-     10.4,
+     10.064,
      0.0,
      0.0,
      0.0,
@@ -23745,7 +25016,7 @@
     "station": "claim_register",
     "wave": "100-600 settlers"
    },
-   "tris": 4028,
+   "tris": 4532,
    "surfaces": [
     {
      "surface": 0,
@@ -23971,6 +25242,43 @@
     },
     {
      "surface": 6,
+     "tris": 504,
+     "phases": [
+      0,
+      456,
+      48
+     ],
+     "fam": "lamp.yuni",
+     "lib": "metal.bronze",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": true,
+     "quantiles": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      180,
+      456,
+      504,
+      504,
+      504,
+      504,
+      504,
+      504
+     ]
+    },
+    {
+     "surface": 7,
      "tris": 468,
      "phases": [
       360,
@@ -24007,7 +25315,7 @@
      ]
     },
     {
-     "surface": 7,
+     "surface": 8,
      "tris": 484,
      "phases": [
       478,
@@ -24044,7 +25352,7 @@
      ]
     },
     {
-     "surface": 8,
+     "surface": 9,
      "tris": 12,
      "phases": [
       12,
@@ -24081,7 +25389,7 @@
      ]
     },
     {
-     "surface": 9,
+     "surface": 10,
      "tris": 12,
      "phases": [
       0,
@@ -24118,7 +25426,7 @@
      ]
     },
     {
-     "surface": 10,
+     "surface": 11,
      "tris": 1408,
      "phases": [
       572,
@@ -24155,7 +25463,7 @@
      ]
     },
     {
-     "surface": 11,
+     "surface": 12,
      "tris": 192,
      "phases": [
       144,
@@ -24192,7 +25500,7 @@
      ]
     },
     {
-     "surface": 12,
+     "surface": 13,
      "tris": 708,
      "phases": [
       222,
@@ -24229,7 +25537,7 @@
      ]
     },
     {
-     "surface": 13,
+     "surface": 14,
      "tris": 108,
      "phases": [
       48,
@@ -24318,7 +25626,7 @@
       "hasMesh": false,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 7.174,
+      "range": 6.174,
       "interior": true
      },
      {
@@ -24332,7 +25640,7 @@
       "hasMesh": false,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 7.174,
+      "range": 6.174,
       "interior": true
      },
      {
@@ -24346,7 +25654,7 @@
       "hasMesh": false,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 7.174,
+      "range": 6.174,
       "interior": true
      },
      {
@@ -24360,7 +25668,7 @@
       "hasMesh": false,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 7.174,
+      "range": 6.174,
       "interior": true
      },
      {
@@ -24374,7 +25682,7 @@
       "hasMesh": false,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 7.151,
+      "range": 6.151,
       "interior": true
      },
      {
@@ -24388,7 +25696,7 @@
       "hasMesh": false,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 7.151,
+      "range": 6.151,
       "interior": true
      },
      {
@@ -24402,7 +25710,7 @@
       "hasMesh": false,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 5.631,
+      "range": 4.631,
       "interior": false
      },
      {
@@ -24416,7 +25724,7 @@
       "hasMesh": false,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 5.631,
+      "range": 4.631,
       "interior": false
      }
     ],
@@ -25516,7 +26824,7 @@
     "station": "passage_counter",
     "wave": "100-600 settlers"
    },
-   "tris": 4660,
+   "tris": 4648,
    "surfaces": [
     {
      "surface": 0,
@@ -25530,7 +26838,7 @@
      "lib": "metal.container",
      "glass": false,
      "emissive": false,
-     "nonStructural": false,
+     "nonStructural": true,
      "quantiles": [
       0,
       0,
@@ -25631,10 +26939,10 @@
     },
     {
      "surface": 3,
-     "tris": 312,
+     "tris": 444,
      "phases": [
-      296,
-      16,
+      424,
+      20,
       0
      ],
      "fam": "fabric.port",
@@ -25645,25 +26953,25 @@
      "quantiles": [
       0,
       0,
-      42,
-      84,
-      148,
-      190,
-      216,
-      296,
-      312,
-      312,
-      312,
-      312,
-      312,
-      312,
-      312,
-      312,
-      312,
-      312,
-      312,
-      312,
-      312
+      54,
+      108,
+      178,
+      254,
+      324,
+      424,
+      444,
+      444,
+      444,
+      444,
+      444,
+      444,
+      444,
+      444,
+      444,
+      444,
+      444,
+      444,
+      444
      ]
     },
     {
@@ -25705,10 +27013,10 @@
     },
     {
      "surface": 5,
-     "tris": 640,
+     "tris": 496,
      "phases": [
-      620,
-      20,
+      480,
+      16,
       0
      ],
      "fam": "hide.port",
@@ -25719,25 +27027,25 @@
      "quantiles": [
       0,
       0,
-      66,
-      132,
-      244,
-      416,
-      520,
-      620,
-      640,
-      640,
-      640,
-      640,
-      640,
-      640,
-      640,
-      640,
-      640,
-      640,
-      640,
-      640,
-      640
+      48,
+      96,
+      202,
+      340,
+      400,
+      480,
+      496,
+      496,
+      496,
+      496,
+      496,
+      496,
+      496,
+      496,
+      496,
+      496,
+      496,
+      496,
+      496
      ]
     },
     {
@@ -26087,10 +27395,10 @@
       ],
       "floorY": 0.2,
       "ceilY": 3.6,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 7.787,
+      "range": 6.787,
       "interior": true
      },
      {
@@ -26101,10 +27409,10 @@
       ],
       "floorY": 0.2,
       "ceilY": 3.6,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 7.787,
+      "range": 6.787,
       "interior": true
      },
      {
@@ -26115,10 +27423,10 @@
       ],
       "floorY": 0.2,
       "ceilY": 3.6,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 7.787,
+      "range": 6.787,
       "interior": true
      },
      {
@@ -26129,10 +27437,10 @@
       ],
       "floorY": 0.2,
       "ceilY": 3.6,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 7.787,
+      "range": 6.787,
       "interior": true
      },
      {
@@ -26143,10 +27451,10 @@
       ],
       "floorY": 0.2,
       "ceilY": 3.6,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 7.483,
+      "range": 6.483,
       "interior": true
      },
      {
@@ -26157,10 +27465,10 @@
       ],
       "floorY": 0.2,
       "ceilY": 3.6,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 7.483,
+      "range": 6.483,
       "interior": true
      },
      {
@@ -26171,10 +27479,10 @@
       ],
       "floorY": 3.8,
       "ceilY": 6.95,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 9.738,
+      "range": 8.738,
       "interior": true
      },
      {
@@ -26185,10 +27493,10 @@
       ],
       "floorY": 3.8,
       "ceilY": 6.95,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 9.738,
+      "range": 8.738,
       "interior": true
      },
      {
@@ -26199,10 +27507,10 @@
       ],
       "floorY": 3.8,
       "ceilY": 6.95,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 8.54,
+      "range": 7.54,
       "interior": true
      },
      {
@@ -26213,10 +27521,10 @@
       ],
       "floorY": 3.8,
       "ceilY": 6.95,
-      "hasMesh": false,
+      "hasMesh": true,
       "kind": "ceiling",
       "amp": 1.0,
-      "range": 8.54,
+      "range": 7.54,
       "interior": true
      }
     ],
@@ -28295,6 +29603,34 @@
     }
    ],
    "doorH": 2.4,
+   "stairs": [
+    {
+     "id": "vern_clearinghouse.s0",
+     "from": [
+      -7.45,
+      0.2,
+      -4.0
+     ],
+     "via": [
+      [
+       -7.45,
+       0.2,
+       -5.0
+      ],
+      [
+       -2.03,
+       3.8,
+       -5.0
+      ]
+     ],
+     "w": 1.0,
+     "to": [
+      -1.33,
+      3.8,
+      -5.0
+     ]
+    }
+   ],
    "io": {
     "ruling": "Rulings #68 and #96 (CONTINENTAL-SCOPE)",
     "inputs": [
@@ -28316,7 +29652,7 @@
     ],
     "station": "clearing_counter"
    },
-   "tris": 14172,
+   "tris": 15904,
    "surfaces": [
     {
      "surface": 0,
@@ -28330,7 +29666,7 @@
      "lib": "plaster.ochre",
      "glass": false,
      "emissive": false,
-     "nonStructural": false,
+     "nonStructural": true,
      "quantiles": [
       0,
       0,
@@ -28431,10 +29767,10 @@
     },
     {
      "surface": 3,
-     "tris": 2664,
+     "tris": 2952,
      "phases": [
       36,
-      2628,
+      2916,
       0
      ],
      "fam": "fabric.iziz-vernacular",
@@ -28451,26 +29787,26 @@
       24,
       24,
       36,
-      828,
-      1660,
-      2424,
-      2664,
-      2664,
-      2664,
-      2664,
-      2664,
-      2664,
-      2664,
-      2664,
-      2664,
-      2664
+      916,
+      1850,
+      2708,
+      2952,
+      2952,
+      2952,
+      2952,
+      2952,
+      2952,
+      2952,
+      2952,
+      2952,
+      2952
      ]
     },
     {
      "surface": 4,
-     "tris": 972,
+     "tris": 1080,
      "phases": [
-      972,
+      1080,
       0,
       0
      ],
@@ -28483,24 +29819,24 @@
       0,
       0,
       0,
-      612,
-      972,
-      972,
-      972,
-      972,
-      972,
-      972,
-      972,
-      972,
-      972,
-      972,
-      972,
-      972,
-      972,
-      972,
-      972,
-      972,
-      972
+      648,
+      1080,
+      1080,
+      1080,
+      1080,
+      1080,
+      1080,
+      1080,
+      1080,
+      1080,
+      1080,
+      1080,
+      1080,
+      1080,
+      1080,
+      1080,
+      1080,
+      1080
      ]
     },
     {
@@ -28542,10 +29878,10 @@
     },
     {
      "surface": 6,
-     "tris": 4176,
+     "tris": 3960,
      "phases": [
       88,
-      4088,
+      3872,
       0
      ],
      "fam": "hide.iziz-vernacular",
@@ -28562,23 +29898,60 @@
       88,
       88,
       88,
-      1316,
-      2546,
-      3822,
-      4176,
-      4176,
-      4176,
-      4176,
-      4176,
-      4176,
-      4176,
-      4176,
-      4176,
-      4176
+      1244,
+      2462,
+      3598,
+      3960,
+      3960,
+      3960,
+      3960,
+      3960,
+      3960,
+      3960,
+      3960,
+      3960,
+      3960
      ]
     },
     {
      "surface": 7,
+     "tris": 1552,
+     "phases": [
+      504,
+      1048,
+      0
+     ],
+     "fam": "lamp.iziz-vernacular",
+     "lib": "metal.bronze",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": true,
+     "quantiles": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      300,
+      504,
+      504,
+      504,
+      504,
+      504,
+      1340,
+      1552,
+      1552,
+      1552,
+      1552,
+      1552,
+      1552,
+      1552,
+      1552
+     ]
+    },
+    {
+     "surface": 8,
      "tris": 804,
      "phases": [
       804,
@@ -28615,7 +29988,7 @@
      ]
     },
     {
-     "surface": 8,
+     "surface": 9,
      "tris": 1804,
      "phases": [
       1122,
@@ -28652,7 +30025,7 @@
      ]
     },
     {
-     "surface": 9,
+     "surface": 10,
      "tris": 12,
      "phases": [
       12,
@@ -28689,7 +30062,7 @@
      ]
     },
     {
-     "surface": 10,
+     "surface": 11,
      "tris": 24,
      "phases": [
       0,
@@ -28726,7 +30099,7 @@
      ]
     },
     {
-     "surface": 11,
+     "surface": 12,
      "tris": 1736,
      "phases": [
       734,
@@ -28763,7 +30136,7 @@
      ]
     },
     {
-     "surface": 12,
+     "surface": 13,
      "tris": 324,
      "phases": [
       84,
@@ -28800,7 +30173,7 @@
      ]
     },
     {
-     "surface": 13,
+     "surface": 14,
      "tris": 848,
      "phases": [
       424,
@@ -28837,7 +30210,7 @@
      ]
     },
     {
-     "surface": 14,
+     "surface": 15,
      "tris": 168,
      "phases": [
       112,
