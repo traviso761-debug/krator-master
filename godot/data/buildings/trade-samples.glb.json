@@ -13,7 +13,7 @@
  ],
  "texDir": "godot/data/buildings/tex",
  "glbFile": "trade-samples.glb",
- "bytes": 1004984,
+ "bytes": 1004408,
  "protoCount": 4,
  "totalTris": 13456,
  "generator": "godot/tools/_native_building_kit.py",

@@ -19,7 +19,7 @@
  ],
  "texDir": "godot/data/buildings/tex",
  "glbFile": "penal-cableway.glb",
- "bytes": 12661744,
+ "bytes": 12656556,
  "protoCount": 14,
  "totalTris": 166834,
  "generator": "godot/tools/_native_building_kit.py",

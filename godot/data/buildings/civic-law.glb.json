@@ -15,7 +15,7 @@
  ],
  "texDir": "godot/data/buildings/tex",
  "glbFile": "civic-law.glb",
- "bytes": 7641080,
+ "bytes": 7639160,
  "protoCount": 6,
  "totalTris": 90392,
  "generator": "godot/tools/_native_building_kit.py",
