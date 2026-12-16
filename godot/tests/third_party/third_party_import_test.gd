@@ -63,7 +63,9 @@ func _initialize() -> void:
 				check((info["anims"] as Array).size() > 0, pid + " has no clips")
 			else:
 				check(int(st["retextured"]) > 0, set_id + "/" + pid + " retextured nothing")
-				check(int(after["uv2"]) > 0, set_id + "/" + pid + " has no crease UV2 (no bevel)")
+				# a set's "smooth" pieces (round: rope, a turned bollard) have no hard edge to bevel
+				if not (S.get("smooth", []) as Array).has(pid):
+					check(int(after["uv2"]) > 0, set_id + "/" + pid + " has no crease UV2 (no bevel)")
 				check(int(info["bodies"]) > 0, set_id + "/" + pid + " lost its collision")
 			raw.free()
 		rep[set_id] = r_set

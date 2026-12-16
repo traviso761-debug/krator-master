@@ -819,36 +819,13 @@ func _decorate(key: String) -> void:
 
 ## the lake vessels' loop (the piers keep clear of it: xanadu/xa_lake_harbour.gd)
 func _boat_route() -> Array:
-	return [Vector3(-90.0, LAKE_LVL, -38.0), Vector3(0.0, LAKE_LVL, -28.0), Vector3(110.0, LAKE_LVL, -42.0),
-		Vector3(160.0, LAKE_LVL, -145.0), Vector3(-140.0, LAKE_LVL, -145.0)]
+	return XaLakeHarbour.TOWN_ROUTE
 
 
-## the piers (xanadu/xa_lake_harbour.gd, the Egypt City harbour kit in the licensed packs): one out from each waterfront
-## quay's lot, onto the lakebed, clear of the vessels' loop; none without the licensed packs
+## the piers (xanadu/xa_lake_harbour.gd, the Egypt City harbour kit in the licensed packs): one beside each waterfront
+## quay, onto the lakebed, clear of the vessels' loop; none without the licensed packs
 func _build_harbour() -> void:
-	var anchors: Array = []
-	for L: Dictionary in town_lots:
-		if String(L.get("key", "")) in ["xa_harbour_quay", "xa_quay"]:
-			anchors.append(L)
-	# the quay as drawn: its model's own box (the kit's origin need not be its middle), so the jetty starts at its real face
-	var hlots: Array = town_lots.duplicate()
-	for qi in anchors.size():
-		var Q: Dictionary = anchors[qi]
-		var box := _proto_box(Q)
-		if box.size == Vector3.ZERO:
-			print("xanadu_lake_town: harbour no prototype box for ", Q.get("key"))
-			continue
-		var Q2 := Q.duplicate()
-		var off := Basis(Vector3.UP, float(Q.get("ry", 0.0))) * Vector3(box.get_center().x, 0.0, box.get_center().z)
-		Q2["x"] = float(Q["x"]) + off.x
-		Q2["z"] = float(Q["z"]) + off.z
-		Q2["w"] = box.size.x
-		Q2["d"] = box.size.z
-		hlots[hlots.find(Q)] = Q2
-		anchors[qi] = Q2
-		print("xanadu_lake_town: harbour quay drawn at (%.1f, %.1f) %.1f x %.1f (lot (%.1f, %.1f) %.0f x %.0f)" % [Q2["x"], Q2["z"], Q2["w"], Q2["d"],
-			Q["x"], Q["z"], Q["w"], Q["d"]])
-	var recs := XaLakeHarbour.plan(anchors, hlots, Callable(self, "height_at"), LAKE_LVL, _boat_route())
+	var recs := XaLakeHarbour.town_plan(town_lots, town_city, Callable(self, "height_at"), LAKE_LVL, _boat_route())
 	var hroot := Node3D.new()
 	hroot.name = "Harbour"
 	town_root.add_child(hroot)
@@ -856,7 +833,6 @@ func _build_harbour() -> void:
 	for line: String in XaLakeHarbour.why:
 		print("xanadu_lake_town: harbour ", line)
 	stats["harbour_pieces"] = XaLakeHarbour.build(hroot, recs)
-	stats["harbour_anchors"] = anchors.size()
 	stats["harbour_audit"] = XaLakeHarbour.audit(recs, Callable(self, "height_at"), LAKE_LVL, _boat_route())
 	var xs := {}
 	for R: Dictionary in recs:
@@ -1221,33 +1197,6 @@ func _next_batch_job() -> void:
 			walk_mode = false
 			_look_from(e, Vector3(lc.x, height_at(lc.x, lc.z) + 2.4, lc.z))
 	_batch_wait = int(j.get("wait", 18))
-
-
-## a lot's kit model's own box, in the lot's frame (ZERO when the town's city has no such prototype)
-func _proto_box(L: Dictionary) -> AABB:
-	if town_city == null:
-		return AABB()
-	var parsed := KratorKits.parse_key(String(L.get("key", "")), String(L.get("kit", "xanadu")))
-	var P: Dictionary = town_city.protos.get(str(parsed["qkey"]) + "#" + str(int(L.get("v", 0))), town_city.protos.get(str(parsed["qkey"]) + "#0", {}))
-	var box := AABB()
-	var first := true
-	for s: Dictionary in P.get("surfaces", []):
-		var sb := AABB()
-		var m: Mesh = s.get("mesh")
-		if m != null:
-			sb = m.get_aabb()
-		elif s.get("arrays") is Array and (s["arrays"] as Array)[Mesh.ARRAY_VERTEX] is PackedVector3Array:
-			var vs: PackedVector3Array = (s["arrays"] as Array)[Mesh.ARRAY_VERTEX]
-			if vs.is_empty():
-				continue
-			sb = AABB(vs[0], Vector3.ZERO)
-			for v: Vector3 in vs:
-				sb = sb.expand(v)
-		else:
-			continue
-		box = sb if first else box.merge(sb)
-		first = false
-	return box
 
 
 func _pier_dir(n: int) -> Vector3:

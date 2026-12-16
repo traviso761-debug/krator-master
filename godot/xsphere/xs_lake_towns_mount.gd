@@ -18,6 +18,7 @@ extends RefCounted
 
 const XsLakeMount := preload("res://xsphere/xs_lake_mount.gd")
 const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
+const XaLakeHarbour := preload("res://xanadu/xa_lake_harbour.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
 
 const KEEP_BIN := 4.0       # xa_flora.gd TRAIL_BIN: the bins are its trail bins
@@ -265,6 +266,15 @@ func _build(J: Dictionary) -> void:
 	var st: Dictionary = XsLakeTownBuild.build_buildings(nd, lots, _city, J["height"], ways)
 	var t1 := Time.get_ticks_msec()
 	st["street_strips"] = XsLakeTownBuild.build_ways(nd, ways, J["height"], lots)
+	# THE PIERS (xanadu/xa_lake_harbour.gd: the page's own plan, in the town's frame, on this world's ground): none without
+	# the licensed packs
+	var recs := XaLakeHarbour.town_plan(lots, _city, J["height"], XsLakeTownBuild.LAKE_LVL, XaLakeHarbour.TOWN_ROUTE)
+	if not recs.is_empty():
+		var hroot := Node3D.new()
+		hroot.name = "Harbour"
+		nd.add_child(hroot)
+		st["harbour_pieces"] = XaLakeHarbour.build(hroot, recs)
+		st["harbour_audit"] = XaLakeHarbour.audit(recs, J["height"], XsLakeTownBuild.LAKE_LVL, XaLakeHarbour.TOWN_ROUTE)
 	st["page_lots"] = lots.size()
 	var t2 := Time.get_ticks_msec()
 	# the staged add's queue made here, off the main thread (the town is not in the tree yet): 90 ms on the main thread

@@ -329,3 +329,55 @@ static func audit(recs: Array, height_at: Callable, lake_y: float, route: Array)
 		if role == "boat" and bed(height_at, c, d, 0.7) > lake_y - 0.6:
 			out["boats_dry"] = int(out["boats_dry"]) + 1
 	return out
+
+## the lake vessels' loop in a lake town's page frame (xanadu_lake_town.gd's watercraft; the piers keep clear of it)
+const TOWN_ROUTE := [Vector3(-90.0, -520.0, -38.0), Vector3(0.0, -520.0, -28.0), Vector3(110.0, -520.0, -42.0),
+	Vector3(160.0, -520.0, -145.0), Vector3(-140.0, -520.0, -145.0)]
+
+
+## a lot's kit model's own box, in the lot's frame (ZERO when the city has no such prototype)
+static func proto_box(city: KratorMultikitCity, L: Dictionary) -> AABB:
+	if city == null:
+		return AABB()
+	var parsed := KratorKits.parse_key(String(L.get("key", "")), String(L.get("kit", "xanadu")))
+	var P: Dictionary = city.protos.get(str(parsed["qkey"]) + "#" + str(int(L.get("v", 0))), city.protos.get(str(parsed["qkey"]) + "#0", {}))
+	var box := AABB()
+	var first := true
+	for s: Dictionary in P.get("surfaces", []):
+		var sb := AABB()
+		var m: Mesh = s.get("mesh")
+		if m != null:
+			sb = m.get_aabb()
+		elif s.get("arrays") is Array and (s["arrays"] as Array)[Mesh.ARRAY_VERTEX] is PackedVector3Array:
+			var vs: PackedVector3Array = (s["arrays"] as Array)[Mesh.ARRAY_VERTEX]
+			if vs.is_empty():
+				continue
+			sb = AABB(vs[0], Vector3.ZERO)
+			for v: Vector3 in vs:
+				sb = sb.expand(v)
+		else:
+			continue
+		box = sb if first else box.merge(sb)
+		first = false
+	return box
+
+
+## a lake town's piers from its lots: each waterfront quay taken as drawn (its model's own box, the kit's origin need not
+## be its middle), the plan beside it. The page (xanadu_lake_town.gd) and the open world's mount (xsphere/
+## xs_lake_towns_mount.gd) both call this, in the town's frame
+static func town_plan(lots: Array, city: KratorMultikitCity, height_at: Callable, lake_y: float, route: Array) -> Array:
+	var anchors: Array = []
+	var hlots: Array = lots.duplicate()
+	for L: Dictionary in lots:
+		if String(L.get("key", "")) in ["xa_harbour_quay", "xa_quay"]:
+			var box := proto_box(city, L)
+			var Q2 := L.duplicate()
+			if box.size != Vector3.ZERO:
+				var off := Basis(Vector3.UP, float(L.get("ry", 0.0))) * Vector3(box.get_center().x, 0.0, box.get_center().z)
+				Q2["x"] = float(L["x"]) + off.x
+				Q2["z"] = float(L["z"]) + off.z
+				Q2["w"] = box.size.x
+				Q2["d"] = box.size.z
+			hlots[hlots.find(L)] = Q2
+			anchors.append(Q2)
+	return plan(anchors, hlots, height_at, lake_y, route)

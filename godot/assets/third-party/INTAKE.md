@@ -232,6 +232,20 @@ a bill in kg of one good from the store, the rules above (claim, house lots, doc
 pieces mode (B) runs it with the kit's HUD and ghosts; `tests/outposts/kpk_outpost_test.gd` checks it, each check with its
 negative. Not yet in the open world's player settlements.
 
+## 11. The sixth drop (docks, sci-fi, tech, tavern; 2026-12-16)
+
+| Pack | Licence | What | Taken | Where in Krator |
+|---|---|---|---|---|
+| Wooden Docks (Loafbrr, itch.io and OpenGameArt) | **CC0** (both listings; the author confirms in the comments) | 142 modular pieces: deck tiles and frames, finger piers, posts, bollards, boats, stairs, walls, roofs, props | 136 (public: `loafbrr-docks/`, set `docks`, retextured from the library) | `krator/docks/kdocks.gd` (`KDocks`): Erehwon City's timber port in the open world (wharf rows on frames down to the lakebed, finger piers on piles, moored boats, bollards and stacked stores; audited: nothing floating, off the land or on a lot, the boat route kept clear) |
+| Marshwater Dock Builder | use in games; no standalone redistribution | 12 floating-marina pieces on a 1 m grid, steel lamps, rubber fenders | none | a modern marina: not Erewhon's look |
+| Orbital Salvage Dock v2 (Cozy Ronin) | use and modify; never resell or redistribute on their own | 30 industrial pieces: decks, bulkheads, airlock, truss, cargo, engine, console | all 30 (`licensed/orbital-salvage/`, set `salvage`, retextured: enamel, graphite, steel, safety yellow, rubber) | Ancient service bays, the scrap towns' salvage yards |
+| PSX Tech v1.2.3 (Pizza Doggy) | any game, edit freely; no redistribution or packs | 63 low-poly electrical props on PS1 atlases | 62 (`licensed/psx-tech/`, set `psx`, own maps) | Ancient and Republic machine rooms, the scrap towns. **Its atlases carried English** (fuse labels, a gauge's units, panel labels, a slogan) and a glyph strip with a hooked cross: painted out (`licensed/psx-tech/tools/clean_atlas.py`) before the maps went into the GLBs |
+| soiTavern (SOI's Medieval Interior Asset Pack) | no licence file; the author says free for any purpose; "no generative AI was used": kept private | 84 FBX (props and their collision meshes), 2K Unity maps | 47 props (`licensed/soi-tavern/`, set `tavern`, own maps at 1K) | taverns, kitchens and halls: tables, benches, stools, cupboards, the fireplace and firepit, cauldron, lamps, candles, food, cups, bottles, rugs |
+| SwordSlashVFX | | | none | the shader session made its own |
+
+The fish and the fish rack of the docks set are left out (their map is the pack's own). Marshwater, if ever wanted, goes
+in `licensed/`.
+
 ## Beside the new shader FX (`godot/krator/fx`, branch `claude/fx-shaders`, 5613c757b, not yet run or merged)
 
 The FX session's five effects overlap this intake in two places; the split:
