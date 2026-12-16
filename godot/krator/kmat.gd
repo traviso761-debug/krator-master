@@ -712,6 +712,8 @@ static func vram_mode() -> String:
 ## A texture is never written after it is made, so sharing it is safe; the mutex makes the lookup safe from the workers.
 static var _tex_shared := {}
 static var _tex_mx := Mutex.new()
+static var _first_map_done := false   # prefetch: the process's first map made on the calling thread, alone
+static var _first_mx := Mutex.new()
 
 
 ## the maps a batch of materials will ask for, decoded on every core at once into the shared maps (perf, 2026-12-14): a
@@ -730,6 +732,28 @@ static func prefetch(jobs: Array) -> int:
 	_tex_mx.unlock()
 	if todo.is_empty():
 		return 0
+	# THE FIRST MAP ON THIS THREAD (2026-12-16, a guard): Godot 4.7.2 crashed now and then (0xC0000005, every time at the
+	# same address in the engine) in a process's first group of maps decoded and BC7-compressed on every core at once: the
+	# native packs' test, wr_g0_test and a decode probe, each at its first group and never in a later one. Not reproduced
+	# on demand (0 in 10 fresh processes after), so not proven; the engine's first image work runs here, alone, before
+	# the group fans out, in case a first-use set-up in the decoder or compressor is what races. One map, once a process
+	var made := 0
+	_first_mx.lock()   # a second caller meanwhile waits for it
+	if not _first_map_done:
+		var p0 := str(todo[0][0])
+		var r0 := str(todo[0][1])
+		var t0: Texture2D = KratorCook.texture_file(p0, r0)
+		if t0 != null:
+			_tex_mx.lock()
+			if not _tex_shared.has(p0 + "|" + r0):
+				_tex_shared[p0 + "|" + r0] = t0
+			_tex_mx.unlock()
+		_first_map_done = true
+		todo = todo.slice(1)
+		made = 1
+	_first_mx.unlock()
+	if todo.is_empty():
+		return made
 	var one := func(i: int) -> void:
 		var p := str(todo[i][0])
 		var role := str(todo[i][1])
@@ -742,7 +766,7 @@ static func prefetch(jobs: Array) -> int:
 		_tex_mx.unlock()
 	var gid := WorkerThreadPool.add_group_task(one, todo.size(), -1, false, "krator maps")
 	WorkerThreadPool.wait_for_group_task_completion(gid)
-	return todo.size()
+	return todo.size() + made
 
 
 ## the maps _material would load for a pack family F in tex_dir, as prefetch jobs
