@@ -1,0 +1,5261 @@
+{
+ "compiler_version": 2,
+ "culture": "bandits",
+ "module": "z_outlaw_w3f_headgear",
+ "compile_seconds": 46.01,
+ "male_count": 43,
+ "female_count": 41,
+ "prop_count": 0,
+ "avg_garment_kb": 314.8,
+ "total_glb_mb": 25.82,
+ "people": null,
+ "male_items": [
+  {
+   "id": "bdt_m_hg_bf04_bonnet",
+   "name": "Reiver's Smoke-Grey Bonnet, Raddle Dice Band & Grouse Feather",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_bf04_bonnet.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0058,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00199,
+    0.00432,
+    0.00538
+   ],
+   "mip_var_hi": [
+    0.00562,
+    0.00569,
+    0.00572,
+    0.00572
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.44,
+    1.0,
+    0.0
+   ],
+   "backlight": [
+    0.22,
+    0.18,
+    0.14
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_bf04_capotain",
+   "name": "Tollman's Tall Capotain, Buckle & Toll Tokens",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_bf04_capotain.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0068,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00145,
+    0.00251,
+    0.00306
+   ],
+   "mip_var_hi": [
+    0.00337,
+    0.00344,
+    0.00348,
+    0.00349
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.32,
+    0.18
+   ],
+   "anisotropy": [
+    0.3,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_bf04_steel_bonnet",
+   "name": "Reiver Sergeant's Steel Bonnet & Raddle Plume",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_bf04_steel_bonnet.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0065,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00112,
+    0.002,
+    0.00259
+   ],
+   "mip_var_hi": [
+    0.00284,
+    0.00294,
+    0.00296,
+    0.00296
+   ],
+   "detail_layer": 3,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.44,
+    1.0,
+    0.0
+   ],
+   "backlight": [
+    0.22,
+    0.18,
+    0.14
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_bf05_drytongue_kulah",
+   "name": "Dry-Tongue's Spiked Kulah, Wound Crimson Silk & Brass Medallion",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_bf05_drytongue_kulah.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0051,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00063,
+    0.00117,
+    0.0017
+   ],
+   "mip_var_hi": [
+    0.0018,
+    0.00185,
+    0.00189,
+    0.00189
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.64,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "important_npc"
+  },
+  {
+   "id": "bdt_m_hg_bf05_raker_hat",
+   "name": "Solta Deserter's Peaked Raker Hat & Brine Havelock",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_bf05_raker_hat.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0057,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.0047,
+    0.00706,
+    0.0083
+   ],
+   "mip_var_hi": [
+    0.00867,
+    0.00879,
+    0.00884,
+    0.00885
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.28,
+    0.24
+   ],
+   "anisotropy": [
+    0.22,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_bf05_shemagh",
+   "name": "Salt-Thirster's Wound Shemagh, Litham & Brass Salt-Goggles",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_bf05_shemagh.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "hide_parts": [
+    "Human.lips"
+   ],
+   "crease_uv2": true,
+   "edge_bevel": 0.0062,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00083,
+    0.00132,
+    0.00166
+   ],
+   "mip_var_hi": [
+    0.00194,
+    0.002,
+    0.00202,
+    0.00202
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.28,
+    0.24
+   ],
+   "anisotropy": [
+    0.38,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_bf05_spangen",
+   "name": "Salt-Thirster Lieutenant's Brass-Ribbed Spangenhelm, Mail & Litham",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_bf05_spangen.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "hide_parts": [
+    "Human.lips"
+   ],
+   "crease_uv2": true,
+   "edge_bevel": 0.0066,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.0014,
+    0.00256,
+    0.00314
+   ],
+   "mip_var_hi": [
+    0.0033,
+    0.00336,
+    0.00339,
+    0.0034
+   ],
+   "detail_layer": 3,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.38,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_bf06_bellows_cowl",
+   "name": "Retort Raider's Oilskin Cowl, Goggles & Bellows Snout",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_bf06_bellows_cowl.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "hide_parts": [
+    "Human.lips"
+   ],
+   "crease_uv2": true,
+   "edge_bevel": 0.0068,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00069,
+    0.00137,
+    0.00176
+   ],
+   "mip_var_hi": [
+    0.00195,
+    0.00202,
+    0.00204,
+    0.00205
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.52,
+    0.16
+   ],
+   "anisotropy": [
+    0.38,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_bf06_coif",
+   "name": "Glass-Eater Apprentice's Leather Coif & Pushed-Up Smoked Lenses",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_bf06_coif.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0068,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00219,
+    0.0042,
+    0.00511
+   ],
+   "mip_var_hi": [
+    0.00538,
+    0.00545,
+    0.00548,
+    0.0055
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.32,
+    0.18
+   ],
+   "anisotropy": [
+    0.3,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_bf06_kiln_mask",
+   "name": "Glass-Eater Lieutenant's Fire-Clay Kiln Mask & Cullet Eyes",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_bf06_kiln_mask.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "hide_parts": [
+    "Human.lips"
+   ],
+   "crease_uv2": true,
+   "edge_bevel": 0.0071,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00058,
+    0.00136,
+    0.00165
+   ],
+   "mip_var_hi": [
+    0.00175,
+    0.00178,
+    0.00182,
+    0.00182
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.32,
+    0.18
+   ],
+   "anisotropy": [
+    0.38,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_bf07_snow_hood",
+   "name": "Scrap-Sniper's Rime Hood, Yak Ruff & Bone Snow-Goggles",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_bf07_snow_hood.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0068,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00177,
+    0.00327,
+    0.00413
+   ],
+   "mip_var_hi": [
+    0.00447,
+    0.00457,
+    0.0046,
+    0.00461
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.32,
+    0.18
+   ],
+   "anisotropy": [
+    0.38,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_bf08_aurochs_cap",
+   "name": "Hornbairn's Muskox Cap & Aurochs Horns",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_bf08_aurochs_cap.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0064,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00159,
+    0.00334,
+    0.0045
+   ],
+   "mip_var_hi": [
+    0.00521,
+    0.00557,
+    0.00569,
+    0.00571
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.35,
+    0.18
+   ],
+   "anisotropy": [
+    0.26,
+    1.0,
+    0.0
+   ],
+   "backlight": [
+    0.12,
+    0.09,
+    0.05
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_bf08_crag_cap",
+   "name": "Crag Drove's Ear-Flapped Felt Cap & Brow Stones",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_bf08_crag_cap.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0064,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00065,
+    0.00157,
+    0.00199
+   ],
+   "mip_var_hi": [
+    0.00209,
+    0.00213,
+    0.00217,
+    0.00217
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.3,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_bf08_deeds_tines",
+   "name": "Deeds-Holder's Daubed Hood & Antler Crown",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_bf08_deeds_tines.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0057,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00045,
+    0.00098,
+    0.00139
+   ],
+   "mip_var_hi": [
+    0.00162,
+    0.00172,
+    0.00175,
+    0.00176
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_bf08_lynx_hood",
+   "name": "Wildcat's Lynx-Pelt Hood with Ears & Amber Eyes",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_bf08_lynx_hood.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0065,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00014,
+    0.00022,
+    0.0003
+   ],
+   "mip_var_hi": [
+    0.00036,
+    0.00038,
+    0.0004,
+    0.00041
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.82,
+    0.09
+   ],
+   "anisotropy": [
+    0.3,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_bf11_ichimonji",
+   "name": "Ronin Warden's Lacquered Ichimonji-Gasa & Seal Cords",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_bf11_ichimonji.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0066,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.0066,
+    0.01676,
+    0.02136
+   ],
+   "mip_var_hi": [
+    0.02452,
+    0.02498,
+    0.02508,
+    0.0251
+   ],
+   "detail_layer": -1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.88,
+    0.08
+   ],
+   "anisotropy": [
+    0.46,
+    1.0,
+    0.0
+   ],
+   "backlight": [
+    0.14,
+    0.12,
+    0.1
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_bf11_kabuto",
+   "name": "Sworn of the Ninth's Black Kabuto, Crimson-Laced Shikoro, Wheel & Yak Plume",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_bf11_kabuto.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0067,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00406,
+    0.00796,
+    0.01039
+   ],
+   "mip_var_hi": [
+    0.01123,
+    0.01156,
+    0.01163,
+    0.01165
+   ],
+   "detail_layer": -1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.88,
+    0.08
+   ],
+   "anisotropy": [
+    0.36,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_bf11_tengai",
+   "name": "Black Ninth Pilgrim's Rush Tengai Basket",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_bf11_tengai.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "hide_parts": [
+    "Human.lips"
+   ],
+   "crease_uv2": true,
+   "edge_bevel": 0.006,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00137,
+    0.00293,
+    0.00393
+   ],
+   "mip_var_hi": [
+    0.00424,
+    0.00428,
+    0.0043,
+    0.0043
+   ],
+   "detail_layer": 2,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.46,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_bf11_zukin",
+   "name": "Black Ninth Shadow's Silk Zukin, Yak-Hair Veil & the Blacked Wheel",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_bf11_zukin.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "hide_parts": [
+    "Human.lips"
+   ],
+   "crease_uv2": true,
+   "edge_bevel": 0.0058,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00123,
+    0.00229,
+    0.0028
+   ],
+   "mip_var_hi": [
+    0.00302,
+    0.00317,
+    0.00319,
+    0.0032
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.88,
+    0.08
+   ],
+   "anisotropy": [
+    0.46,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_bf12_bison_cap",
+   "name": "War-Party Leader's Bison-Horn Cap & Crow Trailer",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_bf12_bison_cap.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0053,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00233,
+    0.0034,
+    0.00439
+   ],
+   "mip_var_hi": [
+    0.00498,
+    0.00522,
+    0.00527,
+    0.00528
+   ],
+   "detail_layer": 2,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.35,
+    0.18
+   ],
+   "anisotropy": [
+    0.44,
+    1.0,
+    0.0
+   ],
+   "backlight": [
+    0.22,
+    0.18,
+    0.14
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_bf12_fox_hood",
+   "name": "Dust-Devil Scout's Fox-Pelt Hood & Indigo Litham",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_bf12_fox_hood.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "hide_parts": [
+    "Human.lips"
+   ],
+   "crease_uv2": true,
+   "edge_bevel": 0.0064,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00068,
+    0.00107,
+    0.00136
+   ],
+   "mip_var_hi": [
+    0.00155,
+    0.0016,
+    0.00162,
+    0.00163
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.82,
+    0.09
+   ],
+   "anisotropy": [
+    0.38,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_bf12_war_roll",
+   "name": "Dust-Devil's Headcloth, Rolled Sadu War-Band & Eagle Feather",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_bf12_war_roll.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0059,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.0047,
+    0.00644,
+    0.00721
+   ],
+   "mip_var_hi": [
+    0.00743,
+    0.00751,
+    0.00753,
+    0.00753
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.44,
+    1.0,
+    0.0
+   ],
+   "backlight": [
+    0.22,
+    0.18,
+    0.14
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_bf13_reed_hat",
+   "name": "Goldclaw Drover's Black-Lacquered Reed Hat",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_bf13_reed_hat.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0062,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00236,
+    0.0038,
+    0.00456
+   ],
+   "mip_var_hi": [
+    0.00476,
+    0.00483,
+    0.00486,
+    0.00487
+   ],
+   "detail_layer": 2,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.24,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_bf14_frill_cap",
+   "name": "Ifrilen Breaker's Crimson Lacquer Cap, Frill & Tin Mirror",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_bf14_frill_cap.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0068,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00134,
+    0.00415,
+    0.00664
+   ],
+   "mip_var_hi": [
+    0.00785,
+    0.0082,
+    0.0083,
+    0.00833
+   ],
+   "detail_layer": -1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.88,
+    0.08
+   ],
+   "anisotropy": [
+    0.26,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_bf14_ostler_day",
+   "name": "the Ostler's Undyed Turban, Wound Low, the Indigo Tail Hanging (as Mungo Knows Him)",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_bf14_ostler_day.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0048,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.01713,
+    0.04654,
+    0.06568
+   ],
+   "mip_var_hi": [
+    0.10999,
+    0.11041,
+    0.11064,
+    0.11074
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "backlight": [
+    0.14,
+    0.12,
+    0.1
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "important_npc"
+  },
+  {
+   "id": "bdt_m_hg_bf14_ostler_night",
+   "name": "the Ostler's Night Tagelmust, Mirror Veil & the Great Red Frill",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_bf14_ostler_night.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "hide_parts": [
+    "Human.lips"
+   ],
+   "crease_uv2": true,
+   "edge_bevel": 0.0059,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00817,
+    0.01214,
+    0.0134
+   ],
+   "mip_var_hi": [
+    0.01705,
+    0.01726,
+    0.01732,
+    0.01733
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.32,
+    0.18
+   ],
+   "anisotropy": [
+    0.38,
+    1.0,
+    0.0
+   ],
+   "backlight": [
+    0.14,
+    0.12,
+    0.1
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "important_npc"
+  },
+  {
+   "id": "bdt_m_hg_bf14_tagelmust",
+   "name": "Ifrilen Rider's Wound Indigo Tagelmust, Veil & Tin Mirror",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_bf14_tagelmust.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "hide_parts": [
+    "Human.lips"
+   ],
+   "crease_uv2": true,
+   "edge_bevel": 0.0048,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.0199,
+    0.0516,
+    0.06192
+   ],
+   "mip_var_hi": [
+    0.1088,
+    0.10923,
+    0.10949,
+    0.10955
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.32,
+    0.18
+   ],
+   "anisotropy": [
+    0.38,
+    1.0,
+    0.0
+   ],
+   "backlight": [
+    0.14,
+    0.12,
+    0.1
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_bf14_tagelmust_frill",
+   "name": "Ifrilen Lieutenant's Tagelmust & Crimson War-Frill",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_bf14_tagelmust_frill.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "hide_parts": [
+    "Human.lips"
+   ],
+   "crease_uv2": true,
+   "edge_bevel": 0.0049,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.02151,
+    0.04919,
+    0.06263
+   ],
+   "mip_var_hi": [
+    0.10662,
+    0.10699,
+    0.10726,
+    0.10738
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.32,
+    0.18
+   ],
+   "anisotropy": [
+    0.38,
+    1.0,
+    0.0
+   ],
+   "backlight": [
+    0.14,
+    0.12,
+    0.1
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_bf16_plume_helm",
+   "name": "Court Officer's Verdigris Helm, Lamellar Neck & Wax-Red Tassel",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_bf16_plume_helm.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0067,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00197,
+    0.00375,
+    0.00462
+   ],
+   "mip_var_hi": [
+    0.00501,
+    0.00516,
+    0.00521,
+    0.00522
+   ],
+   "detail_layer": 3,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.3,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_bf16_putou",
+   "name": "Failed Candidate's Black Gauze Putou & Long Wings",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_bf16_putou.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.005,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00087,
+    0.0014,
+    0.00162
+   ],
+   "mip_var_hi": [
+    0.00171,
+    0.00177,
+    0.00179,
+    0.00179
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.46,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_bf16_struck_putou",
+   "name": "Struck Preceptor's Putou, One Wing Snapped, the Wax Strike",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_bf16_struck_putou.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0051,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00092,
+    0.00168,
+    0.00196
+   ],
+   "mip_var_hi": [
+    0.00205,
+    0.00212,
+    0.00214,
+    0.00216
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.32,
+    0.18
+   ],
+   "anisotropy": [
+    0.46,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_bf17_half_crest",
+   "name": "Halved Spear's Slate Felt Cap & the Half Crest",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_bf17_half_crest.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0068,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00045,
+    0.00176,
+    0.0028
+   ],
+   "mip_var_hi": [
+    0.00319,
+    0.00331,
+    0.00333,
+    0.00334
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.3,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_bf17_powder_hood",
+   "name": "Powder Cook's Quilted Hood, Nitre Rag & Match-Case",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_bf17_powder_hood.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "hide_parts": [
+    "Human.lips"
+   ],
+   "crease_uv2": true,
+   "edge_bevel": 0.0068,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00172,
+    0.00352,
+    0.00455
+   ],
+   "mip_var_hi": [
+    0.00527,
+    0.00584,
+    0.00602,
+    0.00602
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.32,
+    0.18
+   ],
+   "anisotropy": [
+    0.38,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_pf02_peak_hat",
+   "name": "Tei Lete Pilot's Peaked Pandanus Hat & Red Streamer",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_pf02_peak_hat.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0059,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00265,
+    0.00484,
+    0.00581
+   ],
+   "mip_var_hi": [
+    0.00602,
+    0.00611,
+    0.00613,
+    0.00614
+   ],
+   "detail_layer": 2,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.22,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_pf02_red_tails",
+   "name": "Red Tail Rover's Tapa Wrap, Moon Disc & Frigate Feathers",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_pf02_red_tails.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.005,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.0016,
+    0.00313,
+    0.00401
+   ],
+   "mip_var_hi": [
+    0.00435,
+    0.00442,
+    0.00443,
+    0.00444
+   ],
+   "detail_layer": 2,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.8,
+    0.1
+   ],
+   "anisotropy": [
+    0.44,
+    1.0,
+    0.0
+   ],
+   "backlight": [
+    0.22,
+    0.18,
+    0.14
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_pf02_tail_helm",
+   "name": "Tei Lete Lieutenant's Red Rattan Helm & Tail Crest",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_pf02_tail_helm.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0052,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00151,
+    0.0028,
+    0.0035
+   ],
+   "mip_var_hi": [
+    0.0038,
+    0.0039,
+    0.00392,
+    0.00393
+   ],
+   "detail_layer": 2,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.8,
+    0.1
+   ],
+   "anisotropy": [
+    0.44,
+    1.0,
+    0.0
+   ],
+   "backlight": [
+    0.22,
+    0.18,
+    0.14
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_pf07_eyering_helm",
+   "name": "Oar-Thane's Bronze Eye-Ringed Helm, Mail & White Fir",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_pf07_eyering_helm.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0065,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00224,
+    0.00372,
+    0.00447
+   ],
+   "mip_var_hi": [
+    0.0047,
+    0.00478,
+    0.00481,
+    0.00482
+   ],
+   "detail_layer": 3,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.44,
+    1.0,
+    0.0
+   ],
+   "backlight": [
+    0.22,
+    0.18,
+    0.14
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_pf07_stocking_cap",
+   "name": "Lake Reaver's Lye-White Stocking Cap & Bronze Ring",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_pf07_stocking_cap.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0058,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.0025,
+    0.0074,
+    0.01139
+   ],
+   "mip_var_hi": [
+    0.01267,
+    0.01285,
+    0.01288,
+    0.01289
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.3,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_pf07_storm_hat",
+   "name": "Steersman's Oilskin Storm Hat & Rope Ties",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_pf07_storm_hat.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0067,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00073,
+    0.00121,
+    0.0016
+   ],
+   "mip_var_hi": [
+    0.00174,
+    0.00178,
+    0.0018,
+    0.0018
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.52,
+    0.16
+   ],
+   "anisotropy": [
+    0.22,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_pf08_liberty_cap",
+   "name": "Lake-Speaker's Red Liberty Cap & Cockade",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_pf08_liberty_cap.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0061,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00187,
+    0.00411,
+    0.00554
+   ],
+   "mip_var_hi": [
+    0.00581,
+    0.00589,
+    0.00591,
+    0.00591
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_pf08_night_hood",
+   "name": "Wrecker's Night Hood, Tar Mask & Net Veil",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_pf08_night_hood.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "hide_parts": [
+    "Human.lips"
+   ],
+   "crease_uv2": true,
+   "edge_bevel": 0.0061,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00191,
+    0.00288,
+    0.00341
+   ],
+   "mip_var_hi": [
+    0.00362,
+    0.00373,
+    0.00376,
+    0.00377
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.32,
+    0.22
+   ],
+   "anisotropy": [
+    0.38,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_pf08_souwester",
+   "name": "Hookman's Long-Backed Sou'wester",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_pf08_souwester.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0068,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00017,
+    0.00037,
+    0.0006
+   ],
+   "mip_var_hi": [
+    0.00068,
+    0.00071,
+    0.00072,
+    0.00073
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.52,
+    0.16
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_m_hg_pf08_watch_cap",
+   "name": "Bargewrecker's Rolled Watch Cap & Lures",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/bdt_m_hg_pf08_watch_cap.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0058,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00768,
+    0.01102,
+    0.01285
+   ],
+   "mip_var_hi": [
+    0.0132,
+    0.0133,
+    0.01334,
+    0.01334
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.24,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  }
+ ],
+ "female_items": [
+  {
+   "id": "bdt_f_hg_bf04_bonnet",
+   "name": "Reiver's Smoke-Grey Bonnet, Raddle Dice Band & Grouse Feather",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_bf04_bonnet.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0058,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00196,
+    0.00433,
+    0.00542
+   ],
+   "mip_var_hi": [
+    0.00567,
+    0.00575,
+    0.00578,
+    0.00578
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.44,
+    1.0,
+    0.0
+   ],
+   "backlight": [
+    0.22,
+    0.18,
+    0.14
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_bf04_capotain",
+   "name": "Tollman's Tall Capotain, Buckle & Toll Tokens",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_bf04_capotain.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0068,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00145,
+    0.00257,
+    0.00319
+   ],
+   "mip_var_hi": [
+    0.00341,
+    0.00351,
+    0.00353,
+    0.00354
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.32,
+    0.18
+   ],
+   "anisotropy": [
+    0.3,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_bf04_steel_bonnet",
+   "name": "Reiver Sergeant's Steel Bonnet & Raddle Plume",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_bf04_steel_bonnet.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0064,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00114,
+    0.00205,
+    0.00262
+   ],
+   "mip_var_hi": [
+    0.00289,
+    0.00298,
+    0.00301,
+    0.00301
+   ],
+   "detail_layer": 3,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.44,
+    1.0,
+    0.0
+   ],
+   "backlight": [
+    0.22,
+    0.18,
+    0.14
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_bf05_drytongue_kulah",
+   "name": "Dry-Tongue's Spiked Kulah, Wound Crimson Silk & Brass Medallion",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_bf05_drytongue_kulah.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0051,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00065,
+    0.00116,
+    0.00169
+   ],
+   "mip_var_hi": [
+    0.00184,
+    0.00188,
+    0.00191,
+    0.00191
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.64,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "important_npc"
+  },
+  {
+   "id": "bdt_f_hg_bf05_raker_hat",
+   "name": "Solta Deserter's Peaked Raker Hat & Brine Havelock",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_bf05_raker_hat.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0057,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00482,
+    0.00692,
+    0.00827
+   ],
+   "mip_var_hi": [
+    0.00865,
+    0.00875,
+    0.00884,
+    0.00886
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.28,
+    0.24
+   ],
+   "anisotropy": [
+    0.22,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_bf05_shemagh",
+   "name": "Salt-Thirster's Wound Shemagh, Litham & Brass Salt-Goggles",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_bf05_shemagh.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "hide_parts": [
+    "Human.lips"
+   ],
+   "crease_uv2": true,
+   "edge_bevel": 0.0062,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00088,
+    0.00141,
+    0.00176
+   ],
+   "mip_var_hi": [
+    0.00195,
+    0.00206,
+    0.00208,
+    0.00209
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.28,
+    0.24
+   ],
+   "anisotropy": [
+    0.38,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_bf05_spangen",
+   "name": "Salt-Thirster Lieutenant's Brass-Ribbed Spangenhelm, Mail & Litham",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_bf05_spangen.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "hide_parts": [
+    "Human.lips"
+   ],
+   "crease_uv2": true,
+   "edge_bevel": 0.0066,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00148,
+    0.00271,
+    0.00325
+   ],
+   "mip_var_hi": [
+    0.00341,
+    0.00345,
+    0.00347,
+    0.00349
+   ],
+   "detail_layer": 3,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.38,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_bf06_bellows_cowl",
+   "name": "Retort Raider's Oilskin Cowl, Goggles & Bellows Snout",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_bf06_bellows_cowl.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "hide_parts": [
+    "Human.lips"
+   ],
+   "crease_uv2": true,
+   "edge_bevel": 0.0068,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00068,
+    0.00141,
+    0.00174
+   ],
+   "mip_var_hi": [
+    0.00195,
+    0.00202,
+    0.00204,
+    0.00205
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.52,
+    0.16
+   ],
+   "anisotropy": [
+    0.38,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_bf06_coif",
+   "name": "Glass-Eater Apprentice's Leather Coif & Pushed-Up Smoked Lenses",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_bf06_coif.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0068,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00222,
+    0.00372,
+    0.0048
+   ],
+   "mip_var_hi": [
+    0.00525,
+    0.00537,
+    0.00541,
+    0.00542
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.32,
+    0.18
+   ],
+   "anisotropy": [
+    0.3,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_bf06_kiln_mask",
+   "name": "Glass-Eater Lieutenant's Fire-Clay Kiln Mask & Cullet Eyes",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_bf06_kiln_mask.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "hide_parts": [
+    "Human.lips"
+   ],
+   "crease_uv2": true,
+   "edge_bevel": 0.0071,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00072,
+    0.00149,
+    0.00174
+   ],
+   "mip_var_hi": [
+    0.00185,
+    0.0019,
+    0.00192,
+    0.00192
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.32,
+    0.18
+   ],
+   "anisotropy": [
+    0.38,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_bf07_snow_hood",
+   "name": "Scrap-Sniper's Rime Hood, Yak Ruff & Bone Snow-Goggles",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_bf07_snow_hood.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0068,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00169,
+    0.00322,
+    0.00406
+   ],
+   "mip_var_hi": [
+    0.0044,
+    0.0045,
+    0.00453,
+    0.00454
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.32,
+    0.18
+   ],
+   "anisotropy": [
+    0.38,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_bf08_aurochs_cap",
+   "name": "Hornbairn's Muskox Cap & Aurochs Horns",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_bf08_aurochs_cap.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0064,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00164,
+    0.00321,
+    0.00457
+   ],
+   "mip_var_hi": [
+    0.00525,
+    0.00564,
+    0.00577,
+    0.00579
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.35,
+    0.18
+   ],
+   "anisotropy": [
+    0.26,
+    1.0,
+    0.0
+   ],
+   "backlight": [
+    0.12,
+    0.09,
+    0.05
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_bf08_crag_cap",
+   "name": "Crag Drove's Ear-Flapped Felt Cap & Brow Stones",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_bf08_crag_cap.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0064,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00059,
+    0.00159,
+    0.00196
+   ],
+   "mip_var_hi": [
+    0.0021,
+    0.00217,
+    0.00218,
+    0.00218
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.3,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_bf08_deeds_tines",
+   "name": "Deeds-Holder's Daubed Hood & Antler Crown",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_bf08_deeds_tines.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0057,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00044,
+    0.00098,
+    0.00138
+   ],
+   "mip_var_hi": [
+    0.00163,
+    0.00171,
+    0.00175,
+    0.00176
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_bf08_lynx_hood",
+   "name": "Wildcat's Lynx-Pelt Hood with Ears & Amber Eyes",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_bf08_lynx_hood.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0065,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00014,
+    0.00023,
+    0.00032
+   ],
+   "mip_var_hi": [
+    0.00037,
+    0.0004,
+    0.00042,
+    0.00043
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.82,
+    0.09
+   ],
+   "anisotropy": [
+    0.3,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_bf11_ichimonji",
+   "name": "Ronin Warden's Lacquered Ichimonji-Gasa & Seal Cords",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_bf11_ichimonji.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0066,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00704,
+    0.01496,
+    0.02062
+   ],
+   "mip_var_hi": [
+    0.02252,
+    0.02315,
+    0.02323,
+    0.02325
+   ],
+   "detail_layer": -1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.88,
+    0.08
+   ],
+   "anisotropy": [
+    0.46,
+    1.0,
+    0.0
+   ],
+   "backlight": [
+    0.14,
+    0.12,
+    0.1
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_bf11_kabuto",
+   "name": "Sworn of the Ninth's Black Kabuto, Crimson-Laced Shikoro, Wheel & Yak Plume",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_bf11_kabuto.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0067,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00417,
+    0.00787,
+    0.01
+   ],
+   "mip_var_hi": [
+    0.01083,
+    0.01111,
+    0.01122,
+    0.01125
+   ],
+   "detail_layer": -1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.88,
+    0.08
+   ],
+   "anisotropy": [
+    0.36,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_bf11_tengai",
+   "name": "Black Ninth Pilgrim's Rush Tengai Basket",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_bf11_tengai.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "hide_parts": [
+    "Human.lips"
+   ],
+   "crease_uv2": true,
+   "edge_bevel": 0.006,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00132,
+    0.00289,
+    0.00393
+   ],
+   "mip_var_hi": [
+    0.00426,
+    0.00431,
+    0.00433,
+    0.00434
+   ],
+   "detail_layer": 2,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.46,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_bf11_zukin",
+   "name": "Black Ninth Shadow's Silk Zukin, Yak-Hair Veil & the Blacked Wheel",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_bf11_zukin.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "hide_parts": [
+    "Human.lips"
+   ],
+   "crease_uv2": true,
+   "edge_bevel": 0.0058,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00109,
+    0.00217,
+    0.00266
+   ],
+   "mip_var_hi": [
+    0.0029,
+    0.00304,
+    0.00305,
+    0.00306
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.88,
+    0.08
+   ],
+   "anisotropy": [
+    0.46,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_bf12_bison_cap",
+   "name": "War-Party Leader's Bison-Horn Cap & Crow Trailer",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_bf12_bison_cap.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0053,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.002,
+    0.0035,
+    0.00452
+   ],
+   "mip_var_hi": [
+    0.00505,
+    0.00526,
+    0.00533,
+    0.00535
+   ],
+   "detail_layer": 2,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.35,
+    0.18
+   ],
+   "anisotropy": [
+    0.44,
+    1.0,
+    0.0
+   ],
+   "backlight": [
+    0.22,
+    0.18,
+    0.14
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_bf12_fox_hood",
+   "name": "Dust-Devil Scout's Fox-Pelt Hood & Indigo Litham",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_bf12_fox_hood.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "hide_parts": [
+    "Human.lips"
+   ],
+   "crease_uv2": true,
+   "edge_bevel": 0.0065,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00068,
+    0.00109,
+    0.00135
+   ],
+   "mip_var_hi": [
+    0.00153,
+    0.00157,
+    0.00161,
+    0.00162
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.82,
+    0.09
+   ],
+   "anisotropy": [
+    0.38,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_bf12_war_roll",
+   "name": "Dust-Devil's Headcloth, Rolled Sadu War-Band & Eagle Feather",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_bf12_war_roll.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0059,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00466,
+    0.00636,
+    0.00711
+   ],
+   "mip_var_hi": [
+    0.00733,
+    0.00743,
+    0.00745,
+    0.00746
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.44,
+    1.0,
+    0.0
+   ],
+   "backlight": [
+    0.22,
+    0.18,
+    0.14
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_bf13_reed_hat",
+   "name": "Goldclaw Drover's Black-Lacquered Reed Hat",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_bf13_reed_hat.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0062,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00236,
+    0.00378,
+    0.00455
+   ],
+   "mip_var_hi": [
+    0.00476,
+    0.00483,
+    0.00486,
+    0.00487
+   ],
+   "detail_layer": 2,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.24,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_bf14_frill_cap",
+   "name": "Ifrilen Breaker's Crimson Lacquer Cap, Frill & Tin Mirror",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_bf14_frill_cap.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0068,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00128,
+    0.00389,
+    0.00628
+   ],
+   "mip_var_hi": [
+    0.00737,
+    0.00766,
+    0.00777,
+    0.0078
+   ],
+   "detail_layer": -1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.88,
+    0.08
+   ],
+   "anisotropy": [
+    0.26,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_bf14_tagelmust",
+   "name": "Ifrilen Rider's Wound Indigo Tagelmust, Veil & Tin Mirror",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_bf14_tagelmust.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "hide_parts": [
+    "Human.lips"
+   ],
+   "crease_uv2": true,
+   "edge_bevel": 0.0048,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.04256,
+    0.05684,
+    0.06287
+   ],
+   "mip_var_hi": [
+    0.10771,
+    0.10815,
+    0.10825,
+    0.10832
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.32,
+    0.18
+   ],
+   "anisotropy": [
+    0.38,
+    1.0,
+    0.0
+   ],
+   "backlight": [
+    0.14,
+    0.12,
+    0.1
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_bf14_tagelmust_frill",
+   "name": "Ifrilen Lieutenant's Tagelmust & Crimson War-Frill",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_bf14_tagelmust_frill.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "hide_parts": [
+    "Human.lips"
+   ],
+   "crease_uv2": true,
+   "edge_bevel": 0.0049,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.03364,
+    0.05124,
+    0.05969
+   ],
+   "mip_var_hi": [
+    0.10409,
+    0.1046,
+    0.10471,
+    0.10476
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.32,
+    0.18
+   ],
+   "anisotropy": [
+    0.38,
+    1.0,
+    0.0
+   ],
+   "backlight": [
+    0.14,
+    0.12,
+    0.1
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_bf16_plume_helm",
+   "name": "Court Officer's Verdigris Helm, Lamellar Neck & Wax-Red Tassel",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_bf16_plume_helm.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0067,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00187,
+    0.00365,
+    0.00461
+   ],
+   "mip_var_hi": [
+    0.00512,
+    0.00528,
+    0.00535,
+    0.00536
+   ],
+   "detail_layer": 3,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.3,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_bf16_putou",
+   "name": "Failed Candidate's Black Gauze Putou & Long Wings",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_bf16_putou.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.005,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00113,
+    0.0017,
+    0.00193
+   ],
+   "mip_var_hi": [
+    0.00201,
+    0.00206,
+    0.00209,
+    0.0021
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.46,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_bf16_struck_putou",
+   "name": "Struck Preceptor's Putou, One Wing Snapped, the Wax Strike",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_bf16_struck_putou.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0051,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00091,
+    0.00163,
+    0.00199
+   ],
+   "mip_var_hi": [
+    0.00212,
+    0.00217,
+    0.00219,
+    0.0022
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.32,
+    0.18
+   ],
+   "anisotropy": [
+    0.46,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_bf17_half_crest",
+   "name": "Halved Spear's Slate Felt Cap & the Half Crest",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_bf17_half_crest.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0068,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00047,
+    0.00177,
+    0.00282
+   ],
+   "mip_var_hi": [
+    0.00321,
+    0.00331,
+    0.00334,
+    0.00335
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.3,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_bf17_powder_hood",
+   "name": "Powder Cook's Quilted Hood, Nitre Rag & Match-Case",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_bf17_powder_hood.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "hide_parts": [
+    "Human.lips"
+   ],
+   "crease_uv2": true,
+   "edge_bevel": 0.0068,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00082,
+    0.00289,
+    0.0042
+   ],
+   "mip_var_hi": [
+    0.00488,
+    0.00537,
+    0.00556,
+    0.00557
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.32,
+    0.18
+   ],
+   "anisotropy": [
+    0.38,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_pf02_peak_hat",
+   "name": "Tei Lete Pilot's Peaked Pandanus Hat & Red Streamer",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_pf02_peak_hat.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0059,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00264,
+    0.00484,
+    0.0058
+   ],
+   "mip_var_hi": [
+    0.00602,
+    0.00611,
+    0.00613,
+    0.00614
+   ],
+   "detail_layer": 2,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.22,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_pf02_red_tails",
+   "name": "Red Tail Rover's Tapa Wrap, Moon Disc & Frigate Feathers",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_pf02_red_tails.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0049,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00162,
+    0.00314,
+    0.00403
+   ],
+   "mip_var_hi": [
+    0.00434,
+    0.00442,
+    0.00446,
+    0.00447
+   ],
+   "detail_layer": 2,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.8,
+    0.1
+   ],
+   "anisotropy": [
+    0.44,
+    1.0,
+    0.0
+   ],
+   "backlight": [
+    0.22,
+    0.18,
+    0.14
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_pf02_tail_helm",
+   "name": "Tei Lete Lieutenant's Red Rattan Helm & Tail Crest",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_pf02_tail_helm.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0051,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00163,
+    0.00275,
+    0.00346
+   ],
+   "mip_var_hi": [
+    0.00381,
+    0.0039,
+    0.00393,
+    0.00394
+   ],
+   "detail_layer": 2,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.8,
+    0.1
+   ],
+   "anisotropy": [
+    0.44,
+    1.0,
+    0.0
+   ],
+   "backlight": [
+    0.22,
+    0.18,
+    0.14
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_pf07_eyering_helm",
+   "name": "Oar-Thane's Bronze Eye-Ringed Helm, Mail & White Fir",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_pf07_eyering_helm.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0065,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00224,
+    0.00364,
+    0.00443
+   ],
+   "mip_var_hi": [
+    0.00471,
+    0.00479,
+    0.00481,
+    0.00482
+   ],
+   "detail_layer": 3,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.44,
+    1.0,
+    0.0
+   ],
+   "backlight": [
+    0.22,
+    0.18,
+    0.14
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_pf07_stocking_cap",
+   "name": "Lake Reaver's Lye-White Stocking Cap & Bronze Ring",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_pf07_stocking_cap.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0058,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00252,
+    0.00739,
+    0.01134
+   ],
+   "mip_var_hi": [
+    0.01265,
+    0.0128,
+    0.01284,
+    0.01285
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.3,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_pf07_storm_hat",
+   "name": "Steersman's Oilskin Storm Hat & Rope Ties",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_pf07_storm_hat.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0067,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00073,
+    0.00122,
+    0.00158
+   ],
+   "mip_var_hi": [
+    0.00171,
+    0.00176,
+    0.00178,
+    0.00179
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.52,
+    0.16
+   ],
+   "anisotropy": [
+    0.22,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_pf08_liberty_cap",
+   "name": "Lake-Speaker's Red Liberty Cap & Cockade",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_pf08_liberty_cap.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0061,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00191,
+    0.004,
+    0.00556
+   ],
+   "mip_var_hi": [
+    0.0059,
+    0.006,
+    0.00602,
+    0.00603
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_pf08_night_hood",
+   "name": "Wrecker's Night Hood, Tar Mask & Net Veil",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_pf08_night_hood.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "hide_parts": [
+    "Human.lips"
+   ],
+   "crease_uv2": true,
+   "edge_bevel": 0.0061,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.0017,
+    0.00259,
+    0.00307
+   ],
+   "mip_var_hi": [
+    0.00332,
+    0.00341,
+    0.00344,
+    0.00347
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.32,
+    0.22
+   ],
+   "anisotropy": [
+    0.38,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_pf08_souwester",
+   "name": "Hookman's Long-Backed Sou'wester",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_pf08_souwester.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0068,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00012,
+    0.00035,
+    0.00058
+   ],
+   "mip_var_hi": [
+    0.00067,
+    0.00069,
+    0.00071,
+    0.00072
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.52,
+    0.16
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_f_hg_pf08_watch_cap",
+   "name": "Bargewrecker's Rolled Watch Cap & Lures",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/bdt_f_hg_pf08_watch_cap.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0058,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00728,
+    0.01091,
+    0.01282
+   ],
+   "mip_var_hi": [
+    0.01317,
+    0.01327,
+    0.01331,
+    0.01332
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.24,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  }
+ ],
+ "props": [],
+ "tier_patches": [
+  {
+   "people_id": "bandits",
+   "tier_id": "bf04_reiver",
+   "share": 0.010761,
+   "label": "BF-04 Red-Chalk Reiver (Smoked Wool, Raddle Bands, the Turned Disc)",
+   "male": {
+    "region": "bf04_red_chalk_reivers",
+    "label": "BF-04 Red-Chalk Reiver (Smoked Wool, Raddle Bands, the Turned Disc)",
+    "head": "bdt_m_hg_bf04_bonnet",
+    "torso": "bdt_m_bf04_raddle_tunic",
+    "gloves": "bdt_m_bf04_chalked_gloves",
+    "legs": "bdt_m_bf04_smoked_trews",
+    "feet": "bdt_m_bf04_brogue_boots",
+    "back": "bdt_m_bf04_raid_roll",
+    "hold": {
+     "R": "msh_clan_jarl_broadsword",
+     "L": "msh_clan_bronze_buckler"
+    },
+    "body_from": "rustic_clansmen"
+   },
+   "female": {
+    "region": "bf04_red_chalk_reivers",
+    "label": "BF-04 Red-Chalk Reiver (Smoked Wool, Raddle Bands, the Turned Disc)",
+    "head": "bdt_f_hg_bf04_bonnet",
+    "torso": "bdt_f_bf04_raddle_tunic",
+    "gloves": "bdt_f_bf04_chalked_gloves",
+    "legs": "bdt_f_bf04_smoked_trews",
+    "feet": "bdt_f_bf04_brogue_boots",
+    "back": "bdt_f_bf04_raid_roll",
+    "hold": {
+     "R": "msh_clan_jarl_broadsword",
+     "L": "msh_clan_bronze_buckler"
+    },
+    "body_from": "rustic_clansmen"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "bf04_sergeant",
+   "share": 0.00269,
+   "label": "BF-04 Red-Chalk Company Sergeant (Raddle-Banded Helm, Brigandine)",
+   "male": {
+    "region": "bf04_red_chalk_reivers",
+    "label": "BF-04 Red-Chalk Company Sergeant (Raddle-Banded Helm, Brigandine)",
+    "head": "bdt_m_hg_bf04_steel_bonnet",
+    "torso": "bdt_m_bf04_sergeant_brig",
+    "gloves": "bdt_m_bf04_sergeant_gauntlets",
+    "legs": "bdt_m_bf04_smoked_trews",
+    "feet": "bdt_m_bf04_brogue_boots",
+    "back": "bdt_m_bf04_sergeant_roll",
+    "hold": {
+     "R": "msh_clan_jarl_broadsword",
+     "L": "msh_clan_bronze_buckler"
+    },
+    "body_from": "rustic_clansmen"
+   },
+   "female": {
+    "region": "bf04_red_chalk_reivers",
+    "label": "BF-04 Red-Chalk Company Sergeant (Raddle-Banded Helm, Brigandine)",
+    "head": "bdt_f_hg_bf04_steel_bonnet",
+    "torso": "bdt_f_bf04_sergeant_brig",
+    "gloves": "bdt_f_bf04_sergeant_gauntlets",
+    "legs": "bdt_f_bf04_smoked_trews",
+    "feet": "bdt_f_bf04_brogue_boots",
+    "back": "bdt_f_bf04_sergeant_roll",
+    "hold": {
+     "R": "msh_clan_jarl_broadsword",
+     "L": "msh_clan_bronze_buckler"
+    },
+    "body_from": "rustic_clansmen"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "bf04_tollman",
+   "share": 0.005381,
+   "label": "BF-04 Red-Chalk Toll-Man (the Steelyard and the Toll Purse)",
+   "male": {
+    "region": "bf04_red_chalk_reivers",
+    "label": "BF-04 Red-Chalk Toll-Man (the Steelyard and the Toll Purse)",
+    "head": "bdt_m_hg_bf04_capotain",
+    "torso": "bdt_m_bf04_toll_coat",
+    "gloves": "bdt_m_bf04_chalked_gloves",
+    "legs": "bdt_m_bf04_smoked_trews",
+    "feet": "bdt_m_bf04_brogue_boots",
+    "back": "bdt_m_bf04_toll_box",
+    "hold": {
+     "R": "sk_paktong_steelyard_scale"
+    },
+    "body_from": "rustic_clansmen"
+   },
+   "female": {
+    "region": "bf04_red_chalk_reivers",
+    "label": "BF-04 Red-Chalk Toll-Man (the Steelyard and the Toll Purse)",
+    "head": "bdt_f_hg_bf04_capotain",
+    "torso": "bdt_f_bf04_toll_coat",
+    "gloves": "bdt_f_bf04_chalked_gloves",
+    "legs": "bdt_f_bf04_smoked_trews",
+    "feet": "bdt_f_bf04_brogue_boots",
+    "back": "bdt_f_bf04_toll_box",
+    "hold": {
+     "R": "sk_paktong_steelyard_scale"
+    },
+    "body_from": "rustic_clansmen"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "bf05_salt_thirster_raider",
+   "share": 0.038857,
+   "label": "BF-05 Salt-Thirster Dust-Cloak Raider (Catch-Bowl)",
+   "male": {
+    "region": "bf05_salt_thirsters",
+    "label": "BF-05 Salt-Thirster Dust-Cloak Raider (Catch-Bowl)",
+    "head": "bdt_m_hg_bf05_shemagh",
+    "torso": "bdt_m_bf05_thirster_brigandine",
+    "gloves": "bdt_m_bf05_rawhide_wraps",
+    "legs": "bdt_m_bf05_alkali_shalwar",
+    "feet": "bdt_m_bf05_sabkha_boots",
+    "back": "bdt_m_bf05_qirba_twin_pack",
+    "hold": {
+     "R": "bdt_dust_cloak_culvert_cleaver",
+     "L": "qirba_waterskin"
+    },
+    "beard": null,
+    "body_from": [
+     [
+      "dasri",
+      0.5
+     ],
+     [
+      "catch_twins_caravaneers",
+      0.5
+     ]
+    ]
+   },
+   "female": {
+    "region": "bf05_salt_thirsters",
+    "label": "BF-05 Salt-Thirster Dust-Cloak Raider (Catch-Bowl)",
+    "head": "bdt_f_hg_bf05_shemagh",
+    "torso": "bdt_f_bf05_thirster_brigandine",
+    "gloves": "bdt_f_bf05_rawhide_wraps",
+    "legs": "bdt_f_bf05_alkali_shalwar",
+    "feet": "bdt_f_bf05_sabkha_boots",
+    "back": "bdt_f_bf05_qirba_twin_pack",
+    "hold": {
+     "R": "bdt_dust_cloak_culvert_cleaver",
+     "L": "qirba_waterskin"
+    },
+    "body_from": [
+     [
+      "dasri",
+      0.5
+     ],
+     [
+      "catch_twins_caravaneers",
+      0.5
+     ]
+    ]
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "bf05_solta_pan_deserter",
+   "share": 0.038857,
+   "label": "BF-05 Solta Salt-Pan Shackle Deserter (Catch-Bowl)",
+   "male": {
+    "region": "bf05_salt_thirsters",
+    "label": "BF-05 Solta Salt-Pan Shackle Deserter (Catch-Bowl)",
+    "head": "bdt_m_hg_bf05_raker_hat",
+    "torso": "bdt_m_bf05_sabkha_pad_harness",
+    "gloves": "bdt_m_bf05_brine_callus_wraps",
+    "legs": "bdt_m_bf05_brine_futa_kilt",
+    "feet": "bdt_m_bf05_shackle_sandals",
+    "back": "bdt_m_bf05_halite_hod_pack",
+    "hold": {
+     "R": "dasri_halite_adze",
+     "L": "dasri_halite_slab"
+    },
+    "body_from": [
+     [
+      "dasri",
+      0.5
+     ],
+     [
+      "catch_twins_caravaneers",
+      0.5
+     ]
+    ]
+   },
+   "female": {
+    "region": "bf05_salt_thirsters",
+    "label": "BF-05 Solta Salt-Pan Shackle Deserter (Catch-Bowl)",
+    "head": "bdt_f_hg_bf05_raker_hat",
+    "torso": "bdt_f_bf05_sabkha_pad_harness",
+    "gloves": "bdt_f_bf05_brine_callus_wraps",
+    "legs": "bdt_f_bf05_brine_futa_kilt",
+    "feet": "bdt_f_bf05_shackle_sandals",
+    "back": "bdt_f_bf05_halite_hod_pack",
+    "hold": {
+     "R": "dasri_halite_adze",
+     "L": "dasri_halite_slab"
+    },
+    "body_from": [
+     [
+      "dasri",
+      0.5
+     ],
+     [
+      "catch_twins_caravaneers",
+      0.5
+     ]
+    ]
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "bf05_salt_thirster_lieutenant",
+   "share": 0.007771,
+   "label": "BF-05 Salt-Thirster Lieutenant (Dry-Tongue's Crimson)",
+   "male": {
+    "region": "bf05_salt_thirsters",
+    "label": "BF-05 Salt-Thirster Lieutenant (Dry-Tongue's Crimson)",
+    "head": "bdt_m_hg_bf05_spangen",
+    "torso": "bdt_m_bf05lt_crimson_mantle_brig",
+    "gloves": "bdt_m_bf05lt_brass_vambraces",
+    "legs": "bdt_m_bf05lt_salt_tasset_breeches",
+    "feet": "bdt_m_bf05lt_brass_cuff_boots",
+    "back": "bdt_m_bf05lt_toll_cask_pack",
+    "hold": {
+     "R": "bdt_dust_cloak_culvert_cleaver",
+     "L": "qirba_waterskin"
+    },
+    "beard": null,
+    "body_from": [
+     [
+      "dasri",
+      0.5
+     ],
+     [
+      "catch_twins_caravaneers",
+      0.5
+     ]
+    ]
+   },
+   "female": {
+    "region": "bf05_salt_thirsters",
+    "label": "BF-05 Salt-Thirster Lieutenant (Dry-Tongue's Crimson)",
+    "head": "bdt_f_hg_bf05_spangen",
+    "torso": "bdt_f_bf05lt_crimson_mantle_brig",
+    "gloves": "bdt_f_bf05lt_brass_vambraces",
+    "legs": "bdt_f_bf05lt_salt_tasset_breeches",
+    "feet": "bdt_f_bf05lt_brass_cuff_boots",
+    "back": "bdt_f_bf05lt_toll_cask_pack",
+    "hold": {
+     "R": "bdt_dust_cloak_culvert_cleaver",
+     "L": "qirba_waterskin"
+    },
+    "body_from": [
+     [
+      "dasri",
+      0.5
+     ],
+     [
+      "catch_twins_caravaneers",
+      0.5
+     ]
+    ]
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "boss_dry_tongue_bf05",
+   "share": 0.0,
+   "label": "Dry-Tongue \u00b7 Chieftain of the BF-05 Salt-Thirsters",
+   "male": {
+    "type": "important_npc",
+    "char_type": "important_npc",
+    "role": "important_npc",
+    "region": "bf05_salt_thirsters",
+    "label": "Dry-Tongue \u00b7 Chieftain of the BF-05 Salt-Thirsters",
+    "hold": {
+     "R": "bdt_sth_culvert_cleaver_hero",
+     "L": "bdt_sth_cracked_waterskin"
+    },
+    "head": "bdt_m_hg_bf05_drytongue_kulah",
+    "torso": "bdt_m_hero_drytongue_pelisse",
+    "gloves": "bdt_m_hero_drytongue_vambraces",
+    "legs": "bdt_m_hero_drytongue_shalwar",
+    "feet": "bdt_m_hero_drytongue_boots",
+    "back": "bdt_m_hero_drytongue_trophy_pack",
+    "ancestry": {
+     "african": 0.35,
+     "asian": 0.3,
+     "caucasian": 0.35
+    },
+    "skin": [
+     "#9e6c46"
+    ],
+    "hair_colors": [
+     "#2b2018"
+    ],
+    "eye_colors": [
+     "#6e5a2e"
+    ],
+    "beard": "beard_s4_05_wavy_wedge",
+    "morph": {
+     "age": 0.54,
+     "muscle": 0.68,
+     "weight": 0.22,
+     "proportions": 0.54
+    },
+    "signature_clip": "sig_dry_tongue"
+   },
+   "female": {
+    "type": "important_npc",
+    "char_type": "important_npc",
+    "role": "important_npc",
+    "primary_sex": "male",
+    "region": "bf05_salt_thirsters",
+    "label": "\"Dry-Tongue\" \u00b7 Chieftain of the BF-05 Salt-Thirsters",
+    "head": "bdt_f_hg_bf05_drytongue_kulah",
+    "torso": "bdt_f_boss_drytongue_pelisse",
+    "gloves": "bdt_f_boss_drytongue_vambraces",
+    "legs": "bdt_f_boss_drytongue_shalwar",
+    "feet": "bdt_f_boss_drytongue_boots",
+    "back": "bdt_f_boss_drytongue_trophy_pack",
+    "hold": {
+     "R": "bdt_dust_cloak_culvert_cleaver",
+     "L": "qirba_waterskin"
+    },
+    "ancestry": {
+     "african": 0.35,
+     "asian": 0.3,
+     "caucasian": 0.35
+    },
+    "skin": [
+     "#9e6c46"
+    ],
+    "hair_colors": [
+     "#2b2018"
+    ],
+    "eye_colors": [
+     "#6e5a2e"
+    ],
+    "morph": {
+     "age": 0.54,
+     "muscle": 0.68,
+     "weight": 0.22,
+     "proportion": 0.54
+    },
+    "signature_clip": "sig_dry_tongue"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "bf06_apprentice",
+   "share": 0.005355,
+   "label": "BF-06 Glass-Eater Apprentice (Sooted Apron, Fireclay Jars, the Daubed Retort)",
+   "male": {
+    "region": "bf06_glasseaters",
+    "label": "BF-06 Glass-Eater Apprentice (Sooted Apron, Fireclay Jars, the Daubed Retort)",
+    "head": "bdt_m_hg_bf06_coif",
+    "torso": "bdt_m_bf06_apprentice_apron",
+    "gloves": "bdt_m_bf06_retort_gloves",
+    "legs": "bdt_m_bf06_sooted_trousers",
+    "feet": "bdt_m_bf06_kiln_boots",
+    "back": "bdt_m_bf06_jar_frame",
+    "hold": {
+     "R": "bdt_naphtha_fire_pot"
+    },
+    "body_from": "yuni",
+    "beard": null
+   },
+   "female": {
+    "region": "bf06_glasseaters",
+    "label": "BF-06 Glass-Eater Apprentice (Sooted Apron, Fireclay Jars, the Daubed Retort)",
+    "head": "bdt_f_hg_bf06_coif",
+    "torso": "bdt_f_bf06_apprentice_apron",
+    "gloves": "bdt_f_bf06_retort_gloves",
+    "legs": "bdt_f_bf06_sooted_trousers",
+    "feet": "bdt_f_bf06_kiln_boots",
+    "back": "bdt_f_bf06_jar_frame",
+    "hold": {
+     "R": "bdt_naphtha_fire_pot"
+    },
+    "body_from": "yuni"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "bf06_lieutenant",
+   "share": 0.002678,
+   "label": "BF-06 Glass-Eater Lieutenant (Smoked-Glass Goggles, Retort-Glass Trencadis)",
+   "male": {
+    "region": "bf06_glasseaters",
+    "label": "BF-06 Glass-Eater Lieutenant (Smoked-Glass Goggles, Retort-Glass Trencadis)",
+    "head": "bdt_m_hg_bf06_kiln_mask",
+    "torso": "bdt_m_bf06_trencadis_coat",
+    "gloves": "bdt_m_bf06_retort_gloves",
+    "legs": "bdt_m_bf06_sooted_trousers",
+    "feet": "bdt_m_bf06_kiln_boots",
+    "back": "bdt_m_bf06_field_still",
+    "hold": {
+     "R": "bdt_naphtha_fire_pot"
+    },
+    "body_from": "yuni"
+   },
+   "female": {
+    "region": "bf06_glasseaters",
+    "label": "BF-06 Glass-Eater Lieutenant (Smoked-Glass Goggles, Retort-Glass Trencadis)",
+    "head": "bdt_f_hg_bf06_kiln_mask",
+    "torso": "bdt_f_bf06_trencadis_coat",
+    "gloves": "bdt_f_bf06_retort_gloves",
+    "legs": "bdt_f_bf06_sooted_trousers",
+    "feet": "bdt_f_bf06_kiln_boots",
+    "back": "bdt_f_bf06_field_still",
+    "hold": {
+     "R": "bdt_naphtha_fire_pot"
+    },
+    "body_from": "yuni"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "bf_retort_raider",
+   "share": 0.039401,
+   "label": "BF-06 Glass-Eater Alchemical Retort-Raider",
+   "male": {
+    "region": "bf06_glasseaters",
+    "head": "bdt_m_hg_bf06_bellows_cowl",
+    "torso": "bdt_m_grenadier_coat",
+    "gloves": "bdt_m_cuffed_gloves",
+    "legs": "bdt_m_alkali_breeches",
+    "feet": "bdt_m_desert_boots",
+    "back": "bdt_m_naphtha_alembic_pack",
+    "hold": {
+     "R": "bdt_naphtha_fire_pot"
+    },
+    "beard": null,
+    "body_from": "yuni"
+   },
+   "female": {
+    "region": "bf06_glasseaters",
+    "head": "bdt_f_hg_bf06_bellows_cowl",
+    "torso": "bdt_f_grenadier_coat",
+    "gloves": "bdt_f_cuffed_gloves",
+    "legs": "bdt_f_alkali_breeches",
+    "feet": "bdt_f_desert_boots",
+    "back": "bdt_f_naphtha_alembic_pack",
+    "hold": {
+     "R": "bdt_naphtha_fire_pot"
+    },
+    "body_from": "yuni"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "bf07_godsgate_scrap_sniper",
+   "share": 0.038857,
+   "label": "BF-07 Godsgate Rime-Felt & Ancient-Scrap Sniper",
+   "male": {
+    "region": "bf07_tinskulls",
+    "label": "BF-07 Godsgate Rime-Felt & Ancient-Scrap Sniper",
+    "head": "bdt_m_hg_bf07_snow_hood",
+    "torso": "bdt_m_bf07_godsgate_sniper_coat",
+    "gloves": "bdt_m_bf07_frost_trigger_mitts",
+    "legs": "bdt_m_bf07_rime_felt_trews",
+    "feet": "bdt_m_bf07_crampon_pass_boots",
+    "back": "bdt_m_bf07_longbarrel_sling_pack",
+    "hold": {
+     "R": "relic_sniper_rifle"
+    },
+    "body_from": "catch_twins_caravaneers"
+   },
+   "female": {
+    "region": "bf07_tinskulls",
+    "label": "BF-07 Godsgate Rime-Felt & Ancient-Scrap Sniper",
+    "head": "bdt_f_hg_bf07_snow_hood",
+    "torso": "bdt_f_bf07_godsgate_sniper_coat",
+    "gloves": "bdt_f_bf07_frost_trigger_mitts",
+    "legs": "bdt_f_bf07_rime_felt_trews",
+    "feet": "bdt_f_bf07_crampon_pass_boots",
+    "back": "bdt_f_bf07_longbarrel_sling_pack",
+    "hold": {
+     "R": "relic_sniper_rifle"
+    },
+    "body_from": "catch_twins_caravaneers"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "bf08_wildcat_hand",
+   "share": 0.00357,
+   "label": "BF-08 Wildcat's Pack: a Hand (Daubed Hide, Fur Collar, the Feather Token)",
+   "male": {
+    "region": "bf08_fellbands",
+    "label": "BF-08 Wildcat's Pack: a Hand (Daubed Hide, Fur Collar, the Feather Token)",
+    "head": "bdt_m_hg_bf08_lynx_hood",
+    "torso": "bdt_m_bf08_wildcat_hand_jerkin",
+    "gloves": "bdt_m_bf08_hide_mitts",
+    "legs": "bdt_m_bf08_wool_trews",
+    "feet": "bdt_m_bf08_fur_brogues",
+    "back": "bdt_m_bf08_raid_roll",
+    "hold": {
+     "R": "msh_fell_lochaber_axe",
+     "L": "msh_fell_slate_targe"
+    },
+    "body_from": "fellgangs"
+   },
+   "female": {
+    "region": "bf08_fellbands",
+    "label": "BF-08 Wildcat's Pack: a Hand (Daubed Hide, Fur Collar, the Feather Token)",
+    "head": "bdt_f_hg_bf08_lynx_hood",
+    "torso": "bdt_f_bf08_wildcat_hand_jerkin",
+    "gloves": "bdt_f_bf08_hide_mitts",
+    "legs": "bdt_f_bf08_wool_trews",
+    "feet": "bdt_f_bf08_fur_brogues",
+    "back": "bdt_f_bf08_raid_roll",
+    "hold": {
+     "R": "msh_fell_lochaber_axe",
+     "L": "msh_fell_slate_targe"
+    },
+    "body_from": "fellgangs"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "bf08b_hornbairn_hand",
+   "share": 0.00357,
+   "label": "BF-08 the Hornbairns: a Hand (Daubed Hide, Fur Collar, the Ring Token)",
+   "male": {
+    "region": "bf08_fellbands",
+    "label": "BF-08 the Hornbairns: a Hand (Daubed Hide, Fur Collar, the Ring Token)",
+    "head": "bdt_m_hg_bf08_aurochs_cap",
+    "torso": "bdt_m_bf08_hornbairn_hand_jerkin",
+    "gloves": "bdt_m_bf08_hide_mitts",
+    "legs": "bdt_m_bf08_wool_trews",
+    "feet": "bdt_m_bf08_fur_brogues",
+    "back": "bdt_m_bf08_raid_roll",
+    "hold": {
+     "R": "msh_fell_lochaber_axe",
+     "L": "msh_fell_slate_targe"
+    },
+    "body_from": "fellgangs"
+   },
+   "female": {
+    "region": "bf08_fellbands",
+    "label": "BF-08 the Hornbairns: a Hand (Daubed Hide, Fur Collar, the Ring Token)",
+    "head": "bdt_f_hg_bf08_aurochs_cap",
+    "torso": "bdt_f_bf08_hornbairn_hand_jerkin",
+    "gloves": "bdt_f_bf08_hide_mitts",
+    "legs": "bdt_f_bf08_wool_trews",
+    "feet": "bdt_f_bf08_fur_brogues",
+    "back": "bdt_f_bf08_raid_roll",
+    "hold": {
+     "R": "msh_fell_lochaber_axe",
+     "L": "msh_fell_slate_targe"
+    },
+    "body_from": "fellgangs"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "bf08c_crag_drove_hand",
+   "share": 0.00357,
+   "label": "BF-08 the Crag Drove: a Hand (Daubed Hide, Fur Collar, the Horn Token)",
+   "male": {
+    "region": "bf08_fellbands",
+    "label": "BF-08 the Crag Drove: a Hand (Daubed Hide, Fur Collar, the Horn Token)",
+    "head": "bdt_m_hg_bf08_crag_cap",
+    "torso": "bdt_m_bf08_crag_drove_hand_jerkin",
+    "gloves": "bdt_m_bf08_hide_mitts",
+    "legs": "bdt_m_bf08_wool_trews",
+    "feet": "bdt_m_bf08_fur_brogues",
+    "back": "bdt_m_bf08_raid_roll",
+    "hold": {
+     "R": "msh_fell_lochaber_axe",
+     "L": "msh_fell_slate_targe"
+    },
+    "body_from": "fellgangs"
+   },
+   "female": {
+    "region": "bf08_fellbands",
+    "label": "BF-08 the Crag Drove: a Hand (Daubed Hide, Fur Collar, the Horn Token)",
+    "head": "bdt_f_hg_bf08_crag_cap",
+    "torso": "bdt_f_bf08_crag_drove_hand_jerkin",
+    "gloves": "bdt_f_bf08_hide_mitts",
+    "legs": "bdt_f_bf08_wool_trews",
+    "feet": "bdt_f_bf08_fur_brogues",
+    "back": "bdt_f_bf08_raid_roll",
+    "hold": {
+     "R": "msh_fell_lochaber_axe",
+     "L": "msh_fell_slate_targe"
+    },
+    "body_from": "fellgangs"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "bf08_wildcat_deeds_holder",
+   "share": 0.001786,
+   "label": "BF-08 Wildcat's Pack: the Deeds-Holder (Boast-Tally Case, the Feather Token)",
+   "male": {
+    "region": "bf08_fellbands",
+    "label": "BF-08 Wildcat's Pack: the Deeds-Holder (Boast-Tally Case, the Feather Token)",
+    "head": "bdt_m_hg_bf08_deeds_tines",
+    "torso": "bdt_m_bf08_wildcat_deeds_coat",
+    "gloves": "bdt_m_bf08_hide_mitts",
+    "legs": "bdt_m_bf08_wool_trews",
+    "feet": "bdt_m_bf08_fur_brogues",
+    "back": "bdt_m_bf08_deeds_case",
+    "hold": {
+     "R": "msh_fell_blakhed_cliff_crossbow"
+    },
+    "body_from": "fellgangs"
+   },
+   "female": {
+    "region": "bf08_fellbands",
+    "label": "BF-08 Wildcat's Pack: the Deeds-Holder (Boast-Tally Case, the Feather Token)",
+    "head": "bdt_f_hg_bf08_deeds_tines",
+    "torso": "bdt_f_bf08_wildcat_deeds_coat",
+    "gloves": "bdt_f_bf08_hide_mitts",
+    "legs": "bdt_f_bf08_wool_trews",
+    "feet": "bdt_f_bf08_fur_brogues",
+    "back": "bdt_f_bf08_deeds_case",
+    "hold": {
+     "R": "msh_fell_blakhed_cliff_crossbow"
+    },
+    "body_from": "fellgangs"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "bf08b_hornbairn_deeds_holder",
+   "share": 0.001786,
+   "label": "BF-08 the Hornbairns: the Deeds-Holder (Boast-Tally Case, the Ring Token)",
+   "male": {
+    "region": "bf08_fellbands",
+    "label": "BF-08 the Hornbairns: the Deeds-Holder (Boast-Tally Case, the Ring Token)",
+    "head": "bdt_m_hg_bf08_deeds_tines",
+    "torso": "bdt_m_bf08_hornbairn_deeds_coat",
+    "gloves": "bdt_m_bf08_hide_mitts",
+    "legs": "bdt_m_bf08_wool_trews",
+    "feet": "bdt_m_bf08_fur_brogues",
+    "back": "bdt_m_bf08_deeds_case",
+    "hold": {
+     "R": "msh_fell_blakhed_cliff_crossbow"
+    },
+    "body_from": "fellgangs"
+   },
+   "female": {
+    "region": "bf08_fellbands",
+    "label": "BF-08 the Hornbairns: the Deeds-Holder (Boast-Tally Case, the Ring Token)",
+    "head": "bdt_f_hg_bf08_deeds_tines",
+    "torso": "bdt_f_bf08_hornbairn_deeds_coat",
+    "gloves": "bdt_f_bf08_hide_mitts",
+    "legs": "bdt_f_bf08_wool_trews",
+    "feet": "bdt_f_bf08_fur_brogues",
+    "back": "bdt_f_bf08_deeds_case",
+    "hold": {
+     "R": "msh_fell_blakhed_cliff_crossbow"
+    },
+    "body_from": "fellgangs"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "bf08c_crag_drove_deeds_holder",
+   "share": 0.001786,
+   "label": "BF-08 the Crag Drove: the Deeds-Holder (Boast-Tally Case, the Horn Token)",
+   "male": {
+    "region": "bf08_fellbands",
+    "label": "BF-08 the Crag Drove: the Deeds-Holder (Boast-Tally Case, the Horn Token)",
+    "head": "bdt_m_hg_bf08_deeds_tines",
+    "torso": "bdt_m_bf08_crag_drove_deeds_coat",
+    "gloves": "bdt_m_bf08_hide_mitts",
+    "legs": "bdt_m_bf08_wool_trews",
+    "feet": "bdt_m_bf08_fur_brogues",
+    "back": "bdt_m_bf08_deeds_case",
+    "hold": {
+     "R": "msh_fell_blakhed_cliff_crossbow"
+    },
+    "body_from": "fellgangs"
+   },
+   "female": {
+    "region": "bf08_fellbands",
+    "label": "BF-08 the Crag Drove: the Deeds-Holder (Boast-Tally Case, the Horn Token)",
+    "head": "bdt_f_hg_bf08_deeds_tines",
+    "torso": "bdt_f_bf08_crag_drove_deeds_coat",
+    "gloves": "bdt_f_bf08_hide_mitts",
+    "legs": "bdt_f_bf08_wool_trews",
+    "feet": "bdt_f_bf08_fur_brogues",
+    "back": "bdt_f_bf08_deeds_case",
+    "hold": {
+     "R": "msh_fell_blakhed_cliff_crossbow"
+    },
+    "body_from": "fellgangs"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "bf11_shadow",
+   "share": 0.006925,
+   "label": "BF-11 Black Ninth Shadow (Black Silk, Yak-Hair Veil, Rope)",
+   "male": {
+    "region": "bf11_black_ninth",
+    "label": "BF-11 Black Ninth Shadow (Black Silk, Yak-Hair Veil, Rope)",
+    "head": "bdt_m_hg_bf11_zukin",
+    "torso": "bdt_m_bf11_shadow_silk",
+    "gloves": "bdt_m_bf11_black_gloves",
+    "legs": "bdt_m_bf11_black_trousers",
+    "feet": "bdt_m_bf11_felt_boots",
+    "back": "bdt_m_bf11_rope_pack",
+    "hold": {
+     "R": "msh_xanadu_straight_sword",
+     "L": "xw_caltrop_bag"
+    },
+    "body_from": "xanadu",
+    "beard": null
+   },
+   "female": {
+    "region": "bf11_black_ninth",
+    "label": "BF-11 Black Ninth Shadow (Black Silk, Yak-Hair Veil, Rope)",
+    "head": "bdt_f_hg_bf11_zukin",
+    "torso": "bdt_f_bf11_shadow_silk",
+    "gloves": "bdt_f_bf11_black_gloves",
+    "legs": "bdt_f_bf11_black_trousers",
+    "feet": "bdt_f_bf11_felt_boots",
+    "back": "bdt_f_bf11_rope_pack",
+    "hold": {
+     "R": "msh_xanadu_straight_sword",
+     "L": "xw_caltrop_bag"
+    },
+    "body_from": "xanadu"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "bf11_shadow_pilgrim",
+   "share": 0.003464,
+   "label": "BF-11 Black Ninth Shadow in a Pilgrim's Disguise",
+   "male": {
+    "region": "bf11_black_ninth",
+    "label": "BF-11 Black Ninth Shadow in a Pilgrim's Disguise",
+    "head": "bdt_m_hg_bf11_tengai",
+    "torso": "bdt_m_bf11_pilgrim_robe",
+    "gloves": "bdt_m_bf11_black_gloves",
+    "legs": "bdt_m_bf11_black_trousers",
+    "feet": "bdt_m_bf11_felt_boots",
+    "back": "bdt_m_bf11_pilgrim_bundle",
+    "hold": {
+     "R": "xan_hand_mani_wheel"
+    },
+    "body_from": "xanadu"
+   },
+   "female": {
+    "region": "bf11_black_ninth",
+    "label": "BF-11 Black Ninth Shadow in a Pilgrim's Disguise",
+    "head": "bdt_f_hg_bf11_tengai",
+    "torso": "bdt_f_bf11_pilgrim_robe",
+    "gloves": "bdt_f_bf11_black_gloves",
+    "legs": "bdt_f_bf11_black_trousers",
+    "feet": "bdt_f_bf11_felt_boots",
+    "back": "bdt_f_bf11_pilgrim_bundle",
+    "hold": {
+     "R": "xan_hand_mani_wheel"
+    },
+    "body_from": "xanadu"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "bf11_ronin_warden",
+   "share": 0.005194,
+   "label": "BF-11 Black Ninth Ronin Warden (an Unpaid Road Warden's Coat, Seal and Musket)",
+   "male": {
+    "region": "bf11_black_ninth",
+    "label": "BF-11 Black Ninth Ronin Warden (an Unpaid Road Warden's Coat, Seal and Musket)",
+    "head": "bdt_m_hg_bf11_ichimonji",
+    "torso": "bdt_m_bf11_warden_coat",
+    "gloves": "bdt_m_bf11_black_gloves",
+    "legs": "bdt_m_bf11_black_trousers",
+    "feet": "bdt_m_bf11_felt_boots",
+    "back": "bdt_m_bf11_musket_case",
+    "hold": {
+     "R": "msh_xanadu_concession_toradar"
+    },
+    "body_from": "xanadu"
+   },
+   "female": {
+    "region": "bf11_black_ninth",
+    "label": "BF-11 Black Ninth Ronin Warden (an Unpaid Road Warden's Coat, Seal and Musket)",
+    "head": "bdt_f_hg_bf11_ichimonji",
+    "torso": "bdt_f_bf11_warden_coat",
+    "gloves": "bdt_f_bf11_black_gloves",
+    "legs": "bdt_f_bf11_black_trousers",
+    "feet": "bdt_f_bf11_felt_boots",
+    "back": "bdt_f_bf11_musket_case",
+    "hold": {
+     "R": "msh_xanadu_concession_toradar"
+    },
+    "body_from": "xanadu"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "bf11_sworn",
+   "share": 0.002597,
+   "label": "BF-11 Sworn of the Ninth (Black Yak Fur, Crimson-Laced Black Lamellar)",
+   "male": {
+    "region": "bf11_black_ninth",
+    "label": "BF-11 Sworn of the Ninth (Black Yak Fur, Crimson-Laced Black Lamellar)",
+    "head": "bdt_m_hg_bf11_kabuto",
+    "torso": "bdt_m_bf11_sworn_lamellar",
+    "gloves": "bdt_m_bf11_sworn_gauntlets",
+    "legs": "bdt_m_bf11_black_trousers",
+    "feet": "bdt_m_bf11_felt_boots",
+    "back": "bdt_m_bf11_yak_cloak",
+    "hold": {
+     "R": "msh_xanadu_straight_sword",
+     "L": "msh_xanadu_composite_bow"
+    },
+    "body_from": "xanadu",
+    "beard": null
+   },
+   "female": {
+    "region": "bf11_black_ninth",
+    "label": "BF-11 Sworn of the Ninth (Black Yak Fur, Crimson-Laced Black Lamellar)",
+    "head": "bdt_f_hg_bf11_kabuto",
+    "torso": "bdt_f_bf11_sworn_lamellar",
+    "gloves": "bdt_f_bf11_sworn_gauntlets",
+    "legs": "bdt_f_bf11_black_trousers",
+    "feet": "bdt_f_bf11_felt_boots",
+    "back": "bdt_f_bf11_yak_cloak",
+    "hold": {
+     "R": "msh_xanadu_straight_sword",
+     "L": "msh_xanadu_composite_bow"
+    },
+    "body_from": "xanadu"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "bf12_raider",
+   "share": 0.010389,
+   "label": "BF-12 Dust-Devil Raider (Buckskin, Goat-Hair Headcloth, the Red Hand)",
+   "male": {
+    "region": "bf12_dust_devils",
+    "label": "BF-12 Dust-Devil Raider (Buckskin, Goat-Hair Headcloth, the Red Hand)",
+    "head": "bdt_m_hg_bf12_war_roll",
+    "torso": "bdt_m_bf12_buck_shirt",
+    "gloves": "bdt_m_bf12_buck_gloves",
+    "legs": "bdt_m_bf12_buck_leggings",
+    "feet": "bdt_m_bf12_hide_boots",
+    "back": "bdt_m_bf12_raid_pack",
+    "hold": {
+     "R": "msh_dasri_camel_lance"
+    },
+    "body_from": "dasri"
+   },
+   "female": {
+    "region": "bf12_dust_devils",
+    "label": "BF-12 Dust-Devil Raider (Buckskin, Goat-Hair Headcloth, the Red Hand)",
+    "head": "bdt_f_hg_bf12_war_roll",
+    "torso": "bdt_f_bf12_buck_shirt",
+    "gloves": "bdt_f_bf12_buck_gloves",
+    "legs": "bdt_f_bf12_buck_leggings",
+    "feet": "bdt_f_bf12_hide_boots",
+    "back": "bdt_f_bf12_raid_pack",
+    "hold": {
+     "R": "msh_dasri_camel_lance"
+    },
+    "body_from": "dasri"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "bf12_scout",
+   "share": 0.005194,
+   "label": "BF-12 Dust-Devil Scout (Litham, Long Gun Case)",
+   "male": {
+    "region": "bf12_dust_devils",
+    "label": "BF-12 Dust-Devil Scout (Litham, Long Gun Case)",
+    "head": "bdt_m_hg_bf12_fox_hood",
+    "torso": "bdt_m_bf12_scout_shirt",
+    "gloves": "bdt_m_bf12_buck_gloves",
+    "legs": "bdt_m_bf12_buck_leggings",
+    "feet": "bdt_m_bf12_hide_boots",
+    "back": "bdt_m_bf12_gun_case",
+    "hold": {
+     "R": "msh_dasri_jezail_musket"
+    },
+    "body_from": "dasri",
+    "beard": null
+   },
+   "female": {
+    "region": "bf12_dust_devils",
+    "label": "BF-12 Dust-Devil Scout (Litham, Long Gun Case)",
+    "head": "bdt_f_hg_bf12_fox_hood",
+    "torso": "bdt_f_bf12_scout_shirt",
+    "gloves": "bdt_f_bf12_buck_gloves",
+    "legs": "bdt_f_bf12_buck_leggings",
+    "feet": "bdt_f_bf12_hide_boots",
+    "back": "bdt_f_bf12_gun_case",
+    "hold": {
+     "R": "msh_dasri_jezail_musket"
+    },
+    "body_from": "dasri"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "bf12_war_party_leader",
+   "share": 0.002597,
+   "label": "BF-12 Dust-Devil War-Party Leader (Ochre Horns, Goat-Hair Cloak)",
+   "male": {
+    "region": "bf12_dust_devils",
+    "label": "BF-12 Dust-Devil War-Party Leader (Ochre Horns, Goat-Hair Cloak)",
+    "head": "bdt_m_hg_bf12_bison_cap",
+    "torso": "bdt_m_bf12_war_shirt",
+    "gloves": "bdt_m_bf12_buck_gloves",
+    "legs": "bdt_m_bf12_buck_leggings",
+    "feet": "bdt_m_bf12_hide_boots",
+    "back": "bdt_m_bf12_goathair_cloak",
+    "hold": {
+     "R": "msh_dasri_camel_lance"
+    },
+    "body_from": "dasri"
+   },
+   "female": {
+    "region": "bf12_dust_devils",
+    "label": "BF-12 Dust-Devil War-Party Leader (Ochre Horns, Goat-Hair Cloak)",
+    "head": "bdt_f_hg_bf12_bison_cap",
+    "torso": "bdt_f_bf12_war_shirt",
+    "gloves": "bdt_f_bf12_buck_gloves",
+    "legs": "bdt_f_bf12_buck_leggings",
+    "feet": "bdt_f_bf12_hide_boots",
+    "back": "bdt_f_bf12_goathair_cloak",
+    "hold": {
+     "R": "msh_dasri_camel_lance"
+    },
+    "body_from": "dasri"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "bf13_drover",
+   "share": 0.006,
+   "label": "BF-13 Goldclaw Drover (Chitin Vest, Reed Cuffs, Sledge Goad)",
+   "male": {
+    "region": "bf13_goldclaws",
+    "label": "BF-13 Goldclaw Drover (Chitin Vest, Reed Cuffs, Sledge Goad)",
+    "head": "bdt_m_hg_bf13_reed_hat",
+    "torso": "bdt_m_bf13_chitin_collar",
+    "gloves": "bdt_m_bf13_reed_cuffs",
+    "legs": "bdt_m_bf13_split_apron",
+    "feet": "bdt_m_bf13_bone_sandals",
+    "back": "bdt_m_bf13_fodder_creel",
+    "hold": {
+     "R": "liz_gila_sledge_venom_goad"
+    },
+    "body_from": "lizardmen"
+   },
+   "female": {
+    "region": "bf13_goldclaws",
+    "label": "BF-13 Goldclaw Drover (Chitin Vest, Reed Cuffs, Sledge Goad)",
+    "head": "bdt_f_hg_bf13_reed_hat",
+    "torso": "bdt_f_bf13_chitin_collar",
+    "gloves": "bdt_f_bf13_reed_cuffs",
+    "legs": "bdt_f_bf13_split_apron",
+    "feet": "bdt_f_bf13_bone_sandals",
+    "back": "bdt_f_bf13_fodder_creel",
+    "hold": {
+     "R": "liz_gila_sledge_venom_goad"
+    },
+    "body_from": "lizardmen"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "bf14_breaker",
+   "share": 0.005874,
+   "label": "BF-14 Ifrilen Breaker (Rawhide Breeches, Lead Ropes, Tin Mirrors)",
+   "male": {
+    "region": "bf14_ifrilen",
+    "label": "BF-14 Ifrilen Breaker (Rawhide Breeches, Lead Ropes, Tin Mirrors)",
+    "head": "bdt_m_hg_bf14_frill_cap",
+    "torso": "bdt_m_bf14_breaker_jerkin",
+    "gloves": "bdt_m_bf14_lac_gloves",
+    "legs": "bdt_m_bf14_wool_breeches",
+    "feet": "bdt_m_bf14_riding_boots",
+    "back": "bdt_m_bf14_rope_pack",
+    "hold": {
+     "R": "goad"
+    },
+    "body_from": "tabisti"
+   },
+   "female": {
+    "region": "bf14_ifrilen",
+    "label": "BF-14 Ifrilen Breaker (Rawhide Breeches, Lead Ropes, Tin Mirrors)",
+    "head": "bdt_f_hg_bf14_frill_cap",
+    "torso": "bdt_f_bf14_breaker_jerkin",
+    "gloves": "bdt_f_bf14_lac_gloves",
+    "legs": "bdt_f_bf14_wool_breeches",
+    "feet": "bdt_f_bf14_riding_boots",
+    "back": "bdt_f_bf14_rope_pack",
+    "hold": {
+     "R": "goad"
+    },
+    "body_from": "tabisti"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "bf14_rider",
+   "share": 0.011748,
+   "label": "BF-14 Ifrilen Rider (Crimson Abyss-Lac Frills, Indigo Veil, the Red Scale)",
+   "male": {
+    "region": "bf14_ifrilen",
+    "label": "BF-14 Ifrilen Rider (Crimson Abyss-Lac Frills, Indigo Veil, the Red Scale)",
+    "head": "bdt_m_hg_bf14_tagelmust",
+    "torso": "bdt_m_bf14_frill_jacket",
+    "gloves": "bdt_m_bf14_lac_gloves",
+    "legs": "bdt_m_bf14_wool_breeches",
+    "feet": "bdt_m_bf14_riding_boots",
+    "back": "bdt_m_bf14_saddle_roll",
+    "hold": {
+     "R": "msh_tabisti_takouba_sword",
+     "L": "msh_tabisti_round_hide_shield"
+    },
+    "body_from": "tabisti",
+    "beard": null
+   },
+   "female": {
+    "region": "bf14_ifrilen",
+    "label": "BF-14 Ifrilen Rider (Crimson Abyss-Lac Frills, Indigo Veil, the Red Scale)",
+    "head": "bdt_f_hg_bf14_tagelmust",
+    "torso": "bdt_f_bf14_frill_jacket",
+    "gloves": "bdt_f_bf14_lac_gloves",
+    "legs": "bdt_f_bf14_wool_breeches",
+    "feet": "bdt_f_bf14_riding_boots",
+    "back": "bdt_f_bf14_saddle_roll",
+    "hold": {
+     "R": "msh_tabisti_takouba_sword",
+     "L": "msh_tabisti_round_hide_shield"
+    },
+    "body_from": "tabisti"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "bf14_lieutenant",
+   "share": 0.002937,
+   "label": "BF-14 Ifrilen Lieutenant (Crimson Lacquer Lamellar, Tin-Mirror Mantle)",
+   "male": {
+    "region": "bf14_ifrilen",
+    "label": "BF-14 Ifrilen Lieutenant (Crimson Lacquer Lamellar, Tin-Mirror Mantle)",
+    "head": "bdt_m_hg_bf14_tagelmust_frill",
+    "torso": "bdt_m_bf14_lac_lamellar",
+    "gloves": "bdt_m_bf14_lac_gloves",
+    "legs": "bdt_m_bf14_wool_breeches",
+    "feet": "bdt_m_bf14_riding_boots",
+    "back": "bdt_m_bf14_indigo_cloak",
+    "hold": {
+     "R": "msh_tabisti_verge_arquebus"
+    },
+    "body_from": "tabisti",
+    "beard": null
+   },
+   "female": {
+    "region": "bf14_ifrilen",
+    "label": "BF-14 Ifrilen Lieutenant (Crimson Lacquer Lamellar, Tin-Mirror Mantle)",
+    "head": "bdt_f_hg_bf14_tagelmust_frill",
+    "torso": "bdt_f_bf14_lac_lamellar",
+    "gloves": "bdt_f_bf14_lac_gloves",
+    "legs": "bdt_f_bf14_wool_breeches",
+    "feet": "bdt_f_bf14_riding_boots",
+    "back": "bdt_f_bf14_indigo_cloak",
+    "hold": {
+     "R": "msh_tabisti_verge_arquebus"
+    },
+    "body_from": "tabisti"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "boss_ostler_bf14",
+   "share": 0.0,
+   "label": "the Ostler \u00b7 Stablemaster of Mungo's Caravanserai (BF-14 Ifrilen)",
+   "male": {
+    "type": "important_npc",
+    "char_type": "important_npc",
+    "role": "important_npc",
+    "region": "bf14_ifrilen",
+    "label": "the Ostler \u00b7 Stablemaster of Mungo's Caravanserai (BF-14 Ifrilen)",
+    "hold": {
+     "R": "bdt_ifr_riding_goad"
+    },
+    "head": "bdt_m_hg_bf14_ostler_day",
+    "torso": "bdt_m_hero_ostler_day_robe",
+    "gloves": "bdt_m_hero_ostler_day_work_gloves",
+    "legs": "bdt_m_hero_ostler_day_trousers",
+    "feet": "bdt_m_hero_ostler_day_yard_boots",
+    "back": "bdt_m_hero_ostler_day_halters",
+    "ancestry": {
+     "asian": 0.7,
+     "caucasian": 0.2,
+     "african": 0.1
+    },
+    "skin": [
+     "#aa7b54"
+    ],
+    "hair": "hair_m_gp_shaggy_shoulder_part",
+    "hair_colors": [
+     "#2a2119"
+    ],
+    "eye_colors": [
+     "#2a1e14"
+    ],
+    "beard": "Goatee",
+    "morph": {
+     "age": 0.58,
+     "muscle": 0.5,
+     "weight": 0.3,
+     "proportions": 0.5
+    },
+    "signature_clip": "sig_ostler"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "boss_ostler_night_bf14",
+   "share": 0.0,
+   "label": "the Ostler Unmasked \u00b7 Night Rider of the BF-14 Ifrilen",
+   "male": {
+    "type": "important_npc",
+    "char_type": "important_npc",
+    "role": "important_npc",
+    "region": "bf14_ifrilen",
+    "label": "the Ostler Unmasked \u00b7 Night Rider of the BF-14 Ifrilen",
+    "hold": {
+     "R": "bdt_ifr_riding_goad",
+     "L": "bdt_ifr_red_lacquer_scale"
+    },
+    "head": "bdt_m_hg_bf14_ostler_night",
+    "torso": "bdt_m_hero_ostler_night_frill_coat",
+    "gloves": "bdt_m_hero_ostler_night_lac_gloves",
+    "legs": "bdt_m_hero_ostler_night_breeches",
+    "feet": "bdt_m_hero_ostler_night_riding_boots",
+    "back": "bdt_m_hero_ostler_night_cloak",
+    "ancestry": {
+     "asian": 0.7,
+     "caucasian": 0.2,
+     "african": 0.1
+    },
+    "skin": [
+     "#aa7b54"
+    ],
+    "hair": "hair_m_gp_shaggy_shoulder_part",
+    "hair_colors": [
+     "#2a2119"
+    ],
+    "eye_colors": [
+     "#2a1e14"
+    ],
+    "beard": "Goatee",
+    "morph": {
+     "age": 0.58,
+     "muscle": 0.5,
+     "weight": 0.3,
+     "proportions": 0.5
+    },
+    "signature_clip": "sig_ostler"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "bf16_failed_candidate",
+   "share": 0.005874,
+   "label": "BF-16 Fourth Dynasty Failed Examination Candidate (Ink-Stained Hemp, Cap)",
+   "male": {
+    "region": "bf16_fourth_dynasty",
+    "label": "BF-16 Fourth Dynasty Failed Examination Candidate (Ink-Stained Hemp, Cap)",
+    "head": "bdt_m_hg_bf16_putou",
+    "torso": "bdt_m_bf16_candidate_robe",
+    "gloves": "bdt_m_bf16_court_gloves",
+    "legs": "bdt_m_bf16_court_trousers",
+    "feet": "bdt_m_bf16_court_boots",
+    "back": "bdt_m_bf16_book_box",
+    "hold": {
+     "R": "xg_toll_seal"
+    },
+    "body_from": "eternian"
+   },
+   "female": {
+    "region": "bf16_fourth_dynasty",
+    "label": "BF-16 Fourth Dynasty Failed Examination Candidate (Ink-Stained Hemp, Cap)",
+    "head": "bdt_f_hg_bf16_putou",
+    "torso": "bdt_f_bf16_candidate_robe",
+    "gloves": "bdt_f_bf16_court_gloves",
+    "legs": "bdt_f_bf16_court_trousers",
+    "feet": "bdt_f_bf16_court_boots",
+    "back": "bdt_f_bf16_book_box",
+    "hold": {
+     "R": "xg_toll_seal"
+    },
+    "body_from": "eternian"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "bf16_struck_preceptor",
+   "share": 0.011748,
+   "label": "BF-16 Fourth Dynasty Struck Preceptor (Dulled Court Robe, Verdigris Plaque)",
+   "male": {
+    "region": "bf16_fourth_dynasty",
+    "label": "BF-16 Fourth Dynasty Struck Preceptor (Dulled Court Robe, Verdigris Plaque)",
+    "head": "bdt_m_hg_bf16_struck_putou",
+    "torso": "bdt_m_bf16_struck_robe",
+    "gloves": "bdt_m_bf16_court_gloves",
+    "legs": "bdt_m_bf16_court_trousers",
+    "feet": "bdt_m_bf16_court_boots",
+    "back": "bdt_m_bf16_memorial_case",
+    "hold": {
+     "R": "etn_farport_seal_pike"
+    },
+    "body_from": "eternian"
+   },
+   "female": {
+    "region": "bf16_fourth_dynasty",
+    "label": "BF-16 Fourth Dynasty Struck Preceptor (Dulled Court Robe, Verdigris Plaque)",
+    "head": "bdt_f_hg_bf16_struck_putou",
+    "torso": "bdt_f_bf16_struck_robe",
+    "gloves": "bdt_f_bf16_court_gloves",
+    "legs": "bdt_f_bf16_court_trousers",
+    "feet": "bdt_f_bf16_court_boots",
+    "back": "bdt_f_bf16_memorial_case",
+    "hold": {
+     "R": "etn_farport_seal_pike"
+    },
+    "body_from": "eternian"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "bf16_court_officer",
+   "share": 0.002937,
+   "label": "BF-16 Fourth Dynasty Court Officer (Verdigris Fish-Scale, Seal Cords)",
+   "male": {
+    "region": "bf16_fourth_dynasty",
+    "label": "BF-16 Fourth Dynasty Court Officer (Verdigris Fish-Scale, Seal Cords)",
+    "head": "bdt_m_hg_bf16_plume_helm",
+    "torso": "bdt_m_bf16_officer_scale",
+    "gloves": "bdt_m_bf16_officer_gauntlets",
+    "legs": "bdt_m_bf16_court_trousers",
+    "feet": "bdt_m_bf16_court_boots",
+    "back": "bdt_m_bf16_officer_cape",
+    "hold": {
+     "R": "etn_farport_seal_pike"
+    },
+    "body_from": "eternian"
+   },
+   "female": {
+    "region": "bf16_fourth_dynasty",
+    "label": "BF-16 Fourth Dynasty Court Officer (Verdigris Fish-Scale, Seal Cords)",
+    "head": "bdt_f_hg_bf16_plume_helm",
+    "torso": "bdt_f_bf16_officer_scale",
+    "gloves": "bdt_f_bf16_officer_gauntlets",
+    "legs": "bdt_f_bf16_court_trousers",
+    "feet": "bdt_f_bf16_court_boots",
+    "back": "bdt_f_bf16_officer_cape",
+    "hold": {
+     "R": "etn_farport_seal_pike"
+    },
+    "body_from": "eternian"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "bf17_halved_spear",
+   "share": 0.011748,
+   "label": "BF-17 Halved Spear-Woman (Ash-Slate Scale, the Halved Finial)",
+   "male": {
+    "region": "bf17_halved",
+    "label": "BF-17 Halved Spear-Woman (Ash-Slate Scale, the Halved Finial)",
+    "head": "bdt_m_hg_bf17_half_crest",
+    "torso": "bdt_m_bf17_scale_vest",
+    "gloves": "bdt_m_bf17_wrap_gloves",
+    "legs": "bdt_m_bf17_slate_trousers",
+    "feet": "bdt_m_bf17_soot_boots",
+    "back": "bdt_m_bf17_kilim_roll",
+    "hold": {
+     "R": "msh_yonni_crescent_spear"
+    },
+    "body_from": "yonni"
+   },
+   "female": {
+    "region": "bf17_halved",
+    "label": "BF-17 Halved Spear-Woman (Ash-Slate Scale, the Halved Finial)",
+    "head": "bdt_f_hg_bf17_half_crest",
+    "torso": "bdt_f_bf17_scale_vest",
+    "gloves": "bdt_f_bf17_wrap_gloves",
+    "legs": "bdt_f_bf17_slate_trousers",
+    "feet": "bdt_f_bf17_soot_boots",
+    "back": "bdt_f_bf17_kilim_roll",
+    "hold": {
+     "R": "msh_yonni_crescent_spear"
+    },
+    "body_from": "yonni"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "bf17_powder_cook",
+   "share": 0.005874,
+   "label": "BF-17 Halved Nitre & Powder Cook (Nitre-Crusted Apron, Powder Gourds)",
+   "male": {
+    "region": "bf17_halved",
+    "label": "BF-17 Halved Nitre & Powder Cook (Nitre-Crusted Apron, Powder Gourds)",
+    "head": "bdt_m_hg_bf17_powder_hood",
+    "torso": "bdt_m_bf17_nitre_apron",
+    "gloves": "bdt_m_bf17_wrap_gloves",
+    "legs": "bdt_m_bf17_slate_trousers",
+    "feet": "bdt_m_bf17_soot_boots",
+    "back": "bdt_m_bf17_powder_gourds",
+    "hold": {
+     "R": "msh_yonni_dagger"
+    },
+    "body_from": "yonni",
+    "beard": null
+   },
+   "female": {
+    "region": "bf17_halved",
+    "label": "BF-17 Halved Nitre & Powder Cook (Nitre-Crusted Apron, Powder Gourds)",
+    "head": "bdt_f_hg_bf17_powder_hood",
+    "torso": "bdt_f_bf17_nitre_apron",
+    "gloves": "bdt_f_bf17_wrap_gloves",
+    "legs": "bdt_f_bf17_slate_trousers",
+    "feet": "bdt_f_bf17_soot_boots",
+    "back": "bdt_f_bf17_powder_gourds",
+    "hold": {
+     "R": "msh_yonni_dagger"
+    },
+    "body_from": "yonni"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "pf02_rover",
+   "share": 0.011748,
+   "label": "PF-02 Tei Lete Rover (Tapa Wrap, Ikat Vest, the White Moon)",
+   "male": {
+    "region": "pf02_tei_lete",
+    "label": "PF-02 Tei Lete Rover (Tapa Wrap, Ikat Vest, the White Moon)",
+    "head": "bdt_m_hg_pf02_red_tails",
+    "torso": "bdt_m_pf02_ikat_vest",
+    "gloves": "bdt_m_pf02_sail_gloves",
+    "legs": "bdt_m_pf02_tapa_wrap",
+    "feet": "bdt_m_pf02_reef_sandals",
+    "back": "bdt_m_pf02_sail_roll",
+    "hold": {
+     "R": "msh_isl_tebutebu_sword"
+    },
+    "body_from": "islanders"
+   },
+   "female": {
+    "region": "pf02_tei_lete",
+    "label": "PF-02 Tei Lete Rover (Tapa Wrap, Ikat Vest, the White Moon)",
+    "head": "bdt_f_hg_pf02_red_tails",
+    "torso": "bdt_f_pf02_ikat_vest",
+    "gloves": "bdt_f_pf02_sail_gloves",
+    "legs": "bdt_f_pf02_tapa_wrap",
+    "feet": "bdt_f_pf02_reef_sandals",
+    "back": "bdt_f_pf02_sail_roll",
+    "hold": {
+     "R": "msh_isl_tebutebu_sword"
+    },
+    "body_from": "islanders"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "pf02_pilot",
+   "share": 0.005874,
+   "label": "PF-02 Tei Lete Pilot (Red-Lacquered Rattan Guard, Pandanus Hat)",
+   "male": {
+    "region": "pf02_tei_lete",
+    "label": "PF-02 Tei Lete Pilot (Red-Lacquered Rattan Guard, Pandanus Hat)",
+    "head": "bdt_m_hg_pf02_peak_hat",
+    "torso": "bdt_m_pf02_rattan_guard",
+    "gloves": "bdt_m_pf02_sail_gloves",
+    "legs": "bdt_m_pf02_tapa_wrap",
+    "feet": "bdt_m_pf02_reef_sandals",
+    "back": "bdt_m_pf02_stick_chart",
+    "hold": {
+     "R": "msh_isl_tebutebu_sword"
+    },
+    "body_from": "islanders"
+   },
+   "female": {
+    "region": "pf02_tei_lete",
+    "label": "PF-02 Tei Lete Pilot (Red-Lacquered Rattan Guard, Pandanus Hat)",
+    "head": "bdt_f_hg_pf02_peak_hat",
+    "torso": "bdt_f_pf02_rattan_guard",
+    "gloves": "bdt_f_pf02_sail_gloves",
+    "legs": "bdt_f_pf02_tapa_wrap",
+    "feet": "bdt_f_pf02_reef_sandals",
+    "back": "bdt_f_pf02_stick_chart",
+    "hold": {
+     "R": "msh_isl_tebutebu_sword"
+    },
+    "body_from": "islanders"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "pf02_lieutenant",
+   "share": 0.002937,
+   "label": "PF-02 Tei Lete Lieutenant (Shell-Plated Rattan Cuirass, Red Mantle)",
+   "male": {
+    "region": "pf02_tei_lete",
+    "label": "PF-02 Tei Lete Lieutenant (Shell-Plated Rattan Cuirass, Red Mantle)",
+    "head": "bdt_m_hg_pf02_tail_helm",
+    "torso": "bdt_m_pf02_shell_cuirass",
+    "gloves": "bdt_m_pf02_sail_gloves",
+    "legs": "bdt_m_pf02_tapa_wrap",
+    "feet": "bdt_m_pf02_reef_sandals",
+    "back": "bdt_m_pf02_tapa_cloak",
+    "hold": {
+     "R": "msh_bandit_hullcutter_boarding_axe"
+    },
+    "body_from": "islanders"
+   },
+   "female": {
+    "region": "pf02_tei_lete",
+    "label": "PF-02 Tei Lete Lieutenant (Shell-Plated Rattan Cuirass, Red Mantle)",
+    "head": "bdt_f_hg_pf02_tail_helm",
+    "torso": "bdt_f_pf02_shell_cuirass",
+    "gloves": "bdt_f_pf02_sail_gloves",
+    "legs": "bdt_f_pf02_tapa_wrap",
+    "feet": "bdt_f_pf02_reef_sandals",
+    "back": "bdt_f_pf02_tapa_cloak",
+    "hold": {
+     "R": "msh_bandit_hullcutter_boarding_axe"
+    },
+    "body_from": "islanders"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "pf07_oarsman",
+   "share": 0.010761,
+   "label": "PF-07 Lake Reaver Oarsman (Lye-Grey, Lye-White Hands, the Disc Face-Up)",
+   "male": {
+    "region": "pf07_lake_reavers",
+    "label": "PF-07 Lake Reaver Oarsman (Lye-Grey, Lye-White Hands, the Disc Face-Up)",
+    "head": "bdt_m_hg_pf07_stocking_cap",
+    "torso": "bdt_m_pf07_oar_smock",
+    "gloves": "bdt_m_pf07_lye_hands",
+    "legs": "bdt_m_pf07_tarred_trews",
+    "feet": "bdt_m_pf07_oilskin_boots",
+    "back": "bdt_m_pf07_oilskin_roll",
+    "hold": {
+     "R": "oar"
+    },
+    "body_from": "rustic_clansmen"
+   },
+   "female": {
+    "region": "pf07_lake_reavers",
+    "label": "PF-07 Lake Reaver Oarsman (Lye-Grey, Lye-White Hands, the Disc Face-Up)",
+    "head": "bdt_f_hg_pf07_stocking_cap",
+    "torso": "bdt_f_pf07_oar_smock",
+    "gloves": "bdt_f_pf07_lye_hands",
+    "legs": "bdt_f_pf07_tarred_trews",
+    "feet": "bdt_f_pf07_oilskin_boots",
+    "back": "bdt_f_pf07_oilskin_roll",
+    "hold": {
+     "R": "oar"
+    },
+    "body_from": "rustic_clansmen"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "pf07_steersman",
+   "share": 0.005381,
+   "label": "PF-07 Lake Reaver Lye-Boat Steersman (Oilskin Coat, the Fir-and-Oar Badge)",
+   "male": {
+    "region": "pf07_lake_reavers",
+    "label": "PF-07 Lake Reaver Lye-Boat Steersman (Oilskin Coat, the Fir-and-Oar Badge)",
+    "head": "bdt_m_hg_pf07_storm_hat",
+    "torso": "bdt_m_pf07_steer_coat",
+    "gloves": "bdt_m_pf07_lye_hands",
+    "legs": "bdt_m_pf07_tarred_trews",
+    "feet": "bdt_m_pf07_oilskin_boots",
+    "back": "bdt_m_pf07_lamp_pack",
+    "hold": {
+     "R": "oar"
+    },
+    "body_from": "rustic_clansmen"
+   },
+   "female": {
+    "region": "pf07_lake_reavers",
+    "label": "PF-07 Lake Reaver Lye-Boat Steersman (Oilskin Coat, the Fir-and-Oar Badge)",
+    "head": "bdt_f_hg_pf07_storm_hat",
+    "torso": "bdt_f_pf07_steer_coat",
+    "gloves": "bdt_f_pf07_lye_hands",
+    "legs": "bdt_f_pf07_tarred_trews",
+    "feet": "bdt_f_pf07_oilskin_boots",
+    "back": "bdt_f_pf07_lamp_pack",
+    "hold": {
+     "R": "oar"
+    },
+    "body_from": "rustic_clansmen"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "pf07_oar_thane",
+   "share": 0.00269,
+   "label": "PF-07 Lake Reaver Oar-Thane (Verdigris Scale, White-Fir Mantle)",
+   "male": {
+    "region": "pf07_lake_reavers",
+    "label": "PF-07 Lake Reaver Oar-Thane (Verdigris Scale, White-Fir Mantle)",
+    "head": "bdt_m_hg_pf07_eyering_helm",
+    "torso": "bdt_m_pf07_thane_scale",
+    "gloves": "bdt_m_pf07_thane_gauntlets",
+    "legs": "bdt_m_pf07_tarred_trews",
+    "feet": "bdt_m_pf07_oilskin_boots",
+    "back": "bdt_m_pf07_thane_cape",
+    "hold": {
+     "R": "msh_clan_jarl_broadsword",
+     "L": "msh_clan_bronze_buckler"
+    },
+    "body_from": "rustic_clansmen"
+   },
+   "female": {
+    "region": "pf07_lake_reavers",
+    "label": "PF-07 Lake Reaver Oar-Thane (Verdigris Scale, White-Fir Mantle)",
+    "head": "bdt_f_hg_pf07_eyering_helm",
+    "torso": "bdt_f_pf07_thane_scale",
+    "gloves": "bdt_f_pf07_thane_gauntlets",
+    "legs": "bdt_f_pf07_tarred_trews",
+    "feet": "bdt_f_pf07_oilskin_boots",
+    "back": "bdt_f_pf07_thane_cape",
+    "hold": {
+     "R": "msh_clan_jarl_broadsword",
+     "L": "msh_clan_bronze_buckler"
+    },
+    "body_from": "rustic_clansmen"
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "pf08_fisher",
+   "share": 0.005381,
+   "label": "PF-08 Bargewrecker Fisher (by day: Gansey, Tarred Apron, the Oar-and-Net)",
+   "male": {
+    "region": "pf08_bargewreckers",
+    "label": "PF-08 Bargewrecker Fisher (by day: Gansey, Tarred Apron, the Oar-and-Net)",
+    "head": "bdt_m_hg_pf08_watch_cap",
+    "torso": "bdt_m_pf08_gansey_apron",
+    "gloves": "bdt_m_pf08_net_mitts",
+    "legs": "bdt_m_pf08_wool_breeks",
+    "feet": "bdt_m_pf08_wading_boots",
+    "back": "bdt_m_pf08_oar_net_pack",
+    "hold": {
+     "R": "net"
+    },
+    "body_from": [
+     [
+      "iron_republic",
+      0.5
+     ],
+     [
+      "rustic_clansmen",
+      0.5
+     ]
+    ]
+   },
+   "female": {
+    "region": "pf08_bargewreckers",
+    "label": "PF-08 Bargewrecker Fisher (by day: Gansey, Tarred Apron, the Oar-and-Net)",
+    "head": "bdt_f_hg_pf08_watch_cap",
+    "torso": "bdt_f_pf08_gansey_apron",
+    "gloves": "bdt_f_pf08_net_mitts",
+    "legs": "bdt_f_pf08_wool_breeks",
+    "feet": "bdt_f_pf08_wading_boots",
+    "back": "bdt_f_pf08_oar_net_pack",
+    "hold": {
+     "R": "net"
+    },
+    "body_from": [
+     [
+      "iron_republic",
+      0.5
+     ],
+     [
+      "rustic_clansmen",
+      0.5
+     ]
+    ]
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "pf08_hookman",
+   "share": 0.00269,
+   "label": "PF-08 Bargewrecker Net-and-Hook Man (by day)",
+   "male": {
+    "region": "pf08_bargewreckers",
+    "label": "PF-08 Bargewrecker Net-and-Hook Man (by day)",
+    "head": "bdt_m_hg_pf08_souwester",
+    "torso": "bdt_m_pf08_hook_coat",
+    "gloves": "bdt_m_pf08_net_mitts",
+    "legs": "bdt_m_pf08_wool_breeks",
+    "feet": "bdt_m_pf08_wading_boots",
+    "back": "bdt_m_pf08_net_hook_pack",
+    "hold": {
+     "R": "rep_nauen_barge_boathook"
+    },
+    "body_from": [
+     [
+      "iron_republic",
+      0.5
+     ],
+     [
+      "rustic_clansmen",
+      0.5
+     ]
+    ]
+   },
+   "female": {
+    "region": "pf08_bargewreckers",
+    "label": "PF-08 Bargewrecker Net-and-Hook Man (by day)",
+    "head": "bdt_f_hg_pf08_souwester",
+    "torso": "bdt_f_pf08_hook_coat",
+    "gloves": "bdt_f_pf08_net_mitts",
+    "legs": "bdt_f_pf08_wool_breeks",
+    "feet": "bdt_f_pf08_wading_boots",
+    "back": "bdt_f_pf08_net_hook_pack",
+    "hold": {
+     "R": "rep_nauen_barge_boathook"
+    },
+    "body_from": [
+     [
+      "iron_republic",
+      0.5
+     ],
+     [
+      "rustic_clansmen",
+      0.5
+     ]
+    ]
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "pf08_hookman_night",
+   "share": 0.00269,
+   "label": "PF-08 Bargewrecker Net-and-Hook Man (by night, masked)",
+   "male": {
+    "region": "pf08_bargewreckers",
+    "label": "PF-08 Bargewrecker Net-and-Hook Man (by night, masked)",
+    "head": "bdt_m_hg_pf08_night_hood",
+    "torso": "bdt_m_pf08_hook_coat",
+    "gloves": "bdt_m_pf08_net_mitts",
+    "legs": "bdt_m_pf08_wool_breeks",
+    "feet": "bdt_m_pf08_wading_boots",
+    "back": "bdt_m_pf08_net_hook_pack",
+    "hold": {
+     "R": "rep_nauen_barge_boathook"
+    },
+    "body_from": [
+     [
+      "iron_republic",
+      0.5
+     ],
+     [
+      "rustic_clansmen",
+      0.5
+     ]
+    ],
+    "beard": null
+   },
+   "female": {
+    "region": "pf08_bargewreckers",
+    "label": "PF-08 Bargewrecker Net-and-Hook Man (by night, masked)",
+    "head": "bdt_f_hg_pf08_night_hood",
+    "torso": "bdt_f_pf08_hook_coat",
+    "gloves": "bdt_f_pf08_net_mitts",
+    "legs": "bdt_f_pf08_wool_breeks",
+    "feet": "bdt_f_pf08_wading_boots",
+    "back": "bdt_f_pf08_net_hook_pack",
+    "hold": {
+     "R": "rep_nauen_barge_boathook"
+    },
+    "body_from": [
+     [
+      "iron_republic",
+      0.5
+     ],
+     [
+      "rustic_clansmen",
+      0.5
+     ]
+    ]
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "pf08_speaker_night",
+   "share": 0.001345,
+   "label": "PF-08 Bargewrecker Speaker of the Thing (by night, masked)",
+   "male": {
+    "region": "pf08_bargewreckers",
+    "label": "PF-08 Bargewrecker Speaker of the Thing (by night, masked)",
+    "head": "bdt_m_hg_pf08_night_hood",
+    "torso": "bdt_m_pf08_speaker_coat",
+    "gloves": "bdt_m_pf08_net_mitts",
+    "legs": "bdt_m_pf08_wool_breeks",
+    "feet": "bdt_m_pf08_wading_boots",
+    "back": "bdt_m_pf08_speaker_cloak",
+    "hold": {
+     "R": "rep_nauen_barge_boathook"
+    },
+    "body_from": [
+     [
+      "iron_republic",
+      0.5
+     ],
+     [
+      "rustic_clansmen",
+      0.5
+     ]
+    ],
+    "beard": null
+   },
+   "female": {
+    "region": "pf08_bargewreckers",
+    "label": "PF-08 Bargewrecker Speaker of the Thing (by night, masked)",
+    "head": "bdt_f_hg_pf08_night_hood",
+    "torso": "bdt_f_pf08_speaker_coat",
+    "gloves": "bdt_f_pf08_net_mitts",
+    "legs": "bdt_f_pf08_wool_breeks",
+    "feet": "bdt_f_pf08_wading_boots",
+    "back": "bdt_f_pf08_speaker_cloak",
+    "hold": {
+     "R": "rep_nauen_barge_boathook"
+    },
+    "body_from": [
+     [
+      "iron_republic",
+      0.5
+     ],
+     [
+      "rustic_clansmen",
+      0.5
+     ]
+    ]
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "pf08_wrecker",
+   "share": 0.005381,
+   "label": "PF-08 Bargewrecker Wrecker (by night: Tarred Hood and Mask)",
+   "male": {
+    "region": "pf08_bargewreckers",
+    "label": "PF-08 Bargewrecker Wrecker (by night: Tarred Hood and Mask)",
+    "head": "bdt_m_hg_pf08_night_hood",
+    "torso": "bdt_m_pf08_gansey_apron",
+    "gloves": "bdt_m_pf08_net_mitts",
+    "legs": "bdt_m_pf08_wool_breeks",
+    "feet": "bdt_m_pf08_wading_boots",
+    "back": "bdt_m_pf08_oar_net_pack",
+    "hold": {
+     "R": "scr_weighted_capture_net"
+    },
+    "body_from": [
+     [
+      "iron_republic",
+      0.5
+     ],
+     [
+      "rustic_clansmen",
+      0.5
+     ]
+    ],
+    "beard": null
+   },
+   "female": {
+    "region": "pf08_bargewreckers",
+    "label": "PF-08 Bargewrecker Wrecker (by night: Tarred Hood and Mask)",
+    "head": "bdt_f_hg_pf08_night_hood",
+    "torso": "bdt_f_pf08_gansey_apron",
+    "gloves": "bdt_f_pf08_net_mitts",
+    "legs": "bdt_f_pf08_wool_breeks",
+    "feet": "bdt_f_pf08_wading_boots",
+    "back": "bdt_f_pf08_oar_net_pack",
+    "hold": {
+     "R": "scr_weighted_capture_net"
+    },
+    "body_from": [
+     [
+      "iron_republic",
+      0.5
+     ],
+     [
+      "rustic_clansmen",
+      0.5
+     ]
+    ]
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "pf08_speaker",
+   "share": 0.001345,
+   "label": "PF-08 Bargewrecker Speaker of the Thing (by day)",
+   "male": {
+    "region": "pf08_bargewreckers",
+    "label": "PF-08 Bargewrecker Speaker of the Thing (by day)",
+    "head": "bdt_m_hg_pf08_liberty_cap",
+    "torso": "bdt_m_pf08_speaker_coat",
+    "gloves": "bdt_m_pf08_net_mitts",
+    "legs": "bdt_m_pf08_wool_breeks",
+    "feet": "bdt_m_pf08_wading_boots",
+    "back": "bdt_m_pf08_speaker_cloak",
+    "hold": {
+     "R": "rep_nauen_barge_boathook"
+    },
+    "body_from": [
+     [
+      "iron_republic",
+      0.5
+     ],
+     [
+      "rustic_clansmen",
+      0.5
+     ]
+    ]
+   },
+   "female": {
+    "region": "pf08_bargewreckers",
+    "label": "PF-08 Bargewrecker Speaker of the Thing (by day)",
+    "head": "bdt_f_hg_pf08_liberty_cap",
+    "torso": "bdt_f_pf08_speaker_coat",
+    "gloves": "bdt_f_pf08_net_mitts",
+    "legs": "bdt_f_pf08_wool_breeks",
+    "feet": "bdt_f_pf08_wading_boots",
+    "back": "bdt_f_pf08_speaker_cloak",
+    "hold": {
+     "R": "rep_nauen_barge_boathook"
+    },
+    "body_from": [
+     [
+      "iron_republic",
+      0.5
+     ],
+     [
+      "rustic_clansmen",
+      0.5
+     ]
+    ]
+   }
+  }
+ ]
+}

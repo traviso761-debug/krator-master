@@ -451,14 +451,14 @@ def _putou(px: str, S: hg.Skull, gauze: Any, wing_paint: Any, wing_len: float, b
     parts = [hg.dome(f"{px}_cap", gauze, S, hg.cap_rim(S, 0.10, 0.46, 0.30), off=0.014)]
     lobe_f = lambda az: 0.62 * S.f_crown + 0.16 * hg.front_w(az)
     parts.append(hg.tall_crown(f"{px}_lobe", gauze, S, lobe_f, 0.020, 0.062, lambda t: 0.72 - 0.10 * t, top_dome=0.016, lean=-0.30, rows=8))
-    root_c = S.pt(0.60 * S.f_crown, math.pi, 0.020)
+    root_c = S.pt(0.60 * S.f_crown, math.pi, 0.012)
     for side, sg in (("L", 1.0), ("R", -1.0)):
         if broken and side == "R":
             # struck from the rolls: the right wing snapped short and hanging
-            parts.append(hg.vane(f"{px}_wing{side}", wing_paint, root_c + S.left * (sg * 0.050), S.left * sg * 0.6 - S.up * 0.8, S.up, 0.050,
+            parts.append(hg.vane(f"{px}_wing{side}", wing_paint, root_c + S.left * (sg * 0.030), S.left * sg * 0.6 - S.up * 0.8, S.up, 0.050,
                                  lambda t: 0.024, curl=0.004, rows=6, cols=5, thick=0.003))
             continue
-        parts.append(hg.vane(f"{px}_wing{side}", wing_paint, root_c + S.left * (sg * 0.050), S.left * sg + S.bk * 0.08, S.up, wing_len,
+        parts.append(hg.vane(f"{px}_wing{side}", wing_paint, root_c + S.left * (sg * 0.030), S.left * sg + S.bk * 0.08, S.up, wing_len,
                              lambda t: 0.024 + 0.006 * (t > 0.85), curl=0.0, rows=8, cols=5, thick=0.003))
     return parts
 
@@ -602,14 +602,14 @@ def d_pf07_thane(S: hg.Skull, px: str):
     mail = P("lr_lyegrey", 0.04, [B("bottom", 0.0, 0.05, "solid", "lr_bronze")], fabric="armor.mail.hamata")
     parts = hg.spangenhelm(f"{px}_helm", bronze, P("lr_verdigris", 0.03, fabric="metal.bronze.verdigris"), S, ribs=4, nasal=False, finial=None,
                            aventail=mail, brow_paint=P("lr_verdigris", 0.03, fabric="metal.bronze.verdigris"), av_low=-0.24)
-    # the spectacle guard: two bronze rings round the eyes from the brow band, a nasal between
+    # the eye guard (the compiler reads "spectacle" in a name as eyeglasses): two bronze rings round the eyes from the brow band, a nasal between
     for side, sg in (("L", 1.0), ("R", -1.0)):
         c = S.pt(S.f_eyes + 0.01, sg * 0.30, 0.030)
         pts = []
         for k in range(17):
             th = 2.0 * math.pi * k / 16
             pts.append(c + S.left * (sg * 0.024 * math.cos(th)) + S.up * (0.019 * math.sin(th)))
-        parts.append(hg.ribbon(f"{px}_spec{side}", np.array(pts), np.array([S.fwd] * 17), 0.010, 0.004, bronze))
+        parts.append(hg.ribbon(f"{px}_eyering{side}", np.array(pts), np.array([S.fwd] * 17), 0.010, 0.004, bronze))
     a = S.pt(S.f_brow + 0.10, 0.0, 0.026)
     b = S.pt(S.f_nose - 0.02, 0.0, 0.026)
     parts.append(hg.ribbon(f"{px}_nasal", np.array([a, 0.5 * (a + b) + S.fwd * 0.004, b]), np.array([S.fwd] * 3), 0.014, 0.004, bronze))
@@ -717,7 +717,7 @@ DESIGNS: Dict[str, Tuple[str, str, Callable]] = {
     "pf02_lieutenant": ("pf02_tail_helm", "Tei Lete Lieutenant's Red Rattan Helm & Tail Crest", d_pf02_lieutenant),
     "pf07_oarsman": ("pf07_stocking_cap", "Lake Reaver's Lye-White Stocking Cap & Bronze Ring", d_pf07_oarsman),
     "pf07_steersman": ("pf07_storm_hat", "Steersman's Oilskin Storm Hat & Rope Ties", d_pf07_steersman),
-    "pf07_oar_thane": ("pf07_spectacle_helm", "Oar-Thane's Bronze Spectacle Helm, Mail & White Fir", d_pf07_thane),
+    "pf07_oar_thane": ("pf07_eyering_helm", "Oar-Thane's Bronze Eye-Ringed Helm, Mail & White Fir", d_pf07_thane),
     "pf08_fisher": ("pf08_watch_cap", "Bargewrecker's Rolled Watch Cap & Lures", d_pf08_fisher),
     "pf08_hookman": ("pf08_souwester", "Hookman's Long-Backed Sou'wester", d_pf08_hookman),
     "pf08_hookman_night": ("pf08_night_hood", "Wrecker's Night Hood, Tar Mask & Net Veil", d_pf08_night),
@@ -774,14 +774,26 @@ def _worker(job: Tuple[str, str]) -> Dict[str, Any]:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--only", nargs="*", default=None, help="piece keys to build as a trial (writes no manifest)")
     opt = ap.parse_args(argv)
     t0 = time.perf_counter()
     js = jobs()
     res: Dict[Tuple[str, str], Dict[str, Any]] = {}
+    ap_only = [j for j in js if not opt.only or j[0] in opt.only]
+    fails = []
     with ProcessPoolExecutor(max_workers=opt.workers) as ex:
-        futs = {ex.submit(_worker, j): j for j in js}
+        futs = {ex.submit(_worker, j): j for j in ap_only}
         for fu, j in futs.items():
-            res[j] = fu.result()
+            try:
+                res[j] = fu.result()
+            except Exception as e:  # every failure in one pass, then stop
+                fails.append(f"{j}: {str(e).splitlines()[0][:300]}")
+    if fails:
+        print("[w3f] FAILED:\n  " + "\n  ".join(fails))
+        return 1
+    if opt.only:
+        print(f"[w3f] --only: {len(res)} pieces built, no manifest written")
+        return 0
     Bn = _bandits()
     shares = {str(tw[0]): tw[1] for tw in Bn.get("tiers", [])}
     items = {"m": [], "f": []}

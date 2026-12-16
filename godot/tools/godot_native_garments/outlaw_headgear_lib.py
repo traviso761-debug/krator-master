@@ -335,7 +335,7 @@ def vane(name: str, paint: Any, root: np.ndarray, along: np.ndarray, across: np.
 def feather(name: str, paint: Any, root: np.ndarray, along: np.ndarray, across: np.ndarray, length: float, w: float,
             curl: float = 0.012, quill_paint: Any = None) -> List[Part]:
     """A feather: a vane (narrow at the quill, round at the tip) and a quill down its middle."""
-    out = [vane(name, paint, root + along / np.linalg.norm(along) * (0.08 * length), along, across, length * 0.92,
+    out = [vane(name, paint, root, along, across, length,
                 lambda t: w * (0.35 + 0.65 * math.sin(math.pi * min(1.0, 0.15 + t * 0.95)) ** 0.7), curl=curl, rows=9, cols=5,
                 thick=0.0022)]
     if quill_paint is not None:
