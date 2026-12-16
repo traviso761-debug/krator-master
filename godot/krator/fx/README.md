@@ -167,7 +167,15 @@ the lab (quality 1-4, `ns` no smoke, `nsh` no smoke and no light shadows). QZVFX
 | Incendiary explosion | QZ `vehicle/fuel_tank_real` (big: a fireball, shock ring, then a fire column) and `incendiary/napalm_real` or `molotov_real` (thrown: a burst, then burning pools) | +0.17 / +0.12 / +0.13 ms | `KCombatFx` incendiary (+0.41) keeps its damage hooks; its look is the dome and debris | the fuel tank's fire column after 3 s sells it; thermobaric reads as a smoke ball, not fire |
 
 Every pick costs well under a millisecond; the fps gate at door_transition (above) had four KRayFires and lightning.
-Nothing is wired in: the owner says where each goes. The QZVFX packs are vendored under `godot/addons/QZVFX/` (CC0).
+The QZVFX packs are vendored under `godot/addons/QZVFX/` (CC0). `KFirePicks.place(parent, kind, at, opts)`
+(`fire_picks.gd`) puts a pick down at its chosen quality, with the pack's own heat haze off and, for a torch, a post
+under it (`{"post": 1.7}`).
+
+**Wired in (the owner, 2026-12-16): the crater camp** (`crater_fire.gd` `_build_camp_fires`): a campfire on the upwind
+side of the tent line, a brazier by the smithy, torches on posts at the line's two ends; about +0.7 ms GPU by the lab's
+numbers. `--camp-fires=0` leaves them out, `--view=camp-near` and `--view=camp-torch` look at them, `--dusk=1` sets
+the sun low. Shots 34-36. Seen there and not from these fires: a tall pale column stands over the smithy tent before
+any fire reaches the camp, with or without them (the wildfire's own flames or the burnable tent's; not chased here).
 
 Fixed on the way: `crater_fire.gd` `_build_camp` read a `mesh` that kit protos no longer keep (they keep the arrays); it
 takes `KratorMultikitCity._surface_mesh` now and the camp builds (shots 15, 18, 19). Known: the door_transition gate needs `godot/data/xanadu-drawn/` (git-ignored; its bake
