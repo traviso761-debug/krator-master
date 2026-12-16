@@ -1097,12 +1097,21 @@ func _populate() -> void:
 			continue
 		var hp: Dictionary = places[c["home"]]
 		var best: String = str(dealt.get(c["id"], ""))
+		if best != "" and _post_walk_min(str(c["home"]), best) > POST_MAX_MIN:
+			best = ""                 # (near as the crow flies, but round the cliff: the post stays open)
+			metrics["posts_too_far"] = int(metrics.get("posts_too_far", 0)) + 1
 		if best == "":
 			# no post left: one in nine keeps the Ring's watch, the rest keep house
 			if _h(int(c["seed"]), 4) < 0.11:
 				c["role"] = "guard"
 				c["group"] = "guard"
-				c["work"] = _guard_post(int(c["seed"]), str(hp["tier"]))
+				c["work"] = _guard_post(int(c["seed"]), str(hp["tier"]), hp["door"] as Vector2)
+				if str(c["work"]) != "" and _post_walk_min(str(c["home"]), str(c["work"])) > POST_MAX_MIN:
+					c["work"] = ""
+					c["role"] = "household"
+					c["group"] = "town"
+					metrics["posts_too_far"] = int(metrics.get("posts_too_far", 0)) + 1
+					continue
 				c["shift"] = "night" if int(c["seed"]) % 2 == 1 else "day"
 				if str(c["work"]) != "":
 					((places[c["work"]] as Dictionary)["workers"] as Array).append(c["id"])
@@ -1141,6 +1150,33 @@ func _populate() -> void:
 
 ## posts dealt to the town's adults (not guards) by the shortest walk from home: every (adult, place) pair sorted by its
 ## walk (ties by index), each taken while the adult has no post and the place has one open. {citizen id: place id}
+## the farthest a post is dealt from its worker's door (the climb's 300 m counted): an hour and a half's walk
+const POST_MAX_M := 350.0
+## and the farthest by the walk itself (the stair at STAIR_SLOW, a hoist its ride and a wait), game minutes
+const POST_MAX_MIN := 90.0
+## the farthest the landing bell calls one to the wall or home to shelter, game minutes' walk
+const RAID_REACH_MIN := 60.0
+
+
+## the walk from a home to a post on the layer's routes, game minutes (as the audit's commute bound reckons it)
+func _post_walk_min(home_id: String, post_id: String) -> float:
+	var hp: Dictionary = places[home_id]
+	var wp: Dictionary = places[post_id]
+	var r: Dictionary = find_route(hp["door"], wp["door"], str(hp["tier"]), str(wp["tier"]), float(hp.get("y", NAN)), float(wp.get("y", NAN)))
+	if not bool(r["ok"]):
+		return 1e9
+	var pts: Array = r["pts"]
+	var kinds: Array = r["kinds"]
+	var mins := 0.0
+	for i: int in range(1, pts.size()):
+		var kind: String = str(kinds[i]) if i < kinds.size() else "walk"
+		if kind.begins_with("hoist:"):
+			mins += HOIST_RIDE + HOIST_CYCLE
+		else:
+			mins += (pts[i - 1] as Vector2).distance_to(pts[i] as Vector2) / (WALK_M_MIN * (STAIR_SLOW if kind == "stair" else 1.0))
+	return mins
+
+
 func _deal_posts(open_posts: Dictionary) -> Dictionary:
 	var adults: Array = []
 	for c_v: Variant in citizens:
@@ -1169,6 +1205,8 @@ func _deal_posts(open_posts: Dictionary) -> Dictionary:
 		var pid: String = str(pids[int(pr[2])])
 		if out.has(c2["id"]) or int(left[pid]) <= 0:
 			continue
+		if float(pr[0]) > POST_MAX_M:
+			break                     # (past this the post stays open: a rim guard sent 3.5 h from home ate once a day)
 		out[c2["id"]] = pid
 		left[pid] = int(left[pid]) - 1
 	for pid2: Variant in left:
@@ -1198,17 +1236,25 @@ func _given_name(ci: int, cohort: String) -> String:
 	return str(list[int(_h(ci, 17) * list.size()) % list.size()])
 
 
-func _guard_post(i: int, tier: String) -> String:
-	var posts: Array = []
+## the guard post nearest the guard's door (one on its own tier first: a climb counts 300 m against the other); of
+## posts within 40 m of the nearest, the seed picks, so a street's guards are spread over the posts at hand (picked
+## by the seed alone, a guard could be sent four hours' walk from home: C9, RECONCILE step 2)
+func _guard_post(i: int, tier: String, from: Vector2) -> String:
+	var cands: Array = []
+	var bd := 1e18
 	for id: String in place_ids:
 		var p: Dictionary = places[id]
-		if str(p["kind"]) == "guard" and str(p["tier"]) == tier:
-			posts.append(id)
-	if posts.is_empty():
-		for id: String in place_ids:
-			if str((places[id] as Dictionary)["kind"]) == "guard":
-				posts.append(id)
-	return posts[i % posts.size()] if not posts.is_empty() else ""
+		if str(p["kind"]) != "guard":
+			continue
+		var d: float = (p["door"] as Vector2).distance_to(from) + (0.0 if str(p["tier"]) == tier else 300.0)
+		cands.append([d, id])
+		bd = minf(bd, d)
+	var near: Array = []
+	for cd: Array in cands:
+		if float(cd[0]) <= bd + 40.0:
+			near.append(str(cd[1]))
+	near.sort()
+	return str(near[i % near.size()]) if not near.is_empty() else ""
 
 
 func _cit(id: String) -> Dictionary:
@@ -1312,6 +1358,10 @@ func _choose_task(c: Dictionary) -> void:
 		dest = _nearest_with("DRINK", c, str(c["home"]))
 		act = "DRINK"
 		dur = 5.0
+		# a watch at its post drinks the water kept there, not a walk off the watch to the nearest open well
+		if (role == "guard" or role == "bp_rigger") and at_work and str(c["place"]) == str(c["work"]):
+			dest = str(c["work"])
+			metrics["drinks_at_post"] = int(metrics.get("drinks_at_post", 0)) + 1
 	elif (float(n["eat"]) < 0.35 or (_sched_act(c) == "EAT" and float(n["eat"]) < 0.75)) and _pail_kg(c) >= MEAL and str(c["work"]) != "" \
 			and (at_work or (_sched_act(c) == "EAT" and str(c["place"]) == str(c["work"]))):
 		dest = str(c["work"])
@@ -1376,15 +1426,36 @@ func _nearest_with(act: String, c: Dictionary, fallback: String) -> String:
 	var tier: String = str(hp["tier"])
 	var bd := 1e18 if fallback == "" else ((places[fallback] as Dictionary)["door"] as Vector2).distance_to(from) + (300.0 if str((places[fallback] as Dictionary)["tier"]) != tier else 0.0)
 	var h := _hour_of(clock_min)
+	# (by the walk on the routes where one stands in a place: as the crow flies, a cove's other shore or the rim above
+	# looked near and was four hours round; C6a, RECONCILE step 2)
+	var from_id: String = str(c["place"]) if places.has(str(c["place"])) else str(c["home"])
+	if fallback != "":
+		bd = _walk_between(from_id, fallback) * WALK_M_MIN
 	for id: String in _act_index(act):
 		var p: Dictionary = places[id]
 		if not _in_window(h, p["hours"]):
 			continue
-		var d: float = (p["door"] as Vector2).distance_to(from) + (300.0 if str(p["tier"]) != tier else 0.0)
+		var d: float = (p["door"] as Vector2).distance_to(from)
+		if d >= bd:
+			continue              # (the walk is never shorter than the line: no route needed)
+		d = _walk_between(from_id, id) * WALK_M_MIN
 		if d < bd:
 			bd = d
 			best = id
 	return best
+
+
+var _walk_cache := {}
+
+
+## the walk between two places on the routes, game minutes (cached a pair)
+func _walk_between(a_id: String, b_id: String) -> float:
+	if a_id == b_id:
+		return 0.0
+	var k: String = a_id + ">" + b_id
+	if not _walk_cache.has(k):
+		_walk_cache[k] = _post_walk_min(a_id, b_id)
+	return float(_walk_cache[k])
 
 
 var _acts_ix := {}
@@ -1500,12 +1571,24 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, speed: float 
 		kinds = ["walk", "walk"]
 		tiers = [tier_here, str(p["tier"])]
 	else:
-		var r := find_route(here, (p["door"] as Vector2) if not bool(p["outdoor"]) else target, tier_here, str(p["tier"]), y_here, float(p["y"]))
+		# a place is left by its door and reached by its door, as _walk_between reckons the walk: a spot snapped to the
+		# path of a cove's far shore, and a walk chosen as an hour's went round by the hoists, six hours (a landing's
+		# defenders three hours each way; C6a, RECONCILE step 2)
+		var by_door: bool = true
+		var src_p: Dictionary = places.get(str(c["place"]), {})
+		var from_door: bool = lead.is_empty() and not src_p.is_empty()
+		var r_from: Vector2 = (src_p["door"] as Vector2) if from_door else here
+		var r := find_route(r_from, (p["door"] as Vector2) if by_door else target, tier_here, str(p["tier"]), y_here, float(p["y"]))
 		pts = r["pts"]
 		ys = r["ys"]
 		kinds = r["kinds"]
 		tiers = r["tiers"]
-		if not bool(p["outdoor"]):
+		if from_door:
+			pts.insert(0, here)
+			ys.insert(0, y_here)
+			kinds.insert(0, "walk")
+			tiers.insert(0, tier_here)
+		if by_door:
 			pts.append(target)
 			ys.append(float(p["y"]))
 			kinds.append("walk")
@@ -3006,7 +3089,9 @@ func _raid_task(c: Dictionary) -> bool:
 	var role: String = str(c["role"])
 	var home_tier: String = str((places[c["home"]] as Dictionary)["tier"])
 	var work_tier: String = str((places[c["work"]] as Dictionary)["tier"]) if str(c["work"]) != "" else home_tier
-	if role == "guard" and (work_tier == "cove" or home_tier == "cove") and str(c["age"]) == "adult":
+	var here0: String = str(c["place"]) if places.has(str(c["place"])) else str(c["home"])
+	if role == "guard" and (work_tier == "cove" or home_tier == "cove") and str(c["age"]) == "adult" \
+			and (str(c["act"]) in ["SALLY", "MUSTER"] or _post_walk_min(here0, "bp.raid.target") <= RAID_REACH_MIN):
 		var on_watch: bool = str(c["place"]) == str(c["work"]) and str(c["act"]) == "WORK"
 		if not on_watch and not c.has("muster_at"):
 			c["muster_at"] = clock_min + 9.0
@@ -3015,12 +3100,21 @@ func _raid_task(c: Dictionary) -> bool:
 			return true
 		_assign(c, "bp.raid.target", "SALLY", maxf(1.0, float(raid["t_end"]) + 8.0 - clock_min), RUN_M_MIN)
 		return true
-	if role == "bp_rigger" and work_tier == "cove" and str(c["age"]) == "adult" and (str(c["act"]) in ["WORK", "LOAD", "UNLOAD", "DEFEND"]):
+	# the bell calls those within reach (RAID_REACH_MIN's walk): a cove's far shore was three hours from the wall, and
+	# its riggers spent the raid on the way and the evening coming back (C6a, RECONCILE step 2)
+	var here: String = str(c["place"]) if places.has(str(c["place"])) else str(c["home"])
+	if role == "bp_rigger" and work_tier == "cove" and str(c["age"]) == "adult" and (str(c["act"]) in ["WORK", "LOAD", "UNLOAD", "DEFEND"]) \
+			and (str(c["act"]) == "DEFEND" or _post_walk_min(here, "bp.raid.wall") <= RAID_REACH_MIN):   # (the wall moves with each landing: not cached)
 		_assign(c, "bp.raid.wall", "DEFEND", until, RUN_M_MIN)
 		return true
 	var at_tier: String = str((places.get(str(c["place"]), places[c["home"]]) as Dictionary)["tier"])
 	if at_tier == "cove" or home_tier == "cove":
-		_assign(c, str(c["home"]), "SHELTER", until, RUN_M_MIN)
+		var shelter: String = str(c["home"])
+		if str(c["act"]) != "SHELTER" and _walk_between(here, shelter) > RAID_REACH_MIN:
+			shelter = here            # (too far from home: under the roof at hand)
+		elif str(c["act"]) == "SHELTER":
+			shelter = str(c["place"])
+		_assign(c, shelter, "SHELTER", until, RUN_M_MIN)
 		return true
 	return false
 

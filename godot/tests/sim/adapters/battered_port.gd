@@ -35,6 +35,11 @@ func bind(sc: Node) -> bool:
 		_prev[c["id"]] = [float(n["eat"]), float(n["drink"])]
 		_meals[c["id"]] = 0
 		_drinks[c["id"]] = 0
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--trace="):
+			_trace_role = a.substr(8)
+		if a.begins_with("--trace-id="):
+			_trace_id = a.substr(11)
 	return true
 
 
@@ -67,6 +72,27 @@ func step(m: float) -> void:
 		# with the stored need still high
 		_meals[c["id"]] = int(c.get("meals_n", 0))
 		_drinks[c["id"]] = int(c.get("drinks_n", 0))
+		if (_trace_role != "" and str(c["role"]) == _trace_role) or str(c["id"]) == _trace_id:
+			var key := "%s@%s t1 %s" % [str(c["act"]), str(c["place"]), _stamp(float(c["t1"]))]
+			if str(_trace_last.get(c["id"], "")) != key:
+				_trace_last[c["id"]] = key
+				if not _trace.has(c["id"]):
+					_trace[c["id"]] = []
+				var tsx: PackedFloat32Array = c["ts"]
+				(_trace[c["id"]] as Array).append("%s %s eat %.2f pail %.2f path %.0f m over %.0f min, slot %s" % [_stamp(now()), key, float((c["needs"] as Dictionary)["eat"]),
+					float(sim.call("_pail_kg", c)), float(sim.call("_route_len", c["path"])), (tsx[tsx.size() - 1] - tsx[0]) if tsx.size() >= 2 else 0.0, str(c.get("slot", "-"))])
+
+
+## --trace=<role>: each of that role's assignments (its walk's length and minutes), printed for the three who ate
+## least; --trace-id=<id> the same for one citizen (extra_report)
+var _trace_role := ""
+var _trace_id := ""
+var _trace := {}
+var _trace_last := {}
+
+
+func _stamp(t: float) -> String:
+	return "d%d %02d:%02d" % [int(t / 1440.0), int(fposmod(t, 1440.0) / 60.0), int(fposmod(t, 60.0))]
 
 
 ## the text of one function in a script's source ("" when it has none)
@@ -393,6 +419,18 @@ func extra_report() -> void:
 	print("  goods: %d ships in, %d out, %d porter trips, %d hoist runs (%.0f up, %.0f down), %d cart trips, %.0f made" % [
 		int(mt.get("caravan_arrivals", 0)), int(mt.get("caravan_departures", 0)), int(mt.get("porter_trips", 0)), int(mt.get("hoist_runs", 0)),
 		float(mt.get("hoist_goods_up", 0.0)), float(mt.get("hoist_goods_down", 0.0)), int(mt.get("cart_trips", 0)), float(mt.get("produced", 0.0))])
+	if _trace_role != "" or _trace_id != "":
+		var ids: Array = _trace.keys()
+		ids.sort_custom(func(a: Variant, b: Variant) -> bool: return int(_meals[a]) < int(_meals[b]))
+		for id: Variant in ids.slice(0, 3):
+			var cc: Dictionary = {}
+			for c2: Dictionary in cits:
+				if c2["id"] == id:
+					cc = c2
+			print("  trace %s (%s, shift %s, home %s, work %s, %d meals):" % [id, str(cc.get("role", "")), str(cc.get("shift", "")), str(cc.get("home", "")), str(cc.get("work", "")), int(_meals[id])])
+			for ln: Variant in (_trace[id] as Array):
+				print("    " + str(ln))
+	print("  posts left open for the walk: %d" % int(mt.get("posts_too_far", 0)))
 	var hs: Array = sim.get("hoists")
 	var foot_kg := []
 	for h: Dictionary in hs:

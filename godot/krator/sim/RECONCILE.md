@@ -304,6 +304,22 @@ The audit comes first, so every later step is measured. Each step keeps every to
      after a vigil (C8). The pilgrims are served only where someone is at work (I3: the inn's flatbread and the
      serai's almanacs went with nobody there). The own audit counts a porter on the carry, and the rear of a crate,
      as at work and loaded (C7, C13: the walk is the work; the lead held the whole crate on its books).
+     Battered Port (2026-12-16): C9 passes (9 -> 0), C6a 6, 14 pass and 8 fail. The guards eating once were walking
+     four hours between home, post and drink: a Ring guard is given the guard post nearest its door (by seed alone
+     it was any post on its tier), a watch drinks the water kept at its post, and a post is dealt only within an
+     hour and a half's walk (`POST_MAX_MIN`, by the routes with the stair and the hoist; 102 posts stay open). That
+     shortened the longest commute, the runner's stuck bound, 695 -> 248 min, and showed 150 walks of four hours
+     the old bound hid. Their cause: a walk started from the citizen's spot and ended at the place's spot, and a
+     spot can snap to a stretch of path that meets the rest only by the hoists, so a walk reckoned an hour went
+     round by the cradles in six. A walk now leaves by its place's door and comes in by the destination's door,
+     as `_walk_between` reckons it (cached a pair); places for drink and company are chosen by that walk, not the
+     line and 300 m a climb; the landing bell calls to the wall and the sally only those within an hour
+     (`RAID_REACH_MIN`, measured afresh: the wall moves with each landing), and one too far from home shelters
+     where it stands. Two days: C6a 150 -> 6 (guards and riggers going home to bed), 23 hoist runs (420 up), I2 3.
+     Left: I2's three are the restock (`_end_of_day`): a shop or works draws from the store holding most of a good,
+     a move between two stocks with no carrier, so `cove:14` takes paktong and jade from the quay 305 m off; it
+     wants carriers like the hoist feed. The adapter's `--trace=<role>` and `--trace-id=<id>` print a citizen's
+     assignments with each walk's length and minutes.
      Erewhon's purchases: food bought went straight into the pantry at home while the buyer stood at the shop. It
      now goes into the buyer's bag (`BAG_KG` 8 kg, counted in `_sum_goods`), emptied into the pantry when the buyer
      is home; a hungry citizen with food in the bag goes home to eat. With the food a walk away, every hungry askari
