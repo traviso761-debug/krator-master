@@ -2,12 +2,12 @@
  "compiler_version": 2,
  "culture": "bandits",
  "module": "z_outlaw_w3f_headgear",
- "compile_seconds": 46.01,
- "male_count": 43,
- "female_count": 41,
+ "compile_seconds": 66.95,
+ "male_count": 42,
+ "female_count": 40,
  "prop_count": 0,
- "avg_garment_kb": 314.8,
- "total_glb_mb": 25.82,
+ "avg_garment_kb": 316.5,
+ "total_glb_mb": 25.34,
  "people": null,
  "male_items": [
   {
@@ -899,42 +899,6 @@
     0.22,
     0.18,
     0.14
-   ],
-   "made_by": "godot_native_v2",
-   "godot_native": true,
-   "role": "outlaw"
-  },
-  {
-   "id": "bdt_m_hg_bf13_reed_hat",
-   "name": "Goldclaw Drover's Black-Lacquered Reed Hat",
-   "slot": "head",
-   "glb": "pieces/mpfb_male/bdt_m_hg_bf13_reed_hat.glb",
-   "culture": "bandits",
-   "covers_hair": true,
-   "crease_uv2": true,
-   "edge_bevel": 0.0062,
-   "mesh_tangents": true,
-   "mip_var_lo": [
-    0.0,
-    0.00236,
-    0.0038,
-    0.00456
-   ],
-   "mip_var_hi": [
-    0.00476,
-    0.00483,
-    0.00486,
-    0.00487
-   ],
-   "detail_layer": 2,
-   "detail_scale": [
-    10.0,
-    10.0
-   ],
-   "anisotropy": [
-    0.24,
-    1.0,
-    0.0
    ],
    "made_by": "godot_native_v2",
    "godot_native": true,
@@ -2636,42 +2600,6 @@
    "role": "outlaw"
   },
   {
-   "id": "bdt_f_hg_bf13_reed_hat",
-   "name": "Goldclaw Drover's Black-Lacquered Reed Hat",
-   "slot": "head",
-   "glb": "pieces/mpfb_female/bdt_f_hg_bf13_reed_hat.glb",
-   "culture": "bandits",
-   "covers_hair": true,
-   "crease_uv2": true,
-   "edge_bevel": 0.0062,
-   "mesh_tangents": true,
-   "mip_var_lo": [
-    0.0,
-    0.00236,
-    0.00378,
-    0.00455
-   ],
-   "mip_var_hi": [
-    0.00476,
-    0.00483,
-    0.00486,
-    0.00487
-   ],
-   "detail_layer": 2,
-   "detail_scale": [
-    10.0,
-    10.0
-   ],
-   "anisotropy": [
-    0.24,
-    1.0,
-    0.0
-   ],
-   "made_by": "godot_native_v2",
-   "godot_native": true,
-   "role": "outlaw"
-  },
-  {
    "id": "bdt_f_hg_bf14_frill_cap",
    "name": "Ifrilen Breaker's Crimson Lacquer Cap, Frill & Tin Mirror",
    "slot": "head",
@@ -4336,40 +4264,6 @@
   },
   {
    "people_id": "bandits",
-   "tier_id": "bf13_drover",
-   "share": 0.006,
-   "label": "BF-13 Goldclaw Drover (Chitin Vest, Reed Cuffs, Sledge Goad)",
-   "male": {
-    "region": "bf13_goldclaws",
-    "label": "BF-13 Goldclaw Drover (Chitin Vest, Reed Cuffs, Sledge Goad)",
-    "head": "bdt_m_hg_bf13_reed_hat",
-    "torso": "bdt_m_bf13_chitin_collar",
-    "gloves": "bdt_m_bf13_reed_cuffs",
-    "legs": "bdt_m_bf13_split_apron",
-    "feet": "bdt_m_bf13_bone_sandals",
-    "back": "bdt_m_bf13_fodder_creel",
-    "hold": {
-     "R": "liz_gila_sledge_venom_goad"
-    },
-    "body_from": "lizardmen"
-   },
-   "female": {
-    "region": "bf13_goldclaws",
-    "label": "BF-13 Goldclaw Drover (Chitin Vest, Reed Cuffs, Sledge Goad)",
-    "head": "bdt_f_hg_bf13_reed_hat",
-    "torso": "bdt_f_bf13_chitin_collar",
-    "gloves": "bdt_f_bf13_reed_cuffs",
-    "legs": "bdt_f_bf13_split_apron",
-    "feet": "bdt_f_bf13_bone_sandals",
-    "back": "bdt_f_bf13_fodder_creel",
-    "hold": {
-     "R": "liz_gila_sledge_venom_goad"
-    },
-    "body_from": "lizardmen"
-   }
-  },
-  {
-   "people_id": "bandits",
    "tier_id": "bf14_breaker",
    "share": 0.005874,
    "label": "BF-14 Ifrilen Breaker (Rawhide Breeches, Lead Ropes, Tin Mirrors)",
@@ -5255,6 +5149,40 @@
       0.5
      ]
     ]
+   }
+  },
+  {
+   "people_id": "bandits",
+   "tier_id": "bf13_drover",
+   "share": 0.006,
+   "label": "BF-13 Goldclaw Drover (Chitin Vest, Reed Cuffs, Sledge Goad)",
+   "male": {
+    "region": "bf13_goldclaws",
+    "label": "BF-13 Goldclaw Drover (Chitin Vest, Reed Cuffs, Sledge Goad)",
+    "head": "bdt_m_bf13_reed_band",
+    "torso": "bdt_m_bf13_chitin_collar",
+    "gloves": "bdt_m_bf13_reed_cuffs",
+    "legs": "bdt_m_bf13_split_apron",
+    "feet": "bdt_m_bf13_bone_sandals",
+    "back": "bdt_m_bf13_fodder_creel",
+    "hold": {
+     "R": "liz_gila_sledge_venom_goad"
+    },
+    "body_from": "lizardmen"
+   },
+   "female": {
+    "region": "bf13_goldclaws",
+    "label": "BF-13 Goldclaw Drover (Chitin Vest, Reed Cuffs, Sledge Goad)",
+    "head": "bdt_f_bf13_reed_band",
+    "torso": "bdt_f_bf13_chitin_collar",
+    "gloves": "bdt_f_bf13_reed_cuffs",
+    "legs": "bdt_f_bf13_split_apron",
+    "feet": "bdt_f_bf13_bone_sandals",
+    "back": "bdt_f_bf13_fodder_creel",
+    "hold": {
+     "R": "liz_gila_sledge_venom_goad"
+    },
+    "body_from": "lizardmen"
    }
   }
  ]

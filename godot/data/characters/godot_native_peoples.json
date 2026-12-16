@@ -34256,10 +34256,6 @@
      0.002597
     ],
     [
-     "bf13_drover",
-     0.006
-    ],
-    [
      "bf14_breaker",
      0.005874
     ],
@@ -34338,6 +34334,10 @@
     [
      "pf08_speaker",
      0.001345
+    ],
+    [
+     "bf13_drover",
+     0.006
     ],
     [
      "boss_skein_cutter_bf04",
@@ -35666,7 +35666,7 @@
      "bf13_drover": {
       "region": "bf13_goldclaws",
       "label": "BF-13 Goldclaw Drover (Chitin Vest, Reed Cuffs, Sledge Goad)",
-      "head": "bdt_m_hg_bf13_reed_hat",
+      "head": "bdt_m_bf13_reed_band",
       "torso": "bdt_m_bf13_chitin_collar",
       "gloves": "bdt_m_bf13_reed_cuffs",
       "legs": "bdt_m_bf13_split_apron",
@@ -37304,7 +37304,7 @@
      "bf13_drover": {
       "region": "bf13_goldclaws",
       "label": "BF-13 Goldclaw Drover (Chitin Vest, Reed Cuffs, Sledge Goad)",
-      "head": "bdt_f_hg_bf13_reed_hat",
+      "head": "bdt_f_bf13_reed_band",
       "torso": "bdt_f_bf13_chitin_collar",
       "gloves": "bdt_f_bf13_reed_cuffs",
       "legs": "bdt_f_bf13_split_apron",

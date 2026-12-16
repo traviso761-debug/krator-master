@@ -381,11 +381,8 @@ def d_bf12_warleader(S: hg.Skull, px: str):
     return parts, False
 
 
-# ---- BF-13 the Goldclaws (lizardmen heads: their casques stay; the drover's reed band gets a reed sun-crown) -----
-def d_bf13_drover(S: hg.Skull, px: str):
-    reed = P("lf_reed", 0.05, [B("bottom", 0.0, 0.08, "solid", "lf_lac")], fabric="straw.reed.plaited")
-    parts = hg.kasa(f"{px}_reed_hat", reed, P("lf_lac", 0.03, fabric="straw.reed.plaited"), S, r_out=0.190, rise=0.085, f_seat=0.08, dome_k=0.10)
-    return parts, False
+# ---- BF-13 the Goldclaws: lizardmen heads (mod_head_lizard) carry no human skull, so their casques and the drover's
+# reed band (W2, through the lizardmen compiler) stay; a hat on the human skull sat inside the snout (render 2026-12-16)
 
 
 # ---- BF-14 the Ifrilen (Red Frills) -----------------------------------------------------------------------------
@@ -701,7 +698,6 @@ DESIGNS: Dict[str, Tuple[str, str, Callable]] = {
     "bf12_raider": ("bf12_war_roll", "Dust-Devil's Headcloth, Rolled Sadu War-Band & Eagle Feather", d_bf12_raider),
     "bf12_scout": ("bf12_fox_hood", "Dust-Devil Scout's Fox-Pelt Hood & Indigo Litham", d_bf12_scout),
     "bf12_war_party_leader": ("bf12_bison_cap", "War-Party Leader's Bison-Horn Cap & Crow Trailer", d_bf12_warleader),
-    "bf13_drover": ("bf13_reed_hat", "Goldclaw Drover's Black-Lacquered Reed Hat", d_bf13_drover),
     "bf14_breaker": ("bf14_frill_cap", "Ifrilen Breaker's Crimson Lacquer Cap, Frill & Tin Mirror", d_bf14_breaker),
     "bf14_rider": ("bf14_tagelmust", "Ifrilen Rider's Wound Indigo Tagelmust, Veil & Tin Mirror", d_bf14_rider),
     "bf14_lieutenant": ("bf14_tagelmust_frill", "Ifrilen Lieutenant's Tagelmust & Crimson War-Frill", d_bf14_lieutenant),
@@ -771,6 +767,9 @@ def _worker(job: Tuple[str, str]) -> Dict[str, Any]:
     return ent
 
 
+RESTORED = {"bf13_drover": "bf13_reed_band"}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--workers", type=int, default=6)
@@ -812,6 +811,17 @@ def main(argv=None) -> int:
                 o["head"] = f"bdt_{sex[0]}_hg_{key}"
                 pt[sex] = o
                 print(f"[audit] {tid} ({sex[0]}): head {old} -> {o['head']}")
+        patches.append(pt)
+    # tiers an earlier W3f run re-hatted and this one hands back to their W2 heads
+    for tid, key in RESTORED.items():
+        pt = {"people_id": "bandits", "tier_id": tid, "share": shares.get(tid, 0.0), "label": (Bn.get("tier_labels") or {}).get(tid, tid)}
+        for sex in ("male", "female"):
+            if tid in Bn["outfits"][sex]:
+                o = dict(Bn["outfits"][sex][tid])
+                old = o.get("head")
+                o["head"] = f"bdt_{sex[0]}_{key}"
+                pt[sex] = o
+                print(f"[audit] {tid} ({sex[0]}): head {old} -> {o['head']} (restored)")
         patches.append(pt)
     gnat.write_culture_manifest(culture_id="bandits", people_entry=None, male_items=items["m"], female_items=items["f"],
                                 props_list=[], elapsed_sec=time.perf_counter() - t0,

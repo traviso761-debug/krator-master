@@ -30,7 +30,7 @@ import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterator, List, Tuple
+from typing import Any, Callable, Dict, Iterator, List, Sequence, Tuple
 
 import numpy as np
 
@@ -142,8 +142,18 @@ HEROES: Dict[str, Tuple[str, str, str]] = {
 # a crimson lacquer obi with the cholet stripes of the Xanadu monasteries, black pleated hakama hemmed in cholet bands,
 # kyahan and tabi; a black lacquer jingasa with the wheel at its front and a turquoise finial over the shinobi's zukin
 # =================================================================================================================
-def kataginu_wings(name: str, paint: Any, reach: float = 0.075, lift: float = 0.034, depth: float = 0.150,
-                   rows: int = 7, cols: int = 9) -> List[Any]:
+def _flat_parts(xs: Any) -> List[Any]:
+    out: List[Any] = []
+    for x in (xs if isinstance(xs, (list, tuple)) else [xs]):
+        if isinstance(x, (list, tuple)):
+            out += _flat_parts(x)
+        elif x is not None:
+            out.append(x)
+    return out
+
+
+def kataginu_wings(name: str, paint: Any, host_parts: Sequence[Any] = (), reach: float = 0.11, lift: float = 0.022,
+                   depth: float = 0.150, rows: int = 7, cols: int = 9) -> List[Any]:
     """The kataginu's stiff shoulder wings: a flat starched panel on each shoulder from the side of the neck out past the
     point of the shoulder (`reach`), standing `lift` over the trapezius and the acromion (rays down onto the body), rigid on
     Spine2."""
@@ -162,14 +172,20 @@ def kataginu_wings(name: str, paint: Any, reach: float = 0.075, lift: float = 0.
                 z0 = core.SHOULDER + 0.12
                 t = core.first_hit(np.array([xx, yy, z0]), np.array([0.0, 0.0, -1.0]), maxd=0.30)
                 Z[a_, b_] = (z0 - t) if t is not None else -1.0
+        # the garments under it (the kosode's trunk and sleeves stand 2-3 cm over the body at the shoulder's point)
+        HP = np.concatenate([np.asarray(h.P, dtype=np.float64).reshape(-1, 3) for h in _flat_parts(host_parts)]) if host_parts else np.zeros((0, 3))
+        for a_, yy in enumerate(ys):
+            for b_, xx in enumerate(xs):
+                if len(HP):
+                    m = (np.abs(HP[:, 0] - xx) < 0.016) & (np.abs(HP[:, 1] - yy) < 0.016)
+                    if m.any():
+                        Z[a_, b_] = max(Z[a_, b_], float(HP[m, 2].max()))
         top = Z.max(axis=0)
         last = top[top > 0].min() if (top > 0).any() else core.SHOULDER
         top = np.where(top > 0, top, last)
-        # a straight starched line from the neck to the tip, never under the body's own line plus the lift
-        z_line = np.linspace(top[0], top[-1], cols)
-        z_line = np.maximum(z_line, top) + lift
-        for _ in range(2):
-            z_line[1:-1] = np.maximum(0.25 * z_line[:-2] + 0.5 * z_line[1:-1] + 0.25 * z_line[2:], top[1:-1] + lift)
+        # a straight starched line from the neck to the tip, raised until nothing under it comes within the lift
+        z_line = np.linspace(top[0], top[-1] + 0.010, cols) + lift
+        z_line += max(0.0, float((top + lift - z_line).max()))
         Q = np.zeros((rows, cols, 3))
         for a_, yy in enumerate(ys):
             v = abs(a_ / (rows - 1) - 0.5) * 2.0
@@ -192,8 +208,8 @@ def build_shadow_abbot(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     p_kosode = P("xb_black_silk", 0.04, [B("bottom", 0.0, 0.03, "solid", "hb_violet")], fabric="cloth.silk.slub")
     p_brocade = P("hb_violet_dk", 0.04, [B("bottom", 0.0, 0.05, "solid", "xb_gilt"), B("top", 0.0, 0.03, "solid", "xb_gilt")],
                   [PN(0.0, 1.0, "ob_xan_wheel", "xb_gilt", "hb_violet_dk", 0.22)], fabric="cloth.silk.shot")
-    p_wing = P("hb_violet_dk", 0.03, [B("bottom", 0.0, 0.06, "solid", "xb_gilt"), B("top", 0.0, 0.06, "solid", "xb_gilt")],
-               [PN(0.0, 1.0, "ob_xan_wheel", "xb_gilt", "hb_violet_dk", 0.30)], fabric="cloth.silk.shot")
+    p_wing = P("hb_violet", 0.03, [B("bottom", 0.0, 0.08, "solid", "xb_gilt"), B("top", 0.0, 0.08, "solid", "xb_gilt")],
+               [PN(0.0, 1.0, "ob_xan_wheel", "xb_gilt", "hb_violet", 0.30)], fabric="cloth.silk.shot")
     p_obi = P("xb_lac", 0.04, [B("bottom", 0.0, 0.12, "ob_xan_cholet", "xb_gilt", "xb_lac", 0.20), B("top", 0.0, 0.12, "ob_xan_cholet", "xb_gilt", "xb_lac", 0.20)],
               fabric="cloth.silk.shot")
     p_hakama = P("xb_black", 0.05, [B("bottom", 0.0, 0.06, "ob_xan_cholet", "xb_gilt", "xb_lac", 0.16), B("bottom", 0.06, 0.07, "solid", "xb_gilt")],
@@ -250,7 +266,7 @@ def build_shadow_abbot(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     fl = ob.chest_plate(f"{px}_kg_fl", tr, p_brocade, core.TOP - 0.020, core.WAIST - 0.030, ang_span=(0.60 * math.pi, 0.93 * math.pi), clearance=0.0100)
     fr_ = ob.chest_plate(f"{px}_kg_fr", tr, p_brocade, core.TOP - 0.020, core.WAIST - 0.030, ang_span=(1.07 * math.pi, 1.40 * math.pi), clearance=0.0100)
     bk_ = ob.chest_plate(f"{px}_kg_bk", tr, p_brocade, core.TOP - 0.020, core.WAIST - 0.030, ang_span=(-0.42 * math.pi, 0.42 * math.pi), clearance=0.0100)
-    wings = kataginu_wings(f"{px}_kg_wing", p_wing)
+    wings = kataginu_wings(f"{px}_kg_wing", p_wing, host_parts=[tr, slv])
     obi = ob.belt(f"{px}_obi", p_obi, [tr, fl, fr_, bk_], hi=0.050, lo=0.046)
     marks = []
     for nm, x in (("L", 0.085), ("R", -0.085)):
@@ -264,7 +280,9 @@ def build_shadow_abbot(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     items.append(torso)
     items.append(HERO(f"{px}_tekko", "the Shadow Abbot's Gilt-Cuffed Lacquer Tekko", "gloves",
                       pf.forged_plate_gauntlets(f"{px}_glv", p_lac, p_gilt, couter=True, f0=0.46)))
-    legs = list(trousers(f"{px}_hakama", p_hakama, ease=0.018, ease_end=0.0072, bag=0.024, cuff=core.ANKLE + 0.024))
+    # full pleated hakama (Shumari's cut, bagged wider), the pleats in the relief
+    import shumari_native as shm
+    legs = shm._shm_hakama_or_shalwar(f"{px}_hakama", p_hakama, pleated=True, bag=0.040)
     feet = list(boots(f"{px}_kyahan", p_leather, P("xb_black_silk", 0.05, [B("top", 0.0, 0.08, "solid", "xb_gilt")], fabric="cloth.silk.slub"),
                       top=0.44, wraps=3, wrap_paint=P("xb_lac", 0.04, fabric="cloth.silk.slub"), cuff_paint=p_leather, ease_top=0.030))
     items.append(HERO(f"{px}_hakama", "the Shadow Abbot's Pleated Black Hakama, Cholet-Hemmed", "legs", legs, legged=True))
