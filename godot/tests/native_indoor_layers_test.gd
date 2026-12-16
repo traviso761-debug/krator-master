@@ -322,6 +322,10 @@ func _run() -> void:
 			var fwd := -sp.transform.basis.z
 			sp_ok = sp_ok and sp.light_cull_mask == KitLighting.BOTH_LAYERS and fwd.y < -0.2 and Vector3(fwd.x, 0, fwd.z).normalized().dot(douts[k]) > 0.95
 		ok("%s door spill: a spot in each of its first two doors (%d), both layers, aimed out and down" % [pid, n_doors], sp_ok, "%d spots" % spills.size())
+		# the interior probe's box takes in outside faces of a stepped piece: its ambient and reflection stay indoors
+		var iprobe: ReflectionProbe = bset.get("interior_probe", null)
+		if iprobe != null:
+			ok("%s interior probe reaches the indoor layer only" % pid, iprobe.reflection_mask == KitLighting.INDOOR_LAYER, "mask %d" % iprobe.reflection_mask)
 		resid.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) > float(y[0]))
 		var by_role := {}
 		for rs in resid:
@@ -384,6 +388,9 @@ func _run() -> void:
 	var spill2 := 0
 	for b_v in ((root2.get_meta("lighting_rig", {}) as Dictionary).get("buildings", []) as Array):
 		spill2 += ((b_v as Dictionary).get("spill_lights", []) as Array).size()
+		var ip2: ReflectionProbe = (b_v as Dictionary).get("interior_probe", null)
+		if ip2 != null and ip2.reflection_mask == KitLighting.INDOOR_LAYER:
+			both2 = false
 		for l_v in ((b_v as Dictionary)["artificial_lights"] as Array):
 			if (l_v as OmniLight3D).light_cull_mask != KitLighting.BOTH_LAYERS:
 				both2 = false

@@ -1055,6 +1055,11 @@ static func _add_building_lights_now(rig: Dictionary, info: Dictionary, register
 		interior_probe.ambient_color = amb_col
 		interior_probe.ambient_color_energy = 0.36
 		interior_probe.update_mode = ReflectionProbe.UPDATE_ONCE
+		# INDOOR LAYERS: the probe's box is the rooms' bounds, so a stepped building's lower roof and the upper storey's
+		# outer wall above it sit inside it and took its warm ambient and the lamp-lit room's reflection. Split by side,
+		# only the indoor layer takes the probe; the outside layer keeps the sky's
+		if not indoor_rooms.is_empty():
+			interior_probe.reflection_mask = INDOOR_LAYER
 		interior_probe.visible = false
 		holder.add_child(interior_probe)
 		rig["total_probes"] = int(rig.get("total_probes", 0)) + 1
