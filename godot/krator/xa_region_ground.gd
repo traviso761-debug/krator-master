@@ -68,6 +68,8 @@ func _init() -> void:
 	# shader's foam shows only at its strongest); --no-river-pillow: the bake's own
 	if not OS.get_cmdline_user_args().has("--no-river-pillow"):
 		water_pillow = 1.0
+	# the clear look on its rivers and lakes (KWaterBake.clear_material; --no-clear-water off)
+	water_clear = KWaterBake.clear_on()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--far-lite="):
 			far_lite_lv = clampi(int(a.substr(11)), 1, LEVEL_CELLS.size() - 1)
@@ -1778,6 +1780,63 @@ static func _unit_mesh(src: ArrayMesh, mat: Material) -> ArrayMesh:
 	return out
 
 
+## THE ROCKS UNDERFOOT (2026-12-15): each rock near the walker a convex shape on the walker's ground, its boulder's hull
+## stretched and turned as it is drawn (_stream_extras), out to ROCK_COL_R m round the ground's window (the walker stays
+## within COL_MOVE of its centre). --no-rock-collision: none
+const ROCK_COL_R := 260.0
+var rock_collide := not OS.get_cmdline_user_args().has("--no-rock-collision")
+static var _rock_hulls: Array = []
+
+
+## each rock shape's hull, unit-sized as its mesh (x and z -0.5..0.5, y 0..1)
+static func rock_hulls() -> Array:
+	if _rock_hulls.is_empty():
+		for m: ArrayMesh in rock_meshes():
+			var sh := m.create_convex_shape(true, true)
+			_rock_hulls.append(sh.points if sh != null else PackedVector3Array())
+	return _rock_hulls
+
+
+func _collision_extras(body: StaticBody3D, c: Vector2) -> void:
+	if rocks.is_empty() or not rock_collide:
+		return
+	var t0 := Time.get_ticks_usec()
+	var hulls := rock_hulls()
+	var seen := {}
+	var n := 0
+	var R := ROCK_COL_R
+	for cj in range(floori((c.y - R) / ROCK_CELL), floori((c.y + R) / ROCK_CELL) + 1):
+		for ci in range(floori((c.x - R) / ROCK_CELL), floori((c.x + R) / ROCK_CELL) + 1):
+			var lst: Variant = rock_grid.get(ci * 65536 + cj)
+			if lst == null:
+				continue
+			for i in (lst as PackedInt32Array):
+				if seen.has(i):
+					continue
+				seen[i] = true
+				var o := i * ROCK_STRIDE
+				if Vector2(rocks[o] - c.x, rocks[o + 1] - c.y).length() > R:
+					continue
+				var hull: PackedVector3Array = hulls[i % ROCK_KINDS]
+				if hull.is_empty():
+					continue
+				var r := rocks[o + 2]
+				var bas := Basis(Vector3.UP, rocks[o + 6]) * Basis.from_scale(Vector3(2.0 * r, rocks[o + 5] - rocks[o + 4], 2.0 * r * rocks[o + 3]))
+				var pts := PackedVector3Array()
+				pts.resize(hull.size())
+				for k in hull.size():
+					pts[k] = bas * hull[k]
+				var sh := ConvexPolygonShape3D.new()
+				sh.points = pts
+				var cs := CollisionShape3D.new()
+				cs.shape = sh
+				cs.position = Vector3(rocks[o], rocks[o + 4], rocks[o + 1])
+				body.add_child(cs)
+				n += 1
+	stats["rock_colliders"] = n
+	stats["rock_collide_ms"] = float(Time.get_ticks_usec() - t0) / 1000.0
+
+
 ## a texture through the cook (krator/cook.gd), or null where the file is missing or an LFS pointer (xa_flora._cook_tex's guard)
 static func _rock_tex(path: String, role: String) -> Texture2D:
 	if not FileAccess.file_exists(path):
@@ -2313,6 +2372,8 @@ func _lake_clipped(parent: Node3D, L: Dictionary) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = STILL_SHADER
 	KWaterBake.shore_material(mat)   # the shore (krator/water_bake.gd; --no-water-shore off)
+	if water_clear:
+		KWaterBake.clear_material(mat, 2.0)
 	mat.set_shader_parameter("colour", lake_colour)
 	mat.set_shader_parameter("roughness", 0.05)
 	var mi := MeshInstance3D.new()
@@ -2455,6 +2516,8 @@ func _lake_sheet(parent: Node3D, key: String, rows: Array) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = STILL_SHADER
 	KWaterBake.shore_material(mat)   # the shore (krator/water_bake.gd; --no-water-shore off)
+	if water_clear:
+		KWaterBake.clear_material(mat, 2.0)
 	mat.set_shader_parameter("colour", lake_colour)
 	mat.set_shader_parameter("roughness", 0.05)
 	mat.set_shader_parameter("edge_fade", open_n > 0)

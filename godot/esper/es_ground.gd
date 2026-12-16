@@ -86,6 +86,8 @@ var water_slope_run := 0.0
 var water_foam := {}
 ## the flow bake's white water round what breaks the surface, at its strongest (KWaterBake.flow_texture pillow)
 var water_pillow := 0.7
+## the ribbons wear KWaterBake's clear look (the bed seen through them, caustics) where a region sets it
+var water_clear := false
 
 
 func load_data() -> bool:
@@ -786,6 +788,8 @@ func _lake(parent: Node3D, L: Dictionary) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = STILL_SHADER
 	KWaterBake.shore_material(mat)   # the shore (krator/water_bake.gd; --no-water-shore off)
+	if water_clear:
+		KWaterBake.clear_material(mat, 2.0)
 	mat.set_shader_parameter("edge_fade", open_n > 0)
 	mat.set_shader_parameter("colour", L.get("colour", lake_colour))
 	mat.set_shader_parameter("roughness", 0.05)
@@ -1097,6 +1101,8 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 		KWaterBake.flow_tex_material(mat, ftex["tex"])
 	for key: String in water_foam:
 		mat.set_shader_parameter(key, water_foam[key])
+	if water_clear:
+		KWaterBake.clear_material(mat)
 	var mi := MeshInstance3D.new()
 	mi.name = name
 	mi.mesh = m

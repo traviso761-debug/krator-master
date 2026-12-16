@@ -12,6 +12,10 @@ extends SceneTree
 ##      (negative: without those rows, more of it on the steep rivers);
 ##   7. the steep rivers are white where they break, not all over: their slope foam streaks them, white nowhere (negative: the
 ##      shader's own foam, white on over a fifth of them).
+##   8. the walker stands on the rocks: rays down onto those round it stop in their upper half (negative: without their
+##      shapes, through to the bed).
+##   9. the clear look (the bed seen through the water, caustics: KWaterBake.clear_material, after QZVFX water3d) on the
+##      rivers and the lakes (negative: a ribbon built with it off).
 ##   Prints the rockiest stretches (for the GPU shots).
 ##   godot --headless --path godot --script res://tests/water/river_rapids_test.gd -- --drawn
 const XaRegion := preload("res://krator/xa_region_ground.gd")
@@ -23,6 +27,8 @@ var fails := 0
 var passes := 0
 var done := false
 var frames_after := 0
+var col_phase := 0          # 8: the walker's ground remade round a rock, waited on for the physics (frames)
+var col_c := Vector3.ZERO
 
 
 func ok(what: String, cond: bool, detail := "") -> void:
@@ -47,7 +53,7 @@ func _initialize() -> void:
 func _process(_dt: float) -> bool:
 	if done:
 		return true
-	if Time.get_ticks_msec() - t0 > 600000:
+	if col_phase == 0 and Time.get_ticks_msec() - t0 > 600000:
 		ok("the drawn world carved its rivers within 10 min", false)
 		_finish()
 		return true
@@ -57,9 +63,60 @@ func _process(_dt: float) -> bool:
 	frames_after += 1
 	if frames_after < 120:
 		return false
-	_checks()
-	_finish()
-	return true
+	if col_phase == 0:
+		_checks()
+		col_phase = 1
+		return false
+	col_phase += 1
+	if col_phase == 4:
+		_col_checks(true)
+		region.set("rock_collide", false)
+		region.call("collide_now", col_c)
+	elif col_phase == 8:
+		_col_checks(false)
+		region.set("rock_collide", true)
+		_finish()
+		return true
+	return false
+
+
+## 8: rays down onto the rocks within 100 m of col_c stop in each rock's upper half (on: a walker stands on them; off, the
+## negative: they fall through to the bed)
+func _col_checks(on: bool) -> void:
+	var rk: PackedFloat32Array = region.get("rocks")
+	var st := XaRegion.ROCK_STRIDE
+	var body: Node3D = null
+	for n in scene.find_children("GroundCollision", "StaticBody3D", true, false):
+		body = n
+		break
+	if body == null:
+		ok("the walker's ground is there to stand rocks on", false)
+		return
+	var space := scene.get_world_3d().direct_space_state
+	var tried := 0
+	var held := 0
+	for i in rk.size() / st:
+		var o := i * st
+		if Vector2(rk[o] - col_c.x, rk[o + 1] - col_c.z).length() > 100.0:
+			continue
+		tried += 1
+		var base := rk[o + 4]
+		var top := rk[o + 5]
+		var a := body.global_transform * Vector3(rk[o], top + 5.0, rk[o + 1])
+		var b := body.global_transform * Vector3(rk[o], base - 3.0, rk[o + 1])
+		var q := PhysicsRayQueryParameters3D.create(a, b)
+		var hit := space.intersect_ray(q)
+		if not hit.is_empty():
+			var y := (body.global_transform.affine_inverse() * (hit["position"] as Vector3)).y
+			if y > base + 0.5 * (top - base):
+				held += 1
+	var share := float(held) / maxf(float(tried), 1.0)
+	var cols := int((region.get("stats") as Dictionary).get("rock_colliders", 0))
+	if on:
+		ok("the walker stands on the rocks: rays down stop in their upper half (%d near the walker)" % tried, tried >= 20 and share > 0.9,
+			"%d of %d, %d shapes, %.1f ms" % [held, tried, cols, float((region.get("stats") as Dictionary).get("rock_collide_ms", 0.0))])
+	else:
+		ok("  negative: without their shapes the rays fall through to the bed", share < 0.1, "%d of %d" % [held, tried])
 
 
 func _finish() -> void:
@@ -343,6 +400,54 @@ func _checks() -> void:
 		"%.0f%% white, mean foam %.2f (the three steepest)" % [100.0 * wf_on, mean_on])
 	ok("  negative: with the shader's own foam and the slope from row to row, white on over a fifth, twice the mean",
 		wf_off > 0.2 and mean_off > 2.0 * mean_on, "%.0f%% white, mean %.2f" % [100.0 * wf_off, mean_off])
+	# 9: the clear look (KWaterBake.clear_material) on the rivers and the lakes, its caustics loaded; negative: a ribbon
+	# built with it off has none
+	var b9: Array = _build(_river("xd.river.17"))
+	var m9 := (b9[1] as MeshInstance3D).material_override as ShaderMaterial if b9[1] != null else null
+	var riv_clear: bool = m9 != null and m9.get_shader_parameter("clear_look") == true and m9.get_shader_parameter("caustic_tex") is Texture2D
+	(b9[0] as Node).free()
+	var lakes_n := 0
+	var lakes_clear := 0
+	var imported := 0
+	var unclear: Array = []
+	var wn: Node = region.get("water_node")
+	for mi: Node in (wn.find_children("*", "MeshInstance3D", true, false) if wn != null else []):
+		var sm := (mi as MeshInstance3D).material_override as ShaderMaterial
+		if sm != null and sm.shader != null and sm.shader.resource_path.ends_with("water_still.gdshader") and sm.get_shader_parameter("shore") == true:
+			# (the region's own lakes, under its water node: a station's pools keep their own look)
+			if mi.has_meta("water_shore"):
+				imported += 1
+				continue
+			lakes_n += 1
+			if sm.get_shader_parameter("clear_look") == true:
+				lakes_clear += 1
+			elif unclear.size() < 4:
+				unclear.append("%s (under %s)" % [mi.name, mi.get_parent().name])
+	ok("the clear look on the rivers and the lakes, its caustics loaded", riv_clear and lakes_n > 0 and lakes_clear == lakes_n,
+		"river %s, %d of %d of the region's lakes (%d imported waters among them as they were) %s" % [riv_clear, lakes_clear, lakes_n, imported, ", ".join(unclear)])
+	region.set("water_clear", false)
+	var b9n: Array = _build(_river("xd.river.17"))
+	var m9n := (b9n[1] as MeshInstance3D).material_override as ShaderMaterial if b9n[1] != null else null
+	ok("  negative: a ribbon built with it off has none", m9n != null and m9n.get_shader_parameter("clear_look") != true)
+	(b9n[0] as Node).free()
+	region.set("water_clear", true)
+	# 8 (in two frames' time): the walker's ground remade round the rockiest river's densest rock
+	var rk: PackedFloat32Array = region.get("rocks")
+	if rk.size() >= XaRegion.ROCK_STRIDE:
+		var bi := 0
+		var bn := -1
+		for i in range(0, rk.size() / XaRegion.ROCK_STRIDE, 37):
+			var cnt := 0
+			for j in range(0, rk.size() / XaRegion.ROCK_STRIDE, 7):
+				if Vector2(rk[j * XaRegion.ROCK_STRIDE] - rk[i * XaRegion.ROCK_STRIDE], rk[j * XaRegion.ROCK_STRIDE + 1] - rk[i * XaRegion.ROCK_STRIDE + 1]).length() < 60.0:
+					cnt += 1
+			if cnt > bn:
+				bn = cnt
+				bi = i
+		col_c = Vector3(rk[bi * XaRegion.ROCK_STRIDE], 0.0, rk[bi * XaRegion.ROCK_STRIDE + 1])
+	# (the scene's own frame would move the ground's window back round its eye: held still for the rest of the test)
+	scene.set_process(false)
+	region.call("collide_now", col_c)
 	# the rockiest stretches, for the shots
 	for id: String in rock_of.keys():
 		var mine: PackedInt32Array = rock_of[id]

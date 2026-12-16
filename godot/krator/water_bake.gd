@@ -754,3 +754,34 @@ static func shore_still(mi: MeshInstance3D, ground := Callable(), force := false
 static func shore_material(sm: ShaderMaterial) -> void:
 	if sm != null and shore_on():
 		sm.set_shader_parameter("shore", true)
+
+
+## THE CLEAR LOOK (2026-12-15, after QZVFX water3d, CC0: water_flow / water_still clear_look): the bed seen through the water
+## as the light that left it, dimmed along the view ray, with caustics in the shallows. On a water_flow or water_still
+## material (a still one also needs its shore). --no-clear-water: off
+const CAUSTIC_PATH := "res://shaders/tex/water_caustics.png"
+static var _caustic_tex: Texture2D = null
+
+
+static func clear_on() -> bool:
+	return not OS.get_cmdline_user_args().has("--no-clear-water")
+
+
+## the caustic pattern (QZVFX's, one channel), read straight from its file (no import) with its mipmaps
+static func caustic_texture() -> Texture2D:
+	if _caustic_tex == null:
+		var img := Image.load_from_file(ProjectSettings.globalize_path(CAUSTIC_PATH))
+		if img != null and not img.is_empty():
+			img.generate_mipmaps()
+			_caustic_tex = ImageTexture.create_from_image(img)
+	return _caustic_tex
+
+
+static func clear_material(sm: ShaderMaterial, clarity := 3.0) -> void:
+	if sm == null or not clear_on():
+		return
+	var ct := caustic_texture()
+	sm.set_shader_parameter("clear_look", true)
+	sm.set_shader_parameter("clarity", clarity)
+	sm.set_shader_parameter("caustic_tex", ct)
+	sm.set_shader_parameter("caustic_k", 0.6 if ct != null else 0.0)

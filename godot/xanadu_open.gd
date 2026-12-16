@@ -1076,6 +1076,9 @@ func _wind_water() -> void:
 			continue
 		m.set_shader_parameter("bk_on", true)
 		m.set_shader_parameter("shore", not OS.get_cmdline_user_args().has("--no-water-shore"))
+		# the region's clear look (KWaterBake.clear_material) on any lake brought into its water since (the dam's reservoir)
+		if region != null and region.get("water_clear") == true and m.get_shader_parameter("clear_look") != true:
+			KWaterBake.clear_material(m, 2.0)
 		m.set_shader_parameter("bk_amp", amp)
 		m.set_shader_parameter("bk_env_size", 60.0)
 		m.set_shader_parameter("bk_drift", w * WATER_DRIFT)

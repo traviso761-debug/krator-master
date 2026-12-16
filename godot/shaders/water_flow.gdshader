@@ -36,6 +36,18 @@ uniform bool use_flow_tex = false;
 uniform sampler2D flow_tex : filter_linear_mipmap, repeat_disable;
 uniform float flow_tex_vmax = 8.0;
 
+// clear_look (2026-12-15, the owner: "explore using the shaders from the zip", after QZVFX water3d, CC0): the bed seen
+// through the water as the light that left it (EMISSION, not lit a second time as ALBEDO and blended over itself: that read
+// as a milky film), dimmed by the water it crosses (Beer-Lambert over the view ray, `clarity` m), the water's own colour
+// scattered back where it is thick, and caustics (shaders/tex/water_caustics.png, QZVFX's) on the bed in the shallows.
+// Set by KWaterBake.clear_material
+uniform bool clear_look = false;
+uniform float clarity = 3.0;
+uniform vec3 clear_sigma = vec3(1.6, 0.8, 0.7);   // a clarity's absorption by channel (red goes first)
+uniform float glow = 0.35;
+uniform sampler2D caustic_tex : filter_linear_mipmap, repeat_enable;
+uniform float caustic_k = 0.6;
+uniform float caustic_scale = 0.35;
 uniform sampler2D depth_tex : hint_depth_texture, repeat_disable, filter_nearest;
 uniform sampler2D screen_tex : hint_screen_texture, repeat_disable, filter_linear_mipmap;
 
@@ -151,5 +163,31 @@ void fragment() {
 	ROUGHNESS = mix(rough_aa, 0.82, fk);
 	METALLIC = metal * (1.0 - fk * 0.8);
 	SPECULAR = mix(0.52, 0.92, fresnel) * (1.0 - fk * 0.6);
+	if (clear_look) {
+		float rd = texture(depth_tex, refr_uv).r;
+		vec4 ub = INV_PROJECTION_MATRIX * vec4(refr_uv * 2.0 - 1.0, rd, 1.0);
+		vec3 bv = ub.xyz / max(1e-5, abs(ub.w)) * sign(ub.w);
+		bool sky_b = rd <= 1e-6;
+		vec3 bw = (INV_VIEW_MATRIX * vec4(bv, 1.0)).xyz;
+		vec3 fw = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		float thick = sky_b ? 40.0 : clamp(-bv.z - frag_z, 0.0, 40.0);
+		float vdep = sky_b ? 40.0 : max(fw.y - bw.y, 0.0);
+		vec3 bed_c = textureLod(screen_tex, refr_uv, clamp(thick * 0.15, 0.0, 1.5)).rgb;
+		if (!sky_b) {
+			vec2 ctile = floor(INV_VIEW_MATRIX[3].xz / 512.0) * 512.0;
+			vec2 cu = (bw.xz - ctile) * caustic_scale;
+			float ct = atm_wave_t;
+			float c1 = texture(caustic_tex, cu + vec2(ct * 0.02, ct * 0.013)).r;
+			float c2 = texture(caustic_tex, cu * 1.31 - vec2(ct * 0.017, -ct * 0.021)).r;
+			float reach = clamp(vdep * 3.0, 0.0, 1.0) * clamp(1.0 - vdep / (clarity * 2.0), 0.0, 1.0) * (1.0 - smoothstep(60.0, 160.0, frag_z));
+			bed_c *= 1.0 + min(c1, c2) * caustic_k * reach * 1.5;
+		}
+		vec3 tr3 = exp(-clear_sigma * (thick / clarity));
+		float tr = dot(tr3, vec3(1.0 / 3.0));
+		vec3 tint = mix(shallow, deep, 1.0 - exp(-thick / (clarity * 2.5)));
+		ALBEDO = k_albedo(tint * (1.0 - tr) * (1.0 - fresnel) * 0.5 + vec3(0.86, 0.90, 0.92) * fk);
+		EMISSION = (bed_c * tr3 + tint * (1.0 - tr3) * glow) * (1.0 - fresnel) * (1.0 - fk);
+		ALPHA = clamp(edge_fade, 0.0, 1.0);
+	}
 	}
 }

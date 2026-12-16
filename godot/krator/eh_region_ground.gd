@@ -1838,7 +1838,14 @@ func _apply_collision(r: Dictionary) -> void:
 	var c: Vector2 = r["c"]
 	cs.position = Vector3(c.x, 0.0, c.y)
 	_col_body.add_child(cs)
+	_collision_extras(_col_body, c)
 	stats["collision_moves"] = int(stats.get("collision_moves", 0)) + 1
+
+
+## what a region adds to the walker's ground round `c` (the window's centre) each time it is remade (xa_region_ground: its
+## rapids' rocks); freed with the ground at the next move
+func _collision_extras(_body: StaticBody3D, _c: Vector2) -> void:
+	pass
 
 
 ## the walker's ground at once (the scene's first frame, a jump): made on the main thread
