@@ -3436,7 +3436,7 @@ class Piece:
 
             need = 0.36 + 0.03 + 0.25
 
-            def clear(pt):
+            def clear(pt, head):
                 ys = self._hits_y(tris, float(pt[0]), float(pt[2]))
                 if not len(ys) or not ((ys > pt[1] - 0.35) & (ys < pt[1] + 0.25)).any():
                     if pt[1] > 0.3:
@@ -3451,8 +3451,8 @@ class Piece:
                 if ln > 1e-6:
                     dd = dd / ln
                     pp = np.array([-dd[2], 0.0, dd[0]])
-                    for hh in (0.3, 0.6, 0.95, 1.3, 1.6):   # three lines a walker wide (a well's balusters, its handrail)
-                        for so in (-0.2, 0.0, 0.2):
+                    for hh in (0.3, 0.6, 0.95, 1.3, 1.6):   # lines 5 cm apart a walker wide (balusters, handrails, posts)
+                        for so in np.linspace(-0.3, 0.3, 13):
                             a = head + np.array([0.0, hh, 0.0]) + pp * so
                             b = pt + np.array([0.0, hh, 0.0]) + pp * so + dd * 0.36
                             if self._seg_hits(tris, a, b):
@@ -3481,8 +3481,8 @@ class Piece:
             dl = dr = 2.0
             for sf in (0.14, S["run"] / 4, S["run"] / 2, 3 * S["run"] / 4, S["run"] - 0.14):
                 b0 = foot0 + dv * sf + np.array([0.0, (math.floor(sf / S["tread"]) + 1) * S["rise"], 0.0])
-                dl = min(dl, ray(b0, sv, hs=(0.1, 0.3, 0.6, 1.0, 1.4, 1.7)))
-                dr = min(dr, ray(b0, -sv, hs=(0.1, 0.3, 0.6, 1.0, 1.4, 1.7)))
+                dl = min(dl, ray(b0, sv, hs=(0.1, 0.3, 0.6, 1.0, 1.4, 1.7, 1.8)))
+                dr = min(dr, ray(b0, -sv, hs=(0.1, 0.3, 0.6, 1.0, 1.4, 1.7, 1.8)))
             # the offset nearest the centre line with `need` clear on both sides, else the middle between them
             lo_o, hi_o = need - dr, dl - need
             o = float(np.clip(0.0, lo_o, hi_o)) if lo_o <= hi_o else (dl - dr) / 2
@@ -3490,8 +3490,8 @@ class Piece:
             L = sv * o
             # the head: 0.15 m short of the top step, or short enough of a wall ahead of it for the walker
             ahead = ray(foot0 + L + dv * S["run"] + np.array([0.0, y1 - y0, 0.0]), dv, hs=(0.3, 1.0, 1.6))
-            hs_ = min(S["run"] - 0.15, S["run"] + ahead - need)
-            head = foot0 + L + dv * hs_ + np.array([0.0, y1 - y0, 0.0])
+            heads = [foot0 + L + dv * h_ + np.array([0.0, y1 - y0, 0.0])
+                     for h_ in dict.fromkeys((min(S["run"] - 0.15, S["run"] + ahead - need), S["run"] - 0.15))]
             # the start: up to 0.6 m out in front of the first step, nearer (onto the first tread) when a wall stands
             # behind the foot, else beside the foot, walking round onto the first treads
             db = ray(foot0 + L, -dv, hs=(0.4, 1.0, 1.6))
@@ -3515,11 +3515,16 @@ class Piece:
                         pre = [ent]
                         break
             land = None
-            for cand in (head + dv * 0.7, head + dv * 0.45, head + sv * (S["w"] / 2 + 0.6), head - sv * (S["w"] / 2 + 0.6),
-                         head + dv * 1.6):
-                if clear(cand):
-                    land = cand
+            for head in heads:      # (a head pulled back off a wall ahead can lose its way out sideways past the rails)
+                for cand in (head + dv * 0.7, head + dv * 0.45, head + sv * (S["w"] / 2 + 0.6), head - sv * (S["w"] / 2 + 0.6),
+                             head + dv * 1.6):
+                    if clear(cand, head):
+                        land = cand
+                        break
+                if land is not None:
                     break
+            if land is None:
+                head = heads[0]
             rec = {"id": f"{self.key}.s{i}", "from": [round(float(v), 4) for v in foot],
                    "via": [[round(float(v), 4) for v in q] for q in pre + [head]], "w": round(S["w"], 3)}
             if land is None:

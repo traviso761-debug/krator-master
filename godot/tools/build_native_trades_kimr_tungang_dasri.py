@@ -907,7 +907,7 @@ def km_granary_terrace() -> Piece:
     p.floor(ix0, iz0, ix1, iz1, y1, t=0.25, holes=[st["hole"]], role="roof", under_role="timber")
     hx0, hz0, hx1, hz1 = st["hole"]
     p.balustrade((hx0, hz0), (hx0, hz1), y1, role="timber")
-    p.balustrade((hx1, hz0), (hx1, hz1), y1, role="timber")
+    p.balustrade((hx1, hz0), (hx1, hz1 - 1.1), y1, role="timber") # open at the head: a wall ahead, one steps off sideways
     p.balustrade((hx0 + 0.05, hz0), (hx1 - 0.05, hz0), y1, role="timber")
     km_vigas(p, R, y1 - 0.38, "z", skip=[(hx0, hx1), (-5.0, -3.0), (-1.0, 1.0), (3.0, 5.0)])  # clear of the T-door heads
     # ground cells: melons on sand beds | dung cakes + the stair | fat in shell tubs, bladders on pegs
@@ -972,7 +972,7 @@ def km_granary_terrace() -> Piece:
         p.room(nm, xa, uiz0, xb, uiz1, y1, y2 - 0.02, fixtures=1)
     # terrace racks, ladder to the upper roof, hand-prints
     p.rack(-3.0, 3.5, 2.0, 1.8, hangs="flesh", n=2, y=y1)
-    p.rack(3.0, 3.5, 2.0, 1.8, hangs="melon", n=2, y=y1)
+    p.rack(3.6, 3.5, 2.0, 1.8, hangs="melon", n=2, y=y1)          # clear of the stair's head (x 1.1, z 3.4)
     km_ladder(p, -2.9, 0.3, y1, y2 + 0.7 + 1.6, ry=0.0)
     km_hands(p, R, "front", -2.0, y + 1.3)
     p.room("terrace", -5.5, 0.05, 5.5, 4.0, y1, y1 + 2.4, enclosed=False, fixtures=0)
@@ -1681,7 +1681,7 @@ def ds_smithy() -> Piece:
     st = stair(p, 3.95, 3.0, "-z", 1.0, y, y1, (ix0, iz0, ix1, iz1))
     jb_floor(p, (ix0, iz0, ix1, iz1), y1, holes=[st["hole"]])
     hx0, hz0, hx1, hz1 = st["hole"]
-    p.balustrade((hx0, hz0), (hx0, hz1), y1)
+    p.balustrade((hx0, hz0 + 1.1), (hx0, hz1), y1) # open at the head: a wall ahead, one steps off sideways
     # charcoal -> forge (its flue up through the ware store and the roof) -> anvils -> beating stumps -> tinning
     # brazier -> polishing table -> hanging ware at the front
     p.sacks(ix0 + 0.4, iz0 + 0.3, 4)
@@ -1739,7 +1739,7 @@ def ds_tannery() -> Piece:
     st = stair(p, 0.5, iz0 + 0.5, "+x", 1.0, y, y1, (ix0, iz0, ix1, iz1))
     jb_floor(p, (ix0, iz0, ix1, iz1), y1, holes=[st["hole"]])
     hx0, hz0, hx1, hz1 = st["hole"]
-    p.balustrade((hx0 + 0.9, hz1), (hx1, hz1), y1)
+    p.balustrade((hx0 + 0.9, hz1), (hx1 - 1.1, hz1), y1) # open at the head: a wall ahead, one steps off sideways
     # beam house: hides in, three fleshing beams, scraping, the rack of fleshed hides
     p.box("hide", (-5.6, y + 0.25, -5.9), (1.0, 0.5, 1.2), chamfer=True)
     for k in range(3):
@@ -1810,7 +1810,7 @@ def ds_mezcal_still() -> Piece:
     st = stair(p, 0.5, iz0 + 0.5, "+x", 1.0, y, y1, (ix0, iz0, ix1, iz1))
     jb_floor(p, (ix0, iz0, ix1, iz1), y1, holes=[st["hole"]])
     hx0, hz0, hx1, hz1 = st["hole"]
-    p.balustrade((hx0 + 0.9, hz1), (hx1, hz1), y1)
+    p.balustrade((hx0 + 0.9, hz1), (hx1 - 1.1, hz1), y1) # open at the head: a wall ahead, one steps off sideways
     # fermenting vats -> two copper alembics -> worm tubs; the flue at the back wall; bagasse to the fireboxes
     for (vx, vz) in ((-5.3, -5.4), (-3.9, -5.4), (-5.3, -3.6), (-3.9, -3.6)):
         p.vat(vx, vz, r=0.6, h=1.15)
@@ -1877,7 +1877,7 @@ def ds_customs_gate() -> Piece:
     st = stair(p, -6.0, 3.95, "-z", 1.0, y, y1, (ix0, iz0, -2.32, iz1))
     jb_floor(p, (ix0, iz0, ix1, iz1), y1, holes=[st["hole"]])
     hx0, hz0, hx1, hz1 = st["hole"]
-    p.balustrade((hx1, hz0), (hx1, hz1), y1)
+    p.balustrade((hx1, hz0 + 1.5), (hx1, hz1), y1) # open at the head: a wall ahead, one steps off sideways
     # the passage: the steelyard post, tethering rings
     with p.fitting("steelyard"):
         p.cyl("timber", -1.6, y, -2.6, 0.1, 2.6, n=8)
@@ -2200,7 +2200,7 @@ def ds_dairy() -> Piece:
     st = stair(p, 3.95, 5.15, "-z", 0.9, y, y1, (0.75, iz0, ix1, iz1))
     jb_floor(p, (ix0, iz0, ix1, iz1), y1, holes=[st["hole"]])
     hx0, hz0, hx1, hz1 = st["hole"]
-    p.balustrade((hx0, hz0), (hx0, hz1), y1)
+    p.balustrade((hx0, hz0 + 1.1), (hx0, hz1), y1) # open at the head: a wall ahead, one steps off sideways
     # milk room: skin churns on tripods, laban jars in the cooling channel, the sale sill
     for k in range(2):
         with p.fitting("skin churn"):
