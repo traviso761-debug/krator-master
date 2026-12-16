@@ -133,15 +133,40 @@ func _build_pack(pk: String) -> void:
 	ok("pack %s door leaves spawned and opened" % pk, n_open > 0, "%d doors" % n_open)
 	# locked doors (set_all_open leaves them shut): unlocked and opened for their walk-ins, each reported as locked
 	locked_ids = {}
+	var dp := _door_portals(rig)
 	for e_v in (rig.get("doors", []) as Array):
 		var ent: Dictionary = e_v
 		if KratorKitDoors.is_locked(ent):
-			locked_ids[str(ent.get("id", ""))] = true
+			var RP0: Array = dp.get(str(ent.get("id", "")), [])
+			locked_ids[str((RP0[1] as Dictionary).get("id", "")) if RP0.size() == 2 else str(ent.get("id", ""))] = true
 			KratorKitDoors.set_locked(ent, false)
 			ent["pass_open"] = true
 	if not locked_ids.is_empty():
 		KratorKitDoors.set_all_open(rig, 1.0, true)
 		print("INFO  pack %s: %d locked doors unlocked for their walk-ins" % [pk, locked_ids.size()])
+
+
+## each door-rig entry's portal, [lot, portal meta], by its entry id: KratorKitDoors names a lot's doors <lot>_d<n> (not
+## by the portal's id), so an entry is matched by its record's "at" (the portal's pos through the lot's transform)
+func _door_portals(rig: Dictionary) -> Dictionary:
+	var pts: Array = []
+	for R in lots:
+		for pd_v in ((R["meta"] as Dictionary)["lighting"].get("portals", []) as Array):
+			var pd: Dictionary = pd_v
+			if str(pd.get("kind", "")) == "door" and pd.get("pos") is Array:
+				pts.append([(R["xf"] as Transform3D) * _v3(pd["pos"]), R, pd])
+	var out := {}
+	for e_v in (rig.get("doors", []) as Array):
+		var ent: Dictionary = e_v
+		var at: Array = ((ent.get("rec", {}) as Dictionary).get("at", []) as Array)
+		if at.size() < 3:
+			continue
+		var a := Vector3(float(at[0]), float(at[1]), float(at[2]))
+		for q in pts:
+			if (q[0] as Vector3).distance_to(a) < 0.05:
+				out[str(ent.get("id", ""))] = [q[1], q[2]]
+				break
+	return out
 
 
 ## the surfaces towns' KratorKitWalkBoxes.request() builds walk boxes from (krator/kit_walk_boxes.gd): no
@@ -516,17 +541,13 @@ func _run() -> void:
 				ok("NEGATIVE: a wall probe with no building goes through", dxz < 0.55, "end %.2f m from target" % dxz)
 	# negative 3: a door with a leaf, locked again, stays shut when every door is opened and stops its walk-in
 	var rig: Dictionary = city_root.get_meta("door_rig", {})
-	var by_id := {}
-	for R in lots:
-		for pd_v in ((R["meta"] as Dictionary)["lighting"].get("portals", []) as Array):
-			var pd: Dictionary = pd_v
-			if str(pd.get("kind", "")) == "door" and pd.has("walkFrom"):
-				by_id[str(pd.get("id", ""))] = [R, pd]
+	var by_id := _door_portals(rig)
 	var ent0: Dictionary = {}
 	for e_v in (rig.get("doors", []) as Array):
 		var ent: Dictionary = e_v
-		if by_id.has(str(ent.get("id", ""))) and not (ent.get("col_shapes", []) as Array).is_empty() \
-				and not bool((by_id[str(ent.get("id", ""))][1] as Dictionary).get("archway", false)):
+		var RPe: Array = by_id.get(str(ent.get("id", "")), [])
+		if RPe.size() == 2 and (RPe[1] as Dictionary).has("walkFrom") and not (ent.get("col_shapes", []) as Array).is_empty() \
+				and not bool((RPe[1] as Dictionary).get("archway", false)):
 			ent0 = ent
 			break
 	if ent0.is_empty():
