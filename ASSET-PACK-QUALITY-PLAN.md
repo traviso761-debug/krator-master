@@ -89,31 +89,47 @@ What they found (2026-12-16):
 - `check_pivots.py` still measures the GLB itself; it could read the `export` block now, but measuring is cheap (the
   JSON chunk only) and keeps it right for a sidecar exported before the block existed.
 
+## Wave 3: done (2026-12-16)
+
+| Idea | What it is |
+|---|---|
+| 4, a coplanar audit | `tools/check_coplanar.py`, ratcheted, in `test_all` and after a full `--export-glb` (which writes each piece's result into its sidecar as `export.coplanar`). It reads every piece's triangles (numpy over a memory map) and finds two faults. **parts**: faces of two different materials, facing the same way, in one plane (2 mm) and overlapping; a byte-identical copy of a material counts as the same one, and two materials that both blend write no depth and are skipped. **ground**: upward faces within 1.2 cm of y = 0, where the town draws its ground. Counts are areas in dm2; 98 kits take about four minutes. |
+| 4, the seating rule | `PART_SEAT = 0.012` with `partSpan(y0, y1)` and `partLift(d)` in `core/engine/30-geo.js` and on `KMODHOUSE` (`core/modhouse/10-core-modhouse.js`): a wall goes 1.2 cm into its floor and ceiling, a layer stands 1.2 cm off its face, a floor stands 1.2 cm over its ground or goes into it. Defined, not yet applied: no piece moved, so no fingerprint changes. Each kit moves to it as the audit names its pieces. |
+| 5, scene statistics | `godot/tests/qa/scene_stats_run.gd` (headless, on a lane) builds a town, waits for its tree to stop growing and writes `scene_stats.json`: placements by kind (a node with `krator_piece_record`, or a kit prototype's copy `<key>__v<n>`), mobile placements (rigged, or fauna, mechs, carts, boats, crowds: counted, never paired), lights, animated nodes, meshes, the builder's refusals (when its `stats` keeps one) and overlapping pairs: fixed placements whose turned footprints overlap by more than 0.5 m2 and that interpenetrate by more than 0.5 m in height. `tools/check_scene_stats.py` ratchets refusals and overlaps. |
+
+What they found (2026-12-16):
+
+- **Coplanar parts in 2,714 pieces (731,000 m2) and faces on the ground in 380 (154,000 m2)**, over 105 kits (this
+  worktree's and the integration line's exports). The worst: the Screamers' hexahedron arcology (257,000 m2: concrete
+  flush on its slabs and soffits), Voth's canton port (83,000) and palace (27,000), the Ancient Port's pier lying on the
+  ground (36,000), the Ancients' datacenter (32,000) and the Qiblai temple mountain (28,000). Yuni's library has
+  331 m2 of mosaic flush on adobe. These are geometric findings; the render check (idea 12) has confirmed only Airuna so
+  far.
+- **Scene statistics for four towns:** Skywatch 434 placements of 102 kinds and 34 overlapping pairs (houses through its
+  inns, tavern and court; the orrery rotunda and library against the mesa's bounds, which hold courts a box cannot tell
+  from walls); Mav's Refuge 483 and Girder 324 placements, none overlapping; Airuna 9, because its builder marks few
+  pieces. The files are in the session notes folder (`scene-stats-2026-12-16`). No builder keeps a refusal count yet.
+- Airuna's second run crashed on quitting (exit 139) after writing its file; its first quit cleanly. Not looked into.
+
 ## Later: the rest of the ideas
 
-1. **Idea 4, a coplanar audit across a building's parts and against its ground.** Write the flagged list into the
-   `.glb.json` and ratchet it down. Put the 1.2 cm seating rule into `core/engine` and `core/modhouse`. Idea 12's render
-   check then confirms it in the game.
-2. **Idea 5, scene statistics per town.** A `scene_stats.json` from `core/tags` and the Godot town builders: placements
-   by kind, lights, animated props, refused placements and overlapping pairs, with the last two asserted empty. It sits
-   beside `tools/asbuilt`.
-3. **Idea 16, sockets on the rigs.** Write sockets as empties under their bones in the fauna and mech exporters, list
+1. **Idea 16, sockets on the rigs.** Write sockets as empties under their bones in the fauna and mech exporters, list
    them per animal and per mech, and add `_Root` twins of the walk clips plus a hit and a death clip. The read-back's
    joint rule then shrinks to nothing.
-4. **Idea 6, collision in the file.** `kit_pack.py` writes a box or hull per piece as nodes that Godot's importer turns
+2. **Idea 6, collision in the file.** `kit_pack.py` writes a box or hull per piece as nodes that Godot's importer turns
    into colliders by name, so the game stops building shapes at run time.
-5. **Idea 7, textures the standard way.** Export `extras.uvMetres` as `KHR_texture_transform`, and for a pack resolve
+3. **Idea 7, textures the standard way.** Export `extras.uvMetres` as `KHR_texture_transform`, and for a pack resolve
    `extras.lib` to real maps. `kit_pbr_hydrator.gd` stays for the game.
-6. **Idea 8, shared textures in a pack.** `.gltf` with one `Textures/` folder, or one GLB per kit.
-7. **Idea 9, Godot-driven motion baked into clips** for packs: stations and doors as rigid bones with a fixed clip
+4. **Idea 8, shared textures in a pack.** `.gltf` with one `Textures/` folder, or one GLB per kit.
+5. **Idea 9, Godot-driven motion baked into clips** for packs: stations and doors as rigid bones with a fixed clip
     vocabulary, first and last frames equal.
-8. **Idea 17, palettes and wear as data** for mechs and vehicles: one wear mask and one wear value, liveries as swaps.
+6. **Idea 17, palettes and wear as data** for mechs and vehicles: one wear mask and one wear value, liveries as swaps.
     The four ruin states are the first use.
-9. **Idea 18, grades of one slot.** A pack's listing shows every `core/modhouse` slot at each wealth grade.
-10. **Idea 11, a buyer's guide template** filled from idea 2's manifest, so the guide cannot disagree with the files.
-11. **Idea 19, every number in a document comes from a file.** `make_index.py` and the README counts read one generated
+7. **Idea 18, grades of one slot.** A pack's listing shows every `core/modhouse` slot at each wealth grade.
+8. **Idea 11, a buyer's guide template** filled from idea 2's manifest, so the guide cannot disagree with the files.
+9. **Idea 19, every number in a document comes from a file.** `make_index.py` and the README counts read one generated
     number. The catalog count currently appears as four different figures.
-12. **Idea 13, a lead exemplar and per-part reports for fan-out kit work.** This is a workflow note for
+10. **Idea 13, a lead exemplar and per-part reports for fan-out kit work.** This is a workflow note for
     `.claude/skills/painting-to-3d-world` and `godot-worldbuilding`, and a `tools/new_build/` template.
 
 **First z-fighting run** (2026-12-15, `rtx` lane, Airuna, 8 fixed cameras at 1280x720): 1 to 2,319 flipped pixels a

@@ -25,6 +25,8 @@ import check_zfight  # noqa: E402
 import glb_manifest  # noqa: E402
 import check_piece_budgets  # noqa: E402
 import kit_status  # noqa: E402
+import check_coplanar  # noqa: E402
+import check_scene_stats  # noqa: E402
 import ratchet  # noqa: E402
 
 FAILS = []
@@ -248,6 +250,64 @@ def test_wave2(tmp):
        'status: the table and the piece list run')
 
 
+def _quad_glb(path, parts):
+    """A kit GLB of one piece `wall__v0`, one primitive a part: parts = [(material name, blend, [(x, y, z) * 4])]."""
+    import struct
+    js = {'asset': {'version': '2.0'}, 'scenes': [{'name': 'kit_test', 'nodes': [0]}], 'scene': 0,
+          'nodes': [{'name': 'wall__v0', 'mesh': 0}], 'meshes': [{'name': 'wall', 'primitives': []}],
+          'materials': [], 'accessors': [], 'bufferViews': []}
+    binc = b''
+    for k, (name, blend, quad) in enumerate(parts):
+        m = {'name': name}
+        if blend:
+            m['alphaMode'] = 'BLEND'
+        js['materials'].append(m)
+        pos = struct.pack('<12f', *[c for v in quad for c in v])
+        idx = struct.pack('<6H', 0, 1, 2, 0, 2, 3)
+        for data, target in ((pos, 34962), (idx, 34963)):
+            js['bufferViews'].append({'buffer': 0, 'byteOffset': len(binc), 'byteLength': len(data), 'target': target})
+            binc += data + b'\x00' * (-len(data) % 4)
+        lo = [min(v[i] for v in quad) for i in range(3)]
+        hi = [max(v[i] for v in quad) for i in range(3)]
+        js['accessors'].append({'bufferView': 2 * k, 'componentType': 5126, 'count': 4, 'type': 'VEC3', 'min': lo, 'max': hi})
+        js['accessors'].append({'bufferView': 2 * k + 1, 'componentType': 5123, 'count': 6, 'type': 'SCALAR'})
+        js['meshes'][0]['primitives'].append({'attributes': {'POSITION': 2 * k}, 'indices': 2 * k + 1, 'material': k})
+    glb.save(path, js, binc)
+    return path
+
+
+def test_wave3(tmp):
+    """The coplanar audit (check_coplanar) and the scene statistics ratchet (check_scene_stats)."""
+    wall = lambda z, x0=0.0, x1=2.0: [(x0, 0.5, z), (x1, 0.5, z), (x1, 2.5, z), (x0, 2.5, z)]
+    p = os.path.join(tmp, 'cop.glb')
+    r = check_coplanar.kit_results(_quad_glb(p, [('k.plaster', False, wall(0.0)), ('k.tile', False, wall(0.0, 1.0, 3.0))]))
+    ok(abs(r['wall'][1]['parts'] - 2.0) < 1e-6, 'coplanar: two parts sharing 2 m2 of one plane: %s' % r['wall'][1])
+    r = check_coplanar.kit_results(_quad_glb(p, [('k.plaster', False, wall(0.0)), ('k.tile', False, wall(check_coplanar.GROUND_TOL, 1.0, 3.0))]))
+    ok(r['wall'][1]['parts'] == 0, 'coplanar: a layer lifted by the seating rule (1.2 cm) is clean')
+    r = check_coplanar.kit_results(_quad_glb(p, [('k.plaster', False, wall(0.0)), ('k.tile', False, wall(0.0, 2.5, 4.0))]))
+    ok(r['wall'][1]['parts'] == 0, 'coplanar: two parts side by side in one plane do not overlap')
+    r = check_coplanar.kit_results(_quad_glb(p, [('k.paneDay', True, wall(0.0)), ('k.paneNight', True, wall(0.0))]))
+    ok(r['wall'][1]['parts'] == 0, 'coplanar: two blended panes write no depth and cannot fight')
+    floor = lambda y: [(0, y, 0), (0, y, 2), (2, y, 2), (2, y, 0)]   # wound to face up
+    r = check_coplanar.kit_results(_quad_glb(p, [('k.floor', False, floor(0.004))]))
+    ok(abs(r['wall'][1]['ground'] - 4.0) < 1e-6, 'coplanar: a floor 4 mm above y = 0 lies on its ground: %s' % r['wall'][1])
+    r = check_coplanar.kit_results(_quad_glb(p, [('k.floor', False, floor(0.02))]))
+    ok(r['wall'][1]['ground'] == 0, 'coplanar: a floor 2 cm up is seated')
+    ok(abs(check_coplanar.tri_overlap([(0, 0), (2, 0), (0, 2)], [(0, 0), (2, 0), (0, 2)]) - 2.0) < 1e-9,
+       'coplanar: a triangle overlaps itself by its area')
+
+    d = os.path.join(tmp, 'stats')
+    os.makedirs(d)
+    with open(os.path.join(d, 'scene_stats.json'), 'w', encoding='utf-8') as fh:
+        json.dump({'town': 'skywatch', 'placements': 3, 'kinds': {'house': 3}, 'refused': None, 'overlaps': 2,
+                   'overlap_pairs': [{'a': 'A', 'b': 'B', 'a_kind': 'house', 'b_kind': 'house', 'm2': 4.5}]}, fh)
+    f, det = check_scene_stats.findings([check_scene_stats.load(d)])
+    ok(f == {'skywatch/overlaps': 2} and 'house' in det['skywatch/overlaps'][0],
+       'scene stats: overlapping pairs are a key, an unkept refusal count is none: %s' % f)
+    f, _ = check_scene_stats.findings([{'town': 't', 'refused': 3, 'overlaps': 0}])
+    ok(f == {'t/refused': 3}, 'scene stats: a refusal the builder counts is a key')
+
+
 def main():
     tmp = tempfile.mkdtemp(prefix='build_checks_')
     try:
@@ -256,6 +316,7 @@ def main():
         test_materials()
         test_zfight(tmp)
         test_wave2(tmp)
+        test_wave3(tmp)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print('test_build_checks: %d checks, %d failed' % (COUNT[0], len(FAILS)))
