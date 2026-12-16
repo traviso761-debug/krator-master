@@ -857,13 +857,21 @@ func _complete(c: Dictionary) -> void:
 
 
 func _produce_hour() -> void:
+	# a works makes as much as the hands at work there (arrived) fill its posts: it made round the clock with nobody in
+	# it, and its salt and water were used with nobody there (I3, RECONCILE step 2)
+	var present := {}
+	for c: Dictionary in citizens:
+		if str(c["act"]) == "WORK" and clock_min >= float(c["t1"]):
+			present[str(c["place"])] = int(present.get(str(c["place"]), 0)) + 1
 	for id: String in place_ids:
 		var p: Dictionary = places[id]
 		var rec: Dictionary = p.get("recipe", {})
 		if rec.is_empty():
 			continue
 		var st: Dictionary = p["stock"]
-		var scale := 1.0
+		var scale := minf(1.0, float(present.get(id, 0)) / maxf(1.0, float(p.get("posts", 1))))
+		if scale <= 0.0:
+			continue
 		for gi: String in (rec.get("in", {}) as Dictionary).keys():
 			var need := float((rec["in"] as Dictionary)[gi]) * float(rec.get("per_hour", 1.0))
 			if float(st.get(gi, 0.0)) < need:

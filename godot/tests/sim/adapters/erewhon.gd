@@ -115,11 +115,36 @@ func person(c: Dictionary) -> Dictionary:
 		"meals": int(_meals[c["id"]]), "drinks": int(_drinks[c["id"]])}
 
 
-## C6a's bound: the runner's 90 game minutes. The layer has no walk-time function, and its find_route counts failures and
-## fills its cache, so the plan's commutes are not routed here; at 72 m a minute 90 minutes is 6.5 km, several times the
-## town's breadth (about 1 km quay to citadel)
+## C6a's bound: the longest walk the town gives anyone, plus 15 minutes: a home-to-post commute, or a caravan haul
+## from a store to the halt (the mint's pottery, 386 m), by the layer's routes at its pace. The flat 90 minutes it was
+## dated from the 72 m minute; at the shared pace it is 386 m, and the mint's hands read as stuck (RECONCILE step 2).
+## The routes counted here are not the run's: route_failures is put back
 func stuck_bound() -> float:
-	return 90.0
+	var places: Dictionary = sim.get("places")
+	var mt: Dictionary = sim.get("metrics")
+	var fails0: int = int(mt.get("route_failures", 0))
+	var pairs := {}
+	for c: Dictionary in cits:
+		var w := str(c["work"])
+		if w != "" and places.has(w) and places.has(str(c["home"])):
+			pairs[str(c["home"]) + ">" + w] = [str(c["home"]), w]
+	var halt := ""
+	var cvs: Array = sim.get("caravans")
+	if not cvs.is_empty():
+		halt = str(sim.call("_caravan_halt", cvs[0]))
+	if halt != "":
+		for id: String in places:
+			if bool((places[id] as Dictionary).get("store", false)):
+				pairs[id + ">" + halt] = [id, halt]
+	var longest := 0.0
+	for pr: Array in pairs.values():
+		var pts: Array = sim.call("find_route", (places[pr[0]] as Dictionary)["door"], (places[pr[1]] as Dictionary)["door"])
+		var L := 0.0
+		for i: int in range(1, pts.size()):
+			L += (pts[i - 1] as Vector2).distance_to(pts[i] as Vector2)
+		longest = maxf(longest, L / ErSim.WALK_M_MIN)
+	mt["route_failures"] = fails0
+	return maxf(90.0, longest + 15.0)
 
 
 func route_failures() -> int:
