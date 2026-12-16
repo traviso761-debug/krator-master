@@ -152,13 +152,18 @@ func _initialize() -> void:
 		var c := Vector2(float(L["x"]), float(L["z"]))
 		if c.x < GX0 + 40.0 or c.x > GX1 - 40.0 or absf(c.y) > GZ1 - 40.0:
 			continue
-		if str(L["key"]).begins_with("qb_chorten") or float(L["w"]) < 6.0 or XaRooms.walkable(str(L["key"]), int(L.get("v", 0))):
+		# a hollow building too (2026-12-16: the works are hollow, kits/interiors/sets/viridian.js): the walker comes at its back
+		# wall, which has no door. Not the open pieces: a walker walks in through the physic garden's gate, under the shade
+		# house's laths, the log yard's roof and the tasting pavilion
+		if str(L["key"]).begins_with("qb_chorten") or float(L["w"]) < 6.0:
+			continue
+		if str(L["key"]) in ["qb_vt_physic", "qb_vt_shade", "qb_vt_log_yard", "qb_vt_tasting", "qb_vt_terrace_plot"]:
 			continue
 		var ry := float(L["ry"])
 		var fwd := Vector2(sin(ry), cos(ry))
 		var kd: Dictionary = T._kit_dims(str(L["kit"]), str(L["key"]))
 		var dd := float(kd.get("d", L["d"]))
-		cases.append([c - fwd * (dd * 0.5 + 4.0), fwd, "wall", c, dd * 0.46, str(L["key"])])
+		cases.append([c - fwd * (dd * 0.5 + 1.5), fwd, "wall", c, dd * 0.46, str(L["key"])])   # 1.5 m out: a back wall set 3 m into its lot (the court house) is in reach of the 6.4 m run
 		nb += 1
 	var bodies: Array = []
 	for c_v: Variant in cases:

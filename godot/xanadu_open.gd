@@ -1476,6 +1476,11 @@ func _register_town_grass_paving(smp: RefCounted) -> void:
 		var P: Dictionary = th_m.call("paving")
 		if not P.is_empty():
 			smp.call("register_settlement_paving", P["xf"], P["lots"] as Array, P["ways"] as Array)
+	# Misṭ-Gārḍan, its villages and its grange (xanadu/xa_viridian_mount.gd paving_sets)
+	if viridian_mount != null:
+		for VP_v: Variant in (viridian_mount.call("paving_sets") as Array):
+			var VP: Dictionary = VP_v
+			smp.call("register_settlement_paving", VP["xf"], VP["lots"] as Array, VP["ways"] as Array)
 	smp.call("rebuild_town_cores")
 
 

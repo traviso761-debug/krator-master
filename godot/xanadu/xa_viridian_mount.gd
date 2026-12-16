@@ -90,12 +90,23 @@ func _make_cuts() -> void:
 	var E := XaEstate.new()
 	if not E.load_data():
 		return
-	var G: RefCounted = E.ground
+	cut_records.clear()
+	_cuts_of(E.ground, laid.get("pads", []) as Array)
+	# the grange's pad (2026-12-16: never cut before, so its lodge stood in the uncut slope, the ground over its floor), from
+	# the grange's own ground (its pad blended in), in the same placed frame
+	if FileAccess.file_exists(GRANGE) and not OS.get_cmdline_user_args().has("--no-viridian-villages"):
+		var Gr := XaEstate.new()
+		Gr.laid_file = "grange-laid.json"
+		if Gr.load_data():
+			_cuts_of(Gr.ground, (Gr.get("laid") as Dictionary).get("pads", []) as Array)
+	stats["cuts"] = cut_records.size()
+
+
+func _cuts_of(G: RefCounted, pads: Array) -> void:
 	var groot: Node3D = region.get("root")
 	var to_region := xf
 	if groot != null and groot.is_inside_tree() and holder.is_inside_tree():
 		to_region = groot.global_transform.affine_inverse() * holder.global_transform * xf
-	var pads: Array = laid.get("pads", [])
 	var groups: Array = []
 	for p_v: Variant in pads:
 		var p: Dictionary = p_v
@@ -126,7 +137,6 @@ func _make_cuts() -> void:
 					break
 			if changed:
 				break
-	cut_records.clear()
 	var cc := float(XsLakeMount.CUT_CELL)
 	for gi in range(groups.size()):
 		var R: Rect2 = groups[gi]
@@ -159,10 +169,9 @@ func _make_cuts() -> void:
 			for sz: float in [-ghalf, ghalf]:
 				var p3 := to_region * Vector3(cen.x + sx, 0.0, cen.y + sz)
 				bx = bx.expand(Vector2(p3.x, p3.z))
-		cut_records.append({"key": CUT_KEY + ":" + str(gi), "pin": Vector2(to_region.origin.x, to_region.origin.z),
+		cut_records.append({"key": CUT_KEY + ":" + str(cut_records.size()), "pin": Vector2(to_region.origin.x, to_region.origin.z),
 			"rot": to_region.basis.get_euler().y + PI, "c0": cen.x, "c1": cen.y, "level": to_region.origin.y, "grid": grid, "gn": gn,
 			"gcell": CUT_CELL, "ghalf": ghalf, "mn": mn, "mask": mask, "box": bx})
-	stats["cuts"] = cut_records.size()
 
 
 ## the wild trees and bushes kept off the estate (into the flora's trail_bins, its 4 m cells in the scene frame): its lots, its
@@ -177,6 +186,35 @@ func keep_plants(flora: Object) -> void:
 			var D: Variant = JSON.parse_string(FileAccess.get_file_as_string(pair[0]))
 			if D is Dictionary:
 				_keep_plants_of(flora, D as Dictionary, pair[1])
+
+
+## THE SWARD KEPT OUT (2026-12-16; xanadu_open's _register_town_grass_paving, as Theodiga's mount `paving`): the estate's, the
+## villages' and the grange's lots and ways as [{xf, lots, ways}] (ways' points [x, z]), so no grass grows on a floor. Before
+## it the meadow sward stood waist-high in the grange lodge's hall and poked through the works' floors
+func paving_sets() -> Array:
+	var out: Array = []
+	if laid.is_empty():
+		return out
+	var docs: Array = [[laid, xf]]
+	if not OS.get_cmdline_user_args().has("--no-viridian-villages"):
+		for pair: Array in [[VILLAGES, xf_pin], [GRANGE, xf]]:
+			if FileAccess.file_exists(pair[0]):
+				var D: Variant = JSON.parse_string(FileAccess.get_file_as_string(pair[0]))
+				if D is Dictionary:
+					docs.append([D, pair[1]])
+	for dp: Array in docs:
+		var doc: Dictionary = dp[0]
+		var ways: Array = []
+		for w_v: Variant in (doc.get("ways", []) as Array):
+			var w: Dictionary = (w_v as Dictionary).duplicate()
+			var p2: Array = []
+			for p_v: Variant in (w.get("pts", []) as Array):
+				var p: Array = p_v
+				p2.append([float(p[0]), float(p[2])] if p.size() >= 3 else [float(p[0]), float(p[1])])
+			w["pts"] = p2
+			ways.append(w)
+		out.append({"xf": dp[1], "lots": doc.get("lots", []), "ways": ways})
+	return out
 
 
 func _keep_plants_of(flora: Object, doc: Dictionary, X: Transform3D) -> void:

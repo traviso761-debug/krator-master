@@ -338,6 +338,34 @@ and the grange with the estate's (placed frame); `--no-viridian-villages` leaves
 Open: the valley's rice paddies are not drawn (core/hamlet's fields have no drawer yet, as Theodiga's); the grange stands lower
 than the plan's 700 m, there being no flat ground on the drawn spur at that height.
 
+**Interiors (2026-12-16).** Every walled building of the town, its villages, the estate (the monastery) and the new villages
+and grange is hollow and furnished in Godot, but for the scrap pieces below. Before this, two gaps:
+- the scrap drum houses (`xa_scrap_mod_poor` #1, #2: 38 in Theodiga's villages, 24 in Viridian's) were hollow and empty:
+  a round room's rects are slices 0.3-1.3 m deep, none of which takes a piece. `XaRooms.inscribed_box` is the largest box
+  inside a run of slices; `XaFurnish._rooms_into` takes it only for a room none of whose slices takes a piece, so no other
+  house's furniture moved;
+- the estate's works and the grange had no rooms (`qb_vt_*`, 13 lots and the grange): `kits/interiors/sets/viridian.js`
+  plans ten of them on their builders' own stacks (the withering floor, the rolling and firing halls with their drawn tables and
+  stove bench kept clear, the packing house, the still-room, the curing house, the drying house's store, the spring house, the
+  grange's lodge with its two dormitories, the pluckers' shelter, the hermitage). The Viridian kit is sealed hollow
+  (`tools/skipped_kits_sealers.py`: `needs_hollow_xak`, `interior_sets`), its pack re-exported (`kit_pack.py --export-glb
+  viridian`: git-ignored, re-export it in a fresh checkout) and the rooms merged into `xanadu-rooms.json` (all ten hollow in
+  the pack). Two builder changes: the firing hall's stoke door on its east end (its only way in), the curing house's door
+  on its floor with two steps up (it stood 1.4 m under the floor). Open pieces stay open: the shade house, log yard, tasting
+  pavilion, physic garden, tea terrace, chortens, wheel houses, quays, racks, boat sheds, teahouses, wayside shrines.
+  The floors stand 1.5 cm over their plinths (the seating rule; laid at the plinth's top they put 1,566 m2 of wood flush on
+  ashlar in the withering loft alone, `tools/check_coplanar.py` on the integration branch), the two pieces on bare ground (the
+  grange's lodge, the shelter) 15 cm up over a filled base. The grange's pad is now cut into the open world's ground with the
+  estate's (`_make_cuts`: before, only the estate's own pads were cut, and the lodge's ground storey was full of the uncut slope).
+  What check_coplanar still finds over its baseline: the grange's and the shelter's doorway sills at y 0 (1.6 and 1.4 m2) and
+  0.03 m2 of glass on paint in the loft. The meadow sward grew inside the estate's buildings (waist-high in the lodge): the
+  mount now registers the estate's, the villages' and the grange's lots and ways with the sampler (`paving_sets`), as
+  Theodiga's mount does. `xa_viridian_estate_test`'s walkers now meet hollow buildings at their back walls (eight buildings
+  in range; the open pieces left out) and start 1.5 m outside the lot.
+Still solid inside: the scrap kit's bath, arcade, silo court and tower in Theodiga's market (21 lots; `kit_rooms` finds their
+rooms in a solid mass in the lake scrap pack, as it does the court, serai, shacks, hull and tank house): a fix in the scrap
+kit's hollow pass and a re-export of the 464 MB lake scrap pack, left for its own session.
+
 Not yet: the valley village (V7), the grange and the tea-road village; the terraces are not shaped in Godot, so the tea stands
 on the slope; the tea is a box per hedge with `card.crop.tea` (albedo only), not the clipped-bush set (`foliage.tea.clipped`
 is owed); the green-spoke dress (`sp`) has no pack form.

@@ -252,6 +252,36 @@ static func room_boxes(R: Dictionary) -> Array:
 	return out if not out.is_empty() else [room_box(R)]
 
 
+## the largest box inside a round room's slices (a drum's rects are strips 0.3-1.3 m deep, none of which takes a piece by
+## itself): over each run of slices touching in v, the box their common u span makes; [] when none is MIN_SIDE both ways.
+## XaFurnish takes it only for a room none of whose room_boxes takes a piece (2026-12-16: the scrap drum houses)
+static func inscribed_box(R: Dictionary, min_side: float = 1.6) -> Array:
+	if not R.has("rects"):
+		return []
+	var rs: Array = (R["rects"] as Array).duplicate()
+	rs.sort_custom(func(a: Array, b: Array) -> bool: return float(a[1]) < float(b[1]))
+	var best: Array = []
+	var best_a := 0.0
+	var y: float = float(R["y"])
+	for i in range(rs.size()):
+		var u0: float = float(rs[i][0])
+		var u1: float = float(rs[i][2])
+		var v1: float = float(rs[i][3])
+		for j in range(i, rs.size()):
+			if j > i:
+				if float(rs[j][1]) > v1 + 0.02:
+					break
+				u0 = maxf(u0, float(rs[j][0]))
+				u1 = minf(u1, float(rs[j][2]))
+				v1 = maxf(v1, float(rs[j][3]))
+			var w := u1 - u0 - 2.0 * ROOM_PAD
+			var d := v1 - float(rs[i][1]) - 2.0 * ROOM_PAD
+			if w >= min_side and d >= min_side and w * d > best_a:
+				best_a = w * d
+				best = [u0 + ROOM_PAD, y, float(rs[i][1]) + ROOM_PAD, u1 - ROOM_PAD, y + float(R["h"]), v1 - ROOM_PAD]
+	return best
+
+
 ## what a piece in this room must keep clear of, as [u, v, half_u, half_v]: its doors' swing (1.4 m into the room each side
 ## of the wall, the opening's width and 0.45 m more along it), every flight that rises in it or lands in it, and built-in fixtures
 static func keepouts(it: Dictionary, R: Dictionary) -> Array:

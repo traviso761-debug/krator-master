@@ -71,6 +71,7 @@ function buildVtRollFire(G,o){reseed(34211);const C=vtC(),W=40,P=.6,Dr=14,Df=16,
  // the steaming room and the presses: a lower cube at the west end, a brick press and a stack of pressed bricks
  const sx=-W/2-3.2;qnCube(sx,P,zf,6,3.4,9,0,C.wall,'wash');qnRoof(sx,P+3.4,zf,5.8,8.8,0,C.wall,{parapet:.4});
  vB('vWood',sx,0,zf+5.6,1.6,1.4,1.2,0,C.dark);for(let k=0;k<6;k++)vB('vClayB',sx+.6,.1+k*.14,zf+6.6,.3,.12,.2,0,xC(0x4a3a24));
+ qnDoor(W/2+.02,P,zf+2,Math.PI/2,1.6,2.4,{c:C.trim,step:false,val:false});   /* the stoke door (2026-12-16: the firing hall's only way in, interiors kits/interiors/sets/viridian.js) */
  vB('vSack',W/2+1.4,0,zf-3,1.4,.9,1.2,0,xC(0x3a3632));vB('vSack',W/2+1.4,0,zf-1.4,1.4,.9,1.2,0,xC(0x3a3632));}   /* charcoal by the stoke door */
 QB.def({key:'qb_vt_roll_fire',name:'Rolling and firing hall',family:'Viridian Thought — the tea works',tags:QTAG('middle',['industry'],{note:'twenty rolling tables; sixteen woks; the steaming room and the brick presses'}),w:54,d:32,h:10,fw:53,fd:31,nv:1,build:buildVtRollFire});
 
@@ -158,6 +159,6 @@ function buildVtCuring(G,o){reseed(34261);const C=vtC(),W=20,D=14;
  const S=qnStack(0,.4,0,W,D,0,[2.8],C.wall,'wash');qnRoof(0,3.2,0,S.w,S.d,0,C.wall,{band:C.band,parapet:.45});
  for(let i=0;i<5;i++)for(const sz of[-1,1])vB('vDarkB',-8+i*4,1.8,sz*(D/2+.01),.6,.18,.04,0);   /* the slit vents */
  for(let i=0;i<3;i++)qnCube(-6+i*6,3.2,0,.8,1.2,.8,0,C.wall,'wash');
- vB('vStone',0,-1.2,D/2+2.2,3,.2,4.4,0,C.stone);for(const s of[-1,1])vB('vStone',s*1.6,-1.2,D/2+2.2,.3,1.6,4.4,0,C.stone);
- qnDoor(0,-1.0,D/2+.02,0,1.4,2.1,{c:C.trim,step:false,val:false});}
+ // the door on the floor (2026-12-16, for the interiors: the store's floor is at .4 over the sunk stone base), two steps up to it
+ xnFlight(0,0,D/2+.72,0,2.2,.4,'vStone',C.stone);qnDoor(0,.4,D/2+.02,0,1.4,2.1,{c:C.trim,step:false,val:false});}
 QB.def({key:'qb_vt_curing',name:'Curing house',family:'Viridian Thought — the herbs',tags:QTAG('poor',['industry'],{job:'healing'}),w:21,d:24,h:5,fw:20,fd:15,nv:1,build:buildVtCuring});

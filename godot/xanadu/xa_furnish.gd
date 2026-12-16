@@ -812,6 +812,12 @@ static func _rooms_into(res: Dictionary, L: Dictionary, it: Dictionary) -> void:
 				cells.append(cb_v)
 				cell_rbox.append(rb)
 		if cells.is_empty():
+			# a round room's slices are each too thin: the largest box inside them (XaRooms.inscribed_box)
+			var ib := XaRooms.inscribed_box(R)
+			if not ib.is_empty():
+				cells.append(ib)
+				cell_rbox.append(ib)
+		if cells.is_empty():
 			continue
 		var keep: Array = XaRooms.keepouts(it, R)
 		var Dm := dims()
