@@ -416,7 +416,7 @@ func _run() -> void:
 			for v_v in (sr.get("via", []) as Array):
 				via.append(xf * _v3(v_v))
 			jobs.append({"from": xf * _v3(sr["from"]), "via": via, "to": xf * _v3(sr["to"])})
-			info.append({"kind": "stairs", "R": R, "sr": sr})
+			info.append({"kind": "stairs", "R": R, "sr": sr, "xf_inv": xf.affine_inverse()})
 	# negative 1: the first piece's first door blocked by a box in its opening
 	var blocker: StaticBody3D = null
 	if not lots.is_empty():
@@ -508,7 +508,8 @@ func _run() -> void:
 				var sr: Dictionary = I["sr"]
 				var up_ok := dxz < 0.55 and absf(e.y - to_v.y) < 0.7 and not bool(sr.get("noLanding", false))
 				ok("%s upstairs walk %s" % [R3["pid"], str(sr.get("id", "?"))], up_ok,
-					"end %.2f m from the landing, dy %.2f%s" % [dxz, e.y - to_v.y, " (no clear landing recorded)" if bool(sr.get("noLanding", false)) else ""])
+					"end %.2f m from the landing, dy %.2f%s; ended at %s (piece frame)" % [dxz, e.y - to_v.y,
+					" (no clear landing recorded)" if bool(sr.get("noLanding", false)) else "", str(I.get("xf_inv", Transform3D.IDENTITY) * e)])
 			"neg_door":
 				ok("NEGATIVE: a blocked door fails the walk-in", not (dxz < 0.55), "end %.2f m from target" % dxz)
 			"neg_probe":

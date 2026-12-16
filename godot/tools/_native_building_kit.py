@@ -3397,7 +3397,8 @@ class Piece:
         return bool((ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t >= 0) & (t <= 1)).any())
 
     def _stairs_meta(self) -> List[Dict[str, Any]]:
-        """Each flight's walk for the test's upstairs walks: from 0.6 m out in front of its first step, via the head
+        """Each flight's walk for the test's upstairs walks: from 0.6 m out in front of its first step (nearer, or beside the
+        foot, when a wall stands behind it), via the head
         of the flight, to a clear spot on the upper floor (0.55 or 0.3 m straight on, 0.6 m to either side of the top
         step, or 1.45 m on, through a door ahead): a floor under it, nothing at the walker's height (1.74 m) over it, no
         wall between it and the flight's head."""
@@ -3408,7 +3409,6 @@ class Piece:
             dv = np.array([S["dv"][0], 0.0, S["dv"][1]], float)
             sv = np.array([-dv[2], 0.0, dv[0]])
             y1 = S["y1"]
-            foot = np.array([x, y0, z]) - dv * 0.6
             head = np.array([x, y1, z]) + dv * (S["run"] - 0.15)
 
             def clear(pt):
@@ -3428,6 +3428,33 @@ class Piece:
                     if ln > 1e-6 and self._seg_hits(tris, a, b + dd / ln * 0.36):
                         return False
                 return True
+            # the start: 0.6 m out in front of the first step, nearer (0.5, 0.42) when a wall stands behind the foot (the
+            # walker's capsule, r 0.36, must not start in it), else beside the foot, walking round onto the first step
+            foot0 = np.array([x, y0, z])
+
+            def free(a0, pt):
+                for hh in (0.4, 1.0, 1.6):
+                    a = a0 + np.array([0.0, hh, 0.0])
+                    b = pt + np.array([0.0, hh, 0.0])
+                    dd = b - a
+                    ln = float(np.linalg.norm(dd))
+                    if ln > 1e-6 and self._seg_hits(tris, a, b + dd / ln * 0.41):
+                        return False
+                return True
+            pre = []
+            for bk in (0.6, 0.5, 0.42):
+                if free(foot0, foot0 - dv * bk):
+                    foot = foot0 - dv * bk
+                    break
+            else:
+                ent = foot0 - dv * 0.25
+                for sg in (1.0, -1.0):
+                    pt = ent + sv * sg * (S["w"] / 2 + 0.5)
+                    if free(ent, pt):
+                        foot, pre = pt, [ent]
+                        break
+                else:
+                    foot = foot0 - dv * 0.42
             land = None
             for cand in (head + dv * 0.7, head + dv * 0.45, head + sv * (S["w"] / 2 + 0.6), head - sv * (S["w"] / 2 + 0.6),
                          head + dv * 1.6):
@@ -3435,9 +3462,9 @@ class Piece:
                     land = cand
                     break
             rec = {"id": f"{self.key}.s{i}", "from": [round(float(v), 4) for v in foot],
-                   "via": [[round(float(v), 4) for v in head]], "w": round(S["w"], 3)}
+                   "via": [[round(float(v), 4) for v in q] for q in pre + [head]], "w": round(S["w"], 3)}
             if land is None:
-                rec["to"] = rec["via"][0]
+                rec["to"] = rec["via"][-1]
                 rec["noLanding"] = True
                 print(f"  WARNING {self.key}: stair {i} has no clear landing on its upper floor")
             else:
