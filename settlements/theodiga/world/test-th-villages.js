@@ -51,18 +51,57 @@ const wet = lots => lots.filter(L => L.role !== 'landing' && L.ground.lo < LAKE 
 T.ok('every building but the landing stands above the lake', wet(D.lots).length === 0, wet(D.lots).map(L => L.id).join(', '));
 T.neg('  a building on the lake\'s edge is caught', lots => wet(lots).length === 0, [Object.assign({}, D.lots[0], {ground: {lo: LAKE, hi: LAKE + 1}})], [D.lots[0]]);
 const land = D.lots.filter(L => L.role === 'landing');
-T.ok('the dock village\'s landing stands out over the water at the lake\'s level', land.length === 1 && land.every(L => L.fixed_y && Math.abs(L.y - LAKE) < 1 && L.ground.lo < LAKE - 1),
+T.ok('the landings (the dock village\'s, the reed hamlet\'s) stand out over the water at the lake\'s level', land.length === 2 && land.every(L => L.fixed_y && Math.abs(L.y - LAKE) < 1 && L.ground.lo < LAKE - 1),
   land.map(L => L.key + ' y ' + L.y + ' bed ' + L.ground.lo).join(', '));
 /* the wall houses' forms */
 const wallH = D.lots.filter(L => L.terrace), deep = wallH.filter(L => /^(one|two)/.test(L.form || ''));
 T.ok('the dock village\'s wall houses step down in the kits\' slope forms (their keys name the form)', wallH.length >= 6 && deep.length >= wallH.length / 2 && wallH.every(L => L.form === 'flat' || L.key.includes(L.form)),
   wallH.length + ' on the wall, ' + deep.length + ' with an undercroft');
 /* the census */
-const pops = {'th.village.dock': [120, 150], 'th.village.bench': [200, 300]};
+const pops = {'th.village.dock': [120, 150], 'th.village.bench': [200, 300], 'th.village.notch': [80, 130], 'th.village.reed': [80, 130],
+  'th.village.falls': [400, 500], 'th.village.dhom': [400, 500]};
 const census = V => { const people = D.lots.filter(L => L.village === V.id).reduce((a, L) => a + (L.people || 0), 0), b = pops[V.id];
   return !!b && V.pop >= b[0] && V.pop <= b[1] && people >= V.pop * 0.8 && people <= V.pop * 1.25; };
 for (const V of D.villages) T.ok(V.name + ': ' + V.pop + ' people in its bounds, its houses holding them', census(V), JSON.stringify(V.mix));
 T.neg('  a village of 40 is caught', census, Object.assign({}, D.villages[0], {pop: 40}), D.villages[0]);
+/* the roads (the owner, 2026-12-15: hooked up to each other and to the province's roads) */
+const PG = JSON.parse(fs.readFileSync(path.join(ROOT, 'godot', 'data', 'theodiga', 'province-ground.json'), 'utf8'));
+const PGB = fs.readFileSync(path.join(ROOT, 'godot', 'data', 'theodiga', 'province-ground.bin')), PGL = fs.readFileSync(path.join(ROOT, 'godot', 'data', 'theodiga', 'province-ground-lakes.bin'));
+const PLV = PG.lakes.map(k => +k.split('@')[1]);
+/* a road point awash: under its lake's level + 0.3 (the lake whose laguna covers its cell) */
+const wetAt = (x, y, z) => { const i = Math.round((x - PG.x0) / PG.step), j = Math.round((z - PG.z0) / PG.step); if (i < 0 || j < 0 || i >= PG.nx || j >= PG.nz) return false;
+  const l = PGL[j * PG.nx + i]; return !!l && y < PLV[l - 1] + 0.3; };
+const roads = D.ways.filter(w => w.road);
+const trailPts = PG.idx_trails.flatMap(t => t.pts.map(q => [q[0], q[1]]));
+const nearAny = (p, list, r) => list.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < r);
+const villageEnds = id => { const V = D.villages.find(v => v.id === id), lanes = D.ways.filter(w => w.village === id && / lane$/.test(w.name));
+  return [[V.green.x, V.green.z]].concat(lanes.map(w => [w.pts[w.pts.length - 1][0], w.pts[w.pts.length - 1][2]])); };
+const townPts = TOWN.ways.flatMap(w => w.pts.map(q => [q[0], q[2]]));
+/* a road's two ends: one on its village, the other on what it was laid to */
+const endsOk = (R, W) => { const a = [W.pts[0][0], W.pts[0][2]], b = [W.pts[W.pts.length - 1][0], W.pts[W.pts.length - 1][2]];
+  const tgt = R.to === 'trail' ? trailPts : R.to === 'town' ? townPts : R.to === 'village' ? villageEnds(R.what) : [R.at];
+  return nearAny(a, villageEnds(R.village), 3) && nearAny(b, tgt, 3); };
+const badEnds = D.roads.filter((R, i) => !endsOk(R, roads[i]));
+T.ok('every village has a road, each from the village to what it joins', D.villages.every(V => D.roads.some(R => R.village === V.id)) && roads.length === D.roads.length && badEnds.length === 0,
+  roads.length + ' roads; bad ends ' + badEnds.map(R => R.village + '->' + R.what).join(', '));
+T.neg('  a road cut short of its end is caught', W => endsOk(D.roads[0], W), Object.assign({}, roads[0], {pts: roads[0].pts.slice(0, 2)}), roads[0]);
+const wetRoad = W => W.pts.filter(p => wetAt(p[0], p[1], p[2])).length;
+T.ok('no road runs through a lake\'s water', roads.every(W => wetRoad(W) === 0), roads.map(W => wetRoad(W)).join(','));
+T.neg('  a road laid across the lake is caught', W => wetRoad(W) === 0, {pts: [[0, 184, -1500], [-50, 184, -1500]]}, roads[0]);
+const allBoxes = D.lots.filter(L => L.role !== 'landing').map(L => corners(boxOf(L))).concat(TOWN.lots.map(L => corners(boxOf(L))));
+const inBox = (p, Q) => { let c = false; for (let i = 0, j = 3; i < 4; j = i++) { const a = Q[i], b = Q[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+const through = W => W.pts.slice(2, -2).filter(p => allBoxes.some(Q => inBox([p[0], p[2]], Q))).length;
+T.ok('no road runs through a building (its ends aside)', roads.every(W => through(W) === 0), roads.map(W => through(W)).join(','));
+T.neg('  a road laid through a house is caught', W => through(W) === 0, {pts: [0, 0, 0, 0, 0].map((_, k) => { const L = D.lots.find(l => l.role === 'house'); return [L.box.x + k - 2, 0, L.box.z]; })}, roads[0]);
+/* the network: villages, the trails and the town as nodes, the roads as edges; every village reaches the trails */
+const joined = rs => { const up = {}; const f = a => up[a] == null || up[a] === a ? a : (up[a] = f(up[a])); const join = (a, b) => { up[f(a)] = f(b); };
+  join('town', 'trail');   /* the town stands on the Silt Road's head (trail.1) */
+  for (const R of rs) join(R.village, R.to === 'trail' ? 'trail' : R.to === 'town' ? 'town' : R.to === 'village' ? R.what : 'point:' + R.what);
+  /* the Notch's road ends at the Monks' gate on the west rim: over the Order's Bridge and along the crest to the town */
+  for (const R of rs) if (/Monks/.test(R.what)) join('point:' + R.what, 'town');
+  return D.villages.every(V => f(V.id) === f('trail')); };
+T.ok('every village reaches the province\'s roads through the roads laid', joined(D.roads), D.roads.map(R => R.village.replace('th.village.', '') + '->' + R.to).join(' '));
+T.neg('  without the reed hamlet\'s road it is cut off', joined, D.roads.filter(R => R.village !== 'th.village.reed'), D.roads);
 T.ok('the counts are the villages\'', D.counts.people === D.villages.reduce((a, V) => a + V.pop, 0) && D.counts.lots === D.lots.length, JSON.stringify(D.counts));
 /* the same twice */
 const before = fs.readFileSync(J);

@@ -137,6 +137,11 @@ func paving() -> Dictionary:
 	var V: Variant = JSON.parse_string(FileAccess.get_file_as_string(VILLAGES)) if FileAccess.file_exists(VILLAGES) else null
 	if V is Dictionary:
 		lots.append_array((V as Dictionary).get("lots", []) as Array)
+		# each village's green, held open (core/hamlet's): no wild trees on it
+		for v_v: Variant in ((V as Dictionary).get("villages", []) as Array):
+			var g: Variant = (v_v as Dictionary).get("green", null)
+			if g is Dictionary:
+				lots.append(g)
 		all_ways.append_array((V as Dictionary).get("ways", []) as Array)
 	for w_v: Variant in all_ways:
 		var w: Dictionary = (w_v as Dictionary).duplicate()

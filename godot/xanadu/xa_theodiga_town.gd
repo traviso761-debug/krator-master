@@ -81,8 +81,17 @@ class TownGround:
 		cz0 = float(M["cz"]) - float(M["ghalf"])
 		return true
 
+	## a wider bake read past this one's edge (the villages': the province's ground at 8 m, godot/tools/theodiga_town_ground.gd
+	## --out province-ground; settlements/theodiga/world/lay_villages.js reads the two the same way)
+	var outer: TownGround = null
+
+	func inside(x: float, z: float) -> bool:
+		return x >= x0 and z >= z0 and x <= x0 + (nx - 2) * step and z <= z0 + (nz - 2) * step
+
 	## the bake's ground, without the benches (a wall's top, the cut's depth)
 	func raw_height_at(x: float, z: float) -> float:
+		if outer != null and not inside(x, z):
+			return outer.raw_height_at(x, z)
 		var fx := (x - x0) / step
 		var fz := (z - z0) / step
 		var ix := int(floor(fx))
@@ -123,6 +132,14 @@ func load_data() -> bool:
 		return false
 	if not (laid.get("benches", []) as Array).is_empty() and not g.load_cut(data_dir, laid.get("bench_cut", null)):
 		push_warning("xa_theodiga_town: the benches' cut ground (town-cut.bin, lay_town.js) did not load: the terrace streets follow the slope")
+	# the villages' records name the wider ground they stand on past the town's bake (lay_villages.js `ground_outer`)
+	if laid.has("ground_outer"):
+		var o := TownGround.new()
+		if o.load_from(data_dir.path_join(str(laid["ground_outer"]))):
+			g.outer = o
+		else:
+			push_error("xa_theodiga_town: no %s (godot/tools/theodiga_town_ground.gd --out)" % str(laid["ground_outer"]))
+			return false
 	ground = g
 	# the kit a lot is drawn from (its key's prefix), and the ways' points as es_town draws them ([x, z]; the bake keeps y too)
 	# a variant the pack lacks is drawn as the key's #0 (multikit_city's fallback); named so here, because es_town loads only the

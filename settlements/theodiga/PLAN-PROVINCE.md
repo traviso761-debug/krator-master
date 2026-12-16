@@ -337,8 +337,28 @@ in the town's lot format:
 - Godot: the mount builds the villages with the town (`xa_theodiga_mount.gd`: a second `xa_theodiga_town.gd` on the villages'
   records, its plants kept off them); `godot/tests/xa_theodiga_villages_test.gd` 14/14, `test-th-villages.js` 18/18.
 
-Not yet: B1 (the Notch), B2 (the reed hamlet), C, D; the wall lanes are not benched (the town's terrace streets are); the classic
-Xanadu pack adds some 30 s to the worker's build (it loads whole for the village's civic pieces).
+**P5, part 2 (2026-12-15): B1, B2, C, D, and the roads.** The province's ground is baked at 8 m past the town's (x -3000..3000,
+z -5000..1000: `godot/tools/theodiga_town_ground.gd --out res://data/theodiga/province-ground --features`), with its lakes (a grid of
+lake ids and levels), rivers and the drawn world's trails (Erehwon to Theodiga, Theodiga to Qiblai: the province's roads, which
+meet at the bench, (921, -313)). `lay_villages.js` reads the town's bake inside it and the province's outside, and lays:
+- **B1, the Notch hamlet** (100, quarry: the quarry yard and smithy) on the west plateau (+725, about (-1150, 150));
+- **B2, the reed hamlet** (100, fishing with the shallows' mat shed) on the north-west shore at Lake Theodiga's head, west of the
+  Alph's fall (about (-680, -2440)), its landing out over the lake;
+- **D, the falls village** (449, farming with watermills for the windmill) on the head's basin floor where the Alph falls in
+  (about (150, -2620)), on the Erehwon road;
+- **C, the Dhom village** (449, farming) on the Dhom Drai's valley floor (about (1050, -3080)), upstream of D.
+Every lane now runs on to its village's green, so the lanes meet in a crossroads (the owner: "bench village is missing its
+crossroads"). **The roads** (the owner: "the streets in the hamlets are disconnected and need to be hooked up to each other and the
+provincial road network"): each village joined from its nearest lane end to the nearest dry point of a trail, to a neighbour, to
+the town or to the Monks' gate, as the least-cost path on the 8 m grid (slope at most 0.45, a stepped path to 0.8 where nothing
+gentler goes; never through water, its 0.8 m brim or a building; a river forded): the dock to trail.1 (52 m), the bench village
+to the trail (182 m) and the town (113 m), the Notch down to the Monks' gate on the west rim (1,781 m), the reed hamlet across
+the Alph to D (402 m), D to the Erehwon road (16 m), C to the trail (575 m) and to D (625 m). Six villages, 1,458 people; the
+houses 137 scrap, 33 Qiblai, 18 Atitlan (73/18/10). The village drawer reads the province's ground past the town's bake
+(`TownGround.outer`).
+
+Not yet: the wall lanes are not benched (the town's terrace streets are); the roads are drawn as strips on the ground, with no
+bridge where one fords a river; the classic Xanadu pack adds some 30 s to the worker's build.
 
 ## 9a. The owner's rulings (2026-12-14)
 - **No Dalab mission niche.** The Hall of the Eight Spokes is the eight orders only.
