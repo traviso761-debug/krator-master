@@ -348,7 +348,8 @@ static func proto_box(city: KratorMultikitCity, L: Dictionary) -> AABB:
 		var m: Mesh = s.get("mesh")
 		if m != null:
 			sb = m.get_aabb()
-		elif s.get("arrays") is Array and (s["arrays"] as Array)[Mesh.ARRAY_VERTEX] is PackedVector3Array:
+		elif s.get("arrays") is Array and (s["arrays"] as Array).size() > Mesh.ARRAY_VERTEX \
+				and (s["arrays"] as Array)[Mesh.ARRAY_VERTEX] is PackedVector3Array:
 			var vs: PackedVector3Array = (s["arrays"] as Array)[Mesh.ARRAY_VERTEX]
 			if vs.is_empty():
 				continue
