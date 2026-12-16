@@ -36,6 +36,14 @@ function haloAt(x,y,z,hex,big){if(GTARGET!==GB)return;const p=new THREE.Vector3(
  const c=hc(hex||0xffb060);HALOS.push({x:p.x,y:p.y,z:p.z,r:c.r,g:c.g,b:c.b,big:!!big});}
 function halosReset(){HALOS=[];HALOKEY=new Set();}
 let GSTAT={tris:0};
+/* THE SEATING RULE (ASSET-PACK-QUALITY-PLAN.md idea 4; tools/check_coplanar.py audits every exported kit for it): no two faces
+   of a building share a plane, and none lies on its ground. A wall goes PART_SEAT into its floor and its ceiling (partSpan),
+   a layer laid on a face (a frieze, a band, a tile panel, a sign) stands PART_SEAT off it (partLift), and a floor stands
+   PART_SEAT above its ground (y = 0) or goes into it. New code draws by it; old code moves to it piece by piece as the audit's
+   baseline names them, each move a geometry change to rebuild and check (core/engine/fingerprint.py reads "moved"). */
+const PART_SEAT=0.012;
+function partSpan(y0,y1){return[y0-PART_SEAT,y1+PART_SEAT];}   // a wall's run, from into its floor to into its ceiling
+function partLift(d){return d+PART_SEAT;}                       // a layer's offset off the face it is laid on
 /* THE EXPORT FORM (GODOT-LOOK-PLAN.md section 13; README.md, "The export form"). Geometry a game engine wants and a page
    does not: off unless a host calls setForm() before the world is built, so no page's geometry moves and the fingerprint
    stays as it was. With it on:

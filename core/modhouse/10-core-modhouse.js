@@ -199,7 +199,12 @@ const KMODHOUSE=(function(){
    return[H.wealth,H.frame.kind].join('/')+'|'+ks.map(k=>k+'='+H.slots[k]).join(',')+gStr;};
   return E;}
 
+ /* the seating rule (core/engine/30-geo.js, PART_SEAT; tools/check_coplanar.py): a slot's part never shares a plane with
+    its neighbour or its ground. A wall slot runs PART_SEAT into its floor and ceiling, a layer stands PART_SEAT off its face. */
+ const PART_SEAT=0.012;
+ const partSpan=(y0,y1)=>[y0-PART_SEAT,y1+PART_SEAT];
+ const partLift=d=>d+PART_SEAT;
  return{version:1,create,u,pickW,rng,irng,r2,r3,rect,clone,setBatchSeed,batchSeed,seedFor,seeds,
-  registerDonor,donors,donorPart,mixPolicy,pickBuildingKit};
+  registerDonor,donors,donorPart,mixPolicy,pickBuildingKit,PART_SEAT,partSpan,partLift};
 })();
 if(typeof module!=='undefined')module.exports=KMODHOUSE;

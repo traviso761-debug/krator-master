@@ -4491,6 +4491,8 @@ def main(argv=None):
         if os.path.abspath(out_dir) == os.path.abspath(check_pivots.KITS_DIR):
             if not args.pieces and not only:
                 bad |= check_pivots.main(list(ids))
+                import check_coplanar   # coplanar parts and faces on the ground, written into the sidecar (idea 4)
+                bad |= check_coplanar.main(list(ids) + ['--sidecar'])
             bad |= check_piece_budgets.main(list(ids))   # class ceilings, hard (idea 10)
         return 1 if bad else 0
 
