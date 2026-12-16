@@ -695,11 +695,17 @@ static func vram(img: Image, role := "albedo") -> void:
 	img.compress(mode, src)
 
 
-# the compression in force: KRATOR_VRAM when set, else bptc on desktop and astc on mobile where the GPU has it, else none
+# the compression in force: KRATOR_VRAM when set, else none headless, else bptc on desktop and astc on mobile where the
+# GPU has it, else none. Headless (2026-12-16): Godot 4.7.2's headless dummy renderer reports bptc, so every headless test
+# BC7-compressed every map (~20 s of a native building test's load, for maps nothing draws), and the parallel first
+# decode+compress is where the intermittent 0xC0000005 load crash sat (0ab8c87e6). A headless run that wants the
+# compression (the cook test) sets KRATOR_VRAM
 static func vram_mode() -> String:
 	var m := OS.get_environment("KRATOR_VRAM")
 	if m != "":
 		return m if m in ["none", "s3tc", "bptc", "astc"] else "none"
+	if DisplayServer.get_name() == "headless":
+		return "none"
 	if OS.has_feature("mobile"):
 		return "astc" if RenderingServer.has_os_feature("astc") else "none"
 	return "bptc" if RenderingServer.has_os_feature("bptc") else "none"
