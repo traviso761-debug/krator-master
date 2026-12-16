@@ -917,7 +917,7 @@ def tal_transfer_serai() -> Piece:
     p.stairs(8.28, -7.13, "-x", 1.4, y0, yd)
     panniers(p, -3.2, -7.2, yd, 3)
     panniers(p, 2.6, -7.3, yd, 2, ry=0.2)
-    p.crates(5.4, -7.25, 3, y=yd, s=0.5)
+    p.crates(4.3, -7.25, 3, y=yd, s=0.5)        # clear of the steps' head (x 6.6..8.3)
     p.sacks(-0.6, -7.5, 4, y=yd)
     heap(p, "straw", -11.5, -10.6, 0.9, 0.7, y0, "leaf litter")
     heap(p, "straw", 11.3, -10.6, 0.8, 0.6, y0, "leaf litter")

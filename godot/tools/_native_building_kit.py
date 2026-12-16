@@ -3398,8 +3398,9 @@ class Piece:
 
     def _stairs_meta(self) -> List[Dict[str, Any]]:
         """Each flight's walk for the test's upstairs walks: from 0.6 m out in front of its first step, via the head
-        of the flight, to a clear spot on the upper floor (0.55 m straight on, else 0.6 m to either side of the top
-        step): a floor under it, nothing at body height over it, no wall between it and the flight's head."""
+        of the flight, to a clear spot on the upper floor (0.55 or 0.3 m straight on, 0.6 m to either side of the top
+        step, or 1.45 m on, through a door ahead): a floor under it, nothing at the walker's height (1.74 m) over it, no
+        wall between it and the flight's head."""
         tris = self._struct_tris()
         out = []
         for i, S in enumerate(self.stairs_rec):
@@ -3417,7 +3418,7 @@ class Piece:
                         return False
                 for (ox, oz) in ((0, 0), (0.3, 0.3), (-0.3, 0.3), (0.3, -0.3), (-0.3, -0.3)):
                     ys = self._hits_y(tris, float(pt[0] + ox), float(pt[2] + oz))
-                    if ((ys > pt[1] + 0.45) & (ys < pt[1] + 1.8)).any():
+                    if ((ys > pt[1] + 0.45) & (ys < pt[1] + 1.74)).any():     # the walker: 1.74 m
                         return False
                 for hh in (0.6, 1.3):
                     a = head + np.array([0.0, hh, 0.0])
@@ -3428,7 +3429,8 @@ class Piece:
                         return False
                 return True
             land = None
-            for cand in (head + dv * 0.7, head + sv * (S["w"] / 2 + 0.6), head - sv * (S["w"] / 2 + 0.6)):
+            for cand in (head + dv * 0.7, head + dv * 0.45, head + sv * (S["w"] / 2 + 0.6), head - sv * (S["w"] / 2 + 0.6),
+                         head + dv * 1.6):
                 if clear(cand):
                     land = cand
                     break
@@ -4635,7 +4637,9 @@ def trade_ferry_stage(key: str, culture: str, w: float = 6.0, d: float = 12.0, d
     p = _new(key, culture, "ferry_stage", venue="ferry_stage", **kw)
     p.deck(-w / 2, -d / 2, w / 2, d / 2, deck_y)
     p.y0 = deck_y
-    p.stairs(0.0, -d / 2 - 1.5, "+z", 1.6, 0.0, deck_y)
+    # the steps come up beside the booth (which stands across the deck's root from x = -w/2 + 0.1 to -w/2 + 3.5)
+    sw_ = 1.4 if w >= 5.6 else max(1.0, min(1.4, w / 2 - 1.0 - 0.1))
+    p.stairs(w / 2 - sw_ / 2 - 0.1, -d / 2 - 1.5, "+z", sw_, 0.0, deck_y)
     s = build_shell(p, 3.4, 3.0, cx=-w / 2 + 1.8, cz=-d / 2 + 1.7, plinth=False, roof=kw.get("roof") or "shed",
                     front=[Opening(-0.6, kind="door", inside=1.2)], storey_h=max(2.6, p.style.door_h + 0.4), room_name="booth",
                     windows=False)
