@@ -710,7 +710,7 @@ def yu_warehouse() -> Piece:
     t = p.style.wall_t
     ox0, oz0, ox1, oz1 = -8.0, -5.0, 8.0, 5.0
     top = p.y0 + p.style.storey_h + 1.4
-    top = max(top, p.y0 + 3.0 + 0.4)
+    top = max(top, p.y0 + 5.0)          # the template's walls (its loft at 2.8 m keeps 2.2 m clear)
     yu_dress(p, ox0, oz0, ox1, oz1, top, pil=[("front", -3.0), ("front", 3.0), ("front", -5.2), ("front", 5.2)])
     for x in (-2.0, 2.0):
         cone_pinnacle(p, x, oz1 + 0.1, top + 0.95, r=0.24, h=0.7)

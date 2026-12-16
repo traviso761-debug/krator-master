@@ -4593,7 +4593,8 @@ def trade_warehouse(key: str, culture: str, w: float = 16.0, d: float = 10.0, **
     """Warehouse: one tall bay with a wide cart door, a loft on posts reached by a stair, crates, sacks, barrels and
     a tally desk."""
     p = _new(key, culture, "warehouse", venue="warehouse", **kw)
-    s = build_shell(p, w, d, roof=kw.get("roof"), storey_h=p.style.storey_h + 1.4, front=[Opening(0.0, kind="gate", w=2.8, h=3.0)],
+    s = build_shell(p, w, d, roof=kw.get("roof"), storey_h=max(p.style.storey_h + 1.4, 5.0),     # loft: 2.2 m clear
+                    front=[Opening(0.0, kind="gate", w=2.8, h=3.0)],
                     room_name="bay", fixtures=3)
     ly = p.y0 + 2.8
     lx0 = s.x0
