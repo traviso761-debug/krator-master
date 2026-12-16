@@ -293,6 +293,13 @@ The audit comes first, so every later step is measured. Each step keeps every to
      the rest wait at home (`_food_coming`). The adapter gives bags as holders and carriers, a pantry the house's
      spots and beds, a place its spots. Two days: I2 63 -> 5 (the caravans loaded from lots 400-500 m off), C6a 6,
      C9 passes, I1 and I7 pass (the ledger closes with the bags).
+     Erewhon's caravan bought from the stores across the town into its packs at once. What it buys is now carried
+     by the hands at work where it is kept (`HAUL_KG` 30 kg each) to a beast of the train at the halt
+     (`_caravan_halt`, the place nearest its route's end), and paid for as it comes aboard (`_haul_done`; one that
+     comes after the train has gone stays in the halt's stock). The adapter gives each beast as a point of the
+     caravan and the hands' loads as holders and carriers. Two days: I2 passes, 14 pass, 7 fail; C6a 6 -> 11, the 5
+     new being those hands: the mint (lot 5) is more than 90 minutes' walk from the halt at the one pace (386 m),
+     so carrying its pottery is a walk C6a reads as stuck.
      `--lines=N` prints N example lines a rule. Battered Port's guards keep no tune
      schedule, so three meal hours round the watch were given them (`_sched_act`): C9 10 -> 7, all still guards
      eating once on day 31 with their pantries never empty (no dole, no purchase in the run): a guard's day needs

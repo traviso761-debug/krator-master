@@ -175,14 +175,21 @@ func holders() -> Variant:
 		h_pts.append_array(home.get("beds", []) as Array)
 		out["pantry:" + str(hh["id"])] = [home["door"], (hh["pantry"] as Dictionary).duplicate(), h_pts]
 	for c: Dictionary in cits:
-		var bag: Dictionary = c.get("bag", {})
-		if not bag.is_empty():
-			out["bag:" + str(c["id"])] = [sim.call("citizen_pos", c)["pos"], bag.duplicate()]
+		for k_b: String in ["bag", "load"]:
+			var bag: Dictionary = c.get(k_b, {})
+			if not bag.is_empty():
+				out["%s:%s" % [k_b, str(c["id"])]] = [sim.call("citizen_pos", c)["pos"], bag.duplicate()]
 	for cv: Dictionary in (sim.get("caravans") as Array):
 		if str(cv["state"]) == "here":
 			var route: Array = cv["route"]
 			var at: Vector2 = (route[-1] as Vector2) if not route.is_empty() else Vector2.ZERO
-			out["cv:" + str(cv["id"])] = [at, (cv["cargo"] as Dictionary).duplicate()]
+			# (each pack beast is a point it loads at: the hands come to the train, not to its lead)
+			var b_pts: Array = []
+			for k: int in range(int(cv.get("glyptodonts", 1))):
+				var po: Dictionary = sim.call("_caravan_pose", cv, k, float(sim.get("clock_min")))
+				if bool(po.get("on", false)):
+					b_pts.append(po["pos"])
+			out["cv:" + str(cv["id"])] = [at, (cv["cargo"] as Dictionary).duplicate(), b_pts]
 	return out
 
 
@@ -234,12 +241,19 @@ func stores() -> Variant:
 
 
 ## the carriers: the Great Caravan's pack-glyptodont trains, whose packs have no limit anywhere in the layer (cap -1), and
-## the shoppers carrying their bags home (BAG_KG)
+## the shoppers carrying their bags home (BAG_KG) and the hands carrying a caravan's purchase to the halt (HAUL_KG)
 func carriers() -> Variant:
 	var out: Array = []
+	var cm: Dictionary = (sim.get_script() as GDScript).get_script_constant_map()
 	for c: Dictionary in cits:
 		if not (c.get("bag", {}) as Dictionary).is_empty():
-			out.append({"id": str(c["id"]) + " (bag)", "kg": float(sim.call("_bag_kg", c)), "cap_kg": float((sim.get_script() as GDScript).get_script_constant_map()["BAG_KG"])})
+			out.append({"id": str(c["id"]) + " (bag)", "kg": float(sim.call("_bag_kg", c)), "cap_kg": float(cm["BAG_KG"])})
+		var ld: Dictionary = c.get("load", {})
+		if not ld.is_empty():
+			var kg := 0.0
+			for g: String in ld:
+				kg += float(ld[g])
+			out.append({"id": str(c["id"]) + " (haul)", "kg": kg, "cap_kg": float(cm["HAUL_KG"])})
 	for cv: Dictionary in (sim.get("caravans") as Array):
 		if str(cv["state"]) == "gone":
 			continue

@@ -528,10 +528,11 @@ func _sum_goods() -> Dictionary:
 			if tot.has(g):
 				tot[g] = float(tot[g]) + float(pt[g])
 	for c_b: Dictionary in citizens:
-		var bag: Dictionary = c_b.get("bag", {})
-		for g: String in bag:
-			if tot.has(g):
-				tot[g] = float(tot[g]) + float(bag[g])
+		for k_b: String in ["bag", "load"]:
+			var bag: Dictionary = c_b.get(k_b, {})
+			for g: String in bag:
+				if tot.has(g):
+					tot[g] = float(tot[g]) + float(bag[g])
 	for cv_v: Variant in caravans:
 		var cv: Dictionary = cv_v
 		if str(cv["state"]) == "here":
@@ -735,7 +736,7 @@ func _nearest_social(c: Dictionary, h: float) -> String:
 	return best
 
 
-func _assign(c: Dictionary, dest: String, act: String, dur: float) -> void:
+func _assign(c: Dictionary, dest: String, act: String, dur: float, at: Variant = null) -> void:
 	var p: Dictionary = places[dest]
 	var here: Vector2 = (citizen_pos(c)["pos"] as Vector2) if clock_min < float(c.get("t1", 0.0)) else (c["spot"] as Vector2)
 	# a walk starts where the body is drawn (KMover may not have brought it to its spot yet), when that is near
@@ -745,6 +746,8 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float) -> void:
 			here = Vector2(at0.x, at0.z)
 	var spots: Array = p["spots"]
 	var target: Vector2 = c["bed"] if (act == "SLEEP" or act == "REST") else (spots[int(c["seed"]) % maxi(1, spots.size())] as Vector2 if not spots.is_empty() else (p["door"] as Vector2))
+	if at is Vector2:
+		target = at                             # (a spot of its own: a hand bringing a load to the caravan's lead beast)
 	var route := find_route(here, p["door"] if not bool(p["outdoor"]) else target)
 	if not bool(p["outdoor"]):
 		route.append(target)
@@ -841,6 +844,8 @@ func _complete(c: Dictionary) -> void:
 			# bought nothing only puts the hunger off a while, so nobody walks to the shop and back for ever
 			if not bought:
 				n["eat"] = minf(1.0, float(n["eat"]) + 0.35)
+		"HAUL":
+			_haul_done(c)
 		"WORK":
 			metrics["work_hours"] = float(metrics["work_hours"]) + 0.8
 		"SLEEP", "REST", "RELAX":
@@ -1047,19 +1052,78 @@ func _trade_caravan(cv: Dictionary) -> void:
 		st[g] = float(st.get(g, 0.0)) + q
 		money["treasury"] = float(money["treasury"]) - pay
 		cv["purse"] = float(cv["purse"]) + pay
+	# what it buys is carried to the halt by the hands at work where it is kept, HAUL_KG a hand, and paid for as it comes
+	# aboard (_haul_done). Before, it went from the store into the packs at once, 400-500 m off (RECONCILE step 2a)
+	var halt := _caravan_halt(cv)
 	for g: String in (cv["buys"] as Array):
 		var src := _store_for(g)
-		if src.is_empty():
+		if src.is_empty() or halt == "":
 			continue
 		var q2 := minf(float((src["stock"] as Dictionary).get(g, 0.0)) * 0.3, float(cv["purse"]) / maxf(float(PRICE[g]) * 1.1, 0.01) * 0.35)
-		if q2 <= 0.1:
-			continue
-		var cost := q2 * float(PRICE[g]) * 1.1
-		(src["stock"] as Dictionary)[g] = float((src["stock"] as Dictionary)[g]) - q2
-		(cv["cargo"] as Dictionary)[g] = float((cv["cargo"] as Dictionary).get(g, 0.0)) + q2
-		cv["purse"] = float(cv["purse"]) - cost
-		money["treasury"] = float(money["treasury"]) + cost
+		for c_h: Dictionary in citizens:
+			if q2 <= 0.1:
+				break
+			if str(c_h["work"]) != str(src["id"]) or str(c_h["place"]) != str(src["id"]) or str(c_h["act"]) != "WORK" \
+					or clock_min < float(c_h["t1"]) or not (c_h.get("load", {}) as Dictionary).is_empty():
+				continue
+			var q3 := minf(q2, HAUL_KG)
+			(src["stock"] as Dictionary)[g] = float((src["stock"] as Dictionary)[g]) - q3
+			c_h["load"] = {g: q3}
+			c_h["haul_cv"] = str(cv["id"])
+			q2 -= q3
+			# to a pack beast of the train as it stands at the halt (the hands spread along it)
+			var n_b: int = maxi(1, int(cv.get("glyptodonts", 1)))
+			var bp: Dictionary = _caravan_pose(cv, int(metrics.get("caravan_hauls", 0)) % n_b, float(cv["t_arrive"]))
+			_assign(c_h, halt, "HAUL", 3.0, bp.get("pos", null))
+			metrics["caravan_hauls"] = int(metrics.get("caravan_hauls", 0)) + 1
 	metrics["caravan_trades"] += 1
+
+
+## a hand's load carried to the caravan halt
+const HAUL_KG := 30.0
+
+
+## the place the caravan halts at: the one whose door is nearest the end of its route
+func _caravan_halt(cv: Dictionary) -> String:
+	var route: Array = cv["route"]
+	if route.is_empty():
+		return ""
+	var end: Vector2 = route[-1]
+	var best := ""
+	var bd := INF
+	for id: String in place_ids:
+		var p: Dictionary = places[id]
+		if bool(p.get("is_isle", false)):
+			continue
+		var d: float = end.distance_to(p["door"] as Vector2)
+		if d < bd:
+			bd = d
+			best = id
+	return best
+
+
+## a hand at the halt with a load: aboard if its caravan is still here (paid for at the price agreed), else into the
+## halt's stock (the caravan gone, the town keeps it)
+func _haul_done(c: Dictionary) -> void:
+	var load: Dictionary = c.get("load", {})
+	if load.is_empty():
+		return
+	var cv: Dictionary = {}
+	for cv_v: Variant in caravans:
+		if str((cv_v as Dictionary)["id"]) == str(c.get("haul_cv", "")) and str((cv_v as Dictionary)["state"]) == "here":
+			cv = cv_v
+	for g: String in load:
+		var q := float(load[g])
+		if not cv.is_empty():
+			var cost := minf(q * float(PRICE[g]) * 1.1, float(cv["purse"]))
+			(cv["cargo"] as Dictionary)[g] = float((cv["cargo"] as Dictionary).get(g, 0.0)) + q
+			cv["purse"] = float(cv["purse"]) - cost
+			money["treasury"] = float(money["treasury"]) + cost
+		else:
+			var st: Dictionary = (places[str(c["place"])] as Dictionary)["stock"]
+			st[g] = float(st.get(g, 0.0)) + q
+	c["load"] = {}
+	c.erase("haul_cv")
 
 
 func _update_glyptodonts(dt: float) -> void:
