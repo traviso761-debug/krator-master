@@ -38,7 +38,8 @@ MATERIALS (all from core/materials/library, baked to 1K/512 JPEG albedo + normal
   mat(culture, role) -> PBRMatSpec               one preset.   Materials are named "<culture>.<role>" (prefix-free of glow
   / glass / water words, so KratorMultikitCity keeps their embedded textures). Piece.add_mat(role, spec) adds a custom one.
   The maps live ONCE in the shared texDir godot/data/buildings/tex (TEX_DIR): each baked material is a family
-  "<name>.<hash8 of its maps>" in tex/pack.json (files map / normalMap / roughnessMap = the ORM, whose G the library
+  "<name>.<hash8 of its maps>" in tex/pack.json (files m<hash8>.albedo/.normal/.orm.jpg, one file for the same maps
+  under several cultures' names; map / normalMap / roughnessMap = the ORM, whose G the library
   shader reads; scale [1, 1] because the UVs are already in tiles; metal), and the GLB's materials carry no images, only
   extras.fam naming the family. `_upgrade_kit_scene_materials` matches the family and KratorKmat loads each map once a
   session for every pack (memory, 2026-12-15: embedded, each pack decoded its own copy of its cultures' maps, ~7.3 GB
@@ -2841,10 +2842,12 @@ def _write_tex_families(pack: str, fams: Dict[str, Dict[str, Any]], maps: Dict[s
             entry["packs"] = sorted(set(old.get("packs", [])) | {pack})
             allf[fk] = entry
         for fk in [k for k, F in allf.items() if not F.get("packs")]:
-            for fn in allf[fk].get("files", {}).values():
-                with contextlib.suppress(FileNotFoundError):
-                    (tex_dir / fn).unlink()
             del allf[fk]
+        keep = {fn for F in allf.values() for fn in F.get("files", {}).values()}
+        for fp in tex_dir.iterdir():   # maps no family names any more (a dropped family, an older naming)
+            if fp.suffix in (".jpg", ".png") and fp.name not in keep:
+                with contextlib.suppress(FileNotFoundError):
+                    fp.unlink()
         doc["families"] = {k: allf[k] for k in sorted(allf)}
         tmpj = path.with_name("pack.json.tmp")
         tmpj.write_bytes((json.dumps(doc, indent=1, allow_nan=False) + "\n").encode("utf-8"))
@@ -2937,8 +2940,9 @@ def write_pack(pack: str, pieces: Sequence[Piece], title: Optional[str] = None, 
 
         def ext(b: bytes) -> str:
             return "jpg" if b[:2] == b"\xff\xd8" else "png"
-        tex_fams[fk] = {"files": {"map": f"{fk}.albedo.{ext(alb)}", "roughnessMap": f"{fk}.orm.{ext(orm)}",
-                                  "normalMap": f"{fk}.normal.{ext(nrm)}"},
+        # files by content alone: the same maps under two cultures' names (bronze, fabric, metal...) are one file
+        tex_fams[fk] = {"files": {"map": f"m{h8}.albedo.{ext(alb)}", "roughnessMap": f"m{h8}.orm.{ext(orm)}",
+                                  "normalMap": f"m{h8}.normal.{ext(nrm)}"},
                         "lib": spec.lib_id, "scale": [1.0, 1.0], "metal": float(spec.metallic), "normalScale": 1.0,
                         "size": int(spec.out_res), "tint": {"mean": 0.5}, "native": True}
         tex_maps[fk] = (alb, orm, nrm)

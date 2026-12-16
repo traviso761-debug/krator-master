@@ -5,9 +5,9 @@
  "families": {
   "dalab.band.af1b7cec": {
    "files": {
-    "map": "dalab.band.af1b7cec.albedo.jpg",
-    "roughnessMap": "dalab.band.af1b7cec.orm.jpg",
-    "normalMap": "dalab.band.af1b7cec.normal.jpg"
+    "map": "maf1b7cec.albedo.jpg",
+    "roughnessMap": "maf1b7cec.orm.jpg",
+    "normalMap": "maf1b7cec.normal.jpg"
    },
    "lib": "stone.rendered",
    "scale": [
@@ -29,9 +29,9 @@
   },
   "dalab.bronze.4f9e1fa8": {
    "files": {
-    "map": "dalab.bronze.4f9e1fa8.albedo.jpg",
-    "roughnessMap": "dalab.bronze.4f9e1fa8.orm.jpg",
-    "normalMap": "dalab.bronze.4f9e1fa8.normal.jpg"
+    "map": "m4f9e1fa8.albedo.jpg",
+    "roughnessMap": "m4f9e1fa8.orm.jpg",
+    "normalMap": "m4f9e1fa8.normal.jpg"
    },
    "lib": "metal.bronze",
    "scale": [
@@ -119,9 +119,9 @@
   },
   "dalab.fabric.837eef76": {
    "files": {
-    "map": "dalab.fabric.837eef76.albedo.jpg",
-    "roughnessMap": "dalab.fabric.837eef76.orm.jpg",
-    "normalMap": "dalab.fabric.837eef76.normal.jpg"
+    "map": "m837eef76.albedo.jpg",
+    "roughnessMap": "m837eef76.orm.jpg",
+    "normalMap": "m837eef76.normal.jpg"
    },
    "lib": "cloth.rug.wool",
    "scale": [
@@ -142,9 +142,9 @@
   },
   "dalab.felt.fdae33a2": {
    "files": {
-    "map": "dalab.felt.fdae33a2.albedo.jpg",
-    "roughnessMap": "dalab.felt.fdae33a2.orm.jpg",
-    "normalMap": "dalab.felt.fdae33a2.normal.jpg"
+    "map": "mfdae33a2.albedo.jpg",
+    "roughnessMap": "mfdae33a2.orm.jpg",
+    "normalMap": "mfdae33a2.normal.jpg"
    },
    "lib": "cloth.felt",
    "scale": [
@@ -165,9 +165,9 @@
   },
   "dalab.floor.c0496227": {
    "files": {
-    "map": "dalab.floor.c0496227.albedo.jpg",
-    "roughnessMap": "dalab.floor.c0496227.orm.jpg",
-    "normalMap": "dalab.floor.c0496227.normal.jpg"
+    "map": "mc0496227.albedo.jpg",
+    "roughnessMap": "mc0496227.orm.jpg",
+    "normalMap": "mc0496227.normal.jpg"
    },
    "lib": "earth.floor.packed",
    "scale": [
@@ -211,9 +211,9 @@
   },
   "dalab.hide.bc3a3dab": {
    "files": {
-    "map": "dalab.hide.bc3a3dab.albedo.jpg",
-    "roughnessMap": "dalab.hide.bc3a3dab.orm.jpg",
-    "normalMap": "dalab.hide.bc3a3dab.normal.jpg"
+    "map": "mbc3a3dab.albedo.jpg",
+    "roughnessMap": "mbc3a3dab.orm.jpg",
+    "normalMap": "mbc3a3dab.normal.jpg"
    },
    "lib": "hide.leather009",
    "scale": [
@@ -256,9 +256,9 @@
   },
   "dalab.liquid.e12f0226": {
    "files": {
-    "map": "dalab.liquid.e12f0226.albedo.jpg",
-    "roughnessMap": "dalab.liquid.e12f0226.orm.jpg",
-    "normalMap": "dalab.liquid.e12f0226.normal.jpg"
+    "map": "me12f0226.albedo.jpg",
+    "roughnessMap": "me12f0226.orm.jpg",
+    "normalMap": "me12f0226.normal.jpg"
    },
    "lib": "earth.clay.raw",
    "scale": [
@@ -302,9 +302,9 @@
   },
   "dalab.metal.25d7bc87": {
    "files": {
-    "map": "dalab.metal.25d7bc87.albedo.jpg",
-    "roughnessMap": "dalab.metal.25d7bc87.orm.jpg",
-    "normalMap": "dalab.metal.25d7bc87.normal.jpg"
+    "map": "m25d7bc87.albedo.jpg",
+    "roughnessMap": "m25d7bc87.orm.jpg",
+    "normalMap": "m25d7bc87.normal.jpg"
    },
    "lib": "metal.iron",
    "scale": [
@@ -326,9 +326,9 @@
   },
   "dalab.paving.1cf70eb4": {
    "files": {
-    "map": "dalab.paving.1cf70eb4.albedo.jpg",
-    "roughnessMap": "dalab.paving.1cf70eb4.orm.jpg",
-    "normalMap": "dalab.paving.1cf70eb4.normal.jpg"
+    "map": "m1cf70eb4.albedo.jpg",
+    "roughnessMap": "m1cf70eb4.orm.jpg",
+    "normalMap": "m1cf70eb4.normal.jpg"
    },
    "lib": "paving.cobblestone_01",
    "scale": [
@@ -348,9 +348,9 @@
   },
   "dalab.plank.4f267383": {
    "files": {
-    "map": "dalab.plank.4f267383.albedo.jpg",
-    "roughnessMap": "dalab.plank.4f267383.orm.jpg",
-    "normalMap": "dalab.plank.4f267383.normal.jpg"
+    "map": "m4f267383.albedo.jpg",
+    "roughnessMap": "m4f267383.orm.jpg",
+    "normalMap": "m4f267383.normal.jpg"
    },
    "lib": "wood.weathered_brown_planks",
    "scale": [
@@ -372,9 +372,9 @@
   },
   "dalab.plinth.85fa248b": {
    "files": {
-    "map": "dalab.plinth.85fa248b.albedo.jpg",
-    "roughnessMap": "dalab.plinth.85fa248b.orm.jpg",
-    "normalMap": "dalab.plinth.85fa248b.normal.jpg"
+    "map": "m85fa248b.albedo.jpg",
+    "roughnessMap": "m85fa248b.orm.jpg",
+    "normalMap": "m85fa248b.normal.jpg"
    },
    "lib": "rock.sandstone_blocks_04",
    "scale": [
@@ -396,9 +396,9 @@
   },
   "dalab.roof.64718ce5": {
    "files": {
-    "map": "dalab.roof.64718ce5.albedo.jpg",
-    "roughnessMap": "dalab.roof.64718ce5.orm.jpg",
-    "normalMap": "dalab.roof.64718ce5.normal.jpg"
+    "map": "m64718ce5.albedo.jpg",
+    "roughnessMap": "m64718ce5.orm.jpg",
+    "normalMap": "m64718ce5.normal.jpg"
    },
    "lib": "roof.tile",
    "scale": [
@@ -420,9 +420,9 @@
   },
   "dalab.timber.dc387510": {
    "files": {
-    "map": "dalab.timber.dc387510.albedo.jpg",
-    "roughnessMap": "dalab.timber.dc387510.orm.jpg",
-    "normalMap": "dalab.timber.dc387510.normal.jpg"
+    "map": "mdc387510.albedo.jpg",
+    "roughnessMap": "mdc387510.orm.jpg",
+    "normalMap": "mdc387510.normal.jpg"
    },
    "lib": "wood.log.carved",
    "scale": [
@@ -444,9 +444,9 @@
   },
   "dalab.trim.2523293f": {
    "files": {
-    "map": "dalab.trim.2523293f.albedo.jpg",
-    "roughnessMap": "dalab.trim.2523293f.orm.jpg",
-    "normalMap": "dalab.trim.2523293f.normal.jpg"
+    "map": "m2523293f.albedo.jpg",
+    "roughnessMap": "m2523293f.orm.jpg",
+    "normalMap": "m2523293f.normal.jpg"
    },
    "lib": "stone.rendered",
    "scale": [
@@ -468,9 +468,9 @@
   },
   "dalab.wall.acb1028f": {
    "files": {
-    "map": "dalab.wall.acb1028f.albedo.jpg",
-    "roughnessMap": "dalab.wall.acb1028f.orm.jpg",
-    "normalMap": "dalab.wall.acb1028f.normal.jpg"
+    "map": "macb1028f.albedo.jpg",
+    "roughnessMap": "macb1028f.orm.jpg",
+    "normalMap": "macb1028f.normal.jpg"
    },
    "lib": "earth.rammed",
    "scale": [
@@ -492,9 +492,9 @@
   },
   "dalab.wall_in.121bc169": {
    "files": {
-    "map": "dalab.wall_in.121bc169.albedo.jpg",
-    "roughnessMap": "dalab.wall_in.121bc169.orm.jpg",
-    "normalMap": "dalab.wall_in.121bc169.normal.jpg"
+    "map": "m121bc169.albedo.jpg",
+    "roughnessMap": "m121bc169.orm.jpg",
+    "normalMap": "m121bc169.normal.jpg"
    },
    "lib": "earth.banco.eroded.b",
    "scale": [
@@ -1760,9 +1760,9 @@
   },
   "highlands-republican.band.fb8f035f": {
    "files": {
-    "map": "highlands-republican.band.fb8f035f.albedo.jpg",
-    "roughnessMap": "highlands-republican.band.fb8f035f.orm.jpg",
-    "normalMap": "highlands-republican.band.fb8f035f.normal.jpg"
+    "map": "mfb8f035f.albedo.jpg",
+    "roughnessMap": "mfb8f035f.orm.jpg",
+    "normalMap": "mfb8f035f.normal.jpg"
    },
    "lib": "plaster.ochre",
    "scale": [
@@ -1783,9 +1783,9 @@
   },
   "highlands-republican.bronze.4f9e1fa8": {
    "files": {
-    "map": "highlands-republican.bronze.4f9e1fa8.albedo.jpg",
-    "roughnessMap": "highlands-republican.bronze.4f9e1fa8.orm.jpg",
-    "normalMap": "highlands-republican.bronze.4f9e1fa8.normal.jpg"
+    "map": "m4f9e1fa8.albedo.jpg",
+    "roughnessMap": "m4f9e1fa8.orm.jpg",
+    "normalMap": "m4f9e1fa8.normal.jpg"
    },
    "lib": "metal.bronze",
    "scale": [
@@ -1806,9 +1806,9 @@
   },
   "highlands-republican.fabric.837eef76": {
    "files": {
-    "map": "highlands-republican.fabric.837eef76.albedo.jpg",
-    "roughnessMap": "highlands-republican.fabric.837eef76.orm.jpg",
-    "normalMap": "highlands-republican.fabric.837eef76.normal.jpg"
+    "map": "m837eef76.albedo.jpg",
+    "roughnessMap": "m837eef76.orm.jpg",
+    "normalMap": "m837eef76.normal.jpg"
    },
    "lib": "cloth.rug.wool",
    "scale": [
@@ -1829,9 +1829,9 @@
   },
   "highlands-republican.felt.fdae33a2": {
    "files": {
-    "map": "highlands-republican.felt.fdae33a2.albedo.jpg",
-    "roughnessMap": "highlands-republican.felt.fdae33a2.orm.jpg",
-    "normalMap": "highlands-republican.felt.fdae33a2.normal.jpg"
+    "map": "mfdae33a2.albedo.jpg",
+    "roughnessMap": "mfdae33a2.orm.jpg",
+    "normalMap": "mfdae33a2.normal.jpg"
    },
    "lib": "cloth.felt",
    "scale": [
@@ -1852,9 +1852,9 @@
   },
   "highlands-republican.floor.a19ac0e4": {
    "files": {
-    "map": "highlands-republican.floor.a19ac0e4.albedo.jpg",
-    "roughnessMap": "highlands-republican.floor.a19ac0e4.orm.jpg",
-    "normalMap": "highlands-republican.floor.a19ac0e4.normal.jpg"
+    "map": "ma19ac0e4.albedo.jpg",
+    "roughnessMap": "ma19ac0e4.orm.jpg",
+    "normalMap": "ma19ac0e4.normal.jpg"
    },
    "lib": "rock.rock_wall_12",
    "scale": [
@@ -1875,9 +1875,9 @@
   },
   "highlands-republican.hide.bc3a3dab": {
    "files": {
-    "map": "highlands-republican.hide.bc3a3dab.albedo.jpg",
-    "roughnessMap": "highlands-republican.hide.bc3a3dab.orm.jpg",
-    "normalMap": "highlands-republican.hide.bc3a3dab.normal.jpg"
+    "map": "mbc3a3dab.albedo.jpg",
+    "roughnessMap": "mbc3a3dab.orm.jpg",
+    "normalMap": "mbc3a3dab.normal.jpg"
    },
    "lib": "hide.leather009",
    "scale": [
@@ -1898,9 +1898,9 @@
   },
   "highlands-republican.liquid.e12f0226": {
    "files": {
-    "map": "highlands-republican.liquid.e12f0226.albedo.jpg",
-    "roughnessMap": "highlands-republican.liquid.e12f0226.orm.jpg",
-    "normalMap": "highlands-republican.liquid.e12f0226.normal.jpg"
+    "map": "me12f0226.albedo.jpg",
+    "roughnessMap": "me12f0226.orm.jpg",
+    "normalMap": "me12f0226.normal.jpg"
    },
    "lib": "earth.clay.raw",
    "scale": [
@@ -1921,9 +1921,9 @@
   },
   "highlands-republican.metal.25d7bc87": {
    "files": {
-    "map": "highlands-republican.metal.25d7bc87.albedo.jpg",
-    "roughnessMap": "highlands-republican.metal.25d7bc87.orm.jpg",
-    "normalMap": "highlands-republican.metal.25d7bc87.normal.jpg"
+    "map": "m25d7bc87.albedo.jpg",
+    "roughnessMap": "m25d7bc87.orm.jpg",
+    "normalMap": "m25d7bc87.normal.jpg"
    },
    "lib": "metal.iron",
    "scale": [
@@ -1944,9 +1944,9 @@
   },
   "highlands-republican.paving.5d972ace": {
    "files": {
-    "map": "highlands-republican.paving.5d972ace.albedo.jpg",
-    "roughnessMap": "highlands-republican.paving.5d972ace.orm.jpg",
-    "normalMap": "highlands-republican.paving.5d972ace.normal.jpg"
+    "map": "m5d972ace.albedo.jpg",
+    "roughnessMap": "m5d972ace.orm.jpg",
+    "normalMap": "m5d972ace.normal.jpg"
    },
    "lib": "rock.rock_wall_12",
    "scale": [
@@ -1966,9 +1966,9 @@
   },
   "highlands-republican.plank.4f267383": {
    "files": {
-    "map": "highlands-republican.plank.4f267383.albedo.jpg",
-    "roughnessMap": "highlands-republican.plank.4f267383.orm.jpg",
-    "normalMap": "highlands-republican.plank.4f267383.normal.jpg"
+    "map": "m4f267383.albedo.jpg",
+    "roughnessMap": "m4f267383.orm.jpg",
+    "normalMap": "m4f267383.normal.jpg"
    },
    "lib": "wood.weathered_brown_planks",
    "scale": [
@@ -1989,9 +1989,9 @@
   },
   "highlands-republican.plinth.96a95577": {
    "files": {
-    "map": "highlands-republican.plinth.96a95577.albedo.jpg",
-    "roughnessMap": "highlands-republican.plinth.96a95577.orm.jpg",
-    "normalMap": "highlands-republican.plinth.96a95577.normal.jpg"
+    "map": "m96a95577.albedo.jpg",
+    "roughnessMap": "m96a95577.orm.jpg",
+    "normalMap": "m96a95577.normal.jpg"
    },
    "lib": "rock.rock_wall_11",
    "scale": [
@@ -2056,9 +2056,9 @@
   },
   "highlands-republican.roof.7a03237f": {
    "files": {
-    "map": "highlands-republican.roof.7a03237f.albedo.jpg",
-    "roughnessMap": "highlands-republican.roof.7a03237f.orm.jpg",
-    "normalMap": "highlands-republican.roof.7a03237f.normal.jpg"
+    "map": "m7a03237f.albedo.jpg",
+    "roughnessMap": "m7a03237f.orm.jpg",
+    "normalMap": "m7a03237f.normal.jpg"
    },
    "lib": "roof.scale.slate",
    "scale": [
@@ -2101,9 +2101,9 @@
   },
   "highlands-republican.timber.123c82ab": {
    "files": {
-    "map": "highlands-republican.timber.123c82ab.albedo.jpg",
-    "roughnessMap": "highlands-republican.timber.123c82ab.orm.jpg",
-    "normalMap": "highlands-republican.timber.123c82ab.normal.jpg"
+    "map": "m123c82ab.albedo.jpg",
+    "roughnessMap": "m123c82ab.orm.jpg",
+    "normalMap": "m123c82ab.normal.jpg"
    },
    "lib": "wood.weathered_brown_planks",
    "scale": [
@@ -2124,9 +2124,9 @@
   },
   "highlands-republican.trim.4431ca72": {
    "files": {
-    "map": "highlands-republican.trim.4431ca72.albedo.jpg",
-    "roughnessMap": "highlands-republican.trim.4431ca72.orm.jpg",
-    "normalMap": "highlands-republican.trim.4431ca72.normal.jpg"
+    "map": "m4431ca72.albedo.jpg",
+    "roughnessMap": "m4431ca72.orm.jpg",
+    "normalMap": "m4431ca72.normal.jpg"
    },
    "lib": "rock.rock_wall_11",
    "scale": [
@@ -2147,9 +2147,9 @@
   },
   "highlands-republican.wall.b88b68ba": {
    "files": {
-    "map": "highlands-republican.wall.b88b68ba.albedo.jpg",
-    "roughnessMap": "highlands-republican.wall.b88b68ba.orm.jpg",
-    "normalMap": "highlands-republican.wall.b88b68ba.normal.jpg"
+    "map": "mb88b68ba.albedo.jpg",
+    "roughnessMap": "mb88b68ba.orm.jpg",
+    "normalMap": "mb88b68ba.normal.jpg"
    },
    "lib": "stone.cut",
    "scale": [
@@ -2170,9 +2170,9 @@
   },
   "highlands-republican.wall_in.d22e5f69": {
    "files": {
-    "map": "highlands-republican.wall_in.d22e5f69.albedo.jpg",
-    "roughnessMap": "highlands-republican.wall_in.d22e5f69.orm.jpg",
-    "normalMap": "highlands-republican.wall_in.d22e5f69.normal.jpg"
+    "map": "md22e5f69.albedo.jpg",
+    "roughnessMap": "md22e5f69.orm.jpg",
+    "normalMap": "md22e5f69.normal.jpg"
    },
    "lib": "plaster",
    "scale": [
@@ -2765,9 +2765,9 @@
   },
   "iziz-vernacular.band.392808ef": {
    "files": {
-    "map": "iziz-vernacular.band.392808ef.albedo.jpg",
-    "roughnessMap": "iziz-vernacular.band.392808ef.orm.jpg",
-    "normalMap": "iziz-vernacular.band.392808ef.normal.jpg"
+    "map": "m392808ef.albedo.jpg",
+    "roughnessMap": "m392808ef.orm.jpg",
+    "normalMap": "m392808ef.normal.jpg"
    },
    "lib": "plaster.ochre",
    "scale": [
@@ -2789,9 +2789,9 @@
   },
   "iziz-vernacular.bronze.4f9e1fa8": {
    "files": {
-    "map": "iziz-vernacular.bronze.4f9e1fa8.albedo.jpg",
-    "roughnessMap": "iziz-vernacular.bronze.4f9e1fa8.orm.jpg",
-    "normalMap": "iziz-vernacular.bronze.4f9e1fa8.normal.jpg"
+    "map": "m4f9e1fa8.albedo.jpg",
+    "roughnessMap": "m4f9e1fa8.orm.jpg",
+    "normalMap": "m4f9e1fa8.normal.jpg"
    },
    "lib": "metal.bronze",
    "scale": [
@@ -2856,9 +2856,9 @@
   },
   "iziz-vernacular.cloth.f9f284e5": {
    "files": {
-    "map": "iziz-vernacular.cloth.f9f284e5.albedo.jpg",
-    "roughnessMap": "iziz-vernacular.cloth.f9f284e5.orm.jpg",
-    "normalMap": "iziz-vernacular.cloth.f9f284e5.normal.jpg"
+    "map": "mf9f284e5.albedo.jpg",
+    "roughnessMap": "mf9f284e5.orm.jpg",
+    "normalMap": "mf9f284e5.normal.jpg"
    },
    "lib": "cloth.canvas",
    "scale": [
@@ -2902,9 +2902,9 @@
   },
   "iziz-vernacular.fabric.837eef76": {
    "files": {
-    "map": "iziz-vernacular.fabric.837eef76.albedo.jpg",
-    "roughnessMap": "iziz-vernacular.fabric.837eef76.orm.jpg",
-    "normalMap": "iziz-vernacular.fabric.837eef76.normal.jpg"
+    "map": "m837eef76.albedo.jpg",
+    "roughnessMap": "m837eef76.orm.jpg",
+    "normalMap": "m837eef76.normal.jpg"
    },
    "lib": "cloth.rug.wool",
    "scale": [
@@ -2925,9 +2925,9 @@
   },
   "iziz-vernacular.felt.fdae33a2": {
    "files": {
-    "map": "iziz-vernacular.felt.fdae33a2.albedo.jpg",
-    "roughnessMap": "iziz-vernacular.felt.fdae33a2.orm.jpg",
-    "normalMap": "iziz-vernacular.felt.fdae33a2.normal.jpg"
+    "map": "mfdae33a2.albedo.jpg",
+    "roughnessMap": "mfdae33a2.orm.jpg",
+    "normalMap": "mfdae33a2.normal.jpg"
    },
    "lib": "cloth.felt",
    "scale": [
@@ -2948,9 +2948,9 @@
   },
   "iziz-vernacular.floor.0febfb7d": {
    "files": {
-    "map": "iziz-vernacular.floor.0febfb7d.albedo.jpg",
-    "roughnessMap": "iziz-vernacular.floor.0febfb7d.orm.jpg",
-    "normalMap": "iziz-vernacular.floor.0febfb7d.normal.jpg"
+    "map": "m0febfb7d.albedo.jpg",
+    "roughnessMap": "m0febfb7d.orm.jpg",
+    "normalMap": "m0febfb7d.normal.jpg"
    },
    "lib": "concrete.ancient.b",
    "scale": [
@@ -2994,9 +2994,9 @@
   },
   "iziz-vernacular.hide.bc3a3dab": {
    "files": {
-    "map": "iziz-vernacular.hide.bc3a3dab.albedo.jpg",
-    "roughnessMap": "iziz-vernacular.hide.bc3a3dab.orm.jpg",
-    "normalMap": "iziz-vernacular.hide.bc3a3dab.normal.jpg"
+    "map": "mbc3a3dab.albedo.jpg",
+    "roughnessMap": "mbc3a3dab.orm.jpg",
+    "normalMap": "mbc3a3dab.normal.jpg"
    },
    "lib": "hide.leather009",
    "scale": [
@@ -3039,9 +3039,9 @@
   },
   "iziz-vernacular.liquid.e12f0226": {
    "files": {
-    "map": "iziz-vernacular.liquid.e12f0226.albedo.jpg",
-    "roughnessMap": "iziz-vernacular.liquid.e12f0226.orm.jpg",
-    "normalMap": "iziz-vernacular.liquid.e12f0226.normal.jpg"
+    "map": "me12f0226.albedo.jpg",
+    "roughnessMap": "me12f0226.orm.jpg",
+    "normalMap": "me12f0226.normal.jpg"
    },
    "lib": "earth.clay.raw",
    "scale": [
@@ -3063,9 +3063,9 @@
   },
   "iziz-vernacular.metal.25d7bc87": {
    "files": {
-    "map": "iziz-vernacular.metal.25d7bc87.albedo.jpg",
-    "roughnessMap": "iziz-vernacular.metal.25d7bc87.orm.jpg",
-    "normalMap": "iziz-vernacular.metal.25d7bc87.normal.jpg"
+    "map": "m25d7bc87.albedo.jpg",
+    "roughnessMap": "m25d7bc87.orm.jpg",
+    "normalMap": "m25d7bc87.normal.jpg"
    },
    "lib": "metal.iron",
    "scale": [
@@ -3109,9 +3109,9 @@
   },
   "iziz-vernacular.paving.1cf70eb4": {
    "files": {
-    "map": "iziz-vernacular.paving.1cf70eb4.albedo.jpg",
-    "roughnessMap": "iziz-vernacular.paving.1cf70eb4.orm.jpg",
-    "normalMap": "iziz-vernacular.paving.1cf70eb4.normal.jpg"
+    "map": "m1cf70eb4.albedo.jpg",
+    "roughnessMap": "m1cf70eb4.orm.jpg",
+    "normalMap": "m1cf70eb4.normal.jpg"
    },
    "lib": "paving.cobblestone_01",
    "scale": [
@@ -3132,9 +3132,9 @@
   },
   "iziz-vernacular.plank.4f267383": {
    "files": {
-    "map": "iziz-vernacular.plank.4f267383.albedo.jpg",
-    "roughnessMap": "iziz-vernacular.plank.4f267383.orm.jpg",
-    "normalMap": "iziz-vernacular.plank.4f267383.normal.jpg"
+    "map": "m4f267383.albedo.jpg",
+    "roughnessMap": "m4f267383.orm.jpg",
+    "normalMap": "m4f267383.normal.jpg"
    },
    "lib": "wood.weathered_brown_planks",
    "scale": [
@@ -3156,9 +3156,9 @@
   },
   "iziz-vernacular.plinth.f2136668": {
    "files": {
-    "map": "iziz-vernacular.plinth.f2136668.albedo.jpg",
-    "roughnessMap": "iziz-vernacular.plinth.f2136668.orm.jpg",
-    "normalMap": "iziz-vernacular.plinth.f2136668.normal.jpg"
+    "map": "mf2136668.albedo.jpg",
+    "roughnessMap": "mf2136668.orm.jpg",
+    "normalMap": "mf2136668.normal.jpg"
    },
    "lib": "stone.cut",
    "scale": [
@@ -3202,9 +3202,9 @@
   },
   "iziz-vernacular.roof.7f224466": {
    "files": {
-    "map": "iziz-vernacular.roof.7f224466.albedo.jpg",
-    "roughnessMap": "iziz-vernacular.roof.7f224466.orm.jpg",
-    "normalMap": "iziz-vernacular.roof.7f224466.normal.jpg"
+    "map": "m7f224466.albedo.jpg",
+    "roughnessMap": "m7f224466.orm.jpg",
+    "normalMap": "m7f224466.normal.jpg"
    },
    "lib": "roof.shingle",
    "scale": [
@@ -3314,9 +3314,9 @@
   },
   "iziz-vernacular.timber.db7ccfb6": {
    "files": {
-    "map": "iziz-vernacular.timber.db7ccfb6.albedo.jpg",
-    "roughnessMap": "iziz-vernacular.timber.db7ccfb6.orm.jpg",
-    "normalMap": "iziz-vernacular.timber.db7ccfb6.normal.jpg"
+    "map": "mdb7ccfb6.albedo.jpg",
+    "roughnessMap": "mdb7ccfb6.orm.jpg",
+    "normalMap": "mdb7ccfb6.normal.jpg"
    },
    "lib": "wood.weathered_brown_planks",
    "scale": [
@@ -3338,9 +3338,9 @@
   },
   "iziz-vernacular.trim.bac6df28": {
    "files": {
-    "map": "iziz-vernacular.trim.bac6df28.albedo.jpg",
-    "roughnessMap": "iziz-vernacular.trim.bac6df28.orm.jpg",
-    "normalMap": "iziz-vernacular.trim.bac6df28.normal.jpg"
+    "map": "mbac6df28.albedo.jpg",
+    "roughnessMap": "mbac6df28.orm.jpg",
+    "normalMap": "mbac6df28.normal.jpg"
    },
    "lib": "brick.red",
    "scale": [
@@ -3362,9 +3362,9 @@
   },
   "iziz-vernacular.wall.ffba024b": {
    "files": {
-    "map": "iziz-vernacular.wall.ffba024b.albedo.jpg",
-    "roughnessMap": "iziz-vernacular.wall.ffba024b.orm.jpg",
-    "normalMap": "iziz-vernacular.wall.ffba024b.normal.jpg"
+    "map": "mffba024b.albedo.jpg",
+    "roughnessMap": "mffba024b.orm.jpg",
+    "normalMap": "mffba024b.normal.jpg"
    },
    "lib": "plaster",
    "scale": [
@@ -3386,9 +3386,9 @@
   },
   "iziz-vernacular.wall_in.dddfe0a6": {
    "files": {
-    "map": "iziz-vernacular.wall_in.dddfe0a6.albedo.jpg",
-    "roughnessMap": "iziz-vernacular.wall_in.dddfe0a6.orm.jpg",
-    "normalMap": "iziz-vernacular.wall_in.dddfe0a6.normal.jpg"
+    "map": "mdddfe0a6.albedo.jpg",
+    "roughnessMap": "mdddfe0a6.orm.jpg",
+    "normalMap": "mdddfe0a6.normal.jpg"
    },
    "lib": "plaster",
    "scale": [
@@ -4444,9 +4444,9 @@
   },
   "pylon.band.9b70bafb": {
    "files": {
-    "map": "pylon.band.9b70bafb.albedo.jpg",
-    "roughnessMap": "pylon.band.9b70bafb.orm.jpg",
-    "normalMap": "pylon.band.9b70bafb.normal.jpg"
+    "map": "m9b70bafb.albedo.jpg",
+    "roughnessMap": "m9b70bafb.orm.jpg",
+    "normalMap": "m9b70bafb.normal.jpg"
    },
    "lib": "tile.hex.ceramic",
    "scale": [
@@ -4467,9 +4467,9 @@
   },
   "pylon.bronze.4f9e1fa8": {
    "files": {
-    "map": "pylon.bronze.4f9e1fa8.albedo.jpg",
-    "roughnessMap": "pylon.bronze.4f9e1fa8.orm.jpg",
-    "normalMap": "pylon.bronze.4f9e1fa8.normal.jpg"
+    "map": "m4f9e1fa8.albedo.jpg",
+    "roughnessMap": "m4f9e1fa8.orm.jpg",
+    "normalMap": "m4f9e1fa8.normal.jpg"
    },
    "lib": "metal.bronze",
    "scale": [
@@ -4490,9 +4490,9 @@
   },
   "pylon.fabric.837eef76": {
    "files": {
-    "map": "pylon.fabric.837eef76.albedo.jpg",
-    "roughnessMap": "pylon.fabric.837eef76.orm.jpg",
-    "normalMap": "pylon.fabric.837eef76.normal.jpg"
+    "map": "m837eef76.albedo.jpg",
+    "roughnessMap": "m837eef76.orm.jpg",
+    "normalMap": "m837eef76.normal.jpg"
    },
    "lib": "cloth.rug.wool",
    "scale": [
@@ -4513,9 +4513,9 @@
   },
   "pylon.felt.fdae33a2": {
    "files": {
-    "map": "pylon.felt.fdae33a2.albedo.jpg",
-    "roughnessMap": "pylon.felt.fdae33a2.orm.jpg",
-    "normalMap": "pylon.felt.fdae33a2.normal.jpg"
+    "map": "mfdae33a2.albedo.jpg",
+    "roughnessMap": "mfdae33a2.orm.jpg",
+    "normalMap": "mfdae33a2.normal.jpg"
    },
    "lib": "cloth.felt",
    "scale": [
@@ -4536,9 +4536,9 @@
   },
   "pylon.floor.48f12987": {
    "files": {
-    "map": "pylon.floor.48f12987.albedo.jpg",
-    "roughnessMap": "pylon.floor.48f12987.orm.jpg",
-    "normalMap": "pylon.floor.48f12987.normal.jpg"
+    "map": "m48f12987.albedo.jpg",
+    "roughnessMap": "m48f12987.orm.jpg",
+    "normalMap": "m48f12987.normal.jpg"
    },
    "lib": "tile.hex.ceramic",
    "scale": [
@@ -4559,9 +4559,9 @@
   },
   "pylon.hide.bc3a3dab": {
    "files": {
-    "map": "pylon.hide.bc3a3dab.albedo.jpg",
-    "roughnessMap": "pylon.hide.bc3a3dab.orm.jpg",
-    "normalMap": "pylon.hide.bc3a3dab.normal.jpg"
+    "map": "mbc3a3dab.albedo.jpg",
+    "roughnessMap": "mbc3a3dab.orm.jpg",
+    "normalMap": "mbc3a3dab.normal.jpg"
    },
    "lib": "hide.leather009",
    "scale": [
@@ -4582,9 +4582,9 @@
   },
   "pylon.liquid.e12f0226": {
    "files": {
-    "map": "pylon.liquid.e12f0226.albedo.jpg",
-    "roughnessMap": "pylon.liquid.e12f0226.orm.jpg",
-    "normalMap": "pylon.liquid.e12f0226.normal.jpg"
+    "map": "me12f0226.albedo.jpg",
+    "roughnessMap": "me12f0226.orm.jpg",
+    "normalMap": "me12f0226.normal.jpg"
    },
    "lib": "earth.clay.raw",
    "scale": [
@@ -4605,9 +4605,9 @@
   },
   "pylon.metal.25d7bc87": {
    "files": {
-    "map": "pylon.metal.25d7bc87.albedo.jpg",
-    "roughnessMap": "pylon.metal.25d7bc87.orm.jpg",
-    "normalMap": "pylon.metal.25d7bc87.normal.jpg"
+    "map": "m25d7bc87.albedo.jpg",
+    "roughnessMap": "m25d7bc87.orm.jpg",
+    "normalMap": "m25d7bc87.normal.jpg"
    },
    "lib": "metal.iron",
    "scale": [
@@ -4628,9 +4628,9 @@
   },
   "pylon.paving.1cf70eb4": {
    "files": {
-    "map": "pylon.paving.1cf70eb4.albedo.jpg",
-    "roughnessMap": "pylon.paving.1cf70eb4.orm.jpg",
-    "normalMap": "pylon.paving.1cf70eb4.normal.jpg"
+    "map": "m1cf70eb4.albedo.jpg",
+    "roughnessMap": "m1cf70eb4.orm.jpg",
+    "normalMap": "m1cf70eb4.normal.jpg"
    },
    "lib": "paving.cobblestone_01",
    "scale": [
@@ -4650,9 +4650,9 @@
   },
   "pylon.plank.4f267383": {
    "files": {
-    "map": "pylon.plank.4f267383.albedo.jpg",
-    "roughnessMap": "pylon.plank.4f267383.orm.jpg",
-    "normalMap": "pylon.plank.4f267383.normal.jpg"
+    "map": "m4f267383.albedo.jpg",
+    "roughnessMap": "m4f267383.orm.jpg",
+    "normalMap": "m4f267383.normal.jpg"
    },
    "lib": "wood.weathered_brown_planks",
    "scale": [
@@ -4673,9 +4673,9 @@
   },
   "pylon.plinth.83b1177b": {
    "files": {
-    "map": "pylon.plinth.83b1177b.albedo.jpg",
-    "roughnessMap": "pylon.plinth.83b1177b.orm.jpg",
-    "normalMap": "pylon.plinth.83b1177b.normal.jpg"
+    "map": "m83b1177b.albedo.jpg",
+    "roughnessMap": "m83b1177b.orm.jpg",
+    "normalMap": "m83b1177b.normal.jpg"
    },
    "lib": "concrete.board",
    "scale": [
@@ -4696,9 +4696,9 @@
   },
   "pylon.roof.22d1fd32": {
    "files": {
-    "map": "pylon.roof.22d1fd32.albedo.jpg",
-    "roughnessMap": "pylon.roof.22d1fd32.orm.jpg",
-    "normalMap": "pylon.roof.22d1fd32.normal.jpg"
+    "map": "m22d1fd32.albedo.jpg",
+    "roughnessMap": "m22d1fd32.orm.jpg",
+    "normalMap": "m22d1fd32.normal.jpg"
    },
    "lib": "concrete.board",
    "scale": [
@@ -4763,9 +4763,9 @@
   },
   "pylon.timber.b8a12dfa": {
    "files": {
-    "map": "pylon.timber.b8a12dfa.albedo.jpg",
-    "roughnessMap": "pylon.timber.b8a12dfa.orm.jpg",
-    "normalMap": "pylon.timber.b8a12dfa.normal.jpg"
+    "map": "mb8a12dfa.albedo.jpg",
+    "roughnessMap": "mb8a12dfa.orm.jpg",
+    "normalMap": "mb8a12dfa.normal.jpg"
    },
    "lib": "wood.weathered_brown_planks",
    "scale": [
@@ -4786,9 +4786,9 @@
   },
   "pylon.trim.dce93848": {
    "files": {
-    "map": "pylon.trim.dce93848.albedo.jpg",
-    "roughnessMap": "pylon.trim.dce93848.orm.jpg",
-    "normalMap": "pylon.trim.dce93848.normal.jpg"
+    "map": "mdce93848.albedo.jpg",
+    "roughnessMap": "mdce93848.orm.jpg",
+    "normalMap": "mdce93848.normal.jpg"
    },
    "lib": "concrete.board",
    "scale": [
@@ -4809,9 +4809,9 @@
   },
   "pylon.wall.72a7f042": {
    "files": {
-    "map": "pylon.wall.72a7f042.albedo.jpg",
-    "roughnessMap": "pylon.wall.72a7f042.orm.jpg",
-    "normalMap": "pylon.wall.72a7f042.normal.jpg"
+    "map": "m72a7f042.albedo.jpg",
+    "roughnessMap": "m72a7f042.orm.jpg",
+    "normalMap": "m72a7f042.normal.jpg"
    },
    "lib": "concrete.board",
    "scale": [
@@ -4832,9 +4832,9 @@
   },
   "pylon.wall_in.078053d1": {
    "files": {
-    "map": "pylon.wall_in.078053d1.albedo.jpg",
-    "roughnessMap": "pylon.wall_in.078053d1.orm.jpg",
-    "normalMap": "pylon.wall_in.078053d1.normal.jpg"
+    "map": "m078053d1.albedo.jpg",
+    "roughnessMap": "m078053d1.orm.jpg",
+    "normalMap": "m078053d1.normal.jpg"
    },
    "lib": "concrete.board",
    "scale": [
@@ -5391,9 +5391,9 @@
   },
   "talia.band.b9a38501": {
    "files": {
-    "map": "talia.band.b9a38501.albedo.jpg",
-    "roughnessMap": "talia.band.b9a38501.orm.jpg",
-    "normalMap": "talia.band.b9a38501.normal.jpg"
+    "map": "mb9a38501.albedo.jpg",
+    "roughnessMap": "mb9a38501.orm.jpg",
+    "normalMap": "mb9a38501.normal.jpg"
    },
    "lib": "mosaic.orange.honeycomb",
    "scale": [
@@ -5415,9 +5415,9 @@
   },
   "talia.bronze.4f9e1fa8": {
    "files": {
-    "map": "talia.bronze.4f9e1fa8.albedo.jpg",
-    "roughnessMap": "talia.bronze.4f9e1fa8.orm.jpg",
-    "normalMap": "talia.bronze.4f9e1fa8.normal.jpg"
+    "map": "m4f9e1fa8.albedo.jpg",
+    "roughnessMap": "m4f9e1fa8.orm.jpg",
+    "normalMap": "m4f9e1fa8.normal.jpg"
    },
    "lib": "metal.bronze",
    "scale": [
@@ -5439,9 +5439,9 @@
   },
   "talia.fabric.837eef76": {
    "files": {
-    "map": "talia.fabric.837eef76.albedo.jpg",
-    "roughnessMap": "talia.fabric.837eef76.orm.jpg",
-    "normalMap": "talia.fabric.837eef76.normal.jpg"
+    "map": "m837eef76.albedo.jpg",
+    "roughnessMap": "m837eef76.orm.jpg",
+    "normalMap": "m837eef76.normal.jpg"
    },
    "lib": "cloth.rug.wool",
    "scale": [
@@ -5463,9 +5463,9 @@
   },
   "talia.felt.fdae33a2": {
    "files": {
-    "map": "talia.felt.fdae33a2.albedo.jpg",
-    "roughnessMap": "talia.felt.fdae33a2.orm.jpg",
-    "normalMap": "talia.felt.fdae33a2.normal.jpg"
+    "map": "mfdae33a2.albedo.jpg",
+    "roughnessMap": "mfdae33a2.orm.jpg",
+    "normalMap": "mfdae33a2.normal.jpg"
    },
    "lib": "cloth.felt",
    "scale": [
@@ -5487,9 +5487,9 @@
   },
   "talia.floor.4ee244e9": {
    "files": {
-    "map": "talia.floor.4ee244e9.albedo.jpg",
-    "roughnessMap": "talia.floor.4ee244e9.orm.jpg",
-    "normalMap": "talia.floor.4ee244e9.normal.jpg"
+    "map": "m4ee244e9.albedo.jpg",
+    "roughnessMap": "m4ee244e9.orm.jpg",
+    "normalMap": "m4ee244e9.normal.jpg"
    },
    "lib": "mosaic.orange.honeycomb",
    "scale": [
@@ -5555,9 +5555,9 @@
   },
   "talia.hide.bc3a3dab": {
    "files": {
-    "map": "talia.hide.bc3a3dab.albedo.jpg",
-    "roughnessMap": "talia.hide.bc3a3dab.orm.jpg",
-    "normalMap": "talia.hide.bc3a3dab.normal.jpg"
+    "map": "mbc3a3dab.albedo.jpg",
+    "roughnessMap": "mbc3a3dab.orm.jpg",
+    "normalMap": "mbc3a3dab.normal.jpg"
    },
    "lib": "hide.leather009",
    "scale": [
@@ -5579,9 +5579,9 @@
   },
   "talia.liquid.e12f0226": {
    "files": {
-    "map": "talia.liquid.e12f0226.albedo.jpg",
-    "roughnessMap": "talia.liquid.e12f0226.orm.jpg",
-    "normalMap": "talia.liquid.e12f0226.normal.jpg"
+    "map": "me12f0226.albedo.jpg",
+    "roughnessMap": "me12f0226.orm.jpg",
+    "normalMap": "me12f0226.normal.jpg"
    },
    "lib": "earth.clay.raw",
    "scale": [
@@ -5603,9 +5603,9 @@
   },
   "talia.metal.25d7bc87": {
    "files": {
-    "map": "talia.metal.25d7bc87.albedo.jpg",
-    "roughnessMap": "talia.metal.25d7bc87.orm.jpg",
-    "normalMap": "talia.metal.25d7bc87.normal.jpg"
+    "map": "m25d7bc87.albedo.jpg",
+    "roughnessMap": "m25d7bc87.orm.jpg",
+    "normalMap": "m25d7bc87.normal.jpg"
    },
    "lib": "metal.iron",
    "scale": [
@@ -5759,9 +5759,9 @@
   },
   "talia.paving.1cf70eb4": {
    "files": {
-    "map": "talia.paving.1cf70eb4.albedo.jpg",
-    "roughnessMap": "talia.paving.1cf70eb4.orm.jpg",
-    "normalMap": "talia.paving.1cf70eb4.normal.jpg"
+    "map": "m1cf70eb4.albedo.jpg",
+    "roughnessMap": "m1cf70eb4.orm.jpg",
+    "normalMap": "m1cf70eb4.normal.jpg"
    },
    "lib": "paving.cobblestone_01",
    "scale": [
@@ -5781,9 +5781,9 @@
   },
   "talia.plank.4f267383": {
    "files": {
-    "map": "talia.plank.4f267383.albedo.jpg",
-    "roughnessMap": "talia.plank.4f267383.orm.jpg",
-    "normalMap": "talia.plank.4f267383.normal.jpg"
+    "map": "m4f267383.albedo.jpg",
+    "roughnessMap": "m4f267383.orm.jpg",
+    "normalMap": "m4f267383.normal.jpg"
    },
    "lib": "wood.weathered_brown_planks",
    "scale": [
@@ -5805,9 +5805,9 @@
   },
   "talia.plinth.caac8f2d": {
    "files": {
-    "map": "talia.plinth.caac8f2d.albedo.jpg",
-    "roughnessMap": "talia.plinth.caac8f2d.orm.jpg",
-    "normalMap": "talia.plinth.caac8f2d.normal.jpg"
+    "map": "mcaac8f2d.albedo.jpg",
+    "roughnessMap": "mcaac8f2d.orm.jpg",
+    "normalMap": "mcaac8f2d.normal.jpg"
    },
    "lib": "stone.marble.ashlar",
    "scale": [
@@ -5851,9 +5851,9 @@
   },
   "talia.roof.2cb2f3b0": {
    "files": {
-    "map": "talia.roof.2cb2f3b0.albedo.jpg",
-    "roughnessMap": "talia.roof.2cb2f3b0.orm.jpg",
-    "normalMap": "talia.roof.2cb2f3b0.normal.jpg"
+    "map": "m2cb2f3b0.albedo.jpg",
+    "roughnessMap": "m2cb2f3b0.orm.jpg",
+    "normalMap": "m2cb2f3b0.normal.jpg"
    },
    "lib": "roof.clay_roof_tiles",
    "scale": [
@@ -5897,9 +5897,9 @@
   },
   "talia.timber.ae9cc828": {
    "files": {
-    "map": "talia.timber.ae9cc828.albedo.jpg",
-    "roughnessMap": "talia.timber.ae9cc828.orm.jpg",
-    "normalMap": "talia.timber.ae9cc828.normal.jpg"
+    "map": "mae9cc828.albedo.jpg",
+    "roughnessMap": "mae9cc828.orm.jpg",
+    "normalMap": "mae9cc828.normal.jpg"
    },
    "lib": "wood.weathered_brown_planks",
    "scale": [
@@ -5921,9 +5921,9 @@
   },
   "talia.trim.fe64a5ba": {
    "files": {
-    "map": "talia.trim.fe64a5ba.albedo.jpg",
-    "roughnessMap": "talia.trim.fe64a5ba.orm.jpg",
-    "normalMap": "talia.trim.fe64a5ba.normal.jpg"
+    "map": "mfe64a5ba.albedo.jpg",
+    "roughnessMap": "mfe64a5ba.orm.jpg",
+    "normalMap": "mfe64a5ba.normal.jpg"
    },
    "lib": "render.orange.worn",
    "scale": [
@@ -5945,9 +5945,9 @@
   },
   "talia.wall.5bf1e7a6": {
    "files": {
-    "map": "talia.wall.5bf1e7a6.albedo.jpg",
-    "roughnessMap": "talia.wall.5bf1e7a6.orm.jpg",
-    "normalMap": "talia.wall.5bf1e7a6.normal.jpg"
+    "map": "m5bf1e7a6.albedo.jpg",
+    "roughnessMap": "m5bf1e7a6.orm.jpg",
+    "normalMap": "m5bf1e7a6.normal.jpg"
    },
    "lib": "stone.marble.ashlar",
    "scale": [
@@ -5969,9 +5969,9 @@
   },
   "talia.wall_in.54dbdeda": {
    "files": {
-    "map": "talia.wall_in.54dbdeda.albedo.jpg",
-    "roughnessMap": "talia.wall_in.54dbdeda.orm.jpg",
-    "normalMap": "talia.wall_in.54dbdeda.normal.jpg"
+    "map": "m54dbdeda.albedo.jpg",
+    "roughnessMap": "m54dbdeda.orm.jpg",
+    "normalMap": "m54dbdeda.normal.jpg"
    },
    "lib": "plaster",
    "scale": [
@@ -5993,9 +5993,9 @@
   },
   "voth.band.f3cff7d1": {
    "files": {
-    "map": "voth.band.f3cff7d1.albedo.jpg",
-    "roughnessMap": "voth.band.f3cff7d1.orm.jpg",
-    "normalMap": "voth.band.f3cff7d1.normal.jpg"
+    "map": "mf3cff7d1.albedo.jpg",
+    "roughnessMap": "mf3cff7d1.orm.jpg",
+    "normalMap": "mf3cff7d1.normal.jpg"
    },
    "lib": "plaster.white_stucco_02",
    "scale": [
@@ -6017,9 +6017,9 @@
   },
   "voth.bronze.4f9e1fa8": {
    "files": {
-    "map": "voth.bronze.4f9e1fa8.albedo.jpg",
-    "roughnessMap": "voth.bronze.4f9e1fa8.orm.jpg",
-    "normalMap": "voth.bronze.4f9e1fa8.normal.jpg"
+    "map": "m4f9e1fa8.albedo.jpg",
+    "roughnessMap": "m4f9e1fa8.orm.jpg",
+    "normalMap": "m4f9e1fa8.normal.jpg"
    },
    "lib": "metal.bronze",
    "scale": [
@@ -6086,9 +6086,9 @@
   },
   "voth.fabric.837eef76": {
    "files": {
-    "map": "voth.fabric.837eef76.albedo.jpg",
-    "roughnessMap": "voth.fabric.837eef76.orm.jpg",
-    "normalMap": "voth.fabric.837eef76.normal.jpg"
+    "map": "m837eef76.albedo.jpg",
+    "roughnessMap": "m837eef76.orm.jpg",
+    "normalMap": "m837eef76.normal.jpg"
    },
    "lib": "cloth.rug.wool",
    "scale": [
@@ -6109,9 +6109,9 @@
   },
   "voth.felt.fdae33a2": {
    "files": {
-    "map": "voth.felt.fdae33a2.albedo.jpg",
-    "roughnessMap": "voth.felt.fdae33a2.orm.jpg",
-    "normalMap": "voth.felt.fdae33a2.normal.jpg"
+    "map": "mfdae33a2.albedo.jpg",
+    "roughnessMap": "mfdae33a2.orm.jpg",
+    "normalMap": "mfdae33a2.normal.jpg"
    },
    "lib": "cloth.felt",
    "scale": [
@@ -6132,9 +6132,9 @@
   },
   "voth.floor.6345ab74": {
    "files": {
-    "map": "voth.floor.6345ab74.albedo.jpg",
-    "roughnessMap": "voth.floor.6345ab74.orm.jpg",
-    "normalMap": "voth.floor.6345ab74.normal.jpg"
+    "map": "m6345ab74.albedo.jpg",
+    "roughnessMap": "m6345ab74.orm.jpg",
+    "normalMap": "m6345ab74.normal.jpg"
    },
    "lib": "paving.tiles144",
    "scale": [
@@ -6201,9 +6201,9 @@
   },
   "voth.hide.bc3a3dab": {
    "files": {
-    "map": "voth.hide.bc3a3dab.albedo.jpg",
-    "roughnessMap": "voth.hide.bc3a3dab.orm.jpg",
-    "normalMap": "voth.hide.bc3a3dab.normal.jpg"
+    "map": "mbc3a3dab.albedo.jpg",
+    "roughnessMap": "mbc3a3dab.orm.jpg",
+    "normalMap": "mbc3a3dab.normal.jpg"
    },
    "lib": "hide.leather009",
    "scale": [
@@ -6224,9 +6224,9 @@
   },
   "voth.liquid.e12f0226": {
    "files": {
-    "map": "voth.liquid.e12f0226.albedo.jpg",
-    "roughnessMap": "voth.liquid.e12f0226.orm.jpg",
-    "normalMap": "voth.liquid.e12f0226.normal.jpg"
+    "map": "me12f0226.albedo.jpg",
+    "roughnessMap": "me12f0226.orm.jpg",
+    "normalMap": "me12f0226.normal.jpg"
    },
    "lib": "earth.clay.raw",
    "scale": [
@@ -6248,9 +6248,9 @@
   },
   "voth.metal.25d7bc87": {
    "files": {
-    "map": "voth.metal.25d7bc87.albedo.jpg",
-    "roughnessMap": "voth.metal.25d7bc87.orm.jpg",
-    "normalMap": "voth.metal.25d7bc87.normal.jpg"
+    "map": "m25d7bc87.albedo.jpg",
+    "roughnessMap": "m25d7bc87.orm.jpg",
+    "normalMap": "m25d7bc87.normal.jpg"
    },
    "lib": "metal.iron",
    "scale": [
@@ -6272,9 +6272,9 @@
   },
   "voth.paving.554115b6": {
    "files": {
-    "map": "voth.paving.554115b6.albedo.jpg",
-    "roughnessMap": "voth.paving.554115b6.orm.jpg",
-    "normalMap": "voth.paving.554115b6.normal.jpg"
+    "map": "m554115b6.albedo.jpg",
+    "roughnessMap": "m554115b6.orm.jpg",
+    "normalMap": "m554115b6.normal.jpg"
    },
    "lib": "paving.flagstone",
    "scale": [
@@ -6295,9 +6295,9 @@
   },
   "voth.plank.4f267383": {
    "files": {
-    "map": "voth.plank.4f267383.albedo.jpg",
-    "roughnessMap": "voth.plank.4f267383.orm.jpg",
-    "normalMap": "voth.plank.4f267383.normal.jpg"
+    "map": "m4f267383.albedo.jpg",
+    "roughnessMap": "m4f267383.orm.jpg",
+    "normalMap": "m4f267383.normal.jpg"
    },
    "lib": "wood.weathered_brown_planks",
    "scale": [
@@ -6319,9 +6319,9 @@
   },
   "voth.plinth.ac619a81": {
    "files": {
-    "map": "voth.plinth.ac619a81.albedo.jpg",
-    "roughnessMap": "voth.plinth.ac619a81.orm.jpg",
-    "normalMap": "voth.plinth.ac619a81.normal.jpg"
+    "map": "mac619a81.albedo.jpg",
+    "roughnessMap": "mac619a81.orm.jpg",
+    "normalMap": "mac619a81.normal.jpg"
    },
    "lib": "stone.sandstone.ashlar",
    "scale": [
@@ -6343,9 +6343,9 @@
   },
   "voth.roof.cddc1736": {
    "files": {
-    "map": "voth.roof.cddc1736.albedo.jpg",
-    "roughnessMap": "voth.roof.cddc1736.orm.jpg",
-    "normalMap": "voth.roof.cddc1736.normal.jpg"
+    "map": "mcddc1736.albedo.jpg",
+    "roughnessMap": "mcddc1736.orm.jpg",
+    "normalMap": "mcddc1736.normal.jpg"
    },
    "lib": "earth.banco.eroded",
    "scale": [
@@ -6367,9 +6367,9 @@
   },
   "voth.timber.58f284d6": {
    "files": {
-    "map": "voth.timber.58f284d6.albedo.jpg",
-    "roughnessMap": "voth.timber.58f284d6.orm.jpg",
-    "normalMap": "voth.timber.58f284d6.normal.jpg"
+    "map": "m58f284d6.albedo.jpg",
+    "roughnessMap": "m58f284d6.orm.jpg",
+    "normalMap": "m58f284d6.normal.jpg"
    },
    "lib": "wood.beam",
    "scale": [
@@ -6391,9 +6391,9 @@
   },
   "voth.trim.09c11623": {
    "files": {
-    "map": "voth.trim.09c11623.albedo.jpg",
-    "roughnessMap": "voth.trim.09c11623.orm.jpg",
-    "normalMap": "voth.trim.09c11623.normal.jpg"
+    "map": "m09c11623.albedo.jpg",
+    "roughnessMap": "m09c11623.orm.jpg",
+    "normalMap": "m09c11623.normal.jpg"
    },
    "lib": "rock.large_sandstone_blocks",
    "scale": [
@@ -6415,9 +6415,9 @@
   },
   "voth.wall.0a0f923e": {
    "files": {
-    "map": "voth.wall.0a0f923e.albedo.jpg",
-    "roughnessMap": "voth.wall.0a0f923e.orm.jpg",
-    "normalMap": "voth.wall.0a0f923e.normal.jpg"
+    "map": "m0a0f923e.albedo.jpg",
+    "roughnessMap": "m0a0f923e.orm.jpg",
+    "normalMap": "m0a0f923e.normal.jpg"
    },
    "lib": "earth.banco.eroded",
    "scale": [
@@ -6439,9 +6439,9 @@
   },
   "voth.wall_in.98ab4f7a": {
    "files": {
-    "map": "voth.wall_in.98ab4f7a.albedo.jpg",
-    "roughnessMap": "voth.wall_in.98ab4f7a.orm.jpg",
-    "normalMap": "voth.wall_in.98ab4f7a.normal.jpg"
+    "map": "m98ab4f7a.albedo.jpg",
+    "roughnessMap": "m98ab4f7a.orm.jpg",
+    "normalMap": "m98ab4f7a.normal.jpg"
    },
    "lib": "plaster.white_stucco_02",
    "scale": [
