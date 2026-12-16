@@ -15017,11 +15017,11 @@
     "industry-transport"
    ]
   },
-  "tr.wicker.e2799f71": {
+  "tr.wicker.74eff62f": {
    "files": {
-    "map": "me2799f71.albedo.jpg",
-    "roughnessMap": "me2799f71.orm.jpg",
-    "normalMap": "me2799f71.normal.jpg"
+    "map": "m74eff62f.albedo.jpg",
+    "roughnessMap": "m74eff62f.orm.jpg",
+    "normalMap": "m74eff62f.normal.jpg"
    },
    "lib": "fibre.wicker",
    "scale": [
@@ -15523,11 +15523,11 @@
     "trades-kimr-tungang-dasri"
    ]
   },
-  "tungang.plateg.b3983d46": {
+  "tungang.plateg.448103ac": {
    "files": {
-    "map": "mb3983d46.albedo.jpg",
-    "roughnessMap": "mb3983d46.orm.jpg",
-    "normalMap": "mb3983d46.normal.jpg"
+    "map": "m448103ac.albedo.jpg",
+    "roughnessMap": "m448103ac.orm.jpg",
+    "normalMap": "m448103ac.normal.jpg"
    },
    "lib": "metal.plate.riveted.painted",
    "scale": [
@@ -15545,11 +15545,11 @@
     "trades-kimr-tungang-dasri"
    ]
   },
-  "tungang.plater.5e1dd8f2": {
+  "tungang.plater.d09ba129": {
    "files": {
-    "map": "m5e1dd8f2.albedo.jpg",
-    "roughnessMap": "m5e1dd8f2.orm.jpg",
-    "normalMap": "m5e1dd8f2.normal.jpg"
+    "map": "md09ba129.albedo.jpg",
+    "roughnessMap": "md09ba129.orm.jpg",
+    "normalMap": "md09ba129.normal.jpg"
    },
    "lib": "metal.plate.riveted.painted",
    "scale": [
