@@ -379,7 +379,9 @@ def steps(nightly, build):
          # or a missing git-ignored kit GLB is skipped, saying so); each kit piece's pivot and footprint
          ('material records: metals, matte minerals, sets (tools/check_materials.py)', [PY, 'tools/check_materials.py']),
          ('exported GLBs read back (tools/glb_readback.py)', [PY, 'tools/glb_readback.py']),
-         ('kit pieces: pivot and footprint against the manifest (tools/check_pivots.py)', [PY, 'tools/check_pivots.py'])]
+         ('kit pieces: pivot and footprint against the manifest (tools/check_pivots.py)', [PY, 'tools/check_pivots.py']),
+         # wave 2 (hard): each kit piece's triangles and materials against its class (kits/piece-budgets.json)
+         ('kit pieces: triangles and materials by class (tools/check_piece_budgets.py)', [PY, 'tools/check_piece_budgets.py'])]
     for t in sorted(glob.glob(os.path.join(ROOT, 'tools', 'tests', 'test_*.py'))):
         s.append(('tools ' + os.path.relpath(t, ROOT).replace(os.sep, '/'), [PY, t]))
     n = node()

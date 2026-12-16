@@ -4477,9 +4477,21 @@ def main(argv=None):
         # ideas 1 and 3): both ratcheted, so a fault already recorded passes and a new one fails the export
         import glb_readback
         import check_pivots
+        import glb_manifest
+        import check_piece_budgets
+        # each piece as the file holds it, and registered against written, into the sidecar (idea 2)
+        reg = json.load(open(MANIFEST_OUT, encoding='utf-8'))['kits'] if os.path.isfile(MANIFEST_OUT) else {}
+        for kid in ids:
+            pc = glb_manifest.annotate(os.path.join(out_dir, kid + '.glb'), reg.get(kid), partial=bool(args.pieces or only))['pieces']
+            if pc['missing'] or pc['unregistered']:
+                print('%s: %d registered piece(s) not written%s, %d written not registered%s' % (
+                    kid, len(pc['missing']), ' (a cut export)' if pc['partial'] else '', len(pc['unregistered']),
+                    (': ' + ', '.join(pc['unregistered'][:6])) if pc['unregistered'] else ''))
         bad = glb_readback.check([os.path.join(out_dir, kid + '.glb') for kid in ids])
-        if os.path.abspath(out_dir) == os.path.abspath(check_pivots.KITS_DIR) and not args.pieces and not only:
-            bad |= check_pivots.main(list(ids))
+        if os.path.abspath(out_dir) == os.path.abspath(check_pivots.KITS_DIR):
+            if not args.pieces and not only:
+                bad |= check_pivots.main(list(ids))
+            bad |= check_piece_budgets.main(list(ids))   # class ceilings, hard (idea 10)
         return 1 if bad else 0
 
     if args.bundle:
