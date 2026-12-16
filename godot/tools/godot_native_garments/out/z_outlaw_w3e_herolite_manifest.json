@@ -2,12 +2,12 @@
  "compiler_version": 2,
  "culture": "bandits",
  "module": "z_outlaw_w3e_herolite",
- "compile_seconds": 12.49,
+ "compile_seconds": 11.02,
  "male_count": 5,
  "female_count": 5,
  "prop_count": 0,
- "avg_garment_kb": 275.5,
- "total_glb_mb": 2.69,
+ "avg_garment_kb": 272.7,
+ "total_glb_mb": 2.66,
  "people": null,
  "male_items": [
   {
@@ -107,17 +107,17 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00341,
-    0.00691,
-    0.00892
+    0.00324,
+    0.00685,
+    0.00885
    ],
    "mip_var_hi": [
-    0.00991,
-    0.0105,
-    0.01071,
-    0.01074
+    0.00987,
+    0.01046,
+    0.01066,
+    0.01068
    ],
-   "detail_layer": 1,
+   "detail_layer": -1,
    "detail_scale": [
     10.0,
     10.0
@@ -277,17 +277,17 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00345,
-    0.00679,
-    0.0088
+    0.00336,
+    0.00689,
+    0.00879
    ],
    "mip_var_hi": [
-    0.00984,
-    0.01045,
-    0.01067,
-    0.01069
+    0.00983,
+    0.01042,
+    0.01063,
+    0.01065
    ],
-   "detail_layer": 1,
+   "detail_layer": -1,
    "detail_scale": [
     10.0,
     10.0

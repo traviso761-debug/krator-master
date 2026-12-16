@@ -155,11 +155,13 @@ def sig_hwyl(s: str, px: str, base: Dict[str, Any]) -> Dict[str, Any]:
 def sig_millstone(s: str, px: str, base: Dict[str, Any]) -> Dict[str, Any]:
     lzm = w2._lzm()
     p_hide = P("lf_reed", 0.05, [], [PN(0.0, 1.0, "lzn_glyph_band", "lf_bronze", "lf_reed", 0.22)], fabric="leather.reptile.scute")
-    p_lac = P("lf_lac", 0.03, [B("bottom", 0.0, 0.12, "solid", "lf_bone"), B("top", 0.0, 0.10, "solid", "lf_bone")],
-              [PN(0.0, 1.0, "lzn_shang_lam", "lf_reed", "lf_lac", 0.16)], fabric="armor.lamellar.urushi")
+    # a plain black-lacquer field, broad bone rim and bone glyphs: in the lamellar's own reed stripes, and 6 cm deep, the
+    # first turntables lost it against the cuirass (only the rim and the boss read)
+    p_lac = P("lf_lac", 0.03, [B("bottom", 0.0, 0.16, "solid", "lf_bone"), B("top", 0.0, 0.16, "solid", "lf_bone")],
+              [PN(0.0, 1.0, "lzn_glyph_band", "lf_bone", "lf_lac", 0.30)], fabric="armor.lamellar.urushi")
     pad, pm = lzm._dorsal_pad(f"{px}_pad", p_hide, size=(0.18, 0.044, 0.22))
-    stone, _ = lzm._mount_blob_on_pad(f"{px}_stone", pm, 0.0, 0.0, (0.34, 0.060, 0.34), p_lac)
-    boss, _ = lzm._mount_blob_on_pad(f"{px}_boss", pm + np.array([0.0, 0.050, 0.0]), 0.0, 0.0, (0.07, 0.030, 0.07),
+    stone, _ = lzm._mount_blob_on_pad(f"{px}_stone", pm, 0.0, 0.0, (0.36, 0.090, 0.36), p_lac)
+    boss, _ = lzm._mount_blob_on_pad(f"{px}_boss", pm + np.array([0.0, 0.072, 0.0]), 0.0, 0.0, (0.07, 0.030, 0.07),
                                      P("lf_bronze", 0.03, fabric="metal.bronze"))
     return w2.liz_piece(f"{px}_millstone", "Millstone's Great Round Lacquered Shield, Bone-Rimmed (the Millstone)", "back",
                         lzm._lock_dorsal([*pad, stone, boss])) | {"role": "important_npc"}
