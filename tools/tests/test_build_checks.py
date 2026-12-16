@@ -246,6 +246,11 @@ def test_wave2(tmp):
     ok(B.entry_faults(budgets, head) == [], 'budgets: a raise with a new why passes')
     ok(B.kit_pieces(path, man['kits']['testkit'])['crate']['class'] == 'prop', 'budgets: a kit reads from its sidecar')
     ok(B.main(['--root=' + root]) == 0, 'budgets: the small kit passes the repo\'s ceilings')
+    other = os.path.join(tmp, 'other_worktree.glb.json')
+    os.link(path + '.json', other)
+    glb_manifest.write_sidecar(path + '.json', {'kitId': 'testkit', 'changed': True})
+    with open(other, encoding='utf-8') as fh:
+        ok('changed' not in json.load(fh), 'manifest: a sidecar hard-linked into another worktree keeps that worktree\'s bytes')
     ok(kit_status.main(['--root=' + root]) == 0 and kit_status.main(['testkit', '--root=' + root]) == 0,
        'status: the table and the piece list run')
 

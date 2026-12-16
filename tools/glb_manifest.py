@@ -113,9 +113,17 @@ def annotate(glb_path, manifest_kit, partial=False, write=True):
             p['export'] = st[p['node']]
     meta['pieces'] = piece_counts((manifest_kit or {}).get('pieces', {}).keys(), written_keys(meta), partial)
     if write:
-        with open(meta_path, 'w', encoding='utf-8', newline='\n') as fh:
-            json.dump(meta, fh, separators=(',', ':'), ensure_ascii=False, allow_nan=False)
+        write_sidecar(meta_path, meta)
     return meta
+
+
+def write_sidecar(path, doc):
+    """Write a sidecar as a new file put in place of the old one: a git-ignored export may be a hard link every worktree
+    shares, and writing through it would change every checkout's copy."""
+    tmp = path + '.tmp'
+    with open(tmp, 'w', encoding='utf-8', newline='\n') as fh:
+        json.dump(doc, fh, separators=(',', ':'), ensure_ascii=False, allow_nan=False)
+    os.replace(tmp, path)
 
 
 def load_manifest(root=ROOT):
