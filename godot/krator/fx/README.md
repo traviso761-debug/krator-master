@@ -14,6 +14,9 @@ the page's aurora is derived from a non-commercial Shadertoy shader).
 | Lightning | `lightning.gdshader` | `KLightning.strike`, `.beam` | a storm's strike, an ability's bolt, a held beam |
 | Aurora | `aurora.gdshaderinc` | `KAurora.apply` | an option on the shared sky (`krator/sky.gd`), night only |
 | Weather cover | `weather_cover.gdshader` (+ `weather_shelter.gdshaderinc`) | `KWeatherCover.spawn`, `.build`, `.follow` | what weather leaves on the ground: wet, rain puddles with drop rings, snow, sand, ash, frost |
+| Heat haze | `heat_haze.gdshader` | `KHeatHaze.make`, `.over(fire)` | the hot air over a fire bending what is behind it (the desert's whole-screen boil is `shimmer_fx.gd`) |
+| Sword slashes | `addons/slash_vfx` (vendored, game only) | `KSlashFx.swing`, `.hit`, `.enchant`, `.trail` | a melee swing's arc by move and element, the mark where it lands, a blade's aura |
+| Rain splashes | `rain_splash.gdshader` | `KRainSplash.apply(emitter)` | a crown and droplets where each drop lands, in place of weather_volumes.gd's disc splashes |
 
 ## Parameters
 
@@ -72,6 +75,33 @@ Uniforms: `mode`, `coverage`, `min_up` (how level a surface must be), `puddles`,
 cells, frost) are made in `weather_cover.gd`, 256 px each, once. Krator's weathering stack (`shaders/lib/weather.gdshaderinc`,
 `k_weather.y`) darkens a wet wall; this adds what lies on the ground.
 
+### Heat haze (`KHeatHaze.make(parent, at, width, height)`, `KHeatHaze.over(fire)`)
+A `GPUParticles3D` of 4 soft camera-facing quads (6 over a fire wider than 1.5 m) rising from the top of the flames over
+1.4 s; each reads the screen copy behind it through a drifting noise (`KWeatherCover.noise_tex()`), at render priority -1 so
+the flames draw over it. `over(fire)` sizes it from a `KRayFire` (its `fx_size` meta) and parents it to the fire.
+`strength` (0.012; 0..0.05: how far it bends), `rise` (0.6: the noise's drift). It bends only opaque things behind it
+(the screen copy is taken after the opaque pass). The shader is QZVFX Fire Volumetric's (CC0).
+
+### Sword slashes (`KSlashFx.swing(parent, who, move, of)`, `.hit(parent, at, of)`, `.enchant(blade, of, length)`, `.trail(blade, of)`)
+The owner's "Sword Slashes & Elemental Weapons VFX" pack, vendored at `godot/addons/slash_vfx` (its scenes load it by
+that path). Its licence allows the game but no redistribution, so it stays out of the asset packs (LICENSES.md). Seventy
+effects: ten elements (steel, fire, ice, lightning, water, wind, poison, holy, shadow, arcane), each with a slash, cross,
+spin, thrust, flying wave, hit and blade aura, plus a trail for a blade's own animation. `KSlashFx` maps Krator onto it:
+`MOVES` takes kcombat_links.gd's moves to an attack and a roll (`slash_left` a cut from the other side, `slash_charged` a
+cross, `axe_spin` a spin, the jabs thrusts), and `ELEMENT` takes weapons_data.gd's damage types and kcombat_fx.gd's
+statuses to an element (`burning` fire, `shocked` lightning, `toxic` poison; slash, pierce and blunt are steel). `who`
+is the attacker (its -Z its front; the cut plays at 1.15 m) or a `Transform3D`. Each call returns the effect node:
+`scale`, `color`, `intensity` (fewer particles) and `shake` are its own. `SlashVFX.warm_up([...])` loads the elements in a
+loading screen. Krator drew no swing before: a melee hit showed only the struck one's reaction.
+
+### Rain splashes (`KRainSplash.apply(splash_emitter, opts)`)
+Turns a splash emitter into crowns: one still particle per landed drop, 8-17 cm, 0.3 s; the shader raises a ragged
+crown, spreads it and throws three droplets. `weather_volumes.gd` already lands its rain on a collision heightfield and
+throws one splash a drop (a sub-emitter): `KRainSplash.apply(weather_volumes.splash)` is the whole swap. opts and
+uniforms: `opacity` (0.4), `glow` (0.15), `core` and `lit` colours; `shown` 0..1 thins the splashes with the rain
+(`KRainSplash.set_shown`). The shader takes the cover's shelter uniforms too, but nothing fills them for splashes: the
+rain's heightfield already stops drops on roofs, so none land under them. The shader is QZVFX Weather's (CC0).
+
 ## Test scene and shots: `fx_lab.tscn`
 
     python <harness> lock --priority --lane rtx --stall 60 -- <godot> --path godot res://krator/fx/fx_lab.tscn '--' --fx=fire --variant=both --shot=<png>
@@ -95,7 +125,6 @@ are `fx_lab --perf=6`: GPU time p50 with the effect minus without, the same view
 | Fire + lightning at door_transition | Xanadu sphere, `tests/fx_door_perf.gd`, hour 22 | 94.1 fps with 4 fires and a strike every 1.5 s, 112.0 fps without (p50 10.62 vs 8.93 ms; GPU 9.7 vs 8.7 ms) | **passes the >= 50 fps gate** |
 | Lightning (strike, 260 m) | test ground; crater | +0.11 ms (test, both bolts), +0.25 ms (crater, both) | a thin branching filament with glow, against the old 15-point ribbon's fat zigzag: the clearest win of the five |
 | Aurora | Ancient's Valley overlook, 23:00 | +0.34 ms (valley), +0.9 ms (test ground: a full-screen sky) | rayed green curtains over the skyline; 20 layers per sky pixel, so cost scales with how much sky is on screen |
-
 | Weather cover, 24-32 m box | test ground (all six); crater camp (rain, sand, ash); Ancient's Valley (snow, frost) | +0.39 to +0.55 ms with the box over most of the screen (test); +0.44 (rain), +0.30 (sand) at the crater; within noise in the valley | rain: dark puddles with drop rings on the flats; snow in patches with bare ground between; sand blown in streaks down the wind, on the tent roofs too; frost a milky crystal film; shots 13-20 |
 | Aurora, 8 layers | test ground | +0.37 ms (20 layers: +0.64 in the same run) | softer rays; shot 21 |
 
@@ -105,6 +134,40 @@ Tuning done in the lab (each is a default the owner can still move):
 - fire: `emission_strength` 12.5 -> 2.6 and `core_glow_multiplier` 16 -> 4 (the page's values blow out to a white blob under AgX);
 - ice: `top_color` paler and a new `saturation` (0.5): the overlay blend on the library's ice read as pool-cyan;
 - aurora: thin sheets with a hard lower hem and fine rays (the first cut was soft green blobs).
+
+Later effects, the same way (`--perf=4`):
+
+| Effect | Where shot | GPU cost | Read |
+|---|---|---|---|
+| Heat haze over a `camp` fire | test ground, a checkered wall behind | +0.31 ms | the wall bends above the flame, not beside it |
+| Rain splash crowns | test ground | ~0 ms | small and faint at 0.4 opacity; only on a ground field emitter (below) |
+| Sword slash, `fire` `axe_spin` | test ground; Ancient's Valley | +0.35 ms at its peak | a ring of flame tongues and a burst where it lands; steel reads as white arcs and a spark ring |
+
+**Rain splashes, found in the lab:** a sub-emitter at collision (what `weather_volumes.gd` uses) threw no splashes on a
+`GPUParticlesCollisionHeightField3D`, with hide-on-contact or rigid collision. A splash emitter laid flat on the ground
+as its own box field (QZVFX's way) works. So `weather_volumes.gd`'s splashes probably never show today (not checked in
+that file's own scenes); the crowns want the field emitter.
+
+## Fire candidates (2026-12-15)
+
+Every fire here was shot side by side at hour 19.6 on the test ground (`--seq` rows, `fx_lab.gd`), then each finalist
+timed alone (GPU p50 with minus without, RTX 5060, 1600 x 900). `qz@<path>@scale@yaw@quality` puts a QZVFX scene in
+the lab (quality 1-4, `ns` no smoke, `nsh` no smoke and no light shadows). QZVFX fires are `QZFireVolumetric` nodes:
+`play()`, `stop()`, `set_palette()`, `set_intensity()`, a quality level each; jets are `QZFireVolumetricJet`
+(`aim_at`, `fire`, `burst`); explosions `QZRealExplosion` (`play_at`, `free_when_done`).
+
+| Situation | Pick | Cost | Also | Why |
+|---|---|---|---|---|
+| Candle, lamp | QZ `burning/candle_volumetric` with smoke off (`custom_smoke = false`) | +0.19 ms | the halo (`kinteriors_light`) for distant or many candles: +0.10 ms | a small shaped flame; its smoke is a puff the size of the flame, wrong on a candle. KRayFire at 0.35 is too faint to read |
+| Torch, sconce | QZ `burning/torch_volumetric` | +0.14 ms (low quality the same) | the halo past 20 m | a ragged flame with embers and a thin smoke trail |
+| Campfire, hearth | QZ `burning/campfire_volumetric`, low quality (3) | +0.19 ms (+0.39 at high) | `brazier_volumetric` for a raised fire (+0.39); KRayFire `camp` (+0.21) where no smoke is wanted | logs, flame and a rising smoke column; the puff fire is a smear beside it |
+| Bonfire, pyre | QZ `burning/bonfire_volumetric` | +0.87 ms at scale 2 | KRayFire `bonfire` reads as a ring of flame: burning ground, not a pyre | tall flame with embers and smoke; the dearest single fire, so one or two per view |
+| Wildfire | QZ `fire_zone/wall_volumetric` x3 for the burning front, `pillar_volumetric` x3 for a burning tree | +0.22 ms (wall, low) / +0.43 (pillar) | the crater's `KFireFX` wildfire stays for the spread; these are its near-camera dressing | a wide wall of flame with smoke tufts; the puff wildfire is a flat disc of sprites |
+| Fire spray (flamethrower, burst pipe) | QZ `flame_jet/flamethrower_volumetric` (aim with `aim_at`) | +0.30 ms | `vent_volumetric` for a gas vent standing up (+0.28) | a long jet that widens and smokes at its end |
+| Incendiary explosion | QZ `vehicle/fuel_tank_real` (big: a fireball, shock ring, then a fire column) and `incendiary/napalm_real` or `molotov_real` (thrown: a burst, then burning pools) | +0.17 / +0.12 / +0.13 ms | `KCombatFx` incendiary (+0.41) keeps its damage hooks; its look is the dome and debris | the fuel tank's fire column after 3 s sells it; thermobaric reads as a smoke ball, not fire |
+
+Every pick costs well under a millisecond; the fps gate at door_transition (above) had four KRayFires and lightning.
+Nothing is wired in: the owner says where each goes. The QZVFX packs are vendored under `godot/addons/QZVFX/` (CC0).
 
 Fixed on the way: `crater_fire.gd` `_build_camp` read a `mesh` that kit protos no longer keep (they keep the arrays); it
 takes `KratorMultikitCity._surface_mesh` now and the camp builds (shots 15, 18, 19). Known: the door_transition gate needs `godot/data/xanadu-drawn/` (git-ignored; its bake

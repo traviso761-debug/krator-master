@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/core/explosions_real_showcase_stage.tscn" id="stage"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/blast/blast_large_real.tscn" id="fx_0"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/fireballs/fireball_hot_real.tscn" id="fx_1"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/fireballs/fireball_cluster_real.tscn" id="fx_2"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/fireballs/fireball_dome_real.tscn" id="fx_3"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/flashes/flash_nova_real.tscn" id="fx_4"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/flashes/flash_halo_real.tscn" id="fx_5"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/flashes/flash_jagged_real.tscn" id="fx_6"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/flashes/flash_gold_real.tscn" id="fx_7"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/flashes/flash_ember_real.tscn" id="fx_8"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/flashes/flash_mini_real.tscn" id="fx_9"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/flashes/flash_glint_real.tscn" id="fx_10"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/flashes/flash_blaze_real.tscn" id="fx_11"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/stylized/spike_crown_real.tscn" id="fx_12"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/stylized/flame_bloom_real.tscn" id="fx_13"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/stylized/tendril_burst_real.tscn" id="fx_14"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/stylized/ground_splash_real.tscn" id="fx_15"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/ordnance/cannonball_real.tscn" id="fx_16"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/ordnance/landmine_real.tscn" id="fx_17"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/burst/ground_burst_real.tscn" id="fx_18"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/burst/wall_blast_real.tscn" id="fx_19"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/burst/air_burst_real.tscn" id="fx_20"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/burst/flak_real.tscn" id="fx_21"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/burst/cone_blast_real.tscn" id="fx_22"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/burst/fire_ring_real.tscn" id="fx_23"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/burst/cross_blast_real.tscn" id="fx_24"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/incendiary/napalm_real.tscn" id="fx_25"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/incendiary/molotov_real.tscn" id="fx_26"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/incendiary/thermobaric_real.tscn" id="fx_27"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/incendiary/phosphorus_real.tscn" id="fx_28"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/chain/carpet_real.tscn" id="fx_29"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/chain/barrage_real.tscn" id="fx_30"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/chain/chain_reaction_real.tscn" id="fx_31"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/eruption/lava_burst_real.tscn" id="fx_32"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/eruption/fire_geyser_real.tscn" id="fx_33"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/eruption/magma_rain_real.tscn" id="fx_34"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/vehicle/fuel_tank_real.tscn" id="fx_35"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/vehicle/tank_cookoff_real.tscn" id="fx_36"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/sparks/spark_burst_real.tscn" id="fx_37"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/explosion/explosions_real/sparks/ember_burst_real.tscn" id="fx_38"]
+
+[node name="ExplosionsRealShowcase" instance=ExtResource("stage")]
+presets = Array[PackedScene]([ExtResource("fx_0"), ExtResource("fx_1"), ExtResource("fx_2"), ExtResource("fx_3"), ExtResource("fx_4"), ExtResource("fx_5"), ExtResource("fx_6"), ExtResource("fx_7"), ExtResource("fx_8"), ExtResource("fx_9"), ExtResource("fx_10"), ExtResource("fx_11"), ExtResource("fx_12"), ExtResource("fx_13"), ExtResource("fx_14"), ExtResource("fx_15"), ExtResource("fx_16"), ExtResource("fx_17"), ExtResource("fx_18"), ExtResource("fx_19"), ExtResource("fx_20"), ExtResource("fx_21"), ExtResource("fx_22"), ExtResource("fx_23"), ExtResource("fx_24"), ExtResource("fx_25"), ExtResource("fx_26"), ExtResource("fx_27"), ExtResource("fx_28"), ExtResource("fx_29"), ExtResource("fx_30"), ExtResource("fx_31"), ExtResource("fx_32"), ExtResource("fx_33"), ExtResource("fx_34"), ExtResource("fx_35"), ExtResource("fx_36"), ExtResource("fx_37"), ExtResource("fx_38")])
+bounds = PackedVector3Array(20, 13.4, 18, 9, 6, 8.1, 12, 8, 10.8, 12, 6, 10.8, 6, 4, 5, 6, 4, 5, 6, 4, 5, 6, 4, 5, 6, 4, 5, 6, 4, 5, 6, 4, 5, 6, 4, 5, 12, 9, 10.8, 14, 11, 12.6, 12, 8, 10.8, 12, 5, 10.8, 10.8, 7.68, 9.72, 8, 6.9, 7.2, 12.2, 14, 10.98, 12.9, 9.24, 11.61, 14, 8, 12.6, 10, 7, 9, 10, 6, 18, 14, 8.2, 12.6, 14, 5, 14, 14, 7, 12.6, 9, 6.64, 8.1, 22, 14, 19.8, 14, 8, 12.6, 9, 8, 26, 18, 8, 16, 18, 9, 16, 12, 10, 10.8, 9, 13, 8.1, 14, 11, 14, 20, 16, 18, 16, 12, 14.4, 6, 4, 5.4, 6, 5, 5.4)
+replay_times = PackedFloat32Array(8, 1.85, 1.85, 1.85, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 6, 6, 6, 6, 6, 6, 6, 6, 3, 3.4, 2.4, 7, 6, 8, 7, 8.5, 4, 6.72, 6, 6, 8, 7, 8, 9, 9, 0.8, 2.6)
+preview_heights = PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 2.7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+highlight_indices = PackedInt32Array(2, 18, 32, 0, 4, 25, 27, 3, 17, 35, 13, 20)
+highlight_speeds = PackedFloat32Array(0.82, 1.16, 0.98, 0.86, 0.53, 1.02, 1, 1, 1, 1, 1, 1)
+highlight_scales = PackedFloat32Array(1.12, 1.13, 1.06, 1.13, 1.05, 1.05, 1, 1, 1, 1, 1, 1)
+start_preset = 0

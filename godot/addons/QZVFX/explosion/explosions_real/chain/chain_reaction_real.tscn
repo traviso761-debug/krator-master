@@ -1,0 +1,1350 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://addons/QZVFX/explosion/explosions_real/core/turbulence.tres" id="noise"]
+[ext_resource type="Shader" path="res://addons/QZVFX/explosion/explosions_real/core/explosion_volume.gdshader" id="volume"]
+[ext_resource type="Texture3D" path="res://addons/QZVFX/explosion/explosions_real/core/volume_turbulence.tres" id="volume_noise"]
+[ext_resource type="Script" path="res://addons/QZVFX/explosion/shared/explosion_fx_part.gd" id="part"]
+[ext_resource type="Shader" path="res://addons/QZVFX/explosion/explosions_real/core/explosion_surface.gdshader" id="surface"]
+[ext_resource type="Shader" path="res://addons/QZVFX/explosion/explosions_real/core/explosion_radiant.gdshader" id="radiant"]
+[ext_resource type="Shader" path="res://addons/QZVFX/explosion/explosions_real/core/explosion_smoke_soft.gdshader" id="smoke"]
+[ext_resource type="Script" path="res://addons/QZVFX/explosion/explosions_real/core/qz_real_explosion.gd" id="script"]
+[ext_resource type="Shader" path="res://addons/QZVFX/explosion/explosions_real/core/explosion_surface_wrap.gdshader" id="link_1"]
+
+[sub_resource type="Gradient" id="G_life"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0, 0, 0, 1, 1, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GT_life"]
+gradient = SubResource("G_life")
+
+[sub_resource type="BoxMesh" id="VolumeBounds"]
+size = Vector3(2, 2, 2)
+
+[sub_resource type="ShaderMaterial" id="M_ball"]
+shader = ExtResource("volume")
+shader_parameter/turbulence_volume = ExtResource("volume_noise")
+shader_parameter/col_core = Color(1, 1, 0.9, 1)
+shader_parameter/col_yellow = Color(1, 0.88, 0.35, 1)
+shader_parameter/col_orange = Color(1, 0.55, 0.15, 1)
+shader_parameter/col_red = Color(0.78, 0.2, 0.12, 1)
+shader_parameter/col_deep = Color(0.28, 0.1, 0.1, 1)
+shader_parameter/under_col = Color(1, 0.47, 0.14, 1)
+shader_parameter/ash_dark = Color(0.18, 0.165, 0.21, 1)
+shader_parameter/ash_light = Color(0.4, 0.38, 0.42, 1)
+shader_parameter/profile = 0
+shader_parameter/growth_share = 0.36
+shader_parameter/march_samples = 12
+shader_parameter/heat_bias = 0.48
+shader_parameter/breakup = 0.28
+shader_parameter/phase = 7.809
+
+[sub_resource type="PlaneMesh" id="GroundPlane"]
+size = Vector2(2, 2)
+
+[sub_resource type="ShaderMaterial" id="M_wave"]
+shader = ExtResource("surface")
+shader_parameter/turbulence = ExtResource("noise")
+shader_parameter/scorch = false
+shader_parameter/col_hot = Color(1, 1, 0.9, 1)
+shader_parameter/col_line = Color(1, 0.55, 0.15, 1)
+shader_parameter/col_fill = Color(0.78, 0.2, 0.12, 1)
+shader_parameter/col_dark = Color(0.28, 0.1, 0.1, 1)
+
+[sub_resource type="ShaderMaterial" id="M_blobs"]
+shader = ExtResource("radiant")
+shader_parameter/turbulence = ExtResource("noise")
+shader_parameter/profile = 0
+shader_parameter/col_core = Color(1, 1, 0.9, 1)
+shader_parameter/col_yellow = Color(1, 0.88, 0.35, 1)
+shader_parameter/col_orange = Color(1, 0.55, 0.15, 1)
+shader_parameter/col_red = Color(0.78, 0.2, 0.12, 1)
+shader_parameter/col_deep = Color(0.28, 0.1, 0.1, 1)
+shader_parameter/power = 2.0
+
+[sub_resource type="QuadMesh" id="Q_blobs"]
+material = SubResource("M_blobs")
+size = Vector2(0.688, 0.688)
+
+[sub_resource type="ParticleProcessMaterial" id="P_blobs"]
+emission_shape_offset = Vector3(0, 0.352, 0)
+emission_shape = 1
+emission_sphere_radius = 0.192
+direction = Vector3(0, 1, 0)
+spread = 100
+initial_velocity_min = 1.44
+initial_velocity_max = 3.48
+gravity = Vector3(0, 1.5, 0)
+damping_min = 3.0
+damping_max = 3.0
+scale_min = 0.82
+scale_max = 1.18
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[sub_resource type="Gradient" id="G_debris"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(0.75, 0.5, 0.25, 1, 0.4, 0.28, 0.2, 1, 0.2, 0.15, 0.12, 0)
+
+[sub_resource type="GradientTexture1D" id="GT_debris"]
+gradient = SubResource("G_debris")
+
+[sub_resource type="StandardMaterial3D" id="M_debris"]
+vertex_color_use_as_albedo = true
+roughness = 0.84
+transparency = 2
+alpha_scissor_threshold = 0.16
+
+[sub_resource type="PrismMesh" id="Debris_debris"]
+material = SubResource("M_debris")
+size = Vector3(0.1086, 0.139008, 0.071676)
+left_to_right = 0.37
+
+[sub_resource type="ParticleProcessMaterial" id="P_debris"]
+emission_shape_offset = Vector3(0, 0.32, 0)
+emission_shape = 1
+emission_sphere_radius = 0.16
+direction = Vector3(0, 1, 0)
+spread = 70
+initial_velocity_min = 4
+initial_velocity_max = 8.04
+gravity = Vector3(0, -14, 0)
+scale_min = 0.66
+scale_max = 1.87
+color_ramp = SubResource("GT_debris")
+lifetime_randomness = 0.3
+angle_min = -180.0
+angle_max = 180.0
+angular_velocity_min = -460.0
+angular_velocity_max = 520.0
+
+[sub_resource type="ShaderMaterial" id="M_sparks"]
+shader = ExtResource("radiant")
+shader_parameter/turbulence = ExtResource("noise")
+shader_parameter/profile = 2
+shader_parameter/col_core = Color(1, 1, 0.85, 1)
+shader_parameter/col_yellow = Color(1, 0.7, 0.2, 1)
+shader_parameter/col_orange = Color(0.925, 0.5, 0.15, 1)
+shader_parameter/col_red = Color(0.85, 0.3, 0.1, 1)
+shader_parameter/col_deep = Color(0.85, 0.3, 0.1, 1)
+shader_parameter/power = 3.2
+shader_parameter/stretch = 0.21
+
+[sub_resource type="QuadMesh" id="Q_sparks"]
+material = SubResource("M_sparks")
+size = Vector2(0.33, 0.33)
+
+[sub_resource type="ParticleProcessMaterial" id="P_sparks"]
+emission_shape_offset = Vector3(0, 0.32, 0)
+emission_shape = 1
+emission_sphere_radius = 0.128
+direction = Vector3(0, 1, 0)
+spread = 60
+initial_velocity_min = 5.96
+initial_velocity_max = 10.96
+gravity = Vector3(0, -9, 0)
+scale_min = 0.7
+scale_max = 1.32
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+particle_flag_align_y = true
+
+[sub_resource type="ShaderMaterial" id="M_smoke"]
+shader = ExtResource("smoke")
+shader_parameter/turbulence = ExtResource("noise")
+shader_parameter/col_light = Color(0.6, 0.58, 0.6, 1)
+shader_parameter/col_mid = Color(0.4, 0.38, 0.42, 1)
+shader_parameter/col_dark = Color(0.24, 0.22, 0.27, 1)
+shader_parameter/col_rim = Color(0.12, 0.11, 0.15, 1)
+shader_parameter/under_col = Color(1, 0.48, 0.15, 1)
+shader_parameter/growth = 0.74
+shader_parameter/fade_in = 0.09790209790209792
+shader_parameter/fade_start = 0.468
+shader_parameter/soft_distance = 0.32148480000000007
+
+[sub_resource type="QuadMesh" id="Q_smoke"]
+material = SubResource("M_smoke")
+size = Vector2(1.14816, 1.14816)
+
+[sub_resource type="ParticleProcessMaterial" id="P_smoke"]
+emission_shape_offset = Vector3(0, 0.56, 0)
+emission_shape = 1
+emission_sphere_radius = 0.2624
+direction = Vector3(0, 1, 0)
+spread = 30
+initial_velocity_min = 0.273
+initial_velocity_max = 0.546
+gravity = Vector3(0.192, 0.36, 0)
+damping_min = 0.4
+damping_max = 0.4
+scale_min = 0.72
+scale_max = 1.27
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_scorch"]
+shader = ExtResource("surface")
+shader_parameter/turbulence = ExtResource("noise")
+shader_parameter/scorch = true
+shader_parameter/col_hot = Color(0.39, 0.12, 0.04, 1)
+shader_parameter/col_line = Color(0.18, 0.153, 0.136, 1)
+shader_parameter/col_fill = Color(0.079, 0.071, 0.079, 1)
+shader_parameter/col_dark = Color(0.08, 0.07, 0.08, 1)
+
+[sub_resource type="ShaderMaterial" id="M_ball10"]
+shader = ExtResource("volume")
+shader_parameter/turbulence_volume = ExtResource("volume_noise")
+shader_parameter/col_core = Color(1, 1, 0.9, 1)
+shader_parameter/col_yellow = Color(1, 0.88, 0.35, 1)
+shader_parameter/col_orange = Color(1, 0.55, 0.15, 1)
+shader_parameter/col_red = Color(0.78, 0.2, 0.12, 1)
+shader_parameter/col_deep = Color(0.28, 0.1, 0.1, 1)
+shader_parameter/under_col = Color(1, 0.47, 0.14, 1)
+shader_parameter/ash_dark = Color(0.18, 0.165, 0.21, 1)
+shader_parameter/ash_light = Color(0.4, 0.38, 0.42, 1)
+shader_parameter/profile = 0
+shader_parameter/growth_share = 0.36
+shader_parameter/march_samples = 12
+shader_parameter/heat_bias = 0.48
+shader_parameter/breakup = 0.28
+shader_parameter/phase = 9.652
+
+[sub_resource type="ShaderMaterial" id="M_blobs10"]
+shader = ExtResource("radiant")
+shader_parameter/turbulence = ExtResource("noise")
+shader_parameter/profile = 0
+shader_parameter/col_core = Color(1, 1, 0.9, 1)
+shader_parameter/col_yellow = Color(1, 0.88, 0.35, 1)
+shader_parameter/col_orange = Color(1, 0.55, 0.15, 1)
+shader_parameter/col_red = Color(0.78, 0.2, 0.12, 1)
+shader_parameter/col_deep = Color(0.28, 0.1, 0.1, 1)
+shader_parameter/power = 2.0
+
+[sub_resource type="QuadMesh" id="Q_blobs10"]
+material = SubResource("M_blobs10")
+size = Vector2(0.585, 0.585)
+
+[sub_resource type="ParticleProcessMaterial" id="P_blobs10"]
+emission_shape_offset = Vector3(0, 0.26, 0)
+emission_shape = 1
+emission_sphere_radius = 0.13
+direction = Vector3(0, 1, 0)
+spread = 100
+initial_velocity_min = 1.17
+initial_velocity_max = 2.94
+gravity = Vector3(0, 1.5, 0)
+damping_min = 3.0
+damping_max = 3.0
+scale_min = 0.82
+scale_max = 1.18
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_sparks10"]
+shader = ExtResource("radiant")
+shader_parameter/turbulence = ExtResource("noise")
+shader_parameter/profile = 2
+shader_parameter/col_core = Color(1, 1, 0.85, 1)
+shader_parameter/col_yellow = Color(1, 0.7, 0.2, 1)
+shader_parameter/col_orange = Color(0.925, 0.5, 0.15, 1)
+shader_parameter/col_red = Color(0.85, 0.3, 0.1, 1)
+shader_parameter/col_deep = Color(0.85, 0.3, 0.1, 1)
+shader_parameter/power = 3.2
+shader_parameter/stretch = 0.21
+
+[sub_resource type="QuadMesh" id="Q_sparks10"]
+material = SubResource("M_sparks10")
+size = Vector2(0.33, 0.33)
+
+[sub_resource type="ParticleProcessMaterial" id="P_sparks10"]
+emission_shape_offset = Vector3(0, 0.26, 0)
+emission_shape = 1
+emission_sphere_radius = 0.104
+direction = Vector3(0, 1, 0)
+spread = 60
+initial_velocity_min = 5.78
+initial_velocity_max = 10.48
+gravity = Vector3(0, -9, 0)
+scale_min = 0.7
+scale_max = 1.32
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+particle_flag_align_y = true
+
+[sub_resource type="ShaderMaterial" id="M_smoke10"]
+shader = ExtResource("smoke")
+shader_parameter/turbulence = ExtResource("noise")
+shader_parameter/col_light = Color(0.6, 0.58, 0.6, 1)
+shader_parameter/col_mid = Color(0.4, 0.38, 0.42, 1)
+shader_parameter/col_dark = Color(0.24, 0.22, 0.27, 1)
+shader_parameter/col_rim = Color(0.12, 0.11, 0.15, 1)
+shader_parameter/under_col = Color(1, 0.48, 0.15, 1)
+shader_parameter/growth = 0.74
+shader_parameter/fade_in = 0.10256410256410257
+shader_parameter/fade_start = 0.468
+shader_parameter/soft_distance = 0.36708
+
+[sub_resource type="QuadMesh" id="Q_smoke10"]
+material = SubResource("M_smoke10")
+size = Vector2(1.311, 1.311)
+
+[sub_resource type="ParticleProcessMaterial" id="P_smoke10"]
+emission_shape_offset = Vector3(0, 0.39, 0)
+emission_shape = 1
+emission_sphere_radius = 0.2132
+direction = Vector3(0, 1, 0)
+spread = 30
+initial_velocity_min = 0.175
+initial_velocity_max = 0.42
+gravity = Vector3(0.192, 0.36, 0)
+damping_min = 0.4
+damping_max = 0.4
+scale_min = 0.72
+scale_max = 1.27
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[sub_resource type="Gradient" id="G_debris10"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(0.75, 0.5, 0.25, 1, 0.4, 0.28, 0.2, 1, 0.2, 0.15, 0.12, 0)
+
+[sub_resource type="GradientTexture1D" id="GT_debris10"]
+gradient = SubResource("G_debris10")
+
+[sub_resource type="StandardMaterial3D" id="M_debris10"]
+vertex_color_use_as_albedo = true
+roughness = 0.84
+transparency = 2
+alpha_scissor_threshold = 0.16
+
+[sub_resource type="PrismMesh" id="Debris_debris10"]
+material = SubResource("M_debris10")
+size = Vector3(0.1086, 0.139008, 0.071676)
+left_to_right = 0.37
+
+[sub_resource type="ParticleProcessMaterial" id="P_debris10"]
+emission_shape_offset = Vector3(0, 0.26, 0)
+emission_shape = 1
+emission_sphere_radius = 0.13
+direction = Vector3(0, 1, 0)
+spread = 70
+initial_velocity_min = 3.7
+initial_velocity_max = 7.62
+gravity = Vector3(0, -14, 0)
+scale_min = 0.66
+scale_max = 1.87
+color_ramp = SubResource("GT_debris10")
+lifetime_randomness = 0.3
+angle_min = -180.0
+angle_max = 180.0
+angular_velocity_min = -460.0
+angular_velocity_max = 520.0
+
+[sub_resource type="ShaderMaterial" id="M_ball11"]
+shader = ExtResource("volume")
+shader_parameter/turbulence_volume = ExtResource("volume_noise")
+shader_parameter/col_core = Color(1, 1, 0.9, 1)
+shader_parameter/col_yellow = Color(1, 0.88, 0.35, 1)
+shader_parameter/col_orange = Color(1, 0.55, 0.15, 1)
+shader_parameter/col_red = Color(0.78, 0.2, 0.12, 1)
+shader_parameter/col_deep = Color(0.28, 0.1, 0.1, 1)
+shader_parameter/under_col = Color(1, 0.47, 0.14, 1)
+shader_parameter/ash_dark = Color(0.18, 0.165, 0.21, 1)
+shader_parameter/ash_light = Color(0.4, 0.38, 0.42, 1)
+shader_parameter/profile = 0
+shader_parameter/growth_share = 0.36
+shader_parameter/march_samples = 12
+shader_parameter/heat_bias = 0.48
+shader_parameter/breakup = 0.28
+shader_parameter/phase = 9.671
+
+[sub_resource type="ShaderMaterial" id="M_blobs11"]
+shader = ExtResource("radiant")
+shader_parameter/turbulence = ExtResource("noise")
+shader_parameter/profile = 0
+shader_parameter/col_core = Color(1, 1, 0.9, 1)
+shader_parameter/col_yellow = Color(1, 0.88, 0.35, 1)
+shader_parameter/col_orange = Color(1, 0.55, 0.15, 1)
+shader_parameter/col_red = Color(0.78, 0.2, 0.12, 1)
+shader_parameter/col_deep = Color(0.28, 0.1, 0.1, 1)
+shader_parameter/power = 2.0
+
+[sub_resource type="QuadMesh" id="Q_blobs11"]
+material = SubResource("M_blobs11")
+size = Vector2(0.585, 0.585)
+
+[sub_resource type="ParticleProcessMaterial" id="P_blobs11"]
+emission_shape_offset = Vector3(0, 0.26, 0)
+emission_shape = 1
+emission_sphere_radius = 0.13
+direction = Vector3(0, 1, 0)
+spread = 100
+initial_velocity_min = 1.17
+initial_velocity_max = 2.94
+gravity = Vector3(0, 1.5, 0)
+damping_min = 3.0
+damping_max = 3.0
+scale_min = 0.82
+scale_max = 1.18
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_sparks11"]
+shader = ExtResource("radiant")
+shader_parameter/turbulence = ExtResource("noise")
+shader_parameter/profile = 2
+shader_parameter/col_core = Color(1, 1, 0.85, 1)
+shader_parameter/col_yellow = Color(1, 0.7, 0.2, 1)
+shader_parameter/col_orange = Color(0.925, 0.5, 0.15, 1)
+shader_parameter/col_red = Color(0.85, 0.3, 0.1, 1)
+shader_parameter/col_deep = Color(0.85, 0.3, 0.1, 1)
+shader_parameter/power = 3.2
+shader_parameter/stretch = 0.21
+
+[sub_resource type="QuadMesh" id="Q_sparks11"]
+material = SubResource("M_sparks11")
+size = Vector2(0.33, 0.33)
+
+[sub_resource type="ParticleProcessMaterial" id="P_sparks11"]
+emission_shape_offset = Vector3(0, 0.26, 0)
+emission_shape = 1
+emission_sphere_radius = 0.104
+direction = Vector3(0, 1, 0)
+spread = 60
+initial_velocity_min = 5.78
+initial_velocity_max = 10.48
+gravity = Vector3(0, -9, 0)
+scale_min = 0.7
+scale_max = 1.32
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+particle_flag_align_y = true
+
+[sub_resource type="ShaderMaterial" id="M_smoke11"]
+shader = ExtResource("smoke")
+shader_parameter/turbulence = ExtResource("noise")
+shader_parameter/col_light = Color(0.6, 0.58, 0.6, 1)
+shader_parameter/col_mid = Color(0.4, 0.38, 0.42, 1)
+shader_parameter/col_dark = Color(0.24, 0.22, 0.27, 1)
+shader_parameter/col_rim = Color(0.12, 0.11, 0.15, 1)
+shader_parameter/under_col = Color(1, 0.48, 0.15, 1)
+shader_parameter/growth = 0.74
+shader_parameter/fade_in = 0.10256410256410257
+shader_parameter/fade_start = 0.468
+shader_parameter/soft_distance = 0.36708
+
+[sub_resource type="QuadMesh" id="Q_smoke11"]
+material = SubResource("M_smoke11")
+size = Vector2(1.311, 1.311)
+
+[sub_resource type="ParticleProcessMaterial" id="P_smoke11"]
+emission_shape_offset = Vector3(0, 0.39, 0)
+emission_shape = 1
+emission_sphere_radius = 0.2132
+direction = Vector3(0, 1, 0)
+spread = 30
+initial_velocity_min = 0.175
+initial_velocity_max = 0.42
+gravity = Vector3(0.192, 0.36, 0)
+damping_min = 0.4
+damping_max = 0.4
+scale_min = 0.72
+scale_max = 1.27
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[sub_resource type="Gradient" id="G_debris11"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(0.75, 0.5, 0.25, 1, 0.4, 0.28, 0.2, 1, 0.2, 0.15, 0.12, 0)
+
+[sub_resource type="GradientTexture1D" id="GT_debris11"]
+gradient = SubResource("G_debris11")
+
+[sub_resource type="StandardMaterial3D" id="M_debris11"]
+vertex_color_use_as_albedo = true
+roughness = 0.84
+transparency = 2
+alpha_scissor_threshold = 0.16
+
+[sub_resource type="PrismMesh" id="Debris_debris11"]
+material = SubResource("M_debris11")
+size = Vector3(0.1086, 0.139008, 0.071676)
+left_to_right = 0.37
+
+[sub_resource type="ParticleProcessMaterial" id="P_debris11"]
+emission_shape_offset = Vector3(0, 0.26, 0)
+emission_shape = 1
+emission_sphere_radius = 0.13
+direction = Vector3(0, 1, 0)
+spread = 70
+initial_velocity_min = 3.7
+initial_velocity_max = 7.62
+gravity = Vector3(0, -14, 0)
+scale_min = 0.66
+scale_max = 1.87
+color_ramp = SubResource("GT_debris11")
+lifetime_randomness = 0.3
+angle_min = -180.0
+angle_max = 180.0
+angular_velocity_min = -460.0
+angular_velocity_max = 520.0
+
+[sub_resource type="ShaderMaterial" id="M_ball12"]
+shader = ExtResource("volume")
+shader_parameter/turbulence_volume = ExtResource("volume_noise")
+shader_parameter/col_core = Color(1, 1, 0.9, 1)
+shader_parameter/col_yellow = Color(1, 0.88, 0.35, 1)
+shader_parameter/col_orange = Color(1, 0.55, 0.15, 1)
+shader_parameter/col_red = Color(0.78, 0.2, 0.12, 1)
+shader_parameter/col_deep = Color(0.28, 0.1, 0.1, 1)
+shader_parameter/under_col = Color(1, 0.47, 0.14, 1)
+shader_parameter/ash_dark = Color(0.18, 0.165, 0.21, 1)
+shader_parameter/ash_light = Color(0.4, 0.38, 0.42, 1)
+shader_parameter/profile = 0
+shader_parameter/growth_share = 0.36
+shader_parameter/march_samples = 12
+shader_parameter/heat_bias = 0.48
+shader_parameter/breakup = 0.28
+shader_parameter/phase = 9.69
+
+[sub_resource type="ShaderMaterial" id="M_blobs12"]
+shader = ExtResource("radiant")
+shader_parameter/turbulence = ExtResource("noise")
+shader_parameter/profile = 0
+shader_parameter/col_core = Color(1, 1, 0.9, 1)
+shader_parameter/col_yellow = Color(1, 0.88, 0.35, 1)
+shader_parameter/col_orange = Color(1, 0.55, 0.15, 1)
+shader_parameter/col_red = Color(0.78, 0.2, 0.12, 1)
+shader_parameter/col_deep = Color(0.28, 0.1, 0.1, 1)
+shader_parameter/power = 2.0
+
+[sub_resource type="QuadMesh" id="Q_blobs12"]
+material = SubResource("M_blobs12")
+size = Vector2(0.585, 0.585)
+
+[sub_resource type="ParticleProcessMaterial" id="P_blobs12"]
+emission_shape_offset = Vector3(0, 0.26, 0)
+emission_shape = 1
+emission_sphere_radius = 0.13
+direction = Vector3(0, 1, 0)
+spread = 100
+initial_velocity_min = 1.17
+initial_velocity_max = 2.94
+gravity = Vector3(0, 1.5, 0)
+damping_min = 3.0
+damping_max = 3.0
+scale_min = 0.82
+scale_max = 1.18
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_sparks12"]
+shader = ExtResource("radiant")
+shader_parameter/turbulence = ExtResource("noise")
+shader_parameter/profile = 2
+shader_parameter/col_core = Color(1, 1, 0.85, 1)
+shader_parameter/col_yellow = Color(1, 0.7, 0.2, 1)
+shader_parameter/col_orange = Color(0.925, 0.5, 0.15, 1)
+shader_parameter/col_red = Color(0.85, 0.3, 0.1, 1)
+shader_parameter/col_deep = Color(0.85, 0.3, 0.1, 1)
+shader_parameter/power = 3.2
+shader_parameter/stretch = 0.21
+
+[sub_resource type="QuadMesh" id="Q_sparks12"]
+material = SubResource("M_sparks12")
+size = Vector2(0.33, 0.33)
+
+[sub_resource type="ParticleProcessMaterial" id="P_sparks12"]
+emission_shape_offset = Vector3(0, 0.26, 0)
+emission_shape = 1
+emission_sphere_radius = 0.104
+direction = Vector3(0, 1, 0)
+spread = 60
+initial_velocity_min = 5.78
+initial_velocity_max = 10.48
+gravity = Vector3(0, -9, 0)
+scale_min = 0.7
+scale_max = 1.32
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+particle_flag_align_y = true
+
+[sub_resource type="ShaderMaterial" id="M_smoke12"]
+shader = ExtResource("smoke")
+shader_parameter/turbulence = ExtResource("noise")
+shader_parameter/col_light = Color(0.6, 0.58, 0.6, 1)
+shader_parameter/col_mid = Color(0.4, 0.38, 0.42, 1)
+shader_parameter/col_dark = Color(0.24, 0.22, 0.27, 1)
+shader_parameter/col_rim = Color(0.12, 0.11, 0.15, 1)
+shader_parameter/under_col = Color(1, 0.48, 0.15, 1)
+shader_parameter/growth = 0.74
+shader_parameter/fade_in = 0.10256410256410257
+shader_parameter/fade_start = 0.468
+shader_parameter/soft_distance = 0.36708
+
+[sub_resource type="QuadMesh" id="Q_smoke12"]
+material = SubResource("M_smoke12")
+size = Vector2(1.311, 1.311)
+
+[sub_resource type="ParticleProcessMaterial" id="P_smoke12"]
+emission_shape_offset = Vector3(0, 0.39, 0)
+emission_shape = 1
+emission_sphere_radius = 0.2132
+direction = Vector3(0, 1, 0)
+spread = 30
+initial_velocity_min = 0.175
+initial_velocity_max = 0.42
+gravity = Vector3(0.192, 0.36, 0)
+damping_min = 0.4
+damping_max = 0.4
+scale_min = 0.72
+scale_max = 1.27
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[sub_resource type="Gradient" id="G_debris12"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(0.75, 0.5, 0.25, 1, 0.4, 0.28, 0.2, 1, 0.2, 0.15, 0.12, 0)
+
+[sub_resource type="GradientTexture1D" id="GT_debris12"]
+gradient = SubResource("G_debris12")
+
+[sub_resource type="StandardMaterial3D" id="M_debris12"]
+vertex_color_use_as_albedo = true
+roughness = 0.84
+transparency = 2
+alpha_scissor_threshold = 0.16
+
+[sub_resource type="PrismMesh" id="Debris_debris12"]
+material = SubResource("M_debris12")
+size = Vector3(0.1086, 0.139008, 0.071676)
+left_to_right = 0.37
+
+[sub_resource type="ParticleProcessMaterial" id="P_debris12"]
+emission_shape_offset = Vector3(0, 0.26, 0)
+emission_shape = 1
+emission_sphere_radius = 0.13
+direction = Vector3(0, 1, 0)
+spread = 70
+initial_velocity_min = 3.7
+initial_velocity_max = 7.62
+gravity = Vector3(0, -14, 0)
+scale_min = 0.66
+scale_max = 1.87
+color_ramp = SubResource("GT_debris12")
+lifetime_randomness = 0.3
+angle_min = -180.0
+angle_max = 180.0
+angular_velocity_min = -460.0
+angular_velocity_max = 520.0
+
+[sub_resource type="ShaderMaterial" id="M_ball13"]
+shader = ExtResource("volume")
+shader_parameter/turbulence_volume = ExtResource("volume_noise")
+shader_parameter/col_core = Color(1, 1, 0.9, 1)
+shader_parameter/col_yellow = Color(1, 0.88, 0.35, 1)
+shader_parameter/col_orange = Color(1, 0.55, 0.15, 1)
+shader_parameter/col_red = Color(0.78, 0.2, 0.12, 1)
+shader_parameter/col_deep = Color(0.28, 0.1, 0.1, 1)
+shader_parameter/under_col = Color(1, 0.47, 0.14, 1)
+shader_parameter/ash_dark = Color(0.18, 0.165, 0.21, 1)
+shader_parameter/ash_light = Color(0.4, 0.38, 0.42, 1)
+shader_parameter/profile = 0
+shader_parameter/growth_share = 0.36
+shader_parameter/march_samples = 12
+shader_parameter/heat_bias = 0.48
+shader_parameter/breakup = 0.28
+shader_parameter/phase = 9.709
+
+[sub_resource type="ShaderMaterial" id="M_blobs13"]
+shader = ExtResource("radiant")
+shader_parameter/turbulence = ExtResource("noise")
+shader_parameter/profile = 0
+shader_parameter/col_core = Color(1, 1, 0.9, 1)
+shader_parameter/col_yellow = Color(1, 0.88, 0.35, 1)
+shader_parameter/col_orange = Color(1, 0.55, 0.15, 1)
+shader_parameter/col_red = Color(0.78, 0.2, 0.12, 1)
+shader_parameter/col_deep = Color(0.28, 0.1, 0.1, 1)
+shader_parameter/power = 2.0
+
+[sub_resource type="QuadMesh" id="Q_blobs13"]
+material = SubResource("M_blobs13")
+size = Vector2(0.585, 0.585)
+
+[sub_resource type="ParticleProcessMaterial" id="P_blobs13"]
+emission_shape_offset = Vector3(0, 0.26, 0)
+emission_shape = 1
+emission_sphere_radius = 0.13
+direction = Vector3(0, 1, 0)
+spread = 100
+initial_velocity_min = 1.17
+initial_velocity_max = 2.94
+gravity = Vector3(0, 1.5, 0)
+damping_min = 3.0
+damping_max = 3.0
+scale_min = 0.82
+scale_max = 1.18
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_sparks13"]
+shader = ExtResource("radiant")
+shader_parameter/turbulence = ExtResource("noise")
+shader_parameter/profile = 2
+shader_parameter/col_core = Color(1, 1, 0.85, 1)
+shader_parameter/col_yellow = Color(1, 0.7, 0.2, 1)
+shader_parameter/col_orange = Color(0.925, 0.5, 0.15, 1)
+shader_parameter/col_red = Color(0.85, 0.3, 0.1, 1)
+shader_parameter/col_deep = Color(0.85, 0.3, 0.1, 1)
+shader_parameter/power = 3.2
+shader_parameter/stretch = 0.21
+
+[sub_resource type="QuadMesh" id="Q_sparks13"]
+material = SubResource("M_sparks13")
+size = Vector2(0.33, 0.33)
+
+[sub_resource type="ParticleProcessMaterial" id="P_sparks13"]
+emission_shape_offset = Vector3(0, 0.26, 0)
+emission_shape = 1
+emission_sphere_radius = 0.104
+direction = Vector3(0, 1, 0)
+spread = 60
+initial_velocity_min = 5.78
+initial_velocity_max = 10.48
+gravity = Vector3(0, -9, 0)
+scale_min = 0.7
+scale_max = 1.32
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+particle_flag_align_y = true
+
+[sub_resource type="ShaderMaterial" id="M_smoke13"]
+shader = ExtResource("smoke")
+shader_parameter/turbulence = ExtResource("noise")
+shader_parameter/col_light = Color(0.6, 0.58, 0.6, 1)
+shader_parameter/col_mid = Color(0.4, 0.38, 0.42, 1)
+shader_parameter/col_dark = Color(0.24, 0.22, 0.27, 1)
+shader_parameter/col_rim = Color(0.12, 0.11, 0.15, 1)
+shader_parameter/under_col = Color(1, 0.48, 0.15, 1)
+shader_parameter/growth = 0.74
+shader_parameter/fade_in = 0.10256410256410257
+shader_parameter/fade_start = 0.468
+shader_parameter/soft_distance = 0.36708
+
+[sub_resource type="QuadMesh" id="Q_smoke13"]
+material = SubResource("M_smoke13")
+size = Vector2(1.311, 1.311)
+
+[sub_resource type="ParticleProcessMaterial" id="P_smoke13"]
+emission_shape_offset = Vector3(0, 0.39, 0)
+emission_shape = 1
+emission_sphere_radius = 0.2132
+direction = Vector3(0, 1, 0)
+spread = 30
+initial_velocity_min = 0.175
+initial_velocity_max = 0.42
+gravity = Vector3(0.192, 0.36, 0)
+damping_min = 0.4
+damping_max = 0.4
+scale_min = 0.72
+scale_max = 1.27
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[sub_resource type="Gradient" id="G_debris13"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(0.75, 0.5, 0.25, 1, 0.4, 0.28, 0.2, 1, 0.2, 0.15, 0.12, 0)
+
+[sub_resource type="GradientTexture1D" id="GT_debris13"]
+gradient = SubResource("G_debris13")
+
+[sub_resource type="StandardMaterial3D" id="M_debris13"]
+vertex_color_use_as_albedo = true
+roughness = 0.84
+transparency = 2
+alpha_scissor_threshold = 0.16
+
+[sub_resource type="PrismMesh" id="Debris_debris13"]
+material = SubResource("M_debris13")
+size = Vector3(0.1086, 0.139008, 0.071676)
+left_to_right = 0.37
+
+[sub_resource type="ParticleProcessMaterial" id="P_debris13"]
+emission_shape_offset = Vector3(0, 0.26, 0)
+emission_shape = 1
+emission_sphere_radius = 0.13
+direction = Vector3(0, 1, 0)
+spread = 70
+initial_velocity_min = 3.7
+initial_velocity_max = 7.62
+gravity = Vector3(0, -14, 0)
+scale_min = 0.66
+scale_max = 1.87
+color_ramp = SubResource("GT_debris13")
+lifetime_randomness = 0.3
+angle_min = -180.0
+angle_max = 180.0
+angular_velocity_min = -460.0
+angular_velocity_max = 520.0
+
+[sub_resource type="ShaderMaterial" id="M_late_ball"]
+shader = ExtResource("volume")
+shader_parameter/turbulence_volume = ExtResource("volume_noise")
+shader_parameter/col_core = Color(1, 1, 0.9, 1)
+shader_parameter/col_yellow = Color(1, 0.88, 0.35, 1)
+shader_parameter/col_orange = Color(1, 0.55, 0.15, 1)
+shader_parameter/col_red = Color(0.78, 0.2, 0.12, 1)
+shader_parameter/col_deep = Color(0.28, 0.1, 0.1, 1)
+shader_parameter/under_col = Color(1, 0.47, 0.14, 1)
+shader_parameter/ash_dark = Color(0.18, 0.165, 0.21, 1)
+shader_parameter/ash_light = Color(0.4, 0.38, 0.42, 1)
+shader_parameter/profile = 0
+shader_parameter/growth_share = 0.36
+shader_parameter/march_samples = 14
+shader_parameter/heat_bias = 0.48
+shader_parameter/breakup = 0.28
+shader_parameter/phase = 17.631999999999998
+
+[sub_resource type="ShaderMaterial" id="M_late_wave"]
+shader = ExtResource("surface")
+shader_parameter/turbulence = ExtResource("noise")
+shader_parameter/scorch = false
+shader_parameter/col_hot = Color(1, 1, 0.9, 1)
+shader_parameter/col_line = Color(1, 0.55, 0.15, 1)
+shader_parameter/col_fill = Color(0.78, 0.2, 0.12, 1)
+shader_parameter/col_dark = Color(0.28, 0.1, 0.1, 1)
+
+[sub_resource type="ShaderMaterial" id="M_late_blobs"]
+shader = ExtResource("radiant")
+shader_parameter/turbulence = ExtResource("noise")
+shader_parameter/profile = 0
+shader_parameter/col_core = Color(1, 1, 0.9, 1)
+shader_parameter/col_yellow = Color(1, 0.88, 0.35, 1)
+shader_parameter/col_orange = Color(1, 0.55, 0.15, 1)
+shader_parameter/col_red = Color(0.78, 0.2, 0.12, 1)
+shader_parameter/col_deep = Color(0.28, 0.1, 0.1, 1)
+shader_parameter/power = 2.0
+
+[sub_resource type="QuadMesh" id="Q_late_blobs"]
+material = SubResource("M_late_blobs")
+size = Vector2(1.4, 1.4)
+
+[sub_resource type="ParticleProcessMaterial" id="P_late_blobs"]
+emission_shape_offset = Vector3(0, 0.8, 0)
+emission_shape = 1
+emission_sphere_radius = 0.4
+direction = Vector3(0, 1, 0)
+spread = 100
+initial_velocity_min = 3
+initial_velocity_max = 7
+gravity = Vector3(0, 1.5, 0)
+damping_min = 3.0
+damping_max = 3.0
+scale_min = 0.82
+scale_max = 1.18
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_late_smoke"]
+shader = ExtResource("smoke")
+shader_parameter/turbulence = ExtResource("noise")
+shader_parameter/col_light = Color(0.36, 0.34, 0.38, 1)
+shader_parameter/col_mid = Color(0.22, 0.2, 0.25, 1)
+shader_parameter/col_dark = Color(0.12, 0.11, 0.15, 1)
+shader_parameter/col_rim = Color(0.05, 0.05, 0.08, 1)
+shader_parameter/under_col = Color(1, 0.48, 0.15, 1)
+shader_parameter/growth = 0.74
+shader_parameter/fade_in = 0.05384615384615385
+shader_parameter/fade_start = 0.468
+shader_parameter/soft_distance = 0.7728
+
+[sub_resource type="QuadMesh" id="Q_late_smoke"]
+material = SubResource("M_late_smoke")
+size = Vector2(2.76, 2.76)
+
+[sub_resource type="ParticleProcessMaterial" id="P_late_smoke"]
+emission_shape_offset = Vector3(0, 1, 0)
+emission_shape = 1
+emission_sphere_radius = 0.492
+direction = Vector3(0, 1, 0)
+spread = 30
+initial_velocity_min = 0.35
+initial_velocity_max = 0.77
+gravity = Vector3(0.192, 0.36, 0)
+damping_min = 0.4
+damping_max = 0.4
+scale_min = 0.72
+scale_max = 1.27
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[node name="ChainReaction" type="Node3D"]
+script = ExtResource("script")
+ground_wrap_shaders = Dictionary[Shader, Shader]({
+ExtResource("surface"): ExtResource("link_1")
+})
+shake = 1.0
+light_energy = 7.4
+light_time = 0.44
+late_delay = 0.95
+late_light = 1.8
+
+[node name="Ball" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0, 0.41536, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("VolumeBounds")
+material_override = SubResource("M_ball")
+script = ExtResource("part")
+kind = "ball"
+delay = 0
+grow_time = 0.27
+hold = 0
+fade_time = 0.48
+radius = 1.056
+height = 1.056
+
+[node name="Wave" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0, 0, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("GroundPlane")
+material_override = SubResource("M_wave")
+script = ExtResource("part")
+kind = "ground"
+delay = 0
+grow_time = 0.42
+hold = 0
+fade_time = 0.18
+radius = 1.6
+height = 0
+
+[node name="Blobs" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 10
+lifetime = 0.85
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 30
+visibility_aabb = AABB(-14, -3, -14, 28, 15.2, 28)
+local_coords = false
+process_material = SubResource("P_blobs")
+draw_pass_1 = SubResource("Q_blobs")
+
+[node name="Debris" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 12
+lifetime = 1.1
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 30
+visibility_aabb = AABB(-14, -3, -14, 28, 15.2, 28)
+local_coords = false
+process_material = SubResource("P_debris")
+draw_pass_1 = SubResource("Debris_debris")
+
+[node name="Sparks" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 8
+lifetime = 0.7
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 30
+visibility_aabb = AABB(-14, -3, -14, 28, 15.2, 28)
+local_coords = false
+process_material = SubResource("P_sparks")
+draw_pass_1 = SubResource("Q_sparks")
+
+[node name="Smoke" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 6
+lifetime = 1.43
+one_shot = true
+explosiveness = 0.8881118881118881
+fixed_fps = 24
+visibility_aabb = AABB(-14, -3, -14, 28, 15.2, 28)
+local_coords = false
+process_material = SubResource("P_smoke")
+draw_pass_1 = SubResource("Q_smoke")
+metadata/delay = 0.04
+
+[node name="Scorch" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0, 0, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("GroundPlane")
+material_override = SubResource("M_scorch")
+script = ExtResource("part")
+kind = "ground"
+delay = 0
+grow_time = 0.24
+hold = 4.56
+fade_time = 1.2
+radius = 1.04
+height = 0
+
+[node name="Ball10" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 2.63, 0.33748, 1.44)
+visible = false
+cast_shadow = 0
+mesh = SubResource("VolumeBounds")
+material_override = SubResource("M_ball10")
+script = ExtResource("part")
+kind = "ball"
+delay = 0.3
+grow_time = 0.18
+hold = 0
+fade_time = 0.32
+radius = 0.858
+height = 0.858
+
+[node name="Blobs10" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.63, 0, 1.44)
+cast_shadow = 0
+emitting = false
+amount = 6
+lifetime = 0.7
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 30
+visibility_aabb = AABB(-14, -3, -14, 28, 15.2, 28)
+local_coords = false
+process_material = SubResource("P_blobs10")
+draw_pass_1 = SubResource("Q_blobs10")
+metadata/delay = 0.3
+
+[node name="Sparks10" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.63, 0, 1.44)
+cast_shadow = 0
+emitting = false
+amount = 5
+lifetime = 0.7
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 30
+visibility_aabb = AABB(-14, -3, -14, 28, 15.2, 28)
+local_coords = false
+process_material = SubResource("P_sparks10")
+draw_pass_1 = SubResource("Q_sparks10")
+metadata/delay = 0.3
+
+[node name="Smoke10" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.63, 0, 1.44)
+cast_shadow = 0
+emitting = false
+amount = 3
+lifetime = 1.365
+one_shot = true
+explosiveness = 0.8827838827838828
+fixed_fps = 24
+visibility_aabb = AABB(-14, -3, -14, 28, 15.2, 28)
+local_coords = false
+process_material = SubResource("P_smoke10")
+draw_pass_1 = SubResource("Q_smoke10")
+metadata/delay = 0.34
+
+[node name="Debris10" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.63, 0, 1.44)
+cast_shadow = 0
+emitting = false
+amount = 6
+lifetime = 1.1
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 30
+visibility_aabb = AABB(-14, -3, -14, 28, 15.2, 28)
+local_coords = false
+process_material = SubResource("P_debris10")
+draw_pass_1 = SubResource("Debris_debris10")
+metadata/delay = 0.3
+
+[node name="Ball11" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, -1.44, 0.33748, 2.63)
+visible = false
+cast_shadow = 0
+mesh = SubResource("VolumeBounds")
+material_override = SubResource("M_ball11")
+script = ExtResource("part")
+kind = "ball"
+delay = 0.47
+grow_time = 0.18
+hold = 0
+fade_time = 0.32
+radius = 0.858
+height = 0.858
+
+[node name="Blobs11" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.44, 0, 2.63)
+cast_shadow = 0
+emitting = false
+amount = 6
+lifetime = 0.7
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 30
+visibility_aabb = AABB(-14, -3, -14, 28, 15.2, 28)
+local_coords = false
+process_material = SubResource("P_blobs11")
+draw_pass_1 = SubResource("Q_blobs11")
+metadata/delay = 0.47
+
+[node name="Sparks11" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.44, 0, 2.63)
+cast_shadow = 0
+emitting = false
+amount = 5
+lifetime = 0.7
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 30
+visibility_aabb = AABB(-14, -3, -14, 28, 15.2, 28)
+local_coords = false
+process_material = SubResource("P_sparks11")
+draw_pass_1 = SubResource("Q_sparks11")
+metadata/delay = 0.47
+
+[node name="Smoke11" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.44, 0, 2.63)
+cast_shadow = 0
+emitting = false
+amount = 3
+lifetime = 1.365
+one_shot = true
+explosiveness = 0.8827838827838828
+fixed_fps = 24
+visibility_aabb = AABB(-14, -3, -14, 28, 15.2, 28)
+local_coords = false
+process_material = SubResource("P_smoke11")
+draw_pass_1 = SubResource("Q_smoke11")
+metadata/delay = 0.51
+
+[node name="Debris11" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.44, 0, 2.63)
+cast_shadow = 0
+emitting = false
+amount = 6
+lifetime = 1.1
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 30
+visibility_aabb = AABB(-14, -3, -14, 28, 15.2, 28)
+local_coords = false
+process_material = SubResource("P_debris11")
+draw_pass_1 = SubResource("Debris_debris11")
+metadata/delay = 0.47
+
+[node name="Ball12" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, -2.63, 0.33748, -1.44)
+visible = false
+cast_shadow = 0
+mesh = SubResource("VolumeBounds")
+material_override = SubResource("M_ball12")
+script = ExtResource("part")
+kind = "ball"
+delay = 0.64
+grow_time = 0.18
+hold = 0
+fade_time = 0.32
+radius = 0.858
+height = 0.858
+
+[node name="Blobs12" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.63, 0, -1.44)
+cast_shadow = 0
+emitting = false
+amount = 6
+lifetime = 0.7
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 30
+visibility_aabb = AABB(-14, -3, -14, 28, 15.2, 28)
+local_coords = false
+process_material = SubResource("P_blobs12")
+draw_pass_1 = SubResource("Q_blobs12")
+metadata/delay = 0.64
+
+[node name="Sparks12" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.63, 0, -1.44)
+cast_shadow = 0
+emitting = false
+amount = 5
+lifetime = 0.7
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 30
+visibility_aabb = AABB(-14, -3, -14, 28, 15.2, 28)
+local_coords = false
+process_material = SubResource("P_sparks12")
+draw_pass_1 = SubResource("Q_sparks12")
+metadata/delay = 0.64
+
+[node name="Smoke12" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.63, 0, -1.44)
+cast_shadow = 0
+emitting = false
+amount = 3
+lifetime = 1.365
+one_shot = true
+explosiveness = 0.8827838827838828
+fixed_fps = 24
+visibility_aabb = AABB(-14, -3, -14, 28, 15.2, 28)
+local_coords = false
+process_material = SubResource("P_smoke12")
+draw_pass_1 = SubResource("Q_smoke12")
+metadata/delay = 0.68
+
+[node name="Debris12" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.63, 0, -1.44)
+cast_shadow = 0
+emitting = false
+amount = 6
+lifetime = 1.1
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 30
+visibility_aabb = AABB(-14, -3, -14, 28, 15.2, 28)
+local_coords = false
+process_material = SubResource("P_debris12")
+draw_pass_1 = SubResource("Debris_debris12")
+metadata/delay = 0.64
+
+[node name="Ball13" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 1.44, 0.33748, -2.63)
+visible = false
+cast_shadow = 0
+mesh = SubResource("VolumeBounds")
+material_override = SubResource("M_ball13")
+script = ExtResource("part")
+kind = "ball"
+delay = 0.81
+grow_time = 0.18
+hold = 0
+fade_time = 0.32
+radius = 0.858
+height = 0.858
+
+[node name="Blobs13" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.44, 0, -2.63)
+cast_shadow = 0
+emitting = false
+amount = 6
+lifetime = 0.7
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 30
+visibility_aabb = AABB(-14, -3, -14, 28, 15.2, 28)
+local_coords = false
+process_material = SubResource("P_blobs13")
+draw_pass_1 = SubResource("Q_blobs13")
+metadata/delay = 0.81
+
+[node name="Sparks13" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.44, 0, -2.63)
+cast_shadow = 0
+emitting = false
+amount = 5
+lifetime = 0.7
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 30
+visibility_aabb = AABB(-14, -3, -14, 28, 15.2, 28)
+local_coords = false
+process_material = SubResource("P_sparks13")
+draw_pass_1 = SubResource("Q_sparks13")
+metadata/delay = 0.81
+
+[node name="Smoke13" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.44, 0, -2.63)
+cast_shadow = 0
+emitting = false
+amount = 3
+lifetime = 1.365
+one_shot = true
+explosiveness = 0.8827838827838828
+fixed_fps = 24
+visibility_aabb = AABB(-14, -3, -14, 28, 15.2, 28)
+local_coords = false
+process_material = SubResource("P_smoke13")
+draw_pass_1 = SubResource("Q_smoke13")
+metadata/delay = 0.85
+
+[node name="Debris13" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.44, 0, -2.63)
+cast_shadow = 0
+emitting = false
+amount = 6
+lifetime = 1.1
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 30
+visibility_aabb = AABB(-14, -3, -14, 28, 15.2, 28)
+local_coords = false
+process_material = SubResource("P_debris13")
+draw_pass_1 = SubResource("Debris_debris13")
+metadata/delay = 0.81
+
+[node name="Late_Ball" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0, 0.93456, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("VolumeBounds")
+material_override = SubResource("M_late_ball")
+script = ExtResource("part")
+kind = "ball"
+delay = 0
+grow_time = 0.288
+hold = 0
+fade_time = 0.512
+radius = 2.376
+height = 2.376
+
+[node name="Late_Wave" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0, 0, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("GroundPlane")
+material_override = SubResource("M_late_wave")
+script = ExtResource("part")
+kind = "ground"
+delay = 0
+grow_time = 0.49
+hold = 0
+fade_time = 0.21
+radius = 4.5
+height = 0
+
+[node name="Late_Blobs" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 18
+lifetime = 0.85
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 30
+visibility_aabb = AABB(-14, -3, -14, 28, 15.2, 28)
+local_coords = false
+process_material = SubResource("P_late_blobs")
+draw_pass_1 = SubResource("Q_late_blobs")
+
+[node name="Late_Smoke" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 12
+lifetime = 2.6
+one_shot = true
+explosiveness = 0.9384615384615385
+fixed_fps = 24
+visibility_aabb = AABB(-14, -3, -14, 28, 15.2, 28)
+local_coords = false
+process_material = SubResource("P_late_smoke")
+draw_pass_1 = SubResource("Q_late_smoke")
+metadata/delay = 0.04
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 0.0
+omni_range = 9.4

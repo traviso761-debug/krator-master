@@ -1,0 +1,336 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://addons/QZVFX/explosion/explosions_real/core/turbulence.tres" id="noise"]
+[ext_resource type="Shader" path="res://addons/QZVFX/explosion/explosions_real/core/explosion_volume.gdshader" id="volume"]
+[ext_resource type="Texture3D" path="res://addons/QZVFX/explosion/explosions_real/core/volume_turbulence.tres" id="volume_noise"]
+[ext_resource type="Script" path="res://addons/QZVFX/explosion/shared/explosion_fx_part.gd" id="part"]
+[ext_resource type="Shader" path="res://addons/QZVFX/explosion/explosions_real/core/explosion_surface.gdshader" id="surface"]
+[ext_resource type="Shader" path="res://addons/QZVFX/explosion/explosions_real/core/explosion_radiant.gdshader" id="radiant"]
+[ext_resource type="Script" path="res://addons/QZVFX/explosion/explosions_real/core/qz_real_explosion.gd" id="script"]
+[ext_resource type="Shader" path="res://addons/QZVFX/explosion/explosions_real/core/explosion_surface_wrap.gdshader" id="link_1"]
+
+[sub_resource type="Gradient" id="G_life"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0, 0, 0, 1, 1, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GT_life"]
+gradient = SubResource("G_life")
+
+[sub_resource type="BoxMesh" id="VolumeBounds"]
+size = Vector3(2, 2, 2)
+
+[sub_resource type="ShaderMaterial" id="M_core"]
+shader = ExtResource("volume")
+shader_parameter/turbulence_volume = ExtResource("volume_noise")
+shader_parameter/col_core = Color(1, 0.96, 0.95, 1)
+shader_parameter/col_yellow = Color(1, 0.8, 0.7, 1)
+shader_parameter/col_orange = Color(1, 0.55, 0.45, 1)
+shader_parameter/col_red = Color(0.92, 0.32, 0.28, 1)
+shader_parameter/col_deep = Color(0.45, 0.12, 0.12, 1)
+shader_parameter/under_col = Color(1, 0.47, 0.14, 1)
+shader_parameter/profile = 0
+shader_parameter/growth_share = 0.36
+shader_parameter/march_samples = 12
+shader_parameter/heat_bias = 0.63
+shader_parameter/breakup = 0.28
+shader_parameter/phase = 8.075
+
+[sub_resource type="PlaneMesh" id="GroundPlane"]
+size = Vector2(2, 2)
+
+[sub_resource type="ShaderMaterial" id="M_wave"]
+shader = ExtResource("surface")
+shader_parameter/turbulence = ExtResource("noise")
+shader_parameter/scorch = false
+shader_parameter/col_hot = Color(1, 0.96, 0.95, 1)
+shader_parameter/col_line = Color(1, 0.55, 0.45, 1)
+shader_parameter/col_fill = Color(0.92, 0.32, 0.28, 1)
+shader_parameter/col_dark = Color(0.45, 0.12, 0.12, 1)
+
+[sub_resource type="ShaderMaterial" id="M_tendrils"]
+shader = ExtResource("radiant")
+shader_parameter/turbulence = ExtResource("noise")
+shader_parameter/profile = 1
+shader_parameter/col_core = Color(1, 0.96, 0.95, 1)
+shader_parameter/col_yellow = Color(1, 0.8, 0.7, 1)
+shader_parameter/col_orange = Color(1, 0.55, 0.45, 1)
+shader_parameter/col_red = Color(0.92, 0.32, 0.28, 1)
+shader_parameter/col_deep = Color(0.45, 0.12, 0.12, 1)
+shader_parameter/power = 2.0
+
+[sub_resource type="QuadMesh" id="Q_tendrils"]
+material = SubResource("M_tendrils")
+size = Vector2(0.1742, 2.8)
+center_offset = Vector3(0, 1.4, 0)
+
+[sub_resource type="ParticleProcessMaterial" id="P_tendrils"]
+emission_shape_offset = Vector3(0, 1, 0)
+emission_shape = 1
+emission_sphere_radius = 0.4
+direction = Vector3(0, 1, 0)
+spread = 180
+initial_velocity_min = 0.3
+initial_velocity_max = 0.9
+gravity = Vector3(0, -1.2, 0)
+particle_flag_align_y = true
+scale_min = 0.6
+scale_max = 1.3
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_long"]
+shader = ExtResource("radiant")
+shader_parameter/turbulence = ExtResource("noise")
+shader_parameter/profile = 1
+shader_parameter/col_core = Color(1, 0.96, 0.95, 1)
+shader_parameter/col_yellow = Color(1, 0.8, 0.7, 1)
+shader_parameter/col_orange = Color(1, 0.55, 0.45, 1)
+shader_parameter/col_red = Color(0.92, 0.32, 0.28, 1)
+shader_parameter/col_deep = Color(0.45, 0.12, 0.12, 1)
+shader_parameter/power = 2.0
+
+[sub_resource type="QuadMesh" id="Q_long"]
+material = SubResource("M_long")
+size = Vector2(0.1608, 4)
+center_offset = Vector3(0, 2, 0)
+
+[sub_resource type="ParticleProcessMaterial" id="P_long"]
+emission_shape_offset = Vector3(0, 1, 0)
+emission_shape = 1
+emission_sphere_radius = 0.4
+direction = Vector3(0, 1, 0)
+spread = 120
+initial_velocity_min = 0.3
+initial_velocity_max = 0.9
+gravity = Vector3(0, -1, 0)
+particle_flag_align_y = true
+scale_min = 0.6
+scale_max = 1.3
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_tongues"]
+shader = ExtResource("radiant")
+shader_parameter/turbulence = ExtResource("noise")
+shader_parameter/profile = 0
+shader_parameter/col_core = Color(1, 0.96, 0.95, 1)
+shader_parameter/col_yellow = Color(1, 0.8, 0.7, 1)
+shader_parameter/col_orange = Color(1, 0.55, 0.45, 1)
+shader_parameter/col_red = Color(0.92, 0.32, 0.28, 1)
+shader_parameter/col_deep = Color(0.45, 0.12, 0.12, 1)
+shader_parameter/power = 2.0
+
+[sub_resource type="QuadMesh" id="Q_tongues"]
+material = SubResource("M_tongues")
+size = Vector2(0.9, 0.9)
+
+[sub_resource type="ParticleProcessMaterial" id="P_tongues"]
+emission_shape_offset = Vector3(0, 1, 0)
+emission_shape = 1
+emission_sphere_radius = 0.8
+direction = Vector3(0, 1, 0)
+spread = 120
+initial_velocity_min = 1.5
+initial_velocity_max = 4
+gravity = Vector3(0, 1.5, 0)
+damping_min = 1.0
+damping_max = 1.0
+scale_min = 0.82
+scale_max = 1.18
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_sparks"]
+shader = ExtResource("radiant")
+shader_parameter/turbulence = ExtResource("noise")
+shader_parameter/profile = 3
+shader_parameter/col_core = Color(1, 1, 0.8, 1)
+shader_parameter/col_yellow = Color(1, 0.92, 0.4, 1)
+shader_parameter/col_orange = Color(1, 0.835, 0.3, 1)
+shader_parameter/col_red = Color(1, 0.75, 0.2, 1)
+shader_parameter/col_deep = Color(1, 0.75, 0.2, 1)
+shader_parameter/power = 3.2
+shader_parameter/stretch = 0.47
+
+[sub_resource type="QuadMesh" id="Q_sparks"]
+material = SubResource("M_sparks")
+size = Vector2(0.64, 0.64)
+
+[sub_resource type="ParticleProcessMaterial" id="P_sparks"]
+emission_shape_offset = Vector3(0, 1, 0)
+emission_shape = 1
+emission_sphere_radius = 0.3
+direction = Vector3(0, 1, 0)
+spread = 80
+initial_velocity_min = 6
+initial_velocity_max = 12
+gravity = Vector3(0, -6, 0)
+particle_flag_align_y = true
+scale_min = 0.7
+scale_max = 1.32
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_scorch"]
+shader = ExtResource("surface")
+shader_parameter/turbulence = ExtResource("noise")
+shader_parameter/scorch = true
+shader_parameter/col_hot = Color(0.39, 0.12, 0.04, 1)
+shader_parameter/col_line = Color(0.18, 0.153, 0.136, 1)
+shader_parameter/col_fill = Color(0.079, 0.071, 0.079, 1)
+shader_parameter/col_dark = Color(0.08, 0.07, 0.08, 1)
+
+[sub_resource type="ShaderMaterial" id="M_pixels"]
+shader = ExtResource("radiant")
+shader_parameter/turbulence = ExtResource("noise")
+shader_parameter/profile = 2
+shader_parameter/col_core = Color(1, 1, 0.8, 1)
+shader_parameter/col_yellow = Color(1, 0.92, 0.4, 1)
+shader_parameter/col_orange = Color(1, 0.835, 0.3, 1)
+shader_parameter/col_red = Color(1, 0.75, 0.2, 1)
+shader_parameter/col_deep = Color(1, 0.75, 0.2, 1)
+shader_parameter/power = 3.2
+shader_parameter/stretch = 0.0
+
+[sub_resource type="QuadMesh" id="Q_pixels"]
+material = SubResource("M_pixels")
+size = Vector2(0.2, 0.2)
+
+[sub_resource type="ParticleProcessMaterial" id="P_pixels"]
+emission_shape_offset = Vector3(0, 0.88, 0)
+emission_shape = 1
+emission_sphere_radius = 0.66
+direction = Vector3(0, 1, 0)
+spread = 85
+initial_velocity_min = 4
+initial_velocity_max = 11
+gravity = Vector3(0, -7, 0)
+scale_min = 0.7
+scale_max = 1.32
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[node name="TendrilBurst" type="Node3D"]
+script = ExtResource("script")
+ground_wrap_shaders = Dictionary[Shader, Shader]({
+ExtResource("surface"): ExtResource("link_1")
+})
+shake = 0.5
+light_energy = 7.1
+light_time = 0.43
+
+[node name="Core" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0, 1.06732, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("VolumeBounds")
+material_override = SubResource("M_core")
+script = ExtResource("part")
+kind = "ball"
+delay = 0
+grow_time = 0.36
+hold = 0
+fade_time = 0.64
+radius = 1.122
+height = 1.122
+
+[node name="Wave" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0, 0, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("GroundPlane")
+material_override = SubResource("M_wave")
+script = ExtResource("part")
+kind = "ground"
+delay = 0
+grow_time = 0.49
+hold = 0
+fade_time = 0.21
+radius = 2.6
+height = 0
+
+[node name="Tendrils" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 64
+lifetime = 1.0
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 30
+visibility_aabb = AABB(-14, -3, -14, 28, 14.6, 28)
+local_coords = false
+process_material = SubResource("P_tendrils")
+draw_pass_1 = SubResource("Q_tendrils")
+
+[node name="Long" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 20
+lifetime = 1.1
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 30
+visibility_aabb = AABB(-14, -3, -14, 28, 14.6, 28)
+local_coords = false
+process_material = SubResource("P_long")
+draw_pass_1 = SubResource("Q_long")
+
+[node name="Tongues" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 22
+lifetime = 0.9
+one_shot = true
+explosiveness = 0.6
+fixed_fps = 30
+visibility_aabb = AABB(-14, -3, -14, 28, 14.6, 28)
+local_coords = false
+process_material = SubResource("P_tongues")
+draw_pass_1 = SubResource("Q_tongues")
+
+[node name="Sparks" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 24
+lifetime = 0.8
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 30
+visibility_aabb = AABB(-14, -3, -14, 28, 14.6, 28)
+local_coords = false
+process_material = SubResource("P_sparks")
+draw_pass_1 = SubResource("Q_sparks")
+
+[node name="Scorch" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0, 0, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("GroundPlane")
+material_override = SubResource("M_scorch")
+script = ExtResource("part")
+kind = "ground"
+delay = 0
+grow_time = 0.24
+hold = 4.56
+fade_time = 1.2
+radius = 1.8
+height = 0
+
+[node name="Pixels" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 57
+lifetime = 1.0
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 30
+visibility_aabb = AABB(-14, -3, -14, 28, 14.6, 28)
+local_coords = false
+process_material = SubResource("P_pixels")
+draw_pass_1 = SubResource("Q_pixels")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.66, 0)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 0.0
+omni_range = 8.7

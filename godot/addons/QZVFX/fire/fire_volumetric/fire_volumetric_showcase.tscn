@@ -1,0 +1,179 @@
+[gd_scene format=3 uid="uid://1i0mrf03afya"]
+
+[ext_resource type="PackedScene" path="res://addons/QZVFX/fire/fire_volumetric/burning/candle_volumetric.tscn" id="e0"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/fire/fire_volumetric/burning/torch_volumetric.tscn" id="e1"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/fire/fire_volumetric/burning/campfire_volumetric.tscn" id="e2"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/fire/fire_volumetric/burning/embers_volumetric.tscn" id="e3"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/fire/fire_volumetric/classic_fire/classic_fire_volumetric.tscn" id="e4"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/fire/fire_volumetric/burning/brazier_volumetric.tscn" id="e5"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/fire/fire_volumetric/burning/bonfire_volumetric.tscn" id="e6"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/fire/fire_volumetric/flame_jet/vent_volumetric.tscn" id="e7"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/fire/fire_volumetric/fireball/fireball_volumetric.tscn" id="e8"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/fire/fire_volumetric/fireball/comet_volumetric.tscn" id="e9"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/fire/fire_volumetric/fire_zone/pillar_volumetric.tscn" id="e10"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/fire/fire_volumetric/flame_jet/flamethrower_volumetric.tscn" id="e11"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/fire/fire_volumetric/fire_zone/ring_volumetric.tscn" id="e12"]
+[ext_resource type="PackedScene" path="res://addons/QZVFX/fire/fire_volumetric/fire_zone/wall_volumetric.tscn" id="e13"]
+[ext_resource type="Shader" uid="uid://c35dncudxxb1i" path="res://addons/QZVFX/fire/fire_volumetric/showcase/volumetric_floor.gdshader" id="fl"]
+[ext_resource type="Script" uid="uid://rjc6e6e4vt70" path="res://addons/QZVFX/fire/fire_volumetric/showcase/volumetric_showcase.gd" id="s"]
+[ext_resource type="Script" uid="uid://dj58qwojff2vu" path="res://addons/QZVFX/fire/shared/showcase/fire_stats.gd" id="st"]
+[ext_resource type="Shader" uid="uid://bwpxxyi80feoa" path="res://addons/QZVFX/fire/shared/showcase/fire_vignette.gdshader" id="vg"]
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.012, 0.014, 0.026, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.16, 0.2, 0.34, 1)
+ambient_light_energy = 0.8
+tonemap_mode = 2
+glow_enabled = true
+glow_levels/1 = 0.4
+glow_levels/3 = 1.0
+glow_levels/4 = 0.6
+glow_levels/5 = 0.35
+glow_bloom = 0.02
+glow_blend_mode = 0
+fog_enabled = true
+fog_light_color = Color(0.012, 0.014, 0.026, 1)
+fog_density = 0.004
+
+[sub_resource type="PlaneMesh" id="Plane"]
+size = Vector2(120, 120)
+
+[sub_resource type="ShaderMaterial" id="Floor"]
+render_priority = 0
+shader = ExtResource("fl")
+shader_parameter/albedo = Color(0.22, 0.22, 0.23, 1)
+
+[sub_resource type="ShaderMaterial" id="Vig"]
+shader = ExtResource("vg")
+shader_parameter/strength = 0.45
+shader_parameter/softness = 0.6
+
+[node name="FireVolumetricShowcase" type="Node3D" unique_id=156686200]
+script = ExtResource("s")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=2053358964]
+environment = SubResource("Env")
+
+[node name="Moon" type="DirectionalLight3D" parent="." unique_id=1071534067]
+transform = Transform3D(0.9397, -0.2198, 0.262, 0, 0.766, 0.6428, -0.342, -0.604, 0.7198, 0, 20, 0)
+light_color = Color(0.45, 0.55, 1, 1)
+light_energy = 0.5
+
+[node name="Camera" type="Camera3D" parent="." unique_id=163194147]
+transform = Transform3D(1, 0, 0, 0, 0.9284, 0.3716, 0, -0.3716, 0.9284, 0, 10.1, 16.2)
+current = true
+fov = 45.0
+
+[node name="Ground" type="MeshInstance3D" parent="." unique_id=1855044514]
+mesh = SubResource("Plane")
+surface_material_override/0 = SubResource("Floor")
+
+[node name="Effects" type="Node3D" parent="." unique_id=485967162]
+
+[node name="candle" parent="Effects" unique_id=2057328634 instance=ExtResource("e0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 1)
+_btn_pop = Callable()
+metadata/view = 1.6
+metadata/aim = 0.12
+
+[node name="torch" parent="Effects" unique_id=117336159 instance=ExtResource("e1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 1)
+_btn_pop = Callable()
+metadata/view = 4.5
+metadata/aim = 1.4
+
+[node name="campfire" parent="Effects" unique_id=1814285790 instance=ExtResource("e2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 1)
+_btn_pop = Callable()
+metadata/view = 5.5
+metadata/aim = 0.9
+
+[node name="embers" parent="Effects" unique_id=1309388567 instance=ExtResource("e3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 1)
+_btn_pop = Callable()
+metadata/view = 4.0
+metadata/aim = 0.2
+
+[node name="classic_fire" parent="Effects" unique_id=1043942922 instance=ExtResource("e4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -5)
+_btn_pop = Callable()
+metadata/view = 5.5
+metadata/aim = 1.1
+
+[node name="brazier" parent="Effects" unique_id=1023259878 instance=ExtResource("e5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -5)
+_btn_pop = Callable()
+metadata/view = 4.5
+metadata/aim = 0.7
+
+[node name="bonfire" parent="Effects" unique_id=1489100914 instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -5)
+_btn_pop = Callable()
+metadata/view = 8.0
+metadata/aim = 1.6
+
+[node name="vent" parent="Effects" unique_id=1112402404 instance=ExtResource("e7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -5)
+_btn_pop = Callable()
+metadata/view = 7.5
+metadata/aim = 1.4
+
+[node name="fireball" parent="Effects" unique_id=1727451546 instance=ExtResource("e8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -11)
+_btn_pop = Callable()
+metadata/view = 6.0
+metadata/aim = 1.3
+
+[node name="comet" parent="Effects" unique_id=1572431126 instance=ExtResource("e9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1.2, -11)
+_btn_pop = Callable()
+metadata/view = 8.0
+metadata/aim = 0.1
+
+[node name="pillar" parent="Effects" unique_id=1767886546 instance=ExtResource("e10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -11)
+_btn_pop = Callable()
+metadata/view = 12.0
+metadata/aim = 2.8
+
+[node name="flamethrower" parent="Effects" unique_id=1299215253 instance=ExtResource("e11")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.5, 1.1, -11)
+_btn_pop = Callable()
+metadata/view = 9.0
+metadata/aim = 0.1
+
+[node name="ring" parent="Effects" unique_id=1432376173 instance=ExtResource("e12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -18)
+_btn_pop = Callable()
+metadata/view = 10.0
+metadata/aim = 0.8
+
+[node name="wall" parent="Effects" unique_id=1174977686 instance=ExtResource("e13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -18)
+_btn_pop = Callable()
+metadata/view = 12.0
+metadata/aim = 1.1
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=84053959]
+
+[node name="Vignette" type="ColorRect" parent="UI" unique_id=476130845]
+material = SubResource("Vig")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Text" type="Label" parent="UI" unique_id=1988964859]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 900.0
+offset_bottom = 90.0
+
+[node name="Stats" type="Label" parent="UI" unique_id=1237003330]
+offset_left = 16.0
+offset_top = 100.0
+offset_right = 500.0
+offset_bottom = 200.0
+script = ExtResource("st")
