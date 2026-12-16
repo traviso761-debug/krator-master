@@ -1300,7 +1300,7 @@ def hl_rep_nauen_boatyard() -> Piece:
     st_ = p.stairs(2.9, -1.0, "+x", 1.1, y0, yu)
     p.floor(2.3, -1.6, 8.6, 11.6, yu, holes=[st_["hole"]])
     hx0, hz0, hx1, hz1 = st_["hole"]
-    p.balustrade((hx0, hz1), (hx1, hz1), yu)
+    p.balustrade((hx0, hz1), (hx1 - 1.3, hz1), yu)          # open at the head: the flight runs up to the end wall
     walls(p, 1.9, -2.0, 9.0, 12.0, H2, y0=yu, probe=False, front=[(5.45, win())], back=[(5.45, win())],
           right=[(1.0, win()), (5.0, win()), (9.0, win())])
     yt = yu + H2

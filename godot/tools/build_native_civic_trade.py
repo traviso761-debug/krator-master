@@ -635,7 +635,10 @@ def ra_black_tally_cellar() -> Piece:
     # ---- the undercroft (smuggling cellar), water gate on the back ----
     for x in (-2.0, 5.5):
         p.pillar(x, -2.3, h1, r=0.25, square=True)
-    p.box("timber", (0.0, fy - 0.3, -2.3), (ix1 - ix0, 0.26, 0.3), collide=False)
+    # the beam over the pillars, stopped at the stair well (it crossed the flight at head height)
+    p.box("timber", ((hole[2] + ix1) / 2, fy - 0.3, -2.3), (ix1 - hole[2], 0.26, 0.3), collide=False)
+    if hole[0] - ix0 > 0.1:
+        p.box("timber", ((ix0 + hole[0]) / 2, fy - 0.3, -2.3), (hole[0] - ix0, 0.26, 0.3), collide=False)
     for (bx, bz) in ((6.6, -5.4), (5.8, -5.4), (6.6, -4.6), (7.0, -3.6)):
         p.barrel(bx, bz, r=0.36, h=1.0)                                   # false-bottom casks
     p.crates(-4.6, -5.4, n=4)

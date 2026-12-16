@@ -1711,7 +1711,7 @@ def dil_optical_relay() -> Piece:
     p.crates(-1.6, iz1 - 1.0, 2, s=0.5)
     p.desk(-1.6, cz - 1.6, 1.2, 0.6, y=lev[1], ry=PI / 2)
     p.shelves(-3.2, iz1 - 0.25, 1.4, 0.4, 2.0, ry=PI, goods="ledgers", n=5, y=lev[1])
-    p.pigeonholes(ix1 - 0.3, 0.6, 1.2, 1.1, ry=-PI / 2, y=lev[1])
+    p.pigeonholes(ix1 - 0.3, iz0 + 0.45, 0.85, 1.1, ry=-PI / 2, y=lev[1])     # past the head of the flight that rises along this wall
     p.bunk(-3.0, iz0 + 1.1, y=lev[2])
     p.chest(-2.0, iz1 - 0.6, y=lev[2])
     # lantern room: the signal lantern (louvre-shuttered box on a pedestal), the telescope, a heliograph mirror

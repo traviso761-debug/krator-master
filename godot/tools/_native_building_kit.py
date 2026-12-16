@@ -1022,7 +1022,8 @@ class Piece:
     def wall(self, a: Vec2, b: Vec2, h: float, t: Optional[float] = None, y0: Optional[float] = None,
              openings: Sequence[Opening] = (), role: str = "wall", batter: Optional[float] = None,
              probe: bool = True, collide: bool = True, inner_role: Optional[str] = None, ext: float = 0.0,
-             floor_y: Optional[float] = None, _layer: Optional[str] = None) -> Dict[str, Any]:
+             floor_y: Optional[float] = None, _layer: Optional[str] = None,
+             lean_ends: Tuple[bool, bool] = (False, False)) -> Dict[str, Any]:
         """A straight wall on the centre line a->b, from y0 (default: the ground, y = 0, so its foot meets the ground;
         openings' sills are then measured from self.y0, the slab top). `ext` lengthens both ends (corner overlap).
         floor_y: the floor openings are measured from when it differs from y0 (a ring wall standing on the ground round
@@ -1114,7 +1115,12 @@ class Piece:
                 c = P((u0 + u1) / 2, (ya + yb) / 2)
                 self.box(rl, tuple(c), (u1 - u0, yb - ya, t), rot=R, collide=coll)
             else:
-                self._wslab(rl, mid, d, n, [(u0, ya), (u1, ya), (u1, yb), (u0, yb)], -t / 2, nout)
+                # an end that turns a corner into a battered side wall leans back with that wall's face (lean_ends)
+                ea = batter * (ya - base) if lean_ends[0] and u0 <= -L2 / 2 + 1e-6 else 0.0
+                eb = batter * (yb - base) if lean_ends[0] and u0 <= -L2 / 2 + 1e-6 else 0.0
+                fa = batter * (ya - base) if lean_ends[1] and u1 >= L2 / 2 - 1e-6 else 0.0
+                fb = batter * (yb - base) if lean_ends[1] and u1 >= L2 / 2 - 1e-6 else 0.0
+                self._wslab(rl, mid, d, n, [(u0 + ea, ya), (u1 - fa, ya), (u1 - fb, yb), (u0 + eb, yb)], -t / 2, nout)
                 if coll:
                     tm = (t / 2 + (nout(ya) + nout(yb)) / 2) / 2
                     c = P((u0 + u1) / 2, (ya + yb) / 2, ((nout(ya) + nout(yb)) / 2 - t / 2) / 2)
@@ -1207,8 +1213,14 @@ class Piece:
                     for s in (-1, 1):
                         cu = (o["u0"] if s < 0 else o["u1"]) + s * o["w"] / 4
                         ym = (o["yb"] + o["yt"]) / 2
-                        cc = P(cu, ym, nout(ym) + 0.03)
-                        self.box("plank", tuple(cc), (o["w"] / 2, o["h"] - 0.05, 0.035), rot=R, collide=False)
+                        if batter > 1e-6:           # flat on the leaning face
+                            ua_, ub_ = cu - o["w"] / 4, cu + o["w"] / 4
+                            ya_, yb_ = ym - (o["h"] - 0.05) / 2, ym + (o["h"] - 0.05) / 2
+                            self._wslab("plank", mid, d, n, [(ua_, ya_), (ub_, ya_), (ub_, yb_), (ua_, yb_)],
+                                        lambda y: nout(y) + 0.0125, lambda y: nout(y) + 0.0475)
+                        else:
+                            cc = P(cu, ym, nout(ym) + 0.03)
+                            self.box("plank", tuple(cc), (o["w"] / 2, o["h"] - 0.05, 0.035), rot=R, collide=False)
         # wall probe: the longest solid pier
         if probe and piers and _layer in (None, "mid:0"):
             pu0, pu1 = max(piers, key=lambda p: p[1] - p[0])
@@ -1260,13 +1272,13 @@ class Piece:
                 hh, sill = op.h or (st.door_h if op.kind != "gate" else max(st.door_h, 2.6)), op.sill
             yield (op.u - w / 2, op.u + w / 2, fl + sill, min(top, fl + sill + hh + w / 2))
 
-    def _wslab(self, role: str, mid, d, n, poly: Sequence[Vec2], n_in: float, n_out, collide: bool = False) -> None:
+    def _wslab(self, role: str, mid, d, n, poly: Sequence[Vec2], n_in, n_out, collide: bool = False) -> None:
         """A slab of a wall between the face n_in (offset along n from the centre line `mid`, constant) and the face
         n_out(y) (offset at height y: a battered face), over the convex polygon `poly` of (u along d, y) points. A solid
         with world-planar UVs: coursed brick and stone stay horizontal on a leaning face."""
         up = np.array([0.0, 1.0, 0.0])
         k = len(poly)
-        verts = [tuple(mid + d * u + up * y + n * n_in) for (u, y) in poly] + \
+        verts = [tuple(mid + d * u + up * y + n * float(n_in(y) if callable(n_in) else n_in)) for (u, y) in poly] + \
                 [tuple(mid + d * u + up * y + n * float(n_out(y))) for (u, y) in poly]
         faces = [tuple(range(k)), tuple(range(k, 2 * k))] + [(i, (i + 1) % k, k + (i + 1) % k, k + i) for i in range(k)]
         self.solid(role, verts, faces)
@@ -1351,10 +1363,12 @@ class Piece:
         runs +z -> -z, back +x -> -x, left -z -> +z; for every side the wall's n is outward)."""
         t = self.style.wall_t if t is None else t
         sides = sides or {}
+        # front/back ends lean back with a battered side wall's face (they stood proud of it at the top)
+        le = (("left" not in skip, "right" not in skip), ("right" not in skip, "left" not in skip))
         if "front" not in skip:
-            self.wall((x0, z1), (x1, z1), h, t, y0, sides.get("front", ()), role, batter, probe, ext=t / 2)
+            self.wall((x0, z1), (x1, z1), h, t, y0, sides.get("front", ()), role, batter, probe, ext=t / 2, lean_ends=le[0])
         if "back" not in skip:
-            self.wall((x1, z0), (x0, z0), h, t, y0, sides.get("back", ()), role, batter, probe, ext=t / 2)
+            self.wall((x1, z0), (x0, z0), h, t, y0, sides.get("back", ()), role, batter, probe, ext=t / 2, lean_ends=le[1])
         if "right" not in skip:
             self.wall((x1, z1 - t / 2), (x1, z0 + t / 2), h, t, y0, sides.get("right", ()), role, batter, probe)
         if "left" not in skip:
@@ -1506,9 +1520,9 @@ class Piece:
     def roof_flat(self, x0: float, z0: float, x1: float, z1: float, y: float, t: float = 0.25,
                   parapet: Optional[float] = None, role: str = "roof", parapet_role: str = "wall",
                   coping: bool = True, ceiling_role: Optional[str] = "wall_in", pt: Optional[float] = None,
-                  parapet_sides: Sequence[str] = ("front", "back", "left", "right")) -> None:
+                  parapet_sides: Sequence[str] = ("front", "back", "left", "right"), coping_role: str = "trim") -> None:
         """A flat roof slab on the wall tops (outer rectangle x0..x1, z0..z1 = the walls' OUTER faces), with parapet on
-        `parapet_sides` (leave out a side that abuts a taller block)."""
+        `parapet_sides` (leave out a side that abuts a taller block) capped in `coping_role`."""
         parapet = self.style.parapet_h if parapet is None else parapet
         # over battered walls the slab sits on their leaning faces' tops (no slab lip standing proud of the batter)
         x0, z0, x1, z1 = self._battered_rect(x0, z0, x1, z1, y)
@@ -1527,16 +1541,16 @@ class Piece:
             if "front" in ps:
                 self.box(parapet_role, (cx, yb + parapet / 2, z1 - pt / 2), (x1 - x0, parapet, pt))
                 if coping:
-                    self.box("trim", (cx, yc, z1 - pt / 2), (x1 - x0 + 0.08, 0.1, pt + 0.08), collide=False)
+                    self.box(coping_role, (cx, yc, z1 - pt / 2), (x1 - x0 + 0.08, 0.1, pt + 0.08), collide=False)
             if "back" in ps:
                 self.box(parapet_role, (cx, yb + parapet / 2, z0 + pt / 2), (x1 - x0, parapet, pt))
                 if coping:
-                    self.box("trim", (cx, yc, z0 + pt / 2), (x1 - x0 + 0.08, 0.1, pt + 0.08), collide=False)
+                    self.box(coping_role, (cx, yc, z0 + pt / 2), (x1 - x0 + 0.08, 0.1, pt + 0.08), collide=False)
             for side, xx in (("left", x0 + pt / 2), ("right", x1 - pt / 2)):
                 if side in ps:
                     self.box(parapet_role, (xx, yb + parapet / 2, (zl0 + zl1) / 2), (pt, parapet, zl1 - zl0))
                     if coping:
-                        self.box("trim", (xx, yc, (zl0 + zl1) / 2), (pt + 0.08, 0.1, zl1 - zl0 - 0.08), collide=False)
+                        self.box(coping_role, (xx, yc, (zl0 + zl1) / 2), (pt + 0.08, 0.1, zl1 - zl0 - 0.08), collide=False)
 
     def roof_gable(self, x0: float, z0: float, x1: float, z1: float, y: float, pitch: Optional[float] = None,
                    axis: str = "x", overhang: Optional[float] = None, t: float = 0.16, role: str = "roof",
@@ -2143,10 +2157,14 @@ class Piece:
         ex, ez = x + dv[0] * run, z + dv[1] * run
         xs = sorted([x, ex])
         zs = sorted([z, ez])
+        # the well: 0.3 m wider than the flight each side and 0.3 m back over its foot (0.05 at the head), so a walker
+        # (r 0.36, 1.74 m) on the flight clears the floor's edges even in a town's walk boxes (the mesh voxelized in
+        # 0.25 m cells: an edge can stand 0.25 m nearer than drawn)
+        ms, mf, mh = 0.3, 0.3, 0.05
         if dv[0]:
-            hole = (xs[0] - 0.05, z - w / 2 - 0.05, xs[1] + 0.05, z + w / 2 + 0.05)
+            hole = (xs[0] - (mf if dv[0] > 0 else mh), z - w / 2 - ms, xs[1] + (mh if dv[0] > 0 else mf), z + w / 2 + ms)
         else:
-            hole = (x - w / 2 - 0.05, zs[0] - 0.05, x + w / 2 + 0.05, zs[1] + 0.05)
+            hole = (x - w / 2 - ms, zs[0] - (mf if dv[1] > 0 else mh), x + w / 2 + ms, zs[1] + (mh if dv[1] > 0 else mf))
         return {"hole": hole, "top": (ex, ez), "run": run, "steps": nstep, "rise": rise}
 
     def ladder(self, x: float, z: float, y0: float, y1: float, ry: float = 0.0, w: float = 0.5,
@@ -3347,10 +3365,15 @@ class Piece:
                 if len(ys):
                     tops.append(float(ys.max()))
             roof = max(tops) if tops else None
-            if roof is not None and vert is not None and len(vert):
+            yc = self._hits_y(tris, x, z)
+            yc = yc[yc > y0 + 0.3]
+            # the builder's own stack: upright faces within 1.2 m rising 0.35 m over the roof straight above (a stack
+            # beside the flue can itself be the highest of the five roof hits), or 1.4 m over the fire in the open
+            ref = float(yc.min()) if len(yc) else (roof if roof is not None else y0 + 1.05)
+            if vert is not None and len(vert):
                 dx = vert[:, :, 0] - x
                 dz = vert[:, :, 2] - z
-                near = (np.hypot(dx, dz) < 1.2).all(axis=1) & (vert[:, :, 1].max(axis=1) > roof + 0.35)
+                near = (np.hypot(dx, dz) < 1.2).all(axis=1) & (vert[:, :, 1].max(axis=1) > ref + 0.35)
                 if near.any():
                     F["skipped"] = "own stack"
                     continue
@@ -3411,6 +3434,8 @@ class Piece:
             y1 = S["y1"]
             head = np.array([x, y1, z]) + dv * (S["run"] - 0.15)
 
+            need = 0.36 + 0.03 + 0.25
+
             def clear(pt):
                 ys = self._hits_y(tris, float(pt[0]), float(pt[2]))
                 if not len(ys) or not ((ys > pt[1] - 0.35) & (ys < pt[1] + 0.25)).any():
@@ -3418,15 +3443,20 @@ class Piece:
                         return False
                 for (ox, oz) in ((0, 0), (0.3, 0.3), (-0.3, 0.3), (0.3, -0.3), (-0.3, -0.3)):
                     ys = self._hits_y(tris, float(pt[0] + ox), float(pt[2] + oz))
-                    if ((ys > pt[1] + 0.45) & (ys < pt[1] + 1.74)).any():     # the walker: 1.74 m
+                    if ((ys > pt[1] + 0.45) & (ys < pt[1] + 1.84)).any():     # the walker, 1.74 m, + a 0.1 m voxel
                         return False
-                for hh in (0.6, 1.3):
-                    a = head + np.array([0.0, hh, 0.0])
-                    b = pt + np.array([0.0, hh, 0.0])
-                    dd = b - a
-                    ln = float(np.linalg.norm(dd))
-                    if ln > 1e-6 and self._seg_hits(tris, a, b + dd / ln * 0.36):
-                        return False
+                dd = pt - head
+                dd[1] = 0.0
+                ln = float(np.linalg.norm(dd))
+                if ln > 1e-6:
+                    dd = dd / ln
+                    pp = np.array([-dd[2], 0.0, dd[0]])
+                    for hh in (0.3, 0.6, 0.95, 1.3, 1.6):   # three lines a walker wide (a well's balusters, its handrail)
+                        for so in (-0.2, 0.0, 0.2):
+                            a = head + np.array([0.0, hh, 0.0]) + pp * so
+                            b = pt + np.array([0.0, hh, 0.0]) + pp * so + dd * 0.36
+                            if self._seg_hits(tris, a, b):
+                                return False
                 return True
             # the walk line: the flight's centre, moved off a wall beside the flight (a town's walk boxes are the mesh
             # voxelized in 0.25 m cells: a wall can stand up to 0.25 m nearer than drawn, and the walker is r 0.36)
@@ -3449,18 +3479,19 @@ class Piece:
                     best = min(best, hi_)
                 return best
             dl = dr = 2.0
-            for sf in (0.14, S["run"] / 2, S["run"] - 0.14):
+            for sf in (0.14, S["run"] / 4, S["run"] / 2, 3 * S["run"] / 4, S["run"] - 0.14):
                 b0 = foot0 + dv * sf + np.array([0.0, (math.floor(sf / S["tread"]) + 1) * S["rise"], 0.0])
-                dl = min(dl, ray(b0, sv, hs=(0.1, 0.3, 0.6, 1.0)))       # (not head high: the well's edge in the
-                dr = min(dr, ray(b0, -sv, hs=(0.1, 0.3, 0.6, 1.0)))      # floor above passes over the walker's side)
-            o = 0.0
-            if dl < need:
-                o -= need - dl
-            if dr < need:
-                o += need - dr
+                dl = min(dl, ray(b0, sv, hs=(0.1, 0.3, 0.6, 1.0, 1.4, 1.7)))
+                dr = min(dr, ray(b0, -sv, hs=(0.1, 0.3, 0.6, 1.0, 1.4, 1.7)))
+            # the offset nearest the centre line with `need` clear on both sides, else the middle between them
+            lo_o, hi_o = need - dr, dl - need
+            o = float(np.clip(0.0, lo_o, hi_o)) if lo_o <= hi_o else (dl - dr) / 2
             o = float(np.clip(o, -(S["w"] / 2 - 0.15), S["w"] / 2 - 0.15))
             L = sv * o
-            head = head + L
+            # the head: 0.15 m short of the top step, or short enough of a wall ahead of it for the walker
+            ahead = ray(foot0 + L + dv * S["run"] + np.array([0.0, y1 - y0, 0.0]), dv, hs=(0.3, 1.0, 1.6))
+            hs_ = min(S["run"] - 0.15, S["run"] + ahead - need)
+            head = foot0 + L + dv * hs_ + np.array([0.0, y1 - y0, 0.0])
             # the start: up to 0.6 m out in front of the first step, nearer (onto the first tread) when a wall stands
             # behind the foot, else beside the foot, walking round onto the first treads
             db = ray(foot0 + L, -dv, hs=(0.4, 1.0, 1.6))
@@ -3469,15 +3500,18 @@ class Piece:
             if sb >= -0.2:
                 sf = -min(0.6, sb)
                 foot = foot0 + L + dv * sf
-                if sf > 0:
-                    foot = foot + np.array([0.0, S["rise"], 0.0])
+                if sf > 0:                                      # on a tread: its top
+                    foot = foot + np.array([0.0, (math.floor(sf / S["tread"]) + 1) * S["rise"], 0.0])
             else:
-                ent = foot0 + L + dv * 0.14 + np.array([0.0, S["rise"], 0.0])
-                foot = foot0 + L + dv * 0.14
+                # from beside the flight onto the first tread far enough from the wall behind for the walker
+                sfs = float(np.clip(need - db, 0.14, max(0.14, S["run"] - 0.3)))
+                ent = foot0 + L + dv * sfs + np.array([0.0, (math.floor(sfs / S["tread"]) + 1) * S["rise"], 0.0])
+                foot = ent                                      # (no room beside either: from that tread)
                 for sg in (1.0, -1.0):
-                    side = ray(foot0 + L + dv * 0.14, sv * sg, hs=(0.6, 1.0, 1.6))
-                    if side >= S["w"] / 2 + 0.5 + need - 0.25 - 0.0:
-                        foot = foot0 + L + dv * 0.14 + sv * sg * (S["w"] / 2 + 0.5)
+                    side = ray(foot0 + L + dv * sfs, sv * sg, hs=(0.3, 0.6, 1.0, 1.6), mx=3.0)
+                    back = ray(foot0 + L + dv * sfs + sv * sg * (S["w"] / 2 + 0.5), -dv, hs=(0.3, 0.6, 1.0, 1.6))
+                    if side >= S["w"] / 2 + 0.5 + need and back >= need:
+                        foot = foot0 + L + dv * sfs + sv * sg * (S["w"] / 2 + 0.5)
                         pre = [ent]
                         break
             land = None
@@ -4246,10 +4280,13 @@ def build_shell(p: Piece, w: float, d: float, storeys: int = 1, roof: Optional[s
             fx = stair["x"] + (abs(dvz) * off)
             fz = stair["z"] + (abs(dvx) * off)
             res = p.stairs(fx, fz, stair["dir"], stair["w"], floors[i - 1], floors[i])
-            hx0, hz0, hx1, hz1 = res["hole"]
-            assert ix0 - 0.06 <= hx0 and hx1 <= ix1 + 0.06 and iz0 - 0.06 <= hz0 and hz1 <= iz1 + 0.06, \
-                f"{p.key}: stair flight {i} ({res['hole']}) leaves the shell"
-            holes_by_floor[i] = [res["hole"]]
+            ex_, ez_ = res["top"]
+            fl_ = (min(fx, ex_) - (stair["w"] / 2 if dvz else 0.0), min(fz, ez_) - (stair["w"] / 2 if dvx else 0.0),
+                   max(fx, ex_) + (stair["w"] / 2 if dvz else 0.0), max(fz, ez_) + (stair["w"] / 2 if dvx else 0.0))
+            assert ix0 - 0.06 <= fl_[0] and fl_[2] <= ix1 + 0.06 and iz0 - 0.06 <= fl_[1] and fl_[3] <= iz1 + 0.06, \
+                f"{p.key}: stair flight {i} ({fl_}) leaves the shell"
+            hx0, hz0, hx1, hz1 = max(res["hole"][0], ix0), max(res["hole"][1], iz0), min(res["hole"][2], ix1), min(res["hole"][3], iz1)
+            holes_by_floor[i] = [(hx0, hz0, hx1, hz1)]
             p.balustrade((hx0, hz0) if dvz else (hx0, hz1), (hx0, hz1) if dvz else (hx1, hz1), floors[i])
 
     def win_row(length: float, avoid: Sequence[Opening], y_off: float = 0.0) -> List[Opening]:

@@ -1402,7 +1402,7 @@ def pk_chandlery() -> Piece:
                            offset=(-0.4 + 0.25 * math.cos(a) * (1 + k / 14), y + 0.04 + 0.02 * (k % 3), s.z1 - 1.2 + 0.25 * math.sin(a)))
         p._collide_box((-0.4, y + 0.08, s.z1 - 1.2), (0.9, 0.16, 0.9), None)
     anchor(p, s.x0 + 0.5, 1.6, y, ry=PI / 2)
-    p.rack(s.x0 + 0.35, -1.6, 1.6, 1.9, ry=PI / 2, hangs="oilskin", n=2)
+    p.rack(s.x1 - 0.35, 0.95, 1.6, 1.9, ry=PI / 2, hangs="oilskin", n=2)     # (the x0 wall is the stair's)
     for x in (-0.6, 0.8, 2.2):
         p.lamp(x, fy - 0.2, 0.0)
     for k in range(3):

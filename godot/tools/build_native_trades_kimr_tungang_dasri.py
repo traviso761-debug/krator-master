@@ -319,12 +319,18 @@ def register_gate(p: Piece, a, b, u, w, h, y0=0.0, approach=2.4, inside=1.8, out
 
 
 def stair(p: Piece, x, z, direction, w, y0, y1, inner, role="paving", **kw):
-    """p.stairs, asserting the flight (its well) stays inside the room's inner faces."""
+    """p.stairs, asserting the flight stays inside the room's inner faces; its well (the kernel's, 0.3 m wider than the
+    flight each side and over its foot) is clipped to them."""
     st = p.stairs(x, z, direction, w, y0, y1, role=role, **kw)
-    hx0, hz0, hx1, hz1 = st["hole"]
     ix0, iz0, ix1, iz1 = inner
-    assert hx0 >= ix0 - 0.06 and hx1 <= ix1 + 0.06 and hz0 >= iz0 - 0.06 and hz1 <= iz1 + 0.06, \
-        f"{p.key}: stair well {st['hole']} leaves the room {inner}"
+    ex, ez = st["top"]
+    side = w / 2
+    fx0, fx1 = (min(x, ex), max(x, ex)) if direction[1] == "x" else (x - side, x + side)
+    fz0, fz1 = (min(z, ez), max(z, ez)) if direction[1] == "z" else (z - side, z + side)
+    assert fx0 >= ix0 - 0.06 and fx1 <= ix1 + 0.06 and fz0 >= iz0 - 0.06 and fz1 <= iz1 + 0.06, \
+        f"{p.key}: stair flight {(fx0, fz0, fx1, fz1)} leaves the room {inner}"
+    hx0, hz0, hx1, hz1 = st["hole"]
+    st["hole"] = (max(hx0, ix0), max(hz0, iz0), min(hx1, ix1), min(hz1, iz1))
     return st
 
 
@@ -1613,7 +1619,7 @@ def ds_butcher() -> Piece:
     st = stair(p, -1.6, -2.55, "+x", 1.0, y, y1, (ix0, iz0, ix1, zp - 0.15))
     jb_floor(p, (ix0, iz0, ix1, iz1), y1, holes=[st["hole"]])
     hx0, hz0, hx1, hz1 = st["hole"]
-    p.balustrade((hx0, hz1), (hx1 - 0.9, hz1), y1)
+    p.balustrade((hx0, hz1), (hx1 - 1.5, hz1), y1)        # open at the head: one steps off sideways (a wall ahead)
     # shop: counter at the sill, joints on the rail, blocks, salt
     p.counter(2.2, 3.55, 2.6, 0.7, 0.95)
     p.hooks_rail((0.6, y + 2.5, zp + 0.35), (ix1 - 0.3, y + 2.5, zp + 0.35), n=6, carcass=4)

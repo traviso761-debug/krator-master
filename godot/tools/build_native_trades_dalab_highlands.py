@@ -527,7 +527,7 @@ def hl_rep_bakery() -> Piece:
     rename_room(p, "bakehouse_1", "flour_loft")
     crow_gables(p, -W / 2, -D / 2, W / 2, D / 2, top, "z")
     # stair well rails on the loft (the open side and the back end; the flight leaves at +z)
-    hole = (ix0 - 0.05, iz0 + 0.45, ix0 + 1.1, iz0 + 0.5 + 18 * 0.28 + 0.05)
+    hole = (ix0, iz0 + 0.2, ix0 + 1.35, iz0 + 0.5 + 18 * 0.28 + 0.05)        # the kernel's well (0.3 m round the flight)
     p.balustrade((hole[2], hole[1]), (hole[2], hole[3] - 0.05), y1)
     p.balustrade((hole[0] + 0.05, hole[1]), (hole[2], hole[1]), y1)
     # ---- ground: process from the loft chute round to the shop sill ----
