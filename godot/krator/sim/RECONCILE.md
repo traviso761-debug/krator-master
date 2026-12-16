@@ -344,6 +344,12 @@ The audit comes first, so every later step is measured. Each step keeps every to
      it (the salt and the water used at lots 31, 32, 40 at night); it now makes as much as the hands arrived at work
      fill its posts, as Esper's and Battered Port's do. Made 5873 -> 2602 kg in two days, C9 passes. 16 pass, 5 fail
      (C8 housed past beds: 85 without a bed of their own; I4, I5, M1, T1 as before).
+     Erewhon's beds: the furnishing plan (`XaFurnish.plan_lot`) gives some points twice (a shared room's beds laid
+     over the room's own: 50), and a house's census ran past its beds, the rest put on a bed already taken
+     (`beds[k % beds.size()]`). A bed point now serves one sleeper, a house holds as many as its beds, and those
+     over are lodged in houses of the same shore with beds to spare (55; none left without a bed). Two days: C8
+     passes, 17 pass and 4 fail (I4 containers, I5 mass limits, M1 KMoney, T1 the trade screen: the town-wide
+     modules). C6a read 4 in one run between (lodgers buying across the town at night) and 0 in the next.
      Erewhon's purchases: food bought went straight into the pantry at home while the buyer stood at the shop. It
      now goes into the buyer's bag (`BAG_KG` 8 kg, counted in `_sum_goods`), emptied into the pantry when the buyer
      is home; a hungry citizen with food in the bag goes home to eat. With the food a walk away, every hungry askari

@@ -344,6 +344,8 @@ func extra_report() -> void:
 	print("  people: %d citizens, %d households, %d meals, %d drinks, %d purchases, %.0f work hours" % [cits.size(),
 		(sim.get("households") as Array).size(), int(mt.get("meals", 0)), int(mt.get("drinks", 0)), int(mt.get("purchases", 0)),
 		float(mt.get("work_hours", 0.0))])
+	print("  housing: %d lodged in houses with beds to spare, %d with no bed in the town, %d bed points given twice" % [int(mt.get("lodgers", 0)),
+		int(mt.get("unhoused", 0)), int(mt.get("bed_points_twice", 0))])
 	print("  goods: %.0f made, %d caravans in, %d trades, %d out; treasury %.0f qud" % [float(mt.get("produced", 0.0)),
 		int(mt.get("caravan_arrivals", 0)), int(mt.get("caravan_trades", 0)), int(mt.get("caravan_departures", 0)),
 		float((sim.get("money") as Dictionary).get("treasury", 0.0))])

@@ -312,7 +312,15 @@ func _register_places() -> void:
 		# only for a lot with none drawn
 		var fbeds: Array = XaFurnish.plan_lot(L)["beds"]
 		if not fbeds.is_empty():
-			beds = fbeds.duplicate()
+			# one sleeper a point: the plan can give a point twice (a shared room's beds laid over the room's own), and
+			# two sleepers were put on it (C8)
+			var seen_b := {}
+			for bp: Vector2 in fbeds:
+				var kb := Vector2i(roundi(bp.x * 20.0), roundi(bp.y * 20.0))
+				if not seen_b.has(kb):
+					seen_b[kb] = true
+					beds.append(bp)
+			metrics["bed_points_twice"] = int(metrics.get("bed_points_twice", 0)) + fbeds.size() - beds.size()
 		else:
 			for bi in range(ppl_cap):
 				beds.append(_lot_local(L, (float(bi % 3) - 1.0) * 1.8, (float(bi / 3) - 0.5) * 1.6))
@@ -386,6 +394,29 @@ func _populate() -> void:
 			else:
 				mainland_works.append(id)
 
+	# a house holds as many as its drawn beds: the lot's census ran past them in some houses, and the rest shared a bed
+	# (beds[k % beds.size()], C8 85). Those over are lodged in houses of the same shore with beds to spare
+	var lot_n := {}
+	var over := {false: 0, true: 0}
+	for id: String in place_ids:
+		var p0: Dictionary = places[id]
+		if not p0.has("lot") or (p0["beds"] as Array).is_empty() or int((p0["lot"] as Dictionary).get("people", 0)) <= 0:
+			continue
+		var n0 := int((p0["lot"] as Dictionary).get("people", 0))
+		var nb := (p0["beds"] as Array).size()
+		lot_n[id] = mini(n0, nb)
+		over[bool(p0.get("is_isle", false))] = int(over[bool(p0.get("is_isle", false))]) + maxi(0, n0 - nb)
+	for id: String in lot_n:
+		var p1: Dictionary = places[id]
+		var side: bool = bool(p1.get("is_isle", false))
+		var spare: int = (p1["beds"] as Array).size() - int(lot_n[id])
+		var take := mini(spare, int(over[side]))
+		if take > 0:
+			lot_n[id] = int(lot_n[id]) + take
+			over[side] = int(over[side]) - take
+			metrics["lodgers"] = int(metrics.get("lodgers", 0)) + take
+	metrics["unhoused"] = int(over[false]) + int(over[true])
+
 	var iwi := 0
 	var isle_free: Array = isle_works.duplicate()
 	var ci := 0
@@ -394,7 +425,7 @@ func _populate() -> void:
 		if not p.has("lot"):
 			continue
 		var L: Dictionary = p["lot"]
-		var n := int(L.get("people", 0))
+		var n := int(lot_n.get(id, 0))
 		if n <= 0 or (p["beds"] as Array).is_empty():
 			continue
 		var is_isle := bool(p.get("is_isle", false))
