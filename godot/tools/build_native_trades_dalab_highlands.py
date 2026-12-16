@@ -626,7 +626,7 @@ def hl_rep_butcher() -> Piece:
         p.box("metal", (hx, y0 + 2.0, hz), (0.8, 0.05, 0.05), collide=False)          # gambrel
         p.sphere("hide", (hx, y0 + 1.35, hz), 0.34, scale=(0.9, 2.0, 0.6), n=10)
         p.box("liquid", (hx, y0 + 0.006, (hz + iz0) / 2), (0.16, 0.012, hz - iz0 + 0.3), collide=False)   # gutter
-    p.hearth(ix1 - 0.55, -1.5, w=1.2, d=0.9, ry=-PI / 2, hood=True)
+    p.hearth(ix1 - 0.55, -1.5, w=1.2, d=0.9, ry=-PI / 2, hood=True, flue_to=False)    # chimney() below
     p.vat(ix1 - 0.55, -1.5, r=0.42, h=0.55, y=y0 + 0.25, role="bronze")
     chimney(p, ix1 - 0.4, -1.5, y0 + 2.85, roof_top(st, W / 2, top, ix1 - 0.71) + 0.9, s=0.6)
     p.hooks_rail((ix1 - 0.45, y0 + 2.6, iz0 + 0.4), (ix1 - 0.45, y0 + 2.6, -2.7), n=5, carcass=3)
@@ -815,7 +815,7 @@ def hl_rep_clockwork_optics() -> Piece:
     nalichniki(p, y1 - 0.01, top)
     # ---- tempering room (left): hearth, anvil, quench, spring-coiling bench, bar stock ----
     xpart(p, -1.6, iz0, iz1, H1 - 0.2, doors=[(1.4, door(out=1, approach=1.3, inside=1.3))])
-    p.hearth(-4.4, iz0 + 0.45, w=1.2, d=0.8, ry=0.0, hood=True)
+    p.hearth(-4.4, iz0 + 0.45, w=1.2, d=0.8, ry=0.0, hood=True, flue_to=False)       # chimney() below
     chimney(p, -4.4, iz0 + 0.32, y0 + 2.5, top + 1.4, s=0.55, role="trim")
     p.anvil(-3.2, iz0 + 1.6)
     p.trough(-2.5, iz0 + 0.4, 1.0)

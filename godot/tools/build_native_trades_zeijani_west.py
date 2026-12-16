@@ -1238,7 +1238,7 @@ def pyl_nonferrous_foundry() -> Piece:
     for i in range(4):
         p.box("copper", (6.6, y + 0.1 + i * 0.14, iz1 - 1.0), (1.2, 0.12, 0.5), ry=0.06 * (i % 2), collide=(i == 0))
     p.crates(6.4, iz1 - 2.2, 2, s=0.55)
-    p.furnace(-5.4, iz0 + 1.0, w=2.0, d=1.5, h=1.6, role="trim")
+    p.furnace(-5.4, iz0 + 1.0, w=2.0, d=1.5, h=1.6, role="trim", flue=False)      # its rust stack below
     p.box("rust", (-5.4, y + 2.8, iz0 + 0.3), (0.6, 0.6, 0.6), collide=False)
     p.box("rust", (-5.4, y + 2.8, oz0 - 0.2), (0.5, 0.5, t + 0.8), collide=False)
     with p.fitting("crucible pit"):
@@ -1623,7 +1623,7 @@ def dil_skarn_foundry() -> Piece:
                   chamfer=True, collide=False)
         p.box("timber", (4.2, y + 0.25, s.z0 + 1.0), (1.0, 0.5, 0.8), collide=False)
     p.box("wall", (5.6, (y + s.top) / 2 + 1.5, s.z0 + 0.6), (0.9, s.top - y + 3.0, 0.9))
-    p.furnace(2.2, s.z0 + 0.9, w=1.6, d=1.3, h=1.3, role="wall")
+    p.furnace(2.2, s.z0 + 0.9, w=1.6, d=1.3, h=1.3, role="wall", flue=False)      # its stack below
     p.box("wall", (2.2, s.top + 1.0, s.z0 + 0.5), (0.5, 4.0, 0.5))
     with p.fitting("bell pit"):
         p.cyl("trim", 0.0, y, 0.4, 1.2, 0.3, n=18)

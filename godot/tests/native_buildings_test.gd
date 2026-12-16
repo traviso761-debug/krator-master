@@ -10,13 +10,17 @@ extends SceneTree
 ##   3. PBR: every surface's material is the library shader with albedo, normal and roughness textures (the pack's
 ##      families in its texDir, godot/data/buildings/tex, shared by every native pack)
 ##   4. walk-in: a CharacterBody3D (the esper walker: capsule r 0.36 h 1.74, 0.42 m step-up) walks through EVERY door
-##      portal (doors open) from its walkFrom to its walkTo, against KratorKitWalkBoxes boxes of the mesh plus the door
-##      leaves' own colliders; the main door's walk must end inside the lighting interiorBox
+##      portal (doors open; a locked door is unlocked for its walk and reported as locked) from its walkFrom to its
+##      walkTo, against KratorKitWalkBoxes boxes of the mesh (the surfaces towns' KratorKitWalkBoxes take: no
+##      non-structural ornament, glass, thatch, medallions or roof tiles; _walk_soups) plus the door leaves' own
+##      colliders; the main door's walk must end inside the lighting interiorBox
+##   4b. upstairs: every recorded stair flight (meta 'stairs') is walked from its foot, via its head, to its landing
 ##   5. walls stop it: every wall probe (a walk straight at a solid wall) ends short of the wall
 ##   6. roofs closed: an upward ray from points in every enclosed room hits the piece's own triangles
 ##   7. no Label3D (no English text) under the city
 ##  Negatives: a door blocked by a box must fail its walk-in; the same piece lifted 0.6 m must fail grounding; a ray
-##  from open ground must find no roof; a wall probe with no building present must go through.
+##  from open ground must find no roof; a wall probe with no building present must go through; a door locked again (it
+##  stays shut when every door is opened) must stop its walk-in.
 
 const DIR := "res://data/buildings"
 const SPACING := 80.0
@@ -36,6 +40,7 @@ var pack_filter := ""
 var packs: Array = []
 var pack_nodes: Array = []   # every node one pack's checks added under root, freed before the next pack
 var peak_static := 0
+var locked_ids := {}          # door id -> true: the pack's locked doors, unlocked for their walk-ins
 
 
 func ok(name: String, good: bool, detail: String = "") -> void:
@@ -108,16 +113,7 @@ func _build_pack(pk: String) -> void:
 		ok("%s prototype indexed" % R["pid"], not P.is_empty())
 		if P.is_empty():
 			continue
-		var soups: Array = []
-		for s_v in (P["surfaces"] as Array):
-			var s: Dictionary = s_v
-			if bool(s.get("non_structural", false)) or bool(s.get("glass", false)):
-				continue
-			var fam := str(s.get("fam", ""))
-			if fam.begins_with("thatch") or fam.begins_with("med") or fam in KratorKitWalkBoxes.NO_COLLIDE_FAMS:
-				continue
-			var arr: Array = s["arrays"]
-			soups.append([arr[Mesh.ARRAY_VERTEX], arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array()])
+		var soups: Array = _walk_soups(P)
 		var portals: Array = ((R["meta"] as Dictionary)["lighting"] as Dictionary).get("portals", [])
 		var boxes := KratorKitWalkBoxes.voxel_boxes(soups, portals)
 		var sb := StaticBody3D.new()
@@ -135,6 +131,33 @@ func _build_pack(pk: String) -> void:
 	var rig: Dictionary = city_root.get_meta("door_rig", {})
 	var n_open := KratorKitDoors.set_all_open(rig, 1.0, true)
 	ok("pack %s door leaves spawned and opened" % pk, n_open > 0, "%d doors" % n_open)
+	# locked doors (set_all_open leaves them shut): unlocked and opened for their walk-ins, each reported as locked
+	locked_ids = {}
+	for e_v in (rig.get("doors", []) as Array):
+		var ent: Dictionary = e_v
+		if KratorKitDoors.is_locked(ent):
+			locked_ids[str(ent.get("id", ""))] = true
+			KratorKitDoors.set_locked(ent, false)
+			ent["pass_open"] = true
+	if not locked_ids.is_empty():
+		KratorKitDoors.set_all_open(rig, 1.0, true)
+		print("INFO  pack %s: %d locked doors unlocked for their walk-ins" % [pk, locked_ids.size()])
+
+
+## the surfaces towns' KratorKitWalkBoxes.request() builds walk boxes from (krator/kit_walk_boxes.gd): no
+## non-structural ornament, no glass, no thatch / medallion fams, none of NO_COLLIDE_FAMS
+func _walk_soups(P: Dictionary) -> Array:
+	var soups: Array = []
+	for s_v in (P["surfaces"] as Array):
+		var s: Dictionary = s_v
+		if bool(s.get("non_structural", false)) or bool(s.get("glass", false)) or s.get("arrays") == null:
+			continue
+		var fam := str(s.get("fam", ""))
+		if fam.begins_with("thatch") or fam.begins_with("med") or fam in KratorKitWalkBoxes.NO_COLLIDE_FAMS:
+			continue
+		var arr: Array = s["arrays"]
+		soups.append([arr[Mesh.ARRAY_VERTEX], arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array()])
+	return soups
 
 
 ## everything one pack left: its nodes, its city (protos, arrays, materials) and the shared maps
@@ -278,7 +301,9 @@ func _walk(jobs: Array, ticks := 420) -> Array:
 	var S: Array = []
 	for J in jobs:
 		var w := _make_walker((J["from"] as Vector3) + Vector3(0, 0.25, 0))
-		S.append({"w": w, "to": J["to"], "vy": 0.0})
+		var path: Array = (J.get("via", []) as Array).duplicate()
+		path.append(J["to"])
+		S.append({"w": w, "to": J["to"], "vy": 0.0, "path": path, "k": 0})
 	for _s in 14:
 		for st in S:
 			_step(st["w"], st, (st["w"] as CharacterBody3D).global_position, dt)
@@ -287,7 +312,14 @@ func _walk(jobs: Array, ticks := 420) -> Array:
 		await physics_frame
 		for _k in SUBSTEPS:
 			for st in S:
-				_step(st["w"], st, st["to"], dt)
+				var path: Array = st["path"]
+				var k := int(st["k"])
+				var tgt: Vector3 = path[k]
+				var wp: Vector3 = (st["w"] as CharacterBody3D).global_position
+				if k < path.size() - 1 and Vector2(wp.x - tgt.x, wp.z - tgt.z).length() < 0.3:
+					st["k"] = k + 1
+					tgt = path[k + 1]
+				_step(st["w"], st, tgt, dt)
 			n += 1
 	var out: Array = []
 	for st in S:
@@ -378,6 +410,13 @@ func _run() -> void:
 			var wp: Dictionary = wp_v
 			jobs.append({"from": xf * _v3(wp["from"]), "to": xf * _v3(wp["to"])})
 			info.append({"kind": "probe", "R": R, "wp": wp})
+		for sr_v in (pm.get("stairs", []) as Array):
+			var sr: Dictionary = sr_v
+			var via: Array = []
+			for v_v in (sr.get("via", []) as Array):
+				via.append(xf * _v3(v_v))
+			jobs.append({"from": xf * _v3(sr["from"]), "via": via, "to": xf * _v3(sr["to"])})
+			info.append({"kind": "stairs", "R": R, "sr": sr})
 	# negative 1: the first piece's first door blocked by a box in its opening
 	var blocker: StaticBody3D = null
 	if not lots.is_empty():
@@ -390,13 +429,7 @@ func _run() -> void:
 			var xf0: Transform3D = shift * (R0["xf"] as Transform3D)
 			# rebuild the copy's walk boxes and block the door
 			var P0: Dictionary = city.protos[R0["pid"]]
-			var soups: Array = []
-			for s_v in (P0["surfaces"] as Array):
-				var s: Dictionary = s_v
-				var fam := str(s.get("fam", ""))
-				if bool(s.get("non_structural", false)) or fam.begins_with("thatch"):
-					continue
-				soups.append([s["arrays"][Mesh.ARRAY_VERTEX], s["arrays"][Mesh.ARRAY_INDEX]])
+			var soups: Array = _walk_soups(P0)
 			var sb := StaticBody3D.new()
 			for b: AABB in KratorKitWalkBoxes.voxel_boxes(soups, (R0["meta"] as Dictionary)["lighting"]["portals"]):
 				var cs := CollisionShape3D.new()
@@ -457,7 +490,8 @@ func _run() -> void:
 				var R: Dictionary = I["R"]
 				var pd: Dictionary = I["pd"]
 				var reached := dxz < 0.55 and absf(e.y - to_v.y) < 0.7
-				ok("%s walk-in through %s" % [R["pid"], str(pd.get("id", "?"))], reached, "end %.2f m from target, dy %.2f" % [dxz, e.y - to_v.y])
+				var lk := " (locked, walked unlocked)" if locked_ids.has(str(pd.get("id", ""))) else ""
+				ok("%s walk-in through %s%s" % [R["pid"], str(pd.get("id", "?")), lk], reached, "end %.2f m from target, dy %.2f" % [dxz, e.y - to_v.y])
 				if bool(I["first"]):
 					var loc: Vector3 = (R["xf"] as Transform3D).affine_inverse() * e
 					ok("%s main door walk ends inside the interiorBox" % R["pid"], _in_box(loc, (R["meta"] as Dictionary)["lighting"]["interiorBox"]), str(loc))
@@ -469,7 +503,46 @@ func _run() -> void:
 				var walked := Vector2(e.x - fr.x, e.z - fr.z).dot(Vector2(dir.x, dir.z).normalized())
 				# the wall's centre is 2.2 m from the probe's start: a stopped walker ends ~0.36 m + half the wall short of it
 				ok("%s wall stops the walker" % R2["pid"], walked < 2.05, "walked %.2f m" % walked)
+			"stairs":
+				var R3: Dictionary = I["R"]
+				var sr: Dictionary = I["sr"]
+				var up_ok := dxz < 0.55 and absf(e.y - to_v.y) < 0.7 and not bool(sr.get("noLanding", false))
+				ok("%s upstairs walk %s" % [R3["pid"], str(sr.get("id", "?"))], up_ok,
+					"end %.2f m from the landing, dy %.2f%s" % [dxz, e.y - to_v.y, " (no clear landing recorded)" if bool(sr.get("noLanding", false)) else ""])
 			"neg_door":
 				ok("NEGATIVE: a blocked door fails the walk-in", not (dxz < 0.55), "end %.2f m from target" % dxz)
 			"neg_probe":
 				ok("NEGATIVE: a wall probe with no building goes through", dxz < 0.55, "end %.2f m from target" % dxz)
+	# negative 3: a door with a leaf, locked again, stays shut when every door is opened and stops its walk-in
+	var rig: Dictionary = city_root.get_meta("door_rig", {})
+	var by_id := {}
+	for R in lots:
+		for pd_v in ((R["meta"] as Dictionary)["lighting"].get("portals", []) as Array):
+			var pd: Dictionary = pd_v
+			if str(pd.get("kind", "")) == "door" and pd.has("walkFrom"):
+				by_id[str(pd.get("id", ""))] = [R, pd]
+	var ent0: Dictionary = {}
+	for e_v in (rig.get("doors", []) as Array):
+		var ent: Dictionary = e_v
+		if by_id.has(str(ent.get("id", ""))) and not (ent.get("col_shapes", []) as Array).is_empty() \
+				and not bool((by_id[str(ent.get("id", ""))][1] as Dictionary).get("archway", false)):
+			ent0 = ent
+			break
+	if ent0.is_empty():
+		print("INFO  no door with a leaf in this pack: locked-door negative skipped")
+	else:
+		var RP: Array = by_id[str(ent0.get("id", ""))]
+		var xf1: Transform3D = (RP[0] as Dictionary)["xf"]
+		var pd1: Dictionary = RP[1]
+		KratorKitDoors.set_locked(ent0, true)
+		ent0["pass_open"] = false
+		KratorKitDoors.set_all_open(rig, 0.0, true)
+		KratorKitDoors.set_all_open(rig, 1.0, true)
+		ok("NEGATIVE: a locked door stays shut when every door is opened", float(ent0.get("open", 1.0)) < 0.05,
+			"%s open %.2f" % [str(ent0.get("id", "")), float(ent0.get("open", 1.0))])
+		for _w in 4:
+			await physics_frame
+		var e3: Array = await _walk([{"from": xf1 * _v3(pd1["walkFrom"]), "to": xf1 * _v3(pd1["walkTo"])}])
+		var t3: Vector3 = xf1 * _v3(pd1["walkTo"])
+		var d3 := Vector2((e3[0] as Vector3).x - t3.x, (e3[0] as Vector3).z - t3.z).length()
+		ok("NEGATIVE: a locked door stops its walk-in", d3 >= 0.55, "%s end %.2f m from target" % [str(ent0.get("id", "")), d3])

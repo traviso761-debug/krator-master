@@ -149,8 +149,8 @@ MATS = {
         "glaze": ("ceramic.glaze", (0.48, 0.36, 0.26), 0.6, 1.0), "earth": ("ground.ash.soil", (0.50, 0.44, 0.38), 0.7, 1.4),
         "cloth": ("cloth.canvas", _hex("8A8264"), 0.65, 1.4), "felt": ("cloth.felt", _hex("6A5A48"), 0.6, 1.4),
         "hide": ("hide.leather009", _hex("B59A72"), 0.7, 1.2), "fabric": ("cloth.felt", _hex("C8783E"), 0.6, 1.2),
-        "plate": ("metal.ancient.white", _hex("8E8A80"), 0.7, 1.2), "plateg": ("metal.plate.riveted.painted", _hex("3F5A43"), 0.7, 1.4),
-        "plater": ("metal.plate.riveted.painted", _hex("A8382C"), 0.7, 1.4), "rust": ("metal.rust.plate", _hex("8A5A3A"), 0.7, 1.4),
+        "plate": ("metal.ancient.white", _hex("8E8A80"), 0.7, 1.2), "plateg": ("metal.plate.riveted.painted", _hex("3F5A43"), 0.13, 1.4),
+        "plater": ("metal.plate.riveted.painted", _hex("A8382C"), 0.13, 1.4), "rust": ("metal.rust.plate", _hex("8A5A3A"), 0.7, 1.4),
         "scrap": ("metal.scrap", (0.62, 0.58, 0.52), 0.7, 1.2), "enamel": ("metal.enamel.scoured", _hex("E2D8BC"), 0.7, 0.8),
         "rose": ("metal.painted.chipped", _hex("C88478"), 0.6, 0.8), "lamb": ("glass.frosted", _hex("F0A63A"), 0.6, 0.6),
         "lgreen": ("glass.frosted", _hex("46C27A"), 0.6, 0.6), "nitre": ("ground.salt", (0.94, 0.93, 0.90), 0.7, 1.0),
@@ -1103,7 +1103,7 @@ def tg_door(p: Piece, rect, side, pos, w, h, lamp="lamb", plaster=False):
     p.box("metal", at(w / 2 + 0.55, y + h + 0.42, 0.38), (0.18, 0.06, 0.18), ry=ry, collide=False)
     p.box(lamp, at(w / 2 + 0.55, y + h + 0.3, 0.38), (0.13, 0.18, 0.13), ry=ry, collide=False)
     p.fixture(at(w / 2 + 0.55, y + h + 0.25, 0.5), kind="lamp", floor_y=0.0, ceil_y=y + h + 0.6, rng=5.0, amp=0.7,
-              interior=False)
+              interior=False, has_mesh=True)          # its lantern is drawn above
 
 
 def tg_band(p: Piece, a, b, y, role="band", red="plater", inset=0.02):
@@ -1808,8 +1808,8 @@ def ds_mezcal_still() -> Piece:
     # fermenting vats -> two copper alembics -> worm tubs; the flue at the back wall; bagasse to the fireboxes
     for (vx, vz) in ((-5.3, -5.4), (-3.9, -5.4), (-5.3, -3.6), (-3.9, -3.6)):
         p.vat(vx, vz, r=0.6, h=1.15)
-    p.still(-1.6, -5.0, ry=0.0, scale=1.2)
-    p.still(-1.6, -2.8, ry=0.0, scale=1.0)
+    p.still(-1.6, -5.0, ry=0.0, scale=1.2, flue=False)          # the brick flue below
+    p.still(-1.6, -2.8, ry=0.0, scale=1.0, flue=False)
     with p.fitting("flue"):
         p.box("brick", (-1.6, y + 0.3, -5.9), (0.5, 0.6, 0.6))
         p.box("brick", (-1.6, (y + ys_ + 1.2) / 2, iz0 + 0.25), (0.6, ys_ + 1.2 - y, 0.5))

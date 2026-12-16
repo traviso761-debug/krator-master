@@ -73,6 +73,7 @@ from _native_building_kit import Opening, Piece, style  # noqa: E402
 
 PI = math.pi
 RL, NR = "reedlake", "noahs-regret"
+K.OWN_LAMP_CULTURES.add(RL)      # lamps(p) hangs Reed Lake's clay lamps over the room fixtures itself
 KRA = "KIT-RIDE-ALONG-BUILDINGS.md"
 SRC = {RL: f"{KRA} s5 Wave 3 no. 4 (settlements/reedlake, RL_TRADES gaps)",
        NR: f"{KRA} s5 Wave 3 no. 5 (settlements/noahs-regret, NR_TRADES gaps)"}
@@ -1143,7 +1144,7 @@ def nr_rum_still() -> Piece:
     # fermenting tuns -> the pot still -> the cask store along the right wall
     for (x, z) in ((0.4, s.z0 + 1.0), (2.2, s.z0 + 1.0), (0.4, s.z0 + 2.9)):
         p.tun(x, z, 0.78, 1.5)
-    p.still(4.3, s.z0 + 1.0, ry=0.0)
+    p.still(4.3, s.z0 + 1.0, ry=0.0, flue=False)                 # flue() below
     flue(p, 4.3, s.z0 + 0.55, y + 0.7, bt + 0.9, r=0.13)
     for z in (-2.6, -1.8, 1.0, 1.8, 2.6):
         p.barrel(s.x1 - 0.42, z, r=0.3, h=0.85)

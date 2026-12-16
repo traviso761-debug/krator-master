@@ -1,17 +1,20 @@
 extends SceneTree
 ## GPU inspection shots of the native building packs (godot/data/buildings, written by tools/_native_building_kit.py):
-##   godot --path godot --script res://tools/native_buildings_shots.gd -- --out=<dir> [--pack=<pack>] [--key=<key>]
-## Lays every prototype of every pack (or one pack / one key) through KratorMultikitCity, as a town would, opens the doors,
-## and per piece saves three PNGs: <key>_a.png (front three-quarter, from the street side), <key>_b.png (back
-## three-quarter, the far corner) and <key>_in.png (inside the first enclosed room, from its front looking in, interior
-## lights on; the eye a step in and to the right of the room's middle, looking at its back left). Prints NATIVE_SHOT_OK <png> per shot. Not headless (needs the GPU).
+##   godot --path godot --script res://tools/native_buildings_shots.gd -- --out=<dir> [--pack=<pack>[,<pack>..]] [--key=<key>[,<key>..]]
+## Lays every prototype of every pack (or the named packs / keys) through KratorMultikitCity, as a town would, opens the
+## doors, and per piece saves three PNGs: <key>_a.png (front three-quarter, from the street side), <key>_b.png (back
+## three-quarter, the far corner) and <key>_in.png (inside, interior lights on: the eye where the first door's walk-in
+## ends inside an enclosed room (a door's walk lane is kept clear of fittings), looking on along the walk; a piece with
+## no such door looks into its first enclosed room from its front). Prints NATIVE_SHOTS_PACKS <packs> and NATIVE_SHOT_OK
+## <png> per shot. --pack= / --key= are read from the user args (after --) or, failing that, the engine args. Not
+## headless (needs the GPU).
 
 const DIR := "res://data/buildings"
 const SPACING := 90.0
 
 var out_dir := ""
-var pack_filter := ""
-var key_filter := ""
+var pack_filter: Array = []
+var key_filter: Array = []
 var city: KratorMultikitCity = null
 var city_root: Node3D = null
 var cam: Camera3D = null
@@ -23,14 +26,17 @@ var _warm := 0
 
 
 func _initialize() -> void:
-	for raw in OS.get_cmdline_user_args():
+	var args := OS.get_cmdline_user_args()
+	if args.is_empty():
+		args = OS.get_cmdline_args()
+	for raw in args:
 		var a := String(raw)
 		if a.begins_with("--out="):
 			out_dir = a.trim_prefix("--out=")
 		elif a.begins_with("--pack="):
-			pack_filter = a.trim_prefix("--pack=")
+			pack_filter = Array(a.trim_prefix("--pack=").split(",", false))
 		elif a.begins_with("--key="):
-			key_filter = a.trim_prefix("--key=")
+			key_filter = Array(a.trim_prefix("--key=").split(",", false))
 	if out_dir == "":
 		push_error("native_buildings_shots: --out=<dir> needed")
 		quit(2)
@@ -43,25 +49,28 @@ func _initialize() -> void:
 	var i := 0
 	var files := DirAccess.get_files_at(DIR)
 	files.sort()
+	var rendered: Array = []
 	for f in files:
 		if not f.ends_with(".glb.json"):
 			continue
 		var pk := f.trim_suffix(".glb.json")
-		if pack_filter != "" and pk != pack_filter:
+		if not pack_filter.is_empty() and not (pk in pack_filter):
 			continue
+		rendered.append(pk)
 		var doc: Dictionary = KData.read_json(DIR + "/" + f)
 		var protos: Dictionary = doc.get("prototypes", {})
 		var keys := protos.keys()
 		keys.sort()
 		for pkey in keys:
 			var pm: Dictionary = protos[pkey]
-			if key_filter != "" and str(pm["key"]) != key_filter:
+			if not key_filter.is_empty() and not (str(pm["key"]) in key_filter):
 				continue
 			var x := float(i % 6) * SPACING
 			var z := float(i / 6) * SPACING
 			lots.append({"kit": pk, "key": str(pm["key"]), "v": int(pm["v"]), "x": x, "z": z, "ry": 0.0, "tag": "%s_%d" % [pk, i]})
 			_plan_shots(str(pm["key"]), pm, Vector3(x, 0, z))
 			i += 1
+	print("NATIVE_SHOTS_PACKS ", ",".join(PackedStringArray(rendered)))
 	city_root = city.build_plan({"lots": lots})
 	root.add_child(city_root)
 	KratorKitDoors.set_all_open(city_root.get_meta("door_rig", {}), 1.0, true)
@@ -96,8 +105,30 @@ func _plan_shots(key: String, pm: Dictionary, o: Vector3) -> void:
 	var at := Vector3(c.x, lo.y + ext.y * 0.38, c.z)
 	shots.append({"name": key + "_a", "eye": at + Vector3(d * 0.62, ext.y * 0.55 + 2.0, d * 0.95), "at": at, "fov": 58.0, "interior": false})
 	shots.append({"name": key + "_b", "eye": at + Vector3(-d * 0.75, ext.y * 0.75 + 3.0, -d * 0.8), "at": at, "fov": 58.0, "interior": false})
-	# inside: the first enclosed room, eye near its front edge at 1.6 m, looking to its back
+	# inside: where the first door's walk-in ends inside an enclosed room (its lane is clear of fittings), 1.6 m up,
+	# looking on along the walk
 	var rooms: Array = pm.get("rooms", [])
+	for pd_v in (pm["lighting"].get("portals", []) as Array):
+		var pd: Dictionary = pd_v
+		if str(pd.get("kind", "")) != "door" or not pd.has("walkTo"):
+			continue
+		var wt: Array = pd["walkTo"]
+		var wf: Array = pd["walkFrom"]
+		var p_to := Vector3(float(wt[0]), float(wt[1]), float(wt[2]))
+		var inroom := false
+		for r_v in rooms:
+			var rr: Dictionary = r_v
+			var bb: Array = rr["box"]
+			if bool(rr.get("enclosed", true)) and p_to.x > float(bb[0]) and p_to.x < float(bb[3]) and p_to.z > float(bb[2]) \
+					and p_to.z < float(bb[5]) and p_to.y > float(bb[1]) - 0.3 and p_to.y < float(bb[4]):
+				inroom = true
+				break
+		if not inroom:
+			continue
+		var dir := Vector3(p_to.x - float(wf[0]), 0.0, p_to.z - float(wf[2])).normalized()
+		var e2 := o + p_to + Vector3(0, 1.6, 0) - dir * 0.2
+		shots.append({"name": key + "_in", "eye": e2, "at": e2 + dir * 4.0 + Vector3(0, -0.45, 0), "fov": 78.0, "interior": true})
+		return
 	var room: Dictionary = {}
 	for r_v in rooms:
 		if bool((r_v as Dictionary).get("enclosed", true)):

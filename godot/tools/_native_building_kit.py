@@ -89,7 +89,7 @@ PIECE (one prototype; every method draws into the piece and records its collider
               high_fill=True, oh_high=None, side_fill=True)     lean-to; high_fill=False / oh_high=0 against a taller block
     roof_vault(x0,z0,x1,z1, y, axis='x'|'z', t=0.3)                      barrel vault springing at y; tympana filled
     roof_dome(cx,cz, r, y, rise=None, t=0.22, drum_h=0, role='roof')    dome (on a drum) over a round or slab base
-    roof_cone(cx,cz, r, y, h, overhang=0.6, role='thatch')             conical thatch / tent roof
+    roof_cone(cx,cz, r, y, h, overhang=0.6, role='roof', a0=0)        conical roof (role='thatch' for thatch)
     eave_fill(x0,z0,x1,z1, y, slope, wt, sides)   the wedge between wall tops and a pitched roof's underside (gable, hip and
         shed call it: no light between wall and roof); solid(role, verts, faces) any closed convex solid
   Architecture: cornice(x0,z0,x1,z1, y), band(x0,z0,x1,z1, y, h), merlons(x0,z0,x1,z1, y), colonnade(points, h, r, ...),
@@ -167,6 +167,7 @@ import re
 import struct
 import sys
 import time
+import zlib
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
@@ -223,6 +224,15 @@ DEFAULT_MATS: Dict[str, _M] = {
     "reed": _m("reed.bundle", (0.80, 0.70, 0.45), 0.75, 1.6, res=512),
     "thatch": _m("roof.thatch", (0.70, 0.60, 0.42), 0.75, 2.0),
     "fabric": _m("cloth.rug.wool", (0.60, 0.22, 0.18), 0.75, 1.2, res=512),
+    # masonry and fired brick for the fitted interiors (hearth curbs, oven bases, pits, troughs, stelae, furnaces,
+    # forges, still fireboxes, quarry rock): 'trim' is a culture's ornament (dark wood for yuni, crimson lacquer for
+    # scyvoi, chitin for ash-nomads) and must not stand in for stone. 'stone' falls back to the culture's plinth when
+    # that is stone or rock (mat()).
+    "stone": _m("stone.cut.b", (0.74, 0.71, 0.66), 0.7, 2.0, res=512),
+    "brick": _m("brick.red", (0.72, 0.44, 0.32), 0.75, 1.6, res=512),
+    "brass": _m("metal.brass.burnished", (1.0, 1.0, 1.0), 0.8, 0.8, rb=-0.05, met=0.85, res=512),
+    # the kernel's hanging lamps / lanterns (Piece.fixture draws them; non-structural, never in the walk boxes)
+    "lamp": _m("metal.bronze", (0.62, 0.45, 0.24), 0.6, 1.0, rb=-0.1, met=0.85, res=512),
 }
 
 CULTURE_MATS: Dict[str, Dict[str, _M]] = {
@@ -371,15 +381,98 @@ CULTURE_MATS: Dict[str, Dict[str, _M]] = {
         "band": _m("roof.scale.gilt", _hex("E4B840"), 0.7, 1.0, met=0.6, res=512), "roof": _m("roof.scale.slate", _hex("1C4A8C"), 0.6, 1.6),
         "timber": _m("wood.mahogany", (0.46, 0.26, 0.18), 0.7, 1.2, res=512), "floor": _m("wood.old_wooden_floor_02", (0.50, 0.38, 0.28), 0.7, 2.0),
     },
+    # Kimr pueblos (biomes/labyrinth/KIMR.md s2-4, kits/kimr): adobe / dung-straw plaster over a dry-laid rock plinth,
+    # kaolin-washed inside, viga poles, ochre-red bands; flat terrace roofs of packed adobe
     "kimr": {
-        "wall": _m("rock.old_stone_wall", (0.66, 0.62, 0.56), 0.8, 2.4), "roof": _m("roof.turf", (0.50, 0.52, 0.36), 0.75, 2.0),
+        "wall": _m("earth.adobe", _hex("B48552"), 0.6, 2.4), "wall_in": _m("plaster", _hex("ECE5D3"), 0.45, 2.0),
+        "plinth": _m("rock.old_stone_wall", _hex("8A7A66"), 0.8, 2.4), "trim": _m("wood.beam", (0.42, 0.32, 0.22), 0.65, 1.6, res=512),
+        "band": _m("plaster.ochre", _hex("9C3B23"), 0.35, 1.6, res=512), "roof": _m("earth.adobe", (0.62, 0.48, 0.34), 0.6, 2.4),
         "timber": _m("wood.log.carved", (0.44, 0.34, 0.26), 0.7, 1.6, res=512), "floor": _m("earth.floor.packed", (0.52, 0.44, 0.36), 0.7, 2.0),
+        "stone": _m("rock.old_stone_wall", _hex("8A7A66"), 0.8, 2.0, res=512), "brick": _m("brick.mud.coursed", _hex("A87E56"), 0.7, 1.6, res=512),
     },
+    # Khaayken (kits/yeti/PLAN.md s1-2, materials.json): granite and pycrete, a hide-lined inside, corbelled slab plinths,
+    # carved larch (serge) trim, flagstone floors
     "yeti": {
         "wall": _m("rock.granite.tor", (0.74, 0.74, 0.74), 0.8, 2.4), "roof": _m("roof.scale.slate", (0.50, 0.52, 0.56), 0.75, 1.6),
-        "timber": _m("wood.log.carved", (0.46, 0.36, 0.28), 0.7, 1.6, res=512), "floor": _m("wood.old_wooden_floor_02", (0.52, 0.42, 0.32), 0.7, 2.0),
+        "wall_in": _m("hide.panels.sewn", _hex("DAC8A8"), 0.7, 1.6), "plinth": _m("stone.corbel.slab", _hex("8A8C8A"), 0.8, 2.4),
+        "trim": _m("wood.carved", _hex("A07A50"), 0.55, 1.2, res=512), "band": _m("cloth.felt", _hex("7A2E22"), 0.45, 1.2, res=512),
+        "timber": _m("wood.log.carved", (0.46, 0.36, 0.28), 0.7, 1.6, res=512), "floor": _m("paving.flagstone", _hex("7E7A74"), 0.75, 2.0),
+        "stone": _m("rock.granite.tor", (0.66, 0.66, 0.66), 0.8, 2.0, res=512),
+    },
+    # Locus (kits/locus/NOTES.md, settlements/locus/src/05-palette.js): pastel lime-wash over banco, a deep plinth band,
+    # parabolic openings, flat terraces under canvas sails, plank decks on piles, blue mosaic bands, rusted Ancient steel
+    "locus": {
+        "wall": _m("plaster", _hex("F1D3AD"), 0.45, 2.0), "wall_in": _m("plaster", (0.92, 0.88, 0.80), 0.45, 2.0),
+        "plinth": _m("earth.banco", _hex("8A6A44"), 0.6, 2.4), "trim": _m("earth.banco", _hex("C89A62"), 0.55, 2.0, res=512),
+        "band": _m("mosaic.trencadis", _hex("BDD2E2"), 0.7, 1.2, res=512), "roof": _m("earth.banco", (0.72, 0.62, 0.48), 0.6, 2.4),
+        "timber": _m("wood.beam", (0.46, 0.36, 0.26), 0.65, 1.6, res=512), "floor": _m("wood.old_wooden_floor_02", (0.56, 0.46, 0.34), 0.7, 2.0),
+        "cloth": _m("cloth.canvas.striped", _hex("E6DBC2"), 0.6, 1.5, res=512), "metal": _m("metal.rusty_metal_04", (0.55, 0.42, 0.34), 0.7, 1.2, met=0.5, res=512),
+    },
+    # Lizardmen (kits/lizardmen/DESIGN.md s2): baked ochre brick and polygonal basalt, black lacquer, oxblood leiwen bands,
+    # reed rib roofs, bronze only (verdigris)
+    "lizardmen": {
+        "wall": _m("brick.ochre", _hex("A88050"), 0.75, 1.6), "wall_in": _m("plaster.clay_block_wall", (0.80, 0.70, 0.56), 0.6, 2.0),
+        "plinth": _m("rock.basalt.polygonal", _hex("5E6A5E"), 0.8, 2.4), "trim": _m("wood.lacquer", _hex("2A221C"), 0.6, 1.2, res=512),
+        "band": _m("plaster.ochre", _hex("5A1A16"), 0.35, 1.6, res=512), "roof": _m("reed.layers", _hex("B89A5A"), 0.75, 1.6),
+        "timber": _m("wood.beam", (0.36, 0.26, 0.18), 0.65, 1.6, res=512), "floor": _m("stone.basalt.polished", (0.46, 0.50, 0.46), 0.75, 2.0),
+        "bronze": _m("metal.bronze.verdigris", (0.70, 0.80, 0.70), 0.7, 1.0, rb=-0.05, met=0.7, res=512),
+        "stone": _m("rock.basalt.polygonal", _hex("5E6A5E"), 0.8, 2.0, res=512), "brick": _m("brick.ochre", _hex("A88050"), 0.75, 1.6, res=512),
+        "thatch": _m("reed.layers", _hex("B89A5A"), 0.75, 1.6),
+    },
+    # Beast-riders (kits/beast-riders/README.md, settlements/girder palette): tarred stave walls, red sandstone, steep
+    # cedar-shingle hips, red and gilt carved posts
+    "beast-riders": {
+        "wall": _m("wood.tarred", _hex("6E5238"), 0.7, 1.6), "wall_in": _m("wood.weathered_brown_planks", (0.56, 0.44, 0.32), 0.7, 1.6),
+        "plinth": _m("rock.sandstone.bedded.red", (0.72, 0.52, 0.42), 0.8, 2.4), "trim": _m("wood.carved", _hex("8A2F2A"), 0.5, 1.2, res=512),
+        "band": _m("wood.carved", _hex("B08432"), 0.45, 1.2, res=512), "roof": _m("roof.shingle.cedar", _hex("6A5A44"), 0.75, 1.6),
+        "timber": _m("wood.medieval_wood", _hex("5E4630"), 0.65, 1.6, res=512), "floor": _m("wood.old_wooden_floor_02", (0.50, 0.40, 0.30), 0.7, 2.0),
+        "thatch": _m("roof.thatch", _hex("B09A5A"), 0.75, 2.0),
+    },
+    # Tungang fellgangs (kits/tungang/PLAN.md s2-3): drystone under turf on bell-fir poles, gypsum-plastered rock rooms,
+    # lashed salvage plate, red and ochre paint
+    "tungang": {
+        "wall": _m("rock.old_stone_wall", _hex("8A8274"), 0.8, 2.4), "wall_in": _m("plaster.white_stucco_02", (0.90, 0.88, 0.84), 0.5, 2.0),
+        "plinth": _m("rock.hewn.drillmarked", (0.62, 0.60, 0.56), 0.8, 2.4), "trim": _m("bark.spruce", _hex("9A9284"), 0.65, 1.6, res=512),
+        "band": _m("plaster", _hex("A8321E"), 0.3, 1.6, res=512), "roof": _m("roof.turf", _hex("8E9C5E"), 0.75, 2.0),
+        "timber": _m("bark.spruce", (0.56, 0.52, 0.46), 0.7, 1.6, res=512), "floor": _m("earth.floor.packed", (0.56, 0.50, 0.42), 0.7, 2.0),
+        "metal": _m("metal.rust.plate", (0.60, 0.44, 0.34), 0.7, 1.2, met=0.4, res=512),
+        "stone": _m("rock.hewn.drillmarked", (0.62, 0.60, 0.56), 0.8, 2.0, res=512),
+    },
+    # the Order (godot/tools/build_native_civic_orders.py ORDER_MATS): banco walls, eroded banco plinths, the Order's blue
+    # mosaic band
+    "order": {
+        "wall": _m("earth.banco", (0.78, 0.60, 0.40), 0.6, 2.4), "wall_in": _m("plaster", (0.88, 0.84, 0.76), 0.45, 2.0),
+        "plinth": _m("earth.banco.eroded", (0.52, 0.40, 0.30), 0.6, 2.4, res=512), "trim": _m("stone.cut", (0.80, 0.74, 0.64), 0.7, 2.0, res=512),
+        "band": _m("paving.marble_mosaic_tiles", (0.62, 0.74, 1.0), 0.7, 1.2, res=512), "roof": _m("earth.banco", (0.70, 0.56, 0.42), 0.6, 2.4),
+        "floor": _m("paving.flagstone", (0.62, 0.58, 0.52), 0.7, 2.0),
+    },
+    # Islanders (kits/islanders/README.md): rumah on piles, dark tarred timber, red-black-white painted gables, carved red
+    # posts, black palm-fibre thatch, coral-stone footings
+    "islanders": {
+        "wall": _m("wood.tarred", _hex("3A2A20"), 0.7, 1.6), "wall_in": _m("wood.bamboo_wall", _hex("C8B080"), 0.7, 1.6),
+        "plinth": _m("rock.coral_stone_wall", _hex("D8CCB4"), 0.8, 2.4), "trim": _m("wood.carved.reddish", _hex("9A2A1E"), 0.55, 1.2, res=512),
+        "band": _m("plaster", _hex("ECE4D0"), 0.3, 1.6, res=512), "roof": _m("leaf.palm.thatch", _hex("625648"), 0.75, 2.0),
+        "thatch": _m("leaf.palm.thatch", _hex("625648"), 0.75, 2.0), "timber": _m("wood.tarred", _hex("3A2A20"), 0.7, 1.6, res=512),
+        "floor": _m("wood.old_wooden_floor_02", (0.46, 0.36, 0.26), 0.7, 2.0),
+        "stone": _m("rock.coral_stone_wall", _hex("D8CCB4"), 0.8, 2.0, res=512),
     },
 }
+
+
+_STONE_LIBS = ("stone.", "rock.")
+
+# how each culture hangs its room lights (Piece.lamp); a culture not listed hangs a bronze lantern
+LAMP_KIND = {"kimr": "bowl", "yeti": "bowl", "screamers": "bowl", "reedlake": "bowl", "desert-nomads": "bowl",
+             "ash-nomads": "bowl", "islanders": "bowl", "lizardmen": "bowl", "tungang": "bowl"}
+# electrified cultures keep the runtime's own switchable housings (no lamp drawn into the piece)
+ELECTRIC_CULTURES = {"port", "pylon", "noahs-regret"}
+# cultures whose builder draws its own lamps over the fixtures afterwards (it adds the culture here at import)
+OWN_LAMP_CULTURES: set = set()
+
+
+def _thatch_lib(lib: str) -> bool:
+    """A thatch / leaf roof covering (left out of the walk boxes, as towns' KratorKitWalkBoxes leave out 'thatch' fams)."""
+    return "thatch" in lib or lib.startswith("leaf.")
 
 
 def _spec_from(culture: str, role: str, m: _M) -> PBRMatSpec:
@@ -389,9 +482,14 @@ def _spec_from(culture: str, role: str, m: _M) -> PBRMatSpec:
 
 
 def mat(culture: str, role: str) -> PBRMatSpec:
-    """One preset material: the culture's own if it has one for that role, else the shared default."""
-    m = CULTURE_MATS.get(culture, {}).get(role) or DEFAULT_MATS[role]
-    return _spec_from(culture, role, m)
+    """One preset material: the culture's own if it has one for that role, else the shared default ('stone' falls back
+    to the culture's plinth when that is stone or rock)."""
+    cm = CULTURE_MATS.get(culture, {})
+    m = cm.get(role)
+    if m is None and role == "stone" and cm.get("plinth") and cm["plinth"][0].startswith(_STONE_LIBS):
+        pl = cm["plinth"]
+        m = (pl[0], pl[1], pl[2], pl[3], pl[4], pl[5], 512)
+    return _spec_from(culture, role, m or DEFAULT_MATS[role])
 
 
 def culture_mats(culture: str) -> Dict[str, PBRMatSpec]:
@@ -444,6 +542,7 @@ class CultureStyle:
     palette: Tuple[str, ...] = ()
     ornament: str = ""
     lineage: str = "native"
+    ladders: bool = False          # pueblo access: build_shell leans a ladder up the front to a flat roof terrace
 
     @property
     def mats(self) -> Dict[str, PBRMatSpec]:
@@ -499,10 +598,29 @@ STYLES: Dict[str, CultureStyle] = {
                          (0.9, 1.6, 0.9, True), True, ("#DFA848", "#D87654", "#24628C"), "arcades, iron balconies"),
     "ria": CultureStyle("ria", 0.35, 3.4, 3.2, 2.4, 1.2, "hip", 34, 0.7, 0.0, 0.45, True, 0,
                         (0.9, 1.4, 0.9, False), False, ("#1C4A8C", "#485284", "#E4B840"), "cavetto cornice, swan finials"),
-    "kimr": CultureStyle("kimr", 0.5, 2.8, 2.6, 2.2, 1.1, "gable", 35, 0.5, 0.0, 0.2, False, 0,
-                         (0.5, 0.6, 1.2, False), False, (), "mammoth bone ribs"),
+    # pueblo: stepped flat-roofed room blocks (2.4-2.8 m storeys), parapets with mammoth ribs, ladders to the terraces
+    "kimr": CultureStyle("kimr", 0.5, 2.7, 2.6, 2.2, 1.1, "flat", 0, 0.0, 0.7, 0.3, False, 0.02,
+                         (0.5, 0.6, 1.2, False), False, ("#B48552", "#9C3B23", "#ECE5D3", "#D0A03C"),
+                         "vigas, ochre hand-prints, horn-capped ladder poles, mammoth-rib parapets", ladders=True),
     "yeti": CultureStyle("yeti", 0.5, 3.4, 3.0, 2.8, 1.4, "gable", 38, 0.6, 0.0, 0.3, False, 0,
-                         (0.7, 0.9, 1.2, False), False, (), "snow eaves"),
+                         (0.7, 0.9, 1.2, False), False, ("#8A8C8A", "#DAC8A8", "#A07A50", "#7A2E22"), "snow eaves"),
+    "locus": CultureStyle("locus", 0.3, 3.2, 3.0, 2.4, 1.2, "flat", 0, 0.0, 0.7, 0.4, True, 0,
+                          (0.8, 1.2, 1.0, True), True, ("#F1D3AD", "#E9C3B4", "#C3DCC6", "#BDD2E2", "#8A6A44"),
+                          "pastel lime-wash, deep plinth band, parabolic openings, canvas sails"),
+    "lizardmen": CultureStyle("lizardmen", 0.45, 3.8, 3.2, 2.4, 1.4, "flat", 0, 0.0, 0.45, 0.35, False, 0.03,
+                              (0.45, 0.45, 2.0, False), False, ("#A88050", "#5A1A16", "#4A8A7A", "#E4DCC6"),
+                              "oxblood leiwen band, verdigris collars, horns"),
+    "beast-riders": CultureStyle("beast-riders", 0.26, 3.4, 3.0, 2.7, 1.3, "hip", 48, 0.6, 0.0, 0.35, False, 0,
+                                 (0.7, 0.8, 1.2, False), False, ("#6E5238", "#8A2F2A", "#2F6A5A", "#B08432"),
+                                 "red lacquer eave band, verdigris hip ribs, beast-head finials"),
+    "tungang": CultureStyle("tungang", 0.6, 3.0, 2.8, 2.25, 1.2, "flat", 0, 0.0, 0.0, 0.1, False, 0,
+                            (0.6, 0.5, 1.6, False), False, ("#8A8274", "#8E9C5E", "#A8321E", "#C8902E"),
+                            "turf roofs on bell-fir poles, lashed salvage plate"),
+    "order": CultureStyle("order", 0.45, 3.4, 3.0, 2.4, 1.2, "flat", 33, 0.45, 0.0, 0.15, False, 0,
+                          (0.9, 1.3, 1.0, False), False, ("#B4683E", "#2E5A8A"), "the Order's blue band"),
+    "islanders": CultureStyle("islanders", 0.2, 3.2, 3.0, 2.3, 1.2, "gable", 40, 0.9, 0.0, 0.5, False, 0,
+                              (0.8, 0.9, 1.0, False), False, ("#3A2A20", "#9A2A1E", "#ECE4D0", "#625648"),
+                              "painted red-black-white boards, horned ridge, carved red posts"),
 }
 
 
@@ -594,6 +712,13 @@ _BOX_FACES = [
 ]
 
 
+def _seed(*parts) -> int:
+    """A random seed from stable data (CRC32 of the parts' text, floats to the cm): the same piece gives the same
+    numbers in every run (Python's hash() of a str is salted per process, so shelves drifted by ~100 tris a bake)."""
+    txt = "|".join(f"{p_:.2f}" if isinstance(p_, float) else str(p_) for p_ in parts)
+    return zlib.crc32(txt.encode("utf-8")) & 0x7FFFFFFF
+
+
 def _yaw_of(dx: float, dz: float) -> float:
     """rot_y angle that maps local +x onto (dx, 0, dz)."""
     return math.atan2(-dz, dx)
@@ -626,10 +751,17 @@ class Piece:
         self.io: Optional[Dict[str, Any]] = None
         self.meta: Dict[str, Any] = {}
         self.y0 = 0.0
-        self.non_structural: set = {"fabric"}
+        self.non_structural: set = {"fabric", "band", "lamp"}   # ornament: no walk boxes (towns' KratorKitWalkBoxes too)
         self._door_id = 0
         self._fittings: List[Dict[str, Any]] = []
         self._fit_depth = 0
+        self._grounds: List[Tuple[float, float, float, float, float]] = []   # slabs / decks: (x0, z0, x1, z1, top)
+        self._level: Optional[float] = None                                 # `with p.level(y)`: fittings' default floor
+        self._walls: List[Dict[str, Any]] = []                              # every wall() (faces, batter, openings)
+        self.stairs_rec: List[Dict[str, Any]] = []                          # every stairs(): foot and landing
+        self._flues: List[Dict[str, Any]] = []                              # flues worked out to the roof at compile
+        self.flues_rec: List[Dict[str, Any]] = []
+        self._passes_done = False
 
     # -- materials --------------------------------------------------------------------------------------------------
     def add_mat(self, role: str, spec_or_culture, lib: Optional[str] = None, **kw) -> str:
@@ -870,6 +1002,7 @@ class Piece:
         else:
             self.box(role, ((x0 + x1) / 2, h / 2, (z0 + z1) / 2), (x1 - x0, h, z1 - z0))
         self.y0 = max(self.y0, h)
+        self._grounds.append((min(x0, x1), min(z0, z1), max(x0, x1), max(z0, z1), h))
         return h
 
     def floor(self, x0: float, z0: float, x1: float, z1: float, y: float, t: float = 0.18,
@@ -888,14 +1021,27 @@ class Piece:
 
     def wall(self, a: Vec2, b: Vec2, h: float, t: Optional[float] = None, y0: Optional[float] = None,
              openings: Sequence[Opening] = (), role: str = "wall", batter: Optional[float] = None,
-             probe: bool = True, collide: bool = True, inner_role: Optional[str] = None, ext: float = 0.0) -> Dict[str, Any]:
-        """A straight wall on the centre line a->b, from y0 (default self.y0... the ground slab top for doors at grade:
-        walls stand on y=0 so their foot meets the ground; openings' sills are measured from self.y0). `ext` lengthens
-        both ends (corner overlap). Returns {'d', 'n', 'len', 'mid'}."""
+             probe: bool = True, collide: bool = True, inner_role: Optional[str] = None, ext: float = 0.0,
+             floor_y: Optional[float] = None, _layer: Optional[str] = None) -> Dict[str, Any]:
+        """A straight wall on the centre line a->b, from y0 (default: the ground, y = 0, so its foot meets the ground;
+        openings' sills are then measured from self.y0, the slab top). `ext` lengthens both ends (corner overlap).
+        floor_y: the floor openings are measured from when it differs from y0 (a ring wall standing on the ground round
+        a raised platform). Returns {'d', 'n', 'len', 'mid', 'top', 'raised'}.
+          - An opening whose head would reach the wall top: a window shrinks to fit (or is left out, with a warning); a
+            door / gate / arch / hole keeps its height and the wall is raised locally over it (two piers and a lintel or
+            arched head above the wall top; 'raised' lists (u0, u1, head top) of each).
+          - Battered walls (batter > 0) keep their arched heads and frames on the leaning face, and their coursing
+            horizontal (the leaning faces are solids with world-planar UVs).
+          - A wall thicker than 0.9 m is built in three layers: the middle 0.9 m with the openings as given, the outer
+            layers with doors / gates / arches splayed 0.25 m wider each side (towns' KratorKitWalkBoxes cut a door's
+            portal only 0.45 m either side of its centre line; the splay keeps the rest of the reveal clear)."""
         t = self.style.wall_t if t is None else t
         batter = self.style.batter if batter is None else batter
         base = 0.0 if y0 is None else y0
-        fl = self.y0 if y0 is None else y0         # the floor openings are measured from
+        fl = floor_y if floor_y is not None else (self.y0 if y0 is None else y0)         # the floor openings are measured from
+        top = fl + h if y0 is None else y0 + h
+        if _layer is None and t > 0.9 + 1e-6 and any(op.kind in ("door", "gate", "arch", "hole") for op in openings):
+            return self._thick_wall(a, b, h, t, y0, openings, role, batter, probe, collide, ext, floor_y)
         ax, az = a
         bx, bz = b
         dx, dz = bx - ax, bz - az
@@ -905,11 +1051,15 @@ class Piece:
         n = np.array([-d[2], 0.0, d[0]])
         mid = np.array([(ax + bx) / 2, 0.0, (az + bz) / 2])
         L2 = L + 2 * ext
-        top = fl + h if y0 is None else y0 + h
-        H = top - base
         yaw = _yaw_of(d[0], d[2])
         R = rot_y(yaw)
         st = self.style
+        n_off = 0.0 if _layer is None else float(_layer.split(":")[1])     # a thick wall's layer: its centre line offset
+        mid = mid + n * n_off
+
+        def nout(y):                       # the (+n) face's offset from this wall's centre line at height y
+            return t / 2 - batter * (y - base)
+
         ops = []
         for op in openings:
             kind = op.kind
@@ -927,33 +1077,44 @@ class Piece:
             assert u0 > -L2 / 2 + 0.05 and u1 < L2 / 2 - 0.05, f"{self.key}: opening {op} does not fit wall len {L2:.2f}"
             y_bot = fl + sill
             y_top = y_bot + hh
-            assert y_top < top - 0.05, f"{self.key}: opening top {y_top:.2f} >= wall top {top:.2f}"
+            raised = False
+            if y_top > top - 0.05:
+                if kind == "window":
+                    hh = top - 0.15 - y_bot
+                    if hh < 0.3:
+                        print(f"  WARNING {self.key}: window at u={op.u:.2f} has no room under the wall top {top:.2f}: left out")
+                        continue
+                    y_top = y_bot + hh
+                    arch = "flat"
+                else:
+                    raised = True          # the wall is raised locally over it (piers + head above the wall top)
             # an arched head rises ABOVE the opening's height (h = the springing line, the clear height at the jambs and
             # the door leaf's height); the rise shrinks to the wall left above it, and under 0.12 m the head goes flat
             rise = 0.0
+            head = top
             if arch in ("round", "pointed"):
-                rise = min(w / 2 if arch == "round" else w * 0.62, max(0.0, top - y_top - 0.15))
+                full = w / 2 if arch == "round" else w * 0.62
+                rise = full if raised else min(full, max(0.0, top - y_top - 0.15))
                 if rise < 0.12:
                     rise, arch = 0.0, "flat"
-            ops.append(dict(op=op, u0=u0, u1=u1, yb=y_bot, yt=y_top + rise, arch=arch, rise=rise, w=w, h=hh))
+            if raised:
+                head = y_top + rise + 0.35
+            ops.append(dict(op=op, u0=u0, u1=u1, yb=y_bot, yt=y_top + rise, arch=arch, rise=rise, w=w, h=hh,
+                            raised=raised, head=head))
         ops.sort(key=lambda o: o["u0"])
 
         def P(u: float, y: float, nn: float = 0.0) -> np.ndarray:
             return mid + d * u + n * nn + np.array([0.0, y, 0.0])
 
         def block(u0: float, u1: float, ya: float, yb: float, rl: str = role, coll: bool = collide) -> None:
+            u0, u1 = max(u0, -L2 / 2), min(u1, L2 / 2)
             if u1 - u0 < 1e-4 or yb - ya < 1e-4:
                 return
             if batter <= 1e-6:
                 c = P((u0 + u1) / 2, (ya + yb) / 2)
                 self.box(rl, tuple(c), (u1 - u0, yb - ya, t), rot=R, collide=coll)
             else:
-                def nout(y):
-                    return t / 2 - batter * (y - base)
-                poly = [(ya, -t / 2), (ya, nout(ya)), (yb, nout(yb)), (yb, -t / 2)]
-                org = P(u0, 0.0)
-                # ax_u = up, ax_v = n  -> extrusion along up x n = d
-                self.prism(rl, poly, tuple(org), (0, 1, 0), tuple(n), u1 - u0, collide=False)
+                self._wslab(rl, mid, d, n, [(u0, ya), (u1, ya), (u1, yb), (u0, yb)], -t / 2, nout)
                 if coll:
                     tm = (t / 2 + (nout(ya) + nout(yb)) / 2) / 2
                     c = P((u0 + u1) / 2, (ya + yb) / 2, ((nout(ya) + nout(yb)) / 2 - t / 2) / 2)
@@ -961,19 +1122,27 @@ class Piece:
 
         cur = -L2 / 2
         piers = []
+        raised_rec = []
         for o in ops:
+            pw = 0.3 if o["raised"] else 0.0
             block(cur, o["u0"], base, top)
             piers.append((cur, o["u0"]))
             # below the sill
             block(o["u0"], o["u1"], base, o["yb"])
+            htop = o["head"]
+            if o["raised"]:
+                # the raised gateway: piers either side from the wall top to the head, a coping slab over it
+                block(o["u0"] - pw, o["u0"], top, htop)
+                block(o["u1"], o["u1"] + pw, top, htop)
+                raised_rec.append((o["u0"] - pw, o["u1"] + pw, htop))
             # above the head
-            if o["rise"] > 1e-3 and batter <= 1e-6:
+            if o["rise"] > 1e-3:
                 k = 8
                 ys = o["yt"] - o["rise"]          # spring line
                 cx = (o["u0"] + o["u1"]) / 2
                 hw = (o["u1"] - o["u0"]) / 2
 
-                def curve(u):
+                def curve(u, o=o, ys=ys, cx=cx, hw=hw):
                     x = (u - cx) / hw
                     if o["arch"] == "round":
                         return ys + o["rise"] * math.sqrt(max(0.0, 1 - x * x))
@@ -982,30 +1151,33 @@ class Piece:
                     xc = hw - rad if x >= 0 else -(hw - rad)
                     xx = abs((u - cx)) if x >= 0 else -abs(u - cx)
                     return ys + math.sqrt(max(0.0, rad * rad - (xx - xc) ** 2))
-                # jambs up to the spring are open; head slices from the curve to top
+                # jambs up to the spring are open; head slices from the curve to the wall top (or the raised head)
                 for i in range(k):
                     ua = o["u0"] + (o["u1"] - o["u0"]) * i / k
                     ub = o["u0"] + (o["u1"] - o["u0"]) * (i + 1) / k
                     ya_, yb_ = curve(ua), curve(ub)
-                    poly = [(ua, ya_), (ub, yb_), (ub, top), (ua, top)]
-                    org = mid - n * (t / 2)
-                    self.prism(role, poly, tuple(org), tuple(d), (0, 1, 0), t if np.cross(d, [0, 1, 0]) @ n > 0 else -t)
+                    poly = [(ua, ya_), (ub, yb_), (ub, htop), (ua, htop)]
+                    if batter <= 1e-6:
+                        org = mid - n * (t / 2)
+                        self.prism(role, poly, tuple(org), tuple(d), (0, 1, 0), t if np.cross(d, [0, 1, 0]) @ n > 0 else -t)
+                    else:
+                        self._wslab(role, mid, d, n, poly, -t / 2, nout)
                 if collide:
-                    c = P(cx, (ys + o["rise"] * 0.7 + top) / 2)
-                    self._collide_box(tuple(c), (o["u1"] - o["u0"], max(0.05, top - ys - o["rise"] * 0.7), t), R)
-                if o["op"].frame and o["op"].kind != "hole":
-                    self._arch_ring(o, mid, d, n, t, curve)
+                    c = P(cx, (ys + o["rise"] * 0.7 + htop) / 2)
+                    self._collide_box(tuple(c), (o["u1"] - o["u0"], max(0.05, htop - ys - o["rise"] * 0.7), t), R)
+                if o["op"].frame and o["op"].kind != "hole" and _layer in (None, "mid:0"):
+                    self._arch_ring(o, mid, d, n, t, curve, nout if batter > 1e-6 else None)
             else:
-                block(o["u0"], o["u1"], o["yt"], top)
-            if o["op"].frame and o["op"].kind in ("door", "gate", "window", "arch"):
-                self._opening_frame(o, mid, d, n, t, R)
+                block(o["u0"], o["u1"], o["yt"], htop)
+            if o["op"].frame and o["op"].kind in ("door", "gate", "window", "arch") and _layer in (None, "mid:0"):
+                self._opening_frame(o, mid, d, n, t, R, nout if batter > 1e-6 else None)
             cur = o["u1"]
         block(cur, L2 / 2, base, top)
         piers.append((cur, L2 / 2))
         if inner_role:
             pass  # interior render is drawn by rooms' wall_in lining when asked (kept simple: single material walls)
-        # portals
-        for o in ops:
+        # portals (a thick wall's outer layers record none)
+        for o in ops if _layer in (None, "mid:0") else ():
             op = o["op"]
             if op.kind in ("door", "gate", "arch"):
                 outn = n * (1 if op.out >= 0 else -1)
@@ -1013,7 +1185,7 @@ class Piece:
                 yaw_p = math.atan2(outn[0], outn[2])
                 rec = {
                     "id": f"{self.key}.d{self._door_id}", "pos": [round(float(c[0]), 4), round(float(c[1]), 4), round(float(c[2]), 4)],
-                    "yaw": round(yaw_p, 6), "sign": 1, "w": round(o["w"], 4), "h": round(o["h"] if o["rise"] <= 0 else o["h"], 4),
+                    "yaw": round(yaw_p, 6), "sign": 1, "w": round(o["w"], 4), "h": round(o["h"], 4),
                     "t": 0.07, "doorKind": "swing", "pair": bool(op.pair if op.pair is not None else o["w"] >= 1.75),
                     "style": op.style, "archway": op.kind == "arch", "explicit": True, "kind": "door",
                     "walkFrom": [round(float(v), 4) for v in (c + outn * op.approach)],
@@ -1034,37 +1206,106 @@ class Piece:
                 if op.shutters:
                     for s in (-1, 1):
                         cu = (o["u0"] if s < 0 else o["u1"]) + s * o["w"] / 4
-                        cc = P(cu, (o["yb"] + o["yt"]) / 2, t / 2 + 0.03)
+                        ym = (o["yb"] + o["yt"]) / 2
+                        cc = P(cu, ym, nout(ym) + 0.03)
                         self.box("plank", tuple(cc), (o["w"] / 2, o["h"] - 0.05, 0.035), rot=R, collide=False)
         # wall probe: the longest solid pier
-        if probe and piers:
+        if probe and piers and _layer in (None, "mid:0"):
             pu0, pu1 = max(piers, key=lambda p: p[1] - p[0])
             if pu1 - pu0 >= 1.4:
                 c = P((pu0 + pu1) / 2, fl)
                 self.wall_probes.append({"from": [round(float(v), 4) for v in (c + n * 2.2)],
                                          "to": [round(float(v), 4) for v in (c - n * 1.6)]})
-        return {"d": d, "n": n, "len": L2, "mid": mid, "top": top}
+        if _layer is None:
+            self._walls.append({"mid": (float(mid[0]), float(mid[2])), "d": (float(d[0]), float(d[2])),
+                                "n": (float(n[0]), float(n[2])), "len": L2, "t": t, "batter": batter, "base": base,
+                                "top": top, "ops": [(o["u0"], o["u1"], o["yb"], max(o["yt"], o["head"] if o["raised"] else 0.0))
+                                                    for o in ops]})
+        return {"d": d, "n": n, "len": L2, "mid": mid, "top": top, "raised": raised_rec}
 
-    def _opening_frame(self, o, mid, d, n, t, R) -> None:
-        """Jamb and lintel trim (timber for door/window, trim stone for arches) proud of both faces by 3 cm."""
+    def _thick_wall(self, a, b, h, t, y0, openings, role, batter, probe, collide, ext, floor_y) -> Dict[str, Any]:
+        """wall() over 0.9 m thick: a 0.9 m middle layer with the openings as given, and two outer layers whose doors /
+        gates / arches / holes are 0.5 m wider (a splayed reveal), so the voxel walk boxes keep the whole reveal clear."""
+        tm = 0.9
+        to = (t - tm) / 2
+        L = math.hypot(b[0] - a[0], b[1] - a[1]) + 2 * ext
+        wide = []
+        st = self.style
+        for op in openings:
+            if op.kind in ("door", "gate", "arch", "hole"):
+                w = op.w or (st.door_w if op.kind != "gate" else max(2.2, st.door_w * 1.8))
+                room_ = 2 * min(op.u - w / 2 + L / 2, L / 2 - (op.u + w / 2)) - 0.12
+                wide.append(dataclasses.replace(op, w=w + max(0.0, min(0.5, room_)), frame=False))
+            else:
+                wide.append(dataclasses.replace(op, frame=False))
+        res = self.wall(a, b, h, tm, y0, openings, role, 0.0, probe, collide, None, ext, floor_y, _layer="mid:0")
+        self.wall(a, b, h, to, y0, wide, role, batter, False, collide, None, ext, floor_y, _layer=f"out:{tm / 2 + to / 2}")
+        self.wall(a, b, h, to, y0, wide, role, 0.0, False, collide, None, ext, floor_y, _layer=f"in:{-(tm / 2 + to / 2)}")
+        base = 0.0 if y0 is None else y0
+        top = res["top"]
+        d, n, mid = res["d"], res["n"], res["mid"]
+        self._walls.append({"mid": (float(mid[0]), float(mid[2])), "d": (float(d[0]), float(d[2])), "n": (float(n[0]), float(n[2])),
+                            "len": res["len"], "t": t, "batter": batter, "base": base, "top": top,
+                            "ops": [w_ for w_ in self._walls_ops_from(openings, L, top, floor_y, y0)]})
+        return res
+
+    def _walls_ops_from(self, openings, L, top, floor_y, y0):
+        st = self.style
+        fl = floor_y if floor_y is not None else (self.y0 if y0 is None else y0)
+        for op in openings:
+            if op.kind == "window":
+                w, hh, sill = op.w or st.window[0], op.h or st.window[1], op.sill or st.window[2]
+            else:
+                w = op.w or (st.door_w if op.kind != "gate" else max(2.2, st.door_w * 1.8))
+                hh, sill = op.h or (st.door_h if op.kind != "gate" else max(st.door_h, 2.6)), op.sill
+            yield (op.u - w / 2, op.u + w / 2, fl + sill, min(top, fl + sill + hh + w / 2))
+
+    def _wslab(self, role: str, mid, d, n, poly: Sequence[Vec2], n_in: float, n_out, collide: bool = False) -> None:
+        """A slab of a wall between the face n_in (offset along n from the centre line `mid`, constant) and the face
+        n_out(y) (offset at height y: a battered face), over the convex polygon `poly` of (u along d, y) points. A solid
+        with world-planar UVs: coursed brick and stone stay horizontal on a leaning face."""
+        up = np.array([0.0, 1.0, 0.0])
+        k = len(poly)
+        verts = [tuple(mid + d * u + up * y + n * n_in) for (u, y) in poly] + \
+                [tuple(mid + d * u + up * y + n * float(n_out(y))) for (u, y) in poly]
+        faces = [tuple(range(k)), tuple(range(k, 2 * k))] + [(i, (i + 1) % k, k + (i + 1) % k, k + i) for i in range(k)]
+        self.solid(role, verts, faces)
+
+    def _opening_frame(self, o, mid, d, n, t, R, nfn=None) -> None:
+        """Jamb and lintel trim (timber for door/window, trim stone for arches) proud of both faces by 3 cm (of the
+        leaning face too, on a battered wall)."""
         kind = o["op"].kind
         role = "trim" if kind in ("arch", "gate") or o["rise"] > 0 else "timber"
         fw = 0.10
         for side in (o["u0"] - fw / 2, o["u1"] + fw / 2):
             yb, yt = o["yb"], (o["yt"] - o["rise"]) if o["rise"] > 0 else o["yt"]
-            c = mid + d * side + np.array([0, (yb + yt) / 2, 0])
-            self.box(role, tuple(c), (fw, yt - yb, t + 0.06), rot=R, collide=False)
+            if nfn is None:
+                c = mid + d * side + np.array([0, (yb + yt) / 2, 0])
+                self.box(role, tuple(c), (fw, yt - yb, t + 0.06), rot=R, collide=False)
+            else:
+                self._wslab(role, mid, d, n, [(side - fw / 2, yb), (side + fw / 2, yb), (side + fw / 2, yt), (side - fw / 2, yt)],
+                            -t / 2 - 0.03, lambda y: nfn(y) + 0.03)
         if o["rise"] <= 0:
-            c = mid + d * ((o["u0"] + o["u1"]) / 2) + np.array([0, o["yt"] + fw / 2, 0])
-            self.box(role, tuple(c), (o["u1"] - o["u0"] + 2 * fw, fw, t + 0.06), rot=R, collide=False)
+            if nfn is None:
+                c = mid + d * ((o["u0"] + o["u1"]) / 2) + np.array([0, o["yt"] + fw / 2, 0])
+                self.box(role, tuple(c), (o["u1"] - o["u0"] + 2 * fw, fw, t + 0.06), rot=R, collide=False)
+            else:
+                ua, ub = o["u0"] - fw, o["u1"] + fw
+                self._wslab(role, mid, d, n, [(ua, o["yt"]), (ub, o["yt"]), (ub, o["yt"] + fw), (ua, o["yt"] + fw)],
+                            -t / 2 - 0.03, lambda y: nfn(y) + 0.03)
         if kind == "window":
-            c = mid + d * ((o["u0"] + o["u1"]) / 2) + np.array([0, o["yb"] - 0.04, 0]) + n * 0.03
-            self.box("trim", tuple(c), (o["u1"] - o["u0"] + 0.16, 0.08, t + 0.12), rot=R, collide=False)
+            if nfn is None:
+                c = mid + d * ((o["u0"] + o["u1"]) / 2) + np.array([0, o["yb"] - 0.04, 0]) + n * 0.03
+                self.box("trim", tuple(c), (o["u1"] - o["u0"] + 0.16, 0.08, t + 0.12), rot=R, collide=False)
+            else:
+                ua, ub = o["u0"] - 0.08, o["u1"] + 0.08
+                self._wslab("trim", mid, d, n, [(ua, o["yb"] - 0.08), (ub, o["yb"] - 0.08), (ub, o["yb"]), (ua, o["yb"])],
+                            -t / 2 - 0.03, lambda y: nfn(y) + 0.09)
 
-    def _arch_ring(self, o, mid, d, n, t, curve) -> None:
-        """An archivolt ring: k voussoir blocks following the intrados, proud 3 cm of both faces."""
+    def _arch_ring(self, o, mid, d, n, t, curve, nfn=None) -> None:
+        """An archivolt ring: k voussoir blocks following the intrados, proud 3 cm of both faces (of the leaning face
+        too, on a battered wall)."""
         k = 9
-        cx = (o["u0"] + o["u1"]) / 2
         for i in range(k):
             ua = o["u0"] + (o["u1"] - o["u0"]) * i / k
             ub = o["u0"] + (o["u1"] - o["u0"]) * (i + 1) / k
@@ -1082,11 +1323,13 @@ class Piece:
             p1 = (ub, yb)
             p2 = (ub + nrm2[0] * th, yb + nrm2[1] * th)
             p3 = (ua + nrm2[0] * th, ya + nrm2[1] * th)
-            org = mid - n * (t / 2 + 0.03)
-            dep = t + 0.06
-            sgn = 1 if float(np.cross(d, [0, 1, 0]) @ n) > 0 else -1
-            self.prism("trim", [p0, p1, p2, p3], tuple(org), tuple(d), (0, 1, 0), dep * sgn)
-        _ = cx
+            if nfn is None:
+                org = mid - n * (t / 2 + 0.03)
+                dep = t + 0.06
+                sgn = 1 if float(np.cross(d, [0, 1, 0]) @ n) > 0 else -1
+                self.prism("trim", [p0, p1, p2, p3], tuple(org), tuple(d), (0, 1, 0), dep * sgn)
+            else:
+                self._wslab("trim", mid, d, n, [p0, p1, p2, p3], -t / 2 - 0.03, lambda y: nfn(y) + 0.03)
 
     def _grille(self, o, mid, d, n, t, R) -> None:
         nb = max(2, int((o["u1"] - o["u0"]) / 0.13))
@@ -1120,34 +1363,67 @@ class Piece:
     def compound_wall(self, x0: float, z0: float, x1: float, z1: float, h: float = 2.6, t: Optional[float] = None,
                       gates: Optional[Dict[str, Sequence[Opening]]] = None, role: str = "wall", coping: bool = True,
                       skip: Sequence[str] = ()) -> None:
-        """Courtyard/compound walls (rect_walls standing on y=0 with a coping course). Gates: Opening(kind='gate')."""
+        """Courtyard/compound walls (four walls on y = 0 around the centre-line rectangle, front/back full width, sides
+        between) with a coping course. Gates: Opening(kind='gate'); a gate taller than the wall raises the wall only
+        over itself (piers and a head, coped), never the whole wall."""
         t = (self.style.wall_t * 0.8) if t is None else t
-        need = [o.sill + (o.h or max(self.style.door_h, 2.6)) for ops in (gates or {}).values() for o in ops]
-        h = max([h] + [n_ + 0.45 for n_ in need])
-        self.rect_walls(x0, z0, x1, z1, h, t, gates or {}, role, batter=0.0, y0=0.0, skip=skip)
-        if coping:
-            for (a, b, c, dd) in ((x0 - t / 2, z1, x1 + t / 2, z1), (x0 - t / 2, z0, x1 + t / 2, z0)):
-                if (dd == z1 and "front" in skip) or (dd == z0 and "back" in skip):
-                    continue
-                self._coping_run((a, b), (c, dd), h, t, gates, "front" if dd == z1 else "back")
-            for (a, b, c, dd, s) in ((x0, z0 + t / 2, x0, z1 - t / 2, "left"), (x1, z0 + t / 2, x1, z1 - t / 2, "right")):
-                if s in skip:
-                    continue
-                self._coping_run((a, b), (c, dd), h, t, gates, s)
+        gates = gates or {}
+        runs = {"front": ((x0, z1), (x1, z1), t / 2), "back": ((x1, z0), (x0, z0), t / 2),
+                "right": ((x1, z1 - t / 2), (x1, z0 + t / 2), 0.0), "left": ((x0, z0 + t / 2), (x0, z1 - t / 2), 0.0)}
+        res = {}
+        for side, (a, b, ex) in runs.items():
+            if side in skip:
+                continue
+            res[side] = self.wall(a, b, h, t, 0.0, gates.get(side, ()), role, 0.0, True, ext=ex)
+        if not coping:
+            return
+        # copings meet without overlapping: front/back run over the side copings' ends (+5 cm overhang either way),
+        # the sides stop at the front/back copings' inner edges
+        e = 0.05
+        zs0 = z0 + t / 2 + (e if "back" not in skip else 0.0)
+        zs1 = z1 - t / 2 - (e if "front" not in skip else 0.0)
+        cop = {"front": ((x0 - t / 2 - e, z1), (x1 + t / 2 + e, z1)), "back": ((x1 + t / 2 + e, z0), (x0 - t / 2 - e, z0)),
+               "right": ((x1, zs1), (x1, zs0)), "left": ((x0, zs0), (x0, zs1))}
+        for side, W in res.items():
+            a, b = cop[side]
+            A = np.array([a[0], 0.0, a[1]])
+            B = np.array([b[0], 0.0, b[1]])
+            Lc = float(np.linalg.norm(B - A))
+            dd = (B - A) / Lc
+            gaps = []
+            for (u0, u1, head) in W["raised"]:
+                s0 = float((W["mid"] + W["d"] * u0 - A) @ dd)
+                s1 = float((W["mid"] + W["d"] * u1 - A) @ dd)
+                gaps.append((min(s0, s1), max(s0, s1)))
+                c = W["mid"] + W["d"] * ((u0 + u1) / 2)
+                self.box("trim", (float(c[0]), head + 0.06, float(c[2])), (abs(u1 - u0) + 0.1, 0.12, t + 0.1),
+                         ry=_yaw_of(float(dd[0]), float(dd[2])), collide=False)
+            cur = 0.0
+            for (g0, g1) in sorted(gaps) + [(Lc, Lc)]:
+                if g0 - cur > 0.02:
+                    pa, pb = A + dd * cur, A + dd * g0
+                    self._coping_run((float(pa[0]), float(pa[2])), (float(pb[0]), float(pb[2])), h, t)
+                cur = max(cur, g1)
 
-    def _coping_run(self, a, b, h, t, gates, side) -> None:
-        # coping only over solid runs is fiddly; one continuous coping course over the whole run (it bridges gates at
-        # the wall top, which gates stay below)
+    def _coping_run(self, a, b, h, t, *_unused) -> None:
         L = math.hypot(b[0] - a[0], b[1] - a[1])
         yaw = _yaw_of((b[0] - a[0]) / L, (b[1] - a[1]) / L)
         self.box("trim", ((a[0] + b[0]) / 2, h + 0.06, (a[1] + b[1]) / 2), (L, 0.12, t + 0.1), ry=yaw, collide=False)
 
     def ring_wall(self, cx: float, cz: float, r: float, h: float, t: Optional[float] = None,
                   gaps: Sequence[Tuple[float, float, Opening]] = (), n: int = 24, role: str = "wall",
-                  y0: float = 0.0) -> None:
-        """A round wall on centre-line radius r. gaps: (angle (rad, 0 = +z, pi/2 = +x), width m, Opening) -- the opening
-        is a door/arch/window cut as a straight panel across the gap."""
+                  y0: float = 0.0, polygon: bool = False, a0: Optional[float] = None) -> None:
+        """A round wall on centre-line radius r, standing on y0, its top at y0 + h. gaps: (angle (rad, 0 = +z, pi/2 = +x),
+        width m, Opening) -- the opening is a door/arch/window cut as a straight panel across the gap (its sill measured
+        from the piece's floor p.y0 when that is above y0: a ring round a raised platform).
+        polygon=True: a true regular n-gon instead (an octagon with n=8): straight walls on the centre-line apothem r,
+        mitred corner blocks, vertices at a0 + i * 2pi/n (default a0 = -pi/n: a side faces +z); each gap's opening is cut
+        in the side its angle falls on. Use roof_cone(..., n=n, a0=a0) with the vertex radius r / cos(pi/n) over it."""
         t = self.style.wall_t if t is None else t
+        fy = self.y0 if self.y0 > y0 else y0
+        if polygon:
+            self._poly_ring(cx, cz, r, h, t, gaps, n, role, y0, fy, -math.pi / n if a0 is None else a0)
+            return
         ri, ro = r - t / 2, r + t / 2
         gaps = sorted(gaps, key=lambda g: g[0] % TAU)
         spans = []
@@ -1190,7 +1466,41 @@ class Piece:
             if nn[0] * outv[0] + nn[1] * outv[1] < 0:
                 pa, pb = pb, pa
             opx = dataclasses.replace(op, u=0.0, w=op.w or w)
-            self.wall(pb, pa, h, t, y0 if y0 > 0 else None, [opx], role, 0.0, probe=False, ext=0.06)
+            self.wall(pb, pa, h, t, y0, [opx], role, 0.0, probe=False, ext=0.06, floor_y=fy)
+
+    def _poly_ring(self, cx, cz, r, h, t, gaps, n, role, y0, fy, a0) -> None:
+        th = TAU / n
+        e = (t / 2) * math.tan(th / 2)                       # each side stops where the inner faces meet
+        Rv = r / math.cos(th / 2)                            # centre-line vertex radius
+        per_side: Dict[int, List[Opening]] = {}
+        for (ang, w, op) in gaps:
+            j = int(math.floor(((ang - a0) % TAU) / th))
+            m = a0 + (j + 0.5) * th
+            u = r * math.tan(((ang - m + math.pi) % TAU) - math.pi)
+            per_side.setdefault(j, []).append(dataclasses.replace(op, u=u, w=op.w or w))
+        for j in range(n):
+            va, vb = a0 + j * th, a0 + (j + 1) * th
+            pa = np.array([cx + Rv * math.sin(va), cz + Rv * math.cos(va)])
+            pb = np.array([cx + Rv * math.sin(vb), cz + Rv * math.cos(vb)])
+            dd = (pb - pa) / np.linalg.norm(pb - pa)
+            self.wall(tuple(pa + dd * e), tuple(pb - dd * e), h, t, y0, per_side.get(j, ()), role, 0.0,
+                      probe=not per_side.get(j), floor_y=fy)
+            # the corner block at vertex b: centre-line vertex, the two sides' outer end corners, the outer vertex
+            m_in = np.array([math.sin(vb), math.cos(vb)])
+            nb_ = np.array([-dd[1], dd[0]])                  # side j's outward normal (n of wall a->b)
+            dn = np.array([math.sin(vb + th / 2) - math.sin(vb - th / 2), math.cos(vb + th / 2) - math.cos(vb - th / 2)])
+            d2 = np.array([math.cos(vb + th / 2), -math.sin(vb + th / 2)])   # next side's direction
+            n2 = np.array([-d2[1], d2[0]])
+            V = pb
+            vi = V - m_in * (t / 2) / math.cos(th / 2)
+            vo = V + m_in * (t / 2) / math.cos(th / 2)
+            ca = pb - dd * e + nb_ * (t / 2)
+            cb = V + d2 * e + n2 * (t / 2)
+            _ = dn
+            pts2 = [vi, ca, vo, cb]
+            verts = [(q[0], y0, q[1]) for q in pts2] + [(q[0], y0 + h, q[1]) for q in pts2]
+            self.solid(role, verts, [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
+            self._collide_box((V[0], y0 + h / 2, V[1]), (t, h, t), rot_y(vb))
 
     # -- roofs ------------------------------------------------------------------------------------------------------
     def roof_flat(self, x0: float, z0: float, x1: float, z1: float, y: float, t: float = 0.25,
@@ -1200,6 +1510,8 @@ class Piece:
         """A flat roof slab on the wall tops (outer rectangle x0..x1, z0..z1 = the walls' OUTER faces), with parapet on
         `parapet_sides` (leave out a side that abuts a taller block)."""
         parapet = self.style.parapet_h if parapet is None else parapet
+        # over battered walls the slab sits on their leaning faces' tops (no slab lip standing proud of the batter)
+        x0, z0, x1, z1 = self._battered_rect(x0, z0, x1, z1, y)
         cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
         self.box(role, (cx, y + t / 2 + 0.01, cz), (x1 - x0, t - 0.02, z1 - z0))
         if ceiling_role:
@@ -1480,7 +1792,10 @@ class Piece:
         yb = y
         if drum_h > 0:
             self.lathe(drum_role, [(r, y), (r, y + drum_h), (r - t, y + drum_h), (r - t, y), (r, y)], cx, 0.0, cz, n=n)
-            self._collide_box((cx, y + drum_h / 2, cz), (2 * r * 0.7, drum_h, 2 * r * 0.7), None)
+            for k8 in range(8):                       # the drum as a ring of slabs (hollow: no box filling the inside)
+                am = TAU * (k8 + 0.5) / 8
+                self._collide_box((cx + (r - t / 2) * math.sin(am), y + drum_h / 2, cz + (r - t / 2) * math.cos(am)),
+                                  (2 * r * math.sin(TAU / 16) + 0.02, drum_h, t), rot_y(am))
             yb = y + drum_h
         k = 8
         outer = [(r * math.cos(0.5 * math.pi * i / k), yb + rise * math.sin(0.5 * math.pi * i / k)) for i in range(k + 1)]
@@ -1494,47 +1809,147 @@ class Piece:
         if finial:
             self.cyl("bronze", cx, top - 0.05, cz, 0.06, 0.7, r_top=0.01, n=8, collide=False)
             self.sphere("bronze", (cx, top + 0.25, cz), 0.12, n=8)
-        self._collide_box((cx, yb + rise * 0.5, cz), (r * 1.2, rise, r * 1.2), None)
+        # the shell as oriented slabs (8 around x 3 up): the dome stays hollow for the walker and the towns' colliders
+        rm = r - t / 2
+        for j3 in range(3):
+            e0, e1 = 0.5 * math.pi * j3 / 3, 0.5 * math.pi * (j3 + 1) / 3
+            em = 0.5 * (e0 + e1)
+            ring_r = rm * math.cos(em)
+            yc = yb + (rise - t / 2) * math.sin(em)
+            # the slab's slope in the (radial, up) plane follows the ellipse's tangent
+            tr = np.array([-rm * math.sin(em), (rise - t / 2) * math.cos(em)])
+            el_len = float(np.linalg.norm(tr)) * (e1 - e0)
+            tilt = math.atan2(tr[1], -tr[0])          # angle of the tangent from horizontal (outward)
+            for k8 in range(8):
+                am = TAU * (k8 + 0.5) / 8
+                chord = 2 * max(ring_r, 0.1) * math.sin(TAU / 16) + 0.02
+                # local x round the ring, local z along the meridian (rot_x(tilt) turns +z onto the tangent), y = across
+                self._collide_box((cx + ring_r * math.sin(am), yc, cz + ring_r * math.cos(am)), (chord, t, el_len),
+                                  rot_y(am) @ rot_x(tilt))
         return top
 
     def roof_cone(self, cx: float, cz: float, r: float, y: float, h: float, overhang: float = 0.6,
-                  role: str = "thatch", t: float = 0.2, n: int = 20, inner_role: Optional[str] = "timber",
-                  finial: bool = True) -> float:
-        """A conical roof (thatch/felt/tent) on a round wall of outer radius r at y, apex at y+h, eave overhang."""
+                  role: str = "roof", t: float = 0.2, n: int = 20, inner_role: Optional[str] = "timber",
+                  finial: bool = True, a0: float = 0.0) -> float:
+        """A conical roof on a round wall of outer radius r at y, apex at y+h, eave overhang. role: the culture's 'roof'
+        by default (pass role='thatch' for thatch); a0: the angle of the first of the n facets' edges (match a
+        polygon ring_wall: n = its sides, a0 = its a0, r = its outer vertex radius)."""
         slope = h / r
         re = r + overhang
         ye = y - overhang * slope
-        self.lathe(role, [(re, ye), (re, ye + t * 0.6), (0.0, y + h + t)], cx, 0.0, cz, n=n)
+        self.lathe(role, [(re, ye), (re, ye + t * 0.6), (0.0, y + h + t)], cx, 0.0, cz, n=n, theta0=a0, theta1=a0 + TAU)
         if inner_role:
-            self.lathe(inner_role, [(0.0, y + h - 0.02), (r - 0.02, y - 0.02)], cx, 0.0, cz, n=n)
+            self.lathe(inner_role, [(0.0, y + h - 0.02), (r - 0.02, y - 0.02)], cx, 0.0, cz, n=n, theta0=a0, theta1=a0 + TAU)
         if finial:
             self.cyl("timber", cx, y + h + t - 0.1, cz, 0.06, 0.6, r_top=0.03, n=6, collide=False)
         self._collide_box((cx, y + h * 0.35, cz), (r * 1.3, h * 0.7, r * 1.3), None)
         return y + h + t
 
     # -- architecture -----------------------------------------------------------------------------------------------
+    def _face_walls(self, side: str, x0: float, z0: float, x1: float, z1: float) -> List[Dict[str, Any]]:
+        """The recorded walls whose outer face lies on a side of the outer rectangle (front = +z face at z1 ...)."""
+        sn = {"front": (0.0, 1.0), "back": (0.0, -1.0), "left": (-1.0, 0.0), "right": (1.0, 0.0)}[side]
+        fc = {"front": z1, "back": -z0, "left": -x0, "right": x1}[side]
+        lo, hi = (x0, x1) if side in ("front", "back") else (z0, z1)
+        out = []
+        for W in self._walls:
+            if W["n"][0] * sn[0] + W["n"][1] * sn[1] < 0.99:
+                continue
+            face = (W["mid"][0] + W["n"][0] * W["t"] / 2) * sn[0] + (W["mid"][1] + W["n"][1] * W["t"] / 2) * sn[1]
+            if abs(face - fc) > 0.06:
+                continue
+            ax_ = 0 if side in ("front", "back") else 1
+            e0 = W["mid"][ax_] - abs(W["d"][ax_]) * W["len"] / 2
+            e1 = W["mid"][ax_] + abs(W["d"][ax_]) * W["len"] / 2
+            if e1 > lo + 0.05 and e0 < hi - 0.05:
+                out.append(W)
+        return out
+
+    def _inset_fn(self, side: str, x0: float, z0: float, x1: float, z1: float, y: float):
+        """How far a battered face on that side leans in at height y (0 where the walls there stand plumb)."""
+        for W in self._face_walls(side, x0, z0, x1, z1):
+            if W["batter"] > 1e-6 and W["base"] - 0.05 <= y <= W["top"] + 0.6:
+                b_, base_ = W["batter"], W["base"]
+                return lambda yy: max(0.0, b_ * (yy - base_))
+        return lambda yy: 0.0
+
+    def _battered_rect(self, x0: float, z0: float, x1: float, z1: float, y: float) -> Tuple[float, float, float, float]:
+        """The outer rectangle at height y over battered walls (each side moved in by its own face's lean)."""
+        return (x0 + self._inset_fn("left", x0, z0, x1, z1, y)(y), z0 + self._inset_fn("back", x0, z0, x1, z1, y)(y),
+                x1 - self._inset_fn("right", x0, z0, x1, z1, y)(y), z1 - self._inset_fn("front", x0, z0, x1, z1, y)(y))
+
+    def _face_slab(self, role: str, side: str, x0: float, z0: float, x1: float, z1: float, ya: float, yb: float,
+                   proj: float, inset, s_lo=None, s_hi=None, ext: float = 0.0) -> None:
+        """A course on one side of the outer rectangle between ya and yb, `proj` proud of the face, following the face's
+        lean (inset(y)); along the run from s_lo to s_hi (default: the whole side; front/back also `ext` past the corners
+        to cover the side courses' ends; left/right fit between)."""
+        V = []
+        for y in (ya, yb):
+            i_ = inset(y)
+            if side in ("front", "back"):
+                lo = (x0 + i_ - ext) if s_lo is None else s_lo
+                hi = (x1 - i_ + ext) if s_hi is None else s_hi
+                f = (z1 - i_) if side == "front" else (z0 + i_)
+                f2 = f + proj if side == "front" else f - proj
+                for s_ in (lo, hi):
+                    for k in (f, f2):
+                        V.append((s_, y, k))
+            else:
+                lo = (z0 + i_) if s_lo is None else s_lo
+                hi = (z1 - i_) if s_hi is None else s_hi
+                f = (x0 + i_) if side == "left" else (x1 - i_)
+                f2 = f - proj if side == "left" else f + proj
+                for s_ in (lo, hi):
+                    for k in (f, f2):
+                        V.append((k, y, s_))
+        if abs(V[2][0] - V[0][0]) + abs(V[2][2] - V[0][2]) < 1e-3:
+            return
+        self.solid(role, V, [(0, 1, 3, 2), (4, 5, 7, 6), (0, 1, 5, 4), (2, 3, 7, 6), (0, 2, 6, 4), (1, 3, 7, 5)])
+
     def cornice(self, x0: float, z0: float, x1: float, z1: float, y: float, h: float = 0.22, proj: float = 0.12,
                 role: str = "trim") -> None:
-        """A projecting cornice course around the outer rectangle at height y (two stepped courses)."""
+        """A projecting cornice course around the outer rectangle at height y (two stepped courses); on battered walls it
+        follows each face's lean."""
         for k, (hh, pj) in enumerate(((h * 0.45, proj * 0.5), (h * 0.55, proj))):
             yy = y + (0 if k == 0 else h * 0.45)
-            self.box(role, ((x0 + x1) / 2, yy + hh / 2, z1 + pj / 2), (x1 - x0 + 2 * pj, hh, pj), collide=False)
-            self.box(role, ((x0 + x1) / 2, yy + hh / 2, z0 - pj / 2), (x1 - x0 + 2 * pj, hh, pj), collide=False)
-            self.box(role, (x0 - pj / 2, yy + hh / 2, (z0 + z1) / 2), (pj, hh, z1 - z0), collide=False)
-            self.box(role, (x1 + pj / 2, yy + hh / 2, (z0 + z1) / 2), (pj, hh, z1 - z0), collide=False)
+            for side in ("front", "back", "left", "right"):
+                ins = self._inset_fn(side, x0, z0, x1, z1, yy)
+                self._face_slab(role, side, x0, z0, x1, z1, yy, yy + hh, pj, ins, ext=pj)
 
     def band(self, x0: float, z0: float, x1: float, z1: float, y: float, h: float = 0.3, proj: float = 0.02,
              role: str = "band", sides: Sequence[str] = ("front", "back", "left", "right")) -> None:
-        """A flat ornament band (paint/fret/mosaic) 2 cm proud of the outer faces between y and y+h. Openings it
-        crosses are the builder's to avoid (put it above the lintels)."""
-        if "front" in sides:
-            self.box(role, ((x0 + x1) / 2, y + h / 2, z1 + proj / 2), (x1 - x0 + 2 * proj, h, proj), collide=False)
-        if "back" in sides:
-            self.box(role, ((x0 + x1) / 2, y + h / 2, z0 - proj / 2), (x1 - x0 + 2 * proj, h, proj), collide=False)
-        if "left" in sides:
-            self.box(role, (x0 - proj / 2, y + h / 2, (z0 + z1) / 2), (proj, h, z1 - z0), collide=False)
-        if "right" in sides:
-            self.box(role, (x1 + proj / 2, y + h / 2, (z0 + z1) / 2), (proj, h, z1 - z0), collide=False)
+        """A flat ornament band (paint/fret/mosaic) 2 cm proud of the outer faces between y and y+h. It follows a
+        battered face's lean, and it breaks around the openings (and their frames / arch heads) it would cross on the
+        walls recorded on that face."""
+        for side in ("front", "back", "left", "right"):
+            if side not in sides:
+                continue
+            walls = self._face_walls(side, x0, z0, x1, z1)
+            ins = self._inset_fn(side, x0, z0, x1, z1, y)
+            ax_ = 0 if side in ("front", "back") else 1
+            gaps = []
+            for W in walls:
+                for (u0, u1, yb_, yt_) in W["ops"]:
+                    if yt_ + 0.2 <= y or yb_ - 0.12 >= y + h:
+                        continue
+                    a_ = W["mid"][ax_] + W["d"][ax_] * u0
+                    b_ = W["mid"][ax_] + W["d"][ax_] * u1
+                    gaps.append((min(a_, b_) - 0.14, max(a_, b_) + 0.14))
+            if not gaps:
+                self._face_slab(role, side, x0, z0, x1, z1, y, y + h, proj, ins, ext=proj)
+                continue
+            # the run's ends at the band's mid height (a battered run is shorter higher up)
+            i_m = ins(y + h / 2)
+            if ax_ == 0:
+                run0, run1 = x0 + i_m - proj, x1 - i_m + proj
+            else:
+                run0, run1 = z0 + i_m, z1 - i_m
+            cur = run0
+            for (g0, g1) in sorted(gaps) + [(run1, run1)]:
+                if g0 - cur > 0.05:
+                    self._face_slab(role, side, x0, z0, x1, z1, y, y + h, proj, ins,
+                                    s_lo=None if cur == run0 else cur, s_hi=None if g0 >= run1 else g0, ext=proj)
+                cur = max(cur, g1)
 
     def merlons(self, x0: float, z0: float, x1: float, z1: float, y: float, h: float = 0.45, w: float = 0.45,
                 gap: float = 0.4, t: float = 0.3, role: str = "wall") -> None:
@@ -1571,15 +1986,30 @@ class Piece:
     def colonnade(self, pts: Sequence[Vec2], h: float, r: float = 0.18, y0: Optional[float] = None,
                   role: str = "trim", beam_role: Optional[str] = "trim", beam_h: float = 0.35,
                   square: bool = False) -> None:
-        """Columns at the points and an entablature beam joining consecutive columns."""
+        """Columns at the points and an entablature beam joining consecutive columns. Beams butt at the inner columns
+        on a joint block a little larger than the beams (no two beams overlapping coplanar over a column: no z-fight);
+        the end beams run on past the end columns."""
         y0 = self.y0 if y0 is None else y0
         for (x, z) in pts:
             self.pillar(x, z, h, r, y0, role, square)
         if beam_role:
-            for (a, b) in zip(pts[:-1], pts[1:]):
+            bw = r * 2.7
+            m = len(pts)
+            for i, (a, b) in enumerate(zip(pts[:-1], pts[1:])):
+                L = math.hypot(b[0] - a[0], b[1] - a[1])
+                dx, dz = (b[0] - a[0]) / L, (b[1] - a[1]) / L
+                yaw = _yaw_of(dx, dz)
+                s0 = -bw / 2 if i == 0 else bw / 2              # run past an end column; stop at an inner joint block
+                s1 = L + bw / 2 if i == m - 2 else L - bw / 2
+                if s1 - s0 < 0.02:
+                    continue
+                c = (a[0] + dx * (s0 + s1) / 2, y0 + h + beam_h / 2, a[1] + dz * (s0 + s1) / 2)
+                self.box(beam_role, c, (s1 - s0, beam_h, bw), ry=yaw)
+            for i in range(1, m - 1):
+                a, b = pts[i - 1], pts[i]
                 L = math.hypot(b[0] - a[0], b[1] - a[1])
                 yaw = _yaw_of((b[0] - a[0]) / L, (b[1] - a[1]) / L)
-                self.box(beam_role, ((a[0] + b[0]) / 2, y0 + h + beam_h / 2, (a[1] + b[1]) / 2), (L + 2 * r * 1.35, beam_h, r * 2.7),
+                self.box(beam_role, (pts[i][0], y0 + h + (beam_h + 0.02) / 2 - 0.005, pts[i][1]), (bw + 0.03, beam_h + 0.02, bw + 0.03),
                          ry=yaw)
 
     def arcade(self, a: Vec2, b: Vec2, n: int, h: float, t: float = 0.45, pier_w: float = 0.55,
@@ -1688,6 +2118,9 @@ class Piece:
         nstep = max(1, int(math.ceil((y1 - y0) / max_rise)))
         rise = (y1 - y0) / nstep
         dv = {"+x": (1, 0), "-x": (-1, 0), "+z": (0, 1), "-z": (0, -1)}[direction]
+        c0 = len(self.colliders)
+        self.stairs_rec.append({"foot": (x, y0, z), "dv": dv, "w": w, "y1": y1, "run": nstep * tread, "tread": tread,
+                                "rise": rise, "cols": [c0, None]})
         for k in range(nstep):
             s0, s1 = k * tread, (k + 1) * tread
             top = y0 + (k + 1) * rise
@@ -1706,6 +2139,7 @@ class Piece:
                 p0 = (x + off[0], y0 + 0.1, z + off[1])
                 p1 = (x + dv[0] * run + off[0], y1, z + dv[1] * run + off[1])
                 self.tube(stringer_role, p0, p1, 0.05, n=6)
+        self.stairs_rec[-1]["cols"][1] = len(self.colliders)
         ex, ez = x + dv[0] * run, z + dv[1] * run
         xs = sorted([x, ex])
         zs = sorted([z, ez])
@@ -1727,8 +2161,36 @@ class Piece:
             self.box(role, (x, yy, z), (w, 0.04, 0.04), ry=ry, collide=False)
 
     # -- fitted interiors -------------------------------------------------------------------------------------------
-    def _y(self, y: Optional[float]) -> float:
-        return self.y0 if y is None else y
+    def _y(self, y: Optional[float], x: Optional[float] = None, z: Optional[float] = None) -> float:
+        """A fitting's floor when the builder gives no y: the `with p.level(y)` floor if one is open; else the top of
+        the slab / deck the piece recorded under (x, z) (ground_slab, deck); else the floor of the lowest room recorded
+        over (x, z); else the ground (y = 0) when the piece has slabs but none under (x, z) (a yard beside the house);
+        else p.y0 (a piece that set its floor by hand)."""
+        if y is not None:
+            return y
+        if self._level is not None:
+            return self._level
+        if x is None or z is None:
+            return self.y0
+        e = 1e-3
+        tops = [g[4] for g in self._grounds if g[0] - e <= x <= g[2] + e and g[1] - e <= z <= g[3] + e]
+        if tops:
+            return max(tops)
+        fl = [r["box"][1] for r in self.rooms if r["box"][0] - e <= x <= r["box"][3] + e and r["box"][2] - e <= z <= r["box"][5] + e]
+        if fl:
+            return min(fl)
+        return 0.0 if self._grounds else self.y0
+
+    @contextlib.contextmanager
+    def level(self, y: float):
+        """`with p.level(shell.floors[1]): p.bed(...); p.chest(...)` -- every fitting drawn inside without its own y stands
+        on that floor (an upper storey, a loft, a gallery)."""
+        prev = self._level
+        self._level = float(y)
+        try:
+            yield
+        finally:
+            self._level = prev
 
     def cell_front(self, a: Vec2, b: Vec2, h: float, gate_u: float = 0.0, gate_w: float = 1.0, y: Optional[float] = None,
                    role: str = "metal", frame_role: str = "metal", bar: float = 0.035, pitch: float = 0.13,
@@ -1736,7 +2198,7 @@ class Piece:
         """A barred cell front from a to b (rails top/bottom/middle, square bars every `pitch`), with a barred gate
         (closed, hinge pins and a lock box) centred at gate_u from the middle. One collider for the whole front. The
         gate is recorded in the piece's `cellGates` (pos, yaw, w, h, locked) for the sims."""
-        y = self._y(y)
+        y = self._y(y, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
         L = math.hypot(b[0] - a[0], b[1] - a[1])
         d = np.array([(b[0] - a[0]) / L, 0, (b[1] - a[1]) / L])
         n = np.array([-d[2], 0, d[0]])
@@ -1777,7 +2239,7 @@ class Piece:
                   h: float = 1.0, role: str = "timber") -> None:
         """The bar of the court: a heavy rail on turned posts between the public and the court, a gap (the dock
         wicket) at gap_u."""
-        y = self._y(y)
+        y = self._y(y, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
         L = math.hypot(b[0] - a[0], b[1] - a[1])
         d = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
         segs = [(-L / 2, gap_u - gap_w / 2), (gap_u + gap_w / 2, L / 2)]
@@ -1796,7 +2258,7 @@ class Piece:
                 grille_h: float = 0.9) -> None:
         """A counter (front panel, top, shelf); grille=True adds an iron screen with a pass slot on top (bail and
         ransom desks, pawn counters)."""
-        y = self._y(y)
+        y = self._y(y, x, z)
         R = rot_y(ry)
 
         def at(lx, ly, lz):
@@ -1820,7 +2282,7 @@ class Piece:
 
     def bench(self, x: float, z: float, w: float, d: float = 0.42, h: float = 0.45, ry: float = 0.0,
               y: Optional[float] = None, back: bool = False, role: str = "plank") -> None:
-        y = self._y(y)
+        y = self._y(y, x, z)
         R = rot_y(ry)
 
         def at(lx, ly, lz):
@@ -1834,7 +2296,7 @@ class Piece:
 
     def table(self, x: float, z: float, w: float = 1.6, d: float = 0.8, h: float = 0.76, ry: float = 0.0,
               y: Optional[float] = None, role: str = "plank") -> None:
-        y = self._y(y)
+        y = self._y(y, x, z)
         R = rot_y(ry)
 
         def at(lx, ly, lz):
@@ -1850,7 +2312,7 @@ class Piece:
     def desk(self, x: float, z: float, w: float = 1.4, d: float = 0.7, ry: float = 0.0, y: Optional[float] = None,
              papers: bool = True) -> None:
         """A writing desk with a pedestal of drawers, a slope and ledgers."""
-        y = self._y(y)
+        y = self._y(y, x, z)
         self.table(x, z, w, d, 0.78, ry, y)
         R = rot_y(ry)
 
@@ -1865,7 +2327,7 @@ class Piece:
     def dais(self, x: float, z: float, w: float, d: float, h: float = 0.45, ry: float = 0.0, y: Optional[float] = None,
              role: str = "trim", steps: bool = True, step_role: str = "trim") -> None:
         """A raised platform (judge's or speaker's) with a front flight of steps (front = local +z)."""
-        y = self._y(y)
+        y = self._y(y, x, z)
         R = rot_y(ry)
 
         def at(lx, ly, lz):
@@ -1884,7 +2346,7 @@ class Piece:
     def shelves(self, x: float, z: float, w: float, d: float = 0.4, h: float = 2.0, ry: float = 0.0,
                 y: Optional[float] = None, n: int = 5, goods: str = "ledgers", role: str = "plank") -> None:
         """Open shelving against a wall (back = local -z), n boards, stocked with ledgers/jars/bolts/sacks."""
-        y = self._y(y)
+        y = self._y(y, x, z)
         R = rot_y(ry)
 
         def at(lx, ly, lz):
@@ -1893,7 +2355,7 @@ class Piece:
         for s in (-1, 1):
             self.box(role, at(s * (w / 2 - 0.02), h / 2, 0), (0.04, h, d), ry=ry, collide=False)
         self.box(role, at(0, h / 2, -d / 2 + 0.01), (w, h, 0.02), ry=ry, collide=False)
-        rng = np.random.default_rng(abs(hash((self.key, round(x, 2), round(z, 2)))) % (2 ** 31))
+        rng = np.random.default_rng(_seed(self.key, 'shelves', x, z, goods))   # stable across runs (not hash())
         for i in range(n):
             yy = 0.1 + (h - 0.15) * i / max(1, n - 1)
             self.box(role, at(0, yy, 0), (w - 0.06, 0.03, d - 0.02), ry=ry, collide=False)
@@ -1928,7 +2390,7 @@ class Piece:
     def pigeonholes(self, x: float, z: float, w: float = 1.6, h: float = 1.4, ry: float = 0.0,
                     y: Optional[float] = None, y_base: float = 0.9) -> None:
         """A grid of warrant/docket pigeonholes with rolled papers, on a cabinet."""
-        y = self._y(y)
+        y = self._y(y, x, z)
         R = rot_y(ry)
 
         def at(lx, ly, lz):
@@ -1942,7 +2404,7 @@ class Piece:
         for j in range(ny_ + 1):
             self.box("plank", at(0, y_base + h * j / ny_, 0), (w, 0.02, d), ry=ry, collide=False)
         self.box("plank", at(0, y_base + h / 2, -d / 2), (w, h, 0.02), ry=ry, collide=False)
-        rng = np.random.default_rng(7)
+        rng = np.random.default_rng(_seed(self.key, 'pigeonholes', x, z))
         for i in range(nx_):
             for j in range(ny_):
                 if rng.random() < 0.6:
@@ -1953,7 +2415,7 @@ class Piece:
 
     def strongbox(self, x: float, z: float, ry: float = 0.0, y: Optional[float] = None, s: float = 0.6) -> None:
         """An iron-bound strongbox (escrow chest) with hasps."""
-        y = self._y(y)
+        y = self._y(y, x, z)
         self.box("plank", (x, y + s * 0.35, z), (s, s * 0.7, s * 0.6), ry=ry, chamfer=True)
         R = rot_y(ry)
         for lx in (-s * 0.35, 0.0, s * 0.35):
@@ -1967,7 +2429,7 @@ class Piece:
 
     def bed(self, x: float, z: float, ry: float = 0.0, y: Optional[float] = None, w: float = 0.9, l: float = 2.0) -> None:
         """A cot/bed: frame, mattress (fabric), blanket."""
-        y = self._y(y)
+        y = self._y(y, x, z)
         self.box("plank", (x, y + 0.2, z), (w, 0.4, l) if abs(math.sin(ry)) < 0.5 else (l, 0.4, w), chamfer=True)
         self.box("felt", (x, y + 0.45, z), (w - 0.06, 0.1, l - 0.06) if abs(math.sin(ry)) < 0.5 else (l - 0.06, 0.1, w - 0.06),
                  chamfer=True, collide=False)
@@ -1976,7 +2438,7 @@ class Piece:
 
     def bunk(self, x: float, z: float, ry: float = 0.0, y: Optional[float] = None, w: float = 0.9, l: float = 2.0) -> None:
         """Two-high bunk: posts, two decks with mattresses, a ladder."""
-        y = self._y(y)
+        y = self._y(y, x, z)
         along_z = abs(math.sin(ry)) < 0.5
         sx, sz = (w, l) if along_z else (l, w)
         for k, yy in enumerate((0.35, 1.45)):
@@ -1988,25 +2450,30 @@ class Piece:
         self._collide_box((x, y + 0.95, z), (sx, 1.9, sz), None)
 
     def hearth(self, x: float, z: float, w: float = 1.2, d: float = 0.8, ry: float = 0.0, y: Optional[float] = None,
-               hood: bool = True, flue_to: Optional[float] = None) -> None:
-        """A raised hearth: stone curb, fire bed (earth), andirons; a hood and flue up to flue_to when given."""
-        y = self._y(y)
+               hood: bool = True, flue_to: Any = None) -> None:
+        """A raised hearth: stone curb, fire bed (earth), andirons; with hood=True a hood and its flue: flue_to=None
+        takes the flue up through whatever roof is over it (worked out at compile), a number stops it at that height,
+        False leaves the hood without a flue (the builder draws its own)."""
+        y = self._y(y, x, z)
         R = rot_y(ry)
 
         def at(lx, ly, lz):
             p = R @ np.array([lx, ly, lz])
             return (x + p[0], y + p[1], z + p[2])
-        self.box("trim", at(0, 0.12, 0), (w, 0.24, d), ry=ry)
+        self.box("stone", at(0, 0.12, 0), (w, 0.24, d), ry=ry)
         self.box("earth", at(0, 0.245, 0), (w - 0.2, 0.02, d - 0.2), ry=ry, collide=False)
         for s in (-1, 1):
             self.box("metal", at(s * 0.25, 0.36, 0), (0.04, 0.22, d * 0.6), ry=ry, collide=False)
         self.box("timber", at(0, 0.3, 0.02), (w * 0.6, 0.1, 0.1), ry=ry + 0.3, collide=False)
-        self.fixture((x, y + 0.6, z), kind="hearth", floor_y=y, ceil_y=y + 2.8, rng=6.0, amp=0.9)
+        self.fixture((x, y + 0.6, z), kind="hearth", floor_y=y, ceil_y=y + 2.8, rng=6.0, amp=0.9, has_mesh=True)
         if hood:
             yh = y + 1.8
             hp = at(0, 1.8 + 0.35, -d * 0.1)
             self.box("wall_in", hp, (w + 0.1, 0.7, d * 0.8), ry=ry, collide=False)
-            if flue_to and flue_to > yh + 0.7:
+            fp = at(0, 0, -d * 0.2)
+            if flue_to is None:
+                self._flue_req(fp[0], fp[2], yh + 0.7, 0.5, 0.45, ry, "wall_in", "hearth")
+            elif flue_to is not False and flue_to > yh + 0.7:
                 fp = at(0, (1.8 + 0.7 + flue_to - y) / 2, -d * 0.2)
                 self.box("wall_in", (fp[0], fp[1], fp[2]), (0.5, flue_to - yh - 0.7, 0.45), ry=ry, collide=False)
 
@@ -2014,14 +2481,14 @@ class Piece:
                      role: str = "earth") -> None:
         """A domed (beehive) bread oven on a masonry base: base plinth, dome, arched mouth facing local +z (a dark
         recess box), ash ledge, and a peel leaning beside it."""
-        y = self._y(y)
+        y = self._y(y, x, z)
         R = rot_y(ry)
 
         def at(lx, ly, lz):
             p = R @ np.array([lx, ly, lz])
             return (x + p[0], y + p[1], z + p[2])
         bh = 0.85
-        self.box("trim", at(0, bh / 2, 0), (2 * r + 0.3, bh, 2 * r + 0.3), ry=ry)
+        self.box("stone", at(0, bh / 2, 0), (2 * r + 0.3, bh, 2 * r + 0.3), ry=ry)
         k = 8
         prof = [(r * math.cos(0.5 * math.pi * i / k), bh + r * 0.85 * math.sin(0.5 * math.pi * i / k)) for i in range(k + 1)]
         self.lathe(role, prof, x, y, z, n=16)
@@ -2039,24 +2506,26 @@ class Piece:
         pp = at(r + 0.32, 0.25, r * 0.58)
         self.box("plank", pp, (0.28, 0.42, 0.02), ry=ry + 0.3, collide=False)
         self._collide_box(at(0, (bh + r * 0.85) / 2, 0), (2 * r, bh + r * 0.85, 2 * r), R)
-        self.fixture(at(0, bh + 0.3, r + 0.6), kind="hearth", floor_y=y, ceil_y=y + 3.0, rng=5.5, amp=0.8)
+        self.fixture(at(0, bh + 0.3, r + 0.6), kind="hearth", floor_y=y, ceil_y=y + 3.0, rng=5.5, amp=0.8, has_mesh=True)
 
     def kiln(self, x: float, z: float, r: float = 1.3, h: float = 2.6, y: Optional[float] = None, ry: float = 0.0,
              role: str = "earth") -> None:
         """A bottle kiln: tapered round body with a stoke-hole arch and a chimney neck."""
-        y = self._y(y)
+        y = self._y(y, x, z)
         R = rot_y(ry)
         self.lathe(role, [(r, 0.0), (r * 0.95, h * 0.6), (r * 0.45, h), (r * 0.35, h + 0.8), (0.0, h + 0.8)], x, y, z, n=16)
         p = R @ np.array([0, 0, r * 0.95])
         self.box("liquid", (x + p[0], y + 0.35, z + p[2]), (0.5, 0.6, 0.2), ry=ry, collide=False)
         self.box("trim", (x + p[0], y + 0.7, z + p[2]), (0.7, 0.12, 0.22), ry=ry, collide=False)
         self._collide_box((x, y + h / 2, z), (r * 1.6, h, r * 1.6), None)
-        self.fixture((x + p[0] * 1.3, y + 0.6, z + p[2] * 1.3), kind="hearth", floor_y=y, ceil_y=y + 3.0, rng=5.0, amp=0.8)
+        self.fixture((x + p[0] * 1.3, y + 0.6, z + p[2] * 1.3), kind="hearth", floor_y=y, ceil_y=y + 3.0, rng=5.0, amp=0.8,
+                     has_mesh=True)
 
     def furnace(self, x: float, z: float, w: float = 1.6, d: float = 1.4, h: float = 1.9, ry: float = 0.0,
-                y: Optional[float] = None, role: str = "trim") -> None:
-        """A masonry furnace with a fire mouth (local +z), an iron door frame, and a stack."""
-        y = self._y(y)
+                y: Optional[float] = None, role: str = "brick", flue: Any = None) -> None:
+        """A brick furnace with a fire mouth (local +z), an iron door frame, and a stack: flue=None takes it up through
+        whatever roof is over it (compile), a number stops it at that height, False leaves it off."""
+        y = self._y(y, x, z)
         R = rot_y(ry)
 
         def at(lx, ly, lz):
@@ -2067,29 +2536,36 @@ class Piece:
         self.box("metal", at(0, 0.82, d / 2 + 0.02), (0.75, 0.06, 0.05), ry=ry, collide=False)
         for s in (-1, 1):
             self.box("metal", at(s * 0.33, 0.55, d / 2 + 0.02), (0.06, 0.6, 0.05), ry=ry, collide=False)
-        self.box(role, at(0, h + 0.9, -d * 0.2), (0.6, 1.8, 0.6), ry=ry)
-        self.fixture(at(0, 0.7, d / 2 + 0.6), kind="hearth", floor_y=y, ceil_y=y + 3.0, rng=5.0, amp=0.9)
+        sp = at(0, h, -d * 0.2)
+        if flue is None:
+            self._flue_req(sp[0], sp[2], y + h, 0.6, 0.6, ry, role, "furnace")
+        elif flue is not False and flue > y + h + 0.2:
+            self.box(role, at(0, (h + flue - y) / 2, -d * 0.2), (0.6, flue - y - h, 0.6), ry=ry)
+        self.fixture(at(0, 0.7, d / 2 + 0.6), kind="hearth", floor_y=y, ceil_y=y + 3.0, rng=5.0, amp=0.9, has_mesh=True)
 
     def anvil(self, x: float, z: float, ry: float = 0.0, y: Optional[float] = None) -> None:
-        y = self._y(y)
+        y = self._y(y, x, z)
         self.cyl("timber", x, y, z, 0.22, 0.55, n=10)
         self.box("metal", (x, y + 0.63, z), (0.6, 0.16, 0.2), ry=ry, chamfer=True, collide=False)
         p = rot_y(ry) @ np.array([0.38, 0, 0])
         self.cyl("metal", x + p[0], y + 0.6, z + p[2], 0.07, 0.1, r_top=0.01, n=6, collide=False)
 
-    def forge(self, x: float, z: float, ry: float = 0.0, y: Optional[float] = None, flue_to: Optional[float] = None) -> None:
-        """A smith's forge: brick hearth with hood and flue, bellows, anvil, quench trough, tool rack."""
-        y = self._y(y)
+    def forge(self, x: float, z: float, ry: float = 0.0, y: Optional[float] = None, flue_to: Any = None) -> None:
+        """A smith's forge: brick hearth with hood and flue, bellows, anvil, quench trough, tool rack. flue_to=None takes
+        the flue up through whatever roof is over it (compile), a number stops it there, False: hood only."""
+        y = self._y(y, x, z)
         R = rot_y(ry)
 
         def at(lx, lz):
             p = R @ np.array([lx, 0, lz])
             return (x + p[0], z + p[2])
         hx, hz = at(0, 0)
-        self.box("trim", (hx, y + 0.42, hz), (1.4, 0.84, 1.0), ry=ry)
+        self.box("brick", (hx, y + 0.42, hz), (1.4, 0.84, 1.0), ry=ry)
         self.box("earth", (hx, y + 0.85, hz), (1.0, 0.02, 0.6), ry=ry, collide=False)
         self.box("wall_in", (hx, y + 2.0, hz), (1.5, 0.6, 1.1), ry=ry, collide=False)
-        if flue_to:
+        if flue_to is None:
+            self._flue_req(hx, hz, y + 2.3, 0.5, 0.5, ry, "wall_in", "forge")
+        elif flue_to is not False:
             self.box("wall_in", (hx, (y + 2.3 + flue_to) / 2, hz), (0.5, flue_to - y - 2.3, 0.5), ry=ry, collide=False)
         bx, bz = at(-1.15, 0)
         self.box("hide", (bx, y + 0.75, bz), (0.5, 0.24, 0.8), ry=ry, chamfer=True, collide=False)
@@ -2100,12 +2576,12 @@ class Piece:
         self.trough(tx, tz, 1.0, ry + math.pi / 2, y)
         rx, rz = at(0, -0.75)
         self.rack(rx, rz, 1.2, 1.6, ry, y)
-        self.fixture((hx, y + 1.0, hz), kind="hearth", floor_y=y, ceil_y=y + 3.0, rng=6.0, amp=1.0)
+        self.fixture((hx, y + 1.0, hz), kind="hearth", floor_y=y, ceil_y=y + 3.0, rng=6.0, amp=1.0, has_mesh=True)
 
     def vat(self, x: float, z: float, r: float = 0.7, h: float = 1.0, y: Optional[float] = None, liquid: bool = True,
             role: str = "plank", hoops: bool = True) -> None:
         """A coopered vat (staves + iron hoops) with its liquor surface."""
-        y = self._y(y)
+        y = self._y(y, x, z)
         self.lathe(role, [(r * 0.92, 0.0), (r, h), (r - 0.05, h), (r * 0.88, 0.06), (0.0, 0.06)], x, y, z, n=16)
         if hoops:
             for hh in (0.15, h * 0.55, h - 0.1):
@@ -2118,9 +2594,9 @@ class Piece:
     def tun(self, x: float, z: float, r: float = 0.9, h: float = 1.6, ry: float = 0.0, y: Optional[float] = None,
             lying: bool = False) -> None:
         """A great tun (upright mash/fermenting tun on a plinth, or lying on cradles)."""
-        y = self._y(y)
+        y = self._y(y, x, z)
         if not lying:
-            self.box("trim", (x, y + 0.1, z), (2 * r + 0.2, 0.2, 2 * r + 0.2))
+            self.box("stone", (x, y + 0.1, z), (2 * r + 0.2, 0.2, 2 * r + 0.2))
             self.vat(x, z, r, h, y + 0.2)
             return
         R = rot_y(ry) @ rot_z(math.pi / 2)
@@ -2132,17 +2608,22 @@ class Piece:
             self.box("timber", (x + p[0], y + 0.18, z + p[2]), (0.2, 0.36, r * 1.6), ry=ry)
         self._collide_box((x, y + r + 0.25, z), (L, 2 * r, 2 * r), rot_y(ry))
 
-    def still(self, x: float, z: float, ry: float = 0.0, y: Optional[float] = None, scale: float = 1.0) -> None:
-        """A copper pot still: brick firebox, pot, swan-neck lyne arm to a worm tub (coiled condenser in a vat)."""
-        y = self._y(y)
+    def still(self, x: float, z: float, ry: float = 0.0, y: Optional[float] = None, scale: float = 1.0,
+              flue: bool = True) -> None:
+        """A copper pot still: brick firebox, pot, swan-neck lyne arm to a worm tub (coiled condenser in a vat); the
+        firebox's iron stovepipe goes up through whatever roof is over it (flue=False: the builder draws its own)."""
+        y = self._y(y, x, z)
         s = scale
         R = rot_y(ry)
 
         def at(lx, ly, lz):
             p = R @ np.array([lx, ly, lz])
             return (x + p[0], y + p[1], z + p[2])
-        self.box("trim", at(0, 0.35 * s, 0), (1.1 * s, 0.7 * s, 1.1 * s), ry=ry)
+        self.box("brick", at(0, 0.35 * s, 0), (1.1 * s, 0.7 * s, 1.1 * s), ry=ry)
         self.box("liquid", at(0, 0.28 * s, 0.556 * s), (0.4 * s, 0.3 * s, 0.01), ry=ry, collide=False)
+        if flue:
+            fp = at(-0.45 * s, 0, -0.45 * s)
+            self._flue_req(fp[0], fp[2], y + 0.7 * s, 0.16, 0.16, ry, "metal", "still", pipe=True)
         c = at(0, 0.7 * s, 0)
         self.lathe("bronze", [(0.0, 0.0), (0.42 * s, 0.05 * s), (0.5 * s, 0.45 * s), (0.3 * s, 0.85 * s), (0.12 * s, 1.0 * s),
                               (0.1 * s, 1.35 * s), (0.0, 1.35 * s)], c[0], c[1], c[2], n=14)
@@ -2154,12 +2635,12 @@ class Piece:
         self.tube("bronze", a1, at(1.6 * s, 1.5 * s, 0), 0.05 * s, n=6)
         self.tube("bronze", at(1.6 * s, 0.25 * s, 0.4 * s), at(1.6 * s, 0.25 * s, 0.7 * s), 0.03 * s, n=6)
         self._collide_box(at(0, 0.9 * s, 0), (1.1 * s, 1.8 * s, 1.1 * s), R)
-        self.fixture(at(0, 0.6, 1.0), kind="hearth", floor_y=y, ceil_y=y + 3.0, rng=5.0, amp=0.7)
+        self.fixture(at(0, 0.6, 1.0), kind="hearth", floor_y=y, ceil_y=y + 3.0, rng=5.0, amp=0.7, has_mesh=True)
 
     def pit(self, x: float, z: float, w: float = 1.6, d: float = 1.2, h: float = 0.6, y: Optional[float] = None,
-            liquid: bool = True, role: str = "trim", ry: float = 0.0) -> None:
+            liquid: bool = True, role: str = "stone", ry: float = 0.0) -> None:
         """A raised masonry tank/pit (tan pit, dye pit, lime pit) with its liquor 8 cm below the rim."""
-        y = self._y(y)
+        y = self._y(y, x, z)
         t = 0.18
         R = rot_y(ry)
 
@@ -2173,9 +2654,15 @@ class Piece:
             self.box("liquid", at(0, h - 0.09, 0), (w - 2 * t, 0.02, d - 2 * t), ry=ry, collide=False)
             self.box(role, at(0, (h - 0.1) / 2, 0), (w - 2 * t, h - 0.1, d - 2 * t), ry=ry, collide=False)
 
-    def hooks_rail(self, a: Vec3, b: Vec3, n: int = 6, carcass: int = 2) -> None:
-        """A meat rail (iron bar on brackets) with S-hooks, some carrying joints (hide-wrapped forms)."""
+    def hooks_rail(self, a: Vec3, b: Vec3, n: int = 6, carcass: int = 2, posts: bool = True) -> None:
+        """A meat rail (iron bar) with S-hooks, some carrying joints (hide-wrapped forms); posts=True stands it on two
+        timber posts down to the floor under its ends (posts=False: it hangs from a beam the builder drew)."""
         self.tube("metal", a, b, 0.025, n=6)
+        if posts:
+            for e in (a, b):
+                fy = self._y(None, float(e[0]), float(e[2]))
+                if e[1] - fy > 0.4:
+                    self.box("timber", (e[0], (fy + e[1] + 0.08) / 2, e[2]), (0.1, e[1] + 0.08 - fy, 0.1))
         for i in range(n):
             f = (i + 0.5) / n
             p = np.array(a) + (np.array(b) - np.array(a)) * f
@@ -2185,14 +2672,14 @@ class Piece:
 
     def block(self, x: float, z: float, y: Optional[float] = None) -> None:
         """A butcher's end-grain block with a cleaver."""
-        y = self._y(y)
+        y = self._y(y, x, z)
         self.cyl("timber", x, y, z, 0.32, 0.82, n=10)
         self.box("metal", (x + 0.1, y + 0.85, z), (0.3, 0.02, 0.12), ry=0.4, collide=False)
 
     def rack(self, x: float, z: float, w: float = 1.6, h: float = 1.8, ry: float = 0.0, y: Optional[float] = None,
              role: str = "timber", hangs: Optional[str] = None, n: int = 3) -> None:
         """A pole rack (drying/hide/dye/tool rack): two posts, n rails, optional hanging cloth/hide panels."""
-        y = self._y(y)
+        y = self._y(y, x, z)
         R = rot_y(ry)
 
         def at(lx, ly, lz):
@@ -2210,7 +2697,7 @@ class Piece:
 
     def loom(self, x: float, z: float, ry: float = 0.0, y: Optional[float] = None) -> None:
         """A floor loom: frame, warp beam, cloth beam, the warp (fabric sheet), a bench."""
-        y = self._y(y)
+        y = self._y(y, x, z)
         R = rot_y(ry)
 
         def at(lx, ly, lz):
@@ -2229,10 +2716,10 @@ class Piece:
 
     def millstones(self, x: float, z: float, r: float = 0.7, y: Optional[float] = None) -> None:
         """A pair of millstones on a timber hurst with a hopper, shoe and meal spout."""
-        y = self._y(y)
+        y = self._y(y, x, z)
         self.box("timber", (x, y + 0.45, z), (2 * r + 0.6, 0.9, 2 * r + 0.6))
-        self.cyl("trim", x, y + 0.9, z, r, 0.2, n=16, collide=False)
-        self.cyl("trim", x, y + 1.1, z, r, 0.22, n=16, collide=False)
+        self.cyl("stone", x, y + 0.9, z, r, 0.2, n=16, collide=False)
+        self.cyl("stone", x, y + 1.1, z, r, 0.22, n=16, collide=False)
         self.cyl("plank", x, y + 1.32, z, r + 0.06, 0.06, n=16, collide=False)
         self.lathe("plank", [(0.08, 0.0), (0.4, 0.5), (0.38, 0.5), (0.06, 0.02)], x, y + 1.55, z, n=4, smooth=False)
         for s in (-1, 1):
@@ -2243,7 +2730,7 @@ class Piece:
     def waterwheel(self, x: float, z: float, r: float = 2.2, w: float = 0.8, axis: str = "x", y: Optional[float] = None,
                    n_spokes: int = 8, n_paddles: int = 16) -> None:
         """An undershot/overshot wheel with hub, spokes, rims and paddles; axle along `axis`, axle height r + 0.1 over y."""
-        y = self._y(y)
+        y = self._y(y, x, z)
         cy = y + r + 0.1
         Ra = rot_z(math.pi / 2) if axis == "x" else rot_x(math.pi / 2)
         self.mb.add_cylinder("timber", 0.12, 0.12, w + 1.2, n_seg=10, center=(x, cy, z), rot=Ra)
@@ -2264,13 +2751,13 @@ class Piece:
                 self.box("plank", c, (0.45, 0.03, w), rot=rot_z(a), collide=False)
 
     def churn(self, x: float, z: float, y: Optional[float] = None) -> None:
-        y = self._y(y)
+        y = self._y(y, x, z)
         self.lathe("plank", [(0.2, 0.0), (0.16, 0.9), (0.0, 0.92)], x, y, z, n=10)
         self.tube("timber", (x, y + 0.9, z), (x, y + 1.4, z), 0.02, n=4)
 
     def cheese_rack(self, x: float, z: float, w: float = 1.4, ry: float = 0.0, y: Optional[float] = None) -> None:
         """Ripening shelves with wheels of cheese."""
-        y = self._y(y)
+        y = self._y(y, x, z)
         self.shelves(x, z, w, 0.5, 1.8, ry, y, n=4, goods="none")
         R = rot_y(ry)
         for j in range(3):
@@ -2281,7 +2768,7 @@ class Piece:
 
     def crates(self, x: float, z: float, n: int = 4, ry: float = 0.0, y: Optional[float] = None, s: float = 0.6) -> None:
         """Stacked crates (2 high max), slightly turned."""
-        y = self._y(y)
+        y = self._y(y, x, z)
         R = rot_y(ry)
         for i in range(n):
             lx = (i % 3) * (s + 0.05) - s
@@ -2290,28 +2777,28 @@ class Piece:
             self.box("plank", (x + p[0], y + s / 2 + lev * s, z + p[2]), (s, s, s), ry=ry + 0.05 * ((i * 7) % 3 - 1), chamfer=True)
 
     def sacks(self, x: float, z: float, n: int = 4, y: Optional[float] = None) -> None:
-        y = self._y(y)
+        y = self._y(y, x, z)
         for i in range(n):
             cx = x + (i % 2) * 0.5
             cz = z + (i // 2) * 0.45
-            self.sphere("cloth", (cx, y + 0.28, cz), 0.3, scale=(0.75, 0.95, 0.6), n=8)
+            self.sphere("cloth", (cx, y + 0.285, cz), 0.3, scale=(0.75, 0.95, 0.6), n=8)   # its foot on y, not under it
         self._collide_box((x + 0.25, y + 0.28, z + 0.2), (1.0, 0.56, 0.9), None)
 
     def barrel(self, x: float, z: float, y: Optional[float] = None, r: float = 0.32, h: float = 0.9) -> None:
-        y = self._y(y)
+        y = self._y(y, x, z)
         self.lathe("plank", [(0.0, 0.0), (r * 0.85, 0.0), (r, h / 2), (r * 0.85, h), (0.0, h)], x, y, z, n=12)
         for hh in (0.12, h - 0.12):
             self.lathe("metal", [(r * 0.9 + 0.012, hh - 0.025), (r * 0.9 + 0.012, hh + 0.025)], x, y, z, n=12)
         self._collide_box((x, y + h / 2, z), (2 * r, h, 2 * r), None)
 
     def trough(self, x: float, z: float, w: float = 1.4, ry: float = 0.0, y: Optional[float] = None, liquid: bool = True) -> None:
-        y = self._y(y)
-        self.pit(x, z, w, 0.5, 0.5, y, liquid, role="trim", ry=ry)
+        y = self._y(y, x, z)
+        self.pit(x, z, w, 0.5, 0.5, y, liquid, role="stone", ry=ry)
 
     def pen(self, x0: float, z0: float, x1: float, z1: float, h: float = 1.1, y: Optional[float] = None,
             gate_side: str = "front", gate_w: float = 1.2, role: str = "timber", skip: Sequence[str] = ()) -> None:
         """A post-and-rail pen with a gap (gate) on one side; `skip` sides another wall closes (e.g. the shed's)."""
-        y = self._y(y)
+        y = self._y(y, (x0 + x1) / 2, (z0 + z1) / 2)
         sides = {"front": ((x0, z1), (x1, z1)), "back": ((x1, z0), (x0, z0)), "left": ((x0, z0), (x0, z1)),
                  "right": ((x1, z1), (x1, z0))}
         for name, (a, b) in sides.items():
@@ -2336,7 +2823,7 @@ class Piece:
 
     def coop(self, x: float, z: float, ry: float = 0.0, y: Optional[float] = None) -> None:
         """A raised hen coop: box on legs, pent lid, ramp, nest boxes."""
-        y = self._y(y)
+        y = self._y(y, x, z)
         R = rot_y(ry)
 
         def at(lx, ly, lz):
@@ -2352,12 +2839,12 @@ class Piece:
 
     def headframe(self, x: float, z: float, h: float = 7.0, y: Optional[float] = None, shaft: float = 2.0) -> None:
         """A mine headframe: shaft collar (curb), four legs to a sheave deck, the winding wheel and the rope."""
-        y = self._y(y)
+        y = self._y(y, x, z)
         s = shaft / 2
         for (sx, sz) in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
-            self.box("trim", (x + sx * (s + 0.2), y + 0.25, z + sz * (s - 0.0) * 0), (0.4, 0.5, shaft + 0.8) if sx else (0, 0, 0))
+            self.box("stone", (x + sx * (s + 0.2), y + 0.25, z + sz * (s - 0.0) * 0), (0.4, 0.5, shaft + 0.8) if sx else (0, 0, 0))
         for (sx, sz) in ((-1, 0), (1, 0)):
-            self.box("trim", (x, y + 0.25, z + (s + 0.2) * (1 if sx > 0 else -1)), (shaft + 0.8, 0.5, 0.4))
+            self.box("stone", (x, y + 0.25, z + (s + 0.2) * (1 if sx > 0 else -1)), (shaft + 0.8, 0.5, 0.4))
         self.box("liquid", (x, y + 0.02, z), (shaft, 0.02, shaft), collide=False)
         legs = [(-s - 0.1, -s - 0.1), (s + 0.1, -s - 0.1), (-s - 0.1, s + 0.1), (s + 0.1, s + 0.1)]
         for (lx, lz) in legs:
@@ -2377,7 +2864,7 @@ class Piece:
 
     def derrick(self, x: float, z: float, h: float = 6.0, ry: float = 0.0, y: Optional[float] = None, boom: float = 5.0) -> None:
         """A guyed derrick crane: mast, boom, tackle and a hanging block of stone."""
-        y = self._y(y)
+        y = self._y(y, x, z)
         R = rot_y(ry)
         self.tube("timber", (x, y, z), (x, y + h, z), 0.14, n=8)
         b = R @ np.array([boom * 0.9, 0, 0])
@@ -2385,7 +2872,7 @@ class Piece:
         self.tube("timber", (x, y + 0.6, z), tip, 0.1, n=6)
         self.tube("metal", (x, y + h, z), tip, 0.015, n=4)
         self.tube("metal", tip, (tip[0], y + 1.6, tip[2]), 0.015, n=4)
-        self.box("trim", (tip[0], y + 1.2, tip[2]), (0.9, 0.6, 0.6), ry=ry, chamfer=True, collide=False)
+        self.box("stone", (tip[0], y + 1.2, tip[2]), (0.9, 0.6, 0.6), ry=ry, chamfer=True, collide=False)
         for k in range(3):
             a = ry + TAU * k / 3 + 0.5
             self.tube("metal", (x, y + h, z), (x + 5 * math.cos(a), y, z + 5 * math.sin(a)), 0.012, n=4)
@@ -2394,7 +2881,7 @@ class Piece:
     def slipway(self, x0: float, z0: float, x1: float, z1: float, drop: float = 0.0, y: Optional[float] = None,
                 role: str = "plank") -> None:
         """A timber slipway (ways + cross sleepers) from the yard (z0) down toward the water (z1) -- it stays >= 0."""
-        y = self._y(y)
+        y = self._y(y, (x0 + x1) / 2, (z0 + z1) / 2)
         L = z1 - z0
         for k in range(int(L / 0.9) + 1):
             zz = z0 + k * 0.9
@@ -2408,7 +2895,7 @@ class Piece:
                    planked: float = 0.4) -> None:
         """A boat on the stocks: keel, stem, sternpost, ribs (U frames) and the lower strakes planked to `planked`
         of the length; cradled on blocks."""
-        y = self._y(y)
+        y = self._y(y, x, z)
         R = rot_y(ry)
 
         def at(lx, ly, lz):
@@ -2432,12 +2919,13 @@ class Piece:
                     self.box("plank", at(s * hb * 0.86, ky + 0.55, lz), (0.04, 0.6, l / nr + 0.02), ry=ry + s * 0.0,
                              collide=False)
         for k in (-0.3, 0.0, 0.3):
-            self.box("trim", at(0, ky / 2 - 0.05, k * l), (0.6, ky - 0.1, 0.5), ry=ry)
+            self.box("timber", at(0, ky / 2 - 0.05, k * l), (0.6, ky - 0.1, 0.5), ry=ry)
 
     def deck(self, x0: float, z0: float, x1: float, z1: float, y: float, piles: bool = True, role: str = "plank",
              pile_role: str = "timber", t: float = 0.12, pile_r: float = 0.14, spacing: float = 2.2) -> None:
         """A timber deck (planks across joists) at height y on round piles down to the ground (y = 0)."""
         self.box(role, ((x0 + x1) / 2, y - t / 2, (z0 + z1) / 2), (x1 - x0, t, z1 - z0))
+        self._grounds.append((min(x0, x1), min(z0, z1), max(x0, x1), max(z0, z1), y))
         for zz in np.arange(z0 + 0.3, z1, 1.2):
             self.box("timber", ((x0 + x1) / 2, y - t - 0.1, zz), (x1 - x0, 0.2, 0.14), collide=False)
         if piles and y > 0.2:
@@ -2459,24 +2947,52 @@ class Piece:
 
     def bier(self, x: float, z: float, ry: float = 0.0, y: Optional[float] = None) -> None:
         """A funerary bier/catafalque: stepped stone base, slab, shroud."""
-        y = self._y(y)
-        self.box("trim", (x, y + 0.2, z), (1.2, 0.4, 2.4) if abs(math.sin(ry)) < 0.5 else (2.4, 0.4, 1.2))
-        self.box("trim", (x, y + 0.55, z), (0.9, 0.3, 2.1) if abs(math.sin(ry)) < 0.5 else (2.1, 0.3, 0.9))
+        y = self._y(y, x, z)
+        self.box("stone", (x, y + 0.2, z), (1.2, 0.4, 2.4) if abs(math.sin(ry)) < 0.5 else (2.4, 0.4, 1.2))
+        self.box("stone", (x, y + 0.55, z), (0.9, 0.3, 2.1) if abs(math.sin(ry)) < 0.5 else (2.1, 0.3, 0.9))
         self.box("felt", (x, y + 0.75, z), (0.6, 0.12, 1.8) if abs(math.sin(ry)) < 0.5 else (1.8, 0.12, 0.6), chamfer=True,
                  collide=False)
 
-    def stele(self, x: float, z: float, h: float = 2.2, ry: float = 0.0, y: Optional[float] = None, role: str = "trim") -> None:
-        y = self._y(y)
+    def stele(self, x: float, z: float, h: float = 2.2, ry: float = 0.0, y: Optional[float] = None, role: str = "stone") -> None:
+        y = self._y(y, x, z)
         self.box(role, (x, y + 0.15, z), (0.9, 0.3, 0.6), ry=ry)
         self.box(role, (x, y + 0.3 + h / 2, z), (0.6, h, 0.3), ry=ry, chamfer=True)
 
-    def lamp(self, x: float, y: float, z: float, hang: float = 0.6) -> None:
-        """A hanging lamp (chain from the ceiling at y down `hang`) -- adds a fixture with a mesh."""
-        self.tube("metal", (x, y, z), (x, y - hang, z), 0.008, n=4)
-        self.lathe("bronze", [(0.0, -0.2), (0.12, -0.12), (0.08, 0.0), (0.0, 0.02)], x, y - hang, z, n=8)
+    def lamp(self, x: float, y: float, z: float, hang: float = 0.6, kind: Optional[str] = None) -> None:
+        """A hanging lamp from the ceiling at y, its light `hang` below it, in the culture's way (LAMP_KIND): 'lantern'
+        (a bronze lantern on a chain), 'bowl' (an oil bowl on three chains), 'ring' (a ring of cups: a hall's
+        chandelier). Non-structural ('lamp'): no walk boxes, no shadows."""
+        kind = kind or LAMP_KIND.get(self.culture, "lantern")
+        yl = y - hang
+        if kind == "bowl":
+            self.tube("lamp", (x, y, z), (x, yl + 0.25, z), 0.008, n=4)
+            for k in range(3):
+                a = TAU * k / 3
+                self.tube("lamp", (x, yl + 0.25, z), (x + 0.17 * math.cos(a), yl + 0.01, z + 0.17 * math.sin(a)), 0.006, n=3)
+            self.lathe("lamp", [(0.0, -0.08), (0.12, -0.065), (0.19, 0.0), (0.16, 0.012), (0.0, -0.04)], x, yl, z, n=10)
+        elif kind == "ring":
+            self.tube("lamp", (x, y, z), (x, yl + 0.45, z), 0.01, n=4)
+            for k in range(4):
+                a = TAU * k / 4
+                self.tube("lamp", (x, yl + 0.45, z), (x + 0.45 * math.cos(a), yl, z + 0.45 * math.sin(a)), 0.006, n=3)
+            self.mb.add_torus("lamp", 0.45, 0.02, n_maj=16, n_min=4, axis="y", offset=(x, yl, z))
+            for k in range(6):
+                a = TAU * (k + 0.5) / 6
+                self.cyl("lamp", x + 0.45 * math.cos(a), yl, z + 0.45 * math.sin(a), 0.045, 0.06, r_top=0.03, n=6, collide=False)
+        else:
+            self.tube("lamp", (x, y, z), (x, yl + 0.1, z), 0.008, n=4)
+            self.lathe("lamp", [(0.0, -0.22), (0.1, -0.2), (0.12, -0.06), (0.07, 0.02), (0.02, 0.1), (0.0, 0.1)], x, yl + 0.05, z, n=6)
+
+    def rock(self, x: float, z: float, rx: float = 0.6, ry_: float = 0.4, rz: float = 0.5, y: Optional[float] = None,
+             role: str = "stone", seed: Optional[int] = None, base: float = 0.7, yaw: float = 0.0) -> None:
+        """A boulder sitting on the floor / ground (broad-based by default: base=0 gives the library's narrow foot)."""
+        y = self._y(y, x, z)
+        sd = _seed(self.key, "rock", x, z) if seed is None else seed
+        self.mb.add_rock_boulder(role, (rx, ry_, rz), y, x, z, seed=sd, rot=rot_y(yaw) if yaw else None, base=base)
+        self._collide_box((x, y + ry_, z), (rx * 1.6, ry_ * 2, rz * 1.6), rot_y(yaw))
 
     def rug(self, x: float, z: float, w: float = 2.0, d: float = 1.4, ry: float = 0.0, y: Optional[float] = None) -> None:
-        y = self._y(y)
+        y = self._y(y, x, z)
         self.box("fabric", (x, y + 0.006, z), (w, 0.012, d), ry=ry, collide=False)
 
     # -- walk lanes ---------------------------------------------------------------------------------------------------
@@ -2497,7 +3013,7 @@ class Piece:
             return
         mb = self.mb
         snap = {m: len(v) for m, v in mb._pos.items()}
-        c0, f0 = len(self.colliders), len(self.fixtures)
+        c0, f0, l0 = len(self.colliders), len(self.fixtures), len(self._flues)
         self._fit_depth = 1
         try:
             yield
@@ -2506,7 +3022,7 @@ class Piece:
         chunks = {m: (snap.get(m, 0), len(v)) for m, v in mb._pos.items() if len(v) > snap.get(m, 0)}
         if chunks:
             self._fittings.append({"name": name, "chunks": chunks, "cols": (c0, len(self.colliders)),
-                                   "fix": (f0, len(self.fixtures))})
+                                   "fix": (f0, len(self.fixtures)), "flu": (l0, len(self._flues))})
 
     def _lanes(self) -> List[Tuple]:
         out = []
@@ -2532,6 +3048,39 @@ class Piece:
                 if math.hypot(max(x0 - px, 0.0, px - x1), max(z0 - pz, 0.0, pz - z1)) < LANE_R:
                     hits.append(L)
                     break
+        return hits
+
+    def _fit_parts(self, F, ox: float = 0.0, oz: float = 0.0) -> np.ndarray:
+        """Each part's own box (one per drawn primitive: a table top, a leg, a rail), (K, 6), shifted by (ox, oz)."""
+        bbs = []
+        for m, (a, b) in F["chunks"].items():
+            for i in range(a, b):
+                P = self.mb._pos[m][i]
+                lo, hi = P.min(axis=0), P.max(axis=0)
+                bbs.append((lo[0] + ox, lo[1], lo[2] + oz, hi[0] + ox, hi[1], hi[2] + oz))
+        return np.array(bbs, float).reshape(-1, 6)
+
+    @staticmethod
+    def _parts_hit(parts: np.ndarray, lanes) -> List[Tuple]:
+        """The door lanes any part stands in (a part under the 0.42 m step or over the 1.95 m head is stepped over /
+        walked under; the lane is the walker's 0.36 m capsule plus a margin)."""
+        hits = []
+        if len(parts) == 0:
+            return hits
+        for L in lanes:
+            fx, fz, tx, tz, ylo, yhi, _ = L
+            sel = (parts[:, 4] > ylo + LANE_STEP) & (parts[:, 1] < yhi + LANE_HEAD)
+            if not sel.any():
+                continue
+            P = parts[sel]
+            n = max(2, int(math.hypot(tx - fx, tz - fz) / 0.05))
+            t = np.linspace(0.0, 1.0, n + 1)
+            px = (fx + (tx - fx) * t)[None, :]
+            pz = (fz + (tz - fz) * t)[None, :]
+            dx = np.maximum(np.maximum(P[:, 0:1] - px, 0.0), px - P[:, 3:4])
+            dz = np.maximum(np.maximum(P[:, 2:3] - pz, 0.0), pz - P[:, 5:6])
+            if (np.hypot(dx, dz) < LANE_R).any():
+                hits.append(L)
         return hits
 
     def _fit_bb(self, F) -> Tuple[float, ...]:
@@ -2578,7 +3127,7 @@ class Piece:
         dropped = []
         for fi, F in enumerate(self._fittings):
             bb = fbbs[fi]
-            hits = self._lane_hits(bb, lanes)
+            hits = self._parts_hit(self._fit_parts(F), lanes)
             if not hits:
                 continue
             base_ov = overlaps(bb, fi)
@@ -2593,7 +3142,7 @@ class Piece:
                 for (dx, dz) in dirs:
                     ox, oz = dx * dist, dz * dist
                     nb = (bb[0] + ox, bb[1], bb[2] + oz, bb[3] + ox, bb[4], bb[5] + oz)
-                    if self._lane_hits(nb, lanes) or overlaps(nb, fi) > base_ov:
+                    if self._parts_hit(self._fit_parts(F, ox, oz), lanes) or overlaps(nb, fi) > base_ov:
                         continue
                     if rm is not None:
                         cx, cz = (nb[0] + nb[3]) / 2, (nb[2] + nb[5]) / 2
@@ -2605,6 +3154,8 @@ class Piece:
                     break
             if best is None:
                 dropped.append(F)
+                for j in range(*F.get("flu", (0, 0))):
+                    self._flues[j]["dropped"] = True
                 fbbs[fi] = (0.0, -9.0, 0.0, 0.0, -9.0, 0.0)     # gone: no longer in anyone's way
                 print(f"  WARNING {self.key}: fitting '{F['name']}' stands in door lane {hits[0][6]} with no clear spot -- left out")
                 continue
@@ -2621,6 +3172,9 @@ class Piece:
                 fp = self.fixtures[i]["pos"]
                 fp[0] = round(fp[0] + ox, 4)
                 fp[2] = round(fp[2] + oz, 4)
+            for j in range(*F.get("flu", (0, 0))):
+                self._flues[j]["x"] += ox
+                self._flues[j]["z"] += oz
             self.meta.setdefault("laneMoved", []).append(F["name"])
             fbbs[fi] = nb
         if dropped:
@@ -2651,6 +3205,289 @@ class Piece:
                         dct.pop(m, None)
         self._fittings = []
 
+    # -- compile-time passes: door steps, flues, stairs ------------------------------------------------------------
+    def _settle_fixtures(self) -> None:
+        """A room's ceiling fixtures go with the room when the builder forgot it (a build_shell hall replaced by its
+        partitions' rooms: its lamp would hang in a partition wall), unless that would leave the piece unlit; then each
+        remaining ceiling fixture's lamp is drawn."""
+        keep = [f for f in self.fixtures if "_room" not in f or any(f["_room"] is r for r in self.rooms)]
+        if keep and len(keep) < len(self.fixtures):
+            self.meta["fixturesDropped"] = len(self.fixtures) - len(keep)
+            self.fixtures = keep
+        for f in self.fixtures:
+            f.pop("_room", None)
+            lp = f.pop("_lamp", None)
+            if lp is not None:
+                x, y, z = f["pos"]
+                self.lamp(x, lp[0], z, hang=max(0.12, lp[0] - y), kind=lp[1])
+
+    def _flue_req(self, x: float, z: float, y0: float, w: float, d: float, ry: float, role: str, kind: str,
+                  pipe: bool = False) -> None:
+        """Ask for a flue from (x, y0, z) up through whatever roof is over it (worked out at compile(), after the
+        fittings have left the door lanes: the flue follows its fitting)."""
+        self._flues.append({"x": float(x), "z": float(z), "y0": float(y0), "w": float(w), "d": float(d), "ry": float(ry),
+                            "role": role, "kind": kind, "pipe": pipe})
+
+    def _role_of_mat(self) -> Dict[str, str]:
+        return {f"mat_{s.name}": r for r, s in self.mats.items()}
+
+    def _struct_tris(self) -> np.ndarray:
+        """Every structural triangle drawn so far (not a fitting's, not non-structural ornament or thatch), (N, 3, 3)."""
+        owned: Dict[str, set] = {}
+        for F in self._fittings:
+            for m, (a, b) in F["chunks"].items():
+                owned.setdefault(m, set()).update(range(a, b))
+        rol = self._role_of_mat()
+        out = []
+        for m, P in self.mb._pos.items():
+            if not P:
+                continue
+            role = rol.get(m, "")
+            spec = self.mats.get(role)
+            if role in self.non_structural or (spec is not None and _thatch_lib(spec.lib_id)):
+                continue
+            allp = np.vstack(P)
+            own = owned.get(m, set())
+            for i, I in enumerate(self.mb._idx[m]):
+                if i not in own:
+                    out.append(allp[I.reshape(-1, 3).astype(np.int64)])
+        return np.concatenate(out) if out else np.zeros((0, 3, 3), np.float32)
+
+    @staticmethod
+    def _hits_y(tris: np.ndarray, x: float, z: float) -> np.ndarray:
+        """Heights where a vertical line through (x, z) meets the triangles (non-vertical ones)."""
+        if len(tris) == 0:
+            return np.zeros(0)
+        a, b, c = tris[:, 0], tris[:, 1], tris[:, 2]
+        lo = np.minimum(np.minimum(a, b), c)
+        hi = np.maximum(np.maximum(a, b), c)
+        sel = (lo[:, 0] <= x) & (hi[:, 0] >= x) & (lo[:, 2] <= z) & (hi[:, 2] >= z)
+        if not sel.any():
+            return np.zeros(0)
+        a, b, c = a[sel].astype(np.float64), b[sel].astype(np.float64), c[sel].astype(np.float64)
+        v0x, v0z = b[:, 0] - a[:, 0], b[:, 2] - a[:, 2]
+        v1x, v1z = c[:, 0] - a[:, 0], c[:, 2] - a[:, 2]
+        px, pz = x - a[:, 0], z - a[:, 2]
+        den = v0x * v1z - v1x * v0z
+        ok = np.abs(den) > 1e-9
+        den = np.where(ok, den, 1.0)
+        u = (px * v1z - v1x * pz) / den
+        v = (v0x * pz - px * v0z) / den
+        ins = ok & (u >= -1e-6) & (v >= -1e-6) & (u + v <= 1 + 1e-6)
+        y = a[:, 1] + u * (b[:, 1] - a[:, 1]) + v * (c[:, 1] - a[:, 1])
+        return y[ins]
+
+    def _door_steps(self, tris: np.ndarray) -> None:
+        """Steps down from a door whose sill stands more than a step (0.42 m) over what is outside it (a plinth, a
+        raised floor): solid steps (rise <= 0.2 m, 0.3 m treads, the door's width + 0.4 m) from where the drop is,
+        outward. A builder's own steps are found by the same scan (no drop left to fill: nothing added)."""
+        for d in list(self.portals):
+            if d.get("kind") != "door" or "walkFrom" not in d:
+                continue
+            c = np.array(d["pos"], float)
+            yb = float(c[1])
+            if yb <= LANE_STEP + 0.005 or yb > 1.6:
+                continue
+            f = np.array(d["walkFrom"], float)
+            outv = np.array([f[0] - c[0], 0.0, f[2] - c[2]])
+            L = float(np.linalg.norm(outv))
+            if L < 1e-3:
+                continue
+            outv /= L
+            cur = yb
+            edge = None
+            s = 0.05
+            while s <= 3.0:
+                q = c + outv * s
+                ys = self._hits_y(tris, float(q[0]), float(q[2]))
+                ys = ys[ys <= cur + 0.05]
+                g = float(ys.max()) if len(ys) else 0.0
+                if g < cur - LANE_STEP:
+                    edge = (s, cur, g)
+                    break
+                cur = g
+                s += 0.05
+            if edge is None:
+                continue
+            s0, ytop, g = edge
+            s0 -= 0.05                                              # back to the last point still on the sill / floor
+            drop = ytop - g
+            n = int(math.ceil(drop / 0.2 - 1e-6))
+            rise = drop / n
+            tread = 0.3
+            w = float(d["w"]) + 0.4
+            yaw = _yaw_of(-outv[2], outv[0])                        # local x along the door's width
+            for k in range(1, n):                                   # step k's top is k rises below the sill
+                t_ = ytop - k * rise
+                a_, b_ = s0 + (k - 1) * tread, s0 + k * tread
+                cc = c + outv * ((a_ + b_) / 2)
+                self.box("plinth", (float(cc[0]), (t_ + g) / 2, float(cc[2])), (w, t_ - g, b_ - a_ + 0.002), ry=yaw)
+            self.meta.setdefault("doorSteps", []).append({"door": d.get("id"), "steps": n - 1, "drop": round(drop, 3)})
+
+    def _build_flues(self, tris: np.ndarray) -> None:
+        """Each hearth / forge / furnace / still flue: up through the topmost roof over it, 0.9 m clear, capped (a
+        stovepipe for a still); a short stack in the open; none where a stack of the builder's own already stands
+        above the roof within 1.2 m."""
+        vert = None
+        if len(tris):
+            nrm = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
+            ln = np.linalg.norm(nrm, axis=1) + 1e-12
+            vert = tris[np.abs(nrm[:, 1]) / ln < 0.3]
+        for F in self._flues:
+            if F.get("dropped"):
+                continue
+            x, z, y0 = F["x"], F["z"], F["y0"]
+            R = rot_y(F["ry"])
+            tops = []
+            for (lx, lz) in ((0, 0), (-F["w"] / 2, -F["d"] / 2), (F["w"] / 2, -F["d"] / 2), (-F["w"] / 2, F["d"] / 2),
+                             (F["w"] / 2, F["d"] / 2)):
+                o = R @ np.array([lx, 0.0, lz])
+                ys = self._hits_y(tris, x + o[0], z + o[2])
+                ys = ys[ys > y0 + 0.3]
+                if len(ys):
+                    tops.append(float(ys.max()))
+            roof = max(tops) if tops else None
+            if roof is not None and vert is not None and len(vert):
+                dx = vert[:, :, 0] - x
+                dz = vert[:, :, 2] - z
+                near = (np.hypot(dx, dz) < 1.2).all(axis=1) & (vert[:, :, 1].max(axis=1) > roof + 0.35)
+                if near.any():
+                    F["skipped"] = "own stack"
+                    continue
+            y1 = (roof + (0.7 if F["pipe"] else 0.9)) if roof is not None else y0 + (1.0 if F["pipe"] else 1.4)
+            if F["pipe"]:
+                self.tube("metal", (x, y0, z), (x, y1, z), 0.08, n=8)
+                self.cyl("metal", x, y1 - 0.02, z, 0.17, 0.14, r_top=0.03, n=8, collide=False)
+            else:
+                w, d_ = F["w"], F["d"]
+                ym = (roof - 0.05) if roof is not None else y0
+                if ym > y0 + 0.02:
+                    self.box(F["role"], (x, (y0 + ym) / 2, z), (w, ym - y0, d_), ry=F["ry"], collide=False)
+                mas = "brick" if F["kind"] in ("furnace", "forge") else "stone"
+                self.box(mas, (x, (ym + y1) / 2, z), (w + 0.04, y1 - ym, d_ + 0.04), ry=F["ry"], collide=False)
+                self.box(mas, (x, y1 + 0.05, z), (w + 0.18, 0.1, d_ + 0.18), ry=F["ry"], collide=False)
+            self.flues_rec.append({"kind": F["kind"], "pos": [round(x, 4), round(y1, 4), round(z, 4)],
+                                   "from": round(y0, 4), "roof": None if roof is None else round(roof, 4)})
+
+    @staticmethod
+    def _seg_hits(tris: np.ndarray, a: np.ndarray, b: np.ndarray) -> bool:
+        """Does the segment a->b cross any triangle (Moller-Trumbore, vectorised)?"""
+        if len(tris) == 0:
+            return False
+        d = b - a
+        lo = np.minimum(a, b) - 1e-3
+        hi = np.maximum(a, b) + 1e-3
+        tlo = tris.min(axis=1)
+        thi = tris.max(axis=1)
+        sel = (thi >= lo).all(axis=1) & (tlo <= hi).all(axis=1)
+        if not sel.any():
+            return False
+        T = tris[sel].astype(np.float64)
+        e1 = T[:, 1] - T[:, 0]
+        e2 = T[:, 2] - T[:, 0]
+        pv = np.cross(d, e2)
+        det = (e1 * pv).sum(axis=1)
+        ok = np.abs(det) > 1e-9
+        inv = np.where(ok, 1.0 / np.where(ok, det, 1.0), 0.0)
+        tv = a - T[:, 0]
+        u = (tv * pv).sum(axis=1) * inv
+        qv = np.cross(tv, e1)
+        v = (qv * d).sum(axis=1) * inv
+        t = (qv * e2).sum(axis=1) * inv
+        return bool((ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t >= 0) & (t <= 1)).any())
+
+    def _stairs_meta(self) -> List[Dict[str, Any]]:
+        """Each flight's walk for the test's upstairs walks: from 0.6 m out in front of its first step, via the head
+        of the flight, to a clear spot on the upper floor (0.55 m straight on, else 0.6 m to either side of the top
+        step): a floor under it, nothing at body height over it, no wall between it and the flight's head."""
+        tris = self._struct_tris()
+        out = []
+        for i, S in enumerate(self.stairs_rec):
+            x, y0, z = S["foot"]
+            dv = np.array([S["dv"][0], 0.0, S["dv"][1]], float)
+            sv = np.array([-dv[2], 0.0, dv[0]])
+            y1 = S["y1"]
+            foot = np.array([x, y0, z]) - dv * 0.6
+            head = np.array([x, y1, z]) + dv * (S["run"] - 0.15)
+
+            def clear(pt):
+                ys = self._hits_y(tris, float(pt[0]), float(pt[2]))
+                if not len(ys) or not ((ys > pt[1] - 0.35) & (ys < pt[1] + 0.25)).any():
+                    if pt[1] > 0.3:
+                        return False
+                for (ox, oz) in ((0, 0), (0.3, 0.3), (-0.3, 0.3), (0.3, -0.3), (-0.3, -0.3)):
+                    ys = self._hits_y(tris, float(pt[0] + ox), float(pt[2] + oz))
+                    if ((ys > pt[1] + 0.45) & (ys < pt[1] + 1.8)).any():
+                        return False
+                for hh in (0.6, 1.3):
+                    a = head + np.array([0.0, hh, 0.0])
+                    b = pt + np.array([0.0, hh, 0.0])
+                    dd = b - a
+                    ln = float(np.linalg.norm(dd))
+                    if ln > 1e-6 and self._seg_hits(tris, a, b + dd / ln * 0.36):
+                        return False
+                return True
+            land = None
+            for cand in (head + dv * 0.7, head + sv * (S["w"] / 2 + 0.6), head - sv * (S["w"] / 2 + 0.6)):
+                if clear(cand):
+                    land = cand
+                    break
+            rec = {"id": f"{self.key}.s{i}", "from": [round(float(v), 4) for v in foot],
+                   "via": [[round(float(v), 4) for v in head]], "w": round(S["w"], 3)}
+            if land is None:
+                rec["to"] = rec["via"][0]
+                rec["noLanding"] = True
+                print(f"  WARNING {self.key}: stair {i} has no clear landing on its upper floor")
+            else:
+                rec["to"] = [round(float(v), 4) for v in land]
+            out.append(rec)
+        return out
+
+    def _interior_box(self, lo, hi, H) -> List[float]:
+        """The interior box (KratorKitLighting's indoor split and warm probe): the enclosed rooms clustered from the
+        main door's room outward, leaving out a room whose union with the rest would take in an exterior roof or yard
+        (a lower wing's roof beside a taller block lit warm through the probe)."""
+        enc = [r for r in self.rooms if r["enclosed"]]
+        if not enc:
+            return [float(lo[0]), 0.0, float(lo[2]), float(hi[0]), H, float(hi[2])]
+        boxes = [list(map(float, r["box"])) for r in enc]
+
+        def union(bs):
+            b = np.array(bs)
+            return [float(b[:, 0].min()), float(b[:, 1].min()), float(b[:, 2].min()), float(b[:, 3].max()),
+                    float(b[:, 4].max()), float(b[:, 5].max())]
+        full = union(boxes)
+        doors = [p_ for p_ in self.portals if p_.get("kind") == "door" and "walkTo" in p_]
+        if not doors or len(boxes) == 1:
+            return full
+        wt = doors[0]["walkTo"]
+
+        def inside(b, p, pad=0.05):
+            return b[0] - pad <= p[0] <= b[3] + pad and b[1] - 0.3 <= p[1] <= b[4] + pad and b[2] - pad <= p[2] <= b[5] + pad
+        seed = [i for i, b in enumerate(boxes) if inside(b, wt)]
+        if not seed:
+            return full
+
+        def uncovered(bs):
+            u = union(bs)
+            g = np.stack(np.meshgrid(np.linspace(u[0] + 0.05, u[3] - 0.05, 9), np.linspace(u[1] + 0.05, u[4] - 0.05, 5),
+                                     np.linspace(u[2] + 0.05, u[5] - 0.05, 9), indexing="ij"), -1).reshape(-1, 3)
+            cov = np.zeros(len(g), bool)
+            for b in bs:
+                cov |= ((g[:, 0] >= b[0] - 0.3) & (g[:, 0] <= b[3] + 0.3) & (g[:, 1] >= b[1] - 0.3) & (g[:, 1] <= b[4] + 0.6)
+                        & (g[:, 2] >= b[2] - 0.3) & (g[:, 2] <= b[5] + 0.3))
+            return 1.0 - cov.mean()
+        if uncovered(boxes) <= 0.12:
+            return full
+        cl = [boxes[seed[0]]]
+        rest = [b for i, b in enumerate(boxes) if i != seed[0]]
+        vol = lambda b: (b[3] - b[0]) * (b[4] - b[1]) * (b[5] - b[2])
+        for b in sorted(rest, key=vol, reverse=True):
+            if uncovered(cl + [b]) <= 0.12:
+                cl.append(b)
+        self.meta["interiorBoxRooms"] = len(cl)
+        return union(cl)
+
     # -- lighting & meta --------------------------------------------------------------------------------------------
     def room(self, name: str, x0: float, z0: float, x1: float, z1: float, y0: float, y1: float, enclosed: bool = True,
              fixtures: int = 1, lamps: bool = False) -> Dict[str, Any]:
@@ -2661,26 +3498,52 @@ class Piece:
             w, d = x1 - x0, z1 - z0
             nx_ = max(1, int(round(math.sqrt(fixtures * w / max(d, 0.1)))))
             nz_ = max(1, int(math.ceil(fixtures / nx_)))
-            rng_ = max(4.0, min(18.0, 0.75 * math.hypot(w / nx_, d / nz_) + 2.0))
+            # the light reaches the cell's corners and a little more (an omni light passes through walls: a wide
+            # range lit the next roof down warm)
+            rng_ = max(3.5, min(12.0, 0.75 * math.hypot(w / nx_, d / nz_) + 1.0))
+            ring = (w / nx_) * (d / nz_) > 40.0 and LAMP_KIND.get(self.culture, "lantern") != "bowl"
             for i in range(nx_):
                 for j in range(nz_):
                     fx = x0 + w * (i + 0.5) / nx_
                     fz = z0 + d * (j + 0.5) / nz_
-                    self.fixture((fx, y1 - 0.35, fz), "ceiling", y0, y1, rng_, 1.0, interior=enclosed)
-                    if lamps:
-                        self.lamp(fx, y1, fz)
+                    self.fixture((fx, y1 - 0.35, fz), "ceiling", y0, y1, rng_, 1.0, interior=enclosed,
+                                 has_mesh=None, lamp_kind="ring" if ring else None)
+                    self.fixtures[-1]["_room"] = r
+                    _ = lamps                     # every ceiling fixture draws its lamp now (fixture())
         return r
 
     def fixture(self, pos: Vec3, kind: str = "ceiling", floor_y: Optional[float] = None, ceil_y: Optional[float] = None,
-                rng: float = 7.0, amp: float = 1.0, interior: bool = True, has_mesh: bool = False) -> None:
+                rng: float = 7.0, amp: float = 1.0, interior: bool = True, has_mesh: Optional[bool] = None,
+                lamp_kind: Optional[str] = None) -> None:
+        """A light for KratorKitLighting. A ceiling fixture draws the culture's own lamp hanging from ceil_y to pos (see
+        lamp()) and is marked hasMesh (the runtime then puts its light at pos and draws no generic housing), except in
+        the electrified cultures (ELECTRIC_CULTURES: the runtime's switchable electric / flame housings) or when
+        has_mesh is given. Other kinds (a builder's hearth, lamp, brazier) keep has_mesh as given (default False)."""
+        lamp_ = None
+        if has_mesh is None:
+            has_mesh = False
+            if kind == "ceiling" and self.culture not in ELECTRIC_CULTURES and self.culture not in OWN_LAMP_CULTURES:
+                cy = min(float(ceil_y if ceil_y is not None else pos[1] + 0.35), float(pos[1]) + 0.6)
+                lamp_ = (cy, lamp_kind)           # drawn at compile (a fixture of a room the builder forgets goes)
+                has_mesh = True
         self.fixtures.append({"pos": [round(float(v), 4) for v in pos], "floorY": round(float(floor_y if floor_y is not None else self.y0), 4),
                               "ceilY": round(float(ceil_y if ceil_y is not None else pos[1] + 0.35), 4), "hasMesh": has_mesh,
                               "kind": kind, "amp": amp, "range": round(rng, 3), "interior": interior})
+        if lamp_ is not None:
+            self.fixtures[-1]["_lamp"] = lamp_
 
     # -- finishing --------------------------------------------------------------------------------------------------
     def compile(self) -> Dict[str, Any]:
-        """Compile the meshes (one primitive per material, triangles sorted by height) and the prototype meta."""
-        self._resolve_lanes()
+        """Compile the meshes (one primitive per material, triangles sorted by height) and the prototype meta: door
+        steps under high sills, fittings out of the door lanes, flues through the roofs, the stairs' walks."""
+        if not self._passes_done:
+            self._passes_done = True
+            tris = self._struct_tris()
+            self._door_steps(tris)
+            self._resolve_lanes()
+            self._settle_fixtures()
+            if self._flues:
+                self._build_flues(tris)
         prims = self.mb.compile_primitives()
         assert prims, f"{self.key}: no geometry"
         allp = np.vstack([p["pos"] for p in prims])
@@ -2701,12 +3564,7 @@ class Piece:
             p["quantiles"] = q
             out_prims.append(p)
         enc = [r for r in self.rooms if r["enclosed"]]
-        if enc:
-            b = np.array([r["box"] for r in enc])
-            ib = [float(b[:, 0].min()), float(b[:, 1].min()), float(b[:, 2].min()), float(b[:, 3].max()),
-                  float(b[:, 4].max()), float(b[:, 5].max())]
-        else:
-            ib = [float(lo[0]), 0.0, float(lo[2]), float(hi[0]), H, float(hi[2])]
+        ib = self._interior_box(lo, hi, H)
         levels = sorted({round(r["box"][1], 1) for r in self.rooms})
         doors = [p_ for p_ in self.portals if p_.get("kind") == "door"]
         windows = [p_ for p_ in self.portals if p_.get("kind") != "door"]
@@ -2717,7 +3575,7 @@ class Piece:
             "interiorBox": [round(v, 4) for v in ib],
             "fixtures": self.fixtures,
             "portals": doors + windows,
-            "fountains": [], "flues": [],
+            "fountains": [], "flues": self.flues_rec,
         }
         meta = {
             "key": self.key, "v": self.v, "name": self.name,
@@ -2729,6 +3587,8 @@ class Piece:
             "rooms": self.rooms,
             "doorH": round(min([d_["h"] for d_ in doors], default=self.style.door_h), 3),
         }
+        if self.stairs_rec:
+            meta["stairs"] = self._stairs_meta()
         if self.io:
             meta["io"] = self.io
         meta.update(self.meta)
@@ -2888,16 +3748,31 @@ def write_pack(pack: str, pieces: Sequence[Piece], title: Optional[str] = None, 
                   f"{len(p.colliders)} colliders, {c['meta']['w']}x{c['meta']['d']}x{c['meta']['h']} m")
     # materials
     used: Dict[str, PBRMatSpec] = {}
+
+    def _same(u, sp):
+        return (u.lib_id, tuple(u.tint), u.keep, u.tile_m, u.metallic) == \
+            (sp.lib_id, tuple(sp.tint), sp.keep, sp.tile_m, sp.metallic)
     for p, c in compiled:
+        by_mat = {f"mat_{s_.name}": s_ for s_ in p.mats.values()}
+        renamed: Dict[str, PBRMatSpec] = {}
         for pr in c["prims"]:
-            role = str(pr["material"])[4:] if str(pr["material"]).startswith("mat_") else str(pr["material"])
-            spec = p.mats[[r for r, s in p.mats.items() if f"mat_{s.name}" == pr["material"]][0]]
-            if spec.name in used:
-                u = used[spec.name]
-                assert (u.lib_id, tuple(u.tint), u.keep, u.tile_m, u.metallic) == (spec.lib_id, tuple(spec.tint), spec.keep, spec.tile_m, spec.metallic), \
-                    f"{pack}: material name {spec.name} used with two different specs"
+            m0 = str(pr["material"])
+            spec = renamed.get(m0) or by_mat[m0]
+            if spec.name in used and not _same(used[spec.name], spec):
+                # one name, two specs (a builder's own 'brick' against the kernel's, two pieces): this piece's copy
+                # gets its own name ('~' + a hash of the spec; the role is read without it)
+                h4 = hashlib.sha1(repr((spec.lib_id, tuple(spec.tint), spec.keep, spec.tile_m, spec.metallic,
+                                        spec.rough_bias, spec.out_res)).encode()).hexdigest()[:4]
+                spec = dataclasses.replace(spec, name=f"{spec.name}~{h4}")
+                renamed[m0] = spec
+                if verbose:
+                    print(f"  {p.key}: material {m0[4:]} differs from another piece's: written as {spec.name}")
+            if m0 in renamed:
+                pr["material"] = f"mat_{spec.name}"
+                for r_, s_ in list(p.mats.items()):
+                    if f"mat_{s_.name}" == m0:
+                        p.mats[r_] = spec
             used[spec.name] = spec
-            _ = role
 
     bad = [f"{n} ({sp.lib_id})" for n, sp in used.items() if not lib_ok(sp.lib_id)]
     assert not bad, f"{pack}: library folders without albedo+normal+roughness maps: {bad}"
@@ -2981,9 +3856,13 @@ def write_pack(pack: str, pieces: Sequence[Piece], title: Optional[str] = None, 
                             "indices": a_idx, "material": mat_index[mname], "mode": 4})
             spec_name = mname[4:]
             role = spec_name.split(".", 1)[1] if "." in spec_name else spec_name
+            role = role.split("~", 1)[0]
             q = pr["quantiles"]
             ph = [q[7], q[14] - q[7], nt - q[14]]
-            surfaces.append({"surface": si, "tris": nt, "phases": ph, "fam": f"{role}.{spec_name.split('.', 1)[0]}",
+            sfam = f"{role}.{spec_name.split('.', 1)[0]}"
+            if _thatch_lib(used[spec_name].lib_id) and not sfam.startswith("thatch"):
+                sfam = "thatch." + sfam           # towns' KratorKitWalkBoxes leave 'thatch' fams out of the walk boxes
+            surfaces.append({"surface": si, "tris": nt, "phases": ph, "fam": sfam,
                              "lib": used[spec_name].lib_id, "glass": False, "emissive": False,
                              "nonStructural": role in p.non_structural, "quantiles": q})
         meshes.append({"name": f"{node_name}_mesh", "primitives": prims_g})
@@ -3103,7 +3982,13 @@ TRADES_TABLES: Dict[str, str] = {
     "yuni": "settlements/yuni/src/67-yu-trades.js",
     "hykkousoi": "settlements/ys/src/89x-ys-trades.js",
     "zeijani": "kits/zeijani/src/55-zj-trades.js",
-    "eastern-abyssal": "settlements/locus/src/67-lo-trades.js",
+    "eastern-abyssal": "settlements/mungo/src/88d-mungo-trades.js",     # the Mungo are the eastern abyssal people
+    "locus": "settlements/locus/src/67-lo-trades.js",
+    "yeti": "kits/yeti/src/68-yt-trades.js",
+    "lizardmen": "kits/lizardmen/src/59-lz-trades.js",
+    "beast-riders": "kits/beast-riders/src/51-br-trades.js",
+    "islanders": "kits/islanders/src/68-is-trades.js",
+    "voth": "kits/iziz-vernacular/src/74z-vern-trades.js",              # VERN_TRADES' voth: column
     "dasri": "kits/dasri/src/68-ds-trades.js",
     "reedlake": "settlements/reedlake/src/82-rl-trades.js",
     "screamers": "settlements/screamers/src/96s-screamers-trades.js",
@@ -3123,8 +4008,8 @@ TRADE_IO: Dict[str, Tuple[str, Dict[str, Any]]] = {
     "butcher": ("butchers", {"inputs": ["livestock", "salt"], "outputs": ["meat", "hides", "tallow", "bone"], "station": "butcher_block"}),
     "brewhouse": ("brewers", {"inputs": ["grain", "water", "firewood"], "outputs": ["beer", "spirits"], "station": "mash_tun"}),
     "tannery": ("tanners", {"inputs": ["hides", "bark", "lime", "water"], "outputs": ["leather"], "station": "tan_pit"}),
-    "dairy": ("dairy and herders", {"inputs": ["milk", "salt"], "outputs": ["butter", "cheese"], "station": "churn"}),
-    "mill": ("millers", {"inputs": ["grain"], "outputs": ["flour"], "station": "millstones"}),
+    "dairy": ("dairymen", {"inputs": ["milk", "salt"], "outputs": ["butter", "cheese"], "station": "churn"}),
+    "mill": ("granary keepers and millers", {"inputs": ["grain"], "outputs": ["flour"], "station": "millstones"}),
     "boatyard": ("shipwrights and boatbuilders", {"inputs": ["timber", "pitch", "rope", "iron"], "outputs": ["boat"], "station": "slipway"}),
     "fish_dock": ("fishers", {"inputs": ["salt"], "outputs": ["fish", "salt_fish"], "station": "gutting_table"}),
     "healers": ("healers and nurses", {"inputs": ["herbs", "linen", "spirits"], "outputs": ["care"], "station": "cot"}),
@@ -3132,11 +4017,11 @@ TRADE_IO: Dict[str, Tuple[str, Dict[str, Any]]] = {
     "school": ("teachers and scholars", {"inputs": ["paper", "ink"], "outputs": ["schooling"], "station": "lectern"}),
     "barracks": ("soldiers", {"inputs": ["food", "arms"], "outputs": ["watch"], "station": "armoury_rack"}),
     "warehouse": ("porters and warehousemen", {"inputs": ["goods"], "outputs": ["goods"], "station": "bay"}),
-    "orchard_shed": ("orchardists", {"inputs": ["fruit"], "outputs": ["fruit", "dried_fruit"], "station": "drying_rack"}),
+    "orchard_shed": ("orchardmen", {"inputs": ["fruit"], "outputs": ["fruit", "dried_fruit"], "station": "drying_rack"}),
     "mine_head": ("miners", {"inputs": ["tools", "timber", "lamp_oil"], "outputs": ["ore"], "station": "shaft"}),
     "quarry": ("quarrymen and masons", {"inputs": ["tools"], "outputs": ["stone"], "station": "derrick"}),
     "guild_hall": ("guild officers and clerks", {"inputs": ["paper"], "outputs": ["contracts"], "station": "guild_table"}),
-    "sty_coop": ("swineherds and poultry", {"inputs": ["fodder", "scraps"], "outputs": ["pork", "eggs", "fowl"], "station": "pen"}),
+    "sty_coop": ("swineherds and duck keepers", {"inputs": ["fodder", "scraps"], "outputs": ["pork", "eggs", "fowl"], "station": "pen"}),
     "smithy": ("smiths and craftsmen", {"inputs": ["iron", "charcoal"], "outputs": ["tools", "iron_goods"], "station": "forge"}),
     "dye_yard": ("weavers and dyers", {"inputs": ["cloth", "dyestuff", "mordant", "water"], "outputs": ["dyed_cloth"], "station": "dye_vat"}),
     "weaver": ("weavers and dyers", {"inputs": ["wool", "yarn"], "outputs": ["cloth"], "station": "loom"}),
@@ -3147,7 +4032,15 @@ TRADE_IO: Dict[str, Tuple[str, Dict[str, Any]]] = {
     "guest": ("innkeepers and grooms", {"inputs": ["food", "fodder"], "outputs": ["lodging"], "station": "hearth"}),
     "warband": ("soldiers", {"inputs": ["food", "arms"], "outputs": ["escort"], "station": "armoury_rack"}),
     "mess": ("innkeepers and servers", {"inputs": ["food", "water", "firewood"], "outputs": ["meals"], "station": "hearth"}),
+    "beacon": ("lighthouse keepers", {"inputs": ["lamp_oil", "firewood"], "outputs": ["light"], "station": "beacon_lamp"}),
 }
+# short / older form names -> their TRADE_IO form
+TRADE_IO["sty"] = TRADE_IO["sty_coop"]
+TRADE_IO["orchard"] = TRADE_IO["orchard_shed"]
+TRADE_IO["lighthouse"] = TRADE_IO["beacon"]
+# census names the tables once used (rows renamed to the 44-trade census): looked up under either
+_TRADE_ALIASES = {"dairymen": ("dairy and herders",), "granary keepers and millers": ("millers",),
+                  "orchardmen": ("orchardists",), "swineherds and duck keepers": ("swineherds and poultry",)}
 
 _TRADES_CACHE: Dict[str, str] = {}
 
@@ -3164,7 +4057,11 @@ def trades_row(culture: str, trade: str) -> Optional[Dict[str, Any]]:
     if rel not in _TRADES_CACHE:
         _TRADES_CACHE[rel] = path.read_text(encoding="utf-8", errors="replace")
     txt = _TRADES_CACHE[rel]
-    m = re.search(r"\{\s*trade\s*:\s*['\"]" + re.escape(trade) + r"['\"]", txt)
+    m = None
+    for nm in (trade,) + _TRADE_ALIASES.get(trade, ()):
+        m = re.search(r"\{\s*trade\s*:\s*['\"]" + re.escape(nm) + r"['\"]", txt)
+        if m:
+            break
     if not m:
         return None
     # the object runs to its matching brace (strings may hold escaped quotes and braces)
@@ -3200,15 +4097,21 @@ def trades_row(culture: str, trade: str) -> Optional[Dict[str, Any]]:
     for am in re.finditer(r"\b(keys|iziz|republican|rustic|civic_keys)\s*:\s*\[(.*?)\]", body, re.S):
         keys += re.findall(r"['\"]([A-Za-z0-9_\-]+)['\"]", am.group(2))
     vk = field("voth")
-    if vk:
+    if vk and re.fullmatch(r"[A-Za-z0-9_\-]+", vk):
         keys.append(vk)
+    if culture == "voth":                        # the Voth read only their own column (a key, or a plain note)
+        keys = [vk] if vk and re.fullmatch(r"[A-Za-z0-9_\-]+", vk) else []
+        return {"trade": trade, "keys": keys, "note": (vk if keys == [] and vk else ""), "gap": field("gap"),
+                "na": field("na"), "table": rel}
     return {"trade": trade, "keys": keys, "note": field("note") or "", "gap": field("gap"), "na": field("na"), "table": rel}
 
 
 def trade_io(culture: str, form: str, ruling: Optional[str] = None, **extra) -> Dict[str, Any]:
     """The io record for a trade form in a culture: the TRADE_IO default (census trade, inputs, outputs, station)
     plus the culture's *_TRADES row (keys, note, table) when one exists; `extra` overrides."""
-    trade, base = TRADE_IO[form]
+    if form not in TRADE_IO:
+        print(f"  WARNING trade_io: no TRADE_IO entry for form '{form}': io carries the form name only")
+    trade, base = TRADE_IO.get(form, (form, {"inputs": [], "outputs": [], "station": form}))
     io = {"ruling": ruling or "tools/trades_census.json (44-trade Voth census)", "trade": trade,
           "inputs": list(base["inputs"]), "outputs": list(base["outputs"]), "station": base["station"]}
     row = trades_row(culture, trade)
@@ -3246,10 +4149,14 @@ def build_shell(p: Piece, w: float, d: float, storeys: int = 1, roof: Optional[s
                 front: Optional[Sequence[Opening]] = None, back: Sequence[Opening] = (), left: Sequence[Opening] = (),
                 right: Sequence[Opening] = (), storey_h: Optional[float] = None, stair: Optional[Dict[str, Any]] = None,
                 roof_axis: Optional[str] = None, cx: float = 0.0, cz: float = 0.0, windows: bool = True,
-                room_name: str = "hall", plinth: bool = True, fixtures: int = 0) -> Shell:
+                room_name: str = "hall", plinth: bool = True, fixtures: int = 0, roof_role: str = "roof",
+                ladder: Optional[bool] = None) -> Shell:
     """A culture-styled rectangular shell (plinth, walls with the front door and windows, upper floors with a stair,
     the style's roof, cornice/band ornament) of OUTER size w x d centred at (cx, cz); records the rooms. Returns the
-    Shell (inner rectangle, floor ys). Trade templates build on it; builders may too."""
+    Shell (inner rectangle, floor ys). Trade templates build on it; builders may too. On battered walls the flat roof,
+    cornice and bands follow the lean (Piece.roof_flat / cornice / band read the walls). roof_role: the roof covering's
+    material role ('thatch' for a thatched roof). ladder: lean a pole ladder up the front to a flat roof terrace
+    (default: the style's `ladders`, the Kimr pueblos)."""
     st = p.style
     t = st.wall_t
     roof = roof or st.roof
@@ -3314,32 +4221,39 @@ def build_shell(p: Piece, w: float, d: float, storeys: int = 1, roof: Optional[s
         up = {"front": win_row(x1 - x0, []), "back": win_row(x1 - x0, []), "left": win_row(z1 - z0, []),
               "right": win_row(z1 - z0, [])}
         p.rect_walls(x0, z0, x1, z1, bands[i] - fy, sides=up, y0=fy, probe=False, batter=bat)
+    # the ground room first (rooms[0] of a shell piece is its ground floor: the shots' interior eye, the main door)
+    p.room(room_name, ix0, iz0, ix1, iz1, y0, (floors[1] - 0.2) if storeys > 1 else top - 0.02, fixtures=max(1, fixtures or int(w * d / 30) + 1))
     for i, fy in enumerate(floors[1:], start=1):
         p.floor(ix0, iz0, ix1, iz1, fy, holes=holes_by_floor.get(i, []))
         p.room(f"{room_name}_{i}", ix0, iz0, ix1, iz1, fy, (floors[i + 1] if i + 1 < len(floors) else top) - 0.2,
                fixtures=max(1, fixtures))
-    p.room(room_name, ix0, iz0, ix1, iz1, y0, (floors[1] - 0.2) if storeys > 1 else top - 0.02, fixtures=max(1, fixtures or int(w * d / 30) + 1))
     # roof
+    rr = roof_role
     if roof == "flat":
-        p.roof_flat(ox0, oz0, ox1, oz1, top)
+        p.roof_flat(ox0, oz0, ox1, oz1, top, role=rr)
         if st.cornice:
             p.cornice(ox0, oz0, ox1, oz1, top - 0.25)
     elif roof == "gable":
         ax = roof_axis or ("x" if w >= d else "z")
-        p.roof_gable(ox0, oz0, ox1, oz1, top, axis=ax)
+        p.roof_gable(ox0, oz0, ox1, oz1, top, axis=ax, role=rr)
     elif roof == "hip":
-        p.roof_hip(ox0, oz0, ox1, oz1, top)
+        p.roof_hip(ox0, oz0, ox1, oz1, top, role=rr)
     elif roof == "shed":
-        p.roof_shed(ox0, oz0, ox1, oz1, top, high="back")
+        p.roof_shed(ox0, oz0, ox1, oz1, top, high="back", role=rr)
     elif roof == "vault":
-        p.roof_vault(ox0, oz0, ox1, oz1, top, axis=roof_axis or ("x" if w >= d else "z"))
+        p.roof_vault(ox0, oz0, ox1, oz1, top, axis=roof_axis or ("x" if w >= d else "z"), role=rr)
     elif roof == "dome":
         p.roof_flat(ox0, oz0, ox1, oz1, top, parapet=st.parapet_h)
-        p.roof_dome(cx, cz, min(w, d) * 0.32, top + 0.25, drum_h=0.6)
+        p.roof_dome(cx, cz, min(w, d) * 0.32, top + 0.25, drum_h=0.6, role=rr)
     elif roof == "cone":
-        p.roof_flat(ox0, oz0, ox1, oz1, top, parapet=0.0)
+        p.roof_flat(ox0, oz0, ox1, oz1, top, parapet=0.0, role=rr)
     else:
-        p.roof_gable(ox0, oz0, ox1, oz1, top, axis=roof_axis or ("x" if w >= d else "z"))
+        p.roof_gable(ox0, oz0, ox1, oz1, top, axis=roof_axis or ("x" if w >= d else "z"), role=rr)
+    if (st.ladders if ladder is None else ladder) and roof in ("flat", "dome") and w >= 4.5:
+        # a pueblo pole ladder up the front wall's right end to the terrace (poles 0.9 m past the parapet)
+        lx = ox1 - 0.8
+        lz = oz1 + 0.32
+        p.ladder(lx, lz, 0.0, top + max(st.parapet_h, 0.0) + 0.9, ry=0.0, w=0.5)
     if st.ornament and roof in ("flat", "dome"):
         p.band(ox0, oz0, ox1, oz1, top - 0.75, 0.32)
     elif st.ornament and st.cornice:
@@ -3366,9 +4280,11 @@ def trade_bakery(key: str, culture: str, w: float = 9.0, d: float = 7.0, **kw) -
     if w > 8:
         p.oven_beehive(s.x0 + 1.4, s.z0 + 1.4, r=0.9, ry=math.pi / 4)
     p.table(0.0, (s.z0 + s.z1) / 2 - 0.3, 2.0, 0.9)
-    p.counter(0.0, s.z1 - 1.3, min(3.0, w - 3.5), 0.6, 1.0, ry=0.0, y=y)
+    # the shop counter beside the door's walk lane (door at u = 0: clear of x in +-(door/2 + 0.42 m lane))
+    cl = max(1.0, min(2.6, s.x1 - 0.3 - 1.05))
+    p.counter(1.05 + cl / 2, s.z1 - 1.3, cl, 0.6, 1.0, ry=0.0, y=y)
     p.shelves(s.x0 + 0.25, (s.z0 + s.z1) / 2 + 0.6, 1.6, 0.4, 1.8, ry=math.pi / 2, goods="none", n=4)
-    p.sacks(s.x1 - 1.3, s.z1 - 1.6, 4)
+    p.sacks(s.x0 + 0.5, s.z1 - 1.5, 4)
     p.crates((s.x0 + s.x1) / 2 + 1.4, s.z0 + 0.6, 2, s=0.5)
     return p
 
@@ -3377,7 +4293,7 @@ def trade_butcher(key: str, culture: str, w: float = 8.0, d: float = 6.5, **kw) 
     """Butcher's shop: open-front counter, hooks rail with joints, blocks, salting trough, hide pile, back cold room."""
     p = _new(key, culture, "butcher", **kw)
     s = build_shell(p, w, d, roof=kw.get("roof"), front=[Opening(-1.2, kind="door"), Opening(1.6, w=1.8, h=1.4, sill=0.9, kind="window", shutters=True)],
-                    room_name="shop")
+                    back=[Opening(-(w / 2 - 1.8), kind="door")], room_name="shop")
     y = p.y0
     p.counter(1.4, s.z1 - 1.0, 2.4, 0.7, 0.95)
     p.hooks_rail((s.x0 + 0.5, y + 2.4, s.z0 + 0.6), (s.x1 - 0.5, y + 2.4, s.z0 + 0.6), n=7, carcass=3)
@@ -3414,9 +4330,17 @@ def trade_tannery(key: str, culture: str, w: float = 14.0, d: float = 11.0, **kw
                     front=[Opening(-w / 4, kind="door")], room_name="beam_house")
     p.compound_wall(-w / 2 + st.wall_t * 0.4, -d / 2 + hd, w / 2 - st.wall_t * 0.4, d / 2 - st.wall_t * 0.4, 2.4,
                     gates={"front": [Opening(0.0, kind="gate")]}, skip=("back",))
-    for i in range(3):
+    # three pit columns clear of the beam house door's lane (x = -w/4) and the gate's (x = 0): pit half 0.9 + the
+    # 0.42 m lane + 0.1 m
+    cols: List[float] = []
+    xc = -w / 2 + 1.3
+    while xc < w / 2 - 4.2 and len(cols) < 3:
+        if abs(xc + w / 4) >= 1.42 + 0.5 and abs(xc) >= 1.42 and (not cols or xc - cols[-1] >= 2.2):
+            cols.append(xc)
+        xc += 0.05
+    for xc in cols:
         for j in range(2):
-            p.pit(-w / 2 + 2.2 + i * 2.4, -d / 2 + hd + 1.6 + j * 2.0, 1.8, 1.4, 0.65)
+            p.pit(xc, -d / 2 + hd + 1.6 + j * 2.0, 1.8, 1.4, 0.65)
     p.rack(w / 2 - 2.0, d / 2 - 1.6, 2.4, 2.0, ry=math.pi / 2, hangs="hide")
     p.rack(w / 2 - 3.4, d / 2 - 1.6, 2.4, 2.0, ry=math.pi / 2, hangs="hide")
     p.table(s.x0 + 1.6, (s.z0 + s.z1) / 2, 1.8, 0.6, 0.95)
@@ -3463,18 +4387,22 @@ def trade_boatyard(key: str, culture: str, w: float = 16.0, d: float = 20.0, **k
     sx0, sx1 = -w / 2 + 1.0, w / 2 - 5.0
     sz0, sz1 = -d / 2 + 1.0, d / 2 - 0.5
     hpost = st.storey_h + 1.6
-    for zz in np.linspace(sz0, sz1, 5):
+    # the shed roofs the back half of the slipway; the hull on the stocks runs out from under it toward the water
+    # (+z), so its frames show
+    zr = sz0 + 0.5 * (sz1 - sz0)
+    for zz in np.linspace(sz0, zr, 3):
         for xx in (sx0, sx1):
             p.post(xx, zz, hpost, 0.24)
-    p.roof_gable(sx0 - 0.12, sz0 - 0.12, sx1 + 0.12, sz1 + 0.12, p.y0 + hpost, axis="z", fill=(False, False))
+    p.roof_gable(sx0 - 0.12, sz0 - 0.12, sx1 + 0.12, zr + 0.12, p.y0 + hpost, axis="z", fill=(False, False))
     p.slipway(sx0 + 1.0, sz0, sx1 - 1.0, sz1)
-    p.hull_frame((sx0 + sx1) / 2, (sz0 + sz1) / 2, l=min(11.0, sz1 - sz0 - 3), b=2.6)
+    hl = min(11.0, sz1 - sz0 - 3)
+    p.hull_frame((sx0 + sx1) / 2, min(zr + 0.6, sz1 - hl / 2 - 0.5), l=hl, b=2.6)
     # store/office with door: a small enclosed room
     ws = build_shell(p, 4.4, 6.0, cx=w / 2 - 2.4, cz=-d / 2 + 3.4, plinth=False, roof="shed" if st.roof == "flat" else st.roof,
                      front=[Opening(0.0, kind="door")], room_name="loft_store", windows=False)
     p.shelves(ws.x0 + 0.25, (ws.z0 + ws.z1) / 2, 2.4, 0.4, 2.0, ry=math.pi / 2, goods="none")
     p.box("timber", (w / 2 - 2.4, p.y0 + 0.3, d / 2 - 3.0), (0.9, 0.6, 3.0))
-    p.room("shed", sx0, sz0, sx1, sz1, p.y0, p.y0 + hpost, enclosed=False, fixtures=2)
+    p.room("shed", sx0, sz0, sx1, zr, p.y0, p.y0 + hpost, enclosed=False, fixtures=2)
     return p
 
 
@@ -3625,10 +4553,10 @@ def trade_quarry(key: str, culture: str, w: float = 16.0, d: float = 12.0, **kw)
     p = _new(key, culture, "quarry", **kw)
     p.ground_slab(-w / 2, -d / 2, w / 2, d / 2, h=0.08, role="paving", top_role=None)
     for k in range(3):
-        p.box("trim", (0.0, 0.08 + (k + 1) * 0.9 / 2 + k * 0.0, -d / 2 + 1.0 + (2 - k) * 1.2 - 0.6), (w - 2 * k, (k + 1) * 0.9, 1.2))
+        p.box("stone", (0.0, 0.08 + (k + 1) * 0.9 / 2 + k * 0.0, -d / 2 + 1.0 + (2 - k) * 1.2 - 0.6), (w - 2 * k, (k + 1) * 0.9, 1.2))
     p.derrick(-w / 4, -1.0, h=6.0, ry=0.4)
     for i in range(5):
-        p.box("trim", (w / 4 - 1.0 + (i % 3) * 1.3, 0.08 + 0.35 + (i // 3) * 0.7, 1.5 + (i % 2) * 0.2), (1.1, 0.7, 0.8), chamfer=True)
+        p.box("stone", (w / 4 - 1.0 + (i % 3) * 1.3, 0.08 + 0.35 + (i // 3) * 0.7, 1.5 + (i % 2) * 0.2), (1.1, 0.7, 0.8), chamfer=True)
     p.table(-w / 4, d / 2 - 2.0, 1.8, 0.9, 0.85)
     s = build_shell(p, 4.0, 3.6, cx=w / 2 - 2.4, cz=d / 2 - 2.2, plinth=False, roof=kw.get("roof") or "shed",
                     front=[Opening(0.0, kind="door")], room_name="tool_shed", windows=False)
@@ -3676,7 +4604,7 @@ def trade_smithy(key: str, culture: str, w: float = 9.0, d: float = 7.0, **kw) -
     """Smithy: forge (hood, bellows, anvil, quench trough), tool rack, iron stock, a bench vice, a side yard door."""
     p = _new(key, culture, "smithy", **kw)
     s = build_shell(p, w, d, roof=kw.get("roof"), front=[Opening(0.0, kind="gate", w=2.2, h=2.6)], room_name="smithy", fixtures=1)
-    p.forge(s.x0 + 2.0, s.z0 + 1.0, ry=0.0, flue_to=s.top + 0.9)
+    p.forge(s.x0 + 2.0, s.z0 + 1.0, ry=0.0)
     p.table(s.x1 - 1.2, (s.z0 + s.z1) / 2, 0.8, 2.0, 0.9)
     p.box("metal", (s.x1 - 0.6, p.y0 + 0.35, s.z1 - 0.9), (0.6, 0.7, 1.0), chamfer=True)
     return p
@@ -3693,7 +4621,7 @@ def trade_dye_yard(key: str, culture: str, w: float = 13.0, d: float = 10.0, **k
     for i in range(3):
         x = -0.2 + i * 1.8
         with p.fitting("dye vat"):
-            p.box("trim", (x, p.y0 + 0.25, -d / 2 + hd + 1.6), (1.4, 0.5, 1.4))
+            p.box("stone", (x, p.y0 + 0.25, -d / 2 + hd + 1.6), (1.4, 0.5, 1.4))
             p.vat(x, -d / 2 + hd + 1.6, 0.55, 0.7, y=p.y0 + 0.5, role="bronze" if i == 1 else "plank")
     for i in range(3):
         p.rack(w / 2 - 1.6 - i * 1.9, d / 2 - 2.2, 1.6, 2.2, hangs="fabric", n=3)
@@ -3847,8 +4775,16 @@ def shelter_ridge_tent(key: str, culture: str, w: float = 6.0, d: float = 4.4, h
     ye = 1.4
     dh = max(2.25, st.door_h)                        # the door flap: 2.2 m clear (Dalab 3.6)
     h = h if h is not None else max(2.9, dh + 0.75)
-    for z in (-d / 2 + 0.05, d / 2 - 0.05):
-        p.tube("timber", (0.0, 0.0, z), (0.0, h, z), 0.05, n=6)
+    dw = 1.2
+    yd = dh + 0.05
+    p.tube("timber", (0.0, 0.0, -d / 2 + 0.05), (0.0, h, -d / 2 + 0.05), 0.05, n=6)
+    # the front upright would stand in the doorway: two door poles either side of the flap, a lintel bar over it and a
+    # king post from the bar up to the ridge
+    zf = d / 2 - 0.05
+    for sx in (-1, 1):
+        p.tube("timber", (sx * (dw / 2 + 0.12), 0.0, zf), (sx * (dw / 2 + 0.12), yd + 0.1, zf), 0.045, n=6)
+    p.tube("timber", (-(dw / 2 + 0.16), yd + 0.1, zf), (dw / 2 + 0.16, yd + 0.1, zf), 0.045, n=6)
+    p.tube("timber", (0.0, yd + 0.1, zf), (0.0, h, zf), 0.05, n=6)
     p.tube("timber", (0.0, h, -d / 2), (0.0, h, d / 2), 0.05, n=6)
     for s in (-1, 1):
         p.quad("roof", [(0.0, h, -d / 2 - 0.2), (0.0, h, d / 2 + 0.2), (s * (w / 2 + 0.2), ye - 0.1, d / 2 + 0.2), (s * (w / 2 + 0.2), ye - 0.1, -d / 2 - 0.2)])
@@ -3857,12 +4793,10 @@ def shelter_ridge_tent(key: str, culture: str, w: float = 6.0, d: float = 4.4, h
     p.quad("wall", [(-w / 2, 0.0, -d / 2), (w / 2, 0.0, -d / 2), (w / 2, ye, -d / 2), (0.0, h, -d / 2)])
     p.quad("wall", [(-w / 2, 0.0, -d / 2), (w / 2, ye, -d / 2), (0.0, h, -d / 2), (-w / 2, ye, -d / 2)])
     p._collide_box((0.0, h / 2, -d / 2), (w, h, 0.06), None)
-    dw = 1.2
     for (xa, xb) in ((-w / 2, -dw / 2), (dw / 2, w / 2)):
         ya, yb = ye + (h - ye) * (1 - abs(xa) / (w / 2)), ye + (h - ye) * (1 - abs(xb) / (w / 2))
         p.quad("wall", [(xa, 0.0, d / 2), (xb, 0.0, d / 2), (xb, yb, d / 2), (xa, ya, d / 2)])
         p._collide_box(((xa + xb) / 2, ye / 2, d / 2), (xb - xa, ye, 0.06), None)
-    yd = dh + 0.05
     p.quad("wall", [(-dw / 2, ye + (h - ye) * (1 - dw / w), d / 2), (dw / 2, ye + (h - ye) * (1 - dw / w), d / 2), (0.0, h, d / 2)])
     assert ye + (h - ye) * (1 - dw / w) > yd, f"{key}: ridge tent door flap above the gable"
     p.portals.append({"id": f"{key}.d0", "pos": [0.0, p.y0, d / 2], "yaw": 0.0, "sign": 1, "w": dw, "h": round(dh, 3), "t": 0.07,

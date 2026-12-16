@@ -787,7 +787,7 @@ def xa_hospital() -> Piece:
                          "left": [W(0.0, sill=1.8)]})
     p.roof_flat(*r_b, T, parapet=0.7)
     bband(p, r_b, T - 0.5, 0.36, sides=("back", "left"))
-    p.hearth(-10.2, -6.2, 1.2, 0.8, ry=PI / 2, hood=True)
+    p.hearth(-10.2, -6.2, 1.2, 0.8, ry=PI / 2, hood=True, flue_to=False)        # flue() below
     p.vat(-10.1, -7.3, 0.4, 0.7, y=y0 + 0.0, role="bronze")
     p.trough(-7.4, -7.35, 1.6)
     p.trough(-5.4, -7.35, 1.6)
@@ -800,7 +800,7 @@ def xa_hospital() -> Piece:
                          "right": [W(0.0, sill=1.8)]})
     p.roof_flat(*r_k, T, parapet=0.7)
     bband(p, r_k, T - 0.5, 0.36, sides=("back", "right"))
-    p.hearth(10.2, -6.4, 1.4, 0.9, ry=-PI / 2, hood=True)
+    p.hearth(10.2, -6.4, 1.4, 0.9, ry=-PI / 2, hood=True, flue_to=False)        # flue() below
     p.vat(9.4, -7.3, 0.4, 0.6, role="bronze")
     p.table(7.2, -6.2, 2.0, 0.8)
     p.shelves(6.6, -7.35, 2.4, 0.4, 2.0, goods="jars")
@@ -1371,7 +1371,7 @@ def vern_funerary_columbarium() -> Piece:
         p.lathe("urn", [(0.0, 0.0), (0.1, 0.0), (0.16, 0.16), (0.12, 0.32), (0.0, 0.34)], 0.0, y0 + 0.92, -2.8, n=10)
     p.room("urn_nave", ix0, -3.5, ix1, iz1, y0, top - 0.05, fixtures=2)
     # the cremation room (z -7.1..-3.7): the furnace with its stack through the roof, the ash bench, the fuel stack
-    p.furnace(2.4, -6.1, w=2.2, d=1.8, h=2.0, ry=0.0)
+    p.furnace(2.4, -6.1, w=2.2, d=1.8, h=2.0, ry=0.0, role="trim", flue=False)    # flue() below
     flue(p, 2.4, -6.1 - 0.36, y0 + 2.0, top + 2.4, s=0.7, role="trim")
     p.bier(2.4, -4.45, ry=PI / 2)
     p.table(-1.5, -4.5, 1.6, 0.7, 0.9)
