@@ -7,6 +7,7 @@ class_name KratorMultikitCity
 extends RefCounted
 
 const KitLighting := preload("res://krator/kit_lighting.gd")
+const IndoorSplit := preload("res://krator/indoor_split.gd")
 
 var kit_dir := "res://data/kits"
 var repo_root := ""
@@ -64,15 +65,25 @@ var shadow_min_h := 0.0
 ## Godot's own glTF import makes them; a runtime-parsed pack gets none), so a chunk's MultiMesh draws fewer triangles as it
 ## falls away. --no-mesh-lods turns it off (A/B)
 var mesh_lods := false
+## true: THE INDOOR LAYERS (krator/indoor_split.gd). A piece that records its rooms (the native packs) has each surface cut
+## into the faces that look into a room, drawn on layers 1 + 2, and those that look out, on layer 1 alone, and its lamps in
+## enclosed rooms light layer 2 only (KitLighting INDOOR LAYERS): no lamp light through a wall or a roof onto the outside
+## of a lower block or a neighbour. A piece with no rooms is drawn as before. --no-indoor-split turns it off (the A/B)
+var split_indoor := true
+## ... and a JS kit's enclosed piece, which records no rooms, split by its lighting interiorBox (one room: its lamps keep
+## off the neighbours and the outside of its own walls and roof). --no-indoor-split-kits: the native packs only
+var split_indoor_kits := true
+var indoor_split_us := 0   # the time the cuts took, all pieces (load profile)
 
 
 ## a surface's GPU mesh (its pack material), made once from its arrays; `lods`: with meshoptimizer LODs (0.8 ms a surface,
 ## LOD1 ~37% of the triangles, LOD2 ~11% on the xanadu kit)
-static func _surface_mesh(surf: Dictionary, lods := false) -> ArrayMesh:
-	var single: ArrayMesh = surf.get("_sm_", null)
+static func _surface_mesh(surf: Dictionary, lods := false, part := "") -> ArrayMesh:
+	var ck := "_sm_" + part
+	var single: ArrayMesh = surf.get(ck, null)
 	if single != null:
 		return single
-	var arrs: Variant = surf.get("arrays", null)
+	var arrs: Variant = surf.get("arrays", null) if part == "" else (surf.get("indoor", {}) as Dictionary).get(part, null)
 	if not (arrs is Array) or (arrs as Array).is_empty():
 		return null
 	if lods and (arrs as Array)[Mesh.ARRAY_INDEX] is PackedInt32Array and int(surf.get("tris", 0)) >= LOD_MIN_TRIS:
@@ -85,7 +96,7 @@ static func _surface_mesh(surf: Dictionary, lods := false) -> ArrayMesh:
 		single.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrs as Array)
 		if surf.get("material") != null:
 			single.surface_set_material(0, surf["material"])
-	surf["_sm_"] = single
+	surf[ck] = single
 	KratorCook.upload_throttle(KratorCook.mesh_bytes(arrs as Array) * (2 if lods else 1))   # a worker's uploads a slice a frame
 	return single
 
@@ -198,6 +209,10 @@ func ensure_kit(kit_id: String) -> bool:
 	var us_find := 0
 	var indexed := 0
 	var new_pids: Array = []
+	var split_on := split_indoor and not OS.get_cmdline_user_args().has("--no-indoor-split")
+	var split_kits_on := split_indoor_kits and not OS.get_cmdline_user_args().has("--no-indoor-split-kits")
+	var us_split := 0
+	var n_split := 0
 	for pkey in proto_table:
 		if not only_protos.is_empty() and not only_protos.has(kit_id + ":" + str(pkey)):
 			continue
@@ -280,7 +295,19 @@ func ensure_kit(kit_id: String) -> bool:
 					})
 					s_idx += 1
 		if not surfaces.is_empty():
-			protos[kit_id + ":" + str(pkey)] = {"surfaces": surfaces, "meta": pmeta}
+			# THE INDOOR LAYERS: a piece that records its enclosed rooms has each surface cut into the faces that look into a
+			# room and those that look out (glass and glow are drawn whole on both layers)
+			# (made when a plan first lays the piece, _indoor_split, so a kit's pieces no town lays cost nothing; now when the
+			# arrays are about to be dropped)
+			var ictx: Dictionary = IndoorSplit.plan(pmeta, split_kits_on) if split_on else {}
+			var P_new := {"surfaces": surfaces, "meta": pmeta, "indoor": not ictx.is_empty(),
+				"indoor_rooms": ictx.get("rooms", PackedFloat32Array())}
+			if not ictx.is_empty():
+				P_new["indoor_ctx"] = ictx
+				n_split += 1
+				if not keep_arrays:
+					us_split += _indoor_split(P_new)
+			protos[kit_id + ":" + str(pkey)] = P_new
 			new_pids.append(kit_id + ":" + str(pkey))
 			indexed += 1
 
@@ -289,6 +316,8 @@ func ensure_kit(kit_id: String) -> bool:
 	km["surfaces.crease_bake"] = us_crease / 1000
 	km["surfaces.synth_uv"] = us_uv / 1000
 	km["surfaces.find_child"] = us_find / 1000
+	km["surfaces.indoor_split"] = us_split / 1000
+	km["indoor_split_protos"] = n_split
 	scene.free()
 	_lap(km, "scene_free")
 	# arrays-dropping cities: each surface onto the GPU now (after the parsed scene's own meshes are gone, so the two
@@ -296,7 +325,15 @@ func ensure_kit(kit_id: String) -> bool:
 	if not keep_arrays:
 		for np_v: Variant in new_pids:
 			for s_d: Variant in ((protos[np_v] as Dictionary)["surfaces"] as Array):
-				_surface_mesh(s_d as Dictionary, mesh_lods and _lods_wanted())
+				if (s_d as Dictionary).has("indoor"):
+					# a cut surface draws as its two parts only
+					var ind: Dictionary = (s_d as Dictionary)["indoor"]
+					for part: String in ["in", "ex"]:
+						if not (ind[part] as Array).is_empty():
+							_surface_mesh(s_d as Dictionary, mesh_lods and _lods_wanted(), part)
+						ind[part] = []
+				else:
+					_surface_mesh(s_d as Dictionary, mesh_lods and _lods_wanted())
 				(s_d as Dictionary)["arrays"] = []
 	_lap(km, "gpu_meshes")
 	km.erase("_t")
@@ -324,6 +361,30 @@ func _wanted_node_names(kit_id: String, proto_table: Dictionary) -> Dictionary:
 			want[nn] = true
 			want[nn.validate_node_name()] = true
 	return want
+
+
+## THE INDOOR LAYERS: a piece's surfaces cut by side (krator/indoor_split.gd), once; glass and glow stay whole on both
+## layers. Returns the microseconds it took (0 when done already)
+func _indoor_split(P: Dictionary) -> int:
+	if not P.has("indoor_ctx"):
+		return 0
+	var ts := Time.get_ticks_usec()
+	var ictx: Dictionary = P["indoor_ctx"]
+	P.erase("indoor_ctx")
+	var surfaces: Array = P["surfaces"]
+	var all_arr: Array = []
+	for s_a: Variant in surfaces:
+		all_arr.append((s_a as Dictionary)["arrays"])
+	IndoorSplit.prepare(ictx, all_arr)
+	for s_b: Variant in surfaces:
+		var sd: Dictionary = s_b
+		if bool(sd["glass"]) or bool(sd["emissive"]) or not (sd["arrays"] is Array) or (sd["arrays"] as Array).is_empty():
+			continue
+		var sp: Dictionary = IndoorSplit.split(ictx, sd["arrays"])
+		sd["indoor"] = {"in": sp["in"], "ex": sp["ex"], "n_in": sp["n_in"], "n_ex": sp["n_ex"], "cut": sp["cut"]}
+	var us := Time.get_ticks_usec() - ts
+	indoor_split_us += us
+	return us
 
 
 static var _keep_ext: GLTFDocumentExtension = null
@@ -1115,6 +1176,7 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 		var pid := str(pid0)
 		var kit_id_b := pid.get_slice(":", 0)
 		var P2: Dictionary = protos[pid]
+		_indoor_split(P2)   # THE INDOOR LAYERS, the first time a plan lays this piece
 		var lots_list: Array = batches[pid]
 		var surfs: Array = P2["surfaces"]
 		var parsed_im := KratorKits.parse_key(pid.split("#")[0], default_kit)
@@ -1146,8 +1208,21 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 				var sub_lots: Array = sub_groups[mk_s]
 				# one GPU mesh a surface (its pack material); a mural group draws that same mesh with its mural as the
 				# instance's material override instead of a second copy of the mesh per mural
-				var single := _surface_mesh(surf, mesh_lods and _lods_wanted())
-				if single == null:
+				# [mesh, visual layers, name suffix] a batch: a cut surface (THE INDOOR LAYERS) as its part looking into
+				# the rooms (layers 1 + 2) and its part looking out (layer 1); an uncut surface of such a piece on both
+				# layers; any other surface on layer 1 as before
+				var parts: Array = []
+				if surf.has("indoor"):
+					for part: String in ["in", "ex"]:
+						if int((surf["indoor"] as Dictionary)["n_" + part]) > 0:
+							var pm := _surface_mesh(surf, mesh_lods and _lods_wanted(), part)
+							if pm != null:
+								parts.append([pm, KitLighting.BOTH_LAYERS if part == "in" else 1, "_" + part])
+				else:
+					var whole := _surface_mesh(surf, mesh_lods and _lods_wanted())
+					if whole != null:
+						parts.append([whole, KitLighting.BOTH_LAYERS if bool(P2.get("indoor", false)) else 1, ""])
+				if parts.is_empty():
 					continue
 				var mural_ov: Material = null
 				if mk_s != "":
@@ -1195,34 +1270,39 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 					var small := bool(surf.get("non_structural", false)) or bool(surf.get("glass", false))
 					var sfx := ("_" + mk_s) if mk_s != "" else ""
 					for ck_v in cells.keys():
-						var c_lots: Array = cells[ck_v]
-						var mm := MultiMesh.new()
-						mm.transform_format = MultiMesh.TRANSFORM_3D
-						mm.mesh = single
-						mm.instance_count = c_lots.size()
-						for li in c_lots.size():
-							mm.set_instance_transform(li, _lot_transform(c_lots[li]))
-						var mmi := MultiMeshInstance3D.new()
-						if g_ov != null:
-							mmi.material_override = g_ov
-						mmi.name = (pid + "_s" + str(si) + sfx + g_sfx + ("_c%d_%d" % [ck_v.x, ck_v.y] if chunk_m > 0.0 else "")).validate_node_name()
-						mmi.multimesh = mm
-						if birdseye_lightweight or bool(surf.get("non_structural", false)) or (shadow_min_h > 0.0 and single.get_aabb().end.y < shadow_min_h):
-							mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-						else:
-							mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
-						if chunk_m > 0.0 and small and small_vis_m > 0.0:
-							# trim, glass and decor fade out past small_vis_m (from the chunk's centre, so a chunk's half-diagonal more)
-							mmi.visibility_range_end = small_vis_m + chunk_m * 0.71
-							mmi.visibility_range_end_margin = 20.0
-						mmi.set_meta("krator_proto", pid)
-						mmi.set_meta("krator_count", c_lots.size())
-						inst_parent.add_child(mmi)
-						mm_nodes += 1
-						if sh_on and mmi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
-							if not sh_casters.has(ck_v):
-								sh_casters[ck_v] = []
-							(sh_casters[ck_v] as Array).append(mmi)
+						for part_v: Variant in parts:
+							var single: ArrayMesh = (part_v as Array)[0]
+							var c_lots: Array = cells[ck_v]
+							var mm := MultiMesh.new()
+							mm.transform_format = MultiMesh.TRANSFORM_3D
+							mm.mesh = single
+							mm.instance_count = c_lots.size()
+							for li in c_lots.size():
+								mm.set_instance_transform(li, _lot_transform(c_lots[li]))
+							var mmi := MultiMeshInstance3D.new()
+							if g_ov != null:
+								mmi.material_override = g_ov
+							mmi.name = (pid + "_s" + str(si) + sfx + g_sfx + str((part_v as Array)[2]) + ("_c%d_%d" % [ck_v.x, ck_v.y] if chunk_m > 0.0 else "")).validate_node_name()
+							mmi.multimesh = mm
+							mmi.layers = int((part_v as Array)[1])
+							if str((part_v as Array)[2]) != "":
+								mmi.set_meta("krator_indoor_part", str((part_v as Array)[2]).substr(1))
+							if birdseye_lightweight or bool(surf.get("non_structural", false)) or (shadow_min_h > 0.0 and single.get_aabb().end.y < shadow_min_h):
+								mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+							else:
+								mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+							if chunk_m > 0.0 and small and small_vis_m > 0.0:
+								# trim, glass and decor fade out past small_vis_m (from the chunk's centre, so a chunk's half-diagonal more)
+								mmi.visibility_range_end = small_vis_m + chunk_m * 0.71
+								mmi.visibility_range_end_margin = 20.0
+							mmi.set_meta("krator_proto", pid)
+							mmi.set_meta("krator_count", c_lots.size())
+							inst_parent.add_child(mmi)
+							mm_nodes += 1
+							if sh_on and mmi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+								if not sh_casters.has(ck_v):
+									sh_casters[ck_v] = []
+								(sh_casters[ck_v] as Array).append(mmi)
 
 	var sh_chunks := 0
 	if sh_on and not sh_casters.is_empty():
@@ -1259,6 +1339,8 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 					"piece_key": raw_k3,
 					"transform": _lot_transform(lot3),
 					"lighting": lmeta,
+					# THE INDOOR LAYERS: a cut piece's lamps in its enclosed rooms light the indoor layer only
+					"indoor_rooms": P3.get("indoor_rooms", PackedFloat32Array()) if bool(P3.get("indoor", false)) else PackedFloat32Array(),
 				})
 				lit_buildings += 1
 		if not lazy_lighting:
@@ -1373,12 +1455,13 @@ func _build_shadow_stand_ins(root: Node3D, inst_parent: Node3D, batches: Diction
 			var surf: Dictionary = surf_v
 			if bool(surf.get("non_structural", false)) or bool(surf.get("glass", false)):
 				continue
-			var sm: ArrayMesh = surf.get("_sm_", null)
-			if sm == null:
-				continue
-			var a := sm.get_aabb()
-			bb = a if not have else bb.merge(a)
-			have = true
+			for smk: String in ["_sm_", "_sm_in", "_sm_ex"]:   # a cut surface's two parts (THE INDOOR LAYERS)
+				var sm: ArrayMesh = surf.get(smk, null)
+				if sm == null:
+					continue
+				var a := sm.get_aabb()
+				bb = a if not have else bb.merge(a)
+				have = true
 		if have and bb.size.x > 0.5 and bb.size.y > 0.5 and bb.size.z > 0.5:
 			bounds[pid] = bb
 	var per := {}   # chunk -> [box transforms, y sum]
