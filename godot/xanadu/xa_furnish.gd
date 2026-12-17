@@ -27,6 +27,8 @@ const PACK_DIR := "res://data/xanadu/props"
 const KIT_DIRS := ["res://data/xanadu-lake/kits", "res://data/erewhon/kits", "res://data/xanadu/kits", "res://data/kits"]
 static var _cache_mutex := Mutex.new()
 static var _shared_loader: KratorVehiclesLoader = null
+## the pack's glowing surfaces dimmed by day (the owner, 2026-12-17: the lanterns glared at noon)
+const XaGlowDimmer := preload("res://xanadu/xa_glow_dimmer.gd")
 static var _furn_shape_cache: Dictionary = {}
 
 # ------------------------------------------------------------------------------------------------ beds
@@ -209,12 +211,15 @@ const SETS := {
 const LAMPS := {
 	# toned down 2026-12-17 (the owner, on the first night shots: too orange): about half the first strengths, and the
 	# colours an oil flame's warm white. The pool linearises a lamp's hex (KData.colour(c, true)) and Godot's light_color
-	# linearises again, so a hex here is the flame's colour taken back through sRGB once more: #ffeacb lights as (1, .82, .6)
-	"xaset_lantern_cluster": [0.35, 0.4, "#ffeacb", 6.5, [-1.0, -1.0], 0.0],
+	# linearises again, so a hex here is the flame's colour taken back through sRGB once more: #ffeacb lights as (1, .82, .6).
+	# The lanterns light from dusk to dawn only (the owner, 2026-12-17, at 3 pm: "a little bright considering it's daytime"):
+	# their light sits inside them, and even a quarter of it by day turned the panes white. (Atmos.lit counts the morning
+	# on the next day's clock: 30.5 is 06:30)
+	"xaset_lantern_cluster": [0.35, 0.4, "#ffeacb", 6.5, [18.0, 30.5], 0.0],
 	"xaset_laid_table": [0.76, 0.15, "#ffeacb", 3.0, [0.0, 0.0], 0.0],
 	"xanadu_common_tea_copper": [0.4, 0.3, "#ffdab3", 4.5, [0.0, 0.0], 0.72],
-	"xanadu_court_lamp": [1.68, 0.35, "#ffeacb", 6.0, [0.0, 0.0], 0.0],
-	"xanadu_common_lamp": [1.48, 0.3, "#ffeacb", 6.0, [0.0, 0.0], 0.0],
+	"xanadu_court_lamp": [1.68, 0.35, "#ffeacb", 6.0, [18.0, 30.5], 0.0],
+	"xanadu_common_lamp": [1.48, 0.3, "#ffeacb", 6.0, [18.0, 30.5], 0.0],
 	"xanadu_common_keeper_lamp": [0.3, 0.2, "#ffeacb", 3.5, [0.0, 0.0], 0.0],
 	"xanadu_court_censer": [1.3, 0.15, "#ffddbc", 3.0, [0.0, 0.0], 0.0],
 }
@@ -1581,6 +1586,7 @@ func draw(parent: Node3D, records: Array, node_name: String = "XaFurniture", sha
 	var root := Node3D.new()
 	root.name = node_name
 	parent.add_child(root)
+	XaGlowDimmer.start(parent)
 	var body: StaticBody3D = XaShapeBody.new()   # a box a piece, straight onto the physics server (no node a piece)
 	body.name = node_name + "Colliders"
 	root.add_child(body)
@@ -1606,6 +1612,10 @@ func draw(parent: Node3D, records: Array, node_name: String = "XaFurniture", sha
 		var xfs: Array = by_piece[gkey]
 		var si := 0
 		for s_v: Variant in (P["surfaces"] as Array):
+			XaGlowDimmer.note((s_v as Dictionary).get("material"))
+			var am_g: ArrayMesh = (s_v as Dictionary)["array_mesh"]
+			for gi in range(am_g.get_surface_count()):
+				XaGlowDimmer.note(am_g.surface_get_material(gi))
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
 			mm.mesh = (s_v as Dictionary)["array_mesh"]
