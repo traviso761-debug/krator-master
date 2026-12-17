@@ -1699,13 +1699,13 @@ KITS = [
     {'id': 'xanadu', 'mod_record': 'kits/xanadu/mod-record.json', 'name': 'Xanadu Sultanate (Erewhon / Southern)', 'culture': 'xanadu', 'lineage': 'xanadu',
      'pack': 'xanadu', 'hollow': True, 'trades_dir': 'kits/xanadu', 'key_filter': r'^xa_(?!scrap_)', 'defaultDoorH': 2.5, 'access': 'ground',
      'mod_menu': 'kits/xanadu/mod-menu.json'},
-    {'id': 'xanadu-scrap', 'mod_record': 'kits/xanadu/scrap-mod-record.json', 'mod_variants': 24, 'name': 'Scrap Xanadu (Frontier Salvage)', 'culture': 'xanadu-scrap', 'lineage': 'xanadu',
+    {'id': 'xanadu-scrap', 'mod_record': 'kits/xanadu/scrap-mod-record.json', 'mod_variants': 24, 'mod_menu': 'kits/xanadu/scrap-mod-menu.json', 'name': 'Scrap Xanadu (Frontier Salvage)', 'culture': 'xanadu-scrap', 'lineage': 'xanadu',
      'pack': 'xanadu', 'scrap': True, 'hollow': True, 'key_filter': r'^xa_scrap_', 'defaultDoorH': 2.3, 'access': 'ground'},
     {'id': 'qiblai', 'name': 'Qiblai (Sacred & Script)', 'culture': 'qiblai', 'lineage': 'xanadu',
      'pack': 'qiblai', 'qiblai': True, 'hollow': True, 'key_filter': r'^qb_', 'defaultDoorH': 2.5, 'access': 'ground',
      # the modular houses' seed menu (core/modhouse/PROPOSALS.md P3): qb_mod_<wealth>#v for v < 24, their rooms from
      # tools/kit_rooms.py --mod-record kits/qiblai/mod-record.json (the same n); every modular kit names its menu the same way
-     'mod_record': 'kits/qiblai/mod-record.json', 'mod_variants': 24},
+     'mod_record': 'kits/qiblai/mod-record.json', 'mod_variants': 24, 'mod_menu': 'kits/qiblai/mod-menu.json'},
     # the modular temples and Qiblai's eight grand chapels (kits/xanadu/PLAN-MODULAR-TEMPLES.md, kits/qiblai/PLAN-GRAND-CHAPELS.md):
     # a variant of xa_temple_grand and of xa_temple_grand_hall is a spoke (--variants 8); proto_opts.lit: the host lights a hall
     # from XTEMPLE.lights, so its drawn stand-ins for light (the shaft's beam, the Light Wall's floor bands) are left out

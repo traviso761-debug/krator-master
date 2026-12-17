@@ -3,7 +3,9 @@
    no two buildings overlap; none stands on a street; none on ground steeper than core/city's 0.22 under its box, none in
    the reservoir or off the sampled ground; every quarter within 35% of the page's people (test-th-town.js WANT) and the town
    3,400 to 4,500 (the page's rim held 4,019; the bench holds fewer as its gullies fall: 3,941 on the 1:20 ground); the farms
-   beyond the kora with their fields; the same twice (the bake reruns to the same bytes). Run lay_town.js first. */
+   beyond the kora with their fields; the terrace streets benched level, their walls standing, no building on a
+   bench's cut; the leat falling joined to its head cistern over the ground, clear of the
+   buildings and streets; the same twice (the bake reruns to the same bytes). Run lay_town.js first. */
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process'), os = require('os');
 const ROOT = path.join(__dirname, '..', '..', '..');
@@ -12,6 +14,8 @@ const J = path.join(ROOT, 'godot', 'data', 'theodiga', 'town-laid.json');
 T.ok('the laid town is there (node settlements/theodiga/world/lay_town.js)', fs.existsSync(J), J);
 if (!fs.existsSync(J)) { T.done(); return; }
 const D = JSON.parse(fs.readFileSync(J, 'utf8'));
+/* the benches' cut ground beside the records (lay_town.js town-cut.bin) */
+if (D.bench_cut) { const b = fs.readFileSync(path.join(path.dirname(J), D.bench_cut.file)); D.cutGrid = Array.from(new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length))); }
 const G = JSON.parse(fs.readFileSync(path.join(ROOT, 'godot', 'data', 'theodiga', 'town-ground.json'), 'utf8'));
 const GB = fs.readFileSync(path.join(ROOT, 'godot', 'data', 'theodiga', 'town-ground.bin'));
 const gAt = (ix, iz) => { const q = GB.readInt16LE((iz * G.nx + ix) * 2); return q === -32768 ? NaN : q / 10; };
@@ -19,7 +23,14 @@ const H = (x, z) => { const fx = (x - G.x0) / G.step, fz = (z - G.z0) / G.step, 
   if (ix < 0 || iz < 0 || ix >= G.nx - 1 || iz >= G.nz - 1) return NaN; const tx = fx - ix, tz = fz - iz;
   return (gAt(ix, iz) * (1 - tx) + gAt(ix + 1, iz) * tx) * (1 - tz) + (gAt(ix, iz + 1) * (1 - tx) + gAt(ix + 1, iz + 1) * tx) * tz; };
 /* a lot's box in the world frame (ry as Godot's: Basis(UP, ry) takes x to (cos, -sin)) */
-const box = L => { const c = Math.cos(L.ry), s = Math.sin(L.ry); return {c: [L.x, L.z], u: [c, -s], v: [s, c], hw: L.w / 2, hd: L.d / 2}; };
+const box = L0 => { const L = L0.box || L0, c = Math.cos(L.ry), s = Math.sin(L.ry); return {c: [L.x, L.z], u: [c, -s], v: [s, c], hw: L.w / 2, hd: L.d / 2}; };   /* the hill town's lots carry their footprint box (hill_town.js) */
+/* the hill town's forms (PLAN-PROVINCE.md 2d): a slope house takes the drop from its street floor to its back's lowest ground up to
+   its form's take (XSMOD.takes, XATMOD.takes; +0.3 m for the bake's 4 m cells), a fixed building its podium up to PODIUM */
+const LOADF = f => require('vm').runInThisContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), {filename: f});
+['core/rand/08-core-rand.js', 'core/modhouse/10-core-modhouse.js', 'kits/xanadu/extra/88s-xs-mod-record.js', 'kits/xanadu/extra/88p-xa-mod-record.js', 'kits/xanadu/extra/88ob-xat-record.js', 'kits/qiblai/src/89q6a-qb-mod-record.js'].forEach(LOADF);
+const PODIUM = {civic: 9.5, work: 7.0};
+const BASE_MAX = require('./hill_town.js').BASE_MAX, BENCH_KEEP = require('./hill_town.js').BENCH_KEEP;   /* the terrace-stone base under a house's deepest undercroft */
+const takeMax = L => { const w = (L.key.match(/_(poor|middle|rich)/) || [])[1], T = L.kit === 'xanadu-atitlan' ? XATMOD.takes(w) : L.kit === 'qiblai' ? QMOD.takes(w) : XSMOD.takes(w); return T[L.form] ? T[L.form].take[1] + BASE_MAX : NaN; };
 const corners = o => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [o.c[0] + a * o.hw * o.u[0] + b * o.hd * o.v[0], o.c[1] + a * o.hw * o.u[1] + b * o.hd * o.v[1]]);
 const pen = (A, B) => { let m = 1e9; for (const ax of [A.u, A.v, B.u, B.v]) { const pr = F => Math.abs(F.u[0] * ax[0] + F.u[1] * ax[1]) * F.hw + Math.abs(F.v[0] * ax[0] + F.v[1] * ax[1]) * F.hd;
   const d = Math.abs((A.c[0] - B.c[0]) * ax[0] + (A.c[1] - B.c[1]) * ax[1]); m = Math.min(m, pr(A) + pr(B) - d); } return m; };
@@ -34,9 +45,11 @@ const CHECKS = {
     for (let i = 1; i < w.pts.length; i++) { const a = [w.pts[i - 1][0], w.pts[i - 1][2]], b = [w.pts[i][0], w.pts[i][2]]; if (Math.min(...Q.map(p => segD(p, a, b))) < w.w / 2 - .6 || inside(a, Q)) { n++; break; } } } } return [n === 0, n + ' on a street']; },
   /* the ground under a box: its centre and corners on the sampled ground, over the reservoir, no steeper than the city's rule
      (0.22, on 4 m: the town's raster is 2.5 m cells, so a corner may sit a touch steeper; 0.30 is the line) */
-  'every building stands on buildable ground (on the bench, over the water, slope at most 0.30 under it)': X => { let n = 0, first = '';
-    for (const L of X.lots) { const pts = [[L.x, L.z]].concat(corners(box(L)));
-      const bad = pts.some(p => { const h = H(p[0], p[1]); return !isFinite(h) || h < G.lake + 3 || slopeAt(p[0], p[1]) > 0.30; });
+  'every building stands on buildable ground (over the water; on the bench slope at most 0.30, on the hill its form takes the drop)': X => { let n = 0, first = '';
+    for (const L of X.lots) { const B = box(L), pts = [B.c].concat(corners(B)), hill = L.form != null || L.podium != null;
+      let bad = pts.some(p => { const h = H(p[0], p[1]); return !isFinite(h) || h < G.lake + 3 || (!hill && slopeAt(p[0], p[1]) > 0.30); });
+      if (!bad && hill) { const lo = Math.min(...pts.map(p => H(p[0], p[1])));
+        if (L.form != null) bad = !(L.y - lo <= takeMax(L) + 0.3); else bad = !(L.y - lo <= (PODIUM[L.kind] || 7) + 0.3); }
       if (bad) { n++; if (!first) first = L.id + ' ' + L.key; } } return [n === 0, n + ' on bad ground' + (first ? ' (' + first + ')' : '')]; },
   /* core/city seats a lot on its low ground (a plinth fills to the high side): y within the ground under its box */
   'every lot stands at its ground (y between the lowest and highest ground under its box)': X => { let n = 0, w = 0;
@@ -46,15 +59,80 @@ const CHECKS = {
     for (const L of X.lots) { by[L.quarter] += L.people; t += L.people; }
     return [QUARTERS.every(q => Math.abs(by[q] - WANT[q]) <= WANT[q] * .35) && t >= 3400 && t <= 4500, QUARTERS.map(q => q + ' ' + by[q]).join(', ') + ' = ' + t]; },
   'the farms stand beyond the kora with their fields': X => { const farms = X.lots.filter(L => L.key === 'xa_scrap_farm'), fed = new Set(X.fields.map(f => f.farm));
-    const out = farms.filter(L => L.quarter !== 'farms').length; return [farms.length >= 4 && out === 0 && fed.size >= farms.length * .6, farms.length + ' farms, ' + out + ' not in the farms, ' + fed.size + ' with fields']; }};
+    const out = farms.filter(L => L.quarter !== 'farms').length; return [farms.length >= 4 && out === 0 && fed.size >= farms.length * .6, farms.length + ' farms, ' + out + ' not in the farms, ' + fed.size + ' with fields']; },
+  /* the leat (leat.js, PLAN-PROVINCE.md 2b): its water falls all the way, joined segment to segment, the ground under its channel
+     out to the lining below its water (so it shows), and it ends at the head cistern, whose water is no higher than its own */
+  'the leat falls joined to its head cistern, its water over the ground': X => { const W = X.water; if (!W || !W.leat.length) return [false, 'no leat'];
+    let rise = 0, gap = 0, buried = 0, worst = -1e9; const S = W.leat, ends = s => { const c = Math.cos(s.yaw), n = -Math.sin(s.yaw), h = s.len / 2 - .3; return [[s.x - c * h, s.z - n * h], [s.x + c * h, s.z + n * h]]; };
+    for (let i = 0; i < S.length; i++) { const s = S[i], c = Math.cos(s.yaw), n = -Math.sin(s.yaw);
+      if (i && s.level > S[i - 1].level + 1e-6) rise++;
+      if (i) gap = Math.max(gap, Math.hypot(ends(S[i - 1])[1][0] - ends(s)[0][0], ends(S[i - 1])[1][1] - ends(s)[0][1]));
+      let m = -1e9; for (let t = -s.len / 2 + .3; t <= s.len / 2 - .3; t += 1) for (const q of [-s.w / 2 - .6, 0, s.w / 2 + .6]) m = Math.max(m, H(s.x + c * t + n * q, s.z + n * t - c * q));
+      worst = Math.max(worst, m - s.level); if (m > s.level - .1) buried++; }
+    const C = W.works.find(w => w.role === 'head cistern'), last = ends(S[S.length - 1])[1], far = C ? Math.hypot(C.x - last[0], C.z - last[1]) : 1e9;
+    return [rise === 0 && gap < .5 && buried === 0 && C && far < C.hx + 14 && C.level <= S[S.length - 1].level,
+      S.length + ' segments, ' + rise + ' rising, widest joint ' + gap.toFixed(2) + ' m, ' + buried + ' buried (worst ' + worst.toFixed(2) + ' m), cistern ' + far.toFixed(1) + ' m on']; },
+  /* the terrace streets' benches (hill_town.js): one a terrace street, cut (its deck no higher than the ground at its downhill
+     edge), walkable along (at most 0.15 a 2 m step), its uphill wall no taller than 6 m */
+  'every terrace street is benched level into the slope, its wall standing': X => { const B = X.benches || [], rowsN = X.ways.filter(w => w.row).length;
+    let built = 0, steep = 0, tall = 0, worst = 0;
+    for (const b of B) { const P = b.pts; for (let i = 0; i < P.length; i++) { const q = P[i], dn = H(q[0] + q[3] * b.w / 2, q[1] + q[4] * b.w / 2);
+      if (q[2] > dn + .05) built++; if (q[5] - q[2] > 6) tall++; worst = Math.max(worst, q[5] - q[2]);
+      if (i && Math.abs(q[2] - P[i - 1][2]) / (Math.hypot(q[0] - P[i - 1][0], q[1] - P[i - 1][1]) || 1) > .15) steep++; } }
+    return [B.length === rowsN && rowsN > 5 && built === 0 && steep === 0 && tall === 0, B.length + ' benches of ' + rowsN + ' terrace streets, ' + built + ' built up, ' + steep + ' too steep along, ' + tall + ' walls over 6 m (tallest ' + worst.toFixed(1) + ')']; },
+  /* no building stands on a bench's uphill cut or its wall (the wall's foot and BENCH_KEEP past the street's edge) */
+  'no building on a bench cut or its wall': X => { let n = 0, first = '';
+    for (const L of X.lots) { const K = corners(box(L)), Q = [];   /* its outline every metre, not its corners only */
+      for (let e = 0; e < 4; e++) { const p = K[e], r = K[(e + 1) % 4], m = Math.ceil(Math.hypot(r[0] - p[0], r[1] - p[1])); for (let t = 0; t < m; t++) Q.push([p[0] + (r[0] - p[0]) * t / m, p[1] + (r[1] - p[1]) * t / m]); }
+      for (const b of X.benches || []) { const P = b.pts; let hit = false;
+      for (let i = 1; i < P.length && !hit; i++) { const a = [P[i - 1][0], P[i - 1][1]], c = [P[i][0], P[i][1]], dn = [P[i][3], P[i][4]];
+        for (const q of Q) if ((q[0] - a[0]) * dn[0] + (q[1] - a[1]) * dn[1] < 0 && segD(q, a, c) < b.w / 2 + BENCH_KEEP - .1) { hit = true; break; } }
+      if (hit) { n++; if (!first) first = L.id + ' on ' + b.row; break; } } }
+    return [n === 0, n + ' on a bench' + (first ? ' (' + first + ')' : '')]; },
+  /* the benches' cut ground (town-cut.bin), what Godot draws the town on and cuts the region's ground with: the bake's ground
+     (within 2 cm) at every sampled node more than 6 m from a bench line, and at least a metre under it on each bench's uphill
+     half (the cut is there) */
+  'the cut ground is the bake\'s but for the benches, cut on each': X => { const M = X.bench_cut; if (!M || !X.cutGrid) return [false, 'no cut ground'];
+    const n = M.n, g = X.cutGrid, x0 = M.cx - M.ghalf, z0 = M.cz - M.ghalf, pts = (X.benches || []).flatMap(b => b.pts);
+    const bins = new Map(); for (const q of pts) { const k = Math.floor(q[0] / 8) + ',' + Math.floor(q[1] / 8); if (!bins.has(k)) bins.set(k, []); bins.get(k).push(q); }
+    const near = (x, z) => { for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) for (const q of bins.get((Math.floor(x / 8) + a) + ',' + (Math.floor(z / 8) + c)) || []) if (Math.hypot(q[0] - x, q[1] - z) < 6) return true; return false; };
+    let far = 0, off = 0, worst = 0;
+    for (let j = 3; j < n; j += 17) for (let i = 5; i < n; i += 17) { const x = x0 + i * M.cell, z = z0 + j * M.cell; if (near(x, z)) continue; const h = H(x, z); if (!isFinite(h)) continue;
+      far++; const e = Math.abs(g[j * n + i] - h); worst = Math.max(worst, e); if (e > .02) off++; }
+    let cutN = 0, uncut = 0;
+    for (const b of X.benches) for (let i = 1; i < b.pts.length - 1; i += 5) { const q = b.pts[i]; if (q[5] - q[2] < 1.5) continue; const x = q[0] - q[3] * (b.w / 2 - .3), z = q[1] - q[4] * (b.w / 2 - .3);
+      const fi = Math.round((x - x0) / M.cell), fj = Math.round((z - z0) / M.cell); cutN++; if (!(g[fj * n + fi] < H(x, z) - .5)) uncut++; }
+    return [far > 500 && off === 0 && cutN > 50 && uncut === 0, far + ' far nodes, ' + off + ' off the bake (worst ' + worst.toFixed(3) + ' m); ' + uncut + ' of ' + cutN + ' bench points uncut']; },
+  /* the water's works stand clear of every building and street */
+  'the leat and its cistern clear of the buildings and streets': X => { const W = X.water; if (!W) return [false, 'no water'];
+    const P = W.leat.map(s => ({c: [s.x, s.z], u: [Math.cos(s.yaw), -Math.sin(s.yaw)], v: [Math.sin(s.yaw), Math.cos(s.yaw)], hw: s.len / 2, hd: s.w / 2 + .6}))
+      .concat(W.works.map(w => ({c: [w.x, w.z], u: [Math.cos(w.yaw), -Math.sin(w.yaw)], v: [Math.sin(w.yaw), Math.cos(w.yaw)], hw: w.hx, hd: w.hz})));
+    let lots = 0, st = 0; const B = X.lots.map(box);
+    for (const p of P) { for (const b of B) if (Math.hypot(b.c[0] - p.c[0], b.c[1] - p.c[1]) < 60 && pen(p, b) > 0) { lots++; break; }
+      const Q = corners(p); for (const w of X.ways) { let hit = false; for (let i = 1; i < w.pts.length && !hit; i++) { const a = [w.pts[i - 1][0], w.pts[i - 1][2]], b = [w.pts[i][0], w.pts[i][2]];
+        if (Math.min(...Q.concat([p.c]).map(q => segD(q, a, b))) < w.w / 2) hit = true; } if (hit) { st++; break; } } }
+    return [lots === 0 && st === 0, P.length + ' pieces, ' + lots + ' on a building, ' + st + ' on a street']; }};
 const clone = () => JSON.parse(JSON.stringify(D));
+/* the owner's mix (2026-12-14, PLAN-PROVINCE.md 9a): the houses about 70% Scrap Xanadu, 20% Qiblai, 10% classic Xanadu (the Atitlan
+   stone houses) by lot count, each within 4 points; every Qiblai house on its own slope form's take (the takes check above) */
+CHECKS['the houses are about 70% scrap, 20% Qiblai, 10% classic Xanadu by lot count'] = X => { const H = X.lots.filter(L => L.kind === 'house'), n = H.length || 1,
+  c = k => H.filter(L => L.kit === k).length / n, sh = [c('xanadu-scrap'), c('qiblai'), c('xanadu-atitlan')];
+  return [Math.abs(sh[0] - .7) <= .04 && Math.abs(sh[1] - .2) <= .04 && Math.abs(sh[2] - .1) <= .04, sh.map(v => (100 * v).toFixed(1) + '%').join(' / ') + ' of ' + H.length + ' houses'];
+};
 const NEG = {
-  'no two buildings overlap': X => { X.lots[5].x = X.lots[6].x; X.lots[5].z = X.lots[6].z; },
-  'no building on a street': X => { const w = X.ways.find(w => w.cls === 'avenue'); X.lots[10].x = w.pts[1][0]; X.lots[10].z = w.pts[1][2]; },
-  'every building stands on buildable ground (on the bench, over the water, slope at most 0.30 under it)': X => { X.lots[0].x = 300; X.lots[0].z = -200; },
+  'the houses are about 70% scrap, 20% Qiblai, 10% classic Xanadu by lot count': X => { for (const L of X.lots) if (L.kit === 'qiblai' && L.kind === 'house') L.kit = 'xanadu-scrap'; },
+  'no two buildings overlap': X => { const A = X.lots[5], B = X.lots[6]; A.x = B.x; A.z = B.z; if (A.box) Object.assign(A.box, {x: B.box ? B.box.x : B.x, z: B.box ? B.box.z : B.z}); },   /* move the footprint box too */
+  'no building on a street': X => { const w = X.ways.find(w => w.cls === 'avenue'), L = X.lots[10]; L.x = w.pts[1][0]; L.z = w.pts[1][2]; if (L.box) Object.assign(L.box, {x: L.x, z: L.z}); },
+  'every building stands on buildable ground (over the water; on the bench slope at most 0.30, on the hill its form takes the drop)': X => { const L = X.lots.find(q => q.form && q.form !== 'flat' && q.form !== 'cellar') || X.lots[0]; L.form = 'cellar'; },
   'every lot stands at its ground (y between the lowest and highest ground under its box)': X => { X.lots[3].y += 8; },
   'every quarter within 35% of the page\'s people, the town 3,400 to 4,500': X => { X.lots = X.lots.filter(L => L.quarter !== 'salvage'); },
-  'the farms stand beyond the kora with their fields': X => { X.fields = []; }};
+  'the farms stand beyond the kora with their fields': X => { X.fields = []; },
+  'the leat falls joined to its head cistern, its water over the ground': X => { X.water.leat[40].level -= 3; },
+  'every terrace street is benched level into the slope, its wall standing': X => { const q = X.benches[2].pts[5]; q[2] += 3; },
+  'no building on a bench cut or its wall': X => { const b = X.benches[3], q = b.pts[Math.floor(b.pts.length / 2)], L = X.lots.find(l => l.box), off = b.w / 2 + 1.0;
+    Object.assign(L.box, {x: q[0] - q[3] * off, z: q[1] - q[4] * off}); L.x = L.box.x; L.z = L.box.z; },
+  'the cut ground is the bake\'s but for the benches, cut on each': X => { const M = X.bench_cut, g = X.cutGrid, j = 3 + 17 * 20; for (let i = 0; i < M.n; i++) g[j * M.n + i] += 1; },
+  'the leat and its cistern clear of the buildings and streets': X => { const C = X.water.works[0], L = X.lots[0]; C.x = L.x; C.z = L.z; }};
 for (const name of Object.keys(CHECKS)) {
   const [pass, detail] = CHECKS[name](D); T.ok(name + ' (' + detail + ')', pass, detail);
   const X = clone(); NEG[name](X); T.neg('negative: ' + name, Y => CHECKS[name](Y)[0], X, clone());

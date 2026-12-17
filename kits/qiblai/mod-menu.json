@@ -1,0 +1,73 @@
+{
+ "about": "The Qiblai modular houses' town options for Godot (settlements/theodiga/PLAN-PROVINCE.md 2d, the hill adaptation; Theodiga's fifth of Qiblai houses): n: the plain entries qb_mod_<wealth>#v packed, v < n (the record's n, kits/qiblai/mod-record.json). Packed by tools/kit_pack.py as <key>~<tag>#v (tag: the drop; tools/kit_pack.py menu_tag), v < option_n, each the house src/89q6c qmodBuild draws for seed KMODHOUSE.seedFor(33201, wealth index, v) with QMOD.house's drop (XMOD_PROTO_OPTS). drop: a slope form (QMOD.DROPS: a cellar, or one or two undercroft storeys under the street floor, a row house); the plan takes the form whose QMOD.takes holds its lot's drop. Their rooms are kits/qiblai/mod-record.json's defs of the same keys.",
+ "n": 24,
+ "option_n": 4,
+ "options": {
+  "qb_mod_poor": [
+   {
+    "drop": "cellar",
+    "n": 4
+   },
+   {
+    "drop": "one",
+    "n": 4
+   },
+   {
+    "drop": "one-tall",
+    "n": 4
+   },
+   {
+    "drop": "two",
+    "n": 4
+   },
+   {
+    "drop": "two-tall",
+    "n": 4
+   }
+  ],
+  "qb_mod_middle": [
+   {
+    "drop": "cellar",
+    "n": 4
+   },
+   {
+    "drop": "one",
+    "n": 4
+   },
+   {
+    "drop": "one-tall",
+    "n": 4
+   },
+   {
+    "drop": "two",
+    "n": 4
+   },
+   {
+    "drop": "two-tall",
+    "n": 4
+   }
+  ],
+  "qb_mod_rich": [
+   {
+    "drop": "cellar",
+    "n": 4
+   },
+   {
+    "drop": "one",
+    "n": 4
+   },
+   {
+    "drop": "one-tall",
+    "n": 4
+   },
+   {
+    "drop": "two",
+    "n": 4
+   },
+   {
+    "drop": "two-tall",
+    "n": 4
+   }
+  ]
+ }
+}

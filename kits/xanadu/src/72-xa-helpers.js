@@ -19,7 +19,8 @@ const XA={
  takes(){const L=Object.keys(XN_DROPS).map(id=>[id,XA.dropOf(id)]).sort((a,b)=>a[1]-b[1]),o={};
   L.forEach((e,i)=>{o[e[0]]={drop:e[1],take:[e[1],i+1<L.length?L[i+1][1]:Math.round((e[1]+1.6)*100)/100],undercrofts:XN_DROPS[e[0]].lower.length};});return o;},
  def(D){D.tags=Object.assign({culture:'xanadu',kit:'xanadu'},D.tags||{});D.family=D.family||'misc';D.kit='xanadu';D.nv=D.nv||(D.tags.wealth==='civic'?3:5);   // variants a def offers (o.v)
-  const inner=D.build,ownSlope=/^xa_(mod|atl)_/.test(D.key);
+  /* a modular house draws its own slope form (XMOD, XATMOD, XSMOD 88s, QMOD 89q6a): no generic undercroft under it */
+  const inner=D.build,ownSlope=/^(xa_(mod|atl|scrap_mod)|qb_mod)_/.test(D.key);
   D.build=function(G,o){
    if(!ownSlope){
     const P0=(typeof XMOD_PROTO_OPTS!=='undefined'&&XMOD_PROTO_OPTS)||null;

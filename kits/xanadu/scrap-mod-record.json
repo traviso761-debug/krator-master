@@ -1,5 +1,5 @@
 {
-  "about": "The Scrap Xanadu modular houses' seed menu for Godot (core/modhouse/PROPOSALS.md P3): tools/kit_rooms.py --mod-record kits/xanadu/scrap-mod-record.json writes each entry xa_scrap_mod_<wealth>#v with its rooms, the house extra/88u xsmodBuild draws for v (seed KMODHOUSE.seedFor(33221, wealth index, v); the drawer's id 'xa_scrap_mod_<wealth>#v', no world), which KMODHOUSE.lotPick names with kit {key: w => 'xa_scrap_mod_' + w, base: 33221} or KMODHOUSE.menuKit(this json). fit: with interiors on (VERN.interiors, the page's ?interiors=1) xsmodBuild sets XSMOD's fit hook to the interiors planner, so kit_rooms plans as that page does (XSMOD's interior itself tries no candidates, so the hook changes no item). The tank rooms' kinds xs_drum and xs_bunk are kits/interiors/sets/xanadu-scrap.js's (xsEnsureDrumPrograms registers the same): kit_rooms must bundle that set. drawer: the drawer's lines that seed an entry (kits/xanadu/tests/test-scrap-mod-p.js checks they are there).",
+  "about": "The Scrap Xanadu modular houses' seed menu for Godot (core/modhouse/PROPOSALS.md P3): tools/kit_rooms.py --mod-record kits/xanadu/scrap-mod-record.json writes each entry xa_scrap_mod_<wealth>#v with its rooms, the house extra/88u xsmodBuild draws for v (seed KMODHOUSE.seedFor(33221, wealth index, v); the drawer's id 'xa_scrap_mod_<wealth>#v', no world), which KMODHOUSE.lotPick names with kit {key: w => 'xa_scrap_mod_' + w, base: 33221} or KMODHOUSE.menuKit(this json). fit: with interiors on (VERN.interiors, the page's ?interiors=1) xsmodBuild sets XSMOD's fit hook to the interiors planner, so kit_rooms plans as that page does (XSMOD's interior itself tries no candidates, so the hook changes no item). The tank rooms' kinds xs_drum and xs_bunk are kits/interiors/sets/xanadu-scrap.js's (xsEnsureDrumPrograms registers the same): kit_rooms must bundle that set. slope forms and rows (settlements/theodiga/PLAN-PROVINCE.md 2d): the defs <key>~<tag> are kits/xanadu/scrap-mod-menu.json's town options (opts: frame, drop), packed by kit_pack under the same keys. drawer: the drawer's lines that seed an entry (kits/xanadu/tests/test-scrap-mod-p.js checks they are there).",
   "global": "XSMOD",
   "files": ["core/rand/08-core-rand.js", "core/modhouse/10-core-modhouse.js", "kits/xanadu/extra/88s-xs-mod-record.js"],
   "n": 24,
@@ -12,6 +12,33 @@
   "defs": {
     "xa_scrap_mod_poor": {"wealth": "poor", "base": 33221, "a": 0},
     "xa_scrap_mod_middle": {"wealth": "middle", "base": 33221, "a": 1},
-    "xa_scrap_mod_rich": {"wealth": "rich", "base": 33221, "a": 2}
+    "xa_scrap_mod_rich": {"wealth": "rich", "base": 33221, "a": 2},
+    "xa_scrap_mod_poor~row": {"wealth": "poor", "base": 33221, "a": 0, "n": 4, "opts": {"frame": "row"}},
+    "xa_scrap_mod_poor~row+cellar": {"wealth": "poor", "base": 33221, "a": 0, "n": 4, "opts": {"frame": "row", "drop": "cellar"}},
+    "xa_scrap_mod_poor~row+one": {"wealth": "poor", "base": 33221, "a": 0, "n": 4, "opts": {"frame": "row", "drop": "one"}},
+    "xa_scrap_mod_poor~row+one-tall": {"wealth": "poor", "base": 33221, "a": 0, "n": 4, "opts": {"frame": "row", "drop": "one-tall"}},
+    "xa_scrap_mod_poor~row+two": {"wealth": "poor", "base": 33221, "a": 0, "n": 4, "opts": {"frame": "row", "drop": "two"}},
+    "xa_scrap_mod_poor~cellar": {"wealth": "poor", "base": 33221, "a": 0, "n": 4, "opts": {"drop": "cellar"}},
+    "xa_scrap_mod_poor~one": {"wealth": "poor", "base": 33221, "a": 0, "n": 4, "opts": {"drop": "one"}},
+    "xa_scrap_mod_poor~one-tall": {"wealth": "poor", "base": 33221, "a": 0, "n": 4, "opts": {"drop": "one-tall"}},
+    "xa_scrap_mod_poor~two": {"wealth": "poor", "base": 33221, "a": 0, "n": 4, "opts": {"drop": "two"}},
+    "xa_scrap_mod_middle~row": {"wealth": "middle", "base": 33221, "a": 1, "n": 4, "opts": {"frame": "row"}},
+    "xa_scrap_mod_middle~row+cellar": {"wealth": "middle", "base": 33221, "a": 1, "n": 4, "opts": {"frame": "row", "drop": "cellar"}},
+    "xa_scrap_mod_middle~row+one": {"wealth": "middle", "base": 33221, "a": 1, "n": 4, "opts": {"frame": "row", "drop": "one"}},
+    "xa_scrap_mod_middle~row+one-tall": {"wealth": "middle", "base": 33221, "a": 1, "n": 4, "opts": {"frame": "row", "drop": "one-tall"}},
+    "xa_scrap_mod_middle~row+two": {"wealth": "middle", "base": 33221, "a": 1, "n": 4, "opts": {"frame": "row", "drop": "two"}},
+    "xa_scrap_mod_middle~cellar": {"wealth": "middle", "base": 33221, "a": 1, "n": 4, "opts": {"drop": "cellar"}},
+    "xa_scrap_mod_middle~one": {"wealth": "middle", "base": 33221, "a": 1, "n": 4, "opts": {"drop": "one"}},
+    "xa_scrap_mod_middle~one-tall": {"wealth": "middle", "base": 33221, "a": 1, "n": 4, "opts": {"drop": "one-tall"}},
+    "xa_scrap_mod_middle~two": {"wealth": "middle", "base": 33221, "a": 1, "n": 4, "opts": {"drop": "two"}},
+    "xa_scrap_mod_rich~cellar": {"wealth": "rich", "base": 33221, "a": 2, "n": 4, "opts": {"drop": "cellar"}},
+    "xa_scrap_mod_rich~one": {"wealth": "rich", "base": 33221, "a": 2, "n": 4, "opts": {"drop": "one"}},
+    "xa_scrap_mod_rich~one-tall": {"wealth": "rich", "base": 33221, "a": 2, "n": 4, "opts": {"drop": "one-tall"}},
+    "xa_scrap_mod_rich~two": {"wealth": "rich", "base": 33221, "a": 2, "n": 4, "opts": {"drop": "two"}},
+    "xa_scrap_mod_poor~row+two-tall": {"wealth": "poor", "base": 33221, "a": 0, "n": 4, "opts": {"frame": "row", "drop": "two-tall"}},
+    "xa_scrap_mod_poor~two-tall": {"wealth": "poor", "base": 33221, "a": 0, "n": 4, "opts": {"drop": "two-tall"}},
+    "xa_scrap_mod_middle~row+two-tall": {"wealth": "middle", "base": 33221, "a": 1, "n": 4, "opts": {"frame": "row", "drop": "two-tall"}},
+    "xa_scrap_mod_middle~two-tall": {"wealth": "middle", "base": 33221, "a": 1, "n": 4, "opts": {"drop": "two-tall"}},
+    "xa_scrap_mod_rich~two-tall": {"wealth": "rich", "base": 33221, "a": 2, "n": 4, "opts": {"drop": "two-tall"}}
   }
 }

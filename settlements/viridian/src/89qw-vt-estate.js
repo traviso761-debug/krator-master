@@ -51,7 +51,7 @@ QB.def({key:'qb_vt_log_yard',name:'Log yard',family:'Viridian Thought — the he
 function buildVtSpring(G,o){reseed(34291);const C=vtC(),P=.4,g=xC(xPick(XPAL.gold));
  vnReg('Spring house',0,0,7,5.6,{note:'the spring the estate\'s rills run from'});
  qnPlinth(0,-2,7,6,P,0,C.stone);const S=qnStack(0,P,-2,7,6,0,[3.2],C.sacred,'wash');
- const t=qnRoof(0,P+3.2,-2,S.w,S.d,0,C.sacred,{band:C.band,gold:true,parapet:.45});vBall('xGold',0,t+.2,-2,.25,g);
+ const t=vtRoof(0,P+3.2,-2,S.w,S.d,0,C.sacred,{band:C.band,gold:true,parapet:.45});vBall('xGold',0,t+.2,-2,.25,g);
  qnDoor(0,P,1.02,0,1.2,2.0,{c:C.trim,step:false,val:false});
  vB('vStone',0,0,3.4,6,.9,3.2,0,C.stone);vB('xWaterB',0,.82,3.4,5.4,.05,2.6,0,xC(XPAL.water));
  vB('vStone',0,0,5.6,.9,.5,1.4,0,C.stone);vB('xWaterB',0,.42,5.7,.5,.04,1.4,0,xC(XPAL.water));   /* the rill's head */
@@ -69,7 +69,7 @@ function buildVtGrange(G,o){reseed(34301);const C=vtC(),W=30,D=24,wh=2.2;
  for(const s of[-1,1])qnCube(s*2.2,0,D/2-.3,.9,3.2,.9,0,C.wash,'wash');vtBanner(4,D/2+.8,5,C);
  const L=qnStack(-6,0,-D/2+4.4,14,7.6,0,[3.2,2.8],C.wall,'wash');
  qnWins(-6,0,-D/2+4.4,14,7.6,0,[3.2,2.8],L.k,{pitch:2.6,ww:.7,wh:.9,trim:C.trim,back:false,skip:[[-1.2,1.2]]});
- qnDoor(-6,0,-D/2+8.22,0,1.4,2.2,{c:C.trim,step:false});qnRoof(-6,L.y,-D/2+4.4,L.w,L.d,0,C.wall,{band:C.band,parapet:.5});
+ qnDoor(-6,0,-D/2+8.22,0,1.4,2.2,{c:C.trim,step:false});vtRoof(-6,L.y,-D/2+4.4,L.w,L.d,0,C.wall,{band:C.band,parapet:.5});
  for(let i=0;i<=4;i++)for(const e of[-1,1])vPst('vPost',W/2-4+e*2.6,0,-D/2+3+i*4.2,.07,2.8,C.dark);
  vB('vWood',W/2-4,2.8,-D/2+11.4,6,.14,17.4,0,C.tim);for(let i=0;i<4;i++)vtRack(W/2-4,0,-D/2+5+i*4.2,Math.PI/2,3,4,5,C);
  vtBed(-6,0,3.2,8,4,xC(0x9aa88a),0x8a5aa8,C);vtBed(-6,0,8,8,3,xC(0x6a7a4a),0xe8a030,C);}   /* monk's sage (silver), saffron (its violet flowers); the poppy and the rest */
@@ -80,7 +80,7 @@ QB.def({key:'qb_vt_grange',name:'Dry garden grange',family:'Viridian Thought —
 // baskets and take their tea at noon, a small chorten and flags on the terrace's edge
 function buildVtShelter(G,o){reseed(34311);const C=vtC();
  vnReg('Pluckers\' shelter',0,0,5,4.5,{note:'the High Garden\'s noon rest; the baskets\' rack'});
- const S=qnStack(0,0,-1.8,6,3.6,0,[2.8],C.sacred,'wash');qnRoof(0,2.8,-1.8,S.w,S.d,0,C.sacred,{band:C.band,parapet:.4});
+ const S=qnStack(0,0,-1.8,6,3.6,0,[2.8],C.sacred,'wash');vtRoof(0,2.8,-1.8,S.w,S.d,0,C.sacred,{band:C.band,parapet:.4});
  qnDoor(0,0,.02,0,1.1,2.0,{c:C.trim,step:false,val:false});
  vB('vWood',0,2.4,1.4,6,.12,2.8,0,C.tim);for(const s of[-1,1])vPst('vPost',s*2.8,0,2.6,.07,2.4,C.dark);
  vB('vWood',2,.5,2.4,2.6,.08,.5,0,C.tim);for(let i=0;i<4;i++)vPst('vBarrel',.9+i*.7,.58,2.4,.24,.5,C.bamboo);
@@ -93,7 +93,7 @@ QB.def({key:'qb_vt_shelter',name:'Pluckers shelter',family:'Viridian Thought —
 function buildVtHermitage(G,o){const V=xV(o)%3;reseed(34321+V);const C=vtC(),h=2.6+V*.3;
  vnReg('Cloud hermitage',0,0,3.4,h+1.8,{note:'a cell in the cloud on the scarp'});
  qnPlinth(0,0,5,5,.5,0,C.stone);const S=qnStack(0,.5,-.4,3.6,3.2,0,[h],C.wash,'wash');
- qnRoof(0,.5+h,-.4,S.w,S.d,0,C.wash,{band:C.band,parapet:.35});
+ vtRoof(0,.5+h,-.4,S.w,S.d,0,C.wash,{band:C.band,parapet:.35});
  qnDoor(-.6,.5,1.22,0,.8,1.8,{c:C.trim,step:false,val:false});xnTibWin(.9,.5+1.1,1.22,0,.5,.6,'lit',C.trim,{noVal:true});
  vtFlagPole(1.9,1.9,3.9,C);}
 QB.def({key:'qb_vt_hermitage',name:'Cloud hermitage',family:'Viridian Thought — the estate',tags:QTAG('poor',['religious']),w:6,d:6,h:4.5,fw:5,fd:5,nv:3,build:buildVtHermitage});
@@ -128,5 +128,5 @@ function buildVtPhysic(G,o){reseed(34341);const C=vtC(),W=60,D=78,wh=2.0,g=xC(xP
  for(let i=0;i<10;i++)vtBed(-W/2+4+i*5.6,0,-D/2+4.6,4.6,4.4,xC(0x3a6a34),null,C);   /* the nursery: tea cuttings */
  // the pavilion at the head of the axis, over the rill's source
  const pz=-D/2+11.5;qnPlinth(0,pz,7,6,.6,0,C.stone);for(const sx of[-1,1])for(const sz of[-1,1])vB('vWood',sx*2.8,.6,pz+sz*2.3,.3,3,.3,0,C.dark);
- const t=qnRoof(0,3.6,pz,7,6,0,C.sacred,{band:C.band,gold:true,parapet:.4});vBall('xGold',0,t+.25,pz,.3,g);}
+ const t=vtRoof(0,3.6,pz,7,6,0,C.sacred,{band:C.band,gold:true,parapet:.4});vBall('xGold',0,t+.25,pz,.3,g);}
 QB.def({key:'qb_vt_physic',name:'Physic garden',family:'Viridian Thought — the herbs',tags:QTAG('civic',['farm','religious'],{job:'healing'}),w:61,d:79,h:6,fw:60,fd:78,nv:1,build:buildVtPhysic});

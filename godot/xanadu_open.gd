@@ -30,6 +30,7 @@ const XsLakeTownsMount := preload("res://xsphere/xs_lake_towns_mount.gd")
 const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
 const XaPherMount := preload("res://xanadu/xa_pher_mount.gd")
 const XaThalabaMount := preload("res://xanadu/xa_thalaba_mount.gd")
+const XaViridianMount := preload("res://xanadu/xa_viridian_mount.gd")
 const XaErehwonCityMount := preload("res://xanadu/xa_erehwon_city_mount.gd")
 const XaCavesOfIceMount := preload("res://xanadu/xa_caves_of_ice_mount.gd")
 const XaSouthSitesMount := preload("res://xanadu/xa_south_sites_mount.gd")
@@ -105,6 +106,7 @@ var drawn := false                     # --drawn: the drawn world's bake
 var lake_towns: RefCounted = null      # the lake towns' mount (xsphere/xs_lake_towns_mount.gd)
 var pher_mount: RefCounted = null      # Pher's mount on the north shore (xanadu/xa_pher_mount.gd)
 var thalaba_mount: RefCounted = null   # Thalaba's mount on the spring bench (xanadu/xa_thalaba_mount.gd)
+var viridian_mount: RefCounted = null  # Misṭ-Gārḍan, the tea Order's head house and estate (xanadu/xa_viridian_mount.gd)
 var erehwon_mount: RefCounted = null   # Erehwon City's hybrid capital mount (xanadu/xa_erehwon_city_mount.gd)
 var caves_of_ice_mount: RefCounted = null # Self-contained relocatable Caves of Ice mount (xanadu/xa_caves_of_ice_mount.gd)
 var south_sites_mount: RefCounted = null  # Lake Erehwon islands & south-shore rim sites (xanadu/xa_south_sites_mount.gd)
@@ -238,12 +240,17 @@ func _setup_life() -> void:
 			pher_mount.call("keep_plants", flora)
 		if thalaba_mount != null:
 			thalaba_mount.call("keep_plants", flora)
+		if viridian_mount != null:
+			viridian_mount.call("keep_plants", flora)
 		if erehwon_mount != null:
 			erehwon_mount.call("keep_plants", flora)
 		if caves_of_ice_mount != null:
 			caves_of_ice_mount.call("keep_plants", flora)
 		if south_sites_mount != null:
 			south_sites_mount.call("keep_plants", flora)
+		var th_m := _theodiga_town_mount()
+		if th_m != null:
+			th_m.call("keep_plants", flora)
 		# THE SWARD (xanadu/xa_sampler.gd: Oidong's meadow on the drawn ground, growing inside town green areas while keeping
 		# paved streets, plazas, building footprints & overland trails bare), in the scene's frame under the anchor. --no-grass
 		if not OS.get_cmdline_user_args().has("--no-grass"):
@@ -469,6 +476,16 @@ func _setup_world() -> void:
 				extra_cuts.append(tc)
 		else:
 			thalaba_mount = null
+	# MIṢṬ-GĀRḌAN (settlements/theodiga/PLAN-PROVINCE.md P6): the estate on the drawn ground at its pin, its pads cut in. --no-viridian
+	if drawn and not OS.get_cmdline_user_args().has("--no-viridian"):
+		viridian_mount = XaViridianMount.new()
+		if not _batch_jobs.is_empty():
+			viridian_mount.set("auto", false)
+		if bool(viridian_mount.call("setup", region, anchor, towns_table)):
+			metrics["viridian"] = viridian_mount.get("stats")
+			extra_cuts.append_array(viridian_mount.get("cut_records") as Array)
+		else:
+			viridian_mount = null
 	if drawn and not OS.get_cmdline_user_args().has("--no-erehwon"):
 		erehwon_mount = XaErehwonCityMount.new()
 		if not _batch_jobs.is_empty():
@@ -1108,6 +1125,9 @@ func _process(dt: float) -> void:
 			ph_busy = int(pher_mount.get("_task")) >= 0
 		if thalaba_mount != null and not lt_busy and not ph_busy and not er_busy and not ci_busy and not ss_busy:
 			thalaba_mount.call("update", cam.global_position)
+			tb_busy = int(thalaba_mount.get("_task")) >= 0
+		if viridian_mount != null and bool(viridian_mount.get("auto")) and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy:
+			viridian_mount.call("update", cam.global_position)
 	if town_lods != null:
 		town_lods.call("update", cam.global_position, dt)
 	if rocks != null and not perf_skip.has("rocks"):
@@ -1281,6 +1301,19 @@ func _next_batch_job() -> void:
 				var st2: Vector3 = tx * Vector3(float(wt2[0]), 0.0, float(wt2[1]))
 				j["walk_pos"] = [st2.x, st2.z]
 			thalaba_mount.call("mount_now")
+		if bool(j.get("viridian_frame", false)) and viridian_mount != null:
+			# "viridian_frame": true: eye, at and walk_pos in the estate's frame (metres from the pin, x east, z south, y over its datum)
+			var vx: Transform3D = viridian_mount.get("xf")
+			for key_v: String in ["eye", "at"]:
+				if j.has(key_v):
+					var qv: Array = j[key_v]
+					var sv3: Vector3 = vx * Vector3(float(qv[0]), float(qv[1]), float(qv[2]))
+					j[key_v] = [sv3.x, sv3.y, sv3.z]
+			if j.has("walk_pos"):
+				var wv2: Array = j["walk_pos"]
+				var sv2: Vector3 = vx * Vector3(float(wv2[0]), 0.0, float(wv2[1]))
+				j["walk_pos"] = [sv2.x, sv2.z]
+			viridian_mount.call("mount_now")
 		if bool(j.get("erehwon_frame", false)) and erehwon_mount != null:
 			var ex: Transform3D = erehwon_mount.get("xf")
 			for key_e: String in ["eye", "at"]:
@@ -1424,6 +1457,8 @@ func _next_batch_job() -> void:
 			pher_mount.call("mount_now")
 		if thalaba_mount != null and float(thalaba_mount.call("distance_to", cam.global_position)) < float(thalaba_mount.get("mount_r")):
 			thalaba_mount.call("mount_now")
+		if viridian_mount != null and float(viridian_mount.call("distance_to", cam.global_position)) < float(viridian_mount.get("mount_r")):
+			viridian_mount.call("mount_now")
 		if erehwon_mount != null and float(erehwon_mount.call("distance_to", cam.global_position)) < float(erehwon_mount.get("mount_r")):
 			erehwon_mount.call("mount_now")
 		if caves_of_ice_mount != null and float(caves_of_ice_mount.call("distance_to", cam.global_position)) < float(caves_of_ice_mount.get("mount_r")):
@@ -1663,7 +1698,26 @@ func _register_town_grass_paving(smp: RefCounted) -> void:
 			var all_ls: Array = (ld_s.get("lots", []) as Array).duplicate()
 			all_ls.append_array(ld_s.get("garden_lots", []) as Array)
 			smp.call("register_settlement_paving", S["xf"], all_ls, ld_s.get("ways", []) as Array, S["pin"])
+	# Theodiga's town (xanadu/xa_theodiga_mount.gd paving: its lots, ways, benches' streets, leat and cistern)
+	var th_m := _theodiga_town_mount()
+	if th_m != null:
+		var P: Dictionary = th_m.call("paving")
+		if not P.is_empty():
+			smp.call("register_settlement_paving", P["xf"], P["lots"] as Array, P["ways"] as Array)
+	# Misṭ-Gārḍan, its villages and its grange (xanadu/xa_viridian_mount.gd paving_sets)
+	if viridian_mount != null:
+		for VP_v: Variant in (viridian_mount.call("paving_sets") as Array):
+			var VP: Dictionary = VP_v
+			smp.call("register_settlement_paving", VP["xf"], VP["lots"] as Array, VP["ways"] as Array)
 	smp.call("rebuild_town_cores")
+
+
+## Theodiga's town mount (xanadu/xa_dam.gd sets it on the dam's node), or null
+func _theodiga_town_mount() -> RefCounted:
+	var dw := anchor.get_node_or_null("TheodigaDam") as Node3D if anchor != null else null
+	if dw != null and dw.has_meta("town_mount"):
+		return dw.get_meta("town_mount") as RefCounted
+	return null
 
 
 func _under_ground_ok(p: Vector3) -> bool:

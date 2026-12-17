@@ -1,4 +1,5 @@
 extends SceneTree
+const XaRooms := preload("res://xanadu/xa_rooms.gd")
 ## Theodiga's town on the east bench (godot/xanadu/xa_theodiga_town.gd, from settlements/theodiga/world/lay_town.js), built alone
 ## in the dam frame (no sphere), each check with a negative:
 ##   - every lot is drawn from its kit (the scrap Xanadu set, the Qiblai kit), none as a massing box;
@@ -88,6 +89,49 @@ func _initialize() -> void:
 			off_neg += 1
 	ok("every building is seated on its footprint's lowest ground", off == 0, "%d off" % off)
 	ok("  negative: 2 m up, every one would be off", off_neg == lots.size(), "%d" % off_neg)
+	# the water (settlements/theodiga/world/leat.js): the leat and its head cistern drawn, core/water's still surface, a body
+	var Wd: Dictionary = T.laid.get("water", {}) if T.laid.get("water", null) is Dictionary else {}
+	var nrec := (Wd.get("leat", []) as Array).size()
+	var wn: Node = root.find_child("TheodigaWater", true, false)
+	var wmesh: MeshInstance3D = wn.get_node_or_null("water") as MeshInstance3D if wn != null else null
+	var wsh: String = ((wmesh.material_override as ShaderMaterial).shader.resource_path) if wmesh != null and wmesh.material_override is ShaderMaterial else ""
+	var wbody: Node = wn.get_node_or_null("Body") if wn != null else null
+	ok("the leat and its head cistern are drawn, their water core/water's", wn != null and int(wn.get_meta("leat_segments", 0)) == nrec and int(wn.get_meta("cisterns", 0)) == 1
+		and wsh.ends_with("water_still.gdshader") and wbody != null and wbody.get_child_count() >= nrec,
+		"%d of %d segments, %d cistern, water %s, %d shapes" % [int(wn.get_meta("leat_segments", 0)) if wn else 0, nrec, int(wn.get_meta("cisterns", 0)) if wn else 0, wsh.get_file(), wbody.get_child_count() if wbody else 0])
+	ok("  negative: the segments counted are the bake's (not a fixed number)", nrec > 50, "%d" % nrec)
+	# the terrace streets' benches (hill_town.js, lay_town.js town-cut.bin): the town's ground level across each street (its middle
+	# and 0.3 m in from either edge within 0.15 m of the deck), its retaining walls and flights drawn with their bodies
+	var benches: Array = T.laid.get("benches", [])
+	var tilt := 0
+	var tilt_raw := 0
+	var nq := 0
+	for b_v: Variant in benches:
+		var Bd: Dictionary = b_v
+		var hw := float(Bd["w"]) * 0.5 - 0.3
+		var P: Array = Bd["pts"]
+		for i in range(1, P.size() - 1, 3):
+			var q: Array = P[i]
+			var deck := float(q[2])
+			nq += 1
+			var bad := false
+			var bad_raw := false
+			for e: float in [-hw, 0.0, hw]:
+				var px := float(q[0]) + float(q[3]) * e
+				var pz := float(q[1]) + float(q[4]) * e
+				if absf(float(GR.call("height_at", px, pz)) - deck) > 0.15:
+					bad = true
+				if absf(float(GR.call("raw_height_at", px, pz)) - deck) > 0.15:
+					bad_raw = true
+			tilt += int(bad)
+			tilt_raw += int(bad_raw)
+	ok("every terrace street is level across on the town's ground", nq > 100 and tilt == 0, "%d of %d points tilted" % [tilt, nq])
+	ok("  negative: on the uncut ground most of them tilt", tilt_raw * 2 > nq, "%d of %d" % [tilt_raw, nq])
+	var bw: Node = root.find_child("BenchWalls", true, false)
+	var bb: Node = root.find_child("BenchWallsBody", true, false)
+	ok("the benches' retaining walls and flights are drawn, each with a body", bw != null and int(S.get("bench_walls", 0)) > 200 and int(S.get("bench_flights", 0)) > 5
+		and bb != null and bb.get_child_count() == int(S.get("bench_walls", 0)) + int(S.get("bench_flights", 0)),
+		"%d wall segments (%d m, tallest %.1f m), %d flights, %d shapes" % [int(S.get("bench_walls", 0)), int(S.get("bench_wall_m", 0)), float(S.get("bench_wall_tallest", 0.0)), int(S.get("bench_flights", 0)), bb.get_child_count() if bb else 0])
 	var C: Dictionary = T.census()
 	ok("the census is the bake's (the page's quarters)", int(C.get("people", 0)) == int(((T.laid.get("counts", {}) as Dictionary)).get("people", -1)) and int(C.get("people", 0)) > 3000 and (C.get("byQuarter", {}) as Dictionary).size() == 7, str(C.get("byQuarter", {})))
 	# walkers on the avenues
@@ -110,20 +154,22 @@ func _initialize() -> void:
 			cases.append([a + d * 2.0, d, "street"])
 			if cases.size() >= 12:
 				break
-	# into a building: from 4 m in front of a lot's box, walking at its centre
+	# into a building: from 4 m behind a lot's box, walking at its centre (its back: a hill-town building's door is on its street
+	# front, so a walker aimed at the front's middle walks in through the door). Only solid lots: a hollow one (xanadu/xa_rooms.gd
+	# walkable, its rooms open, its walls cut by its doors: the court houses, the guild halls) is walked into on purpose
 	var nb := 0
 	for L_v: Variant in T._plan_lots():
 		if nb >= 10:
 			break
 		var L: Dictionary = L_v
-		if str(L["key"]).begins_with("qb_chorten") or float(L["w"]) < 6.0:
+		if str(L["key"]).begins_with("qb_chorten") or float(L["w"]) < 6.0 or XaRooms.walkable(str(L["key"]), int(L.get("v", 0))):
 			continue
 		var ry := float(L["ry"])
 		var fwd := Vector2(sin(ry), cos(ry))
 		var c := Vector2(float(L["x"]), float(L["z"]))
 		var kd: Dictionary = T._kit_dims(str(L["kit"]), str(L["key"]))
 		var dd := float(kd.get("d", L["d"]))
-		cases.append([c + fwd * (dd * 0.5 + 4.0), -fwd, "wall", c, dd * 0.46, str(L["key"])])
+		cases.append([c - fwd * (dd * 0.5 + 4.0), fwd, "wall", c, dd * 0.46, str(L["key"])])
 		nb += 1
 	var bodies: Array = []
 	for c_v: Variant in cases:

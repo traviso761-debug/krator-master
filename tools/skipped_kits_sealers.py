@@ -2523,6 +2523,8 @@ NEW_KITS = [
         'sealer': 'xanadu_settlement',
         'pack': 'qiblai',
         'needs_qiblai': True,
+        'needs_hollow_xak': True,
+        'interior_sets': ['qiblai', 'viridian'],
         'extra_files': (
             'settlements/viridian/src/89qv-vt-works.js',
             'settlements/viridian/src/89qw-vt-estate.js',

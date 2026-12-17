@@ -100,14 +100,67 @@ const fields = TOWN.fields.map(f => Object.assign({}, f, {corners: f.corners.map
 const landmarks = TOWN.landmarks.map(M => M.x0 != null
   ? Object.assign({}, M, {corners: [[M.x0, M.z0], [M.x1, M.z0], [M.x1, M.z1], [M.x0, M.z1]].map(W2), ry: r3(PLACE.ry), y: r3(M.y)})
   : Object.assign({}, M, {x: W2([M.x, M.z])[0], z: W2([M.x, M.z])[1], y: r3(M.y)}));
-const steep = lots.filter(L => L.ground.hi - L.ground.lo > 4.5).length;
-const doc = {format: 'krator-theodiga-town', version: 1, from: 'settlements/theodiga/world/lay_town.js',
+/* THE HILL TOWN (PLAN-PROVINCE.md 9a, option b, 2026-12-14): the town above is the programme; hill_town.js re-sites all of it
+   but the farms onto the rim strip and the terraces up the slope east of it (--bench keeps the old bench town) */
+let OUT_LOTS = lots, OUT_WAYS = ways, OUT_MARKS = landmarks, HILL = null, WATER = null, BENCH_CUT = null;
+if (!args.includes('--bench')) {
+  ['core/modhouse/10-core-modhouse.js', 'kits/xanadu/extra/88s-xs-mod-record.js', 'kits/xanadu/extra/88p-xa-mod-record.js', 'kits/xanadu/extra/88ob-xat-record.js', 'kits/qiblai/src/89q6a-qb-mod-record.js'].forEach(load);
+  const LF = JSON.parse(fs.readFileSync(path.join(ROOT, 'settlements', 'theodiga', 'world', 'landforms.json'), 'utf8'));
+  /* the farms' ways: a way within 40 m of a farm or a field all along */
+  const farmPts = lots.filter(L => L.quarter === 'farms').map(L => [L.x, L.z]).concat(fields.flatMap(f => f.corners));
+  const farmWays = ways.filter(w => w.pts.every(p => farmPts.some(q => Math.hypot(q[0] - p[0], q[1] - p[2]) < 60)));
+  HILL = require('./hill_town.js')({H, G, LF, prog: lots, farmWays, XSMOD, XATMOD, QMOD, KMH: KMODHOUSE});
+  OUT_LOTS = HILL.lots.map(L => { const b = L.box || {x: L.x, z: L.z, w: L.w, d: L.d, ry: L.ry}, c = Math.cos(b.ry), s = Math.sin(b.ry), hs = [];
+    for (const [a, e] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) hs.push(H(b.x + a * b.w / 2 * c + e * b.d / 2 * s, b.z - a * b.w / 2 * s + e * b.d / 2 * c));
+    return Object.assign(L, {ground: {lo: r3(Math.min(...hs)), hi: r3(Math.max(...hs))}}); });
+  OUT_WAYS = HILL.ways; OUT_MARKS = HILL.landmarks.concat(landmarks.filter(M => /head/.test(M.id)));
+  /* the leat off the Āis Drāi and its head cistern (PLAN-PROVINCE.md 2b; leat.js) */
+  WATER = require('./leat.js')({H, lots: OUT_LOTS, ways: OUT_WAYS});
+}
+const by = {}; let people = 0; for (const L of OUT_LOTS) { by[L.quarter] = (by[L.quarter] || 0) + L.people; people += L.people; }
+const census = Object.assign({}, TOWN.census, {people, byQuarter: by});
+const steep = OUT_LOTS.filter(L => L.ground.hi - L.ground.lo > 4.5 && !L.form && !L.podium).length;
+const doc = {format: 'krator-theodiga-town', version: 2, from: 'settlements/theodiga/world/lay_town.js',
   frame: 'the world dam frame: x east from the axis, z downstream, y up from the dam\'s foot; world metres',
-  place: {x: PLACE.x, z: PLACE.z, ry: r3(PLACE.ry), centre_page: C, note: 'TH_TOWN\'s frame (the page\'s dam frame) set down on the east bench'},
+  place: {x: PLACE.x, z: PLACE.z, ry: r3(PLACE.ry), centre_page: C, note: HILL ? 'TH_TOWN\'s programme (the page\'s town laid on the east bench) re-sited on the shelf and its terraces (hill_town.js); the farms stay on the bench' : 'TH_TOWN\'s frame (the page\'s dam frame) set down on the east bench'},
   ground: {foot: G.foot, lake: r3(G.lake), from: 'godot/data/theodiga/town-ground.json'},
-  lots, ways, fields, landmarks, census: TOWN.census, notes: TOWN.notes,
-  counts: {lots: lots.length, ways: ways.length, fields: fields.length, people: TOWN.census.people, steep_lots: steep}};
+  lots: OUT_LOTS, ways: OUT_WAYS, fields, landmarks: OUT_MARKS, census, notes: TOWN.notes, hill: HILL ? HILL.report : null,
+  benches: HILL ? HILL.benches : [], bench_cut: null,
+  water: WATER ? {leat: WATER.leat, works: WATER.works, report: WATER.report} : null,
+  counts: {lots: OUT_LOTS.length, ways: OUT_WAYS.length, fields: fields.length, people, steep_lots: steep}};
 const out = args.includes('--out') ? args[args.indexOf('--out') + 1] : path.join('godot', 'data', 'theodiga', 'town-laid.json');
-fs.writeFileSync(path.join(ROOT, out), JSON.stringify(doc));
+/* THE BENCHES' CUT GROUND (godot/data/theodiga/town-cut.bin, beside the records): the ground with every terrace street's bench cut
+   into it, float32 little-endian on a square grid of CUT_CELL m about the benches (z rows of x), its nodes on the bake's: the bake's
+   ground is bilinear on 4 m cells, so this grid read bilinearly is the bake's own ground exactly wherever no bench is. Godot draws
+   the town on it (xa_theodiga_town.gd TownGround) and cuts the region's ground with it (xa_theodiga_mount.gd), so the two agree.
+   A bench is cut from its street's downhill edge to past its uphill wall's foot (the wall's batter at its height, and 0.3 m) */
+if (HILL && HILL.benches.length) {
+  const CUT_CELL = 1, NEAR = 48, B = HILL.benches;   /* NEAR: the mount weights the cut in within 24 m of a bench, eased over one 20 m cell */
+  let lo = [Infinity, Infinity], hi = [-Infinity, -Infinity];
+  for (const b of B) for (const q of b.pts) { lo = [Math.min(lo[0], q[0]), Math.min(lo[1], q[1])]; hi = [Math.max(hi[0], q[0]), Math.max(hi[1], q[1])]; }
+  const cx = Math.round((lo[0] + hi[0]) / 2), cz = Math.round((lo[1] + hi[1]) / 2), ghalf = Math.ceil(Math.max(hi[0] - lo[0], hi[1] - lo[1]) / 2 + NEAR);
+  const n = 2 * ghalf / CUT_CELL + 1, gx0 = cx - ghalf, gz0 = cz - ghalf, deck = new Float64Array(n * n).fill(Infinity);
+  for (const b of B) { const P = b.pts, hw = b.w / 2;
+    for (let i = 1; i < P.length; i++) { const qa = P[i - 1], qb = P[i], a = [qa[0], qa[1]], c = [qb[0], qb[1]], L = Math.hypot(c[0] - a[0], c[1] - a[1]); if (L < .01) continue;
+      const tg = [(c[0] - a[0]) / L, (c[1] - a[1]) / L]; let nd = [qa[3] + qb[3], qa[4] + qb[4]]; const nl = Math.hypot(nd[0], nd[1]) || 1; nd = [nd[0] / nl, nd[1] / nl];
+      const reach = hw + b.wall_t + Math.max(qa[5] - qa[2], qb[5] - qb[2]) * b.batter + .3;
+      const K = [[a[0] - tg[0] * .6 + nd[0] * hw, a[1] - tg[1] * .6 + nd[1] * hw], [c[0] + tg[0] * .6 + nd[0] * hw, c[1] + tg[1] * .6 + nd[1] * hw],
+        [c[0] + tg[0] * .6 - nd[0] * reach, c[1] + tg[1] * .6 - nd[1] * reach], [a[0] - tg[0] * .6 - nd[0] * reach, a[1] - tg[1] * .6 - nd[1] * reach]];
+      const i0 = Math.max(0, Math.floor((Math.min(...K.map(k => k[0])) - gx0) / CUT_CELL)), i1 = Math.min(n - 1, Math.ceil((Math.max(...K.map(k => k[0])) - gx0) / CUT_CELL));
+      const j0 = Math.max(0, Math.floor((Math.min(...K.map(k => k[1])) - gz0) / CUT_CELL)), j1 = Math.min(n - 1, Math.ceil((Math.max(...K.map(k => k[1])) - gz0) / CUT_CELL));
+      for (let j = j0; j <= j1; j++) for (let ii = i0; ii <= i1; ii++) { const px = gx0 + ii * CUT_CELL - a[0], pz = gz0 + j * CUT_CELL - a[1], t = px * tg[0] + pz * tg[1], d = px * nd[0] + pz * nd[1];
+        if (t < -.6 || t > L + .6 || d > hw || d < -reach) continue;
+        const y = qa[2] + (qb[2] - qa[2]) * Math.max(0, Math.min(1, t / L)), k = j * n + ii; if (y < deck[k]) deck[k] = y; } } }
+  const buf = Buffer.alloc(n * n * 4); let cut = 0;
+  for (let j = 0; j < n; j++) for (let ii = 0; ii < n; ii++) { const k = j * n + ii, h = H(gx0 + ii * CUT_CELL, gz0 + j * CUT_CELL), v = isFinite(h) ? Math.min(h, deck[k]) : (isFinite(deck[k]) ? deck[k] : 0);
+    if (isFinite(h) && deck[k] < h - .01) cut++; buf.writeFloatLE(v, k * 4); }
+  const cutFile = path.join(path.dirname(path.resolve(ROOT, out)), 'town-cut.bin');
+  fs.writeFileSync(cutFile, buf);
+  BENCH_CUT = {file: 'town-cut.bin', cx, cz, ghalf, cell: CUT_CELL, n, cut_cells: cut, format: 'float32 LE, z rows of x, the dam frame (y over the foot)'};
+}
+doc.bench_cut = BENCH_CUT;
+fs.writeFileSync(path.resolve(ROOT, out), JSON.stringify(doc));
 console.log('wrote ' + out.split(path.sep).join('/') + ': ' + JSON.stringify(doc.counts) + ' (' + (Date.now() - t0) + ' ms)');
+if (WATER) console.log('water: ' + JSON.stringify(WATER.report));
+if (HILL) console.log('hill: ' + JSON.stringify(Object.assign({}, HILL.report, {why: HILL.report.why ? {clash: HILL.report.why.clash, steep: HILL.report.why.steep, bad: HILL.report.why.bad, uphill: HILL.report.why.uphill} : null, unplaced: HILL.report.unplaced.length + (HILL.report.unplaced.length ? ' (' + HILL.report.unplaced.slice(0, 6).join(', ') + ')' : '')})) + ' by quarter ' + JSON.stringify(by));
 module.exports = {doc, T, H, G, TOWN};

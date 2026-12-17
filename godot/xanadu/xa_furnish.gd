@@ -812,6 +812,26 @@ static func _rooms_into(res: Dictionary, L: Dictionary, it: Dictionary) -> void:
 				cells.append(cb_v)
 				cell_rbox.append(rb)
 		if cells.is_empty():
+			# a round room's slices are each too thin: the largest box inside them (XaRooms.inscribed_box)
+			var ib := XaRooms.inscribed_box(R)
+			# (none of its pieces placed there, the doors' swing over it: the largest box clear of the keepouts, 0.95 m a side
+			# and up, a bunk's width along a wall; 2026-12-17, the bunk drum)
+			var kp: Array = XaRooms.keepouts(it, R)
+			if not ib.is_empty():
+				var dry := {"records": [], "beds": [], "dropped": []}
+				_plan_into(dry, RL, ib, kp, table, bed_class, share)
+				if not (dry["records"] as Array).any(func(r: Variant) -> bool: return _inside_box(r as Dictionary, ib)):
+					var need := Vector2.ZERO
+					if bed_class != "" and BEDS.has(bed_class):
+						var bdm: Vector2 = dims().get(str(BEDS[bed_class][0]), Vector2.ZERO)
+						need = Vector2(minf(bdm.x, bdm.y), maxf(bdm.x, bdm.y)) + Vector2(0.1, 0.1)   # (EsInteriors.plan_room keeps 5 cm round a piece)
+					var ib2 := XaRooms.inscribed_box(R, 0.95, kp, need, 0.04)
+					if not ib2.is_empty():
+						ib = ib2
+			if not ib.is_empty():
+				cells.append(ib)
+				cell_rbox.append(ib)
+		if cells.is_empty():
 			continue
 		var keep: Array = XaRooms.keepouts(it, R)
 		var Dm := dims()
@@ -832,8 +852,7 @@ static func _rooms_into(res: Dictionary, L: Dictionary, it: Dictionary) -> void:
 				var q := int(r["q"])
 				var hu: float = (dm.y if q % 2 == 1 else dm.x) * 0.5
 				var hv: float = (dm.x if q % 2 == 1 else dm.y) * 0.5
-				if float(r["u"]) - hu < float(rb[0]) - 0.01 or float(r["u"]) + hu > float(rb[3]) + 0.01 \
-						or float(r["v"]) - hv < float(rb[2]) - 0.01 or float(r["v"]) + hv > float(rb[5]) + 0.01:
+				if not _inside_box(r, rb):
 					(res["dropped"] as Array).append(str(r["key"]))
 					if str(r.get("use", "")) == "bed":
 						cell_sub["beds"] = (cell_sub["beds"] as Array).filter(func(p: Vector2) -> bool: return p.distance_to(Vector2(float(r["x"]), float(r["z"]))) > 1.2)
@@ -847,6 +866,16 @@ static func _rooms_into(res: Dictionary, L: Dictionary, it: Dictionary) -> void:
 		(res["records"] as Array).append_array(sub["records"])
 		(res["beds"] as Array).append_array(sub["beds"])
 		(res["dropped"] as Array).append_array(sub["dropped"])
+
+
+## a planned piece inside its box [u0, y0, v0, u1, y1, v1] (plan_room clamps a larger one to the middle, where it pokes through)
+static func _inside_box(r: Dictionary, rb: Array) -> bool:
+	var dm: Vector2 = dims().get(str(r["key"]), Vector2.ZERO)
+	var q := int(r["q"])
+	var hu: float = (dm.y if q % 2 == 1 else dm.x) * 0.5
+	var hv: float = (dm.x if q % 2 == 1 else dm.y) * 0.5
+	return not (float(r["u"]) - hu < float(rb[0]) - 0.01 or float(r["u"]) + hu > float(rb[3]) + 0.01
+		or float(r["v"]) - hv < float(rb[2]) - 0.01 or float(r["v"]) + hv > float(rb[5]) + 0.01)
 
 
 static func _area(R: Dictionary) -> float:
