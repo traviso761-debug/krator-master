@@ -31,6 +31,22 @@ func _process(_dt: float) -> bool:
 	if sim == null or not (sim as Node).get("places") is Dictionary or ((sim as Node).get("places") as Dictionary).is_empty():
 		return frames > 20000
 	var places: Dictionary = (sim as Node).get("places")
+	# (what the town's interiors drew, where it keeps a count)
+	var itr: Variant = scene.get("interiors")
+	if itr != null and (itr as Object).get("stats") is Dictionary:
+		var ist: Dictionary = (itr as Object).get("stats")
+		print("interiors: %d store pieces drawn, %s, missing %s" % [int(ist.get("stores", ist.get("store_pieces", 0))), str(ist.get("error", "no error")), str(ist.get("missing", []))])
+	else:
+		print("interiors: none built yet")
+	# (the drawn store pieces: each multimesh, its count, the first one's place and the mesh's bounds)
+	for mmi_v: Variant in scene.find_children("*_s0", "MultiMeshInstance3D", true, false):
+		var mmi: MultiMeshInstance3D = mmi_v
+		var nm := str(mmi.name)
+		if nm.begins_with("generic_") or nm.begins_with("xanadu_trade") or nm.begins_with("xanadu_common"):
+			var mm := mmi.multimesh
+			print("drawn %s: %d, first at %s, mesh %s, visible %s, layers %d, range %.0f" % [nm, mm.instance_count,
+				str(mmi.global_transform * mm.get_instance_transform(0).origin) if mm.instance_count > 0 else "-",
+				str(mm.mesh.get_aabb()) if mm.mesh != null else "none", str(mmi.is_visible_in_tree()), mmi.layers, mmi.visibility_range_end])
 	var jobs: Array = []
 	var seen := {}
 	for id: String in places:
@@ -45,19 +61,29 @@ func _process(_dt: float) -> bool:
 		if laid.size() < 2:
 			continue
 		seen[kind] = int(seen.get(kind, 0)) + 1
-		# the pieces' middle, and an eye 4.5 m off it toward the door, at standing height above the pieces' floor
+		# the pieces' middle, and an eye in the room: from its lot's middle (or its centre), at least 3.5 m back from the
+		# pieces, at standing height above their floor
 		var mid := Vector3.ZERO
 		for c2_v: Variant in laid:
 			var c2: Dictionary = c2_v
 			mid += Vector3(float(c2["x"]), float(c2["y"]), float(c2["z"]))
 		mid /= float(laid.size())
-		var door: Vector2 = p["door"]
-		var away := (door - Vector2(mid.x, mid.z))
+		var from2: Vector2 = p["centre"]
+		if p.get("lot", null) is Dictionary:
+			from2 = Vector2(float((p["lot"] as Dictionary)["x"]), float((p["lot"] as Dictionary)["z"]))
+		var away := from2 - Vector2(mid.x, mid.z)
+		if away.length() < 0.1:
+			away = (p["door"] as Vector2) - Vector2(mid.x, mid.z)
+		var back := maxf(3.5, away.length())
 		away = away.normalized() if away.length() > 0.1 else Vector2(0, 1)
-		var eye := Vector3(mid.x + away.x * 4.5, mid.y + 2.2, mid.z + away.y * 4.5)
+		var eye := Vector3(mid.x + away.x * back, mid.y + 1.7, mid.z + away.y * back)
 		jobs.append({"out": "%s/%s_%s_%s.png" % [png_dir, town, kind, id.replace(":", "_").replace(".", "_")], "wait": 40, "hour": 11.0,
 			"eye": [eye.x, eye.y, eye.z], "at": [mid.x, mid.y + 0.4, mid.z], "hide_ui": true})
-		print("%s %s (%s): %d pieces laid, eye %s" % [kind, id, str(p.get("key", "")), laid.size(), str(eye)])
+		# (the floor under the pieces' middle, by a ray down onto whatever collides there)
+		var sp := (scene as Node3D).get_world_3d().direct_space_state
+		var hit := sp.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(mid.x, mid.y + 3.0, mid.z), Vector3(mid.x, mid.y - 6.0, mid.z)))
+		print("%s %s (%s): %d pieces laid at y %.2f, floor hit %s, eye %s" % [kind, id, str(p.get("key", "")), laid.size(), mid.y,
+			("%.2f" % (hit["position"] as Vector3).y) if not hit.is_empty() else "none", str(eye)])
 	var f := FileAccess.open(out, FileAccess.WRITE)
 	f.store_string(JSON.stringify(jobs, "  "))
 	f.close()

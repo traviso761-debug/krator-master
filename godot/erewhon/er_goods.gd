@@ -30,8 +30,9 @@ const STORE_PIECES := {
 
 
 ## the containers of a lot whose place is of `kind` ("" or a kind with no pieces: none): [{key, x, z, y, ry, kg, m3,
-## laid}], `laid` true for the pieces laid here (the drawing adds those; the room's own are drawn with its furniture)
-static func containers(L: Dictionary, kind: String, outdoor: bool) -> Array:
+## laid}], `laid` true for the pieces laid here (the drawing adds those; the room's own are drawn with its furniture). On an
+## open lot each laid piece stands on the ground under it (`ground`'s height_at), not at the lot's level
+static func containers(L: Dictionary, kind: String, outdoor: bool, ground: RefCounted = null) -> Array:
 	var out: Array = []
 	if not STORE_PIECES.has(kind):
 		return out
@@ -64,7 +65,10 @@ static func containers(L: Dictionary, kind: String, outdoor: bool) -> Array:
 		return out
 	for r2_v: Variant in _plan_store(L, ib, piece, int(spec[1]), dims, occ):
 		var r2: Dictionary = r2_v
-		out.append({"key": piece, "x": float(r2["x"]), "z": float(r2["z"]), "y": float(L.get("y", 0.0)) + float(r2["y_local"]),
+		var y2: float = float(L.get("y", 0.0)) + float(r2["y_local"])
+		if outdoor and ground != null:
+			y2 = float(ground.call("height_at", float(r2["x"]), float(r2["z"])))
+		out.append({"key": piece, "x": float(r2["x"]), "z": float(r2["z"]), "y": y2,
 			"ry": float(r2["ry"]), "kg": float(hold[0]), "m3": float(hold[1]), "laid": true})
 	return out
 

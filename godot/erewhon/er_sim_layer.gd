@@ -372,7 +372,7 @@ func _lay_containers() -> void:
 			p["cap_kg"] = 0.0
 			p["cap_m3"] = 0.0
 			continue
-		var recs: Array = ErGoods.containers(p["lot"], str(p["kind"]) if _keeps(p) else "", bool(p["outdoor"]))
+		var recs: Array = ErGoods.containers(p["lot"], str(p["kind"]) if _keeps(p) else "", bool(p["outdoor"]), ground)
 		var kg := 0.0
 		var m3 := 0.0
 		for r_v: Variant in recs:

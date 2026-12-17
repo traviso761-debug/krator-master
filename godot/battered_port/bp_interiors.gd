@@ -116,7 +116,8 @@ func build(parent: Node3D, town: RefCounted, sim: Node) -> void:
 			for c_v: Variant in ((places[pid2] as Dictionary).get("containers", []) as Array):
 				var cr: Dictionary = c_v
 				if bool(cr.get("draw", false)):
-					records.append({"key": str(cr["key"]), "x": float(cr["x"]), "z": float(cr["z"]), "y": float(cr["y"]) + dy, "ry": float(cr["ry"])})
+					var y3: float = float(cr["y"]) + (0.0 if bool(cr.get("on_ground", false)) else dy)
+					records.append({"key": str(cr["key"]), "x": float(cr["x"]), "z": float(cr["z"]), "y": y3, "ry": float(cr["ry"])})
 					stats["stores"] = int(stats.get("stores", 0)) + 1
 	loader = KratorVehiclesLoader.new("res://data/vehicles")
 	stats["pack"] = loader.data_dir
@@ -128,21 +129,26 @@ func build(parent: Node3D, town: RefCounted, sim: Node) -> void:
 	var root := Node3D.new()
 	root.name = "Interiors"
 	parent.add_child(root)
+	# (one multimesh per piece and 48 m cell: the visibility range is measured to a multimesh's middle, so one spread over
+	# the town would be culled from everywhere)
 	var by_piece := {}
 	for r_v: Variant in records:
 		var r2: Dictionary = r_v
-		if not by_piece.has(r2["key"]):
-			by_piece[r2["key"]] = []
-		(by_piece[r2["key"]] as Array).append(Transform3D(Basis(Vector3.UP, float(r2["ry"])), Vector3(float(r2["x"]), float(r2["y"]), float(r2["z"]))))
+		var gk := "%s|%d|%d" % [str(r2["key"]), floori(float(r2["x"]) / 48.0), floori(float(r2["z"]) / 48.0)]
+		if not by_piece.has(gk):
+			by_piece[gk] = []
+		(by_piece[gk] as Array).append(Transform3D(Basis(Vector3.UP, float(r2["ry"])), Vector3(float(r2["x"]), float(r2["y"]), float(r2["z"]))))
 	var body := StaticBody3D.new()
 	body.name = "InteriorColliders"
 	root.add_child(body)
-	for key: String in by_piece.keys():
+	for gk2: String in by_piece.keys():
+		var key: String = gk2.get_slice("|", 0)
 		var P: Dictionary = loader.get_proto(COL, key, 0)
 		if P.is_empty():
-			(stats["missing"] as Array).append(key)
+			if not (stats["missing"] as Array).has(key):
+				(stats["missing"] as Array).append(key)
 			continue
-		var xfs: Array = by_piece[key]
+		var xfs: Array = by_piece[gk2]
 		var si := 0
 		for s_v: Variant in (P["surfaces"] as Array):
 			var mm := MultiMesh.new()
@@ -152,7 +158,7 @@ func build(parent: Node3D, town: RefCounted, sim: Node) -> void:
 			for i in range(xfs.size()):
 				mm.set_instance_transform(i, xfs[i])
 			var mmi := MultiMeshInstance3D.new()
-			mmi.name = "%s_s%d" % [key, si]
+			mmi.name = "%s_s%d" % [gk2.replace("|", "_").replace("-", "m"), si]
 			mmi.multimesh = mm
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			mmi.visibility_range_end = 60.0

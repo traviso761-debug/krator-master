@@ -55,8 +55,10 @@ static func dims() -> Dictionary:
 
 
 ## the containers of a lot whose place is of `kind`: [{key, x, z, y, ry, kg, m3, draw}] (none for a kind with no pieces);
-## `occupied` the lot-frame rectangles [u, v, half_u, half_v] already taken (its bunks)
-static func containers(L: Dictionary, kind: String, outdoor: bool, occupied: Array = []) -> Array:
+## `occupied` the lot-frame rectangles [u, v, half_u, half_v] already taken (its bunks). In a room they stand on its floor
+## (the lot's level and the room's floor height); on an open lot, or a room with no interior box, on the ground under each
+## (`ground`'s height_at, where the crowd stands), `on_ground` true so the drawing does not move them with the seated lot
+static func containers(L: Dictionary, kind: String, outdoor: bool, occupied: Array = [], ground: RefCounted = null) -> Array:
 	var out: Array = []
 	if not STORE_PIECES.has(kind):
 		return out
@@ -67,16 +69,19 @@ static func containers(L: Dictionary, kind: String, outdoor: bool, occupied: Arr
 		return out
 	var ib: Array = [] if outdoor else EsInteriors.interior_box("eternian", str(L.get("key", "")))
 	var y_floor := 0.0
+	var open_lot := false
 	if ib.size() < 6 or float(ib[3]) - float(ib[0]) < 2.6 or float(ib[5]) - float(ib[2]) < 2.4:
 		var hw: float = float(L.get("w", 8.0)) * 0.4
 		var hd: float = float(L.get("d", 8.0)) * 0.4
 		ib = [-hw, 0.0, -hd, hw, 0.0, hd]
+		open_lot = ground != null
 	else:
 		y_floor = float(ib[1])
 	for r_v: Variant in _plan_store(L, ib, piece, int(STORE_PIECES[kind][1]), D, occupied):
 		var r: Dictionary = r_v
-		out.append({"key": piece, "x": float(r["x"]), "z": float(r["z"]), "y": float(L.get("y", 0.0)) + y_floor, "ry": float(r["ry"]),
-			"kg": float(hold[0]), "m3": float(hold[1]), "draw": true})
+		var y: float = float(ground.call("height_at", float(r["x"]), float(r["z"]))) if open_lot else float(L.get("y", 0.0)) + y_floor
+		out.append({"key": piece, "x": float(r["x"]), "z": float(r["z"]), "y": y, "ry": float(r["ry"]),
+			"kg": float(hold[0]), "m3": float(hold[1]), "draw": true, "on_ground": open_lot})
 	return out
 
 

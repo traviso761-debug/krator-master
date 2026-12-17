@@ -2196,7 +2196,7 @@ func _lay_containers() -> void:
 			for b_v: Variant in (p["beds"] as Array):
 				var lb: Vector2 = _lot_uv(L, b_v as Vector2)
 				occ.append([lb.x, lb.y, 1.1, 0.6])
-			recs = BpGoods.containers(L, str(p["kind"]), bool(p["outdoor"]), occ)
+			recs = BpGoods.containers(L, str(p["kind"]), bool(p["outdoor"]), occ, ground)
 		var kg := 0.0
 		var m3 := 0.0
 		for r_v: Variant in recs:
