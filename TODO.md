@@ -344,6 +344,10 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
   (hamlet_rooms and the pick-pools use baked JS layouts), and a bought container holds nothing until
   `cargo_amounts.json` names it; Rome's 43 hinge and machine clips aren't played; the "Identifier not found: Atmos" log
   when a `-s` test preloads ehighlands_open.gd or xanadu_open.gd (`krator/weather_fx.gd:54`).
+- **Air**: `KratorAir.floor_near` (hosts with a stream) still takes the minimum of its samples: give it the second-lowest
+  rule after checking the worlds with streams (the biome testbeds, the isle demo); the owner to judge `DUSK_HUE` and the
+  65% lerp from `xanadu-before-after.png` (master's notes, dusk-mist-open-items-2026-12-17); a too-bright Catch dust
+  storm at dusk is the storm's fog colour (F3, `sky.gd`'s browning), not the slab.
 - **HTML pages after job A**: the voth catalog file reaches 836 pages, 77z and 78u 227
   (`side-session-notes/local_1d4ea2d9-.../job-A-arena-pages-to-rebuild.md`); unclaimed since the triage session was archived.
 - **Disk**: move the master's `repoint-lfs.ps1` into `tools/`; delete the empty worktree folders
