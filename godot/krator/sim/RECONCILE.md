@@ -546,7 +546,22 @@ The audit comes first, so every later step is measured. Each step keeps every to
    and Battered Port's hoists and ships as carrier kinds on the one order book, and the three ways of sending goods
    (jobs, orders, wants) folded into one.
 7. **Collapse the forks.** Battered Port and Erewhon become hosts on the shared modules plus their own rules; Girder,
-   Mav's and Pinnacle the same. Their copied functions are deleted.
+   Mav's and Pinnacle the same; and (the owner, 2026-12-17) Loj Twenny and the Kingdom of Kautoa too. Their copied
+   functions are deleted.
+   - **Kautoa** (`isle_town.gd`, `isles/is_sim_layer.gd`, 3121 lines; Valapo runs the same code) was missing from this
+     plan: it is a fork of Esper's sim on Skywatch's rules for a town of about 5,900 people, with sea trade to Valapo
+     kept as an abstract town (`ktown_abstract.gd`), ward plans (`is_sim_wards.gd`) and quest hooks as sim states. It
+     needs an adapter (`tests/sim/adapters/kautoa.gd`, with Valapo by the same adapter), its audit line in section 3,
+     then the move. Being Esper's own fork it is the cheapest host; its lakatoi and oruwa are ship carriers on the one
+     order book. The kingdom's other lands (Valapo, Bipo, the villages and tributaries; the owner's 2026-12-13 ruling,
+     about 20,000 people in all) stay abstract towns until each is drawn.
+   - **Loj Twenny** (`godot/loj_twenny/`, audit 25 / 0 / 0) keeps its own pressure meters on `KTownNeeds`' instance
+     API; step 7 makes it a host on the task chooser and the order book like the others, its cavern walk on
+     `ktown_walk`.
+   - **How it runs.** 7a (one session): the shared task chooser (`ktown_task.gd`), the one order book with carrier kinds
+     (porter, cart, team, hoist, ship), meals as a needs policy; Esper moves first. 7b (one session per town, cut from
+     7a): Battered Port; Erewhon; Girder with Pinnacle Rock; Mav's Refuge; Loj Twenny; Kautoa with Valapo. A town
+     session edits only its own town and adapter; a gap in a shared module goes back to the master session.
 8. **The thin layers.** Lizardmen and Warden take the shared crowd and books when they get a real economy; until then
    they are marked as display only.
 
