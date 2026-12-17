@@ -645,6 +645,15 @@ fast and how efficiently), and both read shared records, never a town's own numb
     vision mod takes no penalty.
 13. **Body mods** modify a worker's rate on the acts they serve (decision 7: the Hykkoussoi's gills for pearl diving;
     night vision for decision 12).
+14. **How a polity's edge is represented (refines 9 and 10).** Not a bare polity multiplier: an edge is either a
+    higher skill level among its workers or a higher tech level, and the player's polity uses the same system.
+    - **Skill:** Voth's silver and Xanadu's gold jewellery come from more highly skilled workers (a higher share of
+      masters in that trade), not from a polity bonus on the recipe.
+    - **Tech tiers:** better workshops are gated behind tech levels (Electronics I, II, III and so on). A polity's
+      electronics ranking (decision 10) is the tier it has reached; a station's tier caps what it can make and how fast.
+    - **Cultural tech:** a culture particularly good at something may hold a cultural tech that unlocks a unique
+      workshop (the Iron Republic's gun works, Iziz's mech works). Regional products (decision 8) are cultural techs of
+      their exporting region, with their workshops.
     These records (recipes with their region and equipment, polity tech levels and knacks, station power, the light of
     a room, the worker's mods) are one shared registry; it is planned as its own step after 7a, and the 7b towns read it.
 
