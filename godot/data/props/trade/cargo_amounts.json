@@ -3010,6 +3010,46 @@
       "holds_m3": 0.0185,
       "holds_kg": 40.0
     },
+    "xanadu_caravan_silk_bale_rack": {
+      "mode": "parcels",
+      "holds_m3": 0.6,
+      "holds_kg": 180.0
+    },
+    "xanadu_common_chest": {
+      "mode": "parcels",
+      "holds_m3": 0.25,
+      "holds_kg": 200.0
+    },
+    "xanadu_common_relic_crate": {
+      "mode": "parcels",
+      "holds_m3": 0.45,
+      "holds_kg": 360.0
+    },
+    "xanadu_common_store": {
+      "mode": "parcels",
+      "holds_m3": 0.12,
+      "holds_kg": 90.0
+    },
+    "xanadu_trade_barrel": {
+      "mode": "parcels",
+      "holds_m3": 0.66,
+      "holds_kg": 720.0
+    },
+    "xanadu_trade_bin": {
+      "mode": "parcels",
+      "holds_m3": 0.64,
+      "holds_kg": 480.0
+    },
+    "xanadu_trade_hayrack": {
+      "mode": "parcels",
+      "holds_m3": 0.66,
+      "holds_kg": 120.0
+    },
+    "xanadu_trade_vat": {
+      "mode": "parcels",
+      "holds_m3": 0.9,
+      "holds_kg": 1000.0
+    },
     "xau_bullion_bar_stack": {
       "mode": "stack",
       "pieces": [

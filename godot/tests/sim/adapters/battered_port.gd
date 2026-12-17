@@ -314,7 +314,7 @@ func spoiled() -> float:
 	return s
 
 
-## the places holding goods: none has containers (no cap_kg, no cap_m3: stock is unbounded), so each is "no containers"
+## the places holding goods, with what their drawn containers hold (bp_goods.gd; a place with stock and none is "no containers")
 func stores() -> Variant:
 	var out: Array = []
 	var places: Dictionary = sim.get("places")
@@ -326,10 +326,11 @@ func stores() -> Variant:
 		if kg <= EPS:
 			continue
 		var nm: String = str(p.get("key", "")) if str(p.get("key", "")) != "" else str(p["kind"])
-		if not p.has("cap_kg"):
+		if float(p.get("cap_kg", 0.0)) <= 0.0:
 			out.append({"id": "%s (%s)" % [id, nm], "kg": kg, "m3": 0.0, "cap_kg": -1.0, "cap_m3": -1.0})
 		else:
-			out.append({"id": id, "kg": kg, "m3": 0.0, "cap_kg": float(p["cap_kg"]), "cap_m3": float(p.get("cap_m3", -1.0))})
+			var hm: Vector2 = sim.call("held", id)
+			out.append({"id": "%s (%s)" % [id, nm], "kg": hm.x, "m3": hm.y, "cap_kg": float(p["cap_kg"]), "cap_m3": float(p["cap_m3"])})
 	return out
 
 
@@ -369,7 +370,7 @@ func carriers() -> Variant:
 	return out
 
 
-## no container specs at all (the stores are reported as having none, I4 no containers), so nothing is held by a share
+## every container is a piece with a rule in cargo_amounts.json or a catalog container spec (bp_goods.gd lays no other)
 func assumed() -> Array:
 	return []
 
@@ -468,6 +469,15 @@ func extra_report() -> void:
 	print("  people: %d citizens, %d households, %d meals, %d drinks, %d purchases, %d doles, %d hungry, %d homeless" % [cits.size(),
 		(sim.get("households") as Array).size(), int(mt.get("meals", 0)), int(mt.get("drinks", 0)), int(mt.get("purchases", 0)),
 		int(mt.get("doles", 0)), int(mt.get("hungry", 0)), int(mt.get("homeless", 0))])
+	var cap_t := 0.0
+	var held_t := 0.0
+	for id_c: String in (sim.get("places") as Dictionary):
+		cap_t += float(((sim.get("places") as Dictionary)[id_c] as Dictionary).get("cap_kg", 0.0))
+		held_t += (sim.call("held", id_c) as Vector2).x
+	var mc: Dictionary = sim.get("metrics")
+	print("  containers: %d store pieces, %.0f kg of room, %.0f held; %.0f kg that did not fit, %d works hours full, waits: %d porter, %d cart, %d cradle" % [
+		int(mc.get("store_pieces_laid", 0)), cap_t, held_t, float(mc.get("over_room", 0.0)), int(mc.get("works_full_hours", 0)),
+		int(mc.get("porter_waits", 0)), int(mc.get("cart_waits", 0)), int(mc.get("cradle_waits", 0))])
 	print("  goods: %d ships in, %d out, %d porter trips, %d hoist runs (%.0f up, %.0f down), %d cart trips, %.0f made" % [
 		int(mt.get("caravan_arrivals", 0)), int(mt.get("caravan_departures", 0)), int(mt.get("porter_trips", 0)), int(mt.get("hoist_runs", 0)),
 		float(mt.get("hoist_goods_up", 0.0)), float(mt.get("hoist_goods_down", 0.0)), int(mt.get("cart_trips", 0)), float(mt.get("produced", 0.0))])

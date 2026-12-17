@@ -11,6 +11,8 @@ const KratorWatercraftSplineScript := preload("res://krator/watercraft_spline.gd
 const KMover := preload("res://krator/kmover.gd")
 const EsperClimate := preload("res://esper/es_climate.gd")
 const XaFurnish := preload("res://xanadu/xa_furnish.gd")
+const ErGoods := preload("res://erewhon/er_goods.gd")
+const KTownStore := preload("res://krator/sim/town/ktown_store.gd")
 
 ## the one town pace (RECONCILE step 2, 2026-12-14; KGamePace), metres a game minute at 1x (it walked 72: 24 m/s at 1x)
 static var WALK_M_MIN: float = KGamePace.town_m_per_min()
@@ -356,6 +358,55 @@ func _register_places() -> void:
 		"taken": {}, "residents": [], "workers": [], "stock": {}, "cash": 0.0, "is_isle": false,
 	}
 	place_ids.append("er.halt")
+	_lay_containers()
+
+
+## each place that keeps goods holds them in drawn containers (er_goods.gd: its room's chests, bins and barrels and the
+## store pieces laid along its free walls; the quay's and the racks' on their lots): its room is what they hold (I4)
+func _lay_containers() -> void:
+	var n_laid := 0
+	for id: String in place_ids:
+		var p: Dictionary = places[id]
+		if not p.has("lot"):
+			p["containers"] = []
+			p["cap_kg"] = 0.0
+			p["cap_m3"] = 0.0
+			continue
+		var recs: Array = ErGoods.containers(p["lot"], str(p["kind"]) if _keeps(p) else "", bool(p["outdoor"]))
+		var kg := 0.0
+		var m3 := 0.0
+		for r_v: Variant in recs:
+			kg += float((r_v as Dictionary)["kg"])
+			m3 += float((r_v as Dictionary)["m3"])
+			if bool((r_v as Dictionary)["laid"]):
+				n_laid += 1
+		p["containers"] = recs
+		p["cap_kg"] = kg
+		p["cap_m3"] = m3
+	metrics["store_pieces_laid"] = n_laid
+
+
+## a place that keeps goods: a shop, a store, a works
+func _keeps(p: Dictionary) -> bool:
+	return bool(p.get("store", false)) or not (p.get("shop", []) as Array).is_empty() or not (p.get("recipe", {}) as Dictionary).is_empty()
+
+
+## the room a place's containers have left for a good (kg)
+func room_for(p: Dictionary, g: String) -> float:
+	return KTownStore.room_for(p, g, ErGoods.KG_M3)
+
+
+## what a place holds now, kg and m3
+func held(pid: String) -> Vector2:
+	return KTownStore.held(places[pid], ErGoods.KG_M3)
+
+
+## kg of a good into a place's containers -> what fitted (the rest is the caller's, never written)
+func _put(p: Dictionary, g: String, kg: float) -> float:
+	var got: float = KTownStore.put(p, g, kg, ErGoods.KG_M3)
+	if got < kg - 1e-6:
+		metrics["over_room"] = float(metrics.get("over_room", 0.0)) + kg - got
+	return got
 
 
 func _tier_for_place(p: Dictionary, i: int) -> String:
@@ -524,25 +575,25 @@ func _deal_posts(isle: bool, posts: Array) -> void:
 
 
 # ---------------------------------------------------------------------------------------------------------- Economy & Ledger
+const STORE_SEED := {"grain": 900.0, "tea": 260.0, "cacao": 220.0, "salt": 300.0, "silk": 140.0, "saffron": 35.0, "pottery": 220.0}
+
+
+## the opening stocks, into the containers (what does not fit is not there): a works' inputs first, then a store's, then
+## a shop's wares (an even share of what room is left, at most 160 kg each)
 func _seed_stocks() -> void:
 	money["treasury"] = 2400.0
 	for id: String in place_ids:
 		var p: Dictionary = places[id]
-		var st: Dictionary = p["stock"]
-		for g: String in (p.get("shop", []) as Array):
-			st[g] = 160.0
-		if bool(p.get("store", false)):
-			st["grain"] = 900.0
-			st["tea"] = 260.0
-			st["cacao"] = 220.0
-			st["salt"] = 300.0
-			st["silk"] = 140.0
-			st["saffron"] = 35.0
-			st["pottery"] = 220.0
 		if not (p.get("recipe", {}) as Dictionary).is_empty():
 			var rec: Dictionary = p["recipe"]
 			for gi: String in (rec.get("in", {}) as Dictionary).keys():
-				st[gi] = float(st.get(gi, 0.0)) + 120.0
+				KTownStore.put(p, gi, 120.0, ErGoods.KG_M3)
+		if bool(p.get("store", false)):
+			for gs: String in STORE_SEED:
+				KTownStore.put(p, gs, float(STORE_SEED[gs]), ErGoods.KG_M3)
+		var shop: Array = p.get("shop", [])
+		for g: String in shop:
+			KTownStore.put(p, g, minf(160.0, room_for(p, g) / float(shop.size())), ErGoods.KG_M3)
 
 
 func _sum_goods() -> Dictionary:
@@ -977,7 +1028,8 @@ func _complete(c: Dictionary) -> void:
 			if not bought:
 				n["eat"] = minf(1.0, float(n["eat"]) + 0.35)
 		"HAUL":
-			_haul_done(c)
+			if _haul_done(c):
+				return
 		"WORK":
 			metrics["work_hours"] = float(metrics["work_hours"]) + 0.8
 		"SLEEP", "REST", "RELAX":
@@ -1008,6 +1060,12 @@ func _produce_hour() -> void:
 			var need := float((rec["in"] as Dictionary)[gi]) * float(rec.get("per_hour", 1.0))
 			if float(st.get(gi, 0.0)) < need:
 				scale = minf(scale, float(st.get(gi, 0.0)) / maxf(need, 1e-6))
+		# (no more than its containers have room for: a full works stops)
+		for go0: String in (rec.get("out", {}) as Dictionary).keys():
+			var full_q := float((rec["out"] as Dictionary)[go0]) * float(rec.get("per_hour", 1.0))
+			if room_for(p, go0) < 0.5:
+				metrics["works_full_hours"] = int(metrics.get("works_full_hours", 0)) + 1
+			scale = minf(scale, room_for(p, go0) / maxf(full_q, 1e-6))
 		if scale <= 0.01:
 			continue
 		for gi: String in (rec.get("in", {}) as Dictionary).keys():
@@ -1015,8 +1073,7 @@ func _produce_hour() -> void:
 			st[gi] = float(st.get(gi, 0.0)) - used
 			_book("consumed", gi, used)
 		for go: String in (rec.get("out", {}) as Dictionary).keys():
-			var made := float((rec["out"] as Dictionary)[go]) * float(rec.get("per_hour", 1.0)) * scale
-			st[go] = float(st.get(go, 0.0)) + made
+			var made := _put(p, go, float((rec["out"] as Dictionary)[go]) * float(rec.get("per_hour", 1.0)) * scale)
 			_book("made", go, made)
 			metrics["produced"] = float(metrics["produced"]) + made
 
@@ -1204,12 +1261,12 @@ func _trade_caravan(cv: Dictionary) -> void:
 		return
 	var st: Dictionary = store["stock"]
 	for g: String in (cv["cargo"] as Dictionary).keys():
-		var q := float((cv["cargo"] as Dictionary)[g])
+		# (what the store's containers have room for, and the treasury can pay)
+		var q := minf(float((cv["cargo"] as Dictionary)[g]), room_for(store, g))
 		var pay := minf(q * float(PRICE[g]) * 0.85, float(money["treasury"]))
-		q = pay / maxf(float(PRICE[g]) * 0.85, 0.01)
+		q = _put(store, g, pay / maxf(float(PRICE[g]) * 0.85, 0.01))
 		(cv["cargo"] as Dictionary)[g] = float((cv["cargo"] as Dictionary)[g]) - q
-		st[g] = float(st.get(g, 0.0)) + q
-		_pay(TREASURY, _acct_cv(cv), pay, "caravan goods")
+		_pay(TREASURY, _acct_cv(cv), q * float(PRICE[g]) * 0.85, "caravan goods")
 	# what it buys is carried to the halt by the hands at work where it is kept, HAUL_KG a hand, and paid for as it comes
 	# aboard (_haul_done). Before, it went from the store into the packs at once, 400-500 m off (RECONCILE step 2a)
 	var halt := _caravan_halt(cv)
@@ -1230,6 +1287,7 @@ func _trade_caravan(cv: Dictionary) -> void:
 			(src["stock"] as Dictionary)[g] = float((src["stock"] as Dictionary)[g]) - q3
 			c_h["load"] = {g: q3}
 			c_h["haul_cv"] = str(cv["id"])
+			c_h["haul_from"] = str(src["id"])
 			cv["coming_kg"] = float(cv.get("coming_kg", 0.0)) + q3
 			q2 -= q3
 			# to a pack beast of the train as it stands at the halt (the hands spread along it)
@@ -1279,14 +1337,32 @@ func _caravan_halt(cv: Dictionary) -> String:
 
 ## a hand at the halt with a load: aboard if its caravan is still here (paid for at the price agreed), else into the
 ## halt's stock (the caravan gone, the town keeps it)
-func _haul_done(c: Dictionary) -> void:
+## -> true when the hand was sent back with its load (the caller leaves its task as set)
+func _haul_done(c: Dictionary) -> bool:
 	var load: Dictionary = c.get("load", {})
 	if load.is_empty():
-		return
+		return false
+	# a load carried back to its store (the caravan had gone, or its packs were full): into its containers again
+	if bool(c.get("haul_back", false)):
+		var home_p: Dictionary = places[str(c["place"])]
+		for gb: String in load.keys():
+			var got_b := _put(home_p, gb, float(load[gb]))
+			load[gb] = float(load[gb]) - got_b
+			if float(load[gb]) <= 1e-6:
+				load.erase(gb)
+		c.erase("haul_back")
+		c.erase("haul_from")
+		if not load.is_empty():
+			# (its room was taken while the load was out: the hand keeps it, counted, till there is room)
+			metrics["haul_back_held"] = int(metrics.get("haul_back_held", 0)) + 1
+			c["haul_back"] = true
+			c["haul_from"] = str(home_p["id"])
+		return false
 	var cv: Dictionary = {}
 	for cv_v: Variant in caravans:
 		if str((cv_v as Dictionary)["id"]) == str(c.get("haul_cv", "")) and str((cv_v as Dictionary)["state"]) == "here":
 			cv = cv_v
+	var back := {}
 	for g: String in load:
 		var q := float(load[g])
 		if not cv.is_empty():
@@ -1296,10 +1372,17 @@ func _haul_done(c: Dictionary) -> void:
 			(cv["cargo"] as Dictionary)[g] = float((cv["cargo"] as Dictionary).get(g, 0.0)) + q
 			_pay(_acct_cv(cv), TREASURY, cost, "caravan buys")
 		else:
-			var st: Dictionary = (places[str(c["place"])] as Dictionary)["stock"]
-			st[g] = float(st.get(g, 0.0)) + q
-	c["load"] = {}
+			# (the caravan gone, or its packs full: the hand carries it back to the store it came from)
+			back[g] = q
+	c["load"] = back
 	c.erase("haul_cv")
+	if not back.is_empty() and places.has(str(c.get("haul_from", ""))):
+		c["haul_back"] = true
+		_assign(c, str(c["haul_from"]), "HAUL", 2.0)
+		metrics["hauls_back"] = int(metrics.get("hauls_back", 0)) + 1
+		return true
+	c.erase("haul_from")
+	return false
 
 
 func _update_glyptodonts(dt: float) -> void:

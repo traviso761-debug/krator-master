@@ -34,6 +34,8 @@ const BpFight := preload("res://battered_port/bp_fight.gd")
 const BpShips := preload("res://battered_port/bp_ships.gd")
 const KItems := preload("res://krator/items/kitems.gd")
 const KInventory := preload("res://krator/items/kinventory.gd")
+const BpGoods := preload("res://battered_port/bp_goods.gd")
+const KTownStore := preload("res://krator/sim/town/ktown_store.gd")
 const KNews := preload("res://krator/news.gd")
 const KUnrest := preload("res://krator/unrest.gd")
 const KCrime := preload("res://krator/crime.gd")
@@ -189,6 +191,7 @@ func setup_simulation(p_town: RefCounted, p_ground: RefCounted, day: float, hour
 	t = Time.get_ticks_msec()
 	_register_places()
 	_setup_hoists()
+	_lay_containers()
 	_setup_band()
 	_populate()
 	_seed_stocks()
@@ -1026,14 +1029,26 @@ func _tick_hoists() -> void:
 			if clock_min < float(f["t_arr"]):
 				keep.append(f)
 				continue
+			# (into the landing's barrels; what has no room stays in the cradle, which waits to be unloaded)
 			var head: Dictionary = places[h["head"]]
-			for g: String in (f["up"] as Dictionary):
-				(head["stock"] as Dictionary)[g] = float((head["stock"] as Dictionary).get(g, 0.0)) + float((f["up"] as Dictionary)[g])
+			for g: String in (f["up"] as Dictionary).keys():
+				var got_u: float = _put(head, g, float((f["up"] as Dictionary)[g]))
+				(f["up"] as Dictionary)[g] = float((f["up"] as Dictionary)[g]) - got_u
+				if float((f["up"] as Dictionary)[g]) <= 1e-6:
+					(f["up"] as Dictionary).erase(g)
 			# what is lowered is set down at the foot; the porters carry it to the quay (_porter_job, "unfeed")
 			var foot0: Dictionary = places[h["foot"]]
-			for g2: String in (f["down"] as Dictionary):
-				(foot0["stock"] as Dictionary)[g2] = float((foot0["stock"] as Dictionary).get(g2, 0.0)) + float((f["down"] as Dictionary)[g2])
-				(h["landed"] as Dictionary)[g2] = true
+			for g2: String in (f["down"] as Dictionary).keys():
+				var got_d: float = _put(foot0, g2, float((f["down"] as Dictionary)[g2]))
+				if got_d > 0.0:
+					(h["landed"] as Dictionary)[g2] = true
+				(f["down"] as Dictionary)[g2] = float((f["down"] as Dictionary)[g2]) - got_d
+				if float((f["down"] as Dictionary)[g2]) <= 1e-6:
+					(f["down"] as Dictionary).erase(g2)
+			if not (f["up"] as Dictionary).is_empty() or not (f["down"] as Dictionary).is_empty():
+				keep.append(f)
+				metrics["cradle_waits"] = int(metrics.get("cradle_waits", 0)) + 1
+				continue
 		h["flight"] = keep
 		if float(h["next"]) <= 0.0:
 			h["next"] = float(h["phase"]) + ceil((clock_min - float(h["phase"])) / HOIST_CYCLE) * HOIST_CYCLE
@@ -1053,7 +1068,9 @@ func _tick_hoists() -> void:
 				var avail: float = float((foot["stock"] as Dictionary).get(g, 0.0))
 				if avail < 1.0 or room <= 0.0:
 					continue
-				var q: float = minf(avail, room)
+				var q: float = minf(minf(avail, room), room_left(str(h["head"]), g))
+				if q < 1.0:
+					continue
 				(foot["stock"] as Dictionary)[g] = float((foot["stock"] as Dictionary)[g]) - q
 				up[g] = q
 				room -= q
@@ -1072,6 +1089,7 @@ func _tick_hoists() -> void:
 				room2 = 0.0
 			for g: String in down_orders.keys():
 				var q2: float = minf(minf(float(down_orders[g]), float((head2["stock"] as Dictionary).get(g, 0.0))), room2)
+				q2 = minf(q2, room_left(str(h["foot"]), g))
 				if q2 < 0.5:
 					continue
 				(head2["stock"] as Dictionary)[g] = float((head2["stock"] as Dictionary)[g]) - q2
@@ -2157,21 +2175,121 @@ func _money_total() -> float:
 	return m
 
 
+# ================================================================================================================ containers
+## each place that keeps goods holds them in drawn containers (bp_goods.gd: the store pieces along an Eternian room's
+## walls, on an open place's lot, in a row at a hoist's landing): its room is what they hold (I4). bp_interiors.gd draws
+## every record laid here
+func _lay_containers() -> void:
+	var n := 0
+	for id: String in place_ids:
+		var p: Dictionary = places[id]
+		var recs: Array = []
+		if str(p["kind"]) == "hoist":
+			var hy: float = 3.8
+			for h_v: Variant in hoists:
+				if str((h_v as Dictionary)["head"]) == id:
+					hy = float((h_v as Dictionary)["y1"])
+			recs = BpGoods.landing(p["centre"], p["door"], hy)
+		elif p.has("lot") and _keeps(p):
+			var L: Dictionary = p["lot"]
+			var occ: Array = []
+			for b_v: Variant in (p["beds"] as Array):
+				var lb: Vector2 = _lot_uv(L, b_v as Vector2)
+				occ.append([lb.x, lb.y, 1.1, 0.6])
+			recs = BpGoods.containers(L, str(p["kind"]), bool(p["outdoor"]), occ)
+		var kg := 0.0
+		var m3 := 0.0
+		for r_v: Variant in recs:
+			kg += float((r_v as Dictionary)["kg"])
+			m3 += float((r_v as Dictionary)["m3"])
+		p["containers"] = recs
+		p["cap_kg"] = kg
+		p["cap_m3"] = m3
+		n += recs.size()
+	metrics["store_pieces_laid"] = n
+
+
+## a place that keeps goods: a store, a shop or tavern, a works or terrace, the quay
+func _keeps(p: Dictionary) -> bool:
+	return bool(p["store"]) or not (p["shop"] as Array).is_empty() or not (p["recipe"] as Dictionary).is_empty() or str(p["kind"]) in ["harbor", "hoist"]
+
+
+## a lot's frame: world (x, z) to its (u, v)
+func _lot_uv(L: Dictionary, w: Vector2) -> Vector2:
+	var ry := float(L.get("ry", 0.0))
+	var c := cos(ry)
+	var s := sin(ry)
+	var dx := w.x - float(L["x"])
+	var dz := w.y - float(L["z"])
+	return Vector2(dx * c - dz * s, dx * s + dz * c)
+
+
+## the room a place's containers have left for a good (kg)
+func room_for(p: Dictionary, g: String) -> float:
+	return KTownStore.room_for(p, g, BpGoods.KG_M3)
+
+
+## what a place holds now, kg and m3
+func held(pid: String) -> Vector2:
+	return KTownStore.held(places[pid], BpGoods.KG_M3)
+
+
+## the room a place will have for a good once what is on its way to it is in: what a carrier takes up for it is cut to
+## this, so a load is not carried to a store that cannot take it
+func room_left(pid: String, g: String) -> float:
+	if not places.has(pid):
+		return 0.0
+	return maxf(0.0, room_for(places[pid], g) - _coming(pid, g))
+
+
+## what is on its way to a place of a good: in the porters' and hands' loads bound there, the carts' bound there, the
+## cradles in flight to a landing
+func _coming(pid: String, g: String) -> float:
+	var q := 0.0
+	for c_v: Variant in citizens:
+		var c: Dictionary = c_v
+		var ld: Dictionary = c["load"]
+		if not ld.is_empty() and str(c.get("job_to", "")) == pid:
+			q += float(ld.get(g, 0.0))
+	for ct_v: Variant in carts:
+		var ct: Dictionary = ct_v
+		var job: Dictionary = ct.get("job", {})
+		if not job.is_empty() and str(job.get("to", "")) == pid:
+			q += float((ct["load"] as Dictionary).get(g, 0.0))
+	for h_v: Variant in hoists:
+		var h: Dictionary = h_v
+		var dir := "up" if str(h["head"]) == pid else ("down" if str(h["foot"]) == pid else "")
+		if dir == "":
+			continue
+		for f_v: Variant in (h["flight"] as Array):
+			q += float(((f_v as Dictionary)[dir] as Dictionary).get(g, 0.0))
+	return q
+
+
+## kg of a good into a place's containers -> what fitted (the rest is the caller's, never written)
+func _put(p: Dictionary, g: String, kg: float) -> float:
+	var got: float = KTownStore.put(p, g, kg, BpGoods.KG_M3)
+	if got < kg - 1e-6:
+		metrics["over_room"] = float(metrics.get("over_room", 0.0)) + kg - got
+	return got
+
+
 func _seed_stocks() -> void:
 	for id: String in place_ids:
 		var p: Dictionary = places[id]
-		var st: Dictionary = p["stock"]
-		for g: String in (p["shop"] as Array):
-			st[g] = 40.0
+		# (into its containers: what does not fit is not there)
 		var rc: Dictionary = p["recipe"]
 		if not rc.is_empty():
 			for g: String in (rc.get("in", {}) as Dictionary):
-				st[g] = float(st.get(g, 0.0)) + 30.0
+				KTownStore.put(p, g, 30.0, BpGoods.KG_M3)
 		if p.has("open_stock"):
-			_add_into(st, p["open_stock"])
+			for g0: String in (p["open_stock"] as Dictionary):
+				KTownStore.put(p, g0, float((p["open_stock"] as Dictionary)[g0]), BpGoods.KG_M3)
 		elif bool(p["store"]):
 			for g: String in ["sweet_potato", "taro", "fish", "rice", "coke_coal", "sail_hemp"]:
-				st[g] = float(st.get(g, 0.0)) + 60.0
+				KTownStore.put(p, g, 60.0, BpGoods.KG_M3)
+		for g: String in (p["shop"] as Array):
+			KTownStore.put(p, g, minf(40.0, room_for(p, g) / float(maxi(1, (p["shop"] as Array).size()))), BpGoods.KG_M3)
 		p["cash"] = 60.0
 	money["treasury"] = 20000.0
 
@@ -2228,19 +2346,25 @@ func _produce_hour() -> void:
 			var need: float = float((rc["in"] as Dictionary)[g]) * batches
 			if need > 0.0 and float(st.get(g, 0.0)) < need:
 				batches = batches * float(st.get(g, 0.0)) / need
-		if batches <= 0.0:
+		var outs: Array = rc["out"]
+		var share := _out_shares(outs)
+		# (no more than its containers have room for: a full works or terrace stops till its goods are carried off)
+		for g0: String in outs:
+			if float(share[g0]) > 0.0:
+				var rm: float = room_for(p, g0)
+				if rm < batches * float(share[g0]):
+					metrics["works_full_hours"] = int(metrics.get("works_full_hours", 0)) + 1
+				batches = minf(batches, rm / float(share[g0]))
+		if batches <= 1e-4:
 			continue
 		for g: String in (rc.get("in", {}) as Dictionary):
 			var q: float = float((rc["in"] as Dictionary)[g]) * batches
 			st[g] = float(st[g]) - q
 			_book("consumed", g, q)
-		var outs: Array = rc["out"]
-		var share := _out_shares(outs)
 		for g: String in outs:
-			var q2: float = batches * float(share[g])
+			var q2: float = _put(p, g, batches * float(share[g]))
 			if q2 <= 0.0:
 				continue
-			st[g] = float(st.get(g, 0.0)) + q2
 			_book("made", g, q2)
 			metrics["produced"] += q2
 	# the made goods carried to the stores (a move between two stocks): the rim's to its stores, the cove's onto the quay
@@ -2259,8 +2383,8 @@ func _produce_hour() -> void:
 			if not _near_doors(p, dst):
 				_order(str(p["id"]), str(dst["id"]), g, q3, 0.0)
 				continue
-			(p["stock"] as Dictionary)[g] = 0.0
-			(dst["stock"] as Dictionary)[g] = float((dst["stock"] as Dictionary).get(g, 0.0)) + q3
+			var q3m: float = _put(dst, g, minf(q3, room_left(str(dst["id"]), g)))
+			(p["stock"] as Dictionary)[g] = q3 - q3m
 	# restock: the shops and works draw what they sell and burn from the stores (paid to the treasury)
 	for id: String in place_ids:
 		var p: Dictionary = places[id]
@@ -2288,14 +2412,15 @@ func _produce_hour() -> void:
 				_order(str(src["id"]), str(p["id"]), g, 60.0 - float((p["stock"] as Dictionary).get(g, 0.0)) - carrying, pr)
 				continue
 			var q: float = minf(60.0 - float((p["stock"] as Dictionary).get(g, 0.0)), float((src["stock"] as Dictionary).get(g, 0.0)) - float(_reserved_at(str(src["id"])).get(g, 0.0)))
+			q = minf(q, room_left(str(p["id"]), g))
 			if q <= 0.0:
 				continue
 			if float(p["cash"]) < q * pr:
 				q = float(p["cash"]) / maxf(pr, 0.01)
 			if q <= 0.0:
 				continue
+			q = _put(p, g, q)
 			(src["stock"] as Dictionary)[g] = float((src["stock"] as Dictionary)[g]) - q
-			(p["stock"] as Dictionary)[g] = float((p["stock"] as Dictionary).get(g, 0.0)) + q
 			_pay(_acct_place(p), TREASURY, q * pr, "stock from the stores")
 
 
@@ -2387,7 +2512,7 @@ func _hand_job(c: Dictionary) -> Dictionary:
 
 ## a load of a delivery taken up at its source (into the carrier's hands or cart)
 func _delivery_take(d: Dictionary, room: float, into: Dictionary) -> float:
-	var q: float = minf(_delivery_avail(d), room)
+	var q: float = minf(minf(_delivery_avail(d), room), room_left(str(d["to"]), str(d["good"])))
 	if q <= 0.05:
 		return 0.0
 	var st: Dictionary = (places[d["from"]] as Dictionary)["stock"]
@@ -2827,11 +2952,11 @@ func _move_between(a: String, b: String, g: String, q: float) -> float:
 	if a == "" or b == "" or not places.has(a) or not places.has(b):
 		return 0.0
 	var sa: Dictionary = (places[a] as Dictionary)["stock"]
-	var m: float = minf(q, float(sa.get(g, 0.0)))
+	var m: float = minf(minf(q, float(sa.get(g, 0.0))), room_for(places[b], g))
 	if m <= 0.0:
 		return 0.0
+	m = _put(places[b], g, m)
 	sa[g] = float(sa[g]) - m
-	((places[b] as Dictionary)["stock"] as Dictionary)[g] = float(((places[b] as Dictionary)["stock"] as Dictionary).get(g, 0.0)) + m
 	return m
 
 
@@ -2973,7 +3098,7 @@ func _porter_pick(c: Dictionary) -> void:
 	if str(c.get("job_dir", "in")) == "in":
 		sh["claimed_in"] = maxf(0.0, float(sh.get("claimed_in", 0.0)) - PORTER_LOAD)
 		for g: String in (sh["cargo"] as Dictionary).keys():
-			var q: float = minf(float((sh["cargo"] as Dictionary)[g]), room)
+			var q: float = minf(minf(float((sh["cargo"] as Dictionary)[g]), room), room_left(str(sh["store"]), g))
 			if q <= 0.0:
 				continue
 			(sh["cargo"] as Dictionary)[g] = float((sh["cargo"] as Dictionary)[g]) - q
@@ -3023,6 +3148,7 @@ func _porter_pick_hoist(c: Dictionary, dir: String) -> void:
 		if feed == landed.has(g):
 			continue
 		var q: float = minf(float(st[g]) - float(reserved.get(g, 0.0)), room)
+		q = minf(q, room_left(str(h["foot"]) if feed else _quay_id, g))
 		if q <= 0.05:
 			continue
 		st[g] = float(st[g]) - q
@@ -3051,6 +3177,7 @@ func _porter_drop(c: Dictionary) -> void:
 	# not this place, sends the porter on with it to the store (the next task, _porter_job: UNLOAD at job_to). Before,
 	# it was written into a store 160 m off (RECONCILE step 2a)
 	var aboard: bool = to == "ship" and not sh.is_empty() and str(sh["state"]) == "here"
+	var left := {}
 	if not aboard:
 		var dst0: String = to if places.has(to) and to != "ship" else (str(sh.get("store", _quay_id)) if not sh.is_empty() else _quay_id)
 		if str(c["place"]) != dst0:
@@ -3066,9 +3193,17 @@ func _porter_drop(c: Dictionary) -> void:
 			_pay(_acct_ship(sh), TREASURY, minf(pr, float(sh["purse"])), "outbound")
 		else:
 			var dst: String = to if places.has(to) and to != "ship" else (str(sh.get("store", _quay_id)) if not sh.is_empty() else _quay_id)
-			((places[dst] as Dictionary)["stock"] as Dictionary)[g] = float(((places[dst] as Dictionary)["stock"] as Dictionary).get(g, 0.0)) + q
+			var put_q: float = _put(places[dst], g, q)
+			if put_q < q - 1e-6:
+				# (no room as it came: the porter keeps the rest and waits at the door to set it down)
+				left[g] = q - put_q
+				inv.call("add_bulk", item_of(g), q - put_q)
 			if str(c.get("job_dir", "")) == "deliver":
-				_delivery_done(str(c.get("job_key", "")), q)
+				_delivery_done(str(c.get("job_key", "")), put_q)
+	if not left.is_empty():
+		c["load"] = left
+		metrics["porter_waits"] = int(metrics.get("porter_waits", 0)) + 1
+		return
 	c["load"] = {}
 	c.erase("job_to")
 	c.erase("job_key")
@@ -3307,12 +3442,14 @@ func _cart_progress(ct: Dictionary) -> void:
 				if down_orders.has(g) and float(down_orders[g]) > 0.0:
 					continue
 				var q: float = minf(float((from["stock"] as Dictionary)[g]), room)
+				if first_g != "" and food.has(g) != food.has(first_g):
+					continue                    # (food to the granary, the rest to the strongroom: one kind a trip)
+				var dest_g: String = _granary_id if food.has(g) and _granary_id != "" else _rimwh_id
+				q = minf(q, room_left(dest_g, g) - float((ct["load"] as Dictionary).get(g, 0.0)))
 				if q <= 0.0:
 					continue
 				if first_g == "":
 					first_g = g
-				elif food.has(g) != food.has(first_g):
-					continue                    # (food to the granary, the rest to the strongroom: one kind a trip)
 				(from["stock"] as Dictionary)[g] = float((from["stock"] as Dictionary)[g]) - q
 				(ct["load"] as Dictionary)[g] = float((ct["load"] as Dictionary).get(g, 0.0)) + q
 				room -= q
@@ -3326,6 +3463,7 @@ func _cart_progress(ct: Dictionary) -> void:
 			var g2: String = str(job["good"])
 			_down_claimed[g2] = maxf(0.0, float(_down_claimed.get(g2, 0.0)) - CART_CAP)
 			var q2: float = minf(minf(float((from["stock"] as Dictionary).get(g2, 0.0)), room), float(down_orders.get(g2, 0.0)))
+			q2 = minf(q2, room_left(str(job["to"]), g2))
 			if q2 > 0.0:
 				(from["stock"] as Dictionary)[g2] = float((from["stock"] as Dictionary)[g2]) - q2
 				(ct["load"] as Dictionary)[g2] = q2
@@ -3344,12 +3482,22 @@ func _cart_progress(ct: Dictionary) -> void:
 			_assign(c, str(ct["yard"]), "CART", float(job["t_next"]) - clock_min)
 	elif str(job["stage"]) == "to_drop":
 		var to2: Dictionary = places[job["to"]]
-		_add_into(to2["stock"], ct["load"])
+		var kg := 0.0
+		for g5: String in (ct["load"] as Dictionary).keys():
+			var put5: float = _put(to2, g5, float((ct["load"] as Dictionary)[g5]))
+			kg += put5
+			(ct["load"] as Dictionary)[g5] = float((ct["load"] as Dictionary)[g5]) - put5
+			if float((ct["load"] as Dictionary)[g5]) <= 1e-6:
+				(ct["load"] as Dictionary).erase(g5)
 		if str(job["kind"]) == "deliver":
-			var kg := 0.0
-			for g5: String in (ct["load"] as Dictionary):
-				kg += float((ct["load"] as Dictionary)[g5])
 			_delivery_done(str(job["key"]), kg)
+		if not (ct["load"] as Dictionary).is_empty():
+			# (no room as it came: the carter waits at the door to unload the rest)
+			job["t_next"] = clock_min + 10.0
+			metrics["cart_waits"] = int(metrics.get("cart_waits", 0)) + 1
+			if not c.is_empty():
+				_assign(c, str(ct["yard"]), "CART", 10.0)
+			return
 		ct["load"] = {}
 		var leg2 := _keep_headway(ct, _cart_leg(last["end"], ct["bay"], clock_min, true))
 		legs.append(leg2)
@@ -4911,14 +5059,14 @@ func _law_give_back(lots: Array) -> float:
 		var lot: Dictionary = lot_v
 		var g: String = str(lot["good"])
 		var have: float = minf(float(player_bag.get(g, 0.0)), float(lot["qty"]))
+		have = minf(have, room_for(places[str(lot["pid"])], g))
 		if have <= 0.0:
 			continue
 		player_bag[g] = float(player_bag[g]) - have
 		if float(player_bag[g]) <= 1e-6:
 			player_bag.erase(g)
 		player_inv.call("remove_bulk", item_of(g), have)
-		var st: Dictionary = (places[str(lot["pid"])] as Dictionary)["stock"]
-		st[g] = float(st.get(g, 0.0)) + have
+		KTownStore.put(places[str(lot["pid"])], g, have, BpGoods.KG_M3)
 		back += have
 	return back
 

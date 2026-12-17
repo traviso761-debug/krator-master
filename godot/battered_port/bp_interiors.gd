@@ -106,6 +106,18 @@ func build(parent: Node3D, town: RefCounted, sim: Node) -> void:
 				var b: Dictionary = b_v
 				records.append({"key": BUNK, "x": (b["pos"] as Vector2).x, "z": (b["pos"] as Vector2).y, "y": float(L3["y"]) + float(b.get("y_local", 0.0)), "ry": float(b["ry"])})
 				stats["bunks"] += 1
+		# the store pieces the sim counts its places' room on (bp_goods.gd, bp_sim_layer.gd _lay_containers)
+		for pid2: String in places.keys():
+			# (on the seated lot's floor: the sim lays them on the laid lot's)
+			var dy := 0.0
+			var pl: Variant = (places[pid2] as Dictionary).get("lot", null)
+			if pl is Dictionary and by_id.has(str((pl as Dictionary)["id"])):
+				dy = float((by_id[str((pl as Dictionary)["id"])] as Dictionary).get("y", 0.0)) - float((pl as Dictionary).get("y", 0.0))
+			for c_v: Variant in ((places[pid2] as Dictionary).get("containers", []) as Array):
+				var cr: Dictionary = c_v
+				if bool(cr.get("draw", false)):
+					records.append({"key": str(cr["key"]), "x": float(cr["x"]), "z": float(cr["z"]), "y": float(cr["y"]) + dy, "ry": float(cr["ry"])})
+					stats["stores"] = int(stats.get("stores", 0)) + 1
 	loader = KratorVehiclesLoader.new("res://data/vehicles")
 	stats["pack"] = loader.data_dir
 	for r_v: Variant in records:

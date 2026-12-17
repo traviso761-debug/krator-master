@@ -388,6 +388,20 @@ The audit comes first, so every later step is measured. Each step keeps every to
      8 t, galley 30 t, whaler 40 t) and the outbound is cut to the room. The runner passes a hand-over between two
      carriers through a store in one minute (the store's count does not move) when a place holding the good stands
      within reach of both. Two days: G1, S1, M1, T1, I5 pass; 21 pass, 2 fail (C11 8 pairs, I4 no containers).
+   - Containers, both towns (2026-12-16). A place that keeps goods holds them in drawn containers, and its room is what
+     they hold (`KTownStore`: `put` what fits, never more). Erewhon (`erewhon/er_goods.gd`): the room's own store
+     furniture from Xanadu's furnishing plan (bins, barrel groups, chests, crates, bale racks, vats: their holds added to
+     `cargo_amounts.json` from their boxes, the bin and the barrel group as their generic twins) and Xanadu store pieces
+     laid along the free walls by the place's kind; `er_interiors` draws the laid ones from the same function. Battered
+     Port (`battered_port/bp_goods.gd`): the catalog's sacks, jars, bins and barrel groups along an Eternian room's
+     walls (kept off its beds), on an open lot, or in a row at a hoist's landing; the sim lays them and
+     `bp_interiors` draws its places' records, on the seated lot's floor. Every write into a stock is a `put`; a carrier
+     takes up only what its destination will have room for once what is on its way is in (`room_left`, `_coming`); a
+     works or terrace stops when full; a cradle, porter or cart that meets a full store waits to set the rest down;
+     Erewhon's hands carry a load the caravan cannot take back to its store. Two days: Erewhon 22 pass, 0 fail (142
+     pieces laid, 92 t of room, 20.6 t held); Battered Port I4 passes (2386 pieces, 324 t, 31 t held; 51 porter
+     waits). `tests/sim/store_pieces_shots.gd` writes GPU shot jobs looking at a town's laid pieces; the shots are
+     owed before the drawing is called right.
      Erewhon's purchases: food bought went straight into the pantry at home while the buyer stood at the shop. It
      now goes into the buyer's bag (`BAG_KG` 8 kg, counted in `_sum_goods`), emptied into the pantry when the buyer
      is home; a hungry citizen with food in the bag goes home to eat. With the food a walk away, every hungry askari

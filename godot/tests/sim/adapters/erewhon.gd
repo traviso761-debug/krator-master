@@ -252,7 +252,7 @@ func spoiled() -> float:
 	return s
 
 
-## the places holding goods: none has containers (stock is unbounded), so each is "no containers"
+## the places holding goods, with what their drawn containers hold (er_goods.gd; a place with stock and none is "no containers")
 func stores() -> Variant:
 	var out: Array = []
 	var places: Dictionary = sim.get("places")
@@ -266,7 +266,8 @@ func stores() -> Variant:
 		if not p.has("cap_kg"):
 			out.append({"id": "%s (%s)" % [id, p["key"]], "kg": kg, "m3": 0.0, "cap_kg": -1.0, "cap_m3": -1.0})
 		else:
-			out.append({"id": id, "kg": kg, "m3": 0.0, "cap_kg": float(p["cap_kg"]), "cap_m3": float(p.get("cap_m3", -1.0))})
+			var hm: Vector2 = sim.call("held", id)
+			out.append({"id": id, "kg": hm.x, "m3": hm.y, "cap_kg": float(p["cap_kg"]), "cap_m3": float(p["cap_m3"])})
 	return out
 
 
@@ -292,7 +293,7 @@ func carriers() -> Variant:
 	return out
 
 
-## no container specs at all (the stores are reported as having none, I4 no containers)
+## every container is a piece with a rule in cargo_amounts.json (er_goods.gd counts no other), so none is assumed
 func assumed() -> Array:
 	return []
 
@@ -379,6 +380,14 @@ func extra_report() -> void:
 		float(mt.get("work_hours", 0.0))])
 	print("  housing: %d lodged in houses with beds to spare, %d with no bed in the town, %d bed points given twice" % [int(mt.get("lodgers", 0)),
 		int(mt.get("unhoused", 0)), int(mt.get("bed_points_twice", 0))])
+	var cap_t := 0.0
+	var held_t := 0.0
+	for id_c: String in (sim.get("places") as Dictionary):
+		var pc: Dictionary = (sim.get("places") as Dictionary)[id_c]
+		cap_t += float(pc.get("cap_kg", 0.0))
+		held_t += (sim.call("held", id_c) as Vector2).x
+	print("  containers: %d store pieces laid, %.0f kg of room, %.0f held; %.0f kg made or sold that did not fit, %d works hours full, %d hauls back" % [
+		int(mt.get("store_pieces_laid", 0)), cap_t, held_t, float(mt.get("over_room", 0.0)), int(mt.get("works_full_hours", 0)), int(mt.get("hauls_back", 0))])
 	print("  goods: %.0f made, %d caravans in, %d trades, %d out; treasury %.0f qud" % [float(mt.get("produced", 0.0)),
 		int(mt.get("caravan_arrivals", 0)), int(mt.get("caravan_trades", 0)), int(mt.get("caravan_departures", 0)),
 		float((sim.get("money") as Dictionary).get("treasury", 0.0))])

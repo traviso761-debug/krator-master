@@ -9,6 +9,8 @@ const STILL_SHADER := preload("res://shaders/water_still.gdshader")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
 const XaInteriorBuilder := preload("res://xanadu/xa_interior_builder.gd")
 const XaFurnish := preload("res://xanadu/xa_furnish.gd")
+const ErGoods := preload("res://erewhon/er_goods.gd")
+const ErSim := preload("res://erewhon/er_sim_layer.gd")
 const COL := "catalog-props"
 ## the market square's middle and the Great Caravan Halt (er_sim_layer's er.square and er.halt), with their sim spots
 const SQUARE := Vector2(0.0, 42.0)
@@ -228,7 +230,17 @@ func _furnish(root: Node3D, ground: RefCounted, lots: Array, hand: Array, trade:
 	var recs: Array = []
 	var dropped := 0
 	var rooms := 0
+	var laid_n := 0
 	for L_v: Variant in lots:
+		# the store pieces the sim counts its stores' room on (er_goods.gd), laid along the keeping places' free walls
+		var role: Dictionary = ErSim.ROLE.get(str((L_v as Dictionary).get("key", "")), {})
+		var keeps: bool = bool(role.get("store", false)) or not (role.get("shop", []) as Array).is_empty() or not (role.get("recipe", {}) as Dictionary).is_empty()
+		if keeps:
+			for c_v: Variant in ErGoods.containers(L_v, str(role.get("kind", "")), bool(role.get("outdoor", false))):
+				var cr: Dictionary = c_v
+				if bool(cr["laid"]):
+					recs.append({"key": str(cr["key"]), "x": float(cr["x"]), "z": float(cr["z"]), "y": float(cr["y"]), "ry": float(cr["ry"])})
+					laid_n += 1
 		var fp: Dictionary = XaFurnish.plan_lot(L_v)
 		if (fp["records"] as Array).is_empty():
 			continue
@@ -258,6 +270,7 @@ func _furnish(root: Node3D, ground: RefCounted, lots: Array, hand: Array, trade:
 	var st: Dictionary = XaFurnish.plan_streets(lots, ground, SQUARE, HALT, SIM_SPOTS)
 	fz.draw(root, st["records"], "XaStreetProps", true, 160.0)
 	stats["furnished_rooms"] = rooms
+	stats["store_pieces"] = laid_n
 	stats["furniture"] = recs.size()
 	stats["furniture_dropped"] = dropped
 	stats["street_props"] = (st["records"] as Array).size()
