@@ -272,6 +272,50 @@ func _probe(u: String, o: Vector3) -> void:
 				if not adj.has(ends[i]):
 					adj[ends[i]] = []
 				(adj[ends[i]] as Array).append(ends[1 - i])
+	# a ladder (IX.walk's rungs: floors 0.4 m apart up its line, at no room's floor; kit_rooms keeps their pts and y only): chained
+	# by rises under 0.6 m within 1.5 m, its lowest rung links the room it starts in to the room its highest reaches
+	var rungs: Array = []
+	for f_v: Variant in (it.get("walk", {}) as Dictionary).get("floors", []):
+		var f: Dictionary = f_v
+		var fy := float(f.get("y", 0.0))
+		if rooms.any(func(R: Variant) -> bool: return absf(float((R as Dictionary)["y"]) - fy) < 0.05):
+			continue
+		var c := Vector2.ZERO
+		var P: Array = f.get("pts", [])
+		for q: Variant in P:
+			c += Vector2(float((q as Array)[0]), float((q as Array)[1]))
+		rungs.append(Vector3(c.x / maxf(1.0, P.size()), fy, c.y / maxf(1.0, P.size())))
+	rungs.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.y < b.y)
+	var used := {}
+	for i in rungs.size():
+		if used.has(i):
+			continue
+		var chain: Array = [rungs[i]]
+		used[i] = true
+		for j in range(i + 1, rungs.size()):
+			var last: Vector3 = chain[-1]
+			var r: Vector3 = rungs[j]
+			if not used.has(j) and r.y - last.y < 0.6 and Vector2(r.x - last.x, r.z - last.z).length() < 1.5:
+				chain.append(r)
+				used[j] = true
+		if chain.size() < 2:
+			continue
+		var lo: Vector3 = chain[0]
+		var hi: Vector3 = chain[-1]
+		var below := ""
+		var above := ""
+		for R_v: Variant in rooms:
+			var R: Dictionary = R_v
+			var ry := float(R["y"])
+			if below == "" and ry < lo.y and lo.y - ry < 0.6 and _in_room(R, lo.x, lo.z, 0.8):
+				below = str(R["id"])
+			if above == "" and ry >= hi.y - 0.05 and ry - hi.y < 0.6 and _in_room(R, hi.x, hi.z, 0.8):
+				above = str(R["id"])
+		if below != "" and above != "" and below != above:
+			for pr: Array in [[below, above], [above, below]]:
+				if not adj.has(pr[0]):
+					adj[pr[0]] = []
+				(adj[pr[0]] as Array).append(pr[1])
 	var seen := {}
 	while not start.is_empty():
 		var c: String = start.pop_back()

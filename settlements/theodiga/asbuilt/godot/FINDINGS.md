@@ -14,10 +14,10 @@ The packs as drawn against xanadu-rooms.json and XaFurnish.plan_lot; codes as to
 | qb_vt_grange#0 | 3 | 21 | 0 | 0 | 0 | 1 | 0 | 0 |
 | qb_vt_shelter#0 | 1 | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
 | qb_vt_hermitage#0 | 1 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
-| xa_scrap_mod_poor#0 | 5 | 14 | 1 | 0 | 2 | 0 | 0 | 0 |
-| xa_scrap_mod_poor#1 | 2 | 5 | 0 | 0 | 0 | 0 | 0 | 1 |
+| xa_scrap_mod_poor#0 | 5 | 14 | 1 | 0 | 0 | 0 | 0 | 0 |
+| xa_scrap_mod_poor#1 | 2 | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
 | xa_scrap_mod_poor#2 | 2 | 7 | 1 | 0 | 0 | 0 | 0 | 0 |
-| xa_scrap_mod_poor#3 | 4 | 10 | 3 | 0 | 2 | 0 | 0 | 0 |
+| xa_scrap_mod_poor#3 | 4 | 10 | 3 | 0 | 0 | 0 | 0 | 0 |
 | xa_scrap_mod_poor#4 | 2 | 8 | 0 | 0 | 0 | 0 | 0 | 0 |
 | xa_scrap_mod_poor#5 | 2 | 7 | 0 | 0 | 0 | 0 | 0 | 0 |
 
@@ -40,12 +40,7 @@ The packs as drawn against xanadu-rooms.json and XaFurnish.plan_lot; codes as to
 - **U** qb_vt_still#0 : 16 m2 no room claims at y 0.61, x -13..-9 z -12..-8 (at [-12.0, 0.62, -11.0])
 - **U** qb_vt_grange#0 : 48 m2 no room claims at y 0.17, x 8..14 z -9..5 (at [10.0, 0.17, -3.0])
 - **H** xa_scrap_mod_poor#0 xa_scrap_mod_poor@3808544618.main.bedroom: floor: record 3.44, drawn [3.46, 2.77, 3.46, 3.46, 3.46] (at [0.67, 3.44, 1.6])
-- **R** xa_scrap_mod_poor#0 xa_scrap_mod_poor@3808544618.main.bedroom: no walk from a way out reaches it (at [-0.88, 3.44, -0.79])
-- **R** xa_scrap_mod_poor#0 xa_scrap_mod_poor@3808544618.main.store: no walk from a way out reaches it (at [2.33, 3.44, -0.79])
-- **F** xa_scrap_mod_poor#1 xa_scrap_mod_poor@3352128359.tank_sec: xs_bunk, 7 m2, holds no piece (at [-6.33, 0.32, -0.9])
 - **H** xa_scrap_mod_poor#2 xa_scrap_mod_poor@34427190.tank_sec: ceiling: record 3.76, drawn [4.45, 4.45, 4.45, 4.45, 4.45, 4.45, 4.45, 4.45, 4.45, 4.45, 4.45] (at [4.78, 3.76, -0.43])
 - **H** xa_scrap_mod_poor#3 xa_scrap_mod_poor@3999496370.main.living: floor: record 0.34, drawn [1.25, 0.36, 0.36, 0.36, 0.36] (at [-1.16, 0.34, 1.48])
 - **H** xa_scrap_mod_poor#3 xa_scrap_mod_poor@3999496370.main.living: ceiling: record 3.15, drawn [1.44, 2.53, 3.24, 3.24, 3.24] (at [-1.16, 3.15, 1.48])
 - **H** xa_scrap_mod_poor#3 xa_scrap_mod_poor@3999496370.main.bedroom: floor: record 3.40, drawn [3.42, 2.74, 3.42, 3.42, 3.42] (at [-1.13, 3.4, 1.48])
-- **R** xa_scrap_mod_poor#3 xa_scrap_mod_poor@3999496370.main.bedroom: no walk from a way out reaches it (at [-2.55, 3.4, -1.02])
-- **R** xa_scrap_mod_poor#3 xa_scrap_mod_poor@3999496370.main.store: no walk from a way out reaches it (at [0.41, 3.4, -1.02])

@@ -1,10 +1,10 @@
 {
  "counts": {
   "D": 0,
-  "F": 1,
+  "F": 0,
   "H": 6,
   "P": 0,
-  "R": 4,
+  "R": 0,
   "U": 17
  },
  "findings": [
@@ -219,39 +219,6 @@
   },
   {
    "at": [
-    -0.88,
-    3.44,
-    -0.79
-   ],
-   "code": "R",
-   "room": "xa_scrap_mod_poor@3808544618.main.bedroom",
-   "unit": "xa_scrap_mod_poor#0",
-   "what": "no walk from a way out reaches it"
-  },
-  {
-   "at": [
-    2.33,
-    3.44,
-    -0.79
-   ],
-   "code": "R",
-   "room": "xa_scrap_mod_poor@3808544618.main.store",
-   "unit": "xa_scrap_mod_poor#0",
-   "what": "no walk from a way out reaches it"
-  },
-  {
-   "at": [
-    -6.33,
-    0.32,
-    -0.9
-   ],
-   "code": "F",
-   "room": "xa_scrap_mod_poor@3352128359.tank_sec",
-   "unit": "xa_scrap_mod_poor#1",
-   "what": "xs_bunk, 7 m2, holds no piece"
-  },
-  {
-   "at": [
     4.78,
     3.76,
     -0.43
@@ -293,28 +260,6 @@
    "room": "xa_scrap_mod_poor@3999496370.main.bedroom",
    "unit": "xa_scrap_mod_poor#3",
    "what": "floor: record 3.40, drawn [3.42, 2.74, 3.42, 3.42, 3.42]"
-  },
-  {
-   "at": [
-    -2.55,
-    3.4,
-    -1.02
-   ],
-   "code": "R",
-   "room": "xa_scrap_mod_poor@3999496370.main.bedroom",
-   "unit": "xa_scrap_mod_poor#3",
-   "what": "no walk from a way out reaches it"
-  },
-  {
-   "at": [
-    0.41,
-    3.4,
-    -1.02
-   ],
-   "code": "R",
-   "room": "xa_scrap_mod_poor@3999496370.main.store",
-   "unit": "xa_scrap_mod_poor#3",
-   "what": "no walk from a way out reaches it"
   }
  ],
  "units": {
@@ -365,13 +310,11 @@
   },
   "xa_scrap_mod_poor#0": {
    "H": 1,
-   "R": 2,
    "pieces": 14,
    "rooms": 5
   },
   "xa_scrap_mod_poor#1": {
-   "F": 1,
-   "pieces": 5,
+   "pieces": 6,
    "rooms": 2
   },
   "xa_scrap_mod_poor#2": {
@@ -381,7 +324,6 @@
   },
   "xa_scrap_mod_poor#3": {
    "H": 3,
-   "R": 2,
    "pieces": 10,
    "rooms": 4
   },
