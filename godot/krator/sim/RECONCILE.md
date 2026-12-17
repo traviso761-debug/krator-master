@@ -607,6 +607,24 @@ The audit comes first, so every later step is measured. Each step keeps every to
 4. This session writes the one audit (step 1) and the store module (step 3); the later steps then go to separate
    sessions, one per module or town.
 
+**Decided, 2026-12-17: the same act takes the same time everywhere (the owner).**
+5. **Everyday acts are universal.** Eating is eating: drinking, eating, buying, socializing, resting and sleeping take
+   the same time in every settlement. One table (`KGamePace`, beside the speeds) holds them; a town does not override
+   them. The towns' differing values today (drink 4 to 10 min, buy 10 to 16) are drift to remove, not local colour.
+6. **Work is by recipe, not by town.** A shift's length may vary a little by trade, but harvesting the same crop or
+   making the same item takes the same time and the same raw resources anywhere, given equal skill and equal job
+   furniture and tools. The recipe (time, inputs, outputs) is one shared record per crop or item; a town only says
+   which recipes its works run.
+7. **What may change the speed** is a modifier on the recipe, never a town's own number:
+   - the worker's skill;
+   - the quality of the job furniture and tools (the workshop's station, the tool in hand);
+   - the polity's tech level, which unlocks production capabilities and bonuses: the Iron Republic fastest and most
+     efficient at guns, Iziz less so, the Korona tribes unable to make their own; Iziz with far more and better mech
+     options than any other polity;
+   - cyber and biomods on the worker's body (the Hykkoussoi's gills for pearl diving).
+   These modifiers are a shared module's (the work module's rate, `KTownWork.rate`), read from the worker, the
+   station and the polity, so a town's sim carries no hand-tuned production numbers.
+
 The questions as they were put:
 
 1. **The base engine.** Which sim the shared pieces are mostly taken from: Esper (the most complete on the rules,
