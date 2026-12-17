@@ -810,6 +810,8 @@ func site_pois() -> Array:
 		if not r.has("sx"):
 			continue
 		var k := str(r.get("kind", ""))
+		if not _drawn_near(Vector2(float(r["sx"]), float(r["sz"]))):
+			continue
 		if k == "lake-town":
 			var m := RegEx.create_from_string("(\\d+) people").search(str(r.get("note", "")))
 			if m == null or int(m.get_string(1)) < VIEW_LAKE_TOWN_MIN:
@@ -828,6 +830,26 @@ func site_pois() -> Array:
 			out.append_array(_theodiga_village_views())
 	out.append_array(_station_views())
 	return out
+
+
+## a town row is listed only where something draws it: a lake town's pin, or a mount (Erehwon, Pher, Thalaba, the Caves of
+## Ice, the south sites, Theodiga, Viridian) within VIEW_DRAWN_R. The table's other cities (Qiblai, Gihon, Strongbow...) are
+## not built in this world: a view of them is bare ground
+const VIEW_DRAWN_R := 2500.0
+
+
+func _drawn_near(s: Vector2) -> bool:
+	if lake_towns != null:
+		for T_v: Variant in (lake_towns.get("towns") as Array):
+			if ((T_v as Dictionary)["pin"] as Vector2).distance_to(s) < 400.0:
+				return true
+	if region == null:
+		return false
+	var g: Vector3 = region.call("scene_to_local", Vector3(s.x, float(region.call("height_at", s.x, s.y)), s.y))
+	for m: Variant in [erehwon_mount, pher_mount, thalaba_mount, caves_of_ice_mount, viridian_mount, _theodiga_town_mount()]:
+		if m != null and float((m as RefCounted).call("distance_to", g)) < VIEW_DRAWN_R:
+			return true
+	return south_sites_mount != null and float(south_sites_mount.call("distance_to_nearest", g)) < VIEW_DRAWN_R
 
 
 func _view_rec(label: String, at: Vector2, back: float, rise: float, lift: float = 8.0) -> Dictionary:
