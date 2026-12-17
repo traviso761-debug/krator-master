@@ -53,7 +53,7 @@ const WX_AXES := {"warmth": 0.62, "aridity": 0.28, "pressure": 1.7}
 ## in the world's frame through its frame_offset), their rain and lightning (krator/weather_fx.gd).
 ##   --weather=clear|live|rain|storm|fog|auto (clear: the eye's weather held clear, the cells still shape the clouds; live: the
 ##     cells' own; rain, storm, fog, auto: the Atmos autoload's named weathers, krator/atmos_wx_host.gd NAMED_COVER), --clouds=volumes|layers|off,
-##   --look-region=<id> (xa_look.gd REGIONS), --look=<tier>, --mist=<k>|--no-mist, --no-life
+##   --look-region=<id> (xa_look.gd REGIONS), --look=<tier>, --mist=<k>|--no-mist, --no-life, --cover=<0..1> (the sky's cover)
 var weather_mode := "clear"
 var cloud_quality := ""
 var look_region := "lake-erehwon"
