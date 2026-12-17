@@ -3319,6 +3319,12 @@ func batch_static_architecture(citadel_root: Node3D, minarets_root: Node3D) -> v
 	for hs_v: Variant in hero_stations:
 		if hs_v is Node and is_instance_valid(hs_v as Node):
 			skip_roots[(hs_v as Node).get_instance_id()] = true
+	# the fire picks (krator/fx/fire_picks.gd) keep their own flame meshes: batching them frees what the fire still drives
+	for root_v: Node in [citadel_root, minarets_root]:
+		if root_v != null:
+			for fp: Node in root_v.find_children("Fire_*", "", true, false):
+				if fp.is_in_group(KFirePicks.GROUP):
+					skip_roots[fp.get_instance_id()] = true
 
 	var unit_box := BoxMesh.new()
 	unit_box.size = Vector3.ONE
@@ -3619,6 +3625,18 @@ func _spawn_spire_wash_light(parent: Node3D, pos: Vector3, energy: float, lrange
 
 
 func _spawn_bonfire_particles_and_light(parent: Node3D, pos: Vector3, energy: float, lrange: float) -> void:
+	# the fire picks (krator/fx/fire_picks.gd; KFxSwitch "bonfire"): the court's great fire a bonfire with heat haze over it
+	# (krator/fx/heat_haze.gd), the pylons' a brazier; their light stays this builder's flickering one below. With the
+	# switch off, or the pack missing, the sprite fire as before
+	if KFxSwitch.on("bonfire"):
+		var big := energy >= 5.0
+		var foot := pos - Vector3(0.0, 0.75, 0.0)
+		var pick := KFirePicks.place(parent, "bonfire" if big else "brazier", foot, {"light": false, "scale": 1.0 if big else 1.3})
+		if pick != null:
+			if big:
+				KHeatHaze.make(parent, foot, 2.0, 3.0)
+			_add_bonfire_light(parent, pos, energy, lrange)
+			return
 	KratorKitFountains._ensure_particle_assets()
 	var fire := GPUParticles3D.new()
 	fire.position = pos
@@ -3639,7 +3657,10 @@ func _spawn_bonfire_particles_and_light(parent: Node3D, pos: Vector3, energy: fl
 	fire.process_material = pm
 	fire.draw_pass_1 = KratorKitFountains._particle_quad
 	parent.add_child(fire)
+	_add_bonfire_light(parent, pos, energy, lrange)
 
+
+func _add_bonfire_light(parent: Node3D, pos: Vector3, energy: float, lrange: float) -> void:
 	var fl := OmniLight3D.new()
 	fl.position = pos + Vector3(0.0, 0.8, 0.0)
 	fl.light_color = Color(1.0, 0.56, 0.20)

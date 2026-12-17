@@ -169,6 +169,9 @@ func step(dt: float) -> void:
 					(arr2[1] as OmniLight3D).light_energy = float(spec["light"]) * clampf(lv, 0.0, 1.0) * (0.8 + 0.2 * sin(Time.get_ticks_msec() * 0.031) * sin(Time.get_ticks_msec() * 0.017))
 		# a phased body flickers
 		var fig := t["figure"] as Node3D
+		# the statuses' body looks over the puffs (krator/fx/status_fx.gd; KFxSwitch "status_fx")
+		if fig != null and st != null and KFxSwitch.on("status_fx"):
+			KStatusFx.sync(fig, st)
 		if fig != null and st != null:
 			var ph := st.status.level("phased")
 			fig.visible = not (ph > 0.05 and int(Time.get_ticks_msec() / 70) % 5 == 0)
@@ -250,6 +253,12 @@ func blast(at: Vector3, radius: float, linger_s: float = 6.0, load: String = "in
 	add_child(n)
 	n.global_position = at
 	var rec := {"node": n, "t": 0.0, "radius": radius, "look": look, "life": maxf(linger_s, 8.0), "ball": null, "mark": null}
+	# the ground cracks out from it (krator/fx/ground_crack.gd; KFxSwitch "impact_crack"): glowing for fire, pale blue for
+	# cold, plain stone for the rest; it holds while the blast's marks linger, then fades
+	# (only a blast that marks the ground: scorch or frost, not gas, EMP or a stun)
+	if KFxSwitch.on("impact_crack") and String(look.get("mark", "")) != "":
+		var glow := Color(1.0, 0.42, 0.1) if load in ["incendiary", "thermite", "napalm"] else (Color(0.45, 0.8, 1.0) if String(look["mark"]) == "frost" else Color(0, 0, 0))
+		KGroundCrack.spawn(self, at, clampf(radius * 0.8, 1.0, 9.0), {"glow": glow, "hold_s": clampf(linger_s * 0.5, 1.5, 6.0)})
 	# the fireball
 	if float(look["ball"]) > 0.0:
 		var ball := MeshInstance3D.new()

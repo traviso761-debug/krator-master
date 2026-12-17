@@ -3,7 +3,7 @@
 Five effects the owner picked (2026-12-15), each as a shader and a small GDScript helper that makes it usable in one call.
 Licences and sources: `LICENSES.md` (crack: MIT; ice, fire, lightning: CC0; the aurora is Krator's own, written because
 the page's aurora is derived from a non-commercial Shadertoy shader).
-**None is wired into a world yet.** That waits for the owner's word on where each goes (proposals at the end).
+Most are now wired into the worlds, each behind a switch (KFxSwitch, x_switch.gd): see **Wired in** below.
 
 | Effect | Shader | Helper | Use |
 |---|---|---|---|
@@ -15,7 +15,7 @@ the page's aurora is derived from a non-commercial Shadertoy shader).
 | Aurora | `aurora.gdshaderinc` | `KAurora.apply` | an option on the shared sky (`krator/sky.gd`), night only |
 | Weather cover | `weather_cover.gdshader` (+ `weather_shelter.gdshaderinc`) | `KWeatherCover.spawn`, `.build`, `.follow` | what weather leaves on the ground: wet, rain puddles with drop rings, snow, sand, ash, frost |
 | Heat haze | `heat_haze.gdshader` | `KHeatHaze.make`, `.over(fire)` | the hot air over a fire bending what is behind it (the desert's whole-screen boil is `shimmer_fx.gd`) |
-| Sword slashes | `addons/slash_vfx` (vendored, game only) | `KSlashFx.swing`, `.hit`, `.enchant`, `.trail` | a melee swing's arc by move and element, the mark where it lands, a blade's aura |
+| Sword slashes | `addons/slash_vfx` (licensed: not in this repo) | `KSlashFx.swing`, `.hit`, `.enchant`, `.trail` | a melee swing's arc by move and element, the mark where it lands, a blade's aura |
 | Rain splashes | `rain_splash.gdshader` | `KRainSplash.apply(emitter)` | a crown and droplets where each drop lands, in place of weather_volumes.gd's disc splashes |
 
 ## Parameters
@@ -83,8 +83,10 @@ the flames draw over it. `over(fire)` sizes it from a `KRayFire` (its `fx_size` 
 (the screen copy is taken after the opaque pass). The shader is QZVFX Fire Volumetric's (CC0).
 
 ### Sword slashes (`KSlashFx.swing(parent, who, move, of)`, `.hit(parent, at, of)`, `.enchant(blade, of, length)`, `.trail(blade, of)`)
-The owner's "Sword Slashes & Elemental Weapons VFX" pack, vendored at `godot/addons/slash_vfx` (its scenes load it by
-that path). Its licence allows the game but no redistribution, so it stays out of the asset packs (LICENSES.md). Seventy
+The owner's "Sword Slashes & Elemental Weapons VFX" pack. **Its licence allows the game but no redistribution, so it is not
+in this repo** (godot/assets/third-party/README.md, "Licensed packs"): it must sit at `godot/addons/slash_vfx`, the path its
+own scenes load each other by, as a private repo mounted there or a local copy (git-ignored). Without it `KSlashFx` gives
+null and draws nothing (`KSlashFx.present()` is false), and a fight goes on as before. Seventy
 effects: ten elements (steel, fire, ice, lightning, water, wind, poison, holy, shadow, arcane), each with a slash, cross,
 spin, thrust, flying wave, hit and blade aura, plus a trail for a blade's own animation. `KSlashFx` maps Krator onto it:
 `MOVES` takes kcombat_links.gd's moves to an attack and a roll (`slash_left` a cut from the other side, `slash_charged` a
@@ -102,6 +104,35 @@ uniforms: `opacity` (0.4), `glow` (0.15), `core` and `lit` colours; `shown` 0..1
 (`KRainSplash.set_shown`). The shader takes the cover's shelter uniforms too, but nothing fills them for splashes: the
 rain's heightfield already stops drops on roofs, so none land under them. The shader is QZVFX Weather's (CC0).
 
+## Wired in (2026-12-17)
+
+Every hook reads `KFxSwitch.on(name)`: all on by default; `--fx-off=a,b` (or `--fx-off=all`) on the command line, or
+`KFxSwitch.set_on(name, false)` from code, turns them back to what was there before. Cost: `tests/fx_wired_perf.gd`
+(`--scene=`, `--settle=`, `--measure=`, `--peak`, `--live-demo=` for the party yard; vsync off, GPU time measured),
+RTX 5060 Laptop, 1600 x 900, GPU ms p50 with the switch on against `--fx-off=all` (or the one switch).
+
+| Effect | Where it is wired | Switch | Cost |
+|---|---|---|---|
+| Fire picks (brazier) | `kit_lighting.gd`: a kit's floor hearths and braziers, at most `TOWN_FIRES_MAX` (8) a town, no smoke or light of their own (the kit's lamp lights them); candles, lanterns and temple flames keep their halos | `town_fire` | Skywatch 8.75 vs 8.70 ms (13 fire picks, 8 town fires) |
+| Fire picks (bonfire) + heat haze | `skywatch/sw_citadel_builder.gd` `_spawn_bonfire_particles_and_light`: energy >= 5 a bonfire pick and `KHeatHaze`, smaller a brazier pick; the old particles the fallback | `bonfire` | in the Skywatch figure (1 haze) |
+| Rain splashes | `weather_volumes.gd`: `KRainSplash.apply` on the splash emitter, its share following the rain | `rain_splash` | SW Bay storm 9.18 vs 9.30 ms (inside noise) |
+| Weather cover | `weather_volumes.gd` `_cover_step`: snow, ash, sand, rain or wet by the volume's amounts, 60 x 60 m round the camera; off on tier "low" | `weather_cover` | glacier night snow: +0.35 ms (5.15 on vs 4.80 with cover off) |
+| Lightning | `weather_volumes.gd` `strike_at`: `KLightning.strike` replaces the old bolt mesh | `lightning` | per strike only (0.2 s); not seen in a timed window |
+| Aurora | `sky.gd` `aurora` (survives the half-res cloud swap), set by `weather_control.gd` `_aurora_sync` for cold or frozen climates | `aurora` | glacier night: +0.34 ms (5.15 vs 4.81 with aurora off) |
+| Cracked ground (playa) | `esper/es_ground.gd` `_crust_cracks`: an overlay pass where the bake's crust is (vertex colour 1 - alpha, `mask_vertex_crust`), in the crust's height band, on the flat | `playa_cracks` | Solta: +0.21 ms (7.93 vs 7.72) |
+| Ground crack (impact) | `combat/kcombat_fx.gd` `blast`: a blast with a ground mark; orange for fire, pale blue for frost, black otherwise | `impact_crack` | yard blast: +0.03 ms (1.44 vs 1.41, 1 crack) |
+| Status effects | `combat/kcombat_fx.gd` `step`: `KStatusFx.sync(figure, stats)` for every tracked figure | `status_fx` | not measured: the yard's live fight demos reached no contact in the timed runs (open) |
+| Ability effects | `party/kparty_combat.gd` `use_tool`: `KStatusFx.ability` on the member a use lands on | `ability_fx` | not measured (as above) |
+| Sword slashes | `combat/kcombat_director.gd` `_slash_fx`: weapon links only (not ranged, spell or unarmed), the swing from attacker to defender and a hit on a landed blow | `slash` | not measured (as above); nothing at all without the licensed pack |
+| Parallax ice | **not wired**: frozen water is the exported `water_ice.gdshader`, whose `ice_map` (snow, salt rim, cracks) comes from the data; the parallax ice would replace that look. It wants a merged shader, the owner's call | - | - |
+
+Notes:
+- There is no `KCombatStats.sync`; statuses hook into `KCombatFx.step`, which already walks every tracked figure.
+- Godstep, Dambasins and the water_import pans draw their own cracks; the playa overlay is Solta's sabkha only.
+- door_transition with every switch on: 97.2 fps (GPU 9.2 ms), off 97.6: inside the >= 50 fps gate.
+- Skywatch batches its static meshes into MultiMeshes after building: the fire picks join `KFirePicks.GROUP` and the
+  batcher skips them (it had freed the flames the fire still drove).
+- The slash pack (`addons/slash_vfx`) is licensed and not in this repo (`.gitignore`); `KSlashFx` returns null without it.
 ## Test scene and shots: `fx_lab.tscn`
 
     python <harness> lock --priority --lane rtx --stall 60 -- <godot> --path godot res://krator/fx/fx_lab.tscn '--' --fx=fire --variant=both --shot=<png>
@@ -186,7 +217,7 @@ arrival times) that crosses the cell as the fire does, their licks merged into o
 **the residue** behind it, 0 to 4 tongues a cell, clustered round a spot or loose, from small to large, each out at
 its own time (by 1.6 x `BURN_S`). Shots 37-39 (`fx-shots-2026-12-16`). Known: up close (9 m), faint pale steps low in the wall where several quads overlap (one MultiMesh, not sorted back to front); from 30 m on they do not show.
 
-## Statuses, hazards and abilities (2026-12-16; not wired in)
+## Statuses, hazards and abilities (2026-12-16; wired in 2026-12-17, below)
 
 `KStatusFx` (`status_fx.gd`) maps Krator's own names to QZVFX scenes (CC0, vendored under `godot/addons/QZVFX/`):
 

@@ -115,8 +115,11 @@ static func set_level(n: Node, level: float) -> void:
 
 
 static func off(n: Node) -> void:
-	if n == null or not is_instance_valid(n):
+	if n == null or not is_instance_valid(n) or n.has_meta("k_off"):
 		return
+	n.set_meta("k_off", true)
+	if n.has_meta("k_status"):
+		n.remove_meta("k_status")   # fading out: sync no longer counts it (a status back on makes a new one)
 	if n.has_method("stop"):
 		n.call("stop")
 	n.get_tree().create_timer(2.0).timeout.connect(n.queue_free)

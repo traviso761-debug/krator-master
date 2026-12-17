@@ -22,11 +22,14 @@ const PICKS := {
 	"molotov": ["explosion/explosions_real/incendiary/molotov_real.tscn", 0, true],
 }
 
+const GROUP := "k_fire_pick"
+
 static var _scenes := {}
 
 
 ## opts: scale (1), yaw (degrees), quality (overrides the pick's), post (a wooden post this high, the fire on its top),
-## haze (false: the pack's heat haze stays off)
+## haze (false: the pack's heat haze stays off), smoke (false: none, as indoors under a roof), light (false: the host
+## lights it already)
 static func place(parent: Node, kind: String, at: Vector3, opts: Dictionary = {}) -> Node3D:
 	var pick: Array = PICKS.get(kind, [])
 	if pick.is_empty():
@@ -40,6 +43,7 @@ static func place(parent: Node, kind: String, at: Vector3, opts: Dictionary = {}
 		return null
 	var f := ps.instantiate() as Node3D
 	f.name = ("Fire_" + kind).validate_node_name()
+	f.add_to_group(GROUP)   # a host that merges or batches its static meshes must skip these (the fire keeps its own meshes)
 	var post := float(opts.get("post", 0.0))
 	f.position = at + Vector3(0.0, post, 0.0)
 	f.rotation_degrees.y = float(opts.get("yaw", 0.0))
@@ -54,9 +58,9 @@ static func place(parent: Node, kind: String, at: Vector3, opts: Dictionary = {}
 		f.set("custom_flame_samples", int(pr["samples"]))
 		f.set("custom_flame_detail", bool(pr["detail"]))
 		f.set("custom_particles", float(pr["particles"]))
-		f.set("custom_smoke", bool(pr["smoke"]) and bool(pick[2]))
+		f.set("custom_smoke", bool(pr["smoke"]) and bool(pick[2]) and bool(opts.get("smoke", true)))
 		f.set("custom_heat_haze", bool(opts.get("haze", false)))
-		f.set("custom_light", bool(pr["light"]))
+		f.set("custom_light", bool(pr["light"]) and bool(opts.get("light", true)))
 		f.set("custom_light_shadows", bool(pr["shadows"]))
 		f.set("quality_level", 5)
 	if post > 0.0:
