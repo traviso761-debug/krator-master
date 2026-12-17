@@ -43,6 +43,22 @@ var damp: Decal = KTP.decal("Decal_Wall_RisingDamp_02")       # real size; a wal
 `pieces.json` maps each source material to a library set (and tile, tint) and gives each set's bevel. A material it does
 not name keeps the pack's flat look (screens, lamps, glass, eyes).
 
+**For furnishing** (`props_index.json`, read with `krator/kthirdparty_props.gd`, `KTPProps`): the pieces that are furniture
+or props, not building fabric, each with its category (seat, table, bed, storage, lighting, container, market, machinery,
+decor and the rest), kind (furniture or prop), footprint and height in metres, style, venues, licensed flag and licence.
+
+```gdscript
+var seats := KTPProps.pick({"category": "seat", "venue": "tavern", "max_foot": 1.0})   # only what this checkout can draw
+var stool: Node3D = KTPProps.instance("tp:tavern:trn_BarStool")                       # null without the submodule
+```
+
+The sort is `props_rules.json` (regex on the piece's name, a set's style and venues). After a set changes, run
+`godot --headless --path godot -s res://tools/third_party_props_index.gd` with the submodule checked out: it measures
+every piece and rewrites the index, and prints any piece no rule names (`props_index_test.gd` fails on one). A bought
+container is decoration only until `data/props/trade/cargo_amounts.json` declares what it holds (`krator/CARGO.md`).
+Fountains, basins and wells are never indexed (the real-time water rig draws them: `krator/kit_fountains.gd`), nor signs
+(lettering).
+
 ## Rules for adding more
 
 - **Disk first.** The packs are 0.7-0.9 GB zips. Never unpack a whole pack: list it (`python -I` with `zipfile`) and
@@ -55,6 +71,9 @@ not name keeps the pack's flat look (screens, lamps, glass, eyes).
 - A surface with no good library set: name the gap in `core/materials/PROMPTS-NEEDED.md` with its prompt.
 
 ## Tests and shots
+
+- `tests/third_party/props_index_test.gd` (headless): every indexed piece whole and resolving at its indexed size; without
+  the submodule licensed pieces give null and leave pick(); every piece of an indexed set named by a rule.
 
 - `tests/third_party/third_party_import_test.gd` (headless, after `--import`): every decal scene, every piece retextured
   with its bevel UV2 and collision, every animal with its skeleton and clips; then the licensed packs taken away: their

@@ -44,6 +44,7 @@ static func make_ctx(world_seed: int, opts := {}) -> Dictionary:
 		"keep_discs": opts.get("keep_discs", []),
 		"gates": {"face": true, "keep": true, "water": true, "trail": true}.merged(opts.get("gates", {}), true),
 		"dens_k": float(opts.get("dens_k", 1.0)),
+		"trail_near": opts.get("trail_near"),   # a ground without trail_near: a Callable (x, z) -> Vector2(distance, _) (the Eastern Highlands' trails)
 	}
 
 
@@ -181,8 +182,8 @@ static func _try(G: Object, cls: String, C: Dictionary, x: float, z: float, h: i
 	var r_guess := float(rr[1])
 	if bool(gates["keep"]) and kept_out(x, z, r_guess, ctx):
 		return {}
-	if bool(gates["trail"]) and G.has_method("trail_near"):
-		var tn: Vector2 = G.call("trail_near", x, z)
+	if bool(gates["trail"]) and (G.has_method("trail_near") or ctx["trail_near"] is Callable):
+		var tn: Vector2 = G.call("trail_near", x, z) if G.has_method("trail_near") else (ctx["trail_near"] as Callable).call(x, z)
 		if tn.x < TRAIL_PAD + r_guess:
 			return {}
 	var L: Dictionary = G.call("lake_at", x, z)

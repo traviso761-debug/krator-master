@@ -1,0 +1,7180 @@
+{
+ "about": "Written by godot/tools/third_party_props_index.gd from pieces.json and props_rules.json: do not edit by hand. Read with krator/kthirdparty_props.gd (KTPProps).",
+ "version": 1,
+ "pieces": [
+  {
+   "key": "tp:amber-court:alcove_bench",
+   "set": "amber-court",
+   "id": "alcove_bench",
+   "category": "seat",
+   "kind": "furniture",
+   "foot": [
+    2.04,
+    0.68
+   ],
+   "h": 0.48,
+   "min_y": 0.0,
+   "style": [
+    "japanese-style"
+   ],
+   "venues": [
+    "house",
+    "study",
+    "tea-room",
+    "garden",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:amber-court:andon_desk_lantern",
+   "set": "amber-court",
+   "id": "andon_desk_lantern",
+   "category": "lighting",
+   "kind": "prop",
+   "foot": [
+    0.31,
+    0.31
+   ],
+   "h": 0.533,
+   "min_y": 0.0,
+   "style": [
+    "japanese-style"
+   ],
+   "venues": [
+    "house",
+    "study",
+    "tea-room",
+    "garden",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:amber-court:bamboo_screen_planting",
+   "set": "amber-court",
+   "id": "bamboo_screen_planting",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    1.425,
+    1.175
+   ],
+   "h": 2.864,
+   "min_y": 0.0,
+   "style": [
+    "japanese-style"
+   ],
+   "venues": [
+    "house",
+    "study",
+    "tea-room",
+    "garden",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:amber-court:book_stack",
+   "set": "amber-court",
+   "id": "book_stack",
+   "category": "tableware",
+   "kind": "prop",
+   "foot": [
+    0.528,
+    0.397
+   ],
+   "h": 0.253,
+   "min_y": 0.0,
+   "style": [
+    "japanese-style"
+   ],
+   "venues": [
+    "house",
+    "study",
+    "tea-room",
+    "garden",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:amber-court:brush_drying_rack",
+   "set": "amber-court",
+   "id": "brush_drying_rack",
+   "category": "tableware",
+   "kind": "prop",
+   "foot": [
+    0.618,
+    0.285
+   ],
+   "h": 0.251,
+   "min_y": 0.0,
+   "style": [
+    "japanese-style"
+   ],
+   "venues": [
+    "house",
+    "study",
+    "tea-room",
+    "garden",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:amber-court:caged_wall_lantern",
+   "set": "amber-court",
+   "id": "caged_wall_lantern",
+   "category": "lighting",
+   "kind": "prop",
+   "foot": [
+    0.389,
+    0.42
+   ],
+   "h": 0.578,
+   "min_y": -0.01,
+   "style": [
+    "japanese-style"
+   ],
+   "venues": [
+    "house",
+    "study",
+    "tea-room",
+    "garden",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:amber-court:courtyard_sedge_clump",
+   "set": "amber-court",
+   "id": "courtyard_sedge_clump",
+   "category": "plant",
+   "kind": "prop",
+   "foot": [
+    1.534,
+    1.286
+   ],
+   "h": 0.678,
+   "min_y": 0.0,
+   "style": [
+    "japanese-style"
+   ],
+   "venues": [
+    "house",
+    "study",
+    "tea-room",
+    "garden",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:amber-court:floor_reading_lamp",
+   "set": "amber-court",
+   "id": "floor_reading_lamp",
+   "category": "lighting",
+   "kind": "prop",
+   "foot": [
+    0.48,
+    0.695
+   ],
+   "h": 1.475,
+   "min_y": 0.0,
+   "style": [
+    "japanese-style"
+   ],
+   "venues": [
+    "house",
+    "study",
+    "tea-room",
+    "garden",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:amber-court:folded_textile_tray",
+   "set": "amber-court",
+   "id": "folded_textile_tray",
+   "category": "textile",
+   "kind": "prop",
+   "foot": [
+    0.59,
+    0.425
+   ],
+   "h": 0.135,
+   "min_y": 0.0,
+   "style": [
+    "japanese-style"
+   ],
+   "venues": [
+    "house",
+    "study",
+    "tea-room",
+    "garden",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:amber-court:garden_stone_lantern",
+   "set": "amber-court",
+   "id": "garden_stone_lantern",
+   "category": "lighting",
+   "kind": "prop",
+   "foot": [
+    0.78,
+    0.78
+   ],
+   "h": 1.51,
+   "min_y": 0.0,
+   "style": [
+    "japanese-style"
+   ],
+   "venues": [
+    "house",
+    "study",
+    "tea-room",
+    "garden",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:amber-court:glazed_tea_cup",
+   "set": "amber-court",
+   "id": "glazed_tea_cup",
+   "category": "tableware",
+   "kind": "prop",
+   "foot": [
+    0.148,
+    0.148
+   ],
+   "h": 0.107,
+   "min_y": 0.0,
+   "style": [
+    "japanese-style"
+   ],
+   "venues": [
+    "house",
+    "study",
+    "tea-room",
+    "garden",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:amber-court:hanging_paper_lantern",
+   "set": "amber-court",
+   "id": "hanging_paper_lantern",
+   "category": "lighting",
+   "kind": "prop",
+   "foot": [
+    0.556,
+    0.556
+   ],
+   "h": 1.017,
+   "min_y": 0.0,
+   "style": [
+    "japanese-style"
+   ],
+   "venues": [
+    "house",
+    "study",
+    "tea-room",
+    "garden",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:amber-court:inkstone_and_brush_rest",
+   "set": "amber-court",
+   "id": "inkstone_and_brush_rest",
+   "category": "tableware",
+   "kind": "prop",
+   "foot": [
+    0.73,
+    0.22
+   ],
+   "h": 0.087,
+   "min_y": 0.0,
+   "style": [
+    "japanese-style"
+   ],
+   "venues": [
+    "house",
+    "study",
+    "tea-room",
+    "garden",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:amber-court:low_service_rack",
+   "set": "amber-court",
+   "id": "low_service_rack",
+   "category": "container",
+   "kind": "prop",
+   "foot": [
+    0.82,
+    0.45
+   ],
+   "h": 0.507,
+   "min_y": 0.0,
+   "style": [
+    "japanese-style"
+   ],
+   "venues": [
+    "house",
+    "study",
+    "tea-room",
+    "garden",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:amber-court:low_writing_desk",
+   "set": "amber-court",
+   "id": "low_writing_desk",
+   "category": "table",
+   "kind": "furniture",
+   "foot": [
+    1.95,
+    0.953
+   ],
+   "h": 0.601,
+   "min_y": 0.0,
+   "style": [
+    "japanese-style"
+   ],
+   "venues": [
+    "house",
+    "study",
+    "tea-room",
+    "garden",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:amber-court:open_writing_journal",
+   "set": "amber-court",
+   "id": "open_writing_journal",
+   "category": "tableware",
+   "kind": "prop",
+   "foot": [
+    0.625,
+    0.41
+   ],
+   "h": 0.063,
+   "min_y": 0.0,
+   "style": [
+    "japanese-style"
+   ],
+   "venues": [
+    "house",
+    "study",
+    "tea-room",
+    "garden",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:amber-court:raised_tatami_platform",
+   "set": "amber-court",
+   "id": "raised_tatami_platform",
+   "category": "bed",
+   "kind": "furniture",
+   "foot": [
+    7.2,
+    6.4
+   ],
+   "h": 0.588,
+   "min_y": -0.34,
+   "style": [
+    "japanese-style"
+   ],
+   "venues": [
+    "house",
+    "study",
+    "tea-room",
+    "garden",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:amber-court:reading_shelf_cabinet",
+   "set": "amber-court",
+   "id": "reading_shelf_cabinet",
+   "category": "storage",
+   "kind": "furniture",
+   "foot": [
+    1.37,
+    0.502
+   ],
+   "h": 1.42,
+   "min_y": 0.0,
+   "style": [
+    "japanese-style"
+   ],
+   "venues": [
+    "house",
+    "study",
+    "tea-room",
+    "garden",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:amber-court:side_handle_kyusu",
+   "set": "amber-court",
+   "id": "side_handle_kyusu",
+   "category": "tableware",
+   "kind": "prop",
+   "foot": [
+    0.46,
+    0.474
+   ],
+   "h": 0.252,
+   "min_y": 0.0,
+   "style": [
+    "japanese-style"
+   ],
+   "venues": [
+    "house",
+    "study",
+    "tea-room",
+    "garden",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:amber-court:sliding_shoji_screen",
+   "set": "amber-court",
+   "id": "sliding_shoji_screen",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    1.26,
+    0.38
+   ],
+   "h": 2.6,
+   "min_y": 0.0,
+   "style": [
+    "japanese-style"
+   ],
+   "venues": [
+    "house",
+    "study",
+    "tea-room",
+    "garden",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:amber-court:split_noren_curtain",
+   "set": "amber-court",
+   "id": "split_noren_curtain",
+   "category": "textile",
+   "kind": "prop",
+   "foot": [
+    1.92,
+    0.119
+   ],
+   "h": 0.908,
+   "min_y": -0.88,
+   "style": [
+    "japanese-style"
+   ],
+   "venues": [
+    "house",
+    "study",
+    "tea-room",
+    "garden",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:amber-court:tea_leaf_caddy",
+   "set": "amber-court",
+   "id": "tea_leaf_caddy",
+   "category": "tableware",
+   "kind": "prop",
+   "foot": [
+    0.182,
+    0.183
+   ],
+   "h": 0.196,
+   "min_y": 0.0,
+   "style": [
+    "japanese-style"
+   ],
+   "venues": [
+    "house",
+    "study",
+    "tea-room",
+    "garden",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:amber-court:tea_rinse_bowl",
+   "set": "amber-court",
+   "id": "tea_rinse_bowl",
+   "category": "tableware",
+   "kind": "prop",
+   "foot": [
+    0.37,
+    0.37
+   ],
+   "h": 0.175,
+   "min_y": 0.0,
+   "style": [
+    "japanese-style"
+   ],
+   "venues": [
+    "house",
+    "study",
+    "tea-room",
+    "garden",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:amber-court:tea_service_tray",
+   "set": "amber-court",
+   "id": "tea_service_tray",
+   "category": "tableware",
+   "kind": "prop",
+   "foot": [
+    0.764,
+    0.439
+   ],
+   "h": 0.107,
+   "min_y": 0.0,
+   "style": [
+    "japanese-style"
+   ],
+   "venues": [
+    "house",
+    "study",
+    "tea-room",
+    "garden",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:amber-court:tokonoma_display_stand",
+   "set": "amber-court",
+   "id": "tokonoma_display_stand",
+   "category": "storage",
+   "kind": "furniture",
+   "foot": [
+    1.02,
+    0.57
+   ],
+   "h": 0.435,
+   "min_y": 0.0,
+   "style": [
+    "japanese-style"
+   ],
+   "venues": [
+    "house",
+    "study",
+    "tea-room",
+    "garden",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:amber-court:towel_rail_with_linen",
+   "set": "amber-court",
+   "id": "towel_rail_with_linen",
+   "category": "textile",
+   "kind": "prop",
+   "foot": [
+    0.76,
+    0.168
+   ],
+   "h": 0.323,
+   "min_y": 0.0,
+   "style": [
+    "japanese-style"
+   ],
+   "venues": [
+    "house",
+    "study",
+    "tea-room",
+    "garden",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:amber-court:writing_tool_box",
+   "set": "amber-court",
+   "id": "writing_tool_box",
+   "category": "tableware",
+   "kind": "prop",
+   "foot": [
+    0.52,
+    0.27
+   ],
+   "h": 0.17,
+   "min_y": 0.0,
+   "style": [
+    "japanese-style"
+   ],
+   "venues": [
+    "house",
+    "study",
+    "tea-room",
+    "garden",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:docks:Boat_A_1",
+   "set": "docks",
+   "id": "Boat_A_1",
+   "category": "vehicle",
+   "kind": "prop",
+   "foot": [
+    1.761,
+    3.499
+   ],
+   "h": 0.667,
+   "min_y": 0.0,
+   "style": [
+    "timber-harbour"
+   ],
+   "venues": [
+    "harbour",
+    "fishing-hut",
+    "house"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Loafbrr"
+  },
+  {
+   "key": "tp:docks:Boat_A_2",
+   "set": "docks",
+   "id": "Boat_A_2",
+   "category": "vehicle",
+   "kind": "prop",
+   "foot": [
+    1.761,
+    3.499
+   ],
+   "h": 0.667,
+   "min_y": 0.0,
+   "style": [
+    "timber-harbour"
+   ],
+   "venues": [
+    "harbour",
+    "fishing-hut",
+    "house"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Loafbrr"
+  },
+  {
+   "key": "tp:docks:Boat_A_3",
+   "set": "docks",
+   "id": "Boat_A_3",
+   "category": "vehicle",
+   "kind": "prop",
+   "foot": [
+    1.761,
+    3.499
+   ],
+   "h": 0.667,
+   "min_y": 0.0,
+   "style": [
+    "timber-harbour"
+   ],
+   "venues": [
+    "harbour",
+    "fishing-hut",
+    "house"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Loafbrr"
+  },
+  {
+   "key": "tp:docks:Boat_B_1",
+   "set": "docks",
+   "id": "Boat_B_1",
+   "category": "vehicle",
+   "kind": "prop",
+   "foot": [
+    1.681,
+    5.471
+   ],
+   "h": 0.716,
+   "min_y": 0.0,
+   "style": [
+    "timber-harbour"
+   ],
+   "venues": [
+    "harbour",
+    "fishing-hut",
+    "house"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Loafbrr"
+  },
+  {
+   "key": "tp:docks:Boat_B_2",
+   "set": "docks",
+   "id": "Boat_B_2",
+   "category": "vehicle",
+   "kind": "prop",
+   "foot": [
+    1.681,
+    5.471
+   ],
+   "h": 0.716,
+   "min_y": 0.0,
+   "style": [
+    "timber-harbour"
+   ],
+   "venues": [
+    "harbour",
+    "fishing-hut",
+    "house"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Loafbrr"
+  },
+  {
+   "key": "tp:docks:Boat_B_3",
+   "set": "docks",
+   "id": "Boat_B_3",
+   "category": "vehicle",
+   "kind": "prop",
+   "foot": [
+    1.681,
+    5.471
+   ],
+   "h": 0.716,
+   "min_y": 0.0,
+   "style": [
+    "timber-harbour"
+   ],
+   "venues": [
+    "harbour",
+    "fishing-hut",
+    "house"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Loafbrr"
+  },
+  {
+   "key": "tp:docks:Boat_Stand",
+   "set": "docks",
+   "id": "Boat_Stand",
+   "category": "vehicle",
+   "kind": "prop",
+   "foot": [
+    2.176,
+    5.213
+   ],
+   "h": 0.515,
+   "min_y": 0.0,
+   "style": [
+    "timber-harbour"
+   ],
+   "venues": [
+    "harbour",
+    "fishing-hut",
+    "house"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Loafbrr"
+  },
+  {
+   "key": "tp:docks:Harpoon_1",
+   "set": "docks",
+   "id": "Harpoon_1",
+   "category": "military",
+   "kind": "prop",
+   "foot": [
+    1.493,
+    0.03
+   ],
+   "h": 0.06,
+   "min_y": -0.01,
+   "style": [
+    "timber-harbour"
+   ],
+   "venues": [
+    "harbour",
+    "fishing-hut",
+    "house"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Loafbrr"
+  },
+  {
+   "key": "tp:docks:Harpoon_2",
+   "set": "docks",
+   "id": "Harpoon_2",
+   "category": "military",
+   "kind": "prop",
+   "foot": [
+    1.466,
+    0.03
+   ],
+   "h": 0.083,
+   "min_y": -0.04,
+   "style": [
+    "timber-harbour"
+   ],
+   "venues": [
+    "harbour",
+    "fishing-hut",
+    "house"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Loafbrr"
+  },
+  {
+   "key": "tp:docks:Paddle_1",
+   "set": "docks",
+   "id": "Paddle_1",
+   "category": "vehicle",
+   "kind": "prop",
+   "foot": [
+    0.387,
+    2.431
+   ],
+   "h": 0.053,
+   "min_y": -0.03,
+   "style": [
+    "timber-harbour"
+   ],
+   "venues": [
+    "harbour",
+    "fishing-hut",
+    "house"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Loafbrr"
+  },
+  {
+   "key": "tp:docks:Paddle_2",
+   "set": "docks",
+   "id": "Paddle_2",
+   "category": "vehicle",
+   "kind": "prop",
+   "foot": [
+    0.515,
+    2.838
+   ],
+   "h": 0.053,
+   "min_y": -0.03,
+   "style": [
+    "timber-harbour"
+   ],
+   "venues": [
+    "harbour",
+    "fishing-hut",
+    "house"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Loafbrr"
+  },
+  {
+   "key": "tp:docks:Paddle_3",
+   "set": "docks",
+   "id": "Paddle_3",
+   "category": "vehicle",
+   "kind": "prop",
+   "foot": [
+    0.515,
+    3.558
+   ],
+   "h": 0.053,
+   "min_y": -0.03,
+   "style": [
+    "timber-harbour"
+   ],
+   "venues": [
+    "harbour",
+    "fishing-hut",
+    "house"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Loafbrr"
+  },
+  {
+   "key": "tp:docks:Props_Barrel",
+   "set": "docks",
+   "id": "Props_Barrel",
+   "category": "container",
+   "kind": "prop",
+   "foot": [
+    0.654,
+    0.654
+   ],
+   "h": 0.614,
+   "min_y": 0.0,
+   "style": [
+    "timber-harbour"
+   ],
+   "venues": [
+    "harbour",
+    "fishing-hut",
+    "house"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Loafbrr"
+  },
+  {
+   "key": "tp:docks:Props_Bed_1",
+   "set": "docks",
+   "id": "Props_Bed_1",
+   "category": "bed",
+   "kind": "furniture",
+   "foot": [
+    0.993,
+    1.999
+   ],
+   "h": 0.214,
+   "min_y": 0.0,
+   "style": [
+    "timber-harbour"
+   ],
+   "venues": [
+    "harbour",
+    "fishing-hut",
+    "house"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Loafbrr"
+  },
+  {
+   "key": "tp:docks:Props_Bed_2",
+   "set": "docks",
+   "id": "Props_Bed_2",
+   "category": "bed",
+   "kind": "furniture",
+   "foot": [
+    0.993,
+    1.999
+   ],
+   "h": 0.214,
+   "min_y": 0.0,
+   "style": [
+    "timber-harbour"
+   ],
+   "venues": [
+    "harbour",
+    "fishing-hut",
+    "house"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Loafbrr"
+  },
+  {
+   "key": "tp:docks:Props_Bench",
+   "set": "docks",
+   "id": "Props_Bench",
+   "category": "seat",
+   "kind": "furniture",
+   "foot": [
+    1.105,
+    0.403
+   ],
+   "h": 0.534,
+   "min_y": 0.0,
+   "style": [
+    "timber-harbour"
+   ],
+   "venues": [
+    "harbour",
+    "fishing-hut",
+    "house"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Loafbrr"
+  },
+  {
+   "key": "tp:docks:Props_Box",
+   "set": "docks",
+   "id": "Props_Box",
+   "category": "container",
+   "kind": "prop",
+   "foot": [
+    0.6,
+    0.6
+   ],
+   "h": 0.6,
+   "min_y": 0.0,
+   "style": [
+    "timber-harbour"
+   ],
+   "venues": [
+    "harbour",
+    "fishing-hut",
+    "house"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Loafbrr"
+  },
+  {
+   "key": "tp:docks:Props_Chair",
+   "set": "docks",
+   "id": "Props_Chair",
+   "category": "seat",
+   "kind": "furniture",
+   "foot": [
+    0.403,
+    0.403
+   ],
+   "h": 1.12,
+   "min_y": 0.0,
+   "style": [
+    "timber-harbour"
+   ],
+   "venues": [
+    "harbour",
+    "fishing-hut",
+    "house"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Loafbrr"
+  },
+  {
+   "key": "tp:docks:Props_Crate",
+   "set": "docks",
+   "id": "Props_Crate",
+   "category": "container",
+   "kind": "prop",
+   "foot": [
+    0.6,
+    0.426
+   ],
+   "h": 0.341,
+   "min_y": 0.0,
+   "style": [
+    "timber-harbour"
+   ],
+   "venues": [
+    "harbour",
+    "fishing-hut",
+    "house"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Loafbrr"
+  },
+  {
+   "key": "tp:docks:Props_Rack",
+   "set": "docks",
+   "id": "Props_Rack",
+   "category": "container",
+   "kind": "prop",
+   "foot": [
+    2.416,
+    1.146
+   ],
+   "h": 2.145,
+   "min_y": 0.0,
+   "style": [
+    "timber-harbour"
+   ],
+   "venues": [
+    "harbour",
+    "fishing-hut",
+    "house"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Loafbrr"
+  },
+  {
+   "key": "tp:docks:Props_Shelf_1",
+   "set": "docks",
+   "id": "Props_Shelf_1",
+   "category": "storage",
+   "kind": "furniture",
+   "foot": [
+    1.102,
+    0.36
+   ],
+   "h": 2.0,
+   "min_y": 0.0,
+   "style": [
+    "timber-harbour"
+   ],
+   "venues": [
+    "harbour",
+    "fishing-hut",
+    "house"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Loafbrr"
+  },
+  {
+   "key": "tp:docks:Props_Shelf_2",
+   "set": "docks",
+   "id": "Props_Shelf_2",
+   "category": "storage",
+   "kind": "furniture",
+   "foot": [
+    1.102,
+    0.632
+   ],
+   "h": 2.0,
+   "min_y": 0.0,
+   "style": [
+    "timber-harbour"
+   ],
+   "venues": [
+    "harbour",
+    "fishing-hut",
+    "house"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Loafbrr"
+  },
+  {
+   "key": "tp:docks:Props_Stool",
+   "set": "docks",
+   "id": "Props_Stool",
+   "category": "seat",
+   "kind": "furniture",
+   "foot": [
+    0.403,
+    0.403
+   ],
+   "h": 0.534,
+   "min_y": 0.0,
+   "style": [
+    "timber-harbour"
+   ],
+   "venues": [
+    "harbour",
+    "fishing-hut",
+    "house"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Loafbrr"
+  },
+  {
+   "key": "tp:docks:Props_Stool_Round",
+   "set": "docks",
+   "id": "Props_Stool_Round",
+   "category": "seat",
+   "kind": "furniture",
+   "foot": [
+    0.403,
+    0.403
+   ],
+   "h": 0.534,
+   "min_y": 0.0,
+   "style": [
+    "timber-harbour"
+   ],
+   "venues": [
+    "harbour",
+    "fishing-hut",
+    "house"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Loafbrr"
+  },
+  {
+   "key": "tp:docks:Props_Stool_Small",
+   "set": "docks",
+   "id": "Props_Stool_Small",
+   "category": "seat",
+   "kind": "furniture",
+   "foot": [
+    0.279,
+    0.279
+   ],
+   "h": 0.195,
+   "min_y": 0.0,
+   "style": [
+    "timber-harbour"
+   ],
+   "venues": [
+    "harbour",
+    "fishing-hut",
+    "house"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Loafbrr"
+  },
+  {
+   "key": "tp:docks:Props_Table_1",
+   "set": "docks",
+   "id": "Props_Table_1",
+   "category": "table",
+   "kind": "furniture",
+   "foot": [
+    1.759,
+    1.125
+   ],
+   "h": 0.988,
+   "min_y": 0.0,
+   "style": [
+    "timber-harbour"
+   ],
+   "venues": [
+    "harbour",
+    "fishing-hut",
+    "house"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Loafbrr"
+  },
+  {
+   "key": "tp:docks:Props_Table_2",
+   "set": "docks",
+   "id": "Props_Table_2",
+   "category": "table",
+   "kind": "furniture",
+   "foot": [
+    1.125,
+    1.125
+   ],
+   "h": 0.988,
+   "min_y": 0.0,
+   "style": [
+    "timber-harbour"
+   ],
+   "venues": [
+    "harbour",
+    "fishing-hut",
+    "house"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Loafbrr"
+  },
+  {
+   "key": "tp:docks:Props_Table_3",
+   "set": "docks",
+   "id": "Props_Table_3",
+   "category": "table",
+   "kind": "furniture",
+   "foot": [
+    1.26,
+    0.679
+   ],
+   "h": 0.62,
+   "min_y": 0.0,
+   "style": [
+    "timber-harbour"
+   ],
+   "venues": [
+    "harbour",
+    "fishing-hut",
+    "house"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Loafbrr"
+  },
+  {
+   "key": "tp:docks:Props_Table_4",
+   "set": "docks",
+   "id": "Props_Table_4",
+   "category": "table",
+   "kind": "furniture",
+   "foot": [
+    0.726,
+    0.699
+   ],
+   "h": 0.848,
+   "min_y": 0.0,
+   "style": [
+    "timber-harbour"
+   ],
+   "venues": [
+    "harbour",
+    "fishing-hut",
+    "house"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Loafbrr"
+  },
+  {
+   "key": "tp:docks:Props_Table_Round",
+   "set": "docks",
+   "id": "Props_Table_Round",
+   "category": "table",
+   "kind": "furniture",
+   "foot": [
+    2.0,
+    2.0
+   ],
+   "h": 0.988,
+   "min_y": -0.91,
+   "style": [
+    "timber-harbour"
+   ],
+   "venues": [
+    "harbour",
+    "fishing-hut",
+    "house"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Loafbrr"
+  },
+  {
+   "key": "tp:docks:Rope_Coil_001",
+   "set": "docks",
+   "id": "Rope_Coil_001",
+   "category": "rigging",
+   "kind": "prop",
+   "foot": [
+    0.286,
+    0.286
+   ],
+   "h": 0.09,
+   "min_y": -0.06,
+   "style": [
+    "timber-harbour"
+   ],
+   "venues": [
+    "harbour",
+    "fishing-hut",
+    "house"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Loafbrr"
+  },
+  {
+   "key": "tp:egypt-harbour:Bell",
+   "set": "egypt-harbour",
+   "id": "Bell",
+   "category": "decor",
+   "kind": "prop",
+   "foot": [
+    3.713,
+    1.592
+   ],
+   "h": 2.781,
+   "min_y": -2.33,
+   "style": [
+    "egyptian"
+   ],
+   "venues": [
+    "harbour",
+    "market",
+    "plaza"
+   ],
+   "licensed": true,
+   "licence": "licensed: unlimited finished projects, no redistribution",
+   "maker": "3D Tudor"
+  },
+  {
+   "key": "tp:egypt-harbour:Boat",
+   "set": "egypt-harbour",
+   "id": "Boat",
+   "category": "vehicle",
+   "kind": "prop",
+   "foot": [
+    1.376,
+    4.764
+   ],
+   "h": 2.192,
+   "min_y": -0.43,
+   "style": [
+    "egyptian"
+   ],
+   "venues": [
+    "harbour",
+    "market",
+    "plaza"
+   ],
+   "licensed": true,
+   "licence": "licensed: unlimited finished projects, no redistribution",
+   "maker": "3D Tudor"
+  },
+  {
+   "key": "tp:egypt-harbour:BoatBroken",
+   "set": "egypt-harbour",
+   "id": "BoatBroken",
+   "category": "vehicle",
+   "kind": "prop",
+   "foot": [
+    1.376,
+    4.764
+   ],
+   "h": 1.346,
+   "min_y": -0.43,
+   "style": [
+    "egyptian"
+   ],
+   "venues": [
+    "harbour",
+    "market",
+    "plaza"
+   ],
+   "licensed": true,
+   "licence": "licensed: unlimited finished projects, no redistribution",
+   "maker": "3D Tudor"
+  },
+  {
+   "key": "tp:egypt-harbour:BoatSimple",
+   "set": "egypt-harbour",
+   "id": "BoatSimple",
+   "category": "vehicle",
+   "kind": "prop",
+   "foot": [
+    1.376,
+    4.764
+   ],
+   "h": 1.346,
+   "min_y": -0.43,
+   "style": [
+    "egyptian"
+   ],
+   "venues": [
+    "harbour",
+    "market",
+    "plaza"
+   ],
+   "licensed": true,
+   "licence": "licensed: unlimited finished projects, no redistribution",
+   "maker": "3D Tudor"
+  },
+  {
+   "key": "tp:egypt-harbour:Boat_Paddles_001",
+   "set": "egypt-harbour",
+   "id": "Boat_Paddles_001",
+   "category": "vehicle",
+   "kind": "prop",
+   "foot": [
+    0.265,
+    2.153
+   ],
+   "h": 0.119,
+   "min_y": -0.06,
+   "style": [
+    "egyptian"
+   ],
+   "venues": [
+    "harbour",
+    "market",
+    "plaza"
+   ],
+   "licensed": true,
+   "licence": "licensed: unlimited finished projects, no redistribution",
+   "maker": "3D Tudor"
+  },
+  {
+   "key": "tp:egypt-harbour:Clock_Sun_Dial",
+   "set": "egypt-harbour",
+   "id": "Clock_Sun_Dial",
+   "category": "decor",
+   "kind": "prop",
+   "foot": [
+    2.541,
+    0.319
+   ],
+   "h": 2.482,
+   "min_y": -1.24,
+   "style": [
+    "egyptian"
+   ],
+   "venues": [
+    "harbour",
+    "market",
+    "plaza"
+   ],
+   "licensed": true,
+   "licence": "licensed: unlimited finished projects, no redistribution",
+   "maker": "3D Tudor"
+  },
+  {
+   "key": "tp:maya:monument_calendar_stela_shrine",
+   "set": "maya",
+   "id": "monument_calendar_stela_shrine",
+   "category": "decor",
+   "kind": "prop",
+   "foot": [
+    5.4,
+    5.8
+   ],
+   "h": 6.083,
+   "min_y": 0.0,
+   "style": [
+    "mesoamerican"
+   ],
+   "venues": [
+    "temple",
+    "market",
+    "plaza"
+   ],
+   "licensed": true,
+   "licence": "licensed: games use and modify, no redistribution",
+   "maker": "V2KID"
+  },
+  {
+   "key": "tp:maya:monument_cenote_sacrificial_shrine",
+   "set": "maya",
+   "id": "monument_cenote_sacrificial_shrine",
+   "category": "decor",
+   "kind": "prop",
+   "foot": [
+    43.863,
+    42.824
+   ],
+   "h": 11.886,
+   "min_y": 0.0,
+   "style": [
+    "mesoamerican"
+   ],
+   "venues": [
+    "temple",
+    "market",
+    "plaza"
+   ],
+   "licensed": true,
+   "licence": "licensed: games use and modify, no redistribution",
+   "maker": "V2KID"
+  },
+  {
+   "key": "tp:maya:monument_chaac_mask_altar",
+   "set": "maya",
+   "id": "monument_chaac_mask_altar",
+   "category": "decor",
+   "kind": "prop",
+   "foot": [
+    16.1,
+    16.1
+   ],
+   "h": 6.723,
+   "min_y": 0.0,
+   "style": [
+    "mesoamerican"
+   ],
+   "venues": [
+    "temple",
+    "market",
+    "plaza"
+   ],
+   "licensed": true,
+   "licence": "licensed: games use and modify, no redistribution",
+   "maker": "V2KID"
+  },
+  {
+   "key": "tp:maya:nature_jungle_fern_vine_cluster",
+   "set": "maya",
+   "id": "nature_jungle_fern_vine_cluster",
+   "category": "plant",
+   "kind": "prop",
+   "foot": [
+    5.27,
+    4.731
+   ],
+   "h": 1.822,
+   "min_y": 0.0,
+   "style": [
+    "mesoamerican"
+   ],
+   "venues": [
+    "temple",
+    "market",
+    "plaza"
+   ],
+   "licensed": true,
+   "licence": "licensed: games use and modify, no redistribution",
+   "maker": "V2KID"
+  },
+  {
+   "key": "tp:maya:prop_cayuco_wooden_canoe",
+   "set": "maya",
+   "id": "prop_cayuco_wooden_canoe",
+   "category": "vehicle",
+   "kind": "prop",
+   "foot": [
+    1.774,
+    8.28
+   ],
+   "h": 1.035,
+   "min_y": 0.0,
+   "style": [
+    "mesoamerican"
+   ],
+   "venues": [
+    "temple",
+    "market",
+    "plaza"
+   ],
+   "licensed": true,
+   "licence": "licensed: games use and modify, no redistribution",
+   "maker": "V2KID"
+  },
+  {
+   "key": "tp:maya:prop_copal_incense_brazier",
+   "set": "maya",
+   "id": "prop_copal_incense_brazier",
+   "category": "lighting",
+   "kind": "prop",
+   "foot": [
+    1.435,
+    1.472
+   ],
+   "h": 2.369,
+   "min_y": 0.0,
+   "style": [
+    "mesoamerican"
+   ],
+   "venues": [
+    "temple",
+    "market",
+    "plaza"
+   ],
+   "licensed": true,
+   "licence": "licensed: games use and modify, no redistribution",
+   "maker": "V2KID"
+  },
+  {
+   "key": "tp:maya:prop_feathered_royal_palanquin",
+   "set": "maya",
+   "id": "prop_feathered_royal_palanquin",
+   "category": "vehicle",
+   "kind": "prop",
+   "foot": [
+    2.975,
+    7.0
+   ],
+   "h": 4.325,
+   "min_y": 0.0,
+   "style": [
+    "mesoamerican"
+   ],
+   "venues": [
+    "temple",
+    "market",
+    "plaza"
+   ],
+   "licensed": true,
+   "licence": "licensed: games use and modify, no redistribution",
+   "maker": "V2KID"
+  },
+  {
+   "key": "tp:maya:prop_polychrome_jar_cluster",
+   "set": "maya",
+   "id": "prop_polychrome_jar_cluster",
+   "category": "container",
+   "kind": "prop",
+   "foot": [
+    2.302,
+    2.029
+   ],
+   "h": 1.247,
+   "min_y": 0.0,
+   "style": [
+    "mesoamerican"
+   ],
+   "venues": [
+    "temple",
+    "market",
+    "plaza"
+   ],
+   "licensed": true,
+   "licence": "licensed: games use and modify, no redistribution",
+   "maker": "V2KID"
+  },
+  {
+   "key": "tp:maya:prop_tianguis_market_stall",
+   "set": "maya",
+   "id": "prop_tianguis_market_stall",
+   "category": "market",
+   "kind": "prop",
+   "foot": [
+    5.38,
+    2.995
+   ],
+   "h": 3.558,
+   "min_y": 0.0,
+   "style": [
+    "mesoamerican"
+   ],
+   "venues": [
+    "temple",
+    "market",
+    "plaza"
+   ],
+   "licensed": true,
+   "licence": "licensed: games use and modify, no redistribution",
+   "maker": "V2KID"
+  },
+  {
+   "key": "tp:medieval:Prop_Crate",
+   "set": "medieval",
+   "id": "Prop_Crate",
+   "category": "container",
+   "kind": "prop",
+   "foot": [
+    1.084,
+    1.084
+   ],
+   "h": 1.06,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "house",
+    "workshop",
+    "yard",
+    "market"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Quaternius"
+  },
+  {
+   "key": "tp:medieval:Prop_Wagon",
+   "set": "medieval",
+   "id": "Prop_Wagon",
+   "category": "vehicle",
+   "kind": "prop",
+   "foot": [
+    1.951,
+    4.024
+   ],
+   "h": 1.529,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "house",
+    "workshop",
+    "yard",
+    "market"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Quaternius"
+  },
+  {
+   "key": "tp:psx:button_etx_black_1",
+   "set": "psx",
+   "id": "button_etx_black_1",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.144,
+    0.036
+   ],
+   "h": 0.144,
+   "min_y": -0.07,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:button_etx_black_2",
+   "set": "psx",
+   "id": "button_etx_black_2",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.216,
+    0.072
+   ],
+   "h": 0.144,
+   "min_y": -0.07,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:button_etx_blue_1",
+   "set": "psx",
+   "id": "button_etx_blue_1",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.18,
+    0.081
+   ],
+   "h": 0.18,
+   "min_y": -0.09,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:button_etx_blue_2",
+   "set": "psx",
+   "id": "button_etx_blue_2",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.126,
+    0.088
+   ],
+   "h": 0.18,
+   "min_y": -0.09,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:button_etx_green_1",
+   "set": "psx",
+   "id": "button_etx_green_1",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.18,
+    0.081
+   ],
+   "h": 0.18,
+   "min_y": -0.09,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:button_etx_green_2",
+   "set": "psx",
+   "id": "button_etx_green_2",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.126,
+    0.088
+   ],
+   "h": 0.18,
+   "min_y": -0.09,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:button_etx_red_1",
+   "set": "psx",
+   "id": "button_etx_red_1",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.18,
+    0.081
+   ],
+   "h": 0.18,
+   "min_y": -0.09,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:button_etx_red_2",
+   "set": "psx",
+   "id": "button_etx_red_2",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.126,
+    0.088
+   ],
+   "h": 0.18,
+   "min_y": -0.09,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:buttons_etx_black_2",
+   "set": "psx",
+   "id": "buttons_etx_black_2",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.324,
+    0.056
+   ],
+   "h": 0.18,
+   "min_y": -0.09,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:buttons_etx_black_3",
+   "set": "psx",
+   "id": "buttons_etx_black_3",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.252,
+    0.056
+   ],
+   "h": 0.18,
+   "min_y": -0.09,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:buttons_etx_blue_1",
+   "set": "psx",
+   "id": "buttons_etx_blue_1",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.144,
+    0.036
+   ],
+   "h": 0.198,
+   "min_y": -0.1,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:buttons_etx_green_1",
+   "set": "psx",
+   "id": "buttons_etx_green_1",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.144,
+    0.036
+   ],
+   "h": 0.198,
+   "min_y": -0.1,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:buttons_etx_red_1",
+   "set": "psx",
+   "id": "buttons_etx_red_1",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.144,
+    0.036
+   ],
+   "h": 0.198,
+   "min_y": -0.1,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:capacitor_etx_1",
+   "set": "psx",
+   "id": "capacitor_etx_1",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.052,
+    0.052
+   ],
+   "h": 0.106,
+   "min_y": -0.01,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:capacitor_etx_2",
+   "set": "psx",
+   "id": "capacitor_etx_2",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.065,
+    0.065
+   ],
+   "h": 0.126,
+   "min_y": -0.01,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:capacitor_etx_3",
+   "set": "psx",
+   "id": "capacitor_etx_3",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.065,
+    0.065
+   ],
+   "h": 0.146,
+   "min_y": -0.01,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:capacitor_etx_4",
+   "set": "psx",
+   "id": "capacitor_etx_4",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.06,
+    0.02
+   ],
+   "h": 0.078,
+   "min_y": -0.01,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:capacitor_etx_5",
+   "set": "psx",
+   "id": "capacitor_etx_5",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.043,
+    0.193
+   ],
+   "h": 0.052,
+   "min_y": 0.0,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:capacitor_etx_5_1",
+   "set": "psx",
+   "id": "capacitor_etx_5_1",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.043,
+    0.193
+   ],
+   "h": 0.052,
+   "min_y": 0.0,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:capacitor_etx_5_2",
+   "set": "psx",
+   "id": "capacitor_etx_5_2",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.043,
+    0.193
+   ],
+   "h": 0.052,
+   "min_y": 0.0,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:capacitor_etx_6",
+   "set": "psx",
+   "id": "capacitor_etx_6",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.083,
+    0.123
+   ],
+   "h": 0.052,
+   "min_y": 0.0,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:capacitor_etx_6_1",
+   "set": "psx",
+   "id": "capacitor_etx_6_1",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.083,
+    0.123
+   ],
+   "h": 0.052,
+   "min_y": 0.0,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:capacitor_etx_6_2",
+   "set": "psx",
+   "id": "capacitor_etx_6_2",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.083,
+    0.123
+   ],
+   "h": 0.052,
+   "min_y": 0.0,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:circuit_board_etx_1",
+   "set": "psx",
+   "id": "circuit_board_etx_1",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.238,
+    0.25
+   ],
+   "h": 0.004,
+   "min_y": 0.0,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:computer_terminal_etx_1",
+   "set": "psx",
+   "id": "computer_terminal_etx_1",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.918,
+    0.468
+   ],
+   "h": 0.684,
+   "min_y": 0.0,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:control_panel_etx_1",
+   "set": "psx",
+   "id": "control_panel_etx_1",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.711,
+    0.448
+   ],
+   "h": 1.188,
+   "min_y": 0.0,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:cup_etx_1",
+   "set": "psx",
+   "id": "cup_etx_1",
+   "category": "tableware",
+   "kind": "prop",
+   "foot": [
+    0.166,
+    0.12
+   ],
+   "h": 0.14,
+   "min_y": 0.0,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:data_block_etx_1",
+   "set": "psx",
+   "id": "data_block_etx_1",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.194,
+    0.112
+   ],
+   "h": 0.03,
+   "min_y": -0.01,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:electrical_tape_etx_1",
+   "set": "psx",
+   "id": "electrical_tape_etx_1",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.104,
+    0.104
+   ],
+   "h": 0.03,
+   "min_y": 0.0,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:electrical_tape_etx_1_1",
+   "set": "psx",
+   "id": "electrical_tape_etx_1_1",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.104,
+    0.104
+   ],
+   "h": 0.03,
+   "min_y": 0.0,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:fader_etx_1",
+   "set": "psx",
+   "id": "fader_etx_1",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.18,
+    0.072
+   ],
+   "h": 0.288,
+   "min_y": -0.14,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:fader_etx_1_1",
+   "set": "psx",
+   "id": "fader_etx_1_1",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.09,
+    0.072
+   ],
+   "h": 0.378,
+   "min_y": -0.19,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:fuse_box_etx_1",
+   "set": "psx",
+   "id": "fuse_box_etx_1",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.546,
+    0.32
+   ],
+   "h": 0.945,
+   "min_y": -0.5,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:fuse_box_etx_1_1",
+   "set": "psx",
+   "id": "fuse_box_etx_1_1",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.548,
+    0.32
+   ],
+   "h": 0.945,
+   "min_y": -0.5,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:gauge_etx_1",
+   "set": "psx",
+   "id": "gauge_etx_1",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.2,
+    0.109
+   ],
+   "h": 0.2,
+   "min_y": -0.1,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:gauge_etx_1_1",
+   "set": "psx",
+   "id": "gauge_etx_1_1",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.2,
+    0.08
+   ],
+   "h": 0.2,
+   "min_y": -0.1,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:gauge_etx_2",
+   "set": "psx",
+   "id": "gauge_etx_2",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.2,
+    0.112
+   ],
+   "h": 0.38,
+   "min_y": 0.0,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:gauge_etx_2_1",
+   "set": "psx",
+   "id": "gauge_etx_2_1",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.2,
+    0.112
+   ],
+   "h": 0.38,
+   "min_y": 0.0,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:gauge_etx_3",
+   "set": "psx",
+   "id": "gauge_etx_3",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.288,
+    0.112
+   ],
+   "h": 0.41,
+   "min_y": -0.03,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:gauge_etx_3_1",
+   "set": "psx",
+   "id": "gauge_etx_3_1",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.288,
+    0.112
+   ],
+   "h": 0.41,
+   "min_y": -0.03,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:hydraulic_spreader_etx_1",
+   "set": "psx",
+   "id": "hydraulic_spreader_etx_1",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    1.19,
+    0.445
+   ],
+   "h": 0.369,
+   "min_y": -0.12,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:lever_etx_1",
+   "set": "psx",
+   "id": "lever_etx_1",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.306,
+    0.203
+   ],
+   "h": 0.324,
+   "min_y": -0.16,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:lever_etx_1_1",
+   "set": "psx",
+   "id": "lever_etx_1_1",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.306,
+    0.203
+   ],
+   "h": 0.324,
+   "min_y": -0.16,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:lever_etx_2",
+   "set": "psx",
+   "id": "lever_etx_2",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.306,
+    0.166
+   ],
+   "h": 0.324,
+   "min_y": -0.16,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:lever_etx_2_1",
+   "set": "psx",
+   "id": "lever_etx_2_1",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.306,
+    0.166
+   ],
+   "h": 0.324,
+   "min_y": -0.16,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:lever_etx_3",
+   "set": "psx",
+   "id": "lever_etx_3",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.225,
+    0.203
+   ],
+   "h": 0.324,
+   "min_y": -0.16,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:lever_etx_4",
+   "set": "psx",
+   "id": "lever_etx_4",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.225,
+    0.166
+   ],
+   "h": 0.324,
+   "min_y": -0.16,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:lever_etx_5",
+   "set": "psx",
+   "id": "lever_etx_5",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.189,
+    0.173
+   ],
+   "h": 0.288,
+   "min_y": -0.14,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:lever_etx_6",
+   "set": "psx",
+   "id": "lever_etx_6",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.225,
+    0.173
+   ],
+   "h": 0.288,
+   "min_y": -0.14,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:lever_etx_7",
+   "set": "psx",
+   "id": "lever_etx_7",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.189,
+    0.166
+   ],
+   "h": 0.288,
+   "min_y": -0.14,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:lever_etx_8",
+   "set": "psx",
+   "id": "lever_etx_8",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.225,
+    0.179
+   ],
+   "h": 0.32,
+   "min_y": -0.18,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:lever_etx_9",
+   "set": "psx",
+   "id": "lever_etx_9",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.225,
+    0.188
+   ],
+   "h": 0.378,
+   "min_y": -0.19,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:panel_etx_1",
+   "set": "psx",
+   "id": "panel_etx_1",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.44,
+    0.187
+   ],
+   "h": 0.6,
+   "min_y": -0.3,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:panel_etx_1_1",
+   "set": "psx",
+   "id": "panel_etx_1_1",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.44,
+    0.187
+   ],
+   "h": 0.6,
+   "min_y": -0.3,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:panel_etx_1_2",
+   "set": "psx",
+   "id": "panel_etx_1_2",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.44,
+    0.187
+   ],
+   "h": 0.6,
+   "min_y": -0.3,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:panel_etx_2",
+   "set": "psx",
+   "id": "panel_etx_2",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    1.32,
+    0.187
+   ],
+   "h": 0.6,
+   "min_y": -0.3,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:panel_etx_2_1",
+   "set": "psx",
+   "id": "panel_etx_2_1",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    1.32,
+    0.187
+   ],
+   "h": 0.6,
+   "min_y": -0.3,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:panel_etx_2_2",
+   "set": "psx",
+   "id": "panel_etx_2_2",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    1.32,
+    0.187
+   ],
+   "h": 0.6,
+   "min_y": -0.3,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:screen_etx_1_partial",
+   "set": "psx",
+   "id": "screen_etx_1_partial",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.468,
+    0.169
+   ],
+   "h": 0.374,
+   "min_y": -0.19,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:psx:screen_etx_1_stand",
+   "set": "psx",
+   "id": "screen_etx_1_stand",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.468,
+    0.345
+   ],
+   "h": 0.446,
+   "min_y": -0.24,
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ],
+   "licensed": true,
+   "licence": "licensed: any game, edit freely, no redistribution",
+   "maker": "Pizza Doggy"
+  },
+  {
+   "key": "tp:rome:ROM_Altar_Marble_2x2",
+   "set": "rome",
+   "id": "ROM_Altar_Marble_2x2",
+   "category": "decor",
+   "kind": "prop",
+   "foot": [
+    2.0,
+    1.423
+   ],
+   "h": 2.006,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Arena_BannerPole_1x1",
+   "set": "rome",
+   "id": "ROM_Arena_BannerPole_1x1",
+   "category": "military",
+   "kind": "prop",
+   "foot": [
+    1.1,
+    0.8
+   ],
+   "h": 4.741,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Arena_LionCage_4x2",
+   "set": "rome",
+   "id": "ROM_Arena_LionCage_4x2",
+   "category": "military",
+   "kind": "prop",
+   "foot": [
+    3.685,
+    2.105
+   ],
+   "h": 2.62,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Arena_ObstacleSpikes_4x1",
+   "set": "rome",
+   "id": "ROM_Arena_ObstacleSpikes_4x1",
+   "category": "military",
+   "kind": "prop",
+   "foot": [
+    3.8,
+    0.976
+   ],
+   "h": 1.182,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Arena_TrainingDummy_1x1",
+   "set": "rome",
+   "id": "ROM_Arena_TrainingDummy_1x1",
+   "category": "military",
+   "kind": "prop",
+   "foot": [
+    1.239,
+    0.6
+   ],
+   "h": 1.932,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Arena_TrapLift_4x4",
+   "set": "rome",
+   "id": "ROM_Arena_TrapLift_4x4",
+   "category": "military",
+   "kind": "prop",
+   "foot": [
+    4.0,
+    4.0
+   ],
+   "h": 0.355,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Arena_WeaponRack_2x1",
+   "set": "rome",
+   "id": "ROM_Arena_WeaponRack_2x1",
+   "category": "military",
+   "kind": "prop",
+   "foot": [
+    2.005,
+    1.0
+   ],
+   "h": 1.95,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Bust_Philosopher_1x1",
+   "set": "rome",
+   "id": "ROM_Bust_Philosopher_1x1",
+   "category": "decor",
+   "kind": "prop",
+   "foot": [
+    0.78,
+    0.7
+   ],
+   "h": 2.082,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Furn_Bathtub_2x1",
+   "set": "rome",
+   "id": "ROM_Furn_Bathtub_2x1",
+   "category": "bath",
+   "kind": "furniture",
+   "foot": [
+    2.07,
+    1.12
+   ],
+   "h": 0.74,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Furn_Bed_2x1",
+   "set": "rome",
+   "id": "ROM_Furn_Bed_2x1",
+   "category": "bed",
+   "kind": "furniture",
+   "foot": [
+    2.12,
+    1.04
+   ],
+   "h": 0.78,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Furn_Brazier_1x1",
+   "set": "rome",
+   "id": "ROM_Furn_Brazier_1x1",
+   "category": "lighting",
+   "kind": "prop",
+   "foot": [
+    0.712,
+    0.751
+   ],
+   "h": 1.36,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Furn_Cabinet_1x1",
+   "set": "rome",
+   "id": "ROM_Furn_Cabinet_1x1",
+   "category": "storage",
+   "kind": "furniture",
+   "foot": [
+    1.2,
+    0.605
+   ],
+   "h": 2.14,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Furn_Candelabrum_1x1",
+   "set": "rome",
+   "id": "ROM_Furn_Candelabrum_1x1",
+   "category": "lighting",
+   "kind": "prop",
+   "foot": [
+    0.861,
+    1.076
+   ],
+   "h": 1.622,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Furn_Chest_1x1",
+   "set": "rome",
+   "id": "ROM_Furn_Chest_1x1",
+   "category": "container",
+   "kind": "prop",
+   "foot": [
+    1.049,
+    0.66
+   ],
+   "h": 0.78,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Furn_CurulStool_1x1",
+   "set": "rome",
+   "id": "ROM_Furn_CurulStool_1x1",
+   "category": "seat",
+   "kind": "furniture",
+   "foot": [
+    0.572,
+    0.412
+   ],
+   "h": 0.45,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Furn_CurvedChair_1x1",
+   "set": "rome",
+   "id": "ROM_Furn_CurvedChair_1x1",
+   "category": "seat",
+   "kind": "furniture",
+   "foot": [
+    0.707,
+    0.607
+   ],
+   "h": 0.966,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Furn_ScrollShelf_2x1",
+   "set": "rome",
+   "id": "ROM_Furn_ScrollShelf_2x1",
+   "category": "storage",
+   "kind": "furniture",
+   "foot": [
+    1.8,
+    0.4
+   ],
+   "h": 2.0,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Furn_TableMarble_1x1",
+   "set": "rome",
+   "id": "ROM_Furn_TableMarble_1x1",
+   "category": "table",
+   "kind": "furniture",
+   "foot": [
+    0.96,
+    0.6
+   ],
+   "h": 0.75,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Furn_TableTripod_1x1",
+   "set": "rome",
+   "id": "ROM_Furn_TableTripod_1x1",
+   "category": "table",
+   "kind": "furniture",
+   "foot": [
+    0.94,
+    0.94
+   ],
+   "h": 0.75,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Furn_Throne_2x2",
+   "set": "rome",
+   "id": "ROM_Furn_Throne_2x2",
+   "category": "seat",
+   "kind": "furniture",
+   "foot": [
+    2.0,
+    1.612
+   ],
+   "h": 2.273,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Furn_Triclinium_2x1",
+   "set": "rome",
+   "id": "ROM_Furn_Triclinium_2x1",
+   "category": "seat",
+   "kind": "furniture",
+   "foot": [
+    2.1,
+    1.02
+   ],
+   "h": 0.94,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Legion_AquilaStandard_1x1",
+   "set": "rome",
+   "id": "ROM_Legion_AquilaStandard_1x1",
+   "category": "military",
+   "kind": "prop",
+   "foot": [
+    1.091,
+    0.7
+   ],
+   "h": 3.208,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Legion_Ballista_2x2",
+   "set": "rome",
+   "id": "ROM_Legion_Ballista_2x2",
+   "category": "military",
+   "kind": "prop",
+   "foot": [
+    1.585,
+    1.78
+   ],
+   "h": 1.282,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Legion_Campfire_2x2",
+   "set": "rome",
+   "id": "ROM_Legion_Campfire_2x2",
+   "category": "lighting",
+   "kind": "prop",
+   "foot": [
+    1.98,
+    2.08
+   ],
+   "h": 1.007,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Legion_Onager_4x2",
+   "set": "rome",
+   "id": "ROM_Legion_Onager_4x2",
+   "category": "military",
+   "kind": "prop",
+   "foot": [
+    1.98,
+    3.959
+   ],
+   "h": 3.14,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Legion_ScutumStand_1x1",
+   "set": "rome",
+   "id": "ROM_Legion_ScutumStand_1x1",
+   "category": "military",
+   "kind": "prop",
+   "foot": [
+    1.207,
+    0.684
+   ],
+   "h": 1.688,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Legion_WeaponSet_1x1",
+   "set": "rome",
+   "id": "ROM_Legion_WeaponSet_1x1",
+   "category": "military",
+   "kind": "prop",
+   "foot": [
+    0.95,
+    0.754
+   ],
+   "h": 2.303,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Market_BakeryOven_2x2",
+   "set": "rome",
+   "id": "ROM_Market_BakeryOven_2x2",
+   "category": "kitchen",
+   "kind": "prop",
+   "foot": [
+    2.65,
+    1.768
+   ],
+   "h": 1.86,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Market_Baskets_1x1",
+   "set": "rome",
+   "id": "ROM_Market_Baskets_1x1",
+   "category": "container",
+   "kind": "prop",
+   "foot": [
+    1.024,
+    1.012
+   ],
+   "h": 0.283,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Market_FishTable_2x1",
+   "set": "rome",
+   "id": "ROM_Market_FishTable_2x1",
+   "category": "table",
+   "kind": "furniture",
+   "foot": [
+    2.478,
+    0.96
+   ],
+   "h": 1.095,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Market_MillStone_1x1",
+   "set": "rome",
+   "id": "ROM_Market_MillStone_1x1",
+   "category": "kitchen",
+   "kind": "prop",
+   "foot": [
+    1.5,
+    0.92
+   ],
+   "h": 0.7,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Market_Scales_1x1",
+   "set": "rome",
+   "id": "ROM_Market_Scales_1x1",
+   "category": "market",
+   "kind": "prop",
+   "foot": [
+    0.991,
+    0.7
+   ],
+   "h": 1.57,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Market_StallCloth_4x2",
+   "set": "rome",
+   "id": "ROM_Market_StallCloth_4x2",
+   "category": "market",
+   "kind": "prop",
+   "foot": [
+    4.24,
+    2.7
+   ],
+   "h": 2.6,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Market_StallFruit_4x2",
+   "set": "rome",
+   "id": "ROM_Market_StallFruit_4x2",
+   "category": "market",
+   "kind": "prop",
+   "foot": [
+    4.2,
+    2.546
+   ],
+   "h": 2.6,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Market_StallPottery_4x2",
+   "set": "rome",
+   "id": "ROM_Market_StallPottery_4x2",
+   "category": "market",
+   "kind": "prop",
+   "foot": [
+    4.266,
+    2.593
+   ],
+   "h": 2.6,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Pedestal_Moulded_1x1",
+   "set": "rome",
+   "id": "ROM_Pedestal_Moulded_1x1",
+   "category": "decor",
+   "kind": "prop",
+   "foot": [
+    1.0,
+    1.0
+   ],
+   "h": 1.2,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Plant_Bush_1x1",
+   "set": "rome",
+   "id": "ROM_Plant_Bush_1x1",
+   "category": "plant",
+   "kind": "prop",
+   "foot": [
+    0.941,
+    0.793
+   ],
+   "h": 0.703,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Plant_FlowerBed_4x1",
+   "set": "rome",
+   "id": "ROM_Plant_FlowerBed_4x1",
+   "category": "plant",
+   "kind": "prop",
+   "foot": [
+    4.0,
+    1.0
+   ],
+   "h": 0.592,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Plant_GrassTuft_1x1",
+   "set": "rome",
+   "id": "ROM_Plant_GrassTuft_1x1",
+   "category": "plant",
+   "kind": "prop",
+   "foot": [
+    0.961,
+    0.963
+   ],
+   "h": 0.908,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Plant_HedgeBox_4x1",
+   "set": "rome",
+   "id": "ROM_Plant_HedgeBox_4x1",
+   "category": "plant",
+   "kind": "prop",
+   "foot": [
+    4.0,
+    0.64
+   ],
+   "h": 0.75,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Plant_IvyWall_2x2",
+   "set": "rome",
+   "id": "ROM_Plant_IvyWall_2x2",
+   "category": "plant",
+   "kind": "prop",
+   "foot": [
+    1.885,
+    0.241
+   ],
+   "h": 2.378,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Plant_Pot_1x1",
+   "set": "rome",
+   "id": "ROM_Plant_Pot_1x1",
+   "category": "plant",
+   "kind": "prop",
+   "foot": [
+    1.022,
+    1.054
+   ],
+   "h": 1.854,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Plant_VineRow_4x1",
+   "set": "rome",
+   "id": "ROM_Plant_VineRow_4x1",
+   "category": "plant",
+   "kind": "prop",
+   "foot": [
+    4.0,
+    0.56
+   ],
+   "h": 1.363,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Prop_AmphoraPile_2x2",
+   "set": "rome",
+   "id": "ROM_Prop_AmphoraPile_2x2",
+   "category": "container",
+   "kind": "prop",
+   "foot": [
+    1.667,
+    1.459
+   ],
+   "h": 0.736,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Prop_AmphoraRack_2x1",
+   "set": "rome",
+   "id": "ROM_Prop_AmphoraRack_2x1",
+   "category": "container",
+   "kind": "prop",
+   "foot": [
+    2.03,
+    0.44
+   ],
+   "h": 0.816,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Prop_AmphoraWine_1x1",
+   "set": "rome",
+   "id": "ROM_Prop_AmphoraWine_1x1",
+   "category": "container",
+   "kind": "prop",
+   "foot": [
+    0.4,
+    0.4
+   ],
+   "h": 1.02,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Prop_Barrels_2x1",
+   "set": "rome",
+   "id": "ROM_Prop_Barrels_2x1",
+   "category": "container",
+   "kind": "prop",
+   "foot": [
+    1.828,
+    1.137
+   ],
+   "h": 0.85,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Prop_Crates_2x2",
+   "set": "rome",
+   "id": "ROM_Prop_Crates_2x2",
+   "category": "container",
+   "kind": "prop",
+   "foot": [
+    1.96,
+    1.988
+   ],
+   "h": 1.26,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Prop_Dolium_1x1",
+   "set": "rome",
+   "id": "ROM_Prop_Dolium_1x1",
+   "category": "container",
+   "kind": "prop",
+   "foot": [
+    1.467,
+    1.2
+   ],
+   "h": 1.305,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Prop_FeastTable_2x1",
+   "set": "rome",
+   "id": "ROM_Prop_FeastTable_2x1",
+   "category": "table",
+   "kind": "furniture",
+   "foot": [
+    1.859,
+    0.9
+   ],
+   "h": 0.77,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Prop_GrainSacks_1x1",
+   "set": "rome",
+   "id": "ROM_Prop_GrainSacks_1x1",
+   "category": "food",
+   "kind": "prop",
+   "foot": [
+    0.956,
+    0.935
+   ],
+   "h": 0.395,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Prop_Ladder_1x1",
+   "set": "rome",
+   "id": "ROM_Prop_Ladder_1x1",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.5,
+    0.479
+   ],
+   "h": 3.175,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Prop_ScrollTable_1x1",
+   "set": "rome",
+   "id": "ROM_Prop_ScrollTable_1x1",
+   "category": "table",
+   "kind": "furniture",
+   "foot": [
+    0.9,
+    0.524
+   ],
+   "h": 0.89,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Prop_TreasureChest_1x1",
+   "set": "rome",
+   "id": "ROM_Prop_TreasureChest_1x1",
+   "category": "container",
+   "kind": "prop",
+   "foot": [
+    0.92,
+    1.017
+   ],
+   "h": 0.991,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Prop_VaseRed_1x1",
+   "set": "rome",
+   "id": "ROM_Prop_VaseRed_1x1",
+   "category": "decor",
+   "kind": "prop",
+   "foot": [
+    0.688,
+    0.64
+   ],
+   "h": 0.9,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Shrine_Street_2x2",
+   "set": "rome",
+   "id": "ROM_Shrine_Street_2x2",
+   "category": "decor",
+   "kind": "prop",
+   "foot": [
+    2.0,
+    1.8
+   ],
+   "h": 2.757,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Statue_Athlete_2x2",
+   "set": "rome",
+   "id": "ROM_Statue_Athlete_2x2",
+   "category": "decor",
+   "kind": "prop",
+   "foot": [
+    1.2,
+    1.2
+   ],
+   "h": 3.411,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Statue_Eagle_1x1",
+   "set": "rome",
+   "id": "ROM_Statue_Eagle_1x1",
+   "category": "decor",
+   "kind": "prop",
+   "foot": [
+    1.237,
+    0.472
+   ],
+   "h": 1.908,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Statue_General_2x2",
+   "set": "rome",
+   "id": "ROM_Statue_General_2x2",
+   "category": "decor",
+   "kind": "prop",
+   "foot": [
+    1.74,
+    1.74
+   ],
+   "h": 4.629,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Statue_Lion_2x1",
+   "set": "rome",
+   "id": "ROM_Statue_Lion_2x1",
+   "category": "decor",
+   "kind": "prop",
+   "foot": [
+    2.0,
+    1.0
+   ],
+   "h": 1.482,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Statue_Ruined_2x2",
+   "set": "rome",
+   "id": "ROM_Statue_Ruined_2x2",
+   "category": "decor",
+   "kind": "prop",
+   "foot": [
+    1.956,
+    2.227
+   ],
+   "h": 2.759,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Statue_Senator_2x2",
+   "set": "rome",
+   "id": "ROM_Statue_Senator_2x2",
+   "category": "decor",
+   "kind": "prop",
+   "foot": [
+    1.4,
+    1.4
+   ],
+   "h": 4.014,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Statue_Victory_2x2",
+   "set": "rome",
+   "id": "ROM_Statue_Victory_2x2",
+   "category": "decor",
+   "kind": "prop",
+   "foot": [
+    2.118,
+    2.0
+   ],
+   "h": 4.318,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Street_Bench_2x1",
+   "set": "rome",
+   "id": "ROM_Street_Bench_2x1",
+   "category": "seat",
+   "kind": "furniture",
+   "foot": [
+    2.0,
+    0.5
+   ],
+   "h": 0.49,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Street_LaundryLine_4x1",
+   "set": "rome",
+   "id": "ROM_Street_LaundryLine_4x1",
+   "category": "market",
+   "kind": "prop",
+   "foot": [
+    3.89,
+    0.511
+   ],
+   "h": 2.3,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Street_Milestone_1x1",
+   "set": "rome",
+   "id": "ROM_Street_Milestone_1x1",
+   "category": "decor",
+   "kind": "prop",
+   "foot": [
+    0.7,
+    0.7
+   ],
+   "h": 1.1,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Street_TorchPost_1x1",
+   "set": "rome",
+   "id": "ROM_Street_TorchPost_1x1",
+   "category": "lighting",
+   "kind": "prop",
+   "foot": [
+    0.62,
+    0.59
+   ],
+   "h": 3.406,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Sundial_1x1",
+   "set": "rome",
+   "id": "ROM_Sundial_1x1",
+   "category": "decor",
+   "kind": "prop",
+   "foot": [
+    0.84,
+    0.819
+   ],
+   "h": 1.408,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Transport_Cart_2x4",
+   "set": "rome",
+   "id": "ROM_Transport_Cart_2x4",
+   "category": "vehicle",
+   "kind": "prop",
+   "foot": [
+    2.08,
+    3.305
+   ],
+   "h": 1.275,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Transport_Chariot_2x4",
+   "set": "rome",
+   "id": "ROM_Transport_Chariot_2x4",
+   "category": "vehicle",
+   "kind": "prop",
+   "foot": [
+    1.78,
+    4.05
+   ],
+   "h": 1.418,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Transport_Litter_2x4",
+   "set": "rome",
+   "id": "ROM_Transport_Litter_2x4",
+   "category": "vehicle",
+   "kind": "prop",
+   "foot": [
+    1.31,
+    4.0
+   ],
+   "h": 2.0,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Transport_RowBoat_2x4",
+   "set": "rome",
+   "id": "ROM_Transport_RowBoat_2x4",
+   "category": "vehicle",
+   "kind": "prop",
+   "foot": [
+    1.82,
+    3.937
+   ],
+   "h": 0.868,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Tree_CypressSmall_1x1",
+   "set": "rome",
+   "id": "ROM_Tree_CypressSmall_1x1",
+   "category": "plant",
+   "kind": "prop",
+   "foot": [
+    1.226,
+    1.242
+   ],
+   "h": 4.5,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Tree_Cypress_2x2",
+   "set": "rome",
+   "id": "ROM_Tree_Cypress_2x2",
+   "category": "plant",
+   "kind": "prop",
+   "foot": [
+    2.158,
+    2.164
+   ],
+   "h": 8.0,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Tree_Laurel_2x2",
+   "set": "rome",
+   "id": "ROM_Tree_Laurel_2x2",
+   "category": "plant",
+   "kind": "prop",
+   "foot": [
+    1.635,
+    1.261
+   ],
+   "h": 2.147,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Tree_Olive_4x4",
+   "set": "rome",
+   "id": "ROM_Tree_Olive_4x4",
+   "category": "plant",
+   "kind": "prop",
+   "foot": [
+    3.406,
+    3.283
+   ],
+   "h": 4.591,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:rome:ROM_Tree_UmbrellaPine_8x8",
+   "set": "rome",
+   "id": "ROM_Tree_UmbrellaPine_8x8",
+   "category": "plant",
+   "kind": "prop",
+   "foot": [
+    7.092,
+    6.824
+   ],
+   "h": 10.137,
+   "min_y": 0.0,
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "licensed": true,
+   "licence": "licensed: royalty-free in games, no redistribution",
+   "maker": "Sandial"
+  },
+  {
+   "key": "tp:salvage:OS_13_Cargo_Rack",
+   "set": "salvage",
+   "id": "OS_13_Cargo_Rack",
+   "category": "container",
+   "kind": "prop",
+   "foot": [
+    2.0,
+    1.0
+   ],
+   "h": 3.0,
+   "min_y": 0.0,
+   "style": [
+    "salvage-tech"
+   ],
+   "venues": [
+    "workshop",
+    "hangar",
+    "dock"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:salvage:OS_14_Cargo_Container",
+   "set": "salvage",
+   "id": "OS_14_Cargo_Container",
+   "category": "container",
+   "kind": "prop",
+   "foot": [
+    2.1,
+    1.27
+   ],
+   "h": 1.68,
+   "min_y": -0.04,
+   "style": [
+    "salvage-tech"
+   ],
+   "venues": [
+    "workshop",
+    "hangar",
+    "dock"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:salvage:OS_15_Tool_Station",
+   "set": "salvage",
+   "id": "OS_15_Tool_Station",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    1.7,
+    0.91
+   ],
+   "h": 2.1,
+   "min_y": 0.0,
+   "style": [
+    "salvage-tech"
+   ],
+   "venues": [
+    "workshop",
+    "hangar",
+    "dock"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:salvage:OS_16_Battery_Bank",
+   "set": "salvage",
+   "id": "OS_16_Battery_Bank",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    1.5,
+    0.85
+   ],
+   "h": 1.27,
+   "min_y": 0.0,
+   "style": [
+    "salvage-tech"
+   ],
+   "venues": [
+    "workshop",
+    "hangar",
+    "dock"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:salvage:OS_17_Fuel_Tank",
+   "set": "salvage",
+   "id": "OS_17_Fuel_Tank",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    1.12,
+    1.12
+   ],
+   "h": 2.07,
+   "min_y": 0.0,
+   "style": [
+    "salvage-tech"
+   ],
+   "venues": [
+    "workshop",
+    "hangar",
+    "dock"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:salvage:OS_18_Docking_Cradle",
+   "set": "salvage",
+   "id": "OS_18_Docking_Cradle",
+   "category": "vehicle",
+   "kind": "prop",
+   "foot": [
+    2.54,
+    3.8
+   ],
+   "h": 1.06,
+   "min_y": 0.0,
+   "style": [
+    "salvage-tech"
+   ],
+   "venues": [
+    "workshop",
+    "hangar",
+    "dock"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:salvage:OS_19_Salvaged_Engine",
+   "set": "salvage",
+   "id": "OS_19_Salvaged_Engine",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    1.71,
+    3.285
+   ],
+   "h": 1.71,
+   "min_y": 0.25,
+   "style": [
+    "salvage-tech"
+   ],
+   "venues": [
+    "workshop",
+    "hangar",
+    "dock"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:salvage:OS_20_Repair_Arm",
+   "set": "salvage",
+   "id": "OS_20_Repair_Arm",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    2.687,
+    0.88
+   ],
+   "h": 2.32,
+   "min_y": 0.0,
+   "style": [
+    "salvage-tech"
+   ],
+   "venues": [
+    "workshop",
+    "hangar",
+    "dock"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:salvage:OS_21_Docking_Clamp",
+   "set": "salvage",
+   "id": "OS_21_Docking_Clamp",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.85,
+    0.8
+   ],
+   "h": 0.84,
+   "min_y": 0.0,
+   "style": [
+    "salvage-tech"
+   ],
+   "venues": [
+    "workshop",
+    "hangar",
+    "dock"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:salvage:OS_22_Cable_Spool",
+   "set": "salvage",
+   "id": "OS_22_Cable_Spool",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    1.22,
+    1.08
+   ],
+   "h": 1.12,
+   "min_y": 0.0,
+   "style": [
+    "salvage-tech"
+   ],
+   "venues": [
+    "workshop",
+    "hangar",
+    "dock"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:salvage:OS_23_Control_Console",
+   "set": "salvage",
+   "id": "OS_23_Control_Console",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    1.18,
+    0.6
+   ],
+   "h": 1.567,
+   "min_y": 0.0,
+   "style": [
+    "salvage-tech"
+   ],
+   "venues": [
+    "workshop",
+    "hangar",
+    "dock"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:salvage:OS_24_Work_Light",
+   "set": "salvage",
+   "id": "OS_24_Work_Light",
+   "category": "lighting",
+   "kind": "prop",
+   "foot": [
+    0.65,
+    0.5
+   ],
+   "h": 2.105,
+   "min_y": 0.0,
+   "style": [
+    "salvage-tech"
+   ],
+   "venues": [
+    "workshop",
+    "hangar",
+    "dock"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:salvage:OS_25_Pressure_Manifold",
+   "set": "salvage",
+   "id": "OS_25_Pressure_Manifold",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    1.1,
+    0.7
+   ],
+   "h": 1.18,
+   "min_y": 0.0,
+   "style": [
+    "salvage-tech"
+   ],
+   "venues": [
+    "workshop",
+    "hangar",
+    "dock"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:salvage:OS_26_Vent_Unit",
+   "set": "salvage",
+   "id": "OS_26_Vent_Unit",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    1.1,
+    0.9
+   ],
+   "h": 0.9,
+   "min_y": 0.0,
+   "style": [
+    "salvage-tech"
+   ],
+   "venues": [
+    "workshop",
+    "hangar",
+    "dock"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:salvage:OS_27_Antenna",
+   "set": "salvage",
+   "id": "OS_27_Antenna",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.9,
+    0.795
+   ],
+   "h": 2.4,
+   "min_y": 0.0,
+   "style": [
+    "salvage-tech"
+   ],
+   "venues": [
+    "workshop",
+    "hangar",
+    "dock"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:salvage:OS_28_Service_Cart",
+   "set": "salvage",
+   "id": "OS_28_Service_Cart",
+   "category": "vehicle",
+   "kind": "prop",
+   "foot": [
+    1.16,
+    0.75
+   ],
+   "h": 0.998,
+   "min_y": 0.02,
+   "style": [
+    "salvage-tech"
+   ],
+   "venues": [
+    "workshop",
+    "hangar",
+    "dock"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:salvage:OS_29_Engine_Parts",
+   "set": "salvage",
+   "id": "OS_29_Engine_Parts",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    1.59,
+    0.92
+   ],
+   "h": 0.41,
+   "min_y": 0.0,
+   "style": [
+    "salvage-tech"
+   ],
+   "venues": [
+    "workshop",
+    "hangar",
+    "dock"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:salvage:OS_30_Warning_Bollard",
+   "set": "salvage",
+   "id": "OS_30_Warning_Bollard",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.4,
+    0.4
+   ],
+   "h": 1.02,
+   "min_y": 0.0,
+   "style": [
+    "salvage-tech"
+   ],
+   "venues": [
+    "workshop",
+    "hangar",
+    "dock"
+   ],
+   "licensed": true,
+   "licence": "licensed: use and modify, no redistribution",
+   "maker": "Cozy Ronin"
+  },
+  {
+   "key": "tp:scifi:Prop_AccessPoint",
+   "set": "scifi",
+   "id": "Prop_AccessPoint",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.441,
+    1.296
+   ],
+   "h": 0.468,
+   "min_y": 1.11,
+   "style": [
+    "ancient-tech"
+   ],
+   "venues": [
+    "ancient-interior",
+    "lab",
+    "hangar"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Quaternius"
+  },
+  {
+   "key": "tp:scifi:Prop_Barrel_Large",
+   "set": "scifi",
+   "id": "Prop_Barrel_Large",
+   "category": "container",
+   "kind": "prop",
+   "foot": [
+    0.508,
+    0.532
+   ],
+   "h": 1.103,
+   "min_y": 0.01,
+   "style": [
+    "ancient-tech"
+   ],
+   "venues": [
+    "ancient-interior",
+    "lab",
+    "hangar"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Quaternius"
+  },
+  {
+   "key": "tp:scifi:Prop_Computer",
+   "set": "scifi",
+   "id": "Prop_Computer",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.743,
+    0.562
+   ],
+   "h": 1.593,
+   "min_y": 0.0,
+   "style": [
+    "ancient-tech"
+   ],
+   "venues": [
+    "ancient-interior",
+    "lab",
+    "hangar"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Quaternius"
+  },
+  {
+   "key": "tp:scifi:Prop_Crate3",
+   "set": "scifi",
+   "id": "Prop_Crate3",
+   "category": "container",
+   "kind": "prop",
+   "foot": [
+    1.0,
+    1.0
+   ],
+   "h": 1.0,
+   "min_y": -0.5,
+   "style": [
+    "ancient-tech"
+   ],
+   "venues": [
+    "ancient-interior",
+    "lab",
+    "hangar"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Quaternius"
+  },
+  {
+   "key": "tp:scifi:Prop_Light_Floor",
+   "set": "scifi",
+   "id": "Prop_Light_Floor",
+   "category": "lighting",
+   "kind": "prop",
+   "foot": [
+    1.333,
+    0.525
+   ],
+   "h": 0.209,
+   "min_y": 0.0,
+   "style": [
+    "ancient-tech"
+   ],
+   "venues": [
+    "ancient-interior",
+    "lab",
+    "hangar"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Quaternius"
+  },
+  {
+   "key": "tp:scifi:Prop_Pipe_Thick_Straight",
+   "set": "scifi",
+   "id": "Prop_Pipe_Thick_Straight",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    0.535,
+    4.0
+   ],
+   "h": 0.535,
+   "min_y": -0.27,
+   "style": [
+    "ancient-tech"
+   ],
+   "venues": [
+    "ancient-interior",
+    "lab",
+    "hangar"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Quaternius"
+  },
+  {
+   "key": "tp:scifi:Prop_Pod",
+   "set": "scifi",
+   "id": "Prop_Pod",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    2.128,
+    2.128
+   ],
+   "h": 4.127,
+   "min_y": 0.0,
+   "style": [
+    "ancient-tech"
+   ],
+   "venues": [
+    "ancient-interior",
+    "lab",
+    "hangar"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Quaternius"
+  },
+  {
+   "key": "tp:scifi:Prop_Vent_Big",
+   "set": "scifi",
+   "id": "Prop_Vent_Big",
+   "category": "machinery",
+   "kind": "prop",
+   "foot": [
+    2.0,
+    0.976
+   ],
+   "h": 0.069,
+   "min_y": -0.07,
+   "style": [
+    "ancient-tech"
+   ],
+   "venues": [
+    "ancient-interior",
+    "lab",
+    "hangar"
+   ],
+   "licensed": false,
+   "licence": "CC0",
+   "maker": "Quaternius"
+  },
+  {
+   "key": "tp:tavern:trn_AnimalRug_Bear",
+   "set": "tavern",
+   "id": "trn_AnimalRug_Bear",
+   "category": "textile",
+   "kind": "prop",
+   "foot": [
+    1.269,
+    1.673
+   ],
+   "h": 0.027,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_AnimalRug_Cow",
+   "set": "tavern",
+   "id": "trn_AnimalRug_Cow",
+   "category": "textile",
+   "kind": "prop",
+   "foot": [
+    1.269,
+    1.673
+   ],
+   "h": 0.027,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_AnimalRug_Wolf",
+   "set": "tavern",
+   "id": "trn_AnimalRug_Wolf",
+   "category": "textile",
+   "kind": "prop",
+   "foot": [
+    1.269,
+    1.673
+   ],
+   "h": 0.027,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_Apple_Green",
+   "set": "tavern",
+   "id": "trn_Apple_Green",
+   "category": "food",
+   "kind": "prop",
+   "foot": [
+    0.107,
+    0.107
+   ],
+   "h": 0.104,
+   "min_y": -0.06,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_Apple_Red",
+   "set": "tavern",
+   "id": "trn_Apple_Red",
+   "category": "food",
+   "kind": "prop",
+   "foot": [
+    0.107,
+    0.107
+   ],
+   "h": 0.104,
+   "min_y": -0.06,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_BarStool",
+   "set": "tavern",
+   "id": "trn_BarStool",
+   "category": "seat",
+   "kind": "furniture",
+   "foot": [
+    0.498,
+    0.498
+   ],
+   "h": 0.827,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_Barrel",
+   "set": "tavern",
+   "id": "trn_Barrel",
+   "category": "container",
+   "kind": "prop",
+   "foot": [
+    1.182,
+    1.209
+   ],
+   "h": 0.998,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_BarrelStand",
+   "set": "tavern",
+   "id": "trn_BarrelStand",
+   "category": "kitchen",
+   "kind": "prop",
+   "foot": [
+    0.725,
+    0.399
+   ],
+   "h": 0.201,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_BarrelTap",
+   "set": "tavern",
+   "id": "trn_BarrelTap",
+   "category": "kitchen",
+   "kind": "prop",
+   "foot": [
+    0.022,
+    0.083
+   ],
+   "h": 0.099,
+   "min_y": 0.11,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_BedsideTable",
+   "set": "tavern",
+   "id": "trn_BedsideTable",
+   "category": "table",
+   "kind": "furniture",
+   "foot": [
+    1.02,
+    0.638
+   ],
+   "h": 0.936,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_Bench",
+   "set": "tavern",
+   "id": "trn_Bench",
+   "category": "seat",
+   "kind": "furniture",
+   "foot": [
+    1.8,
+    0.4
+   ],
+   "h": 0.57,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_BottleLong",
+   "set": "tavern",
+   "id": "trn_BottleLong",
+   "category": "tableware",
+   "kind": "prop",
+   "foot": [
+    0.128,
+    0.128
+   ],
+   "h": 0.465,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_BottleShort",
+   "set": "tavern",
+   "id": "trn_BottleShort",
+   "category": "tableware",
+   "kind": "prop",
+   "foot": [
+    0.236,
+    0.236
+   ],
+   "h": 0.322,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_Bowl",
+   "set": "tavern",
+   "id": "trn_Bowl",
+   "category": "tableware",
+   "kind": "prop",
+   "foot": [
+    0.363,
+    0.363
+   ],
+   "h": 0.086,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_Candelabra",
+   "set": "tavern",
+   "id": "trn_Candelabra",
+   "category": "lighting",
+   "kind": "prop",
+   "foot": [
+    0.914,
+    0.277
+   ],
+   "h": 0.679,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_Candle",
+   "set": "tavern",
+   "id": "trn_Candle",
+   "category": "lighting",
+   "kind": "prop",
+   "foot": [
+    0.084,
+    0.083
+   ],
+   "h": 0.265,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_CandleCup",
+   "set": "tavern",
+   "id": "trn_CandleCup",
+   "category": "lighting",
+   "kind": "prop",
+   "foot": [
+    0.356,
+    0.257
+   ],
+   "h": 0.181,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_CandleStand",
+   "set": "tavern",
+   "id": "trn_CandleStand",
+   "category": "lighting",
+   "kind": "prop",
+   "foot": [
+    0.241,
+    0.241
+   ],
+   "h": 0.608,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_Candle_full",
+   "set": "tavern",
+   "id": "trn_Candle_full",
+   "category": "lighting",
+   "kind": "prop",
+   "foot": [
+    0.087,
+    0.085
+   ],
+   "h": 0.31,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_Candle_half",
+   "set": "tavern",
+   "id": "trn_Candle_half",
+   "category": "lighting",
+   "kind": "prop",
+   "foot": [
+    0.097,
+    0.093
+   ],
+   "h": 0.175,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_Carrot",
+   "set": "tavern",
+   "id": "trn_Carrot",
+   "category": "food",
+   "kind": "prop",
+   "foot": [
+    0.374,
+    0.1
+   ],
+   "h": 0.099,
+   "min_y": -0.05,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_Cauldron",
+   "set": "tavern",
+   "id": "trn_Cauldron",
+   "category": "kitchen",
+   "kind": "prop",
+   "foot": [
+    1.082,
+    0.86
+   ],
+   "h": 0.819,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_ChairSimple",
+   "set": "tavern",
+   "id": "trn_ChairSimple",
+   "category": "seat",
+   "kind": "furniture",
+   "foot": [
+    0.866,
+    0.816
+   ],
+   "h": 1.199,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_Chandelier",
+   "set": "tavern",
+   "id": "trn_Chandelier",
+   "category": "lighting",
+   "kind": "prop",
+   "foot": [
+    0.673,
+    0.673
+   ],
+   "h": 1.209,
+   "min_y": -1.18,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_ChandelierBottom",
+   "set": "tavern",
+   "id": "trn_ChandelierBottom",
+   "category": "lighting",
+   "kind": "prop",
+   "foot": [
+    0.964,
+    1.095
+   ],
+   "h": 0.809,
+   "min_y": -1.48,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_Cheese",
+   "set": "tavern",
+   "id": "trn_Cheese",
+   "category": "food",
+   "kind": "prop",
+   "foot": [
+    0.76,
+    0.76
+   ],
+   "h": 0.291,
+   "min_y": 0.01,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_CupCeramic",
+   "set": "tavern",
+   "id": "trn_CupCeramic",
+   "category": "tableware",
+   "kind": "prop",
+   "foot": [
+    0.214,
+    0.163
+   ],
+   "h": 0.165,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_CupMetal",
+   "set": "tavern",
+   "id": "trn_CupMetal",
+   "category": "tableware",
+   "kind": "prop",
+   "foot": [
+    0.305,
+    0.209
+   ],
+   "h": 0.241,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_Cupboard",
+   "set": "tavern",
+   "id": "trn_Cupboard",
+   "category": "storage",
+   "kind": "furniture",
+   "foot": [
+    1.531,
+    1.167
+   ],
+   "h": 2.654,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_Firepit",
+   "set": "tavern",
+   "id": "trn_Firepit",
+   "category": "lighting",
+   "kind": "prop",
+   "foot": [
+    1.924,
+    1.937
+   ],
+   "h": 0.459,
+   "min_y": -0.03,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_Fireplace",
+   "set": "tavern",
+   "id": "trn_Fireplace",
+   "category": "lighting",
+   "kind": "prop",
+   "foot": [
+    2.198,
+    1.78
+   ],
+   "h": 2.019,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_Fireplace_Tube",
+   "set": "tavern",
+   "id": "trn_Fireplace_Tube",
+   "category": "lighting",
+   "kind": "prop",
+   "foot": [
+    1.061,
+    0.78
+   ],
+   "h": 1.0,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_FlourSack",
+   "set": "tavern",
+   "id": "trn_FlourSack",
+   "category": "food",
+   "kind": "prop",
+   "foot": [
+    0.483,
+    0.696
+   ],
+   "h": 0.227,
+   "min_y": -0.01,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_Jug",
+   "set": "tavern",
+   "id": "trn_Jug",
+   "category": "tableware",
+   "kind": "prop",
+   "foot": [
+    0.471,
+    0.287
+   ],
+   "h": 0.396,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_Lamp",
+   "set": "tavern",
+   "id": "trn_Lamp",
+   "category": "lighting",
+   "kind": "prop",
+   "foot": [
+    1.022,
+    0.391
+   ],
+   "h": 0.622,
+   "min_y": -0.48,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_Log",
+   "set": "tavern",
+   "id": "trn_Log",
+   "category": "container",
+   "kind": "prop",
+   "foot": [
+    0.099,
+    0.531
+   ],
+   "h": 0.091,
+   "min_y": -0.04,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_Pantry",
+   "set": "tavern",
+   "id": "trn_Pantry",
+   "category": "storage",
+   "kind": "furniture",
+   "foot": [
+    1.47,
+    0.562
+   ],
+   "h": 2.115,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_Pillow",
+   "set": "tavern",
+   "id": "trn_Pillow",
+   "category": "textile",
+   "kind": "prop",
+   "foot": [
+    0.421,
+    0.649
+   ],
+   "h": 0.201,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_Plate",
+   "set": "tavern",
+   "id": "trn_Plate",
+   "category": "tableware",
+   "kind": "prop",
+   "foot": [
+    0.342,
+    0.342
+   ],
+   "h": 0.03,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_Rack",
+   "set": "tavern",
+   "id": "trn_Rack",
+   "category": "container",
+   "kind": "prop",
+   "foot": [
+    2.0,
+    0.6
+   ],
+   "h": 0.459,
+   "min_y": -0.4,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_SmallStool",
+   "set": "tavern",
+   "id": "trn_SmallStool",
+   "category": "seat",
+   "kind": "furniture",
+   "foot": [
+    0.819,
+    0.412
+   ],
+   "h": 0.561,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_TableCloth_Flat",
+   "set": "tavern",
+   "id": "trn_TableCloth_Flat",
+   "category": "textile",
+   "kind": "prop",
+   "foot": [
+    0.715,
+    0.726
+   ],
+   "h": 0.025,
+   "min_y": 0.01,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_TableCloth_Hanging",
+   "set": "tavern",
+   "id": "trn_TableCloth_Hanging",
+   "category": "textile",
+   "kind": "prop",
+   "foot": [
+    0.725,
+    0.75
+   ],
+   "h": 0.382,
+   "min_y": -0.34,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_TableExtraLong",
+   "set": "tavern",
+   "id": "trn_TableExtraLong",
+   "category": "table",
+   "kind": "furniture",
+   "foot": [
+    4.4,
+    1.0
+   ],
+   "h": 0.85,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_TableLong",
+   "set": "tavern",
+   "id": "trn_TableLong",
+   "category": "table",
+   "kind": "furniture",
+   "foot": [
+    2.4,
+    1.0
+   ],
+   "h": 0.85,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_TableRound",
+   "set": "tavern",
+   "id": "trn_TableRound",
+   "category": "table",
+   "kind": "furniture",
+   "foot": [
+    1.773,
+    1.773
+   ],
+   "h": 1.11,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  },
+  {
+   "key": "tp:tavern:trn_Tomato",
+   "set": "tavern",
+   "id": "trn_Tomato",
+   "category": "food",
+   "kind": "prop",
+   "foot": [
+    0.129,
+    0.129
+   ],
+   "h": 0.122,
+   "min_y": 0.0,
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ],
+   "licensed": true,
+   "licence": "licensed: free for any purpose, kept private",
+   "maker": "SOI"
+  }
+ ]
+}

@@ -14,7 +14,11 @@ Without the submodule (a public checkout) the streamer stays idle and the tests 
 The landform pass of a station (`krator/biome_testbed_landforms.gd`) draws its boulders on these meshes when
 `KRATOR_KTP_ROCKS=1` (or `ktp_rocks` set before it enters the tree): the same placement and counts, the meshes seated by
 their own low points. `xanadu_open.gd` runs the streamer on the drawn world (`--no-rocks` turns it off), keeping out of
-every station's box (rule 8), the town cuts and footprints; a shot job may frame a rock with `"rocks_frame": "<class>"`.
+every station's box (rule 8: the boxes the stations register with `xanadu/xa_site_gate.gd`, since the drawn region
+has no sites: God's Hearth, Oidong and the High Rift, the Twins and the Catch), the town cuts and footprints; a shot job may frame a rock with `"rocks_frame": "<class>"`.
+`ehighlands_open.gd` runs it on the Eastern Highlands' region ground (`_setup_rocks`, `--no-rocks`): kept out of every settlement's
+seat box, the cairns and the megaliths, and off the region's trails through `EhTrails.trail_near` (the scatter's ctx
+`trail_near` Callable, for a ground without its own). Test: `tests/third_party/ehighlands_rocks_test.gd`.
 
 **The instance signal** (`rock_triplanar.gdshader`, `use_instance`): `COLOR.rgb` the bake's rock colour (linear, mixed in
 at `tint_mix`), `COLOR.a` the ground's height for the skirt, `INSTANCE_CUSTOM.rgb` the soil colour, `INSTANCE_CUSTOM.a`

@@ -38,10 +38,11 @@ static func path_of(set_id: String, piece_id: String) -> String:
 	return "%s/%s/%s.%s" % [ROOT, S.get("dir", ""), piece_id, S.get("ext", "gltf")]
 
 
-## the private submodule of licensed packs is checked out (its README is the marker)
+## the private submodule of licensed packs is checked out (its README is the marker). KRATOR_NO_LICENSED=1 runs a scene as
+## a public checkout sees it (a shot or a test of the CC0 fallbacks)
 static func licensed_present() -> bool:
 	if _licensed < 0:
-		_licensed = 1 if FileAccess.file_exists(LICENSED + "/README.md") else 0
+		_licensed = 1 if FileAccess.file_exists(LICENSED + "/README.md") and OS.get_environment("KRATOR_NO_LICENSED") != "1" else 0
 		if _licensed == 0:
 			print("KThirdParty: the licensed packs (", LICENSED, ") are not checked out: their sets are skipped")
 	return _licensed == 1
