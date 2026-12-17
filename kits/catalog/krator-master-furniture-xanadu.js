@@ -2875,30 +2875,30 @@ FURN({
         xwWheel8(g, w * 0.5, h * 0.5, h * 0.30, F.css(gd), 2);
       }, 'cloth');
     }
-    /* 1. Fluted silver Persian-profile dream-ewer with curved spout & S-handle (-0.72) */
-    F.lathe(-0.72, 0.86, -0.06, [
+    /* 1. Fluted silver Persian-profile dream-ewer with curved spout & S-handle (-0.78) */
+    F.lathe(-0.78, 0.86, -0.06, [
       [0.065, 0], [0.045, 0.03], [0.115, 0.11], [0.095, 0.19], [0.038, 0.24], [0.058, 0.28]
     ], 0, F.col('ancientWhite'), 'metal', { nu: 20, flute: { n: 14, amp: 0.04 } });
-    F.dome(-0.72, 1.14, -0.06, 0.048, 0.035, 0, gd, 'gold');
-    F.tube([[-0.63, 0.98, -0.06], [-0.55, 1.07, -0.06], [-0.52, 1.12, -0.06]], 0.011, F.col('ancientWhite'), 'metal', { seg: 7 });
-    F.tube([[-0.79, 1.10, -0.06], [-0.85, 1.03, -0.06], [-0.81, 0.94, -0.06]], 0.010, gd, 'gold', { seg: 7 });
-    /* 2. Glazed amber honey-baluster jar with red silk cloth tie & wooden dipper (-0.36) */
-    F.lathe(-0.36, 0.86, -0.08, [[0.075, 0], [0.115, 0.09], [0.105, 0.17], [0.068, 0.21], [0.082, 0.23]], 0, F.col('honeyGold'), 'ceramic', { nu: 18 });
-    F.dome(-0.36, 1.08, -0.08, 0.088, 0.04, 0, F.col('lacquerRed'), 'cloth');
-    /* 3. Brass-hooped rosewood milk pail with creamy meniscus & silver ladle (0.0) */
-    F.lathe(0, 0.86, -0.08, [[0.105, 0], [0.125, 0.18], [0.120, 0.22]], 0, F.col('timberRoseLight'), 'wood', { nu: 18, double: true });
-    for (const hy of [0.90, 1.02]) F.cyl(0, hy, -0.08, 0.124, 0.02, 0, br, 'metal');
-    F.cyl(0, 1.04, -0.08, 0.112, 0.016, 0, F.col('milkCream'), 'glass');
-    F.rod(0.03, 1.04, -0.08, 0.12, 1.14, 0.02, 0.008, F.col('ancientWhite'), 'metal');
-    /* 4. Lobed celadon lotus-petal steeping bowl floating lotus blossoms (0.36) */
-    F.lathe(0.36, 0.86, -0.04, [[0.09, 0], [0.18, 0.06], [0.20, 0.13]], 0, F.col('clayCeladon'), 'ceramic', { nu: 22, double: true, lobes: { n: 12, amp: 0.06 } });
-    F.cyl(0.36, 0.96, -0.04, 0.175, 0.015, 0, F.col('azureGlass'), 'glass');
-    for (const [lx, lz] of [[0.32, -0.06], [0.41, -0.01]]) F.dome(lx, 0.975, lz, 0.032, 0.022, 0, F.col('silkRose'), 'cloth');
+    F.dome(-0.78, 1.14, -0.06, 0.048, 0.035, 0, gd, 'gold');
+    F.tube([[-0.69, 0.98, -0.06], [-0.61, 1.07, -0.06], [-0.58, 1.12, -0.06]], 0.011, F.col('ancientWhite'), 'metal', { seg: 7 });
+    F.tube([[-0.85, 1.10, -0.06], [-0.91, 1.03, -0.06], [-0.87, 0.94, -0.06]], 0.010, gd, 'gold', { seg: 7 });
+    /* 2. Glazed amber honey-baluster jar with red silk cloth tie & wooden dipper (-0.42) */
+    F.lathe(-0.42, 0.86, -0.08, [[0.075, 0], [0.115, 0.09], [0.105, 0.17], [0.068, 0.21], [0.082, 0.23]], 0, F.col('honeyGold'), 'ceramic', { nu: 18 });
+    F.dome(-0.42, 1.08, -0.08, 0.088, 0.04, 0, F.col('lacquerRed'), 'cloth');
+    /* 3. Brass-hooped rosewood milk pail with creamy meniscus & silver ladle (-0.12) */
+    F.lathe(-0.12, 0.86, -0.08, [[0.105, 0], [0.125, 0.18], [0.120, 0.22]], 0, F.col('timberRoseLight'), 'wood', { nu: 18, double: true });
+    for (const hy of [0.90, 1.02]) F.cyl(-0.12, hy, -0.08, 0.124, 0.02, 0, br, 'metal');
+    F.cyl(-0.12, 1.04, -0.08, 0.112, 0.016, 0, F.col('milkCream'), 'glass');
+    F.rod(-0.09, 1.04, -0.08, 0.0, 1.14, 0.02, 0.008, F.col('ancientWhite'), 'metal');
+    /* 4. Lobed celadon lotus-petal steeping bowl floating lotus blossoms (0.24, set back from the cup tray: it overlapped it) */
+    F.lathe(0.24, 0.86, -0.12, [[0.09, 0], [0.18, 0.06], [0.20, 0.13]], 0, F.col('clayCeladon'), 'ceramic', { nu: 22, double: true, lobes: { n: 12, amp: 0.06 } });
+    F.cyl(0.24, 0.96, -0.12, 0.175, 0.015, 0, F.col('azureGlass'), 'glass');
+    for (const [lx, lz] of [[0.20, -0.14], [0.29, -0.09]]) F.dome(lx, 0.975, lz, 0.032, 0.022, 0, F.col('silkRose'), 'cloth');
     /* 5. Galleried red-lacquer tray holding 8 turned lapis-glazed sacrament cups (0.68) */
-    F.box(0.68, 0.86, 0.16, 0.54, 0.022, 0.36, 0, F.col('lacquerRed'), 'lacquer');
-    for (const sz of [-0.17, 0.17]) F.box(0.68, 0.88, 0.16 + sz, 0.54, 0.024, 0.02, 0, gd, 'gold');
+    F.box(0.68, 0.86, 0.20, 0.54, 0.022, 0.36, 0, F.col('lacquerRed'), 'lacquer');
+    for (const sz of [-0.17, 0.17]) F.box(0.68, 0.88, 0.20 + sz, 0.54, 0.024, 0.02, 0, gd, 'gold');
     for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) {
-      const cx = 0.49 + c * 0.125, cz = 0.08 + r * 0.16;
+      const cx = 0.49 + c * 0.125, cz = 0.12 + r * 0.16;
       F.lathe(cx, 0.882, cz, [[0.022, 0], [0.038, 0.035], [0.042, 0.062]], 0, F.col('lapis'), 'ceramic', { nu: 14, double: true });
       F.cyl(cx, 0.935, cz, 0.036, 0.008, 0, F.col('milkCream'), 'glass');
     }

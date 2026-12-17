@@ -623,6 +623,10 @@ func _setup_world() -> void:
 	var t0 := Time.get_ticks_msec()
 	metrics["ground_loaded"] = ground.load_data()
 	if metrics["ground_loaded"]:
+		# level pads under the lots a site names (its open pavilions): cut into the grid before the ground is drawn
+		var pads := _ground_pads()
+		if not pads.is_empty():
+			ground.level_pads(pads)
 		ground.build(terrain_root, water_root)
 		if _cli_ground_debug > 0:
 			(ground.get("mat_ground") as ShaderMaterial).set_shader_parameter("debug_mode", _cli_ground_debug)
@@ -642,6 +646,12 @@ func _setup_world() -> void:
 	for k2: String in town.stats.keys():
 		stats[k2] = town.stats[k2]
 	_setup_sim()
+
+
+## the level pads a site cuts into its ground before it is drawn (EsperGround.level_pads): none here; Erewhon levels
+## under its open-sided lots
+func _ground_pads() -> Array:
+	return []
 
 
 func _setup_sim() -> void:

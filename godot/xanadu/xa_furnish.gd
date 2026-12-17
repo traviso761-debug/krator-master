@@ -8,8 +8,10 @@ extends RefCounted
 ## `EsInteriors.plan_room` (fractions of a box, each piece slid clear of the ones before it, of the doors' swing and of the
 ## box's edges, or dropped and counted). A hollow kit building (`XaRooms.walkable`: the Xanadu and Qiblai packs drawn round
 ## their interior set items' rooms, 2026-12-05) is furnished room by room on every storey, each room by its kind (KINDS);
-## any other by its ROOMS table on the ground floor of the kit piece's `lighting.interiorBox`. Ceiling and table-top
-## pieces are not placed.
+## any other by its ROOMS table on the ground floor of the kit piece's `lighting.interiorBox`. A kit key in COMPOSED (the
+## teahouse, 2026-12-16) is composed instead: groups in metres round host pieces, a layout seeded by the lot's id, set
+## pieces on table tops and lanterns from the ceiling (records with `layer`), and its lamps (`plan_lot(L)["lamps"]`). Other
+## kinds place no ceiling or table-top pieces yet.
 ##
 ## Pieces load from the Xanadu subset pack (`tools/vehicles_pack.py --export-glb catalog-props --only
 ## <XaFurnish.catalog_keys()> --out godot/data/xanadu/props`), else the full catalog pack.
@@ -108,6 +110,111 @@ const TEAHOUSE_ROOM := [
 	["xanadu_common_wall_shelves", 0.0, 0.2, 1],
 	["xanadu_common_lamp", 1.0, 0.2, 3],
 ]
+
+# ------------------------------------------------------------------------------------------------ composed rooms
+## A composed room (the asset-pack study's job B, 2026-12-16; ideas 20-22, 25, 26): pieces come in groups set out in
+## metres round a host piece, round one focus on the line of sight from the door, the walking line from the door to the
+## focus kept clear, and what the kit piece itself stands on its floor (KIT_TAKEN: the teahouse's six seating daises with
+## their mats, and its columns) kept clear too: the kit's daises are hosts, dressed in place (their tables, tea and lanterns).
+## The lot's id seeds the layout, its mirror, which dais takes which table and a few degrees of turn on the loose pieces,
+## so two teahouses side by side differ. Its lamps light it (LAMPS: the lamp pool).
+## A layout: {aisle: half width of the walking line, rows, groups, on}. Metres in the room's frame: u across from the
+## room's middle line (+ toward +x), v in from its back wall (0 the back, past the room's depth clamps to the front); a
+## piece is clamped into the room by its half size, so u or v beyond the walls lands it flush.
+##   row:   [key, u, v, q]                       a floor piece (the first row is the room's focus)
+##   group: [group name, u, v, q]                TEA_GROUPS: a host, its companions at [du, dv] metres in the host's frame
+##                                               (+dv toward the host's front), its rug, the set on its top, its lantern
+##   on:    [key or [keys], u, v, q, y, layer]   a piece on the kit's own geometry (a dais top) or hung (y "ceiling"): no
+##                                               floor test; a list of keys is a choice by the lot's seed ("" none)
+## the kit's six seating bays (kits/xanadu xa_teahouse, measured by tests/xa_teahouse_kit_probe.gd): each a dark low table,
+## its top 0.35 m over the floor, a tall vessel in its middle and a cushion at each end. The seed lays a tea service on
+## the table beside the vessel (on the aisle side, turned along the table) or leaves it bare, and hangs a lantern over most.
+const TEA_DAIS_TOP := 0.35
+const TEA_DAISES := [
+	[["xaset_tea_service", "xaset_tea_service", ""], -3.165, 2.0, 1, TEA_DAIS_TOP, "surface"],
+	[["xaset_tea_service", ""], -3.165, 5.125, 1, TEA_DAIS_TOP, "surface"],
+	[["xaset_tea_service", "xaset_tea_service", ""], -3.165, 8.5, 1, TEA_DAIS_TOP, "surface"],
+	[["xaset_tea_service", "xaset_tea_service", ""], 3.165, 2.0, 3, TEA_DAIS_TOP, "surface"],
+	[["xaset_tea_service", ""], 3.165, 5.125, 3, TEA_DAIS_TOP, "surface"],
+	[["xaset_tea_service", "xaset_tea_service", ""], 3.165, 8.5, 3, TEA_DAIS_TOP, "surface"],
+	[["xaset_lantern_cluster"], -3.615, 2.0, 0, "ceiling", "ceiling"],
+	[["xaset_lantern_cluster", "xaset_lantern_cluster", ""], -3.615, 5.125, 0, "ceiling", "ceiling"],
+	[["xaset_lantern_cluster"], -3.615, 8.5, 0, "ceiling", "ceiling"],
+	[["xaset_lantern_cluster"], 3.615, 2.0, 0, "ceiling", "ceiling"],
+	[["xaset_lantern_cluster", "xaset_lantern_cluster", ""], 3.615, 5.125, 0, "ceiling", "ceiling"],
+	[["xaset_lantern_cluster"], 3.615, 8.5, 0, "ceiling", "ceiling"],
+]
+const TEAHOUSE_LAYOUTS := [
+	{"name": "counter left", "aisle": 0.85, "rows": [
+		["xanadu_common_tea_copper", 0.0, 0.0, 0],
+		["xanadu_court_lamp", -1.2, 0.25, 0], ["xanadu_court_lamp", 1.2, 0.25, 0],
+		["xanadu_common_wall_shelves", -4.3, 0.0, 0], ["xanadu_common_wall_shelves", 4.3, 0.0, 0],
+		["xanadu_common_cup_table", -1.4, 2.4, 1],
+		["xanadu_court_lamp", -9.0, 3.6, 1], ["xanadu_court_lamp", 9.0, 6.75, 3],
+		["xanadu_common_keeper_lamp", 9.0, 3.6, 3], ["xanadu_common_keeper_lamp", -9.0, 6.75, 1],
+	], "groups": [["strip", 1.4, 7.4, 1], ["strip", -1.4, 7.6, 1]], "on": TEA_DAISES},
+	{"name": "counter right", "aisle": 0.85, "rows": [
+		["xanadu_common_tea_copper", 0.0, 0.0, 0],
+		["xanadu_common_keeper_lamp", -1.1, 0.2, 0], ["xanadu_common_keeper_lamp", 1.1, 0.2, 0],
+		["xanadu_common_wall_shelves", -4.3, 0.0, 0], ["xanadu_court_censer", 4.3, 0.3, 0],
+		["xanadu_common_cup_table", 1.4, 2.4, 3],
+		["xanadu_court_lamp", -9.0, 6.75, 1], ["xanadu_court_lamp", 9.0, 6.75, 3],
+		["xanadu_common_wall_shelves", -9.0, 3.6, 1],
+	], "groups": [["strip", -1.4, 4.4, 1], ["strip", 1.4, 7.8, 3]], "on": TEA_DAISES},
+]
+## the groups: host, its companions [key, du, dv, q, loose], the rug [key, q, du, dv] (or none), the set laid on the host's
+## top, the lantern hung over it
+const TEA_GROUPS := {
+	# in the middle strip between the walking line and a dais: the catalog's folding tea table (laid with its own tea
+	# things), a stool at each end
+	"strip": {"host": "xanadu_caravan_folding_tea_table", "hang": "xaset_lantern_cluster",
+		"with": [["xanadu_common_stool", -0.82, 0.0, 1, true], ["xanadu_common_stool", 0.82, 0.0, 3, true]]},
+}
+## what a kit piece itself stands on its floor (its daises with their mats, its columns), measured from its drawn mesh by
+## tests/xa_teahouse_kit_probe.gd (which checks every measured cell lies in one): [u0, v0, u1, v1] in the piece's frame
+const KIT_TAKEN := {"xa_teahouse": [
+	[-5.24, -3.99, -1.99, -2.49], [-5.24, -0.74, -1.99, 0.51], [-5.24, 2.51, -1.99, 4.01],
+	[1.99, -3.99, 5.26, -2.49], [1.99, -0.74, 5.26, 0.51], [1.99, 2.51, 5.26, 4.01],
+	[-3.24, -5.24, -2.74, -4.74], [2.76, -5.24, 3.26, -4.74], [-3.24, 4.76, -2.74, 5.26], [2.76, 4.76, 3.26, 5.26],
+]}
+## the kit keys whose rooms are composed (XA_COMPOSED=0 in the environment lays them by their ROOMS table, as before: the
+## comparison shots)
+const COMPOSED := {"xa_teahouse": TEAHOUSE_LAYOUTS}
+## a loose piece's turn: LOOSE_TURN degrees at most each way, by the lot's seed (wall pieces, tables and beds stay square)
+const LOOSE_TURN := 12.0
+
+## set pieces: each one mesh, made at load from the catalog's own pieces (one record buys the whole set, and its parts never
+## float apart). [key, x, y, z, ry degrees, scale] in the set's frame; w, d, h its footprint (the host's) and height.
+const SETS := {
+	"xaset_laid_table": {"w": 1.0, "d": 0.73, "h": 0.74, "parts": [
+		["xanadu_common_low_table", 0.0, 0.0, 0.0, 0.0, 1.0],
+		["generic_tea_set", -0.12, 0.435, 0.02, 8.0, 1.0],
+		["xanadu_court_bowl", 0.28, 0.435, -0.12, 0.0, 0.8],
+		["xanadu_common_bowl", 0.3, 0.435, 0.18, 30.0, 0.55],
+		["xanadu_common_candle", -0.4, 0.435, -0.24, 0.0, 1.0]]},
+	"xaset_tea_service": {"w": 0.8, "d": 0.4, "h": 0.32, "parts": [
+		["generic_tea_set", 0.0, 0.0, 0.0, 0.0, 1.0],
+		["generic_poor_jug", -0.3, 0.0, 0.04, 20.0, 0.9],
+		["xanadu_common_bowl", 0.3, 0.0, 0.02, 0.0, 0.7]]},
+	# three lanterns at three drops from one ceiling hook
+	# three small lanterns at staggered drops (0.6 to 0.48 of the catalog's 0.85 m lantern, so they read as lanterns
+	# over a table and not as cabinets at eye level)
+	"xaset_lantern_cluster": {"w": 0.6, "d": 0.6, "h": 0.78, "parts": [
+		["xanadu_common_hanging", 0.0, 0.27, 0.0, 0.0, 0.6],
+		["xanadu_common_hanging", 0.2, 0.1, 0.12, 40.0, 0.5],
+		["xanadu_common_hanging", -0.2, 0.0, -0.11, 75.0, 0.55]]},
+}
+## the lamps a piece carries: [flame height over its base m, strength, colour, reach m, lit hours [on, off] (0 always:
+## Atmos.glow_lit; -1 dim by day, full at night), forward offset m]
+const LAMPS := {
+	"xaset_lantern_cluster": [0.35, 0.75, "#ffae5c", 6.5, [-1.0, -1.0], 0.0],
+	"xaset_laid_table": [0.76, 0.22, "#ffc27a", 3.0, [0.0, 0.0], 0.0],
+	"xanadu_common_tea_copper": [0.4, 0.55, "#ff7a30", 4.5, [0.0, 0.0], 0.72],
+	"xanadu_court_lamp": [1.68, 0.6, "#ffb066", 6.0, [0.0, 0.0], 0.0],
+	"xanadu_common_lamp": [1.48, 0.5, "#ffb066", 6.0, [0.0, 0.0], 0.0],
+	"xanadu_common_keeper_lamp": [0.3, 0.3, "#ffb066", 3.5, [0.0, 0.0], 0.0],
+	"xanadu_court_censer": [1.3, 0.25, "#ff9040", 3.0, [0.0, 0.0], 0.0],
+}
 const TEMPLE_ROOM := [
 	["xanadu_court_altar", 0.5, 0.0, 0],
 	["xanadu_common_butter_lamp_rack", 0.15, 0.0, 0],
@@ -603,6 +710,8 @@ static var _ib_cache := {}
 static var _proto_cache := {}
 static var _plan_cache := {}
 static var _dims: Dictionary = {}
+static var _heights: Dictionary = {}
+static var _set_protos: Dictionary = {}
 
 
 ## every catalog key a plan can name (the `--only` list of the subset pack)
@@ -626,6 +735,25 @@ static func catalog_keys() -> Array:
 	for t: Array in [SQUARE_PROPS, HALT_PROPS, SHRINE_YARD]:
 		for row: Array in t:
 			ks[row[0]] = true
+	# the composed rooms' pieces, their groups' and the set pieces' parts (a set's own key is no catalog piece)
+	for lays: Array in COMPOSED.values():
+		for lay: Dictionary in lays:
+			for row: Array in (lay["rows"] as Array):
+				ks[row[0]] = true
+	for g: Dictionary in TEA_GROUPS.values():
+		ks[g["host"]] = true
+		if not (g.get("rug", []) as Array).is_empty():
+			ks[(g["rug"] as Array)[0]] = true
+		for k: String in [str(g.get("top", "")), str(g.get("hang", ""))]:
+			if k != "":
+				ks[k] = true
+		for row: Array in (g["with"] as Array):
+			ks[row[0]] = true
+	for s: Dictionary in SETS.values():
+		for row: Array in (s["parts"] as Array):
+			ks[row[0]] = true
+	for sk: String in SETS.keys():
+		ks.erase(sk)
 	var out: Array = ks.keys()
 	out.sort()
 	return out
@@ -674,7 +802,17 @@ static func dims() -> Dictionary:
 			if k.ends_with("#0") and not _dims.has(k.trim_suffix("#0")):
 				var m: Dictionary = protos[k]
 				_dims[k.trim_suffix("#0")] = Vector2(float(m.get("w", 0.0)), float(m.get("d", 0.0)))
+				_heights[k.trim_suffix("#0")] = float(m.get("h", 0.0))
+	for sk: String in SETS.keys():
+		_dims[sk] = Vector2(float(SETS[sk]["w"]), float(SETS[sk]["d"]))
+		_heights[sk] = float(SETS[sk]["h"])
 	return _dims
+
+
+## a piece's height (its catalog record's h; a set's own)
+static func height_of(key: String) -> float:
+	dims()
+	return float(_heights.get(key, 0.0))
 
 
 ## the doors' swing as keep-outs [u, v, half_u, half_v] in the piece's frame (ground-floor doors only)
@@ -718,8 +856,11 @@ static func plan_lot(L: Dictionary) -> Dictionary:
 			# a compound's box: furnish a room of MAX_ROOM in its back left corner
 			ib[3] = minf(float(ib[3]), float(ib[0]) + MAX_ROOM.x)
 			ib[5] = minf(float(ib[5]), float(ib[2]) + MAX_ROOM.y)
-			_plan_into(res, L, ib, door_keepouts(lt, float(ib[1])), ROOMS[rkey][0], str(ROOMS[rkey][1]),
-				maxi(2, int(L.get("people", 4))))
+			if COMPOSED.has(rkey) and str(ROOMS[rkey][1]) == "" and OS.get_environment("XA_COMPOSED") != "0":
+				_compose_into(res, L, ib, door_keepouts(lt, float(ib[1])), COMPOSED[rkey], _ceiling(lt, ib))
+			else:
+				_plan_into(res, L, ib, door_keepouts(lt, float(ib[1])), ROOMS[rkey][0], str(ROOMS[rkey][1]),
+					maxi(2, int(L.get("people", 4))))
 	if cache_k != "":
 		_plan_cache[cache_k] = res
 	var seated := _seated(res, L)
@@ -735,6 +876,14 @@ static func _seated(res: Dictionary, L: Dictionary) -> Dictionary:
 		var r: Dictionary = (r_v as Dictionary).duplicate()
 		r["y"] = float(L.get("y", 0.0)) + float(r["y_local"])
 		(out["records"] as Array).append(r)
+	if res.has("lamps"):
+		out["lamps"] = []
+		for l_v: Variant in (res["lamps"] as Array):
+			var l: Dictionary = (l_v as Dictionary).duplicate()
+			var a: Array = l["at_local"]
+			l["at"] = [float(a[0]), float(L.get("y", 0.0)) + float(a[1]), float(a[2])]
+			(out["lamps"] as Array).append(l)
+		out["room"] = res["room"]
 	return out
 
 
@@ -1021,7 +1170,8 @@ static func _plan_into(res: Dictionary, L: Dictionary, ib: Array, occupied: Arra
 		_occupy(occ, more, D, bed_key)
 		bed_recs.append_array(more)
 	if bed_recs.is_empty() and not rows.is_empty() and bed_class in ["rich", "mid"]:
-		for fb_cls: String in (["mid", "poor"] if bed_class == "rich" else ["poor"]):
+		# the cot last (1.95 m): a 2.0 m upper room takes no other once the catalog's common bed grew to 2.02 m (2026-12-13)
+		for fb_cls: String in (["mid", "poor", "cot"] if bed_class == "rich" else ["poor", "cot"]):
 			var fb_key := str(BEDS[fb_cls][0])
 			var fb_rows: Array = []
 			for q_try: int in [0, 1, 3]:
@@ -1064,6 +1214,224 @@ static func _plan_into(res: Dictionary, L: Dictionary, ib: Array, occupied: Arra
 			for k in range(per_bed):
 				var off: float = 0.0 if (per_bed == 1 or bed_class == "bunk") else (float(k) - 0.5) * 0.5
 				(res["beds"] as Array).append(c + across * off)
+
+
+## FNV-1a of a string: the composed rooms' seed (a lot's id with a salt; never a count of earlier draws)
+static func _hash(s: String) -> int:
+	var h := 2166136261
+	for b: int in s.to_utf8_buffer():
+		h = ((h ^ b) * 16777619) & 0xFFFFFFFF
+	# murmur3's finaliser: salts that differ only in their last character ("on1", "on2") land far apart
+	h ^= h >> 16
+	h = (h * 0x85EBCA6B) & 0xFFFFFFFF
+	h ^= h >> 13
+	h = (h * 0xC2B2AE35) & 0xFFFFFFFF
+	h ^= h >> 16
+	return h
+
+
+## a fraction in [0, 1) from a lot's id and a salt
+static func _unit(id: String, salt: String) -> float:
+	return float(_hash(id + "|" + salt) & 0xFFFFFF) / 16777216.0
+
+
+## the ground storey's ceiling over the interior box (its lowest light fixture's ceilY, else 3 m over the floor)
+static func _ceiling(lt: Dictionary, ib: Array) -> float:
+	var c := INF
+	for f_v: Variant in (lt.get("fixtures", []) as Array):
+		var f: Dictionary = f_v
+		if f.has("ceilY") and float(f.get("floorY", 0.0)) <= float(ib[1]) + 1.0 and float(f["ceilY"]) > float(ib[1]) + 2.2:
+			c = minf(c, float(f["ceilY"]))
+	return minf(c, float(ib[4])) if c != INF else float(ib[1]) + 3.0
+
+
+## a piece's half extents in the room's frame at quarter turn q
+static func _half(D: Dictionary, key: String, q: int, pad: float = 0.0) -> Vector2:
+	var dm: Vector2 = D.get(key, Vector2(0.6, 0.6))
+	return Vector2((dm.y if q % 2 == 1 else dm.x) * 0.5 + pad, (dm.x if q % 2 == 1 else dm.y) * 0.5 + pad)
+
+
+static func _clear(taken: Array, u: float, v: float, h: Vector2) -> bool:
+	for o_v: Variant in taken:
+		var o: Array = o_v
+		if absf(u - float(o[0])) < h.x + float(o[2]) and absf(v - float(o[1])) < h.y + float(o[3]):
+			return false
+	return true
+
+
+static func _crec(L: Dictionary, key: String, u: float, v: float, q: int, y_local: float, turn: float, layer: String) -> Dictionary:
+	var p := EsInteriors._to_world(L, u, v)
+	var r := {"key": key, "x": p.x, "z": p.y, "y_local": y_local, "ry": float(L.get("ry", 0.0)) + float(q) * PI * 0.5 + turn,
+		"u": u, "v": v, "q": q, "room": str(L.get("id", "")), "use": ""}
+	if layer != "":
+		r["layer"] = layer
+	return r
+
+
+## a composed room (COMPOSED): the lot's seed picks the layout and its mirror; the rows are set flush where they are
+## given, each group as one footprint round its host (slid up to 1.5 m to clear what is placed, else dropped whole), its rug
+## under it, its set on the host's top and its lantern from the ceiling; the walking line from the door to the focus and
+## the doors' swing stay clear. res gains lamps (LAMPS, a light a lamp the room's pieces carry) and room (the lamp pool's).
+static func _compose_into(res: Dictionary, L: Dictionary, ib: Array, doors: Array, layouts: Array, ceil_y: float) -> void:
+	var id := str(L.get("id", ""))
+	var D := dims()
+	var lay: Dictionary = layouts[_hash(id + "|layout") % layouts.size()]
+	var mir := -1.0 if _unit(id, "mirror") < 0.5 else 1.0
+	var uc := (float(ib[0]) + float(ib[3])) * 0.5
+	var y0 := float(ib[1])
+	var taken: Array = doors.duplicate()
+	# what the kit piece itself stands there (its daises, mats, columns): no piece and no rug on it
+	for k_v: Variant in (KIT_TAKEN.get(str(L.get("key", "")).get_slice("~", 0), []) as Array):
+		var k: Array = k_v
+		taken.append([(float(k[0]) + float(k[2])) * 0.5, (float(k[1]) + float(k[3])) * 0.5,
+			(float(k[2]) - float(k[0])) * 0.5 + 0.05, (float(k[3]) - float(k[1])) * 0.5 + 0.05])
+	var rugs: Array = taken.duplicate()
+	var recs: Array = []
+	var dropped: Array = res["dropped"]
+	# the walking line: the door's middle to the focus's front edge
+	var focus: Array = (lay["rows"] as Array)[0]
+	var v_focus := float(ib[2]) + _half(D, str(focus[0]), int(focus[3])).y * 2.0
+	var aisle := [uc, (v_focus + float(ib[5])) * 0.5, float(lay["aisle"]), (float(ib[5]) - v_focus) * 0.5]
+	var mq := func(q: int) -> int: return (4 - q) % 4 if mir < 0.0 and q % 2 == 1 else q
+	for row_v: Variant in (lay["rows"] as Array):
+		var row: Array = row_v
+		var key := str(row[0])
+		var q: int = mq.call(int(row[3]))
+		var h := _half(D, key, q, 0.05)
+		var u := clampf(uc + mir * float(row[1]), float(ib[0]) + h.x, float(ib[3]) - h.x)
+		var v := clampf(float(ib[2]) + float(row[2]), float(ib[2]) + h.y, float(ib[5]) - h.y)
+		var ok := false
+		for step in range(0, 9):
+			var k: int = (step + 1) / 2 * (1 if step % 2 == 1 else -1)
+			for axis in range(2):
+				var cu := clampf(u + (float(k) * 0.3 if axis == 0 else 0.0), float(ib[0]) + h.x, float(ib[3]) - h.x)
+				var cv := clampf(v + (float(k) * 0.3 if axis == 1 else 0.0), float(ib[2]) + h.y, float(ib[5]) - h.y)
+				if _clear(taken, cu, cv, h) and (row == focus or _clear([aisle], cu, cv, h)):
+					u = cu
+					v = cv
+					ok = true
+					break
+			if ok:
+				break
+		if not ok:
+			dropped.append(key)
+			continue
+		taken.append([u, v, h.x, h.y])
+		recs.append(_crec(L, key, u, v, q, y0, 0.0, ""))
+	taken.append(aisle)
+	var gi := 0
+	for grow_v: Variant in (lay["groups"] as Array):
+		var grow: Array = grow_v
+		gi += 1
+		var G: Dictionary = TEA_GROUPS[str(grow[0])]
+		var gq := int(grow[3])
+		var a := float(gq) * PI * 0.5
+		# the members in the room's frame, relative to the host: [key, du, dv, q, loose]
+		var mem: Array = [[str(G["host"]), 0.0, 0.0, gq, false]]
+		for w_v: Variant in (G["with"] as Array):
+			var w: Array = w_v
+			var du := float(w[1]) * cos(a) + float(w[2]) * sin(a)
+			var dv := -float(w[1]) * sin(a) + float(w[2]) * cos(a)
+			mem.append([str(w[0]), du, dv, (int(w[3]) + gq) % 4, bool(w[4])])
+		var lo := Vector2(INF, INF)
+		var hi := Vector2(-INF, -INF)
+		for m_v: Variant in mem:
+			var m: Array = m_v
+			m[1] = float(m[1]) * mir
+			m[3] = mq.call(int(m[3]))
+			var h := _half(D, str(m[0]), int(m[3]), 0.05)
+			lo = Vector2(minf(lo.x, float(m[1]) - h.x), minf(lo.y, float(m[2]) - h.y))
+			hi = Vector2(maxf(hi.x, float(m[1]) + h.x), maxf(hi.y, float(m[2]) + h.y))
+		var gu := clampf(uc + mir * float(grow[1]), float(ib[0]) - lo.x, float(ib[3]) - hi.x)
+		var gv := clampf(float(ib[2]) + float(grow[2]), float(ib[2]) - lo.y, float(ib[5]) - hi.y)
+		var found := false
+		for step in range(0, 13):
+			var k: int = (step + 1) / 2 * (1 if step % 2 == 1 else -1)
+			for axis in range(2):
+				var cu := clampf(gu + (float(k) * 0.25 if axis == 0 else 0.0), float(ib[0]) - lo.x, float(ib[3]) - hi.x)
+				var cv := clampf(gv + (float(k) * 0.25 if axis == 1 else 0.0), float(ib[2]) - lo.y, float(ib[5]) - hi.y)
+				var all_clear := true
+				for m_v: Variant in mem:
+					var m: Array = m_v
+					if not _clear(taken, cu + float(m[1]), cv + float(m[2]), _half(D, str(m[0]), int(m[3]), 0.05)):
+						all_clear = false
+						break
+				if all_clear:
+					gu = cu
+					gv = cv
+					found = true
+					break
+			if found:
+				break
+		if not found:
+			for m_v: Variant in mem:
+				dropped.append(str((m_v as Array)[0]))
+			continue
+		var mi := 0
+		for m_v: Variant in mem:
+			var m: Array = m_v
+			var mu := gu + float(m[1])
+			var mv := gv + float(m[2])
+			var h := _half(D, str(m[0]), int(m[3]), 0.05)
+			taken.append([mu, mv, h.x, h.y])
+			var turn := 0.0
+			if bool(m[4]):
+				var f := _unit(id, "turn%d.%d" % [gi, mi])
+				turn = deg_to_rad(lerpf(3.0, LOOSE_TURN, absf(f * 2.0 - 1.0)) * (1.0 if f >= 0.5 else -1.0))
+			recs.append(_crec(L, str(m[0]), mu, mv, int(m[3]), y0, turn, ""))
+			mi += 1
+		var host := str(G["host"])
+		# the group's own rug, clear only of the doors, the kit's pieces and the other rugs
+		var rg: Array = G.get("rug", [])
+		if not rg.is_empty():
+			var rq: int = mq.call((int(rg[1]) + gq) % 4)
+			var rdu := (float(rg[2]) * cos(a) + float(rg[3]) * sin(a)) * mir
+			var rdv := -float(rg[2]) * sin(a) + float(rg[3]) * cos(a)
+			var rh := _half(D, str(rg[0]), rq)
+			var ru := clampf(gu + rdu, float(ib[0]) + rh.x, float(ib[3]) - rh.x)
+			var rv := clampf(gv + rdv, float(ib[2]) + rh.y, float(ib[5]) - rh.y)
+			if _clear(rugs, ru, rv, rh):
+				rugs.append([ru, rv, rh.x, rh.y])
+				recs.append(_crec(L, str(rg[0]), ru, rv, rq, y0, 0.0, ""))
+			else:
+				dropped.append(str(rg[0]))
+		if str(G.get("top", "")) != "":
+			recs.append(_crec(L, str(G["top"]), gu, gv, gq, y0 + height_of(host), 0.0, "surface"))
+		if str(G.get("hang", "")) != "":
+			var hk := str(G["hang"])
+			# hung from the ceiling, its lowest lamp at 1.75 m at least (a seated drinker's head clears it, a walker's too)
+			var hy := maxf(ceil_y - height_of(hk), y0 + 1.75)
+			# over the group's middle (a bench's group: over its tea table, not the bench at the wall), inside the room
+			var lh := _half(D, hk, 0)
+			var hu := clampf(gu + (lo.x + hi.x) * 0.5, float(ib[0]) + lh.x, float(ib[3]) - lh.x)
+			var hv := clampf(gv + (lo.y + hi.y) * 0.5, float(ib[2]) + lh.y, float(ib[5]) - lh.y)
+			recs.append(_crec(L, hk, hu, hv, 0, hy, deg_to_rad(_unit(id, "hang%d" % gi) * 90.0), "ceiling"))
+	# the kit's own hosts dressed in place (a dais's table and tea, a lantern over it): no floor test
+	var oi := 0
+	for on_v: Variant in (lay.get("on", []) as Array):
+		var on: Array = on_v
+		oi += 1
+		var choices: Array = on[0]
+		var key := str(choices[int(_unit(id, "on%d" % oi) * float(choices.size())) % choices.size()])
+		if key == "":
+			continue
+		var y := maxf(ceil_y - height_of(key), y0 + 1.75) if str(on[4]) == "ceiling" else y0 + float(on[4])
+		var turn := deg_to_rad(_unit(id, "onturn%d" % oi) * 90.0) if str(on[5]) == "ceiling" else 0.0
+		recs.append(_crec(L, key, uc + mir * float(on[1]), float(ib[2]) + float(on[2]), mq.call(int(on[3])), y, turn, str(on[5])))
+	var lamps: Array = []
+	for r_v: Variant in recs:
+		var r: Dictionary = r_v
+		if not LAMPS.has(str(r["key"])):
+			continue
+		var e: Array = LAMPS[str(r["key"])]
+		var ry := float(r["ry"])
+		var fw := float(e[5])
+		lamps.append({"at_local": [float(r["x"]) + fw * sin(ry), float(r["y_local"]) + float(e[0]), float(r["z"]) + fw * cos(ry)],
+			"amp": float(e[1]), "color": str(e[2]), "radius": float(e[3]), "hours": e[4], "kind": "bulb", "room": id,
+			"key": str(r["key"])})
+	(res["records"] as Array).append_array(recs)
+	res["lamps"] = lamps
+	res["room"] = {"id": id, "box": ib.duplicate(), "ceil": ceil_y, "layout": str(lay["name"]), "mirror": mir < 0.0}
 
 
 ## mark placed beds taken (their footprint with a 5 cm margin), so later pieces keep off them
@@ -1194,10 +1562,12 @@ func draw(parent: Node3D, records: Array, node_name: String = "XaFurniture", sha
 	# its rooms) that names new pieces drops the loaded collection, so it loads again with them
 	var added := false
 	for r_v: Variant in records:
-		var pk := "%s:%s#0" % [COL, str((r_v as Dictionary)["key"])]
-		if not loader.only_protos.has(pk):
-			loader.only_protos[pk] = true
-			added = true
+		var rk := str((r_v as Dictionary)["key"])
+		for part_k: String in ([rk] if not SETS.has(rk) else (SETS[rk]["parts"] as Array).map(func(p: Array) -> String: return str(p[0]))):
+			var pk := "%s:%s#0" % [COL, part_k]
+			if not loader.only_protos.has(pk):
+				loader.only_protos[pk] = true
+				added = true
 	if added and loader.loaded_collections.has(COL):
 		loader.loaded_collections.erase(COL)
 	var load_ok := loader.ensure_collection(COL)
@@ -1212,9 +1582,12 @@ func draw(parent: Node3D, records: Array, node_name: String = "XaFurniture", sha
 	body.name = node_name + "Colliders"
 	root.add_child(body)
 	var by_piece := {}
+	var hung := {}   # a piece on a table top or hung from a ceiling: drawn, never collided
 	for r_v: Variant in records:
 		var r: Dictionary = r_v
 		var gk := "%s@%d,%d" % [str(r["key"]), int(floor(float(r["x"]) / CELL_M)), int(floor(float(r["z"]) / CELL_M))]
+		if r.has("layer"):
+			hung[gk] = true
 		if not by_piece.has(gk):
 			by_piece[gk] = []
 		(by_piece[gk] as Array).append(Transform3D(Basis(Vector3.UP, float(r["ry"])), Vector3(float(r["x"]), float(r["y"]), float(r["z"]))))
@@ -1222,7 +1595,7 @@ func draw(parent: Node3D, records: Array, node_name: String = "XaFurniture", sha
 	keys.sort()
 	for gkey: String in keys:
 		var key := gkey.get_slice("@", 0)
-		var P: Dictionary = loader.get_proto(COL, key, 0)
+		var P: Dictionary = _set_proto(loader, key) if SETS.has(key) else loader.get_proto(COL, key, 0)
 		if P.is_empty():
 			if not (stats["missing"] as Array).has(key):
 				(stats["missing"] as Array).append(key)
@@ -1245,7 +1618,7 @@ func draw(parent: Node3D, records: Array, node_name: String = "XaFurniture", sha
 			si += 1
 		var m: Dictionary = P["meta"]
 		var h := float(m.get("h", 1.0))
-		if key in RUGS or h < 0.12:
+		if key in RUGS or h < 0.12 or hung.has(gkey):
 			# rugs and carpets: walked on, no collider
 			stats["pieces"] += xfs.size()
 			continue
@@ -1263,3 +1636,48 @@ func draw(parent: Node3D, records: Array, node_name: String = "XaFurniture", sha
 			stats["colliders"] += 1
 		stats["pieces"] += xfs.size()
 	return root
+
+
+## a set piece (SETS) as one mesh: its parts' surfaces from the catalog pack, placed in the set's frame and merged a
+## material a surface; meta its footprint and height (the collider's). Empty when a part is missing from the pack.
+static func _set_proto(ld: KratorVehiclesLoader, key: String) -> Dictionary:
+	_cache_mutex.lock()
+	if _set_protos.has(key):
+		var c: Dictionary = _set_protos[key]
+		_cache_mutex.unlock()
+		return c
+	var S: Dictionary = SETS[key]
+	var tools := {}
+	var order: Array = []
+	var ok := true
+	for part_v: Variant in (S["parts"] as Array):
+		var part: Array = part_v
+		var P: Dictionary = ld.get_proto(COL, str(part[0]), 0)
+		if P.is_empty():
+			ok = false
+			break
+		var xf := Transform3D(Basis(Vector3.UP, deg_to_rad(float(part[4]))).scaled(Vector3.ONE * float(part[5])),
+			Vector3(float(part[1]), float(part[2]), float(part[3])))
+		for s_v: Variant in (P["surfaces"] as Array):
+			var s: Dictionary = s_v
+			var am: ArrayMesh = s["array_mesh"]
+			var mat: Material = s.get("material")
+			var gk := "%d/%d" % [mat.get_instance_id() if mat != null else 0, am.surface_get_format(0)]
+			if not tools.has(gk):
+				var st := SurfaceTool.new()
+				st.begin(Mesh.PRIMITIVE_TRIANGLES)
+				tools[gk] = [st, mat]
+				order.append(gk)
+			(tools[gk][0] as SurfaceTool).append_from(am, 0, xf)
+	var out := {}
+	if ok:
+		var mesh := ArrayMesh.new()
+		for gk: String in order:
+			var st: SurfaceTool = tools[gk][0]
+			st.commit(mesh)
+			if tools[gk][1] != null:
+				mesh.surface_set_material(mesh.get_surface_count() - 1, tools[gk][1])
+		out = {"surfaces": [{"array_mesh": mesh}], "meta": {"w": S["w"], "d": S["d"], "h": S["h"]}}
+	_set_protos[key] = out
+	_cache_mutex.unlock()
+	return out

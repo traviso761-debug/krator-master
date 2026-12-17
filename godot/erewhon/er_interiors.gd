@@ -228,6 +228,8 @@ func _furnish(root: Node3D, ground: RefCounted, lots: Array, hand: Array, trade:
 	var recs: Array = []
 	var dropped := 0
 	var rooms := 0
+	var lamps: Array = []
+	var lamp_rooms: Array = []
 	for L_v: Variant in lots:
 		var fp: Dictionary = XaFurnish.plan_lot(L_v)
 		if (fp["records"] as Array).is_empty():
@@ -235,6 +237,10 @@ func _furnish(root: Node3D, ground: RefCounted, lots: Array, hand: Array, trade:
 		rooms += 1
 		recs.append_array(fp["records"])
 		dropped += (fp["dropped"] as Array).size()
+		if fp.has("lamps"):
+			lamps.append_array(fp["lamps"])
+			lamp_rooms.append(_lamp_room(L_v, fp["room"]))
+	_light_rooms(root, lamps, lamp_rooms)
 	# the halls: their programs kept off the hand-laid pieces, the pools and the trade goods
 	var taken: Array = []
 	for r_v: Variant in hand:
@@ -268,6 +274,38 @@ func _furnish(root: Node3D, ground: RefCounted, lots: Array, hand: Array, trade:
 	stats["pieces"] += int(fz.stats["pieces"])
 	stats["records"] = recs
 	stats["street_records"] = st["records"]
+
+
+## a composed room as the lamp pool's room record: its box in the lot's frame (a poly with the lot's inverse transform),
+## its door on the lot's front
+static func _lamp_room(L: Dictionary, R: Dictionary) -> Dictionary:
+	var ib: Array = R["box"]
+	var xf := Transform3D(Basis(Vector3.UP, float(L.get("ry", 0.0))), Vector3(float(L["x"]), float(L.get("y", 0.0)), float(L["z"])))
+	var door := xf * Vector3(0.0, float(ib[1]) + 1.0, float(L.get("d", 16.0)) * 0.5)
+	return {"id": str(R["id"]), "poly": [[ib[0], ib[2]], [ib[3], ib[2]], [ib[3], ib[5]], [ib[0], ib[5]]],
+		"y0": float(ib[1]) - 0.3, "y1": float(R.get("ceil", float(ib[1]) + 3.0)) + 0.6, "inv_xf": xf.affine_inverse(),
+		"center": xf * Vector3((float(ib[0]) + float(ib[3])) * 0.5, float(ib[1]) + 1.5, (float(ib[2]) + float(ib[5])) * 0.5),
+		"doors": [[door.x, door.y, door.z]], "portals": []}
+
+
+## the composed rooms' lamps (XaFurnish.LAMPS) lit by the shared pool (krator/lamp_pool.gd: 48 lights moved to the lit
+## lamps nearest the eye, a room's lamps only seen from in it or by its door); the pool reads the scene's sky clock.
+## XA_ROOM_LAMPS=0 leaves them unlit (the frame-cost comparison)
+func _light_rooms(root: Node3D, lamps: Array, lamp_rooms: Array) -> void:
+	stats["room_lamps"] = lamps.size()
+	if lamps.is_empty() or OS.get_environment("XA_ROOM_LAMPS") == "0":
+		return
+	var pool := KratorLampPool.new()
+	pool.name = "RoomLampPool"
+	pool.lamps = lamps
+	pool.rooms = lamp_rooms
+	var n: Node = root
+	while n != null and pool.hour_node == null:
+		var sk: Variant = n.get("sky")
+		if sk is Node:
+			pool.hour_node = sk
+		n = n.get_parent()
+	root.add_child(pool)
 
 
 func _box_collider(body: StaticBody3D, basis: Basis, center: Vector3, size: Vector3) -> void:

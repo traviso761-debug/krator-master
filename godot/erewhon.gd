@@ -59,6 +59,30 @@ func _make_town() -> RefCounted:
 	return t
 
 
+## the open-sided kit pieces whose ground is levelled under them (EsperGround.level_pads): a pavilion on columns shows
+## the uphill half of its floor buried where the town digs it into a slope (the teahouses, 2026-12-17)
+const OPEN_LOT_KEYS := ["xa_teahouse"]
+
+
+## the lots seated as the town will seat them (its own _plan_lots on the ground as loaded), a pad under each open one at
+## its seat plus the 5 cm the town sinks it by, so the town's lowest-ground seat finds the same level after the cut
+func _ground_pads() -> Array:
+	var t: RefCounted = _make_town()
+	t.set("repo_root", repo_root)
+	t.set("data_dir", _site_data_dir())
+	t.set("laid_file", _site_laid_file())
+	t.set("ground", ground)
+	if not bool(t.call("load_data")):
+		return []
+	var pads: Array = []
+	for L_v: Variant in (t.call("_plan_lots") as Array):
+		var L: Dictionary = L_v
+		if str(L.get("key", "")) in OPEN_LOT_KEYS:
+			pads.append({"x": float(L["x"]), "z": float(L["z"]), "ry": float(L.get("ry", 0.0)),
+				"w": float(L["w"]), "d": float(L["d"]), "y": float(L["y"]) + 0.05})
+	return pads
+
+
 func _setup_sky() -> void:
 	super._setup_sky()
 	sky.cover = 0.22

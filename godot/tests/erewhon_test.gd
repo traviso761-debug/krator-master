@@ -167,6 +167,30 @@ func _check_erewhon_ground() -> void:
 			if is_nan(h) or h < -2400.0 or h > 7000.0:
 				bad += 1
 	ok("Erehwon zero NaN/wild terrain samples", bad == 0, "bad=%d" % bad)
+	# the open-sided lots (erewhon.gd OPEN_LOT_KEYS: the teahouses) stand on level pads: no ground over the seat anywhere
+	# in their footprint (the uphill half of a pavilion buried under the street before, 2026-12-17)
+	var town: RefCounted = er_scene.get("town")
+	var open_keys: Array = (er_scene.get_script() as Script).get_script_constant_map().get("OPEN_LOT_KEYS", [])
+	var pads := 0
+	var over := 0
+	var worst := 0.0
+	for L_v: Variant in (town.call("_plan_lots") as Array):
+		var L: Dictionary = L_v
+		if not str(L.get("key", "")) in open_keys:
+			continue
+		pads += 1
+		var c := cos(float(L["ry"]))
+		var sn := sin(float(L["ry"]))
+		for vi in range(-4, 5):
+			for ui in range(-4, 5):
+				var u := float(ui) / 8.0 * float(L["w"])
+				var v := float(vi) / 8.0 * float(L["d"])
+				var h := float(g.height_at(float(L["x"]) + u * c + v * sn, float(L["z"]) - u * sn + v * c)) - float(L["y"])
+				worst = maxf(worst, h)
+				if h > 0.1:
+					over += 1
+	ok("Erehwon open lots on level ground (no ground over the seat in their footprint)", pads >= 4 and over == 0,
+		"lots=%d over=%d worst=%.2f m pad_nodes=%d" % [pads, over, worst, int((g.get("stats") as Dictionary).get("pad_nodes", 0))])
 	var lake: Dictionary = gm.get("lake", {})
 	ok("Lake Erehwon at -520.0 m", absf(float(lake.get("level_m", 0.0)) + 520.0) < 0.1)
 

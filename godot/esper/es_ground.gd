@@ -181,6 +181,56 @@ func _grid(a: PackedFloat32Array, n: int, cell: float, half: float, x: float, z:
 	return (a0 + (b0 - a0) * tx) * (1.0 - tz) + (c0 + (d0 - c0) * tx) * tz
 
 
+## LEVEL PADS (2026-12-17, the owner: "level ground under lots"). A town sets a building on its footprint's lowest ground
+## and lets the uphill side dig in: walls hide that, an open pavilion (Erewhon's teahouses) shows half its floor under the
+## street. A pad levels the near grid under such a lot before the ground is built, so its mesh, its collision and
+## height_at all agree: every grid node whose 4 m cell reaches the footprint (the box grown by a cell's diagonal) is set to the
+## pad's level (cut on the uphill side, filled on the downhill: a filled node alone would leave the bilinear ground under
+## the footprint sagging below the pad, and the town's lowest-ground seat with it), and past it the ground is only cut,
+## falling to the pad on a bank of `bank` metres a metre (1: one in one) out to where the bank meets the ground.
+##   pads: [{x, z, ry, w, d, y, bank?}] (y the level; w and d the footprint, along the lot's local x and z)
+## Returns the number of grid nodes moved (stats["pad_nodes"]).
+func level_pads(pads: Array) -> int:
+	var moved := 0
+	for P_v: Variant in pads:
+		var P: Dictionary = P_v
+		var px := float(P["x"])
+		var pz := float(P["z"])
+		var c := cos(float(P.get("ry", 0.0)))
+		var sn := sin(float(P.get("ry", 0.0)))
+		# grown by a cell's diagonal: a turned lot's corner cell has nodes up to that far off its box in its own frame
+		var hw := float(P["w"]) * 0.5 + c_near * 1.415
+		var hd := float(P["d"]) * 0.5 + c_near * 1.415
+		var y := float(P["y"])
+		var bank := float(P.get("bank", 1.0))
+		# the bank reaches as far as the ground needs, 24 m at most
+		var r0 := maxf(hw, hd)
+		var i0 := clampi(int(floor((px - r0 - 24.0 + h_near) / c_near)), 0, n_near - 1)
+		var i1 := clampi(int(ceil((px + r0 + 24.0 + h_near) / c_near)), 0, n_near - 1)
+		var j0 := clampi(int(floor((pz - r0 - 24.0 + h_near) / c_near)), 0, n_near - 1)
+		var j1 := clampi(int(ceil((pz + r0 + 24.0 + h_near) / c_near)), 0, n_near - 1)
+		for j in range(j0, j1 + 1):
+			for i in range(i0, i1 + 1):
+				var gx := -h_near + i * c_near - px
+				var gz := -h_near + j * c_near - pz
+				# the node in the lot's frame (the inverse of the town's u, v to world: x + u cos + v sin, z - u sin + v cos)
+				var u := gx * c - gz * sn
+				var v := gx * sn + gz * c
+				var out := maxf(maxf(absf(u) - hw, absf(v) - hd), 0.0)
+				var k := j * n_near + i
+				if out <= 0.0:
+					if absf(near[k] - y) > 0.001:
+						near[k] = y
+						moved += 1
+					continue
+				var cap := y + out * bank
+				if near[k] > cap + 0.001:
+					near[k] = cap
+					moved += 1
+	stats["pad_nodes"] = int(stats.get("pad_nodes", 0)) + moved
+	return moved
+
+
 func far_at(x: float, z: float) -> float:
 	if not far_f32.is_empty():
 		var fpx: float = (site_px.x + x / 2000.0 - float(far_box[0])) * far_step
