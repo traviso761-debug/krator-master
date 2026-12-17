@@ -7,10 +7,12 @@ extends RefCounted
 ## What Girder holds, and how it is read here (RECONCILE.md sections 1-3):
 ## - People: the 2,600 citizens, the named NPCs, the present nomad band members (frozen as loaded: the camp is stepped by
 ##   the host, which is off) and the 16 town porters (people who haul, with no bed, household or meals). Positions are the
-##   sim's own `pos` each minute, so the jumps into beds, onto duty posts and up the towers show as C1.
+##   sim's own `pos` each minute, so any jump (into a bed, onto a duty post, up a tower) shows as C1.
 ## - No meal counter per person: a household's meal is read off its pantry (below); every member counts it. The meal also
 ##   tops the drink need (+24) with no drink drawn from any store: that is the only drink Girder has, so drinks = meals.
-## - No route search (walks go straight to the target, or jump when the height differs by 4.5 m): route_failures is -1.
+## - Routes: the people walk the layout's nav graph through krator/sim/town/ktown_walk.gd (gi_sim_layer.gd `walk`,
+##   RECONCILE.md step 5): to bed and back, up the towers' stairs and lifts, out to the hamlets. route_failures is the sim's
+##   count of walks the graph had no way for. Mav's Refuge and Pinnacle Rock keep straight walks: -1 there.
 ## - Stores: holds are bounded per good by a fixed `max_good_kg` (kg only, no volume, not from the drawn containers);
 ##   market stalls have no bound at all. Carriers (porters, pack convoys) take fixed loads (4 kg, 12 kg) with no capacity.
 ## - Money is loose floats (`money`), no KMoney; the player buys with player_buy_from_market, not KTrade.
@@ -256,6 +258,9 @@ func stuck_bound() -> float:
 			b = maxf(b, float(c["len"]) / _porter_m_min() + 15.0)
 			continue
 		if kind == "named":
+			# a named NPC walks between its bed and its post when the town walks routes
+			if sim.get("walk") != null:
+				b = maxf(b, float(sim.call("route_m", c["bed_pos"] as Vector3, c["duty_pos"] as Vector3)) / walk_m_min() + 15.0)
 			continue
 		var pts: Array = [c["work_pos"], c.get("work_pos_b", c["work_pos"]), c["social_pos"]]
 		for a: int in range(pts.size()):
@@ -264,12 +269,22 @@ func stuck_bound() -> float:
 				var pb: Vector3 = pts[e]
 				if absf(pa.y - pb.y) <= 4.5:
 					b = maxf(b, pa.distance_to(pb) / walk_m_min() + 15.0)
+		# a town that walks routes walks between the bed and those spots on them
+		if sim.get("walk") != null:
+			var legs: Array = [[c["bed_pos"], c["work_pos"]], [c["bed_pos"], c.get("work_pos_b", c["work_pos"])],
+				[c["bed_pos"], c["social_pos"]], [c["work_pos"], c["social_pos"]], [c["work_pos"], c.get("work_pos_b", c["work_pos"])],
+				[c["bed_pos"], c.get("refuge_pos", c["bed_pos"])]]
+			for lg: Array in legs:
+				b = maxf(b, float(sim.call("route_m", lg[0] as Vector3, lg[1] as Vector3)) / walk_m_min() + 15.0)
 	return b
 
 
-## Girder walks in straight lines and has no route search to fail: it cannot say
+## the sim's count of walks its graph found no way for (gi_sim_layer.gd route_pts); -1 where the town keeps straight
+## walks (no walk graph: Mav's Refuge, Pinnacle Rock)
 func route_failures() -> int:
-	return -1
+	if sim.get("walk") == null:
+		return -1
+	return int((sim.get("metrics") as Dictionary).get("route_failures", 0))
 
 
 ## the sim's own count (off_bed_sleepers, run at the end of every slice): sleepers further than 0.45 m from their bed

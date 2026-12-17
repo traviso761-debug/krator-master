@@ -35,6 +35,8 @@ var cell := 8.0
 var native := false                     # AStar3D routes (every edge its own length)
 var reopen := false                     # the script A* takes a closed node back when a cheaper way to it turns up (Esper's
                                         # search: by rounding, two ways of one length differ in their last bit)
+var h_flat := false                     # the script A* guesses the way left by the distance on the flat (a graph whose
+                                        # lifts cost their ride's time, less than their height: Girder's capstan lifts)
 var astar: AStar3D = null
 
 var _grid := {}                         # Vector2i cell -> PackedInt32Array of node ids
@@ -332,7 +334,7 @@ func _astar_script(a: int, b: int, kinds: Array) -> PackedInt32Array:
 	var open: Array = [a]
 	var on := {a: true}
 	var g := {a: 0.0}
-	var f := {a: pos[a].distance_to(goal)}
+	var f := {a: _h(a, goal)}
 	var prev := {}
 	var closed := {}
 	var guard := 0
@@ -365,11 +367,17 @@ func _astar_script(a: int, b: int, kinds: Array) -> PackedInt32Array:
 				closed.erase(j)
 				g[j] = ng
 				prev[j] = cur
-				f[j] = ng + pos[j].distance_to(goal)
+				f[j] = ng + _h(j, goal)
 				if not on.has(j):
 					open.append(j)
 					on[j] = true
 	return PackedInt32Array()
+
+
+## the A*'s guess of the way left from node i to `goal`: the straight line, or its length on the flat (`h_flat`)
+func _h(i: int, goal: Vector3) -> float:
+	var q := pos[i]
+	return Vector2(q.x - goal.x, q.z - goal.z).length() if h_flat else q.distance_to(goal)
 
 
 ## the cheapest next hop toward t from every node (-1: no way; t's own is t), Dijkstra on a binary heap, cached

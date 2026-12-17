@@ -360,6 +360,20 @@ func _walk() -> void:
 	nw.set_disabled(n1)
 	ok("walk: a disabled node is walked round", nw.route_ids(n0, n2) == PackedInt32Array([n0, n3, n2]))
 	ok("walk: the level search keeps to the floor", nw.nearest_level(Vector3(10, 0.2, 1.5)) == n3 and nw.nearest_level(Vector3(10, 6, 1)) == up)
+	# a lift that costs its ride's time, less than its height: guessed on the flat, the search takes it over the stairs
+	var lw := KTownWalk.new(8.0)
+	lw.h_flat = true
+	var foot := lw.add(Vector3(0, 0, 0), "liftfoot")
+	var head := lw.add(Vector3(0, 150, 0), "lifthead")
+	var st0 := lw.add(Vector3(30, 0, 0), "stair")
+	var st1 := lw.add(Vector3(30, 150, 0), "stair")
+	var deck := lw.add(Vector3(10, 150, 0), "deckwalk")
+	lw.link(foot, st0)
+	lw.link(st0, st1, "stair", 600.0)
+	lw.link(st1, deck)
+	lw.link(foot, head, "lift", 40.0)
+	lw.link(head, deck)
+	ok("walk: the lift is ridden, not the stairs", lw.route_ids(foot, deck) == PackedInt32Array([foot, head, deck]) and lw.edge_kind(foot, head) == "lift")
 
 
 func _places() -> void:

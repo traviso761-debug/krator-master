@@ -446,7 +446,7 @@ The audit comes first, so every later step is measured. Each step keeps every to
    Girder.
 5. **The walk graph and places.** `ktown_walk` and `ktown_places`: Longsong first (it is already AStar3D), then Esper,
    Battered Port, Skywatch. Girder's teleports end here.
-   **Done for Longsong, Esper, Battered Port, Skywatch and Erewhon (2026-12-17); Girder is not.** `town/ktown_walk.gd`:
+   **Done for Longsong, Esper, Battered Port, Skywatch and Erewhon (2026-12-17), and Girder after them.** `town/ktown_walk.gd`:
    the walk graph as plain data (nodes at their height with a tag and a key, edges with a cost and a kind; a grid for
    the exact nearest node, merges and `around`), routes cached by pair (A* in script with the towns' tie order, or
    Godot's AStar3D; a route held to edge kinds, Skywatch's roads), Battered Port's next-hop trees, Esper's
@@ -461,9 +461,24 @@ The audit comes first, so every later step is measured. Each step keeps every to
    8101 drinks, 216 purchases, 384 loads and 112 trips: a checkout whose textures are LFS pointers runs Esper a little
    differently, so compare Esper in one checkout. A probe of the built graph (1496 nodes, every edge, the nearest node
    for every door and 600 points, sampled walks) was identical between the two codes. C1, C6a and I2 pass where they passed. `tests/sim/ktown_test.gd`
-   covers both modules (109 / 0). Girder's hour poses still snap: its sim has no walk model yet, though its layout
-   holds a graph (`mavs_refuge/mr_layout.gd` `nav_nodes`, `nav_edges`, `nav_adj`, which `girder/gi_layout.gd` takes);
-   putting its people on that graph through `ktown_walk` is the step still owed.
+   covers both modules (110 / 0 with the lift case).
+   **Girder (2026-12-17): its teleports end.** `girder/gi_sim_layer.gd` loads its layout's nav graph into `ktown_walk`
+   (`walk`; script A* guessing on the flat, `h_flat`, as a lift's edge costs its ride, not its height). Its people walk
+   routes there (`_route_step`): to bed and out of it, between bed and post (the named NPCs), up the towers' stairs and
+   galleries, out to the hamlets. Only a jump of the clock still puts them in place. The capstan lifts are ridden: each
+   lift's landings are stops on the graph (the F26 boarding bridge to its gallery), and a ride costs half the cage's round
+   trip in waiting plus its climb at the cage's drawn 13.5 m/s (`gi_arch_builder.gd` `_step_working_lifts`), counted in
+   walk-metres. A rider waits at the foot, then goes up with the cage (`plan_at`). The porters' runs are planned on the
+   same graph, so the eight sky-roost porters ride the lift down with their loads; a probe counted 166 rides in four
+   hours, and a floor-26 resident's way to work fell from 707 to 331 walk-metres. A hauling worker turns back only once
+   at its spot (`_haul_leg`), and the rural beds are dealt at each resident's own hamlet or ranch: dealt across the vale,
+   a hamlet's farmers slept 1.3 km from their work, which the snap to bed had hidden (1452 commutes over 900 walk-metres,
+   now none). Two days against HEAD, run in the same checkout: C1 12912 -> passes; C6a 71 -> 69 (the porters, always
+   on their way, and long town hauls); C7 61 -> 60; C11 163067 -> 155352; porter deliveries 858 -> 1068, stall sales
+   823 -> 978. I3 92 -> 169 and I2 2005 -> 2112 are the same two faults with the pantries moved to their homes: a
+   household is fed by the clock while it is out, and its pantry stocked from a stall 500 m off (step 6). Walking share
+   39.1% -> 40.8%. Pinnacle Rock, which takes Girder's sim, keeps its straight walks (`_uses_routes`) until its own graph
+   is checked; the adapter reports Girder's route failures (0) and bounds C6a by the route legs.
 6. **Needs, meals, carriers, work.** One module each, town by town.
 7. **Collapse the forks.** Battered Port and Erewhon become hosts on the shared modules plus their own rules; Girder,
    Mav's and Pinnacle the same. Their copied functions are deleted.

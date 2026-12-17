@@ -15,6 +15,7 @@ const KSeatsScript := preload("res://krator/kseats.gd")
 const KCorpsesScript := preload("res://krator/kcorpses.gd")
 const KSimNames := preload("res://krator/ksim_names.gd")
 const MRLayout := preload("res://mavs_refuge/mr_layout.gd")
+const KTownWalk := preload("res://krator/sim/town/ktown_walk.gd")
 
 signal trade_completed(good: String, kg: float, talents: float)
 signal container_theft_attempted(hold_id: String, good: String, kg: float, pos: Vector3)
@@ -117,6 +118,24 @@ const RECIPES: Dictionary = {
 }
 
 var layout: RefCounted = null
+## the walk graph (krator/sim/town/ktown_walk.gd, RECONCILE.md step 5), loaded from the layout's own nav graph (its rings,
+## avenues, tower stairs and galleries, lifts, bridges and country roads): a person given a new place to be walks the
+## route there; null where a town keeps its straight walks (_uses_routes)
+var walk = null
+## a metre of height counts as this many on the flat when finding the graph node nearest a spot (a tower's floors)
+const ROUTE_KY := 4.0
+## a target this near (on the flat, and within ROUTE_FLAT_DY of height) is walked to straight
+const ROUTE_STRAIGHT_M := 12.0
+const ROUTE_FLAT_DY := 1.5
+## the capstan lifts as the sim rides them: the cage's drawn top speed and its dwells at the ends and between
+## (gi_arch_builder.gd _step_working_lifts), world seconds; a rider waits half the cage's round trip on average
+const LIFT_RIDE_MPS := 13.5
+const LIFT_DWELL_END_S := 4.5
+const LIFT_DWELL_MID_S := 2.5
+## a hauling worker's dwell at its two work spots, game minutes (the clock's turn, 1 / 0.19 min, split 56 / 44)
+const HAUL_DWELL_MIN := [2.95, 2.32]
+## "a>b" -> [walk-metres waited for the cage, walk-metres the ride takes] for each lift edge
+var _ride := {}
 var arch: RefCounted = null
 var interiors: RefCounted = null
 var fauna_stations: RefCounted = null
@@ -207,6 +226,7 @@ func setup_simulation(
 ) -> void:
 	layout = p_layout
 	arch = p_arch
+	_build_walk()
 	interiors = p_interiors
 	fauna_stations = p_fauna
 	clock_min = start_day * 1440.0 + start_hour * 60.0
@@ -406,6 +426,15 @@ func _populate_named_citizens_and_households() -> void:
 		town_beds.append({"pos": Vector3(-52.0, 35.3, -52.0), "yaw": 0.0, "zone": "town", "tribe": "quetzal", "indoor": true})
 	if rural_beds.is_empty():
 		rural_beds.append({"pos": Vector3(-345.0, 34.0, 250.0), "yaw": 0.0, "zone": "rural", "tribe": "wingclaw", "indoor": true})
+	# the rural beds by the hamlet or ranch they stand in: a resident sleeps where it works (dealt across the whole vale
+	# by modulo, a hamlet's farmers slept 1.3 km off, which the snap to bed hid until people walked home)
+	var rural_beds_by_site: Dictionary = {}
+	for rb: Dictionary in rural_beds:
+		var rb_sid := str(rb.get("site_id", ""))
+		if rb_sid != "":
+			if not rural_beds_by_site.has(rb_sid):
+				rural_beds_by_site[rb_sid] = []
+			(rural_beds_by_site[rb_sid] as Array).append(rb)
 
 	var rostrum: Vector3 = (layout.get("public_council_auditorium") as Dictionary).get("rostrum_pos", Vector3(0.0, 35.16, -4.5))
 	var named_defs: Array[Dictionary] = [
@@ -757,7 +786,11 @@ func _populate_named_citizens_and_households() -> void:
 					work_pos_b = barn_f + Vector3(6.5, 0.0, 4.0)
 					role_s = "Kraal Warden & Drover"
 					trade_key = "herd"
-			bed_d = rural_beds[(ci - POP_TOWN_TARGET) % rural_beds.size()]
+			var site_beds: Array = rural_beds_by_site.get(rsite_id, [])
+			bed_d = (site_beds[(site_used - 1) % site_beds.size()] as Dictionary) if not site_beds.is_empty() else rural_beds[(ci - POP_TOWN_TARGET) % rural_beds.size()]
+			if hh_mem_i == 0:
+				# the household's pantry is at its first member's home
+				hh_d["home_pos"] = bed_d["pos"] as Vector3
 			work_pos.y = float(layout.call("terrain_h", work_pos.x, work_pos.z))
 			work_pos_b.y = float(layout.call("terrain_h", work_pos_b.x, work_pos_b.z))
 			# Every 5th rural resident visits Gördar's central market plaza during market/social hours!
@@ -908,14 +941,25 @@ func _init_rural_convoys_and_porters() -> void:
 	for pi_p: int in range(16):
 		var lf: Dictionary = lifts_arr[pi_p % lifts_arr.size()]
 		var from_nid: int = int(lf.get("nav_top_id" if pi_p % 2 == 0 else "nav_bot_id", 0))
-		var path3: PackedVector3Array = layout.call("find_nav_path", from_nid, 0)
-		if path3.size() < 2:
-			continue
-		var plen: float = 0.0
+		var path3 := PackedVector3Array()
 		var pcum := PackedFloat32Array([0.0])
-		for ki: int in range(1, path3.size()):
-			plen += path3[ki].distance_to(path3[ki - 1])
-			pcum.append(plen)
+		var p_plan: Array = []
+		var plen: float = 0.0
+		if walk != null:
+			# on the walk graph: a sky-roost porter rides the lift down with the load (its wait and ride by their time)
+			p_plan = _plan(walk.route_ids(from_nid, 0), null, null)
+			path3 = p_plan[0]
+			pcum = p_plan[1]
+			if path3.size() < 2:
+				continue
+			plen = pcum[pcum.size() - 1]
+		else:
+			path3 = layout.call("find_nav_path", from_nid, 0)
+			if path3.size() < 2:
+				continue
+			for ki: int in range(1, path3.size()):
+				plen += path3[ki].distance_to(path3[ki - 1])
+				pcum.append(plen)
 		var p_good: String = porter_goods[pi_p % porter_goods.size()]
 		var p_carry: float = 4.0 if (pi_p % 2 == 0) else 0.0
 		var p_id: String = "gi_porter_%02d" % pi_p
@@ -932,6 +976,7 @@ func _init_rural_convoys_and_porters() -> void:
 			"people": p_people,
 			"path": path3,
 			"cum": pcum,
+			"plan": p_plan,
 			"len": maxf(1.0, plen),
 			"s": clampf(plen - 38.0 - float(pi_p) * 14.0, 4.0, maxf(8.0, plen - 6.0)),
 			"dir": 1.0 if (pi_p % 2 == 0) else -1.0,
@@ -1760,6 +1805,13 @@ func _step_porters_sim(dt_m: float) -> void:
 		var dir_f: float = float(pt["dir"])
 		var carry_kg: float = float(pt.get("carry_kg", 0.0))
 		var p_spd: float = PORTER_M_SIM_MIN if carry_kg > 0.1 else WALK_M_SIM_MIN
+		var p_plan: Array = pt.get("plan", [])
+		if not p_plan.is_empty():
+			# waiting for the cage or riding it goes by the lift's time, counted in walk-metres
+			var at0 := plan_at(p_plan, float(pt["s"]), dir_f)
+			var seg_i: int = at0[1]
+			if (p_plan[3] as PackedByteArray)[seg_i] == 1:
+				p_spd = WALK_M_SIM_MIN
 		var s: float = float(pt["s"]) + dir_f * p_spd * dt_m
 		var g: String = str(pt["good"])
 		if s >= plen:
@@ -1781,6 +1833,18 @@ func _step_porters_sim(dt_m: float) -> void:
 					metrics["lift_loads_hauled"] = int(metrics["lift_loads_hauled"]) + 1
 		pt["s"] = s
 
+		if not p_plan.is_empty():
+			var at := plan_at(p_plan, s, dir_f)
+			pt["pos"] = at[0]
+			var d3p: Vector3 = at[3]
+			if Vector2(d3p.x, d3p.z).length_squared() > 1e-4:
+				pt["yaw"] = atan2(d3p.x, d3p.z)
+			var rid: bool = at[2]
+			if rid and int(pt.get("ride_n", -1)) != int(at[1]) * int(signf(dir_f)):
+				metrics["lift_rides"] = int(metrics.get("lift_rides", 0)) + 1
+			pt["ride_n"] = int(at[1]) * int(signf(dir_f)) if rid else -9999
+			pt["riding"] = rid
+			continue
 		var path3: PackedVector3Array = pt["path"]
 		var cum: PackedFloat32Array = pt["cum"]
 		for i: int in range(cum.size() - 1):
@@ -1822,9 +1886,250 @@ func _deposit_porter_to_stall_or_hold(good: String, amount_kg: float) -> bool:
 	return false
 
 
+## whether this town's people walk routes on the layout's graph (Girder's do; a town forked from it opts out until its
+## own graph is checked)
+func _uses_routes() -> bool:
+	return true
+
+
+func _build_walk() -> void:
+	walk = null
+	_ride.clear()
+	if not _uses_routes() or layout == null:
+		return
+	var nn: Variant = layout.get("nav_nodes")
+	var ne: Variant = layout.get("nav_edges")
+	if not (nn is Array) or (nn as Array).is_empty() or not (ne is Array):
+		return
+	# script A* (a lift's edge costs its ride, less than its height), guessing by the distance on the flat
+	walk = KTownWalk.new(12.0, false)
+	walk.h_flat = true
+	for nd: Dictionary in (nn as Array):
+		walk.add(nd["pos"] as Vector3, str(nd.get("tag", "")))
+	for ed: Dictionary in (ne as Array):
+		if str(ed.get("kind", "")) != "lift":
+			walk.link(int(ed["a"]), int(ed["b"]), str(ed.get("kind", "ground")), float(ed["len"]))
+	# the capstan lifts: a stop at each of the cage's landings (the F26 boarding bridge to the gallery), the cage's run
+	# between each pair of them, and the foot to the deck straight through
+	var lifts_v: Variant = layout.get("lifts")
+	for lf_v: Variant in (lifts_v as Array if lifts_v is Array else []):
+		var lf: Dictionary = lf_v
+		if not lf.has("nav_bot_id") or not lf.has("nav_top_id"):
+			continue
+		var stop_ids: Array = [int(lf["nav_bot_id"])]
+		var stops: Array = lf.get("stops", [])
+		for k in range(1, stops.size() - 1):
+			var y_s := float((stops[k] as Dictionary)["y"])
+			var sp := Vector3(float(lf["x"]), y_s, float(lf["z"]))
+			var g := _nearest_landing(sp)
+			if g < 0:
+				continue
+			var sn: int = walk.add(sp, "liftstop")
+			walk.link(sn, g, "deck")
+			stop_ids.append(sn)
+		stop_ids.append(int(lf["nav_top_id"]))
+		var span := absf(float(lf["y_top"]) - float(lf["y0"]))
+		var round_s := 2.0 * span / LIFT_RIDE_MPS + 2.0 * LIFT_DWELL_END_S + 2.0 * float(maxi(0, stops.size() - 2)) * LIFT_DWELL_MID_S
+		var wait_m := KGamePace.game_min(round_s * 0.5) * WALK_M_SIM_MIN
+		var pairs: Array = []
+		for k2 in range(stop_ids.size() - 1):
+			pairs.append([stop_ids[k2], stop_ids[k2 + 1]])
+		if stop_ids.size() > 2:
+			pairs.append([stop_ids[0], stop_ids[-1]])
+		for pr: Array in pairs:
+			var a: int = pr[0]
+			var b: int = pr[1]
+			var ride_m := KGamePace.game_min(absf(walk.pos[b].y - walk.pos[a].y) / LIFT_RIDE_MPS) * WALK_M_SIM_MIN
+			walk.link(a, b, "lift", wait_m + ride_m)
+			_ride["%d>%d" % [a, b]] = [wait_m, ride_m]
+			_ride["%d>%d" % [b, a]] = [wait_m, ride_m]
+	metrics["route_failures"] = 0
+	metrics["lift_rides"] = 0
+	metrics["nav_nodes"] = walk.size()
+
+
+## the gallery node a lift's landing at `sp` opens onto (its boarding bridge): the nearest on its level within 30 m
+func _nearest_landing(sp: Vector3) -> int:
+	var best := -1
+	var bd := 30.0
+	for i in range(walk.size()):
+		var q: Vector3 = walk.pos[i]
+		if absf(q.y - sp.y) > 1.5 or str(walk.tag[i]) != "gallery":
+			continue
+		var d := Vector2(q.x - sp.x, q.z - sp.z).length()
+		if d < bd:
+			bd = d
+			best = i
+	return best
+
+
+## the graph nodes of the way from `from` to `tgt` (none when near on one level: walked straight; none, counted as a
+## failure, when the graph has no way)
+func _route_nodes(from: Vector3, tgt: Vector3, count_fail: bool) -> PackedInt32Array:
+	var flat := Vector2(tgt.x - from.x, tgt.z - from.z).length()
+	if walk == null or (flat <= ROUTE_STRAIGHT_M and absf(tgt.y - from.y) <= ROUTE_FLAT_DY):
+		return PackedInt32Array()
+	var na: int = walk.nearest_cached(from, [], ROUTE_KY)
+	var nb: int = walk.nearest_cached(tgt, [], ROUTE_KY)
+	if na < 0 or nb < 0:
+		return PackedInt32Array()
+	if na == nb:
+		return PackedInt32Array([na])
+	var ids: PackedInt32Array = walk.route_ids(na, nb)
+	if ids.is_empty() and count_fail:
+		metrics["route_failures"] = int(metrics.get("route_failures", 0)) + 1
+	return ids
+
+
+## a route as [points, cum, waits, lifts]: `cum` in walk-metres (a lift's wait for its cage and its ride counted as the
+## metres walked in that time), per segment the walk-metres waited at its start and 1 for a ride. `from` and `tgt` (null
+## for none) are walked to and from the graph's ends
+func _plan(ids: PackedInt32Array, from: Variant, tgt: Variant) -> Array:
+	var pts := PackedVector3Array()
+	var nid := PackedInt32Array()
+	if from is Vector3:
+		pts.append(from as Vector3)
+		nid.append(-1)
+	for k: int in ids:
+		pts.append(walk.pos[k])
+		nid.append(k)
+	if tgt is Vector3:
+		pts.append(tgt as Vector3)
+		nid.append(-1)
+	var cum := PackedFloat32Array([0.0])
+	var waits := PackedFloat32Array()
+	var lifts := PackedByteArray()
+	for i in range(pts.size() - 1):
+		var c := pts[i].distance_to(pts[i + 1])
+		var w := 0.0
+		var lf := 0
+		if nid[i] >= 0 and nid[i + 1] >= 0:
+			var r: Variant = _ride.get("%d>%d" % [nid[i], nid[i + 1]])
+			if r != null:
+				w = float((r as Array)[0])
+				c = w + float((r as Array)[1])
+				lf = 1
+		cum.append(cum[i] + c)
+		waits.append(w)
+		lifts.append(lf)
+	return [pts, cum, waits, lifts]
+
+
+## the way from `from` to `tgt` as points (route_m's metres; the probe's view)
+func route_pts(from: Vector3, tgt: Vector3, count_fail: bool = true) -> PackedVector3Array:
+	return _plan(_route_nodes(from, tgt, count_fail), from, tgt)[0]
+
+
+## the walk from `from` to `tgt` in walk-metres (a lift's wait and ride as the metres walked in their time)
+func route_m(from: Vector3, tgt: Vector3) -> float:
+	var cum: PackedFloat32Array = _plan(_route_nodes(from, tgt, false), from, tgt)[1]
+	return cum[cum.size() - 1]
+
+
+## where a plan puts its walker `s` walk-metres along (going back down it when `dir` < 0): [pos, segment, riding, the
+## segment's direction]. A segment with a wait holds the walker at its start (in the way it goes) until the cage comes
+static func plan_at(plan: Array, s: float, dir: float = 1.0) -> Array:
+	var pts: PackedVector3Array = plan[0]
+	var cum: PackedFloat32Array = plan[1]
+	var waits: PackedFloat32Array = plan[2]
+	var lifts: PackedByteArray = plan[3]
+	if pts.size() < 2:
+		return [pts[0] if pts.size() > 0 else Vector3.ZERO, 0, false, Vector3.ZERO]
+	for i in range(cum.size() - 1):
+		if cum[i + 1] >= s or i == cum.size() - 2:
+			var seg := maxf(1e-4, cum[i + 1] - cum[i])
+			var w := float(waits[i])
+			var loc := clampf(s - cum[i], 0.0, seg)
+			var a := pts[i]
+			var b := pts[i + 1]
+			var f := 0.0
+			if dir >= 0.0:
+				f = 0.0 if loc < w else (loc - w) / maxf(1e-4, seg - w)
+			else:
+				f = 1.0 if loc > seg - w else loc / maxf(1e-4, seg - w)
+			var waiting := (loc < w) if dir >= 0.0 else (loc > seg - w)
+			return [a.lerp(b, clampf(f, 0.0, 1.0)), i, lifts[i] == 1 and not waiting, (b - a) * signf(dir)]
+	return [pts[pts.size() - 1], cum.size() - 2, false, Vector3.ZERO]
+
+
+## one slice of `p` walking to `tgt` (its `pos`, `yaw`, `moving`, `riding`): a new target plans the route from where it
+## stands; the walk moves `step_m` walk-metres along it (a lift's wait and ride go by their time). True once there (its
+## pos is then left alone: a seat it sits in is kept)
+func _route_step(p: Dictionary, tgt: Vector3, step_m: float) -> bool:
+	var g: Variant = p.get("goal")
+	if not (g is Vector3) or (g as Vector3).distance_squared_to(tgt) > 0.0025:
+		var from: Vector3 = p["pos"]
+		p["goal"] = tgt
+		p["plan"] = _plan(_route_nodes(from, tgt, true), from, tgt)
+		p["route_s"] = 0.0
+		p["ride_n"] = -1
+	var plan: Array = p["plan"]
+	var cum: PackedFloat32Array = plan[1]
+	var L: float = cum[cum.size() - 1]
+	var s0 := float(p["route_s"])
+	if s0 >= L:
+		p["moving"] = false
+		p["riding"] = false
+		return true
+	var s := minf(s0 + step_m, L)
+	p["route_s"] = s
+	if s >= L:
+		p["pos"] = tgt
+		p["moving"] = false
+		p["riding"] = false
+		return true
+	var at := plan_at(plan, s)
+	p["pos"] = at[0]
+	var d: Vector3 = at[3]
+	if Vector2(d.x, d.z).length_squared() > 1e-5:
+		p["yaw"] = atan2(d.x, d.z)
+	p["riding"] = bool(at[2])
+	if bool(at[2]) and int(p.get("ride_n", -1)) != int(at[1]):
+		p["ride_n"] = int(at[1])
+		metrics["lift_rides"] = int(metrics.get("lift_rides", 0)) + 1
+	p["moving"] = true
+	return false
+
+
+## the work spot a routed worker makes for (false: work_pos, true: work_pos_b): it hauls between them, turning back only
+## once there and its dwell done (HAUL_DWELL_MIN: the 56 / 44 shares the clock's turns gave the straight walk), so a
+## haul longer than the clock's turn is walked to its end
+func _haul_leg(c: Dictionary, dt_m: float) -> bool:
+	var leg_b: bool = bool(c.get("haul_b", false))
+	var spot: Vector3 = (c.get("work_pos_b", c["work_pos"]) if leg_b else c["work_pos"]) as Vector3
+	var there: bool = not bool(c.get("moving", false)) and (c["pos"] as Vector3).distance_to(spot) < 0.25
+	if there:
+		var dw := float(c.get("haul_dwell", 0.0)) + dt_m
+		if dw >= float(HAUL_DWELL_MIN[1 if leg_b else 0]):
+			leg_b = not leg_b
+			dw = 0.0
+		c["haul_dwell"] = dw
+	c["haul_b"] = leg_b
+	return leg_b
+
+
+## a jump (the clock set, not passing): the walk under way is dropped, the next is planned from where it is put
+static func _route_drop(p: Dictionary) -> void:
+	p.erase("goal")
+
+
 func _update_citizen_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
+	var max_step: float = minf(WALK_M_SIM_MIN * dt_m, 3.6) if dt_m > 0.0 else 1e9
+	var routed: bool = walk != null and dt_m > 0.0
 	for nd: Dictionary in named_npcs:
 		var asleep_n: bool = (hr >= 23.0 or hr < 5.2)
+		if routed:
+			# walked between the bed and the post, on the graph (the post's act once there)
+			var tgt_n: Vector3 = (nd["bed_pos"] if asleep_n else nd["duty_pos"]) as Vector3
+			nd["outdoor"] = true
+			if _route_step(nd, tgt_n, max_step):
+				nd["act"] = "SLEEP" if asleep_n else "WORK"
+				nd["yaw"] = float(nd["bed_yaw"] if asleep_n else nd["duty_yaw"])
+				nd["outdoor"] = not asleep_n
+			else:
+				nd["act"] = "HOME" if asleep_n else "WORK"
+			continue
+		_route_drop(nd)
 		if asleep_n:
 			nd["act"] = "SLEEP"
 			nd["pos"] = nd["bed_pos"]
@@ -1836,7 +2141,6 @@ func _update_citizen_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
 			nd["yaw"] = float(nd["duty_yaw"])
 			nd["outdoor"] = true
 
-	var max_step: float = minf(WALK_M_SIM_MIN * dt_m, 3.6) if dt_m > 0.0 else 1e9
 	for c: Dictionary in citizens:
 		var sh: int = int(c["shift"])
 		var hh_jit: float = float((int(c["hh_id"]) % 7) - 3) * 0.22
@@ -1848,6 +2152,17 @@ func _update_citizen_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
 				if str(_seat_claims[cid_s]) != "" and seats_reg != null:
 					seats_reg.call("release", cid_s)
 				_seat_claims.erase(cid_s)
+			if routed:
+				# walked home to bed; asleep once there
+				c["outdoor"] = true
+				if _route_step(c, c["bed_pos"] as Vector3, max_step):
+					c["act"] = "SLEEP"
+					c["yaw"] = float(c["bed_yaw"])
+					c["outdoor"] = false
+				else:
+					c["act"] = "HOME"
+				continue
+			_route_drop(c)
 			c["act"] = "SLEEP"
 			c["pos"] = c["bed_pos"]
 			c["yaw"] = float(c["bed_yaw"])
@@ -1858,6 +2173,8 @@ func _update_citizen_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
 			c["act"] = "REFUGE" if refuge_bell_active else ("SOCIALIZE" if want_soc else "WORK")
 			var ci_num: int = int(c["idx"])
 			var work_sub_b: bool = fposmod(clock_min * 0.19 + float(ci_num) * 0.27, 1.0) > 0.56
+			if routed:
+				work_sub_b = _haul_leg(c, dt_m)
 			var w_tgt: Vector3 = (c.get("work_pos_b", c["work_pos"]) if work_sub_b else c["work_pos"]) as Vector3
 			var tgt: Vector3 = (c["refuge_pos"] if refuge_bell_active else (c["social_pos"] if want_soc else w_tgt)) as Vector3
 			c["hauling"] = (not want_soc) and (not refuge_bell_active) and work_sub_b
@@ -1866,7 +2183,20 @@ func _update_citizen_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
 					seats_reg.call("release", cid_s)
 				_seat_claims.erase(cid_s)
 
-			if not bool(c["outdoor"]) or absf((c["pos"] as Vector3).y - tgt.y) > 4.5 or dt_m <= 0.0:
+			if routed:
+				if _route_step(c, tgt, max_step):
+					# just come: a social hour's seat, as the straight walk took one (one in twenty)
+					if want_soc and seats_reg != null and not _seat_claims.has(cid_s) and ci_num % 20 == 0:
+						var sid_r: String = str(seats_reg.call("find", "social", tgt, "", 6.5))
+						if sid_r != "" and bool(seats_reg.call("claim", sid_r, cid_s)):
+							var sf_r: Dictionary = seats_reg.call("frame", sid_r, "social", 2.0)
+							_seat_claims[cid_s] = str(sf_r.get("clip", "ual_sit_talk"))
+							c["pos"] = sf_r["pos"] as Vector3
+							c["yaw"] = float(sf_r["yaw"])
+						else:
+							_seat_claims[cid_s] = ""
+			elif not bool(c["outdoor"]) or absf((c["pos"] as Vector3).y - tgt.y) > 4.5 or dt_m <= 0.0:
+				_route_drop(c)
 				c["pos"] = tgt
 				c["moving"] = false
 			else:
@@ -1897,6 +2227,7 @@ func _update_citizen_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
 
 func _update_nomad_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
 	var max_step: float = minf(WALK_M_SIM_MIN * dt_m, 3.6) if dt_m > 0.0 else 1e9
+	var routed: bool = walk != null and dt_m > 0.0
 	var asleep_nomad: bool = (hr >= 22.25 or hr < 5.45) and not refuge_bell_active
 	var want_soc_nomad: bool = (hr >= 17.8 and hr < 22.25) or (hr >= 12.2 and hr < 13.4)
 	for nm: Dictionary in nomad_members:
@@ -1912,7 +2243,10 @@ func _update_nomad_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
 			nm["act"] = ov_act
 			nm["outdoor"] = true
 			var cp_ov: Vector3 = nm["pos"]
-			if absf(cp_ov.y - tgt_ov.y) > 4.5 or dt_m <= 0.0:
+			if routed:
+				_route_step(nm, tgt_ov, max_step)
+			elif absf(cp_ov.y - tgt_ov.y) > 4.5 or dt_m <= 0.0:
+				_route_drop(nm)
 				nm["pos"] = tgt_ov
 				nm["moving"] = false
 			elif cp_ov.distance_to(tgt_ov) > 0.18:
@@ -1926,7 +2260,16 @@ func _update_nomad_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
 				nm["pos"] = tgt_ov
 				nm["moving"] = false
 			continue
-		if asleep_nomad:
+		if asleep_nomad and routed:
+			nm["outdoor"] = true
+			if _route_step(nm, nm["bed_pos"] as Vector3, max_step):
+				nm["act"] = "SLEEP"
+				nm["yaw"] = float(nm["bed_yaw"])
+				nm["outdoor"] = false
+			else:
+				nm["act"] = "HOME"
+		elif asleep_nomad:
+			_route_drop(nm)
 			nm["act"] = "SLEEP"
 			nm["pos"] = nm["bed_pos"]
 			nm["yaw"] = float(nm["bed_yaw"])
@@ -1937,7 +2280,10 @@ func _update_nomad_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
 			var sub_nm: bool = fposmod(clock_min * 0.17 + float(int(nm["nomad_idx"])) * 0.31, 1.0) > 0.62
 			var w_nm: Vector3 = (nm.get("work_pos_b", nm["work_pos"]) if sub_nm else nm["work_pos"]) as Vector3
 			var tgt: Vector3 = (nm["social_pos"] if want_soc_nomad else w_nm) as Vector3
-			if not bool(nm["outdoor"]) or absf((nm["pos"] as Vector3).y - tgt.y) > 4.5 or dt_m <= 0.0:
+			if routed:
+				_route_step(nm, tgt, max_step)
+			elif not bool(nm["outdoor"]) or absf((nm["pos"] as Vector3).y - tgt.y) > 4.5 or dt_m <= 0.0:
+				_route_drop(nm)
 				nm["pos"] = tgt
 				nm["moving"] = false
 			else:
