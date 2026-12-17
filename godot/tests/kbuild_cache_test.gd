@@ -68,6 +68,15 @@ func _initialize() -> void:
 	c.basins.append({"c": Vector2(1, 2), "r": 10.0})
 	c.nested.grid[1] = 2.5
 	ok("negative: a nested object's state moved moves the hash", ha != KBC.state_hash(c, skip))
+	# a timing inside a state dictionary (xa_region_ground's terrace keeps its "ms") does not move it; its other keys do
+	var t1 := Toy.new()
+	var t2 := Toy.new()
+	t1.basins.append({"y": 4.0, "ms": 12, "lay_us": 5})
+	t2.basins.append({"y": 4.0, "ms": 3400, "lay_us": 77})
+	var ht := KBC.state_hash(t1, skip)
+	ok("a dictionary's timings (ms, *_us) leave the hash alone", ht == KBC.state_hash(t2, skip))
+	t2.basins[0]["y"] = 4.5
+	ok("negative: the same dictionary's value moved moves it", ht != KBC.state_hash(t2, skip))
 	# memo_state
 	var m1 := Toy.new()
 	var hit1 := KBC.memo_state(m1, "toy", ["t"], m1.step, skip)

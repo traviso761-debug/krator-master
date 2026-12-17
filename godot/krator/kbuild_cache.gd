@@ -180,6 +180,14 @@ static func _feed(c: HashingContext, v: Variant, depth: int) -> void:
 		TYPE_DICTIONARY:
 			var d: Dictionary = v
 			_up(c, ("D%d" % d.size()).to_utf8_buffer())
+			# a timing is never build state (xa_region_ground's terrace keeps its build's "ms"): keys named ms, *_ms, *_us left out
+			for tk: Variant in d.keys():
+				if _timing(tk):
+					d = d.duplicate()
+					for tk2: Variant in d.keys():
+						if _timing(tk2):
+							d.erase(tk2)
+					break
 			if _plain(d):
 				_up(c, var_to_bytes(d))
 			else:
@@ -228,9 +236,14 @@ static func _plain(v: Variant) -> bool:
 					return false
 		TYPE_DICTIONARY:
 			for k: Variant in (v as Dictionary).keys():
-				if not _plain(k) or not _plain((v as Dictionary)[k]):
+				if _timing(k) or not _plain(k) or not _plain((v as Dictionary)[k]):
 					return false
 	return true
+
+
+## a dictionary key that names a timing (ms, *_ms, *_us): left out of a state's hash
+static func _timing(k: Variant) -> bool:
+	return k is String and (k == "ms" or (k as String).ends_with("_ms") or (k as String).ends_with("_us"))
 
 
 ## A STEP THAT ONLY CHANGES AN OBJECT'S DATA, MEMOISED: the object's state hashed before (state_hash, with `skip`), and the
@@ -319,7 +332,7 @@ static func args() -> String:
 				break
 		if not drop:
 			keep.append(a)
-	keep.append(env(["KRATOR_XA_SKIP", "KRATOR_XA_PASS", "KRATOR_LPLANT_TREES", "KRATOR_LPLANT_GRAFT"]))
+	keep.append(env(["KRATOR_XA_SKIP", "KRATOR_XA_PASS"]))   # (KRATOR_XA_CACHE_VERIFY not: a verify run reads the same entries)
 	return " ".join(keep)
 
 

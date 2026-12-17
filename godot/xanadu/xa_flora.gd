@@ -75,18 +75,20 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 		# (KratorCook's read log) is checked again before an entry is used. KRATOR_XA_CACHE=0 off (headless: off unless =1)
 		var KBC: GDScript = preload("res://krator/kbuild_cache.gd")
 		var ck := ""
+		var hit := false
 		if KBC.enabled():
 			var repo_l := ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
 			ck = KBC.key(["xa_flora library", h.call("_lib_dir"), KBC.dir_stat(h.call("_lib_dir")),
 				KBC.dir_stat("res://data/xanadu-sphere/biomes"), KBC.dir_stat("res://data/biome-testbed/opalvalley"),
 				KBC.dir_stat(repo_l + "/biomes/xanadu/tex"), KBC.dir_stat(repo_l + "/core/materials/library"),
-				KBC.env(["KRATOR_XA_SKIP", "KRATOR_XA_PASS", "KRATOR_LPLANT_TREES", "KRATOR_LPLANT_GRAFT"]), KratorKmat.vram_mode()])
-			if bool(h.call("_lib_from_cache", KBC.load_entry(LIB_CACHE, ck))):
-				h.set("lib_ms", Time.get_ticks_msec() - t0)
-				return
-			KratorCook.log_begin()
-		h.set("lib_ok", h.call("_load_lib"))
-		if bool(h.get("lib_ok")) and not KW.cancelled():
+				KBC.env(["KRATOR_XA_SKIP", "KRATOR_XA_PASS"]), KratorKmat.vram_mode()])
+			# (the KLPLANT swap's switches are not in the key: the swap runs after the cache, every launch, on what it holds)
+			hit = bool(h.call("_lib_from_cache", KBC.load_entry(LIB_CACHE, ck)))
+			if not hit:
+				KratorCook.log_begin()
+		if not hit:
+			h.set("lib_ok", h.call("_load_lib"))
+		if not hit and bool(h.get("lib_ok")) and not KW.cancelled():
 			h.call("_prune_foreign_protos")
 			var skip_w := OS.get_environment("KRATOR_XA_SKIP").split(",", false)
 			var steps: Array[Callable] = []
@@ -118,10 +120,13 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 				if KW.cancelled():
 					break
 				st.call()
-		if ck != "":
+		if ck != "" and not hit:
 			var deps: PackedStringArray = KratorCook.log_end()
 			if bool(h.get("lib_ok")) and not KW.cancelled():
 				h.call("_lib_to_cache", ck, KBC.deps(deps))
+		# ==== AFTER THE LIBRARY: cached or built ====
+		# what must run every launch on the library as read or built (the KLPLANT tree swap, kind-goldwasser's branch: plan,
+		# bake and adopt on protos and by_species) goes here, not above: the cache holds the library before it
 		h.set("lib_ms", Time.get_ticks_msec() - t0))
 	preload("res://krator/kworkers.gd").track(_lib_task, "xa_flora library read")
 	return true

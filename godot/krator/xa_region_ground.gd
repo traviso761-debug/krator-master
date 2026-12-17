@@ -122,7 +122,10 @@ func _far_sync() -> void:
 ## the rocks' collision queue, the timings
 func _cache_skip() -> Array:
 	return CACHE_SKIP + ["origin", "anchor", "rebases", "mat_far", "_far_names", "_far_seen", "far_lite_on", "sheet_stats",
-		"rock_col_budget_ms", "rock_collide"]
+		"rock_col_budget_ms", "rock_collide",
+		# the lakes' sheet index and the dry list: built from region_lakes and the ground when a lake is first drawn, which
+		# may fall before or after the settle (a lake's sheet is drawn by the stream), so they are not state
+		"_sheet_of", "_sheet_rows", "_lake_family", "lakes_dry"]
 
 
 func use_drawn() -> void:

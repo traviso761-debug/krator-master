@@ -1157,6 +1157,15 @@ func _build_chunk_task(k: int, lv: int, i: int, j: int, cdir := "") -> void:
 		# (written only while its settle is open: a build that outlives it may have read a carve laid since)
 		if cdir != "" and cdir == chunk_cache:
 			_save_chunk(cdir, lv, i, j, arr)
+	elif cache_verify:
+		# KRATOR_XA_CACHE_VERIFY=1: a chunk read from the cache is built too and the two compared array by array (the proof
+		# that a cached ground is the computed one; it costs the build the cache saves)
+		var fresh := _chunk_arrays(lv, i, j)
+		var same := fresh.size() == arr.size()
+		for q in range(mini(fresh.size(), arr.size())):
+			if same and var_to_bytes(fresh[q]) != var_to_bytes(arr[q]):
+				same = false
+		_cache_count("verify_ok" if same else "verify_bad")
 	_rmutex.lock()
 	_results.append([k, arr, lv])
 	stats["chunk_us"] = int(stats.get("chunk_us", 0)) + (Time.get_ticks_usec() - t0)
@@ -1177,11 +1186,12 @@ const CACHE_KEEP := 3                 # the newest states' folders kept (a start
 const CACHE_SKIP := ["chunks", "_results", "_rmutex", "_tasks", "_queue", "_queue_wide", "_tasks_wide", "_want", "_fallback",
 	"fallback_on", "_rings", "_last_cam", "_tiles", "_tmutex", "_sites_mutex", "root", "water_node", "_lake_nodes",
 	"_stream_nodes", "ready_once", "stats", "mat_ground", "lakes", "chunk_cache", "chunk_cache_stats", "chunk_cache_key",
-	"_last_water", "far_img"]
+	"_last_water", "far_img", "_shore_lakes", "_shore_n", "cache_verify"]   # (the shore band: an index of region_lakes, built when first asked)
 const CACHE_SKIP_PREFIX := ["_col", "_rock_col"]
 var chunk_cache := ""                 # the open entry's folder (cache_begin), "" when closed
 var chunk_cache_key := ""
-var chunk_cache_stats := {"hit": 0, "miss": 0, "saved": 0, "bad": 0, "read_us": 0, "key_ms": 0}
+var chunk_cache_stats := {"hit": 0, "miss": 0, "saved": 0, "bad": 0, "read_us": 0, "key_ms": 0, "verify_ok": 0, "verify_bad": 0}
+var cache_verify := OS.get_environment("KRATOR_XA_CACHE_VERIFY") == "1"
 
 
 ## the variables a subclass adds that are bookkeeping too (krator/xa_region_ground.gd: the origin, the far rings' sync)
