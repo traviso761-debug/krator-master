@@ -238,6 +238,8 @@ rules is in `references/working-rules-detail.md`.
 - **Openings, portals & arcades (sweeps 2026-12-07..08)**: cut merged shells at every planned door (`KDOORCUT`) and lay `userData.decor` surrounds on cut wall pieces (never over openings); widen central bays on 4-column porticos, half-step ring-veranda posts (`(k + 0.5)/n * TAU`), split forecourt pergolas clear of `x = 0`, recess ranges `>= 1.8 m` behind `{ open: true }` courtyard arcades, and never push rectangular spandrel boxes under pitched eaves (`references/modular-house-architecture.md` §§5–6).
 - **As-built checks, plans & shared names (sweep 2026-12-08)**: publish `globalThis.KBUILDCHECK[check][builder]` on plain loads (`storey-y`, `slabs-drawn`, `floor-undersides`, `decor-gaps`); keep one height generator (`pitch = slab + clear`), preserve `rng()` streams (`dnSkipRng`), and share cross-fragment helpers via `globalThis.X = globalThis.X || function(){...}` (never a second top-level `var`/`function` or `window.REG` re-declare; full rules in `references/working-rules-recent.md`).
 - **Verify, shared code & git**: spend GPU time last (Node tests & fast lints first); every new check gets a negative control (`T.neg`); opt-in fragments must report `0` in `tools/reach.py`; run `tools/build.py <build>` one target per command and omit `'--vendor-check'` from vendor-free `build.py` scripts; fetch `origin/main` first, stage explicit paths (never `git add -A`), commit via `python3 tools/commit.py -F msg.txt`, and copy mid-merge LFS blobs from `.git/lfs/objects/` after `git lfs fetch`.
+- **Stands come from sight lines** (C-value over the eyes in front, clear of every opaque band, a cross-aisle where a band
+  cuts); a VIP box is one row behind a low parapet. (the Thunderdome, 2026-12-17)
 
 ## Story index
 
@@ -284,6 +286,9 @@ The build stories moved to `references/`, under their original letters.
 Fork the finished tree: keep the engine fragments, rewrite layout and massing, keep the old contract names, swap the
 invariants for the new brief's, re-shoot every preset after the merge, assert route sanity (not only connectivity),
 and keep a `KNOWN_ISSUES.md` the build prints. `references/forking-a-world.md`.
+Share the village layout code between provinces (Theodiga's `settlements/theodiga/world/village_kit.js` serves Viridian
+too) and prove the first province rebuilds to the same bytes after the split; give each estate its own mount and bake.
+(sweep 2026-12-17)
 
 ## 7. Devtools the user will actually use
 

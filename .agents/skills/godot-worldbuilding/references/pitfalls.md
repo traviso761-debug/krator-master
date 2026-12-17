@@ -401,3 +401,74 @@ Run and inspected on RTX shots (`xanadu/xa_twins.gd`, `xa_twins_sites.gd`, `test
 - **Name regexes over piece names catch substrings**: `lamp` matched "Docking_Clamp", `tree_` "Street_Bench", `bed` "FlowerBed". Anchor them (`(^|_)bed(_|$)`) and read the sorted index by category before trusting a passing test. (sweep 2026-12-17, asset-intake)
 - **A `-s` test that preloads `ehighlands_open.gd` or `xanadu_open.gd` logs "Identifier not found: Atmos"** from `krator/weather_fx.gd` (an autoload named at compile time), then loads on the retry and runs: read the test's PASS/FAIL line, not the error count. (sweep 2026-12-17, asset-intake)
 - **`git worktree move` while the worktree is the shell's folder lands it inside the old folder** (`great-curie-9c6c01\dusk-mist-open`). Junctions under the old path go with `cmd /c rmdir`, never `Remove-Item -Recurse`. A script run with `--path godot` from inside `godot/` fails (exit 1) and a `Select-String` filter hides why: log to a file, filter the file. (sweep 2026-12-17, dusk-mist-open)
+
+## 45. A Valley Built for Flying, One-Function Ground and Frozen Beasts (Skyroost, sweep 2026-12-17)
+
+- **Derive everything from one height function.** Skyroost's `SkLayout` is pure functions of (x, z): the mesh, the collider,
+  the seating, the keep-outs and the tests all read it, so none can drift from another.
+- **Split the mesh on `HeightMapShape3D`'s b-c diagonal**, or the drawn ground and the collider differ (1.25 m at 5 m cells).
+  The shape takes only an even scale: divide the heights by the cell instead.
+- **`set()` with an untyped Array on an `Array[Dictionary]` property is dropped in silence.** A `const` Dictionary is
+  read-only at every depth.
+- **A near-vertical face on a 5 m grid shows a sawtooth where it meets the ground** (Skyroost's bat cliff, still open):
+  widen the step or cover its foot with rocks.
+- **Plan an opening people fly through as a keep-out before anything is scattered**, and prove it with rays, one ray through
+  the crown as the negative.
+- **Read LFS sources from the store** (`tools/pack/lfs.py`): a pointer's real bytes with no `git lfs pull` and no second copy.
+- **Open in Skyroost (2026-12-17 snapshot, b00d04f21):** farmers at table 8% of meal hours and at work 46% at the game's
+  20x (the test steps 6x); farmers whose plan changes on the way walk through the air (`sk_town.gd` step() sets `node_at`
+  to the destination when the walk is planned); the parked flyers stand frozen (`spawn_fauna`'s MANUAL AnimationPlayer is
+  advanced only for the ridden beast). It needs the LFS mounts and clip packs and the git-ignored `data/characters/pieces`.
+
+## 46. An Arena That Works: Sight-Line Stands, a Kit Piece Cut at Load, Chain-Link, Walkers (the Thunderdome, sweep 2026-12-17)
+
+- **Re-rake stands from sight lines, not a kit's row table** (`arena/arena_plan.gd` `make_rows`, `hoop_cuts`, `sight`): each
+  row clears the eyes in front by the C-value (0.09 m) aimed at a fighter's knees at the circle's near edge, then the cage's
+  opaque bottom ring, then any opaque band in between (the hoop). Where the hoop forces a jump, put a cross-aisle there.
+- **Test "sees a fighter", not "sees a knee"**: knee or chest at every sample, plus knee at 75% or more. A knee-only test fails
+  a good stand.
+- **A VIP box is one front row behind a low (0.6 m) parapet**, its deck raised until the end chairs see the sand at every
+  sample; two rows need a riser over 1 m, and a 1.0 m rail blocks a seated eye.
+- **Cut a merged kit piece's triangles at load** (`_strip_stands`, `_strip_mesh`: a centroid predicate over the instance
+  transform) instead of re-exporting the pack.
+- **Find a pack surface's family through `city.protos[kit:piece]["surfaces"][i]["fam"]`**, not the material's name (after
+  `_upgrade_kit_scene_materials` they are unnamed library ShaderMaterials); compare by instance id, and check the material
+  is not shared with another family before swapping it.
+- **Off-stage points are tested against every seat** (`seen_outside`): the first ones showed through the tunnel's opening.
+- **The walk graph** (`build_walk`, on `krator/sim/town/ktown_walk.gd`): flights one node per tread on "stair" edges, rows at
+  deck height, crowd routes restricted to `["walk", "stair"]` so fighters and hands own the "gate" edges.
+- **Pitfalls:** the post-apoc pack drops canvas textures (`TEX.chain`), so the cage drew as opaque sheet, and its `plain`
+  comes out dark green. Chain-link far off: antialiased wires near, the mesh's true coverage kept or discarded by an ordered
+  4x4 Bayer dither on `FRAGCOORD` (a world hash speckles; one-pixel wires go white). An albedo multiplier over 1 blows out
+  under AgX. A Dictionary keyed by float: test `has()`, not `is_empty()`. Check `is_instance_valid` before casting a node
+  that may be freed (KRunGuard stops a run after 20 errors). `str(x)`, not `String(x)`, on a Variant from JSON. A seat camera
+  may sit inside a spectator. A full house costs about 50 ms a frame in `step_external_pool` (246 figures, CPU-bound):
+  measure with `Time.get_ticks_usec` before tuning. A queued lane job reads its files when it starts.
+
+## 47. Villages, Roads and Bridges on an Open World's Streams, Kit-Pack Rooms and the As-Built Probe (Theodiga province, sweep 2026-12-17)
+
+- **The province's ground is two bakes**: the town on its own 1 m bake (`town-cut.bin`), the rest on an 8 m province bake
+  (`godot/tools/theodiga_town_ground.gd --features`); `TownGround.outer` reads past the town's edge. Viridian has the same.
+- **Use the bake's `rivers`, never the index's `idx_rivers`**: those run up to 20 m off what is drawn (bridges on dry
+  ground, a farm over a stream).
+- **Roads on a least-cost router** (`settlements/theodiga/world/village_kit.js` Router, routeTracks): cost water, its brim,
+  slopes and every footprint; keep a road's end cells out of footprints; check each diagonal or knight step's cells; when
+  thinning, keep a corner whose straightened line would cut a footprint; farm tracks on the parcel grid, fields inset.
+- **Hold the open world's ground under every way** (`XaFields.cut_records(..., ways)`: 4 m cells, `hw + 2` m, `WAY_EASE`
+  12 m, 512 m tiles; each record its own `mcell`).
+- **Beside a stream the region keeps its own carved bank** (`RIV_BED_KEEP`, 10 m): sample it on the main thread
+  (`XaBridges.bank_heights`) and take the higher of it and the bake; decks reach 11.5 m from the stream's line.
+- **Region heights only on the main thread**: sample in `update()` before the worker task and pass them in the job.
+  `height_at` takes the scene frame, `local_h` the local frame.
+- **Judge roads from above**: a 50 m top-down shot showed eaten edges an oblique view hid.
+- **Kit packs:** `mod_menu` comes from the kit's spec in `kit_pack.py` (no export flag); a town drawn as massing means the
+  pack predates its keys, so re-export it (`--export-glb qiblai`, `--export-glb xanadu-scrap --variants 3`, `--out
+  godot/data/xanadu-lake/kits`). Check a pack's hard-link count before writing it in place (packs are linked across
+  worktrees). Merge one set's rooms (`tools/kit_rooms.py <set> --out <tmp>`) into `xanadu-rooms.json`, keeping its
+  one-line format; never regenerate it whole. Don't wrap a harness-locked run in a `timeout`: the queue counts against it.
+- **The as-built probe** (`godot/tests/xa_asbuilt_probe.gd`): tools/asbuilt's codes on the drawn packs. R follows flights and
+  ladders (rises under 0.6 m); U counts faces crossed up and down. `--out` must not be `settlements/theodiga/asbuilt`
+  (it overwrites the HTML review).
+- **Open:** `xnBand` sealed over every Xanadu-lineage hollow building (fixed in Viridian through `vnBand`); the Qiblai modular
+  houses over their triangle caps (`kits/qiblai/tests/test-modular-draw.js`, since the modhouse activation); paddies have no
+  drawer; `foliage.tea.clipped` is owed (PROMPTS-NEEDED §107).

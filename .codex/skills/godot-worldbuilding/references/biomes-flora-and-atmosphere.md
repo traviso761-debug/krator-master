@@ -12,6 +12,8 @@ Extracted from the 42-biome / 235-station Godot Biome Testbed campaign (`godot/b
   - Scale `fog_density` and `fog_aerial_perspective` by `day_w = clampf(sun_alt_factor, 0.15, 1.0)` and `lerp` `fog_light_color` toward near-black (`Color(0.025, 0.03, 0.04)`) by `night_k`.
   - In genuinely bioluminescent biomes (`rift`, South Rim `lantern_lobelia`, `godshearth` nocturnal `hember` crusts), drive glow strictly from localized plant/water surface shaders ramped by `night_k` — never from global fog emission (and enforce `0` emissive materials in non-bioluminescent biomes such as `galvanic` and `tectonic_basin`).
   - Always capture and `read_file`-audit at least one `01:30` night screenshot verifying crisp dark silhouettes against stars and ringed planet.
+- **Dark patches on lit ground** (Skyroost, 2026-12-17): check unlit albedo, normals and grey albedo in turn. Low sun over flat
+  ground needs more shadow bias (0.06, normal 2.6 at 1,000 m); long shadows lit only by sky read navy, so add a warm bounce by day only.
 
 ## 2. 8-Point Perimeter Slope Seating, `HillsideTerracePlinth` & Dry-Shore Audits
 - **Symptom**: Calved glacier boulders, outwash rocks, or flora hover off sloped ground; cliffside tollhouses and homestead huts hang half-suspended over air; high-mountain or caldera camps spawn underwater at `(0, 0)`.
@@ -21,6 +23,8 @@ Extracted from the 42-biome / 235-station Godot Biome Testbed campaign (`godot/b
     - Reject or relocate camp anchors unless **`min_perimeter_terrain_h > max_perimeter_water_h + 0.60 m`**.
     - Sink boulders, seracs, and rock monoliths below `min_perimeter_y - basal_sink` (or pair with `catch_bowl_rock.gdshader` slope-hugging skirts).
     - Whenever `max_perimeter_y - min_perimeter_y > 0.32 m` under a building, seat the structure at `avg/upper` threshold grade and auto-extrude a 1K-PBR ashlar/dry-stone **`HillsideTerracePlinth`** (`BoxMesh` + trimesh collision) down to `min_perimeter_y - 0.4 m`.
+- **Paddies** (Skyroost): the water above the highest ground under the plot, the bank below the lowest, and no plot that
+  reaches the slope.
 
 ## 3. 5-Stage Ecological Succession, Non-Linear Botanical Sprays & Extreme-Climate Guilds
 - **Symptom**: Foliage reads as flat linear planks at grazing angles or plastic green spheres (`_add_dome`); monotone single-age tree stands; generic conifers spawning across `+5,050 m` `ET` alpine passes, boiling sinter aprons, or salt pans.
@@ -69,6 +73,8 @@ Extracted from the 42-biome / 235-station Godot Biome Testbed campaign (`godot/b
   - *Rule*: Offset nested inner/outer chalice rings (`godshearth/prismbasin`) by `>= 3–5 cm` radially, `>= 2 cm` vertically, and `>= 6°` in flare pitch.
 
 ---
+- **Carry a stalk into its cap** (Mycelia, 2026-12-17): the gills stand 0.68 of the dome above the cap's point
+  (`MyMesh.stem_into_cap`, `gill_rise`); log the caps and measure each stalk against its cap in the test.
 
 ## 8. 4-Layer Exported Water Hierarchy & Cliff-Brink River / Waterfall Conforming
 - **The 4 Exported Water Locations**:

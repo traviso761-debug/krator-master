@@ -96,6 +96,9 @@ Each of these hid behind unbounded stores and showed as hunger or empty shops on
   node 0 in a straight line, and only the drawn pace showed it. Check a spatial grid with one lookup of a point on a node.
 - **A fast walk hides a broken route**: at 72 m a minute a straight line through a wall finishes in two minutes. Audit
   walk lengths (how many walks end, their median) when moving a town to the drawn pace, not only the share.
+- **A full house's crowd cost** (the Thunderdome, 2026-12-17): 246 `KratorSimCrowd` figures cost about 50 ms a frame in
+  `step_external_pool` (CPU-bound; the arena's own binding 2 ms). LOD settings measured: mid 7, far 12, pose share 16 m
+  (10.5 m was slower). Measure the pool's step apart from your own binding before tuning.
 
 ## 8. Open
 - Loads in walkers' hands: `krator/sim_crowd.gd` sets a figure's held prop once, when the figure is made; the sack and

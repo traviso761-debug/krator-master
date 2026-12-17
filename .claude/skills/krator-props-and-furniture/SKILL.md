@@ -51,6 +51,11 @@ Never build bespoke duplicate sacks, barrels, or crates per settlement. Separate
 - **`KratorVehiclesLoader` `ShaderMaterial` Fallback Rule**: `KratorVehiclesLoader` assigns `kmat.gd` `ShaderMaterial`s (not `StandardMaterial3D`). When a packed `.webp` texture fails decode or renders untextured white (e.g. `fauna.glb` hexapods), assign 1K-PBR fallback materials unconditionally across non-eye surfaces rather than gating on `mat is StandardMaterial3D`, while preserving `_glossy_eye_mat` (`roughness <= 0.04`, `clearcoat = 1.0`) on eye surfaces and adding procedural `SphereMesh` glossy eyes if a mesh lacks a dedicated eye surface.
 - **`GLTFDocument` Direct Runtime Loading, Emissive Stripping & LFS-Pointer Fallbacks**: Load un-imported runtime `.glb` setpieces via `GLTFDocument.new()` + `GLTFState.new()` (never `load("res://...glb")`), check `KratorGalleryNav.is_lfs_pointer(path)` (`< 512` bytes) with a real 1K-PBR `.glb`/procedural fallback rig so headless station counts never drop to `0`, and disable accidental `emission_enabled` directly on `mi.mesh.surface_get_material(si)` (not just `surface_override_material`).
 - **`KratorCaravanSpawner` & Yoked Draft Hexapods**: `spawn_fauna(...)` and `spawn_hitched_rig({...})` return a `Dictionary` (`{"root": Node3D, ...}`) rather than a bare `Node3D`, and `pose_along_polyline(rig, pts_3d, dist_s, speed_mps, dt)` takes 5 arguments; isolate active `Slot_Tack_*` variants on pack beasts and enforce `0` prohibited creature/mech leaks (`st_harpoon*`, `st_blade`, `stalker_mech`) on non-Stalker caravan trails.
+- **`KratorCaravanSpawner.spawn_fauna` sets its AnimationPlayer to MANUAL** (sweep 2026-12-17): the host must `advance()` every
+  beast it keeps, parked and perched ones too, or they stand frozen at 0 s (Skyroost's rookery). Test that a parked beast's
+  `current_animation_position` moves.
+- **A socket listed among a skin's joints becomes a bone**, and Godot gives no node for it: take it out of the skin
+  (`tools/pack/export_rigs.py` `unbone_sockets`) or read the bone.
 
 ## 3C. Watertight CSG/CAD Parts, Multi-Compartment `[E]` Furniture, Material Maker & 1K PBR Statues (2026-12-13)
 - **Manifold CSG & CAD Mechanical Primitives (`tools/geometry/manifold_csg.py`, `tools/geometry/cad_station_parts.py`)**: Use Manifold3D exact booleans for watertight carved recesses/joinery and `cad_station_parts.py` for involute gears, Acme leadscrews, flanged bearings, and spoked pulleys on mechanical hero stations (`godot/tools/test_csg_cad_integration.py`).
@@ -68,6 +73,15 @@ Never build bespoke duplicate sacks, barrels, or crates per settlement. Separate
 - **The design bar**: rows rising outwards about 0.45 m every 0.9 m (a 27 degree rake) behind a podium wall about 1.6 m high; each row a ring of tangent blocks as wide as the chord at its outer edge, so neighbours meet with no wedge gaps; every row and the wall in one material (the hidden faces between rows make no coplanar finding); aisles with a half-step on the back of each row (one drawn inside the taller block is invisible); stairs that follow the stand's own profile with a landing level with each tier, about 0.2 m up and one stride deep; and a way in from the street. Stands built inside out (tiers stepping inwards, the high edge inside) hide the floor from most seats.
 - **The check**: `python tools/check_sightlines.py [kit ...] [--sections]`: a place is a flat spot with 1.5 m headroom; it sees when a ray from an eye 1.2 m up reaches a chest-height point over the stage; it is walked to when a 0.2 m floor grid with 1.7 m clear joins it to the street in 0.45 m steps, doors open. A piece fails under 50% seeing or 90% walked to. Every new arena, theatre, council pit or gallery goes in `kits/sightlines.json` (`centre`, `under: "skip"`, `within: [a, b]` to bound roofs behind the stands, `walk: false`, `lines`, `angle0`).
 - **Live effects in a batched host**: a fire or other effect placed in a host that batches static meshes joins its skip group (`KFirePicks.GROUP`), or the batcher frees its meshes.
+
+## 3F. Sellable Packs (`tools/pack/`): Not Rules for the Game (sweep 2026-12-17)
+
+[PACK ONLY] A pack is the game's GLBs renamed, pared and measured, written outside the repo (`C:\Users\travi\Documents\krator-packs`).
+Read `tools/pack/README.md` first. Scrub names by `tools/pack/krator_words.txt` and read `sheet.py`'s sheets by eye for
+painted writing. Standard materials, power-of-two images, tangents. Never ship (or commit) the fingerprint files
+(`packs/<pack>/fingerprints-*.json`), `report.json`, the CMU clips or unshareable audio. Take ideas, never files, from bought
+packs. Pack 2's carriers (`Socket_Load*` beds, harnesses skinned to the animal, `loads.json`) and camp layouts
+(`tools/pack/camp.py`, `engines/godot/camp_layout.gd`) are the pieces a game-side caravan upgrade would reuse.
 
 ## 4. Mandatory "Zero-Orphan" Runtime Wiring Checklist
 Never leave newly built props, furniture, vehicles, or stations sitting unreferenced on disk. Complete all applicable waves ([pitfalls-and-wiring.md §3](./references/pitfalls-and-wiring.md)):

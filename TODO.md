@@ -353,6 +353,19 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 - **Disk**: move the master's `repoint-lfs.ps1` into `tools/`; delete the empty worktree folders
   (outfit-review-fixes-357bc7, suspicious-mcnulty-c85041).
 - **The Ancient's Valley**: fold or drop `biomes/ancientsvalley/PLAN-OVERLAY-DRAFT-2026-12-15.md` (a second plan draft).
+- **Skyroost** (b00d04f21, a snapshot of the asset-packs worktree's uncommitted work): farmers at table 8% of meal hours at
+  the game's 20x; farmers changing plan mid-walk float (`sk_town.gd` `node_at`); parked flyers frozen (advance every beast);
+  the bat cliff's sawtooth. Later Skyroost work comes over when that branch commits it.
+- **Caravans and camps into the game**: pack 2's carriers (load beds, harnesses on the animal's skeleton) and camp layouts
+  (`tools/pack/camp.py`) are built for the sellable pack only; the game's caravans (`_living` rigs in the station looks) do
+  not use them yet.
+- **Theodiga's open items**: `xnBand` over Xanadu-lineage hollow buildings; the Qiblai modular houses' triangle caps
+  (`test-modular-draw.js` 13/2); a paddy drawer; `foliage.tea.clipped` (PROMPTS-NEEDED §107); the as-built probe's budgets
+  and nightly run; `settlements/theodiga` has no build.py (check_stale NO-MANIFEST).
+- **The Thunderdome**: a full house's crowd costs about 50 ms a frame (`step_external_pool`); `tools/kit_pack.py` drops
+  canvas textures (post-apoc `chain`).
+- **Erehwon city_block with the full lake pack**: 33 fps at noon, render CPU 16-21 ms over about 7,500 draws
+  (HANDOFF-OPEN-WORLD-PERF-2026-12-14.md, its 12-17 section).
 
 ## Open after the 2026-12-16 sweep *(bandit outfits and props, kit ports, rebuild triage, water rollout, integration; `SWEEP-2026-12-16.md`)*
 

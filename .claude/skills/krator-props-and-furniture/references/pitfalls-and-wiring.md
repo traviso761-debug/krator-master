@@ -44,6 +44,7 @@
   - Never spawn a stone `HillsideTerracePlinth` before confirming the target `.glb` rig actually exists on disk and decodes to non-empty meshes (`not is_lfs_pointer(path)`), or missing assets leave orphaned stone blocks (`rheolith`). Clamp plinth top height to `<= rig_min_y + 0.08 m` so masonry never swallows lower wheels, retorts, or operator pedals.
 - **`KratorCaravanSpawner.FAUNA_SPECS` Per-Species Polyline Seed Offset**:
   - When multiple fauna herds share a station's guide polyline `(cx, cz, rx, rz, d0)`, offset each species' initial arc distance and lateral lane by `hash(species_id, seed_base)` so `musk_ox`, `millipede`, and `pronghorn` never stack on the same world coordinate on frame 0.
+- **Name the glTF scene `<id>_scene`** (sweep 2026-12-17): when it has its root's name, Godot renames the wrapper `<id>2`.
 
 ## 3. Practical Runtime Integration Checklist (Waves A–D)
 Whenever a new regional or cultural asset batch lands, verify all four runtime layers:
@@ -82,6 +83,13 @@ Whenever a new regional or cultural asset batch lands, verify all four runtime l
 - **An open `F.lathe` profile draws inside out**: a profile that stops at the rim (outside only) points every face out and culls the inside. Close the profile (foot, outside, rim, inside, floor), or end it on the axis; check cups, bowls, kettles and vases in every culture file.
 - **Edit a shared catalog file before starting a bake**, not during: the kit hash moves and the bake is stale before it is written.
 - **Retiring a def**: keep a guard in `kput` so callers' `rng()` draw counts stay deterministic, and grep every vendored copy before removing a `kdef`.
+- **A roof band over a hollow body goes through `vnBand`** (Viridian, 2026-12-17): `xnFlatRoof`'s `band` drawn through `vB` is a
+  solid box too short for VAUTO to read as a storey, so it seals every room 0.8 m under the record's ceiling. Open for every
+  Xanadu-lineage hollow building that passes `band`.
+- **No partition ends in a street door**: plan the rooms round the door (the withering floor went from four rooms to five).
+- **Round rooms:** `XaRooms.inscribed_box(R, min_side, keep, need, pad)` cuts each candidate clear of the keep-outs (a door's
+  swing) and takes the largest that fits the piece. `EsInteriors.plan_room` clamps with `clampf(cu, lo, hi)`, which returns
+  `hi` when `lo > hi`: a piece wider than its box lands off-centre and is dropped in silence.
 
 ## 6. Sets, Doors and Culture Pieces (sweep 2026-12-08: the vassal palaces, Longsong, Xanadu modular)
 - **Check a set in node first**: `kit_bundle.bundle([...])` + `IX.sets.instantiate` + `IX.furnishRoom(R, {list: () => [], get: () => null}, {})` reports the door, walk and reach findings with no catalog and no GPU. A set's room records change only the furnisher and the as-built tool when the builders read `plan` alone, so records can be changed freely. Then verify every page the set rebuilds (`kits/interiors/dist/interiors-sets.html`, whose verify asserts all 52 sets' furnishers, and `interiors-walk`), not `interiors.html` alone.
