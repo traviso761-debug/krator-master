@@ -53,7 +53,8 @@ const WX_AXES := {"warmth": 0.62, "aridity": 0.28, "pressure": 1.7}
 ## in the world's frame through its frame_offset), their rain and lightning (krator/weather_fx.gd).
 ##   --weather=clear|live|rain|storm|fog|auto (clear: the eye's weather held clear, the cells still shape the clouds; live: the
 ##     cells' own; rain, storm, fog, auto: the Atmos autoload's named weathers, krator/atmos_wx_host.gd NAMED_COVER), --clouds=volumes|layers|off,
-##   --look-region=<id> (xa_look.gd REGIONS), --look=<tier>, --mist=<k>|--no-mist, --no-life, --cover=<0..1> (the sky's cover)
+##   --look-region=<id> (xa_look.gd REGIONS), --look=<tier>, --mist=<k>|--no-mist, --mist-lake-floor (A/B: the mist on Lake
+##     Erehwon's level within 30 km, as before 2026-12-17, not on the valley round the eye), --no-life, --cover=<0..1> (the sky's cover)
 var weather_mode := "clear"
 var cloud_quality := ""
 var look_region := "lake-erehwon"
@@ -91,6 +92,9 @@ var grass: Node3D = null               # the meadow's sward (krator/biome_testbe
 var sampler: RefCounted = null
 var bushes: Node3D = null              # xanadu/xa_bushes.gd
 var mist_base := -1.0                # the look's mist k as set up (xa_look mist_at scales it by the hour)
+var _mist_floor := NAN               # the valley mist's floor (scene y), sampled round the eye (KratorAir.floor_round)
+var _mist_floor_at := Vector2.INF
+var _mist_lake_floor := OS.get_cmdline_user_args().has("--mist-lake-floor")   # A/B: the old floor, Lake Erehwon's level within 30 km
 
 var region: RefCounted = null
 var anchor: Node3D = null              # the scene frame's content, at -origin
@@ -1170,8 +1174,24 @@ func _update_air(dt: float) -> void:
 	var floor_y := height_at(cp.x, cp.z)
 	var under := floor_y
 	var cs: Vector3 = region.call("local_to_scene", cp)
-	if Vector2(cs.x, cs.z).length() < 30000.0:
-		floor_y = minf(floor_y, LAKE_Y)
+	if _mist_lake_floor:
+		if Vector2(cs.x, cs.z).length() < 30000.0:
+			floor_y = minf(floor_y, LAKE_Y)
+	else:
+		# the mist lies on the floor of the valley round the eye (the lowest ground or water within 1.2 km), not on Lake
+		# Erehwon's level everywhere in the basin: that left benches bare and filled any gorge reaching towards -520 m
+		if not is_finite(_mist_floor) or Vector2(cs.x - _mist_floor_at.x, cs.z - _mist_floor_at.y).length() > 60.0:
+			var f := KratorAir.floor_round(
+				func(x: float, z: float) -> float: return float(region.call("height_at", x, z)),
+				func(x: float, z: float) -> float:
+					var Lw: Dictionary = region.call("lake_at", x, z)
+					return NAN if Lw.is_empty() else float(Lw["level"]),
+				cs)
+			if is_finite(f):
+				_mist_floor = f
+				_mist_floor_at = Vector2(cs.x, cs.z)
+		if is_finite(_mist_floor):
+			floor_y = _mist_floor
 	if xlook != null and look.has("mist"):
 		var asp: Dictionary = air.get("spec")
 		if mist_base < 0.0:

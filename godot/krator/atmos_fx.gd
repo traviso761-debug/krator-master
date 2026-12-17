@@ -277,9 +277,13 @@ func _apply(_t: float) -> void:
 		if show_slab:
 			slab_mat.set_shader_parameter("salt_slab", Vector4(s_dens, _floor_y, float(n["salt_h"]), 0.34))
 			slab_mat.set_shader_parameter("storm_slab", Vector4(st_dens, _floor_y, float(n["storm_h"]), 0.96))
-			slab_mat.set_shader_parameter("dust_colour", n["colour"])
 			var sdir := sun.global_transform.basis.z.normalized() if sun != null else Vector3(0.51, 0.56, 0.65)
-			slab_mat.set_shader_parameter("sun_scatter", Vector4(sdir.x, sdir.y, sdir.z, float(n["mie_w"])))
+			# the slab is unshaded: once the sun is down it takes the sky's light (KratorAir.mist_colour, as the valley
+			# mist), and its forward glow stops, or a dusk storm glows ochre over ground gone dark
+			var dusk := 1.0 - smoothstep(-4.0, 3.0, rad_to_deg(asin(clampf(sdir.y, -1.0, 1.0))))
+			var amb := env.environment.ambient_light_color if (env and env.environment) else Color(0.16, 0.22, 0.33)
+			slab_mat.set_shader_parameter("dust_colour", KratorAir.mist_colour(n["colour"], amb, dusk))
+			slab_mat.set_shader_parameter("sun_scatter", Vector4(sdir.x, sdir.y, sdir.z, float(n["mie_w"]) * (1.0 - dusk)))
 			slab_mat.set_shader_parameter("sun_colour", sun.light_color if sun != null else Color(1.0, 0.88, 0.68))
 			slab_mat.set_shader_parameter("wind_offset", _wind_off)
 

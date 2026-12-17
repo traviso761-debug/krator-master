@@ -16,6 +16,7 @@ class_name KratorAir
 extends Node3D
 
 const MIST_SHADER := preload("res://shaders/air_mist.gdshader")
+const DUSK_HUE := Color(0.84, 0.92, 1.1)       # the dusk mist's blue-grey (luminance ~0.93)
 const FLOOR_RINGS := [0.0, 400.0, 1200.0]   # metres: where the country's floor is looked for
 const SOURCE_EVERY := 0.5                    # seconds between looks at which sources are near
 const STREAM_STEP := 70.0                    # metres between mist volumes along a stream
@@ -85,7 +86,7 @@ static func keys(sun_alt: float, hour: float, weather := {}, spec_ := {}) -> Dic
 	var mist := clampf(((1.0 if morning else 0.35) * low + 0.28 * night + 0.9 * fog_w + 0.3 * wet * (1.0 - rain)) * k, 0.0, 1.0)
 	# the sun down: the mist lies in the land's shadow, lit by the sky alone, so it takes the sky's light, not the
 	# distance fog's sunset colour (the owner, 2026-12-15: valleys "strangely hazy" at 19:45, a glowing orange wall)
-	var dusk := 1.0 - _ss(-6.0, 3.0, sun_alt)
+	var dusk := 1.0 - _ss(-4.0, 3.0, sun_alt)
 	var vd := float(spec_.get("vfog_density", 0.0006))
 	return {"mist": mist, "low": low, "night": night, "dusk": dusk,
 		"mist_density": 0.0045 * mist,
@@ -104,9 +105,34 @@ static func mist_colour(fog: Color, ambient: Color, dusk: float) -> Color:
 		return fog
 	var lf := 0.2126 * fog.r + 0.7152 * fog.g + 0.0722 * fog.b
 	var la := maxf(0.2126 * ambient.r + 0.7152 * ambient.g + 0.0722 * ambient.b, 1e-4)
-	var hue := Color(ambient.r / la, ambient.g / la, ambient.b / la).lerp(Color(1, 1, 1), 0.5)
+	# the ambient's hue at dusk is still warm (the sky's hemisphere colour): pulled most of the way to a blue-grey
+	var hue := Color(ambient.r / la, ambient.g / la, ambient.b / la).lerp(DUSK_HUE, 0.65)
 	var dim := hue * (lf * 0.45)
 	return fog.lerp(Color(dim.r, dim.g, dim.b, 1.0), clampf(dusk, 0.0, 1.0))
+
+
+# the valley's floor round a point, for a host with no stream: height(x, z) and water(x, z) are Callables in the host's
+# frame, water NAN where there is none (a lake's surface stands in for its bed). The second-lowest sample, not the lowest:
+# a valley through the eye's ground crosses a ring twice, a narrow side slot once, and one slot must not set the floor
+# (below Theodiga's dam the gorge's -721 m sank the dawn mist 190 m under the lake). NAN where there is no ground at all.
+static func floor_round(height: Callable, water: Callable, at: Vector3) -> float:
+	var lo: Array[float] = []
+	for ri in FLOOR_RINGS.size():
+		var r: float = FLOOR_RINGS[ri]
+		var n := 1 if r == 0.0 else 8
+		for k in n:
+			var a := TAU * float(k) / float(n) + 0.4 * float(ri)
+			var x := at.x + cos(a) * r
+			var z := at.z + sin(a) * r
+			var h: float = height.call(x, z)
+			if not is_finite(h):
+				continue
+			var w: float = water.call(x, z)
+			lo.append(maxf(h, w) if is_finite(w) else h)
+	if lo.is_empty():
+		return NAN
+	lo.sort()
+	return lo[mini(1, lo.size() - 1)]
 
 
 # the lowest ground round a point: where mist lies. NAN where the stream has no ground at all.
