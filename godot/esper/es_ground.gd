@@ -372,6 +372,26 @@ func _layers_material() -> ShaderMaterial:
 	return m
 
 
+## the salt crust cracked into slabs (krator/fx/ground_crack.gd overlay; KFxSwitch "playa_cracks"): a next pass on the
+## ground where the bake's crust is (the ground's vertex colour, 1 - alpha, the same mask its own shader paints the crust
+## by), in the height band the crust lies in and on the flat only, so streets and slopes stay clear. A site with no crust (Esper) gets none
+func _crust_cracks() -> void:
+	if near_crust.is_empty() or near.is_empty() or not KFxSwitch.on("playa_cracks"):
+		return
+	var lo := INF
+	var hi := -INF
+	var n := mini(near_crust.size(), near.size())
+	for i in range(0, n, 3):
+		if near_crust[i] > 128:
+			lo = minf(lo, near[i])
+			hi = maxf(hi, near[i])
+	if lo > hi:
+		return
+	KGroundCrack.overlay(mat_ground, {"height_min": lo - 0.3, "height_max": hi + 0.2, "height_fade": 0.4, "flat_min": 0.95, "mask_vertex_crust": 1.0,
+		"cell_m": 1.3, "patch_amount": 0.35, "crust_color": Color(0.92, 0.89, 0.8), "crust_amount": 0.25})
+	stats["crust_cracks"] = [lo, hi]
+
+
 func _webp(path: String) -> Texture2D:
 	if not FileAccess.file_exists(path):
 		return null
@@ -1151,6 +1171,7 @@ func _water_salt(_S: Dictionary) -> String:
 
 func build(terrain_root: Node3D, water_root: Node3D) -> void:
 	mat_ground = _layers_material()
+	_crust_cracks()
 	_build_ring(terrain_root, "Near", Callable(self, "_near_at"), c_near, h_near, 0.0, 0.0)
 	_build_ring(terrain_root, "Mid", Callable(self, "_mid_at"), c_mid, h_mid, h_near - c_mid, 0.5)
 	if not wide.is_empty():

@@ -98,6 +98,7 @@ func size(width: float, height: float) -> KRayFire:
 	# (an AABB round the whole box: the billboard moves the quad off its own bounds)
 	quad.custom_aabb = AABB(Vector3(-s, -0.5, -s), Vector3(s * 2.0, height + s, s * 2.0))
 	light.position = Vector3(0.0, height * 0.45, 0.0)
+	set_meta("fx_size", Vector2(width, height))   # KHeatHaze.over() reads it
 	return self
 
 

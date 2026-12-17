@@ -30,6 +30,9 @@ uniform float flat_min : hint_range(0.0, 1.0) = 0.93;
 uniform float patch_m = 40.0;
 uniform float patch_amount : hint_range(0.0, 1.0) = 0.45;
 uniform float strength : hint_range(0.0, 1.0) = 1.0;
+// A host whose ground mesh carries a crust mask in its vertex colour as 1 - alpha (esper/es_ground.gd: Solta's sabkha):
+// 1 = the cracks only where that crust is, 0 = ignore the vertex colour.
+uniform float mask_vertex_crust : hint_range(0.0, 1.0) = 0.0;
 
 group_uniforms look;
 uniform vec4 crack_color : source_color = vec4(0.05, 0.04, 0.035, 1.0);
@@ -41,11 +44,13 @@ uniform float lift : hint_range(0.0, 0.2) = 0.02;
 
 varying vec3 w_pos;
 varying vec3 w_nrm;
+varying float v_crust;
 
 void vertex() {
 	VERTEX += NORMAL * lift;
 	w_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	w_nrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	v_crust = 1.0 - COLOR.a;
 }
 
 void fragment() {
@@ -64,6 +69,7 @@ void fragment() {
 		float pn = kfx_crack_noise(w_pos.xz / patch_m + seed * 3.1) * 0.65 + kfx_crack_noise(w_pos.xz / (patch_m * 0.37) - seed) * 0.35;
 		m *= smoothstep(patch_amount - 0.15, patch_amount + 0.15, pn + 0.5 * (1.0 - patch_amount));
 	}
+	m *= mix(1.0, smoothstep(0.3, 0.65, v_crust), mask_vertex_crust);
 	m *= strength;
 	float dark = clamp(max(crack, halo * 0.6), 0.0, 1.0);
 	float a = max(dark, crust_amount);

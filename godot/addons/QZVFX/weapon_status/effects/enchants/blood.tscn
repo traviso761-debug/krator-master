@@ -1,0 +1,199 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://addons/QZVFX/weapon_status/effects/core/noise.png" id="noise"]
+[ext_resource type="Texture2D" path="res://addons/QZVFX/weapon_status/effects/core/surface.png" id="surface"]
+[ext_resource type="Script" path="res://addons/QZVFX/weapon_status/effects/core/qz_weapon.gd" id="script"]
+[ext_resource type="Texture2D" path="res://addons/QZVFX/weapon_status/effects/core/weapon_cloud.png" id="cloud"]
+[ext_resource type="Shader" path="res://addons/QZVFX/weapon_status/effects/core/weapon_wrap.gdshader" id="wrap"]
+[ext_resource type="Shader" path="res://addons/QZVFX/weapon_status/effects/core/weapon_blob.gdshader" id="blob"]
+[ext_resource type="Shader" path="res://addons/QZVFX/weapon_status/effects/core/weapon_ember.gdshader" id="ember"]
+[ext_resource type="Shader" path="res://addons/QZVFX/weapon_status/effects/core/weapon_smoke.gdshader" id="smoke"]
+
+[sub_resource type="Curve" id="C_taper"]
+_data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CT_taper"]
+curve = SubResource("C_taper")
+
+[sub_resource type="Gradient" id="G_life"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0, 0, 0, 1, 1, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GT_life"]
+gradient = SubResource("G_life")
+
+[sub_resource type="ShaderMaterial" id="M_sleeve"]
+render_priority = 1
+shader = ExtResource("wrap")
+shader_parameter/noise_tex = ExtResource("cloud")
+shader_parameter/style = 0
+shader_parameter/gain = 0.6
+shader_parameter/flow = 0.3
+shader_parameter/fuzz = 0.008
+shader_parameter/rim_power = 2.0
+shader_parameter/streaks = 1.5
+shader_parameter/heat_bias = 0.0
+shader_parameter/soft_edge = 1.0
+shader_parameter/on_mesh = 1
+shader_parameter/shell = 0.006
+shader_parameter/col_core = Color(1, 0.82, 0.78, 1)
+shader_parameter/col_yellow = Color(1, 0.32, 0.28, 1)
+shader_parameter/col_orange = Color(0.95, 0.06, 0.08, 1)
+shader_parameter/col_red = Color(0.6, 0, 0.04, 1)
+shader_parameter/col_deep = Color(0.24, 0, 0.02, 1)
+
+[sub_resource type="ParticleProcessMaterial" id="P_beads"]
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 60
+initial_velocity_min = 0
+initial_velocity_max = 0.03
+gravity = Vector3(0, 0.1, 0)
+scale_min = 0.85
+scale_max = 1.15
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_beads"]
+render_priority = 1
+shader = ExtResource("blob")
+shader_parameter/noise_tex = ExtResource("noise")
+shader_parameter/grid = 14.0
+shader_parameter/gain = 1.2
+shader_parameter/shrink = 0.15
+shader_parameter/col_core = Color(1, 0.82, 0.78, 1)
+shader_parameter/col_yellow = Color(1, 0.32, 0.28, 1)
+shader_parameter/col_orange = Color(0.95, 0.06, 0.08, 1)
+shader_parameter/col_red = Color(0.6, 0, 0.04, 1)
+shader_parameter/col_deep = Color(0.24, 0, 0.02, 1)
+shader_parameter/cloud_tex = ExtResource("cloud")
+
+[sub_resource type="QuadMesh" id="Q_beads"]
+material = SubResource("M_beads")
+size = Vector2(0.05, 0.05)
+
+[sub_resource type="Gradient" id="G_drips"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(1.0, 0.67, 0.63, 1, 0.95, 0.06, 0.08, 1, 0.24, 0.0, 0.02, 0)
+
+[sub_resource type="GradientTexture1D" id="GT_drips"]
+gradient = SubResource("G_drips")
+
+[sub_resource type="ParticleProcessMaterial" id="P_drips"]
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 60
+initial_velocity_min = 0
+initial_velocity_max = 0.02
+gravity = Vector3(0, -4, 0)
+metadata/qz_ember = true
+scale_min = 0.7
+scale_max = 1.4
+color_ramp = SubResource("GT_drips")
+scale_curve = SubResource("CT_taper")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_drips"]
+render_priority = 1
+shader = ExtResource("ember")
+shader_parameter/noise_tex = ExtResource("noise")
+
+[sub_resource type="QuadMesh" id="Q_drips"]
+material = SubResource("M_drips")
+size = Vector2(0.05, 0.05)
+
+[sub_resource type="ParticleProcessMaterial" id="P_haze"]
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 90
+initial_velocity_min = 0
+initial_velocity_max = 0.05
+gravity = Vector3(0, 0.2, 0)
+damping_min = 0.5
+damping_max = 0.5
+scale_min = 0.85
+scale_max = 1.15
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_haze"]
+shader = ExtResource("smoke")
+shader_parameter/noise_tex = ExtResource("noise")
+shader_parameter/grid = 14.0
+shader_parameter/erosion = 0.5
+shader_parameter/grow = 0.5
+shader_parameter/fade_start = 0.3
+shader_parameter/age_shift = 0.2
+shader_parameter/col_light = Color(1, 0.32, 0.28, 1)
+shader_parameter/col_mid = Color(0.95, 0.06, 0.08, 1)
+shader_parameter/col_dark = Color(0.6, 0, 0.04, 1)
+shader_parameter/col_rim = Color(0.24, 0, 0.02, 1)
+shader_parameter/cloud_tex = ExtResource("cloud")
+
+[sub_resource type="QuadMesh" id="Q_haze"]
+material = SubResource("M_haze")
+size = Vector2(0.25, 0.25)
+
+[node name="Blood" type="Node3D"]
+script = ExtResource("script")
+light_energy = 0.0
+light_flicker = 0.0
+palette = "red"
+fade_in = 1.0
+fade_out = 0.8
+metadata/palette_base = "red"
+
+[node name="Sleeve" type="MeshInstance3D" parent="."]
+visible = false
+material_override = SubResource("M_sleeve")
+cast_shadow = 0
+metadata/wrap = "sleeve"
+metadata/fit = "mesh"
+metadata/margin = 0.006
+
+[node name="Beads" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 14
+lifetime = 1.0
+one_shot = false
+explosiveness = 0.0
+fixed_fps = 0
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+local_coords = false
+process_material = SubResource("P_beads")
+draw_pass_1 = SubResource("Q_beads")
+metadata/place = "zone"
+
+[node name="Drips" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 18
+lifetime = 0.8
+one_shot = false
+explosiveness = 0.0
+fixed_fps = 0
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+local_coords = false
+process_material = SubResource("P_drips")
+draw_pass_1 = SubResource("Q_drips")
+metadata/place = "zone"
+
+[node name="Haze" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 6
+lifetime = 1.4
+one_shot = false
+explosiveness = 0.0
+fixed_fps = 0
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+local_coords = false
+process_material = SubResource("P_haze")
+draw_pass_1 = SubResource("Q_haze")
+metadata/place = "zone"
+

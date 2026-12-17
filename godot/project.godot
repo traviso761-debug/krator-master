@@ -212,6 +212,18 @@ k_detail_arr={
 "type": "sampler2DArray",
 "value": ""
 }
+k_moss={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+k_moss_alb={
+"type": "sampler2DArray",
+"value": ""
+}
+k_moss_nrm={
+"type": "sampler2DArray",
+"value": ""
+}
 khz_tex0={
 "type": "sampler2D",
 "value": ""

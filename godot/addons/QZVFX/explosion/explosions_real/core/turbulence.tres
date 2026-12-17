@@ -1,0 +1,13 @@
+[gd_resource type="NoiseTexture2D" format=3 uid="uid://dn1xxeb7ni0g0"]
+
+[sub_resource type="FastNoiseLite" id="Turbulence"]
+noise_type = 2
+seed = 15731
+frequency = 0.028
+fractal_octaves = 4
+
+[resource]
+width = 256
+height = 256
+noise = SubResource("Turbulence")
+seamless = true

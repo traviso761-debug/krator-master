@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/QZVFX/ice/ice_magic/core/ice_magic_msaa.gd" id="msaa"]
+[ext_resource type="Shader" path="res://addons/QZVFX/ice/ice_magic/core/grid_floor.gdshader" id="floor"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
+sky_top_color = Color(0.06, 0.12, 0.26, 1)
+sky_horizon_color = Color(0.5, 0.64, 0.82, 1)
+ground_bottom_color = Color(0.015, 0.02, 0.03, 1)
+ground_horizon_color = Color(0.14, 0.19, 0.28, 1)
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMat")
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.018, 0.026, 0.042, 1)
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.3, 0.4, 0.6, 1)
+ambient_light_energy = 0.55
+reflected_light_source = 2
+tonemap_mode = 3
+glow_enabled = true
+glow_intensity = 0.8
+glow_strength = 1.0
+glow_bloom = 0.04
+glow_hdr_threshold = 1.0
+fog_enabled = true
+fog_light_color = Color(0.018, 0.026, 0.042, 1)
+fog_density = 0.012
+
+[sub_resource type="ShaderMaterial" id="FloorMat"]
+shader = ExtResource("floor")
+shader_parameter/albedo = Color(0.09, 0.11, 0.14, 1)
+
+[sub_resource type="PlaneMesh" id="FloorMesh"]
+material = SubResource("FloorMat")
+size = Vector2(300, 300)
+
+[node name="Stage" type="Node3D"]
+
+[node name="Msaa" type="Node" parent="."]
+script = ExtResource("msaa")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Moon" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-42, -35, 0)
+light_color = Color(0.72, 0.82, 1, 1)
+light_energy = 0.8
+shadow_enabled = true
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+mesh = SubResource("FloorMesh")

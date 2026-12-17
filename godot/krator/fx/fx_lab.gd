@@ -8,7 +8,7 @@ extends Node3D
 ##   ... '--' --scene=res://biome_testbed.tscn --biome=ancientsvalley --station=overlook --hour=23 --fx=aurora --shot=<png>
 ##   ... '--' --fx=fire --perf=10           frame time (ms p50/p90) and GPU time with the effect, then without it
 ##
-## --fx: crack | crack-ground | ice | fire | lightning | aurora | aurora8 | wet | rain | snow | sand | ash | frost | all     --variant: before | after | both (side by side)
+## --fx: crack | crack-ground | ice | fire | lightning | aurora | aurora8 | wet | rain | snow | sand | ash | frost | haze | splash | all    --variant: before | after | both (side by side)
 ## --cam=x,y,z --look=x,y,z: the camera (world metres; the wrapped scene's camera is overridden)
 ## --at=x,z: where the effect stands (default: the ground the camera looks at); --spread=<m>: the gap between before and after
 ## --wait=<frames> (240): frames for the scene to build before the effect is placed; the shot is 90 frames after it
@@ -31,6 +31,10 @@ var _before_nodes: Array = []
 var _after_nodes: Array = []
 var steps: Array = []     # --seq: [fx, variant] still to do
 var _overlaid: Array = []  # [mesh, its material_override before the crack overlay], put back between steps
+var _replay: Array = []     # slash effects played again and again (their own play())
+var _replay_t := 0
+var _shot_taken := false
+var _perf_only: Array = []  # when set, --perf hides only these (the haze, not its fire; the splashes, not the rain)
 
 
 func _ready() -> void:
@@ -44,9 +48,12 @@ func _ready() -> void:
 	if args.has("seq"):
 		for it: String in String(args["seq"]).split(","):
 			var p := it.split(":")
-			steps.append([p[0], p[1] if p.size() > 1 else "after"])
+			# label=fx: a gallery row's name for its shot (its fx holds / @ +)
+			var lf := p[0].split("=", true, 1)
+			steps.append([lf[lf.size() - 1], p[1] if p.size() > 1 else "after", lf[0] if lf.size() > 1 else lf[0]])
 		args["fx"] = steps[0][0]
 		args["variant"] = steps[0][1]
+		args["label"] = steps[0][2]
 		steps.pop_front()
 	perf_s = float(args.get("perf", "0"))
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
@@ -100,9 +107,15 @@ func _test_cam(fx: String) -> void:
 	elif fx.begins_with("aurora"):
 		eye = Vector3(0, 2, 0)
 		at = Vector3(0, 40, -100)
-	elif fx in ["crack", "crack-ground", "ice", "wet", "rain", "snow", "sand", "ash", "frost"]:
+	elif fx in ["crack", "crack-ground", "ice", "wet", "rain", "snow", "sand", "ash", "frost"] or fx.begins_with("hz@"):
 		eye = Vector3(0, 7, 12)
 		at = Vector3(0, 0, 0)
+	elif fx == "splash":
+		eye = Vector3(0, 1.3, 4.2)
+		at = Vector3(0, 0, 0)
+	elif fx == "haze" or fx.begins_with("slash") or fx.begins_with("st@") or fx.begins_with("ab@"):
+		eye = Vector3(0, 1.4, 4.5)
+		at = Vector3(0, 1.4, 0)
 	cam.look_at_from_position(eye, at)
 
 
@@ -131,11 +144,30 @@ func _process(_dt: float) -> void:
 	if placed_at < 0:
 		return
 	var since := frame - placed_at
-	if since == 90 and (args.has("shot") or args.has("shots")):
+	# the slashes are a fraction of a second long: replay them every 0.7 s, and shoot --slash_ms (150) after a replay
+	var now_ms := Time.get_ticks_msec()
+	for r: Node in _replay:
+		if is_instance_valid(r) and r is KCombatFx:
+			(r as KCombatFx).step(_dt)
+	if not _replay.is_empty() and (since == 80 or (since > 80 and now_ms - _replay_t > int(args.get("replay_ms", "700")))):
+		_replay_t = now_ms
+		for r: Node in _replay:
+			if not is_instance_valid(r):
+				continue
+			if r.has_meta("lab_blast"):
+				var lb: Array = r.get_meta("lab_blast")
+				r.call("blast", lb[0], lb[1], 6.0, lb[2])
+			elif r.has_method("play"):
+				r.call("play")
+	var shoot := since == int(args.get("shot_frame", "90"))
+	if not _replay.is_empty():
+		shoot = since > 80 and not _shot_taken and now_ms - _replay_t >= int(args.get("shot_ms", args.get("slash_ms", "150")))
+	if shoot and (args.has("shot") or args.has("shots")):
+		_shot_taken = true
 		var img := get_viewport().get_texture().get_image()
 		var p := String(args.get("shot", ""))
 		if args.has("shots"):
-			p = String(args["shots"]).path_join("%s-%s.png" % [args["fx"], args["variant"]])
+			p = String(args["shots"]).path_join("%s-%s.png" % [args.get("label", args["fx"]), args["variant"]])
 		DirAccess.make_dir_recursive_absolute(p.get_base_dir())
 		img.save_png(p)
 		print("shot: ", p)
@@ -155,6 +187,9 @@ func _step_done() -> void:
 		c.queue_free()
 	_before_nodes = []
 	_after_nodes = []
+	_perf_only = []
+	_replay = []
+	_shot_taken = false
 	for mo: Array in _overlaid:
 		(mo[0] as MeshInstance3D).material_override = mo[1]
 	_overlaid = []
@@ -163,6 +198,7 @@ func _step_done() -> void:
 	var st: Array = steps.pop_front()
 	args["fx"] = st[0]
 	args["variant"] = st[1]
+	args["label"] = st[2] if st.size() > 2 else st[0]
 	_perf_phase = 0
 	_test_cam(String(st[0]))
 	wait = frame + 30
@@ -191,14 +227,14 @@ func _place() -> void:
 	else:
 		var fwd := -cam.global_basis.z
 		# a bolt stands well out (a storm far off), the rest on the near ground
-		var d := float(args.get("dist", "130" if fx == "lightning" else "12"))
+		var d := float(args.get("dist", {"lightning": "130", "splash": "4.4", "haze": "4.5", "slash": "4.5", "st": "4.5", "ab": "4.5", "hz": "7"}.get(fx.split("@")[0], "12")))
 		spot = cam.global_position + Vector3(fwd.x, 0.0, fwd.z).normalized() * d
 	spot.y = _ground(spot.x, spot.z)
 	var side := cam.global_basis.x
 	side.y = 0.0
 	side = side.normalized()
 	var gap := float(args.get("spread", "3.0"))
-	var kinds := [fx] if fx != "all" else ["crack", "ice", "fire", "lightning"]
+	var kinds: Array = ["crack", "ice", "fire", "lightning"] if fx == "all" else Array(fx.split("+"))
 	var n := 0
 	for k: String in kinds:
 		var base := spot + side * (float(n) - (kinds.size() - 1) * 0.5) * gap * 2.2
@@ -213,8 +249,11 @@ func _place() -> void:
 	print("placed %s (%s) at %s, camera %s" % [fx, variant, spot, cam.global_position])
 
 
-func _put(kind: String, variant: String, at: Vector3) -> void:
+func _put(kind_arg: String, variant: String, at: Vector3) -> void:
 	at.y = _ground(at.x, at.z)
+	# slash@<element>@<move>: a slash step's element and move (KSlashFx)
+	var parts := kind_arg.split("@")
+	var kind := parts[0]
 	var before := variant == "before"
 	var made: Array = []
 	match kind:
@@ -272,10 +311,295 @@ func _put(kind: String, variant: String, at: Vector3) -> void:
 				var c := KWeatherCover.spawn(fx_root, at, Vector2(r * 2.0, r * 2.0), kind)
 				c.build(1.0, 0.0)
 				made.append(c)
+		# the fire gallery (README.md, "Fire candidates"): a row of fires side by side, each a token joined by +
+		"halo":
+			# a candle or lamp flame as interiors draw it now (kinteriors_light.gd: an additive halo billboard and a light)
+			var L = load("res://krator/kinteriors_light.gd")
+			L._ensure_flame_halo_assets()
+			var hm := ShaderMaterial.new()
+			hm.shader = L._flame_halo_shader
+			var hq := MeshInstance3D.new()
+			hq.mesh = L._flame_halo_quad
+			hq.material_override = hm
+			var r := float(parts[1]) if parts.size() > 1 else 0.06
+			hq.scale = Vector3.ONE * r
+			hq.position = at + Vector3(0, float(args.get("lift", "1.0")), 0)
+			fx_root.add_child(hq)
+			var hl := OmniLight3D.new()
+			hl.light_color = Color(1.0, 0.62, 0.3)
+			hl.light_energy = 0.6
+			hl.omni_range = 4.0
+			hq.add_child(hl)
+			made.append(hq)
+		"puff":
+			# the fire a hazard draws now (khazard_look.gd: KCombatFx puff tongues), parts[1] its size
+			var sz := float(parts[1]) if parts.size() > 1 else 1.0
+			var area := PI * sz * sz * 0.25
+			var pf := KCombatFx.puff({"kind": 0, "c": KCombatFx.FLAME, "amount": clampi(int(area * 42.0), 16, 260), "life": 0.7, "speed": 0.6,
+				"up": 2.4 * sz, "size": Vector2(0.34, 0.55) * sz, "box": Vector3(0.4, 0.05, 0.4) * sz, "at": Vector3(0.0, 0.25, 0.0), "spread": 12.0})
+			var ph := Node3D.new()
+			ph.position = at
+			fx_root.add_child(ph)
+			ph.add_child(pf)
+			made.append(ph)
+		"ray":
+			# KRayFire, parts[1] its preset, parts[2] a scale on the preset's size
+			var rf := KRayFire.make(fx_root, at, 0.9, 1.3)
+			rf.preset(parts[1] if parts.size() > 1 else "camp")
+			if parts.size() > 2:
+				var pr: Dictionary = KRayFire.PRESETS.get(parts[1], KRayFire.PRESETS["camp"])
+				rf.size(float(pr["w"]) * float(parts[2]), float(pr["h"]) * float(parts[2]))
+			made.append(rf)
+		"blast":
+			# KCombatFx.blast as a fight's mine or grenade draws it now; parts[1] the load, parts[2] the radius
+			var cfx := KCombatFx.new()
+			fx_root.add_child(cfx)
+			var bl := parts[1] if parts.size() > 1 else "incendiary"
+			var br := float(parts[2]) if parts.size() > 2 else 4.0
+			cfx.set_meta("lab_blast", [at, br, bl])
+			cfx.blast(at, br, 6.0, bl)
+			_replay.append(cfx)
+			made.append(cfx)
+		"qz":
+			# a QZVFX scene (CC0, addons/QZVFX/, installed for the lab): parts[1] its path under addons/QZVFX, parts[2] a scale
+			var ps := load("res://addons/QZVFX/" + parts[1]) as PackedScene
+			if ps == null:
+				push_error("fx_lab: no scene addons/QZVFX/" + parts[1])
+			else:
+				var q: Node3D = ps.instantiate()
+				q.position = at
+				if parts.size() > 2:
+					q.scale = Vector3.ONE * float(parts[2])
+				if parts.size() > 3:
+					q.rotation_degrees.y = float(parts[3])   # a jet aims -Z: 90 turns it across the camera
+				# parts[4]: a fire's quality, 1 high .. 4 very low, or "ns" (no smoke) / "nsh" (no smoke, no light shadows)
+				if parts.size() > 4 and "quality_level" in q:
+					var ql := parts[4]
+					if ql.begins_with("ns"):
+						q.set("custom_smoke", false)
+						q.set("custom_light_shadows", ql != "nsh")
+						q.set("quality_level", 5)
+					else:
+						q.set("quality_level", int(ql))
+				if "free_when_done" in q:
+					q.set("free_when_done", false)
+				fx_root.add_child(q)
+				if parts[1].begins_with("explosion/"):
+					_replay.append(q)
+				made.append(q)
+		"slash":
+			# Krator drew no swing before: "before" is the bare spot. The swing is side-on to the camera, a hit 1.2 m ahead
+			if not before:
+				var fwd := cam.global_basis.x
+				fwd.y = 0.0
+				fwd = fwd.normalized()
+				var b := Basis.looking_at(fwd, Vector3.UP)
+				var el := parts[1] if parts.size() > 1 else "slash"
+				var mv := parts[2] if parts.size() > 2 else "slash_right"
+				var s := KSlashFx.swing(fx_root, Transform3D(b, at + Vector3(0, 1.15, 0)), mv, el)
+				var h := KSlashFx.hit(fx_root, at + fwd * 1.3 + Vector3(0, 1.1, 0), el)
+				for n: Node3D in [s, h]:
+					if n != null:
+						n.set("free_when_finished", false)
+						_replay.append(n)
+						made.append(n)
+		"haze":			# a KRayFire both sides; "after" adds the heat haze over it
+			var size := float(args.get("size", "1.0"))
+			var f := KRayFire.make(fx_root, at, 0.9 * size, 1.3 * size)
+			f.preset(String(args.get("preset", "camp")))
+			f.size(0.9 * size, 1.3 * size)
+			made.append(f)
+			if host == null:
+				made.append(_backdrop(at))
+			if not before:
+				var h := KHeatHaze.over(f)
+				h.strength = float(args.get("strength", "0.012"))
+				_perf_only.append(h)
+		"splash":
+			var rp := _rain_patch(at, float(args.get("radius", "1.4")), not before)
+			made.append(rp)
+			_perf_only.append(rp.get_node("Splash"))
+		# statuses, hazards and abilities (README.md, "Statuses, hazards and abilities"): on a stand-in figure
+		"st":
+			# st@<status>@<level>: before, KCombatFx's particles for it as a fight draws them; after, KStatusFx's
+			var man := _mannequin(at)
+			made.append(man)
+			var stn := parts[1] if parts.size() > 1 else "burning"
+			var lv := float(parts[2]) if parts.size() > 2 else 1.0
+			if before:
+				var spec: Dictionary = KCombatFx.PARTICLE_EFFECTS.get(stn, {})
+				if not spec.is_empty():
+					var sp := spec.duplicate()
+					sp["at"] = Vector3(0.0, 1.0, 0.0)
+					man.add_child(KCombatFx.puff(sp))
+			else:
+				var sn := KStatusFx.status_on(man, stn, lv)
+				if sn != null:
+					_perf_only.append(sn)
+		"hz":
+			# hz@<kind>@<radius>: a hazard's pack look (no before: KHazardLook needs a record)
+			if not before:
+				var hn := KStatusFx.hazard_at(fx_root, parts[1] if parts.size() > 1 else "gas", at, float(parts[2]) if parts.size() > 2 else -1.0)
+				if hn != null:
+					made.append(hn)
+					_perf_only.append(hn)
+		"ab":
+			# ab@<ability id, ':' written '~'>: its moment on a stand-in figure, replayed
+			var man2 := _mannequin(at)
+			made.append(man2)
+			if not before:
+				var aid := (parts[1] if parts.size() > 1 else "use~tend").replace("~", ":")
+				var an := KStatusFx.ability(fx_root, aid, man2, at + Vector3(0.0, 0.9, 0.9))
+				if an != null:
+					if "free_when_done" in an:
+						an.set("free_when_done", false)
+					_replay.append(an)
+					made.append(an)
 	if before:
 		_before_nodes.append_array(made)
 	else:
 		_after_nodes.append_array(made)
+
+
+## a stand-in figure for the status lab, 1.8 m: capsules for the body and limbs, a ball for the head (the MakeHuman
+## pieces are not in every checkout). The character effects draw on its meshes as they would on a figure's.
+func _mannequin(at: Vector3) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Mannequin"
+	root.position = at
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.42, 0.38, 0.34)
+	m.roughness = 0.8
+	# [radius, height, position, roll (degrees, about z)]
+	for p: Array in [[0.17, 0.62, Vector3(0, 1.2, 0), 0.0], [0.07, 0.8, Vector3(-0.1, 0.42, 0), 0.0], [0.07, 0.8, Vector3(0.1, 0.42, 0), 0.0],
+			[0.055, 0.66, Vector3(-0.3, 1.18, 0), 12.0], [0.055, 0.66, Vector3(0.3, 1.18, 0), -12.0]]:
+		var cm := CapsuleMesh.new()
+		cm.radius = p[0]
+		cm.height = p[1]
+		var mi := MeshInstance3D.new()
+		mi.mesh = cm
+		mi.material_override = m
+		mi.position = p[2]
+		mi.rotation_degrees.z = p[3]
+		root.add_child(mi)
+	var hm := SphereMesh.new()
+	hm.radius = 0.11
+	hm.height = 0.24
+	var head := MeshInstance3D.new()
+	head.mesh = hm
+	head.material_override = m
+	head.position = Vector3(0, 1.66, 0)
+	root.add_child(head)
+	fx_root.add_child(root)
+	return root
+
+
+## on the bare test ground the haze has nothing to bend: a checkered wall 3 m behind the fire, square to the camera
+func _backdrop(at: Vector3) -> MeshInstance3D:
+	var img := Image.create(64, 64, false, Image.FORMAT_RGB8)
+	for y in 64:
+		for x in 64:
+			var on := ((x / 8) + (y / 8)) % 2 == 0
+			img.set_pixel(x, y, Color(0.85, 0.82, 0.75) if on else Color(0.12, 0.13, 0.16))
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = ImageTexture.create_from_image(img)
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	m.uv1_scale = Vector3(1.4, 2, 1)
+	var q := QuadMesh.new()
+	q.size = Vector2(2.8, 4)
+	var mi := MeshInstance3D.new()
+	mi.mesh = q
+	mi.material_override = m
+	fx_root.add_child(mi)
+	var back := at - cam.global_basis.z * 3.0
+	back.y = at.y + 2.0
+	mi.look_at_from_position(back, back - cam.global_basis.z, Vector3.UP)
+	return mi
+
+
+## rain on a square of half-width `r`, as weather_volumes.gd draws it (its streak quad, its 55-65 m/s drops hidden on a
+## collision heightfield, one splash a landed drop), denser than its storm so a shot holds a few dozen splashes
+## (--rate drops a square metre a second, 60). before: its splash (disc billboards thrown up); after: KRainSplash.apply()
+func _rain_patch(at: Vector3, r: float, crown: bool) -> Node3D:
+	var root := Node3D.new()
+	root.position = at
+	fx_root.add_child(root)
+	var rate := float(args.get("rate", "60")) * 4.0 * r * r
+	var col := GPUParticlesCollisionHeightField3D.new()
+	col.size = Vector3(r * 2.0 + 4.0, 40.0, r * 2.0 + 4.0)
+	col.position = Vector3(0, 6.0, 0)
+	col.resolution = GPUParticlesCollisionHeightField3D.RESOLUTION_512
+	root.add_child(col)
+	var rain := GPUParticles3D.new()
+	rain.name = "Rain"
+	rain.lifetime = 0.4
+	rain.amount = maxi(int(rate * rain.lifetime), 16)
+	rain.local_coords = false
+	rain.position = Vector3(0, 18.0, 0)
+	rain.visibility_aabb = AABB(Vector3(-r - 2, -24, -r - 2), Vector3(r * 2 + 4, 30, r * 2 + 4))
+	rain.collision_base_size = 0.02
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(r, 1.0, r)
+	pm.direction = Vector3(0, -1, 0)
+	pm.spread = 2.0
+	pm.gravity = Vector3.ZERO
+	pm.initial_velocity_min = 55.0
+	pm.initial_velocity_max = 65.0
+	pm.particle_flag_align_y = true
+	pm.color = Color(0.8, 0.84, 0.9, 0.5)
+	# --collide=hide (weather_volumes.gd's) | rigid; --field=1: the splashes are their own emitter on the ground (QZVFX's
+	# way), not thrown by the drops
+	var field: bool = String(args.get("field", "0")) == "1"
+	if args.get("collide", "hide") == "rigid":
+		pm.collision_mode = ParticleProcessMaterial.COLLISION_RIGID
+		pm.collision_bounce = 0.0
+		pm.collision_friction = 1.0
+	else:
+		pm.collision_mode = ParticleProcessMaterial.COLLISION_HIDE_ON_CONTACT
+	if not field:
+		pm.sub_emitter_mode = ParticleProcessMaterial.SUB_EMITTER_AT_COLLISION
+		pm.sub_emitter_amount_at_collision = 1
+	rain.process_material = pm
+	rain.draw_pass_1 = KratorWeatherVolumes._quad(Vector2(0.05, 2.6), Color(1, 1, 1, 1), BaseMaterial3D.BILLBOARD_FIXED_Y, true)
+	root.add_child(rain)
+	var splash := GPUParticles3D.new()
+	splash.name = "Splash"
+	splash.amount = maxi(int(rate * 0.35), 16)
+	splash.lifetime = 0.35
+	splash.local_coords = false
+	splash.visibility_aabb = AABB(Vector3(-r - 2, -4, -r - 2), Vector3(r * 2 + 4, 8, r * 2 + 4))
+	if crown:
+		KRainSplash.apply(splash)
+	else:
+		# weather_volumes.gd _ready(), the splash as it is now
+		var spm := ParticleProcessMaterial.new()
+		spm.direction = Vector3.UP
+		spm.spread = 55.0
+		spm.initial_velocity_min = 0.8
+		spm.initial_velocity_max = 2.2
+		spm.gravity = Vector3(0, -9.8, 0)
+		spm.scale_min = 0.6
+		spm.scale_max = 1.3
+		var g := Gradient.new()
+		g.set_color(0, Color(0.85, 0.88, 0.95, 0.55))
+		g.set_color(1, Color(0.85, 0.88, 0.95, 0.0))
+		var gt := GradientTexture1D.new()
+		gt.gradient = g
+		spm.color_ramp = gt
+		splash.process_material = spm
+		splash.draw_pass_1 = KratorWeatherVolumes._quad(Vector2(0.09, 0.09), Color(1, 1, 1, 1), BaseMaterial3D.BILLBOARD_ENABLED, true)
+	root.add_child(splash)
+	if field:
+		var fpm := splash.process_material as ParticleProcessMaterial
+		fpm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+		fpm.emission_box_extents = Vector3(r, 0.0, r)
+		splash.position = Vector3(0, 0.01, 0)
+		splash.preprocess = splash.lifetime
+	else:
+		rain.sub_emitter = rain.get_path_to(splash)
+	rain.emitting = true
+	return root
 
 
 ## the storm bolt weather_fx.gd draws today: a jagged ribbon of 15 points, additive, unshaded, 3.2 m wide at the top
@@ -374,7 +698,7 @@ func _perf_step() -> void:
 			var tag := "with" if _perf_phase == 2 else "without"
 			_report(tag)
 			if _perf_phase == 2:
-				for nd: Node in _after_nodes + _before_nodes:
+				for nd: Node in (_perf_only if not _perf_only.is_empty() else _after_nodes + _before_nodes):
 					if is_instance_valid(nd):
 						(nd as Node3D).visible = false
 						nd.process_mode = Node.PROCESS_MODE_DISABLED

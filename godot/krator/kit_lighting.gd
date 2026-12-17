@@ -22,6 +22,7 @@ const MODE_AUTO := "auto"
 const MODE_ELECTRIFIED := "electrified"
 const MODE_TRADITIONAL := "traditional"
 const MODE_OFF := "off"
+const TOWN_FIRES_MAX := 8   # real fires in kit hearths and braziers at once (KFirePicks brazier, about 0.3 ms GPU each at the lowest quality)
 
 const INDOOR_LAYER := 2
 const BOTH_LAYERS := 3
@@ -936,13 +937,22 @@ static func _add_building_lights_now(rig: Dictionary, info: Dictionary, register
 				t_bowl.position = Vector3(0.0, 0.23, 0.0)
 				t_root.add_child(t_bowl)
 
-				var t_flame := MeshInstance3D.new()
-				t_flame.layers = BOTH_LAYERS
-				t_flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				t_flame.mesh = meshes["flame_core"]
-				t_flame.position = Vector3(0.0, 0.31, 0.0)
-				t_flame.material_override = bulb_mat
-				t_root.add_child(t_flame)
+				# a real fire in the bowl (krator/fx/fire_picks.gd; KFxSwitch "town_fire"): at most TOWN_FIRES_MAX at once,
+				# the lowest quality, no smoke (it would rise through the roof indoors), no light of its own (this fixture's
+				# OmniLight lights it); past the cap, and with the switch off, the flame sphere as before
+				var fire: Node3D = null
+				if KFxSwitch.on("town_fire") and t_root.is_inside_tree() and t_root.get_tree().get_nodes_in_group("k_town_fire").size() < TOWN_FIRES_MAX:
+					fire = KFirePicks.place(t_root, "brazier", Vector3(0.0, 0.27, 0.0), {"scale": 0.45, "quality": 4, "smoke": false, "light": false})
+				if fire != null:
+					fire.add_to_group("k_town_fire")
+				else:
+					var t_flame := MeshInstance3D.new()
+					t_flame.layers = BOTH_LAYERS
+					t_flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					t_flame.mesh = meshes["flame_core"]
+					t_flame.position = Vector3(0.0, 0.31, 0.0)
+					t_flame.material_override = bulb_mat
+					t_root.add_child(t_flame)
 			else:
 				var t_cap := MeshInstance3D.new()
 				t_cap.layers = BOTH_LAYERS

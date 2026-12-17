@@ -34,6 +34,19 @@ const SKY_HALF := preload("res://shaders/sky_half.gdshader")
 		half_res_clouds = v and RenderingServer.get_current_rendering_method() != "gl_compatibility"
 		if mat != null:
 			mat.shader = SKY_HALF if half_res_clouds else SKY_FULL
+			if aurora:
+				KAurora.apply(mat)   # the swap dropped the spliced aurora; its uniforms stay on the material
+
+## the aurora spliced into this sky (krator/fx/aurora.gd; night only): krator/weather_control.gd turns it on in cold and
+## frozen climates (KFxSwitch "aurora")
+var aurora := false:
+	set(v):
+		aurora = v
+		if mat != null:
+			if v:
+				KAurora.apply(mat)
+			else:
+				KAurora.remove(mat)
 
 var model
 var preset: Dictionary
@@ -51,6 +64,8 @@ func _ready() -> void:
 	preset = model.presets["standard"].duplicate(true)
 	mat = ShaderMaterial.new()
 	mat.shader = SKY_HALF if half_res_clouds else SKY_FULL
+	if aurora:
+		KAurora.apply(mat)
 	var sky := Sky.new()
 	sky.sky_material = mat
 	sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL

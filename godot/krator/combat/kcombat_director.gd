@@ -766,4 +766,37 @@ func _resolve_contact(ex: Dictionary) -> void:
 			def.stats.grant_combat_xp("toughness", 0.9 * xp_k, atk_off_skill, 1.0)
 
 	ex["hit_report"] = report
+	_slash_fx(ex, report)
 	exchange_contact.emit(ex, report)
+
+## a melee swing's cut and, where it lands, its mark (krator/fx/slash_fx.gd; KFxSwitch "slash"): drawn at contact, the cut
+## for every outcome, the mark where the blow got through. Weapons only: a shot, a spell or an unarmed blow draws none. The
+## pack is licensed and may be absent (KSlashFx then gives null and nothing is drawn)
+func _slash_fx(ex: Dictionary, report: Dictionary) -> void:
+	if not KFxSwitch.on("slash"):
+		return
+	var link: Dictionary = ex["link"]
+	if bool(link.get("ranged", false)) or bool(link.get("spell", false)) or KCombatAudio.strike_kind(link) != "":
+		return
+	if not KSlashFx.present():
+		return
+	var atk: KCombatBrain = ex["attacker"]
+	var def: KCombatBrain = ex["defender"]
+	if atk == null or def == null or atk.actor_3d == null or def.actor_3d == null:
+		return
+	if not (atk.actor_3d.is_inside_tree() and def.actor_3d.is_inside_tree()):
+		return
+	var a := atk.actor_3d.global_position
+	var d := def.actor_3d.global_position
+	var fwd := Vector3(d.x - a.x, 0.0, d.z - a.z)
+	if fwd.length_squared() < 1e-4:
+		return
+	fwd = fwd.normalized()
+	var of := String(link.get("dmg_type", "slash"))
+	var st: Dictionary = link.get("status", {}) if link.get("status") is Dictionary else {}
+	if not st.is_empty():
+		of = String(st.get("effect", st.keys()[0]))
+	KSlashFx.swing(self, Transform3D(Basis.looking_at(fwd, Vector3.UP), a + Vector3(0.0, 1.15, 0.0)), String(link.get("attack", "")), of)
+	var out := String(report.get("outcome", ""))
+	if out in ["hit", "knockdown", "guard_break", "stagger", "crit"]:
+		KSlashFx.hit(self, d - fwd * 0.3 + Vector3(0.0, float(link.get("hit_y", 1.25)), 0.0), of)

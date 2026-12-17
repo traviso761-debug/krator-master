@@ -288,6 +288,12 @@ void fragment() {
 	if (!unlit) {
 		float r_w = ROUGHNESS;
 		vec3 wn_safe = length(v_wn) > 1e-5 ? normalize(v_wn) : vec3(0.0, 1.0, 0.0);
+		// textured moss and lichen, placed by the normal the maps gave (off while k_moss is 0)
+		if (k_moss.x > 0.0 || k_moss.y > 0.0) {
+			vec3 n_w = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+			kw_moss(v_wp, wn_safe, n_w, weather_k, c, r_w);
+			NORMAL = normalize((VIEW_MATRIX * vec4(n_w, 0.0)).xyz);
+		}
 		kw_weather(v_wp, wn_safe, weather_k, c, r_w);
 		kw_foot(v_form.x, v_wp, wn_safe, weather_k, c, r_w);
 		if (edge_wear > 0.001) {
