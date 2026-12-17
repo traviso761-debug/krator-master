@@ -17,6 +17,7 @@ const VehiclesLoader := preload("res://krator/vehicles_loader.gd")
 const KMoney := preload("res://krator/items/kmoney.gd")
 const KTownBooks := preload("res://krator/sim/town/ktown_books.gd")
 const KTownStore := preload("res://krator/sim/town/ktown_store.gd")
+const KTownWork := preload("res://krator/sim/town/ktown_work.gd")
 const KTownGovern := preload("res://krator/sim/town/ktown_govern.gd")
 const KTownSpoil := preload("res://krator/sim/town/ktown_spoil.gd")
 const KItems := preload("res://krator/items/kitems.gd")
@@ -683,7 +684,7 @@ func room_for(pid: String, g: String) -> float:
 func _crew_share(pid: String) -> float:
 	if not CREW.has(pid) or not staff_fn.is_valid():
 		return 1.0
-	return clampf(float(staff_fn.call(pid)) / float(CREW[pid]), 0.0, 1.0)
+	return KTownWork.crew_share(float(staff_fn.call(pid)), CREW[pid])
 
 
 func _book(kind: String, g: String, n: float) -> void:
@@ -716,11 +717,7 @@ func _step_economy_slice(dt_min: float) -> void:
 			var rate := float(r["per_hour"]) * dt_h * crew * float(gov_k.get("%s#%d" % [pid, i], 1.0))
 			var inp: Dictionary = r["in"]
 			var out: Dictionary = r["out"]
-			var scale := 1.0
-			for ig: String in inp.keys():
-				var need := float(inp[ig]) * rate
-				if need > 1e-9:
-					scale = minf(scale, float(stk[ig]) / need)
+			var scale := KTownWork.inputs_cap(inp, stk, rate, 1.0, 0.0, 1e-9)
 			# the room: what it makes less what it uses, in kg and m3
 			var dkg := 0.0
 			var dm3 := 0.0

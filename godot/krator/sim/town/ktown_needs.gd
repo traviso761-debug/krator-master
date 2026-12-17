@@ -18,6 +18,12 @@ extends RefCounted
 ## HAPPINESS = 100 - the weighted mean pressure - the modifiers; hunger past `vital.eat` caps it (pain x the excess).
 ## Its BAND (content, uneasy, unhappy, restless) sets the person's efficiency at work; LOYALTY eases toward happiness
 ## over `loyalty.tau` game minutes. Deterministic; plain data; nothing here touches a node.
+##
+## THE SATISFACTION METERS AND MEALS (static: Esper's family, the same keys and rates in Esper, Battered Port and Erewhon;
+## RECONCILE.md step 6). A person's `needs[m]` runs 1 (met) down to 0 at `SPAN[m]` game minutes from full (`decay` at a rate
+## a minute, `drain` by the span: each town's own arithmetic kept, so its numbers do not move); `low` and `pressing` say
+## which want comes first; a meal is eaten from a larder, a pail or a bag of food, a meal's kg at a time (`eat_from`,
+## `food_kg`), and a purchase is bounded by the shelf, the buyer's strength and purse (`buy_kg`).
 
 const DEFAULTS := {
 	"list": ["eat", "drink", "sleep", "company", "wash", "voice"],
@@ -185,3 +191,90 @@ func census(people: Array, key_of: Callable, minute: float) -> Dictionary:
 			(r2["mean"] as Dictionary)[m2] = snappedf(float((r2["mean"] as Dictionary)[m2]) / n, 0.1)
 		r2["happy"] = snappedf(float(r2["happy"]) / n, 0.1)
 	return out
+
+
+# ---------------------------------------------------------------- satisfaction meters and meals (static)
+
+const KEYS := ["eat", "drink", "sleep", "social", "rest"]
+## game minutes from met to empty
+const SPAN := {"eat": 420.0, "drink": 260.0, "sleep": 1080.0, "social": 600.0, "rest": 500.0}
+## the fall a game minute (1 / SPAN)
+const RATE := {"eat": 1.0 / 420.0, "drink": 1.0 / 260.0, "sleep": 1.0 / 1080.0, "social": 1.0 / 600.0, "rest": 1.0 / 500.0}
+## a meter under this is a want that turns a person from what it does (Esper's, Battered Port's, Erewhon's 0.35)
+const LOW := 0.35
+
+
+## the meters fall `rate[m]` a minute over `dtm` minutes, in `keys`' order (none below 0)
+static func decay(n: Dictionary, dtm: float, rate: Dictionary = RATE, keys: Array = KEYS) -> void:
+	for k: String in keys:
+		n[k] = maxf(0.0, float(n[k]) - float(rate[k]) * dtm)
+
+
+## the meters fall dtm / span[m] over `dtm` minutes, in the span's order (none below 0)
+static func drain(n: Dictionary, dtm: float, span: Dictionary = SPAN) -> void:
+	for k: String in span:
+		n[k] = maxf(0.0, float(n[k]) - dtm / float(span[k]))
+
+
+static func low(n: Dictionary, k: String, below: float = LOW) -> bool:
+	return float(n.get(k, 1.0)) < below
+
+
+## the first meter in `order` under `below` -> its key ("" none): how a task is chosen from the wants (drink before eat)
+static func pressing(n: Dictionary, order: Array = ["drink", "eat"], below: float = LOW) -> String:
+	for k: String in order:
+		if low(n, k, below):
+			return k
+	return ""
+
+
+## the food a larder holds of `foods`, kg
+static func food_kg(larder: Dictionary, foods: Array) -> float:
+	var q := 0.0
+	for g: String in foods:
+		q += float(larder.get(g, 0.0))
+	return q
+
+
+## a meal of `meal` kg eaten from the first of `foods` the larder holds a meal of -> the good eaten ("" none). A good left
+## at or under `drop_at` leaves the larder (a pail, a bag); a larder keeps its empty jars (the default)
+static func eat_from(larder: Dictionary, foods: Array, meal: float, drop_at: float = -1.0) -> String:
+	for g: String in foods:
+		if float(larder.get(g, 0.0)) >= meal:
+			larder[g] = float(larder[g]) - meal
+			if float(larder[g]) <= drop_at:
+				larder.erase(g)
+			return g
+	return ""
+
+
+## what a buyer takes of a food: what it wants, at most the shelf, its strength and what its purse pays for
+static func buy_kg(want: float, shelf: float, carry_room: float, purse: float, price: float) -> float:
+	var q: float = minf(minf(want, shelf), carry_room)
+	return minf(q, purse / maxf(price, 0.01))
+
+
+# ---------------------------------------------------------------- pressure meters, 0 (met) to 100 (static: Skywatch's)
+
+## the pressures rise `rates[k]` a minute over `dt` minutes, times `scale[k]` where given (drink at work), none past 100;
+## the keys in `skip` stay as they are (sleep while asleep)
+static func rise(n: Dictionary, rates: Dictionary, dt: float, keys: Array, scale: Dictionary = {}, skip: Array = []) -> void:
+	for k: String in keys:
+		if k in skip:
+			continue
+		var r: float = float(rates[k])
+		if scale.has(k):
+			r *= float(scale[k])
+		n[k] = clampf(float(n[k]) + r * dt, 0.0, 100.0)
+
+
+## an activity eases its pressures `fills[k]` a minute over `dt` minutes, in the table's order (none below 0)
+static func relieve(n: Dictionary, fills: Dictionary, dt: float) -> void:
+	for k: String in fills:
+		n[k] = maxf(0.0, float(n[k]) - float(fills[k]) * dt)
+
+
+## an event (a meal) takes `amounts[k]` off at once, in the table's order (none below 0)
+static func ease(n: Dictionary, amounts: Dictionary) -> void:
+	for k: String in amounts:
+		n[k] = maxf(0.0, float(n[k]) - float(amounts[k]))

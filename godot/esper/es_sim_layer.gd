@@ -142,9 +142,12 @@ const KTownStore := preload("res://krator/sim/town/ktown_store.gd")
 const KTownGovern := preload("res://krator/sim/town/ktown_govern.gd")
 const KTownSpoil := preload("res://krator/sim/town/ktown_spoil.gd")
 const KTownMoney := preload("res://krator/sim/town/ktown_money.gd")
+const KTownCarry := preload("res://krator/sim/town/ktown_carry.gd")
+const KTownNeeds := preload("res://krator/sim/town/ktown_needs.gd")
+const KTownWork := preload("res://krator/sim/town/ktown_work.gd")
 const CURRENCY := "talent"
 const TREASURY := "treasury:esper"
-const CARRY_KG := {"adult": 30.0, "elder": 12.0, "child": 8.0}   # what one carries in a sack or a basket (kg)
+const CARRY_KG := KTownCarry.CARRY_KG   # what one carries in a sack or a basket (kg)
 const KEEP_KG := 40.0          # what a shop or a works keeps of each good it sells or works up
 const FOOD_KEEP_KG := 160.0    # what a food shop keeps of each food it sells
 const SERAI_KEEP := {"dates": 120.0, "hides": 40.0, "leather": 30.0, "fodder": 80.0, "cloth": 40.0}   # what the caravans buy
@@ -1018,11 +1021,7 @@ func _choose_task(c: Dictionary) -> void:
 		dest = str(c["home"])
 		act = "EAT"
 		dur = 25.0
-		var pantry: Dictionary = hh["pantry"]
-		var food_in := 0.0
-		for g: String in FOOD:
-			food_in += float(pantry.get(g, 0.0))
-		if food_in < MEAL:
+		if KTownNeeds.food_kg(hh["pantry"], FOOD) < MEAL:
 			dest = _nearest_food_shop(c["pos"])
 			act = "BUY"
 			dur = 12.0
@@ -1326,16 +1325,12 @@ func _complete(c: Dictionary) -> void:
 				metrics["meals"] += 1
 				metrics["meals_packed"] = int(metrics.get("meals_packed", 0)) + 1
 				ate = true
-			for g: String in FOOD:
-				if ate:
-					break
-				if float(pantry.get(g, 0.0)) >= MEAL:
-					pantry[g] = float(pantry[g]) - MEAL
-					_book("consumed", g, MEAL)
-					n["eat"] = 1.0
-					metrics["meals"] += 1
-					ate = true
-					break
+			var eaten := "" if ate else KTownNeeds.eat_from(pantry, FOOD, MEAL)
+			if eaten != "":
+				_book("consumed", eaten, MEAL)
+				n["eat"] = 1.0
+				metrics["meals"] += 1
+				ate = true
 			if not ate:
 				short["bread"] = float(short.get("bread", 0.0)) + MEAL
 		"DRINK":
@@ -1383,8 +1378,7 @@ func _buy(c: Dictionary, hh: Dictionary) -> bool:
 			if not (p["shop"] as Array).has(g):
 				continue
 			var need: float = float((hh["members"] as Array).size()) * MEAL * 6.0   # two days' meals (a sack's worth: CARRY_KG)
-			var q: float = minf(minf(need, float(stock.get(g, 0.0))), _carry_room(c))
-			q = minf(q, _bal(acct) / maxf(float(PRICE[g]), 0.01))
+			var q: float = KTownNeeds.buy_kg(need, float(stock.get(g, 0.0)), _carry_room(c), _bal(acct), float(PRICE[g]))
 			if q < MEAL:
 				continue
 			var got: float = _take(p, g, q)
@@ -1588,23 +1582,13 @@ func _produce_hour() -> void:
 		var rc: Dictionary = p["recipe"]
 		if rc.is_empty() or bool(p.get("burnt", false)):
 			continue
-		var present := 0
-		for cid: Variant in (p["workers"] as Array):
-			var c: Dictionary = _cit(str(cid))
-			if not c.is_empty() and str(c["act"]) == "WORK" and str(c["place"]) == id and clock_min >= float(c["t1"]):
-				present += 1
+		var present := KTownWork.hands_present(p["workers"], _cit, id, clock_min)
 		if present == 0:
 			continue
-		var k: float = float(gov_k.get(id, 1.0)) if govern_enabled else 1.0
-		var batches: float = float(rc["per_hour"]) * k * minf(1.0, float(present) / maxf(1.0, float(p["posts"])))
+		var k: float = KTownWork.rate(gov_k, id, govern_enabled)
+		var batches: float = float(rc["per_hour"]) * k * KTownWork.crew_share(present, p["posts"])
 		var st: Dictionary = p["stock"]
-		for g: String in (rc["in"] as Dictionary).keys():
-			if g == "water":
-				continue
-			var need: float = float((rc["in"] as Dictionary)[g]) * batches
-			if need > 0.0 and float(st.get(g, 0.0)) < need:
-				short[g] = float(short.get(g, 0.0)) + need - float(st.get(g, 0.0))
-				batches = batches * float(st.get(g, 0.0)) / need
+		batches = KTownWork.inputs_limit(rc["in"], st, batches, ["water"], short)
 		# the room for what it makes (with what its inputs free)
 		var free_kg := 0.0
 		var free_m3 := 0.0
@@ -1837,12 +1821,11 @@ func _bag_kg(c: Dictionary) -> float:
 
 
 func _carry_room(c: Dictionary) -> float:
-	return maxf(0.0, float(c.get("carry_kg", 20.0)) - _bag_kg(c))
+	return KTownCarry.carry_room(c)
 
 
 func _bag_add(c: Dictionary, g: String, kg: float) -> void:
-	if kg > 0.0:
-		(c["bag"] as Dictionary)[g] = float((c["bag"] as Dictionary).get(g, 0.0)) + kg
+	KTownCarry.load_add(c["bag"], g, kg)
 
 
 func _caravan_room(cv: Dictionary, g: String) -> float:
@@ -1908,31 +1891,17 @@ func _source_for(g: String, not_id: String) -> Dictionary:
 
 
 func _claimed_from(pid: String, g: String) -> float:
-	var q := 0.0
-	for j_v: Variant in jobs:
-		var j: Dictionary = j_v
-		if str(j["from"]) == pid and str(j["g"]) == g:
-			q += float(j["kg"])
-	return q
+	return KTownCarry.claimed_from(jobs, pid, g)
 
 
 func _coming_to(pid: String, g: String) -> float:
-	var q := 0.0
-	for j_v: Variant in jobs:
-		var j: Dictionary = j_v
-		if str(j["to"]) == pid and str(j["g"]) == g:
-			q += float(j["kg"])
-	return q
+	return KTownCarry.coming_to(jobs, pid, g)
 
 
 ## the loads to move this hour: what each shop, works and the serai keeps and is short of, from where it is held; and
 ## what the serai and the works hold past their keep, to the stores
 func _plan_jobs() -> void:
-	var kept: Array = []
-	for j_v: Variant in jobs:
-		if str((j_v as Dictionary).get("by", "")) != "":
-			kept.append(j_v)
-	jobs = kept
+	jobs = KTownCarry.keep_taken(jobs)
 	for id: String in place_ids:
 		var p: Dictionary = places[id]
 		var keep: Dictionary = p["keep"]
@@ -1970,40 +1939,20 @@ func _plan_jobs() -> void:
 
 
 func _add_job(from: String, to: String, g: String, kg: float) -> void:
-	if kg < 2.0:
-		return
-	_job_seq += 1
-	jobs.append({"id": _job_seq, "from": from, "to": to, "g": g, "kg": kg, "by": ""})
+	_job_seq = KTownCarry.add_job(jobs, _job_seq, from, to, g, kg)
 
 
 ## a porter takes the nearest unclaimed load (from its own store first)
 func _claim_job(c: Dictionary) -> Dictionary:
-	var best: Dictionary = {}
-	var bd := 1e18
-	var here: Vector2 = c["spot"]
-	for j_v: Variant in jobs:
-		var j: Dictionary = j_v
-		if str(j["by"]) != "":
-			continue
-		var d: float = (places[str(j["from"])]["door"] as Vector2).distance_squared_to(here)
-		if str(j["from"]) == str(c["work"]):
-			d *= 0.25
-		if d < bd:
-			bd = d
-			best = j
+	var best := KTownCarry.claim_nearest(jobs, c["spot"], func(pid: String) -> Vector2: return places[pid]["door"],
+		str(c["work"]), str(c["id"]))
 	if not best.is_empty():
-		best["by"] = str(c["id"])
 		c["job"] = best
 	return best
 
 
 func _drop_job(c: Dictionary) -> void:
-	var j: Dictionary = c.get("job", {})
-	if not j.is_empty():
-		if float(j["kg"]) < 2.0 or bool(j.get("farm", false)):
-			jobs.erase(j)
-		else:
-			j["by"] = ""
+	KTownCarry.release(jobs, c.get("job", {}))
 	c.erase("job")
 
 
@@ -3208,12 +3157,9 @@ func step_minutes(m: float) -> void:
 
 func _slice(dtm: float) -> void:
 	clock_min += dtm
-	var decay := {"eat": 1.0 / 420.0, "drink": 1.0 / 260.0, "sleep": 1.0 / 1080.0, "social": 1.0 / 600.0, "rest": 1.0 / 500.0}
 	for c_v: Variant in citizens:
 		var c: Dictionary = c_v
-		var n: Dictionary = c["needs"]
-		for k: String in NEED_KEYS:
-			n[k] = maxf(0.0, float(n[k]) - float(decay[k]) * dtm)
+		KTownNeeds.decay(c["needs"], dtm, KTownNeeds.RATE, NEED_KEYS)
 		if not bool(c.get("dead", false)):
 			_walk_acc[1] += dtm
 			if clock_min < float(c["t1"]):

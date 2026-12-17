@@ -36,6 +36,9 @@ const KItems := preload("res://krator/items/kitems.gd")
 const KInventory := preload("res://krator/items/kinventory.gd")
 const BpGoods := preload("res://battered_port/bp_goods.gd")
 const KTownStore := preload("res://krator/sim/town/ktown_store.gd")
+const KTownCarry := preload("res://krator/sim/town/ktown_carry.gd")
+const KTownNeeds := preload("res://krator/sim/town/ktown_needs.gd")
+const KTownWork := preload("res://krator/sim/town/ktown_work.gd")
 const KNews := preload("res://krator/news.gd")
 const KUnrest := preload("res://krator/unrest.gd")
 const KCrime := preload("res://krator/crime.gd")
@@ -1408,9 +1411,7 @@ func _needs_now(c: Dictionary) -> void:
 	var dt: float = clock_min - float(c.get("nt", clock_min))
 	if dt <= 0.0:
 		return
-	var n: Dictionary = c["needs"]
-	for k: String in NEED_KEYS:
-		n[k] = maxf(0.0, float(n[k]) - float(DECAY[k]) * dt)
+	KTownNeeds.decay(c["needs"], dt, DECAY, NEED_KEYS)
 	c["nt"] = clock_min
 
 
@@ -1812,27 +1813,19 @@ func _complete(c: Dictionary) -> void:
 		"EAT":
 			var pail: Dictionary = c.get("pail", {})
 			if str(c["place"]) != str(c["home"]) and _pail_kg(c) >= MEAL:
-				for g0: String in pail.keys():
-					if float(pail[g0]) >= MEAL:
-						pail[g0] = float(pail[g0]) - MEAL
-						if float(pail[g0]) <= 1e-9:
-							pail.erase(g0)
-						_book("consumed", g0, MEAL)
-						n["eat"] = 1.0
-						metrics["meals"] += 1
-						c["meals_n"] = int(c.get("meals_n", 0)) + 1
-						metrics["pail_meals"] = int(metrics.get("pail_meals", 0)) + 1
-						break
-			for g: String in food:
-				if float(n["eat"]) >= 1.0:
-					break
-				if float(pantry.get(g, 0.0)) >= MEAL:
-					pantry[g] = float(pantry[g]) - MEAL
-					_book("consumed", g, MEAL)
+				var g0 := KTownNeeds.eat_from(pail, pail.keys(), MEAL, 1e-9)
+				if g0 != "":
+					_book("consumed", g0, MEAL)
 					n["eat"] = 1.0
 					metrics["meals"] += 1
 					c["meals_n"] = int(c.get("meals_n", 0)) + 1
-					break
+					metrics["pail_meals"] = int(metrics.get("pail_meals", 0)) + 1
+			var g := "" if float(n["eat"]) >= 1.0 else KTownNeeds.eat_from(pantry, food, MEAL)
+			if g != "":
+				_book("consumed", g, MEAL)
+				n["eat"] = 1.0
+				metrics["meals"] += 1
+				c["meals_n"] = int(c.get("meals_n", 0)) + 1
 		"DRINK":
 			n["drink"] = 1.0
 			metrics["drinks"] += 1
@@ -2229,23 +2222,16 @@ func held(pid: String) -> Vector2:
 func room_left(pid: String, g: String) -> float:
 	if not places.has(pid):
 		return 0.0
-	return maxf(0.0, room_for(places[pid], g) - _coming(pid, g))
+	return KTownCarry.room_left(room_for(places[pid], g), _coming(pid, g))
 
 
 ## what is on its way to a place of a good: in the porters' and hands' loads bound there, the carts' bound there, the
 ## cradles in flight to a landing
 func _coming(pid: String, g: String) -> float:
-	var q := 0.0
-	for c_v: Variant in citizens:
-		var c: Dictionary = c_v
-		var ld: Dictionary = c["load"]
-		if not ld.is_empty() and str(c.get("job_to", "")) == pid:
-			q += float(ld.get(g, 0.0))
-	for ct_v: Variant in carts:
-		var ct: Dictionary = ct_v
-		var job: Dictionary = ct.get("job", {})
-		if not job.is_empty() and str(job.get("to", "")) == pid:
-			q += float((ct["load"] as Dictionary).get(g, 0.0))
+	var q := KTownCarry.coming_in(citizens, pid, g, func(c: Dictionary) -> String: return str(c.get("job_to", "")),
+		func(c: Dictionary) -> Dictionary: return c["load"])
+	q += KTownCarry.coming_in(carts, pid, g, func(ct: Dictionary) -> String: return str((ct.get("job", {}) as Dictionary).get("to", "")),
+		func(ct: Dictionary) -> Dictionary: return ct["load"])
 	for h_v: Variant in hoists:
 		var h: Dictionary = h_v
 		var dir := "up" if str(h["head"]) == pid else ("down" if str(h["foot"]) == pid else "")
@@ -2323,19 +2309,12 @@ func _produce_hour() -> void:
 		var rc: Dictionary = p["recipe"]
 		if rc.is_empty() or bool(p.get("burnt", false)):
 			continue
-		var present := 0
-		for cid: Variant in (p["workers"] as Array):
-			var c: Dictionary = _cit(str(cid))
-			if not c.is_empty() and str(c["act"]) == "WORK" and str(c["place"]) == id and clock_min >= float(c["t1"]):
-				present += 1
+		var present := KTownWork.hands_present(p["workers"], _cit, id, clock_min)
 		if present == 0:
 			continue
-		var batches: float = float(rc["per_hour"]) * minf(1.0, float(present) / maxf(1.0, float(p["posts"]))) * float(gov_k.get(id, 1.0))
+		var batches: float = float(rc["per_hour"]) * KTownWork.crew_share(present, p["posts"]) * KTownWork.rate(gov_k, id)
 		var st: Dictionary = p["stock"]
-		for g: String in (rc.get("in", {}) as Dictionary):
-			var need: float = float((rc["in"] as Dictionary)[g]) * batches
-			if need > 0.0 and float(st.get(g, 0.0)) < need:
-				batches = batches * float(st.get(g, 0.0)) / need
+		batches = KTownWork.inputs_limit(rc.get("in", {}), st, batches)
 		var outs: Array = rc["out"]
 		var share := _out_shares(outs)
 		# (no more than its containers have room for: a full works or terrace stops till its goods are carried off)
@@ -2447,19 +2426,8 @@ func _near_doors(a: Dictionary, b: Dictionary) -> bool:
 ## (_cart_job) take loads of it, a restock paid for at `pay` a unit as it is set down
 var deliveries := {}
 func _order(from_id: String, to_id: String, g: String, q: float, pay: float) -> void:
-	var key := "%s>%s>%s" % [from_id, to_id, g]
-	var d: Dictionary = deliveries.get(key, {})
-	if d.is_empty():
-		if q <= 0.5:
-			return
-		d = {"key": key, "from": from_id, "to": to_id, "good": g, "q": 0.0, "claimed": 0.0, "carrying": 0.0, "pay": 0.0,
-			"tier": str((places[from_id] as Dictionary)["tier"])}
-		deliveries[key] = d
+	if KTownCarry.order(deliveries, from_id, to_id, g, q, pay, {"tier": str((places[from_id] as Dictionary)["tier"])}):
 		metrics["delivery_orders"] = int(metrics.get("delivery_orders", 0)) + 1
-	d["q"] = maxf(0.0, q)
-	d["pay"] = pay
-	if float(d["q"]) <= 0.5 and float(d["carrying"]) <= 0.0:
-		deliveries.erase(key)
 
 
 ## what of a delivery can be taken up now: its want, the stock at its source less the ships' outbound, and for a paid
@@ -2502,16 +2470,8 @@ func _hand_job(c: Dictionary) -> Dictionary:
 
 ## a load of a delivery taken up at its source (into the carrier's hands or cart)
 func _delivery_take(d: Dictionary, room: float, into: Dictionary) -> float:
-	var q: float = minf(minf(_delivery_avail(d), room), room_left(str(d["to"]), str(d["good"])))
-	if q <= 0.05:
-		return 0.0
-	var st: Dictionary = (places[d["from"]] as Dictionary)["stock"]
-	var g: String = d["good"]
-	st[g] = float(st[g]) - q
-	into[g] = float(into.get(g, 0.0)) + q
-	d["q"] = maxf(0.0, float(d["q"]) - q)
-	d["carrying"] = float(d["carrying"]) + q
-	return q
+	return KTownCarry.order_take(d, _delivery_avail(d), room, room_left(str(d["to"]), str(d["good"])),
+		(places[d["from"]] as Dictionary)["stock"], into)
 
 
 ## a delivery's load set down at its end: paid for (a restock), and the order closed once nothing is left of it
@@ -2519,14 +2479,13 @@ func _delivery_done(key: String, q: float) -> void:
 	var d: Dictionary = deliveries.get(key, {})
 	if d.is_empty():
 		return
-	d["carrying"] = maxf(0.0, float(d["carrying"]) - q)
+	KTownCarry.order_set_down(d, q)
 	var to: Dictionary = places[d["to"]]
 	var pr: float = minf(float(d["pay"]) * q, maxf(0.0, float(to["cash"])))
 	if pr > 0.0:
 		_pay(_acct_place(to), TREASURY, pr, "stock delivered")
 	metrics["delivery_loads"] = int(metrics.get("delivery_loads", 0)) + 1
-	if float(d["q"]) <= 0.5 and float(d["carrying"]) <= 0.0 and float(d["claimed"]) <= 0.0:
-		deliveries.erase(key)
+	KTownCarry.order_prune(deliveries, key)
 
 
 ## the store holding most of a good (on a tier first)

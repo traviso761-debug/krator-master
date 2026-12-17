@@ -13,6 +13,9 @@ const EsperClimate := preload("res://esper/es_climate.gd")
 const XaFurnish := preload("res://xanadu/xa_furnish.gd")
 const ErGoods := preload("res://erewhon/er_goods.gd")
 const KTownStore := preload("res://krator/sim/town/ktown_store.gd")
+const KTownCarry := preload("res://krator/sim/town/ktown_carry.gd")
+const KTownNeeds := preload("res://krator/sim/town/ktown_needs.gd")
+const KTownWork := preload("res://krator/sim/town/ktown_work.gd")
 
 ## the one town pace (RECONCILE step 2, 2026-12-14; KGamePace), metres a game minute at 1x (it walked 72: 24 m/s at 1x)
 static var WALK_M_MIN: float = KGamePace.town_m_per_min()
@@ -964,11 +967,7 @@ func _food_coming(c: Dictionary) -> bool:
 
 
 func _bag_kg(c: Dictionary) -> float:
-	var kg := 0.0
-	var bag: Dictionary = c.get("bag", {})
-	for g: String in bag:
-		kg += float(bag[g])
-	return kg
+	return KTownCarry.load_kg(c.get("bag", {}))
 
 
 func _complete(c: Dictionary) -> void:
@@ -985,13 +984,11 @@ func _complete(c: Dictionary) -> void:
 		metrics["bags_home"] = int(metrics.get("bags_home", 0)) + 1
 	match act:
 		"EAT":
-			for g: String in FOOD:
-				if float(pt.get(g, 0.0)) >= MEAL:
-					pt[g] = float(pt[g]) - MEAL
-					_book("consumed", g, MEAL)
-					n["eat"] = 1.0
-					metrics["meals"] += 1
-					break
+			var g := KTownNeeds.eat_from(pt, FOOD, MEAL)
+			if g != "":
+				_book("consumed", g, MEAL)
+				n["eat"] = 1.0
+				metrics["meals"] += 1
 		"DRINK":
 			_book("made", "water", 1.0)
 			_book("consumed", "water", 1.0)
@@ -1033,23 +1030,17 @@ func _complete(c: Dictionary) -> void:
 func _produce_hour() -> void:
 	# a works makes as much as the hands at work there (arrived) fill its posts: it made round the clock with nobody in
 	# it, and its salt and water were used with nobody there (I3, RECONCILE step 2)
-	var present := {}
-	for c: Dictionary in citizens:
-		if str(c["act"]) == "WORK" and clock_min >= float(c["t1"]):
-			present[str(c["place"])] = int(present.get(str(c["place"]), 0)) + 1
+	var present := KTownWork.present_by_place(citizens, clock_min)
 	for id: String in place_ids:
 		var p: Dictionary = places[id]
 		var rec: Dictionary = p.get("recipe", {})
 		if rec.is_empty():
 			continue
 		var st: Dictionary = p["stock"]
-		var scale := minf(1.0, float(present.get(id, 0)) / maxf(1.0, float(p.get("posts", 1))))
+		var scale := KTownWork.crew_share(int(present.get(id, 0)), p.get("posts", 1))
 		if scale <= 0.0:
 			continue
-		for gi: String in (rec.get("in", {}) as Dictionary).keys():
-			var need := float((rec["in"] as Dictionary)[gi]) * float(rec.get("per_hour", 1.0))
-			if float(st.get(gi, 0.0)) < need:
-				scale = minf(scale, float(st.get(gi, 0.0)) / maxf(need, 1e-6))
+		scale = KTownWork.inputs_cap(rec.get("in", {}), st, float(rec.get("per_hour", 1.0)), scale)
 		# (no more than its containers have room for: a full works stops)
 		for go0: String in (rec.get("out", {}) as Dictionary).keys():
 			var full_q := float((rec["out"] as Dictionary)[go0]) * float(rec.get("per_hour", 1.0))
@@ -1100,12 +1091,7 @@ func step_minutes(m: float) -> void:
 		clock_min += dtm
 		for c_v: Variant in citizens:
 			var c: Dictionary = c_v
-			var n: Dictionary = c["needs"]
-			n["eat"] = maxf(0.0, float(n["eat"]) - dtm / 420.0)
-			n["drink"] = maxf(0.0, float(n["drink"]) - dtm / 260.0)
-			n["sleep"] = maxf(0.0, float(n["sleep"]) - dtm / 1080.0)
-			n["social"] = maxf(0.0, float(n["social"]) - dtm / 600.0)
-			n["rest"] = maxf(0.0, float(n["rest"]) - dtm / 500.0)
+			KTownNeeds.drain(c["needs"], dtm)
 			if clock_min >= float(c["task_end"]):
 				_complete(c)
 		var hb := int(clock_min / 60.0)
@@ -1261,7 +1247,7 @@ func _trade_caravan(cv: Dictionary) -> void:
 			continue
 		var q2 := minf(float((src["stock"] as Dictionary).get(g, 0.0)) * 0.3, float(cv["purse"]) / maxf(float(PRICE[g]) * 1.1, 0.01) * 0.35)
 		# (what the packs have room for: their burden less what is aboard and on its way to them)
-		q2 = minf(q2, caravan_cap(cv) - caravan_kg(cv) - float(cv.get("coming_kg", 0.0)))
+		q2 = minf(q2, KTownCarry.burden_room(caravan_cap(cv), caravan_kg(cv), float(cv.get("coming_kg", 0.0))))
 		for c_h: Dictionary in citizens:
 			if q2 <= 0.1:
 				break
@@ -1291,14 +1277,11 @@ const PACK_KG := 450.0
 
 
 func caravan_cap(cv: Dictionary) -> float:
-	return PACK_KG * float(maxi(0, int(cv.get("glyptodonts", 1)) - 1))
+	return KTownCarry.pack_cap(int(cv.get("glyptodonts", 1)), PACK_KG)
 
 
 func caravan_kg(cv: Dictionary) -> float:
-	var s := 0.0
-	for g: String in (cv["cargo"] as Dictionary):
-		s += float((cv["cargo"] as Dictionary)[g])
-	return s
+	return KTownCarry.load_kg(cv["cargo"])
 
 
 ## the place the caravan halts at: the one whose door is nearest the end of its route
@@ -1352,7 +1335,7 @@ func _haul_done(c: Dictionary) -> bool:
 		var q := float(load[g])
 		if not cv.is_empty():
 			cv["coming_kg"] = maxf(0.0, float(cv.get("coming_kg", 0.0)) - q)
-		if not cv.is_empty() and caravan_kg(cv) + q <= caravan_cap(cv) + 1e-6:
+		if not cv.is_empty() and KTownCarry.fits(caravan_cap(cv), caravan_kg(cv), q):
 			var cost := minf(q * float(PRICE[g]) * 1.1, float(cv["purse"]))
 			(cv["cargo"] as Dictionary)[g] = float((cv["cargo"] as Dictionary).get(g, 0.0)) + q
 			_pay(_acct_cv(cv), TREASURY, cost, "caravan buys")
