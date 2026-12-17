@@ -61,6 +61,10 @@ func step(m: float) -> void:
 	for c: Dictionary in cits:
 		if str(c["act"]) in USE_ACTS and t0 >= float(c["t1"]):
 			_pre_users.append(_pos(c))
+		# (citizen-minutes lived and on the way: before its arrival, t1, a citizen is walking, as Esper counts it)
+		_walk_acc[1] += m
+		if t0 < float(c["t1"]):
+			_walk_acc[0] += m
 	sim.call("step_minutes", m)
 	for c: Dictionary in cits:
 		var n: Dictionary = c["needs"]
@@ -180,8 +184,10 @@ func homeless() -> int:
 
 
 ## the layer keeps no count of time on the way: MISS
+## the share of the town's time on the way, counted by step (every citizen each minute, walking until its t1)
+var _walk_acc := [0.0, 0.0]
 func walk_share() -> float:
-	return -1.0
+	return float(_walk_acc[0]) / maxf(1.0, float(_walk_acc[1]))
 
 
 ## every holder's goods: a place's stock at its door or its spots, a pantry anywhere in its house (door, spots, beds), a
