@@ -57,8 +57,27 @@ static func stand_err(g: RefCounted, r: Dictionary) -> float:
 	return p.y - low
 
 
+## How far short of reaching into its cap a parasol's stem falls (m; 0 or less is joined). `entry` is one record of
+## MyMesh.parasol_log; surface 0 of the mesh is the stalk. The stem must climb past the gill surface at the middle of
+## the cap by a tenth of the dome, within 0.3 of the cap's radius of its axis.
+static func stem_gap(mesh: ArrayMesh, entry: Dictionary) -> float:
+	var V: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var ctr: Vector3 = entry["ctr"]
+	var up: Vector3 = entry["up"]
+	var dome: float = entry["dome_h"]
+	var need := MyMesh.gill_rise(dome) + 0.1 * dome
+	var best := -INF
+	for v in V:
+		var d := v - ctr
+		var ax := d.dot(up)
+		if (d - up * ax).length() <= 0.3 * float(entry["rad"]):
+			best = maxf(best, ax)
+	return need - best
+
+
 func _initialize() -> void:
 	_species()
+	_stems()
 	_ground_and_place()
 	_gate()
 	print("mycelia_test: %d checks, %d failed" % [checks, fails])
@@ -120,6 +139,39 @@ func _species() -> void:
 	ok(wrong_winding(MyMesh.build([[B, MyMesh.body("organic.fungus.cap")]])) > 0.9, "negative: turned faces caught")
 	# negative: a missing library set gives no image (the textured check would fail)
 	ok(MyMesh.tex("no.such.set", "albedo") == null, "negative: a missing set gives no texture")
+
+
+## Every parasol's stalk reaches into its cap (the gap between stem and cap that showed in mycelia_grove_h01.png).
+func _stems() -> void:
+	MyMesh.log_parasols = true
+	var seen := 0
+	for id: String in MySpecies.ids():
+		for f in int(MySpecies.SPECIES[id]["forms"]):
+			MyMesh.parasol_log.clear()
+			var mesh: ArrayMesh = MySpecies.make(id, f, f)["mesh"]
+			for e: Dictionary in MyMesh.parasol_log:
+				seen += 1
+				var gap := stem_gap(mesh, e)
+				ok(gap <= 0.0, "%s %d: stem reaches into its cap (short by %.2f m, cap radius %.2f)" % [id, f, gap, e["rad"]])
+	ok(seen > 40, "stem check saw the parasols (%d)" % seen)
+	# negative: a stalk that stops at the cap's centre point is caught
+	MyMesh.parasol_log.clear()
+	var stalk := MyMesh.buf()
+	var cap := MyMesh.buf()
+	var gill := MyMesh.buf()
+	MyMesh.tube(stalk, [Vector3.ZERO, Vector3(0, 2, 0), Vector3(0, 4, 0)], [0.2, 0.2, 0.2], [Color.WHITE, Color.WHITE, Color.WHITE],
+			8, 1.0, 1.0, 0, 0.0, false)
+	MyMesh.parasol(cap, gill, Vector3(0, 4, 0), Vector3.UP, 4.0, 1.0, 0.3, Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE)
+	var bare := MyMesh.build([[stalk, MyMesh.body("organic.fungus.stalk")], [cap, MyMesh.body("organic.fungus.cap")],
+			[gill, MyMesh.body("organic.fungus.gill")]])
+	var gap0 := stem_gap(bare, MyMesh.parasol_log[0])
+	ok(gap0 > 0.3, "negative: a stalk that stops at the hole is caught (%.2f)" % gap0)
+	MyMesh.stem_into_cap(stalk, Vector3(0, 4, 0), Vector3.UP, 0.2, 1.0, Color.WHITE)
+	var joined := MyMesh.build([[stalk, MyMesh.body("organic.fungus.stalk")], [cap, MyMesh.body("organic.fungus.cap")],
+			[gill, MyMesh.body("organic.fungus.gill")]])
+	ok(stem_gap(joined, MyMesh.parasol_log[0]) <= 0.0, "the same stalk with stem_into_cap is joined")
+	MyMesh.log_parasols = false
+	MyMesh.parasol_log.clear()
 
 
 func _ground_and_place() -> void:

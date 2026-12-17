@@ -1,22 +1,33 @@
 extends Node3D
-## Skyroost's townsfolk: forty Wingclaw (Bįtł'aa) Beast Riders who live in the Great Tree's platform huts and the
-## rookery, each with a deterministic `riders` name (KSimNames), a household, a bed, a trade with two work spots,
-## and a day: sleep, a meal at the hearth on the second deck, work, a midday meal, work, the evening meal, company.
-## They walk a graph of the tree (ramps, decks, bridges, the lift) and the ground to the farm, embodied as
-## KCharFigure figures through KratorSimCrowd's external pool.
+## Skyroost's townsfolk: forty Wingclaw (Bįtł'aa) Beast Riders. Thirty live in the Great Tree's platform huts and the
+## rookery; the ten farmers live in the farm village's stilt houses, by their fields. Each has a deterministic `riders`
+## name (KSimNames), a household, a bed, a trade with two work spots, and a day: sleep, a meal, work, a midday meal,
+## work, the evening meal, company. The tree's people eat at the hearth on the second deck; the farmers eat and keep
+## company on their threshing floor and take the midday meal in the field (sim-integration section 3: far workers do
+## not walk home at noon). They walk a graph of the tree (ramps, decks, bridges, the lift) and of the farm (ladders,
+## the floor, the fields), embodied as KCharFigure figures through KratorSimCrowd's external pool.
 ##
-##   var t := SkTown.new(); t.setup(layout, ground, tree, sites); add_child(t)
+##   var t := SkTown.new(); t.clock_x = <game s a world s>; t.setup(layout, ground, tree, sites); add_child(t)
 ##   t.step(dt, hour, cam_pos)        # each frame; hour 0..24
 ##
-## The day is Town Lite (ASSET-PACK-PLANS.md 1.3): a home, a job at a place, places that fill needs, a schedule.
+## Walks take their real time at KGamePace's town pace, so a day is planned round them: each person leaves for a meal
+## or for bed early enough to be there when it starts (the walk's game time at `clock_x`), and starts work or company
+## when the walk ends. The day is Town Lite (ASSET-PACK-PLANS.md 1.3): a home, a job at a place, places that fill needs,
+## a schedule.
 
 const SkLayout := preload("res://skyroost/sk_layout.gd")
 const SkTree := preload("res://skyroost/sk_tree.gd")
 const KSimNames := preload("res://krator/ksim_names.gd")
+const KGP := preload("res://krator/game_pace.gd")
 
-const WALK_MPS := 1.4
 const CHILD_MPS := 1.8
 const LIFT_MPS := 2.5
+## How far the farmers sit from the threshing floor's centre (the granary stands on it, 3 m round).
+const FLOOR_SEAT_R := 9.0
+## A walk to the midday meal longer than this (game hours) and the meal is taken at work instead.
+const LUNCH_WALK_H := 0.25
+## A person's second work spot is their own only within this walk of the first (metres); else one spot, two clips.
+const PAIR_NEAR_M := 60.0
 
 ## Roles: count, trade key, clips and props at the two work spots, where they work, the crowd tier.
 const ROLES := [
@@ -41,6 +52,15 @@ var crowd: Node = null
 var hearth := Vector3.ZERO
 var _bound := {}
 var _last_hour := -1.0
+## The clock: game seconds a world second (KGamePace's 1x: a day in DAY_REAL_MIN). Set before the town enters the tree;
+## set_clock() re-plans everyone's day for another speed.
+var clock_x := 1440.0 / KGP.DAY_REAL_MIN
+## Leave early for meals and bed (the tests turn it off to show the day falls apart without it).
+var lead := true
+var _diners := 0               # the tree's people, who eat at the hearth and keep company on the council deck
+var _tree_reach := 0.0         # how far the tree's walks reach from its trunk (the platforms on their limbs)
+var _farm_homes: Array = []    # {node, beds, used, at}: the stilt houses the farmers sleep in
+var _obstacles: Array = []     # [Vector2 centre, radius]: houses and the granary, which ground walks go round
 
 
 func setup(l: SkLayout, g: RefCounted, t: RefCounted, s: RefCounted) -> void:
@@ -58,11 +78,12 @@ func _ready() -> void:
 	_build_lights()
 
 
-var lights: Array = []     # {light, kind}: the hearth fire and the council deck's lanterns
+var lights: Array = []     # {light, acts, y}: the hearth fire and the council deck's lanterns
 
 
-## Warm lights that only burn when someone is awake by them after dark (2600 K): the hearth fire while people eat
-## round it, the council deck's lanterns while people keep company there. Nobody there, or asleep: dark.
+## Warm lights that only burn when someone is awake by them after dark (2600 K): the hearth fire while people eat or sit
+## round it on its deck, the council deck's lanterns while people keep company there. Nobody there, or asleep: dark.
+## Each light counts only the people on its own deck (the farmers eat at the same hours, on their floor).
 func _build_lights() -> void:
 	var fire := OmniLight3D.new()
 	fire.name = "HearthFire"
@@ -72,7 +93,7 @@ func _build_lights() -> void:
 	fire.shadow_enabled = false
 	fire.position = hearth + Vector3(0, 0.7, 0)
 	add_child(fire)
-	lights.append({"light": fire, "act": "eat"})
+	lights.append({"light": fire, "acts": ["eat", "company"], "y": hearth.y})
 	var base: Vector3 = tree.get("base")
 	var d: Dictionary = (tree.get("decks") as Array)[2]
 	for k in 6:
@@ -84,18 +105,22 @@ func _build_lights() -> void:
 		lamp.omni_range = 7.0
 		lamp.position = Vector3(base.x + cos(a) * (float(d["r_out"]) - 0.4), float(d["y"]) + 1.6, base.z + sin(a) * (float(d["r_out"]) - 0.4))
 		add_child(lamp)
-		lights.append({"light": lamp, "act": "company"})
+		lights.append({"light": lamp, "acts": ["company"], "y": float(d["y"])})
 
 
 ## Lights on where people are awake at their place after dark (sun below 6 degrees).
 func sync_lights(sun_alt_rad: float) -> void:
 	var dark := sun_alt_rad < 0.1
-	var acts := {}
-	for p: Dictionary in people:
-		if not bool(p["moving"]):
-			acts[String(p["act"])] = true
 	for l: Dictionary in lights:
-		(l["light"] as Light3D).visible = dark and acts.has(String(l["act"]))
+		var on := false
+		if dark:
+			var acts: Array = l["acts"]
+			var ly: float = l["y"]
+			for p: Dictionary in people:
+				if not bool(p["moving"]) and String(p["act"]) in acts and absf((p["pos"] as Vector3).y - ly) < 1.5:
+					on = true
+					break
+		(l["light"] as Light3D).visible = on
 
 
 ## The hearth on the second deck: a stone-lined fire tray (on a clay slab: it is a wooden deck), logs, a tripod.
@@ -244,19 +269,73 @@ func _build_graph() -> void:
 			astar.set_point_weight_scale(i, 3.0)
 	# the hearth on the second deck, at 135 degrees: clear of the ramp's arrival (90), the lift (180) and its leaving (270)
 	hearth = node_pos[(_deck_rings[1] as Array)[6]]
+	for q: Vector3 in node_pos:
+		_tree_reach = maxf(_tree_reach, Vector2(q.x - base.x, q.z - base.z).length())
+	_tree_reach += 8.0
 
 
-## A ground node at p (on the drawn ground), linked straight to the ramp's foot (the walk across the valley floor) and
-## to every other ground spot within 220 m (so a farmer moving between two fields walks between them, not back to
-## the tree and out again).
+## A ground node at p (on the drawn ground), linked straight to the ramp's foot and to every other ground spot within
+## 220 m (so a farmer moving between two fields walks between them), where the straight line is clear: it crosses no
+## river and passes no house or granary (a walk on the ground follows the drawn surface between two ground nodes, and
+## nothing else keeps it out of the water or the walls).
 func _ground_spot(p: Vector3) -> int:
 	var q := Vector3(p.x, ground.call("height_at", p.x, p.z), p.z)
 	var id := _add_node(q, "ground")
-	_link(id, ground_node)
 	for j in node_pos.size() - 1:
-		if node_kind[j] == "ground" and j != ground_node and node_pos[j].distance_to(q) < 220.0:
+		if node_kind[j] != "ground":
+			continue
+		if (j == ground_node or node_pos[j].distance_to(q) < 220.0) and _clear_line(node_pos[j], q):
 			_link(id, j)
 	return id
+
+
+func _clear_line(a: Vector3, b: Vector3) -> bool:
+	var a2 := Vector2(a.x, a.z)
+	var b2 := Vector2(b.x, b.z)
+	for o: Array in _obstacles:
+		var c: Vector2 = o[0]
+		if Geometry2D.get_closest_point_to_segment(c, a2, b2).distance_to(c) < float(o[1]):
+			return false
+	# the river: one look from the middle settles most lines (every point is within half the length of it)
+	var seg := a2.distance_to(b2)
+	var mid := (a2 + b2) * 0.5
+	var clear_r := SkLayout.RIVER_HALF_W + 2.0
+	if float(layout.river_near(mid.x, mid.y)["d"]) > seg * 0.5 + clear_r:
+		return true
+	var n := maxi(2, int(seg / 4.0))
+	for k in n + 1:
+		var c := a2.lerp(b2, float(k) / float(n))
+		if float(layout.river_near(c.x, c.y)["d"]) < clear_r:
+			return false
+	return true
+
+
+## The farm village's walk graph: every house and the granary as obstacles for ground walks; in every other stilt house
+## a home for a farming couple (a node on the deck, the ladder's top on the deck's rim, its foot on the ground, two
+## beds at the back of the hut).
+func _build_farm() -> void:
+	var farm_huts: Array = []
+	for h: Dictionary in sites.get("huts"):
+		var at: Vector3 = h["at"]
+		_obstacles.append([Vector2(at.x, at.z), float(h["r"]) + 0.6])
+		if String(h["site"]) == "farm" and h.has("ladder_top"):
+			farm_huts.append(h)
+	var fl: Vector3 = sites.get("farm_floor")
+	_obstacles.append([Vector2(fl.x, fl.z), 3.6])
+	for fi in range(0, farm_huts.size(), 2):
+		var h: Dictionary = farm_huts[fi]
+		var dc: Vector3 = h["at"]
+		var door: float = h["door"]
+		var deck := _add_node(dc)
+		var top := _add_node(h["ladder_top"] as Vector3)
+		var foot := _ground_spot(h["ladder_foot"] as Vector3)
+		_link(deck, top)
+		_link(top, foot)
+		var beds: Array = []
+		for s: float in [-1.0, 1.0]:
+			var a := door + PI + s * 0.55
+			beds.append(dc + Vector3(cos(a) * 1.6, 0.05, sin(a) * 1.6))
+		_farm_homes.append({"node": deck, "beds": beds, "used": 0, "at": dc})
 
 
 # ------------------------------------------------------------------------------------------------------------------
@@ -282,25 +361,42 @@ func _make_people() -> void:
 		var a := TAU * float(b) / 8.0 + 0.2
 		rbeds.append(Vector3(base.x + cos(a) * 5.2, float(rk["y"]) + 0.05, base.z + sin(a) * 5.2))
 	homes.append({"node": rookery_node, "beds": rbeds, "used": 0})
-	# work spots by place
+	# the farm village's houses, and the work spots by place
+	_build_farm()
 	var spots := _work_spots()
 	var idx := 0
 	var hh_father := {}
 	var hh_mother := {}
 	for role: Dictionary in ROLES:
-		for k in int(role["n"]):
-			# a home with a free bed (rookery keepers first to the rookery)
-			var home: Dictionary = homes[homes.size() - 1] if String(role["where"]) == "rookery" else homes[idx % (homes.size() - 1)]
-			if int(home["used"]) >= (home["beds"] as Array).size():
-				for h: Dictionary in homes:
-					if int(h["used"]) < (h["beds"] as Array).size():
-						home = h
-						break
+		var place := String(role["where"])
+		var place_spots: Array = spots.get(place, [])
+		var n_role := int(role["n"])
+		# where a place has two spots a head, each gets two of their own: the first is every other spot, the second the
+		# nearest free one by the walk; otherwise both of a person's turns are at one spot (two clips there)
+		var own_two := place_spots.size() >= 2 * n_role
+		var taken := {}
+		for k in n_role:
+			taken[(k * 2) % maxi(1, place_spots.size())] = true
+		for k in n_role:
+			# a home with a free bed (rookery keepers first to the rookery; farmers as couples in the stilt houses)
+			var home: Dictionary
+			var hid: int
+			if place == "farm" and not _farm_homes.is_empty():
+				hid = 100 + (k / 2) % _farm_homes.size()
+				home = _farm_homes[(k / 2) % _farm_homes.size()]
+			else:
+				hid = homes.size() - 1 if place == "rookery" else idx % (homes.size() - 1)
+				home = homes[hid]
+				if int(home["used"]) >= (home["beds"] as Array).size():
+					for hi in homes.size():
+						if int((homes[hi] as Dictionary)["used"]) < ((homes[hi] as Dictionary)["beds"] as Array).size():
+							hid = hi
+							home = homes[hi]
+							break
 			var bed: Vector3 = home["beds"][int(home["used"])]
 			var slot := int(home["used"])
 			home["used"] = slot + 1
 			# a name: household heads first, kin for the rest (KSimNames: patronyms and clan names carry)
-			var hid := homes.find(home)
 			var sex := "m" if (slot == 0) else ("f" if slot == 1 else ("m" if rng.randf() < 0.5 else "f"))
 			var kin := {}
 			if slot >= 2 and hh_father.has(hid) and hh_mother.has(hid):
@@ -311,20 +407,72 @@ func _make_people() -> void:
 				hh_father[hid] = nrec
 			elif slot == 1:
 				hh_mother[hid] = nrec
-			var place_spots: Array = spots.get(String(role["where"]), [])
-			var wa: Dictionary = place_spots[(k * 2) % place_spots.size()]
-			var wb: Dictionary = place_spots[(k * 2 + 1) % place_spots.size()]
+			var wa: Dictionary
+			var wb: Dictionary
+			if own_two:
+				wa = place_spots[k * 2]
+				var best := -1
+				var best_m := INF
+				for si in place_spots.size():
+					if taken.has(si):
+						continue
+					var m := _walk_m(wa, place_spots[si])
+					if m < best_m:
+						best_m = m
+						best = si
+				# a second spot only near the first (a deck away is a 20-minute ride each turn at the game's clock)
+				if best >= 0 and best_m <= PAIR_NEAR_M:
+					taken[best] = true
+					wb = place_spots[best]
+				else:
+					wb = wa
+			else:
+				wa = place_spots[k % place_spots.size()]
+				wb = wa
 			people.append({
 				"id": "sk_%02d" % idx, "role": role["role"], "tier": role["tier"],
 				"person_name": String(nrec.get("typed", nrec.get("name", ""))), "name_gloss": nrec.get("gloss", ""),
 				"name_culture": nrec.get("culture", ""), "sex": String(nrec.get("sex", sex)),
 				"body": KSimNames.body_from_sex(String(nrec.get("sex", sex)), idx),
-				"child": String(role["role"]) == "child",
-				"home": home["node"], "bed": bed, "work": [wa, wb], "clips": role["clips"], "props": role["props"],
-				"pos": bed, "yaw": rng.randf_range(0, TAU), "path": [], "path_i": 0, "goal": "", "act": "sleep",
+				"child": String(role["role"]) == "child", "farm": place == "farm",
+				"home": home["node"], "home_at": home.get("at", bed), "bed": bed, "work": [wa, wb], "clips": role["clips"],
+				"props": role["props"], "pos": bed, "yaw": rng.randf_range(0, TAU), "path": [], "path_ids": [], "path_kinds": [],
+				"path_i": 0, "node_at": home["node"], "seg_ground": false, "goal": "", "act": "sleep",
 				"clip": "sleep", "moving": false, "phase": rng.randf(),
 			})
 			idx += 1
+	# seats: the tree's people round the hearth (and the council deck), the farmers round their threshing floor
+	var fk := 0
+	for i in people.size():
+		var p: Dictionary = people[i]
+		p["i"] = i
+		if bool(p["farm"]):
+			p["floor_seat"] = _floor_seat(p, fk)
+			fk += 1
+		else:
+			p["seat_k"] = _diners
+			_diners += 1
+	for p: Dictionary in people:
+		p["slots"] = _schedule(p)
+
+
+## Metres from standing at spot a to standing at spot b, along the walk graph.
+func _walk_m(a: Dictionary, b: Dictionary) -> float:
+	var pts := _leg_points(a["at"], int(a["node"]), b["at"], int(b["node"]))
+	var m := 0.0
+	for k in pts.size() - 1:
+		m += (pts[k] as Vector3).distance_to(pts[k + 1])
+	return m
+
+
+## A farmer's seat at the threshing floor, on the bearing of their house (a couple side by side), facing the floor.
+func _floor_seat(p: Dictionary, fk: int) -> Dictionary:
+	var fl: Vector3 = sites.get("farm_floor")
+	var hut: Vector3 = p["home_at"]
+	var a := atan2(hut.z - fl.z, hut.x - fl.x) + (0.22 if fk % 2 == 0 else -0.22)
+	var at := fl + Vector3(cos(a), 0, sin(a)) * FLOOR_SEAT_R
+	at.y = ground.call("height_at", at.x, at.z)
+	return {"at": at, "node": _ground_spot(at), "face": atan2(fl.x - at.x, fl.z - at.z)}
 
 
 ## Where each trade works: lists of {node, at, face} (face: the yaw to look while working).
@@ -370,8 +518,9 @@ func _work_spots() -> Dictionary:
 	for pc: Vector3 in sites.get("paddy_plots"):
 		if fs.size() >= 20:
 			break
-		var at := pc + Vector3(10.6, 0, 0)
-		at.y = ground.call("height_at", at.x, at.z)
+		# on the bund's top (the water stands 0.08 m over the plot's highest ground, the bund 0.25 m over the water):
+		# the ground under it is the paddy's floor, under the water
+		var at := pc + Vector3(10.6, 0.25, 0)
 		fs.append({"node": _ground_spot(at), "at": at, "face": -PI * 0.5})
 	out["farm"] = fs
 	# weavers on their platforms, by the hut door
@@ -405,42 +554,167 @@ func _work_spots() -> Dictionary:
 	return out
 
 
-## What a person should be doing at `hour`: {act, at, node, face, clip, prop}.
-func plan_for(p: Dictionary, hour: float) -> Dictionary:
-	var h := fposmod(hour, 24.0)
+## A person's day, in order from breakfast: slots {act, start, end, at, node, face, clip, prop, early, leave}. `start` and
+## `end` are the hours the act is meant to fill; `leave` is when the person sets off for it. Meals and bed are early
+## (leave = start less the walk there, so they begin on time); work and company begin when the walk ends.
+func _day(p: Dictionary) -> Array:
 	var child: bool = p["child"]
 	var wake := 6.0 if not child else 6.5
 	var bed_t := 21.5 if not child else 20.0
-	if h < wake or h >= bed_t:
-		return {"act": "sleep", "at": p["bed"], "node": p["home"], "face": float(p["yaw"]), "clip": "sleep", "prop": {}}
-	# meals on the hearth deck: everyone sits round the deck's ring, two rows (inner and outer), the cooks by the fire
-	for meal: Array in [[wake, wake + 0.75], [12.0, 12.75], [18.0, 18.9]]:
-		if h >= float(meal[0]) and h < float(meal[1]):
-			var k: int = people.find(p)
-			var base0: Vector3 = tree.get("base")
-			var d1: Dictionary = (tree.get("decks") as Array)[1]
-			var mid1 := (float(d1["r_in"]) + float(d1["r_out"])) * 0.5 + 0.6
-			var ha := atan2(hearth.z - base0.z, hearth.x - base0.x)
-			var a := ha + 0.45 + (TAU - 0.9) * (float(k) + 0.5) / float(maxi(1, people.size()))
-			var rr := mid1 + (1.1 if k % 2 == 0 else -1.1)
-			var at := Vector3(base0.x + cos(a) * rr, hearth.y, base0.z + sin(a) * rr)
-			return {"act": "eat", "at": at, "node": _nearest(at, _deck_rings[1]), "face": a + PI * 0.5,
-					"clip": "sit_floor", "prop": {}}
-	if h >= 18.9:
-		# company: the elders' council deck, sitting and talking
-		var k2: int = people.find(p)
-		var d: Dictionary = (tree.get("decks") as Array)[2]
-		var base: Vector3 = tree.get("base")
-		var a2 := TAU * float(k2) / float(people.size())
-		var mid := (float(d["r_in"]) + float(d["r_out"])) * 0.5 + 0.6
-		var at2 := Vector3(base.x + cos(a2) * mid, float(d["y"]), base.z + sin(a2) * mid)
-		return {"act": "company", "at": at2, "node": _nearest(at2, _deck_rings[2]), "face": a2 + PI * 0.5,
-				"clip": "ual_sit_talk" if k2 % 2 == 0 else "ual_talk", "prop": {}}
-	# work: alternate between the two spots on a staggered phase, so part of the trade is always on the move
-	var which := int(fposmod(h * 1.5 + float(p["phase"]) * 2.0, 2.0))
+	var w: Array = p["work"]
+	var ph: float = p["phase"]
+	var m0 := wake + 0.75
+	# each work stretch is cut in two on a staggered hour, so the trade does not all move at once
+	var s1 := clampf((m0 + 12.0) * 0.5 + (ph - 0.5), m0 + 0.5, 11.5)
+	var s2 := clampf((12.75 + 18.0) * 0.5 + (ph - 0.5), 13.25, 17.5)
+	var meal := _meal_seat(p)
+	var lunch := meal
+	# the midday meal where the morning ended when the walk to the meal's seat is long at this clock (a packed meal: far
+	# workers do not walk back at noon; sim-integration section 3): the farmers in the field, the roost keepers at the
+	# perches
+	var wb: Dictionary = w[1]
+	var wb_place := {"at": wb["at"], "node": wb["node"]}
+	if bool(p["farm"]) or _leg_h(p, wb_place, meal) > LUNCH_WALK_H:
+		lunch = {"at": wb["at"], "node": wb["node"], "face": wb["face"], "clip": "sit_floor"}
+	var day: Array = [
+		_slot("eat", wake, m0, meal, true),
+		_slot("work", m0, s1, _work_place(p, 0), false),
+		_slot("work", s1, 12.0, _work_place(p, 1), false),
+		_slot("eat", 12.0, 12.75, lunch, true),
+		_slot("work", 12.75, s2, _work_place(p, 1), false),
+		_slot("work", s2, 18.0, _work_place(p, 0), false),
+		_slot("eat", 18.0, 18.9, meal, true),
+		_slot("company", 18.9, bed_t, _company_seat(p), false),
+		_slot("sleep", bed_t, wake + 24.0, {"at": p["bed"], "node": p["home"], "face": p["yaw"], "clip": "sleep"}, true),
+	]
+	return day
+
+
+static func _slot(act: String, start: float, end: float, place: Dictionary, early: bool) -> Dictionary:
+	return {"act": act, "start": start, "end": end, "at": place["at"], "node": place["node"], "face": place["face"],
+			"clip": place["clip"], "prop": place.get("prop", {}), "early": early, "leave": start}
+
+
+func _work_place(p: Dictionary, which: int) -> Dictionary:
 	var w: Dictionary = (p["work"] as Array)[which]
-	return {"act": "work", "at": w["at"], "node": w["node"], "face": w["face"], "clip": (p["clips"] as Array)[which],
+	return {"at": w["at"], "node": w["node"], "face": w["face"], "clip": (p["clips"] as Array)[which],
 			"prop": (p["props"] as Array)[which]}
+
+
+## Breakfast and supper: the tree's people sit round the hearth deck's ring in two rows, the cooks by the fire; the
+## farmers on their threshing floor.
+func _meal_seat(p: Dictionary) -> Dictionary:
+	if bool(p["farm"]):
+		var fs: Dictionary = p["floor_seat"]
+		return {"at": fs["at"], "node": fs["node"], "face": fs["face"], "clip": "sit_floor"}
+	var k: int = p["seat_k"]
+	var base0: Vector3 = tree.get("base")
+	var d1: Dictionary = (tree.get("decks") as Array)[1]
+	var mid1 := (float(d1["r_in"]) + float(d1["r_out"])) * 0.5 + 0.6
+	var ha := atan2(hearth.z - base0.z, hearth.x - base0.x)
+	var a := ha + 0.45 + (TAU - 0.9) * (float(k) + 0.5) / float(maxi(1, _diners))
+	var rr := mid1 + (1.1 if k % 2 == 0 else -1.1)
+	var at := Vector3(base0.x + cos(a) * rr, hearth.y, base0.z + sin(a) * rr)
+	return {"at": at, "node": _nearest(at, _deck_rings[1]), "face": a + PI * 0.5, "clip": "sit_floor"}
+
+
+## The evening's company: the tree's grown-ups on the elders' council deck, the farmers on their floor, the children by
+## the hearth where they ate (their evening is an hour; a walk up a deck and back would take most of it); sitting and
+## talking.
+func _company_seat(p: Dictionary) -> Dictionary:
+	var k: int = p["i"]
+	var clip := "ual_sit_talk" if k % 2 == 0 else "ual_talk"
+	if bool(p["farm"]):
+		var fs: Dictionary = p["floor_seat"]
+		return {"at": fs["at"], "node": fs["node"], "face": fs["face"], "clip": clip}
+	if bool(p["child"]):
+		var ms := _meal_seat(p)
+		ms["clip"] = clip
+		return ms
+	var k2: int = p["seat_k"]
+	var d: Dictionary = (tree.get("decks") as Array)[2]
+	var base: Vector3 = tree.get("base")
+	var a2 := TAU * float(k2) / float(maxi(1, _diners))
+	var mid := (float(d["r_in"]) + float(d["r_out"])) * 0.5 + 0.6
+	var at2 := Vector3(base.x + cos(a2) * mid, float(d["y"]), base.z + sin(a2) * mid)
+	return {"at": at2, "node": _nearest(at2, _deck_rings[2]), "face": a2 + PI * 0.5, "clip": clip}
+
+
+## The day with its leaving hours set from the walks at this clock. A slot never begins before the one before it.
+func _schedule(p: Dictionary) -> Array:
+	var day := _day(p)
+	var n := day.size()
+	for k in n:
+		var s: Dictionary = day[k]
+		if lead and bool(s["early"]):
+			var prev: Dictionary = day[(k - 1 + n) % n]
+			s["leave"] = float(s["start"]) - _leg_h(p, prev, s)
+	for k in range(1, n):
+		var s: Dictionary = day[k]
+		s["leave"] = maxf(float(s["leave"]), float((day[k - 1] as Dictionary)["leave"]) + 0.05)
+	return day
+
+
+## Re-plan everyone's day for another clock (game seconds a world second).
+func set_clock(x: float) -> void:
+	clock_x = x
+	for p: Dictionary in people:
+		p["slots"] = _schedule(p)
+
+
+func _spd(p: Dictionary) -> float:
+	return CHILD_MPS if bool(p["child"]) else KGP.TOWN_WALK_MPS
+
+
+## The points a walk from standing at a_at (by node a) to b_at (by node b) passes, as _move walks them.
+func _leg_points(a_at: Vector3, a: int, b_at: Vector3, b: int) -> Array:
+	var pts: Array = [a_at]
+	for id in astar.get_id_path(a, b):
+		pts.append(node_pos[id])
+	pts.append(b_at)
+	return pts
+
+
+## The walk from slot a's place to slot b's, in game hours at this clock (a tenth and a game minute to spare).
+func _leg_h(p: Dictionary, a: Dictionary, b: Dictionary) -> float:
+	var pts := _leg_points(a["at"], int(a["node"]), b["at"], int(b["node"]))
+	var spd := _spd(p)
+	var s := 0.0
+	for k in pts.size() - 1:
+		var d: Vector3 = (pts[k + 1] as Vector3) - (pts[k] as Vector3)
+		if Vector2(d.x, d.z).length() < 0.3 and absf(d.y) > 0.5:
+			s += absf(d.y) / LIFT_MPS
+		else:
+			s += d.length() / spd
+	return s * clock_x / 3600.0 * 1.1 + 1.0 / 60.0
+
+
+## What a person should be doing at `hour`: the slot they have set off for (or are in).
+func plan_for(p: Dictionary, hour: float) -> Dictionary:
+	var day: Array = p["slots"]
+	var h := fposmod(hour, 24.0)
+	if h < float((day[0] as Dictionary)["leave"]):
+		h += 24.0
+	var cur: Dictionary = day[0]
+	for s: Dictionary in day:
+		if float(s["leave"]) <= h:
+			cur = s
+		else:
+			break
+	return cur
+
+
+## The slot the clock says a person should be in at `hour` (its start to its end, walks not allowed for): what the tests
+## measure a person against.
+func scheduled(p: Dictionary, hour: float) -> Dictionary:
+	var day: Array = p["slots"]
+	var h := fposmod(hour, 24.0)
+	if h < float((day[0] as Dictionary)["start"]):
+		h += 24.0
+	for s: Dictionary in day:
+		if h >= float(s["start"]) and h < float(s["end"]):
+			return s
+	return day[day.size() - 1]
 
 
 ## Put everyone straight where the hour says (for a scene that starts mid-day, and for shots).
@@ -450,12 +724,16 @@ func warp(hour: float) -> void:
 		p["pos"] = pl["at"]
 		p["yaw"] = pl["face"]
 		p["path"] = []
+		p["path_ids"] = []
+		p["path_kinds"] = []
+		p["path_i"] = 0
 		p["goal"] = _goal_key(pl)
 		p["act"] = pl["act"]
 		p["clip"] = pl["clip"]
 		p["prop"] = pl["prop"]
 		p["moving"] = false
 		p["node_at"] = pl["node"]
+		p["seg_ground"] = node_kind[int(pl["node"])] == "ground"
 	_last_hour = hour
 
 
@@ -475,20 +753,50 @@ func step(dt: float, hour: float, cam_pos: Vector3) -> void:
 			p["clip"] = pl["clip"]
 			p["prop"] = pl["prop"]
 			p["face"] = pl["face"]
-			var from := int(p.get("node_at", _nearest(p["pos"], range(node_pos.size()))))
-			var ids := astar.get_id_path(from, int(pl["node"]))
-			var path: Array = []
-			for id in ids:
-				path.append(node_pos[id])
-			path.append(pl["at"])
-			p["path"] = path
-			p["path_i"] = 0
-			p["node_at"] = pl["node"]
+			_route(p, pl)
 		_move(p, dt)
 	_last_hour = hour
 	_sync_crowd(dt, cam_pos)
 
 
+## A new walk starts from the last node the person passed (node_at), never from where they were going: a change of
+## plan on the way turns them back along the edge they are on, not straight across the valley to a place they never
+## reached.
+func _route(p: Dictionary, pl: Dictionary) -> void:
+	var ids := astar.get_id_path(int(p["node_at"]), int(pl["node"]))
+	var path: Array = []
+	var pids: Array = []
+	var kinds: Array = []
+	for id in ids:
+		path.append(node_pos[id])
+		pids.append(int(id))
+		kinds.append(node_kind[id])
+	path.append(pl["at"])
+	pids.append(-1)
+	kinds.append(node_kind[int(pl["node"])])
+	p["path"] = path
+	p["path_ids"] = pids
+	p["path_kinds"] = kinds
+	p["path_i"] = 0
+
+
+## Reaching path point i: it becomes the node the person is at, and the next edge follows the drawn ground if both its
+## ends are ground nodes.
+func _arrive(p: Dictionary, i: int) -> void:
+	p["path_i"] = i + 1
+	var pids: Array = p["path_ids"]
+	var kinds: Array = p["path_kinds"]
+	if int(pids[i]) >= 0:
+		p["node_at"] = int(pids[i])
+	if i + 1 < kinds.size():
+		p["seg_ground"] = String(kinds[i]) == "ground" and String(kinds[i + 1]) == "ground"
+	else:
+		p["seg_ground"] = String(kinds[i]) == "ground"
+
+
+## Walk dt along the path, through as many points as the time reaches (a long step does not lose the rest of its
+## time at each point). A vertical edge (the lift) rides at the lift's speed; an edge between two ground nodes follows
+## the drawn ground.
 func _move(p: Dictionary, dt: float) -> void:
 	var path: Array = p["path"]
 	var i: int = p["path_i"]
@@ -497,32 +805,56 @@ func _move(p: Dictionary, dt: float) -> void:
 		p["yaw"] = lerp_angle(float(p["yaw"]), float(p.get("face", p["yaw"])), clampf(dt * 4.0, 0.0, 1.0))
 		return
 	var pos: Vector3 = p["pos"]
-	var tgt: Vector3 = path[i]
-	var spd := CHILD_MPS if bool(p["child"]) else WALK_MPS
-	var to := tgt - pos
-	var horiz := Vector2(to.x, to.z).length()
-	# a vertical step (the lift) rides at the lift's speed
-	if horiz < 0.3 and absf(to.y) > 0.5:
-		pos.y += signf(to.y) * minf(absf(to.y), LIFT_MPS * dt)
-		if absf(tgt.y - pos.y) < 0.05:
-			p["path_i"] = i + 1
-		p["pos"] = pos
-		p["moving"] = false
-		return
-	var step_l := spd * dt
-	if to.length() <= step_l:
-		pos = tgt
-		p["path_i"] = i + 1
-	else:
-		pos += to.normalized() * step_l
-		p["yaw"] = atan2(to.x, to.z)
-	# on the ground the walk follows the drawn surface
-	if pos.y < float(tree.get("base").y) + 1.0 or node_kind[mini(i, node_kind.size() - 1)] == "ground":
-		var gy: float = ground.call("height_at", pos.x, pos.z)
-		if absf(pos.y - gy) < 6.0:
-			pos.y = gy
+	var spd := _spd(p)
+	var t_left := dt
+	var walking := true
+	while t_left > 0.0 and i < path.size():
+		var tgt: Vector3 = path[i]
+		var to := tgt - pos
+		var lift := Vector2(to.x, to.z).length() < 0.3 and absf(to.y) > 0.5
+		var v := LIFT_MPS if lift else spd
+		walking = not lift
+		var need := (absf(to.y) if lift else to.length()) / v
+		if need <= t_left:
+			pos = tgt
+			t_left -= need
+			_arrive(p, i)
+			i += 1
+		else:
+			if lift:
+				pos.y += signf(to.y) * v * t_left
+			else:
+				pos += to.normalized() * v * t_left
+				p["yaw"] = atan2(to.x, to.z)
+			t_left = 0.0
+	# on the way along a ground edge: on the drawn ground; arrived: exactly at the place (a bund's top, a deck)
+	if bool(p["seg_ground"]) and i < path.size():
+		pos.y = ground.call("height_at", pos.x, pos.z)
 	p["pos"] = pos
-	p["moving"] = true
+	p["moving"] = walking and i < path.size()
+
+
+## People on the way, away from the tree and the farm's houses, more than 0.3 m off the drawn ground: must be 0 (a walk
+## that left its graph goes through the air). Those standing at their place are not counted (a paddy's bund).
+func airborne_walkers() -> int:
+	var base: Vector3 = tree.get("base")
+	var n := 0
+	for p: Dictionary in people:
+		if int(p["path_i"]) >= (p["path"] as Array).size():
+			continue
+		var pos: Vector3 = p["pos"]
+		if Vector2(pos.x - base.x, pos.z - base.z).length() < _tree_reach:
+			continue
+		var by_house := false
+		for h: Dictionary in _farm_homes:
+			var at: Vector3 = h["at"]
+			if Vector2(pos.x - at.x, pos.z - at.z).length() < 6.5:
+				by_house = true
+		if by_house:
+			continue
+		if absf(pos.y - float(ground.call("height_at", pos.x, pos.z))) > 0.3:
+			n += 1
+	return n
 
 
 # ------------------------------------------------------------------------------------------------------------------

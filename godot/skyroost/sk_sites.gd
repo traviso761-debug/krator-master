@@ -17,7 +17,8 @@ var G: RefCounted
 var body: StaticBody3D
 ## Keep-outs for the scattered forest: [Vector2 centre, radius].
 var keepouts: Array = []
-var huts: Array = []           # {at, r, site}
+var huts: Array = []           # {at, r, site}; the farm's stilt houses add door, ladder_top, ladder_foot
+var farm_floor := Vector3.ZERO # the farm's threshing floor (the granary stands on its centre, 3 m round)
 var rocks: Array = []          # {at, r, top, kind}
 var arch: Dictionary = {}      # {a, b, span, crown_y, clear_y}
 var log_bridge: Dictionary = {}
@@ -246,10 +247,11 @@ func _farm_village(root: Node3D) -> void:
 			SB.beam(wood, rp + dvec.cross(Vector3.UP) * 0.35, rp - dvec.cross(Vector3.UP) * 0.35, 0.06, 0.06, MyMesh.lin("#8a7458"))
 		SB.cyl_collider(body, dc - Vector3(0, 0.15, 0), 4.0, 0.3)
 		SB.cyl_collider(body, dc + Vector3(0, 1.2, 0), 3.3, 2.4)
-		huts.append({"at": dc, "r": 4.0, "site": "farm"})
+		huts.append({"at": dc, "r": 4.0, "site": "farm", "door": door, "ladder_top": lt, "ladder_foot": lb})
 	# the granary: a tall raised drum with a steep cone; the well: a stone ring with a sweep
 	var gp := hc + Vector3(0, 0, 0)
 	gp.y = gy(gp.x, gp.z)
+	farm_floor = gp
 	for s in 8:
 		var pa := TAU * float(s) / 8.0
 		SB.beam(wood, gp + Vector3(cos(pa) * 2.6, -0.3, sin(pa) * 2.6), gp + Vector3(cos(pa) * 2.6, 2.4, sin(pa) * 2.6), 0.26, 0.26,

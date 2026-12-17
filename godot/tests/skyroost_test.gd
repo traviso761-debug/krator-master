@@ -308,6 +308,25 @@ func _flight() -> void:
 	ok(r.mountable.size() >= 6, "rookery has its flyers to mount (%d)" % r.mountable.size())
 	if r.mountable.is_empty():
 		return
+	# the flyers waiting on the rookery move at their idle (their players are manual: the rider steps them); one held
+	# as ridden and not flown is not stepped, which shows the measure can see a frozen clip
+	var held: Dictionary = r.mountable[r.mountable.size() - 1]
+	held["ridden"] = true
+	var t_before: Array = []
+	for mbx: Dictionary in r.mountable:
+		t_before.append(((mbx["rec"] as Dictionary)["anim_player"] as AnimationPlayer).current_animation_position)
+	for i in 40:
+		await process_frame
+	var frozen := 0
+	for k in r.mountable.size() - 1:
+		var apx: AnimationPlayer = (r.mountable[k]["rec"] as Dictionary)["anim_player"]
+		if absf(apx.current_animation_position - float(t_before[k])) < 0.001:
+			frozen += 1
+	ok(frozen == 0, "the rookery's waiting flyers move at their idle (%d of %d frozen)" % [frozen, r.mountable.size() - 1])
+	var held_ap: AnimationPlayer = (held["rec"] as Dictionary)["anim_player"]
+	ok(absf(held_ap.current_animation_position - float(t_before[t_before.size() - 1])) < 0.001,
+			"negative: a flyer nobody steps stays frozen")
+	held["ridden"] = false
 	var mb: Dictionary = r.mountable[0]
 	r.walker.global_position = (mb["root"] as Node3D).global_position + Vector3(1.5, 1.0, 0)
 	var near := r.nearest_mountable(r.walker.global_position)
@@ -475,8 +494,9 @@ func _sites() -> void:
 
 
 ## The townsfolk and the wild things: forty named Wingclaw riders, every one in bed at 02:00, every adult at work at
-## 10:00 doing a trade (not idling), every plan reachable on the walk graph, a morning's walk that gets everyone where
-## the hour says; spiders, bats and soarers spawned; bats hanging by day and out by night.
+## 10:00 doing a trade (not idling), every plan reachable on the walk graph, a day at the game's clock in which every
+## trade is at its place for its meals, work, company and sleep and nobody walks through the air; spiders, bats and
+## soarers spawned; bats hanging by day and out by night.
 func _town() -> void:
 	var tw := SkTown.new()
 	tw.setup(L, G, T, S)
@@ -523,29 +543,77 @@ func _town() -> void:
 			if tw.astar.get_id_path(int(p["home"]), int(pl["node"])).is_empty():
 				unreachable += 1
 	ok(unreachable == 0, "every plan reachable on the walk graph (%d not)" % unreachable)
-	# a morning: from 05:50 asleep, walk to breakfast and on to work; by 09:30 everyone is where the hour says
-	tw.warp(5.8)
-	var hr := 5.8
-	for i in 2600:
-		hr += 5.0 / 60.0 / 60.0 * 6.0     # 5 s steps, the clock at 6x
-		tw.step(5.0, hr, Vector3(0, 9999, 0))
-		if hr >= 9.5:
-			break
-	# still far: more than 120 m of path left (a worker who has just changed spots is a minute or two away; that is
-	# the staggered work circuit, not a lost walker)
-	var astray := 0
+	# a day at the game's own clock (KGamePace: walks take their real time, 20 game seconds a world second), never a
+	# rate of the test's own: a test at 6x passed while the farmers made 8% of their meals at the game's speed. Each
+	# trade's share of every act's hours spent at its place, and nobody walking through the air on the way.
+	var game_x: float = 1440.0 / float(load("res://krator/game_pace.gd").get("DAY_REAL_MIN"))
+	ok(absf(tw.clock_x - game_x) < 0.01, "the town plans its walks at the game's clock (%.1fx)" % tw.clock_x)
+	var day := _day_shares(tw, 5.0, 29.0)
+	var shares: Dictionary = day["shares"]
+	for r: String in shares:
+		var line := "  day %-13s" % r
+		for act: String in ["eat", "work", "company", "sleep"]:
+			line += " %s %3.0f%%" % [act, 100.0 * float((shares[r] as Dictionary).get(act, 1.0))]
+		line += "  walking %3.0f%% of the waking day" % (100.0 * float((day["way"] as Dictionary).get(r, 0.0)))
+		print(line)
+	# meals and bed start on time (people leave early for them); work and company give up the walks' time, so their
+	# floors are lower; sleep gives up the walk to breakfast. Company is the lowest: the children's evening is an hour
+	# and their walk home to the far platforms takes about half of it (measured 50% on 2026-12-17)
+	var floors := {"eat": 0.9, "work": 0.75, "company": 0.4, "sleep": 0.85}
+	var worst_way := 0.0
+	var worst_way_r := ""
+	for r: String in day["way"]:
+		if float(day["way"][r]) > worst_way:
+			worst_way = float(day["way"][r])
+			worst_way_r = r
+	ok(worst_way <= 0.15, "no trade walks more than 15%% of its waking day (worst %s %.0f%%; sim-integration C6b)" % [worst_way_r,
+			100.0 * worst_way])
+	for act: String in floors:
+		var worst := 1.0
+		var worst_r := ""
+		for r: String in shares:
+			var s: float = (shares[r] as Dictionary).get(act, 1.0)
+			if s < worst:
+				worst = s
+				worst_r = r
+		ok(worst >= float(floors[act]), "every trade at its place for %s (worst %s %.0f%%, floor %.0f%%)" % [act, worst_r,
+				100.0 * worst, 100.0 * float(floors[act])])
+	ok(int(day["airborne"]) == 0, "nobody walks through the air over the day (%d samples)" % int(day["airborne"]))
+	# negative: the same day with nobody leaving early for meals falls below the floor
+	tw.lead = false
+	tw.set_clock(game_x)
+	var late := _day_shares(tw, 5.0, 13.0)
+	var late_eat := 1.0
+	for r: String in late["shares"]:
+		late_eat = minf(late_eat, float((late["shares"][r] as Dictionary).get("eat", 1.0)))
+	ok(late_eat < 0.9, "negative: leaving at the meal's hour makes people late for it (worst %.0f%%)" % (100.0 * late_eat))
+	tw.lead = true
+	tw.set_clock(game_x)
+	# negative: a walker lifted off the valley floor is caught
+	tw.warp(10.0)
+	var lifted: Dictionary = {}
 	for p: Dictionary in tw.people:
-		var path: Array = p["path"]
-		var left := 0.0
-		var prev: Vector3 = p["pos"]
-		for j in range(int(p["path_i"]), path.size()):
-			left += prev.distance_to(path[j] as Vector3)
-			prev = path[j]
-		if left > 120.0:
-			astray += 1
-			if astray <= 5:
-				print("  far: %s (%s, %s) %.0f m left, at %s" % [p["person_name"], p["role"], p["act"], left, p["pos"]])
-	ok(astray == 0, "the morning's walk brings everyone to their place (%d still far)" % astray)
+		if bool(p["farm"]):
+			lifted = p
+			break
+	var was: Vector3 = lifted["pos"]
+	ok(tw.airborne_walkers() == 0, "everyone standing at their place at 10:00 (none counted in the air)")
+	lifted["pos"] = was + Vector3(0, 2.0, 0)
+	lifted["path"] = [was + Vector3(30.0, 0, 0)]
+	lifted["path_i"] = 0
+	ok(tw.airborne_walkers() >= 1, "negative: a farmer on the way 2 m above the field counts as in the air")
+	lifted["pos"] = was
+	lifted["path"] = []
+	# the farmers live, eat and keep company at the farm: none of their day is on the tree
+	var farm_on_tree := 0
+	for p: Dictionary in tw.people:
+		if not bool(p["farm"]):
+			continue
+		for s: Dictionary in p["slots"]:
+			var at: Vector3 = s["at"]
+			if Vector2(at.x - T.base.x, at.z - T.base.z).length() < 90.0:
+				farm_on_tree += 1
+	ok(farm_on_tree == 0, "the farmers' day is all at the farm (%d of it on the tree)" % farm_on_tree)
 	# the figures (the embodied crowd; needs godot/data/characters/pieces)
 	ok(tw.figures() == 40, "forty figures in the crowd (%d)" % tw.figures())
 	# lights: on only where people are awake after dark
@@ -600,3 +668,46 @@ func _town() -> void:
 	ok(off_ground == 0, "spiders stand on the ground (%d off)" % off_ground)
 	tw.queue_free()
 	fa.queue_free()
+
+
+## Steps the town from `from_h` to `to_h` at its own clock in one-second steps. For each trade and act: the share of the
+## act's scheduled hours (SkTown.scheduled) its people spent standing at the act's place; and the share of its waking
+## hours spent on the way (walking or on the lift). Also counts the samples with someone in the air
+## (SkTown.airborne_walkers).
+func _day_shares(tw: SkTown, from_h: float, to_h: float) -> Dictionary:
+	tw.warp(from_h)
+	var hr := from_h
+	var dt := 1.0
+	var tally := {}
+	var way := {}
+	var airborne := 0
+	while hr < to_h:
+		hr += tw.clock_x * dt / 3600.0
+		tw.step(dt, hr, Vector3(0, 9999, 0))
+		airborne += tw.airborne_walkers()
+		for p: Dictionary in tw.people:
+			var s := tw.scheduled(p, hr)
+			var key := "%s|%s" % [p["role"], s["act"]]
+			if not tally.has(key):
+				tally[key] = [0, 0]
+			(tally[key] as Array)[0] += 1
+			if not bool(p["moving"]) and (p["pos"] as Vector3).distance_to(s["at"] as Vector3) < 0.6:
+				(tally[key] as Array)[1] += 1
+			if String(s["act"]) != "sleep":
+				var r: String = p["role"]
+				if not way.has(r):
+					way[r] = [0, 0]
+				(way[r] as Array)[0] += 1
+				if int(p["path_i"]) < (p["path"] as Array).size():
+					(way[r] as Array)[1] += 1
+	var way_share := {}
+	for r: String in way:
+		way_share[r] = float(way[r][1]) / float(maxi(1, int(way[r][0])))
+	var shares := {}
+	for key: String in tally:
+		var r := key.get_slice("|", 0)
+		if not shares.has(r):
+			shares[r] = {}
+		var v: Array = tally[key]
+		(shares[r] as Dictionary)[key.get_slice("|", 1)] = float(v[1]) / float(maxi(1, int(v[0])))
+	return {"shares": shares, "airborne": airborne, "way": way_share}

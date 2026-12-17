@@ -37,6 +37,7 @@ var _vel_y := 0.0
 var _bank := 0.0
 var _look := false
 var active := true
+var _anim_frame := 0
 ## The bounds' last push, for the tests: how hard the wall or the ceiling turned the flyer this frame.
 var bound_push := Vector3.ZERO
 
@@ -101,8 +102,44 @@ func _spawn_rookery_flyers() -> void:
 		var inward := -Vector3(sin(yaw_out), 0, cos(yaw_out))
 		root.global_position = at + inward * 2.2 + Vector3(0, 0.02, 0)
 		root.rotation = Vector3(0, yaw_out, 0)
+		# each idle clip from its own point, so the rookery does not breathe in step
+		var ap: AnimationPlayer = rec.get("anim_player") as AnimationPlayer
+		if ap != null and ap.current_animation != "":
+			ap.seek(fposmod(float(i) * 0.61, maxf(0.01, ap.current_animation_length)), true)
 		mountable.append({"root": root, "species": String(kind[0]), "rec": rec, "flying": true, "ridden": false,
-				"home_pos": root.global_position, "home_yaw": yaw_out})
+				"home_pos": root.global_position, "home_yaw": yaw_out, "i": i})
+
+
+## The flyers waiting on the rookery stand at their idle: KratorCaravanSpawner leaves their AnimationPlayers manual,
+## and _step_mounted steps only the ridden one, so the rest are stepped here (near ones every frame, far ones every
+## fourth frame four steps at once, none past 400 m), whether or not the player is in control.
+func _process(dt: float) -> void:
+	_anim_frame += 1
+	var eye := Vector3.ZERO
+	var vc := get_viewport().get_camera_3d()
+	if vc != null:
+		eye = vc.global_position
+	elif cam != null:
+		eye = cam.global_position
+	for mb: Dictionary in mountable:
+		if bool(mb["ridden"]):
+			continue
+		var rec: Dictionary = mb["rec"]
+		var ap: AnimationPlayer = rec.get("anim_player") as AnimationPlayer
+		if ap == null:
+			continue
+		var idle := String(rec.get("idle_clip", "idle_perch"))
+		if ap.current_animation != idle and ap.has_animation(idle):
+			ap.play(idle, 0.3)
+		var d := (mb["root"] as Node3D).global_position.distance_to(eye)
+		if d > 400.0:
+			continue
+		if d > 120.0:
+			if (_anim_frame + int(mb.get("i", 0))) % 4 != 0:
+				continue
+			ap.advance(dt * 4.0)
+		else:
+			ap.advance(dt)
 
 
 func nearest_mountable(pos: Vector3, reach := MOUNT_REACH) -> Dictionary:

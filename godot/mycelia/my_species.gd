@@ -216,6 +216,7 @@ static func _bell_cap_tree(r: RefCounted, stage: int) -> Dictionary:
 	var top: Vector3 = pts[pts.size() - 1]
 	MyMesh.parasol(cap, gill, top, Vector3(lean.x, 6.0, lean.y).normalized(), cap_r, cap_r * 0.95, cap_r * 0.35,
 			L("#c9b6ee"), L("#8a68c4"), L("#bff8ff"), L("#3fd8f0"), 24, 7, 10, 0.06)
+	MyMesh.stem_into_cap(stalk, top, Vector3(lean.x, 6.0, lean.y), cap_r * 0.11, cap_r * 0.95, L("#e6dccb"))
 	# a ring (annulus) under the cap
 	MyMesh.ellipsoid(stalk, top + Vector3(0, -cap_r * 0.55, 0), Vector3(cap_r * 0.26, cap_r * 0.05, cap_r * 0.26),
 			L("#e8e0d2"), L("#b8ab95"), 14, 4)
@@ -249,6 +250,7 @@ static func _parasol_cap_tree(r: RefCounted, stage: int) -> Dictionary:
 	var top: Vector3 = pts[pts.size() - 1]
 	MyMesh.parasol(cap, gill, top, Vector3(lean.x, 8.0, lean.y).normalized(), cap_r, cap_r * 0.22, cap_r * 0.12,
 			L("#9a7a56"), L("#e2cfaa"), L("#e9ffb0"), L("#9be030"), 28, 7, 14, 0.07)
+	MyMesh.stem_into_cap(stalk, top, Vector3(lean.x, 8.0, lean.y), r0 * 0.6, cap_r * 0.22, L("#ddd2bd"))
 	var g := L("#b8ff5a")
 	return {"mesh": MyMesh.build([[stalk, MyMesh.body("organic.fungus.stalk", 0.86, Vector2(1, 1))],
 			[cap, MyMesh.body("organic.fungus.cap", 0.84)], [gill, MyMesh.glow("organic.fungus.gill", g, 2.4)]]),
@@ -280,6 +282,8 @@ static func _pagoda_cap_tree(r: RefCounted, stage: int) -> Dictionary:
 		var up := Vector3(lean.x * 0.2 + _jit(r, -0.08, 0.08), 1.0, lean.y * 0.2 + _jit(r, -0.08, 0.08)).normalized()
 		MyMesh.parasol(cap, gill, at, up, cr, cr * 0.3, cr * 0.2, L("#c77a2e"), L("#f0c27a"), L("#fff1c0"),
 				L("#ffae3c"), 30, 7, 16, 0.06)
+		if tier == 0:
+			MyMesh.stem_into_cap(stalk, at, up, r0 * 0.45, cr * 0.3, L("#cdb994"))
 		glows.append({"at": at + Vector3(0, -cr * 0.15, 0), "colour": g, "energy": 1.0 + 2.0 * k})
 		# threads from the rim of every tier but the topmost (a veteran's lowest rims carry the longest)
 		if tier > 0 and stage >= 2:
@@ -518,6 +522,7 @@ static func _mushroom_troop(r: RefCounted, v: int) -> Dictionary:
 			pts.append(base + Vector3(lean.x * t * t, (h - cr * 0.2) * t, lean.y * t * t))
 		MyMesh.tube(stalk, pts, _tapered(4, cr * 0.2, cr * 0.15), _cols(4, L("#d8cfbf"), L("#efe8dc")), 7, 1.0, 2.0,
 				0, 0.0, false)
+		MyMesh.stem_into_cap(stalk, pts[4] as Vector3, Vector3(lean.x, 1.0, lean.y), cr * 0.15, cr * 0.45, L("#efe8dc"))
 		MyMesh.parasol(cap, gill, pts[4] as Vector3, Vector3(lean.x, 1.0, lean.y).normalized(), cr, cr * 0.45,
 				cr * 0.1, L("#6d4a2e"), L("#c49a6c"), L("#eaffc8"), L("#8fe05a"), 12, 4, 8, 0.05)
 	var g := L("#9cff6a")

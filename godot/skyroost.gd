@@ -28,7 +28,8 @@ var rider: SkRider
 var sites: SkSites
 var town: SkTown
 var fauna: SkFauna
-## The clock's speed when playing: 1 = the canonical 48-real-minute day, 0 stops it (shots always stop it).
+## The clock's speed when playing: 1 = KGamePace's day (DAY_REAL_MIN, 72 real minutes), 0 stops it (shots always stop
+## it). The town plans its people's walks at this speed.
 var clock_rate := 1.0
 var _sky_acc := 0.0
 var _no_tree := false
@@ -109,6 +110,8 @@ func _ready() -> void:
 		town = SkTown.new()
 		town.name = "Town"
 		town.setup(layout, ground, tree, sites)
+		if clock_rate > 0.0:
+			town.clock_x = 1440.0 / KGamePace.DAY_REAL_MIN * clock_rate
 		add_child(town)
 		town.warp(hour)
 	fauna = SkFauna.new()
@@ -255,6 +258,9 @@ func _town_views() -> void:
 	views["hearth"] = [Vector3(b.x + cos(a1) * r1, float(d1["y"]) + 2.2, b.z + sin(a1) * r1), Vector3(b.x + cos(deg_to_rad(135.0)) * r1, float(d1["y"]) + 0.3, b.z + sin(deg_to_rad(135.0)) * r1)]
 	var fm := layout.site("farm")
 	views["farmers"] = [_eye(fm.x + 26.0, fm.z - 10.0, 2.0), Vector3(fm.x + 60.0, fm.y + 0.5, fm.z + 50.0)]
+	# the farmers' threshing floor, where they eat morning and evening and keep company
+	var fl: Vector3 = sites.farm_floor
+	views["farm_floor"] = [_eye(fl.x - 15.0, fl.z + 17.0, 4.0), fl + Vector3(0, 0.8, 0)]
 
 
 func _go(name_v: String) -> void:
