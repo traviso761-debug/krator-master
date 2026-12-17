@@ -69,12 +69,14 @@ func _process(_dt: float) -> bool:
 			mid += Vector3(float(c2["x"]), float(c2["y"]), float(c2["z"]))
 		mid /= float(laid.size())
 		var from2: Vector2 = p["centre"]
-		if p.get("lot", null) is Dictionary:
+		if (laid[0] as Dictionary).get("room_c") is Vector2:
+			from2 = (laid[0] as Dictionary)["room_c"]
+		elif p.get("lot", null) is Dictionary:
 			from2 = Vector2(float((p["lot"] as Dictionary)["x"]), float((p["lot"] as Dictionary)["z"]))
 		var away := from2 - Vector2(mid.x, mid.z)
 		if away.length() < 0.1:
 			away = (p["door"] as Vector2) - Vector2(mid.x, mid.z)
-		var back := maxf(3.5, away.length())
+		var back := maxf(2.5, away.length()) if (laid[0] as Dictionary).has("room_c") else maxf(3.5, away.length())
 		away = away.normalized() if away.length() > 0.1 else Vector2(0, 1)
 		var eye := Vector3(mid.x + away.x * back, mid.y + 1.7, mid.z + away.y * back)
 		jobs.append({"out": "%s/%s_%s_%s.png" % [png_dir, town, kind, id.replace(":", "_").replace(".", "_")], "wait": 40, "hour": 11.0,
