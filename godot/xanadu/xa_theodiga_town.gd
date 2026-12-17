@@ -14,6 +14,8 @@ const XsLakePlinths := preload("res://xsphere/xs_lake_plinths.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
 const GuArch := preload("res://guari/gu_arch.gd")
 const KBuild := preload("res://krator/kbuild.gd")
+const XaFields := preload("res://xanadu/xa_fields.gd")
+const XaBridges := preload("res://xanadu/xa_bridges.gd")
 
 
 static func _resolve_kit_dir() -> String:
@@ -431,11 +433,44 @@ func build_water(parent: Node3D) -> void:
 	stats["cisterns"] = nb
 
 
-## the town under `parent` (a node in the dam frame): its buildings, their colliders, its interiors, its streets
+## the fields (xanadu/xa_fields.gd): the town's (lay_town.js) or the villages' farmland (village_kit.js layFarmland), on the
+## ground the lots stand on
+func build_fields(parent: Node3D) -> void:
+	var F: Array = laid.get("fields", [])
+	if F.is_empty():
+		return
+	var st: Dictionary = XaFields.build(parent, F, Callable(ground, "height_at"), self)
+	for k: String in st.keys():
+		stats["field_" + k] = st[k]
+
+
+## the villages' timber bridges over the streams (xanadu/xa_bridges.gd, village_kit.js bridges()), and their ways' strips stopped
+## at the decks' ends (the streets step draws the split ways)
+func build_bridges(parent: Node3D) -> void:
+	var B: Array = laid.get("bridges", [])
+	if B.is_empty():
+		return
+	var st: Dictionary = XaBridges.build(parent, B, Callable(ground, "height_at"), self)
+	for k: String in st.keys():
+		stats["bridge_" + k] = st[k]
+
+
+func build_streets_bridged(parent: Node3D) -> void:
+	if (laid.get("bridges", []) as Array).is_empty():
+		build_streets(parent)
+		return
+	var whole: Array = laid["ways"]
+	laid["ways"] = XaBridges.split_ways(whole)
+	build_streets(parent)
+	laid["ways"] = whole
+
+
+## the town under `parent` (a node in the dam frame): its buildings, their colliders, its interiors, its fields, its streets
 func build(parent: Node3D) -> void:
 	for s_v: Variant in [["buildings", func(): build_buildings(parent)], ["colliders", func(): build_colliders(parent)],
 			["furniture", func(): build_furniture(parent)], ["plinths", func(): build_plinths(parent)],
-			["walls", func(): build_walls(parent)], ["water", func(): build_water(parent)], ["streets", func(): build_streets(parent)]]:
+			["walls", func(): build_walls(parent)], ["water", func(): build_water(parent)], ["fields", func(): build_fields(parent)],
+			["bridges", func(): build_bridges(parent)], ["streets", func(): build_streets_bridged(parent)]]:
 		var t0 := Time.get_ticks_msec()
 		((s_v as Array)[1] as Callable).call()
 		stats["ms_" + str((s_v as Array)[0])] = Time.get_ticks_msec() - t0

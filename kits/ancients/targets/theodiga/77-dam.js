@@ -54,7 +54,9 @@ function buildDam(scene,gx,gz,d){reseed(9260+d);KOFF=[gx,0,gz];const G=new THREE
  // 128 m down, off the fin cruciform so it does not fight it. Every surface,
  // tunnel and crest block on that line asks notch().
  const NX=-221,NB=H-128;   // its top edge stops short of the -138 fin (x -153)
- const notchW=y=>14+46*clamp((y-NB)/(H-NB),0,1)+6*(fbm(y*.05,.3,2360,2)*2-1);
+ // its sill widened 2026-12-16 (the owner: the cascade narrower than the river at its foot, "enlarge the dam break"): 18 a side
+ // at the sill (the lip about 33 m, the river below starts at 30), the top edge unchanged clear of the fin
+ const notchW=y=>18+42*clamp((y-NB)/(H-NB),0,1)+6*(fbm(y*.05,.3,2360,2)*2-1);
  const notch=(x,y)=>d>0&&y>NB+4*(fbm(x*.07,.2,2361,2)*2-1)&&Math.abs(x-NX)<notchW(y);
  const TUNS=[],SPILL=[];
  for(let k=-5;k<=5;k++){const tx=k*52;

@@ -50,7 +50,8 @@ for (const f of TOWN.fields) { const c = f.corners, cx = c.reduce((a, p) => a + 
    were laid before the province's bake and keep their ground (the Ais Drai's mouth is the dock's quay bench): `wild` villages only */
 const wild = KSPACE.create({cell: 40});
 for (const t of PG.idx_trails || []) for (const p of t.pts) wild.insert({x: p[0], z: p[1], r: 6}, p[0], p[1], 6);
-for (const r of PG.idx_rivers || []) for (let i = 1; i < r.pts.length; i++) { const a = r.pts[i - 1], b = r.pts[i], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 6);
+/* (the streams as drawn, `rivers`, with the index's: the index's lines alone let 9 buildings and 22 fields stand in a drawn stream) */
+for (const r of (PG.rivers || []).concat(PG.idx_rivers || [])) for (let i = 1; i < r.pts.length; i++) { const a = r.pts[i - 1], b = r.pts[i], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 6);
   for (let k = 0; k <= n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, z = a[1] + (b[1] - a[1]) * k / n; wild.insert({x, z, r: 12}, x, z, 12); } }
 const clear = (x, z) => !busy.some(x, z, 80, it => Math.hypot(x - it.x, z - it.z) < it.r);
 const clearWild = (x, z) => !wild.some(x, z, 40, it => Math.hypot(x - it.x, z - it.z) < it.r);
@@ -198,7 +199,7 @@ for (const V of VILLAGES) {
   catch (e) { console.error(e.message); process.exit(1); }
   /* this village's buildings kept clear by the next villages; its green and its lanes' far ends for its roads */
   for (const L of out.lots.filter(l => l.village === V.id)) { const B = L.box, r = Math.hypot(B.w, B.d) / 2 + 6; busy.insert({x: B.x, z: B.z, r}, B.x, B.z, r); }
-  ENDS[V.id] = {green: laid.v.green, ends: laid.ends};
+  ENDS[V.id] = {green: laid.v.green, ends: laid.ends, v: laid.v};
 }
 
 /* ---------------------------------------------------------------- the roads */
@@ -234,6 +235,27 @@ for (const V of VILLAGES) {
     console.log('  road ' + V.id + ' -> ' + what + ': ' + r.rec.len + ' m' + (r.rec.stair ? ' (stepped)' : ''));
   }
 }
-out.counts = {villages: out.villages.length, lots: out.lots.length, ways: out.ways.length, people: out.villages.reduce((a, v) => a + v.pop, 0)};
+/* ---------------------------------------------------------------- the farmland */
+/* every farming village's fields, farmhouses and farm tracks (village_kit.js layFarmland), after the roads so no field lies on
+   one: on dry ground clear of the lakes and their brim, the rivers' beds and the trails, the town and every village */
+/* a farm track's ground (village_kit.js routeTracks): dry, off a lake's water and brim; a stream's bed within 8 m costs a detour */
+const dryOk = (x, z) => inBake(x, z) && H(x, z) > Math.max(LAKE, lakeNear(x, z)) + 1.2 && !waterAt(x, z);
+const RIVERS = KSPACE.create({cell: 40});
+for (const r of (PG.rivers || []).concat(PG.idx_rivers || [])) for (let i = 1; i < r.pts.length; i++) { const a = r.pts[i - 1], b = r.pts[i], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4);
+  for (let k = 0; k <= n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, z = a[1] + (b[1] - a[1]) * k / n; RIVERS.insert({x, z}, x, z, 8); } }
+const riverNear = (x, z) => RIVERS.some(x, z, 10, it => Math.hypot(x - it.x, z - it.z) < 8);
+out.fields = []; out.farmland = [];
+for (const V of VILLAGES) {
+  if (V.focus !== 'farming') continue;
+  const E = ENDS[V.id];
+  const groundOk = (x, z) => inBake(x, z) && H(x, z) > Math.max(LAKE, lakeNear(x, z)) + 1.2 && !waterAt(x, z) && clear(x, z) && clearWild(x, z);
+  out.farmland.push(VK.layFarmland({V, v: E.v, world: WORLD, H, groundOk, BOX, out, ends: E.ends, under, dryOk, riverNear}));
+}
+/* every way over a stream (the villages' lanes, the roads, the farm tracks) bridged where it crosses (village_kit.js bridges), on the
+   streams as the open world draws them (the bake's `rivers`: region_streams, joined and meandered, the line carve_rivers cuts
+   its bed on; the index's lines, `idx_rivers`, run up to 20 m off them: the first bridges stood on dry ground beside the stream) */
+VK.bridges(out, PG.rivers || [], H);
+console.log('  bridges: ' + out.bridges.length);
+out.counts = {villages: out.villages.length, lots: out.lots.length, ways: out.ways.length, fields: out.fields.length, bridges: out.bridges.length, people: out.villages.reduce((a, v) => a + v.pop, 0)};
 fs.writeFileSync(path.join(DATA, 'villages-laid.json'), JSON.stringify(out) + '\n');
 console.log('wrote godot/data/theodiga/villages-laid.json: ' + JSON.stringify(out.counts));

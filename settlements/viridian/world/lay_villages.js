@@ -82,7 +82,7 @@ const SITES = require('./villages_sites.json');
 const VILLAGES = [
   /* the valley village: the estate's food (PLAN.md section 11), rice in paddy and grain on the floor below the hollow */
   Object.assign({id: 'vt.village.valley', name: 'the valley village', focus: 'farming', popMax: 450, siteReach: 380, slopeMax: 0.18, tune: {laneMax: 280},
-    roads: [{to: 'estate'}]}, SITES.valley),
+    roads: [{to: 'estate'}], fields: {paddy: true}}, SITES.valley),
   /* the tea-road village: the caravans' halt on the road down to Qiblai (its teahouse the hall, a wayside shrine) */
   Object.assign({id: 'vt.village.tearoad', name: 'the tea-road village', focus: 'farming', popMax: 280, row: 'hamlet', siteReach: 300, slopeMax: 0.18,
     roads: [{to: 'estate'}, {to: 'trail'}, {to: 'village', id: 'vt.village.valley'}]}, SITES.tearoad)
@@ -98,7 +98,7 @@ for (const V of VILLAGES) {
   try { laid = VK.layVillage({V, world: WORLD, row: ROWS[V.row] || R.ROW, ROW: R.ROW, BOX, dims, H, ok, out, lake: 0, under}); }
   catch (e) { console.error(e.message); process.exit(1); }
   for (const L of out.lots.filter(l => l.village === V.id)) { const B = L.box, r = Math.hypot(B.w, B.d) / 2 + 6; busy.insert({x: B.x, z: B.z, r}, B.x, B.z, r); }
-  ENDS[V.id] = {green: laid.v.green, ends: laid.ends};
+  ENDS[V.id] = {green: laid.v.green, ends: laid.ends, v: laid.v};
 }
 
 /* ---------------------------------------------------------------- the dry garden's grange */
@@ -162,8 +162,31 @@ for (const V of VILLAGES) for (const Rd of V.roads) { const w = road(V, Rd, ENDS
   /* into the placed frame (the estate drawer's) */
   grange.ways.push({cls: 'path', w: 2.4, name: 'the grange path', pts: w.pts.map(q => { const [u, v] = toPlaced(q[0], q[2]); return [+u.toFixed(2), q[1], +v.toFixed(2)]; })}); }
 
+/* ---------------------------------------------------------------- the farmland */
+/* the villages' fields, farmhouses and farm tracks (theodiga/world/village_kit.js layFarmland), after the roads: the valley
+   village's floor in rice paddies where it is near level (PLAN.md section 11), grain and pulses on the rest; the tea-road
+   village's grain, pulses and roots. Dry, off the lakes' flooded hollows, the streams and trails, the estate and its gardens */
+/* a farm track's ground (village_kit.js routeTracks): dry, off a lake's water and brim; a stream's bed within 8 m costs a detour */
+const dryOk = (x, z) => G.inside(x, z) && !wet(x, z) && (!lakeNear(x, z) || H(x, z) > lakeNear(x, z) + 1.2);
+const RIVERS = KSPACE.create({cell: 40});
+for (const r of (FE.idx_rivers || []).concat(FE.rivers || [])) for (let i = 1; i < r.pts.length; i++) { const a = r.pts[i - 1], b = r.pts[i], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4);
+  for (let k = 0; k <= n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, z = a[1] + (b[1] - a[1]) * k / n; RIVERS.insert({x, z}, x, z, 8); } }
+const riverNear = (x, z) => RIVERS.some(x, z, 10, it => Math.hypot(x - it.x, z - it.z) < 8);
+out.fields = []; out.farmland = [];
+for (const V of VILLAGES) {
+  const E = ENDS[V.id];
+  const groundOk = (x, z) => G.inside(x, z) && !wet(x, z) && (!lakeNear(x, z) || H(x, z) > lakeNear(x, z) + 1.2) && clear(x, z) && clearWild(x, z) &&
+    Math.hypot(x - best.x, z - best.z) > 60;
+  out.farmland.push(VK.layFarmland({V, v: E.v, world: WORLD, H, groundOk, BOX, out, ends: E.ends, under, dryOk, riverNear}));
+}
+/* every way over a stream (the villages' lanes, the roads, the farm tracks) bridged where it crosses (village_kit.js bridges), on the
+   streams as the open world draws them (the bake's `rivers`: region_streams, joined and meandered, the line carve_rivers cuts
+   its bed on; the index's lines, `idx_rivers`, run up to 20 m off them: the first bridges stood on dry ground beside the stream) */
+VK.bridges(out, FE.rivers || [], H);
+console.log('  bridges: ' + out.bridges.length);
+
 const people = out.villages.reduce((a, v) => a + v.pop, 0), estate = 440;
-out.counts = {villages: out.villages.length, lots: out.lots.length, ways: out.ways.length, people, grange: 10, estate, total: estate + people + 10, target: POP_TARGET};
+out.counts = {villages: out.villages.length, lots: out.lots.length, ways: out.ways.length, fields: out.fields.length, bridges: out.bridges.length, people, grange: 10, estate, total: estate + people + 10, target: POP_TARGET};
 grange.counts = {lots: 1, pads: 1, ways: grange.ways.length, people: 10};
 fs.writeFileSync(path.join(DATA, 'villages-laid.json'), JSON.stringify(out) + '\n');
 fs.writeFileSync(path.join(DATA, 'grange-laid.json'), JSON.stringify(grange) + '\n');

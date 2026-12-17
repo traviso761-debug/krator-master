@@ -195,7 +195,7 @@ static func cut_h(r: Dictionary, x: float, z: float, h: float) -> float:
 	var half: float = r["ghalf"]
 	if absf(xg) >= half or absf(zg) >= half:
 		return h
-	var w := _bil(r["mask"], int(r["mn"]), CUT_CELL, half, xg, zg)
+	var w := _bil(r["mask"], int(r["mn"]), float(r.get("mcell", CUT_CELL)), half, xg, zg)   # (a record may carry its own weight cell)
 	if w <= 0.0005:
 		return h
 	var hp := _bil(r["grid"], int(r["gn"]), float(r["gcell"]), half, xg, zg) + float(r["level"])

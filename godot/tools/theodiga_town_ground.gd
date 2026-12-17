@@ -43,10 +43,12 @@ func _process(_dt: float) -> bool:
 		quit(1)
 		return true
 	var groot: Node3D = region.get("root")
-	# the town's own benches' cut (xa_theodiga_mount.gd, from the records this ground lays) left out: the bake is the uncut ground
+	# the town's own benches' cut and its fields' (xa_theodiga_mount.gd, from the records this ground lays) left out: the bake is
+	# the uncut ground
 	var keep: Array = []
 	for r_v: Variant in (region.get("town_cuts") as Array):
-		if str((r_v as Dictionary).get("key", "")) != "theodiga_benches":
+		var ck := str((r_v as Dictionary).get("key", ""))
+		if ck != "theodiga_benches" and not ck.begins_with("theodiga_fields"):
 			keep.append(r_v)
 	if keep.size() != (region.get("town_cuts") as Array).size():
 		region.call("set_town_cuts", keep)

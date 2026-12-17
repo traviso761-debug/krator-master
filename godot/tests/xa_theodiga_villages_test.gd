@@ -10,6 +10,7 @@ extends SceneTree
 ##   & godot_console --headless --path godot --script res://tests/xa_theodiga_villages_test.gd
 
 const XaTown := preload("res://xanadu/xa_theodiga_town.gd")
+const XaBridges := preload("res://xanadu/xa_bridges.gd")
 
 var fails := 0
 var passes := 0
@@ -79,8 +80,10 @@ func _initialize() -> void:
 			massing_keys[str(L["key"]) + "#" + str(int(L.get("v", 0)))] = true
 	ok("every lot is drawn from its kit, none as massing", int(S["lots_placed"]) == lots.size() and int(S["massing_lots"]) == 0,
 		"%d placed of %d, %d massing %s" % [S["lots_placed"], lots.size(), S["massing_lots"], str(massing_keys.keys())])
-	ok("every building has a collider; every lane is drawn", int(S.get("colliders", 0)) >= lots.size() and int(S["street_strips"]) == (T.laid["ways"] as Array).size(),
-		"%d colliders, %d strips of %d ways" % [S.get("colliders", 0), S["street_strips"], (T.laid["ways"] as Array).size()])
+	# (a way over a stream is drawn in pieces, stopped at its bridge's deck: xanadu/xa_bridges.gd split_ways)
+	var n_pieces := XaBridges.split_ways(T.laid["ways"] as Array).size()
+	ok("every building has a collider; every lane is drawn", int(S.get("colliders", 0)) >= lots.size() and int(S["street_strips"]) == n_pieces,
+		"%d colliders, %d strips of %d ways (%d pieces)" % [S.get("colliders", 0), S["street_strips"], (T.laid["ways"] as Array).size(), n_pieces])
 	# seated, but the landing at the lake's level
 	var lake := float(T.laid.get("lake", 190.9))
 	var off := 0
@@ -167,5 +170,73 @@ func _initialize() -> void:
 			hits_neg += 1
 	ok("no village lot overlaps the town's", hits == 0, "%d" % hits)
 	ok("  negative: a town lot against itself overlaps", hits_neg == mini(10, tboxes.size()), "%d" % hits_neg)
+	# the farmland (village_kit.js layFarmland; xanadu/xa_fields.gd): every field drawn with its crop, none on a building or under
+	# the lake, every field's farm a farmhouse standing in the farmland
+	var F: Array = T.laid.get("fields", [])
+	print("the fields built in %d ms" % int(S.get("ms_fields", -1)))
+	ok("every farming village's fields are drawn, each with its crop", F.size() > 100 and int(S.get("field_fields", 0)) + int(S.get("field_paddies", 0)) == F.size() and int(S.get("field_plants", 0)) > F.size() * 100,
+		"%d fields, %d drawn, %d paddies, %d plants in %d chunks" % [F.size(), int(S.get("field_fields", 0)), int(S.get("field_paddies", 0)), int(S.get("field_plants", 0)), int(S.get("field_chunks", 0))])
+	var on_lot := 0
+	var on_lot_neg := 0
+	var low := 0
+	var lot_boxes: Array = []
+	for L_v: Variant in lots:
+		lot_boxes.append(corners(box_of(L_v as Dictionary)))
+	var farms := {}
+	for L_v: Variant in lots:
+		if str((L_v as Dictionary).get("key", "")) == "xa_scrap_farm" and (L_v as Dictionary).has("farm"):
+			farms[str((L_v as Dictionary)["id"])] = true
+	var unfarmed := 0
+	for f_v: Variant in F:
+		var f: Dictionary = f_v
+		var A: Array = []
+		for q: Variant in (f["corners"] as Array):
+			A.append(Vector2(float((q as Array)[0]), float((q as Array)[1])))
+			if T.ground.height_at(float((q as Array)[0]), float((q as Array)[1])) < lake + 1.2:
+				low += 1
+		for B: Array in lot_boxes:
+			if overlaps(A, B, 0.0):
+				on_lot += 1
+				break
+		if not farms.has(str(f.get("farm", ""))):
+			unfarmed += 1
+	# the negative: a field moved onto each of the first ten farmhouses
+	for i in range(mini(10, lot_boxes.size())):
+		var B: Array = lot_boxes[i]
+		if overlaps(B, B, 0.0):
+			on_lot_neg += 1
+	ok("no field lies on a building, and none under the lake", on_lot == 0 and low == 0, "%d on a lot, %d corners low" % [on_lot, low])
+	ok("  negative: a field laid on a building is caught", on_lot_neg == mini(10, lot_boxes.size()), "%d" % on_lot_neg)
+	ok("every field belongs to a farmhouse standing in its farmland", unfarmed == 0 and farms.size() >= 20, "%d fields with no farmhouse, %d farmhouses" % [unfarmed, farms.size()])
+	# the ways (the owner, 2026-12-16: a road "over a stream with no bridge", one "covered by a field", one "thru an orchard"):
+	# every crossing of a stream bridged, the drawn strips stopped at the decks, no field under a way's tread, no farm track
+	# through a building, each with a negative
+	var PGj: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/theodiga/province-ground.json"))
+	# (the streams as the open world draws them, the bake's `rivers`: the index's lines run up to 20 m off them)
+	var RIV: Array = (PGj as Dictionary).get("rivers", []) if PGj is Dictionary else []
+	var Wy: Array = T.laid.get("ways", [])
+	var Bg: Array = T.laid.get("bridges", [])
+	var Fd: Array = T.laid.get("fields", [])
+	var Lt: Array = T.laid.get("lots", [])
+	var unb := XaBridges.unbridged(Wy, RIV, Bg)
+	var unb_neg := XaBridges.unbridged(Wy, RIV, [])
+	ok("every way over a stream crosses it on a bridge, each bridge drawn", RIV.size() > 0 and unb == 0 and int(S.get("bridge_bridges", 0)) == Bg.size() and Bg.size() >= 1,
+		"%d crossings unbridged, %d bridges, %d drawn, %d piers" % [unb, Bg.size(), int(S.get("bridge_bridges", 0)), int(S.get("bridge_piers", 0))])
+	ok("  negative: the crossings with no bridges laid are caught", unb_neg >= Bg.size(), "%d" % unb_neg)
+	var in_span := XaBridges.strip_in_span(XaBridges.split_ways(Wy), Bg)
+	ok("no way's strip runs down under a bridge's deck", in_span == 0, "%d" % in_span)
+	ok("  negative: the ways uncut run under the decks", XaBridges.strip_in_span(Wy, Bg) > 0)
+	var fw := XaBridges.fields_on_ways(Fd, Wy, 0.3)
+	var fw_neg := XaBridges.fields_on_ways(Fd, Wy, 3.0)
+	ok("no field lies under a way's tread", fw == 0, "%d of %d" % [fw, Fd.size()])
+	ok("  negative: with a 3 m wider tread the tracks reach the fields", fw_neg > 0, "%d" % fw_neg)
+	var tb := XaBridges.tracks_in_buildings(Wy, Lt)
+	var tb_neg := 0
+	for L_v: Variant in Lt:
+		var L: Dictionary = L_v
+		if str(L.get("key", "")) == "xa_scrap_farm":
+			tb_neg += XaBridges.tracks_in_buildings([{"cls": "track", "pts": [[float(L["x"]), 0.0, float(L["z"])]]}], [L])
+	ok("no farm track runs through a building", tb == 0, "%d points" % tb)
+	ok("  negative: a track through each farmhouse is caught", tb_neg >= 20, "%d" % tb_neg)
 	print("xa_theodiga_villages_test: %d passed, %d failed" % [passes, fails])
 	quit(0 if fails == 0 else 1)

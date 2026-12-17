@@ -6,6 +6,7 @@ extends RefCounted
 ## tree. The town stands in the dam frame (the levels' holder: the dam's foot and turn, scale 1), on the bench where
 ## settlements/theodiga/world/lay_town.js laid it; its seat is the bake's ground (town-ground.bin), not a table height.
 const XaTown := preload("res://xanadu/xa_theodiga_town.gd")
+const XaFields := preload("res://xanadu/xa_fields.gd")
 const TABLE := "res://data/xanadu-sphere/towns.json"
 ## the province's villages (settlements/theodiga/world/lay_villages.js, PLAN-PROVINCE.md 9a): drawn by the town's drawer from their
 ## own records, in the same dam frame, built with the town (they are within its mount radius)
@@ -47,6 +48,7 @@ func setup(dam_holder: Node3D) -> bool:
 	y /= maxf(1.0, float(((L as Dictionary).get("lots", []) as Array).size()))
 	centre = Vector3(float(P.get("x", 0.0)), y, float(P.get("z", 0.0)))
 	_cut_benches(L as Dictionary)
+	_cut_fields(L as Dictionary)
 	var T: Variant = JSON.parse_string(FileAccess.get_file_as_string(TABLE))
 	if T is Dictionary:
 		for r_v: Variant in ((T as Dictionary).get("towns", []) as Array):
@@ -122,6 +124,53 @@ func _cut_benches(L: Dictionary) -> void:
 	stats["bench_cut_cells"] = gn * gn
 
 
+## THE FIELDS IN THE REGION'S GROUND (xanadu/xa_fields.gd cut_records): the town's fields and the villages' farmland drawn on the
+## bake's ground, so the open world's ground under them is held to it (its gullies and 4 m detail ploughed level), one cut a
+## village (key FIELD_CUT_KEY:<village>), added to the region's cuts after the benches'
+const FIELD_CUT_KEY := "theodiga_fields"
+
+
+func _cut_fields(L: Dictionary) -> void:
+	if not holder.is_inside_tree():
+		return
+	var region: Object = null
+	var n: Node = holder
+	while n != null and region == null:
+		var r: Variant = n.get("region")
+		if r is Object and (r as Object).has_method("set_town_cuts"):
+			region = r
+		n = n.get_parent()
+	if region == null:
+		return
+	var groot: Node3D = region.get("root")
+	if groot == null or not groot.is_inside_tree():
+		return
+	var G := XaTown.TownGround.new()
+	if not G.load_from(XaTown.GROUND):
+		return
+	var o := XaTown.TownGround.new()
+	if o.load_from("res://data/theodiga/province-ground"):
+		G.outer = o
+	var F: Array = (L.get("fields", []) as Array).duplicate()
+	var W: Array = []
+	if FileAccess.file_exists(VILLAGES) and not OS.get_cmdline_user_args().has("--no-theodiga-villages"):
+		var V: Variant = JSON.parse_string(FileAccess.get_file_as_string(VILLAGES))
+		if V is Dictionary:
+			F.append_array((V as Dictionary).get("fields", []) as Array)
+			W = (V as Dictionary).get("ways", []) as Array      # (the villages' lanes, roads and tracks: held to the bake too)
+	if F.is_empty() and W.is_empty():
+		return
+	var to_region := groot.global_transform.affine_inverse() * holder.global_transform
+	var recs := XaFields.cut_records(F, G, to_region, FIELD_CUT_KEY, 4.0, 4.0, 24.0, W)
+	var cuts: Array = []
+	for r_v: Variant in (region.get("town_cuts") as Array):
+		if not str((r_v as Dictionary).get("key", "")).begins_with(FIELD_CUT_KEY):
+			cuts.append(r_v)
+	cuts.append_array(recs)
+	region.call("set_town_cuts", cuts)
+	stats["field_cuts"] = recs.size()
+
+
 ## THE PLANTS KEPT OFF THE TOWN (xanadu_open's _register_town_grass_paving and keep_plants, as the other mounts): its lots, its
 ## ways (the terrace streets' decks, the stair lanes, Bazaar Street), the leat's channel and the head cistern, in the town's frame
 ## (`xf`: the dam frame to the scene's, the holder under the anchor). The ways' points [x, z] (the records keep y too)
@@ -131,12 +180,15 @@ func paving() -> Dictionary:
 		return {}
 	var D: Dictionary = L
 	var lots: Array = (D.get("lots", []) as Array).duplicate()
+	# the fields (xanadu/xa_fields.gd box_of): no wild tree or sward in a crop
+	lots.append_array(XaFields.boxes(D.get("fields", []) as Array))
 	var ways: Array = []
 	# the villages' lots and lanes too (lay_villages.js)
 	var all_ways: Array = (D.get("ways", []) as Array).duplicate()
 	var V: Variant = JSON.parse_string(FileAccess.get_file_as_string(VILLAGES)) if FileAccess.file_exists(VILLAGES) else null
 	if V is Dictionary:
 		lots.append_array((V as Dictionary).get("lots", []) as Array)
+		lots.append_array(XaFields.boxes((V as Dictionary).get("fields", []) as Array))
 		# each village's green, held open (core/hamlet's): no wild trees on it
 		for v_v: Variant in ((V as Dictionary).get("villages", []) as Array):
 			var g: Variant = (v_v as Dictionary).get("green", null)

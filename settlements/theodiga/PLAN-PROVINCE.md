@@ -335,7 +335,7 @@ is drawn as a sheet flooded over every joined hollow under its level: the first 
 between the two upper ponds, at -507 and -510 over a floor at -530, so it moved east onto the dry floor). The mount draws the villages with Theodiga's village drawer (pin frame)
 and the grange with the estate's (placed frame); `--no-viridian-villages` leaves them out. Tests:
 `settlements/viridian/world/test-vt-villages.js` 28/28, `godot/tests/xa_viridian_villages_test.gd` 14/14 (with negatives).
-Open: the valley's rice paddies are not drawn (core/hamlet's fields have no drawer yet, as Theodiga's); the grange stands lower
+Open: (the rice paddies are drawn now: "Fields" below); the grange stands lower
 than the plan's 700 m, there being no flat ground on the drawn spur at that height.
 
 **Interiors (2026-12-16).** Every walled building of the town, its villages, the estate (the monastery) and the new villages
@@ -366,9 +366,57 @@ Still solid inside: the scrap kit's bath, arcade, silo court and tower in Theodi
 rooms in a solid mass in the lake scrap pack, as it does the court, serai, shacks, hull and tank house): a fix in the scrap
 kit's hollow pass and a re-export of the 464 MB lake scrap pack, left for its own session.
 
-Not yet: the valley village (V7), the grange and the tea-road village; the terraces are not shaped in Godot, so the tea stands
-on the slope; the tea is a box per hedge with `card.crop.tea` (albedo only), not the clipped-bush set (`foliage.tea.clipped`
-is owed); the green-spoke dress (`sp`) has no pack form.
+**Fields (2026-12-16).** The farming villages had no farmland: core/hamlet laid their farmhouses in the village and nothing
+drew a field (nor the town's 13: nothing in the Godot Xanadu drew one). Now:
+- `village_kit.js` `layFarmland` lays a farming village's farmland on core/hamlet's `KHAMLET.farmland` after the roads: the land
+  its people need in crop (`farmNeed`, permanent fields in rotation as the town's: grain, pulse, root, each named from
+  kits/crops' Xanadu vale), 40 m parcels out from its fields' centre (its resource point) over dry ground clear of the lakes and
+  their brim, the rivers, the trails, every building, lane, road and other village's field; the village holds its farmhouses
+  out (`worksOut`), and they stand on their holdings, squared to the parcel grid (a yard over a drop moves to the nearest level
+  parcel: the falls village's stood on 23 m of relief). The valley
+  village's floor grows rice in paddy (the lake zone's rice) wherever it is at most 10% steep. Theodiga's bench, falls and Dhom
+  villages: 500 parcels, 35 farmhouses; Misṭ-Gārḍan's valley and tea-road villages: 320 parcels (84 paddies), 23 farmhouses.
+  Each village's need is met but for its yards (about 31.5 of 33.7 ha for 449 people).
+- **The farm tracks** (the owner: "here the road runs thru an orchard and over a stream with no bridge", "here the road gets
+  covered by a field"): core/hamlet joins each farmhouse with a straight line, which crossed fields, ran through the farmhouse it
+  left from and over the streams. `routeTracks` lays them on the parcel grid's lines, between the fields: the cheapest way from
+  the network so far to the middle of the yard's front edge (slope at most 0.35, never within 2.5 m of a building or on a
+  lake's water, a stream crossed only where no detour of 300 m is), then a leg to the door; a field beside a track stands back
+  2.1 m from its line. No field lies under any way's tread and no track crosses a building.
+- **Bridges** (`village_kit.js` `bridges`, `godot/xanadu/xa_bridges.gd`): every way that crosses a stream (lanes, roads, farm
+  tracks) gets a timber bridge where it crosses, its span the stream and 5 m of bank each side: plank deck on two log
+  stringers, a trestle every 4 m down past the bed, rails, a deck collider; the way's strip stops at the decks' ends.
+  Theodiga's villages 9, Misṭ-Gārḍan's 2.
+  The crossings are found on the streams as the open world draws them (each bake's `rivers`: region_streams joined and
+  meandered, the line `carve_rivers` cuts its bed on), not the index's lines (`idx_rivers`), which run up to 20 m off them:
+  the first bridges stood on dry ground beside the stream, and a falls farm's field lay over it (the owner, 2026-12-16). The
+  villages' keep-out takes both lines. The road router never opens a building's own footprint round a road's end, checks the
+  cells a diagonal step crosses, and its thinning keeps a corner a straightened line would cut through a footprint (the falls
+  village's road had run through its granary).
+  A deck reaches at least 11.5 m from its stream's line (`BRIDGE.keep`): the open world keeps its own carved bank within 10 m
+  (`RIV_BED_KEEP`), and a strip (on the bake) that started inside it was stepped by the bank (the owner: "weird kinks in the road
+  by the bridge"). The mounts hold the open world's ground to the bake under every village way too, not only the fields
+  (`XaFields.cut_records(..., ways)`: 4 m weight cells, held to the tread and 2 m past, eased out by 12 m from the way's middle,
+  in 512 m tiles; the cut never fills a stream's bed). The lane by the falls bridges had been cut off by bare ground.
+- **The dam's breach and cascade widened** (the owner, 2026-12-16: "ok to widen breach and cascade"; the fall was narrower
+  than the stream at its foot): `kits/ancients/targets/theodiga/77-dam.js` `notchW` from `14+46*t` to `18+42*t` (+-6 noise),
+  the top edge unchanged; the cascade's lip (`77c`, `2*wN`) 26.9 to 34.9 page units (19 to 24 m at DAM_S 0.7), the river
+  at its foot 30 to 40. Rebuilt `theodiga-today` only (the HTML twins are retired) and re-exported `godot/data/theodiga/dam`.
+- `godot/xanadu/xa_fields.gd` draws them in the town drawer (`build_fields`, the town's fields too): a field laid over the ground
+  in the library's tilled soil, tinted toward its crop so it reads past the plants' range, with its crop's card in rows (grain
+  head, bean, yam, greens; MultiMeshes in 120 m cells, to 260 m, alpha-hashed so a far row keeps its cover); a paddy cut into
+  plots, halved along its steeper fall until each drops at most 0.5 m, each plot a floor of wet paddy mud under core/water's still
+  surface ringed by a grassed bund run down to the ground, its rice the rice card (a plot still steeper at 5 m is a soil bank,
+  under 5% of them). No collider (a paddy's water is wading depth). Both mounts keep the sward and the wild plants off the fields,
+  and hold the open world's ground under them to the bake they are laid on (`XaFields.cut_records`: a cut a village, its mask
+  the fields and 24 m round; the open world draws 4 m levels and gullies the 8 m bake has not, which buried the first fields).
+- Tests: `xa_theodiga_villages_test.gd` (fields drawn, none on a building or under the lake, each its farmhouse's; every stream
+  crossing bridged, no strip under a deck, no field under a way, no track through a building; negatives),
+  `xa_viridian_villages_test.gd` (paddies drawn, every plot level over its ground and none deeper than a step, the same ways'
+  checks; negatives).
+
+Not yet: the terraces are not shaped in Godot, so the tea stands on the slope; the tea is a box per hedge with `card.crop.tea`
+(albedo only), not the clipped-bush set (`foliage.tea.clipped` is owed); the green-spoke dress (`sp`) has no pack form.
 
 **P4 and P5, part 1 (2026-12-15): the dock village and the bench village.** `settlements/theodiga/world/lay_villages.js` lays
 both on core/hamlet (`KHAMLET.village`, the Xanadu row with its houses at the owner's 70/20/10: scrap modular, Qiblai modular,
@@ -405,8 +453,8 @@ the Alph to D (402 m), D to the Erehwon road (16 m), C to the trail (575 m) and 
 houses 137 scrap, 33 Qiblai, 18 Atitlan (73/18/10). The village drawer reads the province's ground past the town's bake
 (`TownGround.outer`).
 
-Not yet: the wall lanes are not benched (the town's terrace streets are); the roads are drawn as strips on the ground, with no
-bridge where one fords a river; the classic Xanadu pack adds some 30 s to the worker's build.
+Not yet: the wall lanes are not benched (the town's terrace streets are); the roads are drawn as strips on the ground (each ford now
+bridged: "Fields" above); the classic Xanadu pack adds some 30 s to the worker's build.
 
 ## 9a. The owner's rulings (2026-12-14)
 - **No Dalab mission niche.** The Hall of the Eight Spokes is the eight orders only.
@@ -471,3 +519,22 @@ bridge where one fords a river; the classic Xanadu pack adds some 30 s to the wo
   the landform hook is asked of xs01. `xs_lake_plinths.gd` is xs02's: it is reused, not changed. Changes to core/modhouse
   and the catalog are rebuilt where they reach.
 - **The town sim** is on another branch (section 2e).
+
+## 11. Checks so the road and layout faults do not come back (proposed 2026-12-16, for the next province)
+
+The faults the owner found on site this round, and the check that would have caught each one before a shot:
+
+| fault seen | cause | proposed check |
+|---|---|---|
+| a field over a stream; bridges on dry ground | the layout kept off the index's stream lines (`idx_rivers`), up to 20 m from the drawn ones | **C1, one stream line.** Every lay script takes its streams from the bake's `rivers` (the line `carve_rivers` cuts). A shared `VK.audit(out, rivers)` in `village_kit.js` that every province's node test calls: fields 6 m and lots 5 m clear of a drawn stream, every way crossing a stream bridged. Negative: the same audit on the index's lines fails |
+| a road through a granary | the router opened cells inside footprints round a road's end, and its thinning cut corners | **C2, ways against footprints, checked on the laid points and between them** (every 0.5 m along a segment, not only at its knots), for every way class, with a negative |
+| a road under a field; a track through an orchard | the tracks were straight lines from the hamlet core | **C3, fields against ways** (in place: `xa_*_villages_test`). Keep it, and add farm tracks to the footprint check (C2) |
+| a lane cut off by bare ground; kinks at a bridge's ends | the strips follow the 8 m bake, and the open world's 4 m ground stands through them | **C4, drawn strip against drawn ground (the open world).** After the mount, sample every way strip every 2 m (centre and both edges) against `region.height_at`: ground over the strip by more than 5 cm (buried) or more than 0.4 m under it (floating) fails. The same goes for fields and footings. Negative: the mount without the ways' cut. This is the check that ties a drawer's data to the world it is drawn in |
+| (the same) | a way's strip and its bridge's deck drawn apart | **C5, continuity.** Each way's strip pieces and decks form one chain: a strip's end within 0.3 m of its deck's end, and heights within 0.15 m |
+| the cascade narrower than the river at its foot | two layers sized apart | **C6, water continuity.** A fall's lip width is at least the width of the river it feeds, at the pool (dam export: `lipW` against the river's first width) |
+
+**C7, one shot list for each province** (each bridge, each village crossroads, a farm track, each fall): taken and read after every layout change, the shots named after the place, not the run.
+
+**C8, as-built for the Godot interiors.** `godot/tests/xa_asbuilt_probe.gd` reads the drawn packs against `xanadu-rooms.json`
+and the furnisher, with tools/asbuilt's codes (H, D, R, U, P, F); the first run is `asbuilt/godot/REVIEW.md`. A province's new interiors run it before they are called done,
+with their counts in a budgets file (a count may only fall), as `ASBUILT_NIGHTLY` does for the HTML pages.

@@ -15,6 +15,7 @@ const LAID_PATH := "res://data/viridian/estate-laid.json"
 ## frame, drawn by Theodiga's village drawer on the estate's bake; the dry garden's grange (the estate's own pack) in the placed
 ## frame, drawn by the estate's drawer
 const XaTown := preload("res://xanadu/xa_theodiga_town.gd")
+const XaFields := preload("res://xanadu/xa_fields.gd")
 const VILLAGES := "res://data/viridian/villages-laid.json"
 const GRANGE := "res://data/viridian/grange-laid.json"
 const TABLE_ID := "sviridian001"
@@ -99,7 +100,29 @@ func _make_cuts() -> void:
 		Gr.laid_file = "grange-laid.json"
 		if Gr.load_data():
 			_cuts_of(Gr.ground, (Gr.get("laid") as Dictionary).get("pads", []) as Array)
+		# the villages' farmland (xanadu/xa_fields.gd cut_records): the open world's ground under the fields and paddies held to
+		# the estate's bake they are laid on (the pin's frame)
+		_cut_fields()
 	stats["cuts"] = cut_records.size()
+
+
+func _cut_fields() -> void:
+	if not FileAccess.file_exists(VILLAGES):
+		return
+	var D: Variant = JSON.parse_string(FileAccess.get_file_as_string(VILLAGES))
+	if not (D is Dictionary) or (((D as Dictionary).get("fields", []) as Array).is_empty() and ((D as Dictionary).get("ways", []) as Array).is_empty()):
+		return
+	var G := XaTown.TownGround.new()
+	if not G.load_from("res://data/viridian/estate-ground"):
+		return
+	var groot: Node3D = region.get("root")
+	var to_region := xf_pin
+	if groot != null and groot.is_inside_tree() and holder.is_inside_tree():
+		to_region = groot.global_transform.affine_inverse() * holder.global_transform * xf_pin
+	var recs := XaFields.cut_records((D as Dictionary).get("fields", []) as Array, G, to_region, CUT_KEY + ":fields", CUT_CELL, 4.0, 24.0,
+		(D as Dictionary).get("ways", []) as Array)    # (the villages' lanes, roads and tracks held to the bake too)
+	cut_records.append_array(recs)
+	stats["field_cuts"] = recs.size()
 
 
 func _cuts_of(G: RefCounted, pads: Array) -> void:
@@ -213,7 +236,10 @@ func paving_sets() -> Array:
 				p2.append([float(p[0]), float(p[2])] if p.size() >= 3 else [float(p[0]), float(p[1])])
 			w["pts"] = p2
 			ways.append(w)
-		out.append({"xf": dp[1], "lots": doc.get("lots", []), "ways": ways})
+		# the villages' fields (xanadu/xa_fields.gd box_of): no sward in a crop
+		var lots: Array = (doc.get("lots", []) as Array).duplicate()
+		lots.append_array(XaFields.boxes(doc.get("fields", []) as Array))
+		out.append({"xf": dp[1], "lots": lots, "ways": ways})
 	return out
 
 
@@ -231,7 +257,9 @@ func _keep_plants_of(flora: Object, doc: Dictionary, X: Transform3D) -> void:
 				stamp.call(x, z)
 				z += 2.0
 			x += 2.0
-	for L_v: Variant in (doc.get("lots", []) as Array):
+	var plots: Array = (doc.get("lots", []) as Array).duplicate()
+	plots.append_array(XaFields.boxes(doc.get("fields", []) as Array))
+	for L_v: Variant in plots:
 		var L: Dictionary = L_v
 		var ry := float(L.get("ry", 0.0))
 		var w := float(L.get("w", 8.0)) + 4.0

@@ -11,6 +11,8 @@ extends SceneTree
 
 const XaTown := preload("res://xanadu/xa_theodiga_town.gd")
 const XaEstate := preload("res://xanadu/xa_viridian_estate.gd")
+const XaBridges := preload("res://xanadu/xa_bridges.gd")
+const XaFields := preload("res://xanadu/xa_fields.gd")
 
 var fails := 0
 var passes := 0
@@ -82,8 +84,10 @@ func _initialize() -> void:
 			massing_keys[str(L["key"]) + "#" + str(int(L.get("v", 0)))] = true
 	ok("every village lot is drawn from its kit, none as massing", lots.size() > 50 and int(S["lots_placed"]) == lots.size() and int(S["massing_lots"]) == 0,
 		"%d placed of %d, %d massing %s" % [S["lots_placed"], lots.size(), S["massing_lots"], str(massing_keys.keys())])
-	ok("every building has a collider; every lane and road is drawn", int(S.get("colliders", 0)) >= lots.size() and int(S["street_strips"]) == (T.laid["ways"] as Array).size(),
-		"%d colliders, %d strips of %d ways" % [S.get("colliders", 0), S["street_strips"], (T.laid["ways"] as Array).size()])
+	# (a way over a stream is drawn in pieces, stopped at its bridge's deck: xanadu/xa_bridges.gd split_ways)
+	var n_pieces := XaBridges.split_ways(T.laid["ways"] as Array).size()
+	ok("every building has a collider; every lane and road is drawn", int(S.get("colliders", 0)) >= lots.size() and int(S["street_strips"]) == n_pieces,
+		"%d colliders, %d strips of %d ways (%d pieces)" % [S.get("colliders", 0), S["street_strips"], (T.laid["ways"] as Array).size(), n_pieces])
 	var off := 0
 	var off_neg := 0
 	for L_v: Variant in T._plan_lots():
@@ -109,6 +113,52 @@ func _initialize() -> void:
 	var at := float(by_kit.get("xanadu-atitlan", 0)) / maxf(1.0, houses)
 	ok("the houses keep the owner's 70/20/10 (within 12 points)", absf(sc - 0.7) < 0.12 and absf(qb - 0.2) < 0.12 and absf(at - 0.1) < 0.12, "%d houses: %s" % [houses, str(by_kit)])
 	ok("  negative: all scrap would fail the mix", absf(1.0 - 0.7) >= 0.12)
+	# the farmland (village_kit.js layFarmland, xanadu/xa_fields.gd): the valley village's rice in terraced paddies, every terrace's
+	# floor level over all the ground under it and no deeper over its lowest than a terrace's drop and its bund
+	var F: Array = T.laid.get("fields", [])
+	var npad := 0
+	var bad_t := 0
+	var deep := 0
+	var nplots := 0
+	var banks := 0
+	var one_deep := 0
+	var h := Callable(T.ground, "height_at")
+	for f_v: Variant in F:
+		var f: Dictionary = f_v
+		if str(f.get("kind", "")) != "paddy":
+			continue
+		npad += 1
+		var c := XaFields._corners(f)
+		var plots: Array = XaFields._paddy(XaFields.Tris.new(), XaFields.Tris.new(), XaFields.Tris.new(), c, h)
+		var rg := XaFields._range_over(c, h)
+		# each plot's floor over every point of the ground inside its bund, and no deeper than a step and the margin over its lowest
+		for P_v: Variant in plots:
+			var P: Array = P_v
+			nplots += 1
+			var y := float(P[4])
+			if y == -INF:
+				banks += 1
+				continue
+			var inner: Array[Vector2] = XaFields._rings(XaFields._sub(c, P))[0]
+			var lo_k := INF
+			var hi_k := -INF
+			for j in range(7):
+				for i in range(7):
+					var q := XaFields._bil(inner, float(i) / 6.0, float(j) / 6.0)
+					lo_k = minf(lo_k, float(h.call(q.x, q.y)))
+					hi_k = maxf(hi_k, float(h.call(q.x, q.y)))
+			if hi_k > y - 0.01:
+				bad_t += 1
+			if y - lo_k > XaFields.PADDY_DROP + 0.35:
+				deep += 1
+		if rg.y - rg.x > XaFields.PADDY_DROP + 0.35:
+			one_deep += 1
+	print("the fields built in %d ms; %s" % [int(S.get("ms_fields", -1)), str({"fields": S.get("field_fields"), "paddies": S.get("field_paddies"), "plots": S.get("field_terraces"), "plants": S.get("field_plants")})])
+	ok("the valley village's rice is drawn in paddies, the rest of the farmland in crop", npad >= 40 and int(S.get("field_paddies", 0)) == npad and int(S.get("field_fields", 0)) + npad == F.size() and int(S.get("field_plants", 0)) > F.size() * 100,
+		"%d fields, %d paddies in %d plots, %d plants" % [F.size(), npad, int(S.get("field_terraces", 0)), int(S.get("field_plants", 0))])
+	ok("every paddy plot is level over its ground, none deeper than a step; the few too steep left banks", bad_t == 0 and deep == 0 and banks * 20 < nplots,
+		"%d floors under the ground, %d too deep, %d banks of %d plots" % [bad_t, deep, banks, nplots])
+	ok("  negative: one floor a parcel would stand too deep on the sloped ones", one_deep > 0, "%d" % one_deep)
 	# the grange, by the estate's drawer
 	var groot := Node3D.new()
 	root.add_child(groot)
@@ -139,5 +189,36 @@ func _initialize() -> void:
 		"census %d, villages %d, in the houses %d" % [int(C.get("people", -1)), vp, people])
 	ok("the estate and its environs hold about 1,200", total >= 1080 and total <= 1320, "%d" % total)
 	ok("  negative: the estate alone is not", 440 < 1080)
+	# the ways (the owner, 2026-12-16: a road "over a stream with no bridge", one "covered by a field", one "thru an orchard"):
+	# every crossing of a stream bridged, the drawn strips stopped at the decks, no field under a way's tread, no farm track
+	# through a building, each with a negative
+	var FEj: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/viridian/estate-ground-features.json"))
+	var RIV: Array = []
+	if FEj is Dictionary:
+		RIV.append_array((FEj as Dictionary).get("rivers", []) as Array)
+	var Wy: Array = T.laid.get("ways", [])
+	var Bg: Array = T.laid.get("bridges", [])
+	var Fd: Array = T.laid.get("fields", [])
+	var Lt: Array = T.laid.get("lots", [])
+	var unb := XaBridges.unbridged(Wy, RIV, Bg)
+	var unb_neg := XaBridges.unbridged(Wy, RIV, [])
+	ok("every way over a stream crosses it on a bridge, each bridge drawn", RIV.size() > 0 and unb == 0 and int(S.get("bridge_bridges", 0)) == Bg.size() and Bg.size() >= 1,
+		"%d crossings unbridged, %d bridges, %d drawn, %d piers" % [unb, Bg.size(), int(S.get("bridge_bridges", 0)), int(S.get("bridge_piers", 0))])
+	ok("  negative: the crossings with no bridges laid are caught", unb_neg >= Bg.size(), "%d" % unb_neg)
+	var in_span := XaBridges.strip_in_span(XaBridges.split_ways(Wy), Bg)
+	ok("no way's strip runs down under a bridge's deck", in_span == 0, "%d" % in_span)
+	ok("  negative: the ways uncut run under the decks", XaBridges.strip_in_span(Wy, Bg) > 0)
+	var fw := XaBridges.fields_on_ways(Fd, Wy, 0.3)
+	var fw_neg := XaBridges.fields_on_ways(Fd, Wy, 3.0)
+	ok("no field lies under a way's tread", fw == 0, "%d of %d" % [fw, Fd.size()])
+	ok("  negative: with a 3 m wider tread the tracks reach the fields", fw_neg > 0, "%d" % fw_neg)
+	var tb := XaBridges.tracks_in_buildings(Wy, Lt)
+	var tb_neg := 0
+	for L_v: Variant in Lt:
+		var L: Dictionary = L_v
+		if str(L.get("key", "")) == "xa_scrap_farm":
+			tb_neg += XaBridges.tracks_in_buildings([{"cls": "track", "pts": [[float(L["x"]), 0.0, float(L["z"])]]}], [L])
+	ok("no farm track runs through a building", tb == 0, "%d points" % tb)
+	ok("  negative: a track through each farmhouse is caught", tb_neg >= 20, "%d" % tb_neg)
 	print("xa_viridian_villages_test: %d passed, %d failed" % [passes, fails])
 	quit(0 if fails == 0 else 1)
