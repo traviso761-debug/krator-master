@@ -560,8 +560,29 @@ The audit comes first, so every later step is measured. Each step keeps every to
      `ktown_walk`.
    - **How it runs.** 7a (one session): the shared task chooser (`ktown_task.gd`), the one order book with carrier kinds
      (porter, cart, team, hoist, ship), meals as a needs policy; Esper moves first. 7b (one session per town, cut from
-     7a): Battered Port; Erewhon; Girder with Pinnacle Rock; Mav's Refuge; Loj Twenny; Kautoa with Valapo. A town
+     7a): Battered Port; Erewhon; Girder with Pinnacle Rock; Mav's Refuge; Loj Twenny; Kautoa with Valapo; Skywatch; Longsong. A town
      session edits only its own town and adapter; a gap in a shared module goes back to the master session.
+   - **Steps 3 to 6 first, in every town (the owner, 2026-12-17).** Steps 3-6 moved only some towns. A 7b session
+     brings its town through each of them before collapsing its fork: stores on `KTownStore` (step 3), money on
+     `ktown_money` and KMoney (4), the walk and places on `KTownWalk` and `KTownPlaces` (5), carriers, needs, meals
+     and work on `KTownCarry`, `KTownNeeds` and `KTownWork` (6), each checked by its town's audit line. Where each
+     stood on 2026-12-17 (a grep of the sim layers for the modules):
+
+     | Town | 3 store | 4 money | 5 walk | 5 places | 6 carry | 6 needs | 6 work |
+     |---|---|---|---|---|---|---|---|
+     | Esper | yes | yes | yes | yes | yes | yes | yes |
+     | Battered Port | yes | yes | yes | yes | yes | yes | yes |
+     | Erewhon | yes | yes | yes | no | yes | yes | yes |
+     | Skywatch | no (sections) | yes | yes | no | yes | yes | yes |
+     | Longsong (`oidong/ov_monastery_sim.gd`, `_econ.gd`) | yes | yes | yes | yes | yes | no (meals by time since fed) | yes |
+     | Girder | no | yes | yes | no | no | no | no |
+     | Mav's Refuge | no | no | no | no | no | no | no |
+     | Pinnacle Rock (Girder's sim) | no | no | no | no | no | no | no |
+     | Loj Twenny | no | KMoney | no | no | no | instance meters | no |
+     | Kautoa, Valapo | no | KMoney | no | no | no | no | no |
+
+     Skywatch and Longsong are not 7b towns, so their gaps (Skywatch's stores and places, Longsong's needs) go to
+     a 7b session each as well.
 8. **The thin layers.** Lizardmen and Warden take the shared crowd and books when they get a real economy; until then
    they are marked as display only.
 
