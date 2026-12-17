@@ -790,6 +790,111 @@ func town_record(key: String) -> Dictionary:
 	return {}
 
 
+## THE VIEWS (the owner, 2026-12-17: "camera views for each major settlement and monastery to the dropdown"): the host's
+## drop-down (esper/es_host.gd _pois, its _on_poi calls go_view) lists every city, arcology, monastery, town and fort in the
+## town table, the lake towns of 2,000 people or more, Theodiga's six villages (data/theodiga/villages-laid.json, the dam
+## frame) and the Twins' and the Catch's stations (xanadu/xa_twins_sites.gd frames). Each entry keeps scene-frame points with
+## metres over the ground in y ("scene_eye", "scene_at"): the heights are read when it is chosen, after the origin moves
+const VIEW_KINDS := [["city", "City", 1500.0, 700.0], ["arcology", "Arcology", 1000.0, 480.0], ["monastery", "Monastery", 460.0, 210.0],
+		["town", "Town", 520.0, 240.0], ["fort", "Fort", 420.0, 190.0], ["lake-town", "Lake town", 340.0, 150.0]]
+const VIEW_DIR := Vector2(0.5, 0.866)       # the eye south-south-east of the place, so the noon sun is behind it
+const VIEW_LAKE_TOWN_MIN := 2000            # people: the larger lake towns only
+
+
+func site_pois() -> Array:
+	_load_towns()
+	var out: Array = []
+	var by_kind := {}
+	for r_v: Variant in towns_table:
+		var r: Dictionary = r_v
+		if not r.has("sx"):
+			continue
+		var k := str(r.get("kind", ""))
+		if k == "lake-town":
+			var m := RegEx.create_from_string("(\\d+) people").search(str(r.get("note", "")))
+			if m == null or int(m.get_string(1)) < VIEW_LAKE_TOWN_MIN:
+				continue
+		if not by_kind.has(k):
+			by_kind[k] = []
+		(by_kind[k] as Array).append(r)
+	for kd_v: Variant in VIEW_KINDS:
+		var kd: Array = kd_v
+		var rows: Array = by_kind.get(kd[0], [])
+		rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a["name"]) < str(b["name"]))
+		for r_v: Variant in rows:
+			var r: Dictionary = r_v
+			out.append(_view_rec("%s · %s" % [kd[1], str(r["name"])], Vector2(float(r["sx"]), float(r["sz"])), float(kd[2]), float(kd[3])))
+		if kd[0] == "arcology":
+			out.append_array(_theodiga_village_views())
+	out.append_array(_station_views())
+	return out
+
+
+func _view_rec(label: String, at: Vector2, back: float, rise: float, lift: float = 8.0) -> Dictionary:
+	var e := at + VIEW_DIR * back
+	return {"label": label, "scene_eye": Vector3(e.x, rise, e.y), "scene_at": Vector3(at.x, lift, at.y)}
+
+
+## Theodiga's villages from their record's site, the dam frame turned into the scene frame by the dam's node (as a shot job's
+## "dam_frame" is)
+func _theodiga_village_views() -> Array:
+	var out: Array = []
+	var dw: Node3D = anchor.get_node_or_null("TheodigaDam") if anchor != null else null
+	if dw == null or not FileAccess.file_exists("res://data/theodiga/villages-laid.json"):
+		return out
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/theodiga/villages-laid.json"))
+	if not (doc is Dictionary):
+		return out
+	var dx := Transform3D(Basis(Vector3.UP, dw.rotation.y), dw.position)
+	for v_v: Variant in ((doc as Dictionary).get("villages", []) as Array):
+		var v: Dictionary = v_v
+		var site: Dictionary = v.get("site", {})
+		if site.is_empty():
+			continue
+		var s: Vector3 = dx * Vector3(float(site["x"]), 0.0, float(site["z"]))
+		var nm := str(v.get("name", v.get("id", "")))
+		out.append(_view_rec("Theodiga · %s" % (nm.substr(0, 1).to_upper() + nm.substr(1)), Vector2(s.x, s.z), 300.0, 140.0))
+	return out
+
+
+## the Twins' and the Catch's stations at their placed origins (xa_twins_sites.gd frames: scene-frame points)
+func _station_views() -> Array:
+	var out: Array = []
+	if twins_sites == null:
+		return out
+	var fr: Dictionary = twins_sites.get("frames")
+	var cm: Dictionary = (twins_sites.get_script() as GDScript).get_script_constant_map()
+	for grp: Array in [["Twins", cm.get("TWINS", [])], ["The Catch", cm.get("CATCH", [])]]:
+		for st_v: Variant in (grp[1] as Array):
+			var f: Dictionary = fr.get(str(st_v), {})
+			if f.is_empty() or not f.has("origin"):
+				continue
+			var o: Vector2 = f["origin"]
+			out.append(_view_rec("%s · %s" % [grp[0], str(st_v).replace("-", " ").capitalize()], o, 320.0, 150.0, 4.0))
+	return out
+
+
+## a view from the drop-down: the origin to the eye (the local frame's nodes moving with it, as jump_to), the eye over the
+## ground there and over the place, looking at it; the rings build over the next frames (no stall), the colliders at once
+func go_view(pd: Dictionary) -> void:
+	if region == null or not pd.has("scene_eye"):
+		return
+	var se: Vector3 = pd["scene_eye"]
+	var sa: Vector3 = pd["scene_at"]
+	var gy_at: float = region.call("height_at", sa.x, sa.z)
+	var gy_eye: float = region.call("height_at", se.x, se.z)
+	var eye := Vector3(se.x, maxf(gy_eye + 30.0, gy_at + se.y), se.z)
+	var at := Vector3(sa.x, gy_at + sa.y, sa.z)
+	var delta: Vector3 = region.call("rebase_to", eye.x, eye.z)
+	walker.global_position += delta
+	for n: Node3D in [flora_root, wall_root, people_root]:
+		n.position += delta
+	walk_mode = false
+	_look_from(region.call("scene_to_local", eye), region.call("scene_to_local", at))
+	region.call("collide_now", Vector3(at.x, gy_at, at.z))
+	metrics["last_view"] = {"label": str(pd.get("label", "")), "eye": eye, "at": at}
+
+
 ## the start (scene frame): --start=<town>|x,z, else just south of Erehwon's seat (its quay is 82 m north)
 ## the stations' boxes in the anchor's frame: every look under a site root (one level down) that registered a gate_box with
 ## xa_site_gate.gd, its box's corners through the root's and the look's transforms, as an axis-aligned Rect2 grown 12 m
@@ -865,6 +970,12 @@ var air_gauges: Control = null
 
 func _setup_hud() -> void:
 	super._setup_hud()
+	var vl: Array = site_pois()
+	metrics["views"] = vl.size()
+	var vlabels: Array = []
+	for pv_v: Variant in vl:
+		vlabels.append(str((pv_v as Dictionary)["label"]))
+	print("xanadu_open: %d views in the drop-down: %s" % [vl.size(), ", ".join(vlabels)])
 	# THE AIR GAUGES (xanadu/xa_climate_hud.gd): the barometer, the air's temperature, the heat map on the ground (T)
 	if region != null and host != null and host.get("ui") != null:
 		air_gauges = preload("res://xanadu/xa_climate_hud.gd").new()
@@ -1366,6 +1477,22 @@ func _next_batch_job() -> void:
 					var w2: Array = j["walk_pos"]
 					var s2: Vector3 = lx * Vector3(float(w2[0]), 0.0, float(w2[1]))
 					j["walk_pos"] = [s2.x, s2.z]
+		# "view": "<text>": the drop-down's view whose label holds that text (site_pois, the first, any case), as go_view frames it
+		if j.has("view"):
+			for pv_v: Variant in site_pois():
+				var pv: Dictionary = pv_v
+				if str(pv["label"]).findn(str(j["view"])) >= 0:
+					var se: Vector3 = pv["scene_eye"]
+					var sa: Vector3 = pv["scene_at"]
+					var gya: float = region.call("height_at", sa.x, sa.z)
+					var gye: float = region.call("height_at", se.x, se.z)
+					j["eye"] = [se.x, maxf(gye + 30.0, gya + se.y), se.z]
+					j["at"] = [sa.x, gya + sa.y, sa.z]
+					j["view_label"] = str(pv["label"])
+					print("xanadu_open: shot view '%s' eye %s at %s" % [pv["label"], j["eye"], j["at"]])
+					break
+			if not j.has("view_label"):
+				print("xanadu_open: no view begins with '%s'" % str(j["view"]))
 		if j.has("town"):
 			var r := town_record(str(j["town"]))
 			if not r.is_empty():

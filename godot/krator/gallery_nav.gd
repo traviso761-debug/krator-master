@@ -114,7 +114,7 @@ const CURATED := {
 		"scene": "res://xanadu_open.tscn",
 		"args": ["--drawn"],
 		"data_dir": "res://data/xanadu-drawn",
-		"blurb": "Greater Xanadu at 1:30 with Abora's lens: Erehwon City and the Caves of Ice, all 32 Lake Erehwon towns, islands & sanctuaries with horizon LODs, Theodiga's dam spanning the Alph's gorge, Lake Qiblai, Opal Valley, trails, flora & lush valley meadows.",
+		"blurb": "Greater Xanadu with Abora's lens: Erehwon City and the Caves of Ice, all 32 Lake Erehwon towns, islands & sanctuaries with horizon LODs, Theodiga's dam, town and six villages with Mist-Gardan's tea estate, the Twins' and the Catch's 21 stations, rock fields between them, Lake Qiblai, Opal Valley, trails, flora & valley meadows. The views list jumps to every city, monastery, town, fort and station.",
 	},
 	"stream:world-oidong-highrift": {
 		"name": "Xanadu, Oidong & the High Rift",
