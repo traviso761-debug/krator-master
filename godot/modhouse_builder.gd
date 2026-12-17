@@ -24,7 +24,8 @@ extends Node3D
 ##   right drag / wheel / arrow keys   the camera
 ## A planned house stands ghosted; once goods are delivered it is building, and finished it is built. The HUD (English, a
 ## HUD only) shows the house, its slot, its bill and what is owed, and why an op was refused.
-##   godot --path godot res://modhouse_builder.tscn [-- --shot=<png>] [-- --shot-furniture=<png>] [-- --shot-pieces=<png>]
+##   godot --path godot res://modhouse_builder.tscn [-- --shot=<png>] [-- --shot-furniture=<png>] [-- --shot-pieces=<png>] [-- --demo]
+##                           (--demo, or the Gallery's Objects card: the --shot-pieces camp laid out, left open to build on; F2 the Gallery)
 ##                           (--shot builds a scripted street, saves, quits; --shot-furniture furnishes a house, cut away)
 ## The crew: three of the camp's people with their construction (houses) and crafting (furniture) skills; in the game
 ## these are the party members' progress records (KModFurniture.skill_of).
@@ -60,8 +61,9 @@ var K: KPkOutpost           # the camp's pieces (the Building and Placement Kit'
 var pk: PKBuildSystem3D
 var pk_hud: PKBuildHUD
 var shot_pieces := ""
+var demo := false           # --demo or the Gallery's card (pieces_demo): the scripted camp, left open
 ## the camp's store of building goods, kg (the game's is bounded by its drawn containers: CARGO.md)
-var camp_store := {"timber": 30000, "marble": 160000, "iron": 400}
+var camp_store := {"timber": 30000, "marble": 160000, "iron": 400, "clay": 8000}
 const POND_Z := -42.0      # the camp's pond: z below this, inside the claim
 const CREW := [{"by": "pc-ana", "construction": 45.0, "crafting": 60.0}, {"by": "pc-bo", "construction": 30.0, "crafting": 20.0},
 	{"by": "pc-cy", "construction": 70.0, "crafting": 35.0}]
@@ -78,6 +80,10 @@ func _ready() -> void:
 		if a.begins_with("--shot-pieces="):
 			shot_pieces = a.substr(14)
 			shot = shot_pieces
+		if a == "--demo":
+			demo = true
+	if bool(KratorGalleryNav.pending_entry.get("pieces_demo", false)):
+		demo = true
 	packs = KModDraw.load_kit("yuni")
 	for k: String in KModFurniture.pieces():
 		piece_keys.append(k)
@@ -87,7 +93,7 @@ func _ready() -> void:
 	_stage()
 	B.apply({"op": "ADD", "id": CAMP, "rec": {"id": CAMP, "state": "active", "place": {"x": 0.0, "z": 0.0, "r": 60.0}}})
 	_pieces_setup()
-	if shot_pieces != "":
+	if shot_pieces != "" or demo:
 		_scripted_pieces()
 	elif shot_furn != "":
 		_scripted_furniture()
@@ -479,6 +485,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 		_place_cam()
 	elif ev is InputEventKey and ev.pressed and not ev.echo:
 		var k := (ev as InputEventKey).keycode
+		if k == KEY_F2:
+			KratorGalleryNav.return_to_gallery(get_tree())
+			return
 		if k == KEY_B and mode != "furniture":
 			_pieces_mode(mode != "pieces")
 			_hud()
@@ -786,19 +795,46 @@ func _scripted_pieces() -> void:
 	for c: Array in [[-28.0, 24.0, 10.0], [-26.6, 24.2, 35.0], [-27.4, 25.6, 0.0], [-20.0, 28.0, 60.0]]:
 		_piece_at("medieval/Prop_Crate", Vector3(c[0], 0, c[1]), c[2])
 	_piece_at("medieval/Prop_Wagon", Vector3(-22.0, 0, 24.0), 105.0)
-	for i in 5:
-		_piece_at("egypt-harbour/Dock_Stone_Plain_4X2", Vector3(-8.0 + 4.0 * i, 0, -43.6))
-	for i in 3:
-		_piece_at("egypt-harbour/Dock_Wooden_Walkway", Vector3(0.0, 0, -46.3 - 3.05 * i), 90.0)
-	_piece_at("egypt-harbour/Dock_Wood_Pier_End", Vector3(0.0, 0, -57.2), 90.0)
-	_piece_at("egypt-harbour/Crane", Vector3(7.0, 0, -38.5), 180.0)
-	_piece_at("egypt-harbour/Pergola", Vector3(-7.0, 0, -37.5))
+	if pk.catalog.get_buildable(&"egypt-harbour/Dock_Stone_Plain_4X2") != null:
+		# the licensed Egypt harbour: a stone quay, a wooden pier out from it, a crane and a pergola on the shore
+		for i in 5:
+			_piece_at("egypt-harbour/Dock_Stone_Plain_4X2", Vector3(-8.0 + 4.0 * i, 0, -43.6))
+		for i in 3:
+			_piece_at("egypt-harbour/Dock_Wooden_Walkway", Vector3(0.0, 0, -46.3 - 3.05 * i), 90.0)
+		_piece_at("egypt-harbour/Dock_Wood_Pier_End", Vector3(0.0, 0, -57.2), 90.0)
+		_piece_at("egypt-harbour/Crane", Vector3(7.0, 0, -38.5), 180.0)
+		_piece_at("egypt-harbour/Pergola", Vector3(-7.0, 0, -37.5))
+	else:
+		# a public checkout: the CC0 Wooden Docks' deck boards out from the shore, bollards at its root
+		var fd := pk.catalog.get_buildable(&"docks/Floor_Dock")
+		if fd != null:
+			var step := ceilf((fd.size.z + 0.05) / 0.25) * 0.25
+			for i in 2:
+				_piece_at("docks/Floor_Dock", Vector3(0.0, 0, POND_Z - 1.6 - step * (i + 0.5)))
+			_piece_at("docks/Floor_Dock_End", Vector3(0.0, 0, POND_Z - 1.6 - step * 2.5))
+		for x: float in [-3.0, 3.0]:
+			_piece_at("docks/Dock_Bollard_1", Vector3(x, 0, POND_Z + 1.2))
+	# a market corner: Aurelia Rome's stalls, amphorae and a bench and the tavern's barrels with the submodule, else the
+	# Wooden Docks' tables, benches and barrels
+	if pk.catalog.get_buildable(&"rome/ROM_Market_StallFruit_4x2") != null:
+		_piece_at("rome/ROM_Market_StallFruit_4x2", Vector3(20.0, 0, -22.0))
+		_piece_at("rome/ROM_Market_StallPottery_4x2", Vector3(28.0, 0, -22.0))
+		_piece_at("rome/ROM_Prop_AmphoraRack_2x1", Vector3(24.0, 0, -15.5))
+		_piece_at("rome/ROM_Street_Bench_2x1", Vector3(17.0, 0, -15.0), 90.0)
+		for b: Array in [[33.0, -24.0], [34.4, -22.6], [32.6, -21.4]]:
+			_piece_at("tavern/trn_Barrel", Vector3(b[0], 0, b[1]))
+	else:
+		for b: Array in [[20.0, -20.0], [27.0, -20.0]]:
+			_piece_at("docks/Props_Table_Round", Vector3(b[0], 0, b[1]))
+			_piece_at("docks/Props_Bench", Vector3(b[0], 0, b[1] + 2.2))
+		for b: Array in [[33.0, -24.0], [34.4, -22.6], [32.6, -21.4]]:
+			_piece_at("docks/Props_Barrel", Vector3(b[0], 0, b[1]))
 	print("modhouse_builder: pieces ", KPkOutpost.fold(B.oplog, CAMP).size(), " store ", K.store)
 	_pieces_mode(true)
 	pk.select_buildable(&"medieval/Prop_Crate")
 	pk.aim_at_point(Vector3(-12.0, 0, -30.0))
-	pivot = Vector3(-12, 2, -10)
-	dist = 68.0
+	pivot = Vector3(-12, 2, -10) if not demo else Vector3(2, 2, -12)
+	dist = 68.0 if not demo else 78.0
 	yaw = 0.35
 	pitch = -0.62
 	_place_cam()

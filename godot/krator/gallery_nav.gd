@@ -556,6 +556,16 @@ const CURATED := {
 		"collection_id": "ringsea",
 		"blurb": "Walkable & flyable 3D Harbor Basin, Proving Ground & Menagerie for all 10 Krator Object collections (624 classes, 753 prototypes): Ring Sea & Port ships at y=0 waterline, Mechs & Extraplanar walkers, Motor Vehicles & Rail, Carts & Vardos, 209 Fauna species, 29 Resource Nodes, 48 Master Plants, and 204 Master Catalog Props."
 	},
+	"vehicle:settlement-builder": {
+		"name": "Settlement Builder — the Player's Pieces on the Building and Placement Kit",
+		"section": "vehicle",
+		"source": "godot/krator/outposts/kpk_outpost.gd",
+		"tag": "Piece Builder · Ops · Bill in kg",
+		"scene": "res://modhouse_builder.tscn",
+		"data_dir": "",
+		"pieces_demo": true,
+		"blurb": "A player's camp laid out with the piece builder (KPkOutpost on the Building and Placement Kit): fences, crates and a wagon in a yard, a pier on the pond, a market corner. B toggles pieces mode: pick a piece, a green or red ghost, R to turn, click to build, Ctrl+Z to undo; every piece an op in the camp's log, paid in kg of timber, clay or stone from its store. Docks only on water, nothing on a house's lot or past the claim. Runs on the CC0 packs alone; the licensed Egypt harbour, Rome and tavern pieces join when the private submodule is present."
+	},
 	"lab:character_creator": {
 		"name": "Character Presets & World Avatar Creator",
 		"subtitle": "Recruitable PC Roster · Thumbnail Cards · Custom Adventurer",

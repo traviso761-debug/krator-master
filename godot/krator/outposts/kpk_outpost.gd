@@ -37,6 +37,19 @@ const PIECES := {
 	"egypt-harbour/Dock_Stone_Pier_End": {"good": "marble", "fill": 0.55, "cat": "docks", "dock": true},
 	"egypt-harbour/Crane": {"good": "timber", "fill": 0.04, "cat": "works"},
 	"egypt-harbour/Pergola": {"good": "timber", "fill": 0.05, "cat": "works"},
+	# the Wooden Docks pack (Loafbrr, CC0: public): a pier any checkout can build, and its yard things
+	"docks/Floor_Dock": {"good": "timber", "fill": 0.3, "cat": "docks", "dock": true},
+	"docks/Floor_Dock_End": {"good": "timber", "fill": 0.3, "cat": "docks", "dock": true},
+	"docks/Dock_Bollard_1": {"good": "timber", "fill": 0.6, "cat": "docks"},
+	"docks/Props_Barrel": {"good": "timber", "fill": 0.2, "cat": "yard"},
+	"docks/Props_Bench": {"good": "timber", "fill": 0.25, "cat": "yard"},
+	"docks/Props_Table_Round": {"good": "timber", "fill": 0.2, "cat": "yard"},
+	# Aurelia Rome and the tavern (licensed: only with the submodule): a market corner
+	"rome/ROM_Market_StallFruit_4x2": {"good": "timber", "fill": 0.05, "cat": "market"},
+	"rome/ROM_Market_StallPottery_4x2": {"good": "clay", "fill": 0.04, "cat": "market"},
+	"rome/ROM_Prop_AmphoraRack_2x1": {"good": "clay", "fill": 0.1, "cat": "market"},
+	"rome/ROM_Street_Bench_2x1": {"good": "marble", "fill": 0.3, "cat": "market"},
+	"tavern/trn_Barrel": {"good": "timber", "fill": 0.2, "cat": "market"},
 }
 ## a dock's deck stands this far above the water it is placed on
 const DOCK_DECK := 0.6

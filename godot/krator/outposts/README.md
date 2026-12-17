@@ -14,8 +14,10 @@ kit's own save format (`to_data`) is not used.
 
 These ops are Godot-only: the HTML builds are retired.
 
-**Pieces** (`PIECES`): the Quaternius medieval fences, crate, wagon and stairs (CC0, retextured from the library),
-and, when the licensed submodule is present, the Egypt City harbour kit's wooden and stone docks, crane and pergola.
+**Pieces** (`PIECES`): the Quaternius medieval fences, crate, wagon and stairs and the Wooden Docks' deck, bollard,
+barrel, bench and table (CC0, retextured from the library), and, when the licensed submodule is present, the Egypt City
+harbour kit's wooden and stone docks, crane and pergola, Aurelia Rome's market stalls, amphora rack and bench, and the
+tavern's barrel.
 A piece's origin is the middle of its footprint, on the ground. A dock's origin is at the water, with its deck
 `DOCK_DECK` above it.
 
@@ -32,7 +34,9 @@ undo refunds in full.
 In the other direction, `clear_of(footprint, builder)` refuses a house planned over a piece.
 
 **Where it runs**: `modhouse_builder.tscn` (B toggles pieces mode; `--shot-pieces=<png>` scripts a yard, a quay
-and a pier). Test: `godot --headless --path godot -s res://tests/outposts/kpk_outpost_test.gd` (each check has its
+and a pier). `--demo`, or the Gallery's Krator Objects card "Settlement Builder", lays out the same camp and leaves it
+open to build on (F2 back to the Gallery). Without the submodule the pier is the CC0 Wooden Docks' deck and the market
+corner its tables, benches and barrels; with it, the Egypt harbour's quay and Aurelia Rome's stalls. Test: `godot --headless --path godot -s res://tests/outposts/kpk_outpost_test.gd` (each check has its
 negative).
 
 **Next**: put it in the open world's player settlements (the founding flow of `KOUTPOST`) on the region's
