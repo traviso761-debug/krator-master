@@ -1146,15 +1146,153 @@ func _kick() -> void:
 			_tasks_wide += 1
 		var i: int = (c as Dictionary)["i"]
 		var j: int = (c as Dictionary)["j"]
-		WorkerThreadPool.add_task(_build_chunk_task.bind(k, lv, i, j), true, "eh ground chunk")
+		WorkerThreadPool.add_task(_build_chunk_task.bind(k, lv, i, j, chunk_cache), true, "eh ground chunk")
 
 
-func _build_chunk_task(k: int, lv: int, i: int, j: int) -> void:
+func _build_chunk_task(k: int, lv: int, i: int, j: int, cdir := "") -> void:
 	var t0 := Time.get_ticks_usec()
-	var arr: Array = _chunk_arrays(lv, i, j)
+	var arr: Array = _cached_chunk(cdir, lv, i, j) if cdir != "" else []
+	if arr.is_empty():
+		arr = _chunk_arrays(lv, i, j)
+		if cdir != "":
+			_save_chunk(cdir, lv, i, j, arr)
 	_rmutex.lock()
 	_results.append([k, arr, lv])
 	stats["chunk_us"] = int(stats.get("chunk_us", 0)) + (Time.get_ticks_usec() - t0)
+	_rmutex.unlock()
+
+
+# ------------------------------------------------------------------------------------------------ THE CHUNK CACHE (2026-12-17)
+# The first view's rings are minutes of chunk builds (Xanadu's drawn world: 100 s of its 122 s load), and they come out the same
+# every launch: a chunk's arrays are a function of (lv, i, j) and the ground's state (the bake, every carve laid on it, the
+# switches). Between cache_begin() and cache_end() (the scene brackets its first settle, after every carve is laid) a chunk is
+# read from disk when an entry for this state has it, and written when built. The state is hashed once, at cache_begin(), from
+# this object's variables (krator/kbuild_cache.gd state_hash: the streaming's own bookkeeping skipped, CACHE_SKIP), the bake's
+# folder (sizes and times), the scripts' text, the command line and the switches. Outside the bracket nothing is read or
+# written: a carve laid later (a town mounted as the eye comes near) invalidates and rebuilds its chunks as before.
+const KBuildCache := preload("res://krator/kbuild_cache.gd")
+const CACHE_KEEP := 3                 # the newest states' folders kept (a start elsewhere, a switch, the last version)
+## variables that are the stream's bookkeeping, the eye's, the scene's nodes or timings: not what a chunk is built from
+const CACHE_SKIP := ["chunks", "_results", "_rmutex", "_tasks", "_queue", "_queue_wide", "_tasks_wide", "_want", "_fallback",
+	"fallback_on", "_rings", "_last_cam", "_tiles", "_tmutex", "_sites_mutex", "root", "water_node", "_lake_nodes",
+	"_stream_nodes", "ready_once", "stats", "mat_ground", "lakes", "chunk_cache", "chunk_cache_stats", "chunk_cache_key",
+	"_last_water", "far_img"]
+const CACHE_SKIP_PREFIX := ["_col", "_rock_col"]
+var chunk_cache := ""                 # the open entry's folder (cache_begin), "" when closed
+var chunk_cache_key := ""
+var chunk_cache_stats := {"hit": 0, "miss": 0, "saved": 0, "bad": 0, "read_us": 0, "key_ms": 0}
+
+
+## the variables a subclass adds that are bookkeeping too (krator/xa_region_ground.gd: the origin, the far rings' sync)
+func _cache_skip() -> Array:
+	return CACHE_SKIP
+
+
+## open the chunk cache for the ground as it stands (name: the scene's, parts: what else the scene's chunks depend on).
+## Off when KBuildCache is off (KRATOR_XA_CACHE=0; headless unless =1)
+func cache_begin(name: String, parts: Array = []) -> void:
+	chunk_cache = ""
+	if not KBuildCache.enabled():
+		return
+	var t0 := Time.get_ticks_msec()
+	var per := {}
+	var st := KBuildCache.state_hash(self, _cache_skip(), CACHE_SKIP_PREFIX, 3, per)
+	var p2: Array = parts.duplicate()
+	p2.append_array([st, KBuildCache.dir_stat(idx_dir), idx_dir])
+	chunk_cache_key = KBuildCache.key(p2)
+	chunk_cache = KBuildCache.root().path_join("%s-ground/%s" % [name, chunk_cache_key])
+	DirAccess.make_dir_recursive_absolute(chunk_cache)
+	var stamp := FileAccess.open(chunk_cache.path_join("used"), FileAccess.WRITE)
+	if stamp != null:
+		stamp.store_string(Time.get_datetime_string_from_system())
+		stamp.close()
+	# the last state's per-variable hashes beside this one's: a miss names what moved (stats "moved")
+	var prev_p := KBuildCache.root().path_join("%s-ground/state.json" % name)
+	var prev: Variant = JSON.parse_string(FileAccess.get_file_as_string(prev_p)) if FileAccess.file_exists(prev_p) else null
+	var moved: Array = []
+	if prev is Dictionary and str((prev as Dictionary).get("key", "")) != chunk_cache_key:
+		var pp: Dictionary = (prev as Dictionary).get("props", {})
+		for nm: String in per.keys():
+			if str(pp.get(nm, "")) != str(per[nm]):
+				moved.append(nm)
+	chunk_cache_stats["moved"] = moved
+	var f := FileAccess.open(prev_p, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify({"key": chunk_cache_key, "props": per}))
+		f.close()
+	_cache_prune(KBuildCache.root().path_join("%s-ground" % name))
+	chunk_cache_stats["key_ms"] = Time.get_ticks_msec() - t0
+
+
+func cache_end() -> void:
+	chunk_cache = ""
+
+
+func _cache_prune(dir: String) -> void:
+	var da := DirAccess.open(dir)
+	if da == null:
+		return
+	var ds: Array = []
+	for d: String in da.get_directories():
+		ds.append([_dir_time(dir.path_join(d)), d])
+	ds.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) > int(b[0]))
+	for q in range(CACHE_KEEP, ds.size()):
+		var sub := dir.path_join(str(ds[q][1]))
+		if sub == chunk_cache:
+			continue
+		var sd := DirAccess.open(sub)
+		if sd != null:
+			for fl: String in sd.get_files():
+				sd.remove(fl)
+		DirAccess.remove_absolute(sub)
+
+
+## a state folder's last use (its stamp, written by cache_begin)
+static func _dir_time(d: String) -> int:
+	var stamp := d.path_join("used")
+	return FileAccess.get_modified_time(stamp) if FileAccess.file_exists(stamp) else 0
+
+
+static func _chunk_file(cdir: String, lv: int, i: int, j: int) -> String:
+	return cdir.path_join("%d_%d_%d.bin" % [lv, i, j])
+
+
+func _cached_chunk(cdir: String, lv: int, i: int, j: int) -> Array:
+	var t0 := Time.get_ticks_usec()
+	var p := _chunk_file(cdir, lv, i, j)
+	if not FileAccess.file_exists(p):
+		_cache_count("miss")
+		return []
+	var f := FileAccess.open_compressed(p, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
+	var v: Variant = f.get_var() if f != null else null
+	if f != null:
+		f.close()
+	if not (v is Array) or (v as Array).size() != Mesh.ARRAY_MAX or not ((v as Array)[Mesh.ARRAY_VERTEX] is PackedVector3Array):
+		_cache_count("bad")
+		return []
+	_cache_count("hit")
+	_rmutex.lock()
+	chunk_cache_stats["read_us"] = int(chunk_cache_stats["read_us"]) + (Time.get_ticks_usec() - t0)
+	_rmutex.unlock()
+	return v
+
+
+func _save_chunk(cdir: String, lv: int, i: int, j: int, arr: Array) -> void:
+	var p := _chunk_file(cdir, lv, i, j)
+	var tmp := "%s.tmp-%d" % [p, OS.get_thread_caller_id()]
+	var f := FileAccess.open_compressed(tmp, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
+	if f == null:
+		return
+	f.store_var(arr)
+	f.close()
+	DirAccess.remove_absolute(p)
+	DirAccess.rename_absolute(tmp, p)
+	_cache_count("saved")
+
+
+func _cache_count(k: String) -> void:
+	_rmutex.lock()
+	chunk_cache_stats[k] = int(chunk_cache_stats[k]) + 1
 	_rmutex.unlock()
 
 

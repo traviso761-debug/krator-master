@@ -35,6 +35,11 @@ static var _index := {}        # the stat index: path -> [size, modified, md5, h
 static var _index_loaded := false
 static var _index_dirty := false
 static var _tmp := 0
+# the read log (krator/kbuild_cache.gd: the files a cached build read, checked again before its entry is used): on while
+# a log_begin() is open, every map file image_file() reads is noted (another thread's reads too: a dependency too many
+# only rebuilds an entry once more)
+static var _log_on := 0
+static var _log := {}
 
 
 static func enabled() -> bool:
@@ -216,6 +221,8 @@ static func resolve_lfs_path(path: String) -> String:
 static func image_file(path: String, role := "albedo", rgba8 := false) -> Image:
 	if not FileAccess.file_exists(path):
 		return null
+	if _log_on > 0:
+		note_read(path)
 	var eff_path := resolve_lfs_path(path)
 	var mode := KratorKmat.vram_mode()
 	var cached := enabled() and mode != "none"   # uncompressed, a map is quicker to decode than to read back at four bytes a pixel
@@ -236,6 +243,30 @@ static func image_file(path: String, role := "albedo", rgba8 := false) -> Image:
 	if cp != "":
 		_count("tex_miss", 1)
 		_write_image(cp, out)
+	return out
+
+
+static func note_read(path: String) -> void:
+	_mx.lock()
+	if _log_on > 0:
+		_log[path] = true
+	_mx.unlock()
+
+
+static func log_begin() -> void:
+	_mx.lock()
+	_log_on += 1
+	_mx.unlock()
+
+
+## the files read since log_begin() (the log is cleared once the last log_begin() is closed)
+static func log_end() -> PackedStringArray:
+	_mx.lock()
+	_log_on = maxi(_log_on - 1, 0)
+	var out := PackedStringArray(_log.keys())
+	if _log_on == 0:
+		_log = {}
+	_mx.unlock()
 	return out
 
 
