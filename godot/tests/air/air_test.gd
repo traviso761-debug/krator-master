@@ -97,12 +97,18 @@ func _initialize() -> void:
 	ok(absf(A.floor_near(S, Vector3(1000.0, 0.0, 0.0)) - 2050.0) < 1e-3 and A.floor_near(S, Vector3(2000.0, 0.0, 0.0)) < S.height_at(2000.0, 0.0) - 60.0,
 		"the floor is the lowest ground within 1,200 m: from a slope it is the valley below")
 	ok(is_nan(A.floor_near(S, Vector3(9e6, 0.0, 0.0))), "negative: where the stream has no ground there is no floor")
-	# a host with no stream (xanadu_open): the lowest ground or water surface round the eye
+	# a host with no stream (xanadu_open): the valley's floor round the eye, a lake's surface standing in for its bed
 	var slope := func(x: float, _z: float) -> float: return 100.0 + 0.1 * x
 	var dry := func(_x: float, _z: float) -> float: return NAN
-	var lake := func(x: float, _z: float) -> float: return 60.0 if x < 0.0 else NAN   # a lake over all the low side
-	ok(absf(A.floor_round(slope, dry, Vector3.ZERO) - (100.0 - 0.1 * 1200.0)) < 1.0 and absf(A.floor_round(slope, lake, Vector3.ZERO) - 60.0) < 1e-3,
-		"floor_round: the lowest ground within 1,200 m (%.1f), and a lake's surface stands in for its bed (%.1f)" % [A.floor_round(slope, dry, Vector3.ZERO), A.floor_round(slope, lake, Vector3.ZERO)])
+	var lake := func(x: float, _z: float) -> float: return 60.0 if x < 0.0 else NAN
+	var f_slope := A.floor_round(slope, dry, Vector3.ZERO)
+	var f_lake := A.floor_round(slope, lake, Vector3.ZERO)
+	ok(f_slope < 30.0 and f_slope > -20.5 and absf(f_lake - 60.0) < 1e-3,
+		"floor_round: from a slope the low side (%.1f); a lake's surface stands in for its bed (%.1f)" % [f_slope, f_lake])
+	# a bench at 50 m with one narrow slot (the sample at 400 m, k 3) 270 m deep
+	var slot_at := Vector2(cos(TAU * 3.0 / 8.0 + 0.4), sin(TAU * 3.0 / 8.0 + 0.4)) * 400.0
+	var slotted := func(x: float, z: float) -> float: return -220.0 if Vector2(x, z).distance_to(slot_at) < 1.0 else 50.0
+	ok(absf(A.floor_round(slotted, dry, Vector3.ZERO) - 50.0) < 1e-3, "negative: one narrow slot does not set the valley's floor (%.1f)" % A.floor_round(slotted, dry, Vector3.ZERO))
 	ok(is_nan(A.floor_round(func(_x: float, _z: float) -> float: return NAN, dry, Vector3.ZERO)), "negative: no ground anywhere, no floor")
 
 	# the dusk mist's colour: the distance fog's by day; once the sun is down cool and dim, under a warm ambient too

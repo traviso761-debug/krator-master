@@ -111,10 +111,12 @@ static func mist_colour(fog: Color, ambient: Color, dusk: float) -> Color:
 	return fog.lerp(Color(dim.r, dim.g, dim.b, 1.0), clampf(dusk, 0.0, 1.0))
 
 
-# the lowest ground (or water surface) round a point, for a host with no stream: height(x, z) and water(x, z) are
-# Callables in the host's frame, water NAN where there is none. NAN where there is no ground at all.
+# the valley's floor round a point, for a host with no stream: height(x, z) and water(x, z) are Callables in the host's
+# frame, water NAN where there is none (a lake's surface stands in for its bed). The second-lowest sample, not the lowest:
+# a valley through the eye's ground crosses a ring twice, a narrow side slot once, and one slot must not set the floor
+# (below Theodiga's dam the gorge's -721 m sank the dawn mist 190 m under the lake). NAN where there is no ground at all.
 static func floor_round(height: Callable, water: Callable, at: Vector3) -> float:
-	var lo := INF
+	var lo: Array[float] = []
 	for ri in FLOOR_RINGS.size():
 		var r: float = FLOOR_RINGS[ri]
 		var n := 1 if r == 0.0 else 8
@@ -126,8 +128,11 @@ static func floor_round(height: Callable, water: Callable, at: Vector3) -> float
 			if not is_finite(h):
 				continue
 			var w: float = water.call(x, z)
-			lo = minf(lo, maxf(h, w) if is_finite(w) else h)
-	return lo if is_finite(lo) else NAN
+			lo.append(maxf(h, w) if is_finite(w) else h)
+	if lo.is_empty():
+		return NAN
+	lo.sort()
+	return lo[mini(1, lo.size() - 1)]
 
 
 # the lowest ground round a point: where mist lies. NAN where the stream has no ground at all.
