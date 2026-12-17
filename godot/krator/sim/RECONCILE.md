@@ -594,6 +594,20 @@ The audit comes first, so every later step is measured. Each step keeps every to
         `ACT_MIN`, shared by every town: daily prayers shorter than a stargazing session, a vigil its own row.
      3. `KTownCarry`'s old wrappers `want_add`, `want_less`, `want_prune` have no caller once Skywatch's branch is
         merged (it moved to `want_most` / `less` / `prune`): delete them.
+     From Loj Twenny (2026-12-17, its 7b entry; it keeps its own code for each):
+     4. `KTownPlaces` spots: a claim of the nearest free standing spot to a point, one person a spot (Loj's
+        `_pick_spot`, released through `release_slot`).
+     5. `KTownPlaces` beds: shifts on one bed (Loj hot-bunks: three sleepers take a berth in turns, N/D/E), beside one
+        bed a sleeper.
+     6. `KTownCarry.claim` weighs the straight line from the source's door: take a distance `Callable` (Loj passes the
+        walk's minutes through `door_of` as `Vector2(walk_min, 0)`).
+     7. `KTownWork.hands_present` over a list with a weight per hand (Loj weights output by each hand's efficiency):
+        the same change as item 1.
+     8. `ACT_MIN` rows for WATER (Loj 8 min), STOW (5) and BATHE (45): by the owner's rule (one time per kind, the same
+        in every town) these are everyday acts, so each gets its shared row, and every town's own minutes for them go.
+     9. Carts: Loj's haulers push trolleys at the walk, not `town.cart_ms` (a beast's cart): a hand trolley wants its
+        own `KGamePace` speed. And the trolleys' wants never call `take_up` (Esper's neither), so `promised_from`
+        still counts a loaded want at its source: every caller to call it on loading.
 8. **The thin layers.** Lizardmen and Warden take the shared crowd and books when they get a real economy; until then
    they are marked as display only.
 
