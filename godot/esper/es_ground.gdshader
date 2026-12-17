@@ -300,6 +300,15 @@ void fragment() {
 	vec2 cam_tile = floor(INV_VIEW_MATRIX[3].xz / 1024.0) * 1024.0;
 	vec2 p = v_w.xz - cam_tile;
 	float up = clamp(v_n.y, 0.0, 1.0);
+	// A SHEER TRIANGLE IS ROCK (2026-12-16, the owner: "texture smearing up/down the cliffside" at the dam): a wall standing
+	// sheer in one cell of the grid is drawn by tall triangles from a grassed vertex at its brink or foot (whose normal saw half
+	// the step) down the face, and the grass ran down them in spikes, its colour interpolated 300 m. Where the triangle itself
+	// stands steeper than about 55 degrees, its own face's slope classes it (the vertices' only where they are steeper still)
+	vec3 fn3 = cross(dFdx(v_w), dFdy(v_w));
+	float face_up = abs(fn3.y) / max(length(fn3), 1.0e-6);
+	if (rock_triplanar > 0.5) {
+		up = min(up, mix(up, face_up, smoothstep(0.58, 0.40, face_up)));
+	}
 	float soft = slope_soft * mix(1.0, slope_soft_far, smoothstep(slope_far.x, slope_far.y, length(v_w - INV_VIEW_MATRIX[3].xyz)));
 	float steep = clamp((0.93 - slope_shift - up) / (0.12 * soft), 0.0, 1.0);
 	float rocky = clamp((0.80 - slope_shift - up) / (0.15 * soft), 0.0, 1.0);

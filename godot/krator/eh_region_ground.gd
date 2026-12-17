@@ -102,6 +102,9 @@ var sites: Array = []                # [{site, x, z (scene), half, blend, g (Esp
 var _sites_mutex := Mutex.new()
 var region_lakes: Array = []         # in the scene's frame
 var _lake_hash := {}                 # 2 km cell -> [lake indices]
+## a sheer wall's columns lit as one face (_wall_normal: a region's own walls, the dam's): its vertices steeper than WALL_NY
+var wall_faces := false
+const WALL_NY := 0.35
 var region_streams: Array = []       # in the scene's frame, [{id, w, pts: [[x, z]...], box}]
 var root: Node3D = null
 var water_node: Node3D = null
@@ -835,6 +838,11 @@ func stream_runs(S: Dictionary) -> Array:
 	if line.size() >= 2:
 		runs.append(line)
 	return runs
+
+
+## a sheer vertex's normal where the region knows the wall's face (pure: the chunk workers call it); `nrm` as it was elsewhere
+func _wall_normal(_x: float, _z: float, nrm: Vector3) -> Vector3:
+	return nrm
 
 
 # ------------------------------------------------------------------------------------------------------------- the build
@@ -1579,6 +1587,8 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 			var x := x0 + ii * cell
 			var h: float = F[hr + ii] - drop_l
 			var nrm := Vector3(H[hr + ii - 1] - H[hr + ii + 1], two, H[hr + ii - nb] - H[hr + ii + nb]).normalized()
+			if wall_faces and nrm.y < WALL_NY:
+				nrm = _wall_normal(x, z, nrm)
 			var k := jj * nx + ii
 			V[k] = Vector3(x - x0, h, z - z0)
 			N[k] = nrm

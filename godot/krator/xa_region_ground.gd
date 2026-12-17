@@ -1066,6 +1066,8 @@ func carve_rivers() -> void:
 	_invalidate_box_all(riv_box.position.x, riv_box.position.y, riv_box.end.x, riv_box.end.y)
 	# the rapids' rocks, on the beds as they now lie (RAPIDS AND ROCKS)
 	river_rapids()
+	# the dam's lead eased onto the Ālph's line as it is now laid (its meanders and widths: THE ĀLPH FROM THE CASCADE'S FOOT)
+	ease_dam_lead()
 	# their collision hulls made now, at the load (the walker's first window must not pay for them)
 	if rock_collide and not rocks.is_empty() and OS.get_thread_caller_id() == OS.get_main_thread_id():
 		rock_hulls()
@@ -1400,6 +1402,116 @@ func _in_dam_block(x: float, z: float) -> bool:
 	return q.y > DAM_W0 and q.y < DAM_W1 and absf(q.x) < DAM_UO
 
 
+## THE ĀLPH FROM THE CASCADE'S FOOT (the owner, 2026-12-16: "the theodiga stream doesn't connect to the river. we need to
+## reconcile and visually unify them seamlessly"): the region's streams stop in the dam's block, and the page drew its own river
+## there, from its pool under the cascade 357 m down the canyon on the page's water: it ended 95 m short of where the Ālph's ribbon
+## began again, 60 m to one side of it, in another colour and current. xa_dam.join_river sets the page's river's course here as
+## the Ālph's lead ({id, pts: [[x, z, level, width]...]}, the scene frame, from the cascade's foot) and removes the page's river
+## and pool; stream_runs puts the lead ahead of the run that leaves the block, so one ribbon runs from the cascade down the gorge
+const LEAD_GAP := 20.0                # the lead stops this short of the run's first row (along the canyon)
+const LEAD_STEP := 20.0               # its rows this far apart
+const LEAD_EASE := 260.0              # over its last this, it eases from the page's course onto the run's line
+func stream_runs(S: Dictionary) -> Array:
+	var runs: Array = super(S)
+	if dam.is_empty() or not dam.has("lead"):
+		return runs
+	var lead: Dictionary = dam["lead"]
+	if str(S.get("id", "")) != str(lead["id"]):
+		return runs
+	var ri := _lead_run(runs)
+	if ri >= 0:
+		var rows: Array = lead["rows"] if lead.has("rows") else _lead_rows(runs[ri], S)
+		runs[ri] = rows + (runs[ri] as Array)
+	return runs
+
+
+## the eased lead, set once (xa_dam.join_river, after the lead): what the ribbon draws and the flora keep out of. Its rows
+func ease_dam_lead() -> int:
+	if dam.is_empty() or not dam.has("lead"):
+		return 0
+	var lead: Dictionary = dam["lead"]
+	for S_v: Variant in region_streams:
+		var S: Dictionary = S_v
+		if str(S["id"]) != str(lead["id"]):
+			continue
+		var runs: Array = super.stream_runs(S)
+		var ri := _lead_run(runs)
+		if ri >= 0:
+			lead["rows"] = _lead_rows(runs[ri], S)
+			return (lead["rows"] as Array).size()
+	return 0
+
+
+## the run leaving the block (it starts just below its downstream end, in the canyon), or -1
+func _lead_run(runs: Array) -> int:
+	for ri in runs.size():
+		var p0: Array = (runs[ri] as Array)[0]
+		var q0 := dam_uw(float(p0[0]), float(p0[1]))
+		if q0.y >= DAM_W1 - 60.0 and q0.y <= DAM_W1 + 200.0 and absf(q0.x) <= DAM_UO:
+			return ri
+	return -1
+
+
+## the lead's rows ahead of `run`: every LEAD_STEP from the head to LEAD_GAP short of the run's first row, on the page's course
+## eased over LEAD_EASE onto the run's line (its side and width), so the two meet in a bend, not at a corner (the page's river
+## ended 60 m to one side of it). Each [x, z, level, width] (no width where the run's rows have none)
+func _lead_rows(run: Array, S: Dictionary) -> Array:
+	var lead: Dictionary = dam["lead"]
+	var p0: Array = run[0]
+	var q0 := dam_uw(float(p0[0]), float(p0[1]))
+	var has_w := p0.size() > 3
+	var lw: Array = []
+	for L_v: Variant in (lead["pts"] as Array):
+		var L: Array = L_v
+		var ql := dam_uw(float(L[0]), float(L[1]))
+		lw.append([ql.y, ql.x, float(L[2]), float(L[3])])
+	# the run's line carried back up the canyon
+	var p1: Array = run[mini(3, run.size() - 1)]
+	var q1 := dam_uw(float(p1[0]), float(p1[1]))
+	var du := (q1.x - q0.x) / maxf(q1.y - q0.y, 1.0)
+	var w_run := float(p0[3]) if has_w else float(S.get("w", 30.0))
+	var rows: Array = []
+	var w_end := q0.y - LEAD_GAP
+	var w0 := float(lw[0][0])
+	var nr := maxi(int(ceil((w_end - w0) / LEAD_STEP)), 1)
+	var j := 0
+	for k in range(nr + 1):
+		var w := lerpf(w0, w_end, float(k) / float(nr))
+		while j < lw.size() - 2 and float(lw[j + 1][0]) < w:
+			j += 1
+		var A: Array = lw[j]
+		var B: Array = lw[mini(j + 1, lw.size() - 1)]
+		var t := clampf((w - float(A[0])) / maxf(float(B[0]) - float(A[0]), 1e-3), 0.0, 1.0)
+		var e := smoothstep(w_end - LEAD_EASE, w_end, w)
+		var u := lerpf(lerpf(float(A[1]), float(B[1]), t), q0.x + du * (w - q0.y), e)
+		var wd := lerpf(lerpf(float(A[3]), float(B[3]), t), w_run, e)
+		var pp: Vector2 = (dam["c"] as Vector2) + (dam["n"] as Vector2) * u + (dam["d"] as Vector2) * w
+		# the level: the lead's (the head under the pool) along it, else the ground (as its rows past the head's run are)
+		var lv := lerpf(float(A[2]), float(B[2]), t) if w <= float(lw[lw.size() - 1][0]) else height_at(pp.x, pp.y)
+		rows.append([pp.x, pp.y, lv, wd] if has_w else [pp.x, pp.y, lv])
+	return rows
+
+
+## within `pad` m of the lead's water (the flora's keep-out in the block, where the carved beds are not the water)
+func _in_dam_lead(x: float, z: float, pad: float) -> bool:
+	if not dam.has("lead"):
+		return false
+	var ld: Dictionary = dam["lead"]
+	var lp: Array = ld["rows"] if ld.has("rows") else ld["pts"]
+	var p := Vector2(x, z)
+	for i in range(lp.size() - 1):
+		var a := Vector2(float(lp[i][0]), float(lp[i][1]))
+		var b := Vector2(float(lp[i + 1][0]), float(lp[i + 1][1]))
+		var ab := b - a
+		var t := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 1e-6), 0.0, 1.0)
+		var wa := float(lp[i][3]) if (lp[i] as Array).size() > 3 else 30.0
+		var wb := float(lp[i + 1][3]) if (lp[i + 1] as Array).size() > 3 else 30.0
+		var r := lerpf(wa, wb, t) * 0.5 + pad
+		if p.distance_squared_to(a + ab * t) < r * r:
+			return true
+	return false
+
+
 ## the ground at (x, z) under every bed near it: its flat, its banks, a steep foot at the reach (the cut's edge meets the ground)
 ## whether (x, z) stands on the table behind a step's lip while the bed is well under it: the beds below a fall leave the cliff
 ## behind it alone (their banks, RIV_GRADE over ~100 m, ate a ramp 100 m back into the Great Cataract's lip: the 500 m probe)
@@ -1461,10 +1573,10 @@ func river_h(x: float, z: float, h: float) -> float:
 func in_river(x: float, z: float, pad: float) -> bool:
 	if not riv_on:
 		return false
+	if not dam.is_empty() and _in_dam_block(x, z):
+		return _in_dam_lead(x, z, pad)
 	var lst: Variant = riv_grid.get(floori(x / RIV_CELL) * 65536 + floori(z / RIV_CELL))
 	if lst == null:
-		return false
-	if not dam.is_empty() and _in_dam_block(x, z):
 		return false
 	for si in (lst as PackedInt32Array):
 		var o := si * RIV_STRIDE
@@ -2240,6 +2352,27 @@ var dam := {}                         # {c: the axis (scene), d: the river's way
 var terrace := {}                     # Theodiga's crest terrace: {y: its floor, box: Rect2} (set_theodiga_terrace)
 
 
+## THE DAM'S SHEER WALLS LIT AS ONE FACE (the owner, 2026-12-16: "this texture smearing up/down the cliffside"): where the
+## dam's ends sit in them the canyon's walls stand sheer, 300 m in a cell of the 4 m grid, which runs oblique to them. Each
+## column's normal (central differences over its two cells) caught the step at another place: turned a few degrees off the
+## next, and tilted more or less, so the light, the rock's mottle and its beds (es_ground.gdshader, laid by the normal) stepped
+## from column to column in vertical stripes, teeth at the foot and brink. A vertex steeper than WALL_NY in the block, past the
+## floor's edge, is given the wall's own normal: square across the canyon, at WALL_TILT (the faces' rise at DAM_WALL is 83
+## degrees), where its own points within 60 degrees of it (a rib or a gully turned further keeps its own)
+const WALL_TILT := 0.12
+func _wall_normal(x: float, z: float, nrm: Vector3) -> Vector3:
+	if dam.is_empty() or not (dam["box"] as Rect2).has_point(Vector2(x, z)):
+		return nrm
+	var q := dam_uw(x, z)
+	if absf(q.x) < DAM_UI - 8.0 or q.y < DAM_W0 or q.y > DAM_W1:
+		return nrm
+	var face: Vector2 = -(dam["n"] as Vector2) * signf(q.x)
+	var hz := Vector2(nrm.x, nrm.z)
+	if hz.length() < 1e-4 or hz.normalized().dot(face) < 0.5:
+		return nrm
+	return Vector3(face.x, WALL_TILT, face.y).normalized()
+
+
 ## the site: the axis (scene frame), the river's way there and the foot. The chunks over it are rebuilt
 func set_dam(c: Vector2, way: Vector2, b: float) -> Dictionary:
 	var d := way.normalized()
@@ -2253,6 +2386,7 @@ func set_dam(c: Vector2, way: Vector2, b: float) -> Dictionary:
 	for q: Vector2 in corners:
 		bx = bx.expand(q)
 	dam = {"c": c, "d": d, "n": n, "b": b, "box": bx, "yaw": atan2(d.x, d.y)}
+	wall_faces = not OS.get_cmdline_user_args().has("--no-dam-wall-faces")
 	_invalidate_box_all(bx.position.x, bx.position.y, bx.end.x, bx.end.y)
 	return dam
 

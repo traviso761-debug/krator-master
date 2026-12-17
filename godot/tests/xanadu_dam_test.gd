@@ -14,7 +14,8 @@ extends SceneTree
 ##     there, none below the dam (negatives: past the clip its box reaches ground under the level; the floor below the dam lies
 ##     under the level, so a box reaching it would drown it); the page's pool at the foot in the lakes' material (negative: the
 ##     page's own colour is off it);
-##   - the region's Ālph stops in the block, runs again below it;
+##   - the region's Ālph stops in the block, runs again below it; its drawn ribbon runs from the cascade's foot, unbroken, on the
+##     page's river's course (negative: without the lead it starts 300 m and more below the foot);
 ##   - the page's faces and sheets removed and the dam spanning the cut, its ends in the walls (negative: at the old 0.5 it stops
 ##     short of them);
 ##   - the clergy's levels (xanadu/xa_theodiga.gd) mounted with it at scale 1, under the Dome's deck and over the cut ground
@@ -40,6 +41,28 @@ func ok(name: String, good: bool, detail: String = "") -> void:
 
 
 ## q (the dam's frame) inside one of Theodiga's landform records' outlines, or within `grow` of one
+## the Ālph's runs against the cascade's foot hp: (how far the nearest run's first row stands from it, the worst gap between
+## that run's rows down to 600 m past the dam's block)
+func _lead_measure(region: RefCounted, S: Dictionary, hp: Vector2) -> Vector2:
+	if S.is_empty():
+		return Vector2(INF, INF)
+	var best := INF
+	var best_run: Array = []
+	for r_v: Variant in (region.call("stream_runs", S) as Array):
+		var r: Array = r_v
+		var d0 := Vector2(float(r[0][0]), float(r[0][1])).distance_to(hp)
+		if d0 < best:
+			best = d0
+			best_run = r
+	var gap := 0.0
+	for i in range(1, best_run.size()):
+		var q: Vector2 = region.call("dam_uw", float(best_run[i][0]), float(best_run[i][1]))
+		if q.y > XaRegion.DAM_W1 + 600.0:
+			break
+		gap = maxf(gap, Vector2(float(best_run[i][0]), float(best_run[i][1])).distance_to(Vector2(float(best_run[i - 1][0]), float(best_run[i - 1][1]))))
+	return Vector2(best, gap)
+
+
 func _in_landforms(region: RefCounted, q: Vector2, grow: float) -> bool:
 	var T: Dictionary = region.get("terrace")
 	if T.is_empty():
@@ -419,8 +442,10 @@ func _process(_dt: float) -> bool:
 		var cc := Vector3(cv.r, cv.g, cv.b) if cv is Color else (cv as Vector3)
 		if cc.distance_to(lcv) > 1e-4 or absf(float(sm.get_shader_parameter("roughness")) - 0.05) > 1e-6:
 			bad_w += 1
-	ok("the page's still water drawn as the region's lakes (their colour and roughness, under the region's water node)",
-		matched.size() >= 1 and bad_w == 0, "%s; %d off" % [str(matched), bad_w])
+	var jr: Dictionary = W.get_meta("dam_river_joined", {})
+	var pool_taken := (jr.get("removed", []) as Array).size() >= 2
+	ok("the page's still water drawn as the region's lakes (their colour and roughness, under the region's water node), its pool the Ālph's",
+		matched.size() + (1 if pool_taken else 0) >= 1 and bad_w == 0, "%s; %d off; pool taken %s" % [str(matched), bad_w, str(pool_taken)])
 	var page_col := Vector3(0.018, 0.058, 0.05)
 	ok("  negative: the page's own colour is off the lakes'", page_col.distance_to(lcv) > 0.03, "%.3f" % page_col.distance_to(lcv))
 
@@ -443,6 +468,59 @@ func _process(_dt: float) -> bool:
 		if wb.has(str(((b9 as Dictionary).get("glb", {}) as Dictionary).get("node", ""))) and str((b9 as Dictionary).get("label", "")).contains("Notch's sill"):
 			sill_named = true
 	ok("  negative: the lake at the sill is among them (a split on the comma in its name would have kept it)", sill_named)
+
+	# ONE ĀLPH FROM THE CASCADE'S FOOT (xa_dam.join_river): the region's Ālph's drawn run starts at the cascade's foot and runs
+	# with no row over 40 m from the last down to 600 m past the block; the page's river and pool are gone, the ribbon's head just
+	# under the plunge's foam. The negative: without the lead the Ālph's nearest run below the dam starts over 300 m from the foot
+	var head: Array = jr.get("head", [])
+	var Dm: Dictionary = region.get("dam")
+	var S_alph := {}
+	for S_v: Variant in (region.get("region_streams") as Array):
+		if str((S_v as Dictionary)["id"]) == XaDam.RIVER_ID:
+			S_alph = S_v
+	var hp := Vector2(float(head[0]), float(head[2])) if head.size() == 3 else Vector2(INF, INF)
+	var lead_m := _lead_measure(region, S_alph, hp)
+	var plunge := W.find_child("water_2_plunge", true, false) as MeshInstance3D
+	var py := (plunge.global_transform * plunge.get_aabb()).end.y if plunge != null else INF
+	var under_f := py - float(head[1]) if head.size() == 3 else INF
+	var gone := W.find_child(str((jr.get("removed", ["-"]) as Array)[0]), true, false) == null
+	ok("one Ālph from the cascade's foot: its run starts there and runs on unbroken; the page's river and pool removed",
+		lead_m.x < 30.0 and lead_m.y < 40.0 and gone and pool_taken and under_f > 0.0 and under_f < 0.2,
+		"start %.1f m from the foot, worst row gap %.1f m, %d lead rows, head %.2f m under the foam, removed %s" % [lead_m.x, lead_m.y, int(jr.get("rows", 0)), under_f, str(jr.get("removed", []))])
+	var lead_v: Variant = Dm.get("lead")
+	Dm.erase("lead")
+	var raw_m := _lead_measure(region, S_alph, hp)
+	if lead_v != null:
+		Dm["lead"] = lead_v
+	ok("  negative: without the lead the Ālph below the dam starts %.0f m from the cascade's foot" % raw_m.x, raw_m.x > 300.0)
+
+	# THE DAM'S SHEER WALLS LIT AS ONE FACE (xa_region_ground._wall_normal): on the 4 m grid, the steep vertices of the walls
+	# where the dam's ends sit (|u| 205 to 260, w DAM_D0 to DAM_D1) all face square across the canyon; the negative, their own
+	# normals (central differences, as the mesher takes them) turn tens of degrees from column to column
+	var spread_raw := 0.0
+	var spread_fix := 0.0
+	var n_wall := 0
+	for side: float in [-1.0, 1.0]:
+		var face := -n * side
+		for wi4 in range(int(XaRegion.DAM_D0), int(XaRegion.DAM_D1), 6):
+			for ui4 in range(205, 262, 3):
+				var g4: Vector2 = c + n * (side * ui4) + d * wi4
+				var gx := floorf(g4.x / 4.0) * 4.0
+				var gz := floorf(g4.y / 4.0) * 4.0
+				var hx0 := float(region.call("height_at", gx - 4.0, gz))
+				var hx1 := float(region.call("height_at", gx + 4.0, gz))
+				var hz0 := float(region.call("height_at", gx, gz - 4.0))
+				var hz1 := float(region.call("height_at", gx, gz + 4.0))
+				var raw := Vector3(hx0 - hx1, 8.0, hz0 - hz1).normalized()
+				if raw.y >= 0.35:
+					continue
+				n_wall += 1
+				spread_raw = maxf(spread_raw, absf(rad_to_deg(Vector2(raw.x, raw.z).angle_to(face))))
+				var fx: Vector3 = region.call("_wall_normal", gx, gz, raw)
+				spread_fix = maxf(spread_fix, absf(rad_to_deg(Vector2(fx.x, fx.z).angle_to(face))))
+	ok("the dam's sheer walls lit as one face: every steep vertex beside its ends faces square across the canyon",
+		n_wall >= 20 and spread_fix < 1.0, "%d steep vertices, worst %.2f deg off" % [n_wall, spread_fix])
+	ok("  negative: their own normals turn %.0f deg off it" % spread_raw, spread_raw > 10.0)
 	# ---------------------------------------------------------------- the clergy's levels (xanadu/xa_theodiga.gd, 2026-12-08)
 	# mounted with the ruin at the world's scale: the dam's frame at scale 1 (full-size storeys in the 0.7 shell), every unit and
 	# piece drawn; their tops under the Dome's deck (foot + 420 x 0.7); their floors over the ground where the canyon is cut
