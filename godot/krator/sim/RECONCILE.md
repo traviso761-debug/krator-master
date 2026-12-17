@@ -444,6 +444,36 @@ The audit comes first, so every later step is measured. Each step keeps every to
    store and the ledger. Skywatch moves with its clock (step 2's decision); its sections are already the module's.
 4. **Money.** The day's close, the EMA price and the shop record in `ktown_money`. KMoney for Battered Port, Erewhon and
    Girder.
+   **Done (2026-12-16).** `town/ktown_money.gd` gains the accounts' side, taken from Esper and proved on it:
+   `open_account` (an account and its opening mint), `balance` and `pay` (major units, floored to whole hundredths, as
+   much as the payer holds), `mirror_off` (M1's line for a field off its account), `day_close` (each till past its
+   float pays the rest to the treasury as dues, then each earner a wage of min(cap, what the treasury holds over its
+   reserve over the earners); a host passes its own `_pay` to keep its mirrors), `ema_prices` (Skywatch's and Battered
+   Port's moving-average price: the usual holding moves toward the stock by hrs over the memory, the factor
+   sqrt(usual / held) clamped), `shop_lines` (a shop's prices, buy-backs, room and items for KTrade, listed by stock or
+   all), `shop_open` (the record with its ledger opened once and kept after), `trade_coin` and `book_trade` (the
+   player's trade in the town's books). Esper (`_bal`, `_pay`, `shop_record`, `book_player_trade`, `_end_of_day`),
+   Battered Port and Erewhon (their opening accounts, `_pay`, `_mirror`'s balance, `money_mirror_off`, `shop_record`,
+   `book_player_trade`, the day's close, Battered Port's `_tick_prices`), Skywatch (`_tick_prices`, `shop_record`,
+   `book_player_trade`) and Longsong (`shop_record`, `book_player_trade`) call it; their copies are gone. Longsong's
+   shop record re-opened its KTrade ledger on every call (so a trade's ledger never outlived the next look at the
+   shop); it is now kept, as Esper's was. Girder is on KMoney: the Scrap-Wardens' treasury, Gördar Market's till, a
+   purse a household (the citizens' 5200 Talents shared by members, in whole cents) and a band (empty: a band brings
+   goods, not the town's coin), the player's purse; a household pays its 5% market dues into the till from its purse
+   (they came out of the loose `citizens` pool), the till closes to the treasury nightly past a float of 20, and the
+   player buys at the market through KTrade (`shop_record` over the stalls' stock at the day's price, `get_player_inv`,
+   `book_player_trade`; `player_buy_from_market` goes through it). `money`'s treasury, tills and citizens and each
+   purse mirror the balances (`money_mirror_off`); Pinnacle Rock, a subclass, has all of it. Girder's adapter reads
+   the accounts and trades once. `tests/sim/ktown_test.gd` `_money_accounts` covers the module (96 / 0).
+   Two-day audits, before -> after (the before on this branch with the old files): Esper 24 / 1 / 0 -> the same, its
+   output identical line for line (C6b); Battered Port 21 / 2 / 2 -> identical (C11 4, I2 1); Erewhon 22 / 0 / 3 ->
+   identical; Skywatch 21 / 2 / 2 -> identical (C9 1, I2 4); Longsong 22 / 3 / 0 -> identical (C9 7, I2 5, I3 797); Girder 11 / 14 / 0 -> 13 / 12 / 0
+   (M1 and T1 pass, every other count unchanged); Pinnacle Rock 11 / 14 / 0 -> 13 / 12 / 0 (M1 and T1 pass; C1, C11 and I2 moved by 3, 15 and 2, within the
+   Girder family's run-to-run noise, section 3.1, every verdict the same); Mav's Refuge, read through Girder's adapter
+   with no accounts of its own, 11 / 14 / 0 as in step 2 (M1 and T1
+   fail as before: its money is still loose; KMoney for Mav's comes with its rebuild). (A fresh worktree needs Longsong's and
+   Battered Port's ground data from LFS: `git lfs pull --include="godot/data/oidong-valley/**,godot/data/battered-port/**"`;
+   without them their sims do not come up.)
 5. **The walk graph and places.** `ktown_walk` and `ktown_places`: Longsong first (it is already AStar3D), then Esper,
    Battered Port, Skywatch. Girder's teleports end here.
 6. **Needs, meals, carriers, work.** One module each, town by town.

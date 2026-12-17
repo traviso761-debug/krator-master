@@ -10582,17 +10582,8 @@ func _tick_news_daily(day_n: int, now_min: float) -> void:
 
 ## once an hour: the town's stock of each good against its slow average, and the price that makes
 func _tick_prices(hrs: float) -> void:
-	var hold: Dictionary = get_total_city_holdings()
-	var k: float = clampf(hrs / PRICE_MEMORY_H, 0.0, 1.0)
-	for g: String in ALL_GOODS:
-		var h: float = float(hold.get(g, 0.0))
-		if not _price_ref.has(g):
-			_price_ref[g] = h
-			_price_fac[g] = 1.0
-			continue
-		var ref: float = float(_price_ref[g]) + (h - float(_price_ref[g])) * k
-		_price_ref[g] = ref
-		_price_fac[g] = clampf(sqrt(ref / maxf(h, maxf(0.08 * ref, 0.5))), PRICE_MIN, PRICE_MAX) if ref >= 2.0 else 1.0
+	KTownMoney.ema_prices(get_total_city_holdings(), ALL_GOODS, _price_ref, _price_fac, hrs,
+		{"memory_h": PRICE_MEMORY_H, "lo": PRICE_MIN, "hi": PRICE_MAX})
 
 
 ## what a good costs here now, as a multiple of its usual price
@@ -10981,23 +10972,22 @@ func keeper_shop_here(cit_idx: int) -> String:
 ## a shop as KTrade's record: its stock (the place's own), prices in rupees, what it buys, its stores' room, its till
 func shop_record(pid: String) -> Dictionary:
 	var p: Dictionary = places[pid]
-	var prices: Dictionary = {}
-	var buys: Dictionary = {}
-	var room: Dictionary = {}
-	var items: Dictionary = {}
-	for g_v: Variant in p.get("shop", []):
-		var g: String = str(g_v)
-		var spec: Dictionary = SkywatchItemCatalogScript.ITEM_SPECS.get(g, {}) as Dictionary
-		if not spec.has("price_t"):
-			continue
-		var each: int = _mr(float(spec["price_t"]) * price_factor(g))
-		prices[g] = each
-		buys[g] = int(each * SHOP_BUY_SHARE)
-		room[g] = floorf(get_place_remaining_units_for_good(pid, g, "stock"))
-		items[g] = item_of(g)
+	var room_of := func(g: String) -> float: return get_place_remaining_units_for_good(pid, g, "stock")
+	var item := func(g: String) -> String: return item_of(g)
+	var ln: Dictionary = KTownMoney.shop_lines(p.get("shop", []), p["stock"], _shop_unit_r,
+		{"listed": "all", "buy_all": SHOP_BUY_SHARE, "room": room_of, "item": item, "min_each": 0, "buy_min": 0})
 	var ki: int = int(p.get("keeper", -1))
 	return {"id": pid, "name": str(p.get("name", pid)), "keeper": str(citizens[ki]["name"]) if ki >= 0 else "",
-		"till": "till:" + pid, "currency": "rupee", "stock": p["stock"], "prices": prices, "buys": buys, "room": room, "items": items}
+		"till": "till:" + pid, "currency": "rupee", "stock": p["stock"], "prices": ln["prices"], "buys": ln["buys"], "room": ln["room"],
+		"items": ln["items"]}
+
+
+## a good's shop price in rupees now (its usual price in Talents by the price factor), -1 if it has none
+func _shop_unit_r(g: String) -> float:
+	var spec: Dictionary = SkywatchItemCatalogScript.ITEM_SPECS.get(g, {}) as Dictionary
+	if not spec.has("price_t"):
+		return -1.0
+	return float(spec["price_t"]) * price_factor(g) * RUPEES_PER_TALENT
 
 
 ## the player's bag (made when first wanted: the law makes it too)
@@ -11010,11 +11000,13 @@ func get_player_inv() -> RefCounted:
 ## the player's trade at a shop, as the town's books see it: what was bought left the town's holdings for the player's
 ## own, what was sold came into them
 func book_player_trade(kind: String, good: String, n: int) -> void:
-	if kind == "buy":
-		(ledger["exported"] as Dictionary)[good] = float((ledger["exported"] as Dictionary).get(good, 0.0)) + float(n)
-	elif kind == "sell":
-		(ledger["imported"] as Dictionary)[good] = float((ledger["imported"] as Dictionary).get(good, 0.0)) + float(n)
+	KTownMoney.book_trade(_ledger_col_add, kind, good, n)
 	metrics["player_trades"] = int(metrics.get("player_trades", 0)) + 1
+
+
+## one of the ledger's columns ({good: amount}) moved by q
+func _ledger_col_add(col: String, good: String, q: float) -> void:
+	(ledger[col] as Dictionary)[good] = float((ledger[col] as Dictionary).get(good, 0.0)) + q
 
 
 ## the player does one of them. -> {line: what is said back, ok}

@@ -10,6 +10,8 @@ const KTownMoney := preload("res://krator/sim/town/ktown_money.gd")
 const KTownRota := preload("res://krator/sim/town/ktown_rota.gd")
 const KTownStore := preload("res://krator/sim/town/ktown_store.gd")
 const KMover := preload("res://krator/kmover.gd")
+const KMoney := preload("res://krator/items/kmoney.gd")
+const KTrade := preload("res://krator/items/ktrade.gd")
 
 var passed := 0
 var failed := 0
@@ -29,6 +31,7 @@ func _initialize() -> void:
 	_govern()
 	_spoil()
 	_money()
+	_money_accounts()
 	_rota()
 	_abstract()
 	_trade()
@@ -134,6 +137,78 @@ func _money() -> void:
 	ok("level: takings short of wages raise the markup, at most a step", is_equal_approx(KTownMoney.markup_level(1.2, 100.0, 50.0), 1.26))
 	ok("level: never under 1", KTownMoney.markup_level(1.0, 100.0, 300.0) == 1.0)
 	ok("spend: past its reserve a household spends a share", is_equal_approx(KTownMoney.spend_budget(30.0, 1.0, 4, {"reserve": 5.0, "share": 0.1}), 1.0) and KTownMoney.spend_budget(10.0, 1.0, 4) == 0.0)
+
+
+
+## the accounts' side of ktown_money (RECONCILE.md step 4): opening, paying, the mirrors, the day's close, the moving-average
+## price, the shop record and the player's trade
+func _money_accounts() -> void:
+	var km: RefCounted = KMoney.new({"talent": {"name": "Izani Talent", "talent": 1.0}})
+	var acct := func(id: String, kind: String, opening: float) -> void:
+		KTownMoney.open_account(km, {"id": id, "owner": id, "kind": kind, "currency": "talent", "settlement": "t", "name": id}, opening)
+	acct.call("treasury", "treasury", 100.0)
+	acct.call("till:a", "workplace", 35.5)
+	acct.call("till:b", "workplace", 5.0)
+	acct.call("hh:1", "household", 0.0)
+	acct.call("hh:2", "household", 0.0)
+	km.call("open_books")
+	ok("open: the opening balance is minted", KTownMoney.balance(km, "treasury") == 100.0 and KTownMoney.balance(km, "till:a") == 35.5)
+	ok("pay: as much as the payer holds, in whole hundredths", is_equal_approx(KTownMoney.pay(km, "till:b", "hh:1", 7.256, "x"), 5.0)
+		and KTownMoney.balance(km, "till:b") == 0.0)
+	ok("pay: nothing to oneself or of nothing", KTownMoney.pay(km, "hh:1", "hh:1", 1.0, "x") == 0.0 and KTownMoney.pay(km, "hh:1", "hh:2", 0.001, "x") == 0.0)
+	KTownMoney.pay(km, "hh:1", "till:b", 5.0, "back")
+	# the day's close: till a pays 15.5 over its float of 20; the treasury then holds 115.5, 55.5 over its reserve of 60,
+	# so three earners (hh:1 twice) would get 18.5 each, capped at 2.5
+	var w: float = KTownMoney.day_close(km, ["till:a", "till:b", ""], "treasury", ["hh:1", "hh:2", "hh:1"], {"float": 20.0, "cap": 2.5, "reserve": 60.0})
+	ok("close: the tills' takings past their float to the treasury", KTownMoney.balance(km, "till:a") == 20.0 and KTownMoney.balance(km, "till:b") == 5.0)
+	ok("close: the wage capped, an earner listed twice paid twice", w == 2.5 and KTownMoney.balance(km, "hh:1") == 5.0
+		and KTownMoney.balance(km, "hh:2") == 2.5 and is_equal_approx(KTownMoney.balance(km, "treasury"), 108.0))
+	var w2: float = KTownMoney.day_close(km, [], "treasury", ["hh:2"], {"cap": 100.0, "reserve": 100.0})
+	ok("close: the wage is what the treasury holds over its reserve", is_equal_approx(w2, 8.0) and is_equal_approx(KTownMoney.balance(km, "treasury"), 100.0))
+	ok("close: no earners, no wage", KTownMoney.day_close(km, [], "treasury", []) == -1.0)
+	var paid_by := []
+	var payer := func(f: String, t: String, a: float, why: String) -> float:
+		paid_by.append(why)
+		return KTownMoney.pay(km, f, t, a, why)
+	KTownMoney.day_close(km, ["till:a"], "treasury", ["hh:2"], {"float": 10.0, "reserve": 0.0}, payer)
+	ok("close: the host's own pay is used when given (its mirrors)", paid_by == ["dues", "wages"], str(paid_by))
+	ok("books: every payment closes", (km.call("check") as Array).is_empty(), str(km.call("check")))
+	ok("mirror: a field off its account is named", KTownMoney.mirror_off(km, [["till:a", 10.0], ["hh:2", 0.0]]).size() == 1
+		and KTownMoney.mirror_off(km, [["till:a", 10.004]]).is_empty())
+	# the moving-average price: the first tick sets the usual; half the usual is dearer, a hardly-held good keeps its price
+	var ref := {}
+	var fac := {}
+	KTownMoney.ema_prices({"grain": 100.0, "salt": 1.0}, ["grain", "salt"], ref, fac, 1.0)
+	ok("ema: the first look is the usual", float(ref["grain"]) == 100.0 and float(fac["grain"]) == 1.0)
+	KTownMoney.ema_prices({"grain": 50.0, "salt": 1.0}, ["grain", "salt"], ref, fac, 48.0, {"memory_h": 48.0})
+	ok("ema: a full memory moves the usual to the stock", float(ref["grain"]) == 50.0 and float(fac["grain"]) == 1.0)
+	KTownMoney.ema_prices({"grain": 25.0, "salt": 1.0}, ["grain", "salt"], ref, fac, 12.0, {"memory_h": 48.0})
+	ok("ema: short of its usual a good is dear", is_equal_approx(float(ref["grain"]), 43.75) and is_equal_approx(float(fac["grain"]), sqrt(43.75 / 25.0))
+		and float(fac["salt"]) == 1.0, str(fac))
+	KTownMoney.ema_prices({"grain": 0.0}, ["grain"], ref, fac, 0.0, {"lo": 0.6, "hi": 2.2})
+	ok("ema: clamped", float(fac["grain"]) == 2.2)
+	# the shop: listed by stock or buy-back; the price by the markup in hundredths; room for what it buys back
+	var unit := func(g: String) -> float: return {"bread": 0.5, "salt": 1.0, "wool": 2.0}.get(g, -1.0)
+	var room := func(_g: String) -> float: return 12.7
+	var ln: Dictionary = KTownMoney.shop_lines(["bread", "salt", "wool", "gold"], {"bread": 3.0, "salt": 0.5, "gold": 9.0}, unit,
+		{"markup": 1.2, "buys": {"wool": 0.5}, "room": room})
+	ok("shop: a good held or bought back is listed, one unpriced is not", (ln["prices"] as Dictionary).keys() == ["bread", "wool"], str(ln["prices"]))
+	ok("shop: price in hundredths by the markup, buy-back at its share", int(ln["prices"]["bread"]) == 60 and int(ln["buys"]["wool"]) == 120
+		and float(ln["room"]["wool"]) == 12.0 and str(ln["items"]["bread"]) == "bread")
+	var ln2: Dictionary = KTownMoney.shop_lines(["bread", "salt"], {}, unit, {"listed": "all", "buy_all": 0.5, "buy_min": 0})
+	ok("shop: every priced good listed and bought back when asked", (ln2["prices"] as Dictionary).size() == 2 and int(ln2["buys"]["salt"]) == 50)
+	var rec := {"id": "m", "till": "till:a", "currency": "talent", "stock": {"bread": 3.0}, "prices": ln["prices"], "buys": {}, "items": {}}
+	var shop: Dictionary = KTownMoney.shop_open(km, {}, rec)
+	var r: Dictionary = KTrade.buy(km, shop, null, "hh:1", "bread", 2)
+	var again: Dictionary = KTownMoney.shop_open(km, shop, {"id": "m", "till": "till:a", "currency": "talent", "stock": shop["stock"], "prices": ln["prices"]})
+	ok("shop: the ledger is kept from the record before, so the trades since add up", bool(r["ok"]) and (again["ledger"] as Array).size() == 1
+		and bool(KTrade.ledger(km, again)["ok"]), str(KTrade.ledger(km, again)))
+	ok("trade: the coin at the shop's price", is_equal_approx(KTownMoney.trade_coin(shop, "bread", 2), 1.2))
+	var booked := {}
+	var book := func(col: String, g: String, q: float) -> void: booked[col + ":" + g] = q
+	KTownMoney.book_trade(book, "buy", "bread", 2)
+	KTownMoney.book_trade(book, "sell", "wool", 3)
+	ok("trade: a purchase leaves the town's books, a sale comes in", booked == {"exported:bread": 2.0, "imported:wool": 3.0}, str(booked))
 
 
 func _rota() -> void:

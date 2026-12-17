@@ -22,6 +22,7 @@ const KTownSpoil := preload("res://krator/sim/town/ktown_spoil.gd")
 const KItems := preload("res://krator/items/kitems.gd")
 const KInventory := preload("res://krator/items/kinventory.gd")
 const KTrade := preload("res://krator/items/ktrade.gd")
+const KTownMoney := preload("res://krator/sim/town/ktown_money.gd")
 ## the market's trade with the player (krator/items/ktrade.gd, the trade screen): a kg is the unit; it sells at its
 ## price and a markup, and buys these goods back at a share of it
 const SHOP_MARKUP := 1.2
@@ -1252,23 +1253,20 @@ static func _sample_polyline(pts: Array, u: float) -> Dictionary:
 ## back, its containers' room, the tea houses' till
 func shop_record() -> Dictionary:
 	var stk: Dictionary = (depots["market"] as Dictionary)["stock"]
-	var prices := {}
-	var buys := {}
-	var room := {}
-	var items := {}
-	for g: String in ALL_GOODS:
-		if float(stk.get(g, 0.0)) >= 1.0 or SHOP_BUYS.has(g):
-			var each := maxi(1, int(round(float(prices_kg(g)) * SHOP_MARKUP * KMoney.MINOR)))
-			prices[g] = each
-			if SHOP_BUYS.has(g):
-				buys[g] = maxi(1, int(float(each) * float(SHOP_BUYS[g])))
-				room[g] = floorf(room_for("market", g))
-			items[g] = "longsong_" + g
-	_shop = {"id": "market", "name": str((depots["market"] as Dictionary)["name"]), "keeper": "the market's traders",
-		"till": "till:longsong_tea", "currency": CURRENCY, "stock": stk, "prices": prices, "buys": buys, "room": room, "items": items}
-	if not _shop.has("ledger"):
-		KTrade.open_shop(kmoney, _shop)
+	var ln: Dictionary = KTownMoney.shop_lines(ALL_GOODS, stk, prices_kg, {"markup": SHOP_MARKUP, "buys": SHOP_BUYS,
+		"room": _market_room, "item": _shop_item})
+	_shop = KTownMoney.shop_open(kmoney, _shop, {"id": "market", "name": str((depots["market"] as Dictionary)["name"]),
+		"keeper": "the market's traders", "till": "till:longsong_tea", "currency": CURRENCY, "stock": stk, "prices": ln["prices"],
+		"buys": ln["buys"], "room": ln["room"], "items": ln["items"]})
 	return _shop
+
+
+func _market_room(g: String) -> float:
+	return room_for("market", g)
+
+
+func _shop_item(g: String) -> String:
+	return "longsong_" + g
 
 
 func prices_kg(g: String) -> float:
@@ -1283,10 +1281,7 @@ func get_player_inv() -> RefCounted:
 
 ## the player's trade, as the books see it: what was bought left the monastery's holdings, what was sold came in
 func book_player_trade(kind: String, good: String, n: int) -> void:
-	if kind == "buy":
-		_book("exported", good, float(n))
-	elif kind == "sell":
-		_book("imported", good, float(n))
+	KTownMoney.book_trade(_book, kind, good, n)
 	metrics["player_trades"] = int(metrics.get("player_trades", 0)) + 1
 
 

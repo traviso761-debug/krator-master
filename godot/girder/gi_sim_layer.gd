@@ -14,6 +14,11 @@ extends Node3D
 const KSeatsScript := preload("res://krator/kseats.gd")
 const KCorpsesScript := preload("res://krator/kcorpses.gd")
 const KSimNames := preload("res://krator/ksim_names.gd")
+const KMoney := preload("res://krator/items/kmoney.gd")
+const KItems := preload("res://krator/items/kitems.gd")
+const KInventory := preload("res://krator/items/kinventory.gd")
+const KTrade := preload("res://krator/items/ktrade.gd")
+const KTownMoney := preload("res://krator/sim/town/ktown_money.gd")
 const MRLayout := preload("res://mavs_refuge/mr_layout.gd")
 
 signal trade_completed(good: String, kg: float, talents: float)
@@ -159,7 +164,22 @@ var money: Dictionary = {
 	"imported": 0.0,
 	"exported": 0.0,
 	"stolen": 0.0,
+	"tills": 0.0,
 }
+
+## the money on KMoney accounts (RECONCILE.md section 5 step 4): the treasury, the market's till, a household's purse, a
+## band's purse, the player's purse. Every payment is `_pay`; `money`'s treasury, tills and citizens and a household's
+## `purse` are mirrors of the balances (`money_mirror_off` is M1's check)
+const CURRENCY := "talent"
+const TREASURY := "girder:treasury"
+const MARKET_TILL := "till:girder_market"
+const PLAYER_PURSE := 60.0
+const MARKET_DUES := 0.05          # a household pays the market this share of what it takes from the stalls
+const TILL_FLOAT := 20.0           # the market keeps this in its till at the day's close, the rest to the treasury
+var kmoney: RefCounted = null
+var player_inv: RefCounted = null
+var _shop := {}
+var _purse_of := {}                # account id -> the household (or band) whose `purse` mirrors it
 
 var metrics: Dictionary = {
 	"population": 0,
@@ -227,6 +247,7 @@ func setup_simulation(
 	_populate_named_citizens_and_households()
 	_init_rural_convoys_and_porters()
 	_init_price_baselines()
+	_open_money()
 	_reset_conservation_ledger()
 	_init_room_occupancy_bindings()
 	_setup_external_crowd(immediate_spawns)
@@ -1126,7 +1147,7 @@ func _reset_conservation_ledger() -> void:
 			"spoiled": 0.0,
 			"stolen": 0.0,
 		}
-	money["opening"] = float(money["treasury"]) + float(money["citizens"])
+	money["opening"] = float(money["treasury"]) + float(money["citizens"]) + float(money["tills"])
 	money["imported"] = 0.0
 	money["exported"] = 0.0
 	money["stolen"] = 0.0
@@ -1150,7 +1171,7 @@ func get_ledger_report() -> Dictionary:
 			"residual": res,
 		}
 
-	var m_closing: float = float(money["treasury"]) + float(money["citizens"])
+	var m_closing: float = float(money["treasury"]) + float(money["citizens"]) + float(money.get("tills", 0.0))
 	var m_expected: float = float(money["opening"]) + float(money["imported"]) - float(money["exported"]) - float(money["stolen"])
 	var m_res: float = absf(m_expected - m_closing)
 	max_res = maxf(max_res, m_res)
@@ -1205,6 +1226,7 @@ func register_nomad_band_unit(
 		"tools_cond": 0.92,
 	}
 	nomad_households.append(nhh)
+	_open_band_purse(nhh)
 
 	var cult_p: String = str(band_info.get("naming_culture", band_info.get("culture_pack", "beast_riders")))
 	var people_s: String = "izani" if cult_p == "izani" else ("geomancers" if cult_p in ["geomancers", "yuni"] else "beast_riders")
@@ -1535,6 +1557,8 @@ func _tick_slice(dt_m: float) -> void:
 		for cg: String in CLOTHES_GOODS:
 			_consume_world_hold_good(cg, 1.05, "wear")
 		_consume_world_hold_good("fungus_ale", 2.0, "ale")
+		# the day's close: the market's till past its float to the treasury (Girder pays no town wages)
+		KTownMoney.day_close(kmoney, [MARKET_TILL], TREASURY, [], {"float": TILL_FLOAT}, _pay)
 		if corpses != null:
 			corpses.call("tick", clock_min)
 
@@ -1546,9 +1570,9 @@ func _serve_household_meal(hh: Dictionary, is_nomad_hh: bool = false) -> void:
 	var pantry: Dictionary = hh["pantry"]
 	for fg: String in FOOD_GOODS:
 		if float(pantry.get(fg, 0.0)) < 0.45:
-			_restock_pantry_good(pantry, fg, 1.2)
+			_restock_pantry_good(pantry, fg, 1.2, _acct_hh(hh))
 	if float(pantry.get("lamp_oil", 0.0)) < 0.10:
-		_restock_pantry_good(pantry, "lamp_oil", 0.45)
+		_restock_pantry_good(pantry, "lamp_oil", 0.45, _acct_hh(hh))
 
 	var avail_foods: Array[String] = []
 	for fg2: String in FOOD_GOODS:
@@ -1593,16 +1617,15 @@ func _serve_household_meal(hh: Dictionary, is_nomad_hh: bool = false) -> void:
 			nds["drink"] = clampf(float(nds["drink"]) + 24.0, 0.0, 100.0)
 
 
-func _restock_pantry_good(pantry: Dictionary, good: String, want_kg: float) -> void:
+func _restock_pantry_good(pantry: Dictionary, good: String, want_kg: float, acct: String = "") -> void:
 	for ms_v: Variant in interiors.get("market_stalls"):
 		var ms: Dictionary = ms_v
 		if str(ms["good"]) == good and float(ms.get("stock_kg", 0.0)) >= want_kg:
 			ms["stock_kg"] = float(ms["stock_kg"]) - want_kg
 			pantry[good] = float(pantry.get(good, 0.0)) + want_kg
 			metrics["market_sales"] = int(metrics["market_sales"]) + 1
-			var fee_t: float = minf(float(money["citizens"]), want_kg * get_unit_price(good) * 0.05)
-			money["citizens"] = float(money["citizens"]) - fee_t
-			money["treasury"] = float(money["treasury"]) + fee_t
+			if acct != "":
+				_pay(acct, MARKET_TILL, want_kg * get_unit_price(good) * MARKET_DUES, "market dues")
 			return
 	for hid_k: Variant in holds.keys():
 		var hd: Dictionary = holds[hid_k]
@@ -2211,22 +2234,177 @@ func find_actors_by_name(query: String) -> Array[Dictionary]:
 
 
 # ---------------------------------------------------------------------------
+# 6b. Money on KMoney accounts, and the market as the trade window's shop
+# ---------------------------------------------------------------------------
+func _acct_hh(hh: Dictionary) -> String:
+	return "hh:" + str(hh["id"])
+
+
+## the accounts opened with what each holds now (minted: the opening balances). The citizens' 5200 Talents are shared
+## among the households by their members (the last takes what the cents leave); the bands come with empty purses
+func _open_money() -> void:
+	kmoney = KMoney.new({CURRENCY: {"name": "Izani Talent", "talent": 1.0}})
+	KTownMoney.open_account(kmoney, {"id": TREASURY, "owner": "girder:wardens", "kind": "treasury", "currency": CURRENCY,
+		"settlement": "girder", "name": "the Scrap-Wardens' treasury"}, float(money["treasury"]))
+	KTownMoney.open_account(kmoney, {"id": MARKET_TILL, "owner": "girder_market", "owned_by": TREASURY, "kind": "workplace",
+		"currency": CURRENCY, "settlement": "girder", "name": "Gördar Market"}, 0.0)
+	var heads := 0
+	for hh: Dictionary in households:
+		heads += (hh["members"] as Array).size()
+	var pool: float = float(money["citizens"])
+	var left: int = int(round(pool * KMoney.MINOR))
+	_purse_of.clear()
+	for k in range(households.size()):
+		var hh2: Dictionary = households[k]
+		var share: int = left if k == households.size() - 1 else int(floor(pool * float((hh2["members"] as Array).size()) / float(maxi(heads, 1)) * KMoney.MINOR))
+		share = mini(share, left)
+		left -= share
+		hh2["purse"] = float(share) / float(KMoney.MINOR)
+		KTownMoney.open_account(kmoney, {"id": _acct_hh(hh2), "owner": str(hh2["id"]), "kind": "household", "currency": CURRENCY,
+			"settlement": "girder", "name": "the household %s" % str(hh2["id"])}, float(hh2["purse"]))
+		_purse_of[_acct_hh(hh2)] = hh2
+	for nhh: Dictionary in nomad_households:
+		_open_band_purse(nhh)
+	KTownMoney.open_account(kmoney, {"id": "player", "owner": "player", "kind": "player", "currency": CURRENCY, "name": "your purse"}, PLAYER_PURSE)
+	for id: String in kmoney.get("order"):
+		_mirror(id)
+	kmoney.call("open_books")
+	var specs := {}
+	for g: String in GOODS:
+		specs["girder_" + g] = {"label": g.replace("_", " ").capitalize(), "unit_kg": 1.0, "food": g in FOOD_GOODS, "stack": 50}
+	KItems.register_goods(specs)
+
+
+## a band's purse, empty: what a band brings is its goods, not the town's coin
+func _open_band_purse(nhh: Dictionary) -> void:
+	nhh["purse"] = 0.0
+	if kmoney == null or kmoney.call("has", _acct_hh(nhh)):
+		return
+	KTownMoney.open_account(kmoney, {"id": _acct_hh(nhh), "owner": str(nhh["id"]), "kind": "household", "currency": CURRENCY,
+		"settlement": "girder", "name": str(nhh.get("band_name", nhh["id"]))}, 0.0)
+	_purse_of[_acct_hh(nhh)] = nhh
+
+
+## pay as much of `amount` as `from` holds -> what was paid; both mirrors set from the balances
+func _pay(from: String, to: String, amount: float, why: String) -> float:
+	var k: float = KTownMoney.pay(kmoney, from, to, amount, why)
+	if kmoney != null and from != to:
+		_mirror(from)
+		_mirror(to)
+	return k
+
+
+## an account's balance written into the field the sim reads for it (the citizens' total moves by the purse's change)
+func _mirror(id: String) -> void:
+	var v: float = KTownMoney.balance(kmoney, id)
+	if id == TREASURY:
+		money["treasury"] = v
+	elif id == MARKET_TILL:
+		money["tills"] = v
+	elif _purse_of.has(id):
+		var hh: Dictionary = _purse_of[id]
+		money["citizens"] = float(money["citizens"]) + v - float(hh.get("purse", 0.0))
+		hh["purse"] = v
+
+
+## M1's mirror check: each field the sim reads equal to its account's balance (a write past `_pay` shows here)
+func money_mirror_off() -> Array:
+	if kmoney == null:
+		return []
+	var pairs: Array = [[TREASURY, float(money["treasury"])], [MARKET_TILL, float(money["tills"])]]
+	var tot := 0.0
+	for id: String in _purse_of:
+		var hh: Dictionary = _purse_of[id]
+		pairs.append([id, float(hh["purse"])])
+		tot += KTownMoney.balance(kmoney, id)
+	var out: Array = KTownMoney.mirror_off(kmoney, pairs)
+	if absf(tot - float(money["citizens"])) > 0.01:
+		out.append("the households hold %.2f, money.citizens %.2f" % [tot, float(money["citizens"])])
+	return out
+
+
+## the market's stalls as one stock: {good: kg on the stalls}
+func _market_stock() -> Dictionary:
+	var stk := {}
+	for ms_v: Variant in interiors.get("market_stalls"):
+		var ms: Dictionary = ms_v
+		var g: String = str(ms["good"])
+		if float(ms.get("stock_kg", 0.0)) > 0.0:
+			stk[g] = float(stk.get(g, 0.0)) + float(ms["stock_kg"])
+	return stk
+
+
+func _shop_unit(g: String) -> float:
+	return get_unit_price(g) if BASE_PRICES.has(g) else -1.0
+
+
+func _shop_item(g: String) -> String:
+	return "girder_" + g
+
+
+## Gördar Market as KTrade's shop: its stalls' stock (kg), prices in hundredths of a Talent a kg at the day's price, its
+## till; it buys nothing back
+func shop_record(_pid: String = "") -> Dictionary:
+	if kmoney == null or interiors == null:
+		return {}
+	var stk := _market_stock()
+	var ln: Dictionary = KTownMoney.shop_lines(stk.keys(), stk, _shop_unit, {"item": _shop_item})
+	_shop = KTownMoney.shop_open(kmoney, _shop, {"id": "girder_market", "name": "Gördar Market", "keeper": "the stallholders",
+		"till": MARKET_TILL, "currency": CURRENCY, "stock": stk, "prices": ln["prices"], "buys": {}, "room": {}, "items": ln["items"]})
+	return _shop
+
+
+func get_player_inv() -> RefCounted:
+	if player_inv == null:
+		player_inv = KInventory.new(30.0)
+	return player_inv
+
+
+## the player's trade as the town's books see it: the stalls give up what was bought (KTrade took it from the shop's
+## view of them), the goods left the town's holdings and the player's coin came into the town's money
+func book_player_trade(kind: String, good: String, n: int) -> void:
+	var coin: float = KTownMoney.trade_coin(_shop, good, n)
+	KTownMoney.book_trade(_book_ledger, kind, good, n)
+	var left := float(n)
+	for ms_v: Variant in interiors.get("market_stalls"):
+		var ms: Dictionary = ms_v
+		if str(ms["good"]) != good or left <= 0.0:
+			continue
+		if kind == "buy":
+			var t: float = minf(left, float(ms.get("stock_kg", 0.0)))
+			ms["stock_kg"] = float(ms.get("stock_kg", 0.0)) - t
+			left -= t
+		else:
+			ms["stock_kg"] = float(ms.get("stock_kg", 0.0)) + left
+			left = 0.0
+	if kind == "buy":
+		money["imported"] = float(money["imported"]) + coin
+	elif kind == "sell":
+		money["exported"] = float(money["exported"]) + coin
+	_mirror(MARKET_TILL)
+	metrics["market_sales"] = int(metrics["market_sales"]) + 1
+
+
+func _book_ledger(col: String, good: String, q: float) -> void:
+	(ledger[good] as Dictionary)[col] = float((ledger[good] as Dictionary)[col]) + q
+
+
+# ---------------------------------------------------------------------------
 # 7. Barter, Theft (`KCrime`), `KratorNpcTalk` & `KratorSelectionStatus` APIs
 # ---------------------------------------------------------------------------
 func player_buy_from_market(good: String, kg: float = 2.0) -> Dictionary:
-	for ms_v: Variant in interiors.get("market_stalls"):
-		var ms: Dictionary = ms_v
-		if str(ms["good"]) == good and float(ms.get("stock_kg", 0.0)) >= kg:
-			var unit_p: float = get_unit_price(good)
-			var cost_t: float = snappedf(kg * unit_p, 0.01)
-			ms["stock_kg"] = float(ms["stock_kg"]) - kg
-			(ledger[good] as Dictionary)["exported"] = float((ledger[good] as Dictionary)["exported"]) + kg
-			money["treasury"] = float(money["treasury"]) + cost_t
-			money["imported"] = float(money["imported"]) + cost_t
-			metrics["market_sales"] = int(metrics["market_sales"]) + 1
-			trade_completed.emit(good, kg, cost_t)
-			return {"ok": true, "good": good, "kg": kg, "cost_talents": cost_t, "unit_price": unit_p}
-	return {"ok": false, "reason": "Out of stock"}
+	var shop := shop_record()
+	var n: int = maxi(1, int(round(kg)))
+	if shop.is_empty() or not (shop["prices"] as Dictionary).has(good) or float((shop["stock"] as Dictionary).get(good, 0.0)) < float(n):
+		return {"ok": false, "reason": "Out of stock"}
+	var unit_p: float = get_unit_price(good)
+	var r: Dictionary = KTrade.buy(kmoney, shop, get_player_inv(), "player", good, n)
+	if not bool(r["ok"]):
+		return {"ok": false, "reason": str(r["why"])}
+	book_player_trade("buy", good, n)
+	var cost_t: float = float(r["got"]) / float(KMoney.MINOR)
+	trade_completed.emit(good, float(n), cost_t)
+	return {"ok": true, "good": good, "kg": float(n), "cost_talents": cost_t, "unit_price": unit_p}
 
 
 func player_steal_from_nearest_hold(pos: Vector3, max_dist: float = 4.5) -> Dictionary:

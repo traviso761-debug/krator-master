@@ -631,6 +631,7 @@ func _sum_goods() -> Dictionary:
 ## road account while it is here, the player's purse. Every payment is `_pay`, and the old fields (money["treasury"],
 ## a place's cash, a purse) mirror the balances it moves, read by the panels as before (RECONCILE step 2)
 const KMoney := preload("res://krator/items/kmoney.gd")
+const KTownMoney := preload("res://krator/sim/town/ktown_money.gd")
 const KItems := preload("res://krator/items/kitems.gd")
 const KInventory := preload("res://krator/items/kinventory.gd")
 var player_inv: RefCounted = null
@@ -655,20 +656,16 @@ func _acct_cv(cv: Dictionary) -> String:
 ## the accounts opened with what each holds now (minted: the opening balances), and the books opened
 func _open_money() -> void:
 	kmoney = KMoney.new({CURRENCY: {"name": "Izani Talent", "talent": 1.0}})
-	kmoney.call("account", {"id": TREASURY, "owner": "erewhon:council", "kind": "treasury", "currency": CURRENCY, "settlement": "erewhon",
-		"name": "the treasury of Erewhon"})
-	kmoney.call("mint", TREASURY, int(round(float(money["treasury"]) * KMoney.MINOR)), "opening")
+	KTownMoney.open_account(kmoney, {"id": TREASURY, "owner": "erewhon:council", "kind": "treasury", "currency": CURRENCY, "settlement": "erewhon",
+		"name": "the treasury of Erewhon"}, float(money["treasury"]))
 	for id: String in place_ids:
 		var p: Dictionary = places[id]
-		kmoney.call("account", {"id": _acct_place(p), "owner": id, "owned_by": TREASURY, "kind": "workplace", "currency": CURRENCY,
-			"settlement": "erewhon", "name": id})
-		kmoney.call("mint", _acct_place(p), int(round(float(p["cash"]) * KMoney.MINOR)), "opening")
+		KTownMoney.open_account(kmoney, {"id": _acct_place(p), "owner": id, "owned_by": TREASURY, "kind": "workplace", "currency": CURRENCY,
+			"settlement": "erewhon", "name": id}, float(p["cash"]))
 	for hh: Dictionary in households:
-		kmoney.call("account", {"id": _acct_hh(hh), "owner": str(hh["id"]), "kind": "household", "currency": CURRENCY,
-			"settlement": "erewhon", "name": "the house of %s" % str(hh["surname"])})
-		kmoney.call("mint", _acct_hh(hh), int(round(float(hh["purse"]) * KMoney.MINOR)), "opening")
-	kmoney.call("account", {"id": "player", "owner": "player", "kind": "player", "currency": CURRENCY, "name": "your purse"})
-	kmoney.call("mint", "player", int(round(PLAYER_PURSE * KMoney.MINOR)), "opening")
+		KTownMoney.open_account(kmoney, {"id": _acct_hh(hh), "owner": str(hh["id"]), "kind": "household", "currency": CURRENCY,
+			"settlement": "erewhon", "name": "the house of %s" % str(hh["surname"])}, float(hh["purse"]))
+	KTownMoney.open_account(kmoney, {"id": "player", "owner": "player", "kind": "player", "currency": CURRENCY, "name": "your purse"}, PLAYER_PURSE)
 	for id2: String in kmoney.get("order"):
 		_mirror(id2)
 	kmoney.call("open_books")
@@ -680,18 +677,16 @@ func _open_money() -> void:
 
 ## pay as much of `amount` as `from` holds -> what was paid; both mirrors set from the balances
 func _pay(from: String, to: String, amount: float, why: String) -> float:
-	var n := int(floor(amount * float(KMoney.MINOR) + 1e-6))
-	if kmoney == null or n <= 0 or from == to:
-		return 0.0
-	var k: int = int(kmoney.call("pay", from, to, n, why))
-	_mirror(from)
-	_mirror(to)
-	return float(k) / float(KMoney.MINOR)
+	var k: float = KTownMoney.pay(kmoney, from, to, amount, why)
+	if kmoney != null and from != to:
+		_mirror(from)
+		_mirror(to)
+	return k
 
 
 ## an account's balance written into the field the sim reads for it
 func _mirror(id: String) -> void:
-	var v: float = float(kmoney.call("balance", id)) / float(KMoney.MINOR)
+	var v: float = KTownMoney.balance(kmoney, id)
 	if id == TREASURY:
 		money["treasury"] = v
 	elif id.begins_with("till:"):
@@ -712,19 +707,14 @@ func _mirror(id: String) -> void:
 
 ## M1's mirror check: each field the sim reads equal to its account's balance (a write past `_pay` shows here)
 func money_mirror_off() -> Array:
-	var out: Array = []
 	if kmoney == null:
-		return out
+		return []
 	var pairs: Array = [[TREASURY, float(money["treasury"])]]
 	for id: String in place_ids:
 		pairs.append([_acct_place(places[id]), float((places[id] as Dictionary)["cash"])])
 	for hh: Dictionary in households:
 		pairs.append([_acct_hh(hh), float(hh["purse"])])
-	for pr: Array in pairs:
-		var b: float = float(kmoney.call("balance", str(pr[0]))) / float(KMoney.MINOR)
-		if absf(b - float(pr[1])) > 0.005:
-			out.append("%s holds %.2f, its field %.2f" % [pr[0], b, float(pr[1])])
-	return out
+	return KTownMoney.mirror_off(kmoney, pairs)
 
 
 func _sum_money() -> float:
@@ -1091,21 +1081,16 @@ func _end_of_day() -> void:
 	var rot: Dictionary = KTownSpoil.night(stores, SPOIL, {"whole": false})
 	for g_s: Variant in rot:
 		_book("spoiled", str(g_s), float(rot[g_s]))
+	# the tills' takings past a float of 40 to the treasury, then the wages: up to 2.8 a worker from what it holds over 400
+	var tills: Array = []
 	for id: String in place_ids:
-		var p: Dictionary = places[id]
-		if float(p["cash"]) > 40.0:
-			_pay(_acct_place(p), TREASURY, float(p["cash"]) - 40.0, "dues")
-	var workers: Array = []
+		tills.append(_acct_place(places[id]))
+	var earners: Array = []
 	for c_v: Variant in citizens:
 		var c: Dictionary = c_v
 		if str(c["work"]) != "" and str(c["age"]) == "adult":
-			workers.append(c)
-	if workers.is_empty():
-		return
-	var pay := minf(2.8, maxf(0.0, float(money["treasury"]) - 400.0) / float(workers.size()))
-	for c_v: Variant in workers:
-		var hh := _hh(c_v as Dictionary)
-		_pay(TREASURY, _acct_hh(hh), pay, "wages")
+			earners.append(_acct_hh(_hh(c)))
+	KTownMoney.day_close(kmoney, tills, TREASURY, earners, {"float": 40.0, "cap": 2.8, "reserve": 400.0}, _pay)
 
 
 func step_minutes(m: float) -> void:
@@ -1686,22 +1671,19 @@ func shop_record(_pid: String = "") -> Dictionary:
 	if m.is_empty() or kmoney == null:
 		return {}
 	var stk: Dictionary = m["stock"]
-	var prices := {}
-	var items := {}
-	for g: String in stk:
-		if float(stk[g]) >= 1.0 and PRICE.has(g):
-			prices[g] = maxi(1, int(round(float(PRICE[g]) * SHOP_MARKUP * KMoney.MINOR)))
-			items[g] = "er_" + g
-	var keep_ledger: Variant = _shop.get("ledger", null)
-	var keep_open: Variant = _shop.get("open", null)
-	_shop = {"id": str(m["id"]), "name": "Erewhon's market", "keeper": "the market's traders", "till": _acct_place(m), "currency": CURRENCY,
-		"stock": stk, "prices": prices, "buys": {}, "room": {}, "items": items}
-	if keep_ledger == null:
-		KTrade.open_shop(kmoney, _shop)
-	else:
-		_shop["ledger"] = keep_ledger
-		_shop["open"] = keep_open
+	var ln: Dictionary = KTownMoney.shop_lines(stk.keys(), stk, _shop_unit, {"markup": SHOP_MARKUP, "item": _shop_item})
+	_shop = KTownMoney.shop_open(kmoney, _shop, {"id": str(m["id"]), "name": "Erewhon's market", "keeper": "the market's traders",
+		"till": _acct_place(m), "currency": CURRENCY, "stock": stk, "prices": ln["prices"], "buys": {}, "room": {}, "items": ln["items"]})
 	return _shop
+
+
+## a good's price at the market before its markup (-1: not sold there)
+func _shop_unit(g: String) -> float:
+	return float(PRICE[g]) if PRICE.has(g) else -1.0
+
+
+func _shop_item(g: String) -> String:
+	return "er_" + g
 
 
 func get_player_inv() -> RefCounted:
@@ -1714,12 +1696,11 @@ func get_player_inv() -> RefCounted:
 ## till's and the purse's mirrors set from the accounts KTrade paid through
 func book_player_trade(kind: String, good: String, n: int) -> void:
 	# (the player's purse is not the town's: what it paid came into the town's money, what it was paid went out)
-	var coin: float = float((_shop.get("prices", {}) as Dictionary).get(good, 0)) * float(n) / float(KMoney.MINOR)
+	var coin: float = KTownMoney.trade_coin(_shop, good, n)
+	KTownMoney.book_trade(_book, kind, good, n)
 	if kind == "buy":
-		_book("exported", good, float(n))
 		money["imported"] = float(money["imported"]) + coin
 	elif kind == "sell":
-		_book("imported", good, float(n))
 		money["exported"] = float(money["exported"]) + coin
 	var m := _market()
 	if not m.is_empty():

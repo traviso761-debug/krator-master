@@ -141,6 +141,7 @@ const KTownBooks := preload("res://krator/sim/town/ktown_books.gd")
 const KTownStore := preload("res://krator/sim/town/ktown_store.gd")
 const KTownGovern := preload("res://krator/sim/town/ktown_govern.gd")
 const KTownSpoil := preload("res://krator/sim/town/ktown_spoil.gd")
+const KTownMoney := preload("res://krator/sim/town/ktown_money.gd")
 const CURRENCY := "talent"
 const TREASURY := "treasury:esper"
 const CARRY_KG := {"adult": 30.0, "elder": 12.0, "child": 8.0}   # what one carries in a sack or a basket (kg)
@@ -1691,15 +1692,12 @@ func _open_purse(hh: Dictionary) -> void:
 
 
 func _bal(acct: String) -> float:
-	return float(kmoney.call("balance", acct)) / float(KMoney.MINOR) if kmoney != null else 0.0
+	return KTownMoney.balance(kmoney, acct)
 
 
 ## pay `talents` (as much of it as `from` holds) -> what was paid
 func _pay(from: String, to: String, talents: float, why: String) -> float:
-	var n := int(floor(talents * float(KMoney.MINOR) + 1e-6))
-	if n <= 0 or from == to:
-		return 0.0
-	return float(kmoney.call("pay", from, to, n, why)) / float(KMoney.MINOR)
+	return KTownMoney.pay(kmoney, from, to, talents, why)
 
 
 func treasury_t() -> float:
@@ -2174,31 +2172,27 @@ func shop_record(_pid: String = "") -> Dictionary:
 	if m.is_empty():
 		return {}
 	var stk: Dictionary = m["stock"]
-	var prices := {}
-	var buys := {}
-	var room := {}
-	var items := {}
-	for g: String in GOODS:
-		if g == "water":
-			continue
-		if float(stk.get(g, 0.0)) >= 1.0 or SHOP_BUYS.has(g):
-			var each := maxi(1, int(round(float(PRICE[g]) * SHOP_MARKUP * KMoney.MINOR)))
-			prices[g] = each
-			if SHOP_BUYS.has(g):
-				buys[g] = maxi(1, int(float(each) * float(SHOP_BUYS[g])))
-				room[g] = floorf(room_for(str(m["id"]), g))
-			items[g] = "esper_" + g
-	var open_ledger: bool = not _shop.has("ledger")
-	var keep_ledger: Variant = _shop.get("ledger", null)
-	var keep_open: Variant = _shop.get("open", null)
-	_shop = {"id": str(m["id"]), "name": "Esper's market", "keeper": "the market's traders", "till": str(m["till"]), "currency": CURRENCY,
-		"stock": stk, "prices": prices, "buys": buys, "room": room, "items": items}
-	if open_ledger:
-		KTrade.open_shop(kmoney, _shop)
-	else:
-		_shop["ledger"] = keep_ledger
-		_shop["open"] = keep_open
+	var goods: Array = GOODS.duplicate()
+	goods.erase("water")
+	var ln: Dictionary = KTownMoney.shop_lines(goods, stk, _shop_unit, {"markup": SHOP_MARKUP, "buys": SHOP_BUYS,
+		"room": _shop_room, "item": _shop_item})
+	_shop = KTownMoney.shop_open(kmoney, _shop, {"id": str(m["id"]), "name": "Esper's market", "keeper": "the market's traders",
+		"till": str(m["till"]), "currency": CURRENCY, "stock": stk, "prices": ln["prices"], "buys": ln["buys"], "room": ln["room"],
+		"items": ln["items"]})
 	return _shop
+
+
+## a good's price at the market before its markup, its room for a good it buys back, the item it is carried as
+func _shop_unit(g: String) -> float:
+	return float(PRICE[g])
+
+
+func _shop_room(g: String) -> float:
+	return room_for(str(_market()["id"]), g)
+
+
+func _shop_item(g: String) -> String:
+	return "esper_" + g
 
 
 func get_player_inv() -> RefCounted:
@@ -2209,10 +2203,7 @@ func get_player_inv() -> RefCounted:
 
 ## the player's trade as the town's books see it: what was bought left the town's holdings, what was sold came in
 func book_player_trade(kind: String, good: String, n: int) -> void:
-	if kind == "buy":
-		_book("exported", good, float(n))
-	elif kind == "sell":
-		_book("imported", good, float(n))
+	KTownMoney.book_trade(_book, kind, good, n)
 	metrics["player_trades"] = int(metrics.get("player_trades", 0)) + 1
 
 
@@ -2226,24 +2217,20 @@ func _end_of_day() -> void:
 		var rot: Dictionary = KTownSpoil.night(stores, SPOIL, {"whole": false})
 		for g: Variant in rot:
 			_book("spoiled", str(g), float(rot[g]))
-	# the shops pay their takings into the treasury beyond a float of 20 (the reeve's market dues and the stores' price)
-	for id: String in place_ids:
-		var p: Dictionary = places[id]
-		if str(p["till"]) != "" and _bal(str(p["till"])) > 20.0:
-			_pay(str(p["till"]), TREASURY, _bal(str(p["till"])) - 20.0, "dues")
+	# the shops pay their takings into the treasury beyond a float of 20 (the reeve's market dues and the stores' price);
 	# the wages: up to 2.5 a worker, out of what the treasury holds above a reserve of 60, so the town's coin goes round
 	# (households -> shops -> treasury -> wages) and never runs out on one side. The Empire pays its lancers, not the town.
-	var workers: Array = []
+	var tills: Array = []
+	for id: String in place_ids:
+		tills.append(str((places[id] as Dictionary)["till"]))
+	var earners: Array = []
 	for c_v: Variant in citizens:
 		var c: Dictionary = c_v
 		if str(c["work"]) != "" and str(c["age"]) == "adult" and str(c["role"]) != "lancer":
-			workers.append(c)
-	if workers.is_empty():
-		return
-	var pay: float = minf(2.5, maxf(0.0, _bal(TREASURY) - 60.0) / float(workers.size()))
-	metrics["wage"] = pay
-	for c_v: Variant in workers:
-		_pay(TREASURY, "hh:" + str((c_v as Dictionary)["hh"]), pay, "wages")
+			earners.append("hh:" + str(c["hh"]))
+	var pay: float = KTownMoney.day_close(kmoney, tills, TREASURY, earners, {"float": 20.0, "cap": 2.5, "reserve": 60.0})
+	if pay >= 0.0:
+		metrics["wage"] = pay
 
 
 func _cit(id: String) -> Dictionary:
