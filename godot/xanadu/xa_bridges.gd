@@ -275,3 +275,83 @@ static func tracks_in_buildings(ways: Array, lots: Array) -> int:
 					n += 1
 					break
 	return n
+
+
+## THE OPEN WORLD'S OWN HEIGHT BESIDE A STREAM (2026-12-16, the owner: "you missed the green gap"): the region keeps its own carved
+## bed and lower bank within RIV_BED_KEEP (10 m) of a stream's line, past any town cut, and the bake under the drawer's strips is
+## smoother there (8 m, in a turned frame), so a way running beside a stream off its deck was stood through by the bank. Sampled on
+## the main thread (the region is read nowhere else), before the drawer's worker: every 1 m node within a way's tread and 1.5 m
+## past it, BANK m or nearer a stream's line (the kept bank and its shoulder past it), and off its decks: {Vector2i(x, z): height}, in the drawer's frame. `rivers` are in
+## the drawer's frame ([{pts: [[x, z], ...]}]), `to_region` takes that frame to the region root's (its height_at's)
+const BANK := 20.0           # (the open world stood 0.3-0.5 m over the bake 12-16 m from the falls stream: its bank's shoulder)
+
+
+static func bank_heights(ways: Array, rivers: Array, region: Object, to_region: Transform3D) -> Dictionary:
+	var out := {}
+	if region == null or not region.has_method("height_at"):
+		return out
+	var segs: Array = []
+	for r_v: Variant in rivers:
+		var P: Array = (r_v as Dictionary).get("pts", [])
+		for i in range(1, P.size()):
+			segs.append([Vector2(float(P[i - 1][0]), float(P[i - 1][1])), Vector2(float(P[i][0]), float(P[i][1]))])
+	if segs.is_empty():
+		return out
+	var from_region := to_region.affine_inverse()
+	var near := func(p: Vector2) -> bool:
+		for sg: Array in segs:
+			var a: Vector2 = sg[0]
+			var b: Vector2 = sg[1]
+			if p.x < minf(a.x, b.x) - BANK or p.x > maxf(a.x, b.x) + BANK or p.y < minf(a.y, b.y) - BANK or p.y > maxf(a.y, b.y) + BANK:
+				continue
+			if p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b)) < BANK:
+				return true
+		return false
+	for w_v: Variant in ways:
+		var w: Dictionary = w_v
+		var P: Array = w.get("pts", [])
+		var r := float(w.get("w", 4.0)) * 0.5 + 1.5
+		var decks: Array = w.get("bridges", [])
+		for i in range(1, P.size()):
+			var a := Vector2(float(P[i - 1][0]), _pz(P[i - 1]))
+			var b := Vector2(float(P[i][0]), _pz(P[i]))
+			if not near.call(a) and not near.call(b) and not near.call((a + b) * 0.5):
+				continue
+			var lo := Vector2i(floori(minf(a.x, b.x) - r), floori(minf(a.y, b.y) - r))
+			var hi := Vector2i(ceili(maxf(a.x, b.x) + r), ceili(maxf(a.y, b.y) + r))
+			for gz in range(lo.y, hi.y + 1):
+				for gx in range(lo.x, hi.x + 1):
+					var k := Vector2i(gx, gz)
+					if out.has(k):
+						continue
+					var p := Vector2(gx, gz)
+					if p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b)) > r + 1.0:
+						continue
+					var on_deck := false
+					for d_v: Variant in decks:
+						var d: Dictionary = d_v
+						if p.distance_to(Vector2(float(d["x"]), float(d["z"]))) < float(d["half"]):
+							on_deck = true
+							break
+					if on_deck or not near.call(p):
+						continue
+					var q := to_region * Vector3(p.x, 0.0, p.y)
+					var h := float(region.call("height_at", q.x, q.z))
+					out[k] = (from_region * Vector3(q.x, h, q.z)).y
+	return out
+
+
+## the drawer's height with the bank's under it: the higher of the two where all four nodes round (x, z) were sampled
+static func over_h(over: Dictionary, x: float, z: float, g: float) -> float:
+	var i := floori(x)
+	var j := floori(z)
+	var k00: Variant = over.get(Vector2i(i, j))
+	var k10: Variant = over.get(Vector2i(i + 1, j))
+	var k01: Variant = over.get(Vector2i(i, j + 1))
+	var k11: Variant = over.get(Vector2i(i + 1, j + 1))
+	if k00 == null or k10 == null or k01 == null or k11 == null:
+		return g
+	var u := x - i
+	var v := z - j
+	return maxf(g, lerpf(lerpf(float(k00), float(k10), u), lerpf(float(k01), float(k11), u), v))
+

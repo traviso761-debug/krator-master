@@ -16,6 +16,7 @@ const LAID_PATH := "res://data/viridian/estate-laid.json"
 ## frame, drawn by the estate's drawer
 const XaTown := preload("res://xanadu/xa_theodiga_town.gd")
 const XaFields := preload("res://xanadu/xa_fields.gd")
+const XaBridges := preload("res://xanadu/xa_bridges.gd")
 const VILLAGES := "res://data/viridian/villages-laid.json"
 const GRANGE := "res://data/viridian/grange-laid.json"
 const TABLE_ID := "sviridian001"
@@ -352,11 +353,29 @@ func mount_now() -> void:
 	_finish()
 
 
+## the open world's heights by the streams under the villages' ways (XaBridges.bank_heights), on the main thread
+func _bank_over() -> Dictionary:
+	if region == null or holder == null or not holder.is_inside_tree() or not FileAccess.file_exists(VILLAGES) \
+			or OS.get_cmdline_user_args().has("--no-viridian-villages"):
+		return {}
+	var groot: Node3D = region.get("root")
+	if groot == null or not groot.is_inside_tree():
+		return {}
+	var V: Variant = JSON.parse_string(FileAccess.get_file_as_string(VILLAGES))
+	var FEj: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/viridian/estate-ground-features.json"))
+	if not (V is Dictionary) or not (FEj is Dictionary):
+		return {}
+	var over := XaBridges.bank_heights((V as Dictionary).get("ways", []), (FEj as Dictionary).get("rivers", []), region,
+		groot.global_transform.affine_inverse() * holder.global_transform * xf_pin)
+	stats["bank_nodes"] = over.size()
+	return over
+
+
 func _start() -> void:
 	var nd := Node3D.new()
 	nd.name = "ViridianEstate"
 	nd.transform = xf
-	_job = {"node": nd, "t0": Time.get_ticks_msec()}
+	_job = {"node": nd, "t0": Time.get_ticks_msec(), "over": _bank_over()}
 
 
 func _build(J: Dictionary) -> void:
@@ -382,6 +401,7 @@ func _build(J: Dictionary) -> void:
 		Vt.data_dir = "res://data/viridian/"
 		Vt.laid_file = VILLAGES.get_file()
 		Vt.ground_base = "res://data/viridian/estate-ground"
+		Vt.ground_over = J.get("over", {})
 		if Vt.load_data():
 			var vn := Node3D.new()
 			vn.name = "ViridianVillages"

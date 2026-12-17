@@ -338,6 +338,8 @@ function routeTracks(o, Fm, P, fb) {
    RIV_BED_KEEP), where a way's strip (on the drawer's bake) met a bank standing over it: a deck reaches past it (2026-12-16, the
    owner: "weird kinks in the road by the bridge") */
 const BRIDGE = {bank: 5.0, wider: 1.2, river: 6.0, keep: 11.5};
+/* (a way running beside a stream inside that bank, off its deck: the mounts draw its strip on the open world's own height there,
+   xa_bridges.gd bank_heights; decks walked along the way until it cleared the bank ran 56 m, over two junctions) */
 function bridges(out, rivers, H) {
   out.bridges = out.bridges || [];
   const X = (a, b, c, d) => { const r = (b[0] - a[0]) * (d[1] - c[1]) - (b[1] - a[1]) * (d[0] - c[0]); if (Math.abs(r) < 1e-9) return null;
@@ -351,7 +353,7 @@ function bridges(out, rivers, H) {
       const R = r.pts.map(p => [p[0], p[1]]), half = Math.max((r.w == null ? BRIDGE.river : +r.w) / 2 + BRIDGE.bank, BRIDGE.keep);
       for (let i = 1; i < P2.length; i++) for (let j = 1; j < R.length; j++) {
         const q = X(P2[i - 1], P2[i], R[j - 1], R[j]); if (!q) continue;
-        if ((w.bridges || []).some(b => Math.hypot(b.x - q[0], b.z - q[1]) < 2 * b.half)) continue;
+        if ((w.bridges || []).some(b => Math.hypot(b.x - q[0], b.z - q[1]) < b.half + half)) continue;
         const dx = P2[i][0] - P2[i - 1][0], dz = P2[i][1] - P2[i - 1][1], L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L;
         const b = {id: w.village + ':bridge' + (n++), village: w.village, way: w.name, river: r.id, name: r.name, x: +q[0].toFixed(2), z: +q[1].toFixed(2),
           ry: +Math.atan2(ux, uz).toFixed(4), half, w: +((w.w || 4) + BRIDGE.wider).toFixed(2),

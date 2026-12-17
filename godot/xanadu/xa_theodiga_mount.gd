@@ -7,6 +7,7 @@ extends RefCounted
 ## settlements/theodiga/world/lay_town.js laid it; its seat is the bake's ground (town-ground.bin), not a table height.
 const XaTown := preload("res://xanadu/xa_theodiga_town.gd")
 const XaFields := preload("res://xanadu/xa_fields.gd")
+const XaBridges := preload("res://xanadu/xa_bridges.gd")
 const TABLE := "res://data/xanadu-sphere/towns.json"
 ## the province's villages (settlements/theodiga/world/lay_villages.js, PLAN-PROVINCE.md 9a): drawn by the town's drawer from their
 ## own records, in the same dam frame, built with the town (they are within its mount radius)
@@ -128,6 +129,32 @@ func _cut_benches(L: Dictionary) -> void:
 ## bake's ground, so the open world's ground under them is held to it (its gullies and 4 m detail ploughed level), one cut a
 ## village (key FIELD_CUT_KEY:<village>), added to the region's cuts after the benches'
 const FIELD_CUT_KEY := "theodiga_fields"
+
+
+## the open world's heights by the streams under the villages' ways (XaBridges.bank_heights), on the main thread
+func _bank_over() -> Dictionary:
+	if not holder.is_inside_tree() or not FileAccess.file_exists(VILLAGES) or OS.get_cmdline_user_args().has("--no-theodiga-villages"):
+		return {}
+	var region: Object = null
+	var n: Node = holder
+	while n != null and region == null:
+		var r: Variant = n.get("region")
+		if r is Object and (r as Object).has_method("set_town_cuts"):
+			region = r
+		n = n.get_parent()
+	if region == null:
+		return {}
+	var groot: Node3D = region.get("root")
+	if groot == null or not groot.is_inside_tree():
+		return {}
+	var V: Variant = JSON.parse_string(FileAccess.get_file_as_string(VILLAGES))
+	var PGj: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/theodiga/province-ground.json"))
+	if not (V is Dictionary) or not (PGj is Dictionary):
+		return {}
+	var over := XaBridges.bank_heights((V as Dictionary).get("ways", []), (PGj as Dictionary).get("rivers", []), region,
+		groot.global_transform.affine_inverse() * holder.global_transform)
+	stats["bank_nodes"] = over.size()
+	return over
 
 
 func _cut_fields(L: Dictionary) -> void:
@@ -276,7 +303,7 @@ func update(cam_global: Vector3) -> void:
 		_finish()
 	var d := distance_to(cam_global)
 	if node == null and d < mount_r and not _failed:
-		_job = {"node": Node3D.new(), "t0": Time.get_ticks_msec()}
+		_job = {"node": Node3D.new(), "t0": Time.get_ticks_msec(), "over": _bank_over()}
 		(_job["node"] as Node3D).name = "TheodigaTown"
 		_task = WorkerThreadPool.add_task(_build.bind(_job), false, "theodiga town")
 	elif node != null and d > drop_r:
@@ -291,7 +318,7 @@ func update(cam_global: Vector3) -> void:
 func mount_now() -> void:
 	if node != null or holder == null:
 		return
-	_job = {"node": Node3D.new(), "t0": Time.get_ticks_msec()}
+	_job = {"node": Node3D.new(), "t0": Time.get_ticks_msec(), "over": _bank_over()}
 	(_job["node"] as Node3D).name = "TheodigaTown"
 	_build(_job)
 	_finish()
@@ -307,6 +334,7 @@ func _build(J: Dictionary) -> void:
 	if FileAccess.file_exists(VILLAGES) and not OS.get_cmdline_user_args().has("--no-theodiga-villages"):
 		var Vt := XaTown.new()
 		Vt.laid_file = VILLAGES.get_file()
+		Vt.ground_over = J.get("over", {})
 		if Vt.load_data():
 			var vn := Node3D.new()
 			vn.name = "TheodigaVillages"

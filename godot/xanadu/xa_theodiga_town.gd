@@ -455,14 +455,28 @@ func build_bridges(parent: Node3D) -> void:
 		stats["bridge_" + k] = st[k]
 
 
+## the open world's own heights beside its streams (XaBridges.bank_heights: the mount samples them before the worker); the strips
+## take the higher of the bake's and these, so a bank the region keeps never stands through a way
+var ground_over := {}
+var _over_on := false
+
+
+func _gy(x: float, z: float) -> float:
+	var g: float = ground.height_at(x, z)
+	return XaBridges.over_h(ground_over, x, z, g) if _over_on and not ground_over.is_empty() else g
+
+
 func build_streets_bridged(parent: Node3D) -> void:
+	_over_on = true
 	if (laid.get("bridges", []) as Array).is_empty():
 		build_streets(parent)
+		_over_on = false
 		return
 	var whole: Array = laid["ways"]
 	laid["ways"] = XaBridges.split_ways(whole)
 	build_streets(parent)
 	laid["ways"] = whole
+	_over_on = false
 
 
 ## the town under `parent` (a node in the dam frame): its buildings, their colliders, its interiors, its fields, its streets

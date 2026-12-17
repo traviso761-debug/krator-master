@@ -398,6 +398,11 @@ drew a field (nor the town's 13: nothing in the Godot Xanadu drew one). Now:
   by the bridge"). The mounts hold the open world's ground to the bake under every village way too, not only the fields
   (`XaFields.cut_records(..., ways)`: 4 m weight cells, held to the tread and 2 m past, eased out by 12 m from the way's middle,
   in 512 m tiles; the cut never fills a stream's bed). The lane by the falls bridges had been cut off by bare ground.
+  Within 20 m of a stream the region keeps its own carved bed and bank, past any cut, and its bank's shoulder stood up to
+  0.5 m over the bake 12-16 m out. There, off the decks, the mounts sample the open world's own height on the main thread
+  before the drawer's worker (`XaBridges.bank_heights`, 1 m nodes), and the strips take the higher of the two (the owner,
+  "you missed the green gap": the falls lane and its farm track were eaten at their junction, 8 m from the stream). Decks
+  walked along a way until it cleared the bank were tried and dropped: the falls lane's ran 56 m, over two junctions.
 - **The dam's breach and cascade widened** (the owner, 2026-12-16: "ok to widen breach and cascade"; the fall was narrower
   than the stream at its foot): `kits/ancients/targets/theodiga/77-dam.js` `notchW` from `14+46*t` to `18+42*t` (+-6 noise),
   the top edge unchanged; the cascade's lip (`77c`, `2*wN`) 26.9 to 34.9 page units (19 to 24 m at DAM_S 0.7), the river
