@@ -27,6 +27,7 @@ extends RefCounted
 ##   var W := IsWards.new()
 ##   var laid2 := W.plan(laid, Callable(ground, "height_at"))       # W.stats; W.audit(laid2)
 const KRand := preload("res://tests/rand/krand.gd")
+const KStreetAudit := preload("res://krator/street_audit.gd")
 
 const CELL := 3.0
 const Z_OUT := 0
@@ -1630,26 +1631,13 @@ func _seat() -> void:
 ## dead ends (an open end on no other path, not at the town's edge or a door), path per building, ground under roofs
 func audit(laid2: Dictionary) -> Dictionary:
 	var ways: Array = laid2.get("ways", [])
-	var segs := _segs(ways)
+	# the shared street check (krator/street_audit.gd): dead ends with the build area (shrunk 30 m) as the town's edge, and
+	# buildings standing on a road
 	var inner: PackedVector2Array = Geometry2D.offset_polygon(build_poly, -30.0)[0]
-	var ends := 0
-	var dead := 0
-	var dead_ids: Array = []
-	for w: Dictionary in ways:
-		if bool(w.get("closed", false)):
-			continue
-		var p := _pts(w["pts"])
-		for end in 2:
-			if str(w.get("tag", "")) == "door" and end == 0:
-				continue
-			var e: Vector2 = p[0] if end == 0 else p[p.size() - 1]
-			ends += 1
-			if _touches(e, segs, str(w["id"])):
-				continue
-			if not Geometry2D.is_point_in_polygon(e, inner):
-				continue
-			dead += 1
-			dead_ids.append("%s@%d,%d" % [str(w["id"]), int(e.x), int(e.y)])
+	var sa: Dictionary = KStreetAudit.audit(laid2, inner)
+	var ends: int = sa["ends"]
+	var dead: int = (sa["dead_ends"] as Array).size()
+	var dead_ids: Array = sa["dead_ends"]
 	var length := 0.0
 	for w: Dictionary in ways:
 		var p := _pts(w["pts"])
@@ -1670,6 +1658,6 @@ func audit(laid2: Dictionary) -> Dictionary:
 		var b: Vector2 = pts[(i + 1) % pts.size()]
 		area += a.x * b.y - b.x * a.y
 	area = absf(area) * 0.5
-	return {"ends": ends, "dead_ends": dead, "dead_ids": dead_ids.slice(0, 16), "path_m": roundf(length), "buildings": n_b,
+	return {"ends": ends, "dead_ends": dead, "dead_ids": dead_ids.slice(0, 16), "on_road": (sa["on_road"] as Array).size(), "on_road_ids": (sa["on_road"] as Array).slice(0, 16), "path_m": roundf(length), "buildings": n_b,
 		"path_per_building": snappedf(length / maxf(1.0, n_b), 0.1), "homes": homes, "roof_share": snappedf(roof / maxf(1.0, area), 0.001),
 		"area_ha": snappedf(area / 10000.0, 0.1)}
