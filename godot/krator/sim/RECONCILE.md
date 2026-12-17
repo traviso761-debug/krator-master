@@ -478,7 +478,8 @@ The audit comes first, so every later step is measured. Each step keeps every to
      turned into pointers on the evening of 12-16, which some of the first runs read): the same lines. Skywatch's I2
      read 4 in a run on the pointer files and 6 on the real data.
    Left for step 7, where each town becomes a host: the choice of task itself (each town's `_choose_task` still writes
-   its own chain on `pressing`'s order), Skywatch's and Longsong's own meters and meals, Skywatch's carts and team hauls
+   its own chain on `pressing`'s order), Longsong's meals (kept by the time since a monk was fed, not by meters) and Skywatch's
+   meals out of its stores, Skywatch's eff-weighted hands at work, Skywatch's carts and team hauls
    and Battered Port's hoists and ships as carrier kinds on the one order book, and the three ways of sending goods
    (jobs, orders, wants) folded into one.
 7. **Collapse the forks.** Battered Port and Erewhon become hosts on the shared modules plus their own rules; Girder,
