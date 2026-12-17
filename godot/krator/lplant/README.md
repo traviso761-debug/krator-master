@@ -152,6 +152,11 @@ lifted x1.7 and its tint made half again as saturated, as the kit's bark shader 
 silver scrub keep library barks (the kit gives them none). The thin crowns were cards too small for their trees: the
 braided cloud tree's cards x1.9 (lk 2.1), the whorl olive's x1.5 with two puffs a tip, the haze blossom's sprays 1.5 to
 2.1 m with a third card and a puff at each tip.
+The agate tree (fifth pass) now stands as the kit's: a clear banded bole of about half its height (bole 6), a vase of rising
+boughs (lean 16 to 30 deg), a compact crown of larger cards, its bark bands a metre and more (`btile` 3.2 m).
+
+**Kept as the kit's (the owner, 2026-12-16):** the dawn redwood: `KEEP_KIT` in `lplant_xanadu.gd`, `keeps_kit(key)`.
+
 ## Grafting onto the current trees
 
 `lplant_graft.gd` draws points on a host prototype's wood (the bark shader's parts), weighted by area, by height (upper

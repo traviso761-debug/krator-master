@@ -59,6 +59,15 @@ const KBARK := {
 	"dawnredwood": [3, 1.2], "hyrcanoak": [3, 1.2], "wingnut": [3, 1.2], "veiloak": [3, 1.2], "wollemi": [3, 1.2],
 	"ringbeech": [5, 1.6],
 }
+## the species whose kit tree stays (the owner, 2026-12-16: "the old dawn redwood looks better, we'll keep that one"): a wiring
+## of KLPLANT into the biome leaves these to the kit; the method still grows them, for the lineup's comparison
+const KEEP_KIT := ["dawnredwood"]
+
+
+static func keeps_kit(key: String) -> bool:
+	return KEEP_KIT.has(key)
+
+
 const KBARK_N := {0: "bark.whorled", 1: "wood.petrified", 2: "bark.bark015", 3: "bark.juniper", 5: "bark.smooth"}
 
 ## the species: the kit's record (H, crownR, rb, boughs, leaf, bark colours) and the port's choices (habit, card, bark set,
@@ -85,7 +94,8 @@ const SPECIES := {
 		"bottle": [1.35, 1.6, 1.7, 1.65, 1.5, 1.3, 1.1, 0.95]},
 	"agatetree": {"name": "Agate tree", "habit": "spread", "H": [26, 42], "R": [8, 12], "rb": [0.9, 1.5], "boughs": 6,
 		"leaf": [0x4a8a3a, 0x5a9a40, 0x3e7a36, 0x6aa848], "bark": [0xffffff, 0xf0e8e0, 0xfff0e8],
-		"card": "card.broadleaf.cloud", "bset": "bark.marble", "lean": [26, 40], "bole": 2.0, "forks": 4, "twigs": 3, "droop": 0.0, "lk": 1.0, "leader": true},
+		"card": "card.broadleaf.cloud", "bset": "bark.marble", "lean": [16, 30], "bole": 6.0, "forks": 3, "twigs": 2, "droop": 0.0, "lk": 1.5,
+		"puff": 1, "btile": 3.2},
 	"ringbeech": {"name": "Ring beech", "habit": "spread", "H": [20, 30], "R": [5, 7], "rb": [0.45, 0.75], "boughs": 5,
 		"leaf": [0x5a9a3a, 0x6aa840, 0x4a8a34, 0x7ab848], "bark": [0x8a8a9a, 0x9a98a8, 0x7a7a8a],
 		"card": "card.beech.southern", "bset": "bark.banded.ring", "lean": [14, 24], "bole": 1.8, "forks": 4, "twigs": 3, "droop": 0.0, "lk": 0.9, "leader": true},
@@ -205,6 +215,9 @@ static func preset(key: String) -> Dictionary:
 		pr["bark_sat"] = 1.35 if int(kb[0]) == 1 else 1.0
 	if S.has("cells"):
 		pr["leaf_cell_list"] = S["cells"]
+	# btile: metres a bark tile spans (the agate's bands are a metre and more, the kit's 4 round its bole)
+	if S.has("btile"):
+		pr["bark_tile"] = S["btile"]
 	if S.has("ribbon_w"):
 		pr["ribbon_w"] = S["ribbon_w"]
 	pr["neutral_rand"] = true
