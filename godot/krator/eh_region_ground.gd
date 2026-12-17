@@ -1154,7 +1154,8 @@ func _build_chunk_task(k: int, lv: int, i: int, j: int, cdir := "") -> void:
 	var arr: Array = _cached_chunk(cdir, lv, i, j) if cdir != "" else []
 	if arr.is_empty():
 		arr = _chunk_arrays(lv, i, j)
-		if cdir != "":
+		# (written only while its settle is open: a build that outlives it may have read a carve laid since)
+		if cdir != "" and cdir == chunk_cache:
 			_save_chunk(cdir, lv, i, j, arr)
 	_rmutex.lock()
 	_results.append([k, arr, lv])

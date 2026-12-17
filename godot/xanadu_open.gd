@@ -608,13 +608,7 @@ func _setup_world() -> void:
 	# the first look: the origin at the start, the rings round it built before the scene is shown
 	var start := _start_point()
 	region.call("rebase_to", start.x, start.y)
-	# THE CHUNK CACHE (krator/eh_region_ground.gd cache_begin; krator/kbuild_cache.gd): the first rings read from disk when this
-	# ground's state has been settled before. KRATOR_XA_CACHE=0 off (headless: off unless =1)
-	region.call("cache_begin", "xanadu-drawn" if drawn else "xanadu", [KBuildCacheEnv.args()])
-	_wlap("cache key")
 	_settle_ground(Vector3(start.x, region.call("height_at", start.x, start.y) + 2.0, start.y))
-	region.call("cache_end")
-	metrics["chunk_cache"] = (region.get("chunk_cache_stats") as Dictionary).duplicate()
 	if not str(region.get("chunk_cache_key")).is_empty():
 		print("[xanadu_open chunk cache] ", JSON.stringify(metrics["chunk_cache"]), " chunks ", (region.get("stats") as Dictionary).get("ground_chunks", 0),
 			" chunk_us ", (region.get("stats") as Dictionary).get("chunk_us", 0))
@@ -862,9 +856,14 @@ func _start_point() -> Vector2:
 
 
 ## the rings round a scene point built now (the main thread waits on the workers: the load, a jump)
+## the rings round a point built before going on (the first view, a shot's jump). THE CHUNK CACHE (krator/eh_region_ground.gd
+## cache_begin; krator/kbuild_cache.gd): a settle's chunks are read from disk when the ground's state, hashed as the settle starts
+## (every carve and town cut laid so far), has been settled before, and written when built. KRATOR_XA_CACHE=0 off (headless: off
+## unless =1)
 func _settle_ground(at_scene: Vector3) -> void:
 	var t0 := Time.get_ticks_msec()
 	var at_local: Vector3 = region.call("scene_to_local", at_scene)
+	region.call("cache_begin", "xanadu-drawn" if drawn else "xanadu", [KBuildCacheEnv.args()])
 	while true:
 		region.call("update_local", at_local)
 		if bool(region.call("is_settled")):
@@ -873,6 +872,8 @@ func _settle_ground(at_scene: Vector3) -> void:
 			push_warning("xanadu_open: the ground did not settle in 120 s")
 			break
 		OS.delay_msec(4)
+	region.call("cache_end")
+	metrics["chunk_cache"] = (region.get("chunk_cache_stats") as Dictionary).duplicate()
 	_settle_ms = Time.get_ticks_msec() - t0
 
 
