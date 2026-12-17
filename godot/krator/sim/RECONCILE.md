@@ -547,6 +547,49 @@ The audit comes first, so every later step is measured. Each step keeps every to
    (jobs, orders, wants) folded into one.
 7. **Collapse the forks.** Battered Port and Erewhon become hosts on the shared modules plus their own rules; Girder,
    Mav's and Pinnacle the same. Their copied functions are deleted.
+   **7a, the shared pieces (2026-12-17, `claude/recon-step7a-shared-4ff01d`).** What step 6 left, written as shared
+   rules, with Esper moved onto them first; the town sessions (Battered Port, Erewhon, Girder with Pinnacle Rock, Mav's
+   Refuge) are cut from this branch and build on them (`krator/sim/town/README.md`, "For the town sessions of step 7"):
+   - **One order book** (`town/ktown_carry.gd`). Every move of goods is a want `{id, key, from, to, g, kg, due, by,
+     carrying, claimed, kind, pay}` on one book: `kg` owed to the end and not yet landed, `carrying` the part on its
+     way, `due` the game minute it is wanted by, `by` the carrier that claimed it whole, `claimed` the part of a
+     standing want shared by several. The three ways of posting are three calls on it: a one-load want (`want`,
+     Esper's jobs), a standing want one a (from, to, good) set to the hour's amount (`standing`, Battered Port's
+     orders), a destination's largest want (`want_most`, `less`, `prune`, Skywatch's). It is worked by `claim` (the
+     nearest by the source's door, a carrier's kind and ends checked), `take_up`, `landed`, `let_go`, `drop`,
+     `reopen`, and read by `promised_from` and `coming_into`. Carrier kinds sit on it as records (`carrier`): a
+     porter (`porter`, its strength), a cart (its bed's kg and m3), a team haul (`team`, its members' strengths
+     summed), a hoist (only between its two `ends`), a ship (its hold); `room_of` is CARGO.md's min(kg left, m3 left
+     x density), `can_take` the kind and the ends. The old calls (Esper's `add_job` and the rest on an Array of the
+     same records, Battered Port's `order*`, Skywatch's `want_*`) stay as wrappers on their old shapes until each
+     town moves; Longsong's levels (`neediest`) are as they were.
+   - **The choice of task** (`town/ktown_task.gd`, new). A chain of steps asked in the needs' order (`ORDER`: night,
+     drink, eat, heat, errand, work, social, rest), each a gate and the host's policy (`step`, `need_step` on a meter,
+     `meal_step` on the town's meal policy); a host's own steps (a raid, a moot, the hoists) go in its own order; a
+     policy answers `{}` (pass), a task, or `done()` when it set the task itself; a fallback; `settle` sends a task
+     with no known place home.
+   - **Meals as a policy** (`town/ktown_needs.gd`, the hooks only): `meal_policy("meter")` (Esper, Battered Port,
+     Erewhon), `"fed_time"` (Longsong: the minutes since fed, a timetabled meal waited for through the host's
+     `meal_soon` and `fed_today`, a try not repeated within the hour; `fed`, `since_fed`) and `"store"` (Skywatch:
+     `dishes_from` the host's draw, `meal_ease` for a full meal or one dish); `hungry` is the eat step's gate.
+     Longsong and Skywatch do not move in this step.
+   - **Esper on them.** Its board is the book (`jobs` is now a read-only view of the book's wants, so the old audits
+     still read it); its `_choose_task` is the chain (`_build_task_chain`, `TASK_ORDER`: the dead, a raid, the
+     undertakers, an escort's trip and the heat before the night; the midday rest before company; a child's play),
+     each policy the old branch's body unchanged. Its board records no `carrying` yet: a fetched load counts at its
+     source until it lands, as before, so its numbers do not move; a town that calls `take_up` gets the true promise.
+   - `tests/sim/ktown_test.gd` covers the book, the carriers, the meal policies and the chain (220 / 0).
+   Two-day runs of the one audit, the base (0e34d68ea's files) and this step in one checkout: every town's output is
+   identical line for line.
+   - Esper 25 / 0 / 0, walking 14.6% (the base run beside it: 14.6%; 14.8% was the base's run in another checkout):
+     755 people, 5006 meals, 8060 drinks, 231 purchases, 9 doles, 357 carried loads (4672 kg), 111 porter trips.
+   - Battered Port 24 / 0 / 1 (C10 missing), walking 11.2%: 31266 meals, 754 porter trips, 39 hoist runs, 39 cart trips.
+   - Erewhon 23 / 0 / 2 (C10, C11 missing), walking 14.5%.
+   - Skywatch 21 / 2 / 2 (C9 1, I2 6), walking 14.4%.
+   - Longsong 22 / 3 / 0 (C9 7, I2 5, I3 797), walking 14.2%.
+   Left for the town sessions: Battered Port's orders, Skywatch's wants and carts, Battered Port's hoists and ships
+   onto the book as carrier kinds; each town's `_choose_task` onto the chain; Longsong's and Skywatch's meals onto
+   their policies; Skywatch's eff-weighted hands at work; the old calls deleted with their last caller.
 8. **The thin layers.** Lizardmen and Warden take the shared crowd and books when they get a real economy; until then
    they are marked as display only.
 
