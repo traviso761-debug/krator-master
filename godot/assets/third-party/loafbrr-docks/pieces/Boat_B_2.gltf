@@ -1,0 +1,288 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "krator split_glb.py"
+ },
+ "scene": 0,
+ "scenes": [
+  {
+   "nodes": [
+    0
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "children": [
+    1
+   ],
+   "mesh": 0,
+   "name": "Boat_B_2"
+  },
+  {
+   "mesh": 1,
+   "name": "Boat_B_2-colonly"
+  }
+ ],
+ "meshes": [
+  {
+   "name": "Boat_B_2",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0,
+      "NORMAL": 1,
+      "TEXCOORD_0": 2
+     },
+     "indices": 3,
+     "material": 0
+    },
+    {
+     "attributes": {
+      "POSITION": 4,
+      "NORMAL": 5,
+      "TEXCOORD_0": 6
+     },
+     "indices": 7,
+     "material": 1
+    }
+   ]
+  },
+  {
+   "name": "Boat_B_2.001",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 8,
+      "NORMAL": 9,
+      "TEXCOORD_0": 10
+     },
+     "indices": 11
+    }
+   ]
+  }
+ ],
+ "materials": [
+  {
+   "doubleSided": true,
+   "name": "BoatTrim_Mat",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.800000011920929,
+     0.800000011920929,
+     0.800000011920929,
+     1
+    ],
+    "metallicFactor": 0
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "DockTrim_Mat",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.800000011920929,
+     0.800000011920929,
+     0.800000011920929,
+     1
+    ]
+   }
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 294,
+   "max": [
+    0.8404552936553955,
+    0.6907578706741333,
+    2.899186372756958
+   ],
+   "min": [
+    -0.8404553532600403,
+    0.0001423798530595377,
+    -2.572193145751953
+   ],
+   "type": "VEC3",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 294,
+   "type": "VEC3",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5126,
+   "count": 294,
+   "type": "VEC2",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5123,
+   "count": 714,
+   "type": "SCALAR",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 4,
+   "componentType": 5126,
+   "count": 226,
+   "max": [
+    0.8294761776924133,
+    0.7163194417953491,
+    0.04338531196117401
+   ],
+   "min": [
+    -0.8294754028320312,
+    0.542936384677887,
+    -2.565938949584961
+   ],
+   "type": "VEC3",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 5,
+   "componentType": 5126,
+   "count": 226,
+   "type": "VEC3",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 6,
+   "componentType": 5126,
+   "count": 226,
+   "type": "VEC2",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 7,
+   "componentType": 5123,
+   "count": 360,
+   "type": "SCALAR",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 8,
+   "componentType": 5126,
+   "count": 520,
+   "max": [
+    0.8404552936553955,
+    0.7163194417953491,
+    2.899186372756958
+   ],
+   "min": [
+    -0.8404553532600403,
+    0.0001423798530595377,
+    -2.572193145751953
+   ],
+   "type": "VEC3",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 9,
+   "componentType": 5126,
+   "count": 520,
+   "type": "VEC3",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 10,
+   "componentType": 5126,
+   "count": 520,
+   "type": "VEC2",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 11,
+   "componentType": 5123,
+   "count": 1074,
+   "type": "SCALAR",
+   "byteOffset": 0
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 3528,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 3528,
+   "byteLength": 3528,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 7056,
+   "byteLength": 2352,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 9408,
+   "byteLength": 1428,
+   "target": 34963
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 10836,
+   "byteLength": 2712,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 13548,
+   "byteLength": 2712,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 16260,
+   "byteLength": 1808,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 18068,
+   "byteLength": 720,
+   "target": 34963
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 18788,
+   "byteLength": 6240,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 25028,
+   "byteLength": 6240,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 31268,
+   "byteLength": 4160,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 35428,
+   "byteLength": 2148,
+   "target": 34963
+  }
+ ],
+ "buffers": [
+  {
+   "uri": "Boat_B_2.bin",
+   "byteLength": 37576
+  }
+ ]
+}

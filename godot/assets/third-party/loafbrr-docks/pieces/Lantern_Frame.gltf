@@ -1,0 +1,204 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "krator split_glb.py"
+ },
+ "scene": 0,
+ "scenes": [
+  {
+   "nodes": [
+    0
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "children": [
+    1
+   ],
+   "mesh": 0,
+   "name": "Lantern_Frame"
+  },
+  {
+   "mesh": 1,
+   "name": "Lantern_Frame-colonly"
+  }
+ ],
+ "meshes": [
+  {
+   "name": "Lantern_Frame",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0,
+      "NORMAL": 1,
+      "TEXCOORD_0": 2
+     },
+     "indices": 3,
+     "material": 0
+    }
+   ]
+  },
+  {
+   "name": "Lantern_Frame.001",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 4,
+      "NORMAL": 5,
+      "TEXCOORD_0": 6
+     },
+     "indices": 7
+    }
+   ]
+  }
+ ],
+ "materials": [
+  {
+   "doubleSided": true,
+   "name": "DockTrim_Mat",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.800000011920929,
+     0.800000011920929,
+     0.800000011920929,
+     1
+    ]
+   }
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 2613,
+   "max": [
+    0.19531601667404175,
+    0.46257179975509644,
+    0.195315882563591
+   ],
+   "min": [
+    -0.19531576335430145,
+    1.8580610827712007e-08,
+    -0.195315882563591
+   ],
+   "type": "VEC3",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 2613,
+   "type": "VEC3",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5126,
+   "count": 2613,
+   "type": "VEC2",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5123,
+   "count": 4884,
+   "type": "SCALAR",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 4,
+   "componentType": 5126,
+   "count": 645,
+   "max": [
+    0.19531601667404175,
+    0.4555431008338928,
+    0.195315882563591
+   ],
+   "min": [
+    -0.19531576335430145,
+    0.00992913544178009,
+    -0.195315882563591
+   ],
+   "type": "VEC3",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 5,
+   "componentType": 5126,
+   "count": 645,
+   "type": "VEC3",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 6,
+   "componentType": 5126,
+   "count": 645,
+   "type": "VEC2",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 7,
+   "componentType": 5123,
+   "count": 1476,
+   "type": "SCALAR",
+   "byteOffset": 0
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 31356,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 31356,
+   "byteLength": 31356,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 62712,
+   "byteLength": 20904,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 83616,
+   "byteLength": 9768,
+   "target": 34963
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 93384,
+   "byteLength": 7740,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 101124,
+   "byteLength": 7740,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 108864,
+   "byteLength": 5160,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 114024,
+   "byteLength": 2952,
+   "target": 34963
+  }
+ ],
+ "buffers": [
+  {
+   "uri": "Lantern_Frame.bin",
+   "byteLength": 116976
+  }
+ ]
+}

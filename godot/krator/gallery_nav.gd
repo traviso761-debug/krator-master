@@ -49,6 +49,11 @@ const SECTIONS := [
 		"note": "Placeable Krator world objects: watercraft moored at true waterline, articulated war-walkers & mechs, motor vehicles & rail, cultural carts, fauna, resource nodes, plants, and master catalog props."
 	},
 	{
+		"key": "thirdparty",
+		"title": "Third-party Packs",
+		"note": "Bought and free asset packs (assets/third-party/pieces.json): each set's pieces laid out as the game draws them, retextured from the library or on the pack's own maps, with the pack and its licence named."
+	},
+	{
 		"key": "lab",
 		"title": "Labs & Tools",
 		"note": "Interactive 5-Lab Character, Wardrobe, Animation, Arsenal, Kenshi+ Combat & Caravan Trade Studio, Material & Weathering Look Lab, and 3D World Inspectors."
@@ -1198,6 +1203,32 @@ static func discover_entries() -> Array:
 					"lfs_hint": "python3 tools/vehicles_pack.py --export-glb %s --out godot/data/vehicles" % vcid,
 					"blurb": str(vcinfo.get("blurb", "Ported vehicle/vessel collection.")),
 				})
+
+	# 6. Every third-party set and rock set in `res://assets/third-party/pieces.json`, opened in the packs' viewer
+	if res_exists("res://third_party_viewer.tscn") and FileAccess.file_exists("res://assets/third-party/pieces.json"):
+		var TPV = load("res://third_party_viewer.gd")
+		for tk: String in TPV.all_keys():
+			var P: Array = TPV.pack_of(tk)
+			var n_ids: int = (TPV.ids_of(tk) as Array).size()
+			var is_rock := tk.begins_with("rocks:")
+			var licensed := not str(P[2]).begins_with("CC")
+			entries.append({
+				"id": "thirdparty:" + tk,
+				"tp_key": tk,
+				"name": str(P[0]),
+				"section": "thirdparty",
+				"source": ("%s · " % P[1] if str(P[1]) != "" else "") + "assets/third-party",
+				"tag": "%d %s · %s" % [n_ids, "rocks" if is_rock else "pieces", "licensed" if licensed else str(P[2])],
+				"scene": "res://third_party_viewer.tscn",
+				"data_dir": "",
+				"records": n_ids,
+				"exists": true,
+				"ready": bool(TPV.present(tk)),
+				"mb": 0.0,
+				"pointers": PackedStringArray(),
+				"lfs_hint": "git submodule update --init godot/assets/third-party/licensed",
+				"blurb": "%s%s: %s." % [str(P[0]), (" by " + str(P[1])) if str(P[1]) != "" else "", str(P[2])],
+			})
 
 	return entries
 
