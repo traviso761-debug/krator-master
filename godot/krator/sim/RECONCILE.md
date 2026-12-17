@@ -546,7 +546,43 @@ The audit comes first, so every later step is measured. Each step keeps every to
    and Battered Port's hoists and ships as carrier kinds on the one order book, and the three ways of sending goods
    (jobs, orders, wants) folded into one.
 7. **Collapse the forks.** Battered Port and Erewhon become hosts on the shared modules plus their own rules; Girder,
-   Mav's and Pinnacle the same. Their copied functions are deleted.
+   Mav's and Pinnacle the same; and (the owner, 2026-12-17) Loj Twenny and the Kingdom of Kautoa too. Their copied
+   functions are deleted.
+   - **Kautoa** (`isle_town.gd`, `isles/is_sim_layer.gd`, 3121 lines; Valapo runs the same code) was missing from this
+     plan: it is a fork of Esper's sim on Skywatch's rules for a town of about 5,900 people, with sea trade to Valapo
+     kept as an abstract town (`ktown_abstract.gd`), ward plans (`is_sim_wards.gd`) and quest hooks as sim states. It
+     needs an adapter (`tests/sim/adapters/kautoa.gd`, with Valapo by the same adapter), its audit line in section 3,
+     then the move. Being Esper's own fork it is the cheapest host; its lakatoi and oruwa are ship carriers on the one
+     order book. The kingdom's other lands (Valapo, Bipo, the villages and tributaries; the owner's 2026-12-13 ruling,
+     about 20,000 people in all) stay abstract towns until each is drawn.
+   - **Loj Twenny** (`godot/loj_twenny/`, audit 25 / 0 / 0) keeps its own pressure meters on `KTownNeeds`' instance
+     API; step 7 makes it a host on the task chooser and the order book like the others, its cavern walk on
+     `ktown_walk`.
+   - **How it runs.** 7a (one session): the shared task chooser (`ktown_task.gd`), the one order book with carrier kinds
+     (porter, cart, team, hoist, ship), meals as a needs policy; Esper moves first. 7b (one session per town, cut from
+     7a): Battered Port; Erewhon; Girder with Pinnacle Rock; Mav's Refuge; Loj Twenny; Kautoa with Valapo; Skywatch; Longsong. A town
+     session edits only its own town and adapter; a gap in a shared module goes back to the master session.
+   - **Steps 3 to 6 first, in every town (the owner, 2026-12-17).** Steps 3-6 moved only some towns. A 7b session
+     brings its town through each of them before collapsing its fork: stores on `KTownStore` (step 3), money on
+     `ktown_money` and KMoney (4), the walk and places on `KTownWalk` and `KTownPlaces` (5), carriers, needs, meals
+     and work on `KTownCarry`, `KTownNeeds` and `KTownWork` (6), each checked by its town's audit line. Where each
+     stood on 2026-12-17 (a grep of the sim layers for the modules):
+
+     | Town | 3 store | 4 money | 5 walk | 5 places | 6 carry | 6 needs | 6 work |
+     |---|---|---|---|---|---|---|---|
+     | Esper | yes | yes | yes | yes | yes | yes | yes |
+     | Battered Port | yes | yes | yes | yes | yes | yes | yes |
+     | Erewhon | yes | yes | yes | no | yes | yes | yes |
+     | Skywatch | no (sections) | yes | yes | no | yes | yes | yes |
+     | Longsong (`oidong/ov_monastery_sim.gd`, `_econ.gd`) | yes | yes | yes | yes | yes | no (meals by time since fed) | yes |
+     | Girder | no | yes | yes | no | no | no | no |
+     | Mav's Refuge | no | no | no | no | no | no | no |
+     | Pinnacle Rock (Girder's sim) | no | no | no | no | no | no | no |
+     | Loj Twenny | no | KMoney | no | no | no | instance meters | no |
+     | Kautoa, Valapo | no | KMoney | no | no | no | no | no |
+
+     Skywatch and Longsong are not 7b towns, so their gaps (Skywatch's stores and places, Longsong's needs) go to
+     a 7b session each as well.
    **7a, the shared pieces (2026-12-17, `claude/recon-step7a-shared-4ff01d`).** What step 6 left, written as shared
    rules, with Esper moved onto them first; the town sessions (Battered Port, Erewhon, Girder with Pinnacle Rock, Mav's
    Refuge) are cut from this branch and build on them (`krator/sim/town/README.md`, "For the town sessions of step 7"):
@@ -613,6 +649,56 @@ The audit comes first, so every later step is measured. Each step keeps every to
 3. Girder, Mav's Refuge and Pinnacle Rock are rebuilt on the shared modules, after Esper, Longsong and Battered Port.
 4. This session writes the one audit (step 1) and the store module (step 3); the later steps then go to separate
    sessions, one per module or town.
+
+**Decided, 2026-12-17: the same act takes the same time everywhere (the owner).**
+5. **Everyday acts are universal.** Eating is eating: drinking, eating, buying, socializing, resting and sleeping take
+   the same time in every settlement. One table (`KGamePace`, beside the speeds) holds them; a town does not override
+   them. The towns' differing values today (drink 4 to 10 min, buy 10 to 16) are drift to remove, not local colour.
+6. **Work is by recipe, not by town.** A shift's length may vary a little by trade, but harvesting the same crop or
+   making the same item takes the same time and the same raw resources anywhere, given equal skill and equal job
+   furniture and tools. The recipe (time, inputs, outputs) is one shared record per crop or item; a town only says
+   which recipes its works run.
+7. **What may change the speed** is a modifier on the recipe, never a town's own number:
+   - the worker's skill;
+   - the quality of the job furniture and tools (the workshop's station, the tool in hand);
+   - the polity's tech level, which unlocks production capabilities and bonuses: the Iron Republic fastest and most
+     efficient at guns, Iziz less so, the Korona tribes unable to make their own; Iziz with far more and better mech
+     options than any other polity;
+   - cyber and biomods on the worker's body (the Hykkoussoi's gills for pearl diving).
+   These modifiers are a shared module's (the work module's rate, `KTownWork.rate`), read from the worker, the
+   station and the polity, so a town's sim carries no hand-tuned production numbers.
+
+**Decided, 2026-12-17: the tech system (the owner).** A recipe is gated (can it be made here at all) and modified (how
+fast and how efficiently), and both read shared records, never a town's own numbers.
+8. **Regional products are gated by region.** The recipe for a regional product (champagne, scotch, mezcal and the
+   other regional alcohols; lacquerware, qiviut, ranjrum and the like), and where it needs one its workshop and
+   equipment (the stills), exist only in the region the product is originally exported from. Other countries do not
+   have the recipe, and may lack the equipment too.
+9. **Polity knacks** (a speed and efficiency bonus on a class of recipes): Voth for silver jewellery; Xanadu for gold
+   jewellery; Torus for agriculture and food products, its whole chains efficient; the Iron Republic for guns (Iziz
+   less, the Korona tribes unable to make them); Iziz for mechs, far ahead of every other polity.
+10. **Electronics and high tech, by polity, best first:** the Yusar; the Seers; more distantly the Eternians, Yuni and
+    the Geomancers, and the Order; then Iziz and the Republic; then the other civilized nations. Most Bronze Age and
+    tribal polities have minimal electronic, high-tech or industrial capability, if any.
+11. **Powered industry beats hand-crafting.** Powered industrial furniture and tools (the Iron Republic's watermills,
+    Yuni's petrol-powered industry) can be significantly more productive than traditional hand-crafting. A station
+    records its power (hand, beast, water, wind, petrol, electric), and the rate reads it.
+12. **Light.** Indoors at any hour, and outside at night, a space without light suffers a production time penalty: a
+    room needs at least one window to be lit by day and a light source to be lit at night. A worker with a night
+    vision mod takes no penalty.
+13. **Body mods** modify a worker's rate on the acts they serve (decision 7: the Hykkoussoi's gills for pearl diving;
+    night vision for decision 12).
+14. **How a polity's edge is represented (refines 9 and 10).** Not a bare polity multiplier: an edge is either a
+    higher skill level among its workers or a higher tech level, and the player's polity uses the same system.
+    - **Skill:** Voth's silver and Xanadu's gold jewellery come from more highly skilled workers (a higher share of
+      masters in that trade), not from a polity bonus on the recipe.
+    - **Tech tiers:** better workshops are gated behind tech levels (Electronics I, II, III and so on). A polity's
+      electronics ranking (decision 10) is the tier it has reached; a station's tier caps what it can make and how fast.
+    - **Cultural tech:** a culture particularly good at something may hold a cultural tech that unlocks a unique
+      workshop (the Iron Republic's gun works, Iziz's mech works). Regional products (decision 8) are cultural techs of
+      their exporting region, with their workshops.
+    These records (recipes with their region and equipment, polity tech levels and knacks, station power, the light of
+    a room, the worker's mods) are one shared registry; it is planned as its own step after 7a, and the 7b towns read it.
 
 The questions as they were put:
 
