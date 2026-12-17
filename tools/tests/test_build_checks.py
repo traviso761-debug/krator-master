@@ -27,6 +27,7 @@ import check_piece_budgets  # noqa: E402
 import kit_status  # noqa: E402
 import check_coplanar  # noqa: E402
 import check_scene_stats  # noqa: E402
+import check_sightlines  # noqa: E402
 import ratchet  # noqa: E402
 
 FAILS = []
@@ -314,6 +315,69 @@ def test_wave3(tmp):
     ok(f == {'t/refused': 3}, 'scene stats: a refusal the builder counts is a key')
 
 
+def _bowl(heights, r0=10.0, depth=1.0, n=32):
+    """Triangles of a round stand: a floor disc of radius r0 at y 0, then rows `depth` deep at the given heights, each with
+    its riser (a cylinder wall) from the row in front, and a back wall to the ground."""
+    import math
+    import numpy as np
+    tris = []
+    ang = [2 * math.pi * i / n for i in range(n + 1)]
+    pt = lambda r, a, y: (r * math.cos(a), y, r * math.sin(a))
+    for i in range(n):
+        a0, a1 = ang[i], ang[i + 1]
+        tris.append([(0, 0, 0), pt(r0, a1, 0), pt(r0, a0, 0)])
+        prev = 0.0
+        for k, h in enumerate(heights):
+            ri, ro = r0 + k * depth, r0 + (k + 1) * depth
+            tris += [[pt(ri, a0, h), pt(ri, a1, h), pt(ro, a1, h)], [pt(ri, a0, h), pt(ro, a1, h), pt(ro, a0, h)]]
+            lo, hi = min(prev, h), max(prev, h)
+            tris += [[pt(ri, a0, lo), pt(ri, a1, lo), pt(ri, a1, hi)], [pt(ri, a0, lo), pt(ri, a1, hi), pt(ri, a0, hi)]]
+            prev = h
+        ro = r0 + len(heights) * depth
+        tris += [[pt(ro, a0, 0), pt(ro, a1, 0), pt(ro, a1, prev)], [pt(ro, a0, 0), pt(ro, a1, prev), pt(ro, a0, prev)]]
+    return np.array(tris, float)
+
+
+def test_sightlines():
+    """The sight-line check (check_sightlines, ideas 33 and 34): a raked bowl sees its floor, one built inside out does not."""
+    import numpy as np
+    good = _bowl([1.0 + 0.5 * k for k in range(8)])
+    r = check_sightlines.piece_sightlines(good, np.zeros(len(good), bool), {})
+    ok(r['places'] > 20 and r['see'] == r['places'], 'sightlines: every row of a raked bowl sees the floor: %d of %d' % (r['see'], r['places']))
+    bad = _bowl([6.0 - 0.5 * k for k in range(8)])
+    r = check_sightlines.piece_sightlines(bad, np.zeros(len(bad), bool), {})
+    ok(r['places'] > 20 and r['see'] < r['places'] * check_sightlines.MIN_SEE,
+       'sightlines: tiers stepping inwards as they rise hide the floor: %d of %d' % (r['see'], r['places']))
+    r = check_sightlines.piece_sightlines(bad, np.ones(len(bad), bool) & (np.arange(len(bad)) >= 0), {})
+    ok(r.get('error') or r['places'] == 0, 'sightlines: a piece drawn wholly in netting has no floor to stand on')
+
+
+def _boxes(*bs):
+    """Triangles of closed axis-aligned boxes (x0, x1, y0, y1, z0, z1)."""
+    import numpy as np
+    out = []
+    for x0, x1, y0, y1, z0, z1 in bs:
+        c = [(x, y, z) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)]
+        for q in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)):
+            out += [[c[q[0]], c[q[1]], c[q[2]]], [c[q[0]], c[q[2]], c[q[3]]]]
+    return np.array(out, float)
+
+
+def test_walk():
+    """The sight-line check's walk (check_sightlines.walk_reach): a deck is reached by its stair, not without one, and a yard
+    inside a wall is not reached at all."""
+    deck = (0, 4, 0, 2.0, 0, 4)
+    stair = [(4 + 0.3 * i, 4 + 0.3 * (i + 1), 0, 2.0 - 0.2 * (i + 1) + 0.2, 1, 2.5) for i in range(10)]
+    on = (2, 2.0, 2)
+    r = check_sightlines.walk_reach(_boxes(deck, *stair), [on])
+    ok(r == [True], 'walk: a 2 m deck is reached up its stair of 0.2 m steps')
+    r = check_sightlines.walk_reach(_boxes(deck), [on])
+    ok(r == [False], 'walk: a 2 m deck with no stair is not reached')
+    wall = [(-1, 9, 0, 2.5, -1, -0.8), (-1, 9, 0, 2.5, 8.8, 9), (-1, -0.8, 0, 2.5, -1, 9), (8.8, 9, 0, 2.5, -1, 9)]
+    r = check_sightlines.walk_reach(_boxes(*wall), [(4, 0.0, 4), (12, 0.0, 4)])
+    ok(r == [False, True], 'walk: a yard inside a 2.5 m wall is shut, the street outside open: %s' % r)
+
+
 def main():
     tmp = tempfile.mkdtemp(prefix='build_checks_')
     try:
@@ -323,6 +387,8 @@ def main():
         test_zfight(tmp)
         test_wave2(tmp)
         test_wave3(tmp)
+        test_sightlines()
+        test_walk()
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print('test_build_checks: %d checks, %d failed' % (COUNT[0], len(FAILS)))

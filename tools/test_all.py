@@ -386,6 +386,7 @@ def steps(nightly, build):
          ('kit pieces: coplanar parts and faces on the ground (tools/check_coplanar.py)', [PY, 'tools/check_coplanar.py']),
          # every laid town: no building on a road, no street that ends in nothing (ratchet; godot/krator/street_audit.gd)
          ('town streets: buildings on roads and dead ends (tools/check_streets.py)', [PY, 'tools/check_streets.py']),
+         ('places people watch from: can they see the stage (tools/check_sightlines.py)', [PY, 'tools/check_sightlines.py']),
          # wave 2 (hard): each kit piece's triangles and materials against its class (kits/piece-budgets.json)
          ('kit pieces: triangles and materials by class (tools/check_piece_budgets.py)', [PY, 'tools/check_piece_budgets.py'])]
     for t in sorted(glob.glob(os.path.join(ROOT, 'tools', 'tests', 'test_*.py'))):

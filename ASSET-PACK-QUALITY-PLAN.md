@@ -120,6 +120,31 @@ What they found (2026-12-16):
 | Z-fighting on 21 towns | `zfight_run.gd` on the `rtx` lane for Skywatch, Girder, Mav's Refuge and the 18 other Esper-composition towns: 159 views baselined (`tools/check_zfight_baseline.json`). Worst views, in flips per 100k pixels: Erewhon's waterfront 860 (speckle over the near ground) and caravan halt 361, Mav's Refuge's silk loft 315 (the dye vats' liquid lies flush on the vat tops), Deep Ward's ward ring 204, Skywatch's grand library 165, Oidong's valley view 125. The best: Airuna, Kallpamarca, Qoripata, Nurzkeita, all 10 or under. Masks in the session notes folder (`zfight-towns-2026-12-16`). |
 | Airuna's gable | Not two surfaces: the Hill Talei mural packed its codes into UV.x (up to ~32,000), and at that size the interpolated coordinate moved ~1 cm on the wall under a 0.3 mm camera move, so the pattern crawled. The codes now ride in UV2 (`KBuild` writes UV2 when a UV function returns a Vector4; `ht_painted_stone.gdshader` reads it). The hero stations view fell from 251 to 5, the baserri lanes from 182 to 5. `airuna_test` checks the UV stays small. |
 
+## Arena seats, sight lines and walking (pack lessons job A, ideas 33 and 34): done (2026-12-17)
+
+`tools/check_sightlines.py` (ratcheted, in `test_all.py`; pieces listed in `kits/sightlines.json`) reads a place people
+watch from in its kit GLB:
+- **Sight:** it walks eight lines out from the stage. A place is a flat spot with 1.5 m of headroom. From an eye 1.2 m up it
+  casts to three chest-height points over the stage. Glass and netting count as clear.
+- **Walk:** a 0.2 m grid of floors with 1.7 m clear over them, from the street outside, in 0.45 m steps (KWALK's), with doors
+  open.
+- **Fails:** a piece fails when fewer than half its places see, or fewer than 90% are walked to.
+- **Seats from your own scene:** `seats_see(tris, clear, seats, stage, stage_r)` checks a seat list.
+- **voth_bldg_arena:**
+  - Was 25 of 585 places seeing, and none reached. The four tiers that stepped inwards became 21 rows rising outwards,
+    0.45 m each, behind a 1.6 m podium.
+  - Four stairs climb the outside of the wall from beside the pavilions to a promenade on the wall top. Eight aisles have
+    a half-step per row.
+  - Now 106 of 106 see and are walked to.
+- **iz_anc_arena:**
+  - Was 0 of 148 seeing. Each tier now rises at its outer edge instead of its inner, in both 77z copies.
+  - `78u`'s aisles follow the tiers: 8 steps from the floor, then at each tier a landing at its seats and nine steps up its rise (the owner: "a landing at each level").
+  - The pack builds it as the city does: at 0.82 scale (the scale its ring of bays and aisles are drawn at), and hollow
+    (`IZS_HOLLOW.arena`, declared inside the bundle's closure: its `globalThis` is a proxy).
+  - Now 54 of 54 see and are walked to.
+- **Recorded in the baseline as they are:** the Molu-Che council pit, Yonni's ring court and the Ys amphitriton are blind.
+  Some other pieces have no way in from the street (their counts are in `tools/check_sightlines_baseline.json`).
+
 ## Later: the rest of the ideas
 
 1. **Idea 16, sockets on the rigs.** Write sockets as empties under their bones in the fauna and mech exporters, list
