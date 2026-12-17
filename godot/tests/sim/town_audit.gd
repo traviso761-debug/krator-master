@@ -427,6 +427,10 @@ func _money_and_trade() -> void:
 		var bad: Array = (km as RefCounted).call("check")
 		if not bad.is_empty():
 			_off("M1 money books", "the accounts' books do not close: %s" % str(bad.slice(0, 3)), bad.size())
+		# a town that keeps its old money fields as mirrors of the accounts: a field written past the accounts
+		if ad.has_method("money_mirror_off"):
+			for ln: Variant in (ad.call("money_mirror_off") as Array):
+				_off("M1 money books", "a field off its account: %s" % str(ln))
 	var tr: Variant = ad.call("trade_once")
 	if tr == null:
 		_off("T1 trade", "no trade screen: the player cannot buy at a market through KTrade")

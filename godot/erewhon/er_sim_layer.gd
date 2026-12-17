@@ -145,6 +145,7 @@ func setup_simulation(p_town: RefCounted, p_ground: RefCounted, day: float, hour
 	_register_places()
 	_populate()
 	_seed_stocks()
+	_open_money()
 	reset_ledger()
 	metrics["ms_people"] = Time.get_ticks_msec() - t
 
@@ -574,6 +575,107 @@ func _sum_goods() -> Dictionary:
 	return tot
 
 
+# ---------------------------------------------------------------------------------------------------------- money
+## KMoney accounts (krator/items/kmoney.gd, M1): the treasury, a till for every place, a household's purse, a train's
+## road account while it is here, the player's purse. Every payment is `_pay`, and the old fields (money["treasury"],
+## a place's cash, a purse) mirror the balances it moves, read by the panels as before (RECONCILE step 2)
+const KMoney := preload("res://krator/items/kmoney.gd")
+const KItems := preload("res://krator/items/kitems.gd")
+const KInventory := preload("res://krator/items/kinventory.gd")
+var player_inv: RefCounted = null
+const CURRENCY := "talent"
+const TREASURY := "treasury:erewhon"
+const PLAYER_PURSE := 60.0
+var kmoney: RefCounted = null
+
+
+func _acct_hh(hh: Dictionary) -> String:
+	return "hh:" + str(hh["id"])
+
+
+func _acct_place(p: Dictionary) -> String:
+	return "till:" + str(p["id"])
+
+
+func _acct_cv(cv: Dictionary) -> String:
+	return "cv:" + str(cv["id"])
+
+
+## the accounts opened with what each holds now (minted: the opening balances), and the books opened
+func _open_money() -> void:
+	kmoney = KMoney.new({CURRENCY: {"name": "Izani Talent", "talent": 1.0}})
+	kmoney.call("account", {"id": TREASURY, "owner": "erewhon:council", "kind": "treasury", "currency": CURRENCY, "settlement": "erewhon",
+		"name": "the treasury of Erewhon"})
+	kmoney.call("mint", TREASURY, int(round(float(money["treasury"]) * KMoney.MINOR)), "opening")
+	for id: String in place_ids:
+		var p: Dictionary = places[id]
+		kmoney.call("account", {"id": _acct_place(p), "owner": id, "owned_by": TREASURY, "kind": "workplace", "currency": CURRENCY,
+			"settlement": "erewhon", "name": id})
+		kmoney.call("mint", _acct_place(p), int(round(float(p["cash"]) * KMoney.MINOR)), "opening")
+	for hh: Dictionary in households:
+		kmoney.call("account", {"id": _acct_hh(hh), "owner": str(hh["id"]), "kind": "household", "currency": CURRENCY,
+			"settlement": "erewhon", "name": "the house of %s" % str(hh["surname"])})
+		kmoney.call("mint", _acct_hh(hh), int(round(float(hh["purse"]) * KMoney.MINOR)), "opening")
+	kmoney.call("account", {"id": "player", "owner": "player", "kind": "player", "currency": CURRENCY, "name": "your purse"})
+	kmoney.call("mint", "player", int(round(PLAYER_PURSE * KMoney.MINOR)), "opening")
+	for id2: String in kmoney.get("order"):
+		_mirror(id2)
+	kmoney.call("open_books")
+	var specs := {}
+	for g: String in PRICE:
+		specs["er_" + g] = {"label": g.replace("_", " ").capitalize(), "unit_kg": 1.0, "food": FOOD.has(g), "stack": 50}
+	KItems.register_goods(specs)
+
+
+## pay as much of `amount` as `from` holds -> what was paid; both mirrors set from the balances
+func _pay(from: String, to: String, amount: float, why: String) -> float:
+	var n := int(floor(amount * float(KMoney.MINOR) + 1e-6))
+	if kmoney == null or n <= 0 or from == to:
+		return 0.0
+	var k: int = int(kmoney.call("pay", from, to, n, why))
+	_mirror(from)
+	_mirror(to)
+	return float(k) / float(KMoney.MINOR)
+
+
+## an account's balance written into the field the sim reads for it
+func _mirror(id: String) -> void:
+	var v: float = float(kmoney.call("balance", id)) / float(KMoney.MINOR)
+	if id == TREASURY:
+		money["treasury"] = v
+	elif id.begins_with("till:"):
+		var p: Dictionary = places.get(id.substr(5), {})
+		if not p.is_empty():
+			p["cash"] = v
+	elif id.begins_with("hh:"):
+		for hh: Dictionary in households:
+			if str(hh["id"]) == id.substr(3):
+				hh["purse"] = v
+				return
+	elif id.begins_with("cv:"):
+		for cv: Dictionary in caravans:
+			if str(cv["id"]) == id.substr(3):
+				cv["purse"] = v
+				return
+
+
+## M1's mirror check: each field the sim reads equal to its account's balance (a write past `_pay` shows here)
+func money_mirror_off() -> Array:
+	var out: Array = []
+	if kmoney == null:
+		return out
+	var pairs: Array = [[TREASURY, float(money["treasury"])]]
+	for id: String in place_ids:
+		pairs.append([_acct_place(places[id]), float((places[id] as Dictionary)["cash"])])
+	for hh: Dictionary in households:
+		pairs.append([_acct_hh(hh), float(hh["purse"])])
+	for pr: Array in pairs:
+		var b: float = float(kmoney.call("balance", str(pr[0]))) / float(KMoney.MINOR)
+		if absf(b - float(pr[1])) > 0.005:
+			out.append("%s holds %.2f, its field %.2f" % [pr[0], b, float(pr[1])])
+	return out
+
+
 func _sum_money() -> float:
 	var m: float = float(money["treasury"])
 	for hh_v: Variant in households:
@@ -866,8 +968,7 @@ func _complete(c: Dictionary) -> void:
 					var bag2: Dictionary = c.get("bag", {})
 					bag2[g] = float(bag2.get(g, 0.0)) + q          # (in the buyer's bag, at most BAG_KG: into the pantry at home)
 					c["bag"] = bag2
-					hh["purse"] = float(hh["purse"]) - cost
-					p["cash"] = float(p["cash"]) + cost
+					_pay(_acct_hh(hh), _acct_place(p), cost, "food")
 					metrics["purchases"] += 1
 					bought = true
 					break
@@ -924,8 +1025,7 @@ func _end_of_day() -> void:
 	for id: String in place_ids:
 		var p: Dictionary = places[id]
 		if float(p["cash"]) > 40.0:
-			money["treasury"] = float(money["treasury"]) + float(p["cash"]) - 40.0
-			p["cash"] = 40.0
+			_pay(_acct_place(p), TREASURY, float(p["cash"]) - 40.0, "dues")
 	var workers: Array = []
 	for c_v: Variant in citizens:
 		var c: Dictionary = c_v
@@ -936,8 +1036,7 @@ func _end_of_day() -> void:
 	var pay := minf(2.8, maxf(0.0, float(money["treasury"]) - 400.0) / float(workers.size()))
 	for c_v: Variant in workers:
 		var hh := _hh(c_v as Dictionary)
-		money["treasury"] = float(money["treasury"]) - pay
-		hh["purse"] = float(hh["purse"]) + pay
+		_pay(TREASURY, _acct_hh(hh), pay, "wages")
 
 
 func step_minutes(m: float) -> void:
@@ -1060,6 +1159,13 @@ func _tick_caravans() -> void:
 			for g: String in (cv["cargo"] as Dictionary).keys():
 				_book("imported", g, float((cv["cargo"] as Dictionary)[g]))
 			money["imported"] = float(money["imported"]) + float(cv["purse"])
+			# the train's purse: an account of the road's, opened as it comes in, its coin minted there (money from off
+			# the map), burned as it goes
+			if kmoney != null and not bool(kmoney.call("has", _acct_cv(cv))):
+				kmoney.call("account", {"id": _acct_cv(cv), "owner": str(cv["id"]), "kind": "caravan", "currency": CURRENCY,
+					"settlement": "road", "name": str(cv["name"])})
+				kmoney.call("mint", _acct_cv(cv), int(round(float(cv["purse"]) * KMoney.MINOR)), "a train's purse")
+				_mirror(_acct_cv(cv))
 			_trade_caravan(cv)
 		elif str(cv["state"]) == "here" and clock_min >= float(cv["t_leave"]):
 			cv["state"] = "gone"
@@ -1068,6 +1174,8 @@ func _tick_caravans() -> void:
 				_book("exported", g, float((cv["cargo"] as Dictionary)[g]))
 			money["exported"] = float(money["exported"]) + float(cv["purse"])
 			cv["cargo"] = {}
+			if kmoney != null and bool(kmoney.call("has", _acct_cv(cv))):
+				kmoney.call("burn", _acct_cv(cv), int(kmoney.call("balance", _acct_cv(cv))), "a train gone")
 			cv["purse"] = 0.0
 	var keep: Array = []
 	for cv_v: Variant in caravans:
@@ -1089,8 +1197,7 @@ func _trade_caravan(cv: Dictionary) -> void:
 		q = pay / maxf(float(PRICE[g]) * 0.85, 0.01)
 		(cv["cargo"] as Dictionary)[g] = float((cv["cargo"] as Dictionary)[g]) - q
 		st[g] = float(st.get(g, 0.0)) + q
-		money["treasury"] = float(money["treasury"]) - pay
-		cv["purse"] = float(cv["purse"]) + pay
+		_pay(TREASURY, _acct_cv(cv), pay, "caravan goods")
 	# what it buys is carried to the halt by the hands at work where it is kept, HAUL_KG a hand, and paid for as it comes
 	# aboard (_haul_done). Before, it went from the store into the packs at once, 400-500 m off (RECONCILE step 2a)
 	var halt := _caravan_halt(cv)
@@ -1156,8 +1263,7 @@ func _haul_done(c: Dictionary) -> void:
 		if not cv.is_empty():
 			var cost := minf(q * float(PRICE[g]) * 1.1, float(cv["purse"]))
 			(cv["cargo"] as Dictionary)[g] = float((cv["cargo"] as Dictionary).get(g, 0.0)) + q
-			cv["purse"] = float(cv["purse"]) - cost
-			money["treasury"] = float(money["treasury"]) + cost
+			_pay(_acct_cv(cv), TREASURY, cost, "caravan buys")
 		else:
 			var st: Dictionary = (places[str(c["place"])] as Dictionary)["stock"]
 			st[g] = float(st.get(g, 0.0)) + q
@@ -1415,9 +1521,93 @@ func raid_report() -> Dictionary:
 	return {}
 
 
-func get_talk_actions(_ci: int) -> Array:
+func get_talk_actions(ci: int) -> Array:
+	if ci >= 0 and ci < citizens.size() and _is_market_hand(citizens[ci] as Dictionary):
+		return [{"id": "trade", "label": "Trade", "tip": "Buy at the market: its stock, its prices, your purse"}]
 	return []
 
 
-func do_talk_action(_ci: int, _id: String) -> Dictionary:
+func do_talk_action(ci: int, id: String) -> Dictionary:
+	if id == "trade" and ci >= 0 and ci < citizens.size() and _is_market_hand(citizens[ci] as Dictionary):
+		trade_requested.emit(str(_market()["id"]))
 	return {"line": ""}
+
+
+# ================================================================================================================ trade
+## the trade screen (T1): the market's hands offer a Trade; the host (esper.gd open_esper_trade) binds KTrade's window
+## to `shop_record` (the market's stock and till on the town's accounts) and `get_player_inv`, and books each trade
+## back with `book_player_trade`
+signal trade_requested(pid: String)
+const KTrade := preload("res://krator/items/ktrade.gd")
+const SHOP_MARKUP := 1.25
+var _shop := {}
+var _market_id := ""
+
+
+## the market the player trades at: the market holding most goods
+func _market() -> Dictionary:
+	if _market_id == "" or not places.has(_market_id):
+		var bq := -1.0
+		for id: String in place_ids:
+			var p: Dictionary = places[id]
+			if str(p["kind"]) != "market":
+				continue
+			var q := 0.0
+			for g: String in (p["stock"] as Dictionary):
+				q += float((p["stock"] as Dictionary)[g])
+			if q > bq:
+				bq = q
+				_market_id = id
+	return places.get(_market_id, {})
+
+
+func _is_market_hand(c: Dictionary) -> bool:
+	var m := _market()
+	return not m.is_empty() and str(c.get("work", "")) == str(m["id"])
+
+
+## the market as KTrade's shop: its stock (kg), prices in hundredths of a Talent a kg, its till; it buys nothing back
+func shop_record(_pid: String = "") -> Dictionary:
+	var m := _market()
+	if m.is_empty() or kmoney == null:
+		return {}
+	var stk: Dictionary = m["stock"]
+	var prices := {}
+	var items := {}
+	for g: String in stk:
+		if float(stk[g]) >= 1.0 and PRICE.has(g):
+			prices[g] = maxi(1, int(round(float(PRICE[g]) * SHOP_MARKUP * KMoney.MINOR)))
+			items[g] = "er_" + g
+	var keep_ledger: Variant = _shop.get("ledger", null)
+	var keep_open: Variant = _shop.get("open", null)
+	_shop = {"id": str(m["id"]), "name": "Erewhon's market", "keeper": "the market's traders", "till": _acct_place(m), "currency": CURRENCY,
+		"stock": stk, "prices": prices, "buys": {}, "room": {}, "items": items}
+	if keep_ledger == null:
+		KTrade.open_shop(kmoney, _shop)
+	else:
+		_shop["ledger"] = keep_ledger
+		_shop["open"] = keep_open
+	return _shop
+
+
+func get_player_inv() -> RefCounted:
+	if player_inv == null:
+		player_inv = KInventory.new(40.0)
+	return player_inv
+
+
+## the player's trade as the town's books see it: what was bought left the town's holdings, what was sold came in; the
+## till's and the purse's mirrors set from the accounts KTrade paid through
+func book_player_trade(kind: String, good: String, n: int) -> void:
+	# (the player's purse is not the town's: what it paid came into the town's money, what it was paid went out)
+	var coin: float = float((_shop.get("prices", {}) as Dictionary).get(good, 0)) * float(n) / float(KMoney.MINOR)
+	if kind == "buy":
+		_book("exported", good, float(n))
+		money["imported"] = float(money["imported"]) + coin
+	elif kind == "sell":
+		_book("imported", good, float(n))
+		money["exported"] = float(money["exported"]) + coin
+	var m := _market()
+	if not m.is_empty():
+		_mirror(_acct_place(m))
+	metrics["player_trades"] = int(metrics.get("player_trades", 0)) + 1

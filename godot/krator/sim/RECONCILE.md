@@ -362,6 +362,14 @@ The audit comes first, so every later step is measured. Each step keeps every to
      one point at a hoist head), I2 passes, 26 hoist runs (754 kg up, was 443), 16 pass and 6 fail (C11, I4, I5, G1
      with superconductors now piling up beside tea and the rest, M1, T1). The runner prints the quay's walk to each
      hoist foot, the cove's joins and which pairs stand stacked.
+     The town-wide modules (2026-12-16). Erewhon's money is on KMoney: the treasury, a till a place, a household's
+     purse, a train's road account (opened and minted as it comes in, burned as it goes), the player's purse. Every
+     payment is `_pay`; the old fields (`money["treasury"]`, a place's `cash`, a `purse`) are kept as mirrors of the
+     balances, which the runner now checks (`money_mirror_off`: a field written past the accounts fails M1). The
+     market's hands offer a Trade, and `shop_record`, `get_player_inv` and `book_player_trade` give the host's trade
+     window (esper.gd `open_esper_trade`) the market's stock and till; a purchase books the goods out and the
+     player's coin in (the player's purse is not the town's). Two days: M1 and T1 pass, 19 pass and 2 fail (I4 no
+     containers, I5 no mass limit); C6b, C10, C11 and S1 the town cannot yet say.
      Erewhon's purchases: food bought went straight into the pantry at home while the buyer stood at the shop. It
      now goes into the buyer's bag (`BAG_KG` 8 kg, counted in `_sum_goods`), emptied into the pantry when the buyer
      is home; a hungry citizen with food in the bag goes home to eat. With the food a walk away, every hungry askari

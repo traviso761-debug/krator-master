@@ -1,13 +1,14 @@
 extends RefCounted
 ## Erehwon's adapter for the one town audit (tests/sim/town_audit.gd; RECONCILE.md step 1). It reads erewhon/er_sim_layer.gd
-## (a small rewrite with Esper's API shape: street Dijkstra, beds from the furnishing plan, stock and money as loose
-## floats, production with nobody there, no porters) the way tests/erewhon_test.gd loads it, and changes nothing in the sim.
+## (a small rewrite with Esper's API shape: street Dijkstra, beds from the furnishing plan, stock as loose floats, money on
+## KMoney accounts, production by the hands at work) the way tests/erewhon_test.gd loads it, and changes nothing in the sim.
 ## The scene (erewhon.gd on esper.gd) builds the sim in _ready, so it is there by the runner's tenth frame.
 ##   & <godot> --headless --path godot --script res://tests/sim/town_audit.gd '--' --town=erewhon --days=2 --no-crowd
 ## (--no-crowd skips the figures, as erewhon_test.gd does with enable_crowd = false; the sim is the same without them.)
 const ErSim := preload("res://erewhon/er_sim_layer.gd")
 const EPS := 1e-5
 const USE_ACTS := ["EAT", "DRINK", "WORK"]
+const KTrade := preload("res://krator/items/ktrade.gd")
 
 var scene: Node = null
 var sim: Node = null
@@ -329,14 +330,44 @@ func worked_places() -> Array:
 	return out
 
 
-## the money is loose floats (treasury, purses, tills, caravans' purses; no krator/items/kmoney.gd): M1 FAIL
+## M1: the layer's KMoney accounts (treasury, tills, purses, trains, the player), its old fields mirrors of them
 func kmoney() -> Variant:
-	return null
+	return sim.get("kmoney")
 
 
-## no shop_record and no KTrade window: T1 FAIL
+func money_mirror_off() -> Array:
+	return sim.call("money_mirror_off")
+
+
+## T1: the player buys two kilos of a good the market holds through KTrade, as the trade window does, and the goods
+## and money books still close
 func trade_once() -> Variant:
-	return null
+	var km: Variant = kmoney()
+	if not sim.has_method("shop_record") or km == null:
+		return null
+	var shop: Dictionary = sim.call("shop_record")
+	if shop.is_empty():
+		return {"ok": false, "why": "no market to trade at"}
+	var inv: RefCounted = sim.call("get_player_inv")
+	var good := ""
+	var cheapest := INF
+	for g: String in (shop["prices"] as Dictionary):
+		if float((shop["stock"] as Dictionary).get(g, 0.0)) >= 2.0 and float((shop["prices"] as Dictionary)[g]) < cheapest:
+			cheapest = float((shop["prices"] as Dictionary)[g])
+			good = g
+	if good == "":
+		return {"ok": false, "why": "the market holds nothing to sell"}
+	var r1: Dictionary = KTrade.buy(km, shop, inv, "player", good, 2)
+	if bool(r1["ok"]):
+		sim.call("book_player_trade", "buy", good, 2)
+	var rep: Dictionary = sim.call("get_ledger_report")
+	var have: float = float(inv.call("amount", "er_" + good))
+	var off: Array = sim.call("money_mirror_off")
+	var resid: float = float(rep.get("max_abs_residual", rep.get("max_err", 0.0)))
+	if not bool(r1["ok"]) or have < 2.0 - 1e-6 or resid > 1e-3 or not off.is_empty():
+		return {"ok": false, "why": "the player's purchase of %s at the market: %s, in the bag %.1f kg, residual %.4f, %s" % [good, str(r1.get("why", "")), have,
+			resid, str(off.slice(0, 2))]}
+	return {"ok": true, "why": ""}
 
 
 func extra_report() -> void:
