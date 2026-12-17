@@ -514,6 +514,11 @@ func _ground_variant(kind: String, active: bool) -> void:
 	gm.shader = _gs_orig
 	if _gs_cur == "farlite_off":
 		(scene.get("region") as Object).call("set_far_lite", true)
+	# the near build (xa_region_ground.gd THE NEAR BUILD) is off under every variant, so a variant reaches every chunk;
+	# "nearlite_off" is the near build's own A/B
+	var rg: Object = scene.get("region")
+	if rg != null and rg.has_method("set_near_lite"):
+		rg.call("set_near_lite", want == "" and not OS.get_cmdline_user_args().has("--no-near-lite"))
 	for gi: Variant in _gs_cast.keys():
 		if is_instance_valid(gi):
 			(gi as GeometryInstance3D).cast_shadow = _gs_cast[gi]
@@ -526,6 +531,8 @@ func _ground_variant(kind: String, active: bool) -> void:
 			gm.shader = sh
 		"farlite_off":
 			(scene.get("region") as Object).call("set_far_lite", false)
+		"nearlite_off":
+			pass   # (the near build is switched off above for every variant)
 		"nodiscard":
 			# the skylight hole's discard taken out (a shader with a discard can lose the GPU's early depth test, so the ground
 			# would be shaded under the buildings too). Measured 2026-12-14 at city_block, water_ground and forest_edge, four

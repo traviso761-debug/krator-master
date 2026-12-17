@@ -43,6 +43,19 @@ var mat_far: ShaderMaterial = null
 var _far_names: Array = []
 var _far_seen := {}
 var far_lite_on := true               # (the perf gate's A/B: set_far_lite)
+## THE NEAR BUILD (the perf gate, 2026-12-17; on by default, --no-near-lite off): a chunk wholly nearer the eye than the
+## far forest's fade-in (es_ground.gdshader forest_fade.x, less NEAR_MARGIN) draws a build of the ground's shader with
+## NEAR_BUILD true, the far forest compiled out. Its share there is 0 to the pixel (eye_d0 is 3D, never under the flat distance
+## measured here), so nothing drawn changes; the GPU saves 1.6-2.0 ms at Erehwon's city_block. Chosen again whenever the eye
+## has moved NEAR_STEP or a chunk has been built; the build's parameters follow the ground's before every frame
+const NEAR_STEP := 8.0
+const NEAR_MARGIN := 2.0 * NEAR_STEP
+var near_lite_on := true
+var mat_near: ShaderMaterial = null
+var _near_seen := {}
+var _near_names: Array = []
+var _near_eye := Vector2(INF, INF)
+var _near_built := -1
 var site_keeps: Array[Vector3] = []   # (x, z, r), scene frame: a station's own water or lava the plants keep off (dam_keep;
                                       # xa_twins_sites.gd sets the Red Cistern's lava pond before the flora is built)
 
@@ -73,6 +86,7 @@ func _init() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--far-lite="):
 			far_lite_lv = clampi(int(a.substr(11)), 1, LEVEL_CELLS.size() - 1)
+	near_lite_on = not OS.get_cmdline_user_args().has("--no-near-lite")
 
 
 func _chunk_material(lv: int) -> Material:
@@ -105,6 +119,7 @@ func set_far_lite(on: bool) -> void:
 		if c.get("node") is MeshInstance3D:
 			(c["node"] as MeshInstance3D).material_override = _chunk_material(int(c["lv"]))
 	mat_ground.set_shader_parameter("far_lite_d", 3.0 * chunk_m(far_lite_lv - 1) if on else 0.0)
+	_near_built = -1   # the near chunks' build chosen again on the next update
 
 
 func _far_sync() -> void:
@@ -116,6 +131,85 @@ func _far_sync() -> void:
 			continue
 		_far_seen[n] = v
 		mat_far.set_shader_parameter(n, v)
+
+
+## the rings round the eye (eh_region_ground.gd), then each near chunk's build (THE NEAR BUILD)
+func update(cam: Vector3, walk_at: Vector3 = Vector3(INF, 0.0, 0.0)) -> void:
+	super.update(cam, walk_at)
+	_near_step(cam)
+
+
+func _near_material() -> ShaderMaterial:
+	if mat_near == null:
+		var code: String = mat_ground.shader.code
+		var key := "const bool NEAR_BUILD = false;"
+		if not code.contains(key):
+			push_warning("xa_region_ground: the ground's shader has no NEAR_BUILD, the near build is off")
+			near_lite_on = false
+			return null
+		var sh := Shader.new()
+		sh.code = code.replace(key, "const bool NEAR_BUILD = true;")
+		mat_near = ShaderMaterial.new()
+		mat_near.shader = sh
+		for u: Dictionary in mat_ground.shader.get_shader_uniform_list():
+			_near_names.append(str(u["name"]))
+		_near_sync()
+		RenderingServer.frame_pre_draw.connect(_near_sync)
+	return mat_near
+
+
+func _near_sync() -> void:
+	if mat_near == null or mat_ground == null:
+		return
+	for n: String in _near_names:
+		var v: Variant = mat_ground.get_shader_parameter(n)
+		if v == null or (_near_seen.has(n) and _near_seen[n] == v):
+			continue
+		_near_seen[n] = v
+		mat_near.set_shader_parameter(n, v)
+
+
+## a chunk wholly nearer the eye (flat distance to its farthest corner) than the far forest's fade-in gets the near build
+func _near_step(cam: Vector3) -> void:
+	if mat_ground == null or (not near_lite_on and mat_near == null):
+		return
+	var eye := Vector2(cam.x, cam.z)
+	var built := int(stats.get("ground_tris", 0))
+	if built == _near_built and eye.distance_to(_near_eye) < NEAR_STEP:
+		return
+	_near_eye = eye
+	_near_built = built
+	var near_m: ShaderMaterial = _near_material() if near_lite_on else null
+	var fv: Variant = mat_ground.get_shader_parameter("forest_fade")
+	var reach: float = (fv as Vector2).x if fv is Vector2 else 900.0
+	reach -= NEAR_MARGIN
+	var n_near := 0
+	for c_v: Variant in chunks.values():
+		var c: Dictionary = c_v
+		var lv: int = c["lv"]
+		if lv > 1 or not (c.get("node") is MeshInstance3D):
+			continue
+		var cm := chunk_m(lv)
+		var x0 := float(c["i"]) * cm
+		var z0 := float(c["j"]) * cm
+		var dx := maxf(absf(eye.x - x0), absf(eye.x - x0 - cm))
+		var dz := maxf(absf(eye.y - z0), absf(eye.y - z0 - cm))
+		var mi: MeshInstance3D = c["node"]
+		var want: Material = _chunk_material(lv)
+		if near_m != null and sqrt(dx * dx + dz * dz) < reach:
+			want = near_m
+			n_near += 1
+		if mi.material_override != want:
+			mi.material_override = want
+	stats["near_lite"] = n_near
+
+
+## the near build on or off at once (the perf gate's A/B within one run)
+func set_near_lite(on: bool) -> void:
+	near_lite_on = on
+	_near_built = -1
+	if root != null and _near_eye.x != INF:
+		_near_step(Vector3(_near_eye.x, 0.0, _near_eye.y))
 
 
 func use_drawn() -> void:

@@ -123,6 +123,11 @@ uniform vec3 sun_w = vec3(0.0, 1.0, 0.0);   // the way to the sun, world space (
 uniform float tree_line = 99999.0;                // metres above sea level (the site's climate by the lapse rate: xanadu_open.gd)
 uniform float tree_line_soft = 160.0;            // the krummholz band under it
 uniform vec2 forest_fade = vec2(900.0, 1700.0);  // the eye distance it comes in over (the lattice's trees thin out to 1.5 km)
+// THE NEAR BUILD (the perf gate, 2026-12-17; krator/xa_region_ground.gd NEAR_LITE): a chunk wholly nearer the eye than
+// forest_fade.x draws a build of this shader with this true, the far forest compiled out. There its share is 0 to the pixel
+// (smoothstep of a distance under forest_fade.x), so nothing drawn changes; the compiler no longer sizes the shader for that
+// block (1.6-2.0 ms of GPU at Erehwon's city_block, measured against a baseline beside each)
+const bool NEAR_BUILD = false;
 uniform vec2 forest_low = vec2(-512.0, -470.0);  // the parkland on the lake's flats: none at .x, the woods' full share by .y
 uniform float gully_r = 0.0;   // Abora's gullies' reach (krator/xa_region_ground.gd carve_r; centre forest_thin.xy): their floors' colour
 uniform vec3 forest_thin = vec3(0.0, 0.0, -1.0); // x, z (scene frame), radius: a ground of scattered trees (Abora's flanks)
@@ -696,7 +701,7 @@ vec2 forest_tilt = vec2(0.0);
 			vec2 q = v_w.xz + noise_off;
 			// (near the eye, inside forest_fade.x, the woods' share is 0: their fields are not worked out there)
 			float f_fade = smoothstep(forest_fade.x, forest_fade.y, eye_d0);
-			if (f_fade * forest_far > 0.0 || debug_mode == 10) {
+			if (!NEAR_BUILD && (f_fade * forest_far > 0.0 || debug_mode == 10)) {
 				float jag = (vn(q * 0.0031 + vec2(5.0, 23.0)) - 0.5) * 2.4 * tree_line_soft;
 				float below = 1.0 - smoothstep(tree_line - tree_line_soft + jag, tree_line + 0.25 * tree_line_soft + jag, v_w.y);
 				float krumm = smoothstep(tree_line - 2.2 * tree_line_soft + jag, tree_line - 0.4 * tree_line_soft + jag, v_w.y);
