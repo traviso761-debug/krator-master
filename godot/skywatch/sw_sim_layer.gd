@@ -29,6 +29,8 @@ const KTownSpoil := preload("res://krator/sim/town/ktown_spoil.gd")
 const KTownMoney := preload("res://krator/sim/town/ktown_money.gd")
 const KTownRota := preload("res://krator/sim/town/ktown_rota.gd")
 const KTownCarry := preload("res://krator/sim/town/ktown_carry.gd")
+const KTownNeeds := preload("res://krator/sim/town/ktown_needs.gd")
+const KTownWork := preload("res://krator/sim/town/ktown_work.gd")
 const KTownAbstract := preload("res://krator/sim/town/ktown_abstract.gd")
 const KMover := preload("res://krator/kmover.gd")
 ## the mover's counts for this town (catch-ups: a rule that put someone somewhere with no way; warps)
@@ -285,6 +287,16 @@ const NEED_RATES_PER_MIN: Dictionary = {
 	"relax": 42.0 / 1440.0,
 	"contemplate": 38.0 / 1440.0,
 	"material": 24.0 / 1440.0,
+}
+## what an activity eases, a minute, once arrived (KTownNeeds.relieve; WORK's contemplation by role is _drift_needs_and_relief's)
+const NEED_FILL: Dictionary = {
+	"SLEEP": {"sleep": 0.52, "relax": 0.18},
+	"EAT": {"eat": 2.6, "drink": 1.2, "socialize": 0.55},
+	"DRINK": {"drink": 5.2, "relax": 0.65},
+	"SOCIALIZE": {"socialize": 1.85, "relax": 0.65},
+	"RELAX": {"relax": 1.90, "socialize": 0.45},
+	"CONTEMPLATE": {"contemplate": 2.10, "relax": 0.50},
+	"BUY": {"material": 2.40, "socialize": 0.65},
 }
 
 const FOOD_GOODS: Array[String] = [
@@ -5047,40 +5059,15 @@ func _drift_needs_and_relief(c: Dictionary, dt_m: float) -> void:
 	var act: String = str(c["act"])
 	var arrived: bool = sim_minute >= float(c["travel_end_min"])
 
-	for nk: String in NEED_KEYS:
-		if nk == "sleep" and act == "SLEEP" and arrived:
-			continue
-		var rate: float = float(NEED_RATES_PER_MIN[nk])
-		if nk == "drink" and act == "WORK":
-			rate *= 1.32
-		needs[nk] = clampf(float(needs[nk]) + rate * dt_m, 0.0, 100.0)
+	KTownNeeds.rise(needs, NEED_RATES_PER_MIN, dt_m, NEED_KEYS, {"drink": 1.32} if act == "WORK" else {},
+		["sleep"] if act == "SLEEP" and arrived else [])
 
 	if not arrived:
 		return
 
+	if NEED_FILL.has(act):
+		KTownNeeds.relieve(needs, NEED_FILL[act], dt_m)
 	match act:
-		"SLEEP":
-			needs["sleep"] = maxf(0.0, float(needs["sleep"]) - 0.52 * dt_m)
-			needs["relax"] = maxf(0.0, float(needs["relax"]) - 0.18 * dt_m)
-		"EAT":
-			needs["eat"] = maxf(0.0, float(needs["eat"]) - 2.6 * dt_m)
-			needs["drink"] = maxf(0.0, float(needs["drink"]) - 1.2 * dt_m)
-			needs["socialize"] = maxf(0.0, float(needs["socialize"]) - 0.55 * dt_m)
-		"DRINK":
-			needs["drink"] = maxf(0.0, float(needs["drink"]) - 5.2 * dt_m)
-			needs["relax"] = maxf(0.0, float(needs["relax"]) - 0.65 * dt_m)
-		"SOCIALIZE":
-			needs["socialize"] = maxf(0.0, float(needs["socialize"]) - 1.85 * dt_m)
-			needs["relax"] = maxf(0.0, float(needs["relax"]) - 0.65 * dt_m)
-		"RELAX":
-			needs["relax"] = maxf(0.0, float(needs["relax"]) - 1.90 * dt_m)
-			needs["socialize"] = maxf(0.0, float(needs["socialize"]) - 0.45 * dt_m)
-		"CONTEMPLATE":
-			needs["contemplate"] = maxf(0.0, float(needs["contemplate"]) - 2.10 * dt_m)
-			needs["relax"] = maxf(0.0, float(needs["relax"]) - 0.50 * dt_m)
-		"BUY":
-			needs["material"] = maxf(0.0, float(needs["material"]) - 2.40 * dt_m)
-			needs["socialize"] = maxf(0.0, float(needs["socialize"]) - 0.65 * dt_m)
 		"WORK":
 			if str(c["role"]).contains("Astronomer") or str(c["role"]).contains("Priest") or str(c["role"]).contains("Ephemerist"):
 				needs["contemplate"] = maxf(0.0, float(needs["contemplate"]) - 0.25 * dt_m)
@@ -5315,15 +5302,13 @@ func _consume_meal_at(c: Dictionary, p: Dictionary, now_min: float) -> void:
 		metrics["eaten_out"] = int(metrics["eaten_out"]) + 1
 
 	if ate_two:
-		needs["eat"] = maxf(0.0, float(needs["eat"]) - 76.0)
-		needs["drink"] = maxf(0.0, float(needs["drink"]) - 32.0)
+		KTownNeeds.ease(needs, {"eat": 76.0, "drink": 32.0})
 		c["cooked_bonus_until"] = now_min + 480.0
 		metrics["cooked_meals"] = int(metrics["cooked_meals"]) + 1
 	elif ate_any:
-		needs["eat"] = maxf(0.0, float(needs["eat"]) - 42.0)
-		needs["drink"] = maxf(0.0, float(needs["drink"]) - 18.0)
+		KTownNeeds.ease(needs, {"eat": 42.0, "drink": 18.0})
 	else:
-		needs["eat"] = maxf(0.0, float(needs["eat"]) - 16.0)
+		KTownNeeds.ease(needs, {"eat": 16.0})
 	metrics["meals_eaten"] = int(metrics["meals_eaten"]) + 1
 
 
@@ -6502,14 +6487,7 @@ func _tick_hourly_production(hrs: float) -> void:
 		var scale_f: float = eff_workers * hrs * float(rec.get("per_hr", 1.0))
 
 		# 1. Clamp by available recipe inputs (`0` conjured crafts when `lens_blanks`, `precision_parts`, `palm_paper`, `cotton_bale`, etc. run out!)
-		for ig_v: Variant in in_map.keys():
-			var ig: String = str(ig_v)
-			var req: float = float(in_map[ig]) * scale_f
-			if req > 1e-4:
-				var avail: float = float(stk.get(ig, 0.0))
-				if avail < req:
-					(ledger["short"] as Dictionary)[ig] = float((ledger["short"] as Dictionary).get(ig, 0.0)) + (req - avail)
-					scale_f *= (avail / req)
+		scale_f = KTownWork.inputs_limit(in_map, stk, scale_f, [], ledger["short"], 1e-4, true)
 
 		# 2. Clamp by physical building storage headroom (`m³` & `kg` budget!)
 		for og_v0: Variant in out_map.keys():

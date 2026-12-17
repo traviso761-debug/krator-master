@@ -252,3 +252,29 @@ static func eat_from(larder: Dictionary, foods: Array, meal: float, drop_at: flo
 static func buy_kg(want: float, shelf: float, carry_room: float, purse: float, price: float) -> float:
 	var q: float = minf(minf(want, shelf), carry_room)
 	return minf(q, purse / maxf(price, 0.01))
+
+
+# ---------------------------------------------------------------- pressure meters, 0 (met) to 100 (static: Skywatch's)
+
+## the pressures rise `rates[k]` a minute over `dt` minutes, times `scale[k]` where given (drink at work), none past 100;
+## the keys in `skip` stay as they are (sleep while asleep)
+static func rise(n: Dictionary, rates: Dictionary, dt: float, keys: Array, scale: Dictionary = {}, skip: Array = []) -> void:
+	for k: String in keys:
+		if k in skip:
+			continue
+		var r: float = float(rates[k])
+		if scale.has(k):
+			r *= float(scale[k])
+		n[k] = clampf(float(n[k]) + r * dt, 0.0, 100.0)
+
+
+## an activity eases its pressures `fills[k]` a minute over `dt` minutes, in the table's order (none below 0)
+static func relieve(n: Dictionary, fills: Dictionary, dt: float) -> void:
+	for k: String in fills:
+		n[k] = maxf(0.0, float(n[k]) - float(fills[k]) * dt)
+
+
+## an event (a meal) takes `amounts[k]` off at once, in the table's order (none below 0)
+static func ease(n: Dictionary, amounts: Dictionary) -> void:
+	for k: String in amounts:
+		n[k] = maxf(0.0, float(n[k]) - float(amounts[k]))

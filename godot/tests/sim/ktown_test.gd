@@ -41,6 +41,7 @@ func _initialize() -> void:
 	_carry()
 	_meals()
 	_work()
+	_pressure()
 	print("ktown: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
 
@@ -398,3 +399,21 @@ func _work() -> void:
 	ok("work: a short input cuts the batches pro rata, the well's water drawn as used", absf(b - 1.5) < 1e-9 and absf(float(short.get("grain", 0.0)) - 5.0) < 1e-9 and not short.has("water"), str([b, short]))
 	ok("work: with its inputs on hand it makes the full batches", absf(KTownWork.inputs_limit({"grain": 2.0}, {"grain": 30.0}, 4.0) - 4.0) < 1e-9)
 	ok("work: the scarcest input caps the share", absf(KTownWork.inputs_cap({"salt": 1.0, "water": 4.0}, {"salt": 0.5, "water": 1.0}, 2.0, 1.0) - 0.125) < 1e-9)
+	var sk := {}
+	var b2 := KTownWork.inputs_limit({"paper": 0.5, "ink": 0.00001}, {"paper": 1.0}, 4.0, [], sk, 1e-4, true)
+	ok("work: Skywatch's form cuts by have over need, a need under its least uncounted", absf(b2 - 2.0) < 1e-9 and not sk.has("ink") and absf(float(sk["paper"]) - 1.0) < 1e-9, str([b2, sk]))
+	ok("work: Longsong's form leaves a vanishing need alone", KTownWork.inputs_cap({"barley": 1e-12}, {}, 1.0, 1.0, 0.0, 1e-9) == 1.0
+		and absf(KTownWork.inputs_cap({"barley": 2.0}, {"barley": 1.0}, 1.0, 1.0, 0.0, 1e-9) - 0.5) < 1e-9)
+	ok("work: a crew counted in fractions (Longsong's staff)", absf(KTownWork.crew_share(7.5, 15.0) - 0.5) < 1e-9)
+
+
+## pressure meters (Skywatch's): rising by the minute, eased by an activity and by a meal
+func _pressure() -> void:
+	var n := {"eat": 10.0, "drink": 99.0, "sleep": 40.0}
+	var rates := {"eat": 1.0, "drink": 1.0, "sleep": 1.0}
+	KTownNeeds.rise(n, rates, 5.0, ["eat", "drink", "sleep"], {"eat": 2.0}, ["sleep"])
+	ok("pressure: the meters rise, a scaled one faster, none past 100, a skipped one held", absf(float(n["eat"]) - 20.0) < 1e-9 and float(n["drink"]) == 100.0 and float(n["sleep"]) == 40.0, str(n))
+	KTownNeeds.relieve(n, {"eat": 3.0, "sleep": 10.0}, 5.0)
+	ok("pressure: an activity eases its meters, none below 0", absf(float(n["eat"]) - 5.0) < 1e-9 and float(n["sleep"]) == 0.0, str(n))
+	KTownNeeds.ease(n, {"eat": 76.0, "drink": 32.0})
+	ok("pressure: a meal takes its points off at once", float(n["eat"]) == 0.0 and absf(float(n["drink"]) - 68.0) < 1e-9, str(n))

@@ -34,7 +34,7 @@ static func present_by_place(citizens: Array, now: float, act: String = "WORK") 
 
 
 ## the share of the full rate the hands present make: present over the posts, at most one
-static func crew_share(present: int, posts: Variant) -> float:
+static func crew_share(present: float, posts: Variant) -> float:
 	return minf(1.0, float(present) / maxf(1.0, float(posts)))
 
 
@@ -43,24 +43,35 @@ static func rate(gov_k: Dictionary, pid: String, enabled: bool = true) -> float:
 	return float(gov_k.get(pid, 1.0)) if enabled else 1.0
 
 
-## the batches the inputs on hand allow: each input short of what the batches need cuts them pro rata, in turn; the
-## goods in `skip` are drawn as used (a well, a leat); what was wanted and not had goes into `short` when given
-static func inputs_limit(ins: Dictionary, stock: Dictionary, batches: float, skip: Array = [], short: Variant = null) -> float:
-	for g: String in ins.keys():
+## the batches the inputs on hand allow: each input short of what the batches need (past `least`) cuts them pro rata, in
+## turn; the goods in `skip` are drawn as used (a well, a leat); what was wanted and not had goes into `short` when given.
+## `by_ratio` multiplies by have / need (Skywatch's arithmetic) where the default is batches x have / need (Esper's)
+static func inputs_limit(ins: Dictionary, stock: Dictionary, batches: float, skip: Array = [], short: Variant = null,
+		least: float = 0.0, by_ratio: bool = false) -> float:
+	for g_v: Variant in ins.keys():
+		var g: String = str(g_v)
 		if g in skip:
 			continue
 		var need: float = float(ins[g]) * batches
-		if need > 0.0 and float(stock.get(g, 0.0)) < need:
-			if short is Dictionary:
-				(short as Dictionary)[g] = float((short as Dictionary).get(g, 0.0)) + need - float(stock.get(g, 0.0))
-			batches = batches * float(stock.get(g, 0.0)) / need
+		if need > least and float(stock.get(g, 0.0)) < need:
+			if by_ratio:
+				if short is Dictionary:
+					(short as Dictionary)[g] = float((short as Dictionary).get(g, 0.0)) + (need - float(stock.get(g, 0.0)))
+				batches *= (float(stock.get(g, 0.0)) / need)
+			else:
+				if short is Dictionary:
+					(short as Dictionary)[g] = float((short as Dictionary).get(g, 0.0)) + need - float(stock.get(g, 0.0))
+				batches = batches * float(stock.get(g, 0.0)) / need
 	return batches
 
 
-## Erewhon's form: the share of a full hour's make (`per` batches) the scarcest input allows, at most `scale`
-static func inputs_cap(ins: Dictionary, stock: Dictionary, per: float, scale: float) -> float:
+## Erewhon's and Longsong's form: the share of a full make (`per` batches) the scarcest input allows, at most `scale`
+## (a need at or under `skip_below` is not counted; a need is divided as at least `least`)
+static func inputs_cap(ins: Dictionary, stock: Dictionary, per: float, scale: float, least: float = 1e-6, skip_below: float = -1.0) -> float:
 	for g: String in ins.keys():
 		var need := float(ins[g]) * per
+		if need <= skip_below:
+			continue
 		if float(stock.get(g, 0.0)) < need:
-			scale = minf(scale, float(stock.get(g, 0.0)) / maxf(need, 1e-6))
+			scale = minf(scale, float(stock.get(g, 0.0)) / maxf(need, least))
 	return scale
