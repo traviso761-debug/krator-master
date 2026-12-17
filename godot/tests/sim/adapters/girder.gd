@@ -13,8 +13,10 @@ extends RefCounted
 ## - No route search (walks go straight to the target, or jump when the height differs by 4.5 m): route_failures is -1.
 ## - Stores: holds are bounded per good by a fixed `max_good_kg` (kg only, no volume, not from the drawn containers);
 ##   market stalls have no bound at all. Carriers (porters, pack convoys) take fixed loads (4 kg, 12 kg) with no capacity.
-## - Money is loose floats (`money`), no KMoney; the player buys with player_buy_from_market, not KTrade.
+## - Money on KMoney accounts (the treasury, the market's till, a purse a household or band, the player's): `money`'s
+##   fields mirror them (money_mirror_off). The player buys at Gördar Market through KTrade (shop_record).
 const GiSim := preload("res://girder/gi_sim_layer.gd")
+const KTrade := preload("res://krator/items/ktrade.gd")
 const EPS := 1e-5
 ## _restock_pantry_good tops a food up by 1.2 kg (gi_sim_layer.gd _serve_household_meal)
 const RESTOCK_KG := 1.2
@@ -359,7 +361,7 @@ func ledger_report() -> Variant:
 		mx = maxf(mx, absf(want - float(sim.call("_total_world_stock", str(g)))))
 	var m: Dictionary = sim.get("money")
 	var m_want: float = float(m["opening"]) + float(m["imported"]) - float(m["exported"]) - float(m["stolen"])
-	var m_res: float = m_want - (float(m["treasury"]) + float(m["citizens"]))
+	var m_res: float = m_want - (float(m["treasury"]) + float(m["citizens"]) + float(m.get("tills", 0.0)))
 	return {"max_abs_residual": mx, "money_residual": m_res}
 
 
@@ -475,14 +477,44 @@ func worked_places() -> Array:
 	return out
 
 
-## no accounts: money is the loose floats in `money`
+## M1: the layer's KMoney accounts, its `money` fields and the purses mirrors of them
 func kmoney() -> Variant:
-	return null
+	return sim.get("kmoney")
 
 
-## no trade screen: player_buy_from_market moves stock and floats, not KTrade
+func money_mirror_off() -> Array:
+	return sim.call("money_mirror_off")
+
+
+## T1: the player buys two kilos of the cheapest good the market's stalls hold through KTrade, as the trade window does,
+## and the goods and money books still close
 func trade_once() -> Variant:
-	return null
+	var km: Variant = kmoney()
+	if not sim.has_method("shop_record") or km == null:
+		return null
+	var shop: Dictionary = sim.call("shop_record")
+	if shop.is_empty():
+		return {"ok": false, "why": "no market to trade at"}
+	var inv: RefCounted = sim.call("get_player_inv")
+	var good := ""
+	var cheapest := INF
+	for g: String in (shop["prices"] as Dictionary):
+		if float((shop["stock"] as Dictionary).get(g, 0.0)) >= 2.0 and float((shop["prices"] as Dictionary)[g]) < cheapest:
+			cheapest = float((shop["prices"] as Dictionary)[g])
+			good = g
+	if good == "":
+		return {"ok": false, "why": "the market holds nothing to sell"}
+	var r1: Dictionary = KTrade.buy(km, shop, inv, "player", good, 2)
+	if bool(r1["ok"]):
+		sim.call("book_player_trade", "buy", good, 2)
+	var rep: Variant = ledger_report()
+	var have: float = float(inv.call("amount", KTrade.item_of(shop, good)))
+	var off: Array = sim.call("money_mirror_off")
+	var resid: float = maxf(float((rep as Dictionary)["max_abs_residual"]), absf(float((rep as Dictionary)["money_residual"])))
+	if not bool(r1["ok"]) or have < 2.0 - 1e-6 or resid > 1e-3 or not off.is_empty():
+		return {"ok": false, "why": "the player's purchase of %s at the market: %s, in the bag %.1f kg, residual %.4f, %s" % [good, str(r1.get("why", "")), have,
+			resid, str(off.slice(0, 2))]}
+	return {"ok": true, "why": ""}
 
 
 func extra_report() -> void:
