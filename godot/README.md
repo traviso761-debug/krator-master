@@ -62,6 +62,15 @@ pieces, which are built locally and not in Git (`python3 core/charactermodels/to
 godot/tools/sync_core.py`); without them its card says so. Test: `godot --headless --path godot --script
 res://tests/gallery/gallery_minimap_test.gd` (22 checks, each with a negative).
 
+**A new Gallery register or card** (sweep 2026-12-17): a `SECTIONS` entry and a discovery block in
+`krator/gallery_nav.gd`; a settle time for its id prefix in `godot/tools/gallery_thumbs.py` (`WAIT_BY_PREFIX`); its
+cards' pictures drawn by `gallery_thumbs.py --ids ...` on a GPU lane (`data/home/thumbs/<prefix>_<id>.jpg`). A viewer
+with a side panel re-places its camera when the panel is hidden by another hand (the thumbnailer hides every
+CanvasLayer): watch `ui.visible` in `_process`. Examples: the Third-party Packs register (`third_party_viewer.tscn
+-- --set=set:<id>|rocks:<id>`) and, in Krator Objects, `vehicle:settlement-builder`, which opens
+`modhouse_builder.tscn -- --demo` (a camp of two houses, a fenced yard, a pier and a market corner, left open in pieces
+mode; F2 returns).
+
 ## Run it
 
 Godot 4.3 or later (4.5 tested). From the repo root:

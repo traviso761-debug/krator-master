@@ -339,6 +339,11 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
   owner judges shots 49-51.
 - **Fauna**: `kits/fauna/verify.py --assert` after the head pass; a solid-mode close-up audit of 15 heads; the pages that
   vendor `kits/fauna` were kept at main's (HTML retired; `reach.py` lists them); remove `kits/fauna/HANDOFF.md` once read.
+- **Rocks and the furnishing index** (asset-intake): Opal Valley's and Oidong's landform sites register no gate box, so
+  rocks aren't kept off the glacier tongue or the cauldron's rim; no furnisher reads `props_index.json` / `KTPProps` yet
+  (hamlet_rooms and the pick-pools use baked JS layouts), and a bought container holds nothing until
+  `cargo_amounts.json` names it; Rome's 43 hinge and machine clips aren't played; the "Identifier not found: Atmos" log
+  when a `-s` test preloads ehighlands_open.gd or xanadu_open.gd (`krator/weather_fx.gd:54`).
 - **HTML pages after job A**: the voth catalog file reaches 836 pages, 77z and 78u 227
   (`side-session-notes/local_1d4ea2d9-.../job-A-arena-pages-to-rebuild.md`); unclaimed since the triage session was archived.
 - **Disk**: move the master's `repoint-lfs.ps1` into `tools/`; delete the empty worktree folders
