@@ -626,6 +626,36 @@ The audit comes first, so every later step is measured. Each step keeps every to
    Left for the town sessions: Battered Port's orders, Skywatch's wants and carts, Battered Port's hoists and ships
    onto the book as carrier kinds; each town's `_choose_task` onto the chain; Longsong's and Skywatch's meals onto
    their policies; Skywatch's eff-weighted hands at work; the old calls deleted with their last caller.
+   **7a, the rulings of 2026-12-17 (the same branch, after the merge of the base's step 7 entry and decisions 5 to 14).**
+   - **One table of everyday acts** (decision 5): `KGamePace.ACT_MIN` (`town.act_min` in the registry, the fallback
+     beside it), read by `KGamePace.act_min` and the chain's `KTownTask.act(dest, ACT)`. Its values are Esper's: DRINK 6,
+     EAT 25, EAT_PACKED 20 (Esper's cold meal from a pack where one is; whether a packed meal keeps its own row is the
+     owner's to say), BUY 12, SOCIALIZE 35, RELAX 40, REST 45, COOL_OFF 45, PLAY 40, WORK 60 (a stretch of a shift
+     between two looks at the chain). Esper reads the table now (its audit identical). **The 7b sessions move their
+     towns onto it** (Battered Port drink 5 and buy 10, Erewhon drink 10, eat 18 and buy 16, Kautoa drink 4, ...): no
+     town keeps an override; a town whose audit moves on the shared values brings it to the master session.
+   - **Loj Twenny's meters in the chain:** `KTownTask.pressure_step` and `meal_policy("pressure")` read pressure
+     meters, 0 to 100, from the `KTownNeeds` instance's `c.nd` (or Skywatch's `c.needs`).
+   - **Kautoa's sea trade on the book:** `KTownCarry.ship(id, hold_kg, berth, ports)`; a port may be an abstract town
+     (Valapo), the host landing the load into its books (`ktown_abstract`, `ktown_trade`).
+   - **Work's hooks** (decisions 6 to 14, shapes only, neutral): `KTownWork.recipe` (one shared record a crop or item:
+     ins, outs, minutes, trade, act, tech, tier, culture_tech, region, equipment, lit), `can_make(rc, place)` (the
+     gate: region, tech, cultural tech and its workshop, equipment, tier), `lit(space)` and `work_factor(w, table)`
+     (skill in the trade, the station's tiers over the recipe's, its power, its cultural workshop, an unlit space
+     unless the worker has night vision, mods on the trade or act), taken by `rate(gov_k, pid, enabled, w, table)`.
+     No polity factor (decision 14). With no inputs or the `NEUTRAL` table the factor is 1: no town's numbers move.
+   - `ktown_test.gd` 235 / 0; Esper's two-day audit identical to the run before these additions (25 / 0 / 0, 14.6%).
+   **The registry: its own step after 7a (not built).** One shared registry the 7b towns read, so no sim carries a
+   production number of its own. Its interface, as the hooks above take it:
+   - `recipes`: `{id: KTownWork.recipe(...)}`, a town listing only which recipes its works run (decision 6);
+   - `techs(polity) -> [tech ids]`: tiered techs (`electronics_1` ..), cultural techs (a regional product's region,
+     a unique workshop: the Iron Republic's gun works, Iziz's mech works), the player's polity on the same records;
+   - `station(kind) -> {equipment, tier, power, culture_tech}` from the job furniture and tools;
+   - `space(place, hour) -> {indoor, windows, light, night}` from the drawn room (its windows and lamps);
+   - `worker(c) -> {skill: {trade: level}, mods: [ids]}` (a polity's masters are its skill, decision 14);
+   - `table`: the effects (`skill`, `power`, `tier_step`, `dark`, `mods`, `culture`), replacing `KTownWork.NEUTRAL`.
+   Two gaps for 7b, not fixed here: Esper and Kautoa never read `TOWN_PORTER_MPS` (their laden porters walk at 1.43
+   m/s, not 1.2); Pinnacle Rock reads nothing from KGamePace.
 8. **The thin layers.** Lizardmen and Warden take the shared crowd and books when they get a real economy; until then
    they are marked as display only.
 

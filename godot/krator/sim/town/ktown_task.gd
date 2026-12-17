@@ -23,6 +23,13 @@ extends RefCounted
 ## `choose` returns the first non-empty answer with its step's name in "step"; with none, the chain's fallback's
 ## ({step: "fallback"}), or {} when the chain has none. CTX is a Dictionary the host fills once a choice (the hour, the
 ## needs, the household, the night...) and every step reads, so no step works the same thing out twice.
+##
+## HOW LONG: an everyday act takes the same time in every settlement (RECONCILE.md decision 5): `act(dest, ACT)` reads
+## KGamePace.ACT_MIN; a town writes no minutes of its own for drink, eat, buy, company, rest. A task that is not an
+## everyday act (a sleep to the morning, a porter's fetch) says its own minutes with `task`.
+## TWO KINDS OF METER: satisfaction, 1 (met) to 0 (Esper's family: `need_step`, under LOW), and pressure, 0 (met) to
+## 100 (Loj Twenny's KTownNeeds instance in `c.nd`, Skywatch's `c.needs`: `pressure_step`, at or over a level); the eat
+## step takes either through the town's meal policy (KTownNeeds.meal_policy "meter", "pressure", "fed_time", "store").
 
 ## the chain's order by default: the needs first (KTownNeeds.pressing's drink before eat), then the day
 const ORDER := ["night", "drink", "eat", "heat", "errand", "work", "social", "rest"]
@@ -38,6 +45,13 @@ static func step(when: Callable, policy: Callable) -> Dictionary:
 static func need_step(key: String, policy: Callable, below: float = KTownNeeds.LOW) -> Dictionary:
 	return step(func(c: Dictionary, ctx: Dictionary) -> bool:
 		return KTownNeeds.low(ctx.get("n", c["needs"]), key, below), policy)
+
+
+## a step gated on a pressure meter (0 met .. 100) at or over `above`: Loj Twenny's instance meters (`c.nd`, the
+## default), Skywatch's (`field` "needs")
+static func pressure_step(key: String, policy: Callable, above: float = 50.0, field: String = "nd") -> Dictionary:
+	return step(func(c: Dictionary, _ctx: Dictionary) -> bool:
+		return float((c.get(field, {}) as Dictionary).get(key, 0.0)) >= above, policy)
 
 
 ## the eat step, gated on the town's meal policy (KTownNeeds.meal_policy: a meter, the time since fed, a store's
@@ -88,6 +102,12 @@ static func settle(t: Dictionary, known: Callable, home: String) -> Dictionary:
 ## a task record
 static func task(dest: String, act: String, dur: float) -> Dictionary:
 	return {"dest": dest, "act": act, "dur": dur}
+
+
+## an everyday act at `dest`, for the time the one table gives it (KGamePace.ACT_MIN; `key` when the table's row is
+## another's: Esper's packed meal is "EAT" for EAT_PACKED's time)
+static func act(dest: String, act_name: String, key: String = "") -> Dictionary:
+	return task(dest, act_name, KGamePace.act_min(key if key != "" else act_name))
 
 
 ## the policy set the task itself

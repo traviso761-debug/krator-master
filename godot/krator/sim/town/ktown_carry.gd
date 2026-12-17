@@ -24,7 +24,8 @@ extends RefCounted
 ##   Work it: `claim` (the nearest by a source's door, a carrier's kind and ends checked), `take_up`, `landed`, `let_go`,
 ##   `drop`, `reopen` (the hour's plan afresh: what nobody claimed goes).
 ## CARRIER KINDS on that book (`carrier`): a porter (its strength), a cart (its bed's kg and m3), a team haul (its
-##   members' strengths summed), a hoist (its cradle, between its two ends only), a ship (its hold's kg and m3).
+##   members' strengths summed), a hoist (its cradle, between its two ends only), a ship (`ship`: its hold's kg and
+##   m3, its berth and ports; a port may be an abstract town, Kautoa's sea trade to Valapo).
 ##   `room_of(carrier, g, density)` is the room left by mass and by volume (CARGO.md: min(cap_kg, cap_m3 x density));
 ##   `can_take(carrier, want)` its kind and ends.
 ##
@@ -242,6 +243,9 @@ static func can_take(cr: Dictionary, w: Dictionary) -> bool:
 	var ends: Array = cr.get("ends", [])
 	if not ends.is_empty() and not (str(w["from"]) in ends and str(w["to"]) in ends):
 		return false
+	var ports: Array = cr.get("ports", [])
+	if not ports.is_empty() and not (str(w["to"]) in ports or str(w["from"]) in ports):
+		return false
 	return true
 
 
@@ -329,6 +333,17 @@ static func team(id: String, members: Array) -> Dictionary:
 	for m_v: Variant in members:
 		cap += float((m_v as Dictionary)["cap_kg"])
 	return carrier("team", id, {"cap_kg": cap, "members": members})
+
+
+## a ship: its hold (kg, and m3 when bounded), its berth and the ports it sails to. A want it takes is bound to one of
+## its ports or comes from one (`ports`: its berth and its ports); a port may be an abstract town's id (Kautoa's lakatoi
+## and oruwa to Valapo): the host lands the load into that town's books (`ktown_abstract`, `ktown_trade`)
+static func ship(id: String, hold_kg: float, berth: String, ports: Array, opts: Dictionary = {}) -> Dictionary:
+	var o := opts.duplicate()
+	o["cap_kg"] = hold_kg
+	o["berth"] = berth
+	o["ports"] = [berth] + ports
+	return carrier("ship", id, o)
 
 
 ## the volume a load takes, m3, from each good's bulk density (kg/m3; a good with none counts no volume)

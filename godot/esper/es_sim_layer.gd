@@ -997,7 +997,7 @@ func _build_task_chain() -> void:
 		"play": KTownTask.step(func(c: Dictionary, t: Dictionary) -> bool:
 				return str(c["age"]) == "child" and float(t["h"]) >= 7.0 and float(t["h"]) < 18.0,
 			_task_play),
-	}, TASK_ORDER, func(c: Dictionary, _t: Dictionary) -> Dictionary: return KTownTask.task(_base(c), "RELAX", 40.0))
+	}, TASK_ORDER, func(c: Dictionary, _t: Dictionary) -> Dictionary: return KTownTask.act(_base(c), "RELAX"))
 
 
 func _choose_task(c: Dictionary) -> void:
@@ -1019,20 +1019,20 @@ func _task_sleep(c: Dictionary, t: Dictionary) -> Dictionary:
 
 ## at home (the house's water jar) or with water in the skin: drunk where one is; otherwise at the nearest well
 func _task_drink(c: Dictionary, _t: Dictionary) -> Dictionary:
-	return KTownTask.task(str(c["place"]) if str(c["place"]) == str(c["home"]) or int(c.get("skin", 0)) > 0
-		else _nearest_with("DRINK", c["pos"]), "DRINK", 6.0)
+	return KTownTask.act(str(c["place"]) if str(c["place"]) == str(c["home"]) or int(c.get("skin", 0)) > 0
+		else _nearest_with("DRINK", c["pos"]), "DRINK")
 
 
 ## Esper's "where to eat": the packed meal where one is (at the works, in the field's shade); else at home; with the
 ## larder short, at the nearest food shop open; with none, the reeve's dole, fetched from wherever the town holds food
 func _task_eat(c: Dictionary, t: Dictionary) -> Dictionary:
 	if _packed(c) != "" and str(c["place"]) != str(c["home"]):
-		return KTownTask.task(str(c["place"]), "EAT", 20.0)
+		return KTownTask.act(str(c["place"]), "EAT", "EAT_PACKED")
 	if KTownNeeds.food_kg((t["hh"] as Dictionary)["pantry"], FOOD) >= MEAL:
-		return KTownTask.task(str(c["home"]), "EAT", 25.0)
+		return KTownTask.act(str(c["home"]), "EAT")
 	var shop := _nearest_food_shop(c["pos"])
 	if shop != "":
-		return KTownTask.task(shop, "BUY", 12.0)
+		return KTownTask.act(shop, "BUY")
 	metrics["no_food_shop"] = int(metrics.get("no_food_shop", 0)) + 1
 	return KTownTask.task(_dole_source(c["pos"]), "DOLE", 4.0)
 
@@ -1045,7 +1045,7 @@ func _task_errand(c: Dictionary, t: Dictionary) -> Dictionary:
 	hh["shopper"] = str(c["id"])
 	hh["shopper_t"] = clock_min
 	c["errand"] = true
-	return KTownTask.task(dest, "BUY", 12.0)
+	return KTownTask.act(dest, "BUY")
 
 
 ## what counts as work: an adult with a works in its window, on its watch, or at home a walk's time before the window
@@ -1060,13 +1060,13 @@ func _task_work(c: Dictionary, t: Dictionary) -> Dictionary:
 	var n: Dictionary = t["n"]
 	var dest: String = str(c["work"])
 	var act := "WORK"
-	var dur := 60.0
+	var dur := KGamePace.act_min("WORK")
 	if _far(c) and _needs_pack(c, t["hh"]):
 		_assign(c, str(c["home"]), "PACK", 2.0)   # (at the larder first: two meals and the skin filled)
 		return KTownTask.done()
 	if _far(c) and str(c["place"]) == dest and h >= 12.0 and h < 15.0 and float(n["rest"]) < 0.8:
 		act = "REST"   # the midday rest in the works' shade
-		dur = 45.0
+		dur = KGamePace.act_min("REST")
 		if _hot_sun() and _near_sablah(dest) != "":
 			dest = _near_sablah(dest)   # (a hot noon: the gardens' shade; an ordinary one under the plot's palms)
 	if _siesta(c):
@@ -1074,7 +1074,7 @@ func _task_work(c: Dictionary, t: Dictionary) -> Dictionary:
 		var sh2 := _near_sablah(str(c["work"]))
 		dest = sh2 if sh2 != "" else str(c["work"])
 		act = "COOL_OFF" if sh2 != "" else "REST"
-		dur = 45.0
+		dur = KGamePace.act_min(act)
 		if _place_exposure(str(c["place"])) in ["indoors", "home"] or str(c["place"]) == str(c["home"]):
 			dest = str(c["place"])   # (not yet out: she waits out the heat where she is, never walks out into it)
 			act = "REST"
@@ -1096,7 +1096,7 @@ func _task_midday(c: Dictionary, _t: Dictionary) -> Dictionary:
 		var sh := _near_sablah(str(c["work"])) if _hot_sun() else ""
 		if sh != "":
 			dest = sh   # (a hot noon: the gardens' shade, out of the sun)
-	return KTownTask.task(dest, "REST", 45.0)
+	return KTownTask.act(dest, "REST")
 
 
 ## the square when it is near; otherwise the nearest place to talk; and where she is, when every place to talk is far
@@ -1108,13 +1108,13 @@ func _task_social(c: Dictionary, _t: Dictionary) -> Dictionary:
 		dest = "es.square"
 	if dest == "" or not places.has(dest) or ((places[dest] as Dictionary)["door"] as Vector2).distance_to(c["pos"]) / WALK_M_MIN >= NEAR_TALK_MIN:
 		dest = str(c["place"]) if places.has(str(c["place"])) else str(c["home"])
-	return KTownTask.task(dest, "SOCIALIZE", 35.0)
+	return KTownTask.act(dest, "SOCIALIZE")
 
 
 ## a child's play: the square when it is near; otherwise in the lane outside home
 func _task_play(c: Dictionary, _t: Dictionary) -> Dictionary:
-	return KTownTask.task("es.square" if places.has("es.square") and ((places["es.square"] as Dictionary)["door"] as Vector2).distance_to(
-			(places[str(c["home"])] as Dictionary)["door"]) / WALK_M_MIN < PACK_OVER_MIN else str(c["home"]), "PLAY", 40.0)
+	return KTownTask.act("es.square" if places.has("es.square") and ((places["es.square"] as Dictionary)["door"] as Vector2).distance_to(
+			(places[str(c["home"])] as Dictionary)["door"]) / WALK_M_MIN < PACK_OVER_MIN else str(c["home"]), "PLAY")
 
 
 func _hh(c: Dictionary) -> Dictionary:

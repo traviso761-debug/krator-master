@@ -50,6 +50,7 @@ func _initialize() -> void:
 	_meals()
 	_meal_policy()
 	_task_chain()
+	_rulings()
 	_work()
 	_pressure()
 	_walk()
@@ -779,3 +780,66 @@ func _task_chain() -> void:
 	ok("task: a chain with no fallback answers nothing", KTownTask.choose(KTownTask.chain({}, KTownTask.ORDER), c, {}).is_empty())
 	ok("task: the night window wraps midnight", KTownTask.is_night(23.0) and KTownTask.is_night(3.0) and not KTownTask.is_night(4.5) and not KTownTask.is_night(12.0))
 	ok("task: the default order is the needs before the day", KTownTask.ORDER == ["night", "drink", "eat", "heat", "errand", "work", "social", "rest"])
+
+
+## the owner's 2026-12-17 rulings' hooks: one table of acts, pressure meters, ships to an abstract town, recipes gated
+## and modified by the worker, the station and the space
+func _rulings() -> void:
+	ok("acts: one table of times, Esper's values", KGamePace.act_min("DRINK") == 6.0 and KGamePace.act_min("EAT") == 25.0
+		and KGamePace.act_min("BUY") == 12.0 and KGamePace.act_min("NOT_AN_ACT", 7.0) == 7.0)
+	var t := KTownTask.act("well", "DRINK")
+	ok("acts: a task's minutes from the table", str(t["act"]) == "DRINK" and float(t["dur"]) == 6.0
+		and float(KTownTask.act("here", "EAT", "EAT_PACKED")["dur"]) == 20.0)
+	# Loj Twenny's pressure meters (the instance API's c.nd) in the chain
+	var N := KTownNeeds.new()
+	var lj := {"id": "l"}
+	N.init_person(lj, 7)
+	lj["nd"]["eat"] = 80.0
+	lj["nd"]["drink"] = 10.0
+	var ch := KTownTask.chain({
+		"drink": KTownTask.pressure_step("drink", func(_c: Dictionary, _t: Dictionary) -> Dictionary: return KTownTask.act("well", "DRINK")),
+		"eat": KTownTask.meal_step(KTownNeeds.meal_policy("pressure", {"above": 60.0}), func(_c: Dictionary, _t: Dictionary) -> Dictionary: return KTownTask.act("hall", "EAT")),
+	})
+	var lt := KTownTask.choose(ch, lj, {})
+	ok("pressure: Loj Twenny's instance meters choose the task (eat at 80, drink at 10)", str(lt.get("step", "")) == "eat" and float(lt["dur"]) == 25.0, str(lt))
+	ok("pressure: Skywatch's pressures in c.needs", KTownNeeds.hungry(KTownNeeds.meal_policy("pressure", {"field": "needs"}), {"needs": {"eat": 55.0}}, 0.0)
+		and not KTownNeeds.hungry(KTownNeeds.meal_policy("pressure", {"field": "needs"}), {"needs": {"eat": 45.0}}, 0.0))
+	# a ship to an abstract town
+	var lakatoi := KTownCarry.ship("lakatoi:1", 6000.0, "quay:hanuabada", ["town:valapo"])
+	var b := KTownCarry.book()
+	var out := KTownCarry.want(b, "quay:hanuabada", "town:valapo", "pots", 400.0, {"kind": "ship"})
+	var inland := KTownCarry.want(b, "store:1", "shop:2", "pots", 40.0)
+	ok("ships: a ship takes a load to its port, an abstract town, not one between two stores", KTownCarry.can_take(lakatoi, out)
+		and not KTownCarry.can_take(lakatoi, inland) and str(lakatoi["kind"]) == "ship" and absf(KTownCarry.room_of(lakatoi, "pots") - 6000.0) < 1e-6)
+	# recipes: the gate and the work's factor
+	var champagne := KTownWork.recipe("champagne", {"grapes": 1.5}, {"champagne": 1.0}, 30.0, {"region": "champagne", "culture_tech": "champenoise",
+		"equipment": ["press", "cellar"], "trade": "vintner"})
+	var here := {"region": "champagne", "techs": ["champenoise"], "station": {"equipment": ["press", "cellar"], "culture_tech": "champenoise", "tier": 0}}
+	ok("work: a recipe record, its batches an hour", absf(KTownWork.per_hour(champagne) - 2.0) < 1e-9 and str(champagne["act"]) == "WORK")
+	ok("work: made in its region at its workshop", KTownWork.can_make(champagne, here) == "")
+	var abroad := here.duplicate(true)
+	abroad["region"] = "voth"
+	ok("work: a regional product is not made abroad", KTownWork.can_make(champagne, abroad) == "region")
+	var no_tech := here.duplicate(true)
+	no_tech["techs"] = []
+	ok("work: nor without its cultural tech", KTownWork.can_make(champagne, no_tech) == "culture_tech")
+	var radio := KTownWork.recipe("radio", {"copper": 0.2}, {"radio": 1.0}, 120.0, {"tech": "electronics_2", "tier": 2, "trade": "tinker"})
+	ok("work: a tiered recipe wants its tech and a station of its tier",
+		KTownWork.can_make(radio, {"techs": ["electronics_2"], "station": {"tier": 1}}) == "tier"
+		and KTownWork.can_make(radio, {"techs": ["electronics_1"], "station": {"tier": 3}}) == "tech"
+		and KTownWork.can_make(radio, {"techs": ["electronics_2"], "station": {"tier": 3}}) == "")
+	ok("work: no lit room indoors at night, a window by day, a lamp always", not KTownWork.lit({"indoor": true, "windows": 2, "night": true})
+		and KTownWork.lit({"indoor": true, "windows": 1}) and not KTownWork.lit({"indoor": true}) and KTownWork.lit({"indoor": true, "night": true, "light": true})
+		and not KTownWork.lit({"night": true}) and KTownWork.lit({}))
+	var w := {"recipe": radio, "worker": {"skill": {"tinker": "master"}, "mods": []}, "station": {"tier": 3, "power": "electric"},
+		"space": {"indoor": true, "night": true}}
+	ok("work: with the neutral table the factor is 1, and the governor's rate is as it was", KTownWork.work_factor(w) == 1.0
+		and KTownWork.rate({"p": 0.7}, "p", true, w) == 0.7 and KTownWork.rate({"p": 0.7}, "p") == 0.7 and KTownWork.rate({"p": 0.7}, "p", false, w) == 1.0)
+	var tb := {"skill": {"master": 1.5}, "power": {"electric": 2.0}, "tier_step": 0.1, "dark": 0.5, "mods": {"gills": {"diver": 1.3}}, "culture": {}}
+	ok("work: skill, the tiers over the recipe's, power and the dark, each a factor", absf(KTownWork.work_factor(w, tb) - 1.5 * 1.1 * 2.0 * 0.5) < 1e-9,
+		str(KTownWork.work_factor(w, tb)))
+	(w["worker"] as Dictionary)["mods"] = ["night_vision"]
+	ok("work: night vision waives the dark", absf(KTownWork.work_factor(w, tb) - 1.5 * 1.1 * 2.0) < 1e-9)
+	var pearl := KTownWork.recipe("pearls", {}, {"pearls": 0.01}, 60.0, {"trade": "diver", "lit": false})
+	ok("work: a mod on the trade it serves (the Hykkoussoi's gills)", absf(KTownWork.work_factor({"recipe": pearl, "worker": {"mods": ["gills"]}}, tb) - 1.3) < 1e-9
+		and KTownWork.work_factor({"recipe": pearl, "worker": {"mods": ["gills"]}, "space": {"night": true}}, tb) == 1.3)

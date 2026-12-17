@@ -285,6 +285,8 @@ static func ease(n: Dictionary, amounts: Dictionary) -> void:
 ## A town says how its people come to be hungry and what a meal is with a MEAL POLICY, a plain record; the task chain
 ## (`ktown_task.gd`, its "eat" step) asks `hungry` and the host's own "where to eat" policy answers where. Three kinds:
 ##   "meter"      (Esper, Battered Port, Erewhon) hungry when the eat meter is under `below` (LOW)
+##   "pressure"   (Loj Twenny's instance meters in `c.nd`; Skywatch's in `c.needs` with `field`) hungry when the eat
+##                pressure (0 met .. 100) is at or over `above`
 ##   "fed_time"   (Longsong) hungry when `hungry_min` minutes have gone since the person was fed (`c[fed_key]`), or
 ##                `fed_day_min` when the host says its timetable feeds it today; a meal due within the host's wait is
 ##                waited for (the host's `meal_soon(c)`), and a try is not repeated within `retry_min` (`c[try_key]`)
@@ -293,7 +295,7 @@ static func ease(n: Dictionary, amounts: Dictionary) -> void:
 ##                what a full meal and a single dish take off the pressure meters (`ease`)
 ## The host passes its own Callables where the policy needs its world: {meal_soon(c) -> bool, fed_today(c) -> bool}.
 
-const MEAL_KINDS := ["meter", "fed_time", "store"]
+const MEAL_KINDS := ["meter", "pressure", "fed_time", "store"]
 
 
 ## a meal policy of `kind`, its fields from `opts` over the kind's defaults
@@ -302,6 +304,8 @@ static func meal_policy(kind: String, opts: Dictionary = {}) -> Dictionary:
 	match kind:
 		"meter":
 			p.merge({"key": "eat", "below": LOW})
+		"pressure":
+			p.merge({"field": "nd", "key": "eat", "above": 50.0})
 		"fed_time":
 			p.merge({"fed_key": "fed_min", "try_key": "meal_try", "hungry_min": 390.0, "fed_day_min": 840.0, "retry_min": 60.0})
 		"store":
@@ -316,6 +320,8 @@ static func hungry(pol: Dictionary, c: Dictionary, now: float, hooks: Dictionary
 	match str(pol["kind"]):
 		"meter":
 			return low(c["needs"], str(pol["key"]), float(pol["below"]))
+		"pressure":
+			return float((c.get(str(pol["field"]), {}) as Dictionary).get(str(pol["key"]), 0.0)) >= float(pol["above"])
 		"fed_time":
 			var fed_today: bool = hooks.has("fed_today") and bool((hooks["fed_today"] as Callable).call(c))
 			var wait: float = float(pol["fed_day_min"]) if fed_today else float(pol["hungry_min"])

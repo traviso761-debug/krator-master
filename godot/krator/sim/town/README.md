@@ -22,7 +22,7 @@ no `class_name`.
 | `ktown_needs.gd` | (static) the satisfaction meters Esper, Battered Port and Erewhon share (`decay`, `drain`, `low`, `pressing`) and meals (`eat_from` a larder, pail or bag, `food_kg`, `buy_kg`); meal policies (`meal_policy`: by the meter, by the time since fed, by dishes out of a store; `hungry`, `fed`, `dishes_from`, `meal_ease`); (an instance) need meters with traits (eat, drink, sleep, company, wash, voice): pressure 0-100 rising by the hour, filled by acts, met by meals; mood modifiers that fade; happiness, its band, work efficiency, loyalty, a census by key | Loj Twenny `40-lt-sim.js` LTS.NEEDS |
 | `ktown_carry.gd` | carriers: loads bounded by strength (`CARRY_KG`) or burden (`pack_cap`, `burden_room`, `fits`); room on arrival (`room_left`, `coming_in`); the one order book (`book`, `want`, `standing`, `want_most`, `claim`, `take_up`, `landed`, `let_go`, `reopen`, `promised_from`, `coming_into`) and its carrier kinds (`carrier`, `porter`, `team`, `room_of` by kg and m3, `can_take`); the old calls (Esper's jobs, Battered Port's orders, Skywatch's wants) as wrappers until each town moves; Longsong's haul levels (`neediest`) | Esper `_plan_jobs`, Battered Port `deliveries`, Skywatch `_plan_hauls`, Longsong `_porter_decide` |
 | `ktown_task.gd` | the choice of task: one chain of steps in the needs' order (night, drink, eat, heat, errand, work, social, rest), each a gate and the host's policy, the host's own steps in its own order, a fallback; `settle` sends a task with no place home | Esper `_choose_task` |
-| `ktown_work.gd` | work: the hands present at a post (`hands_present`, `present_by_place`), their share of the posts (`crew_share`), the governor's rate (`rate`), the inputs on hand (`inputs_limit`, `inputs_cap`) | Esper `_produce_hour` |
+| `ktown_work.gd` | work: the hands present at a post (`hands_present`, `present_by_place`), their share of the posts (`crew_share`), the governor's rate (`rate`), the inputs on hand (`inputs_limit`, `inputs_cap`); the shared recipe record (`recipe`, `per_hour`), its gate (`can_make`) and the work's factor (`work_factor`, `lit`; worker skill, station tier and power, light, mods), neutral until the registry | Esper `_produce_hour` |
 | `ktown_unrest.gd` | a people's unrest at midnight from its happiness pool by key: stages (grumble, demand, strike, treason), demands for goods or a new ruler answered by the host, strikes, the moods that follow | Loj Twenny `40-lt-sim.js` unrest |
 | `ktown_meetings.gd` | meetings on a calendar (the weekly loj meeting, the yearly Big Meeting): called ahead, sitting, hands counted, a cheer; `summon` a meeting out of the calendar (a steward's), `held_at` its record | Loj Twenny `40-lt-sim.js` meetings |
 | `ktown_walk.gd` | the walk graph: nodes with a tag (a tier, a side of the wall, "road") and an optional name, edges with a cost and a kind (stair, tunnel, road, hoist); the nearest node (exact on a grid, by tag, the climb weighed), the nearest on the same level (Longsong); routes by AStar3D on a native graph or A* in script, next-hop trees and the lanes from a node (Dijkstra), all cached; pieces joined; the walk between two places cached by the pair | Longsong's AStar3D and grid, Battered Port's edge kinds, trees and pieces, Esper's lane search, Skywatch's roads |
@@ -30,6 +30,9 @@ no `class_name`.
 | `ktown_crisis.gd` | crises (blight, flood, fever): a kind of works' output cut for some days, the mood it costs | Loj Twenny PLAN.md 1.2, the blight |
 
 ## For the town sessions of step 7: becoming a host (RECONCILE.md step 7a)
+
+The 7b towns: Battered Port, Erewhon, Girder with Pinnacle Rock, Mav's Refuge, Loj Twenny, Kautoa with Valapo, Skywatch,
+Longsong (RECONCILE.md step 7).
 
 Esper is the worked example (`godot/esper/es_sim_layer.gd`: `book`, `_build_task_chain`, `_choose_task`). A town on
 the shared modules keeps its places, people and stores as Dictionaries and hands them to these rules; it writes no
@@ -82,6 +85,31 @@ claimed load, a pack at the larder). Build `ctx` once a choice (the hour, the ne
 step works it out twice. `KTownTask.ORDER` is the default order; put a town's own steps (a raid, a moot, a hoist's
 crew) where they belong in its own. Keep the policies' bodies as they were and the audit will not move: Esper's
 moved with no line of its audit changed.
+
+**The everyday acts' times (`KGamePace.ACT_MIN`, `KGamePace.act_min`; decision 5).** Drink, eat, buy, company, rest,
+relax, play and a stretch of work take the same game minutes in every settlement, from one table; a town writes no
+minutes of its own for them and has no override. In the chain, `KTownTask.act(dest, "DRINK")` gives the task its time
+(`act(dest, "EAT", "EAT_PACKED")` for a row that is not the act's own name); `task(dest, act, minutes)` is for what
+is not an everyday act (a sleep to the morning, a fetch). The values are Esper's; a 7b town moves onto the table, and
+an audit line that moves is a finding for the master session, not a reason for an override.
+
+**Two kinds of meter in the chain.** Satisfaction 1 (met) to 0 (Esper's family: `need_step`, `meal_policy("meter")`)
+and pressure 0 (met) to 100 (Loj Twenny's `KTownNeeds` instance in `c.nd`, Skywatch's static pressures in `c.needs`:
+`pressure_step(key, policy, above, field)`, `meal_policy("pressure", {field, key, above})`).
+
+**Ships and abstract towns.** `KTownCarry.ship(id, hold_kg, berth, ports)`: a ship takes only wants bound to one of its
+ports or coming from one; a port may be an abstract town's id (Kautoa's lakatoi and oruwa to Valapo), where the host
+lands the load into that town's books (`ktown_abstract`, `ktown_trade`).
+
+**Work by recipe (`ktown_work.gd`, decisions 6 to 14: the hooks only).** `recipe(id, ins, outs, minutes, {trade, act,
+tech, tier, culture_tech, region, equipment, lit})` is the one shared record a crop or item; `per_hour(rc)`.
+`can_make(rc, place)` is the gate ("" or why not: region, tech, culture_tech, workshop, equipment, tier), `place` being
+`{region, techs, station: {equipment, tier, culture_tech, power}}`. `work_factor(w, table)` is the only change of speed:
+the worker's skill in the recipe's trade, the station's tiers over the recipe's, its power, its cultural tech's
+workshop, an unlit space (`lit`: a window by day, a light at night; waived by the "night_vision" mod), each mod on the
+trade or act it serves; `rate(gov_k, pid, enabled, w, table)` multiplies it in. With no `w`, or the `NEUTRAL` table, it
+is 1: no town's numbers move until the registry (its own step) gives the tables. A polity has no factor of its own: its
+edge is its workers' skill or its tech tier (decision 14).
 
 **Meal policies (`ktown_needs.gd`, the hooks only).** `meal_policy("meter")` (Esper, Battered Port, Erewhon: the eat
 meter under LOW), `meal_policy("fed_time", {hungry_min, fed_day_min, retry_min, fed_key, try_key})` (Longsong: the
