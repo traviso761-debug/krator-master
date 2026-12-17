@@ -271,5 +271,18 @@ func extra_report() -> void:
 	print("  people: %d citizens, %d households, %d meals, %d drinks, %d purchases, %d doles, %d hungry" % [cits.size(),
 		(sim.get("households") as Array).size(), int(mt.get("meals", 0)), int(mt.get("drinks", 0)), int(mt.get("purchases", 0)),
 		int(mt.get("doles", 0)), int(mt.get("hungry", 0))])
+	var wba: Dictionary = sim.get("walk_by_act")
+	var lived: float = float((sim.get("_walk_acc") as Array)[1])
+	var wk: Array = wba.keys()
+	wk.sort_custom(func(x: String, y: String) -> bool: return float(wba[x]) > float(wba[y]))
+	var wl: Array = []
+	for k: String in wk.slice(0, 8):
+		wl.append("%s %.1f%%" % [k, 100.0 * float(wba[k]) / maxf(1.0, lived)])
+	print("  walking by what for: " + ", ".join(wl))
+	var wf: Array = []
+	for k2: String in mt:
+		if k2.begins_with("work_from_"):
+			wf.append("%s %.1f%%" % [k2.trim_prefix("work_from_"), 100.0 * float(mt[k2]) / maxf(1.0, lived)])
+	print("  walks to work, from: " + ", ".join(wf))
 	print("  goods: %d caravan trades, %d carried loads (%.0f kg), %d porter trips" % [int(mt.get("caravan_trades", 0)),
 		int(mt.get("carried_loads", 0)), float(mt.get("carried_kg", 0.0)), int(mt.get("porter_trips", 0))])

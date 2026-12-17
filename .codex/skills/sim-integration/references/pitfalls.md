@@ -130,3 +130,46 @@ Each of these hid behind unbounded stores and showed as hunger or empty shops on
 - **A test that returns early from `_process` loops**: an error before `quit()` ends `_process` and the next frame runs it
   again, forever (loj_twenny_unrest_test, 50 minutes of errors). Guard with a frame counter so the body runs once. Config
   dicts from a `const` are read-only: `duplicate(true)` before editing one in a test.
+
+## 10. The RECONCILE steps and the town audits (2026-12-17, steps 4-6 and the open issues)
+- **Stubbed data reads as a result**: a worktree whose `godot/data` files are LFS pointers (or were swapped to pointers by
+  another session) still runs some towns, on wrong ground: step 6's Skywatch I2 read 4 on stubbed data and 6 on the real.
+  Longsong's and Battered Port's sims do not start at all. Before any before/after audit, `git lfs pull --include=
+  "godot/data/oidong-valley/**,godot/data/battered-port/**"` (and the town's own folder), and run before and after on the
+  same data. Bug elsewhere: every audit run in a fresh worktree.
+- **Routed walks expose what a snap hid** (Girder, step 5): with people snapped to their beds, beds dealt across a whole
+  region put 1,452 people 900-1,800 walk-metres from work, and a timer that swapped a worker between two spots meant a
+  long haul never arrived. When a town moves to `ktown_walk`, re-check the bed deal by walk distance and every timer that
+  re-targets a walker mid-way (turn only on arrival). Where else: Pinnacle Rock (runs Girder's code, routed walks off
+  until its graph is checked), Mav's Refuge.
+- **A lift in the route search**: a lift costs less than its height in walk-metres, so A* with a height heuristic never
+  takes it; `ktown_walk`'s `h_flat` option drops the height from the heuristic. Cost a ride as half the cage's round trip
+  (the wait) plus the climb at the drawn cage's speed.
+- **The walking share by what for**: report it by act (Battered Port's and Esper's adapters print "walking by what for")
+  before tuning anything. Battered Port's 18.5% was a third walks to company (each citizen climbing to a venue every 5.5
+  hours); company kept at a household meal or evening and at a shift (`SOCIAL_KEPT` 0.3) took it to 11.2%. Making a far
+  visit longer only moved it to 17.3% and kept workers off their posts (C7). Esper's is the commute (WORK 6.4%, of
+  which 5.0% leaves home after packing the meal, and the walk home is its RELAX 3.0%): jobs already go to the nearest
+  field by the lanes, but the fields are outside the walls. Packing the meal from 10 minutes' walk (`PACK_OVER_MIN`, as
+  `REST_AT_WORK_MIN`; was 25) took 16.2% to 15.0%, still a hair over: what is left is the walk out to the fields, a
+  design question (field huts, or a limit that credits it), not a bug. The adapter prints "walks to work, from".
+- **A hand-over through a store that holds nothing**: two carriers passing a good through a store that is empty at the
+  moment is still a hand-over through it. The runner's `_through_store` asks only that a store stand within reach of
+  both, and an adapter's `holders` reports a place with containers even when its stock is empty (I2 counted one).
+- **Carts parked on one point** (C11): six carts stopping at the same door stand stacked. Give each cart its own stand
+  off the door (Battered Port's `CART_STANDS`, applied to the boarding and the drop leg).
+- **The sim's lot height is not the drawn one**: Erewhon's laid lots carry the ground under the lot's middle; the town
+  draws each building on its footing (`_foot_y`), up to 2.8 m apart on a slope, so store pieces seated by the sim stood
+  under a teahouse's floor. Take the y from the town's `_plan_lots`, as the drawing does. Where else: any town whose sim
+  reads `laid.lots` and whose drawing re-foots them (the Esper family).
+- **Store pieces in the furnishing's room**: XaFurnish furnishes a walkable building (XaRooms) by its plan's rooms, not
+  the kit's interior box, which runs over courts and into walls. Lay store pieces in the ground floor's open room that
+  holds most of the furniture, off its flights and door swings (`er_goods.gd` `_plan_room_box`).
+- **Drawing store pieces**: a MultiMesh spread over a town is culled by its middle's distance (`visibility_range_end` 60):
+  Battered Port's pieces were invisible in every shot. Group per piece and 48 m cell. Seat an outdoor piece on
+  `height_at` (quay barrels were 2 m under the deck). The headless renderer keeps no MultiMesh transforms (every
+  instance reads the origin): probe them in a non-headless run. Judge placement only from GPU shots with the eye inside
+  the room (`tests/sim/store_pieces_shots.gd`, which also prints each lot's room data); two Erewhon buildings misplace
+  their own furniture (the citadel treasurer's floats, teahouse 17's is under its floor), not only the store pieces.
+- **Two sessions on one task**: a sub-session started for Girder's walk duplicated the parent's in-flight edits and
+  stopped one of its queued jobs. Brief a sub-session with what the parent is doing itself, and keep one writer per file.

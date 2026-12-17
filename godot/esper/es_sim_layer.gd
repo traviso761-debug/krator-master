@@ -726,7 +726,7 @@ func _route_m(a: String, b: String) -> float:
 
 ## a far worker's meal for the day, packed from the household's larder (bread or dates: grain is cooked at home) when it
 ## leaves home for its work: eaten at the works, so the midday is not two walks home and back
-const PACK_OVER_MIN := 25.0
+const PACK_OVER_MIN := 10.0
 ## the midday rest is taken at the works (the field's bank, the shop's back room) when home is this far: a 45-minute rest
 ## is not worth two walks of this length
 const REST_AT_WORK_MIN := 10.0
@@ -1101,6 +1101,9 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, speed: float 
 	var L := 0.0
 	for i in range(path.size() - 1):
 		L += (path[i] as Vector2).distance_to(path[i + 1])
+	if act == "WORK" and not same:
+		var wk_k := "work_from_" + str(c.get("act", ""))
+		metrics[wk_k] = float(metrics.get(wk_k, 0.0)) + L / speed
 	c["path"] = path
 	c["path_len"] = L
 	c["speed"] = speed
