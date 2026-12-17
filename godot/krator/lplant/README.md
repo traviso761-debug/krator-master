@@ -220,3 +220,27 @@ Not wired into biome placement yet: the owner looks at the shots first (2026-12-
 The flame cypress, reworked (the owner, 2026-12-16: the kit's lathe column "reads as a flat surface"): its own habit`flame` (`_flame` in `lplant_xanadu.gd`): foliage to the foot on a short bole, a leader winding a slow helix, three steep sprays a node in dense fans, their reach a flame's profile (widest a quarter up, tapering to a point). 21 m, 35k triangles, about 4k cards.
 
 In Xanadu, behind a switch (the owner, 2026-12-16): `KRATOR_LPLANT_TREES=*` (or `<species>,...`) swaps every prototype of a species KLPLANT grows for one of its three baked variants, scaled to the prototype's own height so the kit's placement stands unchanged (`lplant_swap.gd`; hero prototypes LOD 0, mid LOD 1; the dawn redwood stays the kit's). Its cost: 168 prototypes of 21 species, 3.2 M triangles, 12 to 21 s on the main thread while the library loads (a worker bake is the next step before it goes on by default). Shots: `lplant_shots.gd --mode=wired`; `--mode=protos --only=<pkey,...>` stands any of the kit's prototypes on the studio row.
+
+## On by default in Xanadu, baked off the main thread, cached on disk (2026-12-17)
+
+The swap (`lplant_swap.gd`: `plan`, `bake`, `adopt`) runs on xa_flora's library worker, so the main thread never waits on
+it. `KRATOR_LPLANT_TREES=0` keeps the kit's trees; `<species>,...` swaps only those. The prototypes it replaces are set aside
+while the library's fix-up passes run, so the passes do not polish meshes that are thrown away. That took the softening pass
+from 19.5 s to 6.4 s and the crown pass from 15.3 s to 5.7 s. A near tree takes LOD 1 and a mid tree LOD 2: LOD 0 near drew
+3.2 M triangles, the kit 0.28 M; now 1.27 M.
+
+`KLPlantLib.variants` keeps every baked variant in `user://lplant_cache/` (`.res` meshes, crown centre and reach in their
+meta). The key is the preset itself plus the source of `lplant.gd`, `lplant_presets.gd`, `lplant_xanadu.gd` and
+`lplant_lib.gd`, so any change to them bakes again. `KRATOR_LPLANT_CACHE=0` turns it off. On Xanadu the trees take 19.9 s
+cold and 4.1 s warm (63 variant sets read back).
+
+The flora library's own cache (branch `claude/unruffled-booth-fbf168`) will sit before the swap, which then runs every
+launch on the loaded prototypes; the set-aside step goes when the two branches meet.
+
+## Weather wind and frost (2026-12-17)
+
+`realistic_tree.gdshader` takes the weather's wind as `foliage.gdshader` and `bark.gdshader` already did: crowns lean down
+`atm_wind` and sway harder as it rises (KRATOR 9). All three shaders wear frost on upper sides through
+`shaders/lib/frost.gdshaderinc`. It lies above `atm_snowline` (xa_flora sets it from the climate's `snowline_m`, the line the
+ground's snow uses, and resets it on exit) and wherever `atm_snow` says. `krator/atmos.gd` builds `atm_snow` from the
+weather's falling snow and thaws it slowly; `Atmos.snow_hold` holds a value (`lplant_shots.gd --snow=1`, `--gale=4`).

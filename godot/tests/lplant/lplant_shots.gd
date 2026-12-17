@@ -35,6 +35,9 @@ var frames := 0
 var shots: Array = []         # [name, eye scene, target scene]
 var shot_i := 0
 var field: Node3D = null
+## --snow=<0..1> holds that much snow on the plants (Atmos.snow_hold); --gale=<x> the wind's scale (Atmos.wind_scale, 1 calm)
+var snow := -1.0
+var gale := -1.0
 
 
 func _initialize() -> void:
@@ -48,6 +51,10 @@ func _initialize() -> void:
 		elif a.begins_with("--layout=") or a.begins_with("--palette=") or a.begins_with("--coverage="):
 			var kv := a.substr(2).split("=")
 			wf_opts[kv[0]] = float(kv[1]) if kv[0] == "coverage" else kv[1]
+		elif a.begins_with("--snow="):
+			snow = float(a.get_slice("=", 1))
+		elif a.begins_with("--gale="):
+			gale = float(a.get_slice("=", 1))
 		elif a.begins_with("--hour="):
 			hour = float(a.get_slice("=", 1))
 	if out_dir == "":
@@ -119,6 +126,12 @@ func _process(_dt: float) -> bool:
 			var sky: Object = scene.get("sky")
 			sky.set("hour", hour)
 			sky.call("_update")
+			var atm: Node = root.get_node_or_null("Atmos")
+			if atm != null and snow >= 0.0:
+				atm.set("snow_hold", snow)
+			if atm != null and gale >= 0.0:
+				atm.set("weather_on", false)
+				atm.set("wind_scale", gale)
 			var host: Object = scene.get("host")
 			if host != null:
 				host.call("set_chrome", false)
@@ -254,6 +267,13 @@ func _prepare() -> void:
 		shots.append(["wired_rise", Vector3(e8.x, _h(e8.x, e8.y) + 14.0, e8.y), Vector3(spot.x + dir.x * 25.0, _h(spot.x, spot.y), spot.y + dir.y * 25.0)])
 		var a9 := spot + dir * 90.0
 		shots.append(["wired_trees", Vector3(e7.x, _h(e7.x, e7.y) + 6.0, e7.y), Vector3(a9.x, _h(a9.x, a9.y) + 8.0, a9.y)])
+		# the far field: the land 60 to 400 m out from 25 m up, where the near ring has faded
+		var e10 := spot - dir * 30.0
+		var a10 := spot + dir * 220.0
+		shots.append(["wired_far", Vector3(e10.x, _h(e10.x, e10.y) + 25.0, e10.y), Vector3(a10.x, _h(a10.x, a10.y), a10.y)])
+		var s10 := Vector2(dir.y, -dir.x)
+		var a11 := spot + s10 * 200.0
+		shots.append(["wired_far_side", Vector3(spot.x, _h(spot.x, spot.y) + 4.0, spot.y), Vector3(a11.x, _h(a11.x, a11.y) + 2.0, a11.y)])
 		return
 	if mode == "protos":
 		_protos_row()

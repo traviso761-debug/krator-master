@@ -21,20 +21,91 @@ static func variant_seed(world_seed: int, preset_name: String, v: int) -> int:
 
 
 ## K variants of a preset, baked once (the build is bounded by the preset's max_gen and max_modules)
-static func variants(preset_name: String, world_seed: int, k: int, lods: int = 3) -> Array:
-	var key := "%s|%d|%d|%d" % [preset_name, world_seed, k, lods]
+## with_mat false: the meshes only (safe on a worker: no texture is made); the caller makes each material on the main
+## thread with material(by_name(preset), centre, radius)
+static func variants(preset_name: String, world_seed: int, k: int, lods: int = 3, with_mat: bool = true) -> Array:
+	var key := "%s|%d|%d|%d%s" % [preset_name, world_seed, k, lods, "" if with_mat else "|bare"]
 	if _cache.has(key):
 		return _cache[key]
 	var pr := KLPresets.by_name(preset_name)
-	var g := KLPlant.new(pr)
+	var g: KLPlant = null
+	# the disk cache (the owner, 2026-12-17, on the load time: a Xanadu bake was 18 to 24 s cold): keyed by the preset itself
+	# and the method's source, so a change to either bakes again
+	var dk := _disk_key(preset_name, pr, world_seed, lods)
 	var out: Array = []
 	for v in range(k):
-		var b := g.build(variant_seed(world_seed, preset_name, v), lods)
-		b["seed"] = variant_seed(world_seed, preset_name, v)
-		b["material"] = material(pr, b["centre"], b["radius"])
+		var vs := variant_seed(world_seed, preset_name, v)
+		var b := _disk_load(dk, v, lods)
+		if b.is_empty():
+			if g == null:
+				g = KLPlant.new(pr)
+			b = g.build(vs, lods)
+			_disk_save(dk, v, b)
+		b["seed"] = vs
+		if with_mat:
+			b["material"] = material(pr, b["centre"], b["radius"])
 		out.append(b)
 	_cache[key] = out
 	return out
+
+
+const DISK_DIR := "user://lplant_cache/"
+static var _src_hash := ""
+static var disk_stats := {"hits": 0, "misses": 0}
+
+
+## the disk cache's key for a preset's variants: off with KRATOR_LPLANT_CACHE=0
+static func _disk_key(preset_name: String, pr: Dictionary, world_seed: int, lods: int) -> String:
+	if OS.get_environment("KRATOR_LPLANT_CACHE") == "0" or pr.is_empty():
+		return ""
+	if _src_hash == "":
+		var s := ""
+		for f: String in ["lplant.gd", "lplant_presets.gd", "lplant_xanadu.gd", "lplant_lib.gd"]:
+			s += FileAccess.get_file_as_string("res://krator/lplant/" + f)
+		_src_hash = s.md5_text()
+	return ("%s|%s|%d|%d|%s" % [preset_name, var_to_str(pr), world_seed, lods, _src_hash]).md5_text()
+
+
+static func _disk_path(dk: String, v: int, li: int) -> String:
+	return "%s%s_v%d_l%d.res" % [DISK_DIR, dk, v, li]
+
+
+static func _disk_load(dk: String, v: int, lods: int) -> Dictionary:
+	if dk == "":
+		return {}
+	var meshes: Array = []
+	var tris: Array = []
+	for li in range(lods):
+		var p := _disk_path(dk, v, li)
+		if not FileAccess.file_exists(p):
+			disk_stats["misses"] += 1
+			return {}
+		var m := ResourceLoader.load(p, "ArrayMesh", ResourceLoader.CACHE_MODE_IGNORE) as ArrayMesh
+		if m == null or not m.has_meta("tris"):
+			disk_stats["misses"] += 1
+			return {}
+		meshes.append(m)
+		tris.append(int(m.get_meta("tris")))
+	var m0: ArrayMesh = meshes[0]
+	disk_stats["hits"] += 1
+	return {"meshes": meshes, "tris": tris, "centre": m0.get_meta("centre"), "radius": float(m0.get_meta("radius")),
+		"height": float(m0.get_meta("height")), "cached": true}
+
+
+static func _disk_save(dk: String, v: int, b: Dictionary) -> void:
+	if dk == "":
+		return
+	DirAccess.make_dir_recursive_absolute(DISK_DIR)
+	var meshes: Array = b["meshes"]
+	for li in meshes.size():
+		var m := meshes[li] as ArrayMesh
+		if m == null:
+			return
+		m.set_meta("tris", int((b["tris"] as Array)[li]))
+		m.set_meta("centre", b["centre"])
+		m.set_meta("radius", float(b["radius"]))
+		m.set_meta("height", float(b["height"]))
+		ResourceSaver.save(m, _disk_path(dk, v, li), ResourceSaver.FLAG_COMPRESS)
 
 
 ## the textures every material of the method shares: the light gradient (dark inside the crown, warm at its rim), the
@@ -69,6 +140,11 @@ static func _shared_tex() -> Dictionary:
 	rnt.gradient = rn
 	_shared = {"light": lt, "rand": rt, "rand_n": rnt, "wind": wt}
 	return _shared
+
+
+## a preset by its name (the presets' table, for a caller that baked bare variants)
+static func preset(preset_name: String) -> Dictionary:
+	return KLPresets.by_name(preset_name)
 
 
 ## the Realistic Tree material for one variant: its crown's centre and reach set (the page left

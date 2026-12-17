@@ -24,6 +24,11 @@ shader_type spatial;
 render_mode cull_disabled;
 
 global uniform float atm_time;
+// KRATOR 9: the weather's wind (krator/atmos.gd), as foliage.gdshader and bark.gdshader take it: the crowns lean down
+// the wind and sway harder as it rises (the owner, 2026-12-17). 0 (no weather in the scene) leaves the page's sway
+global uniform vec2 atm_wind;
+// KRATOR 10: frost and snow on the upper sides (shaders/lib/frost.gdshaderinc)
+#include "res://shaders/lib/frost.gdshaderinc"
 
 group_uniforms leaf_material;
 
@@ -88,6 +93,7 @@ varying vec3 vertex_color;
 varying vec3 screen_vertex;
 varying vec3 rand;
 varying vec2 atlas_uv;
+varying vec3 v_wp;
 
 // KRATOR 1: an integer hash of the instance's cell (decimetres), in [0, 1)
 float random(vec2 p) {
@@ -113,11 +119,18 @@ void vertex() {
 	vertex_color = COLOR.rgb;
 
 	//small scale wind
-	VERTEX.y += vertex_color.g * texture(wind_texture, (VERTEX.xz + inst.xz * wind_scale) * 0.005 + t * 0.07).b * (1.0 - distance_factor) * UV.y * 2.0 * wind_power;
+	// KRATOR 9: the wind's strength (1 in a calm scene), and its direction in the tree's own frame (a uniform scale)
+	float won = step(1e-4, length(atm_wind));
+	float wk = mix(1.0, max(0.3, length(atm_wind)), won);
+	mat3 m3 = mat3(MODEL_MATRIX);
+	vec3 wl = transpose(m3) * vec3(atm_wind.x, 0.0, atm_wind.y) / max(dot(m3[0], m3[0]), 1e-6);
+	VERTEX.y += vertex_color.g * texture(wind_texture, (VERTEX.xz + inst.xz * wind_scale) * 0.005 + t * 0.07).b * (1.0 - distance_factor) * UV.y * 2.0 * wind_power * wk;
 
 	//large scale wind
 	vec2 wind_pos = inst.xz * 0.1 * wind_scale + t * 0.4 * wind_speed;
-	VERTEX.xz += (sin(wind_pos) * 1.5 + sin(wind_pos * 2.0357) + sin(wind_pos * 4.13565) * 0.5) * pow(VERTEX.y * 0.02, 2.0) * wind_power * large_wind_power;
+	float lean_ph = random(inst.xz + 7.0) * TAU;
+	vec2 lean = won * wl.xz * 1.6 * (0.9 + 0.6 * sin(t * 0.45 + lean_ph));
+	VERTEX.xz += ((sin(wind_pos) * 1.5 + sin(wind_pos * 2.0357) + sin(wind_pos * 4.13565) * 0.5) * wk + lean) * pow(VERTEX.y * 0.02, 2.0) * wind_power * large_wind_power;
 
 	// KRATOR 4
 	screen_vertex = mat3(VIEW_MATRIX) * mat3(MODEL_MATRIX) * (VERTEX - leaf_center_position);
@@ -125,16 +138,20 @@ void vertex() {
 	float rand_float = random(inst.xz);
 	VERTEX *= (rand_float - 0.5) * random_scale_power + 1.0;
 	rand = texture(random_gradient, vec2(rand_float)).rgb;
+	v_wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
 void fragment() {
 	AO = ambient_k;
 	atlas_uv = UV;
 	AO_LIGHT_AFFECT = 0.0;
+	// KRATOR 10
+	float fk = frost_k((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz, v_wp);
 	if (is_wood(vertex_color)) {
 		ALBEDO = texture(trunk_albedo, UV).rgb * trunk_tint;
 		NORMAL_MAP = texture(trunk_normal, UV).rgb;
 		ROUGHNESS = trunk_roughness;
+		ALBEDO = mix(ALBEDO, FROST_C, fk);
 	} else {
 		// KRATOR 3
 		float cells = max(leaf_atlas_cells, 1.0);
@@ -150,6 +167,7 @@ void fragment() {
 		ALPHA = leaf_color.a;
 		ALPHA_SCISSOR_THRESHOLD = leaf_alpha_scissors_threshold;
 		ROUGHNESS = leaf_roughness;
+		ALBEDO = mix(ALBEDO, FROST_C, fk);
 	}
 }
 

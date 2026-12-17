@@ -379,10 +379,46 @@ func _process(_dt: float) -> bool:
 	var fhm: MultiMeshInstance3D = w1.get("_mm_head")
 	ok("the follow path's flowers draw with the flower shader", fhm != null and fhm.material_override is ShaderMaterial
 		and (fhm.material_override as ShaderMaterial).shader != null and (fhm.material_override as ShaderMaterial).shader.resource_path.ends_with("wildflower.gdshader"))
+	# THE FAR FIELD: patches past the near ring, out to far_r, each the drift's colour, and none where none is asked
+	var w3: Node3D = WF.new()
+	w3.call("configure", {"layout": "clusters", "palette": "meadow", "far_r": 160.0})
+	w3.call("setup", 7, Vector2(0.0, 0.0), 30.0, func(_x: float, _z: float) -> float: return 0.0)
+	var r4: Dictionary = w3.call("_compute", Vector2(0.0, 0.0))
+	var fb: PackedFloat32Array = r4["far"]
+	var near_in := 0
+	var far_out := 0
+	for i in range(0, fb.size(), 16):
+		var d := Vector2(fb[i + 3], fb[i + 11]).length()
+		if d < 30.0 * 0.6 - 2.0:
+			near_in += 1
+		if d > 160.0 + 2.0:
+			far_out += 1
+	ok("the far field lays patches between the ring and far_r (%d patches, %d ms)" % [fb.size() / 16, (r4["stats"] as Dictionary)["ms"]],
+		fb.size() / 16 > 200 and near_in == 0 and far_out == 0)
+	var r5: Dictionary = w1.call("_compute", Vector2(0.0, 0.0))
+	ok("  negative: no far field unless far_r is set (%d)" % [(r5["far"] as PackedFloat32Array).size() / 16], (r5["far"] as PackedFloat32Array).is_empty())
+	w3.call("_apply", r4)
+	var fm: MultiMeshInstance3D = w3.get("_mm_far")
+	ok("  the far patches draw with wildflower_far.gdshader", fm != null and fm.material_override is ShaderMaterial
+		and (fm.material_override as ShaderMaterial).shader.resource_path.ends_with("wildflower_far.gdshader"))
+	w3.free()
 	w1.free()
 	w2.free()
-	ok("xa_flora's tree and flower switches are there and off by default", xf.contains("KRATOR_LPLANT_TREES") and xf.contains("KRATOR_XA_WILDFLOWERS")
-		and OS.get_environment("KRATOR_LPLANT_TREES") == "" and OS.get_environment("KRATOR_XA_WILDFLOWERS") == "")
+	# THE DISK CACHE: a second bake of the same preset reads the meshes back, the same triangles and crown
+	var LL := preload("res://krator/lplant/lplant_lib.gd")
+	LL._cache = {}
+	var h0 := int(LL.disk_stats["hits"])
+	var dv1: Array = LL.variants("xa.arbutus", 4242, 1, 2, false)
+	LL._cache = {}
+	var dv2: Array = LL.variants("xa.arbutus", 4242, 1, 2, false)
+	var d1: Dictionary = dv1[0]
+	var d2: Dictionary = dv2[0]
+	ok("the disk cache gives a baked variant back unchanged (%d hits; %s tris vs %s)" % [int(LL.disk_stats["hits"]) - h0, str(d1["tris"]), str(d2["tris"])],
+		bool(d2.get("cached", false)) and str(d1["tris"]) == str(d2["tris"]) and (d1["centre"] as Vector3).is_equal_approx(d2["centre"])
+		and is_equal_approx(float(d1["radius"]), float(d2["radius"])) and (d2["meshes"] as Array).size() == 2)
+	ok("xa_flora's switches: the trees on by default and swapped on the library's worker before its passes (KRATOR_LPLANT_TREES=0 keeps the kit's), the flowers off unless asked",
+		xf.contains("KRATOR_LPLANT_TREES") and xf.contains("lt_env != \"0\"") and xf.contains("lp_aside[pk] = P[pk]") and xf.contains("Swap.bake(lp_job, 7)")
+		and xf.contains("KRATOR_XA_WILDFLOWERS") and xf.contains("mode == \"\" or mode == \"0\""))
 
 	print("%d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)

@@ -10,6 +10,7 @@ extends Node3D
 ## The node sits under the open world's anchor (the scene frame), as krator/lplant/lplant_field.gd does.
 
 const SHADER := preload("res://shaders/wildflower.gdshader")
+const SHADER_FAR := preload("res://shaders/wildflower_far.gdshader")
 const KRand := preload("res://tests/rand/krand.gd")
 
 const STEP := 0.3            # metres between candidate points (jittered)
@@ -60,11 +61,18 @@ var scatter_k := 0.15
 var palette := "meadow"
 ## points well inside a carpet (one in 23 x 23 grid cells), for a camera to find one
 var cluster_points := PackedVector2Array()
+## the far field (the owner, 2026-12-17: "visible on the landscape at a distance"): out to far_r (0: none) every drift or
+## carpet is a few flat patches on the ground (one a far_step cell where flowers would stand), drawn by
+## wildflower_far.gdshader as a stipple of the drift's own colours, fading in as the near ring fades out
+var far_r := 0.0
+var far_step := 2.4
 var stats := {}
 
 var _mm_head: MultiMeshInstance3D = null
 var _mm_spike: MultiMeshInstance3D = null
 var _mat: ShaderMaterial = null
+var _mat_far: ShaderMaterial = null
+var _mm_far: MultiMeshInstance3D = null
 
 
 func setup(p_seed: int, p_centre: Vector2, p_radius: float, p_height: Callable, p_water: Callable = Callable()) -> void:
@@ -93,7 +101,14 @@ func _ensure_mat() -> void:
 	_mat.set_shader_parameter("fade_end", radius * 0.98)
 	_mat.set_shader_parameter("hue_drift", 0.035 if palette == "psychedelic" else 0.0)
 	_mat.set_shader_parameter("irid", 1.0 if palette == "iridescent" else 0.0)
-
+	if far_r > radius and _mat_far == null:
+		_mat_far = ShaderMaterial.new()
+		_mat_far.shader = SHADER_FAR
+		_mat_far.set_shader_parameter("in_start", radius * 0.66)
+		_mat_far.set_shader_parameter("in_end", radius * 0.92)
+		_mat_far.set_shader_parameter("out_start", far_r * 0.8)
+		_mat_far.set_shader_parameter("out_end", far_r)
+		_mat_far.set_shader_parameter("hue_drift", 0.035 if palette == "psychedelic" else 0.0)
 
 ## lays the ring round the walker as it moves: eye_fn() gives the eye (x, z) in this node's frame; the ring is laid again on
 ## a worker once the eye has gone move_k of the radius from the last centre (the flowers are the world grid's, so the new
@@ -146,6 +161,10 @@ func _apply(R: Dictionary) -> void:
 		_meshes = [_head_mesh(), _spike_mesh()]
 	_mm_head = _fill(_mm_head, "Heads", _meshes[0], R["heads"], at)
 	_mm_spike = _fill(_mm_spike, "Spikes", _meshes[1], R["spikes"], at)
+	if R.has("far") and _mat_far != null:
+		if _meshes.size() < 3:
+			_meshes.append(_far_mesh())
+		_mm_far = _fill(_mm_far, "Far", _meshes[2], R["far"], at, _mat_far, far_r)
 	cluster_points = R["cpts"]
 	stats = R["stats"]
 
@@ -264,8 +283,84 @@ func _compute(at: Vector2) -> Dictionary:
 			var v := 0.92 + 0.16 * _u(i, j, 10)
 			var cust := Color(cl2.r * v, cl2.g * v, cl2.b * v, float(form) + _u(i, j, 11) * 0.98)
 			(spikes if form == SPIKE else heads).append([Transform3D(b, Vector3(x, y, z)), cust])
-	return {"centre": at, "heads": _pack(heads), "spikes": _pack(spikes), "cpts": cpts, "stats": {"heads": heads.size(), "spikes": spikes.size(), "in_clusters": in_cluster, "threshold": snappedf(thr, 0.001), "ms": Time.get_ticks_msec() - t0}}
+	# THE FAR FIELD: the same fields, a coarser grid, no clump: each cell where flowers would stand is a patch of the
+	# drift's colour (its mix's flowers averaged; a carpet's own hue), its density the chance a flower stands there
+	var far: Array = []
+	if far_r > radius:
+		var fi0 := int(floor((at.x - far_r) / far_step))
+		var fi1 := int(ceil((at.x + far_r) / far_step))
+		var fj0 := int(floor((at.y - far_r) / far_step))
+		var fj1 := int(ceil((at.y + far_r) / far_step))
+		for fj in range(fj0, fj1 + 1):
+			for fi in range(fi0, fi1 + 1):
+				var x := (float(fi) + 0.5) * far_step
+				var z := (float(fj) + 0.5) * far_step
+				var dd := Vector2(x, z).distance_to(at)
+				if dd > far_r or dd < radius * 0.6:
+					continue
+				var open := smoothstep(-0.15, 0.35, patch.get_noise_2d(x, z))
+				var inside := 0.0
+				var nb := 0.0
+				var p := open * 0.62
+				if clusters:
+					nb = big.get_noise_2d(x, z)
+					inside = smoothstep(thr, thr + 0.07, nb)
+					p = maxf(inside * 0.85 * 1.6, open * 0.62 * scatter_k)
+				p *= density
+				if p < 0.1:
+					continue
+				if water_fn.is_valid() and bool(water_fn.call(x, z)):
+					continue
+				var c := _far_colour(x, z, inside, nb, thr, cell, bigcell, clusters)
+				var y := float(height_fn.call(x, z))
+				var dx := float(height_fn.call(x + 1.0, z)) - float(height_fn.call(x - 1.0, z))
+				var dz := float(height_fn.call(x, z + 1.0)) - float(height_fn.call(x, z - 1.0))
+				var n := Vector3(-dx, 2.0, -dz).normalized()
+				var tx := Vector3(1.0, 0.0, 0.0)
+				tx = (tx - n * n.dot(tx)).normalized()
+				var tz := tx.cross(n)
+				var sz := far_step * 1.5
+				var b := Basis(tx * sz, n, tz * sz).rotated(n, _u(fi, fj, 31) * TAU)
+				# lifted to the sward's tops (0.35 m), where the near flowers' heads stand
+				far.append([Transform3D(b, Vector3(x, y + 0.35, z)), Color(c.r, c.g, c.b, clampf(p, 0.0, 1.0))])
+	return {"centre": at, "heads": _pack(heads), "spikes": _pack(spikes), "cpts": cpts, "far": _pack(far), "stats": {"heads": heads.size(), "spikes": spikes.size(), "far": far.size(), "in_clusters": in_cluster, "threshold": snappedf(thr, 0.001), "ms": Time.get_ticks_msec() - t0}}
 
+
+## a far patch's colour (linear): a psychedelic carpet's hue at its heart, an iridescent drift's cell hue, else the
+## drift's mix (a carpet's with its leading flower doubled) averaged by weight
+func _far_colour(x: float, z: float, inside: float, nb: float, thr: float, cell: FastNoiseLite, bigcell: FastNoiseLite, clusters: bool) -> Color:
+	if palette == "psychedelic" and inside > 0.5:
+		var hue := float(PSY_HUES[clampi(int((bigcell.get_noise_2d(x, z) * 0.5 + 0.5) * PSY_HUES.size()), 0, PSY_HUES.size() - 1)])
+		return Color.from_hsv(_no_green(hue + (nb - thr) * 1.8), 0.92, 0.94).srgb_to_linear()
+	if palette == "iridescent":
+		var cv := bigcell.get_noise_2d(x, z) if (clusters and inside > 0.5) else cell.get_noise_2d(x, z)
+		return Color.from_hsv(_no_green(cv * 0.5 + 0.5), 0.8, 0.93).srgb_to_linear()
+	var mix: Array
+	if clusters and inside > 0.5:
+		mix = MIXES[clampi(int((bigcell.get_noise_2d(x, z) * 0.5 + 0.5) * MIXES.size()), 0, MIXES.size() - 1)]
+		mix = [[(mix[0] as Array)[0], float((mix[0] as Array)[1]) * 2.0]] + mix.slice(1)
+	else:
+		mix = MIXES[clampi(int((cell.get_noise_2d(x, z) * 0.5 + 0.5) * MIXES.size()), 0, MIXES.size() - 1)]
+	var acc := Color(0, 0, 0)
+	var tot := 0.0
+	for e: Array in mix:
+		var c: Color = ((FLOWERS[str(e[0])] as Array)[1] as Color).srgb_to_linear()
+		acc += c * float(e[1])
+		tot += float(e[1])
+	return Color(acc.r / tot, acc.g / tot, acc.b / tot)
+
+
+## the far field's patch: a flat quad of unit size in x and z, centred
+static func _far_mesh() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.UP)
+	var pts := [Vector3(-0.5, 0.0, -0.5), Vector3(0.5, 0.0, -0.5), Vector3(0.5, 0.0, 0.5), Vector3(-0.5, 0.0, 0.5)]
+	var uvs := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
+	for k: int in [0, 1, 2, 0, 2, 3]:
+		st.set_uv(uvs[k])
+		st.add_vertex(pts[k])
+	return st.commit()
 
 ## a hue on the wheel with the greens and green-cyans (0.17 to 0.48) cut out: the rest of the wheel stretched over the turn
 static func _no_green(h: float) -> float:
@@ -317,12 +412,12 @@ static func _pack(items: Array) -> PackedFloat32Array:
 	return buf
 
 
-func _fill(mmi: MultiMeshInstance3D, nm: String, mesh: Mesh, buf: PackedFloat32Array, at: Vector2) -> MultiMeshInstance3D:
+func _fill(mmi: MultiMeshInstance3D, nm: String, mesh: Mesh, buf: PackedFloat32Array, at: Vector2, mat: Material = null, reach: float = -1.0) -> MultiMeshInstance3D:
 	if mmi == null:
 		mmi = MultiMeshInstance3D.new()
 		mmi.name = nm
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mmi.material_override = _mat
+		mmi.material_override = mat if mat != null else _mat
 		add_child(mmi)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -330,7 +425,8 @@ func _fill(mmi: MultiMeshInstance3D, nm: String, mesh: Mesh, buf: PackedFloat32A
 	mm.mesh = mesh
 	mm.instance_count = buf.size() / 16
 	mm.buffer = buf
-	mm.custom_aabb = AABB(Vector3(at.x - radius - 2.0, -10000.0, at.y - radius - 2.0), Vector3(radius * 2.0 + 4.0, 20000.0, radius * 2.0 + 4.0))
+	var rr := radius if reach < 0.0 else reach
+	mm.custom_aabb = AABB(Vector3(at.x - rr - 4.0, -10000.0, at.y - rr - 4.0), Vector3(rr * 2.0 + 8.0, 20000.0, rr * 2.0 + 8.0))
 	mmi.multimesh = mm
 	return mmi
 

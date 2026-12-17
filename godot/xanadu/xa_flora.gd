@@ -10,6 +10,8 @@ extends "res://erehwon_vale/ev_flora.gd"
 ##     town's own (its gardens and orchards come with its kit), the trails' tread and a margin stay clear, as do the
 ##     rivers' channels (the wet field, as the Vale's).
 
+const Swap := preload("res://krator/lplant/lplant_swap.gd")
+const KLPlantLibS := preload("res://krator/lplant/lplant_lib.gd")
 const SHRUB_VARY := {"hivelily": Vector2(0.45, 1.5), "silverscrub": Vector2(0.5, 1.4), "adenium": Vector2(0.6, 1.3)}
 const TRAIL_CLEAR := 5.0            # metres either side of a trail's line kept clear of trees and clusters
 const XaOrientalFlora := preload("res://xanadu/xa_oriental_flora.gd")
@@ -53,6 +55,8 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 	kit = "xanadu"
 	maquis_on = not OS.get_cmdline_user_args().has("--no-maquis")
 	snow_m = float((m.get("climate", {}) as Dictionary).get("snowline_permanent_m", 99999.0))
+	# the plants' frost (shaders/lib/frost.gdshaderinc) lies above the snowline the ground draws (xanadu_open.gd's snow_line)
+	RenderingServer.global_shader_parameter_set("atm_snowline", float((m.get("climate", {}) as Dictionary).get("snowline_m", 99999.0)))
 	_keep_outs()
 	# THE LIBRARY ON A WORKER (2.7 s warm from the cook's cache, 12 s cold: krator/cook.gd), so the scene opens at once and the
 	# plants stand when it is read. The read needs the main thread's frames (a join from the main thread deadlocks it), so it
@@ -69,6 +73,21 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 		if bool(h.get("lib_ok")):
 			h.call("_prune_foreign_protos")
 			var skip_w := OS.get_environment("KRATOR_XA_SKIP").split(",", false)
+			# KLPLANT'S TREES IN PLACE OF THE KIT'S (krator/lplant/lplant_swap.gd), on by default (the owner, 2026-12-17):
+			# KRATOR_LPLANT_TREES=0 keeps the kit's, <species>,... swaps only those. Swapped here, on the library's worker: the
+			# prototypes it replaces are set aside while the passes below run (they polished meshes the swap then threw away),
+			# and the variants come from the disk cache (krator/lplant/lplant_lib.gd) once baked
+			var lt_env := OS.get_environment("KRATOR_LPLANT_TREES")
+			var lt_sp := PackedStringArray(["*"]) if lt_env == "" else lt_env.split(",", false)
+			var lp_job: Array = []
+			var lp_aside := {}
+			if lt_env != "0" and not lt_sp.is_empty():
+				lp_job = Swap.plan(h.get("protos"), h.get("by_species"), Swap.keys_for(lt_sp))
+				var P: Dictionary = h.get("protos")
+				for j_v: Variant in lp_job:
+					var pk := str((j_v as Array)[1])
+					lp_aside[pk] = P[pk]
+					P.erase(pk)
 			if OS.get_environment("KRATOR_XA_PASS") != "0":
 				if not skip_w.has("cypress"):
 					h.call("_clean_cypress_cones")
@@ -89,6 +108,14 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 					h.set("opal_stats", XaOpal.build_protos(h.get("protos"), h.get("by_species")))
 				if not skip_w.has("gh") and XaGH.load_mask():
 					h.set("gh_stats", XaGH.build_protos(h.get("protos"), h.get("by_species")))
+			if not lp_job.is_empty():
+				var t1 := Time.get_ticks_msec()
+				(h.get("protos") as Dictionary).merge(lp_aside, true)
+				var c0 := int(KLPlantLibS.disk_stats["hits"])
+				var st: Dictionary = Swap.adopt(h.get("protos"), Swap.bake(lp_job, 7))
+				st["ms"] = Time.get_ticks_msec() - t1
+				st["cache_hits"] = int(KLPlantLibS.disk_stats["hits"]) - c0
+				h.set("lplant_stats", st)
 		h.set("lib_ms", Time.get_ticks_msec() - t0))
 	return true
 
@@ -131,6 +158,9 @@ func _adopt_lib() -> void:
 	station_stats = _lib_helper.get("station_stats")
 	opal_stats = _lib_helper.get("opal_stats")
 	gh_stats = _lib_helper.get("gh_stats")
+	lplant_stats = _lib_helper.get("lplant_stats")
+	if not lplant_stats.is_empty():
+		print("xa_flora: lplant trees: %d prototypes of %d species, %d triangles (the kit's were %d), in %d ms on the library's worker (%d variant sets from the disk cache)" % [lplant_stats["protos"], lplant_stats["species"], lplant_stats["tris"], lplant_stats["kit_tris"], lplant_stats["ms"], lplant_stats["cache_hits"]])
 	if not gh_stats.is_empty():
 		print("xa_flora: God's Hearth: %d prototypes (%d species in %d stages) in %d ms" % [gh_stats["protos"], gh_stats["species"], gh_stats["stages"], gh_stats["ms"]])
 	if not opal_stats.is_empty():
@@ -186,13 +216,6 @@ func _adopt_lib() -> void:
 	if lib_ok and not lp_sp.is_empty():
 		var lp: Dictionary = preload("res://krator/lplant/lplant_graft.gd").graft_protos(protos, by_species, lp_sp, 1215)
 		print("xa_flora: lplant grafts: %d prototypes, %d sprays, %d triangles in %d ms" % [lp["protos"], lp["sprays"], lp["tris"], lp["ms"]])
-	# KLPLANT'S TREES IN PLACE OF THE KIT'S (krator/lplant/lplant_swap.gd), off unless asked (the owner, 2026-12-16):
-	# KRATOR_LPLANT_TREES=* (every species KLPLANT grows but the kit's dawn redwood) or <species>,...
-	var lt_sp := OS.get_environment("KRATOR_LPLANT_TREES").split(",", false)
-	if lib_ok and not lt_sp.is_empty():
-		var Swap: Script = load("res://krator/lplant/lplant_swap.gd")
-		var sw: Dictionary = Swap.call("swap_protos", protos, by_species, Swap.call("keys_for", lt_sp), 7)
-		print("xa_flora: lplant trees: %d prototypes of %d species, %d triangles in %d ms" % [sw["protos"], sw["species"], sw["tris"], sw["ms"]])
 	_ensure_wildflowers()
 	_centre = Vector2(INF, INF)
 	if lib_ok:
@@ -2578,6 +2601,9 @@ func _ensure_dream_air() -> void:
 	cam.add_child(_dream_air)
 
 
+var lplant_stats := {}              # KLPLANT's trees, swapped on the library's worker
+
+
 ## THE STYLISED WILDFLOWERS (krator/wildflowers), off unless asked (the owner, 2026-12-16): KRATOR_XA_WILDFLOWERS=
 ## scatter (the meadow's drifts), clusters (carpets over 10% of the open land) or psychedelic (carpets of one turning hue,
 ## Xanadu's subtle touch), with iridescent for the prism gum's sheen ("scatter,iridescent", "clusters,iridescent"), a ring of 60 m round the walker laid again on a worker as it moves
@@ -2594,7 +2620,8 @@ func _ensure_wildflowers() -> void:
 	var mw := mode.split(",", false)
 	var lay := "clusters" if mw.has("clusters") or mw.has("psychedelic") else "scatter"
 	var pal := "psychedelic" if mw.has("psychedelic") else ("iridescent" if mw.has("iridescent") else "meadow")
-	var opts := {"layout": lay, "palette": pal}
+	# the far field to 400 m: each drift a stipple of its colours on the land, so the flowers read from afar
+	var opts := {"layout": lay, "palette": pal, "far_r": 400.0}
 	wildflowers.call("configure", opts)
 	var g := ground
 	wildflowers.call("setup", 7, _eye(), 60.0, func(x: float, z: float) -> float: return float(g.call("height_at", x, z)),
@@ -3710,6 +3737,7 @@ func _merge_oh() -> void:
 
 
 func _exit_tree() -> void:
+	RenderingServer.global_shader_parameter_set("atm_snowline", 99999.0)
 	if _oh_task != -1:
 		WorkerThreadPool.wait_for_task_completion(_oh_task)
 		_oh_task = -1

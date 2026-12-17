@@ -36,3 +36,12 @@ meshes (a stemmed head, a spike of crossed cards), one MultiMesh each, and every
   gone 18 m, the same flowers wherever it is centred (the world grid's hashes). A ring costs about 1.6 to 2.4 s on the worker.
 
 Shot: `tests/lplant/lplant_shots.gd --mode=flowers` (`--layout=clusters [--coverage=0.1] [--palette=psychedelic]`) (with --drawn), on the RTX lane. 
+
+## The far field (2026-12-17)
+
+`far_r` (0: none; Xanadu 400 m) lays the same fields on a coarser grid (`far_step`, 2.4 m) from the near ring's edge outward.
+Each cell where flowers would stand is a flat patch on the ground, in the drift's colour: its mix averaged, a psychedelic
+carpet's hue, or an iridescent cell's hue. `wildflower_far.gdshader` draws it as a stipple of round dots the drift's
+density fills. The dots grow with distance so a far flower stays a pixel or two wide, and the edges are broken into
+blotches. It fades in as the near ring fades out. On Xanadu the far field is 8.2k patches, laid on the same worker as the
+ring.

@@ -47,6 +47,10 @@ var clouddeck: Dictionary = CLOUDDECK.duplicate(true)
 # W: mode, rain, fog, wet (rises in rain, dries after), flash (lightning), wind (1 calm .. 2.4 storm: scales the wind)
 const MODES := ["auto", "clear", "rain", "storm", "fog"]
 var weather_on := false
+## the snow lying on plants (shaders/lib/frost.gdshaderinc, atm_snow): built by falling snow, taken by the thaw; snow_hold >= 0
+## holds it there (a test, a cutscene)
+var snow_cover := 0.0
+var snow_hold := -1.0
 var W := {"mode": "auto", "rain": 0.0, "fog": 0.0, "wet": 0.0, "flash": 0.0, "wind": 1.0}
 var weather_wind := {"clear": 1.0, "rain": 1.5, "storm": 2.4, "autoRain": 0.5}   # presets.wind.weather
 var reduce_motion := false        # never flash
@@ -432,6 +436,14 @@ func _process(delta: float) -> void:
 	RenderingServer.global_shader_parameter_set("atm_hour", hour)
 	RenderingServer.global_shader_parameter_set("atm_night", n)
 	RenderingServer.global_shader_parameter_set("atm_light", 1.0 - float(clock.get("nightDim", 0.82)) * n)
+	var sn := float(W.get("snow", 0.0)) if weather_on else 0.0
+	if paused:
+		pass
+	elif sn > 0.1:
+		snow_cover = minf(1.0, snow_cover + delta * 0.04 * sn)
+	else:
+		snow_cover = maxf(0.0, snow_cover - delta * 0.006)
+	RenderingServer.global_shader_parameter_set("atm_snow", snow_hold if snow_hold >= 0.0 else snow_cover)
 	RenderingServer.global_shader_parameter_set("atm_wind", w)
 	RenderingServer.global_shader_parameter_set("atm_gust_amp", gust)
 	RenderingServer.global_shader_parameter_set("atm_wind_off", wind_off)

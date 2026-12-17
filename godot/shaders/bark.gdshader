@@ -14,6 +14,7 @@ render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 #include "res://shaders/lib/bark.gdshaderinc"
 #include "res://shaders/lib/lod.gdshaderinc"
 #include "res://shaders/lib/fire.gdshaderinc"
+#include "res://shaders/lib/frost.gdshaderinc"
 // (1: a plant the fire cycle itself drew, the bloom: krator/fire/kburn_cycle.gd; the burn does not touch it)
 instance uniform float fire_skip = 0.0;
 
@@ -274,6 +275,7 @@ void fragment() {
 			c = mix(c, haze_b, air_b * 0.14);
 		}
 	}
+	c = mix(c, FROST_C, frost_k(FRONT_FACING ? N : -N, v_wp));
 	ALBEDO = k_albedo(c);
 	NORMAL = bark_safe_n((VIEW_MATRIX * vec4(FRONT_FACING ? N : -N, 0.0)).xyz, vec3(0.0, 0.0, 1.0));
 	ROUGHNESS = clamp(bar.y, 0.48, 1.0);
