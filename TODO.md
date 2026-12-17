@@ -311,6 +311,18 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 
 ## Open after the 2026-12-16 sweep *(bandit outfits and props, kit ports, rebuild triage, water rollout, integration; `SWEEP-2026-12-16.md`)*
 
+- **core/simulation: carts respect a warehouse's cap** (2026-12-08, from Hub 01's machines' economy). A cart picks the
+  warehouse with the least of its good and unloads all of its load there, however full the warehouse is
+  (`77-sim-6-economy.js` `cartStep`, phases `loading` and `toWarehouse`; `SIM.economyLand` is the same). The fix:
+  - Choose only among warehouses with room for the load. If none has room, wait, and count the wait in `E.blocked`.
+  - Unload only what fits. Keep the rest on the cart and send it on to the next warehouse with room.
+  Hub 01 works round this with a throttle (its mines stop while its bins are over 80% full) and its own `land()`
+  (`kits/ancients/targets/hub01/8aq9-hub01-sim.js`): drop both once core does it.
+  Prove it:
+  - Voth's stocks proof, `core/simulation/test-sim.js` and the isle demo's numbers are unchanged, unless one of them
+    filled a warehouse past its cap. If so, record why.
+  - `node kits/ancients/targets/hub01/test-hub01-sim.js 365` still passes.
+  - Every build that takes core/simulation is rebuilt.
 - `core/engine/fingerprint.json` dates from 2026-11-30 with 548 engine and kit commits since (all 9 pages differ): rewrite it in
   one commit after the next all-builds rebuild. (sweep 2026-12-16, integration)
 - `skywatch_unrest_test` still fails "eases back over some days" (strike 78/100); it failed before the venue pass. The Kautoa
