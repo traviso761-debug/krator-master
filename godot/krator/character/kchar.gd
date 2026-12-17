@@ -377,6 +377,38 @@ static func _mix(x: String, y: String, k: float) -> String:
 	return _tohex([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k])
 
 
+# Godot only (no twin in 10-rig.js): an outlaw band's tier is dressed by the band and bodied by its home people
+# (core/region/PLAN-BANDIT-OUTFITS-AND-PROPS.md 2.1). Its outfit's `body_from` names that people, or lists
+# [[people, weight], ...] to draw one. The peoples by id, the base file and the Godot-native overlay merged, are read
+# from data/characters the first time a tier asks; a test or a tool may fill `home_peoples` first.
+static var home_peoples: Dictionary = {}
+
+
+static func home_people(spec: Variant, r) -> Dictionary:
+	if home_peoples.is_empty():
+		var nat_kits: GDScript = load("res://krator/character/kchar_native_kits.gd")
+		for p_v: Variant in nat_kits.call("load_merged_peoples_array", "res://data/characters"):
+			if p_v is Dictionary and (p_v as Dictionary).has("id"):
+				home_peoples[String((p_v as Dictionary)["id"])] = p_v
+	var pid := ""
+	if spec is String or spec is StringName:
+		pid = String(spec)
+	elif spec is Array and (spec as Array).size() > 0:
+		var tot := 0.0
+		for e_v: Variant in spec:
+			tot += float((e_v as Array)[1]) if e_v is Array and (e_v as Array).size() > 1 else 1.0
+		var x: float = r.next() * tot
+		var acc := 0.0
+		for e_v: Variant in spec:
+			var e: Array = e_v if e_v is Array else [e_v, 1.0]
+			acc += float(e[1]) if e.size() > 1 else 1.0
+			pid = String(e[0])
+			if x < acc:
+				break
+	var hp: Variant = home_peoples.get(pid)
+	return hp as Dictionary if hp is Dictionary else {}
+
+
 static func stranger(sd: int, kit: Dictionary, people = null, spread := 0.45, region = "") -> Dictionary:
 	var r = KRand.Stream.new(sd)
 	var rec := blank(kit)
@@ -408,9 +440,17 @@ static func stranger(sd: int, kit: Dictionary, people = null, spread := 0.45, re
 				rec["tier"] = tiers[t][0]
 				outfit = outfits.get(rec["tier"])
 				break
+	# the people the body is drawn from: the people itself, or an outlaw tier's home people (`body_from`, above)
+	var PB: Dictionary = P
+	if outfit is Dictionary and (outfit as Dictionary).get("body_from") != null:
+		var hp := home_people((outfit as Dictionary)["body_from"], r)
+		if not hp.is_empty():
+			PB = hp
+			styles = PB.get("styles", {}).get(String(kit["body"]).trim_prefix("mpfb_"))
 	# a people's mods and its tier's, where the body has them (no draw of their own)
 	var md := []
-	for id in P.get("mods", []) + (outfit.get("mods", []) if outfit != null else []):
+	var mod_ids: Array = P.get("mods", []) + (PB.get("mods", []) if PB != P else []) + (outfit.get("mods", []) if outfit != null else [])
+	for id in mod_ids:
 		for it in kit["items"]:
 			if it["id"] == id and it["slot"] == "mods":
 				md.append(id)
@@ -431,16 +471,16 @@ static func stranger(sd: int, kit: Dictionary, people = null, spread := 0.45, re
 		var sex := String(kit["body"]).trim_prefix("mpfb_")
 		var have := []
 		for it in kit["items"]:            # a culture's own clothes go only to its people's strangers
-			if it["slot"] == slot and (it.get("culture") == null or it.get("culture") == P.get("id")) and (slot != "hair" or it.get("gender") == null or it.get("gender") == sex) and fits(it, rec, kit):
+			if it["slot"] == slot and (it.get("culture") == null or it.get("culture") == P.get("id") or it.get("culture") == PB.get("id")) and (slot != "hair" or it.get("gender") == null or it.get("gender") == sex) and fits(it, rec, kit):
 				have.append(it)
 		if slot == "hair" and styles != null:
 			var pref := []
 			for it in have:
 				if styles.has(it["id"]):
 					pref.append(it)
-			if pref.size() and r.next() < float(P.get("style_share", 0.75)):   # the people's share of its own styles (10-rig.js)
+			if pref.size() and r.next() < float(PB.get("style_share", 0.75)):   # the people's share of its own styles (10-rig.js)
 				have = pref
-		var odds: float = float(P.get("beard", 0.4)) if slot == "beard" else (0.92 if slot == "hair" else 0.9)
+		var odds: float = float(PB.get("beard", 0.4)) if slot == "beard" else (0.92 if slot == "hair" else 0.9)
 		var id = null
 		if have.size() and r.next() < odds:
 			id = have[int(floor(r.next() * have.size()))]["id"]
@@ -456,7 +496,7 @@ static func stranger(sd: int, kit: Dictionary, people = null, spread := 0.45, re
 		else:
 			rec["armour"][slot] = id
 	rec["morph"] = {}
-	var bias: Dictionary = P.get("morph", {})
+	var bias: Dictionary = PB.get("morph", {})
 	for s in kit["morph"]["morphs"]:
 		# an expression (the grin) is worn only when a people's or a record's morph names it: no draw, no crowd changes
 		if s.get("group", "") == "Expression" and not bias.has(s["id"]):
@@ -472,27 +512,27 @@ static func stranger(sd: int, kit: Dictionary, people = null, spread := 0.45, re
 		v = _round(v * 100) / 100
 		if v != 0:
 			rec["morph"][s["id"]] = v
-	var A: Dictionary = P.get("ancestry", {"african": [0, 1], "asian": [0, 1], "caucasian": [0, 1]})
+	var A: Dictionary = PB.get("ancestry", {"african": [0, 1], "asian": [0, 1], "caucasian": [0, 1]})
 	rec["ancestry"] = {}
 	for k in RACES:
 		var lr: Array = A.get(k, [0, 0])
 		rec["ancestry"][k] = _round((lr[0] + (lr[1] - lr[0]) * r.next()) * 100) / 100
-	rec["skin"] = along(P.get("skin", ["#f1d2bd", "#c58c63", "#5a3a26"]), r.next())
-	var hairs: Array = P.get("hair", ["#2a1d15", "#5a3a22", "#8a6238", "#c9a35a"])
+	rec["skin"] = along(PB.get("skin", ["#f1d2bd", "#c58c63", "#5a3a26"]), r.next())
+	var hairs: Array = PB.get("hair", ["#2a1d15", "#5a3a22", "#8a6238", "#c9a35a"])
 	var hair: String = hairs[int(floor(r.next() * hairs.size()))]
 	var age := float(rec["morph"].get("age", 0.0))
-	var grey := float(P.get("grey", 0.45))
+	var grey := float(PB.get("grey", 0.45))
 	if age > grey:
 		hair = _mix(hair, "#b8b4ae", minf(1.0, (age - grey) / (1 - grey) * (0.6 + 0.6 * r.next())))
 	rec["hair_color"] = hair
-	var eyes: Array = P.get("eyes", ["#3b2414", "#5a3a22", "#6e5a2e", "#4a5a3a", "#4e6a80"])
+	var eyes: Array = PB.get("eyes", ["#3b2414", "#5a3a22", "#6e5a2e", "#4a5a3a", "#4e6a80"])
 	rec["eye_color"] = eyes[int(floor(r.next() * eyes.size()))]
-	if P.get("coat") != null:            # a furred people's coat (as KCHAR.stranger)
-		rec["coat"] = P["coat"]
+	if PB.get("coat") != null:            # a furred people's coat (as KCHAR.stranger)
+		rec["coat"] = PB["coat"]
 	if outfit != null and outfit.get("hold") != null:
 		rec["hold"] = (outfit["hold"] as Dictionary).duplicate(true)
 	if P.get("godot_native", false):
-		var sc_spec = outfit.get("scale") if (outfit is Dictionary and outfit.has("scale")) else P.get("scale")
+		var sc_spec = outfit.get("scale") if (outfit is Dictionary and outfit.has("scale")) else PB.get("scale", P.get("scale"))
 		if sc_spec is Array and (sc_spec as Array).size() >= 2:
 			rec["scale"] = _round((float(sc_spec[0]) + (float(sc_spec[1]) - float(sc_spec[0])) * r.next()) * 100.0) / 100.0
 		elif sc_spec is float or sc_spec is int:

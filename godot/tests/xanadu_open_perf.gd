@@ -206,6 +206,7 @@ func _process(_dt: float) -> bool:
 		if (settle_frames > 5 and bool(region.call("is_settled")) and _life_settled()) or Time.get_ticks_msec() - settle_t0 > 90000:
 			settling = false
 			var st0: Array = stops[job / hours.size()]
+			_lplant_place(st0)
 			print("  settled in %d ms %s at eye %s -> %s" % [Time.get_ticks_msec() - settle_t0, JSON.stringify(_life()), str(st0[1]), str(st0[2])])
 			towns_wait = true
 			towns_t0 = Time.get_ticks_msec()
@@ -702,6 +703,35 @@ func _next() -> void:
 	var host: Object = scene.get("host")
 	if host != null:
 		host.call("set_chrome", false)
+
+
+## --lplant[=<radius m>]: KLPLANT's bushes (krator/lplant/README.md) in a disc round the stop's eye (40 m by default), on the
+## region's ground and off its lakes, under the scene's anchor; the stop's earlier field is dropped. The gate then holds the
+## new plants to the same 50 fps (the brief of 2026-12-15). KRATOR_LPLANT_GRAFT grafts twigs onto the kits' trees as well
+var lplant_field: Node3D = null
+
+
+func _lplant_place(st: Array) -> void:
+	var r := -1.0
+	for a: String in OS.get_cmdline_user_args():
+		if a == "--lplant":
+			r = 40.0
+		elif a.begins_with("--lplant="):
+			r = float(a.get_slice("=", 1))
+	if r <= 0.0:
+		return
+	if lplant_field != null:
+		lplant_field.free()
+	var eye: Vector3 = st[1]
+	var f: Node3D = preload("res://krator/lplant/lplant_field.gd").new()
+	f.name = "LPlantField"
+	var rg := region
+	f.call("setup", "bush", 7, Vector2(eye.x, eye.z), r, func(x: float, z: float) -> float: return float(rg.call("height_at", x, z)),
+		func(x: float, z: float) -> bool: return not (rg.call("lake_at", x, z) as Dictionary).is_empty())
+	(scene.get("anchor") as Node3D).add_child(f)
+	f.call("rebuild")
+	lplant_field = f
+	print("  lplant: %s" % JSON.stringify(f.get("stats")))
 
 
 ## the plants and the sward round the stop standing (01-FLORA-AIR-PLAN.md P5: the gate is measured with them on). The library

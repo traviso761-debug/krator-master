@@ -1,0 +1,158 @@
+{
+ "biome": "twins",
+ "frame": "the sphere frame: drawn metres east and south of px 960,1540 (region scene_to_sphere)",
+ "box": [
+  -229392.0,
+  -79856.0,
+  -207312.0,
+  -56640.0
+ ],
+ "cell": 16.0,
+ "n": [
+  1380,
+  1451
+ ],
+ "scale": 16.0,
+ "encoding": "L8: 128 + signed distance / scale (negative inside), clamped",
+ "inside_cells": 543237,
+ "neighbours": {
+  "(none)": 533,
+  "the catch": 300,
+  "godthrone": 86
+ },
+ "stations": {
+  "route-a-choke-portal": {
+   "px": [
+    980.74,
+    1466.632
+   ],
+   "drawn": [
+    -221799.4,
+    -71379.4
+   ]
+  },
+  "route-a-first-breath": {
+   "px": [
+    979.244,
+    1467.376
+   ],
+   "drawn": [
+    -221947.4,
+    -71298.1
+   ]
+  },
+  "route-a-tally-hall": {
+   "px": [
+    979.16,
+    1467.456
+   ],
+   "drawn": [
+    -221955.6,
+    -71289.0
+   ]
+  },
+  "route-a-north-arch": {
+   "px": [
+    1056.216,
+    1462.016
+   ],
+   "drawn": [
+    -214225.4,
+    -71705.5
+   ]
+  },
+  "route-b-sinter-gate": {
+   "px": [
+    1055.912,
+    1461.988
+   ],
+   "drawn": [
+    -214255.9,
+    -71709.1
+   ]
+  },
+  "route-b-catch-lookout": {
+   "px": [
+    1056.06,
+    1461.968
+   ],
+   "drawn": [
+    -214241.1,
+    -71711.1
+   ]
+  },
+  "route-b-mud-kettle": {
+   "px": [
+    1016.112,
+    1479.108
+   ],
+   "drawn": [
+    -218215.8,
+    -69850.2
+   ]
+  },
+  "route-b-brazier": {
+   "px": [
+    1015.992,
+    1479.008
+   ],
+   "drawn": [
+    -218228.0,
+    -69861.8
+   ]
+  },
+  "route-b-brimstone-tarn": {
+   "px": [
+    1015.892,
+    1478.912
+   ],
+   "drawn": [
+    -218238.2,
+    -69872.9
+   ]
+  },
+  "erebus-rime-twin": {
+   "px": [
+    1042.112,
+    1497.924
+   ],
+   "drawn": [
+    -215601.3,
+    -67698.6
+   ]
+  },
+  "trap-shroud-vale": {
+   "px": [
+    967.632,
+    1441.072
+   ],
+   "drawn": [
+    -223269.6,
+    -74417.5
+   ]
+  },
+  "trap-red-cistern": {
+   "px": [
+    991.992,
+    1464.992
+   ],
+   "drawn": [
+    -220671.2,
+    -71529.9
+   ]
+  }
+ },
+ "tool": "openworld/xanadu-sphere/tools/bake_biome_mask.py",
+ "inverse": {
+  "file": "twins.inv.f32",
+  "x0": -229392.0,
+  "z0": -79856.0,
+  "cell": 128.0,
+  "n": [
+   174,
+   183
+  ],
+  "round_trip_m": 0.0,
+  "encoding": "little-endian float32 (px, py) per node, rows along x, scale model 5.1 px"
+ }
+}

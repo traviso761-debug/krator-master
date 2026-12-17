@@ -2829,7 +2829,7 @@ static func _goods_for_ground_proto(p_raw: String) -> Array[String]:
 		return ["cured_hides", "leather_tack"]
 	if p_raw.contains("bake") or p_raw.contains("mill") or p_raw.contains("granary"):
 		return ["grain", "roasted_meat"]
-	if p_raw.contains("toll") or p_raw.contains("hauling"):
+	if p_raw.contains("toll") or p_raw.contains("hauling") or p_raw.contains("beast_stage"):
 		return ["grain", "lamp_oil", "iron_scrap", "leather_tack"]
 	return ["grain", "glow_fungus", "cordage"]
 

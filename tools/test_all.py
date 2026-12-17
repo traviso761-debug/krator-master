@@ -374,7 +374,16 @@ def steps(nightly, build):
          ('PROMPTS-NEEDED.md fences and count (tools/textures/check_prompts.py)', [PY, 'tools/textures/check_prompts.py']),
          ('settlement kit proxies: no baked mannequins or stand-in/embedded fauna (tools/check_kit_proxies.py)', [PY, 'tools/check_kit_proxies.py']),
          ('settlement kit manifest in sync & free of cls:life (tools/kit_pack.py --check-manifest)', [PY, 'tools/kit_pack.py', '--check-manifest']),
-         ('settlement kit floating geometry, whole-float & hollow-flush gate (tools/check_kit_floating.py)', [PY, 'tools/check_kit_floating.py'])]
+         ('settlement kit floating geometry, whole-float & hollow-flush gate (tools/check_kit_floating.py)', [PY, 'tools/check_kit_floating.py']),
+         # ASSET-PACK-QUALITY-PLAN.md, wave 1 (ratchets): the material records; every exported GLB read back (an LFS pointer
+         # or a missing git-ignored kit GLB is skipped, saying so); each kit piece's pivot and footprint
+         ('material records: metals, matte minerals, sets (tools/check_materials.py)', [PY, 'tools/check_materials.py']),
+         ('exported GLBs read back (tools/glb_readback.py)', [PY, 'tools/glb_readback.py']),
+         ('kit pieces: pivot and footprint against the manifest (tools/check_pivots.py)', [PY, 'tools/check_pivots.py']),
+         # wave 3 (ratchet): coplanar faces across a piece's parts and on its ground
+         ('kit pieces: coplanar parts and faces on the ground (tools/check_coplanar.py)', [PY, 'tools/check_coplanar.py']),
+         # wave 2 (hard): each kit piece's triangles and materials against its class (kits/piece-budgets.json)
+         ('kit pieces: triangles and materials by class (tools/check_piece_budgets.py)', [PY, 'tools/check_piece_budgets.py'])]
     for t in sorted(glob.glob(os.path.join(ROOT, 'tools', 'tests', 'test_*.py'))):
         s.append(('tools ' + os.path.relpath(t, ROOT).replace(os.sep, '/'), [PY, t]))
     n = node()

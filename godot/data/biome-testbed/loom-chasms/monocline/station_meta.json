@@ -42,7 +42,7 @@
   ],
   "stats": {
     "items": 14,
-    "instances": 5209,
+    "instances": 4991,
     "buckets": 0,
     "triangles": 0,
     "materials": 24,
@@ -51,7 +51,7 @@
     "errors": 0
   },
   "page_errors": [],
-  "exported": "2026-12-09",
+  "exported": "2026-12-14",
   "site_records": [
     {
       "id": "way:wall-gate-w",

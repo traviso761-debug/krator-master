@@ -328,16 +328,24 @@ static func _kind_nodes(k: KWater, opts := {}) -> Array:
 				var kv: float = float(kp.call(P[i * 3], P[i * 3 + 2])) if kp is Callable else float(kp[i])
 				c1f.append_array([clampf(kv, 0.0, 1.0), 0.0, 0.0, 0.0])
 		var bake_st := {}
+		var ft := {}
+		var uv2f = null
 		if opts.get("bake", true) and KWaterBake.on():
 			var gr: Callable = opts["ground"] if opts.get("ground") is Callable else Callable()
 			var BK := KWaterBake.bake_arrays(vf, cf, c1f if c1f != null else PackedFloat32Array(), int(R["across"]) + 1, gr)
 			if not BK.has("skipped"):
 				cf = BK["c0"]
 				c1f = BK["c1"]
+				# the flow texture (Waterways' bake: round what breaks the surface, wakes behind it), on the whole ribbon too
+				if KWaterBake.tex_on():
+					ft = KWaterBake.flow_texture(vf, cf, c1f, int(R["across"]) + 1, gr)
+					if ft.has("uv2"):
+						uv2f = ft["uv2"]
 			bake_st = BK.get("stats", BK)
 		var v := vf
 		var c := cf
 		var c1 = c1f
+		var uv2 = uv2f
 		if has_clip:
 			var bx0 := float(clip[0]) - 1.0
 			var bz0 := float(clip[1]) - 1.0
@@ -350,6 +358,7 @@ static func _kind_nodes(k: KWater, opts := {}) -> Array:
 			v = PackedVector3Array()
 			c = PackedFloat32Array()
 			c1 = PackedFloat32Array() if c1f != null else null
+			uv2 = PackedVector2Array() if uv2f != null else null
 			var next_v := 0
 			for ti in range(0, raw_idx.size(), 3):
 				var ia := raw_idx[ti]
@@ -372,10 +381,12 @@ static func _kind_nodes(k: KWater, opts := {}) -> Array:
 						c.append_array([cf[iv * 4], cf[iv * 4 + 1], cf[iv * 4 + 2], cf[iv * 4 + 3]])
 						if c1 != null:
 							c1.append_array([c1f[iv * 4], c1f[iv * 4 + 1], c1f[iv * 4 + 2], c1f[iv * 4 + 3]])
+						if uv2 != null:
+							uv2.append(uv2f[iv])
 				idx_use.append_array([remap[ia], remap[ib], remap[ic]])
 			if idx_use.is_empty():
 				return out
-		var mi: MeshInstance3D = mk.call(_mesh(v, idx_use, null, null, c, true, false, c1), SHADERS["flow"], "")
+		var mi: MeshInstance3D = mk.call(_mesh(v, idx_use, null, null, c, true, false, c1, uv2), SHADERS["flow"], "")
 		var m: ShaderMaterial = mi.material_override
 		if has_loc:
 			m.set_shader_parameter("use_flow_origin", true)
@@ -384,6 +395,9 @@ static func _kind_nodes(k: KWater, opts := {}) -> Array:
 			m.set_shader_parameter("use_keep", true)
 		if not bake_st.is_empty() and not bake_st.has("skipped"):
 			m.set_shader_parameter("use_bake", true)
+			bake_st["tex"] = ft.get("stats", ft)
+		if ft.has("tex"):
+			KWaterBake.flow_tex_material(m, ft["tex"])
 		if opts.get("breakup"):
 			_breakup_on(m, opts["breakup"], true, k.period)
 		if L.has("shallow"):
@@ -512,7 +526,7 @@ static func _same_mesh(rec: Dictionary, count: int, pos: PackedFloat64Array):
 
 # an ArrayMesh from vertices and core/water's indices (turned for Godot, unless turn is false), with normals, UVs and
 # CUSTOM0 (RGBA float) when given; face_up: wind every triangle to face +y (a polygon from Geometry2D comes either way)
-static func _mesh(v: PackedVector3Array, idx: PackedInt32Array, n, uv, c, turn := true, face_up := false, c1 = null) -> ArrayMesh:
+static func _mesh(v: PackedVector3Array, idx: PackedInt32Array, n, uv, c, turn := true, face_up := false, c1 = null, uv2 = null) -> ArrayMesh:
 	var ix := PackedInt32Array()
 	for i in range(0, idx.size(), 3):
 		var a := idx[i]
@@ -542,6 +556,8 @@ static func _mesh(v: PackedVector3Array, idx: PackedInt32Array, n, uv, c, turn :
 		arr[Mesh.ARRAY_NORMAL] = up
 	if uv != null:
 		arr[Mesh.ARRAY_TEX_UV] = uv
+	if uv2 != null:
+		arr[Mesh.ARRAY_TEX_UV2] = uv2
 	var fmt := 0
 	if c != null:
 		arr[Mesh.ARRAY_CUSTOM0] = c

@@ -1,0 +1,280 @@
+{
+	"adapter": "NVIDIA GeForce RTX 5060 Laptop GPU",
+	"gpu_median": {
+		"dam_bare_base": 13.112,
+		"dam_bare_new2": 11.711,
+		"dam_bare_new3": 11.169,
+		"dam_full_base": 25.271,
+		"dam_full_new2": 23.27,
+		"dam_full_new3": 22.864,
+		"town_bare_base": 11.585,
+		"town_bare_new2": 10.533,
+		"town_bare_new3": 10.123,
+		"town_full_base": 18.561,
+		"town_full_new2": 17.206,
+		"town_full_new3": 15.679
+	},
+	"gpu_vs_base": {
+		"dam_bare_base": 0.0,
+		"dam_bare_new2": -1.401,
+		"dam_bare_new3": -1.943,
+		"dam_full_base": 0.0,
+		"dam_full_new2": -2.001,
+		"dam_full_new3": -2.407,
+		"town_bare_base": 0.0,
+		"town_bare_new2": -1.052,
+		"town_bare_new3": -1.462,
+		"town_full_base": 0.0,
+		"town_full_new2": -1.355,
+		"town_full_new3": -2.882
+	},
+	"runs": {
+		"dam_bare_base": [
+			{
+				"draws": 218,
+				"fps_p50": 72.3,
+				"gpu_p10": 11.826,
+				"gpu_p50": 13.112,
+				"gpu_p90": 19.232,
+				"prims": 1969980
+			},
+			{
+				"draws": 218,
+				"fps_p50": 72.4,
+				"gpu_p10": 11.823,
+				"gpu_p50": 13.08,
+				"gpu_p90": 18.603,
+				"prims": 1969980
+			},
+			{
+				"draws": 218,
+				"fps_p50": 71.0,
+				"gpu_p10": 13.05,
+				"gpu_p50": 13.295,
+				"gpu_p90": 13.724,
+				"prims": 1969980
+			}
+		],
+		"dam_bare_new2": [
+			{
+				"draws": 218,
+				"fps_p50": 84.2,
+				"gpu_p10": 10.465,
+				"gpu_p50": 11.202,
+				"gpu_p90": 17.079,
+				"prims": 1969980
+			},
+			{
+				"draws": 218,
+				"fps_p50": 80.8,
+				"gpu_p10": 10.928,
+				"gpu_p50": 11.711,
+				"gpu_p90": 13.208,
+				"prims": 1969980
+			},
+			{
+				"draws": 218,
+				"fps_p50": 80.0,
+				"gpu_p10": 11.67,
+				"gpu_p50": 11.823,
+				"gpu_p90": 12.076,
+				"prims": 1969980
+			}
+		],
+		"dam_bare_new3": [
+			{
+				"draws": 218,
+				"fps_p50": 87.6,
+				"gpu_p10": 9.989,
+				"gpu_p50": 10.662,
+				"gpu_p90": 16.736,
+				"prims": 1969980
+			},
+			{
+				"draws": 218,
+				"fps_p50": 83.2,
+				"gpu_p10": 10.755,
+				"gpu_p50": 11.336,
+				"gpu_p90": 11.934,
+				"prims": 1969980
+			},
+			{
+				"draws": 218,
+				"fps_p50": 84.3,
+				"gpu_p10": 11.062,
+				"gpu_p50": 11.169,
+				"gpu_p90": 11.485,
+				"prims": 1969980
+			}
+		],
+		"dam_full_base": [
+			{
+				"draws": 5771,
+				"fps_p50": 36.1,
+				"gpu_p10": 24.861,
+				"gpu_p50": 25.271,
+				"gpu_p90": 25.834,
+				"prims": 16103316
+			}
+		],
+		"dam_full_new2": [
+			{
+				"draws": 5771,
+				"fps_p50": 39.0,
+				"gpu_p10": 21.703,
+				"gpu_p50": 23.27,
+				"gpu_p90": 26.86,
+				"prims": 16103316
+			}
+		],
+		"dam_full_new3": [
+			{
+				"draws": 5771,
+				"fps_p50": 39.9,
+				"gpu_p10": 21.194,
+				"gpu_p50": 22.864,
+				"gpu_p90": 26.935,
+				"prims": 16103316
+			}
+		],
+		"town_bare_base": [
+			{
+				"draws": 178,
+				"fps_p50": 83.9,
+				"gpu_p10": 10.644,
+				"gpu_p50": 11.251,
+				"gpu_p90": 16.71,
+				"prims": 1601340
+			},
+			{
+				"draws": 178,
+				"fps_p50": 82.0,
+				"gpu_p10": 10.633,
+				"gpu_p50": 11.585,
+				"gpu_p90": 16.381,
+				"prims": 1601340
+			},
+			{
+				"draws": 178,
+				"fps_p50": 79.4,
+				"gpu_p10": 11.683,
+				"gpu_p50": 11.921,
+				"gpu_p90": 12.311,
+				"prims": 1601340
+			}
+		],
+		"town_bare_new2": [
+			{
+				"draws": 178,
+				"fps_p50": 88.1,
+				"gpu_p10": 9.497,
+				"gpu_p50": 10.71,
+				"gpu_p90": 14.146,
+				"prims": 1601340
+			},
+			{
+				"draws": 178,
+				"fps_p50": 92.0,
+				"gpu_p10": 9.637,
+				"gpu_p50": 10.146,
+				"gpu_p90": 11.252,
+				"prims": 1601340
+			},
+			{
+				"draws": 178,
+				"fps_p50": 89.4,
+				"gpu_p10": 10.229,
+				"gpu_p50": 10.533,
+				"gpu_p90": 10.945,
+				"prims": 1601340
+			}
+		],
+		"town_bare_new3": [
+			{
+				"draws": 178,
+				"fps_p50": 92.5,
+				"gpu_p10": 9.44,
+				"gpu_p50": 10.123,
+				"gpu_p90": 15.292,
+				"prims": 1601340
+			},
+			{
+				"draws": 178,
+				"fps_p50": 89.7,
+				"gpu_p10": 9.965,
+				"gpu_p50": 10.404,
+				"gpu_p90": 10.896,
+				"prims": 1601340
+			},
+			{
+				"draws": 178,
+				"fps_p50": 92.9,
+				"gpu_p10": 9.907,
+				"gpu_p50": 10.122,
+				"gpu_p90": 10.43,
+				"prims": 1601340
+			}
+		],
+		"town_full_base": [
+			{
+				"draws": 3053,
+				"fps_p50": 47.7,
+				"gpu_p10": 17.293,
+				"gpu_p50": 18.561,
+				"gpu_p90": 22.827,
+				"prims": 8677332
+			}
+		],
+		"town_full_new2": [
+			{
+				"draws": 3053,
+				"fps_p50": 51.0,
+				"gpu_p10": 15.899,
+				"gpu_p50": 17.206,
+				"gpu_p90": 20.908,
+				"prims": 8677332
+			}
+		],
+		"town_full_new3": [
+			{
+				"draws": 3053,
+				"fps_p50": 55.5,
+				"gpu_p10": 14.88,
+				"gpu_p50": 15.679,
+				"gpu_p90": 18.32,
+				"prims": 8677332
+			}
+		]
+	},
+	"settle_ms_dam": 110475,
+	"settle_ms_town": 25329,
+	"uniforms": {
+		"cells_on": 1.0,
+		"climate_on": 1.0,
+		"desert_variety": 0.2,
+		"forest_far": 1.0,
+		"green_k": 0.6,
+		"gully_r": 1900.0,
+		"meadow_var": 1.0,
+		"morph_on": 1.0,
+		"opal_band": 150.0,
+		"opal_on": 1.0,
+		"rock_triplanar": 1.0,
+		"site_h": -512.56,
+		"site_rain": 1152.0,
+		"site_temp": 26.9,
+		"slope_shift": 0.15,
+		"slope_soft": 3.0,
+		"slope_soft_far": 2.0,
+		"snow_line": 3813.0,
+		"strata_k": 1.0,
+		"strata_m": 9.0,
+		"temp_overlay": 0.0,
+		"temp_shift": -3.02280621535924,
+		"tex_base_tile": 1.65,
+		"tex_rock_tile": 3.0,
+		"tex_sand_tile": 1.5,
+		"tex_scree_tile": 2.2,
+		"tree_line": 2641.28615384615
+	}
+}

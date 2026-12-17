@@ -13,6 +13,7 @@
   - **Meshy Bows**: Strip static molded bowstring vertices along the chord *before* centering `[0,0,0]` on the wooden riser (limbs `±Y`, string side `-Z`), then emit live `"string"`, `"arrow"`, and `"arrow_arm": 1.65` (with stateful same-side cant keep-out + level arrow-back elbow pole vector, `pitfalls.md §8`).
 - **Dynamic 3-Node Verlet Tassels & Flails (`Tassel_0 -> Tassel_0_tip`)**:
   - Node `0`: rigid prop (`[0,0,0]` at grip) -> Child `Tassel_0` at socket with `extras: {"l1": L1, "l2": L2}` and geometry `[0,0,0]..[0,0,+L1]` -> Grandchild `Tassel_0_tip` at `[0,0,+L1]` with geometry `[0,0,0]..[0,0,+L2]`.
+- **A Prop's `hand` Is a Default, Not a Lock**: The game puts props of kind `shield`, `bow`, `lantern`, `tool`, `drink` and `food` in L whatever their `hand` field says (`godot/krator/character_lab/studio_helpers.gd:161`, also `kitems.gd`, `kchar_figure.gd`). A builder that asserts `props[pid].hand == hk` refuses holds the game accepts (Black Annis's aurochs horn in L). Check a hold with `outlaw_bands_lib.hand_fits` (f6e072d4d; the W2 and W3a builders call it), and read the runtime's rule before adding a left-hand copy of a prop at a peer's request. Where else: any registry check or builder that asserts the hand (the other `outlaw_*`, `heroes_*` and `z_*` hero builders). (sweep 2026-12-16, bandit-outfits, bandit-props)
 
 ## 2. Godot-Native 1K PBR Character Pipeline & `GODOT-LOOK-PLAN` Alignment
 When building Godot-native kits (`godot/tools/godot_native_garments/`) or upgrading character shaders (`godot/krator/character/`):
@@ -31,4 +32,10 @@ When building Godot-native kits (`godot/tools/godot_native_garments/`) or upgrad
    - Whenever dedicated cultural shields/weapons land, audit `godot/data/characters/godot_native_peoples.json` preset `hold` slots (e.g. replacing placeholder Vothic shield holds on `screamers` with `scr_kalor_skull_scrap_shield`), and keep `godot/data/characters/activities.json` and `core/charactermodels/data/activities.json` byte-identical.
 6. **PIL Strip-Atlas Narrow-Band `ValueError: y1 must be greater than or equal to y0` Trap**:
    - In `1024×1024` UV strip-atlas builders (`compiler.py`, `*_props_native.py`), thin edge/rim parts (`2–4 mm` vellum folio edges, coin rims, ribbon trims) receive strip heights `sh < 16 px`. Fixed pixel margins like `dc.rectangle([16, 8, sw - 16, sh - 8])` crash PIL when `sh < 16`. Always clamp margins proportionally (`px = min(16, max(1, sw // 6))`, `py = min(8, max(1, sh // 6))`) and guard `if sw <= 2 * px or sh <= 2 * py: return`.
+7. **Patch One Slot Over the Merged Outfits (`patch_native_overlay`)**:
+   - Copy each tier's merged outfit from `godot_native_peoples.json` and replace only the slot you change (`head` for the W3f headgear). Take `share` from the merged `tiers` and `label` from `tier_labels`; patched shares then equal current shares, so k = 1 and no other tier's share moves. Manifests apply in sorted-name order, so a `z_` prefix lands last. `patch_native_overlay` cannot delete an outfit. (sweep 2026-12-16, bandit-outfits)
+8. **A Builder Collects Every Piece Failure in One Pass**:
+   - Wrap each piece's future in try/except, print every failure, exit 1; and take `--only <keys>` for a trial build that writes no manifest. Fail-fast cost one full rebuild per failure. (sweep 2026-12-16, bandit-outfits)
+9. **A Rebuild With `--only` Drops the Other Items From the Manifest**:
+   - W3a's `--only` wrote a manifest holding just that hero, and re-applying it dropped the rest: rebuild such a builder whole. After re-applying any hero manifest, rerun `outlaw_signature_clips.py` (`patch_native_overlay` replaces outfits whole, so the stamped clip is lost; `--check` confirms). (sweep 2026-12-16, bandit-outfits)
 

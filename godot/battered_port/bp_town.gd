@@ -59,6 +59,7 @@ func load_data() -> bool:
 	var ex: Dictionary = laid.get("extras", {}) if laid.get("extras") is Dictionary else {}
 	vault = ex.get("vault", {}) if ex.get("vault") is Dictionary else {}
 	bolt = ex.get("bolt_hole", {}) if ex.get("bolt_hole") is Dictionary else {}
+	_add_venue_lots()
 	for f_v: Variant in (laid.get("fixed", []) as Array):
 		var f: Dictionary = f_v
 		if str(f.get("kind", "")) == "council_hall" and f.has("lot"):
@@ -117,6 +118,34 @@ func _clear_stairs() -> void:
 			if total > 9.0:
 				faults.append("%s %s laid across the cliff stair, moved %.1f m off it" % [L["id"], L["key"], total])
 	stats["lots_off_stairs"] = moved
+
+
+## the systemic venues (settlements/ALL-BUILDS-REBUILD-PLAN.md Queue 3 and its appendix row for Battered Isle: BT-07, the
+## Western-Pincer contraband transshipment cove, and a bonded warehouse; the customs house, et_customs_house, is the bake's),
+## laid here so a re-bake keeps them: the bonded warehouse (the Eternian wooden hex warehouse of the harbour sheds) on the
+## rim's Nine-Hull terrace (D2) by the Hexagonal Prize-Bazaar and Bullion Court (rim:13), and the BT-07 water-gate house (the
+## Marr smuggler's water-gate house: no Eternian smuggler piece) at the west end of the Kettle quays under the cliff, toward
+## the vault's mouth. Each on free ground (2026-12-15 probe: no lot, way, hoist bed, cistern, berth, the vault or the
+## bolt-hole within 2.5 m), seated on its ground and terraced like every lot (_plan_lots). Each is a sim place by the lots'
+## own kind table (bp_sim_layer.gd LOT_KIND "storage": a factors' store). (A bonded store on the cove, an et_warehouse there
+## or a hex warehouse at the coal-barge landing, turned the sim test's cart checks red: clips at rim:1, then headway 2.6 m.)
+const VENUE_LOTS := [
+	{"id": "rim:venue:bonded", "kind": "storage", "key": "et_wood_hex_warehouse", "v": 0, "cls": "civic", "tier": "rim", "district": "D2", "venue": "bonded_warehouse",
+		"role": "Nine-Hull Bonded Warehouse", "x": 41.0, "z": -420.0, "ry": 0.3, "w": 14.0, "d": 14.0, "h": 11.4, "people": 0, "households": 0},
+	{"id": "cove:venue:smuggler", "kit": "marr", "kind": "storage", "key": "mar_smuggler_cellar", "v": 0, "cls": "civic", "tier": "cove", "district": "D6", "venue": "smuggler_cellar",
+		"role": "BT-07 Western-Pincer Transshipment Water-Gate", "x": -188.0, "z": -100.0, "ry": 0.0, "w": 12.0, "d": 13.0, "h": 8.2, "people": 0, "households": 0},
+]
+
+
+func _add_venue_lots() -> void:
+	var lots: Array = laid.get("lots", [])
+	var have := {}
+	for L_v: Variant in lots:
+		have[str((L_v as Dictionary)["id"])] = true
+	for V_v: Variant in VENUE_LOTS:
+		if not have.has(str((V_v as Dictionary)["id"])):
+			lots.append((V_v as Dictionary).duplicate(true))
+	laid["lots"] = lots
 
 
 ## the factor's counting house the interiors furnish: the first lot whose role names a Factor House (the four trade lines'

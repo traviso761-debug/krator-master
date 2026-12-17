@@ -1,0 +1,261 @@
+extends SceneTree
+## KLPLANT in the open world (xanadu_open.tscn): GPU shots on the RTX lane, never headless.
+##   python tools/harness.py lock --lane rtx -- <godot> --path godot --resolution 1600x900 --script res://tests/lplant/lplant_shots.gd -- --out=<dir> [--mode=bush|graft|info]
+## The spot is the perf gate's meadow (the first land 3-9 km round Erehwon in no town's footprint), so it is a real place of
+## the open world with its own trees, sward and sky.
+##   --mode=info    the trees within 60 m of the spot, by prototype (which species to graft)
+##   --mode=bush    a field of bushes round the spot (40 m), shot from a walker's eye at the nearest bush, and wider
+##   --mode=graft   (with KRATOR_LPLANT_GRAFT=<species> in the environment) the nearest tree of a grafted prototype
+## --hour=<h> sets the sky's hour (15.0).
+
+const KLPlantField := preload("res://krator/lplant/lplant_field.gd")
+const KLPlantGraft := preload("res://krator/lplant/lplant_graft.gd")
+
+var scene: Node3D = null
+var region: RefCounted = null
+var out_dir := ""
+var mode := "bush"
+var hour := 15.0
+var spot := Vector2.INF
+var dir := Vector2.ZERO
+var phase := 0
+var t0 := 0
+var frames := 0
+var shots: Array = []         # [name, eye scene, target scene]
+var shot_i := 0
+var field: Node3D = null
+
+
+func _initialize() -> void:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--out="):
+			out_dir = a.get_slice("=", 1)
+		elif a.begins_with("--mode="):
+			mode = a.get_slice("=", 1)
+		elif a.begins_with("--hour="):
+			hour = float(a.get_slice("=", 1))
+	if out_dir == "":
+		out_dir = ProjectSettings.globalize_path("res://../shots/lplant")
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	print("renderer: %s / %s" % [RenderingServer.get_video_adapter_vendor(), RenderingServer.get_video_adapter_name()])
+	scene = (load("res://xanadu_open.tscn") as PackedScene).instantiate() as Node3D
+	root.add_child(scene)
+	t0 = Time.get_ticks_msec()
+
+
+func _h(x: float, z: float) -> float:
+	return float(region.call("height_at", x, z))
+
+
+func _find_spot() -> void:
+	var er := Vector2.ZERO
+	for r_v: Variant in (scene.get("towns_table") as Array):
+		var r: Dictionary = r_v
+		if str(r["id"]) == "s57bkv9741":
+			er = Vector2(float(r["sx"]), float(r["sz"]))
+	var fl: Object = scene.get("flora")
+	for r: float in [3000.0, 4500.0, 6000.0, 9000.0]:
+		for k in 24:
+			var a := TAU * k / 24.0
+			var q := er + Vector2(r * cos(a), r * sin(a))
+			if (region.call("lake_at", q.x, q.y) as Dictionary).is_empty() and (fl == null or not bool(fl.call("_in_house", q.x, q.y, 300.0))):
+				spot = q
+				dir = Vector2(-sin(a), cos(a))
+				return
+
+
+func _look(eye: Vector3, at: Vector3) -> void:
+	var o: Vector2 = region.get("origin")
+	scene.set("walk_mode", false)
+	scene.call("_look_from", Vector3(eye.x - o.x, eye.y, eye.z - o.y), Vector3(at.x - o.x, at.y, at.z - o.y))
+
+
+func _settled() -> bool:
+	var fl: Object = scene.get("flora")
+	if fl == null or not bool(fl.get("lib_ok")) or bool(fl.call("stale")):
+		return false
+	return bool(region.call("is_settled"))
+
+
+func _process(_dt: float) -> bool:
+	if scene == null:
+		return false
+	frames += 1
+	# a hard cap: a script error repeating every frame must not hold the GPU lane
+	if Time.get_ticks_msec() - t0 > 480000:
+		print("lplant shots: FAIL, still running after 480 s (phase %d)" % phase)
+		quit(1)
+		return true
+	match phase:
+		0:
+			region = scene.get("region")
+			if region == null:
+				return false
+			_find_spot()
+			print("lplant shots: spot %s (scene frame), along %s" % [str(spot), str(dir)])
+			scene.set("clock_rate", 0.0)
+			scene.call("jump_to", spot.x, spot.y, 1.7, false)
+			_look(Vector3(spot.x, _h(spot.x, spot.y) + 1.7, spot.y), Vector3(spot.x + dir.x * 40.0, _h(spot.x, spot.y) + 1.5, spot.y + dir.y * 40.0))
+			var sky: Object = scene.get("sky")
+			sky.set("hour", hour)
+			sky.call("_update")
+			var host: Object = scene.get("host")
+			if host != null:
+				host.call("set_chrome", false)
+			phase = 1
+			frames = 0
+		1:
+			if (frames > 30 and _settled()) or Time.get_ticks_msec() - t0 > 240000:
+				print("lplant shots: settled after %d ms (%s)" % [Time.get_ticks_msec() - t0, "ok" if _settled() else "timed out"])
+				_prepare()
+				phase = 2
+				frames = 0
+		2:
+			if shot_i >= shots.size():
+				print("lplant shots: done")
+				quit(0)
+				return true
+			if frames == 1:
+				var s: Array = shots[shot_i]
+				_look(s[1], s[2])
+			if frames == 150:
+				var s: Array = shots[shot_i]
+				var p := out_dir.path_join("%s.png" % s[0])
+				root.get_viewport().get_texture().get_image().save_png(p)
+				print("lplant shots: %s  eye %s -> %s" % [p, str(s[1]), str(s[2])])
+				shot_i += 1
+				frames = 0
+	return false
+
+
+## the trees near the spot by prototype: [pkey, scene position] of every instance within r
+func _trees_near(r: float, only: Dictionary = {}) -> Array:
+	var fl: Object = scene.get("flora")
+	var out: Array = []
+	var pools: Dictionary = fl.get("tile_pools")
+	var protos: Dictionary = fl.get("protos")
+	for tk_v: Variant in pools.keys():
+		var tk := str(tk_v)
+		var pk := tk.get_slice("@", 0)
+		if pk.begins_with("ug|"):
+			continue
+		if not only.is_empty() and not only.has(pk):
+			continue
+		var nodes: Array = pools[tk_v]
+		if nodes.is_empty():
+			continue
+		var mmi := nodes[0] as MultiMeshInstance3D
+		if mmi == null or not mmi.visible or mmi.multimesh == null:
+			continue
+		var mm := mmi.multimesh
+		for i in range(mm.visible_instance_count if mm.visible_instance_count >= 0 else mm.instance_count):
+			var p := mm.get_instance_transform(i).origin
+			if Vector2(p.x, p.z).distance_to(spot) <= r:
+				out.append([pk, p, float((protos.get(pk, {}) as Dictionary).get("H", 10.0))])
+	return out
+
+
+func _prepare() -> void:
+	var fl: Object = scene.get("flora")
+	# every mode says which trees stand near (the species a graft run can take)
+	var by := {}
+	for t_v: Variant in _trees_near(120.0):
+		var pk := str((t_v as Array)[0])
+		by[pk] = int(by.get(pk, 0)) + 1
+	print("lplant shots: trees within 120 m by prototype: %s" % JSON.stringify(by))
+	if mode == "info":
+		return
+	if mode == "bush" or mode == "both":
+		field = KLPlantField.new()
+		field.name = "LPlantField"
+		var rg := region
+		field.call("setup", "bush", 7, spot, 40.0, func(x: float, z: float) -> float: return float(rg.call("height_at", x, z)),
+			func(x: float, z: float) -> bool: return not (rg.call("lake_at", x, z) as Dictionary).is_empty())
+		(scene.get("anchor") as Node3D).add_child(field)
+		field.call("rebuild")
+		print("lplant shots: field %s" % JSON.stringify(field.get("stats")))
+		# the bush nearest a point 5 m ahead, seen from 3.2 m off at a walker's eye, then the field from further back
+		var ahead := spot + dir * 5.0
+		var best := Vector3.INF
+		for t in (field.get("placed") as Array):
+			var p: Vector3 = (t as Transform3D).origin
+			if best == Vector3.INF or Vector2(p.x, p.z).distance_to(ahead) < Vector2(best.x, best.z).distance_to(ahead):
+				best = p
+		var side := Vector2(dir.y, -dir.x)
+		var e2 := Vector2(best.x, best.z) - dir * 3.0 + side * 0.8
+		shots.append(["bush_near", Vector3(e2.x, _h(e2.x, e2.y) + 1.6, e2.y), best + Vector3(0.0, 0.75, 0.0)])
+		var e3 := spot - dir * 4.0
+		shots.append(["bush_field", Vector3(e3.x, _h(e3.x, e3.y) + 1.7, e3.y), Vector3(spot.x + dir.x * 30.0, _h(spot.x + dir.x * 30.0, spot.y + dir.y * 30.0) + 1.0, spot.y + dir.y * 30.0)])
+	if mode == "graft" or mode == "both":
+		var grafted := {}
+		var protos: Dictionary = fl.get("protos")
+		for pk: String in protos.keys():
+			for pt_v: Variant in ((protos[pk] as Dictionary).get("parts", []) as Array):
+				if bool((pt_v as Dictionary).get("lplant", false)):
+					grafted[pk] = true
+		print("lplant shots: %d grafted prototypes" % grafted.size())
+		# a prototype with spreading rod boughs (its wood reaches the upper crown and spreads), not a hull or a column:
+		# set twice in open ground ahead of the spot, without its sprays (left) and with them (right)
+		var best_pk := ""
+		var best_s := 0.0
+		var keys := grafted.keys()
+		keys.sort()
+		for pk_v: Variant in keys:
+			var pr: Dictionary = protos[pk_v]
+			var H0 := float(pr.get("H", 0.0))
+			if H0 < 8.0 or H0 > 22.0:
+				continue
+			var ab := AABB()
+			var first := true
+			for pt_v: Variant in (pr.get("parts", []) as Array):
+				if KLPlantGraft.is_wood(pt_v as Dictionary):
+					var mab: AABB = ((pt_v as Dictionary)["mesh"] as Mesh).get_aabb()
+					ab = mab if first else ab.merge(mab)
+					first = false
+			if first or ab.end.y < 0.6 * H0:
+				continue
+			var spread := maxf(ab.size.x, ab.size.z) / H0
+			if spread > best_s:
+				best_s = spread
+				best_pk = str(pk_v)
+		if best_pk == "":
+			print("lplant shots: no grafted prototype with spreading boughs")
+			return
+		var sp_name := "?"
+		var bs: Dictionary = fl.get("by_species")
+		for s_v: Variant in bs.keys():
+			for tier: String in ["hero", "mid"]:
+				if ((bs[s_v] as Dictionary).get(tier, []) as Array).has(best_pk):
+					sp_name = str(s_v)
+		var prb: Dictionary = protos[best_pk]
+		for pt_v: Variant in (prb.get("parts", []) as Array):
+			if bool((pt_v as Dictionary).get("lplant", false)):
+				var gm: Mesh = (pt_v as Dictionary)["mesh"]
+				var gi: Variant = gm.surface_get_arrays(0)[Mesh.ARRAY_INDEX]
+				print("lplant shots: its grafted part: %d triangles, %s" % [(gi as PackedInt32Array).size() / 3, str(gm.get_aabb())])
+		var H := float(prb.get("H", 10.0))
+		var c := spot + dir * 58.0
+		var side := Vector2(dir.y, -dir.x)
+		var anchor: Node3D = scene.get("anchor")
+		for k in 2:
+			var q := c + side * (H * 0.55) * (-1.0 if k == 0 else 1.0)
+			var holder := Node3D.new()
+			holder.name = "GraftPair%d" % k
+			holder.position = Vector3(q.x, _h(q.x, q.y) - 0.1, q.y)
+			anchor.add_child(holder)
+			for pt_v: Variant in (prb.get("parts", []) as Array):
+				var pt: Dictionary = pt_v
+				if k == 0 and bool(pt.get("lplant", false)):
+					continue
+				var mi := MeshInstance3D.new()
+				mi.mesh = pt["mesh"]
+				if pt.get("material") != null:
+					mi.material_override = pt["material"]
+				holder.add_child(mi)
+		print("lplant shots: the pair: %s (%s), %.1f m tall, boughs spread %.2f H; left without the sprays, right with them" % [best_pk, sp_name, H, best_s])
+		var cy := _h(c.x, c.y)
+		var e := c - dir * (H * 1.5)
+		shots.append(["graft_tree", Vector3(e.x, _h(e.x, e.y) + 1.7, e.y), Vector3(c.x, cy + H * 0.5, c.y)])
+		var q2 := c + side * (H * 0.55)
+		var e4 := q2 - dir * (H * 0.55) - side * (H * 0.2)
+		shots.append(["graft_close", Vector3(e4.x, _h(e4.x, e4.y) + 1.7, e4.y), Vector3(q2.x, _h(q2.x, q2.y) + H * 0.7, q2.y)])

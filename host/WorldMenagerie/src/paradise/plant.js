@@ -2,7 +2,8 @@
 // mountain. Machines stand from ZC-64 to ZC-4, so the cut opens every hall without cutting a machine.
 //   west     power: six small reactors in two pools; the turbine hall; transformers, batteries and the diesels
 //   middle   under the town: the farms, the sky's servers and their control room, the stores and the seed vault,
-//            and the corridor every pipe and cable runs along
+//            and the corridor every pipe and cable runs along; under those the deep levels (levels.js): the archive,
+//            the helium plant, the quantum computer and the chilled-water plant, and the deep lift down to them
 //   east     air: the intake shaft's blast valve, filters, the air handlers, CO2 scrubbers, the oxygen store;
 //            water: the treatment train, the wastewater basins and clarifiers, the reservoir, the wells; the lift
 // Sizes are this page's guesses at what a town of 25,000 sealed under a mountain would need: see the cards.
@@ -10,8 +11,13 @@ import {ZC,DEPTH,FRONT,HALLS,RUNS,SHAFTS,shaftTop,XP,PORTAL,tunnel,tunnelY,mount
 import {makeKits} from '../silo/kit.js';
 import {parts,farm,water,others,more,more2} from './works.js';
 import {hangar} from './hangar.js';
+import {levels} from './levels.js';
+import {levels2} from './levels2.js';
+import {indoor} from './indoor.js';
 
-export function plant(P0){const {THREE,root,reg,U,card,pick,R}=P0;
+export function plant(P0){const {THREE,root,reg:reg0,U,card,pick,R}=P0;
+  // the plant is lit by its own lamps, the same at any hour (indoor.js); the hangar and the mountain's top are not
+  const reg=m=>indoor(reg0(m));
   const out={anim:[],movers:[],rotors:[]},{kit}=makeKits(THREE),K=kit(),G=K.G;
   const H={};for(const h of HALLS)H[h[0]]={x0:h[1],x1:h[2],y0:h[3],y1:h[4],v:h[5]};
   const Z0=ZC-64,Z1=ZC-4,ZM=(Z0+Z1)/2;
@@ -118,20 +124,27 @@ export function plant(P0){const {THREE,root,reg,U,card,pick,R}=P0;
     for(const dx of [-6,6])for(const dz of [-3,3])box(0x5a5c5e,s[1]+dx,y0,ZC+dz-1,0.3,top-y0,0.3);
     out.cars=[0,1].map(k=>{const g=new THREE.Group(),c=new THREE.Mesh(new THREE.BoxGeometry(6,4,5),reg(new THREE.MeshLambertMaterial({color:k?0xc8a030:0xd8d8d0})));c.position.y=2;g.add(c);
       const cw=new THREE.Mesh(new THREE.BoxGeometry(1.6,5,2),reg(new THREE.MeshLambertMaterial({color:0x3a3c3e})));g.add(cw);root.add(g);return {g,c,cw,dx:k?5:-5,ph:k*0.5};});
-    const hy=mountH(s[1],ZC);box(0xb0aca4,s[1],hy-2,ZC-10,28,14,22);for(const dx of [-5,5])K.add('m',G.cyl,0x6a6c70,s[1]+dx,hy+8,ZC-10,{sx:3,sy:1,sz:3,rx:Math.PI/2});
-    box(0x5a5c5e,s[1],hy+12,ZC-10,30,0.6,24);}
+    const hy=mountH(s[1],ZC);box(0xb0aca4,s[1],hy-2,ZC-10,28,14,22,{},'out');for(const dx of [-5,5])K.add('out',G.cyl,0x6a6c70,s[1]+dx,hy+8,ZC-10,{sx:3,sy:1,sz:3,rx:Math.PI/2});
+    box(0x5a5c5e,s[1],hy+12,ZC-10,30,0.6,24,{},'out');}
   // the shafts' blast valves, and their tops: the intake hidden in a heap of boulders, the exhaust a grille in the rock
   {for(const k of ['intake','exhaust']){const s=SHAFTS.find(q=>q[0]===k),top=shaftTop(s),hy=mountH(s[1],ZC);
       cyl(0x4a4c4e,s[1],top-4,ZC-1,s[2]/2+1,2.4);cyl(0x4a4c4e,s[1],s[3]+20,ZC-1,s[2]/2+0.8,2);
-      if(k==='intake'){for(let i=0;i<14;i++){const a=i/14*6.28,r=8+R()*6;K.add('m',G.sph4,0x7a746a,s[1]+Math.cos(a)*r,hy+1,ZC-8+Math.sin(a)*r*0.8,{sx:4+R()*4,sy:3+R()*4,sz:4+R()*4});}
-        for(let i=0;i<6;i++)box(0x3a3c3e,s[1]-6+i*2.4,hy-1,ZC-8,0.5,4,9);}
-      else{box(0x3a3c3e,s[1],hy-1,ZC-6,14,2.5,14);for(let i=0;i<7;i++)box(0x6a6c6e,s[1]-6+i*2,hy+1.5,ZC-6,0.4,0.6,14);}}}
+      if(k==='intake'){for(let i=0;i<14;i++){const a=i/14*6.28,r=8+R()*6;K.add('out',G.sph4,0x7a746a,s[1]+Math.cos(a)*r,hy+1,ZC-8+Math.sin(a)*r*0.8,{sx:4+R()*4,sy:3+R()*4,sz:4+R()*4});}
+        for(let i=0;i<6;i++)box(0x3a3c3e,s[1]-6+i*2.4,hy-1,ZC-8,0.5,4,9,{},'out');}
+      else{box(0x3a3c3e,s[1],hy-1,ZC-6,14,2.5,14,{},'out');for(let i=0;i<7;i++)box(0x6a6c6e,s[1]-6+i*2,hy+1.5,ZC-6,0.4,0.6,14,{},'out');}}}
   // ---- the road tunnel: its two blast doors, the road, the duct along the crown that carries the diesels' smoke out ----
   {const yAt=tunnelY;for(let x=tunnel.x0+10;x<tunnel.x1;x+=24){const y=yAt(x);box(0x3a3b3d,x,y,ZC-1,24.5,0.3,8);glow(0xfff0d0,x,y+8.4,ZC-1,4,0.2,0.4);}
     pipe(0x8a8c8e,[tunnel.x0+6,yAt(tunnel.x0)+7.6,ZC-3.6],[-2426,yAt(-2426)+7.6,ZC-3.6],1.1);
     for(const xd of [-1300,tunnel.x0+40]){const y=yAt(xd);box(0x7a7c80,xd,y,ZC-4.4,2.8,9,1.6);box(0x7a7c80,xd-6,y,ZC+2.5,2.8,9,0.8,{ry:0.8});box(0x5a5c5e,xd,y+9,ZC-1,4,1.2,12);}
   }
-  hangar(PP,W);
+  // the hangar in its own kit, lit by the scene: its doors open on the day, and its apron and aircraft are outdoors
+  const K2=kit(),PPo=Object.assign({},PP,{K:K2,reg:reg0,
+    box:(col,x,y,z,sx,sy,sz,o={},key='m')=>K2.add(key,G.box,col,x,y+sy/2,z,Object.assign({sx,sy,sz},o)),
+    cyl:(col,x,y,z,r,h,key='m',geo=G.cyl)=>K2.add(key,geo,col,x,y+h/2,z,{sx:r,sy:h,sz:r}),
+    hcyl:(col,x,y,z,r,len,ax='x',key='m')=>K2.add(key,G.cyl,col,x,y,z,ax==='x'?{sx:r,sy:len,sz:r,rz:Math.PI/2}:{sx:r,sy:len,sz:r,rx:Math.PI/2}),
+    pipe:(col,a,b,r,key='m')=>K2.pipe(key,col,a[0],a[1],a[2],b[0],b[1],b[2],r,G.cyl),
+    glow:(col,x,y,z,sx,sy,sz)=>K2.add('glow',G.box,col,x,y,z,{sx,sy,sz})});
+  hangar(PPo,parts(PPo));
   others(PP,H,W);
   // ---- the summit: the radio mast and its radome, the one thing up top that does not pretend to be rock ----
   {const x=-180,z=-160,y=mountH(x,z);cyl(0x9a9c9e,x,y,z,0.8,60);for(let i=0;i<6;i++)box(0xd8d8d8,x,y+20+i*7,z,4,0.3,0.3);K.add('m',G.sph,0xe8e8e4,x+20,y+8,z+10,{sx:8,sy:8,sz:8});cyl(0xb0aca4,x+20,y,z+10,5,4);}
@@ -139,23 +152,25 @@ export function plant(P0){const {THREE,root,reg,U,card,pick,R}=P0;
   {const [,x0,x1,y0]=RUNS[1];for(let x=x0+12;x<x1;x+=24){box(0x3a3b3d,x,y0+0.5,ZC,24.5,0.2,7);glow(0xfff0d0,x,y0+7.4,ZC,3,0.15,0.4);}
     out.shuttle=new THREE.Mesh(new THREE.BoxGeometry(9,3,3.2),reg(new THREE.MeshLambertMaterial({color:0x2a6a9a})));out.shuttle.userData.info=card('east');pick.push(out.shuttle);root.add(out.shuttle);out.shuttleRun=[x0+8,x1-8,y0+2.2];}
 
-  more(PP,H,W,P0.TW||{});more2(PP,H,W,P0.TW||{});
+  more(PP,H,W,P0.TW||{});more2(PP,H,W,P0.TW||{});const LV=levels(PP,H,W),LV2=levels2(PP,H,W);
   // open grating: bars every 4 cm one way and 10 cm the other, in world space, fading to their average far off
-  function wp(m,frag,key){m.onBeforeCompile=s=>{s.uniforms.uT=U.time;s.vertexShader='varying vec3 vWp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWp=(modelMatrix*vec4(transformed,1.0)).xyz;');
-      s.fragmentShader='varying vec3 vWp;uniform float uT;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+frag);};m.customProgramCacheKey=()=>'paradise-'+key;return reg(m);}
-  function gridMat(){return wp(new THREE.MeshLambertMaterial({vertexColors:true}),`{vec2 g=vec2(vWp.x+vWp.z*0.0,vWp.z)/vec2(0.04,0.1);float fw=max(fwidth(g.x),fwidth(g.y)),p=max(step(0.3,fract(g.x)),step(0.85,fract(g.y)));
-      diffuseColor.rgb*=mix(mix(0.25,1.1,p),0.62,smoothstep(0.25,0.8,fw));}`,'grate');}
+  function wp(m,frag,key,rg=reg){m.onBeforeCompile=s=>{s.uniforms.uT=U.time;s.vertexShader='varying vec3 vWp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWp=(modelMatrix*vec4(transformed,1.0)).xyz;');
+      s.fragmentShader='varying vec3 vWp;uniform float uT;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+frag);};m.customProgramCacheKey=()=>'paradise-'+key;return rg(m);}
+  function gridMat(rg){return wp(new THREE.MeshLambertMaterial({vertexColors:true}),`{vec2 g=vec2(vWp.x+vWp.z*0.0,vWp.z)/vec2(0.04,0.1);float fw=max(fwidth(g.x),fwidth(g.y)),p=max(step(0.3,fract(g.x)),step(0.85,fract(g.y)));
+      diffuseColor.rgb*=mix(mix(0.25,1.1,p),0.62,smoothstep(0.25,0.8,fw));}`,'grate',rg);}
   // leaves: a blotchy green from a hash on 12 cm cells, the grow lights' pink in the shadows
-  function leafMat(){return wp(new THREE.MeshLambertMaterial({vertexColors:true}),`{vec3 c=floor(vWp/0.12);float n=fract(sin(dot(c,vec3(12.9898,78.233,37.719)))*43758.5453);
-      diffuseColor.rgb*=0.6+0.7*n;}`,'leaf');}
+  function leafMat(rg){return wp(new THREE.MeshLambertMaterial({vertexColors:true}),`{vec3 c=floor(vWp/0.12);float n=fract(sin(dot(c,vec3(12.9898,78.233,37.719)))*43758.5453);
+      diffuseColor.rgb*=0.6+0.7*n;}`,'leaf',rg);}
   // aerated water: churning white over the basin's brown-green
-  function foamMat(){return wp(new THREE.MeshLambertMaterial({vertexColors:true}),`{vec2 q=vWp.xz*0.9;float n=0.5+0.25*sin(q.x*3.1+uT*1.7+sin(q.y*2.3+uT))+0.25*sin(q.y*3.7-uT*1.3+sin(q.x*1.9));
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.86,0.88,0.84),smoothstep(0.45,0.85,n));}`,'foam');}
-  const MATS={m:reg(new THREE.MeshLambertMaterial({vertexColors:true})),glow:reg(new THREE.MeshBasicMaterial({vertexColors:true})),
+  function foamMat(rg){return wp(new THREE.MeshLambertMaterial({vertexColors:true}),`{vec2 q=vWp.xz*0.9;float n=0.5+0.25*sin(q.x*3.1+uT*1.7+sin(q.y*2.3+uT))+0.25*sin(q.y*3.7-uT*1.3+sin(q.x*1.9));
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.86,0.88,0.84),smoothstep(0.45,0.85,n));}`,'foam',rg);}
+  const mats=reg=>({m:reg(new THREE.MeshLambertMaterial({vertexColors:true})),glow:reg(new THREE.MeshBasicMaterial({vertexColors:true})),
     water:reg(new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0.8})),pool:reg(new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:0.32,depthWrite:false,side:THREE.DoubleSide})),glass:reg(new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:0.25,depthWrite:false})),
-    screen:reg(new THREE.MeshBasicMaterial({vertexColors:true})),grate:gridMat(),leaf:leafMat(),foam:foamMat()};
+    screen:reg(new THREE.MeshBasicMaterial({vertexColors:true})),grate:gridMat(reg),leaf:leafMat(reg),foam:foamMat(reg)});
+  const MATS=mats(reg),MATSo=mats(reg0);MATS.out=MATSo.m;
   out.screenMat=MATS.screen;
   const built=K.build();for(const [k,g] of Object.entries(built)){const m=new THREE.Mesh(g,MATS[k]);root.add(m);if(k==='m'){m.userData.info=card('plant');pick.push(m);}}
+  for(const [k,g] of Object.entries(K2.build())){const m=new THREE.Mesh(g,MATSo[k]);root.add(m);if(k==='m'){m.userData.info=card('hangar');pick.push(m);}}
   // every rack's lamps, blinking
   {const n=out.leds.length,P=new Float32Array(n*3),S=new Float32Array(n);out.leds.forEach((l,i)=>{P.set(l.slice(0,3),i*3);S[i]=l[3];});
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('aS',new THREE.BufferAttribute(S,1));
@@ -166,7 +181,7 @@ export function plant(P0){const {THREE,root,reg,U,card,pick,R}=P0;
     for(const f of out.fans)f.rotation.z-=dt*(2+9*st.air);
     for(const g of out.spin)g.rotation.x+=dt*18;
     for(const m of out.movers){const f=0.5-0.5*Math.cos(t*m.v*6.283+m.ph);m.o.position[m.ax]=m.a+(m.b-m.a)*f;}
-    for(const r of out.rotors)r.o.rotation[r.ax]+=dt*r.v;out.pulse(t);out.tick2(t,dt,st);if(out.hangarTick)out.hangarTick(t,dt,st);
+    for(const r of out.rotors)r.o.rotation[r.ax]+=dt*r.v;out.pulse(t);out.tick2(t,dt,st);LV.tick(t,dt,st);LV2.tick(t,dt,st);if(out.hangarTick)out.hangarTick(t,dt,st);
     out.bridges.forEach((b,i)=>b.rotation.y=t*0.05+i);
     out.reactorCrane.position.x=-1560+70*Math.sin(t*0.02);out.turbineCrane.position.x=-2010+150*Math.sin(t*0.013+1);
     const [l0,l1]=out.liftSpan;out.cars.forEach(c=>{const f=0.5-0.5*Math.cos(Math.min(1,Math.max(0,(Math.sin(t*0.035+c.ph*Math.PI)*1.25+1)/2))*Math.PI),yy=l0+(l1-l0)*f;

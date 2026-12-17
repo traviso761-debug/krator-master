@@ -212,7 +212,8 @@ function ddvDance(o){const D=DDVFIX.PIECES.dance,R=D.R,gap=D.gap,n=Math.round(TA
  if(ddvBroken(o)){ddvRuin({w:D.w,d:D.d});return{rooms:0};}
  for(let i=0;i<8;i++){const a=i/8*TAU;sph('rock',Math.sin(a)*.6,.1,Math.cos(a)*.6,.16,P('rock'),.7,6);}
  smokeAt(0,.2,0,{r:.35,kind:'fire'});
- svNoWalk(()=>{W(-R+1.4,0,0,PI/2,()=>{cyl('wood',0,.3,0,.3,.9,P('wood'),10);WX(0,.3,0,0,0,PI/2,()=>cyl('buck',0,-.46,0,.31,.02,P('buck'),12));});});
+ svNoWalk(()=>{W(-R+1.4,0,0,PI/2,()=>{cyl('wood',0,.3,0,.3,.9,P('wood'),10);
+  for(let k=0;k<3;k++){const a=k/3*TAU;cyl('wood',Math.cos(a)*.2,0,Math.sin(a)*.2,.035,.32,P('wood'),5);}   /* the drum's stand */WX(0,.3,0,0,0,PI/2,()=>cyl('buck',0,-.46,0,.31,.02,P('buck'),12));});});
  door(R+1,0,0,PI/2,gap,2.2);
  return{rooms:0};}
 

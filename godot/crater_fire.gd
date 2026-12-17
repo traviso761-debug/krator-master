@@ -175,8 +175,12 @@ func _build_camp() -> void:
 		var holder := Node3D.new()
 		holder.name = ("Camp_" + String(p[1])).validate_node_name()
 		for s_v: Variant in proto["surfaces"]:
+			# a proto's surface keeps its arrays (multikit_city.gd); the GPU mesh is made from them once and shared
+			var sm := KratorMultikitCity._surface_mesh(s_v as Dictionary)
+			if sm == null:
+				continue
 			var mi := MeshInstance3D.new()
-			mi.mesh = (s_v as Dictionary)["mesh"]
+			mi.mesh = sm
 			mi.material_override = (s_v as Dictionary).get("material")
 			holder.add_child(mi)
 		# along a line across the wind, 60 to 90 m downwind of the ignition, 14 m apart

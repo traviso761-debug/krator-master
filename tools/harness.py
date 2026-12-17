@@ -101,8 +101,11 @@ process tree, releases its lock and exits 124 ("STALLED": rerun it). Progress is
 timeout's report (Playwright's "Timeout ...ms exceeded" and its call log), a "still running" note or blank, or a file
 written in its --out folder; on a cloud lane, the machine's watchdog counts the job's own output lines and files the
 same way, and the results' download is watched too (2026-12-02: a page whose every screenshot timed out, and jobs
-stuck fetching their results, had sat 42 to 98 min). While the job runs the owner file is touched each minute: the
-30-minute heartbeat. The verify cache: an --assert run that
+stuck fetching their results, had sat 42 to 98 min). While the job makes progress the owner file is touched each
+minute: the 30-minute heartbeat (only while it has made progress in the last 20 minutes: a job hung without output
+looks hung, 2026-12-15). A Godot job also runs under the exit grace (EXIT_GRACE_S, ExitWatch): silent 60 s after its
+final summary, it is killed and the summary's result kept; the same script error printed 40 times over kills it with 1.
+The verify cache: an --assert run that
 passed on the same bytes (the page and every file it loaded, the verify.py, this harness, the arguments) prints
 "cached pass" and is skipped; --no-cache reruns; failures are never cached (see "The verify wrapper" below).
 
@@ -523,7 +526,11 @@ def gpu_lock(timeout=None, what="", lane=None, cloud=False):
     timeout = float(os.environ.get("KRATOR_GPU_LOCK_TIMEOUT") or 28800) if timeout is None else timeout
     lane, lanes = _lanes_for(pick_lane(lane), cloud)
     me = {"pid": os.getpid(), "start": _proc_start(os.getpid()), "what": what[:200], "lanes": lanes}
-    name = "%020d-%d.ticket" % (time.time_ns(), os.getpid())
+    # Priority (owner, 2026-12-15): screenshot and perf runs jump to the front of the queue. Every harness copy orders
+    # tickets by sorted name, so a key 10**18 smaller sorts before every ordinary ticket (and FCFS among priority ones),
+    # and older copies defer to it too.
+    tn = time.time_ns() - (10 ** 18 if os.environ.get("KRATOR_GPU_PRIORITY") else 0)
+    name = "%020d-%d.ticket" % (tn, os.getpid())
     tickets = [os.path.join(lock_path(ln) + ".queue", name) for ln in lanes]
 
     def write_tickets():
@@ -647,18 +654,149 @@ def _beat(*pids):
                 os.utime(os.path.join(lk, "owner"))
 
 
-def run_watched(argv, stall_min=None, watch=(), env=None, cwd=None, feed=None):
+# THE EXIT GRACE (2026-12-15: three headless Godot tests held a lane for about an hour each after their summary; their
+# exits deadlocked on a worker waiting for the main thread's render-server flush, godot/krator/kworkers.gd). Once a Godot
+# job prints its final summary it has EXIT_GRACE_S seconds of silence to exit; then its tree is killed and the summary's
+# result kept (0 when it failed nothing, else 1). The same script error printed ERROR_LOOP_N times over is a test looping
+# on it every frame (a compile error in a script it loads each frame): killed, exit 1. KRATOR_EXIT_GRACE_S=0 turns both off.
+EXIT_GRACE_S = float(os.environ.get("KRATOR_EXIT_GRACE_S") or 60)
+ERROR_LOOP_N = 40
+# the heartbeat is touched only while the job has made progress this recently (the 30-minute check, CLAUDE.md)
+HEARTBEAT_FRESH_S = 20 * 60
+SUMMARY_LINES = (
+    (re.compile(r"^\s*(\d+)\s+passed,\s*(\d+)\s+failed\b"), lambda m: int(m.group(2)) > 0),
+    (re.compile(r"^\s*all passed\s*$", re.I), lambda m: False),
+    (re.compile(r"^\s*(\d+)\s+FAILED\s*$"), lambda m: int(m.group(1)) > 0),
+    (re.compile(r"^(?:PASS|FAIL):\s*(\d+)\s+failed\s*$"), lambda m: int(m.group(1)) > 0),
+    (re.compile(r"^KTEST-END\s+code=(-?\d+)"), lambda m: int(m.group(1)) != 0),
+)
+SCRIPT_ERROR_LINE = re.compile(r"SCRIPT ERROR:|Parse Error:|Compile Error:|Failed to load script")
+
+
+def is_godot(argv):
+    return any(os.path.basename(str(a)).lower().startswith("godot") for a in argv[:1])
+
+
+class ExitWatch:
+    """What a job's output says about its end: `summary` (the line, its time, whether it failed) once a final pass/fail
+    summary is printed, and `loop` once the same script error has been printed ERROR_LOOP_N times. One per job; feed()
+    from each stream's relay (each stream keeps its own partial line)."""
+
+    def __init__(self):
+        self.summary, self.loop, self.errs, self.carry, self.lock = None, None, {}, {}, threading.Lock()
+
+    def feed(self, key, b):
+        lines = (self.carry.get(key, b"") + b).replace(b"\r", b"\n").split(b"\n")
+        self.carry[key] = lines.pop()[-4096:]
+        for ln in lines:
+            s = ln.decode("utf-8", "replace").strip()
+            if not s:
+                continue
+            with self.lock:
+                for rx, failed in SUMMARY_LINES:
+                    m = rx.match(s)
+                    if m:
+                        self.summary = (s, time.time(), failed(m))
+                        break
+                if SCRIPT_ERROR_LINE.search(s):
+                    n = self.errs[s] = self.errs.get(s, 0) + 1
+                    if n >= ERROR_LOOP_N and self.loop is None:
+                        self.loop = s
+
+
+# THE CHILD DIES WITH THE HARNESS (2026-12-15: a session stopped its `lock`, the lock was released, and the Godot it had
+# launched ran on as a third GPU job with no lane). On Windows the child starts suspended, goes into a Job Object with
+# JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE, then resumes: everything it starts joins the job, and when this process ends by any
+# means (killed, stopped, crashed) Windows closes the job's last handle and kills the whole tree. Elsewhere the child
+# leads its own process group and an atexit/signal handler kills it (a SIGKILL of the harness is not covered there).
+_JOBS = []                    # the job handles, held open for this process's life
+
+
+def _job_kill_on_close(proc):
+    """Put a suspended `proc` (Popen, CREATE_SUSPENDED) into a new kill-on-close Job Object and resume it. Returns
+    True when it is in the job; on any failure it resumes the process anyway and returns False."""
+    import ctypes
+    from ctypes import wintypes
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    ntdll = ctypes.WinDLL("ntdll")
+    ok = False
+    try:
+        class IO_COUNTERS(ctypes.Structure):
+            _fields_ = [(n, ctypes.c_ulonglong) for n in ("r_ops", "w_ops", "o_ops", "r_bytes", "w_bytes", "o_bytes")]
+
+        class BASIC(ctypes.Structure):
+            _fields_ = [("PerProcessUserTimeLimit", ctypes.c_int64), ("PerJobUserTimeLimit", ctypes.c_int64),
+                        ("LimitFlags", wintypes.DWORD), ("MinimumWorkingSetSize", ctypes.c_size_t),
+                        ("MaximumWorkingSetSize", ctypes.c_size_t), ("ActiveProcessLimit", wintypes.DWORD),
+                        ("Affinity", ctypes.c_size_t), ("PriorityClass", wintypes.DWORD),
+                        ("SchedulingClass", wintypes.DWORD)]
+
+        class EXTENDED(ctypes.Structure):
+            _fields_ = [("BasicLimitInformation", BASIC), ("IoInfo", IO_COUNTERS),
+                        ("ProcessMemoryLimit", ctypes.c_size_t), ("JobMemoryLimit", ctypes.c_size_t),
+                        ("PeakProcessMemoryUsed", ctypes.c_size_t), ("PeakJobMemoryUsed", ctypes.c_size_t)]
+        k32.CreateJobObjectW.restype = wintypes.HANDLE
+        k32.CreateJobObjectW.argtypes = (ctypes.c_void_p, wintypes.LPCWSTR)
+        k32.SetInformationJobObject.argtypes = (wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD)
+        k32.AssignProcessToJobObject.argtypes = (wintypes.HANDLE, wintypes.HANDLE)
+        job = k32.CreateJobObjectW(None, None)
+        if job:
+            info = EXTENDED()
+            info.BasicLimitInformation.LimitFlags = 0x2000          # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+            if (k32.SetInformationJobObject(job, 9, ctypes.byref(info), ctypes.sizeof(info))   # ExtendedLimitInformation
+                    and k32.AssignProcessToJobObject(job, wintypes.HANDLE(int(proc._handle)))):
+                _JOBS.append(job)
+                ok = True
+            else:
+                k32.CloseHandle(job)
+    finally:
+        ntdll.NtResumeProcess.argtypes = (wintypes.HANDLE,)
+        ntdll.NtResumeProcess(wintypes.HANDLE(int(proc._handle)))
+    return ok
+
+
+def popen_tied(argv, **kw):
+    """subprocess.Popen whose process tree cannot outlive this process (see _JOBS above)."""
+    if sys.platform == "win32":
+        kw["creationflags"] = kw.get("creationflags", 0) | 0x00000004          # CREATE_SUSPENDED
+        p = subprocess.Popen(argv, **kw)
+        if not _job_kill_on_close(p):
+            print("harness: could not tie the job's process to this one (Job Object refused); a killed harness may leave "
+                  "it running", file=sys.stderr, flush=True)
+        return p
+    kw["start_new_session"] = True
+    p = subprocess.Popen(argv, **kw)
+    import atexit
+    import signal
+
+    def _kill(*_a):
+        with contextlib.suppress(Exception):
+            os.killpg(p.pid, signal.SIGKILL)
+    atexit.register(_kill)
+    for sg in (signal.SIGTERM, signal.SIGHUP):
+        with contextlib.suppress(Exception):
+            signal.signal(sg, lambda *a: (_kill(), os._exit(143)))
+    return p
+
+
+def run_watched(argv, stall_min=None, watch=(), env=None, cwd=None, feed=None, exit_grace=None):
     """Run `argv`, relaying its output, under the stall watchdog: when it makes no progress for `stall_min` minutes
     (KRATOR_GPU_STALL_MIN, default 25), kill its whole process tree (kill_tree), release any GPU lock it holds, say
     STALLED and return 124 (verify_all.py reruns it once). Progress is an output line on stdout or stderr that is not
     only a timeout's report, a "still running" note or blank (cloud_lane.Progress), or a file written in `watch`: a page
     whose every screenshot times out prints a line each time, and is still stalled. While it progresses, touch the
     owner file of a lock it or this process holds once a minute: the 30-minute heartbeat (CLAUDE.md). `feed`: bytes
-    written to its stdin, which then stays open until it ends (a cloud lane's SSH job stops when its stdin closes)."""
+    written to its stdin, which then stays open until it ends (a cloud lane's SSH job stops when its stdin closes).
+    A Godot job (or any, with `exit_grace` > 0) also runs under the exit grace (EXIT_GRACE_S, ExitWatch): silent for
+    that long after its final summary, it is killed and the summary's result returned; looping on one script error, it
+    is killed and 1 returned. The heartbeat is touched only while the job has made progress in the last HEARTBEAT_FRESH_S:
+    a job hung without output must look hung to the 30-minute check, not healthy."""
     stall = (STALL_MIN if stall_min is None else stall_min) * 60
+    grace = (EXIT_GRACE_S if is_godot(argv) else 0) if exit_grace is None else exit_grace
+    ew = ExitWatch() if grace > 0 else None
     Progress = _cloud().Progress
-    p = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, cwd=cwd,
-                         **({} if feed is None else {"stdin": subprocess.PIPE}))
+    p = popen_tied(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, cwd=cwd,
+                   **({} if feed is None else {"stdin": subprocess.PIPE}))
     if feed is not None:
         with contextlib.suppress(OSError):
             p.stdin.write(feed)
@@ -673,6 +811,8 @@ def run_watched(argv, stall_min=None, watch=(), env=None, cwd=None, feed=None):
                 return
             if prog.feed(b):
                 last[0] = time.time()
+            if ew is not None:
+                ew.feed(id(src), b)
             with contextlib.suppress(Exception):
                 dst.write(b)
                 dst.flush()
@@ -681,7 +821,7 @@ def run_watched(argv, stall_min=None, watch=(), env=None, cwd=None, feed=None):
     for t in th:
         t.start()
     seen, beat = _newest(watch), 0
-    tick = max(0.5, min(15.0, stall / 4))
+    tick = max(0.5, min(15.0, stall / 4, grace / 4 if ew is not None else 15.0))
     while True:
         try:
             p.wait(timeout=tick)
@@ -702,7 +842,24 @@ def run_watched(argv, stall_min=None, watch=(), env=None, cwd=None, feed=None):
                   "the job's process tree (%s) and released its GPU lock. Rerun it (a stall is the GPU hanging, not a failed check)."
                   % (stall / 60, pids), flush=True)
             return 124
-        if now - beat >= 60:
+        if ew is not None and (ew.loop is not None or (ew.summary is not None and now - max(ew.summary[1], last[0]) > grace)):
+            pids = kill_tree(p.pid)
+            with contextlib.suppress(subprocess.TimeoutExpired):
+                p.wait(timeout=10)
+            for lk in all_locks():
+                _release(lk, p.pid)
+            for t in th:
+                t.join(2)
+            if ew.loop is not None:
+                print("\nharness: SCRIPT ERROR LOOP: the same script error %d times over (%s); killed the job's process tree (%s) "
+                      "and released its GPU lock. Exit 1." % (ERROR_LOOP_N, ew.loop[:160], pids), flush=True)
+                return 1
+            code = 1 if ew.summary[2] else 0
+            print("\nharness: EXIT HANG: the job printed its summary (%s) and did not exit in %.0f s; killed its process tree "
+                  "(%s), released its GPU lock and kept the summary's result (exit %d)." % (ew.summary[0][:160], grace, pids, code),
+                  flush=True)
+            return code
+        if now - beat >= 60 and now - last[0] < HEARTBEAT_FRESH_S:
             beat = now
             _beat(os.getpid(), p.pid)
     for t in th:
@@ -714,15 +871,21 @@ def run_watched(argv, stall_min=None, watch=(), env=None, cwd=None, feed=None):
 
 
 def lock_main(argv):
-    """python3 tools/harness.py lock [--lane arc|rtx|auto] [--timeout S] [--stall MIN] [--watch DIR] -- <command ...>
+    """python3 tools/harness.py lock [--priority] [--lane arc|rtx|auto] [--timeout S] [--stall MIN] [--watch DIR] [--exit-grace S] -- <command ...>
     Run a command under a GPU lane's lock (default arc: timing runs stay comparable; Godot's GPU runs take --lane rtx),
     first come first served, under the stall watchdog (run_watched; --stall 0 turns it off). The command sees the lane in
-    KRATOR_GPU_LANE_HELD, and a harness launch in it picks that GPU."""
-    timeout, lane, stall, watch = None, None, None, []
-    while argv and argv[0] in ("--timeout", "--lane", "--stall", "--watch"):
+    KRATOR_GPU_LANE_HELD, and a harness launch in it picks that GPU. A Godot command also runs under the exit grace
+    (EXIT_GRACE_S, run_watched): killed, its result kept, when it has not exited --exit-grace seconds after its summary."""
+    timeout, lane, stall, watch, grace = None, None, None, [], None
+    if argv[:1] == ["--priority"]:   # screenshot / perf runs: front of the queue (owner, 2026-12-15)
+        os.environ["KRATOR_GPU_PRIORITY"] = "1"
+        argv = argv[1:]
+    while argv and argv[0] in ("--timeout", "--lane", "--stall", "--watch", "--exit-grace"):
         k, v, argv = argv[0], argv[1], argv[2:]
         if k == "--timeout":
             timeout = float(v)
+        elif k == "--exit-grace":
+            grace = float(v)
         elif k == "--lane":
             lane = v
         elif k == "--stall":
@@ -738,8 +901,8 @@ def lock_main(argv):
         with gpu_lock(timeout, what=" ".join(argv)[:120], lane=lane or os.environ.get("KRATOR_GPU_LANE") or "arc") as got:
             print("harness: lane %s (%s)" % (got, lock_path(got)), flush=True)
             if stall == 0:
-                return subprocess.call(argv)
-            return run_watched(argv, stall, watch + out_dirs(argv))
+                return popen_tied(argv).wait()
+            return run_watched(argv, stall, watch + out_dirs(argv), exit_grace=grace)
     except GpuLockTimeout as e:
         print("FAILED: " + str(e))
         return 3

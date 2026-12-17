@@ -186,3 +186,5 @@ Drawn through Locus's frame (`settlements/locus/src/53-assets.js`; counts and th
 - [ ] Locus's fork registers a building with no types (`settlements/locus/src/45-kit.js` regRecord); the sheet copies each
       asset's declared types onto its record. Locus's own pages still lack them (a change there moves Locus, Mungo and Verge).
 
+- [ ] `kit_pack.py --audit-floating eastern-abyssal` leaves one MED: abyss_house_mid's herbs stand 0.19 m off their planter,
+      a kits/catalog piece (the planter's bed, not this kit's). Everything else the audit found is fixed (2026-12-15).

@@ -170,7 +170,7 @@ func proto_count() -> int:
 
 func _exit_tree() -> void:
 	if _task_id >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task_id)
+		preload("res://krator/kworkers.gd").join(_task_id)
 		_task_id = -1
 
 

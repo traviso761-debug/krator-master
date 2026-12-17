@@ -18,11 +18,15 @@ Deliverables (`bdt_*` prefix -> isolated `godot/tools/godot_native_garments/out/
        long-barrel sling)
   3. 3 Named Bandit Faction Bosses (`share: 0.0` strictly last in `bandits`, Symmetric M/F 1K PBR, `18M + 18F = 36` garments):
      - `boss_dry_tongue_bf05` (*"Dry-Tongue"*, Boss of `BF-05` Salt-Thirsters — layered crimson-trimmed looted merchant
-       pelisse over salt-encrusted scale hauberk, twin brass *tasa* trophy cups at belt, `bdt_dust_cloak_culvert_cleaver`)
-     - `boss_cracked_retort_bf06` (*"The Cracked Retort"*, Boss of `BF-06` Glass-Eaters — scorched Locus asbestos/leather
+       pelisse over salt-encrusted scale hauberk, the band's cracked waterskin at the belt (W1, 2026-12-14; W8 hung twin brass
+       *tasa* trophy cups there), `bdt_dust_cloak_culvert_cleaver`)
+     - `boss_cracked_davo_bf06` (*Cracked Davo*, Boss of `BF-06` Glass-Eaters; W8's "Cracked Retort" renamed 2026-12-14 — scorched Locus asbestos/leather
        alchemist apron, copper condenser-coil shoulder rig, cracked quartz-lens gas hood)
      - `boss_unit_zero_nine_bf07` (*"Unit Zero-Nine"*, Boss of `BF-07` Tin-Skulls — asymmetric white-alloy `Stalker`
        carapace cuirass + glowing cyan optic-sensor trophy mask smeared with golden `machine-wax`)
+  3b. W1 (core/region/PLAN-BANDIT-OUTFITS-AND-PROPS.md, 2026-12-14): the BF-05 and BF-07 lieutenants (`12M + 12F = 24`
+     garments; section 6b), every BF-05/BF-07 tier's `body_from` (its home people), and the cracked waterskin as BF-05's
+     mark on the raider, the deserter, the lieutenant and Dry-Tongue. Totals now `120M + 120F = 240`, 22 crowd tiers + 3 bosses.
   4. Sculpted 1K PBR Weapon Prop:
      - `godot/data/characters/pieces/props/bdt_dust_cloak_culvert_cleaver.glb` (heavy riveted culvert-steel two-edge
        raider cleaver wrapped in greased rawhide, `TEXCOORD_0` + `TEXCOORD_1` + Lengyel `TANGENT` + 1K 3-map PBR).
@@ -112,7 +116,9 @@ BDT_HEX: Dict[str, str] = {
     "bdt_tasa_brass":     "#d8a83e",
     "bdt_pelisse_crim":   "#8f1d24",
     "bdt_pelisse_gold":   "#deb249",
-    # BF-06 Badland Glass-Eaters & "The Cracked Retort"
+    "bdt_crack_dark":     "#1c130d",
+    "bdt_dead_cell":      "#3b4a3f",
+    # BF-06 Badland Glass-Eaters & Cracked Davo (W8's "Cracked Retort")
     "bdt_asbestos_pale":  "#aba493",
     "bdt_char_leather":   "#2e2018",
     "bdt_retort_copper":  "#c4643a",
@@ -1229,6 +1235,31 @@ def dorsal_lashing_mat(gid: str, outer_center: np.ndarray, paint: Any, w: float 
     return pt
 
 
+def cracked_waterskin_parts(prefix: str, host_belt: Part, target: np.ndarray, p_hide: Any, p_brass: Any,
+                            size: Tuple[float, float, float] = (0.050, 0.040, 0.098)) -> List[Part]:
+    """The Salt-Thirsters' mark (BF-05): a slack goat-hide qirba hung at the belt, split down its belly by a dark,
+    salt-rimed fissure, the brass spout still stoppered and a rawhide thong to the belt. Hips-rigid, seated on the belt."""
+    p_at, n_at = lib.anchor_on_part([host_belt], target, sink=-0.012)
+    n_at = n_at / max(float(np.linalg.norm(n_at)), 1e-6)
+    c = p_at + n_at * (0.5 * size[1] - 0.006) + np.array([0.0, 0.0, -0.5 * size[2] + 0.018])
+    skin = blob(f"{prefix}_cracked_skin", c, size, p_hide, n=14, rows=7, out=n_at, rigid_joint="Hips")
+    skin.no_conform = True
+    # the fissure: a jagged line over the skin's outer face, from the shoulder of the bag down to its belly
+    crack_pts = []
+    for k, (dx, dz) in enumerate(((-0.012, 0.030), (0.004, 0.016), (-0.006, 0.002), (0.009, -0.014), (-0.003, -0.030))):
+        tgt = c + n_at * 0.08 + np.array([dx, 0.0, dz])
+        p_c, n_c = lib.anchor_on_part([skin], tgt, sink=-0.0015)
+        crack_pts.append(p_c)
+    crack = lib.capped_tube(f"{prefix}_skin_fissure", crack_pts, 0.0032, 0.0026,
+                            P("bdt_crack_dark", 0.02, [B("bottom", 0.0, 0.2, "solid", "bdt_salt_crust")], fabric="leather.buckskin"),
+                            n=6, rigid_joint="Hips")
+    crack.no_conform = True
+    top = c + np.array([0.0, 0.0, 0.5 * size[2] - 0.004])
+    spout = lib.capped_tube(f"{prefix}_skin_spout", [top - n_at * 0.004, top + np.array([0.0, 0.0, 0.020])], 0.0085, 0.0070, p_brass, n=8, rigid_joint="Hips")
+    spout.no_conform = True
+    return [skin, crack, spout]
+
+
 def lock_dorsal_parts(parts: Sequence[Part]) -> List[Part]:
     out = []
     for p in gnat._flatten_parts(parts):
@@ -1278,12 +1309,10 @@ def build_4_new_basin_raider_tiers_for_sex(s: str) -> Tuple[List[Dict[str, Any]]
     shawl_05 = lib.proud_collar_shawl(f"{px}_bf05_dust_mantle", 0.115, p_dust_cloth, [tr_05, brig_05], drop=0.090)
     sash_05 = lib.proud_sash_baldric(f"{px}_bf05_qirba_strap", p_rawhide, [tr_05, brig_05], width=0.056)
     belt_05 = lib.proud_waist_belt(f"{px}_bf05_belt", core.WAIST - 0.034, core.WAIST + 0.030, p_rawhide, [tr_05, brig_05])
-    # Hip-slung looted small *qirba* waterskin pouch on left hip (`+X`)
-    p_qb_hip, n_qb_hip = lib.anchor_on_part([belt_05], spine_at(core.WAIST - 0.02) + np.array([0.14, -0.05, 0.0]), sink=-0.012)
-    hip_qirba = blob(f"{px}_bf05_hip_qirba", p_qb_hip, (0.048, 0.042, 0.088), p_salt_brig, n=12, rows=6, out=n_qb_hip, rigid_joint="Hips")
-    hip_qirba.no_conform = True
+    # The band's mark on the left hip (`+X`): the cracked waterskin (W1, 2026-12-14), where W8 hung a whole qirba
+    hip_qirba = cracked_waterskin_parts(f"{px}_bf05", belt_05, spine_at(core.WAIST - 0.02) + np.array([0.14, -0.05, -0.03]), p_salt_brig, p_brass)
     torso_05_ent = compile_bdt_piece(f"{px}_bf05_thirster_brigandine", "Salt-Crusted Leather Brigandine & Bleached Dust-Cloak", "torso",
-                                     [tr_05, slv_05, brig_05, shawl_05, sash_05, belt_05, hip_qirba])
+                                     [tr_05, slv_05, brig_05, shawl_05, sash_05, belt_05] + hip_qirba)
     items.append(torso_05_ent)
 
     # Gloves, Legs, Feet
@@ -1350,8 +1379,11 @@ def build_4_new_basin_raider_tiers_for_sex(s: str) -> Tuple[List[Dict[str, Any]]
     p_loop, n_loop = lib.anchor_on_part([belt_sd], spine_at(core.WAIST - 0.01) + np.array([-0.145, -0.04, 0.0]), sink=-0.010)
     cleaver_ring = rosette(f"{px}_bf05_cleaver_loop", p_loop, n_loop, np.array([0.0, 0.0, 1.0]), 0.028, p_shackle, n=12, thick=0.010, rigid_joint="Hips")
     cleaver_ring.no_conform = True
+    # the band's mark: the cracked waterskin at the left front of the belt (W1)
+    sd_mark = cracked_waterskin_parts(f"{px}_bf05_des", belt_sd, spine_at(core.WAIST - 0.02) + np.array([0.12, -0.07, -0.03]), p_rawhide,
+                                      P("bdt_tasa_brass", 0.03, fabric="metal.brass"), size=(0.044, 0.036, 0.086))
     torso_sd_ent = compile_bdt_piece(f"{px}_bf05_sabkha_pad_harness", "Quilted Sabkha Shoulder-Pad & Halite Pick/Cleaver Harness", "torso",
-                                     [tr_sd, slv_sd, sabkha_yoke, sabkha_pad_L, pick_harn, belt_sd, cleaver_ring])
+                                     [tr_sd, slv_sd, sabkha_yoke, sabkha_pad_L, pick_harn, belt_sd, cleaver_ring] + sd_mark)
     items.append(torso_sd_ent)
 
     # Gloves: Brine-cured calloused hand-wraps
@@ -1535,11 +1567,155 @@ def build_4_new_basin_raider_tiers_for_sex(s: str) -> Tuple[List[Dict[str, Any]]
 
 
 # ===========================================================================================================
+# 6b. W1 (PLAN-BANDIT-OUTFITS-AND-PROPS.md, 2026-12-14): THE BF-05 AND BF-07 LIEUTENANTS
+# ===========================================================================================================
+
+def build_2_lieutenant_tiers_for_sex(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]:
+    """The lieutenant rank of the Salt-Thirsters (BF-05) and the Tin-Skulls (BF-07), on the raider kits above:
+    `bf05_salt_thirster_lieutenant` (Dry-Tongue's crimson looted mantle over the dust-cloak, a salt-rimed steel casque,
+    the cracked waterskin) and `bf07_tin_skull_lieutenant` (the mimic's Stalker plate with dead power cells riveted
+    across the chest as rank badges, per kits/tin-skulls/PLAN.md, and a heavier left prow-pauldron)."""
+    items: List[Dict[str, Any]] = []
+    outfits: Dict[str, Dict[str, Any]] = {}
+    px = f"bdt_{s}"
+    a_h, b_h, up_h, bk_h, left_h, _fn, f_eyes_ex, _fb, _fc, _xe = head_landmarks_exact()
+    fwd_h = -bk_h
+
+    # ---- BF-05 lieutenant --------------------------------------------------------------------------------
+    p_dust_cloth = P("bdt_dust_bleached", 0.05, [B("bottom", 0.0, 0.07, "bdt_alkali", "bdt_salt_crust", "bdt_dust_ochre", 0.14)], fabric="cloth.oiled.alkali")
+    p_salt_brig = P("bdt_qirba_hide", 0.05, [B("bottom", 0.0, 0.06, "solid", "bdt_salt_crust")], fabric="leather.cuir_bouilli")
+    p_rawhide = P("bdt_rawhide_grease", 0.05, [B("top", 0.0, 0.03, "solid", "bdt_tasa_brass")], fabric="leather.buckskin")
+    p_brass = P("bdt_tasa_brass", 0.03, fabric="metal.brass")
+    p_steel_salt = P("bdt_culvert_steel", 0.04, [B("bottom", 0.0, 0.08, "solid", "bdt_salt_crust")], fabric="metal.steel.hammered")
+    p_crim = P("bdt_pelisse_crim", 0.04, [B("bottom", 0.0, 0.10, "bdt_suzani", "bdt_pelisse_gold", "bdt_pelisse_crim", 0.14)], fabric="cloth.silk.shot")
+
+    lt_bowl = pf.forged_skull_bowl(f"{px}_bf05lt_casque", p_steel_salt, f_brow=0.63, f_low=-0.09, ease=0.018, rows=16, n=40)
+    lt_bowl.custom_pbr_fn = pbr_salt_crusted_brigandine("#606770", "#ede8de", "#d8a83e", lames=5, salt_amount=0.48)
+    lt_wrap = crown_band(f"{px}_bf05lt_dustwrap", p_dust_cloth, f0=0.58, f1=0.80, ease=0.026, flare=0.008, rows=6, n=40)
+    lt_wrap.rigid_joint = "Head"
+    veil_lt, Q_vl = outside_in_faceplate(f"{px}_bf05lt_veil", p_dust_cloth, f_top=max(f_eyes_ex - 0.05, 0.44), f_bot=-0.06, az_max=0.42 * math.pi, offset_m=0.0195)
+    items.append(compile_bdt_piece(f"{px}_bf05lt_casque_veil", "Salt-Thirster Lieutenant's Salt-Rimed Casque & Dust-Litham", "head",
+                                   [lt_bowl, lt_wrap, veil_lt], covers_hair=True, covers_face=True))
+
+    tr_lt = torso_tube(f"{px}_bf05lt_tunic", core.TOP - 0.008, core.KNEE + 0.04, 0.024, p_dust_cloth, n=44, rows=20, hang_from=core.WAIST - 0.02, flare=0.11)
+    slv_lt = lib.tapered_sleeves(f"{px}_bf05lt", p_dust_cloth, end="wrist")
+    lib.pre_expand_trunk_for_sleeves(tr_lt, slv_lt)
+    brig_lt = sculpted_chest_plate_over_trunk(f"{px}_bf05lt_brig", tr_lt, p_salt_brig, core.TOP - 0.028, core.WAIST + 0.018, ang_span=(0.25 * math.pi, 1.75 * math.pi), clearance=0.0105)
+    brig_lt.custom_pbr_fn = pbr_salt_crusted_brigandine("#5c3a24", "#ece7dc", "#8c7554", lames=6, salt_amount=0.55)
+    # the lieutenant's rank: a looted crimson-and-gold mantle over the shoulders, the boss's own colours
+    mantle_lt = lib.proud_collar_shawl(f"{px}_bf05lt_crimson_mantle", 0.128, p_crim, [tr_lt, brig_lt], drop=0.104)
+    mantle_lt.custom_pbr_fn = pbr_looted_pelisse_suzani("#8f1d24", "#deb249", salt_rime=0.30)
+    belt_lt = lib.proud_waist_belt(f"{px}_bf05lt_belt", core.WAIST - 0.036, core.WAIST + 0.032, p_rawhide, [tr_lt, brig_lt])
+    mark_lt = cracked_waterskin_parts(f"{px}_bf05lt", belt_lt, spine_at(core.WAIST - 0.02) + np.array([0.13, -0.06, -0.03]), p_salt_brig, p_brass)
+    torso_lt_ent = compile_bdt_piece(f"{px}_bf05lt_crimson_mantle_brig", "Salt-Thirster Lieutenant's Crimson Looted Mantle & Salt Brigandine", "torso",
+                                     [tr_lt, slv_lt, brig_lt, mantle_lt, belt_lt] + mark_lt)
+    items.append(torso_lt_ent)
+    items.append(compile_bdt_piece(f"{px}_bf05lt_brass_vambraces", "Salt-Thirster Lieutenant's Brass-Scale Vambraces", "gloves",
+                                   pf.forged_plate_gauntlets(f"{px}_bf05lt_glv", p_brass, p_rawhide, couter=True, f0=0.44)))
+    legs_lt, boots_lt = lib.tucked_trousers_and_boots(f"{px}_bf05lt_legs", f"{px}_bf05lt_boots", p_dust_cloth, p_rawhide, p_salt_brig, paint_cuff=p_brass, boot_top=0.43)
+    tas_lt = thigh_scrap_tassets(f"{px}_bf05lt", legs_lt, p_salt_brig, custom_fn=pbr_salt_crusted_brigandine("#5c3a24", "#ece7dc", "#8c7554", lames=4))
+    items.append(compile_bdt_piece(f"{px}_bf05lt_salt_tasset_breeches", "Salt-Thirster Lieutenant's Breeches & Salt Tassets", "legs", legs_lt + tas_lt, legged=True))
+    items.append(compile_bdt_piece(f"{px}_bf05lt_brass_cuff_boots", "Salt-Thirster Lieutenant's Brass-Cuffed Sabkha Boots", "feet", boots_lt))
+    pad_lt, oc_lt = lib.dorsal_pack_pad(f"{px}_bf05lt_pack", torso_lt_ent, p_rawhide, w_pad=0.17, h_pad=0.19)
+    mat_lt = dorsal_lashing_mat(f"{px}_bf05lt_pack", oc_lt, p_dust_cloth)
+    cask_lt = lib.capped_tube(f"{px}_bf05lt_toll_cask", [oc_lt + np.array([-0.085, 0.030, 0.02]), oc_lt + np.array([0.085, 0.030, 0.02])], 0.048, 0.048, p_salt_brig, n=16, rigid_joint="Spine2")
+    hoop_l = rosette(f"{px}_bf05lt_hoop_L", oc_lt + np.array([0.062, 0.030, 0.02]), np.array([1.0, 0.0, 0.0]), BACK_DIR, 0.051, p_brass, n=16, thick=0.009, rigid_joint="Spine2")
+    hoop_r = rosette(f"{px}_bf05lt_hoop_R", oc_lt + np.array([-0.062, 0.030, 0.02]), np.array([-1.0, 0.0, 0.0]), BACK_DIR, 0.051, p_brass, n=16, thick=0.009, rigid_joint="Spine2")
+    items.append(compile_bdt_piece(f"{px}_bf05lt_toll_cask_pack", "Salt-Thirster Lieutenant's Brass-Hooped Toll-Water Cask", "back",
+                                   lock_dorsal_parts([pad_lt, mat_lt, cask_lt, hoop_l, hoop_r])))
+    outfits["bf05_salt_thirster_lieutenant"] = {
+        "region": "bf05_salt_thirsters",
+        "label": "BF-05 Salt-Thirster Lieutenant (Dry-Tongue's Crimson)",
+        "head": f"{px}_bf05lt_casque_veil",
+        "torso": f"{px}_bf05lt_crimson_mantle_brig",
+        "gloves": f"{px}_bf05lt_brass_vambraces",
+        "legs": f"{px}_bf05lt_salt_tasset_breeches",
+        "feet": f"{px}_bf05lt_brass_cuff_boots",
+        "back": f"{px}_bf05lt_toll_cask_pack",
+        "hold": {"R": "bdt_dust_cloak_culvert_cleaver", "L": "qirba_waterskin"},
+    }
+    if s == "m":
+        outfits["bf05_salt_thirster_lieutenant"]["beard"] = None
+
+    # ---- BF-07 lieutenant --------------------------------------------------------------------------------
+    p_stalker_plate = P("bdt_stalker_white", 0.03, [B("bottom", 0.0, 0.06, "solid", "bdt_machine_wax")], fabric="armor.ancient.hex_weave")
+    p_stalker_trim = P("bdt_stalker_alloy", 0.03, fabric="metal.steel.brushed")
+    p_oiled_rag = P("bdt_oiled_rag", 0.06, [B("bottom", 0.0, 0.06, "solid", "bdt_machine_wax")], fabric="cloth.oilskin.tarred_seams")
+    p_dead_cell = P("bdt_dead_cell", 0.02, [B("top", 0.0, 0.22, "solid", "bdt_stalker_alloy")], fabric="metal.enamel.scoured")
+    wax_fn = pbr_stalker_white_enamel_wax("#e4e8ee", "#d98b1c", stencil_digits="  ")
+
+    ts_bowl = pf.forged_skull_bowl(f"{px}_bf07lt_bowl", p_stalker_plate, f_brow=0.63, f_low=-0.09, ease=0.0185, rows=16, n=40, medial_comb=0.0035)
+    ts_bowl.custom_pbr_fn = pbr_stalker_white_enamel_wax("#e4e8ee", "#d98b1c", stencil_digits="07")
+    ts_face, Q_ts = outside_in_faceplate(f"{px}_bf07lt_skullplate", p_stalker_plate, f_top=0.66, f_bot=-0.05, az_max=0.43 * math.pi, offset_m=0.0205)
+    ts_face.custom_pbr_fn = wax_fn
+    slit_r = lib.capped_tube(f"{px}_bf07lt_eye_R", [Q_ts[4, 5] + fwd_h * 0.004, Q_ts[4, 9] + fwd_h * 0.005], 0.0055, 0.0055, P("bdt_stalker_dark", 0.02, fabric="metal.iron"), n=8, rigid_joint="Head")
+    slit_l = lib.capped_tube(f"{px}_bf07lt_eye_L", [Q_ts[4, 13] + fwd_h * 0.005, Q_ts[4, 17] + fwd_h * 0.004], 0.0055, 0.0055, P("bdt_stalker_dark", 0.02, fabric="metal.iron"), n=8, rigid_joint="Head")
+    # a dead cell set in the brow: the rank read at the face
+    brow_cell = lib.capped_tube(f"{px}_bf07lt_brow_cell", [Q_ts[1, 9] + fwd_h * 0.006, Q_ts[1, 13] + fwd_h * 0.006], 0.0075, 0.0075, p_dead_cell, n=10, rigid_joint="Head")
+    items.append(compile_bdt_piece(f"{px}_bf07lt_cell_helm", "Tin-Skull Lieutenant's Stalker Faceplate & Dead-Cell Brow", "head",
+                                   [ts_bowl, ts_face, slit_r, slit_l, brow_cell], covers_hair=True, covers_face=True))
+
+    tr_ts = torso_tube(f"{px}_bf07lt_rags", core.TOP - 0.008, core.WAIST - 0.050, 0.023, p_oiled_rag, n=42, rows=16)
+    slv_ts = lib.tapered_sleeves(f"{px}_bf07lt", p_oiled_rag, end="wrist")
+    lib.pre_expand_trunk_for_sleeves(tr_ts, slv_ts)
+    scrap_chest = sculpted_chest_plate_over_trunk(f"{px}_bf07lt_plates", tr_ts, p_stalker_plate, core.TOP - 0.026, core.WAIST + 0.020, ang_span=(0.30 * math.pi, 1.70 * math.pi), clearance=0.011)
+    scrap_chest.custom_pbr_fn = pbr_stalker_white_enamel_wax("#e4e8ee", "#d98b1c", stencil_digits="07")
+    pld_big = pf.forged_pauldrons(f"{px}_bf07lt_prow_L", p_stalker_plate, p_stalker_trim, sides=(L,), lames=4, haute_piece=True, ease=0.026)
+    pld_small = pf.forged_pauldrons(f"{px}_bf07lt_cuff_R", p_stalker_trim, p_stalker_plate, sides=(R,), lames=2, haute_piece=False, ease=0.022)
+    for pp_t in pld_big + pld_small:
+        pp_t.custom_pbr_fn = wax_fn
+    # the rank badges: a row of dead power cells riveted across the chest, dull and dark (they no longer glow)
+    cells: List[Part] = []
+    for k_c, x_c in enumerate((-0.060, -0.030, 0.0, 0.030, 0.060)):
+        p_c, n_c = lib.anchor_on_part([scrap_chest], chest_front(core.CHEST + 0.045, 0.025, x=x_c), sink=-0.004)
+        cyl = lib.capped_tube(f"{px}_bf07lt_cell_{k_c}", [p_c + np.array([0.0, 0.0, -0.022]) + n_c * 0.007, p_c + np.array([0.0, 0.0, 0.022]) + n_c * 0.007],
+                              0.0085, 0.0085, p_dead_cell, n=10, rigid_joint="Spine2")
+        cyl.no_conform = True
+        cells.append(cyl)
+    belt_ts = lib.proud_waist_belt(f"{px}_bf07lt_belt", core.WAIST - 0.036, core.WAIST + 0.028, p_rawhide, [tr_ts, scrap_chest])
+    torso_ts_ent = compile_bdt_piece(f"{px}_bf07lt_dead_cell_rig", "Tin-Skull Lieutenant's Stalker Plates & Dead-Cell Rank Badges", "torso",
+                                     [tr_ts, slv_ts, scrap_chest, pld_big, pld_small, belt_ts] + cells)
+    items.append(torso_ts_ent)
+    glv_ts = pf.forged_plate_gauntlets(f"{px}_bf07lt_glv", p_stalker_plate, p_oiled_rag, couter=True, f0=0.44)
+    for gp_t in glv_ts:
+        if getattr(gp_t, "paint", None) is p_stalker_plate:
+            gp_t.custom_pbr_fn = wax_fn
+    items.append(compile_bdt_piece(f"{px}_bf07lt_scrap_splints", "Tin-Skull Lieutenant's Wax-Smeared Stalker Splints", "gloves", glv_ts))
+    legs_ts, boots_ts = lib.tucked_trousers_and_boots(f"{px}_bf07lt_legs", f"{px}_bf07lt_boots", p_oiled_rag, p_oiled_rag, p_stalker_plate, paint_cuff=p_stalker_trim, boot_top=0.44)
+    for bp_t in boots_ts:
+        bp_t.custom_pbr_fn = wax_fn
+    tas_ts = thigh_scrap_tassets(f"{px}_bf07lt", legs_ts, p_stalker_plate, custom_fn=wax_fn)
+    items.append(compile_bdt_piece(f"{px}_bf07lt_rag_breeches", "Tin-Skull Lieutenant's Rag Trousers & Stalker Thigh-Plates", "legs", legs_ts + tas_ts, legged=True))
+    items.append(compile_bdt_piece(f"{px}_bf07lt_tread_boots", "Tin-Skull Lieutenant's Stalker Actuator-Plate Boots", "feet", boots_ts))
+    pad_ts, oc_ts = lib.dorsal_pack_pad(f"{px}_bf07lt_pack", torso_ts_ent, p_oiled_rag, w_pad=0.17, h_pad=0.19)
+    mat_ts = dorsal_lashing_mat(f"{px}_bf07lt_pack", oc_ts, p_rawhide)
+    wax_pot = blob(f"{px}_bf07lt_wax_drum", oc_ts + np.array([0.0, 0.008, -0.03]), (0.090, 0.060, 0.120), P("bdt_machine_wax", 0.04, fabric="armor.biogel.vat"), n=14, rows=6, out=BACK_DIR, rigid_joint="Spine2")
+    fin = horn(f"{px}_bf07lt_sensor_fin", [oc_ts + np.array([0.0, 0.012, 0.04]), oc_ts + np.array([0.0, 0.030, 0.14]), oc_ts + np.array([0.0, 0.044, 0.24])], 0.020, 0.005, p_stalker_plate, n=10, rows=8, rigid_joint="Spine2")
+    fin.custom_pbr_fn = wax_fn
+    items.append(compile_bdt_piece(f"{px}_bf07lt_fin_pack", "Tin-Skull Lieutenant's Stalker Sensor-Fin & Wax Drum", "back",
+                                   lock_dorsal_parts([pad_ts, mat_ts, wax_pot, fin])))
+    outfits["bf07_tin_skull_lieutenant"] = {
+        "region": "bf07_tinskulls",
+        "label": "BF-07 Tin-Skull Lieutenant (Dead-Cell Badges)",
+        "head": f"{px}_bf07lt_cell_helm",
+        "torso": f"{px}_bf07lt_dead_cell_rig",
+        "gloves": f"{px}_bf07lt_scrap_splints",
+        "legs": f"{px}_bf07lt_rag_breeches",
+        "feet": f"{px}_bf07lt_tread_boots",
+        "back": f"{px}_bf07lt_fin_pack",
+        "hold": {"R": "msh_stalker_salvaged_hook_blade", "L": "bdt_tin_skull_wax_pot"},
+    }
+    if s == "m":
+        outfits["bf07_tin_skull_lieutenant"]["beard"] = None
+    return items, outfits
+
+
+# ===========================================================================================================
 # 7. THREE NAMED BANDIT FACTION BOSSES (`share: 0.0` STRICTLY LAST IN `bandits`, SYMMETRIC M/F 1K PBR)
 # ===========================================================================================================
 
 def build_3_bandit_bosses_for_sex(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]:
-    """Build all 3 Named Bandit Faction Bosses (`boss_dry_tongue_bf05`, `boss_cracked_retort_bf06`,
+    """Build all 3 Named Bandit Faction Bosses (`boss_dry_tongue_bf05`, `boss_cracked_davo_bf06`,
     `boss_unit_zero_nine_bf07`) for sex `s` ('m' or 'f')."""
     items: List[Dict[str, Any]] = []
     boss_outfits: Dict[str, Dict[str, Any]] = {}
@@ -1550,7 +1726,7 @@ def build_3_bandit_bosses_for_sex(s: str) -> Tuple[List[Dict[str, Any]], Dict[st
     # -------------------------------------------------------------------------------------------------------
     # BOSS 1: `boss_dry_tongue_bf05` ("Dry-Tongue", Boss of `BF-05` Salt-Thirsters)
     # Layered crimson-trimmed looted merchant pelisse over salt-encrusted scale hauberk,
-    # twin brass *tasa* trophy cups at belt, `bdt_dust_cloak_culvert_cleaver`
+    # the cracked waterskin at the belt (W1), `bdt_dust_cloak_culvert_cleaver`
     # -------------------------------------------------------------------------------------------------------
     p_salt_scale = P("bdt_culvert_steel", 0.04, [B("bottom", 0.0, 0.08, "solid", "bdt_salt_crust")], fabric="armor.scale.squamata")
     p_pelisse = P("bdt_pelisse_crim", 0.04, [B("bottom", 0.0, 0.09, "bdt_suzani", "bdt_pelisse_gold", "bdt_pelisse_crim", 0.14)], fabric="cloth.silk.shot")
@@ -1568,7 +1744,7 @@ def build_3_bandit_bosses_for_sex(s: str) -> Tuple[List[Dict[str, Any]], Dict[st
     items.append(compile_bdt_piece(f"{px}_boss_drytongue_helm", "Dry-Tongue Salt-Crusted Kulah & Crimson Merchant Turban", "head",
                                    [dt_bowl, dt_turban, dt_crest], covers_hair=True, covers_face=False, role="important_npc"))
 
-    # Torso: Single-wall salt-encrusted scale hauberk + 2-sided sculpted open-front crimson-trimmed looted merchant pelisse + twin brass *tasa* trophy cups at belt!
+    # Torso: Single-wall salt-encrusted scale hauberk + 2-sided sculpted open-front crimson-trimmed looted merchant pelisse + the cracked waterskin at the belt
     haub_dt = torso_tube(f"{px}_drytongue_hauberk", core.TOP - 0.008, core.KNEE + 0.03, 0.024, p_salt_scale, n=46, rows=22, hang_from=core.WAIST - 0.02, flare=0.10)
     haub_dt.custom_pbr_fn = pbr_salt_crusted_brigandine("#586068", "#eee9df", "#d8a83e", lames=8, salt_amount=0.58)
     slv_dt = lib.tapered_sleeves(f"{px}_drytongue", p_pelisse, end="wrist")
@@ -1584,17 +1760,13 @@ def build_3_bandit_bosses_for_sex(s: str) -> Tuple[List[Dict[str, Any]], Dict[st
     collar_dt = lib.proud_collar_shawl(f"{px}_drytongue_collar", 0.120, P("bdt_pelisse_crim", 0.05, [B("bottom", 0.0, 0.04, "solid", "bdt_pelisse_gold")], fabric="cloth.velvet.cut"), [haub_dt, pel_left, pel_right], drop=0.095)
     belt_dt = lib.proud_waist_belt(f"{px}_drytongue_belt", core.WAIST - 0.038, core.WAIST + 0.034, p_rawhide, [haub_dt, pel_left, pel_right])
 
-    # Twin sculpted 3D burnished-brass *tasa* shallow water-trophy bowls hung at left & right front belt!
-    tasa_cups: List[Part] = []
-    for sgn_x, tg in ((-1.0, "R"), (1.0, "L")):
-        p_tb, n_tb = lib.anchor_on_part([belt_dt], spine_at(core.WAIST - 0.018) + np.array([sgn_x * 0.115, -0.095, 0.0]), sink=-0.014)
-        cup_bowl = rosette(f"{px}_drytongue_tasa_{tg}", p_tb, n_tb, np.array([0.0, 0.0, 1.0]), 0.038, p_tasa_brass, n=14, thick=0.018, rigid_joint="Hips")
-        cup_rim = rosette(f"{px}_drytongue_tasa_rim_{tg}", p_tb + n_tb * 0.008, n_tb, np.array([0.0, 0.0, 1.0]), 0.024, P("bdt_salt_crust", 0.03, fabric="metal.gold"), n=12, thick=0.006, rigid_joint="Hips")
-        cup_bowl.no_conform = cup_rim.no_conform = True
-        tasa_cups.extend([cup_bowl, cup_rim])
+    # The band's mark (PLAN-BANDIT-OUTFITS-AND-PROPS.md 2.3, the 2026-12-14 ruling): a CRACKED WATERSKIN hung empty at the
+    # right front of the belt, not the brass trophy cups W8 gave him. A slack goat-hide qirba, its split a dark
+    # salt-rimed fissure down the belly, the brass spout still stoppered.
+    cracked_skin = cracked_waterskin_parts(f"{px}_drytongue", belt_dt, spine_at(core.WAIST - 0.022) + np.array([-0.118, -0.092, -0.035]), P("bdt_qirba_hide", 0.05, [B("bottom", 0.0, 0.10, "solid", "bdt_salt_crust")], fabric="leather.buckskin"), p_tasa_brass)
 
-    torso_dt_ent = compile_bdt_piece(f"{px}_boss_drytongue_pelisse", "Crimson Looted Merchant Pelisse over Salt-Encrusted Scale Hauberk & Twin Tasa Cups", "torso",
-                                     [haub_dt, slv_dt, pel_left, pel_right, collar_dt, belt_dt] + tasa_cups, role="important_npc")
+    torso_dt_ent = compile_bdt_piece(f"{px}_boss_drytongue_pelisse", "Crimson Looted Merchant Pelisse over Salt-Encrusted Scale Hauberk & the Cracked Waterskin", "torso",
+                                     [haub_dt, slv_dt, pel_left, pel_right, collar_dt, belt_dt] + cracked_skin, role="important_npc")
     items.append(torso_dt_ent)
 
     items.append(compile_bdt_piece(f"{px}_boss_drytongue_vambraces", "Salt-Crusted Brass-Scale Vambraces & Crimson Gauntlets", "gloves",
@@ -1637,7 +1809,7 @@ def build_3_bandit_bosses_for_sex(s: str) -> Tuple[List[Dict[str, Any]], Dict[st
     boss_outfits["boss_dry_tongue_bf05"] = dt_rec
 
     # -------------------------------------------------------------------------------------------------------
-    # BOSS 2: `boss_cracked_retort_bf06` ("The Cracked Retort", Boss of `BF-06` Glass-Eaters)
+    # BOSS 2: `boss_cracked_davo_bf06` (Cracked Davo, Boss of `BF-06` Glass-Eaters; W8's "Cracked Retort" renamed 2026-12-14)
     # Scorched Locus asbestos/leather alchemist apron, copper condenser-coil shoulder rig, cracked quartz-lens gas hood
     # -------------------------------------------------------------------------------------------------------
     p_asbestos = P("bdt_asbestos_pale", 0.05, [B("bottom", 0.0, 0.06, "solid", "bdt_char_leather")], fabric="cloth.canvas.duck.army")
@@ -1647,30 +1819,35 @@ def build_3_bandit_bosses_for_sex(s: str) -> Tuple[List[Dict[str, Any]], Dict[st
     p_vitriol = P("bdt_vitriol_glow", 0.02, fabric="glass.moonglass.leaded")
 
     # Head: Scorched Locus asbestos hood + copper respirator mask + CRACKED QUARTZ-LENS GAS GOGGLES (`covers_hair=True, covers_face=True`)
-    cr_hood = hood(f"{px}_retort_hood", p_asbestos, ease=0.028, ease_low=0.046, open_front=0.88, low=-0.20, rows=13, n=36)
+    cr_hood = hood(f"{px}_davo_hood", p_asbestos, ease=0.028, ease_low=0.046, open_front=0.88, low=-0.20, rows=13, n=36)
     cr_hood.custom_pbr_fn = pbr_scorched_alchemist_retort("#2e2018", "#aba493", "#c4643a", acid_glow=False)
-    cr_mask, Q_cr = outside_in_faceplate(f"{px}_retort_gasmask", p_char_lth, f_top=0.66, f_bot=-0.06, az_max=0.43 * math.pi, offset_m=0.0205)
+    cr_mask, Q_cr = outside_in_faceplate(f"{px}_davo_gasmask", p_char_lth, f_top=0.66, f_bot=-0.06, az_max=0.43 * math.pi, offset_m=0.0205)
     # Twin copper goggle bezels + glowing quartz lenses (Right lens split by a jagged amber fracture bar!)
     lens_parts: List[Part] = []
     for cj_idx, tg_l, is_cracked in ((7, "R", True), (15, "L", False)):
         c_ey = Q_cr[4, cj_idx] + fwd_h * 0.005
-        bez = rosette(f"{px}_retort_bez_{tg_l}", c_ey, fwd_h, left_h, 0.024, p_copper, n=12, thick=0.012, rigid_joint="Head")
-        lns = rosette(f"{px}_retort_lens_{tg_l}", c_ey + fwd_h * 0.006, fwd_h, left_h, 0.018, p_quartz, n=12, thick=0.006, rigid_joint="Head")
+        bez = rosette(f"{px}_davo_bez_{tg_l}", c_ey, fwd_h, left_h, 0.024, p_copper, n=12, thick=0.012, rigid_joint="Head")
+        lns = rosette(f"{px}_davo_lens_{tg_l}", c_ey + fwd_h * 0.006, fwd_h, left_h, 0.018, p_quartz, n=12, thick=0.006, rigid_joint="Head")
         lns.pbr = {"emissive": "#ff9d2e" if is_cracked else "#4ef075", "emissive_energy": 2.3}
         lens_parts.extend([bez, lns])
         if is_cracked:
-            crack_bar = lib.capped_tube(f"{px}_retort_crack_scar", [c_ey + fwd_h * 0.010 - left_h * 0.016 - up_h * 0.014, c_ey + fwd_h * 0.011 + left_h * 0.004, c_ey + fwd_h * 0.010 + left_h * 0.015 + up_h * 0.015], 0.0028, 0.0028, p_copper, n=6, rigid_joint="Head")
+            crack_bar = lib.capped_tube(f"{px}_davo_crack_scar", [c_ey + fwd_h * 0.010 - left_h * 0.016 - up_h * 0.014, c_ey + fwd_h * 0.011 + left_h * 0.004, c_ey + fwd_h * 0.010 + left_h * 0.015 + up_h * 0.015], 0.0028, 0.0028, p_copper, n=6, rigid_joint="Head")
             lens_parts.append(crack_bar)
     snout_c = Q_cr[9, 11] + fwd_h * 0.018
-    filter_can = blob(f"{px}_retort_snout", snout_c, (0.036, 0.040, 0.045), p_copper, n=12, rows=6, out=fwd_h, rigid_joint="Head")
-    items.append(compile_bdt_piece(f"{px}_boss_retort_gashood", "Cracked Quartz-Lens Gas Hood & Copper Respirator", "head",
-                                   [cr_hood, cr_mask, filter_can] + lens_parts, covers_hair=True, covers_face=True, role="important_npc"))
+    filter_can = blob(f"{px}_davo_snout", snout_c, (0.036, 0.040, 0.045), p_copper, n=12, rows=6, out=fwd_h, rigid_joint="Head")
+    # The crack across his face (question 7's default): a copper-brazed fissure over the mask from the left brow,
+    # through the cracked right lens's bezel, down to the right of the jaw, the name he is known by
+    face_crack_pts = [Q_cr[r_c, c_c] + fwd_h * 0.0042 for r_c, c_c in ((1, 15), (2, 13), (3, 12), (4, 10), (6, 8), (7, 7), (9, 6), (10, 5))]
+    face_crack = lib.capped_tube(f"{px}_davo_face_crack", face_crack_pts, 0.0030, 0.0024, p_copper, n=6, rigid_joint="Head")
+    face_crack.no_conform = True
+    items.append(compile_bdt_piece(f"{px}_boss_davo_gashood", "Cracked Davo's Cracked Quartz-Lens Gas Hood & Copper Respirator", "head",
+                                   [cr_hood, cr_mask, filter_can, face_crack] + lens_parts, covers_hair=True, covers_face=True, role="important_npc"))
 
     # Torso: Charred foundry coat + sculpted 2-sided SCORCHED LOCUS ASBESTOS/LEATHER ALCHEMIST APRON + COPPER CONDENSER-COIL SHOULDER RIG!
-    tr_cr = torso_tube(f"{px}_retort_coat", core.TOP - 0.008, core.KNEE + 0.04, 0.024, p_char_lth, n=44, rows=20, hang_from=core.WAIST - 0.02, flare=0.11)
-    slv_cr = lib.tapered_sleeves(f"{px}_retort", p_char_lth, end="wrist")
+    tr_cr = torso_tube(f"{px}_davo_coat", core.TOP - 0.008, core.KNEE + 0.04, 0.024, p_char_lth, n=44, rows=20, hang_from=core.WAIST - 0.02, flare=0.11)
+    slv_cr = lib.tapered_sleeves(f"{px}_davo", p_char_lth, end="wrist")
     lib.pre_expand_trunk_for_sleeves(tr_cr, slv_cr)
-    apron_cr = sculpted_chest_plate_over_trunk(f"{px}_retort_asbestos_apron", tr_cr, p_asbestos, core.TOP - 0.030, core.KNEE + 0.06, ang_span=(0.66 * math.pi, 1.34 * math.pi), clearance=0.0115, rows=13, cols=20)
+    apron_cr = sculpted_chest_plate_over_trunk(f"{px}_davo_asbestos_apron", tr_cr, p_asbestos, core.TOP - 0.030, core.KNEE + 0.06, ang_span=(0.66 * math.pi, 1.34 * math.pi), clearance=0.0115, rows=13, cols=20)
     apron_cr.custom_pbr_fn = pbr_scorched_alchemist_retort("#362318", "#aba493", "#c4643a", acid_glow=True)
 
     # Helical 3D copper condenser-coil rig over Left (`+X`) shoulder & upper chest + brass pressure gauge!
@@ -1685,26 +1862,26 @@ def build_3_bandit_bosses_for_sex(s: str) -> Tuple[List[Dict[str, Any]], Dict[st
         ], dtype=np.float64)
         p_surf_c, n_surf_c = lib.anchor_on_part([tr_cr, apron_cr], tgt_c, sink=-0.010)
         coil_pts.append(p_surf_c + n_surf_c * (0.006 * (1.0 + math.cos(ang_c))) + np.array([0.0, 0.0, 0.008 * math.sin(ang_c)]))
-    copper_coil = lib.capped_tube(f"{px}_retort_condenser_coil", coil_pts, 0.0095, 0.0095, p_copper, n=8, rigid_joint="Spine2")
+    copper_coil = lib.capped_tube(f"{px}_davo_condenser_coil", coil_pts, 0.0095, 0.0095, p_copper, n=8, rigid_joint="Spine2")
     copper_coil.no_conform = True
-    pld_cr_R = pf.forged_pauldrons(f"{px}_retort_pldR", p_copper, p_char_lth, sides=(R,), lames=3, haute_piece=False)
+    pld_cr_R = pf.forged_pauldrons(f"{px}_davo_pldR", p_copper, p_char_lth, sides=(R,), lames=3, haute_piece=False)
     p_gauge, n_gauge = lib.anchor_on_part([apron_cr], chest_front(core.CHEST + 0.03, 0.028, x=-0.055), sink=-0.005)
-    gauge_r = rosette(f"{px}_retort_gauge", p_gauge, n_gauge, np.array([1.0, 0.0, 0.0]), 0.024, p_tasa_brass, n=12, thick=0.010, rigid_joint="Spine2")
+    gauge_r = rosette(f"{px}_davo_gauge", p_gauge, n_gauge, np.array([1.0, 0.0, 0.0]), 0.024, p_tasa_brass, n=12, thick=0.010, rigid_joint="Spine2")
     gauge_r.no_conform = True
-    belt_cr = lib.proud_waist_belt(f"{px}_retort_belt", core.WAIST - 0.036, core.WAIST + 0.032, p_char_lth, [tr_cr, apron_cr])
+    belt_cr = lib.proud_waist_belt(f"{px}_davo_belt", core.WAIST - 0.036, core.WAIST + 0.032, p_char_lth, [tr_cr, apron_cr])
 
-    torso_cr_ent = compile_bdt_piece(f"{px}_boss_retort_coil_apron", "Scorched Locus Asbestos Alchemist Apron & Copper Condenser-Coil Rig", "torso",
+    torso_cr_ent = compile_bdt_piece(f"{px}_boss_davo_coil_apron", "Scorched Locus Asbestos Alchemist Apron & Copper Condenser-Coil Rig", "torso",
                                      [tr_cr, slv_cr, apron_cr, copper_coil, pld_cr_R, gauge_r, belt_cr], role="important_npc")
     items.append(torso_cr_ent)
 
-    items.append(compile_bdt_piece(f"{px}_boss_retort_asbestos_gauntlets", "Scorched Mineral-Asbestos & Copper-Riveted Acid Gauntlets", "gloves",
+    items.append(compile_bdt_piece(f"{px}_boss_davo_asbestos_gauntlets", "Scorched Mineral-Asbestos & Copper-Riveted Acid Gauntlets", "gloves",
                                    pf.full_gloves(f"{px}_cr_glv", p_asbestos, p_char_lth, f0=0.44, ease=0.015, knuckle_paint=p_copper), role="important_npc"))
     legs_cr, boots_cr = lib.tucked_trousers_and_boots(f"{px}_cr_legs", f"{px}_cr_boots", p_char_lth, p_char_lth, p_asbestos, paint_cuff=p_copper, boot_top=0.44)
     tas_cr = thigh_scrap_tassets(f"{px}_cr", legs_cr, p_asbestos, custom_fn=pbr_scorched_alchemist_retort("#362318", "#aba493", "#c4643a", acid_glow=True))
-    items.append(compile_bdt_piece(f"{px}_boss_retort_scorched_breeches", "Acid-Scorched Foundry Breeches & Asbestos Thigh-Guards", "legs", legs_cr + tas_cr, legged=True, role="important_npc"))
-    items.append(compile_bdt_piece(f"{px}_boss_retort_foundry_boots", "Copper-Buckled Acid-Proof Locus Foundry Boots", "feet", boots_cr, role="important_npc"))
+    items.append(compile_bdt_piece(f"{px}_boss_davo_scorched_breeches", "Acid-Scorched Foundry Breeches & Asbestos Thigh-Guards", "legs", legs_cr + tas_cr, legged=True, role="important_npc"))
+    items.append(compile_bdt_piece(f"{px}_boss_davo_foundry_boots", "Copper-Buckled Acid-Proof Locus Foundry Boots", "feet", boots_cr, role="important_npc"))
 
-    # Back: Twin fractional distillation retorts (intact glowing green + wire-bound glowing amber "Cracked Retort") + gooseneck coil
+    # Back: Twin fractional distillation retorts (intact glowing green + wire-bound glowing amber cracked retort) + gooseneck coil
     pad_cr, oc_cr = lib.dorsal_pack_pad(f"{px}_cr_pack", torso_cr_ent, p_char_lth, w_pad=0.18, h_pad=0.20)
     mat_cr = dorsal_lashing_mat(f"{px}_cr_pack", oc_cr, p_asbestos)
     ret_l = blob(f"{px}_cr_retort_L", oc_cr + np.array([0.052, 0.010, -0.01]), (0.068, 0.060, 0.165), p_vitriol, n=14, rows=7, out=BACK_DIR, rigid_joint="Spine2")
@@ -1714,20 +1891,20 @@ def build_3_bandit_bosses_for_sex(s: str) -> Tuple[List[Dict[str, Any]], Dict[st
     p_sw_l, _ = lib.anchor_on_part([ret_l], oc_cr + np.array([0.052, 0.022, 0.10]), sink=0.005)
     p_sw_r, _ = lib.anchor_on_part([ret_r], oc_cr + np.array([-0.052, 0.022, 0.10]), sink=0.005)
     swan_arc = lib.capped_tube(f"{px}_cr_swan_neck", [p_sw_l, 0.5 * (p_sw_l + p_sw_r) + np.array([0.0, 0.014, 0.048]), p_sw_r], 0.012, 0.012, p_copper, n=10, rigid_joint="Spine2")
-    items.append(compile_bdt_piece(f"{px}_boss_retort_alembic_rig", "Twin Fractional Naphtha Carboys & Copper Gooseneck Alembic", "back",
+    items.append(compile_bdt_piece(f"{px}_boss_davo_alembic_rig", "Twin Fractional Naphtha Carboys & Copper Gooseneck Alembic", "back",
                                    lock_dorsal_parts([pad_cr, mat_cr, ret_l, ret_r, swan_arc]), role="important_npc"))
 
     cr_rec: Dict[str, Any] = {
         "type": "important_npc", "char_type": "important_npc", "role": "important_npc",
-        "primary_sex": "female",
+        "primary_sex": "male",
         "region": "bf06_glasseaters",
-        "label": "\"The Cracked Retort\" · Master Alchemist-Outlaw of BF-06 Glass-Eaters",
-        "head": f"{px}_boss_retort_gashood",
-        "torso": f"{px}_boss_retort_coil_apron",
-        "gloves": f"{px}_boss_retort_asbestos_gauntlets",
-        "legs": f"{px}_boss_retort_scorched_breeches",
-        "feet": f"{px}_boss_retort_foundry_boots",
-        "back": f"{px}_boss_retort_alembic_rig",
+        "label": "Cracked Davo · Boss of the BF-06 Glass-Eaters",
+        "head": f"{px}_boss_davo_gashood",
+        "torso": f"{px}_boss_davo_coil_apron",
+        "gloves": f"{px}_boss_davo_asbestos_gauntlets",
+        "legs": f"{px}_boss_davo_scorched_breeches",
+        "feet": f"{px}_boss_davo_foundry_boots",
+        "back": f"{px}_boss_davo_alembic_rig",
         "hold": {"R": "bdt_naphtha_fire_pot"},
         "ancestry": {"asian": 0.45, "caucasian": 0.35, "african": 0.20},
         "skin": ["#c7966c"],
@@ -1737,7 +1914,7 @@ def build_3_bandit_bosses_for_sex(s: str) -> Tuple[List[Dict[str, Any]], Dict[st
     }
     if s == "m":
         cr_rec["beard"] = None
-    boss_outfits["boss_cracked_retort_bf06"] = cr_rec
+    boss_outfits["boss_cracked_davo_bf06"] = cr_rec
 
     # -------------------------------------------------------------------------------------------------------
     # BOSS 3: `boss_unit_zero_nine_bf07` ("Unit Zero-Nine", Boss of `BF-07` Tin-Skulls)
@@ -1860,11 +2037,26 @@ NEW_4_TIER_SHARES: List[Tuple[str, float]] = [
     ("bf05_solta_pan_deserter",   0.050000),
     ("bf07_tin_skull_mimic",      0.050000),
     ("bf07_godsgate_scrap_sniper", 0.050000),
+    # W1: the lieutenants, one in about a dozen of the band
+    ("bf05_salt_thirster_lieutenant", 0.010000),
+    ("bf07_tin_skull_lieutenant",     0.010000),
 ]
+
+# W0 (PLAN-BANDIT-OUTFITS-AND-PROPS.md 2.1): a band's members are bodied by their home people (KChar.home_people)
+BODY_FROM: Dict[str, Any] = {
+    "bf05_salt_thirster_raider":     [["dasri", 0.5], ["catch_twins_caravaneers", 0.5]],
+    "bf05_solta_pan_deserter":       [["dasri", 0.5], ["catch_twins_caravaneers", 0.5]],
+    "bf05_salt_thirster_lieutenant": [["dasri", 0.5], ["catch_twins_caravaneers", 0.5]],
+    "bf07_tin_skull_mimic":          "catch_twins_caravaneers",
+    "bf07_godsgate_scrap_sniper":    "catch_twins_caravaneers",
+    "bf07_tin_skull_lieutenant":     "catch_twins_caravaneers",
+    # W2 (BF-06): the legacy Glass-Eater raider tier is bodied by the band's home people too
+    "bf_retort_raider":              "yuni",
+}
 
 BOSS_ZERO_TIERS: List[Tuple[str, str]] = [
     ("boss_dry_tongue_bf05",     "\"Dry-Tongue\" · Chieftain of the BF-05 Salt-Thirsters"),
-    ("boss_cracked_retort_bf06", "\"The Cracked Retort\" · Master Alchemist-Outlaw of BF-06 Glass-Eaters"),
+    ("boss_cracked_davo_bf06", "Cracked Davo · Boss of the BF-06 Glass-Eaters"),
     ("boss_unit_zero_nine_bf07", "\"Unit Zero-Nine\" · High Mimic-Lord of the BF-07 Tin-Skulls"),
 ]
 
@@ -1898,7 +2090,7 @@ def assemble_complete_bandits_people(
     pos_old = [[str(t), float(w)] for t, w in ppl["tiers"] if float(w) > 0.0]
     zero_old = [[str(t), 0.0] for t, w in ppl["tiers"] if float(w) <= 0.0 and str(t) not in boss_m]
 
-    new_sum = sum(w for _, w in NEW_4_TIER_SHARES)  # 0.200000
+    new_sum = sum(w for _, w in NEW_4_TIER_SHARES)  # 0.220000
     old_sum = sum(w for _, w in pos_old)            # 1.000000
     scale_old = (1.0 - new_sum) / old_sum
 
@@ -1919,6 +2111,13 @@ def assemble_complete_bandits_people(
         t_labels[tid] = new4_m[tid]["label"]
         ppl["outfits"]["male"][tid] = new4_m[tid]
         ppl["outfits"]["female"][tid] = new4_f[tid]
+        if tid in BODY_FROM:
+            ppl["outfits"]["male"][tid]["body_from"] = BODY_FROM[tid]
+            ppl["outfits"]["female"][tid]["body_from"] = BODY_FROM[tid]
+    for tid, bf in BODY_FROM.items():
+        for sx in ("male", "female"):
+            if tid in ppl["outfits"][sx]:
+                ppl["outfits"][sx][tid]["body_from"] = bf
     for tid, lbl in BOSS_ZERO_TIERS:
         t_labels[tid] = lbl
         ppl["outfits"]["male"][tid] = boss_m[tid]
@@ -1956,7 +2155,7 @@ def run_strict_bandits_audit(
 
     # 2. Verify all 23 tiers (20 positive + 3 zero-share bosses strictly last) & M/F outfit parity
     pos_s = [Decimal(str(w)) for _, w in people_entry["tiers"] if float(w) > 0.0]
-    assert len(pos_s) == 20 and sum(pos_s) == Decimal("1.000000"), f"Bad positive tiers: len={len(pos_s)}, sum={sum(pos_s)}"
+    assert len(pos_s) == 16 + len(NEW_4_TIER_SHARES) and sum(pos_s) == Decimal("1.000000"), f"Bad positive tiers: len={len(pos_s)}, sum={sum(pos_s)}"
     seen_z = False
     for tid, w in people_entry["tiers"]:
         if float(w) == 0.0:
@@ -1965,7 +2164,7 @@ def run_strict_bandits_audit(
             raise AssertionError(f"Positive tier '{tid}' placed after 0.0 boss tier!")
     assert [t for t, w in people_entry["tiers"] if float(w) == 0.0][-3:] == [
         "boss_dry_tongue_bf05",
-        "boss_cracked_retort_bf06",
+        "boss_cracked_davo_bf06",
         "boss_unit_zero_nine_bf07",
     ]
 
@@ -2020,7 +2219,7 @@ def run_strict_bandits_audit(
     assert avg_kb < 350.0, f"Average garment `.glb` {avg_kb:.1f} KB exceeds 350 KB cap!"
     print(
         f"[AUDIT PASS] {len(male_items)}M + {len(female_items)}F = {len(all_garments)} `bdt_*` 1K PBR garments "
-        f"(avg {avg_kb:.1f} KB < 350 KB), 20 crowd tiers + 3 bosses, & `bdt_dust_cloak_culvert_cleaver.glb` verified!"
+        f"(avg {avg_kb:.1f} KB < 350 KB), {16 + len(NEW_4_TIER_SHARES)} crowd tiers + 3 bosses, & `bdt_dust_cloak_culvert_cleaver.glb` verified!"
     )
 
 
@@ -2030,7 +2229,10 @@ def _worker_compile_bandit_batch(job_kind: str, sex: str) -> Any:
         if job_kind == "legacy16":
             return build_legacy_16_bandits_for_sex(sex)
         if job_kind == "new4":
-            return build_4_new_basin_raider_tiers_for_sex(sex)
+            # W8's four basin tiers and W1's two lieutenants, one job
+            i4, o4 = build_4_new_basin_raider_tiers_for_sex(sex)
+            i2, o2 = build_2_lieutenant_tiers_for_sex(sex)
+            return i4 + i2, {**o4, **o2}
         if job_kind == "bosses3":
             return build_3_bandit_bosses_for_sex(sex)
         raise ValueError(f"Unknown job_kind={job_kind}")
@@ -2042,7 +2244,7 @@ def main() -> None:
         print(">>> [1/3] Sculpting 1K PBR `bdt_dust_cloak_culvert_cleaver.glb` weapon prop...")
         props_list = [build_culvert_cleaver_prop()]
 
-    print(">>> [2/3] Compiling 216 M+F `bdt_*` 1K PBR garments across ProcessPoolExecutor(max_workers=6)...")
+    print(">>> [2/3] Compiling 240 M+F `bdt_*` 1K PBR garments across ProcessPoolExecutor(max_workers=6)...")
     jobs = [
         ("legacy16", "m"), ("new4", "m"), ("bosses3", "m"),
         ("legacy16", "f"), ("new4", "f"), ("bosses3", "f"),

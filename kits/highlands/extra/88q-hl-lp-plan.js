@@ -73,7 +73,7 @@ const LPPLAN=(function(){
    if(B.sail)out.push(P.box('oilskin',...pt(a,body*.12,0,top+B.mast*.45),.06,B.mast*.45,B.beam*1.3,a.ry,{c:'#b8b2a0'}),
     P.box('hl:wood',...pt(a,body*.12,0,top+B.mast*.92),.1,.1,B.beam*1.5,a.ry));}
   if(B.mast&&o.burned){const q=pt(a,body*.12,0,top);out.push(P.cyl('poplar',q[0],q[1]-.3,q[2],.2,B.mast*.35,0,{c:CHAR}));}
-  if(B.gun&&!o.burned){const q=pt(a,body/2-.2,0,top);out.push(P.box('hl:wood',q[0],q[1],q[2],.3,.5,.3,a.ry,{c:'#5a4632'}),P.cyl('bronze',...pt(a,body/2+.2,0,top+.6),.16,.9,a.ry,{rx:PI/2}));}
+  if(B.gun&&!o.burned){const q=pt(a,body/2-.2,0,top);out.push(P.box('hl:wood',q[0],q[1],q[2],.3,.5,.3,a.ry,{c:'#5a4632'}),P.cyl('bronze',...pt(a,body/2-.2,0,top+.58),.16,.9,a.ry,{rx:PI/2}));}   /* the barrel on its mount (a turned cylinder runs out from its base) */
   if(B.deckhouse){out.push(P.box('hl:wood',...pt(a,0,0,top-.1),body,.12,B.beam-.2,a.ry,{c:o.burned?CHAR:'#6e6a64'}));
    if(!o.burned)out.push(P.box('salvage',...pt(a,-body*.25,0,top),5,2.2,B.beam*.6,a.ry,{c:'#8a8e90'}),P.hip('salvage',...pt(a,-body*.25,0,top+2.2),5.4,.5,B.beam*.66,a.ry,{c:'#8a8e90'}));}
   return out;
@@ -163,6 +163,7 @@ const LPPLAN=(function(){
   if(!shattered&&nWard&&S.len>.8){const eave=Math.min(b.h-.3,2.4);
    for(let i=0;i<nWard;i++){const p=onS(S,(i+.5)/nWard,.25);
     out.push(P.box('rope',p.x,eave-1.0,p.z,.03,1.0,.03,0));
+    {const g=onS(S,(i+.5)/nWard,.14);out.push(P.box('hl:wood',g.x,eave-.04,g.z,S.along?.05:.3,.05,S.along?.3:.05,0,{c:'#4a3a2a'}));}   /* the peg in the wall it hangs from */
     for(let k=0;k<2;k++)out.push(P.cyl('bronze',p.x,eave-.35-k*.42,p.z,.2,.03,p.ry,{rx:PI/2}));}}
   /* the season post beside the street door: a notch for every season */
   {const p=seat(R,b,occ,'S',S.len>1.6?.1:.5,.55,.4,.4,true,['E','W']);if(p){out.push(P.cyl('poplar',p.x,0,p.z,.22,2.2,0,{c:'#cfc4a8'}));
@@ -209,8 +210,8 @@ const LPPLAN=(function(){
   bw_shutters(){},
   bw_barred(p,b,out,R,side){for(const o of (R.openings||[]))if(o.kind==='window'&&sideOf(o,b)===side){const a={x:o.x,z:o.z,ry:o.ry};
    for(let i=0;i<3;i++)out.push(P.box('salvage',...pt(a,(i-1)*o.w/3,.12,o.y+o.y0),.04,o.y1-o.y0,.04,a.ry,{c:'#2e2e30'}));}},
-  bw_upturnedboat(p,b,out){for(const s of[-1,1])out.push(P.box('poplar',...pt(p,s*2.6,0),.2,.6,1.4,p.ry));out.push(...boat('bw_uska',{x:p.x,y:.6,z:p.z,ry:p.ry},{keelUp:true}));},
-  bw_hookboat(p,b,out){for(const s of[-1,1])out.push(P.box('poplar',...pt(p,s*2.6,0),.2,.4,1.4,p.ry));
+  bw_upturnedboat(p,b,out){for(const s of[-1,1])out.push(P.box('poplar',...pt(p,s*2.6,0),.2,.6,2.6,p.ry));   /* under both gunwales (beam 2.4) */out.push(...boat('bw_uska',{x:p.x,y:.6,z:p.z,ry:p.ry},{keelUp:true}));},
+  bw_hookboat(p,b,out){for(const s of[-1,1])out.push(P.box('poplar',...pt(p,s*2.6,0),.2,.5,1.4,p.ry));   /* up to the keel (0.95 + 0.55 - 1.0) */
    out.push(...boat('bw_uska',{x:p.x,y:.95,z:p.z,ry:p.ry},{}));
    for(let i=0;i<3;i++)out.push(P.box('salvage',...pt(p,-2+i*2,1.4,1.2),.06,.5,.3,p.ry,{c:'#3a3a3c'}));}
  };

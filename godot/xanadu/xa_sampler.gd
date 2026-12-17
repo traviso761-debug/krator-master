@@ -386,12 +386,18 @@ const STREAM_BIN := 64.0
 var stream_bins := {}               # Vector2i -> Array of [ax, az, bx, bz, half width]
 
 
+## (again once the rivers are meandered and widened: xanadu_open.gd calls it after carve_rivers)
 func _bin_streams() -> void:
+	var bins := {}                      # (built aside, then swapped in: grass workers may be reading the last)
 	for S_v: Variant in (ground.get("region_streams") as Array):
 		var S: Dictionary = S_v
 		var pts: Array = S["pts"]
 		var hw := 0.5 * float(S.get("w", 2.0)) + 0.8
+		var wq: Variant = S.get("wq")
+		var has_wq := wq is PackedFloat32Array and (wq as PackedFloat32Array).size() == pts.size()
 		for k in range(pts.size() - 1):
+			if has_wq:
+				hw = 0.5 * maxf((wq as PackedFloat32Array)[k], (wq as PackedFloat32Array)[k + 1]) + 0.8
 			var ax := float(pts[k][0])
 			var az := float(pts[k][1])
 			var bx := float(pts[k + 1][0])
@@ -402,7 +408,8 @@ func _bin_streams() -> void:
 			var j1 := floori((maxf(az, bz) + hw) / STREAM_BIN)
 			for j in range(j0, j1 + 1):
 				for i in range(i0, i1 + 1):
-					(stream_bins.get_or_add(Vector2i(i, j), []) as Array).append([ax, az, bx, bz, hw])
+					(bins.get_or_add(Vector2i(i, j), []) as Array).append([ax, az, bx, bz, hw])
+	stream_bins = bins
 
 
 func in_stream(x: float, z: float) -> bool:

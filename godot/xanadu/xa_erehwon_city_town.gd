@@ -348,6 +348,8 @@ func _build_alph_stream(parent: Node3D, h_fn: Callable) -> int:
 	mat.set_shader_parameter("roughness", 0.06)
 	mat.set_shader_parameter("margin", 0.3)
 	mat.set_shader_parameter("use_bake", KWaterBake.on())
+	if m.has_meta("flow_tex"):
+		KWaterBake.flow_tex_material(mat, m.get_meta("flow_tex"))
 	var mi := MeshInstance3D.new()
 	mi.name = "StreamWater"
 	mi.mesh = m

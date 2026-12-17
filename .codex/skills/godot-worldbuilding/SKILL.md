@@ -44,12 +44,15 @@ Read [references/pitfalls.md](./references/pitfalls.md) before writing or debugg
    & "C:\Users\travi\Downloads\Godot_v4.7.2-stable_win64_console.exe" --headless --path godot -s res://tests/kits/kits_lighting_test.gd
    ```
    - Every native settlement test should drive a real `CharacterBody3D` (`move_and_slide()`) across thresholds, stairs, circular landings (`90` vertical seam raycasts → `0` misses), interior vaults (upward raycast → open), and into walls/pilasters (proving solid stops), plus verify `box_npcs_vis == 0`, `off_bed_sleepers == 0`, `min_veh_sep >= 4.8 m`, `bldg_clips == 0`, and `ledger_res == 0.00000` when simulated.
+   - Copy a test's invocation, flags included, from its header: strongbow's test went 0/1 without `-- --drawn --no-grass` and passed 15/0 with them, so a runner missing a flag looks like a regression. (sweep 2026-12-16, rebuild-triage)
 4. **Render Non-Headless Vulkan Forward+ Screenshots & Visually Inspect**:
    ```powershell
    Set-Location <repo-root>
    & "C:\Users\travi\Downloads\Godot_v4.7.2-stable_win64_console.exe" --path godot res://kits_inspector.tscn '--' '--shot-batch=<abs_path>.json'
    ```
    - **Mandatory**: Quote `'--'` in PowerShell 5.1 (unquoted `--` is eaten by PowerShell stop-parsing!). On Linux VMs under `tools/harness.py lock --lane rtx`, pass `DISPLAY=:99 KRATOR_VRAM=none KRATOR_COOK=0` directly rather than `xvfb-run -a` (whose child `Xvfb` can inherit open `flock` fds if timed out), split large `llvmpipe` batches into `<= 6`-shot runs, and inspect every output `.png` with `view_file`/`read_file` to verify UV scale, roof alignment, upward sightlines, corner Z-fighting, lighting warmth, rigged NPCs/beasts, and script plaques.
+   - Shoot each round as one `--shot-batch` JSON (`{kit, piece, hide_ui, frames, out}` for `kits_inspector`) on the rtx lane and open every PNG; shoot before and after of exactly the pieces you touched, at night for lighting (`native_buildings_shots.gd --night`), with contact sheets. They caught a light leak's second cause (the probe box) and a runtime brazier drawn on builder fires that the headless tests passed. (sweep 2026-12-16, kit-ports, rebuild-triage)
+   - Put every fix behind a user-arg off switch (`--no-water-bake`, `--no-rapids`, `--no-clear-water`, `--no-rock-collision`, `--no-indoor-split`...), so the "before" shot comes from the same build as the "after". (sweep 2026-12-16, water-rollout, rebuild-triage)
 
 ## 3. Reference Checklist Before Calling Work Done
 

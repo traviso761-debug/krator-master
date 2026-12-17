@@ -323,6 +323,12 @@ Blinn highlight from the upper left), and a lit 2x2 tiling. Seams in any map, a 
 all show. Look at it before committing a set, and show the owner one sheet per batch. `--tint` shows a muted set as
 a culture would use it.
 
+Check the gaps of a set generated with a chroma key for keying-colour pixels, and a painted set for a livery that tints
+oddly: `fibre.wicker` kept its magenta key in the gaps, and `metal.plate.riveted.painted` had a four-colour paint livery
+that tinted to camouflage. Both were remade (03a6c8a40), and `tools/textures/process.py` gained `key`/`key_fill` and
+`paints`. The 28 kits and the prop and character builders that use them pick the new maps up on their next export.
+(sweep 2026-12-16, rebuild-triage; no `core/materials/README.md` exists, so it is here)
+
 ## Prompts for generated sources
 
 **What is still owed is listed in one place, `core/materials/PROMPTS-NEEDED.md`** (every undelivered texture with its

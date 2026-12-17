@@ -1,0 +1,101 @@
+extends RefCounted
+## KLPLANT's species as rule tables (lplant.gd reads them; README.md beside this file says the notation).
+## A preset's numbers are its look: lengths and radii in metres, angles in degrees. `leaf` names the card set in
+## core/materials/library and its atlas (`leaf_cells`: a 3 x 3 sheet's nine sprigs); `bark` the wood's set.
+
+
+## THE BUSH: a dense, fine-twigged shrub of 1.4 to 2 m. Five to seven stems from the root crown lean out; each axis
+## forks and side-shoots in a 137.5 deg spiral while it is young (o < 3), then breaks into leafy twigs, every twig ending
+## in a cluster of sprig cards. The interior is wood (its leaves are on the outer shell, as a real shrub's are).
+static func bush() -> Dictionary:
+	var stems := 6
+	var ax := ""
+	for i in range(stems):
+		# each stem's own draws (k from 10 * i): its lean, its turn round the crown, its first internode
+		ax += "[ /(%f + rr(-20,20,%d)) &(rr(10,34,%d)) A(rr(0.2,0.3,%d), 0) ] " % [360.0 * i / stems, 10 * i + 1, 10 * i + 2, 10 * i + 3]
+	ax += "[ &(rr(0,8,90)) A(0.26, 0) ]"
+	var lf := "rr(0.2,0.28,20)"
+	return {
+		"name": "bush",
+		"axiom": ax,
+		"angle": 30.0,
+		"tropism": Vector3.UP,
+		"tropism_e": 0.06,
+		"r_tip": 0.0022,
+		"pipe_e": 2.3,
+		"r_max": 0.05,
+		"max_gen": 7,
+		"max_modules": 9000,
+		"bark": "bark.smooth",
+		"bark_tile": 0.8,
+		"bark_tint": Color(0.58, 0.52, 0.46),
+		"leaf": "card.orchard.small",
+		"leaf_cells": 9,
+		"leaf_aspect": 0.75,
+		"leaf_lift": 0.45,
+		"leaf_out": 0.45,
+		"leaf_fold": 0.14,
+		"leaf_sphere_n": 0.55,
+		"tint": Color(0.36, 0.52, 0.24),
+		"rules": {
+			"A(l,o)": [
+				{"if": "o < 3", "p": 0.5, "then": "F(l) [ &(rr(32,58,1)) /(rr(-30,30,2)) A(l*0.8, o+1) ] /(rr(125,150,3)) F(l*0.85) [ &(rr(32,58,4)) A(l*0.76, o+1) ] /(rr(125,150,5)) A(l*0.9, o)"},
+				{"if": "o < 3", "p": 0.25, "then": "F(l) [ +(rr(16,30,6)) &(rr(4,14,7)) A(l*0.86, o+1) ] [ -(rr(16,30,8)) ^(rr(0,8,9)) A(l*0.86, o+1) ]"},
+				{"if": "o < 3", "p": 0.25, "then": "F(l) /(rr(90,150,10)) &(rr(-8,8,11)) A(l*0.93, o)"},
+				{"if": "o >= 3 and o < 6", "p": 0.6, "then": "F(l) [ &(rr(35,60,12)) L(%s) ] /(137.5) F(l*0.8) [ &(rr(35,60,13)) L(%s) ] /(137.5) A(l*0.8, o+1)" % [lf, lf]},
+				{"if": "o >= 3 and o < 6", "p": 0.4, "then": "F(l) [ +(rr(25,45,14)) A(l*0.75, o+1) ] [ -(rr(25,45,15)) L(%s) ] A(l*0.8, o+1)" % lf},
+				{"if": "o >= 6", "then": "F(l) L(%s)" % lf},
+			],
+		},
+		"end": {
+			"A(l,o)": "F(l*0.7) [ &(rr(35,55,30)) L(%s) ] [ ^(rr(30,50,31)) /(180) L(%s) ] L(%s)" % [lf, lf, lf],
+		},
+	}
+
+
+## THE TWIG SPRAY: what a host tree grows off its own wood (lplant_graft.gd): a 0.4 to 0.7 m leafy spray of fine twigs,
+## the same notation and cards as the bush, so a host's boughs end in real twigs instead of bare rod ends
+static func twigs() -> Dictionary:
+	var lf := "rr(0.2,0.3,20)"
+	return {
+		"name": "twigs",
+		"axiom": "A(rr(0.16,0.22,1), 3)",
+		"angle": 30.0,
+		"tropism": Vector3.UP,
+		"tropism_e": 0.05,
+		"r_tip": 0.0018,
+		"pipe_e": 2.3,
+		"r_max": 0.02,
+		"max_gen": 5,
+		"max_modules": 3000,
+		"bark": "bark.smooth",
+		"bark_tile": 0.8,
+		"bark_tint": Color(0.58, 0.52, 0.46),
+		"leaf": "card.orchard.small",
+		"leaf_cells": 9,
+		"leaf_aspect": 0.75,
+		"leaf_lift": 0.3,
+		"leaf_out": 0.2,
+		"leaf_fold": 0.14,
+		"leaf_sphere_n": 0.35,
+		"tint": Color(0.36, 0.52, 0.24),
+		"rules": {
+			"A(l,o)": [
+				{"if": "o < 6", "p": 0.55, "then": "F(l) [ +(rr(25,45,12)) &(rr(10,30,13)) A(l*0.8, o+1) ] [ -(rr(20,40,14)) L(%s) ] /(137.5) A(l*0.85, o+1)" % lf},
+				{"if": "o < 6", "p": 0.45, "then": "F(l) [ &(rr(35,60,15)) L(%s) ] /(137.5) F(l*0.8) [ -(rr(25,45,16)) A(l*0.75, o+1) ] A(l*0.85, o+1)" % lf},
+				{"if": "o >= 6", "then": "F(l) L(%s)" % lf},
+			],
+		},
+		"end": {
+			"A(l,o)": "F(l*0.7) [ &(rr(35,55,30)) L(%s) ] [ ^(rr(30,50,31)) /(180) L(%s) ] L(%s)" % [lf, lf, lf],
+		},
+	}
+
+
+static func by_name(n: String) -> Dictionary:
+	match n:
+		"bush":
+			return bush()
+		"twigs":
+			return twigs()
+	return {}

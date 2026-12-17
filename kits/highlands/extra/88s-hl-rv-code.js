@@ -57,7 +57,7 @@ const RVCODE=(function(){
 
  const PIECES={
   toll(seed,o){const out=[],W=o.road==null?8:o.road;
-   for(const s of[-1,1]){cairn(out,s*(W/2+1.3),0,1.2,4.2);out.push(P.box('plaster',s*(W/2+1.3),2.4,1.1,.5,.12,.02,0,{c:CHALK}));}
+   for(const s of[-1,1]){cairn(out,s*(W/2+1.3),0,1.2,4.2);out.push(P.box('plaster',s*(W/2+1.3),2.4,.83,.5,.12,.02,0,{c:CHALK}));}   /* on the cairn's face: its course at 2.4 m is r 1.2 x 0.686 */
    /* the boom: a juniper pole on a pivot post, its butt weighted with stones, chained to the far cairn */
    out.push(P.box('poplar',-W/2-.1,0,0,.3,1.4,.3,0),P.box('poplar',.6,1.3,0,W+2.4,.22,.22,0,{c:'#6a5038'}));
    out.push(P.box('basalt',-W/2-1.1,1.0,0,.8,.6,.6,0,{c:STONE}));
@@ -179,7 +179,7 @@ const RVCODE=(function(){
   vault(seed,o){const out=[],W=7;
    out.push(P.box('basalt',0,0,-1.6,W+2,4.4,3.2,0,{c:'#6a655e'}),P.box('basalt',-W/2+.4,0,.1,1.2,3.6,.6,0,{c:'#6a655e'}),P.box('basalt',W/2-.4,0,.1,1.2,3.6,.6,0,{c:'#6a655e'}));
    out.push(P.box('hl:wood',0,0,.12,1.3,2.1,.08,0,{c:'#4a3a2a'}),P.box('salvage',0,1.0,.18,1.3,.06,.04,0,{c:IRON}),P.box('salvage',0,1.6,.18,1.3,.06,.04,0,{c:IRON}));
-   out.push(P.box('plaster',.95,1.4,.17,.3,.3,.02,0,{c:CHALK}));
+   out.push(P.box('plaster',.95,1.4,.01,.3,.3,.02,0,{c:CHALK}));   /* chalked on the rock face by the door (the face is z 0) */
    const F=fill([{good:'silver',kg:o.kg==null?150:o.kg}]),n=F[0].n;
    for(let i=0;i<n;i++)unit(out,'strongbox',-W/2+1.8+(i%6)*.52,.0+Math.floor(i/6)*.3,1.0,0,'silver',i);
    return{out,w:W+2,d:4.6,counts:{silver:{n,container:'strongbox',kg:o.kg==null?150:o.kg}}};}

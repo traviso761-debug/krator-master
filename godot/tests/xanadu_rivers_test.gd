@@ -62,6 +62,34 @@ func walk(region: RefCounted, pts: Array) -> Array:
 	return out
 
 
+## [bed points whose ground a town cut moves over 5 cm from the world's own, bed points inside a cut's box]
+func town_beds(region: RefCounted, rivers: Array) -> Vector2i:
+	var tc: Array = region.get("town_cuts")
+	var moved := 0
+	var nb := 0
+	for S_v: Variant in rivers:
+		for w_v: Variant in walk(region, (S_v as Dictionary)["pts"]):
+			var w: Array = w_v
+			if bool(w[4]):
+				continue
+			var p := Vector2(float(w[0]), float(w[1]))
+			var under := false
+			for r_v: Variant in tc:
+				if ((r_v as Dictionary)["box"] as Rect2).has_point(p):
+					under = true
+					break
+			if not under or not bool(region.call("river_in_bed", p.x, p.y)):
+				continue
+			var t: float = region.call("height_at", p.x, p.y)
+			region.set("town_cuts", [])
+			var v: float = region.call("height_at", p.x, p.y)
+			region.set("town_cuts", tc)
+			nb += 1
+			if absf(t - v) > 0.05:
+				moved += 1
+	return Vector2i(moved, nb)
+
+
 ## the most the water climbs over the lowest it already reached (a run restarts after a cut)
 func climb(H: PackedFloat32Array, C: Array, rev: bool) -> Vector2:
 	var lo := INF
@@ -194,6 +222,15 @@ func _process(_dt: float) -> bool:
 			bad_cut.append("%s %.0f%% (from %s, ends %s)" % [S["id"], fc * 100.0, str(S["pts"][0]), str((region.get("riv_ends") as Dictionary).get(str(S["id"]), {}))])
 	ok("downhill: no river's water climbs over %.1f m from source to mouth" % CLIMB_MAX, bad_climb.is_empty(), ", ".join(bad_climb))
 	ok("  negative: walked mouth to source, every river falling over 20 m climbs at least %.1f m" % worst_rev, worst_rev > 5.0)
+	# THE TOWNS' CUTS KEEP THE BEDS (krator/xa_region_ground.gd _carve_h): a lake town's or a site's page ground, cut into the
+	# world's last, lay over the rivers' beds (xd.river.0 climbing 1.97 m by Lake Erehwon, xd.river.9 out of a 2 m pit): on every
+	# river's bed under a cut the ground is the world's own (within 5 cm); negative: with the beds not kept, the cuts move them
+	var tb := town_beds(region, rivers)
+	ok("the towns' cuts keep the rivers' beds (%d bed points under a cut)" % tb.y, tb.y > 0 and tb.x == 0, "%d moved" % tb.x)
+	region.set("town_keep_beds", false)
+	var tbn := town_beds(region, rivers)
+	region.set("town_keep_beds", true)
+	ok("  negative: with the beds not kept the cuts move them", tbn.x >= 10, "%d of %d moved" % [tbn.x, tbn.y])
 	# THE ENDS (the owner, 2026-12-08: "make sure all rivers reach their destination / origin completely ... esp alph at lake
 	# erehwon"): every mouth in water, on another river or in its own pond; the Ālph's source out in Lake Erehwon's water
 	var ends: Dictionary = region.get("riv_ends")
@@ -227,6 +264,40 @@ func _process(_dt: float) -> bool:
 		bad_cut.is_empty(), ", ".join(bad_cut))
 	var fs := inc_side_all / maxf(float(n_side), 1.0)
 	ok("  negative: 250 m to one side the same test finds a channel at %.0f%% of points" % (fs * 100.0), fs < 0.5)
+	# NO RIBBON ON A LAKE'S SURFACE (the owner, 2026-12-14: the Ālph ran over Lake Theodiga): no point of any river's drawn runs
+	# (eh_region_ground.stream_runs) lies under a lake's or laguna's water
+	var wet_drawn: Array = []
+	var n_runs := 0
+	for S_v: Variant in rivers:
+		for run_v: Variant in (region.call("stream_runs", S_v) as Array):
+			n_runs += 1
+			for p_v: Variant in (run_v as Array):
+				if not (region.call("lake_at", float(p_v[0]), float(p_v[1])) as Dictionary).is_empty():
+					wet_drawn.append("%s (%.0f, %.0f)" % [str((S_v as Dictionary)["id"]), float(p_v[0]), float(p_v[1])])
+					break
+	ok("no river's drawn run lies under a lake's water (%d runs)" % n_runs, wet_drawn.is_empty() and n_runs >= rivers.size(), ", ".join(wet_drawn.slice(0, 6)))
+	# negatives: a stream laid across Lake Theodiga's reservoir (its axis, upstream of the dam) breaks there; the same stream moved
+	# onto the dry ground beside it keeps every point
+	var dam: Dictionary = region.get("dam")
+	if not dam.is_empty():
+		var dc: Vector2 = dam["c"]
+		var dd: Vector2 = dam["d"]
+		var dn: Vector2 = dam["n"]
+		var wet_pts: Array = []
+		for k in 9:
+			var q := dc - dd * (300.0 + 40.0 * k)
+			wet_pts.append([q.x, q.y])
+		var wet_runs: Array = region.call("stream_runs", {"id": "t.wet", "pts": wet_pts})
+		var wet_n := 0
+		for r_v: Variant in wet_runs:
+			wet_n += (r_v as Array).size()
+		ok("  negative: a stream across the reservoir is not drawn there (%d of 9 points drawn)" % wet_n, wet_n == 0)
+		var dry_pts: Array = []
+		for k in 9:
+			var q := dc + dn * 1400.0 + dd * (40.0 * k)     # the east bench, ~620 m over the foot
+			dry_pts.append([q.x, q.y])
+		var dry_runs: Array = region.call("stream_runs", {"id": "t.dry", "pts": dry_pts})
+		ok("  negative: the same stream on dry ground beside it keeps its 9 points in one run", dry_runs.size() == 1 and (dry_runs[0] as Array).size() == 9)
 	print("%d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
 	return true

@@ -435,7 +435,7 @@ func place_runtime_glb_node(parent: Node3D, glb_path: String, node_name: String,
 		town_root.add_child(bundle_root)
 		_glb_cache[glb_path] = bundle_root
 
-	var src := bundle_root.find_child(node_name, true, false)
+	var src := KratorGltfNames.find_named(bundle_root, node_name)
 	if src == null or not (src is Node3D):
 		return null
 	var n3 := (src as Node3D).duplicate() as Node3D

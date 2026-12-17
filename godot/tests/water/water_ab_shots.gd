@@ -151,9 +151,17 @@ func _find_water() -> void:
 	print("WATER-AB: %d baked ribbons (of %d water_flow), %d shore stills (of %d water_still)" % [flows.size(), n_f, stills.size(), n_s])
 
 
+# --ab-only=flowtex: flips the flow texture alone (the vertex bake stays on: what the texture adds); else everything
 func _flip(on: bool) -> void:
+	var tex_only := str(args.get("--ab-only", "")) == "flowtex"
 	for e: Array in flows:
-		(e[1] as ShaderMaterial).set_shader_parameter("use_bake", on)
+		var fm := e[1] as ShaderMaterial
+		if fm.get_shader_parameter("flow_tex") != null:
+			fm.set_shader_parameter("use_flow_tex", on)
+		if not tex_only:
+			fm.set_shader_parameter("use_bake", on)
+	if tex_only:
+		return
 	for e: Array in stills:
 		(e[1] as ShaderMaterial).set_shader_parameter("shore", on)
 

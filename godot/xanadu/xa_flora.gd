@@ -55,8 +55,10 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 	snow_m = float((m.get("climate", {}) as Dictionary).get("snowline_permanent_m", 99999.0))
 	_keep_outs()
 	# THE LIBRARY ON A WORKER (2.7 s warm from the cook's cache, 12 s cold: krator/cook.gd), so the scene opens at once and the
-	# plants stand when it is read. The read needs the main thread's frames (a join from the main thread deadlocks it), so it
-	# fills a helper of this script, never this node: nothing joins it, and a scene closed mid-read leaves only the helper
+	# plants stand when it is read. The read needs the main thread's frames (a plain join from the main thread deadlocks it),
+	# so it fills a helper of this script, never this node, and is joined only with the render server pumped
+	# (krator/kworkers.gd): in _adopt_lib once it is done, and, tracked, by the KRunGuard autoload as the tree closes when
+	# the scene quits mid-read (left to the engine's own join it waited on it for ever: the 2026-12-15 test hangs)
 	if not FileAccess.file_exists(_lib_dir() + "protos.json") and not FileAccess.file_exists(_lib_dir() + "flora/protos.json"):
 		push_warning("flora: no library at %s" % _lib_dir())
 		return false
@@ -65,31 +67,43 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 	_lib_helper = h
 	_lib_task = WorkerThreadPool.add_task(func() -> void:
 		var t0 := Time.get_ticks_msec()
+		# a quit mid-read stops at the next step (KWorkers.drain sets cancelled() before it joins): what is read is dropped
+		var KW: GDScript = preload("res://krator/kworkers.gd")
 		h.set("lib_ok", h.call("_load_lib"))
-		if bool(h.get("lib_ok")):
+		if bool(h.get("lib_ok")) and not KW.cancelled():
 			h.call("_prune_foreign_protos")
 			var skip_w := OS.get_environment("KRATOR_XA_SKIP").split(",", false)
+			var steps: Array[Callable] = []
 			if OS.get_environment("KRATOR_XA_PASS") != "0":
 				if not skip_w.has("cypress"):
-					h.call("_clean_cypress_cones")
+					steps.append(func() -> void: h.call("_clean_cypress_cones"))
 				if not skip_w.has("soft"):
-					h.call("_soften_lib")
+					steps.append(func() -> void: h.call("_soften_lib"))
 				if not skip_w.has("trumpet"):
-					h.call("_upgrade_trumpets", not skip_w.has("libtex"))
+					steps.append(func() -> void: h.call("_upgrade_trumpets", not skip_w.has("libtex")))
 				if not skip_w.has("palm"):
-					h.call("_upgrade_palms", not skip_w.has("libtex") and not skip_w.has("libleaf"))
-				h.call("_stretch_ribbons", not skip_w.has("libtex"))
-				h.call("_upgrade_crowns", not skip_w.has("libtex") and not skip_w.has("libleaf"))
+					steps.append(func() -> void: h.call("_upgrade_palms", not skip_w.has("libtex") and not skip_w.has("libleaf")))
+				steps.append(func() -> void: h.call("_stretch_ribbons", not skip_w.has("libtex")))
+				steps.append(func() -> void: h.call("_upgrade_crowns", not skip_w.has("libtex") and not skip_w.has("libleaf")))
 				if not skip_w.has("oriental"):
-					h.set("oriental_stats", XaOrientalFlora.build_prototypes(h.get("protos"), h.get("by_species")))
+					steps.append(func() -> void: h.set("oriental_stats", XaOrientalFlora.build_prototypes(h.get("protos"), h.get("by_species"))))
 				if not skip_w.has("stations"):
-					h.set("station_stats", XaStationFlora.build_prototypes(h.get("protos"), h.get("by_species")))
-					h.call("_add_kin")
-				if not skip_w.has("opal") and XaOpal.load_mask():
-					h.set("opal_stats", XaOpal.build_protos(h.get("protos"), h.get("by_species")))
-				if not skip_w.has("gh") and XaGH.load_mask():
-					h.set("gh_stats", XaGH.build_protos(h.get("protos"), h.get("by_species")))
+					steps.append(func() -> void: h.set("station_stats", XaStationFlora.build_prototypes(h.get("protos"), h.get("by_species"))))
+					steps.append(func() -> void: h.call("_add_kin"))
+				if not skip_w.has("opal"):
+					steps.append(func() -> void:
+						if XaOpal.load_mask():
+							h.set("opal_stats", XaOpal.build_protos(h.get("protos"), h.get("by_species"))))
+				if not skip_w.has("gh"):
+					steps.append(func() -> void:
+						if XaGH.load_mask():
+							h.set("gh_stats", XaGH.build_protos(h.get("protos"), h.get("by_species"))))
+			for st: Callable in steps:
+				if KW.cancelled():
+					break
+				st.call()
 		h.set("lib_ms", Time.get_ticks_msec() - t0))
+	preload("res://krator/kworkers.gd").track(_lib_task, "xa_flora library read")
 	return true
 
 
@@ -115,7 +129,7 @@ func _prune_foreign_protos() -> void:
 
 ## the helper's read done: its prototypes are this node's, and the first lattice is asked for
 func _adopt_lib() -> void:
-	WorkerThreadPool.wait_for_task_completion(_lib_task)
+	preload("res://krator/kworkers.gd").join(_lib_task, "xa_flora library read")
 	_lib_task = -1
 	lib_ok = bool(_lib_helper.get("lib_ok"))
 	lib_ms = int(_lib_helper.get("lib_ms"))
@@ -178,6 +192,14 @@ func _adopt_lib() -> void:
 			var B := {}
 			var st := XaOH.build_protos(P, B, repo_oh, {})
 			_oh_lib = {"protos": P, "by_species": B, "stats": st}, true, "xa_flora: Oidong & High Rift")
+	# KLPLANT TWIGS ON THE KITS' TREES (krator/lplant/README.md), off unless asked: KRATOR_LPLANT_GRAFT=<species>,... grows
+	# L-system twig sprays off those species' rod boughs, one more part a prototype (awaiting the owner's look, 2026-12-15)
+	var lp_sp := OS.get_environment("KRATOR_LPLANT_GRAFT").split(",", false)
+	if lp_sp == PackedStringArray(["*"]):
+		lp_sp = PackedStringArray(by_species.keys())
+	if lib_ok and not lp_sp.is_empty():
+		var lp: Dictionary = preload("res://krator/lplant/lplant_graft.gd").graft_protos(protos, by_species, lp_sp, 1215)
+		print("xa_flora: lplant grafts: %d prototypes, %d sprays, %d triangles in %d ms" % [lp["protos"], lp["sprays"], lp["tris"], lp["ms"]])
 	_centre = Vector2(INF, INF)
 	if lib_ok:
 		_request(_eye())
@@ -2151,7 +2173,9 @@ const BARK_PBR := {
 
 const CARD_LIB := {
 	"lotus": ["lotus.albedo.webp", Rect2(0.021, 0.361, 0.314, 0.273), true, 0.0],
-	"bloom": ["bloom.albedo.webp", Rect2(0.037, 0.305, 0.440, 0.340), true, 0.0],
+	# the whole flower with a clear margin (2026-12-14: the old cell, 0.037, 0.305, 0.440, 0.340, cut its right and lower edges
+	# straight and was 77% opaque white, so the owner saw square cards in the meadow, 2.webp)
+	"bloom": ["bloom.albedo.webp", Rect2(0.016, 0.282, 0.505, 0.398), true, 0.0],
 	"orchid": ["orchid.albedo.webp", Rect2(0.352, 0.316, 0.296, 0.332), true, 0.0],
 	"star": ["star.albedo.webp", Rect2(0.342, 0.318, 0.314, 0.365), true, 0.0],
 	"anemone": ["anemone.albedo.webp", Rect2(0.340, 0.025, 0.320, 0.308), true, 0.0],
@@ -3507,9 +3531,42 @@ func _compute_staged_lattice(centre: Vector2) -> Dictionary:
 	return {"centre": centre, "pools": out, "n": n, "stages": stg_n, "opal": opal_tally, "gh": gh_tally, "oh": oh_tally, "excl_bins": excl_bins}
 
 
+## OUT OF THE RIVERS (2026-12-15): the lattices keep out of lakes and the baked wet field's wettest cells, but the drawn rivers
+## are carved where that 32 m grid does not see them, and widened by their flow (xa_region_ground.river_widths): trees, flowers
+## and stones stood in the water. Every placed instance whose foot lies in a carved river's water or within RIV_PAD m of its edge
+## is dropped here, whichever pass placed it; the lotus pads float on the lakes and keep their places. Returns the count
+const RIV_PAD := 0.6
+
+
+func _drop_in_river(P: Dictionary) -> int:
+	if region == null or not region.has_method("in_river") or OS.get_cmdline_user_args().has("--flora-in-rivers"):
+		return 0
+	var dropped := 0
+	for pkey: String in P.keys():
+		if pkey.contains("lotus") or pkey.contains("oppad"):
+			continue
+		var buf: PackedFloat32Array = P[pkey]
+		var keep := PackedFloat32Array()
+		var nk := 0
+		for k in int(buf.size() / 12):
+			if bool(region.call("in_river", buf[k * 12 + 3], buf[k * 12 + 11], RIV_PAD)):
+				dropped += 1
+				continue
+			if keep.is_empty():
+				keep.resize(buf.size())
+			for q in 12:
+				keep[nk * 12 + q] = buf[k * 12 + q]
+			nk += 1
+		if nk * 12 != buf.size():
+			keep.resize(nk * 12)
+			P[pkey] = keep
+	return dropped
+
+
 ## the Vale's lattice, then (still on the worker) each prototype's buffer split by tile: R["tiles"], tkey -> [pkey, buffer, box]
 func _compute(centre: Vector2) -> Dictionary:
 	var R: Dictionary = super._compute(centre) if OS.get_environment("KRATOR_XA_PASS") == "0" else _compute_staged_lattice(centre)
+	R["in_river"] = _drop_in_river(R["pools"])
 	if UNTILED:
 		return R
 	var P: Dictionary = R["pools"]
@@ -3667,7 +3724,7 @@ func _merge_oh() -> void:
 
 func _exit_tree() -> void:
 	if _oh_task != -1:
-		WorkerThreadPool.wait_for_task_completion(_oh_task)
+		preload("res://krator/kworkers.gd").join(_oh_task)
 		_oh_task = -1
 	if _dream_air != null and is_instance_valid(_dream_air):
 		_dream_air.queue_free()
