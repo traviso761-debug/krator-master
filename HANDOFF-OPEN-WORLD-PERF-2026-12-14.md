@@ -261,3 +261,32 @@ reads them from the glTF import data (`importer_meshes`, `cpu_surface_arrays`).
 | the city | `godot/krator/multikit_city.gd`, `godot/xsphere/xs_lake_town_build.gd` |
 | the look tiers and switches | `godot/krator/look.gd`, `godot/xanadu/xa_look.gd` |
 | the per-frame city lighting | `godot/esper.gd` `_process` → `KratorMultikitCity.update_lighting` (4 Hz) |
+
+## 2026-12-17: Erehwon after the day's merges (rocks, FX, clouds in the radiance map, fauna, stands, the near build)
+
+Measured on the RTX, --drawn --only=city_block,door_transition (one run; then city_block at noon ablated):
+
+| stop | 12:00 | 16:20 | 22:00 | GPU ms (noon) | render CPU ms | draws | primitives |
+|---|---|---|---|---|---|---|---|
+| city_block | 49.6 fail | 49.7 fail | 72.0 pass | 17.9 | 5.1 | 2,340 | 6.15 M |
+| door_transition | 91.2 pass | 89.6 pass | 115.0 pass | 9.1 | 2.7 | 656 | 4.41 M |
+
+city_block was 36-38 fps on 12-14: the render CPU fell from 12-14 ms to about 5 ms (draws 5,712 to 2,340), so the stop
+is now GPU-bound and the day's merges cost nothing measurable there (the rocks, the FX: hidden or switched off, within the
+drift; the FX on against --fx-off=all at door_transition: no cost).
+
+Where city_block's noon GPU goes now (hidden in turn, one ablation): the ground (TerrainRoot) 18.0 to 7.1 ms; MSAA 2x
+off 4.8 ms; the city (ErehwonCity) 3.3 ms, of which its Buildings group 2.1; the city's Plinths (one mesh for the whole
+town, about 1.85 M primitives with its shadow passes) about 0.3; the sun's shadows about 1; everything else within the
+drift.
+
+**The near build (this date):** the far forest's block in es_ground.gdshader cost 1.6-2.0 ms over the whole ground
+(compiled out, twice, each against a baseline beside it). Within orest_fade.x (900 m) its share is 0 to the pixel, so the
+chunks wholly that near now draw a build with it compiled out (NEAR_BUILD, xa_region_ground.gd THE NEAR BUILD;
+--no-near-lite off; the gate's gshader:nearlite_off). Measured: 0.4 ms of GPU in each of three A/B pairs (most of the
+block's cost is past 900 m, where the forest draws); shots with and without it differ less than two runs of the same build.
+city_block noon 48.6 to 49.5 fps.
+
+What is left is look decisions for the owner (each measured above): MSAA 2x off (4.8 ms; or off with FXAA), a lighter far
+forest (up to about 1.3 ms more), resolution scaling (--scale=, --fsr1), or a coarser near ring. The 1% worst frames
+of 1-4 s in one run were phases physics and present (the machine, not the scene): the ablation run's 1% worst was 21 ms.
