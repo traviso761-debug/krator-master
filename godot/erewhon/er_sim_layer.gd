@@ -1218,6 +1218,8 @@ func _trade_caravan(cv: Dictionary) -> void:
 		if src.is_empty() or halt == "":
 			continue
 		var q2 := minf(float((src["stock"] as Dictionary).get(g, 0.0)) * 0.3, float(cv["purse"]) / maxf(float(PRICE[g]) * 1.1, 0.01) * 0.35)
+		# (what the packs have room for: their burden less what is aboard and on its way to them)
+		q2 = minf(q2, caravan_cap(cv) - caravan_kg(cv) - float(cv.get("coming_kg", 0.0)))
 		for c_h: Dictionary in citizens:
 			if q2 <= 0.1:
 				break
@@ -1228,6 +1230,7 @@ func _trade_caravan(cv: Dictionary) -> void:
 			(src["stock"] as Dictionary)[g] = float((src["stock"] as Dictionary)[g]) - q3
 			c_h["load"] = {g: q3}
 			c_h["haul_cv"] = str(cv["id"])
+			cv["coming_kg"] = float(cv.get("coming_kg", 0.0)) + q3
 			q2 -= q3
 			# to a pack beast of the train as it stands at the halt (the hands spread along it)
 			var n_b: int = maxi(1, int(cv.get("glyptodonts", 1)))
@@ -1239,6 +1242,20 @@ func _trade_caravan(cv: Dictionary) -> void:
 
 ## a hand's load carried to the caravan halt
 const HAUL_KG := 30.0
+## a pack glyptodont's burden: a beast of about two tonnes carries a fifth of its weight in its panniers; the train's
+## lead beast carries the howdah, not packs (CARGO.md: a caravan holds what its beasts carry)
+const PACK_KG := 450.0
+
+
+func caravan_cap(cv: Dictionary) -> float:
+	return PACK_KG * float(maxi(0, int(cv.get("glyptodonts", 1)) - 1))
+
+
+func caravan_kg(cv: Dictionary) -> float:
+	var s := 0.0
+	for g: String in (cv["cargo"] as Dictionary):
+		s += float((cv["cargo"] as Dictionary)[g])
+	return s
 
 
 ## the place the caravan halts at: the one whose door is nearest the end of its route
@@ -1273,6 +1290,8 @@ func _haul_done(c: Dictionary) -> void:
 	for g: String in load:
 		var q := float(load[g])
 		if not cv.is_empty():
+			cv["coming_kg"] = maxf(0.0, float(cv.get("coming_kg", 0.0)) - q)
+		if not cv.is_empty() and caravan_kg(cv) + q <= caravan_cap(cv) + 1e-6:
 			var cost := minf(q * float(PRICE[g]) * 1.1, float(cv["purse"]))
 			(cv["cargo"] as Dictionary)[g] = float((cv["cargo"] as Dictionary).get(g, 0.0)) + q
 			_pay(_acct_cv(cv), TREASURY, cost, "caravan buys")

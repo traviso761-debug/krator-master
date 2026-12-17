@@ -270,7 +270,7 @@ func stores() -> Variant:
 	return out
 
 
-## the carriers: the Great Caravan's pack-glyptodont trains, whose packs have no limit anywhere in the layer (cap -1), and
+## the carriers: the Great Caravan's pack-glyptodont trains (their packs' burden, caravan_cap), and
 ## the shoppers carrying their bags home (BAG_KG) and the hands carrying a caravan's purchase to the halt (HAUL_KG)
 func carriers() -> Variant:
 	var out: Array = []
@@ -287,10 +287,8 @@ func carriers() -> Variant:
 	for cv: Dictionary in (sim.get("caravans") as Array):
 		if str(cv["state"]) == "gone":
 			continue
-		var kg := 0.0
-		for g: String in (cv["cargo"] as Dictionary):
-			kg += float((cv["cargo"] as Dictionary)[g])
-		out.append({"id": "caravan %s (%d glyptodonts)" % [cv["id"], int(cv.get("glyptodonts", 0))], "kg": kg, "cap_kg": -1.0})
+		out.append({"id": "caravan %s (%d glyptodonts)" % [cv["id"], int(cv.get("glyptodonts", 0))], "kg": float(sim.call("caravan_kg", cv)),
+			"cap_kg": float(sim.call("caravan_cap", cv))})
 	return out
 
 

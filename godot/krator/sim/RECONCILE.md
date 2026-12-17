@@ -373,6 +373,10 @@ The audit comes first, so every later step is measured. Each step keeps every to
      Spoilage: each night `KTownSpoil.night` rots the perishables of the places' stocks (fruit 4%, fish 1%, grain
      0.2%; the households' larders not), booked as spoiled. The runner's I3 leaves a good's falls alone in a minute
      its spoiled column rose (the nightly sweep is rot, not a use). Two days: 20 pass, 2 fail (I4, I5).
+     The train's packs have a burden: `PACK_KG` 450 a pack glyptodont (a two-tonne beast carries a fifth of its
+     weight), five carrying packs and the lead beast the howdah, 2250 kg. The town's sales to a train are cut to its
+     room less what is aboard and on its way in the hands (`coming_kg`); a load that comes when the packs are full stays
+     at the halt. Two days: I5 passes, 21 pass and 1 fails (I4 no containers).
      Erewhon's purchases: food bought went straight into the pantry at home while the buyer stood at the shop. It
      now goes into the buyer's bag (`BAG_KG` 8 kg, counted in `_sum_goods`), emptied into the pantry when the buyer
      is home; a hungry citizen with food in the bag goes home to eat. With the food a walk away, every hungry askari
