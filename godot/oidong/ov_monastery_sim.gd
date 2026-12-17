@@ -23,6 +23,7 @@ extends Node3D
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
 const ValleyMonastery := preload("res://oidong/ov_monastery.gd")
 const KTownMoney := preload("res://krator/sim/town/ktown_money.gd")
+const KTownCarry := preload("res://krator/sim/town/ktown_carry.gd")
 const Econ := preload("res://oidong/ov_monastery_econ.gd")
 const KSeats := preload("res://krator/kseats.gd")
 const KitPiece := preload("res://oidong/ov_kit_piece.gd")
@@ -1078,33 +1079,22 @@ func _porter_decide(p: Dictionary) -> void:
 		_set_goal(p, _goal_for(p, "WORK"), "WORK")
 		return
 	# the haul most wanted: the hall store furthest under its level, less what porters already carry to it
-	var best: Array = []
-	var best_short := 5.0
 	var deps: Dictionary = econ.get("depots")
-	for h: Array in HAULS:
-		var hall_stk: Dictionary = (deps[h[1]] as Dictionary)["stock"]
-		for g: Variant in (h[2] as Dictionary):
-			var short := float(h[2][g]) - float(hall_stk.get(g, 0.0)) - _on_the_way(str(h[1]), str(g))
-			var src_has := float(((deps[h[0]] as Dictionary)["stock"] as Dictionary).get(g, 0.0))
-			if short > best_short and src_has >= 1.0:
-				best_short = short
-				best = [str(h[0]), str(h[1]), str(g)]
+	var best: Array = KTownCarry.neediest(HAULS, func(id: String) -> Dictionary: return (deps[id] as Dictionary)["stock"], _on_the_way)
 	if best.is_empty():
 		var sp: Array = _spot("kitchens", _my_spot(p, "kitchens"))
 		_set_goal(p, ["place", "kitchens", sp[0], int(sp[1])], "WORK")
 		return
-	p["port"] = {"state": "to_src", "src": best[0], "dst": best[1], "good": best[2], "kg": minf(PORTER_KG, best_short)}
+	p["port"] = {"state": "to_src", "src": best[0], "dst": best[1], "good": best[2], "kg": minf(PORTER_KG, float(best[3]))}
 	var bay: Vector3 = (deps[best[0]] as Dictionary)["bay"]
 	_set_goal(p, ["port", best[0], bay, nearest_node(bay)], "PORT")
 
 
 func _on_the_way(dst: String, g: String) -> float:
-	var n := 0.0
-	for p_v: Variant in people:
-		var pt: Dictionary = (p_v as Dictionary)["port"]
-		if not pt.is_empty() and str(pt["dst"]) == dst and str(pt["good"]) == g:
-			n += float(pt["kg"])
-	return n
+	return KTownCarry.coming_in(people, dst, g, func(p: Dictionary) -> String: return str((p["port"] as Dictionary).get("dst", "")),
+		func(p: Dictionary) -> Dictionary:
+			var pt: Dictionary = p["port"]
+			return {} if pt.is_empty() else {str(pt["good"]): float(pt["kg"])})
 
 
 func _hall_target(dst: String) -> Vector3:

@@ -10,6 +10,9 @@ const KTownMoney := preload("res://krator/sim/town/ktown_money.gd")
 const KTownRota := preload("res://krator/sim/town/ktown_rota.gd")
 const KTownStore := preload("res://krator/sim/town/ktown_store.gd")
 const KMover := preload("res://krator/kmover.gd")
+const KTownCarry := preload("res://krator/sim/town/ktown_carry.gd")
+const KTownNeeds := preload("res://krator/sim/town/ktown_needs.gd")
+const KTownWork := preload("res://krator/sim/town/ktown_work.gd")
 
 var passed := 0
 var failed := 0
@@ -35,6 +38,9 @@ func _initialize() -> void:
 	_store()
 	_ledger()
 	_mover()
+	_carry()
+	_meals()
+	_work()
 	print("ktown: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
 
@@ -291,3 +297,104 @@ func _mover() -> void:
 	KMover.follow({"id": "b"}, Vector3.ZERO, 0.0, 4.0, bk2)
 	ok("mover: each world keeps its own book", int(KMover.report(bk2)["catchups"]) == 0 and int((KMover.report(bk2)["warps"] as Dictionary).get("first", 0)) == 1)
 	ok("mover: speeds by kind from KGamePace (a cart outruns a walker)", KMover.m_min("cart") > KMover.m_min("porter") and absf(KMover.m_min("walk") - KGamePace.town_m_per_min()) < 1e-6)
+
+
+## carriers: loads bounded by strength and burden, the job board, standing orders, wants, the room on arrival
+func _carry() -> void:
+	var c := {"carry_kg": KTownCarry.strength("elder"), "bag": {"salt": 5.0}}
+	ok("carry: an elder carries 12 kg, 7 left with 5 in the bag", absf(KTownCarry.carry_room(c) - 7.0) < 1e-6)
+	KTownCarry.load_add(c["bag"], "salt", 3.0)
+	KTownCarry.load_add(c["bag"], "salt", -2.0)
+	ok("carry: a load adds what is put in, never less", absf(KTownCarry.load_kg(c["bag"]) - 8.0) < 1e-6)
+	ok("carry: a train of six carries five packs (the lead beast none)", absf(KTownCarry.pack_cap(6, 450.0) - 2250.0) < 1e-6 and KTownCarry.pack_cap(0, 450.0) == 0.0)
+	ok("carry: a hold's room is its burden less aboard and coming", absf(KTownCarry.burden_room(100.0, 60.0, 30.0) - 10.0) < 1e-6)
+	ok("carry: a load fits to the kilo and not past it", KTownCarry.fits(100.0, 70.0, 30.0) and not KTownCarry.fits(100.0, 70.0, 30.1))
+	ok("carry: room on arrival is the room less what is coming, never below nothing", absf(KTownCarry.room_left(50.0, 20.0) - 30.0) < 1e-6 and KTownCarry.room_left(10.0, 20.0) == 0.0)
+	var porters := [{"to": "A", "load": {"salt": 4.0}}, {"to": "A", "load": {}}, {"to": "B", "load": {"salt": 9.0}}, {"to": "A", "load": {"salt": 1.5, "tea": 2.0}}]
+	var coming := KTownCarry.coming_in(porters, "A", "salt", func(p: Dictionary) -> String: return p["to"], func(p: Dictionary) -> Dictionary: return p["load"])
+	ok("carry: what is coming sums the loads bound there", absf(coming - 5.5) < 1e-6, str(coming))
+	# the job board
+	var jobs: Array = []
+	var seq := KTownCarry.add_job(jobs, 0, "S", "A", "salt", 1.0)
+	ok("carry: a job under 2 kg is not posted", jobs.is_empty() and seq == 0)
+	seq = KTownCarry.add_job(jobs, seq, "S", "A", "salt", 20.0)
+	seq = KTownCarry.add_job(jobs, seq, "T", "A", "salt", 10.0)
+	seq = KTownCarry.add_job(jobs, seq, "S", "B", "tea", 5.0)
+	ok("carry: claimed out of and coming into a place", absf(KTownCarry.claimed_from(jobs, "S", "salt") - 20.0) < 1e-6 and absf(KTownCarry.coming_to(jobs, "A", "salt") - 30.0) < 1e-6)
+	var doors := {"S": Vector2(100, 0), "T": Vector2(60, 0)}
+	var door_of := func(id: String) -> Vector2: return doors[id]
+	var j1: Dictionary = KTownCarry.claim_nearest(jobs, Vector2.ZERO, door_of, "", "p1")
+	ok("carry: a porter takes the nearest job", str(j1.get("from", "")) == "T" and str(j1["by"]) == "p1", str(j1))
+	var j2: Dictionary = KTownCarry.claim_nearest(jobs, Vector2(60, 0), door_of, "S", "p2")
+	ok("carry: its own place's jobs first (a quarter the squared walk)", str(j2.get("from", "")) == "S" and str(j2["g"]) == "salt", str(j2))
+	ok("carry: the board keeps the taken jobs at the hour", KTownCarry.keep_taken(jobs).size() == 2)
+	j2["kg"] = 1.0
+	KTownCarry.release(jobs, j2)
+	KTownCarry.release(jobs, j1)
+	ok("carry: a job done leaves the board, one let go is open again", jobs.size() == 2 and str(j1["by"]) == "")
+	# standing orders
+	var book := {}
+	ok("carry: an order for nothing is not opened", not KTownCarry.order(book, "S", "A", "salt", 0.3, 0.0) and book.is_empty())
+	ok("carry: an order is opened with its extra fields", KTownCarry.order(book, "S", "A", "salt", 40.0, 0.5, {"tier": "cove"}) and str((book.values()[0] as Dictionary)["tier"]) == "cove")
+	ok("carry: setting it again opens nothing new", not KTownCarry.order(book, "S", "A", "salt", 30.0, 0.5) and book.size() == 1)
+	var d: Dictionary = book[KTownCarry.order_key("S", "A", "salt")]
+	var stock := {"salt": 100.0}
+	var hands := {}
+	var took := KTownCarry.order_take(d, 30.0, 25.0, 18.0, stock, hands)
+	ok("carry: a load is the least of its want, the carrier's room and the room at the end", absf(took - 18.0) < 1e-6 and absf(float(stock["salt"]) - 82.0) < 1e-6 and absf(float(hands["salt"]) - 18.0) < 1e-6)
+	ok("carry: no load when the end is full", KTownCarry.order_take(d, 30.0, 25.0, 0.01, stock, hands) == 0.0)
+	KTownCarry.order(book, "S", "A", "salt", 0.0, 0.5)
+	ok("carry: an order wanting nothing stays while its load is out", book.size() == 1)
+	KTownCarry.order_set_down(d, 18.0)
+	ok("carry: set down and wanting nothing, it closes", KTownCarry.order_prune(book, d["key"]) and book.is_empty())
+	# wants by destination
+	var wants := {}
+	KTownCarry.want_add(wants, "A", "salt", 10.0)
+	KTownCarry.want_add(wants, "A", "salt", 6.0)
+	KTownCarry.want_add(wants, "B", "tea", 0.2)
+	ok("carry: a destination's largest want is kept, a tiny one dropped", wants.size() == 1 and absf(float(wants["A|salt"]["qty"]) - 10.0) < 1e-6)
+	KTownCarry.want_less(wants, "A", "salt", 9.8)
+	KTownCarry.want_prune(wants)
+	ok("carry: less what is on its way, and nothing left to want", wants.is_empty())
+	var stocks := {"k": {"tsampa": 900.0}, "h": {"tsampa": 100.0, "tea": 790.0}, "t": {"tea": 0.0}}
+	var levels := [["k", "h", {"tsampa": 600.0}], ["t", "h", {"tea": 800.0}]]
+	var nd: Array = KTownCarry.neediest(levels, func(id: String) -> Dictionary: return stocks[id], func(_d: String, _g: String) -> float: return 50.0)
+	ok("carry: the neediest haul is furthest under its level, with goods at its source", nd.size() == 4 and str(nd[2]) == "tsampa" and absf(float(nd[3]) - 450.0) < 1e-6, str(nd))
+
+
+## the satisfaction meters, how a want is chosen, and meals from a larder, a pail or a shelf
+func _meals() -> void:
+	var n := {"eat": 1.0, "drink": 1.0, "sleep": 1.0, "social": 1.0, "rest": 1.0}
+	KTownNeeds.decay(n, 130.0)
+	ok("meals: drink empties in 260 minutes, eat in 420", absf(float(n["drink"]) - 0.5) < 1e-9 and absf(float(n["eat"]) - (1.0 - 130.0 / 420.0)) < 1e-9, str(n))
+	var m := {"eat": 1.0, "drink": 1.0, "sleep": 1.0, "social": 1.0, "rest": 1.0}
+	KTownNeeds.drain(m, 130.0)
+	ok("meals: drain by the span is the same fall", absf(float(m["drink"]) - 0.5) < 1e-9 and absf(float(m["sleep"]) - float(n["sleep"])) < 1e-9)
+	KTownNeeds.decay(n, 1e6)
+	ok("meals: no meter falls below empty", float(n["rest"]) == 0.0)
+	ok("meals: thirst comes before hunger", KTownNeeds.pressing(n) == "drink" and KTownNeeds.pressing({"drink": 0.9, "eat": 0.2}) == "eat" and KTownNeeds.pressing({"drink": 0.9, "eat": 0.9}) == "")
+	var larder := {"bread": 0.2, "dates": 1.0}
+	ok("meals: a larder's food in kg", absf(KTownNeeds.food_kg(larder, ["bread", "dates", "grain"]) - 1.2) < 1e-9)
+	ok("meals: a meal is eaten from the first food with a meal of it", KTownNeeds.eat_from(larder, ["bread", "dates"], 0.35) == "dates" and absf(float(larder["dates"]) - 0.65) < 1e-9 and absf(float(larder["bread"]) - 0.2) < 1e-9)
+	var pail := {"fish": 0.35}
+	ok("meals: a pail emptied lets the good go", KTownNeeds.eat_from(pail, ["fish"], 0.35, 1e-9) == "fish" and pail.is_empty())
+	ok("meals: nothing to eat is no meal", KTownNeeds.eat_from({"bread": 0.1}, ["bread"], 0.35) == "")
+	ok("meals: a purchase is bounded by want, shelf, strength and purse", absf(KTownNeeds.buy_kg(10.0, 8.0, 6.0, 100.0, 1.0) - 6.0) < 1e-9 and absf(KTownNeeds.buy_kg(10.0, 8.0, 6.0, 2.0, 0.5) - 4.0) < 1e-9)
+
+
+## work: the hands present, their share of the posts, the governor's rate, the inputs on hand
+func _work() -> void:
+	var cits := {"a": {"act": "WORK", "place": "w", "t1": 0.0}, "b": {"act": "WORK", "place": "w", "t1": 50.0},
+		"c": {"act": "EAT", "place": "w", "t1": 0.0}, "d": {"act": "WORK", "place": "x", "t1": 0.0}}
+	var cit_of := func(id: String) -> Dictionary: return cits.get(id, {})
+	ok("work: a hand counts once arrived at its post at work", KTownWork.hands_present(["a", "b", "c", "d", "z"], cit_of, "w", 10.0) == 1
+		and KTownWork.hands_present(["a", "b"], cit_of, "w", 60.0) == 2)
+	var by: Dictionary = KTownWork.present_by_place(cits.values(), 60.0)
+	ok("work: the hands by place over the town", int(by.get("w", 0)) == 2 and int(by.get("x", 0)) == 1 and not by.has("y"))
+	ok("work: two hands of four posts make half, five make all", absf(KTownWork.crew_share(2, 4) - 0.5) < 1e-9 and KTownWork.crew_share(5, 4) == 1.0 and KTownWork.crew_share(1, 0) == 1.0)
+	ok("work: the governor's rate, or 1 with it off", absf(KTownWork.rate({"w": 0.4}, "w") - 0.4) < 1e-9 and KTownWork.rate({"w": 0.4}, "w", false) == 1.0 and KTownWork.rate({}, "w") == 1.0)
+	var short := {}
+	var b := KTownWork.inputs_limit({"grain": 2.0, "water": 5.0}, {"grain": 3.0}, 4.0, ["water"], short)
+	ok("work: a short input cuts the batches pro rata, the well's water drawn as used", absf(b - 1.5) < 1e-9 and absf(float(short.get("grain", 0.0)) - 5.0) < 1e-9 and not short.has("water"), str([b, short]))
+	ok("work: with its inputs on hand it makes the full batches", absf(KTownWork.inputs_limit({"grain": 2.0}, {"grain": 30.0}, 4.0) - 4.0) < 1e-9)
+	ok("work: the scarcest input caps the share", absf(KTownWork.inputs_cap({"salt": 1.0, "water": 4.0}, {"salt": 0.5, "water": 1.0}, 2.0, 1.0) - 0.125) < 1e-9)

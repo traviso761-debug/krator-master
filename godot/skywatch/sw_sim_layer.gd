@@ -28,6 +28,7 @@ const KTownGovern := preload("res://krator/sim/town/ktown_govern.gd")
 const KTownSpoil := preload("res://krator/sim/town/ktown_spoil.gd")
 const KTownMoney := preload("res://krator/sim/town/ktown_money.gd")
 const KTownRota := preload("res://krator/sim/town/ktown_rota.gd")
+const KTownCarry := preload("res://krator/sim/town/ktown_carry.gd")
 const KTownAbstract := preload("res://krator/sim/town/ktown_abstract.gd")
 const KMover := preload("res://krator/kmover.gd")
 ## the mover's counts for this town (catch-ups: a rule that put someone somewhere with no way; warps)
@@ -6254,14 +6255,7 @@ func _restock_workshops_and_stalls_conservatively() -> void:
 
 
 func _want_add(dst: String, good: String, qty: float, src: String = "") -> void:
-	if qty < 0.5:
-		return
-	var key: String = "%s|%s" % [dst, good]
-	if _haul_wants.has(key):
-		var w: Dictionary = _haul_wants[key] as Dictionary
-		w["qty"] = maxf(float(w["qty"]), qty)
-		return
-	_haul_wants[key] = {"dst": dst, "good": good, "qty": qty, "src": src}
+	KTownCarry.want_add(_haul_wants, dst, good, qty, src)
 
 
 func _plan_hauls() -> void:
@@ -6329,20 +6323,12 @@ func _plan_hauls() -> void:
 	for ct: Dictionary in carts:
 		var st_c: String = str(ct["state"])
 		if st_c in ["to_pickup", "to_dropoff", "unloading"]:
-			var key_c: String = "%s|%s" % [str(ct["dst_id"]), str(ct["good"])]
-			if _haul_wants.has(key_c):
-				var w_c: Dictionary = _haul_wants[key_c] as Dictionary
-				w_c["qty"] = float(w_c["qty"]) - maxf(float(ct["qty"]), float(ct.get("want_q", 0.0)))
+			KTownCarry.want_less(_haul_wants, str(ct["dst_id"]), str(ct["good"]), maxf(float(ct["qty"]), float(ct.get("want_q", 0.0))))
 	for c: Dictionary in citizens:
 		var pg: String = str(c.get("porter_cargo_good", ""))
 		if pg != "":
-			var key_p: String = "%s|%s" % [str(c.get("porter_dst_id", "")), pg]
-			if _haul_wants.has(key_p):
-				var w_p: Dictionary = _haul_wants[key_p] as Dictionary
-				w_p["qty"] = float(w_p["qty"]) - float(c.get("porter_cargo_qty", 0.0))
-	for k_v: Variant in _haul_wants.keys():
-		if float((_haul_wants[k_v] as Dictionary)["qty"]) < 0.5:
-			_haul_wants.erase(k_v)
+			KTownCarry.want_less(_haul_wants, str(c.get("porter_dst_id", "")), pg, float(c.get("porter_cargo_qty", 0.0)))
+	KTownCarry.want_prune(_haul_wants)
 
 
 ## a place's room for a good less what carts are already bringing it
