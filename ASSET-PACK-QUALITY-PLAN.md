@@ -138,7 +138,7 @@ watch from in its kit GLB:
   - Now 106 of 106 see and are walked to.
 - **iz_anc_arena:**
   - Was 0 of 148 seeing. Each tier now rises at its outer edge instead of its inner, in both 77z copies.
-  - `78u`'s aisles follow the tiers: 8 steps from the floor, then 10 steps per tier.
+  - `78u`'s aisles follow the tiers: 8 steps from the floor, then at each tier a landing at its seats and nine steps up its rise (the owner: "a landing at each level").
   - The pack builds it as the city does: at 0.82 scale (the scale its ring of bays and aisles are drawn at), and hollow
     (`IZS_HOLLOW.arena`, declared inside the bundle's closure: its `globalThis` is a proxy).
   - Now 54 of 54 see and are walked to.

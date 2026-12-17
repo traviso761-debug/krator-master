@@ -48,17 +48,20 @@ function buildIzizArenaIx(G,o){reseed(7993);const C=VERN.cur,it=C.ixItem||vnIxIt
    for(let i=0;i<n;i++){if(i%24===0)continue;   /* the aisles' slot (the kit opens the tiers there) */
     const q=[];for(const [rr,tt] of[[r0,i-.5],[r1,i-.5],[r1,i+.5],[r0,i+.5]]){const th=tt/n*TAU;q.push(wxz(rr*K*Math.cos(th),rr*K*t.b/t.a*Math.sin(th),y*K));}W.poly({pts:q,name:'arena stands',tag});}}
   {const q=[];for(let i=0;i<32;i++){const th=i/32*TAU;q.push(wxz(20*K*Math.cos(th),16*K*Math.sin(th),.4*K));}W.poly({pts:q,name:'arena floor',tag});}}
- // the aisles (2026-12-16, with 77z's tiers turned over): stairs that follow the tiers, a flight of eight from the floor (y .4
- // kit) to the lowest tier's seats (y 2), then ten 0.2 m (kit) steps over each tier's 3.1 m (its seats, then its rise), so
- // every tier's seats are a step down from the aisle's side and the top step meets the top tier's back; each step a block
- // down to the ground. On the minor axes a tier's radii are its own b/a of the major's (77z draws each tier on its a, b)
+ // the aisles (2026-12-17, with 77z's tiers turned over; the owner: "a landing at each level"): a flight of eight from the
+ // floor (y .4 kit), then at each tier a landing 0.2 (kit) over its seats, 0.93 deep (a short step down onto the row from
+ // either side), and nine 0.2 steps up its rise to the next tier's landing; the top flight ends at the top tier's back.
+ // Each step a block down to the ground. On the minor axes a tier's radii are its own b/a of the major's (77z draws each
+ // tier on its a, b)
  for(const [ux,uz] of[[1,0],[-1,0],[0,1],[0,-1]]){const ax=uz!==0,ry=Math.atan2(ux,uz),f=k=>ax?(32-2.7*k)/(39-3.1*k):1,
-   ri=k=>(35.9-3.1*k)*f(k),ro=k=>(39-3.1*k)*f(k),st=[];
+   ri=k=>(35.9-3.1*k)*f(k),ro=k=>(39-3.1*k)*f(k),LD=.93,st=[];
   for(let i=0;i<8;i++)st.push([ri(5)-.31*f(5)*(8-i),ri(5)-.31*f(5)*(7-i),.4+.2*(i+1)]);
-  for(let k=5;k>=0;k--){const d=(ro(k)-ri(k))/10;for(let i=0;i<10;i++)st.push([ri(k)+d*i,ri(k)+d*(i+1),12-2*k+.2*(i+1)]);}
+  for(let k=5;k>=0;k--){const y=12-2*k,l=ri(k)+LD*f(k),d=(ro(k)-l)/9;st.push([ri(k),l,y+.2]);
+   for(let i=0;i<9;i++)st.push([l+d*i,l+d*(i+1),y+.2+.2*(i+1)]);}
   for(const [r0,r1,top] of st){const r=(r0+r1)/2*K;vB('vStone',ux*r,0,uz*r,1.8,top*K,(r1-r0)*K+.01,ry,stC);}
-  if(W){const p=(r,y)=>wxz(ux*r*K,uz*r*K,y*K);W.strip({a:p(st[0][0]-.3,.4),b:p(ri(5),2),w:1.7,name:'arena aisle',tag});
-   for(let k=5;k>=0;k--)W.strip({a:p(ri(k),12-2*k),b:p(ro(k),14-2*k),w:1.7,name:'arena aisle',tag});}}
+  if(W){const p=(r,y)=>wxz(ux*r*K,uz*r*K,y*K);W.strip({a:p(st[0][0]-.3,.4),b:p(ri(5),2.2),w:1.7,name:'arena aisle',tag});
+   for(let k=5;k>=0;k--){const y=12-2*k,l=ri(k)+LD*f(k);W.strip({a:p(ri(k),y+.2),b:p(l,y+.2),w:1.7,name:'arena aisle landing',tag});
+    W.strip({a:p(l,y+.2),b:p(ro(k),y+2.2),w:1.7,name:'arena aisle',tag});}}}
  // the passages: from each gate hall's inner door under the stands to the floor
  if(W)for(const g of A.gates){const t=th(g),a=P(A.sIn,t),b=[20*K*Math.cos(t)*.98,16*K*Math.sin(t)*.98];W.strip({a:wxz(a[0]+(b[0]-a[0])*-.02,a[1]+(b[1]-a[1])*-.02,y0),b:wxz(b[0],b[1],.4*K),w:2.2,name:'arena passage',tag});}}
 VERN.def({key:'iziz_arena_ix',name:'Arena — the ring of bays',family:'civic',tags:{type:['civic'],wealth:'civic',lit:true},w:82,d:68,h:22,build:buildIzizArenaIx});
