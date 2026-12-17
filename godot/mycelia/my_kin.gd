@@ -139,6 +139,7 @@ static func _gill_parasol(r: RefCounted, k: float) -> Dictionary:
 	var at: Vector3 = pts[10]
 	MyMesh.parasol(cap, gill, at, Vector3.UP, R, R * 0.18, R * 0.06, L("#c85a20"), L("#f09040"), L("#eadcc8"),
 			L("#b49a7a"), 32, 6, 9, 0.05)
+	MyMesh.stem_into_cap(stalk, at, Vector3.UP, r0 * 0.62, R * 0.18, L("#d4dce2"))
 	return {"mesh": MyMesh.build([[stalk, MyMesh.body("organic.fungus.stalk")], [cap, MyMesh.body("organic.cap.orange")],
 			[gill, MyMesh.body("organic.fungus.gill")]]), "radius": R}
 
@@ -164,6 +165,7 @@ static func _stilt_parasol(r: RefCounted, k: float) -> Dictionary:
 	var at: Vector3 = pts[12]
 	MyMesh.parasol(cap, gill, at, Vector3.UP, R, R * 0.2, R * 0.08, L("#b85a24"), L("#d88a3a"), L("#e6d2b8"),
 			L("#a48a6c"), 28, 6, 8, 0.05)
+	MyMesh.stem_into_cap(stalk, at, Vector3.UP, r0 * 0.7, R * 0.2, L("#a8b4aa"))
 	return {"mesh": MyMesh.build([[stalk, MyMesh.body("bark.pillar")], [cap, MyMesh.body("organic.cap.orange")],
 			[gill, MyMesh.body("organic.fungus.gill")]]), "radius": R}
 
@@ -380,6 +382,7 @@ static func _braid_cap(r: RefCounted, k: float) -> Dictionary:
 	var at := Vector3(lean.x, h, lean.y)
 	MyMesh.parasol(cap, gill, at, Vector3.UP, R, R * 0.45, R * 0.12, L("#6a2e90"), L("#9a50c0"), L("#5a3a5a"),
 			L("#3a2a3a"), 28, 6, 8, 0.05)
+	MyMesh.stem_into_cap(stem, at, Vector3.UP, rb * 0.9, R * 0.45, L("#c4acd4"))
 	return {"mesh": MyMesh.build([[stem, MyMesh.body("organic.fungus.stalk")], [cap, MyMesh.body("organic.cap.violet")],
 			[gill, MyMesh.body("organic.fungus.gill")]]), "radius": R}
 
@@ -403,6 +406,7 @@ static func _glow_cluster(r: RefCounted, v: int) -> Dictionary:
 		MyMesh.tube(stalk, pts, taper(4, cr * 0.2, cr * 0.14), rep(5, L("#d8e6ee")), 7, 1.0, 2.0, 0, 0.0, false)
 		MyMesh.parasol(cap, gill, pts[4] as Vector3, Vector3.UP, cr, cr * 0.5, cr * 0.1, L("#bfe8ff"), L("#4fb8ff"),
 				L("#2a4a5a"), L("#1a3040"), 16, 4, 6, 0.04)
+		MyMesh.stem_into_cap(stalk, pts[4] as Vector3, Vector3.UP, cr * 0.14, cr * 0.5, L("#d8e6ee"))
 	var g := L("#4fb8ff")
 	return {"mesh": MyMesh.build([[stalk, MyMesh.body("organic.fungus.stalk")],
 			[cap, MyMesh.glow("ground.mushroom.glow", g, 2.4)], [gill, MyMesh.body("organic.fungus.gill")]]),
@@ -517,6 +521,7 @@ static func _pillar_cap(r: RefCounted, k: float) -> Dictionary:
 		var mid := foot.lerp(head, 0.5) + Vector3(cos(a), 0, sin(a)) * spread * 0.12
 		MyMesh.tube(pil, [foot + Vector3(0, -0.12, 0), mid, head], [rp * 1.2, rp, rp * 0.9],
 				[L("#bcb4a4"), L("#d8d0c0"), L("#e0d8c8")], 10, 1.0, 0.5, 5, 0.06, false)
+		MyMesh.tube(pil, [head + Vector3(0, -0.05, 0), head + Vector3(0, R * 0.3 * 0.8, 0)], [rp * 0.9, rp * 0.8], [L("#e0d8c8"), L("#e0d8c8")], 10, 1.0, 0.5, 0, 0.0, false)
 	var at := Vector3(0, h, 0)
 	MyMesh.parasol(cap, gill, at, Vector3.UP, R, R * 0.3, R * 0.1, L("#b0306a"), L("#8a3090"), L("#5a2a48"),
 			L("#4a2240"), 32, 7, 9, 0.05)

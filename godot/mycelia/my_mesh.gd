@@ -16,6 +16,10 @@ const GLOW_K := 0.35
 static var _tex_cache := {}
 static var _mat_cache := {}
 
+## Set true to have every parasol() call recorded in parasol_log (the stem-gap test reads it).
+static var log_parasols := false
+static var parasol_log: Array = []
+
 
 # ------------------------------------------------------------------------------------------------------------------
 # Buffers and the winding rule (Godot's front faces wind clockwise seen from outside)
@@ -157,6 +161,19 @@ static func ellipsoid(B: Dictionary, ctr: Vector3, rad: Vector3, col_top: Color,
 			tri(B, a, d, c, n_avg)
 
 
+## How far above a parasol's centre point its gill surface stands at the middle (parasol() draws it at 0.68 dome_h - 0.04).
+static func gill_rise(dome_h: float) -> float:
+	return dome_h * 0.68 - 0.04
+
+
+## Carries a stalk on up into the cap that parasol() draws at ctr: a short tube from just below ctr to 0.82 of the
+## dome's height, so the stalk meets the cap instead of stopping at the hole in the gills.
+static func stem_into_cap(B: Dictionary, ctr: Vector3, tilt_up: Vector3, rad: float, dome_h: float, col: Color) -> void:
+	var up := tilt_up.normalized()
+	var top := dome_h * 0.82
+	tube(B, [ctr - up * 0.06, ctr + up * top * 0.5, ctr + up * top], [rad, rad * 0.97, rad * 0.9], [col, col, col], 12, 1.0, 0.5,
+			0, 0.0, false)
+
 ## A domed cap (top surface into B_top, radially mapped for the library's radial cap swatches) with its gill dome
 ## underneath (into B_gill: the glow surface of a glowing species).
 static func parasol(B_top: Dictionary, B_gill: Dictionary, ctr: Vector3, tilt_up: Vector3, rad_xz: float,
@@ -164,6 +181,8 @@ static func parasol(B_top: Dictionary, B_gill: Dictionary, ctr: Vector3, tilt_up
 		nu := 24, nr := 6, scallop_n := 12, scallop_amp := 0.08) -> void:
 	# at least four vertices a wave of the rim's scallop, or the wave aliases into notches
 	nu = maxi(nu, scallop_n * 4)
+	if log_parasols:
+		parasol_log.append({"ctr": ctr, "up": tilt_up.normalized(), "rad": rad_xz, "dome_h": dome_h})
 	var fr := frame(tilt_up)
 	var ex: Vector3 = fr[0]
 	var ez: Vector3 = fr[1]
