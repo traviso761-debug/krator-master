@@ -95,3 +95,16 @@ From sealing the web-only building kits into Godot packs (`tools/skipped_kits_se
 4. **Shared Checkout and the Exe**:
    - A merge in a shared checkout reset uncommitted files twice (edits replayed from the transcript). Commit after each change.
    - A running Godot (the owner's exe) locks `godot/data/kits/*.glb`. Copy the `.glb` before its `.glb.json`, so a failed copy never leaves a new sidecar beside an old pack, and retry in the background rather than stopping a process you did not start.
+
+---
+
+## 7. Native Building Packs From Python, the Shared texDir & Station Water Buckets (sweep 2026-12-16)
+
+1. **Native Buildings From Python, Not JS Kits (`godot/tools/_native_building_kit.py`)**:
+   - `Piece` / `write_pack` give every piece its lighting meta (`interiorBox`, portals with `walkFrom`/`walkTo`, fixtures, rooms, `wallProbes`), which `godot/tests/native_buildings_test.gd` walks with the esper capsule (`--pack=<pack>`). The kernel's header is the API doc. One builder file per pack and one agent per pack worked across 16 packs and 223 pieces. (sweep 2026-12-16, rebuild-triage)
+   - `furnace(flue=None)` added a second flue beside a builder's own stack, and a crow gable falsely triggered the "own stack" skip; a builder with its own stack opts out with `stack_check` (bf435e6d9, 61604f2f8). (sweep 2026-12-16, rebuild-triage)
+2. **One Shared texDir, Files Named by Content**:
+   - Write each baked material's maps once to `godot/data/buildings/tex`: `pack.json` families `<culture>.<role>.<hash8>`, files `m<hash8>.{albedo,orm,normal}.jpg`, the packs recorded per family, and orphans pruned on every write. The GLB embeds no images and `extras.fam` names the family; `KratorMultikitCity._upgrade_kit_scene_materials` and `KratorKmat._tex_shared` already resolve it (the library shader reads roughness from `.g`, so an ORM works as roughnessMap). The content hash dedupes across cultures (bronze, fabric, felt, hide, liquid, metal and plank are the same maps everywhere: civic-law went from 291 files to 177), and it is what took the all-packs test from 24.7 GB to 0.63 GB ([pitfalls.md §42](./pitfalls.md)). Check any other pack writer that embeds library maps against it. (sweep 2026-12-16, rebuild-triage)
+3. **Station Exports Carry Baked Duplicate Waters**:
+   - The page exporter (theodiga-export.js, `world.json` buckets) writes every water twice: the page's own water mesh (`water_still`, `water_flow`, `water_fall`, `water_plunge`) and a copy baked into a material bucket on the library shader. Theodiga's bucket_9 sat 0.2 m over the reservoir with a glossy tiled map: an even lattice of glints and a seam at the lake. `xa_dam.strip_water_buckets` frees every bucket whose parts are all `water:` (e9bd87342). **It could also hide** in any `KratorWorld.build` export with a `water` section (other page exports, testbed stations, towns): audit bucket labels for `water:` wherever water looks doubled, glinty or seamed. (sweep 2026-12-16, water-rollout)
+   - A bucket's label lists its parts as `kind:name, kind:name`, and names can hold commas ("water:The lake, at the Notch's sill"): read the parts by their `kind:` prefix with a regex, never split on `", "`, and keep a test negative for it. (sweep 2026-12-16, water-rollout)

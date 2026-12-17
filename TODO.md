@@ -309,6 +309,22 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 - `openworld/east-abyss` reads stale after merges touching core/world: its `build-inputs.json` carries a local edit no branch
   commits. Leave it out of rebuild lists.
 
+## Open after the 2026-12-16 sweep *(bandit outfits and props, kit ports, rebuild triage, water rollout, integration; `SWEEP-2026-12-16.md`)*
+
+- `core/engine/fingerprint.json` dates from 2026-11-30 with 548 engine and kit commits since (all 9 pages differ): rewrite it in
+  one commit after the next all-builds rebuild. (sweep 2026-12-16, integration)
+- `skywatch_unrest_test` still fails "eases back over some days" (strike 78/100); it failed before the venue pass. The Kautoa
+  audit is at 22/23 (C9 meals 6), and a headless `Parameter "t" is null` line seen after the isle fixes is not traced.
+  (sweep 2026-12-16, rebuild-triage)
+- Kits left unported by the kit-port session: star-arcology and forbidden-city are whole landmark sites and want Godot scene ports
+  of their own, not packs; construction (KCONS) is a parametric generator; ancients-interiors, crops, guari, hill-talei and
+  north-basin hold no building pieces. Optional: the Goldclaws' `lf-*`, Sea Rovers' `kr-*` and Fellgang villages' `fg-*`
+  already ship inside existing packs and could be listed as filtered faction kits in the Gallery (`gallery_nav.gd`).
+  (sweep 2026-12-16, kit-ports)
+- The producer of the exe's frontier packs (yuni-frontier, highlands-frontier, dilihan-frontier and voth-colony's base) is not
+  in krator-stage8: find it before those packs go stale, and check their UVs (voth-colony's were not in metres). (sweep
+  2026-12-16, kit-ports; no `godot/data/kits` README exists, so it is listed here)
+
 ## Ride along with the next Godot refresh build
 
 **The Godot refresh build** (the owner, 2026-12-14: the HTML pages are retired, and the final all-builds rebuild of every
@@ -317,6 +333,9 @@ page with them). Run it when a new core feature lands, not on a schedule. Pages 
    `kits/kits-manifest.json` to `godot/data/kits/` with the other core twins), `python tools/kit_pack.py --export-glb <changed kits>`
    (into `godot/data/kits/`) and `python tools/kit_pack.py --check-manifest`; the catalog and vehicles with
    `python tools/vehicles_pack.py --export-glb catalog-props <other changed collections>` and `--manifest` (into `godot/data/vehicles/`).
+   The character prop pack too: rerun every `godot/tools/godot_native_garments/*_props_native.py` builder (Python only), since
+   289 of the 1,029 props registered in `godot_native_props.json` had no GLB in krator-stage8 (`core/charactermodels/KNOWN_ISSUES.md`);
+   do it before the next exe build. (sweep 2026-12-16, bandit-props, bandit-outfits, integration)
 2. **World and biome data:** the scale-model exports need no page: `python openworld/xanadu-sphere/tools/export_godot.py` and
    its `bake_town_table.py`, `bake_xanadu_ground.py` and `bake_biome_mask.py`; `python openworld/catch-bowl/tools/export_godot.py`,
    `openworld/ehighlands/tools/export_godot.py`, `openworld/battered-isle/tools/export_godot.py`. Three load built pages, so

@@ -367,3 +367,13 @@
     `register_entries`), and the Godot pieces now match them, moved 3.3, 1.9 and 1.2 cm. **Do not commit what
     `register_entries` does to both `kit.json`s as it stands**: its `conform_outfit_back_straps()` pass also set
     `stiff` from 0.88 (and 0.18) to 0.002 on many cloth items, so those two files were restored from git.
+- **Registered props with no GLB in the checkout** (open; 2026-12-16): 289 of the 1,029 props in
+  `godot/data/characters/godot_native_props.json` have no GLB in krator-stage8's pack, among them
+  `rep_nauen_barge_boathook` (`iron_republic_props_native.py`), `scr_weighted_capture_net`
+  (`bandits_screamers_mercs_props_native.py`), `xw_caltrop_bag` (`xanadu_war_props_native.py`), `xg_toll_seal`
+  (`xanadu_guild_props_native.py`) and 8 older `bdt_` props (`bdt_skein_cutter_sickle`, `bdt_warrant_signet`...). The
+  registry is committed, `godot/data/characters/pieces/props/` is gitignored, and nothing reruns the builders after a
+  merge; nothing at registration or load says a GLB is missing, and `KCharFigure.hold` asserts on one. None needs
+  modelling or a new id: rerun each builder (Python only, no Godot), as `TODO.md` "Ride along with the next Godot refresh
+  build" step 1 now says. The same gap reaches `activities.json` bindings, stations' `npc_prop`s and hero holds. A
+  headless check that lists registered ids with no GLB is owed. (sweep 2026-12-16, bandit-outfits, bandit-props, integration)

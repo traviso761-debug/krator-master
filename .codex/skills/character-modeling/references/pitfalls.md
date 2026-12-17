@@ -1063,3 +1063,27 @@ repeated. Each block goes at the end of the section with the same number.
   running it; a fix script writes through a temp file and `os.replace` for the same reason. The Longsong builder also
   keeps a machine-wide entry cache (`%TEMP%/krator_lsg_entry_cache_v1/<gid>.json`): a changed piece rebuilds only with
   `--rebuild` or its cache file deleted.
+
+## Sweep 2026-12-16 additions (bandit outfits W0-W3f and bandit props, `claude/merge-1205`)
+
+- **Godot-native compiler: a part named `..._spectacle_...` fails "worn spectacles float 19.4 mm"** → the compiler infers
+  part roles from substrings of the part name, and a "spectacle" part must sit within 18 mm of the nose. An Oar-Thane
+  helm's aventail named `..._spectacle_helm_aventail` tripped it until renamed `eyering_helm`. Check a new part name
+  against the compiler's role substrings before moving geometry. (sweep 2026-12-16, bandit-outfits)
+- **Godot-native compiler: a `no_conform` part fails "component floats 18.0 mm"** → `no_conform` parts must still sit
+  within 18 mm of the garment or body. Feather roots that started 8% along their length, and putou wings rooted 5 cm out,
+  both failed. Root ornaments on the host surface. (sweep 2026-12-16, bandit-outfits)
+- **Godot-native compiler: a piece gets no blend shapes** (a hood that never follows height, build or age) →
+  `compact_and_slim_v2_glb` dropped zero-area triangles after the `.gshapes.bin` was written but kept their vertices;
+  Godot's glTF reader dropped the orphan vertices, the vertex count no longer matched the shapes file, and
+  `KCharFigure._build` gave the piece no shapes. Fixed by `_drop_degenerate_tris_and_orphan_verts` in `compiler.py`, run
+  before the shapes are written (ec3ce2c38). Open: 12 pieces of other cultures keep the fault until their builders rerun
+  (`yok_kira/kiri_{m,f}_veil`, `kor_{m,f}_hoar_hood`, `kor_{m,f}_pc_hoar_crown`, `brc_{m,f}_trapper_kasa`,
+  `jjr_{m,f}_rolo_hood`). (sweep 2026-12-16, bandit-outfits)
+- **Morphs: a face key `"proportion"` does nothing** → the slider is `"proportions"`; nothing reads the singular. W3a's
+  faces were fixed in 64e3726da; 78 other outfits in `godot_native_peoples.json`, from other builders, still carry it
+  until those builders rerun. (sweep 2026-12-16, bandit-outfits)
+- **Open: a prop in L while R's weapon has a `support` grip** (Black Annis: a two-handed axe and an aurochs horn in L).
+  Either she holds the horn only in an idle or boast pose, or someone checks what `kchar_figure.gd` does when L holds a
+  prop and R's weapon wants the left hand. `hand` is a default, not a lock (`arms-props-and-godot-native.md` §1).
+  (sweep 2026-12-16, bandit-props)
