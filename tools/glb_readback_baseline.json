@@ -492,7 +492,6 @@
  "vehicles/carts-sleds: material: \"X\" is written # times identically": 121,
  "vehicles/extraplanar: material: \"X\" is written # times identically": 11,
  "vehicles/farside_battered_fauna_rigged: rig: the socket \"X\" is a joint of a skin: Godot makes it a bone, not a node": 2,
- "vehicles/fauna: material: \"X\" is written # times identically": 605,
  "vehicles/fauna_rigged: rig: the socket \"X\" is a joint of a skin: Godot makes it a bone, not a node": 11,
  "vehicles/fellgang_sledges_and_vardos: mesh: <mesh> primitive # has no TEXCOORD_#": 2,
  "vehicles/fellgang_sledges_and_vardos: mesh: <mesh> primitive # has no material": 2,
