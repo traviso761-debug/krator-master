@@ -3012,6 +3012,30 @@ func _cart_leg(from: Vector2, to: Vector2, t0: float, must: bool = false) -> Dic
 	return {"pts": pts, "lanes": lanes, "t0": t0, "t1": t0 + L / CART_M_MIN, "end": pts[-1], "end_yaw": atan2(d.x, d.y), "lane": CART_LANE, "len": L}
 
 
+## a cart stopping at a door stands at its own place before it (by its index: square on or 2.6 m to either side across
+## its way in, in two rows, the second 6 m back up the way), so two carts loading or unloading at one door do not stand
+## on each other (C11)
+const CART_STANDS := [Vector2(0.0, 0.0), Vector2(2.6, 0.0), Vector2(-2.6, 0.0), Vector2(0.0, 6.0), Vector2(2.6, 6.0), Vector2(-2.6, 6.0)]
+func _stand_off(ct: Dictionary, leg: Dictionary) -> Dictionary:
+	if leg.is_empty():
+		return leg
+	var pts: Array = leg["pts"]
+	if pts.size() < 2:
+		return leg
+	var off: Vector2 = CART_STANDS[int(ct["i"]) % CART_STANDS.size()]
+	if off == Vector2.ZERO:
+		return leg
+	var d: Vector2 = ((pts[-1] as Vector2) - (pts[-2] as Vector2)).normalized()
+	var back: float = minf(off.y, (pts[-2] as Vector2).distance_to(pts[-1]) * 0.8)
+	var to: Vector2 = (pts[-1] as Vector2) + Vector2(-d.y, d.x) * off.x - d * back
+	var L: float = float(leg["len"]) - (pts[-2] as Vector2).distance_to(pts[-1]) + (pts[-2] as Vector2).distance_to(to)
+	pts[-1] = to
+	leg["end"] = to
+	leg["t1"] = float(leg["t0"]) + L / CART_M_MIN
+	leg["len"] = L
+	return leg
+
+
 ## a leg put back in time until it keeps its headway with every cart going its way (at most two hours)
 func _keep_headway(ct: Dictionary, leg: Dictionary) -> Dictionary:
 	var tries := 0
@@ -3108,7 +3132,7 @@ func _cart_start(ct: Dictionary, c: Dictionary, job: Dictionary) -> void:
 	var here_c: Vector2 = (citizen_pos(c)["pos"] as Vector2) if not c.is_empty() else at_handles
 	var t_board: float = clock_min + here_c.distance_to(at_handles) / WALK_M_MIN
 	ct["board"] = {"from": here_c, "to": at_handles, "t0": clock_min, "t1": t_board}
-	var leg := _cart_leg(start, from["door"], t_board)
+	var leg := _stand_off(ct, _cart_leg(start, from["door"], t_board))
 	# (no way clear of the lots to it, or on from it: the job left, the claims given back)
 	var onward: Vector2 = (places[to_id] as Dictionary)["door"] if to_id != "" else (places[_rimwh_id] as Dictionary)["door"]
 	if leg.is_empty() or cart_route(from["door"], onward).is_empty() or cart_route(onward, ct["bay"]).is_empty():
@@ -3183,7 +3207,7 @@ func _cart_progress(ct: Dictionary) -> void:
 			for g4: String in (ct["load"] as Dictionary):
 				inv.call("remove_bulk", item_of(g4), float((ct["load"] as Dictionary)[g4]))   # (the cart carries it, not his back)
 		var to: Dictionary = places[job["to"]]
-		var leg := _keep_headway(ct, _cart_leg(last["end"], to["door"], clock_min, true))
+		var leg := _keep_headway(ct, _stand_off(ct, _cart_leg(last["end"], to["door"], clock_min, true)))
 		legs.append(leg)
 		job["stage"] = "to_drop"
 		job["t_next"] = float(leg["t1"]) + 3.0
