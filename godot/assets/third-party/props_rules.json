@@ -1,0 +1,43 @@
+{
+ "about": "How godot/tools/third_party_props_index.gd sorts the bought pieces into the furnishers' index (props_index.json). A piece whose name matches `architecture` (or a set's `exclude`) is building fabric, not furniture, and stays out; the rest take the first `categories` rule their name matches (case-insensitive regex on the piece id), its category and kind (furniture: stands on a floor in a room; prop: clutter, wares, machinery, garden and yard things). A piece no rule matches is printed by the tool and left out until a rule names it. Each set gives its style and the venues its pieces suit.",
+ "architecture": "wall|floor|roof|stairs|steps|column|arch|^dock_|support|beam|balcon|door|window|shutter|deck|bulkhead|airlock|gantry|truss|railing|ramp|pier|ground_|podium|aqueduct|bridge|gate|colonnade|entablature|balustrade|tunnel|canopy|pergola|harbour|extens|extention|^post$|fence|chimney|tent_|_tent|palisade|watchtower|cliff|boulder|rubble|^maya_house|^fort_|^monument_|^nature_|landmark|obelisk|portal|_bay$|threshold|landing|slab|border|track|transom|pull$|soffit|wainscot|infill|engawa|rostra|crane|^ship_|^support|^harbour|rom_amph_|rom_temple_|water_pool|^tunnel|^large_roof|^small_canopy|lantern_(body|frame|lamp)$|^os_0[1-9]_|^os_1[0-2]_|ropesegment",
+ "never": "fountain|impluvium|water_basin|basin_spout|_well_|sign",
+ "never_why": "Water features are drawn with the real-time water rig (krator/kit_fountains.gd, godot/CLAUDE.md 2), never as a static piece; a sign may carry Latin or English lettering (godot/CLAUDE.md 4).",
+ "categories": [
+  ["tablecloth", "textile", "prop"],
+  ["desk_lantern", "lighting", "prop"],
+  ["docking_clamp|fuse_box", "machinery", "prop"],
+  ["weaponrack|weapon_rack", "military", "prop"],
+  ["plant_|(^|_)tree_|hedge", "plant", "prop"],
+  ["(^|_)bed(_|$)|tatami_platform", "bed", "furniture"],
+  ["bathtub|impluvium", "bath", "furniture"],
+  ["throne|curul|curvedchair|chair|stool|bench|zabuton|cushion|triclinium", "seat", "furniture"],
+  ["table|desk|bedside", "table", "furniture"],
+  ["cupboard|pantry|cabinet|shelf|scrollshelf|reading_shelf|tokonoma", "storage", "furniture"],
+  ["chandelier|candelabr|candle|lamp|lantern|brazier|light|torch|firepit|fireplace|campfire", "lighting", "prop"],
+  ["rug|pillow|tablecloth|noren|curtain|towel|textile", "textile", "prop"],
+  ["cauldron|oven|millstone|barreltap|barrelstand", "kitchen", "prop"],
+  ["cup|bowl|plate|jug|bottle|kyusu|tea_|inkstone|writing_tool|brush|journal|book", "tableware", "prop"],
+  ["apple|carrot|cheese|tomato|floursack|grainsacks", "food", "prop"],
+  ["crate|box|barrel|dolium|amphora|sack|basket|jar|caddy|chest|cargo|rack|log$|baskets", "container", "prop"],
+  ["stall|scales|fishtable|laundryline", "market", "prop"],
+  ["ballista|onager|weapon|scutum|dummy|spikes|harpoon|aquila|lioncage|traplift|bannerpole|victorpodium", "military", "prop"],
+  ["wagon|cart|boat|canoe|cayuco|paddle|palanquin|chariot|litter|cradle|clamp", "vehicle", "prop"],
+  ["computer|terminal|console|panel|gauge|lever|button|fader|capacitor|circuit|fuse|screen|receiver|data_block|battery|engine|manifold|repair_arm|tool_station|vent|antenna|^prop_pod|accesspoint|pipe|tank|spool|hydraulic|tape|bollard|ladder", "machinery", "prop"],
+  ["plant|bush|flower|hedge|ivy|vine|grasstuft|sedge|bamboo_screen|tree_", "plant", "prop"],
+  ["bust|statue|vase|pot_|stela|totem|display|bell$|sun_dial|fountain|altar|shrine|pedestal|basin|spout|stone_lantern|brazier|sundial|milestone", "decor", "prop"],
+  ["rope|coil", "rigging", "prop"]
+ ],
+ "sets": {
+  "medieval": {"style": ["medieval"], "venues": ["house", "workshop", "yard", "market"]},
+  "scifi": {"style": ["ancient-tech"], "venues": ["ancient-interior", "lab", "hangar"]},
+  "egypt-harbour": {"style": ["egyptian"], "venues": ["harbour", "market", "plaza"]},
+  "docks": {"style": ["timber-harbour"], "venues": ["harbour", "fishing-hut", "house"], "exclude": "^lantern_"},
+  "salvage": {"style": ["salvage-tech"], "venues": ["workshop", "hangar", "dock"]},
+  "psx": {"style": ["retro-tech"], "venues": ["lab", "control-room", "workshop"]},
+  "tavern": {"style": ["medieval"], "venues": ["tavern", "inn", "house", "kitchen"]},
+  "amber-court": {"style": ["japanese-style"], "venues": ["house", "study", "tea-room", "garden", "temple"], "exclude": "plaque"},
+  "rome": {"style": ["roman"], "venues": ["domus", "market", "forum", "camp", "arena", "temple"], "exclude": "^$"},
+  "maya": {"style": ["mesoamerican"], "venues": ["temple", "market", "plaza"]}
+ }
+}
