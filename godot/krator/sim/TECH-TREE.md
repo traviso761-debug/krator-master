@@ -1,16 +1,15 @@
 # The tech tree and production system (design)
 
-Proposed, 2026-12-17. It builds on the owner's rulings in `RECONCILE.md` section 7 (decisions 5 to 14). Nothing here is
+Proposed, 2026-12-17, with the owner's answers of the same day. It builds on the owner's rulings in `RECONCILE.md` section 7 (decisions 5 to 14). Nothing here is
 built: no sim, town or catalog file was changed. The same data is in `tech_tree.sketch.json`, and the tables below were
 made from it.
 
 **In short**
 - 70 general techs in 18 families, 16 cultural techs and 20 regional products.
 - Start levels for 42 polities. Of 756 cells, 508 are my defaults, because the lore is silent. They are marked `?`.
-- 179 recipes in one record shape, with the same inputs and time in every town.
+- 180 recipes in one record shape, with the same inputs and time in every town.
 - 134 kinds of station. 78 are drawn, 8 exist for one culture only, 15 are drawn in part, 9 exist only as a building, 23 are missing, and one is a place on the land with no piece to draw.
-- **The owner's questions are in section 5.1.** Each has a default, so "take the defaults" is a full answer. Questions 1 to 4
-  matter most, because every figure in section 3 rests on them.
+- **The owner answered all 33 questions on 2026-12-17.** The answers are in section 5.1, and the tables use them.
 
 **Three findings to know first**
 1. **The towns and the regional table are 10 to 200 times apart.** A Skywatch weaver makes 3.4 kg of cloth an hour. The regional
@@ -230,17 +229,17 @@ Five families beyond the owner's thirteen were needed for the goods the towns tr
 | `scotch` | Scotch | `food_3` | Free Clans of Ardent | Pot still | scotch | decision 8; the owner, `LORE.md`:385 |
 | `mezcal` | Mezcal | `food_3` | Dasri, Jabal Shiekdom | Pot still | mezcal | decision 8; `PROPOSAL-JABAL.md`:13 |
 | `tequila` | Tequila | `food_3` | Realm of Dalab, Shumari | Pot still | tequila | `CONTINENTAL-SCOPE.md`:286 |
-| `ranjrum` | Ranjrum | `food_3` | Port Mira and Marr, Hykkousoi, Vothic Kingdom | Pot still | ranjrum | decision 8; trade model |
+| `ranjrum` | Ranjrum | `food_3` | Port Mira and Marr, Hykkousoi, Vothic Kingdom | Pot still | ranjrum | decision 8; the owner, 12-17: any Throne polity with the Ranj plant, colonisers included |
 | `sake` | Sake | `food_2` | Reed Lake, Eternal State, Xanadu Sultanate | Fermenting vat | sake | trade model |
 | `alecap_beer` | Alecap beer | `food_1`, `ceramics_1` | Zeijani | Fermenting vat | alecap | `LORE.md`:766-780 |
 | `melinbru` | Melon beer | `food_1`, `ceramics_1` | Kimr | Fermenting vat | melinbru | `LORE.md`:1193-1441 |
 | `cacao_house` | Cacao fermentary | `food_2` | Xanadu Sultanate | Cacao press | cacao, cacaocake | `LORE.md`:636 |
 | `lacquerware_vale` | Vale lacquerware | `wood_2` | Xanadu Sultanate | Lacquer bench and damp cabinet | lacquersap, lacquer, lacquerware | decision 8; the owner, `TRADE-SCOPE.md`:460 |
 | `lacquerware_eternian` | Eternian lacquerware | `wood_2` | Eternal State | Lacquer bench and damp cabinet | lacquersap, lacquer, lacquerware | decision 8; the owner, `TRADE-SCOPE.md`:460 |
-| `abyss_lac` | Abyss-lac | `chemistry_1` | Reed Lake | Lac refinery | abyss lac | `kits/tabisti/PLAN.md`:7 |
+| `abyss_lac` | Abyss-lac | `chemistry_1` | Reed Lake | Lac refinery | lacquerware reed, abyss lac | `kits/tabisti/PLAN.md`:7 |
 | `porcelain` | Porcelain | `ceramics_3` | Eternal State | Porcelain kiln | porcelain | `LORE.md`:969-971 |
 | `moonglass` | Moonglass and photonic opal | `ceramics_2`, `jewellery_3` | Laitwal | Moonglass kiln and gangsaw | moonglass | `LORE.md`:678-686 |
-| `qiviut` | Qiviut | `textiles_1` | Yeti Kingdom | Qiviut comb stand | qiviut | decision 8; `TRADE-SCOPE.md`:419 |
+| `qiviut` | Qiviut | `textiles_1` | Yeti Kingdom, Silkhead, Talia and Keepwell | Qiviut comb stand | qiviut | decision 8; the owner, 12-17: also Spider Lake and Tiguantin |
 | `brocade` | Vale brocade | `textiles_3` | Xanadu Sultanate | Drawloom | brocade | `CONTINENTAL-SCOPE.md`:415 |
 | `tartan` | Clan tartan | `textiles_2` | Free Clans of Ardent | Loom (ground, upright, treadle) | tartan | `LORE.md`:385 |
 | `spider_silk` | Spider silk | `textiles_1` | Beast Riders and Girder, Silkhead | Silk reel | spider silk | `LORE.md`:411-429 |
@@ -364,7 +363,7 @@ polities 1, tribal and Bronze Age polities 0. The source lines behind the lore c
 | Qiblai | - | crafting (gold) .15 | `qiblai_prismarchy` |
 | Laitwal, the Glaziers | Moonglass and photonic opal | crafting (glass, opal) .20 | **none** |
 | Theodiga | - | - | `theodiga` |
-| Talia and Keepwell | - | - | `talia_keepwell` |
+| Talia and Keepwell | Qiviut | - | `talia_keepwell` |
 | Jimjam | - | crafting (almanacs, brick) .12 | **none** |
 | Free Clans of Ardent | Great bronze casting, Scotch, Clan tartan | cooking (whisky) .20; smithing (bronze) .20 | **none** |
 | Hykkousoi (Ys, Tethis, Trigon, Pontus) | Grown biotech, Ranjrum, Murex purple | fishing (pearls) .25 | **none** |
@@ -383,7 +382,7 @@ polities 1, tribal and Bronze Age polities 0. The source lines behind the lore c
 | Talovolci and the Free Giants | - | - | **none** |
 | Beast Riders and Girder | Spider silk | herding .25 | `beast_rider_confederacy` |
 | Lizardmen | - | - | `lizardmen_depths` |
-| Silkhead | Spider silk | tailoring (silk) .15 | **none** |
+| Silkhead | Qiviut, Spider silk | tailoring (silk) .15 | **none** |
 | Yeti Kingdom | Qiviut | herding (qiviut) .15 | **none** |
 | Kimr | Melon beer | - | **none** |
 | Scyvoi and nomads | - | herding .15 | **none** |
@@ -564,7 +563,7 @@ casks, jars) are not ingredients; they are `CARGO.md` containers and come back e
 | Recipe | Out, kg | In, kg | Work, h | Wait, h | kg an hour | Station | Tech | Light | Machine share | Basis: inputs / time | Note |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | yarn | yarn 1 | wool/cotton/qiviut/hemp 1.4 | 12 | - | 0.0833 | Hand spinning | `textiles_1` | fine | 0.9 | estimate / estimate | a wheel is 3 times a spindle |
-| qiviut | qiviut 1 | - | 12 | - | 0.0833 | Qiviut comb stand | `qiviut` | room | 0 | - / estimate | combed from the Yeti's own herds |
+| qiviut | qiviut 1 | - | 12 | - | 0.0833 | Qiviut comb stand | `qiviut` | room | 0 | - / estimate | the Yeti, Spider Lake (Silkhead) and Tiguantin (Talia) |
 | cocoons | cocoons 1 | mulberry-leaf 18 | 1.2 | - | 0.833 | Silkworm trays | `textiles_3` | room | 0 | estimate / estimate |  |
 | silk | silk 1 | cocoons 8, fuelwood 4 | 8 | - | 0.125 | Silk reel | `textiles_3` | fine | 0.6 | estimate / tune | 20 h a kg with the rearing |
 | spider silk | spider-silk 1 | - | 30 | - | 0.0333 | Silk reel | `spider_silk` | fine | 0.3 | - / estimate |  |
@@ -649,6 +648,7 @@ casks, jars) are not ingredients; they are `CARGO.md` containers and come back e
 | books scribe | books 1 | paper 1.05, ink 0.03, cloth/leather 0.1 | 80 | - | 0.0125 | Scribe's desk | `paper_1` | fine | 0 | estimate / estimate |  |
 | almanacs | almanacs 1 | paper 1.05, ink 0.03 | 3 | 12 | 0.333 | Block or screw press | `paper_2` | fine | 0.6 | estimate / estimate |  |
 | instruments | instruments 1 | brass 0.95, lenses 0.12, steel 0.05 | 50 | - | 0.02 | Clock and instrument bench | `instruments_3` | fine | 0.3 | estimate / estimate | Skywatch's brass optics |
+| lacquerware reed | lacquerware 1 | ship-timber 1.1, abyss-lac 0.12 | 32 | 480 | 0.0312 | Lacquer bench and damp cabinet | `abyss_lac` | fine | 0 | lore / tune | the owner, 12-17: Reed Lake wares, exported |
 
 #### Chemistry
 
@@ -956,74 +956,74 @@ read from those slots. Three things need care:
 
 ## 5. Gaps
 
-### 5.1 Questions for the owner
+### 5.1 The owner's answers
 
-Each has a default that this draft uses. Reply by number; anything not answered keeps its default.
+All 33 are answered (the owner, 2026-12-17). Each keeps its number, because the rest of the document refers to them.
 
 **The scale and the rules**
 1. **Which time scale is right?** The towns' rates, the regional table's (10 to 200 times slower), or real hand-craft times, mostly between the two?
-   *Default: real hand-craft times.* Towns would then need more hands, or trade, for cloth, tools and optics.
-2. **May a governor run a works above its full rate with the same hands?** Today it can, up to 1.5 or 1.6 times. *Default: no. It may slow
+   *Decided (12-17), the default: real hand-craft times.* Towns would then need more hands, or trade, for cloth, tools and optics.
+2. **May a governor run a works above its full rate with the same hands?** Today it can, up to 1.5 or 1.6 times. *Decided (12-17), the default: no. It may slow
    or close a works; more output needs more hands or longer shifts.*
-3. **Should skill raise quality as well as speed?** Otherwise Voth's and Xanadu's masters are only about 7% faster. *Default: yes. Goods
+3. **Should skill raise quality as well as speed?** Otherwise Voth's and Xanadu's masters are only about 7% faster. *Decided (12-17), the default: yes. Goods
    come as common, fine or master grade, at 1, 1.6 and 3 times the price, and only a master makes the top grade.*
-4. **One skill curve for everyone?** The player's is `.4 + 1.2 x level / 100` and Skywatch's is `.6 + .8`. *Default: Skywatch's, for all.*
-5. **How heavy is the dark?** *Default: work at .7 speed without light, and .4 for fine work such as weaving or engraving.*
-6. **How long does drink age?** Real scotch takes 3 years. *Default: 90 days for scotch and champagne, 30 for other spirits and wine.*
-7. **How does a polity gain a tech in play?** `CONTINENTAL-SCOPE.md` already has rules for building styles: 1 or 2 migrant masters give
-   tiers 1 and 2, three give tier 3, and a bought blueprint is permanent. *Default: the same rules for techs, for the player; other
-   polities stay as they start.*
+4. **One skill curve for everyone?** The player's is `.4 + 1.2 x level / 100` and Skywatch's is `.6 + .8`. *Decided (12-17), the default: Skywatch's, for all.*
+5. **How heavy is the dark?** *Decided (12-17), the default: work at .7 speed without light, and .4 for fine work such as weaving or engraving.*
+6. **How long does drink age?** Real scotch takes 3 years. *Decided (12-17), the default: 90 days for scotch and champagne, 30 for other spirits and wine.*
+7. **How does a polity gain a tech in play?** *Decided (12-17):* rarely, through salvage, espionage or the player's intervention. The
+   rules in `CONTINENTAL-SCOPE.md` for migrant masters and bought blueprints are my proposal for the player's own route.
 
 **Who holds what**
 
 8. **Whose is scotch?** Your entry in `LORE.md` gives it to the Free Clans. The trade model gives about 71 of 86 units to the Iron
-   Republic, and the cargo prop is named for the Republic's Footfall. *Default: the Free Clans only; the Republic makes whiskey.*
+   Republic, and the cargo prop is named for the Republic's Footfall. *Decided (12-17), the default: the Free Clans only; the Republic makes whiskey.*
 9. **Answered (the owner, 12-17).** Iziz refits mechs and can build new ones, but only with critical salvaged parts. In practice it
    recycles broken mechs into working ones, with some lost over time.
-10. **May others make mech parts?** The trade model puts Fulcrum at 26, above Iziz at 24, with Roketstad at 20 and Voth at 18. *Default:
+10. **May others make mech parts?** The trade model puts Fulcrum at 26, above Iziz at 24, with Roketstad at 20 and Voth at 18. *Decided (12-17), the default:
     others make servomotors and plate; only Iziz assembles and refits.*
 11. **Should Voth's silver jewellery go into `LORE.md`?** I found no source for it. Voth has the silver, but the named silversmiths are at
-    Qoripata and Porta Marr. *Default: yes, and all three have master silversmiths, Voth the most.*
-12. **Is the Order's electronics level 3 a working industry, or a vault?** The lore has it holding and locking away high tech. *Default: it
+    Qoripata and Porta Marr. *Decided (12-17), the default: yes, and all three have master silversmiths, Voth the most.*
+12. **Is the Order's electronics level 3 a working industry, or a vault?** The lore has it holding and locking away high tech. *Decided (12-17), the default: it
     can run and repair level 3, and sells schematics, not goods.*
-13. **Where do the Tungangs rank in electronics?** They run an electric railway and recharge cells. *Default: 3, but kept, with windings and
+13. **Where do the Tungangs rank in electronics?** They run an electric railway and recharge cells. *Decided (12-17), the default: 3, but kept, with windings and
     cells only.*
-14. **Where does Dalab rank?** It has the best biomods and an AI it no longer understands. *Default: electronics 1; its edge is medicine.*
-15. **Who can make processor cores?** The trade model has Iziz, the Republic, Fulcrum, Longsong and others making some. *Default: only the
-    Yusar, on salvaged chips. The rest repair and resell. Nobody makes new chips.*
-16. **What are the Korona tribes' levels?** The owner (12-17) put most of them a little below metal 1. For the rest: *Default: 1 in the basic crafts; no guns, electronics
+14. **Where does Dalab rank?** It has the best biomods and an AI it no longer understands. *Decided (12-17), the default: electronics 1; its edge is medicine.*
+15. **Who can make processor cores?** *Decided (12-17), the default:* only the Yusar, on salvaged chips. The rest repair and resell, and
+    nobody makes new chips. The owner's note: the trade model may be counting salvage as making.
+16. **What are the Korona tribes' levels?** The owner (12-17) put most of them a little below metal 1. For the rest: *Decided (12-17), the default: 1 in the basic crafts; no guns, electronics
     or paper.*
 17. **Do Yuni and the Free Clans make guns?** Decision 9 does not name them. Scopes give Yuni long rifles and the Clans bronze field guns.
-    *Default: both make black-powder arms (level 3); rifling and rockets stay the Republic's.*
-18. **Which other drinks are regional?** *Default: sake (Reed Lake, the Eternians, Xanadu), tequila (Dalab, Shumari), alecap beer (Zeijani) and melon
+    *Decided (12-17), the default: both make black-powder arms (level 3); rifling and rockets stay the Republic's.*
+18. **Which other drinks are regional?** *Decided (12-17), the default: sake (Reed Lake, the Eternians, Xanadu), tequila (Dalab, Shumari), alecap beer (Zeijani) and melon
     beer (Kimr) are. Beer, wine, whiskey, rum and arrack are general where the crop grows.*
-19. **Whose is ranjrum?** The trade model spreads it round the Throne. *Default: Port Mira, Ybera (Hykkousoi) and Zey'danin (Voth).*
-20. **Whose is mezcal?** *Default: Jabal and the Dasri oases.*
-21. **Is qiviut the Yeti's alone?** The trade model also gives some to Spider Lake and Tiguantin. *Default: the Yeti's alone.*
-22. **May other peoples make lacquerware?** You named Xanadu and Eternia. The Lizardmen, Shumari, Tabisti and Spider Lake also have lacquer work.
-    *Default: those four make local wares for themselves and export none.*
+19. **Whose is ranjrum?** *Decided (12-17):* any Throne polity with access to the Ranj plant, colonisers included. The sketch names Port
+    Mira, Ybera (Hykkousoi) and Zey'danin (Voth); the sim step should gate on the plant's range and not on that list.
+20. **Whose is mezcal?** *Decided (12-17), the default: Jabal and the Dasri oases.*
+21. **Is qiviut the Yeti's alone?** *Decided (12-17):* no. Spider Lake and Tiguantin have it too.
+22. **May other peoples make lacquerware?** *Decided (12-17):* the Lizardmen, Shumari and Spider Lake make local wares and export none.
+    The Tabisti export theirs as well (`lacquerware_reed`, on abyss-lac).
 23. **May Iziz pump its own shallow oil wells?** Your ruling limits oil to Yuni, the Eternians and the Order. Scopes give Iziz shallow
-    Forgemaster wells. *Default: seeps and shallow wells are open at mining level 3; deep oil is only for those three.*
-24. **Who makes paper?** `LORE.md` says only the Eternal State; scopes put mills in Xanadu, Longsong, Voth and Jimjam. *Default: a general
+    Forgemaster wells. *Decided (12-17), the default: seeps and shallow wells are open at mining level 3; deep oil is only for those three.*
+24. **Who makes paper?** `LORE.md` says only the Eternal State; scopes put mills in Xanadu, Longsong, Voth and Jimjam. *Decided (12-17), the default: a general
     tech, with the Eternians ahead, and the lore line corrected.*
-25. **Can the Republic make telescope glass?** The lore says its lenses come from Ancient salvage. *Default: new glass makes ordinary
+25. **Can the Republic make telescope glass?** The lore says its lenses come from Ancient salvage. *Decided (12-17), the default: new glass makes ordinary
     lenses; telescopes need salvaged glass.*
-26. **Who fits cyber mods outside the Yusar's two cities?** `mods.json` assumes clinics. *Default: clinics in the Eternal State buy and fit Yusar
+26. **Who fits cyber mods outside the Yusar's two cities?** `mods.json` assumes clinics. *Decided (12-17), the default: clinics in the Eternal State buy and fit Yusar
     implants; elsewhere only prosthetics.*
-27. **Is Torus's edge a tech as well as skill?** *Default: both. Ring farming is a cultural tech, and Torus has more master farmers and
+27. **Is Torus's edge a tech as well as skill?** *Decided (12-17), the default: both. Ring farming is a cultural tech, and Torus has more master farmers and
     cooks.*
-28. **Are the `?` cells in section 2 acceptable?** 508 of 756 are my guesses. *Default: yes, as a start; correct any that look wrong.*
+28. **Are the `?` cells in section 2 acceptable?** 508 of 756 are my guesses. *Decided (12-17), the default: yes, as a start; correct any that look wrong.*
 
 **Goods**
 
-29. **May each good have one id?** About 20 goods have several (`bread` and `flatbread`; `tools`, `fine_tools` and `irontools`). *Default: yes,
+29. **May each good have one id?** About 20 goods have several (`bread` and `flatbread`; `tools`, `fine_tools` and `irontools`). *Decided (12-17), the default: yes,
     with the trade list's hyphenated ids.*
-30. **Is lead a good?** Bullets and type need it, and no list has it. *Default: add it.*
-31. **What is gold ore?** The tunes use 30 kg of ore a kg of gold, which is far too rich for rock. *Default: `goldore` means washed concentrate.*
-32. **What are these made from?** `reagent`, `magnets`, `lung-salt`, `cushion-wool`, `scrapgoods`. Each is traded with no chain. *Default: gathered or
+30. **Is lead a good?** Bullets and type need it, and no list has it. *Decided (12-17), the default: add it.*
+31. **What is gold ore?** The tunes use 30 kg of ore a kg of gold, which is far too rich for rock. *Decided (12-17), the default: `goldore` means washed concentrate.*
+32. **What are these made from?** `reagent`, `magnets`, `lung-salt`, `cushion-wool`, `scrapgoods`. Each is traded with no chain. *Decided (12-17), the default: gathered or
     salvaged, with no recipe.*
 33. **May the towns go short until they trade for inputs?** Removing goods made from nothing will leave Esper without iron, Erewhon without
-    silk cocoons and Skywatch without bronze. *Default: yes, with caravans stocked for it first.*
+    silk cocoons and Skywatch without bronze. *Decided (12-17), the default: yes, with caravans stocked for it first.*
 
 ### 5.2 Gaps in code and data, for the sim step
 
