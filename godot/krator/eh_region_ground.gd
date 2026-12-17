@@ -1189,6 +1189,10 @@ func _cache_skip() -> Array:
 	return CACHE_SKIP
 
 
+func _cache_skip_prefix() -> Array:
+	return CACHE_SKIP_PREFIX
+
+
 ## open the chunk cache for the ground as it stands (name: the scene's, parts: what else the scene's chunks depend on).
 ## Off when KBuildCache is off (KRATOR_XA_CACHE=0; headless unless =1)
 func cache_begin(name: String, parts: Array = []) -> void:

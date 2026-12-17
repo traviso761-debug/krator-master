@@ -100,7 +100,7 @@ func _initialize() -> void:
 		"%d files in %d ms" % [int(KBC.stats.get("src_files", 0)), int(KBC.stats.get("src_ms", 0))])
 	# the scripts compile
 	for p: String in ["res://krator/eh_region_ground.gd", "res://krator/xa_region_ground.gd", "res://xanadu/xa_flora.gd",
-			"res://xanadu/xa_twins.gd", "res://xanadu_open.gd", "res://krator/cook.gd"]:
+			"res://xanadu/xa_twins.gd", "res://xanadu/xa_oidong_sites.gd", "res://xanadu_open.gd", "res://krator/cook.gd"]:
 		var s: Script = load(p)
 		ok("%s compiles" % p, s != null and s.can_instantiate())
 	print("kbuild_cache_test: %d passed, %d failed" % [passes, fails])

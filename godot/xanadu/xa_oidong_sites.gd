@@ -99,10 +99,26 @@ func _river() -> Array:
 	return []
 
 
+## THE BUILD CACHE (krator/kbuild_cache.gd; 2026-12-17): the scarp's flood (its field S) and its face's mesh are functions of
+## the ground as place() finds it (its state hashed: every carve laid so far), the towns' table and the scripts, so both are kept
+## on disk under that key and read back (6-7 s of Xanadu's load). KRATOR_XA_CACHE=0 off (headless: off unless =1)
+const KBuildCache := preload("res://krator/kbuild_cache.gd")
+var _ck := ""
+var _cached := {}
+var cache_hit := false
+
+
 func place(p_region: RefCounted) -> void:
 	region = p_region
 	_repo = ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
 	var t0 := Time.get_ticks_msec()
+	if KBuildCache.enabled():
+		_ck = KBuildCache.key(["xa_oidong_sites", KBuildCache.state_hash(region, region.call("_cache_skip"), region.call("_cache_skip_prefix")),
+			KBuildCache.dir_stat("res://data/xanadu-sphere"), KBuildCache.args()])
+		var r := KBuildCache.load_entry("xa_oidong_sites", _ck)
+		if r != null and r.has_meta("d"):
+			_cached = r.get_meta("d")
+			cache_hit = true
 	var P := _river()
 	if P.size() < 10:
 		notes.append("no %s in the drawn rivers" % RIVER_ID)
@@ -230,6 +246,8 @@ func _behind_lip(p: Vector2, lip: Vector2, dir: Vector2) -> bool:
 
 
 func _scarp(lip: Vector2, lip_h: float, dir: Vector2) -> Dictionary:
+	if _cached.get("S") is Dictionary:
+		return _cached["S"]
 	var t0 := Time.get_ticks_msec()
 	var cell := SCARP_CELL
 	var half := maxf(SCARP_R1, SCARP_A1 + 350.0)
@@ -314,6 +332,10 @@ func _scarp_face(S: Dictionary) -> int:
 	var H: PackedFloat32Array = S["H"]
 	var wet: PackedByteArray = S["mask"]
 	var c0: float = S["c0"]
+	if _cached.get("face") is ArrayMesh:
+		_add_face(_cached["face"])
+		print("xa_oidong_sites: the scarp's face read from the build cache in %d ms" % (Time.get_ticks_msec() - t0))
+		return int(_cached.get("segs", 1))
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var segs := 0
@@ -342,13 +364,21 @@ func _scarp_face(S: Dictionary) -> int:
 	st.index()
 	st.generate_normals()
 	var mesh := st.commit()
+	_add_face(mesh)
+	print("xa_oidong_sites: the scarp's face: %d strips, %d vertices, in %d ms" % [segs, mesh.surface_get_array_len(0), Time.get_ticks_msec() - t0])
+	if _ck != "":
+		var rs := Resource.new()
+		rs.set_meta("d", {"S": S, "face": mesh, "segs": segs})
+		KBuildCache.save_entry("xa_oidong_sites", _ck, rs)
+	return segs
+
+
+func _add_face(mesh: ArrayMesh) -> void:
 	var mi := MeshInstance3D.new()
 	mi.name = "ScarpFace"
 	mi.mesh = mesh
 	mi.material_override = _face_mat()
 	add_child(mi)
-	print("xa_oidong_sites: the scarp's face: %d strips, %d vertices, in %d ms" % [segs, mesh.surface_get_array_len(0), Time.get_ticks_msec() - t0])
-	return segs
 
 
 ## the ground's downhill way on the flood's grid at p (the face's outward way: a field, so two strips meeting at a point agree)

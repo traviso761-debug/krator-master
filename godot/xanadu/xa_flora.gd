@@ -298,9 +298,29 @@ func _adopt_lib() -> void:
 		var repo_oh := ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
 		_oh_lib = {}
 		_oh_task = WorkerThreadPool.add_task(func() -> void:
+			# (the build cache as the library's: the masks, the texture folders, the switches, the scripts; its map reads checked)
+			var KBC: GDScript = preload("res://krator/kbuild_cache.gd")
+			var ck_oh := ""
+			if KBC.enabled():
+				ck_oh = KBC.key(["xa_oh protos", KBC.dir_stat("res://data/xanadu-sphere/biomes"), KBC.dir_stat(repo_oh + "/core/materials/library"),
+					KBC.args(), KratorKmat.vram_mode()])
+				var r: Resource = KBC.load_entry("xa_oh_protos", ck_oh)
+				var d: Dictionary = r.get_meta("d") if r != null and r.has_meta("d") else {}
+				if d.get("protos") is Dictionary and KBC.deps_ok(d.get("deps")) \
+						and lib_signature(d["protos"], d["by_species"]) == str(d.get("sig", "")):
+					var st_c: Dictionary = (d.get("stats", {}) as Dictionary).duplicate()
+					st_c["cached"] = true
+					_oh_lib = {"protos": d["protos"], "by_species": d["by_species"], "stats": st_c}
+					return
+				KratorCook.log_begin()
 			var P := {}
 			var B := {}
 			var st := XaOH.build_protos(P, B, repo_oh, {})
+			if ck_oh != "":
+				var deps: Dictionary = KBC.deps(KratorCook.log_end())
+				var rs := Resource.new()
+				rs.set_meta("d", {"protos": P, "by_species": B, "stats": st, "deps": deps, "sig": lib_signature(P, B)})
+				KBC.save_entry("xa_oh_protos", ck_oh, rs)
 			_oh_lib = {"protos": P, "by_species": B, "stats": st}, true, "xa_flora: Oidong & High Rift")
 	# KLPLANT TWIGS ON THE KITS' TREES (krator/lplant/README.md), off unless asked: KRATOR_LPLANT_GRAFT=<species>,... grows
 	# L-system twig sprays off those species' rod boughs, one more part a prototype (awaiting the owner's look, 2026-12-15)
