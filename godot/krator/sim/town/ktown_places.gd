@@ -1,0 +1,272 @@
+extends RefCounted
+## A town's places as records (RECONCILE.md step 5): what each is for and when, its door, spots and beds, and the
+## questions asked of them (the nearest open place for an act, by the line or by the walk), the standing places dealt
+## there (Esper's and Battered Port's slots and the town-wide stand grid, Longsong's spot shares and its places' load)
+## and the beds dealt to the homes (one a sleeper; the rest live away: Longsong). Plain data and pure rules: nothing here
+## touches a node or draws a random number.
+##
+##   const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
+##   var reg := KTownPlaces.new(places, place_ids)      # the town's own dict of records, read and written in place
+##
+## A PLACE is the town's Dictionary; what is read here:
+##   id, kind, acts: [act, ..], hours: [open, close] (game hours, close past open), outdoor
+##   door, centre (a Vector2 on the flat or a Vector3), spots: [Vector2|Vector3, ..]
+##   taken: {slot: person id}      the standing slots held (Esper, Battered Port)
+## A person holding a slot also holds a cell of the stand grid (0.7 m: no two people's stands closer than that, across
+## places) by its id, `stand_hold` / `stand_release`.
+
+const STAND_M := 0.7
+const SLOT_RING_M := 1.1          # a slot past the spots' first round stands this far out a ring round its spot
+const GOLDEN := 2.39996
+
+var recs := {}
+var ids: Array = []
+var _by_act := {}
+var _stand := {}                  # Vector2i cell -> {person id: Vector2}
+var _held := {}                   # place id -> PackedInt32Array: how many hold each spot (Longsong)
+var _share := {}                  # place id -> {spot * 64 + share: true}
+var _next := {}                   # place id -> the next ring position dealt where a place has no spots
+var place_load := {}                  # place id -> people bound for it now
+var _beds_free := {}              # home id -> Array of free bed indices
+
+
+func _init(p_recs: Dictionary = {}, p_ids: Array = []) -> void:
+	recs = p_recs
+	ids = p_ids
+
+
+func add(rec: Dictionary) -> Dictionary:
+	var id := str(rec["id"])
+	if not recs.has(id):
+		ids.append(id)
+	recs[id] = rec
+	_by_act.clear()
+	return rec
+
+
+static func flat(v: Variant) -> Vector2:
+	if v is Vector3:
+		return Vector2((v as Vector3).x, (v as Vector3).z)
+	return v as Vector2
+
+
+static func in_window(h: float, w: Array) -> bool:
+	return h >= float(w[0]) and h < float(w[1])
+
+
+func open_at(id: String, h: float) -> bool:
+	var p: Dictionary = recs.get(id, {})
+	return not p.is_empty() and in_window(h, p.get("hours", [0, 24]))
+
+
+## the places for an act (their kinds in `skip_kinds` left out), in the town's order, cached
+func by_act(act: String, skip_kinds: Array = []) -> Array:
+	var k := act + "|" + ",".join(skip_kinds)
+	if not _by_act.has(k):
+		var out: Array = []
+		for id: String in ids:
+			var p: Dictionary = recs[id]
+			if (p.get("acts", []) as Array).has(act) and not skip_kinds.has(str(p.get("kind", ""))):
+				out.append(id)
+		_by_act[k] = out
+	return _by_act[k]
+
+
+## the place for an act open at hour h whose door is nearest `from` as the crow flies ("" for none)
+func nearest_with(act: String, from: Variant, h: float) -> String:
+	var best := ""
+	var bd := 1e18
+	var f := flat(from)
+	for id: String in ids:
+		var p: Dictionary = recs[id]
+		if not (p.get("acts", []) as Array).has(act) or not in_window(h, p.get("hours", [0, 24])):
+			continue
+		var d: float = flat(p["door"]).distance_squared_to(f)
+		if d < bd:
+			bd = d
+			best = id
+	return best
+
+
+## of the places `cands`, the one nearest by the walk (`walk_m(id) -> metres`, the town's own reckoning), passing over
+## any `skip(id)` turns down; the straight line from `from` prunes the walks never shorter than it. `best` and `bd` start
+## the search (a fallback and its walk). Returns [id, metres]
+static func nearest_by_walk(recs_: Dictionary, cands: Array, from: Variant, walk_m: Callable, skip: Callable = Callable(), best: String = "", bd: float = 1e18) -> Array:
+	var f := flat(from)
+	for id: String in cands:
+		if skip.is_valid() and bool(skip.call(id)):
+			continue
+		var d: float = flat((recs_[id] as Dictionary)["door"]).distance_to(f)
+		if d >= bd:
+			continue
+		d = float(walk_m.call(id))
+		if d < bd:
+			bd = d
+			best = id
+	return [best, bd]
+
+
+# ------------------------------------------------------------------------------------------------- slots and stands
+## the standing place a slot gives at a place: slot i stands at spot i % n, the later rounds in rings round it
+static func slot_pos(spots: Array, si: int) -> Vector2:
+	var ring: int = si / spots.size()
+	var ang: float = float(si) * GOLDEN
+	return flat(spots[si % spots.size()]) + (Vector2(cos(ang), sin(ang)) * SLOT_RING_M * float(ring) if ring > 0 else Vector2.ZERO)
+
+
+## the lowest free slot at place `p` for person `cid` whose stand clashes with nobody's (when `check`; past `give_up` the
+## next free is taken as it is), held in its `taken`. Returns [slot, where it stands]
+func take_slot(p: Dictionary, cid: String, check: bool = true, give_up: int = 4000) -> Array:
+	var taken: Dictionary = p["taken"]
+	var sp: Array = p["spots"]
+	var si := 0
+	var target := Vector2.ZERO
+	while true:
+		if not taken.has(si):
+			target = slot_pos(sp, si)
+			if not check or not stand_clash(target, cid) or si > give_up:
+				break
+		si += 1
+	taken[si] = cid
+	return [si, target]
+
+
+static func release_slot(p: Dictionary, si: int) -> void:
+	if not p.is_empty():
+		(p["taken"] as Dictionary).erase(si)
+
+
+static func stand_key(q: Vector2) -> Vector2i:
+	return Vector2i(int(floor(q.x / STAND_M)), int(floor(q.y / STAND_M)))
+
+
+## someone other than `cid` stands within STAND_M of q
+func stand_clash(q: Vector2, cid: String) -> bool:
+	var key := stand_key(q)
+	for dx in range(-1, 2):
+		for dz in range(-1, 2):
+			var cell: Dictionary = _stand.get(key + Vector2i(dx, dz), {})
+			for o: String in cell.keys():
+				if o != cid and (cell[o] as Vector2).distance_to(q) < STAND_M:
+					return true
+	return false
+
+
+## `cid` stands at q; returns the cell it holds (give it back with stand_release)
+func stand_hold(cid: String, q: Vector2) -> Vector2i:
+	var key := stand_key(q)
+	if not _stand.has(key):
+		_stand[key] = {}
+	(_stand[key] as Dictionary)[cid] = q
+	return key
+
+
+func stand_release(cid: String, key: Vector2i) -> void:
+	var cell: Dictionary = _stand.get(key, {})
+	cell.erase(cid)
+
+
+func stand_clear() -> void:
+	_stand.clear()
+
+
+# ------------------------------------------------------------------------------------------------- spot shares (Longsong)
+## a standing spot at place `pid` (its `spots`, each [x, z, y] as Longsong's exporter writes them) for someone at `at`:
+## the nearest of those held least (its own floor first: the climb weighed 3 to 1), and the first free share of it (a
+## share past the first is stepped aside of the spot by its caller). Returns [spot, share, i] (i = spot + share x n). A
+## place with no spots deals ring positions round its centre in turn: [-1, 0, i]
+func spot_claim(pid: String, spots: Array, at: Vector3) -> Array:
+	if spots.is_empty():
+		var i := int(_next.get(pid, 0))
+		_next[pid] = i + 1
+		return [-1, 0, i]
+	if not _held.has(pid):
+		var h := PackedInt32Array()
+		h.resize(spots.size())
+		_held[pid] = h
+	var held: PackedInt32Array = _held[pid]
+	var low := 1 << 30
+	for k in range(held.size()):
+		low = mini(low, held[k])
+	var best := 0
+	var bd := INF
+	for k in range(spots.size()):
+		if held[k] != low:
+			continue
+		var s_a: Array = spots[k]
+		var dy := float(s_a[2]) - at.y
+		var d := Vector2(float(s_a[0]) - at.x, float(s_a[1]) - at.z).length_squared() + dy * dy * 9.0
+		if d < bd:
+			bd = d
+			best = k
+	held[best] += 1
+	_held[pid] = held
+	var taken: Dictionary = _share.get(pid, {})
+	var sh := 0
+	while taken.has(best * 64 + sh):
+		sh += 1
+	taken[best * 64 + sh] = true
+	_share[pid] = taken
+	return [best, sh, best + sh * spots.size()]
+
+
+## every spot share given back (the town snapped to a new hour: everyone is dealt again)
+func spots_clear() -> void:
+	_held.clear()
+	_share.clear()
+
+
+func spot_leave(pid: String, k: int, sh: int) -> void:
+	if pid == "" or k < 0 or not _held.has(pid):
+		return
+	var held: PackedInt32Array = _held[pid]
+	if k < held.size() and held[k] > 0:
+		held[k] -= 1
+		_held[pid] = held
+	if _share.has(pid):
+		(_share[pid] as Dictionary).erase(k * 64 + sh)
+
+
+## of the places `cands` (records with x, y, z and a cap), the nearest to `at` with room under its cap by `load`, else the
+## least full ("" for none). Longsong: a hall across the house is an hour's walk, so the nearest with room, not the next
+## in turn
+func nearest_with_room(cands: Array, at: Vector3) -> String:
+	var best := ""
+	var best_d := INF
+	var full := ""
+	var full_r := INF
+	for c_v: Variant in cands:
+		var pl: Dictionary = c_v
+		var id := str(pl["id"])
+		var cap := maxf(1.0, float(pl.get("cap", 1)))
+		var r := float(place_load.get(id, 0)) / cap
+		if r < 1.0:
+			var d: float = Vector3(float(pl.get("x", 0.0)), float(pl.get("y", 0.0)), float(pl.get("z", 0.0))).distance_to(at)
+			if d < best_d:
+				best_d = d
+				best = id
+		elif r < full_r:
+			full_r = r
+			full = id
+	return best if best != "" else full
+
+
+# ------------------------------------------------------------------------------------------------- beds
+## the beds by home: `homes[i]` is bed i's home. A home's sleepers are dealt its beds in order; one dealt none lives away
+func beds_open(homes: Array) -> void:
+	_beds_free.clear()
+	for i in range(homes.size()):
+		var hm := str(homes[i])
+		if not _beds_free.has(hm):
+			_beds_free[hm] = []
+		(_beds_free[hm] as Array).append(i)
+
+
+## the next free bed of a home, -1 when it has none left (the sleeper lives away)
+func bed_take(home: String) -> int:
+	var fb: Array = _beds_free.get(home, [])
+	return -1 if fb.is_empty() else int(fb.pop_front())
+
+
+func beds_left(home: String) -> int:
+	return (_beds_free.get(home, []) as Array).size()

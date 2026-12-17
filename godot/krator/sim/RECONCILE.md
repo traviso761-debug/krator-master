@@ -446,6 +446,24 @@ The audit comes first, so every later step is measured. Each step keeps every to
    Girder.
 5. **The walk graph and places.** `ktown_walk` and `ktown_places`: Longsong first (it is already AStar3D), then Esper,
    Battered Port, Skywatch. Girder's teleports end here.
+   **Done for Longsong, Esper, Battered Port, Skywatch and Erewhon (2026-12-17); Girder is not.** `town/ktown_walk.gd`:
+   the walk graph as plain data (nodes at their height with a tag and a key, edges with a cost and a kind; a grid for
+   the exact nearest node, merges and `around`), routes cached by pair (A* in script with the towns' tie order, or
+   Godot's AStar3D; a route held to edge kinds, Skywatch's roads), Battered Port's next-hop trees, Esper's
+   Dijkstra from a node, Longsong's level search and walk length, a cache of walks between places, and the pieces
+   and their joining (Battered Port's `_bridge_components` and `_bridge_cove_pieces`). `town/ktown_places.gd`: places
+   as records (acts, hours, nearest open, nearest by walk), slots round a place's spots, the town's standing grid,
+   Longsong's spot shares and beds, the nearest place with room. Each town's copies are gone; Longsong's cart graph
+   (`cart_astar`) stays its own. Two days on the one audit, each against its run on HEAD: Longsong identical line for
+   line (22 / 3 / 0; 12604 paths, 0 failed); Battered Port identical (22 / 1 / 2, C11 4); Erewhon identical (22 / 0 / 3);
+   Skywatch identical (21 / 2 / 2); Esper identical to HEAD run in the same checkout (24 / 1 / 0, C6b 16.2%; 755 people, 5015 meals, 8107 drinks,
+   217 purchases, 380 carried loads, 109 porter trips). The adapters checkout's run of the same HEAD gave 5013 meals,
+   8101 drinks, 216 purchases, 384 loads and 112 trips: a checkout whose textures are LFS pointers runs Esper a little
+   differently, so compare Esper in one checkout. A probe of the built graph (1496 nodes, every edge, the nearest node
+   for every door and 600 points, sampled walks) was identical between the two codes. C1, C6a and I2 pass where they passed. `tests/sim/ktown_test.gd`
+   covers both modules (109 / 0). Girder's hour poses still snap: its sim has no walk model yet, though its layout
+   holds a graph (`mavs_refuge/mr_layout.gd` `nav_nodes`, `nav_edges`, `nav_adj`, which `girder/gi_layout.gd` takes);
+   putting its people on that graph through `ktown_walk` is the step still owed.
 6. **Needs, meals, carriers, work.** One module each, town by town.
 7. **Collapse the forks.** Battered Port and Erewhon become hosts on the shared modules plus their own rules; Girder,
    Mav's and Pinnacle the same. Their copied functions are deleted.

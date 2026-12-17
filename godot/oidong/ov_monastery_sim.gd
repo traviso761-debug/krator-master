@@ -27,6 +27,8 @@ const Econ := preload("res://oidong/ov_monastery_econ.gd")
 const KSeats := preload("res://krator/kseats.gd")
 const KitPiece := preload("res://oidong/ov_kit_piece.gd")
 const Ramps := preload("res://oidong/ov_monastery_ramps.gd")
+const KTownWalk := preload("res://krator/sim/town/ktown_walk.gd")
+const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
 ## the acts sat for where a place's room has seats, and what each is sat for (krator/kseats.gd's purposes); sat for
 ## with no seat free, they are stood for (a diner waits for a place at the tables)
 const SIT_FOR := {"EAT": "eat", "MEAL": "eat", "TEA": "drink", "PRAY": "sit", "STUDY_IN": "sit", "READ_IN": "sit", "STUDY": "sit"}
@@ -111,10 +113,16 @@ var people: Array = []    # Array[Dictionary]
 var beds: Array = []
 var festival := {"week": 7, "day": 6, "cycle": 1}
 
-var astar := AStar3D.new()
-var node_pos := PackedVector3Array()
-var _grid := {}           # Vector2i -> PackedInt32Array of node indices (8 m cells)
-var node_blocked := PackedByteArray()   # 1: an aisle node under a converted room's new piece (the exporter's blocked_nodes)
+## the walk graph (krator/sim/town/ktown_walk.gd: AStar3D, its 8 m grid; a node disabled is an aisle node under a
+## converted room's new piece, the exporter's blocked_nodes) and the places' spot shares, load and beds (ktown_places.gd)
+var walk = KTownWalk.new(8.0, true)
+var places_reg = KTownPlaces.new()
+var astar: AStar3D:
+	get: return walk.astar
+var node_pos: PackedVector3Array:
+	get: return walk.pos
+var node_blocked: PackedByteArray:
+	get: return walk.disabled
 var ward_nodes := PackedInt32Array()    # the lower ward's open ground (nodes tagged 'ward'): where a cart may go
 var cart_astar := AStar3D.new()         # the carts' graph: the ward's open ground and the steps between its terraces
 var place_node := {}      # place id -> node index
@@ -132,10 +140,8 @@ var _acc_embody := 0.0
 var carters: Array = []   # cart idx -> person idx
 var place_seats := {}     # place id -> KSeats: its room's seats and tables (the exporter's seats, the catalog's sizes)
 var seat_free := {}       # place id -> seats nobody has
-var _spot_next := {}      # place id -> the next standing spot dealt there (a place with no spots: round its centre)
-var _spot_held := {}      # place id -> PackedInt32Array: how many hold each of its spots
-var _spot_share := {}     # place id -> {spot * 64 + share: true}: the shares of its spots held
-var place_load := {}      # place id -> people whose goal it is now (a place takes no more than its cap while another has room)
+var place_load: Dictionary:     # place id -> people whose goal it is now (a place takes no more than its cap while another has room)
+	get: return places_reg.place_load
 
 var metrics := {
 	"loaded": false,
@@ -199,12 +205,10 @@ func setup(p_monastery: RefCounted, p_people_root: Node3D, day: int = 0, hour: f
 		_kora_nodes.append([a, nearest_node(_kora_at(a))])
 
 	# people, homes and berths: a home houses no more than its berths (the rest live in the valley)
-	var free_berths := {}
+	var bed_homes: Array = []
 	for bi in range(beds.size()):
-		var hm := str((beds[bi] as Array)[6]) if (beds[bi] as Array).size() > 6 else "cells"
-		if not free_berths.has(hm):
-			free_berths[hm] = []
-		(free_berths[hm] as Array).append(bi)
+		bed_homes.append(str((beds[bi] as Array)[6]) if (beds[bi] as Array).size() > 6 else "cells")
+	places_reg.beds_open(bed_homes)
 	var raw_people: Array = data.get("people", [])
 	var assigned := 0
 	var housed_out := 0
@@ -217,9 +221,8 @@ func setup(p_monastery: RefCounted, p_people_root: Node3D, day: int = 0, hour: f
 		var home_id := str(rp.get("home", "cells"))
 		var bed_i := -1
 		if home_id != "away":
-			var fb: Array = free_berths.get(home_id, [])
-			if not fb.is_empty():
-				bed_i = int(fb.pop_front())
+			bed_i = places_reg.bed_take(home_id)
+			if bed_i >= 0:
 				assigned += 1
 			else:
 				home_id = "away"
@@ -348,30 +351,15 @@ static func _group_for_role(base_role: String) -> String:
 # ---------------------------------------------------------------- the walk graph
 func _build_graph() -> void:
 	var nodes: Array = data.get("nodes", [])
-	node_pos.resize(nodes.size())
-	astar.reserve_space(nodes.size())
+	walk.astar.reserve_space(nodes.size())
 	for i in range(nodes.size()):
 		var n: Array = nodes[i]
-		var v := Vector3(float(n[1]), float(n[2]), float(n[3]))
-		node_pos[i] = v
-		astar.add_point(i, v)
-		var c := Vector2i(int(floor(v.x / 8.0)), int(floor(v.z / 8.0)))
-		# (a packed array is a value: append to it and store it back, or the grid holds empty cells and every node search
-		# falls through to node 0, which the old 72 m a minute hid)
-		var cell: PackedInt32Array = _grid.get(c, PackedInt32Array())
-		cell.append(i)
-		_grid[c] = cell
+		walk.add(Vector3(float(n[1]), float(n[2]), float(n[3])), str(n[4]) if n.size() > 4 else "")
 	for e_v: Variant in (data.get("edges", []) as Array):
 		var e: Array = e_v
-		var a := int(e[0])
-		var b := int(e[1])
-		if a != b and not astar.are_points_connected(a, b):
-			astar.connect_points(a, b, true)
-	node_blocked.resize(nodes.size())
-	node_blocked.fill(0)
+		walk.link(int(e[0]), int(e[1]), str(e[2]) if e.size() > 2 else "walk")
 	for bi_v: Variant in (data.get("blocked_nodes", []) as Array):
-		node_blocked[int(bi_v)] = 1
-		astar.set_point_disabled(int(bi_v), true)
+		walk.set_disabled(int(bi_v))
 	_add_ramps()
 
 
@@ -389,27 +377,20 @@ func _add_ramps() -> void:
 		for i in range(nodes.size()):
 			var v := node_pos[i]
 			if str((nodes[i] as Array)[4]) == "ward" and v.x > xa and v.x < xb and v.z > float(f["z0"]) - 0.3 and v.z < float(f["z2"]) and v.y < Ramps.deck_y(r, v.z) - 0.5:
-				node_blocked[i] = 1
-				astar.set_point_disabled(i, true)
+				walk.set_disabled(i)
 		var pts: Array = Ramps.points(r)
 		var prev := -1
 		for k in range(pts.size()):
-			var id := node_pos.size()
+			var id := -1
 			var v2: Vector3 = pts[k]
 			# (the foot and the cell above join the ward's cells; the rest are the ramp's own)
 			if k == 0 or k == pts.size() - 1:
 				id = _nearest_open_ward(v2)
 			else:
-				node_pos.append(v2)
-				node_blocked.append(0)
-				astar.add_point(id, v2)
+				id = walk.add(v2, "ramp")
 				ramp_nodes.append(id)
-				var c := Vector2i(int(floor(v2.x / 8.0)), int(floor(v2.z / 8.0)))
-				var cell: PackedInt32Array = _grid.get(c, PackedInt32Array())
-				cell.append(id)
-				_grid[c] = cell
 			if prev >= 0 and id >= 0 and prev != id:
-				astar.connect_points(prev, id, true)
+				walk.link(prev, id)
 			prev = id
 	metrics["ramp_nodes"] = ramp_nodes.size()
 
@@ -576,35 +557,7 @@ func _draw_conversions() -> void:
 
 ## the graph node nearest a point, a node on the same level (within 3 m) before any other
 func nearest_node(v: Vector3) -> int:
-	var c := Vector2i(int(floor(v.x / 8.0)), int(floor(v.z / 8.0)))
-	for r in [1, 3, 8, 20]:
-		var best := -1
-		var bd := INF
-		var best_any := -1
-		var bd_any := INF
-		for dx in range(-r, r + 1):
-			for dz in range(-r, r + 1):
-				var cell: Variant = _grid.get(c + Vector2i(dx, dz), null)
-				if cell == null:
-					continue
-				for ni: int in (cell as PackedInt32Array):
-					if node_blocked.size() > ni and node_blocked[ni] == 1:
-						continue
-					var w := node_pos[ni]
-					var d := Vector2(w.x - v.x, w.z - v.z).length_squared()
-					var dy := absf(w.y - v.y)
-					if dy <= 3.0 and d < bd:
-						bd = d
-						best = ni
-					var da := d + dy * dy * 9.0
-					if da < bd_any:
-						bd_any = da
-						best_any = ni
-		if best >= 0:
-			return best
-		if best_any >= 0 and r >= 8:
-			return best_any
-	return 0
+	return walk.nearest_level(v, 3.0)
 
 
 static func _kora_at(a: float) -> Vector3:
@@ -734,15 +687,7 @@ func _lay_mess(p: Dictionary) -> String:
 
 ## the length of the walk between two walk-graph nodes (the crow's line if the graph has no way)
 func _walk_len(n0: int, n1: int, a: Vector3, b: Vector3) -> float:
-	if n0 < 0 or n1 < 0 or not astar.has_point(n0) or not astar.has_point(n1):
-		return a.distance_to(b)
-	var pts := astar.get_point_path(n0, n1)
-	if pts.is_empty():
-		return a.distance_to(b) * 4.0
-	var d := a.distance_to(pts[0]) + pts[pts.size() - 1].distance_to(b)
-	for i in range(1, pts.size()):
-		d += pts[i - 1].distance_to(pts[i])
-	return d
+	return walk.walk_len(n0, n1, a, b)
 
 
 func _stall_has(pl: String) -> bool:
@@ -824,59 +769,20 @@ func _my_spot(p: Dictionary, pid: String) -> int:
 		_leave_spot(p)
 		p["spot_pid"] = pid
 		var spots: Array = (places_by_id.get(pid, {}) as Dictionary).get("spots", [])
-		if spots.is_empty():
-			p["spot_i"] = int(_spot_next.get(pid, 0))
-			_spot_next[pid] = int(p["spot_i"]) + 1
-		else:
-			# the nearest spot held least, from where she is (her own floor first): the place's spots spread over its
-			# floors and wings, and at the drawn pace the far end of the library is half an hour on from the near one
-			if not _spot_held.has(pid):
-				var h := PackedInt32Array()
-				h.resize(spots.size())
-				_spot_held[pid] = h
-			var held: PackedInt32Array = _spot_held[pid]
-			var at: Vector3 = p.get("page_pos", Vector3.ZERO)
-			var low := 1 << 30
-			for k in range(held.size()):
-				low = mini(low, held[k])
-			var best := 0
-			var bd := INF
-			for k in range(spots.size()):
-				if held[k] != low:
-					continue
-				var s_a: Array = spots[k]
-				var dy := float(s_a[2]) - at.y
-				var d := Vector2(float(s_a[0]) - at.x, float(s_a[1]) - at.z).length_squared() + dy * dy * 9.0
-				if d < bd:
-					bd = d
-					best = k
-			held[best] += 1
-			_spot_held[pid] = held
-			# the first free share of that spot (a share past the first is stepped aside by _spot; one left by a
-			# leaver is taken again, never one still held)
-			var taken: Dictionary = _spot_share.get(pid, {})
-			var sh := 0
-			while taken.has(best * 64 + sh):
-				sh += 1
-			taken[best * 64 + sh] = true
-			_spot_share[pid] = taken
-			p["spot_k"] = best
-			p["spot_sh"] = sh
-			p["spot_i"] = best + sh * spots.size()
+		# the nearest spot held least, from where she is (her own floor first): the place's spots spread over its
+		# floors and wings, and at the drawn pace the far end of the library is half an hour on from the near one; the
+		# first free share of that spot (a share past the first is stepped aside by _spot)
+		var got: Array = places_reg.spot_claim(pid, spots, p.get("page_pos", Vector3.ZERO))
+		p["spot_i"] = int(got[2])
+		if int(got[0]) >= 0:
+			p["spot_k"] = int(got[0])
+			p["spot_sh"] = int(got[1])
 	return int(p["spot_i"])
 
 
 ## gives up the spot held at its place (gone elsewhere)
 func _leave_spot(p: Dictionary) -> void:
-	var pid := str(p.get("spot_pid", ""))
-	if pid != "" and _spot_held.has(pid) and int(p.get("spot_k", -1)) >= 0:
-		var held: PackedInt32Array = _spot_held[pid]
-		var k := int(p["spot_k"])
-		if k < held.size() and held[k] > 0:
-			held[k] -= 1
-			_spot_held[pid] = held
-		if _spot_share.has(pid):
-			(_spot_share[pid] as Dictionary).erase(k * 64 + int(p.get("spot_sh", 0)))
+	places_reg.spot_leave(str(p.get("spot_pid", "")), int(p.get("spot_k", -1)), int(p.get("spot_sh", 0)))
 	p["spot_k"] = -1
 	p["spot_pid"] = ""
 
@@ -1239,8 +1145,7 @@ func _snap_all() -> void:
 	_last_day = day
 	_last_hour = hi
 	_path_queue.clear()
-	_spot_held.clear()
-	_spot_share.clear()
+	places_reg.spots_clear()
 	for p_s: Variant in people:
 		(p_s as Dictionary)["spot_pid"] = ""
 		(p_s as Dictionary)["spot_k"] = -1
@@ -1332,7 +1237,7 @@ func _paths() -> void:
 		var from := int(p["node"])
 		if from < 0:
 			from = nearest_node(p["page_pos"] as Vector3)
-		var ids := astar.get_id_path(from, int(p["goal_node"]))
+		var ids: PackedInt32Array = walk.route_ids(from, int(p["goal_node"]))
 		metrics["paths"] = int(metrics["paths"]) + 1
 		var pts := PackedVector3Array()
 		if ids.is_empty() and from != int(p["goal_node"]):
@@ -1341,7 +1246,10 @@ func _paths() -> void:
 			pts.append(node_pos[id])
 		pts.append(p["target_pos"] as Vector3)
 		p["path"] = pts
-		p["ids"] = ids
+		var ids64 := PackedInt64Array()
+		for k: int in ids:
+			ids64.append(k)
+		p["ids"] = ids64
 		p["pi"] = 0
 
 

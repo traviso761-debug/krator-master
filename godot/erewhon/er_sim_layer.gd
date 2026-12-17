@@ -13,6 +13,7 @@ const EsperClimate := preload("res://esper/es_climate.gd")
 const XaFurnish := preload("res://xanadu/xa_furnish.gd")
 const ErGoods := preload("res://erewhon/er_goods.gd")
 const KTownStore := preload("res://krator/sim/town/ktown_store.gd")
+const KTownWalk := preload("res://krator/sim/town/ktown_walk.gd")
 
 ## the one town pace (RECONCILE step 2, 2026-12-14; KGamePace), metres a game minute at 1x (it walked 72: 24 m/s at 1x)
 static var WALK_M_MIN: float = KGamePace.town_m_per_min()
@@ -84,9 +85,9 @@ var water_root: Node3D = null
 
 var places := {}
 var place_ids: Array = []
-var nav_pts := PackedVector2Array()
-var nav_adj: Array = []
-var _route_cache := {}
+## the street graph (krator/sim/town/ktown_walk.gd, 28 m cells): a node's tag "isle" on the islet (its own dry piece),
+## "main" on the mainland
+var walk = KTownWalk.new(28.0)
 var citizens: Array = []
 var households: Array = []
 var caravans: Array = []
@@ -166,64 +167,40 @@ func setup_simulation(p_town: RefCounted, p_ground: RefCounted, day: float, hour
 
 
 # ---------------------------------------------------------------------------------------------------------- Navigation
-func _nav_add(p: Vector2) -> int:
-	for i in range(nav_pts.size()):
-		if nav_pts[i].distance_squared_to(p) < 9.0:
-			return i
-	nav_pts.append(p)
-	nav_adj.append([])
-	return nav_pts.size() - 1
+static func _v3(p: Vector2) -> Vector3:
+	return Vector3(p.x, 0.0, p.y)
 
 
-func _nav_link(a: int, b: int) -> void:
-	if a == b:
-		return
-	var d: float = nav_pts[a].distance_to(nav_pts[b])
-	for e_v: Variant in (nav_adj[a] as Array):
-		if int((e_v as Array)[0]) == b:
-			return
-	(nav_adj[a] as Array).append([b, d])
-	(nav_adj[b] as Array).append([a, d])
+## a node's place on the flat
+func nav_pt(i: int) -> Vector2:
+	var v: Vector3 = walk.pos[i]
+	return Vector2(v.x, v.z)
+
+
+static func _side(p: Vector2) -> String:
+	return "isle" if p.y < -300.0 else "main"
 
 
 func _build_nav() -> void:
 	for w_v: Variant in (laid.get("ways", []) as Array):
 		var w: Dictionary = w_v
-		var pts: Array = w["pts"]
-		var ids: Array = []
-		for i in range(pts.size() - 1):
-			var a := Vector2(float((pts[i] as Array)[0]), float((pts[i] as Array)[1]))
-			var b := Vector2(float((pts[i + 1] as Array)[0]), float((pts[i + 1] as Array)[1]))
-			var n := maxi(1, int(ceil(a.distance_to(b) / 14.0)))
-			for k in range(n):
-				ids.append(_nav_add(a.lerp(b, float(k) / n)))
-		ids.append(_nav_add(Vector2(float((pts[-1] as Array)[0]), float((pts[-1] as Array)[1]))))
-		for i in range(ids.size() - 1):
-			_nav_link(int(ids[i]), int(ids[i + 1]))
-
+		var P: Array = []
+		for q: Variant in (w["pts"] as Array):
+			P.append(Vector3(float((q as Array)[0]), 0.0, float((q as Array)[1])))
+		var ids: Array = walk.add_line(P, 14.0, 3.0)
+		for i: int in ids:
+			walk.set_tag(i, _side(nav_pt(i)))
 	# Connect mainland street endpoints/components robustly so zero mainland routes fail
-	for i in range(nav_pts.size()):
-		if nav_pts[i].y < -300.0:
+	for i in range(walk.size()):
+		if walk.tag[i] == "isle":
 			continue   # islet stays its own dry component
-		for j in range(i + 1, nav_pts.size()):
-			if nav_pts[j].y < -300.0:
-				continue
-			if nav_pts[i].distance_to(nav_pts[j]) < 56.0:
-				_nav_link(i, j)
+		for j: int in walk.around(walk.pos[i], 56.0):
+			if j > i and walk.tag[j] != "isle":
+				walk.link(i, j)
 
 
 func nearest_nav(p: Vector2) -> int:
-	var best := -1
-	var bd := 1e18
-	var is_isle := p.y < -300.0
-	for i in range(nav_pts.size()):
-		if (nav_pts[i].y < -300.0) != is_isle:
-			continue
-		var d: float = nav_pts[i].distance_squared_to(p)
-		if d < bd:
-			bd = d
-			best = i
-	return best
+	return walk.nearest(_v3(p), [_side(p)])
 
 
 func find_route(from: Vector2, to: Vector2) -> Array:
@@ -235,61 +212,14 @@ func find_route(from: Vector2, to: Vector2) -> Array:
 		metrics["route_failures"] += 1
 		return [from, to]
 	if s == t:
-		return [from, nav_pts[s], to]
-	var ck := (s << 14) ^ t
-	if _route_cache.has(ck):
-		var cached: Array = _route_cache[ck]
-		var out_c := [from]
-		out_c.append_array(cached)
-		out_c.append(to)
-		return out_c
-
-	# Dijkstra
-	var n := nav_pts.size()
-	var dist := PackedFloat32Array()
-	var prev := PackedInt32Array()
-	var vis := PackedByteArray()
-	dist.resize(n)
-	prev.resize(n)
-	vis.resize(n)
-	for i in range(n):
-		dist[i] = 1e12
-		prev[i] = -1
-	dist[s] = 0.0
-	var open := [s]
-	while not open.is_empty():
-		var bi := 0
-		var bd := dist[int(open[0])]
-		for k in range(1, open.size()):
-			if dist[int(open[k])] < bd:
-				bd = dist[int(open[k])]
-				bi = k
-		var u := int(open[bi])
-		open.remove_at(bi)
-		if u == t:
-			break
-		if vis[u] != 0:
-			continue
-		vis[u] = 1
-		for e_v: Variant in (nav_adj[u] as Array):
-			var v := int((e_v as Array)[0])
-			var nd := dist[u] + float((e_v as Array)[1])
-			if nd < dist[v]:
-				dist[v] = nd
-				prev[v] = u
-				open.append(v)
-
-	if prev[t] < 0 and s != t:
+		return [from, nav_pt(s), to]
+	var ids: PackedInt32Array = walk.route_ids(s, t)
+	if ids.is_empty():
 		metrics["route_failures"] += 1
 		return [from, to]
-	var mid: Array = []
-	var cur := t
-	while cur >= 0:
-		mid.push_front(nav_pts[cur])
-		cur = prev[cur]
-	_route_cache[ck] = mid
 	var out := [from]
-	out.append_array(mid)
+	for k: int in ids:
+		out.append(nav_pt(k))
 	out.append(to)
 	return out
 
