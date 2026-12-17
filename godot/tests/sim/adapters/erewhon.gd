@@ -243,9 +243,13 @@ func holdings() -> Variant:
 	return sim.call("_sum_goods")
 
 
-## the ledger has a spoiled column, but nothing in er_sim_layer.gd books it: no spoilage system, MISS
+## S1: what rotted in the places' stocks, as the layer booked it (KTownSpoil each night)
 func spoiled() -> float:
-	return -1.0
+	var s := 0.0
+	var L: Dictionary = sim.get("ledger")
+	for g: Variant in L:
+		s += float((L[g] as Dictionary).get("spoiled", 0.0))
+	return s
 
 
 ## the places holding goods: none has containers (stock is unbounded), so each is "no containers"

@@ -370,6 +370,9 @@ The audit comes first, so every later step is measured. Each step keeps every to
      window (esper.gd `open_esper_trade`) the market's stock and till; a purchase books the goods out and the
      player's coin in (the player's purse is not the town's). Two days: M1 and T1 pass, 19 pass and 2 fail (I4 no
      containers, I5 no mass limit); C6b, C10, C11 and S1 the town cannot yet say.
+     Spoilage: each night `KTownSpoil.night` rots the perishables of the places' stocks (fruit 4%, fish 1%, grain
+     0.2%; the households' larders not), booked as spoiled. The runner's I3 leaves a good's falls alone in a minute
+     its spoiled column rose (the nightly sweep is rot, not a use). Two days: 20 pass, 2 fail (I4, I5).
      Erewhon's purchases: food bought went straight into the pantry at home while the buyer stood at the shop. It
      now goes into the buyer's bag (`BAG_KG` 8 kg, counted in `_sum_goods`), emptied into the pantry when the buyer
      is home; a hungry citizen with food in the bag goes home to eat. With the food a walk away, every hungry askari

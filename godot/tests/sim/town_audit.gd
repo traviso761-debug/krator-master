@@ -379,7 +379,8 @@ func _goods_minute(h0: Dictionary, h1: Dictionary, led0: Dictionary, led1: Dicti
 	var users_read := false
 	for g2: String in falls:
 		var used: float = _col_delta(led0, led1, g2, "consumed") + _col_delta(led0, led1, g2, "used")
-		if used <= EPS or rises.has(g2):
+		# (a minute the good rotted in the stores, KTownSpoil's nightly sweep: its falls are the rot, booked as spoiled)
+		if used <= EPS or rises.has(g2) or _col_delta(led0, led1, g2, "spoiled") > EPS:
 			continue
 		if not users_read:
 			users = ad.call("users")

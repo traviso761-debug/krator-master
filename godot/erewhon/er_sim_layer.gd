@@ -1021,7 +1021,19 @@ func _produce_hour() -> void:
 			metrics["produced"] = float(metrics["produced"]) + made
 
 
+## the perishables of the places' stocks (not the households' larders) a night (krator/sim/town/ktown_spoil.gd, S1):
+## fruit rots, the racks' salted fish and the grain keep well
+const KTownSpoil := preload("res://krator/sim/town/ktown_spoil.gd")
+const SPOIL := {"fruit": 0.04, "fish": 0.01, "grain": 0.002}
+
+
 func _end_of_day() -> void:
+	var stores: Array = []
+	for id_s: String in place_ids:
+		stores.append((places[id_s] as Dictionary)["stock"])
+	var rot: Dictionary = KTownSpoil.night(stores, SPOIL, {"whole": false})
+	for g_s: Variant in rot:
+		_book("spoiled", str(g_s), float(rot[g_s]))
 	for id: String in place_ids:
 		var p: Dictionary = places[id]
 		if float(p["cash"]) > 40.0:
