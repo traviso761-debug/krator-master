@@ -447,6 +447,32 @@ The audit comes first, so every later step is measured. Each step keeps every to
 5. **The walk graph and places.** `ktown_walk` and `ktown_places`: Longsong first (it is already AStar3D), then Esper,
    Battered Port, Skywatch. Girder's teleports end here.
 6. **Needs, meals, carriers, work.** One module each, town by town.
+   **Done as shared rules (2026-12-17, `claude/recon-step6-needs-9d9111`).** Three modules, each taken from Esper first
+   and called by the towns in place of their copies, each call keeping its town's own arithmetic, so no number moves:
+   - `town/ktown_carry.gd` (new): a load bounded by strength (`CARRY_KG`, `carry_room`) or burden (`pack_cap`,
+     `burden_room`, `fits`); the room on arrival (`room_left`, `coming_in` over any list of carriers bound there);
+     Esper's job board (`add_job`, `claim_nearest`, `release`, `claimed_from`, `coming_to`, `keep_taken`); Battered
+     Port's standing orders (`order`, `order_take`, `order_set_down`, `order_prune`); Skywatch's wants by destination
+     (`want_add`, `want_less`, `want_prune`) and Longsong's haul levels (`neediest`).
+   - `town/ktown_needs.gd` (extended, static): the satisfaction meters Esper, Battered Port and Erewhon share (`decay`
+     at a rate, `drain` by a span, `low`, `pressing`) and meals (`eat_from` a larder, pail or bag; `food_kg`; `buy_kg`).
+     Loj Twenny's pressure meters (the instance API) are untouched.
+   - `town/ktown_work.gd` (new): the hands present at a post (`hands_present`, `present_by_place`), their share of the
+     posts (`crew_share`), the governor's rate (`rate`), the inputs on hand (`inputs_limit`, Erewhon's `inputs_cap`).
+   Moved: Esper (jobs, bags, meters, meals, purchase, production), Battered Port (deliveries, `room_left`, `_coming`,
+   meters, pail and pantry meals, production), Erewhon (bags, the caravan's burden, meters, meals, production),
+   Skywatch (haul wants), Longsong (the porters' haul levels). `tests/sim/ktown_test.gd` covers the three (115 / 0).
+   Two-day runs of the one audit, same checkout:
+   - Esper 24 / 1 / 0 (C6b 16.2%), and its pre-change code run beside it gives the same: 755 people, 5015 meals,
+     8107 drinks, 217 purchases, 380 carried loads (4790 kg), 109 porter trips, every verdict the same.
+   - Battered Port 21 / 2 / 2: C11 4 and I2 1 (2.6 kg of celadon hand to hand, 15 m apart); its pre-change code gives
+     the same lines, so the I2 is the branch tip's, not this step's.
+   - Erewhon 22 / 0 / 3; Skywatch 21 / 2 / 2 (C9 a sentinel's drink on the first day, I2 caravan 2 loading at 13 m, as
+     before); Longsong 22 / 3 / 0 (C9 7, I2 5, I3).
+   Left for step 7, where each town becomes a host: the choice of task itself (each town's `_choose_task` still writes
+   its own chain on `pressing`'s order), Skywatch's and Longsong's own meters and meals, Skywatch's carts and team hauls
+   and Battered Port's hoists and ships as carrier kinds on the one order book, and the three ways of sending goods
+   (jobs, orders, wants) folded into one.
 7. **Collapse the forks.** Battered Port and Erewhon become hosts on the shared modules plus their own rules; Girder,
    Mav's and Pinnacle the same. Their copied functions are deleted.
 8. **The thin layers.** Lizardmen and Warden take the shared crowd and books when they get a real economy; until then
