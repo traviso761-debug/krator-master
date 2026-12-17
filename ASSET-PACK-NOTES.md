@@ -25,7 +25,9 @@ the most developed of the three.
 
 **Not done.** (1) No eye-level walk through a scene: the scene prefabs are FBX only. (2) The Egyptian set is Unreal
 assets and one 413 MB `.blend`: it was read as a file listing only, no mesh was opened. (3) No `.blend` was opened.
-(4) Nothing was rendered: the Godot 4.7.2 import of 13 samples ran headless (the section at the end).
+(4) Nothing was rendered: the Godot 4.7.2 import of 13 samples ran headless (its own section below).
+(Superseded in part on 2026-12-16: Rome and Meridian-9 were opened, read and rendered, as were five more of Sandial's
+packs: the last two sections. Items 1, 3 and 4 still hold for the rest of this table.)
 
 ## The four packs side by side
 
@@ -330,3 +332,336 @@ when the scene has no name or is called `Scene`) and puts the file's root under 
 the wrapper gets a `2`. Four scene names were tried on one prop: only a scene named apart (`<id>_scene`) gives a
 clean pair, wrapper `<id>_scene` over prop `<id>`. The exporter names it so, and `tools/glb_lint.py` fails the three
 other cases (`tools/pack/godot_check.py`).
+
+## Five more of Sandial's packs, opened and rendered (2026-12-16)
+
+The owner's question: are his scenes hand-placed or procedural, and what in them would improve Krator, interiors first?
+
+| Pack | Prefix | Interior scenes looked at |
+|---|---|---|
+| Kingdom Realm (medieval) | `KNG` | Great Hall, Dungeon and Treasury |
+| Steampunk City | `STM` | Parlour, laboratory and tavern; Underworks (code only) |
+| Abyss Deco (art deco horror) | `ABY` | Grand Atrium, Clinic, Residential Block; three more in code only |
+| Sunken Atlantis | `ATL` | Castle Interior |
+| Ixtalum (Maya) | `MAY` | Temple Interior |
+
+**How.** The scene scripts for the interiors, the placement kernel and the review and lighting scripts were read, not run. Each `.blend` was opened with
+scripts disabled and every placed object and light dumped and counted. Nineteen views were rendered on the CPU in
+Blender 4.5 (the files were saved by 5.2, so his own pictures may look a little different). **Not done** in this round: most exterior
+scene scripts were counted by a parser, not read through (some were read later, see the last section), and no Krator room was rendered beside his: the comparison
+with Krator is in numbers and code. Nothing of his is in the repo, his renders included.
+
+### Hand-placed or procedural
+
+**Both, split by job: rules build the shell and the outdoors, and every piece of furniture is placed one at a time by
+written coordinates.** Nobody drags pieces in a viewport. An AI writes one script a scene, and the furniture lines in
+it are literal positions.
+
+| Layer | How it is made |
+|---|---|
+| Floors, walls, ceilings, corner piers | a `Room` rule: cells on a 4 m grid, a wall piece named per cell edge |
+| House stacks, curtain walls, platforms, pyramids | rules |
+| **Interior furniture and decoration** | **literal coordinates: single lines, or a loop over a hand-written list (mirrored pairs, rows of benches). Random calls found inside a room: none** |
+| Plants and clutter outdoors | random scatter in a rectangle, seeded, refused where it would overlap. 24 to 134 pieces asked for in most scenes; thousands in the Maya jungle |
+| Where flames and lamps light the room | a rule: one light for each cluster of glowing faces |
+
+Placement calls in the scripts (approximate: helper functions inside a scene are not counted): great hall 48 single and
+17 list loops; dungeon 78 and 39; parlour and laboratory 62 and 3; Maya temple 83 and 11.
+
+**The quality comes from the loop, not from a generator.** Build one scene, render an aerial and two eye-level shots
+(1.7 m, 24 mm lens), look, change the coordinates, repeat. The scripts show it: lines switched off with `if False`
+(20 in the Maya temple), and comments saying why a tile was swapped. A placer refuses overlapping pieces and logs them,
+and the author fixes the coordinates until the list is empty.
+
+### Krator against him, in numbers
+
+Krator's figures are its own placer (`kits/interiors`, seed 0) on 845 rooms of 12 m2 or more, up to 14 a set.
+
+| | His interiors | Krator's placer | Krator's Godot tables (`xa_furnish.gd`, `es_interiors.gd`) |
+|---|---|---|---|
+| Pieces per 100 m2 | 12 to 31 | 17.9 (11.5 in rooms over 60 m2) | not measured; a table is 2 to 24 rows, median 7 |
+| Off the floor (wall, table top, ceiling) | 26 to 69% | 42% | wall pieces only: **table-top and ceiling pieces are not placed** |
+| At an angle other than the room's | 0 to 24% | **0%** | 0% (quarter turns) |
+| Lights per 100 m2 | 6 to 14 (medieval and steampunk) | **2.7** | not measured |
+| How pieces relate | groups with a focus | each scored alone; only a seat is drawn to a table | fractions of the room's box |
+| Variation between two rooms of a kind | every room is its own | by seed | **none: no seed in the file** |
+
+**So density is not the gap.** Krator's placer already puts in as many pieces, and hangs or stacks as large a share of
+them. It also proves things his never check: that every piece can be reached, doors can swing, a sleeper has a bed. What
+it lacks is composition, angle, light and, in Godot, the small layer on top of the furniture.
+
+One cause is specific. `plan_room` sets a piece at a fraction of the room (a chair at 0.3, its table at 0.5), so a group
+spreads as the room grows: in a 14 m room that chair's centre is 2.6 m from the table's. His groups keep their distances in metres.
+
+### What makes his rooms read well
+
+1. **One focus a room, on the line of sight from the door.** A throne on a dais, a hearth, an operating table, a relic
+   in a ring. The carpet or a paler floor leads to it and the brightest light falls on it.
+2. **Furniture comes in groups with a use.** Table, two benches, the meal, candles, a chandelier above. Sofa, rug, low
+   table, two armchairs turned inward. Desk, chair, lamp, books. Bar, back shelf, stools. The space between groups is left clear.
+3. **Pairs about the axis.** Banners, braziers, columns and torches are mirrored, which makes a hall look intended.
+4. **No blank wall.** Each 4 m of wall is chosen: tapestry, window, panelling, fireplace, door. Then a hung layer at
+   0.45 to 3.05 m.
+5. **The floor zones the room** with a change of material or a rug under each group.
+6. **Clutter comes as sets.** A laid table, a shelf of bottles or a stack of books is one mesh, so one line buys twenty
+   objects and they never float apart.
+7. **Many kinds, few repeats.** The steampunk parlour, laboratory and tavern use 51 kinds among 77 pieces.
+8. **One colour of light a room, with a counter-light.** Green laboratory, amber parlour, gold tavern, seen through each
+   other's doors. Lamps on show, one designed light on the focus, a cool fill from the windows, thin haze.
+9. **A few pieces tell what happened.** A toppled chair, a barricade, a sheet over a body, an unmade bed. These hold
+   most of the odd angles: 20 to 24% in the dungeon, parlour and atrium, 0 to 1% in the temple and great hall.
+
+### What is weak in them (seen in the renders)
+
+- **They are sets for a camera.** One scene has a solid black back to its walls, others an open side. Nothing checks that
+  a person can walk or sit; the only test is overlap.
+- **Low detail up close**: faceted lamps and feathers, flat flames, colour-only textures with no normal map.
+- **Light is uneven.** The medieval cellar and the art deco corridor are nearly black; the Maya temple is flat and orange,
+  with no cool light against it.
+- Doubles and seams: three torches bunched by one tapestry, the same bar unit and sign twice in a row, ceiling beams that
+  stop short of each other, corner piers showing as bands.
+- The Atlantis throne room and upper floor are sparse: a focus and bare floor round it.
+
+### Ideas, continued
+
+20. **Group templates in the placer.** A `GROUPS` table beside `PROGRAMS` (`kits/interiors/src/30-programs.js`): a host
+    piece and its companions at offsets in metres with a small seeded turn (dining, hearth circle, desk, bedside, bar,
+    altar, map table, work bay). `45-placer.js` places the group as one footprint, then falls back to single pieces. The
+    reach, clearance and door checks stay as they are. **The largest gain for the work.**
+21. **The same groups in Godot.** Rows in `godot/xanadu/xa_furnish.gd` and `godot/esper/es_interiors.gd` gain an
+    "attached to" form: metres from a host row, not fractions of the box. Add a seed from the lot's id that picks between
+    two or three tables a kind and mirrors them, so neighbours stop matching.
+22. **Table-top and ceiling layers in Godot.** Place `anchor: 'surface'` and `'ceiling'` pieces on the host's top height
+    and under the ceiling. Xanadu's catalog file has 3 surface pieces and 1 ceiling piece among 217 anchors, so it needs
+    set pieces first: a laid table, a tea service, a scroll pile, a lamp cluster, hanging lanterns, each one mesh.
+23. **A focus and an axis for each room.** The programme names the piece that is the focus; the placer sets it opposite
+    the main door, keeps the line to it clear, lays the rug or runner along it and mirrors the hung pieces about it.
+24. **Plan the walls before the floor.** Cut each wall into bays, give every bay a use (window, door, hanging, shelf,
+    niche, panelling, left plain on purpose), never the same hanging in two neighbouring bays.
+25. **Light by room design.** From the furniture records: a light at every lamp and hearth, one key on the focus, a cool
+    fill at the windows, one colour a room kind. Cap the shadow casters (he keeps shadows for lights over 90 W, and 40 at
+    most in the Maya scenes). Extends `KROOMLIGHT` and `godot/krator/kinteriors_light.gd`; the frame cost must be measured.
+26. **A few degrees, and a trace of use.** Loose pieces (chairs, stools, cushions, baskets) turn 3 to 15 degrees by
+    seed; wall pieces and beds stay square. One optional "someone was here" group a room, by kind and wealth.
+27. **A room review shot list.** Two eye-level shots a furnished room (1.7 m, from the door and from the focus back) and
+    one from above with the ceiling off, on one contact sheet a building. Krator furnishes by rule and checks by count;
+    this is the step where his get good.
+28. **Composition checks beside the count.** For `tools/asbuilt`: share of pieces in a group, kinds over pieces, bare
+    wall run, distance from a seat to its table, focus seen from the door, lights per 100 m2. Ratcheted, like `sparse`.
+29. **The run test for modular walls.** His validator sets a copy of each wall or fence one module along and looks for
+    faces that fight. Cheap, and worth adding to the coplanar audit (idea 4).
+30. **Soft seams between ground materials.** His Maya ground picks tiles by smooth noise and lays irregular strips over
+    each join. For settlement squares and yards, with `core/groundcover`.
+
+Order: see the end of the next section, which revised it. Hero rooms (palaces, head houses, temples) are better authored
+line by line, as Skywatch and the palace blueprints already are; the groups are for the thousands of ordinary rooms no
+one will author.
+
+## Rome and Meridian-9, read and rendered the same way (2026-12-16)
+
+The owner's question: does the same study of the Roman and cyberpunk packs change the plan above? **It confirms the
+furniture groups, moves light into the first step, and adds street dressing.**
+
+**How.** Rome's scene script was read whole; of Meridian-9's, the shared tools and the market street, alley, club and
+clinic, and underground scenes. Every placed object was dumped and counted. Twelve views were rendered on the CPU.
+**Not done** in this round: the rooftops, plaza, hero crossing and showcase street were counted but not read or rendered,
+nor were Rome's amphitheatre and camp rendered (see the last section) or its countryside. No Krator street or room was measured or rendered beside them.
+
+### Hand-placed or procedural
+
+The same split as the other five. Rome's whole house (atrium, dining room, study, store, bakery, garden) is one written
+list of about 32 rows. Its houses are a rule: so many wall modules wide and high, a seeded pick of window or plain wall
+for each, one of five roofs. Temples, porticoes, aqueducts and the 24-part arena are loops. Meridian-9 names the wall
+pieces of each house front storey by storey, and writes out each sign, air unit, vending machine and bollard. Random
+scatter appears in one scene of the eight (the hero crossing).
+
+### The numbers
+
+| Room | Area | Pieces | Kinds | Pieces per 100 m2 | Lights in the file |
+|---|---|---|---|---|---|
+| Rome, dining room | 96 m2 | 9 | 6 | 9.4 | 0 |
+| Rome, study and bed | 96 m2 | 9 | 8 | 9.4 | 0 |
+| Meridian-9, night club | 144 m2 | 32 | 17 | 22.2 | 62 |
+| Meridian-9, clinic | 144 m2 | 22 | 17 | 15.3 | 52 |
+
+| Street | Pieces per 10 m of one side | Kinds |
+|---|---|---|
+| Meridian-9, market street (48 m) | 11.0 | 71 |
+| Rome, market street (80 m) | 2.2 | 24 |
+
+### What they teach
+
+1. **Light does more than furniture.** Rome's file holds three suns and no lamp, and its dining room renders nearly
+   black. Its shot script adds a light at each candelabrum, brazier and torch just before a picture is taken, from a
+   five-row table (piece, height, strength, colour). With lights put at the lamps the same nine pieces look like a
+   finished room (the strength was set by us, about five times his). Krator's placer already puts in a little more
+   for rooms over 60 m2 (11.5 pieces per 100 m2).
+2. **The group is in metres here too:** three couches turned in on one laid table. Six or nine pieces are enough when
+   they are one group.
+3. **Surfaces carry a sparse room.** Mosaic floors, a red dado and painted panels, all part of the wall and floor
+   modules. But the mosaic follows the 4 m grid, not the furniture: the couches stand half on and half off the stars.
+4. **The alley is the best picture of all seven packs, and it is layered by height.** In 32 m of alley: 32 pieces on
+   the ground, 31 on the walls at 0.6 to 3.5 m, 28 at 3.5 to 8 m, 34 on the roofs, and washing lines, cables and a
+   bridge across the gap. The ground pieces stay against the walls, so the middle can be walked.
+5. **A street is dressed in bands out from the house front:** machines against the wall (0 to 1.5 m), stools and
+   kiosks (1.5 to 3.8), stalls (3.8 to 5.5), lamps, bins, benches and bollards at the kerb (5.5 to 8), vehicles on the
+   road. Each band keeps its own kinds, so it reads as a street and not as scatter.
+6. **Lights are capped.** The 150 strongest glows a scene become lights, and only those over 90 W cast a shadow.
+
+### What is weak in them
+
+- The puddles and oil stains are hard-edged dark polygons that seem to lie on the road, not in it.
+- The same noodle bar sign hangs one above the other on one front and again across the street.
+- The metro is an open platform with no hall round it; the clinic is evenly white, with no focus in the light.
+- Rome's forum and market street are tidy but thin, a fifth of Meridian-9's street density.
+
+### Changes to the ideas above
+
+- **20, groups:** each group also brings its own floor (rug, mat, mosaic field), sized and placed from the group.
+- **25, light:** moves from third to first, with the groups. Start with a table as in Rome: piece key, flame height,
+  strength, colour. `godot/krator/lamp_pool.gd` already shares 48 lights among the nearest lamps, so this is
+  records, not new lights; the count of lamps within reach of a street at night still needs measuring.
+- **22, 24, 26, 27 and 28** stand. 27 gains one eye-level view a street.
+
+31. **Street dressing in bands.** A written list for each trade and culture says what stands in each band: at the wall,
+    in front, at the kerb. Rows go by frontage in metres, keep the door and the walking line clear, and take the goods
+    from the lot's trade. A search of `core/city` found no such pass, and Xanadu's `plan_streets` dresses only the square,
+    the caravan halt and the shrine yards. Many kits' own buildings carry awnings and stalls, so measure one
+    street first.
+32. **The layer above head height.** Hung signs in Krator's scripts, lanterns, cloth, drying lines, cables or prayer
+    flags between fronts in narrow lanes, and small roof pieces. Both ends of a line must be fixed to real walls
+    (`godot/CLAUDE.md` already says so), and no hanging repeats within sight of itself.
+
+**Order, revised.** First trial: one Xanadu room kind with groups (20, 21), light from its lamps (25) and the table-top
+pieces (22), judged by 27's shots before and after. Second trial: one Xanadu street with 31, then 32. Then the rest.
+
+---
+
+## Outdoor scenes, and arenas (2026-12-16)
+
+The owner's questions: what do the packs' outdoor scenes teach, and can Rome's arena improve Krator's? **Outdoors, each
+good scene is one clear view with the pieces grouped by use round an open middle. Rome's arena is better dressed than
+Krator's and has far less going on in it. Two of the four Krator arena pieces measured have seats that cannot see the
+sand, which comes before any dressing.**
+
+**How.** Every outdoor scene of the seven packs was counted from its file. These layout scripts were read: Rome's arena and
+forum, most of the medieval market, the Maya ballcourt and market, the cyber rooftops and plaza, and most of the
+steampunk square. Sixteen views were rendered on the CPU. Four arena pieces from Krator's Godot kit packs were rendered
+under a similar sun, without Godot's textures, lamps or people, and their sight lines measured by ray casting.
+**Not done:** the other outdoor scripts (bailey, village, harbour, siege camp, hero vista, foundry, docks, station, most
+Maya scenes, Atlantis, Abyss) were not read. The cyber hero crossing and showcase street were not rendered. Drum's
+Cauldron, Iziz's finished arena with its rooms, and Voth's built arena were read in part as code only; they exist as HTML
+builds. Ys's arena was neither rendered nor measured.
+
+### Outdoor scenes, counted
+
+Pieces per 100 m2 leave out ground tiles. "Turned" is the share of pieces off the right angles.
+
+| Scene | Pieces per 100 m2 | Kinds | Turned |
+|---|---|---|---|
+| Steampunk, high street | 8.2 | 63 | 5% |
+| Medieval, village and farm | 5.9 | 60 | 13% |
+| Medieval, siege camp | 5.5 | 53 | 9% |
+| Rome, legion camp | 5.2 | 29 | 43% |
+| Medieval, market town | 4.5 | 66 | 7% |
+| Cyber, plaza | 4.0 | 40 | 8% |
+| Steampunk, clock tower square | 3.6 | 77 | 13% |
+| Rome, amphitheatre | 3.0 | 28 | 82% (it is round) |
+| Maya, ballcourt and market | 2.8 | 73 | not counted |
+| Rome, forum | 1.9 | 41 | 28% |
+| Atlantis, harbour quarter | 1.6 | 66 | 26% |
+
+### What the outdoor scenes teach
+
+1. **One view, with something at the end of it.** The ballcourt runs between two red-banded benches to a shrine. The siege
+   camp's road runs between pairs of braziers to the gate. The clock tower stands over its square. The medieval market is
+   set out the same way: gate street, fountain, guildhall. The viewer always knows where to look and walk.
+2. **A square is rings round an open middle.** Medieval market: fountain; four settles round it; lantern posts at the
+   corners; ten stalls on the sides, fronts turned in; house fronts. The floor repeats it: flagstone, cobble, then grass at
+   the town's edge.
+3. **Stock belongs to its stall.** In the medieval market a rule gives each stall two stacks of goods, and the fish stall
+   only barrels and baskets. The Maya stall runs have mats of goods laid out in front.
+4. **The two sides of a camp differ.** Siege camp: plain canvas, trampled earth and barrels on the left; striped tents,
+   grass and flags on the right. Rank is read before any detail.
+5. **Roofs are zoned by use too.** Cyber rooftops: plant along the south edge, landing pad north-west, tanks and the stair
+   hut north, solar panels east, beds and a seat round a shack in the middle. It still looks bare at eye level: the pieces
+   are low and the deck is one dark surface.
+6. **Loose scatter is small.** Market town: eight scattered goods on the square. Steampunk square: 28 in three strips. The
+   Maya market is the exception, with 40. Planting is scattered in quantity, mostly at the edges.
+
+### What is weak in the outdoor scenes
+
+- The ground is flat and the world stops at the last tile: no hills or far town. Krator's terrain is well ahead here.
+- The steampunk square's gear mosaics are hard-edged discs lying on the paving. Its street fronts are thin sets with
+  open roof ends, seen from the side.
+- Atlantis's plaza has several monuments of about equal weight beside its giant statue, and they compete with it.
+- A medieval flower planter stands over the stream, and the village is even, bright and tidy to the edges.
+
+### Rome's amphitheatre, as built
+
+One 15 degree wedge is made once for the outer wall, the seats and the sand wall, and repeated 24 times. The sand wall has
+three named swaps: two gates facing each other, and the imperial box midway between them. The ring is 60 m across and 16 m
+high, with 14 seat steps. The wall round the sand is in layers: yellow marble, white parapet, bronze rail. Twelve banners
+stand on the rim, one every second wedge.
+
+On the sand are 18 pieces: four trapdoor lifts, a lion cage, a weapon rack, two spike barriers, two dummies, two chariots, a
+victor's podium, a shield stand, a tall porphyry column with an eagle, and broken columns. Outside are a paved ring, statues,
+trees, a fountain and three stalls at the entrance. The gates, lifts and cage door move.
+
+**What works:** the box is the only purple canopy in the ring, so it is found at once. The eagle column gives the sand a
+centre and a scale. The barriers, lifts and chariots say what is about to happen. The banners keep the rim from being a
+bare line.
+**What does not:** the stands are empty and have no stairs or doors, so nobody could reach a seat. The arches open on a dark
+wall. The props are spread evenly, so they read as a display and would be in the way of a fight.
+
+### Krator's arenas beside it
+
+| | Places that see the sand | On the sand | Around it |
+|---|---|---|---|
+| Voth, `voth_bldg_arena` (Godot pack) | **10 of 297** | ring marks only | flags, four entry pavilions |
+| Iziz, `iz_anc_arena` (Godot pack) | **4 of 130** | nothing | petal masts, light strips |
+| Scrap Voth, `voth_scrap_arena` (Godot pack) | all 52 | nothing | shade sails, barred pit gates, domed royal box |
+| Post-apoc, `arena` (Godot pack) | 57 of 72 | hanging weapons, winch, tyre wall | bus as the loge, ticket booth, food stall |
+| Drum, Voth city, Iziz city (HTML code) | not measured | fights, beasts (Voth, Drum) | crowd, barracks, cells, pens, physician, bookmakers (between them) |
+
+A "place" is any flat spot with headroom, tried every half metre along four lines from the sand outwards. The eye is 1.2 m
+above it and looks at three points at chest height over the sand. Mesh fencing counts as clear. Roofs and ledges count as
+places too, so the scores are a warning and not an exact seat count. The sections and renders show the cause:
+
+- **Voth** (`kits/catalog/krator-master-buildings-voth.js`, `voth_bldg_arena`): the tiers step inwards as they rise, from
+  33 m out at the ground to 15 m at the top. It is a beehive with a hole in the roof, and daylight shows between its
+  blocks. The bowl is upside down.
+- **Iziz** (line 260 of `77z-iziz-style.js`, in both `kits/ancients/src` and `settlements/iziz/src`): each tier is 2 m high
+  at its inner edge and drops behind it, so every row sits behind a 2 m wall. Raising the outer edge instead should make
+  it a proper stand. That is a small change, not tried; Iziz's gate passages and aisles are cut to the present shape.
+- **Scrap Voth:** sound. The benches show thin wedge gaps between blocks, and the sand is bare.
+
+No Voth, Iziz or Drum town folder exists in Godot in this branch or on `origin/main`, and no Godot script names the two
+faulty pieces. Godot has the parts of an arena but, as far as a search shows, no arena with fights in it: creature bouts on
+open ground (`godot/creature_arena.gd`), the dojo's scored fights (`godot/krator/kdojo.gd`), a beast cage, Drum's
+portcullis and gong, and gladiator clothes.
+
+**What Krator already does better** is in Voth's old build: a timetable of fights, lopsided match-ups, beasts, a crowd that
+fills, reacts and empties, and bodies dragged off. Iziz and Drum add the working rooms. Rome's pack has none of it.
+
+### Ideas, continued
+
+33. **A sight-line check for every place people watch from.** Arenas, theatres, council pits, dojos: cast from each seat to
+    the stage and fail a build where most cannot see. It would have caught both faults above.
+34. **Fix the two faulty bowls** before any Voth or Iziz town is built in Godot.
+35. **A show sets its own stage.** The fight card chooses what is on the sand: a beast hunt brings rocks and brush, a duel
+    clears it, an execution brings posts, a siege bout brings barriers. The pieces come up on the lifts or through the gates
+    before the bout and go after it. They stay out of a clear fighting circle, or serve as cover.
+36. **Arena plan as records:** two gates facing each other on one axis, the box midway, lifts in the floor, a layered
+    sand wall, banners at even steps on the rim, real stairs, then the approach with stalls, bookmakers and a queue. Each
+    culture fills the same slots from its own kit. One colour is kept for the box alone.
+37. **The crowd is the dressing.** Bring Voth's crowd and timetable to Godot first; empty stands look dead however well they
+    are decorated. Cushions, awnings, vendors and litter follow from where people sit.
+38. **A square and camp recipe:** one landmark to end the view, an open middle, rings by use, stock tied to its stall, and a
+    ground pattern that follows the same rings. It joins 31 for streets. Camps also split by rank.
+39. **Roofs by use:** plant, water, drying, beds, seating and a way up, each in its own corner, with tall pieces so the roof
+    reads from the street. It belongs with 32.
+
+**Order, revised again.** First 34 and 33: small, and they are faults. Then the two trials already listed (the Xanadu room,
+then the Xanadu street, now with 38 for its square). Then one arena in Godot, the Scrap Voth piece: its seats work, its
+18 m floor suits duels and small beasts, and the cage and bouts exist. It takes 35, 36 and 37.
