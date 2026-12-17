@@ -583,6 +583,16 @@ The audit comes first, so every later step is measured. Each step keeps every to
 
      Skywatch and Longsong are not 7b towns, so their gaps (Skywatch's stores and places, Longsong's needs) go to
      a 7b session each as well.
+   - **7c, after the 7b branches merge: the shared modules' gaps the towns found** (each town keeps its own code for
+     these until then, and says so in its entry). From Skywatch (2026-12-17):
+     1. `KTownWork.hands_present` / `present_by_place` read `c["place"]` and `c["t1"]` and count each hand as 1:
+        take the field keys as an argument (Skywatch's `place_id`, `travel_end_min`) and a weight `Callable(c) ->
+        float` (Skywatch weights a hand by its efficiency x its trade's pace by skill), so Skywatch's
+        `_tick_hourly_production` loop can go.
+     2. `KGamePace.ACT_MIN` has no CONTEMPLATE row (Skywatch's prayer and stargazing, 38 min; a vigil 30 to 45):
+        the owner to say whether it is an everyday act (one row for every town) or a host rule.
+     3. `KTownCarry`'s old wrappers `want_add`, `want_less`, `want_prune` have no caller once Skywatch's branch is
+        merged (it moved to `want_most` / `less` / `prune`): delete them.
 8. **The thin layers.** Lizardmen and Warden take the shared crowd and books when they get a real economy; until then
    they are marked as display only.
 
