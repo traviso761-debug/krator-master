@@ -18,5 +18,14 @@ meshes (a stemmed head, a spike of crossed cards), one MultiMesh each, and every
 - **Use:** `setup(seed, centre, radius, height_fn, water_fn)`, `rebuild()`; `stats` gives the counts. Placed under the
   open world's anchor like `krator/lplant/lplant_field.gd`. A 45 m disc holds about 16k heads and 2.3k spikes, built in ~2.4 s.
 
-Shot: `tests/lplant/lplant_shots.gd --mode=flowers` (with `--drawn`), on the RTX lane. Not wired into the biome yet:
+- **Layouts** (`configure({...})`): `scatter`, the default (the drifts above), or `clusters`: big carpets over a share of
+  the land (`coverage`, 0.1 by default: the field's threshold is its quantile, so 10% means 10% of the open land), each
+  about `cluster_m` (50 m) across with a soft rim, and a thin scatter (`scatter_k`, 0.15 of the meadow's) between them.
+  A meadow carpet takes its cell's mix with the leading flower doubled, so it reads as one colour (painted highlands).
+- **Palettes:** `meadow` (the reference's flowers) or `psychedelic` (Xanadu's subtle touch): each carpet one saturated
+  hue (magenta, turquoise, violet, tangerine, gold, rose, cobalt; never a green, which vanishes into the sward), turning
+  through the wheel in rings toward its heart, and the shader's `hue_drift` slowly breathes the hues across the ground
+  in time (never a flicker). Between the carpets the meadow's flowers. 110 m at 10%: about 50k heads, 6k spikes, 8 s.
+
+Shot: `tests/lplant/lplant_shots.gd --mode=flowers` (`--layout=clusters [--coverage=0.1] [--palette=psychedelic]`) (with --drawn), on the RTX lane. Not wired into the biome yet:
 the next step is a ring that follows the walker (like the sward's), behind a switch.

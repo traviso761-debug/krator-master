@@ -216,3 +216,5 @@ Vertex colours are stored at 8 bits a channel, so a card's cell comes back as ce
   and pale against the kit's blossom cards. A denser sprig card (PROMPTS-NEEDED section 106) is what the graft waits on.
 
 Not wired into biome placement yet: the owner looks at the shots first (2026-12-15).
+
+The flame cypress, reworked (the owner, 2026-12-16: the kit's lathe column "reads as a flat surface"): its own habit`flame` (`_flame` in `lplant_xanadu.gd`): foliage to the foot on a short bole, a leader winding a slow helix, three steep sprays a node in dense fans, their reach a flame's profile (widest a quarter up, tapering to a point). 21 m, 35k triangles, about 4k cards.

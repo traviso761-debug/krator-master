@@ -5,7 +5,8 @@ extends Node3D
 ## Drifts: a cellular field gives each patch of ground (10 to 20 m) its own mix, a slow field opens and closes the
 ## patches, a fine one clumps them. Seeded from KRand by (seed, grid cell, salt), never by draw order.
 ##   setup(seed, centre, radius, height_fn(x, z) -> float, water_fn(x, z) -> bool [, palette])
-##   rebuild(): lays them; stats {heads, spikes, ms}
+##   configure({layout: scatter|clusters, coverage, cluster_m, scatter_k, palette: meadow|psychedelic, density})
+##   rebuild(): lays them; stats {heads, spikes, in_clusters, threshold, ms}
 ## The node sits under the open world's anchor (the scene frame), as krator/lplant/lplant_field.gd does.
 
 const SHADER := preload("res://shaders/wildflower.gdshader")
@@ -29,6 +30,10 @@ const FLOWERS := {
 }
 
 ## the drifts' mixes: each patch takes one, by its cell's value ([flower, weight] pairs)
+## the psychedelic carpets' hues (magenta, turquoise, violet, tangerine, gold, rose, cobalt), on the wheel without its greens
+## (0.17 to 0.43), which would vanish into the sward
+const PSY_HUES := [0.86, 0.47, 0.74, 0.06, 0.13, 0.95, 0.62]
+
 const MIXES := [
 	[["yellow", 0.82], ["red", 0.1], ["white", 0.08]],
 	[["white", 0.55], ["yellow", 0.3], ["red", 0.15]],
@@ -43,6 +48,17 @@ var radius := 40.0
 var height_fn: Callable
 var water_fn: Callable
 var density := 1.0
+## the layout: "scatter" (the meadow's drifts, the default) or "clusters" (big carpets over a share of the land, coverage,
+## each about cluster_m across, with a thin scatter of scatter_k between them)
+var layout := "scatter"
+var coverage := 0.1
+var cluster_m := 50.0
+var scatter_k := 0.15
+## the palette: "meadow" (the reference's flowers) or "psychedelic" (Xanadu: each carpet one saturated hue turning in
+## soft rings toward its heart, drifting slowly in time; the meadow's flowers between the carpets)
+var palette := "meadow"
+## points well inside a carpet (one in 23 x 23 grid cells), for a camera to find one
+var cluster_points := PackedVector2Array()
 var stats := {}
 
 var _mm_head: MultiMeshInstance3D = null
@@ -58,13 +74,19 @@ func setup(p_seed: int, p_centre: Vector2, p_radius: float, p_height: Callable, 
 	water_fn = p_water
 
 
+## the options by name: layout, coverage, cluster_m, scatter_k, palette, density
+func configure(opts: Dictionary) -> void:
+	for k: String in opts.keys():
+		set(k, opts[k])
+
 func rebuild() -> void:
 	var t0 := Time.get_ticks_msec()
 	if _mat == null:
 		_mat = ShaderMaterial.new()
 		_mat.shader = SHADER
-		_mat.set_shader_parameter("fade_start", radius * 0.78)
-		_mat.set_shader_parameter("fade_end", radius * 0.98)
+	_mat.set_shader_parameter("fade_start", radius * 0.78)
+	_mat.set_shader_parameter("fade_end", radius * 0.98)
+	_mat.set_shader_parameter("hue_drift", 0.035 if palette == "psychedelic" else 0.0)
 	var cell := FastNoiseLite.new()
 	cell.noise_type = FastNoiseLite.TYPE_CELLULAR
 	cell.cellular_return_type = FastNoiseLite.RETURN_CELL_VALUE
@@ -78,47 +100,120 @@ func rebuild() -> void:
 	clump.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	clump.frequency = 0.55
 	clump.seed = seed + 23
+	# the clusters: a slow fractal field, its top share (coverage) the carpets; a cellular field of the same scale names
+	# each carpet's colour
+	var big := FastNoiseLite.new()
+	big.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	big.fractal_type = FastNoiseLite.FRACTAL_FBM
+	big.fractal_octaves = 3
+	big.frequency = 1.0 / maxf(8.0, cluster_m)
+	big.seed = seed + 31
+	var bigcell := FastNoiseLite.new()
+	bigcell.noise_type = FastNoiseLite.TYPE_CELLULAR
+	bigcell.cellular_return_type = FastNoiseLite.RETURN_CELL_VALUE
+	bigcell.frequency = 0.8 / maxf(8.0, cluster_m)
+	bigcell.seed = seed + 37
+	var clusters := layout == "clusters"
+	var thr := _threshold(big, coverage) if clusters else 0.0
 	var heads: Array = []
 	var spikes: Array = []
-	var n := int(ceil(radius / STEP))
-	for j in range(-n, n + 1):
-		for i in range(-n, n + 1):
-			var jx := _u(i, j, 1)
-			var jz := _u(i, j, 2)
-			var x := centre.x + (float(i) + jx - 0.5) * STEP
-			var z := centre.y + (float(j) + jz - 0.5) * STEP
+	var in_cluster := 0
+	cluster_points = PackedVector2Array()
+	# a world grid, so a flower is the same wherever the disc is centred (a ring that follows the walker relays the same)
+	var i0 := int(floor((centre.x - radius) / STEP))
+	var i1 := int(ceil((centre.x + radius) / STEP))
+	var j0 := int(floor((centre.y - radius) / STEP))
+	var j1 := int(ceil((centre.y + radius) / STEP))
+	for j in range(j0, j1 + 1):
+		for i in range(i0, i1 + 1):
+			var x := (float(i) + _u(i, j, 1)) * STEP
+			var z := (float(j) + _u(i, j, 2)) * STEP
 			if Vector2(x, z).distance_to(centre) > radius:
 				continue
-			# a patch opens where the slow field is high, and the fine one clumps the flowers inside it
-			var open := smoothstep(-0.15, 0.35, patch.get_noise_2d(x, z))
 			var cl := 0.5 + 0.5 * clump.get_noise_2d(x, z)
-			var p := open * (0.25 + 0.75 * cl) * density
-			if _u(i, j, 3) > p * 1.15:
+			var p := 0.0
+			var inside := 0.0
+			var nb := 0.0
+			if clusters:
+				# a carpet: dense inside, a soft rim; between the carpets a thin scatter (scatter_k of the meadow's)
+				nb = big.get_noise_2d(x, z)
+				inside = smoothstep(thr, thr + 0.07, nb)
+				var open := smoothstep(-0.15, 0.35, patch.get_noise_2d(x, z))
+				p = maxf(inside * (0.7 + 0.3 * cl) * 1.6, open * (0.25 + 0.75 * cl) * scatter_k)
+			else:
+				var open2 := smoothstep(-0.15, 0.35, patch.get_noise_2d(x, z))
+				p = open2 * (0.25 + 0.75 * cl)
+			if _u(i, j, 3) > p * density * 1.15:
 				continue
 			if water_fn.is_valid() and bool(water_fn.call(x, z)):
 				continue
-			var mix: Array = MIXES[clampi(int((cell.get_noise_2d(x, z) * 0.5 + 0.5) * MIXES.size()), 0, MIXES.size() - 1)]
-			var name := _pick(mix, _u(i, j, 4))
-			# a few magenta spikes stand everywhere, as in a real meadow
-			if _u(i, j, 5) < 0.025:
-				name = "magenta"
-			var f: Array = FLOWERS[name]
-			var form := int(f[0])
-			var h := lerpf((f[2] as Vector2).x, (f[2] as Vector2).y, _u(i, j, 6))
-			var hr := lerpf((f[3] as Vector2).x, (f[3] as Vector2).y, _u(i, j, 7))
+			var form := DAISY
+			var c := Color.WHITE
+			var hrng := Vector2(0.55, 0.85)
+			var rrng := Vector2(0.065, 0.09)
+			if palette == "psychedelic" and inside > 0.5:
+				# a carpet of one hue, turning in soft rings toward its heart (the field's own contours), a little noise
+				var hue := float(PSY_HUES[clampi(int((bigcell.get_noise_2d(x, z) * 0.5 + 0.5) * PSY_HUES.size()), 0, PSY_HUES.size() - 1)])
+				hue = _no_green(hue + (nb - thr) * 1.8 + (cl - 0.5) * 0.06)
+				var fu := _u(i, j, 4)
+				form = DAISY if fu < 0.38 else (STAR if fu < 0.68 else (POPPY if fu < 0.86 else SPIKE))
+				c = Color.from_hsv(hue, lerpf(0.85, 1.0, _u(i, j, 12)), lerpf(0.88, 1.0, _u(i, j, 13)))
+				var fk: Array = FLOWERS[["white", "red", "yellow", "magenta"][form]]
+				hrng = fk[2]
+				rrng = fk[3]
+				in_cluster += 1
+			else:
+				var mix: Array
+				if clusters and inside > 0.5:
+					# a meadow carpet: its cell's mix, its leading flower doubled, so a carpet reads as one colour
+					mix = MIXES[clampi(int((bigcell.get_noise_2d(x, z) * 0.5 + 0.5) * MIXES.size()), 0, MIXES.size() - 1)]
+					mix = [[(mix[0] as Array)[0], float((mix[0] as Array)[1]) * 2.0]] + mix.slice(1)
+					in_cluster += 1
+				else:
+					mix = MIXES[clampi(int((cell.get_noise_2d(x, z) * 0.5 + 0.5) * MIXES.size()), 0, MIXES.size() - 1)]
+				var name := _pick(mix, _u(i, j, 4))
+				# a few magenta spikes stand everywhere, as in a real meadow
+				if _u(i, j, 5) < 0.025:
+					name = "magenta"
+				var f: Array = FLOWERS[name]
+				form = int(f[0])
+				c = f[1]
+				hrng = f[2]
+				rrng = f[3]
+			if inside > 0.9 and (i % 23 == 0) and (j % 23 == 0):
+				cluster_points.append(Vector2(x, z))
+			var h := lerpf(hrng.x, hrng.y, _u(i, j, 6))
+			var hr := lerpf(rrng.x, rrng.y, _u(i, j, 7))
 			var y := float(height_fn.call(x, z)) - 0.03
 			var yaw := _u(i, j, 8) * TAU
 			var lean := (_u(i, j, 9) - 0.5) * 0.18
 			var b := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, lean)
 			b = b.scaled_local(Vector3(hr, h, hr))
-			var c: Color = (f[1] as Color).srgb_to_linear()
+			var cl2: Color = c.srgb_to_linear()
 			var v := 0.92 + 0.16 * _u(i, j, 10)
-			var cust := Color(c.r * v, c.g * v, c.b * v, float(form) + _u(i, j, 11) * 0.98)
+			var cust := Color(cl2.r * v, cl2.g * v, cl2.b * v, float(form) + _u(i, j, 11) * 0.98)
 			(spikes if form == SPIKE else heads).append([Transform3D(b, Vector3(x, y, z)), cust])
 	_mm_head = _fill(_mm_head, "Heads", _head_mesh(), heads)
 	_mm_spike = _fill(_mm_spike, "Spikes", _spike_mesh(), spikes)
-	stats = {"heads": heads.size(), "spikes": spikes.size(), "ms": Time.get_ticks_msec() - t0}
+	stats = {"heads": heads.size(), "spikes": spikes.size(), "in_clusters": in_cluster, "threshold": snappedf(thr, 0.001), "ms": Time.get_ticks_msec() - t0}
 
+
+## a hue on the wheel with the greens (0.17 to 0.43) cut out: the rest of the wheel stretched over the turn
+static func _no_green(h: float) -> float:
+	var g := fposmod(h, 1.0) * 0.74
+	return g if g < 0.17 else g + 0.26
+
+
+## the field's value above which the given share of the land lies: its quantile over a seeded 64 x 64 sample of a
+## square forty clusters wide (so 10% coverage is 10% of the open land, whatever the field's spread)
+static func _threshold(f: FastNoiseLite, share: float) -> float:
+	var vals := PackedFloat32Array()
+	var span := 40.0 / maxf(1e-4, f.frequency)
+	for b in 64:
+		for a in 64:
+			vals.append(f.get_noise_2d((float(a) + 0.5) / 64.0 * span - span * 0.5, (float(b) + 0.5) / 64.0 * span - span * 0.5))
+	vals.sort()
+	return vals[clampi(int((1.0 - clampf(share, 0.0, 1.0)) * float(vals.size())), 0, vals.size() - 1)]
 
 func _u(i: int, j: int, salt: int) -> float:
 	return KRand.unit(KRand.hash_ints(seed, [i, j, salt]))

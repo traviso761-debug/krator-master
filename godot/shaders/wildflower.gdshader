@@ -20,6 +20,7 @@ uniform vec3 stem_col : source_color = vec3(0.18, 0.52, 0.12);
 uniform vec3 eye_daisy : source_color = vec3(0.98, 0.72, 0.10);
 uniform vec3 eye_poppy : source_color = vec3(0.08, 0.06, 0.05);
 uniform float sway_k = 1.0;
+uniform float hue_drift = 0.0;         // psychedelic carpets: a slow turn of each petal's hue in time and across the ground (0 off)
 uniform float face_eye = 0.7;        // how far a head turns from the sky toward the eye
 
 varying float v_part;
@@ -27,6 +28,7 @@ varying float v_h;
 varying vec3 v_col;
 varying float v_form;
 varying float v_var;
+varying vec2 v_reg;
 
 void vertex() {
 	v_part = COLOR.r;
@@ -59,6 +61,7 @@ void vertex() {
 
 	// the sward's travelling wave, quadratic in height: the root stays put, the head nods
 	vec3 reg = MODEL_MATRIX[3].xyz + stream_origin;
+	v_reg = reg.xz;
 	vec2 wdir = length(atm_wind) > 1e-3 ? normalize(atm_wind) : vec2(0.85, 0.35);
 	float ph = v_var * 6.2831853;
 	float wave = dot(reg.xz, wdir) * 0.11 - atm_time * 0.62 + ph;
@@ -74,6 +77,16 @@ void vertex() {
 	NORMAL = normalize(inverse(mat3(MODEL_MATRIX)) * vec3(0.0, 1.0, 0.0));
 }
 
+// a hue turn by angle a (radians) in YIQ: the luma stays, the colour wheels round
+vec3 hue_turn(vec3 c, float a) {
+	mat3 to_yiq = mat3(vec3(0.299, 0.596, 0.211), vec3(0.587, -0.274, -0.523), vec3(0.114, -0.322, 0.312));
+	mat3 to_rgb = mat3(vec3(1.0, 1.0, 1.0), vec3(0.956, -0.272, -1.106), vec3(0.621, -0.647, 1.703));
+	vec3 yiq = to_yiq * c;
+	float cs = cos(a);
+	float sn = sin(a);
+	yiq.yz = vec2(yiq.y * cs - yiq.z * sn, yiq.y * sn + yiq.z * cs);
+	return max(to_rgb * yiq, vec3(0.0));
+}
 float petals(vec2 p, float n, float round_k, float rot) {
 	float r = length(p);
 	float a = atan(p.y, p.x) + rot;
@@ -136,6 +149,11 @@ void fragment() {
 			discard;
 		}
 		col = v_col * mix(0.72, 1.15, y) * mix(1.0, 0.82, smoothstep(0.25, 0.5, blob));
+	}
+	if (hue_drift > 0.0 && v_part > 0.25) {
+		// a slow swell across the ground and in time: a carpet's colours breathe, never flicker
+		float w = sin(atm_time * 0.12 + dot(v_reg, vec2(0.031, 0.023))) + 0.5 * sin(atm_time * 0.07 - dot(v_reg, vec2(0.017, -0.029)));
+		col = hue_turn(col, hue_drift * 6.2831853 * w);
 	}
 	ALBEDO = col;
 	ROUGHNESS = 0.85;

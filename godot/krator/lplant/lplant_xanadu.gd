@@ -135,9 +135,9 @@ const SPECIES := {
 		"leaf": [0x5a9a48, 0x6aaa50, 0x4a8a40, 0x7aba58], "bark": [0x7a6a58, 0x6a5a4a, 0x8a7a64],
 		"card": "card.broadleaf.cloud", "bset": "bark.bark_brown_01", "lean": [52, 66], "bole": 1.4, "forks": 3, "twigs": 3, "droop": -0.06, "lk": 1.0,
 		"beards": [10, 16, 1.0, 0.6, 0.13], "bottle": [1.5, 1.35, 1.2, 1.0]},
-	"flamecypress": {"name": "Flame cypress", "habit": "column", "H": [12, 22], "R": [1.6, 2.6], "rb": [0.3, 0.5],
+	"flamecypress": {"name": "Flame cypress", "habit": "flame", "H": [12, 22], "R": [1.6, 2.6], "rb": [0.3, 0.5],
 		"leaf": [0x3e6a38, 0x4a7a3e, 0x365e34, 0x547e40], "bark": [0x8a5a3a, 0x7a4a34, 0x9a6a44],
-		"card": "card.juniper", "bset": "bark.juniper", "lean": [22, 34], "lmax": 0.16, "cp": 0.5, "n": 16, "droop": 0.04, "lk": 0.8},
+		"card": "card.juniper", "bset": "bark.juniper", "lean": [12, 22], "n": 30, "lk": 1.25},
 	"arbutus": {"name": "Strawberry tree", "habit": "spread", "H": [5, 9], "R": [3, 5], "rb": [0.3, 0.5], "boughs": 5,
 		"leaf": [0x2e5a2a, 0x3a6a30, 0x2a5028], "bark": [0xffb898, 0xffc8a8, 0xf0a888],
 		"card": "card.croptree.glossy", "bset": "bark.madrone", "lean": [38, 54], "bole": 0.9, "forks": 3, "twigs": 3, "droop": 0.0, "lk": 1.0},
@@ -189,6 +189,8 @@ static func preset(key: String) -> Dictionary:
 	var pr: Dictionary
 	if habit == "own":
 		pr = (load("res://krator/lplant/lplant_presets.gd") as Script).call(key)
+	elif habit == "flame":
+		pr = _flame(S)
 	elif habit == "cone" or habit == "column":
 		pr = _cone(S)
 	else:
@@ -409,6 +411,60 @@ static func _spread(S: Dictionary, habit: String) -> Dictionary:
 
 
 ## cone and column: an excurrent leader, three laterals a node shortening up the stem (young at the top: they start late)
+## THE FLAME CYPRESS (the owner, 2026-12-16: the kit's column "reads as a flat surface"; the kit's notes: "a Mediterranean
+## column that twists as it rises, like a flame: dark sprays wound in a spiral, a whorled foot, bronze at the tips"):
+## foliage to the foot on a short bole, a leader that winds a slow helix as it rises (each node turned and tipped a
+## little, the tropism pulling it back up), three steep sprays a node on the golden angle plus a turn, their reach a
+## flame's profile (widest a quarter up, a long taper to a flicking tip), each spray a dense fan of short twigs, so the
+## column has depth and lumps where the kit's lathe was smooth
+static func _flame(S: Dictionary) -> Dictionary:
+	var N := int(S.get("n", 30))
+	var lean: Array = S["lean"]
+	var Hm := lerpf(float(S["H"][0]), float(S["H"][1]), 0.5)
+	var Rm := lerpf(float(S["R"][0]), float(S["R"][1]), 0.5)
+	var lf_a := clampf(0.3 + 0.028 * Hm, 0.32, 1.4) * float(S.get("lk", 1.0))
+	var lf := "rr(%s,%s,20)" % [_f(lf_a * 0.8), _f(lf_a * 1.15)]
+	# a spray's reach (in the leader's units: a node is 1): the flame's profile on u = o / N, about the crown's radius
+	# over the node's length at its widest
+	var k := Rm / (Hm / float(N)) * 0.95
+	var sl := "(%s * pow(max(o, 0.6) / %s, 0.3) * pow(1.0 - o / %s, 1.35) + 0.2)" % [_f(k * 2.0), _f(float(N)), _f(float(N + 1))]
+	var la := "rr(%s,%s,%%d)" % [_f(float(lean[0])), _f(float(lean[1]))]
+	var node := "F(l) [ &(%s) S(%s, 0) ] /(rr(110,130,2)) [ &(%s) S(%s, 0) ] /(rr(110,130,4)) [ &(%s) S(%s, 0) ] /(rr(150,175,6)) &(rr(1.5,3.5,7)) T(l*0.995, o+1)" % [la % 1, sl, la % 3, sl, la % 5, sl]
+	return {
+		"axiom": "F(0.5) /(rr(0,360,2)) T(1, 0)",
+		"angle": 30.0,
+		"tropism": Vector3.UP,
+		"tropism_e": 0.09,
+		"r_tip": 0.008,
+		"pipe_e": 2.0,
+		"r_max": float(S["rb"][1]),
+		"max_gen": N + 6,
+		"max_modules": 60000,
+		"bark_tile": 1.2,
+		"leaf_cells": 9,
+		"leaf_aspect": 1.0,
+		"leaf_lift": 0.35,
+		"leaf_out": 0.35,
+		"leaf_fold": 0.12,
+		"leaf_sphere_n": 0.55,
+		"wind_power": 0.1,
+		"rules": {
+			"T(l,o)": [
+				{"if": "o < %d" % N, "then": node},
+				{"if": "o >= %d" % N, "then": "F(l*0.7) [ &(25) L(%s) ] [ ^(25) L(%s) ] L(%s)" % [lf, lf, lf]},
+			],
+			# a spray: it rises along the column (the up tropism), fanning into short twigs, every twig carded
+			"S(l,o)": [
+				{"if": "o < 2", "then": "F(l*0.4) [ +(rr(28,44,8)) S(l*0.55, o+1) ] [ -(rr(28,44,9)) S(l*0.55, o+1) ] [ &(rr(20,40,10)) L(%s) ] F(l*0.35) [ ^(rr(20,40,11)) L(%s) ] S(l*0.6, o+1)" % [lf, lf]},
+				{"if": "o >= 2", "then": "F(l*0.5) L(%s) [ +(40) L(%s) ] [ -(40) L(%s) ] F(l*0.4) L(%s)" % [lf, lf, lf, lf]},
+			],
+		},
+		"end": {
+			"T(l,o)": "F(l) L(%s)" % lf,
+			"S(l,o)": "F(l*0.5) L(%s) L(%s)" % [lf, lf],
+		},
+	}
+
 static func _cone(S: Dictionary) -> Dictionary:
 	var N := int(S.get("n", 16))
 	var lean: Array = S["lean"]

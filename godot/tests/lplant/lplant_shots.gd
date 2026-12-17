@@ -6,11 +6,13 @@ extends SceneTree
 ##   --mode=info    the trees within 60 m of the spot, by prototype (which species to graft)
 ##   --mode=bush    a field of bushes round the spot (40 m), shot from a walker's eye at the nearest bush, and wider
 ##   --mode=graft   (with KRATOR_LPLANT_GRAFT=<species> in the environment) the nearest tree of a grafted prototype
-##   --mode=flowers (with --drawn) the stylised wildflowers (krator/wildflowers) in drifts round the spot: eye, knee, close
+##   --mode=flowers (with --drawn) the stylised wildflowers (krator/wildflowers) in drifts round the spot: eye, knee, close;
+##                  --layout=clusters [--coverage=0.1] [--palette=psychedelic] big carpets over 110 m, shot at the nearest
 ##   --mode=lineup  (with --drawn) every Xanadu species' pair, the kit's left and KLPLANT's right; --only=<key,key> a few
 ## --hour=<h> sets the sky's hour (15.0).
 
 var only_keys := PackedStringArray()
+var wf_opts := {}
 
 const KLPlantField := preload("res://krator/lplant/lplant_field.gd")
 const KLPlantGraft := preload("res://krator/lplant/lplant_graft.gd")
@@ -39,6 +41,9 @@ func _initialize() -> void:
 			mode = a.get_slice("=", 1)
 		elif a.begins_with("--only="):
 			only_keys = a.get_slice("=", 1).split(",", false)
+		elif a.begins_with("--layout=") or a.begins_with("--palette=") or a.begins_with("--coverage="):
+			var kv := a.substr(2).split("=")
+			wf_opts[kv[0]] = float(kv[1]) if kv[0] == "coverage" else kv[1]
 		elif a.begins_with("--hour="):
 			hour = float(a.get_slice("=", 1))
 	if out_dir == "":
@@ -200,11 +205,28 @@ func _prepare() -> void:
 		var wf: Node3D = KWildflowersScript.new()
 		wf.name = "Wildflowers"
 		var rg2 := region
-		wf.call("setup", 7, spot, 45.0, func(x: float, z: float) -> float: return float(rg2.call("height_at", x, z)),
+		var wf_r := 110.0 if str(wf_opts.get("layout", "")) == "clusters" else 45.0
+		wf.call("configure", wf_opts)
+		wf.call("setup", 7, spot, wf_r, func(x: float, z: float) -> float: return float(rg2.call("height_at", x, z)),
 			func(x: float, z: float) -> bool: return not (rg2.call("lake_at", x, z) as Dictionary).is_empty())
 		(scene.get("anchor") as Node3D).add_child(wf)
 		wf.call("rebuild")
 		print("lplant shots: wildflowers %s" % JSON.stringify(wf.get("stats")))
+		var cps: PackedVector2Array = wf.get("cluster_points")
+		if not cps.is_empty():
+			# a carpet: the nearest point well inside one; stand in it at a walker's eye looking across it, at the knee, and
+			# from 12 m up 25 m back
+			var best := cps[0]
+			for q: Vector2 in cps:
+				if q.distance_to(spot) < best.distance_to(spot):
+					best = q
+			var dv := (best - spot).normalized() if best.distance_to(spot) > 1.0 else dir
+			var ac := best + dv * 20.0
+			shots.append(["flowers_carpet", Vector3(best.x, _h(best.x, best.y) + 1.6, best.y), Vector3(ac.x, _h(ac.x, ac.y) + 0.3, ac.y)])
+			shots.append(["flowers_carpet_knee", Vector3(best.x, _h(best.x, best.y) + 0.75, best.y), Vector3(ac.x, _h(ac.x, ac.y) + 0.6, ac.y)])
+			var er := best - dv * 25.0
+			shots.append(["flowers_carpet_rise", Vector3(er.x, _h(er.x, er.y) + 12.0, er.y), Vector3(best.x, _h(best.x, best.y), best.y)])
+			return
 		var side2 := Vector2(dir.y, -dir.x)
 		var e5 := spot - dir * 6.0
 		var a5 := spot + dir * 24.0
