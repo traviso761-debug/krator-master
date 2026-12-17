@@ -192,6 +192,7 @@ func setup_simulation(p_town: RefCounted, p_ground: RefCounted, day: float, hour
 	_setup_band()
 	_populate()
 	_seed_stocks()
+	_open_money()
 	_register_goods_as_items()
 	_setup_carts()
 	reset_ledger()
@@ -1883,8 +1884,7 @@ func _buy(c: Dictionary, hh: Dictionary) -> void:
 		if q >= MEAL:
 			stock[g] = float(stock[g]) - q
 			(hh["pantry"] as Dictionary)[g] = float((hh["pantry"] as Dictionary).get(g, 0.0)) + q
-			hh["purse"] = float(hh["purse"]) - cost
-			p["cash"] = float(p["cash"]) + cost
+			_pay(_acct_hh(hh), _acct_place(p), cost, "food")
 			metrics["purchases"] += 1
 			return
 	_dole(hh)
@@ -1950,6 +1950,7 @@ func _holdings() -> Dictionary:
 	for sh_v: Variant in ships:
 		if str((sh_v as Dictionary)["state"]) == "here":
 			_add_into(out, (sh_v as Dictionary)["cargo"])
+			_add_into(out, (sh_v as Dictionary).get("unsold", {}))
 	for c_v: Variant in citizens:
 		if not ((c_v as Dictionary)["load"] as Dictionary).is_empty():
 			_add_into(out, (c_v as Dictionary)["load"])
@@ -1962,6 +1963,185 @@ func _holdings() -> Dictionary:
 	for ct_v: Variant in carts:
 		_add_into(out, (ct_v as Dictionary)["load"])
 	_add_into(out, player_bag)
+	return out
+
+
+# ================================================================================================================ money
+## KMoney accounts (krator/items/kmoney.gd, M1): the Council's treasury, a till for every place, a household's purse, a
+## ship's sea account while it is berthed, the player's purse. Every payment is `_pay`, and the old fields
+## (money["treasury"], a place's cash, a purse) mirror the balances it moves, read by the panels as before
+## (RECONCILE step 2)
+const KMoney := preload("res://krator/items/kmoney.gd")
+const CURRENCY := "talent"
+const TREASURY := "treasury:battered_port"
+const PLAYER_PURSE := 60.0
+var kmoney: RefCounted = null
+
+
+func _acct_hh(hh: Dictionary) -> String:
+	return "hh:" + str(hh["id"])
+
+
+func _acct_place(p: Dictionary) -> String:
+	return "till:" + str(p["id"])
+
+
+func _acct_ship(sh: Dictionary) -> String:
+	return "ship:" + str(sh["id"])
+
+
+## the accounts opened with what each holds now (minted: the opening balances), and the books opened
+func _open_money() -> void:
+	kmoney = KMoney.new({CURRENCY: {"name": "Izani Talent", "talent": 1.0}})
+	kmoney.call("account", {"id": TREASURY, "owner": "battered_port:council", "kind": "treasury", "currency": CURRENCY,
+		"settlement": "battered_port", "name": "the Council's treasury"})
+	kmoney.call("mint", TREASURY, int(round(float(money["treasury"]) * KMoney.MINOR)), "opening")
+	for id: String in place_ids:
+		var p: Dictionary = places[id]
+		kmoney.call("account", {"id": _acct_place(p), "owner": id, "owned_by": TREASURY, "kind": "workplace", "currency": CURRENCY,
+			"settlement": "battered_port", "name": id})
+		kmoney.call("mint", _acct_place(p), int(round(float(p["cash"]) * KMoney.MINOR)), "opening")
+	for hh: Dictionary in households:
+		kmoney.call("account", {"id": _acct_hh(hh), "owner": str(hh["id"]), "kind": "household", "currency": CURRENCY,
+			"settlement": "battered_port", "name": "the house of %s" % str(hh["surname"])})
+		kmoney.call("mint", _acct_hh(hh), int(round(float(hh["purse"]) * KMoney.MINOR)), "opening")
+	kmoney.call("account", {"id": "player", "owner": "player", "kind": "player", "currency": CURRENCY, "name": "your purse"})
+	kmoney.call("mint", "player", int(round(PLAYER_PURSE * KMoney.MINOR)), "opening")
+	_hh_by_id.clear()
+	for hh2: Dictionary in households:
+		_hh_by_id[str(hh2["id"])] = hh2
+	for id2: String in kmoney.get("order"):
+		_mirror(id2)
+	kmoney.call("open_books")
+
+
+var _hh_by_id := {}
+
+
+## pay as much of `amount` as `from` holds -> what was paid; both mirrors set from the balances
+func _pay(from: String, to: String, amount: float, why: String) -> float:
+	var n := int(floor(amount * float(KMoney.MINOR) + 1e-6))
+	if kmoney == null or n <= 0 or from == to:
+		return 0.0
+	var k: int = int(kmoney.call("pay", from, to, n, why))
+	_mirror(from)
+	_mirror(to)
+	return float(k) / float(KMoney.MINOR)
+
+
+## an account's balance written into the field the sim reads for it
+func _mirror(id: String) -> void:
+	var v: float = float(kmoney.call("balance", id)) / float(KMoney.MINOR)
+	if id == TREASURY:
+		money["treasury"] = v
+	elif id.begins_with("till:"):
+		var p: Dictionary = places.get(id.substr(5), {})
+		if not p.is_empty():
+			p["cash"] = v
+	elif id.begins_with("hh:"):
+		var hh: Dictionary = _hh_by_id.get(id.substr(3), {})
+		if not hh.is_empty():
+			hh["purse"] = v
+	elif id.begins_with("ship:"):
+		var sh := _ship_by_id(id.substr(5))
+		if not sh.is_empty():
+			sh["purse"] = v
+
+
+## M1's mirror check: each field the sim reads equal to its account's balance (a write past `_pay` shows here)
+func money_mirror_off() -> Array:
+	var out: Array = []
+	if kmoney == null:
+		return out
+	var pairs: Array = [[TREASURY, float(money["treasury"])]]
+	for id: String in place_ids:
+		pairs.append([_acct_place(places[id]), float((places[id] as Dictionary)["cash"])])
+	for hh: Dictionary in households:
+		pairs.append([_acct_hh(hh), float(hh["purse"])])
+	for sh: Dictionary in ships:
+		if str(sh["state"]) == "here":
+			pairs.append([_acct_ship(sh), float(sh["purse"])])
+	for pr: Array in pairs:
+		var b: float = float(kmoney.call("balance", str(pr[0]))) / float(KMoney.MINOR)
+		if absf(b - float(pr[1])) > 0.005:
+			out.append("%s holds %.2f, its field %.2f" % [pr[0], b, float(pr[1])])
+	return out
+
+
+# ================================================================================================================ governor
+## the works run as the governor sets them (krator/sim/town/ktown_govern.gd, G1): an order-up-to rule over what the
+## town uses, sends away by sea and holds in its stores and in its carriers' hands, so the terraces and works make
+## what is wanted and a few days' cover, not tea and celadon by the tonne (RECONCILE step 2)
+const KTownBooks := preload("res://krator/sim/town/ktown_books.gd")
+const KTownGovern := preload("res://krator/sim/town/ktown_govern.gd")
+const GOVERN := {"cover": 3.0, "least": {"sweet_potato": 200.0, "taro": 200.0, "rice": 200.0, "wheat": 200.0, "fish": 150.0,
+	"coke_coal": 60.0}}
+var books: RefCounted = null
+var governor: RefCounted = null
+var gov_k := {}                   # place id -> the governor's multiplier on its recipe's full rate
+
+
+func _books_totals() -> Dictionary:
+	var out := {"made": {}, "used": {}, "short": {}, "exported": {}, "imported": {}, "spoiled": {}}
+	for g: String in ledger.keys():
+		var L: Dictionary = ledger[g]
+		(out["made"] as Dictionary)[g] = float(L["made"])
+		(out["used"] as Dictionary)[g] = float(L["consumed"])
+		(out["exported"] as Dictionary)[g] = float(L["exported"])
+		(out["imported"] as Dictionary)[g] = float(L["imported"])
+		(out["spoiled"] as Dictionary)[g] = float(L["spoiled"])
+	return out
+
+
+## the hour's look: the books observed, each works' multiplier from its outputs' demand and supply line
+func _govern_hour() -> void:
+	if books == null:
+		books = KTownBooks.new()
+		governor = KTownGovern.new(GOVERN)
+		books.call("rebase", _books_totals())
+	books.call("observe", clock_min, _books_totals())
+	var recipes := {}
+	var ins := {}
+	for id: String in place_ids:
+		var rc: Dictionary = (places[id] as Dictionary)["recipe"]
+		if rc.is_empty():
+			continue
+		var outs: Array = rc["out"]
+		recipes[id] = {"out": outs}
+		for og: String in outs:
+			if not ins.has(og):
+				ins[og] = {}
+			for ig: String in (rc.get("in", {}) as Dictionary):
+				ins[og][ig] = float((rc["in"] as Dictionary)[ig]) / maxf(1.0, float(outs.size()))
+	# the supply line: the places' stocks (the households' pantries left out) and what is in carriers' hands and carts
+	var pos := {}
+	for id2: String in place_ids:
+		_add_into(pos, (places[id2] as Dictionary)["stock"])
+	for c_v: Variant in citizens:
+		_add_into(pos, (c_v as Dictionary)["load"])
+	for ct_v: Variant in carts:
+		_add_into(pos, (ct_v as Dictionary)["load"])
+	gov_k = governor.call("look", clock_min, books, recipes, ins, func(g: Variant) -> float: return float(pos.get(g, 0.0)))
+
+
+## a works of several goods (the terraces: sweet potato, taro and tea) puts its hands where the governor wants: each
+## good's share of a batch by its multiplier, none of a good held past twice its target (the tea bushes left while
+## the store is full and the roots dug); evenly before the governor's first look
+func _out_shares(outs: Array) -> Dictionary:
+	var out := {}
+	var view: Dictionary = governor.get("view") if governor != null else {}
+	var tot := 0.0
+	for g: String in outs:
+		var w := 1.0
+		if view.has(g):
+			var v: Dictionary = view[g]
+			w = float(v["mult"])
+			if float(v["pos"]) > 2.0 * maxf(float(v["target"]), 1.0):
+				w = 0.0
+		out[g] = w
+		tot += w
+	for g2: String in outs:
+		out[g2] = float(out[g2]) / tot if tot > 0.0 else 0.0
 	return out
 
 
@@ -2005,6 +2185,8 @@ func reset_ledger() -> void:
 	money["imported"] = 0.0
 	money["exported"] = 0.0
 	money["stolen"] = 0.0
+	if books != null:
+		books.call("rebase", _books_totals())
 
 
 func get_ledger_report() -> Dictionary:
@@ -2040,7 +2222,7 @@ func _produce_hour() -> void:
 				present += 1
 		if present == 0:
 			continue
-		var batches: float = float(rc["per_hour"]) * minf(1.0, float(present) / maxf(1.0, float(p["posts"])))
+		var batches: float = float(rc["per_hour"]) * minf(1.0, float(present) / maxf(1.0, float(p["posts"]))) * float(gov_k.get(id, 1.0))
 		var st: Dictionary = p["stock"]
 		for g: String in (rc.get("in", {}) as Dictionary):
 			var need: float = float((rc["in"] as Dictionary)[g]) * batches
@@ -2053,8 +2235,11 @@ func _produce_hour() -> void:
 			st[g] = float(st[g]) - q
 			_book("consumed", g, q)
 		var outs: Array = rc["out"]
+		var share := _out_shares(outs)
 		for g: String in outs:
-			var q2: float = batches / float(outs.size())
+			var q2: float = batches * float(share[g])
+			if q2 <= 0.0:
+				continue
 			st[g] = float(st.get(g, 0.0)) + q2
 			_book("made", g, q2)
 			metrics["produced"] += q2
@@ -2111,8 +2296,7 @@ func _produce_hour() -> void:
 				continue
 			(src["stock"] as Dictionary)[g] = float((src["stock"] as Dictionary)[g]) - q
 			(p["stock"] as Dictionary)[g] = float((p["stock"] as Dictionary).get(g, 0.0)) + q
-			p["cash"] = float(p["cash"]) - q * pr
-			money["treasury"] = float(money["treasury"]) + q * pr
+			_pay(_acct_place(p), TREASURY, q * pr, "stock from the stores")
 
 
 ## the store of a place's tier its hands reach soonest (by the walk, _walk_between): a terrace's crop to the store
@@ -2224,8 +2408,7 @@ func _delivery_done(key: String, q: float) -> void:
 	var to: Dictionary = places[d["to"]]
 	var pr: float = minf(float(d["pay"]) * q, maxf(0.0, float(to["cash"])))
 	if pr > 0.0:
-		to["cash"] = float(to["cash"]) - pr
-		money["treasury"] = float(money["treasury"]) + pr
+		_pay(_acct_place(to), TREASURY, pr, "stock delivered")
 	metrics["delivery_loads"] = int(metrics.get("delivery_loads", 0)) + 1
 	if float(d["q"]) <= 0.5 and float(d["carrying"]) <= 0.0 and float(d["claimed"]) <= 0.0:
 		deliveries.erase(key)
@@ -2249,12 +2432,23 @@ func _store_for(g: String, tier: String = "") -> Dictionary:
 	return best
 
 
+## the perishables of the places' stocks (not the households' larders) a night (krator/sim/town/ktown_spoil.gd, S1):
+## fresh fish, roots and the cave mushroom (alecap) rot; grain keeps
+const KTownSpoil := preload("res://krator/sim/town/ktown_spoil.gd")
+const SPOIL := {"fish": 0.06, "sweet_potato": 0.01, "taro": 0.012, "rice": 0.002, "wheat": 0.002, "alecap": 0.03}
+
+
 func _end_of_day() -> void:
+	var stores: Array = []
+	for id_s: String in place_ids:
+		stores.append((places[id_s] as Dictionary)["stock"])
+	var rot: Dictionary = KTownSpoil.night(stores, SPOIL, {"whole": false})
+	for g_s: Variant in rot:
+		_book("spoiled", str(g_s), float(rot[g_s]))
 	for id: String in place_ids:
 		var p: Dictionary = places[id]
 		if float(p["cash"]) > 40.0:
-			money["treasury"] = float(money["treasury"]) + float(p["cash"]) - 40.0
-			p["cash"] = 40.0
+			_pay(_acct_place(p), TREASURY, float(p["cash"]) - 40.0, "dues")
 	var workers: Array = []
 	for c_v: Variant in citizens:
 		var c: Dictionary = c_v
@@ -2267,8 +2461,7 @@ func _end_of_day() -> void:
 	metrics["wages_unpaid_share"] = clampf(1.0 - pay / 2.5, 0.0, 1.0)
 	for c_v: Variant in workers:
 		var hh := _hh(c_v as Dictionary)
-		money["treasury"] = float(money["treasury"]) - pay
-		hh["purse"] = float(hh["purse"]) + pay
+		_pay(TREASURY, _acct_hh(hh), pay, "wages")
 
 
 # ------------------------------------------------------------------------------------------------ prices (Skywatch's rule)
@@ -2471,7 +2664,14 @@ func _tick_ships() -> void:
 			metrics["arrivals:" + str(sh["line"])] = int(metrics.get("arrivals:" + str(sh["line"]), 0)) + 1
 			for g: String in (sh["cargo"] as Dictionary):
 				_book("imported", g, float((sh["cargo"] as Dictionary)[g]))
-			money["imported"] = float(money["imported"]) + float(sh["purse"])
+			# the ship's purse: an account of the sea's, opened as it berths, its coin minted there (from off the map),
+			# burned as it sails
+			if kmoney != null and not bool(kmoney.call("has", _acct_ship(sh))):
+				kmoney.call("account", {"id": _acct_ship(sh), "owner": str(sh["id"]), "kind": "caravan", "currency": CURRENCY,
+					"settlement": "sea", "name": str(sh.get("name", sh["id"]))})
+				kmoney.call("mint", _acct_ship(sh), int(round(float(sh["purse"]) * KMoney.MINOR)), "a ship's purse")
+				_mirror(_acct_ship(sh))
+			money["imported"] = float(money["imported"]) + float(sh["purse"])     # (as minted: whole hundredths)
 			_trade(sh)
 			_news_ship_in(sh)
 		elif str(sh["state"]) == "here":
@@ -2503,6 +2703,9 @@ func _ship_leave(sh: Dictionary) -> void:
 	metrics["departures:" + str(sh["line"])] = int(metrics.get("departures:" + str(sh["line"]), 0)) + 1
 	for g: String in (sh["cargo"] as Dictionary):
 		_book("exported", g, float((sh["cargo"] as Dictionary)[g]))
+	for g_u: String in (sh.get("unsold", {}) as Dictionary):
+		_book("exported", g_u, float((sh["unsold"] as Dictionary)[g_u]))
+	sh["unsold"] = {}
 	money["exported"] = float(money["exported"]) + float(sh["purse"])
 	_news_ship_out(sh)
 	# what it did not take is no longer wanted down the hoists
@@ -2511,6 +2714,8 @@ func _ship_leave(sh: Dictionary) -> void:
 			down_orders[g] = maxf(0.0, float(down_orders[g]) - float((sh["to_load"] as Dictionary)[g]))
 	sh["to_load"] = {}
 	sh["cargo"] = {}
+	if kmoney != null and bool(kmoney.call("has", _acct_ship(sh))):
+		kmoney.call("burn", _acct_ship(sh), int(kmoney.call("balance", _acct_ship(sh))), "a ship sailed")
 	sh["purse"] = 0.0
 
 
@@ -2520,12 +2725,27 @@ func _ship_leave(sh: Dictionary) -> void:
 func _trade(sh: Dictionary) -> void:
 	var line: Dictionary = lines.get(str(sh["line"]), {})
 	var outbound := {}
+	# the factors buy what the town can use or ship on: what stays aboard sails on with the ship (booked out as it goes)
+	var unsold := {}
+	for g0: String in (sh["cargo"] as Dictionary).keys():
+		var q0: float = float((sh["cargo"] as Dictionary)[g0])
+		var take: float = clampf(_factor_want(g0) - _held_for_factors(g0, sh), 0.0, q0)
+		if take < 1.0:
+			take = 0.0
+		if q0 - take > 1e-6:
+			unsold[g0] = q0 - take
+			if take > 0.0:
+				(sh["cargo"] as Dictionary)[g0] = take
+			else:
+				(sh["cargo"] as Dictionary).erase(g0)
+	sh["unsold"] = unsold
+	if not unsold.is_empty():
+		metrics["cargo_left_aboard"] = float(metrics.get("cargo_left_aboard", 0.0)) + _cargo_total(unsold)
 	for g: String in (sh["cargo"] as Dictionary):
 		var q: float = float((sh["cargo"] as Dictionary)[g])
 		var pay: float = q * float(PRICE.get(g, 1.0)) * 0.85 * price_factor(g) * float(_trade_bias(sh, g, "in")["price"])
 		pay = minf(pay, maxf(0.0, float(money["treasury"])))
-		money["treasury"] = float(money["treasury"]) - pay
-		sh["purse"] = float(sh["purse"]) + pay
+		_pay(TREASURY, _acct_ship(sh), pay, "cargo bought")
 	sh["sold"] = (sh["cargo"] as Dictionary).duplicate()
 	var store_id: String = str(sh["store"])
 	for g: String in (line.get("out", []) as Array):
@@ -2536,6 +2756,8 @@ func _trade(sh: Dictionary) -> void:
 			if bool(p["store"]):
 				held += float((p["stock"] as Dictionary).get(g, 0.0)) - float(_reserved_at(id).get(g, 0.0))
 		var q2: float = minf(want, held * 0.5)
+		# (what the hold has room for: its burden less what is aboard and what is already ordered aboard)
+		q2 = minf(q2, ship_cap(sh) - ship_kg(sh) - _cargo_total(outbound))
 		var pr: float = float(PRICE.get(g, 1.0)) * 1.1 * price_factor(g)
 		q2 = minf(q2, float(sh["purse"]) / maxf(pr, 0.01) * 0.8)
 		if q2 < 1.0:
@@ -2553,6 +2775,52 @@ func _trade(sh: Dictionary) -> void:
 				down_orders[g] = float(down_orders.get(g, 0.0)) + (q2 - maxf(0.0, here_q))
 	sh["to_load"] = outbound
 	metrics["caravan_trades"] += 1
+
+
+## a hull's burden (kg of cargo its hold takes at a safe draught): the skiff an open boat, the lugger a small fast
+## two-master, the galley and the whaler deep-hulled traders (CARGO.md: a ship holds what its hold and draught allow).
+## The lines' lots are far below these; the limit is what the loading is bounded by
+const HOLD_KG := {"bpDeltaSkiff": 1500.0, "bpBlockadeLugger": 8000.0, "yonniTradeGalley": 30000.0, "hkWhaler": 40000.0}
+const HOLD_KG_ELSE := 6000.0
+
+
+func ship_cap(sh: Dictionary) -> float:
+	return float(HOLD_KG.get(str(sh["vessel"]), HOLD_KG_ELSE))
+
+
+## what a ship has aboard: its cargo (inbound not yet ashore, outbound loaded) and what the factors did not buy
+func ship_kg(sh: Dictionary) -> float:
+	return _cargo_total(sh["cargo"]) + _cargo_total(sh.get("unsold", {}))
+
+
+## how much of a good the Council's factors want on hand: two visits' worth of what the lines carry out of it, or the
+## governor's target for what the town uses of it, whichever is more, and a shelf for the market
+const FACTOR_VISITS := 2.0
+const FACTOR_SHELF := 40.0
+
+
+func _factor_want(g: String) -> float:
+	var out_q := 0.0
+	for lid: String in lines:
+		var L: Dictionary = lines[lid]
+		if (L.get("out", []) as Array).has(g):
+			out_q += float(((L.get("expect", {}) as Dictionary).get(str(L.get("partner", "")), {}) as Dictionary).get(g, 30.0))
+	var view: Dictionary = governor.get("view") if governor != null else {}
+	var town_q: float = float((view[g] as Dictionary)["target"]) if view.has(g) else 0.0
+	return maxf(FACTOR_VISITS * out_q, town_q) + FACTOR_SHELF
+
+
+## what the town holds of a good for the factors' reckoning: its places' stocks and what other ships at the berths are
+## landing
+func _held_for_factors(g: String, sh: Dictionary) -> float:
+	var q := 0.0
+	for id: String in place_ids:
+		q += float(((places[id] as Dictionary)["stock"] as Dictionary).get(g, 0.0))
+	for o_v: Variant in ships:
+		var o: Dictionary = o_v
+		if o != sh and str(o["state"]) == "here":
+			q += float((o["cargo"] as Dictionary).get(g, 0.0))
+	return q
 
 
 func _move_between(a: String, b: String, g: String, q: float) -> float:
@@ -2795,9 +3063,7 @@ func _porter_drop(c: Dictionary) -> void:
 		if to == "ship" and not sh.is_empty() and str(sh["state"]) == "here":
 			(sh["cargo"] as Dictionary)[g] = float((sh["cargo"] as Dictionary).get(g, 0.0)) + q
 			var pr: float = q * float(PRICE.get(g, 1.0)) * 1.1 * price_factor(g)
-			var paid: float = minf(pr, float(sh["purse"]))
-			sh["purse"] = float(sh["purse"]) - paid
-			money["treasury"] = float(money["treasury"]) + paid
+			_pay(_acct_ship(sh), TREASURY, minf(pr, float(sh["purse"])), "outbound")
 		else:
 			var dst: String = to if places.has(to) and to != "ship" else (str(sh.get("store", _quay_id)) if not sh.is_empty() else _quay_id)
 			((places[dst] as Dictionary)["stock"] as Dictionary)[g] = float(((places[dst] as Dictionary)["stock"] as Dictionary).get(g, 0.0)) + q
@@ -3489,7 +3755,10 @@ func _strike() -> void:
 		band["riders_now"] = maxi(8, int(band["riders_now"]) - killed)
 		band["killed"] = int(band["killed"]) + killed
 		var bounty: float = float(killed) * float(band.get("bounty", 10))
-		money["treasury"] = float(money["treasury"]) + bounty
+		bounty = roundf(bounty * KMoney.MINOR) / KMoney.MINOR
+		if kmoney != null:
+			kmoney.call("mint", TREASURY, int(round(bounty * KMoney.MINOR)), "the bounty on the raiders")
+			_mirror(TREASURY)
 		money["imported"] = float(money["imported"]) + bounty
 		raid["killed"] = killed
 		raid["bounty"] = bounty
@@ -3953,6 +4222,7 @@ func _slice(dtm: float) -> void:
 		var hrs: float = float(hb - _last_hour_bucket)
 		_last_hour_bucket = hb
 		_produce_hour()
+		_govern_hour()
 		_spawn_due_ships(false)
 		_tick_prices(hrs)
 		_tick_unrest(hrs, hb)
@@ -4479,9 +4749,7 @@ func _unrest_answer(e: Dictionary, hour_i: int) -> void:
 		var each: float = minf(UNREST_DOLE, float(money["treasury"]) * 0.2 / float(maxi(1, households.size())))
 		if each >= 0.1:
 			for hh_v: Variant in households:
-				(hh_v as Dictionary)["purse"] = float((hh_v as Dictionary)["purse"]) + each
-			paid = each * float(households.size())
-			money["treasury"] = float(money["treasury"]) - paid
+				paid += _pay(TREASURY, _acct_hh(hh_v as Dictionary), each, "relief")
 		else:
 			measure = "crackdown"
 	unrest.relieve(measure, clock_min)
@@ -4526,7 +4794,8 @@ signal law_said(title: String, text: String)
 func _law_ready() -> bool:
 	if law == null:
 		law = KCrime.new(20261202, {})  # (crime.arrest and crime.jail from the table: no scene's own reach or sentence, the Sim master's ruling 2026-12-04; a polity's written law may set a sentence)
-		player_inv = KInventory.new(15.0)
+		if player_inv == null:
+			player_inv = KInventory.new(15.0)
 	return true
 
 
@@ -4789,6 +5058,8 @@ func hero_lines(hero: String) -> Array:
 ## what the player can say: the heroes' asks; to anyone else, Skywatch's hand on the town's temper (stir up, speak for the
 ## Council, ask a guard to look away)
 func get_talk_actions(ci: int) -> Array:
+	if ci >= 0 and ci < citizens.size() and _is_market_hand(citizens[ci] as Dictionary):
+		return [{"id": "trade", "label": "Trade", "tip": "Buy at the market: its stock, its prices, your purse"}]
 	if ci == KAMAL_I:
 		if kamal_joined or sided == "town" or not raid.is_empty():
 			return []
@@ -4814,6 +5085,9 @@ func get_talk_actions(ci: int) -> Array:
 
 
 func do_talk_action(ci: int, id: String) -> Dictionary:
+	if id == "trade" and ci >= 0 and ci < citizens.size() and _is_market_hand(citizens[ci] as Dictionary):
+		trade_requested.emit(str(_market()["id"]))
+		return {"line": ""}
 	if ci == KAMAL_I:
 		if id == "ride" and not kamal_joined and raid.is_empty() and sided != "town":
 			kamal_joined = true
@@ -5079,3 +5353,83 @@ func _raid_hud() -> String:
 		var last: Dictionary = raids[-1]
 		s += "  |  last: %s (%s)" % [last["outcome"], last["target"]]
 	return s
+
+
+# ================================================================================================================ trade
+## the trade screen (T1): the market's hands offer a Trade; the host (esper.gd open_esper_trade) binds KTrade's window
+## to `shop_record` (the market's stock and till on the town's accounts) and `get_player_inv`, and books each trade
+## back with `book_player_trade`
+signal trade_requested(pid: String)
+const KTrade := preload("res://krator/items/ktrade.gd")
+const SHOP_MARKUP := 1.25
+var _shop := {}
+var _market_id := ""
+
+
+## the market the player trades at: the market holding most goods
+func _market() -> Dictionary:
+	if _market_id == "" or not places.has(_market_id):
+		var bq := -1.0
+		for id: String in place_ids:
+			var p: Dictionary = places[id]
+			if str(p["kind"]) != "market":
+				continue
+			var q := 0.0
+			for g: String in (p["stock"] as Dictionary):
+				q += float((p["stock"] as Dictionary)[g])
+			if q > bq:
+				bq = q
+				_market_id = id
+	return places.get(_market_id, {})
+
+
+func _is_market_hand(c: Dictionary) -> bool:
+	var m := _market()
+	return not m.is_empty() and str(c.get("work", "")) == str(m["id"])
+
+
+## the market as KTrade's shop: its stock (kg), prices in hundredths of a Talent a kg, its till; it buys nothing back
+func shop_record(_pid: String = "") -> Dictionary:
+	var m := _market()
+	if m.is_empty() or kmoney == null:
+		return {}
+	var stk: Dictionary = m["stock"]
+	var prices := {}
+	var items := {}
+	for g: String in stk:
+		if float(stk[g]) >= 1.0 and PRICE.has(g):
+			prices[g] = maxi(1, int(round(float(PRICE[g]) * SHOP_MARKUP * KMoney.MINOR)))
+			items[g] = item_of(g)
+	var keep_ledger: Variant = _shop.get("ledger", null)
+	var keep_open: Variant = _shop.get("open", null)
+	_shop = {"id": str(m["id"]), "name": "Battered Port's market", "keeper": "the market's traders", "till": _acct_place(m), "currency": CURRENCY,
+		"stock": stk, "prices": prices, "buys": {}, "room": {}, "items": items}
+	if keep_ledger == null:
+		KTrade.open_shop(kmoney, _shop)
+	else:
+		_shop["ledger"] = keep_ledger
+		_shop["open"] = keep_open
+	return _shop
+
+
+func get_player_inv() -> RefCounted:
+	if player_inv == null:
+		player_inv = KInventory.new(15.0)
+	return player_inv
+
+
+## the player's trade as the town's books see it: what was bought left the town's holdings, what was sold came in; the
+## till's and the purse's mirrors set from the accounts KTrade paid through
+func book_player_trade(kind: String, good: String, n: int) -> void:
+	# (the player's purse is not the town's: what it paid came into the town's money, what it was paid went out)
+	var coin: float = float((_shop.get("prices", {}) as Dictionary).get(good, 0)) * float(n) / float(KMoney.MINOR)
+	if kind == "buy":
+		_book("exported", good, float(n))
+		money["imported"] = float(money["imported"]) + coin
+	elif kind == "sell":
+		_book("imported", good, float(n))
+		money["exported"] = float(money["exported"]) + coin
+	var m := _market()
+	if not m.is_empty():
+		_mirror(_acct_place(m))
+	metrics["player_trades"] = int(metrics.get("player_trades", 0)) + 1

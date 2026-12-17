@@ -8,6 +8,7 @@ extends RefCounted
 const BpSim := preload("res://battered_port/bp_sim_layer.gd")
 const EPS := 1e-5
 const USE_ACTS := ["EAT", "DRINK", "WORK", "LOAD", "UNLOAD", "CART"]
+const KTrade := preload("res://krator/items/ktrade.gd")
 
 var scene: Node = null
 var sim: Node = null
@@ -304,9 +305,13 @@ func holdings() -> Variant:
 	return sim.call("_holdings")
 
 
-## the ledger has a spoiled column, but nothing in bp_sim_layer.gd books it: no spoilage system, MISS
+## S1: what rotted in the places' stocks, as the layer booked it (KTownSpoil each night)
 func spoiled() -> float:
-	return -1.0
+	var s := 0.0
+	var L: Dictionary = sim.get("ledger")
+	for g: Variant in L:
+		s += float((L[g] as Dictionary).get("spoiled", 0.0))
+	return s
 
 
 ## the places holding goods: none has containers (no cap_kg, no cap_m3: stock is unbounded), so each is "no containers"
@@ -329,7 +334,7 @@ func stores() -> Variant:
 
 
 ## the carriers: a porter's load (bounded by its KInventory's carry cap, kept by the layer in _invs), a hoist's cradle
-## (HOIST_GOODS each way), a cart (CART_CAP), a ship's hold (no limit anywhere in the layer: cap -1)
+## (HOIST_GOODS each way), a cart (CART_CAP), a ship's hold (its hull's burden, ship_cap)
 func carriers() -> Variant:
 	var out: Array = []
 	var invs: Dictionary = sim.get("_invs")
@@ -360,10 +365,7 @@ func carriers() -> Variant:
 	for sh: Dictionary in (sim.get("ships") as Array):
 		if str(sh["state"]) == "gone":
 			continue
-		var kg4 := 0.0
-		for g4: String in (sh["cargo"] as Dictionary):
-			kg4 += float((sh["cargo"] as Dictionary)[g4])
-		out.append({"id": "ship %s (%s)" % [sh["id"], sh["vessel"]], "kg": kg4, "cap_kg": -1.0})
+		out.append({"id": "ship %s (%s)" % [sh["id"], sh["vessel"]], "kg": float(sim.call("ship_kg", sh)), "cap_kg": float(sim.call("ship_cap", sh))})
 	return out
 
 
@@ -421,14 +423,44 @@ func worked_places() -> Array:
 	return out
 
 
-## the money is floats on the treasury, purses, tills and ships (no krator/items/kmoney.gd): M1 FAIL
+## M1: the layer's KMoney accounts (treasury, tills, purses, ships, the player), its old fields mirrors of them
 func kmoney() -> Variant:
-	return null
+	return sim.get("kmoney")
 
 
-## no shop_record and no KTrade window: T1 FAIL
+func money_mirror_off() -> Array:
+	return sim.call("money_mirror_off")
+
+
+## T1: the player buys two kilos of a good the market holds through KTrade, as the trade window does, and the goods
+## and money books still close
 func trade_once() -> Variant:
-	return null
+	var km: Variant = kmoney()
+	if not sim.has_method("shop_record") or km == null:
+		return null
+	var shop: Dictionary = sim.call("shop_record")
+	if shop.is_empty():
+		return {"ok": false, "why": "no market to trade at"}
+	var inv: RefCounted = sim.call("get_player_inv")
+	var good := ""
+	var cheapest := INF
+	for g: String in (shop["prices"] as Dictionary):
+		if float((shop["stock"] as Dictionary).get(g, 0.0)) >= 2.0 and float((shop["prices"] as Dictionary)[g]) < cheapest:
+			cheapest = float((shop["prices"] as Dictionary)[g])
+			good = g
+	if good == "":
+		return {"ok": false, "why": "the market holds nothing to sell"}
+	var r1: Dictionary = KTrade.buy(km, shop, inv, "player", good, 2)
+	if bool(r1["ok"]):
+		sim.call("book_player_trade", "buy", good, 2)
+	var rep: Dictionary = sim.call("get_ledger_report")
+	var have: float = float(inv.call("amount", str(sim.call("item_of", good))))
+	var off: Array = sim.call("money_mirror_off")
+	var resid: float = float(rep.get("max_abs_residual", rep.get("max_err", 0.0)))
+	if not bool(r1["ok"]) or have < 2.0 - 1e-6 or resid > 1e-3 or not off.is_empty():
+		return {"ok": false, "why": "the player's purchase of %s at the market: %s, in the bag %.1f kg, residual %.4f, %s" % [good, str(r1.get("why", "")), have,
+			resid, str(off.slice(0, 2))]}
+	return {"ok": true, "why": ""}
 
 
 func extra_report() -> void:

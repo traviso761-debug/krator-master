@@ -373,6 +373,8 @@ func _goods_minute(h0: Dictionary, h1: Dictionary, led0: Dictionary, led1: Dicti
 				if dd < best:
 					best = dd
 					from = str(f[0])
+			if best > HAND_M and made <= EPS and _through_store(h1, g, from, str(r[0]), fl, r):
+				continue
 			if best > HAND_M and made <= EPS:
 				_off("I2 teleport", "%.2f kg %s from %s to %s, %.0f m apart, %s" % [float(r[1]), g, from, r[0], best, stamp])
 	var users: Array = []
@@ -404,6 +406,28 @@ func _hold_pts(h: Array) -> Array:
 	if h.size() > 2:
 		out.append_array(h[2] as Array)
 	return out
+
+
+## two carriers' hand-over through a store in one minute (one sets the goods down at its door, the other takes them
+## up): the store's count does not move, so the runner sees one carrier's fall and the other's rise. Passed when a place
+## that holds the good stands within reach of both
+func _through_store(h1: Dictionary, g: String, from: String, to: String, fl: Array, r: Array) -> bool:
+	if not from.begins_with("cit:") or not to.begins_with("cit:"):
+		return false
+	var pf: Array = []
+	for f: Array in fl:
+		if str(f[0]) == from:
+			pf = f[2]
+	for k: String in h1:
+		if k.begins_with("cit:"):
+			continue
+		var b: Array = h1[k]
+		if float((b[1] as Dictionary).get(g, 0.0)) <= EPS:
+			continue
+		var pk := _hold_pts(b)
+		if _pts_gap(pk, pf) <= HAND_M and _pts_gap(pk, r[2]) <= HAND_M:
+			return true
+	return false
 
 
 ## the least distance between two holders' points

@@ -377,6 +377,17 @@ The audit comes first, so every later step is measured. Each step keeps every to
      weight), five carrying packs and the lead beast the howdah, 2250 kg. The town's sales to a train are cut to its
      room less what is aboard and on its way in the hands (`coming_kg`); a load that comes when the packs are full stays
      at the halt. Two days: I5 passes, 21 pass and 1 fails (I4 no containers).
+   - Battered Port, the town-wide modules (2026-12-16). Money on KMoney as Erewhon's (a ship's account of the sea's,
+     minted as it berths and burned as it sails; the bounty minted into the treasury, rounded to the hundredth); a
+     Trade at the market. The governor (`KTownGovern`, hourly) sets each works' rate, and a works of several goods
+     (the terraces: sweet potato, taro, tea) puts its hands by each good's multiplier, none on a good held past twice
+     its target: tea had piled 235 to 2200 kg on the food's demand. The Council's factors buy of a ship's cargo what
+     the lines carry out (two visits' worth) or the town uses (the governor's target), and a shelf of 40 kg; the rest
+     stays aboard and sails on, booked out as it goes (alabaster, circuit glass, whale oil had piled with no outlet).
+     Spoilage nightly (fish 6%, roots 1%, alecap 3%, grain 0.2%). Hulls have a burden (`HOLD_KG`: skiff 1.5 t, lugger
+     8 t, galley 30 t, whaler 40 t) and the outbound is cut to the room. The runner passes a hand-over between two
+     carriers through a store in one minute (the store's count does not move) when a place holding the good stands
+     within reach of both. Two days: G1, S1, M1, T1, I5 pass; 21 pass, 2 fail (C11 8 pairs, I4 no containers).
      Erewhon's purchases: food bought went straight into the pantry at home while the buyer stood at the shop. It
      now goes into the buyer's bag (`BAG_KG` 8 kg, counted in `_sum_goods`), emptied into the pantry when the buyer
      is home; a hungry citizen with food in the bag goes home to eat. With the food a walk away, every hungry askari
