@@ -11,6 +11,7 @@ extends RefCounted
 ## Plain data: deterministic from the lot, no draws, nothing drawn.
 
 const XaFurnish := preload("res://xanadu/xa_furnish.gd")
+const XaRooms := preload("res://xanadu/xa_rooms.gd")
 const EsInteriors := preload("res://esper/es_interiors.gd")
 const KTownStore := preload("res://krator/sim/town/ktown_store.gd")
 
@@ -39,6 +40,7 @@ static func containers(L: Dictionary, kind: String, outdoor: bool, ground: RefCo
 	var dims: Dictionary = XaFurnish.dims()
 	var occ: Array = []
 	var ib: Array = []
+	var fl: Array = []
 	if not outdoor:
 		for r_v: Variant in (XaFurnish.plan_lot(L)["records"] as Array):
 			var r: Dictionary = r_v
@@ -47,15 +49,18 @@ static func containers(L: Dictionary, kind: String, outdoor: bool, ground: RefCo
 			var dm: Vector2 = dims.get(k, Vector2(1.0, 1.0))
 			var q := int(r.get("q", 0))
 			occ.append([lo.x, lo.y, (dm.y if q % 2 == 1 else dm.x) * 0.5 + 0.05, (dm.x if q % 2 == 1 else dm.y) * 0.5 + 0.05])
+			fl.append([lo, float(r.get("y_local", 0.0))])
 			var h: Array = KTownStore.piece_rule(k)
 			if not h.is_empty():
 				out.append({"key": k, "x": float(r["x"]), "z": float(r["z"]), "y": float(r["y"]), "ry": float(r["ry"]), "kg": float(h[0]),
 					"m3": float(h[1]), "laid": false})
-		var lt: Dictionary = XaFurnish.kit_lighting(str(L.get("kit", "xanadu")), str(L.get("key", "")), int(L.get("v", 0)))
-		ib = (lt.get("interiorBox", []) as Array).duplicate()
-		if ib.size() >= 6:
-			ib[3] = minf(float(ib[3]), float(ib[0]) + XaFurnish.MAX_ROOM.x)
-			ib[5] = minf(float(ib[5]), float(ib[2]) + XaFurnish.MAX_ROOM.y)
+		ib = _plan_room_box(L, fl, occ)
+		if ib.is_empty():
+			var lt: Dictionary = XaFurnish.kit_lighting(str(L.get("kit", "xanadu")), str(L.get("key", "")), int(L.get("v", 0)))
+			ib = (lt.get("interiorBox", []) as Array).duplicate()
+			if ib.size() >= 6:
+				ib[3] = minf(float(ib[3]), float(ib[0]) + XaFurnish.MAX_ROOM.x)
+				ib[5] = minf(float(ib[5]), float(ib[2]) + XaFurnish.MAX_ROOM.y)
 	if ib.size() < 6 or float(ib[3]) - float(ib[0]) < 2.6 or float(ib[5]) - float(ib[2]) < 2.4:
 		ib = _lot_box(L)
 	var spec: Array = STORE_PIECES[kind]
@@ -63,14 +68,67 @@ static func containers(L: Dictionary, kind: String, outdoor: bool, ground: RefCo
 	var hold: Array = KTownStore.piece_rule(piece)
 	if hold.is_empty() or not dims.has(piece):
 		return out
+	# (the room's middle in the world: where one stands to see its store)
+	var cu: float = (float(ib[0]) + float(ib[3])) * 0.5
+	var cv: float = (float(ib[2]) + float(ib[5])) * 0.5
+	var lry := float(L.get("ry", 0.0))
+	var room_c := Vector2(float(L["x"]) + cu * cos(lry) + cv * sin(lry), float(L["z"]) - cu * sin(lry) + cv * cos(lry))
 	for r2_v: Variant in _plan_store(L, ib, piece, int(spec[1]), dims, occ):
 		var r2: Dictionary = r2_v
 		var y2: float = float(L.get("y", 0.0)) + float(r2["y_local"])
 		if outdoor and ground != null:
 			y2 = float(ground.call("height_at", float(r2["x"]), float(r2["z"])))
 		out.append({"key": piece, "x": float(r2["x"]), "z": float(r2["z"]), "y": y2,
-			"ry": float(r2["ry"]), "kg": float(hold[0]), "m3": float(hold[1]), "laid": true})
+			"ry": float(r2["ry"]), "kg": float(hold[0]), "m3": float(hold[1]), "laid": true, "room_c": room_c})
 	return out
+
+
+## a building walkable from its set's plan (XaRooms; XaFurnish.plan_lot furnishes its rooms, not the kit's interior box,
+## which runs over courts and other rooms): its ground floor's open room that holds the most of its furniture (`fl`, [lot
+## (u, v), floor y]; the largest on a tie), half a metre in from its walls, its flights and door swings added to
+## `occupied`. [] for any other building
+static func _plan_room_box(L: Dictionary, fl: Array, occupied: Array) -> Array:
+	var key := str(L.get("key", ""))
+	var v := int(L.get("v", 0))
+	if XaFurnish.EXACT.has(key) or not (XaRooms.walkable(key, v) or key in XaRooms.OWN_WALLS):
+		return []
+	var it: Dictionary = XaRooms.item(key, v)
+	var ground_y := INF
+	for R_v: Variant in (it.get("rooms", []) as Array):
+		if bool((R_v as Dictionary).get("open", false)):
+			ground_y = minf(ground_y, float((R_v as Dictionary).get("y", 0.0)))
+	var best: Array = []
+	var best_n := -1
+	var best_a := 0.0
+	var best_R := {}
+	for R_v: Variant in (it.get("rooms", []) as Array):
+		var R: Dictionary = R_v
+		if not bool(R.get("open", false)) or float(R.get("y", 0.0)) > ground_y + 0.3:
+			continue
+		for rb_v: Variant in XaRooms.room_boxes(R):
+			var rb: Array = rb_v
+			if float(rb[3]) - float(rb[0]) < 3.6 or float(rb[5]) - float(rb[2]) < 3.4:
+				continue
+			var n := 0
+			for f_v: Variant in fl:
+				var fu: Vector2 = (f_v as Array)[0]
+				if absf(float((f_v as Array)[1]) - float(rb[1])) < 0.3 and fu.x >= float(rb[0]) and fu.x <= float(rb[3]) \
+						and fu.y >= float(rb[2]) and fu.y <= float(rb[5]):
+					n += 1
+			var a: float = (float(rb[3]) - float(rb[0])) * (float(rb[5]) - float(rb[2]))
+			if n > best_n or (n == best_n and a > best_a):
+				best_n = n
+				best_a = a
+				best = rb.duplicate()
+				best_R = R
+	if best.is_empty():
+		return []
+	occupied.append_array(XaRooms.keepouts(it, best_R))
+	best[0] = float(best[0]) + 0.5
+	best[2] = float(best[2]) + 0.5
+	best[3] = float(best[3]) - 0.5
+	best[5] = float(best[5]) - 0.5
+	return best
 
 
 ## a lot's frame: world (x, z) to its (u, v) (the inverse of er_sim_layer's _lot_local)

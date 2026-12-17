@@ -86,6 +86,25 @@ func _process(_dt: float) -> bool:
 		var hit := sp.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(mid.x, mid.y + 3.0, mid.z), Vector3(mid.x, mid.y - 6.0, mid.z)))
 		print("%s %s (%s): %d pieces laid at y %.2f, floor hit %s, eye %s" % [kind, id, str(p.get("key", "")), laid.size(), mid.y,
 			("%.2f" % (hit["position"] as Vector3).y) if not hit.is_empty() else "none", str(eye)])
+		if town == "erewhon" and p.get("lot", null) is Dictionary:
+			var XF = load("res://xanadu/xa_furnish.gd")
+			var XR = load("res://xanadu/xa_rooms.gd")
+			var L: Dictionary = p["lot"]
+			var k := str(L.get("key", ""))
+			var fr: Array = XF.plan_lot(L)["records"]
+			var fm := Vector3.ZERO
+			var ys := {}
+			for r_v: Variant in fr:
+				fm += Vector3(float(r_v["x"]), float(r_v["y"]), float(r_v["z"]))
+				ys[snappedf(float(r_v["y_local"]), 0.01)] = true
+			if not fr.is_empty():
+				fm /= float(fr.size())
+			var lt: Dictionary = XF.kit_lighting(str(L.get("kit", "xanadu")), k, int(L.get("v", 0)))
+			print("  lot %s kit %s at (%.1f, %.2f, %.1f) ry %.2f w %.1f d %.1f: exact %s walkable %s, %d furniture at %s, floors %s, interiorBox %s" % [k,
+				str(L.get("kit", "")), float(L["x"]), float(L.get("y", 0.0)), float(L["z"]), float(L.get("ry", 0.0)), float(L.get("w", 0.0)), float(L.get("d", 0.0)),
+				str(XF.EXACT.has(k)), str(XR.walkable(k, int(L.get("v", 0)))), fr.size(), str(fm), str(ys.keys()), str(lt.get("interiorBox", []))])
+			for c3_v: Variant in laid.slice(0, 3):
+				print("    piece at (%.1f, %.2f, %.1f)" % [float(c3_v["x"]), float(c3_v["y"]), float(c3_v["z"])])
 	var f := FileAccess.open(out, FileAccess.WRITE)
 	f.store_string(JSON.stringify(jobs, "  "))
 	f.close()

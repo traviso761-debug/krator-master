@@ -298,6 +298,12 @@ func _register_places() -> void:
 ## store pieces laid along its free walls; the quay's and the racks' on their lots): its room is what they hold (I4)
 func _lay_containers() -> void:
 	var n_laid := 0
+	# (each lot at the height the town draws it, its footing over the ground: the laid plan's y is its middle's ground,
+	# up to 2.8 m off on a slope, and a piece seated by it stood under a teahouse's floor or a citadel's rooms)
+	var drawn_y := {}
+	if town != null and town.has_method("_plan_lots"):
+		for DL_v: Variant in (town.call("_plan_lots") as Array):
+			drawn_y[str((DL_v as Dictionary).get("id", ""))] = float((DL_v as Dictionary).get("y", 0.0))
 	for id: String in place_ids:
 		var p: Dictionary = places[id]
 		if not p.has("lot"):
@@ -305,7 +311,11 @@ func _lay_containers() -> void:
 			p["cap_kg"] = 0.0
 			p["cap_m3"] = 0.0
 			continue
-		var recs: Array = ErGoods.containers(p["lot"], str(p["kind"]) if _keeps(p) else "", bool(p["outdoor"]), ground)
+		var Lc: Dictionary = p["lot"]
+		if drawn_y.has(str(Lc.get("id", ""))):
+			Lc = Lc.duplicate()
+			Lc["y"] = drawn_y[str(Lc.get("id", ""))]
+		var recs: Array = ErGoods.containers(Lc, str(p["kind"]) if _keeps(p) else "", bool(p["outdoor"]), ground)
 		var kg := 0.0
 		var m3 := 0.0
 		for r_v: Variant in recs:
