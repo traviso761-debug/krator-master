@@ -20,7 +20,7 @@ SUB = 'godot/assets/third-party/licensed'
 MANIFEST = os.path.join(ROOT, 'tools', 'licensed_manifest.json')
 FOLDERS = ('city-decals', 'tudor-egypt-harbour', 'godot-rock-pack-1', 'psx-rocks', 'dark-isles', 'orbital-salvage',
            'psx-tech', 'soi-tavern', 'scifi-cave',
-           'desert-canyon', 'desert-stones')
+           'desert-canyon', 'desert-stones', 'amber-court', 'maya-metropolis', 'aurelia-rome')
 MIN_BYTES = 256          # smaller files (a short note, an empty json) are not worth a match
 SKIP_EXT = ('.md',)      # each pack's LICENSES.md and notes are ours
 LFS_OID = re.compile(rb'^oid sha256:([0-9a-f]{64})$', re.M)

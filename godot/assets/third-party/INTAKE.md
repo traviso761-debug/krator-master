@@ -259,6 +259,19 @@ in `licensed/`.
 | Desert stones, low poly (craftpix.net) | craftpix file licence: use in projects; no resale or redistribution | 36 low-poly stones (big, mid, small), one colour atlas | all 36 (`licensed/rocks/desert-stones/`, rock set `desert-stones`, the library's rock looks, an 18 cm crease bevel: low-poly facets otherwise break hard) | the rock scatter of the deserts and dry hills, under `red_sandstone` or `sandstone_sand` |
 | FTP - Stylized Metal Panels (JulioVII, juliovii.itch.io) | **CC BY 4.0** (the owner, 2026-12-16): credit JulioVII | 9 tiling 4K metal sets (corrugated, beams, plates, grates, vents, ornate), with Substance sources | all 9, as **public library sets** `metal.stylized.*` at 1K (`core/materials/PLAN.md`; the credit in `core/materials/CREDITS.md`) | scrap towns, machine rooms, Ancient works. Hand-painted, so they suit a scrap or machine surface, not a photographic one; the grates' opacity is not taken (they draw solid) |
 
+## 13. The eighth drop (Rome, the Maya, a moon court; 2026-12-16)
+
+| Pack | Licence | Taken | Set |
+|---|---|---|---|
+| Aurelia: Ancient Rome Modular Pack | **none in the download, maker unrecorded**: kept private until the owner records the terms | the 159 individual GLBs | `rome` |
+| Maya Sacred Metropolis (V2KID) | use and modify in games; no redistribution of the files | the 38 GLBs | `maya` |
+| Amber Stillness: Moon Court (Cozy Ronin) | use and modify; no redistribution, original or modified | the 50 GLBs | `amber-court` |
+
+All three bake their material maps into every GLB, the same map many times (Maya: 280 MB of images for 38 pieces).
+`tools/glb_share_images.py` moved each distinct image once into the pack's `textures/` (colour maps JPEG q90, normal
+maps PNG) and pointed the GLBs at them: Rome 260 MB to 32 MB, Maya 286 MB to 13 MB, the court 33 MB to 8 MB. All are
+`own_maps` sets with trimesh collision; Rome's doors, gates and machines keep their hinge clips (not yet played). Each
+folder's `LICENSES.md` has the terms; the Gallery's Third-party Packs register shows every set.
 ## Beside the new shader FX (`godot/krator/fx`, branch `claude/fx-shaders`, 5613c757b, not yet run or merged)
 
 The FX session's five effects overlap this intake in two places; the split:

@@ -81,7 +81,9 @@ static func piece(set_id: String, piece_id: String, retex := true, variant := ""
 		_add_trimesh(n)
 	elif float(S.get("bevel", 0.0)) > 0.0 and n.find_children("*", "CollisionShape3D", true, false).is_empty():
 		_add_hull(n)
-	if retex and not bool(S.get("own_maps", false)):
+	# an own_maps set keeps the pack's maps; the flat-coloured materials it names (the pack left them without a map)
+	# take library surfaces all the same, since retexture() touches only the materials named
+	if retex and (not bool(S.get("own_maps", false)) or not (S.get("materials", {}) as Dictionary).is_empty()):
 		retexture(n, S)
 	return n
 

@@ -784,6 +784,433 @@
     "Canyon_Wall_Narrows",
     "Canyon_Wall_SideCanyon"
    ]
+  },
+  "amber-court": {
+   "dir": "licensed/amber-court/pieces",
+   "ext": "glb",
+   "bevel": 0.0,
+   "own_maps": true,
+   "collision": "trimesh",
+   "materials": {
+    "Smoked cedar": {
+     "lib": "wood.plank.smoked",
+     "tile": 1.5
+    },
+    "End grain and trim": {
+     "lib": "wood.cedar.moorish",
+     "tile": 1.0
+    },
+    "Oiled cedar": {
+     "lib": "wood.cedar.moorish",
+     "tile": 1.5
+    },
+    "Indigo woven linen": {
+     "lib": "cloth.weave.plain",
+     "tile": 0.6,
+     "tint": "#4a6a88"
+    },
+    "Woven indigo": {
+     "lib": "cloth.weave.plain",
+     "tile": 0.6,
+     "tint": "#4a6a88"
+    },
+    "Charcoal cast iron": {
+     "lib": "metal.iron",
+     "tile": 1.0
+    },
+    "Blackened iron": {
+     "lib": "metal.iron.pitted",
+     "tile": 1.0
+    },
+    "Recess graphite": {
+     "lib": "metal.iron",
+     "tile": 1.0,
+     "tint": "#555555"
+    },
+    "Satin gunmetal bronze": {
+     "lib": "metal.bronze.cast",
+     "tile": 1.0
+    },
+    "Aged bronze": {
+     "lib": "metal.bronze",
+     "tile": 1.0
+    },
+    "Weathered granite": {
+     "lib": "rock.granite.tor",
+     "tile": 2.0
+    },
+    "Blue slate": {
+     "lib": "wall.slate.coursed",
+     "tile": 2.0
+    },
+    "Ivory handmade paper": {
+     "lib": "paper.parchment",
+     "tile": 0.8
+    },
+    "Mulberry paper": {
+     "lib": "paper.parchment",
+     "tile": 0.8
+    },
+    "Warm paper and ceramic": {
+     "lib": "ceramic.glaze",
+     "tile": 0.8
+    },
+    "Natural flax": {
+     "lib": "cloth.linen.sea",
+     "tile": 0.6
+    },
+    "Indigo lacquer": {
+     "lib": "wood.lacquer",
+     "tile": 1.0,
+     "tint": "#5a7a98"
+    },
+    "Cool moss and sedge": {
+     "lib": "ground.moss002",
+     "tile": 1.5
+    },
+    "Warm mineral plaster": {
+     "lib": "plaster",
+     "tile": 2.0
+    },
+    "Ivory lime plaster": {
+     "lib": "plaster",
+     "tile": 2.0
+    },
+    "Celadon glaze": {
+     "lib": "ceramic.celadon.glazed",
+     "tile": 0.6
+    },
+    "Rain-washed leaves": {
+     "lib": "leaf.understorey",
+     "tile": 1.0
+    },
+    "Shino clay glaze": {
+     "lib": "ceramic.terracotta",
+     "tile": 0.6
+    },
+    "Roasted tea": {
+     "lib": "leaf.scatteredleaves008",
+     "tile": 0.3
+    },
+    "Golden woven tatami": {
+     "lib": "reed.mat.woven",
+     "tile": 1.0
+    }
+   },
+   "note": "Amber Stillness: Moon Court (Cozy Ronin, licensed): a Japanese-style writing room and moonlit garden court, 50 pieces on their own maps, shared out of the GLBs into textures/ (tools/glb_share_images.py)",
+   "flat": [
+    "Warm lamp diffuser",
+    "Wall lantern warm paper",
+    "Amber luminous paper",
+    "Deep basin water",
+    "Carbon ink"
+   ],
+   "pieces": [
+    "alcove_bench",
+    "andon_desk_lantern",
+    "balustrade_bay",
+    "bamboo_basin_spout",
+    "bamboo_screen_planting",
+    "book_stack",
+    "brush_drying_rack",
+    "caged_wall_lantern",
+    "canopy_soffit_bay",
+    "cedar_wainscot_bay",
+    "courtyard_sedge_clump",
+    "cutaway_plaster_wall",
+    "engawa_deck_bay",
+    "engawa_pier",
+    "entry_timber_steps",
+    "floor_reading_lamp",
+    "folded_textile_tray",
+    "garden_stepping_slab",
+    "garden_stone_lantern",
+    "geometric_wall_panel",
+    "glazed_tea_cup",
+    "grooved_stone_threshold",
+    "hanging_paper_lantern",
+    "inkstone_and_brush_rest",
+    "louvered_transom",
+    "low_service_rack",
+    "low_writing_desk",
+    "moon_room_wayfinding_plaque",
+    "moon_window_shoji_alcove",
+    "mossy_cobble_border",
+    "open_ceiling_beams",
+    "open_writing_journal",
+    "passage_portal",
+    "plaster_infill_bay",
+    "raised_tatami_platform",
+    "reading_shelf_cabinet",
+    "recessed_bronze_pull",
+    "shoji_guide_track",
+    "side_handle_kyusu",
+    "slate_entry_landing",
+    "sliding_shoji_screen",
+    "split_noren_curtain",
+    "stone_water_basin",
+    "tea_leaf_caddy",
+    "tea_rinse_bowl",
+    "tea_service_tray",
+    "tokonoma_display_stand",
+    "towel_rail_with_linen",
+    "writing_tool_box",
+    "zabuton_floor_cushion"
+   ]
+  },
+  "maya": {
+   "dir": "licensed/maya-metropolis/pieces",
+   "ext": "glb",
+   "bevel": 0.0,
+   "own_maps": true,
+   "collision": "trimesh",
+   "materials": {
+    "MayaHD_quetzal_banner": {
+     "lib": "cloth.silk",
+     "tile": 1.0,
+     "tint": "#3f9a74"
+    },
+    "MayaHD_crimson_banner": {
+     "lib": "cloth.silk",
+     "tile": 1.0,
+     "tint": "#a83228"
+    },
+    "MayaHD_fern_leaf": {
+     "lib": "leaf.understorey",
+     "tile": 1.0
+    },
+    "MayaHD_vine_leaf": {
+     "lib": "leaf.understorey",
+     "tile": 1.0
+    },
+    "MayaHD_palm_leaf": {
+     "lib": "leaf.forest_leaves_02",
+     "tile": 1.5
+    },
+    "MayaHD_ceiba_leaf": {
+     "lib": "leaf.forest_leaves_02",
+     "tile": 1.5
+    }
+   },
+   "note": "Maya Sacred Metropolis (V2KID, licensed): 38 modular Mesoamerican city and jungle pieces in metres, their own PBR maps shared into textures/ (tools/glb_share_images.py)",
+   "flat": [
+    "MayaHD_copal_fire",
+    "MayaHD_door_shadow"
+   ],
+   "pieces": [
+    "arch_canal_stone_bridge",
+    "arch_corbel_vault_gallery_bay",
+    "arch_labna_triumphal_corbel_gate",
+    "arch_sacbe_raised_causeway",
+    "arch_serpent_balustrade_stair",
+    "fort_jungle_bastion_tower",
+    "fort_limestone_curtain_wall",
+    "fort_twin_serpent_city_gate",
+    "maya_house_01_apsidal_na",
+    "maya_house_02_puuc_noble_palace",
+    "maya_house_03_cinnabar_courtyard_compound",
+    "maya_house_04_corbel_arcade_merchant",
+    "maya_house_05_scribe_codex_hall",
+    "maya_house_06_stepped_terrace_residence",
+    "maya_house_07_jade_artisan_workshop",
+    "maya_house_08_temazcal_sweatbath",
+    "maya_house_09_twin_thatch_artisan_row",
+    "maya_house_10_warrior_clan_house",
+    "maya_house_11_chultun_granary_storehouse",
+    "maya_house_12_watchtower_garrison",
+    "monument_calendar_stela_shrine",
+    "monument_caracol_observatory",
+    "monument_cenote_sacrificial_shrine",
+    "monument_chaac_mask_altar",
+    "monument_jaguar_throne_sanctuary",
+    "monument_kukulcan_pyramid",
+    "monument_pok_ta_pok_ballcourt",
+    "monument_royal_acropolis_palace",
+    "monument_thousand_pillars_temple",
+    "nature_jungle_fern_vine_cluster",
+    "nature_royal_maya_palm",
+    "nature_sacred_ceiba_giant_tree",
+    "prop_cayuco_wooden_canoe",
+    "prop_copal_incense_brazier",
+    "prop_feathered_royal_palanquin",
+    "prop_jade_sun_totem_fountain",
+    "prop_polychrome_jar_cluster",
+    "prop_tianguis_market_stall"
+   ]
+  },
+  "rome": {
+   "dir": "licensed/aurelia-rome/pieces",
+   "ext": "glb",
+   "bevel": 0.0,
+   "own_maps": true,
+   "collision": "trimesh",
+   "materials": {},
+   "note": "Aurelia: Ancient Rome Modular Pack (licensed, no licence file: the owner to confirm the terms): 159 pieces on a 4 m grid, ground tiles 0.2 m tall; the amphitheatre segments share the ring centre as origin (24 copies turned 15 degrees); doors and gates carry their own hinge clips; maps shared into textures/",
+   "flat": [
+    "ROM_Fire",
+    "ROM_Ember"
+   ],
+   "pieces": [
+    "ROM_Altar_Marble_2x2",
+    "ROM_Amph_Cavea_Seg15",
+    "ROM_Amph_ImperialBox_Seg15",
+    "ROM_Amph_Outer_Seg15",
+    "ROM_Amph_PodiumGate_Seg15",
+    "ROM_Amph_Podium_Seg15",
+    "ROM_Aqueduct_Arch_8x3",
+    "ROM_Aqueduct_Broken_8x3",
+    "ROM_Arch_Triumphal_12x4",
+    "ROM_Arena_BannerPole_1x1",
+    "ROM_Arena_LionCage_4x2",
+    "ROM_Arena_ObstacleSpikes_4x1",
+    "ROM_Arena_TrainingDummy_1x1",
+    "ROM_Arena_TrapLift_4x4",
+    "ROM_Arena_VictorPodium_2x2",
+    "ROM_Arena_WeaponRack_2x1",
+    "ROM_Balustrade_4x1",
+    "ROM_Bridge_Stone_4x12",
+    "ROM_Bust_Philosopher_1x1",
+    "ROM_Colonnade_Bay_4x4",
+    "ROM_Column_Broken_1x1",
+    "ROM_Column_Corinthian_1x1",
+    "ROM_Column_Fallen_4x2",
+    "ROM_Column_Grand_2x2",
+    "ROM_Column_HalfWall_1x1",
+    "ROM_Column_Ionic_1x1",
+    "ROM_Column_PeristyleRed_1x1",
+    "ROM_Column_Porphyry_1x1",
+    "ROM_Column_Tuscan_1x1",
+    "ROM_Entablature_Corner_1x1",
+    "ROM_Entablature_Straight_4x1",
+    "ROM_Fountain_Round_4x4",
+    "ROM_Fountain_Street_2x2",
+    "ROM_Fountain_Wall_4x2",
+    "ROM_Furn_Bathtub_2x1",
+    "ROM_Furn_Bed_2x1",
+    "ROM_Furn_Brazier_1x1",
+    "ROM_Furn_Cabinet_1x1",
+    "ROM_Furn_Candelabrum_1x1",
+    "ROM_Furn_Chest_1x1",
+    "ROM_Furn_CurulStool_1x1",
+    "ROM_Furn_CurvedChair_1x1",
+    "ROM_Furn_ImpluviumPool_4x4",
+    "ROM_Furn_ScrollShelf_2x1",
+    "ROM_Furn_TableMarble_1x1",
+    "ROM_Furn_TableTripod_1x1",
+    "ROM_Furn_Throne_2x2",
+    "ROM_Furn_Triclinium_2x1",
+    "ROM_Gate_City_12x4",
+    "ROM_Ground_Grass_4x4",
+    "ROM_Ground_Marble_4x4",
+    "ROM_Ground_Mosaic_4x4",
+    "ROM_Ground_Paving_4x4",
+    "ROM_Ground_RoadBasalt_4x4",
+    "ROM_Ground_RoadCrossing_4x4",
+    "ROM_Ground_RoadKerb_4x4",
+    "ROM_Ground_Sand_4x4",
+    "ROM_Landmark_VictoryColumn_4x4",
+    "ROM_Legion_AquilaStandard_1x1",
+    "ROM_Legion_Ballista_2x2",
+    "ROM_Legion_Campfire_2x2",
+    "ROM_Legion_CommandTent_8x8",
+    "ROM_Legion_Onager_4x2",
+    "ROM_Legion_Palisade_4x1",
+    "ROM_Legion_ScutumStand_1x1",
+    "ROM_Legion_Tent_4x4",
+    "ROM_Legion_WatchTower_4x4",
+    "ROM_Legion_WeaponSet_1x1",
+    "ROM_Market_BakeryOven_2x2",
+    "ROM_Market_Baskets_1x1",
+    "ROM_Market_FishTable_2x1",
+    "ROM_Market_MillStone_1x1",
+    "ROM_Market_Scales_1x1",
+    "ROM_Market_StallCloth_4x2",
+    "ROM_Market_StallFruit_4x2",
+    "ROM_Market_StallPottery_4x2",
+    "ROM_Obelisk_2x2",
+    "ROM_Pedestal_Moulded_1x1",
+    "ROM_Plant_Bush_1x1",
+    "ROM_Plant_FlowerBed_4x1",
+    "ROM_Plant_GrassTuft_1x1",
+    "ROM_Plant_HedgeBox_4x1",
+    "ROM_Plant_IvyWall_2x2",
+    "ROM_Plant_Pot_1x1",
+    "ROM_Plant_VineRow_4x1",
+    "ROM_Podium_Core_4x4",
+    "ROM_Podium_Corner_4x4",
+    "ROM_Podium_Edge_4x4",
+    "ROM_Prop_AmphoraPile_2x2",
+    "ROM_Prop_AmphoraRack_2x1",
+    "ROM_Prop_AmphoraWine_1x1",
+    "ROM_Prop_Barrels_2x1",
+    "ROM_Prop_Crates_2x2",
+    "ROM_Prop_Dolium_1x1",
+    "ROM_Prop_FeastTable_2x1",
+    "ROM_Prop_GrainSacks_1x1",
+    "ROM_Prop_Ladder_1x1",
+    "ROM_Prop_Rubble_2x2",
+    "ROM_Prop_ScaffoldCrane_4x4",
+    "ROM_Prop_ScrollTable_1x1",
+    "ROM_Prop_TreasureChest_1x1",
+    "ROM_Prop_VaseRed_1x1",
+    "ROM_Rock_Boulder_2x2",
+    "ROM_Rock_Cliff_4x4",
+    "ROM_Roof_Awning_4x3",
+    "ROM_Roof_Chimney_1x1",
+    "ROM_Roof_Dome_8x8",
+    "ROM_Roof_FlatTerrace_4x4",
+    "ROM_Roof_GableEnd_4x8",
+    "ROM_Roof_GableMid_4x8",
+    "ROM_Roof_HipHouse_8x8",
+    "ROM_Roof_Parapet_4x1",
+    "ROM_Roof_PedimentTemple_16x4",
+    "ROM_Roof_Pergola_4x4",
+    "ROM_Roof_Shed_4x4",
+    "ROM_Roof_TempleMid_16x4",
+    "ROM_Rostra_Platform_8x4",
+    "ROM_Shrine_Street_2x2",
+    "ROM_Stairs_Cheek_1x4",
+    "ROM_Stairs_Grand_4x4",
+    "ROM_Statue_Athlete_2x2",
+    "ROM_Statue_Eagle_1x1",
+    "ROM_Statue_General_2x2",
+    "ROM_Statue_Lion_2x1",
+    "ROM_Statue_Ruined_2x2",
+    "ROM_Statue_Senator_2x2",
+    "ROM_Statue_Victory_2x2",
+    "ROM_Street_Bench_2x1",
+    "ROM_Street_LaundryLine_4x1",
+    "ROM_Street_Milestone_1x1",
+    "ROM_Street_SignHanging_1x1",
+    "ROM_Street_TorchPost_1x1",
+    "ROM_Street_Well_2x2",
+    "ROM_Sundial_1x1",
+    "ROM_Temple_Round_10x10",
+    "ROM_Transport_Cart_2x4",
+    "ROM_Transport_Chariot_2x4",
+    "ROM_Transport_Litter_2x4",
+    "ROM_Transport_RowBoat_2x4",
+    "ROM_Tree_CypressSmall_1x1",
+    "ROM_Tree_Cypress_2x2",
+    "ROM_Tree_Laurel_2x2",
+    "ROM_Tree_Olive_4x4",
+    "ROM_Tree_UmbrellaPine_8x8",
+    "ROM_Wall_Balcony_4x4",
+    "ROM_Wall_BrickArch_4x4",
+    "ROM_Wall_BrickWindows_4x4",
+    "ROM_Wall_Brick_4x4",
+    "ROM_Wall_CornerPost_1x1",
+    "ROM_Wall_FrescoRoom_4x4",
+    "ROM_Wall_Garden_4x1",
+    "ROM_Wall_Niche_4x4",
+    "ROM_Wall_StuccoDoor_4x4",
+    "ROM_Wall_StuccoRedBase_4x4",
+    "ROM_Wall_StuccoWindow_4x4",
+    "ROM_Wall_Stucco_4x4",
+    "ROM_Wall_Taberna_4x4",
+    "ROM_Wall_Travertine_4x4",
+    "ROM_Water_Pool_4x4"
+   ]
   }
  },
  "rock_sets": {

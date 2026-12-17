@@ -51,12 +51,13 @@ func _initialize() -> void:
 				fails.append(set_id + "/" + pid + " did not load")
 				continue
 			var info := _scan(raw)
-			var st: Dictionary = {"retextured": 0, "kept": 0} if bool(S.get("own_maps", false)) else KTP.retexture(raw, S)
+			var own := bool(S.get("own_maps", false))
+			var st: Dictionary = {"retextured": 0, "kept": 0} if own and (S.get("materials", {}) as Dictionary).is_empty() else KTP.retexture(raw, S)
 			var after := _scan(raw)
 			r_set[pid] = {"tris": info["tris"], "mats": info["mats"], "retextured": st["retextured"], "kept": st["kept"],
 				"bodies": info["bodies"], "uv2": after["uv2"], "anims": info["anims"], "skins": info["skins"]}
 			if bool(S.get("own_maps", false)):
-				check(_own_mapped(raw), set_id + "/" + pid + " has a surface without its own albedo map")
+				check(_own_mapped(raw, S.get("flat", [])), set_id + "/" + pid + " has a surface without its own albedo map")
 				check(int(info["bodies"]) > 0, set_id + "/" + pid + " has no collision")
 			elif set_id == "vermin":
 				check(int(info["skins"]) > 0, pid + " has no skeleton")
@@ -161,12 +162,18 @@ func _without_licensed(C: Dictionary) -> void:
 
 
 ## every surface of a set that keeps its own maps draws an albedo map (no flat grey from a lost texture path)
-func _own_mapped(n: Node) -> bool:
+## every surface has a map: the pack's own albedo, a library surface (a flat material the set names in "materials"), or
+## a material the set keeps flat by design ("flat": flames, lamp glow, water)
+func _own_mapped(n: Node, flat: Array = []) -> bool:
 	var any := false
 	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
 		for s in mi.mesh.get_surface_count():
-			var m := mi.mesh.surface_get_material(s) as BaseMaterial3D
-			if m == null or m.albedo_texture == null:
+			var m := mi.mesh.surface_get_material(s)
+			if m is ShaderMaterial:
+				any = true
+				continue
+			var bm := m as BaseMaterial3D
+			if bm == null or (bm.albedo_texture == null and not flat.has(bm.resource_name)):
 				return false
 			any = true
 	return any
