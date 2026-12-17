@@ -461,14 +461,22 @@ The audit comes first, so every later step is measured. Each step keeps every to
      posts (`crew_share`), the governor's rate (`rate`), the inputs on hand (`inputs_limit`, Erewhon's `inputs_cap`).
    Moved: Esper (jobs, bags, meters, meals, purchase, production), Battered Port (deliveries, `room_left`, `_coming`,
    meters, pail and pantry meals, production), Erewhon (bags, the caravan's burden, meters, meals, production),
-   Skywatch (haul wants), Longsong (the porters' haul levels). `tests/sim/ktown_test.gd` covers the three (115 / 0).
+   Skywatch (haul wants; its pressure meters on `KTownNeeds.rise`, `relieve` with its activities' table `NEED_FILL`,
+   and `ease` for a meal; its workshops' input clamp on `inputs_limit` in its own arithmetic), Longsong (the porters'
+   haul levels; the works' crew share and the recipes' input cap). `tests/sim/ktown_test.gd` covers the three
+   (121 / 0).
    Two-day runs of the one audit, same checkout:
    - Esper 24 / 1 / 0 (C6b 16.2%), and its pre-change code run beside it gives the same: 755 people, 5015 meals,
      8107 drinks, 217 purchases, 380 carried loads (4790 kg), 109 porter trips, every verdict the same.
    - Battered Port 21 / 2 / 2: C11 4 and I2 1 (2.6 kg of celadon hand to hand, 15 m apart); its pre-change code gives
      the same lines, so the I2 is the branch tip's, not this step's.
-   - Erewhon 22 / 0 / 3; Skywatch 21 / 2 / 2 (C9 a sentinel's drink on the first day, I2 caravan 2 loading at 13 m, as
-     before); Longsong 22 / 3 / 0 (C9 7, I2 5, I3).
+   - Erewhon 22 / 0 / 3; Skywatch 21 / 2 / 2 (C9 a sentinel's drink on the first day, I2 6: caravan 2 loading at
+     13 m and a cart's almanacs set down 14 m off); Longsong 22 / 3 / 0 (C9 7, I2 5, I3).
+   - Skywatch's committed code and this step's give the same lines in one checkout; Longsong's run before and after
+     the needs and work move are the same line for line.
+   - Every run above was repeated on 2026-12-17 after the master session restored `godot/data` (its LFS files had been
+     turned into pointers on the evening of 12-16, which some of the first runs read): the same lines. Skywatch's I2
+     read 4 in a run on the pointer files and 6 on the real data.
    Left for step 7, where each town becomes a host: the choice of task itself (each town's `_choose_task` still writes
    its own chain on `pressing`'s order), Skywatch's and Longsong's own meters and meals, Skywatch's carts and team hauls
    and Battered Port's hoists and ships as carrier kinds on the one order book, and the three ways of sending goods
