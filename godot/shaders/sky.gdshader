@@ -6,10 +6,16 @@
 // sky here. The radiance cubemap (reflections and the sky's ambient light) takes them too, as Godot's demo
 // sky_volumetric_clouds.gdshader does: its quarter-res faces march the cheap version (atmVolSkyQ with lo: 20 coarse steps, no
 // detail erosion, two light steps; at radiance 128 a face is 32 x 32), laid over the cubemap's sky the same way (2026-12-16).
+// The screen clouds (2026-12-17, krator/sky_screen_clouds.gd): with uTaOn the view's clouds come from the history pass
+// (shaders/sky_clouds_ta.gdshader, uTaTex: the same march at quarter size, its dither averaged over frames) and the
+// quarter-res pass marches only the radiance map's faces.
 shader_type sky;
 render_mode use_quarter_res_pass;
 #include "res://shaders/atmos_sky.gdshaderinc"
 #include "res://shaders/atmos_volclouds.gdshaderinc"
+
+uniform sampler2D uTaTex : filter_linear, repeat_disable;
+uniform float uTaOn = 0.0;
 
 uniform vec4 uDustMurk = vec4(0.0);               // x: murk 0..1, y: sun Mie aureole 0..1, z: ceiling sharpness, w: lit scale
 uniform vec3 uDustCol = vec3(0.54, 0.39, 0.22);   // display-space dust/storm tint
@@ -39,7 +45,7 @@ void sky() {
 		if (uVolOn > 0.5) {
 			if (AT_CUBEMAP_PASS) {
 				v = atmVolSkyQ(EYEDIR, uCamPos, 0.5, true);
-			} else {
+			} else if (uTaOn < 0.5) {
 				v = atmVolSky(EYEDIR, uCamPos, fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))) + uVolP.y));
 			}
 		}
@@ -48,7 +54,12 @@ void sky() {
 	} else {
 		vec3 c = atmSky(EYEDIR);
 		if (uVolOn > 0.5) {
-			c = c * (1.0 - QUARTER_RES_COLOR.a) + QUARTER_RES_COLOR.rgb;
+			vec4 q = QUARTER_RES_COLOR;
+			if (AT_CUBEMAP_PASS) {
+			} else if (uTaOn > 0.5) {
+				q = textureLod(uTaTex, SCREEN_UV, 0.0);
+			}
+			c = c * (1.0 - q.a) + q.rgb;
 		}
 		c = apply_dust_sky(c, EYEDIR);
 		COLOR = pow(max(c, vec3(0.0)), vec3(2.2));

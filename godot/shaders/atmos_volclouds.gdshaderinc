@@ -4,6 +4,8 @@
 // march of the pages' clouds with the footprint computed from the sky's own field (no mask pass, no history). sky.gdshader
 // draws it in the quarter-res pass and lays it over atmSky(); krator/sky.gd sets uVolOn, uVolT, uVolS, uVolP, uVolC, uDetail.
 // vec4 atmVolSkyQ(dir, eye, jitter, lo): the same, lo the cheap march the radiance cubemap takes (AT_CUBEMAP_PASS).
+// vec4 atmVolSkyZ(dir, eye, jitter, lo, tm, out z): the same to the distance tm, with the clouds' mean depth out (the
+// screen clouds: krator/sky_screen_clouds.gd).
 #ifndef ATMOS_VOLCLOUDS_INC
 #define ATMOS_VOLCLOUDS_INC
 uniform sampler3D uDetail : repeat_enable, filter_linear;
@@ -28,9 +30,9 @@ float atmVDens(vec3 p,vec4 M,bool det){if(M.r<=0.003)return 0.0;float h=(p.y-uCl
 float atmVHG(float c,float g){float g2=g*g;return (1.0-g2)/atmSkyPow(max(1.0+g2-2.0*g*c,1e-4),1.5);}
 float atmVTau(vec3 p,vec3 L,int n){float tau=0.0,s=0.0,ds=60.0;for(int i=0;i<8;i++){if(i>=n)break;s+=ds;vec3 q=p+L*s;tau+=atmVDens(q,atmVSM(q.xz),false)*ds;ds*=1.9;}return tau;}
 float atmVRidgeEl(int i,float u){float x=fract(u)*1024.0;int a=int(floor(x));float t=x-float(a);return mix(texelFetch(uRidgeTex,ivec2(a,i),0).r,texelFetch(uRidgeTex,ivec2((a+1)&1023,i),0).r,t);}
-vec4 atmVMarch(vec3 o,vec3 d,float jit,bool lo,out float Z){Z=0.0;float hb=uCloudH.x,ht=hb+uVolT.y+uVolT.z,t0,t1;
- if(abs(d.y)<1e-5){if(o.y<hb||o.y>ht)return vec4(0.0);t0=0.0;t1=uVolP.x;}
- else{float a=(hb-o.y)/d.y,b=(ht-o.y)/d.y;t0=max(0.0,min(a,b));t1=min(max(a,b),uVolP.x);}
+vec4 atmVMarch(vec3 o,vec3 d,float jit,bool lo,float tm,out float Z){Z=0.0;float hb=uCloudH.x,ht=hb+uVolT.y+uVolT.z,t0,t1;
+ if(abs(d.y)<1e-5){if(o.y<hb||o.y>ht)return vec4(0.0);t0=0.0;t1=tm;}
+ else{float a=(hb-o.y)/d.y,b=(ht-o.y)/d.y;t0=max(0.0,min(a,b));t1=min(max(a,b),tm);}
  float el=degrees(asin(clamp(d.y,-1.0,1.0))),u=degrees(atan(d.x,-d.z))/360.0;
  for(int i=0;i<4;i++){if(i>=uRidgeN)break;if(el<atmVRidgeEl(i,u))t1=min(t1,uRidge[i].x);}
  if(t1<=t0)return vec4(0.0);float N=mod(uVolS.w,100.0);if(lo)N=min(N,20.0);bool ins=t0<1.0;if(ins)N=min(N*1.6,120.0);float du=max((t1-t0)/N,30.0),ds=ins?25.0:du;
@@ -45,9 +47,10 @@ vec4 atmVMarch(vec3 o,vec3 d,float jit,bool lo,out float Z){Z=0.0;float hb=uClou
    Zs+=w*t;T*=Ts;}}
   if(!ins){if(hit)gap=0;else{gap++;if(gap>8)ds=dsc;}}t+=ds;}
  float al=1.0-T;Z=al>0.002?Zs/al:0.0;return vec4(K,Am,F,al);}
-vec4 atmVolSkyQ(vec3 d,vec3 o,float jit,bool lo){float z;vec4 v=atmVMarch(o,d,jit,lo,z);if(v.a<0.002)return vec4(0.0);
+vec4 atmVolSkyZ(vec3 d,vec3 o,float jit,bool lo,float tm,out float z){vec4 v=atmVMarch(o,d,jit,lo,tm,z);if(v.a<0.002)return vec4(0.0);
  float kd=smoothstep(-0.08,0.02,uSunDir.y);vec3 key=uSunC*uSunI*(1.0-uEclipse)*kd+uShineC*uShineI*0.8*(1.0-kd);vec3 amb=mix(uZen,uHor,0.55);
  vec3 col=key*(uVolC.x*v.r)+amb*(uVolC.y*v.g)+uFlashC*(uFlash*v.b*2.5);vec3 air=mix(uFogC,uZen,smoothstep(0.0,0.45,d.y));col=mix(col,air*v.a,1.0-exp(-z/uVolC.z));
  float fd=1.0-smoothstep(0.75*uVolC.w,uVolC.w,z);return vec4(col*fd,v.a*fd);}
+vec4 atmVolSkyQ(vec3 d,vec3 o,float jit,bool lo){float z;return atmVolSkyZ(d,o,jit,lo,uVolP.x,z);}
 vec4 atmVolSky(vec3 d,vec3 o,float jit){return atmVolSkyQ(d,o,jit,false);}
 #endif

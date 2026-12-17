@@ -10,6 +10,7 @@ extends Node3D
 const MOONS := ["companion", "week", "thirteen", "day", "two-day", "four-day"]   # the model's moon order
 const SKY_FULL := preload("res://shaders/sky.gdshader")
 const SKY_HALF := preload("res://shaders/sky_half.gdshader")
+const SCREEN_CLOUDS := preload("res://krator/sky_screen_clouds.gd")
 
 @export var site_px := Vector2(446, 690)       # the scale model's pixel (Voth, the reference site)
 @export var hour := 6.0                        # game start: sunrise
@@ -21,6 +22,11 @@ const SKY_HALF := preload("res://shaders/sky_half.gdshader")
 @export var cover := -1.0                      # cloud cover 0..1; < 0 takes the preset's
 @export var weather := {}                      # {cover, grey, fog}
 @export var cloud_quality := "layers"           # "off", "layers" (the flat cumulus) or "volumes" (W6: the raymarched clouds)
+@export var cloud_base := -1.0                 # m: the clouds' base (the preset's clouds.height); < 0 takes the preset's
+## the volumes in screen space (krator/sky_screen_clouds.gd: a history for the sky's march, and the clouds in front of the
+## scene); made in _ready where something renders, and drawing only while cloud_quality is "volumes"
+@export var screen_clouds := true
+var screen: Node
 # Desert storm / karaburan browning (89y-host-storm.js, driven by KratorAtmosFx; 0 leaves the sky untouched)
 @export var storm_murk := 0.0                  # 0..1: horizon-first dust wall & optical extinction of giant/moons/stars
 @export var storm_colour := Color(0.54, 0.39, 0.22)
@@ -89,6 +95,11 @@ func _ready() -> void:
 	_textures()
 	_constants()
 	_update()
+	if screen_clouds and SCREEN_CLOUDS.supported():
+		screen = SCREEN_CLOUDS.new()
+		screen.name = "ScreenClouds"
+		screen.sky = self
+		add_child(screen)
 
 
 # the noise volume and the moon atlas (a 2:1 row a moon, the model's order); the ridge texture (none in the standard preset)
@@ -185,6 +196,8 @@ func _update() -> void:
 		preset["air"]["pressure"] = pressure
 	if cover >= 0.0:
 		preset["clouds"]["cover"] = cover
+	if cloud_base >= 0.0:
+		preset["clouds"]["height"] = cloud_base
 	var site: Dictionary = model.site_at(site_px.x, site_px.y)
 	state = model.sky_state(site, hour, day)
 	look_now = model.look(preset, state, weather)

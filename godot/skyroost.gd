@@ -33,6 +33,8 @@ var fauna: SkFauna
 var clock_rate := 1.0
 var _sky_acc := 0.0
 var _no_tree := false
+var _clouds := "volumes"
+var _cloud_base := 560.0
 var sky: Node
 var cam: Camera3D
 var views := {}
@@ -70,6 +72,10 @@ func _ready() -> void:
 			_perf_s = float(a.get_slice("=", 1))
 		elif a.begins_with("--clock="):
 			clock_rate = float(a.get_slice("=", 1))
+		elif a.begins_with("--clouds="):
+			_clouds = a.get_slice("=", 1)
+		elif a.begins_with("--cloud-base="):
+			_cloud_base = float(a.get_slice("=", 1))
 		elif a == "--no-tree":
 			_no_tree = true
 		elif a == "--quit":
@@ -154,7 +160,11 @@ func _setup_sky() -> void:
 	sky.site_px = SITE_PX
 	sky.pressure = SITE_PRESSURE_ATM
 	sky.cover = 0.3
-	sky.cloud_quality = "layers"
+	# the volumes, low enough to fly in (2026-12-17; the screen clouds, krator/sky_screen_clouds.gd): their base just over
+	# the ring's crests, so the far ranges' tops rise into them and a rider at the ceiling (SkLayout.FLY_CEIL) is inside
+	# their foot. --clouds=layers is the flat cumulus as before; --cloud-base=<m> another base
+	sky.cloud_quality = _clouds
+	sky.cloud_base = _cloud_base
 	sky.hour = hour
 	sky.day = 2.0
 	sky.running = false
@@ -219,6 +229,9 @@ func _build_views() -> void:
 	_site_views()
 	_town_views()
 	views["rookery"] = [tp + Vector3(-40.0, 212.0, 46.0), tp + Vector3(0, 191.0, 0)]
+	# the screen clouds (2026-12-17): a rider at the ceiling in the clouds' foot, and the ring's far ranges rising into them
+	views["cloud_flight"] = [Vector3(-260.0, SkLayout.FLY_CEIL, 380.0), Vector3(520.0, 470.0, -560.0)]
+	views["cloud_peaks"] = [Vector3(-120.0, 330.0, 600.0), Vector3(300.0, 560.0, -1400.0)]
 
 
 func _site_views() -> void:

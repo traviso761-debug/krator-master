@@ -118,6 +118,24 @@ function volinc(A) {
       if (body.split(a).length !== 2) throw new Error('the volumes chunk no longer holds exactly one: ' + a);
       body = body.replace(a, b);
     }
+  }
+  // THE MARCH TO A DEPTH (Godot only, 2026-12-17; the idea borrowed from SunshineClouds2, MIT, our own code): atmVMarch takes
+  // the far end of the march, tm, where it took uVolP.x, so krator/sky_screen_clouds.gd can march the clouds in front of the
+  // scene up to its depth (shaders/sky_clouds_front.gdshader) and keep the march's depth for its history
+  // (shaders/sky_clouds_ta.gdshader). atmVolSkyZ(d, o, jit, lo, tm, out z) is the march and its colour with the depth out;
+  // atmVolSkyQ and atmVolSky are it to uVolP.x, as before.
+  {
+    const R = [
+      ['vec4 atmVMarch(vec3 o,vec3 d,float jit,bool lo,out float Z){', 'vec4 atmVMarch(vec3 o,vec3 d,float jit,bool lo,float tm,out float Z){'],
+      ['t0=0.0;t1=uVolP.x;}', 't0=0.0;t1=tm;}'],
+      ['t1=min(max(a,b),uVolP.x);}', 't1=min(max(a,b),tm);}'],
+      ['vec4 atmVolSkyQ(vec3 d,vec3 o,float jit,bool lo){float z;vec4 v=atmVMarch(o,d,jit,lo,z);',
+        'vec4 atmVolSkyZ(vec3 d,vec3 o,float jit,bool lo,float tm,out float z){vec4 v=atmVMarch(o,d,jit,lo,tm,z);']];
+    for (const [a, b] of R) {
+      if (body.split(a).length !== 2) throw new Error('the volumes chunk no longer holds exactly one: ' + a);
+      body = body.replace(a, b);
+    }
+    body += '\nvec4 atmVolSkyQ(vec3 d,vec3 o,float jit,bool lo){float z;return atmVolSkyZ(d,o,jit,lo,uVolP.x,z);}';
     body += '\nvec4 atmVolSky(vec3 d,vec3 o,float jit){return atmVolSkyQ(d,o,jit,false);}';
   }
   for (const bad of [/\bprecision\b/, /\bgl_\w+/, /#include/, /\bhighp\b/, /\btexture2D\b/, /\btexture\(/])
@@ -128,6 +146,8 @@ function volinc(A) {
     "// march of the pages' clouds with the footprint computed from the sky's own field (no mask pass, no history). sky.gdshader",
     '// draws it in the quarter-res pass and lays it over atmSky(); krator/sky.gd sets uVolOn, uVolT, uVolS, uVolP, uVolC, uDetail.',
     '// vec4 atmVolSkyQ(dir, eye, jitter, lo): the same, lo the cheap march the radiance cubemap takes (AT_CUBEMAP_PASS).',
+    '// vec4 atmVolSkyZ(dir, eye, jitter, lo, tm, out z): the same to the distance tm, with the clouds\' mean depth out (the',
+    '// screen clouds: krator/sky_screen_clouds.gd).',
     '#ifndef ATMOS_VOLCLOUDS_INC', '#define ATMOS_VOLCLOUDS_INC', body, '#endif', ''].join('\n');
 }
 
