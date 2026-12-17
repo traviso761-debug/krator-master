@@ -8,7 +8,7 @@ made from it.
 - 70 general techs in 18 families, 16 cultural techs and 20 regional products.
 - Start levels for 41 polities. Of 738 cells, 494 are my defaults, because the lore is silent. They are marked `?`.
 - 176 recipes in one record shape, with the same inputs and time in every town.
-- 133 kinds of station. 78 are drawn, 8 exist for one culture only, 14 are drawn in part, 9 exist only as a building, 23 are missing.
+- 133 kinds of station. 78 are drawn, 8 exist for one culture only, 14 are drawn in part, 9 exist only as a building, 23 are missing, and one is a place on the land with no piece to draw.
 - **The owner's questions are in section 5.1.** Each has a default, so "take the defaults" is a full answer. Questions 1 to 4
   matter most, because every figure in section 3 rests on them.
 
