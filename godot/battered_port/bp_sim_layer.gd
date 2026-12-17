@@ -57,6 +57,7 @@ const EMBODY_RADIUS := 75.0
 const NEED_KEYS := ["eat", "drink", "sleep", "social", "rest"]
 const DECAY := {"eat": 1.0 / 420.0, "drink": 1.0 / 260.0, "sleep": 1.0 / 1080.0, "social": 1.0 / 600.0, "rest": 1.0 / 500.0}
 const MEAL := 0.35
+const SOCIAL_KEPT := 0.3          # the company a household meal or evening, or a shift, gives
 const STAIR_SLOW := 0.6            # a climber's pace on the cliff stair, of the walking pace
 const STAIR_COST := 1.6            # the stair's cost in the route, a metre of it
 # the hoists (PLAN.md 3.3): counterweighted twin cradles, 90 s a lift; one cradle up and one down every cycle (the
@@ -1621,6 +1622,10 @@ func _complete(c: Dictionary) -> void:
 			n["social"] = 1.0
 	if act in ["SOCIALIZE", "EAT"] and str((places[str(c["place"])] as Dictionary)["kind"]) == "tavern":
 		n["drink"] = 1.0
+	# (company is also kept at a meal or an evening at home with one's household, and at a shift with one's fellows:
+	# only a lonely one walks to a venue for it; a cliff town's nearest venue is a long climb, C6b)
+	if (act in ["EAT", "RELAX"] and str(c["place"]) == str(c["home"]) and (hh["members"] as Array).size() > 1) or act == "WORK":
+		n["social"] = minf(1.0, float(n["social"]) + SOCIAL_KEPT)
 	_choose_task(c)
 
 
