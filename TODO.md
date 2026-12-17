@@ -324,6 +324,36 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 - The producer of the exe's frontier packs (yuni-frontier, highlands-frontier, dilihan-frontier and voth-colony's base) is not
   in krator-stage8: find it before those packs go stale, and check their UVs (voth-colony's were not in metres). (sweep
   2026-12-16, kit-ports; no `godot/data/kits` README exists, so it is listed here)
+- **Code follow-ups the sweep did not touch** (owner, 2026-12-16: "add the follow-ups to todos"):
+  - `tools/harness.py` docstring: `lock --help` queues for a lane; never wrap a lane job in `timeout`. (rebuild-triage)
+  - `godot/tests/kmod_kits_test.gd` docstring: the filtered index check. (kit-ports)
+  - `tools/kit_pack.py`: an `--audit-textures <kit>` flag mirroring `_match_family` (kit-ports' check lives only in a scratch
+    folder), and `--audit-floating` skipping parts parented to an `svLeaf` door leaf (the salt-thirsters gate is flagged). (kit-ports)
+  - `godot/krator/kmat.gd`: the headless comment (`vram_mode()` returns 'none' headless unless `KRATOR_VRAM` asks). (rebuild-triage)
+  - `godot/krator/kit_lighting.gd` header: the indoor split and `hasMesh`. (rebuild-triage)
+  - The native building kernel's header: `stack_check`. (rebuild-triage)
+  - `tools/build_krator_exe.py` notes: a checkout over local edits identical to the target, and packs exported before their
+    kit's last commit (compare `git log -1 -- kits/<k>` with the GLB's time). (integration)
+  - `tools/modhouse/captured.json`: drop `spec` from the archmen, salt-thirsters and tin-skulls rows. (kit-ports)
+  - A headless check listing registered props (`godot_native_props.json`) with no GLB. (bandit-props)
+- **Bandit outfits, still open** (bandit-outfits; `core/region/PLAN-BANDIT-OUTFITS-AND-PROPS.md`):
+  - the Shadow Abbot's hakama is a trouser cut: build a `divided_skirt` garment shape;
+  - a female `headshots.py` pass for the 40 female W3f headgear pieces (checked in geometry previews only);
+  - rank-tier prop swaps, for the props session;
+  - the plan 2.2 far/mid LOD check of the leaders;
+  - Ninefingers Hob needs an `mpfb_giant` Godot-native body kit;
+  - a `delete_outfits` key for `patch_native_overlay`;
+  - W7: applying a leader's fixed face;
+  - Davo's thigh guards show through his coat at the hips while walking (the W8 coat and tasset shapes);
+  - four props held by bandit tiers need their builders rerun (`rep_nauen_barge_boathook`, `scr_weighted_capture_net`,
+    `xw_caltrop_bag`, `xg_toll_seal`; see ride-along step 1).
+- **Water, still open** (water-rollout; `core/water/README.md`):
+  - short shadow teeth under sheer brinks (the cliff top's own zigzag);
+  - faint vertical lines where the Theodiga dam's west end meets the wall, in the far view;
+  - the Oidong valley and walk-world rivers are not widened by flow;
+  - prune old `user://water_bake` caches;
+  - a stray worker task at `river_rapids_test` exit;
+  - `wk_plunge` is in the world frame when `plunge_local` is false.
 
 ## Ride along with the next Godot refresh build
 
