@@ -322,6 +322,25 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 - **Third-party packs**: Rome's 43 hinge and machine clips unplayed; the decal trial (`--decals`) off by default; sci-fi
   sources A and C not taken; the Dark Isles #NoAI note and the Quaternius animals wait on the owner; `gallery_thumbs.py`
   with no `--ids` for the 18 entries without pictures.
+- **Stands**: no way in from the street (`tools/check_sightlines_baseline.json`): iz_amphitheater (0 of 429), iz_alt_amphitheater
+  (200 unreached), jj_amphitheater (209), abyss_amphitheater (140), post-apoc arena (101), voth_scrap_arena (64),
+  xa_amphitheatre (25); blind seating: Molu-Che's council pit (41), Yonni's ring court (52: a 0.78 m parapet against a 1.2 m
+  eye), the Ys amphitriton (122).
+- **Streets**: 91 buildings on a road and 608 dead ends (`check_streets.py`; worst on-road erewhon and gret_ail 23 each, dead
+  ends kautoa 226, valapo 85, erehwon-city 69; table in the shared notes `street-check-faults-2026-12-17.md`); the owner
+  decides. The edge rule uses a hull of the buildings plus 30 m: use the build polygon where a plan has one. Skywatch, Loj
+  Twenny and Xanadu's runtime-laid towns have no laid plan to check (dump `xa_furnish.gd`'s `plan_streets`).
+- **Sky**: Skywatch's `sw_sky.gdshader` still leaves the clouds out of its cubemap; the overcast deck's slight blue cast
+  (desaturate `Am` by 1 - type in the march); the calendar spellings differ between `core` and `godot/data/sky/sky.json`; the
+  ground's cloud shadows don't know the cloud type.
+- **FX**: statuses, ability effects and slashes are wired but not measured (no fight in the timed runs landed an exchange);
+  parallax ice not wired (a merged `water_ice.gdshader` is the owner's call); the bought `slash_vfx` pack needs a private
+  repo mounted at `godot/addons/slash_vfx` (the owner) and its files in `tools/licensed_manifest.json`; moss is off until the
+  owner judges shots 49-51.
+- **Fauna**: `kits/fauna/verify.py --assert` after the head pass; a solid-mode close-up audit of 15 heads; the pages that
+  vendor `kits/fauna` were kept at main's (HTML retired; `reach.py` lists them); remove `kits/fauna/HANDOFF.md` once read.
+- **HTML pages after job A**: the voth catalog file reaches 836 pages, 77z and 78u 227
+  (`side-session-notes/local_1d4ea2d9-.../job-A-arena-pages-to-rebuild.md`); unclaimed since the triage session was archived.
 - **Disk**: move the master's `repoint-lfs.ps1` into `tools/`; delete the empty worktree folders
   (outfit-review-fixes-357bc7, suspicious-mcnulty-c85041).
 - **The Ancient's Valley**: fold or drop `biomes/ancientsvalley/PLAN-OVERLAY-DRAFT-2026-12-15.md` (a second plan draft).

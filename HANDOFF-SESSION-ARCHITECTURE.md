@@ -743,6 +743,14 @@ through their domain session's brief.
 - Every merged branch brings its learned note (this section's format) and proposed skill updates; the integration session
   folds them before the push. (owner, 2026-12-17)
 
+*Rebuilding a branch without a path (sweep 2026-12-17).*
+- To take a private pack out of a branch's history without touching the checkout: per commit, `read-tree` into a temporary
+  index, `git rm --cached` the path, `write-tree`, then `commit-tree` with the same author and dates; compare the tip trees
+  outside the path. Then delete the old branch locally so it can never be pushed. (fx-shaders)
+- A source change ships with its kit's own page only: a branch that also commits every rebuilt downstream page from an old
+  base turns them into dozens of conflicts (the fauna branch: 56 of 58). `reach.py` lists the rest for whoever rebuilds
+  them. (fauna-gaits)
+
 *Briefs (sweep 2026-12-17).*
 - A camera spot in a brief is the HUD's region name and `Scene` x/z (the shot job's frame), with height, time of day and a
   screenshot path; a spot in the local `Cam` frame sent the dusk-mist session to the wrong valley. (master-handover,
