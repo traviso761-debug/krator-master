@@ -445,6 +445,14 @@ const CURATED := {
 		"scene": "res://skyroost.tscn",
 		"blurb": "Beast Rider Confederacy rookery village beside Mav's Refuge (1.75 atm): one Great Tree in a 2 x 2 km mountain-ringed valley, its decks, spiral ramp, rope bridges and lift; the river and its falls; play a rider on the rookery and take wing (E mount, Space climb, Q descend)."
 	},
+	"native:thunderdome-arena": {
+		"name": "The Thunderdome — a Working Post-Apocalyptic Fight Arena",
+		"section": "world",
+		"source": "godot/arena",
+		"tag": "Godot Native · Timetabled Bouts & Crowd",
+		"scene": "res://thunderdome_arena.tscn",
+		"blurb": "The post-apoc kit's arena with its show running: Voth's eight weighted fight cards on a timetable (fill, enter, fight, change, empty), stands re-raked so every seat sees the 6 m circle, a VIP box, stage crews hauling sets through the gates, the fallen dragged off, and a see-through chain-link cage. Keys 1-4: seat, floor, box, high."
+	},
 	"native:girder": {
 		"name": "Girder (Gördar) — Cyclopean Steel-Ruin Refuge, Market & Rural Hub",
 		"section": "world",
@@ -888,6 +896,8 @@ static func _is_entry_ready(e: Dictionary) -> bool:
 		return res_exists("res://pinnacle_rock.tscn")
 	if id == "native:skyroost":
 		return res_exists("res://skyroost.tscn")
+	if id == "native:thunderdome-arena":
+		return res_exists("res://thunderdome_arena.tscn") and res_exists("res://data/kits/post-apoc.glb") and not is_lfs_pointer("res://data/kits/post-apoc.glb")
 	var data_dir := str(e.get("data_dir", ""))
 	if data_dir == "":
 		return true
