@@ -199,7 +199,10 @@ static func preset(key: String) -> Dictionary:
 		bset = "biomes/xanadu/tex/bark%d.albedo.webp" % int(kb[0])
 		pr["bark"] = bset
 		pr["bark_n"] = KBARK_N[int(kb[0])]
-		pr["bark_con"] = float(kb[1])
+		# the owner, 2026-12-16: "a little washed out": every kit bark's pattern a third stronger again
+		pr["bark_con"] = float(kb[1]) * 1.3
+		# the agate's own colours a third richer (it takes no tint to carry them)
+		pr["bark_sat"] = 1.35 if int(kb[0]) == 1 else 1.0
 	if S.has("cells"):
 		pr["leaf_cell_list"] = S["cells"]
 	if S.has("ribbon_w"):
@@ -222,7 +225,11 @@ static func preset(key: String) -> Dictionary:
 	# a kit-barked trunk is lifted to read as the kit's, its stripes with it
 	if KBARK.has(key):
 		var tt: Color = sh["trunk_tint"]
-		sh["trunk_tint"] = Color(tt.r * 1.55, tt.g * 1.55, tt.b * 1.55)
+		# and its colour half again as saturated about its grey, so a lifted bark is not a paler one
+		var g := (tt.r + tt.g + tt.b) / 3.0
+		# (the agate, untinted, only x1.15: lifted further it whitens)
+		var lift := 1.15 if bset.ends_with("bark1.albedo.webp") else 1.7
+		sh["trunk_tint"] = Color((g + (tt.r - g) * 1.5) * lift, (g + (tt.g - g) * 1.5) * lift, (g + (tt.b - g) * 1.5) * lift)
 	var lt: Color = sh["leaf_tint"]
 	sh["scatter_tint"] = Color(lt.r * 1.08, lt.g * 1.08, lt.b * 1.0)
 	sh["scattering_exposure"] = 2.8 if pale else 1.7

@@ -148,7 +148,7 @@ The kit's barks and fuller crowns (fourth pass): every species the kit dresses w
 bark3 rufous fibre, bark5 smooth; `biomes/xanadu/tex/bark*.albedo.webp`, LFS), with the library set the kit takes for its
 relief. `lplant_lib._leaf_tex` loads a map by path with a contrast (`bark_con`, spread about the mean, so the tint still
 lands): the whorl's stripes x1.5 to 1.7. The agate is untinted (it is painted in its own colours), and a kit-barked trunk is
-lifted x1.55, as the kit's bark shader draws it brighter than the Realistic Tree trunk. Cacao, the arch hornbeam and the
+lifted x1.7 and its tint made half again as saturated, as the kit's bark shader draws it brighter than the Realistic Tree trunk (the owner, 2026-12-16: "a little washed out"; every pattern's contrast then x1.3 more, the agate's colours x1.35 in its map, its lift only x1.15). Cacao, the arch hornbeam and the
 silver scrub keep library barks (the kit gives them none). The thin crowns were cards too small for their trees: the
 braided cloud tree's cards x1.9 (lk 2.1), the whorl olive's x1.5 with two puffs a tip, the haze blossom's sprays 1.5 to
 2.1 m with a third card and a puff at each tip.

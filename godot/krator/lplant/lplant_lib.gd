@@ -84,7 +84,7 @@ static func material(pr: Dictionary, centre: Vector3, radius: float, over: Dicti
 	# the bark: a library set, or a kit's own map by its path (its relief then from the library set bark_n names),
 	# its pattern's contrast raised about its mean by bark_con
 	var bark := str(pr.get("bark", "bark.smooth"))
-	var ba := _leaf_tex(bark, float(pr.get("bark_con", 1.0)))
+	var ba := _leaf_tex(bark, float(pr.get("bark_con", 1.0)), float(pr.get("bark_sat", 1.0)))
 	var bn := KProcMesh.tex(str(pr.get("bark_n", bark)) if bark.contains("/") else bark, "normal")
 	if ba != null:
 		m.set_shader_parameter("trunk_albedo", ba)
@@ -122,10 +122,10 @@ static var _sheet_cache := {}
 ## e.g. biomes/xanadu/tex/willow.albedo.webp: the frost willow's hanging fronds, which no library card draws; or a kit's
 ## bark, biomes/xanadu/tex/bark0.albedo.webp, the whorl stripes). con > 1 spreads each channel about its mean (a pattern's
 ## contrast, its mean kept, so the species' tint still lands)
-static func _leaf_tex(id: String, con: float = 1.0) -> Texture2D:
+static func _leaf_tex(id: String, con: float = 1.0, sat: float = 1.0) -> Texture2D:
 	if not id.contains("/"):
 		return KProcMesh.tex(id, "albedo")
-	var ck := "%s|%.2f" % [id, con]
+	var ck := "%s|%.2f|%.2f" % [id, con, sat]
 	if _sheet_cache.has(ck):
 		return _sheet_cache[ck]
 	var p := ProjectSettings.globalize_path("res://").path_join("../" + id)
@@ -133,8 +133,8 @@ static func _leaf_tex(id: String, con: float = 1.0) -> Texture2D:
 	if FileAccess.file_exists(p) and FileAccess.get_file_as_bytes(p).size() > 2048:
 		var img := Image.load_from_file(p)
 		if img != null and not img.is_empty():
-			if absf(con - 1.0) > 0.01:
-				_spread_contrast(img, con)
+			if absf(con - 1.0) > 0.01 or absf(sat - 1.0) > 0.01:
+				_spread_contrast(img, con, sat)
 			img.generate_mipmaps()
 			t = ImageTexture.create_from_image(img)
 	if t == null:
@@ -143,7 +143,8 @@ static func _leaf_tex(id: String, con: float = 1.0) -> Texture2D:
 	return t
 
 
-static func _spread_contrast(img: Image, con: float) -> void:
+## con spreads each channel about its mean; sat then spreads each pixel's channels about its own grey (its colour)
+static func _spread_contrast(img: Image, con: float, sat: float = 1.0) -> void:
 	img.convert(Image.FORMAT_RGBA8)
 	var d := img.get_data()
 	var mean := [0.0, 0.0, 0.0]
@@ -154,9 +155,13 @@ static func _spread_contrast(img: Image, con: float) -> void:
 	for c in 3:
 		mean[c] /= float(maxi(1, npx))
 	for i in range(npx):
+		var v := [0.0, 0.0, 0.0]
 		for c in 3:
 			var m: float = mean[c]
-			d[i * 4 + c] = clampi(int(m + (float(d[i * 4 + c]) - m) * con), 0, 255)
+			v[c] = m + (float(d[i * 4 + c]) - m) * con
+		var g: float = (v[0] + v[1] + v[2]) / 3.0
+		for c in 3:
+			d[i * 4 + c] = clampi(int(g + (float(v[c]) - g) * sat), 0, 255)
 	img.set_data(img.get_width(), img.get_height(), false, Image.FORMAT_RGBA8, d)
 
 
