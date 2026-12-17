@@ -207,13 +207,16 @@ const SETS := {
 ## the lamps a piece carries: [flame height over its base m, strength, colour, reach m, lit hours [on, off] (0 always:
 ## Atmos.glow_lit; -1 dim by day, full at night), forward offset m]
 const LAMPS := {
-	"xaset_lantern_cluster": [0.35, 0.75, "#ffae5c", 6.5, [-1.0, -1.0], 0.0],
-	"xaset_laid_table": [0.76, 0.22, "#ffc27a", 3.0, [0.0, 0.0], 0.0],
-	"xanadu_common_tea_copper": [0.4, 0.55, "#ff7a30", 4.5, [0.0, 0.0], 0.72],
-	"xanadu_court_lamp": [1.68, 0.6, "#ffb066", 6.0, [0.0, 0.0], 0.0],
-	"xanadu_common_lamp": [1.48, 0.5, "#ffb066", 6.0, [0.0, 0.0], 0.0],
-	"xanadu_common_keeper_lamp": [0.3, 0.3, "#ffb066", 3.5, [0.0, 0.0], 0.0],
-	"xanadu_court_censer": [1.3, 0.25, "#ff9040", 3.0, [0.0, 0.0], 0.0],
+	# toned down 2026-12-17 (the owner, on the first night shots: too orange): about half the first strengths, and the
+	# colours an oil flame's warm white. The pool linearises a lamp's hex (KData.colour(c, true)) and Godot's light_color
+	# linearises again, so a hex here is the flame's colour taken back through sRGB once more: #ffeacb lights as (1, .82, .6)
+	"xaset_lantern_cluster": [0.35, 0.4, "#ffeacb", 6.5, [-1.0, -1.0], 0.0],
+	"xaset_laid_table": [0.76, 0.15, "#ffeacb", 3.0, [0.0, 0.0], 0.0],
+	"xanadu_common_tea_copper": [0.4, 0.3, "#ffdab3", 4.5, [0.0, 0.0], 0.72],
+	"xanadu_court_lamp": [1.68, 0.35, "#ffeacb", 6.0, [0.0, 0.0], 0.0],
+	"xanadu_common_lamp": [1.48, 0.3, "#ffeacb", 6.0, [0.0, 0.0], 0.0],
+	"xanadu_common_keeper_lamp": [0.3, 0.2, "#ffeacb", 3.5, [0.0, 0.0], 0.0],
+	"xanadu_court_censer": [1.3, 0.15, "#ffddbc", 3.0, [0.0, 0.0], 0.0],
 }
 const TEMPLE_ROOM := [
 	["xanadu_court_altar", 0.5, 0.0, 0],
