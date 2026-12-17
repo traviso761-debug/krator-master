@@ -204,10 +204,10 @@ func _build_exclusion() -> void:
 	for e_v: Variant in (laid.get("extras", []) as Array):
 		var e: Dictionary = e_v
 		_mark_obb(float(e["x"]), float(e["z"]), 26.0, 26.0, 0.0)
-	# the gardens' shades (es_town._add_field_shades) stand outside the zone: no stone or bush in or against them
+	# the gardens' shades and huts (es_town._add_field_shades) stand outside the zone: no stone or bush in or against them
 	for L_v: Variant in (laid.get("lots", []) as Array):
 		var L: Dictionary = L_v
-		if bool(L.get("field_shade", false)):
+		if bool(L.get("field_shade", false)) or bool(L.get("field_hut", false)):
 			_mark_obb(float(L["x"]), float(L["z"]), float(L["w"]) * 0.5 + 3.0, float(L["d"]) * 0.5 + 3.0, float(L["ry"]))
 	_mark_obb(-185.0, -182.0, 20.0, 20.0, 0.0)
 	# a site's earthworks (Solta's pans field, ground.json pans.field [x0, z0, x1, z1]), 30 m round; Esper has none

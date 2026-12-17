@@ -46,8 +46,18 @@ func now() -> float:
 
 
 ## a meal or a drink is the need met (eat and drink set back up), counted each minute as Esper's audit does
+var _tr_last := ""
 func step(m: float) -> void:
 	sim.call("step_minutes", m)
+	if OS.get_environment("ES_TRACE_HUT") != "":
+		for c0: Dictionary in cits:
+			if c0.has("hut") and str(c0["id"]) == OS.get_environment("ES_TRACE_HUT"):
+				var line := "%s %s" % [str(c0["act"]), str(c0["place"])]
+				if line != _tr_last:
+					var cm: float = float(sim.get("clock_min"))
+					print("TRACE %02d:%02d d%d %s  eat %.2f bag %.2f hutnight %s" % [int(fmod(cm, 1440.0) / 60.0), int(fmod(cm, 60.0)),
+						int(cm / 1440.0), line, float(c0["needs"]["eat"]), float(sim.call("_packed_kg", c0)), str(sim.call("_hut_night", c0, -1))])
+					_tr_last = line
 	for c: Dictionary in cits:
 		var n: Dictionary = c["needs"]
 		var pv: Array = _prev[c["id"]]
@@ -284,5 +294,27 @@ func extra_report() -> void:
 		if k2.begins_with("work_from_"):
 			wf.append("%s %.1f%%" % [k2.trim_prefix("work_from_"), 100.0 * float(mt[k2]) / maxf(1.0, lived)])
 	print("  walks to work, from: " + ", ".join(wf))
+	var huts := 0
+	var hut_beds := 0
+	for pid: String in (sim.get("places") as Dictionary):
+		var hp: Dictionary = (sim.get("places") as Dictionary)[pid]
+		if str(hp.get("kind", "")) == "hut":
+			huts += 1
+			hut_beds += (hp.get("beds", []) as Array).size()
+	var hist := {}
+	for c_v: Variant in cits:
+		var c: Dictionary = c_v
+		if str(c.get("work", "")) != "" and str(c.get("role", "")) != "lancer":
+			var wm: float = float(sim.call("_walk_min", str(c["home"]), str(c["work"])))
+			var b: int = mini(int(wm / 10.0) * 10, 60)
+			hist[b] = int(hist.get(b, 0)) + 1
+			if wm >= 60.0:
+				var rk := "%s%s%s" % [str(c.get("role", "")), "+hut" if c.has("hut") else "", " " + str((sim.get("places") as Dictionary)[str(c["work"])]["kind"])]
+				hist[rk] = int(hist.get(rk, 0)) + 1
+	var hl: Array = []
+	for k3: Variant in hist:
+		hl.append("%s: %d" % [str(k3), int(hist[k3])])
+	print("  field huts: %d, %d beds, %d sleepers; workers by minutes' walk from home: %s" % [huts, hut_beds,
+		int(mt.get("hut_sleepers", 0)), ", ".join(hl)])
 	print("  goods: %d caravan trades, %d carried loads (%.0f kg), %d porter trips" % [int(mt.get("caravan_trades", 0)),
 		int(mt.get("carried_loads", 0)), float(mt.get("carried_kg", 0.0)), int(mt.get("porter_trips", 0))])

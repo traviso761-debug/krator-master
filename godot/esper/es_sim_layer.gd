@@ -121,6 +121,13 @@ const KSeats := preload("res://krator/kseats.gd")
 ## a field shade (the Dasri way-shade among the far gardens, es_town._add_field_shades): a hand rests, eats her packed
 ## meal, drinks from its jars and sits out the heat there. Its jars are the town's water, as the wells' are (untracked)
 const SABLAH := {"kind": "sablah", "acts": ["REST", "DRINK", "COOL_OFF"], "hours": [0, 24], "posts": 0}   # (no talk or prayer: those stay where she is, or the town's)
+## a field hut (es_town._add_field_huts): the far hands sleep, eat their packed meals and sit out the evening there on
+## the nights they stay out
+const HUT := {"kind": "hut", "acts": ["SLEEP", "EAT", "RELAX"], "hours": [0, 24], "posts": 0}
+## its bed rolls, [u, v] in the bayt's frame (tent-bayt-small: 8.2 by 9.4 m, its hearth at u 1.7, v 0.1)
+const HUT_ROLLS := [[-1.65, -2.3], [-0.55, -2.3], [0.55, -2.3], [1.65, -2.3], [-1.65, 2.3], [-0.55, 2.3], [0.55, 2.3]]
+## a hand whose field is this many minutes' walk from home sleeps at its shade's hut every other night (C6b)
+const HUT_MIN := 20.0
 const SEAT_FOR := {"EAT": "eat", "DRINK": "drink", "SOCIALIZE": "social", "RELAX": "relax"}
 var seats: RefCounted = null      # the furnished rooms' seats (krator/kseats.gd; esper.gd sets it once the interiors are in)
 var _mps := 0.5                   # sim minutes a real second, smoothed while the clock goes: the pace of sitting down
@@ -440,11 +447,24 @@ func _register_places() -> void:
 		var spec: Dictionary = (ROLE.get(key, {"kind": "house", "acts": ["SLEEP", "EAT", "RELAX"]}) as Dictionary).duplicate()
 		if bool(L.get("field_shade", false)):
 			spec = SABLAH.duplicate(true)   # (es_town._add_field_shades: the gardens' way-shade, its bench and water jars)
+		if bool(L.get("field_hut", false)):
+			spec = HUT.duplicate(true)      # (es_town._add_field_huts: the far hands' bayt by the shade)
 		spec["key"] = key
 		var p := _add_place(str(L["id"]), spec)
 		p["door"] = _lot_door(L, 1.2)
 		p["centre"] = Vector2(float(L["x"]), float(L["z"]))
 		p["lot"] = L
+		if bool(L.get("field_hut", false)):
+			# the bed rolls: a row across the back of the bayt and one across its front, the hearth's side kept clear
+			# (each roll 0.94 m by 1.94 m, its length front to back; es_interiors draws one at each)
+			p["rolls"] = []
+			for row: Array in HUT_ROLLS:
+				var bp := _lot_local(L, float(row[0]), float(row[1]))
+				(p["beds"] as Array).append(bp)
+				(p["rolls"] as Array).append({"pos": bp, "ry": float(L["ry"])})
+			for s2 in range(4):
+				(p["spots"] as Array).append(_lot_local(L, -1.8 + 1.2 * float(s2), 0.6))
+			continue
 		var people: int = int(L.get("people", 0))
 		var bw: float = float(L.get("w", 8.0)) * 0.36
 		var bd: float = float(L.get("d", 8.0)) * 0.36
@@ -575,6 +595,7 @@ func _populate() -> void:
 			(hh["members"] as Array).append(c["id"])
 			ci += 1
 	_give_works(adults, work_ids)
+	_give_huts(adults)
 	# the lancers: twenty of Iziz's, quartered in the khan, on the gates and the wall by watches
 	var khan_id := ""
 	for id: String in place_ids:
@@ -678,6 +699,71 @@ func _give_works(adults: Array, work_ids: Array) -> void:
 			on_field[best] = int(on_field.get(best, 0)) + 1
 
 
+## the field huts' beds to the hands (farmers and the households' own) whose field is farthest from home (HUT_MIN's walk or more), each to the nearest
+## hut with a bed free within HUT_NEAR_M of its field: c.hut and c.hut_bed; one who gets none walks home every night
+const HUT_NEAR_M := 150.0
+func _give_huts(adults: Array) -> void:
+	var huts: Array = []
+	for id: String in place_ids:
+		if str((places[id] as Dictionary)["kind"]) == "hut":
+			huts.append(id)
+	var hut_of := {}
+	for c: Dictionary in adults:
+		var fid: String = str(c.get("work", ""))
+		if fid == "" or hut_of.has(fid) or str((places[fid] as Dictionary)["kind"]) != "field":
+			continue
+		var fp: Vector2 = (places[fid] as Dictionary)["centre"]
+		var near: Array = []
+		for hid0: String in huts:
+			var d: float = ((places[hid0] as Dictionary)["centre"] as Vector2).distance_to(fp)
+			if d < HUT_NEAR_M:
+				near.append([d, hid0])
+		near.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+		hut_of[fid] = near.map(func(e: Array) -> String: return str(e[1]))
+	var far: Array = []
+	for c: Dictionary in adults:
+		if not (hut_of.get(str(c["work"]), []) as Array).is_empty():
+			var wm: float = _walk_min(str(c["home"]), str(c["work"]))
+			if wm >= HUT_MIN:
+				far.append([wm, c])
+	far.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) > float(b[0]))
+	for e: Array in far:
+		var c: Dictionary = e[1]
+		for hid: String in hut_of[str(c["work"])]:
+			var hp: Dictionary = places[hid]
+			var used: int = (hp["residents"] as Array).size()
+			if used < (hp["beds"] as Array).size():
+				(hp["residents"] as Array).append(c["id"])
+				c["hut"] = hid
+				c["hut_bed"] = (hp["beds"] as Array)[used]
+				metrics["hut_sleepers"] = int(metrics.get("hut_sleepers", 0)) + 1
+				break
+
+
+## where one sleeps and spends the evening: the field hut on its nights out (two working days in three, by the day that
+## began at five; home the third, to the household and the larder), else home
+func _hut_night(c: Dictionary, day: int = -1) -> bool:
+	if not c.has("hut"):
+		return false
+	if day < 0:
+		day = int(floor((clock_min - 300.0) / 1440.0))
+	return (day + int(c["seed"])) % 3 != 0
+
+
+func _base(c: Dictionary) -> String:
+	var h := _hour_of(clock_min)
+	if (h >= 17.0 or h < 5.0) and _hut_night(c):
+		return str(c["hut"])
+	# (the morning after a night out: warmed and fed at the hut's hearth, then out to the field, not an hour's walk home)
+	if h >= 5.0 and h < 8.0 and str(c["place"]) == str(c.get("hut", "")) and _hut_night(c, int(floor((clock_min - 300.0) / 1440.0)) - 1):
+		return str(c["hut"])
+	return str(c["home"])
+
+
+func _bed_of(c: Dictionary, dest: String) -> Vector2:
+	return c["hut_bed"] if c.has("hut") and dest == str(c["hut"]) else c["bed"]
+
+
 ## metres along the lanes from every nav point to nav point n (Dijkstra on the walk graph)
 func _nav_dist_from(n: int) -> PackedFloat32Array:
 	return walk.dist_from(n)
@@ -750,8 +836,8 @@ func _pack_meal(c: Dictionary, hh: Dictionary) -> void:
 		return   # (a porter's bag is the loads it moves: its meal would go into the store with them)
 	c["skin"] = SKIN_DRINKS
 	var pantry: Dictionary = hh["pantry"]
-	for _k in range(2):
-		if _packed_kg(c) >= 2.0 * MEAL - 1e-6:
+	for _k in range(_pack_n(c)):
+		if _packed_kg(c) >= float(_pack_n(c)) * MEAL - 1e-6:
 			return
 		for g: String in ["bread", "dates", "grain"]:   # (grain: flatbread baked at home from the household's grain)
 			if float(pantry.get(g, 0.0)) >= MEAL and _carry_room(c) >= MEAL:
@@ -763,11 +849,21 @@ func _pack_meal(c: Dictionary, hh: Dictionary) -> void:
 const SKIN_DRINKS := 4          # a full waterskin: drinks enough for a day at the works
 
 
+## the meals a far hand packs: two for the day; leaving for k nights at its field's hut, the day's midday and three
+## more a night out (supper, breakfast, the next midday)
+func _pack_n(c: Dictionary) -> int:
+	var d0 := int(floor((clock_min + 120.0 - 300.0) / 1440.0))
+	var k := 0
+	while k < 3 and _hut_night(c, d0 + k):
+		k += 1
+	return maxi(2, 1 + 3 * k)
+
+
 ## a far worker at home, about to go out, without its two meals or its water (and a larder with food to pack)
 func _needs_pack(c: Dictionary, hh: Dictionary) -> bool:
 	if str(c["place"]) != str(c["home"]) or str(c["role"]) == "porter":
 		return false
-	if int(c.get("skin", 0)) >= SKIN_DRINKS and _packed_kg(c) >= 2.0 * MEAL - 1e-6:
+	if int(c.get("skin", 0)) >= SKIN_DRINKS and _packed_kg(c) >= float(_pack_n(c)) * MEAL - 1e-6:
 		return false
 	return clock_min - float(c.get("packed_t", -1e9)) > 600.0
 
@@ -883,7 +979,7 @@ func _choose_task(c: Dictionary) -> void:
 	var role: String = str(c["role"])
 	var on_watch: bool = (role == "lancer" or role == "militia") and str(c.get("shift", "day")) == "night" and (h >= 18.0 or h < 6.0)
 	if night and not on_watch:
-		dest = str(c["home"])
+		dest = _base(c)
 		act = "SLEEP"
 		dur = minf(60.0 * (fposmod(5.0 - h, 24.0)) + 10.0, 420.0)
 	elif float(n["drink"]) < 0.35:
@@ -909,7 +1005,7 @@ func _choose_task(c: Dictionary) -> void:
 				dest = _dole_source(c["pos"])
 				act = "DOLE"
 				dur = 4.0
-	elif str(c["age"]) != "child" and _errand_due(c, hh, h):
+	elif str(c["age"]) != "child" and not _hut_night(c) and _errand_due(c, hh, h):
 		# the household's errand: its larder under two days' food and a food shop open, one of the house goes to buy (so the
 		# morning's hunger, before the shops open, finds food at home and not the reeve's dole)
 		dest = _nearest_food_shop(c["pos"])
@@ -975,7 +1071,7 @@ func _choose_task(c: Dictionary) -> void:
 		act = "PLAY"
 		dur = 40.0
 	else:
-		dest = str(c["home"])
+		dest = _base(c)
 		act = "RELAX"
 		dur = 40.0
 	if dest == "" or not places.has(dest):
@@ -1085,7 +1181,7 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, speed: float 
 	elif act in HAND_ACTS:
 		target = _hand_spot(p, c)
 	elif act == "SLEEP" or act == "REST":
-		target = c["bed"]
+		target = _bed_of(c, dest)
 	elif (p["spots"] as Array).size() > 0:
 		var got: Array = places_reg.take_slot(p, str(c["id"]), true, 4000)
 		target = got[1]
@@ -1867,9 +1963,22 @@ func _stow(c: Dictionary, hh: Dictionary) -> void:
 	if str(hh.get("shopper", "")) == str(c["id"]):
 		hh["shopper"] = ""
 	var bag: Dictionary = c["bag"]
+	# (one sleeping out at the field hut tonight keeps the meals it packed for the night)
+	var keep := {}
+	if _hut_night(c):
+		var left: float = float(_pack_n(c)) * MEAL
+		for g0: String in ["bread", "dates", "grain"]:
+			var k0: float = minf(float(bag.get(g0, 0.0)), left)
+			if k0 > 0.0:
+				keep[g0] = k0
+				left -= k0
 	for g: String in bag.keys():
-		(hh["pantry"] as Dictionary)[g] = float((hh["pantry"] as Dictionary).get(g, 0.0)) + float(bag[g])
+		var q: float = float(bag[g]) - float(keep.get(g, 0.0))
+		if q > 0.0:
+			(hh["pantry"] as Dictionary)[g] = float((hh["pantry"] as Dictionary).get(g, 0.0)) + q
 	bag.clear()
+	for g1: String in keep:
+		bag[g1] = keep[g1]
 
 
 ## a farmer's shift over: what lies picked in the field's sacks carried to the store that keeps it -> true when carrying
@@ -1879,6 +1988,9 @@ func _carry_crop(c: Dictionary) -> bool:
 		return false
 	# at the shift's end, or whenever a basket is picked (BASKET_KG: the crop goes in through the day, not once at dusk)
 	if _in_window(_hour_of(clock_min), _work_window(c)) and held(str(p["id"])).x < BASKET_KG:
+		return false
+	# (a hand sleeping out at the field hut leaves the shift's end sacks for the morning: a basket still goes in)
+	if _hut_night(c) and held(str(p["id"])).x < BASKET_KG:
 		return false
 	for g: String in (p["stock"] as Dictionary).keys():
 		if float((p["stock"] as Dictionary)[g]) < 1.0:
@@ -2753,8 +2865,8 @@ func exposure_of(c: Dictionary) -> String:
 		return "shade" if inside_wall(citizen_pos(c)["pos"]) else "sun"
 	var p: Dictionary = places.get(str(c["place"]), {})
 	var kind: String = str(p.get("kind", "house"))
-	if str(c["place"]) == str(c["home"]):
-		return "home"
+	if str(c["place"]) == str(c["home"]) or kind == "hut":
+		return "home"   # (the field hut: a bayt round its hearth, as a home round its brazier)
 	if kind == "field":
 		# under the date palms is shade; lucerne, grain and a burnt plot are open sun
 		var crop_dates: bool = ((p.get("recipe", {}) as Dictionary).get("out", {}) as Dictionary).has("dates")
@@ -2764,7 +2876,7 @@ func exposure_of(c: Dictionary) -> String:
 		return "shade" if (crop_dates or sitting) and not bool(p.get("burnt", false)) else "sun"
 	if kind == "guard":
 		return "sun" if bool(p.get("outdoor", false)) else "indoors"
-	if kind == "house" or kind == "tent":
+	if kind == "house" or kind == "tent" or kind == "hut":
 		return "indoors"
 	return str(KIND_EXPOSURE.get(kind, "sun" if bool(p.get("outdoor", false)) else "indoors"))
 
@@ -2777,7 +2889,7 @@ func _place_exposure(id: String) -> String:
 		return "shade" if not bool(p.get("burnt", false)) else "sun"   # (to sit: under the plot's palms, exposure_of)
 	if kind == "guard":
 		return "sun" if bool(p.get("outdoor", false)) else "indoors"
-	if kind == "house" or kind == "tent":
+	if kind == "house" or kind == "tent" or kind == "hut":   # (the field hut: a bayt with its hearth)
 		return "indoors"
 	return str(KIND_EXPOSURE.get(kind, "sun" if bool(p.get("outdoor", false)) else "indoors"))
 
@@ -2820,12 +2932,13 @@ func _tick_heat(dtm: float) -> void:
 ## the place to cool off (or warm up) from where the citizen is
 func _relief_place(c: Dictionary, hot: bool) -> String:
 	if not hot and (_hour_of(clock_min) >= 20.0 or _hour_of(clock_min) < 6.0):
-		return str(c["home"])   # (a cold night: home to the brazier and bed, not a tavern's fire and the walk home after)
+		return _base(c)   # (a cold night: home, or the field hut's hearth, to the brazier and bed, not a tavern's fire and the walk home after)
 	var from: Vector2 = citizen_pos(c)["pos"]
 	var h := _hour_of(clock_min)
 	var best := ""
 	var best_score := 1e18
-	var cands: Array = [str(c["home"])]
+	var base := _base(c)
+	var cands: Array = [base]
 	for id: String in place_ids:
 		var p: Dictionary = places[id]
 		var k: String = str(p["kind"])
@@ -2837,7 +2950,7 @@ func _relief_place(c: Dictionary, hot: bool) -> String:
 			cands.append(id)   # (any open room with a roof and a fire: the nearest, not only the tavern)
 	for id: String in cands:
 		var p2: Dictionary = places[id]
-		var e: String = "home" if id == str(c["home"]) else _place_exposure(id)
+		var e: String = "home" if id == base else _place_exposure(id)
 		var felt: float = float(_felt.get(e, 25.0))
 		var off: float = maxf(0.0, felt - EsperClimate.COMFORT_HI) if hot else maxf(0.0, EsperClimate.COMFORT_LO - felt)
 		# metres to walk, with a cost on every degree the place is still outside the band (80 m a degree: at the drawn
@@ -2868,6 +2981,11 @@ func _heat_task(c: Dictionary) -> bool:
 			return true
 	elif h <= -HEAT_SEEK:
 		var dest2 := _relief_place(c, false)
+		# (already by the fire and hungry or thirsty: she eats or drinks there first, then warms on; a field hand's
+		# packed breakfast at the hut's hearth went uneaten till noon)
+		var nd: Dictionary = c["needs"]
+		if dest2 == str(c["place"]) and (float(nd["eat"]) < 0.35 or float(nd["drink"]) < 0.35):
+			return false
 		if dest2 != "":
 			_assign(c, dest2, "WARM_UP", 45.0)
 			metrics["warm_trips"] = int(metrics.get("warm_trips", 0)) + 1
@@ -3173,7 +3291,7 @@ func off_bed_sleepers() -> int:
 	for c_v: Variant in citizens:
 		var c: Dictionary = c_v
 		if str(c["act"]) == "SLEEP" and clock_min >= float(c["t1"]):
-			if (c["spot"] as Vector2).distance_to(c["bed"]) > 0.5:
+			if (c["spot"] as Vector2).distance_to(_bed_of(c, str(c["place"]))) > 0.5:
 				n += 1
 	return n
 
