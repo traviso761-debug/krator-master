@@ -1206,6 +1206,7 @@ def _seal_iziz_capital(spec):
 reportErr = function (m) { _KP_ERRS.push(String(m).slice(0, 500)); };
 if (typeof VERN !== "undefined" && VERN) VERN.interiors = true;
 var _IZ_SHARED = {};
+var IZS_HOLLOW;   /* undefined but while the arena is built (_izProto): the kit's families read it by name */
 function _izClear() {
   if (typeof KIT !== "undefined" && KIT.order) KIT.order.forEach(function (n) { KIT.items[n].length = 0; KIT.meshes[n] = null; });
   KOFF = [0, 0, 0]; KXF = null;
@@ -1397,7 +1398,13 @@ function _izProto(key, v, o) {
       if (d.trans) {
         TRANS.root = null; TRANS.groups.length = 0;
         var mode = d.trans.modes[(v | 0) % d.trans.modes.length];
-        TRANS.place(G, d.trans.kind, mode, 0, 0, 0, 1, 8800 + (v | 0), null, 0);
+        /* the arena as the city builds it (settlements/iziz targets/city 90a): at 0.82, the scale its ring of bays and aisles
+           (78u, the interiors item's 48 x 0.82) are drawn at, and hollow (IZS_HOLLOW.arena: the four portals cut through
+           the shell and the passages under the stands opened), so the gates lead to the floor and the aisles to the seats */
+        var _isArena = d.trans.kind === "arena";
+        if (_isArena) IZS_HOLLOW = { arena: true };   /* the closure's own (declared at the tail's head): the bundle's globalThis is a proxy the kit's bare name never reads */
+        try { TRANS.place(G, d.trans.kind, mode, 0, 0, 0, _isArena ? 0.82 : 1, 8800 + (v | 0), null, 0); }
+        finally { IZS_HOLLOW = undefined; }
         if (d.trans.kind === "temple" && VERN.defs.iziz_temple_ix) VERN.place(G, "iziz_temple_ix", 0, 0, 0, { y: 0, v: 0 });
         if (d.trans.kind === "arena" && VERN.defs.iziz_arena_ix) VERN.place(G, "iziz_arena_ix", 0, 0, 0, { y: 0, v: 0 });
         TRANS.root = null; TRANS.groups.length = 0;
