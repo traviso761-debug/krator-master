@@ -264,16 +264,22 @@ reads them from the glTF import data (`importer_meshes`, `cpu_surface_arrays`).
 
 ## 2026-12-17: Erehwon after the day's merges (rocks, FX, clouds in the radiance map, fauna, stands, the near build)
 
-Measured on the RTX, --drawn --only=city_block,door_transition (one run; then city_block at noon ablated):
+**Correction (later on 12-17): the first numbers here were taken without the lake kit pack.** `godot/data/xanadu-lake/kits`
+is git-ignored and was missing in this checkout, so `xs_lake_town_build.gd` fell back to `data/erewhon/kits` and more than
+half the city drew as MassingFallback boxes (2,340 draws). With the pack copied in from the exe folder, the whole city:
 
-| stop | 12:00 | 16:20 | 22:00 | GPU ms (noon) | render CPU ms | draws | primitives |
+| city_block, --drawn | 12:00 | 16:20 | 22:00 | GPU ms (noon) | render CPU ms (noon) | draws | primitives |
 |---|---|---|---|---|---|---|---|
-| city_block | 49.6 fail | 49.7 fail | 72.0 pass | 17.9 | 5.1 | 2,340 | 6.15 M |
-| door_transition | 91.2 pass | 89.6 pass | 115.0 pass | 9.1 | 2.7 | 656 | 4.41 M |
+| MSAA 2x (today) | 33.4 fail | 32.1 fail | 37.3 fail | 29.7 | 16.1 | 7,495 | 7.42 M |
+| MSAA off + FXAA | 35.9 fail | 37.0 fail | 40.0 fail | 16.9 | 20.1 | 7,495 | 7.42 M |
+| MSAA off + SMAA | 35.8 fail | 38.3 fail | 42.1 fail | 18.3 | 19.5 | 7,495 | 7.42 M |
 
-city_block was 36-38 fps on 12-14: the render CPU fell from 12-14 ms to about 5 ms (draws 5,712 to 2,340), so the stop
-is now GPU-bound and the day's merges cost nothing measurable there (the rocks, the FX: hidden or switched off, within the
-drift; the FX on against --fx-off=all at door_transition: no cost).
+door_transition passes in all three (67-89 fps with MSAA, 78-106 without). So city_block is **CPU-bound on render
+submission** with the full city: about 7,500 draws cost 16-20 ms of render CPU, and dropping MSAA takes 11-13 ms off the
+GPU but only 2-5 fps off the frame. The next win is fewer draws (merging or instancing the lake town's kit pieces, a
+coarser far city), not the look settings. SMAA keeps edges closest to MSAA; FXAA softens the far edges a little.
+
+The without-the-pack measurements below are kept for their relative findings (each was an A/B in one run):
 
 Where city_block's noon GPU goes now (hidden in turn, one ablation): the ground (TerrainRoot) 18.0 to 7.1 ms; MSAA 2x
 off 4.8 ms; the city (ErehwonCity) 3.3 ms, of which its Buildings group 2.1; the city's Plinths (one mesh for the whole
@@ -287,6 +293,6 @@ chunks wholly that near now draw a build with it compiled out (NEAR_BUILD, xa_re
 block's cost is past 900 m, where the forest draws); shots with and without it differ less than two runs of the same build.
 city_block noon 48.6 to 49.5 fps.
 
-What is left is look decisions for the owner (each measured above): MSAA 2x off (4.8 ms; or off with FXAA), a lighter far
+What was left before the correction: look decisions for the owner: MSAA 2x off (4.8 ms; or off with FXAA), a lighter far
 forest (up to about 1.3 ms more), resolution scaling (--scale=, --fsr1), or a coarser near ring. The 1% worst frames
 of 1-4 s in one run were phases physics and present (the machine, not the scene): the ablation run's 1% worst was 21 ms.
