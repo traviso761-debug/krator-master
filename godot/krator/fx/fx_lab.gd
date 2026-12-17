@@ -8,7 +8,7 @@ extends Node3D
 ##   ... '--' --scene=res://biome_testbed.tscn --biome=ancientsvalley --station=overlook --hour=23 --fx=aurora --shot=<png>
 ##   ... '--' --fx=fire --perf=10           frame time (ms p50/p90) and GPU time with the effect, then without it
 ##
-## --fx: crack | crack-ground | ice | fire | lightning | aurora | aurora8 | wet | rain | snow | sand | ash | frost | haze | splash | all    --variant: before | after | both (side by side)
+## --fx: crack | crack-ground | ice | fire | lightning | aurora | aurora8 | wet | rain | snow | sand | ash | frost | haze | splash | burn@p | dissolve@a | shield | steam | all    --variant: before | after | both (side by side)
 ## --cam=x,y,z --look=x,y,z: the camera (world metres; the wrapped scene's camera is overridden)
 ## --at=x,z: where the effect stands (default: the ground the camera looks at); --spread=<m>: the gap between before and after
 ## --wait=<frames> (240): frames for the scene to build before the effect is placed; the shot is 90 frames after it
@@ -227,7 +227,7 @@ func _place() -> void:
 	else:
 		var fwd := -cam.global_basis.z
 		# a bolt stands well out (a storm far off), the rest on the near ground
-		var d := float(args.get("dist", {"lightning": "130", "splash": "4.4", "haze": "4.5", "slash": "4.5", "st": "4.5", "ab": "4.5", "hz": "7"}.get(fx.split("@")[0], "12")))
+		var d := float(args.get("dist", {"lightning": "130", "splash": "4.4", "haze": "4.5", "slash": "4.5", "st": "4.5", "ab": "4.5", "hz": "7", "burn": "4.5", "dissolve": "4.5", "shield": "4.5", "steam": "6"}.get(fx.split("@")[0], "12")))
 		spot = cam.global_position + Vector3(fwd.x, 0.0, fwd.z).normalized() * d
 	spot.y = _ground(spot.x, spot.z)
 	var side := cam.global_basis.x
@@ -455,10 +455,98 @@ func _put(kind_arg: String, variant: String, at: Vector3) -> void:
 						an.set("free_when_done", false)
 					_replay.append(an)
 					made.append(an)
+		# burn@<progress>, dissolve@<amount>, shield, steam: README.md, "Burning, dissolving, shields and steam"
+		"burn":
+			# a timber crate and a figure; after, both burnt to `progress` (0.5 by default)
+			var crate := _crate(at + side_of(at) * 0.7)
+			var man3 := _mannequin(at - side_of(at) * 0.5)
+			made.append_array([crate, man3])
+			if not before:
+				var pr := float(parts[1]) if parts.size() > 1 else 0.5
+				KBurnFx.burn(crate, 0.01, {"to": pr})
+				KBurnFx.burn(man3, 0.01, {"to": pr, "seed": 4.2})
+		"dissolve":
+			var man4 := _mannequin(at)
+			made.append(man4)
+			if not before:
+				KDissolve.out(man4, 0.01, {"to": float(parts[1]) if parts.size() > 1 else 0.45})
+		"shield":
+			var man5 := _mannequin(at)
+			made.append(man5)
+			if not before:
+				var sh := KShield.make(man5, 1.1)
+				made.append(sh)
+				_perf_only.append(sh)
+				# a blow every 0.45 s from somewhere on the camera's side, so the shot shows ripples
+				var tm := Timer.new()
+				tm.wait_time = 0.45
+				tm.autostart = true
+				var k := [0]
+				tm.timeout.connect(func() -> void:
+					k[0] += 1
+					var a := float(k[0]) * 2.1
+					sh.hit(sh.global_position + (cam.global_position - sh.global_position).normalized().rotated(Vector3.UP, sin(a) * 0.9) * 1.1 + Vector3(0, cos(a) * 0.5, 0)))
+				sh.add_child(tm)
+		"steam":
+			# a heap of hot stones; after, the steam off them
+			var heap := _stones(at)
+			made.append(heap)
+			if not before:
+				var pl := KSteamPlume.make(fx_root, at + Vector3(0, 0.35, 0), 0.7, float(args.get("height", "2.6")), {"seed": 3.0, "puff_rate": float(args.get("puff", "0.25"))})
+				made.append(pl)
+				_perf_only.append(pl)
 	if before:
 		_before_nodes.append_array(made)
 	else:
 		_after_nodes.append_array(made)
+
+
+## the camera's side, level, at `at` (for laying two things side by side)
+func side_of(_at: Vector3) -> Vector3:
+	var s := cam.global_basis.x
+	s.y = 0.0
+	return s.normalized()
+
+
+## a timber crate, 1.0 x 0.9 x 0.8 m, subdivided so the char can fall in
+func _crate(at: Vector3) -> MeshInstance3D:
+	var bm := BoxMesh.new()
+	bm.size = Vector3(1.0, 0.9, 0.8)
+	bm.subdivide_width = 24
+	bm.subdivide_height = 24
+	bm.subdivide_depth = 24
+	var mi := MeshInstance3D.new()
+	mi.mesh = bm
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.5, 0.33, 0.18)
+	m.roughness = 0.8
+	mi.material_override = m
+	mi.position = Vector3(at.x, _ground(at.x, at.z) + 0.45, at.z)
+	fx_root.add_child(mi)
+	return mi
+
+
+## a low heap of dark stones, 0.9 m across
+func _stones(at: Vector3) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Stones"
+	root.position = at
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.16, 0.15, 0.14)
+	m.roughness = 0.9
+	for i in 9:
+		var sm := SphereMesh.new()
+		var r := 0.13 + 0.05 * float(i % 3)
+		sm.radius = r
+		sm.height = r * 1.6
+		var mi := MeshInstance3D.new()
+		mi.mesh = sm
+		mi.material_override = m
+		var a := float(i) * 2.4
+		mi.position = Vector3(cos(a) * 0.3 * float(i % 4) / 3.0, r * 0.7 + (0.18 if i == 0 else 0.0), sin(a) * 0.3 * float(i % 4) / 3.0)
+		root.add_child(mi)
+	fx_root.add_child(root)
+	return root
 
 
 ## a stand-in figure for the status lab, 1.8 m: capsules for the body and limbs, a ball for the head (the MakeHuman

@@ -133,6 +133,50 @@ Notes:
 - Skywatch batches its static meshes into MultiMeshes after building: the fire picks join `KFirePicks.GROUP` and the
   batcher skips them (it had freed the flames the fire still drove).
 - The slash pack (`addons/slash_vfx`) is licensed and not in this repo (`.gitignore`); `KSlashFx` returns null without it.
+## Burning, dissolving, shields and steam (2026-12-17; not wired in)
+
+Four MIT shaders from godotshaders.com (`LICENSES.md`), each with a helper. None is hooked into a world yet: where
+each goes is a proposal below, for the owner.
+
+| Effect | Shader | Helper | What it does |
+|---|---|---|---|
+| Burning | `burn.gdshader` (gennai) | `KBurnFx.burn(node, s, {to})`, `KBurnFx.restore(node)` | a char front creeps up every mesh under `node`, browning ahead of it, glowing cracks and embers in the char, grey ash behind; the char falls in (`crumble`) |
+| Dissolve | `dissolve.gdshader` (gennai) | `KDissolve.out(node, s)`, `KDissolve.into(node, s)` | every mesh under `node` is eaten away along a direction behind a glowing edge, or forms back |
+| Energy shield | `shield.gdshader` (Pixel Dreamer Studio) | `KShield.make(figure, r)`, `.hit(point)`, `.raise()`, `.lower()` | a hex-grid bubble, bright at the rim, rippling where it is struck (four ripples at once) |
+| Steam plume | `steam_plume.gdshader` (DIVELUX, ported to 3D) | `KSteamPlume.make(parent, at, w, h)` | steam rising, swaying and puffing off a source; a camera-facing quad, lit by the scene, soft at the ground and at its edges |
+
+Krator's changes: burn and dissolve take the mesh's own albedo colour and texture (`KBurnFx.surface_look`) and its
+centre, so a textured, off-centre mesh works; the steam was a full-screen canvas shader and is now a fixed-y billboard,
+lit, with a depth fade and a fade at the quad's edges. The shield is unchanged.
+
+Notes:
+- Burn and dissolve replace a mesh's `material_override` (its old one kept in meta `k_burn_old`; `KBurnFx.restore`
+  puts it back) and use the first surface's look. A figure of several meshes burns each by its own height.
+- Burn and dissolve want a mesh with some vertices: the char falls in by moving vertices along the normal.
+- The shield is unshaded and additive: it glows at night as by day. Keep it for the Ancients' machines, wards and
+  mechs; it is not a natural glow (the no-bioluminescence rule is untouched).
+
+Shots: `fx_lab.tscn` `--fx=burn@<progress>`, `dissolve@<amount>`, `shield`, `steam` (a crate and a stand-in figure, a
+heap of stones). Inspected on the RTX at noon and dusk (2026-12-17).
+
+Cost (RTX 5060 Laptop, 1600 x 900, GPU ms p50 with against without, the lab's test ground):
+
+| Effect | With | Without | Cost |
+|---|---|---|---|
+| Burn (a crate and a figure, mid-burn) | 0.88 | 0.78 | +0.10 |
+| Dissolve (a figure, half gone) | 0.84 | 0.78 | +0.06 |
+| Shield (1.1 m, rippling) | 0.85 | 0.81 | +0.04 |
+| Steam (2.6 m plume) | 0.93 | 0.80 | +0.13 |
+
+Proposed uses (not wired):
+- **Burning:** what the wildfire (`crater_fire`, `KHazardWorld`) catches, such as carts, fences, huts and bodies; an
+  incendiary's victims; a building's thatch in a raid. Its hook would be wherever a hazard sets a thing alight.
+- **Dissolve:** summoned creatures leaving; the extraplanar visitors (`kits/extraplanar`); a teleport out and in
+  (`into`).
+- **Shield:** the Ancients' machines and mechs (`kits/mechs`) when guarding; a ward ability on the party bar. It
+  would hook into `KCombatFx` on a block or a guard.
+- **Steam:** bathhouses and saunas, hot springs (the geyser and Firebliss biomes), cauldrons over hearths, a smith's
+  quench trough, the Throne's vents.
 ## Test scene and shots: `fx_lab.tscn`
 
     python <harness> lock --priority --lane rtx --stall 60 -- <godot> --path godot res://krator/fx/fx_lab.tscn '--' --fx=fire --variant=both --shot=<png>
