@@ -116,6 +116,24 @@ func _ray(a: Vector3, b: Vector3) -> Dictionary:
 	return space.intersect_ray(q)
 
 
+## inside a closed solid (a block drawn whole: the steaming room, the Bitter Room): an odd count of faces crossed straight up
+## and straight down (both: one open sheet, a cloth or a plane, flips one count only)
+func _in_solid(p: Vector3) -> bool:
+	return _crossings(p, 1.0) % 2 == 1 and _crossings(p, -1.0) % 2 == 1
+
+
+func _crossings(p: Vector3, s: float) -> int:
+	var n := 0
+	var a := p
+	for i in 64:
+		var h := _ray(a, p + Vector3(0, 120.0 * s, 0))
+		if h.is_empty():
+			break
+		n += 1
+		a = (h["position"] as Vector3) + Vector3(0, 0.002 * s, 0)
+	return n
+
+
 func _add(u: String, code: String, room: String, what: String, p: Vector3) -> void:
 	counts[code] += 1
 	(per_unit[u] as Dictionary)[code] = int((per_unit[u] as Dictionary).get(code, 0)) + 1
@@ -235,7 +253,25 @@ func _probe(u: String, o: Vector3) -> void:
 			adj[b] = []
 		(adj[a] as Array).append(b)
 		(adj[b] as Array).append(a)
-	# (rooms on other levels: a stair the record keeps under "walk"/"stairs" links them; none of the default units has one)
+	# rooms on other levels: the record's flights (walk.strips, kit_rooms.py: {a: [x, z, y], b: [x, z, y], w}) link the room
+	# each end lands in (0.6 m of slack: a flight's foot stands at the wall); an entry flight, one end in no room, is a door's
+	for st_v: Variant in (it.get("walk", {}) as Dictionary).get("strips", []):
+		var st: Dictionary = st_v
+		var ends: Array = []
+		for e_k: String in ["a", "b"]:
+			var e: Array = st[e_k]
+			var hit := ""
+			for R_v: Variant in rooms:
+				var R: Dictionary = R_v
+				if absf(float(e[2]) - float(R["y"])) < 0.5 and _in_room(R, float(e[0]), float(e[1]), 0.6):
+					hit = str(R["id"])
+					break
+			ends.append(hit)
+		if ends[0] != "" and ends[1] != "" and ends[0] != ends[1]:
+			for i in 2:
+				if not adj.has(ends[i]):
+					adj[ends[i]] = []
+				(adj[ends[i]] as Array).append(ends[1 - i])
 	var seen := {}
 	while not start.is_empty():
 		var c: String = start.pop_back()
@@ -291,7 +327,7 @@ func _probe(u: String, o: Vector3) -> void:
 					continue
 				var p := o + Vector3(x, py, z)
 				var up := _ray(p, p + Vector3(0, 80, 0))
-				if up.is_empty():
+				if up.is_empty() or _in_solid(p):
 					continue
 				var dn := _ray(p, p + Vector3(0, -80, 0))
 				var dup := (up["position"] as Vector3).y - py

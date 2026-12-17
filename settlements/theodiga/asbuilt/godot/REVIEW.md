@@ -4,6 +4,24 @@ The interiors db682d69e added (Misṭ-Gārḍan's works and grange on `viridian.
 read as drawn by `godot/tests/xa_asbuilt_probe.gd` (tools/asbuilt's checks in Godot: the HTML twins are retired, and no adapter
 reads a Godot pack). 16 units, 43 rooms, 410 pieces. This folder's `FINDINGS.md` and `findings.json` hold the run's own report.
 
+## The second read, after the fixes (2026-12-17)
+
+| code | before | after | what it is |
+|---|---|---|---|
+| H ceiling | 15 | 0 | **fixed in the drawing.** The rooms were right: the Order's roof band (`xnFlatRoof`'s `xnBand`, a 0.75 m band and two white lines under the slab) was drawn as a solid box over the hollow body, too low for VAUTO to take for a storey, so it was every room's ceiling, 0.8 m under the record's, and the upper storeys stood 1.9 m. The Viridian builders now draw it through the Vernacular's `vnBand` (`vtRoof`, `89qv`): a ring round the room below. Elsewhere the roof is as it was |
+| H floor | 4 | 4 | the firing hall's kiln sample (drawn at 1.5 m) and the scrap stairwells: as drawn |
+| H other | 2 | 2 | the scrap drums (#2's dome, #3's stair): as drawn |
+| R | 10 | 4 | **the probe's own gap for Viridian:** the records keep their flights in `walk.strips` (the pack house's stair, the still-room's and the grange's), and the probe linked rooms by doors only. It now links the rooms a flight lands in. The four left are the scrap houses #0 and #3, whose records hold no flight (`walk.strips` empty): the scrap modular houses' upper floors have no stair in their records, a fix for the scrap kit (`kits/xanadu/extra/88u`) |
+| U | 17 | 17 | the probe now skips a point inside a closed solid (an odd count of faces crossed both up and down): the steaming room fell from 48 to an 8 m2 sliver where its block meets the hall's wall. Left, by design: the withering shed's tray storeys (14, the gaps between its drawn racks), the still-room's Bitter Room (a locked store with no doorway, the plan's), and the grange's open drying shed inside its walled yard (48 m2) |
+| D | 1 | 0 | the withering floor planned in five rooms, not four: four set a partition's end in its middle street door |
+| F | 1 | 1 | `xa_scrap_mod_poor#1`'s second drum (a 7 m2 bunk room) holds no piece: the scrap kit's, with the R above |
+| P | 0 | 0 | |
+
+The pack re-exported (`kit_pack.py --export-glb viridian`) and the set's rooms merged into `xanadu-rooms.json` (only
+`qb_vt_wither` moved). The furnishing-floor ratchet lowers Viridian to 4 (sample) and 18 (all).
+
+## The first read (2026-12-16)
+
 | code | count | what it is |
 |---|---|---|
 | P | 0 | every piece the furnisher places stands in its room, over a drawn floor |

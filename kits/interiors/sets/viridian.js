@@ -40,7 +40,7 @@
       { key: 'qb_vt_wither', name: 'Withering loft', wealth: 0.45, types: ['industry'], lot: [62, 28],
         bodies: [qBody('floor', 0, 0, 60, 14, 0.6, [3.6],
           [{ at: [-24, 7], w: 2.0 }, { at: [0, 7], w: 2.0 }, { at: [24, 7], w: 2.0 }],
-          [['workshop', 'store', 'workshop', 'store']])],
+          [['workshop', 'store', 'workshop', 'store', 'workshop']])],   /* (five: four set a partition's end in the middle door) */
         note: 'the ground storey of the loft: the leaf weighed in and the trays carried up' },
       /* the rolling hall in front (its twenty drawn tables kept clear) and the firing hall behind (its stove bench and
          sixteen woks), the firing hall entered by its stoke door on the east end */
