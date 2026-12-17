@@ -333,6 +333,8 @@ function xnStackAt(w,d,hs,dy){let ww=w,dd=d,yy=0;
 // RING round the room, its inner face on the wall's inner face (xnBandRing): drawn as solid boxes they capped every room under
 // a flat roof 0.75 m below its recorded ceiling (Viridian's as-built probe, 2026-12-16; every Xanadu kit, 2026-12-17). The
 // outside is the box's own faces; the rand draws are as before. A band over no hollow body is the solid box it always was.
+// Only a flat roof's band rings (o.ring: xnFlatRoof, 88x xtFlatRoof): a string course at a storey line (88r's 'twig' course,
+// 88u's scrap course) sits at the upper floor and is part of it (in 88u's row houses the only floor there): it stays solid.
 function xnBandBody(x,y,z,h){const C=VERN.cur;if(!C||!C.hollow||!C.hollow.length)return null;
  for(const B of C.hollow){const dx=x-B.x,dz=z-B.z,c=Math.cos(B.ry),s=Math.sin(B.ry),lx=dx*c-dz*s,lz=dx*s+dz*c;
   if(Math.abs(lx)>B.w/2-B.t||Math.abs(lz)>B.d/2-B.t)continue;
@@ -354,7 +356,7 @@ function xnBandRing(B,item,x,y,z,w,h,d,ry,c){const a=(((ry||0)-B.ry)%(Math.PI/2)
  if(tx1+tx0>w-.2||tz1+tz0>d-.2){vB(item,x,y,z,w,h,d,ry,c);return;}
  for(const [s,t] of[[1,tz1],[-1,tz0]])if(t){const p=loc(x,z,0,s*(d/2-t/2),ry);vB(item,p[0],y,p[1],w,h,t,ry,c);}
  for(const [s,t] of[[1,tx1],[-1,tx0]])if(t){const p=loc(x,z,s*(w/2-t/2),(tz0-tz1)/2,ry);vB(item,p[0],y,p[1],t,h,d-tz0-tz1,ry,c);}}
-function xnBand(x,y,z,w,d,ry,h,c,o){o=o||{};h=h||.7;const B=xnBandBody(x,y,z,h),bx=B?(it,yy,ww,hh,dd,cc)=>xnBandRing(B,it,x,yy,z,ww,hh,dd,ry,cc):(it,yy,ww,hh,dd,cc)=>vB(it,x,yy,z,ww,hh,dd,ry,cc);
+function xnBand(x,y,z,w,d,ry,h,c,o){o=o||{};h=h||.7;const B=o.ring?xnBandBody(x,y,z,h):null,bx=B?(it,yy,ww,hh,dd,cc)=>xnBandRing(B,it,x,yy,z,ww,hh,dd,ry,cc):(it,yy,ww,hh,dd,cc)=>vB(it,x,yy,z,ww,hh,dd,ry,cc);
  bx('xBandB',y,w+.18,h,d+.18,c||xC(xPick(XPAL.maroon)));
  bx('xPaint',y-.06,w+.3,.08,d+.3,xC(XPAL.white));bx('xPaint',y+h-.02,w+.3,.08,d+.3,xC(XPAL.white));
  if(o.gold){const n=Math.max(1,Math.round(w/2.6));for(let i=0;i<n;i++){const p=loc(x,z,-w/2+w*(i+.5)/n,d/2+.12,ry);kput('xDiscG',[p[0],y+h/2,p[1]],qEuler(0,ry,0).multiply(qEuler(Math.PI/2,0,0)),[h*.32,.06,h*.32],xC(xPick(XPAL.gold)));}}}
@@ -374,7 +376,7 @@ function xnSlab(item,x,y,z,w,h,d,ry,c,hole){if(!hole){vB(item,x,y,z,w,h,d,ry,c);
   const p=loc(x,z,(r[0]+r[1])/2,(r[2]+r[3])/2,ry);vB(item,p[0],y,p[1],pw,h,pd,ry,c);}}
 function xnFlatRoof(x,y,z,w,d,ry,c,o){o=o||{};let yy=y;
  if(o.eave)xnEave(x,yy-.55,z,w,d,ry,o.eaveC||xC(xPick(XPAL.timber)),.5);
- if(o.band){xnBand(x,yy-.75,z,w,d,ry,.75,o.band===true?null:o.band,{gold:o.gold});}
+ if(o.band){xnBand(x,yy-.75,z,w,d,ry,.75,o.band===true?null:o.band,{gold:o.gold,ring:true});}
  xnSlab('xWashB',x,yy,z,w+.24,.3,d+.24,ry,c,o.hole);yy+=.3;xnSlab('xEarthB',x,yy,z,w-.5,.05,d-.5,ry,xC(0x9a8462),o.hole);
  const ph=o.parapet===false?0:(o.parapet||.6);if(ph)xnParapet(x,yy,z,w+.24,d+.24,ry,ph,c);
  if(o.corner){for(const sx of[-1,1])for(const sz of[-1,1]){const p=loc(x,z,sx*(w/2-.1),sz*(d/2-.1),ry);
