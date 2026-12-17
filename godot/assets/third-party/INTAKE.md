@@ -174,8 +174,13 @@ Also new in the downloads and not surveyed here (not asked): `maya-sacred-metrop
 **The sci-fi cave's source** (owner, 2026-12-15): `alvens.itch.io/sci-fi-cave-environment`, by Alvens, sold on itch.io
 from $9.99. The page states **no licence** (only the tag "no generative AI was used"); its listing describes volcanic cave
 walls, grid industrial pieces, arches and props as FBX with PBR PNGs (base colour, normal, metallic, roughness, emissive).
-Bought on itch, it falls under the seller's terms, which say nothing more: **ask Alvens or the owner to confirm game use**
-before it is imported. Its maps in the download are spec workflow, not the page's PBR; the page's may be a newer version.
+Bought on itch, it falls under the seller's terms, which say nothing more. Its maps in the download are spec workflow, not
+the page's PBR; the page's may be a newer version.
+
+**Ruled (owner, 2026-12-16):** the pack sells its source `for developers who need to customize assets or adapt them for
+other pipelines'', which the owner reads as leave to modify it for the game. Taken privately like the other unlicensed
+packs: source B, the cave, all eight pieces (`licensed/scifi-cave/`, set `scifi-cave`: scaled to metres, decimated from 50k
+faces to 12k, its spec maps made glTF's). Sources A and C not yet.
 
 ## 9. Egypt City harbour (3D Tudor; the fifth drop, 2026-12-15): taken
 
@@ -245,6 +250,14 @@ negative. Not yet in the open world's player settlements.
 
 The fish and the fish rack of the docks set are left out (their map is the pack's own). Marshwater, if ever wanted, goes
 in `licensed/`.
+
+## 12. The seventh drop (desert rock, metals; 2026-12-16)
+
+| Pack | Licence | What | Taken | Where in Krator |
+|---|---|---|---|---|
+| Desert Canyon Kit v1.1 (MCreative) | games use, modify; **no redistribution, no NFTs, no AI training** | 24 red-rock pieces in metres: 80 m cliff walls and floors that chain, bends of 22.5 degrees, narrows, side canyon, box end, arch, hoodoos, needle, scree, boulders, buttes and a mesa; baked strata atlases | all 24 (`licensed/desert-canyon/`, set `canyon`, own maps, colour maps recompressed to JPEG; the boulders and the scree's rocks bevelled 6-8 cm in the mesh by `tools/bevel_glb.py`) | the red deserts' canyons and the badlands; the buttes and mesa as far skyline. A trial: the open world's deserts still draw from the scale model, so a canyon run goes where the ground already holds a canyon, seated on `height_at` |
+| Desert stones, low poly (craftpix.net) | craftpix file licence: use in projects; no resale or redistribution | 36 low-poly stones (big, mid, small), one colour atlas | all 36 (`licensed/rocks/desert-stones/`, rock set `desert-stones`, the library's rock looks, an 18 cm crease bevel: low-poly facets otherwise break hard) | the rock scatter of the deserts and dry hills, under `red_sandstone` or `sandstone_sand` |
+| FTP - Stylized Metal Panels (JulioVII, juliovii.itch.io) | **CC BY 4.0** (the owner, 2026-12-16): credit JulioVII | 9 tiling 4K metal sets (corrugated, beams, plates, grates, vents, ornate), with Substance sources | all 9, as **public library sets** `metal.stylized.*` at 1K (`core/materials/PLAN.md`; the credit in `core/materials/CREDITS.md`) | scrap towns, machine rooms, Ancient works. Hand-painted, so they suit a scrap or machine surface, not a photographic one; the grates' opacity is not taken (they draw solid) |
 
 ## Beside the new shader FX (`godot/krator/fx`, branch `claude/fx-shaders`, 5613c757b, not yet run or merged)
 
