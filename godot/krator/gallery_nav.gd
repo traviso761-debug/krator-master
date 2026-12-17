@@ -437,6 +437,14 @@ const CURATED := {
 		"scene": "res://mavs_refuge.tscn",
 		"blurb": "Seat of the Beast Rider Confederacy & Quetzal High Council (-1,463 m ASL, 1.92 atm): 175 hypertrees, 79 canopy platforms, 82 rope bridges, 4 working trunk/moot lifts, leaf-thatch Crown Market (109 stalls), Mav's Coterie Quetzal-Izani quay village, 4,400-citizen vertical logistics & F9 Game Mode."
 	},
+	"native:skyroost": {
+		"name": "Skyroost — Beast Rider Flyer Village in One Great Tree",
+		"section": "world",
+		"source": "godot/skyroost",
+		"tag": "Godot Native · Playable Flying Mount",
+		"scene": "res://skyroost.tscn",
+		"blurb": "Beast Rider Confederacy rookery village beside Mav's Refuge (1.75 atm): one Great Tree in a 2 x 2 km mountain-ringed valley, its decks, spiral ramp, rope bridges and lift; the river and its falls; play a rider on the rookery and take wing (E mount, Space climb, Q descend)."
+	},
 	"native:girder": {
 		"name": "Girder (Gördar) — Cyclopean Steel-Ruin Refuge, Market & Rural Hub",
 		"section": "world",
@@ -878,6 +886,8 @@ static func _is_entry_ready(e: Dictionary) -> bool:
 		return res_exists("res://mavs_refuge.tscn")
 	if id == "native:pinnacle-rock":
 		return res_exists("res://pinnacle_rock.tscn")
+	if id == "native:skyroost":
+		return res_exists("res://skyroost.tscn")
 	var data_dir := str(e.get("data_dir", ""))
 	if data_dir == "":
 		return true

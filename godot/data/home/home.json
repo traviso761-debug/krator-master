@@ -185,7 +185,8 @@
             {
               "id": "native:mavs-refuge",
               "near": [
-                "native:girder"
+                "native:girder",
+                "native:skyroost"
               ]
             },
             {

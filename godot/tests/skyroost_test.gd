@@ -1,0 +1,602 @@
+extends SceneTree
+## Skyroost's headless test: the valley (ring, river, falls, pads), the drawn ground against its collider, and the
+## Great Tree (decks, ramp, bridges, limbs clear of the walks, a walker climbing the ramp, the lift), each with a
+## negative case that proves the check can fail.
+##
+##   godot --headless --path godot -s res://tests/skyroost_test.gd
+
+const SkLayout := preload("res://skyroost/sk_layout.gd")
+const SkGround := preload("res://skyroost/sk_ground.gd")
+const SkTree := preload("res://skyroost/sk_tree.gd")
+const SkRider := preload("res://skyroost/sk_rider.gd")
+const SkSites := preload("res://skyroost/sk_sites.gd")
+const SkTown := preload("res://skyroost/sk_town.gd")
+const SkFauna := preload("res://skyroost/sk_fauna.gd")
+var S: SkSites
+
+var fails := 0
+var checks := 0
+var L: SkLayout
+var G: SkGround
+var T: SkTree
+var world: Node3D
+
+
+func ok(cond: bool, what: String) -> void:
+	checks += 1
+	if not cond:
+		fails += 1
+		print("FAIL ", what)
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var t0 := Time.get_ticks_msec()
+	L = SkLayout.new()
+	_valley()
+	world = Node3D.new()
+	root.add_child(world)
+	G = SkGround.new(L)
+	G.build(world)
+	T = SkTree.new(L.site("tree"))
+	T.build(world)
+	S = SkSites.new(L, G)
+	S.build(world)
+	print("skyroost_test: built in %d ms" % (Time.get_ticks_msec() - t0))
+	for i in 3:
+		await physics_frame
+	_ground_collider()
+	_tree_plan()
+	await _walk_ramp()
+	await _lift()
+	await _sites()
+	await _town()
+	await _flight()
+	print("skyroost_test: %d checks, %d failed" % [checks, fails])
+	world.queue_free()
+	await process_frame
+	await process_frame
+	# MyMesh's static texture and material caches would otherwise be reported as leaks at exit
+	var mm: GDScript = load("res://mycelia/my_mesh.gd")
+	(mm.get("_tex_cache") as Dictionary).clear()
+	(mm.get("_mat_cache") as Dictionary).clear()
+	quit(1 if fails > 0 else 0)
+
+
+# ------------------------------------------------------------------------------------------------------------------
+
+func _valley() -> void:
+	# the ring: every side's crest stands well above the floor, the floor stays low
+	for a_deg in range(0, 360, 15):
+		var a := deg_to_rad(float(a_deg))
+		var d := Vector2(cos(a), sin(a))
+		# the crest along this bearing, on the square-ish ring
+		var best := -INF
+		for r in range(800, 1000, 10):
+			var p := d * float(r) / maxf(absf(d.x), absf(d.y)) * 1.0
+			if p.length() > 1400.0:
+				continue
+			best = maxf(best, L.height(p.x, p.y))
+		# the river's two gaps (the hanging valley in the north, the gorge in the south) are lower by design
+		var gap := (a_deg >= 255 and a_deg <= 270) or (a_deg >= 75 and a_deg <= 90)
+		if not gap:
+			ok(best > 260.0, "ring crest at %d deg stands high (%.0f m)" % [a_deg, best])
+	var floor_max := -INF
+	for x in range(-400, 401, 50):
+		for z in range(-400, 401, 50):
+			floor_max = maxf(floor_max, L.height(float(x), float(z)))
+	ok(floor_max < 50.0, "valley floor stays low (max %.1f m)" % floor_max)
+	# the falls: the lip stands ~90 m over the pool, and the cliff between them is steep
+	var lip := L.lip()
+	var pool := L.plunge()
+	ok(lip.y - pool.y > 80.0, "falls drop more than 80 m (%.1f)" % (lip.y - pool.y))
+	var h_top := L.height(lip.x + 30.0, lip.z - 6.0)
+	var h_foot := L.height(lip.x + 30.0, lip.z + 18.0)
+	ok(h_top - h_foot > 60.0, "falls' cliff is steep (%.1f m over 24 m)" % (h_top - h_foot))
+	# the river: its bed below the water all along, its banks above it
+	var dry := 0
+	var flooded := 0
+	for i in range(0, L.river_pts.size(), 7):
+		var p: Vector3 = L.river_pts[i]
+		if absf(p.x) > 990.0 or absf(p.z) > 990.0:
+			continue
+		if L.height(p.x, p.z) > p.y - 0.5:
+			dry += 1
+		var a: Vector3 = L.river_pts[maxi(0, i - 1)]
+		var b: Vector3 = L.river_pts[mini(L.river_pts.size() - 1, i + 1)]
+		var side := Vector3(b.z - a.z, 0, a.x - b.x).normalized()
+		for s: float in [-1.0, 1.0]:
+			var q := p + side * (SkLayout.RIVER_HALF_W + 8.0) * s
+			var pool_d := Vector2(q.x - L.plunge().x, q.z - L.plunge().z).length()
+			if L.height(q.x, q.z) < p.y + 0.3 and pool_d > 50.0:
+				flooded += 1
+				if flooded <= 4:
+					print("  low bank at %s: ground %.2f, water %.2f" % [q, L.height(q.x, q.z), p.y])
+	ok(dry == 0, "river bed below the water everywhere (%d dry points)" % dry)
+	ok(flooded < 4, "river banks above the water (%d low bank points)" % flooded)
+	# the pads are flat
+	for k: String in ["tree", "farm", "tribal"]:
+		var c := L.site(k)
+		var pr: float = L.sites[k]["pad"]
+		var worst := 0.0
+		for j in 12:
+			var a := TAU * float(j) / 12.0
+			worst = maxf(worst, absf(L.height(c.x + cos(a) * pr * 0.6, c.z + sin(a) * pr * 0.6) - c.y))
+		ok(worst < 1.5, "%s pad is flat (worst %.2f m)" % [k, worst])
+	# negative: a ring check on a flat world fails
+	ok(not (L.height(0.0, 0.0) > 260.0), "negative: the centre is not a crest")
+
+
+func _ground_collider() -> void:
+	var space := world.get_world_3d().direct_space_state
+	var worst := 0.0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	var misses := 0
+	for i in 200:
+		var x := rng.randf_range(-900.0, 900.0)
+		var z := rng.randf_range(-900.0, 900.0)
+		var q := PhysicsRayQueryParameters3D.create(Vector3(x, 900.0, z), Vector3(x, -100.0, z))
+		q.exclude = [S.body.get_rid(), T.body.get_rid()]
+		var hit := space.intersect_ray(q)
+		if hit.is_empty():
+			misses += 1
+			continue
+		# the tree stands on its pad: skip hits on it
+		if Vector2(x, z).distance_to(Vector2(T.base.x, T.base.z)) < 60.0:
+			continue
+		worst = maxf(worst, absf((hit["position"] as Vector3).y - G.height_at(x, z)))
+	ok(misses == 0, "ground collider covers the valley (%d misses)" % misses)
+	ok(worst < 0.6, "ground collider matches the drawn ground (worst %.2f m)" % worst)
+	# the drawn ground matches the layout at the grid's nodes
+	var dmax := 0.0
+	for i in 50:
+		var x := -500.0 + float(i) * 20.0
+		dmax = maxf(dmax, absf(G.height_at(x, 100.0) - L.height(x, 100.0)))
+	ok(dmax < 0.01, "drawn ground on its grid nodes is the layout's (%.3f)" % dmax)
+
+
+func _tree_plan() -> void:
+	ok(T.decks.size() == 4, "four ring decks")
+	ok(T.platforms.size() >= 6, "six or more hut platforms (%d)" % T.platforms.size())
+	ok(T.bridges.size() >= T.platforms.size(), "a bridge to every platform (%d bridges)" % T.bridges.size())
+	ok(T.tris > 50000, "tree has its detail (%d triangles)" % T.tris)
+	ok(T.clumps > 300, "canopy has its leaves (%d clumps)" % T.clumps)
+	# the ramp: each turn arrives within 0.3 m of its deck's level, no steeper than 24 degrees anywhere
+	var steep := 0.0
+	for k in T.ramps.size():
+		var pts: Array = T.ramps[k]
+		var end: Vector3 = pts[pts.size() - 1]
+		ok(absf(end.y - float(T.decks[k]["y"])) < 0.3, "ramp %d arrives at deck %d" % [k, k])
+		for i in pts.size() - 1:
+			var a: Vector3 = pts[i]
+			var b: Vector3 = pts[i + 1]
+			var run := Vector2(b.x - a.x, b.z - a.z).length()
+			steep = maxf(steep, rad_to_deg(atan2(absf(b.y - a.y), run)))
+	ok(steep < 24.0, "ramp no steeper than 24 degrees (%.1f)" % steep)
+	# headroom: nothing solid within 2.1 m above any ramp point (a walker's height and a bit)
+	var space := world.get_world_3d().direct_space_state
+	var blocked := 0
+	for pts: Array in T.ramps:
+		for i in range(2, pts.size() - 2):
+			var p: Vector3 = pts[i]
+			var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.3, 0), p + Vector3(0, 2.1, 0))
+			var hit := space.intersect_ray(q)
+			if not hit.is_empty():
+				blocked += 1
+				if blocked <= 6:
+					var co := hit["collider"] as CollisionObject3D
+					var own := co.shape_owner_get_owner(co.shape_find_owner(int(hit["shape"]))) as Node3D
+					print("  ramp blocked at %s by %s shape at %s" % [p, co.name, own.global_position])
+	ok(blocked == 0, "headroom over the ramp (%d blocked points)" % blocked)
+	# bridges: each end meets its deck or platform level
+	var loose := 0
+	for b: Dictionary in T.bridges:
+		for end: Vector3 in [b["a"], b["b"]]:
+			var met := false
+			for d: Dictionary in T.decks:
+				if absf(end.y - float(d["y"])) < 0.3 and Vector2(end.x - T.base.x, end.z - T.base.z).length() < float(d["r_out"]) + 0.3:
+					met = true
+			for p: Dictionary in T.platforms:
+				var c: Vector3 = p["ctr"]
+				if absf(end.y - c.y) < 0.3 and Vector2(end.x - c.x, end.z - c.z).length() < float(p["r"]) + 0.3:
+					met = true
+			if not met:
+				loose += 1
+	ok(loose == 0, "every bridge end meets a deck or platform (%d loose)" % loose)
+	# limbs clear of the decks' walking surface (no limb inside the slab between 0.3 m below and 2 m above a deck)
+	ok(_limbs_through_decks(T) == 0, "no limb pokes through a deck (%d)" % _limbs_through_decks(T))
+	# negative: a limb pushed up through deck 1 is caught
+	var bad := SkTree.new(T.base)
+	var d1: Dictionary = bad.decks[1]
+	var fake_y: float = float(d1["y"]) + 0.5
+	bad.limbs.append({"pts": [bad.base + Vector3(6.0, fake_y - bad.base.y, 0), bad.base + Vector3(14.0, fake_y - bad.base.y, 0)],
+			"rads": [1.0, 1.0], "a": 0.0})
+	ok(_limbs_through_decks(bad) > 0, "negative: a limb through a deck is caught")
+
+
+static func _limbs_through_decks(t: SkTree) -> int:
+	var n := 0
+	for limb: Dictionary in t.limbs:
+		var pts: Array = limb["pts"]
+		var rads: Array = limb["rads"]
+		for i in pts.size():
+			var p: Vector3 = pts[i]
+			var r: float = rads[i]
+			for d: Dictionary in t.decks:
+				var rc := Vector2(p.x - t.base.x, p.z - t.base.z).length()
+				if rc < float(d["r_in"]) + 0.5 or rc > float(d["r_out"]):
+					continue
+				var top := p.y + r
+				var bot := p.y - r
+				if top > float(d["y"]) - 0.3 and bot < float(d["y"]) + 2.0:
+					n += 1
+	return n
+
+
+## A walker climbs the first ramp turn from the ground to the first deck, steering point to point.
+func _walk_ramp() -> void:
+	var w := CharacterBody3D.new()
+	var cs := CollisionShape3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.36
+	cap.height = 1.8
+	cs.shape = cap
+	cs.position = Vector3(0, 0.9, 0)
+	w.add_child(cs)
+	w.floor_max_angle = deg_to_rad(46.0)
+	w.floor_snap_length = 0.5
+	world.add_child(w)
+	var pts: Array = T.ramps[0]
+	w.global_position = (pts[0] as Vector3) + Vector3(0, 0.3, 0)
+	var target_i := 1
+	var frames := 0
+	var stuck := 0
+	var last := w.global_position
+	while target_i < pts.size() and frames < 7000:
+		var tgt: Vector3 = pts[target_i]
+		var to := Vector3(tgt.x - w.global_position.x, 0, tgt.z - w.global_position.z)
+		if to.length() < 1.2:
+			target_i += 1
+			continue
+		var v := to.normalized() * 4.0
+		w.velocity = Vector3(v.x, w.velocity.y - 9.8 / 60.0, v.z)
+		if w.is_on_floor():
+			w.velocity.y = minf(w.velocity.y, 0.0)
+		w.move_and_slide()
+		await physics_frame
+		frames += 1
+		if frames % 120 == 0:
+			if w.global_position.distance_to(last) < 0.5:
+				stuck += 1
+			last = w.global_position
+	var deck_y: float = T.decks[0]["y"]
+	ok(target_i >= pts.size(), "walker follows the ramp to its end (%d of %d points, %d frames)" % [target_i, pts.size(), frames])
+	ok(absf(w.global_position.y - deck_y) < 1.0, "walker reaches the first deck's level (%.1f vs %.1f)" % [w.global_position.y, deck_y])
+	ok(stuck == 0, "walker never stuck on the ramp (%d)" % stuck)
+	w.queue_free()
+
+
+## The lift visits every stop, ground to rookery.
+func _lift() -> void:
+	var seen := {}
+	for i in 60 * 60 * 6:
+		T.step(1.0 / 60.0)
+		var y := T.lift_y
+		for k in T.lift_stops.size():
+			if absf(y - float(T.lift_stops[k])) < 0.05:
+				seen[k] = true
+		if seen.size() == T.lift_stops.size():
+			break
+	ok(seen.size() == T.lift_stops.size(), "lift reaches all %d stops (%d)" % [T.lift_stops.size(), seen.size()])
+	ok(absf(float(T.lift_stops[T.lift_stops.size() - 1]) - float(T.rookery["y"])) < 0.01, "lift's top stop is the rookery")
+
+
+## Flight: mount a rookery flyer, take wing, fly straight at the ring and be turned back short of the crest, stay
+## under the ceiling while climbing, come down to the valley floor and land, dismount.
+func _flight() -> void:
+	var cam := Camera3D.new()
+	world.add_child(cam)
+	var r := SkRider.new()
+	r.setup(L, G, T, cam)
+	world.add_child(r)
+	r.active = false    # no keyboard: the test drives r.step
+	await physics_frame
+	ok(r.mountable.size() >= 6, "rookery has its flyers to mount (%d)" % r.mountable.size())
+	if r.mountable.is_empty():
+		return
+	var mb: Dictionary = r.mountable[0]
+	r.walker.global_position = (mb["root"] as Node3D).global_position + Vector3(1.5, 1.0, 0)
+	var near := r.nearest_mountable(r.walker.global_position)
+	ok(not near.is_empty(), "a flyer is within reach on the rookery")
+	ok(r.mount(near), "mount succeeds")
+	# take off and climb a little
+	for i in 60:
+		r.step(1.0 / 60.0, Vector2(0, 1), 1.0, false)
+		await physics_frame
+	ok(r.flying, "flyer is airborne after take-off")
+	# fly level above the crests, straight east at the ring, fast, for 90 s (lower, the mountains' faces stop it first)
+	r.walker.global_position = Vector3(T.base.x, 600.0, T.base.z)
+	r.yaw = -PI * 0.5    # facing +x (fwd = (-sin(yaw), 0, -cos(yaw)))
+	r.pitch = 0.0
+	var max_d := 0.0
+	var pushed := false
+	for i in 60 * 90:
+		r.step(1.0 / 60.0, Vector2(0, 1), 0.0, true)
+		if i % 4 == 0:
+			await physics_frame
+		var p := r.walker.global_position
+		max_d = maxf(max_d, SkLayout.ring_d(p.x, p.z))
+		if r.bound_push.length() > 0.1:
+			pushed = true
+	ok(pushed, "the valley's wall pushed the flyer back")
+	ok(max_d < SkLayout.FLY_WALL + 120.0, "flyer held inside the ring (max %.0f m vs crest %.0f)" % [max_d, SkLayout.RING_CREST])
+	# climb hard for 60 s: held under the ceiling
+	var max_y := -INF
+	for i in 60 * 60:
+		r.step(1.0 / 60.0, Vector2(0, 0.2), 1.0, false)
+		if i % 4 == 0:
+			await physics_frame
+		max_y = maxf(max_y, r.walker.global_position.y)
+	ok(max_y < SkLayout.FLY_CEIL + 30.0, "flyer held under the ceiling (max %.0f m)" % max_y)
+	# fly back over the valley floor and descend to land
+	r.walker.global_position = Vector3(-300.0, 120.0, 300.0)
+	r.pitch = 0.0
+	var landed := false
+	for i in 60 * 40:
+		r.step(1.0 / 60.0, Vector2.ZERO, -1.0, false)
+		await physics_frame
+		if not r.flying:
+			landed = true
+			break
+	ok(landed, "flyer descends and lands on the valley floor")
+	var gy := G.height_at(r.walker.global_position.x, r.walker.global_position.z)
+	ok(absf(r.walker.global_position.y - 0.9 - gy) < 1.5, "landed on the ground (%.1f above it)" % (r.walker.global_position.y - 0.9 - gy))
+	ok(r.dismount(), "dismount succeeds")
+	ok(r.mounted.is_empty() and not bool(mb["ridden"]), "flyer is free again after dismount")
+	r.queue_free()
+
+
+## The sites: built, seated on the ground, the arch open to fly through, the log bridge walkable over the river,
+## the forest kept off the river, the pads and the rocks.
+func _sites() -> void:
+	ok(S.huts.size() >= 25, "the villages have their houses (%d)" % S.huts.size())
+	ok(S.trees > 600, "the valley has its forest (%d trees)" % S.trees)
+	ok(S.bamboo > 25, "the bamboo stand has its clumps (%d)" % S.bamboo)
+	ok(S.rice > 3000, "the fields have their crops (%d tufts)" % S.rice)
+	ok(S.rocks.size() >= 12, "the rock garden has its formations (%d)" % S.rocks.size())
+	var spiders := 0
+	var bats := 0
+	for f: Dictionary in S.fauna_spots:
+		if String(f["kind"]) == "spider":
+			spiders += 1
+		elif String(f["kind"]) == "bat":
+			bats += 1
+	ok(spiders >= 3 and bats >= 5, "spider nest and bat roost have their places (%d spiders, %d bats)" % [spiders, bats])
+	# ground-level huts sit on the ground (stilt houses' decks 1.8 m over it)
+	var floating := 0
+	for h: Dictionary in S.huts:
+		var at: Vector3 = h["at"]
+		var gyv := G.height_at(at.x, at.z)
+		var lift := at.y - gyv
+		if String(h["site"]) == "farm":
+			lift -= 1.8
+		if absf(lift) > 0.8:
+			floating += 1
+	ok(floating == 0, "huts seated on the ground (%d off)" % floating)
+	# paddies: level water over the highest ground under each, none cut into a slope (the owner saw one clip)
+	var clipped := 0
+	for pc: Vector3 in S.paddy_plots:
+		for q: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1), Vector2(0, 0), Vector2(0.5, -0.5)]:
+			if G.height_at(pc.x + q.x * 10.0, pc.z + q.y * 10.0) > pc.y - 0.02:
+				clipped += 1
+	ok(S.paddy_plots.size() >= 10 and clipped == 0, "paddies stand on the flat, none in a slope (%d plots, %d clipped)" % [S.paddy_plots.size(), clipped])
+	# rocks stand into the ground (their feet below the surface)
+	var perched := 0
+	for r: Dictionary in S.rocks:
+		var at: Vector3 = r["at"]
+		if at.y > G.height_at(at.x, at.z) + 0.1:
+			perched += 1
+	ok(perched == 0, "rocks rooted in the ground (%d perched)" % perched)
+	# the arch: a ray across its opening (along its normal) at 20 m above the ground is clear; one through the crown
+	# is not (the negative)
+	var space := world.get_world_3d().direct_space_state
+	var ac: Vector3 = S.arch["centre"]
+	var ax: Vector3 = S.arch["axis"]
+	var perp := Vector3(-ax.z, 0, ax.x)
+	var clear := 0
+	for k in 5:
+		var off := ax * (float(k) - 2.0) * 4.0
+		var h := ac + off + Vector3(0, 20.0, 0)
+		var q := PhysicsRayQueryParameters3D.create(h - perp * 16.0, h + perp * 16.0)
+		var hit := space.intersect_ray(q)
+		if hit.is_empty():
+			clear += 1
+		else:
+			print("  arch ray %d blocked at %s by %s" % [k, hit["position"], (hit["collider"] as Node).name])
+	ok(clear == 5, "the arch's opening is clear to fly through (%d of 5 rays)" % clear)
+	var crown := Vector3(ac.x, float(S.arch["crown_y"]), ac.z)
+	var qc := PhysicsRayQueryParameters3D.create(crown - perp * 16.0, crown + perp * 16.0)
+	ok(not space.intersect_ray(qc).is_empty(), "negative: a ray through the arch's crown is blocked")
+	# the log bridge spans the river above its water
+	var lb: Dictionary = S.log_bridge
+	var walk: Array = lb["walk"]
+	var lowest := INF
+	for p: Vector3 in walk:
+		lowest = minf(lowest, p.y)
+	ok(lowest > float(lb["river_y"]) + 1.0, "log bridge's walk stays above the water (%.1f over it)" % (lowest - float(lb["river_y"])))
+	var a: Vector3 = lb["a"]
+	var b: Vector3 = lb["b"]
+	ok(float(L.river_near(a.x, a.z)["d"]) > SkLayout.RIVER_HALF_W and float(L.river_near(b.x, b.z)["d"]) > SkLayout.RIVER_HALF_W,
+			"log bridge's ends rest on the banks")
+	# walk the log
+	var w := CharacterBody3D.new()
+	var cs := CollisionShape3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.36
+	cap.height = 1.8
+	cs.shape = cap
+	cs.position = Vector3(0, 0.9, 0)
+	w.add_child(cs)
+	w.floor_snap_length = 0.5
+	world.add_child(w)
+	w.global_position = (walk[0] as Vector3) + Vector3(0, 0.3, 0)
+	var ti := 1
+	var frames := 0
+	while ti < walk.size() and frames < 3000:
+		var tgt: Vector3 = walk[ti]
+		var to := Vector3(tgt.x - w.global_position.x, 0, tgt.z - w.global_position.z)
+		if to.length() < 0.8:
+			ti += 1
+			continue
+		var v := to.normalized() * 2.0
+		w.velocity = Vector3(v.x, w.velocity.y - 9.8 / 60.0, v.z)
+		if w.is_on_floor():
+			w.velocity.y = minf(w.velocity.y, 0.0)
+		w.move_and_slide()
+		await physics_frame
+		frames += 1
+	ok(ti >= walk.size() and w.global_position.y > float(lb["river_y"]) + 1.0,
+			"a walker crosses the log bridge dry (%d of %d points, %.1f m)" % [ti, walk.size(), w.global_position.y])
+	w.queue_free()
+	# no tree on the river, in the villages or by the falls
+	var bad := 0
+	for p: Vector3 in S.tree_pts:
+		if float(L.river_near(p.x, p.z)["d"]) < SkLayout.RIVER_HALF_W + 2.0:
+			bad += 1
+		for k: String in ["farm", "tribal", "tree"]:
+			if Vector2(p.x, p.z).distance_to(L.sites[k]["at"] as Vector2) < float(L.sites[k]["pad"]) * 0.8:
+				bad += 1
+	ok(S.tree_pts.size() == S.trees, "every tree recorded (%d of %d)" % [S.tree_pts.size(), S.trees])
+	ok(bad == 0, "no tree in the river or on a pad (%d)" % bad)
+
+
+## The townsfolk and the wild things: forty named Wingclaw riders, every one in bed at 02:00, every adult at work at
+## 10:00 doing a trade (not idling), every plan reachable on the walk graph, a morning's walk that gets everyone where
+## the hour says; spiders, bats and soarers spawned; bats hanging by day and out by night.
+func _town() -> void:
+	var tw := SkTown.new()
+	tw.setup(L, G, T, S)
+	world.add_child(tw)
+	await process_frame
+	ok(tw.people.size() == 40, "forty townsfolk (%d)" % tw.people.size())
+	var unnamed := 0
+	var not_riders := 0
+	var names := {}
+	for p: Dictionary in tw.people:
+		if String(p["person_name"]).strip_edges() == "":
+			unnamed += 1
+		if String(p["name_culture"]) != "riders":
+			not_riders += 1
+		names[String(p["person_name"])] = true
+	ok(unnamed == 0, "every townsperson named (%d unnamed)" % unnamed)
+	ok(not_riders == 0, "every name from the riders' tongue (%d not)" % not_riders)
+	ok(names.size() >= 36, "names mostly distinct (%d distinct of %d)" % [names.size(), tw.people.size()])
+	var first_word := String(tw.people[3]["person_name"]).split(" ")[0]
+	ok(not tw.find_by_name(first_word).is_empty(), "find_by_name finds '%s'" % first_word)
+	# beds and work by the hour
+	tw.warp(2.0)
+	ok(tw.off_bed_sleepers() == 0, "nobody asleep off their bed at 02:00 (%d)" % tw.off_bed_sleepers())
+	var sleeping := 0
+	for p: Dictionary in tw.people:
+		if String(p["act"]) == "sleep":
+			sleeping += 1
+	ok(sleeping == 40, "everyone asleep at 02:00 (%d)" % sleeping)
+	tw.warp(10.0)
+	var idle_workers := 0
+	var at_work := 0
+	for p: Dictionary in tw.people:
+		if String(p["act"]) == "work":
+			at_work += 1
+			if String(p["clip"]) in ["idle", "", "sleep"]:
+				idle_workers += 1
+	ok(at_work == 40, "everyone at work at 10:00 (%d)" % at_work)
+	ok(idle_workers == 0, "no worker idling at a work spot (%d)" % idle_workers)
+	# every plan of the day reachable from home on the walk graph
+	var unreachable := 0
+	for p: Dictionary in tw.people:
+		for h: float in [2.0, 6.3, 9.0, 12.3, 15.0, 18.4, 20.0]:
+			var pl := tw.plan_for(p, h)
+			if tw.astar.get_id_path(int(p["home"]), int(pl["node"])).is_empty():
+				unreachable += 1
+	ok(unreachable == 0, "every plan reachable on the walk graph (%d not)" % unreachable)
+	# a morning: from 05:50 asleep, walk to breakfast and on to work; by 09:30 everyone is where the hour says
+	tw.warp(5.8)
+	var hr := 5.8
+	for i in 2600:
+		hr += 5.0 / 60.0 / 60.0 * 6.0     # 5 s steps, the clock at 6x
+		tw.step(5.0, hr, Vector3(0, 9999, 0))
+		if hr >= 9.5:
+			break
+	# still far: more than 120 m of path left (a worker who has just changed spots is a minute or two away; that is
+	# the staggered work circuit, not a lost walker)
+	var astray := 0
+	for p: Dictionary in tw.people:
+		var path: Array = p["path"]
+		var left := 0.0
+		var prev: Vector3 = p["pos"]
+		for j in range(int(p["path_i"]), path.size()):
+			left += prev.distance_to(path[j] as Vector3)
+			prev = path[j]
+		if left > 120.0:
+			astray += 1
+			if astray <= 5:
+				print("  far: %s (%s, %s) %.0f m left, at %s" % [p["person_name"], p["role"], p["act"], left, p["pos"]])
+	ok(astray == 0, "the morning's walk brings everyone to their place (%d still far)" % astray)
+	# the figures (the embodied crowd; needs godot/data/characters/pieces)
+	ok(tw.figures() == 40, "forty figures in the crowd (%d)" % tw.figures())
+	# lights: on only where people are awake after dark
+	tw.warp(20.0)
+	tw.sync_lights(-0.3)
+	var lit := 0
+	for l: Dictionary in tw.lights:
+		if (l["light"] as Light3D).visible:
+			lit += 1
+	ok(lit >= 6, "council lanterns lit in the evening company (%d)" % lit)
+	tw.warp(2.0)
+	tw.sync_lights(-0.4)
+	lit = 0
+	for l: Dictionary in tw.lights:
+		if (l["light"] as Light3D).visible:
+			lit += 1
+	ok(lit == 0, "every light out while all sleep (%d lit)" % lit)
+	tw.warp(12.3)
+	tw.sync_lights(0.9)
+	lit = 0
+	for l: Dictionary in tw.lights:
+		if (l["light"] as Light3D).visible:
+			lit += 1
+	ok(lit == 0, "no lamp by day (%d lit)" % lit)
+	# the wild things
+	var fa := SkFauna.new()
+	fa.setup(L, G, S)
+	world.add_child(fa)
+	await process_frame
+	ok(fa.spiders.size() >= 3, "spiders in the nest (%d)" % fa.spiders.size())
+	ok(fa.bats.size() >= 5, "bats in the roost (%d)" % fa.bats.size())
+	ok(fa.soarers.size() >= 6, "wild flyers and dragonflies (%d)" % fa.soarers.size())
+	for i in 30:
+		fa.step(1.0 / 30.0, 0.6, Vector3.ZERO)
+	var hanging := 0
+	for b: Dictionary in fa.bats:
+		if String(b["state"]) == "hang":
+			hanging += 1
+	ok(hanging == fa.bats.size(), "by day the bats hang in the roost (%d of %d)" % [hanging, fa.bats.size()])
+	for i in 60 * 50:
+		fa.step(1.0 / 30.0, -0.2, Vector3.ZERO)
+	var out := 0
+	for b: Dictionary in fa.bats:
+		if String(b["state"]) in ["out", "night"]:
+			out += 1
+	ok(out == fa.bats.size(), "by night the bats are out (%d of %d)" % [out, fa.bats.size()])
+	var off_ground := 0
+	for s: Dictionary in fa.spiders:
+		var sp: Vector3 = s["pos"]
+		if absf(sp.y - G.height_at(sp.x, sp.z)) > 0.2:
+			off_ground += 1
+	ok(off_ground == 0, "spiders stand on the ground (%d off)" % off_ground)
+	tw.queue_free()
+	fa.queue_free()
