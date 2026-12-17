@@ -53,27 +53,105 @@
  "ngons": 4,
  "creases": {
   "hard": 334,
-  "material_seams": 50
+  "material_seams": 50,
+  "head": 64
  },
  "uv_fill_before": [
   0.995,
   0.598
  ],
+ "eyes": {
+  "pos01": [
+   0.065,
+   0.942
+  ],
+  "r_m": 0.035,
+  "seated_m": [
+   [
+    0.1784,
+    -1.879,
+    2.246
+   ],
+   [
+    -0.1784,
+    -1.879,
+    2.246
+   ]
+  ],
+  "tris": 576
+ },
+ "under": {
+  "Brown": {
+   "tex": "skin.reptile.scales",
+   "where": [
+    {
+     "box01": [
+      [
+       0,
+       0,
+       0.6
+      ],
+      [
+       1,
+       0.075,
+       1
+      ]
+     ],
+     "soft01": 0.015
+    },
+    {
+     "box01": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       1,
+       1,
+       0.2
+      ]
+     ],
+     "soft01": 0.03
+    }
+   ]
+  }
+ },
+ "under_cover": 0.1143,
  "maps": {
   "baked": 2048,
   "albedo_normal": 1024,
   "orm": 512
  },
+ "feathers": {
+  "cards": 60,
+  "tris": 360,
+  "parts": {
+   "quill": 8,
+   "crest": 6
+  },
+  "atlas": [
+   1024,
+   512
+  ]
+ },
  "times_s": {
-  "asis_export": 2.3,
-  "cage": 3.1,
-  "lods": 3.7,
-  "bake_alb": 8.5,
-  "bake_sty": 11.9,
-  "bake_rgh": 14.9,
-  "bake_nrm": 17.2,
-  "bake_ao": 67.3,
-  "maps": 70.0,
-  "care_export": 71.7
+  "asis_export": 0.9,
+  "cage": 1.4,
+  "lods": 1.8,
+  "eyes": 1.9,
+  "bake_alb": 5.5,
+  "bake_sty": 7.4,
+  "bake_rgh": 10.3,
+  "bake_nrm": 12.5,
+  "bake_ao": 65.3,
+  "bake_pos01": 67.4,
+  "bake_flag": 69.4,
+  "bake_alb_under": 71.7,
+  "bake_rgh_under": 73.8,
+  "bake_nrm_under": 76.1,
+  "maps": 78.4,
+  "feathers": 79.6,
+  "care_export": 80.9
  }
 }

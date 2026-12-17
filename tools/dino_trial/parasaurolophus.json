@@ -6,6 +6,7 @@
  "lod0_tris": 12000,
  "res": 2048,
  "crease_deg": 80,
+ "eye": {"pos01": [0.083, 0.93], "r": 0.045},
  "mats": {
   "Green": {"tex": "skin.reptile.plates", "tile": 0.9, "rough": [0.8, 0.95], "tint": [0.4, 0.46, 0.33], "normal_strength": 1.4},
   "LightGreen": {"tex": "skin.reptile.scutes", "tile": 0.7, "rough": [0.78, 0.9], "tint": [0.58, 0.6, 0.45], "normal_strength": 1.4},

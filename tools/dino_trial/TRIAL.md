@@ -40,9 +40,9 @@ What the shots show:
   and the Triceratops's frill turn slightly rubbery: the plush-toy end of smooth. The creases keep the sharp points,
   but the planes of the skull and the frill's rim want a hand pass: a few support loops, or a stronger crease on the
   brow and the frill's edge. This is the one place where it shows that the source was not made to be subdivided.
-- **No eyes to speak of.** The raptor's eyes are a few black triangles under the brow, and the Triceratops has none
-  that read. Both would take `eye.reptile.slit` on a small eye mesh (the Lizardmen's eyes): `add_gaze_eye` in the
-  Godot fauna code (godot/CLAUDE.md, rule 6) does the same for the fauna models.
+  (Round 3 added a head crease: see "Head creases and eyes" below. It helps a little; the snouts stay soft.)
+- **No eyes to speak of** in the source. The raptor's eyes are a few black triangles under the brow, and the
+  Triceratops has none that read. Round 3 gave all six an eye mesh on `eye.reptile.slit` (below).
 - **The rig survives.** After subdivision and decimation, Walk, Run, Attack and Jump deform as cleanly as the source,
   with no tearing at the hips, shoulders or tail root and no collapse at the knees (the clips sheets). The weights
   are interpolated from the source's, so the source's own joint shapes carry over: they are good.
@@ -83,10 +83,55 @@ belly, crest or claw, read from `<name>_meta.json` (`materials`: face count, mea
   source's unnamed `Material` slot is its belly and was mapped as such.
 - **Clips**: all four deform as cleanly as the first two in Walk, Run, Attack and Jump (the `_clips` sheets). The
   Apatosaurus's Attack is a tail swipe with the body turned round, and its Jump a rear-up.
-- **Eyes**: the same gap as the first two. None of the four has an eye that reads.
+- **Eyes**: the same gap as the first two in the source. Fixed for all six in round 3 (below).
 - **In the open world** (`world4_*`, the same spot and hour as the first pair): the care set reads as one fauna
   with the station's own, and the as-is set as pale grey-blue toys, the Parasaurolophus's crest white. The
   Apatosaurus, 40 m out, is already at the range where LOD2 would do.
+
+### Head creases and eyes (round 3)
+
+Two of the three changes the first round asked for, run on all six, plus a LOD1 budget for the two dense cages.
+
+- **Eyes.** Each config gives the socket as a fraction of the source extent (`"eye": {"pos01": [y, z], "r": m}`),
+  picked from a side plot of the head (Quaternius modelled an inset ring behind the nostril on most of them). A ray
+  from each side finds LOD0's surface; a UV sphere of `eye.reptile.slit` (a 512 JPEG in the GLB, roughness 0.04) is
+  sunk 0.4 r into it, weighted wholly to `Head` and parented to the armature, one `<name>_Eyes` mesh (576 triangles
+  for the pair). It is built before the bake, so the AO darkens the socket round it. In the shots every eye sits
+  in the socket, glints, and rides the head through Walk, Run, Attack and Jump (the `_clips` sheets). It is seated
+  against LOD0: at LOD2 range it may sink a little into the coarser surface, which at 30 m or more does not show.
+- **Head creases.** None of the six rigs has a jaw bone, so the head is the `Head` vertex group: on the cage, an
+  edge whose two ends weigh over 0.5 to it and whose faces fold more than 30 degrees takes crease 0.6 (64 to 102
+  edges per creature). The brow ridges and the jaw line hold a little better; the snouts are still the soft end of
+  subdivision. A hand pass of support loops would do more, but this costs nothing and does no harm.
+- **LOD1** is now decimated to 5,500 on the Stegosaurus and T. rex (from 9,524 and 8,136), in line with the herd
+  tier. Neither lost anything visible (the `_lods` sheets).
+- The `world_real` and `world4_real` shots were rendered again with the eyes. The `_asis` world shots are the first
+  round's: the as-is GLBs did not change, and their rerun hung on the lane (the stall watchdog killed it).
+
+### Feathers on the raptor (round 4)
+
+The last of the three changes: the raptor as Krator's `riding-raptor` in its second variant ("rust, black crest"),
+all from the library, through `care.py` and the raptor's config.
+
+- **Plumage.** The body's `Brown` slot is `plumage.feathers.raptor` at 0.3 m, tinted rust. Under it, the snout ahead
+  of the eye and the shanks below the ankle keep `skin.reptile.scales`. The scales are blended in at bake time by a
+  soft mask of rest position (a material's `under`, with its `where` boxes), so the edge follows the surface, not the
+  coarse cage's faces. They cover 11% of the atlas.
+- **Quill cards.** One `<name>_Feathers` mesh of 60 cards (360 triangles), each a single feather cut from a library
+  card (the alpha's connected parts: all 8 of `card.feather.archae`'s, all 6 of `card.feather.crest`'s), three segments
+  long, rooted just under LOD0's surface by a ray from its bone, and skinned wholly to that bone. The cards come from
+  config rows: a bone chain, a count, a length range and a direction range, mirrored to the other side. They are alpha
+  clipped (glTF MASK) and double-sided, in one 1024 x 512 atlas retinted from the cards. The blue and rust quills go
+  to a barred rust, the orange crest to near-black. They are built after the bake, so their quads cast no square AO.
+- **What reads.** The black crest along the neck and the back of the skull, and the fan of barred quills down the
+  tail's last two thirds (seen best in Attack and Jump, where the tail swings), both read well, and both deform with
+  their bones in every clip. In the open world (`world_raptor_feathers`) the crest carries at 20 m. The tail fan is edge-on from the side.
+- **What does not.** The arm quills are a rust fan at each hand, not a folded wing. The rig's arm is short and
+  hooked under the chest (forearm forward, hand straight down), so quills along the forearm curl into a hoop. The
+  first try did that, and only a fan off the hand stays clean. A true folded wing wants the arm posed out in the clips,
+  or the primaries modelled along a longer forearm: a hand job, or a rig change, not a config row.
+- **Cost.** 360 triangles and a 1024 x 512 atlas, no credits. The care pass takes 81 s with the extra bakes, and the
+  GLB is 4.0 MB.
 
 ## Method
 
@@ -100,7 +145,7 @@ belly, crest or claw, read from `<name>_meta.json` (`materials`: face count, mea
    to 9.1 m (`threehorn`). The scale is applied on the node, so the clips' bone translations stay valid.
 3. **Cage.** n-gons are triangulated (4 on the raptor, 52 on the Triceratops; n-gons get no tangents), then the
    triangles are joined into quads (40 degrees). Edges sharper than 80 degrees take crease 1, which keeps claw,
-   horn and frill tips. Material borders take crease 0.35.
+   horn and frill tips. Material borders take crease 0.35, and folds over 30 degrees inside the `Head` group 0.6.
 4. **One UV atlas** on the cage: Smart UV Project at 55 degrees, then packed. The long body-side island left 40% of
    the raptor's square empty, so the UVs are stretched to fill it. The maps are baked, not tiled, so the stretch
    only changes texel density.
@@ -108,6 +153,7 @@ belly, crest or claw, read from `<name>_meta.json` (`materials`: face count, mea
    and decimated to a budget. LOD1 is subdivided once. LOD2 is the cage itself, smoothed. Each is shaded smooth
    with sharp edges kept above 60 degrees. The subdivision runs ahead of the armature modifier and is applied, so
    the vertex groups are interpolated with the surface.
+   An eye pair (`eye` in the config) is added after the LODs and before the bake, as above.
 6. **Retexture from the library**, baked at 2K on LOD0 in Cycles. Each source material gets a library set, its tile
    in metres, a tint, a roughness range and a normal strength. The set is projected **triplanar in rest-pose world
    metres** (UDN-blended normals), so the texture is seamless across UV islands and rides the skin as it deforms.
@@ -121,7 +167,10 @@ belly, crest or claw, read from `<name>_meta.json` (`materials`: face count, mea
 
 | Creature | Source set | Tile | Read |
 |---|---|---|---|
-| Velociraptor body (Brown) | `skin.reptile.scales` | 0.6 m | rust brown (sRGB tint 0.48, 0.33, 0.22) |
+| Velociraptor body (Brown) | `plumage.feathers.raptor` | 0.3 m | rust (sRGB tint 0.5, 0.33, 0.21); round 1 was `skin.reptile.scales` at 0.6 m |
+| Velociraptor snout and shanks (Brown, `under`) | `skin.reptile.scales` | 0.4 m | rust brown, blended in by rest position |
+| Velociraptor arm and tail quills (cards) | `card.feather.archae` | per card | retinted barred rust |
+| Velociraptor crest (cards) | `card.feather.crest` | per card | retinted near-black |
 | Velociraptor throat and belly (LightBrown) | `skin.reptile.scutes` | 0.45 m | pale buff |
 | Velociraptor claws and eyes (Black) | `skin.keratin.beak` | 0.15 m | near-black, glossy |
 | Triceratops body (Purple) | `skin.reptile.plates` | 1.2 m | olive grey |
@@ -172,7 +221,7 @@ and `<name>_meta.json`.
 | Bones / clips | 37 / 6 | 39 / 6 |
 | As-is triangles | 1,248 | 1,334 |
 | LOD0 / LOD1 / LOD2 triangles | 10,000 / 5,168 / 1,248 | 12,000 / 5,692 / 1,326 |
-| Care GLB (3 LODs, maps, clips) | 3.5 MB | 3.9 MB |
+| Care GLB (3 LODs, eyes, maps, clips; the raptor's feathers) | 4.0 MB | 4.0 MB |
 | Machine time, care pass (CPU Cycles) | 72 s (AO bake 50 s of it) | 77 s (AO 64 s) |
 | Setup time for a new creature | about 10 minutes: a config, the material check from `<name>_meta.json`'s `materials`, one look at the shots |
 
@@ -180,14 +229,14 @@ and `<name>_meta.json`.
 |---|---|---|---|---|
 | Size set | 21 m long, 4.93 m tall | 9.5 m, 4.55 m to the crest | 9 m, 4.15 m to the plates | 12 m, 5.89 m |
 | As-is triangles | 1,442 | 1,414 | 2,290 | 1,820 |
-| LOD0 / LOD1 / LOD2 triangles | 14,000 / 6,052 / 1,434 | 12,000 / 5,868 / 1,414 | 12,000 / 9,524 / 2,282 | 14,000 / 8,136 / 1,820 |
-| Care GLB | 2.2 MB | 2.6 MB | 4.1 MB | 3.9 MB |
+| LOD0 / LOD1 / LOD2 triangles | 14,000 / 6,052 / 1,434 | 12,000 / 5,868 / 1,414 | 12,000 / 5,498 / 2,282 | 14,000 / 5,500 / 1,820 |
+| Care GLB | 2.5 MB | 2.9 MB | 4.3 MB | 4.1 MB |
 | Machine time, care pass | 35 s | 76 s | 109 s | 109 s |
 
 The sizes are real-animal lengths. Only the Parasaurolophus has a Krator record (`duckbill-browser`, which gives
 no length), so the owner may want to set the others when they become species. The Stegosaurus's and T. rex's LOD1
-come in over 8 thousand triangles because their cages are denser; a decimate to 5 thousand would bring them in
-line with the herd tier.
+came in over 8 thousand triangles because their cages are denser; `lod1_tris` now decimates them to 5,500. With
+the eyes, a care pass runs 33 to 91 s per creature.
 
 This session ran about five and a half hours. About one hour went into writing the pipeline and the shot scripts
 once, and nearly all the rest into waiting for the shared GPU lanes. A further creature is the 10 minutes above, 80 seconds of baking, and one turn on
@@ -201,14 +250,13 @@ creatures that sit beside the fauna models. The other four share this rig's bone
 Torso and Head), the same six clips and the same budget, so `care.py` takes them with only a new config. Their
 FBX were checked: Apatosaurus 1,442 triangles, Parasaurolophus 1,414, Stegosaurus 2,290, T. rex 1,820.
 
-Before rolling it out, three changes to the pass:
+The first round asked for three changes to the pass. Round 3 made two of them (head creases and eyes), and
+round 4 the third, the raptor's feathers:
 
-1. **A crease map per creature** for the brow, jaw line and frill rim (a list of edge loops, or a higher material
-   crease), so the heads keep their planes.
-2. **Eyes**: a small eye mesh per creature on `eye.reptile.slit`, parented to the Head bone.
-3. **Feathers for the raptor**, if it is to be the Beast Riders' mount: `plumage.feathers.raptor` (already in the
+1. **Feathers for the raptor**, if it is to be the Beast Riders' mount: `plumage.feathers.raptor` (already in the
    library) on the body and quill cards (`card.feather.crest`, `card.feather.archae`) along the arms and crest.
-   Without them it is a wild scaly raptor.
+   Round 4 did this ("Feathers on the raptor", above). Only the folded wing is left, and it needs a hand pass or the
+   arm posed out in the clips.
 
 How they fit:
 
@@ -228,7 +276,7 @@ How they fit:
   doubles as graze only loosely: none of the six has a graze or drink clip.
 
 The other four have now been done and bear this out: each took a config and a material check, and none needed a
-change to the pass. The three changes above still stand for all six.
+change to the pass. Round 3's head creases and eyes went in for all six through the same configs.
 
 ## Meshy
 

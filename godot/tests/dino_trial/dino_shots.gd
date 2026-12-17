@@ -120,8 +120,8 @@ func _creature(spec: Dictionary) -> Node3D:
 	var tris := 0
 	for mi: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
 		if mode != "asis":
-			mi.visible = mi.name.ends_with("LOD%d" % lod)
-		if mode == "styl" and mi.visible:
+			mi.visible = mi.name.ends_with("LOD%d" % lod) or mi.name.ends_with("Eyes") or mi.name.ends_with("Feathers")
+		if mode == "styl" and mi.visible and not mi.name.ends_with("Eyes") and not mi.name.ends_with("Feathers"):
 			var m := (mi.mesh.surface_get_material(0) as StandardMaterial3D).duplicate() as StandardMaterial3D
 			m.albedo_texture = _tex(str(jobs["dir"]) + "/" + dino + "_styl_albedo.jpg")
 			m.normal_enabled = false
